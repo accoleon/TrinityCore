@@ -1935,7 +1935,7 @@ namespace BotHazard
         for (float r : RADII)
         {
             uint32 const bearings = r <= 5.0f ? 8 : (r <= 12.0f ? 12 : 16);
-            float bestWalk = std::numeric_limits<float>::max();
+            float bestWalk = std::numeric_limits<float>::max();   // the bot's 2D distance to the ring's best spot
             for (uint32 i = 0; i < bearings; ++i)
             {
                 ++exit.Tried;
@@ -1978,10 +1978,11 @@ namespace BotHazard
                     ++exit.InLiquid;
                     continue;
                 }
-                // Of one ring's dry spots, the shortest walk from the point: the closest to where its creature stands.
-                if (walk < bestWalk)
+                // Of one ring's dry spots, the one nearest the bot: the pool's edge on the side it comes from.
+                float const fromBot = bot->GetExactDist2d(cx, cy);
+                if (fromBot < bestWalk)
                 {
-                    bestWalk = walk;
+                    bestWalk = fromBot;
                     exit.Found = true;
                     exit.X = cx;
                     exit.Y = cy;
