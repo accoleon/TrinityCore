@@ -1,4 +1,4 @@
-# Nek'zali the Soulcoiler (DungeonEncounter 3470) and the Entombed Sentinels (3445) on Normal: every Normal ability
+# Nek'zali the Soulcoiler (3470), the Entombed Sentinels (3445), The Lost Explorers (3497) and Vashnik the Malignant (3455) on Normal: every Normal ability
 # cast, the stage changes, the adds, DONE, corpse loot; run with `observe <slice> check --since-boot`.
 
 # Nek'zali, Stage One
@@ -51,6 +51,75 @@ log "\[3445 t=(6[0-9][0-9])\.[0-9]s\] Blood of Ula'tek \(258558\) casts 26662 Be
 log "\[3445 t=[0-9.]+s\] Blood of Ula'tek \(258558\) stage 5 begins" == 1
 log "encounter 1 \(DungeonEncounter 3445\) IN_PROGRESS -> DONE" == 1
 
+# The Lost Explorers (DungeonEncounter 3497), a fight of about 205 s: three Mor'zahi's Commands (61, 121, 181 s)
+log "\[3497 t=[0-9.]+s\] The Lost Explorers: 9 encounter adds placed" == 1
+log "\[3497 t=[0-9.]+s\] First Mate Nama \(261835\) stage pull -> Stage One" == 1
+log "\[3497 t=[0-9.]+s\] Scrollsage Iku \(261843\) stage pull -> Stage One" == 1
+log "\[3497 t=[0-9.]+s\] Trader Gebbo \(261848\) stage pull -> Stage One" == 1
+log "\[3497 t=[0-9.]+s\] .* stage Stage One -> Empowered" == 3
+log "\[3497 t=[0-9.]+s\] .* stage Empowered -> Stage One" >= 2
+# Scrollsage Iku
+log "\[3497 t=[0-9.]+s\] Scrollsage Iku \(261843\) casts 1286922 Icebound Flames on [A-Z]" >= 6
+log "\[3497 t=[0-9.]+s\] Scrollsage Iku \(261843\) casts 1296025 Blink Nova" >= 5
+log "\[3497 t=[0-9.]+s\] Scrollsage Iku \(261843\) casts 1296021 Blink Nova" >= 5
+log "\[3497 t=[0-9.]+s\] Scrollsage Iku \(261843\) casts 1295854 Shredding Shards" >= 2
+log "\[3497 t=[0-9.]+s\] Scrollsage Iku \(261843\) casts 1310616 Shredding Shards on [A-Z]" >= 14
+# First Mate Nama
+log "\[3497 t=[0-9.]+s\] First Mate Nama \(261835\) casts 1296062 Shell Spin on [A-Z]" >= 9
+# Trader Gebbo
+log "\[3497 t=[0-9.]+s\] Trader Gebbo \(261848\) casts 1291933 Throw Junk" >= 10
+log "\[3497 t=[0-9.]+s\] Trader Gebbo \(261848\) casts 1291934 Throw Junk on [A-Z]" >= 60
+log "\[3497 t=[0-9.]+s\] Trader Gebbo \(261848\) casts 1306145 Throw Junk" >= 3
+log "\[3497 t=[0-9.]+s\] Trader Gebbo \(261848\) casts 1306137 Throw Junk on [A-Z]" >= 3
+log "\[3497 t=[0-9.]+s\] Useless Junk \((270001|270069)\) casts 1310028 Relic Rupture" >= 40
+# Mor'zahi and the empowered kits
+log "\[3497 t=[0-9.]+s\] Mor'zahi \(261584\) casts 1297075 Final Ascension" == 1
+log "\[3497 t=[0-9.]+s\] Mor'zahi \(261584\) casts 1292779 Final Ascension" == 1
+log "\[3497 t=[0-9.]+s\] Mor'zahi \(261584\) casts 1297022 Mor'zahi's Command on Scrollsage Iku" == 1
+log "\[3497 t=[0-9.]+s\] Mor'zahi \(261584\) casts 1296975 Mor'zahi's Command on First Mate Nama" == 1
+log "\[3497 t=[0-9.]+s\] Mor'zahi \(261584\) casts 1297024 Mor'zahi's Command on Trader Gebbo" == 1
+log "\[3497 t=[0-9.]+s\] Scrollsage Iku \(261843\) casts 1295886 Frostfire Volley" >= 1
+log "\[3497 t=[0-9.]+s\] Scrollsage Iku \(261843\) casts 1295935 Frostfire Volley" >= 1
+log "\[3497 t=[0-9.]+s\] First Mate Nama \(261835\) casts 1296094 Mighty Thud" >= 1
+log "\[3497 t=[0-9.]+s\] First Mate Nama \(261835\) casts 1296095 Mighty Thud" >= 3
+log "\[3497 t=[0-9.]+s\] First Mate Nama \(261835\) casts 1296135 Mighty Thud" >= 3
+log "\[3497 t=[0-9.]+s\] First Mate Nama \(261835\) casts 1296133 Mighty Thud on [A-Z]" >= 3
+log "\[3497 t=[0-9.]+s\] Trader Gebbo \(261848\) casts 1292104 Mushroom Toss" >= 1
+log "\[3497 t=[0-9.]+s\] Trader Gebbo \(261848\) casts 1292105 Mushroom Toss" >= 13
+log "\[3497 t=[0-9.]+s\] Bouncy Mushroom \(268045\) casts 1299855 Bounce" >= 13
+log "\[3497 t=[0-9.]+s\] Trader Gebbo \(261848\) casts 1297625 Explosive Surprise" >= 1
+log "\[3497 t=[0-9.]+s\] Trader Gebbo \(261848\) casts 1296249 Explosive Surprise on [A-Z]" >= 1
+# Hoji and the Creepy Statues
+log "\[3497 t=[0-9.]+s\] Hoji \(262030\) casts 1307501 Shadow Breath on [A-Z]" >= 20
+log "\[3497 t=[0-9.]+s\] Hoji \(262030\) casts 1307518 Shadow Breath on [A-Z]" >= 20
+log "\[3497 t=[0-9.]+s\] Hoji \(262030\) casts 1308214 Shadow Breath on [A-Z]" >= 20
+log "\[3497 t=[0-9.]+s\] Hoji \(262030\) casts 1308238 Shadow Breath" >= 20
+log "\[3497 t=[0-9.]+s\] Creepy Statue \(264706\) casts 1292796 Creepy Flames" == 7
+log "\[3497 t=[0-9.]+s\] Creepy Statue \(264706\) casts 1292758 Evil Eyes" >= 100
+log "encounter 2 \(DungeonEncounter 3497\) IN_PROGRESS -> DONE" == 1
+log "The Lost Explorers: 9 encounter adds despawned" == 1
+log "Scrollsage Iku \(261843\) corpse loot for" >= 1
+
+# Vashnik the Malignant (DungeonEncounter 3455), a fight of about 195 s: three 84 s sets
+log "\[3455 t=[0-9.]+s\] Vashnik \(259181\) set 1 begins" == 1
+log "\[3455 t=[0-9.]+s\] Vashnik \(259181\) set 2 begins" == 1
+log "\[3455 t=[0-9.]+s\] Vashnik \(259181\) set 3 begins" == 1
+log "\[3455 t=[0-9.]+s\] Vashnik \(259181\) casts 1280935 Dripping Fangs on [A-Z]" >= 6
+log "\[3455 t=[0-9.]+s\] Vashnik \(259181\) casts 1280934 Dripping Fangs on [A-Z]" >= 5
+log "\[3455 t=[0-9.]+s\] Vashnik \(259181\) casts 1281907 Plague Froth" >= 6
+log "\[3455 t=[0-9.]+s\] Vashnik \(259181\) casts 1281925 Plague Froth" >= 6
+log "\[3455 t=[0-9.]+s\] Vashnik \(259181\) casts 1284663 Imbibe" >= 2
+log "\[3455 t=[0-9.]+s\] Vashnik \(259181\) casts 1283164 Imbibe on Vashnik - venom from the Fountains of Ula'tek" >= 2
+log "\[3455 t=[0-9.]+s\] Vashnik \(259181\) casts 1282117 Adaptive Infection on [A-Z]" >= 4
+log "\[3455 t=[0-9.]+s\] Burning Venom \(260905\) rises from the Fountains of Ula'tek" >= 4
+log "\[3455 t=[0-9.]+s\] Clotting Venom \(259408\) rises from the Fountains of Ula'tek" >= 2
+log "\[3455 t=[0-9.]+s\] Clotting Venom \(261679\) rises from the Fountains of Ula'tek" >= 2
+log "\[3455 t=[0-9.]+s\] Clotting Venom \(259408\) casts 1291530 Sanguineous Fortitude" >= 2
+log "\[3455 t=[0-9.]+s\] Clotting Venom \(261679\) casts 1280189 Malignant Burst" >= 2
+log "\[3455 t=[0-9.]+s\] Burning Venom \(260905\) casts 1285979 Caustic Surge on none - Burning Venom dies" >= 4
+log "encounter 3 \(DungeonEncounter 3455\) IN_PROGRESS -> DONE" == 1
+log "Vashnik \(259181\) corpse loot for" >= 1
+
 # No DB errors for the raid, its scripts or the new ids; no crash
-log DBErrors.log "(3004|venomous|Venomous|nekzali|sentinel|1285681|1290003|1287426|1292036|1284103|1292034|1284110|1299673|1289855|1284251|1284483|1288232|1284487|1288260|261509|263050|260766)" == 0
+log DBErrors.log "(3004|venomous|Venomous|nekzali|sentinel|1285681|1290003|1287426|1292036|1284103|1292034|1284110|1299673|1289855|1284251|1284483|1288232|1284487|1288260|261509|263050|260766|261584|262030|264706|268045|270001|270069|259408|261679|260905|1280935|explorer|vashnik)" == 0
 log "ASSERTION FAILED|Segmentation|Crash" == 0
