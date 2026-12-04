@@ -1,0 +1,15 @@
+db characters "select completedEncountersMask from character_instance_lock where guid=8 and mapId=3004 and difficulty=14" == 255
+db characters "select count(*) from character_instance_lock where mapId=3004 and difficulty=14 and data like '%\"7\":3%'" >= 1
+db world "select count(*) from instance_template where map=3004 and script='instance_the_venomous_abyss'" == 1
+db world "select count(*) from lfg_dungeon_template where dungeonId in (3311,3312,3313)" == 3
+db world "select count(*) from creature where map=3004" == 254
+db world "select count(*) from creature_loot_template where Entry in (259927,258558,261843,259181,257347,257368,257911,268956)" == 103
+log "encounter 1 \(DungeonEncounter 3445\) IN_PROGRESS -> DONE" == 1
+log "encounter 2 \(DungeonEncounter 3497\) IN_PROGRESS -> DONE" == 1
+log "encounter 3 \(DungeonEncounter 3455\) IN_PROGRESS -> DONE" == 1
+log "encounter 4 \(DungeonEncounter 3420\) IN_PROGRESS -> DONE" == 1
+log "encounter 5 \(DungeonEncounter 3421\) IN_PROGRESS -> DONE" == 1
+log "encounter 6 \(DungeonEncounter 3429\) IN_PROGRESS -> DONE" == 1
+log "encounter 7 \(DungeonEncounter 3492\) IN_PROGRESS -> DONE" == 1
+log "corpse loot for" >= 7
+log DBErrors.log "(3004|venomous|Venomous)" == 0
