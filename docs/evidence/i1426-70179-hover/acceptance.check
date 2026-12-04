@@ -1,0 +1,4 @@
+# Quest 70179 at step order 197 (Rockpaw, alone): the bot lands beside the objective it reached in the air,
+# fights the droppers, and the step completes without the 240 s objective_no_credit failure.
+log Bots.log "Bot 'Rockpaw'.*objective_no_credit" == 0
+db "SELECT COUNT(*) FROM character_queststatus_rewarded q JOIN characters c ON c.guid=q.guid WHERE c.name='Rockpaw' AND q.quest=70179" >= 1
