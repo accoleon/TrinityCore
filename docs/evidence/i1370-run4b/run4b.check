@@ -1,0 +1,16 @@
+# Run 4b acceptance on the Server.log of one boot (binary 0159949ef3); run 4's behaviours: ../i1370-run4/run4.check (23 lines).
+# Defect 1: every player of a run carries Challenger's Burden (206151) effect 0 = the death penalty; a death costs it
+log "Challenger's Burden 206151 on Rayna in keystone 249 \+7 \(instance [0-9]+\): 5 s per death" >= 1
+log "Challenger's Burden 206151 on Rayna in keystone 249 \+12 \(instance [0-9]+\): 15 s per death" >= 1
+log "Challenger's Burden 206151 on Andra in keystone 249 \+12 \(instance [0-9]+\): 15 s per death" >= 1
+log "Challenger's Burden could not be applied" == 0
+log "Agdem died in keystone 249 \+12 \(instance [0-9]+\): death count 1, penalty 15 s" >= 1
+log "Agdem died in keystone 249 \+7 \(instance [0-9]+\): death count 1, penalty 5 s" >= 1
+# Defect 2: the async commit, then the async resilience read: kept +12 (Rayna, in-time +12 rows) and +0 -> +11 (Andra, no rows)
+log "saved 5 character_mythic_plus_run rows for keystone 249 \+12 .*completedInTime 0\)$" >= 1
+log "Rayna's resilient keystone level is \+12 \(8 pool dungeons\): keystone \+12 kept by Resilient Keystones -> \+12 \(reset\)" >= 1
+log "Rayna's resilient keystone level is \+12 \(8 pool dungeons\): keystone \+12 kept by Resilient Keystones -> \+12 \(over time\)" >= 1
+log "saved 1 character_mythic_plus_run rows for keystone 249 \+12 .*completedInTime 0\)$" >= 1
+log "Andra's resilient keystone level is \+0 \(8 pool dungeons\): keystone \+12 not resilient -> \+11 \(over time\)" >= 1
+log "Andra's keystone 249 \+12 -> [0-9]+ \+11 \(over time\)" >= 1
+log "the commit failed" == 0

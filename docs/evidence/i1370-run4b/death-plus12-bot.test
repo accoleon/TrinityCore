@@ -1,0 +1,15 @@
+# Run 4b copy of i1370-run4/death-plus12-bot.test with the Challenger's Burden line; the client's GetDeathCount() goes to SavedVariables by /wth mplus.
+# In the +12 run of run-plus12-party.test (Guile 147 on the keystone): the four geared bots held the added Ghostly Brute for
+# 90 s without a death, so Rayna kills party bot Agdem with .die on her target (the GM route the task names). The death
+# reaches Player::setDeathState -> ChallengeModeRun::OnPlayerDeath: count 1, 15 s.
+type /target Agdem
+type .die
+# one console round trip so the death line is written before the assert
+console '.mythicplus status Rayna'
+assert-log 'Agdem died in keystone 249 \+12 .*death count 1, penalty 15 s' >= 1
+# defect 1: Xal'atath's Guile: Challenger's Burden carries 15 s, the client's GetDeathCount() returns 1, 15
+assert-log 'Challenger.s Burden 206151 on Rayna in keystone 249 \+12 .*: 15 s per death' >= 1
+# the harness gets no .wth reply while a keystone runs: /wth mplus records GetDeathCount() into SavedVariables (./client.sh addon dump)
+type /wth mplus
+console '.mythicplus status Rayna'
+shot plus12-bot-death-timer

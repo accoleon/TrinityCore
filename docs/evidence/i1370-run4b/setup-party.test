@@ -1,0 +1,8 @@
+# Rayna (level 90 through .character level) leads a party of the slice's four roster bots (goal none), invited from the console.
+console '.character level Rayna 90'
+console '.bots invite Sarsam Rayna'
+console '.bots invite Vpdkrunf Rayna'
+console '.bots invite Vpdkrune Rayna'
+console '.bots invite Agdem Rayna'
+expect 'eval return {UnitLevel("player"), GetNumGroupMembers()}' 'results[0][1]' == 5
+expect 'eval return {UnitLevel("player"), GetNumGroupMembers()}' 'results[0][0]' == 90

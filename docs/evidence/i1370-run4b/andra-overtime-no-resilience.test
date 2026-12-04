@@ -1,0 +1,57 @@
+# Defect 2, without resilience: Andra (guid 4, level 90, a second character on the client account) has no
+# character_mythic_plus_run rows, so her resilient level is +0. She runs Kings' Rest +12 solo (god mode), the run
+# completes over time (GM staging as in overtime-plus12-resilient.test), and the asynchronous resilience read that follows
+# the asynchronous commit of her own over-time row gives +0: the keystone drops +12 -> +11.
+type .gm off
+type .cheat god on
+type .go xyz -1601 1000 9 1642
+expect 'eval ResetInstances() return {select(3,GetInstanceInfo())}' '$ok' == 1
+console '.mythicplus key 249 12 Andra'
+console '.mythicplus resilience Andra'
+expect 'eval SetDungeonDifficultyID(1) return {GetDungeonDifficultyID()}' '$ok' == 1
+expect 'eval return {GetDungeonDifficultyID()}' 'results[0][0]' == 1
+expect 'eval SetDungeonDifficultyID(23) return {GetDungeonDifficultyID()}' '$ok' == 1
+expect 'eval return {GetDungeonDifficultyID()}' 'results[0][0]' == 23
+type .go xyz -941 2550 833.1 1762 1.5708
+expect 'eval SetCVar("SoftTargetInteract",3) SetBinding("F","INTERACTTARGET") return {d=select(3,GetInstanceInfo())}' 'results[0].d' == 23
+expect 'eval if GameMenuFrame:IsShown() then HideUIPanel(GameMenuFrame) end return {1}' '$ok' == 1
+type .go xyz -941 2550 833.1 1762 1.5708
+expect 'eval return {UnitName("softinteract") or "none"}' '$ok' == 1
+type .go xyz -941 2550 833.1 1762 1.5708
+expect 'eval return {UnitName("softinteract") or "none"}' '$ok' == 1
+type .go xyz -941 2550 833.1 1762 1.5708
+expect 'eval local e=ChatEdit_GetActiveWindow() if e then e:SetText("") ChatEdit_DeactivateChat(e) end if AchievementFrame and AchievementFrame:IsShown() then AchievementFrame:Hide() end return {UnitName("softinteract") or "none"}' '$ok' == 1
+key f
+expect 'eval return {s=ChallengesKeystoneFrame and ChallengesKeystoneFrame:IsShown() or false}' 'results[0].s' == true
+expect 'eval for b=0,4 do for s=1,C_Container.GetContainerNumSlots(b) do if C_Container.GetContainerItemID(b,s)==180653 then WTHB={b,s} end end end return {b=WTHB}' '$ok' == 1
+expect 'eval C_Container.PickupContainerItem(WTHB[1],WTHB[2]) C_ChallengeMode.SlotKeystone() return {C_ChallengeMode.GetSlottedKeystoneInfo()}' 'results[0][0]' == 249
+expect 'eval return {C_ChallengeMode.StartChallengeMode()}' 'results[0][0]' == true
+wait-log 'timer started for keystone 249 \+12' 1 60
+assert-log 'Challenger.s Burden 206151 on Andra in keystone 249 \+12 .*: 15 s per death' >= 1
+# Kings' Rest spawns 422 of the 608 Enemy Forces: Ghostly Brutes added at Andra make up the rest
+type .npc add temp 135231
+type .npc add temp 135231
+type .npc add temp 135231
+type .npc add temp 135231
+type .npc add temp 135231
+type .npc add temp 135231
+type .npc add temp 135231
+type .npc add temp 135231
+type .npc add temp 135231
+type .npc add temp 135231
+type .npc add temp 135231
+type .npc add temp 135231
+console '.mythicplus forces 100 Andra'
+console '.mythicplus timer 2000 Andra'
+console '.instance setbossstate 0 3 Andra'
+console '.instance setbossstate 1 3 Andra'
+console '.instance setbossstate 2 3 Andra'
+console '.instance setbossstate 3 3 Andra'
+console '.mythicplus status Andra'
+assert-log 'keystone 249 \+12 completed in instance .*over time - 0 upgrade level\(s\), 1 members' >= 1
+assert-log 'saved 1 character_mythic_plus_run rows for keystone 249 \+12 .*completedInTime 0' >= 1
+assert-log 'Andra.s resilient keystone level is \+0 \(8 pool dungeons\): keystone \+12 not resilient -> \+11 \(over time\)' >= 1
+assert-log 'Andra.s keystone 249 \+12 -> [0-9]+ \+11 \(over time\)' >= 1
+console '.mythicplus resilience Andra'
+type .go xyz -1601 1000 9 1642
+expect 'eval return {k=C_MythicPlus.GetOwnedKeystoneLevel(),m=C_MythicPlus.GetOwnedKeystoneChallengeMapID()}' 'results[0].k' == 11

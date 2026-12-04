@@ -1,0 +1,46 @@
+# Resume of run-plus7-pulsar.test at the Font of Power: the first interact found no soft target (UnitName("softinteract") none);
+# one more .go onto the Font spot gave it, then this file continues from the interact key.
+key f
+expect 'eval return {s=ChallengesKeystoneFrame and ChallengesKeystoneFrame:IsShown() or false}' 'results[0].s' == true
+expect 'eval for b=0,4 do for s=1,C_Container.GetContainerNumSlots(b) do if C_Container.GetContainerItemID(b,s)==180653 then WTHB={b,s} end end end return {b=WTHB}' '$ok' == 1
+expect 'eval C_Container.PickupContainerItem(WTHB[1],WTHB[2]) C_ChallengeMode.SlotKeystone() return {C_ChallengeMode.GetSlottedKeystoneInfo()}' 'results[0][0]' == 249
+expect 'eval return {C_ChallengeMode.StartChallengeMode()}' 'results[0][0]' == true
+wait-log 'timer started for keystone 249 \+7' 1 60
+assert-log 'started keystone 249 \+7 .*affixes 162 9 0 0, 5 players' >= 1
+assert-log 'Pulsar \(162\) active in keystone 249 \+7' >= 1
+type /target Agdem
+type .die
+console '.mythicplus status Rayna'
+assert-log 'Agdem died in keystone 249 \+7 .*death count 1, penalty 5 s' >= 1
+# defect 1: the client's C_ChallengeMode.GetDeathCount() reads Challenger's Burden (206151) effect 0 on the player: 1 death, 5 s below +12
+assert-log 'Challenger.s Burden 206151 on Rayna in keystone 249 \+7 .*: 5 s per death' >= 1
+# the harness gets no .wth reply while a keystone runs: /wth mplus records GetDeathCount() into SavedVariables (./client.sh addon dump)
+type /wth mplus
+type .npc add temp 135231
+type .npc add temp 135231
+type .npc add temp 135231
+type .npc add temp 135231
+type .npc add temp 135231
+type .npc add temp 135231
+type .npc add temp 135231
+type .npc add temp 135231
+# Rayna stands 25 yd from the party, so no one but her reaches her pulsar
+type .go xyz -941 2575 833.1 1762 1.5708
+wait-log 'Xal.atath casts Void Pulsar \(1216815\) in keystone 249 \+7' 1 150
+wait-log 'Void Pulsar .* summoned for Rayna in keystone 249 \+7 .*Void Pulsar 1216858 on Rayna: 1, releases in 15 s' 1 20
+assert-log 'Void Pulsar .* summoned for .* in keystone 249 \+7' >= 5
+# the owner's contact: .mythicplus pulsar own puts Rayna on her own pulsar; it stays (only another player intercepts it)
+console '.mythicplus pulsar own Rayna'
+console '.mythicplus status Rayna'
+assert-log 'Void Pulsar .* touched by its owner Rayna in instance [0-9]+: not removed' >= 1
+assert-log 'Void Pulsar .* soaked by Rayna' == 0
+# another player's contact: .mythicplus pulsar other puts Rayna on a party member's pulsar; she intercepts it
+console '.mythicplus pulsar other Rayna'
+console '.mythicplus status Rayna'
+assert-log 'Void Pulsar .* soaked by Rayna in instance [0-9]+, [0-9]+ ms before release: Void Pulsar 1216943 on 5 players' >= 1
+# back away: Rayna's own pulsar, untouched by another player, releases Xal'atath's Gift at 15 s
+type .go xyz -941 2575 833.1 1762 1.5708
+wait-log 'Void Pulsar .* released in instance [0-9]+: Xal.atath.s Gift 1216944 on [1-9]' 1 25
+type /wth mplus
+shot plus7-pulsar
+console '.mythicplus status Rayna'
