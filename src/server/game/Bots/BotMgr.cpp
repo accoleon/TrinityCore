@@ -1500,6 +1500,16 @@ uint32 BotMgr::EnsureBotGameAccount(uint32 bnetAccountId, std::string const& ema
             uint32 accountId = fields[0].GetUInt32();
             if (AccountMgr::GetCharactersCount(accountId) == 0)
             {
+                auto pendingIt = _pendingCreationAccounts.find(accountId);
+                if (pendingIt != _pendingCreationAccounts.end())
+                {
+                    if (!pendingIt->second.expired())
+                        continue;
+                    _pendingCreationAccounts.erase(pendingIt);
+                }
+                ObjectGuid holder;
+                if (IsAccountInUse(accountId, ObjectGuid::Empty, holder))
+                    continue;
                 gameAccountName = fields[1].GetString();
                 return accountId;
             }
@@ -1889,6 +1899,7 @@ void BotMgr::BeginCharacterCreation(BotCharacterCreation& creation, uint32 gameA
 
     creation.Pending = std::make_shared<BotPendingCharacter>(std::move(newChar), session,
         CharacterDatabase.AsyncCommitTransaction(trans), LoginDatabase.AsyncCommitTransaction(loginTransaction), useNPE);
+    _pendingCreationAccounts[gameAccountId] = creation.Pending;
 }
 
 uint32 BotMgr::EnsureBotBags(Player* bot)
