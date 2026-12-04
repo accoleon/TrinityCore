@@ -1,0 +1,5 @@
+3772|accepted|1492.2366943359375|-87.5855712890625|337.43740844726563|{"step":485,"quest":66116,"quest_level":14,"from":"npc","entry":190293,"giver_guid":"Creature-0-1-2444-0-190293-00000000C7"}
+4521|talk|1335.469970703125|-85.411003112792969|136.82589721679688|{"step":486,"entry":187119,"guid":"Creature-0-1-2444-0-187119-00000000DE","quest":66116,"result":"credited","kind":"objective_gossip","objective":427111,"total_from":1,"total_to":2}
+4523|objective|1335.469970703125|-85.411003112792969|136.82589721679688|{"step":487,"quest":66116,"objective":427111,"objective_type":0,"object":187119,"from":0,"to":1,"required":1}
+4528|turned_in|1335.469970703125|-85.411003112792969|136.82589721679688|{"step":488,"quest":66116,"quest_level":14,"to":"npc","entry":187119,"xp":975,"reward_item":0}
+4535|accepted|1335.469970703125|-85.411003112792969|136.82589721679688|{"step":489,"quest":66118,"quest_level":14,"from":"npc","entry":187119,"giver_guid":"Creature-0-1-2444-0-187119-00000000DE"}
