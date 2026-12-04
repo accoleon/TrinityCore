@@ -1,0 +1,6 @@
+# Item 1416: the staged level-10 human paladins reach Wrathion 189569 in Stormwind Keep, accept 65436 and advance; no stop
+db "SELECT COUNT(*) FROM bot_stopped s JOIN characters c ON c.guid=s.guid WHERE c.name IN ('Lumenrun','Lumenarr','Lumendfa','Lumendfb')" == 0
+log Bots.log "Lumenrun.*hop_failed" == 0
+log Bots.log "Lumenarr.*hop_failed" == 0
+log Bots.log "Lumendfa.*hop_failed" == 0
+log Bots.log "Lumendfb.*hop_failed" == 0
