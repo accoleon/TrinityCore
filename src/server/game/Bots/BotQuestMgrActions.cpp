@@ -1730,6 +1730,63 @@ namespace
         return FindGossipOptionByIdOrText(bot->PlayerTalkClass->GetGossipMenu(), step.GossipOptionId, step.GossipOptionText, pickedBy);
     }
 
+    /// What FollowGossipSubmenus picked: the menus it went through and the last option it selected.
+    struct GossipSubmenuWalk
+    {
+        uint32 Picks = 0;
+        uint32 LastMenu = 0;
+        int32 LastGossipOptionId = 0;
+        std::string LastOptionText;
+    };
+
+    /// After a pick opened a submenu of \a npc (`Select _"What do you mean, "high quality"?"_` ->
+    /// `Select _"What do you want to give Miguel?"_` -> `Select _"I will find these for you."_`), keep picking as a
+    /// client's player clicks through it: the option the NPC's SmartAI acts on in the shown menu, else the menu's only
+    /// option that opens a menu not shown yet. Stops once \a questId's objective total moves, at a menu already shown,
+    /// at a menu with no such option, or after four picks. \a firstMenu is the menu the first pick was made in.
+    GossipSubmenuWalk FollowGossipSubmenus(Player* bot, Creature* npc, uint32 firstMenu, uint32 questId, int32 before)
+    {
+        GossipSubmenuWalk walk;
+        if (!bot || !npc)
+            return walk;
+        std::vector<std::pair<uint32, uint32>> const selects = GetSmartGossipSelects(npc);
+        std::set<uint32> shown = { firstMenu };
+        for (uint32 depth = 0; depth < 4; ++depth)
+        {
+            if (!bot->IsInWorld() || GetQuestObjectiveTotal(bot, questId) != before)
+                break;
+            GossipMenu const& menu = bot->PlayerTalkClass->GetGossipMenu();
+            uint32 const shownMenu = menu.GetMenuId();
+            if (!shownMenu || menu.Empty() || !shown.insert(shownMenu).second)
+                break;
+
+            GossipMenuItem const* pick = nullptr;
+            for (GossipMenuItem const& item : menu.GetMenuItems())
+                for (auto const& [sender, action] : selects)
+                    if (sender == shownMenu && (!action || action == item.OrderIndex))
+                        pick = &item;
+            if (!pick && menu.GetMenuItemCount() == 1)
+            {
+                GossipMenuItem const& only = menu.GetMenuItems().front();
+                if (only.ActionMenuID && !shown.contains(only.ActionMenuID))
+                    pick = &only;
+            }
+            if (!pick)
+                break;
+
+            walk.LastMenu = shownMenu;
+            walk.LastGossipOptionId = pick->GossipOptionID;
+            walk.LastOptionText = pick->OptionText;
+            ++walk.Picks;
+            WorldPackets::NPC::GossipSelectOption select((WorldPacket(CMSG_GOSSIP_SELECT_OPTION)));
+            select.GossipUnit = npc->GetGUID();
+            select.GossipOptionID = pick->GossipOptionID;
+            select.GossipID = int32(shownMenu);
+            bot->GetSession()->HandleGossipSelectOptionOpcode(select);
+        }
+        return walk;
+    }
+
     /// The item a `collect`/hint step hunts: the step's own source item while the
     /// bot does not hold it (IsCollectSourceItemStep), else the first incomplete
     /// ITEM objective of the step's quest (FindIncompleteItemObjective).
@@ -4240,13 +4297,16 @@ bool BotQuestMgr::CreditGossipSelectObjective(Player* bot, State& state, BotGuid
     select.GossipOptionID = optionId;
     select.GossipID = int32(menuId);
     bot->GetSession()->HandleGossipSelectOptionOpcode(select);
+    GossipSubmenuWalk const walk = FollowGossipSubmenus(bot, npc, menuId, step.QuestId, before);
 
     state.LastInteractNpcId = npc->GetEntry();
     state.GossipSelectNpc = npc->GetGUID();
     int32 const after = GetQuestObjectiveTotal(bot, step.QuestId);
     InteractEv("gossip", bot, state, npc->GetEntry(), npc->GetGUID(), step.QuestId, after != before ? "credited" : "credits_nothing")
         .UInt("menu", menuId).UInt("option", orderIndex).Int("gossip_option_id", optionId).Str("picked_by", pickedBy)
-        .Str("option_text", pickText).Int("total_from", before).Int("total_to", after).UInt("rank", npcRank).Emit();
+        .Str("option_text", pickText).UInt("submenu_picks", walk.Picks).UInt("last_menu", walk.LastMenu)
+        .Int("last_gossip_option_id", walk.LastGossipOptionId).Str("last_option_text", walk.LastOptionText)
+        .Int("total_from", before).Int("total_to", after).UInt("rank", npcRank).Emit();
 
     if (after == before)
         return true;    // retried after BOT_PAID_GOSSIP_RETRY_MS, up to the attempt cap
@@ -4356,6 +4416,7 @@ bool BotQuestMgr::CreditStepQuestSmartGossip(Player* bot, State& state, BotGuide
     select.GossipOptionID = pick->GossipOptionID;
     select.GossipID = int32(menuId);
     bot->GetSession()->HandleGossipSelectOptionOpcode(select);
+    GossipSubmenuWalk const walk = FollowGossipSubmenus(bot, npc, menuId, questId, before);
 
     state.LastInteractNpcId = npc->GetEntry();
     {
@@ -4363,7 +4424,8 @@ bool BotQuestMgr::CreditStepQuestSmartGossip(Player* bot, State& state, BotGuide
         state.StepGossipAnswerMs = afterBound != before ? 0 : now;
         InteractEv("gossip", bot, state, npc->GetEntry(), npc->GetGUID(), questId, afterBound != before ? "credited" : "credits_nothing")
             .Str("kind", "bound_step").UInt("menu", menuId).UInt("option", orderIndex).Int("gossip_option_id", pickedOptionId)
-            .Str("picked_by", pickedBy).Str("option_text", text)
+            .Str("picked_by", pickedBy).Str("option_text", text).UInt("submenu_picks", walk.Picks).UInt("last_menu", walk.LastMenu)
+            .Int("last_gossip_option_id", walk.LastGossipOptionId).Str("last_option_text", walk.LastOptionText)
             .Int("total_from", before).Int("total_to", afterBound).UInt("attempt", state.PaidGossipAttempts).UInt("attempts_max", BOT_PAID_GOSSIP_MAX_ATTEMPTS).Emit();
     }
     return true;    // what the option starts (a fight) credits later; the talk row repeats while the quest is incomplete
