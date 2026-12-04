@@ -1,0 +1,37 @@
+# Keystone run Kings' Rest +7 (MapChallengeMode 249, a season pool map): out of any instance, a fresh Mythic instance,
+# the Font of Power, the keystone slotted and activated, creatures spawned for Enemy Forces, full Enemy Forces, then the
+# four bosses; the completion adds a Mythic Keystone vault activity (tier 256, level 7).
+key Escape
+type .tele SilvermoonCityMidnight
+expect 'eval return {m=select(8,GetInstanceInfo())}' 'results[0].m' == 0 240
+expect 'eval ResetInstances() return {ok=true}' 'results[0].ok' == true
+expect 'eval SetDungeonDifficultyID(23) return {ok=true}' 'results[0].ok' == true
+expect 'eval return {d=GetDungeonDifficultyID()}' 'results[0].d' == 23 20
+console '.mythicplus key 249 7 Rayna'
+type .go xyz -941 2550 833.1 1762 1.5708
+expect 'eval SetCVar("SoftTargetInteract",3) SetBinding("F","INTERACTTARGET") return {m=select(8,GetInstanceInfo()),d=select(3,GetInstanceInfo())}' 'results[0].m' == 1762 60
+expect 'eval return {d=select(3,GetInstanceInfo())}' 'results[0].d' == 23
+expect 'eval return {k=C_MythicPlus.GetOwnedKeystoneLevel(),m=C_MythicPlus.GetOwnedKeystoneChallengeMapID()}' 'results[0].k' == 7
+key f
+expect 'eval return {s=ChallengesKeystoneFrame and ChallengesKeystoneFrame:IsShown() or false}' 'results[0].s' == true 20
+expect 'eval for b=0,4 do for s=1,C_Container.GetContainerNumSlots(b) do if C_Container.GetContainerItemID(b,s)==180653 then WTHB={b,s} end end end return {b=WTHB}' '$ok' == 1
+expect 'eval C_Container.PickupContainerItem(WTHB[1],WTHB[2]) C_ChallengeMode.SlotKeystone() return {C_ChallengeMode.GetSlottedKeystoneInfo()}' 'results[0][0]' == 249
+expect 'eval return {C_ChallengeMode.StartChallengeMode()}' 'results[0][0]' == true
+wait-log 'timer started for keystone 249 \+7' 1 60
+type .cheat god on
+type .npc add temp 135231
+type .npc add temp 135231
+type .npc add temp 135231
+type .npc add temp 135231
+type .npc add temp 135231
+type .npc add temp 135231
+type .npc add temp 135231
+type .npc add temp 135231
+console '.mythicplus forces 100 Rayna'
+console '.instance setbossstate 0 3 Rayna'
+console '.instance setbossstate 1 3 Rayna'
+console '.instance setbossstate 2 3 Rayna'
+console '.instance setbossstate 3 3 Rayna'
+wait-db "SELECT COUNT(*) FROM character_weekly_reward_progress WHERE guid=8 AND activityTierId=256 AND level=7 AND mapId=1762" == 1 60
+assert-log 'keystone 249 \+7 completed in instance' >= 1
+assert-log 'WeeklyRewards: Rayna completed type 1 activity tier 256 \(difficulty 8\) level 7 map 1762' == 1
