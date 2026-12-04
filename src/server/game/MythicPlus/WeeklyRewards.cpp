@@ -39,7 +39,6 @@
 #include "WorldSession.h"
 #include <algorithm>
 #include <map>
-#include <mutex>
 #include <limits>
 #include <tuple>
 #include <unordered_set>
@@ -49,9 +48,6 @@ namespace
 {
 // a vault object the claim must be made at
 constexpr float WEEKLY_REWARD_CHEST_CLAIM_RANGE = 15.0f;
-
-std::mutex CreditedInstancesLock;
-std::unordered_set<uint32> CreditedInstances;
 
 uint32 ComputeItemLevel(ItemTemplate const* proto, std::vector<int32> const& bonusListIDs, uint32 playerLevel)
 {
@@ -268,12 +264,14 @@ uint32 PlayerWeeklyRewards::GenerateRewards(bool includeCurrentWeek)
         std::vector<int32> bonusListIDs = ItemBonusMgr::GetBonusListsForItem(itemId, ItemBonusMgr::ItemBonusGenerationParams(context, keystoneLevel));
         uint32 treeItemLevel = ComputeItemLevel(proto, bonusListIDs, _owner->GetLevel());
         int32 targetItemLevel = sWeeklyRewardMgr->GetRewardItemLevel(source->ActivityTierId, source->Level);
-        uint32 deltaBonusListId = 0;
         if (targetItemLevel > 0 && int32(treeItemLevel) != targetItemLevel)
         {
-            deltaBonusListId = ItemBonusMgr::GetItemBonusListForItemLevelDelta(int16(targetItemLevel - int32(treeItemLevel)));
-            if (deltaBonusListId)
-                bonusListIDs.push_back(deltaBonusListId);
+            std::vector<int32> ranked = sWeeklyRewardMgr->SelectTrackRankForItemLevel(proto, bonusListIDs, _owner->GetLevel(), targetItemLevel);
+            if (!ranked.empty())
+                bonusListIDs = std::move(ranked);
+            else
+                TC_LOG_ERROR("server.weeklyrewards", "WeeklyRewards: {} slot {}: no upgrade track rank of item {} bonus lists [{}] gives item level {}, the reward keeps item level {}",
+                    _owner->GetName(), threshold->ID, itemId, fmt::join(bonusListIDs, " "), targetItemLevel, treeItemLevel);
         }
         uint32 itemLevel = ComputeItemLevel(proto, bonusListIDs, _owner->GetLevel());
 
@@ -295,9 +293,9 @@ uint32 PlayerWeeklyRewards::GenerateRewards(bool includeCurrentWeek)
         choice.Claimed = false;
 
         TC_LOG_INFO("server.weeklyrewards", "WeeklyRewards: {} slot {} (type {} threshold {}, run {} of {}: activity tier {} difficulty {} level {} map {}): item {} context {} bonus lists [{}]: "
-            "item level {} from the bonus tree, {} with item level delta bonus list {} (MythicPlusSeasonRewardLevels item level {})",
+            "item level {} from the bonus tree, {} after the track rank (MythicPlusSeasonRewardLevels item level {})",
             _owner->GetName(), threshold->ID, int32(threshold->Type), threshold->Threshold, threshold->Threshold, activities.size(), source->ActivityTierId,
-            difficultyId, source->Level, source->MapId, itemId, uint32(context), fmt::join(bonusListIDs, " "), treeItemLevel, itemLevel, deltaBonusListId, targetItemLevel);
+            difficultyId, source->Level, source->MapId, itemId, uint32(context), fmt::join(bonusListIDs, " "), treeItemLevel, itemLevel, targetItemLevel);
     }
 
     uint32 progressBefore = includeCurrentWeek ? std::numeric_limits<uint32>::max() : currentPeriod;
@@ -494,6 +492,8 @@ void WeeklyRewardMgr::LoadFromDB()
     _seasonThresholds.clear();
     _dungeonLoot.clear();
     _finalDungeonEncounters.clear();
+    _trackGroupByBonusList.clear();
+    _trackRanks.clear();
 
     //                                                 0              1
     if (QueryResult result = WorldDatabase.Query("SELECT DisplaySeasonID, ThresholdID FROM weekly_reward_season_threshold ORDER BY DisplaySeasonID, ThresholdID"))
@@ -567,6 +567,23 @@ void WeeklyRewardMgr::LoadFromDB()
     }
 
     std::erase_if(_dungeonLoot, [](auto const& entry) { return entry.second.empty(); });
+
+    // upgrade tracks: the ranks of an ItemBonusListGroup in SequenceValue order
+    std::unordered_map<uint32, std::vector<ItemBonusListGroupEntryEntry const*>> groupEntries;
+    for (ItemBonusListGroupEntryEntry const* groupEntry : sItemBonusListGroupEntryStore)
+        if (groupEntry->ItemBonusListID && groupEntry->SequenceValue > 0)
+            groupEntries[groupEntry->ItemBonusListGroupID].push_back(groupEntry);
+
+    for (auto& [groupId, entries] : groupEntries)
+    {
+        std::ranges::sort(entries, {}, &ItemBonusListGroupEntryEntry::SequenceValue);
+        std::vector<int32>& ranks = _trackRanks[groupId];
+        for (ItemBonusListGroupEntryEntry const* groupEntry : entries)
+        {
+            ranks.push_back(groupEntry->ItemBonusListID);
+            _trackGroupByBonusList.emplace(groupEntry->ItemBonusListID, groupId);
+        }
+    }
 
     std::vector<std::string> thresholds;
     for (WeeklyRewardChestThresholdEntry const* threshold : GetSeasonThresholds())
@@ -714,32 +731,46 @@ bool WeeklyRewardMgr::CanEarnCredit(Player const* player) const
     return IsEnabled() && player->GetLevel() >= sWorld->getIntConfig(CONFIG_MAX_PLAYER_LEVEL);
 }
 
-void WeeklyRewardMgr::OnDungeonEncounterDone(InstanceMap* map, DungeonEncounterEntry const* dungeonEncounter, bool allBossesDone)
+std::vector<int32> WeeklyRewardMgr::SelectTrackRankForItemLevel(ItemTemplate const* proto, std::vector<int32> const& bonusListIDs, uint32 playerLevel, int32 itemLevel) const
+{
+    for (std::size_t i = 0; i < bonusListIDs.size(); ++i)
+    {
+        auto group = _trackGroupByBonusList.find(bonusListIDs[i]);
+        if (group == _trackGroupByBonusList.end())
+            continue;
+
+        for (int32 rankBonusListId : _trackRanks.at(group->second))
+        {
+            std::vector<int32> ranked = bonusListIDs;
+            ranked[i] = rankBonusListId;
+            if (int32(ComputeItemLevel(proto, ranked, playerLevel)) == itemLevel)
+                return ranked;
+        }
+    }
+
+    return {};
+}
+
+bool WeeklyRewardMgr::OnDungeonEncounterDone(InstanceMap* map, DungeonEncounterEntry const* dungeonEncounter, bool allBossesDone)
 {
     Difficulty difficulty = map->GetDifficultyID();
     if (difficulty != DIFFICULTY_HEROIC && difficulty != DIFFICULTY_MYTHIC)
-        return;
+        return false;
 
     MapEntry const* mapEntry = map->GetEntry();
     if (!mapEntry || mapEntry->InstanceType != MAP_INSTANCE || mapEntry->ExpansionID != CURRENT_EXPANSION)
-        return;
+        return false;
 
     uint32 finalEncounter = GetFinalDungeonEncounter(map->GetId());
     if (!allBossesDone && (!finalEncounter || dungeonEncounter->ID != finalEncounter))
-        return;
-
-    {
-        std::scoped_lock lock(CreditedInstancesLock);
-        if (!CreditedInstances.insert(map->GetInstanceId()).second)
-            return;
-    }
+        return false;
 
     uint32 activityTierId = GetActivityTierId(difficulty);
     TC_LOG_INFO("server.weeklyrewards", "WeeklyRewards: map {} instance {} difficulty {} completed (DungeonEncounter {}, final {}, all bosses done {}): activity tier {}",
         map->GetId(), map->GetInstanceId(), uint32(difficulty), dungeonEncounter->ID, finalEncounter, allBossesDone ? 1 : 0, activityTierId);
 
     if (!activityTierId)
-        return;
+        return true;
 
     map->DoOnPlayers([&](Player* player)
     {
@@ -751,6 +782,7 @@ void WeeklyRewardMgr::OnDungeonEncounterDone(InstanceMap* map, DungeonEncounterE
 
         player->GetWeeklyRewards()->AddActivity(WeeklyRewardChestThresholdType::Activities, activityTierId, 0, map->GetId(), 0);
     });
+    return true;
 }
 
 void WeeklyRewardMgr::OnKeystoneCompleted(Player* player, MapChallengeModeEntry const* challengeMode, uint32 level)

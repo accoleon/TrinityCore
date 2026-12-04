@@ -67,7 +67,7 @@ DungeonEncounterEntry const* BossInfo::GetDungeonEncounterForDifficulty(Difficul
 }
 
 InstanceScript::InstanceScript(InstanceMap* map) noexcept : instance(map), _instanceSpawnGroups(sObjectMgr->GetInstanceSpawnGroupsForMap(map->GetId())),
-_entranceId(0), _temporaryEntranceId(0), _combatResurrectionTimer(0), _combatResurrectionCharges(0), _combatResurrectionTimerStarted(false)
+_entranceId(0), _temporaryEntranceId(0), _combatResurrectionTimer(0), _combatResurrectionCharges(0), _combatResurrectionTimerStarted(false), _weeklyRewardCredited(false)
 {
 #ifdef TRINITY_API_USE_DYNAMIC_LINKING
     uint32 scriptId = sObjectMgr->GetInstanceTemplate(map->GetId())->ScriptId;
@@ -488,10 +488,10 @@ bool InstanceScript::SetBossState(uint32 id, EncounterState state)
             if (dungeonEncounter)
                 instance->UpdateInstanceLock({ dungeonEncounter, id, state });
 
-            if (state == DONE && dungeonEncounter)
+            if (state == DONE && dungeonEncounter && !_weeklyRewardCredited)
             {
                 bool allBossesDone = std::ranges::all_of(bosses, [](BossInfo const& boss) { return boss.state == DONE; });
-                sWeeklyRewardMgr->OnDungeonEncounterDone(instance, dungeonEncounter, allBossesDone);
+                _weeklyRewardCredited = sWeeklyRewardMgr->OnDungeonEncounterDone(instance, dungeonEncounter, allBossesDone);
             }
         }
 
