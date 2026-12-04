@@ -553,7 +553,7 @@ struct BotTravelTrip
     float WalkZ = 0.0f;
     uint32 WalkZTryMs = 0;                  // the hop's last FindMeshFloor attempt
     uint32 WalkZTries = 0;                  // the hop's FindMeshFloor attempts (capped at ROUTED_WALK_MESH_Z_TRIES)
-    char const* WalkZSource = "mesh";      // the rule that chose WalkZ: mesh (a normal path from the bot) or mesh_route
+    char const* WalkZSource = "mesh";      // the rule that chose WalkZ: mesh (a normal path from the bot), mesh_wide or mesh_route
     // The walk hop's blocked-walk flight. 0 not checked, 1 checked (the walk can reach the point, or the answer
     // was unknown), 2 the walk is blocked and the flight is pending (mount, then launch), 3 launched, 4 refused. Reset
     // at every hop's open; checked at most once per hop.
