@@ -1,0 +1,5 @@
+db world "SELECT PhaseId FROM gameobject WHERE guid=66377 AND id=190937" == 0
+db world "SELECT PhaseId FROM gameobject WHERE guid=66378 AND id=190938" == 0
+db world "SELECT PhaseId FROM creature WHERE id=28919" == 171
+db world "SELECT COUNT(*) FROM creature WHERE map=609 AND position_x BETWEEN 1700 AND 1900 AND position_y BETWEEN -6050 AND -5800 AND PhaseId=0" == 0
+db "SELECT status FROM character_queststatus WHERE guid=83 AND quest=12716" == 3
