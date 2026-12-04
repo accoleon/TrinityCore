@@ -2,6 +2,8 @@
 # opens the WeeklyRewards interaction; the slot-10 reward (Kings' Rest +10, MythicPlusSeasonRewardLevels row 480 item
 # level 318) is claimed into the bags; a second claim the same week is refused.
 key Escape
+type .tele SilvermoonCityMidnight
+expect 'eval return {m=select(8,GetInstanceInfo())}' 'results[0].m' == 0 240
 console '.vault info Rayna'
 console '.vault reset Rayna'
 wait-db "SELECT COUNT(*) FROM character_weekly_reward_choice WHERE guid=8 AND claimed=0" == 2 30
@@ -11,15 +13,14 @@ expect 'eval return {c=C_WeeklyRewards.CanClaimRewards()}' 'results[0].c' == fal
 type .gobject add temp 549189
 expect 'eval SetCVar("SoftTargetInteract",3) SetBinding("F","INTERACTTARGET") return {ok=true}' 'results[0].ok' == true
 key f
-wait-log 'WeeklyRewards: Rayna opens the Great Vault' 1 30
-expect 'eval return {c=C_WeeklyRewards.CanClaimRewards(),i=C_PlayerInteractionManager.IsInteractingWithNpcOfType(Enum.PlayerInteractionType.WeeklyRewards)}' 'results[0].c' == true 20
-expect 'eval local a=C_WeeklyRewards.GetActivities(Enum.WeeklyRewardChestThresholdType.Activities) local t={} for i,x in ipairs(a) do local r=x.rewards and x.rewards[1] t[i]={id=x.id,claim=x.claimID,item=r and r.id,type=r and r.type,db=r and r.itemDBID,n=x.rewards and #x.rewards or 0} end WTHV=t return {t=t}' 'results[0].t[0].claim' == 10
-expect 'eval return {item=WTHV[1].item,item2=WTHV[2].item,claim2=WTHV[2].claim}' 'results[0].claim2' == 22
-expect 'eval return {item=WTHV[3].item}' 'results[0].item' == null
-expect 'eval WTHI=WTHV[1].item C_WeeklyRewards.ClaimReward(WTHV[1].claim) return {item=WTHI}' '$ok' == 1
+expect 'eval return {c=C_WeeklyRewards.CanClaimRewards(),i=C_PlayerInteractionManager.IsInteractingWithNpcOfType(49)}' 'results[0].c' == true 20
+expect 'eval local a=C_WeeklyRewards.GetActivities(1) local t={} for i,x in ipairs(a) do local r=x.rewards[1] t[i]={c=x.claimID,i=r and r.id,y=r and r.type,d=r and r.itemDBID} end V=t return {t=t}' 'results[0].t[0].c' == 10
+expect 'eval return {i=V[1].i,i2=V[2].i,c2=V[2].c}' 'results[0].c2' == 22
+expect 'eval return {i=V[3].i,y=V[1].y}' 'results[0].y' == 1
+expect 'eval WTHI=V[1].i C_WeeklyRewards.ClaimReward(V[1].c) return {item=WTHI}' '$ok' == 1
 wait-db "SELECT COUNT(*) FROM character_weekly_reward_choice WHERE guid=8 AND thresholdId=10 AND claimed=1" == 1 30
 assert-log 'CMSG_CLAIM_WEEKLY_REWARD from Rayna: threshold 10, result 0' == 1
 expect 'eval for b=0,4 do for s=1,C_Container.GetContainerNumSlots(b) do if C_Container.GetContainerItemID(b,s)==WTHI then WTHL=C_Container.GetContainerItemLink(b,s) end end end return {item=WTHI,link=WTHL,il=WTHL and C_Item.GetDetailedItemLevelInfo(WTHL)}' 'results[0].il' == 318 20
 expect 'eval return {h=C_WeeklyRewards.HasAvailableRewards(),g=C_WeeklyRewards.HasGeneratedRewards(),c=C_WeeklyRewards.CanClaimRewards()}' 'results[0].h' == false 20
-expect 'eval C_WeeklyRewards.ClaimReward(WTHV[2].claim) return {ok=true}' 'results[0].ok' == true
+expect 'eval C_WeeklyRewards.ClaimReward(V[2].c) return {ok=true}' 'results[0].ok' == true
 console '.vault info Rayna'

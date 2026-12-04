@@ -1,0 +1,12 @@
+# The vault interaction (opened by the Great Vault object beside Rayna) and the claim; vault.test's first part ran it up to the key press.
+expect 'eval return {c=C_WeeklyRewards.CanClaimRewards(),i=C_PlayerInteractionManager.IsInteractingWithNpcOfType(49)}' 'results[0].c' == true 20
+expect 'eval local a=C_WeeklyRewards.GetActivities(1) local t={} for i,x in ipairs(a) do local r=x.rewards[1] t[i]={c=x.claimID,i=r and r.id,y=r and r.type,d=r and r.itemDBID} end V=t return {t=t}' 'results[0].t[0].c' == 10
+expect 'eval return {i=V[1].i,i2=V[2].i,c2=V[2].c}' 'results[0].c2' == 22
+expect 'eval return {i=V[3].i,y=V[1].y}' 'results[0].y' == 1
+expect 'eval WTHI=V[1].i C_WeeklyRewards.ClaimReward(V[1].c) return {item=WTHI}' '$ok' == 1
+wait-db "SELECT COUNT(*) FROM character_weekly_reward_choice WHERE guid=8 AND thresholdId=10 AND claimed=1" == 1 30
+assert-log 'CMSG_CLAIM_WEEKLY_REWARD from Rayna: threshold 10, result 0' == 1
+expect 'eval for b=0,4 do for s=1,C_Container.GetContainerNumSlots(b) do if C_Container.GetContainerItemID(b,s)==WTHI then WTHL=C_Container.GetContainerItemLink(b,s) end end end return {item=WTHI,link=WTHL,il=WTHL and C_Item.GetDetailedItemLevelInfo(WTHL)}' 'results[0].il' == 318 20
+expect 'eval return {h=C_WeeklyRewards.HasAvailableRewards(),g=C_WeeklyRewards.HasGeneratedRewards(),c=C_WeeklyRewards.CanClaimRewards()}' 'results[0].h' == false 20
+expect 'eval C_WeeklyRewards.ClaimReward(V[2].c) return {ok=true}' 'results[0].ok' == true
+console '.vault info Rayna'

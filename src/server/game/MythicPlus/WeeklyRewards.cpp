@@ -254,7 +254,8 @@ uint32 PlayerWeeklyRewards::GenerateRewards(bool includeCurrentWeek)
         usedItems.insert(itemId);
         ItemTemplate const* proto = sObjectMgr->GetItemTemplate(itemId);
 
-        ItemContext context = ItemContext::Dungeon_Heroic;
+        // the vault's own item contexts: Mythic Keystone with the keystone level, Mythic and Heroic dungeons
+        ItemContext context = ItemContext::Dungeon_Heroic_Jackpot;
         Optional<int32> keystoneLevel;
         if (difficultyId == DIFFICULTY_MYTHIC_KEYSTONE)
         {
@@ -262,7 +263,7 @@ uint32 PlayerWeeklyRewards::GenerateRewards(bool includeCurrentWeek)
             keystoneLevel = source->Level;
         }
         else if (difficultyId == DIFFICULTY_MYTHIC)
-            context = ItemContext::Dungeon_Mythic;
+            context = ItemContext::Dungeon_Mythic_Jackpot;
 
         std::vector<int32> bonusListIDs = ItemBonusMgr::GetBonusListsForItem(itemId, ItemBonusMgr::ItemBonusGenerationParams(context, keystoneLevel));
         uint32 treeItemLevel = ComputeItemLevel(proto, bonusListIDs, _owner->GetLevel());
