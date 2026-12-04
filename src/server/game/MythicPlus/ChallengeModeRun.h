@@ -45,6 +45,17 @@ static constexpr uint32 CHALLENGE_MODE_COUNTDOWN_SECONDS = 10;
 // Challenger's Might: effect 0 SPELL_AURA_MOD_INCREASE_HEALTH_PERCENT, effect 1 SPELL_AURA_MOD_DAMAGE_PERCENT_DONE (all schools)
 static constexpr uint32 SPELL_CHALLENGERS_MIGHT = 206150;
 
+// Xal'atath's Bargain: Pulsar (KeystoneAffix 162)
+static constexpr int32 KEYSTONE_AFFIX_XALATATHS_BARGAIN_PULSAR = 162;
+static constexpr uint32 NPC_XALATATH_HARBINGER       = 236933;   // summoned by spell 1217019 Xal'atath's Bargain: Pulsar
+static constexpr uint32 NPC_VOID_PULSAR              = 257809;
+static constexpr uint32 SPELL_VOID_PULSAR_CAST       = 1216815;  // Xal'atath's 4 s cast
+static constexpr uint32 SPELL_VOID_PULSAR_ORBIT      = 1216858;  // 15 s: a void pulsar orbits the player
+static constexpr uint32 SPELL_VOID_PULSAR_EMPOWER    = 1216943;  // players: 4% mastery, 2% leech, 30 s, 5 stacks
+static constexpr uint32 SPELL_XALATATHS_GIFT_PULSAR  = 1216944;  // creatures: +10% damage done, -20% damage taken, 20 s, 5 stacks
+// Resilient Keystones: an over-time or reset keystone of this level or higher does not drop below the owner's resilient level
+static constexpr uint32 KEYSTONE_RESILIENCE_MIN_LEVEL = 12;
+
 /**
  * One keystone run in an instance that a Font of Power switched to Mythic Keystone difficulty.
  *
@@ -92,8 +103,27 @@ public:
     // ApplyScaling through the creature's map when that map holds a keystone run
     static void ApplyScalingInRun(Creature* creature);
 
+    // the lowest of the character's best in-time keystone levels over every season pool dungeon this season (0 when a pool
+    // dungeon has no in-time run): the level its keystones keep after a failed run of KEYSTONE_RESILIENCE_MIN_LEVEL or higher
+    static uint32 GetResilientLevel(ObjectGuid::LowType guid);
+
 private:
+    struct VoidPulsar
+    {
+        ObjectGuid Pulsar;
+        ObjectGuid Owner;
+        uint32 ExpireMs;    // GameTime::GetGameTimeMS() when the pulsar releases its energy to the creatures
+        float Angle;
+    };
+
     void BeginTimer();
+    void UpdatePulsar(uint32 diff);
+    Creature* SummonXalatath(Player* near);
+    void SpawnVoidPulsars();
+    void UpdateVoidPulsars(uint32 diff);
+    void SoakVoidPulsar(VoidPulsar const& pulsar, Creature* pulsarCreature, Player* soaker);
+    void ReleaseVoidPulsar(VoidPulsar const& pulsar, Creature* pulsarCreature);
+    void DespawnVoidPulsars();
     void SendStart(Player* receiver) const;
     void SendElapsedTimer(Player* receiver) const;
     void SendToPlayers(WorldPacket const* packet) const;
@@ -115,6 +145,13 @@ private:
     uint32 _deathCount;
     uint32 _finalDurationMs;
     time_t _startTime;
+
+    // Xal'atath's Bargain: Pulsar
+    ObjectGuid _xalatath;
+    uint32 _pulsarCombatMs;         // combat time since the last Void Pulsar cast
+    uint32 _pulsarCastLeftMs;       // the running Void Pulsar cast, 0 when none
+    uint32 _pulsarMoveMs;
+    std::vector<VoidPulsar> _voidPulsars;
 };
 
 #endif // TRINITYCORE_CHALLENGE_MODE_RUN_H

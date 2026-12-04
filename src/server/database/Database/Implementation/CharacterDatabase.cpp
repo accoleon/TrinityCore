@@ -221,6 +221,8 @@ void CharacterDatabaseConnection::DoPrepareStatements()
     PrepareStatement(CHAR_DEL_CHARACTER_WEEKLY_REWARD_CHOICES, "DELETE FROM character_weekly_reward_choice WHERE guid = ?", CONNECTION_BOTH);
     PrepareStatement(CHAR_UPD_CHARACTER_WEEKLY_REWARD_CHOICE_CLAIMED, "UPDATE character_weekly_reward_choice SET claimed = 1, claimTime = ? "
         "WHERE guid = ? AND thresholdId = ? AND rewardIndex = ?", CONNECTION_BOTH);
+    PrepareStatement(CHAR_SEL_CHARACTER_MYTHIC_PLUS_BEST_IN_TIME, "SELECT mapChallengeModeId, MAX(level) FROM character_mythic_plus_run "
+        "WHERE guid = ? AND season = ? AND completedInTime = 1 GROUP BY mapChallengeModeId", CONNECTION_SYNCH);
     PrepareStatement(CHAR_SEL_ACCOUNT_INSTANCELOCKTIMES, "SELECT instanceId, releaseTime FROM account_instance_times WHERE accountId = ?", CONNECTION_ASYNC);
 
     PrepareStatement(CHAR_SEL_CHARACTER_ACTIONS_SPEC, "SELECT button, action, type FROM character_action WHERE guid = ? AND spec = ? AND traitConfigId = ? ORDER BY button", CONNECTION_ASYNC);

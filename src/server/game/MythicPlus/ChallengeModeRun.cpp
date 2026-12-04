@@ -32,16 +32,23 @@
 #include "MythicPlusPackets.h"
 #include "ObjectAccessor.h"
 #include "Player.h"
+#include "CombatManager.h"
 #include "Containers.h"
+#include "MotionMaster.h"
+#include "TemporarySummon.h"
 #include "Random.h"
 #include "SpellAuraEffects.h"
 #include "SpellAuras.h"
+#include "SpellInfo.h"
 #include "SpellMgr.h"
 #include "StringFormat.h"
 #include "World.h"
 #include "WorldSession.h"
 #include <algorithm>
 #include <cmath>
+#include <fmt/ranges.h>
+#include <limits>
+#include <unordered_map>
 
 namespace
 {
@@ -54,13 +61,23 @@ constexpr double TYRANNICAL_HEALTH = 1.25;
 constexpr double TYRANNICAL_DAMAGE = 1.15;
 constexpr double FORTIFIED_HEALTH  = 1.20;
 constexpr double FORTIFIED_DAMAGE  = 1.20;
+
+// Xal'atath's Bargain: Pulsar. The 15 s orbit (spell 1216858 duration), the 4 s cast (1216815) and the 60 s between casts
+// (the shortest interval in Warcraft Logs keystone runs with affix 162) are retail facts; the orbit radius and period and the
+// contact radius are not published.
+constexpr uint32 VOID_PULSAR_INTERVAL_MS     = 60 * IN_MILLISECONDS;
+constexpr uint32 VOID_PULSAR_LIFETIME_MS     = 15 * IN_MILLISECONDS;
+constexpr uint32 VOID_PULSAR_MOVE_STEP_MS    = 250;
+constexpr float  VOID_PULSAR_ORBIT_RADIUS    = 5.0f;
+constexpr float  VOID_PULSAR_ORBIT_PERIOD_S  = 8.0f;
+constexpr float  VOID_PULSAR_CONTACT_RADIUS  = 2.0f;
 }
 
 ChallengeModeRun::ChallengeModeRun(InstanceMap* map, MapChallengeModeEntry const* challengeMode, uint32 level, KeystoneAffixes const& affixes,
     ObjectGuid keystoneOwner, ObjectGuid keystoneItem) : _map(map), _challengeMode(challengeMode), _level(level), _affixes(affixes),
     _keystoneOwner(keystoneOwner), _keystoneItem(keystoneItem), _state(ChallengeModeRunState::Countdown),
     _countdownLeftMs(CHALLENGE_MODE_COUNTDOWN_SECONDS * IN_MILLISECONDS), _timerStartMs(0), _penaltyMs(0), _deathCount(0),
-    _finalDurationMs(0), _startTime(GameTime::GetGameTime())
+    _finalDurationMs(0), _startTime(GameTime::GetGameTime()), _pulsarCombatMs(0), _pulsarCastLeftMs(0), _pulsarMoveMs(0)
 {
 }
 
@@ -84,6 +101,12 @@ void ChallengeModeRun::Start()
 
 void ChallengeModeRun::Update(uint32 diff)
 {
+    if (_state == ChallengeModeRunState::Running)
+    {
+        UpdatePulsar(diff);
+        return;
+    }
+
     if (_state != ChallengeModeRunState::Countdown)
         return;
 
@@ -110,6 +133,245 @@ void ChallengeModeRun::BeginTimer()
 
     TC_LOG_INFO("server.mythicplus", "Mythic+: timer started for keystone {} +{} in instance {}, limit {} s", _challengeMode->ID, _level, _map->GetInstanceId(),
         GetTimeLimitMs() / IN_MILLISECONDS);
+
+    TC_LOG_INFO("server.mythicplus", "Mythic+: Xal'atath's Bargain: Pulsar ({}) {} in keystone {} +{} (instance {}), affixes {} {} {} {}",
+        KEYSTONE_AFFIX_XALATATHS_BARGAIN_PULSAR, HasAffix(KEYSTONE_AFFIX_XALATATHS_BARGAIN_PULSAR) ? "active" : "not active",
+        _challengeMode->ID, _level, _map->GetInstanceId(), _affixes[0], _affixes[1], _affixes[2], _affixes[3]);
+}
+
+void ChallengeModeRun::UpdatePulsar(uint32 diff)
+{
+    if (!HasAffix(KEYSTONE_AFFIX_XALATATHS_BARGAIN_PULSAR))
+        return;
+
+    UpdateVoidPulsars(diff);
+
+    if (_pulsarCastLeftMs)
+    {
+        if (_pulsarCastLeftMs > diff)
+        {
+            _pulsarCastLeftMs -= diff;
+            return;
+        }
+
+        _pulsarCastLeftMs = 0;
+        SpawnVoidPulsars();
+        return;
+    }
+
+    // the bargain runs while the party fights: only combat time counts towards the next cast
+    Player* fighter = nullptr;
+    _map->DoOnPlayers([&fighter](Player* player)
+    {
+        if (!fighter && player->IsAlive() && player->IsInCombat() && !player->IsGameMaster())
+            fighter = player;
+    });
+    if (!fighter)
+        return;
+
+    _pulsarCombatMs += diff;
+    if (_pulsarCombatMs < VOID_PULSAR_INTERVAL_MS)
+        return;
+
+    _pulsarCombatMs = 0;
+    Creature* xalatath = SummonXalatath(fighter);
+    SpellInfo const* castInfo = sSpellMgr->GetSpellInfo(SPELL_VOID_PULSAR_CAST, DIFFICULTY_NONE);
+    _pulsarCastLeftMs = std::max<uint32>(castInfo ? castInfo->CalcCastTime() : 0, 1);
+    SpellCastResult result = SPELL_FAILED_ERROR;
+    if (xalatath)
+        result = xalatath->CastSpell(xalatath, SPELL_VOID_PULSAR_CAST, CastSpellExtraArgs());
+
+    TC_LOG_INFO("server.mythicplus", "Mythic+: Xal'atath casts Void Pulsar ({}) in keystone {} +{} (instance {}) near {}: cast result {}, pulsars in {} ms",
+        SPELL_VOID_PULSAR_CAST, _challengeMode->ID, _level, _map->GetInstanceId(), fighter->GetName(), uint32(result), _pulsarCastLeftMs);
+}
+
+Creature* ChallengeModeRun::SummonXalatath(Player* near)
+{
+    Position pos = near->GetPosition();
+    near->MovePositionToFirstCollision(pos, 4.0f, float(M_PI));
+    pos.SetOrientation(pos.GetAbsoluteAngle(near));
+
+    if (Creature* xalatath = _map->GetCreature(_xalatath))
+    {
+        if (xalatath->IsInWorld())
+        {
+            xalatath->NearTeleportTo(pos);
+            return xalatath;
+        }
+    }
+
+    TempSummon* xalatath = near->SummonCreature(NPC_XALATATH_HARBINGER, pos, TEMPSUMMON_MANUAL_DESPAWN);
+    if (!xalatath)
+    {
+        TC_LOG_ERROR("server.mythicplus", "Mythic+: Xal'atath ({}) could not be summoned in instance {}", NPC_XALATATH_HARBINGER, _map->GetInstanceId());
+        return nullptr;
+    }
+
+    xalatath->SetUninteractible(true);
+    xalatath->SetImmuneToAll(true);
+    _xalatath = xalatath->GetGUID();
+    return xalatath;
+}
+
+void ChallengeModeRun::SpawnVoidPulsars()
+{
+    Creature* xalatath = _map->GetCreature(_xalatath);
+    uint32 now = GameTime::GetGameTimeMS();
+    _map->DoOnPlayers([&](Player* player)
+    {
+        if (!player->IsAlive() || player->IsGameMaster())
+            return;
+
+        float angle = player->GetOrientation();
+        Position pos(player->GetPositionX() + VOID_PULSAR_ORBIT_RADIUS * std::cos(angle), player->GetPositionY() + VOID_PULSAR_ORBIT_RADIUS * std::sin(angle),
+            player->GetPositionZ(), angle);
+        TempSummon* pulsar = player->SummonCreature(NPC_VOID_PULSAR, pos, TEMPSUMMON_MANUAL_DESPAWN);
+        if (!pulsar)
+        {
+            TC_LOG_ERROR("server.mythicplus", "Mythic+: Void Pulsar ({}) could not be summoned for {}", NPC_VOID_PULSAR, player->GetName());
+            return;
+        }
+
+        pulsar->SetUninteractible(true);
+        pulsar->SetImmuneToAll(true);
+        pulsar->SetDisableGravity(true);
+        Unit* caster = xalatath ? static_cast<Unit*>(xalatath) : static_cast<Unit*>(player);
+        caster->AddAura(SPELL_VOID_PULSAR_ORBIT, player);
+        _voidPulsars.push_back({ pulsar->GetGUID(), player->GetGUID(), now + VOID_PULSAR_LIFETIME_MS, angle });
+
+        TC_LOG_INFO("server.mythicplus", "Mythic+: Void Pulsar {} summoned for {} in keystone {} +{} (instance {}): Void Pulsar {} on {}: {}, releases in {} s",
+            pulsar->GetGUID().ToString(), player->GetName(), _challengeMode->ID, _level, _map->GetInstanceId(), SPELL_VOID_PULSAR_ORBIT, player->GetName(),
+            player->HasAura(SPELL_VOID_PULSAR_ORBIT) ? 1 : 0, VOID_PULSAR_LIFETIME_MS / IN_MILLISECONDS);
+    });
+}
+
+void ChallengeModeRun::UpdateVoidPulsars(uint32 diff)
+{
+    if (_voidPulsars.empty())
+        return;
+
+    _pulsarMoveMs += diff;
+    bool move = _pulsarMoveMs >= VOID_PULSAR_MOVE_STEP_MS;
+    float stepSeconds = _pulsarMoveMs / 1000.0f;
+    if (move)
+        _pulsarMoveMs = 0;
+
+    uint32 now = GameTime::GetGameTimeMS();
+    for (std::size_t i = 0; i < _voidPulsars.size();)
+    {
+        VoidPulsar& pulsar = _voidPulsars[i];
+        Creature* pulsarCreature = _map->GetCreature(pulsar.Pulsar);
+        Player* owner = ObjectAccessor::GetPlayer(_map, pulsar.Owner);
+        if (!pulsarCreature || !owner || !owner->IsAlive())
+        {
+            TC_LOG_INFO("server.mythicplus", "Mythic+: Void Pulsar {} dropped in instance {}: {}", pulsar.Pulsar.ToString(), _map->GetInstanceId(),
+                !pulsarCreature ? "the pulsar is gone" : !owner ? "its player left" : "its player died");
+            if (pulsarCreature)
+                pulsarCreature->DespawnOrUnsummon();
+            if (owner)
+                owner->RemoveAurasDueToSpell(SPELL_VOID_PULSAR_ORBIT);
+            _voidPulsars.erase(_voidPulsars.begin() + i);
+            continue;
+        }
+
+        Player* soaker = nullptr;
+        _map->DoOnPlayers([&](Player* player)
+        {
+            if (!soaker && player->IsAlive() && !player->IsGameMaster() && player->GetExactDist2d(pulsarCreature) <= VOID_PULSAR_CONTACT_RADIUS
+                && std::abs(player->GetPositionZ() - pulsarCreature->GetPositionZ()) <= 5.0f)
+                soaker = player;
+        });
+
+        if (soaker)
+        {
+            SoakVoidPulsar(pulsar, pulsarCreature, soaker);
+            _voidPulsars.erase(_voidPulsars.begin() + i);
+            continue;
+        }
+
+        if (int32(now - pulsar.ExpireMs) >= 0)
+        {
+            ReleaseVoidPulsar(pulsar, pulsarCreature);
+            _voidPulsars.erase(_voidPulsars.begin() + i);
+            continue;
+        }
+
+        if (move)
+        {
+            pulsar.Angle = Position::NormalizeOrientation(pulsar.Angle + float(2 * M_PI) * stepSeconds / VOID_PULSAR_ORBIT_PERIOD_S);
+            Position dest(owner->GetPositionX() + VOID_PULSAR_ORBIT_RADIUS * std::cos(pulsar.Angle),
+                owner->GetPositionY() + VOID_PULSAR_ORBIT_RADIUS * std::sin(pulsar.Angle), owner->GetPositionZ());
+            float speed = std::clamp(pulsarCreature->GetExactDist(dest) / std::max(stepSeconds, 0.05f), 1.0f, 40.0f);
+            pulsarCreature->GetMotionMaster()->MovePoint(0, dest, false, {}, speed);
+        }
+        ++i;
+    }
+}
+
+void ChallengeModeRun::SoakVoidPulsar(VoidPulsar const& pulsar, Creature* pulsarCreature, Player* soaker)
+{
+    if (Player* owner = ObjectAccessor::GetPlayer(_map, pulsar.Owner))
+        owner->RemoveAurasDueToSpell(SPELL_VOID_PULSAR_ORBIT);
+
+    uint32 empowered = 0;
+    _map->DoOnPlayers([&empowered](Player* player)
+    {
+        if (player->IsAlive() && player->AddAura(SPELL_VOID_PULSAR_EMPOWER, player))
+            ++empowered;
+    });
+
+    Aura const* empower = soaker->GetAura(SPELL_VOID_PULSAR_EMPOWER);
+    TC_LOG_INFO("server.mythicplus", "Mythic+: Void Pulsar {} soaked by {} in instance {}, {} ms before release: Void Pulsar {} on {} players, {} has {} stack(s)",
+        pulsar.Pulsar.ToString(), soaker->GetName(), _map->GetInstanceId(), int32(pulsar.ExpireMs - GameTime::GetGameTimeMS()), SPELL_VOID_PULSAR_EMPOWER,
+        empowered, soaker->GetName(), empower ? uint32(empower->GetStackAmount()) : 0);
+
+    pulsarCreature->DespawnOrUnsummon();
+}
+
+void ChallengeModeRun::ReleaseVoidPulsar(VoidPulsar const& pulsar, Creature* pulsarCreature)
+{
+    // the energy goes to the creatures fighting the party
+    std::vector<Creature*> creatures;
+    _map->DoOnPlayers([&creatures](Player* player)
+    {
+        for (auto const& [guid, ref] : player->GetCombatManager().GetPvECombatRefs())
+        {
+            Creature* creature = ref->GetOther(player)->ToCreature();
+            if (creature && creature->IsAlive() && std::find(creatures.begin(), creatures.end(), creature) == creatures.end())
+                creatures.push_back(creature);
+        }
+    });
+
+    std::vector<std::string> gifted;
+    for (Creature* creature : creatures)
+        if (Aura const* gift = creature->AddAura(SPELL_XALATATHS_GIFT_PULSAR, creature))
+            gifted.push_back(Trinity::StringFormat("{} x{}", creature->GetName(), uint32(gift->GetStackAmount())));
+
+    if (Player* owner = ObjectAccessor::GetPlayer(_map, pulsar.Owner))
+        owner->RemoveAurasDueToSpell(SPELL_VOID_PULSAR_ORBIT);
+
+    TC_LOG_INFO("server.mythicplus", "Mythic+: Void Pulsar {} released in instance {}: Xal'atath's Gift {} on {} creature(s) in combat{}{}",
+        pulsar.Pulsar.ToString(), _map->GetInstanceId(), SPELL_XALATATHS_GIFT_PULSAR, gifted.size(), gifted.empty() ? "" : ": ",
+        fmt::format("{}", fmt::join(gifted, ", ")));
+
+    pulsarCreature->DespawnOrUnsummon();
+}
+
+void ChallengeModeRun::DespawnVoidPulsars()
+{
+    for (VoidPulsar const& pulsar : _voidPulsars)
+    {
+        if (Creature* pulsarCreature = _map->GetCreature(pulsar.Pulsar))
+            pulsarCreature->DespawnOrUnsummon();
+        if (Player* owner = ObjectAccessor::GetPlayer(_map, pulsar.Owner))
+            owner->RemoveAurasDueToSpell(SPELL_VOID_PULSAR_ORBIT);
+    }
+    _voidPulsars.clear();
+    _pulsarCastLeftMs = 0;
+
+    if (Creature* xalatath = _map->GetCreature(_xalatath))
+        xalatath->DespawnOrUnsummon();
+    _xalatath.Clear();
 }
 
 void ChallengeModeRun::OnPlayerEnter(Player* player)
@@ -150,6 +412,7 @@ void ChallengeModeRun::OnScenarioCompleted()
 
     _finalDurationMs = GetElapsedMs();
     _state = ChallengeModeRunState::Completed;
+    DespawnVoidPulsars();
 
     uint32 upgradeLevels = ComputeUpgradeLevels(_finalDurationMs);
     bool inTime = upgradeLevels > 0;
@@ -210,6 +473,7 @@ void ChallengeModeRun::Abandon(Player* player)
         return;
 
     _state = ChallengeModeRunState::Abandoned;
+    DespawnVoidPulsars();
 
     WorldPackets::MythicPlus::StopElapsedTimer stopTimer;
     stopTimer.TimerID = CHALLENGE_MODE_ELAPSED_TIMER_ID;
@@ -422,6 +686,17 @@ void ChallengeModeRun::UpdateKeystone(int32 levelChange, bool changeDungeon, cha
     }
 
     uint32 newLevel = uint32(std::max<int32>(2, int32(_level) + levelChange));
+    if (levelChange < 0 && _level >= KEYSTONE_RESILIENCE_MIN_LEVEL)
+    {
+        // Resilient Keystones (spell 1220643): a failed keystone of level 12 or higher does not drop below the lowest of the
+        // owner's best in-time levels over every season dungeon
+        uint32 resilientLevel = GetResilientLevel(owner->GetGUID().GetCounter());
+        uint32 floorLevel = std::min(resilientLevel, _level);
+        TC_LOG_INFO("server.mythicplus", "Mythic+: {}'s resilient keystone level is +{} ({} pool dungeons): keystone +{} {} -> +{} ({})",
+            owner->GetName(), resilientLevel, sMythicPlusMgr->GetSeasonMaps().size(), _level, floorLevel > newLevel ? "kept by Resilient Keystones" : "not resilient",
+            std::max(floorLevel, newLevel), reason);
+        newLevel = std::max(floorLevel, newLevel);
+    }
     int32 newMap = _challengeMode->ID;
     if (changeDungeon)
     {
@@ -437,6 +712,37 @@ void ChallengeModeRun::UpdateKeystone(int32 levelChange, bool changeDungeon, cha
     MythicPlusMgr::SetKeystone(keystone, owner, newMap, newLevel);
 
     TC_LOG_INFO("server.mythicplus", "Mythic+: {}'s keystone {} +{} -> {} +{} ({})", owner->GetName(), _challengeMode->ID, _level, newMap, newLevel, reason);
+}
+
+uint32 ChallengeModeRun::GetResilientLevel(ObjectGuid::LowType guid)
+{
+    std::vector<int32> const& seasonMaps = sMythicPlusMgr->GetSeasonMaps();
+    if (seasonMaps.empty())
+        return 0;
+
+    CharacterDatabasePreparedStatement* stmt = CharacterDatabase.GetPreparedStatement(CHAR_SEL_CHARACTER_MYTHIC_PLUS_BEST_IN_TIME);
+    stmt->setUInt64(0, guid);
+    stmt->setInt32(1, sMythicPlusMgr->GetSeasonNumber());
+
+    std::unordered_map<int32, uint32> best;
+    if (PreparedQueryResult result = CharacterDatabase.Query(stmt))
+    {
+        do
+        {
+            Field* fields = result->Fetch();
+            best[fields[0].GetInt32()] = fields[1].GetUInt32();
+        } while (result->NextRow());
+    }
+
+    uint32 lowest = std::numeric_limits<uint32>::max();
+    for (int32 mapChallengeModeId : seasonMaps)
+    {
+        auto itr = best.find(mapChallengeModeId);
+        if (itr == best.end())
+            return 0;
+        lowest = std::min(lowest, itr->second);
+    }
+    return lowest;
 }
 
 void ChallengeModeRun::SaveRuns(uint32 durationMs, bool inTime)
