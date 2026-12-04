@@ -4497,7 +4497,8 @@ void BotQuestMgr::AdvancePastQuest(Player* bot, State& state, uint32 questId, ch
 bool BotQuestMgr::IsBoardingVehicleLeg(Player* bot, State const& state, BotGuideStep const& step) const
 {
     constexpr uint32 BOT_RIDE_SEAT_JOIN_MS = 3000;
-    return step.InVehicle && !bot->GetVehicleBase() && state.RideClickMs && state.RideClickRoute == state.Route
+    Unit const* const seat = bot->GetVehicleBase();
+    return step.InVehicle && (!seat || state.RideSeatedVehicle != seat->GetGUID()) && state.RideClickMs && state.RideClickRoute == state.Route
         && state.Route && state.Step < state.Route->Steps.size() && &state.Route->Steps[state.Step] == &step
         && state.RideClickStep == state.Step && getMSTimeDiff(state.RideClickMs, getMSTime()) < BOT_RIDE_SEAT_JOIN_MS;
 }
