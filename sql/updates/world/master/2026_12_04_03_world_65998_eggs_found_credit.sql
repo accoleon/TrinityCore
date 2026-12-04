@@ -15,3 +15,11 @@ DELETE FROM `conditions` WHERE `SourceTypeOrReferenceId`=22 AND `SourceGroup`=1 
 INSERT INTO `conditions` (`SourceTypeOrReferenceId`,`SourceGroup`,`SourceEntry`,`SourceId`,`ElseGroup`,`ConditionTypeOrReference`,`ConditionTarget`,`ConditionValue1`,`ConditionValue2`,`ConditionValue3`,`NegativeCondition`,`ErrorType`,`ErrorTextId`,`ScriptName`,`Comment`) VALUES
 (22,1,191904,0,0,9,0,65998,0,0,0,0,0,'','Ruby Dragon Eggs - LOS credit only while quest 65998 is taken'),
 (22,1,186822,0,0,9,0,65998,0,0,0,0,0,'','Infused Ruby Whelpling - LOS credit only while quest 65998 is taken');
+
+-- Ruby Dragon Eggs stand at every egg clutch of the quest, not only at the first one (4051,160): the guide's
+-- "Run next to the Ruby Dragon Eggs |q 65998/1 |goto 55.18,22.72" point is the third clutch (4164,252), and the
+-- whelplings there are the quest's kill targets, so once they are killed nothing at that point gives the credit.
+DELETE FROM `creature` WHERE `guid` IN (99465998,99465999);
+INSERT INTO `creature` (`guid`,`id`,`map`,`zoneId`,`areaId`,`spawnDifficulties`,`phaseUseFlags`,`PhaseId`,`PhaseGroup`,`terrainSwapMap`,`modelid`,`equipment_id`,`position_x`,`position_y`,`position_z`,`orientation`,`spawntimesecs`,`wander_distance`,`currentwaypoint`,`curHealthPct`,`MovementType`,`npcflag`,`unit_flags`,`unit_flags2`,`unit_flags3`,`ScriptName`,`StringId`,`VerifiedBuild`) VALUES
+(99465998,191904,2444,13644,0,'0',0,0,0,-1,0,0,4116.4,108.6,42.7,1.94136,120,0,0,NULL,0,NULL,NULL,NULL,NULL,'',NULL,0),
+(99465999,191904,2444,13644,0,'0',0,0,0,-1,0,0,4164.2,252.5,41.2,1.94136,120,0,0,NULL,0,NULL,NULL,NULL,NULL,'',NULL,0);

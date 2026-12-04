@@ -6737,6 +6737,40 @@ void BotQuestMgr::DoHint(Player* bot, State& state, BotGuideStep const& step)
                 "quest " + std::to_string(step.QuestId) + " incomplete, no objective left");
             return;
         }
+
+        // The row's own objective (`|q Q/N`) is an open MONSTER objective whose creature has no spawn (a credit
+        // placeholder such as "Kill Credit: Find Eggs [DNT]") and no later row of the quest names that objective:
+        // nothing the route does afterwards can credit it, and what credits it is at the point (a creature's SmartAI
+        // line-of-sight credit). The bot waits there, bounded by the step's interaction budget
+        // (Bot.Questing.ObjectiveTimeout); the cursor leaves the row once the objective is full (IsStepSatisfied).
+        if (atPoint && step.QuestId && step.ObjectiveIndex >= 1 && state.Route
+            && bot->GetQuestStatus(step.QuestId) == QUEST_STATUS_INCOMPLETE)
+        {
+            Quest const* quest = sObjectMgr->GetQuestTemplate(step.QuestId);
+            QuestObjective const* objective = GetGuideQuestObjective(quest, step.ObjectiveIndex);
+            uint16 const slot = bot->FindQuestSlot(step.QuestId);
+            bool laterRowNamesIt = false;
+            for (uint32 i = state.Step + 1; i < state.Route->Steps.size() && !laterRowNamesIt; ++i)
+            {
+                BotGuideStep const& later = state.Route->Steps[i];
+                if (later.QuestId != step.QuestId)
+                    continue;
+                if (later.Action == BotGuideAction::TurnIn)
+                    break;
+                laterRowNamesIt = later.ObjectiveIndex == step.ObjectiveIndex;
+            }
+            if (!laterRowNamesIt && objective && slot < MAX_QUEST_LOG_SIZE && objective->Type == QUEST_OBJECTIVE_MONSTER
+                && objective->ObjectID > 0 && objective->StorageIndex >= 0 && !bot->IsQuestObjectiveComplete(slot, quest, *objective)
+                && !CreatureEntryIsSpawned(uint32(objective->ObjectID)))
+            {
+                if (bot->isMoving())
+                    bot->StopMoving();
+                DiagStep(bot, state, "at the point, waiting for the row's own objective credit",
+                    "quest " + std::to_string(step.QuestId) + " objective " + std::to_string(objective->ID)
+                    + " (creature " + std::to_string(objective->ObjectID) + " has no spawn; no later row names it)");
+                return;
+            }
+        }
     }
     else
     {
