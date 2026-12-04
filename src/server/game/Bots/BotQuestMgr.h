@@ -2265,6 +2265,12 @@ private:
     /// and the caller returns for the next tick's pick.
     bool ItemUseApproachStalled(Player* bot, State& state, Creature* target, uint32 questId);
     bool TryUseQuestItemOnObjective(Player* bot, State& state, uint32 questId, uint32 guideItemId = 0);
+    /// TryUseQuestItemOnObjective for an item whose spell credits \a served on its caster only when it hits its explicit
+    /// unit target: the item is aimed at the creatures the spell's conditions name, else at the quest's other MONSTER
+    /// objectives' creatures and their kill-credit creatures, the nearest valid target of the spell on the ground first.
+    /// It is used while \a servedOpen or one of those objectives is open. False when there is nothing to aim it at.
+    bool UseCreditItemOnQuestCreature(Player* bot, State& state, Quest const* quest, Item* item, uint32 spellId,
+        SpellInfo const* spellInfo, std::vector<uint32> const& served, bool servedOpen);
 
     /// True when \a questId still has an incomplete monster/gameobject objective
     /// and the bot carries a usable quest item for it, i.e. the objective step
