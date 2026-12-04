@@ -3425,6 +3425,10 @@ void SpellMgr::LoadSpellInfoCustomAttributes()
             for (SpellInfo const& spellInfo : _GetSpellInfo(spellId))
                 const_cast<SpellInfo&>(spellInfo).AttributesCu |= SPELL_ATTR0_CU_AURA_CANNOT_BE_SAVED;
 
+    // Challenger's Burden (206151) belongs to the keystone run of the player's instance, which applies it on entering
+    for (SpellInfo const& spellInfo : _GetSpellInfo(206151))
+        const_cast<SpellInfo&>(spellInfo).AttributesCu |= SPELL_ATTR0_CU_AURA_CANNOT_BE_SAVED;
+
     TC_LOG_INFO("server.loading", ">> Loaded SpellInfo custom attributes in {} ms", GetMSTimeDiffToNow(oldMSTime));
 }
 

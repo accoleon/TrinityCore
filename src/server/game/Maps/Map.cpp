@@ -3122,6 +3122,9 @@ void InstanceMap::RemovePlayerFromMap(Player* player, bool remove)
     if (i_scenario)
         i_scenario->OnPlayerExit(player);
 
+    if (i_challengeModeRun)
+        i_challengeModeRun->OnPlayerLeave(player);
+
     Map::RemovePlayerFromMap(player, remove);
 }
 
