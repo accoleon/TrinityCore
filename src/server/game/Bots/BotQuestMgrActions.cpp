@@ -7549,6 +7549,17 @@ bool BotQuestMgr::DryStandPoint(Player* bot, State& state, float& x, float& y, f
     }
     if (!known->Found)
         return false;
+    // A bot already standing dry near the spot (a fight's hazard avoidance or the walk's end left it a few yards off,
+    // on a rock the navmesh does not reach) waits where it stands: the wait needs a dry floor by the point, not that one.
+    constexpr float DRY_STAND_SLACK_YD = 8.0f;
+    if (bot->GetExactDist2d(known->X, known->Y) <= DRY_STAND_SLACK_YD && std::fabs(bot->GetPositionZ() - known->Z) <= 5.0f
+        && !BotTravelMgr::InAir(bot) && !BotHazard::GetLiquidContact(bot, bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ()).Contact)
+    {
+        x = bot->GetPositionX();
+        y = bot->GetPositionY();
+        z = bot->GetPositionZ();
+        return true;
+    }
     x = known->X;
     y = known->Y;
     z = known->Z;
