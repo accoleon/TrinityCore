@@ -1103,6 +1103,10 @@ namespace
     // Restless Wetlands is left by a 15 yd drop to the ground the target stands on; the other way off it is the Hearthstone.
     constexpr float FLOOR_EXIT_ISLAND_DROP_MAX_YD = 25.0f;
     constexpr float FLOOR_EXIT_ISLAND_DROP_HP_PCT = 50.0f;
+    // A landing (or a floor walk's point) on navmesh whose whole island (flooded up to this many polygons) does not hold
+    // the target's polygon is a pit: the drops and walks off the Windyfin cliff top at (3084, -1850, 48) toward a Windyfin Windbringer 187432 land on the
+    // 98-polygon rock ledge at (3080, -1854.6, 33.7) under the rock arch, with no walk off it.
+    constexpr uint32 FLOOR_EXIT_PIT_POLYS = 512;
     constexpr float FLOOR_EXIT_GAIN_YD = 2.0f;
     constexpr float FLOOR_EXIT_ISLAND_YD = 20.0f;
     constexpr int FLOOR_EXIT_ISLAND_POLYS = 6;
@@ -1245,6 +1249,22 @@ namespace
         float const toTarget = std::atan2(y - by, x - bx);
         float const dropMax = closedIsland && bot->GetHealthPct() >= FLOOR_EXIT_ISLAND_DROP_HP_PCT
             ? FLOOR_EXIT_ISLAND_DROP_MAX_YD : FLOOR_EXIT_DROP_MAX_YD;
+        // A point on navmesh whose whole island (up to FLOOR_EXIT_PIT_POLYS) does not hold the target's polygon.
+        uint64 targetPoly = 0;
+        bool targetPolyRead = false;
+        auto pitPolys = [&](float px, float py, float pz) -> size_t
+        {
+            PathGenerator pit(bot);
+            PathGenerator::IslandFlood const flood = pit.FloodIsland(G3D::Vector3(px, py, pz), FLOOR_EXIT_PIT_POLYS);
+            if (!flood.Ran || !flood.Complete)
+                return 0;
+            if (!targetPolyRead)
+            {
+                targetPoly = pit.PolyOf(G3D::Vector3(x, y, z));
+                targetPolyRead = true;
+            }
+            return flood.Polys.count(targetPoly) ? 0 : flood.Polys.size();
+        };
         bool found = false;
         FloorExitPlan best;
         for (uint32 k = 0; k < FLOOR_EXIT_BEARINGS; ++k)
@@ -1275,6 +1295,11 @@ namespace
                 float const pz = map->GetHeight(ps, px, py, lineZ + 1.5f, true, 5.0f);
                 if (!(pz > INVALID_HEIGHT) || !FloorExitOnMesh(query, px, py, pz))
                     continue;
+                if (size_t const pit = pitPolys(px, py, pz))
+                {
+                    tries += Trinity::StringFormat("[mesh@{:.0f}:pit:{}]", s, pit);
+                    break;
+                }
                 Movement::PointsArray const line = { G3D::Vector3(bx, by, bz), G3D::Vector3(px, py, pz) };
                 BotWalkValidator::Result const w = BotWalkValidator::Validate(bot, line);
                 if (w.Validated && !w.Ok())
@@ -1320,6 +1345,11 @@ namespace
             if (closedIsland && !onMesh)
             {
                 tries += "[land:off_mesh]";
+                continue;
+            }
+            if (size_t const pit = onMesh ? pitPolys(lx, ly, lz) : 0)
+            {
+                tries += Trinity::StringFormat("[land:pit:{}]", pit);
                 continue;
             }
             float const landDist = onMesh ? 0.0f : FloorExitPolyDist(query, lx, ly, lz);
