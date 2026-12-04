@@ -2,9 +2,7 @@
 -- given by coming close to the Ruby Dragon Eggs, which break open into Infused Ruby Whelplings (186822). The
 -- whelpling objective (427478) is SEQUENCED after it, so no whelpling kill counts until 191884 is credited, and
 -- nothing on this server gave that credit. The eggs (191904) and the whelplings standing at the egg clutches credit
--- 191884 to a player holding the quest who comes within line of sight of them. The credit is given directly, not by
--- making the player cast Burst! [DNT] 373313 (its KILL_CREDIT 191884 effect): a cast on a player in flight stops its
--- landing spline.
+-- 191884 to a player holding the quest who comes within line of sight of them.
 DELETE FROM `smart_scripts` WHERE `entryorguid` IN (191904,186822) AND `source_type`=0;
 INSERT INTO `smart_scripts` (`entryorguid`,`source_type`,`id`,`link`,`event_type`,`event_phase_mask`,`event_chance`,`event_flags`,`event_param1`,`event_param2`,`event_param3`,`event_param4`,`event_param5`,`action_type`,`action_param1`,`action_param2`,`action_param3`,`action_param4`,`action_param5`,`action_param6`,`target_type`,`target_param1`,`target_param2`,`target_param3`,`target_param4`,`target_x`,`target_y`,`target_z`,`target_o`,`comment`) VALUES
 (191904,0,0,0,10,0,100,0,2,15,1000,1000,1,33,191884,0,0,0,0,0,7,0,0,0,0,0,0,0,0,'Ruby Dragon Eggs - OOC LOS player 15 yd - Kill Credit: Find Eggs 191884 (quest 65998)'),
