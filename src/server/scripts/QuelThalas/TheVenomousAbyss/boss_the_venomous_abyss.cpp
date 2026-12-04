@@ -85,7 +85,59 @@ enum VenomousAbyssSpells : uint32
     SPELL_BLOODVENOM_INJECTION_DOT  = 1284491,
     SPELL_VITRIOLIC_STASIS_BLOOD    = 1284588, // 30 s, Blood of Ula'tek
     SPELL_VITRIOLIC_STASIS_BREATH   = 1284606, // 30 s, Breath of Ula'tek
-    SPELL_BERSERK                   = 26662
+    SPELL_BERSERK                   = 26662,
+
+    // The Lost Explorers: Scrollsage Iku
+    SPELL_ICEBOUND_FLAMES           = 1286922, // 4 s cast, interruptible, 1 player
+    SPELL_BLINK_NOVA                = 1296021, // 7 s cast, raid damage (1294334) when it completes
+    SPELL_BLINK_NOVA_MARK           = 1296025, // the 7 s mark while Blink Nova casts
+    SPELL_SHREDDING_SHARDS          = 1295854, // 3.5 s channel
+    SPELL_SHREDDING_SHARDS_HIT      = 1310616, // a shard at the tank every 500 ms
+    SPELL_FROSTFIRE_VOLLEY          = 1295886, // empowered
+    SPELL_FROSTFIRE_VOLLEY_BOLTS    = 1295935,
+    // First Mate Nama
+    SPELL_SHELL_SPIN                = 1296062, // 4 s cast, 1 player
+    SPELL_MIGHTY_THUD               = 1296094, // empowered: 10 s cast, then three thuds 2 s apart
+    SPELL_MIGHTY_THUD_IMPACT        = 1296095,
+    SPELL_MIGHTY_THUD_SHOCKWAVE     = 1296135,
+    SPELL_MIGHTY_THUD_LEAP          = 1296133, // the thud lands at a player and knocks the players around back
+    // Trader Gebbo
+    SPELL_THROW_JUNK                = 1291933, // 3 s cast; seven pieces of junk (1291934) land
+    SPELL_THROW_JUNK_PIECE          = 1291934,
+    SPELL_THROW_JUNK_FISH           = 1306145, // 3 s cast; one piece (1306137) lands
+    SPELL_THROW_JUNK_FISH_PIECE     = 1306137,
+    SPELL_MUSHROOM_TOSS             = 1292104, // empowered: 7 s cast; thirteen Bouncy Mushrooms (1292105) land
+    SPELL_MUSHROOM_TOSS_PIECE       = 1292105,
+    SPELL_EXPLOSIVE_SURPRISE        = 1297625, // empowered: the 10 s mark on Gebbo
+    SPELL_EXPLOSIVE_SURPRISE_CAST   = 1296249, // 10 s cast at a player
+    // Mor'zahi
+    SPELL_FINAL_ASCENSION_AURA      = 1297075, // 60 s, from the pull
+    SPELL_FINAL_ASCENSION           = 1292779, // 5 s cast at 60 s, then a channel for the rest of the fight
+    SPELL_MORZAHIS_COMMAND_IKU      = 1297022, // the 60 s empowerment on the explorer Mor'zahi commands
+    SPELL_MORZAHIS_COMMAND_NAMA     = 1296975,
+    SPELL_MORZAHIS_COMMAND_GEBBO    = 1297024,
+    // Hoji
+    SPELL_SHADOW_BREATH_LEAP        = 1307501, // Hoji turns on a player
+    SPELL_SHADOW_BREATH             = 1307518, // 4 s cast, a cone at that player
+    SPELL_SHADOW_BREATH_AREA        = 1308214, // the 4 s cone mark
+    SPELL_SHADOW_BREATH_DAMAGE      = 1308238,
+    // Creepy Statue, Bouncy Mushroom, Useless Junk
+    SPELL_CREEPY_FLAMES             = 1292796,
+    SPELL_EVIL_EYES                 = 1292758,
+    SPELL_BOUNCE                    = 1299855,
+    SPELL_RELIC_RUPTURE             = 1310028,
+
+    // Vashnik the Malignant
+    SPELL_DRIPPING_FANGS            = 1280935, // 2 s cast at the tank
+    SPELL_DRIPPING_FANGS_DOT        = 1280934,
+    SPELL_PLAGUE_FROTH              = 1281907, // the froth rises
+    SPELL_PLAGUE_FROTH_DAMAGE       = 1281925, // raid damage a second later
+    SPELL_IMBIBE                    = 1284663, // 4 s cast
+    SPELL_IMBIBE_VENOM              = 1283164, // the venom rises from the Fountains of Ula'tek
+    SPELL_ADAPTIVE_INFECTION        = 1282117, // 1 player
+    SPELL_CAUSTIC_SURGE             = 1285979, // a Burning Venom dies
+    SPELL_SANGUINEOUS_FORTITUDE     = 1291530, // Clotting Venom
+    SPELL_MALIGNANT_BURST           = 1280189  // the large Clotting Venom at half health
 };
 
 uint32 DungeonEncounterOf(uint32 bossId)
@@ -94,6 +146,8 @@ uint32 DungeonEncounterOf(uint32 bossId)
     {
         case DATA_NEKZALI: return 3470;
         case DATA_ENTOMBED_SENTINELS: return 3445;
+        case DATA_LOST_EXPLORERS: return 3497;
+        case DATA_VASHNIK: return 3455;
         default: return 0;
     }
 }
@@ -121,6 +175,17 @@ uint32 GetBossIdOf(uint32 entry)
             return DATA_NEKZALI;
         case NPC_VENOM_COAGULATION:
             return DATA_ENTOMBED_SENTINELS;
+        case NPC_MORZAHI:
+        case NPC_HOJI:
+        case NPC_CREEPY_STATUE:
+        case NPC_BOUNCY_MUSHROOM:
+        case NPC_USELESS_JUNK:
+        case NPC_USELESS_JUNK_FISH:
+            return DATA_LOST_EXPLORERS;
+        case NPC_CLOTTING_VENOM:
+        case NPC_CLOTTING_VENOM_LARGE:
+        case NPC_BURNING_VENOM:
+            return DATA_VASHNIK;
         default:
             return DATA_NEKZALI;
     }
@@ -129,6 +194,33 @@ uint32 GetBossIdOf(uint32 entry)
 CastSpellExtraArgs Triggered()
 {
     return CastSpellExtraArgs(TRIGGERED_FULL_MASK);
+}
+
+// A line of an encounter's own (stage changes, adds): "[<DungeonEncounter> t=<s>s] <text>".
+void LogEncounter(WorldObject const* source, uint32 bossId, std::string_view text)
+{
+    InstanceScript const* instance = source->GetInstanceScript();
+    uint32 const elapsed = instance ? instance->GetData(DATA_ENCOUNTER_ELAPSED + bossId) : 0;
+    TC_LOG_INFO("scripts.venomous_abyss", "The Venomous Abyss: [{} t={:.1f}s] {}", DungeonEncounterOf(bossId), elapsed / 1000.0f, text);
+}
+
+// A random living player within range, for the adds that keep no threat list.
+Player* RandomPlayer(WorldObject const* source, float range)
+{
+    std::list<Player*> players;
+    source->GetPlayerListInGrid(players, range);
+    players.remove_if([](Player const* player) { return !player->IsAlive(); });
+    return players.empty() ? nullptr : Trinity::Containers::SelectRandomContainerElement(players);
+}
+
+// A point on the floor within `radius` of `center`.
+Position RandomFloorPoint(Unit const* reference, Position const& center, float minRadius, float radius)
+{
+    float const angle = frand(0.0f, 2.0f * float(M_PI));
+    float const dist = frand(minRadius, radius);
+    Position pos(center.GetPositionX() + dist * std::cos(angle), center.GetPositionY() + dist * std::sin(angle), center.GetPositionZ());
+    reference->UpdateAllowedPositionZ(pos.GetPositionX(), pos.GetPositionY(), pos.m_positionZ);
+    return pos;
 }
 }
 
@@ -777,6 +869,638 @@ private:
     uint32 _timer = 0;
 };
 
+// 261835 - First Mate Nama, 261843 - Scrollsage Iku, 261848 - Trader Gebbo (The Lost Explorers, DungeonEncounter 3497),
+// Normal abilities. Each explorer runs its Stage One timeline for the whole fight; Mor'zahi's Command empowers one of
+// them (ACTION_EMPOWER): the explorer stands still for 4 s while Mor'zahi's will takes hold, then adds its empowered
+// kit (Iku Frostfire Volley, Nama Mighty Thud, Gebbo Mushroom Toss and Explosive Surprise) for 50 s and returns to
+// Stage One.
+struct boss_lost_explorer : public VenomousAbyssBossAI
+{
+    boss_lost_explorer(Creature* creature) : VenomousAbyssBossAI(creature) { }
+
+    enum Events : uint32
+    {
+        EVENT_ICEBOUND_FLAMES = 1,
+        EVENT_BLINK_NOVA,
+        EVENT_SHREDDING_SHARDS,
+        EVENT_SHARD_HIT,
+        EVENT_SHELL_SPIN,
+        EVENT_THROW_JUNK,
+        EVENT_THROW_JUNK_LANDS,
+        EVENT_THROW_JUNK_FISH,
+        EVENT_THROW_JUNK_FISH_LANDS,
+        EVENT_EMPOWERED,
+        EVENT_EMPOWERED_KIT,
+        EVENT_MUSHROOMS_LAND,
+        EVENT_EXPLOSIVE_SURPRISE,
+        EVENT_MIGHTY_THUD_LANDS,
+        EVENT_EMPOWER_ENDS
+    };
+
+    static constexpr uint32 GroupEmpowered = 1;
+
+    enum Stage : uint8
+    {
+        STAGE_ONE = 1,
+        STAGE_EMPOWERED
+    };
+
+    void Reset() override
+    {
+        _Reset();
+        _stage = STAGE_ONE;
+        _iceboundCount = 0;
+        _junkCount = 0;
+        _shardHits = 0;
+        _thuds = 0;
+        me->SetReactState(REACT_AGGRESSIVE);
+    }
+
+    static char const* StageName(uint8 stage) { return stage == STAGE_EMPOWERED ? "Empowered" : "Stage One"; }
+
+    void LogStage(uint8 stage, bool pull = false)
+    {
+        LogEncounter(me, DATA_LOST_EXPLORERS, Trinity::StringFormat("{} ({}) stage {} -> {} at {:.1f}% health", me->GetName(), me->GetEntry(),
+            pull ? "pull" : StageName(_stage), StageName(stage), me->GetHealthPct()));
+        _stage = stage;
+    }
+
+    void JustEngagedWith(Unit* who) override
+    {
+        VenomousAbyssBossAI::JustEngagedWith(who);
+        LogStage(STAGE_ONE, true);
+        switch (me->GetEntry())
+        {
+            case BOSS_SCROLLSAGE_IKU:
+                events.ScheduleEvent(EVENT_ICEBOUND_FLAMES, 0ms);
+                events.ScheduleEvent(EVENT_BLINK_NOVA, 10s);
+                events.ScheduleEvent(EVENT_SHREDDING_SHARDS, 30s);
+                break;
+            case BOSS_FIRST_MATE_NAMA:
+                events.ScheduleEvent(EVENT_SHELL_SPIN, 18s);
+                break;
+            case BOSS_TRADER_GEBBO:
+                events.ScheduleEvent(EVENT_THROW_JUNK, 20s);
+                events.ScheduleEvent(EVENT_THROW_JUNK_FISH, 28s);
+                break;
+            default:
+                break;
+        }
+    }
+
+    void JustSummoned(Creature* summon) override
+    {
+        // The junk and the mushrooms are not fighters: they only land, wait and burst.
+        summons.Summon(summon);
+    }
+
+    void DoAction(int32 action) override
+    {
+        if (action != ACTION_EMPOWER || !me->IsAlive() || !me->IsEngaged())
+            return;
+
+        events.CancelEventGroup(GroupEmpowered);
+        LogStage(STAGE_EMPOWERED);
+        me->InterruptNonMeleeSpells(false);
+        me->AttackStop();
+        me->SetReactState(REACT_PASSIVE);
+        events.DelayEvents(4s);
+        events.ScheduleEvent(EVENT_EMPOWERED, 4s, GroupEmpowered);
+        events.ScheduleEvent(EVENT_EMPOWER_ENDS, 50s, GroupEmpowered);
+    }
+
+    Unit* TankTarget()
+    {
+        return me->GetVictim() ? me->GetVictim() : SelectTarget(SelectTargetMethod::MaxThreat, 0);
+    }
+
+    Unit* RandomTarget()
+    {
+        if (Unit* target = SelectTarget(SelectTargetMethod::Random, 0, 100.0f, true))
+            return target;
+        return RandomPlayer(me, 100.0f);
+    }
+
+    // Each piece is a missile (1291934, 1306137, 1292105) whose impact damages the players around it and leaves the
+    // object (Useless Junk, Bouncy Mushroom) on the floor.
+    void LandPieces(uint32 pieceSpell, uint32 count)
+    {
+        for (uint32 i = 0; i < count; ++i)
+        {
+            Unit* target = pieceSpell == SPELL_MUSHROOM_TOSS_PIECE ? nullptr : RandomTarget();
+            Position const pos = target ? RandomFloorPoint(me, target->GetPosition(), 0.0f, 4.0f) : RandomFloorPoint(me, me->GetPosition(), 5.0f, 20.0f);
+            LogAbility(me, DATA_LOST_EXPLORERS, pieceSpell, target);
+            me->CastSpell(pos, pieceSpell, Triggered());
+        }
+    }
+
+    void UpdateAI(uint32 diff) override
+    {
+        // The timeline runs for as long as the encounter does, also while the explorer stands still under Mor'zahi's Command.
+        if (!UpdateVictim() && !me->IsEngaged())
+            return;
+
+        events.Update(diff);
+
+        while (uint32 eventId = events.ExecuteEvent())
+        {
+            switch (eventId)
+            {
+                case EVENT_ICEBOUND_FLAMES:
+                    if (DelayWhileCasting(eventId))
+                        break;
+                    Cast(SPELL_ICEBOUND_FLAMES, RandomTarget(), false);
+                    // 0 s, 36 s, then every 24 s.
+                    events.ScheduleEvent(EVENT_ICEBOUND_FLAMES, _iceboundCount++ == 0 ? 36s : 24s);
+                    break;
+                case EVENT_BLINK_NOVA:
+                    if (DelayWhileCasting(eventId))
+                        break;
+                    Cast(SPELL_BLINK_NOVA_MARK, me, true);
+                    Cast(SPELL_BLINK_NOVA, me, false);
+                    events.ScheduleEvent(EVENT_BLINK_NOVA, 31s);
+                    break;
+                case EVENT_SHREDDING_SHARDS:
+                    if (DelayWhileCasting(eventId))
+                        break;
+                    Cast(SPELL_SHREDDING_SHARDS, me, true);
+                    _shardHits = 0;
+                    events.ScheduleEvent(EVENT_SHARD_HIT, 500ms);
+                    events.ScheduleEvent(EVENT_SHREDDING_SHARDS, 63s);
+                    break;
+                case EVENT_SHARD_HIT:
+                    if (Unit* tank = TankTarget())
+                        Cast(SPELL_SHREDDING_SHARDS_HIT, tank, true);
+                    if (++_shardHits < 7)
+                        events.ScheduleEvent(EVENT_SHARD_HIT, 500ms);
+                    break;
+                case EVENT_SHELL_SPIN:
+                    if (DelayWhileCasting(eventId))
+                        break;
+                    Cast(SPELL_SHELL_SPIN, RandomTarget(), false);
+                    events.ScheduleEvent(EVENT_SHELL_SPIN, 15500ms);
+                    break;
+                case EVENT_THROW_JUNK:
+                    if (DelayWhileCasting(eventId))
+                        break;
+                    Cast(SPELL_THROW_JUNK, me, false);
+                    events.ScheduleEvent(EVENT_THROW_JUNK_LANDS, 3s);
+                    // Two throws 4 s apart, then the next pair 31 s after the first.
+                    events.ScheduleEvent(EVENT_THROW_JUNK, (_junkCount++ % 2) ? 27s : 4s);
+                    break;
+                case EVENT_THROW_JUNK_LANDS:
+                    LandPieces(SPELL_THROW_JUNK_PIECE, 7);
+                    break;
+                case EVENT_THROW_JUNK_FISH:
+                    if (DelayWhileCasting(eventId))
+                        break;
+                    Cast(SPELL_THROW_JUNK_FISH, me, false);
+                    events.ScheduleEvent(EVENT_THROW_JUNK_FISH_LANDS, 3s);
+                    events.ScheduleEvent(EVENT_THROW_JUNK_FISH, 62s);
+                    break;
+                case EVENT_THROW_JUNK_FISH_LANDS:
+                    LandPieces(SPELL_THROW_JUNK_FISH_PIECE, 1);
+                    break;
+                case EVENT_EMPOWERED:
+                    me->SetReactState(REACT_AGGRESSIVE);
+                    if (Unit* victim = SelectTarget(SelectTargetMethod::MaxThreat, 0))
+                        AttackStart(victim);
+                    events.ScheduleEvent(EVENT_EMPOWERED_KIT, 1s, GroupEmpowered);
+                    break;
+                case EVENT_EMPOWERED_KIT:
+                    if (DelayWhileCasting(eventId))
+                        break;
+                    switch (me->GetEntry())
+                    {
+                        case BOSS_SCROLLSAGE_IKU:
+                            Cast(SPELL_FROSTFIRE_VOLLEY, me, true);
+                            Cast(SPELL_FROSTFIRE_VOLLEY_BOLTS, me, true);
+                            events.ScheduleEvent(EVENT_EMPOWERED_KIT, 16s, GroupEmpowered);
+                            break;
+                        case BOSS_FIRST_MATE_NAMA:
+                            Cast(SPELL_MIGHTY_THUD, me, false);
+                            _thuds = 0;
+                            events.ScheduleEvent(EVENT_MIGHTY_THUD_LANDS, 10s, GroupEmpowered);
+                            events.ScheduleEvent(EVENT_EMPOWERED_KIT, 32s, GroupEmpowered);
+                            break;
+                        case BOSS_TRADER_GEBBO:
+                            Cast(SPELL_MUSHROOM_TOSS, me, false);
+                            events.ScheduleEvent(EVENT_MUSHROOMS_LAND, 7s, GroupEmpowered);
+                            events.ScheduleEvent(EVENT_EXPLOSIVE_SURPRISE, 10s, GroupEmpowered);
+                            events.ScheduleEvent(EVENT_EMPOWERED_KIT, 32s, GroupEmpowered);
+                            break;
+                        default:
+                            break;
+                    }
+                    break;
+                case EVENT_MUSHROOMS_LAND:
+                    LandPieces(SPELL_MUSHROOM_TOSS_PIECE, 13);
+                    break;
+                case EVENT_EXPLOSIVE_SURPRISE:
+                    if (DelayWhileCasting(eventId))
+                        break;
+                    Cast(SPELL_EXPLOSIVE_SURPRISE, me, true);
+                    Cast(SPELL_EXPLOSIVE_SURPRISE_CAST, RandomTarget(), false);
+                    break;
+                case EVENT_MIGHTY_THUD_LANDS:
+                {
+                    Cast(SPELL_MIGHTY_THUD_IMPACT, me, true);
+                    Cast(SPELL_MIGHTY_THUD_SHOCKWAVE, me, true);
+                    Cast(SPELL_MIGHTY_THUD_LEAP, RandomTarget(), true);
+                    if (++_thuds < 3)
+                        events.ScheduleEvent(EVENT_MIGHTY_THUD_LANDS, 2s, GroupEmpowered);
+                    break;
+                }
+                case EVENT_EMPOWER_ENDS:
+                    events.CancelEventGroup(GroupEmpowered);
+                    LogStage(STAGE_ONE);
+                    break;
+                default:
+                    break;
+            }
+        }
+    }
+
+private:
+    uint8 _stage = STAGE_ONE;
+    uint32 _iceboundCount = 0;
+    uint32 _junkCount = 0;
+    uint32 _shardHits = 0;
+    uint32 _thuds = 0;
+};
+
+// An encounter add of The Lost Explorers the instance places at the pull: it keeps no threat list, cannot be attacked
+// and runs its own timeline until the encounter ends.
+struct npc_lost_explorers_watcher : public ScriptedAI
+{
+    npc_lost_explorers_watcher(Creature* creature) : ScriptedAI(creature) { }
+
+    void InitializeAI() override
+    {
+        ScriptedAI::InitializeAI();
+        me->SetReactState(REACT_PASSIVE);
+        me->SetUninteractible(true);
+    }
+
+    void EnterEvadeMode(EvadeReason /*why*/) override { }
+
+    void UpdateAI(uint32 diff) override
+    {
+        _events.Update(diff);
+        while (uint32 eventId = _events.ExecuteEvent())
+            ExecuteEvent(eventId);
+    }
+
+    virtual void ExecuteEvent(uint32 eventId) = 0;
+
+protected:
+    EventMap _events;
+};
+
+// 261584 - Mor'zahi: Final Ascension from the pull; at 60 s the Final Ascension channel, then every 60 s Mor'zahi's
+// Command empowers one explorer, never the same one twice in a row.
+struct npc_lost_explorers_morzahi : public npc_lost_explorers_watcher
+{
+    npc_lost_explorers_morzahi(Creature* creature) : npc_lost_explorers_watcher(creature) { }
+
+    enum Events : uint32
+    {
+        EVENT_FINAL_ASCENSION = 1,
+        EVENT_COMMAND
+    };
+
+    void DoAction(int32 action) override
+    {
+        if (action != ACTION_ENCOUNTER_START)
+            return;
+        LogAbility(me, DATA_LOST_EXPLORERS, SPELL_FINAL_ASCENSION_AURA, me);
+        me->CastSpell(me, SPELL_FINAL_ASCENSION_AURA, Triggered());
+        _events.ScheduleEvent(EVENT_FINAL_ASCENSION, 60s);
+        _events.ScheduleEvent(EVENT_COMMAND, 61s);
+    }
+
+    void ExecuteEvent(uint32 eventId) override
+    {
+        switch (eventId)
+        {
+            case EVENT_FINAL_ASCENSION:
+                LogAbility(me, DATA_LOST_EXPLORERS, SPELL_FINAL_ASCENSION, me);
+                me->CastSpell(me, SPELL_FINAL_ASCENSION, CastSpellExtraArgs(TRIGGERED_IGNORE_POWER_COST));
+                break;
+            case EVENT_COMMAND:
+            {
+                InstanceScript* instance = me->GetInstanceScript();
+                std::vector<Creature*> explorers;
+                for (uint32 slot : { DATA_CREATURE_IKU, DATA_CREATURE_NAMA, DATA_CREATURE_GEBBO })
+                    if (Creature* explorer = instance ? instance->GetCreature(slot) : nullptr)
+                        if (explorer->IsAlive() && explorer->IsEngaged())
+                            explorers.push_back(explorer);
+                if (explorers.size() > 1)
+                    std::erase_if(explorers, [this](Creature const* explorer) { return explorer->GetEntry() == _last; });
+                if (!explorers.empty())
+                {
+                    Creature* explorer = Trinity::Containers::SelectRandomContainerElement(explorers);
+                    uint32 const spell = explorer->GetEntry() == BOSS_SCROLLSAGE_IKU ? SPELL_MORZAHIS_COMMAND_IKU
+                        : explorer->GetEntry() == BOSS_FIRST_MATE_NAMA ? SPELL_MORZAHIS_COMMAND_NAMA : SPELL_MORZAHIS_COMMAND_GEBBO;
+                    LogAbility(me, DATA_LOST_EXPLORERS, spell, explorer);
+                    me->AddAura(spell, explorer);
+                    _last = explorer->GetEntry();
+                    explorer->AI()->DoAction(ACTION_EMPOWER);
+                }
+                _events.ScheduleEvent(EVENT_COMMAND, 60s);
+                break;
+            }
+            default:
+                break;
+        }
+    }
+
+private:
+    uint32 _last = 0;
+};
+
+// 262030 - Hoji: every 7.3 s Hoji turns on a player and breathes shadow in a cone at them.
+struct npc_lost_explorers_hoji : public npc_lost_explorers_watcher
+{
+    npc_lost_explorers_hoji(Creature* creature) : npc_lost_explorers_watcher(creature) { }
+
+    enum Events : uint32
+    {
+        EVENT_TURN = 1,
+        EVENT_BREATH,
+        EVENT_BREATH_LANDS
+    };
+
+    void DoAction(int32 action) override
+    {
+        if (action == ACTION_ENCOUNTER_START)
+            _events.ScheduleEvent(EVENT_TURN, 1500ms);
+    }
+
+    void ExecuteEvent(uint32 eventId) override
+    {
+        switch (eventId)
+        {
+            case EVENT_TURN:
+                if (Player* target = RandomPlayer(me, 80.0f))
+                {
+                    _target = target->GetGUID();
+                    me->SetFacingToObject(target);
+                    LogAbility(me, DATA_LOST_EXPLORERS, SPELL_SHADOW_BREATH_LEAP, target);
+                    _events.ScheduleEvent(EVENT_BREATH, 500ms);
+                }
+                _events.ScheduleEvent(EVENT_TURN, 7300ms);
+                break;
+            case EVENT_BREATH:
+                if (Unit* target = ObjectAccessor::GetUnit(*me, _target))
+                {
+                    me->SetFacingToObject(target);
+                    LogAbility(me, DATA_LOST_EXPLORERS, SPELL_SHADOW_BREATH, target);
+                    me->CastSpell(target, SPELL_SHADOW_BREATH, CastSpellExtraArgs(TRIGGERED_IGNORE_POWER_COST));
+                    LogAbility(me, DATA_LOST_EXPLORERS, SPELL_SHADOW_BREATH_AREA, target);
+                    me->CastSpell(target->GetPosition(), SPELL_SHADOW_BREATH_AREA, Triggered());
+                    _events.ScheduleEvent(EVENT_BREATH_LANDS, 4s);
+                }
+                break;
+            case EVENT_BREATH_LANDS:
+                LogAbility(me, DATA_LOST_EXPLORERS, SPELL_SHADOW_BREATH_DAMAGE, nullptr);
+                me->CastSpell(me, SPELL_SHADOW_BREATH_DAMAGE, Triggered());
+                break;
+            default:
+                break;
+        }
+    }
+
+private:
+    ObjectGuid _target;
+};
+
+// 264706 - Creepy Statue: Creepy Flames from the pull; Evil Eyes from 57 s, every 5.4 s.
+struct npc_lost_explorers_creepy_statue : public npc_lost_explorers_watcher
+{
+    npc_lost_explorers_creepy_statue(Creature* creature) : npc_lost_explorers_watcher(creature) { }
+
+    enum Events : uint32
+    {
+        EVENT_EVIL_EYES = 1
+    };
+
+    void DoAction(int32 action) override
+    {
+        if (action != ACTION_ENCOUNTER_START)
+            return;
+        LogAbility(me, DATA_LOST_EXPLORERS, SPELL_CREEPY_FLAMES, me);
+        me->CastSpell(me, SPELL_CREEPY_FLAMES, Triggered());
+        _events.ScheduleEvent(EVENT_EVIL_EYES, 57s, 61s);
+    }
+
+    void ExecuteEvent(uint32 eventId) override
+    {
+        if (eventId != EVENT_EVIL_EYES)
+            return;
+        LogAbility(me, DATA_LOST_EXPLORERS, SPELL_EVIL_EYES, nullptr);
+        me->CastSpell(me, SPELL_EVIL_EYES, Triggered());
+        _events.ScheduleEvent(EVENT_EVIL_EYES, 5400ms);
+    }
+};
+
+// 268045 - Bouncy Mushroom: bounces 3 s after it lands. 270001, 270069 - Useless Junk: Relic Rupture 19 s after it lands.
+struct npc_lost_explorers_thrown_object : public ScriptedAI
+{
+    npc_lost_explorers_thrown_object(Creature* creature) : ScriptedAI(creature) { }
+
+    void IsSummonedBy(WorldObject* /*summoner*/) override
+    {
+        me->SetReactState(REACT_PASSIVE);
+        me->SetUninteractible(true);
+        _spell = me->GetEntry() == NPC_BOUNCY_MUSHROOM ? SPELL_BOUNCE : SPELL_RELIC_RUPTURE;
+        _timer = me->GetEntry() == NPC_BOUNCY_MUSHROOM ? 3000 : 19000;
+    }
+
+    void UpdateAI(uint32 diff) override
+    {
+        if (!_timer)
+            return;
+        if (_timer > diff)
+        {
+            _timer -= diff;
+            return;
+        }
+        _timer = 0;
+        LogAbility(me, DATA_LOST_EXPLORERS, _spell, me);
+        me->CastSpell(me, _spell, Triggered());
+        me->DespawnOrUnsummon(me->GetEntry() == NPC_BOUNCY_MUSHROOM ? 17s : 11s);
+    }
+
+private:
+    uint32 _spell = 0;
+    uint32 _timer = 0;
+};
+
+// 259181 - Vashnik the Malignant (DungeonEncounter 3455), Normal abilities. The timeline repeats in sets of 84 s:
+// Dripping Fangs at 8 s (5 s in later sets), 26 s and 59 s; Plague Froth at 13 s (12 s), 34 s and 70 s; Imbibe at 20 s;
+// Adaptive Infection at 32 s and 64 s.
+struct boss_vashnik_the_malignant : public VenomousAbyssBossAI
+{
+    boss_vashnik_the_malignant(Creature* creature) : VenomousAbyssBossAI(creature) { }
+
+    enum Events : uint32
+    {
+        EVENT_SET = 1,
+        EVENT_DRIPPING_FANGS,
+        EVENT_PLAGUE_FROTH,
+        EVENT_PLAGUE_FROTH_DAMAGE,
+        EVENT_IMBIBE,
+        EVENT_IMBIBE_VENOM,
+        EVENT_ADAPTIVE_INFECTION
+    };
+
+    void Reset() override
+    {
+        _Reset();
+        _set = 0;
+    }
+
+    void JustEngagedWith(Unit* who) override
+    {
+        VenomousAbyssBossAI::JustEngagedWith(who);
+        events.ScheduleEvent(EVENT_SET, 0ms);
+    }
+
+    void ScheduleSet()
+    {
+        bool const first = _set == 0;
+        ++_set;
+        LogEncounter(me, DATA_VASHNIK, Trinity::StringFormat("{} ({}) set {} begins at {:.1f}% health", me->GetName(), me->GetEntry(), _set, me->GetHealthPct()));
+        events.ScheduleEvent(EVENT_DRIPPING_FANGS, first ? 8s : 5s);
+        events.ScheduleEvent(EVENT_DRIPPING_FANGS, 26s);
+        events.ScheduleEvent(EVENT_DRIPPING_FANGS, 59s);
+        events.ScheduleEvent(EVENT_PLAGUE_FROTH, first ? 13s : 12s);
+        events.ScheduleEvent(EVENT_PLAGUE_FROTH, 34s);
+        events.ScheduleEvent(EVENT_PLAGUE_FROTH, 70s);
+        events.ScheduleEvent(EVENT_IMBIBE, 20s);
+        events.ScheduleEvent(EVENT_ADAPTIVE_INFECTION, 32s);
+        events.ScheduleEvent(EVENT_ADAPTIVE_INFECTION, 64s);
+        events.ScheduleEvent(EVENT_SET, 84s);
+    }
+
+    void JustSummoned(Creature* summon) override
+    {
+        BossAI::JustSummoned(summon);
+        LogEncounter(me, DATA_VASHNIK, Trinity::StringFormat("{} ({}) rises from the Fountains of Ula'tek", summon->GetName(), summon->GetEntry()));
+    }
+
+    Unit* TankTarget()
+    {
+        return me->GetVictim() ? me->GetVictim() : SelectTarget(SelectTargetMethod::MaxThreat, 0);
+    }
+
+    void ImbibeVenom()
+    {
+        Cast(SPELL_IMBIBE_VENOM, me, true, "venom from the Fountains of Ula'tek");
+        // Two Burning Venoms and the two Clotting Venoms rise from the fountains around the pool.
+        float const angle = frand(0.0f, 2.0f * float(M_PI));
+        uint32 const entries[] = { NPC_BURNING_VENOM, NPC_BURNING_VENOM, NPC_CLOTTING_VENOM, NPC_CLOTTING_VENOM_LARGE };
+        for (uint32 i = 0; i < std::size(entries); ++i)
+        {
+            float const a = angle + float(i) * float(M_PI) / 2.0f;
+            Position pos(me->GetHomePosition().GetPositionX() + 18.0f * std::cos(a), me->GetHomePosition().GetPositionY() + 18.0f * std::sin(a),
+                me->GetHomePosition().GetPositionZ());
+            me->UpdateAllowedPositionZ(pos.GetPositionX(), pos.GetPositionY(), pos.m_positionZ);
+            me->SummonCreature(entries[i], pos, TEMPSUMMON_CORPSE_TIMED_DESPAWN, 10s);
+        }
+    }
+
+    void UpdateAI(uint32 diff) override
+    {
+        if (!UpdateVictim() && !me->IsEngaged())
+            return;
+
+        events.Update(diff);
+
+        while (uint32 eventId = events.ExecuteEvent())
+        {
+            switch (eventId)
+            {
+                case EVENT_SET:
+                    ScheduleSet();
+                    break;
+                case EVENT_DRIPPING_FANGS:
+                    if (DelayWhileCasting(eventId))
+                        break;
+                    Cast(SPELL_DRIPPING_FANGS, TankTarget(), false);
+                    break;
+                case EVENT_PLAGUE_FROTH:
+                    Cast(SPELL_PLAGUE_FROTH, me, true);
+                    events.ScheduleEvent(EVENT_PLAGUE_FROTH_DAMAGE, 1s);
+                    break;
+                case EVENT_PLAGUE_FROTH_DAMAGE:
+                    Cast(SPELL_PLAGUE_FROTH_DAMAGE, me, true);
+                    break;
+                case EVENT_IMBIBE:
+                    if (DelayWhileCasting(eventId))
+                        break;
+                    Cast(SPELL_IMBIBE, me, false);
+                    events.ScheduleEvent(EVENT_IMBIBE_VENOM, 4s);
+                    break;
+                case EVENT_IMBIBE_VENOM:
+                    ImbibeVenom();
+                    break;
+                case EVENT_ADAPTIVE_INFECTION:
+                {
+                    Unit* target = SelectTarget(SelectTargetMethod::Random, 0, 100.0f, true);
+                    Cast(SPELL_ADAPTIVE_INFECTION, target ? target : RandomPlayer(me, 100.0f), true);
+                    break;
+                }
+                default:
+                    break;
+            }
+        }
+    }
+
+private:
+    uint32 _set = 0;
+};
+
+// 259408, 261679 - Clotting Venom, 260905 - Burning Venom: the venom Imbibe raises. A Clotting Venom wears Sanguineous
+// Fortitude; the large one casts Malignant Burst at half health; a Burning Venom releases Caustic Surge when it dies.
+struct npc_vashnik_venom : public ScriptedAI
+{
+    npc_vashnik_venom(Creature* creature) : ScriptedAI(creature) { }
+
+    void IsSummonedBy(WorldObject* summoner) override
+    {
+        if (Creature const* boss = summoner->ToCreature())
+            me->SetFaction(boss->GetFaction());
+        if (me->GetEntry() == NPC_CLOTTING_VENOM)
+        {
+            LogAbility(me, DATA_VASHNIK, SPELL_SANGUINEOUS_FORTITUDE, me);
+            me->CastSpell(me, SPELL_SANGUINEOUS_FORTITUDE, Triggered());
+        }
+        DoZoneInCombat();
+    }
+
+    void DamageTaken(Unit* /*attacker*/, uint32& damage, DamageEffectType /*damageType*/, SpellInfo const* /*spellInfo*/) override
+    {
+        if (me->GetEntry() != NPC_CLOTTING_VENOM_LARGE || _burst || !me->HealthBelowPctDamaged(50, damage))
+            return;
+        _burst = true;
+        LogAbility(me, DATA_VASHNIK, SPELL_MALIGNANT_BURST, nullptr, Trinity::StringFormat("at {:.1f}% health", me->GetHealthPct()));
+        me->CastSpell(me, SPELL_MALIGNANT_BURST, CastSpellExtraArgs(TRIGGERED_IGNORE_POWER_COST));
+    }
+
+    void JustDied(Unit* /*killer*/) override
+    {
+        if (me->GetEntry() != NPC_BURNING_VENOM)
+            return;
+        LogAbility(me, DATA_VASHNIK, SPELL_CAUSTIC_SURGE, nullptr, "Burning Venom dies");
+        me->CastSpell(me, SPELL_CAUSTIC_SURGE, Triggered());
+    }
+
+private:
+    bool _burst = false;
+};
+
 // 1285681 - Soulcoil Ignition, 1290003 - Uncoiling: the periodic dummy is the raid damage around the caster.
 template <uint32 DamageSpell>
 class spell_venomous_abyss_periodic_raid_damage : public AuraScript
@@ -974,6 +1698,21 @@ class spell_sentinels_unstable_miasma_debuff : public AuraScript
     }
 };
 
+// 1280935 - Dripping Fangs: the tank hit takes the damage over time.
+class spell_vashnik_dripping_fangs : public SpellScript
+{
+    void HandleHit(SpellEffIndex /*effIndex*/)
+    {
+        LogAbility(GetCaster(), DATA_VASHNIK, SPELL_DRIPPING_FANGS_DOT, GetHitUnit());
+        GetCaster()->CastSpell(GetHitUnit(), SPELL_DRIPPING_FANGS_DOT, Triggered());
+    }
+
+    void Register() override
+    {
+        OnEffectHitTarget += SpellEffectFn(spell_vashnik_dripping_fangs::HandleHit, EFFECT_0, SPELL_EFFECT_SCHOOL_DAMAGE);
+    }
+};
+
 void AddSC_boss_the_venomous_abyss()
 {
     RegisterTheVenomousAbyssCreatureAI(boss_the_venomous_abyss);
@@ -982,6 +1721,13 @@ void AddSC_boss_the_venomous_abyss()
     RegisterTheVenomousAbyssCreatureAI(npc_venomous_abyss_restless_amani);
     RegisterTheVenomousAbyssCreatureAI(npc_venomous_abyss_echo_of_jawae);
     RegisterTheVenomousAbyssCreatureAI(npc_venomous_abyss_venom_coagulation);
+    RegisterTheVenomousAbyssCreatureAI(boss_lost_explorer);
+    RegisterTheVenomousAbyssCreatureAI(npc_lost_explorers_morzahi);
+    RegisterTheVenomousAbyssCreatureAI(npc_lost_explorers_hoji);
+    RegisterTheVenomousAbyssCreatureAI(npc_lost_explorers_creepy_statue);
+    RegisterTheVenomousAbyssCreatureAI(npc_lost_explorers_thrown_object);
+    RegisterTheVenomousAbyssCreatureAI(boss_vashnik_the_malignant);
+    RegisterTheVenomousAbyssCreatureAI(npc_vashnik_venom);
 
     RegisterSpellScriptWithArgs(spell_venomous_abyss_periodic_raid_damage<SPELL_SOULCOIL_IGNITION_DAMAGE>, "spell_nekzali_soulcoil_ignition");
     RegisterSpellScriptWithArgs(spell_venomous_abyss_periodic_raid_damage<SPELL_UNCOILING_DAMAGE>, "spell_nekzali_uncoiling");
@@ -997,4 +1743,5 @@ void AddSC_boss_the_venomous_abyss()
     RegisterSpellScriptWithArgs((spell_sentinels_apply_debuff<SPELL_UNSTABLE_MIASMA_DEBUFF, SPELL_EFFECT_DUMMY>), "spell_sentinels_unstable_miasma");
     RegisterSpellScriptWithArgs((spell_sentinels_apply_debuff<SPELL_BLOODVENOM_INJECTION_DOT, SPELL_EFFECT_SCHOOL_DAMAGE>), "spell_sentinels_bloodvenom_injection");
     RegisterSpellScript(spell_sentinels_unstable_miasma_debuff);
+    RegisterSpellScript(spell_vashnik_dripping_fangs);
 }
