@@ -1057,6 +1057,7 @@ enum PlayerLoginQueryIndex
     PLAYER_LOGIN_QUERY_LOAD_PERKS_MILESTONES,
     PLAYER_LOGIN_QUERY_LOAD_WEEKLY_REWARD_PROGRESS,
     PLAYER_LOGIN_QUERY_LOAD_WEEKLY_REWARD_CHOICES,
+    PLAYER_LOGIN_QUERY_LOAD_MYTHIC_PLUS_RUNS,
     MAX_PLAYER_LOGIN_QUERY
 };
 
@@ -3098,6 +3099,11 @@ class TC_GAME_API Player final : public Unit, public GridObject<Player>
         Garrison* GetGarrison() const { return _garrison.get(); }
         PlayerWeeklyRewards* GetWeeklyRewards() const { return _weeklyRewards.get(); }
         void SetWeeklyRewardsPeriodSinceOrigin(uint32 period) { SetUpdateFieldValue(m_values.ModifyValue(&Player::m_activePlayerData).ModifyValue(&UF::ActivePlayerData::WeeklyRewardsPeriodSinceOrigin), period); }
+        void SetDungeonScore(WorldPackets::MythicPlus::DungeonScoreSummary summary, WorldPackets::MythicPlus::DungeonScoreData data)
+        {
+            SetUpdateFieldValue(m_values.ModifyValue(&Player::m_playerData).ModifyValue(&UF::PlayerData::DungeonScore), std::move(summary));
+            SetUpdateFieldValue(m_values.ModifyValue(&Player::m_activePlayerData).ModifyValue(&UF::ActivePlayerData::DungeonScore), std::move(data));
+        }
 
         uint8 GetWarbandMaxLevelCharCount() const { return _warbandMaxLevelCharCount; }
 

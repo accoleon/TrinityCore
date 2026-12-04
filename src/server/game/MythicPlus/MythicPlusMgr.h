@@ -18,7 +18,9 @@
 #ifndef TRINITYCORE_MYTHIC_PLUS_MGR_H
 #define TRINITYCORE_MYTHIC_PLUS_MGR_H
 
+#include "DatabaseEnvFwd.h"
 #include "Define.h"
+#include "MythicPlusPacketsCommon.h"
 #include <array>
 #include <string>
 #include <vector>
@@ -26,12 +28,48 @@
 class Item;
 class Player;
 struct DisplaySeasonEntry;
+struct MapChallengeModeEntry;
 struct MythicPlusSeasonEntry;
 
 static constexpr uint32 MYTHIC_KEYSTONE_ITEM_ID = 180653;
 static constexpr std::size_t MAX_KEYSTONE_AFFIXES = 4;
 
 using KeystoneAffixes = std::array<int32, MAX_KEYSTONE_AFFIXES>;
+
+// Mythic+ rating. A run's base is MYTHIC_PLUS_SCORE_BASE + MYTHIC_PLUS_SCORE_PER_LEVEL per keystone level
+// + MYTHIC_PLUS_SCORE_PER_AFFIX_LEVEL per MythicPlus.AffixLevels breakpoint at or below the level. A timed run adds a time bonus
+// rising linearly from 0 (finished on the timer) to MYTHIC_PLUS_SCORE_TIME_BONUS (MYTHIC_PLUS_SCORE_TIME_BONUS_FRACTION of the
+// timer left). An over-time run loses MYTHIC_PLUS_SCORE_OVER_TIME_PENALTY plus the same slope for the time over (base - 15 just
+// over the timer, base - 30 at 40% over) and scores 0 beyond MYTHIC_PLUS_SCORE_OVER_TIME_FRACTION of the timer over.
+// A dungeon's score is the best run score of the season; the rating is the sum over the season pool.
+static constexpr float MYTHIC_PLUS_SCORE_BASE                = 125.0f;
+static constexpr float MYTHIC_PLUS_SCORE_PER_LEVEL           = 15.0f;
+static constexpr float MYTHIC_PLUS_SCORE_PER_AFFIX_LEVEL     = 15.0f;
+static constexpr float MYTHIC_PLUS_SCORE_TIME_BONUS          = 15.0f;
+static constexpr float MYTHIC_PLUS_SCORE_TIME_BONUS_FRACTION = 0.4f;
+static constexpr float MYTHIC_PLUS_SCORE_OVER_TIME_PENALTY   = 15.0f;
+static constexpr float MYTHIC_PLUS_SCORE_OVER_TIME_FRACTION  = 0.4f;
+
+// End-of-run loot: one item, one more for a timed run, each to a random party member
+static constexpr uint32 MYTHIC_PLUS_END_OF_RUN_ITEMS       = 1;
+static constexpr uint32 MYTHIC_PLUS_END_OF_RUN_TIMED_ITEMS = 1;
+
+// a player's best run of one season pool dungeon and its score
+struct MythicPlusScoredRun
+{
+    WorldPackets::MythicPlus::MythicPlusRun Run;
+    float Score = 0.0f;
+};
+
+// one end-of-run item
+struct MythicPlusLootResult
+{
+    std::string PlayerName;
+    uint32 ItemId = 0;
+    std::vector<int32> BonusListIDs;
+    uint32 ItemLevel = 0;
+    bool Mailed = false;
+};
 
 /**
  * The active Mythic+ season as the client sees it: the season pool (MythicPlusSeasonTrackedMap rows of the active
@@ -73,6 +111,32 @@ public:
 
     // writes a Mythic Keystone's dungeon, level and the current week's affixes of that level into its item modifiers
     static void SetKeystone(Item* keystone, Player* owner, int32 mapChallengeModeId, uint32 level);
+
+    // the timed score of a keystone level without the time bonus
+    float GetBaseScore(uint32 level) const;
+    // the score of a run of the level that took durationMs against a timer of timeLimitMs
+    float ComputeRunScore(uint32 level, uint32 durationMs, uint32 timeLimitMs) const;
+    // the score a character_mythic_plus_run row stands for: its runScore, or the score computed from its level and duration when 0
+    float GetStoredRunScore(int32 mapChallengeModeId, uint32 level, int32 durationMs, float runScore) const;
+
+    // the player's best scored run per season pool dungeon, read from its DungeonScore update field
+    std::vector<MythicPlusScoredRun> GetPlayerBestRuns(Player const* player) const;
+    // the dungeon score of one map (0 without a run) and the rating (the sum over the season pool) of the player
+    float GetPlayerMapScore(Player const* player, int32 mapChallengeModeId) const;
+    float GetPlayerRating(Player const* player) const;
+    // fills the player's DungeonScore update fields (PlayerData summary, ActivePlayerData season data) from its best runs
+    void SetPlayerBestRuns(Player* player, std::vector<MythicPlusScoredRun> const& bestRuns, int32 totalRuns) const;
+    // the DungeonScore update fields from the character_mythic_plus_run rows of the season (CHAR_SEL_CHARACTER_MYTHIC_PLUS_RUNS_BY_SEASON)
+    void LoadPlayerScore(Player* player, PreparedQueryResult result) const;
+    // a finished run of the player: the map's best run is replaced when the score is higher; returns the map's previous score
+    float AddPlayerRun(Player* player, WorldPackets::MythicPlus::MythicPlusRun const& run, float score) const;
+
+    // the end-of-run loot of a keystone run: MYTHIC_PLUS_END_OF_RUN_ITEMS items, MYTHIC_PLUS_END_OF_RUN_TIMED_ITEMS more when timed,
+    // each to a random member, from the dungeon's Encounter Journal loot for that member's loot specialization, with the item
+    // bonuses of ItemContext::MythicPlus_End_of_Run at the keystone level
+    std::vector<MythicPlusLootResult> AwardEndOfRunLoot(std::vector<Player*> const& members, MapChallengeModeEntry const* challengeMode, uint32 level, bool inTime) const;
+    // one end-of-run item for the player (no item when its loot specialization has none in the dungeon)
+    bool AwardEndOfRunItem(Player* player, MapChallengeModeEntry const* challengeMode, uint32 level, MythicPlusLootResult& result) const;
 
 private:
     MythicPlusMgr() = default;

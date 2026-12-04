@@ -151,7 +151,7 @@ private:
     void UpdateKeystone(int32 levelChange, bool changeDungeon, char const* reason);
     void ChangeKeystone(int32 levelChange, bool changeDungeon, char const* reason, std::optional<uint32> resilientLevel);
     // commits the party's character_mythic_plus_run rows asynchronously, then calls afterSave
-    void SaveRuns(uint32 durationMs, bool inTime, std::function<void()> afterSave);
+    void SaveRuns(uint32 durationMs, bool inTime, float runScore, std::function<void()> afterSave);
 
     InstanceMap* _map;
     MapChallengeModeEntry const* _challengeMode;

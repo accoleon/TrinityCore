@@ -16,12 +16,21 @@
  */
 
 #include "MythicPlusMgr.h"
+#include "CharacterDatabase.h"
 #include "Common.h"
 #include "Config.h"
+#include "Containers.h"
+#include "DatabaseEnv.h"
 #include "DB2Stores.h"
 #include "Item.h"
+#include "ItemBonusMgr.h"
 #include "ItemDefines.h"
 #include "Log.h"
+#include "Mail.h"
+#include "ObjectMgr.h"
+#include "Player.h"
+#include "Random.h"
+#include "WeeklyRewards.h"
 #include "StringConvert.h"
 #include "Util.h"
 #include "World.h"
@@ -207,4 +216,268 @@ void MythicPlusMgr::SetKeystone(Item* keystone, Player* owner, int32 mapChalleng
     keystone->SetModifier(ITEM_MODIFIER_CHALLENGE_KEYSTONE_AFFIX_ID_3, affixes[2]);
     keystone->SetModifier(ITEM_MODIFIER_CHALLENGE_KEYSTONE_AFFIX_ID_4, affixes[3]);
     keystone->SetState(ITEM_CHANGED, owner);
+}
+
+float MythicPlusMgr::GetBaseScore(uint32 level) const
+{
+    if (!level)
+        return 0.0f;
+
+    uint32 affixLevels = uint32(std::ranges::count_if(_affixLevels, [level](uint32 affixLevel) { return affixLevel && affixLevel <= level; }));
+    return MYTHIC_PLUS_SCORE_BASE + MYTHIC_PLUS_SCORE_PER_LEVEL * float(level) + MYTHIC_PLUS_SCORE_PER_AFFIX_LEVEL * float(affixLevels);
+}
+
+float MythicPlusMgr::ComputeRunScore(uint32 level, uint32 durationMs, uint32 timeLimitMs) const
+{
+    if (!level || !timeLimitMs)
+        return 0.0f;
+
+    if (durationMs <= timeLimitMs)
+    {
+        float timeLeft = float(timeLimitMs - durationMs) / float(timeLimitMs);
+        return GetBaseScore(level) + MYTHIC_PLUS_SCORE_TIME_BONUS * std::min(1.0f, timeLeft / MYTHIC_PLUS_SCORE_TIME_BONUS_FRACTION);
+    }
+
+    float timeOver = float(durationMs - timeLimitMs) / float(timeLimitMs);
+    if (timeOver > MYTHIC_PLUS_SCORE_OVER_TIME_FRACTION)
+        return 0.0f;
+
+    float penalty = MYTHIC_PLUS_SCORE_OVER_TIME_PENALTY + MYTHIC_PLUS_SCORE_TIME_BONUS * timeOver / MYTHIC_PLUS_SCORE_TIME_BONUS_FRACTION;
+    return std::max(0.0f, GetBaseScore(level) - penalty);
+}
+
+float MythicPlusMgr::GetStoredRunScore(int32 mapChallengeModeId, uint32 level, int32 durationMs, float runScore) const
+{
+    if (runScore > 0.0f)
+        return runScore;
+
+    MapChallengeModeEntry const* challengeMode = sMapChallengeModeStore.LookupEntry(mapChallengeModeId);
+    if (!challengeMode || durationMs <= 0)
+        return 0.0f;
+
+    return ComputeRunScore(level, uint32(durationMs), uint32(challengeMode->CriteriaCount[0]) * IN_MILLISECONDS);
+}
+
+std::vector<MythicPlusScoredRun> MythicPlusMgr::GetPlayerBestRuns(Player const* player) const
+{
+    std::vector<MythicPlusScoredRun> bestRuns;
+    WorldPackets::MythicPlus::DungeonScoreData const& data = player->m_activePlayerData->DungeonScore;
+    int32 season = GetSeasonNumber();
+    for (WorldPackets::MythicPlus::DungeonScoreSeasonData const& seasonData : data.Seasons)
+    {
+        if (seasonData.Season != season)
+            continue;
+
+        for (WorldPackets::MythicPlus::DungeonScoreMapData const& mapData : seasonData.SeasonMaps)
+            for (WorldPackets::MythicPlus::DungeonScoreBestRunForAffix const& bestRun : mapData.BestRuns)
+                bestRuns.push_back({ .Run = bestRun.Run, .Score = bestRun.Score });
+    }
+    return bestRuns;
+}
+
+float MythicPlusMgr::GetPlayerMapScore(Player const* player, int32 mapChallengeModeId) const
+{
+    float score = 0.0f;
+    for (MythicPlusScoredRun const& bestRun : GetPlayerBestRuns(player))
+        if (bestRun.Run.MapChallengeModeID == mapChallengeModeId)
+            score = std::max(score, bestRun.Score);
+    return score;
+}
+
+float MythicPlusMgr::GetPlayerRating(Player const* player) const
+{
+    float rating = 0.0f;
+    for (MythicPlusScoredRun const& bestRun : GetPlayerBestRuns(player))
+        if (IsSeasonMap(bestRun.Run.MapChallengeModeID))
+            rating += bestRun.Score;
+    return rating;
+}
+
+void MythicPlusMgr::SetPlayerBestRuns(Player* player, std::vector<MythicPlusScoredRun> const& bestRuns, int32 totalRuns) const
+{
+    WorldPackets::MythicPlus::DungeonScoreSummary summary;
+    WorldPackets::MythicPlus::DungeonScoreSeasonData seasonData;
+    seasonData.Season = GetSeasonNumber();
+
+    float rating = 0.0f;
+    KeystoneAffixes weekly = GetWeeklyAffixes();
+    for (MythicPlusScoredRun const& bestRun : bestRuns)
+    {
+        if (!IsSeasonMap(bestRun.Run.MapChallengeModeID))
+            continue;
+
+        rating += bestRun.Score;
+
+        WorldPackets::MythicPlus::DungeonScoreMapSummary& mapSummary = summary.Runs.emplace_back();
+        mapSummary.ChallengeModeID = bestRun.Run.MapChallengeModeID;
+        mapSummary.MapScore = bestRun.Score;
+        mapSummary.BestRunLevel = int32(bestRun.Run.Level);
+        mapSummary.BestRunDurationMS = bestRun.Run.DurationMs;
+        mapSummary.FinishedSuccess = bestRun.Run.Completed;
+
+        // one best run per map: the season has no Fortified/Tyrannical split, the run is listed under its first affix
+        // (the week's first affix for a run without affixes)
+        WorldPackets::MythicPlus::DungeonScoreMapData& mapData = seasonData.SeasonMaps.emplace_back();
+        mapData.MapChallengeModeID = bestRun.Run.MapChallengeModeID;
+        mapData.OverAllScore = bestRun.Score;
+        WorldPackets::MythicPlus::DungeonScoreBestRunForAffix& affixRun = mapData.BestRuns.emplace_back();
+        affixRun.KeystoneAffixID = bestRun.Run.KeystoneAffixIDs[0];
+        for (int32 affixId : weekly)
+            if (!affixRun.KeystoneAffixID && affixId)
+                affixRun.KeystoneAffixID = affixId;
+        affixRun.Run = bestRun.Run;
+        affixRun.Score = bestRun.Score;
+    }
+
+    summary.OverallScoreCurrentSeason = rating;
+    seasonData.SeasonScore = rating;
+
+    WorldPackets::MythicPlus::DungeonScoreData data;
+    data.TotalRuns = totalRuns;
+    data.Seasons.push_back(std::move(seasonData));
+
+    player->SetDungeonScore(std::move(summary), std::move(data));
+}
+
+void MythicPlusMgr::LoadPlayerScore(Player* player, PreparedQueryResult result) const
+{
+    std::vector<MythicPlusScoredRun> bestRuns;
+    int32 totalRuns = 0;
+    if (result)
+    {
+        do
+        {
+            //          0                   1      2           3          4               5
+            // SELECT mapChallengeModeId, level, durationMs, startTime, completionTime, completedInTime,
+            //          6       7       8       9       10        11
+            //        affix1, affix2, affix3, affix4, runScore, season
+            Field* fields = result->Fetch();
+            MythicPlusScoredRun scored;
+            scored.Run.MapChallengeModeID = fields[0].GetInt32();
+            scored.Run.Level = fields[1].GetUInt32();
+            scored.Run.DurationMs = fields[2].GetInt32();
+            scored.Run.StartDate = fields[3].GetInt64();
+            scored.Run.CompletionDate = fields[4].GetInt64();
+            scored.Run.Completed = fields[5].GetUInt8() != 0;
+            for (std::size_t i = 0; i < MAX_KEYSTONE_AFFIXES; ++i)
+                scored.Run.KeystoneAffixIDs[i] = fields[6 + i].GetInt32();
+            scored.Run.Season = fields[11].GetInt32();
+            scored.Score = GetStoredRunScore(scored.Run.MapChallengeModeID, scored.Run.Level, scored.Run.DurationMs, fields[10].GetFloat());
+            scored.Run.RunScore = scored.Score;
+            ++totalRuns;
+
+            auto itr = std::ranges::find_if(bestRuns, [&](MythicPlusScoredRun const& best) { return best.Run.MapChallengeModeID == scored.Run.MapChallengeModeID; });
+            if (itr == bestRuns.end())
+                bestRuns.push_back(std::move(scored));
+            else if (scored.Score > itr->Score)
+                *itr = std::move(scored);
+        } while (result->NextRow());
+    }
+
+    SetPlayerBestRuns(player, bestRuns, totalRuns);
+
+    float rating = 0.0f;
+    for (MythicPlusScoredRun const& bestRun : bestRuns)
+        if (IsSeasonMap(bestRun.Run.MapChallengeModeID))
+            rating += bestRun.Score;
+    TC_LOG_INFO("server.mythicplus", "Mythic+: {} loaded {} runs of season {}: {} dungeon scores, rating {:.1f}", player->GetName(), totalRuns,
+        GetSeasonNumber(), bestRuns.size(), rating);
+}
+
+float MythicPlusMgr::AddPlayerRun(Player* player, WorldPackets::MythicPlus::MythicPlusRun const& run, float score) const
+{
+    std::vector<MythicPlusScoredRun> bestRuns = GetPlayerBestRuns(player);
+    float previous = 0.0f;
+    auto itr = std::ranges::find_if(bestRuns, [&](MythicPlusScoredRun const& best) { return best.Run.MapChallengeModeID == run.MapChallengeModeID; });
+    if (itr != bestRuns.end())
+        previous = itr->Score;
+
+    MythicPlusScoredRun scored{ .Run = run, .Score = score };
+    scored.Run.RunScore = score;
+    scored.Run.Members.clear();
+    if (itr == bestRuns.end())
+        bestRuns.push_back(std::move(scored));
+    else if (score > itr->Score)
+        *itr = std::move(scored);
+
+    SetPlayerBestRuns(player, bestRuns, player->m_activePlayerData->DungeonScore->TotalRuns + 1);
+    return previous;
+}
+
+bool MythicPlusMgr::AwardEndOfRunItem(Player* player, MapChallengeModeEntry const* challengeMode, uint32 level, MythicPlusLootResult& result) const
+{
+    result.PlayerName = player->GetName();
+    std::vector<uint32> const* loot = sWeeklyRewardMgr->GetDungeonLoot(uint32(challengeMode->MapID));
+    std::vector<uint32> candidates;
+    if (loot)
+        for (uint32 itemId : *loot)
+            if (ItemTemplate const* proto = sObjectMgr->GetItemTemplate(itemId))
+                if (proto->IsUsableByLootSpecialization(player, false))
+                    candidates.push_back(itemId);
+
+    if (candidates.empty())
+    {
+        TC_LOG_ERROR("server.mythicplus", "Mythic+: no Encounter Journal loot of map {} for {}'s loot specialization, no end-of-run item",
+            challengeMode->MapID, player->GetName());
+        return false;
+    }
+
+    uint32 itemId = Trinity::Containers::SelectRandomContainerElement(candidates);
+    std::vector<int32> bonusListIDs = ItemBonusMgr::GetBonusListsForItem(itemId, ItemBonusMgr::ItemBonusGenerationParams(ItemContext::MythicPlus_End_of_Run, int32(level)));
+
+    Item* item = nullptr;
+    ItemPosCountVec dest;
+    if (player->CanStoreNewItem(NULL_BAG, NULL_SLOT, dest, itemId, 1) == EQUIP_ERR_OK)
+    {
+        item = player->StoreNewItem(dest, itemId, true, 0, GuidSet(), ItemContext::MythicPlus_End_of_Run, &bonusListIDs);
+        if (item)
+            player->SendNewItem(item, 1, true, false, true);
+    }
+    else
+    {
+        item = Item::CreateItem(itemId, 1, ItemContext::MythicPlus_End_of_Run, player);
+        if (item)
+        {
+            item->SetBonuses(bonusListIDs);
+            CharacterDatabaseTransaction trans = CharacterDatabase.BeginTransaction();
+            item->SaveToDB(trans);
+            MailDraft(challengeMode->Name[player->GetSession()->GetSessionDbcLocale()], "").AddItem(item)
+                .SendMailTo(trans, player, MailSender(MAIL_NORMAL, UI64LIT(0), MAIL_STATIONERY_GM));
+            CharacterDatabase.CommitTransaction(trans);
+            result.Mailed = true;
+        }
+    }
+
+    if (!item)
+    {
+        TC_LOG_ERROR("server.mythicplus", "Mythic+: end-of-run item {} for {} could not be created", itemId, player->GetName());
+        return false;
+    }
+
+    result.ItemId = itemId;
+    result.BonusListIDs = bonusListIDs;
+    result.ItemLevel = item->GetItemLevel(player);
+    return true;
+}
+
+std::vector<MythicPlusLootResult> MythicPlusMgr::AwardEndOfRunLoot(std::vector<Player*> const& members, MapChallengeModeEntry const* challengeMode, uint32 level, bool inTime) const
+{
+    std::vector<MythicPlusLootResult> results;
+    if (members.empty())
+        return results;
+
+    uint32 count = MYTHIC_PLUS_END_OF_RUN_ITEMS + (inTime ? MYTHIC_PLUS_END_OF_RUN_TIMED_ITEMS : 0);
+    for (uint32 i = 0; i < count; ++i)
+    {
+        Player* receiver = Trinity::Containers::SelectRandomContainerElement(members);
+        MythicPlusLootResult result;
+        if (!AwardEndOfRunItem(receiver, challengeMode, level, result))
+            continue;
+
+        TC_LOG_INFO("server.mythicplus", "Mythic+: end-of-run item {} of {} for keystone {} +{} ({}): {} gets item {} bonus lists [{}] item level {} at keystone level {}{}",
+            i + 1, count, challengeMode->ID, level, inTime ? "in time" : "over time", result.PlayerName, result.ItemId, fmt::join(result.BonusListIDs, " "),
+            result.ItemLevel, level, result.Mailed ? " (bags full, mailed)" : "");
+        results.push_back(std::move(result));
+    }
+    return results;
 }

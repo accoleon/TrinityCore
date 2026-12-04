@@ -18,6 +18,7 @@
 #include "BotEventLog.h"
 #include "WorldSession.h"
 #include "WeeklyRewards.h"
+#include "MythicPlusMgr.h"
 #include "AccountMgr.h"
 #include "ArenaTeam.h"
 #include "ArenaTeamMgr.h"
@@ -412,6 +413,11 @@ bool LoginQueryHolder::Initialize()
     stmt = CharacterDatabase.GetPreparedStatement(CHAR_SEL_CHARACTER_WEEKLY_REWARD_CHOICES);
     stmt->setUInt64(0, lowGuid);
     res &= SetPreparedQuery(PLAYER_LOGIN_QUERY_LOAD_WEEKLY_REWARD_CHOICES, stmt);
+
+    stmt = CharacterDatabase.GetPreparedStatement(CHAR_SEL_CHARACTER_MYTHIC_PLUS_RUNS_BY_SEASON);
+    stmt->setUInt64(0, lowGuid);
+    stmt->setInt32(1, sMythicPlusMgr->GetSeasonNumber());
+    res &= SetPreparedQuery(PLAYER_LOGIN_QUERY_LOAD_MYTHIC_PLUS_RUNS, stmt);
 
     return res;
 }

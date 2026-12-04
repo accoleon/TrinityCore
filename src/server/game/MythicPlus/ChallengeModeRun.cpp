@@ -497,8 +497,11 @@ void ChallengeModeRun::OnScenarioCompleted()
     for (std::size_t i = 0; i < MAX_KEYSTONE_AFFIXES; ++i)
         complete.Run.KeystoneAffixIDs[i] = _affixes[i];
 
+    std::vector<Player*> players;
     _map->DoOnPlayers([&](Player* player)
     {
+        players.push_back(player);
+
         WorldPackets::MythicPlus::MythicPlusMember member;
         member.GUID = player->GetGUID();
         member.NativeRealmAddress = GetVirtualRealmAddress();
@@ -511,17 +514,42 @@ void ChallengeModeRun::OnScenarioCompleted()
         WorldPackets::MythicPlus::ChallengeModeCompletionMember completionMember;
         completionMember.GUID = player->GetGUID();
         completionMember.Name = player->GetName();
+        completionMember.IsEligibleForScore = true;
         complete.Members.push_back(completionMember);
     });
 
-    SendToPlayers(complete.Write());
+    float runScore = sMythicPlusMgr->ComputeRunScore(_level, _finalDurationMs, GetTimeLimitMs());
+    complete.Run.RunScore = runScore;
 
-    TC_LOG_INFO("server.mythicplus", "Mythic+: keystone {} +{} completed in instance {}: {} ms (limit {} ms, {} deaths, penalty {} ms), {} - {} upgrade level(s), {} members",
+    TC_LOG_INFO("server.mythicplus", "Mythic+: keystone {} +{} completed in instance {}: {} ms (limit {} ms, {} deaths, penalty {} ms), {} - {} upgrade level(s), {} members, run score {:.1f}",
         _challengeMode->ID, _level, _map->GetInstanceId(), _finalDurationMs, GetTimeLimitMs(), _deathCount, _penaltyMs,
-        inTime ? "in time" : "over time", upgradeLevels, complete.Members.size());
+        inTime ? "in time" : "over time", upgradeLevels, complete.Members.size(), runScore);
+
+    // each member gets its own new rating; the client reads the old rating from its DungeonScore update field, which changes
+    // after the packet
+    for (Player* player : players)
+    {
+        float oldRating = sMythicPlusMgr->GetPlayerRating(player);
+        float previousBest = sMythicPlusMgr->AddPlayerRun(player, complete.Run, runScore);
+        float newDungeonScore = sMythicPlusMgr->GetPlayerMapScore(player, _challengeMode->ID);
+        float newRating = sMythicPlusMgr->GetPlayerRating(player);
+
+        WorldPackets::MythicPlus::ChallengeModeComplete memberComplete;
+        memberComplete.Run = complete.Run;
+        memberComplete.Members = complete.Members;
+        memberComplete.NewDungeonScore = newRating;
+        memberComplete.IsMapRecord = runScore > previousBest;
+        player->SendDirectMessage(memberComplete.Write());
+
+        TC_LOG_INFO("server.mythicplus", "Mythic+: score of {} for keystone {} +{}: {}, elapsed {} ms / limit {} ms, run score {:.1f}, previous dungeon best {:.1f}, "
+            "new dungeon score {:.1f}, rating {:.1f} -> {:.1f}", player->GetName(), _challengeMode->ID, _level, inTime ? "in time" : "over time",
+            _finalDurationMs, GetTimeLimitMs(), runScore, previousBest, newDungeonScore, oldRating, newRating);
+    }
+
+    sMythicPlusMgr->AwardEndOfRunLoot(players, _challengeMode, _level, inTime);
 
     // the keystone and the clients' map stats change once the run's rows are committed
-    SaveRuns(_finalDurationMs, inTime, [this, inTime, upgradeLevels]()
+    SaveRuns(_finalDurationMs, inTime, runScore, [this, inTime, upgradeLevels]()
     {
         // in time: up by the earned levels, another season dungeon; over time: down one level, another season dungeon
         UpdateKeystone(inTime ? int32(upgradeLevels) : -1, true, inTime ? "in time" : "over time");
@@ -840,7 +868,7 @@ uint32 ChallengeModeRun::ComputeResilientLevel(PreparedQueryResult const& result
     return lowest;
 }
 
-void ChallengeModeRun::SaveRuns(uint32 durationMs, bool inTime, std::function<void()> afterSave)
+void ChallengeModeRun::SaveRuns(uint32 durationMs, bool inTime, float runScore, std::function<void()> afterSave)
 {
     time_t completionTime = GameTime::GetGameTime();
     int32 season = sMythicPlusMgr->GetSeasonNumber();
@@ -861,7 +889,7 @@ void ChallengeModeRun::SaveRuns(uint32 durationMs, bool inTime, std::function<vo
         stmt->setUInt8(index++, inTime ? 1 : 0);
         for (std::size_t i = 0; i < MAX_KEYSTONE_AFFIXES; ++i)
             stmt->setInt32(index++, _affixes[i]);
-        stmt->setFloat(index++, 0.0f);
+        stmt->setFloat(index++, runScore);
         stmt->setUInt64(index++, player->GetGUID().GetCounter());
         trans->Append(stmt);
         ++rows;

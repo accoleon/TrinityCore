@@ -68,6 +68,7 @@
 #include "GameObjectAI.h"
 #include "Garrison.h"
 #include "WeeklyRewards.h"
+#include "MythicPlusMgr.h"
 #include "GarrisonMgr.h"
 #include "GitRevision.h"
 #include "GossipDef.h"
@@ -19594,6 +19595,8 @@ bool Player::LoadFromDB(ObjectGuid guid, CharacterDatabaseQueryHolder const& hol
 
     _weeklyRewards->LoadFromDB(holder.GetPreparedResult(PLAYER_LOGIN_QUERY_LOAD_WEEKLY_REWARD_PROGRESS),
         holder.GetPreparedResult(PLAYER_LOGIN_QUERY_LOAD_WEEKLY_REWARD_CHOICES));
+
+    sMythicPlusMgr->LoadPlayerScore(this, holder.GetPreparedResult(PLAYER_LOGIN_QUERY_LOAD_MYTHIC_PLUS_RUNS));
 
     std::unique_ptr<Garrison> garrison = std::make_unique<Garrison>(this);
     if (garrison->LoadFromDB(holder.GetPreparedResult(PLAYER_LOGIN_QUERY_LOAD_GARRISON),

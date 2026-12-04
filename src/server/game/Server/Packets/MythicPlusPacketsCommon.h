@@ -33,6 +33,8 @@ namespace WorldPackets
             int32 BestRunDurationMS = 0;
             bool FinishedSuccess = false;
             uint8 Unknown1110 = 0;
+
+            bool operator==(DungeonScoreMapSummary const&) const = default;
         };
 
         struct DungeonScoreSummary
@@ -40,6 +42,8 @@ namespace WorldPackets
             float OverallScoreCurrentSeason = 0.0f;
             float LadderScoreCurrentSeason = 0.0f;
             std::vector<DungeonScoreMapSummary> Runs;
+
+            bool operator==(DungeonScoreSummary const&) const = default;
         };
 
         struct MythicPlusMember
@@ -55,6 +59,8 @@ namespace WorldPackets
             int32 ItemLevel = 0;
             int32 CovenantID = 0;
             int32 SoulbindID = 0;
+
+            bool operator==(MythicPlusMember const&) const = default;
         };
 
         struct MythicPlusRun
@@ -70,6 +76,8 @@ namespace WorldPackets
             float RunScore = 0.0f;
             int32 Unknown_1120 = 0;
             std::array<int32, 4> KeystoneAffixIDs;
+
+            bool operator==(MythicPlusRun const&) const = default;
         };
 
         struct DungeonScoreBestRunForAffix
@@ -77,6 +85,8 @@ namespace WorldPackets
             int32 KeystoneAffixID = 0;
             MythicPlusRun Run;
             float Score = 0.0f;
+
+            bool operator==(DungeonScoreBestRunForAffix const&) const = default;
         };
 
         struct DungeonScoreMapData
@@ -84,6 +94,8 @@ namespace WorldPackets
             int32 MapChallengeModeID = 0;
             std::vector<DungeonScoreBestRunForAffix> BestRuns;
             float OverAllScore = 0.0f;
+
+            bool operator==(DungeonScoreMapData const&) const = default;
         };
 
         struct DungeonScoreSeasonData
@@ -93,12 +105,16 @@ namespace WorldPackets
             std::vector<DungeonScoreMapData> LadderMaps;
             float SeasonScore = 0.0f;
             float LadderScore = 0.0f;
+
+            bool operator==(DungeonScoreSeasonData const&) const = default;
         };
 
         struct DungeonScoreData
         {
             std::vector<DungeonScoreSeasonData> Seasons;
             int32 TotalRuns = 0;
+
+            bool operator==(DungeonScoreData const&) const = default;
         };
 
         ByteBuffer& operator<<(ByteBuffer& data, DungeonScoreSummary const& dungeonScoreSummary);
