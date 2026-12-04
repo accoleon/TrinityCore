@@ -6561,6 +6561,9 @@ bool BotQuestMgr::WalkableObjective(Player* bot, State& state, Creature* creatur
             airborne = above;
         else if (floor <= INVALID_HEIGHT && creature->IsFlying())
             airborne = BOT_OBJECTIVE_AIRBORNE_HEIGHT;
+        // No floor under it at all and far off the bot's height (a creature fallen through the world): no walk reaches it.
+        else if (floor <= INVALID_HEIGHT && std::fabs(creature->GetPositionZ() - bot->GetPositionZ()) > BOT_OBJECTIVE_AIRBORNE_HEIGHT)
+            airborne = std::fabs(creature->GetPositionZ() - bot->GetPositionZ());
     }
     // A creature on a perch high above the navmesh the bot stands on (a spire top, a ledge): the navmesh path toward
     // it ends far below it. The answer is kept a few seconds per creature, longer while it stays where it was.
