@@ -7031,6 +7031,11 @@ bool BotQuestMgr::RetreatFromFight(Player* bot, State& state)
     if (state.RetreatQuietUntilMs && int32(state.RetreatQuietUntilMs - now) > 0)
         return false;
 
+    // A lone attacker follows the bot and keeps hitting it for the whole retreat, so running never
+    // sheds it: the bot stays and fights it out with its own heals.
+    if (attackers == 1)
+        return false;
+
     // The fight's projection - time to die against time to kill, from the target
     // layer's samples - and a health floor whatever the numbers. How many attackers there are is
     // not itself a reason: a bot that kills them faster than they kill it stays.
