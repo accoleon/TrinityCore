@@ -2598,12 +2598,17 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
             float const gap = EndGap3D(path.GetPath(), x, y, z);
             bool const walkable = Walkable(bot, path);
             bool const gain = walkable && gap >= 0.0f && gap < botGap;
-            if (!walkable || !gain || !WalkOk(bot, path, caller, turnLabels[t == 0 ? 0 : t == 30 ? 1 : t == -30 ? 2 : t == 60 ? 3 : 4], walk, &walkTries))
+            // A bearing leg that ends where the bot stands (hereLeg) is refused here, so the next bearing and the
+            // wider search's way after the bearings are still asked: accepted and then dropped by the hereLeg check
+            // below, it ended the call with no leg (a dead end in a cave whose bearing path ends a step lower, 3D nearer).
+            bool const here = walkable && gain && hereLeg(path.GetPath(), lx, ly, lz);
+            if (!walkable || !gain || here || !WalkOk(bot, path, caller, turnLabels[t == 0 ? 0 : t == 30 ? 1 : t == -30 ? 2 : t == 60 ? 3 : 4], walk, &walkTries))
             {
                 if (events)
                     tries += Trinity::StringFormat("{}{}:{}:{:.1f}:{}", tries.empty() ? "" : " ", t, uint32(path.GetPathType()), lz,
                         (path.GetPathType() & PATHFIND_NOT_USING_PATH) ? path.GetShortcutCause() : "-") + NoPathNote(path)
-                        + (walkable && !gain ? Trinity::StringFormat("[no_gain:{:.1f}]", gap) : std::string());
+                        + (walkable && !gain ? Trinity::StringFormat("[no_gain:{:.1f}]", gap) : std::string())
+                        + (here ? "[here]" : "");
                 continue;
             }
 
