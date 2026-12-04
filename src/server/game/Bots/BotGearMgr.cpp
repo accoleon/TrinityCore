@@ -2444,8 +2444,8 @@ uint32 BotGearMgr::ProvisionSpecSet(Player* bot, uint32 specId, uint8 lfgRole, s
     // bag slot a piece lands in is free again the moment it goes on, so a bot
     // down to its last free slot is still given every piece it needs (the live
     // case: one free slot in a 6-slot sack, a 16/16 backpack - a one-hander *and*
-    // a shield). The pieces the swap displaces land in the bags and stay (layer 1
-    // keeps them).
+    // a shield). A piece the swap displaces into the bags is destroyed, as the
+    // in-place replace destroys the worn piece, so the pass leaves no silt that fills the bags.
     uint32 stored = 0;
     uint32 equipped = 0;
     uint32 dropped = 0;
@@ -2482,7 +2482,24 @@ uint32 BotGearMgr::ProvisionSpecSet(Player* bot, uint32 specId, uint8 lfgRole, s
             continue;
 
         ++stored;
+        std::array<ObjectGuid, EQUIPMENT_SLOT_END> wornBefore = {};
+        for (uint8 slot = EQUIPMENT_SLOT_START; slot < EQUIPMENT_SLOT_END; ++slot)
+            if (Item* worn = bot->GetItemByPos(INVENTORY_SLOT_BAG_0, slot))
+                wornBefore[slot] = worn->GetGUID();
+
         equipped += TryEquipUpgrades(bot, specId);
+
+        for (uint8 slot = EQUIPMENT_SLOT_START; slot < EQUIPMENT_SLOT_END; ++slot)
+        {
+            if (wornBefore[slot].IsEmpty())
+                continue;
+            Item* displaced = bot->GetItemByGuid(wornBefore[slot]);
+            if (!displaced || displaced->IsEquipped())
+                continue;
+            emitPiece(displaced->GetEntry(), slot, "replaced_destroyed", nullptr,
+                Trinity::StringFormat("ilvl {} replaced by {}", displaced->GetItemLevel(bot), pick.second.Entry));
+            bot->DestroyItem(displaced->GetBagSlot(), displaced->GetSlot(), true);
+        }
 
         // The swap's surplus sweep may have destroyed the piece (a new item is
         // freed at once), so it is looked up again by GUID, never held across it.
