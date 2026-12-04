@@ -3,3 +3,5 @@ db world "SELECT COUNT(*) FROM gameobject WHERE guid BETWEEN 99466440 AND 994664
 db world "SELECT COUNT(*) FROM creature WHERE guid BETWEEN 99466440 AND 99466448" == 9
 db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid=r.guid WHERE c.name='Callpal' AND r.quest=66825" == 1
 db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid=r.guid WHERE c.name='Callpal' AND r.quest IN (70058,66115,68795,70132)" == 4
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid=r.guid WHERE c.name='Quillpal' AND r.quest=70058" == 1
+db world "SELECT Data20 & 1 FROM gameobject_template WHERE entry=379037" == 1

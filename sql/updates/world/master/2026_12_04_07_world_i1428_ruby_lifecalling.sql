@@ -145,8 +145,10 @@ INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `event_
 (193995, 0, 1, 2, 61, 0, 100, 0, 0, 0, 0, 0, 0, 33, 193995, 0, 0, 0, 0, 0, 7, 0, 0, 0, 0, 0, 0, 0, 0, 'Rathestrasz - Linked - Invoker kill credit 193995'),
 (193995, 0, 2, 0, 61, 0, 100, 0, 0, 0, 0, 0, 0, 72, 0, 0, 0, 0, 0, 0, 7, 0, 0, 0, 0, 0, 0, 0, 0, 'Rathestrasz - Linked - close gossip');
 
--- Friend on the Mend 70058: Soft Ruby Feather 379037 (x5) and Glass Bead 379040 had no spawn and no loot id
-UPDATE `gameobject_template` SET `Data1` = `entry` WHERE `entry` IN (379037, 379040);
+-- Friend on the Mend 70058: Soft Ruby Feather 379037 (x5) and Glass Bead 379040 had no spawn and no loot id. Each
+-- gets the Consumable chest flag (Data20 0x1, next to the sniffed 0x800): a looted feather despawns until its respawn
+-- instead of being re-lootable by the same player at once.
+UPDATE `gameobject_template` SET `Data1` = `entry`, `Data3` = 0, `Data20` = `Data20` | 1 WHERE `entry` IN (379037, 379040);
 DELETE FROM `gameobject_loot_template` WHERE `Entry` IN (379037, 379040);
 INSERT INTO `gameobject_loot_template` (`Entry`, `ItemType`, `Item`, `Chance`, `QuestRequired`, `LootMode`, `GroupId`, `MinCount`, `MaxCount`, `Comment`) VALUES
 (379037, 0, 198343, 100, 1, 1, 0, 1, 1, 'Soft Ruby Feather'),
