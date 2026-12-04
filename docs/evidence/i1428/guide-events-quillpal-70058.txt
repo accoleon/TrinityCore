@@ -1,0 +1,37 @@
+time                   id  event                        by   att  trip  payload
+12-04 07:26:11.365  13860  Guide.quest.accepted         bot  196        {"step":2,"quest":28762,"quest_level":1,"from":"npc","entry":197,"giver_guid":"Creature-0-1-0-0-197-00000000BC"}
+12-04 07:26:17.270  13946  Guide.quest.accepted         bot  207        {"step":372,"quest":70058,"quest_level":14,"from":"npc","entry":193955,"giver_guid":"Creature-0-1-2444-0-193955-0000000014"}
+12-04 07:26:17.687  13949  Guide.quest.staged           gm              {"quest":66114,"verb":"reward","status":6}
+12-04 07:26:17.687  13951  Guide.quest.edited           bot             {"quest":66114,"window_s":60,"note":"cursor back at the staged step_order 215 (index 371; it was at index 373)","step_order":215,"index":371,"from_index":373}
+12-04 07:26:20.955  13995  Guide.quest.given_up         bot  211    82  {"step":373,"quest":28762,"reason":"no step of the current route names it, so the slot is dead weight (the log held 2 of 35 slots); swept on the bot's own clock (0 credited objective(s), 1 such quests: Bot.Questing.AbandonUnwantedQuests)","then":"abandoned"}
+12-04 07:27:50.434  14342  Guide.interact.use           bot  211        {"step":373,"entry":379040,"guid":"GameObject-0-1-2444-0-379040-0000000012","gameobject":379040,"quest":0,"result":"report_use"}
+12-04 07:27:50.434  14343  Items.loot.looted            bot  211        {"from":"gameobject","entry":379040,"guid":18,"name":"Glass Bead","quest":70058,"item":198345}
+12-04 07:27:50.685  14345  Guide.quest.objective        bot  211        {"step":373,"quest":70058,"objective":430337,"objective_type":1,"object":198345,"from":0,"to":1,"required":1}
+12-04 07:28:02.499  14391  Guide.interact.gossip        bot  213        {"step":374,"entry":193987,"guid":"Creature-0-1-2444-0-193987-00000001C1","quest":70058,"result":"credited","menu":91445,"option":0,"picked_by":"step_gossip_id","option_text":"Do you have any spare scraps of fabric?","total_from":1,"total_to":3}
+12-04 07:28:02.750  14393  Guide.quest.objective        bot  213        {"step":374,"quest":70058,"objective":429774,"objective_type":1,"object":198344,"from":0,"to":1,"required":3}
+12-04 07:28:02.750  14394  Guide.quest.objective        bot  213        {"step":374,"quest":70058,"objective":429786,"objective_type":0,"object":193987,"from":0,"to":1,"required":1}
+12-04 07:28:12.807  14422  Guide.interact.gossip        bot  214        {"step":376,"entry":198605,"guid":"Creature-0-1-2444-0-198605-00000001B8","quest":70058,"result":"credited","menu":91446,"option":0,"picked_by":"step_gossip_id","option_text":"Do you have any spare scraps of fabric?","total_from":3,"total_to":5}
+12-04 07:28:13.057  14423  Guide.quest.objective        bot  214        {"step":376,"quest":70058,"objective":429774,"objective_type":1,"object":198344,"from":1,"to":2,"required":3}
+12-04 07:28:13.057  14424  Guide.quest.objective        bot  214        {"step":376,"quest":70058,"objective":429787,"objective_type":0,"object":198605,"from":0,"to":1,"required":1}
+12-04 07:28:23.122  14474  Guide.interact.gossip        bot  215        {"step":378,"entry":193995,"guid":"Creature-0-1-2444-0-193995-00000001C8","quest":70058,"result":"credited","menu":91447,"option":0,"picked_by":"step_gossip_id","option_text":"Do you have any spare scraps of fabric?","total_from":5,"total_to":7}
+12-04 07:28:23.372  14476  Guide.quest.objective        bot  215        {"step":378,"quest":70058,"objective":429774,"objective_type":1,"object":198344,"from":2,"to":3,"required":3}
+12-04 07:28:23.372  14477  Guide.quest.objective        bot  215        {"step":378,"quest":70058,"objective":429785,"objective_type":0,"object":193995,"from":0,"to":1,"required":1}
+12-04 07:28:39.940  14564  Guide.interact.use           bot  217        {"step":380,"entry":379037,"guid":"GameObject-0-1-2444-0-379037-0000000008","gameobject":379037,"quest":0,"result":"report_use"}
+12-04 07:28:39.940  14565  Items.loot.looted            bot  217        {"from":"gameobject","entry":379037,"guid":8,"name":"Soft Ruby Feather","quest":70058,"item":198343}
+12-04 07:28:40.193  14567  Guide.quest.objective        bot  217        {"step":380,"quest":70058,"objective":429773,"objective_type":1,"object":198343,"from":0,"to":1,"required":5}
+12-04 07:28:42.454  14579  Guide.interact.use           bot  217        {"step":380,"entry":379037,"guid":"GameObject-0-1-2444-0-379037-0000000005","gameobject":379037,"quest":0,"result":"report_use"}
+12-04 07:28:42.455  14580  Items.loot.looted            bot  217        {"from":"gameobject","entry":379037,"guid":5,"name":"Soft Ruby Feather","quest":70058,"item":198343}
+12-04 07:28:42.706  14582  Guide.quest.objective        bot  217        {"step":380,"quest":70058,"objective":429773,"objective_type":1,"object":198343,"from":1,"to":2,"required":5}
+12-04 07:28:43.709  14589  Guide.interact.use           bot  217        {"step":380,"entry":379037,"guid":"GameObject-0-1-2444-0-379037-0000000001","gameobject":379037,"quest":0,"result":"report_use"}
+12-04 07:28:43.709  14590  Items.loot.looted            bot  217        {"from":"gameobject","entry":379037,"guid":1,"name":"Soft Ruby Feather","quest":70058,"item":198343}
+12-04 07:28:43.959  14592  Guide.quest.objective        bot  217        {"step":380,"quest":70058,"objective":429773,"objective_type":1,"object":198343,"from":2,"to":3,"required":5}
+12-04 07:28:45.717  14602  Guide.interact.use           bot  217        {"step":380,"entry":379037,"guid":"GameObject-0-1-2444-0-379037-0000000002","gameobject":379037,"quest":0,"result":"report_use"}
+12-04 07:28:45.717  14603  Items.loot.looted            bot  217        {"from":"gameobject","entry":379037,"guid":2,"name":"Soft Ruby Feather","quest":70058,"item":198343}
+12-04 07:28:45.969  14605  Guide.quest.objective        bot  217        {"step":380,"quest":70058,"objective":429773,"objective_type":1,"object":198343,"from":3,"to":4,"required":5}
+12-04 07:28:46.972  14626  Guide.interact.use           bot  217        {"step":380,"entry":379037,"guid":"GameObject-0-1-2444-0-379037-000000000A","gameobject":379037,"quest":0,"result":"report_use"}
+12-04 07:28:46.972  14627  Items.loot.looted            bot  217        {"from":"gameobject","entry":379037,"guid":10,"name":"Soft Ruby Feather","quest":70058,"item":198343}
+12-04 07:28:47.223  14629  Guide.quest.objective        bot  217        {"step":380,"quest":70058,"objective":429773,"objective_type":1,"object":198343,"from":4,"to":5,"required":5}
+12-04 07:28:47.223  14630  Guide.quest.objectives_done  bot  217        {"step":380,"quest":70058}
+12-04 07:28:51.532  14713  Guide.quest.turned_in        bot  219        {"step":382,"quest":70058,"quest_level":14,"to":"npc","entry":192674,"xp":975,"reward_item":0}
+(times PST (America/Los_Angeles; --utc for UTC))
+spans: tools/telemetry/telemetry i1428 attempts Quillpal | tools/telemetry/telemetry i1428 trips Quillpal
