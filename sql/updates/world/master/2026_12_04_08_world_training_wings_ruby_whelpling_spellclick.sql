@@ -36,3 +36,9 @@ INSERT INTO `creature_template_spell` (`CreatureID`, `Index`, `Spell`, `Verified
 (186771, 0, 382778, 0),
 (186771, 1, 383137, 0),
 (186771, 2, 383133, 0);
+
+-- The Relentless Gust 194159 holds its wall platform (sessile: rooted, gravity off). A creature that chases its victim
+-- on foot never reaches the flying whelp: its chase finds no path, the Gust is set cannot-reach, regenerates a third of
+-- its health every 2 s and evades 5 s later, so the whelp's hits never wear it down. Rooted, its chase stands and it
+-- stays in combat with the whelp.
+UPDATE `creature_template_difficulty` SET `StaticFlags1` = `StaticFlags1` | 0x00000100 WHERE `Entry` = 194159;
