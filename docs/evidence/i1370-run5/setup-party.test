@@ -1,0 +1,24 @@
+# Rayna (level 90 through .character level) leads a party of four roster bots (goal none, level 90, provisioned mythic gear),
+# invited from the console. Same party as run 4b's setup-party.test.
+console '.bots goal Sarsam none'
+console '.bots goal Vpdkrunf none'
+console '.bots goal Vpdkrune none'
+console '.bots goal Agdem none'
+console '.character level Rayna 90'
+console '.character level Sarsam 90'
+console '.character level Vpdkrunf 90'
+console '.character level Vpdkrune 90'
+console '.character level Agdem 90'
+console '.bots gear Sarsam provision mythic'
+console '.bots gear Vpdkrunf provision mythic'
+console '.bots gear Vpdkrune provision mythic'
+console '.bots gear Agdem provision mythic'
+console '.bots invite Sarsam Rayna'
+console '.bots invite Vpdkrunf Rayna'
+console '.bots invite Vpdkrune Rayna'
+console '.bots invite Agdem Rayna'
+expect 'eval return {UnitLevel("player"), GetNumGroupMembers()}' 'results[0][1]' == 5
+expect 'eval return {UnitLevel("player"), GetNumGroupMembers()}' 'results[0][0]' == 90
+# the rating before any run: no character_mythic_plus_run rows for Rayna in season 18
+expect 'eval return {C_ChallengeMode.GetOverallDungeonScore()}' 'results[0][0]' == 0
+console '.mythicplus score Rayna'
