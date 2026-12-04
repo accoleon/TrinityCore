@@ -1,0 +1,106 @@
+/*
+ * This file is part of the TrinityCore Project. See AUTHORS file for Copyright information
+ *
+ * This program is free software; you can redistribute it and/or modify it
+ * under the terms of the GNU General Public License as published by the
+ * Free Software Foundation; either version 2 of the License, or (at your
+ * option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful, but WITHOUT
+ * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+ * FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for
+ * more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program. If not, see <http://www.gnu.org/licenses/>.
+ */
+
+#ifndef DEF_THE_VENOMOUS_ABYSS_H_
+#define DEF_THE_VENOMOUS_ABYSS_H_
+
+#include "CreatureAIImpl.h"
+
+#define VAScriptName "instance_the_venomous_abyss"
+#define VADataHeader "TheVenomousAbyss"
+
+uint32 const EncounterCount = 8;
+
+// Boss ids are the encounters in journal order (JournalEncounter 2888, 2874, 2894, 2882, 2871, 2887, 2883, 2895).
+enum TheVenomousAbyssDataTypes
+{
+    DATA_NEKZALI           = 0, // DungeonEncounter 3470
+    DATA_ENTOMBED_SENTINELS = 1, // 3445
+    DATA_LOST_EXPLORERS    = 2, // 3497
+    DATA_VASHNIK           = 3, // 3455
+    DATA_SSZORAK           = 4, // 3420
+    DATA_TWIN_FANGS        = 5, // 3421
+    DATA_COILED_ALTAR      = 6, // 3429
+    DATA_ULATEK            = 7, // 3492
+
+    // Creature slots (InstanceScript::GetCreature): one per boss creature, apart from the encounter ids.
+    DATA_CREATURE_NEKZALI = 20,
+    DATA_CREATURE_BLOOD_OF_ULATEK,
+    DATA_CREATURE_BREATH_OF_ULATEK,
+    DATA_CREATURE_NAMA,
+    DATA_CREATURE_IKU,
+    DATA_CREATURE_GEBBO,
+    DATA_CREATURE_VASHNIK,
+    DATA_CREATURE_SSZORAK,
+    DATA_CREATURE_ITHRAZ,
+    DATA_CREATURE_VEXHUL,
+    DATA_CREATURE_ZULJAN,
+    DATA_CREATURE_MALACRASS,
+    DATA_CREATURE_ULATEK
+};
+
+enum TheVenomousAbyssCreatureIds
+{
+    BOSS_NEKZALI           = 259927,
+    BOSS_BLOOD_OF_ULATEK   = 258558,
+    BOSS_BREATH_OF_ULATEK  = 258557,
+    BOSS_FIRST_MATE_NAMA   = 261835,
+    BOSS_SCROLLSAGE_IKU    = 261843,
+    BOSS_TRADER_GEBBO      = 261848,
+    BOSS_VASHNIK           = 259181,
+    BOSS_SSZORAK           = 257347,
+    BOSS_ITHRAZ            = 257368,
+    BOSS_VEXHUL            = 257361,
+    BOSS_ZULJAN            = 257911,
+    BOSS_HEX_LORD_MALACRASS = 259854,
+    BOSS_ULATEK            = 268956
+};
+
+// A boss creature, its slot and the encounter it belongs to: an encounter with several creatures completes when all die.
+struct VenomousAbyssBoss
+{
+    uint32 Entry;
+    uint32 Slot;
+    uint32 BossId;
+};
+
+constexpr VenomousAbyssBoss VenomousAbyssBosses[] =
+{
+    { BOSS_NEKZALI,            DATA_CREATURE_NEKZALI,           DATA_NEKZALI            },
+    { BOSS_BLOOD_OF_ULATEK,    DATA_CREATURE_BLOOD_OF_ULATEK,   DATA_ENTOMBED_SENTINELS },
+    { BOSS_BREATH_OF_ULATEK,   DATA_CREATURE_BREATH_OF_ULATEK,  DATA_ENTOMBED_SENTINELS },
+    { BOSS_FIRST_MATE_NAMA,    DATA_CREATURE_NAMA,              DATA_LOST_EXPLORERS     },
+    { BOSS_SCROLLSAGE_IKU,     DATA_CREATURE_IKU,               DATA_LOST_EXPLORERS     },
+    { BOSS_TRADER_GEBBO,       DATA_CREATURE_GEBBO,             DATA_LOST_EXPLORERS     },
+    { BOSS_VASHNIK,            DATA_CREATURE_VASHNIK,           DATA_VASHNIK            },
+    { BOSS_SSZORAK,            DATA_CREATURE_SSZORAK,           DATA_SSZORAK            },
+    { BOSS_ITHRAZ,             DATA_CREATURE_ITHRAZ,            DATA_TWIN_FANGS         },
+    { BOSS_VEXHUL,             DATA_CREATURE_VEXHUL,            DATA_TWIN_FANGS         },
+    { BOSS_ZULJAN,             DATA_CREATURE_ZULJAN,            DATA_COILED_ALTAR       },
+    { BOSS_HEX_LORD_MALACRASS, DATA_CREATURE_MALACRASS,         DATA_COILED_ALTAR       },
+    { BOSS_ULATEK,             DATA_CREATURE_ULATEK,            DATA_ULATEK             }
+};
+
+template <class AI, class T>
+inline AI* GetTheVenomousAbyssAI(T* obj)
+{
+    return GetInstanceAI<AI>(obj, VAScriptName);
+}
+
+#define RegisterTheVenomousAbyssCreatureAI(ai_name) RegisterCreatureAIWithFactory(ai_name, GetTheVenomousAbyssAI)
+
+#endif

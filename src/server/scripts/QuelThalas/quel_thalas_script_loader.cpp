@@ -36,6 +36,8 @@ void AddSC_boss_sentinel_of_winter();
 void AddSC_boss_nalorakk_loa_of_war();
 void AddSC_instance_den_of_nalorakk();
 void AddSC_den_of_nalorakk();
+void AddSC_boss_the_venomous_abyss();
+void AddSC_instance_the_venomous_abyss();
 
 // The name of this function should match:
 // void Add${NameOfDirectory}Scripts()
@@ -60,4 +62,8 @@ void AddQuelThalasScripts()
     AddSC_boss_nalorakk_loa_of_war();
     AddSC_instance_den_of_nalorakk();
     AddSC_den_of_nalorakk();
+
+    // The Venomous Abyss
+    AddSC_boss_the_venomous_abyss();
+    AddSC_instance_the_venomous_abyss();
 }
