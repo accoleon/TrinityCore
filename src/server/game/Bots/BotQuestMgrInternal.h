@@ -79,6 +79,10 @@ namespace BotQuestDetail
     /// (BotQuestMgr::WalkableObjective): a bot standing under it is out of its reach.
     constexpr float BOT_OBJECTIVE_AIRBORNE_HEIGHT = 25.0f;
 
+    /// How far below an objective creature (and away from it) the bot's navmesh path toward it may end before the
+    /// creature counts as perched out of the walk's reach (BotQuestMgr::WalkableObjective).
+    constexpr float BOT_OBJECTIVE_PERCH_HEIGHT = 10.0f;
+
     /// How far around the bot an `|invehicle` leg looks for a spellclick vehicle to board (the Havenshire
     /// stable's horses stand within 70 yd of each other; the pick weighs them by the hostile elites near them).
     constexpr float BOT_VEHICLE_PICK_RANGE = 50.0f;
