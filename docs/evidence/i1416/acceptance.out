@@ -1,0 +1,6 @@
+PASS  2  db  0 == 0  SELECT COUNT(*) FROM bot_stopped s JOIN characters c ON c.gu
+PASS  3  log  0 == 0  Lumenrun.*hop_failed
+PASS  4  log  0 == 0  Lumenarr.*hop_failed
+PASS  5  log  0 == 0  Lumendfa.*hop_failed
+PASS  6  log  0 == 0  Lumendfb.*hop_failed
+check: 5 passed, 0 failed
