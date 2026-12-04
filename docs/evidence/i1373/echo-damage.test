@@ -1,0 +1,11 @@
+# GM damage help on the nearest Echo of Jawae: one 50,000,000 chunk.
+key Escape
+sleep 1
+type /target Echo
+sleep 1
+key Return
+sleep 1
+type /s .damage 50000000
+sleep 1
+key Return
+sleep 1

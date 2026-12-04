@@ -1,0 +1,20 @@
+# The GM character (Rayna, level 90) leads the ten staged bots in a Normal (difficulty 14) raid.
+console bots invite Agdem Rayna
+console bots invite Sarsam Rayna
+console bots invite Halsey Rayna
+console bots invite Fanley Rayna
+sleep 2
+type /run C_PartyInfo.ConvertToRaid()
+key Return
+sleep 2
+console bots invite Kevyn Rayna
+console bots invite Jayson Rayna
+console bots invite Hrwarr Rayna
+console bots invite Kozal Rayna
+console bots invite Vpdkrune Rayna
+console bots invite Vpdkrunf Rayna
+sleep 2
+type /run SetRaidDifficultyID(14)
+key Return
+sleep 1
+expect "eval return GetNumGroupMembers(), IsInRaid(), GetRaidDifficultyID()" "$.results[0]" == 11

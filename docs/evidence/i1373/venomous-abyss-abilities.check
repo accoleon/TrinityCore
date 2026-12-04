@@ -1,0 +1,56 @@
+# Nek'zali the Soulcoiler (DungeonEncounter 3470) and the Entombed Sentinels (3445) on Normal: every Normal ability
+# cast, the stage changes, the adds, DONE, corpse loot; run with `observe <slice> check --since-boot`.
+
+# Nek'zali, Stage One
+log "\[3470 t=[0-9.]+s\] Nek'zali the Soulcoiler \(259927\) stage pull -> Stage One" == 1
+log "\[3470 t=[0-9.]+s\] Nek'zali the Soulcoiler \(259927\) casts 1293664 Soulcoil Ignition" >= 2
+log "\[3470 t=[0-9.]+s\] Nek'zali the Soulcoiler \(259927\) casts 1285681 Soulcoil Ignition" >= 2
+log "\[3470 t=[0-9.]+s\] Nek'zali the Soulcoiler \(259927\) casts 1288772 Soulcoil Rite on none - Soulcoil Ignition" >= 2
+log "\[3470 t=[0-9.]+s\] Nek'zali the Soulcoiler \(259927\) casts 1287426 Essence Rend" >= 4
+log "\[3470 t=[0-9.]+s\] Nek'zali the Soulcoiler \(259927\) casts 1287434 Essence Rend on" >= 4
+log "\[3470 t=[0-9.]+s\] Nek'zali the Soulcoiler \(259927\) casts 1295397 Restless Amani" >= 3
+log "\[3470 t=[0-9.]+s\] Nek'zali the Soulcoiler \(259927\) casts 1290322 Restless Amani on none - wave" >= 12
+log "\[3470 t=[0-9.]+s\] Restless Amani \(261509\) casts 1287533 Gravebound Advance" >= 12
+log "\[3470 t=[0-9.]+s\] Nek'zali the Soulcoiler \(259927\) casts 1292036 Possession Barrage" >= 4
+log "\[3470 t=[0-9.]+s\] Nek'zali the Soulcoiler \(259927\) casts 1284103 Possession Barrage on" >= 4
+log "\[3470 t=[0-9.]+s\] Nek'zali the Soulcoiler \(259927\) casts 1284109 Hollowing Strikes on" >= 10
+# Intermission: Ritual of Awakening at 50%, two Echoes of Jawae, Soul Transfer, Hungering Pyre
+log "\[3470 t=[0-9.]+s\] Nek'zali the Soulcoiler \(259927\) stage Stage One -> Intermission at 50.0% health" == 1
+log "\[3470 t=[0-9.]+s\] Nek'zali the Soulcoiler \(259927\) casts 1295124 Ritual of Awakening" == 1
+log "\[3470 t=[0-9.]+s\] Nek'zali the Soulcoiler \(259927\) casts 1288772 Soulcoil Rite on none - Ritual of Awakening" == 1
+log "\[3470 t=[0-9.]+s\] Nek'zali the Soulcoiler \(259927\) casts 1289902 Soul Transfer on none - Echo of Jawae" == 2
+log "Echo of Jawae Creature-0-1-3004-0-263050-[0-9A-F]+ joins, Tether of Awakening stacks 2" == 1
+log "\[3470 t=[0-9.]+s\] Echo of Jawae \(263050\) casts 1292248 Soul Transfer on Nek'zali the Soulcoiler" == 2
+log "\[3470 t=[0-9.]+s\] Nek'zali the Soulcoiler \(259927\) casts 1305421 Hungering Pyre" == 2
+log "\[3470 t=[0-9.]+s\] Echo of Jawae \(263050\) casts 1289855 Hungering Pyre on [A-Z]" == 2
+log "\[3470 t=[0-9.]+s\] Echo of Jawae dies, 0 of 2 alive" == 1
+# Stage Two
+log "\[3470 t=[0-9.]+s\] Nek'zali the Soulcoiler \(259927\) stage Intermission -> Stage Two" == 1
+log "\[3470 t=[0-9.]+s\] Nek'zali the Soulcoiler \(259927\) casts 1290001 Uncoiling" == 1
+log "\[3470 t=[0-9.]+s\] Nek'zali the Soulcoiler \(259927\) casts 1290003 Uncoiling" == 1
+log "\[3470 t=[0-9.]+s\] Nek'zali the Soulcoiler \(259927\) casts 1299673 Invoke" >= 3
+log "\[3470 t=[0-9.]+s\] Nek'zali the Soulcoiler \(259927\) casts 1288772 Soulcoil Rite on none - Invoke completes" >= 2
+log "encounter 0 \(DungeonEncounter 3470\) IN_PROGRESS -> DONE" == 1
+log "Nek'zali the Soulcoiler \(259927\) corpse loot for" >= 1
+
+# Entombed Sentinels: Breath of Ula'tek
+log "\[3445 t=[0-9.]+s\] Breath of Ula'tek \(258557\) casts 1284458 Empowering Slam on" >= 10
+log "\[3445 t=[0-9.]+s\] Breath of Ula'tek \(258557\) casts 1284251 Venom Coagulation on Breath" >= 4
+log "\[3445 t=[0-9.]+s\] Venom Coagulation \(260766\) casts 1284257" >= 4
+log "\[3445 t=[0-9.]+s\] Breath of Ula'tek \(258557\) casts 1284434 Toxic Droplets" >= 6
+log "\[3445 t=[0-9.]+s\] Breath of Ula'tek \(258557\) casts 1284606 Vitriolic Stasis" >= 4
+# Blood of Ula'tek
+log "\[3445 t=[0-9.]+s\] Blood of Ula'tek \(258558\) casts 1284487 Bloodvenom Injection on" >= 10
+log "\[3445 t=[0-9.]+s\] Blood of Ula'tek \(258558\) casts 1284491 Bloodvenom Injection on" >= 10
+log "\[3445 t=[0-9.]+s\] Blood of Ula'tek \(258558\) casts 1288232 Unstable Miasma on Blood" >= 6
+log "\[3445 t=[0-9.]+s\] Blood of Ula'tek \(258558\) casts 1288260 Unstable Miasma on" >= 6
+log "\[3445 t=[0-9.]+s\] Blood of Ula'tek \(258558\) casts 1284483 Blighted Blood on Blood" >= 4
+log "\[3445 t=[0-9.]+s\] Blood of Ula'tek \(258558\) casts 1284471 Blighted Blood on" >= 4
+log "\[3445 t=[0-9.]+s\] Blood of Ula'tek \(258558\) casts 1284588 Vitriolic Stasis" >= 4
+log "\[3445 t=(6[0-9][0-9])\.[0-9]s\] Blood of Ula'tek \(258558\) casts 26662 Berserk" == 1
+log "\[3445 t=[0-9.]+s\] Blood of Ula'tek \(258558\) stage 5 begins" == 1
+log "encounter 1 \(DungeonEncounter 3445\) IN_PROGRESS -> DONE" == 1
+
+# No DB errors for the raid, its scripts or the new ids; no crash
+log DBErrors.log "(3004|venomous|Venomous|nekzali|sentinel|1285681|1290003|1287426|1292036|1284103|1292034|1284110|1299673|1289855|1284251|1284483|1288232|1284487|1288260|261509|263050|260766)" == 0
+log "ASSERTION FAILED|Segmentation|Crash" == 0

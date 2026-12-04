@@ -1,0 +1,5 @@
+# GM damage help on the selected boss: one 50,000,000 chunk.
+type /s .damage 50000000
+sleep 1
+key Return
+sleep 1

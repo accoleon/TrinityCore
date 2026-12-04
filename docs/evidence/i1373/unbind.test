@@ -1,0 +1,109 @@
+# A fresh instance per pull: everyone leaves map 3004 for Stormwind, then the GM character drops each raid member's
+# Normal lock on map 3004 (.instance unbind 3004 14 on the selected player, then on itself).
+sleep 3
+key Escape
+sleep 1
+type /s .go xyz -8833.5 630.2 94.0 0
+sleep 1
+key Return
+sleep 6
+console bots teleport Agdem -8833.5 630.2 94.0 0
+console bots teleport Sarsam -8833.5 630.2 94.0 0
+console bots teleport Halsey -8833.5 630.2 94.0 0
+console bots teleport Fanley -8833.5 630.2 94.0 0
+console bots teleport Kevyn -8833.5 630.2 94.0 0
+console bots teleport Jayson -8833.5 630.2 94.0 0
+console bots teleport Hrwarr -8833.5 630.2 94.0 0
+console bots teleport Kozal -8833.5 630.2 94.0 0
+console bots teleport Vpdkrune -8833.5 630.2 94.0 0
+console bots teleport Vpdkrunf -8833.5 630.2 94.0 0
+sleep 4
+type /target Agdem
+sleep 1
+key Return
+sleep 1
+type /s .instance unbind 3004 14
+sleep 1
+key Return
+sleep 1
+type /target Sarsam
+sleep 1
+key Return
+sleep 1
+type /s .instance unbind 3004 14
+sleep 1
+key Return
+sleep 1
+type /target Halsey
+sleep 1
+key Return
+sleep 1
+type /s .instance unbind 3004 14
+sleep 1
+key Return
+sleep 1
+type /target Fanley
+sleep 1
+key Return
+sleep 1
+type /s .instance unbind 3004 14
+sleep 1
+key Return
+sleep 1
+type /target Kevyn
+sleep 1
+key Return
+sleep 1
+type /s .instance unbind 3004 14
+sleep 1
+key Return
+sleep 1
+type /target Jayson
+sleep 1
+key Return
+sleep 1
+type /s .instance unbind 3004 14
+sleep 1
+key Return
+sleep 1
+type /target Hrwarr
+sleep 1
+key Return
+sleep 1
+type /s .instance unbind 3004 14
+sleep 1
+key Return
+sleep 1
+type /target Kozal
+sleep 1
+key Return
+sleep 1
+type /s .instance unbind 3004 14
+sleep 1
+key Return
+sleep 1
+type /target Vpdkrune
+sleep 1
+key Return
+sleep 1
+type /s .instance unbind 3004 14
+sleep 1
+key Return
+sleep 1
+type /target Vpdkrunf
+sleep 1
+key Return
+sleep 1
+type /s .instance unbind 3004 14
+sleep 1
+key Return
+sleep 1
+type /cleartarget
+sleep 1
+key Return
+sleep 1
+type /s .instance unbind 3004 14
+sleep 1
+key Return
+sleep 2
+assert-db "SELECT COUNT(*) FROM characters.character_instance_lock WHERE mapId=3004" == 0
