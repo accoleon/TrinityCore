@@ -1,0 +1,14 @@
+# A real delve: the Atal'Aman entrance (map 0 at the delve's exit point, DelveData.h) has no spawn of the shared "Enter
+# Delve" creature 212407 (no model a player sees; soft interaction), so a temporary one is placed; its gossip (menu
+# 39751, npc_enter_delve) offers the 11 tiers and the fourth is chosen.
+key Escape
+expect 'eval if GameMenuFrame:IsShown() then HideUIPanel(GameMenuFrame) end return {m=GameMenuFrame:IsShown()}' 'results[0].m' == false
+type .go xyz 5121.0 -5861.4 217.1 0
+expect 'eval local _,_,_,m=UnitPosition("player") return {m=m}' 'results[0].m' == 0 60
+expect 'eval return {f=IsFalling()}' 'results[0].f' == false 20
+type .npc add temp 212407
+expect 'eval SetCVar("SoftTargetInteract",3) SetBinding("F","INTERACTTARGET") return {ok=true}' 'results[0].ok' == true
+key f
+expect 'eval local o=C_GossipInfo.GetOptions() table.sort(o,function(a,b) return a.orderIndex<b.orderIndex end) local t={} for i,x in ipairs(o) do t[i]=x.gossipOptionID end G=o return {n=#o,t=t}' 'results[0].n' == 11 20
+expect 'eval local id=G[4].gossipOptionID C_Timer.After(1,function() C_GossipInfo.SelectOption(id) end) return {id=id}' '$ok' == 1
+expect 'eval local _,_,_,m=UnitPosition("player") return {m=m}' 'results[0].m' == 2962 60

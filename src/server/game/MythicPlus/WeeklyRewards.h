@@ -212,7 +212,7 @@ public:
     bool CreditWorldActivity(Player* player, WeeklyRewardWorldSource source, int32 level, uint32 mapId);
 
     // the bonus lists with the item's upgrade track rank replaced by the rank that gives the item level; empty when no rank does.
-    // The ranks of every track the item's bonus trees reach are searched; of the ranks that give the item level, the lowest
+    // The ranks of every track the item's bonus trees give in the active season are searched; of the ranks that give the item level, the lowest
     // rank wins (292 is Champion rank 1, not Veteran rank 5).
     std::vector<int32> SelectTrackRankForItemLevel(ItemTemplate const* proto, std::vector<int32> const& bonusListIDs, uint32 playerLevel, int32 itemLevel) const;
     // the bonus lists with the item's upgrade track bonus list replaced by rank (1-based) of the same track; empty without a track
@@ -223,12 +223,13 @@ private:
     WeeklyRewardMgr() = default;
 
     bool CanEarnCredit(Player const* player) const;
+    // the upgrade tracks (ItemBonusListGroupIDs) the item's bonus trees give in the active season
+    std::vector<uint32> GetItemTrackGroups(uint32 itemId) const;
     uint32 GetFinalDungeonEncounter(uint32 mapId) const;
 
     std::unordered_map<uint32, std::vector<uint32>> _seasonThresholds;   // DisplaySeason ID -> WeeklyRewardChestThreshold IDs
     std::unordered_map<uint32, std::vector<uint32>> _dungeonLoot;        // map -> item ids
     std::unordered_map<uint32, std::vector<uint32>> _encounterLoot;      // DungeonEncounter ID -> item ids
-    std::unordered_map<uint32, std::vector<uint32>> _itemTrackGroups;    // item -> ItemBonusListGroupIDs its bonus trees reach
     std::unordered_map<uint32, std::vector<uint32>> _seasonRaids;        // DisplaySeason ID -> raid map IDs
     std::unordered_map<uint32, std::unordered_map<uint8, uint32>> _seasonWorldTiers; // DisplaySeason ID -> source -> activity tier
     std::unordered_map<uint32, uint32> _finalDungeonEncounters;          // map -> DungeonEncounter ID

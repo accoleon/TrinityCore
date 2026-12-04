@@ -1,0 +1,16 @@
+# Atal'Aman: Rayna at the Hexbound Ritualist; a few rounds of the Fury action bar to measure the damage.
+key Escape
+expect 'eval if GameMenuFrame:IsShown() then HideUIPanel(GameMenuFrame) end return {m=GameMenuFrame:IsShown()}' 'results[0].m' == false
+type .go xyz 4845.0 -6199.13 223.5 2962
+expect 'eval return {f=IsFalling()}' 'results[0].f' == false 20
+key Tab
+expect 'eval return {n=UnitName("target"),h=UnitHealth("target"),hm=UnitHealthMax("target")}' '$ok' == 1
+key 1
+key 2
+key 3
+key 4
+key 1
+key 2
+key 3
+key 4
+expect 'eval return {n=UnitName("target"),h=UnitHealth("target"),hm=UnitHealthMax("target"),c=UnitAffectingCombat("player")}' '$ok' == 1

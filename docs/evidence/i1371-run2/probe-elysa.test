@@ -1,0 +1,5 @@
+# The Vaultkeeper Elysa point (UiMap 2393 at 50.39, 64.91 -> 8558.56, -4749.49): floor z by a drop from 92.
+type .go xyz 8558.56 -4749.49 92 0
+expect 'eval return {f=IsFalling()}' 'results[0].f' == false 20
+console 'saveall'
+wait-db "SELECT COUNT(*) FROM characters WHERE name='Rayna' AND ABS(position_y+4749.49)<0.5" == 1 60

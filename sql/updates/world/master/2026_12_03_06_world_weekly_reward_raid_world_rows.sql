@@ -42,3 +42,26 @@ INSERT INTO `weekly_reward_season_activity_tier` (`DisplaySeasonID`, `Source`, `
 (37, 2, 250, 'Prey Normal: 279'),
 (37, 3, 251, 'Prey Hard: 292'),
 (37, 4, 252, 'Prey Nightmare: 305');
+
+-- The Great Vault (gameobject 549189) and Vaultkeeper Elysa (creature 239670) in the Silvermoon City bank (map 0), at
+-- the guide's map points of UiMap 2393 (UiMapAssignment 68573: world_x = R2X - y%/100*(R2X-R1X), world_y = R2Y -
+-- x%/100*(R2Y-R1Y)): the vault at 50.23, 64.99 -> 8557.06, -4745.00, Elysa at 50.39, 64.91 -> 8558.56, -4749.49; z is
+-- the floor a character lands on there (88.46 and 89.81). Elysa faces the vault.
+SET @CGUID := 8001371;
+SET @OGUID := 8001371;
+DELETE FROM `creature` WHERE `guid` = @CGUID;
+INSERT INTO `creature` (`guid`,`id`,`map`,`zoneId`,`areaId`,`spawnDifficulties`,`phaseUseFlags`,`PhaseId`,`PhaseGroup`,`terrainSwapMap`,`modelid`,`equipment_id`,`position_x`,`position_y`,`position_z`,`orientation`,`spawntimesecs`,`wander_distance`,`currentwaypoint`,`MovementType`,`VerifiedBuild`) VALUES
+(@CGUID, 239670, 0, 15969, 16079, '0', 0, 0, 0, -1, 0, 0, 8558.56, -4749.49, 89.81, 1.89, 120, 0, 0, 0, 0);
+
+DELETE FROM `gameobject` WHERE `guid` = @OGUID;
+INSERT INTO `gameobject` (`guid`, `id`, `map`, `zoneId`, `areaId`, `spawnDifficulties`, `phaseUseFlags`, `PhaseId`, `PhaseGroup`, `terrainSwapMap`, `position_x`, `position_y`, `position_z`, `orientation`, `rotation0`, `rotation1`, `rotation2`, `rotation3`, `spawntimesecs`, `animprogress`, `state`, `ScriptName`, `StringId`, `VerifiedBuild`) VALUES
+(@OGUID, 549189, 0, 15969, 16079, '0', 0, 0, 0, -1, 8557.06, -4745.00, 88.46, 5.03, 0, 0, -0.5864, 0.8100, 120, 255, 1, '', NULL, 0);
+
+-- Quest 94474 "The Great Vault": Vaultkeeper Elysa starts and ends it.
+UPDATE `creature_template` SET `npcflag` = `npcflag` | 2 WHERE `entry` = 239670;
+DELETE FROM `creature_queststarter` WHERE `id` = 239670 AND `quest` = 94474;
+INSERT INTO `creature_queststarter` (`id`, `quest`, `VerifiedBuild`) VALUES
+(239670, 94474, 0);
+DELETE FROM `creature_questender` WHERE `id` = 239670 AND `quest` = 94474;
+INSERT INTO `creature_questender` (`id`, `quest`, `VerifiedBuild`) VALUES
+(239670, 94474, 0);

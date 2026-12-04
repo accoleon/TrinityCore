@@ -656,7 +656,6 @@ void WeeklyRewardMgr::LoadFromDB()
     _seasonThresholds.clear();
     _dungeonLoot.clear();
     _encounterLoot.clear();
-    _itemTrackGroups.clear();
     _seasonRaids.clear();
     _seasonWorldTiers.clear();
     _finalDungeonEncounters.clear();
@@ -800,44 +799,6 @@ void WeeklyRewardMgr::LoadFromDB()
         }
     }
 
-    // the upgrade tracks each loot item's bonus trees reach
-    std::unordered_map<uint32, std::vector<ItemBonusTreeNodeEntry const*>> treeNodes;
-    for (ItemBonusTreeNodeEntry const* node : sItemBonusTreeNodeStore)
-        treeNodes[node->ParentItemBonusTreeID].push_back(node);
-
-    std::unordered_set<uint32> lootItems;
-    for (auto const& [mapId, items] : _dungeonLoot)
-        lootItems.insert(items.begin(), items.end());
-    for (auto const& [encounterId, items] : _encounterLoot)
-        lootItems.insert(items.begin(), items.end());
-
-    for (ItemXBonusTreeEntry const* itemTree : sItemXBonusTreeStore)
-    {
-        if (!lootItems.contains(itemTree->ItemID))
-            continue;
-
-        std::vector<uint32>& groups = _itemTrackGroups[itemTree->ItemID];
-        std::vector<uint32> pending = { uint32(itemTree->ItemBonusTreeID) };
-        std::unordered_set<uint32> visited;
-        while (!pending.empty())
-        {
-            uint32 treeId = pending.back();
-            pending.pop_back();
-            if (!visited.insert(treeId).second)
-                continue;
-
-            for (ItemBonusTreeNodeEntry const* node : treeNodes[treeId])
-            {
-                if (node->ChildItemBonusTreeID)
-                    pending.push_back(node->ChildItemBonusTreeID);
-                if (node->ChildItemBonusListGroupID > 0 && _trackRanks.contains(uint32(node->ChildItemBonusListGroupID))
-                    && std::ranges::find(groups, uint32(node->ChildItemBonusListGroupID)) == groups.end())
-                    groups.push_back(uint32(node->ChildItemBonusListGroupID));
-            }
-        }
-        std::ranges::sort(groups);
-    }
-
     std::vector<std::string> thresholds;
     for (WeeklyRewardChestThresholdEntry const* threshold : GetSeasonThresholds())
         thresholds.push_back(Trinity::StringFormat("{} (type {} threshold {} slot {})", threshold->ID, int32(threshold->Type), threshold->Threshold, threshold->SlotIndex));
@@ -857,10 +818,10 @@ void WeeklyRewardMgr::LoadFromDB()
                 GetRewardItemLevel(tierId, 1), GetRewardItemLevel(tierId, 8)));
 
     auto raids = _seasonRaids.find(GetDisplaySeasonId());
-    TC_LOG_INFO("server.loading", ">> WeeklyRewards: DisplaySeason {} slots {}; {}; {}; raids [{}]; Encounter Journal loot of {} dungeon maps ({} with a final encounter), {} bosses, {} items with upgrade tracks in {} ms",
+    TC_LOG_INFO("server.loading", ">> WeeklyRewards: DisplaySeason {} slots {}; {}; {}; raids [{}]; Encounter Journal loot of {} dungeon maps ({} with a final encounter), {} bosses in {} ms",
         GetDisplaySeasonId(), thresholds.empty() ? std::string("none") : fmt::format("{}", fmt::join(thresholds, ", ")), fmt::join(tiers, ", "),
         fmt::join(worldTiers, ", "), raids != _seasonRaids.end() ? fmt::format("{}", fmt::join(raids->second, " ")) : std::string(),
-        _dungeonLoot.size(), _finalDungeonEncounters.size(), _encounterLoot.size(), _itemTrackGroups.size(), GetMSTimeDiffToNow(oldMSTime));
+        _dungeonLoot.size(), _finalDungeonEncounters.size(), _encounterLoot.size(), GetMSTimeDiffToNow(oldMSTime));
 }
 
 std::vector<WeeklyRewardChestThresholdEntry const*> WeeklyRewardMgr::GetSeasonThresholds() const
@@ -1070,10 +1031,9 @@ std::vector<int32> WeeklyRewardMgr::SelectTrackRankForItemLevel(ItemTemplate con
         break;
     }
 
-    if (auto itemGroups = _itemTrackGroups.find(proto->GetId()); itemGroups != _itemTrackGroups.end())
-        for (uint32 groupId : itemGroups->second)
-            if (std::ranges::find(groups, groupId) == groups.end())
-                groups.push_back(groupId);
+    for (uint32 groupId : GetItemTrackGroups(proto->GetId()))
+        if (std::ranges::find(groups, groupId) == groups.end())
+            groups.push_back(groupId);
 
     std::vector<int32> best;
     std::size_t bestRank = std::numeric_limits<std::size_t>::max();
@@ -1098,6 +1058,31 @@ std::vector<int32> WeeklyRewardMgr::SelectTrackRankForItemLevel(ItemTemplate con
     }
 
     return best;
+}
+
+std::vector<uint32> WeeklyRewardMgr::GetItemTrackGroups(uint32 itemId) const
+{
+    // the bonus trees with the active season's overrides (ChallengeModeItemBonusOverride), probed with the item contexts
+    // of dungeon, Mythic+ and raid loot
+    std::vector<ItemBonusMgr::ItemBonusGenerationParams> probes;
+    for (ItemContext context : { ItemContext::Dungeon_Normal, ItemContext::Dungeon_Heroic, ItemContext::Dungeon_Mythic, ItemContext::Dungeon_Heroic_Jackpot,
+        ItemContext::Dungeon_Mythic_Jackpot, ItemContext::Raid_Raid_Finder, ItemContext::Raid_Normal, ItemContext::Raid_Heroic, ItemContext::Raid_Mythic })
+        probes.emplace_back(context);
+    for (int32 keystoneLevel : { 2, 4, 7, 10, 12 })
+    {
+        probes.emplace_back(ItemContext::MythicPlus_End_of_Run, keystoneLevel);
+        probes.emplace_back(ItemContext::MythicPlus_Jackpot, keystoneLevel);
+    }
+
+    std::vector<uint32> groups;
+    for (ItemBonusMgr::ItemBonusGenerationParams const& params : probes)
+        for (int32 bonusListId : ItemBonusMgr::GetBonusListsForItem(itemId, params))
+            if (auto group = _trackGroupByBonusList.find(bonusListId); group != _trackGroupByBonusList.end())
+                if (std::ranges::find(groups, group->second) == groups.end())
+                    groups.push_back(group->second);
+
+    std::ranges::sort(groups);
+    return groups;
 }
 
 std::vector<int32> WeeklyRewardMgr::SelectTrackRank(std::vector<int32> const& bonusListIDs, uint32 rank) const
