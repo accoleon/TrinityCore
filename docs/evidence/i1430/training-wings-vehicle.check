@@ -2,4 +2,4 @@ db world "SELECT VehicleId FROM creature_template WHERE entry=186771" == 7745
 db world "SELECT COUNT(*) FROM creature_template_spell WHERE CreatureID=186771" == 3
 db world "SELECT EffectValueType FROM summon_properties_addon WHERE SummonPropertiesId=6048" == 3
 db world "SELECT StaticFlags1 & 0x20000000 FROM creature_template_difficulty WHERE Entry=186771 AND DifficultyID=0" > 0
-db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_04_08_world_training_wings_ruby_whelpling_spellclick.sql' AND hash='58E2EB0E3C1F951ED03C4FAFD0F12A3B9DF3EDE3'" == 1
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid=r.guid WHERE c.name='Whelpnine' AND r.quest=70061" == 1
