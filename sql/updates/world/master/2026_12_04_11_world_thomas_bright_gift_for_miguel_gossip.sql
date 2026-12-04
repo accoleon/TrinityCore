@@ -9,6 +9,8 @@
 -- * The quest option of the root menu is offered only while 429053 is still 0.
 -- * The credit is given by picking 55066 (SmartAI gossip select on menu 28463 option 0), which then closes the
 --   gossip. The mine's hello credit (row 2: 192586 on every gossip hello) is replaced by it.
+-- * 67100 had a starter and no ender: Thomas Bright ends it (LoreWalker TDB creature_questender, Zygor
+--   `turnin A Gift for Miguel##67100` at Thomas's point).
 
 UPDATE `creature_template` SET `npcflag` = `npcflag` | 1 WHERE `entry` = 192574;
 
@@ -44,3 +46,7 @@ DELETE FROM `smart_scripts` WHERE `entryorguid` = 192574 AND `source_type` = 0 A
 INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `event_type`, `event_phase_mask`, `event_chance`, `event_flags`, `event_param1`, `event_param2`, `event_param3`, `event_param4`, `event_param5`, `action_type`, `action_param1`, `action_param2`, `action_param3`, `action_param4`, `action_param5`, `action_param6`, `target_type`, `target_param1`, `target_param2`, `target_param3`, `target_param4`, `target_x`, `target_y`, `target_z`, `target_o`, `comment`) VALUES
 (192574, 0, 3, 4, 62, 0, 100, 0, 28463, 0, 0, 0, 0, 33, 192586, 0, 0, 0, 0, 0, 7, 0, 0, 0, 0, 0, 0, 0, 0, 'Thomas Bright - On gossip option 55066 selected - Invoker kill credit Speak to Thomas About Quality 192586'),
 (192574, 0, 4, 0, 61, 0, 100, 0, 0, 0, 0, 0, 0, 72, 0, 0, 0, 0, 0, 0, 7, 0, 0, 0, 0, 0, 0, 0, 0, 'Thomas Bright - Linked - Close gossip');
+
+DELETE FROM `creature_questender` WHERE `id` = 192574 AND `quest` = 67100;
+INSERT INTO `creature_questender` (`id`, `quest`, `VerifiedBuild`) VALUES
+(192574, 67100, 0);
