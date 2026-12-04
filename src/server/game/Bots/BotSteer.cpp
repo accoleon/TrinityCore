@@ -1347,7 +1347,8 @@ namespace
                 tries += "[land:off_mesh]";
                 continue;
             }
-            if (size_t const pit = onMesh ? pitPolys(lx, ly, lz) : 0)
+            // Off the navmesh, the landing's own nearest polygon (PolyOf) is where the next floor exit leads.
+            if (size_t const pit = pitPolys(lx, ly, lz))
             {
                 tries += Trinity::StringFormat("[land:pit:{}]", pit);
                 continue;
