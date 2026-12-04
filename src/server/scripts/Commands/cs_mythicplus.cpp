@@ -25,6 +25,8 @@
 #include "WorldPacket.h"
 #include "WorldSession.h"
 #include "Creature.h"
+#include "CharacterDatabase.h"
+#include "DatabaseEnv.h"
 #include "GameTime.h"
 #include "Group.h"
 #include "StringConvert.h"
@@ -72,6 +74,8 @@ public:
             { "timer", HandleMythicPlusTimerCommand, rbac::RBAC_PERM_COMMAND_MYTHICPLUS, Console::Yes },
             { "forces", HandleMythicPlusForcesCommand, rbac::RBAC_PERM_COMMAND_MYTHICPLUS, Console::Yes },
             { "probecomplete", HandleMythicPlusProbeCompleteCommand, rbac::RBAC_PERM_COMMAND_MYTHICPLUS, Console::Yes },
+            { "seasonbest", HandleMythicPlusSeasonBestCommand, rbac::RBAC_PERM_COMMAND_MYTHICPLUS, Console::Yes },
+            { "resilience", HandleMythicPlusResilienceCommand, rbac::RBAC_PERM_COMMAND_MYTHICPLUS, Console::Yes },
         };
         static ChatCommandTable commandTable =
         {
@@ -342,6 +346,67 @@ public:
         packet.FlushBits();
         player->SendDirectMessage(&packet);
         handler->SendSysMessage(Trinity::StringFormat("probecomplete: sent {} bytes, {} members", packet.size(), members.size()));
+        return true;
+    }
+
+    // .mythicplus seasonbest <level> [player]: records an in-time run of that level in every season pool dungeon for the player
+    // (character_mythic_plus_run rows of the current season, written by the worldserver), then refreshes the client's map stats
+    static bool HandleMythicPlusSeasonBestCommand(ChatHandler* handler, uint32 level, Optional<PlayerIdentifier> target)
+    {
+        Player* player = ResolvePlayer(handler, target);
+        if (!player)
+            return false;
+
+        if (level < 2 || level > 99)
+        {
+            handler->SendSysMessage(Trinity::StringFormat("Keystone level {} is out of range (2-99).", level));
+            handler->SetSentErrorMessage(true);
+            return false;
+        }
+
+        time_t now = GameTime::GetGameTime();
+        KeystoneAffixes affixes = sMythicPlusMgr->GetKeystoneAffixes(level);
+        CharacterDatabaseTransaction trans = CharacterDatabase.BeginTransaction();
+        for (int32 mapChallengeModeId : sMythicPlusMgr->GetSeasonMaps())
+        {
+            MapChallengeModeEntry const* challengeMode = sMapChallengeModeStore.LookupEntry(mapChallengeModeId);
+            int32 durationMs = challengeMode ? int32(challengeMode->CriteriaCount[0]) * IN_MILLISECONDS - 60 * IN_MILLISECONDS : 1800 * IN_MILLISECONDS;
+            CharacterDatabasePreparedStatement* stmt = CharacterDatabase.GetPreparedStatement(CHAR_INS_CHARACTER_MYTHIC_PLUS_RUN);
+            uint8 index = 0;
+            stmt->setUInt64(index++, player->GetGUID().GetCounter());
+            stmt->setInt32(index++, sMythicPlusMgr->GetSeasonNumber());
+            stmt->setInt32(index++, mapChallengeModeId);
+            stmt->setUInt32(index++, level);
+            stmt->setInt32(index++, durationMs);
+            stmt->setInt64(index++, int64(now - durationMs / IN_MILLISECONDS));
+            stmt->setInt64(index++, int64(now));
+            stmt->setUInt8(index++, 1);
+            for (std::size_t i = 0; i < MAX_KEYSTONE_AFFIXES; ++i)
+                stmt->setInt32(index++, affixes[i]);
+            stmt->setFloat(index++, 0.0f);
+            stmt->setUInt64(index++, player->GetGUID().GetCounter());
+            trans->Append(stmt);
+        }
+        CharacterDatabase.DirectCommitTransaction(trans);
+
+        player->GetSession()->SendMythicPlusAllMapStats();
+        handler->SendSysMessage(Trinity::StringFormat("Mythic+ season best: {} in-time +{} runs recorded for {} (season {}), resilient keystone level +{}",
+            sMythicPlusMgr->GetSeasonMaps().size(), level, player->GetName(), sMythicPlusMgr->GetSeasonNumber(),
+            ChallengeModeRun::GetResilientLevel(player->GetGUID().GetCounter())));
+        return true;
+    }
+
+    // .mythicplus resilience [player]: the player's resilient keystone level (0: a season pool dungeon has no in-time run)
+    static bool HandleMythicPlusResilienceCommand(ChatHandler* handler, Optional<PlayerIdentifier> target)
+    {
+        Player* player = ResolvePlayer(handler, target);
+        if (!player)
+            return false;
+
+        Item* keystone = player->GetItemByEntry(MYTHIC_KEYSTONE_ITEM_ID);
+        handler->SendSysMessage(Trinity::StringFormat("Mythic+ resilience: {} resilient keystone level +{} (applies to a failed keystone of +{} or higher), keystone {}",
+            player->GetName(), ChallengeModeRun::GetResilientLevel(player->GetGUID().GetCounter()), KEYSTONE_RESILIENCE_MIN_LEVEL,
+            keystone ? Trinity::StringFormat("{} +{}", keystone->GetModifier(ITEM_MODIFIER_CHALLENGE_MAP_CHALLENGE_MODE_ID), keystone->GetModifier(ITEM_MODIFIER_CHALLENGE_KEYSTONE_LEVEL)) : std::string("none")));
         return true;
     }
 
