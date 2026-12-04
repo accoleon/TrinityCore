@@ -1826,6 +1826,10 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
         }
     }
 
+    // A bot the mechanic skip set down at a quest's ender is carried back once the quest is turned in.
+    if (!bot->IsBeingTeleported() && MechanicSkipReturn(bot, state))
+        return;
+
     // The step's Zygor `|next` jumps, before any trip to the step's map: a jump that fires on entry
     // (the Chromie Time era dispatch) moves the cursor before the bot travels to a step it leaves at once.
     if (!state.RouteTravelActive && !bot->IsBeingTeleported())

@@ -252,6 +252,11 @@ namespace BotQuestDetail
     bool MonsterObjectiveIsUndeliverable(Player* bot, QuestObjective const& objective);
     std::string DescribeUndeliverableObjective(uint32 objectiveId, uint32 entry);
     std::string DescribeUndeliverableObjectives(Player* bot, uint32 questId);
+    /// The open required (not QUEST_OBJECTIVE_FLAG_OPTIONAL) MONSTER objectives of \a questId nothing in the world
+    /// data credits (MonsterObjectiveIsUndeliverable); empty when the bot does not hold the quest incomplete.
+    std::vector<QuestObjective const*> UncreditableObjectives(Player* bot, uint32 questId);
+    /// The event and ledger reason of a credit, an item or a trip the controller passes for such an objective.
+    char const* const PROBLEM_MECHANIC_SKIP = "mechanic_skip";
 } // namespace BotQuestDetail
 
 // The guide side of the bot's routed trip (BotTravelHost): BotTravelMgr's executor reaches the mover, the step budget,

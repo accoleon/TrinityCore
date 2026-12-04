@@ -2093,6 +2093,19 @@ namespace BotQuestDetail
 
         return result;
     }
+
+    std::vector<QuestObjective const*> UncreditableObjectives(Player* bot, uint32 questId)
+    {
+        std::vector<QuestObjective const*> result;
+        Quest const* quest = bot && questId ? sObjectMgr->GetQuestTemplate(questId) : nullptr;
+        if (!quest || bot->GetQuestStatus(questId) != QUEST_STATUS_INCOMPLETE)
+            return result;
+        for (QuestObjective const& objective : quest->GetObjectives())
+            if (!(objective.Flags & QUEST_OBJECTIVE_FLAG_OPTIONAL) && objective.StorageIndex >= 0
+                && MonsterObjectiveIsUndeliverable(bot, objective))
+                result.push_back(&objective);
+        return result;
+    }
 } // namespace BotQuestDetail
 
 namespace BotQuestDetail

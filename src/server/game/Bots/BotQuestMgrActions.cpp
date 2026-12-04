@@ -6894,6 +6894,11 @@ void BotQuestMgr::DoHint(Player* bot, State& state, BotGuideStep const& step)
                 DiagStep(bot, state, "objective hint reached, nothing left to credit");
         }
 
+        // An open required objective nothing in the world data credits (no spawn, no KillCredit1/KillCredit2, no
+        // SmartAI credit: a client-side course such as skyriding rings) is credited at the point the guide names for it.
+        if (atPoint && MechanicSkipObjectives(bot, state, step))
+            return;
+
         // An extra action button (an OVERRIDE_SPELLS aura the point gives) whose spell credits an open
         // objective of the step's quest is pressed here, and the step waits while what it started runs.
         if (atPoint && step.QuestId && CastOverrideSpellForObjective(bot, state, step))
@@ -7942,5 +7947,147 @@ bool BotQuestMgr::DryStandPoint(Player* bot, State& state, float& x, float& y, f
     x = known->X;
     y = known->Y;
     z = known->Z;
+    return true;
+}
+
+namespace
+{
+    // The island search budget of the mechanic skip's walk test: a pillar top or a ledge is searched whole.
+    constexpr uint32 GLIDE_PATH_NODES = 4096;
+    constexpr uint32 GLIDE_PATH_POLYS = 8192;
+
+    /// Whether the navmesh carries the bot from where it stands to (x, y, z). A search that reached the end's polygon
+    /// is a walk; one that ran out of nodes or stopped at an unloaded tile is not known, and counts as a walk (the
+    /// router's own trip goes on as before).
+    bool GlideWalkReaches(Player* bot, float x, float y, float z, std::string& why)
+    {
+        PathGenerator path(bot);
+        path.CalculatePath(x, y, z, false);
+        PathGenerator::LongPathResult const r = path.SearchLongPath(
+            G3D::Vector3(bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ()), G3D::Vector3(x, y, z),
+            GLIDE_PATH_NODES, GLIDE_PATH_POLYS);
+        why = Trinity::StringFormat("path search ran {} ok {} reached {} off_island {} searched {} fail {}", r.Ran, r.Ok,
+            r.Reached, r.OffIsland(), r.Searched, r.Fail ? r.Fail : "none");
+        if (r.Reached)
+            return true;
+        // No polygon near either end (a pillar top the navmesh does not cover) is no walk either.
+        if (r.Fail && std::string_view(r.Fail) == "no_poly")
+            return false;
+        return !r.OffIsland();
+    }
+}
+
+bool BotQuestMgr::MechanicSkipObjectives(Player* bot, State& state, BotGuideStep const& step)
+{
+    if (!step.QuestId || !state.Route || step.Action != BotGuideAction::Objective)
+        return false;
+    std::vector<QuestObjective const*> const open = UncreditableObjectives(bot, step.QuestId);
+    if (open.empty())
+        return false;
+
+    Quest const* quest = sObjectMgr->GetQuestTemplate(step.QuestId);
+    QuestObjective const* own = step.ObjectiveIndex >= 1 ? GetGuideQuestObjective(quest, step.ObjectiveIndex) : nullptr;
+    // An objective a later row of the quest names (before its turn-in) is credited at that row's point.
+    auto const laterRowNames = [&](QuestObjective const* objective)
+    {
+        for (uint32 i = state.Step + 1; i < state.Route->Steps.size(); ++i)
+        {
+            BotGuideStep const& later = state.Route->Steps[i];
+            if (later.QuestId != step.QuestId)
+                continue;
+            if (later.Action == BotGuideAction::TurnIn)
+                break;
+            if (later.ObjectiveIndex >= 1 && GetGuideQuestObjective(quest, later.ObjectiveIndex) == objective)
+                return true;
+        }
+        return false;
+    };
+
+    // The objective's own credit call, as a kill of its creature would make it. A sequenced objective whose earlier
+    // objective is still open takes no credit; it is left to the step's own path.
+    bool credited = false;
+    for (QuestObjective const* objective : open)
+    {
+        if (objective != own && laterRowNames(objective))
+            continue;
+        uint32 const entry = uint32(objective->ObjectID);
+        int32 const before = bot->GetQuestObjectiveData(*objective);
+        for (int32 i = before; i < objective->Amount; ++i)
+            bot->KilledMonsterCredit(entry);
+        int32 const after = bot->GetQuestObjectiveData(*objective);
+        if (after <= before)
+            continue;
+        credited = true;
+        std::string const missing = DescribeUndeliverableObjective(objective->ID, entry);
+        GuideEv("quest", PROBLEM_MECHANIC_SKIP, bot, state).UInt("quest", step.QuestId).Str("kind", "credit")
+            .UInt("objective", objective->ID).UInt("creature", entry).Int("from", before).Int("to", after)
+            .Int("required", objective->Amount).Str("missing_credit", missing).Emit();
+        RecordProblem(bot, state, step.QuestId, PROBLEM_MECHANIC_SKIP, "objective " + std::to_string(objective->ID)
+            + " credited by the controller at the guide point: " + missing);
+    }
+    if (!credited)
+        return false;
+
+    // The quest's ender stands where the skipped mechanic took a player (a glide onto a pillar top, a race's finish):
+    // when no walk path reaches it from here, the bot is set down beside it as the mechanic's result, and is carried
+    // back from there once the quest is turned in (MechanicSkipReturn).
+    if (bot->GetQuestStatus(step.QuestId) != QUEST_STATUS_COMPLETE)
+        return true;
+    uint32 const ender = sBotGuideMgr->GetQuestEnder(step.QuestId);
+    BotCreatureSpawnPoint const* nearest = nullptr;
+    if (ender)
+        for (BotCreatureSpawnPoint const& point : GetCreatureSpawnPoints(ender))
+            if (point.Map == bot->GetMapId() && (!nearest || bot->GetExactDist2d(point.X, point.Y) < bot->GetExactDist2d(nearest->X, nearest->Y)))
+                nearest = &point;
+    if (!nearest)
+        return true;
+    std::string why;
+    if (GlideWalkReaches(bot, nearest->X, nearest->Y, nearest->Z, why))
+        return true;
+
+    state.GlideQuest = step.QuestId;
+    state.GlideMap = bot->GetMapId();
+    state.GlideX = bot->GetPositionX();
+    state.GlideY = bot->GetPositionY();
+    state.GlideZ = bot->GetPositionZ();
+    GuideEv("quest", PROBLEM_MECHANIC_SKIP, bot, state).UInt("quest", step.QuestId).Str("kind", "glide").UInt("ender", ender)
+        .Real("from_x", state.GlideX).Real("from_y", state.GlideY).Real("from_z", state.GlideZ)
+        .Real("to_x", nearest->X).Real("to_y", nearest->Y).Real("to_z", nearest->Z)
+        .Real("yd", bot->GetExactDist(nearest->X, nearest->Y, nearest->Z)).Str("walk", why).Emit();
+    if (bot->isMoving())
+        bot->StopMoving();
+    bot->NearTeleportTo(nearest->X, nearest->Y, nearest->Z, bot->GetOrientation());
+    return true;
+}
+
+bool BotQuestMgr::MechanicSkipReturn(Player* bot, State& state)
+{
+    if (!state.GlideQuest)
+        return false;
+    if (!state.Route || state.Step >= state.Route->Steps.size() || bot->GetMapId() != state.GlideMap)
+    {
+        state.GlideQuest = 0;
+        return false;
+    }
+    if (!bot->IsQuestRewarded(state.GlideQuest) || bot->IsBeingTeleported() || bot->IsInCombat())
+        return false;
+
+    uint32 const quest = state.GlideQuest;
+    state.GlideQuest = 0;
+    float x = 0.0f, y = 0.0f, z = 0.0f;
+    if (!sBotGuideMgr->ResolveCoordinate(bot, state.Route->Steps[state.Step], x, y, z))
+        return false;
+    // The next step lies where the bot landed (the race's finish holds the next quests): no trip back.
+    if (bot->GetExactDist2d(x, y) <= std::hypot(state.GlideX - x, state.GlideY - y))
+        return false;
+    std::string why;
+    if (GlideWalkReaches(bot, x, y, z, why))
+        return false;
+    GuideEv("quest", PROBLEM_MECHANIC_SKIP, bot, state).UInt("quest", quest).Str("kind", "return")
+        .Real("from_x", bot->GetPositionX()).Real("from_y", bot->GetPositionY()).Real("from_z", bot->GetPositionZ())
+        .Real("to_x", state.GlideX).Real("to_y", state.GlideY).Real("to_z", state.GlideZ).Str("walk", why).Emit();
+    if (bot->isMoving())
+        bot->StopMoving();
+    bot->NearTeleportTo(state.GlideX, state.GlideY, state.GlideZ, bot->GetOrientation());
     return true;
 }

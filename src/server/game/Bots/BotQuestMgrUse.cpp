@@ -3276,6 +3276,23 @@ void BotQuestMgr::DoUse(Player* bot, State& state, BotGuideStep const& step)
                     }
                 }
 
+    // The guide's item is not in the bags and no creature or gameobject loots it, while the quest's open required
+    // objective is one nothing in the world data credits (the mechanic the item starts is client-side): the use is
+    // passed, and the objective's own row credits it (MechanicSkipObjectives).
+    if (questId && guideItemId && !step.Bound && !bot->HasItemCount(guideItemId, 1, true)
+        && GetItemSourceCreatures(guideItemId).empty() && GetItemSourceGameObjects(guideItemId).empty()
+        && !UncreditableObjectives(bot, questId).empty())
+    {
+        std::string const detail = "item " + std::to_string(guideItemId) + " is not in the bags and no creature or gameobject"
+            " loots it; " + DescribeUndeliverableObjectives(bot, questId);
+        GuideEv("quest", PROBLEM_MECHANIC_SKIP, bot, state).UInt("quest", questId).Str("kind", "item").UInt("item", guideItemId)
+            .Str("missing_credit", detail).Emit();
+        RecordProblem(bot, state, questId, PROBLEM_MECHANIC_SKIP, "use row passed: " + detail);
+        state.EvDoneWhy = PROBLEM_MECHANIC_SKIP;
+        Advance(bot, state);
+        return;
+    }
+
     if (questId && HasIncompleteInteractionObjective(bot, questId))
     {
         // The use cannot credit the quest's open objective - stop, not skip.
