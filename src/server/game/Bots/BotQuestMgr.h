@@ -990,6 +990,10 @@ private:
         // (WalkableObjective), each logged once per step (UnreachableSkipStep). Cleared when a step opens.
         uint32 UnreachableSkipStep = UINT32_MAX;
         std::set<ObjectGuid> UnreachableSkipped;
+        // ReboardQuestVehicle's clicks: the step they were made on, how many, and when the last was.
+        uint32 ReboardStep = UINT32_MAX;
+        uint32 ReboardClicks = 0;
+        uint32 ReboardClickMs = 0;
         // WalkableObjective's navmesh-path answer per creature (Below: how far under it the path ends, 0 when it
         // reaches it), re-read after 5 s or once the creature moved. Cleared when a step opens.
         struct ObjectiveReach
@@ -2348,6 +2352,14 @@ private:
     /// or ledge off the bot's navmesh, which a walk to it only stalls against. A creature passed over is named
     /// once per step (a Guide.step.skip_unreachable event).
     bool WalkableObjective(Player* bot, State& state, Creature* creature);
+
+    /// A kill step whose every objective creature in reach was passed over as out of the walk's reach (airborne, on a
+    /// perch) while the bot has no vehicle: an earlier row of the same quest names an NPC whose spell click seats the
+    /// bot on a vehicle (its spell, or a spell it triggers, summons a creature with a VehicleId or under a vehicle
+    /// SummonProperties; or the NPC is itself a vehicle). The vehicle is gone (a logout, a death, a restart, the seat
+    /// left), so the bot walks back to that NPC and clicks it again; seated, DriveControlledVehicle fights the
+    /// objectives from the vehicle. True while it walks or clicks.
+    bool ReboardQuestVehicle(Player* bot, State& state, BotGuideStep const& step, uint32 questId);
 
     /// Loot the corpses the layer's kills left, nearest first, walking to the ones out of
     /// reach. True while it owns the tick.

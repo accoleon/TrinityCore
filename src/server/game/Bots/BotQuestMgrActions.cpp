@@ -4416,6 +4416,142 @@ namespace
         }
         return false;
     }
+
+    /// Whether \a spellInfo seats its caster on a vehicle it summons: a SUMMON effect whose creature has a VehicleId or
+    /// whose SummonProperties is a vehicle's, directly or through the spells it triggers (an aura's trigger spell such
+    /// as a linked summon, FORCE_CAST, TRIGGER_SPELL), up to three links deep.
+    bool SpellChainSummonsVehicle(SpellInfo const* spellInfo, Difficulty difficulty, uint32 depth = 0)
+    {
+        if (!spellInfo || depth > 3)
+            return false;
+        for (SpellEffectInfo const& effect : spellInfo->GetEffects())
+        {
+            if (effect.Effect == SPELL_EFFECT_SUMMON)
+            {
+                if (SummonPropertiesEntry const* props = sSummonPropertiesStore.LookupEntry(effect.MiscValueB);
+                    props && props->Control == SUMMON_CATEGORY_VEHICLE)
+                    return true;
+                if (CreatureTemplate const* summoned = effect.MiscValue > 0 ? sObjectMgr->GetCreatureTemplate(uint32(effect.MiscValue)) : nullptr;
+                    summoned && summoned->VehicleId)
+                    return true;
+            }
+            if (effect.TriggerSpell && effect.TriggerSpell != spellInfo->Id
+                && SpellChainSummonsVehicle(sSpellMgr->GetSpellInfo(effect.TriggerSpell, difficulty), difficulty, depth + 1))
+                return true;
+        }
+        return false;
+    }
+}
+
+bool BotQuestMgr::ReboardQuestVehicle(Player* bot, State& state, BotGuideStep const& step, uint32 questId)
+{
+    constexpr uint32 BOT_REBOARD_CLICK_MAX = 5;
+    constexpr uint32 BOT_REBOARD_RETRY_MS = 3000;
+    if (!questId || !state.Route || state.Step >= state.Route->Steps.size() || bot->GetVehicle()
+        || bot->HasAuraType(SPELL_AURA_CONTROL_VEHICLE) || bot->GetQuestStatus(questId) != QUEST_STATUS_INCOMPLETE)
+        return false;
+    if (state.ReboardStep != state.Step)
+    {
+        state.ReboardStep = state.Step;
+        state.ReboardClicks = 0;
+        state.ReboardClickMs = 0;
+    }
+    if (state.ReboardClicks >= BOT_REBOARD_CLICK_MAX)
+        return false;
+
+    // The nearest earlier row of the quest whose NPC's spell click seats the bot on a vehicle.
+    BotGuideStep const* boardRow = nullptr;
+    uint32 boardIndex = 0;
+    for (uint32 i = state.Step; i-- > 0 && !boardRow;)
+    {
+        BotGuideStep const& row = state.Route->Steps[i];
+        if (row.QuestId != questId || !row.NpcId)
+            continue;
+        CreatureTemplate const* npcTemplate = sObjectMgr->GetCreatureTemplate(row.NpcId);
+        if (!npcTemplate)
+            continue;
+        auto const clicks = sObjectMgr->GetSpellClickInfoMapBounds(row.NpcId);
+        if (clicks.begin() == clicks.end())
+            continue;
+        bool seats = npcTemplate->VehicleId != 0;
+        for (auto const& [entry, info] : clicks)
+            if (!seats)
+                seats = SpellChainSummonsVehicle(sSpellMgr->GetSpellInfo(info.spellId, bot->GetMap()->GetDifficultyID()),
+                    bot->GetMap()->GetDifficultyID());
+        if (seats)
+        {
+            boardRow = &row;
+            boardIndex = i;
+        }
+    }
+    if (!boardRow)
+        return false;
+
+    // The nearest one the bot sees that offers this bot the click now.
+    std::list<Creature*> sources;
+    bot->GetCreatureListWithEntryInGrid(sources, boardRow->NpcId, BOT_NPC_SEARCH_RANGE);
+    Creature* source = nullptr;
+    for (Creature* c : sources)
+    {
+        if (!c->IsAlive() || !c->HasNpcFlag(UNIT_NPC_FLAG_SPELLCLICK) || !bot->CanSeeOrDetect(c) || bot->IsValidAttackTarget(c))
+            continue;
+        bool offered = false;
+        for (auto const& [entry, info] : sObjectMgr->GetSpellClickInfoMapBounds(c->GetEntry()))
+            if (info.IsFitToRequirements(bot, c) && sConditionMgr->IsObjectMeetingSpellClickConditions(c->GetEntry(), info.spellId, bot, c))
+                offered = true;
+        if (offered && (!source || bot->GetDistance(c) < bot->GetDistance(source)))
+            source = c;
+    }
+
+    if (!state.ReboardClicks && !state.ReboardClickMs)
+    {
+        state.ReboardClickMs = 1;   // the event below once per step
+        GuideEv("step", "reboard", bot, state).UInt("quest", questId).UInt("kill_order", step.Order).UInt("board_step", boardIndex).UInt("board_order", boardRow->Order)
+            .UInt("npc", boardRow->NpcId).Bool("source_in_reach", source != nullptr)
+            .Real("distance", source ? bot->GetDistance(source) : -1.0f).UInt("skipped", uint32(state.UnreachableSkipped.size())).Emit();
+    }
+
+    if (!source)
+    {
+        // None in the search: the board row's own point is where its NPCs stand.
+        float x = 0.0f, y = 0.0f, z = 0.0f;
+        if (!boardRow->HasCoordinate() || !sBotGuideMgr->ResolveCoordinate(bot, *boardRow, x, y, z) || bot->GetExactDist2d(x, y) <= BOT_INTERACT_RANGE)
+            return false;
+        DiagStep(bot, state, "the step's objectives are fought from the vehicle of row " + std::to_string(boardRow->Order)
+            + "; walking back to where its '" + boardRow->NpcName + "' (entry " + std::to_string(boardRow->NpcId) + ") stands");
+        WalkToTarget(bot, state, x, y, z);
+        return true;
+    }
+
+    if (bot->GetDistance(source) > BOT_INTERACT_RANGE)
+    {
+        DiagStep(bot, state, "the step's objectives are fought from the vehicle of row " + std::to_string(boardRow->Order)
+            + "; walking back to '" + source->GetName() + "' (entry " + std::to_string(source->GetEntry()) + ") to board it again",
+            std::to_string(uint32(bot->GetDistance(source))) + " yd away");
+        MoveToArriving(bot, state, source->GetPositionX(), source->GetPositionY(), source->GetPositionZ(), 0.5f, /*allowFly*/ false);
+        return true;
+    }
+
+    uint32 const now = getMSTime();
+    if (state.ReboardClicks && getMSTimeDiff(state.ReboardClickMs, now) < BOT_REBOARD_RETRY_MS)
+        return true;    // the seat a click summons joins on a later tick
+    if (bot->IsNonMeleeSpellCast(false))
+        return true;
+    if (HoldForLanding(bot, state))
+        return true;    // no dismount in the air: wait for the landing
+    if (bot->isMoving())
+        bot->StopMoving();
+    state.HasMoveTarget = false;
+    // The click's cast carries no trigger flags: a mounted bot is refused SPELL_FAILED_NOT_MOUNTED.
+    if (bot->IsMounted() || bot->HasAuraType(SPELL_AURA_MOUNTED))
+        BotTravelMgr::Dismount(bot);
+    ++state.ReboardClicks;
+    state.ReboardClickMs = now;
+    source->HandleSpellClick(bot);
+    state.LastInteractNpcId = source->GetEntry();
+    InteractEv("click", bot, state, source->GetEntry(), source->GetGUID(), questId, bot->GetVehicle() ? "seated" : "clicked")
+        .Str("kind", "spell_click").Str("why", "reboard").UInt("board_order", boardRow->Order).UInt("clicks", state.ReboardClicks).Emit();
+    return true;
 }
 
 bool BotQuestMgr::CastOverrideSpellForObjective(Player* bot, State& state, BotGuideStep const& step)
@@ -5789,6 +5925,9 @@ void BotQuestMgr::DoKill(Player* bot, State& state, BotGuideStep const& step)
         && (!step.HasCoordinate() || !sBotGuideMgr->ResolveCoordinate(bot, step, pointX, pointY, pointZ)
             || bot->GetExactDist2d(pointX, pointY) <= BOT_CREATURE_SEARCH_RANGE))
     {
+        // The quest's vehicle reaches them: an earlier row's click boards it again.
+        if (ReboardQuestVehicle(bot, state, step, questId))
+            return;
         uint32 const live = uint32(std::count_if(state.UnreachableSkipped.begin(), state.UnreachableSkipped.end(),
             [bot](ObjectGuid const& guid) { Creature const* c = ObjectAccessor::GetCreature(*bot, guid); return c && c->IsAlive(); }));
         if (bot->isMoving() && !bot->IsFlying())
