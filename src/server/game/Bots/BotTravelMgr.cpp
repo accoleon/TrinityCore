@@ -2293,6 +2293,9 @@ namespace
     constexpr float ROUTED_WALK_MESH_Z_YD = 400.0f;
     constexpr uint32 ROUTED_WALK_MESH_Z_RETRY_MS = 5000;
     constexpr uint32 ROUTED_WALK_MESH_Z_TRIES = 8;
+    /// FindMeshFloor's wider search per floor when no floor has a production path (BotSteer's CAPPED_WAY_SEARCH_* budget).
+    constexpr uint32 ROUTED_WALK_WIDE_FLOOR_NODES = 8192;
+    constexpr uint32 ROUTED_WALK_WIDE_FLOOR_POLYS = 2048;
 
     /// The island test a stalled walk hop runs - DescribeLongPath's search (`.bots navpath`) from the bot to a
     /// point, on a private query with the bot's own filter: the node pool is large enough to search a whole island (the
@@ -2439,6 +2442,8 @@ namespace
 
     /// The floor at (x, y) a z-less walk hop targets. \a how says which rule chose it.
     /// "mesh": a PATHFIND_NORMAL path from the bot ends on it (the shortest walk of those).
+    /// "mesh_wide": no floor passes that test and the bot stands on the mesh - the wider search reaches it from the bot
+    /// (the shortest of those).
     /// "mesh_route": no floor passes that test - the bot stands off the mesh (a relogin or a teleport onto a ledge the
     /// navmesh does not cover; the path generator then snaps the start to the nearest polygon, which may be a
     /// disconnected island) - and the next hop is a walk on this map: the floor whose own polygon has a path that ends
@@ -2449,11 +2454,14 @@ namespace
     {
         std::vector<float> const floors = ProbeMeshFloors(bot, x, y);
         float best = std::numeric_limits<float>::infinity();
+        bool offMesh = false;
         for (float const h : floors)
         {
             PathGenerator path(bot);
             path.CalculatePath(x, y, h, false);
             Movement::PointsArray const& pts = path.GetPath();
+            if (path.GetPathType() & PATHFIND_FARFROMPOLY_START)
+                offMesh = true;
             if (path.GetPathType() != PATHFIND_NORMAL || pts.empty() || (pts.back() - G3D::Vector3(x, y, h)).length() > 3.0f)
                 continue;
             float const len = PathLength(pts);
@@ -2464,8 +2472,40 @@ namespace
                 how = "mesh";
             }
         }
-        if (std::isfinite(best) || !next || next->Kind != "walk" || next->Dst.Map != bot->GetMapId() || floors.size() < 2)
-            return std::isfinite(best);
+        if (std::isfinite(best))
+            return true;
+
+        // "mesh_wide": the floor whose polygon the wider search (BotSteer's WideWay budget) reaches from the bot, the
+        // shortest of those. The production query's 1024 nodes run out before a long way round does: from outside the
+        // Stormwind Keep's east wall (-8301, 341, 116) to Wrathion 189569 upstairs (-8309, 336, 155.4) the corridor is
+        // 832 yd through the keep's gate, and the floor near the bot's height there (the terrain under the keep, z 111)
+        // is a pocket off the bot's island that the walk stalls 11 yd short of. BotSteer walks the chosen floor's wide way.
+        // A bot off the mesh is mesh_route's: its search would start from the polygon the start snaps to.
+        if (floors.size() >= 2 && !offMesh)
+        {
+            PathGenerator wide(bot);
+            G3D::Vector3 const from(bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ());
+            for (float const h : floors)
+            {
+                Movement::PointsArray pts;
+                PathGenerator::LongPathResult const r = wide.SearchLongPath(from, G3D::Vector3(x, y, h),
+                    ROUTED_WALK_WIDE_FLOOR_NODES, ROUTED_WALK_WIDE_FLOOR_POLYS, nullptr, 0, &pts);
+                if (!r.Reached || pts.size() < 2 || (pts.back() - G3D::Vector3(x, y, h)).length() > 3.0f)
+                    continue;
+                float const len = PathLength(pts);
+                if (len < best)
+                {
+                    best = len;
+                    floorZ = h;
+                    how = "mesh_wide";
+                }
+            }
+            if (std::isfinite(best))
+                return true;
+        }
+
+        if (!next || next->Kind != "walk" || next->Dst.Map != bot->GetMapId() || floors.size() < 2)
+            return false;
 
         float bestGap = std::numeric_limits<float>::infinity();
         float bestLen = std::numeric_limits<float>::infinity();
