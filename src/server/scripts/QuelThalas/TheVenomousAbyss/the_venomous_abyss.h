@@ -50,7 +50,10 @@ enum TheVenomousAbyssDataTypes
     DATA_CREATURE_VEXHUL,
     DATA_CREATURE_ZULJAN,
     DATA_CREATURE_MALACRASS,
-    DATA_CREATURE_ULATEK
+    DATA_CREATURE_ULATEK,
+
+    // InstanceScript::GetData(DATA_ENCOUNTER_ELAPSED + boss id): milliseconds since that encounter went IN_PROGRESS.
+    DATA_ENCOUNTER_ELAPSED = 60
 };
 
 enum TheVenomousAbyssCreatureIds
@@ -67,7 +70,11 @@ enum TheVenomousAbyssCreatureIds
     BOSS_VEXHUL            = 257361,
     BOSS_ZULJAN            = 257911,
     BOSS_HEX_LORD_MALACRASS = 259854,
-    BOSS_ULATEK            = 268956
+    BOSS_ULATEK            = 268956,
+
+    NPC_RESTLESS_AMANI     = 261509, // Nek'zali: summoned by 1290322
+    NPC_ECHO_OF_JAWAE      = 263050, // Nek'zali: summoned by 1289902
+    NPC_VENOM_COAGULATION  = 260766  // Entombed Sentinels: Venom Coagulation 1284251
 };
 
 // A boss creature, its slot and the encounter it belongs to: an encounter with several creatures completes when all die.
