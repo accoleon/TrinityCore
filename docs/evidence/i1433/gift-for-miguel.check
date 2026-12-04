@@ -1,0 +1,8 @@
+db world "SELECT npcflag & 1 FROM creature_template WHERE entry = 192574" == 1
+db world "SELECT COUNT(*) FROM creature_template_gossip WHERE CreatureID = 192574 AND MenuID = 28453" == 1
+db world "SELECT COUNT(*) FROM gossip_menu_option WHERE GossipOptionID IN (55059, 55062, 55066)" == 3
+db world "SELECT COUNT(*) FROM smart_scripts WHERE entryorguid = 192574 AND source_type = 0 AND event_type = 62 AND event_param1 = 28463 AND action_type = 33 AND action_param1 = 192586" == 1
+db world "SELECT COUNT(*) FROM creature_questender WHERE id = 192574 AND quest = 67100" == 1
+db world "SELECT COUNT(*) FROM updates WHERE name = '2026_12_04_11_world_thomas_bright_gift_for_miguel_gossip.sql'" == 1
+db characters "SELECT COUNT(*) FROM character_queststatus_objectives o JOIN characters c ON c.guid = o.guid WHERE c.name = 'Giftpal' AND o.quest = 67100 AND o.objective = 0 AND o.data = 1" == 1
+db characters "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid = r.guid WHERE c.name = 'Spiritpal' AND r.quest = 67100" == 1
