@@ -5781,7 +5781,7 @@ void BotQuestMgr::DoKill(Player* bot, State& state, BotGuideStep const& step)
         // The spawn chosen from the point stays the row's destination until a step opens: once the bot walks
         // off the point it is no longer on it, and walking back to the point would turn the bot around at the
         // arrival radius' edge every tick. At the spawn the walk is a no-op: the bot waits there for the respawn.
-        if (state.KillSpawnWaitStep == state.Step)
+        if (state.KillSpawnWaitStep == state.Step && state.KillSpawnWaitEntry == walkEntry)
         {
             DiagStep(bot, state, "no creature " + std::to_string(walkEntry) + " within "
                 + std::to_string(uint32(BOT_CREATURE_SEARCH_RANGE)) + " yd"
@@ -5812,6 +5812,7 @@ void BotQuestMgr::DoKill(Player* bot, State& state, BotGuideStep const& step)
                         + "; walking to the nearest spawn of " + std::to_string(walkEntry),
                         std::to_string(uint32(bot->GetDistance(spawnX, spawnY, spawnZ))) + " yd away");
                     state.KillSpawnWaitStep = state.Step;
+                    state.KillSpawnWaitEntry = walkEntry;
                     state.KillSpawnWaitX = spawnX;
                     state.KillSpawnWaitY = spawnY;
                     state.KillSpawnWaitZ = spawnZ;
