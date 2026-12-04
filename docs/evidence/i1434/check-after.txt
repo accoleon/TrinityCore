@@ -1,0 +1,7 @@
+PASS  1  db  1 == 1  SELECT applied FROM (SELECT COUNT(*) applied FROM updates WH
+PASS  2  db  1 == 1  SELECT npcflag & 1 FROM creature_template WHERE entry=187119
+PASS  3  db  1 == 1  SELECT COUNT(*) FROM creature WHERE id=187119 AND map=2444 A
+PASS  4  db  1 == 1  SELECT COUNT(DISTINCT t.entry) FROM smart_scripts s JOIN cre
+PASS  5  db  1 == 1  SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN c
+PASS  6  db  1 == 1  SELECT COUNT(*) FROM character_queststatus q JOIN characters
+check: 6 passed, 0 failed
