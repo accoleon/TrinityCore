@@ -1,0 +1,7 @@
+# Item 1372: server-side state after the client upgrade of Bloodthorn Burnous 947933 (run after saveall)
+db "SELECT TRIM(bonusListIDs) = '12699 12834 13439' FROM item_instance WHERE guid=947933" == 1
+db "SELECT COUNT(*) FROM item_instance WHERE owner_guid=8 AND itemEntry=251190 AND bonusListIDs LIKE '%12833%'" == 0
+db "SELECT Quantity FROM character_currency WHERE CharacterGuid=8 AND Currency=3444" == 60
+db "SELECT money FROM characters WHERE guid=8" == 9625397
+log "EffectIncreaseItemBonusListGroupStep: Rayna upgraded item Item-1-0-00000000000E76DD \(entry 251190\) group 616 rank 1 -> 2 bonus 12833 -> 12834 ilvl 292 -> 295 cost money 300000 currency 3444 x20" == 1
+log "INFO spells.cast GO caster=Rayna spell=1306139" == 1
