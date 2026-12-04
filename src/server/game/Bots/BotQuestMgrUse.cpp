@@ -5399,6 +5399,101 @@ bool BotQuestMgr::NoteItemUseResult(Player* bot, State& state, uint32 questId, u
     return true;
 }
 
+bool BotQuestMgr::UseCreditItemOnQuestCreature(Player* bot, State& state, Quest const* quest, Item* item, uint32 spellId,
+    SpellInfo const* spellInfo, std::vector<uint32> const& served, bool servedOpen)
+{
+    uint32 const questId = quest->GetQuestId();
+
+    // The creatures the spell is for: its conditions, else the quest's other MONSTER objectives (the Ruby Spear's
+    // proto-dragons credit "Slay 3 Proto-Dragons" 189618 through their KillCredit1).
+    std::vector<uint32> entries = SpellConditionCreatureEntries(spellInfo);
+    bool const byCondition = !entries.empty();
+    bool otherOpen = false;
+    for (QuestObjective const& objective : quest->GetObjectives())
+    {
+        if (objective.Type != QUEST_OBJECTIVE_MONSTER || objective.ObjectID <= 0
+            || std::find(served.begin(), served.end(), objective.ID) != served.end())
+            continue;
+        std::vector<uint32> const& crediting = GetKillCreditCreatures(uint32(objective.ObjectID));
+        bool const listed = std::ranges::any_of(crediting, [&](uint32 entry)
+            { return std::find(entries.begin(), entries.end(), entry) != entries.end(); });
+        if (bot->GetQuestObjectiveData(objective) < objective.Amount && (listed || !byCondition))
+            otherOpen = true;
+        if (!byCondition)
+        {
+            entries.push_back(uint32(objective.ObjectID));
+            entries.insert(entries.end(), crediting.begin(), crediting.end());
+        }
+    }
+    if ((!servedOpen && !otherOpen) || entries.empty())
+        return false;
+
+    // The nearest creature the spell accepts as its explicit target (Spell::CheckExplicitTarget: hostile for an enemy
+    // target) that this bot's hit is not already on, a grounded one before one in the air: a walk ends under a flyer.
+    SyncItemUseStreak(state);
+    Creature* target = nullptr;
+    bool targetGrounded = false;
+    float targetDistance = 0.0f;
+    for (uint32 entry : entries)
+    {
+        std::list<Creature*> candidates;
+        bot->GetCreatureListWithEntryInGrid(candidates, entry, BOT_QUEST_ITEM_SEARCH_RANGE);
+        for (Creature* candidate : candidates)
+        {
+            if (!candidate->IsAlive() || !candidate->IsInWorld() || !bot->InSamePhase(candidate)
+                || state.ItemUseUnreachable.count(candidate->GetGUID()) || candidate->HasAura(spellId, bot->GetGUID())
+                || spellInfo->CheckExplicitTarget(bot, candidate) != SPELL_CAST_OK)
+                continue;
+            float const floor = candidate->GetMap()->GetHeight(candidate->GetPhaseShift(), candidate->GetPositionX(),
+                candidate->GetPositionY(), candidate->GetPositionZ() + 0.5f, true, 400.0f);
+            bool const grounded = floor > INVALID_HEIGHT ? candidate->GetPositionZ() - floor <= BOT_OBJECTIVE_AIRBORNE_HEIGHT
+                                                         : !candidate->IsFlying();
+            float const distance = bot->GetDistance(candidate);
+            if (!target || (grounded && !targetGrounded) || (grounded == targetGrounded && distance < targetDistance))
+            {
+                target = candidate;
+                targetGrounded = grounded;
+                targetDistance = distance;
+            }
+        }
+    }
+    if (!target)
+        return false;
+
+    if (!IsInSpellReach(bot, target, spellInfo, BOT_QUEST_ITEM_RANGE) || !bot->IsWithinLOSInMap(target))
+    {
+        DiagStep(bot, state, "walking to " + target->GetName() + " (entry " + std::to_string(target->GetEntry())
+            + ") to hit it with item " + std::to_string(item->GetEntry()) + ": its spell credits the caster on the hit",
+            std::to_string(uint32(targetDistance)) + " yd away");
+        if (ItemUseApproachStalled(bot, state, target, questId))
+            return true;        // the next tick picks another one
+        WalkToTarget(bot, state, target->GetPositionX(), target->GetPositionY(), target->GetPositionZ());
+        return true;
+    }
+
+    ResetItemUseApproach(state);
+    state.LastItemUseMs = getMSTime();
+    if (bot->GetMotionMaster()->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == POINT_MOTION_TYPE)
+        bot->GetMotionMaster()->MoveIdle();
+    bot->StopMoving();
+    if (HoldForLanding(bot, state))
+        return true;    // no dismount in the air: wait for the landing
+    if (bot->IsMounted() || bot->HasAuraType(SPELL_AURA_MOUNTED))
+        BotTravelMgr::Dismount(bot);
+    BotAI::FaceForAction(bot, target);
+
+    SpellCastTargets targets;
+    targets.SetUnitTarget(target);
+    SpellCastResult const result = CastItemUseSpellResult(bot, item, spellId, targets);
+    InteractEv("use", bot, state, target->GetEntry(), target->GetGUID(), questId, "used").Str("kind", "quest_item")
+        .UInt("item", item->GetEntry()).UInt("spell", spellId).UInt("cast_result", uint32(result))
+        .Real("yd", bot->GetDistance(target)).Str("why", "credit_on_hit").Bool("credit_open", servedOpen).Emit();
+    if (result == SPELL_CAST_OK)
+        state.ItemUseSeeded.insert(target->GetGUID());
+    NoteItemUseResult(bot, state, questId, item->GetEntry(), spellId, target->GetEntry(), result);
+    return true;
+}
+
 bool BotQuestMgr::TryUseQuestItemOnObjective(Player* bot, State& state, uint32 questId, uint32 guideItemId)
 {
     if (!bot || !questId)
@@ -5457,6 +5552,13 @@ bool BotQuestMgr::TryUseQuestItemOnObjective(Player* bot, State& state, uint32 q
                 open = &objective;
                 break;
             }
+        // A credit on the caster that lands only when the spell hits its explicit unit target (Ruby Spear 372533:
+        // KILL_CREDIT 195126 on the caster, its auras on TARGET_UNIT_TARGET_ENEMY) is not a self-cast: the item is
+        // aimed at the creatures it is for.
+        SpellInfo const* aimInfo = selfCast ? sSpellMgr->GetSpellInfo(spellId, DIFFICULTY_NONE) : nullptr;
+        if (aimInfo && (aimInfo->GetExplicitTargetMask() & TARGET_FLAG_UNIT_MASK))
+            return UseCreditItemOnQuestCreature(bot, state, quest, item, spellId, aimInfo, served, open != nullptr);
+
         if (!open)
             return false;       // what the item credits is full: nothing to use it for
 
