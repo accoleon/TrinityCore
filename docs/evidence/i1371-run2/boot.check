@@ -1,0 +1,14 @@
+# Item 1371 run 2, the final boot (binary of the slice head): no DBErrors line naming a weekly reward table, no
+# hotfix_blob line for the four Great Vault stores, no unhandled weekly reward opcode, no ByteBuffer error after the
+# client opened the vault (vault-open.test).
+log ">> WeeklyRewards: DisplaySeason 37 slots .*62 \(type 3 threshold 2 slot 0\).*33 \(type 5 threshold 0 slot 0\).*137 \(type 6 threshold 2 slot 0\).*world source 1 -> tier 249.*raids \[3004\]" == 1
+log DBErrors.log "weekly_reward" == 0
+log DBErrors.log "points to a loaded DB2 store (WeeklyRewardChestActivityTier|WeeklyRewardChestThreshold|MythicPlusSeasonRewardLevels|JournalEncounterItem)" == 0
+log "(Unhandled|unhandled|not handled).*WEEKLY_REWARD" == 0
+log "ByteBuffer" == 0
+log "CMSG_REQUEST_WEEKLY_REWARDS from Rayna" >= 1
+db hotfixes "SELECT COUNT(*) FROM hotfix_blob WHERE TableHash IN (0xF7312266, 0xF7ED685F, 0xE8152640)" == 0
+db hotfixes "SELECT COUNT(*) FROM weekly_reward_chest_activity_tier WHERE ID = 258" == 1
+db hotfixes "SELECT COUNT(*) FROM journal_encounter_item WHERE ID IN (47233, 47487)" == 2
+db hotfixes "SELECT COUNT(*) FROM mythic_plus_season_reward_levels WHERE ID = 490" == 1
+db world "SELECT COUNT(*) FROM weekly_reward_season_threshold WHERE DisplaySeasonID = 37" == 10
