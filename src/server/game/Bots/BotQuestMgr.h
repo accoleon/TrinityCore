@@ -549,6 +549,11 @@ private:
         uint32 LootLegStartMs = 0;
         float LootLegYards = 0.0f;
         float LootLegLastX = 0.0f, LootLegLastY = 0.0f;
+        // The mechanic skip's glide (MechanicSkipObjectives): the quest it carried the bot for and the point it left
+        // from, so the bot is carried back once the quest is turned in and the next step is not walkable from where it landed.
+        uint32 GlideQuest = 0;
+        uint32 GlideMap = 0;
+        float GlideX = 0.0f, GlideY = 0.0f, GlideZ = 0.0f;
         // The scene item's use on this step (UseSceneItem): when it was used and how often.
         uint32 SceneUseMs = 0;
         uint32 SceneStep = UINT32_MAX;
@@ -1970,6 +1975,13 @@ private:
     /// - directly or through FORCE_CAST/TRIGGER_SPELL - credit an open objective of the step's quest is cast through the
     /// normal Spell path, once per credit; then the step waits while what the cast started (a channel, a scene) runs.
     bool CastOverrideSpellForObjective(Player* bot, State& state, BotGuideStep const& step);
+    /// Credits the open required MONSTER objectives of the step's quest that nothing in the world data can credit
+    /// (BotQuestDetail::UncreditableObjectives) at the step's point, then carries the bot to the quest's ender when no
+    /// walk path reaches it. True when it acted (the caller returns).
+    bool MechanicSkipObjectives(Player* bot, State& state, BotGuideStep const& step);
+    /// Carries a bot the mechanic skip glided back to the glide's start once the quest is turned in and the
+    /// current step's point is not walkable from where it stands. True when it teleported the bot.
+    bool MechanicSkipReturn(Player* bot, State& state);
     /// A bound `talk` row naming an NPC that no objective of its incomplete quest names (Zygor `talk Awakened
     /// Machinist |q 79202/1` + `Select "Let's spar!"`): the credit comes from what the NPC's SmartAI gossip option
     /// starts (a spar, an event), so open the gossip of the nearest idle, friendly NPC of that entry and pick the
