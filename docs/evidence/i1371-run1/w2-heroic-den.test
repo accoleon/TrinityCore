@@ -1,0 +1,15 @@
+# Week 2: Den of Nalorakk Heroic (map 2825) on difficulty 2 in a fresh instance, every boss done; adds a vault activity (tier 254, level 0).
+key Escape
+type .tele SilvermoonCityMidnight
+expect 'eval return {m=select(8,GetInstanceInfo())}' 'results[0].m' == 0 240
+type .instance unbind all
+expect 'eval ResetInstances() return {ok=true}' 'results[0].ok' == true
+expect 'eval SetDungeonDifficultyID(2) return {ok=true}' 'results[0].ok' == true
+expect 'eval return {d=GetDungeonDifficultyID()}' 'results[0].d' == 2 20
+type .go xyz 4410.67 -4919.94 18.71 2825
+expect 'eval local _,_,d,_,_,_,_,m=GetInstanceInfo() return {m=m,d=d}' 'results[0].m' == 2825 60
+expect 'eval local _,_,d,_,_,_,_,m=GetInstanceInfo() return {m=m,d=d}' 'results[0].d' == 2
+console '.instance setbossstate 0 3 Rayna'
+console '.instance setbossstate 1 3 Rayna'
+console '.instance setbossstate 2 3 Rayna'
+wait-db "SELECT COUNT(*) FROM character_weekly_reward_progress WHERE guid=8 AND activityTierId=254 AND mapId=2825" == 1 60

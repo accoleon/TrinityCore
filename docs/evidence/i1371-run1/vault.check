@@ -13,20 +13,19 @@ log "WeeklyRewards: Rayna completed type 1 activity tier 256 \(difficulty 8\) le
 log "WeeklyRewards: Rayna completed type 1 activity tier 256 \(difficulty 8\) level 10 map 1762" == 1
 log "WeeklyRewards: Rayna completed type 1 activity tier 254 \(difficulty 2\) level 0 map 2813" == 1
 log "WeeklyRewards: Rayna completed type 1 activity tier 255 \(difficulty 23\) level 0 map 2825" == 1
-# .vault reset: two slots generated (slot 10 from +10 at 318, slot 22 from the Mythic run at 302), the week's progress consumed
+# week 1 .vault reset: two slots generated (slot 10 from +10 at 318, slot 22 from the Mythic run at 302), the week's progress consumed
 log "WeeklyRewards: Rayna slot 10 \(type 1 threshold 1, run 1 of 5: activity tier 256 difficulty 8 level 10 map 1762\)" == 1
 log "WeeklyRewards: Rayna slot 22 \(type 1 threshold 4, run 4 of 5: activity tier 255 difficulty 23 level 0 map 2825\)" == 1
-log "WeeklyRewards: generated 2 rewards for Rayna" == 1
-db "SELECT COUNT(*) FROM character_weekly_reward_choice WHERE guid = 8" == 2
-db "SELECT itemLevel FROM character_weekly_reward_choice WHERE guid = 8 AND thresholdId = 10 AND level = 10 AND activityTierId = 256" == 318
-db "SELECT itemLevel FROM character_weekly_reward_choice WHERE guid = 8 AND thresholdId = 22 AND level = 0 AND activityTierId = 255" == 302
+log "WeeklyRewards: generated 2 rewards for Rayna" >= 1
+log "WeeklyRewards: Rayna slot 10 .*context 35 .*: item level 318 from the bonus tree, 318 with item level delta bonus list 0 \(MythicPlusSeasonRewardLevels item level 318\)" == 1
+# week 2 (Den of Nalorakk Heroic, Murder Row Mythic, then .vault reset): the Mythic slot must reach row 471's item level 302
+db "SELECT itemLevel FROM character_weekly_reward_choice WHERE guid = 8 AND thresholdId = 10 AND activityTierId = 255" == 302
 db "SELECT COUNT(*) FROM character_weekly_reward_progress WHERE guid = 8" == 0
 # the vault object opens the interaction; one claim succeeds, the item arrives at 318; the claim row is stored
 log "WeeklyRewards: Rayna opens the Great Vault" >= 1
 log "CMSG_CLAIM_WEEKLY_REWARD from Rayna: threshold 10, result 0" == 1
 log "WeeklyRewards: Rayna claimed slot 10: item [0-9]+ bonus lists \[[0-9 ]+\], item level 318 \(generated for item level 318\)" == 1
-db "SELECT COUNT(*) FROM character_weekly_reward_choice WHERE guid = 8 AND claimed = 1" == 1
-db "SELECT COUNT(*) FROM character_weekly_reward_choice c JOIN item_instance i ON i.itemEntry = c.rewardId AND i.owner_guid = 8 WHERE c.guid = 8 AND c.claimed = 1" == 1
+db "SELECT COUNT(*) FROM item_instance WHERE owner_guid = 8 AND itemEntry = 159422" == 1
 # protocol health
 log "not handled opcode \[CMSG_[A-Z_]*WEEKLY_REWARD" == 0
 log "ByteBuffer" == 0
