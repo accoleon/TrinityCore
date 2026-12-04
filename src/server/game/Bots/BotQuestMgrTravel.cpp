@@ -26,6 +26,7 @@
 #include "BotRotationMgr.h"
 #include "Config.h"
 #include "Creature.h"
+#include "CriteriaHandler.h"
 #include "DatabaseEnv.h"
 #include "DB2Stores.h"
 #include "GameObject.h"
@@ -2094,6 +2095,112 @@ namespace BotQuestDetail
         return result;
     }
 
+    namespace
+    {
+        /// The spells a trait node grants (TraitDefinition.SpellID): the client's trait UI learns them.
+        std::unordered_set<uint32> const& GetTraitDefinitionSpells()
+        {
+            static std::unordered_set<uint32> const spells = []
+            {
+                std::unordered_set<uint32> result;
+                for (TraitDefinitionEntry const* definition : sTraitDefinitionStore)
+                    if (definition->SpellID > 0)
+                        result.insert(uint32(definition->SpellID));
+                return result;
+            }();
+            return spells;
+        }
+
+        /// The first criterion under \a tree that nothing server-side delivers to a bot, as "criteria 56161 (earn
+        /// achievement 16668, which has no criteria tree)"; empty when the tree has a credit source. An achievement with
+        /// no criteria tree is earned by nothing the server runs; an aura that only a trait node's spell gives is learned
+        /// in the client's trait UI. Every other criterion type counts as deliverable.
+        std::string CriteriaTreeMissingCredit(CriteriaTree const* tree, uint32 depth = 0)
+        {
+            if (!tree || depth > 8)
+                return "";
+            if (::Criteria const* criteria = tree->Criteria)
+            {
+                CriteriaEntry const* entry = criteria->Entry;
+                switch (CriteriaType(entry->Type))
+                {
+                    case CriteriaType::EarnAchievement:
+                    {
+                        AchievementEntry const* achievement = sAchievementStore.LookupEntry(uint32(entry->Asset.AchievementID));
+                        if (!achievement || !achievement->CriteriaTree)
+                            return "criteria " + std::to_string(criteria->ID) + " (earn achievement "
+                                + std::to_string(entry->Asset.AchievementID) + ", which has no criteria tree)";
+                        std::string const inner = CriteriaTreeMissingCredit(sCriteriaMgr->GetCriteriaTree(achievement->CriteriaTree), depth + 1);
+                        return inner.empty() ? "" : "criteria " + std::to_string(criteria->ID) + " (earn achievement "
+                            + std::to_string(entry->Asset.AchievementID) + ": " + inner + ")";
+                    }
+                    case CriteriaType::GainAura:
+                        if (GetTraitDefinitionSpells().contains(uint32(entry->Asset.SpellID)))
+                            return "criteria " + std::to_string(criteria->ID) + " (gain aura " + std::to_string(entry->Asset.SpellID)
+                                + ", a trait node's spell learned in the client's trait UI)";
+                        return "";
+                    default:
+                        return "";
+                }
+            }
+            if (tree->Children.empty())
+                return "criteria tree " + std::to_string(tree->ID) + " has no criteria";
+
+            // Complete All needs every child; every other operator is met by one child that has a source.
+            bool const all = tree->Entry && CriteriaTreeOperator(tree->Entry->Operator) == CriteriaTreeOperator::CompleteAll;
+            std::string first;
+            for (CriteriaTree const* child : tree->Children)
+            {
+                std::string const missing = CriteriaTreeMissingCredit(child, depth + 1);
+                if (all && !missing.empty())
+                    return missing;
+                if (!all && missing.empty())
+                    return "";
+                if (first.empty())
+                    first = missing;
+            }
+            return all ? "" : first;
+        }
+
+        bool TalkToObjectiveIsUndeliverable(Player* bot, QuestObjective const& objective)
+        {
+            if (objective.Type != QUEST_OBJECTIVE_TALKTO || objective.ObjectID <= 0 || bot->GetQuestObjectiveData(objective) > 0)
+                return false;
+            uint32 const entry = uint32(objective.ObjectID);
+            return !CreatureEntryIsSpawned(entry) && GetKillCreditCreatures(entry).empty();
+        }
+
+        bool CriteriaTreeObjectiveIsUndeliverable(Player* bot, QuestObjective const& objective)
+        {
+            if (objective.Type != QUEST_OBJECTIVE_CRITERIA_TREE || objective.ObjectID <= 0 || bot->GetQuestObjectiveData(objective) > 0)
+                return false;
+            return !CriteriaTreeMissingCredit(sCriteriaMgr->GetCriteriaTree(uint32(objective.ObjectID))).empty();
+        }
+    }
+
+    bool ObjectiveIsUncreditable(Player* bot, QuestObjective const& objective)
+    {
+        return MonsterObjectiveIsUndeliverable(bot, objective) || TalkToObjectiveIsUndeliverable(bot, objective)
+            || CriteriaTreeObjectiveIsUndeliverable(bot, objective);
+    }
+
+    std::string DescribeUncreditableObjective(QuestObjective const& objective)
+    {
+        uint32 const entry = objective.ObjectID > 0 ? uint32(objective.ObjectID) : 0;
+        switch (objective.Type)
+        {
+            case QUEST_OBJECTIVE_TALKTO:
+                return "objective " + std::to_string(objective.ID) + " (talk to creature " + std::to_string(entry)
+                    + ") has no spawn of " + std::to_string(entry) + " anywhere and no creature_template names it in"
+                    " KillCredit1/KillCredit2, so nothing a bot talks to credits it";
+            case QUEST_OBJECTIVE_CRITERIA_TREE:
+                return "objective " + std::to_string(objective.ID) + " (criteria tree " + std::to_string(entry) + ") needs "
+                    + CriteriaTreeMissingCredit(sCriteriaMgr->GetCriteriaTree(entry)) + ", which nothing server-side delivers";
+            default:
+                return DescribeUndeliverableObjective(objective.ID, entry);
+        }
+    }
+
     std::vector<QuestObjective const*> UncreditableObjectives(Player* bot, uint32 questId)
     {
         std::vector<QuestObjective const*> result;
@@ -2102,7 +2209,7 @@ namespace BotQuestDetail
             return result;
         for (QuestObjective const& objective : quest->GetObjectives())
             if (!(objective.Flags & QUEST_OBJECTIVE_FLAG_OPTIONAL) && objective.StorageIndex >= 0
-                && MonsterObjectiveIsUndeliverable(bot, objective))
+                && ObjectiveIsUncreditable(bot, objective))
                 result.push_back(&objective);
         return result;
     }

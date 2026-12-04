@@ -252,8 +252,15 @@ namespace BotQuestDetail
     bool MonsterObjectiveIsUndeliverable(Player* bot, QuestObjective const& objective);
     std::string DescribeUndeliverableObjective(uint32 objectiveId, uint32 entry);
     std::string DescribeUndeliverableObjectives(Player* bot, uint32 questId);
-    /// The open required (not QUEST_OBJECTIVE_FLAG_OPTIONAL) MONSTER objectives of \a questId nothing in the world
-    /// data credits (MonsterObjectiveIsUndeliverable); empty when the bot does not hold the quest incomplete.
+    /// An objective with no credit at all that nothing in the world data can credit: a MONSTER objective
+    /// (MonsterObjectiveIsUndeliverable), a TALKTO objective whose creature has no spawn and no kill-credit creature, or a
+    /// CRITERIA_TREE objective whose tree needs a criterion nothing server-side delivers (an achievement with no criteria
+    /// tree, an aura of a trait node's spell).
+    bool ObjectiveIsUncreditable(Player* bot, QuestObjective const& objective);
+    /// Why ObjectiveIsUncreditable holds for \a objective, naming the missing credit source.
+    std::string DescribeUncreditableObjective(QuestObjective const& objective);
+    /// The open required (not QUEST_OBJECTIVE_FLAG_OPTIONAL) objectives of \a questId nothing in the world data
+    /// credits (ObjectiveIsUncreditable); empty when the bot does not hold the quest incomplete.
     std::vector<QuestObjective const*> UncreditableObjectives(Player* bot, uint32 questId);
     /// The event and ledger reason of a credit, an item or a trip the controller passes for such an objective.
     char const* const PROBLEM_MECHANIC_SKIP = "mechanic_skip";

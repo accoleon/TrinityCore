@@ -1516,7 +1516,7 @@ namespace
     /// guides walk to these NPCs on a `talk` step (`talk with Wrathion |q
     /// 66577/1`), which is where the credit belongs; false when the quest has no
     /// such objective left.
-    bool FindIncompleteTalkToObjective(Player* bot, uint32 questId, uint32& npcEntry)
+    bool FindIncompleteTalkToObjective(Player* bot, uint32 questId, uint32& npcEntry, uint32 stepNpc = 0)
     {
         if (!bot || !questId || bot->GetQuestStatus(questId) != QUEST_STATUS_INCOMPLETE)
             return false;
@@ -1525,9 +1525,17 @@ namespace
         if (!quest)
             return false;
 
+        // A step that names a creature one of the quest's TALKTO objectives names talks to that creature only.
+        bool const stepNpcNamed = stepNpc && std::ranges::any_of(quest->GetObjectives(), [&](QuestObjective const& objective)
+        {
+            return objective.Type == QUEST_OBJECTIVE_TALKTO && objective.ObjectID == int32(stepNpc);
+        });
+
         for (QuestObjective const& objective : quest->GetObjectives())
         {
             if (objective.Type != QUEST_OBJECTIVE_TALKTO)
+                continue;
+            if (stepNpcNamed && objective.ObjectID != int32(stepNpc))
                 continue;
             if (bot->GetQuestObjectiveData(objective) >= objective.Amount)
                 continue;
@@ -2606,7 +2614,13 @@ void BotQuestMgr::DoTurnIn(Player* bot, State& state, BotGuideStep const& step)
         return;
     }
 
-    if (status == QUEST_STATUS_INCOMPLETE)
+    // Objectives still pending that nothing in the world data credits, and nothing else open (a trait learned in the
+    // client's UI, sequenced after the quest's last talk): the mechanic skip credits them here.
+    if (status == QUEST_STATUS_INCOMPLETE && MechanicSkipObjectives(bot, state, step)
+        && bot->GetQuestStatus(step.QuestId) == QUEST_STATUS_COMPLETE)
+        return;     // turned in from the next tick, with the quest complete
+
+    if (bot->GetQuestStatus(step.QuestId) == QUEST_STATUS_INCOMPLETE)
     {
         // Objectives still pending: either the preceding objective step is about
         // to finish them, or the step times out and is rewound.
@@ -3530,13 +3544,13 @@ bool BotQuestMgr::CreditGameObjectObjective(Player* bot, State& state, uint32 qu
     return true;
 }
 
-bool BotQuestMgr::CreditTalkToObjective(Player* bot, State& state, uint32 questId)
+bool BotQuestMgr::CreditTalkToObjective(Player* bot, State& state, uint32 questId, uint32 stepNpc)
 {
     if (!bot || !questId)
         return false;
 
     uint32 npcEntry = 0;
-    if (!FindIncompleteTalkToObjective(bot, questId, npcEntry))
+    if (!FindIncompleteTalkToObjective(bot, questId, npcEntry, stepNpc))
         return false;
 
     // Already tried and refused for this step (see State::ObjectiveCreditStalled).
@@ -8032,7 +8046,7 @@ namespace
 
 bool BotQuestMgr::MechanicSkipObjectives(Player* bot, State& state, BotGuideStep const& step)
 {
-    if (!step.QuestId || !state.Route || step.Action != BotGuideAction::Objective)
+    if (!step.QuestId || !state.Route)
         return false;
     std::vector<QuestObjective const*> const open = UncreditableObjectives(bot, step.QuestId);
     if (open.empty())
@@ -8040,9 +8054,31 @@ bool BotQuestMgr::MechanicSkipObjectives(Player* bot, State& state, BotGuideStep
 
     Quest const* quest = sObjectMgr->GetQuestTemplate(step.QuestId);
     QuestObjective const* own = step.ObjectiveIndex >= 1 ? GetGuideQuestObjective(quest, step.ObjectiveIndex) : nullptr;
+    bool const ownOpen = own && std::ranges::find(open, own) != open.end();
+    bool const turnIn = step.Action == BotGuideAction::TurnIn;
+    // An objective row credits the quest's open uncreditable objectives; a talk or use row only when its own objective is
+    // one of them; a turn-in row when they are all the quest has left open (a sequenced one opens only after the rows
+    // before the turn-in credited what it waits for).
+    if (step.Action == BotGuideAction::Talk || step.Action == BotGuideAction::Use)
+    {
+        if (!ownOpen)
+            return false;
+    }
+    else if (turnIn)
+    {
+        for (QuestObjective const& objective : quest->GetObjectives())
+            if (!(objective.Flags & QUEST_OBJECTIVE_FLAG_OPTIONAL) && objective.StorageIndex >= 0
+                && !bot->IsQuestObjectiveComplete(step.QuestId, objective.ID) && std::ranges::find(open, &objective) == open.end())
+                return false;
+    }
+    else if (step.Action != BotGuideAction::Objective)
+        return false;
+
     // An objective a later row of the quest names (before its turn-in) is credited at that row's point.
     auto const laterRowNames = [&](QuestObjective const* objective)
     {
+        if (turnIn)
+            return false;
         for (uint32 i = state.Step + 1; i < state.Route->Steps.size(); ++i)
         {
             BotGuideStep const& later = state.Route->Steps[i];
@@ -8056,30 +8092,54 @@ bool BotQuestMgr::MechanicSkipObjectives(Player* bot, State& state, BotGuideStep
         return false;
     };
 
-    // The objective's own credit call, as a kill of its creature would make it. A sequenced objective whose earlier
-    // objective is still open takes no credit; it is left to the step's own path.
+    // The objective's own credit call, as the mechanic would make it: a kill of its creature, a talk to it, its criteria
+    // tree's completion. A sequenced objective whose earlier objective is still open takes no credit; it is left to the
+    // step's own path. A credit can open the next sequenced objective, so the pass repeats while one lands.
     bool credited = false;
-    for (QuestObjective const* objective : open)
+    for (bool again = true; again;)
     {
-        if (objective != own && laterRowNames(objective))
-            continue;
-        uint32 const entry = uint32(objective->ObjectID);
-        int32 const before = bot->GetQuestObjectiveData(*objective);
-        for (int32 i = before; i < objective->Amount; ++i)
-            bot->KilledMonsterCredit(entry);
-        int32 const after = bot->GetQuestObjectiveData(*objective);
-        if (after <= before)
-            continue;
-        credited = true;
-        std::string const missing = DescribeUndeliverableObjective(objective->ID, entry);
-        GuideEv("quest", PROBLEM_MECHANIC_SKIP, bot, state).UInt("quest", step.QuestId).Str("kind", "credit")
-            .UInt("objective", objective->ID).UInt("creature", entry).Int("from", before).Int("to", after)
-            .Int("required", objective->Amount).Str("missing_credit", missing).Emit();
-        RecordProblem(bot, state, step.QuestId, PROBLEM_MECHANIC_SKIP, "objective " + std::to_string(objective->ID)
-            + " credited by the controller at the guide point: " + missing);
+        again = false;
+        for (QuestObjective const* objective : open)
+        {
+            if (objective != own && laterRowNames(objective))
+                continue;
+            uint32 const entry = uint32(objective->ObjectID);
+            int32 const before = bot->GetQuestObjectiveData(*objective);
+            if (before >= objective->Amount)
+                continue;
+            switch (objective->Type)
+            {
+                case QUEST_OBJECTIVE_TALKTO:
+                    for (int32 i = before; i < objective->Amount; ++i)
+                        bot->TalkedToCreature(entry, ObjectGuid::Empty);
+                    break;
+                case QUEST_OBJECTIVE_CRITERIA_TREE:
+                    bot->KillCreditCriteriaTreeObjective(*objective);
+                    break;
+                default:
+                    for (int32 i = before; i < objective->Amount; ++i)
+                        bot->KilledMonsterCredit(entry);
+                    break;
+            }
+            int32 const after = bot->GetQuestObjectiveData(*objective);
+            if (after <= before)
+                continue;
+            credited = true;
+            again = true;
+            std::string const missing = DescribeUncreditableObjective(*objective);
+            GuideEv("quest", PROBLEM_MECHANIC_SKIP, bot, state).UInt("quest", step.QuestId).Str("kind", "credit")
+                .UInt("objective", objective->ID).UInt("objective_type", objective->Type)
+                .UInt(objective->Type == QUEST_OBJECTIVE_CRITERIA_TREE ? "criteria_tree" : "creature", entry)
+                .Int("from", before).Int("to", after).Int("required", objective->Amount)
+                .Str("row", ActionName(step.Action)).Str("missing_credit", missing).Emit();
+            RecordProblem(bot, state, step.QuestId, PROBLEM_MECHANIC_SKIP, "objective " + std::to_string(objective->ID)
+                + " credited by the controller at the guide point: " + missing);
+        }
     }
     if (!credited)
         return false;
+    if (turnIn)
+        return true;
 
     // The quest's ender stands where the skipped mechanic took a player (a glide onto a pillar top, a race's finish):
     // when no walk path reaches it from here, the bot is set down beside it as the mechanic's result, and is carried
@@ -8114,6 +8174,27 @@ bool BotQuestMgr::MechanicSkipObjectives(Player* bot, State& state, BotGuideStep
         bot->StopMoving();
     bot->NearTeleportTo(nearest->X, nearest->Y, nearest->Z, bot->GetOrientation());
     return true;
+}
+
+bool BotQuestMgr::MechanicSkipRowObjective(Player* bot, State& state, BotGuideStep const& step)
+{
+    if (!step.QuestId || step.ObjectiveIndex < 1 || !step.HasCoordinate())
+        return false;
+    QuestObjective const* own = GetGuideQuestObjective(sObjectMgr->GetQuestTemplate(step.QuestId), step.ObjectiveIndex);
+    if (!own)
+        return false;
+    std::vector<QuestObjective const*> const open = UncreditableObjectives(bot, step.QuestId);
+    if (std::ranges::find(open, own) == open.end())
+        return false;
+    float x = 0.0f, y = 0.0f, z = 0.0f;
+    if (!sBotGuideMgr->ResolveCoordinate(bot, step, x, y, z))
+        return false;
+    if (!WithinStepArriveRadius(bot, step, x, y, z) && bot->GetDistance(x, y, z) > BOT_ARRIVE_RANGE)
+    {
+        MoveTo(bot, state, x, y, z);
+        return true;
+    }
+    return MechanicSkipObjectives(bot, state, step);
 }
 
 bool BotQuestMgr::MechanicSkipGlideToRow(Player* bot, State& state, BotGuideStep const& step, float x, float y, float z)
@@ -8158,7 +8239,7 @@ bool BotQuestMgr::MechanicSkipGlideToRow(Player* bot, State& state, BotGuideStep
         .UInt("objective", own->ID).UInt("creature", uint32(own->ObjectID)).UInt("ender", ender)
         .Real("from_x", bot->GetPositionX()).Real("from_y", bot->GetPositionY()).Real("from_z", bot->GetPositionZ())
         .Real("to_x", toX).Real("to_y", toY).Real("to_z", toZ).Real("yd", bot->GetExactDist(toX, toY, toZ)).Str("walk", why)
-        .Str("missing_credit", DescribeUndeliverableObjective(own->ID, uint32(own->ObjectID))).Emit();
+        .Str("missing_credit", DescribeUncreditableObjective(*own)).Emit();
     if (bot->isMoving())
         bot->StopMoving();
     bot->NearTeleportTo(toX, toY, toZ, bot->GetOrientation());

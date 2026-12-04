@@ -981,6 +981,9 @@ private:
         uint32 BoundIdleSinceMs = 0;            // when a full idle pass of the group began holding
         uint32 BoundTalkWaitStep = UINT32_MAX;  // the talk row whose "not idle" wait was logged
         uint32 BoundTalkStallMs = 0;            // when a bound talk last credited nothing
+        uint32 BoundTalkTryStep = UINT32_MAX;   // the talk row whose uncredited interactions BoundTalkTries counts
+        int32 BoundTalkTryTotal = 0;            // the quest's objective total at the row's last counted interaction
+        uint32 BoundTalkTries = 0;              // interactions of the row in a row that left the total unchanged
 
         // A kill row with no target in reach that reached its guide point walks on to the nearest spawn of its entry
         // and waits there for the respawn: the row (state.Step) that chose the spawn and the spawn it chose. Cleared
@@ -1871,8 +1874,9 @@ private:
     ///
     /// @return true while the bot is handling it (walking or crediting); false
     /// when \a questId has no incomplete TALKTO objective or the NPC is not in
-    /// range, so the caller carries on with the step.
-    bool CreditTalkToObjective(Player* bot, State& state, uint32 questId);
+    /// range, so the caller carries on with the step. A \a stepNpc that one of the
+    /// quest's TALKTO objectives names limits the talk to that creature.
+    bool CreditTalkToObjective(Player* bot, State& state, uint32 questId, uint32 stepNpc = 0);
 
     /// Credit an incomplete MONSTER objective of \a step's quest that the world
     /// never spawns - a credit placeholder, so there is nothing to kill and the
@@ -1978,10 +1982,14 @@ private:
     /// - directly or through FORCE_CAST/TRIGGER_SPELL - credit an open objective of the step's quest is cast through the
     /// normal Spell path, once per credit; then the step waits while what the cast started (a channel, a scene) runs.
     bool CastOverrideSpellForObjective(Player* bot, State& state, BotGuideStep const& step);
-    /// Credits the open required MONSTER objectives of the step's quest that nothing in the world data can credit
+    /// Credits the open required objectives of the step's quest that nothing in the world data can credit
     /// (BotQuestDetail::UncreditableObjectives) at the step's point, then carries the bot to the quest's ender when no
-    /// walk path reaches it. True when it acted (the caller returns).
+    /// walk path reaches it. An objective row credits them all, a talk or use row only when its own objective is one of
+    /// them, a turn-in row when they are all the quest has left open. True when it credited one (the caller returns).
     bool MechanicSkipObjectives(Player* bot, State& state, BotGuideStep const& step);
+    /// A talk or use row whose own objective nothing credits: walks to the row's point, and there credits it through
+    /// MechanicSkipObjectives. True when it walked or credited.
+    bool MechanicSkipRowObjective(Player* bot, State& state, BotGuideStep const& step);
     /// Carries a bot the mechanic skip glided back to the glide's start once the quest is turned in and the
     /// current step's point is not walkable from where it stands. True when it teleported the bot.
     bool MechanicSkipReturn(Player* bot, State& state);

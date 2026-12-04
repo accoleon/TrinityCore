@@ -3227,6 +3227,19 @@ void BotQuestMgr::DoUse(Player* bot, State& state, BotGuideStep const& step)
         return;
     }
 
+    // An itemless use row whose own objective nothing in the world data credits (a client-side mechanic such as the
+    // Rostrum of Transformation's appearance change): credited at the row's point.
+    if (questId && !guideItemId && step.Action == BotGuideAction::Use && step.QuestId == questId
+        && MechanicSkipRowObjective(bot, state, step))
+    {
+        if (!step.Bound && StepOwnObjectiveFull(bot, step, questId))
+        {
+            state.EvDoneWhy = PROBLEM_MECHANIC_SKIP;
+            Advance(bot, state);
+        }
+        return;
+    }
+
     if (questId && !guideItemId && UseStepPointGameObject(bot, state, step, questId))
         return;
 
@@ -3285,7 +3298,7 @@ void BotQuestMgr::DoUse(Player* bot, State& state, BotGuideStep const& step)
     {
         std::string detail = "item " + std::to_string(guideItemId) + " is not in the bags and no creature or gameobject loots it";
         for (QuestObjective const* objective : UncreditableObjectives(bot, questId))
-            detail += "; " + DescribeUndeliverableObjective(objective->ID, uint32(objective->ObjectID));
+            detail += "; " + DescribeUncreditableObjective(*objective);
         GuideEv("quest", PROBLEM_MECHANIC_SKIP, bot, state).UInt("quest", questId).Str("kind", "item").UInt("item", guideItemId)
             .Str("missing_credit", detail).Emit();
         RecordProblem(bot, state, questId, PROBLEM_MECHANIC_SKIP, "use row passed: " + detail);
