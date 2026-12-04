@@ -1,0 +1,18 @@
+# Run 3 acceptance on the server log of this boot (affix levels 4 7 10 12; week 162 9 10 147). The keystones' affix slots
+# are read from the client in keystone-affixes.test.
+log "Mythic\+: DisplaySeason 37 .*week [0-9]+ affixes 162 9 10 147 at keystone levels 4 7 10 12" >= 1
+# gap 3: every spawned creature re-reads its difficulty 8 stats at the switch (ContentTuning 502 -> MapDifficulty 4136's 1279)
+log "switched to difficulty 8: [0-9]+ creatures, [0-9]+ spawned creatures re-read" >= 2
+log "difficulty 23 -> 8 stats of Animated Guardian .*content tuning 502 -> 1279, level 51 -> 91, max health 118848 -> 5513540" >= 1
+log "difficulty 23 -> 8 stats of Mchimba the Embalmer .*content tuning 502 -> 1279, level 52 -> 92, max health 489375 -> 22702810" >= 1
+# +2: 1.07 -> +7% health and damage on every hostile creature
+log "Challenger's Might on Animated Guardian .*boss 0: keystone \+2 .*health \+7% damage \+7%, max health 5513540 -> 5899488, health 5899488" >= 1
+log "Challenger's Might on Mchimba the Embalmer .*boss 1: keystone \+2 .*health \+7% damage \+7%, max health 22702810 -> 24292008, health 24292008" >= 1
+log "Challenger's Might on Ghostly Brute .*spawn 0\) boss 0: keystone \+2 .*health \+7% damage \+7%" >= 1
+# +12: 1.07^9 * 1.10^2 = 2.2245; Fortified non-boss x1.20/x1.30 -> +167%/+189%; Tyrannical boss x1.30/x1.15 -> +189%/+156%
+log "started keystone 249 \+12 .*affixes 9 10 147 0" >= 1
+log "Challenger's Might on Animated Guardian .*boss 0: keystone \+12 .*health \+167% damage \+189%, max health 5513540 -> 14721152, health 14721152" >= 1
+log "Challenger's Might on Mchimba the Embalmer .*boss 1: keystone \+12 .*health \+189% damage \+156%" >= 1
+log "Challenger's Might on Ghostly Brute .*spawn 0\) boss 0: keystone \+12 .*health \+167% damage \+189%" >= 1
+# no aura application failure
+log "Challenger's Might could not be applied" == 0

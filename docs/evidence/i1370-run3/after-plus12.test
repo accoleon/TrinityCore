@@ -1,0 +1,18 @@
+# The +12 run reset by the keystone owner lifts the chat lockdown; the creatures keep Challenger's Might. The client's aura
+# points on a Fortified non-boss (Animated Guardian, a Ghostly Brute added during the run) and a Tyrannical boss (Mchimba the
+# Embalmer), and the client's own key-level health/damage modifier (C_ChallengeMode.GetPowerLevelDamageHealthMod) per level.
+type .cheat god on
+type /run C_ChallengeMode.Reset()
+assert-log 'reset keystone 249 \+12 in instance' >= 1
+expect 'eval local r={} for _,l in ipairs({2,7,10,11,12}) do r[#r+1]=l..":"..table.concat({C_ChallengeMode.GetPowerLevelDamageHealthMod(l)},"/") end return r' 'results[0][0]' == '2:7/7'
+expect 'eval local r={} for _,l in ipairs({2,7,10,11,12}) do r[#r+1]=l..":"..table.concat({C_ChallengeMode.GetPowerLevelDamageHealthMod(l)},"/") end return r' 'results[0][4]' == '12:122/122'
+type /targetexact Ghostly Brute
+expect 'eval A=C_UnitAuras.GetUnitAuraBySpellID("target",206150) return {A and A.points}' 'results[0][0]' == '[167,189]'
+type .go creature 7001057
+type /targetexact Animated Guardian
+expect 'eval A=C_UnitAuras.GetUnitAuraBySpellID("target",206150) return {A and A.points}' 'results[0][0]' == '[167,189]'
+expect 'eval local t=C_TooltipInfo.GetUnitBuffByAuraInstanceID("target",A.auraInstanceID) local r={} for i,l in ipairs(t.lines) do r[i]=tostring(l.leftText) end return r' 'results[0][2]' ~= 'Health increased by 167%\.\s+Damage increased by 189%'
+type .go creature 7001138
+type /targetexact Mchimba the Embalmer
+expect 'eval A=C_UnitAuras.GetUnitAuraBySpellID("target",206150) return {A and A.points}' 'results[0][0]' == '[189,156]'
+expect 'eval local t=C_TooltipInfo.GetUnitBuffByAuraInstanceID("target",A.auraInstanceID) local r={} for i,l in ipairs(t.lines) do r[i]=tostring(l.leftText) end return r' 'results[0][2]' ~= 'Health increased by 189%\.\s+Damage increased by 156%'
