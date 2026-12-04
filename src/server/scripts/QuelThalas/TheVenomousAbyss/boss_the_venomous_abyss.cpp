@@ -36,6 +36,8 @@
 #include "SpellScript.h"
 #include "TemporarySummon.h"
 #include "the_venomous_abyss.h"
+#include <algorithm>
+#include <set>
 
 namespace
 {
@@ -268,6 +270,8 @@ struct VenomousAbyssBossAI : public BossAI
     {
         LogCorpseLoot();
         events.Reset();
+        if (!summons.empty())
+            TC_LOG_INFO("scripts.venomous_abyss", "The Venomous Abyss: {} ({}) dies, {} summon(s) despawned", me->GetName(), me->GetEntry(), summons.size());
         summons.DespawnAll();
         scheduler.CancelAll();
 
@@ -1158,7 +1162,7 @@ protected:
 };
 
 // 261584 - Mor'zahi: Final Ascension from the pull; at 60 s the Final Ascension channel, then every 60 s Mor'zahi's
-// Command empowers one explorer, never the same one twice in a row.
+// Command empowers one explorer: each explorer once, then never the same one twice in a row.
 struct npc_lost_explorers_morzahi : public npc_lost_explorers_watcher
 {
     npc_lost_explorers_morzahi(Creature* creature) : npc_lost_explorers_watcher(creature) { }
@@ -1195,7 +1199,10 @@ struct npc_lost_explorers_morzahi : public npc_lost_explorers_watcher
                     if (Creature* explorer = instance ? instance->GetCreature(slot) : nullptr)
                         if (explorer->IsAlive() && explorer->IsEngaged())
                             explorers.push_back(explorer);
-                if (explorers.size() > 1)
+                // An explorer Mor'zahi has not commanded yet goes first, and never the same one twice in a row.
+                if (std::any_of(explorers.begin(), explorers.end(), [this](Creature const* explorer) { return !_commanded.contains(explorer->GetEntry()); }))
+                    std::erase_if(explorers, [this](Creature const* explorer) { return _commanded.contains(explorer->GetEntry()); });
+                else if (explorers.size() > 1)
                     std::erase_if(explorers, [this](Creature const* explorer) { return explorer->GetEntry() == _last; });
                 if (!explorers.empty())
                 {
@@ -1205,6 +1212,7 @@ struct npc_lost_explorers_morzahi : public npc_lost_explorers_watcher
                     LogAbility(me, DATA_LOST_EXPLORERS, spell, explorer);
                     me->AddAura(spell, explorer);
                     _last = explorer->GetEntry();
+                    _commanded.insert(_last);
                     explorer->AI()->DoAction(ACTION_EMPOWER);
                 }
                 _events.ScheduleEvent(EVENT_COMMAND, 60s);
@@ -1217,6 +1225,7 @@ struct npc_lost_explorers_morzahi : public npc_lost_explorers_watcher
 
 private:
     uint32 _last = 0;
+    std::set<uint32> _commanded;
 };
 
 // 262030 - Hoji: every 7.3 s Hoji turns on a player and breathes shadow in a cone at them.

@@ -1,0 +1,42 @@
+# The venom Imbibe raised: two Burning Venoms, then the two Clotting Venoms, each .damage 2000000000 (the bots do
+# not turn on the adds while the boss lives).
+key Escape
+sleep 1
+type /targetexact Burning Venom
+sleep 1
+key Return
+sleep 1
+type /s .damage 2000000000
+sleep 1
+key Return
+sleep 2
+key Escape
+sleep 1
+type /targetexact Burning Venom
+sleep 1
+key Return
+sleep 1
+type /s .damage 2000000000
+sleep 1
+key Return
+sleep 2
+key Escape
+sleep 1
+type /targetexact Clotting Venom
+sleep 1
+key Return
+sleep 1
+type /s .damage 2000000000
+sleep 1
+key Return
+sleep 2
+key Escape
+sleep 1
+type /targetexact Clotting Venom
+sleep 1
+key Return
+sleep 1
+type /s .damage 2000000000
+sleep 1
+key Return
+sleep 2

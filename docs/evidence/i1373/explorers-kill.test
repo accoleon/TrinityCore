@@ -1,0 +1,93 @@
+# The kill, after the second empowerment: each explorer .damage 2000000000 until it dies.
+key Escape
+sleep 1
+type /target Trader Gebbo
+sleep 1
+key Return
+sleep 1
+type /s .damage 2000000000
+sleep 1
+key Return
+sleep 1
+key Escape
+sleep 1
+type /target Trader Gebbo
+sleep 1
+key Return
+sleep 1
+type /s .damage 2000000000
+sleep 1
+key Return
+sleep 1
+key Escape
+sleep 1
+type /target Trader Gebbo
+sleep 1
+key Return
+sleep 1
+type /s .damage 2000000000
+sleep 1
+key Return
+sleep 1
+key Escape
+sleep 1
+type /target First Mate Nama
+sleep 1
+key Return
+sleep 1
+type /s .damage 2000000000
+sleep 1
+key Return
+sleep 1
+key Escape
+sleep 1
+type /target First Mate Nama
+sleep 1
+key Return
+sleep 1
+type /s .damage 2000000000
+sleep 1
+key Return
+sleep 1
+key Escape
+sleep 1
+type /target First Mate Nama
+sleep 1
+key Return
+sleep 1
+type /s .damage 2000000000
+sleep 1
+key Return
+sleep 1
+key Escape
+sleep 1
+type /target Scrollsage Iku
+sleep 1
+key Return
+sleep 1
+type /s .damage 2000000000
+sleep 1
+key Return
+sleep 1
+key Escape
+sleep 1
+type /target Scrollsage Iku
+sleep 1
+key Return
+sleep 1
+type /s .damage 2000000000
+sleep 1
+key Return
+sleep 1
+key Escape
+sleep 1
+type /target Scrollsage Iku
+sleep 1
+key Return
+sleep 1
+type /s .damage 2000000000
+sleep 1
+key Return
+sleep 1
+sleep 4
+assert-log 'encounter 2 \(DungeonEncounter 3497\) IN_PROGRESS -> DONE' >= 1

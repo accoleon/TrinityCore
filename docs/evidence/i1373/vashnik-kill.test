@@ -1,0 +1,43 @@
+# The kill: Vashnik .damage 2000000000 until it dies.
+key Escape
+sleep 1
+type /target Vashnik
+sleep 1
+key Return
+sleep 1
+type /s .damage 2000000000
+sleep 1
+key Return
+sleep 1
+key Escape
+sleep 1
+type /target Vashnik
+sleep 1
+key Return
+sleep 1
+type /s .damage 2000000000
+sleep 1
+key Return
+sleep 1
+key Escape
+sleep 1
+type /target Vashnik
+sleep 1
+key Return
+sleep 1
+type /s .damage 2000000000
+sleep 1
+key Return
+sleep 1
+key Escape
+sleep 1
+type /target Vashnik
+sleep 1
+key Return
+sleep 1
+type /s .damage 2000000000
+sleep 1
+key Return
+sleep 1
+sleep 4
+assert-log 'encounter 3 \(DungeonEncounter 3455\) IN_PROGRESS -> DONE' >= 1
