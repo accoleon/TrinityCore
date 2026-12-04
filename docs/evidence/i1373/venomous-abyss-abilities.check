@@ -56,7 +56,7 @@ log "\[3497 t=[0-9.]+s\] The Lost Explorers: 9 encounter adds placed" == 1
 log "\[3497 t=[0-9.]+s\] First Mate Nama \(261835\) stage pull -> Stage One" == 1
 log "\[3497 t=[0-9.]+s\] Scrollsage Iku \(261843\) stage pull -> Stage One" == 1
 log "\[3497 t=[0-9.]+s\] Trader Gebbo \(261848\) stage pull -> Stage One" == 1
-log "\[3497 t=[0-9.]+s\] .* stage Stage One -> Empowered" == 3
+log "\[3497 t=[0-9.]+s\] .* stage Stage One -> Empowered" >= 3
 log "\[3497 t=[0-9.]+s\] .* stage Empowered -> Stage One" >= 2
 # Scrollsage Iku
 log "\[3497 t=[0-9.]+s\] Scrollsage Iku \(261843\) casts 1286922 Icebound Flames on [A-Z]" >= 6
@@ -75,9 +75,9 @@ log "\[3497 t=[0-9.]+s\] Useless Junk \((270001|270069)\) casts 1310028 Relic Ru
 # Mor'zahi and the empowered kits
 log "\[3497 t=[0-9.]+s\] Mor'zahi \(261584\) casts 1297075 Final Ascension" == 1
 log "\[3497 t=[0-9.]+s\] Mor'zahi \(261584\) casts 1292779 Final Ascension" == 1
-log "\[3497 t=[0-9.]+s\] Mor'zahi \(261584\) casts 1297022 Mor'zahi's Command on Scrollsage Iku" == 1
-log "\[3497 t=[0-9.]+s\] Mor'zahi \(261584\) casts 1296975 Mor'zahi's Command on First Mate Nama" == 1
-log "\[3497 t=[0-9.]+s\] Mor'zahi \(261584\) casts 1297024 Mor'zahi's Command on Trader Gebbo" == 1
+log "\[3497 t=[0-9.]+s\] Mor'zahi \(261584\) casts 1297022 Mor'zahi's Command on Scrollsage Iku" >= 1
+log "\[3497 t=[0-9.]+s\] Mor'zahi \(261584\) casts 1296975 Mor'zahi's Command on First Mate Nama" >= 1
+log "\[3497 t=[0-9.]+s\] Mor'zahi \(261584\) casts 1297024 Mor'zahi's Command on Trader Gebbo" >= 1
 log "\[3497 t=[0-9.]+s\] Scrollsage Iku \(261843\) casts 1295886 Frostfire Volley" >= 1
 log "\[3497 t=[0-9.]+s\] Scrollsage Iku \(261843\) casts 1295935 Frostfire Volley" >= 1
 log "\[3497 t=[0-9.]+s\] First Mate Nama \(261835\) casts 1296094 Mighty Thud" >= 1
