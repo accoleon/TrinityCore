@@ -1,0 +1,15 @@
+# Bargain slot at +5 (MythicPlus.AffixLevels "5 7 10 12" in the slice; code default 5 7 10 12): the client's keystone link
+# and tooltip at +4 (no affix), +5 (162 Xal'atath's Bargain: Pulsar), +7 (162, 9), +10 (162, 9, 10), +12 (9, 10, 147).
+console '.mythicplus info'
+console '.mythicplus key 249 4 Rayna'
+expect 'eval for b=0,4 do for s=1,36 do local l=C_Container.GetContainerItemLink(b,s) if l and l:find("keystone:") then K=l:match("keystone:[%d:]+") KB={b,s} end end end return {K}' 'results[0][0]' ~= '^keystone:180653:249:4:0:0:0:0:'
+expect 'eval local t=C_TooltipInfo.GetBagItem(KB[1],KB[2]) local r={} for i,l in ipairs(t.lines) do r[#r+1]=tostring(l.leftText) end local j=table.concat(r," | ") return {j:find("Bargain") and 1 or 0, j}' 'results[0][0]' == 0
+console '.mythicplus key 249 5 Rayna'
+expect 'eval for b=0,4 do for s=1,36 do local l=C_Container.GetContainerItemLink(b,s) if l and l:find("keystone:") then K=l:match("keystone:[%d:]+") KB={b,s} end end end return {K}' 'results[0][0]' ~= '^keystone:180653:249:5:162:0:0:0:'
+expect 'eval local t=C_TooltipInfo.GetBagItem(KB[1],KB[2]) local r={} for i,l in ipairs(t.lines) do r[#r+1]=tostring(l.leftText) end return {table.concat(r," | ")}' 'results[0][0]' ~= "Xal'atath's Bargain: Pulsar"
+console '.mythicplus key 249 7 Rayna'
+expect 'eval for b=0,4 do for s=1,36 do local l=C_Container.GetContainerItemLink(b,s) if l and l:find("keystone:") then K=l:match("keystone:[%d:]+") end end end return {K}' 'results[0][0]' ~= '^keystone:180653:249:7:162:9:0:0:'
+console '.mythicplus key 249 10 Rayna'
+expect 'eval for b=0,4 do for s=1,36 do local l=C_Container.GetContainerItemLink(b,s) if l and l:find("keystone:") then K=l:match("keystone:[%d:]+") end end end return {K}' 'results[0][0]' ~= '^keystone:180653:249:10:162:9:10:0:'
+console '.mythicplus key 249 12 Rayna'
+expect 'eval for b=0,4 do for s=1,36 do local l=C_Container.GetContainerItemLink(b,s) if l and l:find("keystone:") then K=l:match("keystone:[%d:]+") end end end return {K}' 'results[0][0]' ~= '^keystone:180653:249:12:9:10:147:0:'

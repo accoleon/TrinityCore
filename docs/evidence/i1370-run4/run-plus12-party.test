@@ -1,7 +1,7 @@
 # Kings' Rest +12 (9 Tyrannical, 10 Fortified, 147 Xal'atath's Guile) with the party of four bots (level 90 by .character level,
 # .bots gear all provision mythic) in a fresh Mythic instance; the bots leave before the reset and are teleported in after it.
 # Task 1: the Council of Tribes members get Tyrannical (boss 1). Task 3: Guile revokes Pulsar, so no Void Pulsar.
-# Task 2: a Ghostly Brute added beside the party kills a bot; Guile makes the death 15 s.
+# Task 2 (the death) is death-plus12-bot.test: the four geared bots held an added Ghostly Brute 90 s without a death.
 # the bots leave first; Rayna's own far teleport (loading screen) gives their transfers time to finish before the reset
 console '.bots teleport Sarsam -1601 1000 9 1642'
 console '.bots teleport Vpdkrunf -1601 1000 9 1642'
@@ -12,6 +12,9 @@ expect 'eval ResetInstances() return {select(3,GetInstanceInfo())}' '$ok' == 1
 expect 'eval local n=0 for i=1,4 do if UnitExists("party"..i) and UnitIsVisible("party"..i) then n=n+1 end end return {n}' '$ok' == 1
 console '.mythicplus key 249 12 Rayna'
 console '.mythicplus resilience Rayna'
+# a difficulty change makes the group forget its last Kings' Rest instance even when ResetInstances cannot reset it
+expect 'eval SetDungeonDifficultyID(1) return {GetDungeonDifficultyID()}' '$ok' == 1
+expect 'eval return {GetDungeonDifficultyID()}' 'results[0][0]' == 1
 expect 'eval SetDungeonDifficultyID(23) return {GetDungeonDifficultyID()}' '$ok' == 1
 expect 'eval return {GetDungeonDifficultyID()}' 'results[0][0]' == 23
 type .go xyz -941 2550 833.1 1762 1.5708
@@ -20,12 +23,16 @@ console '.bots teleport Sarsam -941 2546 833.1 1762'
 console '.bots teleport Vpdkrunf -941 2546 833.1 1762'
 console '.bots teleport Vpdkrune -941 2546 833.1 1762'
 console '.bots teleport Agdem -941 2546 833.1 1762'
+console '.revive Agdem'
 expect 'eval local n=0 for i=1,4 do if UnitExists("party"..i) and UnitIsVisible("party"..i) then n=n+1 end end return {n, select(3,GetInstanceInfo())}' 'results[0][0]' == 4
 expect 'eval SetCVar("SoftTargetInteract",3) SetBinding("F","INTERACTTARGET") return {d=select(3,GetInstanceInfo())}' 'results[0].d' == 23
-expect 'eval CloseAllWindows() HideUIPanel(GameMenuFrame) return {1}' '$ok' == 1
-# a second teleport onto the Font of Power spot, then one client round trip before the interact key
+expect 'eval if GameMenuFrame:IsShown() then HideUIPanel(GameMenuFrame) end return {1}' '$ok' == 1
+# two more teleports onto the Font of Power spot, each with a client round trip, before the interact key: the
+# first arrival does not get the Font as soft interact target
 type .go xyz -941 2550 833.1 1762 1.5708
 expect 'eval return {UnitName("softinteract") or "none"}' '$ok' == 1
+type .go xyz -941 2550 833.1 1762 1.5708
+expect 'eval local e=ChatEdit_GetActiveWindow() if e then e:SetText("") ChatEdit_DeactivateChat(e) end if AchievementFrame and AchievementFrame:IsShown() then AchievementFrame:Hide() end return {UnitName("softinteract") or "none"}' '$ok' == 1
 key f
 expect 'eval return {s=ChallengesKeystoneFrame and ChallengesKeystoneFrame:IsShown() or false}' 'results[0].s' == true
 expect 'eval for b=0,4 do for s=1,C_Container.GetContainerNumSlots(b) do if C_Container.GetContainerItemID(b,s)==180653 then WTHB={b,s} end end end return {b=WTHB}' '$ok' == 1
@@ -37,7 +44,3 @@ assert-log 'Pulsar \(162\) not active in keystone 249 \+12' >= 1
 assert-log 'Challenger.s Might on Kula the Butcher .*boss 1 minion 0: keystone \+12 .*health \+178% damage \+156%' >= 1
 assert-log 'Challenger.s Might on Aka.ali the Conqueror .*boss 1 minion 0: keystone \+12 .*health \+178% damage \+156%' >= 1
 assert-log 'Challenger.s Might on Zanazal the Wise .*boss 1 minion 0: keystone \+12 .*health \+178% damage \+156%' >= 1
-type .npc add temp 135231
-wait-log 'died in keystone 249 \+12 .*death count 1, penalty 15 s' 1 90
-shot plus12-death-timer
-console '.mythicplus status Rayna'

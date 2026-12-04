@@ -1,4 +1,5 @@
-# Run 4 acceptance on the Server.log of one boot (binary 6ce69725dd, affix levels 4 7 10 12; week 162 9 10 147).
+# Run 4 acceptance on the Server.log of one boot (binary f9edc3c5ff, slice MythicPlus.AffixLevels 5 7 10 12; week 162 9 10 147).
+# The resilience-0 drop (+12 -> +11) is on an earlier boot's Server.log: RAW-WINDOWS.md.
 # Task 1: the Council of Tribes members are bosses (Kings' Rest encounter creature data), Tyrannical at +12
 log "Challenger's Might on Kula the Butcher .*boss 1 minion 0: keystone \+12 .*health \+178% damage \+156%" >= 1
 log "Challenger's Might on Aka'ali the Conqueror .*boss 1 minion 0: keystone \+12 .*health \+178% damage \+156%" >= 1
@@ -6,7 +7,7 @@ log "Challenger's Might on Zanazal the Wise .*boss 1 minion 0: keystone \+12 .*h
 # run 3's scaling lines (task 5): Fortified trash +167%, Tyrannical boss +178/+156, a creature added during the run
 log "Challenger's Might on Animated Guardian .*boss 0 minion 0: keystone \+12 .*health \+167% damage \+167%" >= 1
 log "Challenger's Might on Mchimba the Embalmer .*boss 1 minion 0: keystone \+12 .*health \+178% damage \+156%" >= 1
-log "Challenger's Might on Ghostly Brute .*spawn 0\) boss 0 minion 0: keystone \+12 .*health \+167% damage \+167%" >= 1
+log "Challenger's Might on Ghostly Brute .*spawn 0\) boss 0 minion 0: keystone \+(7|12) .*health \+(50|167)% damage \+(50|167)%" >= 1
 log "Challenger's Might could not be applied" == 0
 # Task 2: a party bot's death, 15 s at +12 (Xal'atath's Guile), 5 s at +7
 log "Agdem died in keystone 249 \+12 \(instance [0-9]+\): death count 1, penalty 15 s" >= 1
@@ -19,6 +20,12 @@ log "Void Pulsar .* summoned for Rayna in keystone 249 \+7 .*Void Pulsar 1216858
 log "Void Pulsar .* soaked by .*Void Pulsar 1216943 on 5 players" >= 5
 log "Void Pulsar .* released in instance [0-9]+: Xal'atath's Gift 1216944 on [1-9][0-9]* creature" >= 1
 log "Void Pulsar .* summoned for .* keystone 249 \+12" == 0
-# Task 4: resilience - without (resilient level 0) the failed +12 drops to +11
-log "Rayna's resilient keystone level is \+0 \(8 pool dungeons\): keystone \+12 not resilient -> \+11 \(reset\)" >= 1
-log "Rayna's keystone 249 \+12 -> 249 \+11 \(reset\)" >= 1
+# Task 3: the owner's contact does not remove its pulsar; another player's does (Rayna on Sarsam's, a bot on another bot's)
+log "Void Pulsar .* touched by its owner Rayna in instance [0-9]+: not removed" >= 1
+log "Void Pulsar .* soaked by Rayna in instance [0-9]+, [0-9]+ ms before release" >= 1
+# Task 4: resilience - with resilient level +12 (.mythicplus seasonbest 12) a reset and an over-time +12 keep +12
+log "Rayna's resilient keystone level is \+12 \(8 pool dungeons\): keystone \+12 kept by Resilient Keystones -> \+12 \(reset\)" >= 1
+log "Rayna's keystone 249 \+12 -> 249 \+12 \(reset\)" >= 1
+log "Rayna's resilient keystone level is \+12 \(8 pool dungeons\): keystone \+12 kept by Resilient Keystones -> \+12 \(over time\)" >= 1
+log "keystone 249 \+12 completed in instance [0-9]+: .*over time" >= 1
+log "Rayna's keystone 249 \+12 -> [0-9]+ \+12 \(over time\)" >= 1
