@@ -1,0 +1,4 @@
+# Quest 42782 "To Be Prepared": both fresh bots got the duel credit (objective 284739, StorageIndex 3) and turned the quest in.
+db "SELECT COUNT(*) FROM characters c JOIN character_queststatus_rewarded r ON r.guid=c.guid WHERE c.name IN ('Duelone','Dueltwo') AND r.quest=42782" == 2
+db "SELECT COUNT(*) FROM characters c JOIN character_queststatus q ON q.guid=c.guid WHERE c.name IN ('Duelone','Dueltwo') AND q.quest=42782" == 0
+db "SELECT COUNT(*) FROM bot_stopped s JOIN characters c ON c.guid=s.guid WHERE c.name IN ('Duelone','Dueltwo')" == 0
