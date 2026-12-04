@@ -14,8 +14,8 @@ expect 'eval C_Container.PickupContainerItem(WTHB[1],WTHB[2]) C_ChallengeMode.Sl
 expect 'eval return {C_ChallengeMode.StartChallengeMode()}' 'results[0][0]' == true
 wait-log 'timer started for keystone 249 \+12' 1 60
 assert-log 'started keystone 249 \+12 .*affixes 9 10 147 0' >= 1
-assert-log 'Challenger.s Might on Animated Guardian .*boss 0: keystone \+12 .*health \+167% damage \+189%' >= 1
-assert-log 'Challenger.s Might on Mchimba the Embalmer .*boss 1: keystone \+12 .*health \+189% damage \+156%' >= 1
+assert-log 'Challenger.s Might on Animated Guardian .*boss 0 minion 0: keystone \+12 .*health \+167% damage \+167%' >= 1
+assert-log 'Challenger.s Might on Mchimba the Embalmer .*boss 1 minion 0: keystone \+12 .*health \+178% damage \+156%' >= 1
 # a creature spawned after the run started (Fortified non-boss)
 type .npc add temp 135231
-assert-log 'Challenger.s Might on Ghostly Brute .*boss 0: keystone \+12 .*health \+167% damage \+189%' >= 1
+assert-log 'Challenger.s Might on Ghostly Brute .*boss 0 minion 0: keystone \+12 .*health \+167% damage \+167%' >= 1
