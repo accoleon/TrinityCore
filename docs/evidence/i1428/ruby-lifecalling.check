@@ -1,4 +1,5 @@
 db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_04_07_world_i1428_ruby_lifecalling.sql'" == 1
 db world "SELECT COUNT(*) FROM gameobject WHERE guid BETWEEN 99466440 AND 99466443" == 4
+db world "SELECT COUNT(*) FROM creature WHERE guid BETWEEN 99466440 AND 99466448" == 9
 db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid=r.guid WHERE c.name='Callpal' AND r.quest=66825" == 1
-db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid=r.guid WHERE c.name='Callpal' AND r.quest=66115" >= 0
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid=r.guid WHERE c.name='Callpal' AND r.quest IN (70058,66115,68795,70132)" == 4

@@ -52,7 +52,7 @@ INSERT INTO `gameobject` (`guid`, `id`, `map`, `zoneId`, `areaId`, `spawnDifficu
 -- world data. Sources: the quest NPCs' positions from the stefalwow sniff (TheWakingShores_Spawns.sql /
 -- TheWakingShores_OSpawns.sql, build 67451); quest giver / ender and gossip option ids and texts from the Zygor
 -- guide (ZygorLevelingCommonDRAGON.lua: the talk NPC of each accept / turnin line, the |gossip N lines).
--- Ids: creature guids 99466440-99466448, gameobject guids 99466444-99466456, gossip MenuIDs 91440-91448.
+-- Ids: creature guids 99466440-99466448, gameobject guids 99466444-99466456, gossip MenuIDs 91440-91449.
 -- ---------------------------------------------------------------------------------------------------------------
 
 -- Quest NPCs with no spawn: Xius, Akxall, Mother Elion, Zahkrana (66115), Amella (70061), Lord Andestrasz 193287
@@ -186,3 +186,29 @@ DELETE FROM `smart_scripts` WHERE `source_type` = 0 AND `entryorguid` = 198040;
 INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `event_type`, `event_phase_mask`, `event_chance`, `event_flags`, `event_param1`, `event_param2`, `event_param3`, `event_param4`, `event_param5`, `action_type`, `action_param1`, `action_param2`, `action_param3`, `action_param4`, `action_param5`, `action_param6`, `target_type`, `target_param1`, `target_param2`, `target_param3`, `target_param4`, `target_x`, `target_y`, `target_z`, `target_o`, `comment`) VALUES
 (198040, 0, 0, 1, 62, 0, 100, 0, 91448, 0, 0, 0, 0, 33, 198049, 0, 0, 0, 0, 0, 7, 0, 0, 0, 0, 0, 0, 0, 0, 'Celormu - On gossip option 107284 selected - Invoker kill credit Start Race 198049'),
 (198040, 0, 1, 0, 61, 0, 100, 0, 0, 0, 0, 0, 0, 72, 0, 0, 0, 0, 0, 0, 7, 0, 0, 0, 0, 0, 0, 0, 0, 'Celormu - Linked - close gossip');
+
+-- Stay a While 70132: Veritistrasz 194076 had no gossip; its two credits fired on any gossip hello (also before the
+-- quest was taken). The Zygor options now give them: 63853 "<Sit and look at the view.>" -> 198729, then
+-- 63862 "<You are busy. Get up and leave.>" -> 194434.
+UPDATE `creature_template` SET `npcflag` = `npcflag` | 1 WHERE `entry` = 194076;
+DELETE FROM `gossip_menu` WHERE `MenuID` = 91449;
+INSERT INTO `gossip_menu` (`MenuID`, `TextID`, `VerifiedBuild`) VALUES (91449, 68, 0);
+DELETE FROM `gossip_menu_option` WHERE `MenuID` = 91449;
+INSERT INTO `gossip_menu_option` (`MenuID`, `GossipOptionID`, `OptionID`, `OptionNpc`, `OptionText`, `OptionBroadcastTextID`, `Language`, `Flags`, `ActionMenuID`, `ActionPoiID`, `GossipNpcOptionID`, `BoxCoded`, `BoxMoney`, `BoxText`, `BoxBroadcastTextID`, `SpellID`, `OverrideIconID`, `VerifiedBuild`) VALUES
+(91449, 63853, 0, 0, '<Sit and look at the view.>', 0, 0, 0, 0, 0, NULL, 0, 0, NULL, 0, NULL, NULL, 0),
+(91449, 63862, 1, 0, '<You are busy. Get up and leave.>', 0, 0, 0, 0, 0, NULL, 0, 0, NULL, 0, NULL, NULL, 0);
+DELETE FROM `creature_template_gossip` WHERE `CreatureID` = 194076;
+INSERT INTO `creature_template_gossip` (`CreatureID`, `MenuID`, `VerifiedBuild`) VALUES (194076, 91449, 0);
+DELETE FROM `conditions` WHERE `SourceTypeOrReferenceId` = 15 AND `SourceGroup` = 91449 AND `SourceEntry` IN (0, 1);
+INSERT INTO `conditions` (`SourceTypeOrReferenceId`, `SourceGroup`, `SourceEntry`, `SourceId`, `ElseGroup`, `ConditionTypeOrReference`, `ConditionTarget`, `ConditionValue1`, `ConditionValue2`, `ConditionValue3`, `NegativeCondition`, `Comment`) VALUES
+(15, 91449, 0, 0, 0, 47, 0, 70132, 8, 0, 0, 'Veritistrasz sit gossip: 70132 incomplete'),
+(15, 91449, 0, 0, 0, 48, 0, 429895, 0, 0, 0, 'Veritistrasz sit gossip: Sit and look at the view still 0'),
+(15, 91449, 1, 0, 0, 47, 0, 70132, 8, 0, 0, 'Veritistrasz leave gossip: 70132 incomplete'),
+(15, 91449, 1, 0, 0, 48, 0, 429895, 0, 1, 0, 'Veritistrasz leave gossip: Sit and look at the view done'),
+(15, 91449, 1, 0, 0, 48, 0, 431875, 0, 0, 0, 'Veritistrasz leave gossip: Listen to the stories still 0');
+DELETE FROM `smart_scripts` WHERE `source_type` = 0 AND `entryorguid` = 194076 AND `id` IN (0, 1, 4, 5, 101, 107);
+INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `event_type`, `event_phase_mask`, `event_chance`, `event_flags`, `event_param1`, `event_param2`, `event_param3`, `event_param4`, `event_param5`, `action_type`, `action_param1`, `action_param2`, `action_param3`, `action_param4`, `action_param5`, `action_param6`, `target_type`, `target_param1`, `target_param2`, `target_param3`, `target_param4`, `target_x`, `target_y`, `target_z`, `target_o`, `comment`) VALUES
+(194076, 0, 0, 1, 62, 0, 100, 0, 91449, 0, 0, 0, 0, 33, 198729, 0, 0, 0, 0, 0, 7, 0, 0, 0, 0, 0, 0, 0, 0, 'Veritistrasz - On gossip option 63853 selected - Invoker kill credit 198729'),
+(194076, 0, 1, 0, 61, 0, 100, 0, 0, 0, 0, 0, 0, 72, 0, 0, 0, 0, 0, 0, 7, 0, 0, 0, 0, 0, 0, 0, 0, 'Veritistrasz - Linked - close gossip'),
+(194076, 0, 4, 5, 62, 0, 100, 0, 91449, 1, 0, 0, 0, 33, 194434, 0, 0, 0, 0, 0, 7, 0, 0, 0, 0, 0, 0, 0, 0, 'Veritistrasz - On gossip option 63862 selected - Invoker kill credit 194434'),
+(194076, 0, 5, 0, 61, 0, 100, 0, 0, 0, 0, 0, 0, 72, 0, 0, 0, 0, 0, 0, 7, 0, 0, 0, 0, 0, 0, 0, 0, 'Veritistrasz - Linked - close gossip');
