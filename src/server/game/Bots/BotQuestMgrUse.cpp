@@ -6391,6 +6391,27 @@ void BotQuestMgr::ApproachUnfoughtObjective(Player* bot, State& state, Creature*
         return;
     }
 
+    // The target layer decides nothing for an airborne bot that nothing attacks (RunTargetLayer), so a bot that
+    // stops here in the air hovers over the objective and never engages it. It lands first: a flight converging on
+    // the objective runs on, a flight heading elsewhere stops, and a finished one comes straight down
+    // (HoldForLanding); on the ground the layer engages.
+    if (bot->IsFlying() && !bot->IsInFlight() && !bot->GetVehicle() && !bot->GetTransport() && bot->getAttackers().empty())
+    {
+        DiagStep(bot, state, "landing beside objective " + what + ": the target layer does not engage from the air",
+            Trinity::StringFormat("{} yd away, {:.1f} yd up", uint32(distance),
+                bot->GetPositionZ() - bot->GetMap()->GetHeight(bot->GetPhaseShift(), bot->GetPositionX(), bot->GetPositionY(),
+                    bot->GetPositionZ() + 0.5f, true, 200.0f)));
+        if (!bot->movespline->Finalized())
+        {
+            G3D::Vector3 const& end = bot->movespline->FinalDestination();
+            if (target->GetExactDist2d(end.x, end.y) > BOT_APPROACH_RANGE * 0.5f)
+                bot->StopMoving();
+            return;
+        }
+        if (HoldForLanding(bot, state))
+            return;
+    }
+
     if (bot->isMoving())
         bot->StopMoving();
     state.HasMoveTarget = false;
