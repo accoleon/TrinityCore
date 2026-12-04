@@ -5831,11 +5831,33 @@ void BotQuestMgr::DoKill(Player* bot, State& state, BotGuideStep const& step)
                 if (FindCreatureSpawn(bot, walkEntry, spawnX, spawnY, spawnZ))
                 {
                     DryStandPoint(bot, state, spawnX, spawnY, spawnZ);
-                    DiagStep(bot, state, "no creature " + std::to_string(walkEntry) + " within "
-                        + std::to_string(uint32(BOT_CREATURE_SEARCH_RANGE)) + " yd of the guide point"
-                        + (questId ? (" for quest " + std::to_string(questId)) : std::string())
-                        + "; walking to the nearest spawn of " + std::to_string(walkEntry),
-                        std::to_string(uint32(bot->GetDistance(spawnX, spawnY, spawnZ))) + " yd away");
+
+                    // A spawn off the bot's navmesh (a ledge or perch its creature leaves once it aggroes) is no
+                    // place to walk to: the walk ends against the slope and stalls. The bot waits on the guide
+                    // point instead, from where the respawn is inside the creature search.
+                    PathGenerator spawnPath(bot);
+                    spawnPath.CalculatePath(spawnX, spawnY, spawnZ, false);
+                    Movement::PointsArray const& spawnPoints = spawnPath.GetPath();
+                    bool const spawnReached = spawnPath.GetPathType() == PATHFIND_NORMAL && !spawnPoints.empty()
+                        && (spawnPoints.back() - G3D::Vector3(spawnX, spawnY, spawnZ)).length() <= 3.0f;
+                    if (!spawnReached)
+                    {
+                        DiagStep(bot, state, "no creature " + std::to_string(walkEntry) + " within "
+                            + std::to_string(uint32(BOT_CREATURE_SEARCH_RANGE)) + " yd of the guide point"
+                            + (questId ? (" for quest " + std::to_string(questId)) : std::string())
+                            + "; its nearest spawn is off the navmesh the bot stands on, waiting on the guide point",
+                            Trinity::StringFormat("spawn ({:.0f}, {:.0f}, {:.0f}) {} yd away, path type {}", spawnX, spawnY,
+                                spawnZ, uint32(bot->GetDistance(spawnX, spawnY, spawnZ)), uint32(spawnPath.GetPathType())));
+                        spawnX = bot->GetPositionX();
+                        spawnY = bot->GetPositionY();
+                        spawnZ = bot->GetPositionZ();
+                    }
+                    else
+                        DiagStep(bot, state, "no creature " + std::to_string(walkEntry) + " within "
+                            + std::to_string(uint32(BOT_CREATURE_SEARCH_RANGE)) + " yd of the guide point"
+                            + (questId ? (" for quest " + std::to_string(questId)) : std::string())
+                            + "; walking to the nearest spawn of " + std::to_string(walkEntry),
+                            std::to_string(uint32(bot->GetDistance(spawnX, spawnY, spawnZ))) + " yd away");
                     state.KillSpawnWaitStep = state.Step;
                     state.KillSpawnWaitEntry = walkEntry;
                     state.KillSpawnWaitX = spawnX;
