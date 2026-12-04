@@ -352,24 +352,8 @@ class instance_shadow_enclave_delve : public InstanceMapScript
 
             void TransitionToRewardScenario()
             {
-                InstanceMap* instanceMap = instance->ToInstanceMap();
-                if (!instanceMap)
-                    return;
-
-                DelveInfo const* info = GetDelveInfoByMap(instance->GetId());
-                if (!info)
-                    return;
-
-                TC_LOG_DEBUG("scripts.delve", "Shadow Enclave: Transitioning to reward scenario {}",
-                    info->RewardScenarioId);
-
-                InstanceScenario* rewardScenario = sScenarioMgr->CreateInstanceScenario(
-                    instanceMap, info->RewardScenarioId);
-                if (rewardScenario)
-                    instanceMap->SetInstanceScenario(rewardScenario);
-                else
-                    TC_LOG_ERROR("scripts.delve", "Shadow Enclave: Failed to create reward scenario {}",
-                        info->RewardScenarioId);
+                if (InstanceMap* instanceMap = instance->ToInstanceMap())
+                    TransitionDelveToRewardScenario(instanceMap, _selectedTier);
             }
 
             void SpawnGameObject(uint32 entry, Position const& pos)

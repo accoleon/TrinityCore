@@ -93,6 +93,12 @@ struct DelveTreasurePreview { int32 ItemID; int8 ItemContext; };
 static constexpr DelveTreasurePreview TREASURE_3_ITEMS[] = { { 257379, 79 }, { 257382, 79 }, { 257386, 107 } };
 static constexpr DelveTreasurePreview TREASURE_2_ITEMS[] = { { 257382, 79 }, { 257386, 107 } };
 
+class InstanceMap;
+
+// The end of every delve run: the delve's reward scenario replaces the active one and the players in the instance get
+// the Great Vault World row credit for the tier (0-based tierIndex). Called once per run, when the final boss dies.
+void TransitionDelveToRewardScenario(InstanceMap* instanceMap, uint32 tierIndex);
+
 // Pending delve entry data - set in gossip handler, read in OnPlayerEnter
 struct PendingDelveEntry
 {
