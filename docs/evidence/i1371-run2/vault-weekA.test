@@ -1,0 +1,32 @@
+# Week A generation and claim at the Silvermoon Great Vault (gameobject 549189, guid 8001371): `.vault reset` turns the
+# week's raid, world and dungeon activities into one item per unlocked slot plus the Concession (Nebulous Voidcore 3513);
+# a right-click on the vault opens it (the client sends CMSG_GAME_OBJ_REPORT_USE and opens the UI itself); the raid slot
+# 62 item is claimed and its item level read from the bag.
+key Escape
+expect 'eval if GameMenuFrame:IsShown() then HideUIPanel(GameMenuFrame) end C_WeeklyRewards.CloseInteraction() if WeeklyRewardsFrame then HideUIPanel(WeeklyRewardsFrame) end return {i=C_PlayerInteractionManager.IsInteractingWithNpcOfType(49)}' 'results[0].i' == false
+console '.vault reset Rayna'
+wait-db "SELECT COUNT(*) FROM character_weekly_reward_choice WHERE guid=8 AND claimed=0" == 8 30
+assert-log 'WeeklyRewards: Rayna slot 62 \(type 3 .*: item [0-9]+ from DungeonEncounter [0-9]+ .*item level [0-9]+ from the bonus tree, 311 after the track rank \(raid loot tier 3 track rank item level 311\)' == 1
+assert-log 'WeeklyRewards: Rayna slot 107 \(type 3 .*encounter 3455\): .*, 298 after the track rank \(raid loot tier 3 track rank item level 298\)' == 1
+assert-log 'WeeklyRewards: Rayna slot 108 \(type 3 .*encounter 3470\): .*, 279 after the track rank \(raid loot tier 1 track rank item level 279\)' == 1
+assert-log 'WeeklyRewards: Rayna slot 137 \(type 6 .*activity tier 249 difficulty 0 level 8 .*, 305 after the track rank \(MythicPlusSeasonRewardLevels item level 305\)' == 1
+assert-log 'WeeklyRewards: Rayna slot 138 \(type 6 .*activity tier 249 difficulty 0 level 5 .*, 292 after the track rank \(MythicPlusSeasonRewardLevels item level 292\)' == 1
+assert-log 'WeeklyRewards: Rayna slot 139 \(type 6 .*activity tier 249 difficulty 0 level 1 .*, 279 after the track rank \(MythicPlusSeasonRewardLevels item level 279\)' == 1
+assert-log 'WeeklyRewards: Rayna slot 10 \(type 1 .*, 289 after the track rank \(MythicPlusSeasonRewardLevels item level 289\)' == 1
+assert-log 'WeeklyRewards: Rayna slot 33 \(type 5 Concession\): currency 3513 x1' == 1
+assert-log 'no upgrade track rank|carry no upgrade track|no Encounter Journal loot' == 0
+type .go xyz 8558.00 -4747.85 90.5 0 1.89
+expect 'eval return {f=IsFalling(),i=C_PlayerInteractionManager.IsInteractingWithNpcOfType(49)}' 'results[0].f' == false 30
+click 545 345 right
+expect 'eval return {i=C_PlayerInteractionManager.IsInteractingWithNpcOfType(49),c=C_WeeklyRewards.CanClaimRewards()}' 'results[0].i' == true 20
+expect 'eval return {c=C_WeeklyRewards.CanClaimRewards()}' 'results[0].c' == true 20
+expect 'eval local a=C_WeeklyRewards.GetActivities(Enum.WeeklyRewardChestThresholdType.Concession) local r=a[1] and a[1].rewards[1] return {n=#a,c=a[1] and a[1].claimID,t=r and r.type,id=r and r.id,q=r and r.quantity}' 'results[0].id' == 3513
+expect 'eval V={} for _,k in ipairs({3,6,1}) do for _,x in ipairs(C_WeeklyRewards.GetActivities(k)) do local r=x.rewards[1] V[#V+1]={c=x.claimID,i=r and r.id,d=r and r.itemDBID} end end return {t=V}' 'results[0].t[0].c' == 62
+expect 'eval local t={} for i,x in ipairs(V) do t[i]=x.d and C_Item.GetDetailedItemLevelInfo(C_WeeklyRewards.GetItemHyperlink(x.d)) or 0 end return {t=t}' 'results[0].t[0]' == 311
+expect 'eval local t={} for i,x in ipairs(V) do t[i]=x.d and C_Item.GetDetailedItemLevelInfo(C_WeeklyRewards.GetItemHyperlink(x.d)) or 0 end return {t=t}' 'results[0].t[3]' == 305
+shot vault-weekA
+expect 'eval WTHI=V[1].i C_WeeklyRewards.ClaimReward(62) return {item=WTHI}' '$ok' == 1
+wait-db "SELECT COUNT(*) FROM character_weekly_reward_choice WHERE guid=8 AND thresholdId=62 AND claimed=1" == 1 30
+assert-log 'CMSG_CLAIM_WEEKLY_REWARD from Rayna: threshold 62, result 0' == 1
+assert-log 'WeeklyRewards: Rayna claimed slot 62: .*item level 311 \(generated for item level 311\)' == 1
+expect 'eval local L for b=0,4 do for s=1,C_Container.GetContainerNumSlots(b) do if C_Container.GetContainerItemID(b,s)==WTHI then L=C_Container.GetContainerItemLink(b,s) end end end return {i=WTHI,il=L and C_Item.GetDetailedItemLevelInfo(L)}' 'results[0].il' == 311 20

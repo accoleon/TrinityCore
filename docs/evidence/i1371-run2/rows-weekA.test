@@ -1,0 +1,23 @@
+# Week A rows in the client before the generation: GetActivities(Raid) and (World) return the three slots each with progress
+# and level (a raid level is a DifficultyID, a world level the delve tier); GetActivityEncounterInfo lists the credited
+# bosses with their Encounter Journal names and best difficulty.
+key Escape
+expect 'eval if GameMenuFrame:IsShown() then HideUIPanel(GameMenuFrame) end return {m=GameMenuFrame:IsShown()}' 'results[0].m' == false
+expect 'eval return {r=Enum.WeeklyRewardChestThresholdType.Raid,w=Enum.WeeklyRewardChestThresholdType.World,c=Enum.WeeklyRewardChestThresholdType.Concession}' 'results[0].r' == 3
+expect 'eval local a=C_WeeklyRewards.GetActivities(Enum.WeeklyRewardChestThresholdType.Raid) local t={} for i,x in ipairs(a) do t[i]={id=x.id,i=x.index,th=x.threshold,p=x.progress,l=x.level} end R=t return {n=#a,t=t}' 'results[0].n' == 3 30
+expect 'eval return {p=R[1].p,l1=R[1].l,l2=R[2].l,l3=R[3].l}' 'results[0].p' == 6
+expect 'eval return {l1=R[1].l}' 'results[0].l1' == 15
+expect 'eval return {l2=R[2].l}' 'results[0].l2' == 14
+expect 'eval return {l3=R[3].l}' 'results[0].l3' == 17
+expect 'eval local a=C_WeeklyRewards.GetActivities(Enum.WeeklyRewardChestThresholdType.World) local t={} for i,x in ipairs(a) do t[i]={id=x.id,i=x.index,th=x.threshold,p=x.progress,l=x.level,tier=x.activityTierID} end W=t return {n=#a,t=t}' 'results[0].n' == 3
+expect 'eval return {p=W[3].p,l1=W[1].l,l2=W[2].l,l3=W[3].l,tier=W[1].tier}' 'results[0].p' == 8
+expect 'eval return {l1=W[1].l}' 'results[0].l1' == 8
+expect 'eval return {l2=W[2].l}' 'results[0].l2' == 5
+expect 'eval return {l3=W[3].l}' 'results[0].l3' == 1
+expect 'eval return {tier=W[1].tier}' 'results[0].tier' == 249
+expect 'eval local R=Enum.WeeklyRewardChestThresholdType.Raid E0=C_WeeklyRewards.GetActivityEncounterInfo(R,0) E1=C_WeeklyRewards.GetActivityEncounterInfo(R,1) return {n0=E0 and #E0,n1=E1 and #E1}' '$ok' == 1
+expect 'eval local e=(E0 and #E0>0) and E0 or E1 E={} for i,x in ipairs(e or {}) do E[i]={e=x.encounterID,j=x.instanceID,d=x.bestDifficulty,o=x.uiOrder,n=EJ_GetEncounterInfo(x.encounterID)} end return {t=E}' 'results[0].t[5].j' == 1320
+expect 'eval local s={} for _,x in ipairs(E) do s[x.n]=x.d end return {sz=s["Sszorak"],tf=s["The Twin Fangs"],ul=s["Ula\039tek"],nk=s["Nek\039zali the Soulcoiler"],es=s["Entombed Sentinels"],va=s["Vashnik the Malignant"]}' 'results[0].sz' == 15
+expect 'eval local s={} for _,x in ipairs(E) do s[x.n]=x.d end return {ul=s["Ula\039tek"]}' 'results[0].ul' == 16
+expect 'eval local s={} for _,x in ipairs(E) do s[x.n]=x.d end return {nk=s["Nek\039zali the Soulcoiler"]}' 'results[0].nk' == 17
+expect 'eval local a=C_WeeklyRewards.GetActivities(Enum.WeeklyRewardChestThresholdType.Activities) return {p=a[1].progress,l=a[1].level,tier=a[1].activityTierID}' 'results[0].p' == 1

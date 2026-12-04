@@ -1,0 +1,11 @@
+# Rayna to level 90, god mode, Silvermoon City; the vault point (UiMap 2393 at 50.23, 64.99 -> 8557.06, -4745.00) is
+# probed for the floor z by a drop from 91.
+key Escape
+expect 'eval if GameMenuFrame:IsShown() then HideUIPanel(GameMenuFrame) end return {m=GameMenuFrame:IsShown()}' 'results[0].m' == false
+console '.character level Rayna 90'
+expect 'eval return {l=UnitLevel("player")}' 'results[0].l' == 90 30
+type .cheat god on
+type .go xyz 8557.06 -4745.00 91 0
+expect 'eval local x,y,z,m=UnitPosition("player") return {m=m,x=x}' 'results[0].m' == 0 60
+expect 'eval local y,x,z=UnitPosition("player") return {x=x,y=y,z=z,f=IsFalling()}' 'results[0].f' == false 20
+shot vault-point

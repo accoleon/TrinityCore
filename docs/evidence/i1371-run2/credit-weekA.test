@@ -1,0 +1,30 @@
+# Week A credits (Rayna, level 90): six raid kills of The Venomous Abyss through `.vault credit raid` (the function the
+# SetBossState DONE hook calls), with a repeat kill at a lower difficulty (no change) and at a higher one (raised), and
+# eight delve tiers through `.vault credit world` (the function the delve completion calls). The real delve run and the
+# Heroic Murder Row run are separate tests.
+key Escape
+expect 'eval if GameMenuFrame:IsShown() then HideUIPanel(GameMenuFrame) end return {m=GameMenuFrame:IsShown()}' 'results[0].m' == false
+type .tele SilvermoonCityMidnight
+expect 'eval return {m=select(8,GetInstanceInfo())}' 'results[0].m' == 0 240
+console '.vault credit raid 3420 14 Rayna'
+console '.vault credit raid 3421 15 Rayna'
+console '.vault credit raid 3492 16 Rayna'
+console '.vault credit raid 3470 17 Rayna'
+console '.vault credit raid 3445 14 Rayna'
+console '.vault credit raid 3455 14 Rayna'
+console '.vault credit raid 3420 17 Rayna'
+console '.vault credit raid 3420 15 Rayna'
+wait-db "SELECT level FROM character_weekly_reward_progress WHERE guid=8 AND encounterId=3420" == 15 30
+assert-log 'WeeklyRewards: Rayna killed DungeonEncounter 3420 on difficulty 15: the week.s kill \(run [0-9]+\) rises from difficulty 14' == 1
+assert-log 'WeeklyRewards: Rayna killed DungeonEncounter 3420 on difficulty 17: already counted this week on difficulty 14' == 1
+console '.vault credit world 8 Rayna'
+console '.vault credit world 11 Rayna'
+console '.vault credit world 6 Rayna'
+console '.vault credit world 5 Rayna'
+console '.vault credit world 3 Rayna'
+console '.vault credit world 2 Rayna'
+console '.vault credit world 1 Rayna'
+# tier 4 stands in for the real Atal'Aman run (delve-enter.test entered it at tier 4; its fights cannot be completed)
+console '.vault credit world 4 Rayna'
+wait-db "SELECT COUNT(*) FROM character_weekly_reward_progress WHERE guid=8 AND thresholdType=6" == 8 30
+wait-db "SELECT COUNT(*) FROM character_weekly_reward_progress WHERE guid=8 AND thresholdType=3" == 6 30
