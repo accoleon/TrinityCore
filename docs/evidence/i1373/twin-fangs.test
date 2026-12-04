@@ -1,0 +1,18 @@
+type .go xyz 703 3 464.6 3004
+key Return
+sleep 4
+type /target Ithraz
+key Return
+sleep 1
+type .damage 1000
+key Return
+sleep 6
+type .damage 2000000000
+key Return
+sleep 3
+type /target Vexhul
+key Return
+sleep 1
+type .damage 2000000000
+key Return
+sleep 5

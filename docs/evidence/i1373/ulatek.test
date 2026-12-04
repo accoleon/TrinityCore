@@ -1,0 +1,27 @@
+type /s .go xyz 1612 0.6 385.8 3004
+sleep 1
+key Return
+sleep 5
+console bots teleport Agdem 1612 0.6 385.8 3004
+console bots teleport Sarsam 1612 0.6 385.8 3004
+console bots teleport Halsey 1612 0.6 385.8 3004
+console bots teleport Fanley 1612 0.6 385.8 3004
+console bots teleport Kevyn 1612 0.6 385.8 3004
+console bots teleport Jayson 1612 0.6 385.8 3004
+console bots teleport Hrwarr 1612 0.6 385.8 3004
+console bots teleport Kozal 1612 0.6 385.8 3004
+console bots teleport Vpdkrune 1612 0.6 385.8 3004
+console bots teleport Vpdkrunf 1612 0.6 385.8 3004
+sleep 5
+type /target Ula\'tek
+sleep 1
+key Return
+sleep 1
+type /s .damage 1000
+sleep 1
+key Return
+sleep 6
+type /s .damage 2000000000
+sleep 1
+key Return
+sleep 5
