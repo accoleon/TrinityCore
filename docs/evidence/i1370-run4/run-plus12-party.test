@@ -1,0 +1,43 @@
+# Kings' Rest +12 (9 Tyrannical, 10 Fortified, 147 Xal'atath's Guile) with the party of four bots (level 90 by .character level,
+# .bots gear all provision mythic) in a fresh Mythic instance; the bots leave before the reset and are teleported in after it.
+# Task 1: the Council of Tribes members get Tyrannical (boss 1). Task 3: Guile revokes Pulsar, so no Void Pulsar.
+# Task 2: a Ghostly Brute added beside the party kills a bot; Guile makes the death 15 s.
+# the bots leave first; Rayna's own far teleport (loading screen) gives their transfers time to finish before the reset
+console '.bots teleport Sarsam -1601 1000 9 1642'
+console '.bots teleport Vpdkrunf -1601 1000 9 1642'
+console '.bots teleport Vpdkrune -1601 1000 9 1642'
+console '.bots teleport Agdem -1601 1000 9 1642'
+type .go xyz -1601 1000 9 1642
+expect 'eval ResetInstances() return {select(3,GetInstanceInfo())}' '$ok' == 1
+expect 'eval local n=0 for i=1,4 do if UnitExists("party"..i) and UnitIsVisible("party"..i) then n=n+1 end end return {n}' '$ok' == 1
+console '.mythicplus key 249 12 Rayna'
+console '.mythicplus resilience Rayna'
+expect 'eval SetDungeonDifficultyID(23) return {GetDungeonDifficultyID()}' '$ok' == 1
+expect 'eval return {GetDungeonDifficultyID()}' 'results[0][0]' == 23
+type .go xyz -941 2550 833.1 1762 1.5708
+type .cheat god on
+console '.bots teleport Sarsam -941 2546 833.1 1762'
+console '.bots teleport Vpdkrunf -941 2546 833.1 1762'
+console '.bots teleport Vpdkrune -941 2546 833.1 1762'
+console '.bots teleport Agdem -941 2546 833.1 1762'
+expect 'eval local n=0 for i=1,4 do if UnitExists("party"..i) and UnitIsVisible("party"..i) then n=n+1 end end return {n, select(3,GetInstanceInfo())}' 'results[0][0]' == 4
+expect 'eval SetCVar("SoftTargetInteract",3) SetBinding("F","INTERACTTARGET") return {d=select(3,GetInstanceInfo())}' 'results[0].d' == 23
+expect 'eval CloseAllWindows() HideUIPanel(GameMenuFrame) return {1}' '$ok' == 1
+# a second teleport onto the Font of Power spot, then one client round trip before the interact key
+type .go xyz -941 2550 833.1 1762 1.5708
+expect 'eval return {UnitName("softinteract") or "none"}' '$ok' == 1
+key f
+expect 'eval return {s=ChallengesKeystoneFrame and ChallengesKeystoneFrame:IsShown() or false}' 'results[0].s' == true
+expect 'eval for b=0,4 do for s=1,C_Container.GetContainerNumSlots(b) do if C_Container.GetContainerItemID(b,s)==180653 then WTHB={b,s} end end end return {b=WTHB}' '$ok' == 1
+expect 'eval C_Container.PickupContainerItem(WTHB[1],WTHB[2]) C_ChallengeMode.SlotKeystone() return {C_ChallengeMode.GetSlottedKeystoneInfo()}' 'results[0][0]' == 249
+expect 'eval return {C_ChallengeMode.StartChallengeMode()}' 'results[0][0]' == true
+wait-log 'timer started for keystone 249 \+12' 1 60
+assert-log 'started keystone 249 \+12 .*affixes 9 10 147 0, 5 players' >= 1
+assert-log 'Pulsar \(162\) not active in keystone 249 \+12' >= 1
+assert-log 'Challenger.s Might on Kula the Butcher .*boss 1 minion 0: keystone \+12 .*health \+178% damage \+156%' >= 1
+assert-log 'Challenger.s Might on Aka.ali the Conqueror .*boss 1 minion 0: keystone \+12 .*health \+178% damage \+156%' >= 1
+assert-log 'Challenger.s Might on Zanazal the Wise .*boss 1 minion 0: keystone \+12 .*health \+178% damage \+156%' >= 1
+type .npc add temp 135231
+wait-log 'died in keystone 249 \+12 .*death count 1, penalty 15 s' 1 90
+shot plus12-death-timer
+console '.mythicplus status Rayna'
