@@ -84,6 +84,7 @@ public:
             { "pulsar", HandleMythicPlusPulsarCommand, rbac::RBAC_PERM_COMMAND_MYTHICPLUS, Console::Yes },
             { "score", HandleMythicPlusScoreCommand, rbac::RBAC_PERM_COMMAND_MYTHICPLUS, Console::Yes },
             { "lootlevels", HandleMythicPlusLootLevelsCommand, rbac::RBAC_PERM_COMMAND_MYTHICPLUS, Console::Yes },
+            { "loot", HandleMythicPlusLootCommand, rbac::RBAC_PERM_COMMAND_MYTHICPLUS, Console::Yes },
         };
         static ChatCommandTable commandTable =
         {
@@ -433,6 +434,37 @@ public:
 
         handler->SendSysMessage(Trinity::StringFormat("Mythic+ score: {} rating {:.1f} (season {}, {} runs): {}", player->GetName(), sMythicPlusMgr->GetPlayerRating(player),
             sMythicPlusMgr->GetSeasonNumber(), player->m_activePlayerData->DungeonScore->TotalRuns, maps.empty() ? std::string("no runs") : fmt::format("{}", fmt::join(maps, "; "))));
+        return true;
+    }
+
+    // .mythicplus loot <mapChallengeModeId> <level> [player]: one end-of-run item of that dungeon and keystone level for the player
+    // (the item the end of a run gives a member)
+    static bool HandleMythicPlusLootCommand(ChatHandler* handler, uint32 mapChallengeModeId, uint32 level, Optional<PlayerIdentifier> target)
+    {
+        Player* player = ResolvePlayer(handler, target);
+        if (!player)
+            return false;
+
+        MapChallengeModeEntry const* challengeMode = sMapChallengeModeStore.LookupEntry(mapChallengeModeId);
+        if (!challengeMode)
+        {
+            handler->SendSysMessage(Trinity::StringFormat("{} is not a MapChallengeMode.db2 id.", mapChallengeModeId));
+            handler->SetSentErrorMessage(true);
+            return false;
+        }
+
+        MythicPlusLootResult result;
+        if (!sMythicPlusMgr->AwardEndOfRunItem(player, challengeMode, level, result))
+        {
+            handler->SendSysMessage("No end-of-run item.");
+            handler->SetSentErrorMessage(true);
+            return false;
+        }
+
+        std::string line = Trinity::StringFormat("Mythic+ loot: {} gets item {} bonus lists [{}] item level {} at keystone level {}{}", result.PlayerName, result.ItemId,
+            fmt::join(result.BonusListIDs, " "), result.ItemLevel, level, result.Mailed ? " (mailed)" : "");
+        TC_LOG_INFO("server.mythicplus", "{}", line);
+        handler->SendSysMessage(line);
         return true;
     }
 
