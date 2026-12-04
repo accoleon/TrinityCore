@@ -2365,10 +2365,12 @@ namespace
     }
 
     /// A cone spell hits what is in front of the vehicle: one that does not face \a target is turned to it first (the
-    /// cast waits for the next tick). True when the vehicle was turned.
+    /// cast waits for the next tick). True when the vehicle was turned. A target almost straight above or below the
+    /// vehicle has no stable bearing (the whelp flipped between north and south over a Weedling 1 yd off its axis and
+    /// never cast): it is cast at as it is.
     bool TurnVehicleForCone(Unit* vehicle, Unit const* target, bool cone)
     {
-        if (!cone || vehicle->HasInArc(float(M_PI) / 3.0f, target))
+        if (!cone || vehicle->HasInArc(float(M_PI) / 3.0f, target) || vehicle->GetExactDist2d(target) < 5.0f)
             return false;
         vehicle->StopMoving();
         vehicle->SetFacingToObject(target);
