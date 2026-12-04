@@ -3299,7 +3299,8 @@ bool BotQuestMgr::UseItemQuestSource(Player* bot, State& state, BotGuideStep con
         if (HandObjectivesToLayer(bot, state, sources, step.QuestId, itemId))
             return true;
 
-        if (Creature* const source = FindNearestOfEntries(bot, sources, BOT_QUEST_ITEM_SEARCH_RANGE, /*attackableOnly*/ true))
+        if (Creature* const source = FindNearestOfEntries(bot, sources, BOT_QUEST_ITEM_SEARCH_RANGE, /*attackableOnly*/ true);
+            source && WalkableObjective(bot, state, source))
         {
             ApproachUnfoughtObjective(bot, state, source);
             return true;
@@ -5753,7 +5754,8 @@ void BotQuestMgr::DoKill(Player* bot, State& state, BotGuideStep const& step)
             std::list<Creature*> creatures;
             bot->GetCreatureListWithEntryInGrid(creatures, entry, BOT_CREATURE_SEARCH_RANGE);
             for (Creature* creature : creatures)
-                if (BotTargetMgr::IsFightable(bot, creature, &state.LayerHints.EventActors) && (!target || bot->GetDistance(creature) < best))
+                if (BotTargetMgr::IsFightable(bot, creature, &state.LayerHints.EventActors) && (!target || bot->GetDistance(creature) < best)
+                    && WalkableObjective(bot, state, creature))
                 {
                     target = creature;
                     best = bot->GetDistance(creature);
@@ -5761,7 +5763,22 @@ void BotQuestMgr::DoKill(Player* bot, State& state, BotGuideStep const& step)
         }
     }
     if (!target)
-        target = FindNearestOfEntries(bot, candidates, BOT_CREATURE_SEARCH_RANGE, /*attackableOnly*/ false);
+    {
+        // A busy or interaction-only objective: the nearest live one the step may walk to.
+        float best = 0.0f;
+        for (uint32 entry : candidates)
+        {
+            std::list<Creature*> creatures;
+            bot->GetCreatureListWithEntryInGrid(creatures, entry, BOT_CREATURE_SEARCH_RANGE);
+            for (Creature* creature : creatures)
+                if (creature->IsAlive() && creature->IsInWorld() && (!target || bot->GetDistance(creature) < best)
+                    && WalkableObjective(bot, state, creature))
+                {
+                    target = creature;
+                    best = bot->GetDistance(creature);
+                }
+        }
+    }
     if (!target)
     {
         uint32 const walkEntry = candidates.front();
@@ -6395,7 +6412,8 @@ void BotQuestMgr::DoHint(Player* bot, State& state, BotGuideStep const& step)
                 if (HandObjectivesToLayer(bot, state, sources, step.QuestId, itemId))
                     return;
 
-                if (Creature* const source = FindNearestOfEntries(bot, sources, BOT_QUEST_ITEM_SEARCH_RANGE, /*attackableOnly*/ true))
+                if (Creature* const source = FindNearestOfEntries(bot, sources, BOT_QUEST_ITEM_SEARCH_RANGE, /*attackableOnly*/ true);
+                    source && WalkableObjective(bot, state, source))
                 {
                     ApproachUnfoughtObjective(bot, state, source);
                     return;
