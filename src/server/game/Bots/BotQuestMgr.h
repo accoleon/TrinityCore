@@ -972,8 +972,11 @@ private:
         // A kill row with no target in reach that reached its guide point walks on to the nearest spawn of its entry
         // and waits there for the respawn: the row (state.Step) that chose the spawn and the spawn it chose. Cleared
         // when a step opens. Without it the row walks back to the guide point as soon as the bot leaves its arrival
-        // radius, and the two walks alternate tick by tick at the radius' edge.
+        // radius, and the two walks alternate tick by tick at the radius' edge. The spawn
+        // holds only for the entry it was chosen for: a row with several entries walks to another one once the
+        // first entry's objective is done.
         uint32 KillSpawnWaitStep = UINT32_MAX;
+        uint32 KillSpawnWaitEntry = 0;          // the creature entry whose spawn it is
         float KillSpawnWaitX = 0.0f;
         float KillSpawnWaitY = 0.0f;
         float KillSpawnWaitZ = 0.0f;
