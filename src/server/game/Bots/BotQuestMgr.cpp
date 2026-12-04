@@ -2519,7 +2519,7 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
 
     // A bound row is done by its step's complete condition (or a finished quest) and
     // by nothing else; the whole group is stepped past at once.
-    if (step.Bound && IsBoundStepDone(bot, step))
+    if (step.Bound && IsBoundStepDone(bot, step) && !IsBoardingVehicleLeg(bot, state, step))
     {
         AdvancePastBoundGroup(bot, state);
         return;
@@ -3617,6 +3617,11 @@ uint32 BotQuestMgr::SkipSatisfiedSteps(Player* bot, State& state, uint32 maxStep
 
         if (!satisfied)
             break;                              // the live frontier: stop here
+        // An `|invehicle` leg whose ride click just credited its row (Empowered Dragonhawk 237221's click is the
+        // "Mount" objective's kill credit) is held until the seat its click summoned joins (VehicleJoinEvent, next update):
+        // DriveVehicleLeg then records the seat and hands the controlled vehicle to the following rows.
+        if (IsBoardingVehicleLeg(bot, state, step))
+            break;
         // A `|walk` row is walked through, not skipped, while a row after it still needs doing.
         // Except a walk out of a building for a bot already out of it (PassWalkOutRow).
         if (step.ForceWalk && ForceWalkLeadsIn(bot, state, state.Step, questId) && !PassWalkOutRow(bot, state, state.Step))
@@ -4487,6 +4492,14 @@ void BotQuestMgr::AdvancePastQuest(Player* bot, State& state, uint32 questId, ch
 
         Advance(bot, state);
     }
+}
+
+bool BotQuestMgr::IsBoardingVehicleLeg(Player* bot, State const& state, BotGuideStep const& step) const
+{
+    constexpr uint32 BOT_RIDE_SEAT_JOIN_MS = 3000;
+    return step.InVehicle && !bot->GetVehicleBase() && state.RideClickMs && state.RideClickRoute == state.Route
+        && state.Route && state.Step < state.Route->Steps.size() && &state.Route->Steps[state.Step] == &step
+        && state.RideClickStep == state.Step && getMSTimeDiff(state.RideClickMs, getMSTime()) < BOT_RIDE_SEAT_JOIN_MS;
 }
 
 void BotQuestMgr::Advance(Player* bot, State& state)

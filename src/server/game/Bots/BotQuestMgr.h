@@ -2045,6 +2045,9 @@ private:
     /// carry that spell, for a `use` row whose ability is that vehicle's bar (Horseman's Call 52362 on the Acherus
     /// Deathcharger 28782): the search reaches BOT_CREATURE_SEARCH_RANGE and the seat does not advance the row.
     bool DriveVehicleLeg(Player* bot, State& state, BotGuideStep const& step, uint32 carrySpell = 0);
+    /// \a step is the current `|invehicle` leg and its ride click was sent within the last moments with the bot not
+    /// seated yet: the seat the click summoned joins on a following update, so the leg is not done.
+    bool IsBoardingVehicleLeg(Player* bot, State const& state, BotGuideStep const& step) const;
     /// A step of the incomplete quest \a questId found nothing to act on: a starter or ender of the quest
     /// whose SmartAI acts on a gossip option the quest's own conditions offer (and the bot meets) is walked to and the
     /// option picked, once per step attempt. True while it holds the tick (walking, or the option just picked).
