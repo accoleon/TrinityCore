@@ -117,6 +117,8 @@ log "\[3455 t=[0-9.]+s\] Clotting Venom \(261679\) rises from the Fountains of U
 log "\[3455 t=[0-9.]+s\] Clotting Venom \(259408\) casts 1291530 Sanguineous Fortitude" >= 2
 log "\[3455 t=[0-9.]+s\] Clotting Venom \(261679\) casts 1280189 Malignant Burst" >= 2
 log "\[3455 t=[0-9.]+s\] Burning Venom \(260905\) casts 1285979 Caustic Surge on none - Burning Venom dies" >= 4
+log "\[3455 t=[0-9.]+s\] Burning Venom \(260905\) dies" >= 4
+log "Vashnik \(259181\) dies, [0-9]+ summon\(s\) despawned" == 1
 log "encounter 3 \(DungeonEncounter 3455\) IN_PROGRESS -> DONE" == 1
 log "Vashnik \(259181\) corpse loot for" >= 1
 

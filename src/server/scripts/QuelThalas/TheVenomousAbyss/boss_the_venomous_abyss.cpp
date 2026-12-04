@@ -249,6 +249,22 @@ struct VenomousAbyssBossAI : public BossAI
         }
     }
 
+    // A wipe resets the whole encounter: the partners still fighting evade with this creature.
+    void EnterEvadeMode(EvadeReason why) override
+    {
+        BossAI::EnterEvadeMode(why);
+
+        for (VenomousAbyssBoss const& boss : VenomousAbyssBosses)
+        {
+            if (boss.BossId != BossId() || boss.Entry == me->GetEntry())
+                continue;
+
+            Creature* partner = instance->GetCreature(boss.Slot);
+            if (partner && partner->IsAlive() && partner->IsEngaged() && !partner->IsInEvadeMode() && partner->IsAIEnabled())
+                partner->AI()->EnterEvadeMode(why);
+        }
+    }
+
     // The corpse loot each player of the map holds for this creature (generated before JustDied runs).
     void LogCorpseLoot() const
     {
@@ -1494,12 +1510,13 @@ struct npc_vashnik_venom : public ScriptedAI
         if (me->GetEntry() != NPC_CLOTTING_VENOM_LARGE || _burst || !me->HealthBelowPctDamaged(50, damage))
             return;
         _burst = true;
-        LogAbility(me, DATA_VASHNIK, SPELL_MALIGNANT_BURST, nullptr, Trinity::StringFormat("at {:.1f}% health", me->GetHealthPct()));
+        LogAbility(me, DATA_VASHNIK, SPELL_MALIGNANT_BURST, nullptr, "falls below 50% health");
         me->CastSpell(me, SPELL_MALIGNANT_BURST, CastSpellExtraArgs(TRIGGERED_IGNORE_POWER_COST));
     }
 
     void JustDied(Unit* /*killer*/) override
     {
+        LogEncounter(me, DATA_VASHNIK, Trinity::StringFormat("{} ({}) dies", me->GetName(), me->GetEntry()));
         if (me->GetEntry() != NPC_BURNING_VENOM)
             return;
         LogAbility(me, DATA_VASHNIK, SPELL_CAUSTIC_SURGE, nullptr, "Burning Venom dies");

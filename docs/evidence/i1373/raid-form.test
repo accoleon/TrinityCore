@@ -18,3 +18,4 @@ type /run SetRaidDifficultyID(14)
 key Return
 sleep 1
 expect "eval return GetNumGroupMembers(), IsInRaid(), GetRaidDifficultyID()" "$.results[0]" == 11
+expect "eval return GetNumGroupMembers(), IsInRaid(), GetRaidDifficultyID()" "$.results[2]" == 14

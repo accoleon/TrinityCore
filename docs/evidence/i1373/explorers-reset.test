@@ -1,0 +1,43 @@
+# Reset a Lost Explorers pull that lost its encounter: every explorer still in combat evades (.npc evade), the raid
+# is revived, so the next explorers-pull.test starts the encounter from NOT_STARTED in the same instance.
+key Escape
+sleep 1
+type /target First Mate Nama
+sleep 1
+key Return
+sleep 1
+type /s .npc evade
+sleep 1
+key Return
+sleep 1
+key Escape
+sleep 1
+type /target Trader Gebbo
+sleep 1
+key Return
+sleep 1
+type /s .npc evade
+sleep 1
+key Return
+sleep 1
+key Escape
+sleep 1
+type /target Scrollsage Iku
+sleep 1
+key Return
+sleep 1
+type /s .npc evade
+sleep 1
+key Return
+sleep 1
+console revive Agdem
+console revive Sarsam
+console revive Halsey
+console revive Fanley
+console revive Kevyn
+console revive Jayson
+console revive Hrwarr
+console revive Kozal
+console revive Vpdkrune
+console revive Vpdkrunf
+sleep 15
