@@ -1020,9 +1020,21 @@ bool BotQuestMgr::DriveControlledVehicle(Player* bot, State& state, BotGuideStep
     Unit* const vehicle = bot->GetVehicleBase();
     uint32 const rideQuest = step.QuestId ? step.QuestId : state.CurrentQuest;
 
-    // The weapon memory ends with the seat.
+    // The weapon memory ends with the seat. A seat the bot did not leave itself is reported with what became of the
+    // vehicle (killed, despawned, or still there).
     if (!state.WeaponVehicle.IsEmpty() && (!vehicle || vehicle->GetGUID() != state.WeaponVehicle))
+    {
+        if (!state.SelfLeftVehicle)
+        {
+            Creature const* const lost = ObjectAccessor::GetCreature(*bot, state.WeaponVehicle);
+            InteractEv("ride", bot, state, lost ? lost->GetEntry() : 0, state.WeaponVehicle, rideQuest, "lost")
+                .Bool("found", lost != nullptr).Bool("alive", lost && lost->IsAlive())
+                .Real("hp_pct", lost ? lost->GetHealthPct() : 0.0f).UInt("vehicle_level", lost ? lost->GetLevel() : 0)
+                .UInt("vehicle_max_hp", lost ? lost->GetMaxHealth() : 0).UInt("attackers", lost ? uint32(lost->getAttackers().size()) : 0)
+                .Emit();
+        }
         state.WeaponVehicle.Clear();
+    }
 
     // A carried ride has ended (the script set the bot down): one event with where it landed.
     if (!state.CarriedRideSeat.IsEmpty() && (!vehicle || vehicle->GetGUID() != state.CarriedRideSeat))
