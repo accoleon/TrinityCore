@@ -1,0 +1,20 @@
+12:50:50	quest	accepted	{"step":441,"quest":68797,"quest_level":14,"from":"npc","entry":193359,"giver_guid":"Creature-0-1-2444-0-193359-0000000066"}
+12:50:50	quest	accepted	{"step":442,"quest":68798,"quest_level":14,"from":"npc","entry":193359,"giver_guid":"Creature-0-1-2444-0-193359-0000000066"}
+12:50:52	quest	given_up	{"step":439,"quest":28762,"reason":"no step of the current route names it, so the slot is dead weight (the log held 3 of 35 slots); swept on the bot's own clock (0 credited objective(s), 1 such quests: Bot.Questing.AbandonUnwantedQuests)","then":"abandoned"}
+12:51:01	interact	talk	{"step":443,"entry":193364,"guid":"Creature-0-1-2444-0-193364-0000000029","quest":68798,"result":"credited","kind":"talked_to","total_from":0,"total_to":1}
+12:51:01	quest	objective	{"step":443,"quest":68798,"objective":429421,"objective_type":3,"object":193364,"from":0,"to":1,"required":1}
+12:51:11	quest	mechanic_skip	{"step":445,"quest":68798,"kind":"credit","objective":431836,"objective_type":14,"criteria_tree":139844,"from":0,"to":1,"required":1,"row":"talk","missing_credit":"objective 431836 (criteria tree 139844) needs criteria 56161 (earn achievement 16668, which has no criteria tree), which nothing server-side delivers"}
+12:51:11	quest	objective	{"step":445,"quest":68798,"objective":431836,"objective_type":14,"object":139844,"from":0,"to":1,"required":1}
+12:51:22	interact	talk	{"step":446,"entry":193364,"guid":"Creature-0-1-2444-0-193364-0000000029","quest":68798,"result":"interacted","kind":"bound_step"}
+12:51:22	quest	objective	{"step":446,"quest":68798,"objective":431754,"objective_type":0,"object":193364,"from":0,"to":1,"required":1}
+12:51:32	interact	talk	{"step":447,"entry":190839,"guid":"Creature-0-1-2444-0-190839-0000000020","quest":68797,"result":"credited","kind":"talked_to","total_from":0,"total_to":1}
+12:51:32	quest	objective	{"step":447,"quest":68797,"objective":429398,"objective_type":3,"object":190839,"from":0,"to":1,"required":1}
+12:52:20	quest	mechanic_skip	{"step":448,"quest":68797,"kind":"credit","objective":429399,"objective_type":0,"creature":193369,"from":0,"to":1,"required":1,"row":"use","missing_credit":"objective 429399 (creature 193369) has no spawn anywhere, no creature_template names 193369 in KillCredit1/KillCredit2 and no smart_scripts action 33 credits it; kill-credit effect of spell 393376 names it"}
+12:52:21	quest	objective	{"step":449,"quest":68797,"objective":429399,"objective_type":0,"object":193369,"from":0,"to":1,"required":1}
+12:52:28	interact	talk	{"step":449,"entry":193411,"guid":"Creature-0-1-2444-0-193411-0000000055","quest":68798,"result":"credited","kind":"talked_to","total_from":3,"total_to":4}
+12:52:28	quest	objective	{"step":449,"quest":68798,"objective":429422,"objective_type":3,"object":193411,"from":0,"to":1,"required":1}
+12:52:59	quest	turned_in	{"step":454,"quest":68797,"quest_level":14,"to":"npc","entry":193359,"xp":250,"reward_item":0}
+12:52:59	quest	mechanic_skip	{"step":455,"quest":68798,"kind":"credit","objective":431837,"objective_type":14,"criteria_tree":139846,"from":0,"to":1,"required":1,"row":"turnin","missing_credit":"objective 431837 (criteria tree 139846) needs criteria 56162 (gain aura 377920, a trait node's spell learned in the client's trait UI), which nothing server-side delivers"}
+12:52:59	quest	objective	{"step":455,"quest":68798,"objective":431837,"objective_type":14,"object":139846,"from":0,"to":1,"required":1}
+12:52:59	quest	turned_in	{"step":455,"quest":68798,"quest_level":14,"to":"npc","entry":193359,"xp":975,"reward_item":0}
+12:53:00	quest	accepted	{"step":456,"quest":68799,"quest_level":14,"from":"npc","entry":193359,"giver_guid":"Creature-0-1-2444-0-193359-0000000066"}
