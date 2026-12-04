@@ -237,7 +237,7 @@ void ChallengeModeRun::SpawnVoidPulsars()
         pulsar->SetDisableGravity(true);
         Unit* caster = xalatath ? static_cast<Unit*>(xalatath) : static_cast<Unit*>(player);
         caster->AddAura(SPELL_VOID_PULSAR_ORBIT, player);
-        _voidPulsars.push_back({ pulsar->GetGUID(), player->GetGUID(), now + VOID_PULSAR_LIFETIME_MS, angle });
+        _voidPulsars.push_back({ pulsar->GetGUID(), player->GetGUID(), now + VOID_PULSAR_LIFETIME_MS, angle, false });
 
         TC_LOG_INFO("server.mythicplus", "Mythic+: Void Pulsar {} summoned for {} in keystone {} +{} (instance {}): Void Pulsar {} on {}: {}, releases in {} s",
             pulsar->GetGUID().ToString(), player->GetName(), _challengeMode->ID, _level, _map->GetInstanceId(), SPELL_VOID_PULSAR_ORBIT, player->GetName(),
@@ -274,13 +274,26 @@ void ChallengeModeRun::UpdateVoidPulsars(uint32 diff)
             continue;
         }
 
+        // only another player intercepts a pulsar: its owner's contact does not remove it
         Player* soaker = nullptr;
+        bool ownerTouches = false;
         _map->DoOnPlayers([&](Player* player)
         {
-            if (!soaker && player->IsAlive() && !player->IsGameMaster() && player->GetExactDist2d(pulsarCreature) <= VOID_PULSAR_CONTACT_RADIUS
-                && std::abs(player->GetPositionZ() - pulsarCreature->GetPositionZ()) <= 5.0f)
+            if (soaker || !player->IsAlive() || player->IsGameMaster() || player->GetExactDist2d(pulsarCreature) > VOID_PULSAR_CONTACT_RADIUS
+                || std::abs(player->GetPositionZ() - pulsarCreature->GetPositionZ()) > 5.0f)
+                return;
+            if (player->GetGUID() == pulsar.Owner)
+                ownerTouches = true;
+            else
                 soaker = player;
         });
+
+        if (ownerTouches && !soaker && !pulsar.OwnerTouchLogged)
+        {
+            pulsar.OwnerTouchLogged = true;
+            TC_LOG_INFO("server.mythicplus", "Mythic+: Void Pulsar {} touched by its owner {} in instance {}: not removed (only another player intercepts it)",
+                pulsar.Pulsar.ToString(), owner->GetName(), _map->GetInstanceId());
+        }
 
         if (soaker)
         {
@@ -355,6 +368,15 @@ void ChallengeModeRun::ReleaseVoidPulsar(VoidPulsar const& pulsar, Creature* pul
         fmt::format("{}", fmt::join(gifted, ", ")));
 
     pulsarCreature->DespawnOrUnsummon();
+}
+
+Creature* ChallengeModeRun::FindVoidPulsar(Player* player, bool own) const
+{
+    for (VoidPulsar const& pulsar : _voidPulsars)
+        if ((pulsar.Owner == player->GetGUID()) == own)
+            if (Creature* pulsarCreature = _map->GetCreature(pulsar.Pulsar))
+                return pulsarCreature;
+    return nullptr;
 }
 
 void ChallengeModeRun::DespawnVoidPulsars()

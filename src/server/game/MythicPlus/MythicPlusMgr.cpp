@@ -58,11 +58,11 @@ void MythicPlusMgr::Initialize()
     _alternatingAffixes = { };
     _finalAffix = 0;
 
-    std::vector<uint32> levels = ParseList<uint32>(sConfigMgr->GetStringDefault("MythicPlus.AffixLevels", "4 7 10 12"));
+    std::vector<uint32> levels = ParseList<uint32>(sConfigMgr->GetStringDefault("MythicPlus.AffixLevels", "5 7 10 12"));
     if (levels.size() == MAX_KEYSTONE_AFFIXES)
         std::copy(levels.begin(), levels.end(), _affixLevels.begin());
     else
-        TC_LOG_ERROR("server.loading", "MythicPlus.AffixLevels needs {} keystone levels, using 4 7 10 12", MAX_KEYSTONE_AFFIXES);
+        TC_LOG_ERROR("server.loading", "MythicPlus.AffixLevels needs {} keystone levels, using 5 7 10 12", MAX_KEYSTONE_AFFIXES);
 
     _affixOverride = { };
     std::vector<int32> affixOverride = ParseList<int32>(sConfigMgr->GetStringDefault("MythicPlus.Affixes", ""));

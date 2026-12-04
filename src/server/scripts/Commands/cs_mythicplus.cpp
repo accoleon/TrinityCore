@@ -38,6 +38,7 @@
 #include "ItemDefines.h"
 #include "MythicPlusMgr.h"
 #include "Player.h"
+#include "TemporarySummon.h"
 #include "StringFormat.h"
 #include <fmt/ranges.h>
 
@@ -76,6 +77,7 @@ public:
             { "probecomplete", HandleMythicPlusProbeCompleteCommand, rbac::RBAC_PERM_COMMAND_MYTHICPLUS, Console::Yes },
             { "seasonbest", HandleMythicPlusSeasonBestCommand, rbac::RBAC_PERM_COMMAND_MYTHICPLUS, Console::Yes },
             { "resilience", HandleMythicPlusResilienceCommand, rbac::RBAC_PERM_COMMAND_MYTHICPLUS, Console::Yes },
+            { "pulsar", HandleMythicPlusPulsarCommand, rbac::RBAC_PERM_COMMAND_MYTHICPLUS, Console::Yes },
         };
         static ChatCommandTable commandTable =
         {
@@ -407,6 +409,35 @@ public:
         handler->SendSysMessage(Trinity::StringFormat("Mythic+ resilience: {} resilient keystone level +{} (applies to a failed keystone of +{} or higher), keystone {}",
             player->GetName(), ChallengeModeRun::GetResilientLevel(player->GetGUID().GetCounter()), KEYSTONE_RESILIENCE_MIN_LEVEL,
             keystone ? Trinity::StringFormat("{} +{}", keystone->GetModifier(ITEM_MODIFIER_CHALLENGE_MAP_CHALLENGE_MODE_ID), keystone->GetModifier(ITEM_MODIFIER_CHALLENGE_KEYSTONE_LEVEL)) : std::string("none")));
+        return true;
+    }
+
+    // .mythicplus pulsar own|other [player]: teleports the player onto its own Void Pulsar or onto another player's
+    // (GM staging of a contact; the pulsar mechanic itself decides what the contact does)
+    static bool HandleMythicPlusPulsarCommand(ChatHandler* handler, std::string_view which, Optional<PlayerIdentifier> target)
+    {
+        Player* player = ResolvePlayer(handler, target);
+        if (!player)
+            return false;
+
+        ChallengeModeRun* run = ResolveRun(handler, player);
+        if (!run)
+            return false;
+
+        bool own = which == "own";
+        Creature* pulsar = run->FindVoidPulsar(player, own);
+        if (!pulsar)
+        {
+            handler->SendSysMessage(Trinity::StringFormat("No {} Void Pulsar for {}.", own ? "own" : "other player's", player->GetName()));
+            handler->SetSentErrorMessage(true);
+            return false;
+        }
+
+        Position pos = pulsar->GetPosition();
+        pos.SetOrientation(player->GetOrientation());
+        player->NearTeleportTo(pos);
+        handler->SendSysMessage(Trinity::StringFormat("Mythic+ pulsar: {} teleported onto {} Void Pulsar {} ({} owner {})", player->GetName(), own ? "its own" : "another player's",
+            pulsar->GetGUID().ToString(), own ? "" : "summoner", pulsar->GetOwnerGUID().IsEmpty() ? (pulsar->ToTempSummon() ? pulsar->ToTempSummon()->GetSummonerGUID().ToString() : std::string("?")) : pulsar->GetOwnerGUID().ToString()));
         return true;
     }
 

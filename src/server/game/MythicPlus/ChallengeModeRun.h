@@ -106,6 +106,8 @@ public:
     // the lowest of the character's best in-time keystone levels over every season pool dungeon this season (0 when a pool
     // dungeon has no in-time run): the level its keystones keep after a failed run of KEYSTONE_RESILIENCE_MIN_LEVEL or higher
     static uint32 GetResilientLevel(ObjectGuid::LowType guid);
+    // the player's own Void Pulsar (own) or the first Void Pulsar of another player (GM staging of a contact)
+    Creature* FindVoidPulsar(Player* player, bool own) const;
 
 private:
     struct VoidPulsar
@@ -114,6 +116,7 @@ private:
         ObjectGuid Owner;
         uint32 ExpireMs;    // GameTime::GetGameTimeMS() when the pulsar releases its energy to the creatures
         float Angle;
+        bool OwnerTouchLogged;
     };
 
     void BeginTimer();
