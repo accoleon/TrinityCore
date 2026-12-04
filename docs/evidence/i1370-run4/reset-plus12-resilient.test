@@ -1,0 +1,10 @@
+# Task 4, reset path with resilience: Rayna's in-time +12 rows from .mythicplus seasonbest 12 (overtime-plus12-resilient.test,
+# an earlier boot; the rows are in the characters DB) give resilient level +12, so resetting the +12 run of
+# run-plus12-party.test keeps the keystone at +12.
+console '.mythicplus resilience Rayna'
+type /run C_ChallengeMode.Reset()
+console '.mythicplus resilience Rayna'
+assert-log 'reset keystone 249 \+12 in instance' >= 1
+assert-log 'Rayna.s resilient keystone level is \+12 \(8 pool dungeons\): keystone \+12 kept by Resilient Keystones -> \+12 \(reset\)' >= 1
+assert-log 'Rayna.s keystone 249 \+12 -> 249 \+12 \(reset\)' >= 1
+expect 'eval return {k=C_MythicPlus.GetOwnedKeystoneLevel(),m=C_MythicPlus.GetOwnedKeystoneChallengeMapID()}' 'results[0].k' == 12

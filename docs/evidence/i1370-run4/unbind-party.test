@@ -1,0 +1,20 @@
+# Staging repair: a mistaken GM boss-state step completed the four encounters of a difficulty-23 Kings' Rest instance, which
+# saved the party to it (Mythic lock with completed encounters), so ResetInstances could not give a fresh instance and the
+# Font refused the start. Rayna and the four bots leave, and Rayna removes each one's Kings' Rest lock with .instance unbind.
+console '.bots teleport Sarsam -1601 1000 9 1642'
+console '.bots teleport Vpdkrunf -1601 1000 9 1642'
+console '.bots teleport Vpdkrune -1601 1000 9 1642'
+console '.bots teleport Agdem -1601 1000 9 1642'
+type .go xyz -1601 1000 9 1642
+expect 'eval return {select(3,GetInstanceInfo())}' '$ok' == 1
+type /target Sarsam
+type .instance unbind 1762
+type /target Vpdkrunf
+type .instance unbind 1762
+type /target Vpdkrune
+type .instance unbind 1762
+type /target Agdem
+type .instance unbind 1762
+type /cleartarget
+type .instance unbind 1762
+expect 'eval ResetInstances() return {select(3,GetInstanceInfo())}' '$ok' == 1
