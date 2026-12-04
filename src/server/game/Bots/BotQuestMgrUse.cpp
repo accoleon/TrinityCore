@@ -3283,8 +3283,9 @@ void BotQuestMgr::DoUse(Player* bot, State& state, BotGuideStep const& step)
         && GetItemSourceCreatures(guideItemId).empty() && GetItemSourceGameObjects(guideItemId).empty()
         && !UncreditableObjectives(bot, questId).empty())
     {
-        std::string const detail = "item " + std::to_string(guideItemId) + " is not in the bags and no creature or gameobject"
-            " loots it; " + DescribeUndeliverableObjectives(bot, questId);
+        std::string detail = "item " + std::to_string(guideItemId) + " is not in the bags and no creature or gameobject loots it";
+        for (QuestObjective const* objective : UncreditableObjectives(bot, questId))
+            detail += "; " + DescribeUndeliverableObjective(objective->ID, uint32(objective->ObjectID));
         GuideEv("quest", PROBLEM_MECHANIC_SKIP, bot, state).UInt("quest", questId).Str("kind", "item").UInt("item", guideItemId)
             .Str("missing_credit", detail).Emit();
         RecordProblem(bot, state, questId, PROBLEM_MECHANIC_SKIP, "use row passed: " + detail);

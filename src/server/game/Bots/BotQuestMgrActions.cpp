@@ -6444,6 +6444,27 @@ void BotQuestMgr::DoHint(Player* bot, State& state, BotGuideStep const& step)
         }
     }
 
+    // An open required objective nothing in the world data credits (no spawn, no KillCredit1/KillCredit2, no
+    // SmartAI credit: a client-side course such as skyriding rings) is credited at the point the guide names for it;
+    // a point no walk path reaches is where the mechanic lands a player, and the bot is set down there.
+    if (step.Action == BotGuideAction::Objective && step.QuestId && step.HasCoordinate()
+        && !UncreditableObjectives(bot, step.QuestId).empty())
+    {
+        float x = 0.0f, y = 0.0f, z = 0.0f;
+        if (sBotGuideMgr->ResolveCoordinate(bot, step, x, y, z))
+        {
+            bool const setDown = state.GlideStep == state.Step && state.GlideRoute == state.Route;
+            if (setDown || WithinStepArriveRadius(bot, step, x, y, z)
+                || (bot->GetDistance(x, y, z) <= BOT_ARRIVE_RANGE && !BotTravelMgr::InAir(bot)))
+            {
+                if (MechanicSkipObjectives(bot, state, step))
+                    return;
+            }
+            else if (MechanicSkipGlideToRow(bot, state, step, x, y, z))
+                return;
+        }
+    }
+
     // The interaction credit for the preceding `talk`
     // leg (`state.LastInteractNpcId`) is the bound `talk` row's own (DoBoundTalk): the
     // compiler binds that talk line to its step's `|q` objective and emits no objective row.
@@ -6893,11 +6914,6 @@ void BotQuestMgr::DoHint(Player* bot, State& state, BotGuideStep const& step)
             if (!step.QuestId || !AwaitsQuestCompletionEvent(bot, step.QuestId))
                 DiagStep(bot, state, "objective hint reached, nothing left to credit");
         }
-
-        // An open required objective nothing in the world data credits (no spawn, no KillCredit1/KillCredit2, no
-        // SmartAI credit: a client-side course such as skyriding rings) is credited at the point the guide names for it.
-        if (atPoint && MechanicSkipObjectives(bot, state, step))
-            return;
 
         // An extra action button (an OVERRIDE_SPELLS aura the point gives) whose spell credits an open
         // objective of the step's quest is pressed here, and the step waits while what it started runs.
@@ -7961,13 +7977,50 @@ namespace
     /// router's own trip goes on as before).
     bool GlideWalkReaches(Player* bot, float x, float y, float z, std::string& why)
     {
-        PathGenerator path(bot);
-        path.CalculatePath(x, y, z, false);
-        PathGenerator::LongPathResult const r = path.SearchLongPath(
-            G3D::Vector3(bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ()), G3D::Vector3(x, y, z),
-            GLIDE_PATH_NODES, GLIDE_PATH_POLYS);
-        why = Trinity::StringFormat("path search ran {} ok {} reached {} off_island {} searched {} fail {}", r.Ran, r.Ok,
-            r.Reached, r.OffIsland(), r.Searched, r.Fail ? r.Fail : "none");
+        auto const search = [&]()
+        {
+            PathGenerator path(bot);
+            return path.SearchLongPath(G3D::Vector3(bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ()),
+                G3D::Vector3(x, y, z), GLIDE_PATH_NODES, GLIDE_PATH_POLYS);
+        };
+        PathGenerator::LongPathResult r = search();
+        // A search that ran into tiles the navmesh does not hold yet loads their grids (the mmap tile comes with the
+        // grid) and runs once more, as the trip's island test does; an edge toward a loaded grid with no tile is a real edge.
+        uint32 grids = 0;
+        if (r.Ran && !r.Reached && r.UnloadedEdges && bot->IsInWorld())
+        {
+            constexpr uint32 GLIDE_RELOAD_MAX_GRIDS = 8;
+            Map* map = bot->GetMap();
+            for (PathGenerator::LongPathResult::UnloadedTile const& t : r.UnloadedTiles)
+                if (grids < GLIDE_RELOAD_MAX_GRIDS && !map->IsGridLoaded(t.X, t.Y))
+                {
+                    map->LoadGrid(t.X, t.Y);
+                    ++grids;
+                }
+            r = search();
+            uint32 left = r.UnloadedEdges;
+            for (PathGenerator::LongPathResult::UnloadedTile const& t : r.UnloadedTiles)
+                if (map->IsGridLoaded(t.X, t.Y))
+                    left -= std::min(left, t.Edges);
+            r.UnloadedEdges = left;
+        }
+        why = Trinity::StringFormat("path search ran {} ok {} reached {} off_island {} searched {} out_of_nodes {} unloaded_edges {}"
+            " grids_loaded {} fail {}", r.Ran, r.Ok, r.Reached, r.OffIsland(), r.Searched, r.OutOfNodes, r.UnloadedEdges, grids,
+            r.Fail ? r.Fail : "none");
+        // A near point the corridor search reaches can still be one the mover cannot: a pillar top joined to its foot by
+        // polygons too steep to walk. Within the production path's reach its own path has to end at the point.
+        constexpr float GLIDE_NEAR_YD = 100.0f;
+        constexpr float GLIDE_PATH_END_YD = 5.0f;
+        if (r.Reached && bot->GetExactDist2d(x, y) <= GLIDE_NEAR_YD)
+        {
+            PathGenerator near(bot);
+            near.CalculatePath(x, y, z, false);
+            G3D::Vector3 const& end = near.GetActualEndPosition();
+            float const endYd = std::sqrt((end.x - x) * (end.x - x) + (end.y - y) * (end.y - y) + (end.z - z) * (end.z - z));
+            why += Trinity::StringFormat("; near path type {} end {:.1f} yd from the point", uint32(near.GetPathType()), endYd);
+            if ((near.GetPathType() & (PATHFIND_NOPATH | PATHFIND_INCOMPLETE)) || endYd > GLIDE_PATH_END_YD)
+                return false;
+        }
         if (r.Reached)
             return true;
         // No polygon near either end (a pillar top the navmesh does not cover) is no walk either.
@@ -8045,11 +8098,14 @@ bool BotQuestMgr::MechanicSkipObjectives(Player* bot, State& state, BotGuideStep
     if (GlideWalkReaches(bot, nearest->X, nearest->Y, nearest->Z, why))
         return true;
 
+    if (!state.GlideQuest)
+    {
+        state.GlideMap = bot->GetMapId();
+        state.GlideX = bot->GetPositionX();
+        state.GlideY = bot->GetPositionY();
+        state.GlideZ = bot->GetPositionZ();
+    }
     state.GlideQuest = step.QuestId;
-    state.GlideMap = bot->GetMapId();
-    state.GlideX = bot->GetPositionX();
-    state.GlideY = bot->GetPositionY();
-    state.GlideZ = bot->GetPositionZ();
     GuideEv("quest", PROBLEM_MECHANIC_SKIP, bot, state).UInt("quest", step.QuestId).Str("kind", "glide").UInt("ender", ender)
         .Real("from_x", state.GlideX).Real("from_y", state.GlideY).Real("from_z", state.GlideZ)
         .Real("to_x", nearest->X).Real("to_y", nearest->Y).Real("to_z", nearest->Z)
@@ -8057,6 +8113,55 @@ bool BotQuestMgr::MechanicSkipObjectives(Player* bot, State& state, BotGuideStep
     if (bot->isMoving())
         bot->StopMoving();
     bot->NearTeleportTo(nearest->X, nearest->Y, nearest->Z, bot->GetOrientation());
+    return true;
+}
+
+bool BotQuestMgr::MechanicSkipGlideToRow(Player* bot, State& state, BotGuideStep const& step, float x, float y, float z)
+{
+    if (!step.QuestId || !state.Route || step.Action != BotGuideAction::Objective || step.ObjectiveIndex < 1
+        || bot->IsBeingTeleported() || bot->IsInCombat())
+        return false;
+    std::vector<QuestObjective const*> const open = UncreditableObjectives(bot, step.QuestId);
+    QuestObjective const* own = GetGuideQuestObjective(sObjectMgr->GetQuestTemplate(step.QuestId), step.ObjectiveIndex);
+    if (!own || std::ranges::find(open, own) == open.end())
+        return false;
+    std::string why;
+    if (GlideWalkReaches(bot, x, y, z, why))
+        return false;
+
+    // The quest's ender standing at the point is where the mechanic sets a player down (a pillar top over the
+    // point's ground).
+    constexpr float ENDER_AT_POINT_YD = 50.0f;
+    float toX = x, toY = y, toZ = z;
+    uint32 const ender = sBotGuideMgr->GetQuestEnder(step.QuestId);
+    if (ender)
+        for (BotCreatureSpawnPoint const& point : GetCreatureSpawnPoints(ender))
+            if (point.Map == bot->GetMapId() && std::hypot(point.X - x, point.Y - y) <= ENDER_AT_POINT_YD)
+            {
+                toX = point.X;
+                toY = point.Y;
+                toZ = point.Z;
+                break;
+            }
+
+    if (!state.GlideQuest)
+    {
+        state.GlideMap = bot->GetMapId();
+        state.GlideX = bot->GetPositionX();
+        state.GlideY = bot->GetPositionY();
+        state.GlideZ = bot->GetPositionZ();
+    }
+    state.GlideQuest = step.QuestId;
+    state.GlideStep = state.Step;
+    state.GlideRoute = state.Route;
+    GuideEv("quest", PROBLEM_MECHANIC_SKIP, bot, state).UInt("quest", step.QuestId).Str("kind", "glide_to_point")
+        .UInt("objective", own->ID).UInt("creature", uint32(own->ObjectID)).UInt("ender", ender)
+        .Real("from_x", bot->GetPositionX()).Real("from_y", bot->GetPositionY()).Real("from_z", bot->GetPositionZ())
+        .Real("to_x", toX).Real("to_y", toY).Real("to_z", toZ).Real("yd", bot->GetExactDist(toX, toY, toZ)).Str("walk", why)
+        .Str("missing_credit", DescribeUndeliverableObjective(own->ID, uint32(own->ObjectID))).Emit();
+    if (bot->isMoving())
+        bot->StopMoving();
+    bot->NearTeleportTo(toX, toY, toZ, bot->GetOrientation());
     return true;
 }
 
@@ -8072,10 +8177,15 @@ bool BotQuestMgr::MechanicSkipReturn(Player* bot, State& state)
     if (!bot->IsQuestRewarded(state.GlideQuest) || bot->IsBeingTeleported() || bot->IsInCombat())
         return false;
 
+    // The cursor is still on a row of the glided quest (its turn-in): wait for the next quest's row.
+    BotGuideStep const& next = state.Route->Steps[state.Step];
+    if (next.QuestId == state.GlideQuest)
+        return false;
     uint32 const quest = state.GlideQuest;
     state.GlideQuest = 0;
+    state.GlideStep = UINT32_MAX;
     float x = 0.0f, y = 0.0f, z = 0.0f;
-    if (!sBotGuideMgr->ResolveCoordinate(bot, state.Route->Steps[state.Step], x, y, z))
+    if (!sBotGuideMgr->ResolveCoordinate(bot, next, x, y, z))
         return false;
     // The next step lies where the bot landed (the race's finish holds the next quests): no trip back.
     if (bot->GetExactDist2d(x, y) <= std::hypot(state.GlideX - x, state.GlideY - y))

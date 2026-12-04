@@ -552,6 +552,9 @@ private:
         // The mechanic skip's glide (MechanicSkipObjectives): the quest it carried the bot for and the point it left
         // from, so the bot is carried back once the quest is turned in and the next step is not walkable from where it landed.
         uint32 GlideQuest = 0;
+        // The objective row the glide set the bot down on (it counts as at the row's point), on GlideRoute.
+        uint32 GlideStep = UINT32_MAX;
+        BotGuideRoute const* GlideRoute = nullptr;
         uint32 GlideMap = 0;
         float GlideX = 0.0f, GlideY = 0.0f, GlideZ = 0.0f;
         // The scene item's use on this step (UseSceneItem): when it was used and how often.
@@ -1982,6 +1985,10 @@ private:
     /// Carries a bot the mechanic skip glided back to the glide's start once the quest is turned in and the
     /// current step's point is not walkable from where it stands. True when it teleported the bot.
     bool MechanicSkipReturn(Player* bot, State& state);
+    /// Sets the bot down at the point of an objective row whose own objective nothing credits when no walk path
+    /// reaches the point (the place a glide or a flight lands a player): beside the quest's ender when it stands
+    /// there, else on the row's point. True when it teleported the bot.
+    bool MechanicSkipGlideToRow(Player* bot, State& state, BotGuideStep const& step, float x, float y, float z);
     /// A bound `talk` row naming an NPC that no objective of its incomplete quest names (Zygor `talk Awakened
     /// Machinist |q 79202/1` + `Select "Let's spar!"`): the credit comes from what the NPC's SmartAI gossip option
     /// starts (a spar, an event), so open the gossip of the nearest idle, friendly NPC of that entry and pick the

@@ -4622,6 +4622,14 @@ void BotQuestMgr::StartStepTravel(Player* bot, State& state, BotGuideStep const&
     if (step.QuestId && bot->IsQuestRewarded(step.QuestId) && IsStepSatisfied(bot, step, step.QuestId))
         return;
 
+    // An objective row whose own objective nothing in the world data credits plans no trip: its action credits it at
+    // the point, walking there itself, or sets the bot down there when no walk path reaches it (MechanicSkipGlideToRow).
+    if (step.Action == BotGuideAction::Objective && step.QuestId && step.ObjectiveIndex >= 1)
+        if (QuestObjective const* own = GetGuideQuestObjective(sObjectMgr->GetQuestTemplate(step.QuestId), step.ObjectiveIndex))
+            if (std::vector<QuestObjective const*> const open = UncreditableObjectives(bot, step.QuestId);
+                std::ranges::find(open, own) != open.end())
+                return;
+
     // A seated bot plans no trip - the vehicle carries it. The Incense Burner's vision (42693) flies the
     // passenger 440 yd from the use step's point; the step's travel check opened a walk to the point from the seat, its
     // watchdog judged the held walk stuck and the island recovery ported the bot to the graveyard, out of the vision.
