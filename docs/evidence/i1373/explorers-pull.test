@@ -1,7 +1,10 @@
 # The Lost Explorers on Normal (difficulty 14): the GM character (god mode, timeline pull) and the ten staged bots of
 # the raid stand beside the explorers' camp (Nama 696.2, 468.6; Iku 696.4, 452.7; Gebbo 702.4, 452.7; z 451.684); the
-# GM character pulls Trader Gebbo with .damage 1 and the other two explorers join. The fight runs on its own after
-# that; explorers-kill.test finishes it.
+# GM character hits each explorer with .damage 1, so the god-mode GM character stays on every explorer's threat list
+# (the bots do not attack the explorers) and no explorer evades alone. The fight runs on its own after
+# that; explorers-kill.test finishes it. The bots land within
+# the explorers' aggro range, so the pull may come from them; the client harness does not answer in combat, so no
+# client state is read here; raid-form.test reads the raid difficulty.
 sleep 3
 key Escape
 sleep 1
@@ -9,8 +12,7 @@ type /s .go xyz -45.0 0.0 557.83 3004
 sleep 1
 key Return
 sleep 10
-expect "eval return GetRaidDifficultyID(), select(3, GetInstanceInfo())" "$.results[1]" == 14
-type /s .cheat god
+type /s .cheat god on
 sleep 1
 key Return
 sleep 1
@@ -29,7 +31,6 @@ console bots teleport Kozal 692 460 451.7 3004
 console bots teleport Vpdkrune 692 460 451.7 3004
 console bots teleport Vpdkrunf 692 460 451.7 3004
 sleep 3
-expect "eval local d=0 for i=1,GetNumGroupMembers() do if UnitIsDeadOrGhost('raid'..i) then d=d+1 end end return d" "$.results[0]" == 0
 key Escape
 sleep 1
 type /target Trader Gebbo
@@ -39,5 +40,26 @@ sleep 1
 type /s .damage 1
 sleep 1
 key Return
-sleep 5
+sleep 1
+key Escape
+sleep 1
+type /target First Mate Nama
+sleep 1
+key Return
+sleep 1
+type /s .damage 1
+sleep 1
+key Return
+sleep 1
+key Escape
+sleep 1
+type /target Scrollsage Iku
+sleep 1
+key Return
+sleep 1
+type /s .damage 1
+sleep 1
+key Return
+sleep 1
+sleep 3
 assert-log 'encounter 2 \(DungeonEncounter 3497\) NOT_STARTED -> IN_PROGRESS' >= 1
