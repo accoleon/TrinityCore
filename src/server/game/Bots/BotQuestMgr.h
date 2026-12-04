@@ -757,6 +757,10 @@ private:
         // When CreditStepQuestSmartGossip's last pick credited nothing at once (0 = none): the pick is not repeated
         // for BOT_STEP_GOSSIP_ANSWER_MS while what it started answers. Cleared by Advance.
         uint32 StepGossipAnswerMs = 0;
+        // CreditGossipSelectObjective: the creature whose gossip option the last pick chose. Its option can turn it
+        // hostile (a duel): the step fights it while it is, and picks again once it is friendly with no credit.
+        // Cleared by Advance.
+        ObjectGuid GossipSelectNpc;
 
         // A step-point gameobject use in flight: the objective
         // total before the use (-1 = none), the object's entry and the use time.
@@ -1118,6 +1122,12 @@ private:
         uint32 QuestWalkAwaySinceMs = 0;
         float QuestWalkAnchorX = 0.0f, QuestWalkAnchorY = 0.0f, QuestWalkAnchorZ = 0.0f;
         uint8 QuestWalkEvWatch = 0;     // the last watchdog state row (progress, held, no_progress_5s), as BotTravelTrip::EvWatch
+        // The quest walk's target before the current one, and the run of flips back to it within one step (A, B, A, ...):
+        // the count and when the run began (0 = none).
+        bool QuestWalkHasPrev = false;
+        float QuestWalkPrevX = 0.0f, QuestWalkPrevY = 0.0f, QuestWalkPrevZ = 0.0f;
+        uint32 QuestWalkFlips = 0;
+        uint32 QuestWalkFlipSinceMs = 0;
 
         // The routed trip (BotTravelMgr's executor runs it; BotTravelTrip names its fields). While it is
         // active it owns the movement and the step's own action must not run (a flight cannot be interrupted).
