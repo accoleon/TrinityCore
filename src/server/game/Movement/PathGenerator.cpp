@@ -2080,15 +2080,31 @@ PathGenerator::LongPathResult PathGenerator::SearchLongPath(G3D::Vector3 const& 
         // (appendPortals), which sags under the surface on a long portal edge whose far vertex lies lower: Den of Nalorakk's
         // bridge deck at (4237.63, -5546.67), crossing at 59.18 under the detail surface at 61.99 (deck collision 61.60). It
         // takes the detail surface of the polygon it enters (closestPointOnPoly: the detail mesh, its edges on the boundary)
-        // when that point keeps its (x, y) within CROSSING_DETAIL_2D_YD.
+        // when that point keeps its (x, y) within CROSSING_DETAIL_2D_YD. The lerp also rises over the surface (a slope
+        // north of Stormwind Keep at (-8343.53, 518.86): crossing at 106.68 over the detail surface at 103.30, terrain
+        // 102.27), and the polygon Detour names for a crossing need not touch it: then the polygon it leaves, else the
+        // polygon nearest the vertex within CROSSING_DETAIL_Z_YD above or below it, gives the detail surface.
         constexpr float CROSSING_DETAIL_2D_YD = 0.25f;
+        constexpr float CROSSING_DETAIL_Z_YD = 5.0f;
+        auto detailAt = [&](dtPolyRef ref, float* a)
+        {
+            float c[VERTEX_SIZE];
+            if (ref == INVALID_POLYREF || dtStatusFailed(query.closestPointOnPoly(ref, a, c, nullptr))
+                || dtVdist2DSqr(a, c) > CROSSING_DETAIL_2D_YD * CROSSING_DETAIL_2D_YD)
+                return false;
+            a[1] = c[1];
+            return true;
+        };
         for (int i = 1; i < nCross; ++i)
         {
             float* a = &cross[i * VERTEX_SIZE];
+            if (detailAt(crossPolys[i], a) || detailAt(crossPolys[i - 1], a))
+                continue;
+            float const box[VERTEX_SIZE] = { CROSSING_DETAIL_2D_YD, CROSSING_DETAIL_Z_YD, CROSSING_DETAIL_2D_YD };
+            dtPolyRef near = INVALID_POLYREF;
             float c[VERTEX_SIZE];
-            if (crossPolys[i] != INVALID_POLYREF && dtStatusSucceed(query.closestPointOnPoly(crossPolys[i], a, c, nullptr))
-                && dtVdist2DSqr(a, c) <= CROSSING_DETAIL_2D_YD * CROSSING_DETAIL_2D_YD)
-                a[1] = c[1];
+            if (dtStatusSucceed(query.findNearestPoly(a, box, &filter, &near, c)))
+                detailAt(near, a);
         }
         for (int i = 0; i < nCross; ++i)
         {
