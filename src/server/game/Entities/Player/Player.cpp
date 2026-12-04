@@ -34034,12 +34034,9 @@ char const* Player::GetChromieTimeSelectResultName(ChromieTimeSelectResult resul
     return "unknown";
 }
 
-/// Leaving every timeline shares one animation and no UIChromieTimeExpansionInfo record carries it
-/// (there is no record for "the present"). Spell 335595 "Selected the Present" is that animation - a
-/// live client test and the user's own reference for it - and it has a spell visual while every
-/// misc-0 selection spell has none (verified in the client data). Pure visual: the state is cleared
-/// by the misc-0 selection spell, so this one is cast only so the client has something to play.
-static constexpr uint32 CHROMIE_PRESENT_VISUAL_SPELL = 335595;
+/// Spell 335595 "Selected the Present" carries SPELL_EFFECT_SET_CHROMIE_TIME with misc value 0, which
+/// leaves every timeline; no UIChromieTimeExpansionInfo record stands for the present.
+static constexpr uint32 CHROMIE_PRESENT_SPELL = 335595;
 
 void Player::CastChromieTimeSpell(int32 expansionId)
 {
@@ -34047,62 +34044,27 @@ void Player::CastChromieTimeSpell(int32 expansionId)
     // leave the log first, so the offer below sees a clean one.
     RemoveStaleChromieIntroQuests(this, expansionId);
 
-    // The client data maps a timeline (a UIChromieTimeExpansionInfo record id) to the spell that
-    // selects it: each such spell carries SPELL_EFFECT_SET_CHROMIE_TIME with the record id in the
-    // first misc value (12.1.0.69875: 832117 cata, 832121 tbc, 832122 wotlk, 832120 mop,
-    // 832118 wod, 832116 legion, 1040302 sl, 1093521 bfa, 1153218 df, plus nine misc-0 spells
-    // that leave every timeline). Built once from the effect store - 18 rows in this build - and
-    // cached for the process lifetime, the same way the bot caches index their data.
-    static std::unordered_map<int32, uint32> const selectionSpells = []
+    // Each UIChromieTimeExpansionInfo record's SpellID is the spell carrying SPELL_EFFECT_SET_CHROMIE_TIME
+    // with the record id as misc value; its cast writes the state and plays the client's transition.
+    uint32 spellId = 0;
+    if (expansionId > 0)
     {
-        std::unordered_map<int32, uint32> spells;
-        for (uint32 i = 0; i < sSpellEffectStore.GetNumRows(); ++i)
-            if (SpellEffectEntry const* effect = sSpellEffectStore.LookupEntry(i))
-                if (effect->Effect == SPELL_EFFECT_SET_CHROMIE_TIME && !spells.count(effect->EffectMiscValue[0]))
-                    spells[effect->EffectMiscValue[0]] = effect->ID;
-        BotEvent("Debug", "startup", "chromie_spells").By("framework").UInt("indexed", spells.size()).Emit();
-        return spells;
-    }();
-
-    auto itr = selectionSpells.find(expansionId);
-    if (itr == selectionSpells.end())
-    {
-        // No spell for the record (a build that stopped shipping them): the field write is still
-        // correct, only the visual is lost.
-        SetChromieTime(expansionId);
-        return;
+        if (UIChromieTimeExpansionInfoEntry const* entry = sUIChromieTimeExpansionInfoStore.LookupEntry(uint32(expansionId)))
+            if (entry->SpellID > 0)
+                spellId = uint32(entry->SpellID);
     }
+    else
+        spellId = CHROMIE_PRESENT_SPELL;
 
-    if (GetSession() && GetSession()->IsBotSession())
-        BotEvent("Guide", "selection", "chromie").Bot(this).Str("what", "selection_spell")
-            .UInt("spell", itr->second).Int("record", expansionId).Emit();
-    CastSpell(this, itr->second, true);
-
-    // The timeline's *own* spell is the client-visible half of the selection: every
-    // UIChromieTimeExpansionInfo record carries a SpellID, and it is the only one of the pair that has a
-    // spell visual - the effect-277 selection spell above has none (client data, verified: 452212 df and
-    // 325537 cata each have a SpellXSpellVisual row, 1153218 and 832117 have none). Casting it is what
-    // makes the client play the timeline transition; without it the state changes silently.
-    if (UIChromieTimeExpansionInfoEntry const* entry = sUIChromieTimeExpansionInfoStore.LookupEntry(uint32(expansionId)))
-        if (entry->SpellID > 0)
-        {
-            if (GetSession() && GetSession()->IsBotSession())
-                BotEvent("Guide", "selection", "chromie").Bot(this).Str("what", "timeline_visual")
-                    .Int("spell", entry->SpellID).Int("record", expansionId).Emit();
-            CastSpell(this, uint32(entry->SpellID), true);
-        }
-
-    // The way back has no record to read a spell from, so its animation is the one fixed id above.
-    if (expansionId <= 0 && sSpellMgr->GetSpellInfo(CHROMIE_PRESENT_VISUAL_SPELL, DIFFICULTY_NONE))
+    if (spellId && sSpellMgr->GetSpellInfo(spellId, DIFFICULTY_NONE))
     {
         if (GetSession() && GetSession()->IsBotSession())
-            BotEvent("Guide", "selection", "chromie").Bot(this).Str("what", "present_visual")
-                .UInt("spell", CHROMIE_PRESENT_VISUAL_SPELL).Emit();
-        CastSpell(this, CHROMIE_PRESENT_VISUAL_SPELL, true);
+            BotEvent("Guide", "selection", "chromie").Bot(this).Str("what", "selection_spell")
+                .UInt("spell", spellId).Int("record", expansionId).Emit();
+        CastSpell(this, spellId, true);
     }
 
-    // The effect writes the state; if the cast was refused (a spell the client cannot use, a
-    // missing SpellInfo) the selection must not be silently half-applied.
+    // The effect writes the state; when the cast is skipped or refused the field is written directly.
     if (m_activePlayerData->UiChromieTimeExpansionID != expansionId)
         SetChromieTime(expansionId);
 }
