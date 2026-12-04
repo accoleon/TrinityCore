@@ -23,6 +23,7 @@
 #include "BotAI.h"
 #include "AreaTrigger.h"
 #include "AreaTriggerDataStore.h"
+#include "SpellAuraEffects.h"
 #include "BotGuideCondition.h"
 #include "BotLootMgr.h"
 #include "BotMgr.h"
@@ -569,6 +570,64 @@ namespace
                     && std::find(entries.begin(), entries.end(), condition.ConditionValue2) == entries.end())
                     entries.push_back(condition.ConditionValue2);
         return entries;
+    }
+
+    /// An action bar an item spell puts on its caster: the spell whose SPELL_AURA_OVERRIDE_SPELLS aura carries it and
+    /// the OverrideSpellData id (Wulferd's Award-Winning Camera: 372822 -> TRIGGER_SPELL 372817 -> OverrideSpellData
+    /// 2144, whose one spell is 372815 Catalog).
+    struct ItemOverrideBar
+    {
+        uint32 AuraSpell = 0;
+        uint32 OverrideId = 0;
+    };
+
+    /// The override bars \a spellInfo applies to its caster, directly or through the spells it triggers or forces
+    /// (TRIGGER_SPELL, FORCE_CAST), up to three links deep.
+    void CollectItemOverrideBars(SpellInfo const* spellInfo, std::vector<ItemOverrideBar>& bars, uint32 depth = 0)
+    {
+        if (!spellInfo || depth > 3)
+            return;
+        for (SpellEffectInfo const& effect : spellInfo->GetEffects())
+        {
+            if (effect.IsAura(SPELL_AURA_OVERRIDE_SPELLS) && effect.MiscValue > 0
+                && sOverrideSpellDataStore.LookupEntry(uint32(effect.MiscValue)))
+                bars.push_back({ spellInfo->Id, uint32(effect.MiscValue) });
+            else if ((effect.Effect == SPELL_EFFECT_TRIGGER_SPELL || effect.Effect == SPELL_EFFECT_FORCE_CAST) && effect.TriggerSpell)
+                CollectItemOverrideBars(sSpellMgr->GetSpellInfo(effect.TriggerSpell, DIFFICULTY_NONE), bars, depth + 1);
+        }
+    }
+
+    /// True when creature \a entry's SmartAI has a SMART_EVENT_SPELLHIT row for \a spellId (or any spell) that ends in
+    /// SMART_ACTION_CALL_KILLEDMONSTER for \a creditEntry, directly or through its link chain.
+    bool SpellHitCreditsEntry(uint32 entry, uint32 spellId, uint32 creditEntry)
+    {
+        CreatureTemplate const* creatureTemplate = sObjectMgr->GetCreatureTemplate(entry);
+        if (!creatureTemplate || creatureTemplate->AIName != "SmartAI")
+            return false;
+        SmartAIEventList events = sSmartScriptMgr->GetScript(int32(entry), SMART_SCRIPT_TYPE_CREATURE);
+        auto credits = [creditEntry](SmartScriptHolder const& holder)
+        {
+            return holder.action.type == SMART_ACTION_CALL_KILLEDMONSTER && holder.action.killedMonster.creature == creditEntry;
+        };
+        for (SmartScriptHolder const& holder : events)
+        {
+            if (holder.event.type != SMART_EVENT_SPELLHIT || (holder.event.spellHit.spell && holder.event.spellHit.spell != spellId))
+                continue;
+            if (credits(holder))
+                return true;
+            uint32 link = holder.link;
+            for (uint32 hop = 0; link && hop < 8; ++hop)
+            {
+                auto next = std::find_if(events.begin(), events.end(),
+                    [link](SmartScriptHolder const& e) { return e.event_id == link; });
+                if (next == events.end())
+                    break;
+                if (credits(*next))
+                    return true;
+                link = next->link;
+            }
+        }
+        return false;
     }
 
     /// The creature entries an item spell reaches through the trap it places: the spell, or a spell it
@@ -5535,6 +5594,150 @@ bool BotQuestMgr::UseCreditItemOnQuestCreature(Player* bot, State& state, Quest 
     return true;
 }
 
+bool BotQuestMgr::UseOverrideBarOnQuestCreature(Player* bot, State& state, Quest const* quest, Item* item, uint32 spellId,
+    std::vector<uint32> const& served)
+{
+    std::vector<ItemOverrideBar> bars;
+    CollectItemOverrideBars(sSpellMgr->GetSpellInfo(spellId, DIFFICULTY_NONE), bars);
+    if (bars.empty())
+        return false;
+
+    uint32 const questId = quest->GetQuestId();
+    Difficulty const difficulty = bot->GetMap()->GetDifficultyID();
+
+    // One bar spell, an open objective it credits and the creatures whose spell hit credits it.
+    struct Aim
+    {
+        ItemOverrideBar Bar;
+        SpellInfo const* Spell = nullptr;
+        QuestObjective const* Objective = nullptr;
+        std::vector<uint32> Creatures;
+    };
+    std::vector<Aim> aims;
+    for (ItemOverrideBar const& bar : bars)
+    {
+        OverrideSpellDataEntry const* data = sOverrideSpellDataStore.LookupEntry(bar.OverrideId);
+        for (uint32 barSpell : data->Spells)
+        {
+            SpellInfo const* barInfo = barSpell ? sSpellMgr->GetSpellInfo(barSpell, difficulty) : nullptr;
+            if (!barInfo)
+                continue;
+            std::vector<uint32> const entries = SpellConditionCreatureEntries(barInfo);
+            for (QuestObjective const& objective : quest->GetObjectives())
+            {
+                if (objective.Type != QUEST_OBJECTIVE_MONSTER || objective.ObjectID <= 0
+                    || bot->GetQuestObjectiveData(objective) >= objective.Amount
+                    || (!served.empty() && std::find(served.begin(), served.end(), objective.ID) == served.end()))
+                    continue;
+                Aim aim{ bar, barInfo, &objective, {} };
+                for (uint32 entry : entries)
+                    if (SpellHitCreditsEntry(entry, barSpell, uint32(objective.ObjectID)))
+                        aim.Creatures.push_back(entry);
+                if (!aim.Creatures.empty())
+                    aims.push_back(std::move(aim));
+            }
+        }
+    }
+    if (aims.empty())
+        return false;
+
+    auto hasBar = [bot](ItemOverrideBar const& bar)
+    {
+        for (AuraEffect const* aurEff : bot->GetAuraEffectsByType(SPELL_AURA_OVERRIDE_SPELLS))
+            if (uint32(aurEff->GetMiscValue()) == bar.OverrideId)
+                return true;
+        return false;
+    };
+
+    // The nearest creature one of the bar's spells credits on the hit.
+    Aim const* chosen = nullptr;
+    Creature* target = nullptr;
+    for (Aim const& aim : aims)
+        for (uint32 entry : aim.Creatures)
+        {
+            std::list<Creature*> candidates;
+            bot->GetCreatureListWithEntryInGrid(candidates, entry, BOT_QUEST_ITEM_SEARCH_RANGE);
+            for (Creature* candidate : candidates)
+                if (candidate->IsAlive() && candidate->IsInWorld() && bot->InSamePhase(candidate)
+                    && !state.ItemUseUnreachable.count(candidate->GetGUID())
+                    && (!target || bot->GetDistance(candidate) < bot->GetDistance(target)))
+                {
+                    target = candidate;
+                    chosen = &aim;
+                }
+        }
+    if (!target)
+    {
+        DiagStep(bot, state, "the item's action bar credits on a creature's spell hit, none is in range",
+            Trinity::StringFormat("item {} spell {} objective {}", item->GetEntry(), aims.front().Spell->Id, aims.front().Objective->ID));
+        return false;
+    }
+
+    // The bar's spell picks its targets itself (a cone in front of the caster: Catalog 372815, 30 degrees, 70 yd):
+    // the bot closes to well inside the radius and line of sight, then faces the creature.
+    float reach = chosen->Spell->GetMaxRange(true, bot);
+    for (SpellEffectInfo const& effect : chosen->Spell->GetEffects())
+        if (effect.IsEffect() && effect.HasRadius(SpellTargetIndex::TargetA))
+            reach = std::max(reach, effect.CalcRadius(bot, SpellTargetIndex::TargetA).Max);
+    reach = std::clamp(reach - 5.0f, BOT_QUEST_ITEM_RANGE, 25.0f);
+    float const distance = bot->GetDistance(target);
+    if (distance > reach || !bot->IsWithinLOSInMap(target))
+    {
+        DiagStep(bot, state, "walking to " + target->GetName() + " (entry " + std::to_string(target->GetEntry())
+            + ") to aim the item's action bar spell " + std::to_string(chosen->Spell->Id) + " at it",
+            std::to_string(uint32(distance)) + " yd away");
+        if (ItemUseApproachStalled(bot, state, target, questId))
+            return true;
+        WalkToTarget(bot, state, target->GetPositionX(), target->GetPositionY(), target->GetPositionZ());
+        return true;
+    }
+    ResetItemUseApproach(state);
+
+    if (bot->HasUnitState(UNIT_STATE_CASTING))
+        return true;
+    if (bot->GetMotionMaster()->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == POINT_MOTION_TYPE)
+        bot->GetMotionMaster()->MoveIdle();
+    bot->StopMoving();
+    if (HoldForLanding(bot, state))
+        return true;    // no dismount in the air: wait for the landing
+    if (bot->IsMounted() || bot->HasAuraType(SPELL_AURA_MOUNTED))
+        BotTravelMgr::Dismount(bot);
+    state.LastItemUseMs = getMSTime();
+
+    // The item's use puts the bar on the bot (the client's action bar swap); its spell is pressed on a later tick.
+    if (!hasBar(chosen->Bar))
+    {
+        SpellCastResult const result = CastItemUseSpellResult(bot, item, spellId, SpellCastTargets());
+        InteractEv("use", bot, state, target->GetEntry(), target->GetGUID(), questId, "used").Str("kind", "quest_item_override_bar")
+            .UInt("item", item->GetEntry()).UInt("spell", spellId).UInt("override", chosen->Bar.OverrideId)
+            .UInt("objective", chosen->Objective->ID).UInt("cast_result", uint32(result)).Emit();
+        return true;
+    }
+
+    BotAI::FaceForAction(bot, target);
+    int32 const before = GetQuestObjectiveTotal(bot, questId);
+    SpellCastResult const result = bot->CastSpell(target, chosen->Spell->Id, CastSpellExtraArgs(TRIGGERED_NONE));
+    int32 const after = GetQuestObjectiveTotal(bot, questId);
+    InteractEv("cast", bot, state, target->GetEntry(), target->GetGUID(), questId,
+        result == SPELL_CAST_OK ? (after != before ? "credited" : "cast") : "cast_failed")
+        .Str("kind", "override_spell_aimed").UInt("spell", chosen->Spell->Id).UInt("override", chosen->Bar.OverrideId)
+        .UInt("aura", chosen->Bar.AuraSpell).UInt("objective", chosen->Objective->ID).Int("cast_result", int32(result))
+        .Real("yd", distance).Emit();
+
+    // The bar stays until the client leaves it: once nothing of the quest is left for it, the bot leaves it too.
+    std::vector<uint32> const entries = SpellConditionCreatureEntries(chosen->Spell);
+    bool barNeeded = false;
+    for (QuestObjective const& objective : quest->GetObjectives())
+        if (objective.Type == QUEST_OBJECTIVE_MONSTER && objective.ObjectID > 0
+            && bot->GetQuestObjectiveData(objective) < objective.Amount
+            && std::ranges::any_of(entries, [&](uint32 entry)
+                { return SpellHitCreditsEntry(entry, chosen->Spell->Id, uint32(objective.ObjectID)); }))
+            barNeeded = true;
+    if (!barNeeded)
+        bot->RemoveAurasDueToSpell(chosen->Bar.AuraSpell);
+    return true;
+}
+
 bool BotQuestMgr::TryUseQuestItemOnObjective(Player* bot, State& state, uint32 questId, uint32 guideItemId)
 {
     if (!bot || !questId)
@@ -5638,6 +5841,11 @@ bool BotQuestMgr::TryUseQuestItemOnObjective(Player* bot, State& state, uint32 q
                 && c.HasArg1 && c.HasArg2)
                 addPair(uint32(c.Arg1), c.Arg2);
     }
+
+    // The item's use swaps in an action bar whose spell credits on the hit of a creature (Catalog on a Proto-Dragon
+    // Egg): the bar's spell is aimed at that creature.
+    if (UseOverrideBarOnQuestCreature(bot, state, quest, item, spellId, served))
+        return true;
 
     for (QuestObjective const& objective : quest->GetObjectives())
     {
