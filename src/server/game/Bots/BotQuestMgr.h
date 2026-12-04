@@ -461,10 +461,11 @@ private:
         // When the bot took its current seat, and the vehicles it left because the seat gave it no control
         // (not picked again).
         uint32 RideSeatedMs = 0;
-        // Where the vehicle stood when the bot took its seat (the summoned whelp 186771 on the training platform): a
-        // flying weapon the bot summoned is flown back there and left once its spells serve no open objective.
-        Position RideSeatedPos;
-        bool HasRideSeatedPos = false;
+        // The vehicle the bot controls and where it stood on the first tick the bot drove it (the summoned whelp 186771 on
+        // the training platform): a flying weapon the bot summoned is flown back there and left once its spells serve no
+        // open objective.
+        ObjectGuid RideBoardVehicle;
+        Position RideBoardPos;
         GuidSet RideSkip;   // bot-state: owner State
         // The wait for a vehicle clear of the elites (route, step and start), once per step.
         BotGuideRoute const* RideWaitRoute = nullptr;

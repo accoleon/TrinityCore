@@ -1100,6 +1100,11 @@ bool BotQuestMgr::DriveControlledVehicle(Player* bot, State& state, BotGuideStep
     if (!vehicle || vehicle->GetCharmerGUID() != bot->GetGUID())
         return false;
     state.SelfLeftVehicle = false;
+    if (state.RideBoardVehicle != vehicle->GetGUID())
+    {
+        state.RideBoardVehicle = vehicle->GetGUID();
+        state.RideBoardPos = vehicle->GetPosition();
+    }
 
     // The vehicle the step's scene item summoned for the bot (the Incense Burner's 79586 summons Vision of the
     // Past 42693 and seats its caster) runs the scene: it is neither driven to the step's point nor left. The step's own
@@ -1183,10 +1188,10 @@ bool BotQuestMgr::DriveControlledVehicle(Player* bot, State& state, BotGuideStep
         // the bot boarded it and left there, as the retail whelp sets its rider down on the training platform: driven to
         // the guide's next point, it carried the bot across the zone at 300 yd up.
         if (engage == VehicleEngage::None && state.WeaponVehicle == vehicle->GetGUID() && vehicle->IsFlying()
-            && state.HasRideSeatedPos && state.RideSeatedVehicle == vehicle->GetGUID())
+            && state.RideBoardVehicle == vehicle->GetGUID())
             if (TempSummon const* const summon = quested->ToTempSummon(); summon && summon->GetSummonerGUID() == bot->GetGUID())
             {
-                Position const& home = state.RideSeatedPos;
+                Position const& home = state.RideBoardPos;
                 if (vehicle->GetExactDist(home) > 3.0f)
                 {
                     if (!state.HasMoveTarget || std::fabs(state.MoveX - home.GetPositionX()) > 1.0f
@@ -1349,10 +1354,7 @@ bool BotQuestMgr::DriveVehicleLeg(Player* bot, State& state, BotGuideStep const&
 
     Unit* const seatedOn = bot->GetVehicleBase();
     if (!seatedOn)
-    {
         state.RideSeatedVehicle.Clear();
-        state.HasRideSeatedPos = false;
-    }
 
     // Seated (or boarding): the ride is the vehicle's; its spells are the bot's part.
     if (seatedOn || bot->HasAuraType(SPELL_AURA_CONTROL_VEHICLE))
@@ -1361,8 +1363,6 @@ bool BotQuestMgr::DriveVehicleLeg(Player* bot, State& state, BotGuideStep const&
         {
             state.RideSeatedVehicle = seatedOn->GetGUID();
             state.RideSeatedMs = getMSTime();
-            state.RideSeatedPos = seatedOn->GetPosition();
-            state.HasRideSeatedPos = true;
             InteractEv("ride", bot, state, seatedOn->GetEntry(), seatedOn->GetGUID(), questId, "seated").Int("seat", int32(bot->GetTransSeat()))
                 .UInt("clicks", state.RideClickCount).Str("vehicle_charmer", seatedOn->GetCharmerGUID().ToString())
                 .Bool("bot_controls", seatedOn->GetCharmerGUID() == bot->GetGUID()).Emit();

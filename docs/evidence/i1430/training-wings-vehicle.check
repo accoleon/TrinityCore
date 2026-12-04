@@ -2,4 +2,6 @@ db world "SELECT VehicleId FROM creature_template WHERE entry=186771" == 7745
 db world "SELECT COUNT(*) FROM creature_template_spell WHERE CreatureID=186771" == 3
 db world "SELECT EffectValueType FROM summon_properties_addon WHERE SummonPropertiesId=6048" == 3
 db world "SELECT StaticFlags1 & 0x20000000 FROM creature_template_difficulty WHERE Entry=186771 AND DifficultyID=0" > 0
-db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid=r.guid WHERE c.name='Whelpnine' AND r.quest=70061" == 1
+db world "SELECT StaticFlags1 & 0x100 FROM creature_template_difficulty WHERE Entry=194159 AND DifficultyID=0" > 0
+db "SELECT COUNT(*) FROM character_queststatus_objectives qo JOIN characters c ON c.guid=qo.guid WHERE c.name='Whelpeleven' AND qo.quest=70061 AND qo.objective=3 AND qo.data=1" == 1
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid=r.guid WHERE c.name='Whelpten' AND r.quest=70061" == 1
