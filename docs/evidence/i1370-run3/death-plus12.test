@@ -1,0 +1,9 @@
+# A death in the +12 run. No creature engaged the character with god mode and GM mode off (Minions of Zul, a Royal Berserker and
+# two added Ghostly Brutes stood still while targeted and auto-attacked), so the death is the GM .die line run 2's
+# run-intime.test used. The +12 run carries Xal'atath's Guile (147), the season's final affix, so the death adds 15 s.
+type /target player
+type .die
+wait-log 'Rayna died in keystone 249 \+12 .*death count 1, penalty 15 s' 1 60
+console '.mythicplus status Rayna'
+type .revive
+type .cheat god on

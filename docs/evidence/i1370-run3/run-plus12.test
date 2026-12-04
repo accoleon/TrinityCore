@@ -1,0 +1,25 @@
+# Kings' Rest +12 (affixes 9 Tyrannical, 10 Fortified, 147 Xal'atath's Guile) in a fresh Mythic instance: leave, reset the
+# instances, re-enter on difficulty 23, start at the Font of Power.
+type .go xyz -941 2550 833.1 1762 1.5708
+type .go xyz -1601 1000 9 1642
+expect 'eval ResetInstances() return {select(3,GetInstanceInfo())}' '$ok' == 1
+console '.mythicplus key 249 12 Rayna'
+expect 'eval SetDungeonDifficultyID(23) return {GetDungeonDifficultyID()}' 'results[0][0]' == 23
+type .go xyz -941 2550 833.1 1762 1.5708
+expect 'eval SetCVar("SoftTargetInteract",3) SetBinding("F","INTERACTTARGET") return {d=select(3,GetInstanceInfo())}' 'results[0].d' == 23
+key f
+expect 'eval return {s=ChallengesKeystoneFrame and ChallengesKeystoneFrame:IsShown() or false}' 'results[0].s' == true
+expect 'eval for b=0,4 do for s=1,C_Container.GetContainerNumSlots(b) do if C_Container.GetContainerItemID(b,s)==180653 then WTHB={b,s} end end end return {b=WTHB}' '$ok' == 1
+expect 'eval C_Container.PickupContainerItem(WTHB[1],WTHB[2]) C_ChallengeMode.SlotKeystone() return {C_ChallengeMode.GetSlottedKeystoneInfo()}' 'results[0][0]' == 249
+expect 'eval return {C_ChallengeMode.StartChallengeMode()}' 'results[0][0]' == true
+wait-log 'timer started for keystone 249 \+12' 1 60
+assert-log 'started keystone 249 \+12 .*affixes 9 10 147 0' >= 1
+assert-log 'Challenger.s Might on Animated Guardian .*boss 0: keystone \+12 .*health \+167% damage \+189%' >= 1
+assert-log 'Challenger.s Might on Mchimba the Embalmer .*boss 1: keystone \+12 .*health \+189% damage \+156%' >= 1
+# a creature spawned after the run started (Fortified non-boss)
+type .npc add temp 135231
+assert-log 'Challenger.s Might on Ghostly Brute .*boss 0: keystone \+12 .*health \+167% damage \+189%' >= 1
+# a real death: god mode off at a pack of Animated Guardians; the +12 run carries Xal'atath's Guile (147), so 15 s
+type .cheat god off
+type .go creature 7001057
+wait-log 'Rayna died in keystone 249 \+12 .*death count 1, penalty 15 s' 1 120
