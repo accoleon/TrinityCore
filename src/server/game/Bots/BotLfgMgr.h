@@ -348,8 +348,8 @@ public:
     /// The gear manager reads this instead of keeping a copy of the assignment,
     /// so there is one answer to "which seat is this bot in".
     uint8 GetSettledRole(ObjectGuid guid) const;
-    /// The dungeon \a guid's seat is for: the dungeon this manager queued the bot for, else the
-    /// dungeon of the finder group the bot is in, else the one concrete dungeon it selected.
+    /// The dungeon \a guid's seat is for: the dungeon of the finder group the bot is in, else the
+    /// dungeon this manager queued the bot for, else the one concrete dungeon it selected.
     /// 0 when none resolves.
     uint32 GetSeatDungeon(ObjectGuid guid) const;
     /// The role held for a player by the finder or by this manager
