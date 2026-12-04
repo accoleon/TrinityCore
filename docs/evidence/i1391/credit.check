@@ -1,0 +1,4 @@
+db "SELECT COUNT(*) FROM character_queststatus_objectives o JOIN characters c ON c.guid=o.guid WHERE o.quest=66112 AND o.objective=0 AND o.data=1 AND c.name IN ('Korban','Elrond')" == 2
+db "SELECT COUNT(*) FROM character_queststatus_objectives o JOIN characters c ON c.guid=o.guid WHERE o.quest=66112 AND o.objective=0 AND o.data=1 AND c.name IN ('Graham','Ecthis','Wgdruid','Zenet','Gage','Keelor')" == 6
+db "SELECT COUNT(*) FROM bot_stopped s JOIN characters c ON c.guid=s.guid WHERE c.name IN ('Korban','Elrond','Graham','Ecthis','Wgdruid','Zenet','Gage','Keelor')" == 0
+log Bots.log "Bot '(Korban|Elrond)' steps out of liquid 1174" == 0
