@@ -1308,7 +1308,7 @@ INSERT INTO `bot_boss_event_cast` (`script_name`,`event_id`,`spell_id`,`site`,`t
 ('boss_nefarian',9,23427,6,'self','src/server/scripts/EasternKingdoms/BlackrockMountain/BlackwingLair/boss_nefarian.cpp:591'),
 ('boss_nefarian',9,23436,7,'self','src/server/scripts/EasternKingdoms/BlackrockMountain/BlackwingLair/boss_nefarian.cpp:595'),
 ('boss_nefarian',9,49576,9,'self','src/server/scripts/EasternKingdoms/BlackrockMountain/BlackwingLair/boss_nefarian.cpp:603'),
-('boss_nekzali_the_soulcoiler',7,1289683,0,'self','src/server/scripts/QuelThalas/TheVenomousAbyss/boss_the_venomous_abyss.cpp:470'),
+('boss_nekzali_the_soulcoiler',7,1289683,0,'self','src/server/scripts/QuelThalas/TheVenomousAbyss/boss_the_venomous_abyss.cpp:582'),
 ('boss_nerubenkan',1,31602,0,'victim','src/server/scripts/EasternKingdoms/Stratholme/boss_nerubenkan.cpp:72'),
 ('boss_nerubenkan',2,4962,0,'victim','src/server/scripts/EasternKingdoms/Stratholme/boss_nerubenkan.cpp:76'),
 ('boss_nerubenkan',3,6016,0,'victim','src/server/scripts/EasternKingdoms/Stratholme/boss_nerubenkan.cpp:80'),
