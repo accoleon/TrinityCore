@@ -1,0 +1,6 @@
+PASS  1  db  1 == 1  SELECT COUNT(*) FROM updates WHERE name='2026_12_04_02_world
+PASS  2  db  1 == 1  SELECT COUNT(*) FROM creature WHERE guid=99401990 AND id=187
+PASS  3  db  1 == 1  SELECT COUNT(*) FROM creature_questender WHERE id=187406 AND
+PASS  4  db  1 == 1  SELECT COUNT(*) FROM smart_scripts WHERE entryorguid=187406 
+PASS  5  log  1 >= 1  BotGuideMgr: loaded [0-9]+ dead guide steps \(0 rejected as 
+check: 5 passed, 0 failed

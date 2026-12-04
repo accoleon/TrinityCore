@@ -1,0 +1,5 @@
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_04_02_world_i1419_chasing_sendrax.sql'" == 1
+db world "SELECT COUNT(*) FROM creature WHERE guid=99401990 AND id=187406 AND map=2444" == 1
+db world "SELECT COUNT(*) FROM creature_questender WHERE id=187406 AND quest=65997" == 1
+db world "SELECT COUNT(*) FROM smart_scripts WHERE entryorguid=187406 AND source_type=0 AND event_type=62 AND action_type=33 AND action_param1=187406" == 1
+log "BotGuideMgr: loaded [0-9]+ dead guide steps \(0 rejected as stale, 16 contradicted" >= 1
