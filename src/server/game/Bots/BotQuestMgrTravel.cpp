@@ -1636,15 +1636,31 @@ namespace BotQuestDetail
         return true;
     }
 
+    /// True when a spawned creature or gameobject loots \a itemId.
+    bool ItemHasSpawnedLootSource(uint32 itemId)
+    {
+        for (uint32 entry : GetItemSourceCreatures(itemId))
+            if (CreatureEntryIsSpawned(entry))
+                return true;
+        for (uint32 entry : GetItemSourceGameObjects(itemId))
+            if (!BotWorldIndex::GameObjectSpawns(entry).empty())
+                return true;
+        return false;
+    }
+
     /// The first ITEM objective of \a questId that the bot has not collected
     /// yet, as its item id. Item objectives are only credited by *having* the
     /// item, so an uncollected one means the bot still has to loot the drop.
+    /// An optional objective (one of several books, any four of which count) is
+    /// picked only when a spawned creature or gameobject loots its item; when
+    /// every open one lacks such a source, the first open one is returned.
     bool FindIncompleteItemObjective(Player* bot, uint32 questId, uint32& itemId)
     {
         Quest const* quest = sObjectMgr->GetQuestTemplate(questId);
         if (!quest)
             return false;
 
+        uint32 unsourcedOptional = 0;
         for (QuestObjective const& objective : quest->GetObjectives())
         {
             if (objective.Type != QUEST_OBJECTIVE_ITEM)
@@ -1652,10 +1668,22 @@ namespace BotQuestDetail
             if (bot->GetQuestObjectiveData(objective) >= objective.Amount)
                 continue;
 
+            if ((objective.Flags & QUEST_OBJECTIVE_FLAG_OPTIONAL) && !ItemHasSpawnedLootSource(uint32(objective.ObjectID)))
+            {
+                if (!unsourcedOptional)
+                    unsourcedOptional = uint32(objective.ObjectID);
+                continue;
+            }
+
             itemId = objective.ObjectID;
             return true;
         }
 
+        if (unsourcedOptional)
+        {
+            itemId = unsourcedOptional;
+            return true;
+        }
         return false;
     }
 
