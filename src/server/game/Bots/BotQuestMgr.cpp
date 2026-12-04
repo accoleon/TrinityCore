@@ -1965,6 +1965,9 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
         state.UnreachableSkipStep = UINT32_MAX;
         state.UnreachableSkipped.clear();
         state.ObjectiveReachCache.clear();
+        state.ReboardStep = UINT32_MAX;
+        state.ReboardClicks = 0;
+        state.ReboardClickMs = 0;
         {
             int64 const at = ActEdgeBegin(state);
             ActSnap(state.Act, state.Act.Attempt);

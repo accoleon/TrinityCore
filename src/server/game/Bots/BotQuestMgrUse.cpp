@@ -6580,7 +6580,16 @@ bool BotQuestMgr::WalkableObjective(Player* bot, State& state, Creature* creatur
             PathGenerator path(bot);
             path.CalculatePath(reach.X, reach.Y, reach.Z, false);
             Movement::PointsArray const& points = path.GetPath();
-            if (!points.empty())
+            // No navmesh polygon near the creature (a spire top far above the mesh): the generator returns a straight
+            // shortcut that ends on the creature itself. The walk still ends on the mesh below, so the creature's
+            // height over the bot is how far under it the walk ends.
+            if (path.GetPathType() & (PATHFIND_NOPATH | PATHFIND_SHORTCUT))
+            {
+                float const below = reach.Z - bot->GetPositionZ();
+                if (below > BOT_OBJECTIVE_PERCH_HEIGHT)
+                    reach.Below = below;
+            }
+            else if (!points.empty())
             {
                 G3D::Vector3 const& end = points.back();
                 float const below = reach.Z - end.z;
