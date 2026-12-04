@@ -2488,7 +2488,8 @@ bool BotQuestMgr::CastVehicleSpellAtAttackers(Player* bot, State& state, uint32 
                 skip != state.VehicleTargetSkip.end() && getMSTimeDiff(skip->second, nowMs) < BOT_VEHICLE_ATTACKER_SKIP_MS)
                 continue;
             bool const inRange = aimed ? InServerSpellRange(vehicle, attacker, spellInfo)
-                                       : IsInSpellReach(vehicle, attacker, spellInfo, castReach);
+                                       : IsInSpellReach(vehicle, attacker, spellInfo, castReach)
+                                         && (selfReach <= 0.0f || vehicle->IsWithinLOSInMap(attacker));
             if (!inRange)
                 continue;
             uint32 const covers = covered(attacker);
@@ -2650,8 +2651,12 @@ BotQuestMgr::VehicleEngage BotQuestMgr::EngageFromQuestVehicle(Player* bot, Stat
                         continue;
                     // A near-creature target is in reach once the vehicle stands well inside the condition's distance
                     // (WorldObject::IsWithinDist adds both combat reaches; the margin keeps a patrolling one in it).
+                    // An area or cone hits only what the vehicle sees (Spell::CheckEffectTarget): one behind the wall
+                    // of a ledge is driven to, not cast at from the edge of the reach (Call of Life 383133 at the
+                    // Relentless Gust 194159 in its niche, 37 yd off, never hit it).
                     bool const inRange = nearTarget ? vehicle->GetExactDist(candidate) <= std::max(1.0f, near->second - 1.5f)
                         : launch || !aimed ? IsInSpellReach(vehicle, candidate, spellInfo, castReach)
+                                             && (launch || selfReach <= 0.0f || vehicle->IsWithinLOSInMap(candidate))
                                            : InServerSpellRange(vehicle, candidate, spellInfo);
                     float const distSq = vehicle->GetExactDistSq(candidate);
                     if (inRange && (!target || distSq < vehicle->GetExactDistSq(target)))
