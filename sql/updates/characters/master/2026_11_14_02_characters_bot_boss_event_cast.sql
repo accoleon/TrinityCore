@@ -1308,6 +1308,7 @@ INSERT INTO `bot_boss_event_cast` (`script_name`,`event_id`,`spell_id`,`site`,`t
 ('boss_nefarian',9,23427,6,'self','src/server/scripts/EasternKingdoms/BlackrockMountain/BlackwingLair/boss_nefarian.cpp:591'),
 ('boss_nefarian',9,23436,7,'self','src/server/scripts/EasternKingdoms/BlackrockMountain/BlackwingLair/boss_nefarian.cpp:595'),
 ('boss_nefarian',9,49576,9,'self','src/server/scripts/EasternKingdoms/BlackrockMountain/BlackwingLair/boss_nefarian.cpp:603'),
+('boss_nekzali_the_soulcoiler',7,1289683,0,'self','src/server/scripts/QuelThalas/TheVenomousAbyss/boss_the_venomous_abyss.cpp:470'),
 ('boss_nerubenkan',1,31602,0,'victim','src/server/scripts/EasternKingdoms/Stratholme/boss_nerubenkan.cpp:72'),
 ('boss_nerubenkan',2,4962,0,'victim','src/server/scripts/EasternKingdoms/Stratholme/boss_nerubenkan.cpp:76'),
 ('boss_nerubenkan',3,6016,0,'victim','src/server/scripts/EasternKingdoms/Stratholme/boss_nerubenkan.cpp:80'),
@@ -1421,9 +1422,9 @@ INSERT INTO `bot_boss_event_cast` (`script_name`,`event_id`,`spell_id`,`site`,`t
 ('boss_prince_valanar_icc',4,26662,0,'self','src/server/scripts/Northrend/IcecrownCitadel/boss_blood_prince_council.cpp:813'),
 ('boss_prince_valanar_icc',9,72053,0,'random','src/server/scripts/Northrend/IcecrownCitadel/boss_blood_prince_council.cpp:819'),
 ('boss_prince_valanar_icc',10,72037,1,'random','src/server/scripts/Northrend/IcecrownCitadel/boss_blood_prince_council.cpp:834'),
-('boss_prince_valanar_icc',10,72039,0,'self','src/server/scripts/Northrend/IcecrownCitadel/boss_blood_prince_council.cpp:827'),
-('boss_professor_putricide',2,72299,0,'aoe','src/server/scripts/Northrend/IcecrownCitadel/boss_professor_putricide.cpp:578');
+('boss_prince_valanar_icc',10,72039,0,'self','src/server/scripts/Northrend/IcecrownCitadel/boss_blood_prince_council.cpp:827');
 INSERT INTO `bot_boss_event_cast` (`script_name`,`event_id`,`spell_id`,`site`,`target_kind`,`source`) VALUES
+('boss_professor_putricide',2,72299,0,'aoe','src/server/scripts/Northrend/IcecrownCitadel/boss_professor_putricide.cpp:578'),
 ('boss_professor_putricide',6,47008,0,'self','src/server/scripts/Northrend/IcecrownCitadel/boss_professor_putricide.cpp:594'),
 ('boss_professor_putricide',7,70341,0,'other','src/server/scripts/Northrend/IcecrownCitadel/boss_professor_putricide.cpp:602'),
 ('boss_professor_putricide',8,70351,0,'self','src/server/scripts/Northrend/IcecrownCitadel/boss_professor_putricide.cpp:608'),
@@ -1622,9 +1623,9 @@ INSERT INTO `bot_boss_event_cast` (`script_name`,`event_id`,`spell_id`,`site`,`t
 ('boss_sister_svalna',10,71443,1,'random','src/server/scripts/Northrend/IcecrownCitadel/boss_sister_svalna.cpp:498'),
 ('boss_sister_svalna',10,71463,0,'self','src/server/scripts/Northrend/IcecrownCitadel/boss_sister_svalna.cpp:497'),
 ('boss_sjonnir',1,50830,0,'victim','src/server/scripts/Northrend/Ulduar/HallsOfStone/boss_sjonnir.cpp:219'),
-('boss_sjonnir',1,59844,0,'victim','src/server/scripts/Northrend/Ulduar/HallsOfStone/boss_sjonnir.cpp:219'),
-('boss_sjonnir',2,50831,0,'self','src/server/scripts/Northrend/Ulduar/HallsOfStone/boss_sjonnir.cpp:224');
+('boss_sjonnir',1,59844,0,'victim','src/server/scripts/Northrend/Ulduar/HallsOfStone/boss_sjonnir.cpp:219');
 INSERT INTO `bot_boss_event_cast` (`script_name`,`event_id`,`spell_id`,`site`,`target_kind`,`source`) VALUES
+('boss_sjonnir',2,50831,0,'self','src/server/scripts/Northrend/Ulduar/HallsOfStone/boss_sjonnir.cpp:224'),
 ('boss_sjonnir',2,59845,0,'self','src/server/scripts/Northrend/Ulduar/HallsOfStone/boss_sjonnir.cpp:224'),
 ('boss_sjonnir',3,50834,0,'random','src/server/scripts/Northrend/Ulduar/HallsOfStone/boss_sjonnir.cpp:229'),
 ('boss_sjonnir',3,59861,0,'random','src/server/scripts/Northrend/Ulduar/HallsOfStone/boss_sjonnir.cpp:229'),
@@ -1823,9 +1824,9 @@ INSERT INTO `bot_boss_event_cast` (`script_name`,`event_id`,`spell_id`,`site`,`t
 ('boss_trollgore',1,49380,0,'aoe','src/server/scripts/Northrend/DraktharonKeep/boss_trollgore.cpp:139'),
 ('boss_trollgore',2,49639,0,'victim','src/server/scripts/Northrend/DraktharonKeep/boss_trollgore.cpp:143'),
 ('boss_trollgore',3,49637,0,'victim','src/server/scripts/Northrend/DraktharonKeep/boss_trollgore.cpp:147'),
-('boss_trollgore',4,49555,0,'aoe','src/server/scripts/Northrend/DraktharonKeep/boss_trollgore.cpp:152'),
-('boss_tunk',1,321240,0,'self','src/server/scripts/ExilesReach/DarkmaulCitadel/boss_tunk.cpp:102');
+('boss_trollgore',4,49555,0,'aoe','src/server/scripts/Northrend/DraktharonKeep/boss_trollgore.cpp:152');
 INSERT INTO `bot_boss_event_cast` (`script_name`,`event_id`,`spell_id`,`site`,`target_kind`,`source`) VALUES
+('boss_tunk',1,321240,0,'self','src/server/scripts/ExilesReach/DarkmaulCitadel/boss_tunk.cpp:102'),
 ('boss_tunk',2,308454,0,'spellinfo','src/server/scripts/ExilesReach/DarkmaulCitadel/boss_tunk.cpp:108'),
 ('boss_tuten_kash',1,12252,0,'self','src/server/scripts/Kalimdor/RazorfenDowns/boss_tuten_kash.cpp:74'),
 ('boss_tuten_kash',2,12255,0,'self','src/server/scripts/Kalimdor/RazorfenDowns/boss_tuten_kash.cpp:78'),
@@ -2024,9 +2025,9 @@ INSERT INTO `bot_boss_event_cast` (`script_name`,`event_id`,`spell_id`,`site`,`t
 ('npc_toc_paladin',4,66113,0,'other','src/server/scripts/Northrend/CrusadersColiseum/TrialOfTheCrusader/boss_faction_champions.cpp:957'),
 ('npc_toc_paladin',5,66112,0,'other','src/server/scripts/Northrend/CrusadersColiseum/TrialOfTheCrusader/boss_faction_champions.cpp:962'),
 ('npc_toc_paladin',6,66114,0,'other','src/server/scripts/Northrend/CrusadersColiseum/TrialOfTheCrusader/boss_faction_champions.cpp:967'),
-('npc_toc_paladin',7,66009,0,'other','src/server/scripts/Northrend/CrusadersColiseum/TrialOfTheCrusader/boss_faction_champions.cpp:975'),
-('npc_toc_paladin',8,66613,0,'random','src/server/scripts/Northrend/CrusadersColiseum/TrialOfTheCrusader/boss_faction_champions.cpp:986');
+('npc_toc_paladin',7,66009,0,'other','src/server/scripts/Northrend/CrusadersColiseum/TrialOfTheCrusader/boss_faction_champions.cpp:975');
 INSERT INTO `bot_boss_event_cast` (`script_name`,`event_id`,`spell_id`,`site`,`target_kind`,`source`) VALUES
+('npc_toc_paladin',8,66613,0,'random','src/server/scripts/Northrend/CrusadersColiseum/TrialOfTheCrusader/boss_faction_champions.cpp:986'),
 ('npc_toc_pet_warlock',1,67518,0,'victim','src/server/scripts/Northrend/CrusadersColiseum/TrialOfTheCrusader/boss_faction_champions.cpp:2012'),
 ('npc_toc_pet_warlock',2,67519,0,'spellinfo','src/server/scripts/Northrend/CrusadersColiseum/TrialOfTheCrusader/boss_faction_champions.cpp:2016'),
 ('npc_toc_priest',1,66177,0,'other','src/server/scripts/Northrend/CrusadersColiseum/TrialOfTheCrusader/boss_faction_champions.cpp:1030'),
