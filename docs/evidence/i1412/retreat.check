@@ -1,0 +1,4 @@
+db "SELECT COUNT(*) FROM updates WHERE name='2026_12_03_05_characters_bot_rotation_retreat_kit.sql' AND state='RELEASED'" == 1
+db "SELECT COUNT(*) FROM bot_rotation_strategies WHERE rotation LIKE '%(leaving or retreating)%'" == 92
+db "SELECT COUNT(*) FROM bot_stopped WHERE guid=15" == 0
+db "SELECT step FROM character_bot_route WHERE guid=15" > 66

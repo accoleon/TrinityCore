@@ -1,0 +1,5 @@
+PASS  1  db  1 == 1  SELECT COUNT(*) FROM updates WHERE name='2026_12_03_05_chara
+PASS  2  db  92 == 92  SELECT COUNT(*) FROM bot_rotation_strategies WHERE rotation 
+PASS  3  db  0 == 0  SELECT COUNT(*) FROM bot_stopped WHERE guid=15
+PASS  4  db  68 > 66  SELECT step FROM character_bot_route WHERE guid=15
+check: 4 passed, 0 failed
