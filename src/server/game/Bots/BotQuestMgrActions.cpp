@@ -5777,6 +5777,20 @@ void BotQuestMgr::DoKill(Player* bot, State& state, BotGuideStep const& step)
         // within 120 yd ...; walking to the guide point" with the bot standing still. From the point, the nearest spawn of the entry is the
         // destination the step means - the same one `MoveToResolved` resolves for a
         // step that carries no coordinate at all.
+        //
+        // The spawn chosen from the point stays the row's destination until a step opens: once the bot walks
+        // off the point it is no longer on it, and walking back to the point would turn the bot around at the
+        // arrival radius' edge every tick. At the spawn the walk is a no-op: the bot waits there for the respawn.
+        if (state.KillSpawnWaitStep == state.Step)
+        {
+            DiagStep(bot, state, "no creature " + std::to_string(walkEntry) + " within "
+                + std::to_string(uint32(BOT_CREATURE_SEARCH_RANGE)) + " yd"
+                + (questId ? (" for quest " + std::to_string(questId)) : std::string())
+                + "; waiting at the nearest spawn of " + std::to_string(walkEntry) + " to the guide point",
+                std::to_string(uint32(bot->GetDistance(state.KillSpawnWaitX, state.KillSpawnWaitY, state.KillSpawnWaitZ))) + " yd away");
+            WalkToTarget(bot, state, state.KillSpawnWaitX, state.KillSpawnWaitY, state.KillSpawnWaitZ);
+            return;
+        }
         if (step.HasCoordinate())
         {
             float guideX = 0.0f;
@@ -5797,6 +5811,10 @@ void BotQuestMgr::DoKill(Player* bot, State& state, BotGuideStep const& step)
                         + (questId ? (" for quest " + std::to_string(questId)) : std::string())
                         + "; walking to the nearest spawn of " + std::to_string(walkEntry),
                         std::to_string(uint32(bot->GetDistance(spawnX, spawnY, spawnZ))) + " yd away");
+                    state.KillSpawnWaitStep = state.Step;
+                    state.KillSpawnWaitX = spawnX;
+                    state.KillSpawnWaitY = spawnY;
+                    state.KillSpawnWaitZ = spawnZ;
                     WalkToTarget(bot, state, spawnX, spawnY, spawnZ);
                     return;
                 }
