@@ -2303,6 +2303,62 @@ namespace
         return false;
     }
 
+    /// \a spellInfo throws the rider (Forsaken Catapult 36283's Launch 68659: a trajectory with neither damage nor a
+    /// missile of its own), as opposed to a missile fired along a trajectory at the target (Burning Bark 382778:
+    /// TRIGGER_MISSILE to the aimed point, plus a cone of damage).
+    bool IsRiderLaunch(SpellInfo const* spellInfo)
+    {
+        if (!HasTrajDestEffect(spellInfo))
+            return false;
+        for (SpellEffectInfo const& effect : spellInfo->GetEffects())
+            if (effect.IsEffect(SPELL_EFFECT_SCHOOL_DAMAGE) || effect.IsEffect(SPELL_EFFECT_TRIGGER_MISSILE))
+                return false;
+        return true;
+    }
+
+    /// The area a vehicle spell hits around or in front of \a caster: the largest radius of an area or cone it selects
+    /// from the caster, its own or that of the spell it triggers on the caster (Call of Life 383133: a periodic trigger
+    /// of 383135, a 35 yd cone, every 250 ms), and whether that is a cone (the caster must face the target).
+    void SelfAreaOf(SpellInfo const* spellInfo, Unit const* caster, float& reach, bool& cone, bool triggered = false)
+    {
+        for (SpellEffectInfo const& effect : spellInfo->GetEffects())
+        {
+            if (effect.TargetA.GetSelectionCategory() == TARGET_SELECT_CATEGORY_CONE)
+            {
+                cone = true;
+                reach = std::max(reach, effect.CalcRadius(caster, SpellTargetIndex::TargetA).Max);
+            }
+            Targets const a = effect.TargetA.GetTarget();
+            if (a == TARGET_DEST_CASTER || a == TARGET_SRC_CASTER || a == TARGET_UNIT_CASTER)
+            {
+                SpellTargetSelectionCategories const b = effect.TargetB.GetSelectionCategory();
+                if (b == TARGET_SELECT_CATEGORY_AREA || b == TARGET_SELECT_CATEGORY_CONE)
+                {
+                    cone = cone || b == TARGET_SELECT_CATEGORY_CONE;
+                    reach = std::max(reach, effect.CalcRadius(caster, SpellTargetIndex::TargetB).Max);
+                }
+                else if (effect.TargetA.GetSelectionCategory() == TARGET_SELECT_CATEGORY_AREA)
+                    reach = std::max(reach, effect.CalcRadius(caster, SpellTargetIndex::TargetA).Max);
+
+                if (!triggered && a == TARGET_UNIT_CASTER && effect.TriggerSpell
+                    && (effect.IsEffect(SPELL_EFFECT_TRIGGER_SPELL) || effect.IsAura(SPELL_AURA_PERIODIC_TRIGGER_SPELL)))
+                    if (SpellInfo const* const next = sSpellMgr->GetSpellInfo(effect.TriggerSpell, caster->GetMap()->GetDifficultyID()))
+                        SelfAreaOf(next, caster, reach, cone, true);
+            }
+        }
+    }
+
+    /// A cone spell hits what is in front of the vehicle: one that does not face \a target is turned to it first (the
+    /// cast waits for the next tick). True when the vehicle was turned.
+    bool TurnVehicleForCone(Unit* vehicle, Unit const* target, bool cone)
+    {
+        if (!cone || vehicle->HasInArc(float(M_PI) / 3.0f, target))
+            return false;
+        vehicle->StopMoving();
+        vehicle->SetFacingToObject(target);
+        return true;
+    }
+
     /// The aim a player gives a trajectory spell cast from \a caster at \a target: the destination is the highest
     /// surface over the target within 30 yd (a ship's deck over a captain below it, else the target's own floor),
     /// reached by a 45-degree arc (the pitch and speed of a projectile that lands there under Movement::gravity).
@@ -2351,7 +2407,7 @@ bool BotQuestMgr::CastVehicleSpellAtAttackers(Player* bot, State& state, uint32 
     {
         SpellInfo const* const spellInfo = spellId ? sSpellMgr->GetSpellInfo(spellId, vehicle->GetMap()->GetDifficultyID()) : nullptr;
         // A launcher (TARGET_DEST_TRAJ) throws the rider itself; it is never a defence.
-        if (!spellInfo || spellInfo->IsPositive() || HasTrajDestEffect(spellInfo))
+        if (!spellInfo || spellInfo->IsPositive() || IsRiderLaunch(spellInfo))
             continue;
 
         // What the spell is for, as EngageFromQuestVehicle reads it: the creatures its implicit-target conditions let
@@ -2374,8 +2430,12 @@ bool BotQuestMgr::CastVehicleSpellAtAttackers(Player* bot, State& state, uint32 
         if (entries.empty())
             continue;
 
-        bool const aimed = (spellInfo->GetExplicitTargetMask() & (TARGET_FLAG_UNIT_MASK | TARGET_FLAG_DEST_LOCATION)) != 0;
-        float const castReach = std::max(spellInfo->GetMaxRange(false), 50.0f);
+        bool const traj = HasTrajDestEffect(spellInfo);
+        bool const aimed = traj || (spellInfo->GetExplicitTargetMask() & (TARGET_FLAG_UNIT_MASK | TARGET_FLAG_DEST_LOCATION)) != 0;
+        float selfReach = 0.0f;
+        bool cone = false;
+        SelfAreaOf(spellInfo, vehicle, selfReach, cone);
+        float const castReach = !aimed && selfReach > 0.0f ? std::max(2.0f, selfReach - 2.0f) : std::max(spellInfo->GetMaxRange(false), 50.0f);
         // An area spell (Throw Torch: TARGET_UNIT_DEST_AREA_ENTRY, 5 yd) hits every listed creature around its point: the
         // attacker whose area covers the most attackers is aimed at, the nearest of those first.
         float areaRadius = 0.0f;
@@ -2420,8 +2480,11 @@ bool BotQuestMgr::CastVehicleSpellAtAttackers(Player* bot, State& state, uint32 
         }
         if (!target || vehicle->GetSpellHistory()->HasCooldown(spellInfo))
             continue;
+        if (TurnVehicleForCone(vehicle, target, cone))
+            return true;
 
-        SpellCastResult const result = vehicle->CastSpell(target, spellId, CastSpellExtraArgs());
+        SpellCastResult const result = traj ? vehicle->CastSpell(AimTrajectory(vehicle, target), spellId, CastSpellExtraArgs())
+                                            : vehicle->CastSpell(target, spellId, CastSpellExtraArgs());
         if (result == SPELL_FAILED_NOT_READY)
             continue;
         if (result == SPELL_CAST_OK || result == SPELL_FAILED_OUT_OF_RANGE || result == SPELL_FAILED_LINE_OF_SIGHT)
@@ -2464,8 +2527,10 @@ BotQuestMgr::VehicleEngage BotQuestMgr::EngageFromQuestVehicle(Player* bot, Stat
     {
         // An optional objective (Luminous Wings 86806's hidden per-civilian "Distressed rescued N", flags 28) never
         // holds the quest: the vehicle is not kept on it once the required ones are done.
+        // An objective after an incomplete SEQUENCED one takes no credit yet (Training Wings 70061: the Pupstingers and
+        // the Gust count only once the 12 Weedlings are done): its creatures are not the vehicle's targets.
         if (objective.Type != QUEST_OBJECTIVE_MONSTER || (objective.Flags & QUEST_OBJECTIVE_FLAG_OPTIONAL)
-            || bot->IsQuestObjectiveComplete(questId, objective.ID))
+            || bot->IsQuestObjectiveComplete(questId, objective.ID) || !bot->IsQuestObjectiveCompletable(questId, objective.ID))
             continue;
 
         for (uint32 spellId : vehicle->m_spells)
@@ -2519,28 +2584,18 @@ BotQuestMgr::VehicleEngage BotQuestMgr::EngageFromQuestVehicle(Player* bot, Stat
 
             // A launcher (a TARGET_DEST_TRAJ spell: Forsaken Catapult 36283's Launch 68659) is not driven to its target:
             // it throws the rider at one in another area (a ship off the shore), within a throw's reach.
-            bool const launch = HasTrajDestEffect(spellInfo);
+            bool const launch = IsRiderLaunch(spellInfo);
+            bool const traj = HasTrajDestEffect(spellInfo);
             float castReach = launch ? BOT_VEHICLE_LAUNCH_REACH : std::max(spellInfo->GetMaxRange(false), 50.0f);
             // A spell aimed at a unit is measured the server's way; a self spell (Reaping Blows) keeps its reach.
-            bool const aimed = (spellInfo->GetExplicitTargetMask() & (TARGET_FLAG_UNIT_MASK | TARGET_FLAG_DEST_LOCATION)) != 0;
+            bool const aimed = traj || (spellInfo->GetExplicitTargetMask() & (TARGET_FLAG_UNIT_MASK | TARGET_FLAG_DEST_LOCATION)) != 0;
+            float selfReach = 0.0f;
+            bool cone = false;
+            SelfAreaOf(spellInfo, vehicle, selfReach, cone);
             // A spell that is not aimed and hits an area around the vehicle (Grappling Rope 1227927: TARGET_DEST_CASTER
             // then TARGET_UNIT_DEST_AREA_ENTRY, 40 yd) reaches only that far, whatever its range: cast from farther, it hits nothing.
-            if (!aimed && !launch)
-            {
-                float areaReach = 0.0f;
-                for (SpellEffectInfo const& effect : spellInfo->GetEffects())
-                {
-                    Targets const a = effect.TargetA.GetTarget();
-                    if (a != TARGET_DEST_CASTER && a != TARGET_SRC_CASTER && a != TARGET_UNIT_CASTER)
-                        continue;
-                    if (effect.TargetB.GetSelectionCategory() == TARGET_SELECT_CATEGORY_AREA)
-                        areaReach = std::max(areaReach, effect.CalcRadius(vehicle, SpellTargetIndex::TargetB).Max);
-                    else if (effect.TargetA.GetSelectionCategory() == TARGET_SELECT_CATEGORY_AREA)
-                        areaReach = std::max(areaReach, effect.CalcRadius(vehicle, SpellTargetIndex::TargetA).Max);
-                }
-                if (areaReach > 0.0f)
-                    castReach = std::min(castReach, std::max(2.0f, areaReach - 2.0f));
-            }
+            if (!aimed && !launch && selfReach > 0.0f)
+                castReach = std::min(castReach, std::max(2.0f, selfReach - 2.0f));
             // Driving: the nearest target in the vehicle's area within the creature search range
             // (the vehicle's script may despawn it outside the area it was given in).
             float const searchReach = drive && !launch ? std::max(castReach, BOT_CREATURE_SEARCH_RANGE) : castReach;
@@ -2591,10 +2646,17 @@ BotQuestMgr::VehicleEngage BotQuestMgr::EngageFromQuestVehicle(Player* bot, Stat
             }
             if (vehicle->GetSpellHistory()->HasCooldown(spellInfo) || vehicle->HasUnitState(UNIT_STATE_CASTING))
                 continue;
+            if (TurnVehicleForCone(vehicle, target, cone))
+            {
+                DiagStep(bot, state, "turning quest vehicle '" + vehicle->GetName() + "' (entry " + std::to_string(vehicle->GetEntry())
+                    + ") to face '" + target->GetName() + "' for its cone spell " + std::to_string(spellId));
+                RefreshStepBudget(state, getMSTime());
+                return VehicleEngage::Driving;
+            }
 
-            // A launch spell (Forsaken Catapult 36283's Launch 68659: TARGET_DEST_TRAJ) is aimed at a point with an arc,
-            // as the client's aim gives it: the top surface above the objective (the deck over a captain below it).
-            SpellCastResult const result = HasTrajDestEffect(spellInfo)
+            // A trajectory spell (Forsaken Catapult 36283's Launch 68659, Burning Bark 382778: TARGET_DEST_TRAJ) is aimed at
+            // a point with an arc, as the client's aim gives it: the top surface above the objective (the deck over a captain below it).
+            SpellCastResult const result = traj
                 ? vehicle->CastSpell(AimTrajectory(vehicle, target), spellId, CastSpellExtraArgs())
                 : vehicle->CastSpell(target, spellId, CastSpellExtraArgs());
             if (result == SPELL_FAILED_NOT_READY)

@@ -12,3 +12,27 @@ DELETE FROM `conditions` WHERE `SourceTypeOrReferenceId` = 18 AND `SourceGroup` 
 INSERT INTO `conditions` (`SourceTypeOrReferenceId`, `SourceGroup`, `SourceEntry`, `SourceId`, `ElseGroup`, `ConditionTypeOrReference`, `ConditionTarget`, `ConditionValue1`, `ConditionValue2`, `ConditionValue3`, `NegativeCondition`, `ErrorType`, `ErrorTextId`, `ScriptName`, `Comment`) VALUES
 (18, 193979, 382680, 0, 0, 47, 0, 70061, 8, 0, 0, 0, 0, '', 'Ruby Whelpling spellclick: quest 70061 Training Wings incomplete'),
 (18, 193979, 382680, 0, 0, 48, 0, 429779, 0, 0, 0, 0, 0, '', 'Ruby Whelpling spellclick: Ruby Whelpling chosen 193979 not credited');
+
+-- Summon Ruby Whelp 382681 seats its caster in seat 0 of the whelp it summons (SummonProperties 6048: Control 4 vehicle;
+-- the effect value is the seat number).
+DELETE FROM `summon_properties_addon` WHERE `SummonPropertiesId` = 6048;
+INSERT INTO `summon_properties_addon` (`SummonPropertiesId`, `EffectValueType`) VALUES
+(6048, 3);
+
+-- The Ruby Whelpling 186771 is the rider's vehicle: the rider flies it and its bar holds Burning Bark 382778, Speed of
+-- Flight 383137 and Call of Life 383133 (in that order, as the retail vehicle bar shows them).
+-- The VehicleId is chosen, not sourced: Vehicle.db2 row 7745 (a server-only value no public source lists). It is an
+-- unused Dragonflight-era row with one seat (VehicleSeat 22791: CAN_CONTROL, HIDE_PASSENGER, DISABLE_GRAVITY,
+-- CAN_ENTER_OR_EXIT, CAN_CAST - the rider steers, is hidden and gets the vehicle action bar with an exit button)
+-- and free pitching (ALLOW_PITCHING, FULLSPEEDPITCHING, pitch -90..90 degrees) for a flying ride, with a close camera
+-- (seat zoom 3-12) for a small creature; this matches the retail quest, where the player becomes the whelp and flies it
+-- up the Ruby Lifeshrine's walls.
+UPDATE `creature_template` SET `VehicleId` = 7745 WHERE `entry` = 186771;
+-- The whelp flies (gravity off), so it is steered through the air up to the Weedlings and Pupstingers on the walls.
+UPDATE `creature_template_difficulty` SET `StaticFlags1` = `StaticFlags1` | 0x20000000 WHERE `Entry` = 186771;
+
+DELETE FROM `creature_template_spell` WHERE `CreatureID` = 186771;
+INSERT INTO `creature_template_spell` (`CreatureID`, `Index`, `Spell`, `VerifiedBuild`) VALUES
+(186771, 0, 382778, 0),
+(186771, 1, 383137, 0),
+(186771, 2, 383133, 0);
