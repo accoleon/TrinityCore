@@ -1,6 +1,6 @@
 # i1371-run1 raw windows
 
-Slice slice-i1371, character Rayna (guid 8). Raw output archived outside the tree under stacks/evidence-archive-2026-12-03/docs/evidence/i1371-run1/. Week 1 (keystone +2/+7/+10, Murder Row Heroic, Den of Nalorakk Mythic, .vault reset, claim) ran on binary 5ec8e3d242/56ae (before the Jackpot-context commit); its Server.log was replaced by the restart, so server-vault-lines-Server.log holds week 2 only (binary with Dungeon_Heroic_Jackpot / Dungeon_Mythic_Jackpot). check-output.log is vault.check on the week-2 boot: the week-1 log lines are not in that boot's Server.log.
+Slice slice-i1371, character Rayna (guid 8). Raw output archived outside the tree under stacks/evidence-archive-2026-12-03/docs/evidence/i1371-run1/. Week 1 (keystone +2/+7/+10, Murder Row Heroic, Den of Nalorakk Mythic, .vault reset, claim) ran on binary 6faf598c3e (Dungeon_Heroic / Dungeon_Mythic contexts); its Server.log was replaced by the restart, so server-vault-lines-Server.log holds week 2 only (binary 214792df85, Dungeon_Heroic_Jackpot / Dungeon_Mythic_Jackpot). check-output.log is vault.check on the week-2 boot: the week-1 log lines are not in that boot's Server.log.
 
 | file | md5 |
 |---|---|
