@@ -104,7 +104,7 @@ void WorldSession::SendMythicPlusAllMapStats()
                 run.Completed = fields[5].GetUInt8() != 0;
                 for (std::size_t i = 0; i < MAX_KEYSTONE_AFFIXES; ++i)
                     run.KeystoneAffixIDs[i] = fields[6 + i].GetInt32();
-                run.RunScore = fields[10].GetFloat();
+                run.RunScore = sMythicPlusMgr->GetStoredRunScore(run.MapChallengeModeID, run.Level, run.DurationMs, fields[10].GetFloat());
                 run.Season = fields[11].GetInt32();
 
                 auto& best = run.Completed ? bestInTime : bestOverTime;

@@ -37,6 +37,10 @@
 #include "Item.h"
 #include "ItemDefines.h"
 #include "MythicPlusMgr.h"
+#include "ItemBonusMgr.h"
+#include "ObjectMgr.h"
+#include "WeeklyRewards.h"
+#include "Log.h"
 #include "Player.h"
 #include "TemporarySummon.h"
 #include "StringFormat.h"
@@ -78,6 +82,8 @@ public:
             { "seasonbest", HandleMythicPlusSeasonBestCommand, rbac::RBAC_PERM_COMMAND_MYTHICPLUS, Console::Yes },
             { "resilience", HandleMythicPlusResilienceCommand, rbac::RBAC_PERM_COMMAND_MYTHICPLUS, Console::Yes },
             { "pulsar", HandleMythicPlusPulsarCommand, rbac::RBAC_PERM_COMMAND_MYTHICPLUS, Console::Yes },
+            { "score", HandleMythicPlusScoreCommand, rbac::RBAC_PERM_COMMAND_MYTHICPLUS, Console::Yes },
+            { "lootlevels", HandleMythicPlusLootLevelsCommand, rbac::RBAC_PERM_COMMAND_MYTHICPLUS, Console::Yes },
         };
         static ChatCommandTable commandTable =
         {
@@ -368,11 +374,26 @@ public:
 
         time_t now = GameTime::GetGameTime();
         KeystoneAffixes affixes = sMythicPlusMgr->GetKeystoneAffixes(level);
+        float oldRating = sMythicPlusMgr->GetPlayerRating(player);
         CharacterDatabaseTransaction trans = CharacterDatabase.BeginTransaction();
         for (int32 mapChallengeModeId : sMythicPlusMgr->GetSeasonMaps())
         {
             MapChallengeModeEntry const* challengeMode = sMapChallengeModeStore.LookupEntry(mapChallengeModeId);
-            int32 durationMs = challengeMode ? int32(challengeMode->CriteriaCount[0]) * IN_MILLISECONDS - 60 * IN_MILLISECONDS : 1800 * IN_MILLISECONDS;
+            uint32 timeLimitMs = challengeMode ? uint32(challengeMode->CriteriaCount[0]) * IN_MILLISECONDS : 1860 * IN_MILLISECONDS;
+            int32 durationMs = int32(timeLimitMs) - 60 * IN_MILLISECONDS;
+            float score = sMythicPlusMgr->ComputeRunScore(level, uint32(durationMs), timeLimitMs);
+
+            WorldPackets::MythicPlus::MythicPlusRun run;
+            run.MapChallengeModeID = mapChallengeModeId;
+            run.Completed = true;
+            run.Level = level;
+            run.DurationMs = durationMs;
+            run.StartDate = now - durationMs / IN_MILLISECONDS;
+            run.CompletionDate = now;
+            run.Season = sMythicPlusMgr->GetSeasonNumber();
+            run.KeystoneAffixIDs = affixes;
+            sMythicPlusMgr->AddPlayerRun(player, run, score);
+
             CharacterDatabasePreparedStatement* stmt = CharacterDatabase.GetPreparedStatement(CHAR_INS_CHARACTER_MYTHIC_PLUS_RUN);
             uint8 index = 0;
             stmt->setUInt64(index++, player->GetGUID().GetCounter());
@@ -385,16 +406,81 @@ public:
             stmt->setUInt8(index++, 1);
             for (std::size_t i = 0; i < MAX_KEYSTONE_AFFIXES; ++i)
                 stmt->setInt32(index++, affixes[i]);
-            stmt->setFloat(index++, 0.0f);
+            stmt->setFloat(index++, score);
             stmt->setUInt64(index++, player->GetGUID().GetCounter());
             trans->Append(stmt);
         }
         CharacterDatabase.DirectCommitTransaction(trans);
 
         player->GetSession()->SendMythicPlusAllMapStats();
-        handler->SendSysMessage(Trinity::StringFormat("Mythic+ season best: {} in-time +{} runs recorded for {} (season {}), resilient keystone level +{}",
-            sMythicPlusMgr->GetSeasonMaps().size(), level, player->GetName(), sMythicPlusMgr->GetSeasonNumber(),
+        handler->SendSysMessage(Trinity::StringFormat("Mythic+ season best: {} in-time +{} runs recorded for {} (season {}), rating {:.1f} -> {:.1f}, resilient keystone level +{}",
+            sMythicPlusMgr->GetSeasonMaps().size(), level, player->GetName(), sMythicPlusMgr->GetSeasonNumber(), oldRating, sMythicPlusMgr->GetPlayerRating(player),
             ChallengeModeRun::GetResilientLevel(player->GetGUID().GetCounter())));
+        return true;
+    }
+
+    // .mythicplus score [player]: the player's dungeon scores and rating from its DungeonScore update field
+    static bool HandleMythicPlusScoreCommand(ChatHandler* handler, Optional<PlayerIdentifier> target)
+    {
+        Player* player = ResolvePlayer(handler, target);
+        if (!player)
+            return false;
+
+        std::vector<std::string> maps;
+        for (MythicPlusScoredRun const& bestRun : sMythicPlusMgr->GetPlayerBestRuns(player))
+            maps.push_back(Trinity::StringFormat("{} +{} {} {} ms {:.1f}", bestRun.Run.MapChallengeModeID, bestRun.Run.Level, bestRun.Run.Completed ? "in time" : "over time",
+                bestRun.Run.DurationMs, bestRun.Score));
+
+        handler->SendSysMessage(Trinity::StringFormat("Mythic+ score: {} rating {:.1f} (season {}, {} runs): {}", player->GetName(), sMythicPlusMgr->GetPlayerRating(player),
+            sMythicPlusMgr->GetSeasonNumber(), player->m_activePlayerData->DungeonScore->TotalRuns, maps.empty() ? std::string("no runs") : fmt::format("{}", fmt::join(maps, "; "))));
+        return true;
+    }
+
+    // .mythicplus lootlevels <mapChallengeModeId> [itemId]: the item level of a dungeon loot item (the first of its Encounter Journal loot
+    // without an item id) from ItemBonusMgr at each keystone level, for the end-of-run and the timed end-of-run item contexts
+    static bool HandleMythicPlusLootLevelsCommand(ChatHandler* handler, uint32 mapChallengeModeId, Optional<uint32> itemId)
+    {
+        MapChallengeModeEntry const* challengeMode = sMapChallengeModeStore.LookupEntry(mapChallengeModeId);
+        if (!challengeMode)
+        {
+            handler->SendSysMessage(Trinity::StringFormat("{} is not a MapChallengeMode.db2 id.", mapChallengeModeId));
+            handler->SetSentErrorMessage(true);
+            return false;
+        }
+
+        if (!itemId)
+        {
+            std::vector<uint32> const* loot = sWeeklyRewardMgr->GetDungeonLoot(uint32(challengeMode->MapID));
+            if (!loot || loot->empty())
+            {
+                handler->SendSysMessage(Trinity::StringFormat("Map {} has no Encounter Journal loot.", challengeMode->MapID));
+                handler->SetSentErrorMessage(true);
+                return false;
+            }
+            itemId = loot->front();
+        }
+
+        ItemTemplate const* proto = sObjectMgr->GetItemTemplate(*itemId);
+        if (!proto)
+            return false;
+
+        for (ItemContext context : { ItemContext::MythicPlus_End_of_Run, ItemContext::MythicPlus_End_of_Run_Time_Chest })
+        {
+            std::vector<std::string> levels;
+            for (int32 level = 2; level <= 20; ++level)
+            {
+                std::vector<int32> bonusListIDs = ItemBonusMgr::GetBonusListsForItem(*itemId, ItemBonusMgr::ItemBonusGenerationParams(context, level));
+                BonusData bonusData;
+                bonusData.Initialize(proto);
+                for (int32 bonusListId : bonusListIDs)
+                    bonusData.AddBonusList(bonusListId);
+                uint32 itemLevel = Item::GetItemLevel(proto, bonusData, 90, 0, 0, 0, 0, false, 0, 0);
+                levels.push_back(Trinity::StringFormat("+{} {} [{}]", level, itemLevel, fmt::join(bonusListIDs, " ")));
+            }
+            std::string line = Trinity::StringFormat("Mythic+ loot levels: item {} map {} context {}: {}", *itemId, challengeMode->MapID, uint32(context), fmt::join(levels, ", "));
+            TC_LOG_INFO("server.mythicplus", "{}", line);
+            handler->SendSysMessage(line);
+        }
         return true;
     }
 
