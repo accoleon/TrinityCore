@@ -1,0 +1,5 @@
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid=r.guid WHERE c.name='Hornfresh' AND r.quest IN (68797,68798)" == 2
+db "SELECT COUNT(*) FROM bot_problematic_quests WHERE quest_id=68798 AND reason='mechanic_skip' AND detail LIKE '%criteria tree 139846%'" >= 1
+db "SELECT COUNT(*) FROM bot_problematic_quests WHERE quest_id=68797 AND reason='mechanic_skip' AND detail LIKE '%creature 193369%'" >= 1
+db "SELECT COUNT(*) FROM character_queststatus q JOIN characters c ON c.guid=q.guid WHERE c.name='Hornfresh' AND q.quest=68799" == 1
+db "SELECT step FROM character_bot_route r JOIN characters c ON c.guid=r.guid WHERE c.name='Hornfresh'" > 455
