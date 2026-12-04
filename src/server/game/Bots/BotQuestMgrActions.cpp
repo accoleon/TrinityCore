@@ -6098,6 +6098,30 @@ void BotQuestMgr::DoHint(Player* bot, State& state, BotGuideStep const& step)
             Advance(bot, state);
             return;
         }
+
+        // The row's own objective is still open and the quest's `|invehicle` leg just before it is where its credit
+        // comes from (Luminous Wings 86806: Distressed civilians are rescued only by the Empowered Dragonhawk 240226's
+        // Grappling Rope): a bot that is not seated (the vehicle died, or it was never boarded) rides the leg again
+        // instead of reaching the point on foot and advancing with nothing credited.
+        // Only a leg whose row names a spellclick creature (the vehicle a player right-clicks) is ridden again; a scene
+        // `|invehicle` leg has nothing to board.
+        if (step.Action == BotGuideAction::Objective && step.ObjectiveIndex >= 1 && state.Route && !bot->GetVehicle()
+            && !StepOwnObjectiveFull(bot, step, step.QuestId))
+        {
+            bool clickLeg = false;
+            for (uint32 i = state.Step; i > 0 && state.Step - i < 6 && !clickLeg; --i)
+            {
+                BotGuideStep const& row = state.Route->Steps[i - 1];
+                if (row.InVehicle && row.QuestId == step.QuestId)
+                {
+                    auto const clicks = sObjectMgr->GetSpellClickInfoMapBounds(row.NpcId);
+                    clickLeg = row.NpcId && clicks.begin() != clicks.end();
+                    break;
+                }
+            }
+            if (clickLeg && RewindToVehicleLeg(bot, state, step, step.QuestId))
+                return;
+        }
     }
 
     // The interaction credit for the preceding `talk`
