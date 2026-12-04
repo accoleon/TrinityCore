@@ -1,0 +1,10 @@
+# Week B claim: the raid slot 62 item (Mythic, final-tier boss) is read in the client and the Nebulous Voidcore
+# Concession (slot 33) is claimed instead; the currency count rises by one.
+expect 'eval return {i=C_PlayerInteractionManager.IsInteractingWithNpcOfType(49),c=C_WeeklyRewards.CanClaimRewards()}' 'results[0].c' == true 20
+expect 'eval local c=C_CurrencyInfo.GetCurrencyInfo(3513) VC=c and c.quantity or 0 return {q=VC,n=c and c.name}' '$ok' == 1
+expect 'eval local r=C_WeeklyRewards.GetActivities(3)[1].rewards[1] local L=C_WeeklyRewards.GetItemHyperlink(r.itemDBID) return {i=r.id,il=L and C_Item.GetDetailedItemLevelInfo(L)}' 'results[0].il' == 328 30
+shot vault-weekB
+expect 'eval C_WeeklyRewards.ClaimReward(33) return {ok=true}' 'results[0].ok' == true
+wait-db "SELECT COUNT(*) FROM character_weekly_reward_choice WHERE guid=8 AND thresholdId=33 AND claimed=1" == 1 30
+assert-log 'CMSG_CLAIM_WEEKLY_REWARD from Rayna: threshold 33, result 0' == 1
+expect 'eval local c=C_CurrencyInfo.GetCurrencyInfo(3513) return {q=c.quantity,d=c.quantity-VC}' 'results[0].d' == 1 20

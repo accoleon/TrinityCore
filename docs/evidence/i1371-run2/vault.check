@@ -1,0 +1,30 @@
+# Item 1371 run 2, the vault boot (week A and week B on one worldserver run; rerun with --since-boot on that boot).
+# Raid kills: once per week per boss at the best difficulty.
+log "WeeklyRewards: Rayna completed type 3 activity tier 0 \(difficulty 0\) level 14 map 3004 encounter 3420" == 1
+log "WeeklyRewards: Rayna killed DungeonEncounter 3420 on difficulty 17: already counted this week on difficulty 14" == 1
+log "WeeklyRewards: Rayna killed DungeonEncounter 3420 on difficulty 15: the week's kill \(run [0-9]+\) rises from difficulty 14" == 1
+log "WeeklyRewards: Rayna completed type 6 activity tier 249 \(difficulty 0\) level [0-9]+ map 0 encounter 0" == 8
+log "WeeklyRewards: Rayna completed type 1 activity tier 254 \(difficulty 2\) level 0 map 2813" == 1
+# Week A generation: every unlocked slot has an item at its target item level (final == target).
+log "WeeklyRewards: Rayna slot 62 \(type 3 .*difficulty 15 level 15 .*, 311 after the track rank \(raid loot tier 3 track rank item level 311\)" == 1
+log "WeeklyRewards: Rayna slot 107 \(type 3 .*difficulty 14 level 14 .*encounter 3455\): .*, 298 after the track rank \(raid loot tier 3 track rank item level 298\)" == 1
+log "WeeklyRewards: Rayna slot 108 \(type 3 .*difficulty 17 level 17 .*encounter 3470\): .*, 279 after the track rank \(raid loot tier 1 track rank item level 279\)" == 1
+log "WeeklyRewards: Rayna slot 137 \(type 6 .*level 8 .*bonus lists \[12841 .*, 305 after the track rank \(MythicPlusSeasonRewardLevels item level 305\)" == 1
+log "WeeklyRewards: Rayna slot 138 \(type 6 .*level 5 .*bonus lists \[12833 .*, 292 after the track rank \(MythicPlusSeasonRewardLevels item level 292\)" == 1
+log "WeeklyRewards: Rayna slot 139 \(type 6 .*level 1 .*bonus lists \[12825 .*, 279 after the track rank \(MythicPlusSeasonRewardLevels item level 279\)" == 1
+log "WeeklyRewards: Rayna slot 10 \(type 1 .*, 289 after the track rank \(MythicPlusSeasonRewardLevels item level 289\)" == 1
+log "WeeklyRewards: Rayna slot 33 \(type 5 Concession\): currency 3513 x1" == 2
+log "no upgrade track rank|carry no upgrade track|no Encounter Journal loot" == 0
+log "WeeklyRewards: Rayna claimed slot 62: .*item level 311 \(generated for item level 311\)" == 1
+log "CMSG_CLAIM_WEEKLY_REWARD from Rayna: threshold 62, result 0" == 1
+# Week B: Mythic final-tier boss -> Myth rank 4; the Voidcore Concession claimed.
+log "WeeklyRewards: Rayna slot 62 \(type 3 .*difficulty 16 level 16 .*, 328 after the track rank \(raid loot tier 4 track rank item level 328\)" == 1
+log "CMSG_CLAIM_WEEKLY_REWARD from Rayna: threshold 33, result 0" == 1
+db "SELECT claimed FROM character_weekly_reward_choice WHERE guid = 8 AND thresholdId = 33" == 1
+db "SELECT Quantity FROM character_currency WHERE CharacterGuid = 8 AND Currency = 3513" == 1
+# Quest 94474 accepted from Vaultkeeper Elysa, status 3 = incomplete (objective left incomplete: item 265039 does not exist).
+db "SELECT status FROM character_queststatus WHERE guid = 8 AND quest = 94474" == 3
+db "SELECT COUNT(*) FROM character_queststatus_objectives WHERE guid = 8 AND quest = 94474 AND data > 0" == 0
+db world "SELECT COUNT(*) FROM creature_queststarter WHERE id = 239670 AND quest = 94474" == 1
+db world "SELECT COUNT(*) FROM creature_questender WHERE id = 239670 AND quest = 94474" == 1
+db world "SELECT COUNT(*) FROM gameobject WHERE id = 549189 AND map = 0" == 1

@@ -1,0 +1,13 @@
+# Vaultkeeper Elysa (creature 239670, guid 8001371) offers quest 94474 "The Great Vault"; Rayna accepts it and the
+# objective 468752 (QUEST_OBJECTIVE_ITEM 265039, "Collect a reward from the Great Vault") is read from the quest log.
+key Escape
+expect 'eval if GameMenuFrame:IsShown() then HideUIPanel(GameMenuFrame) end C_WeeklyRewards.CloseInteraction() if WeeklyRewardsFrame then HideUIPanel(WeeklyRewardsFrame) end return {q=C_QuestLog.IsOnQuest(94474)}' 'results[0].q' == false
+type /target Vaultkeeper Elysa
+expect 'eval return {g=UnitGUID("target")}' 'results[0].g' ~= Creature-0-.*-239670-
+expect 'eval SetBinding("F","INTERACTTARGET") return {ok=true}' 'results[0].ok' == true
+key f
+expect 'eval return {q=GetQuestID(),t=GetTitleText()}' 'results[0].q' == 94474 20
+expect 'eval AcceptQuest() return {ok=true}' 'results[0].ok' == true
+expect 'eval return {q=C_QuestLog.IsOnQuest(94474)}' 'results[0].q' == true 20
+expect 'eval local o=C_QuestLog.GetQuestObjectives(94474)[1] return {t=o.text,ty=o.type,f=o.numFulfilled,r=o.numRequired,d=o.finished}' 'results[0].r' == 1
+wait-db "SELECT COUNT(*) FROM character_queststatus WHERE guid=8 AND quest=94474" == 1 60

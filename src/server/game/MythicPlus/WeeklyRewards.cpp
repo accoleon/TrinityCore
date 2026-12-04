@@ -542,8 +542,11 @@ WeeklyRewardClaimResult PlayerWeeklyRewards::Claim(uint32 thresholdId)
 
     UpdateAvailableRewardsField();
 
-    TC_LOG_INFO("server.weeklyrewards", "WeeklyRewards: {} claimed slot {}: item {} bonus lists [{}], item level {} (generated for item level {})",
-        _owner->GetName(), choice.ThresholdId, choice.RewardId, fmt::join(choice.BonusListIDs, " "), claimedItemLevel, choice.ItemLevel);
+    if (choice.RewardType == WeeklyRewardType::Currency)
+        TC_LOG_INFO("server.weeklyrewards", "WeeklyRewards: {} claimed slot {}: currency {} x{}", _owner->GetName(), choice.ThresholdId, choice.RewardId, choice.Quantity);
+    else
+        TC_LOG_INFO("server.weeklyrewards", "WeeklyRewards: {} claimed slot {}: item {} bonus lists [{}], item level {} (generated for item level {})",
+            _owner->GetName(), choice.ThresholdId, choice.RewardId, fmt::join(choice.BonusListIDs, " "), claimedItemLevel, choice.ItemLevel);
 
     return WeeklyRewardClaimResult::Success;
 }
