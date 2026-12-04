@@ -18,10 +18,14 @@
 #ifndef TRINITYCORE_CHALLENGE_MODE_RUN_H
 #define TRINITYCORE_CHALLENGE_MODE_RUN_H
 
+#include "AsyncCallbackProcessor.h"
+#include "DatabaseEnvFwd.h"
 #include "Define.h"
 #include "MythicPlusMgr.h"
 #include "ObjectGuid.h"
 #include <ctime>
+#include <functional>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -44,6 +48,9 @@ static constexpr int32 CHALLENGE_MODE_ELAPSED_TIMER_ID = 1;
 static constexpr uint32 CHALLENGE_MODE_COUNTDOWN_SECONDS = 10;
 // Challenger's Might: effect 0 SPELL_AURA_MOD_INCREASE_HEALTH_PERCENT, effect 1 SPELL_AURA_MOD_DAMAGE_PERCENT_DONE (all schools)
 static constexpr uint32 SPELL_CHALLENGERS_MIGHT = 206150;
+// Challenger's Burden: effect 0 SPELL_AURA_DUMMY, the seconds a death adds. The client's C_ChallengeMode.GetDeathCount()
+// returns the death count times this aura's effect 0 amount (its DB2 base points, 5, when the player has no aura)
+static constexpr uint32 SPELL_CHALLENGERS_BURDEN = 206151;
 
 // Xal'atath's Bargain: Pulsar (KeystoneAffix 162)
 static constexpr int32 KEYSTONE_AFFIX_XALATATHS_BARGAIN_PULSAR = 162;
@@ -64,18 +71,22 @@ static constexpr uint32 KEYSTONE_RESILIENCE_MIN_LEVEL = 12;
  * carries the season's final affix). On completion the keystone owner's Mythic Keystone is upgraded by the levels the
  * time earned (MapChallengeMode CriteriaCount1-3) and moved to another season pool dungeon, or lowered by one level
  * when the run is over time; every party member in the instance gets a character_mythic_plus_run row.
- * Every hostile creature of the instance carries Challenger's Might for the run's level and affixes.
+ * Every hostile creature of the instance carries Challenger's Might for the run's level and affixes; every player in the
+ * instance carries Challenger's Burden with the run's death penalty.
+ * The run reads and writes character_mythic_plus_run asynchronously; its callbacks run in Update() on the map thread.
  */
 class TC_GAME_API ChallengeModeRun
 {
 public:
     ChallengeModeRun(InstanceMap* map, MapChallengeModeEntry const* challengeMode, uint32 level, KeystoneAffixes const& affixes,
         ObjectGuid keystoneOwner, ObjectGuid keystoneItem);
+    ~ChallengeModeRun();
 
     void Start();
     void Update(uint32 diff);
 
     void OnPlayerEnter(Player* player);
+    void OnPlayerLeave(Player* player);
     void OnPlayerDeath(Player* player);
     void OnScenarioCompleted();
     void Abandon(Player* player);
@@ -105,7 +116,10 @@ public:
 
     // the lowest of the character's best in-time keystone levels over every season pool dungeon this season (0 when a pool
     // dungeon has no in-time run): the level its keystones keep after a failed run of KEYSTONE_RESILIENCE_MIN_LEVEL or higher
+    // (a synchronous read for the GM commands; a run reads it asynchronously)
     static uint32 GetResilientLevel(ObjectGuid::LowType guid);
+    // the resilient level from the rows of CHAR_SEL_CHARACTER_MYTHIC_PLUS_BEST_IN_TIME
+    static uint32 ComputeResilientLevel(PreparedQueryResult const& result);
     // the player's own Void Pulsar (own) or the first Void Pulsar of another player (GM staging of a contact)
     Creature* FindVoidPulsar(Player* player, bool own) const;
 
@@ -130,10 +144,14 @@ private:
     void SendStart(Player* receiver) const;
     void SendElapsedTimer(Player* receiver) const;
     void SendToPlayers(WorldPacket const* packet) const;
+    void ApplyBurden(Player* player) const;
     uint32 GetDeathPenaltySeconds() const;
     uint32 ComputeUpgradeLevels(uint32 durationMs) const;
+    // a failed keystone of KEYSTONE_RESILIENCE_MIN_LEVEL or higher reads the owner's resilient level first, asynchronously
     void UpdateKeystone(int32 levelChange, bool changeDungeon, char const* reason);
-    void SaveRuns(uint32 durationMs, bool inTime);
+    void ChangeKeystone(int32 levelChange, bool changeDungeon, char const* reason, std::optional<uint32> resilientLevel);
+    // commits the party's character_mythic_plus_run rows asynchronously, then calls afterSave
+    void SaveRuns(uint32 durationMs, bool inTime, std::function<void()> afterSave);
 
     InstanceMap* _map;
     MapChallengeModeEntry const* _challengeMode;
@@ -155,6 +173,9 @@ private:
     uint32 _pulsarCastLeftMs;       // the running Void Pulsar cast, 0 when none
     uint32 _pulsarMoveMs;
     std::vector<VoidPulsar> _voidPulsars;
+
+    QueryCallbackProcessor _queryCallbacks;
+    AsyncCallbackProcessor<TransactionCallback> _transactionCallbacks;
 };
 
 #endif // TRINITYCORE_CHALLENGE_MODE_RUN_H
