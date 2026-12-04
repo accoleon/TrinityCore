@@ -89,6 +89,8 @@ namespace
     constexpr float BOT_QUEST_ITEM_RANGE = 4.0f;
     // The farthest a quest item aimed at a unit is cast from (TryUseQuestItemOnObjective), inside the spell's own range.
     constexpr float BOT_QUEST_ITEM_UNIT_REACH_MAX = 25.0f;
+    // How near a creature this step's credit item already hit stays the bot's fight when it is not yet in combat with it.
+    constexpr float BOT_CREDIT_ITEM_FIGHT_REACH = 40.0f;
 
     // Re-trying an incomplete quest must not loop forever: after this many
     // rewinds the step is skipped (and the route can move on).
@@ -5429,11 +5431,13 @@ bool BotQuestMgr::UseCreditItemOnQuestCreature(Player* bot, State& state, Quest 
         return false;
 
     // The nearest creature the spell accepts as its explicit target (Spell::CheckExplicitTarget: hostile for an enemy
-    // target) that this bot's hit is not already on, a grounded one before one in the air: a walk ends under a flyer.
+    // target), a grounded one before one in the air: a walk ends under a flyer. One this step's item already hit (the
+    // spell's aura from this bot, or ItemUseSeeded) is the fight's while one of the quest's kill objectives is open.
     SyncItemUseStreak(state);
     Creature* target = nullptr;
     bool targetGrounded = false;
     float targetDistance = 0.0f;
+    Creature* hit = nullptr;
     for (uint32 entry : entries)
     {
         std::list<Creature*> candidates;
@@ -5441,14 +5445,21 @@ bool BotQuestMgr::UseCreditItemOnQuestCreature(Player* bot, State& state, Quest 
         for (Creature* candidate : candidates)
         {
             if (!candidate->IsAlive() || !candidate->IsInWorld() || !bot->InSamePhase(candidate)
-                || state.ItemUseUnreachable.count(candidate->GetGUID()) || candidate->HasAura(spellId, bot->GetGUID())
+                || state.ItemUseUnreachable.count(candidate->GetGUID())
                 || spellInfo->CheckExplicitTarget(bot, candidate) != SPELL_CAST_OK)
                 continue;
+            float const distance = bot->GetDistance(candidate);
+            if (candidate->HasAura(spellId, bot->GetGUID()) || state.ItemUseSeeded.count(candidate->GetGUID()))
+            {
+                if ((candidate->IsInCombatWith(bot) || distance <= BOT_CREDIT_ITEM_FIGHT_REACH)
+                    && (!hit || distance < bot->GetDistance(hit)))
+                    hit = candidate;
+                continue;
+            }
             float const floor = candidate->GetMap()->GetHeight(candidate->GetPhaseShift(), candidate->GetPositionX(),
                 candidate->GetPositionY(), candidate->GetPositionZ() + 0.5f, true, 400.0f);
             bool const grounded = floor > INVALID_HEIGHT ? candidate->GetPositionZ() - floor <= BOT_OBJECTIVE_AIRBORNE_HEIGHT
                                                          : !candidate->IsFlying();
-            float const distance = bot->GetDistance(candidate);
             if (!target || (grounded && !targetGrounded) || (grounded == targetGrounded && distance < targetDistance))
             {
                 target = candidate;
@@ -5457,11 +5468,39 @@ bool BotQuestMgr::UseCreditItemOnQuestCreature(Player* bot, State& state, Quest 
             }
         }
     }
+    if (hit && otherOpen)
+    {
+        EngageObjectiveCreature(bot, state, hit, questId, 0, /*isKillObjective*/ true);
+        return true;
+    }
     if (!target)
         return false;
 
+    // The item's cooldown: the creature is fought without it while a kill objective is open.
+    bool const ready = bot->GetSpellHistory()->IsReady(spellInfo, item->GetEntry());
+    if (!ready && otherOpen)
+    {
+        EngageObjectiveCreature(bot, state, target, questId, 0, /*isKillObjective*/ true);
+        return true;
+    }
+
     if (!IsInSpellReach(bot, target, spellInfo, BOT_QUEST_ITEM_RANGE) || !bot->IsWithinLOSInMap(target))
     {
+        // No navmesh path to it (a ledge spawn): the next tick picks another one instead of a walk that never ends.
+        if (state.ItemUseApproachTarget != target->GetGUID())
+        {
+            PathGenerator path(bot);
+            path.CalculatePath(target->GetPositionX(), target->GetPositionY(), target->GetPositionZ(), false);
+            if (path.GetPathType() & PATHFIND_NOPATH)
+            {
+                state.ItemUseUnreachable.insert(target->GetGUID());
+                InteractEv("use", bot, state, target->GetEntry(), target->GetGUID(), questId, "target_unreachable")
+                    .UInt("spawn", uint32(target->GetSpawnId())).Str("why", "no_path").Real("yd", targetDistance)
+                    .Real("target_x", target->GetPositionX()).Real("target_y", target->GetPositionY())
+                    .Real("target_z", target->GetPositionZ()).Emit();
+                return true;
+            }
+        }
         DiagStep(bot, state, "walking to " + target->GetName() + " (entry " + std::to_string(target->GetEntry())
             + ") to hit it with item " + std::to_string(item->GetEntry()) + ": its spell credits the caster on the hit",
             std::to_string(uint32(targetDistance)) + " yd away");
@@ -5470,6 +5509,8 @@ bool BotQuestMgr::UseCreditItemOnQuestCreature(Player* bot, State& state, Quest 
         WalkToTarget(bot, state, target->GetPositionX(), target->GetPositionY(), target->GetPositionZ());
         return true;
     }
+    if (!ready)
+        return true;            // the credit is open: the item's cooldown runs out first
 
     ResetItemUseApproach(state);
     state.LastItemUseMs = getMSTime();
