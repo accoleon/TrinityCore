@@ -52,7 +52,7 @@ INSERT INTO `gameobject` (`guid`, `id`, `map`, `zoneId`, `areaId`, `spawnDifficu
 -- world data. Sources: the quest NPCs' positions from the stefalwow sniff (TheWakingShores_Spawns.sql /
 -- TheWakingShores_OSpawns.sql, build 67451); quest giver / ender and gossip option ids and texts from the Zygor
 -- guide (ZygorLevelingCommonDRAGON.lua: the talk NPC of each accept / turnin line, the |gossip N lines).
--- Ids: creature guids 99466440-99466448, gameobject guids 99466444-99466456, gossip MenuIDs 91440-91447.
+-- Ids: creature guids 99466440-99466448, gameobject guids 99466444-99466456, gossip MenuIDs 91440-91448.
 -- ---------------------------------------------------------------------------------------------------------------
 
 -- Quest NPCs with no spawn: Xius, Akxall, Mother Elion, Zahkrana (66115), Amella (70061), Lord Andestrasz 193287
@@ -166,3 +166,23 @@ INSERT INTO `gameobject` (`guid`, `id`, `map`, `zoneId`, `areaId`, `spawnDifficu
 (99466454, 379037, 2444, 13644, 13727, '0', 0, 0, 0, -1, 1646.0452, -289.4861, 331.8166, 0.4687438, 0, 0, 0.2322321, 0.9726604, 30, 255, 1, '', NULL, 67451),
 (99466455, 379037, 2444, 13644, 13727, '0', 0, 0, 0, -1, 1685.8629, -223.7865, 330.8402, 1.7942454, 0, 0, 0.7815351, 0.6238613, 30, 255, 1, '', NULL, 67451),
 (99466456, 379037, 2444, 13644, 13727, '0', 0, 0, 0, -1, 1681.1649, -203.0781, 330.4052, 4.9046183, 0, 0, -0.6359844, 0.7717019, 30, 255, 1, '', NULL, 67451);
+
+-- The Skytop Observatory 68796: Celormu 198040 offers gossip option 107284 (Zygor text) and credits Start Race
+-- 198049 (the client's kill-credit spell effect for 198049 belongs to this race start). The race itself
+-- (Reach Skytop Observatory 198050) is a skyriding course and stays unscripted.
+UPDATE `creature_template` SET `npcflag` = `npcflag` | 1, `AIName` = 'SmartAI' WHERE `entry` = 198040;
+DELETE FROM `gossip_menu` WHERE `MenuID` = 91448;
+INSERT INTO `gossip_menu` (`MenuID`, `TextID`, `VerifiedBuild`) VALUES (91448, 68, 0);
+DELETE FROM `gossip_menu_option` WHERE `MenuID` = 91448;
+INSERT INTO `gossip_menu_option` (`MenuID`, `GossipOptionID`, `OptionID`, `OptionNpc`, `OptionText`, `OptionBroadcastTextID`, `Language`, `Flags`, `ActionMenuID`, `ActionPoiID`, `GossipNpcOptionID`, `BoxCoded`, `BoxMoney`, `BoxText`, `BoxBroadcastTextID`, `SpellID`, `OverrideIconID`, `VerifiedBuild`) VALUES
+(91448, 107284, 0, 0, 'I''d like to try the course to Skytop Observatory.', 0, 0, 0, 0, 0, NULL, 0, 0, NULL, 0, NULL, NULL, 0);
+DELETE FROM `creature_template_gossip` WHERE `CreatureID` = 198040;
+INSERT INTO `creature_template_gossip` (`CreatureID`, `MenuID`, `VerifiedBuild`) VALUES (198040, 91448, 0);
+DELETE FROM `conditions` WHERE `SourceTypeOrReferenceId` = 15 AND `SourceGroup` = 91448 AND `SourceEntry` = 0;
+INSERT INTO `conditions` (`SourceTypeOrReferenceId`, `SourceGroup`, `SourceEntry`, `SourceId`, `ElseGroup`, `ConditionTypeOrReference`, `ConditionTarget`, `ConditionValue1`, `ConditionValue2`, `ConditionValue3`, `NegativeCondition`, `Comment`) VALUES
+(15, 91448, 0, 0, 0, 47, 0, 68796, 8, 0, 0, 'Celormu race gossip: 68796 incomplete'),
+(15, 91448, 0, 0, 0, 48, 0, 431715, 0, 0, 0, 'Celormu race gossip: Start Race still 0');
+DELETE FROM `smart_scripts` WHERE `source_type` = 0 AND `entryorguid` = 198040;
+INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `event_type`, `event_phase_mask`, `event_chance`, `event_flags`, `event_param1`, `event_param2`, `event_param3`, `event_param4`, `event_param5`, `action_type`, `action_param1`, `action_param2`, `action_param3`, `action_param4`, `action_param5`, `action_param6`, `target_type`, `target_param1`, `target_param2`, `target_param3`, `target_param4`, `target_x`, `target_y`, `target_z`, `target_o`, `comment`) VALUES
+(198040, 0, 0, 1, 62, 0, 100, 0, 91448, 0, 0, 0, 0, 33, 198049, 0, 0, 0, 0, 0, 7, 0, 0, 0, 0, 0, 0, 0, 0, 'Celormu - On gossip option 107284 selected - Invoker kill credit Start Race 198049'),
+(198040, 0, 1, 0, 61, 0, 100, 0, 0, 0, 0, 0, 0, 72, 0, 0, 0, 0, 0, 0, 7, 0, 0, 0, 0, 0, 0, 0, 0, 'Celormu - Linked - close gossip');
