@@ -734,6 +734,10 @@ private:
     static std::string MakeProblemKey(uint32 questId, std::string const& reason, uint8 race, uint8 botClass);
 
     std::map<ObjectGuid, WorldSession*> _botSessions;   // bot-state: teardown BotMgr::LogoutBot
+    /// Game accounts whose character row is queued but not yet committed: the row is invisible to
+    /// `AccountMgr::GetCharactersCount` until then, so `EnsureBotGameAccount` must not hand the account out
+    /// again. The weak pointer expires when `FinishCharacterCreation` (or an abandoned creation) drops the pending row.
+    std::map<uint32, std::weak_ptr<BotPendingCharacter>> _pendingCreationAccounts;   // bot-state: teardown BotMgr::BeginCharacterCreation
     /// Bots whose bag pass (`EnsureBotBags`) has completed: it ran at a moment
     /// the bot could actually take items (alive, out of combat - the core's own
     /// CanEquipItem gate), so there is nothing left to retry for this session.
