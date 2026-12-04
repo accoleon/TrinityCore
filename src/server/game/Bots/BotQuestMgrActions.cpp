@@ -5779,6 +5779,22 @@ void BotQuestMgr::DoKill(Player* bot, State& state, BotGuideStep const& step)
                 }
         }
     }
+    if (!target && state.UnreachableSkipStep == state.Step && !state.UnreachableSkipped.empty())
+    {
+        // Every objective creature within the search is one the step passed over (held unreachable, or hovering
+        // out of reach): their spawns and the guide point are where those same creatures are, so a walk there
+        // ends under them again. The bot holds where it stands; the target layer engages one that comes within
+        // reach, and the step's interaction budget bounds the wait.
+        uint32 const live = uint32(std::count_if(state.UnreachableSkipped.begin(), state.UnreachableSkipped.end(),
+            [bot](ObjectGuid const& guid) { Creature const* c = ObjectAccessor::GetCreature(*bot, guid); return c && c->IsAlive(); }));
+        if (bot->isMoving() && !bot->IsFlying())
+            bot->StopMoving();
+        state.HasMoveTarget = false;
+        DiagStep(bot, state, "every objective creature within " + std::to_string(uint32(BOT_CREATURE_SEARCH_RANGE))
+            + " yd is out of the walk's reach (held unreachable or airborne); holding here for one that comes within reach",
+            std::to_string(live) + " passed over");
+        return;
+    }
     if (!target)
     {
         uint32 const walkEntry = candidates.front();
