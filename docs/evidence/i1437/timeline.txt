@@ -1,0 +1,27 @@
+# tools/telemetry/telemetry i1437 timeline Jadtestpalb --limit 0 | rg 'Guide.quest|approach.hold|monster_objective|interact.use|fight_end'
+12-04 15:16:55.883  6426  Guide.quest.staged                 gm                    {"quest":66122,"verb":"reward","status":6}
+12-04 15:16:55.883  6428  Guide.quest.edited                 bot                   {"quest":66122,"window_s":60,"note":"cursor back at the staged step_order 304 (index 501; it was at index 501)","step_order":304,"index":501,"from_index":501}
+12-04 15:16:56.203  6432  Guide.quest.accepted               bot         88        {"step":504,"quest":66123,"quest_level":15,"from":"npc","entry":191895,"giver_guid":"Creature-0-1-2444-0-191895-00000006F0"}
+12-04 15:16:57.081  6440  Guide.quest.staged                 gm                    {"quest":66123,"verb":"add","status":3}
+12-04 15:16:57.081  6443  Guide.quest.edited                 bot                   {"quest":66123,"window_s":60,"note":"cursor back at the staged step_order 304 (index 501; it was at index 505)","step_order":304,"index":501,"from_index":505}
+12-04 15:17:35.027  6860  Combat.rotation.fight_end          bot         89    40  {"ms":32629,"kills":1,"result":"won","hp_from":17.853561401367188,"hp_to":94.81778717041016,"entry":188447}
+12-04 15:17:35.267  6865  Guide.quest.objective              bot         89    40  {"step":505,"quest":66123,"objective":427121,"objective_type":0,"object":188447,"from":0,"to":1,"required":1}
+12-04 15:17:35.267  6866  Guide.quest.objectives_done        bot         89    40  {"step":505,"quest":66123}
+12-04 15:17:45.625  6994  Guide.quest.turned_in              bot         92        {"step":508,"quest":66123,"quest_level":15,"to":"npc","entry":191895,"xp":2100,"reward_item":0}
+12-04 15:17:45.860  6997  Guide.quest.accepted               bot         93        {"step":509,"quest":66124,"quest_level":15,"from":"npc","entry":191895,"giver_guid":"Creature-0-1-2444-0-191895-00000006F0"}
+12-04 15:18:26.333  7275  Guide.quest.mechanic_skip          bot         94        {"step":510,"quest":66124,"kind":"credit","objective":427395,"objective_type":0,"creature":187278,"from":0,"to":1,"required":1,"row":"talk","missing_credit":...
+12-04 15:18:26.333  7276  Guide.quest.problem                bot         94        {"step":510,"quest":66124,"reason":"mechanic_skip","problem_type":"quest","detail":"objective 427395 credited by the controller at the guide point: objective...
+12-04 15:18:26.581  7277  Guide.quest.objective              bot         94        {"step":510,"quest":66124,"objective":427395,"objective_type":0,"object":187278,"from":0,"to":1,"required":1}
+12-04 15:18:26.581  7278  Guide.quest.objectives_done        bot         94        {"step":510,"quest":66124}
+12-04 15:18:27.343  7301  Guide.quest.accepted               bot         98        {"step":515,"quest":66079,"quest_level":15,"from":"npc","entry":187115,"giver_guid":"Creature-0-1-2444-0-187115-0000000430"}
+12-04 15:18:33.921  7347  Guide.quest.accepted               bot        100        {"step":517,"quest":66963,"quest_level":15,"from":"npc","entry":191698,"giver_guid":"Creature-0-1-2444-0-191698-0000000417"}
+12-04 15:18:39.793  7375  Guide.quest.turned_in              bot        102        {"step":519,"quest":66963,"quest_level":15,"to":"npc","entry":187705,"xp":260,"reward_item":0}
+12-04 15:18:40.038  7378  Guide.quest.accepted               bot        103        {"step":520,"quest":66524,"quest_level":15,"from":"npc","entry":187705,"giver_guid":"Creature-0-1-2444-0-187705-00000001CA"}
+
+# before the C++ fix (binary 8603be6320 + migration): Jadtestpal
+12-04 15:08:01.091  2955  Combat.approach.hold             bot         23    16  {"zygor_step":305,"entry":188447,"guid":"Creature-0-1-2444-0-188447-0000000115","why":"elite","patrol":false,"reach":16.5,"to_target_yd":1.8599793910980225,"...
+12-04 15:10:01.234  3206  Combat.approach.abort            bot         23    16  {"zygor_step":305,"why":"hold_max","held_ms":120143,"entry":188447,"to_target_yd":1.8599793910980225,"to_lane_yd":18.924264907836914}
+12-04 15:11:07.436  3519  Combat.rotation.fight_end        bot         23    16  {"ms":64056,"kills":1,"result":"won","hp_from":100,"hp_to":97.02222442626953,"entry":188447}
+12-04 15:11:07.648  3523  Guide.quest.objective            bot         23    16  {"step":505,"quest":66123,"objective":427121,"objective_type":0,"object":188447,"from":0,"to":1,"required":1}
+12-04 15:11:07.648  3524  Guide.quest.objectives_done      bot         23    16  {"step":505,"quest":66123}
+12-04 15:11:28.085  3635  Guide.quest.turned_in            bot         43        {"step":508,"quest":66123,"quest_level":15,"to":"npc","entry":191895,"xp":2100,"reward_item":0}

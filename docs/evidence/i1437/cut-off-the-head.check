@@ -1,0 +1,6 @@
+# Cut Off the Head (66123): Jadzigeth's spawn is in the world DB and the staged bot turned the quest in.
+db world "SELECT COUNT(*) FROM creature WHERE guid=99466521 AND id=188447 AND PhaseId=20360" == 1
+db world "SELECT COUNT(*) FROM creature_template WHERE entry=188447 AND faction=14 AND AIName='SmartAI'" == 1
+db world "SELECT COUNT(*) FROM conditions WHERE SourceTypeOrReferenceId=26 AND SourceGroup=20360 AND SourceEntry=13730 AND ConditionValue1=66123" == 1
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_04_13_world_jadzigeth_spawn.sql'" == 1
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid=r.guid WHERE c.name='Jadtestpalb' AND r.quest=66123" == 1
