@@ -2529,6 +2529,7 @@ bool BotQuestMgr::CastVehicleSpellAtAttackers(Player* bot, State& state, uint32 
             .Real("exact_yd", vehicle->GetExactDist(target)).Int("area_covers", int64(targetCovers))
             .UInt("rider_attackers", uint32(bot->getAttackers().size())).UInt("vehicle_attackers", uint32(vehicle->getAttackers().size()))
             .Real("rider_hp_pct", bot->GetHealthPct())
+            .Real("vehicle_hp_pct", vehicle->GetHealthPct()).UInt("vehicle_max_hp", vehicle->GetMaxHealth()).UInt("vehicle_level", vehicle->GetLevel())
             .Str("quest_status", !quest ? "no_quest" : bot->GetQuestStatus(questId) == QUEST_STATUS_INCOMPLETE ? "open" : "done").Emit();
         if (result == SPELL_CAST_OK)
         {
