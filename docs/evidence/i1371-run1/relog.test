@@ -1,0 +1,9 @@
+# Relog: the claimed week's choices are gone from the client (no rewards to claim, none generated, none available).
+expect 'eval C_WeeklyRewards.CloseInteraction() Logout() return {ok=true}' 'results[0].ok' == true
+wait-db "SELECT online FROM characters WHERE guid=8" == 0 60
+enter-world
+wait-bar 60
+expect 'eval return {h=C_WeeklyRewards.HasAvailableRewards(),g=C_WeeklyRewards.HasGeneratedRewards(),c=C_WeeklyRewards.CanClaimRewards()}' 'results[0].g' == false 60
+expect 'eval return {h=C_WeeklyRewards.HasAvailableRewards()}' 'results[0].h' == false
+expect 'eval local a=C_WeeklyRewards.GetActivities(Enum.WeeklyRewardChestThresholdType.Activities) local n=0 for _,x in ipairs(a) do n=n+#(x.rewards or {}) end return {n=n,a=#a}' 'results[0].n' == 0
+expect 'eval local a=C_WeeklyRewards.GetActivities(Enum.WeeklyRewardChestThresholdType.Activities) return {a=#a}' 'results[0].a' == 3

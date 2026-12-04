@@ -1,0 +1,13 @@
+# After the five runs of the week (Kings' Rest +2, +7, +10; Murder Row Heroic; Den of Nalorakk Mythic): the client's vault rows.
+# Order of the week's runs: +10, +7, +2, Mythic, Heroic. Slot 10 (1 run) = +10 (tier 256 level 10), slot 22 (4 runs) = the
+# 4th best = Mythic (tier 255 level 0), slot 56 (8 runs) locked at 5. No rewards are available before the reset.
+key Escape
+expect 'eval local a=C_WeeklyRewards.GetActivities(Enum.WeeklyRewardChestThresholdType.Activities) local t={} for i,x in ipairs(a) do t[i]={id=x.id,th=x.threshold,p=x.progress,l=x.level,ti=x.activityTierID} end return {n=#a,t=t}' 'results[0].t[0].p' == 5 240
+expect 'eval local a=C_WeeklyRewards.GetActivities(Enum.WeeklyRewardChestThresholdType.Activities) return {l=a[1].level,ti=a[1].activityTierID,id=a[1].id}' 'results[0].l' == 10
+expect 'eval local a=C_WeeklyRewards.GetActivities(Enum.WeeklyRewardChestThresholdType.Activities) return {l=a[1].level,ti=a[1].activityTierID,id=a[1].id}' 'results[0].ti' == 256
+expect 'eval local a=C_WeeklyRewards.GetActivities(Enum.WeeklyRewardChestThresholdType.Activities) return {l=a[2].level,ti=a[2].activityTierID,id=a[2].id,p=a[2].progress}' 'results[0].ti' == 255
+expect 'eval local a=C_WeeklyRewards.GetActivities(Enum.WeeklyRewardChestThresholdType.Activities) return {l=a[3].level,ti=a[3].activityTierID,id=a[3].id,p=a[3].progress}' 'results[0].ti' == 0
+expect 'eval local r=C_WeeklyRewards.GetSortedProgressForActivity(Enum.WeeklyRewardChestThresholdType.Activities,false) local t={} for i,x in ipairs(r or {}) do t[i]={d=x.difficulty,n=x.numPoints} end return {n=#(r or {}),t=t}' 'results[0].n' >= 3
+expect 'eval local h,m,k=C_WeeklyRewards.GetNumCompletedDungeonRuns() return {h=h,m=m,k=k}' 'results[0].k' == 3
+expect 'eval local h,m,k=C_WeeklyRewards.GetNumCompletedDungeonRuns() return {h=h,m=m,k=k}' 'results[0].h' == 1
+expect 'eval return {h=C_WeeklyRewards.HasAvailableRewards(),g=C_WeeklyRewards.HasGeneratedRewards()}' 'results[0].h' == false
