@@ -1,0 +1,19 @@
+# .mythicplus seasonbest 10 records an in-time +10 (60 s under the timer) in every season pool dungeon with its real run score,
+# then a relog loads the rating from character_mythic_plus_run (PLAYER_LOGIN_QUERY_LOAD_MYTHIC_PLUS_RUNS). Expected rating:
+# 8 x 320 = 2560 plus each row's time bonus (15 * 60 s / limit / 0.4, about 1.1 to 1.2 per dungeon); Kings' Rest keeps the
+# higher of the timed +10 (321.4) and the seasonbest row.
+console '.mythicplus seasonbest 10 Rayna'
+console '.mythicplus score Rayna'
+# before the relog the client's GetPlayerMythicPlusRatingSummary reads the new rating (PlayerData DungeonScore); its
+# GetOverallDungeonScore keeps the last SMSG_CHALLENGE_MODE_COMPLETE value until the relog
+expect 'eval return {C_PlayerInfo.GetPlayerMythicPlusRatingSummary("player").currentSeasonScore}' 'results[0][0]' >= 2560
+type /camp
+wait-db "SELECT online FROM characters WHERE name='Rayna'" == 0 60
+enter-world
+assert-log 'Rayna loaded 1[0-9] runs of season 18: 8 dungeon scores, rating 25[6-9][0-9]\.[0-9]' >= 1
+expect 'eval return {C_ChallengeMode.GetOverallDungeonScore()}' 'results[0][0]' >= 2560
+expect 'eval return {C_ChallengeMode.GetOverallDungeonScore()}' 'results[0][0]' < 2600
+expect 'eval local r=C_PlayerInfo.GetPlayerMythicPlusRatingSummary("player") return {r.currentSeasonScore,#r.runs}' 'results[0][1]' == 8
+expect 'eval local t={} for _,m in ipairs(C_ChallengeMode.GetMapTable()) do local a=C_MythicPlus.GetSeasonBestForMap(m) t[#t+1]=m..":"..(a and a.dungeonScore or 0) end return {table.concat(t," ")}' '$ok' == 1
+console '.mythicplus score Rayna'
+assert-db "SELECT COUNT(*) FROM character_mythic_plus_run r JOIN characters c ON c.guid=r.guid WHERE c.name='Rayna' AND r.season=18 AND r.runScore=0" == 0

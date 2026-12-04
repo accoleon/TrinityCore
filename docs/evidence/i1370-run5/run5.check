@@ -1,0 +1,20 @@
+# Run 5 acceptance on the Server.log of the final boot (Mythic+ rating and end-of-run loot). The timed +2 and timed +10 ran
+# on the boot before (the binary without the mailed-item fix, which their in-bag items do not use); their lines are cited
+# from the archived Server.log.2026-12-04_04-08-10 in RAW-WINDOWS.md.
+# Rating: timed +2 (1504.8 s of 1980 s) 155 + 9.0 = 164.0; timed +10 (1904.8 s) 320 + 1.4 = 321.4; over-time +10 (2204.8 s,
+# 11.3% over) 320 - 15 - 4.2 = 300.7 (Mythic Planner rule); the over-time run leaves the dungeon best at 321.4.
+log "score of Rayna for keystone 249 \+10: over time, elapsed 2204[0-9]{3} ms / limit 1980000 ms, run score 300\.7, previous dungeon best 321\.4, new dungeon score 321\.4, rating 321\.4 -> 321\.4" >= 1
+log "score of (Sarsam|Vpdkrunf|Vpdkrune|Agdem) for keystone 249 \+10: over time" == 4
+# loot: two items at item level 311 for the timed +10, one for the over-time +10 (its level is the keystone's)
+log "end-of-run item 1 of 1 for keystone 249 \+10 \(over time\): .* item level 311 at keystone level 10$" == 1
+log "end-of-run item .* \(over time\)" == 1
+log "no Encounter Journal loot of map|could not be created" == 0
+# the mailed path (Rayna's bags full) keeps the run's item level
+log "Mythic\+ loot: Rayna gets item [0-9]+ bonus lists \[.*\] item level 311 at keystone level 10 \(mailed\)" >= 1
+# .mythicplus seasonbest 10 and the relog: 8 dungeons, 2560 + the rows' time bonuses
+log "Rayna loaded 11 runs of season 18: 8 dungeon scores, rating 2570\.0" >= 1
+log "the commit failed" == 0
+# every run row of this item carries a score
+db "SELECT COUNT(*) FROM character_mythic_plus_run WHERE season = 18 AND runScore = 0" == 0
+db "SELECT COUNT(*) FROM character_mythic_plus_run r JOIN characters c ON c.guid = r.guid WHERE c.name = 'Rayna' AND r.season = 18 AND r.runScore > 0" == 11
+db "SELECT ROUND(SUM(best), 1) FROM (SELECT MAX(r.runScore) best FROM character_mythic_plus_run r JOIN characters c ON c.guid = r.guid WHERE c.name = 'Rayna' AND r.season = 18 GROUP BY r.mapChallengeModeId) s" == 2570.0

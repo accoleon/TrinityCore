@@ -1,0 +1,12 @@
+# Resume of seasonbest-relog.test at the relog: before it, C_ChallengeMode.GetOverallDungeonScore() kept 321 while
+# C_PlayerInfo.GetPlayerMythicPlusRatingSummary("player").currentSeasonScore read 2570 and every map's season best 321.
+type /camp
+wait-db "SELECT online FROM characters WHERE name='Rayna'" == 0 60
+enter-world
+assert-log 'Rayna loaded 1[0-9] runs of season 18: 8 dungeon scores, rating 25[6-9][0-9]\.[0-9]' >= 1
+expect 'eval return {C_ChallengeMode.GetOverallDungeonScore()}' 'results[0][0]' >= 2560
+expect 'eval return {C_ChallengeMode.GetOverallDungeonScore()}' 'results[0][0]' < 2600
+expect 'eval local r=C_PlayerInfo.GetPlayerMythicPlusRatingSummary("player") return {r.currentSeasonScore,#r.runs}' 'results[0][1]' == 8
+expect 'eval local t={} for _,m in ipairs(C_ChallengeMode.GetMapTable()) do local a=C_MythicPlus.GetSeasonBestForMap(m) t[#t+1]=m..":"..(a and a.dungeonScore or 0) end return {table.concat(t," ")}' '$ok' == 1
+console '.mythicplus score Rayna'
+assert-db "SELECT COUNT(*) FROM character_mythic_plus_run r JOIN characters c ON c.guid=r.guid WHERE c.name='Rayna' AND r.season=18 AND r.runScore=0" == 0
