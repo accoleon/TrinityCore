@@ -3653,6 +3653,9 @@ bool CriteriaHandler::ModifierSatisfied(ModifierTreeEntry const* modifier, uint6
                 case 352: // Dragonflight Season 3 End
                     // eventTimestamp = time_t(); unknown
                     break;
+                case 2771: // Midnight Season 2 End (the Mistcrest award condition requires it not passed)
+                    eventTimestamp = std::numeric_limits<time_t>::max();
+                    break;
                 default:
                     break;
             }

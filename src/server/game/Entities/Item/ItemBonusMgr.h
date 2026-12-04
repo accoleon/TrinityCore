@@ -25,6 +25,7 @@
 
 class Player;
 struct ItemBonusEntry;
+struct ItemBonusListGroupEntryEntry;
 struct MapDifficultyEntry;
 enum class ItemContext : uint8;
 
@@ -37,6 +38,10 @@ TC_GAME_API ItemContext GetContextForPlayer(MapDifficultyEntry const* mapDifficu
 TC_GAME_API std::span<ItemBonusEntry const*> GetItemBonuses(uint32 bonusListId);
 
 TC_GAME_API uint32 GetItemBonusListForItemLevelDelta(int16 delta);
+
+// The entry of the group whose ItemBonusListID is one of the item's bonus lists (the item's current rank on that track)
+TC_GAME_API ItemBonusListGroupEntryEntry const* GetItemBonusListGroupEntryForBonusLists(uint32 itemBonusListGroupId, std::span<int32 const> bonusListIDs);
+TC_GAME_API ItemBonusListGroupEntryEntry const* GetItemBonusListGroupEntryBySequence(uint32 itemBonusListGroupId, int32 sequenceValue);
 
 struct ItemBonusGenerationParams
 {

@@ -133,6 +133,7 @@ protected:
     ReadDataHandlerResult ReadDataHandler();
 private:
     /// writes network.opcode log
+    void LogUnknownOpcodePayload(WorldPacket const& packet, uint32 opcode) const;
     void LogOpcodeText(OpcodeClient opcode) const;
     void LogOpcodeText(OpcodeClient opcode, std::scoped_lock<std::mutex> const& guard) const;
     /// sends and logs network.opcode without accessing WorldSession
