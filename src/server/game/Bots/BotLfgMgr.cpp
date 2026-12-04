@@ -841,13 +841,14 @@ uint8 BotLfgMgr::GetSettledRole(ObjectGuid guid) const
 
 uint32 BotLfgMgr::GetSeatDungeon(ObjectGuid guid) const
 {
-    std::map<ObjectGuid, Assignment>::const_iterator assigned = _assignment.find(guid);
-    if (assigned != _assignment.end() && assigned->second.DungeonId)
-        return assigned->second.DungeonId;
-
+    // The finder group's dungeon is the concrete one the run is in; the queued entry can be a random category.
     if (ObjectGuid const group = sLFGMgr->GetGroup(guid); !group.IsEmpty())
         if (uint32 const dungeon = sLFGMgr->GetDungeon(group))
             return dungeon;
+
+    std::map<ObjectGuid, Assignment>::const_iterator assigned = _assignment.find(guid);
+    if (assigned != _assignment.end() && assigned->second.DungeonId)
+        return assigned->second.DungeonId;
 
     lfg::LfgDungeonSet const& selected = sLFGMgr->GetSelectedDungeons(guid);
     return selected.size() == 1 ? *selected.begin() : 0;
