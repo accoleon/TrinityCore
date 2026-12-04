@@ -47,11 +47,12 @@ namespace
 constexpr int32 KEYSTONE_AFFIX_TYRANNICAL = 9;
 constexpr int32 KEYSTONE_AFFIX_FORTIFIED  = 10;
 
-// Tyrannical: bosses +30% health, +15% damage; Fortified: non-boss creatures +20% health, +30% damage
-constexpr double TYRANNICAL_HEALTH = 1.30;
+// KeystoneAffix.db2 text. Tyrannical: bosses +25% health, bosses and their minions +15% damage.
+// Fortified: non-boss enemies (boss minions included) +20% health, +20% damage.
+constexpr double TYRANNICAL_HEALTH = 1.25;
 constexpr double TYRANNICAL_DAMAGE = 1.15;
 constexpr double FORTIFIED_HEALTH  = 1.20;
-constexpr double FORTIFIED_DAMAGE  = 1.30;
+constexpr double FORTIFIED_DAMAGE  = 1.20;
 }
 
 ChallengeModeRun::ChallengeModeRun(InstanceMap* map, MapChallengeModeEntry const* challengeMode, uint32 level, KeystoneAffixes const& affixes,
@@ -294,16 +295,21 @@ void ChallengeModeRun::ApplyScaling(Creature* creature) const
         return;
 
     bool boss = creature->IsDungeonBoss() || creature->isWorldBoss();
-    if (!boss)
-        if (InstanceScript const* instanceScript = creature->GetInstanceScript())
-            boss = instanceScript->IsEncounterCreature(creature);
+    bool minion = false;
+    if (InstanceScript const* instanceScript = creature->GetInstanceScript())
+    {
+        boss = boss || instanceScript->IsEncounterBoss(creature);
+        minion = !boss && instanceScript->IsBossMinion(creature);
+    }
 
     double health = GetLevelMultiplier(_level);
     double damage = health;
-    if (boss && HasAffix(KEYSTONE_AFFIX_TYRANNICAL))
+    if (HasAffix(KEYSTONE_AFFIX_TYRANNICAL))
     {
-        health *= TYRANNICAL_HEALTH;
-        damage *= TYRANNICAL_DAMAGE;
+        if (boss)
+            health *= TYRANNICAL_HEALTH;
+        if (boss || minion)
+            damage *= TYRANNICAL_DAMAGE;
     }
     if (!boss && HasAffix(KEYSTONE_AFFIX_FORTIFIED))
     {
@@ -334,8 +340,8 @@ void ChallengeModeRun::ApplyScaling(Creature* creature) const
 
     AuraEffect const* healthEffect = aura->GetEffect(EFFECT_0);
     AuraEffect const* damageEffect = aura->GetEffect(EFFECT_1);
-    TC_LOG_DEBUG("server.mythicplus", "Mythic+: Challenger's Might on {} ({} entry {} spawn {}) boss {}: keystone +{} instance {}, health {:+}% damage {:+}%, max health {} -> {}, health {}",
-        creature->GetName(), creature->GetGUID().ToString(), creature->GetEntry(), creature->GetSpawnId(), boss ? 1 : 0, _level, _map->GetInstanceId(),
+    TC_LOG_DEBUG("server.mythicplus", "Mythic+: Challenger's Might on {} ({} entry {} spawn {}) boss {} minion {}: keystone +{} instance {}, health {:+}% damage {:+}%, max health {} -> {}, health {}",
+        creature->GetName(), creature->GetGUID().ToString(), creature->GetEntry(), creature->GetSpawnId(), boss ? 1 : 0, minion ? 1 : 0, _level, _map->GetInstanceId(),
         healthEffect ? healthEffect->GetAmount() : 0, damageEffect ? damageEffect->GetAmount() : 0, maxHealthBefore, creature->GetMaxHealth(), creature->GetHealth());
 }
 
