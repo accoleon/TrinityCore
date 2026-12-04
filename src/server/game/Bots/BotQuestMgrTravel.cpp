@@ -1675,7 +1675,8 @@ namespace BotQuestDetail
         return true;
     }
 
-    /// True when the row's own Zygor objective (`|q Q/O`, 1-based) of \a questId is full while the quest's
+    /// True when the row's own Zygor objective (`|q Q/O`, 1-based) of \a questId is complete (Player::IsQuestObjectiveComplete: the
+    /// count reached Amount, or a nonzero credit for area trigger / criteria tree objectives) while the quest's
     /// other objectives may not be: the row is done (a `collect ... |q 66112/2` after its item filled).
     bool StepOwnObjectiveFull(Player* bot, BotGuideStep const& step, uint32 questId)
     {
@@ -1685,8 +1686,7 @@ namespace BotQuestDetail
         QuestObjective const* objective = quest ? GetGuideQuestObjective(quest, step.ObjectiveIndex) : nullptr;
         if (!objective)
             return false;
-        return objective->StorageIndex < 0 ? bot->IsQuestObjectiveComplete(questId, objective->ID)
-                                           : bot->GetQuestObjectiveData(*objective) >= objective->Amount;
+        return bot->IsQuestObjectiveComplete(questId, objective->ID);
     }
 
     /// How many of a source item the step collects - Zygor's count on the row, 1 without one.
