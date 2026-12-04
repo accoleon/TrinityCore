@@ -640,6 +640,9 @@ namespace BotRotationDsl
         { "reach",                   G_Reach,                false },
         // Grab_and_go's leaving phase holds (`BotTargetMgr::UpdateGrab`); both evaluators answer it.
         { "leaving",                 G_Leaving,              false },
+        // The questing pack retreat is under way (`BotQuestMgr::IsRetreating`): the `_shared/leaving_<class>.dsl`
+        // kits run on it as on `leaving`.
+        { "retreating",              G_Retreating,           false },
         // The approach lane planner holds the bot outside an avoid creature's reach (target blocks only).
         { "approach_hold",           G_ApproachHold,         false },
         { "distance",                G_ElemDistance,         true  },
@@ -1847,6 +1850,7 @@ namespace BotRotationDsl
                 case G_SelfManaPct:         return Value::Num(bot->GetMaxPower(POWER_MANA) > 0 ? int64(bot->GetPowerPct(POWER_MANA)) : 100);
                 // The aura of the bot's last `use_item food` / `use_item drink` is on it.
                 case G_Eating:              return Value::Num(sBotQuestMgr->IsEating(bot) ? 1 : 0);
+                case G_Retreating:          return Value::Num(sBotQuestMgr->IsRetreating(bot) ? 1 : 0);
                 case G_Drinking:            return Value::Num(sBotQuestMgr->IsDrinking(bot) ? 1 : 0);
                 case G_IsMoving:            return Value::Num(bot->isMoving() ? 1 : 0);
                 case G_HazardEscaping:
