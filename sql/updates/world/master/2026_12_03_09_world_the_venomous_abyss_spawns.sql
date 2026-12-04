@@ -50,3 +50,7 @@ DELETE FROM `creature_addon` WHERE `guid` BETWEEN 99401725 AND 99401974;
 INSERT INTO `creature_addon`
 (`guid`, `PathId`, `mount`, `MountCreatureID`, `StandState`, `AnimTier`, `VisFlags`, `SheathState`, `PvPFlags`, `emote`, `aiAnimKit`, `movementAnimKit`, `meleeAnimKit`, `visibilityDistanceType`, `auras`)
 VALUES (99401730,0,0,0,0,0,0,1,0,0,0,0,0,0,'392617 '),(99401731,0,0,0,0,0,0,1,0,0,0,0,0,0,'392617 '),(99401783,0,0,0,0,0,0,1,0,0,0,0,0,0,'398541 '),(99401787,0,0,0,0,0,0,1,0,0,0,0,0,0,'398541 '),(99401788,0,0,0,0,0,0,1,0,0,0,0,0,0,'398541 '),(99401792,0,0,0,0,0,0,1,0,0,0,0,0,0,'392617 '),(99401793,0,0,0,0,0,0,1,0,0,0,0,0,0,'392617 '),(99401794,0,0,0,0,0,0,1,0,0,0,0,0,0,'392617 '),(99401795,0,0,0,0,0,0,1,0,0,0,0,0,0,'392617 '),(99401796,0,0,0,0,0,0,1,0,0,0,0,0,0,'392617 '),(99401797,0,0,0,0,0,0,1,0,0,0,0,0,0,'392617 '),(99401813,0,0,0,7,0,0,1,0,0,0,0,0,0,''),(99401841,0,0,0,7,0,0,1,0,0,0,0,0,0,'398541 '),(99401842,0,0,0,7,0,0,1,0,0,0,0,0,0,'398541 ');
+
+-- The sniff's respawn time of a boss row is 300 s: a raid boss stays dead until the instance resets, so the boss rows
+-- take the raid respawn time (one week).
+UPDATE `creature` SET `spawntimesecs`=604800 WHERE `guid` BETWEEN 99401725 AND 99401974 AND `id` IN (259927,258558,258557,259181,261843,257347,257361,257368,268956);

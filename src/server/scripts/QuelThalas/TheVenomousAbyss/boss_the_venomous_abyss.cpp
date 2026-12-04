@@ -17,6 +17,11 @@
 
 #include "Creature.h"
 #include "InstanceScript.h"
+#include "Log.h"
+#include "Loot.h"
+#include "Map.h"
+#include "Player.h"
+#include "StringFormat.h"
 #include "ScriptedCreature.h"
 #include "ScriptMgr.h"
 #include "the_venomous_abyss.h"
@@ -51,8 +56,26 @@ struct boss_the_venomous_abyss : public BossAI
         }
     }
 
+    // The corpse loot each player of the map holds for this creature (generated before JustDied runs).
+    void LogCorpseLoot() const
+    {
+        for (MapReference const& ref : me->GetMap()->GetPlayers())
+        {
+            Player const* player = ref.GetSource();
+            Loot const* loot = me->GetLootForPlayer(player);
+            if (!loot || loot->items.empty())
+                continue;
+
+            std::string items;
+            for (LootItem const& item : loot->items)
+                items += Trinity::StringFormat("{} ", item.itemid);
+            TC_LOG_INFO("scripts.venomous_abyss", "The Venomous Abyss: {} ({}) corpse loot for {}: {}", me->GetName(), me->GetEntry(), player->GetName(), items);
+        }
+    }
+
     void JustDied(Unit* /*killer*/) override
     {
+        LogCorpseLoot();
         events.Reset();
         summons.DespawnAll();
         scheduler.CancelAll();

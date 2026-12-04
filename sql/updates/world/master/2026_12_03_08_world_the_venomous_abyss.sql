@@ -28,14 +28,14 @@ UPDATE `creature_template` SET `ScriptName`='boss_the_venomous_abyss', `faction`
 --    (x 980..1755, y -581.25..581.25): x = 1755 - 0.77249*775 = 1156.3, y = 581.25 - 0.50085*1162.5 = -1.0.
 --  * Hex Lord Malacrass 259854: his encounter partner's point, 6 yd north of Zul'jan.
 -- (the conversion reproduces the sniffed Entombed Sentinels at 0.5200, 0.2754 on UiMap 2608: (714, -356) vs Breath of Ula'tek (724, -356).)
-SET @ZULZ := 400.0; -- floor z at (1156.3, -1.0): set from the first boot
+SET @ZULZ := 447.5; -- the floor at (1156.3, -1.0): bots position reads vmap ground 447.49 there (x 1120..1156 alike)
 SET @CGUID := 99401975;
 DELETE FROM `creature` WHERE `guid` BETWEEN @CGUID AND @CGUID+3;
 INSERT INTO `creature` (`guid`,`id`,`map`,`zoneId`,`areaId`,`spawnDifficulties`,`phaseUseFlags`,`PhaseId`,`PhaseGroup`,`terrainSwapMap`,`modelid`,`equipment_id`,`position_x`,`position_y`,`position_z`,`orientation`,`spawntimesecs`,`wander_distance`,`currentwaypoint`,`MovementType`,`VerifiedBuild`) VALUES
-(@CGUID+0,261835,3004,0,0,'14,15,16,17',0,0,0,-1,0,0,696.2,468.6,451.684,4.712,7200,0,0,0,0),
-(@CGUID+1,261848,3004,0,0,'14,15,16,17',0,0,0,-1,0,0,702.4,452.7,451.684,3.14159,7200,0,0,0,0),
-(@CGUID+2,257911,3004,0,0,'14,15,16,17',0,0,0,-1,0,0,1156.3,-1.0,@ZULZ,3.14159,7200,0,0,0,0),
-(@CGUID+3,259854,3004,0,0,'14,15,16,17',0,0,0,-1,0,0,1156.3,5.0,@ZULZ,3.14159,7200,0,0,0,0);
+(@CGUID+0,261835,3004,0,0,'14,15,16,17',0,0,0,-1,0,0,696.2,468.6,451.684,4.712,604800,0,0,0,0),
+(@CGUID+1,261848,3004,0,0,'14,15,16,17',0,0,0,-1,0,0,702.4,452.7,451.684,3.14159,604800,0,0,0,0),
+(@CGUID+2,257911,3004,0,0,'14,15,16,17',0,0,0,-1,0,0,1156.3,-1.0,@ZULZ,3.14159,604800,0,0,0,0),
+(@CGUID+3,259854,3004,0,0,'14,15,16,17',0,0,0,-1,0,0,1156.3,5.0,@ZULZ,3.14159,604800,0,0,0,0);
 
 -- The Instance Portal (gameobject 253127) of LoreWalker's sniff, at the sniffed position; Dock 377254 and 588904 are left out.
 SET @OGUID := 99401601;
