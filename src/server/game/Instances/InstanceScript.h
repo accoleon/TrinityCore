@@ -130,6 +130,14 @@ struct ObjectData
     uint32 type;
 };
 
+// a creature that is one of the bosses of an encounter fought by several creatures (a council), whose object data
+// type is its own and not the encounter's boss id
+struct EncounterCreatureData
+{
+    uint32 entry;
+    uint32 bossId;
+};
+
 typedef std::vector<AreaBoundary const*> CreatureBoundary;
 
 struct BossInfo
@@ -308,8 +316,8 @@ class TC_GAME_API InstanceScript : public ZoneScript
         CreatureBoundary const* GetBossBoundary(uint32 id) const { return id < bosses.size() ? &bosses[id].boundary : nullptr; }
         DungeonEncounterEntry const* GetBossDungeonEncounter(uint32 id) const;
         DungeonEncounterEntry const* GetBossDungeonEncounter(Creature const* creature) const;
-        // a creature that is one of the instance's encounter bosses: a BossAI with a DungeonEncounter or a creature whose
-        // object data names a boss id
+        // a creature that is one of the instance's encounter bosses: a BossAI with a DungeonEncounter, a creature whose
+        // object data names a boss id or a creature the encounter creature data maps to a boss id
         bool IsEncounterBoss(Creature const* creature) const;
         // a creature registered as a minion of an encounter boss (LoadMinionData)
         bool IsBossMinion(Creature const* creature) const;
@@ -368,6 +376,7 @@ class TC_GAME_API InstanceScript : public ZoneScript
         void LoadObjectData(std::span<ObjectData const> creatureData, std::span<ObjectData const> gameObjectData);
         void LoadDungeonEncounterData(std::span<DungeonEncounterData const> encounters);
         void LoadMinionData(std::span<MinionData const> data);
+        void LoadEncounterCreatureData(std::span<EncounterCreatureData const> data);
 
         void AddObject(Creature* obj, bool add);
         void AddObject(GameObject* obj, bool add);
@@ -401,6 +410,7 @@ class TC_GAME_API InstanceScript : public ZoneScript
         DoorInfoMap doors;
         MinionInfoMap minions;
         ObjectInfoMap _creatureInfo;
+        ObjectInfoMap _encounterCreatures;
         ObjectInfoMap _gameObjectInfo;
         ObjectGuidMap _objectGuids;
         std::vector<InstanceSpawnGroupInfo> const* const _instanceSpawnGroups;

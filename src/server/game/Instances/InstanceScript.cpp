@@ -203,6 +203,15 @@ void InstanceScript::LoadMinionData(std::span<MinionData const> data)
     TC_LOG_DEBUG("scripts", "InstanceScript::LoadMinionData: {} minions loaded.", uint64(minions.size()));
 }
 
+void InstanceScript::LoadEncounterCreatureData(std::span<EncounterCreatureData const> data)
+{
+    for (EncounterCreatureData const& encounterCreature : data)
+        if (encounterCreature.bossId < bosses.size())
+            _encounterCreatures[encounterCreature.entry] = encounterCreature.bossId;
+
+    TC_LOG_DEBUG("scripts", "InstanceScript::LoadEncounterCreatureData: {} encounter creatures loaded.", uint64(_encounterCreatures.size()));
+}
+
 void InstanceScript::LoadObjectData(std::span<ObjectData const> data, ObjectInfoMap& objectInfo)
 {
     for (ObjectData const& object : data)
@@ -808,6 +817,9 @@ DungeonEncounterEntry const* InstanceScript::GetBossDungeonEncounter(Creature co
 bool InstanceScript::IsEncounterBoss(Creature const* creature) const
 {
     if (GetBossDungeonEncounter(creature))
+        return true;
+
+    if (_encounterCreatures.contains(creature->GetEntry()))
         return true;
 
     auto creatureInfo = _creatureInfo.find(creature->GetEntry());
