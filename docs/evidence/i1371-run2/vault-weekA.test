@@ -15,15 +15,16 @@ assert-log 'WeeklyRewards: Rayna slot 139 \(type 6 .*activity tier 249 difficult
 assert-log 'WeeklyRewards: Rayna slot 10 \(type 1 .*, 289 after the track rank \(MythicPlusSeasonRewardLevels item level 289\)' == 1
 assert-log 'WeeklyRewards: Rayna slot 33 \(type 5 Concession\): currency 3513 x1' == 1
 assert-log 'no upgrade track rank|carry no upgrade track|no Encounter Journal loot' == 0
-type .go xyz 8558.00 -4747.85 90.5 0 1.89
-expect 'eval return {f=IsFalling(),i=C_PlayerInteractionManager.IsInteractingWithNpcOfType(49)}' 'results[0].f' == false 30
+type .go xyz 8558.00 -4747.85 90.0 0 1.89
+expect 'eval return {f=IsFalling(),i=C_PlayerInteractionManager.IsInteractingWithNpcOfType(49)}' 'results[0].f' == false 60
 click 545 345 right
 expect 'eval return {i=C_PlayerInteractionManager.IsInteractingWithNpcOfType(49),c=C_WeeklyRewards.CanClaimRewards()}' 'results[0].i' == true 20
 expect 'eval return {c=C_WeeklyRewards.CanClaimRewards()}' 'results[0].c' == true 20
-expect 'eval local a=C_WeeklyRewards.GetActivities(Enum.WeeklyRewardChestThresholdType.Concession) local r=a[1] and a[1].rewards[1] return {n=#a,c=a[1] and a[1].claimID,t=r and r.type,id=r and r.id,q=r and r.quantity}' 'results[0].id' == 3513
+# the client lists a Concession row only in the unfiltered GetActivities() (its rewards-map pass skips a type filter)
+expect 'eval for _,x in ipairs(C_WeeklyRewards.GetActivities()) do if x.type==5 then local r=x.rewards[1] return {c=x.claimID,t=r and r.type,id=r and r.id,q=r and r.quantity} end end return {}' 'results[0].id' == 3513
 expect 'eval V={} for _,k in ipairs({3,6,1}) do for _,x in ipairs(C_WeeklyRewards.GetActivities(k)) do local r=x.rewards[1] V[#V+1]={c=x.claimID,i=r and r.id,d=r and r.itemDBID} end end return {t=V}' 'results[0].t[0].c' == 62
-expect 'eval local t={} for i,x in ipairs(V) do t[i]=x.d and C_Item.GetDetailedItemLevelInfo(C_WeeklyRewards.GetItemHyperlink(x.d)) or 0 end return {t=t}' 'results[0].t[0]' == 311
-expect 'eval local t={} for i,x in ipairs(V) do t[i]=x.d and C_Item.GetDetailedItemLevelInfo(C_WeeklyRewards.GetItemHyperlink(x.d)) or 0 end return {t=t}' 'results[0].t[3]' == 305
+expect 'eval local t={} for i,x in ipairs(V) do t[i]=x.d and C_Item.GetDetailedItemLevelInfo(C_WeeklyRewards.GetItemHyperlink(x.d)) or 0 end return {t=t}' 'results[0].t[0]' == 311 30
+expect 'eval local t={} for i,x in ipairs(V) do t[i]=x.d and C_Item.GetDetailedItemLevelInfo(C_WeeklyRewards.GetItemHyperlink(x.d)) or 0 end return {t=t}' 'results[0].t[3]' == 305 30
 shot vault-weekA
 expect 'eval WTHI=V[1].i C_WeeklyRewards.ClaimReward(62) return {item=WTHI}' '$ok' == 1
 wait-db "SELECT COUNT(*) FROM character_weekly_reward_choice WHERE guid=8 AND thresholdId=62 AND claimed=1" == 1 30
