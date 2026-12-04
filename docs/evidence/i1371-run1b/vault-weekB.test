@@ -1,0 +1,16 @@
+# Week B (Heroic Murder Row, Heroic Den of Nalorakk, Mythic 0 Den of Nalorakk): .vault info shows two tier 254 runs; slot 10 = 302; claimed and read back.
+key Escape
+type .tele SilvermoonCityMidnight
+expect 'eval return {m=select(8,GetInstanceInfo())}' 'results[0].m' == 0 240
+console '.vault info Rayna'
+console '.vault reset Rayna'
+wait-db "SELECT COUNT(*) FROM character_weekly_reward_choice WHERE guid=8 AND claimed=0" == 1 30
+type .gobject add temp 549189
+expect 'eval SetCVar("SoftTargetInteract",3) SetBinding("F","INTERACTTARGET") return {ok=true}' 'results[0].ok' == true
+key f
+expect 'eval return {c=C_WeeklyRewards.CanClaimRewards(),i=C_PlayerInteractionManager.IsInteractingWithNpcOfType(49)}' 'results[0].c' == true 20
+expect 'eval local a=C_WeeklyRewards.GetActivities(1) local t={} for i,x in ipairs(a) do local r=x.rewards[1] t[i]={c=x.claimID,i=r and r.id} end V=t return {t=t}' 'results[0].t[0].c' == 10
+expect 'eval WTHI=V[1].i C_WeeklyRewards.ClaimReward(V[1].c) return {item=WTHI}' '$ok' == 1
+wait-db "SELECT COUNT(*) FROM character_weekly_reward_choice WHERE guid=8 AND thresholdId=10 AND claimed=1" == 1 30
+expect 'eval local L for b=0,4 do for s=1,C_Container.GetContainerNumSlots(b) do if C_Container.GetContainerItemID(b,s)==WTHI then L=C_Container.GetContainerItemLink(b,s) end end end return {i=WTHI,il=L and C_Item.GetDetailedItemLevelInfo(L)}' 'results[0].il' == 302 20
+console '.vault info Rayna'

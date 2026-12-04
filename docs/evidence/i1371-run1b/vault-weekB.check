@@ -1,0 +1,11 @@
+# Item 1371 run 1b, week B (current boot's Server.log): Heroic Murder Row, Heroic Den of Nalorakk, Mythic 0 Den of Nalorakk.
+# MythicPlusSeasonRewardLevels: Heroic 289, Mythic 0 = 302, +7 = 315, +10 = 318.
+log "WeeklyRewards: Rayna completed type 1 activity tier 254 \(difficulty 2\) level 0 map 2813 .*run 1, 1 this week" == 1
+log "WeeklyRewards: Rayna completed type 1 activity tier 254 \(difficulty 2\) level 0 map 2825 .*run 2, 2 this week" == 1
+log "WeeklyRewards: Rayna completed type 1 activity tier 255 \(difficulty 23\) level 0 map 2825 .*run 3, 3 this week" == 1
+log "WeeklyRewards: Rayna slot 10 \(type 1 threshold 1, run 1 of 3: activity tier 255 difficulty 23 level 0 map 2825\): item 251214 .*: item level [0-9]+ from the bonus tree, 302 after the track rank \(MythicPlusSeasonRewardLevels item level 302\)" == 1
+log "no upgrade track rank" == 0
+log "WeeklyRewards: Rayna claimed slot 10: .*item level 302" == 1
+db "SELECT itemLevel FROM character_weekly_reward_choice WHERE guid = 8 AND thresholdId = 10 AND claimed = 1" == 302
+db "SELECT COUNT(*) FROM character_weekly_reward_progress WHERE guid = 8" == 0
+# week A lines (the previous boot's log, archived as week-A-lines.log): slot 10 +7 -> 315, slot 22 Heroic -> 289, claimed item level read in the client = 289 (vault-weekA.test)
