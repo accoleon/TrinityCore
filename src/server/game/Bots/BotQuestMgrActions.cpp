@@ -5684,7 +5684,8 @@ void BotQuestMgr::DoKill(Player* bot, State& state, BotGuideStep const& step)
     // beside "collect 15 Wind-Infused Shell##191546 |q 66106/1"): the creatures are the item's droppers. The row's own
     // objective is the item when it names one, else the quest's first open item objective. A later row of the same
     // Zygor step that collects for the quest owns that hunt and its loot, so the step's next row acts; without one
-    // the row hunts the item's drop-source creatures itself and the loot pass picks the item up.
+    // the row hunts the item's drop-source creatures itself and the loot pass picks the item up. A bound row hunts
+    // them too: its advance is its group's loop, held until the row's objective is full, so it cannot hand over.
     if (candidates.empty() && questId && step.NpcEntries().empty())
     {
         uint32 dropItemId = 0;
@@ -5698,7 +5699,7 @@ void BotQuestMgr::DoKill(Player* bot, State& state, BotGuideStep const& step)
 
         if (dropItemId)
         {
-            if (state.Route)
+            if (state.Route && !step.Bound)
                 for (uint32 i = state.Step + 1; i < state.Route->Steps.size() && state.Route->Steps[i].Order == step.Order; ++i)
                 {
                     BotGuideStep const& row = state.Route->Steps[i];
