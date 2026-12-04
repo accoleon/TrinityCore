@@ -965,6 +965,16 @@ private:
         uint32 BoundTalkWaitStep = UINT32_MAX;  // the talk row whose "not idle" wait was logged
         uint32 BoundTalkStallMs = 0;            // when a bound talk last credited nothing
 
+        // DryStandPoint's answers for the last points it was asked about (map + the raw point; Found: the dry spot).
+        struct DryPoint
+        {
+            uint32 Map = 0;
+            float RawX = 0.0f, RawY = 0.0f, RawZ = 0.0f;
+            bool Found = false;
+            float X = 0.0f, Y = 0.0f, Z = 0.0f;
+        };
+        std::vector<DryPoint> DryPoints;
+
         // The hunt-point rotation of a bound group - the union of its rows' guide points and
         // `bot_guide_step_point` rows. Keyed by the group (route + first row), so NextBoundRow's row swap keeps it;
         // leaving the group clears it (ClearHuntPoints).
@@ -1346,6 +1356,10 @@ private:
     /// StepSplitsTravelBudget. The layer walks (hazard avoidance, the pack
     /// retreat, the engagement hold) call `MoveTo` and keep the single-budget accounting.
     void WalkToTarget(Player* bot, State& state, float x, float y, float z);
+    /// A point the bot walks to and waits at (a guide point or a creature's spawn while no target lives): when it lies in
+    /// a harmful magma/slime liquid, (x, y, z) become the nearest dry spot round it (BotHazard::FindDryPointNear), so the
+    /// bot waits there instead of in the liquid and its arrival is measured there. Returns whether the point moved.
+    bool DryStandPoint(Player* bot, State& state, float& x, float& y, float& z);
 
     /// True when \a step's budget is split into travel + interaction: the steps
     /// whose action walks to a target and then interacts with it - the

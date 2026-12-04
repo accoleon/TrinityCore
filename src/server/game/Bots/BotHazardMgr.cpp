@@ -1923,6 +1923,78 @@ namespace BotHazard
         return exit;
     }
 
+    LiquidExit FindDryPointNear(Player* bot, float px, float py, float pz)
+    {
+        LiquidExit exit;
+        if (!bot || !bot->GetMap())
+            return exit;
+        LiquidContact const at = GetLiquidContact(bot, px, py, pz);
+        if (!at.Contact || !at.Harmful)
+            return exit;
+        static constexpr float RADII[] = { 3.0f, 5.0f, 8.0f, 12.0f, 16.0f, 20.0f, 25.0f, 30.0f };
+        for (float r : RADII)
+        {
+            uint32 const bearings = r <= 5.0f ? 8 : (r <= 12.0f ? 12 : 16);
+            float bestWalk = std::numeric_limits<float>::max();
+            for (uint32 i = 0; i < bearings; ++i)
+            {
+                ++exit.Tried;
+                float const angle = float(i) * 2.0f * float(M_PI) / float(bearings);
+                float const cx = px + std::cos(angle) * r;
+                float const cy = py + std::sin(angle) * r;
+                float const height = bot->GetMap()->GetHeight(bot->GetPhaseShift(), cx, cy, pz + 5.0f, true, 30.0f);
+                if (!std::isfinite(height) || height <= INVALID_HEIGHT || std::fabs(height - pz) > std::max(6.0f, r * 0.5f))
+                {
+                    ++exit.NoFloor;
+                    continue;
+                }
+                float const ox = cx + std::cos(angle) * LIQUID_EXIT_CLEARANCE;
+                float const oy = cy + std::sin(angle) * LIQUID_EXIT_CLEARANCE;
+                if (GetLiquidContact(bot, cx, cy, height).Contact || GetLiquidContact(bot, ox, oy, height).Contact)
+                {
+                    ++exit.InLiquid;
+                    continue;
+                }
+                PathGenerator path(bot);
+                path.CalculatePath(px, py, pz, cx, cy, height, false);
+                Movement::PointsArray const& points = path.GetPath();
+                float const walk = path.GetPathType() == PATHFIND_NORMAL && !points.empty() ? path.GetPathLength() : 0.0f;
+                if (!walk || (points.back() - G3D::Vector3(cx, cy, height)).length() > 3.0f || walk > std::max(10.0f, r * 2.5f))
+                {
+                    ++exit.NoWalk;
+                    continue;
+                }
+                float const endZ = points.back().z;
+                float const terrainZ = bot->GetMap()->GetHeight(bot->GetPhaseShift(), cx, cy, endZ + 2.0f, false, 6.0f);
+                bool wet = GetLiquidContact(bot, cx, cy, endZ).Contact || GetLiquidContact(bot, ox, oy, endZ).Contact
+                    || (terrainZ > INVALID_HEIGHT && std::fabs(terrainZ - endZ) <= 1.5f && GetLiquidContact(bot, cx, cy, terrainZ).Contact);
+                for (uint32 k = 0; k < 8 && !wet; ++k)
+                {
+                    float const a = float(k) * float(M_PI) / 4.0f;
+                    wet = GetLiquidContact(bot, cx + std::cos(a) * LIQUID_EXIT_CLEARANCE, cy + std::sin(a) * LIQUID_EXIT_CLEARANCE, endZ).Contact;
+                }
+                if (wet)
+                {
+                    ++exit.InLiquid;
+                    continue;
+                }
+                // Of one ring's dry spots, the shortest walk from the point: the closest to where its creature stands.
+                if (walk < bestWalk)
+                {
+                    bestWalk = walk;
+                    exit.Found = true;
+                    exit.X = cx;
+                    exit.Y = cy;
+                    exit.Z = endZ;
+                    exit.Walk = walk;
+                }
+            }
+            if (exit.Found)
+                break;
+        }
+        return exit;
+    }
+
     LiquidCrossing FindLiquidCrossing(Player* bot, float x, float y, float z, float scanYd)
     {
         LiquidCrossing out;
