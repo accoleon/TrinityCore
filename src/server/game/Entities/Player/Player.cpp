@@ -33705,6 +33705,7 @@ void Player::ExecutePendingSpellCastRequest()
     SendDirectMessage(spellPrepare.Write());
 
     spell->m_fromClient = true;
+    spell->m_craftingNpcGuid = _pendingSpellCastRequest->CastRequest.CraftingNPC;
     std::ranges::copy(_pendingSpellCastRequest->CastRequest.Misc, std::ranges::begin(spell->m_misc.Raw.Data));
     if (!_pendingSpellCastRequest->CastRequest.Weight.empty())
         spell->m_customArg = std::move(_pendingSpellCastRequest->CastRequest.Weight);

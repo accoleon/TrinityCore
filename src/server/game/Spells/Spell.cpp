@@ -45,6 +45,7 @@
 #include "InstanceLockMgr.h"
 #include "InstanceScript.h"
 #include "Item.h"
+#include "ItemBonusMgr.h"
 #include "Log.h"
 #include "Loot.h"
 #include "LootMgr.h"
@@ -6796,6 +6797,12 @@ SpellCastResult Spell::CheckCast(bool strict, int32* param1 /*= nullptr*/, int32
                 }
                 break;
             }
+            case SPELL_EFFECT_INCREASE_ITEM_BONUS_LIST_GROUP_STEP:
+            {
+                if (SpellCastResult result = CheckItemBonusListGroupStep(spellEffectInfo, m_targets.GetItemTarget(), nullptr, nullptr, nullptr); result != SPELL_CAST_OK)
+                    return result;
+                break;
+            }
             case SPELL_EFFECT_CREATE_HEIRLOOM_ITEM:
             {
                 if (!m_caster->IsPlayer())
@@ -7522,6 +7529,62 @@ SpellRange Spell::GetMinMaxRange(bool strict) const
     range.Max += rangeMod;
 
     return range;
+}
+
+SpellCastResult Spell::CheckItemBonusListGroupStep(SpellEffectInfo const& spellEffectInfo, Item const* item,
+    ItemBonusListGroupEntryEntry const** current, ItemBonusListGroupEntryEntry const** next, ItemExtendedCostEntry const** cost) const
+{
+    Player const* player = m_caster->ToPlayer();
+    if (!player || !item || item->GetOwnerGUID() != player->GetGUID())
+        return SPELL_FAILED_BAD_TARGETS;
+
+    // The upgrade frame is opened client side at an item upgrade master; the cast is accepted only beside one
+    Creature const* upgradeMaster = nullptr;
+    if (!m_craftingNpcGuid.IsEmpty())
+        upgradeMaster = player->GetNPCIfCanInteractWith(m_craftingNpcGuid, UNIT_NPC_FLAG_NONE, UNIT_NPC_FLAG_2_ITEM_UPGRADE_MASTER);
+    else
+    {
+        std::list<Creature*> creatures;
+        player->GetCreatureListWithOptionsInGrid(creatures, 15.0f, {});
+        for (Creature const* creature : creatures)
+            if (player->GetNPCIfCanInteractWith(creature->GetGUID(), UNIT_NPC_FLAG_NONE, UNIT_NPC_FLAG_2_ITEM_UPGRADE_MASTER))
+                upgradeMaster = creature;
+    }
+    if (!upgradeMaster)
+        return SPELL_FAILED_REQUIRES_SPELL_FOCUS;
+
+    uint32 const groupId = uint32(spellEffectInfo.MiscValue);
+    ItemBonusListGroupEntryEntry const* currentEntry = ItemBonusMgr::GetItemBonusListGroupEntryForBonusLists(groupId, item->GetBonusListIDs());
+    if (!currentEntry)
+        return SPELL_FAILED_BAD_TARGETS;
+
+    // A rank without an ItemExtendedCostID is not unlocked for upgrading
+    ItemBonusListGroupEntryEntry const* nextEntry = ItemBonusMgr::GetItemBonusListGroupEntryBySequence(groupId, currentEntry->SequenceValue + 1);
+    if (!nextEntry || !nextEntry->ItemExtendedCostID)
+        return SPELL_FAILED_BAD_TARGETS;
+
+    ItemExtendedCostEntry const* costEntry = sItemExtendedCostStore.LookupEntry(nextEntry->ItemExtendedCostID);
+    if (!costEntry)
+        return SPELL_FAILED_BAD_TARGETS;
+
+    if (!player->HasEnoughMoney(costEntry->Money))
+        return SPELL_FAILED_NOT_ENOUGH_CURRENCY;
+
+    for (uint8 i = 0; i < MAX_ITEM_EXT_COST_ITEMS; ++i)
+        if (costEntry->ItemID[i] && !player->HasItemCount(costEntry->ItemID[i], costEntry->ItemCount[i]))
+            return SPELL_FAILED_NOT_ENOUGH_CURRENCY;
+
+    for (uint8 i = 0; i < MAX_ITEM_EXT_COST_CURRENCIES; ++i)
+        if (costEntry->CurrencyID[i] && !player->HasCurrency(costEntry->CurrencyID[i], costEntry->CurrencyCount[i]))
+            return SPELL_FAILED_NOT_ENOUGH_CURRENCY;
+
+    if (current)
+        *current = currentEntry;
+    if (next)
+        *next = nextEntry;
+    if (cost)
+        *cost = costEntry;
+    return SPELL_CAST_OK;
 }
 
 SpellCastResult Spell::CheckPower() const

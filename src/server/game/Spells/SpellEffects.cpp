@@ -49,6 +49,7 @@
 #include "Guild.h"
 #include "InstanceScript.h"
 #include "Item.h"
+#include "ItemBonusMgr.h"
 #include "Language.h"
 #include "LFGMgr.h"
 #include "Log.h"
@@ -360,7 +361,7 @@ NonDefaultConstructible<SpellEffectHandlerFn> SpellEffectHandlers[TOTAL_SPELL_EF
     &Spell::EffectNULL,                                     //266 SPELL_EFFECT_SET_ITEM_BONUS_LIST_GROUP_ENTRY
     &Spell::EffectCreatePrivateConversation,                //267 SPELL_EFFECT_CREATE_PRIVATE_CONVERSATION
     &Spell::EffectApplyMountEquipment,                      //268 SPELL_EFFECT_APPLY_MOUNT_EQUIPMENT
-    &Spell::EffectNULL,                                     //269 SPELL_EFFECT_INCREASE_ITEM_BONUS_LIST_GROUP_STEP
+    &Spell::EffectIncreaseItemBonusListGroupStep,           //269 SPELL_EFFECT_INCREASE_ITEM_BONUS_LIST_GROUP_STEP
     &Spell::EffectNULL,                                     //270 SPELL_EFFECT_270
     &Spell::EffectUnused,                                   //271 SPELL_EFFECT_APPLY_AREA_AURA_PARTY_NONRANDOM
     &Spell::EffectNULL,                                     //272 SPELL_EFFECT_SET_COVENANT
@@ -6526,4 +6527,62 @@ void Spell::EffectEquipTransmogOutfit()
     }
 
     target->EquipTransmogOutfit(m_misc.EquipTransmogOutfit.TransmogOutfitId, static_cast<TransmogSituationTrigger>(m_misc.EquipTransmogOutfit.SituationTrigger), locked);
+}
+
+void Spell::EffectIncreaseItemBonusListGroupStep()
+{
+    if (effectHandleMode != SPELL_EFFECT_HANDLE_HIT_TARGET)
+        return;
+
+    Player* player = m_caster->ToPlayer();
+    if (!player || !itemTarget)
+        return;
+
+    ItemBonusListGroupEntryEntry const* current = nullptr;
+    ItemBonusListGroupEntryEntry const* next = nullptr;
+    ItemExtendedCostEntry const* cost = nullptr;
+    if (SpellCastResult result = CheckItemBonusListGroupStep(*effectInfo, itemTarget, &current, &next, &cost); result != SPELL_CAST_OK)
+    {
+        TC_LOG_ERROR("spells", "Spell::EffectIncreaseItemBonusListGroupStep: {} item {} (entry {}) group {} refused at effect time (result {})",
+            player->GetName(), itemTarget->GetGUID().ToString(), itemTarget->GetEntry(), effectInfo->MiscValue, uint32(result));
+        return;
+    }
+
+    if (cost->Money)
+        player->ModifyMoney(-int64(cost->Money));
+
+    for (uint8 i = 0; i < MAX_ITEM_EXT_COST_ITEMS; ++i)
+        if (cost->ItemID[i] && cost->ItemCount[i])
+            player->DestroyItemCount(cost->ItemID[i], cost->ItemCount[i], true);
+
+    for (uint8 i = 0; i < MAX_ITEM_EXT_COST_CURRENCIES; ++i)
+        if (cost->CurrencyID[i] && cost->CurrencyCount[i])
+            player->RemoveCurrency(cost->CurrencyID[i], int32(cost->CurrencyCount[i]), CurrencyDestroyReason::Spell);
+
+    std::vector<int32> bonusListIDs = itemTarget->GetBonusListIDs();
+    std::ranges::replace(bonusListIDs, current->ItemBonusListID, next->ItemBonusListID);
+
+    bool const equipped = itemTarget->IsEquipped();
+    if (equipped)
+        player->_ApplyItemMods(itemTarget, itemTarget->GetSlot(), false);
+
+    uint32 const oldItemLevel = itemTarget->GetItemLevel(player);
+    itemTarget->ClearBonuses();
+    itemTarget->SetBonuses(std::move(bonusListIDs));
+    uint32 const newItemLevel = itemTarget->GetItemLevel(player);
+
+    if (equipped)
+    {
+        player->_ApplyItemMods(itemTarget, itemTarget->GetSlot(), true);
+        player->UpdateAverageItemLevelEquipped();
+    }
+    player->UpdateAverageItemLevelTotal();
+
+    itemTarget->SetState(ITEM_CHANGED, player);
+
+    TC_LOG_INFO("spells", "Spell::EffectIncreaseItemBonusListGroupStep: {} upgraded item {} (entry {}) group {} rank {} -> {} bonus {} -> {} ilvl {} -> {} cost money {} currency {} x{} (spell {}, misc {} {} {}, crafting npc {})",
+        player->GetName(), itemTarget->GetGUID().ToString(), itemTarget->GetEntry(), next->ItemBonusListGroupID,
+        current->SequenceValue, next->SequenceValue, current->ItemBonusListID, next->ItemBonusListID, oldItemLevel, newItemLevel,
+        cost->Money, cost->CurrencyID[0], cost->CurrencyCount[0], m_spellInfo->Id,
+        m_misc.Raw.Data[0], m_misc.Raw.Data[1], m_misc.Raw.Data[2], m_craftingNpcGuid.ToString());
 }

@@ -1,0 +1,11 @@
+# Staging for item 1372: Rayna at Cuzolth 219225 (Dornogal) with Bloodthorn Burnous 251190 at Champion 1/8, crests and gold.
+wth-char Rayna
+type .character level 90
+type .go xyz 2712 -2626 220 2552
+wait-db "SELECT map FROM characters WHERE guid=8 AND online=1" == 2552 60
+type .additem 251190 1 12833;13439;12699 23
+type .modify currency 3444 100
+type .modify money 10000000
+expect 'eval return {l=UnitLevel("player"),m=GetMoney()}' 'results[0].l' == 90
+expect 'eval return {n=C_Item.GetItemCount(251190)}' 'results[0].n' >= 1
+expect 'eval return {c=C_CurrencyInfo.GetCurrencyInfo(3444).quantity}' 'results[0].c' >= 100

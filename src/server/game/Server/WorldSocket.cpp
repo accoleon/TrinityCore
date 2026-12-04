@@ -377,6 +377,7 @@ WorldSocket::ReadDataHandlerResult WorldSocket::ReadDataHandler()
     {
         TC_LOG_ERROR("network", "WorldSocket::ReadHeaderHandler(): client {} sent wrong opcode (opcode: {})",
             GetRemoteIpAddress(), uint32(opcode));
+        LogUnknownOpcodePayload(packet, uint32(opcode));
         return ReadDataHandlerResult::Error;
     }
 
@@ -425,6 +426,7 @@ WorldSocket::ReadDataHandlerResult WorldSocket::ReadDataHandler()
             if (!opcodeTable[opcode])
             {
                 TC_LOG_ERROR("network.opcode", "WorldSocket::ReadDataHandler: No defined handler for opcode {} sent by {}", GetOpcodeNameForLogging(opcode), _worldSession->GetPlayerInfo());
+                LogUnknownOpcodePayload(packet, uint32(opcode));
                 break;
             }
 
@@ -437,6 +439,16 @@ WorldSocket::ReadDataHandlerResult WorldSocket::ReadDataHandler()
     }
 
     return ReadDataHandlerResult::Ok;
+}
+
+void WorldSocket::LogUnknownOpcodePayload(WorldPacket const& packet, uint32 opcode) const
+{
+    // The payload follows the 4-byte opcode; it is dumped so a client message the opcode table does not name can be decoded.
+    size_t const payloadSize = packet.size() > packet.rpos() ? packet.size() - packet.rpos() : 0;
+    size_t const dumpSize = std::min<size_t>(payloadSize, 512);
+    TC_LOG_ERROR("network", "WorldSocket: unknown client opcode 0x{:06X} from {} payload size {} hex {}",
+        opcode, GetRemoteIpAddress(), payloadSize,
+        dumpSize ? Trinity::Impl::ByteArrayToHexStr(packet.data() + packet.rpos(), dumpSize) : std::string());
 }
 
 void WorldSocket::LogOpcodeText(OpcodeClient opcode) const

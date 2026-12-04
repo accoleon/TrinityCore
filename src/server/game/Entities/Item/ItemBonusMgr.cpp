@@ -473,6 +473,24 @@ int32 GetAzeriteUnlockBonusList(uint16 azeriteUnlockMappingSetId, uint16 minItem
     return 0;
 }
 
+ItemBonusListGroupEntryEntry const* GetItemBonusListGroupEntryForBonusLists(uint32 itemBonusListGroupId, std::span<int32 const> bonusListIDs)
+{
+    for (auto const& [_, entry] : Trinity::Containers::MapEqualRange(_itemBonusListGroupEntries, itemBonusListGroupId))
+        if (std::ranges::find(bonusListIDs, entry->ItemBonusListID) != bonusListIDs.end())
+            return entry;
+
+    return nullptr;
+}
+
+ItemBonusListGroupEntryEntry const* GetItemBonusListGroupEntryBySequence(uint32 itemBonusListGroupId, int32 sequenceValue)
+{
+    for (auto const& [_, entry] : Trinity::Containers::MapEqualRange(_itemBonusListGroupEntries, itemBonusListGroupId))
+        if (entry->SequenceValue == sequenceValue)
+            return entry;
+
+    return nullptr;
+}
+
 std::vector<int32> GetBonusListsForItem(uint32 itemId, ItemBonusGenerationParams const& params)
 {
     std::vector<int32> bonusListIDs;

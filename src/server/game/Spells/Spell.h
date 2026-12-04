@@ -59,6 +59,8 @@ class SpellScript;
 class Unit;
 class UnitAura;
 class WorldObject;
+struct ItemBonusListGroupEntryEntry;
+struct ItemExtendedCostEntry;
 struct SpellPowerCost;
 struct SummonPropertiesEntry;
 enum AuraType : uint32;
@@ -280,6 +282,7 @@ class TC_GAME_API Spell
 
         void EffectNULL();
         void EffectUnused();
+        void EffectIncreaseItemBonusListGroupStep();
         void EffectDistract();
         void EffectSchoolDMG();
         void EffectEnvironmentalDMG();
@@ -531,6 +534,8 @@ class TC_GAME_API Spell
         SpellCastResult CheckItems(int32* param1, int32* param2) const;
         SpellCastResult CheckRange(bool strict) const;
         SpellCastResult CheckPower() const;
+        SpellCastResult CheckItemBonusListGroupStep(SpellEffectInfo const& spellEffectInfo, Item const* item,
+            ItemBonusListGroupEntryEntry const** current, ItemBonusListGroupEntryEntry const** next, ItemExtendedCostEntry const** cost) const;
         SpellCastResult CheckRuneCost() const;
         SpellCastResult CheckCasterAuras(int32* param1) const;
         SpellCastResult CheckArenaAndRatedBattlegroundCastRules();
@@ -606,6 +611,7 @@ class TC_GAME_API Spell
         ObjectGuid m_castId;
         ObjectGuid m_originalCastId;
         bool m_fromClient;
+        ObjectGuid m_craftingNpcGuid;               // CraftingNPC of the client cast request
         uint32 m_castFlagsEx;
         union
         {
