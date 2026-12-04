@@ -839,6 +839,20 @@ uint8 BotLfgMgr::GetSettledRole(ObjectGuid guid) const
     return 0;
 }
 
+uint32 BotLfgMgr::GetSeatDungeon(ObjectGuid guid) const
+{
+    std::map<ObjectGuid, Assignment>::const_iterator assigned = _assignment.find(guid);
+    if (assigned != _assignment.end() && assigned->second.DungeonId)
+        return assigned->second.DungeonId;
+
+    if (ObjectGuid const group = sLFGMgr->GetGroup(guid); !group.IsEmpty())
+        if (uint32 const dungeon = sLFGMgr->GetDungeon(group))
+            return dungeon;
+
+    lfg::LfgDungeonSet const& selected = sLFGMgr->GetSelectedDungeons(guid);
+    return selected.size() == 1 ? *selected.begin() : 0;
+}
+
 uint32 BotLfgMgr::ProposalAnswerDelayMs(ObjectGuid guid)
 {
     return uint32(guid.GetCounter()) % 800;
@@ -4789,23 +4803,12 @@ bool BotLfgMgr::AdvanceGeneration(BotLfgGeneration& request)
             std::string_view topUpContext = "none";
             if (requiredItemLevel && itemLevel < float(requiredItemLevel))
             {
-                static constexpr std::pair<ItemContext, std::string_view> TopUpContexts[] =
-                {
-                    { ItemContext::Dungeon_Heroic, "heroic" },
-                    { ItemContext::Dungeon_Mythic, "mythic" },
-                };
                 std::string error;
-                for (auto const& [context, contextName] : TopUpContexts)
-                {
-                    ItemBonusMgr::ItemBonusGenerationParams const params(context);
-                    sBotGearMgr->ProvisionOnCommand(bot, request.Role, &params, error);
-                    if (!error.empty())
-                        break;
-                    topUpContext = contextName;
-                    itemLevel = bot->GetAverageItemLevel();
-                    if (itemLevel >= float(requiredItemLevel))
-                        break;
-                }
+                uint32 const topUpSpec = sBotRotationMgr->GetRoleSpec(bot->GetClass(), request.Role);
+                if (!topUpSpec)
+                    error = Trinity::StringFormat("{} has no {} spec to provision.", bot->GetName(), lfg::GetRolesString(request.Role));
+                else
+                    itemLevel = sBotGearMgr->TopUpToItemLevel(bot, topUpSpec, request.Role, requiredItemLevel, topUpContext, error);
 
                 if (itemLevel < float(requiredItemLevel))
                 {

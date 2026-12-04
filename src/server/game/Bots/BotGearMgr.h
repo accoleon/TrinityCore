@@ -240,6 +240,14 @@ public:
     uint32 ProvisionOnCommand(Player* bot, uint8 lfgRole, ItemBonusMgr::ItemBonusGenerationParams const* dropParams,
         std::string& error);
 
+    /// Provisions \a specId for \a lfgRole again as dungeon drops, Heroic context first, then Mythic, until the
+    /// bot's average item level reaches \a required; the first context that does stands. \a context names the
+    /// last context applied ("none" when no pass ran; the caller seeds it). \a error is set when a pass is refused
+    /// (`GearChangeBlocker`).
+    /// @return the bot's average item level after the passes.
+    float TopUpToItemLevel(Player* bot, uint32 specId, uint8 lfgRole, uint16 required, std::string_view& context,
+        std::string& error);
+
     /// The weapon slots \a bot's \a specId has to fill and cannot: the main hand
     /// when the ruleset carries any weapon type and the hand is empty or holds a
     /// type the spec cannot use, and the off hand *only* for a spec whose ruleset
