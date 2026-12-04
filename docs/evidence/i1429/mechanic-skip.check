@@ -1,0 +1,5 @@
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid=r.guid WHERE c.name='Glidefive' AND r.quest IN (65118,65120,65133,77345,68796)" == 5
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid=r.guid WHERE c.name='Glidesix' AND r.quest IN (65118,65120,65133,77345,68796)" == 5
+db "SELECT COUNT(*) FROM character_queststatus q JOIN characters c ON c.guid=q.guid WHERE c.name IN ('Glidefive','Glidesix') AND q.quest IN (68797,68798)" == 4
+db "SELECT COUNT(DISTINCT quest_id) FROM bot_problematic_quests WHERE reason='mechanic_skip' AND quest_id IN (65118,65120,65133,77345,68796)" == 5
+db "SELECT COUNT(*) FROM character_queststatus q JOIN characters c ON c.guid=q.guid WHERE c.name IN ('Glidefive','Glidesix') AND q.quest IN (65118,65120,65133,77345,68796)" == 0
