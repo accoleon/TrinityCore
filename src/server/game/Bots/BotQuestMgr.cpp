@@ -4596,6 +4596,8 @@ void BotQuestMgr::Advance(Player* bot, State& state)
     state.ObjectiveCreditStalled = false;
     state.PaidGossipAttempts = 0;
     state.LastPaidGossipMs = 0;
+    state.ObjectiveGossipTries = 0;
+    state.ObjectiveGossipTotal = 0;
     state.StepGossipTotal = -1;
     state.StepGossipAnswerMs = 0;
     state.GossipSelectNpc.Clear();

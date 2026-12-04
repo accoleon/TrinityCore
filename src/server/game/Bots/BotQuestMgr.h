@@ -753,6 +753,10 @@ private:
         // step stalled, and the count is what eventually gives up on a step whose
         // priced option credits nothing at all. Cleared by Advance.
         uint32 PaidGossipAttempts = 0;
+        // Gossip hellos at the row's own objective creature (GossipObjectiveCreature) that raised no objective total in
+        // a row, and the total the last one saw. Cleared by Advance.
+        uint32 ObjectiveGossipTries = 0;
+        int32 ObjectiveGossipTotal = 0;
         // Spell-click creatures whose click credited nothing for UsedClickQuest (a creature that credits once per player).
         std::vector<ObjectGuid> UsedClicks;
         uint32 UsedClickQuest = 0;
@@ -1900,6 +1904,13 @@ private:
     /// objective, the bot is not at the step's guide point, or no gossip NPC with a
     /// priced option stands there - so the caller carries on with the step.
     bool CreditGossipObjective(Player* bot, State& state, BotGuideStep const& step);
+
+    /// An `objective` row whose own MONSTER objective names a friendly gossip creature that its own SmartAI credits
+    /// (Zygor's `click Lush Seed Pod+` with no creature id): walk to the nearest one in reach and open its gossip the
+    /// way a client's click does, one creature after another until the objective is full.
+    /// @return true while the bot is acting on such a creature; false when the row is not that shape, none stands in
+    /// reach, or BOT_OBJECTIVE_GOSSIP_MAX_TRIES hellos in a row credited nothing.
+    bool GossipObjectiveCreature(Player* bot, State& state, BotGuideStep const& step);
 
     /// Credit an incomplete MONSTER objective of \a step's quest that the world
     /// never spawns by *using* the scripted gameobject the step's own guide point

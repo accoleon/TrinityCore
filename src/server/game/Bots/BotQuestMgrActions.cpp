@@ -184,6 +184,13 @@ namespace
     // attempt in five, so twelve leaves four clues far inside the budget.
     constexpr uint32 BOT_PAID_GOSSIP_MAX_ATTEMPTS = 12;
 
+    // GossipObjectiveCreature: hellos at the row's own objective creature are one per this interval, and the row stops
+    // trying after this many in a row that raised no objective total.
+    constexpr uint32 BOT_OBJECTIVE_GOSSIP_RETRY_MS = 1500;
+    constexpr uint32 BOT_OBJECTIVE_GOSSIP_MAX_TRIES = 4;
+    // How far from the bot the row's objective creatures are looked for (the row's own walk brings it to their point).
+    constexpr float BOT_OBJECTIVE_GOSSIP_RANGE = 80.0f;
+
     // Object-delivered credit (CreditGameObjectDeliveredObjective). A spawn-less
     // MONSTER objective whose credit a client gets by *clicking* an object (Zygor's
     // `click Kurzen Cage##4154`, quest 26736) is searched for around the objective
@@ -3609,6 +3616,94 @@ bool BotQuestMgr::CreditTalkToObjective(Player* bot, State& state, uint32 questI
     return true;
 }
 
+bool BotQuestMgr::GossipObjectiveCreature(Player* bot, State& state, BotGuideStep const& step)
+{
+    if (!bot || step.Action != BotGuideAction::Objective || !step.QuestId || step.ObjectiveIndex < 1 || step.NpcId
+        || state.ObjectiveCreditStalled || bot->GetQuestStatus(step.QuestId) != QUEST_STATUS_INCOMPLETE)
+        return false;
+
+    Quest const* quest = sObjectMgr->GetQuestTemplate(step.QuestId);
+    QuestObjective const* objective = quest ? GetGuideQuestObjective(quest, step.ObjectiveIndex) : nullptr;
+    if (!objective || objective->Type != QUEST_OBJECTIVE_MONSTER || objective->ObjectID <= 0 || objective->StorageIndex < 0
+        || bot->IsQuestObjectiveComplete(step.QuestId, objective->ID))
+        return false;
+
+    // The creature's own SmartAI gives its own entry's credit, and the creature opens a gossip: the client's click on
+    // it is the interaction.
+    uint32 const entry = uint32(objective->ObjectID);
+    CreatureTemplate const* creatureTemplate = sObjectMgr->GetCreatureTemplate(entry);
+    if (!creatureTemplate || !(creatureTemplate->npcflag & UNIT_NPC_FLAG_GOSSIP))
+        return false;
+    auto const& index = GetSaiCreditIndex();
+    auto const sources = index.find(entry);
+    if (sources == index.end() || std::ranges::none_of(sources->second, [entry](SaiCreditSource const& source)
+        {
+            return source.first == SMART_SCRIPT_TYPE_CREATURE && source.second == int32(entry);
+        }))
+        return false;
+
+    std::list<Creature*> creatures;
+    bot->GetCreatureListWithEntryInGrid(creatures, entry, BOT_OBJECTIVE_GOSSIP_RANGE);
+    Creature* npc = nullptr;
+    for (Creature* creature : creatures)
+    {
+        if (!creature->IsAlive() || !creature->IsGossip() || bot->IsValidAttackTarget(creature) || !bot->InSamePhase(creature)
+            || creature->IsInCombat())
+            continue;
+        if (!npc || bot->GetDistance(creature) < bot->GetDistance(npc))
+            npc = creature;
+    }
+    if (!npc)
+    {
+        DiagStep(bot, state, "no gossip creature " + std::to_string(entry) + " within "
+            + std::to_string(uint32(BOT_OBJECTIVE_GOSSIP_RANGE)) + " yd for the row's objective " + std::to_string(objective->ID));
+        return false;
+    }
+
+    state.CurrentQuest = step.QuestId;
+    if (bot->GetDistance(npc) > BOT_INTERACT_RANGE)
+    {
+        DiagStep(bot, state, "walking to '" + npc->GetName() + "' (entry " + std::to_string(entry)
+            + ") to open its gossip for the row's objective " + std::to_string(objective->ID));
+        WalkToTarget(bot, state, npc->GetPositionX(), npc->GetPositionY(), npc->GetPositionZ());
+        return true;
+    }
+
+    uint32 const now = getMSTime();
+    if (state.LastPaidGossipMs && getMSTimeDiff(state.LastPaidGossipMs, now) < BOT_OBJECTIVE_GOSSIP_RETRY_MS)
+        return true;
+
+    // The previous hello's credit has landed by now: a rise of the total starts a new streak.
+    int32 const total = GetQuestObjectiveTotal(bot, step.QuestId);
+    if (state.ObjectiveGossipTries && total > state.ObjectiveGossipTotal)
+        state.ObjectiveGossipTries = 0;
+    if (state.ObjectiveGossipTries >= BOT_OBJECTIVE_GOSSIP_MAX_TRIES)
+    {
+        state.ObjectiveCreditStalled = true;
+        InteractEv("talk", bot, state, entry, npc->GetGUID(), step.QuestId, "credits_nothing").Str("kind", "objective_gossip")
+            .UInt("objective", objective->ID).UInt("tries", state.ObjectiveGossipTries).Emit();
+        return false;
+    }
+
+    state.LastPaidGossipMs = now;
+    state.ObjectiveGossipTotal = total;
+    ++state.ObjectiveGossipTries;
+    if (bot->isMoving())
+        bot->StopMoving();
+
+    WorldPackets::NPC::Hello hello((WorldPacket(CMSG_TALK_TO_GOSSIP)));
+    hello.Unit = npc->GetGUID();
+    bot->GetSession()->HandleGossipHelloOpcode(hello);
+    bot->PlayerTalkClass->SendCloseGossip();
+
+    int32 const after = GetQuestObjectiveTotal(bot, step.QuestId);
+    InteractEv("talk", bot, state, entry, npc->GetGUID(), step.QuestId, after > total ? "credited" : "interacted")
+        .Str("kind", "objective_gossip").UInt("objective", objective->ID).Int("total_from", total).Int("total_to", after).Emit();
+    if (bot->IsQuestObjectiveComplete(step.QuestId, objective->ID))
+        Advance(bot, state);
+    return true;
+}
+
 bool BotQuestMgr::CreditGossipObjective(Player* bot, State& state, BotGuideStep const& step)
 {
     if (!bot || !step.QuestId || !step.HasCoordinate() || state.ObjectiveCreditStalled)
@@ -6488,6 +6583,10 @@ void BotQuestMgr::DoHint(Player* bot, State& state, BotGuideStep const& step)
     // the objective's hint coordinate: the coordinate may itself sit inside a
     // hazard the item is supposed to remove.
     if (step.QuestId && TryUseQuestItemOnObjective(bot, state, step.QuestId, step.ItemId))
+        return;
+
+    // The row's own objective creature is a friendly gossip creature its own SmartAI credits (`click Lush Seed Pod+`).
+    if (GossipObjectiveCreature(bot, state, step))
         return;
 
     // A quest-item objective that is still incomplete must not be skipped just
