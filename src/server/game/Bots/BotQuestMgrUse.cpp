@@ -2506,8 +2506,7 @@ bool BotQuestMgr::CastVehicleSpellAtAttackers(Player* bot, State& state, uint32 
                                             : vehicle->CastSpell(target, spellId, CastSpellExtraArgs());
         if (result == SPELL_FAILED_NOT_READY)
             continue;
-        if ((result == SPELL_CAST_OK && !WearsTargetDown(spellInfo, harmfulArea)) || result == SPELL_FAILED_OUT_OF_RANGE
-            || result == SPELL_FAILED_LINE_OF_SIGHT)
+        if (result == SPELL_CAST_OK || result == SPELL_FAILED_OUT_OF_RANGE || result == SPELL_FAILED_LINE_OF_SIGHT)
             state.VehicleTargetSkip[target->GetGUID()] = nowMs;
         InteractEv("cast", bot, state, target->GetEntry(), target->GetGUID(), questId, result == SPELL_CAST_OK ? "cast" : "refused")
             .Str("kind", "vehicle_attacker").UInt("spell", spellId).UInt("vehicle", vehicle->GetEntry()).UInt("cast_result", uint32(result))
@@ -2684,9 +2683,12 @@ BotQuestMgr::VehicleEngage BotQuestMgr::EngageFromQuestVehicle(Player* bot, Stat
             if (result == SPELL_FAILED_NOT_READY)
                 continue;
             // Hit by a spell whose hit is the credit, or refused (out of range, out of sight), the target is not aimed at
-            // again for a while; one a damage spell hit stays the target until it dies.
-            if ((result == SPELL_CAST_OK && !WearsTargetDown(spellInfo, harmfulArea)) || result == SPELL_FAILED_OUT_OF_RANGE
-                || result == SPELL_FAILED_LINE_OF_SIGHT)
+            // again for a while. One a damage spell hit is aimed at again after the attackers' short skip: it takes
+            // several hits (Relentless Gust 194159), and a cone that missed it from the edge of its reach lets the
+            // vehicle turn to the other targets meanwhile.
+            if (result == SPELL_CAST_OK && WearsTargetDown(spellInfo, harmfulArea))
+                state.VehicleTargetSkip[target->GetGUID()] = nowMs - (BOT_VEHICLE_TARGET_SKIP_MS - BOT_VEHICLE_ATTACKER_SKIP_MS);
+            else if (result == SPELL_CAST_OK || result == SPELL_FAILED_OUT_OF_RANGE || result == SPELL_FAILED_LINE_OF_SIGHT)
                 state.VehicleTargetSkip[target->GetGUID()] = nowMs;
             InteractEv("cast", bot, state, target->GetEntry(), target->GetGUID(), questId, result == SPELL_CAST_OK ? "cast" : "refused")
                 .Str("kind", "vehicle_target").UInt("spell", spellId).UInt("vehicle", vehicle->GetEntry()).UInt("cast_result", uint32(result))
