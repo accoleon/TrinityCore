@@ -82,7 +82,7 @@ private:
     std::vector<int32> _rotatingAffixes;
     std::array<int32, 2> _alternatingAffixes = { };
     int32 _finalAffix = 0;
-    std::array<uint32, MAX_KEYSTONE_AFFIXES> _affixLevels = { 4, 7, 10, 12 };
+    std::array<uint32, MAX_KEYSTONE_AFFIXES> _affixLevels = { 5, 7, 10, 12 };
     KeystoneAffixes _affixOverride = { };
     bool _hasAffixOverride = false;
 };
