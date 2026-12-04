@@ -911,6 +911,12 @@ namespace
     char const* const STOP_NO_COORDINATE = "no_coordinate";
     char const* const STOP_STEP_TIMEOUT = "step_timeout";
     char const* const STOP_TRAVEL_TIMEOUT = "travel_timeout";
+    char const* const STOP_WALK_OSCILLATION = "walk_oscillation";
+    /// A step's quest walk that flips back to its previous target this many times, over at least this long, is two
+    /// targets of the step pulling the bot back and forth: the step fails instead of walking between them for its
+    /// whole travel budget.
+    constexpr uint32 QUEST_WALK_FLIP_FAIL_COUNT = 20;
+    constexpr uint32 QUEST_WALK_FLIP_FAIL_MS = 30000;   // inside ROUTED_WALK_STALL_MS: the fail comes before a stall trip
 }
 
 namespace BotQuestDetail
@@ -2536,6 +2542,33 @@ bool BotQuestMgr::WatchQuestWalk(Player* bot, State& state, float x, float y, fl
     bool const fresh = state.QuestWalkStep != step || !state.QuestWalkBest
         || !BotTravelMgr::SameTarget(state.QuestWalkX, state.QuestWalkY, state.QuestWalkZ, x, y, z, 3.0f);
     uint32 const gap = state.QuestWalkTickMs ? now - state.QuestWalkTickMs : 0;
+    // A target that changed back to the one before it within the step (A, B, A, ...) is not a new walk: it does not
+    // restart the stall clock, and a run of such flips fails the step. A third target, another step or a pause in
+    // the walk ends the run.
+    bool const retarget = state.QuestWalkStep == step && state.QuestWalkBest
+        && !BotTravelMgr::SameTarget(state.QuestWalkX, state.QuestWalkY, state.QuestWalkZ, x, y, z, 3.0f);
+    bool const flipBack = retarget && state.QuestWalkHasPrev
+        && BotTravelMgr::SameTarget(state.QuestWalkPrevX, state.QuestWalkPrevY, state.QuestWalkPrevZ, x, y, z, 3.0f);
+    if (state.QuestWalkStep != step || (retarget && !flipBack) || gap > ROUTED_WALK_GAP_MS)
+    {
+        state.QuestWalkFlips = 0;
+        state.QuestWalkFlipSinceMs = 0;
+    }
+    if (state.QuestWalkStep != step)
+        state.QuestWalkHasPrev = false;
+    if (flipBack)
+    {
+        if (!state.QuestWalkFlipSinceMs)
+            state.QuestWalkFlipSinceMs = now;
+        ++state.QuestWalkFlips;
+    }
+    if (retarget)
+    {
+        state.QuestWalkHasPrev = true;
+        state.QuestWalkPrevX = state.QuestWalkX;
+        state.QuestWalkPrevY = state.QuestWalkY;
+        state.QuestWalkPrevZ = state.QuestWalkZ;
+    }
     bool const rebase = !fresh && !held && (state.QuestWalkHeld || gap > ROUTED_WALK_GAP_MS);
     if (rebase)
         emit("rebase", state.QuestWalkHeld ? "hold_ended" : "gap");
@@ -2549,7 +2582,8 @@ bool BotQuestMgr::WatchQuestWalk(Player* bot, State& state, float x, float y, fl
         state.QuestWalkZ = z;
         state.QuestWalkAwayLeg = false;
         state.QuestWalkAwaySinceMs = 0;
-        state.QuestWalkEvWatch = 0;
+        if (!flipBack)
+            state.QuestWalkEvWatch = 0;
     }
     // The routed walk hop's away-leg rule (UpdateRoutedTrip): a leg that leads away from the target on purpose
     // (a nav link's mouth, the polygon-capped prefix of a way out that winds away) counts the bot moving as progress, and
@@ -2570,17 +2604,34 @@ bool BotQuestMgr::WatchQuestWalk(Player* bot, State& state, float x, float y, fl
     // Each measure keeps its own best (BotTravelMgr::NoteWalkProgress): the bot stepping onto or off the target's floor
     // neither counts as progress nor resets one.
     bool const restart = fresh || held || rebase || awayRebase || (state.QuestWalkAwayLeg && moved > ROUTED_WALK_PROGRESS_YD);
+    // A flip back restarts the measure (the distances are to another target now) but keeps the stall clock.
+    bool const flipOnly = flipBack && !held && !rebase && !awayRebase;
     if (restart || (!state.QuestWalkAwayLeg && BotTravelMgr::NoteWalkProgress(state.QuestWalkGauge, prog)))
     {
         if (restart)
             BotTravelMgr::RestartWalkBest(state.QuestWalkGauge, prog);
         state.QuestWalkBest = state.QuestWalkGauge.BestD3;
-        state.QuestWalkBestMs = now;
+        if (!flipOnly)
+            state.QuestWalkBestMs = now;
         state.QuestWalkAnchorX = bot->GetPositionX();
         state.QuestWalkAnchorY = bot->GetPositionY();
         state.QuestWalkAnchorZ = bot->GetPositionZ();
     }
-    if (restart || now - state.QuestWalkBestMs <= ROUTED_WALK_STALL_MS)
+    if (state.QuestWalkFlips >= QUEST_WALK_FLIP_FAIL_COUNT && now - state.QuestWalkFlipSinceMs >= QUEST_WALK_FLIP_FAIL_MS)
+    {
+        emit("oscillating", "target_flips");
+        std::string const detail = Trinity::StringFormat("the step's walk flipped {} times in {} ms between ({:.1f}, {:.1f}, {:.1f}) and "
+            "({:.1f}, {:.1f}, {:.1f}) without arriving", state.QuestWalkFlips, now - state.QuestWalkFlipSinceMs, x, y, z,
+            state.QuestWalkPrevX, state.QuestWalkPrevY, state.QuestWalkPrevZ);
+        state.QuestWalkFlips = 0;
+        state.QuestWalkFlipSinceMs = 0;
+        state.QuestWalkHasPrev = false;
+        bot->StopMoving();
+        state.HasMoveTarget = false;
+        FailStep(bot, state, 0, STOP_WALK_OSCILLATION, detail);
+        return true;
+    }
+    if ((restart && !flipOnly) || now - state.QuestWalkBestMs <= ROUTED_WALK_STALL_MS)
     {
         // The watchdog's own state, written when it changes (the executor's rows): held by combat/a cast, progressing,
         // or 5 s without progress.

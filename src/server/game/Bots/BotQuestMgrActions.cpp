@@ -3958,39 +3958,117 @@ bool BotQuestMgr::CreditGossipSelectObjective(Player* bot, State& state, BotGuid
         return false;
     }
 
-    // The NPC belongs to the step's point: get there first (the talk leg has no
-    // walk of its own), then look around it.
+    // The step's own objective (`|q 42782/4`): when it is full the pick is done, and the NPCs whose script credits it are
+    // the ones to pick (the duelists of 42782 whose SmartAI gives 108722, not the others of the circle that offer the
+    // same "Let's duel." and credit their own entry).
+    QuestObjective const* own = step.ObjectiveIndex >= 1
+        ? GetGuideQuestObjective(sObjectMgr->GetQuestTemplate(step.QuestId), step.ObjectiveIndex) : nullptr;
+    if (own && own->Type != QUEST_OBJECTIVE_MONSTER)
+        own = nullptr;
+    if (own && bot->GetQuestObjectiveData(*own) >= own->Amount)
+    {
+        InteractEv("gossip", bot, state, state.LastInteractNpcId, state.GossipSelectNpc, step.QuestId, "credited")
+            .Str("kind", "objective_full").UInt("objective", own->ID).UInt("credit_entry", uint32(own->ObjectID)).Emit();
+        Advance(bot, state);
+        return true;
+    }
+
+    // The last pick turned its NPC hostile (a duel: "Let's duel." sets the duelist's faction to one hostile to
+    // players and its script gives the credit near death): fight it until the credit lands or it is friendly again.
+    if (!state.GossipSelectNpc.IsEmpty())
+    {
+        Creature* partner = ObjectAccessor::GetCreature(*bot, state.GossipSelectNpc);
+        if (partner && partner->IsAlive() && bot->InSamePhase(partner) && bot->IsValidAttackTarget(partner))
+        {
+            DiagStep(bot, state, "fighting '" + partner->GetName() + "' (entry " + std::to_string(partner->GetEntry())
+                + ") its gossip pick turned hostile, for quest " + std::to_string(step.QuestId));
+            state.AttackTarget = partner->GetGUID();
+            EngageObjectiveCreature(bot, state, partner, step.QuestId, 0, true);
+            return true;
+        }
+        if (partner && (partner->IsInCombat() || partner->IsInEvadeMode()))
+            return true;    // the fight is ending (the credit is given as it stops combat and evades)
+        state.GossipSelectNpc.Clear();
+    }
+
+    // The NPC belongs to the step's point: get near it first (the talk leg has no walk of its own), then look around
+    // the point - not around the bot, so a walk to one NPC does not leave the area the NPCs are looked for in.
     constexpr float GOSSIP_NPC_RANGE = 30.0f;
     constexpr float GOSSIP_POINT_RANGE = 10.0f;
-    if ((!step.HasMapId || bot->GetMapId() == step.MapId) && bot->GetExactDist2d(x, y) > GOSSIP_POINT_RANGE)
+    bool const onMap = !step.HasMapId || bot->GetMapId() == step.MapId;
+    if (onMap && bot->GetExactDist2d(x, y) > GOSSIP_NPC_RANGE)
     {
         WalkToTarget(bot, state, x, y, z);
         return true;
     }
 
     std::list<Creature*> creatures;
-    bot->GetCreatureListWithOptionsInGrid(creatures, GOSSIP_NPC_RANGE, FindCreatureOptions());
+    bot->GetCreatureListWithOptionsInGrid(creatures, 2.0f * GOSSIP_NPC_RANGE, FindCreatureOptions());
 
+    uint32 const creditEntry = own ? uint32(own->ObjectID) : 0u;
+    auto creditsObjective = [&](Creature const* creature)
+    {
+        if (!creditEntry)
+            return false;
+        if (creature->GetEntry() == creditEntry)
+            return true;
+        CreatureTemplate const* tmpl = creature->GetCreatureTemplate();
+        for (uint32 credit : tmpl->KillCredit)
+            if (credit == creditEntry)
+                return true;
+        auto const& index = GetSaiCreditIndex();
+        auto const itr = index.find(creditEntry);
+        if (itr == index.end())
+            return false;
+        for (auto const& [sourceType, entryOrGuid] : itr->second)
+            if (sourceType == SMART_SCRIPT_TYPE_CREATURE
+                && (entryOrGuid == int32(creature->GetEntry()) || entryOrGuid == -int32(creature->GetSpawnId())))
+                return true;
+        return false;
+    };
+    // The creature's own gossip menu offers the option the step names (by id or text).
+    auto offersStepOption = [&](Creature const* creature)
+    {
+        if (!StepNamesGossipOption(step))
+            return false;
+        for (auto const& [menu, item] : sObjectMgr->GetGossipMenuItemsMapBounds(creature->GetGossipMenuId()))
+            if ((step.GossipOptionId && item.GossipOptionID == step.GossipOptionId)
+                || (!step.GossipOptionText.empty() && item.OptionText == step.GossipOptionText))
+                return true;
+        return false;
+    };
+
+    // Rank: credits the step's objective, then offers the step's option, then is the one the step's text names;
+    // the nearest to the bot within a rank.
     Creature* npc = nullptr;
+    uint32 npcRank = 0;
     for (Creature* creature : creatures)
     {
-        if (!creature->IsAlive() || !creature->IsGossip() || bot->IsValidAttackTarget(creature))
+        if (!creature->IsAlive() || !creature->IsGossip() || bot->IsValidAttackTarget(creature) || !bot->InSamePhase(creature)
+            || creature->IsInCombat() || creature->IsInEvadeMode() || creature->GetExactDist2d(x, y) > GOSSIP_NPC_RANGE)
             continue;
         // A C++-scripted gossip NPC has no SmartAI row; the step's `|gossip N` names its option.
         if (GetSmartGossipSelects(creature).empty() && !(StepNamesGossipOption(step) && IsCppGossipCreature(creature)))
             continue;
-        // The step's text names the NPC (`with Highlord Darion Mograine`): prefer it.
+        bool const credits = creditsObjective(creature);
         bool const named = !step.NpcName.empty() && step.NpcName.find(creature->GetName()) != std::string::npos;
-        if (!npc || named)
+        uint32 const rank = (credits ? 4u : 0u) + (offersStepOption(creature) ? 2u : 0u) + (named ? 1u : 0u);
+        if (!npc || rank > npcRank || (rank == npcRank && bot->GetDistance(creature) < bot->GetDistance(npc)))
+        {
             npc = creature;
-        if (named)
-            break;
+            npcRank = rank;
+        }
+    }
+    if (!npc && onMap && bot->GetExactDist2d(x, y) > GOSSIP_POINT_RANGE)
+    {
+        WalkToTarget(bot, state, x, y, z);
+        return true;
     }
 
     if (!npc)
     {
         DiagStep(bot, state, "no friendly gossip NPC with a SmartAI gossip-select row within "
-            + std::to_string(uint32(GOSSIP_NPC_RANGE)) + " yd for quest " + std::to_string(step.QuestId),
+            + std::to_string(uint32(GOSSIP_NPC_RANGE)) + " yd of the step point for quest " + std::to_string(step.QuestId),
             std::to_string(creatures.size()) + " creature(s) looked at, bot at ("
             + std::to_string(int32(bot->GetPositionX())) + ", " + std::to_string(int32(bot->GetPositionY()))
             + "), point " + std::to_string(uint32(bot->GetExactDist2d(x, y))) + " yd, first '"
@@ -4055,10 +4133,11 @@ bool BotQuestMgr::CreditGossipSelectObjective(Player* bot, State& state, BotGuid
     bot->GetSession()->HandleGossipSelectOptionOpcode(select);
 
     state.LastInteractNpcId = npc->GetEntry();
+    state.GossipSelectNpc = npc->GetGUID();
     int32 const after = GetQuestObjectiveTotal(bot, step.QuestId);
     InteractEv("gossip", bot, state, npc->GetEntry(), npc->GetGUID(), step.QuestId, after != before ? "credited" : "credits_nothing")
         .UInt("menu", menuId).UInt("option", orderIndex).Int("gossip_option_id", optionId).Str("picked_by", pickedBy)
-        .Str("option_text", pickText).Int("total_from", before).Int("total_to", after).Emit();
+        .Str("option_text", pickText).Int("total_from", before).Int("total_to", after).UInt("rank", npcRank).Emit();
 
     if (after == before)
         return true;    // retried after BOT_PAID_GOSSIP_RETRY_MS, up to the attempt cap
