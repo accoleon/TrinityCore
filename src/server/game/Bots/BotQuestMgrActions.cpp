@@ -3960,7 +3960,7 @@ bool BotQuestMgr::CreditGossipSelectObjective(Player* bot, State& state, BotGuid
 
     // The step's own objective (`|q 42782/4`): when it is full the pick is done, and the NPCs whose script credits it are
     // the ones to pick (the duelists of 42782 whose SmartAI gives 108722, not the others of the circle that offer the
-    // same "Let's duel." and credit their own entry).
+    // same "Let's duel." and whose SmartAI gives their own entry).
     QuestObjective const* own = step.ObjectiveIndex >= 1
         ? GetGuideQuestObjective(sObjectMgr->GetQuestTemplate(step.QuestId), step.ObjectiveIndex) : nullptr;
     if (own && own->Type != QUEST_OBJECTIVE_MONSTER)
@@ -4012,10 +4012,9 @@ bool BotQuestMgr::CreditGossipSelectObjective(Player* bot, State& state, BotGuid
             return false;
         if (creature->GetEntry() == creditEntry)
             return true;
-        CreatureTemplate const* tmpl = creature->GetCreatureTemplate();
-        for (uint32 credit : tmpl->KillCredit)
-            if (credit == creditEntry)
-                return true;
+        // The script's own credit, not the template's KillCredit: a creature the option starts a fight with is held
+        // at 1 HP and never dies, so only what its script gives counts (the duelists of 42782 all carry KillCredit1
+        // 108722, and those whose SmartAI gives their own entry credit nothing for it).
         auto const& index = GetSaiCreditIndex();
         auto const itr = index.find(creditEntry);
         if (itr == index.end())
