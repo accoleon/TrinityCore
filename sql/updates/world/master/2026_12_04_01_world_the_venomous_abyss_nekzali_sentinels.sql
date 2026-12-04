@@ -11,7 +11,6 @@ INSERT INTO `spell_script_names` (`spell_id`,`ScriptName`) VALUES
 (1285681,'spell_nekzali_soulcoil_ignition'),
 (1290003,'spell_nekzali_uncoiling'),
 (1287426,'spell_nekzali_essence_rend'),
-(1287427,'spell_nekzali_essence_rend_line'),
 (1292036,'spell_nekzali_possession_barrage'),
 (1284103,'spell_nekzali_possession_barrage_aura'),
 (1292034,'spell_nekzali_possession_barrage_bolt'),
