@@ -6,5 +6,5 @@ type .go xyz 8558.00 -4747.85 90.0 0 1.89
 expect 'eval return {f=IsFalling()}' 'results[0].f' == false 60
 click 545 345 right
 expect 'eval return {i=C_PlayerInteractionManager.IsInteractingWithNpcOfType(49)}' 'results[0].i' == true 20
-wait-log 'CMSG_REQUEST_WEEKLY_REWARDS from Rayna' 1 30
+assert-log 'CMSG_REQUEST_WEEKLY_REWARDS from Rayna' >= 1
 expect 'eval local t={} for _,k in ipairs({1,3,6}) do t[#t+1]=#C_WeeklyRewards.GetActivities(k) end return {t=t}' 'results[0].t[1]' == 3
