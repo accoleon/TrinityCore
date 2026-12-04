@@ -4621,6 +4621,10 @@ void BotQuestMgr::StartStepTravel(Player* bot, State& state, BotGuideStep const&
     float z = 0.0f;
     if (!ResolveTravelTarget(bot, state, step, x, y, z))
         return;                                             // no travel target
+    // A point in harmful liquid (a creature spawned in a lava pool) is not where the trip ends: the bot would stand, wait
+    // and rest in the liquid, and the hazard step-out and the walk back in would take turns. The trip ends on the nearest
+    // dry spot round it; the step's own action reaches the target from there.
+    DryStandPoint(bot, state, x, y, z);
 
     state.TravelCheckStep = state.Step;
     state.TravelCheckMs = now;
