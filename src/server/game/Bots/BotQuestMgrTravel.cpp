@@ -2942,6 +2942,7 @@ void BotQuestMgr::MoveToResolved(Player* bot, State& state, BotGuideStep const& 
     float z = 0.0f;
     if (sBotGuideMgr->ResolveCoordinate(bot, step, x, y, z))
     {
+        DryStandPoint(bot, state, x, y, z);
         WalkToTarget(bot, state, x, y, z);
         return;
     }
@@ -2962,6 +2963,7 @@ void BotQuestMgr::MoveToResolved(Player* bot, State& state, BotGuideStep const& 
         // reason, and DiagStep's throttle is keyed by (step, reason) - a second,
         // different reason on the same step would alternate with the caller's and
         // log both lines every tick the walk takes.
+        DryStandPoint(bot, state, x, y, z);
         WalkToTarget(bot, state, x, y, z);
         return;
     }

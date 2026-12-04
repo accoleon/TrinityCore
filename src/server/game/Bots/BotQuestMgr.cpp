@@ -4947,7 +4947,8 @@ bool BotQuestMgr::HoldBoundRow(Player* bot, State& state, BotGuideStep const& st
         float x = 0.0f;
         float y = 0.0f;
         float z = 0.0f;
-        if (sBotGuideMgr->ResolveCoordinate(bot, step, x, y, z) && bot->GetDistance(x, y, z) > BOT_ARRIVE_RANGE)
+        if (sBotGuideMgr->ResolveCoordinate(bot, step, x, y, z) && (DryStandPoint(bot, state, x, y, z), true)
+            && bot->GetDistance(x, y, z) > BOT_ARRIVE_RANGE)
         {
             DiagStep(bot, state, "no living target for the bound row; walking to its point to wait for a respawn",
                 DescribeTravelTarget(bot, step));

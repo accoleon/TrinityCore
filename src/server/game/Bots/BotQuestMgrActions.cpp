@@ -5591,7 +5591,7 @@ void BotQuestMgr::DoKill(Player* bot, State& state, BotGuideStep const& step)
         {
             float x = 0.0f, y = 0.0f, z = 0.0f;
             if (step.HasCoordinate() && sBotGuideMgr->ResolveCoordinate(bot, step, x, y, z)
-                && bot->GetDistance(x, y, z) > BOT_ARRIVE_RANGE)
+                && (DryStandPoint(bot, state, x, y, z), true) && bot->GetDistance(x, y, z) > BOT_ARRIVE_RANGE)
             {
                 WalkToTarget(bot, state, x, y, z);
                 return;
@@ -5705,6 +5705,7 @@ void BotQuestMgr::DoKill(Player* bot, State& state, BotGuideStep const& step)
             float guideY = 0.0f;
             float guideZ = 0.0f;
             if (sBotGuideMgr->ResolveCoordinate(bot, step, guideX, guideY, guideZ)
+                && (DryStandPoint(bot, state, guideX, guideY, guideZ), true)
                 && bot->GetDistance(guideX, guideY, guideZ) <= BOT_ARRIVE_RANGE)
             {
                 float spawnX = 0.0f;
@@ -5712,6 +5713,7 @@ void BotQuestMgr::DoKill(Player* bot, State& state, BotGuideStep const& step)
                 float spawnZ = 0.0f;
                 if (FindCreatureSpawn(bot, walkEntry, spawnX, spawnY, spawnZ))
                 {
+                    DryStandPoint(bot, state, spawnX, spawnY, spawnZ);
                     DiagStep(bot, state, "no creature " + std::to_string(walkEntry) + " within "
                         + std::to_string(uint32(BOT_CREATURE_SEARCH_RANGE)) + " yd of the guide point"
                         + (questId ? (" for quest " + std::to_string(questId)) : std::string())
@@ -6273,7 +6275,11 @@ void BotQuestMgr::DoHint(Player* bot, State& state, BotGuideStep const& step)
                                 spawnX, spawnY, spawnZ, &state))
                             continue;
 
-                        if (bot->GetDistance(spawnX, spawnY, spawnZ) > BOT_ARRIVE_RANGE)
+                        float standX = spawnX;
+                        float standY = spawnY;
+                        float standZ = spawnZ;
+                        DryStandPoint(bot, state, standX, standY, standZ);
+                        if (bot->GetDistance(standX, standY, standZ) > BOT_ARRIVE_RANGE)
                         {
                             DiagStep(bot, state, "no visible creature dropping item " + std::to_string(itemId)
                                 + " within " + std::to_string(uint32(BOT_QUEST_ITEM_SEARCH_RANGE))
@@ -6282,7 +6288,7 @@ void BotQuestMgr::DoHint(Player* bot, State& state, BotGuideStep const& step)
                                 + std::to_string(int32(spawnX)) + ", " + std::to_string(int32(spawnY))
                                 + ") (an undetectable source is only visible inside its own range; "
                                 + std::to_string(uint32(state.HuntEmptiedSpawns.size())) + " spawn(s) tried here)");
-                            WalkToTarget(bot, state, spawnX, spawnY, spawnZ);
+                            WalkToTarget(bot, state, standX, standY, standZ);
                             return;
                         }
 
@@ -6306,7 +6312,8 @@ void BotQuestMgr::DoHint(Player* bot, State& state, BotGuideStep const& step)
                     float x = 0.0f;
                     float y = 0.0f;
                     float z = 0.0f;
-                    if (sBotGuideMgr->ResolveCoordinate(bot, step, x, y, z) && bot->GetDistance(x, y, z) > BOT_ARRIVE_RANGE)
+                    if (sBotGuideMgr->ResolveCoordinate(bot, step, x, y, z) && (DryStandPoint(bot, state, x, y, z), true)
+                        && bot->GetDistance(x, y, z) > BOT_ARRIVE_RANGE)
                     {
                         WalkToTarget(bot, state, x, y, z);   // hunt where the guide points
                         return;
@@ -6357,7 +6364,8 @@ void BotQuestMgr::DoHint(Player* bot, State& state, BotGuideStep const& step)
                     float x = 0.0f;
                     float y = 0.0f;
                     float z = 0.0f;
-                    if (sBotGuideMgr->ResolveCoordinate(bot, step, x, y, z) && bot->GetDistance(x, y, z) > BOT_ARRIVE_RANGE)
+                    if (sBotGuideMgr->ResolveCoordinate(bot, step, x, y, z) && (DryStandPoint(bot, state, x, y, z), true)
+                        && bot->GetDistance(x, y, z) > BOT_ARRIVE_RANGE)
                     {
                         WalkToTarget(bot, state, x, y, z);   // hunt where the guide points
                         return;
@@ -7496,5 +7504,53 @@ bool BotQuestMgr::ReenterQuestGossip(Player* bot, State& state, uint32 questId)
         .UInt("phase_auras_from", phaseAurasBefore).UInt("phase_auras_to", phaseAuras())
         .UInt("walk_ms", getMSTimeDiff(state.QuestGossipStartMs, now)).Emit();
     RefreshStepBudget(state, now);
+    return true;
+}
+
+bool BotQuestMgr::DryStandPoint(Player* bot, State& state, float& x, float& y, float& z)
+{
+    if (!bot || !bot->GetMap())
+        return false;
+    // Points within a yard are one point (a guide point and the spawn it snaps to); a few are kept so a step that
+    // alternates between two of them searches each once.
+    constexpr float SAME_POINT_YD = 1.0f;
+    constexpr size_t DRY_POINTS_KEPT = 4;
+    State::DryPoint const* known = nullptr;
+    for (State::DryPoint const& p : state.DryPoints)
+        if (p.Map == bot->GetMapId() && std::fabs(p.RawZ - z) <= SAME_POINT_YD && std::hypot(p.RawX - x, p.RawY - y) <= SAME_POINT_YD)
+        {
+            known = &p;
+            break;
+        }
+    if (!known)
+    {
+        State::DryPoint p;
+        p.Map = bot->GetMapId();
+        p.RawX = x;
+        p.RawY = y;
+        p.RawZ = z;
+        BotHazard::LiquidContact const contact = BotHazard::GetLiquidContact(bot, x, y, z);
+        if (contact.Contact && contact.Harmful)
+        {
+            BotHazard::LiquidExit const dry = BotHazard::FindDryPointNear(bot, x, y, z);
+            p.Found = dry.Found;
+            p.X = dry.X;
+            p.Y = dry.Y;
+            p.Z = dry.Z;
+            GuideEv("step", "dry_point", bot, state).Bool("found", dry.Found).UInt("liquid", contact.Entry).UInt("spell", contact.SpellId)
+                .Real("x", x).Real("y", y).Real("z", z).Real("dry_x", dry.X).Real("dry_y", dry.Y).Real("dry_z", dry.Z)
+                .Real("dry_yd", dry.Found ? std::hypot(dry.X - x, dry.Y - y) : 0.0f).Real("walk_yd", dry.Walk).UInt("tried", dry.Tried)
+                .UInt("no_floor", dry.NoFloor).UInt("in_liquid", dry.InLiquid).UInt("no_walk", dry.NoWalk).Emit();
+        }
+        if (state.DryPoints.size() >= DRY_POINTS_KEPT)
+            state.DryPoints.erase(state.DryPoints.begin());
+        state.DryPoints.push_back(p);
+        known = &state.DryPoints.back();
+    }
+    if (!known->Found)
+        return false;
+    x = known->X;
+    y = known->Y;
+    z = known->Z;
     return true;
 }
