@@ -2539,6 +2539,8 @@ bool BotQuestMgr::CastVehicleSpellAtAttackers(Player* bot, State& state, uint32 
             .Str("kind", "vehicle_attacker").UInt("spell", spellId).UInt("vehicle", vehicle->GetEntry()).UInt("cast_result", uint32(result))
             .Str("victim_is", target->GetVictim() == vehicle ? "vehicle" : target->GetVictim() == bot ? "rider" : "ride")
             .Real("exact_yd", vehicle->GetExactDist(target)).Int("area_covers", int64(targetCovers))
+            .UInt("target_hp", uint32(target->GetHealth())).UInt("target_max_hp", uint32(target->GetMaxHealth()))
+            .UInt("target_level", target->GetLevel()).Bool("target_evading", target->IsCreature() && target->ToCreature()->IsInEvadeMode())
             .UInt("rider_attackers", uint32(bot->getAttackers().size())).UInt("vehicle_attackers", uint32(vehicle->getAttackers().size()))
             .Real("rider_hp_pct", bot->GetHealthPct())
             .Real("vehicle_hp_pct", vehicle->GetHealthPct()).UInt("vehicle_max_hp", vehicle->GetMaxHealth()).UInt("vehicle_level", vehicle->GetLevel())
@@ -2725,6 +2727,9 @@ BotQuestMgr::VehicleEngage BotQuestMgr::EngageFromQuestVehicle(Player* bot, Stat
             InteractEv("cast", bot, state, target->GetEntry(), target->GetGUID(), questId, result == SPELL_CAST_OK ? "cast" : "refused")
                 .Str("kind", "vehicle_target").UInt("spell", spellId).UInt("vehicle", vehicle->GetEntry()).UInt("cast_result", uint32(result))
                 .Real("yd", vehicle->GetDistance(target)).Real("exact_yd", vehicle->GetExactDist(target))
+                .UInt("target_hp", uint32(target->GetHealth())).UInt("target_max_hp", uint32(target->GetMaxHealth()))
+                .UInt("target_level", target->GetLevel()).Bool("target_evading", target->IsInEvadeMode())
+                .Bool("target_engaged", target->IsEngaged()).Bool("target_cannot_reach", target->CanNotReachTarget())
                 .Real("x", vehicle->GetPositionX()).Real("y", vehicle->GetPositionY()).Real("z", vehicle->GetPositionZ()).Emit();
             if (result == SPELL_CAST_OK)
             {
