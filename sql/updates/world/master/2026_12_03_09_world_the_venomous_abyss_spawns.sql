@@ -6,7 +6,7 @@
 --
 -- Derivation (frozen here; regenerate with `tdb-port plan --map 3004`):
 --   * guid scope `hi`: the mine's rows on map 3004 with guid >= 100000000 (254), plus 0 low-guid rows renumbered into the block
---     (the low-guid half is the mine's own TDB snapshot, older than ours: item 335 decision 2026-10-08)
+--     (the low-guid half is the mine's own TDB snapshot, older than ours)
 --   * MINUS 4 rows whose entry has no `creature_template` row in our DB
 --   * MINUS 0 rows at the map origin (|x| < 2 and |y| < 2 - an unset placeholder)
 --   * MINUS 0 rows whose entry+position is already spawned by our DB
