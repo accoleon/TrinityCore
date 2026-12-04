@@ -31,6 +31,13 @@ static constexpr ObjectData creatureData[] =
     { BOSS_KING_DAZAR,              DATA_KING_DAZAR             },
 };
 
+static constexpr EncounterCreatureData encounterCreatureData[] =
+{
+    { BOSS_AKAALI_THE_CONQUEROR,    DATA_COUNCIL_OF_TRIBES      },
+    { BOSS_ZANAZAL_THE_WISE,        DATA_COUNCIL_OF_TRIBES      },
+    { BOSS_KULA_THE_BUTCHER,        DATA_COUNCIL_OF_TRIBES      },
+};
+
 static constexpr DoorData doorData[] =
 {
     { GO_KINGS_REST_SERPENT_POST_DOOR,     DATA_GOLDEN_SERPENT,        EncounterDoorBehavior::OpenWhenDone          },
@@ -64,6 +71,7 @@ public:
             LoadObjectData(creatureData, objectData);
             LoadDoorData(doorData);
             LoadDungeonEncounterData(encounters);
+            LoadEncounterCreatureData(encounterCreatureData);
 
             _serpentTempleSpawns = 0;
         }
