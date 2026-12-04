@@ -87,6 +87,8 @@ namespace
     // stand right next to the fire for it to hit. This is just outside the
     // Northshire fire's own 3 yd damage radius.
     constexpr float BOT_QUEST_ITEM_RANGE = 4.0f;
+    // The farthest a quest item aimed at a unit is cast from (TryUseQuestItemOnObjective), inside the spell's own range.
+    constexpr float BOT_QUEST_ITEM_UNIT_REACH_MAX = 25.0f;
 
     // Re-trying an incomplete quest must not loop forever: after this many
     // rewinds the step is skipped (and the route can move on).
@@ -5512,6 +5514,27 @@ bool BotQuestMgr::TryUseQuestItemOnObjective(Player* bot, State& state, uint32 q
         if (!target)
             continue;
 
+        // A spell aimed at a unit (Throw Rake 375570 at a Ripened Dragonfruit on a tree) is cast from its own range:
+        // the creature of the entry in that range and in line of sight is the target, nearest first; with none, the
+        // walk below closes on the nearest one. A creature up in a tree is never within the 4 yd walk reach.
+        float unitReach = 0.0f;
+        if (objective.Type == QUEST_OBJECTIVE_MONSTER)
+            if (SpellInfo const* aimInfo = sSpellMgr->GetSpellInfo(spellId, DIFFICULTY_NONE);
+                aimInfo && (aimInfo->GetExplicitTargetMask() & TARGET_FLAG_UNIT_MASK))
+                unitReach = std::min(BOT_QUEST_ITEM_UNIT_REACH_MAX, aimInfo->GetMaxRange(false, bot) - 4.0f);
+        if (unitReach > BOT_QUEST_ITEM_RANGE)
+        {
+            std::list<Creature*> candidates;
+            bot->GetCreatureListWithEntryInGrid(candidates, uint32(objective.ObjectID), unitReach);
+            Creature* aimed = nullptr;
+            for (Creature* candidate : candidates)
+                if (candidate->IsAlive() && bot->InSamePhase(candidate) && bot->IsWithinLOSInMap(candidate)
+                    && (!aimed || bot->GetDistance(candidate) < bot->GetDistance(aimed)))
+                    aimed = candidate;
+            if (aimed)
+                target = aimed;
+        }
+
         // A spell that picks its target itself by entry (TARGET_UNIT_NEARBY_ENTRY, no explicit unit target:
         // Signal Flare 77488 on the Frostmane Retreat bunnies) searches the caster's max range in 3D
         // (Spell::SelectImplicitNearbyTargets), so the bot stops walking once the target is inside that range less a
@@ -5530,6 +5553,7 @@ bool BotQuestMgr::TryUseQuestItemOnObjective(Player* bot, State& state, uint32 q
                     itemReach = std::max(BOT_QUEST_ITEM_RANGE, maxRange - 4.0f);
             }
         }
+        itemReach = std::max(itemReach, unitReach);
         bool const inItemReach = bot->GetDistance(target) <= itemReach
             && (itemReach <= BOT_QUEST_ITEM_RANGE || bot->IsWithinLOSInMap(target));
         if (!inItemReach)
