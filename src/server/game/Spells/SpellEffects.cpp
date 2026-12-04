@@ -6580,7 +6580,7 @@ void Spell::EffectIncreaseItemBonusListGroupStep()
 
     itemTarget->SetState(ITEM_CHANGED, player);
 
-    TC_LOG_INFO("spells", "Spell::EffectIncreaseItemBonusListGroupStep: {} upgraded item {} (entry {}) group {} rank {} -> {} bonus {} -> {} ilvl {} -> {} cost money {} currency {} x{} (spell {}, misc {} {} {}, crafting npc {})",
+    TC_LOG_INFO("spells.cast", "Spell::EffectIncreaseItemBonusListGroupStep: {} upgraded item {} (entry {}) group {} rank {} -> {} bonus {} -> {} ilvl {} -> {} cost money {} currency {} x{} (spell {}, misc {} {} {}, crafting npc {})",
         player->GetName(), itemTarget->GetGUID().ToString(), itemTarget->GetEntry(), next->ItemBonusListGroupID,
         current->SequenceValue, next->SequenceValue, current->ItemBonusListID, next->ItemBonusListID, oldItemLevel, newItemLevel,
         cost->Money, cost->CurrencyID[0], cost->CurrencyCount[0], m_spellInfo->Id,
