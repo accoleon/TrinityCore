@@ -209,6 +209,11 @@ struct VenomousAbyssBossAI : public BossAI
     {
         if (!me->HasUnitState(UNIT_STATE_CASTING))
             return false;
+        Spell const* current = me->GetCurrentSpell(CURRENT_GENERIC_SPELL);
+        if (!current)
+            current = me->GetCurrentSpell(CURRENT_CHANNELED_SPELL);
+        TC_LOG_DEBUG("scripts.venomous_abyss", "The Venomous Abyss: {} event {} waits for the cast of {}", me->GetName(), eventId,
+            current ? current->GetSpellInfo()->Id : 0);
         events.ScheduleEvent(eventId, 500ms);
         return true;
     }
@@ -245,7 +250,8 @@ struct boss_nekzali_the_soulcoiler : public VenomousAbyssBossAI
         EVENT_RITUAL_CHANNEL,
         EVENT_SOUL_TRANSFER,
         EVENT_SECOND_ECHO,
-        EVENT_INVOKE
+        EVENT_INVOKE,
+        EVENT_ESSENCE_REND_DEBUFF
     };
 
     static constexpr uint32 EchoCount = 2;
@@ -259,6 +265,7 @@ struct boss_nekzali_the_soulcoiler : public VenomousAbyssBossAI
         _invokeCount = 0;
         _barrageCount = 0;
         _echoes.clear();
+        _rended.clear();
         me->SetReactState(REACT_AGGRESSIVE);
         me->SetControlled(false, UNIT_STATE_ROOT);
     }
@@ -267,7 +274,7 @@ struct boss_nekzali_the_soulcoiler : public VenomousAbyssBossAI
     {
         VenomousAbyssBossAI::JustEngagedWith(who);
         me->CastSpell(me, SPELL_HOLLOWING_STRIKES_PASSIVE, Triggered());
-        LogStage(STAGE_ONE);
+        LogStage(STAGE_ONE, me->GetHealthPct());
 
         events.ScheduleEvent(EVENT_IGNITION_PRECAST, 0ms);
         events.ScheduleEvent(EVENT_ESSENCE_REND, 15s);
@@ -286,11 +293,11 @@ struct boss_nekzali_the_soulcoiler : public VenomousAbyssBossAI
         }
     }
 
-    void LogStage(uint8 stage)
+    void LogStage(uint8 stage, float healthPct)
     {
         TC_LOG_INFO("scripts.venomous_abyss", "The Venomous Abyss: [3470 t={:.1f}s] {} ({}) stage {} -> {} at {:.1f}% health",
             instance->GetData(DATA_ENCOUNTER_ELAPSED + DATA_NEKZALI) / 1000.0f, me->GetName(), me->GetEntry(),
-            StageName(_stage), StageName(stage), me->GetHealthPct());
+            _stage == stage ? "pull" : StageName(_stage), StageName(stage), healthPct);
         _stage = stage;
     }
 
@@ -300,15 +307,15 @@ struct boss_nekzali_the_soulcoiler : public VenomousAbyssBossAI
         {
             uint64 const floor = me->CountPctFromMaxHealth(50);
             damage = me->GetHealth() > floor ? uint32(me->GetHealth() - floor) : 0;
-            StartIntermission();
+            StartIntermission(me->GetHealth() > damage ? 100.0f * (me->GetHealth() - damage) / me->GetMaxHealth() : 0.0f);
         }
         else if (_stage == STAGE_INTERMISSION)
             damage = 0; // Tether of Awakening: the Echoes of Jawae protect her until they die
     }
 
-    void StartIntermission()
+    void StartIntermission(float healthPct)
     {
-        LogStage(STAGE_INTERMISSION);
+        LogStage(STAGE_INTERMISSION, healthPct);
         events.Reset();
         me->InterruptNonMeleeSpells(false);
         Cast(SPELL_RITUAL_OF_AWAKENING, me, false);
@@ -318,7 +325,7 @@ struct boss_nekzali_the_soulcoiler : public VenomousAbyssBossAI
 
     void StartStageTwo()
     {
-        LogStage(STAGE_TWO);
+        LogStage(STAGE_TWO, me->GetHealthPct());
         events.Reset();
         me->RemoveAurasDueToSpell(SPELL_RITUAL_OF_AWAKENING_AURA);
         me->RemoveAurasDueToSpell(SPELL_TETHER_OF_AWAKENING);
@@ -375,6 +382,13 @@ struct boss_nekzali_the_soulcoiler : public VenomousAbyssBossAI
         // An Echo of Jawae begins its Hungering Pyre.
         if (action == 1)
             Cast(SPELL_HUNGERING_PYRE, me, true);
+    }
+
+    // A player Essence Rend hit: its line (1287427) lasts 5 s, then the magic damage over time (1287434) lands.
+    void SetGUID(ObjectGuid const& guid, int32 /*id*/) override
+    {
+        _rended.push_back(guid);
+        events.ScheduleEvent(EVENT_ESSENCE_REND_DEBUFF, 5s);
     }
 
     Position WellPosition() const { return me->GetHomePosition(); }
@@ -461,7 +475,9 @@ struct boss_nekzali_the_soulcoiler : public VenomousAbyssBossAI
                         pos.m_positionX += 8.0f * std::cos(a);
                         pos.m_positionY += 8.0f * std::sin(a);
                         me->UpdateAllowedPositionZ(pos.GetPositionX(), pos.GetPositionY(), pos.m_positionZ);
-                        CastAt(SPELL_SOUL_TRANSFER_SUMMON, pos, "Echo of Jawae");
+                        // 1289902's summon range does not reach the well's edge: the Echo is summoned directly.
+                        LogAbility(me, DATA_NEKZALI, SPELL_SOUL_TRANSFER_SUMMON, nullptr, "Echo of Jawae");
+                        me->SummonCreature(NPC_ECHO_OF_JAWAE, pos, TEMPSUMMON_MANUAL_DESPAWN);
                     }
                     events.ScheduleEvent(EVENT_SECOND_ECHO, 31500ms);
                     break;
@@ -469,6 +485,12 @@ struct boss_nekzali_the_soulcoiler : public VenomousAbyssBossAI
                     if (_echoes.size() >= 2)
                         if (Creature* echo = ObjectAccessor::GetCreature(*me, _echoes[1]); echo && echo->IsAlive())
                             echo->AI()->DoAction(0);
+                    break;
+                case EVENT_ESSENCE_REND_DEBUFF:
+                    for (ObjectGuid const& guid : _rended)
+                        if (Unit* target = ObjectAccessor::GetUnit(*me, guid); target && target->IsAlive())
+                            Cast(SPELL_ESSENCE_REND_DEBUFF, target, true);
+                    _rended.clear();
                     break;
                 case EVENT_INVOKE:
                     if (DelayWhileCasting(eventId))
@@ -489,6 +511,7 @@ private:
     uint32 _invokeCount = 0;
     uint32 _barrageCount = 0;
     std::vector<ObjectGuid> _echoes;
+    std::vector<ObjectGuid> _rended;
 };
 
 // 261509 - Restless Amani: walks to the Soulcoil Well under Gravebound Advance; a spirit that reaches it feeds the
@@ -741,38 +764,21 @@ class spell_venomous_abyss_periodic_raid_damage : public AuraScript
     }
 };
 
-// 1287426 - Essence Rend: each player hit carries the 5 s line (1287427).
+// 1287426 - Essence Rend: each player hit carries the 5 s line (1287427); 1287427 is a single-target aura, so the boss
+// AI lands the damage over time on every hit player when the 5 s are over.
 class spell_nekzali_essence_rend : public SpellScript
 {
     void HandleDummy(SpellEffIndex /*effIndex*/)
     {
         LogAbility(GetCaster(), DATA_NEKZALI, SPELL_ESSENCE_REND_LINE, GetHitUnit());
         GetCaster()->CastSpell(GetHitUnit(), SPELL_ESSENCE_REND_LINE, Triggered());
+        if (Creature* boss = GetCaster()->ToCreature())
+            boss->AI()->SetGUID(GetHitUnit()->GetGUID(), 0);
     }
 
     void Register() override
     {
         OnEffectHitTarget += SpellEffectFn(spell_nekzali_essence_rend::HandleDummy, EFFECT_0, SPELL_EFFECT_DUMMY);
-    }
-};
-
-// 1287427 - Essence Rend (the line): when it expires, the magic damage over time (1287434) lands.
-class spell_nekzali_essence_rend_line : public AuraScript
-{
-    void AfterRemove(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
-    {
-        if (GetTargetApplication()->GetRemoveMode() != AURA_REMOVE_BY_EXPIRE)
-            return;
-        if (Unit* caster = GetCaster())
-        {
-            LogAbility(caster, DATA_NEKZALI, SPELL_ESSENCE_REND_DEBUFF, GetTarget());
-            caster->CastSpell(GetTarget(), SPELL_ESSENCE_REND_DEBUFF, Triggered());
-        }
-    }
-
-    void Register() override
-    {
-        AfterEffectRemove += AuraEffectRemoveFn(spell_nekzali_essence_rend_line::AfterRemove, EFFECT_0, SPELL_AURA_DUMMY, AURA_EFFECT_HANDLE_REAL);
     }
 };
 
@@ -951,7 +957,6 @@ void AddSC_boss_the_venomous_abyss()
     RegisterSpellScriptWithArgs(spell_venomous_abyss_periodic_raid_damage<SPELL_SOULCOIL_IGNITION_DAMAGE>, "spell_nekzali_soulcoil_ignition");
     RegisterSpellScriptWithArgs(spell_venomous_abyss_periodic_raid_damage<SPELL_UNCOILING_DAMAGE>, "spell_nekzali_uncoiling");
     RegisterSpellScript(spell_nekzali_essence_rend);
-    RegisterSpellScript(spell_nekzali_essence_rend_line);
     RegisterSpellScript(spell_nekzali_possession_barrage);
     RegisterSpellScript(spell_nekzali_possession_barrage_aura);
     RegisterSpellScript(spell_nekzali_possession_barrage_bolt);
