@@ -27,6 +27,7 @@
 class InstanceMap;
 class Player;
 struct DungeonEncounterEntry;
+struct ItemTemplate;
 struct MapChallengeModeEntry;
 struct WeeklyRewardChestThresholdEntry;
 enum class ItemContext : uint8;
@@ -172,7 +173,11 @@ public:
     // the equippable Encounter Journal loot of the dungeon on a map
     std::vector<uint32> const* GetDungeonLoot(uint32 mapId) const;
 
-    void OnDungeonEncounterDone(InstanceMap* map, DungeonEncounterEntry const* dungeonEncounter, bool allBossesDone);
+    // true when the instance counted as a completed dungeon; the instance gives that credit once
+    bool OnDungeonEncounterDone(InstanceMap* map, DungeonEncounterEntry const* dungeonEncounter, bool allBossesDone);
+
+    // the bonus lists with the item's upgrade track rank replaced by the rank that gives the item level; empty when no rank does
+    std::vector<int32> SelectTrackRankForItemLevel(ItemTemplate const* proto, std::vector<int32> const& bonusListIDs, uint32 playerLevel, int32 itemLevel) const;
     void OnKeystoneCompleted(Player* player, MapChallengeModeEntry const* challengeMode, uint32 level);
 
 private:
@@ -184,6 +189,8 @@ private:
     std::unordered_map<uint32, std::vector<uint32>> _seasonThresholds;   // DisplaySeason ID -> WeeklyRewardChestThreshold IDs
     std::unordered_map<uint32, std::vector<uint32>> _dungeonLoot;        // map -> item ids
     std::unordered_map<uint32, uint32> _finalDungeonEncounters;          // map -> DungeonEncounter ID
+    std::unordered_map<int32, uint32> _trackGroupByBonusList;            // ItemBonusListID -> ItemBonusListGroupID
+    std::unordered_map<uint32, std::vector<int32>> _trackRanks;          // ItemBonusListGroupID -> ItemBonusListIDs by SequenceValue
 };
 
 #define sWeeklyRewardMgr WeeklyRewardMgr::instance()
