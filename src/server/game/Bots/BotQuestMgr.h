@@ -2271,6 +2271,13 @@ private:
     /// It is used while \a servedOpen or one of those objectives is open. False when there is nothing to aim it at.
     bool UseCreditItemOnQuestCreature(Player* bot, State& state, Quest const* quest, Item* item, uint32 spellId,
         SpellInfo const* spellInfo, std::vector<uint32> const& served, bool servedOpen);
+    /// TryUseQuestItemOnObjective for an item whose spell puts an action bar on its caster (an OVERRIDE_SPELLS aura)
+    /// whose spell credits an open objective of \a served (all open ones when empty) on the hit of a creature its
+    /// conditions name, through that creature's SmartAI spell-hit kill credit. The bot walks to the nearest such
+    /// creature, uses the item when the bar is missing, then faces the creature and casts the bar's spell.
+    /// False when no bar spell credits an open objective or no such creature is near.
+    bool UseOverrideBarOnQuestCreature(Player* bot, State& state, Quest const* quest, Item* item, uint32 spellId,
+        std::vector<uint32> const& served);
 
     /// True when \a questId still has an incomplete monster/gameobject objective
     /// and the bot carries a usable quest item for it, i.e. the objective step
