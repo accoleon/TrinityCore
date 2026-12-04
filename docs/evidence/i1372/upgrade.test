@@ -1,0 +1,29 @@
+# Item 1372: Rayna upgrades Bloodthorn Burnous 251190 (Champion 1/6, bonus 12833) one rank at Cuzolth 219225
+# State before (saveall): item_instance 947933 bonus "12699 12833 13439", Champion Mistcrest 3444 = 80, money 9925397
+# (a first upgrade of item 947875 in this boot's predecessor already spent 20 crests and 30 gold).
+# through the real ItemUpgradeFrame: the Upgrade button and the confirmation popup's Yes are clicked.
+# reads: Upgrade button 267,530 and popup Yes 579,237 (StaticPopup1Button1:GetCenter() with the soulbound warning line) measured on shots 20261203-160333-frame-open.png and
+# 20261203-160349-after-click.png (1280x720; UI 768 high, button centre from ItemUpgradeFrame.UpgradeButton:GetCenter()).
+wth-char Rayna
+expect ping pong == true
+console .wth do Rayna target Cuzolth
+expect 'eval return {t=UnitName("target"),b=SetBinding("F9","INTERACTTARGET")}' 'results[0].t' == 'Cuzolth'
+key F9
+expect 'eval return {f=ItemUpgradeFrame~=nil and ItemUpgradeFrame:IsShown(),n=UnitName("npc")}' 'results[0].f' == true
+expect 'eval for b=0,5 do for s=1,C_Container.GetContainerNumSlots(b) do local l=ItemLocation:CreateFromBagAndSlot(b,s) if C_Item.DoesItemExist(l) and C_Item.GetItemID(l)==251190 and C_Item.GetCurrentItemLevel(l)==292 then WL=l end end end return {f=WL~=nil}' 'results[0].f' == true
+expect 'eval return {l=C_Item.GetCurrentItemLevel(WL),g=C_Item.GetItemGUID(WL)}' 'results[0].l' == 292
+expect 'eval C_ItemUpgrade.SetItemUpgradeFromLocation(WL) local i=C_ItemUpgrade.GetItemUpgradeItemInfo() return {c=i.currUpgrade,m=i.maxUpgrade}' 'results[0].c' == 1
+expect 'eval return {e=ItemUpgradeFrame.UpgradeButton:IsEnabled(),q=C_CurrencyInfo.GetCurrencyInfo(3444).quantity}' 'results[0].e' == true
+shot before-upgrade
+click 267 530
+expect 'eval return {p=StaticPopup_Visible("CONFIRM_UPGRADE_ITEM") or false}' 'results[0].p' == 'StaticPopup1'
+click 579 237
+wait-log 'EffectIncreaseItemBonusListGroupStep: Rayna upgraded item .* group 616 rank 1 -> 2 bonus 12833 -> 12834 ilvl 292 -> 295 cost money 300000 currency 3444 x20' 1 20
+shot after-upgrade
+expect 'eval return {l=C_Item.GetCurrentItemLevel(WL),c=C_ItemUpgrade.GetItemUpgradeItemInfo().currUpgrade}' 'results[0].l' == 295
+expect 'eval return {l=C_Item.GetCurrentItemLevel(WL),c=C_ItemUpgrade.GetItemUpgradeItemInfo().currUpgrade}' 'results[0].c' == 2
+expect 'eval return {q=C_CurrencyInfo.GetCurrencyInfo(3444).quantity}' 'results[0].q' == 60
+console saveall
+wait-db "SELECT TRIM(bonusListIDs) = '12699 12834 13439' FROM item_instance WHERE guid=947933" == 1 30
+assert-db "SELECT Quantity FROM character_currency WHERE CharacterGuid=8 AND Currency=3444" == 60
+assert-db "SELECT money FROM characters WHERE guid=8" == 9625397

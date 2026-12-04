@@ -1,0 +1,24 @@
+# Item 1372 negative check: with 0 Champion Mistcrest the upgrade does not happen and nothing changes.
+# Staging, typed once before this file's run (a first attempt of this file ran them and stopped at an eval over
+# the chat limit): `.modify currency 3444 -60` and `.additem 251190 1 12833;13439;12699 23` (a fresh Champion 1/6).
+wth-char Rayna
+expect 'eval return {q=C_CurrencyInfo.GetCurrencyInfo(3444).quantity}' 'results[0].q' == 0
+console .wth do Rayna target Cuzolth
+expect 'eval return {t=UnitName("target")}' 'results[0].t' == 'Cuzolth'
+key F9
+expect 'eval return {f=ItemUpgradeFrame~=nil and ItemUpgradeFrame:IsShown()}' 'results[0].f' == true
+expect 'eval for b=0,5 do for s=1,C_Container.GetContainerNumSlots(b) do local l=ItemLocation:CreateFromBagAndSlot(b,s) if C_Item.DoesItemExist(l) and C_Item.GetItemID(l)==251190 and C_Item.GetCurrentItemLevel(l)==292 then WL=l end end end return {f=WL~=nil}' 'results[0].f' == true
+expect 'eval C_ItemUpgrade.SetItemUpgradeFromLocation(WL) return {c=C_ItemUpgrade.GetItemUpgradeItemInfo().currUpgrade}' 'results[0].c' == 1
+expect 'eval return {e=ItemUpgradeFrame.UpgradeButton:IsEnabled()}' 'results[0].e' == false
+click 267 530
+expect 'eval return {p=StaticPopup_Visible("CONFIRM_UPGRADE_ITEM") or false}' 'results[0].p' == false
+click 579 237
+sleep 5
+shot no-crests
+expect 'eval return {l=C_Item.GetCurrentItemLevel(WL)}' 'results[0].l' == 292
+assert-log 'spell=1306139' == 1
+assert-log 'EffectIncreaseItemBonusListGroupStep' == 1
+console saveall
+wait-db "SELECT Quantity FROM character_currency WHERE CharacterGuid=8 AND Currency=3444" == 0 30
+assert-db "SELECT COUNT(*) FROM item_instance WHERE owner_guid=8 AND itemEntry=251190 AND bonusListIDs LIKE '%12833%'" == 1
+assert-db "SELECT money FROM characters WHERE guid=8" == 9625397
