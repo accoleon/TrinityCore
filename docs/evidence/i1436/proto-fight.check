@@ -1,0 +1,1 @@
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid=r.guid WHERE c.name='Speartri' AND r.quest=66122" == 1
