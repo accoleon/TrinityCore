@@ -1,0 +1,7 @@
+db world "SELECT COUNT(*) FROM gossip_menu_option WHERE GossipOptionID IN (54941,107094)" == 2
+db world "SELECT COUNT(*) FROM creature WHERE guid=99466427 AND id=187290" == 1
+db world "SELECT COUNT(*) FROM creature_questender WHERE id=187290 AND quest=66114" == 1
+db world "SELECT COUNT(*) FROM waypoint_path_node WHERE PathId=9142700" == 31
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_04_06_world_i1427_majordomo_wild_ride.sql'" == 1
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid=r.guid WHERE c.name='Ridepal' AND r.quest=66114" == 1
+db "SELECT COUNT(*) FROM character_queststatus q JOIN characters c ON c.guid=q.guid WHERE c.name='Ridepal' AND q.quest IN (66115,68795)" == 2
