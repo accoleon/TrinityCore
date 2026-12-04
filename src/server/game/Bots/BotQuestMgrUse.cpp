@@ -6379,6 +6379,34 @@ bool BotQuestMgr::HandObjectivesToLayer(Player* bot, State& state, std::vector<u
     return RunTargetLayer(bot, state, step);
 }
 
+bool BotQuestMgr::WalkableObjective(Player* bot, State& state, Creature* creature)
+{
+    if (!creature)
+        return false;
+    bool const layerHolds = state.Layer.Excluded.count(creature->GetGUID()) != 0;
+    if (!layerHolds && !BotAI::HoldsUnreachable(bot, creature->GetGUID()))
+        return true;
+
+    if (state.UnreachableSkipStep != state.Step)
+    {
+        state.UnreachableSkipStep = state.Step;
+        state.UnreachableSkipped.clear();
+    }
+    if (state.UnreachableSkipped.insert(creature->GetGUID()).second)
+    {
+        GuideEv("step", "skip_unreachable", bot, state).UInt("entry", creature->GetEntry()).UInt("spawn", creature->GetSpawnId())
+            .Str("guid", creature->GetGUID().ToString()).Str("held_by", layerHolds ? "target_layer" : "bot")
+            .Real("distance", bot->GetDistance(creature)).Real("x", creature->GetPositionX()).Real("y", creature->GetPositionY())
+            .Real("z", creature->GetPositionZ()).Emit();
+        DiagStep(bot, state, "skipping objective '" + creature->GetName() + "' (entry " + std::to_string(creature->GetEntry())
+            + ", spawn " + std::to_string(creature->GetSpawnId()) + "): the "
+            + (layerHolds ? "target layer" : "bot") + " holds it unreachable, the step does not walk to it",
+            Trinity::StringFormat("({:.0f}, {:.0f}, {:.0f}) {} yd away", creature->GetPositionX(), creature->GetPositionY(),
+                creature->GetPositionZ(), uint32(bot->GetDistance(creature))));
+    }
+    return false;
+}
+
 void BotQuestMgr::ApproachUnfoughtObjective(Player* bot, State& state, Creature* target)
 {
     float const distance = bot->GetDistance(target);

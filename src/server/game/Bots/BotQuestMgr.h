@@ -981,6 +981,11 @@ private:
         float KillSpawnWaitY = 0.0f;
         float KillSpawnWaitZ = 0.0f;
 
+        // The objective creatures the step's walk passed over because the target layer holds them unreachable
+        // (WalkableObjective), each logged once per step (UnreachableSkipStep). Cleared when a step opens.
+        uint32 UnreachableSkipStep = UINT32_MAX;
+        std::set<ObjectGuid> UnreachableSkipped;
+
         // DryStandPoint's answers for the last points it was asked about (map + the raw point; Found: the dry spot).
         struct DryPoint
         {
@@ -2321,6 +2326,12 @@ private:
     /// An attackable objective the layer did not engage - tapped by another player or in
     /// someone else's fight. The bot closes on it and waits; its death or reset frees it.
     void ApproachUnfoughtObjective(Player* bot, State& state, Creature* target);
+
+    /// Whether the step may walk to \a creature: not when the target layer dropped it as unreachable this step
+    /// (BotTargetState::Excluded) or the bot-side drop holds it (BotAI::HoldsUnreachable) - a creature on a perch
+    /// or ledge off the bot's navmesh, which a walk to it only stalls against. A creature passed over is named
+    /// once per step (a Guide.step.skip_unreachable event).
+    bool WalkableObjective(Player* bot, State& state, Creature* creature);
 
     /// Loot the corpses the layer's kills left, nearest first, walking to the ones out of
     /// reach. True while it owns the tick.

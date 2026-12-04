@@ -1962,6 +1962,8 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
         // The island recovery is once per visit of a step; a step entered again (a rewind, a stage) has it again.
         state.IslandRecoverStep = UINT32_MAX;
         state.KillSpawnWaitStep = UINT32_MAX;
+        state.UnreachableSkipStep = UINT32_MAX;
+        state.UnreachableSkipped.clear();
         {
             int64 const at = ActEdgeBegin(state);
             ActSnap(state.Act, state.Act.Attempt);
