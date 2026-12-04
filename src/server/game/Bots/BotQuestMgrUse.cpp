@@ -1179,6 +1179,39 @@ bool BotQuestMgr::DriveControlledVehicle(Player* bot, State& state, BotGuideStep
             bot->ExitVehicle();
             return true;
         }
+        // A flying weapon the bot summoned (the Ruby Whelpling 186771 of Training Wings 70061) is flown back to where
+        // the bot boarded it and left there, as the retail whelp sets its rider down on the training platform: driven to
+        // the guide's next point, it carried the bot across the zone at 300 yd up.
+        if (engage == VehicleEngage::None && state.WeaponVehicle == vehicle->GetGUID() && vehicle->IsFlying()
+            && state.HasRideSeatedPos && state.RideSeatedVehicle == vehicle->GetGUID())
+            if (TempSummon const* const summon = quested->ToTempSummon(); summon && summon->GetSummonerGUID() == bot->GetGUID())
+            {
+                Position const& home = state.RideSeatedPos;
+                if (vehicle->GetExactDist(home) > 3.0f)
+                {
+                    if (!state.HasMoveTarget || std::fabs(state.MoveX - home.GetPositionX()) > 1.0f
+                        || std::fabs(state.MoveY - home.GetPositionY()) > 1.0f || vehicle->movespline->Finalized())
+                    {
+                        state.HasMoveTarget = true;
+                        state.MoveX = home.GetPositionX();
+                        state.MoveY = home.GetPositionY();
+                        state.MoveZ = home.GetPositionZ();
+                        vehicle->GetMotionMaster()->MovePoint(0, home.GetPositionX(), home.GetPositionY(), home.GetPositionZ(), true);
+                        DiagStep(bot, state, "flying quest vehicle '" + vehicle->GetName() + "' (entry " + std::to_string(vehicle->GetEntry())
+                            + ") back to where it was boarded", std::to_string(uint32(vehicle->GetExactDist(home))) + " yd away");
+                    }
+                    CastVehicleSpeedSpell(bot, state, quested, vehicle->GetExactDist(home));
+                    RefreshStepBudget(state, getMSTime());
+                    return true;
+                }
+                InteractEv("ride", bot, state, vehicle->GetEntry(), vehicle->GetGUID(), 0, "left").Str("why", "returned_to_boarding_point")
+                    .Real("x", vehicle->GetPositionX()).Real("y", vehicle->GetPositionY()).Real("z", vehicle->GetPositionZ()).Emit();
+                state.HasMoveTarget = false;
+                state.WeaponVehicle.Clear();
+                state.SelfLeftVehicle = true;
+                bot->ExitVehicle();
+                return true;
+            }
     }
 
     // Boarded at the end of an approach lane: the ride leaves by that lane (BotTargetMgr::LeaveWaypoint) until the
@@ -1316,7 +1349,10 @@ bool BotQuestMgr::DriveVehicleLeg(Player* bot, State& state, BotGuideStep const&
 
     Unit* const seatedOn = bot->GetVehicleBase();
     if (!seatedOn)
+    {
         state.RideSeatedVehicle.Clear();
+        state.HasRideSeatedPos = false;
+    }
 
     // Seated (or boarding): the ride is the vehicle's; its spells are the bot's part.
     if (seatedOn || bot->HasAuraType(SPELL_AURA_CONTROL_VEHICLE))
@@ -1325,6 +1361,8 @@ bool BotQuestMgr::DriveVehicleLeg(Player* bot, State& state, BotGuideStep const&
         {
             state.RideSeatedVehicle = seatedOn->GetGUID();
             state.RideSeatedMs = getMSTime();
+            state.RideSeatedPos = seatedOn->GetPosition();
+            state.HasRideSeatedPos = true;
             InteractEv("ride", bot, state, seatedOn->GetEntry(), seatedOn->GetGUID(), questId, "seated").Int("seat", int32(bot->GetTransSeat()))
                 .UInt("clicks", state.RideClickCount).Str("vehicle_charmer", seatedOn->GetCharmerGUID().ToString())
                 .Bool("bot_controls", seatedOn->GetCharmerGUID() == bot->GetGUID()).Emit();
