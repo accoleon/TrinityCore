@@ -1932,6 +1932,7 @@ namespace BotHazard
         if (!at.Contact || !at.Harmful)
             return exit;
         static constexpr float RADII[] = { 3.0f, 5.0f, 8.0f, 12.0f, 16.0f, 20.0f, 25.0f, 30.0f };
+        constexpr float DRY_POINT_Z_SLACK = 0.5f;
         for (float r : RADII)
         {
             uint32 const bearings = r <= 5.0f ? 8 : (r <= 12.0f ? 12 : 16);
@@ -1966,12 +1967,20 @@ namespace BotHazard
                 }
                 float const endZ = points.back().z;
                 float const terrainZ = bot->GetMap()->GetHeight(bot->GetPhaseShift(), cx, cy, endZ + 2.0f, false, 6.0f);
+                // The navmesh's z is up to half a yard off the floor a unit lands on (a flight lands on the vmap floor): the
+                // spot is read there, and half a yard under the navmesh, as well.
+                float const vmapZ = bot->GetMap()->GetHeight(bot->GetPhaseShift(), cx, cy, endZ + 2.0f, true, 6.0f);
+                float const lowZ = endZ - DRY_POINT_Z_SLACK;
                 bool wet = GetLiquidContact(bot, cx, cy, endZ).Contact || GetLiquidContact(bot, ox, oy, endZ).Contact
-                    || (terrainZ > INVALID_HEIGHT && std::fabs(terrainZ - endZ) <= 1.5f && GetLiquidContact(bot, cx, cy, terrainZ).Contact);
+                    || GetLiquidContact(bot, cx, cy, lowZ).Contact
+                    || (terrainZ > INVALID_HEIGHT && std::fabs(terrainZ - endZ) <= 1.5f && GetLiquidContact(bot, cx, cy, terrainZ).Contact)
+                    || (vmapZ > INVALID_HEIGHT && std::fabs(vmapZ - endZ) <= 1.5f && GetLiquidContact(bot, cx, cy, vmapZ).Contact);
                 for (uint32 k = 0; k < 8 && !wet; ++k)
                 {
                     float const a = float(k) * float(M_PI) / 4.0f;
-                    wet = GetLiquidContact(bot, cx + std::cos(a) * LIQUID_EXIT_CLEARANCE, cy + std::sin(a) * LIQUID_EXIT_CLEARANCE, endZ).Contact;
+                    float const rx = cx + std::cos(a) * LIQUID_EXIT_CLEARANCE;
+                    float const ry = cy + std::sin(a) * LIQUID_EXIT_CLEARANCE;
+                    wet = GetLiquidContact(bot, rx, ry, endZ).Contact || GetLiquidContact(bot, rx, ry, lowZ).Contact;
                 }
                 if (wet)
                 {
