@@ -11320,9 +11320,9 @@ InventoryResult Player::CanEquipItem(uint8 slot, uint16 &dest, Item* pItem, bool
             // equip two-hand weapon case (with possible unequip 2 items)
             if (eslot == EQUIPMENT_SLOT_MAINHAND)
             {
-                if (!CanTitanGrip(pItem))
+                if (pItem->GetTemplate()->GetInventoryType() == INVTYPE_2HWEAPON && !CanTitanGrip(pItem))
                 {
-                    // offhand item must can be stored in inventory for offhand item and it also must be unequipped
+                    // only a two-hander displaces the off hand: it must be storable in the bags to be unequipped
                     Item* offItem = GetItemByPos(INVENTORY_SLOT_BAG_0, EQUIPMENT_SLOT_OFFHAND);
                     ItemPosCountVec off_dest;
                     if (offItem && (!not_loading ||
