@@ -1,0 +1,5 @@
+db world "SELECT COUNT(*) FROM conditions WHERE SourceTypeOrReferenceId=18 AND SourceGroup=193979 AND ConditionTypeOrReference=48" == 0
+db world "SELECT COUNT(*) FROM conditions WHERE SourceTypeOrReferenceId=18 AND SourceGroup=193979 AND ConditionTypeOrReference=47 AND ConditionValue1=70061 AND ConditionValue2=8" == 1
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_04_08_world_training_wings_ruby_whelpling_spellclick.sql' AND hash='F79304DCD8AE834DF66694F34CC5E6E7B53F11E6'" == 1
+db "SELECT COUNT(*) FROM character_queststatus q JOIN characters c ON c.guid=q.guid WHERE c.name='Whelpback' AND q.quest=70061 AND q.status=1" == 1
+db "SELECT SUM(o.data) FROM character_queststatus_objectives o JOIN characters c ON c.guid=o.guid WHERE c.name='Whelpback' AND o.quest=70061" == 20

@@ -1,0 +1,7 @@
+7582|2026-12-04 11:19:25|Guide.step.reboard|{"step":393,"quest":70061,"kill_order":229,"board_step":391,"board_order":226,"npc":193979,"source_in_reach":true,"distance":12.697954177856445,"skipped":14}
+7590|2026-12-04 11:19:26|Guide.interact.click|{"step":393,"entry":193979,"guid":"Creature-0-1-2444-0-193979-00000000D3","quest":70061,"result":"clicked","kind":"spell_click","why":"reboard","board_order":226,"clicks":1}
+9558|2026-12-04 11:25:45|Guide.quest.objectives_done|{"step":393,"quest":70061}
+9559|2026-12-04 11:25:45|Guide.step.done|{"guide":"Leveling Guides\\Dragonflight (10-70)\\Full Zones (Story + Side Quests)\\Intro & The Waking Shores (Full Zone)","step":393,"zygor_step":229,"ms":380128}
+9564|2026-12-04 11:26:06|Guide.interact.ride|{"step":395,"entry":186771,"guid":"Vehicle-0-1-2444-0-186771-0000000464","quest":0,"result":"left","why":"returned_to_boarding_point","x":1533.333984375,"y":-277.9164123535156,"z":128.22186279296875}
+9636|2026-12-04 11:26:41|Guide.quest.objectives_done|{"step":405,"quest":70132}
+9658|2026-12-04 11:26:43|Guide.step.failed|{"guide":"Leveling Guides\\Dragonflight (10-70)\\Full Zones (Story + Side Quests)\\Intro & The Waking Shores (Full Zone)","step":411,"zygor_step":241,"action":"use","quest_id":65118,"reason":"quest_it
