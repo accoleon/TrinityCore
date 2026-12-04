@@ -45,8 +45,8 @@ INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `Diffic
 (190109, 0, 1, 2, '', 61, 0, 100, 0, 0, 0, 0, 0, 0, '', 60, 1, 0, 0, 0, 0, 0, 0, NULL, 1, 0, 0, 0, 0, NULL, 0, 0, 0, 0, 'Linked - disable gravity'),
 (190109, 0, 2, 0, '', 61, 0, 100, 0, 0, 0, 0, 0, 0, '', 134, 376478, 2, 0, 0, 0, 0, 0, NULL, 1, 0, 0, 0, 0, NULL, 0, 0, 0, 0, 'Linked - the summoner casts Majordomo''s Wild Ride 376478 on the vehicle'),
 (190109, 0, 3, 0, '', 27, 0, 100, 0, 0, 0, 0, 0, 0, '', 53, 1, 9142700, 0, 0, 0, 0, 0, NULL, 1, 0, 0, 0, 0, NULL, 0, 0, 0, 0, 'On passenger boarded - fly to the Ruby Lifeshrine'),
-(190109, 0, 4, 5, '', 58, 0, 100, 0, 0, 9142700, 0, 0, 0, '', 33, 191761, 0, 0, 0, 0, 0, 0, NULL, 12, 1, 0, 0, 0, NULL, 0, 0, 0, 0, 'On last waypoint - credit 191761 to the rider'),
-(190109, 0, 5, 6, '', 61, 0, 100, 0, 0, 0, 0, 0, 0, '', 28, 376478, 0, 0, 0, 0, 0, 0, NULL, 12, 1, 0, 0, 0, NULL, 0, 0, 0, 0, 'Linked - remove Majordomo''s Wild Ride from the rider'),
+(190109, 0, 4, 5, '', 58, 0, 100, 0, 30, 9142700, 0, 0, 0, '', 33, 191761, 0, 0, 0, 0, 0, 0, NULL, 12, 1, 0, 0, 0, NULL, 0, 0, 0, 0, 'On the last node 30 - credit 191761 to the rider'),
+(190109, 0, 5, 6, '', 61, 0, 100, 0, 0, 0, 0, 0, 0, '', 28, 376478, 0, 0, 0, 0, 0, 0, NULL, 1, 0, 0, 0, 0, NULL, 0, 0, 0, 0, 'Linked - remove Majordomo''s Wild Ride (the rider''s control aura on the vehicle)'),
 (190109, 0, 6, 0, '', 61, 0, 100, 0, 0, 0, 0, 0, 0, '', 41, 1000, 0, 0, 0, 0, 0, 0, NULL, 1, 0, 0, 0, 0, NULL, 0, 0, 0, 0, 'Linked - despawn'),
 (190109, 0, 7, 0, '', 28, 0, 100, 0, 0, 0, 0, 0, 0, '', 41, 1000, 0, 0, 0, 0, 0, 0, NULL, 1, 0, 0, 0, 0, NULL, 0, 0, 0, 0, 'On passenger removed - despawn'),
 -- Alexstrasza 187290: the egg credit.
