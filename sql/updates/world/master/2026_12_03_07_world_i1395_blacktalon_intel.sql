@@ -35,9 +35,9 @@ DELETE FROM `smart_scripts` WHERE `source_type` = 0 AND `entryorguid` IN (188299
 INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `Difficulties`, `event_type`, `event_phase_mask`, `event_chance`, `event_flags`, `event_param1`, `event_param2`, `event_param3`, `event_param4`, `event_param5`, `event_param_string`, `action_type`, `action_param1`, `action_param2`, `action_param3`, `action_param4`, `action_param5`, `action_param6`, `action_param7`, `action_param_string`, `target_type`, `target_param1`, `target_param2`, `target_param3`, `target_param4`, `target_param_string`, `target_x`, `target_y`, `target_z`, `target_o`, `comment`) VALUES
 (188299, 0, 0, 1, '', 62, 0, 100, 0, 91400, 0, 0, 0, 0, '', 33, 188299, 0, 0, 0, 0, 0, 0, NULL, 7, 0, 0, 0, 0, NULL, 0, 0, 0, 0, 'On gossip option 0 selected - credit 188299 to the invoker (65992)'),
 (188299, 0, 1, 0, '', 61, 0, 100, 0, 0, 0, 0, 0, 0, '', 72, 0, 0, 0, 0, 0, 0, 0, NULL, 7, 0, 0, 0, 0, NULL, 0, 0, 0, 0, 'Linked - close gossip'),
-(190563, 0, 0, 1, '', 62, 0, 100, 0, 91401, 0, 0, 0, 0, '', 33, 190563, 0, 0, 0, 0, 0, 0, NULL, 7, 0, 0, 0, 0, NULL, 0, 0, 0, 0, 'On gossip option 0 selected - credit 190563 to the invoker (65992)'),
+(190563, 0, 0, 1, '', 62, 0, 100, 0, 91401, 0, 0, 0, 0, '', 85, 375788, 2, 0, 0, 0, 0, 0, NULL, 7, 0, 0, 0, 0, NULL, 0, 0, 0, 0, 'On gossip option 0 selected - invoker casts 375788 (conversation + kill credit 190563, 65992)'),
 (190563, 0, 1, 0, '', 61, 0, 100, 0, 0, 0, 0, 0, 0, '', 72, 0, 0, 0, 0, 0, 0, 0, NULL, 7, 0, 0, 0, 0, NULL, 0, 0, 0, 0, 'Linked - close gossip'),
-(190564, 0, 0, 1, '', 62, 0, 100, 0, 91402, 0, 0, 0, 0, '', 33, 190564, 0, 0, 0, 0, 0, 0, NULL, 7, 0, 0, 0, 0, NULL, 0, 0, 0, 0, 'On gossip option 0 selected - credit 190564 to the invoker (65992)'),
+(190564, 0, 0, 1, '', 62, 0, 100, 0, 91402, 0, 0, 0, 0, '', 85, 375800, 2, 0, 0, 0, 0, 0, NULL, 7, 0, 0, 0, 0, NULL, 0, 0, 0, 0, 'On gossip option 0 selected - invoker casts 375800 (conversation + kill credit 190564, 65992)'),
 (190564, 0, 1, 0, '', 61, 0, 100, 0, 0, 0, 0, 0, 0, '', 72, 0, 0, 0, 0, 0, 0, 0, NULL, 7, 0, 0, 0, 0, NULL, 0, 0, 0, 0, 'Linked - close gossip');
 
 DELETE FROM `creature_questender` WHERE `id` = 194772 AND `quest` IN (65992, 65993, 65995);
