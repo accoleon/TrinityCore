@@ -1,0 +1,6 @@
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_04_14_world_wulferd_camera_catalog.sql'" == 1
+db world "SELECT COUNT(*) FROM smart_scripts WHERE source_type=0 AND event_type=8 AND event_param1=372815 AND action_type=33" == 3
+db world "SELECT COUNT(*) FROM conditions WHERE SourceTypeOrReferenceId=13 AND SourceEntry=372815" == 3
+db world "SELECT COUNT(*) FROM creature WHERE guid=99466522 AND id=192716" == 1
+log Server.log "smart_scripts|SmartAI.*(193793|191284|192716)|conditions.*372815" == 0
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid=r.guid WHERE c.name='Camwulf' AND r.quest=66524" == 1
