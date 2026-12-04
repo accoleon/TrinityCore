@@ -477,7 +477,7 @@ struct boss_nekzali_the_soulcoiler : public VenomousAbyssBossAI
                         pos.m_positionX -= 14.0f;
                         pos.m_positionY += i ? -8.0f : 8.0f;
                         me->UpdateAllowedPositionZ(pos.GetPositionX(), pos.GetPositionY(), pos.m_positionZ);
-                        // 1289902's summon range does not reach the well's edge: the Echo is summoned directly.
+                        // 1289902 cast at a dest summons no Echo on this server: the Echo is summoned directly.
                         LogAbility(me, DATA_NEKZALI, SPELL_SOUL_TRANSFER_SUMMON, nullptr, "Echo of Jawae");
                         me->SummonCreature(NPC_ECHO_OF_JAWAE, pos, TEMPSUMMON_MANUAL_DESPAWN);
                     }
@@ -664,8 +664,18 @@ struct boss_entombed_sentinel : public VenomousAbyssBossAI
 
     void UpdateAI(uint32 diff) override
     {
-        if (!UpdateVictim())
+        // The timeline runs for as long as the encounter does, also while the Sentinel has no victim to melee.
+        if (!UpdateVictim() && !me->IsEngaged())
             return;
+
+        if (!_stalled && !me->GetVictim())
+        {
+            TC_LOG_INFO("scripts.venomous_abyss", "The Venomous Abyss: [3445 t={:.1f}s] {} ({}) has no victim while engaged",
+                instance->GetData(DATA_ENCOUNTER_ELAPSED + DATA_ENTOMBED_SENTINELS) / 1000.0f, me->GetName(), me->GetEntry());
+            _stalled = true;
+        }
+        else if (me->GetVictim())
+            _stalled = false;
 
         _berserk.Update(diff);
         if (_berserk.ExecuteEvent() == EVENT_BERSERK)
@@ -681,7 +691,7 @@ struct boss_entombed_sentinel : public VenomousAbyssBossAI
             switch (eventId)
             {
                 case EVENT_EMPOWERING_SLAM:
-                    Cast(SPELL_EMPOWERING_SLAM, me->GetVictim(), false);
+                    Cast(SPELL_EMPOWERING_SLAM, TankTarget(), false);
                     events.ScheduleEvent(EVENT_EMPOWERING_SLAM, 21900ms);
                     break;
                 case EVENT_VENOM_COAGULATION:
@@ -693,7 +703,7 @@ struct boss_entombed_sentinel : public VenomousAbyssBossAI
                     events.ScheduleEvent(EVENT_TOXIC_DROPLETS, 32800ms);
                     break;
                 case EVENT_BLOODVENOM_INJECTION:
-                    Cast(SPELL_BLOODVENOM_INJECTION, me->GetVictim(), false);
+                    Cast(SPELL_BLOODVENOM_INJECTION, TankTarget(), false);
                     events.ScheduleEvent(EVENT_BLOODVENOM_INJECTION, 21900ms);
                     break;
                 case EVENT_UNSTABLE_MIASMA:
@@ -722,8 +732,14 @@ struct boss_entombed_sentinel : public VenomousAbyssBossAI
         }
     }
 
+    Unit* TankTarget()
+    {
+        return me->GetVictim() ? me->GetVictim() : SelectTarget(SelectTargetMethod::MaxThreat, 0);
+    }
+
 private:
     uint32 _stage = 1;
+    bool _stalled = false;
     EventMap _berserk;
 };
 

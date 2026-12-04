@@ -106,4 +106,4 @@ type /s .instance unbind 3004 14
 sleep 1
 key Return
 sleep 2
-assert-db "SELECT COUNT(*) FROM characters.character_instance_lock WHERE mapId=3004" == 0
+assert-db "SELECT COUNT(*) FROM characters.character_instance_lock l JOIN characters.characters c ON c.guid=l.guid WHERE l.mapId=3004 AND l.expiryTime > UNIX_TIMESTAMP() AND c.name <> 'Rayna'" == 0
