@@ -1,0 +1,12 @@
+# Resume of run-plus12-party.test at the Font of Power, for a first interact that finds no soft target.
+key f
+expect 'eval return {s=ChallengesKeystoneFrame and ChallengesKeystoneFrame:IsShown() or false}' 'results[0].s' == true
+expect 'eval for b=0,4 do for s=1,C_Container.GetContainerNumSlots(b) do if C_Container.GetContainerItemID(b,s)==180653 then WTHB={b,s} end end end return {b=WTHB}' '$ok' == 1
+expect 'eval C_Container.PickupContainerItem(WTHB[1],WTHB[2]) C_ChallengeMode.SlotKeystone() return {C_ChallengeMode.GetSlottedKeystoneInfo()}' 'results[0][0]' == 249
+expect 'eval return {C_ChallengeMode.StartChallengeMode()}' 'results[0][0]' == true
+wait-log 'timer started for keystone 249 \+12' 1 60
+assert-log 'started keystone 249 \+12 .*affixes 9 10 147 0, 5 players' >= 1
+assert-log 'Pulsar \(162\) not active in keystone 249 \+12' >= 1
+assert-log 'Challenger.s Might on Kula the Butcher .*boss 1 minion 0: keystone \+12 .*health \+178% damage \+156%' >= 1
+assert-log 'Challenger.s Might on Aka.ali the Conqueror .*boss 1 minion 0: keystone \+12 .*health \+178% damage \+156%' >= 1
+assert-log 'Challenger.s Might on Zanazal the Wise .*boss 1 minion 0: keystone \+12 .*health \+178% damage \+156%' >= 1

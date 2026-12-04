@@ -1,0 +1,4 @@
+# The tail of overtime-plus12-resilient.test after its resilience line (a wait-log there missed the already-written line).
+assert-log 'Rayna.s keystone 249 \+12 -> [0-9]+ \+12 \(over time\)' >= 1
+expect 'eval return {k=C_MythicPlus.GetOwnedKeystoneLevel(),m=C_MythicPlus.GetOwnedKeystoneChallengeMapID()}' 'results[0].k' == 12
+console '.mythicplus resilience Rayna'
