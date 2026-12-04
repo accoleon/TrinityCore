@@ -1964,6 +1964,7 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
         state.KillSpawnWaitStep = UINT32_MAX;
         state.UnreachableSkipStep = UINT32_MAX;
         state.UnreachableSkipped.clear();
+        state.ObjectiveReachCache.clear();
         {
             int64 const at = ActEdgeBegin(state);
             ActSnap(state.Act, state.Act.Attempt);

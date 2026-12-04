@@ -50,6 +50,7 @@
 #include "PetPackets.h"
 #include "CharmInfo.h"
 #include "MoveSplineInit.h"
+#include "PathGenerator.h"
 #include "Player.h"
 #include "Vehicle.h"
 #include "WaypointManager.h"
@@ -6397,10 +6398,38 @@ bool BotQuestMgr::WalkableObjective(Player* bot, State& state, Creature* creatur
             airborne = above;
         else if (floor <= INVALID_HEIGHT && creature->IsFlying())
             airborne = BOT_OBJECTIVE_AIRBORNE_HEIGHT;
-        if (airborne <= 0.0f)
-            return true;
     }
-    char const* const heldBy = layerHolds ? "target_layer" : botHolds ? "bot" : "airborne";
+    // A creature on a perch high above the navmesh the bot stands on (a spire top, a ledge): the navmesh path toward
+    // it ends far below it. The answer is kept a few seconds per creature, longer while it stays where it was.
+    float perch = 0.0f;
+    if (!layerHolds && !botHolds && airborne <= 0.0f && !bot->IsFlying())
+    {
+        uint32 const now = getMSTime();
+        State::ObjectiveReach& reach = state.ObjectiveReachCache[creature->GetGUID()];
+        if (!reach.CheckedMs || getMSTimeDiff(reach.CheckedMs, now) >= 5000
+            || creature->GetExactDist(reach.X, reach.Y, reach.Z) > 5.0f)
+        {
+            reach.CheckedMs = now;
+            reach.X = creature->GetPositionX();
+            reach.Y = creature->GetPositionY();
+            reach.Z = creature->GetPositionZ();
+            reach.Below = 0.0f;
+            PathGenerator path(bot);
+            path.CalculatePath(reach.X, reach.Y, reach.Z, false);
+            Movement::PointsArray const& points = path.GetPath();
+            if (!points.empty())
+            {
+                G3D::Vector3 const& end = points.back();
+                float const below = reach.Z - end.z;
+                if (below > BOT_OBJECTIVE_PERCH_HEIGHT && creature->GetExactDist(end.x, end.y, end.z) > BOT_OBJECTIVE_PERCH_HEIGHT)
+                    reach.Below = below;
+            }
+        }
+        perch = reach.Below;
+    }
+    if (!layerHolds && !botHolds && airborne <= 0.0f && perch <= 0.0f)
+        return true;
+    char const* const heldBy = layerHolds ? "target_layer" : botHolds ? "bot" : airborne > 0.0f ? "airborne" : "perch";
 
     if (state.UnreachableSkipStep != state.Step)
     {
@@ -6410,12 +6439,13 @@ bool BotQuestMgr::WalkableObjective(Player* bot, State& state, Creature* creatur
     if (state.UnreachableSkipped.insert(creature->GetGUID()).second)
     {
         GuideEv("step", "skip_unreachable", bot, state).UInt("entry", creature->GetEntry()).UInt("spawn", creature->GetSpawnId())
-            .Str("guid", creature->GetGUID().ToString()).Str("held_by", heldBy).Real("above_floor", airborne)
+            .Str("guid", creature->GetGUID().ToString()).Str("held_by", heldBy).Real("above_floor", airborne).Real("above_path_end", perch)
             .Real("distance", bot->GetDistance(creature)).Real("x", creature->GetPositionX()).Real("y", creature->GetPositionY())
             .Real("z", creature->GetPositionZ()).Emit();
         DiagStep(bot, state, "skipping objective '" + creature->GetName() + "' (entry " + std::to_string(creature->GetEntry())
             + ", spawn " + std::to_string(creature->GetSpawnId()) + "): "
             + (airborne > 0.0f ? Trinity::StringFormat("it hovers {:.0f} yd above the floor under it", airborne)
+                : perch > 0.0f ? Trinity::StringFormat("the navmesh path toward it ends {:.0f} yd below it", perch)
                 : std::string("the ") + (layerHolds ? "target layer" : "bot") + " holds it unreachable")
             + ", the step does not walk to it",
             Trinity::StringFormat("({:.0f}, {:.0f}, {:.0f}) {} yd away", creature->GetPositionX(), creature->GetPositionY(),

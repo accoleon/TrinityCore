@@ -985,6 +985,17 @@ private:
         // (WalkableObjective), each logged once per step (UnreachableSkipStep). Cleared when a step opens.
         uint32 UnreachableSkipStep = UINT32_MAX;
         std::set<ObjectGuid> UnreachableSkipped;
+        // WalkableObjective's navmesh-path answer per creature (Below: how far under it the path ends, 0 when it
+        // reaches it), re-read after 5 s or once the creature moved. Cleared when a step opens.
+        struct ObjectiveReach
+        {
+            uint32 CheckedMs = 0;
+            float X = 0.0f;
+            float Y = 0.0f;
+            float Z = 0.0f;
+            float Below = 0.0f;
+        };
+        std::map<ObjectGuid, ObjectiveReach> ObjectiveReachCache;
 
         // DryStandPoint's answers for the last points it was asked about (map + the raw point; Found: the dry spot).
         struct DryPoint
