@@ -969,6 +969,15 @@ private:
         uint32 BoundTalkWaitStep = UINT32_MAX;  // the talk row whose "not idle" wait was logged
         uint32 BoundTalkStallMs = 0;            // when a bound talk last credited nothing
 
+        // A kill row with no target in reach that reached its guide point walks on to the nearest spawn of its entry
+        // and waits there for the respawn: the row (state.Step) that chose the spawn and the spawn it chose. Cleared
+        // when a step opens. Without it the row walks back to the guide point as soon as the bot leaves its arrival
+        // radius, and the two walks alternate tick by tick at the radius' edge.
+        uint32 KillSpawnWaitStep = UINT32_MAX;
+        float KillSpawnWaitX = 0.0f;
+        float KillSpawnWaitY = 0.0f;
+        float KillSpawnWaitZ = 0.0f;
+
         // DryStandPoint's answers for the last points it was asked about (map + the raw point; Found: the dry spot).
         struct DryPoint
         {
