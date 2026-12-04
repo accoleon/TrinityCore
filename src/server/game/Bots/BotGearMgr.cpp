@@ -30,6 +30,7 @@
 #include "ItemBonusMgr.h"
 #include "ItemTemplate.h"
 #include "LFG.h"
+#include "LFGMgr.h"
 #include "Log.h"
 #include "ObjectAccessor.h"
 #include "ObjectMgr.h"
@@ -1605,6 +1606,28 @@ void BotGearMgr::UpdateBot(Player* bot, uint32 /*diff*/)
             gear.RoleSet = state;
             gear.RoleSetDeferred = false;
             ProvisionSpecSet(bot, spec, role, missing);
+
+            // The level-band set carries no dungeon item context, so it can sit below
+            // the seat's dungeon requirement the finder only checks at the join.
+            if (roleSpec)
+            {
+                uint32 const dungeonId = sBotLfgMgr->GetSeatDungeon(bot->GetGUID());
+                uint16 const required = dungeonId ? sLFGMgr->GetRequiredItemLevel(dungeonId) : 0;
+                float const before = bot->GetAverageItemLevel();
+                if (required && before < float(required))
+                {
+                    std::string_view context = "none";
+                    std::string error;
+                    float const after = TopUpToItemLevel(bot, spec, role, required, context, error);
+                    BotEvent ev("Items", "gear", "role_set_top_up");
+                    ev.Bot(bot).Str("role", lfg::GetRolesString(role)).UInt("spec", spec).UInt("dungeon", dungeonId)
+                        .UInt("required_item_level", required).Real("item_level_before", before)
+                        .Real("item_level", after).Str("top_up_context", context);
+                    if (!error.empty())
+                        ev.Str("error", error);
+                    ev.Emit();
+                }
+            }
         }
     }
     else if (!wants && (state.Role || state.Spec))
@@ -1893,6 +1916,45 @@ uint32 BotGearMgr::ProvisionOnCommand(Player* bot, uint8 lfgRole, ItemBonusMgr::
     }
 
     return ProvisionSpecSet(bot, specId, lfgRole, std::vector<uint8>(), dropParams);
+}
+
+float BotGearMgr::TopUpToItemLevel(Player* bot, uint32 specId, uint8 lfgRole, uint16 required, std::string_view& context,
+    std::string& error)
+{
+    if (!bot)
+        return 0.0f;
+
+    float itemLevel = bot->GetAverageItemLevel();
+    if (!required || itemLevel >= float(required))
+        return itemLevel;
+
+    if (!_loaded || !bot->IsInWorld())
+    {
+        error = "The gear advisor data is not loaded or the bot is not in the world.";
+        return itemLevel;
+    }
+
+    static constexpr std::pair<ItemContext, std::string_view> TopUpContexts[] =
+    {
+        { ItemContext::Dungeon_Heroic, "heroic" },
+        { ItemContext::Dungeon_Mythic, "mythic" },
+    };
+    for (auto const& [itemContext, contextName] : TopUpContexts)
+    {
+        if (char const* blocker = GearChangeBlocker(bot))
+        {
+            error = Trinity::StringFormat("{} cannot change its gear now: {}.", bot->GetName(), blocker);
+            break;
+        }
+
+        ItemBonusMgr::ItemBonusGenerationParams const params(itemContext);
+        ProvisionSpecSet(bot, specId, lfgRole, std::vector<uint8>(), &params);
+        context = contextName;
+        itemLevel = bot->GetAverageItemLevel();
+        if (itemLevel >= float(required))
+            break;
+    }
+    return itemLevel;
 }
 
 uint32 BotGearMgr::ProvisionSpecSet(Player* bot, uint32 specId, uint8 lfgRole, std::vector<uint8> const& slots,
