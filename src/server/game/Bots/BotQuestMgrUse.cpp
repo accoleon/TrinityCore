@@ -119,6 +119,13 @@ namespace
                         && SpellSummonsVehicle(effect.TriggerSpell, difficulty, depth + 1))
                         return true;
                     break;
+                // A linked summon aura casts its trigger spell on apply (AuraEffect::HandleLinkedSummon): the Empowered
+                // Dragonhawk 237221's click 1224696 summons the vehicle 240226 through 1224705 and seats the clicker.
+                case SPELL_EFFECT_APPLY_AURA:
+                    if (effect.ApplyAuraName == SPELL_AURA_LINKED_SUMMON && depth < 2 && effect.TriggerSpell
+                        && effect.TriggerSpell != spellId && SpellSummonsVehicle(effect.TriggerSpell, difficulty, depth + 1))
+                        return true;
+                    break;
                 default:
                     break;
             }
@@ -2474,13 +2481,19 @@ BotQuestMgr::VehicleEngage BotQuestMgr::EngageFromQuestVehicle(Player* bot, Stat
             // CONDITION_NEAR_CREATURE Salanar the Horseman 28653 within 5 yd) names where the spell is cast: beside that
             // creature, wherever it is (Salanar patrols Death's Breach, outside the stable's area the horse is taken in).
             std::unordered_map<uint32, float> nearDist;
+            // The entries the spell's own target conditions name: a harmful spell is aimed only at these or at a
+            // creature it may attack (Spiraling Light 1224774 is not aimed at the Distressed civilians of 86806).
+            std::vector<uint32> conditionEntries;
             for (SpellEffectInfo const& effect : spellInfo->GetEffects())
                 if (effect.ImplicitTargetConditions)
                     for (Condition const& condition : *effect.ImplicitTargetConditions)
                     {
                         if (condition.ConditionType == CONDITION_OBJECT_ENTRY_GUID && !condition.NegativeCondition
                             && condition.ConditionValue1 == TYPEID_UNIT && condition.ConditionValue2)
+                        {
                             entries.push_back(condition.ConditionValue2);
+                            conditionEntries.push_back(condition.ConditionValue2);
+                        }
                         else if (condition.ConditionType == CONDITION_NEAR_CREATURE && !condition.NegativeCondition
                             && condition.ConditionValue1 && condition.ConditionValue2 && !condition.ConditionValue3)
                         {
@@ -2492,9 +2505,27 @@ BotQuestMgr::VehicleEngage BotQuestMgr::EngageFromQuestVehicle(Player* bot, Stat
             // A launcher (a TARGET_DEST_TRAJ spell: Forsaken Catapult 36283's Launch 68659) is not driven to its target:
             // it throws the rider at one in another area (a ship off the shore), within a throw's reach.
             bool const launch = HasTrajDestEffect(spellInfo);
-            float const castReach = launch ? BOT_VEHICLE_LAUNCH_REACH : std::max(spellInfo->GetMaxRange(false), 50.0f);
+            float castReach = launch ? BOT_VEHICLE_LAUNCH_REACH : std::max(spellInfo->GetMaxRange(false), 50.0f);
             // A spell aimed at a unit is measured the server's way; a self spell (Reaping Blows) keeps its reach.
             bool const aimed = (spellInfo->GetExplicitTargetMask() & (TARGET_FLAG_UNIT_MASK | TARGET_FLAG_DEST_LOCATION)) != 0;
+            // A spell that is not aimed and hits an area around the vehicle (Grappling Rope 1227927: TARGET_DEST_CASTER
+            // then TARGET_UNIT_DEST_AREA_ENTRY, 40 yd) reaches only that far, whatever its range: cast from farther, it hits nothing.
+            if (!aimed && !launch)
+            {
+                float areaReach = 0.0f;
+                for (SpellEffectInfo const& effect : spellInfo->GetEffects())
+                {
+                    Targets const a = effect.TargetA.GetTarget();
+                    if (a != TARGET_DEST_CASTER && a != TARGET_SRC_CASTER && a != TARGET_UNIT_CASTER)
+                        continue;
+                    if (effect.TargetB.GetSelectionCategory() == TARGET_SELECT_CATEGORY_AREA)
+                        areaReach = std::max(areaReach, effect.CalcRadius(vehicle, SpellTargetIndex::TargetB).Max);
+                    else if (effect.TargetA.GetSelectionCategory() == TARGET_SELECT_CATEGORY_AREA)
+                        areaReach = std::max(areaReach, effect.CalcRadius(vehicle, SpellTargetIndex::TargetA).Max);
+                }
+                if (areaReach > 0.0f)
+                    castReach = std::min(castReach, std::max(2.0f, areaReach - 2.0f));
+            }
             // Driving: the nearest target in the vehicle's area within the creature search range
             // (the vehicle's script may despawn it outside the area it was given in).
             float const searchReach = drive && !launch ? std::max(castReach, BOT_CREATURE_SEARCH_RANGE) : castReach;
@@ -2516,6 +2547,10 @@ BotQuestMgr::VehicleEngage BotQuestMgr::EngageFromQuestVehicle(Player* bot, Stat
                     // both the Overloaded Harvest Golem the bot rides and objective 1's entry).
                     if (candidate == vehicle || !candidate->IsAlive()
                         || (drive && !launch && !nearTarget && candidate->GetAreaId() != vehicle->GetAreaId()))
+                        continue;
+                    if (!spellInfo->IsPositive() && !nearTarget
+                        && std::find(conditionEntries.begin(), conditionEntries.end(), candidate->GetEntry()) == conditionEntries.end()
+                        && !vehicle->IsValidAttackTarget(candidate, spellInfo))
                         continue;
                     if (auto skip = state.VehicleTargetSkip.find(candidate->GetGUID());
                         skip != state.VehicleTargetSkip.end() && getMSTimeDiff(skip->second, nowMs) < BOT_VEHICLE_TARGET_SKIP_MS)
