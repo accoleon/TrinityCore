@@ -316,6 +316,7 @@ struct boss_nekzali_the_soulcoiler : public VenomousAbyssBossAI
     {
         LogStage(STAGE_INTERMISSION, healthPct);
         events.Reset();
+        _rended.clear();
         me->InterruptNonMeleeSpells(false);
         Cast(SPELL_RITUAL_OF_AWAKENING, me, false);
         events.ScheduleEvent(EVENT_RITUAL_CHANNEL, 1500ms);
