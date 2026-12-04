@@ -1,0 +1,23 @@
+# baseline (world DB without 2026_12_04_02, binary bacad40ae6): tools/telemetry/telemetry i1419 timeline Sendpal --until '2026-12-04 03:10' --kind 'Guide.quest.problem|Guide.step.bound' --full
+file     run  time                  id  event                by   att  trip  payload
+current    1  12-04 03:09:00.016  4592  Guide.step.bound     bot             {"step":327,"kind":"complete","guide":"Leveling Guides\\Dragonflight (10-70)\\Full Zones (Story + Side Quests)\\Intro & The Waking Shores (Full Zone)","quest":65999,"objective":1,"action":"kill","group_first":327,"group_end":327}
+current    1  12-04 03:09:08.056  4632  Guide.step.bound     bot   49        {"step":315,"kind":"wait_respawn","action":"talk","quest":65997,"entry":187406,"respawn_s":0,"budget_ms":30000}
+current    1  12-04 03:09:38.230  4649  Guide.quest.problem  bot   49        {"step":315,"quest":65997,"reason":"objective_no_credit","problem_type":"quest","detail":"objective total 0 after 30000 ms; objective 427534 (creature 187406) has no spawn anywhere, no creature_template names 187406 in KillCredit1/KillCredit2 and no smart_scripts action 33 credits it; kill-credit effect of spell 373006 names it","recorded":true,"first_sighting":true}
+current    1  12-04 03:09:38.230  4650  Guide.step.failed    bot   49        {"guide":"Leveling Guides\\Dragonflight (10-70)\\Full Zones (Story + Side Quests)\\Intro & The Waking Shores (Full Zone)","step":315,"zygor_step":181,"action":"talk","quest_id":65997,"reason":"objective_no_credit","detail":"objective total 0 after 30000 ms in place","framework_attempts":1,"then":"relog"}
+(3 earlier rows not shown; --limit 0 for all)
+(times PST (America/Los_Angeles; --utc for UTC); files: tools/telemetry/telemetry i1419 files)
+spans: tools/telemetry/telemetry i1419@<file> attempts Sendpal --run <run> | tools/telemetry/telemetry i1419@<file> trips Sendpal --run <run>
+
+# fix (SQL + 98ce0205bc): tools/telemetry/telemetry i1419 timeline Sendpal --since '2026-12-04 03:15' --until '2026-12-04 03:15:48' --kind ... --full
+file     run  time                  id  event                        by   att  trip  payload
+current    4  12-04 03:15:23.542  6888  Guide.quest.staged           gm              {"quest":65996,"verb":"reward","status":6}
+current    4  12-04 03:15:24.739  6914  Guide.quest.staged           gm              {"quest":65997,"verb":"add","status":3}
+current    4  12-04 03:15:45.870  7099  Guide.interact.gossip        bot   78        {"step":315,"entry":187406,"guid":"Creature-0-1-2444-0-187406-00000000B0","quest":65997,"result":"credited","menu":91419,"option":0,"picked_by":"step_gossip_id","option_text":"What is happening here?","total_from":0,"total_to":1}
+current    4  12-04 03:15:46.120  7100  Guide.quest.objective        bot   78        {"step":315,"quest":65997,"objective":427534,"objective_type":0,"object":187406,"from":0,"to":1,"required":1}
+current    4  12-04 03:15:46.120  7101  Guide.quest.objectives_done  bot   78        {"step":315,"quest":65997}
+current    4  12-04 03:15:46.408  7108  Guide.quest.turned_in        bot   80        {"step":317,"quest":65997,"quest_level":12,"to":"npc","entry":187406,"xp":210,"reward_item":0}
+current    4  12-04 03:15:46.630  7112  Guide.quest.accepted         bot   81        {"step":318,"quest":65998,"quest_level":12,"from":"npc","entry":187406,"giver_guid":"Creature-0-1-2444-0-187406-00000000B0"}
+current    4  12-04 03:15:46.910  7115  Guide.quest.accepted         bot   82        {"step":319,"quest":65999,"quest_level":12,"from":"npc","entry":187406,"giver_guid":"Creature-0-1-2444-0-187406-00000000B0"}
+current    4  12-04 03:15:47.133  7117  Guide.step.skipped           bot             {"guide":"Leveling Guides\\Dragonflight (10-70)\\Full Zones (Story + Side Quests)\\Intro & The Waking Shores (Full Zone)","step":320,"zygor_step":183,"action":"accept","quest":66000,"kind":"starter_unspawned","detail":"accept quest 66000: no static spawn or runtime spawn path: gameobject 377499","via_giver":false}
+(times PST (America/Los_Angeles; --utc for UTC); files: tools/telemetry/telemetry i1419 files)
+spans: tools/telemetry/telemetry i1419@<file> attempts Sendpal --run <run> | tools/telemetry/telemetry i1419@<file> trips Sendpal --run <run>
