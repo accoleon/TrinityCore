@@ -1,0 +1,23 @@
+# slice i1418 bots-events.sqlite extract (sqlite3 -readonly), times PST
+## baseline b6d72594a7a9 (ids < 5925)
+3309|01:35:05|Cliffpal|Travel.executor.island_recovery|-8915.0|-134.0|81.0|{"trip_no":5,"hop":1,"searched":98,"reached":false,"out_of_nodes":false,"us":135,"home_us":0,"method":"hearth","hearth_skip":"","cast_result":0,"from_map":2444,"from_x":3092.533203125,"from_y":-1854.13330078125,"from_z":35.67765808105469,"to_map":0,"to_x":-891
+3310|01:35:05|Cliffpal|Travel.executor.trip_close|-8915.0|-134.0|81.0|{"trip_no":5,"outcome":"island_recovery","detail":"from map 2444 (3093, -1854, 36) to map 2444 (3105, -1813): walk hop 1/1 'walk' to (3105, -1813, 18) made no progress for 45 s (47 yd left, path); off the navmesh island (searched 98 nodes, 135 us): hearth to m
+3603|01:35:44|Innpal|Travel.executor.trip_close|3244.0|-1395.0|78.0|{"trip_no":5,"outcome":"hop_failed","detail":"from map 2444 (3244, -1395, 78) to map 2444 (3105, -1813): walk hop 1/1 'walk' to (3105, -1813, 18) made no progress for 45 s (445 yd left, path)","ms":87406,"hops_done":0,"hops":1,"replans":0}
+## fix 228344f06501 (ids > 14150)
+14238|01:48:21|Cliffpal|Travel.steer.floor_exit|3084.0|-1850.0|48.0|{"caller":"quest","result":"drop","dst_x":3131.18994140625,"dst_y":-1888.56005859375,"dst_z":0.46121999621391296,"x":3084,"y":-1850,"z":48,"on_island":true,"closed_island":false,"poly_dist":0.13430023193359375,"end_poly_dist":6.9610185623168945,"on_mesh":false
+14301|01:48:25|Cliffpal|Travel.steer.floor_exit|3079.0|-1836.0|40.0|{"caller":"router","result":"drop","dst_x":3083.360107421875,"dst_y":-1727.949951171875,"dst_z":2.4806861877441406,"x":3078.66650390625,"y":-1836.2666015625,"z":40.04020690917969,"on_island":true,"closed_island":true,"poly_dist":0.578826904296875,"end_poly_dis
+14747|01:48:57|Cliffpal|Guide.step.done|3052.0|-1722.0|-1.0|{"guide":"Leveling Guides\\Dragonflight (10-70)\\Full Zones (Story + Side Quests)\\Intro & The Waking Shores (Full Zone)","step":276,"zygor_step":160,"ms":44518}
+14932|01:49:11|Cliffpal|Travel.executor.trip_close|3129.0|-1291.0|6.0|{"trip_no":6,"outcome":"arrived","detail":"","ms":13058,"hops_done":1,"hops":1,"replans":0}
+15217|01:49:37|Cliffpal|Travel.executor.trip_close|3511.0|-639.0|82.0|{"trip_no":7,"outcome":"arrived","detail":"","ms":26059,"hops_done":1,"hops":1,"replans":0}
+15268|01:49:47|Cliffpal|Travel.executor.trip_close|3511.0|-637.0|82.0|{"trip_no":8,"outcome":"arrived","detail":"","ms":3769,"hops_done":1,"hops":1,"replans":0}
+15893|01:51:09|Cliffpal|Travel.executor.trip_close|3512.0|-635.0|83.0|{"trip_no":9,"outcome":"arrived","detail":"","ms":29374,"hops_done":1,"hops":1,"replans":0}
+16304|01:51:43|Cliffpal|Travel.executor.trip_close|3811.0|-540.0|46.0|{"trip_no":10,"outcome":"arrived","detail":"","ms":7253,"hops_done":1,"hops":1,"replans":0}
+16447|01:51:54|Innpal|Travel.executor.trip_close|3105.0|-1813.0|18.0|{"trip_no":5,"outcome":"arrived","detail":"","ms":200147,"hops_done":1,"hops":1,"replans":0}
+16576|01:52:06|Innpal|Guide.quest.objective|3103.0|-1965.0|58.0|{"step":274,"quest":66106,"objective":424204,"objective_type":1,"object":191546,"from":14,"to":15,"required":15}
+16578|01:52:06|Innpal|Guide.step.done|3103.0|-1965.0|58.0|{"guide":"Leveling Guides\\Dragonflight (10-70)\\Full Zones (Story + Side Quests)\\Intro & The Waking Shores (Full Zone)","step":274,"zygor_step":159,"ms":234279}
+## pit refusal 228344f06501^ (e0af54a24b), Pitpal on the off-mesh shelf
+12286|Pitpal|3079.0|-1852.0|37.0|0:fall@2.1[land:island] 22:fall@2.5[land:island] -22:fall@1.5[land:island] 44:fall@4.1[land:island] -44:step_up@1.6 66:fall@10.5[land:island] -66:fall@2.0[land:island] 88:step_up@35.5 -88:fall@13.5[land:pit:98] 110:fall@1.8[land:pit:98] -110:fall@10.5[land:pit:98] 132:fall@0.5[land:pit:98] -132:fall
+## Cliffpal step 274 on e0af54a24b (staged on the cliff top (3086,-1847,48), ids 11916..14150)
+12021|01:46:10|Cliffpal|Travel.steer.floor_exit|{"caller":"router","result":"drop","dst_x":3104.64990234375,"dst_y":-1812.550048828125,"dst_z":18.01754379272461,"x":3080.549072265625,"y":-1836.6221923828125,"z":40.23008346557617,"on_island":true,"c
+12151|01:46:17|Cliffpal|Guide.step.done|{"guide":"Leveling Guides\\Dragonflight (10-70)\\Full Zones (Story + Side Quests)\\Intro & The Waking Shores (Full Zone)","step":274,"zygor_step":159,"ms":17623}
+island_recovery/hop_failed rows for Cliffpal/Innpal after id 11916: 0

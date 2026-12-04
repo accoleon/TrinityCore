@@ -1,0 +1,3 @@
+# item 1418 - final build 228344f06501; events after id 14150 (the final staging) in the slice bots-events.sqlite
+log Bots.log "Cliffpal.*island_recovery" == 0
+log Bots.log "Innpal.*hop_failed" == 0
