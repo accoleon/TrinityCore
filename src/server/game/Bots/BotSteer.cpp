@@ -1098,7 +1098,7 @@ namespace
     // A player's fall takes damage from 14.57 yd (Player::HandleFall); the drop stays under it.
     constexpr float FLOOR_EXIT_DROP_MAX_YD = 12.0f;
     // A bot on a closed navmesh island the target is off (the wider search covered it, SteerState::WideClosed) takes a
-    // drop up to FLOOR_EXIT_ISLAND_DROP_MAX_YD (a player's fall from it costs about a fifth of his health) while its
+    // drop up to FLOOR_EXIT_ISLAND_DROP_MAX_YD (a fall from it costs a player about a fifth of its health) while its
     // health is at least FLOOR_EXIT_ISLAND_DROP_HP_PCT: the 98-polygon rock ledge at (3092.5, -1854.1, 35.7) over the
     // Restless Wetlands is left by a 15 yd drop to the ground the target stands on; the other way off it is the Hearthstone.
     constexpr float FLOOR_EXIT_ISLAND_DROP_MAX_YD = 25.0f;
