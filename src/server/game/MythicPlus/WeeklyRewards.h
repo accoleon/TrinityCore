@@ -22,6 +22,7 @@
 #include "DatabaseEnvFwd.h"
 #include <string>
 #include <unordered_map>
+#include <unordered_set>
 #include <vector>
 
 class InstanceMap;
@@ -31,6 +32,7 @@ struct ItemTemplate;
 struct MapChallengeModeEntry;
 struct WeeklyRewardChestThresholdEntry;
 enum class ItemContext : uint8;
+enum Difficulty : int16;
 
 enum class WeeklyRewardChestThresholdType : uint8
 {
@@ -60,6 +62,15 @@ enum class WeeklyRewardType : uint8
     Item     = 1,
     Currency = 2,
     Quest    = 3
+};
+
+// the source of a World row activity (weekly_reward_season_activity_tier.Source)
+enum class WeeklyRewardWorldSource : uint8
+{
+    Delve         = 1,
+    PreyNormal    = 2,
+    PreyHard      = 3,
+    PreyNightmare = 4
 };
 
 // one completed activity toward the vault (character_weekly_reward_progress)
@@ -116,6 +127,8 @@ public:
     void OnLogin();
 
     void AddActivity(WeeklyRewardChestThresholdType type, uint32 activityTierId, int32 level, uint32 mapId, uint32 encounterId);
+    // a raid boss kill: each DungeonEncounter counts once per week, at the best difficulty it was killed on
+    void AddRaidEncounter(uint32 dungeonEncounterId, uint32 mapId, Difficulty difficulty);
 
     // the weekly generation: the activities of the weeks before the current one (all of them with includeCurrentWeek)
     // become the rewards; returns the number of slots generated
@@ -138,6 +151,8 @@ public:
 private:
     void UpdateAvailableRewardsField();
     std::vector<WeeklyRewardActivityRecord const*> GetActivitiesOfPeriod(uint8 type, uint32 period) const;
+    bool GenerateSlotReward(WeeklyRewardChestThresholdEntry const* threshold, WeeklyRewardActivityRecord const* source, std::size_t activityCount,
+        std::unordered_set<uint32>& usedItems, WeeklyRewardChoice& choice) const;
 
     Player* _owner;
     std::vector<WeeklyRewardActivityRecord> _activities;
@@ -163,7 +178,8 @@ public:
     int32 GetActivityTierDifficulty(uint32 activityTierId) const;
     // the vault item level of an activity tier and level: the MythicPlusSeasonRewardLevels row of the highest level up to it
     int32 GetRewardItemLevel(uint32 activityTierId, int32 level) const;
-    // the order of activities within a week: Heroic, then Mythic, then Mythic Keystone by level
+    // the order of activities within a week: dungeons Heroic, then Mythic, then Mythic Keystone by level; raid kills by
+    // difficulty (LFR, Normal, Heroic, Mythic) then by the boss's loot tier; world activities by their vault item level
     int32 GetActivityRank(WeeklyRewardActivityRecord const& activity) const;
 
     uint32 GetCurrentPeriod() const;
@@ -172,12 +188,35 @@ public:
 
     // the equippable Encounter Journal loot of the dungeon on a map
     std::vector<uint32> const* GetDungeonLoot(uint32 mapId) const;
+    // the equippable Encounter Journal loot of one boss (DungeonEncounter ID)
+    std::vector<uint32> const* GetEncounterLoot(uint32 dungeonEncounterId) const;
+    // the Encounter Journal loot of the active Mythic+ season's dungeons (MapChallengeMode pool), the World row's item pool
+    std::vector<uint32> GetSeasonDungeonLoot() const;
+    // the raid loot tier of a boss: DungeonEncounter.db2 field Unknown1115, 1 early, 2 mid, 3 late, 4 final
+    static int32 GetRaidLootTier(uint32 dungeonEncounterId);
+    // the WeeklyRewardChestActivityTier of a World row source in the active DisplaySeason
+    uint32 GetWorldActivityTierId(WeeklyRewardWorldSource source) const;
+    bool IsSeasonRaid(uint32 mapId) const;
+    // the Great Vault's alternative to the slot items (WeeklyRewardChestThreshold Type 5 Concession row of the season)
+    WeeklyRewardChestThresholdEntry const* GetConcessionThreshold() const;
 
     // true when the instance counted as a completed dungeon; the instance gives that credit once
     bool OnDungeonEncounterDone(InstanceMap* map, DungeonEncounterEntry const* dungeonEncounter, bool allBossesDone);
+    // a raid boss killed (InstanceScript::SetBossState DONE): every player of the instance gets the kill
+    void OnRaidEncounterDone(InstanceMap* map, DungeonEncounterEntry const* dungeonEncounter);
+    // one player's raid kill credit; false when the map is no season raid or the difficulty no raid difficulty
+    bool CreditRaidEncounter(Player* player, DungeonEncounterEntry const* dungeonEncounter, Difficulty difficulty);
+    // a delve completed at a tier (1-based): every player of the instance gets a World row activity
+    void OnDelveCompleted(InstanceMap* map, uint32 tier);
+    // one player's World row credit (a delve tier, a Prey hunt level); false without an activity tier for the source
+    bool CreditWorldActivity(Player* player, WeeklyRewardWorldSource source, int32 level, uint32 mapId);
 
-    // the bonus lists with the item's upgrade track rank replaced by the rank that gives the item level; empty when no rank does
+    // the bonus lists with the item's upgrade track rank replaced by the rank that gives the item level; empty when no rank does.
+    // The ranks of every track the item's bonus trees reach are searched; of the ranks that give the item level, the lowest
+    // rank wins (292 is Champion rank 1, not Veteran rank 5).
     std::vector<int32> SelectTrackRankForItemLevel(ItemTemplate const* proto, std::vector<int32> const& bonusListIDs, uint32 playerLevel, int32 itemLevel) const;
+    // the bonus lists with the item's upgrade track bonus list replaced by rank (1-based) of the same track; empty without a track
+    std::vector<int32> SelectTrackRank(std::vector<int32> const& bonusListIDs, uint32 rank) const;
     void OnKeystoneCompleted(Player* player, MapChallengeModeEntry const* challengeMode, uint32 level);
 
 private:
@@ -188,6 +227,10 @@ private:
 
     std::unordered_map<uint32, std::vector<uint32>> _seasonThresholds;   // DisplaySeason ID -> WeeklyRewardChestThreshold IDs
     std::unordered_map<uint32, std::vector<uint32>> _dungeonLoot;        // map -> item ids
+    std::unordered_map<uint32, std::vector<uint32>> _encounterLoot;      // DungeonEncounter ID -> item ids
+    std::unordered_map<uint32, std::vector<uint32>> _itemTrackGroups;    // item -> ItemBonusListGroupIDs its bonus trees reach
+    std::unordered_map<uint32, std::vector<uint32>> _seasonRaids;        // DisplaySeason ID -> raid map IDs
+    std::unordered_map<uint32, std::unordered_map<uint8, uint32>> _seasonWorldTiers; // DisplaySeason ID -> source -> activity tier
     std::unordered_map<uint32, uint32> _finalDungeonEncounters;          // map -> DungeonEncounter ID
     std::unordered_map<int32, uint32> _trackGroupByBonusList;            // ItemBonusListID -> ItemBonusListGroupID
     std::unordered_map<uint32, std::vector<int32>> _trackRanks;          // ItemBonusListGroupID -> ItemBonusListIDs by SequenceValue

@@ -34,10 +34,16 @@ public:
 
     std::span<ChatCommandBuilder const> GetCommands() const override
     {
+        static ChatCommandTable vaultCreditCommandTable =
+        {
+            { "raid",  HandleVaultCreditRaidCommand,  rbac::RBAC_PERM_COMMAND_VAULT, Console::Yes },
+            { "world", HandleVaultCreditWorldCommand, rbac::RBAC_PERM_COMMAND_VAULT, Console::Yes },
+        };
         static ChatCommandTable vaultCommandTable =
         {
-            { "info",  HandleVaultInfoCommand,  rbac::RBAC_PERM_COMMAND_VAULT, Console::Yes },
-            { "reset", HandleVaultResetCommand, rbac::RBAC_PERM_COMMAND_VAULT, Console::Yes },
+            { "info",   HandleVaultInfoCommand,  rbac::RBAC_PERM_COMMAND_VAULT, Console::Yes },
+            { "reset",  HandleVaultResetCommand, rbac::RBAC_PERM_COMMAND_VAULT, Console::Yes },
+            { "credit", vaultCreditCommandTable },
         };
         static ChatCommandTable commandTable =
         {
@@ -69,9 +75,9 @@ public:
             weeklyRewards->HasUnclaimedRewards() ? "unclaimed" : (weeklyRewards->HasGeneratedRewards() ? "claimed" : "none")));
 
         for (WeeklyRewardActivityRecord const& activity : weeklyRewards->GetActivities())
-            handler->SendSysMessage(Trinity::StringFormat("  activity run {} period {}: type {} tier {} (difficulty {}) level {} map {}",
+            handler->SendSysMessage(Trinity::StringFormat("  activity run {} period {}: type {} tier {} (difficulty {}) level {} map {} encounter {}",
                 activity.RunId, activity.Period, uint32(activity.ThresholdType), activity.ActivityTierId,
-                sWeeklyRewardMgr->GetActivityTierDifficulty(activity.ActivityTierId), activity.Level, activity.MapId));
+                sWeeklyRewardMgr->GetActivityTierDifficulty(activity.ActivityTierId), activity.Level, activity.MapId, activity.EncounterId));
 
         for (WeeklyRewardChestThresholdEntry const* threshold : sWeeklyRewardMgr->GetSeasonThresholds())
         {
@@ -91,8 +97,8 @@ public:
         }
 
         for (WeeklyRewardChoice const& choice : weeklyRewards->GetChoices())
-            handler->SendSysMessage(Trinity::StringFormat("  choice slot {}: item {} item level {} (tier {} level {} map {}, period {}) bonus lists [{}]{}",
-                choice.ThresholdId, choice.RewardId, choice.ItemLevel, choice.ActivityTierId, choice.Level, choice.MapId, choice.Period,
+            handler->SendSysMessage(Trinity::StringFormat("  choice slot {}: {} {} x{} item level {} (tier {} level {} map {}, period {}) bonus lists [{}]{}",
+                choice.ThresholdId, choice.RewardType == WeeklyRewardType::Currency ? "currency" : "item", choice.RewardId, choice.Quantity, choice.ItemLevel, choice.ActivityTierId, choice.Level, choice.MapId, choice.Period,
                 fmt::join(choice.BonusListIDs, " "), choice.Claimed ? " CLAIMED" : ""));
     }
 
@@ -116,6 +122,51 @@ public:
 
         uint32 generated = player->GetWeeklyRewards()->GenerateRewards(true);
         handler->SendSysMessage(Trinity::StringFormat("Great Vault of {}: {} rewards generated.", player->GetName(), generated));
+        ShowVault(handler, player);
+        return true;
+    }
+
+    // .vault credit raid <DungeonEncounterID> <DifficultyID> [player]: the raid kill credit a boss kill gives (InstanceScript::SetBossState DONE)
+    static bool HandleVaultCreditRaidCommand(ChatHandler* handler, uint32 dungeonEncounterId, uint32 difficultyId, Optional<PlayerIdentifier> target)
+    {
+        Player* player = GetTarget(handler, target);
+        if (!player)
+            return false;
+
+        DungeonEncounterEntry const* dungeonEncounter = sDungeonEncounterStore.LookupEntry(dungeonEncounterId);
+        if (!dungeonEncounter)
+        {
+            handler->SendSysMessage(Trinity::StringFormat("DungeonEncounter {} is not in DungeonEncounter.db2.", dungeonEncounterId));
+            handler->SetSentErrorMessage(true);
+            return false;
+        }
+
+        if (!sWeeklyRewardMgr->CreditRaidEncounter(player, dungeonEncounter, Difficulty(difficultyId)))
+        {
+            handler->SendSysMessage(Trinity::StringFormat("No vault credit for DungeonEncounter {} (map {}) on difficulty {}.", dungeonEncounterId,
+                dungeonEncounter->MapID, difficultyId));
+            handler->SetSentErrorMessage(true);
+            return false;
+        }
+
+        ShowVault(handler, player);
+        return true;
+    }
+
+    // .vault credit world <delve tier> [player]: the World row credit a delve completed at that tier gives
+    static bool HandleVaultCreditWorldCommand(ChatHandler* handler, uint32 tier, Optional<PlayerIdentifier> target)
+    {
+        Player* player = GetTarget(handler, target);
+        if (!player)
+            return false;
+
+        if (!sWeeklyRewardMgr->CreditWorldActivity(player, WeeklyRewardWorldSource::Delve, int32(tier), 0))
+        {
+            handler->SendSysMessage(Trinity::StringFormat("No vault credit for a tier {} delve.", tier));
+            handler->SetSentErrorMessage(true);
+            return false;
+        }
+
         ShowVault(handler, player);
         return true;
     }

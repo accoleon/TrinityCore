@@ -23,12 +23,33 @@
 #include "GameObject.h"
 #include "GameObjectAI.h"
 #include "GossipDef.h"
+#include "InstanceScenario.h"
 #include "Log.h"
+#include "Map.h"
 #include "ObjectMgr.h"
 #include "Player.h"
 #include "ScriptedCreature.h"
 #include "ScriptedGossip.h"
+#include "ScenarioMgr.h"
+#include "WeeklyRewards.h"
 #include "WorldSession.h"
+
+void TransitionDelveToRewardScenario(InstanceMap* instanceMap, uint32 tierIndex)
+{
+    DelveInfo const* info = GetDelveInfoByMap(instanceMap->GetId());
+    if (!info)
+        return;
+
+    TC_LOG_DEBUG("scripts.delve", "Delve map {} instance {}: transitioning to reward scenario {}", instanceMap->GetId(),
+        instanceMap->GetInstanceId(), info->RewardScenarioId);
+
+    if (InstanceScenario* rewardScenario = sScenarioMgr->CreateInstanceScenario(instanceMap, info->RewardScenarioId))
+        instanceMap->SetInstanceScenario(rewardScenario);
+    else
+        TC_LOG_ERROR("scripts.delve", "Delve map {}: failed to create reward scenario {}", instanceMap->GetId(), info->RewardScenarioId);
+
+    sWeeklyRewardMgr->OnDelveCompleted(instanceMap, tierIndex + 1);
+}
 
 enum DelveSystemConsts
 {

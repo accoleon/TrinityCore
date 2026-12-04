@@ -212,6 +212,7 @@ void CharacterDatabaseConnection::DoPrepareStatements()
         "activityTierId, level, mapId, encounterId, completionTime) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", CONNECTION_BOTH);
     PrepareStatement(CHAR_DEL_CHARACTER_WEEKLY_REWARD_PROGRESS, "DELETE FROM character_weekly_reward_progress WHERE guid = ?", CONNECTION_BOTH);
     PrepareStatement(CHAR_DEL_CHARACTER_WEEKLY_REWARD_PROGRESS_BEFORE, "DELETE FROM character_weekly_reward_progress WHERE guid = ? AND period < ?", CONNECTION_BOTH);
+    PrepareStatement(CHAR_UPD_CHARACTER_WEEKLY_REWARD_PROGRESS_LEVEL, "UPDATE character_weekly_reward_progress SET level = ?, completionTime = ? WHERE guid = ? AND runId = ?", CONNECTION_BOTH);
     PrepareStatement(CHAR_SEL_CHARACTER_WEEKLY_REWARD_CHOICES, "SELECT thresholdId, rewardIndex, period, displaySeasonId, activityTierId, level, mapId, rewardType, "
         "rewardId, quantity, itemContext, bonusListIDs, itemLevel, generatedTime, claimed FROM character_weekly_reward_choice WHERE guid = ?", CONNECTION_ASYNC);
     PrepareStatement(CHAR_INS_CHARACTER_WEEKLY_REWARD_CHOICE, "INSERT INTO character_weekly_reward_choice (guid, thresholdId, rewardIndex, period, displaySeasonId, "

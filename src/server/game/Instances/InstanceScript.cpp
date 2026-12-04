@@ -493,6 +493,9 @@ bool InstanceScript::SetBossState(uint32 id, EncounterState state)
                 bool allBossesDone = std::ranges::all_of(bosses, [](BossInfo const& boss) { return boss.state == DONE; });
                 _weeklyRewardCredited = sWeeklyRewardMgr->OnDungeonEncounterDone(instance, dungeonEncounter, allBossesDone);
             }
+
+            if (state == DONE && dungeonEncounter && instance->IsRaid())
+                sWeeklyRewardMgr->OnRaidEncounterDone(instance, dungeonEncounter);
         }
 
         for (GuidSet const& doorSet : bossInfo->door)
