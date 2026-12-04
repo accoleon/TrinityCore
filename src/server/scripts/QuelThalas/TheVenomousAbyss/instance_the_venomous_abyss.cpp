@@ -15,11 +15,13 @@
  * with this program. If not, see <http://www.gnu.org/licenses/>.
  */
 
+#include "GameTime.h"
 #include "InstanceScript.h"
 #include "Log.h"
 #include "Map.h"
 #include "ScriptMgr.h"
 #include "the_venomous_abyss.h"
+#include <array>
 
 static constexpr ObjectData creatureData[] =
 {
@@ -72,10 +74,26 @@ public:
             if (!InstanceScript::SetBossState(id, state))
                 return false;
 
+            if (state == IN_PROGRESS && id < EncounterCount)
+                _encounterStart[id] = GameTime::GetGameTimeMS();
+
             TC_LOG_INFO("scripts.venomous_abyss", "The Venomous Abyss: encounter {} (DungeonEncounter {}) {} -> {}",
                 id, id < EncounterCount ? encounters[id].DungeonEncounterId[0] : 0, GetBossStateName(previous), GetBossStateName(state));
             return true;
         }
+
+        uint32 GetData(uint32 type) const override
+        {
+            if (type >= DATA_ENCOUNTER_ELAPSED && type < DATA_ENCOUNTER_ELAPSED + EncounterCount)
+            {
+                uint32 const start = _encounterStart[type - DATA_ENCOUNTER_ELAPSED];
+                return start ? GameTime::GetGameTimeMS() - start : 0;
+            }
+            return 0;
+        }
+
+    private:
+        std::array<uint32, EncounterCount> _encounterStart = { };
     };
 
     InstanceScript* GetInstanceScript(InstanceMap* map) const override
