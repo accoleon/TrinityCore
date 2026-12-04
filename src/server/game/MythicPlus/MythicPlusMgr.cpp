@@ -435,7 +435,7 @@ bool MythicPlusMgr::AwardEndOfRunItem(Player* player, MapChallengeModeEntry cons
     }
     else
     {
-        item = Item::CreateItem(itemId, 1, ItemContext::MythicPlus_End_of_Run, player);
+        item = Item::CreateItem(itemId, 1, ItemContext::MythicPlus_End_of_Run, player, false);
         if (item)
         {
             item->SetBonuses(bonusListIDs);
