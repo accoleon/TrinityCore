@@ -118,7 +118,7 @@ namespace BotRotationDsl
         G_DispelMagicCurse, G_DispelMagicDiseasePoison, G_DispelMagicPoison,
         G_DispelDiseasePoisonMagic,
         G_HammerOfJusticeTarget, G_HamstringTarget, G_LowestFriend, G_PrescienceTarget,
-        G_Caught, G_Reach, G_Leaving, G_ApproachHold,
+        G_Caught, G_Reach, G_Leaving, G_Retreating, G_ApproachHold,
         // The consumables gates
         G_SelfManaPct, G_Eating, G_Drinking,
         // Carried count of a use_item category (the conjure rules' stock gate)

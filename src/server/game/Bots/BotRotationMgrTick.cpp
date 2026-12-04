@@ -4744,6 +4744,16 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
         }
         if (bot->IsMounted() || bot->HasAuraType(SPELL_AURA_MOUNTED))
             BotTravelMgr::Dismount(bot);
+        // Ghost Wolf refuses every spell marked not-while-shapeshifted (SPELL_FAILED_NOT_SHAPESHIFT); a player's
+        // client leaves the form before such a cast. The kit holds the form while the bot breaks off (`leaving`,
+        // the pack retreat); afterwards the first such cast drops it, so the rotation casts again.
+        if (bot->GetShapeshiftForm() == FORM_GHOST_WOLF && castInfo->CheckShapeshift(FORM_GHOST_WOLF) != SPELL_CAST_OK
+            && !sBotQuestMgr->IsRetreating(bot) && !sBotQuestMgr->IsLeaving(bot))
+        {
+            FightSpan(BotEvent("Combat", "rotation", "cast").Bot(bot), bot).Str("what", "unshift").UInt("form", uint32(FORM_GHOST_WOLF))
+                .Str("strategy", strategyName).UInt("spell", castId).UInt("line", rule.Line).Emit();
+            bot->RemoveAurasByType(SPELL_AURA_MOD_SHAPESHIFT);
+        }
 
         // `cast ... pool` - the rule's gates pass; when the spell costs more power than the bot
         // has, the tick ends on this rule (no lower rule spends the power it waits for; the swing goes on)
