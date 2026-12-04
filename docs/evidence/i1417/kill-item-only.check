@@ -1,0 +1,3 @@
+db "SELECT COALESCE(MAX(o.data),0) FROM character_queststatus_objectives o JOIN characters c ON c.guid=o.guid WHERE c.name='Shellpaltwo' AND o.quest=66106 AND o.objective=0" >= 15
+db "SELECT COALESCE(MAX(o.data),0) FROM character_queststatus_objectives o JOIN characters c ON c.guid=o.guid WHERE c.name='Shellpaltwo' AND o.quest=66106 AND o.objective=1" > 0
+db "SELECT COUNT(*) FROM bot_stopped b JOIN characters c ON c.guid=b.guid WHERE c.name='Shellpaltwo'" == 0
