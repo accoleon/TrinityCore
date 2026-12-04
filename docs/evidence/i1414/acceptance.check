@@ -1,0 +1,3 @@
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid=r.guid WHERE c.name IN ('Lumnine','Lumeleven') AND r.quest=88" == 2
+db "SELECT COUNT(*) FROM bot_stopped s JOIN characters c ON c.guid=s.guid WHERE c.name IN ('Lumnine','Lumeleven')" == 0
+db "SELECT COUNT(*) FROM character_bot_route b JOIN characters c ON c.guid=b.guid WHERE c.name IN ('Lumnine','Lumeleven') AND b.step <> 47" == 2

@@ -1,0 +1,63 @@
+# telemetry run 1 = build ffa0ea8ae886 (before), run 2 = e6c043c95afa (fix)
+## Guide.step.failed per run, bot, reason
+1|Vpdkrune|86|walk_oscillation|relog|the step's walk flipped 119 times in 30163 ms between (2409.1, -5943.1, 97.2) and (2436.9, -5942.8, 119.8) without arriving
+1|Agdem|68|item_use_no_credit|relog|item 67249 (spell 93773) on 41251 landed 6 time(s) in a row with no quest objective progress: objective total 0
+1|Lumfour|47|walk_oscillation|relog|the step's walk flipped 120 times in 30017 ms between (-9900.1, 390.0, 35.3) and (-9946.8, 408.5, 34.9) without arriving
+1|Lumfive|47|walk_oscillation|relog|the step's walk flipped 62 times in 30182 ms between (-9900.1, 390.0, 35.3) and (-9946.8, 408.5, 34.9) without arriving
+1|Lumseven|47|walk_oscillation|relog|the step's walk flipped 100 times in 30200 ms between (-9946.8, 408.5, 34.9) and (-9900.1, 390.0, 35.3) without arriving
+1|Lumseven|47|walk_oscillation|stop|the step's walk flipped 70 times in 30222 ms between (-9900.1, 390.0, 35.3) and (-9946.8, 408.5, 34.9) without arriving
+2|Lumfour|47|objective_no_credit|stop|objective total 0 after 240000 ms in place
+2|Lumeight|47|objective_no_credit|relog|objective total 0 after 240000 ms in place
+2|Agdem|68|item_use_no_credit|stop|item 67249 (spell 93773) on 41251 landed 6 time(s) in a row with no quest objective progress: objective total 0
+2|Vpdkrunf|127|objective_no_credit|relog|objective total 1 after 180000 ms in place
+2|Vpdkrunf|127|objective_no_credit|stop|objective total 1 after 180000 ms in place
+2|Vpdkrune|126|step_kills_bot|relog|died 3 time(s) at this step (kill), no progress
+## step 47 diag/bound/done/turned_in for the measured bots on the fix build
+2026-12-03 22:37:35|Lumnine|Guide.step.bound|{"step":47,"kind":"complete","guide":"Leveling Guides\\Classic (1-70)\\Eastern Kingdoms\\Elwynn Forest (1-70)","quest":88,"objective":1,"action":"kill","group_first":47,"group_end":47}
+2026-12-03 22:37:37|Lumnine|Guide.step.diag|{"step":47,"kind":"cursor","steps":158,"action":"kill","quest":88,"npc":330,"target":"guide point (-9900, 390) is 1105 yd away"}
+2026-12-03 22:37:38|Lumnine|Guide.step.diag|{"step":47,"kind":"reason","action":"kill","quest":88,"reason":"waiting beside objective 'Princess' (entry 330): it is not the bot's to fight yet (tapped, or in another fight)","detail":"3 yd away"}
+2026-12-03 22:37:43|Lumnine|Guide.step.diag|{"step":47,"kind":"reason","action":"kill","quest":88,"reason":"walking to objective 'Princess' (entry 330) the target layer has not engaged (travelling)","detail":"35 yd away"}
+2026-12-03 22:37:46|Lumnine|Guide.step.diag|{"step":47,"kind":"reason","action":"kill","quest":88,"reason":"waiting beside objective 'Princess' (entry 330): it is not the bot's to fight yet (tapped, or in another fight)","detail":"14 yd away"}
+2026-12-03 22:37:49|Lumnine|Guide.step.diag|{"step":47,"kind":"reason","action":"kill","quest":88,"reason":"walking to objective 'Princess' (entry 330) the target layer has not engaged (grab_and_go)","detail":"15 yd away"}
+2026-12-03 22:37:50|Lumnine|Guide.step.diag|{"step":47,"kind":"reason","action":"kill","quest":88,"reason":"waiting beside objective 'Princess' (entry 330): it is not the bot's to fight yet (tapped, or in another fight)","detail":"13 yd away"}
+2026-12-03 22:37:50|Lumnine|Guide.step.diag|{"step":47,"kind":"reason","action":"kill","quest":88,"reason":"bound group: walking to hunt point 2/2 (spawns)","detail":""}
+2026-12-03 22:37:53|Lumnine|Guide.step.bound|{"step":47,"kind":"hunt_point","quest":88,"point":1,"points":2,"source":"guide","x":-9900.0595703125,"y":390.0429992675781,"z":35.308319091796875}
+2026-12-03 22:37:53|Lumnine|Guide.step.diag|{"step":47,"kind":"reason","action":"kill","quest":88,"reason":"bound group: walking to hunt point 1/2 (guide)","detail":""}
+2026-12-03 22:37:58|Lumnine|Guide.step.bound|{"step":47,"kind":"hunt_all_empty","quest":88,"points":2}
+2026-12-03 22:37:58|Lumnine|Guide.step.bound|{"step":47,"kind":"wait_respawn","action":"kill","quest":88,"entry":330,"respawn_s":120,"budget_ms":240000}
+2026-12-03 22:37:58|Lumnine|Guide.step.diag|{"step":47,"kind":"reason","action":"kill","quest":88,"reason":"no creature 330 within 120 yd for quest 88; walking to the guide point","detail":""}
+2026-12-03 22:37:58|Lumnine|Guide.step.diag|{"step":47,"kind":"reason","action":"kill","quest":88,"reason":"no creature 330 within 120 yd of the guide point for quest 88; walking to the nearest spawn of 330","detail":"45 yd away"}
+2026-12-03 22:37:59|Lumnine|Guide.step.diag|{"step":47,"kind":"reason","action":"kill","quest":88,"reason":"no creature 330 within 120 yd for quest 88; waiting at the nearest spawn of 330 to the guide point","detail":"43 yd away"}
+2026-12-03 22:39:53|Lumnine|Guide.step.diag|{"step":47,"kind":"reason","action":"kill","quest":88,"reason":"waiting beside objective 'Princess' (entry 330): it is not the bot's to fight yet (tapped, or in another fight)","detail":"0 yd away"}
+2026-12-03 22:39:53|Lumnine|Guide.step.diag|{"step":47,"kind":"reason","action":"kill","quest":88,"reason":"'Princess' (entry 330) is not a kill objective of quest 88","detail":""}
+2026-12-03 22:39:53|Lumnine|Combat.rotation.engage|{"entry":330,"guid":"Creature-0-1-0-0-330-00000012CF","name":"Princess","started_by":"bot","distance":0,"bot_hp":96.36752319335938,"target_hp":95.9237289428711}
+2026-12-03 22:40:17|Lumnine|Combat.rotation.fight_end|{"ms":24235,"kills":1,"result":"won","hp_from":96.36752319335938,"hp_to":64.1025619506836,"entry":330}
+2026-12-03 22:40:18|Lumnine|Guide.step.diag|{"step":47,"kind":"reason","action":"kill","quest":88,"reason":"resting before the next fight","detail":"health 64.1%, mana 98.7%, until ready_for_combat, out of combat"}
+2026-12-03 22:40:18|Lumnine|Guide.step.bound|{"step":47,"kind":"complete","guide":"Leveling Guides\\Classic (1-70)\\Eastern Kingdoms\\Elwynn Forest (1-70)","quest":88,"objective":1,"action":"kill","group_first":47,"group_end":47}
+2026-12-03 22:40:18|Lumnine|Guide.step.done|{"guide":"Leveling Guides\\Classic (1-70)\\Eastern Kingdoms\\Elwynn Forest (1-70)","step":47,"zygor_step":22,"ms":161098}
+2026-12-03 22:40:40|Lumnine|Guide.step.diag|{"step":50,"kind":"cursor","steps":158,"action":"turnin","quest":88,"npc":0,"target":"guide point (-9895, 332) is 1 yd away"}
+2026-12-03 22:40:40|Lumnine|Guide.quest.turned_in|{"step":50,"quest":88,"quest_level":7,"to":"npc","entry":244,"xp":1000,"reward_item":1182}
+2026-12-03 22:40:40|Lumnine|Guide.step.done|{"guide":"Leveling Guides\\Classic (1-70)\\Eastern Kingdoms\\Elwynn Forest (1-70)","step":50,"zygor_step":23,"ms":1}
+2026-12-03 22:43:01|Lumnine|Guide.step.bound|{"step":47,"kind":"complete","guide":"Leveling Guides\\Classic (1-70)\\Eastern Kingdoms\\Elwynn Forest (1-70)","quest":88,"objective":1,"action":"kill","group_first":47,"group_end":47}
+2026-12-03 22:45:23|Lumeleven|Guide.step.bound|{"step":47,"kind":"complete","guide":"Leveling Guides\\Classic (1-70)\\Eastern Kingdoms\\Elwynn Forest (1-70)","quest":88,"objective":1,"action":"kill","group_first":47,"group_end":47}
+2026-12-03 22:45:24|Lumeleven|Guide.step.diag|{"step":47,"kind":"cursor","steps":158,"action":"kill","quest":88,"npc":330,"target":"guide point (-9900, 390) is 1124 yd away"}
+2026-12-03 22:45:41|Lumeleven|Guide.step.diag|{"step":47,"kind":"reason","action":"kill","quest":88,"reason":"walking to objective 'Princess' (entry 330) the target layer has not engaged (travelling)","detail":"39 yd away"}
+2026-12-03 22:45:41|Lumeleven|Guide.step.diag|{"step":47,"kind":"reason","action":"kill","quest":88,"reason":"walking to objective 'Princess' (entry 330) the target layer has not engaged (grab_and_go)","detail":"37 yd away"}
+2026-12-03 22:45:45|Lumeleven|Guide.step.diag|{"step":47,"kind":"reason","action":"kill","quest":88,"reason":"waiting beside objective 'Princess' (entry 330): it is not the bot's to fight yet (tapped, or in another fight)","detail":"14 yd away"}
+2026-12-03 22:45:50|Lumeleven|Guide.step.diag|{"step":47,"kind":"reason","action":"kill","quest":88,"reason":"bound group: walking to hunt point 1/2 (guide)","detail":""}
+2026-12-03 22:45:53|Lumeleven|Guide.step.bound|{"step":47,"kind":"hunt_point","quest":88,"point":2,"points":2,"source":"spawns","x":-9946.830078125,"y":408.50299072265625,"z":34.891998291015625}
+2026-12-03 22:45:53|Lumeleven|Guide.step.diag|{"step":47,"kind":"reason","action":"kill","quest":88,"reason":"bound group: walking to hunt point 2/2 (spawns)","detail":""}
+2026-12-03 22:45:58|Lumeleven|Guide.step.bound|{"step":47,"kind":"hunt_all_empty","quest":88,"points":2}
+2026-12-03 22:45:58|Lumeleven|Guide.step.bound|{"step":47,"kind":"wait_respawn","action":"kill","quest":88,"entry":330,"respawn_s":120,"budget_ms":240000}
+2026-12-03 22:45:58|Lumeleven|Guide.step.diag|{"step":47,"kind":"reason","action":"kill","quest":88,"reason":"no creature 330 within 120 yd for quest 88; walking to the guide point","detail":""}
+2026-12-03 22:46:04|Lumeleven|Guide.step.diag|{"step":47,"kind":"reason","action":"kill","quest":88,"reason":"no creature 330 within 120 yd of the guide point for quest 88; walking to the nearest spawn of 330","detail":"45 yd away"}
+2026-12-03 22:46:04|Lumeleven|Guide.step.diag|{"step":47,"kind":"reason","action":"kill","quest":88,"reason":"no creature 330 within 120 yd for quest 88; waiting at the nearest spawn of 330 to the guide point","detail":"43 yd away"}
+2026-12-03 22:47:43|Lumeleven|Guide.step.diag|{"step":47,"kind":"reason","action":"kill","quest":88,"reason":"waiting beside objective 'Princess' (entry 330): it is not the bot's to fight yet (tapped, or in another fight)","detail":"0 yd away"}
+2026-12-03 22:47:44|Lumeleven|Guide.step.diag|{"step":47,"kind":"reason","action":"kill","quest":88,"reason":"'Princess' (entry 330) is not a kill objective of quest 88","detail":""}
+2026-12-03 22:47:44|Lumeleven|Combat.rotation.engage|{"entry":330,"guid":"Creature-0-1-0-0-330-0000001A8A","name":"Princess","started_by":"bot","distance":0,"bot_hp":96.36752319335938,"target_hp":95.9237289428711}
+2026-12-03 22:48:05|Lumeleven|Combat.rotation.fight_end|{"ms":20763,"kills":1,"result":"won","hp_from":96.36752319335938,"hp_to":79.70085144042969,"entry":330}
+2026-12-03 22:48:15|Lumeleven|Guide.step.bound|{"step":47,"kind":"complete","guide":"Leveling Guides\\Classic (1-70)\\Eastern Kingdoms\\Elwynn Forest (1-70)","quest":88,"objective":1,"action":"kill","group_first":47,"group_end":47}
+2026-12-03 22:48:15|Lumeleven|Guide.step.done|{"guide":"Leveling Guides\\Classic (1-70)\\Eastern Kingdoms\\Elwynn Forest (1-70)","step":47,"zygor_step":22,"ms":170743}
+2026-12-03 22:48:28|Lumeleven|Guide.step.diag|{"step":50,"kind":"cursor","steps":158,"action":"turnin","quest":88,"npc":0,"target":"guide point (-9895, 332) is 0 yd away"}
+2026-12-03 22:48:28|Lumeleven|Guide.quest.turned_in|{"step":50,"quest":88,"quest_level":7,"to":"npc","entry":244,"xp":1000,"reward_item":1182}
+2026-12-03 22:48:28|Lumeleven|Guide.step.done|{"guide":"Leveling Guides\\Classic (1-70)\\Eastern Kingdoms\\Elwynn Forest (1-70)","step":50,"zygor_step":23,"ms":0}
