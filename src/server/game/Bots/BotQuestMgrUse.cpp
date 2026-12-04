@@ -2461,7 +2461,10 @@ BotQuestMgr::VehicleEngage BotQuestMgr::EngageFromQuestVehicle(Player* bot, Stat
     bool serves = false;
     for (QuestObjective const& objective : quest->GetObjectives())
     {
-        if (objective.Type != QUEST_OBJECTIVE_MONSTER || bot->IsQuestObjectiveComplete(questId, objective.ID))
+        // An optional objective (Luminous Wings 86806's hidden per-civilian "Distressed rescued N", flags 28) never
+        // holds the quest: the vehicle is not kept on it once the required ones are done.
+        if (objective.Type != QUEST_OBJECTIVE_MONSTER || (objective.Flags & QUEST_OBJECTIVE_FLAG_OPTIONAL)
+            || bot->IsQuestObjectiveComplete(questId, objective.ID))
             continue;
 
         for (uint32 spellId : vehicle->m_spells)
@@ -2501,6 +2504,17 @@ BotQuestMgr::VehicleEngage BotQuestMgr::EngageFromQuestVehicle(Player* bot, Stat
                             nearDist[condition.ConditionValue1] = float(condition.ConditionValue2);
                         }
                     }
+
+            // A helpful spell that is neither aimed nor named by target conditions acts on the vehicle itself (Speed of
+            // Light 1227878 of the Empowered Dragonhawk 240226): it serves no creature objective, and a cast "at" one would
+            // only hold that creature back from the spell that does (Grappling Rope 1227927).
+            bool const selfOnly = spellInfo->IsPositive() && conditionEntries.empty() && nearDist.empty()
+                && !(spellInfo->GetExplicitTargetMask() & (TARGET_FLAG_UNIT_MASK | TARGET_FLAG_DEST_LOCATION));
+            if (selfOnly)
+            {
+                serves = true;      // still the quest's vehicle: held seated as before
+                continue;
+            }
 
             // A launcher (a TARGET_DEST_TRAJ spell: Forsaken Catapult 36283's Launch 68659) is not driven to its target:
             // it throws the rider at one in another area (a ship off the shore), within a throw's reach.
