@@ -51,8 +51,9 @@ INSERT INTO `world_safe_locs`
 (200072, 2912, 3930.01, 1270.85, -261.214874, 2.33797, NULL, 'The Voidspire - Entrance (LoreWalker TDB gameobject 253127)'),
 -- map 2913 March on Quel'Danas - same mine gameobject 253127 (orientation 3.19405)
 (200073, 2913, 10115.4, -4616.84, 30.691328, 3.19405, NULL, 'March on Quel''Danas - Entrance (LoreWalker TDB gameobject 253127)'),
--- map 3004 The Venomous Abyss - RoleplayCore-12.1-ulatek world_safe_locs 9121002
-(200074, 3004, 171.42431, -3.05276, 522.28202, 0, NULL, 'The Venomous Abyss - Entrance (RoleplayCore-12.1-ulatek world_safe_locs 9121002)');
+-- map 3004 The Venomous Abyss - the portal hall floor (navmesh, z 557.83) 35 yd east of LoreWalker TDB gameobject 253127
+-- "Instance Portal" (-80.54, 0.03, 562.26), facing into the raid
+(200074, 3004, -45.0, 0.0, 557.83, 0, NULL, 'The Venomous Abyss - Entrance (in front of LoreWalker TDB gameobject 253127)');
 
 DELETE FROM `areatrigger_teleport` WHERE `ID` IN (3066,3106,3366);
 INSERT INTO `areatrigger_teleport` (`ID`, `PortLocID`, `Name`) VALUES

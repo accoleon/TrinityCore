@@ -9,12 +9,12 @@ DELETE FROM `instance_template` WHERE `map`=3004;
 INSERT INTO `instance_template` (`map`,`parent`,`script`) VALUES
 (3004,0,'instance_the_venomous_abyss');
 
--- Raid finder rows for Heroic 3311 (difficulty 15), Mythic 3312 (16) and Normal 3313 (14), at the entrance 200074.
+-- Raid finder rows for Heroic 3311 (difficulty 15), Mythic 3312 (16) and Normal 3313 (14), at the entrance (world_safe_locs 200074).
 DELETE FROM `lfg_dungeon_template` WHERE `dungeonId` IN (3311,3312,3313);
 INSERT INTO `lfg_dungeon_template` (`dungeonId`,`name`,`position_x`,`position_y`,`position_z`,`orientation`,`requiredItemLevel`,`VerifiedBuild`) VALUES
-(3311,'The Venomous Abyss',171.424,-3.05276,522.282,0,0,0),
-(3312,'The Venomous Abyss',171.424,-3.05276,522.282,0,0,0),
-(3313,'The Venomous Abyss',171.424,-3.05276,522.282,0,0,0);
+(3311,'The Venomous Abyss',-45.0,0.0,557.83,0,0,0),
+(3312,'The Venomous Abyss',-45.0,0.0,557.83,0,0,0),
+(3313,'The Venomous Abyss',-45.0,0.0,557.83,0,0,0);
 
 -- Every boss creature runs boss_the_venomous_abyss and is hostile: the templates are DB2-only (faction 35, no sniff).
 UPDATE `creature_template` SET `ScriptName`='boss_the_venomous_abyss', `faction`=16 WHERE `entry` IN (259927,258558,258557,261835,261843,261848,259181,257347,257368,257361,257911,259854,268956);
