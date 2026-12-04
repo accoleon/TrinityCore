@@ -1,0 +1,10 @@
+# 66000 books: Bookbot holds the four saved books (kill credit 189921 x4) or has turned the quest in
+db "SELECT (SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid=r.guid WHERE c.name='Bookbot' AND r.quest=66000) + (SELECT COUNT(*) FROM character_queststatus_objectives o JOIN characters c ON c.guid=o.guid WHERE c.name='Bookbot' AND o.quest=66000 AND o.objective=0 AND o.data=4)" >= 1
+# 66001 egg: pick-up (storage index 2, 191888) credited for the five egg bots
+db "SELECT COUNT(*) FROM characters c WHERE c.name IN ('Eggcarry','Eggtwo','Eggthree','Eggfour','Eggfive') AND (EXISTS (SELECT 1 FROM character_queststatus_objectives o WHERE o.guid=c.guid AND o.quest=66001 AND o.objective=2 AND o.data=1) OR EXISTS (SELECT 1 FROM character_queststatus_rewarded r WHERE r.guid=c.guid AND r.quest=66001))" == 5
+# 66001 egg: carry (storage index 0, 190211) credited for Eggfour and Eggfive (no fight on the way)
+db "SELECT COUNT(*) FROM characters c WHERE c.name IN ('Eggfour','Eggfive') AND (EXISTS (SELECT 1 FROM character_queststatus_objectives o WHERE o.guid=c.guid AND o.quest=66001 AND o.objective=0 AND o.data=1) OR EXISTS (SELECT 1 FROM character_queststatus_rewarded r WHERE r.guid=c.guid AND r.quest=66001))" == 2
+# 70179: Rockbot collected 10 Building Materials and turned it in
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid=r.guid WHERE c.name='Rockbot' AND r.quest=70179" == 1
+# migration applied through the updater
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_04_05_world_i1424_waking_shores_books_egg.sql'" == 1
