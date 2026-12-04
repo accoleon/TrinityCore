@@ -1,0 +1,3 @@
+type .go xyz 171.424 -3.05276 522.282 3004
+key Return
+wait-log 'Venomous|3004' 1 20
