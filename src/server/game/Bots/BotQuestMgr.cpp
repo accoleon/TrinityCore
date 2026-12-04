@@ -201,6 +201,8 @@ namespace
     // A bound `talk` row talks again only once this long has passed without an objective
     // credit (the last talk's scene, escort or follow may still be delivering it).
     constexpr uint32 BOUND_TALK_CREDIT_QUIET_MS = 10000;
+    // Uncredited interactions of one bound talk row before the step fails (about a minute of quiet windows).
+    constexpr uint32 BOUND_TALK_MAX_UNCREDITED = 6;
     // A bound group whose every row found nothing to do holds at a row's point this long
     // before it tries its other rows again.
     constexpr uint32 BOUND_IDLE_RECHECK_MS = 5000;
@@ -245,6 +247,7 @@ namespace
     /// The stop reasons of plain step skips that had no ledger reason of their own.
     char const* const STOP_NO_HANDLER = "no_handler";
     char const* const STOP_TALK_NO_NPC = "talk_no_npc";
+    char const* const STOP_BOUND_TALK_CREDITS_NOTHING = "bound_talk_credits_nothing";
     char const* const STOP_DING_NO_LEVEL = "ding_no_level";
     constexpr uint32 GRIND_BUDGET_MIN_DEFAULT = 30;
     /// How long the grind may find no killable mob (all dead, respawning) before that is the
@@ -2683,7 +2686,7 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
             {
                 state.LastInteractNpcId = step.NpcId;
 
-                if (step.QuestId && CreditTalkToObjective(bot, state, step.QuestId))
+                if (step.QuestId && CreditTalkToObjective(bot, state, step.QuestId, step.NpcId))
                     break;      // walking to the NPC, or credited it
 
                 if (CreditNpcGossipObjective(bot, state, step))
@@ -5161,6 +5164,35 @@ BotQuestMgr::HuntRotation BotQuestMgr::RotateHuntPoints(Player* bot, State& stat
     return HuntRotation::Walking;
 }
 
+namespace
+{
+    /// Why a bound talk row's interaction credits nothing: its own objective and, when the core refuses it as not
+    /// completable, the open objectives it is sequenced behind.
+    std::string DescribeTalkRowRefusal(Player* bot, BotGuideStep const& step)
+    {
+        Quest const* quest = step.QuestId ? sObjectMgr->GetQuestTemplate(step.QuestId) : nullptr;
+        QuestObjective const* own = quest && step.ObjectiveIndex >= 1 ? GetGuideQuestObjective(quest, step.ObjectiveIndex) : nullptr;
+        std::string detail = "talk to " + std::to_string(step.NpcId) + " for quest " + std::to_string(step.QuestId)
+            + " credited nothing";
+        if (!own)
+            return detail + " (the row names no objective of the quest)";
+        detail += "; row objective " + std::to_string(own->ID) + " type " + std::to_string(own->Type) + " object "
+            + std::to_string(own->ObjectID) + " " + std::to_string(bot->GetQuestObjectiveData(*own)) + "/" + std::to_string(own->Amount);
+        if (bot->IsQuestObjectiveCompletable(step.QuestId, own->ID))
+            return detail + ", completable but this interaction is not its credit";
+        detail += ", not completable: open earlier objectives";
+        for (QuestObjective const& objective : quest->GetObjectives())
+        {
+            if (&objective == own)
+                break;
+            if (!(objective.Flags & QUEST_OBJECTIVE_FLAG_OPTIONAL) && !bot->IsQuestObjectiveComplete(step.QuestId, objective.ID))
+                detail += " " + std::to_string(objective.ID) + " (type " + std::to_string(objective.Type) + " object "
+                    + std::to_string(objective.ObjectID) + ")";
+        }
+        return detail;
+    }
+}
+
 void BotQuestMgr::DoBoundTalk(Player* bot, State& state, BotGuideStep const& step)
 {
     uint32 const now = getMSTime();
@@ -5196,9 +5228,37 @@ void BotQuestMgr::DoBoundTalk(Player* bot, State& state, BotGuideStep const& ste
     }
     state.BoundTalkWaitStep = UINT32_MAX;
 
+    // The row's own objective nothing in the world data credits (a client-side mechanic: a skill track window, a dragon
+    // glyph, a trait learned in the client's UI) is credited at the row's point.
+    if (MechanicSkipRowObjective(bot, state, step))
+        return;
+
+    // An interaction that leaves the quest's objective total unchanged is counted; past BOUND_TALK_MAX_UNCREDITED of
+    // them in a row the step fails with the objective that refuses the credit, instead of talking every quiet window.
+    auto const uncreditedTry = [&]() -> bool
+    {
+        int32 const total = GetQuestObjectiveTotal(bot, questId);
+        if (state.BoundTalkTryStep != state.Step || total != state.BoundTalkTryTotal)
+        {
+            state.BoundTalkTryStep = state.Step;
+            state.BoundTalkTryTotal = total;
+            state.BoundTalkTries = 0;
+        }
+        if (++state.BoundTalkTries <= BOUND_TALK_MAX_UNCREDITED)
+            return false;
+        std::string const detail = DescribeTalkRowRefusal(bot, step);
+        GuideEv("quest", "given_up", bot, state).UInt("quest", questId).Str("reason", STOP_BOUND_TALK_CREDITS_NOTHING)
+            .Str("then", "fail_step").UInt("entry", step.NpcId).UInt("tries", state.BoundTalkTries - 1).Str("detail", detail).Emit();
+        state.BoundTalkTryStep = UINT32_MAX;
+        FailStep(bot, state, questId, STOP_BOUND_TALK_CREDITS_NOTHING, detail);
+        return true;
+    };
+
     // A talk that credited nothing is not repeated at once; the quiet window lets it be tried again.
     if (state.ObjectiveCreditStalled && state.BoundTalkStallMs && getMSTimeDiff(state.BoundTalkStallMs, now) >= BOUND_TALK_CREDIT_QUIET_MS)
     {
+        if (uncreditedTry())
+            return;
         state.ObjectiveCreditStalled = false;
         state.BoundTalkStallMs = 0;
     }
@@ -5208,7 +5268,7 @@ void BotQuestMgr::DoBoundTalk(Player* bot, State& state, BotGuideStep const& ste
         state.LastInteractNpcId = step.NpcId;
 
         // A TALKTO objective of the quest: the core's own talk credit.
-        if (questId && CreditTalkToObjective(bot, state, questId))
+        if (questId && CreditTalkToObjective(bot, state, questId, step.NpcId))
             return;
 
         // A MONSTER objective whose creature *is* the talk line's NPC (a rescue/interaction NPC:
@@ -5249,6 +5309,8 @@ void BotQuestMgr::DoBoundTalk(Player* bot, State& state, BotGuideStep const& ste
                     WalkToTarget(bot, state, npc->GetPositionX(), npc->GetPositionY(), npc->GetPositionZ());
                     return;
                 }
+                if (uncreditedTry())
+                    return;
                 InteractEv("talk", bot, state, step.NpcId, npc->GetGUID(), questId, "interacted").Str("kind", "bound_step").Emit();
                 bot->KilledMonsterCredit(step.NpcId, npc->GetGUID());
                 // The quiet window starts here even if the credit lands a tick later.
