@@ -1,0 +1,6 @@
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_04_04_world_i1423_sendrax_chain.sql'" == 1
+db world "SELECT COUNT(*) FROM gameobject WHERE guid=99466423 AND id=377499" == 1
+db world "SELECT COUNT(*) FROM creature WHERE guid IN (99466423,99466424)" == 2
+db world "SELECT COUNT(*) FROM creature_questender WHERE (id=190171 AND quest IN (65998,65999,66000)) OR (id=186795 AND quest=66001) OR (id=194525 AND quest=70179)" == 5
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid=r.guid WHERE c.name='Chainpalb' AND r.quest IN (65998,65999,66000,66001,70179)" == 5
+log Server.log "27 contradicted by the loaded world data" == 1
