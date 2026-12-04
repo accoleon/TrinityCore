@@ -5680,6 +5680,52 @@ void BotQuestMgr::DoKill(Player* bot, State& state, BotGuideStep const& step)
         }
     }
 
+    // A row naming no creature on a quest whose open objective is an ITEM ("Kill Windyfin enemies around this area"
+    // beside "collect 15 Wind-Infused Shell##191546 |q 66106/1"): the creatures are the item's droppers. The row's own
+    // objective is the item when it names one, else the quest's first open item objective. A later row of the same
+    // Zygor step that collects for the quest owns that hunt and its loot, so the step's next row acts; without one
+    // the row hunts the item's drop-source creatures itself and the loot pass picks the item up.
+    if (candidates.empty() && questId && step.NpcEntries().empty())
+    {
+        uint32 dropItemId = 0;
+        Quest const* const quest = sObjectMgr->GetQuestTemplate(questId);
+        QuestObjective const* const own = quest && step.QuestId == questId && step.ObjectiveIndex >= 1
+            ? GetGuideQuestObjective(quest, step.ObjectiveIndex) : nullptr;
+        if (own && own->Type == QUEST_OBJECTIVE_ITEM && bot->GetQuestObjectiveData(*own) < own->Amount)
+            dropItemId = uint32(own->ObjectID);
+        else if (!own || own->Type == QUEST_OBJECTIVE_ITEM)
+            FindIncompleteItemObjective(bot, questId, dropItemId);
+
+        if (dropItemId)
+        {
+            if (state.Route)
+                for (uint32 i = state.Step + 1; i < state.Route->Steps.size() && state.Route->Steps[i].Order == step.Order; ++i)
+                {
+                    BotGuideStep const& row = state.Route->Steps[i];
+                    if (row.Action == BotGuideAction::Collect && row.QuestId == questId)
+                    {
+                        DiagStep(bot, state, "kill row names no creature and quest " + std::to_string(questId)
+                            + " has no open kill objective; its item " + std::to_string(dropItemId)
+                            + " is the step's collect row's to hunt; the step's next row acts");
+                        ForgetObjectiveRow(state);
+                        Advance(bot, state);
+                        return;
+                    }
+                }
+
+            std::vector<uint32> sources = GetItemSourceCreatures(dropItemId);
+            std::stable_sort(sources.begin(), sources.end(), [](uint32 left, uint32 right)
+            {
+                return GetPhasedSpawnInfo("creature", left).Spawns > GetPhasedSpawnInfo("creature", right).Spawns;
+            });
+            candidates = std::move(sources);
+            if (!candidates.empty())
+                DiagStep(bot, state, "kill row names no creature and quest " + std::to_string(questId)
+                    + " has no open kill objective; hunting the " + std::to_string(candidates.size())
+                    + " drop-source creature(s) of its item " + std::to_string(dropItemId));
+        }
+    }
+
     if (candidates.empty() && step.Bound && questId)
     {
         // A bound kill row whose credit no spawned creature's death gives (79202's 'Earthen in Combat', credited by a
