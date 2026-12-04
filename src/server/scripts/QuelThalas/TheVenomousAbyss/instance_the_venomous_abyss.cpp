@@ -18,10 +18,15 @@
 #include "GameTime.h"
 #include "InstanceScript.h"
 #include "Log.h"
+#include "Creature.h"
+#include "CreatureAI.h"
 #include "Map.h"
+#include "TemporarySummon.h"
 #include "ScriptMgr.h"
 #include "the_venomous_abyss.h"
 #include <array>
+#include <cmath>
+#include <vector>
 
 static constexpr ObjectData creatureData[] =
 {
@@ -79,7 +84,60 @@ public:
 
             TC_LOG_INFO("scripts.venomous_abyss", "The Venomous Abyss: encounter {} (DungeonEncounter {}) {} -> {}",
                 id, id < EncounterCount ? encounters[id].DungeonEncounterId[0] : 0, GetBossStateName(previous), GetBossStateName(state));
+
+            if (id == DATA_LOST_EXPLORERS)
+            {
+                if (state == IN_PROGRESS)
+                    PlaceExplorersAdds();
+                else
+                    RemoveExplorersAdds();
+            }
             return true;
+        }
+
+        // The Lost Explorers: Mor'zahi watches from the far side of the camp, Hoji prowls beside it and seven Creepy
+        // Statues ring the camp. They are placed when the explorers are pulled and leave when the encounter ends.
+        void PlaceExplorersAdds()
+        {
+            RemoveExplorersAdds();
+            Creature* reference = GetCreature(DATA_CREATURE_GEBBO);
+            if (!reference)
+                return;
+
+            Position const center(699.0f, 460.0f, 451.684f);
+            auto place = [&](uint32 entry, float x, float y)
+            {
+                float z = center.GetPositionZ();
+                reference->UpdateAllowedPositionZ(x, y, z);
+                Position const pos(x, y, z, std::atan2(center.GetPositionY() - y, center.GetPositionX() - x));
+                if (TempSummon* add = instance->SummonCreature(entry, pos))
+                {
+                    _explorersAdds.push_back(add->GetGUID());
+                    if (add->AI())
+                        add->AI()->DoAction(ACTION_ENCOUNTER_START);
+                }
+            };
+
+            place(NPC_MORZAHI, center.GetPositionX() + 16.0f, center.GetPositionY());
+            place(NPC_HOJI, center.GetPositionX() + 12.0f, center.GetPositionY() - 12.0f);
+            for (uint32 i = 0; i < 7; ++i)
+            {
+                float const angle = float(i) * 2.0f * float(M_PI) / 7.0f;
+                place(NPC_CREEPY_STATUE, center.GetPositionX() + 24.0f * std::cos(angle), center.GetPositionY() + 24.0f * std::sin(angle));
+            }
+            TC_LOG_INFO("scripts.venomous_abyss", "The Venomous Abyss: [3497 t=0.0s] The Lost Explorers: {} encounter adds placed (Mor'zahi, Hoji, Creepy Statue x7)",
+                _explorersAdds.size());
+        }
+
+        void RemoveExplorersAdds()
+        {
+            if (_explorersAdds.empty())
+                return;
+            for (ObjectGuid const& guid : _explorersAdds)
+                if (Creature* add = instance->GetCreature(guid))
+                    add->DespawnOrUnsummon();
+            TC_LOG_INFO("scripts.venomous_abyss", "The Venomous Abyss: The Lost Explorers: {} encounter adds despawned", _explorersAdds.size());
+            _explorersAdds.clear();
         }
 
         uint32 GetData(uint32 type) const override
@@ -94,6 +152,7 @@ public:
 
     private:
         std::array<uint32, EncounterCount> _encounterStart = { };
+        std::vector<ObjectGuid> _explorersAdds;
     };
 
     InstanceScript* GetInstanceScript(InstanceMap* map) const override

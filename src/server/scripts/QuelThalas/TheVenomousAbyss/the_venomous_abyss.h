@@ -74,7 +74,28 @@ enum TheVenomousAbyssCreatureIds
 
     NPC_RESTLESS_AMANI     = 261509, // Nek'zali: summoned by 1290322
     NPC_ECHO_OF_JAWAE      = 263050, // Nek'zali: summoned by 1289902
-    NPC_VENOM_COAGULATION  = 260766  // Entombed Sentinels: Venom Coagulation 1284251
+    NPC_VENOM_COAGULATION  = 260766, // Entombed Sentinels: Venom Coagulation 1284251
+
+    // The Lost Explorers: Mor'zahi, Hoji and the Creepy Statues are placed by the encounter at the pull; the Bouncy
+    // Mushrooms (Mushroom Toss 1292147) and the Useless Junk (Throw Junk 1291935, 1306127) land where Trader Gebbo throws.
+    NPC_MORZAHI            = 261584,
+    NPC_HOJI               = 262030,
+    NPC_CREEPY_STATUE      = 264706,
+    NPC_BOUNCY_MUSHROOM    = 268045,
+    NPC_USELESS_JUNK       = 270001,
+    NPC_USELESS_JUNK_FISH  = 270069,
+
+    // Vashnik the Malignant: the venom Imbibe draws from the Fountains of Ula'tek.
+    NPC_CLOTTING_VENOM     = 259408,
+    NPC_CLOTTING_VENOM_LARGE = 261679,
+    NPC_BURNING_VENOM      = 260905
+};
+
+// InstanceScript actions sent to the encounter adds the instance places.
+enum TheVenomousAbyssActions : int32
+{
+    ACTION_ENCOUNTER_START = 1,
+    ACTION_EMPOWER         = 2
 };
 
 // A boss creature, its slot and the encounter it belongs to: an encounter with several creatures completes when all die.
