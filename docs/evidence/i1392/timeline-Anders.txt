@@ -1,0 +1,56 @@
+# tools/telemetry/telemetry slice-i1392 timeline Anders --since '2026-12-03 19:44:00' (Guide step/quest/ride/click/cast/cursor rows, steps 44-56; Spiraling Light 1224774 casts and Void Invaders 2..15 omitted)
+12-03 19:44:03.684 Guide.cursor.skipped {"now_at": 77}
+12-03 19:44:04.422 Guide.cursor.staged {"step": 45}
+12-03 19:44:04.423 Guide.cursor.skipped {"now_at": 48}
+12-03 19:44:04.423 Guide.step.open {"step": 48, "action": "accept", "objective": -1, "from_step": 77}
+12-03 19:44:04.931 Guide.quest.accepted {"step": 48, "quest": 86806, "from": "npc", "entry": 236961}
+12-03 19:44:04.931 Guide.step.done {"step": 48, "ms": 509}
+12-03 19:44:05.184 Guide.step.open {"step": 49, "action": "talk", "objective": 1, "from_step": 48}
+12-03 19:44:05.212 Guide.interact.ride {"step": 49, "quest": 86806, "result": "picked", "entry": 237221}
+12-03 19:44:07.456 Guide.interact.click {"step": 49, "quest": 86806, "result": "spell_click_ride", "entry": 237221, "spell": 1224696, "kind": "ride"}
+12-03 19:44:07.457 Guide.interact.click {"step": 49, "quest": 86806, "result": "ride_click", "entry": 237221, "spell": 1224696, "kind": "ride", "outcome": "cast handled (bot dismounted first), aura 1224696 absent, bot vehicle none, no vehicle kit"}
+12-03 19:44:07.707 Guide.quest.objective {"step": 49, "quest": 86806, "objective": 459266, "from": 0, "to": 1}
+12-03 19:44:07.707 Guide.interact.ride {"step": 49, "quest": 86806, "result": "seated", "entry": 240226, "seat": 0, "bot_controls": true}
+12-03 19:44:07.707 Guide.interact.ride {"step": 49, "quest": 86806, "result": "leg_done", "entry": 240226, "why": "seated_in_controlled_vehicle"}
+12-03 19:44:07.707 Guide.step.done {"step": 49, "why": "seated_in_controlled_vehicle", "ms": 2524}
+12-03 19:44:07.958 Guide.step.open {"step": 50, "action": "objective", "objective": 3, "from_step": 49}
+12-03 19:44:38.115 Guide.quest.objective {"step": 50, "quest": 86806, "objective": 459267, "from": 0, "to": 1}
+12-03 19:45:03.762 Guide.interact.cast {"step": 50, "quest": 86806, "result": "cast", "entry": 241819, "spell": 1227927, "kind": "vehicle_target"}
+12-03 19:45:04.013 Guide.quest.objective {"step": 50, "quest": 86806, "objective": 460275, "from": 0, "to": 1}
+12-03 19:45:04.013 Guide.quest.objective {"step": 50, "quest": 86806, "objective": 460264, "from": 0, "to": 1}
+12-03 19:45:06.780 Guide.interact.cast {"step": 50, "quest": 86806, "result": "cast", "entry": 241790, "spell": 1227927, "kind": "vehicle_target"}
+12-03 19:45:07.030 Guide.quest.objective {"step": 50, "quest": 86806, "objective": 460275, "from": 1, "to": 2}
+12-03 19:45:07.030 Guide.quest.objective {"step": 50, "quest": 86806, "objective": 460261, "from": 0, "to": 1}
+12-03 19:45:12.311 Guide.interact.cast {"step": 50, "quest": 86806, "result": "cast", "entry": 241818, "spell": 1227927, "kind": "vehicle_target"}
+12-03 19:45:12.564 Guide.quest.objective {"step": 50, "quest": 86806, "objective": 460275, "from": 2, "to": 3}
+12-03 19:45:12.564 Guide.quest.objective {"step": 50, "quest": 86806, "objective": 460263, "from": 0, "to": 1}
+12-03 19:45:12.564 Guide.step.done {"step": 50, "ms": 64606}
+12-03 19:45:12.564 Guide.cursor.skipped {"now_at": 51}
+12-03 19:45:12.564 Guide.step.open {"step": 51, "action": "kill", "objective": 2, "from_step": 50}
+12-03 19:45:15.720 Guide.interact.cast {"step": 51, "quest": 86806, "result": "cast", "entry": 241817, "spell": 1227927, "kind": "vehicle_target"}
+12-03 19:45:15.971 Guide.quest.objective {"step": 51, "quest": 86806, "objective": 460262, "from": 0, "to": 1}
+12-03 19:45:18.739 Guide.interact.cast {"step": 51, "quest": 86806, "result": "cast", "entry": 241810, "spell": 1227927, "kind": "vehicle_target"}
+12-03 19:45:18.990 Guide.quest.objective {"step": 51, "quest": 86806, "objective": 460257, "from": 0, "to": 1}
+12-03 19:45:26.283 Guide.quest.objective {"step": 51, "quest": 86806, "objective": 459267, "from": 15, "to": 16}
+12-03 19:45:26.283 Guide.step.bound {"step": 51, "action": "kill", "quest": 86806, "objective": 2, "kind": "complete"}
+12-03 19:45:26.283 Guide.step.done {"step": 51, "ms": 13720}
+12-03 19:45:26.283 Guide.cursor.skipped {"now_at": 52}
+12-03 19:45:26.283 Guide.step.open {"step": 52, "action": "objective", "objective": -1, "from_step": 51}
+12-03 19:46:31.883 Guide.quest.objective {"step": 52, "quest": 86806, "objective": 469203, "from": 0, "to": 1}
+12-03 19:46:31.883 Guide.quest.objectives_done {"step": 52, "quest": 86806}
+12-03 19:46:33.394 Guide.interact.ride {"step": 52, "quest": 0, "result": "left", "entry": 240226, "why": "arrived_at_point"}
+12-03 19:46:34.650 Guide.step.done {"step": 52, "ms": 68366}
+12-03 19:46:34.650 Guide.cursor.skipped {"now_at": 53}
+12-03 19:46:34.650 Guide.step.open {"step": 53, "action": "talk", "objective": -1, "from_step": 52}
+12-03 19:46:34.681 Guide.step.done {"step": 53, "ms": 31}
+12-03 19:46:34.902 Guide.step.open {"step": 54, "action": "turnin", "objective": -1, "from_step": 53}
+12-03 19:46:35.657 Guide.quest.turned_in {"step": 54, "quest": 86806, "to": "npc", "entry": 236961}
+12-03 19:46:35.657 Guide.step.done {"step": 54, "ms": 755}
+12-03 19:46:35.908 Guide.step.open {"step": 55, "action": "talk", "objective": -1, "from_step": 54}
+12-03 19:46:35.939 Guide.step.done {"step": 55, "ms": 31}
+12-03 19:46:36.159 Guide.step.open {"step": 56, "action": "accept", "objective": -1, "from_step": 55}
+12-03 19:46:36.191 Guide.quest.accepted {"step": 56, "quest": 86807, "from": "npc", "entry": 243091}
+12-03 19:46:36.191 Guide.step.done {"step": 56, "ms": 32}
+12-03 19:47:06.607 Guide.cursor.skipped {"now_at": 58}
+12-03 19:47:07.111 Guide.cursor.skipped {"now_at": 75}
+12-03 19:47:29.989 Guide.cursor.skipped {"now_at": 77}
