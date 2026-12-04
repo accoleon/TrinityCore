@@ -1,0 +1,3 @@
+# Luminous Wings 86806 rewarded and The Gate 86807 taken for the three bots run from staging on the fixed binary
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid=r.guid WHERE r.quest=86806 AND c.name IN ('Anders','Argyll','Gunnar')" == 3
+db "SELECT (SELECT COUNT(*) FROM character_queststatus q JOIN characters c ON c.guid=q.guid WHERE q.quest=86807 AND c.name IN ('Anders','Argyll','Gunnar')) + (SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid=r.guid WHERE r.quest=86807 AND c.name IN ('Anders','Argyll','Gunnar'))" == 3
