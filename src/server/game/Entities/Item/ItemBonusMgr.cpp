@@ -339,6 +339,24 @@ void ApplyBonusTreeHelper(ItemTemplate const* itemTemplate, uint32 itemBonusTree
         else if (bonusTreeNode->ChildItemBonusListGroupID)
         {
             int32 resolvedSequenceLevel = sequenceLevel;
+            if (params.MythicPlusKeystoneLevel)
+            {
+                // the upgrade track rank of the Midnight Season 2 end-of-run loot (ItemBonusTreeNode of tree 5935, contexts
+                // MythicPlus_End_of_Run and MythicPlus_End_of_Run_Time_Chest); the points mod sets name server-side curves the
+                // client data does not hold
+                int32 keystoneLevel = *params.MythicPlusKeystoneLevel;
+                switch (bonusTreeNode->IblGroupPointsModSetID)
+                {
+                    case 4426: // Champion track, keystone levels 2-5: +2/+3 rank 2, +4 rank 3, +5 rank 4
+                        resolvedSequenceLevel = keystoneLevel <= 3 ? 2 : (keystoneLevel == 4 ? 3 : 4);
+                        break;
+                    case 4427: // Hero track, keystone level 6 and higher: +6/+7 rank 1, +8/+9 rank 2, +10 and higher rank 3
+                        resolvedSequenceLevel = keystoneLevel <= 7 ? 1 : (keystoneLevel <= 9 ? 2 : 3);
+                        break;
+                    default:
+                        break;
+                }
+            }
             switch (originalItemBonusTreeId)
             {
                 case 4001:
