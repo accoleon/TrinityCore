@@ -153,6 +153,9 @@ namespace
                 if (!guideObjective)
                     return BotCondValue::Unknown;
                 QuestObjective const& obj = *guideObjective;
+                // A flag objective (an areatrigger, a criteria tree) is 1 remaining until the core counts it complete.
+                if (obj.IsStoringFlag())
+                    return Compare(bot->IsQuestObjectiveComplete(a1, obj.ID) ? 0 : 1, c.Op, true, c.Arg3);
                 if (!obj.IsStoringValue())
                     return BotCondValue::Unknown;
                 int32 const remaining = std::max<int32>(0, obj.Amount - bot->GetQuestObjectiveData(obj));
