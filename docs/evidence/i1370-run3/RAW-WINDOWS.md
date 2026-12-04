@@ -16,3 +16,5 @@ is archived outside the tree under stacks/evidence-archive-2026-12-03/docs/evide
 | server-mythicplus-lines.log | 0103f6da28e2f688130794e5bd2d80be | every Mythic+, CMSG_START/RESET_CHALLENGE_MODE and WTH reply line of the fix boot (first 5000) |
 | plus12-keystone-frame-122pct.png | 7344b4023d3089c2b225481d32890048 | supporting: the client's keystone frame at +12 shows +122% health / +122% damage |
 | plus12-die-no-death.png | d9d4e7d5dac7c0292bcd9f385c6854e7 | supporting: `.cheat status` Godmode OFF, `.die` on self, the character stays at full health |
+
+run-plus12.test was trimmed after the archived pass: its death step moved to death-plus12.test, which did not pass.

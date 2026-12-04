@@ -19,7 +19,3 @@ assert-log 'Challenger.s Might on Mchimba the Embalmer .*boss 1: keystone \+12 .
 # a creature spawned after the run started (Fortified non-boss)
 type .npc add temp 135231
 assert-log 'Challenger.s Might on Ghostly Brute .*boss 0: keystone \+12 .*health \+167% damage \+189%' >= 1
-# a real death: god mode off at a pack of Animated Guardians; the +12 run carries Xal'atath's Guile (147), so 15 s
-type .cheat god off
-type .go creature 7001057
-wait-log 'Rayna died in keystone 249 \+12 .*death count 1, penalty 15 s' 1 120
