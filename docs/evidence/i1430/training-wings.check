@@ -1,0 +1,6 @@
+db world "SELECT npcflag & 16777216 FROM creature_template WHERE entry = 193979" == 16777216
+db world "SELECT COUNT(*) FROM npc_spellclick_spells WHERE npc_entry = 193979 AND spell_id = 382680" == 1
+db world "SELECT COUNT(*) FROM conditions WHERE SourceTypeOrReferenceId = 18 AND SourceGroup = 193979 AND SourceEntry = 382680" == 2
+db world "SELECT COUNT(*) FROM creature_template WHERE entry = 186771 AND VehicleId > 0" == 1
+db "SELECT COUNT(*) FROM character_queststatus_objectives qo JOIN characters c ON c.guid = qo.guid WHERE c.name = 'Whelppal' AND qo.quest = 70061 AND qo.objective = 0 AND qo.data = 1" == 1
+db "SELECT COUNT(*) FROM character_queststatus_objectives qo JOIN characters c ON c.guid = qo.guid WHERE c.name = 'Whelppal' AND qo.quest = 70061 AND qo.objective = 1 AND qo.data > 0" == 1
