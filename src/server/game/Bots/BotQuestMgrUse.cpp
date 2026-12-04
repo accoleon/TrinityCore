@@ -2376,6 +2376,17 @@ namespace
         return false;
     }
 
+    /// How far from its target a vehicle casts a spell that hits an area around or in front of it. A self aura that
+    /// triggers a harmful cone (Call of Life 383133: 383135 every 250 ms for 3 s) is cast from half the cone's reach,
+    /// where the target stays in it while both move: cast from the edge (34 yd of 35), it hit the Relentless Gust 194159
+    /// and the Pupstingers 194142 almost never and held the whelp there.
+    float SelfAreaCastReach(SpellInfo const* spellInfo, float selfReach, bool harmfulArea)
+    {
+        if (harmfulArea && spellInfo->IsPositive())
+            return std::max(2.0f, selfReach / 2.0f);
+        return std::max(2.0f, selfReach - 2.0f);
+    }
+
     /// A cone spell hits what is in front of the vehicle: one that does not face \a target is turned to it first (the
     /// cast waits for the next tick). True when the vehicle was turned. A target almost straight above or below the
     /// vehicle has no stable bearing (the whelp flipped between north and south over a Weedling 1 yd off its axis and
@@ -2468,7 +2479,8 @@ bool BotQuestMgr::CastVehicleSpellAtAttackers(Player* bot, State& state, uint32 
 
         bool const traj = HasTrajDestEffect(spellInfo);
         bool const aimed = traj || (spellInfo->GetExplicitTargetMask() & (TARGET_FLAG_UNIT_MASK | TARGET_FLAG_DEST_LOCATION)) != 0;
-        float const castReach = !aimed && selfReach > 0.0f ? std::max(2.0f, selfReach - 2.0f) : std::max(spellInfo->GetMaxRange(false), 50.0f);
+        float const castReach = !aimed && selfReach > 0.0f ? SelfAreaCastReach(spellInfo, selfReach, harmfulArea)
+                                                           : std::max(spellInfo->GetMaxRange(false), 50.0f);
         // An area spell (Throw Torch: TARGET_UNIT_DEST_AREA_ENTRY, 5 yd) hits every listed creature around its point: the
         // attacker whose area covers the most attackers is aimed at, the nearest of those first.
         float areaRadius = 0.0f;
@@ -2632,7 +2644,7 @@ BotQuestMgr::VehicleEngage BotQuestMgr::EngageFromQuestVehicle(Player* bot, Stat
             // A spell that is not aimed and hits an area around the vehicle (Grappling Rope 1227927: TARGET_DEST_CASTER
             // then TARGET_UNIT_DEST_AREA_ENTRY, 40 yd) reaches only that far, whatever its range: cast from farther, it hits nothing.
             if (!aimed && !launch && selfReach > 0.0f)
-                castReach = std::min(castReach, std::max(2.0f, selfReach - 2.0f));
+                castReach = std::min(castReach, SelfAreaCastReach(spellInfo, selfReach, harmfulArea));
             // Driving: the nearest target in the vehicle's area within the creature search range
             // (the vehicle's script may despawn it outside the area it was given in).
             float const searchReach = drive && !launch ? std::max(castReach, BOT_CREATURE_SEARCH_RANGE) : castReach;
