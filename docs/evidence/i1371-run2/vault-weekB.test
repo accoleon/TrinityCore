@@ -1,0 +1,23 @@
+# Week B (a separate generation after the week A claim): two Mythic kills of final-tier bosses (Ula'tek, The Coiled
+# Altar; DungeonEncounter Unknown1115 = 4) unlock raid slot 62 at Mythic rank 4; the Nebulous Voidcore Concession is
+# claimed instead of the item and the currency count read back.
+key Escape
+expect 'eval if GameMenuFrame:IsShown() then HideUIPanel(GameMenuFrame) end C_WeeklyRewards.CloseInteraction() if WeeklyRewardsFrame then HideUIPanel(WeeklyRewardsFrame) end return {i=C_PlayerInteractionManager.IsInteractingWithNpcOfType(49)}' 'results[0].i' == false
+console '.vault credit raid 3492 16 Rayna'
+console '.vault credit raid 3429 16 Rayna'
+wait-db "SELECT COUNT(*) FROM character_weekly_reward_progress WHERE guid=8 AND thresholdType=3" == 2 30
+console '.vault reset Rayna'
+wait-db "SELECT COUNT(*) FROM character_weekly_reward_choice WHERE guid=8 AND claimed=0" == 2 30
+assert-log 'WeeklyRewards: Rayna slot 62 \(type 3 .*difficulty 16 level 16 map 3004 encounter 3[0-9]+\): .*raid loot tier 4 track rank item level' == 1
+expect 'eval local c=C_CurrencyInfo.GetCurrencyInfo(3513) VC=c and c.quantity or 0 return {q=VC,n=c and c.name}' '$ok' == 1
+type .go xyz 8558.00 -4747.85 90.0 0 1.89
+expect 'eval return {f=IsFalling()}' 'results[0].f' == false 60
+click 545 345 right
+expect 'eval return {i=C_PlayerInteractionManager.IsInteractingWithNpcOfType(49),c=C_WeeklyRewards.CanClaimRewards()}' 'results[0].c' == true 20
+expect 'eval for _,x in ipairs(C_WeeklyRewards.GetActivities()) do if x.type==5 then local r=x.rewards[1] return {c=x.claimID,t=r and r.type,id=r and r.id,q=r and r.quantity} end end return {}' 'results[0].c' == 33 20
+expect 'eval local a=C_WeeklyRewards.GetActivities(3) local r=a[1].rewards[1] return {c=a[1].claimID,l=a[1].level,il=r and C_Item.GetDetailedItemLevelInfo(C_WeeklyRewards.GetItemHyperlink(r.itemDBID))}' 'results[0].il' > 324 30
+shot vault-weekB
+expect 'eval C_WeeklyRewards.ClaimReward(33) return {ok=true}' 'results[0].ok' == true
+wait-db "SELECT COUNT(*) FROM character_weekly_reward_choice WHERE guid=8 AND thresholdId=33 AND claimed=1" == 1 30
+assert-log 'CMSG_CLAIM_WEEKLY_REWARD from Rayna: threshold 33, result 0' == 1
+expect 'eval local c=C_CurrencyInfo.GetCurrencyInfo(3513) return {q=c.quantity,d=c.quantity-VC}' 'results[0].d' == 1 20
