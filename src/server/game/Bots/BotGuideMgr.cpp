@@ -821,6 +821,19 @@ bool BotGuideMgr::DefectContradictedByLoadedWorld(BotGuideStepDefect const& defe
             || GetQuestStarterItem(defect.QuestId) != 0;
     if (defect.Kind == "no_ender")
         return GetQuestEnder(defect.QuestId) != 0 || GetQuestEnderGameObject(defect.QuestId) != 0;
+    // A giver the world spawns now: a later sql/updates file added its spawn row.
+    if (defect.Kind == "starter_unspawned")
+        return std::ranges::any_of(GetQuestStarters(defect.QuestId), [](uint32 entry) { return BotWorldIndex::Creature(entry).Spawns != 0; })
+            || std::ranges::any_of(GetQuestStarterGameObjects(defect.QuestId), [](uint32 entry) { return BotWorldIndex::GameObject(entry).Spawns != 0; });
+    if (defect.Kind == "ender_unspawned")
+    {
+        for (auto const& [quest, entry] : sObjectMgr->GetCreatureQuestInvolvedRelationReverseBounds(defect.QuestId))
+            if (BotWorldIndex::Creature(entry).Spawns)
+                return true;
+        for (auto const& [quest, entry] : sObjectMgr->GetGOQuestInvolvedRelationReverseBounds(defect.QuestId))
+            if (BotWorldIndex::GameObject(entry).Spawns)
+                return true;
+    }
     return false;
 }
 

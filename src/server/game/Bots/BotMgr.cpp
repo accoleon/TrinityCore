@@ -209,8 +209,10 @@ void BotMgr::Initialize()
     LoadBotConditions();
     BuildAreaTriggerIndex();
     BuildSceneTriggerIndex();
+    // Per-entry spawn/phase/area-trigger facts, read-only afterwards; before the guides, whose dead-step rows
+    // are checked against the spawns the world loaded.
+    BotWorldIndex::Build();
     sBotGuideMgr->Load();
-    BotWorldIndex::Build();   // per-entry spawn/phase/area-trigger facts, read-only afterwards
 
     // The event-summoned bosses a dungeon run's full clear excludes (`world.instance_event_summoned`, a fact about instance maps,
     // so it is loaded once here beside the routes rather than per run.
