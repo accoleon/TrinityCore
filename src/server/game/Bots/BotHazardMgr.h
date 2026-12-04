@@ -582,7 +582,8 @@ namespace BotHazard
     /// The nearest dry spot round a point that lies in a harmful magma/slime liquid (a creature's spawn or a guide point
     /// in a lava pool), for a bot that is to wait there: rings round the point, nearest first, a floor on the point's
     /// level, no hazard liquid there or LIQUID_EXIT_CLEARANCE yd round it, and a complete walk (PATHFIND_NORMAL) from the
-    /// point to the spot, so the spot is on the floor the point's creature stands on. Not Found when the point is dry.
+    /// point to the spot, so the spot is on the floor the point's creature stands on; of a ring's spots, the one nearest the
+    /// bot (the edge on the side it comes from). Not Found when the point is dry.
     LiquidExit FindDryPointNear(Player* bot, float px, float py, float pz);
 
     /// A walk's crossing of harmful liquid: the bot's navmesh path to (x, y, z) (PathGenerator, the bot's filter: a path
