@@ -1,0 +1,5 @@
+db world "SELECT COUNT(*) FROM gameobject WHERE guid IN (99470120,99470121) AND id IN (378433,377026)" == 2
+db world "SELECT COUNT(*) FROM smart_scripts WHERE entryorguid=37843300 AND source_type=9 AND action_type=33 AND action_param1=190234" == 1
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_05_16_world_the_spark_oathstone_fragments.sql'" == 1
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid=r.guid WHERE c.name='Sparkvald' AND r.quest=66354" == 1
+db "SELECT COUNT(*) FROM bot_stopped s JOIN characters c ON c.guid=s.guid WHERE c.name='Sparkvald'" == 0
