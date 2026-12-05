@@ -164,6 +164,8 @@ public:
     bool IsLeaving(Player const* bot) const;
     /// The bot walks an approach lane (BotTargetMgr's `approach` situation): no mount.
     bool IsApproaching(Player const* bot) const;
+    /// The bot's trip flies a hop whose walk is blocked (pending or in the air): the approach lane keeps its mount.
+    bool BlockedWalkFlight(Player const* bot) const;
     /// A `rest ready` window is open (and fresh) - its rule holds the bot until it is
     /// `ready_for_combat`, whatever the rule's entry condition reads by then.
     bool IsReadyRestOpen(Player const* bot) const;
