@@ -15,11 +15,8 @@ INSERT INTO `smart_scripts` (`entryorguid`,`source_type`,`id`,`link`,`Difficulti
 (193807,0,0,0,'',8,0,100,0,372815,0,0,0,0,'',33,193796,0,0,0,0,0,0,NULL,7,0,0,0,0,NULL,0,0,0,0,'Infused Proto-Dragon Egg - On Spellhit Catalog - Quest Credit Camera Credit Infused Egg [DNT] to Invoker'),
 (194200,0,0,0,'',8,0,100,0,372815,0,0,0,0,'',33,193797,0,0,0,0,0,0,NULL,7,0,0,0,0,NULL,0,0,0,0,'Infused Proto-Drake - On Spellhit Catalog - Quest Credit Camera Credit Infused Proto-drake [DNT] to Invoker');
 
-DELETE FROM `conditions` WHERE `SourceTypeOrReferenceId`=13 AND `SourceEntry`=372815;
+DELETE FROM `conditions` WHERE `SourceTypeOrReferenceId`=13 AND `SourceEntry`=372815 AND `ConditionTypeOrReference`=31 AND `ConditionValue2` IN (193807,194200);
 INSERT INTO `conditions` (`SourceTypeOrReferenceId`,`SourceGroup`,`SourceEntry`,`SourceId`,`ElseGroup`,`ConditionTypeOrReference`,`ConditionTarget`,`ConditionValue1`,`ConditionValue2`,`ConditionValue3`,`ConditionStringValue1`,`NegativeCondition`,`ErrorType`,`ErrorTextId`,`ScriptName`,`Comment`) VALUES
-(13,1,372815,0,0,31,0,3,193793,0,'',0,0,0,'','Catalog - target Proto-Dragon Egg'),
-(13,1,372815,0,1,31,0,3,191284,0,'',0,0,0,'','Catalog - target Optimistic Whelp'),
-(13,1,372815,0,2,31,0,3,192716,0,'',0,0,0,'','Catalog - target Hungry Proto-Drake'),
 (13,1,372815,0,3,31,0,3,193807,0,'',0,0,0,'','Catalog - target Infused Proto-Dragon Egg'),
 (13,1,372815,0,4,31,0,3,194200,0,'',0,0,0,'','Catalog - target Infused Proto-Drake');
 
