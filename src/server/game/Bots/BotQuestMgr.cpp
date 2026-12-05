@@ -4905,6 +4905,12 @@ void BotQuestMgr::AdvancePastBoundGroup(Player* bot, State& state)
     uint32 first = 0, end = 0;
     BoundGroupRange(state, state.Step, first, end);
     BotGuideStep const& step = state.Route->Steps[state.Step];
+    // A Zygor line with both `|gossip` and `|q` compiles to a bound row and an unbound twin (same step, action, quest,
+    // objective and npc) that picks the gossip; the gossip is the means to the credit, so the twin passes with the group.
+    std::vector<BotGuideStep> const& rows = state.Route->Steps;
+    while (end < rows.size() && !rows[end].Bound && rows[end].Order == step.Order && rows[end].Action == step.Action
+        && rows[end].QuestId == step.QuestId && rows[end].ObjectiveIndex == step.ObjectiveIndex && rows[end].NpcId == step.NpcId)
+        ++end;
     GuideEv("step", "bound", bot, state).Str("kind", "complete").Str("guide", state.Route->Key).UInt("quest", step.QuestId).Int("objective", step.ObjectiveIndex)
         .Str("action", ActionName(step.Action)).UInt("group_first", first).UInt("group_end", end - 1).Emit();
 
