@@ -20,6 +20,7 @@
 #include "Log.h"
 #include "Map.h"
 #include "MotionMaster.h"
+#include "ObjectAccessor.h"
 #include "Player.h"
 #include "ScriptMgr.h"
 
@@ -49,11 +50,37 @@ struct at_waking_shores_vertical_enhancement_apparatus : AreaTriggerAI
 
     void OnUnitEnter(Unit* unit) override
     {
-        Player* player = unit->ToPlayer();
-        if (!player || player->GetQuestStatus(QUEST_PROFESSIONAL_PROTOGRAPHY) != QUEST_STATUS_INCOMPLETE)
+        if (Player* player = unit->ToPlayer())
+            Launch(player);
+    }
+
+    // A player already standing on the spring when the quest is accepted (or one whose jump was cut short and who fell
+    // back onto it) does not enter again: the players inside are rechecked every half second.
+    void OnUpdate(uint32 diff) override
+    {
+        if (_recheckMs > diff)
+        {
+            _recheckMs -= diff;
+            return;
+        }
+        _recheckMs = RecheckIntervalMs;
+
+        for (ObjectGuid const& guid : at->GetInsideUnits())
+            if (guid.IsPlayer())
+                if (Player* player = ObjectAccessor::GetPlayer(*at, guid))
+                    Launch(player);
+    }
+
+private:
+    static constexpr uint32 RecheckIntervalMs = 500;
+    uint32 _recheckMs = RecheckIntervalMs;
+
+    static void Launch(Player* player)
+    {
+        if (player->GetQuestStatus(QUEST_PROFESSIONAL_PROTOGRAPHY) != QUEST_STATUS_INCOMPLETE)
             return;
 
-        if (player->IsInFlight() || player->GetVehicle() || player->HasUnitState(UNIT_STATE_JUMPING))
+        if (!player->IsAlive() || player->IsInFlight() || player->GetVehicle() || player->HasUnitState(UNIT_STATE_JUMPING))
             return;
 
         Position landing = PillarTopLanding;
