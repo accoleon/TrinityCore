@@ -1,0 +1,5 @@
+db world "SELECT COUNT(*) FROM gameobject WHERE guid=99470027 AND id=375887" == 1
+db world "SELECT COUNT(*) FROM smart_scripts WHERE entryorguid=375887 AND source_type=1 AND action_type=33 AND action_param1=185628" == 1
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid=r.guid WHERE c.name='Cellwarden' AND r.quest=65782" == 1
+db "SELECT COUNT(*) FROM character_queststatus q JOIN characters c ON c.guid=q.guid WHERE c.name='Cellwarden' AND q.quest=65691" == 1
+db "SELECT COUNT(*) FROM bot_stopped s JOIN characters c ON c.guid=s.guid WHERE c.name='Cellwarden'" == 0
