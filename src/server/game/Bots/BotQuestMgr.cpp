@@ -2338,6 +2338,11 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
     if (DrivePossessedUnit(bot, state, step))
         return;
 
+    // A `click` whose use spell holds the bot in a channel it pulls out of by walking away: ahead of the cast gate
+    // below, which would wait the channel out.
+    if (WalkOutOfHeldPull(bot, state, step))
+        return;
+
     // Otherwise a cast or channel in flight must not be disturbed by this
     // controller: a spell with the Movement interrupt flag - the hearthstone the
     // travel executor starts, and the guide's quest-item use - is cancelled the moment the caster starts moving, so the walk below
