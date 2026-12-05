@@ -2981,40 +2981,60 @@ uint16 BotQuestMgr::GetStepTargetLevel(Player* bot, State& state, BotGuideStep c
     if (candidates.empty())
         return 0;
 
-    // The entries a hunt would consider are ordered most-spawned first; the guard
-    // only needs the worst of them, and a bounded prefix keeps the search cheap
-    // on the step's own action tick.
+    // The entries a hunt would consider are ordered most-spawned first; a bounded
+    // prefix keeps the search cheap on the step's own action tick.
     constexpr std::size_t MAX_TARGET_ENTRIES = 8;
     if (candidates.size() > MAX_TARGET_ENTRIES)
         candidates.resize(MAX_TARGET_ENTRIES);
 
-    uint16 worst = 0;
+    // The step is in reach when any attackable creature that credits it is: the hunt
+    // skips the ones above the bot (DropKillTargetsAboveBot), so the lowest level decides.
+    uint16 lowest = 0;
     for (uint32 candidate : candidates)
     {
-        // A spawn the bot can see answers exactly what the core will use for it -
-        // `GetLevelForTarget` is the number damage, aggro and XP read. With no
-        // spawn in sight the same number is computed from the data.
-        uint16 level = 0;
-        if (Creature* spawn = bot->FindNearestCreature(candidate, BOT_CREATURE_SEARCH_RANGE, true))
+        uint16 const level = KillTargetLevelFor(bot, candidate);
+        if (level && (!lowest || level < lowest))
         {
-            // A MONSTER objective on a friendly NPC (58902's "Speak with Highlord
-            // Darion Mograine") is credited by talking to it,
-            // never by a fight, so its level cannot refuse the step.
-            if (!bot->IsValidAttackTarget(spawn))
-                continue;
-            level = uint16(spawn->GetLevelForTarget(bot));
-        }
-        else
-            level = sBotGuideMgr->ResolveTargetLevelFor(bot, candidate);
-
-        if (level > worst)
-        {
-            worst = level;
+            lowest = level;
             entry = candidate;
         }
     }
 
-    return worst;
+    return lowest;
+}
+
+uint16 BotQuestMgr::KillTargetLevelFor(Player* bot, uint32 entry)
+{
+    // A spawn the bot can see answers exactly what the core will use for it -
+    // `GetLevelForTarget` is the number damage, aggro and XP read. With no
+    // spawn in sight the same number is computed from the data.
+    if (Creature* spawn = bot->FindNearestCreature(entry, BOT_CREATURE_SEARCH_RANGE, true))
+    {
+        // A MONSTER objective on a friendly NPC (58902's "Speak with Highlord
+        // Darion Mograine") is credited by talking to it, never by a fight, so
+        // its level does not count.
+        if (!bot->IsValidAttackTarget(spawn))
+            return 0;
+        return uint16(spawn->GetLevelForTarget(bot));
+    }
+    return sBotGuideMgr->ResolveTargetLevelFor(bot, entry);
+}
+
+void BotQuestMgr::DropKillTargetsAboveBot(Player* bot, std::vector<uint32>& entries)
+{
+    int32 const delta = sConfigMgr->GetIntDefault("Bot.Questing.MaxTargetLevelDelta", MAX_TARGET_LEVEL_DELTA);
+    if (delta < 0 || entries.size() < 2)
+        return;
+
+    int32 const limit = int32(bot->GetLevel()) + delta;
+    std::vector<uint32> within;
+    for (uint32 entry : entries)
+        if (int32(KillTargetLevelFor(bot, entry)) <= limit)
+            within.push_back(entry);
+
+    // With none within the delta the step's level guard grinds; the list stays whole.
+    if (!within.empty() && within.size() < entries.size())
+        entries = std::move(within);
 }
 
 bool BotQuestMgr::RefuseTargetAboveBot(Player* bot, State& state, BotGuideStep const& step)
@@ -6225,6 +6245,8 @@ void BotQuestMgr::DoKill(Player* bot, State& state, BotGuideStep const& step)
     std::vector<uint32> candidates = step.NpcEntries();
     if (candidates.empty() && questId)
         candidates = GetQuestKillTargets(bot, questId);
+    // A creature above the bot by more than the level delta is not hunted while one within it credits the same step.
+    DropKillTargetsAboveBot(bot, candidates);
 
     // A quest completed by its own event (QUEST_FLAGS_COMPLETION_EVENT) whose accept
     // spell is still running on the bot: the spell is the event - "survive for 2 minutes"

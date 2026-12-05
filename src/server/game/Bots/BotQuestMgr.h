@@ -2256,8 +2256,9 @@ private:
     /// `state.CurrentQuest`.
     uint32 ResolveStepQuest(State& state, BotGuideStep const& step) const;
 
-    /// The highest level the core would fight a step's *target creatures* at for
-    /// \a bot, and the entry that produced it.
+    /// The lowest level the core would fight a step's attackable *target creatures*
+    /// at for \a bot, and the entry that produced it: the step is out of the bot's
+    /// reach only when every hostile creature that credits it is.
     /// The live spawn's `GetLevelForTarget` when the bot can see one of the
     /// entries, else `BotGuideMgr::ResolveTargetLevelFor`'s band clamp - both are
     /// the level the bot's combat, aggro and XP use, not the unredirected band's
@@ -2266,6 +2267,15 @@ private:
     /// the quest's own kill objectives. 0 = no target, or none resolvable (the
     /// step is then executed exactly as before).
     uint16 GetStepTargetLevel(Player* bot, State& state, BotGuideStep const& step, uint32& entry) const;
+
+    /// The level the core would fight \a entry at for \a bot: the nearest visible
+    /// spawn's `GetLevelForTarget`, else `BotGuideMgr::ResolveTargetLevelFor`.
+    /// 0 when the visible spawn is not a valid attack target, or nothing resolves.
+    static uint16 KillTargetLevelFor(Player* bot, uint32 entry);
+
+    /// Drop from \a entries every creature above the bot by more than
+    /// `Bot.Questing.MaxTargetLevelDelta`, as long as one within it remains.
+    static void DropKillTargetsAboveBot(Player* bot, std::vector<uint32>& entries);
 
     /// Refuse a step whose target is content above the bot
     /// *before* engaging it (`Bot.Questing.MaxTargetLevelDelta`), instead of
