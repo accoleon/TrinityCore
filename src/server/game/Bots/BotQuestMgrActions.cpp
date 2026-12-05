@@ -6784,6 +6784,17 @@ void BotQuestMgr::DoHint(Player* bot, State& state, BotGuideStep const& step)
         && !bot->IsQuestRewarded(step.QuestId) && state.Route)
     {
         state.CurrentQuest = step.QuestId;
+        // A `|notravel` arrival row right after its quest's `|invehicle` leg is where the ride drops a player
+        // (`Fly with Wrathion |outvehicle |goto ... |notravel`): Zygor completes it once the player is out of the
+        // vehicle. A bot that is not seated did not take the ride, so the drop point is not a place to walk to.
+        if (step.NoTravel && !bot->GetVehicle() && state.Step > 0 && state.Step <= state.Route->Steps.size()
+            && state.Route->Steps[state.Step - 1].InVehicle && state.Route->Steps[state.Step - 1].QuestId == step.QuestId)
+        {
+            DiagStep(bot, state, "arrival row is the `|invehicle` leg's drop point and the bot is not seated; advancing");
+            state.EvDoneWhy = "ride_drop_not_seated";
+            Advance(bot, state);
+            return;
+        }
         BotGuideStep const* const walk = step.NoWalk ? WalkRowBefore(*state.Route, state.Step) : nullptr;
         if (!step.NoWalk || walk)
         {
