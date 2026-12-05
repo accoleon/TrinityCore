@@ -3540,8 +3540,43 @@ bool BotQuestMgr::CreditGameObjectObjective(Player* bot, State& state, uint32 qu
             go = nullptr;
     }
 
+    // An Allow Multi-Interact goober's use leaves it active for the user alone (GameObject::SetGoStateFor): the
+    // client stops offering it to that player until its respawn time, so the next use is the nearest spawn
+    // still ready for this bot. With none in reach the step holds rather than re-using a spent one.
+    auto spentForBot = [bot](GameObject const* candidate)
+    {
+        GameObjectTemplate const* info = candidate->GetGOInfo();
+        return info->type == GAMEOBJECT_TYPE_GOOBER && info->goober.AllowMultiInteract
+            && candidate->GetGoStateFor(bot->GetGUID()) != GO_STATE_READY;
+    };
+    if (go && spentForBot(go))
+        go = nullptr;
+
     if (!go)
-        go = bot->FindNearestGameObject(goEntry, BOT_GAMEOBJECT_SEARCH_RANGE, true);
+    {
+        std::list<GameObject*> candidates;
+        bot->GetGameObjectListWithEntryInGrid(candidates, goEntry, BOT_GAMEOBJECT_SEARCH_RANGE);
+        bool anySpent = false;
+        for (GameObject* candidate : candidates)
+        {
+            if (!candidate->isSpawned() || !bot->InSamePhase(candidate))
+                continue;
+            if (spentForBot(candidate))
+            {
+                anySpent = true;
+                continue;
+            }
+            if (!go || bot->GetDistance(candidate) < bot->GetDistance(go))
+                go = candidate;
+        }
+        if (!go && anySpent)
+        {
+            DiagStep(bot, state, "every gameobject " + std::to_string(goEntry) + " within "
+                + std::to_string(uint32(BOT_GAMEOBJECT_SEARCH_RANGE)) + " yd is spent for this bot (quest "
+                + std::to_string(questId) + "), waiting for a respawn");
+            return true;
+        }
+    }
 
     if (!go)
     {
