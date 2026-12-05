@@ -317,6 +317,19 @@ std::vector<Player*> PlayersInCone(Unit const* source, float range, float arc)
     return players;
 }
 
+// The living players within `range` of `source` inside the arc (`arc` radians in all) centred on `bearing`.
+std::vector<Player*> PlayersInBearing(Unit const* source, float bearing, float range, float arc)
+{
+    std::vector<Player*> players;
+    for (Player* player : LivingPlayers(source))
+    {
+        float const delta = std::fabs(Position::NormalizeOrientation(source->GetAbsoluteAngle(player) - bearing));
+        if (source->GetExactDist2d(player) <= range && std::min(delta, 2.0f * float(M_PI) - delta) <= arc / 2.0f)
+            players.push_back(player);
+    }
+    return players;
+}
+
 // A stage change of a boss creature: "[<DungeonEncounter> t=<s>s] <name> (<entry>) stage <from> -> <to>".
 void LogStage(Creature const* boss, uint32 bossId, char const* from, char const* to)
 {
@@ -1803,7 +1816,7 @@ private:
 
 // 257368 - Ithraz, 257361 - Vexhul (DungeonEncounter 3421), Normal abilities. Both twins run a 76 s set from the pull.
 // Vexhul: Caustic Deluge 10 s, Venomous Emergence 41 s (three Spawn of Vexhul), Stir the Depths 58.5 s, Concentrated
-// Spittle on a tank out of melee range. Ithraz: Stone Breaker 27.5 s, 31 s and 34.5 s, Coiling Ichor 50 s, Ravenous Feast
+// Spittle once on a tank out of melee range. Ithraz: Stone Breaker 27.5 s, 31 s and 34.5 s, Coiling Ichor 50 s, Ravenous Feast
 // 71 s. The twins submerge at 162.5 s (Ithraz showers the platform with venom), Vexhul's Vile Flood and Ithraz's
 // Sanguine Storm begin at 168.5 s and the set starts again at 169.5 s.
 struct boss_twin_fangs : public VenomousAbyssBossAI
@@ -1840,7 +1853,7 @@ struct boss_twin_fangs : public VenomousAbyssBossAI
     void Reset() override
     {
         _Reset();
-        _spittleReadyAt = 0;
+        _spittleDone = false;
         _floodTicks = 0;
         _stormImpacts = 0;
         _feastStrikes = 0;
@@ -1959,11 +1972,11 @@ struct boss_twin_fangs : public VenomousAbyssBossAI
                     break;
                 case EVENT_SPITTLE_CHECK:
                 {
-                    // Concentrated Spittle: the current target is out of melee range.
+                    // Concentrated Spittle: the current target is out of melee range, once in the fight.
                     Unit* victim = me->GetVictim();
-                    if (victim && GameTime::GetGameTimeMS() >= _spittleReadyAt && !me->IsWithinMeleeRange(victim))
+                    if (victim && !_spittleDone && !me->IsWithinMeleeRange(victim))
                     {
-                        _spittleReadyAt = GameTime::GetGameTimeMS() + 8000;
+                        _spittleDone = true;
                         Cast(SPELL_CONCENTRATED_SPITTLE, victim, true);
                     }
                     events.Repeat(1s);
@@ -2024,7 +2037,9 @@ struct boss_twin_fangs : public VenomousAbyssBossAI
                     LogStage(me, DATA_TWIN_FANGS, "Submerge", "Stage One");
                     if (IsVexhul())
                     {
-                        Cast(SPELL_VILE_FLOOD, TankTarget(), false);
+                        Unit* floodTarget = TankTarget();
+                        _floodTarget = floodTarget ? floodTarget->GetGUID() : ObjectGuid::Empty;
+                        Cast(SPELL_VILE_FLOOD, floodTarget, false);
                         _floodTicks = 0;
                         _floodHit.clear();
                         events.ScheduleEvent(EVENT_VILE_FLOOD_DAMAGE, 4s);
@@ -2040,7 +2055,13 @@ struct boss_twin_fangs : public VenomousAbyssBossAI
                 case EVENT_VILE_FLOOD_DAMAGE:
                 {
                     // The torrent runs for 14 s in front of Vexhul; each player in it carries the damage over time.
-                    for (Player* player : PlayersInCone(me, 45.0f, float(M_PI) / 3.0f))
+                    if (_floodTicks == 0)
+                    {
+                        Unit* target = ObjectAccessor::GetUnit(*me, _floodTarget);
+                        _floodBearing = target ? me->GetAbsoluteAngle(target) : me->GetOrientation();
+                        me->SetFacingTo(_floodBearing);
+                    }
+                    for (Player* player : PlayersInBearing(me, _floodBearing, 45.0f, float(M_PI) / 3.0f))
                     {
                         CastSpellExtraArgs args(TRIGGERED_FULL_MASK);
                         args.AddSpellMod(SPELLVALUE_DURATION, 1500);
@@ -2072,8 +2093,10 @@ struct boss_twin_fangs : public VenomousAbyssBossAI
     }
 
 private:
-    uint32 _spittleReadyAt = 0;
     uint32 _floodTicks = 0;
+    float _floodBearing = 0.0f;
+    ObjectGuid _floodTarget;
+    bool _spittleDone = false;
     uint32 _stormImpacts = 0;
     uint32 _feastStrikes = 0;
     Position _stoneBreakerTarget;

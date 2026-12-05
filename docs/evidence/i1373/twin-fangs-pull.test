@@ -41,7 +41,7 @@ console bots teleport Vpdkrunf 711.7 0.0 464.6 3004
 sleep 3
 key Escape
 sleep 1
-type /target Ithraz
+type /targetexact Ithraz
 sleep 1
 key Return
 sleep 1
@@ -51,7 +51,7 @@ key Return
 sleep 1
 key Escape
 sleep 1
-type /target Vexhul
+type /targetexact Vexhul
 sleep 1
 key Return
 sleep 1
