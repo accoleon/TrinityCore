@@ -4318,15 +4318,33 @@ bool BotQuestMgr::CreditGameObjectDeliveredObjective(Player* bot, State& state, 
     // A player-cast use spell with a cast time is refused while the user moves (SPELL_FAILED_MOVING; the Overgrown
     // Weeds' Pulling Weeds 375390, 1.5 s): the walk that brought the bot into range stops first, and the use goes out on
     // the next tick from a standstill, as a player's would.
-    if (bot->isMoving())
-        if (GameObjectTemplate const* info = go->GetGOInfo(); info && info->type == GAMEOBJECT_TYPE_GOOBER
-            && info->goober.spell && info->goober.playerCast)
-            if (SpellInfo const* useSpell = sSpellMgr->GetSpellInfo(info->goober.spell, bot->GetMap()->GetDifficultyID());
-                useSpell && useSpell->CalcCastTime() > 0)
+    // The same spell's effect aimed at the object by entry (TARGET_GAMEOBJECT_NEARBY_ENTRY, Pulling Weeds' effect 0)
+    // finds it only within the spell's own range of the user (5 yd, the Interact range), which is shorter than the
+    // object's interaction box the click is accepted from: the bot steps up to the object first, or the cast fails
+    // with no target.
+    if (GameObjectTemplate const* info = go->GetGOInfo(); info && info->type == GAMEOBJECT_TYPE_GOOBER
+        && info->goober.spell && info->goober.playerCast)
+        if (SpellInfo const* useSpell = sSpellMgr->GetSpellInfo(info->goober.spell, bot->GetMap()->GetDifficultyID()))
+        {
+            bool targetsNearbyObject = false;
+            for (SpellEffectInfo const& effect : useSpell->GetEffects())
+                if (effect.TargetA.GetTarget() == TARGET_GAMEOBJECT_NEARBY_ENTRY || effect.TargetB.GetTarget() == TARGET_GAMEOBJECT_NEARBY_ENTRY)
+                    targetsNearbyObject = true;
+            float const spellRange = useSpell->GetMaxRange(true, bot);
+            if (targetsNearbyObject && spellRange > 1.0f && go->GetDistance(*bot) >= spellRange - 1.0f)
+            {
+                DiagStep(bot, state, "stepping up to gameobject '" + go->GetName() + "' (entry " + std::to_string(go->GetEntry())
+                    + ") within its use spell " + std::to_string(useSpell->Id) + "'s range",
+                    std::to_string(go->GetDistance(*bot)) + " yd away");
+                WalkToTarget(bot, state, go->GetPositionX(), go->GetPositionY(), go->GetPositionZ());
+                return true;
+            }
+            if (bot->isMoving() && useSpell->CalcCastTime() > 0)
             {
                 bot->StopMoving();
                 return true;
             }
+        }
 
     int32 const before = GetQuestObjectiveTotal(bot, step.QuestId);
 
@@ -4336,7 +4354,7 @@ bool BotQuestMgr::CreditGameObjectDeliveredObjective(Player* bot, State& state, 
     // SmartGameObjectAI's SMART_ACTION_CALL_KILLEDMONSTER, which credits by *entry*
     // and therefore needs no spawn.
     InteractEv("use", bot, state, go->GetEntry(), go->GetGUID(), step.QuestId, "used").Str("kind", "spawnless_monster")
-        .UInt("gameobject", go->GetEntry()).Str("name", go->GetName()).Emit();
+        .UInt("gameobject", go->GetEntry()).Str("name", go->GetName()).Real("dist", go->GetDistance(*bot)).Emit();
     go->Use(bot);
     BotReportGameObjectUse(bot, go);
     // The use opened the object's gossip; the option the guide names is the interaction (Zygor's
