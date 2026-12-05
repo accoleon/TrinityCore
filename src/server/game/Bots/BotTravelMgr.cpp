@@ -895,6 +895,15 @@ BotTravelMgr::FlightPlan BotTravelMgr::PlanFlightLine(Player const* bot, float x
         return open;
     };
     plan = openFlight(s);
+    // A mountain or a rock arch across the line is flown around, the way a player steers past it: the direct line is
+    // refused for its height or for a model across the cruise, so the leg goes through a waypoint beside the block.
+    if (!plan.Ok && plan.HasBlock)
+    {
+        FlightPlan detour = PlanDetourFlight(map, ps, s, t, plan);
+        if (detour.Ok)
+            return detour;
+        plan.Refusal = fmt::format("{}; {}", plan.Refusal, detour.Refusal);
+    }
     // A target straight over the start (a cliff top above its foot, a ledge over an overhang) has no run-out to climb along,
     // or its climb runs up the rock: the bot flies out from under it first, the way a player backs away from a cliff
     // before climbing. A run-out point FLIGHT_RUNOUT_YD away on one of eight headings, climbed to over the higher of the
@@ -951,6 +960,72 @@ BotTravelMgr::FlightPlan BotTravelMgr::PlanFlightLine(Player const* bot, float x
     return plan;
 }
 
+BotTravelMgr::FlightPlan BotTravelMgr::PlanDetourFlight(Map* map, PhaseShift const& ps, G3D::Vector3 const& s, G3D::Vector3 const& t,
+    FlightPlan const& direct)
+{
+    FlightPlan plan;
+    float const dx = t.x - s.x, dy = t.y - s.y, len = std::hypot(dx, dy);
+    if (len < 1.0f || !direct.HasBlock)
+    {
+        plan.Refusal = "detour: no block to fly around";
+        return plan;
+    }
+    constexpr float CLEARANCE = 40.0f;
+    // The waypoint is CLEARANCE over the highest surface under it, read from the leg's own ceiling down.
+    float const high = std::max(s.z, t.z);
+    float const probeTop = high + 400.0f + CLEARANCE * 3.0f;
+    float const probeDepth = probeTop - std::min(s.z, t.z) + 200.0f;
+    float const nx = -dy / len, ny = dx / len;
+    std::string tried;
+    for (float const off : { 150.0f, 300.0f, 500.0f, 800.0f })
+        for (float const side : { 1.0f, -1.0f })
+        {
+            float const vx = direct.BlockX + nx * off * side, vy = direct.BlockY + ny * off * side;
+            float const g = map->GetHeight(ps, vx, vy, probeTop, true, probeDepth);
+            float const vz = (g > INVALID_HEIGHT ? std::max(g, std::min(s.z, t.z)) : high) + CLEARANCE;
+            G3D::Vector3 const via(vx, vy, vz);
+            auto note = [&](std::string_view why)
+            {
+                tried += fmt::format("{}{:+.0f}: {}", tried.empty() ? "" : ", ", off * side, why);
+            };
+            if (vz - high > 400.0f)
+            {
+                note("too high");
+                continue;
+            }
+            if (AreaRefusesFlying(map, ps, vx, vy, vz))
+            {
+                note("no-fly area");
+                continue;
+            }
+            FlightPlan const a = PlanOpenFlight(map, ps, s, via);
+            if (!a.Ok)
+            {
+                note(fmt::format("first leg: {}", a.Refusal.substr(0, a.Refusal.find(" ("))));
+                continue;
+            }
+            FlightPlan const b = PlanOpenFlight(map, ps, via, t);
+            if (!b.Ok)
+            {
+                note(fmt::format("second leg: {}", b.Refusal.substr(0, b.Refusal.find(" ("))));
+                continue;
+            }
+            plan.Ok = true;
+            plan.Shape = "detour";
+            plan.ShapeDetail = fmt::format("direct: {}; waypoint {:.0f} yd {} of the block at ({:.1f}, {:.1f}, {:.1f})",
+                direct.Refusal, off, side > 0.0f ? "left" : "right", vx, vy, vz);
+            plan.Smooth = false;
+            plan.Path = a.Path;
+            plan.Path.insert(plan.Path.end(), b.Path.begin() + 1, b.Path.end());
+            plan.Cruise = std::max(a.Cruise, b.Cruise);
+            plan.Dist2d = a.Dist2d + b.Dist2d;
+            plan.Length = a.Length + b.Length;
+            return plan;
+        }
+    plan.Refusal = fmt::format("detour: no waypoint gives two clear legs ({})", tried);
+    return plan;
+}
+
 BotTravelMgr::FlightPlan BotTravelMgr::PlanOpenFlight(Map* map, PhaseShift const& ps, G3D::Vector3 const& s, G3D::Vector3 const& t)
 {
     FlightPlan plan;
@@ -967,13 +1042,23 @@ BotTravelMgr::FlightPlan BotTravelMgr::PlanOpenFlight(Map* map, PhaseShift const
     float const stepLen = 25.0f;
     uint32 const samples = std::max<uint32>(2, uint32(dist2d / stepLen));
     float maxGround = std::max(sz, z);
+    // The ground under the line is read from the highest cruise this leg may fly (400 yd over its higher end plus the
+    // raised clearances) down, so a model's top (a rock arch, a cliff or a building made of world models, not terrain)
+    // counts as ground: the vmap ray searches down from the given z only, and one cast from MAX_HEIGHT reaches no model.
+    float const probeTop = std::max(sz, z) + 400.0f + CLEARANCE * 3.0f;
+    float const probeDepth = probeTop - std::min(sz, z) + 200.0f;
+    float peakX = sx, peakY = sy;
     for (uint32 i = 0; i <= samples; ++i)
     {
         float const tt = float(i) / float(samples);
         float const px = sx + (x - sx) * tt, py = sy + (y - sy) * tt;
-        float const g = map->GetHeight(ps, px, py, MAX_HEIGHT, true, 2000.0f);
-        if (g > INVALID_HEIGHT)
-            maxGround = std::max(maxGround, g);
+        float const g = map->GetHeight(ps, px, py, probeTop, true, probeDepth);
+        if (g > INVALID_HEIGHT && g > maxGround)
+        {
+            maxGround = g;
+            peakX = px;
+            peakY = py;
+        }
         // Is the point itself inside an area that refuses flying?
         if (AreaRefusesFlying(map, ps, px, py, std::max(g, sz)))
             return fail("an area on the line refuses flying mounts");
@@ -986,8 +1071,13 @@ BotTravelMgr::FlightPlan BotTravelMgr::PlanOpenFlight(Map* map, PhaseShift const
     // line flown the other way was accepted. The cruise is at most 400 yd over the leg's higher end, either direction.
     float const ceilingBase = std::max(sz, z);
     if (cruise - ceilingBase > 400.0f)
-        return fail(fmt::format("terrain on the line too high (ground up to {:.0f}, {:.0f} yd over the leg's higher end at {:.0f})",
-            maxGround, maxGround - ceilingBase, ceilingBase));
+    {
+        plan.HasBlock = true;
+        plan.BlockX = peakX;
+        plan.BlockY = peakY;
+        return fail(fmt::format("terrain on the line too high (ground up to {:.0f} at ({:.0f}, {:.0f}), {:.0f} yd over the leg's higher end at {:.0f})",
+            maxGround, peakX, peakY, maxGround - ceilingBase, ceilingBase));
+    }
 
     // Climb above the start, cruise, then descend onto the target; each sampled point
     // must be clear above ground (vmap line of sight along the cruise line).
@@ -1013,7 +1103,30 @@ BotTravelMgr::FlightPlan BotTravelMgr::PlanOpenFlight(Map* map, PhaseShift const
         }
     }
     if (!clear)
-        return fail("vmap obstacle on the cruise line");
+    {
+        // Where the highest tried cruise line is first blocked, and the surface there, for the refusal.
+        float const lastCruise = std::min(maxGround + CLEARANCE * 3.0f, ceilingBase + 400.0f);
+        float const ax = sx + ux * climbDist, ay = sy + uy * climbDist, bx = x - ux * descDist, by = y - uy * descDist;
+        float const run = std::hypot(bx - ax, by - ay);
+        uint32 const segs = std::max<uint32>(1, uint32(run / stepLen));
+        for (uint32 i = 0; i < segs; ++i)
+        {
+            float const t0 = float(i) / float(segs), t1 = float(i + 1) / float(segs);
+            float const x0 = ax + (bx - ax) * t0, y0 = ay + (by - ay) * t0, x1 = ax + (bx - ax) * t1, y1 = ay + (by - ay) * t1;
+            if (map->isInLineOfSight(ps, x0, y0, lastCruise, x1, y1, lastCruise, LINEOFSIGHT_ALL_CHECKS, VMAP::ModelIgnoreFlags::Nothing))
+                continue;
+            float const top = map->GetHeight(ps, x1, y1, probeTop, true, probeDepth);
+            plan.HasBlock = true;
+            plan.BlockX = x1;
+            plan.BlockY = y1;
+            return fail(fmt::format("vmap obstacle on the cruise line (cruise {:.0f} over ground up to {:.0f}; blocked between "
+                "({:.0f}, {:.0f}) and ({:.0f}, {:.0f}), surface there {:.0f})", lastCruise, maxGround, x0, y0, x1, y1, top));
+        }
+        plan.HasBlock = true;
+        plan.BlockX = (sx + x) * 0.5f;
+        plan.BlockY = (sy + y) * 0.5f;
+        return fail(fmt::format("vmap obstacle on the cruise line (cruise {:.0f} over ground up to {:.0f})", lastCruise, maxGround));
+    }
     // The climb from the start and the descent onto the target are straight lines too; a roof, a wall or a
     // ceiling across either is flown through (the descent onto Mortwake's Tower's top floor went through its roof).
     // From the body (1 yd up) at the ends on the ground.
