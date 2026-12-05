@@ -4942,6 +4942,42 @@ void BotQuestMgr::NextBoundRow(Player* bot, State& state)
     state.CursorDirty = true;
 }
 
+bool BotQuestMgr::HandOverToBoundTalkRow(Player* bot, State& state, uint32 entry)
+{
+    if (!entry || !state.Route || state.Step >= state.Route->Steps.size())
+        return false;
+
+    uint32 first = 0, end = 0;
+    BoundGroupRange(state, state.Step, first, end);
+    std::vector<BotGuideStep> const& steps = state.Route->Steps;
+    uint32 const from = state.Step;
+    uint32 talkRow = UINT32_MAX;
+    for (uint32 i = first; i < end && talkRow == UINT32_MAX; ++i)
+    {
+        BotGuideStep const& row = steps[i];
+        if (i == from || (row.Action != BotGuideAction::Talk && row.Action != BotGuideAction::Target) || !BoundRowApplies(bot, row))
+            continue;
+        std::vector<uint32> const entries = row.NpcEntries();
+        if (std::ranges::find(entries, entry) != entries.end())
+            talkRow = i;
+    }
+    if (talkRow == UINT32_MAX)
+        return false;
+
+    for (uint32 n = end - first; n > 0 && state.Step != talkRow; --n)
+    {
+        uint32 const before = state.Step;
+        NextBoundRow(bot, state);
+        if (state.Step == before)
+            break;
+    }
+    if (state.Step != talkRow)
+        return false;
+    GuideEv("step", "bound", bot, state).Str("kind", "item_use_handover").Str("guide", state.Route->Key).UInt("from_step", from)
+        .UInt("to_step", talkRow).UInt("entry", entry).UInt("quest", steps[talkRow].QuestId).Emit();
+    return true;
+}
+
 bool BotQuestMgr::HoldBoundRow(Player* bot, State& state, BotGuideStep const& step, uint32 questId, uint32 entry,
     bool walkToPoint)
 {

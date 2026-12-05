@@ -3324,6 +3324,9 @@ void BotQuestMgr::DoUse(Player* bot, State& state, BotGuideStep const& step)
         && UseItemAtSpellTargetCreature(bot, state, questId, guideItemId, /*interactionObjective*/ true))
         return;
 
+    uint32 const landedBefore = state.ItemUseLandedCount;
+    uint32 const stepBefore = state.Step;
+    int32 const totalBefore = questId ? GetQuestObjectiveTotal(bot, questId) : 0;
     if (questId && TryUseQuestItemOnObjective(bot, state, questId, guideItemId))
     {
         if (step.Bound)
@@ -3331,6 +3334,10 @@ void BotQuestMgr::DoUse(Player* bot, State& state, BotGuideStep const& step)
             // A target to use the item on: the row is acting, not waiting.
             state.BoundIdleRows = 0;
             state.BoundWaitStep = UINT32_MAX;
+            // The use landed and credited nothing: the group's talk row on that creature is the one that credits.
+            if (!state.Halted && state.Step == stepBefore && state.ItemUseLandedCount != landedBefore
+                && GetQuestObjectiveTotal(bot, questId) == totalBefore)
+                HandOverToBoundTalkRow(bot, state, state.ItemUseLandedEntry);
         }
         return;
     }
@@ -5474,6 +5481,8 @@ bool BotQuestMgr::NoteItemUseResult(Player* bot, State& state, uint32 questId, u
     SyncItemUseStreak(state);
     if (result == SPELL_CAST_OK)
     {
+        ++state.ItemUseLandedCount;
+        state.ItemUseLandedEntry = targetEntry;
         state.ItemUseFails = 0;
         int32 const total = GetQuestObjectiveTotal(bot, questId);
         if (state.ItemUseLanded == 0 || total > state.ItemUseTotal)
