@@ -4315,10 +4315,9 @@ bool BotQuestMgr::CreditGameObjectDeliveredObjective(Player* bot, State& state, 
     if (spellCredit && (bot->IsBeingTeleported() || bot->HasUnitState(UNIT_STATE_CASTING)))
         return true;
 
-    // A player-cast use spell with a cast time is refused while the user moves (SPELL_FAILED_MOVING; the Overgrown
-    // Weeds' Pulling Weeds 375390, 1.5 s): the walk that brought the bot into range stops first, and the use goes out on
-    // the next tick from a standstill, as a player's would.
-    // The same spell's effect aimed at the object by entry (TARGET_GAMEOBJECT_NEARBY_ENTRY, Pulling Weeds' effect 0)
+    // A player-cast use spell with a cast time is refused while the user moves (SPELL_FAILED_MOVING): the walk that
+    // brought the bot into range stops first, and the use goes out on the next tick from a standstill, as a player's would.
+    // The same spell's effect aimed at the object by entry (TARGET_GAMEOBJECT_NEARBY_ENTRY)
     // finds it only within the spell's own range of the user (5 yd, the Interact range), which is shorter than the
     // object's interaction box the click is accepted from: the bot steps up to the object first, or the cast fails
     // with no target.
@@ -7887,8 +7886,8 @@ GameObject* BotQuestMgr::PickClickObject(Player* bot, std::vector<uint32> const&
 bool BotQuestMgr::WalkOutOfHeldPull(Player* bot, State& state, BotGuideStep const& step)
 {
     // A `click` step whose object's use left the bot holding it: an aura of the object's own use spell that ticks a
-    // periodic dummy and that moving does not break (the Overgrown Weeds' Pulling Weeds 375390, a channel the weeds
-    // come out of the ground through when the user walks away). The credit comes from the walk, so the bot walks
+    // periodic dummy and that moving does not break (a channel that credits when the user walks away from the
+    // object). The credit comes from the walk, so the bot walks
     // away from the object while the aura lasts instead of standing in the channel until it expires.
     if (!bot || state.ClickCastStep != state.Step || !step.QuestId || !step.GameObjectId || bot->isMoving()
         || GetQuestObjectiveTotal(bot, step.QuestId) != state.ClickCastBefore)
@@ -8016,8 +8015,8 @@ void BotQuestMgr::DoClick(Player* bot, State& state, BotGuideStep const& step)
         if (bot->IsNonMeleeSpellCast(false))
             return;
 
-        // The use's own credit landed during the wait: the object credits through its own use (the Overgrown Weeds'
-        // pull), so the step's next use waits for its credit again rather than taking the by-entry fallback.
+        // The use's own credit landed during the wait: the object credits through its own use, so the step's next use
+        // waits for its credit again rather than taking the by-entry fallback.
         if (step.QuestId && state.ClickUseWaitStep == state.Step && GetQuestObjectiveTotal(bot, step.QuestId) != state.ClickCastBefore)
             state.ClickUseWaitStep = UINT32_MAX;
 
