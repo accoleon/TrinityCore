@@ -763,6 +763,10 @@ private:
         // Spell-click creatures whose click credited nothing for UsedClickQuest (a creature that credits once per player).
         std::vector<ObjectGuid> UsedClicks;
         uint32 UsedClickQuest = 0;
+        // Allow Multi-Interact goobers this bot used for UsedGooberQuest's GAMEOBJECT objective (a goober a player
+        // uses once: the core's per-player state of a spawn that never despawns lapses at the next update).
+        std::vector<ObjectGuid> UsedGoobers;
+        uint32 UsedGooberQuest = 0;
         uint32 LastPaidGossipMs = 0;
         // The last extra-action-button cast (a spell an OVERRIDE_SPELLS aura grants) made for an objective of
         // OverrideCastQuest, and when; the step waits for what the cast started (a forced channel, a scene) instead of
