@@ -3799,7 +3799,7 @@ namespace
 bool BotQuestMgr::CreditGossipHelloProxyObjective(Player* bot, State& state, BotGuideStep const& step,
     std::function<bool()> const& refuseHello)
 {
-    if (!bot || !step.NpcId || !step.QuestId || step.ObjectiveIndex < 1 || bot->GetQuestStatus(step.QuestId) != QUEST_STATUS_INCOMPLETE)
+    if (!bot || !step.QuestId || step.ObjectiveIndex < 1 || bot->GetQuestStatus(step.QuestId) != QUEST_STATUS_INCOMPLETE)
         return false;
 
     Quest const* quest = sObjectMgr->GetQuestTemplate(step.QuestId);
@@ -3808,19 +3808,25 @@ bool BotQuestMgr::CreditGossipHelloProxyObjective(Player* bot, State& state, Bot
         || bot->IsQuestObjectiveComplete(step.QuestId, objective->ID) || !bot->IsQuestObjectiveCompletable(step.QuestId, objective->ID))
         return false;
 
+    // A row with an NPC takes the proxy only when that NPC's hello gives the credit; a row without one (an `objective`
+    // row: "Watch the dialogue") takes any creature whose hello gives it.
     uint32 const creditEntry = uint32(objective->ObjectID);
-    if (!GossipHelloCreditsEntry(step.NpcId, creditEntry))
+    if (step.NpcId && !GossipHelloCreditsEntry(step.NpcId, creditEntry))
         return false;
 
     // Every creature whose gossip hello gives the same credit stands in for the row's NPC: Zygor names one entry for
     // several distinct creatures at several points.
-    std::vector<uint32> entries{ step.NpcId };
+    std::vector<uint32> entries;
+    if (step.NpcId)
+        entries.push_back(step.NpcId);
     auto const& index = GetSaiCreditIndex();
     if (auto const sources = index.find(creditEntry); sources != index.end())
         for (SaiCreditSource const& source : sources->second)
             if (source.first == SMART_SCRIPT_TYPE_CREATURE && source.second > 0 && uint32(source.second) != step.NpcId
                 && GossipHelloCreditsEntry(uint32(source.second), creditEntry))
                 entries.push_back(uint32(source.second));
+    if (entries.empty())
+        return false;
 
     // The row's point is where the creature it means stands; without one, the bot's own position.
     float px = bot->GetPositionX(), py = bot->GetPositionY(), pz = bot->GetPositionZ();
@@ -6790,6 +6796,40 @@ void BotQuestMgr::DoHint(Player* bot, State& state, BotGuideStep const& step)
     // The row's own objective creature is a friendly gossip creature its own SmartAI credits (`click Lush Seed Pod+`).
     if (GossipObjectiveCreature(bot, state, step))
         return;
+
+    // The row's objective creature is a credit-only entry a nearby creature's SmartAI gossip hello gives: that hello
+    // at the creature within reach of the row's point, retried a few times while it credits nothing.
+    if (step.Action == BotGuideAction::Objective && !step.NpcId && step.QuestId && !state.ObjectiveCreditStalled)
+    {
+        auto const paceHello = [&]() -> bool
+        {
+            uint32 const now = getMSTime();
+            if (state.LastPaidGossipMs && getMSTimeDiff(state.LastPaidGossipMs, now) < BOT_OBJECTIVE_GOSSIP_RETRY_MS)
+                return true;
+            int32 const total = GetQuestObjectiveTotal(bot, step.QuestId);
+            if (state.ObjectiveGossipTries && total > state.ObjectiveGossipTotal)
+                state.ObjectiveGossipTries = 0;
+            if (state.ObjectiveGossipTries >= BOT_OBJECTIVE_GOSSIP_MAX_TRIES)
+            {
+                state.ObjectiveCreditStalled = true;
+                InteractEv("talk", bot, state, state.LastInteractNpcId, ObjectGuid::Empty, step.QuestId, "credits_nothing")
+                    .Str("kind", "gossip_hello_proxy").UInt("tries", state.ObjectiveGossipTries).Emit();
+                return true;
+            }
+            state.LastPaidGossipMs = now;
+            state.ObjectiveGossipTotal = total;
+            ++state.ObjectiveGossipTries;
+            return false;
+        };
+        if (CreditGossipHelloProxyObjective(bot, state, step, paceHello))
+        {
+            Quest const* quest = sObjectMgr->GetQuestTemplate(step.QuestId);
+            if (QuestObjective const* objective = quest ? GetGuideQuestObjective(quest, step.ObjectiveIndex) : nullptr)
+                if (bot->IsQuestObjectiveComplete(step.QuestId, objective->ID))
+                    Advance(bot, state);
+            return;
+        }
+    }
 
     // A quest-item objective that is still incomplete must not be skipped just
     // because the bot happens to be standing on the hint coordinate. Walk to
