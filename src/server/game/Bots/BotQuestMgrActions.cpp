@@ -3816,23 +3816,30 @@ bool BotQuestMgr::CreditGossipHelloProxyObjective(Player* bot, State& state, Bot
         || bot->IsQuestObjectiveComplete(step.QuestId, objective->ID) || !bot->IsQuestObjectiveCompletable(step.QuestId, objective->ID))
         return false;
 
-    // A row with an NPC takes the proxy only when that NPC's hello gives the credit; a row without one (an `objective`
-    // row: "Watch the dialogue") takes any creature whose hello gives it.
+    // A row whose NPC's hello gives the credit takes any crediting creature; a row whose NPC does not (Zygor names a
+    // template that has no script and no spawn) takes only a crediting creature of the same name; a row without an NPC
+    // (an `objective` row: "Watch the dialogue") takes any creature whose hello gives it.
     uint32 const creditEntry = uint32(objective->ObjectID);
-    if (step.NpcId && !GossipHelloCreditsEntry(step.NpcId, creditEntry))
+    bool const rowCredits = step.NpcId && GossipHelloCreditsEntry(step.NpcId, creditEntry);
+    CreatureTemplate const* rowTemplate = step.NpcId ? sObjectMgr->GetCreatureTemplate(step.NpcId) : nullptr;
+    if (step.NpcId && !rowCredits && (!rowTemplate || rowTemplate->Name.empty()))
         return false;
 
     // Every creature whose gossip hello gives the same credit stands in for the row's NPC: Zygor names one entry for
     // several distinct creatures at several points.
     std::vector<uint32> entries;
-    if (step.NpcId)
+    if (rowCredits)
         entries.push_back(step.NpcId);
     auto const& index = GetSaiCreditIndex();
     if (auto const sources = index.find(creditEntry); sources != index.end())
         for (SaiCreditSource const& source : sources->second)
             if (source.first == SMART_SCRIPT_TYPE_CREATURE && source.second > 0 && uint32(source.second) != step.NpcId
                 && GossipHelloCreditsEntry(uint32(source.second), creditEntry))
-                entries.push_back(uint32(source.second));
+            {
+                CreatureTemplate const* sourceTemplate = sObjectMgr->GetCreatureTemplate(uint32(source.second));
+                if (rowCredits || !step.NpcId || (sourceTemplate && sourceTemplate->Name == rowTemplate->Name))
+                    entries.push_back(uint32(source.second));
+            }
     if (entries.empty())
         return false;
 
