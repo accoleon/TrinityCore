@@ -347,7 +347,7 @@ struct BotGuidePathRow
 };
 
 /// One floor at a step point's (x, y): its height and the UiMap the client maps it to (0 = none).
-struct BotGuideFloorProbe { float Z = 0.0f; uint32 UiMap = 0; };
+struct BotGuideFloorProbe { float Z = 0.0f; uint32 UiMap = 0; bool Wmo = false; };
 
 /// One row of `characters.bot_guide_step_jump` - a Zygor `|next "<label>"` / `|next "<guide>"` of a step.
 struct BotGuideStepJump
