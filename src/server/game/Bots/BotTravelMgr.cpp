@@ -856,6 +856,46 @@ BotTravelMgr::FlightPlan BotTravelMgr::PlanFlightLine(Player const* bot, float x
         return fail("the target is inside a building or on top of one");
     }
     plan = PlanOpenFlight(map, ps, s, t);
+    // A target straight over the start (a cliff top above its foot, a ledge over an overhang) has no run-out to climb along,
+    // or its climb runs up the rock: the bot flies out from under it first, the way a player backs away from a cliff
+    // before climbing. A run-out point FLIGHT_RUNOUT_YD away on one of eight headings, climbed to over the higher of the
+    // start's ground, the run-out's ground and the target, with a clear line from the start's body to it; the open flight
+    // from there.
+    if (!plan.Ok && (plan.Refusal == "the leg has no horizontal length" || plan.Refusal == "vmap obstacle on the climb"))
+    {
+        constexpr float FLIGHT_RUNOUT_CLEARANCE = 40.0f;
+        std::string const direct = plan.Refusal;
+        float const toTarget = std::atan2(t.y - s.y, t.x - s.x);
+        for (float const runout : { 30.0f, 60.0f })
+            for (uint32 k = 0; k < 8; ++k)
+            {
+                // Away from the target first: the heading behind the start, then the sides, the target's side last.
+                static constexpr float ORDER[8] = { 4.0f, 3.0f, 5.0f, 2.0f, 6.0f, 1.0f, 7.0f, 0.0f };
+                float const a = toTarget + ORDER[k] * float(M_PI) / 4.0f;
+                float const ox = s.x + std::cos(a) * runout, oy = s.y + std::sin(a) * runout;
+                if (AreaRefusesFlying(map, ps, ox, oy, s.z))
+                    continue;
+                float const og = map->GetHeight(ps, ox, oy, MAX_HEIGHT, true, 2000.0f);
+                float const oz = std::max({ og > INVALID_HEIGHT ? og : s.z, s.z, t.z }) + FLIGHT_RUNOUT_CLEARANCE;
+                if (oz - std::max(s.z, t.z) > 400.0f)
+                    continue;
+                if (!map->isInLineOfSight(ps, s.x, s.y, s.z + FLIGHT_BODY_LIFT_YD, ox, oy, oz, LINEOFSIGHT_ALL_CHECKS,
+                        VMAP::ModelIgnoreFlags::Nothing))
+                    continue;
+                FlightPlan rest = PlanOpenFlight(map, ps, G3D::Vector3(ox, oy, oz), t);
+                if (!rest.Ok)
+                    continue;
+                rest.Path.insert(rest.Path.begin(), s);
+                rest.Length += (rest.Path[1] - s).length();
+                rest.Dist2d += runout;
+                rest.Shape = "runout";
+                rest.ShapeDetail = fmt::format("direct: {}; run-out {:.0f} yd at heading {:.0f} deg to ({:.1f}, {:.1f}, {:.1f})",
+                    direct, runout, a * 180.0f / float(M_PI), ox, oy, oz);
+                rest.Smooth = false;
+                return rest;
+            }
+        plan.Refusal = fmt::format("{}; no run-out heading has a clear climb", direct);
+    }
     if (plan.Ok || !covered)
         return plan;
     // A target under a roof (a colonnade's covered floor) or a start under one is not flown over the roof: the
