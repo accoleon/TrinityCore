@@ -1,4 +1,4 @@
-# Nek'zali the Soulcoiler (3470), the Entombed Sentinels (3445), The Lost Explorers (3497) and Vashnik the Malignant (3455) on Normal: every Normal ability
+# Nek'zali the Soulcoiler (3470), the Entombed Sentinels (3445), The Lost Explorers (3497), Vashnik the Malignant (3455), Sszorak (3420) and The Twin Fangs (3421) on Normal: every Normal ability
 # cast, the stage changes, the adds, DONE, corpse loot; run with `observe <slice> check --since-boot`.
 
 # Nek'zali, Stage One
@@ -122,6 +122,59 @@ log "Vashnik \(259181\) dies, [0-9]+ summon\(s\) despawned" == 1
 log "encounter 3 \(DungeonEncounter 3455\) IN_PROGRESS -> DONE" == 1
 log "Vashnik \(259181\) corpse loot for" >= 1
 
+# Sszorak (DungeonEncounter 3420), a fight of about 170 s: two 58.5 s sets, Howling Maelstrom at 125 s
+log "\[3420 t=[0-9.]+s\] Sszorak \(257347\) stage pull -> Stage One" == 1
+log "\[3420 t=[0-9.]+s\] Sszorak \(257347\) casts 1277002 Ravage on none" >= 4
+log "\[3420 t=[0-9.]+s\] Sszorak \(257347\) casts 1277101 Ravage on [A-Z]" >= 4
+log "\[3420 t=[0-9.]+s\] Sszorak \(257347\) casts 1277027 Mutilate on none" >= 4
+log "\[3420 t=[0-9.]+s\] Sszorak \(257347\) casts 1277031 Mutilate on [A-Z]" >= 4
+log "\[3420 t=[0-9.]+s\] Sszorak \(257347\) casts 1277051 Mutilated Gash on [A-Z]" >= 4
+log "\[3420 t=[0-9.]+s\] Sszorak \(257347\) casts 1287072 Tempest on none" >= 2
+log "\[3420 t=[0-9.]+s\] Sszorak \(257347\) casts 1287083 Tempest on [A-Z]" >= 4
+log "\[3420 t=[0-9.]+s\] Sszorak \(257347\) casts 1305959 Venomous Surge on Sszorak" >= 2
+log "\[3420 t=[0-9.]+s\] Sszorak \(257347\) casts 1305963 Venomous Surge on [A-Z]" >= 4
+log "\[3420 t=[0-9.]+s\] Sszorak \(257347\) casts 1306120 Venomous Surge on [A-Z]" >= 4
+log "\[3420 t=[0-9.]+s\] Sszorak \(257347\) casts 1285425 Raging Crosswinds on [A-Z]" >= 2
+log "\[3420 t=[0-9.]+s\] Sszorak \(257347\) casts 1285453 Raging Crosswinds on [A-Z]" >= 2
+log "\[3420 t=[0-9.]+s\] Sszorak \(257347\) casts 1285616 Raging Crosswinds on [A-Z]" >= 2
+log "\[3420 t=1[0-9][0-9]\.[0-9]s\] Sszorak \(257347\) casts 1286033 Dig In on Sszorak" == 1
+log "\[3420 t=[0-9.]+s\] Sszorak \(257347\) stage Stage One -> Howling Maelstrom" == 1
+log "\[3420 t=[0-9.]+s\] Sszorak \(257347\) stage Howling Maelstrom -> Stage One" == 1
+log "encounter 4 \(DungeonEncounter 3420\) IN_PROGRESS -> DONE" == 1
+log "Sszorak \(257347\) corpse loot for" >= 1
+
+# The Twin Fangs (DungeonEncounter 3421), a fight of about 175 s: a 76 s set, the submerge at 162.5 s, Vile Flood and Sanguine Storm at 168.5 s
+log "\[3421 t=[0-9.]+s\] Vexhul \(257361\) stage pull -> Stage One" == 1
+log "\[3421 t=[0-9.]+s\] Ithraz \(257368\) stage pull -> Stage One" == 1
+log "\[3421 t=[0-9.]+s\] Vexhul \(257361\) casts 1289192 Caustic Deluge on [A-Z]" >= 2
+log "\[3421 t=[0-9.]+s\] Vexhul \(257361\) casts 1289994 Caustic Deluge on none - acid splash" >= 10
+log "\[3421 t=[0-9.]+s\] Vexhul \(257361\) casts 1310360 Envenomed on [A-Z]" >= 10
+log "\[3421 t=[0-9.]+s\] Vexhul \(257361\) casts 1290336 Eternal Venom on none - all players" >= 2
+log "\[3421 t=[0-9.]+s\] Vexhul \(257361\) casts 1291404 Venomous Emergence on Vexhul" >= 2
+log "\[3421 t=[0-9.]+s\] Vexhul \(257361\) casts 1308122 Venomous Emergence on none - all players" >= 2
+log "\[3421 t=[0-9.]+s\] Spawn of Vexhul \(264023\) joins the fight" >= 6
+log "\[3421 t=[0-9.]+s\] Spawn of Vexhul \(264023\) casts 1291478 Corrosive Spit on [A-Z]" >= 6
+log "\[3421 t=[0-9.]+s\] Spawn of Vexhul \(264023\) casts 1293295 Corrosive Spit on [A-Z]" >= 3
+log "\[3421 t=[0-9.]+s\] Vexhul \(257361\) casts 1290956 Stir the Depths on Vexhul" >= 2
+log "\[3421 t=1[0-9][0-9]\.[0-9]s\] Vexhul \(257361\) casts 1294293 Vile Flood on [A-Z]" == 1
+log "\[3421 t=[0-9.]+s\] Vexhul \(257361\) casts 1294605 Vile Flood on [A-Z]" >= 1
+log "\[3421 t=[0-9.]+s\] Ithraz \(257368\) casts 1288538 Stone Breaker on none" >= 6
+log "\[3421 t=[0-9.]+s\] Ithraz \(257368\) casts 1289092 Stone Breaker on [A-Z]" >= 6
+log "\[3421 t=[0-9.]+s\] Ithraz \(257368\) casts 1290809 Coiling Ichor on none" >= 2
+log "\[3421 t=[0-9.]+s\] Ithraz \(257368\) casts 1290814 Coiling Ichor on [A-Z]" >= 4
+log "\[3421 t=[0-9.]+s\] Ithraz \(257368\) casts 1290516 Ravenous Feast on none" >= 2
+log "\[3421 t=[0-9.]+s\] Ithraz \(257368\) casts 1290654 Ravenous Feast on none - strike" >= 6
+log "\[3421 t=[0-9.]+s\] Ithraz \(257368\) casts 1290662 Ravenous Feast on [A-Z]" >= 3
+log "\[3421 t=[0-9.]+s\] Ithraz \(257368\) casts 1310096 Feasted on [A-Z]" >= 1
+log "\[3421 t=[0-9.]+s\] Ithraz \(257368\) stage Stage One -> Submerge" == 1
+log "\[3421 t=[0-9.]+s\] Vexhul \(257361\) stage Stage One -> Submerge" == 1
+log "\[3421 t=[0-9.]+s\] Ithraz \(257368\) casts 1308556 Submerge on none" >= 1
+log "\[3421 t=[0-9.]+s\] Ithraz \(257368\) stage Submerge -> Stage One" == 1
+log "\[3421 t=1[0-9][0-9]\.[0-9]s\] Ithraz \(257368\) casts 1306872 Sanguine Storm on Ithraz" == 1
+log "\[3421 t=[0-9.]+s\] Ithraz \(257368\) casts 1306876 Sanguine Storm on none" >= 10
+log "encounter 5 \(DungeonEncounter 3421\) IN_PROGRESS -> DONE" == 1
+log "Ithraz \(257368\) corpse loot for" >= 1
+
 # No DB errors for the raid, its scripts or the new ids; no crash
-log DBErrors.log "(3004|venomous|Venomous|nekzali|sentinel|1285681|1290003|1287426|1292036|1284103|1292034|1284110|1299673|1289855|1284251|1284483|1288232|1284487|1288260|261509|263050|260766|261584|262030|264706|268045|270001|270069|259408|261679|260905|1280935|explorer|vashnik)" == 0
+log DBErrors.log "(3004|venomous|Venomous|sszorak|Sszorak|boss_twin_fangs|npc_twin_fangs|257347|257361|257368|264023|nekzali|sentinel|1285681|1290003|1287426|1292036|1284103|1292034|1284110|1299673|1289855|1284251|1284483|1288232|1284487|1288260|261509|263050|260766|261584|262030|264706|268045|270001|270069|259408|261679|260905|1280935|explorer|vashnik)" == 0
 log "ASSERTION FAILED|Segmentation|Crash" == 0
