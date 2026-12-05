@@ -455,6 +455,9 @@ public:
         std::string Shape = "open";
         std::string ShapeDetail;            // the entry/exit points, their headings and the middle leg's kind
         bool Smooth = true;
+        /// Set on a refusal for the cruise: where on the line the ground is too high or the cruise line is first blocked.
+        bool HasBlock = false;
+        float BlockX = 0.0f, BlockY = 0.0f;
     };
     /// \a covered: when the open shape is refused and the target or the start is under a roof (a surface within
     /// 40 yd above it), plan the covered shape instead (TryFlyTo asks for it; BotSteer's air legs do not). \a from: plan from
@@ -485,6 +488,10 @@ private:
     /// Open the hop row of the trip's current hop \a h into `EvHopId` (0 when the trip has no row).
     static void OpenHopSpan(BotTravelTrip& trip, BotTravelHost& host, BotRouterHop const& h);
 
+    /// The open flight from \a s to \a t around the obstacle of a refused \a direct one: two open legs joined at a
+    /// waypoint beside the block, off the line on either side; a refusal when no waypoint gives two clear legs.
+    static FlightPlan PlanDetourFlight(Map* map, PhaseShift const& ps, G3D::Vector3 const& s, G3D::Vector3 const& t,
+        FlightPlan const& direct);
     /// The climb/cruise/descend line from \a s to \a t (no indoor rule: PlanFlightLine's), refused on a no-fly
     /// area, the 400 yd ceiling above the start (\a s) or a vmap obstacle on any of its three segments.
     static FlightPlan PlanOpenFlight(Map* map, PhaseShift const& ps, G3D::Vector3 const& s, G3D::Vector3 const& t);
