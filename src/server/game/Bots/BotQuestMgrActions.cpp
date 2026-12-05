@@ -4315,6 +4315,19 @@ bool BotQuestMgr::CreditGameObjectDeliveredObjective(Player* bot, State& state, 
     if (spellCredit && (bot->IsBeingTeleported() || bot->HasUnitState(UNIT_STATE_CASTING)))
         return true;
 
+    // A player-cast use spell with a cast time is refused while the user moves (SPELL_FAILED_MOVING; the Overgrown
+    // Weeds' Pulling Weeds 375390, 1.5 s): the walk that brought the bot into range stops first, and the use goes out on
+    // the next tick from a standstill, as a player's would.
+    if (bot->isMoving())
+        if (GameObjectTemplate const* info = go->GetGOInfo(); info && info->type == GAMEOBJECT_TYPE_GOOBER
+            && info->goober.spell && info->goober.playerCast)
+            if (SpellInfo const* useSpell = sSpellMgr->GetSpellInfo(info->goober.spell, bot->GetMap()->GetDifficultyID());
+                useSpell && useSpell->CalcCastTime() > 0)
+            {
+                bot->StopMoving();
+                return true;
+            }
+
     int32 const before = GetQuestObjectiveTotal(bot, step.QuestId);
 
     // The faithful path: the same `GameObject::Use` a client's click drives
@@ -7956,19 +7969,20 @@ void BotQuestMgr::DoClick(Player* bot, State& state, BotGuideStep const& step)
         // The object's use spell left the bot holding it: an aura of that spell that ticks a periodic dummy and that
         // moving does not break (the Overgrown Weeds' Pulling Weeds 375390, pulled out by walking away). The credit
         // comes from the walk, so the bot walks away from the object while the aura lasts instead of standing still.
-        if (step.QuestId && go && GetQuestObjectiveTotal(bot, step.QuestId) == state.ClickCastBefore && !bot->isMoving())
-            if (GameObjectTemplate const* info = go->GetGOInfo(); info && info->type == GAMEOBJECT_TYPE_GOOBER && info->goober.spell)
+        GameObject* pulled = go ? go : bot->FindNearestGameObject(step.GameObjectId, BOT_GAMEOBJECT_SEARCH_RANGE, true);
+        if (step.QuestId && pulled && GetQuestObjectiveTotal(bot, step.QuestId) == state.ClickCastBefore && !bot->isMoving())
+            if (GameObjectTemplate const* info = pulled->GetGOInfo(); info && info->type == GAMEOBJECT_TYPE_GOOBER && info->goober.spell)
                 if (Aura const* held = bot->GetAura(info->goober.spell);
                     held && held->GetSpellInfo()->HasAura(SPELL_AURA_PERIODIC_DUMMY)
                     && !held->GetSpellInfo()->HasAuraInterruptFlag(SpellAuraInterruptFlags::Moving))
                 {
                     constexpr float PULL_WALK_YD = 12.0f;
-                    float const angle = bot->GetExactDist2d(go) > 0.5f ? go->GetAbsoluteAngle(bot) : bot->GetOrientation();
+                    float const angle = bot->GetExactDist2d(pulled) > 0.5f ? pulled->GetAbsoluteAngle(bot) : bot->GetOrientation();
                     float px = 0.0f;
                     float py = 0.0f;
                     float pz = 0.0f;
-                    go->GetNearPoint(bot, px, py, pz, PULL_WALK_YD, angle);
-                    InteractEv("click", bot, state, go->GetEntry(), go->GetGUID(), step.QuestId, "pull_walk")
+                    pulled->GetNearPoint(bot, px, py, pz, PULL_WALK_YD, angle);
+                    InteractEv("click", bot, state, pulled->GetEntry(), pulled->GetGUID(), step.QuestId, "pull_walk")
                         .UInt("spell", info->goober.spell).Real("yd", PULL_WALK_YD).Emit();
                     WalkToTarget(bot, state, px, py, pz);
                     return;
