@@ -1,0 +1,7 @@
+# Hornswoggled! 66830 by the fresh bot Frogbtwo staged at step_order 379 (Keshki 191011), on the fixed binary.
+# The guide events (Guide.step.bound item_use_handover, Guide.quest.objective 428505) are in the telemetry
+# SQLite: tools/telemetry/telemetry i1448 timeline Frogbtwo --kind '^Guide\.(interact|step\.(bound|failed)|quest)'
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid=r.guid WHERE c.name='Frogbtwo' AND r.quest=66830" == 1
+# The one item_use_no_credit row is the unfixed binary's repro by Frogbot (occurrences 1, before the fix's boot).
+db "SELECT occurrences FROM bot_problematic_quests WHERE quest_id=66830 AND reason='item_use_no_credit'" == 1
+db world "SELECT COUNT(*) FROM creature_questender WHERE id=191011 AND quest=66830" == 1
