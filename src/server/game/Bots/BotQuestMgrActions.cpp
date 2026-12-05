@@ -3540,14 +3540,23 @@ bool BotQuestMgr::CreditGameObjectObjective(Player* bot, State& state, uint32 qu
             go = nullptr;
     }
 
-    // An Allow Multi-Interact goober's use leaves it active for the user alone (GameObject::SetGoStateFor): the
-    // client stops offering it to that player until its respawn time, so the next use is the nearest spawn
-    // still ready for this bot. With none in reach the step holds rather than re-using a spent one.
-    auto spentForBot = [bot](GameObject const* candidate)
+    // An Allow Multi-Interact goober is used once per player (GameObject::Use leaves it active for that user
+    // alone): the next use is the nearest spawn this bot has not used for the quest. With none in reach the step
+    // holds rather than re-using a spent one.
+    if (state.UsedGooberQuest != questId)
+    {
+        state.UsedGooberQuest = questId;
+        state.UsedGoobers.clear();
+    }
+    auto multiInteract = [](GameObject const* candidate)
     {
         GameObjectTemplate const* info = candidate->GetGOInfo();
-        return info->type == GAMEOBJECT_TYPE_GOOBER && info->goober.AllowMultiInteract
-            && candidate->GetGoStateFor(bot->GetGUID()) != GO_STATE_READY;
+        return info->type == GAMEOBJECT_TYPE_GOOBER && info->goober.AllowMultiInteract;
+    };
+    auto spentForBot = [bot, &state, &multiInteract](GameObject const* candidate)
+    {
+        return multiInteract(candidate) && (candidate->GetGoStateFor(bot->GetGUID()) != GO_STATE_READY
+            || std::ranges::find(state.UsedGoobers, candidate->GetGUID()) != state.UsedGoobers.end());
     };
     if (go && spentForBot(go))
         go = nullptr;
@@ -3625,6 +3634,8 @@ bool BotQuestMgr::CreditGameObjectObjective(Player* bot, State& state, uint32 qu
         go->Use(bot);
         BotReportGameObjectUse(bot, go);
         SelectGameObjectGossipOption(bot, go, gossipOptionId, questId, gossipOptionText);
+        if (multiInteract(go) && GetQuestObjectiveTotal(bot, questId) != before)
+            state.UsedGoobers.push_back(go->GetGUID());
     }
 
     // Re-read the progress: Use() may have credited the objective (the goober
