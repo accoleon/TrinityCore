@@ -134,6 +134,7 @@ enum EggCitedForTheFuture
 {
     SPELL_PULLING_WEEDS                 = 375390, // client data: Overgrown Weeds 377231's player-cast goober spell
     SPELL_KILL_CREDIT_WEEDS_01          = 374683, // client data: KILL_CREDIT 190801 + KILL_CREDIT 191277 (Weeds In General)
+    SPELL_PULLING_WEEDS_TETHER          = 375392, // client data: Pulling Weeds [DNT], a channelled dummy aura
 };
 
 // The distance from the point the pull started at which the weeds come out of the ground. The client data names no
@@ -141,7 +142,7 @@ enum EggCitedForTheFuture
 constexpr float WeedsPullDistance = 8.0f;
 
 // 375390 - Pulling Weeds (Overgrown Weeds 377231)
-// The user holds the weeds (a 50% slow, a periodic dummy every 200 ms) and pulls them out by walking away: the first tick
+// The user channels the weeds (a 50% slow, a periodic dummy every 200 ms) and pulls them out by walking away: the first tick
 // at WeedsPullDistance or more from where the aura started casts the Weeds 01 kill credit 374683 and ends the pull.
 // The aura's interrupt flags do not include moving, so the walk keeps it; it expires after 20 s without a credit.
 class spell_waking_shores_pulling_weeds : public AuraScript
@@ -166,6 +167,10 @@ class spell_waking_shores_pulling_weeds : public AuraScript
         TC_LOG_INFO("scripts.waking_shores", "Overgrown Weeds: {} pulled the weeds out {:.1f} yd from the pull start",
             target->GetName(), target->GetExactDist2d(_pullStart));
         Remove();
+        // The pull ends the channel and its tether (375392, force-cast by the channel's effect 3), which otherwise
+        // run their full 20 s.
+        target->RemoveAurasDueToSpell(SPELL_PULLING_WEEDS_TETHER);
+        target->InterruptSpell(CURRENT_CHANNELED_SPELL, true);
     }
 
     void Register() override

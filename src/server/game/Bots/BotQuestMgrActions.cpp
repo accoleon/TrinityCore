@@ -8016,6 +8016,11 @@ void BotQuestMgr::DoClick(Player* bot, State& state, BotGuideStep const& step)
         if (bot->IsNonMeleeSpellCast(false))
             return;
 
+        // The use's own credit landed during the wait: the object credits through its own use (the Overgrown Weeds'
+        // pull), so the step's next use waits for its credit again rather than taking the by-entry fallback.
+        if (step.QuestId && state.ClickUseWaitStep == state.Step && GetQuestObjectiveTotal(bot, step.QuestId) != state.ClickCastBefore)
+            state.ClickUseWaitStep = UINT32_MAX;
+
         // A quest-less use's cast waits for no credit: its effect is the step.
         if (step.QuestId && getMSTimeDiff(state.ClickCastMs, nowMs) < BOT_CLICK_CREDIT_WAIT_MS
             && GetQuestObjectiveTotal(bot, step.QuestId) == state.ClickCastBefore)
