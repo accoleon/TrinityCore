@@ -5273,6 +5273,11 @@ void BotQuestMgr::DoBoundTalk(Player* bot, State& state, BotGuideStep const& ste
         if (questId && CreditTalkToObjective(bot, state, questId, step.NpcId))
             return;
 
+        // The NPC's SmartAI gossip hello credits the row's own MONSTER objective creature: the hello at the creature
+        // that stands at the row's point (any creature whose hello gives that credit) runs its whole script.
+        if (CreditGossipHelloProxyObjective(bot, state, step, uncreditedTry))
+            return;
+
         // A MONSTER objective whose creature *is* the talk line's NPC (a rescue/interaction NPC:
         // `clicknpc Injured Stormwind Infantry##50047 |q 28813/1`): the interaction credit
         // is made by this leg.
