@@ -3689,8 +3689,9 @@ bool BotTravelMgr::UpdateRoutedTrip(Player* bot, BotTravelTrip& trip, BotTravelH
                 return true;
             }
             // The hop's point is off the bot's navmesh island (the hilltop over Shadowthread Cave): no walk
-            // gets there, so the bot leaves the island the way a player does - the Hearthstone when it is ready and the
-            // homebind is off the island, else the graveyard / homebind teleport. An unknown answer stops as before.
+            // gets there, so the bot leaves the island the way a player does - the Hearthstone when it is ready, the
+            // homebind is off the island and no farther from the destination than the bot, else the graveyard / homebind
+            // teleport. An unknown answer stops as before.
             // Once per step (as the exit object): a second off-island stall on the same step stops hop_failed.
             if (island.R.OffIsland() && canRecover)
             {
@@ -3712,6 +3713,10 @@ bool BotTravelMgr::UpdateRoutedTrip(Player* bot, BotTravelTrip& trip, BotTravelH
                     skip = "no_item";
                 else if (!bot->GetSpellHistory()->IsReady(hearth, stone->GetEntry()))
                     skip = "cooldown";
+                // The Hearthstone is not used when the homebind is farther from the trip's destination than the bot is.
+                else if (trip.Dest.GetMapId() == bot->GetMapId() && (bot->m_homebind.GetMapId() != bot->GetMapId()
+                    || bot->m_homebind.GetExactDist2d(trip.Dest) > bot->GetExactDist2d(trip.Dest)))
+                    skip = "home_farther";
                 else if (bot->m_homebind.GetMapId() == bot->GetMapId())
                 {
                     IslandSearch const home = SearchIsland(bot, bot->m_homebind.GetPositionX(), bot->m_homebind.GetPositionY(),
