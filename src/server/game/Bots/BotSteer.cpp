@@ -2262,6 +2262,12 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
     {
         return pts.empty() ? -1.0f : std::hypot(x - pts.back().x, y - pts.back().y);
     };
+    // The direct path's gap for the caller's blocked-walk test is 3D: a path that ends on the ground under a cliff-top
+    // target is 1 yd from it in 2D and 170 yd short.
+    auto pathEndGap3D = [x, y, z](Movement::PointsArray const& pts)
+    {
+        return pts.empty() ? -1.0f : (pts.back() - G3D::Vector3(x, y, z)).length();
+    };
     std::string tries;
     WalkTally walk;             // the walk validator's verdicts on this call's candidates
     {
@@ -2362,7 +2368,7 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
         if (issue)
         {
             issue->DirectType = uint32(path.GetPathType());
-            issue->DirectGap = pathEndGap(path.GetPath());
+            issue->DirectGap = pathEndGap3D(path.GetPath());
         }
         // On a target the wider search's way already leads to (st.WideActive), a direct path that does not reach
         // the target (not NORMAL) is the production query's partial answer again - the hill over the mine - and the way
@@ -2484,7 +2490,7 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
         if (issue)
         {
             issue->DirectType = uint32(direct.GetPathType());
-            issue->DirectGap = pathEndGap(direct.GetPath());
+            issue->DirectGap = pathEndGap3D(direct.GetPath());
         }
         // The wider search's way goes on past the horizon (its partial direct path leads back up the hill).
         // A refused way is blocked: the partial path and the bearings lead back up the hill (the flip between them and the

@@ -99,7 +99,7 @@ namespace BotSteer
         char const* DstShortcut = "none"; // PathGenerator's shortcut cause for the direct path to the target
         bool Blocked = false;       // No leg was accepted this call (the Travel.steer.blocked case)
         uint32 DirectType = 0;      // The PathGenerator type of this call's path straight to the target (0 = none planned)
-        float DirectGap = -1.0f;    // 2D from that path's end to the target (-1 = none planned)
+        float DirectGap = -1.0f;    // 3D from that path's end to the target (-1 = none planned)
     };
 
     /// The leg counters of the bot's current steering target (the `.bots moveto` result and collision hits).
