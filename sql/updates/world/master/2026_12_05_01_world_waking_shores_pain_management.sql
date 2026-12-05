@@ -9,6 +9,12 @@ INSERT INTO `spell_loot_template` (`Entry`,`ItemType`,`Item`,`Chance`,`QuestRequ
 (112542,0,198668,100,0,1,0,1,1,'Kill Credit: Shallowlily - Blooming Shallowlily'),
 (112543,0,198666,100,0,1,0,1,1,'Kill Credit: Coneflower - Milky Snapflower');
 
+-- Near Garden Water (385018), the Filling Vial (385010) caster aura, held inside Ruby Life Pools (13728)
+-- while Pain Management is incomplete.
+DELETE FROM `spell_area` WHERE `spell` = 385018 AND `area` = 13728;
+INSERT INTO `spell_area` (`spell`,`area`,`quest_start`,`quest_end`,`aura_spell`,`racemask`,`gender`,`flags`,`quest_start_status`,`quest_end_status`) VALUES
+(385018,13728,70240,0,0,0,2,3,8,0);
+
 -- Blooming Shallowlily (380575) and Milky Snapflower (380576) spawns.
 SET @OGUID := 99470000;
 DELETE FROM `gameobject` WHERE `guid` BETWEEN @OGUID+1 AND @OGUID+19;
