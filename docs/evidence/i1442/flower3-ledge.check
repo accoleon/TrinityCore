@@ -1,0 +1,11 @@
+# Bring In the Expert 69901: the Sunlight Flower 378348 (spawn 99466461) on a ledge in a cliff side at
+# (1243.7, 1300.6, 68), a 14-node navmesh island; guide step_order 339 (step 561). Read after `saveall`.
+# Lowbot: staged at flower 2 (1146.01, 1221.28, 94), quest removed and re-added, cursor 338; clicked flower 2, flew to 339.
+# Cliffy: quest removed and re-added, cursor 339, logged out dismounted, moved offline to the hearth spot (942, 839, 130).
+# Undercliff: quest removed and re-added, cursor 339, logged out dismounted (no 130092 aura row), moved offline to
+# (1173, 1243, 88), where the live bot came down under the ledge.
+db world "SELECT ROUND(position_z) FROM gameobject WHERE guid=99466461 AND id=378348" == 68
+db "SELECT COUNT(*) FROM character_queststatus_objectives o JOIN characters c USING(guid) WHERE c.name='Lowbot' AND o.quest=69901 AND o.objective=0 AND o.data>=3" == 1
+db "SELECT COUNT(*) FROM character_queststatus_objectives o JOIN characters c USING(guid) WHERE c.name='Cliffy' AND o.quest=69901 AND o.objective=0 AND o.data>=1" == 1
+db "SELECT COUNT(*) FROM character_queststatus_objectives o JOIN characters c USING(guid) WHERE c.name='Undercliff' AND o.quest=69901 AND o.objective=0 AND o.data>=1" == 1
+log Bots.log "island_recovery|\"method\":\"hearth\"" == 0
