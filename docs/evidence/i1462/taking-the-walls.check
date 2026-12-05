@@ -1,0 +1,5 @@
+db world "SELECT CONCAT(id) FROM creature WHERE guid=99030170" == 186933
+db world "SELECT CONCAT(id) FROM creature WHERE guid=99030182" == 196265
+db world "SELECT COUNT(*) FROM conditions WHERE SourceTypeOrReferenceId=15 AND SourceGroup=27827" == 2
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid=r.guid WHERE c.name='Wallsfive' AND r.quest=66044" == 1
+db "SELECT COUNT(*) FROM bot_stopped s JOIN characters c ON c.guid=s.guid WHERE c.name='Wallsfive'" == 0
