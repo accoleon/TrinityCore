@@ -3111,6 +3111,14 @@ bool BotTravelMgr::UpdateRoutedTrip(Player* bot, BotTravelTrip& trip, BotTravelH
         }
         float const d2 = std::hypot(bot->GetPositionX() - x, bot->GetPositionY() - y);
         bool const held = bot->IsInCombat() || bot->HasUnitState(UNIT_STATE_CASTING);
+        // A pending blocked-walk flight waits ROUTED_FLY_BLOCKED_PENDING_MS of this executor's own time: a fight, a cast or
+        // a gap in which another layer drove the bot (a rest) restarts its clock and its mount try, so a pull that dismounts
+        // the bot mid-summon does not end the flight before the mount is summoned again.
+        if (trip.FlyBlocked == 2 && (held || (trip.WalkTickMs && now - trip.WalkTickMs > ROUTED_WALK_GAP_MS)))
+        {
+            trip.FlyBlockedMs = now;
+            trip.MountMs = 0;
+        }
         // The hop is ridden the way a player mounts before a run: summon the mount (TryStartMount's rule: level,
         // outdoors, the area's flags, a ride that beats the walk) - a fly hop needs it for MoveToArriving's TryFlyTo.
         // An unmounted bot seen indoors is tried again the tick it is outdoors (a player mounts on the doorstep),
