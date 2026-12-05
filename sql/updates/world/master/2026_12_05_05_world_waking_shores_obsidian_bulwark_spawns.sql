@@ -32,8 +32,7 @@ INSERT INTO `creature_queststarter` (`id`,`quest`,`VerifiedBuild`) VALUES
 (187290,65795,0);   -- Next Steppes
 
 -- Lessons from Our Past (72241): objective 431793 is kill credit 193938 for choosing gossip option 107399
--- "Tell me of the dracthyr's origins." of Scalecommander Emberthal's menu 30029. The menu has no gossip_menu
--- row: its source text 16777341 is not in npc_text here, so the menu shows the default gossip text.
+-- "Tell me of the dracthyr's origins." of Scalecommander Emberthal's menu 30029.
 DELETE FROM `creature_template_gossip` WHERE `CreatureID`=192795;
 INSERT INTO `creature_template_gossip` (`CreatureID`,`MenuID`,`VerifiedBuild`) VALUES
 (192795,30029,0);
@@ -52,6 +51,22 @@ DELETE FROM `smart_scripts` WHERE `entryorguid`=192795 AND `source_type`=0;
 INSERT INTO `smart_scripts` (`entryorguid`,`source_type`,`id`,`link`,`event_type`,`event_phase_mask`,`event_chance`,`event_flags`,`event_param1`,`event_param2`,`event_param3`,`event_param4`,`event_param5`,`action_type`,`action_param1`,`action_param2`,`action_param3`,`action_param4`,`action_param5`,`action_param6`,`target_type`,`target_param1`,`target_param2`,`target_param3`,`target_param4`,`target_x`,`target_y`,`target_z`,`target_o`,`comment`) VALUES
 (192795,0,0,1,62,0,100,0,30029,0,0,0,0,33,193938,0,0,0,0,0,7,0,0,0,0,0,0,0,0,'Scalecommander Emberthal - On gossip option 0 of menu 30029 selected - Give kill credit Kill Credit: Emberthal (193938)'),
 (192795,0,1,0,61,0,100,0,0,0,0,0,0,72,0,0,0,0,0,0,7,0,0,0,0,0,0,0,0,'Scalecommander Emberthal - Linked - Close gossip');
+
+-- A creature_template_gossip menu is loaded only with a gossip_menu row whose npc_text exists: the menus' texts
+-- (LoreWalker npc_text, broadcast texts present in hotfixes.broadcast_text).
+DELETE FROM `npc_text` WHERE `ID` IN (16777341,16777348,16777349,16777353);
+INSERT INTO `npc_text` (`ID`,`Probability0`,`Probability1`,`Probability2`,`Probability3`,`Probability4`,`Probability5`,`Probability6`,`Probability7`,`BroadcastTextID0`,`BroadcastTextID1`,`BroadcastTextID2`,`BroadcastTextID3`,`BroadcastTextID4`,`BroadcastTextID5`,`BroadcastTextID6`,`BroadcastTextID7`,`VerifiedBuild`) VALUES
+(16777341,1,0,0,0,0,0,0,0,223151,0,0,0,0,0,0,0,0),
+(16777348,1,0,0,0,0,0,0,0,217993,0,0,0,0,0,0,0,0),
+(16777349,1,0,0,0,0,0,0,0,218006,0,0,0,0,0,0,0,0),
+(16777353,1,0,0,0,0,0,0,0,218018,0,0,0,0,0,0,0,0);
+
+DELETE FROM `gossip_menu` WHERE `MenuID` IN (30029,28002,28008,28010);
+INSERT INTO `gossip_menu` (`MenuID`,`TextID`,`VerifiedBuild`) VALUES
+(30029,16777341,0),
+(28002,16777348,0),
+(28008,16777349,0),
+(28010,16777353,0);
 
 -- Gossip and quest giver flags as LoreWalker has them on the NPCs above: a gossip option is offered only by a
 -- creature with UNIT_NPC_FLAG_GOSSIP.

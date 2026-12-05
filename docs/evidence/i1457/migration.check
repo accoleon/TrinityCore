@@ -6,3 +6,5 @@ db world "SELECT COUNT(*) FROM creature_queststarter WHERE (id,quest) IN ((18627
 log "(?i)(30029|192795|99467\d{3}|193938).*" == 0
 db world "SELECT COUNT(*) FROM creature_template WHERE entry IN (192795,185878,186331,187466,188158,191126,193456) AND npcflag & 3 = 3" == 7
 db world "SELECT COUNT(*) FROM gossip_menu_option WHERE MenuID IN (28002,28008,28010)" == 3
+db world "SELECT COUNT(*) FROM gossip_menu WHERE MenuID IN (30029,28002,28008,28010)" == 4
+log DBErrors.log "(?i)(gossip menu|npc_?text).*(30029|28002|28008|28010|1677734[19]|16777353|16777348)" == 0
