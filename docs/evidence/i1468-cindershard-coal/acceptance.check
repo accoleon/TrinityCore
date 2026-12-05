@@ -1,0 +1,6 @@
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid=r.guid WHERE c.name='Cinderfall' AND r.quest=66056" == 1
+db "SELECT COUNT(*) FROM bot_stopped s JOIN characters c ON c.guid=s.guid WHERE c.name='Cinderfall'" == 0
+db world "SELECT COUNT(*) FROM smart_scripts WHERE entryorguid=377012 AND source_type=1 AND action_type=12 AND action_param1=189875" == 1
+db world "SELECT COUNT(*) FROM creature_loot_template WHERE Entry=189875 AND Item=192548 AND QuestRequired=1" == 1
+db world "SELECT COUNT(*) FROM creature_template_difficulty WHERE Entry=189875 AND LootID=189875" >= 1
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_05_15_world_cindershard_coal_animated_cindershard.sql'" == 1

@@ -1,0 +1,10 @@
+12-05 13:30:11.060  9055  Guide.interact.use             bot        107        {"step":827,"kind":"scripted","result":"event_ended","how":"progress","ms":10}
+12-05 13:30:11.301  9057  Guide.quest.objective          bot        107        {"step":827,"quest":66056,"objective":427550,"objective_type":1,"object":192548,"from":0,"to":1,"required":6}
+12-05 13:30:11.552  9061  Guide.quest.objective          bot        107        {"step":827,"quest":66056,"objective":427550,"objective_type":1,"object":192548,"from":1,"to":2,"required":6}
+12-05 13:30:11.805  9065  Guide.quest.objective          bot        107        {"step":827,"quest":66056,"objective":427550,"objective_type":1,"object":192548,"from":2,"to":3,"required":6}
+12-05 13:30:11.815  9069  Combat.rotation.engage         bot        107        {"entry":189875,"guid":"Creature-0-1-2444-0-189875-00000004A8","name":"Animated Cindershards","started_by":"attacked","distance":0,"bot_hp":96.3590316772461,...
+12-05 13:30:12.056  9072  Guide.quest.objective          bot        107        {"step":827,"quest":66056,"objective":427550,"objective_type":1,"object":192548,"from":3,"to":4,"required":6}
+12-05 13:30:19.595  9148  Guide.quest.objective          bot        107        {"step":827,"quest":66056,"objective":427550,"objective_type":1,"object":192548,"from":4,"to":5,"required":6}
+12-05 13:30:19.844  9155  Guide.quest.objective          bot                   {"step":828,"quest":66056,"objective":427550,"objective_type":1,"object":192548,"from":5,"to":6,"required":6}
+12-05 13:30:19.844  9156  Guide.quest.objectives_done    bot                   {"step":828,"quest":66056}
+12-05 13:30:31.177  9222  Guide.quest.turned_in          bot        110        {"step":830,"quest":66056,"quest_level":21,"to":"npc","entry":186493,"xp":2900,"reward_item":0}
