@@ -7953,6 +7953,27 @@ void BotQuestMgr::DoClick(Player* bot, State& state, BotGuideStep const& step)
         if (bot->IsNonMeleeSpellCast(false))
             return;
 
+        // The object's use spell left the bot holding it: an aura of that spell that ticks a periodic dummy and that
+        // moving does not break (the Overgrown Weeds' Pulling Weeds 375390, pulled out by walking away). The credit
+        // comes from the walk, so the bot walks away from the object while the aura lasts instead of standing still.
+        if (step.QuestId && go && GetQuestObjectiveTotal(bot, step.QuestId) == state.ClickCastBefore && !bot->isMoving())
+            if (GameObjectTemplate const* info = go->GetGOInfo(); info && info->type == GAMEOBJECT_TYPE_GOOBER && info->goober.spell)
+                if (Aura const* held = bot->GetAura(info->goober.spell);
+                    held && held->GetSpellInfo()->HasAura(SPELL_AURA_PERIODIC_DUMMY)
+                    && !held->GetSpellInfo()->HasAuraInterruptFlag(SpellAuraInterruptFlags::Moving))
+                {
+                    constexpr float PULL_WALK_YD = 12.0f;
+                    float const angle = bot->GetExactDist2d(go) > 0.5f ? go->GetAbsoluteAngle(bot) : bot->GetOrientation();
+                    float px = 0.0f;
+                    float py = 0.0f;
+                    float pz = 0.0f;
+                    go->GetNearPoint(bot, px, py, pz, PULL_WALK_YD, angle);
+                    InteractEv("click", bot, state, go->GetEntry(), go->GetGUID(), step.QuestId, "pull_walk")
+                        .UInt("spell", info->goober.spell).Real("yd", PULL_WALK_YD).Emit();
+                    WalkToTarget(bot, state, px, py, pz);
+                    return;
+                }
+
         // A quest-less use's cast waits for no credit: its effect is the step.
         if (step.QuestId && getMSTimeDiff(state.ClickCastMs, nowMs) < BOT_CLICK_CREDIT_WAIT_MS
             && GetQuestObjectiveTotal(bot, step.QuestId) == state.ClickCastBefore)
