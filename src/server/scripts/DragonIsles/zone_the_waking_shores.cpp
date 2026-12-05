@@ -60,7 +60,7 @@ struct at_waking_shores_vertical_enhancement_apparatus : AreaTriggerAI
         float z = player->GetMap()->GetHeight(player->GetPhaseShift(), landing.GetPositionX(), landing.GetPositionY(), PillarTopSearchZ, true, PillarTopSearchZ);
         if (z <= INVALID_HEIGHT)
         {
-            TC_LOG_ERROR("scripts", "at_waking_shores_vertical_enhancement_apparatus: no ground under the pillar landing ({}, {})", landing.GetPositionX(), landing.GetPositionY());
+            TC_LOG_ERROR("scripts.waking_shores", "at_waking_shores_vertical_enhancement_apparatus: no ground under the pillar landing ({}, {})", landing.GetPositionX(), landing.GetPositionY());
             return;
         }
         landing.m_positionZ = z;
@@ -68,7 +68,7 @@ struct at_waking_shores_vertical_enhancement_apparatus : AreaTriggerAI
 
         player->KilledMonsterCredit(NPC_KILL_CREDIT_USED_TRAMPOLINE);
         player->GetMotionMaster()->MoveJump(EVENT_JUMP_VERTICAL_ENHANCEMENT, landing, LaunchTime, LaunchArcHeight, {}, {}, false, true);
-        TC_LOG_INFO("scripts", "Vertical Enhancement Apparatus: {} launched to the pillar top ({:.1f}, {:.1f}, {:.1f})",
+        TC_LOG_INFO("scripts.waking_shores", "Vertical Enhancement Apparatus: {} launched to the pillar top ({:.1f}, {:.1f}, {:.1f})",
             player->GetName(), landing.GetPositionX(), landing.GetPositionY(), landing.GetPositionZ());
     }
 };
