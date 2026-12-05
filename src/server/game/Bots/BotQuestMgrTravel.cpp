@@ -2665,7 +2665,8 @@ BotMoveOutcome BotQuestMgr::MoveToArriving(Player* bot, State& state, float x, f
     // Or `|walk` - the step's own trip is walked too ('Enter the building |walk': a flight to its doorway landed
     // on the roof above it). The walk-in-first leg to such a row runs under a later step and may still fly.
     BotGuideStep const* const current = state.Route && state.Step < state.Route->Steps.size() ? &state.Route->Steps[state.Step] : nullptr;
-    bool const noTravel = current && (current->NoTravel || current->ForceWalk);
+    // A flight leg already in the air (the walk watchdog's stuck recovery on such a row) is flown on, not walked under.
+    bool const noTravel = current && (current->NoTravel || current->ForceWalk) && !BotTravelMgr::OnFlightLeg(bot);
     if (allowFly && !noTravel && sBotTravelMgr->TryFlyTo(bot, x, y, z))
     {
         state.HasMoveTarget = true;

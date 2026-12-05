@@ -3436,11 +3436,12 @@ bool BotTravelMgr::UpdateRoutedTrip(Player* bot, BotTravelTrip& trip, BotTravelH
         // ISLAND_QUICK_NODES), and, when that is not decisive (out of nodes, an unloaded tile), from the point toward the
         // bot. Off the island, or a walk that stalled for ROUTED_WALK_STALL_MS after a blocked/partial walk was seen on this
         // hop (FlyBlocked 1 at the stall, \a stalled), makes the flight pending (FlyBlocked 2); anything else marks the hop
-        // checked (1). Travel.executor.walk_blocked is its row.
+        // checked (1). Travel.executor.walk_blocked is its row. A `|walk` row bars the early signals only: its stall is
+        // flown before the island recovery takes the bot away (a point the walk never reached, as any other stall).
         auto checkWalkBlocked = [&](char const* signal, IslandSearch const* fromBot, bool stalled) -> bool
         {
             trip.FlyBlocked = 1;
-            if (!CanFlyByTravel(bot) || trip.NoTravel || host.WalksOnly() || !bot->IsAlive())
+            if (!CanFlyByTravel(bot) || trip.NoTravel || (host.WalksOnly() && !stalled) || !bot->IsAlive())
                 return false;
             IslandSearch const fwd = fromBot ? *fromBot : SearchIsland(bot, x, y, z, false, false, ISLAND_QUICK_NODES);
             bool off = fwd.R.OffIsland();
@@ -3635,7 +3636,7 @@ bool BotTravelMgr::UpdateRoutedTrip(Player* bot, BotTravelTrip& trip, BotTravelH
             // pending or in the air waits for it; one whose flight came down short flies again (up to
             // ROUTED_FLY_BLOCKED_FLIGHTS); one not yet flown on this hop makes the flight pending (the stall is the
             // blocked walk's signal). Only a refused or failed flight (FlyBlocked 4), or a bot that cannot fly here, goes on.
-            if (h.Kind == "walk" && CanFlyByTravel(bot) && !trip.NoTravel && !host.WalksOnly() && bot->IsAlive())
+            if (h.Kind == "walk" && CanFlyByTravel(bot) && !trip.NoTravel && bot->IsAlive())
             {
                 bool flying = false;
                 char const* why = "";

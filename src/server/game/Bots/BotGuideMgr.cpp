@@ -2293,11 +2293,14 @@ namespace
 
     /// Every floor at (x, y), highest first, with the UiMap each maps to. The floors are found top-down - a probe
     /// from MAX_HEIGHT whose ray reaches every floor below it, then again from just under each floor found.
+    /// A rock stack (an overhang of piled cliff models over a path) holds a dozen surfaces and more above the floor
+    /// a walker stands on: the probe runs on down to the lowest surface, up to MAX_PROBES, so that floor is a candidate.
     void ProbeFloors(Map* map, PhaseShift const& phaseShift, float x, float y, std::vector<FloorProbe>& all)
     {
+        constexpr uint32 MAX_PROBES = 64;
         float from = MAX_HEIGHT;
         float previous = std::numeric_limits<float>::infinity();
-        for (uint32 i = 0; i < 12; ++i)
+        for (uint32 i = 0; i < MAX_PROBES; ++i)
         {
             float const h = map->GetHeight(phaseShift, x, y, from, true, i ? 500.0f : 2.0f * MAX_HEIGHT);
             if (!std::isfinite(h) || h < -10000.0f || h > previous - 0.5f)
