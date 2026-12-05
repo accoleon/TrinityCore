@@ -1,0 +1,19 @@
+# tools/telemetry/telemetry i1440 timeline Secresb --limit 0 | grep 69899 (quest/interact rows)
+12-04 16:37:01.667  5636  Guide.quest.accepted           bot         65        {"step":549,"quest":69899,"quest_level":15,"from":"npc","entry":193500,"giver_guid":"Creature-0-1-2444-0-193500-00000000D2"}
+12-04 16:37:01.919  5641  Guide.interact.talk            bot         66        {"step":550,"entry":193500,"guid":"Creature-0-1-2444-0-193500-00000000D2","quest":69899,"result":"credited","kind":"objective_gossip","objective":430129,"tot...
+12-04 16:37:02.140  5650  Guide.quest.objective          bot                   {"step":551,"quest":69899,"objective":430129,"objective_type":0,"object":193500,"from":0,"to":1,"required":1}
+12-04 16:38:32.805  6381  Guide.interact.use             bot         67        {"step":551,"entry":378891,"guid":"GameObject-0-1-2444-0-378891-0000000001","quest":69899,"result":"used","kind":"gameobject","gameobject":378891,"name":"Exp...
+12-04 16:38:33.055  6385  Guide.quest.objective          bot         67        {"step":551,"quest":69899,"objective":429896,"objective_type":2,"object":378891,"from":0,"to":1,"required":1}
+12-04 16:38:33.056  6392  Guide.interact.talk            bot         77        {"step":552,"entry":192298,"guid":"Creature-0-1-2444-0-192298-00000000D5","quest":69899,"result":"credited","kind":"gossip_hello_proxy","objective":431665,"c...
+12-04 16:38:33.308  6396  Guide.quest.objective          bot                   {"step":553,"quest":69899,"objective":431665,"objective_type":0,"object":197810,"from":0,"to":1,"required":1}
+12-04 16:38:33.308  6397  Guide.quest.objective          bot                   {"step":553,"quest":69899,"objective":431667,"objective_type":0,"object":198087,"from":0,"to":1,"required":1}
+12-04 16:38:33.308  6398  Guide.quest.objective          bot                   {"step":553,"quest":69899,"objective":431666,"objective_type":0,"object":196483,"from":0,"to":1,"required":1}
+12-04 16:38:33.308  6399  Guide.quest.objectives_done    bot                   {"step":553,"quest":69899}
+12-04 16:38:33.558  6408  Guide.quest.turned_in          bot         79        {"step":555,"quest":69899,"quest_level":15,"to":"npc","entry":192298,"xp":1050,"reward_item":0}
+
+# tools/observe/observe i1440 check docs/evidence/i1440/secret-research.check
+PASS  1  db  1 == 1  SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN c
+PASS  2  db  1 == 1  SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN c
+PASS  3  db  1 == 1  SELECT COUNT(*) FROM gameobject WHERE guid=99466460 AND id=3
+PASS  4  db  1 == 1  SELECT COUNT(*) FROM updates WHERE name='2026_12_04_15_world
+check: 4 passed, 0 failed
