@@ -1,0 +1,22 @@
+# tools/telemetry/telemetry i1459 timeline Sparpal --limit 0 | grep -E 'Guide\.(quest|step\.(done|failed))|interact.gossip' (first gossip + every credit + turn-in + next stop)
+12-05 04:12:59.229  3284  Guide.quest.accepted             bot         33        {"step":2,"quest":28762,"quest_level":1,"from":"npc","entry":197,"giver_guid":"Creature-0-1-0-0-197-0000000589"}
+12-05 04:13:04.284  3365  Guide.quest.staged               gm                    {"quest":66079,"verb":"reward","status":6}
+12-05 04:13:04.284  3368  Guide.quest.edited               bot                   {"quest":66079,"window_s":60,"note":"cursor back at the staged step_order 455 (index 771; it was at index 771)","step_order":455,"index":771,"from_index":771}
+12-05 04:13:05.490  3378  Guide.quest.staged               gm                    {"quest":72241,"verb":"reward","status":6}
+12-05 04:13:05.490  3381  Guide.quest.edited               bot                   {"quest":72241,"window_s":60,"note":"cursor back at the staged step_order 455 (index 771; it was at index 771)","step_order":455,"index":771,"from_index":771}
+12-05 04:13:06.679  3391  Guide.quest.staged               gm                    {"quest":66078,"verb":"add","status":3}
+12-05 04:13:06.679  3394  Guide.quest.edited               bot                   {"quest":66078,"window_s":60,"note":"cursor back at the staged step_order 455 (index 771; it was at index 771)","step_order":455,"index":771,"from_index":771}
+12-05 04:13:08.246  3404  Guide.quest.given_up             bot         42    14  {"step":771,"quest":28762,"reason":"no step of the current route names it, so the slot is dead weight (the log held 2 of 35 slots); swept on the bot's own cl...
+12-05 04:13:57.318  3896  Guide.quest.objective            bot         43        {"step":771,"quest":66078,"objective":423893,"objective_type":0,"object":187158,"from":0,"to":1,"required":8}
+12-05 04:14:54.675  4377  Guide.quest.objective            bot         43        {"step":771,"quest":66078,"objective":423893,"objective_type":0,"object":187158,"from":1,"to":2,"required":8}
+12-05 04:15:54.529  5252  Guide.quest.objective            bot         43        {"step":771,"quest":66078,"objective":423893,"objective_type":0,"object":187158,"from":2,"to":3,"required":8}
+12-05 04:16:54.578  5964  Guide.quest.objective            bot         43        {"step":771,"quest":66078,"objective":423893,"objective_type":0,"object":187158,"from":3,"to":4,"required":8}
+12-05 04:17:50.879  6431  Guide.quest.objective            bot         43        {"step":771,"quest":66078,"objective":423893,"objective_type":0,"object":187158,"from":4,"to":5,"required":8}
+12-05 04:18:43.751  6859  Guide.quest.objective            bot         43        {"step":771,"quest":66078,"objective":423893,"objective_type":0,"object":187158,"from":5,"to":6,"required":8}
+12-05 04:19:39.804  7215  Guide.quest.objective            bot         43        {"step":771,"quest":66078,"objective":423893,"objective_type":0,"object":187158,"from":6,"to":7,"required":8}
+12-05 04:20:37.133  7747  Guide.quest.objective            bot         43        {"step":771,"quest":66078,"objective":423893,"objective_type":0,"object":187158,"from":7,"to":8,"required":8}
+12-05 04:20:37.133  7748  Guide.quest.objectives_done      bot         43        {"step":771,"quest":66078}
+12-05 04:20:42.622  7833  Guide.quest.turned_in            bot         80        {"step":774,"quest":66078,"quest_level":20,"to":"npc","entry":186274,"xp":2750,"reward_item":0}
+12-05 04:20:43.123  7845  Guide.quest.accepted             bot         82        {"step":776,"quest":65956,"quest_level":20,"from":"npc","entry":192795,"giver_guid":"Creature-0-1-2444-0-192795-00000000BF"}
+12-05 04:23:50.141  9232  Guide.step.failed                bot         83        {"guide":"Leveling Guides\\Dragonflight (10-70)\\Full Zones (Story + Side Quests)\\Intro & The Waking Shores (Full Zone)","step":777,"zygor_step":457,"action...
+12-05 04:13:16.826  3501  Guide.interact.gossip            bot         43        {"step":771,"entry":187189,"guid":"Creature-0-1-2444-0-187189-0000000039","quest":66078,"result":"credits_nothing","kind":"bound_step","menu":27829,"option":...

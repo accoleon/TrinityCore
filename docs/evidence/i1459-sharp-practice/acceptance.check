@@ -1,0 +1,2 @@
+db "SELECT count(*) FROM bot_stopped WHERE guid=91" == 0
+log Bots.log "combat_facing_end" >= 8
