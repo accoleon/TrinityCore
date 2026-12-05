@@ -1,0 +1,8 @@
+# Pain Management (70240): a fresh staged bot (Painmendb) from guide step_order 409 (index 695) to the turn-in.
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_05_01_world_waking_shores_pain_management.sql'" == 1
+# Filling Vial casts (Near Garden Water aura held) - no CASTER_AURASTATE failure this boot
+log "spells.cast GO caster=Painmendb spell=385010" >= 1
+log "spells.cast FAIL caster=Painmendb spell=385010" == 0
+# Quest rewarded, no stop row (read after saveall)
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid=r.guid WHERE c.name='Painmendb' AND r.quest=70240" == 1
+db "SELECT COUNT(*) FROM bot_stopped s JOIN characters c ON c.guid=s.guid WHERE c.name='Painmendb'" == 0
