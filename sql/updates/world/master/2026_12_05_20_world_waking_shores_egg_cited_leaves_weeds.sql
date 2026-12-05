@@ -15,6 +15,12 @@ INSERT INTO `gameobject` (`guid`,`id`,`map`,`zoneId`,`areaId`,`spawnDifficulties
 (99470134,377231,2444,13644,13727,'0',0,0,0,-1,1735.73,-264.889,337.852,2.8714,0,0,-0.990889,-0.134685,300,255,1,'',NULL,0),     -- Overgrown Weeds
 (99470135,377231,2444,13644,13727,'0',0,0,0,-1,1701.3,-258.999,333.378,3.30862,0,0,-0.996515,0.0834186,300,255,1,'',NULL,0);     -- Overgrown Weeds
 
+-- Pulling Weeds' effect 0 targets the nearby gameobject by entry (TARGET_GAMEOBJECT_NEARBY_ENTRY): without a condition
+-- the search finds no target and the whole cast fails (SPELL_FAILED_BAD_IMPLICIT_TARGETS).
+DELETE FROM `conditions` WHERE `SourceTypeOrReferenceId`=13 AND `SourceGroup`=1 AND `SourceEntry`=375390;
+INSERT INTO `conditions` (`SourceTypeOrReferenceId`,`SourceGroup`,`SourceEntry`,`SourceId`,`ElseGroup`,`ConditionTypeOrReference`,`ConditionTarget`,`ConditionValue1`,`ConditionValue2`,`ConditionValue3`,`ConditionStringValue1`,`NegativeCondition`,`ErrorType`,`ErrorTextId`,`ScriptName`,`Comment`) VALUES
+(13,1,375390,0,0,31,0,5,377231,0,'',0,0,0,'','Pulling Weeds targets Overgrown Weeds');
+
 DELETE FROM `spell_script_names` WHERE `spell_id`=375390 AND `ScriptName`='spell_waking_shores_pulling_weeds';
 INSERT INTO `spell_script_names` (`spell_id`,`ScriptName`) VALUES
 (375390,'spell_waking_shores_pulling_weeds');
