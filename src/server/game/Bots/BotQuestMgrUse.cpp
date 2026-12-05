@@ -597,14 +597,10 @@ namespace
         }
     }
 
-    /// True when creature \a entry's SmartAI has a SMART_EVENT_SPELLHIT row for \a spellId (or any spell) that ends in
+    /// True when \a events has a SMART_EVENT_SPELLHIT row for \a spellId (or any spell) that ends in
     /// SMART_ACTION_CALL_KILLEDMONSTER for \a creditEntry, directly or through its link chain.
-    bool SpellHitCreditsEntry(uint32 entry, uint32 spellId, uint32 creditEntry)
+    bool EventsCreditSpellHit(SmartAIEventList const& events, uint32 spellId, uint32 creditEntry)
     {
-        CreatureTemplate const* creatureTemplate = sObjectMgr->GetCreatureTemplate(entry);
-        if (!creatureTemplate || creatureTemplate->AIName != "SmartAI")
-            return false;
-        SmartAIEventList events = sSmartScriptMgr->GetScript(int32(entry), SMART_SCRIPT_TYPE_CREATURE);
         auto credits = [creditEntry](SmartScriptHolder const& holder)
         {
             return holder.action.type == SMART_ACTION_CALL_KILLEDMONSTER && holder.action.killedMonster.creature == creditEntry;
@@ -627,6 +623,37 @@ namespace
                 link = next->link;
             }
         }
+        return false;
+    }
+
+    /// The script a spawned creature runs: its own per-spawn script (entryorguid = -spawnId) replaces the entry's.
+    SmartAIEventList SpawnScript(uint32 entry, ObjectGuid::LowType spawnId)
+    {
+        SmartAIEventList events = spawnId ? sSmartScriptMgr->GetScript(-int32(spawnId), SMART_SCRIPT_TYPE_CREATURE) : SmartAIEventList();
+        return events.empty() ? sSmartScriptMgr->GetScript(int32(entry), SMART_SCRIPT_TYPE_CREATURE) : events;
+    }
+
+    /// True when this spawned creature's SmartAI credits \a creditEntry on a hit of \a spellId.
+    bool CreatureSpellHitCredits(Creature const* creature, uint32 spellId, uint32 creditEntry)
+    {
+        if (!creature || !creature->GetCreatureTemplate() || creature->GetCreatureTemplate()->AIName != "SmartAI")
+            return false;
+        return EventsCreditSpellHit(SpawnScript(creature->GetEntry(), creature->GetSpawnId()), spellId, creditEntry);
+    }
+
+    /// True when creature \a entry's SmartAI, or the per-spawn script of one of its spawns, has a SMART_EVENT_SPELLHIT
+    /// row for \a spellId (or any spell) that ends in SMART_ACTION_CALL_KILLEDMONSTER for \a creditEntry, directly or
+    /// through its link chain.
+    bool SpellHitCreditsEntry(uint32 entry, uint32 spellId, uint32 creditEntry)
+    {
+        CreatureTemplate const* creatureTemplate = sObjectMgr->GetCreatureTemplate(entry);
+        if (!creatureTemplate || creatureTemplate->AIName != "SmartAI")
+            return false;
+        if (EventsCreditSpellHit(sSmartScriptMgr->GetScript(int32(entry), SMART_SCRIPT_TYPE_CREATURE), spellId, creditEntry))
+            return true;
+        for (auto const& [spawnId, data] : sObjectMgr->GetAllCreatureData())
+            if (data.id == entry && EventsCreditSpellHit(sSmartScriptMgr->GetScript(-int32(spawnId), SMART_SCRIPT_TYPE_CREATURE), spellId, creditEntry))
+                return true;
         return false;
     }
 
@@ -5659,6 +5686,7 @@ bool BotQuestMgr::UseOverrideBarOnQuestCreature(Player* bot, State& state, Quest
             bot->GetCreatureListWithEntryInGrid(candidates, entry, BOT_QUEST_ITEM_SEARCH_RANGE);
             for (Creature* candidate : candidates)
                 if (candidate->IsAlive() && candidate->IsInWorld() && bot->InSamePhase(candidate)
+                    && CreatureSpellHitCredits(candidate, aim.Spell->Id, uint32(aim.Objective->ObjectID))
                     && !state.ItemUseUnreachable.count(candidate->GetGUID())
                     && (!target || bot->GetDistance(candidate) < bot->GetDistance(target)))
                 {
