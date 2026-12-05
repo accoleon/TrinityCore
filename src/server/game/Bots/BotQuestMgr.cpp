@@ -1695,10 +1695,11 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
     // A spell- or script-driven flight (a MoveJump from a spring or a jump-charge, a knockback's arc: an
     // EFFECT_MOTION_TYPE generator at MOTION_PRIORITY_HIGHEST) is a spline a client flies to its end without input.
     // A step that moves, mounts or stops the bot now ends the flight where it stands (StopMoving finalizes the
-    // spline), so the route waits for the landing.
+    // spline), so the route waits for the landing. A generator added this tick has not launched its spline yet
+    // (its initialization runs at the next motion update), so the generator, not the spline, is the test.
     if (MovementGenerator const* const top = bot->GetMotionMaster()->GetCurrentMovementGenerator(MOTION_SLOT_ACTIVE);
         top && top->Priority == MOTION_PRIORITY_HIGHEST && top->GetMovementGeneratorType() == EFFECT_MOTION_TYPE
-        && !top->HasFlag(MOVEMENTGENERATOR_FLAG_FINALIZED) && !bot->movespline->Finalized())
+        && !top->HasFlag(MOVEMENTGENERATOR_FLAG_FINALIZED))
     {
         RefreshStepBudget(state, now);
         state.RestExit = "jumping";
