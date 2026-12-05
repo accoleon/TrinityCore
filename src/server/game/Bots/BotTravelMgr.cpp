@@ -855,13 +855,53 @@ BotTravelMgr::FlightPlan BotTravelMgr::PlanFlightLine(Player const* bot, float x
         plan.TargetIndoors = true;
         return fail("the target is inside a building or on top of one");
     }
-    plan = PlanOpenFlight(map, ps, s, t);
+    // A target on a ledge in a cliff's side is reached from the open air in front of the ledge: when the descent along the
+    // leg's own bearing runs into the rock, an approach point FLIGHT_APPROACH_YD out from the target on one of eight
+    // headings (the leg's own side first), above the target with open ground under it and a clear line down to the
+    // target, is flown to and the last segment drops onto the ledge.
+    auto openFlight = [&](G3D::Vector3 const& from) -> FlightPlan
+    {
+        FlightPlan open = PlanOpenFlight(map, ps, from, t);
+        if (open.Ok || open.Refusal != "vmap obstacle on the descent")
+            return open;
+        float const fromTarget = std::atan2(from.y - t.y, from.x - t.x);
+        static constexpr float ORDER[8] = { 0.0f, 1.0f, 7.0f, 2.0f, 6.0f, 3.0f, 5.0f, 4.0f };
+        for (float const out : { 25.0f, 45.0f })
+            for (float const up : { 15.0f, 30.0f })
+                for (uint32 k = 0; k < 8; ++k)
+                {
+                    float const a = fromTarget + ORDER[k] * float(M_PI) / 4.0f;
+                    G3D::Vector3 const ap(t.x + std::cos(a) * out, t.y + std::sin(a) * out, t.z + up);
+                    float const g = map->GetHeight(ps, ap.x, ap.y, ap.z, true, 200.0f);
+                    if (g > INVALID_HEIGHT && ap.z - g < 3.0f)
+                        continue;                               // inside the rock or on the ground
+                    if (AreaRefusesFlying(map, ps, ap.x, ap.y, ap.z))
+                        continue;
+                    if (!map->isInLineOfSight(ps, ap.x, ap.y, ap.z, t.x, t.y, t.z + FLIGHT_BODY_LIFT_YD, LINEOFSIGHT_ALL_CHECKS,
+                            VMAP::ModelIgnoreFlags::Nothing))
+                        continue;
+                    FlightPlan toAp = PlanOpenFlight(map, ps, from, ap);
+                    if (!toAp.Ok)
+                        continue;
+                    toAp.Path.push_back(t);
+                    toAp.Length += (t - ap).length();
+                    toAp.Shape = "approach";
+                    toAp.ShapeDetail = fmt::format("direct: {}; approach {:.0f} yd out at heading {:.0f} deg, {:.0f} yd up ({:.1f}, {:.1f}, {:.1f})",
+                        open.Refusal, out, a * 180.0f / float(M_PI), up, ap.x, ap.y, ap.z);
+                    toAp.Smooth = false;
+                    return toAp;
+                }
+        open.Refusal += "; no approach point has a clear line down";
+        return open;
+    };
+    plan = openFlight(s);
     // A target straight over the start (a cliff top above its foot, a ledge over an overhang) has no run-out to climb along,
     // or its climb runs up the rock: the bot flies out from under it first, the way a player backs away from a cliff
     // before climbing. A run-out point FLIGHT_RUNOUT_YD away on one of eight headings, climbed to over the higher of the
     // start's ground, the run-out's ground and the target, with a clear line from the start's body to it; the open flight
     // from there.
-    if (!plan.Ok && (plan.Refusal == "the leg has no horizontal length" || plan.Refusal == "vmap obstacle on the climb"))
+    if (!plan.Ok && (plan.Refusal == "the leg has no horizontal length" || plan.Refusal == "vmap obstacle on the climb"
+        || plan.Refusal.rfind("vmap obstacle on the climb", 0) == 0))
     {
         constexpr float FLIGHT_RUNOUT_CLEARANCE = 40.0f;
         std::string const direct = plan.Refusal;
@@ -882,15 +922,15 @@ BotTravelMgr::FlightPlan BotTravelMgr::PlanFlightLine(Player const* bot, float x
                 if (!map->isInLineOfSight(ps, s.x, s.y, s.z + FLIGHT_BODY_LIFT_YD, ox, oy, oz, LINEOFSIGHT_ALL_CHECKS,
                         VMAP::ModelIgnoreFlags::Nothing))
                     continue;
-                FlightPlan rest = PlanOpenFlight(map, ps, G3D::Vector3(ox, oy, oz), t);
+                FlightPlan rest = openFlight(G3D::Vector3(ox, oy, oz));
                 if (!rest.Ok)
                     continue;
                 rest.Path.insert(rest.Path.begin(), s);
                 rest.Length += (rest.Path[1] - s).length();
                 rest.Dist2d += runout;
-                rest.Shape = "runout";
-                rest.ShapeDetail = fmt::format("direct: {}; run-out {:.0f} yd at heading {:.0f} deg to ({:.1f}, {:.1f}, {:.1f})",
-                    direct, runout, a * 180.0f / float(M_PI), ox, oy, oz);
+                rest.ShapeDetail = fmt::format("direct: {}; run-out {:.0f} yd at heading {:.0f} deg to ({:.1f}, {:.1f}, {:.1f}){}{}",
+                    direct, runout, a * 180.0f / float(M_PI), ox, oy, oz, rest.ShapeDetail.empty() ? "" : "; then ", rest.ShapeDetail);
+                rest.Shape = rest.Shape == "approach" ? "runout_approach" : "runout";
                 rest.Smooth = false;
                 return rest;
             }
@@ -2318,6 +2358,9 @@ namespace
     constexpr uint32 ROUTED_MOUNT_RETRY_MS = 10000;
     /// A blocked-walk flight not launched this long after the verdict (the mount never came) walks on.
     constexpr uint32 ROUTED_FLY_BLOCKED_PENDING_MS = 15000;
+    /// Blocked-walk flights one walk hop launches: a flight cut short (a pull out of the air, a landing short of the
+    /// point) makes the next one pending again, up to this many.
+    constexpr uint32 ROUTED_FLY_BLOCKED_FLIGHTS = 3;
     /// A navmesh path to the hop's point that ends farther than this (2D) from it is a partial walk - the signal
     /// that runs the hop's one island test.
     constexpr float ROUTED_FLY_BLOCKED_GAP_YD = 10.0f;
@@ -3075,6 +3118,7 @@ bool BotTravelMgr::UpdateRoutedTrip(Player* bot, BotTravelTrip& trip, BotTravelH
             trip.FlyBlocked = 0;
             trip.FlyBlockedWhy.clear();
             trip.FlyBlockedMs = 0;
+            trip.FlyBlockedFlights = 0;
             trip.LiquidScanned = false;
             trip.LiquidScannedNear = false;
             trip.LiquidFlights = 0;
@@ -3158,6 +3202,25 @@ bool BotTravelMgr::UpdateRoutedTrip(Player* bot, BotTravelTrip& trip, BotTravelH
         {
             trip.FlyBlockedMs = now;
             trip.MountMs = 0;
+        }
+        // A blocked-walk flight that came down short of the hop's point (a pull dismounted the bot in the air, a leg cut
+        // short) is flown again: the walk from where it landed is still blocked. Not while it is in the air, held, or
+        // within FLIGHT_CUT_SHORT_YD of the point (the walk finishes it).
+        if (h.Kind == "walk" && trip.FlyBlocked == 3 && !trip.FlyToSet && !held && !bot->IsFlying() && !bot->IsInFlight()
+            && bot->movespline->Finalized() && trip.FlyBlockedFlights < ROUTED_FLY_BLOCKED_FLIGHTS
+            && Distance3D(bot, x, y, z) > FLIGHT_CUT_SHORT_YD)
+        {
+            float lx = 0.0f, ly = 0.0f;
+            if (!LaunchedFlightTarget(bot, lx, ly))
+            {
+                BotEvent("Travel", "executor", "fly_blocked").Bot(bot).Span(host.AttemptId(), trip.EvTripId).UInt("trip_no", tripNo)
+                    .UInt("hop", trip.HopIndex + 1).Str("outcome", "repend").Str("walk_blocked", trip.FlyBlockedWhy)
+                    .UInt("flights", trip.FlyBlockedFlights).Real("d3", Distance3D(bot, x, y, z)).Real("dst_x", x).Real("dst_y", y)
+                    .Real("dst_z", z).Bool("mounted", bot->IsMounted()).Emit();
+                trip.FlyBlocked = 2;
+                trip.FlyBlockedMs = now;
+                trip.MountMs = 0;
+            }
         }
         // The hop is ridden the way a player mounts before a run: summon the mount (TryStartMount's rule: level,
         // outdoors, the area's flags, a ride that beats the walk) - a fly hop needs it for MoveToArriving's TryFlyTo.
@@ -3313,6 +3376,7 @@ bool BotTravelMgr::UpdateRoutedTrip(Player* bot, BotTravelTrip& trip, BotTravelH
                     : TryFlyTo(bot, x, y, z, trip.FlyBlockedWhy.c_str()))
                 {
                     trip.FlyBlocked = 3;
+                    ++trip.FlyBlockedFlights;
                     flyBlockedEvent("launched").Emit();
                     // The flight is progress: the watchdog starts over from here.
                     trip.WalkBest = d2;
@@ -3434,7 +3498,11 @@ bool BotTravelMgr::UpdateRoutedTrip(Player* bot, BotTravelTrip& trip, BotTravelH
         else if (now - trip.WalkBestMs > ROUTED_WALK_STALL_MS)
         {
             // Whether the hop's point lies on the bot's navmesh island (one search, on the stall only).
-            IslandSearch const island = SearchIsland(bot, x, y, z, true);
+            // The point's side first, on the quick budget: a ledge or a cliff top is a small island that search
+            // finishes, where the bot's side runs the whole ISLAND_TEST_NODES pool out on the map thread.
+            IslandSearch island = SearchIsland(bot, x, y, z, false, /*fromPoint*/ true, ISLAND_QUICK_NODES);
+            if (!island.R.OffIsland())
+                island = SearchIsland(bot, x, y, z, true);
             bool const canRecover = host.CanIslandRecover();
             watchdogEvent("fired")
                 .Str("island", IslandVerdict(island.R)).Int("island_searched", island.R.Searched).UInt("island_us", island.Us)
