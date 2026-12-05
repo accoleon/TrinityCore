@@ -28,6 +28,9 @@
 namespace BotQuestDetail
 {
     bool WithinStepArriveRadius(Player const* bot, BotGuideStep const& step, float x, float y, float z);
+    /// A click step's point moved onto the step's gameobject spawn that stands at it (within 10 yd in 2D), whatever
+    /// floor the guide point resolved to. False (the point unchanged) when no spawn stands there.
+    bool SnapClickPointToSpawn(Player const* bot, BotGuideStep const& step, float& x, float& y, float& z);
     template <class S>
     BotEvent GuideEv(char const* feature, char const* type, Player const* bot, S const& state)
     {
