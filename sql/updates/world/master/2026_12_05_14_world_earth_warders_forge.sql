@@ -4,7 +4,7 @@
 -- item 192548), and the coal's loot has no rows.
 -- Points: wowhead's map points (UiMap 2022 percent -> world through UiMapAssignment 66185), z the forge floor
 -- the surface probe reads at each (the WMO floor at 207.4; the last coal stands on the terrain outside).
--- The forge's display box runs 30 yd along its local -X from its origin: the orientation turns that side toward
+-- The forge's display box extends 30 yd along its local -X from its origin: the orientation turns that side toward
 -- the guide's point (24.63, 60.88), so the forge covers it.
 DELETE FROM `gameobject` WHERE `guid` BETWEEN 99470114 AND 99470119;
 INSERT INTO `gameobject` (`guid`,`id`,`map`,`zoneId`,`areaId`,`spawnDifficulties`,`phaseUseFlags`,`PhaseId`,`PhaseGroup`,`terrainSwapMap`,`position_x`,`position_y`,`position_z`,`orientation`,`rotation0`,`rotation1`,`rotation2`,`rotation3`,`spawntimesecs`,`animprogress`,`state`,`ScriptName`,`StringId`,`VerifiedBuild`) VALUES
