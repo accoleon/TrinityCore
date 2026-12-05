@@ -7789,7 +7789,9 @@ void BotQuestMgr::DoClick(Player* bot, State& state, BotGuideStep const& step)
     float y = 0.0f;
     float z = 0.0f;
     bool havePoint = sBotGuideMgr->ResolveCoordinate(bot, step, x, y, z);
-    if (!havePoint)
+    if (havePoint)
+        SnapClickPointToSpawn(bot, step, x, y, z);   // the object's own floor, as the step's trip takes
+    else
         havePoint = FindGameObjectSpawn(bot, step.GameObjectId, x, y, z);
 
     // A live instance of the named object, kept across ticks like every other

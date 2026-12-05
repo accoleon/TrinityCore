@@ -87,6 +87,38 @@ namespace BotQuestDetail
             && bot->GetExactDist2d(x, y) <= step.ArriveRadius && BotTravelMgr::OnTargetFloor(bot, x, y, z);
     }
 
+    /// The guide point's z is a floor resolved there (the ground, or the floor near the bot's own height), which need
+    /// not be the object's: the Neferset Frond 206579 stands on a terrace at z 35.5 over a walled pocket at z 10.8 that
+    /// the guide point resolves to from the ground, and the Sunlight Flower 378348 on a cliff top 173 yd over the ground
+    /// its guide point resolves to. A walk (or a flight) to that floor never reaches the object. The nearest spawn of
+    /// the step's entry within CLICK_SPAWN_AT_POINT_YD (2D) of the point; none, or no gameobject on the step: the guide
+    /// point as before.
+    bool SnapClickPointToSpawn(Player const* bot, BotGuideStep const& step, float& x, float& y, float& z)
+    {
+        constexpr float CLICK_SPAWN_AT_POINT_YD = 10.0f;
+        if (step.Action != BotGuideAction::Click || !step.GameObjectId)
+            return false;
+        float bestD = CLICK_SPAWN_AT_POINT_YD;
+        BotWorldIndex::SpawnPos const* best = nullptr;
+        for (BotWorldIndex::SpawnPos const& spawn : BotWorldIndex::GameObjectSpawns(step.GameObjectId))
+        {
+            if (spawn.Map != bot->GetMapId())
+                continue;
+            float const d = std::hypot(spawn.X - x, spawn.Y - y);
+            if (d <= bestD)
+            {
+                bestD = d;
+                best = &spawn;
+            }
+        }
+        if (!best)
+            return false;
+        x = best->X;
+        y = best->Y;
+        z = best->Z;
+        return true;
+    }
+
     /// The same for a helper that has no State in hand: the bot's open attempt and trip come from the manager.
     BotEvent GuideEvBot(char const* feature, char const* type, Player const* bot)
     {
@@ -3476,34 +3508,8 @@ bool BotQuestMgr::ResolveTravelTarget(Player* bot, State& state, BotGuideStep co
         }
     }
 
-    // A click step's trip goes to the object's own spawn when one stands at the guide point. The guide point's z
-    // is a floor resolved there (the ground, or the floor near the bot's own height), which need not be the object's: the
-    // Neferset Frond 206579 stands on a terrace at z 35.5 over a walled pocket at z 10.8 that the guide point resolves to
-    // from the ground, and a trip (or a flight) to the pocket never reaches it. The nearest spawn of the step's entry
-    // within CLICK_SPAWN_AT_POINT_YD (2D) of the point; none, or no gameobject on the step: the guide point as before.
-    constexpr float CLICK_SPAWN_AT_POINT_YD = 10.0f;
-    if (step.Action == BotGuideAction::Click && step.GameObjectId)
-    {
-        float bestD = CLICK_SPAWN_AT_POINT_YD;
-        BotWorldIndex::SpawnPos const* best = nullptr;
-        for (BotWorldIndex::SpawnPos const& spawn : BotWorldIndex::GameObjectSpawns(step.GameObjectId))
-        {
-            if (spawn.Map != bot->GetMapId())
-                continue;
-            float const d = std::hypot(spawn.X - x, spawn.Y - y);
-            if (d <= bestD)
-            {
-                bestD = d;
-                best = &spawn;
-            }
-        }
-        if (best)
-        {
-            x = best->X;
-            y = best->Y;
-            z = best->Z;
-        }
-    }
+    // A click step's trip goes to the object's own spawn when one stands at the guide point (SnapClickPointToSpawn).
+    SnapClickPointToSpawn(bot, step, x, y, z);
     return true;
 }
 
@@ -4886,8 +4892,9 @@ void BotQuestMgr::StartStepTravel(Player* bot, State& state, BotGuideStep const&
             bot->GetMapId(), bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ(), x, y, z, state.Route ? state.Route->Key : std::string(), state.Step));
         return;
     }
-    // One short walk hop is the step's own walk: no trip.
-    if (r.Hops.size() == 1 && r.Hops[0].Kind == "walk" && bot->GetExactDist2d(x, y) < ROUTED_TRIP_MIN_YD)
+    // One short walk hop is the step's own walk: no trip. Short in 3D: a point on a cliff top straight above the bot
+    // is a long walk up, not a step in place.
+    if (r.Hops.size() == 1 && r.Hops[0].Kind == "walk" && bot->GetExactDist(x, y, z) < ROUTED_TRIP_MIN_YD)
         return;
     // A trip that starts by walking or flying across this map from an enclosed place the travel data does not
     // know (the Vault of Memory under Dornogal reads as Isle of Dorn to the router, so it plans a straight leg through the
