@@ -641,6 +641,21 @@ namespace
         return EventsCreditSpellHit(SpawnScript(creature->GetEntry(), creature->GetSpawnId()), spellId, creditEntry);
     }
 
+    /// The spawns that carry their own SmartAI script (entryorguid = -spawnId), by creature entry: built once from the
+    /// creature spawns, so a per-spawn credit lookup does not walk every spawn of the world on each use.
+    std::unordered_map<uint32, std::vector<ObjectGuid::LowType>> const& SpawnsWithOwnScript()
+    {
+        static std::unordered_map<uint32, std::vector<ObjectGuid::LowType>> const index = []
+        {
+            std::unordered_map<uint32, std::vector<ObjectGuid::LowType>> built;
+            for (auto const& [spawnId, data] : sObjectMgr->GetAllCreatureData())
+                if (!sSmartScriptMgr->GetScript(-int32(spawnId), SMART_SCRIPT_TYPE_CREATURE).empty())
+                    built[data.id].push_back(spawnId);
+            return built;
+        }();
+        return index;
+    }
+
     /// True when creature \a entry's SmartAI, or the per-spawn script of one of its spawns, has a SMART_EVENT_SPELLHIT
     /// row for \a spellId (or any spell) that ends in SMART_ACTION_CALL_KILLEDMONSTER for \a creditEntry, directly or
     /// through its link chain.
@@ -651,8 +666,11 @@ namespace
             return false;
         if (EventsCreditSpellHit(sSmartScriptMgr->GetScript(int32(entry), SMART_SCRIPT_TYPE_CREATURE), spellId, creditEntry))
             return true;
-        for (auto const& [spawnId, data] : sObjectMgr->GetAllCreatureData())
-            if (data.id == entry && EventsCreditSpellHit(sSmartScriptMgr->GetScript(-int32(spawnId), SMART_SCRIPT_TYPE_CREATURE), spellId, creditEntry))
+        auto const spawns = SpawnsWithOwnScript().find(entry);
+        if (spawns == SpawnsWithOwnScript().end())
+            return false;
+        for (ObjectGuid::LowType const spawnId : spawns->second)
+            if (EventsCreditSpellHit(sSmartScriptMgr->GetScript(-int32(spawnId), SMART_SCRIPT_TYPE_CREATURE), spellId, creditEntry))
                 return true;
         return false;
     }
