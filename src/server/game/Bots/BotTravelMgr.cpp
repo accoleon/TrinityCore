@@ -3516,14 +3516,41 @@ bool BotTravelMgr::UpdateRoutedTrip(Player* bot, BotTravelTrip& trip, BotTravelH
                 .UInt("island_edges_before", island.EdgesBefore).Bool("island_reload", island.Reload).UInt("island_reload_grids", island.Grids)
                 .Str("island_reload_skip", island.ReloadSkip).UInt("island_edges_after", island.R.UnloadedEdges)
                 .UInt("island_missing_tile_edges", island.MissingTileEdges).Bool("island_can_recover", canRecover).Emit();
-            // A flight-capable bot flies the stalled hop before the exit object and the island recovery (a hop
-            // already flown or refused is not tried again). The pending flight restarts the watchdog; when it is not
-            // flown (no mount, a refusal, the pending bound) the watchdog fires on the next tick and the handling below runs.
-            if (h.Kind == "walk" && trip.FlyBlocked <= 1 && checkWalkBlocked("stall", &island, /*stalled*/ trip.FlyBlocked == 1))
+            // The stuck recovery's order: a flight to the hop's point first, the exit object and the island recovery
+            // (the Hearthstone, the graveyard / homebind teleport) last. A flight-capable bot whose blocked-walk flight is
+            // pending or in the air waits for it; one whose flight came down short flies again (up to
+            // ROUTED_FLY_BLOCKED_FLIGHTS); one not yet flown on this hop makes the flight pending (the stall is the
+            // blocked walk's signal). Only a refused or failed flight (FlyBlocked 4), or a bot that cannot fly here, goes on.
+            if (h.Kind == "walk" && CanFlyByTravel(bot) && !trip.NoTravel && !host.WalksOnly() && bot->IsAlive())
             {
-                trip.WalkBest = d2;
-                trip.WalkBestMs = now;
-                return true;
+                bool flying = false;
+                char const* why = "";
+                if (trip.FlyBlocked == 2 || OnFlightLeg(bot))
+                {
+                    flying = true;
+                    why = "flight_pending";
+                }
+                else if (trip.FlyBlocked == 3 && trip.FlyBlockedFlights < ROUTED_FLY_BLOCKED_FLIGHTS)
+                {
+                    trip.FlyBlocked = 2;
+                    trip.FlyBlockedMs = now;
+                    trip.MountMs = 0;
+                    flying = true;
+                    why = "flight_again";
+                }
+                else if (trip.FlyBlocked <= 1 && checkWalkBlocked("stall", &island, /*stalled*/ true))
+                {
+                    flying = true;
+                    why = "flight_first";
+                }
+                if (flying)
+                {
+                    watchdogEvent("recovery").Str("order", why).UInt("fly_blocked", trip.FlyBlocked)
+                        .UInt("flights", trip.FlyBlockedFlights).Emit();
+                    trip.WalkBest = d2;
+                    trip.WalkBestMs = now;
+                    return true;
+                }
             }
             CloseHop(trip, host, "failed", "no_progress");
             std::string const stall = Trinity::StringFormat("from {} to {}: walk hop {}/{} '{}' to ({:.0f}, {:.0f}, {:.0f}) made no progress for {} s ({:.0f} yd left, {})",
