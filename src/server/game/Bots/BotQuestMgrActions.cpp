@@ -7981,12 +7981,10 @@ void BotQuestMgr::DoClick(Player* bot, State& state, BotGuideStep const& step)
     uint32 const nowMs = getMSTime();
     if (state.ClickCastStep == state.Step)
     {
-        if (bot->IsNonMeleeSpellCast(false))
-            return;
-
         // The object's use spell left the bot holding it: an aura of that spell that ticks a periodic dummy and that
-        // moving does not break (the Overgrown Weeds' Pulling Weeds 375390, pulled out by walking away). The credit
-        // comes from the walk, so the bot walks away from the object while the aura lasts instead of standing still.
+        // moving does not break (the Overgrown Weeds' Pulling Weeds 375390, a channel pulled out by walking away). The
+        // credit comes from the walk, so the bot walks away from the object while the aura lasts instead of standing
+        // still; this runs ahead of the casting check below, which would wait the channel out.
         GameObject* pulled = go ? go : bot->FindNearestGameObject(step.GameObjectId, BOT_GAMEOBJECT_SEARCH_RANGE, true);
         if (step.QuestId && pulled && GetQuestObjectiveTotal(bot, step.QuestId) == state.ClickCastBefore && !bot->isMoving())
             if (GameObjectTemplate const* info = pulled->GetGOInfo(); info && info->type == GAMEOBJECT_TYPE_GOOBER && info->goober.spell)
@@ -8005,6 +8003,9 @@ void BotQuestMgr::DoClick(Player* bot, State& state, BotGuideStep const& step)
                     WalkToTarget(bot, state, px, py, pz);
                     return;
                 }
+
+        if (bot->IsNonMeleeSpellCast(false))
+            return;
 
         // A quest-less use's cast waits for no credit: its effect is the step.
         if (step.QuestId && getMSTimeDiff(state.ClickCastMs, nowMs) < BOT_CLICK_CREDIT_WAIT_MS
