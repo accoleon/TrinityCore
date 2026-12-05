@@ -1,0 +1,2 @@
+db "SELECT COUNT(*) FROM bot_stopped b JOIN characters c ON c.guid=b.guid WHERE c.name='Lumentest'" == 0
+db "SELECT COUNT(*) FROM characters WHERE name='Lumentest' AND map=2444" == 1
