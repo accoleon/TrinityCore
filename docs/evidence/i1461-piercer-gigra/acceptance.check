@@ -1,0 +1,7 @@
+# No Time For Heroes 65957 step_order 459 (Piercer Gigra 186511), staged bots Gigrapal (guid 91) and Gigrapalb (guid 93), after saveall.
+db "SELECT COUNT(*) FROM bot_stopped WHERE guid IN (91,93) AND reason='step_break_offs'" == 0
+db "SELECT COUNT(*) FROM character_queststatus_objectives WHERE guid IN (91,93) AND quest=65957 AND objective=3 AND data>=1" == 2
+db "SELECT COUNT(*) FROM character_queststatus_rewarded WHERE guid IN (91,93) AND quest=65957" == 0
+db world "SELECT COUNT(*) FROM creature WHERE id IN (186511,186509)" == 2
+db world "SELECT COUNT(*) FROM creature_template WHERE entry IN (186511,186509) AND faction=3295" == 2
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_05_09_world_waking_shores_piercer_gigra_modak_spawns.sql'" == 1
