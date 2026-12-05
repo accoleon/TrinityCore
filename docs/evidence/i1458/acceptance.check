@@ -1,0 +1,2 @@
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid=r.guid WHERE c.name='Kavthree' AND r.quest=66048" == 1
+db "SELECT COUNT(*) FROM bot_stopped s JOIN characters c ON c.guid=s.guid WHERE c.name='Kavthree'" == 0

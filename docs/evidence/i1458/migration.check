@@ -1,0 +1,9 @@
+db world "SELECT COUNT(*) FROM updates WHERE name IN ('2026_12_05_05_world_waking_shores_obsidian_bulwark_spawns.sql','2026_12_05_06_world_waking_shores_kavia_scouting_scope.sql')" == 2
+db world "SELECT COUNT(*) FROM creature WHERE guid=99467009 AND id=189507" == 1
+db world "SELECT COUNT(*) FROM gameobject WHERE guid=99470028 AND id=376824" == 1
+db world "SELECT COUNT(*) FROM gossip_menu_option WHERE MenuID=28215 AND GossipOptionID=54996" == 1
+log "189507|28215|376824|377111|99467009|9947002[89]" == 0
+db world "SELECT COUNT(*) FROM gameobject WHERE guid=99470029 AND id=377111" == 1
+db world "SELECT COUNT(*) FROM smart_scripts WHERE entryorguid=186331 AND source_type=0 AND event_type=62 AND action_param1=190557" == 1
+db world "SELECT COUNT(*) FROM smart_scripts WHERE entryorguid=377111 AND source_type=1 AND action_param1=372292" == 1
+log DBErrors.log "377111|189507|186331" == 0
