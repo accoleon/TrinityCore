@@ -35,10 +35,12 @@ DELETE FROM `gossip_menu_option` WHERE `MenuID`=27827;
 INSERT INTO `gossip_menu_option` (`MenuID`,`GossipOptionID`,`OptionID`,`OptionNpc`,`OptionText`,`OptionBroadcastTextID`,`Language`,`Flags`,`ActionMenuID`,`ActionPoiID`,`GossipNpcOptionID`,`BoxCoded`,`BoxMoney`,`BoxText`,`BoxBroadcastTextID`,`SpellID`,`OverrideIconID`,`VerifiedBuild`) VALUES
 (27827,54627,0,0,'I am ready to assist you.',160680,0,0,0,0,NULL,0,0,'',0,NULL,NULL,0);
 
--- The option shows while Taking the Walls is in the quest log and incomplete.
+-- The option shows while Taking the Walls is in the quest log, incomplete, and Assist Wrathion (objective 423805) is not
+-- yet credited: the guide's later wall-Wrathion rows must not select it again.
 DELETE FROM `conditions` WHERE `SourceTypeOrReferenceId`=15 AND `SourceGroup`=27827 AND `SourceEntry`=0;
 INSERT INTO `conditions` (`SourceTypeOrReferenceId`,`SourceGroup`,`SourceEntry`,`SourceId`,`ElseGroup`,`ConditionTypeOrReference`,`ConditionTarget`,`ConditionValue1`,`ConditionValue2`,`ConditionValue3`,`NegativeCondition`,`ErrorType`,`ErrorTextId`,`ScriptName`,`Comment`) VALUES
-(15,27827,0,0,0,47,0,66044,8,0,0,0,0,'','Wrathion - show gossip option 54627 while quest 66044 is incomplete');
+(15,27827,0,0,0,47,0,66044,8,0,0,0,0,'','Wrathion - show gossip option 54627 while quest 66044 is incomplete'),
+(15,27827,0,0,0,48,0,423805,0,0,0,0,0,'','Wrathion - show gossip option 54627 while Assist Wrathion is not credited');
 
 -- The option stands in for Wrathion's three flights: the server has no vehicle data for his ride (186933 and the
 -- wall Wrathion 186935 have no VehicleId, spellclick or ride spell) and the Siege Arbalests 189735, 189740 and 186948
