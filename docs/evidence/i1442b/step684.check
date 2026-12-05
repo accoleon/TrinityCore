@@ -1,0 +1,4 @@
+# Waking Shores guide step_order 405 (index 684, the |walk row at (1805.3, 48.674)), bot Skyhald staged at map 2444 (1804, 55, 128).
+# Read with --since-boot on the fixed binary 4084af3cad: no stop row; the floor rule is walkable-parent at z 128.19
+# (after-fix-step684-walked.telemetry.txt), where the 12-probe ProbeFloors chose fallback-ground 182.31.
+db "SELECT COUNT(*) FROM bot_stopped s JOIN characters c USING(guid) WHERE c.name='Skyhald'" == 0
