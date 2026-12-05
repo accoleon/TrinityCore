@@ -2730,6 +2730,14 @@ void BotQuestMgr::DoTurnIn(Player* bot, State& state, BotGuideStep const& step)
     uint32 npcId = 0;
     if (IsQuestEnderCreature(step.QuestId, step.NpcId))
         npcId = step.NpcId;
+    // An ender with a spawn beside the bot comes before the DB's first ender, which may have none.
+    if (!npcId)
+        for (auto const& [enderQuest, enderEntry] : sObjectMgr->GetCreatureQuestInvolvedRelationReverseBounds(step.QuestId))
+            if (bot->FindNearestCreature(enderEntry, BOT_NPC_SEARCH_RANGE))
+            {
+                npcId = enderEntry;
+                break;
+            }
     if (!npcId)
         npcId = sBotGuideMgr->GetQuestEnder(step.QuestId);
     if (!npcId && IsQuestEnderCreature(step.QuestId, state.LastInteractNpcId))
