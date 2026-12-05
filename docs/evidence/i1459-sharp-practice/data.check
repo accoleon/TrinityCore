@@ -1,0 +1,5 @@
+db world "SELECT count(*) FROM updates WHERE name='2026_12_05_07_world_waking_shores_blacktalon_sparring.sql'" == 1
+db world "SELECT count(*) FROM creature_template_gossip WHERE MenuID=27829" == 2
+db world "SELECT count(*) FROM gossip_menu_option WHERE MenuID=27829 AND GossipOptionID=54628" == 1
+db world "SELECT count(*) FROM creature_template WHERE entry IN (187187,187189) AND npcflag&1" == 2
+log DBErrors.log "18718[79]|MenuID.?27829|16777339" == 0
