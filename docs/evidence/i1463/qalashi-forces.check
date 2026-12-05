@@ -1,0 +1,4 @@
+db world "SELECT CONCAT(KillCredit1) FROM creature_template WHERE entry=187599" == 191596
+db "SELECT COUNT(*) FROM bot_problematic_quests WHERE quest_id=65939 AND reason='step_target_too_high' AND last_seen > '2026-12-05 15:25:00'" == 0
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid=r.guid WHERE c.name='Qalpalb' AND r.quest=65939" == 1
+db "SELECT COUNT(*) FROM bot_stopped s JOIN characters c ON c.guid=s.guid WHERE c.name='Qalpalb'" == 0
