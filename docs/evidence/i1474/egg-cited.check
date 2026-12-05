@@ -1,0 +1,9 @@
+db world "SELECT COUNT(*) FROM gameobject WHERE id=377230 AND map=2444" == 3
+db world "SELECT COUNT(*) FROM gameobject WHERE id=377231 AND map=2444" == 3
+db world "SELECT COUNT(*) FROM spell_script_names WHERE spell_id=375390 AND ScriptName='spell_waking_shores_pulling_weeds'" == 1
+db world "SELECT COUNT(*) FROM conditions WHERE SourceTypeOrReferenceId=13 AND SourceEntry=375390 AND ConditionValue2=377231" == 1
+db world "SELECT COUNT(*) FROM npc_spellclick_spells WHERE npc_entry=191126 AND spell_id=375269" == 1
+db world "SELECT state FROM updates WHERE name='2026_12_05_20_world_waking_shores_egg_cited_leaves_weeds.sql'" == RELEASED
+db "SELECT COUNT(*) FROM character_queststatus_rewarded WHERE guid=98 AND quest=66788" == 1
+db "SELECT COUNT(*) FROM bot_stopped WHERE guid=98" == 0
+log "Overgrown Weeds: Eggfinal pulled the weeds out" == 3
