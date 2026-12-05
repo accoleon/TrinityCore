@@ -3433,6 +3433,13 @@ void BotQuestMgr::DoUse(Player* bot, State& state, BotGuideStep const& step)
         }
         else if (step.Bound)
         {
+            // The item has nothing in the world to land on and the row's MONSTER objective is credited by a creature's
+            // gossip hello: that hello is the credit, opened the way a talk row opens it (Drainage Solutions 70994:
+            // Throw Water Trap's missile needs a liquid surface the cave's terrain does not have; the Glittery
+            // Stream's hello credits 197840).
+            if (CreditGossipHelloProxyObjective(bot, state, step))
+                return;
+
             // A bound `use` row is its step's objective - with no living target it waits
             // at its point for a respawn (or lets its group's other rows act) instead of handing
             // the objective to a following step.

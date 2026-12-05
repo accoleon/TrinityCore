@@ -229,6 +229,9 @@ namespace BotQuestDetail
     /// Read once from the world DB (the scripts do not change while the server runs).
     using SaiCreditSource = std::pair<int32, int32>;
     std::unordered_map<uint32, std::vector<SaiCreditSource>> const& GetSaiCreditIndex();
+    /// The respawn, in seconds, of the creatures whose SmartAI gossip hello gives the kill credit \a creditEntry (their
+    /// spawns' respawn time or the respawn their script's despawn forces, the longest); 0 when no hello gives it.
+    uint32 GossipHelloCreditRespawnS(uint32 creditEntry);
     std::unordered_map<uint32, std::vector<uint32>> const& GetSpellCreditIndex();
     std::unordered_map<uint32, std::vector<std::pair<uint32, uint32>>> const& GetSpellClickCreditIndex();
 
