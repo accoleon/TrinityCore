@@ -1,0 +1,12 @@
+12-04 21:47:33.798   9359  Guide.step.bound             bot  114        {"step":637,"kind":"item_use_handover","guide":"Leveling Guides\\Dragonflight (10-70)\\Full Zones (Story + Side Quests)\\Intro & The Waking Shores (Full Zone)","from_step":636,"to_step":637,"entry":190981,"quest":66830}
+12-04 21:47:34.301   9363  Guide.quest.objective        bot  115        {"step":637,"quest":66830,"objective":428505,"objective_type":0,"object":190981,"from":0,"to":1,"required":8}
+12-04 21:47:44.602   9477  Guide.quest.objective        bot  115        {"step":637,"quest":66830,"objective":428505,"objective_type":0,"object":190981,"from":1,"to":2,"required":8}
+12-04 21:47:59.681   9527  Guide.quest.objective        bot  115        {"step":637,"quest":66830,"objective":428505,"objective_type":0,"object":190981,"from":2,"to":3,"required":8}
+12-04 21:48:12.240   9601  Guide.quest.objective        bot  115        {"step":637,"quest":66830,"objective":428505,"objective_type":0,"object":190981,"from":3,"to":4,"required":8}
+12-04 21:48:25.567   9738  Guide.quest.objective        bot  115        {"step":637,"quest":66830,"objective":428505,"objective_type":0,"object":190981,"from":4,"to":5,"required":8}
+12-04 21:48:35.869   9803  Guide.quest.objective        bot  115        {"step":637,"quest":66830,"objective":428505,"objective_type":0,"object":190981,"from":5,"to":6,"required":8}
+12-04 21:48:49.180   9884  Guide.quest.objective        bot  115        {"step":637,"quest":66830,"objective":428505,"objective_type":0,"object":190981,"from":6,"to":7,"required":8}
+12-04 21:48:59.496   9915  Guide.quest.objective        bot  115        {"step":637,"quest":66830,"objective":428505,"objective_type":0,"object":190981,"from":7,"to":8,"required":8}
+12-04 21:48:59.496   9916  Guide.quest.objectives_done  bot  115        {"step":637,"quest":66830}
+12-04 21:48:59.496   9917  Guide.step.bound             bot  115        {"step":637,"kind":"complete","guide":"Leveling Guides\\Dragonflight (10-70)\\Full Zones (Story + Side Quests)\\Intro & The Waking Shores (Full Zone)","quest":66830,"objective":1,"action":"talk","group_first":636,"group_end":637}
+12-04 21:49:05.312   9938  Guide.quest.turned_in        bot  117        {"step":639,"quest":66830,"quest_level":17,"to":"npc","entry":191011,"xp":2350,"reward_item":0}
