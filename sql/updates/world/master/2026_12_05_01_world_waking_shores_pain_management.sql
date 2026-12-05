@@ -39,6 +39,11 @@ INSERT INTO `gameobject` (`guid`,`id`,`map`,`zoneId`,`areaId`,`spawnDifficulties
 (@OGUID+18,380576,2444,0,0,'0',0,0,0,-1,1921.12,183.897,91.7256,5.64667,0,0,-0.312913,0.949782,300,255,1,'',NULL,0),
 (@OGUID+19,380576,2444,0,0,'0',0,0,0,-1,1938.69,164.023,92.0264,4.50156,0,0,-0.777584,0.628779,300,255,1,'',NULL,0);
 
+-- Components given to Bathoras (194918): the never-spawned credit creature the hand-in names.
+DELETE FROM `creature_template` WHERE `entry` = 194918;
+INSERT INTO `creature_template` (`entry`,`name`,`faction`,`npcflag`,`unit_class`,`unit_flags`,`unit_flags2`,`type`,`flags_extra`,`VerifiedBuild`) VALUES
+(194918,'Components given to Bathoras',35,0,1,0,2048,7,128,0);
+
 -- Bathoras (194805): the component hand-in gossip gives the Components credit and the Medicative Potion.
 UPDATE `creature_template` SET `npcflag` = `npcflag` | 1, `AIName` = 'SmartAI' WHERE `entry` = 194805;
 DELETE FROM `npc_text` WHERE `ID` = 16777351;
