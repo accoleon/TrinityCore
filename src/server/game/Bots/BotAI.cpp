@@ -4939,6 +4939,12 @@ void BotAI::EngageTarget(Player* bot, Unit* target)
         if (VehicleSeatEntry const* const seat = vehicle->GetSeatForPassenger(bot); !seat || !seat->HasFlag(VEHICLE_SEAT_FLAG_CAN_ATTACK))
             return;
 
+    // A bot in the air on a flight leg does not drop out of it to fight: a player flying over a creature that aggroes
+    // flies on and fights where it lands. The dismount here would drop the bot out of the sky (a pull 0.4 s into the
+    // flight onto a cliff-side ledge left it 70 yd short, on the wrong navmesh island).
+    if (BotTravelMgr::OnFlightLeg(bot))
+        return;
+
     // A mounted player cannot start an attack at all (`Unit::Attack` returns false
     // while `IsMounted()`); the client dismounts when the player attacks.
     if (bot->IsMounted() || bot->HasAuraType(SPELL_AURA_MOUNTED))

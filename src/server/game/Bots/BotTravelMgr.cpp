@@ -1629,6 +1629,12 @@ void BotTravelMgr::Dismount(Player* bot)
     ev.Emit();
 }
 
+bool BotTravelMgr::OnFlightLeg(Player const* bot)
+{
+    return bot && (bot->IsMounted() || bot->HasAuraType(SPELL_AURA_MOUNTED)) && bot->HasUnitMovementFlag(MOVEMENTFLAG_FLYING)
+        && !bot->IsInFlight() && !bot->GetTransport() && !bot->GetVehicle() && !bot->movespline->Finalized();
+}
+
 void BotTravelMgr::EndFlightLeg(Player* bot)
 {
     if (Optional<BotTravelState::FlightLeg>& flight = StateFor(bot).Flight)
