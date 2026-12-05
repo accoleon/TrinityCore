@@ -1,0 +1,2 @@
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid=r.guid WHERE r.quest=70994 AND c.name='Siphonseven'" == 1
+log Server.log "spells.cast FAIL caster=Siphonseven" == 0
