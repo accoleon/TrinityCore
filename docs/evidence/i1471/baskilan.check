@@ -1,0 +1,6 @@
+db world "select count(*) from smart_scripts where entryorguid=188158 and source_type=0 and action_param1=190844" == 1
+db world "select count(*) from conditions where SourceTypeOrReferenceId=22 and SourceEntry=188158 and ConditionValue1=66779" == 1
+db world "select count(*) from smart_scripts where entryorguid=193456 and source_type=0 and id=100" == 0
+db world "select count(*) from creature_template_gossip where (CreatureID=188158 and MenuID=28340) or (CreatureID=193456 and MenuID=28627)" == 2
+db world "select count(*) from creature_questender where id=185894 and quest=66779" == 1
+db "select count(*) from bot_stopped where guid=91" == 0
