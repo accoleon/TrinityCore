@@ -1,0 +1,157 @@
+FAIL  5  log  4 == 1  \[3470 t=[0-9.]+s\] Nek'zali the Soulcoiler \(259927\) stage
+PASS  6  log  5 >= 2  \[3470 t=[0-9.]+s\] Nek'zali the Soulcoiler \(259927\) casts
+PASS  7  log  5 >= 2  \[3470 t=[0-9.]+s\] Nek'zali the Soulcoiler \(259927\) casts
+PASS  8  log  5 >= 2  \[3470 t=[0-9.]+s\] Nek'zali the Soulcoiler \(259927\) casts
+FAIL  9  log  3 >= 4  \[3470 t=[0-9.]+s\] Nek'zali the Soulcoiler \(259927\) casts
+PASS  10  log  6 >= 4  \[3470 t=[0-9.]+s\] Nek'zali the Soulcoiler \(259927\) casts
+FAIL  11  log  1 >= 3  \[3470 t=[0-9.]+s\] Nek'zali the Soulcoiler \(259927\) casts
+FAIL  12  log  6 >= 12  \[3470 t=[0-9.]+s\] Nek'zali the Soulcoiler \(259927\) casts
+FAIL  13  log  6 >= 12  \[3470 t=[0-9.]+s\] Restless Amani \(261509\) casts 1287533 
+FAIL  14  log  3 >= 4  \[3470 t=[0-9.]+s\] Nek'zali the Soulcoiler \(259927\) casts
+FAIL  15  log  3 >= 4  \[3470 t=[0-9.]+s\] Nek'zali the Soulcoiler \(259927\) casts
+PASS  16  log  25 >= 10  \[3470 t=[0-9.]+s\] Nek'zali the Soulcoiler \(259927\) casts
+FAIL  18  log  0 == 1  \[3470 t=[0-9.]+s\] Nek'zali the Soulcoiler \(259927\) stage
+FAIL  19  log  0 == 1  \[3470 t=[0-9.]+s\] Nek'zali the Soulcoiler \(259927\) casts
+FAIL  20  log  0 == 1  \[3470 t=[0-9.]+s\] Nek'zali the Soulcoiler \(259927\) casts
+FAIL  21  log  0 == 2  \[3470 t=[0-9.]+s\] Nek'zali the Soulcoiler \(259927\) casts
+FAIL  22  log  0 == 1  Echo of Jawae Creature-0-1-3004-0-263050-[0-9A-F]+ joins, Te
+FAIL  23  log  0 == 2  \[3470 t=[0-9.]+s\] Echo of Jawae \(263050\) casts 1292248 S
+FAIL  24  log  0 == 2  \[3470 t=[0-9.]+s\] Nek'zali the Soulcoiler \(259927\) casts
+FAIL  25  log  0 == 2  \[3470 t=[0-9.]+s\] Echo of Jawae \(263050\) casts 1289855 H
+FAIL  26  log  0 == 1  \[3470 t=[0-9.]+s\] Echo of Jawae dies, 0 of 2 alive
+FAIL  28  log  0 == 1  \[3470 t=[0-9.]+s\] Nek'zali the Soulcoiler \(259927\) stage
+FAIL  29  log  0 == 1  \[3470 t=[0-9.]+s\] Nek'zali the Soulcoiler \(259927\) casts
+FAIL  30  log  0 == 1  \[3470 t=[0-9.]+s\] Nek'zali the Soulcoiler \(259927\) casts
+FAIL  31  log  0 >= 3  \[3470 t=[0-9.]+s\] Nek'zali the Soulcoiler \(259927\) casts
+FAIL  32  log  0 >= 2  \[3470 t=[0-9.]+s\] Nek'zali the Soulcoiler \(259927\) casts
+FAIL  33  log  0 == 1  encounter 0 \(DungeonEncounter 3470\) IN_PROGRESS -> DONE
+FAIL  34  log  0 >= 1  Nek'zali the Soulcoiler \(259927\) corpse loot for
+FAIL  37  log  0 >= 10  \[3445 t=[0-9.]+s\] Breath of Ula'tek \(258557\) casts 12844
+FAIL  38  log  0 >= 4  \[3445 t=[0-9.]+s\] Breath of Ula'tek \(258557\) casts 12842
+FAIL  39  log  0 >= 4  \[3445 t=[0-9.]+s\] Venom Coagulation \(260766\) casts 12842
+FAIL  40  log  0 >= 6  \[3445 t=[0-9.]+s\] Breath of Ula'tek \(258557\) casts 12844
+FAIL  41  log  0 >= 4  \[3445 t=[0-9.]+s\] Breath of Ula'tek \(258557\) casts 12846
+FAIL  43  log  0 >= 10  \[3445 t=[0-9.]+s\] Blood of Ula'tek \(258558\) casts 128448
+FAIL  44  log  0 >= 10  \[3445 t=[0-9.]+s\] Blood of Ula'tek \(258558\) casts 128449
+FAIL  45  log  0 >= 6  \[3445 t=[0-9.]+s\] Blood of Ula'tek \(258558\) casts 128823
+FAIL  46  log  0 >= 6  \[3445 t=[0-9.]+s\] Blood of Ula'tek \(258558\) casts 128826
+FAIL  47  log  0 >= 4  \[3445 t=[0-9.]+s\] Blood of Ula'tek \(258558\) casts 128448
+FAIL  48  log  0 >= 4  \[3445 t=[0-9.]+s\] Blood of Ula'tek \(258558\) casts 128447
+FAIL  49  log  0 >= 4  \[3445 t=[0-9.]+s\] Blood of Ula'tek \(258558\) casts 128458
+FAIL  50  log  0 == 1  \[3445 t=(6[0-9][0-9])\.[0-9]s\] Blood of Ula'tek \(258558\)
+FAIL  51  log  0 == 1  \[3445 t=[0-9.]+s\] Blood of Ula'tek \(258558\) stage 5 begi
+FAIL  52  log  0 == 1  encounter 1 \(DungeonEncounter 3445\) IN_PROGRESS -> DONE
+FAIL  55  log  0 == 1  \[3497 t=[0-9.]+s\] The Lost Explorers: 9 encounter adds pla
+FAIL  56  log  0 == 1  \[3497 t=[0-9.]+s\] First Mate Nama \(261835\) stage pull ->
+FAIL  57  log  0 == 1  \[3497 t=[0-9.]+s\] Scrollsage Iku \(261843\) stage pull -> 
+FAIL  58  log  0 == 1  \[3497 t=[0-9.]+s\] Trader Gebbo \(261848\) stage pull -> St
+FAIL  59  log  0 >= 3  \[3497 t=[0-9.]+s\] .* stage Stage One -> Empowered
+FAIL  60  log  0 >= 2  \[3497 t=[0-9.]+s\] .* stage Empowered -> Stage One
+FAIL  62  log  0 >= 6  \[3497 t=[0-9.]+s\] Scrollsage Iku \(261843\) casts 1286922 
+FAIL  63  log  0 >= 5  \[3497 t=[0-9.]+s\] Scrollsage Iku \(261843\) casts 1296025 
+FAIL  64  log  0 >= 5  \[3497 t=[0-9.]+s\] Scrollsage Iku \(261843\) casts 1296021 
+FAIL  65  log  0 >= 2  \[3497 t=[0-9.]+s\] Scrollsage Iku \(261843\) casts 1295854 
+FAIL  66  log  0 >= 14  \[3497 t=[0-9.]+s\] Scrollsage Iku \(261843\) casts 1310616 
+FAIL  68  log  0 >= 9  \[3497 t=[0-9.]+s\] First Mate Nama \(261835\) casts 1296062
+FAIL  70  log  0 >= 10  \[3497 t=[0-9.]+s\] Trader Gebbo \(261848\) casts 1291933 Th
+FAIL  71  log  0 >= 60  \[3497 t=[0-9.]+s\] Trader Gebbo \(261848\) casts 1291934 Th
+FAIL  72  log  0 >= 3  \[3497 t=[0-9.]+s\] Trader Gebbo \(261848\) casts 1306145 Th
+FAIL  73  log  0 >= 3  \[3497 t=[0-9.]+s\] Trader Gebbo \(261848\) casts 1306137 Th
+FAIL  74  log  0 >= 40  \[3497 t=[0-9.]+s\] Useless Junk \((270001|270069)\) casts 1
+FAIL  76  log  0 == 1  \[3497 t=[0-9.]+s\] Mor'zahi \(261584\) casts 1297075 Final 
+FAIL  77  log  0 == 1  \[3497 t=[0-9.]+s\] Mor'zahi \(261584\) casts 1292779 Final 
+FAIL  78  log  0 >= 1  \[3497 t=[0-9.]+s\] Mor'zahi \(261584\) casts 1297022 Mor'za
+FAIL  79  log  0 >= 1  \[3497 t=[0-9.]+s\] Mor'zahi \(261584\) casts 1296975 Mor'za
+FAIL  80  log  0 >= 1  \[3497 t=[0-9.]+s\] Mor'zahi \(261584\) casts 1297024 Mor'za
+FAIL  81  log  0 >= 1  \[3497 t=[0-9.]+s\] Scrollsage Iku \(261843\) casts 1295886 
+FAIL  82  log  0 >= 1  \[3497 t=[0-9.]+s\] Scrollsage Iku \(261843\) casts 1295935 
+FAIL  83  log  0 >= 1  \[3497 t=[0-9.]+s\] First Mate Nama \(261835\) casts 1296094
+FAIL  84  log  0 >= 3  \[3497 t=[0-9.]+s\] First Mate Nama \(261835\) casts 1296095
+FAIL  85  log  0 >= 3  \[3497 t=[0-9.]+s\] First Mate Nama \(261835\) casts 1296135
+FAIL  86  log  0 >= 3  \[3497 t=[0-9.]+s\] First Mate Nama \(261835\) casts 1296133
+FAIL  87  log  0 >= 1  \[3497 t=[0-9.]+s\] Trader Gebbo \(261848\) casts 1292104 Mu
+FAIL  88  log  0 >= 13  \[3497 t=[0-9.]+s\] Trader Gebbo \(261848\) casts 1292105 Mu
+FAIL  89  log  0 >= 13  \[3497 t=[0-9.]+s\] Bouncy Mushroom \(268045\) casts 1299855
+FAIL  90  log  0 >= 1  \[3497 t=[0-9.]+s\] Trader Gebbo \(261848\) casts 1297625 Ex
+FAIL  91  log  0 >= 1  \[3497 t=[0-9.]+s\] Trader Gebbo \(261848\) casts 1296249 Ex
+FAIL  93  log  0 >= 20  \[3497 t=[0-9.]+s\] Hoji \(262030\) casts 1307501 Shadow Bre
+FAIL  94  log  0 >= 20  \[3497 t=[0-9.]+s\] Hoji \(262030\) casts 1307518 Shadow Bre
+FAIL  95  log  0 >= 20  \[3497 t=[0-9.]+s\] Hoji \(262030\) casts 1308214 Shadow Bre
+FAIL  96  log  0 >= 20  \[3497 t=[0-9.]+s\] Hoji \(262030\) casts 1308238 Shadow Bre
+FAIL  97  log  0 == 7  \[3497 t=[0-9.]+s\] Creepy Statue \(264706\) casts 1292796 C
+FAIL  98  log  0 >= 100  \[3497 t=[0-9.]+s\] Creepy Statue \(264706\) casts 1292758 E
+FAIL  99  log  0 == 1  encounter 2 \(DungeonEncounter 3497\) IN_PROGRESS -> DONE
+FAIL  100  log  0 == 1  The Lost Explorers: 9 encounter adds despawned
+FAIL  101  log  0 >= 1  Scrollsage Iku \(261843\) corpse loot for
+FAIL  104  log  0 == 1  \[3455 t=[0-9.]+s\] Vashnik \(259181\) set 1 begins
+FAIL  105  log  0 == 1  \[3455 t=[0-9.]+s\] Vashnik \(259181\) set 2 begins
+FAIL  106  log  0 == 1  \[3455 t=[0-9.]+s\] Vashnik \(259181\) set 3 begins
+FAIL  107  log  0 >= 6  \[3455 t=[0-9.]+s\] Vashnik \(259181\) casts 1280935 Drippin
+FAIL  108  log  0 >= 5  \[3455 t=[0-9.]+s\] Vashnik \(259181\) casts 1280934 Drippin
+FAIL  109  log  0 >= 6  \[3455 t=[0-9.]+s\] Vashnik \(259181\) casts 1281907 Plague 
+FAIL  110  log  0 >= 6  \[3455 t=[0-9.]+s\] Vashnik \(259181\) casts 1281925 Plague 
+FAIL  111  log  0 >= 2  \[3455 t=[0-9.]+s\] Vashnik \(259181\) casts 1284663 Imbibe
+FAIL  112  log  0 >= 2  \[3455 t=[0-9.]+s\] Vashnik \(259181\) casts 1283164 Imbibe 
+FAIL  113  log  0 >= 4  \[3455 t=[0-9.]+s\] Vashnik \(259181\) casts 1282117 Adaptiv
+FAIL  114  log  0 >= 4  \[3455 t=[0-9.]+s\] Burning Venom \(260905\) rises from the 
+FAIL  115  log  0 >= 2  \[3455 t=[0-9.]+s\] Clotting Venom \(259408\) rises from the
+FAIL  116  log  0 >= 2  \[3455 t=[0-9.]+s\] Clotting Venom \(261679\) rises from the
+FAIL  117  log  0 >= 2  \[3455 t=[0-9.]+s\] Clotting Venom \(259408\) casts 1291530 
+FAIL  118  log  0 >= 2  \[3455 t=[0-9.]+s\] Clotting Venom \(261679\) casts 1280189 
+FAIL  119  log  0 >= 4  \[3455 t=[0-9.]+s\] Burning Venom \(260905\) casts 1285979 C
+FAIL  120  log  0 >= 4  \[3455 t=[0-9.]+s\] Burning Venom \(260905\) dies
+FAIL  121  log  0 == 1  Vashnik \(259181\) dies, [0-9]+ summon\(s\) despawned
+FAIL  122  log  0 == 1  encounter 3 \(DungeonEncounter 3455\) IN_PROGRESS -> DONE
+FAIL  123  log  0 >= 1  Vashnik \(259181\) corpse loot for
+PASS  126  log  1 == 1  \[3420 t=[0-9.]+s\] Sszorak \(257347\) stage pull -> Stage O
+PASS  127  log  6 >= 4  \[3420 t=[0-9.]+s\] Sszorak \(257347\) casts 1277002 Ravage 
+PASS  128  log  14 >= 4  \[3420 t=[0-9.]+s\] Sszorak \(257347\) casts 1277101 Ravage 
+PASS  129  log  6 >= 4  \[3420 t=[0-9.]+s\] Sszorak \(257347\) casts 1277027 Mutilat
+PASS  130  log  6 >= 4  \[3420 t=[0-9.]+s\] Sszorak \(257347\) casts 1277031 Mutilat
+PASS  131  log  10 >= 4  \[3420 t=[0-9.]+s\] Sszorak \(257347\) casts 1277051 Mutilat
+PASS  132  log  3 >= 2  \[3420 t=[0-9.]+s\] Sszorak \(257347\) casts 1287072 Tempest
+PASS  133  log  9 >= 4  \[3420 t=[0-9.]+s\] Sszorak \(257347\) casts 1287083 Tempest
+PASS  134  log  3 >= 2  \[3420 t=[0-9.]+s\] Sszorak \(257347\) casts 1305959 Venomou
+PASS  135  log  9 >= 4  \[3420 t=[0-9.]+s\] Sszorak \(257347\) casts 1305963 Venomou
+PASS  136  log  8 >= 4  \[3420 t=[0-9.]+s\] Sszorak \(257347\) casts 1306120 Venomou
+PASS  137  log  3 >= 2  \[3420 t=[0-9.]+s\] Sszorak \(257347\) casts 1285425 Raging 
+PASS  138  log  3 >= 2  \[3420 t=[0-9.]+s\] Sszorak \(257347\) casts 1285453 Raging 
+PASS  139  log  6 >= 2  \[3420 t=[0-9.]+s\] Sszorak \(257347\) casts 1285616 Raging 
+PASS  140  log  1 == 1  \[3420 t=1[0-9][0-9]\.[0-9]s\] Sszorak \(257347\) casts 1286
+PASS  141  log  1 == 1  \[3420 t=[0-9.]+s\] Sszorak \(257347\) stage Stage One -> Ho
+PASS  142  log  1 == 1  \[3420 t=[0-9.]+s\] Sszorak \(257347\) stage Howling Maelstr
+PASS  143  log  1 == 1  encounter 4 \(DungeonEncounter 3420\) IN_PROGRESS -> DONE
+PASS  144  log  1 >= 1  Sszorak \(257347\) corpse loot for
+PASS  147  log  1 >= 1  \[3421 t=[0-9.]+s\] Vexhul \(257361\) stage pull -> Stage On
+PASS  148  log  1 >= 1  \[3421 t=[0-9.]+s\] Ithraz \(257368\) stage pull -> Stage On
+PASS  149  log  4 >= 2  \[3421 t=[0-9.]+s\] Vexhul \(257361\) casts 1289192 Caustic 
+PASS  150  log  44 >= 10  \[3421 t=[0-9.]+s\] Vexhul \(257361\) casts 1289994 Caustic 
+PASS  151  log  37 >= 10  \[3421 t=[0-9.]+s\] Vexhul \(257361\) casts 1310360 Envenome
+PASS  152  log  4 >= 2  \[3421 t=[0-9.]+s\] Vexhul \(257361\) casts 1290336 Eternal 
+PASS  153  log  4 >= 2  \[3421 t=[0-9.]+s\] Vexhul \(257361\) casts 1291404 Venomous
+PASS  154  log  4 >= 2  \[3421 t=[0-9.]+s\] Vexhul \(257361\) casts 1308122 Venomous
+PASS  155  log  12 >= 6  \[3421 t=[0-9.]+s\] Spawn of Vexhul \(264023\) joins the fig
+PASS  156  log  55 >= 6  \[3421 t=[0-9.]+s\] Spawn of Vexhul \(264023\) casts 1291478
+PASS  157  log  102 >= 3  \[3421 t=[0-9.]+s\] Spawn of Vexhul \(264023\) casts 1293295
+PASS  158  log  3 >= 2  \[3421 t=[0-9.]+s\] Vexhul \(257361\) casts 1290956 Stir the
+PASS  159  log  1 == 1  \[3421 t=1[0-9][0-9]\.[0-9]s\] Vexhul \(257361\) casts 12942
+PASS  160  log  1 >= 1  \[3421 t=[0-9.]+s\] Vexhul \(257361\) casts 1294605 Vile Flo
+PASS  161  log  11 >= 6  \[3421 t=[0-9.]+s\] Ithraz \(257368\) casts 1288538 Stone Br
+PASS  162  log  14 >= 6  \[3421 t=[0-9.]+s\] Ithraz \(257368\) casts 1289092 Stone Br
+PASS  163  log  3 >= 2  \[3421 t=[0-9.]+s\] Ithraz \(257368\) casts 1290809 Coiling 
+PASS  164  log  9 >= 4  \[3421 t=[0-9.]+s\] Ithraz \(257368\) casts 1290814 Coiling 
+PASS  165  log  3 >= 2  \[3421 t=[0-9.]+s\] Ithraz \(257368\) casts 1290516 Ravenous
+PASS  166  log  9 >= 6  \[3421 t=[0-9.]+s\] Ithraz \(257368\) casts 1290654 Ravenous
+PASS  167  log  18 >= 3  \[3421 t=[0-9.]+s\] Ithraz \(257368\) casts 1290662 Ravenous
+PASS  168  log  15 >= 1  \[3421 t=[0-9.]+s\] Ithraz \(257368\) casts 1310096 Feasted 
+PASS  169  log  1 == 1  \[3421 t=[0-9.]+s\] Ithraz \(257368\) stage Stage One -> Sub
+PASS  170  log  1 == 1  \[3421 t=[0-9.]+s\] Vexhul \(257361\) stage Stage One -> Sub
+PASS  171  log  3 >= 1  \[3421 t=[0-9.]+s\] Ithraz \(257368\) casts 1308556 Submerge
+PASS  172  log  1 == 1  \[3421 t=[0-9.]+s\] Ithraz \(257368\) stage Submerge -> Stag
+PASS  173  log  1 == 1  \[3421 t=1[0-9][0-9]\.[0-9]s\] Ithraz \(257368\) casts 13068
+PASS  174  log  18 >= 10  \[3421 t=[0-9.]+s\] Ithraz \(257368\) casts 1306876 Sanguine
+PASS  175  log  1 == 1  encounter 5 \(DungeonEncounter 3421\) IN_PROGRESS -> DONE
+PASS  176  log  1 >= 1  Ithraz \(257368\) corpse loot for
+PASS  179  log  0 == 0  (3004|venomous|Venomous|sszorak|Sszorak|boss_twin_fangs|npc_
+PASS  180  log  0 == 0  ASSERTION FAILED|Segmentation|Crash
+check: 56 passed, 100 failed
