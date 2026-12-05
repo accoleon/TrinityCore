@@ -4170,6 +4170,18 @@ bool BotQuestMgr::CreditGameObjectDeliveredObjective(Player* bot, State& state, 
     if (spawnless.empty())
         return false;
 
+    // A row that names its objective (`|q q/n`) serves that objective only: another open spawnless objective of
+    // the quest is a later row's (78464's "Speak to Brann outside the delve", a gossip credit), and an object -
+    // the step's named one or one near its point - is not what delivers it; a named chest of an ITEM objective
+    // is the loot path's.
+    if (step.ObjectiveIndex >= 1)
+    {
+        QuestObjective const* own = GetGuideQuestObjective(sObjectMgr->GetQuestTemplate(step.QuestId), step.ObjectiveIndex);
+        if (!own || own->Type != QUEST_OBJECTIVE_MONSTER
+            || std::find(spawnless.begin(), spawnless.end(), uint32(own->ObjectID)) == spawnless.end())
+            return false;
+    }
+
     GameObject* go = nullptr;
     bool spellCredit = false;      // the object's own spell names the objective's credit
     if (step.GameObjectId)
@@ -4242,17 +4254,6 @@ bool BotQuestMgr::CreditGameObjectDeliveredObjective(Player* bot, State& state, 
         // below from matching a scripted gameobject on the other side of the map.
         if (!step.HasCoordinate())
             return false;
-
-        // A row that names its objective (`|q q/n`) serves that objective only: another open spawnless objective of
-        // the quest is a later row's (78464's "Speak to Brann outside the delve", a gossip credit), and an object
-        // near this row's point is not what delivers it.
-        if (step.ObjectiveIndex >= 1)
-        {
-            QuestObjective const* own = GetGuideQuestObjective(sObjectMgr->GetQuestTemplate(step.QuestId), step.ObjectiveIndex);
-            if (!own || own->Type != QUEST_OBJECTIVE_MONSTER
-                || std::find(spawnless.begin(), spawnless.end(), uint32(own->ObjectID)) == spawnless.end())
-                return false;
-        }
 
         float x = 0.0f;
         float y = 0.0f;
