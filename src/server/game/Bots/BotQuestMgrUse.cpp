@@ -4743,6 +4743,8 @@ void BotQuestMgr::NoteScriptedEventEnd(Player* bot, State& state)
     }
     if (!ended && IsScriptedEventCredited(bot, step))
         ended = "credit";
+    if (!ended && IsScriptedEventProgressed(bot, state, step))
+        ended = "progress";
     if (!ended)
         return;
     GuideEv("interact", "use", bot, state).Str("kind", "scripted").Str("result", "event_ended").Str("how", ended)
@@ -4765,6 +4767,26 @@ bool BotQuestMgr::IsScriptedEventCredited(Player* bot, BotGuideStep const& step)
                 return objective->StorageIndex < 0 ? bot->IsQuestObjectiveComplete(step.QuestId, objective->ID)
                                                    : bot->GetQuestObjectiveData(*objective) >= objective->Amount;
     return false;
+}
+
+int64 BotQuestMgr::ScriptedEventProgress(Player* bot, BotGuideStep const& step) const
+{
+    if (step.ObjectiveIndex < 1 || bot->GetQuestStatus(step.QuestId) != QUEST_STATUS_INCOMPLETE)
+        return -1;
+    Quest const* quest = sObjectMgr->GetQuestTemplate(step.QuestId);
+    QuestObjective const* objective = quest ? GetGuideQuestObjective(quest, step.ObjectiveIndex) : nullptr;
+    if (!objective)
+        return -1;
+    if (objective->StorageIndex < 0)
+        return bot->IsQuestObjectiveComplete(step.QuestId, objective->ID) ? 1 : 0;
+    return bot->GetQuestObjectiveData(*objective);
+}
+
+bool BotQuestMgr::IsScriptedEventProgressed(Player* bot, State const& state, BotGuideStep const& step) const
+{
+    if (state.EventProgressAtStart < 0)
+        return false;
+    return ScriptedEventProgress(bot, step) > state.EventProgressAtStart;
 }
 
 int32 BotQuestMgr::WalkIntoSpawnedAreaTrigger(Player* bot, State& state, BotGuideStep const& step, uint32 questId, std::string const& trigger)
@@ -4851,6 +4873,7 @@ bool BotQuestMgr::DoScriptedEvent(Player* bot, State& state, BotGuideStep const&
         state.EventQuest = questId;
         state.EventPhase = 0;
         state.EventStartMs = 0;
+        state.EventProgressAtStart = -1;
         state.EventSends = 0;
         state.EventRearms = 0;
         state.EventResetWaitMs = 0;
@@ -5093,6 +5116,7 @@ bool BotQuestMgr::DoScriptedEvent(Player* bot, State& state, BotGuideStep const&
                     return false;
                 state.EventPhase = 1;
                 state.EventStartMs = now;
+                state.EventProgressAtStart = ScriptedEventProgress(bot, step);
                 ++state.EventSends;
                 GuideEv("interact", "use", bot, state).Str("kind", "scripted").Str("result", "started").UInt("quest", questId)
                     .Str("trigger", trigger).UInt("object", target->GetEntry()).UInt("object_guid", target->GetGUID().GetCounter())
@@ -5108,6 +5132,7 @@ bool BotQuestMgr::DoScriptedEvent(Player* bot, State& state, BotGuideStep const&
         {
             state.EventPhase = 1;
             state.EventStartMs = now;
+            state.EventProgressAtStart = ScriptedEventProgress(bot, step);
             state.EventSeated = false;
             ++state.EventSends;
             RefreshStepBudget(state, now);
@@ -5142,6 +5167,8 @@ bool BotQuestMgr::DoScriptedEvent(Player* bot, State& state, BotGuideStep const&
         default:
             break;
     }
+    if (!ended && IsScriptedEventProgressed(bot, state, step))
+        ended = "progress";
 
     uint32 const capMs = uint32(std::max(0, sConfigMgr->GetIntDefault("Bot.Questing.SceneHoldSeconds", 120))) * IN_MILLISECONDS;
     uint32 const limitMs = step.EventHoldMs ? step.EventHoldMs + ScriptedEventMarginMs(step.EventHoldMs) : capMs;

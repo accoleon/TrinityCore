@@ -620,6 +620,7 @@ private:
         uint32 EventSends = 0;
         uint8 EventRearms = 0;
         uint32 EventResetWaitMs = 0;   // when the start found no actor alive at the trigger (0 = not waiting)
+        int64 EventProgressAtStart = -1;   // the row's objective progress when the trigger went out (-1 = none)
         bool EventSeated = false;
         bool EventWalkLogged = false;
         // The last location-triggered event (areatrigger / at_spawn) this bot started and held
@@ -2216,6 +2217,11 @@ private:
     /// The scripted event's credit for this row: the quest left the log or completed, a bound row's
     /// group is done, or the row's own objective (its guide objective_index) is complete.
     bool IsScriptedEventCredited(Player* bot, BotGuideStep const& step) const;
+    /// The row's own objective progress (its guide objective_index), -1 when the row names none.
+    int64 ScriptedEventProgress(Player* bot, BotGuideStep const& step) const;
+    /// The row's objective counted up since the trigger went out: the event's outcome landed, whatever
+    /// else its end signal waits for (a spawn the tip says may come need not come).
+    bool IsScriptedEventProgressed(Player* bot, State const& state, BotGuideStep const& step) const;
     /// An `at_spawn` event's start: walk into the spawned areatrigger until its inside set holds the
     /// bot. -1 no such spawn on this map, 0 still walking, 1 inside.
     int32 WalkIntoSpawnedAreaTrigger(Player* bot, State& state, BotGuideStep const& step, uint32 questId, std::string const& trigger);
