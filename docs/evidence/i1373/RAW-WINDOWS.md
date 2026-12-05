@@ -21,3 +21,14 @@ All under `stacks/evidence-archive-2026-12-04/docs/evidence/i1373/` unless named
 - `venomous-abyss-run3-boot3-rehearsal.log` (md5 d442df14f0840553a6eef650e6e469e7): boot 3, the rehearsal: the first pulls lost the encounter (the GM character toggled god mode off and died; one explorer evaded alone when the healer bot on its threat list died), then a full Explorers fight to DONE and a short Vashnik fight to DONE.
 - `raid-form-20261204T180137Z.wth.log` (md5 744b72ae372dad3582afa89d31b5396c): the client's raid answer for boot 4 (11 members, raid, difficulty 14).
 - `wcl-explorers-normal.txt` (md5 f22d3c94e3f69f4e336dcd23230026a2) and `wcl-vashnik-normal.txt` (md5 084e849282fcf364a265d7371a22d28f): Warcraft Logs Normal kill casts (and for Vashnik the clustered enemy damage by ability) of the six reports per encounter in `logs-normal.json`, from the spawn-recon cache, dumped by `wcl-cache-dump.py` (md5 42265fbe3390899fada9b1b1d265fb08).
+
+## Run 4 (Sszorak 3420 and The Twin Fangs 3421)
+
+Archive: `stacks/evidence-archive-2026-12-05/docs/evidence/i1373/`.
+
+- `venomous-abyss-run4-boot4-final.log` (md5 0fea2664966504c8e3100c83458d4ba5): the final binary (rev c750c83e6e1a), Server.log lines "The Venomous Abyss" of the boot that ran the full Sszorak fight (pull to DONE about 215 s: two sets, Howling Maelstrom 125-150 s, two sets again, killed at about 215 s) and the full Twin Fangs fight (pull to DONE about 210 s). The boot also holds one aborted Twin Fangs pull: the GM character stayed at the entrance (the Game Menu opened on a stray Escape), the bots pulled alone and the encounter reset at 36 s (`IN_PROGRESS -> NOT_STARTED`); the `stage pull -> Stage One` check lines of the twins are `>= 1` for that reason. Trailing [3470] lines are a stray Nek'zali pull by wandering bots, outside the acceptance.
+- `venomous-abyss-run4-boot4.check.out` (in the tree, md5 9a594c37cbfc99ca952127c9473f281a): `observe i1373 check --since-boot venomous-abyss-abilities.check` on that boot; lines 124-180 (Sszorak, Twin Fangs, DBErrors, crash) all PASS; lines 5-123 are the earlier encounters, which this boot did not run.
+- `venomous-abyss-run4-boot4-areatrigger-errors.log` (md5 627e0387109968c84e0a4d3112077a70): the Server.log ERROR lines "AreaTrigger ... not created. Invalid areatrigger create properties id" of that boot, one count per id.
+- `venomous-abyss-run4-boot2-rehearsal.log` (md5 b4a48becd24453b7802503d95e6ac3d6): rehearsal on rev 18fa94fdc612: a full Sszorak fight with the raid and a Twin Fangs fight that could not be killed (the client name search for Vexhul selects a Spawn of Vexhul).
+- `venomous-abyss-run4-boot3-rehearsal.log` (md5 639c0c655fc1fce3ad82e25c09c2e1f9): rehearsal on rev 58665f4616c4: the Twin Fangs fight in which the Vile Flood found no player in its line (the GM character was not at the twins).
+- `raid-form-20261205T221559Z.wth.log` (md5 1fdc8bab3013b52df653f08efed768a6): the client's raid answer for boot 4.
