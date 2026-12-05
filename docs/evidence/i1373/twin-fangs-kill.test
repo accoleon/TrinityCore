@@ -2,7 +2,7 @@
 # .damage 2000000000 on each target until the encounter is DONE.
 key Escape
 sleep 1
-type /target Ithraz
+type /targetexact Ithraz
 sleep 1
 key Return
 sleep 1
@@ -12,7 +12,7 @@ key Return
 sleep 1
 key Escape
 sleep 1
-type /target Vexhul
+type /targetexact Vexhul
 sleep 1
 key Return
 sleep 1
@@ -22,7 +22,7 @@ key Return
 sleep 1
 key Escape
 sleep 1
-type /target Ithraz
+type /targetexact Ithraz
 sleep 1
 key Return
 sleep 1
@@ -32,7 +32,7 @@ key Return
 sleep 1
 key Escape
 sleep 1
-type /target Vexhul
+type /targetexact Vexhul
 sleep 1
 key Return
 sleep 1
@@ -42,7 +42,7 @@ key Return
 sleep 1
 key Escape
 sleep 1
-type /target Ithraz
+type /targetexact Ithraz
 sleep 1
 key Return
 sleep 1
@@ -52,7 +52,7 @@ key Return
 sleep 1
 key Escape
 sleep 1
-type /target Vexhul
+type /targetexact Vexhul
 sleep 1
 key Return
 sleep 1
