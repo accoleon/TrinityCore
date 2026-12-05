@@ -2881,6 +2881,14 @@ uint32 BotQuestMgr::StepInteractionTimeout(Player* bot, BotGuideStep const& step
     // A bound row waits for its target's respawn - at least 1.5x the respawn time.
     if (step.Bound && step.RespawnS)
         return std::max<uint32>(normal, step.RespawnS * 1500u);
+    // A bound use row whose MONSTER objective a creature's gossip hello credits waits for those creatures' respawn:
+    // each hello despawns the creature it greets.
+    if (step.Bound && step.Action == BotGuideAction::Use && step.QuestId && step.ObjectiveIndex > 0)
+        if (Quest const* quest = sObjectMgr->GetQuestTemplate(step.QuestId))
+            if (QuestObjective const* objective = GetGuideQuestObjective(quest, step.ObjectiveIndex);
+                objective && objective->Type == QUEST_OBJECTIVE_MONSTER && objective->ObjectID > 0)
+                if (uint32 const respawnS = GossipHelloCreditRespawnS(uint32(objective->ObjectID)))
+                    return std::max<uint32>(normal, respawnS * 1500u);
     return normal;
 }
 

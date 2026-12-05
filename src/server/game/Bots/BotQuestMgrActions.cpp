@@ -3804,6 +3804,43 @@ namespace
     }
 }
 
+uint32 BotQuestDetail::GossipHelloCreditRespawnS(uint32 creditEntry)
+{
+    if (!creditEntry)
+        return 0;
+    static std::mutex cacheMutex;
+    static std::unordered_map<uint32, uint32> cache;
+    {
+        std::lock_guard<std::mutex> lock(cacheMutex);
+        if (auto itr = cache.find(creditEntry); itr != cache.end())
+            return itr->second;
+    }
+
+    // The longest respawn among the creatures whose hello gives the credit: their spawns' own respawn time and the
+    // respawn their script forces when it despawns them.
+    std::vector<uint32> sources;
+    auto const& index = GetSaiCreditIndex();
+    if (auto const found = index.find(creditEntry); found != index.end())
+        for (SaiCreditSource const& source : found->second)
+            if (source.first == SMART_SCRIPT_TYPE_CREATURE && source.second > 0 && GossipHelloCreditsEntry(uint32(source.second), creditEntry)
+                && std::ranges::find(sources, uint32(source.second)) == sources.end())
+                sources.push_back(uint32(source.second));
+    uint32 respawnS = 0;
+    if (!sources.empty())
+    {
+        for (auto const& [spawnId, data] : sObjectMgr->GetAllCreatureData())
+            if (std::ranges::find(sources, data.id) != sources.end() && data.spawntimesecs > 0)
+                respawnS = std::max(respawnS, uint32(data.spawntimesecs));
+        for (uint32 source : sources)
+            for (SmartScriptHolder const& holder : sSmartScriptMgr->GetScript(int32(source), SMART_SCRIPT_TYPE_CREATURE))
+                if (holder.GetActionType() == SMART_ACTION_FORCE_DESPAWN)
+                    respawnS = std::max(respawnS, holder.action.forceDespawn.forceRespawnTimer);
+    }
+    std::lock_guard<std::mutex> lock(cacheMutex);
+    cache.emplace(creditEntry, respawnS);
+    return respawnS;
+}
+
 bool BotQuestMgr::CreditGossipHelloProxyObjective(Player* bot, State& state, BotGuideStep const& step,
     std::function<bool()> const& refuseHello)
 {
