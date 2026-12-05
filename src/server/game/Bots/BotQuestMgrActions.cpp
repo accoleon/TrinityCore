@@ -3761,6 +3761,146 @@ bool BotQuestMgr::GossipObjectiveCreature(Player* bot, State& state, BotGuideSte
     return true;
 }
 
+namespace
+{
+    /// Whether the creature entry's SmartAI gossip hello gives the kill credit \a creditEntry (directly or along the
+    /// hello row's link chain).
+    bool GossipHelloCreditsEntry(uint32 entry, uint32 creditEntry)
+    {
+        CreatureTemplate const* creatureTemplate = sObjectMgr->GetCreatureTemplate(entry);
+        if (!creatureTemplate || creatureTemplate->AIName != "SmartAI" || !(creatureTemplate->npcflag & UNIT_NPC_FLAG_GOSSIP))
+            return false;
+        SmartAIEventList events = sSmartScriptMgr->GetScript(int32(entry), SMART_SCRIPT_TYPE_CREATURE);
+        auto credits = [creditEntry](SmartScriptHolder const& holder)
+        {
+            return holder.action.type == SMART_ACTION_CALL_KILLEDMONSTER && holder.action.killedMonster.creature == creditEntry;
+        };
+        for (SmartScriptHolder const& holder : events)
+        {
+            if (holder.event.type != SMART_EVENT_GOSSIP_HELLO || holder.event.gossipHello.filter == 2)
+                continue;
+            if (credits(holder))
+                return true;
+            uint32 link = holder.link;
+            for (uint32 hop = 0; link && hop < 8; ++hop)
+            {
+                auto const next = std::ranges::find_if(events, [link](SmartScriptHolder const& h) { return h.event_id == link; });
+                if (next == events.end())
+                    break;
+                if (credits(*next))
+                    return true;
+                link = next->link;
+            }
+        }
+        return false;
+    }
+}
+
+bool BotQuestMgr::CreditGossipHelloProxyObjective(Player* bot, State& state, BotGuideStep const& step,
+    std::function<bool()> const& refuseHello)
+{
+    if (!bot || !step.NpcId || !step.QuestId || step.ObjectiveIndex < 1 || bot->GetQuestStatus(step.QuestId) != QUEST_STATUS_INCOMPLETE)
+        return false;
+
+    Quest const* quest = sObjectMgr->GetQuestTemplate(step.QuestId);
+    QuestObjective const* objective = quest ? GetGuideQuestObjective(quest, step.ObjectiveIndex) : nullptr;
+    if (!objective || objective->Type != QUEST_OBJECTIVE_MONSTER || objective->ObjectID <= 0
+        || bot->IsQuestObjectiveComplete(step.QuestId, objective->ID) || !bot->IsQuestObjectiveCompletable(step.QuestId, objective->ID))
+        return false;
+
+    uint32 const creditEntry = uint32(objective->ObjectID);
+    if (!GossipHelloCreditsEntry(step.NpcId, creditEntry))
+        return false;
+
+    // Every creature whose gossip hello gives the same credit stands in for the row's NPC: Zygor names one entry for
+    // several distinct creatures at several points.
+    std::vector<uint32> entries{ step.NpcId };
+    auto const& index = GetSaiCreditIndex();
+    if (auto const sources = index.find(creditEntry); sources != index.end())
+        for (SaiCreditSource const& source : sources->second)
+            if (source.first == SMART_SCRIPT_TYPE_CREATURE && source.second > 0 && uint32(source.second) != step.NpcId
+                && GossipHelloCreditsEntry(uint32(source.second), creditEntry))
+                entries.push_back(uint32(source.second));
+
+    // The row's point is where the creature it means stands; without one, the bot's own position.
+    float px = bot->GetPositionX(), py = bot->GetPositionY(), pz = bot->GetPositionZ();
+    bool const hasPoint = sBotGuideMgr->ResolveCoordinate(bot, step, px, py, pz);
+    constexpr float PROXY_POINT_RADIUS = 40.0f;
+
+    // An entry that is itself an incomplete objective of the quest (the per-creature hidden objective) is preferred.
+    auto ownCreditOpen = [&](uint32 entry)
+    {
+        for (QuestObjective const& other : quest->GetObjectives())
+            if (other.Type == QUEST_OBJECTIVE_MONSTER && uint32(other.ObjectID) == entry
+                && !bot->IsQuestObjectiveComplete(step.QuestId, other.ID))
+                return true;
+        return false;
+    };
+
+    Creature* npc = nullptr;
+    bool npcOpen = false;
+    float npcDist = 0.0f;
+    for (uint32 entry : entries)
+    {
+        std::list<Creature*> creatures;
+        bot->GetCreatureListWithEntryInGrid(creatures, entry, BOT_NPC_SEARCH_RANGE);
+        bool const open = ownCreditOpen(entry);
+        for (Creature* creature : creatures)
+        {
+            if (!creature->IsAlive() || !creature->IsGossip() || bot->IsValidAttackTarget(creature) || !bot->InSamePhase(creature)
+                || creature->IsInCombat())
+                continue;
+            float const dist = std::hypot(creature->GetPositionX() - px, creature->GetPositionY() - py);
+            if (hasPoint && dist > PROXY_POINT_RADIUS)
+                continue;
+            if (!npc || (open && !npcOpen) || (open == npcOpen && dist < npcDist))
+            {
+                npc = creature;
+                npcOpen = open;
+                npcDist = dist;
+            }
+        }
+    }
+    if (!npc)
+    {
+        DiagStep(bot, state, "no gossip creature crediting " + std::to_string(creditEntry) + " within "
+            + std::to_string(uint32(PROXY_POINT_RADIUS)) + " yd of the row's point for objective " + std::to_string(objective->ID));
+        return false;
+    }
+
+    state.CurrentQuest = step.QuestId;
+    state.BoundWaitStep = UINT32_MAX;
+    if (bot->GetDistance(npc) > BOT_INTERACT_RANGE)
+    {
+        DiagStep(bot, state, "walking to '" + npc->GetName() + "' (entry " + std::to_string(npc->GetEntry())
+            + ") to open its gossip, which credits " + std::to_string(creditEntry) + " for objective " + std::to_string(objective->ID));
+        WalkToTarget(bot, state, npc->GetPositionX(), npc->GetPositionY(), npc->GetPositionZ());
+        return true;
+    }
+
+    if (bot->isMoving())
+        bot->StopMoving();
+    if (HoldForLanding(bot, state))
+        return true;
+    if (refuseHello && refuseHello())
+        return true;
+    if (bot->IsMounted() || bot->HasAuraType(SPELL_AURA_MOUNTED))
+        BotTravelMgr::Dismount(bot);
+
+    int32 const before = GetQuestObjectiveTotal(bot, step.QuestId);
+    state.LastInteractNpcId = npc->GetEntry();
+    WorldPackets::NPC::Hello hello((WorldPacket(CMSG_TALK_TO_GOSSIP)));
+    hello.Unit = npc->GetGUID();
+    bot->GetSession()->HandleGossipHelloOpcode(hello);
+    bot->PlayerTalkClass->SendCloseGossip();
+    int32 const after = GetQuestObjectiveTotal(bot, step.QuestId);
+    InteractEv("talk", bot, state, npc->GetEntry(), npc->GetGUID(), step.QuestId, after != before ? "credited" : "interacted")
+        .Str("kind", "gossip_hello_proxy").UInt("objective", objective->ID).UInt("credit", creditEntry)
+        .Int("total_from", before).Int("total_to", after).Emit();
+    state.LastObjectiveCreditMs = getMSTime();
+    return true;
+}
+
 bool BotQuestMgr::CreditGossipObjective(Player* bot, State& state, BotGuideStep const& step)
 {
     if (!bot || !step.QuestId || !step.HasCoordinate() || state.ObjectiveCreditStalled)

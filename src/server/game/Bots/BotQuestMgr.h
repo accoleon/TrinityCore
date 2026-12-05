@@ -26,6 +26,7 @@
 #include "Define.h"
 #include "ObjectGuid.h"
 #include <atomic>
+#include <functional>
 #include <map>
 #include <mutex>
 #include <set>
@@ -1911,6 +1912,19 @@ private:
     /// @return true while the bot is acting on such a creature; false when the row is not that shape, none stands in
     /// reach, or BOT_OBJECTIVE_GOSSIP_MAX_TRIES hellos in a row credited nothing.
     bool GossipObjectiveCreature(Player* bot, State& state, BotGuideStep const& step);
+
+    /// A talk row whose NPC's SmartAI gossip hello (`SMART_EVENT_GOSSIP_HELLO` -> `SMART_ACTION_CALL_KILLEDMONSTER`)
+    /// credits the row's own MONSTER objective creature (Zygor's `clicknpc Sleeping Whelp##196073 |q 69897/1 |count N`,
+    /// whose credit 196070 every Sleeping Whelp 193789/194660/196073 gives): open the gossip of the creature nearest the
+    /// row's point among every gossip creature whose hello credits that objective, the way a client's click does, so its
+    /// own script runs (the credits and its despawn). A creature whose own entry is also an incomplete objective of the
+    /// quest is preferred.
+    /// \a refuseHello runs once the bot stands at the creature, before the hello; true skips the hello (the caller's
+    /// retry cap).
+    /// @return true while the bot walks to or greets such a creature; false when the row is not that shape or none
+    /// stands near the row's point (the caller walks there or holds).
+    bool CreditGossipHelloProxyObjective(Player* bot, State& state, BotGuideStep const& step,
+        std::function<bool()> const& refuseHello = {});
 
     /// Credit an incomplete MONSTER objective of \a step's quest that the world
     /// never spawns by *using* the scripted gameobject the step's own guide point
