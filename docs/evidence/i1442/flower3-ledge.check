@@ -9,3 +9,6 @@ db "SELECT COUNT(*) FROM character_queststatus_objectives o JOIN characters c US
 db "SELECT COUNT(*) FROM character_queststatus_objectives o JOIN characters c USING(guid) WHERE c.name='Cliffy' AND o.quest=69901 AND o.objective=0 AND o.data>=1" == 1
 db "SELECT COUNT(*) FROM character_queststatus_objectives o JOIN characters c USING(guid) WHERE c.name='Undercliff' AND o.quest=69901 AND o.objective=0 AND o.data>=1" == 1
 log Bots.log "island_recovery|\"method\":\"hearth\"" == 0
+# Tyrtwo: quest removed and re-added, cursor 337, logged out dismounted, moved offline to Tyrgon (1036.97, 988.866, 112.4):
+# flowers 1 (after a Grod the Ancient fight), 2 (after an Apex Proto-Dragon fight), 3, 4, 5 in one run.
+db "SELECT COUNT(*) FROM character_queststatus_objectives o JOIN characters c USING(guid) WHERE c.name='Tyrtwo' AND o.quest=69901 AND o.objective=0 AND o.data=5" == 1
