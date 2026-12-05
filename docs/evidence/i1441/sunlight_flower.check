@@ -1,0 +1,3 @@
+db world "SELECT COUNT(*) FROM gameobject WHERE id=378348 AND guid BETWEEN 99466461 AND 99466465" == 5
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_04_16_world_sunlight_flower_spawns.sql' AND state='RELEASED'" == 1
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c USING(guid) WHERE c.name='Flowerb' AND r.quest=69901" == 1
