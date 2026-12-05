@@ -2300,6 +2300,7 @@ namespace
         constexpr uint32 MAX_PROBES = 64;
         float from = MAX_HEIGHT;
         float previous = std::numeric_limits<float>::infinity();
+        float const grid = map->GetGridHeight(phaseShift, x, y);
         for (uint32 i = 0; i < MAX_PROBES; ++i)
         {
             float const h = map->GetHeight(phaseShift, x, y, from, true, i ? 500.0f : 2.0f * MAX_HEIGHT);
@@ -2325,7 +2326,7 @@ namespace
             if (map->IsDungeon())
                 if (uint32 const floorUi = DungeonFloorUiMap(int32(map->GetId()), placement, group, x, y, h))
                     ui = floorUi;
-            all.push_back({ h, ui, status.wmoLocation.has_value() });
+            all.push_back({ h, ui, !status.wmoLocation && std::fabs(h - grid) < 0.05f });
         }
     }
 
@@ -2365,21 +2366,23 @@ namespace
                 matches.push_back(f.Z);
     }
 
-    /// Drops from \a floors each terrain surface (no WMO at it) that lies within TERRAIN_UNDER_FLOOR_YD under a WMO floor
-    /// that is itself a candidate: the ground under a building's floor is its foundation, not the floor a step at that
-    /// point means, even where the navmesh reaches it from under the building.
-    void DropTerrainUnderWmoFloor(std::vector<FloorProbe> const& all, std::vector<float>& floors)
+    /// Drops from \a floors the terrain (the map's grid height, no WMO at it) when another candidate floor - a WMO
+    /// floor or a gameobject's - lies within TERRAIN_UNDER_FLOOR_YD over it: the ground under a building's floor is
+    /// its foundation, not the floor a step at that point means, even where the navmesh reaches it from under the
+    /// building.
+    void DropTerrainUnderFloor(std::vector<FloorProbe> const& all, std::vector<float>& floors)
     {
         constexpr float TERRAIN_UNDER_FLOOR_YD = 6.0f;
-        auto const probeAt = [&all](float z) { return std::find_if(all.begin(), all.end(), [z](FloorProbe const& f) { return f.Z == z; }); };
+        auto const isTerrain = [&all](float z)
+        {
+            return std::any_of(all.begin(), all.end(), [z](FloorProbe const& f) { return f.Z == z && f.Terrain; });
+        };
         std::vector<float> kept;
         for (float const h : floors)
         {
-            auto const self = probeAt(h);
-            bool const under = self != all.end() && !self->Wmo && std::any_of(floors.begin(), floors.end(), [&](float o)
+            bool const under = isTerrain(h) && std::any_of(floors.begin(), floors.end(), [&](float o)
             {
-                auto const other = probeAt(o);
-                return other != all.end() && other->Wmo && o > h && o - h <= TERRAIN_UNDER_FLOOR_YD;
+                return o > h && o - h <= TERRAIN_UNDER_FLOOR_YD && !isTerrain(o);
             });
             if (!under)
                 kept.push_back(h);
@@ -2697,7 +2700,7 @@ bool BotGuideMgr::ResolveCoordinate(Player* bot, BotGuideStep const& step, float
         ProbeFloors(bot->GetMap(), bot->GetPhaseShift(), x, y, all);
         std::vector<float> floors;
         FindFloorsInUiMap(all, step.LocUiMap, floors);
-        DropTerrainUnderWmoFloor(all, floors);
+        DropTerrainUnderFloor(all, floors);
         char const* rule = nullptr;
         if (floors.size() == 1)
         {
@@ -2753,7 +2756,7 @@ bool BotGuideMgr::ResolveCoordinate(Player* bot, BotGuideStep const& step, float
         std::vector<float> floors;
         FindFloorsInParentUiMap(all, step.LocUiMap, floors);
         size_t const probed = floors.size();
-        DropTerrainUnderWmoFloor(all, floors);
+        DropTerrainUnderFloor(all, floors);
         if (floors.size() == 1 && probed > 1)
         {
             z = floors.front();
