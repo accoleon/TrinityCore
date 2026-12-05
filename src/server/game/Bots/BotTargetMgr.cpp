@@ -1541,8 +1541,7 @@ bool BotTargetMgr::UpdateGrab(Player* bot, BotTargetState& state, BotTargetHints
         // Before the grab: an attacker the bot must not fight - above `Bot.Target.MaxLevelAbove`, or an elite
         // other than an objective while solo - is walked away from instead (a break-off), and the step is tried
         // again out of combat. A kill step's one elite (a quest's named boss) is the grab itself, and an elite a
-        // sticky kill row of the step credits (Qalashi Ironskin 191524 for Talon Strike 65956 beside No Time For
-        // Heroes 65957) is an objective the target layer fights on the way, not a reason to leave.
+        // sticky kill row of the step credits is an objective the target layer fights on the way, not a reason to leave.
         int32 const above = sConfigMgr->GetIntDefault("Bot.Target.MaxLevelAbove", 3);
         bool const solo = !bot->GetGroup();
         bool strong = maxDiff > above;
