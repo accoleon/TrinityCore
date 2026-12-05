@@ -2198,6 +2198,7 @@ private:
     /// regains it through the quest's click step; a possession left over after its quest is done is dismissed the
     /// same way a player does (the pet bar's dismiss command). True = the tick is spent.
     bool DrivePossessedUnit(Player* bot, State& state, BotGuideStep const& step);
+    bool WalkOutOfHeldPull(Player* bot, State& state, BotGuideStep const& step);
     /// One `quest Q objective N ... credited` line per objective of the quest the pet actions serve.
     void TrackPetActionCredits(Player* bot, State& state);
 

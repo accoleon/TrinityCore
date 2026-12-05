@@ -7884,6 +7884,38 @@ GameObject* BotQuestMgr::PickClickObject(Player* bot, std::vector<uint32> const&
     return nearestNamed ? nearestNamed : nearestAlike;
 }
 
+bool BotQuestMgr::WalkOutOfHeldPull(Player* bot, State& state, BotGuideStep const& step)
+{
+    // A `click` step whose object's use left the bot holding it: an aura of the object's own use spell that ticks a
+    // periodic dummy and that moving does not break (the Overgrown Weeds' Pulling Weeds 375390, a channel the weeds
+    // come out of the ground through when the user walks away). The credit comes from the walk, so the bot walks
+    // away from the object while the aura lasts instead of standing in the channel until it expires.
+    if (!bot || state.ClickCastStep != state.Step || !step.QuestId || !step.GameObjectId || bot->isMoving()
+        || GetQuestObjectiveTotal(bot, step.QuestId) != state.ClickCastBefore)
+        return false;
+    GameObject* go = state.GameObjectTarget.IsEmpty() ? nullptr : ObjectAccessor::GetGameObject(*bot, state.GameObjectTarget);
+    if (!go || go->GetEntry() != step.GameObjectId)
+        go = bot->FindNearestGameObject(step.GameObjectId, BOT_GAMEOBJECT_SEARCH_RANGE, true);
+    GameObjectTemplate const* info = go ? go->GetGOInfo() : nullptr;
+    if (!info || info->type != GAMEOBJECT_TYPE_GOOBER || !info->goober.spell)
+        return false;
+    Aura const* held = bot->GetAura(info->goober.spell);
+    if (!held || !held->GetSpellInfo()->HasAura(SPELL_AURA_PERIODIC_DUMMY)
+        || held->GetSpellInfo()->HasAuraInterruptFlag(SpellAuraInterruptFlags::Moving))
+        return false;
+
+    constexpr float PULL_WALK_YD = 12.0f;
+    float const angle = bot->GetExactDist2d(go) > 0.5f ? go->GetAbsoluteAngle(bot) : bot->GetOrientation();
+    float px = 0.0f;
+    float py = 0.0f;
+    float pz = 0.0f;
+    go->GetNearPoint(bot, px, py, pz, PULL_WALK_YD, angle);
+    InteractEv("click", bot, state, go->GetEntry(), go->GetGUID(), step.QuestId, "pull_walk")
+        .UInt("spell", info->goober.spell).Real("yd", PULL_WALK_YD).Real("from_yd", bot->GetExactDist2d(go)).Emit();
+    WalkToTarget(bot, state, px, py, pz);
+    return true;
+}
+
 void BotQuestMgr::DoClick(Player* bot, State& state, BotGuideStep const& step)
 {
     // A `click` step carries the gameobject Zygor's line clicks (`click Kurzen
@@ -7981,29 +8013,6 @@ void BotQuestMgr::DoClick(Player* bot, State& state, BotGuideStep const& step)
     uint32 const nowMs = getMSTime();
     if (state.ClickCastStep == state.Step)
     {
-        // The object's use spell left the bot holding it: an aura of that spell that ticks a periodic dummy and that
-        // moving does not break (the Overgrown Weeds' Pulling Weeds 375390, a channel pulled out by walking away). The
-        // credit comes from the walk, so the bot walks away from the object while the aura lasts instead of standing
-        // still; this runs ahead of the casting check below, which would wait the channel out.
-        GameObject* pulled = go ? go : bot->FindNearestGameObject(step.GameObjectId, BOT_GAMEOBJECT_SEARCH_RANGE, true);
-        if (step.QuestId && pulled && GetQuestObjectiveTotal(bot, step.QuestId) == state.ClickCastBefore && !bot->isMoving())
-            if (GameObjectTemplate const* info = pulled->GetGOInfo(); info && info->type == GAMEOBJECT_TYPE_GOOBER && info->goober.spell)
-                if (Aura const* held = bot->GetAura(info->goober.spell);
-                    held && held->GetSpellInfo()->HasAura(SPELL_AURA_PERIODIC_DUMMY)
-                    && !held->GetSpellInfo()->HasAuraInterruptFlag(SpellAuraInterruptFlags::Moving))
-                {
-                    constexpr float PULL_WALK_YD = 12.0f;
-                    float const angle = bot->GetExactDist2d(pulled) > 0.5f ? pulled->GetAbsoluteAngle(bot) : bot->GetOrientation();
-                    float px = 0.0f;
-                    float py = 0.0f;
-                    float pz = 0.0f;
-                    pulled->GetNearPoint(bot, px, py, pz, PULL_WALK_YD, angle);
-                    InteractEv("click", bot, state, pulled->GetEntry(), pulled->GetGUID(), step.QuestId, "pull_walk")
-                        .UInt("spell", info->goober.spell).Real("yd", PULL_WALK_YD).Emit();
-                    WalkToTarget(bot, state, px, py, pz);
-                    return;
-                }
-
         if (bot->IsNonMeleeSpellCast(false))
             return;
 
