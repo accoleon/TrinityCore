@@ -560,6 +560,7 @@ struct BotTravelTrip
     uint8 FlyBlocked = 0;
     std::string FlyBlockedWhy;              // the verdict (island test, the signal that ran it)
     uint32 FlyBlockedMs = 0;                // when the flight became pending
+    uint32 FlyBlockedFlights = 0;           // blocked-walk flights launched on this hop (capped at ROUTED_FLY_BLOCKED_FLIGHTS)
     // The walk hop's harmful-liquid scan (BotHazard::FindLiquidCrossing): once at the hop's open and once more
     // within ROUTED_LIQUID_NEAR_YD of its point. A crossing makes the flight pending (FlyBlocked 2) to FlyTo: the first dry
     // point past the liquid (FlyToSet), or the hop's point when the path ends in the liquid.
