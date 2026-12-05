@@ -4940,8 +4940,7 @@ void BotAI::EngageTarget(Player* bot, Unit* target)
             return;
 
     // A bot in the air on a flight leg does not drop out of it to fight: a player flying over a creature that aggroes
-    // flies on and fights where it lands. The dismount here would drop the bot out of the sky (a pull 0.4 s into the
-    // flight onto a cliff-side ledge left it 70 yd short, on the wrong navmesh island).
+    // flies on and fights where it lands. The dismount below would drop the bot out of the sky, short of the leg's target.
     if (BotTravelMgr::OnFlightLeg(bot))
         return;
 
