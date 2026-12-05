@@ -981,7 +981,7 @@ BotTravelMgr::FlightPlan BotTravelMgr::PlanDetourFlight(Map* map, PhaseShift con
         for (float const side : { 1.0f, -1.0f })
         {
             float const vx = direct.BlockX + nx * off * side, vy = direct.BlockY + ny * off * side;
-            float const g = map->GetHeight(ps, vx, vy, probeTop, true, probeDepth);
+            float const g = std::max(map->GetHeight(ps, vx, vy, probeTop, true, probeDepth), map->GetGridHeight(ps, vx, vy));
             float const vz = (g > INVALID_HEIGHT ? std::max(g, std::min(s.z, t.z)) : high) + CLEARANCE;
             G3D::Vector3 const via(vx, vy, vz);
             auto note = [&](std::string_view why)
@@ -1045,6 +1045,7 @@ BotTravelMgr::FlightPlan BotTravelMgr::PlanOpenFlight(Map* map, PhaseShift const
     // The ground under the line is read from the highest cruise this leg may fly (400 yd over its higher end plus the
     // raised clearances) down, so a model's top (a rock arch, a cliff or a building made of world models, not terrain)
     // counts as ground: the vmap ray searches down from the given z only, and one cast from MAX_HEIGHT reaches no model.
+    // The terrain height is taken on its own too, since GetHeight drops terrain above the probe.
     float const probeTop = std::max(sz, z) + 400.0f + CLEARANCE * 3.0f;
     float const probeDepth = probeTop - std::min(sz, z) + 200.0f;
     float peakX = sx, peakY = sy;
@@ -1052,7 +1053,7 @@ BotTravelMgr::FlightPlan BotTravelMgr::PlanOpenFlight(Map* map, PhaseShift const
     {
         float const tt = float(i) / float(samples);
         float const px = sx + (x - sx) * tt, py = sy + (y - sy) * tt;
-        float const g = map->GetHeight(ps, px, py, probeTop, true, probeDepth);
+        float const g = std::max(map->GetHeight(ps, px, py, probeTop, true, probeDepth), map->GetGridHeight(ps, px, py));
         if (g > INVALID_HEIGHT && g > maxGround)
         {
             maxGround = g;
