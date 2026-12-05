@@ -52,3 +52,28 @@ DELETE FROM `smart_scripts` WHERE `entryorguid`=192795 AND `source_type`=0;
 INSERT INTO `smart_scripts` (`entryorguid`,`source_type`,`id`,`link`,`event_type`,`event_phase_mask`,`event_chance`,`event_flags`,`event_param1`,`event_param2`,`event_param3`,`event_param4`,`event_param5`,`action_type`,`action_param1`,`action_param2`,`action_param3`,`action_param4`,`action_param5`,`action_param6`,`target_type`,`target_param1`,`target_param2`,`target_param3`,`target_param4`,`target_x`,`target_y`,`target_z`,`target_o`,`comment`) VALUES
 (192795,0,0,1,62,0,100,0,30029,0,0,0,0,33,193938,0,0,0,0,0,7,0,0,0,0,0,0,0,0,'Scalecommander Emberthal - On gossip option 0 of menu 30029 selected - Give kill credit Kill Credit: Emberthal (193938)'),
 (192795,0,1,0,61,0,100,0,0,0,0,0,0,72,0,0,0,0,0,0,7,0,0,0,0,0,0,0,0,'Scalecommander Emberthal - Linked - Close gossip');
+
+-- Gossip and quest giver flags as LoreWalker has them on the NPCs above: a gossip option is offered only by a
+-- creature with UNIT_NPC_FLAG_GOSSIP.
+UPDATE `creature_template` SET `npcflag`=`npcflag`|3 WHERE `entry` IN (192795,185878,186331,187466,188158,191126,193456);
+
+-- Best Plans and Intentions (66048): the consult options of Fao the Relentless, Forgemaster Bazentus and Archivist
+-- Edress at the Obsidian Bulwark (menus 28010, 28008, 28002 from LoreWalker). Their follow-up menus 28168 and 28009
+-- have no rows here, so the options open none.
+DELETE FROM `creature_template_gossip` WHERE `CreatureID` IN (186331,186493,187466);
+INSERT INTO `creature_template_gossip` (`CreatureID`,`MenuID`,`VerifiedBuild`) VALUES
+(186331,28010,0),
+(186493,28008,0),
+(187466,28002,0);
+
+DELETE FROM `gossip_menu_option` WHERE `MenuID` IN (28002,28008,28010);
+INSERT INTO `gossip_menu_option` (`MenuID`,`GossipOptionID`,`OptionID`,`OptionNpc`,`OptionText`,`OptionBroadcastTextID`,`Language`,`Flags`,`ActionMenuID`,`ActionPoiID`,`GossipNpcOptionID`,`BoxCoded`,`BoxMoney`,`BoxText`,`BoxBroadcastTextID`,`SpellID`,`OverrideIconID`,`VerifiedBuild`) VALUES
+(28002,55307,0,0,'What has your research found?',0,0,0,0,0,NULL,0,0,'',0,NULL,NULL,0),
+(28008,55309,0,0,'Tell me about the weapons in the Citadel.',0,0,0,0,0,NULL,0,0,'',0,NULL,NULL,0),
+(28010,55311,0,0,'Might we review the battle plans?',0,0,0,0,0,NULL,0,0,'',0,NULL,NULL,0);
+
+-- Fao the Relentless credits his own 66048 objective on gossip hello, as Bazentus and Edress do.
+UPDATE `creature_template` SET `AIName`='SmartAI' WHERE `entry`=186331;
+DELETE FROM `smart_scripts` WHERE `entryorguid`=186331 AND `source_type`=0;
+INSERT INTO `smart_scripts` (`entryorguid`,`source_type`,`id`,`link`,`event_type`,`event_phase_mask`,`event_chance`,`event_flags`,`event_param1`,`event_param2`,`event_param3`,`event_param4`,`event_param5`,`action_type`,`action_param1`,`action_param2`,`action_param3`,`action_param4`,`action_param5`,`action_param6`,`target_type`,`target_param1`,`target_param2`,`target_param3`,`target_param4`,`target_x`,`target_y`,`target_z`,`target_o`,`comment`) VALUES
+(186331,0,0,0,64,0,100,0,0,0,0,0,0,33,186331,0,0,0,0,0,7,0,0,0,0,0,0,0,0,'Fao the Relentless - On gossip hello - Give kill credit Fao the Relentless (186331)');
