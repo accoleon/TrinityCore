@@ -88,7 +88,10 @@ enum TheVenomousAbyssCreatureIds
     // Vashnik the Malignant: the venom Imbibe draws from the Fountains of Ula'tek.
     NPC_CLOTTING_VENOM     = 259408,
     NPC_CLOTTING_VENOM_LARGE = 261679,
-    NPC_BURNING_VENOM      = 260905
+    NPC_BURNING_VENOM      = 260905,
+
+    // The Twin Fangs: the progeny Venomous Emergence calls from the sea.
+    NPC_SPAWN_OF_VEXHUL    = 264023
 };
 
 // InstanceScript actions sent to the encounter adds the instance places.
