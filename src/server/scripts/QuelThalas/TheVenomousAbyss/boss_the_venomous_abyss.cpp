@@ -1814,11 +1814,11 @@ private:
     uint32 _setsLeft = 0;
 };
 
-// 257368 - Ithraz, 257361 - Vexhul (DungeonEncounter 3421), Normal abilities. Both twins run a 76 s set from the pull.
+// 257368 - Ithraz, 257361 - Vexhul (DungeonEncounter 3421), Normal abilities. Both twins run two 76 s sets from the pull.
 // Vexhul: Caustic Deluge 10 s, Venomous Emergence 41 s (three Spawn of Vexhul), Stir the Depths 58.5 s, Concentrated
 // Spittle once on a tank out of melee range. Ithraz: Stone Breaker 27.5 s, 31 s and 34.5 s, Coiling Ichor 50 s, Ravenous Feast
 // 71 s. The twins submerge at 162.5 s (Ithraz showers the platform with venom), Vexhul's Vile Flood and Ithraz's
-// Sanguine Storm begin at 168.5 s and the set starts again at 169.5 s.
+// Sanguine Storm begin at 168.5 s and two sets run again from 169.5 s.
 struct boss_twin_fangs : public VenomousAbyssBossAI
 {
     boss_twin_fangs(Creature* creature) : VenomousAbyssBossAI(creature) { }
@@ -1865,14 +1865,15 @@ struct boss_twin_fangs : public VenomousAbyssBossAI
     {
         VenomousAbyssBossAI::JustEngagedWith(who);
         LogStage(me, DATA_TWIN_FANGS, "pull", "Stage One");
-        ScheduleSet(0ms);
+        ScheduleSet(0ms, 2);
         events.ScheduleEvent(EVENT_SUBMERGE, 162500ms);
         if (IsVexhul())
             events.ScheduleEvent(EVENT_SPITTLE_CHECK, 1s);
     }
 
-    void ScheduleSet(Milliseconds offset)
+    void ScheduleSet(Milliseconds offset, uint32 setsLeft)
     {
+        _setsLeft = setsLeft;
         if (IsVexhul())
         {
             events.ScheduleEvent(EVENT_CAUSTIC_DELUGE, offset + 10s, GROUP_SET);
@@ -1887,7 +1888,8 @@ struct boss_twin_fangs : public VenomousAbyssBossAI
             events.ScheduleEvent(EVENT_COILING_ICHOR, offset + 50s, GROUP_SET);
             events.ScheduleEvent(EVENT_RAVENOUS_FEAST, offset + 71s, GROUP_SET);
         }
-        events.ScheduleEvent(EVENT_SET, offset + 76s, GROUP_SET);
+        if (setsLeft > 1)
+            events.ScheduleEvent(EVENT_SET, offset + 76s, GROUP_SET);
     }
 
     void RemovePlayerAuras()
@@ -1938,7 +1940,7 @@ struct boss_twin_fangs : public VenomousAbyssBossAI
             switch (eventId)
             {
                 case EVENT_SET:
-                    ScheduleSet(0ms);
+                    ScheduleSet(0ms, _setsLeft - 1);
                     break;
                 // Vexhul
                 case EVENT_CAUSTIC_DELUGE:
@@ -2050,7 +2052,7 @@ struct boss_twin_fangs : public VenomousAbyssBossAI
                         _stormImpacts = 0;
                         events.ScheduleEvent(EVENT_SANGUINE_STORM_IMPACT, 1s);
                     }
-                    ScheduleSet(1s);
+                    ScheduleSet(1s, 2);
                     break;
                 case EVENT_VILE_FLOOD_DAMAGE:
                 {
@@ -2097,6 +2099,7 @@ struct boss_twin_fangs : public VenomousAbyssBossAI
     }
 
 private:
+    uint32 _setsLeft = 0;
     uint32 _floodTicks = 0;
     float _floodBearing = 0.0f;
     ObjectGuid _floodTarget;
