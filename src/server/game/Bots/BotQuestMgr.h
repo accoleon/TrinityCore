@@ -1937,8 +1937,9 @@ private:
     /// retry cap).
     /// @return true while the bot walks to or greets such a creature; false when the row is not that shape or none
     /// stands near the row's point (the caller walks there or holds).
+    /// \a pointRadius is how far from the row's point a crediting creature may stand.
     bool CreditGossipHelloProxyObjective(Player* bot, State& state, BotGuideStep const& step,
-        std::function<bool()> const& refuseHello = {});
+        std::function<bool()> const& refuseHello = {}, float pointRadius = 40.0f);
 
     /// Credit an incomplete MONSTER objective of \a step's quest that the world
     /// never spawns by *using* the scripted gameobject the step's own guide point
