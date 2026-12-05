@@ -2061,7 +2061,11 @@ struct boss_twin_fangs : public VenomousAbyssBossAI
                         _floodBearing = target ? me->GetAbsoluteAngle(target) : me->GetOrientation();
                         me->SetFacingTo(_floodBearing);
                     }
-                    for (Player* player : PlayersInBearing(me, _floodBearing, 45.0f, float(M_PI) / 3.0f))
+                    std::vector<Player*> const inLine = PlayersInBearing(me, _floodBearing, 45.0f, float(M_PI) / 3.0f);
+                    if (_floodTicks == 0)
+                        LogEncounter(me, DATA_TWIN_FANGS, Trinity::StringFormat("{} ({}) Vile Flood: {} player(s) in the line, {} alive on the map", me->GetName(),
+                            me->GetEntry(), inLine.size(), LivingPlayers(me).size()));
+                    for (Player* player : inLine)
                     {
                         CastSpellExtraArgs args(TRIGGERED_FULL_MASK);
                         args.AddSpellMod(SPELLVALUE_DURATION, 1500);
