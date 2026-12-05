@@ -3368,7 +3368,10 @@ bool BotRotationMgr::TryResurrectPartyMember(Player* bot, bool inCombat)
             continue;
 
         // The same two cast preconditions the rotation applies: a mounted caster can
-        // cast nothing that is not mount-allowed, and the target must be in front.
+        // cast nothing that is not mount-allowed, and the target must be in front. A bot in the air on a flight leg
+        // casts after the landing (BotTravelMgr::OnFlightLeg).
+        if (BotTravelMgr::OnFlightLeg(bot))
+            continue;
         if (bot->IsMounted() || bot->HasAuraType(SPELL_AURA_MOUNTED))
             BotTravelMgr::Dismount(bot);
         BotAI::FaceForAction(bot, target);
@@ -4741,6 +4744,11 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
             // a bot that never selects heals itself.
             if (castTarget->IsPlayer() && bot->IsFriendlyTo(castTarget))
                 bot->SetSelection(castTarget->GetGUID());
+        }
+        if (BotTravelMgr::OnFlightLeg(bot))
+        {
+            noteBlocked("on_flight_leg", castId, rule.Line);
+            continue;
         }
         if (bot->IsMounted() || bot->HasAuraType(SPELL_AURA_MOUNTED))
             BotTravelMgr::Dismount(bot);

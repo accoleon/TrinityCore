@@ -389,6 +389,9 @@ public:
     /// The target (\a x, \a y) of the bot's launched TryFlyTo leg - not Done, not Refused, with a target; false
     /// when it has none.
     bool LaunchedFlightTarget(Player const* bot, float& x, float& y);
+    /// The bot is in the air on a flight leg TryFlyTo launched (mounted, flying, its spline running): a fight or a cast
+    /// waits for the landing rather than dismounting it out of the sky.
+    static bool OnFlightLeg(Player const* bot);
     /// End the bot's launched TryFlyTo leg because its target is no longer wanted (\a why: a guide-cursor change
     /// - stage, rewind, advance, ... - or death). The leg is Done (LandedAtEnd false), so TryFlyTo plans the next target
     /// fresh from where the bot is instead of waiting for the old leg to land. A fly spline still running (MOVEMENTFLAG_
