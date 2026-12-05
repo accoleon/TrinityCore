@@ -1625,9 +1625,9 @@ private:
     bool _burst = false;
 };
 
-// 257347 - Sszorak (DungeonEncounter 3420), Normal abilities. A 58.5 s set repeats from the pull: Ravage at 6 s and
-// 18.5 s, Mutilate at 10 s and 22.5 s, Tempest at 14 s, Venomous Surge at 36 s, Raging Crosswinds at 49.5 s. Howling
-// Maelstrom begins at 125 s: Sszorak digs in for 25 s without casting, then the set starts again.
+// 257347 - Sszorak (DungeonEncounter 3420), Normal abilities. A 58.5 s set: Ravage at 6 s and 18.5 s, Mutilate at 10 s
+// and 22.5 s, Tempest at 14 s, Venomous Surge at 36 s, Raging Crosswinds at 49.5 s. Two sets run from the pull; Howling
+// Maelstrom begins at 125 s: Sszorak digs in for 25 s without casting, then two sets run again.
 struct boss_sszorak : public VenomousAbyssBossAI
 {
     boss_sszorak(Creature* creature) : VenomousAbyssBossAI(creature) { }
@@ -1663,12 +1663,13 @@ struct boss_sszorak : public VenomousAbyssBossAI
     {
         VenomousAbyssBossAI::JustEngagedWith(who);
         LogStage(me, DATA_SSZORAK, "pull", "Stage One");
-        ScheduleSet();
+        ScheduleSet(2);
         events.ScheduleEvent(EVENT_HOWLING_MAELSTROM, 125s);
     }
 
-    void ScheduleSet()
+    void ScheduleSet(uint32 setsLeft)
     {
+        _setsLeft = setsLeft;
         events.ScheduleEvent(EVENT_RAVAGE, 6s, GROUP_SET);
         events.ScheduleEvent(EVENT_RAVAGE, 18500ms, GROUP_SET);
         events.ScheduleEvent(EVENT_MUTILATE, 10s, GROUP_SET);
@@ -1676,7 +1677,8 @@ struct boss_sszorak : public VenomousAbyssBossAI
         events.ScheduleEvent(EVENT_TEMPEST, 14s, GROUP_SET);
         events.ScheduleEvent(EVENT_VENOMOUS_SURGE, 36s, GROUP_SET);
         events.ScheduleEvent(EVENT_RAGING_CROSSWINDS, 49500ms, GROUP_SET);
-        events.ScheduleEvent(EVENT_SET, 58500ms, GROUP_SET);
+        if (setsLeft > 1)
+            events.ScheduleEvent(EVENT_SET, 58500ms, GROUP_SET);
     }
 
     void RemovePlayerAuras()
@@ -1718,7 +1720,7 @@ struct boss_sszorak : public VenomousAbyssBossAI
             switch (eventId)
             {
                 case EVENT_SET:
-                    ScheduleSet();
+                    ScheduleSet(_setsLeft - 1);
                     break;
                 case EVENT_RAVAGE:
                     Cast(SPELL_RAVAGE, nullptr, false);
@@ -1785,7 +1787,7 @@ struct boss_sszorak : public VenomousAbyssBossAI
                     break;
                 case EVENT_MAELSTROM_END:
                     LogStage(me, DATA_SSZORAK, "Howling Maelstrom", "Stage One");
-                    ScheduleSet();
+                    ScheduleSet(2);
                     break;
                 default:
                     break;
@@ -1794,6 +1796,9 @@ struct boss_sszorak : public VenomousAbyssBossAI
 
         DoMeleeAttackIfReady();
     }
+
+private:
+    uint32 _setsLeft = 0;
 };
 
 // 257368 - Ithraz, 257361 - Vexhul (DungeonEncounter 3421), Normal abilities. Both twins run a 76 s set from the pull.
@@ -1933,6 +1938,7 @@ struct boss_twin_fangs : public VenomousAbyssBossAI
                 case EVENT_EMERGENCE_SPAWN:
                 {
                     LogAbility(me, DATA_TWIN_FANGS, SPELL_VENOMOUS_EMERGENCE_HIT, nullptr, "all players");
+                    LogAbility(me, DATA_TWIN_FANGS, SPELL_ETERNAL_VENOM, nullptr, "all players");
                     for (Player* player : LivingPlayers(me))
                     {
                         me->CastSpell(player, SPELL_VENOMOUS_EMERGENCE_HIT, Triggered());

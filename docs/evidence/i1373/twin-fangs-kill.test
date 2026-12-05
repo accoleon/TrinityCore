@@ -1,0 +1,64 @@
+# The Twin Fangs: the kill.
+# .damage 2000000000 on each target until the encounter is DONE.
+key Escape
+sleep 1
+type /target Ithraz
+sleep 1
+key Return
+sleep 1
+type /s .damage 2000000000
+sleep 1
+key Return
+sleep 1
+key Escape
+sleep 1
+type /target Vexhul
+sleep 1
+key Return
+sleep 1
+type /s .damage 2000000000
+sleep 1
+key Return
+sleep 1
+key Escape
+sleep 1
+type /target Ithraz
+sleep 1
+key Return
+sleep 1
+type /s .damage 2000000000
+sleep 1
+key Return
+sleep 1
+key Escape
+sleep 1
+type /target Vexhul
+sleep 1
+key Return
+sleep 1
+type /s .damage 2000000000
+sleep 1
+key Return
+sleep 1
+key Escape
+sleep 1
+type /target Ithraz
+sleep 1
+key Return
+sleep 1
+type /s .damage 2000000000
+sleep 1
+key Return
+sleep 1
+key Escape
+sleep 1
+type /target Vexhul
+sleep 1
+key Return
+sleep 1
+type /s .damage 2000000000
+sleep 1
+key Return
+sleep 1
+sleep 4
+assert-log 'encounter 5 \(DungeonEncounter 3421\) IN_PROGRESS -> DONE' >= 1
