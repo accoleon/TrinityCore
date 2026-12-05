@@ -868,6 +868,10 @@ private:
         // Consecutive landed uses without objective progress, and the objective total the streak started at.
         uint32 ItemUseLanded = 0;
         int32 ItemUseTotal = 0;
+        // Every landed quest-item use (never reset) and the entry of the creature the last one landed on: a bound use
+        // row reads them to see that its use landed this tick (HandOverToBoundTalkRow).
+        uint32 ItemUseLandedCount = 0;
+        uint32 ItemUseLandedEntry = 0;
         // The creatures this step's item use landed on (SPELL_CAST_OK), same key as the streak above. The next
         // pick skips them: a creature whose SmartAI SPELLHIT credit is NOT_REPEATABLE credits once per life (a respawn has
         // a new guid).
@@ -1352,6 +1356,10 @@ private:
     /// The cursor's bound row has done its action (or has nothing to do now): the next bound
     /// row of its group, wrapping to the first; a group of one repeats its row.
     void NextBoundRow(Player* bot, State& state);
+    /// A bound use row whose item landed on a creature without crediting the objective, in a group with a talk row on
+    /// that creature's entry (Zygor's "use the jar near the frogs, then click the frogs"): the cursor moves to that
+    /// talk row, whose interaction is what credits. True when it moved.
+    bool HandOverToBoundTalkRow(Player* bot, State& state, uint32 entry);
     /// Walk a bound group whose current hunt point is empty to the nearest unvisited one. Off: the
     /// rotation does not apply (off, one point); TargetInReach: a group target is in reach (another row acts);
     /// AllEmpty: every point was found empty (the respawn wait follows).
