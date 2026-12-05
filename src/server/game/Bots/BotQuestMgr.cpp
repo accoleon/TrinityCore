@@ -150,6 +150,30 @@ namespace
     // hold's beginning (and its end) is an INFO line; this is the DEBUG reminder.
     constexpr uint32 INSTANCE_HOLD_LOG_INTERVAL_MS = 60000;
 
+    /// A `|notravel` row whose quest's nearest earlier row in the route is a ride - an `|invehicle` row, or a click
+    /// on a creature with npc_spellclick_spells - while the bot sits in no vehicle: the ride's drop point, which a bot
+    /// that did not take the ride has no reason to reach.
+    bool IsUntakenRideDropRow(Player* bot, BotGuideRoute const* route, uint32 index, BotGuideStep const& step)
+    {
+        if (!step.NoTravel || !step.QuestId || bot->GetVehicle() || !route || index == 0 || index > route->Steps.size())
+            return false;
+        for (uint32 i = index; i > 0; --i)
+        {
+            BotGuideStep const& row = route->Steps[i - 1];
+            if (row.QuestId != step.QuestId)
+                continue;
+            if (row.InVehicle)
+                return true;
+            if (row.Action == BotGuideAction::Click && row.NpcId)
+            {
+                auto const clicks = sObjectMgr->GetSpellClickInfoMapBounds(row.NpcId);
+                return clicks.begin() != clicks.end();
+            }
+            return false;
+        }
+        return false;
+    }
+
     /// An `|invehicle` leg whose point has a spellclick creature spawned within BOT_VEHICLE_PICK_RANGE of it
     /// (the world's creature spawns, read once per step row): the leg is a ride a bot walks to, not a client scene.
     bool VehicleLegPointHasSpellClickSpawn(Player* bot, BotGuideStep const& step)
@@ -2279,6 +2303,19 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
     {
         GuideEv("step", "skipped", bot, state).Str("guide", state.Route->Key).UInt("zygor_step", step.Order).Str("action", ActionName(step.Action))
             .Str("kind", "ground_hazard").Emit();
+        Advance(bot, state);
+        return;
+    }
+
+    // A `|notravel` row whose quest's nearest earlier row is a ride (`|invehicle`, or a click on a spellclick
+    // vehicle) is where that ride drops a player (`Fly with Wrathion |outvehicle |goto ... |notravel`). A bot that is
+    // not seated did not take the ride: the row is satisfied and passed without travel, whatever the quest's status.
+    if (IsUntakenRideDropRow(bot, state.Route, state.Step, step))
+    {
+        GuideEv("step", "skipped", bot, state).Str("guide", state.Route->Key).UInt("zygor_step", step.Order).Str("action", ActionName(step.Action))
+            .Str("kind", "ride_drop_not_seated").UInt("quest", step.QuestId).Emit();
+        DiagStep(bot, state, "`|notravel` row is the drop point of a ride the bot did not take; passing it without travel");
+        state.EvDoneWhy = "ride_drop_not_seated";
         Advance(bot, state);
         return;
     }
