@@ -1559,6 +1559,10 @@ void Spell::EffectLoot()
     if (!lootId || !LootTemplates_Spell.HaveLootFor(lootId))
         return;
 
+    // An entry keyed by a loot-crafting spell's own id is that spell's table, not this effect's.
+    if (SpellInfo const* owner = sSpellMgr->GetSpellInfo(lootId, DIFFICULTY_NONE); owner && owner->IsLootCrafting())
+        return;
+
     unitTarget->ToPlayer()->AutoStoreLoot(lootId, LootTemplates_Spell, ItemContext::NONE, false, true);
 }
 
