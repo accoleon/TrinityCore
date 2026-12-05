@@ -1,0 +1,4 @@
+db world "SELECT COUNT(*) FROM gameobject WHERE id=377096 AND map=2444" == 7
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_05_02_world_waking_shores_fertile_soil.sql'" == 1
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid=r.guid WHERE c.name='Seedkeeper' AND r.quest=66737" == 1
+db "SELECT COUNT(*) FROM bot_stopped b JOIN characters c ON c.guid=b.guid WHERE c.name='Seedkeeper' AND b.quest_id=66737" == 0
