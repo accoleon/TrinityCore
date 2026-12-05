@@ -3426,6 +3426,29 @@ void BotQuestMgr::DoUse(Player* bot, State& state, BotGuideStep const& step)
     {
         // The use cannot credit the quest's open objective - stop, not skip.
         std::string const blocker = DescribeQuestItemUseBlocker(bot, questId, guideItemId);
+
+        // The guide's item cannot reach the bags on this server (no item template, or no loot source and not the
+        // quest's start item) while the row's MONSTER objective is credited by a creature's SmartAI gossip hello:
+        // that hello is the server's interaction for the objective, opened on the crediting creatures around the
+        // row's point; with none standing there the row holds for their respawn.
+        if (!blocker.empty() && guideItemId && step.QuestId == questId && !FindUsableQuestItem(bot, guideItemId))
+        {
+            Quest const* quest = sObjectMgr->GetQuestTemplate(questId);
+            bool const unobtainable = !sObjectMgr->GetItemTemplate(guideItemId)
+                || (quest && quest->GetSrcItemId() != guideItemId && GetItemSourceCreatures(guideItemId).empty()
+                    && GetItemSourceGameObjects(guideItemId).empty());
+            QuestObjective const* objective = quest && step.ObjectiveIndex > 0 ? GetGuideQuestObjective(quest, step.ObjectiveIndex) : nullptr;
+            if (unobtainable && objective && objective->Type == QUEST_OBJECTIVE_MONSTER && objective->ObjectID > 0
+                && GossipHelloCreditRespawnS(uint32(objective->ObjectID)) > 0)
+            {
+                constexpr float ITEM_AREA_RADIUS = 120.0f;
+                if (CreditGossipHelloProxyObjective(bot, state, step, {}, ITEM_AREA_RADIUS))
+                    return;
+                if (step.Bound && HoldBoundRow(bot, state, step, questId, uint32(objective->ObjectID), /*walkToPoint*/ true))
+                    return;
+            }
+        }
+
         if (!blocker.empty())
         {
             RecordProblem(bot, state, questId, PROBLEM_QUEST_ITEM_MISSING, blocker);

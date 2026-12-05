@@ -3906,7 +3906,7 @@ uint32 BotQuestDetail::GossipHelloCreditRespawnS(uint32 creditEntry)
 }
 
 bool BotQuestMgr::CreditGossipHelloProxyObjective(Player* bot, State& state, BotGuideStep const& step,
-    std::function<bool()> const& refuseHello)
+    std::function<bool()> const& refuseHello, float pointRadius)
 {
     if (!bot || !step.QuestId || step.ObjectiveIndex < 1 || bot->GetQuestStatus(step.QuestId) != QUEST_STATUS_INCOMPLETE)
         return false;
@@ -3947,7 +3947,7 @@ bool BotQuestMgr::CreditGossipHelloProxyObjective(Player* bot, State& state, Bot
     // The row's point is where the creature it means stands; without one, the bot's own position.
     float px = bot->GetPositionX(), py = bot->GetPositionY(), pz = bot->GetPositionZ();
     bool const hasPoint = sBotGuideMgr->ResolveCoordinate(bot, step, px, py, pz);
-    constexpr float PROXY_POINT_RADIUS = 40.0f;
+    float const PROXY_POINT_RADIUS = pointRadius;
 
     // An entry that is itself an incomplete objective of the quest (the per-creature hidden objective) is preferred.
     auto ownCreditOpen = [&](uint32 entry)
