@@ -1336,6 +1336,8 @@ namespace
                 {
                     if (effect.Effect != SPELL_EFFECT_LOOT || effect.MiscValue <= 0)
                         continue;
+                    if (SpellInfo const* owner = sSpellMgr->GetSpellInfo(uint32(effect.MiscValue), DIFFICULTY_NONE); owner && owner->IsLootCrafting())
+                        continue;
                     LootTemplate const* tmpl = LootTemplates_Spell.GetLootFor(uint32(effect.MiscValue));
                     if (!tmpl)
                         continue;
