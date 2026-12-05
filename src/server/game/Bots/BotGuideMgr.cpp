@@ -2325,7 +2325,7 @@ namespace
             if (map->IsDungeon())
                 if (uint32 const floorUi = DungeonFloorUiMap(int32(map->GetId()), placement, group, x, y, h))
                     ui = floorUi;
-            all.push_back({ h, ui });
+            all.push_back({ h, ui, status.wmoLocation.has_value() });
         }
     }
 
@@ -2363,6 +2363,28 @@ namespace
         for (FloorProbe const& f : all)
             if (UiMapIsParentOf(f.UiMap, uiMapId))
                 matches.push_back(f.Z);
+    }
+
+    /// Drops from \a floors each terrain surface (no WMO at it) that lies within TERRAIN_UNDER_FLOOR_YD under a WMO floor
+    /// that is itself a candidate: the ground under a building's floor is its foundation, not the floor a step at that
+    /// point means, even where the navmesh reaches it from under the building.
+    void DropTerrainUnderWmoFloor(std::vector<FloorProbe> const& all, std::vector<float>& floors)
+    {
+        constexpr float TERRAIN_UNDER_FLOOR_YD = 6.0f;
+        auto const probeAt = [&all](float z) { return std::find_if(all.begin(), all.end(), [z](FloorProbe const& f) { return f.Z == z; }); };
+        std::vector<float> kept;
+        for (float const h : floors)
+        {
+            auto const self = probeAt(h);
+            bool const under = self != all.end() && !self->Wmo && std::any_of(floors.begin(), floors.end(), [&](float o)
+            {
+                auto const other = probeAt(o);
+                return other != all.end() && other->Wmo && o > h && o - h <= TERRAIN_UNDER_FLOOR_YD;
+            });
+            if (!under)
+                kept.push_back(h);
+        }
+        floors.swap(kept);
     }
 
     float NearestFloor(std::vector<float> const& floors, float refZ)
@@ -2675,6 +2697,7 @@ bool BotGuideMgr::ResolveCoordinate(Player* bot, BotGuideStep const& step, float
         ProbeFloors(bot->GetMap(), bot->GetPhaseShift(), x, y, all);
         std::vector<float> floors;
         FindFloorsInUiMap(all, step.LocUiMap, floors);
+        DropTerrainUnderWmoFloor(all, floors);
         char const* rule = nullptr;
         if (floors.size() == 1)
         {
@@ -2729,6 +2752,16 @@ bool BotGuideMgr::ResolveCoordinate(Player* bot, BotGuideStep const& step, float
     {
         std::vector<float> floors;
         FindFloorsInParentUiMap(all, step.LocUiMap, floors);
+        size_t const probed = floors.size();
+        DropTerrainUnderWmoFloor(all, floors);
+        if (floors.size() == 1 && probed > 1)
+        {
+            z = floors.front();
+            if (ruleOut)
+                *ruleOut = "single-parent";
+            LogFloorChoice(bot, step, x, y, all, "single-parent", z);
+            return true;
+        }
         if (floors.size() > 1)
         {
             char const* rule = nullptr;
