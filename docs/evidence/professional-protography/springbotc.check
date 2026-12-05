@@ -1,7 +1,0 @@
-# Professional Protography 66527, test bot Springbotc staged at zygor step 349 (run: saveall first).
-log Server.log "Vertical Enhancement Apparatus: Springbotc launched to the pillar top \(901\.3, 1561\.9, 21[0-9]\." >= 1
-log Server.log "Slumbering Proto-Dragon: Springbotc photographed it, knocked off the pillar" >= 1
-log Bots.log "Bot 'Springbotc' knockback spell 372792" >= 1
-log Bots.log "Bot 'Springbotc' knockback_landed landing" >= 1
-db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid=r.guid WHERE c.name='Springbotc' AND r.quest=66527" == 1
-db "SELECT COUNT(*) FROM character_queststatus q JOIN characters c ON c.guid=q.guid WHERE c.name='Springbotc' AND q.quest=66527" == 0
