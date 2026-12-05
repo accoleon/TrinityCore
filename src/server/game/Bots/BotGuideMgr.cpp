@@ -2372,7 +2372,7 @@ namespace
     /// building.
     void DropTerrainUnderFloor(std::vector<FloorProbe> const& all, std::vector<float>& floors)
     {
-        constexpr float TERRAIN_UNDER_FLOOR_YD = 6.0f;
+        constexpr float TERRAIN_UNDER_FLOOR_YD = 8.0f;
         auto const isTerrain = [&all](float z)
         {
             return std::any_of(all.begin(), all.end(), [z](FloorProbe const& f) { return f.Z == z && f.Terrain; });
