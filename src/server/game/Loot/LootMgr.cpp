@@ -1448,6 +1448,11 @@ void LoadLootTemplates_Spell()
     // remove real entries and check existence loot
     sSpellMgr->ForEachSpellInfo([&](SpellInfo const* spellInfo)
     {
+        // SPELL_EFFECT_LOOT tables are keyed by the effect's MiscValue
+        for (SpellEffectInfo const& effect : spellInfo->GetEffects())
+            if (effect.Effect == SPELL_EFFECT_LOOT && effect.MiscValue && lootIdSet.contains(uint32(effect.MiscValue)))
+                lootIdSetUsed.insert(uint32(effect.MiscValue));
+
         // possible cases
         if (!spellInfo->IsLootCrafting())
             return;

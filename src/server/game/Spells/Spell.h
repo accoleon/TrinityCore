@@ -304,6 +304,7 @@ class TC_GAME_API Spell
         void EffectCreateItem();
         void EffectCreateItem2();
         void EffectCreateRandomItem();
+        void EffectLoot();
         void EffectPersistentAA();
         void EffectEnergize();
         void EffectOpenLock();
