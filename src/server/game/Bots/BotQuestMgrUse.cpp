@@ -5109,7 +5109,10 @@ bool BotQuestMgr::DoScriptedEvent(Player* bot, State& state, BotGuideStep const&
                         for (uint32 entry : step.GameObjectEntries())
                             if (std::find(entries.begin(), entries.end(), entry) == entries.end())
                                 entries.push_back(entry);
-                    if (GameObject* go = PickClickObject(bot, entries); go && go->IsWithinDistInMap(bot))
+                    // In the reach the click row acts from: the core's interaction box, and for a chest the
+                    // loot path's own range (LootQuestGameObject walks closer first, which a hold would stop).
+                    if (GameObject* go = PickClickObject(bot, entries); go && go->IsWithinDistInMap(bot)
+                        && (go->GetGoType() != GAMEOBJECT_TYPE_CHEST || bot->GetDistance(go) <= BOT_INTERACT_RANGE))
                         target = go;
                 }
                 if (!target)
