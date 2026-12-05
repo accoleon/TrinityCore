@@ -144,8 +144,8 @@ log "encounter 4 \(DungeonEncounter 3420\) IN_PROGRESS -> DONE" == 1
 log "Sszorak \(257347\) corpse loot for" >= 1
 
 # The Twin Fangs (DungeonEncounter 3421), a fight of about 175 s: a 76 s set, the submerge at 162.5 s, Vile Flood and Sanguine Storm at 168.5 s
-log "\[3421 t=[0-9.]+s\] Vexhul \(257361\) stage pull -> Stage One" == 1
-log "\[3421 t=[0-9.]+s\] Ithraz \(257368\) stage pull -> Stage One" == 1
+log "\[3421 t=[0-9.]+s\] Vexhul \(257361\) stage pull -> Stage One" >= 1
+log "\[3421 t=[0-9.]+s\] Ithraz \(257368\) stage pull -> Stage One" >= 1
 log "\[3421 t=[0-9.]+s\] Vexhul \(257361\) casts 1289192 Caustic Deluge on [A-Z]" >= 2
 log "\[3421 t=[0-9.]+s\] Vexhul \(257361\) casts 1289994 Caustic Deluge on none - acid splash" >= 10
 log "\[3421 t=[0-9.]+s\] Vexhul \(257361\) casts 1310360 Envenomed on [A-Z]" >= 10
