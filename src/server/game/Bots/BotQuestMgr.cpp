@@ -967,6 +967,14 @@ bool BotQuestMgr::IsApproaching(Player const* bot) const
     return stp && BotTargetMgr::IsApproaching(stp->Layer);
 }
 
+bool BotQuestMgr::BlockedWalkFlight(Player const* bot) const
+{
+    if (!bot)
+        return false;
+    State* const stp = FindState(bot->GetGUID());
+    return stp && (stp->Trip.FlyBlocked == 2 || stp->Trip.FlyBlocked == 3);
+}
+
 bool BotQuestMgr::IsLeaving(Player const* bot) const
 {
     if (!bot)

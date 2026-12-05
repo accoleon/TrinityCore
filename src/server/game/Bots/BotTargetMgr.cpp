@@ -1095,8 +1095,9 @@ namespace
                 .Bool("blocked", state.LaneBlocked).UInt("pulls_n", uint32(state.LaneBlockers.size()))
                 .Real("to_target_yd", state.LaneHasPick ? bot->GetExactDist2d(state.LanePickPos.x, state.LanePickPos.y) : -1.0f).Emit();
         }
-        // The bot walks the lane: mounted, it outran nothing and rode its pulls into the next camp.
-        if ((bot->IsMounted() || bot->HasAuraType(SPELL_AURA_MOUNTED)) && !bot->IsFlying())
+        // The bot walks the lane: mounted, it outran nothing and rode its pulls into the next camp. Not when its trip flies
+        // the hop because no walk reaches the target (a cliff top over the bot): that mount is the way there.
+        if ((bot->IsMounted() || bot->HasAuraType(SPELL_AURA_MOUNTED)) && !bot->IsFlying() && !sBotQuestMgr->BlockedWalkFlight(bot))
             BotTravelMgr::Dismount(bot);
 
         float const lookahead = Cfg("Bot.Approach.HoldLookaheadYd", 10.0f);
