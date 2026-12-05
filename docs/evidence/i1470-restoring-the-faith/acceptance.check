@@ -1,0 +1,6 @@
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_05_17_world_waking_shores_restoring_the_faith_throne.sql'" == 1
+db world "SELECT COUNT(*) FROM spell_target_position WHERE ID=376400 AND MapID=2444 AND PositionZ BETWEEN 390 AND 391" == 1
+db world "SELECT COUNT(*) FROM smart_scripts WHERE entryorguid=187045 AND id=3 AND action_type=85 AND action_param1=376400" == 1
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid=r.guid WHERE c.name='Faithtwo' AND r.quest=66057" == 1
+db "SELECT COUNT(*) FROM character_queststatus q JOIN characters c ON c.guid=q.guid WHERE c.name='Faithtwo' AND q.quest IN (66779,66780)" >= 1
+db "SELECT COUNT(*) FROM bot_stopped s JOIN characters c ON c.guid=s.guid WHERE c.name='Faithtwo'" == 0
