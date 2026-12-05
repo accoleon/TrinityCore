@@ -130,8 +130,56 @@ class spell_wulferd_camera_catalog : public SpellScript
     }
 };
 
+enum EggCitedForTheFuture
+{
+    SPELL_PULLING_WEEDS                 = 375390, // client data: Overgrown Weeds 377231's player-cast goober spell
+    SPELL_KILL_CREDIT_WEEDS_01          = 374683, // client data: KILL_CREDIT 190801 + KILL_CREDIT 191277 (Weeds In General)
+};
+
+// The distance from the point the pull started at which the weeds come out of the ground. The client data names no
+// distance (its periodic dummy ticks every 200 ms with no radius); Zygor's tip is "run away from them to pull them out".
+constexpr float WeedsPullDistance = 8.0f;
+
+// 375390 - Pulling Weeds (Overgrown Weeds 377231)
+// The user holds the weeds (a 50% slow, a periodic dummy every 200 ms) and pulls them out by walking away: the first tick
+// at WeedsPullDistance or more from where the aura started casts the Weeds 01 kill credit 374683 and ends the pull.
+// The aura's interrupt flags do not include moving, so the walk keeps it; it expires after 20 s without a credit.
+class spell_waking_shores_pulling_weeds : public AuraScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_KILL_CREDIT_WEEDS_01 });
+    }
+
+    void HandleApply(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        _pullStart = GetTarget()->GetPosition();
+    }
+
+    void HandlePeriodic(AuraEffect const* /*aurEff*/)
+    {
+        Unit* target = GetTarget();
+        if (target->GetExactDist2d(_pullStart) < WeedsPullDistance)
+            return;
+
+        target->CastSpell(target, SPELL_KILL_CREDIT_WEEDS_01, true);
+        TC_LOG_INFO("scripts.waking_shores", "Overgrown Weeds: {} pulled the weeds out {:.1f} yd from the pull start",
+            target->GetName(), target->GetExactDist2d(_pullStart));
+        Remove();
+    }
+
+    void Register() override
+    {
+        AfterEffectApply += AuraEffectApplyFn(spell_waking_shores_pulling_weeds::HandleApply, EFFECT_1, SPELL_AURA_PERIODIC_DUMMY, AURA_EFFECT_HANDLE_REAL);
+        OnEffectPeriodic += AuraEffectPeriodicFn(spell_waking_shores_pulling_weeds::HandlePeriodic, EFFECT_1, SPELL_AURA_PERIODIC_DUMMY);
+    }
+
+    Position _pullStart;
+};
+
 void AddSC_zone_the_waking_shores()
 {
     RegisterAreaTriggerAI(at_waking_shores_vertical_enhancement_apparatus);
     RegisterSpellScript(spell_wulferd_camera_catalog);
+    RegisterSpellScript(spell_waking_shores_pulling_weeds);
 }
