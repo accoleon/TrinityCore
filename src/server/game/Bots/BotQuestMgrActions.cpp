@@ -3140,11 +3140,29 @@ bool BotQuestMgr::LootQuestGameObject(Player* bot, State& state, GameObject* go,
     // In range: click it. The loot manager drives the core's own path
     // (GameObject::Use -> the loot view -> StoreLootItem), so the item objective
     // is credited exactly as it would be for a client that opened the chest.
-    if (sBotLootMgr->LootGameObject(bot, go))
+    uint32 const countBefore = bot->GetItemCount(itemId, true);
+    bool const looted = sBotLootMgr->LootGameObject(bot, go);
+    // A goober whose use spell stores the item directly opens no loot view: the
+    // bags gaining the item is its success.
+    bool const stored = !looted && bot->GetItemCount(itemId, true) > countBefore;
+    if (looted || stored)
     {
         BotEvent("Items", "loot", "looted").Bot(bot).Span(state.EvAttemptId, state.Trip.EvTripId).Str("from", "gameobject")
             .UInt("entry", go->GetEntry()).UInt("guid", go->GetGUID().GetCounter()).Str("name", go->GetName())
-            .UInt("quest", questId).UInt("item", itemId).Emit();
+            .UInt("quest", questId).UInt("item", itemId).Str("via", looted ? "loot_view" : "use_spell").Emit();
+        if (stored)
+        {
+            // The used goober is not picked again for this step: the next item comes from another spawn.
+            if (state.EmptiedChestStep != state.Step)
+            {
+                state.EmptiedChestStep = state.Step;
+                state.EmptiedChests.clear();
+                state.SkipReportedChests.clear();
+            }
+            if (std::ranges::find(state.EmptiedChests, go->GetGUID()) == state.EmptiedChests.end())
+                state.EmptiedChests.push_back(go->GetGUID());
+            state.GameObjectTarget.Clear();
+        }
         return true;
     }
 

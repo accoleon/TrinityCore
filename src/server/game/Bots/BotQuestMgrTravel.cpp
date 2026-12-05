@@ -1313,6 +1313,49 @@ namespace
     }
 }
 
+namespace
+{
+    /// item id -> the GOOBER gameobjects whose use spell hands the item out through a
+    /// SPELL_EFFECT_LOOT effect (`spell_loot_template` keyed by the effect's MiscValue).
+    /// Such a gameobject has no loot view: the player-cast goober spell stores the item
+    /// straight into the bags. The bool is the row's QuestRequired flag.
+    std::unordered_map<uint32, std::vector<std::pair<uint32, bool>>> const& GetGameObjectSpellLootIndex()
+    {
+        static std::unordered_map<uint32, std::vector<std::pair<uint32, bool>>> const index = []
+        {
+            std::unordered_map<uint32, std::vector<std::pair<uint32, bool>>> built;
+            for (auto const& pair : sObjectMgr->GetGameObjectTemplates())
+            {
+                GameObjectTemplate const& goTemplate = pair.second;
+                if (goTemplate.type != GAMEOBJECT_TYPE_GOOBER || !goTemplate.goober.spell)
+                    continue;
+                SpellInfo const* spellInfo = sSpellMgr->GetSpellInfo(goTemplate.goober.spell, DIFFICULTY_NONE);
+                if (!spellInfo)
+                    continue;
+                for (SpellEffectInfo const& effect : spellInfo->GetEffects())
+                {
+                    if (effect.Effect != SPELL_EFFECT_LOOT || effect.MiscValue <= 0)
+                        continue;
+                    LootTemplate const* tmpl = LootTemplates_Spell.GetLootFor(uint32(effect.MiscValue));
+                    if (!tmpl)
+                        continue;
+                    tmpl->ForEachStoreItem([&](LootStoreItem const& row)
+                    {
+                        if (row.type != LootStoreItem::Type::Item)
+                            return;
+                        auto& entries = built[row.itemid];
+                        std::pair<uint32, bool> const value{ goTemplate.entry, row.needs_quest };
+                        if (std::find(entries.begin(), entries.end(), value) == entries.end())
+                            entries.push_back(value);
+                    });
+                }
+            }
+            return built;
+        }();
+        return index;
+    }
+}
+
 namespace BotQuestDetail
 {
     /// The gameobject entries whose loot can yield \a itemId, resolved from the
@@ -1346,6 +1389,7 @@ namespace BotQuestDetail
         BotLootStoreIndex const& lootStore = GetGameObjectLootIndex();
         GetReferenceLootIndex();
         GetGameObjectLootIdIndex();
+        GetGameObjectSpellLootIndex();
 
         std::lock_guard<std::mutex> lock(cacheMutex);
 
@@ -1365,6 +1409,13 @@ namespace BotQuestDetail
                 if (std::find(entries.begin(), entries.end(), entry) == entries.end())
                     entries.push_back(entry);
         }
+
+        // A goober whose use spell loots the item into the bags is a source too.
+        auto const& spellLoot = GetGameObjectSpellLootIndex();
+        if (auto spellItr = spellLoot.find(itemId); spellItr != spellLoot.end())
+            for (auto const& [entry, needsQuest] : spellItr->second)
+                if ((!withoutQuest || !needsQuest) && std::find(entries.begin(), entries.end(), entry) == entries.end())
+                    entries.push_back(entry);
 
         return entries;
     }
