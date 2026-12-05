@@ -1,7 +1,10 @@
-# Professional Protography 66527, test bot Springbotd staged at zygor step 349 (run: saveall first).
-log Server.log "Vertical Enhancement Apparatus: Springbotd launched to the pillar top \(901\.3, 1561\.9, 21[0-9]\." >= 1
-log Server.log "Slumbering Proto-Dragon: Springbotd photographed it, knocked off the pillar" >= 1
-log Bots.log "Bot 'Springbotd' knockback spell 372792" >= 1
-log Bots.log "Bot 'Springbotd' knockback_landed landing" >= 1
-db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid=r.guid WHERE c.name='Springbotd' AND r.quest=66527" == 1
-db "SELECT COUNT(*) FROM character_queststatus q JOIN characters c ON c.guid=q.guid WHERE c.name='Springbotd' AND q.quest=66527" == 0
+# Professional Protography 66527, test bot Springbotf staged at zygor step 349 (run: saveall first).
+log Server.log "Vertical Enhancement Apparatus: Springbotf launched to the pillar top \(901\.3, 1561\.9, 21[0-9]\." >= 1
+log Server.log "Slumbering Proto-Dragon: Springbotf photographed it and is knocked off the pillar" >= 1
+log Bots.log "Bot 'Springbotf' knockback spell 372792" >= 1
+log Bots.log "Bot 'Springbotf' knockback_landed landing" >= 1
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid=r.guid WHERE c.name='Springbotf' AND r.quest=66527" == 1
+db "SELECT COUNT(*) FROM character_queststatus q JOIN characters c ON c.guid=q.guid WHERE c.name='Springbotf' AND q.quest=66527" == 0
+db world "SELECT COUNT(*) FROM smart_scripts WHERE entryorguid=193868 AND source_type=0" == 3
+db world "SELECT COUNT(*) FROM areatrigger WHERE SpawnId=99444401 AND ScriptName='at_waking_shores_vertical_enhancement_apparatus'" == 1
+db world "SELECT COUNT(*) FROM spell_script_names WHERE spell_id=372815 AND ScriptName='spell_wulferd_camera_catalog'" == 1
