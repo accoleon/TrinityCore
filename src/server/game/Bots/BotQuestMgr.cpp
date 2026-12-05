@@ -40,6 +40,7 @@
 #include "Log.h"
 #include "Map.h"
 #include "MotionMaster.h"
+#include "MovementGenerator.h"
 #include "MovementDefines.h"
 #include "MoveSpline.h"
 #include "ObjectAccessor.h"
@@ -1691,10 +1692,13 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
         return;
     }
 
-    // A jump the core launched on the bot (a script's or a spell's MoveJump: a spring, a jump-charge) is a spline a
-    // client flies to its end without input. A step that moves, mounts or stops the bot now ends the jump where it
-    // stands (StopMoving finalizes the spline), so the route waits for the landing.
-    if (bot->HasUnitState(UNIT_STATE_JUMPING) && !bot->movespline->Finalized())
+    // A spell- or script-driven flight (a MoveJump from a spring or a jump-charge, a knockback's arc: an
+    // EFFECT_MOTION_TYPE generator at MOTION_PRIORITY_HIGHEST) is a spline a client flies to its end without input.
+    // A step that moves, mounts or stops the bot now ends the flight where it stands (StopMoving finalizes the
+    // spline), so the route waits for the landing.
+    if (MovementGenerator const* const top = bot->GetMotionMaster()->GetCurrentMovementGenerator(MOTION_SLOT_ACTIVE);
+        top && top->Priority == MOTION_PRIORITY_HIGHEST && top->GetMovementGeneratorType() == EFFECT_MOTION_TYPE
+        && !top->HasFlag(MOVEMENTGENERATOR_FLAG_FINALIZED) && !bot->movespline->Finalized())
     {
         RefreshStepBudget(state, now);
         state.RestExit = "jumping";
