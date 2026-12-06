@@ -1,0 +1,7 @@
+db world "SELECT COUNT(*) FROM creature WHERE guid IN (99467463,99467464,99467465) AND PhaseId=0" == 3
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c USING(guid) WHERE c.name='Tomtest' AND r.quest=65779" == 1
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c USING(guid) WHERE c.name='Tomtest' AND r.quest=65780" == 1
+log Bots.log "Tomtest.*bot_stopped|Tomtest.*step_timeout" == 0
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c USING(guid) WHERE c.name='Tomtest' AND r.quest IN (65783,70174)" == 2
+db "SELECT COUNT(*) FROM character_queststatus q JOIN characters c USING(guid) WHERE c.name='Tomtest' AND q.quest IN (65801,65802)" == 2
+db "SELECT COUNT(*) FROM bot_stopped s JOIN characters c ON c.guid=s.guid WHERE c.name='Tomtest'" == 0
