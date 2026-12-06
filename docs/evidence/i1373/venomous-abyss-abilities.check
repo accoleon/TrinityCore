@@ -278,3 +278,94 @@ log "Bouncy Mushroom \(268045\) casts 1299854 Bounce on [A-Z][a-z]+ - areatrigge
 log "Axegrinder \(260474\) casts 1285017 Axegrinder on [A-Z][a-z]+ - areatrigger 41840, aura applied" >= 1
 # Normal loot rolls from the Journal list
 log "Zul.jan \(257911\) corpse loot for [A-Za-z]+: 268231" >= 1
+
+# Run 7: The Venomous Abyss trash (migration 2026_12_05_29_world_the_venomous_abyss_trash): hostile faction, SmartAI rows, one GM pull per creature type
+db world "SELECT COUNT(*) FROM creature_template WHERE entry IN (261477,261484,261479,261490,263039,261502,268376,261892,269071,266447,261488,261890,261486,261893,261480,261889,261487,261503,263594,261489,266538,268485,261491,261492,261894,266441,268486,268495) AND faction=16" == 28
+db world "SELECT COUNT(*) FROM creature_template WHERE entry IN (259319,259417,265781,262172,262174,266403,259447,267077,267418) AND faction=35" == 9
+db world "SELECT COUNT(*) FROM creature_template WHERE entry IN (261477,261484,261479,261490,263039,261502,268376,261892,269071,266447,261488,261890,261486,261893,261480,261889,261487,261503,263594,261489,266538,268485,261491,261492,261894,266441,268486,268495) AND AIName='SmartAI'" == 26
+db world "SELECT COUNT(*) FROM smart_scripts WHERE source_type=0 AND Difficulties='14,17' AND entryorguid BETWEEN 261477 AND 269071" == 41
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_05_29_world_the_venomous_abyss_trash.sql' AND state='RELEASED'" == 1
+log DBErrors.log "(smart_scripts|SmartAI|creature_template).*(261477|261479|261480|261484|261486|261487|261488|261489|261490|261491|261492|261502|261503|261889|261890|261892|261893|261894|263039|263594|266441|266447|266538|268376|268485|268486|268495|269071)" == 0
+log "spells.cast FAIL caster=(Venomfang|Venomous|Lurking|Ravenous|Thunderous|Writhing|Noxiss|Gorefang|Corrosive|Frightmaw|Vigilant|Soulcoiler|Venomweaver|Serpent Ward|Shriekcoil|Hatchling of Vexhul)" == 0
+# Venomfang Juggernaut (261477): In Combat - Cast spell 1290138
+log "Creature-0-[0-9]+-3004-[0-9]+-261477-[0-9A-F]+ casts spell 1290138 on target" >= 1
+# Venomfang Juggernaut (261477): In Combat - Cast spell 1290140
+log "Creature-0-[0-9]+-3004-[0-9]+-261477-[0-9A-F]+ casts spell 1290140 on target" >= 1
+# Venomfang Juggernaut (261477): In Combat - Cast spell 1303951
+log "Creature-0-[0-9]+-3004-[0-9]+-261477-[0-9A-F]+ casts spell 1303951 on target" >= 1
+# Venomfang Infuser (261479): In Combat - Cast spell 1290198
+log "Creature-0-[0-9]+-3004-[0-9]+-261479-[0-9A-F]+ casts spell 1290198 on target" >= 1
+# Lurking Venomspitter (261480): In Combat - Cast spell 1290774
+log "Creature-0-[0-9]+-3004-[0-9]+-261480-[0-9A-F]+ casts spell 1290774 on target" >= 1
+# Ravenous Hatchling (261484): In Combat - Cast spell 1290565
+log "Creature-0-[0-9]+-3004-[0-9]+-261484-[0-9A-F]+ casts spell 1290565 on target" >= 1
+# Venomfang Tracker (261486): In Combat - Cast spell 1290573
+log "Creature-0-[0-9]+-3004-[0-9]+-261486-[0-9A-F]+ casts spell 1290573 on target" >= 1
+# Venomfang Tracker (261486): In Combat - Cast spell 1290574
+log "Creature-0-[0-9]+-3004-[0-9]+-261486-[0-9A-F]+ casts spell 1290574 on target" >= 1
+# Thunderous Amazard (261487): In Combat - Cast spell 1290552
+log "Creature-0-[0-9]+-3004-[0-9]+-261487-[0-9A-F]+ casts spell 1290552 on target" >= 1
+# Writhing Behemoth (261488): In Combat - Cast spell 1299461
+log "Creature-0-[0-9]+-3004-[0-9]+-261488-[0-9A-F]+ casts spell 1299461 on target" >= 1
+# Writhing Behemoth (261488): On Aggro - Cast spell 1299463
+log "Creature-0-[0-9]+-3004-[0-9]+-261488-[0-9A-F]+ casts spell 1299463 on target" >= 1
+# Venomous Skyfiend (261489): In Combat - Cast spell 1290570
+log "Creature-0-[0-9]+-3004-[0-9]+-261489-[0-9A-F]+ casts spell 1290570 on target" >= 1
+# Venomous Skyfiend (261489): In Combat - Cast spell 1306074
+log "Creature-0-[0-9]+-3004-[0-9]+-261489-[0-9A-F]+ casts spell 1306074 on target" >= 1
+# Venomfang Seer (261490): In Combat - Cast spell 1290147
+log "Creature-0-[0-9]+-3004-[0-9]+-261490-[0-9A-F]+ casts spell 1290147 on target" >= 1
+# Venomfang Seer (261490): In Combat - Cast spell 1297029
+log "Creature-0-[0-9]+-3004-[0-9]+-261490-[0-9A-F]+ casts spell 1297029 on target" >= 1
+# Noxiss Venomcrest (261491): In Combat - Cast spell 1290147
+log "Creature-0-[0-9]+-3004-[0-9]+-261491-[0-9A-F]+ casts spell 1290147 on target" >= 1
+# Noxiss Venomcrest (261491): In Combat - Cast spell 1301686
+log "Creature-0-[0-9]+-3004-[0-9]+-261491-[0-9A-F]+ casts spell 1301686 on target" >= 1
+# Gorefang the Reaver (261492): In Combat - Cast spell 1303333
+log "Creature-0-[0-9]+-3004-[0-9]+-261492-[0-9A-F]+ casts spell 1303333 on target" >= 1
+# Gorefang the Reaver (261492): In Combat - Cast spell 1303342
+log "Creature-0-[0-9]+-3004-[0-9]+-261492-[0-9A-F]+ casts spell 1303342 on target" >= 1
+# Gorefang the Reaver (261492): In Combat - Cast spell 1303357
+log "Creature-0-[0-9]+-3004-[0-9]+-261492-[0-9A-F]+ casts spell 1303357 on target" >= 1
+# Corrosive Venom (261502): On Death - Cast spell 1290224
+log "Creature-0-[0-9]+-3004-[0-9]+-261502-[0-9A-F]+ casts spell 1290224 on target" >= 1
+# Frightmaw (261503): In Combat - Cast spell 1290578
+log "Creature-0-[0-9]+-3004-[0-9]+-261503-[0-9A-F]+ casts spell 1290578 on target" >= 1
+# Frightmaw (261503): In Combat - Cast spell 1290735
+log "Creature-0-[0-9]+-3004-[0-9]+-261503-[0-9A-F]+ casts spell 1290735 on target" >= 1
+# Vigilant Protector (261889): In Combat - Cast spell 1298401
+log "Creature-0-[0-9]+-3004-[0-9]+-261889-[0-9A-F]+ casts spell 1298401 on target" >= 1
+# Vigilant Protector (261889): In Combat - Cast spell 1299468
+log "Creature-0-[0-9]+-3004-[0-9]+-261889-[0-9A-F]+ casts spell 1299468 on target" >= 1
+# Soulcoiler Revenant (261890): In Combat - Cast spell 1299465
+log "Creature-0-[0-9]+-3004-[0-9]+-261890-[0-9A-F]+ casts spell 1299465 on target" >= 1
+# Soulcoiler Revenant (261890): In Combat - Cast spell 1299466
+log "Creature-0-[0-9]+-3004-[0-9]+-261890-[0-9A-F]+ casts spell 1299466 on target" >= 1
+# Soulcoiler Oracle (261892): In Combat - Cast spell 1299465
+log "Creature-0-[0-9]+-3004-[0-9]+-261892-[0-9A-F]+ casts spell 1299465 on target" >= 1
+# Soulcoiler Axethrower (261894): On Aggro - Cast spell 1299742
+log "Creature-0-[0-9]+-3004-[0-9]+-261894-[0-9A-F]+ casts spell 1299742 on target" >= 1
+# Venomfang Assassin (263039): In Combat - Cast spell 1302106
+log "Creature-0-[0-9]+-3004-[0-9]+-263039-[0-9A-F]+ casts spell 1302106 on target" >= 1
+# Venomweaver Vexhiss (263594): In Combat - Cast spell 1290147
+log "Creature-0-[0-9]+-3004-[0-9]+-263594-[0-9A-F]+ casts spell 1290147 on target" >= 1
+# Serpent Ward (266441): In Combat - Cast spell 1297026
+log "Creature-0-[0-9]+-3004-[0-9]+-266441-[0-9A-F]+ casts spell 1297026 on target" >= 1
+# Shriekcoil (266538): In Combat - Cast spell 1303992
+log "Creature-0-[0-9]+-3004-[0-9]+-266538-[0-9A-F]+ casts spell 1303992 on target" >= 1
+# Shriekcoil (266538): In Combat - Cast spell 1304373
+log "Creature-0-[0-9]+-3004-[0-9]+-266538-[0-9A-F]+ casts spell 1304373 on target" >= 1
+# Venomfang Acolyte (268376): In Combat - Cast spell 1301397
+log "Creature-0-[0-9]+-3004-[0-9]+-268376-[0-9A-F]+ casts spell 1301397 on target" >= 1
+# Venomfang Venomcaller (268485): In Combat - Cast spell 1290147
+log "Creature-0-[0-9]+-3004-[0-9]+-268485-[0-9A-F]+ casts spell 1290147 on target" >= 1
+# Venomfang Venomcaller (268485): On Aggro - Cast spell 1301497
+log "Creature-0-[0-9]+-3004-[0-9]+-268485-[0-9A-F]+ casts spell 1301497 on target" >= 1
+# Venomfang Venomcaller (268486): In Combat - Cast spell 1290147
+log "Creature-0-[0-9]+-3004-[0-9]+-268486-[0-9A-F]+ casts spell 1290147 on target" >= 1
+# Venomfang Venomcaller (268486): On Aggro - Cast spell 1301497
+log "Creature-0-[0-9]+-3004-[0-9]+-268486-[0-9A-F]+ casts spell 1301497 on target" >= 1
+# Corrosive Venom (268495): On Death - Cast spell 1290224
+log "Creature-0-[0-9]+-3004-[0-9]+-268495-[0-9A-F]+ casts spell 1290224 on target" >= 1
+# Hatchling of Vexhul (269071): In Combat - Cast spell 1303375
+log "Creature-0-[0-9]+-3004-[0-9]+-269071-[0-9A-F]+ casts spell 1303375 on target" >= 1
