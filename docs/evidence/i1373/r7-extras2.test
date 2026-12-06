@@ -1,0 +1,72 @@
+# Run 7: the Axethrower (261894) and a Corrosive Venom (268495) placed with .npc add (GM setup) on the flat entrance spot (28 6 553), 40 s of fight with the GM and the bots, then .damage on /targetenemy (the Corrosive Venom death casts Toxic Expulsion).
+type /cleartarget
+sleep 1
+key Return
+sleep 1
+type /s .go xyz 28 6 553 3004
+sleep 1
+key Return
+sleep 3
+console bots teleport Agdem 28 6 553 3004
+console bots teleport Vpdkrune 28 6 553 3004
+sleep 3
+type /s .npc add 261894
+sleep 1
+key Return
+sleep 1
+type /s .npc add 268495
+sleep 1
+key Return
+sleep 40
+# Run 7: trash pull 'x' at 0 0 0 3004: the GM (god mode, attackable) and the two god-mode group bots go there, wait 0 s, then the GM kills the pack with .damage on /targetenemy.
+type /cleartarget
+sleep 1
+key Return
+sleep 1
+type /s .go xyz 0 0 0 3004
+sleep 1
+key Return
+sleep 3
+console bots teleport Agdem 0 0 0 3004
+console bots teleport Vpdkrune 0 0 0 3004
+sleep 0
+type /targetenemy
+sleep 1
+key Return
+sleep 1
+type /s .damage 50000000
+sleep 1
+key Return
+sleep 1
+type /targetenemy
+sleep 1
+key Return
+sleep 1
+type /s .damage 50000000
+sleep 1
+key Return
+sleep 1
+type /targetenemy
+sleep 1
+key Return
+sleep 1
+type /s .damage 50000000
+sleep 1
+key Return
+sleep 1
+type /targetenemy
+sleep 1
+key Return
+sleep 1
+type /s .damage 50000000
+sleep 1
+key Return
+sleep 1
+type /targetenemy
+sleep 1
+key Return
+sleep 1
+expect "eval return UnitExists('target')" "$.results[0]" == false
+type /cleartarget
+sleep 1
+key Return

@@ -1,0 +1,295 @@
+PASS  5  log  1 == 1  \[3470 t=[0-9.]+s\] Nek'zali the Soulcoiler \(259927\) stage
+FAIL  6  log  1 >= 2  \[3470 t=[0-9.]+s\] Nek'zali the Soulcoiler \(259927\) casts
+FAIL  7  log  1 >= 2  \[3470 t=[0-9.]+s\] Nek'zali the Soulcoiler \(259927\) casts
+FAIL  8  log  1 >= 2  \[3470 t=[0-9.]+s\] Nek'zali the Soulcoiler \(259927\) casts
+FAIL  9  log  0 >= 4  \[3470 t=[0-9.]+s\] Nek'zali the Soulcoiler \(259927\) casts
+FAIL  10  log  0 >= 4  \[3470 t=[0-9.]+s\] Nek'zali the Soulcoiler \(259927\) casts
+FAIL  11  log  0 >= 3  \[3470 t=[0-9.]+s\] Nek'zali the Soulcoiler \(259927\) casts
+FAIL  12  log  0 >= 12  \[3470 t=[0-9.]+s\] Nek'zali the Soulcoiler \(259927\) casts
+FAIL  13  log  0 >= 12  \[3470 t=[0-9.]+s\] Restless Amani \(261509\) casts 1287533 
+FAIL  14  log  0 >= 4  \[3470 t=[0-9.]+s\] Nek'zali the Soulcoiler \(259927\) casts
+FAIL  15  log  0 >= 4  \[3470 t=[0-9.]+s\] Nek'zali the Soulcoiler \(259927\) casts
+FAIL  16  log  0 >= 10  \[3470 t=[0-9.]+s\] Nek'zali the Soulcoiler \(259927\) casts
+FAIL  18  log  0 == 1  \[3470 t=[0-9.]+s\] Nek'zali the Soulcoiler \(259927\) stage
+FAIL  19  log  0 == 1  \[3470 t=[0-9.]+s\] Nek'zali the Soulcoiler \(259927\) casts
+FAIL  20  log  0 == 1  \[3470 t=[0-9.]+s\] Nek'zali the Soulcoiler \(259927\) casts
+FAIL  21  log  0 == 2  \[3470 t=[0-9.]+s\] Nek'zali the Soulcoiler \(259927\) casts
+FAIL  22  log  0 == 1  Echo of Jawae Creature-0-1-3004-0-263050-[0-9A-F]+ joins, Te
+FAIL  23  log  0 == 2  \[3470 t=[0-9.]+s\] Echo of Jawae \(263050\) casts 1292248 S
+FAIL  24  log  0 == 2  \[3470 t=[0-9.]+s\] Nek'zali the Soulcoiler \(259927\) casts
+FAIL  25  log  0 == 2  \[3470 t=[0-9.]+s\] Echo of Jawae \(263050\) casts 1289855 H
+FAIL  26  log  0 == 1  \[3470 t=[0-9.]+s\] Echo of Jawae dies, 0 of 2 alive
+FAIL  28  log  0 == 1  \[3470 t=[0-9.]+s\] Nek'zali the Soulcoiler \(259927\) stage
+FAIL  29  log  0 == 1  \[3470 t=[0-9.]+s\] Nek'zali the Soulcoiler \(259927\) casts
+FAIL  30  log  0 == 1  \[3470 t=[0-9.]+s\] Nek'zali the Soulcoiler \(259927\) casts
+FAIL  31  log  0 >= 3  \[3470 t=[0-9.]+s\] Nek'zali the Soulcoiler \(259927\) casts
+FAIL  32  log  0 >= 2  \[3470 t=[0-9.]+s\] Nek'zali the Soulcoiler \(259927\) casts
+FAIL  33  log  0 == 1  encounter 0 \(DungeonEncounter 3470\) IN_PROGRESS -> DONE
+FAIL  34  log  0 >= 1  Nek'zali the Soulcoiler \(259927\) corpse loot for
+FAIL  37  log  0 >= 10  \[3445 t=[0-9.]+s\] Breath of Ula'tek \(258557\) casts 12844
+FAIL  38  log  0 >= 4  \[3445 t=[0-9.]+s\] Breath of Ula'tek \(258557\) casts 12842
+FAIL  39  log  0 >= 4  \[3445 t=[0-9.]+s\] Venom Coagulation \(260766\) casts 12842
+FAIL  40  log  0 >= 6  \[3445 t=[0-9.]+s\] Breath of Ula'tek \(258557\) casts 12844
+FAIL  41  log  0 >= 4  \[3445 t=[0-9.]+s\] Breath of Ula'tek \(258557\) casts 12846
+FAIL  43  log  0 >= 10  \[3445 t=[0-9.]+s\] Blood of Ula'tek \(258558\) casts 128448
+FAIL  44  log  0 >= 10  \[3445 t=[0-9.]+s\] Blood of Ula'tek \(258558\) casts 128449
+FAIL  45  log  0 >= 6  \[3445 t=[0-9.]+s\] Blood of Ula'tek \(258558\) casts 128823
+FAIL  46  log  0 >= 6  \[3445 t=[0-9.]+s\] Blood of Ula'tek \(258558\) casts 128826
+FAIL  47  log  0 >= 4  \[3445 t=[0-9.]+s\] Blood of Ula'tek \(258558\) casts 128448
+FAIL  48  log  0 >= 4  \[3445 t=[0-9.]+s\] Blood of Ula'tek \(258558\) casts 128447
+FAIL  49  log  0 >= 4  \[3445 t=[0-9.]+s\] Blood of Ula'tek \(258558\) casts 128458
+FAIL  50  log  0 == 1  \[3445 t=(6[0-9][0-9])\.[0-9]s\] Blood of Ula'tek \(258558\)
+FAIL  51  log  0 == 1  \[3445 t=[0-9.]+s\] Blood of Ula'tek \(258558\) stage 5 begi
+FAIL  52  log  0 == 1  encounter 1 \(DungeonEncounter 3445\) IN_PROGRESS -> DONE
+FAIL  55  log  0 == 1  \[3497 t=[0-9.]+s\] The Lost Explorers: 9 encounter adds pla
+FAIL  56  log  0 == 1  \[3497 t=[0-9.]+s\] First Mate Nama \(261835\) stage pull ->
+FAIL  57  log  0 == 1  \[3497 t=[0-9.]+s\] Scrollsage Iku \(261843\) stage pull -> 
+FAIL  58  log  0 == 1  \[3497 t=[0-9.]+s\] Trader Gebbo \(261848\) stage pull -> St
+FAIL  59  log  0 >= 3  \[3497 t=[0-9.]+s\] .* stage Stage One -> Empowered
+FAIL  60  log  0 >= 2  \[3497 t=[0-9.]+s\] .* stage Empowered -> Stage One
+FAIL  62  log  0 >= 6  \[3497 t=[0-9.]+s\] Scrollsage Iku \(261843\) casts 1286922 
+FAIL  63  log  0 >= 5  \[3497 t=[0-9.]+s\] Scrollsage Iku \(261843\) casts 1296025 
+FAIL  64  log  0 >= 5  \[3497 t=[0-9.]+s\] Scrollsage Iku \(261843\) casts 1296021 
+FAIL  65  log  0 >= 2  \[3497 t=[0-9.]+s\] Scrollsage Iku \(261843\) casts 1295854 
+FAIL  66  log  0 >= 14  \[3497 t=[0-9.]+s\] Scrollsage Iku \(261843\) casts 1310616 
+FAIL  68  log  0 >= 9  \[3497 t=[0-9.]+s\] First Mate Nama \(261835\) casts 1296062
+FAIL  70  log  0 >= 10  \[3497 t=[0-9.]+s\] Trader Gebbo \(261848\) casts 1291933 Th
+FAIL  71  log  0 >= 60  \[3497 t=[0-9.]+s\] Trader Gebbo \(261848\) casts 1291934 Th
+FAIL  72  log  0 >= 3  \[3497 t=[0-9.]+s\] Trader Gebbo \(261848\) casts 1306145 Th
+FAIL  73  log  0 >= 3  \[3497 t=[0-9.]+s\] Trader Gebbo \(261848\) casts 1306137 Th
+FAIL  74  log  0 >= 40  \[3497 t=[0-9.]+s\] Useless Junk \((270001|270069)\) casts 1
+FAIL  76  log  0 == 1  \[3497 t=[0-9.]+s\] Mor'zahi \(261584\) casts 1297075 Final 
+FAIL  77  log  0 == 1  \[3497 t=[0-9.]+s\] Mor'zahi \(261584\) casts 1292779 Final 
+FAIL  78  log  0 >= 1  \[3497 t=[0-9.]+s\] Mor'zahi \(261584\) casts 1297022 Mor'za
+FAIL  79  log  0 >= 1  \[3497 t=[0-9.]+s\] Mor'zahi \(261584\) casts 1296975 Mor'za
+FAIL  80  log  0 >= 1  \[3497 t=[0-9.]+s\] Mor'zahi \(261584\) casts 1297024 Mor'za
+FAIL  81  log  0 >= 1  \[3497 t=[0-9.]+s\] Scrollsage Iku \(261843\) casts 1295886 
+FAIL  82  log  0 >= 1  \[3497 t=[0-9.]+s\] Scrollsage Iku \(261843\) casts 1295935 
+FAIL  83  log  0 >= 1  \[3497 t=[0-9.]+s\] First Mate Nama \(261835\) casts 1296094
+FAIL  84  log  0 >= 3  \[3497 t=[0-9.]+s\] First Mate Nama \(261835\) casts 1296095
+FAIL  85  log  0 >= 3  \[3497 t=[0-9.]+s\] First Mate Nama \(261835\) casts 1296135
+FAIL  86  log  0 >= 3  \[3497 t=[0-9.]+s\] First Mate Nama \(261835\) casts 1296133
+FAIL  87  log  0 >= 1  \[3497 t=[0-9.]+s\] Trader Gebbo \(261848\) casts 1292104 Mu
+FAIL  88  log  0 >= 13  \[3497 t=[0-9.]+s\] Trader Gebbo \(261848\) casts 1292105 Mu
+FAIL  89  log  0 >= 13  \[3497 t=[0-9.]+s\] Bouncy Mushroom \(268045\) casts 1299855
+FAIL  90  log  0 >= 1  \[3497 t=[0-9.]+s\] Trader Gebbo \(261848\) casts 1297625 Ex
+FAIL  91  log  0 >= 1  \[3497 t=[0-9.]+s\] Trader Gebbo \(261848\) casts 1296249 Ex
+FAIL  93  log  0 >= 20  \[3497 t=[0-9.]+s\] Hoji \(262030\) casts 1307501 Shadow Bre
+FAIL  94  log  0 >= 20  \[3497 t=[0-9.]+s\] Hoji \(262030\) casts 1307518 Shadow Bre
+FAIL  95  log  0 >= 20  \[3497 t=[0-9.]+s\] Hoji \(262030\) casts 1308214 Shadow Bre
+FAIL  96  log  0 >= 20  \[3497 t=[0-9.]+s\] Hoji \(262030\) casts 1308238 Shadow Bre
+FAIL  97  log  0 == 7  \[3497 t=[0-9.]+s\] Creepy Statue \(264706\) casts 1292796 C
+FAIL  98  log  0 >= 100  \[3497 t=[0-9.]+s\] Creepy Statue \(264706\) casts 1292758 E
+FAIL  99  log  0 == 1  encounter 2 \(DungeonEncounter 3497\) IN_PROGRESS -> DONE
+FAIL  100  log  0 == 1  The Lost Explorers: 9 encounter adds despawned
+FAIL  101  log  0 >= 1  Scrollsage Iku \(261843\) corpse loot for
+FAIL  104  log  0 == 1  \[3455 t=[0-9.]+s\] Vashnik \(259181\) set 1 begins
+FAIL  105  log  0 == 1  \[3455 t=[0-9.]+s\] Vashnik \(259181\) set 2 begins
+FAIL  106  log  0 == 1  \[3455 t=[0-9.]+s\] Vashnik \(259181\) set 3 begins
+FAIL  107  log  0 >= 6  \[3455 t=[0-9.]+s\] Vashnik \(259181\) casts 1280935 Drippin
+FAIL  108  log  0 >= 5  \[3455 t=[0-9.]+s\] Vashnik \(259181\) casts 1280934 Drippin
+FAIL  109  log  0 >= 6  \[3455 t=[0-9.]+s\] Vashnik \(259181\) casts 1281907 Plague 
+FAIL  110  log  0 >= 6  \[3455 t=[0-9.]+s\] Vashnik \(259181\) casts 1281925 Plague 
+FAIL  111  log  0 >= 2  \[3455 t=[0-9.]+s\] Vashnik \(259181\) casts 1284663 Imbibe
+FAIL  112  log  0 >= 2  \[3455 t=[0-9.]+s\] Vashnik \(259181\) casts 1283164 Imbibe 
+FAIL  113  log  0 >= 4  \[3455 t=[0-9.]+s\] Vashnik \(259181\) casts 1282117 Adaptiv
+FAIL  114  log  0 >= 4  \[3455 t=[0-9.]+s\] Burning Venom \(260905\) rises from the 
+FAIL  115  log  0 >= 2  \[3455 t=[0-9.]+s\] Clotting Venom \(259408\) rises from the
+FAIL  116  log  0 >= 2  \[3455 t=[0-9.]+s\] Clotting Venom \(261679\) rises from the
+FAIL  117  log  0 >= 2  \[3455 t=[0-9.]+s\] Clotting Venom \(259408\) casts 1291530 
+FAIL  118  log  0 >= 2  \[3455 t=[0-9.]+s\] Clotting Venom \(261679\) casts 1280189 
+FAIL  119  log  0 >= 4  \[3455 t=[0-9.]+s\] Burning Venom \(260905\) casts 1285979 C
+FAIL  120  log  0 >= 4  \[3455 t=[0-9.]+s\] Burning Venom \(260905\) dies
+FAIL  121  log  0 == 1  Vashnik \(259181\) dies, [0-9]+ summon\(s\) despawned
+FAIL  122  log  0 == 1  encounter 3 \(DungeonEncounter 3455\) IN_PROGRESS -> DONE
+FAIL  123  log  0 >= 1  Vashnik \(259181\) corpse loot for
+FAIL  126  log  0 == 1  \[3420 t=[0-9.]+s\] Sszorak \(257347\) stage pull -> Stage O
+FAIL  127  log  0 >= 4  \[3420 t=[0-9.]+s\] Sszorak \(257347\) casts 1277002 Ravage 
+FAIL  128  log  0 >= 4  \[3420 t=[0-9.]+s\] Sszorak \(257347\) casts 1277101 Ravage 
+FAIL  129  log  0 >= 4  \[3420 t=[0-9.]+s\] Sszorak \(257347\) casts 1277027 Mutilat
+FAIL  130  log  0 >= 4  \[3420 t=[0-9.]+s\] Sszorak \(257347\) casts 1277031 Mutilat
+FAIL  131  log  0 >= 4  \[3420 t=[0-9.]+s\] Sszorak \(257347\) casts 1277051 Mutilat
+FAIL  132  log  0 >= 2  \[3420 t=[0-9.]+s\] Sszorak \(257347\) casts 1287072 Tempest
+FAIL  133  log  0 >= 4  \[3420 t=[0-9.]+s\] Sszorak \(257347\) casts 1287083 Tempest
+FAIL  134  log  0 >= 2  \[3420 t=[0-9.]+s\] Sszorak \(257347\) casts 1305959 Venomou
+FAIL  135  log  0 >= 4  \[3420 t=[0-9.]+s\] Sszorak \(257347\) casts 1305963 Venomou
+FAIL  136  log  0 >= 4  \[3420 t=[0-9.]+s\] Sszorak \(257347\) casts 1306120 Venomou
+FAIL  137  log  0 >= 2  \[3420 t=[0-9.]+s\] Sszorak \(257347\) casts 1285425 Raging 
+FAIL  138  log  0 >= 2  \[3420 t=[0-9.]+s\] Sszorak \(257347\) casts 1285453 Raging 
+FAIL  139  log  0 >= 2  \[3420 t=[0-9.]+s\] Sszorak \(257347\) casts 1285616 Raging 
+FAIL  140  log  0 == 1  \[3420 t=1[0-9][0-9]\.[0-9]s\] Sszorak \(257347\) casts 1286
+FAIL  141  log  0 == 1  \[3420 t=[0-9.]+s\] Sszorak \(257347\) stage Stage One -> Ho
+FAIL  142  log  0 == 1  \[3420 t=[0-9.]+s\] Sszorak \(257347\) stage Howling Maelstr
+FAIL  143  log  0 == 1  encounter 4 \(DungeonEncounter 3420\) IN_PROGRESS -> DONE
+FAIL  144  log  0 >= 1  Sszorak \(257347\) corpse loot for
+FAIL  147  log  0 >= 1  \[3421 t=[0-9.]+s\] Vexhul \(257361\) stage pull -> Stage On
+FAIL  148  log  0 >= 1  \[3421 t=[0-9.]+s\] Ithraz \(257368\) stage pull -> Stage On
+FAIL  149  log  0 >= 2  \[3421 t=[0-9.]+s\] Vexhul \(257361\) casts 1289192 Caustic 
+FAIL  150  log  0 >= 10  \[3421 t=[0-9.]+s\] Vexhul \(257361\) casts 1289994 Caustic 
+FAIL  151  log  0 >= 10  \[3421 t=[0-9.]+s\] Vexhul \(257361\) casts 1310360 Envenome
+FAIL  152  log  0 >= 2  \[3421 t=[0-9.]+s\] Vexhul \(257361\) casts 1290336 Eternal 
+FAIL  153  log  0 >= 2  \[3421 t=[0-9.]+s\] Vexhul \(257361\) casts 1291404 Venomous
+FAIL  154  log  0 >= 2  \[3421 t=[0-9.]+s\] Vexhul \(257361\) casts 1308122 Venomous
+FAIL  155  log  0 >= 6  \[3421 t=[0-9.]+s\] Spawn of Vexhul \(264023\) joins the fig
+FAIL  156  log  0 >= 6  \[3421 t=[0-9.]+s\] Spawn of Vexhul \(264023\) casts 1291478
+FAIL  157  log  0 >= 3  \[3421 t=[0-9.]+s\] Spawn of Vexhul \(264023\) casts 1293295
+FAIL  158  log  0 >= 2  \[3421 t=[0-9.]+s\] Vexhul \(257361\) casts 1290956 Stir the
+FAIL  159  log  0 == 1  \[3421 t=1[0-9][0-9]\.[0-9]s\] Vexhul \(257361\) casts 12942
+FAIL  160  log  0 >= 1  \[3421 t=[0-9.]+s\] Vexhul \(257361\) casts 1294605 Vile Flo
+FAIL  161  log  0 >= 6  \[3421 t=[0-9.]+s\] Ithraz \(257368\) casts 1288538 Stone Br
+FAIL  162  log  0 >= 6  \[3421 t=[0-9.]+s\] Ithraz \(257368\) casts 1289092 Stone Br
+FAIL  163  log  0 >= 2  \[3421 t=[0-9.]+s\] Ithraz \(257368\) casts 1290809 Coiling 
+FAIL  164  log  0 >= 4  \[3421 t=[0-9.]+s\] Ithraz \(257368\) casts 1290814 Coiling 
+FAIL  165  log  0 >= 2  \[3421 t=[0-9.]+s\] Ithraz \(257368\) casts 1290516 Ravenous
+FAIL  166  log  0 >= 6  \[3421 t=[0-9.]+s\] Ithraz \(257368\) casts 1290654 Ravenous
+FAIL  167  log  0 >= 3  \[3421 t=[0-9.]+s\] Ithraz \(257368\) casts 1290662 Ravenous
+FAIL  168  log  0 >= 1  \[3421 t=[0-9.]+s\] Ithraz \(257368\) casts 1310096 Feasted 
+FAIL  169  log  0 == 1  \[3421 t=[0-9.]+s\] Ithraz \(257368\) stage Stage One -> Sub
+FAIL  170  log  0 == 1  \[3421 t=[0-9.]+s\] Vexhul \(257361\) stage Stage One -> Sub
+FAIL  171  log  0 >= 1  \[3421 t=[0-9.]+s\] Ithraz \(257368\) casts 1308556 Submerge
+FAIL  172  log  0 == 1  \[3421 t=[0-9.]+s\] Ithraz \(257368\) stage Submerge -> Stag
+FAIL  173  log  0 == 1  \[3421 t=1[0-9][0-9]\.[0-9]s\] Ithraz \(257368\) casts 13068
+FAIL  174  log  0 >= 10  \[3421 t=[0-9.]+s\] Ithraz \(257368\) casts 1306876 Sanguine
+FAIL  175  log  0 == 1  encounter 5 \(DungeonEncounter 3421\) IN_PROGRESS -> DONE
+FAIL  176  log  0 >= 1  Ithraz \(257368\) corpse loot for
+FAIL  179  log  0 == 1  \[3429 t=[0-9.]+s\] Zul.jan \(257911\) stage pull -> Stage O
+FAIL  180  log  0 == 1  \[3429 t=[0-9.]+s\] Hex Lord Malacrass \(259854\) stage pull
+FAIL  181  log  0 == 1  \[3429 t=0\.0s\] Zul.jan \(257911\) casts 1282487 Fangs of t
+FAIL  182  log  0 >= 1  \[3429 t=8[0-9]\.[0-9]s\] Zul.jan \(257911\) casts 1282487 F
+FAIL  183  log  0 == 1  \[3429 t=2\.0s\] Zul.jan \(257911\) casts 1299960 Toxic Delu
+FAIL  184  log  0 >= 1  \[3429 t=4[0-9]\.[0-9]s\] Zul.jan \(257911\) casts 1299960 T
+FAIL  185  log  0 == 1  \[3429 t=12\.0s\] Zul.jan \(257911\) casts 1283832 Axegrinde
+FAIL  186  log  0 >= 5  \[3429 t=15\.0s\] Axegrinder \(260474\) joins the fight
+FAIL  187  log  0 >= 5  \[3429 t=15\.0s\] Axegrinder \(260474\) casts 1283841 Axegri
+FAIL  188  log  0 >= 1  \[3429 t=17\.0s\] Axegrinder \(260474\) casts 1285017 Axegri
+FAIL  189  log  0 == 1  \[3429 t=20\.0s\] Zul.jan \(257911\) casts 1299684 Sever on 
+FAIL  190  log  0 == 1  \[3429 t=37\.0s\] Zul.jan \(257911\) casts 1299684 Sever on 
+FAIL  191  log  0 == 1  \[3429 t=28\.0s\] Zul.jan \(257911\) casts 1282287 Venomfang
+FAIL  192  log  0 == 1  \[3429 t=63\.0s\] Zul.jan \(257911\) casts 1282287 Venomfang
+FAIL  193  log  0 == 1  \[3429 t=42\.0s\] Zul.jan \(257911\) casts 1283485 Guillotin
+FAIL  194  log  0 == 1  \[3429 t=45\.5s\] Zul.jan \(257911\) casts 1283489 Guillotin
+FAIL  195  log  0 == 1  \[3429 t=[0-9.]+s\] Zul.jan \(257911\) stage Stage One -> St
+FAIL  196  log  0 == 1  \[3429 t=[0-9.]+s\] Hex Lord Malacrass \(259854\) stage Stag
+FAIL  197  log  0 == 1  \[3429 t=[0-9.]+s\] Hex Lord Malacrass \(259854\) casts 1288
+FAIL  198  log  0 >= 40  \[3429 t=[0-9.]+s\] Hex Lord Malacrass \(259854\) casts 1307
+FAIL  199  log  0 == 2  \[3429 t=[0-9.]+s\] Hex Lord Malacrass \(259854\) casts 1285
+FAIL  200  log  0 >= 6  \[3429 t=[0-9.]+s\] Hex Lord Malacrass \(259854\) casts 1297
+FAIL  201  log  0 >= 6  \[3429 t=[0-9.]+s\] Manifestation of Dread \(261218\) joins 
+FAIL  202  log  0 >= 6  \[3429 t=[0-9.]+s\] Manifestation of Dread \(261218\) casts 
+FAIL  203  log  0 >= 6  \[3429 t=[0-9.]+s\] Manifestation of Dread \(261218\) casts 
+FAIL  204  log  0 == 2  \[3429 t=[0-9.]+s\] Hex Lord Malacrass \(259854\) casts 1310
+FAIL  205  log  0 == 1  \[3429 t=[0-9.]+s\] Hex Lord Malacrass \(259854\) casts 1286
+FAIL  206  log  0 == 2  \[3429 t=[0-9.]+s\] Hex Lord Malacrass \(259854\) casts 1286
+FAIL  207  log  0 == 1  \[3429 t=[0-9.]+s\] Hex Lord Malacrass \(259854\) stage Stag
+FAIL  208  log  0 == 1  \[3429 t=[0-9.]+s\] Zul.jan \(257911\) stage Stage Two -> In
+FAIL  209  log  0 == 1  \[3429 t=[0-9.]+s\] Hex Lord Malacrass \(259854\) casts 1304
+FAIL  210  log  0 == 1  \[3429 t=[0-9.]+s\] Hex Lord Malacrass \(259854\) casts 1304
+FAIL  211  log  0 == 1  \[3429 t=[0-9.]+s\] Zul.jan \(257911\) casts 1304033 Ghastly
+FAIL  212  log  0 == 1  \[3429 t=[0-9.]+s\] Zul.jan \(257911\) casts 1304498 Ghastly
+FAIL  213  log  0 == 1  \[3429 t=[0-9.]+s\] Zul.jan \(257911\) stage Intermission ->
+FAIL  214  log  0 == 1  \[3429 t=[0-9.]+s\] Hex Lord Malacrass \(259854\) stage Inte
+FAIL  215  log  0 == 1  \[3429 t=[0-9.]+s\] Zul.jan \(257911\) casts 1298381 Defilem
+FAIL  216  log  0 == 1  \[3429 t=[0-9.]+s\] Zul.jan \(257911\) casts 1307292 Blighte
+FAIL  217  log  0 == 1  encounter 6 \(DungeonEncounter 3429\) IN_PROGRESS -> DONE
+FAIL  218  log  0 >= 1  Zul.jan \(257911\) corpse loot for|Hex Lord Malacrass \(2598
+FAIL  221  log  0 == 1  \[3492 t=[0-9.]+s\] Ula.tek \(268956\) stage pull -> Stage O
+FAIL  222  log  0 == 1  \[3492 t=[0-9.]+s\] Gore Rattle \(259555\) stage pull -> Sta
+FAIL  223  log  0 == 1  \[3492 t=10\.0s\] Ula.tek \(268956\) casts 1298367 Mother.s 
+FAIL  224  log  0 == 1  \[3492 t=72\.0s\] Ula.tek \(268956\) casts 1298367 Mother.s 
+FAIL  225  log  0 == 1  \[3492 t=239\.0s\] Ula.tek \(268956\) casts 1298367 Mother.s
+FAIL  226  log  0 == 1  \[3492 t=42\.0s\] Ula.tek \(268956\) casts 1319282 Caustic W
+FAIL  227  log  0 == 1  \[3492 t=84\.0s\] Ula.tek \(268956\) casts 1319282 Caustic W
+FAIL  228  log  0 == 1  \[3492 t=62\.0s\] Ula.tek \(268956\) casts 1304012 Call of t
+FAIL  229  log  0 == 1  \[3492 t=171\.4s\] Ula.tek \(268956\) casts 1304012 Call of 
+FAIL  230  log  0 == 1  \[3492 t=291\.5s\] Ula.tek \(268956\) casts 1300751 Call of 
+FAIL  231  log  0 == 1  \[3492 t=130\.0s\] Ula.tek \(268956\) casts 1286860 Rage of 
+FAIL  232  log  0 == 1  \[3492 t=[0-9.]+s\] Ula.tek \(268956\) stage Stage One -> St
+FAIL  233  log  0 == 1  \[3492 t=170\.0s\] Ula.tek \(268956\) stage Stage Two -> Sta
+FAIL  234  log  0 == 1  \[3492 t=20\.0s\] Gore Rattle \(259555\) casts 1308927 Spect
+FAIL  235  log  0 == 1  \[3492 t=104\.0s\] Gore Rattle \(259555\) casts 1308927 Spec
+FAIL  236  log  0 >= 3  \[3492 t=2[0-9]\.[0-9]s\] Spectral Coil \(267679\) casts 129
+FAIL  237  log  0 == 1  \[3492 t=35\.0s\] Gore Rattle \(259555\) casts 1296301 Mephi
+FAIL  238  log  0 == 1  \[3492 t=76\.0s\] Gore Rattle \(259555\) casts 1296301 Mephi
+FAIL  239  log  0 == 1  \[3492 t=42\.0s\] Gore Rattle \(259555\) casts 1311807 Caust
+FAIL  240  log  0 == 1  \[3492 t=84\.0s\] Gore Rattle \(259555\) casts 1311807 Caust
+FAIL  241  log  0 >= 1  \[3492 t=[0-9.]+s\] Gore Rattle \(259555\) casts 1299206 Rat
+FAIL  242  log  0 >= 1  \[3492 t=138\.6s\] Doomscale Egg \(268164\) casts 1306862 Ha
+FAIL  243  log  0 >= 2  \[3492 t=138\.6s\] Doomscale Warden \(264045\) joins the fig
+FAIL  244  log  0 >= 1  \[3492 t=14[0-9]\.[0-9]s\] Doomscale Warden \(264045\) casts
+FAIL  245  log  0 >= 1  \[3492 t=15[0-9]\.[0-9]s\] Doomscale Warden \(264045\) casts
+FAIL  246  log  0 >= 1  \[3492 t=15[0-9]\.[0-9]s\] Doomscale Warden \(264045\) casts
+FAIL  247  log  0 >= 1  \[3492 t=16[0-9]\.[0-9]s\] Doomscale Warden \(264045\) casts
+FAIL  248  log  0 >= 3  \[3492 t=[0-9.]+s\] Blightscale Clutch \(263535\) joins the 
+FAIL  249  log  0 >= 3  \[3492 t=[0-9.]+s\] Blightscale Clutch \(263535\) casts 1290
+FAIL  250  log  0 >= 3  \[3492 t=[0-9.]+s\] Blightscale Clutch \(263535\) hatches a 
+FAIL  251  log  0 >= 3  \[3492 t=[0-9.]+s\] Blightscale Viper \(261915\) casts 13018
+FAIL  252  log  0 == 2  \[3492 t=200\.5s\] Weakened Doomscale \(269200\) casts 13034
+FAIL  253  log  0 == 2  \[3492 t=208\.0s\] Weakened Doomscale \(269200\) casts 13056
+FAIL  254  log  0 >= 1  \[3492 t=214\.0s\] Weakened Doomscale \(269200\) casts 13057
+FAIL  255  log  0 == 1  encounter 7 \(DungeonEncounter 3492\) IN_PROGRESS -> DONE
+FAIL  256  log  0 >= 1  Ula.tek \(268956\) corpse loot for|Gore Rattle \(259555\) co
+FAIL  259  log  1 == 0  (3004|venomous|Venomous|sszorak|Sszorak|boss_twin_fangs|npc_
+PASS  260  log  0 == 0  ASSERTION FAILED|Segmentation|Crash
+PASS  263  db  11 == 11  SELECT COUNT(*) FROM areatrigger_create_properties WHERE IsC
+PASS  264  db  7 == 7  SELECT COUNT(*) FROM areatrigger_template_actions WHERE IsCu
+PASS  265  db  11 == 11  SELECT COUNT(*) FROM areatrigger_create_properties WHERE Scr
+PASS  266  db  3 == 3  SELECT COUNT(*) FROM creature_loot_template WHERE Entry=2579
+PASS  267  db  5 == 5  SELECT COUNT(*) FROM creature_loot_template WHERE Entry=2689
+PASS  268  db  3 == 3  SELECT COUNT(*) FROM creature_loot_template WHERE Entry IN (
+PASS  269  log  0 == 0  Invalid areatrigger create properties id
+FAIL  271  log  0 >= 1  Spawn of Vexhul \(264023\) casts 1293295 Corrosive Spit on [
+FAIL  272  log  0 >= 1  Vexhul \(257361\) casts 1294605 Vile Flood on [A-Z][a-z]+ - 
+FAIL  273  log  0 >= 1  Ithraz \(257368\) casts 1290878 Coiling Ichor on [A-Z][a-z]+
+FAIL  274  log  0 >= 1  Ithraz \(257368\) casts 1309471 Noxious Slick on [A-Z][a-z]+
+FAIL  276  log  0 >= 1  Bouncy Mushroom \(268045\) casts 1299854 Bounce on [A-Z][a-z
+FAIL  278  log  0 >= 1  Axegrinder \(260474\) casts 1285017 Axegrinder on [A-Z][a-z]
+FAIL  280  log  0 >= 1  Zul.jan \(257911\) corpse loot for [A-Za-z]+: 268231
+PASS  283  db  28 == 28  SELECT COUNT(*) FROM creature_template WHERE entry IN (26147
+PASS  284  db  9 == 9  SELECT COUNT(*) FROM creature_template WHERE entry IN (25931
+PASS  285  db  26 == 26  SELECT COUNT(*) FROM creature_template WHERE entry IN (26147
+PASS  286  db  41 == 41  SELECT COUNT(*) FROM smart_scripts WHERE source_type=0 AND D
+PASS  287  db  1 == 1  SELECT COUNT(*) FROM updates WHERE name='2026_12_05_29_world
+PASS  288  log  0 == 0  (smart_scripts|SmartAI|creature_template).*(261477|261479|26
+PASS  289  log  0 == 0  spells.cast FAIL caster=(Venomfang|Venomous|Lurking|Ravenous
+PASS  291  log  19 >= 1  Creature-0-[0-9]+-3004-[0-9]+-261477-[0-9A-F]+ casts spell 1
+PASS  293  log  8 >= 1  Creature-0-[0-9]+-3004-[0-9]+-261477-[0-9A-F]+ casts spell 1
+PASS  295  log  25 >= 1  Creature-0-[0-9]+-3004-[0-9]+-261477-[0-9A-F]+ casts spell 1
+FAIL  297  log  0 >= 1  Creature-0-[0-9]+-3004-[0-9]+-261479-[0-9A-F]+ casts spell 1
+FAIL  299  log  0 >= 1  Creature-0-[0-9]+-3004-[0-9]+-261480-[0-9A-F]+ casts spell 1
+FAIL  301  log  0 >= 1  Creature-0-[0-9]+-3004-[0-9]+-261484-[0-9A-F]+ casts spell 1
+FAIL  303  log  0 >= 1  Creature-0-[0-9]+-3004-[0-9]+-261486-[0-9A-F]+ casts spell 1
+FAIL  305  log  0 >= 1  Creature-0-[0-9]+-3004-[0-9]+-261486-[0-9A-F]+ casts spell 1
+FAIL  307  log  0 >= 1  Creature-0-[0-9]+-3004-[0-9]+-261487-[0-9A-F]+ casts spell 1
+FAIL  309  log  0 >= 1  Creature-0-[0-9]+-3004-[0-9]+-261488-[0-9A-F]+ casts spell 1
+FAIL  311  log  0 >= 1  Creature-0-[0-9]+-3004-[0-9]+-261488-[0-9A-F]+ casts spell 1
+FAIL  313  log  0 >= 1  Creature-0-[0-9]+-3004-[0-9]+-261489-[0-9A-F]+ casts spell 1
+FAIL  315  log  0 >= 1  Creature-0-[0-9]+-3004-[0-9]+-261489-[0-9A-F]+ casts spell 1
+PASS  317  log  1 >= 1  Creature-0-[0-9]+-3004-[0-9]+-261490-[0-9A-F]+ casts spell 1
+PASS  319  log  2 >= 1  Creature-0-[0-9]+-3004-[0-9]+-261490-[0-9A-F]+ casts spell 1
+FAIL  321  log  0 >= 1  Creature-0-[0-9]+-3004-[0-9]+-261491-[0-9A-F]+ casts spell 1
+FAIL  323  log  0 >= 1  Creature-0-[0-9]+-3004-[0-9]+-261491-[0-9A-F]+ casts spell 1
+FAIL  325  log  0 >= 1  Creature-0-[0-9]+-3004-[0-9]+-261492-[0-9A-F]+ casts spell 1
+FAIL  327  log  0 >= 1  Creature-0-[0-9]+-3004-[0-9]+-261492-[0-9A-F]+ casts spell 1
+FAIL  329  log  0 >= 1  Creature-0-[0-9]+-3004-[0-9]+-261492-[0-9A-F]+ casts spell 1
+FAIL  331  log  0 >= 1  Creature-0-[0-9]+-3004-[0-9]+-261502-[0-9A-F]+ casts spell 1
+FAIL  333  log  0 >= 1  Creature-0-[0-9]+-3004-[0-9]+-261503-[0-9A-F]+ casts spell 1
+FAIL  335  log  0 >= 1  Creature-0-[0-9]+-3004-[0-9]+-261503-[0-9A-F]+ casts spell 1
+FAIL  337  log  0 >= 1  Creature-0-[0-9]+-3004-[0-9]+-261889-[0-9A-F]+ casts spell 1
+FAIL  339  log  0 >= 1  Creature-0-[0-9]+-3004-[0-9]+-261889-[0-9A-F]+ casts spell 1
+PASS  341  log  1 >= 1  Creature-0-[0-9]+-3004-[0-9]+-261890-[0-9A-F]+ casts spell 1
+PASS  343  log  1 >= 1  Creature-0-[0-9]+-3004-[0-9]+-261890-[0-9A-F]+ casts spell 1
+PASS  345  log  3 >= 1  Creature-0-[0-9]+-3004-[0-9]+-261892-[0-9A-F]+ casts spell 1
+PASS  347  log  1 >= 1  Creature-0-[0-9]+-3004-[0-9]+-261894-[0-9A-F]+ casts spell 1
+PASS  349  log  7 >= 1  Creature-0-[0-9]+-3004-[0-9]+-263039-[0-9A-F]+ casts spell 1
+FAIL  351  log  0 >= 1  Creature-0-[0-9]+-3004-[0-9]+-263594-[0-9A-F]+ casts spell 1
+FAIL  353  log  0 >= 1  Creature-0-[0-9]+-3004-[0-9]+-266441-[0-9A-F]+ casts spell 1
+FAIL  355  log  0 >= 1  Creature-0-[0-9]+-3004-[0-9]+-266538-[0-9A-F]+ casts spell 1
+FAIL  357  log  0 >= 1  Creature-0-[0-9]+-3004-[0-9]+-266538-[0-9A-F]+ casts spell 1
+FAIL  359  log  0 >= 1  Creature-0-[0-9]+-3004-[0-9]+-268376-[0-9A-F]+ casts spell 1
+FAIL  361  log  0 >= 1  Creature-0-[0-9]+-3004-[0-9]+-268485-[0-9A-F]+ casts spell 1
+FAIL  363  log  0 >= 1  Creature-0-[0-9]+-3004-[0-9]+-268485-[0-9A-F]+ casts spell 1
+PASS  365  log  7246 >= 1  Creature-0-[0-9]+-3004-[0-9]+-268486-[0-9A-F]+ casts spell 1
+PASS  367  log  6 >= 1  Creature-0-[0-9]+-3004-[0-9]+-268486-[0-9A-F]+ casts spell 1
+PASS  369  log  6 >= 1  Creature-0-[0-9]+-3004-[0-9]+-268495-[0-9A-F]+ casts spell 1
+FAIL  371  log  0 >= 1  Creature-0-[0-9]+-3004-[0-9]+-269071-[0-9A-F]+ casts spell 1
+check: 29 passed, 265 failed

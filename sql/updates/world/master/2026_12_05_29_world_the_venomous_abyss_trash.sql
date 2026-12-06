@@ -2,7 +2,7 @@
 -- (Warcraft Logs Normal pulls). Difficulties '14,17': Raid Finder shares the Normal abilities. Stays friendly (35): Zul'jarra 259319, Lady Liadrin 259417,
 -- Strongblood Jak'mo 265781, the RP copies 262172 262174 266403 259447 267077 and Gore Rattle 267418.
 -- Changes to the draft: repeat floors (Ravenous Hatchling Piercing Bite 3000-7000, Venomfang Seer Poison Bolt 3000-6000); Soulcoiler Axethrower
--- Throw Axe 1299742 targets the victim (2): its effects are TARGET_UNIT_TARGET_ENEMY; the death casts of Corrosive Venom (Toxic Expulsion 1290224)
+-- Throw Axe 1299742 targets the action invoker (7, the unit that is aggroed): its effect is TARGET_UNIT_TARGET_ENEMY (target 1, the draft's, cannot hit a unit enemy); the death casts of Corrosive Venom (Toxic Expulsion 1290224)
 -- carry cast flag 2 (triggered): a non-triggered cast by a dead caster fails with SPELL_FAILED_CASTER_DEAD.
 -- The 13 rows with target type 5 or 6 (random threat-list unit) set target_param2 (playerOnly) 1: a pet on the threat list is a player-controlled NPC and a spell with
 -- SPELL_ATTR5_NOT_ON_PLAYER_CONTROLLED_NPC (Shoot 1290574) fails on it with SPELL_FAILED_TARGET_IS_PLAYER_CONTROLLED.
@@ -39,7 +39,7 @@ INSERT INTO `smart_scripts` (`entryorguid`,`source_type`,`id`,`link`,`Difficulti
 (261890,0,0,0,'14,17',0,0,100,0,0,0,2500,10000,0,11,1299465,0,0,6,0,1,'Soulcoiler Revenant - In Combat - Cast ''Spirit Bolt'' (normal logs n 87 casts/30 units; db2,wcl,wowhead)'),
 (261890,0,1,0,'14,17',0,0,100,0,6500,13500,40000,40000,0,11,1299466,0,0,1,0,0,'Soulcoiler Revenant - In Combat - Cast ''Necrotic Anguish'' (normal logs n 29 casts/28 units; db2,wcl,wowhead)'),
 (261892,0,0,0,'14,17',0,0,100,0,0,0,2500,10000,0,11,1299465,0,0,6,0,1,'Soulcoiler Oracle - In Combat - Cast ''Spirit Bolt'' (normal logs n 16 casts/16 units; db2,wcl,wowhead; edited)'),
-(261894,0,0,0,'14,17',4,0,100,0,0,0,0,0,0,11,1299742,0,0,2,0,0,'Soulcoiler Axethrower - On Aggro - Cast ''Throw Axe'' (normal logs n 16 casts/16 units; db2,wcl,wowhead)'),
+(261894,0,0,0,'14,17',4,0,100,0,0,0,0,0,0,11,1299742,0,0,7,0,0,'Soulcoiler Axethrower - On Aggro - Cast ''Throw Axe'' (normal logs n 16 casts/16 units; db2,wcl,wowhead)'),
 (263039,0,0,0,'14,17',0,0,100,0,0,8000,15500,19000,0,11,1302106,0,0,1,0,0,'Venomfang Assassin - In Combat - Cast ''Fan of Knives'' (normal logs n 89 casts/76 units; db2,wcl,wowhead)'),
 (263594,0,0,0,'14,17',0,0,100,0,0,2000,2500,6000,0,11,1290147,0,0,6,0,1,'Venomweaver Vexhiss - In Combat - Cast ''Poison Bolt'' (normal logs n 23 casts/6 units; db2,wcl,wowhead)'),
 (266441,0,0,0,'14,17',0,0,100,0,0,0,1000,3000,0,11,1297026,0,0,6,0,1,'Serpent Ward - In Combat - Cast ''Flame Spit'' (normal logs n 215 casts/58 units; db2,wcl,wowhead)'),
