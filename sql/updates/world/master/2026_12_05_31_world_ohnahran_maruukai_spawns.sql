@@ -31,3 +31,7 @@ DELETE FROM `creature_queststarter` WHERE (`quest`,`id`) IN ((66020,191595),(660
 INSERT INTO `creature_queststarter` (`id`,`quest`) VALUES (191595,66020),(186940,66021);
 DELETE FROM `creature_questender` WHERE (`quest`,`id`) IN ((65806,181217),(65837,190025),(66969,181217));
 INSERT INTO `creature_questender` (`id`,`quest`) VALUES (181217,65806),(190025,65837),(181217,66969);
+
+-- A quest giver carries the quest-giver flag; a flight master carries the flight-master flag.
+UPDATE `creature_template` SET `npcflag` = `npcflag` | 2 WHERE `entry` = 186940;
+UPDATE `creature_template` SET `npcflag` = `npcflag` | 8192 WHERE `entry` = 191263;
