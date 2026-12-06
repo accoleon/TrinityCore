@@ -16,6 +16,7 @@
  */
 
 // This is where scripts' loading functions should be declared:
+void AddSC_zone_ohnahran_plains();
 void AddSC_zone_the_forbidden_reach();
 void AddSC_zone_the_waking_shores();
 
@@ -37,6 +38,7 @@ void AddSC_boss_kazzara_the_hellforged();
 // void Add${NameOfDirectory}Scripts()
 void AddDragonIslesScripts()
 {
+    AddSC_zone_ohnahran_plains();
     AddSC_zone_the_forbidden_reach();
     AddSC_zone_the_waking_shores();
 
