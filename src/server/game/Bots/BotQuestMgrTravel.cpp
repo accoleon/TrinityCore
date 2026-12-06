@@ -439,8 +439,10 @@ namespace BotQuestDetail
             if (preferredItemId && item->GetEntry() != preferredItemId)
                 return ItemSearchCallbackResult::Continue;
 
+            // The item the guide names is used whatever its class (a consumable whose on-use spell grinds it into
+            // the objective item); the inventory scan without one keeps to QUEST-class items.
             ItemTemplate const* proto = item->GetTemplate();
-            if (!proto || proto->GetClass() != ITEM_CLASS_QUEST)
+            if (!proto || (!preferredItemId && proto->GetClass() != ITEM_CLASS_QUEST))
                 return ItemSearchCallbackResult::Continue;
 
             if (!GetItemOnUseSpell(item))
