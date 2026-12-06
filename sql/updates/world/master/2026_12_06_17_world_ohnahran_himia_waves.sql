@@ -2,12 +2,16 @@
 -- Himia's "I am ready." (GossipOptionID 56476, the Zygor `|gossip 56476`) starts three waves of elementals that attack the
 -- player who picked it, each wave as soon as the last one dies: Primal Fire Elementals 191108/191110, then Water Fury 191111
 -- with Elementary Drops 191113, then the Earth Elemental 190173 whose kill is the objective. The wave creatures are the ones
--- Wowhead places at the event (49.2-49.4, 49.2-49.6); the counts are fewer than retail's 3/7/5 so a player at the quest's
--- lowest level can clear them.
+-- Wowhead places at the event (49.2-49.4, 49.2-49.6). The waves are two fire, Water Fury with one drop, and the Earth
+-- Elemental: fewer than retail's 3/7/5 so a player at the quest's lowest level clears them alone. The wave rows are the
+-- summon rows of Himia's script below; a wave's size is its summon rows and the counter value that ends it.
 -- Not retail-accurate: the gossip menu id and its text are local (no sniffed menu exists for Himia), Himia says nothing.
 
--- The Earth Elemental is the last wave: it is summoned, not a standing spawn.
+-- The Earth Elemental is the last wave and the Primal Fire Elemental 182211 is placed only at the event site (Wowhead
+-- 49.2,49.6): summoned wave creatures, not standing spawns.
 DELETE FROM `creature` WHERE `guid` = 99032084 AND `id` = 190173;
+DELETE FROM `creature` WHERE `guid` = 99008509 AND `id` = 182211;
+DELETE FROM `creature_addon` WHERE `guid` IN (99032084, 99008509);
 
 -- The wave creatures fight the player (their template faction is friendly); nothing else spawns or summons them.
 UPDATE `creature_template` SET `faction` = 14 WHERE `entry` IN (191108, 191110, 191111, 191113);
@@ -26,7 +30,7 @@ DELETE FROM `conditions` WHERE `SourceTypeOrReferenceId` = 15 AND `SourceGroup` 
 INSERT INTO `conditions` (`SourceTypeOrReferenceId`, `SourceGroup`, `SourceEntry`, `SourceId`, `ElseGroup`, `ConditionTypeOrReference`, `ConditionTarget`, `ConditionValue1`, `ConditionValue2`, `ConditionValue3`, `NegativeCondition`, `ErrorType`, `ErrorTextId`, `ScriptName`, `Comment`) VALUES
 (15, 91505, 0, 0, 0, 9, 0, 70374, 0, 0, 0, 0, 0, '', 'Himia, the Blessed - "I am ready." while quest 70374 is taken');
 
--- Himia: phase 1 idle, phase 2 waves running. Counter 1 counts her dead summons: 3 ends the fire wave, 6 the water wave.
+-- Himia: phase 1 idle, phase 2 waves running. Counter 1 counts her dead summons: 2 ends the fire wave, 4 the water wave.
 -- The waves spawn around the stored player (target 12, id 1) and attack them. Timed event 2 returns her to idle when a wave
 -- is not cleared within 5 minutes. A wave creature that evades (the player left combat or died) tells Himia (data 1 = 1) and
 -- despawns: the event ends and starts over on the next "I am ready.".
@@ -39,16 +43,14 @@ INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `Diffic
 (190950, 0, 3, 4, '', 61, 0, 100, 0, 0, 0, 0, 0, 0, '', 22, 2, 0, 0, 0, 0, 0, 0, NULL, 1, 0, 0, 0, 0, NULL, 0, 0, 0, 0, 'Himia - Linked - set phase 2 (waves running)'),
 (190950, 0, 4, 5, '', 61, 0, 100, 0, 0, 0, 0, 0, 0, '', 63, 1, 0, 1, 0, 0, 0, 0, NULL, 1, 0, 0, 0, 0, NULL, 0, 0, 0, 0, 'Himia - Linked - counter 1 = 0'),
 (190950, 0, 5, 6, '', 61, 0, 100, 0, 0, 0, 0, 0, 0, '', 12, 191108, 4, 120000, 0, 4, 1, 0, NULL, 12, 1, 0, 0, 0, NULL, 6, -12, 0, 0, 'Himia - Linked - summon Primal Fire Elemental near target 1, attack it'),
-(190950, 0, 6, 7, '', 61, 0, 100, 0, 0, 0, 0, 0, 0, '', 12, 191110, 4, 120000, 0, 4, 1, 0, NULL, 12, 1, 0, 0, 0, NULL, -2, -14, 0, 0, 'Himia - Linked - summon Primal Fire Elemental near target 1, attack it'),
-(190950, 0, 7, 8, '', 61, 0, 100, 0, 0, 0, 0, 0, 0, '', 12, 191110, 4, 120000, 0, 4, 1, 0, NULL, 12, 1, 0, 0, 0, NULL, 12, -8, 0, 0, 'Himia - Linked - summon Primal Fire Elemental near target 1, attack it'),
+(190950, 0, 6, 8, '', 61, 0, 100, 0, 0, 0, 0, 0, 0, '', 12, 191110, 4, 120000, 0, 4, 1, 0, NULL, 12, 1, 0, 0, 0, NULL, -2, -14, 0, 0, 'Himia - Linked - summon Primal Fire Elemental near target 1, attack it'),
 (190950, 0, 8, 0, '', 61, 0, 100, 0, 0, 0, 0, 0, 0, '', 67, 2, 300000, 300000, 0, 0, 100, 0, NULL, 1, 0, 0, 0, 0, NULL, 0, 0, 0, 0, 'Himia - Linked - idle again in 5 minutes'),
 (190950, 0, 10, 0, '', 82, 2, 100, 0, 0, 0, 0, 0, 0, '', 63, 1, 1, 0, 0, 0, 0, 0, NULL, 1, 0, 0, 0, 0, NULL, 0, 0, 0, 0, 'Himia - On summoned unit died (waves running) - counter 1 + 1'),
-(190950, 0, 11, 12, '', 77, 2, 100, 0, 1, 3, 0, 0, 0, '', 12, 191111, 4, 120000, 0, 4, 1, 0, NULL, 12, 1, 0, 0, 0, NULL, 4, -12, 0, 0, 'Himia - On counter 1 = 3 (fire wave dead) - summon Water Fury near target 1, attack it'),
-(190950, 0, 12, 13, '', 61, 0, 100, 0, 0, 0, 0, 0, 0, '', 12, 191113, 4, 120000, 0, 4, 1, 0, NULL, 12, 1, 0, 0, 0, NULL, -4, -12, 0, 0, 'Himia - Linked - summon Elementary Drop near target 1, attack it'),
-(190950, 0, 13, 14, '', 61, 0, 100, 0, 0, 0, 0, 0, 0, '', 12, 191113, 4, 120000, 0, 4, 1, 0, NULL, 12, 1, 0, 0, 0, NULL, 10, -6, 0, 0, 'Himia - Linked - summon Elementary Drop near target 1, attack it'),
+(190950, 0, 11, 12, '', 77, 2, 100, 0, 1, 2, 0, 0, 0, '', 12, 191111, 4, 120000, 0, 4, 1, 0, NULL, 12, 1, 0, 0, 0, NULL, 4, -12, 0, 0, 'Himia - On counter 1 = 2 (fire wave dead) - summon Water Fury near target 1, attack it'),
+(190950, 0, 12, 14, '', 61, 0, 100, 0, 0, 0, 0, 0, 0, '', 12, 191113, 4, 120000, 0, 4, 1, 0, NULL, 12, 1, 0, 0, 0, NULL, -4, -12, 0, 0, 'Himia - Linked - summon Elementary Drop near target 1, attack it'),
 (190950, 0, 14, 15, '', 61, 0, 100, 0, 0, 0, 0, 0, 0, '', 74, 2, 0, 0, 0, 0, 0, 0, NULL, 1, 0, 0, 0, 0, NULL, 0, 0, 0, 0, 'Himia - Linked - drop the idle timer'),
 (190950, 0, 15, 0, '', 61, 0, 100, 0, 0, 0, 0, 0, 0, '', 67, 2, 300000, 300000, 0, 0, 100, 0, NULL, 1, 0, 0, 0, 0, NULL, 0, 0, 0, 0, 'Himia - Linked - idle again in 5 minutes'),
-(190950, 0, 16, 17, '', 77, 2, 100, 0, 1, 6, 0, 0, 0, '', 12, 190173, 4, 120000, 0, 4, 1, 0, NULL, 12, 1, 0, 0, 0, NULL, 6, -14, 0, 0, 'Himia - On counter 1 = 6 (water wave dead) - summon Earth Elemental near target 1, attack it'),
+(190950, 0, 16, 17, '', 77, 2, 100, 0, 1, 4, 0, 0, 0, '', 12, 190173, 4, 120000, 0, 4, 1, 0, NULL, 12, 1, 0, 0, 0, NULL, 6, -14, 0, 0, 'Himia - On counter 1 = 4 (water wave dead) - summon Earth Elemental near target 1, attack it'),
 (190950, 0, 17, 18, '', 61, 0, 100, 0, 0, 0, 0, 0, 0, '', 74, 2, 0, 0, 0, 0, 0, 0, NULL, 1, 0, 0, 0, 0, NULL, 0, 0, 0, 0, 'Himia - Linked - drop the idle timer'),
 (190950, 0, 18, 0, '', 61, 0, 100, 0, 0, 0, 0, 0, 0, '', 67, 2, 300000, 300000, 0, 0, 100, 0, NULL, 1, 0, 0, 0, 0, NULL, 0, 0, 0, 0, 'Himia - Linked - idle again in 5 minutes'),
 (190950, 0, 20, 21, '', 82, 2, 100, 0, 190173, 0, 0, 0, 0, '', 33, 190173, 0, 0, 0, 0, 0, 0, NULL, 12, 1, 0, 0, 0, NULL, 0, 0, 0, 0, 'Himia - On Earth Elemental died (waves running) - credit 190173 to target 1 (70374)'),
