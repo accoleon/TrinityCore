@@ -1,0 +1,19 @@
+# tools/observe/observe slice-i1483 console '.bots guide cond 37949 Agdem'
+## Agdem in Dun Morogh (map 0), no scenario (rows 0-2 only loaded):
+Step 37949 (quest 0, 3 condition rows) for bot 'Agdem':
+complete (unbound row: OR with the action's done rule): FAIL
+  alt 0: scenario_criteria 16161,0 = false
+  alt 1: scenario_criteria 16163,217066,3 = false
+  alt 2: scenario_criteria 999999,0 = unknown
+## after 'bots teleport Agdem 5179.5 -5952.4 206.9 2962' (Atal'Aman delve, scenario 3147 at step 16161, OrderIndex 0):
+Step 37949 (quest 0, 4 condition rows) for bot 'Agdem':
+complete (unbound row: OR with the action's done rule): FAIL
+  alt 0: scenario_criteria 16161,0 = false
+  alt 1: scenario_criteria 16163,217066,3 = false
+  alt 2: scenario_criteria 999999,0 = unknown
+  alt 3: not in_scenario 3147 = false
+# load: bots-events.sqlite run 4 Debug/startup/conditions
+{"guide_rows":60420,"guide_conditions":35296,"travel_rows":279,"travel_conditions":158,"unknown_kinds":0,"ms":41}
+# the true-after read is blocked: '.bots guide floor Agdem 9 RestedXP Midnight\a) Atal'Aman'
+  index 16 step_id 37949 action 10 force_walk 0: resolved (5180.91, -5952.10, 264.16) rule fallback-target
+(Fleek 252930 spawns at 5181.02 -5952.37 206.796; the bot walks to z 264 and never gossips)
