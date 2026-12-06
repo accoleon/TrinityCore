@@ -7026,7 +7026,7 @@ void BotQuestMgr::DoHint(Player* bot, State& state, BotGuideStep const& step)
     // handles the rest). This is what lets an 8-fire objective finish in one
     // pass instead of one fire per turn-in retry.
     // A row naming no item whose quest has an open GAMEOBJECT objective is that object's credit (a goober's use), not
-    // an item use: the quest item the bot carries (a tart handed over at an earlier row) is not waited for here.
+    // an item use: a quest item the bot carries from an earlier row is not waited for here.
     uint32 ownGameObjectEntry = 0;
     bool const gameObjectCredit = step.Action == BotGuideAction::Objective && !step.ItemId && step.QuestId
         && FindIncompleteGameObjectObjective(bot, step.QuestId, ownGameObjectEntry);
@@ -7687,8 +7687,8 @@ void BotQuestMgr::DoBuy(Player* bot, State& state, BotGuideStep const& step)
     // The buy step: any outcome but a walk moves the route on (a failure is one event, then the step is skipped).
     char const* reason = "";
     BuyResult const result = BuyCore(bot, state, step, "buy_step", reason);
-    // A purchase credits a creature objective of the row's quest that nothing in the world data credits (a
-    // "Tart Purchased" credit creature): the mechanic skip counts it once the item is in the bags.
+    // A purchase credits a creature objective of the row's quest that nothing in the world data credits: the
+    // mechanic skip counts it once the item is in the bags.
     if (result == BuyResult::Done && step.QuestId && step.ObjectiveIndex >= 1 && bot->GetItemCount(step.ItemId))
         MechanicSkipObjectives(bot, state, step);
     if (result != BuyResult::Walking)
