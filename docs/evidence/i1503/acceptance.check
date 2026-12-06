@@ -1,0 +1,5 @@
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_06_16_world_dragonflight_areatrigger_objectives.sql' AND state='RELEASED'" == 1
+db world "SELECT COUNT(*) FROM areatrigger WHERE SpawnId BETWEEN 99450301 AND 99450399" == 50
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid=r.guid WHERE c.name='Agdem' AND r.quest=66657" == 1
+db "SELECT COUNT(*) FROM character_queststatus_objectives o JOIN characters c ON c.guid=o.guid WHERE c.name='Vpdkrune' AND o.quest=73094 AND o.objective=0 AND o.data=1" == 1
+db "SELECT COUNT(*) FROM character_queststatus_objectives o JOIN characters c ON c.guid=o.guid WHERE c.name='Vpdkrunf' AND o.quest=75233 AND o.objective=1 AND o.data=1" == 1
