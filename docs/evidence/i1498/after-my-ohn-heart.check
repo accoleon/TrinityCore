@@ -1,0 +1,3 @@
+db world "SELECT COUNT(*) FROM areatrigger WHERE SpawnId=99449801 AND AreaTriggerCreatePropertiesId=99449801 AND IsCustom=1" == 1
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_06_12_world_ohnahran_after_my_ohn_heart.sql'" == 1
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid=r.guid WHERE c.name='Vpdkrune' AND r.quest=70721" == 1
