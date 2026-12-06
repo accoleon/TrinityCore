@@ -1,0 +1,27 @@
+# Ula'tek: Gore Rattle and Ula'tek (the timed adds have left or are not targeted: the encounter is DONE when both die).
+type /cleartarget
+sleep 1
+key Return
+sleep 1
+type /target Gore Rattle
+sleep 1
+key Return
+sleep 1
+type /s .damage 2000000000
+sleep 1
+key Return
+sleep 1
+type /cleartarget
+sleep 1
+key Return
+sleep 1
+type /target Ula\'tek
+sleep 1
+key Return
+sleep 1
+type /s .damage 2000000000
+sleep 1
+key Return
+sleep 1
+sleep 4
+assert-log 'encounter 7 \(DungeonEncounter 3492\) IN_PROGRESS -> DONE' >= 1

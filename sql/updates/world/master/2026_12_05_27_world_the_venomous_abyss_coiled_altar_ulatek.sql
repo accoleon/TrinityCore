@@ -9,5 +9,5 @@ UPDATE `creature_template` SET `ScriptName`='npc_venomous_abyss_timed_add', `fac
 
 DELETE FROM `creature` WHERE `guid`=99401979;
 INSERT INTO `creature` (`guid`,`id`,`map`,`zoneId`,`areaId`,`spawnDifficulties`,`phaseUseFlags`,`PhaseId`,`PhaseGroup`,`terrainSwapMap`,`modelid`,`equipment_id`,`position_x`,`position_y`,`position_z`,`orientation`,`spawntimesecs`,`wander_distance`,`currentwaypoint`,`curHealthPct`,`MovementType`,`npcflag`,`unit_flags`,`unit_flags2`,`unit_flags3`,`ScriptName`,`StringId`,`VerifiedBuild`)
-SELECT 99401979,259555,`map`,`zoneId`,`areaId`,`spawnDifficulties`,`phaseUseFlags`,`PhaseId`,`PhaseGroup`,`terrainSwapMap`,0,`equipment_id`,1627.32,10.0,385.629,3.10693,604800,0,0,100,0,0,0,0,0,'',NULL,0
+SELECT 99401979,259555,`map`,`zoneId`,`areaId`,`spawnDifficulties`,`phaseUseFlags`,`PhaseId`,`PhaseGroup`,`terrainSwapMap`,0,`equipment_id`,1627.32,10.0,385.629,3.10693,604800,0,0,NULL,0,0,0,0,0,'',NULL,0
 FROM `creature` WHERE `guid`=99401965;
