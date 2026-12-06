@@ -1,0 +1,75 @@
+# selection (observables 1, 3)
+## Rxwarb
+12-05 20:50:14.261  10288  Guide.selection.selected  bot             {"guide":"RestedXP Midnight\\ab) Northshire Valley 2","steps":265,"via":"level_match","level":1,"map":0,"content_min":1,"band_min":1,"band_max":10,"skipped_content_above":0,"skipped_prereq":0,"skipped_unreachable":0,"chain_on_map":false}
+## Rxmage
+12-05 20:50:19.147  10353  Guide.selection.selected  bot             {"guide":"RestedXP Midnight\\ab) Northshire Valley 2","steps":265,"via":"level_match","level":1,"map":0,"content_min":1,"band_min":1,"band_max":10,"skipped_content_above":0,"skipped_prereq":0,"skipped_unreachable":0,"chain_on_map":false}
+## Zyghum
+12-05 20:50:16.649  10308  Guide.selection.selected  bot             {"guide":"Leveling Guides\\Starter Guides\\Human Starter","steps":174,"via":"level_match","level":1,"map":0,"content_min":1,"band_min":1,"band_max":10,"skipped_content_above":0,"skipped_prereq":0,"skipped_unreachable":0,"chain_on_map":false}
+## Zygpri
+12-05 20:50:21.606  10420  Guide.selection.selected  bot             {"guide":"Leveling Guides\\Starter Guides\\Human Starter","steps":174,"via":"level_match","level":1,"map":0,"content_min":1,"band_min":1,"band_max":10,"skipped_content_above":0,"skipped_prereq":0,"skipped_unreachable":0,"chain_on_map":false}
+# relog resume (observable 2): Rxwarb .bots logout / .bots login
+current    5  12-05 20:57:12.074  16001  Guide.cursor.skipped          bot                   {"guide":"RestedXP Midnight\\ab) Northshire Valley 2","n":3,"now_at":212,"steps":265}
+current    5  12-05 20:57:12.359  16008  Pool.roster.disabled          gm                    {"why":"gm_logout","account":41}
+current    5  12-05 20:57:12.359  16009  Pool.logout.logout            gm                    {"reason":"parked"}
+current    5  12-05 20:57:12.359  16010  Pool.teardown.BotMgr          bot                   {"before":5,"left":0,"kept":0}
+current    5  12-05 20:57:12.359  16011  Pool.teardown.Quest           bot                   {"before":2,"left":0,"kept":0}
+current    5  12-05 20:57:12.359  16012  Pool.teardown.Guide           bot                   {"before":2,"left":0,"kept":0}
+current    5  12-05 20:57:12.359  16013  Pool.teardown.Rotation        bot                   {"before":0,"left":0,"kept":2}
+current    5  12-05 20:57:12.359  16014  Pool.teardown.Spec            bot                   {"before":0,"left":0,"kept":1}
+current    5  12-05 20:57:12.359  16015  Pool.teardown.Talent          bot                   {"before":0,"left":0,"kept":0}
+current    5  12-05 20:57:12.359  16016  Pool.teardown.Gear            bot                   {"before":0,"left":0,"kept":0}
+current    5  12-05 20:57:12.359  16017  Pool.teardown.Loot            bot                   {"before":0,"left":0,"kept":0}
+current    5  12-05 20:57:12.359  16018  Pool.teardown.Travel          bot                   {"before":0,"left":0,"kept":0}
+current    5  12-05 20:57:12.359  16020  Pool.teardown.Archaeology     bot                   {"before":0,"left":0,"kept":0}
+current    5  12-05 20:57:12.359  16021  Pool.teardown.Lfg             bot                   {"before":0,"left":0,"kept":0}
+current    5  12-05 20:57:12.359  16022  Pool.teardown.Dungeon         bot                   {"before":0,"left":0,"kept":0}
+current    5  12-05 20:57:12.359  16023  Pool.teardown.Vendor          bot                   {"before":1,"left":0,"kept":1}
+current    5  12-05 20:57:12.359  16024  Pool.teardown.CombatMetrics   bot                   {"before":0,"left":0,"kept":0}
+current    5  12-05 20:57:12.359  16025  Pool.teardown.HealPredict     bot                   {"before":0,"left":0,"kept":0}
+current    5  12-05 20:57:12.359  16026  Pool.teardown.Steer           bot                   {"before":2,"left":0,"kept":0}
+current    5  12-05 20:57:12.359  16027  Pool.teardown.Pool            bot                   {"before":0,"left":0,"kept":2}
+current    5  12-05 20:57:14.487  16047  Pool.roster.enabled           gm                    {"why":"gm_login","account":41}
+current    5  12-05 20:57:14.487  16048  Guide.selection.goal_applied  bot                   {"result":"applied","goal":"questing"}
+current    5  12-05 20:57:14.487  16049  Pool.login.holder_queued      framework             {"account":41}
+current    5  12-05 20:57:14.487  16050  Pool.login.requested          gm                    {"reason":"gm_login","account":41}
+current    5  12-05 20:57:14.498  16051  Pool.login.holder_ready       framework             {"account":41}
+current    5  12-05 20:57:14.530  16052  Pool.login.attached           bot                   {}
+current    5  12-05 20:57:14.533  16053  Guide.selection.history       bot                   {"finished":[],"deadly":[],"deadly_deaths":3}
+current    5  12-05 20:57:14.533  16054  Guide.cursor.resumed          bot                   {"guide":"RestedXP Midnight\\ab) Northshire Valley 2","step":202,"steps":265,"zygor_step":17,"action":"turnin","quest_id":28817,"step_map":0,"cursor":"step_order"}
+current    5  12-05 20:57:14.533  16055  Guide.cursor.skipped          bot                   {"guide":"RestedXP Midnight\\ab) Northshire Valley 2","n":10,"now_at":212,"steps":265}
+# chromie (observable 4): Rxorc (99, Orc Warrior, level 10)
+current    5  12-05 20:56:07.891  14992  Guide.cursor.staged      gm               {"guide":"RestedXP Speed Leveling\\a) Battle for Azeroth","step":1,"step_order":1,"cleared_stop":true,"restage":false}
+current    5  12-05 20:56:07.949  14996  Guide.step.diag          bot  1226        {"step":1,"kind":"reason","action":"talk","quest":0,"reason":"cond only=false skip","detail":"alt 0: quest_active 53502; alt 1: quest_active 50319; alt 2: quest_active 50303; alt 3: quest_active 55138; alt 4: quest_active 58124"}
+current    5  12-05 20:56:08.198  15003  Guide.step.diag          bot  1227        {"step":2,"kind":"reason","action":"accept","quest":65435,"reason":"cond only=false skip","detail":"alt 0: quest_active 53502; alt 1: quest_active 50319; alt 2: quest_active 50303; alt 3: quest_active 55138; alt 4: quest_active 58124"}
+current    5  12-05 20:56:08.450  15009  Guide.step.diag          bot  1228        {"step":5,"kind":"reason","action":"talk","quest":0,"reason":"cond only=false skip","detail":"alt 0: chromie_policy 8"}
+current    5  12-05 20:56:08.707  15015  Guide.step.diag          bot  1229        {"step":6,"kind":"reason","action":"accept","quest":60126,"reason":"cond only=false skip","detail":"alt 0: chromie_policy 8"}
+current    5  12-05 20:56:08.956  15026  Guide.step.diag          bot  1230        {"step":9,"kind":"reason","action":"talk","quest":0,"reason":"cond only=false skip","detail":"alt 0: chromie_policy 15"}
+current    5  12-05 20:56:09.206  15032  Guide.step.diag          bot  1231        {"step":10,"kind":"reason","action":"accept","quest":51443,"reason":"cond only=false skip","detail":"alt 0: chromie_policy 15"}
+current    5  12-05 20:56:09.469  15039  Guide.step.diag          bot  1232        {"step":11,"kind":"reason","action":"talk","quest":0,"reason":"cond only=false skip","detail":"alt 0: chromie_policy 10"}
+current    5  12-05 20:56:09.711  15045  Guide.step.diag          bot  1233        {"step":12,"kind":"reason","action":"accept","quest":43926,"reason":"cond only=false skip","detail":"alt 0: chromie_policy 10"}
+current    5  12-05 20:56:09.924  15051  Guide.step.diag          bot  1234        {"step":14,"kind":"reason","action":"accept","quest":44281,"reason":"cond only=false skip","detail":"alt 0: quest_active 43926"}
+current    5  12-05 20:56:10.217  15056  Guide.step.diag          bot  1235        {"step":15,"kind":"reason","action":"accept","quest":44184,"reason":"cond only=false skip","detail":"alt 0: quest_completed 43926"}
+current    5  12-05 20:56:10.435  15063  Guide.step.diag          bot  1236        {"step":21,"kind":"reason","action":"accept","quest":40518,"reason":"cond only=false skip","detail":"alt 0: quest_completed 44281"}
+current    5  12-05 20:56:10.680  15070  Guide.step.diag          bot  1237        {"step":22,"kind":"reason","action":"talk","quest":0,"reason":"cond only=false skip","detail":"alt 0: quest_active 40518"}
+current    5  12-05 20:56:20.594  15243  Guide.cursor.staged      gm               {"guide":"RestedXP Speed Leveling\\a) Battle for Azeroth","step":1,"step_order":1,"cleared_stop":false,"restage":true}
+current    5  12-05 20:56:26.130  15350  Guide.cursor.staged      gm               {"guide":"RestedXP Speed Leveling\\a) Battle for Azeroth","step":1,"step_order":1,"cleared_stop":true,"restage":false}
+current    5  12-05 20:56:26.134  15355  Guide.interact.gossip    bot  1246        {"step":1,"entry":167032,"guid":"Creature-0-1-1-0-167032-0000000830","quest":0,"result":"picked","kind":"chromie_time","gossip_option_id":51901,"menu":25426,"option_text":"|cFF0000FF(Recommended)|r Select a timeline."}
+current    5  12-05 20:56:26.134  15356  Guide.selection.chromie  bot              {"what":"selection_spell","spell":452212,"record":16}
+current    5  12-05 20:56:26.135  15357  Guide.selection.chromie  bot              {"what":"intro_quest_offered","quest":65435,"title":"The Dragon Isles Await"}
+current    5  12-05 20:56:26.135  15358  Guide.selection.chromie  bot              {"what":"chosen","record":16,"era":"df","result":"ok","npc":167032,"level":10,"timeline":16}
+current    5  12-05 20:56:54.502  15732  Guide.cursor.staged      gm               {"guide":"RestedXP Speed Leveling\\a) Battle for Azeroth","step":5,"step_order":3,"cleared_stop":false,"restage":false}
+current    5  12-05 20:56:54.507  15735  Guide.step.diag          bot  1254        {"step":5,"kind":"reason","action":"talk","quest":0,"reason":"cond only=false skip","detail":"alt 0: chromie_policy 8"}
+current    5  12-05 20:56:54.756  15741  Guide.step.diag          bot  1255        {"step":6,"kind":"reason","action":"accept","quest":60126,"reason":"cond only=false skip","detail":"alt 0: chromie_policy 8"}
+current    5  12-05 20:56:55.011  15746  Guide.step.diag          bot  1256        {"step":9,"kind":"reason","action":"talk","quest":0,"reason":"cond only=false skip","detail":"alt 0: chromie_policy 15"}
+current    5  12-05 20:56:55.264  15750  Guide.step.diag          bot  1257        {"step":10,"kind":"reason","action":"accept","quest":51443,"reason":"cond only=false skip","detail":"alt 0: chromie_policy 15"}
+current    5  12-05 20:56:55.514  15754  Guide.step.diag          bot  1258        {"step":11,"kind":"reason","action":"talk","quest":0,"reason":"cond only=false skip","detail":"alt 0: chromie_policy 10"}
+current    5  12-05 20:56:55.766  15763  Guide.step.diag          bot  1259        {"step":12,"kind":"reason","action":"accept","quest":43926,"reason":"cond only=false skip","detail":"alt 0: chromie_policy 10"}
+current    5  12-05 20:56:56.017  15775  Guide.step.diag          bot  1260        {"step":14,"kind":"reason","action":"accept","quest":44281,"reason":"cond only=false skip","detail":"alt 0: quest_active 43926"}
+current    5  12-05 20:56:56.267  15788  Guide.step.diag          bot  1262        {"step":15,"kind":"reason","action":"accept","quest":44184,"reason":"cond only=false skip","detail":"alt 0: quest_completed 43926"}
+current    5  12-05 20:56:56.520  15796  Guide.step.diag          bot  1263        {"step":21,"kind":"reason","action":"accept","quest":40518,"reason":"cond only=false skip","detail":"alt 0: quest_completed 44281"}
+current    5  12-05 20:56:56.769  15810  Guide.step.diag          bot  1264        {"step":22,"kind":"reason","action":"talk","quest":0,"reason":"cond only=false skip","detail":"alt 0: quest_active 40518"}
+# stall 1: Northshire Valley 2 step_order 17 row 177439 (use 11192, quest_id NULL)
+12-05 20:57:21.592  16138  Guide.quest.problem  bot  1276        {"step":213,"quest":26391,"reason":"quest_item_missing","problem_type":"quest","detail":"the guide's item 11192 is not in the bot's bags for quest 26391","recorded":true,"first_sighting":false}
+12-05 20:57:21.592  16139  Guide.step.failed    bot  1276        {"guide":"RestedXP Midnight\\ab) Northshire Valley 2","step":213,"zygor_step":17,"action":"use","quest_id":26391,"reason":"quest_item_missing","detail":"the guide's item 11192 is not in the bot's bags for quest 26391","framework_attempts":1,"then":"relog"}
+12-05 20:56:48.042  15663  Guide.quest.problem  bot  1253        {"step":213,"quest":26391,"reason":"quest_item_missing","problem_type":"quest","detail":"the guide's item 11192 is not in the bot's bags for quest 26391","recorded":true,"first_sighting":true}
+12-05 20:56:48.042  15664  Guide.step.failed    bot  1253        {"guide":"RestedXP Midnight\\ab) Northshire Valley 2","step":213,"zygor_step":17,"action":"use","quest_id":26391,"reason":"quest_item_missing","detail":"the guide's item 11192 is not in the bot's bags for quest 26391","framework_attempts":1,"then":"relog"}

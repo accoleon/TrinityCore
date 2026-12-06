@@ -1,0 +1,11 @@
+# Re-run on the final compile (compiler work/agent-aeb2df7bf3aea0cdf @ 8096549, routes-final).
+# Rxwarb (95, Human Warrior) and Rxmage (97, Human Mage): odd guid -> rxp under Bot.Questing.GuideSource = mixed.
+# Zyghum (96) and Zygpri (98): even guid -> zygor. Rxorc (99, Orc Warrior): rxp, Chromie gating.
+db "SELECT COUNT(*) FROM bot_guide_map WHERE source = 'rxp'" == 323
+db "SELECT COUNT(*) FROM bot_guide_map WHERE source = 'zygor'" == 960
+db "SELECT COUNT(*) FROM bot_guide_map WHERE id = 175006" == 0
+db "SELECT COUNT(*) FROM bot_route_history WHERE guid IN (95,97) AND source <> 'rxp'" == 0
+db "SELECT COUNT(*) FROM bot_route_history WHERE guid IN (96,98) AND source <> 'zygor'" == 0
+db "SELECT COUNT(DISTINCT guid) FROM bot_route_history WHERE guid IN (95,97) AND source = 'rxp' AND route_key = 'RestedXP Midnight\\\\ab) Northshire Valley 2' AND exit_reason = 'next_chain' AND successor_key = 'RestedXP Midnight\\\\ac) Elwynn Forest 1 2'" == 2
+db "SELECT COUNT(*) FROM bot_route_history WHERE guid = 96 AND route_key = 'Leveling Guides\\\\Starter Guides\\\\Human Starter' AND source = 'zygor'" >= 1
+db "SELECT COUNT(*) FROM character_bot_route WHERE guid IN (95,97) AND guide_key LIKE 'RestedXP Midnight%'" == 2
