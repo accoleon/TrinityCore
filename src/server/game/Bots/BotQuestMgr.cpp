@@ -5078,6 +5078,27 @@ bool BotQuestMgr::HoldBoundRow(Player* bot, State& state, BotGuideStep const& st
                 if (state.Step != before)
                     return true;
             }
+            // A talk row's own NPC in reach that the row could not talk to: the bot holds by it, so the step's
+            // interaction budget ends the step, instead of walking off to the row's point (out of the NPC's reach,
+            // which reopens the hunt and walks back here).
+            if (walkToPoint && step.Action == BotGuideAction::Talk && step.NpcId)
+                if (Creature const* npc = bot->FindNearestCreature(step.NpcId, BOT_CREATURE_SEARCH_RANGE))
+                {
+                    std::string const why = std::string(!npc->IsGossip() ? "no_gossip_flag"
+                        : !bot->InSamePhase(npc) ? "other_phase"
+                        : (npc->IsInCombat() || npc->IsInEvadeMode()) ? "in_combat"
+                        : "no_option_credits_row");
+                    if (state.BoundWaitStep != state.Step)
+                    {
+                        state.BoundWaitStep = state.Step;
+                        GuideEv("step", "bound", bot, state).Str("kind", "talk_target_unusable").UInt("quest", questId)
+                            .UInt("entry", npc->GetEntry()).UInt("spawn", uint32(npc->GetSpawnId())).Str("why", why)
+                            .Real("yd", bot->GetDistance(npc)).UInt("budget_ms", StepInteractionTimeout(bot, step)).Emit();
+                    }
+                    DiagStep(bot, state, "talk row's NPC '" + npc->GetName() + "' (entry " + std::to_string(npc->GetEntry())
+                        + ") in reach but the row cannot talk to it (" + why + "); holding until the step's budget ends");
+                    return true;
+                }
             break;
         default:
             break;
