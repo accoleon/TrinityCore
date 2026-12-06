@@ -1,0 +1,18 @@
+file     run  time                  id  event                        by   att  trip  payload
+current    3  12-06 05:58:32.518  2125  Guide.quest.staged           gm              {"quest":70721,"verb":"add","status":3}
+current    3  12-06 05:58:32.518  2128  Guide.quest.edited           bot             {"quest":70721,"window_s":60,"note":"cursor back at the staged step_order 143 (index 273; it was at index 276)","step_order":143,"index":273,"from_index":2
+current    3  12-06 05:58:32.551  2130  Guide.step.open              bot   19        {"guide":"Leveling Guides\\Dragonflight (10-70)\\Full Zones (Story + Side Quests)\\Ohn'ahran Plains (Full Zone)","step":273,"zygor_step":143,"action":"talk
+current    3  12-06 05:58:46.132  2256  Guide.quest.objective        bot   19        {"step":273,"quest":70721,"objective":431383,"objective_type":0,"object":197012,"from":0,"to":1,"required":1}
+current    3  12-06 05:58:46.132  2258  Guide.step.done              bot   19        {"guide":"Leveling Guides\\Dragonflight (10-70)\\Full Zones (Story + Side Quests)\\Ohn'ahran Plains (Full Zone)","step":273,"zygor_step":143,"ms":13582}
+current    3  12-06 05:58:46.132  2260  Guide.step.open              bot   20        {"guide":"Leveling Guides\\Dragonflight (10-70)\\Full Zones (Story + Side Quests)\\Ohn'ahran Plains (Full Zone)","step":275,"zygor_step":144,"action":"obje
+current    3  12-06 05:59:26.218  2457  Guide.quest.objective        bot   20    11  {"step":275,"quest":70721,"objective":431384,"objective_type":19,"object":24794,"from":0,"to":1,"required":0}
+current    3  12-06 05:59:26.218  2458  Guide.quest.objectives_done  bot   20    11  {"step":275,"quest":70721}
+current    3  12-06 05:59:26.218  2459  Guide.step.done              bot   20    11  {"guide":"Leveling Guides\\Dragonflight (10-70)\\Full Zones (Story + Side Quests)\\Ohn'ahran Plains (Full Zone)","step":275,"zygor_step":144,"ms":40085}
+current    3  12-06 05:59:26.218  2462  Guide.step.open              bot   25        {"guide":"Leveling Guides\\Dragonflight (10-70)\\Full Zones (Story + Side Quests)\\Ohn'ahran Plains (Full Zone)","step":276,"zygor_step":145,"action":"talk
+current    3  12-06 05:59:26.218  2465  Guide.step.done              bot   25        {"guide":"Leveling Guides\\Dragonflight (10-70)\\Full Zones (Story + Side Quests)\\Ohn'ahran Plains (Full Zone)","step":276,"zygor_step":145,"ms":0}
+current    3  12-06 05:59:26.471  2468  Guide.step.open              bot   26        {"guide":"Leveling Guides\\Dragonflight (10-70)\\Full Zones (Story + Side Quests)\\Ohn'ahran Plains (Full Zone)","step":277,"zygor_step":145,"action":"turn
+current    3  12-06 05:59:27.235  2482  Guide.quest.turned_in        bot   26        {"step":277,"quest":70721,"quest_level":28,"to":"npc","entry":197011,"xp":4800,"reward_item":0}
+current    3  12-06 05:59:27.235  2483  Guide.step.done              bot   26        {"guide":"Leveling Guides\\Dragonflight (10-70)\\Full Zones (Story + Side Quests)\\Ohn'ahran Plains (Full Zone)","step":277,"zygor_step":145,"ms":764}
+current    3  12-06 05:59:27.485  2484  Guide.step.open              bot   27        {"guide":"Leveling Guides\\Dragonflight (10-70)\\Full Zones (Story + Side Quests)\\Ohn'ahran Plains (Full Zone)","step":278,"zygor_step":146,"action":"talk
+(times PST (America/Los_Angeles; --utc for UTC); files: tools/telemetry/telemetry i1498 files)
+spans: tools/telemetry/telemetry i1498@<file> attempts Vpdkrune --run <run> | tools/telemetry/telemetry i1498@<file> trips Vpdkrune --run <run>
