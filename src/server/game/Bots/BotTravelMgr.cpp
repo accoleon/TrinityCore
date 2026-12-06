@@ -2837,6 +2837,7 @@ void BotTravelMgr::ClearTrip(BotTravelTrip& trip, BotTravelHost& host)
     trip.WalkGauge = BotWalkGauge();
     trip.WalkBestMs = 0;
     trip.WalkTickMs = 0;
+    trip.MountMs = 0;               // a new trip's ride decision is not throttled by an earlier trip's mount tries
     trip.WalkNavLink = false;
     trip.WalkNavLinkSinceMs = 0;
     trip.WalkHeld = false;
@@ -3306,6 +3307,7 @@ bool BotTravelMgr::UpdateRoutedTrip(Player* bot, BotTravelTrip& trip, BotTravelH
             trip.EvHopOpen = trip.HopIndex;
             trip.EvHopOpenMs = now;
             trip.EvWatch = 0;
+            trip.MountMs = 0;       // a new hop tries its mount at once; the retry throttle runs within the hop
             OpenHopSpan(trip, host, h);
             BotEvent("Travel", "executor", "hop_open").Bot(bot).Span(host.AttemptId(), trip.EvTripId).UInt("trip_no", tripNo).UInt("hop", trip.HopIndex + 1).UInt("hops", k)
                 .Str("kind", h.Kind).UInt("edge_id", h.EdgeId).Str("title", h.Title).Real("cost_s", h.CostS)
