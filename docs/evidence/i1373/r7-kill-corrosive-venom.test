@@ -1,0 +1,61 @@
+# Run 7: the GM (revived by console, god mode on) goes to the Corrosive Venom 268495 placed with .npc add at 355 1 516, waits 20 s and kills each Corrosive Venom by name: Toxic Expulsion 1290224 is cast on death (cast flag 2, triggered).
+type /s .cheat god on
+sleep 1
+key Return
+sleep 1
+type /s .go xyz 355 1 516 3004
+sleep 1
+key Return
+sleep 8
+sleep 20
+type /target Corrosive Venom
+sleep 1
+key Return
+sleep 1
+type /s .damage 50000000
+sleep 1
+key Return
+sleep 2
+type /target Corrosive Venom
+sleep 1
+key Return
+sleep 1
+type /s .damage 50000000
+sleep 1
+key Return
+sleep 2
+type /target Corrosive Venom
+sleep 1
+key Return
+sleep 1
+type /s .damage 50000000
+sleep 1
+key Return
+sleep 2
+type /target Corrosive Venom
+sleep 1
+key Return
+sleep 1
+type /s .damage 50000000
+sleep 1
+key Return
+sleep 2
+type /target Corrosive Venom
+sleep 1
+key Return
+sleep 1
+type /s .damage 50000000
+sleep 1
+key Return
+sleep 2
+type /target Corrosive Venom
+sleep 1
+key Return
+sleep 1
+type /s .damage 50000000
+sleep 1
+key Return
+sleep 2
+type /cleartarget
+sleep 1
+key Return
