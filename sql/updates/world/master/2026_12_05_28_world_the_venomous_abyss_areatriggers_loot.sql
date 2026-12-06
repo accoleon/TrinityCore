@@ -62,7 +62,7 @@ INSERT INTO `areatrigger_template` (`Id`,`IsCustom`,`Flags`,`ActionSetId`,`Actio
 
 INSERT INTO `areatrigger_create_properties` (`Id`,`IsCustom`,`AreaTriggerId`,`IsAreatriggerCustom`,`Flags`,`MoveCurveId`,`ScaleCurveId`,`MorphCurveId`,`FacingCurveId`,`AnimId`,`AnimKitId`,`DecalPropertiesId`,`SpellForVisuals`,`MaxSummons`,`MaxUnits`,`PositionalSoundKitId`,`TimeToTargetScale`,`Speed`,`SpeedIsTime`,`Shape`,`ShapeData0`,`ShapeData1`,`ShapeData2`,`ShapeData3`,`ShapeData4`,`ShapeData5`,`ShapeData6`,`ShapeData7`,`Roll`,`Pitch`,`Yaw`,`TargetRoll`,`TargetPitch`,`TargetYaw`,`ScriptName`,`VerifiedBuild`) VALUES
 (42733,0,42733,0,0,0,0,0,0,-1,0,0,NULL,NULL,NULL,0,0,1,0,3,8,8,0,0,0,0,0,0,0,0,0,NULL,NULL,NULL,'at_venomous_abyss_ground',0), -- Corrosive Spit 1291478 (2 s) / 1293292 (0.5 s): line 6 yd wide (the 3 yd either side of the bearing the Spawn of Vexhul script used), 60 yd long
-(42841,0,42841,0,0,0,0,0,0,-1,0,0,NULL,NULL,NULL,0,0,1,0,3,8,8,0,0,0,0,0,0,0,0,0,NULL,NULL,NULL,'at_venomous_abyss_ground',0), -- Vile Flood 1294293 (aura on Vexhul, 14 s): torrent 10 yd wide, 45 yd long (the range the Vile Flood script used)
+(42841,0,42841,0,0,0,0,0,0,-1,0,0,NULL,NULL,NULL,0,0,1,0,3,8,8,0,0,0,0,0,0,0,0,0,NULL,NULL,NULL,'at_venomous_abyss_ground',0), -- Vile Flood 1294293 (aura on Vexhul, 14 s): a 60 degree cone, 45 yd long: the arc and range the Vile Flood script used for the torrent
 (42488,0,42488,0,0,0,0,0,0,-1,0,0,NULL,NULL,NULL,0,0,1,0,0,8,8,0,0,0,0,0,0,0,0,0,NULL,NULL,NULL,'at_venomous_abyss_ground',0), -- Coiling Ichor 1290814 (aura on a player, 12 s): 8 yd: no radius in the DB2; shrinking over time not modelled
 (42654,0,42654,0,0,0,0,0,0,-1,0,0,NULL,NULL,NULL,0,0,1,0,0,8,8,0,0,0,0,0,0,0,0,0,NULL,NULL,NULL,'at_venomous_abyss_ground',0), -- Coiling Ichor 1292619 (aura on a player, 12 s): same as 42488
 (44108,0,44108,0,0,0,0,0,0,-1,0,0,NULL,NULL,NULL,0,0,1,0,0,6,6,0,0,0,0,0,0,0,0,0,NULL,NULL,NULL,'at_venomous_abyss_ground',0), -- Submerge 1308556 effect 1 (no duration): 6 yd: the impact radius of the same spell (effect 0 radius 6.0); the Noxious Slick lasts until the encounter ends
@@ -116,10 +116,9 @@ INSERT INTO `areatrigger_create_properties_polygon_vertex` (`AreaTriggerCreatePr
 (42733,0,1,60,-3,NULL,NULL,0),
 (42733,0,2,60,3,NULL,NULL,0),
 (42733,0,3,0,3,NULL,NULL,0),
-(42841,0,0,0,-5,NULL,NULL,0),
-(42841,0,1,45,-5,NULL,NULL,0),
-(42841,0,2,45,5,NULL,NULL,0),
-(42841,0,3,0,5,NULL,NULL,0);
+(42841,0,0,0,0,NULL,NULL,0),
+(42841,0,1,45,-26,NULL,NULL,0),
+(42841,0,2,45,26,NULL,NULL,0);
 
 INSERT INTO `areatrigger_template_actions` (`AreaTriggerId`,`IsCustom`,`ActionType`,`ActionParam`,`TargetType`) VALUES
 (42733,0,0,1293295,2),

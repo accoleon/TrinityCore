@@ -3527,15 +3527,23 @@ struct at_venomous_abyss_ground : AreaTriggerAI
                 _effect = &effect;
     }
 
-    void OnCreate(Spell const* /*creatingSpell*/) override
+    void OnCreate(Spell const* creatingSpell) override
     {
         Unit* caster = at->GetCaster();
-        if (!_effect || !caster || !_effect->FromCaster)
+        if (!_effect || !caster)
             return;
 
-        Position start = caster->GetPosition();
-        start.SetOrientation(caster->GetAbsoluteAngle(at->GetPosition()));
-        at->RelocateStationaryPosition(start);
+        // The spell's destination is the caster's own position: the line points at the unit the spell was cast at.
+        Position start = at->GetPosition();
+        if (_effect->FromCaster)
+        {
+            Unit const* focus = creatingSpell ? creatingSpell->m_targets.GetUnitTarget() : nullptr;
+            start = caster->GetPosition();
+            start.SetOrientation(focus ? caster->GetAbsoluteAngle(focus) : caster->GetOrientation());
+            at->RelocateStationaryPosition(start);
+        }
+        LogEncounter(caster, _effect->BossId, Trinity::StringFormat("{} ({}) areatrigger {} created at ({:.1f}, {:.1f}) facing {:.2f}, duration {} ms", caster->GetName(),
+            caster->GetEntry(), _effect->CreatePropertiesId, start.GetPositionX(), start.GetPositionY(), start.GetOrientation(), at->GetDuration()));
     }
 
     void OnUnitEnter(Unit* unit) override
@@ -3544,10 +3552,15 @@ struct at_venomous_abyss_ground : AreaTriggerAI
         if (!_effect || !caster || !unit->IsPlayer() || (_effect->EnemiesOnly && !caster->IsValidAttackTarget(unit)))
             return;
 
-        if (_effect->LoggedSpell)
-            LogAbility(caster, _effect->BossId, _effect->LoggedSpell, unit, Trinity::StringFormat("areatrigger {}", _effect->CreatePropertiesId));
         if (_effect->ExtraSpell)
             caster->CastSpell(unit, _effect->ExtraSpell, Triggered());
+        if (_effect->LoggedSpell)
+        {
+            Aura const* extra = _effect->ExtraSpell ? unit->GetAura(_effect->ExtraSpell) : nullptr;
+            LogAbility(caster, _effect->BossId, _effect->LoggedSpell, unit, Trinity::StringFormat("areatrigger {}, {}{}", _effect->CreatePropertiesId,
+                unit->HasAura(_effect->LoggedSpell, caster->GetGUID()) ? "aura applied" : "instant effect",
+                extra ? Trinity::StringFormat(", {} Eternal Venom stack(s)", extra->GetStackAmount()) : ""));
+        }
     }
 
     void OnUpdate(uint32 diff) override
@@ -3574,7 +3587,9 @@ struct at_venomous_abyss_ground : AreaTriggerAI
             return;
         _tick -= _effect->TickMs;
 
-        for (ObjectGuid const& guid : at->GetInsideUnits())
+        // A player killed by the tick leaves the areatrigger and is erased from the inside set: iterate a copy.
+        GuidUnorderedSet const inside = at->GetInsideUnits();
+        for (ObjectGuid const& guid : inside)
         {
             Player* player = ObjectAccessor::GetPlayer(*at, guid);
             if (!player || !caster->IsValidAttackTarget(player))
