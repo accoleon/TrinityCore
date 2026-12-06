@@ -6287,8 +6287,7 @@ void BotQuestMgr::DoKill(Player* bot, State& state, BotGuideStep const& step)
         }
 
         // An extra action button the bot holds (an OVERRIDE_SPELLS aura's spell) whose spell chain credits an open kill
-        // objective of the row's quest is pressed instead of fighting the creature: 66834's Witness Rellen (384564)
-        // credits "Thunderspine slain" (190954) through its delayed trigger, and the creature itself is a level-70 memory.
+        // objective of the row's quest is pressed instead of fighting the creature.
         if (step.QuestId == questId && CastOverrideSpellForObjective(bot, state, step))
             return;
 
