@@ -846,7 +846,7 @@ namespace
 
     /// The objectives (QuestObjective::ID) of \a quest that a quest item's spell credits
     /// through an effect of its own - KILL_CREDIT/KILL_CREDIT2/SUMMON/SUMMON_OBJECT_WILD/QUEST_COMPLETE
-    /// whose MiscValue is the objective's ObjectID - over the on-use spell and the spell it actually
+    /// whose MiscValue is the objective's ObjectID, or CREATE_ITEM of an ITEM objective's item - over the on-use spell and the spell it actually
     /// casts (a periodic-trigger wrapper's triggered spell). \a selfCast: such an effect targets the
     /// caster (`TARGET_UNIT_CASTER`), so the spell is cast without a target. Empty when the credit is
     /// not a spell effect (the extinguisher's spray is credited by the fire trigger's SmartAI).
@@ -865,6 +865,9 @@ namespace
                 continue;
             for (SpellEffectInfo const& effect : spellInfo->GetEffects())
             {
+                // A created item credits the quest's ITEM objective naming it; the other effects name their
+                // objective's ObjectID in MiscValue.
+                bool const createsItem = effect.Effect == SPELL_EFFECT_CREATE_ITEM;
                 switch (effect.Effect)
                 {
                     case SPELL_EFFECT_KILL_CREDIT:
@@ -872,13 +875,15 @@ namespace
                     case SPELL_EFFECT_SUMMON:
                     case SPELL_EFFECT_SUMMON_OBJECT_WILD:
                     case SPELL_EFFECT_QUEST_COMPLETE:
+                    case SPELL_EFFECT_CREATE_ITEM:
                         break;
                     default:
                         continue;
                 }
                 for (QuestObjective const& objective : quest->GetObjectives())
                 {
-                    if (uint32(effect.MiscValue) != uint32(objective.ObjectID))
+                    if (createsItem ? (objective.Type != QUEST_OBJECTIVE_ITEM || effect.ItemType != uint32(objective.ObjectID))
+                        : uint32(effect.MiscValue) != uint32(objective.ObjectID))
                         continue;
                     if (std::find(objectiveIds.begin(), objectiveIds.end(), objective.ID) == objectiveIds.end())
                         objectiveIds.push_back(objective.ID);
