@@ -1,0 +1,9 @@
+file     run  time                  id  event                        by   att  trip  payload
+current    1  12-06 05:36:56.291   637  Guide.interact.use           bot    2        {"step":60,"entry":190917,"guid":"GameObject-0-1-609-0-190917-00000000EF","gameobject":190917,"quest":0,"result":"report_use"}
+current    2  12-06 05:38:43.569  1928  Guide.quest.objective        bot   19    10  {"step":266,"quest":65898,"objective":431697,"objective_type":0,"object":186334,"from":0,"to":1,"required":1}
+current    2  12-06 05:38:55.134  2018  Guide.interact.use           bot   19        {"step":266,"entry":376121,"guid":"GameObject-0-1-2444-0-376121-0000000001","gameobject":376121,"quest":0,"result":"report_use"}
+current    2  12-06 05:38:55.385  2020  Guide.quest.objective        bot   19        {"step":266,"quest":65898,"objective":427653,"objective_type":1,"object":193601,"from":0,"to":1,"required":1}
+current    2  12-06 05:38:55.385  2021  Guide.quest.objectives_done  bot   19        {"step":266,"quest":65898}
+current    2  12-06 05:40:09.316  2520  Guide.quest.turned_in        bot   23        {"step":269,"quest":65898,"quest_level":28,"to":"npc","entry":191154,"xp":3850,"reward_item":0}
+(times PST (America/Los_Angeles; --utc for UTC); files: tools/telemetry/telemetry i1497 files)
+spans: tools/telemetry/telemetry i1497@<file> attempts Vpdkrune --run <run> | tools/telemetry/telemetry i1497@<file> trips Vpdkrune --run <run>
