@@ -6817,6 +6817,28 @@ bool BotQuestMgr::LaterStepDeliversQuest(State const& state, uint32 questId) con
 
 void BotQuestMgr::DoHint(Player* bot, State& state, BotGuideStep const& step)
 {
+    // A `collect` row with no quest of its own (Zygor's `collect <item> |n` ahead of the `use` that turns the item into
+    // the objective item) gathers its item for the quest on the log whose ITEM objective names it (the core's own
+    // Player::GetQuestObjectiveForItem, the rule its quest loot follows): the row hunts the item under that quest while
+    // the objective is open, and is done once it is full.
+    if (step.Action == BotGuideAction::Collect && !step.QuestId && step.ItemId)
+    {
+        if (QuestObjective const* objective = bot->GetQuestObjectiveForItem(step.ItemId, true))
+        {
+            BotGuideStep adopted = step;
+            adopted.QuestId = objective->QuestID;
+            DoHint(bot, state, adopted);
+            return;
+        }
+        if (bot->GetQuestObjectiveForItem(step.ItemId, false))
+        {
+            DiagStep(bot, state, "the quest objective naming the row's item is full");
+            state.EvDoneWhy = "item_objective_full";
+            Advance(bot, state);
+            return;
+        }
+    }
+
     // A zone change through the spellcaster object at the step point (a portal): use it the way a client's click
     // does (GameObject::Use casts its spell on the user); the step ends when the zone condition holds.
     if (step.Action == BotGuideAction::Objective)
