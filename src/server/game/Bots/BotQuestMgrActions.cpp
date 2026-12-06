@@ -1756,11 +1756,20 @@ namespace
             if (!shownMenu || menu.Empty() || !shown.insert(shownMenu).second)
                 break;
 
+            // A row naming the option's index exactly wins over a row whose action 0 matches any option: SmartAI
+            // fires a gossip-select row only for that index, so a quiz's right answer at index 0 is not the wildcard.
             GossipMenuItem const* pick = nullptr;
+            GossipMenuItem const* exact = nullptr;
             for (GossipMenuItem const& item : menu.GetMenuItems())
                 for (auto const& [sender, action] : selects)
                     if (sender == shownMenu && (!action || action == item.OrderIndex))
+                    {
                         pick = &item;
+                        if (action == item.OrderIndex && !exact)
+                            exact = &item;
+                    }
+            if (exact)
+                pick = exact;
             if (!pick && menu.GetMenuItemCount() == 1)
             {
                 GossipMenuItem const& only = menu.GetMenuItems().front();
