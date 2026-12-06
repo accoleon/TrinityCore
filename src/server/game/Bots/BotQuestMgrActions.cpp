@@ -4311,6 +4311,24 @@ bool BotQuestMgr::CreditGameObjectDeliveredObjective(Player* bot, State& state, 
     if (spellCredit && (bot->IsBeingTeleported() || bot->HasUnitState(UNIT_STATE_CASTING)))
         return true;
 
+    if (spellCredit)
+    {
+        // The last use's credit is still on its way (the object's spell makes its user cast the credit spell, which
+        // has a cast time): hold still until it lands or the wait runs out, as DoClick does.
+        if (state.ClickCastStep == state.Step && state.ClickUseWaitStep == state.Step
+            && GetQuestObjectiveTotal(bot, step.QuestId) == state.ClickCastBefore
+            && getMSTimeDiff(state.ClickCastMs, getMSTime()) < BOT_CLICK_CREDIT_WAIT_MS)
+            return true;
+
+        // A cast the use starts is interrupted by movement: the walk that brought the bot into the object's
+        // interaction range stops first, and the use goes out on the next tick from a standstill.
+        if (bot->isMoving())
+        {
+            bot->StopMoving();
+            return true;
+        }
+    }
+
     // A player-cast use spell with a cast time is refused while the user moves (SPELL_FAILED_MOVING): the walk that
     // brought the bot into range stops first, and the use goes out on the next tick from a standstill, as a player's would.
     // The same spell's effect aimed at the object by entry (TARGET_GAMEOBJECT_NEARBY_ENTRY)
