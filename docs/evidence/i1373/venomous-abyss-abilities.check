@@ -258,3 +258,23 @@ log "Ula.tek \(268956\) corpse loot for|Gore Rattle \(259555\) corpse loot for" 
 # No DB errors for the raid, its scripts or the new ids; no crash
 log DBErrors.log "(3004|venomous|Venomous|sszorak|Sszorak|boss_twin_fangs|npc_twin_fangs|257347|257361|257368|264023|nekzali|sentinel|1285681|1290003|1287426|1292036|1284103|1292034|1284110|1299673|1289855|1284251|1284483|1288232|1284487|1288260|261509|263050|260766|261584|262030|264706|268045|270001|270069|259408|261679|260905|1280935|explorer|vashnik|3429|3492|257911|259854|268956|259555|260474|261218|267679|268164|264045|263535|261915|269200|boss_coiled_altar|boss_ulatek|boss_gore_rattle|npc_venomous_abyss_timed_add)" == 0
 log "ASSERTION FAILED|Segmentation|Crash" == 0
+
+# Run 6: areatrigger_create_properties for the raid's spells (migration 2026_12_05_28), and the leftover Journal loot rows
+db world "SELECT COUNT(*) FROM areatrigger_create_properties WHERE IsCustom=0 AND Id IN (42733,43347,44108,42488,42654,42841,41840,41698,41880,42081,42390,37932,38420,45050)" == 14
+db world "SELECT COUNT(*) FROM areatrigger_template_actions WHERE IsCustom=0 AND AreaTriggerId IN (42733,42841,44108,43347,41840,42081,42390)" == 7
+db world "SELECT COUNT(*) FROM areatrigger_create_properties WHERE ScriptName='at_venomous_abyss_ground'" == 11
+db world "SELECT COUNT(*) FROM creature_loot_template WHERE Entry=257911 AND Item IN (268209,268213,275938)" == 3
+db world "SELECT COUNT(*) FROM creature_loot_template WHERE Entry=268956 AND Item IN (271093,271092,275658,279125,279127)" == 5
+db world "SELECT COUNT(*) FROM creature_loot_template WHERE Entry IN (257911,268956) AND Item IN (279131,275937,279500)" == 3
+log "Invalid areatrigger create properties id" == 0
+# Twin Fangs (3421): a player in the line, in the torrent, in the slick takes the effect of the areatrigger
+log "Spawn of Vexhul \(264023\) casts 1293295 Corrosive Spit on [A-Z][a-z]+ - areatrigger 42733, instant effect, [0-9]+ Eternal Venom stack" >= 1
+log "Vexhul \(257361\) casts 1294605 Vile Flood on [A-Z][a-z]+ - areatrigger 42841, aura applied" >= 1
+log "Ithraz \(257368\) casts 1290878 Coiling Ichor on [A-Z][a-z]+ - areatrigger 42488" >= 1
+log "Ithraz \(257368\) casts 1309471 Noxious Slick on [A-Z][a-z]+ - areatrigger 44108, aura applied" >= 1
+# The Lost Explorers (3497): the Bouncy Mushroom
+log "Bouncy Mushroom \(268045\) casts 1299854 Bounce on [A-Z][a-z]+ - areatrigger 43347, aura applied" >= 1
+# The Coiled Altar (3429): an Axegrinder
+log "Axegrinder \(260474\) casts 1285017 Axegrinder on [A-Z][a-z]+ - areatrigger 41840, aura applied" >= 1
+# Normal loot rolls from the Journal list
+log "Zul.jan \(257911\) corpse loot for [A-Za-z]+: 268231" >= 1

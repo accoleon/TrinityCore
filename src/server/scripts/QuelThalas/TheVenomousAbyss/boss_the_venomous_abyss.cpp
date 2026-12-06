@@ -3509,7 +3509,7 @@ constexpr GroundEffect GroundEffects[] =
     // Bouncy Mushroom
     { 43347, DATA_LOST_EXPLORERS, 1299854,     0,       0,       0, false, false, true },
     // Zul'jan: an Axegrinder's spin
-    { 41840, DATA_COILED_ALTAR, 1285017,       0,       0,       0, false, true,  false },
+    { 41840, DATA_COILED_ALTAR, 1285017,       0,       0,       0, false, true,  true },
     // Nek'zali: the Soulcoil Well and the Latent Cultists' spirits
     { 41698, DATA_NEKZALI,            0,       0, 1290390,    1000, false, true,  true },
     { 41880, DATA_NEKZALI,            0,       0, 1290390,    1000, false, true,  true },
