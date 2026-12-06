@@ -1,0 +1,3 @@
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_06_15_world_ohnahran_eternal_slumber.sql'" == 1
+db world "SELECT KillCredit1 FROM creature_template WHERE entry=192225" == 192301
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid=r.guid WHERE c.name='Vpdkrune' AND r.quest=66656" == 1

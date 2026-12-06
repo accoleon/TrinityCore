@@ -1,0 +1,26 @@
+file     run  time                  id  event                        by   att  trip  payload
+current    2  12-06 11:49:26.374  3802  Guide.step.bound             bot   93        {"step":314,"kind":"wait_respawn","action":"use","quest":66656,"entry":192225,"respawn_s":300,"budget_ms":450000}
+current    2  12-06 11:49:31.557  3805  Guide.step.bound             bot   93        {"step":314,"kind":"loop","guide":"Leveling Guides\\Dragonflight (10-70)\\Full Zones (Story + Side Quests)\\Ohn'ahran Plains (Full Zone)","from_step":314,"to...
+current    2  12-06 11:49:35.580  3809  Guide.step.bound             bot   95        {"step":314,"kind":"complete","guide":"Leveling Guides\\Dragonflight (10-70)\\Full Zones (Story + Side Quests)\\Ohn'ahran Plains (Full Zone)","quest":66656,"...
+current    2  12-06 11:49:37.842  3830  Guide.step.bound             bot   96        {"step":313,"kind":"complete","guide":"Leveling Guides\\Dragonflight (10-70)\\Full Zones (Story + Side Quests)\\Ohn'ahran Plains (Full Zone)","quest":66656,"...
+current    2  12-06 11:49:40.355  3852  Guide.quest.objective        bot   97    13  {"step":313,"quest":66656,"objective":430929,"objective_type":0,"object":192223,"from":0,"to":1,"required":1}
+current    2  12-06 11:49:41.109  3859  Guide.step.bound             bot   98        {"step":314,"kind":"wait_respawn","action":"use","quest":66656,"entry":192225,"respawn_s":300,"budget_ms":450000}
+current    2  12-06 11:49:41.360  3860  Guide.quest.objective        bot   98        {"step":314,"quest":66656,"objective":430930,"objective_type":0,"object":192226,"from":0,"to":1,"required":1}
+current    2  12-06 11:49:41.360  3861  Guide.step.bound             bot   98        {"step":314,"kind":"loop","guide":"Leveling Guides\\Dragonflight (10-70)\\Full Zones (Story + Side Quests)\\Ohn'ahran Plains (Full Zone)","from_step":314,"to...
+current    2  12-06 11:49:41.613  3863  Guide.step.bound             bot   99        {"step":313,"kind":"wait_respawn","action":"kill","quest":66656,"entry":192225,"respawn_s":300,"budget_ms":450000}
+current    2  12-06 11:49:42.617  3869  Guide.quest.objective        bot   99        {"step":313,"quest":66656,"objective":430931,"objective_type":0,"object":192225,"from":0,"to":1,"required":1}
+current    2  12-06 11:49:43.871  3875  Guide.quest.objective        bot  100        {"step":314,"quest":66656,"objective":428897,"objective_type":0,"object":192304,"from":0,"to":1,"required":1}
+current    2  12-06 11:49:43.871  3877  Guide.step.bound             bot  100        {"step":314,"kind":"loop","guide":"Leveling Guides\\Dragonflight (10-70)\\Full Zones (Story + Side Quests)\\Ohn'ahran Plains (Full Zone)","from_step":314,"to...
+current    2  12-06 11:49:44.122  3879  Guide.step.bound             bot  101        {"step":313,"kind":"wait_respawn","action":"kill","quest":66656,"entry":192225,"respawn_s":300,"budget_ms":450000}
+current    2  12-06 11:49:44.879  3883  Guide.quest.objective        bot  101        {"step":313,"quest":66656,"objective":428898,"objective_type":0,"object":192303,"from":0,"to":1,"required":1}
+current    2  12-06 11:49:45.887  3890  Guide.step.bound             bot  102        {"step":314,"kind":"wait_respawn","action":"use","quest":66656,"entry":192225,"respawn_s":300,"budget_ms":450000}
+current    2  12-06 11:49:46.139  3891  Guide.quest.objective        bot  102        {"step":314,"quest":66656,"objective":428899,"objective_type":0,"object":192302,"from":0,"to":1,"required":1}
+current    2  12-06 11:49:46.139  3892  Guide.step.bound             bot  102        {"step":314,"kind":"loop","guide":"Leveling Guides\\Dragonflight (10-70)\\Full Zones (Story + Side Quests)\\Ohn'ahran Plains (Full Zone)","from_step":314,"to...
+current    2  12-06 11:49:46.389  3894  Guide.step.bound             bot  103        {"step":313,"kind":"wait_respawn","action":"kill","quest":66656,"entry":192225,"respawn_s":300,"budget_ms":450000}
+current    2  12-06 11:51:10.572  4246  Combat.target.attack         bot  134        {"name":"Dihar the Unyielding","entry":192225,"guid":"Creature-0-1-2444-0-192225-00000003E1","level":70,"level_for_bot":29,"bot_level":29,"bot_hp":100,"objec...
+current    2  12-06 11:51:41.761  4464  Guide.quest.objective        bot  134        {"step":313,"quest":66656,"objective":428900,"objective_type":0,"object":192301,"from":0,"to":1,"required":1}
+current    2  12-06 11:51:41.761  4465  Guide.quest.objectives_done  bot  134        {"step":313,"quest":66656}
+current    2  12-06 11:51:41.761  4466  Guide.step.bound             bot  134        {"step":313,"kind":"complete","guide":"Leveling Guides\\Dragonflight (10-70)\\Full Zones (Story + Side Quests)\\Ohn'ahran Plains (Full Zone)","quest":66656,"...
+current    2  12-06 11:51:58.452  4534  Guide.quest.turned_in        bot  136        {"step":316,"quest":66656,"quest_level":29,"to":"npc","entry":193985,"xp":5000,"reward_item":0}
+(times PST (America/Los_Angeles; --utc for UTC); files: tools/telemetry/telemetry i1502 files)
+spans: tools/telemetry/telemetry i1502@<file> attempts Vpdkrune --run <run> | tools/telemetry/telemetry i1502@<file> trips Vpdkrune --run <run>
