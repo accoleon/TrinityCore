@@ -7045,6 +7045,7 @@ void BotQuestMgr::BuildTargetHints(Player* bot, State& state, BotGuideStep const
             }
     }
     hints.EventActors = ScriptedEventActorEntries(bot, state, step);
+    StepGroupEntries(state, hints.GroupNpcs, hints.GroupKills);
     hints.HoldPosition = (step && step->HasScriptedEvent() && state.EventStep == step->Order && state.EventPhase == 1)
         || bot->GetMotionMaster()->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == FOLLOW_MOTION_TYPE;
 
@@ -7668,6 +7669,32 @@ bool BotQuestMgr::RunTargetLayer(Player* bot, State& state, BotGuideStep const* 
     return false;
 }
 
+void BotQuestMgr::StepGroupEntries(State const& state, std::vector<uint32>& npcs, std::vector<uint32>& kills) const
+{
+    npcs.clear();
+    kills.clear();
+    if (!state.Route || state.Step >= state.Route->Steps.size())
+        return;
+
+    std::vector<BotGuideStep> const& steps = state.Route->Steps;
+    uint32 const order = steps[state.Step].Order;
+    uint32 first = state.Step;
+    uint32 end = state.Step + 1;
+    while (first > 0 && steps[first - 1].Order == order)
+        --first;
+    while (end < steps.size() && steps[end].Order == order)
+        ++end;
+    for (uint32 i = first; i < end; ++i)
+        for (uint32 entry : steps[i].NpcEntries())
+        {
+            if (std::ranges::find(npcs, entry) == npcs.end())
+                npcs.push_back(entry);
+            if ((steps[i].Action == BotGuideAction::Kill || steps[i].Action == BotGuideAction::Mob)
+                && std::ranges::find(kills, entry) == kills.end())
+                kills.push_back(entry);
+        }
+}
+
 bool BotQuestMgr::RetreatFromFight(Player* bot, State& state)
 {
     if (!sConfigMgr->GetBoolDefault("Bot.Retreat.Enabled", true))
@@ -7718,6 +7745,10 @@ bool BotQuestMgr::RetreatFromFight(Player* bot, State& state)
         && !bot->getAttackers().empty() && state.RetreatCount >= uint32(BOT_RETREAT_OBJECTIVE_RETREATS)
         && sBotGuideMgr->ResolveCoordinate(bot, *routeStep, goalX, goalY, goalZ);
     bool goalInCamp = false;
+    std::vector<uint32> groupNpcs;
+    std::vector<uint32> groupKills;
+    StepGroupEntries(state, groupNpcs, groupKills);
+    uint32 eventSummons = 0;
 
     for (Unit* attacker : bot->getAttackers())
     {
@@ -7725,6 +7756,8 @@ bool BotQuestMgr::RetreatFromFight(Player* bot, State& state)
             continue;
 
         ++attackers;
+        if (BotTargetMgr::IsStepEventSummon(attacker, groupNpcs, groupKills))
+            ++eventSummons;
         if (std::ranges::find(killEntries, attacker->GetEntry()) != killEntries.end())
             killTargetOn = true;
         if (hasGoal && !goalInCamp)
@@ -7924,6 +7957,22 @@ bool BotQuestMgr::RetreatFromFight(Player* bot, State& state)
             .Str("attackers_text", attackersText).Emit();
     }
 
+    // A summon of the step's own event on the bot (a wave its quest NPC sent, or the step's kill target summoned) is a
+    // fight the bot started and the event's goal: breaking it off despawns the event and the next try starts it over,
+    // so the projection never breaks it off. The health floor still does.
+    if (eventSummons && !lowHealth)
+    {
+        if (losing && now >= state.RetreatLogMs)
+        {
+            state.RetreatLogMs = now + BOT_RETREAT_HOLD_LOG_MS;
+            BotEvent("Combat", "retreat", "event_held").Bot(bot).Span(state.EvAttemptId, state.Trip.EvTripId)
+                .Int("step", state.Route ? int64(state.Step) : -1).Real("hp", healthPct).Real("floor_pct", healthLine)
+                .Real("ttd_s", timeToDie).Real("ttk_s", timeToKill).UInt("attackers", attackers)
+                .UInt("event_summons", eventSummons).Str("attackers_text", attackersText).Emit();
+        }
+        return false;
+    }
+
     if ((!losing || committed) && !lowHealth)
         return false;
 
@@ -7988,6 +8037,7 @@ bool BotQuestMgr::RetreatFromFight(Player* bot, State& state)
     BotEvent("Combat", "retreat", "start").Bot(bot).Span(state.EvAttemptId, state.Trip.EvTripId)
         .Int("step", state.Route ? int64(state.Step) : -1).Real("hp", healthPct).Real("floor_pct", healthLine)
         .Real("ttd_s", timeToDie).Real("ttk_s", timeToKill).Bool("losing", losing).UInt("attackers", attackers)
+        .UInt("event_summons", eventSummons)
         .Real("distance", distance).UInt("new_hostiles", newHostiles).UInt("retreat_no", state.RetreatCount)
         .Bool("kill_target_on", killTargetOn).Bool("goal_in_camp", goalInCamp).Bool("committed", committed)
         .Str("attackers_text", attackersText).Emit();

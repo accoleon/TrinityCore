@@ -2498,6 +2498,8 @@ private:
     /// and then clears its target so the step re-approaches on its own terms -
     /// the step and the route cursor are never touched, so nothing is lost.
     bool RetreatFromFight(Player* bot, State& state);
+    /// The creatures the cursor's step group (the consecutive rows of its step_order) names, and its kill targets.
+    void StepGroupEntries(State const& state, std::vector<uint32>& npcs, std::vector<uint32>& kills) const;
 
     /// Write the bot's current guide + step to `character_bot_route`. Called immediately when the guide changes (the stored key and step
     /// belong together, so they must never be persisted apart) and throttled
