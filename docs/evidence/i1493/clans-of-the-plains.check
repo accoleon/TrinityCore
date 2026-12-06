@@ -1,0 +1,5 @@
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_06_06_world_ohnahran_clans_of_the_plains.sql'" == 1
+db world "SELECT COUNT(*) FROM creature WHERE guid=99467474 AND id=191283" == 1
+db world "SELECT COUNT(*) FROM gossip_menu_option WHERE GossipOptionID IN (56528,56515,56537,56549,56554)" == 5
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid=r.guid WHERE c.name='Agdem' AND r.quest=66969" == 1
+db "SELECT COUNT(*) FROM bot_stopped s JOIN characters c ON c.guid=s.guid WHERE c.name='Agdem'" == 0
