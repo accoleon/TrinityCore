@@ -1,0 +1,4 @@
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_06_07_world_gossip_select_credit_menus.sql' AND state='RELEASED'" == 1
+db world "SELECT COUNT(*) FROM gossip_menu_option WHERE MenuID=29274" == 4
+db world "SELECT GossipOptionID FROM gossip_menu_option WHERE MenuID=29274 AND OptionID=3" == 56585
+db world "SELECT COUNT(*) FROM creature_template_gossip WHERE CreatureID=194927 AND MenuID=29274" == 1
