@@ -213,8 +213,11 @@ namespace
     constexpr uint32 MAX_CHAIN_WALK = 32;
 
     bool CandidateMatchesBot(BotGuideCandidate const& candidate, uint8 race, uint8 botClass,
-        uint16 level, uint8 faction)
+        uint16 level, uint8 faction, std::string const& source)
     {
+        // A bot is offered only the selection rows of its own guide source.
+        if (candidate.Source != source)
+            return false;
         // 0 in any column means "any"; the faction (1 = Alliance, 2 = Horde) comes
         // from the guide's own steps (`bot_guide_step.faction`), so a Horde bot is
         // never handed an Alliance guide - it would skip every step as a variant.
@@ -309,6 +312,45 @@ void BotGuideMgr::Load()
                 _nextGuide[guide] = next;
         } while (nextResult->NextRow());
     }
+
+    // The source of every guide key. Keys are disjoint across sources, so a route asked for by key alone (a chain
+    // successor, a jump target, a persisted cursor) is loaded from its own source's steps.
+    _guideSource.clear();
+    if (QueryResult sourceResult = CharacterDatabase.Query("SELECT DISTINCT source, guide FROM bot_guide_step"))
+    {
+        std::map<std::string, uint32> perSource;
+        do
+        {
+            Field* f = sourceResult->Fetch();
+            std::string const source = f[0].GetString();
+            std::string const guide = f[1].GetString();
+            if (guide.empty())
+                continue;
+            auto const [itr, added] = _guideSource.emplace(guide, source);
+            if (added)
+                ++perSource[source];
+            else if (itr->second != source)
+                BotEvent("Debug", "startup", "guide_sources").By("framework").Str("problem", "key_in_two_sources").Str("guide", guide)
+                    .Str("kept", itr->second).Str("other", source).Emit();
+        } while (sourceResult->NextRow());
+
+        for (auto const& [source, guides] : perSource)
+            BotEvent("Debug", "startup", "guide_sources").By("framework").Str("source", source).UInt("guides", guides).Emit();
+    }
+
+    // The source a bot is offered at selection.
+    std::string const sourceSetting = sConfigMgr->GetStringDefault("Bot.Questing.GuideSource", "zygor");
+    if (sourceSetting == "rxp")
+        _guideSourceMode = GuideSourceMode::Rxp;
+    else if (sourceSetting == "mixed")
+        _guideSourceMode = GuideSourceMode::Mixed;
+    else
+        _guideSourceMode = GuideSourceMode::Zygor;
+    BotEvent ev("Debug", "startup", "guide_source_mode");
+    ev.By("framework").Str("setting", sourceSetting);
+    if (sourceSetting != "zygor" && sourceSetting != "rxp" && sourceSetting != "mixed")
+        ev.Str("problem", "unknown_setting_zygor_used");
+    ev.Emit();
 
     // The map of every guide, in one aggregate query over `bot_guide_step`. The
     // per-guide step load below also derives it (from the actual steps), but the
@@ -464,7 +506,7 @@ void BotGuideMgr::Load()
 
     // Each guide's own `condition_valid`, a bot_condition id (owner guide) the compiler wrote.
     _guideValid.clear();
-    if (QueryResult validResult = CharacterDatabase.Query("SELECT guide, cond_id FROM bot_guide_valid WHERE source = 'zygor'"))
+    if (QueryResult validResult = CharacterDatabase.Query("SELECT guide, cond_id FROM bot_guide_valid"))
     {
         do
         {
@@ -890,7 +932,7 @@ void BotGuideMgr::LoadStepDefects()
     // The dead share per guide. A quest is dead when any of its steps in the guide has an accepted row.
     _guideDeadShare.clear();
     if (QueryResult result = CharacterDatabase.Query(
-        "SELECT guide, quest_id, id FROM bot_guide_step WHERE source = 'zygor' AND quest_id > 0 AND bound = 0"))
+        "SELECT guide, quest_id, id FROM bot_guide_step WHERE quest_id > 0 AND bound = 0"))
     {
         std::unordered_map<std::string, std::unordered_map<uint32, bool>> quests;
         do
@@ -1337,9 +1379,9 @@ BotGuideRoute const* BotGuideMgr::LoadRoute(std::string const& source, std::stri
     if (key.empty())
         return nullptr;
 
-    // One route per (key, faction): both factions' copies of a zone can share a
+    // One route per (source, key, faction): both factions' copies of a zone can share a
     // key, and each copy carries its own step order (see `FactionOf`).
-    std::string const cacheKey = Trinity::StringFormat("{}\x1f{}", key, faction);
+    std::string const cacheKey = Trinity::StringFormat("{}\x1f{}\x1f{}", source, key, faction);
 
     // First loads arrive from several map-update threads at boot.
     std::lock_guard<std::recursive_mutex> lock(_cacheMutex);
@@ -1377,7 +1419,7 @@ BotGuideRoute const* BotGuideMgr::GetNextRouteRaw(std::string const& currentKey,
     if (itr == _nextGuide.end() || itr->second.empty())
         return nullptr;
 
-    return LoadRoute("zygor", itr->second, faction);
+    return LoadRouteByKey(itr->second, faction);
 }
 
 BotGuideRoute const* BotGuideMgr::GetNextRoute(Player* bot, std::string const& currentKey,
@@ -1389,10 +1431,22 @@ BotGuideRoute const* BotGuideMgr::GetNextRoute(Player* bot, std::string const& c
         if (BotGuideRoute const* chromie = SelectChromieTimeChoice(bot, exclude, "next"))
             return chromie;
 
-    BotGuideRoute const* next = jumpTarget ? LoadRoute("zygor", *jumpTarget, FactionOf(bot))
+    BotGuideRoute const* next = jumpTarget ? LoadRouteByKey(*jumpTarget, FactionOf(bot))
         : GetNextRouteRaw(currentKey, FactionOf(bot));
     if (!next || !bot)
         return next;
+
+    // A successor of another source than the bot's (a route resumed from before `Bot.Questing.GuideSource` changed)
+    // is not followed: the bot reselects among its own source's guides.
+    if (next->Source != BotGuideSource(bot))
+    {
+        BotEvent("Guide", "selection", "refused").Bot(bot).Str("guide", next->Key).Str("reason", "chain_successor_other_source")
+            .Str("source", next->Source).Str("bot_source", BotGuideSource(bot)).UInt("level", bot->GetLevel()).Emit();
+        if (BotGuideRoute const* own = SelectRoute(bot, exclude))
+            if (own->Key != currentKey)
+                return own;
+        return nullptr;
+    }
 
     // With `Bot.ChromieTime.Expansion` off a bot picks no timeline, so a starter's `next` into the Chromie Time guide
     // is not walked into: the bot reselects.
@@ -1519,7 +1573,26 @@ BotGuideRoute const* BotGuideMgr::GetNextRoute(Player* bot, std::string const& c
 
 BotGuideRoute const* BotGuideMgr::GetRouteByKey(std::string const& key, uint8 faction)
 {
-    return LoadRoute("zygor", key, faction);
+    return LoadRouteByKey(key, faction);
+}
+
+std::string const& BotGuideMgr::GuideSourceOf(std::string const& key) const
+{
+    static std::string const zygor = "zygor";
+    auto const itr = _guideSource.find(key);
+    return itr == _guideSource.end() ? zygor : itr->second;
+}
+
+std::string const& BotGuideMgr::BotGuideSource(Player const* bot) const
+{
+    static std::string const zygor = "zygor";
+    static std::string const rxp = "rxp";
+    switch (_guideSourceMode)
+    {
+        case GuideSourceMode::Rxp: return rxp;
+        case GuideSourceMode::Mixed: return bot && (bot->GetGUID().GetCounter() & 1) ? rxp : zygor;
+        default: return zygor;
+    }
 }
 
 BotGuideStep const* BotGuideMgr::FindStepById(uint32 stepId, Player* bot)
@@ -1556,6 +1629,11 @@ uint8 BotGuideMgr::FactionOf(Player const* bot)
 BotGuideRoute const* BotGuideMgr::SelectChromieTimeChoice(Player* bot, std::vector<std::string> const* exclude, char const* from)
 {
     if (!bot)
+        return nullptr;
+
+    // Zygor's Chromie Time guide is the zygor bots' timeline choice; a RestedXP guide carries its own Chromie step
+    // (a `chromie_policy` row on its Chromie talk step).
+    if (BotGuideSource(bot) != "zygor")
         return nullptr;
 
     int32 const policy = sBotMgr->GetChromieTimePolicyExpansion();
@@ -1630,9 +1708,10 @@ BotGuideRoute const* BotGuideMgr::SelectExitlessMapClassGuide(Player* bot, std::
     uint16 const level = bot->GetLevel();
     uint32 const mapId = bot->GetMapId();
     uint8 const faction = FactionOf(bot);
+    std::string const& source = BotGuideSource(bot);
     for (BotGuideCandidate const& candidate : _guideCandidates)
     {
-        if (candidate.Kind != BotGuideKind::Zone)
+        if (candidate.Kind != BotGuideKind::Zone || candidate.Source != source)
             continue;
         if ((candidate.Race && candidate.Race != race) || (candidate.Faction && candidate.Faction != faction))
             continue;
@@ -1803,6 +1882,7 @@ BotGuideRoute const* BotGuideMgr::SelectRouteInternal(Player* bot, BotGuideKind 
     uint32 const mapId = bot->GetMapId();
     int32 const transportMap = bot->GetTransport() ? bot->GetTransport()->GetMapIdForSpawning() : -1;
     uint8 const faction = FactionOf(bot);
+    std::string const& source = BotGuideSource(bot);
 
     std::set<uint32> refusedMaps;
     {
@@ -1837,7 +1917,7 @@ BotGuideRoute const* BotGuideMgr::SelectRouteInternal(Player* bot, BotGuideKind 
     {
         for (BotGuideCandidate const& candidate : _guideCandidates)
         {
-            if (!CandidateMatchesBot(candidate, race, botClass, level, faction))
+            if (!CandidateMatchesBot(candidate, race, botClass, level, faction, source))
                 continue;
 
             // Guides the caller has already finished (route-end re-selection).
@@ -1988,7 +2068,7 @@ BotGuideRoute const* BotGuideMgr::SelectRouteInternal(Player* bot, BotGuideKind 
     uint32 walked = 0;
     for (BotGuideCandidate const& candidate : _guideCandidates)
     {
-        if (!CandidateMatchesBot(candidate, race, botClass, level, faction))
+        if (!CandidateMatchesBot(candidate, race, botClass, level, faction, source))
             continue;
         if (++walked > MAX_CHAIN_CANDIDATES)
             break;
@@ -2079,7 +2159,7 @@ BotGuideRoute const* BotGuideMgr::FindChainedRouteOnMap(Player* bot, std::string
             continue;
         }
 
-        BotGuideRoute const* route = LoadRoute("zygor", current, faction);
+        BotGuideRoute const* route = LoadRouteByKey(current, faction);
         if (!route)
             continue;
 

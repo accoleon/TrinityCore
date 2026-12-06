@@ -2117,6 +2117,7 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
                     : sBotGuideMgr->GetJumpRouteRaw(jumpGuide, sBotGuideMgr->FactionOf(bot)))
             {
                 if (!refusedKey(offMap) && !(offMap->Key == BotGuideMgr::CHROMIE_TIME_GUIDE_KEY && !sBotMgr->GetChromieTimePolicyExpansion())
+                    && offMap->Source == sBotGuideMgr->BotGuideSource(bot)
                     && offMap->StartMapId != BotGuideRoute::MAP_UNKNOWN && offMap->StartMapId != bot->GetMapId()
                     && RouterReachesRouteMap(bot, offMap, 0, offMap->StartMapId)
                     && std::find(deadly.begin(), deadly.end(), offMap->Key) == deadly.end()
@@ -4307,6 +4308,7 @@ void BotQuestMgr::StampRouteEntry(Player* bot, State& state)
     h.Race = uint8(bot->GetRace());
     h.Class = uint8(bot->GetClass());
     h.RouteKey = state.Route->Key;
+    h.Source = state.Route->Source;
     h.MapId = state.Route->MapId == BotGuideRoute::MAP_UNKNOWN ? 0 : state.Route->MapId;
     h.TotalSteps = uint32(state.Route->Steps.size());
     h.EnteredUnix = time(nullptr);
@@ -4393,6 +4395,7 @@ void BotQuestMgr::WriteRouteExit(ObjectGuid guid, State& state, char const* reas
     else
         stmt->setString(i++, successorKey);
     stmt->setUInt32(i++, state.RouteTransitions);
+    stmt->setString(i++, h.Source);
     CharacterDatabase.Execute(stmt);
 
     // The row just written joins this bot's death memory, so a route it
@@ -5156,7 +5159,7 @@ BotQuestMgr::HuntRotation BotQuestMgr::RotateHuntPoints(Player* bot, State& stat
             if (std::vector<BotGuideHuntPoint> const* points = sBotGuideMgr->GetHuntPoints(state.Route->Steps[row].StepId))
                 for (BotGuideHuntPoint const& point : *points)
                     if (point.MapId == mapId)
-                        add(point.X, point.Y, point.Z, point.HasZ, point.Spawns ? "spawns" : "zygor");
+                        add(point.X, point.Y, point.Z, point.HasZ, point.Spawns ? "spawns" : state.Route->Source.c_str());
         state.HuntEmpty.assign(state.HuntSpots.size(), false);
 
         // The hunt starts at the point nearest the bot (the row's own point when it stands there).
