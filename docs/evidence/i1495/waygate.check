@@ -1,0 +1,5 @@
+db world "select count(*) from gameobject where id=377037" == 9
+db "select data from character_queststatus_objectives where guid=15 and quest=65891 and objective=0" >= 5
+db "select count(*) from character_queststatus where guid=15 and quest=65891 and status=1" == 1
+db "select ifnull(max(data),0) from character_queststatus_objectives where guid=15 and quest=65893" > 0
+log Bots.log "bot_stopped" == 0
