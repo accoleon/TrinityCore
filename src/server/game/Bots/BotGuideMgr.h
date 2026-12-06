@@ -105,6 +105,7 @@ enum class BotGuideCondKind : uint8
     Phase, SpellKnown, GameEvent, UiMap, PlayerCondition, WorldStateExpression,
     Always, Money, WmoArea,   // the compiler's `always`, `money` (copper) and `wmo_area` (WMOAreaTable id, compared by name)
     HeroicDung,               // Zygor's heroic_dung() - the bot's dungeon map is on a heroic difficulty
+    ChromiePolicy,            // the UIChromieTimeExpansionInfo id Bot.ChromieTime.Expansion resolves to (0 = off: false)
     Count_
 };
 
@@ -367,7 +368,7 @@ struct BotGuideStepJump
 /// referenced `bot_guide_step` guide.
 struct BotGuideRoute
 {
-    std::string Source;      // "zygor"
+    std::string Source;      // bot_guide_step.source: "zygor" | "rxp"
     std::string Key;         // guide key, e.g. "Leveling Guides\\Starter Guides\\Human Starter"
     uint8 Race = 0;          // 0 = any
     uint8 Class = 0;         // 0 = any
@@ -478,7 +479,7 @@ enum class BotGuideKind : uint8
 
 struct BotGuideCandidate
 {
-    std::string Source;      // "zygor"
+    std::string Source;      // bot_guide_map.source: "zygor" | "rxp"
     std::string Key;         // guide key, e.g. "Leveling Guides\\Classic (1-70)\\..."
     uint8 Race = 0;          // 0 = any
     uint8 Class = 0;         // 0 = any
@@ -492,7 +493,8 @@ struct BotGuideCandidate
 /// live server: which guide a bot should follow, where its zone coordinates are
 /// in the world, and which creature gives/ends a quest.
 ///
-/// Only Zygor guide data is consumed. The compiled steps live in
+/// The compiled guides of every source (Zygor, RestedXP) are consumed; a bot is offered the selection rows of its
+/// own source (`BotGuideSource`), and a route loaded by key takes the key's source. The compiled steps live in
 /// `characters.bot_guide_step` (imported locally by
 /// `tools/guide-compiler/import-routes.sh`); the committed, hand-maintained
 /// race -> guide mapping lives in `characters.bot_guide_map`.
@@ -746,7 +748,15 @@ public:
     /// successor or its steps are not imported.
     BotGuideRoute const* GetNextRouteRaw(std::string const& currentKey, uint8 faction = 0);
     /// The raw route a jump names (\a key), without GetNextRoute's checks; nullptr when not imported.
-    BotGuideRoute const* GetJumpRouteRaw(std::string const& key, uint8 faction) { return LoadRoute("zygor", key, faction); }
+    BotGuideRoute const* GetJumpRouteRaw(std::string const& key, uint8 faction) { return LoadRouteByKey(key, faction); }
+
+    /// The guide source (`bot_guide_step.source`) of \a key: guide keys are disjoint across sources, so the key
+    /// alone names it. "zygor" for a key no imported step carries.
+    std::string const& GuideSourceOf(std::string const& key) const;
+
+    /// The guide source \a bot is offered at selection (`Bot.Questing.GuideSource`, read at `Load`): "zygor" or
+    /// "rxp"; `mixed` gives an even low guid "zygor" and an odd one "rxp", so a bot keeps its source across logins.
+    std::string const& BotGuideSource(Player const* bot) const;
 
     /// 1 = Alliance, 2 = Horde, 0 = no bot (no faction filter). The compiled
     /// guides of one key often carry *both* factions' copies of the same zone -
@@ -880,6 +890,8 @@ private:
     /// cache is per (key, faction), because the same key can hold both factions'
     /// copies of a zone (see `FactionOf`).
     BotGuideRoute const* LoadRoute(std::string const& source, std::string const& key, uint8 faction = 0);
+    /// LoadRoute with the source resolved from the key (`GuideSourceOf`).
+    BotGuideRoute const* LoadRouteByKey(std::string const& key, uint8 faction = 0) { return LoadRoute(GuideSourceOf(key), key, faction); }
 
     /// In the loader's order (`priority DESC, id ASC`): the most advanced band
     /// first, the hand-authored race starter guides first of all; inside a band a
@@ -903,11 +915,16 @@ private:
     // std::deque so pointers handed to BotQuestMgr stay valid when a chained
     // guide is appended at runtime.
     std::deque<BotGuideRoute> _routes;
-    /// guide key + faction -> index into _routes (one route per (key, faction):
+    /// source + guide key + faction -> index into _routes (one route per (source, key, faction):
     /// the same key can carry both factions' copies of a zone).
     std::map<std::string, std::size_t> _routeIndex;
     /// guide key -> Zygor `next` guide key.
     std::map<std::string, std::string> _nextGuide;
+    /// guide key -> its source (`SELECT DISTINCT source, guide FROM bot_guide_step`), loaded once by `Load`.
+    std::unordered_map<std::string, std::string> _guideSource;
+    /// `Bot.Questing.GuideSource`: zygor, rxp or mixed (by low guid parity).
+    enum class GuideSourceMode : uint8 { Zygor, Rxp, Mixed };
+    GuideSourceMode _guideSourceMode = GuideSourceMode::Zygor;
     /// Chain member key -> index into `_chainMembers` (its component), and each component's member keys.
     std::map<std::string, uint32> _chainComponent;
     std::vector<std::vector<std::string>> _chainMembers;

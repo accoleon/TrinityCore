@@ -959,6 +959,7 @@ private:
             uint8 Race = 0;
             uint8 Class = 0;
             std::string RouteKey;
+            std::string Source;         // the route's guide source (bot_guide_step.source)
             uint32 MapId = 0;
             uint32 TotalSteps = 0;
             time_t EnteredUnix = 0;

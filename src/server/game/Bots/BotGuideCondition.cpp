@@ -18,6 +18,7 @@
 
 #include "BotEventLog.h"
 #include "BotGuideCondition.h"
+#include "BotMgr.h"
 #include "AchievementMgr.h"
 #include "ConditionMgr.h"
 #include "DatabaseEnv.h"
@@ -64,7 +65,7 @@ namespace
         { "player_condition", BotGuideCondKind::PlayerCondition },
         { "world_state_expression", BotGuideCondKind::WorldStateExpression },
         { "always", BotGuideCondKind::Always }, { "money", BotGuideCondKind::Money }, { "wmo_area", BotGuideCondKind::WmoArea },
-        { "heroic_dung", BotGuideCondKind::HeroicDung },
+        { "heroic_dung", BotGuideCondKind::HeroicDung }, { "chromie_policy", BotGuideCondKind::ChromiePolicy },
     };
 
     constexpr size_t KindCount = size_t(BotGuideCondKind::Count_);
@@ -261,6 +262,15 @@ namespace
                 Map const* map = bot->GetMap();
                 if (!map || !map->IsDungeon()) return BotCondValue::Unknown;
                 return B(map->IsHeroic());
+            }
+            // The timeline Bot.ChromieTime.Expansion resolves to is the row's UIChromieTimeExpansionInfo id (arg1, else
+            // arg2); off is false.
+            case K::ChromiePolicy:
+            {
+                if (!c.HasArg1 && !c.HasArg2) return BotCondValue::Unknown;
+                int32 const want = c.HasArg1 ? c.Arg1 : c.Arg2;
+                int32 const policy = sBotMgr->GetChromieTimePolicyExpansion();
+                return B(policy != 0 && policy == want);
             }
             case K::Unparsed:
             case K::Unknown:
