@@ -9,3 +9,7 @@ db "SELECT COUNT(*) FROM bot_route_history WHERE guid IN (96,98) AND source <> '
 db "SELECT COUNT(DISTINCT guid) FROM bot_route_history WHERE guid IN (95,97) AND source = 'rxp' AND route_key = 'RestedXP Midnight\\\\ab) Northshire Valley 2' AND exit_reason = 'next_chain' AND successor_key = 'RestedXP Midnight\\\\ac) Elwynn Forest 1 2'" == 2
 db "SELECT COUNT(*) FROM bot_route_history WHERE guid = 96 AND route_key = 'Leveling Guides\\\\Starter Guides\\\\Human Starter' AND source = 'zygor'" >= 1
 db "SELECT COUNT(*) FROM character_bot_route WHERE guid IN (95,97) AND guide_key LIKE 'RestedXP Midnight%'" == 2
+# Relog resume: the logout row of Rxwarb, then the same guide continued to next_chain (one selection, no re-selection).
+db "SELECT COUNT(*) FROM bot_route_history WHERE guid = 95 AND exit_reason = 'logout' AND route_key = 'RestedXP Midnight\\\\ab) Northshire Valley 2'" == 1
+# Both rxp bots are on the chained guide.
+db "SELECT COUNT(*) FROM character_bot_route WHERE guid IN (95,97) AND guide_key = 'RestedXP Midnight\\\\ac) Elwynn Forest 1 2'" == 2
