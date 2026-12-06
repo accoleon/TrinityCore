@@ -1,0 +1,5 @@
+# Rxpwar (guid 91, odd: rxp under Bot.Questing.GuideSource = mixed), Zygwar (guid 92, even: zygor)
+db "SELECT COUNT(*) FROM bot_route_history WHERE guid = 91 AND source = 'rxp' AND route_key = 'RestedXP Speed Leveling\\\\ab) Northshire Valley' AND exit_reason = 'next_chain' AND successor_key = 'RestedXP Speed Leveling\\\\ac) Elwynn Forest 1'" >= 1
+db "SELECT COUNT(*) FROM bot_route_history WHERE guid = 91 AND source <> 'rxp'" == 0
+db "SELECT COUNT(*) FROM bot_route_history WHERE guid = 92 AND source <> 'zygor'" == 0
+db "SELECT COUNT(*) FROM updates WHERE name = '2026_12_05_01_characters_bot_route_history_source.sql'" == 1
