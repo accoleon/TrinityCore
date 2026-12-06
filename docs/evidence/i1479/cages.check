@@ -1,0 +1,4 @@
+db world "select count(*) from gameobject where id in (376278,376475) and map=2444" == 2
+db world "select count(*) from gameobject where id=376173 and map=2444" == 5
+db "select count(*) from character_queststatus_rewarded where quest in (65953,65954,65955)" == 3
+log Bots.log "bot_stopped" == 0
