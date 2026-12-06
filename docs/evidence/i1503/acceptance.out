@@ -1,0 +1,6 @@
+PASS  1  db  1 == 1  SELECT COUNT(*) FROM updates WHERE name='2026_12_06_16_world
+PASS  2  db  50 == 50  SELECT COUNT(*) FROM areatrigger WHERE SpawnId BETWEEN 99450
+PASS  3  db  1 == 1  SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN c
+PASS  4  db  1 == 1  SELECT COUNT(*) FROM character_queststatus_objectives o JOIN
+PASS  5  db  1 == 1  SELECT COUNT(*) FROM character_queststatus_objectives o JOIN
+check: 5 passed, 0 failed
