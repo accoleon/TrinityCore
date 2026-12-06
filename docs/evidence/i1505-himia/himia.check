@@ -3,4 +3,5 @@ db world "SELECT COUNT(*) FROM creature WHERE guid IN (99032084, 99008509)" == 0
 db world "SELECT COUNT(*) FROM gossip_menu_option WHERE MenuID=91505 AND GossipOptionID=56476" == 1
 db world "SELECT COUNT(*) FROM creature_text WHERE CreatureID=190950" == 3
 db world "SELECT COUNT(*) FROM smart_scripts WHERE entryorguid=190950 AND source_type=0" == 31
+db "SELECT primarySpecialization FROM characters WHERE guid=91" == 70
 db "SELECT COUNT(*) FROM character_queststatus_rewarded WHERE guid=91 AND quest=70374" >= 1
