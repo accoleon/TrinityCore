@@ -1,0 +1,2 @@
+# Holy paladin Amelia (guid 2, level 28) staged at Ohn'ahran Plains step 151 (index 289): Return to Mender 66652 turned in
+db "SELECT COUNT(*) FROM character_queststatus_rewarded WHERE guid=2 AND quest=66652" == 1
