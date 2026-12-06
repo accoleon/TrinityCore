@@ -260,7 +260,7 @@ log DBErrors.log "(3004|venomous|Venomous|sszorak|Sszorak|boss_twin_fangs|npc_tw
 log "ASSERTION FAILED|Segmentation|Crash" == 0
 
 # Run 6: areatrigger_create_properties for the raid's spells (migration 2026_12_05_28), and the leftover Journal loot rows
-db world "SELECT COUNT(*) FROM areatrigger_create_properties WHERE IsCustom=0 AND Id IN (42733,43347,44108,42488,42654,42841,41840,41698,41880,42081,42390,37932,38420,45050)" == 14
+db world "SELECT COUNT(*) FROM areatrigger_create_properties WHERE IsCustom=0 AND Id IN (42733,43347,44108,42488,42654,42841,41840,41698,41880,42081,42390)" == 11
 db world "SELECT COUNT(*) FROM areatrigger_template_actions WHERE IsCustom=0 AND AreaTriggerId IN (42733,42841,44108,43347,41840,42081,42390)" == 7
 db world "SELECT COUNT(*) FROM areatrigger_create_properties WHERE ScriptName='at_venomous_abyss_ground'" == 11
 db world "SELECT COUNT(*) FROM creature_loot_template WHERE Entry=257911 AND Item IN (268209,268213,275938)" == 3

@@ -5,10 +5,10 @@
 -- at_venomous_abyss_ground removes when the encounter stops. Template action: ActionType 0 casts the spell on a unit that enters (removed on
 -- leaving), TargetType 2 = enemies of the caster, 0 = any unit. Part B (creature_loot_template) follows at the end.
 
-DELETE FROM `areatrigger_template_actions` WHERE `IsCustom`=0 AND `AreaTriggerId` IN (42733,42841,42488,42654,44108,43347,41840,41698,41880,42081,42390,42053,42263,42265,42266,42267,42634,43963,43094,44301,44250,44310,43934,43010,43023,41459,41818,41870,42083,42396,41908,42183,42099,43492,41953,42089,44182,43381,43203,43204,43207,43664,43863,44109,44028,44328,37932,38420,45050);
-DELETE FROM `areatrigger_create_properties_polygon_vertex` WHERE `IsCustom`=0 AND `AreaTriggerCreatePropertiesId` IN (42733,42841,42488,42654,44108,43347,41840,41698,41880,42081,42390,42053,42263,42265,42266,42267,42634,43963,43094,44301,44250,44310,43934,43010,43023,41459,41818,41870,42083,42396,41908,42183,42099,43492,41953,42089,44182,43381,43203,43204,43207,43664,43863,44109,44028,44328,37932,38420,45050);
-DELETE FROM `areatrigger_create_properties` WHERE `IsCustom`=0 AND `Id` IN (42733,42841,42488,42654,44108,43347,41840,41698,41880,42081,42390,42053,42263,42265,42266,42267,42634,43963,43094,44301,44250,44310,43934,43010,43023,41459,41818,41870,42083,42396,41908,42183,42099,43492,41953,42089,44182,43381,43203,43204,43207,43664,43863,44109,44028,44328,37932,38420,45050);
-DELETE FROM `areatrigger_template` WHERE `IsCustom`=0 AND `Id` IN (42733,42841,42488,42654,44108,43347,41840,41698,41880,42081,42390,42053,42263,42265,42266,42267,42634,43963,43094,44301,44250,44310,43934,43010,43023,41459,41818,41870,42083,42396,41908,42183,42099,43492,41953,42089,44182,43381,43203,43204,43207,43664,43863,44109,44028,44328,37932,38420,45050);
+DELETE FROM `areatrigger_template_actions` WHERE `IsCustom`=0 AND `AreaTriggerId` IN (42733,42841,42488,42654,44108,43347,41840,41698,41880,42081,42390,42053,42263,42265,42266,42267,42634,43963,43094,44301,44250,44310,43934,43010,43023);
+DELETE FROM `areatrigger_create_properties_polygon_vertex` WHERE `IsCustom`=0 AND `AreaTriggerCreatePropertiesId` IN (42733,42841,42488,42654,44108,43347,41840,41698,41880,42081,42390,42053,42263,42265,42266,42267,42634,43963,43094,44301,44250,44310,43934,43010,43023);
+DELETE FROM `areatrigger_create_properties` WHERE `IsCustom`=0 AND `Id` IN (42733,42841,42488,42654,44108,43347,41840,41698,41880,42081,42390,42053,42263,42265,42266,42267,42634,43963,43094,44301,44250,44310,43934,43010,43023);
+DELETE FROM `areatrigger_template` WHERE `IsCustom`=0 AND `Id` IN (42733,42841,42488,42654,44108,43347,41840,41698,41880,42081,42390,42053,42263,42265,42266,42267,42634,43963,43094,44301,44250,44310,43934,43010,43023);
 INSERT INTO `areatrigger_template` (`Id`,`IsCustom`,`Flags`,`ActionSetId`,`ActionSetFlags`,`VerifiedBuild`) VALUES
 (42733,0,0,0,0,0),
 (42841,0,0,0,0,0),
@@ -34,31 +34,7 @@ INSERT INTO `areatrigger_template` (`Id`,`IsCustom`,`Flags`,`ActionSetId`,`Actio
 (44310,0,0,0,0,0),
 (43934,0,0,0,0,0),
 (43010,0,0,0,0,0),
-(43023,0,0,0,0,0),
-(41459,0,0,0,0,0),
-(41818,0,0,0,0,0),
-(41870,0,0,0,0,0),
-(42083,0,0,0,0,0),
-(42396,0,0,0,0,0),
-(41908,0,0,0,0,0),
-(42183,0,0,0,0,0),
-(42099,0,0,0,0,0),
-(43492,0,0,0,0,0),
-(41953,0,0,0,0,0),
-(42089,0,0,0,0,0),
-(44182,0,0,0,0,0),
-(43381,0,0,0,0,0),
-(43203,0,0,0,0,0),
-(43204,0,0,0,0,0),
-(43207,0,0,0,0,0),
-(43664,0,0,0,0,0),
-(43863,0,0,0,0,0),
-(44109,0,0,0,0,0),
-(44028,0,0,0,0,0),
-(44328,0,0,0,0,0),
-(37932,0,0,0,0,0),
-(38420,0,0,0,0,0),
-(45050,0,0,0,0,0);
+(43023,0,0,0,0,0);
 
 INSERT INTO `areatrigger_create_properties` (`Id`,`IsCustom`,`AreaTriggerId`,`IsAreatriggerCustom`,`Flags`,`MoveCurveId`,`ScaleCurveId`,`MorphCurveId`,`FacingCurveId`,`AnimId`,`AnimKitId`,`DecalPropertiesId`,`SpellForVisuals`,`MaxSummons`,`MaxUnits`,`PositionalSoundKitId`,`TimeToTargetScale`,`Speed`,`SpeedIsTime`,`Shape`,`ShapeData0`,`ShapeData1`,`ShapeData2`,`ShapeData3`,`ShapeData4`,`ShapeData5`,`ShapeData6`,`ShapeData7`,`Roll`,`Pitch`,`Yaw`,`TargetRoll`,`TargetPitch`,`TargetYaw`,`ScriptName`,`VerifiedBuild`) VALUES
 (42733,0,42733,0,0,0,0,0,0,-1,0,0,NULL,NULL,NULL,0,0,1,0,3,8,8,0,0,0,0,0,0,0,0,0,NULL,NULL,NULL,'at_venomous_abyss_ground',0), -- Corrosive Spit 1291478 (2 s) / 1293292 (0.5 s): line 6 yd wide (the 3 yd either side of the bearing the Spawn of Vexhul script used), 60 yd long
@@ -85,31 +61,7 @@ INSERT INTO `areatrigger_create_properties` (`Id`,`IsCustom`,`AreaTriggerId`,`Is
 (44310,0,44310,0,0,0,0,0,0,-1,0,0,NULL,NULL,NULL,0,0,1,0,0,8,8,0,0,0,0,0,0,0,0,0,NULL,NULL,NULL,'',0), -- Mutagenic Venom 1310498 (aura on a player, 5 s): 8 yd: radius of the damage 1309759 (effect 0 radius 8.0)
 (43934,0,43934,0,0,0,0,0,0,-1,0,0,NULL,NULL,NULL,0,0,1,0,0,10,10,0,0,0,0,0,0,0,0,0,NULL,NULL,NULL,'',0), -- Hungering Pyre 1306666 (aura, 7.5 s): 10 yd: radius of the pyre damage 1289855 (effect 0 radius 10.0)
 (43010,0,43010,0,0,0,0,0,0,-1,0,0,NULL,NULL,NULL,0,0,1,0,0,10,10,0,0,0,0,0,0,0,0,0,NULL,NULL,NULL,'',0), -- Frostfire Volley 1295893 (60 s): 10 yd: radius of the volley impact (effect 1 radius 10.0)
-(43023,0,43023,0,0,0,0,0,0,-1,0,0,NULL,NULL,NULL,0,0,1,0,0,10,10,0,0,0,0,0,0,0,0,0,NULL,NULL,NULL,'',0), -- Frostfire Volley 1295985: same as 43010
-(41459,0,41459,0,0,0,0,0,0,-1,0,0,NULL,NULL,NULL,0,0,1,0,0,5,5,0,0,0,0,0,0,0,0,0,NULL,NULL,NULL,'',0), -- Coalesced Venom 1282403: no radius or effect source; 5 yd placeholder, no action
-(41818,0,41818,0,0,0,0,0,0,-1,0,0,NULL,NULL,NULL,0,0,1,0,0,5,5,0,0,0,0,0,0,0,0,0,NULL,NULL,NULL,'',0), -- Helical Toxins 1284590: no radius or effect source; 5 yd placeholder, no action
-(41870,0,41870,0,0,0,0,0,0,-1,0,0,NULL,NULL,NULL,0,0,1,0,0,5,5,0,0,0,0,0,0,0,0,0,NULL,NULL,NULL,'',0), -- Turbulent Gusts 1285447: no radius or effect source; 5 yd placeholder, no action
-(42083,0,42083,0,0,0,0,0,0,-1,0,0,NULL,NULL,NULL,0,0,1,0,0,5,5,0,0,0,0,0,0,0,0,0,NULL,NULL,NULL,'',0), -- Viscous Cyst 1287008: no radius or effect source; 5 yd placeholder, no action
-(42396,0,42396,0,0,0,0,0,0,-1,0,0,NULL,NULL,NULL,0,0,1,0,0,5,5,0,0,0,0,0,0,0,0,0,NULL,NULL,NULL,'',0), -- Caustic Globule 1289993 (10 s): no radius or effect source; 5 yd placeholder, no action
-(41908,0,41908,0,0,0,0,0,0,-1,0,0,NULL,NULL,NULL,0,0,1,0,0,5,5,0,0,0,0,0,0,0,0,0,NULL,NULL,NULL,'',0), -- Howling Maelstrom 1285828 (30 s): no radius or effect source; 5 yd placeholder, no action
-(42183,0,42183,0,0,0,0,0,0,-1,0,0,NULL,NULL,NULL,0,0,1,0,0,5,5,0,0,0,0,0,0,0,0,0,NULL,NULL,NULL,'',0), -- Howling Maelstrom 1285828 Normal row (30 s): no radius or effect source; 5 yd placeholder, no action
-(42099,0,42099,0,0,0,0,0,0,-1,0,0,NULL,NULL,NULL,0,0,1,0,0,5,5,0,0,0,0,0,0,0,0,0,NULL,NULL,NULL,'',0), -- Howling Maelstrom 1287302 (25 s): no radius or effect source; 5 yd placeholder, no action
-(43492,0,43492,0,0,0,0,0,0,-1,0,0,NULL,NULL,NULL,0,0,1,0,0,5,5,0,0,0,0,0,0,0,0,0,NULL,NULL,NULL,'',0), -- Howling Maelstrom 1301549 (30 s): no radius or effect source; 5 yd placeholder, no action
-(41953,0,41953,0,0,0,0,0,0,-1,0,0,NULL,NULL,NULL,0,0,1,0,0,5,5,0,0,0,0,0,0,0,0,0,NULL,NULL,NULL,'',0), -- Howling Maelstrom 1286215: no radius or effect source; 5 yd placeholder, no action
-(42089,0,42089,0,0,0,0,0,0,-1,0,0,NULL,NULL,NULL,0,0,1,0,0,5,5,0,0,0,0,0,0,0,0,0,NULL,NULL,NULL,'',0), -- Howling Maelstrom 1287225: no radius or effect source; 5 yd placeholder, no action
-(44182,0,44182,0,0,0,0,0,0,-1,0,0,NULL,NULL,NULL,0,0,1,0,0,5,5,0,0,0,0,0,0,0,0,0,NULL,NULL,NULL,'',0), -- Howling Maelstrom 1309058: no radius or effect source; 5 yd placeholder, no action
-(43381,0,43381,0,0,0,0,0,0,-1,0,0,NULL,NULL,NULL,0,0,1,0,0,5,5,0,0,0,0,0,0,0,0,0,NULL,NULL,NULL,'',0), -- Grasping Depths 1293212: no radius or effect source; 5 yd placeholder, no action
-(43203,0,43203,0,0,0,0,0,0,-1,0,0,NULL,NULL,NULL,0,0,1,0,0,5,5,0,0,0,0,0,0,0,0,0,NULL,NULL,NULL,'',0), -- Blood Infusion 1293969: no radius or effect source; 5 yd placeholder, no action
-(43204,0,43204,0,0,0,0,0,0,-1,0,0,NULL,NULL,NULL,0,0,1,0,0,5,5,0,0,0,0,0,0,0,0,0,NULL,NULL,NULL,'',0), -- Flame Infusion 1293971: no radius or effect source; 5 yd placeholder, no action
-(43207,0,43207,0,0,0,0,0,0,-1,0,0,NULL,NULL,NULL,0,0,1,0,0,5,5,0,0,0,0,0,0,0,0,0,NULL,NULL,NULL,'',0), -- Shadow Infusion 1293968: no radius or effect source; 5 yd placeholder, no action
-(43664,0,43664,0,0,0,0,0,0,-1,0,0,NULL,NULL,NULL,0,0,1,0,0,5,5,0,0,0,0,0,0,0,0,0,NULL,NULL,NULL,'',0), -- Barbed Bulwark 1303378: no radius or effect source; 5 yd placeholder, no action
-(43863,0,43863,0,0,0,0,0,0,-1,0,0,NULL,NULL,NULL,0,0,1,0,0,5,5,0,0,0,0,0,0,0,0,0,NULL,NULL,NULL,'',0), -- Blast Wave 1305856 (19 s): no radius or effect source; 5 yd placeholder, no action
-(44109,0,44109,0,0,0,0,0,0,-1,0,0,NULL,NULL,NULL,0,0,1,0,0,5,5,0,0,0,0,0,0,0,0,0,NULL,NULL,NULL,'',0), -- Blast Wave 1305856 effect 1: no radius or effect source; 5 yd placeholder, no action
-(44028,0,44028,0,0,0,0,0,0,-1,0,0,NULL,NULL,NULL,0,0,1,0,0,5,5,0,0,0,0,0,0,0,0,0,NULL,NULL,NULL,'',0), -- Noxious Shell 1307612: no radius or effect source; 5 yd placeholder, no action
-(44328,0,44328,0,0,0,0,0,0,-1,0,0,NULL,NULL,NULL,0,0,1,0,0,5,5,0,0,0,0,0,0,0,0,0,NULL,NULL,NULL,'',0), -- Malevolent Resonance 1310732: no radius or effect source; 5 yd placeholder, no action
-(37932,0,37932,0,0,0,0,0,0,-1,0,0,NULL,NULL,NULL,0,0,1,0,0,8,8,0,0,0,0,0,0,0,0,0,NULL,NULL,NULL,'',0), -- Divine Hammer 198034 (Paladin spell of the bots): a player spell the bots cast in the raid; visual only
-(38420,0,38420,0,0,0,0,0,0,-1,0,0,NULL,NULL,NULL,0,0,1,0,0,3,3,0,0,0,0,0,0,0,0,0,NULL,NULL,NULL,'',0), -- Necrotic Coil 1242174 effect 0 (bot spell): a player spell the bots cast in the raid; visual only
-(45050,0,45050,0,0,0,0,0,0,-1,0,0,NULL,NULL,NULL,0,0,1,0,0,3,3,0,0,0,0,0,0,0,0,0,NULL,NULL,NULL,'',0); -- Necrotic Coil 1242174 effect 2 (bot spell): a player spell the bots cast in the raid; visual only
+(43023,0,43023,0,0,0,0,0,0,-1,0,0,NULL,NULL,NULL,0,0,1,0,0,10,10,0,0,0,0,0,0,0,0,0,NULL,NULL,NULL,'',0); -- Frostfire Volley 1295985: same as 43010
 
 INSERT INTO `areatrigger_create_properties_polygon_vertex` (`AreaTriggerCreatePropertiesId`,`IsCustom`,`Idx`,`VerticeX`,`VerticeY`,`VerticeTargetX`,`VerticeTargetY`,`VerifiedBuild`) VALUES
 (42733,0,0,0,-3,NULL,NULL,0),
@@ -139,7 +91,7 @@ INSERT INTO `areatrigger_template_actions` (`AreaTriggerId`,`IsCustom`,`ActionTy
 (44301,0,0,1310500,2),
 (44250,0,0,1310102,2);
 
--- Part B: the Journal items of The Coiled Altar (JournalEncounter 2883, loot on Zul'jan 257911) and Ula'tek (2895, 268956) that run 1 left out.
+-- Part B: the Journal items of The Coiled Altar (JournalEncounter 2883, loot on Zul'jan 257911) and Ula'tek (2895, 268956) with JournalEncounterItem Flags 2, 6 and 8.
 -- JournalEncounterItem Flags: 8 = a named weapon of the final bosses (Wowhead lists it on Normal, Heroic, Mythic like the Flags 0 gear): it joins the
 -- equal-chance gear group 1; Flags 2 (the mount and the trophies) and Flags 6 (2 and 4) = collectibles at a 1% chance (the mount is guaranteed only on Mythic).
 DELETE FROM `creature_loot_template` WHERE (`Entry`=257911 AND `Item` IN (268209,268213,275938)) OR (`Entry`=268956 AND `Item` IN (271093,271092,275658,279125,279127));
