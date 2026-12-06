@@ -1318,9 +1318,11 @@ namespace
 namespace
 {
     /// item id -> the GOOBER gameobjects whose use spell hands the item out through a
-    /// SPELL_EFFECT_LOOT effect (`spell_loot_template` keyed by the effect's MiscValue).
+    /// SPELL_EFFECT_LOOT effect (`spell_loot_template` keyed by the effect's MiscValue)
+    /// or a SPELL_EFFECT_CREATE_ITEM effect (the effect's item).
     /// Such a gameobject has no loot view: the player-cast goober spell stores the item
-    /// straight into the bags. The bool is the row's QuestRequired flag.
+    /// straight into the bags. The bool is the loot row's QuestRequired flag, or for a
+    /// created item whether the goober is bound to a quest.
     std::unordered_map<uint32, std::vector<std::pair<uint32, bool>>> const& GetGameObjectSpellLootIndex()
     {
         static std::unordered_map<uint32, std::vector<std::pair<uint32, bool>>> const index = []
@@ -1336,6 +1338,14 @@ namespace
                     continue;
                 for (SpellEffectInfo const& effect : spellInfo->GetEffects())
                 {
+                    if (effect.Effect == SPELL_EFFECT_CREATE_ITEM && effect.ItemType)
+                    {
+                        auto& entries = built[effect.ItemType];
+                        std::pair<uint32, bool> const value{ goTemplate.entry, goTemplate.goober.questID != 0 };
+                        if (std::find(entries.begin(), entries.end(), value) == entries.end())
+                            entries.push_back(value);
+                        continue;
+                    }
                     if (effect.Effect != SPELL_EFFECT_LOOT || effect.MiscValue <= 0)
                         continue;
                     if (SpellInfo const* owner = sSpellMgr->GetSpellInfo(uint32(effect.MiscValue), DIFFICULTY_NONE); owner && owner->IsLootCrafting())
