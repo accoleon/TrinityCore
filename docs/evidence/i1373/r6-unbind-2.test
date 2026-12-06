@@ -1,0 +1,19 @@
+key Escape
+sleep 1
+type /target Vpdkrunf
+sleep 1
+key Return
+sleep 1
+type /s .instance unbind 3004 14
+sleep 1
+key Return
+sleep 2
+type /cleartarget
+sleep 1
+key Return
+sleep 1
+type /s .instance unbind 3004 14
+sleep 1
+key Return
+sleep 2
+assert-db "SELECT COUNT(*) FROM characters.character_instance_lock WHERE mapId=3004 AND expiryTime > UNIX_TIMESTAMP()" == 0
