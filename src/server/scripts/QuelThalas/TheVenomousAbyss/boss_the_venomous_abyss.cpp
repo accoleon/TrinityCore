@@ -191,7 +191,59 @@ enum VenomousAbyssSpells : uint32
     SPELL_SANGUINE_STORM_IMPACT     = 1306876,
     // Spawn of Vexhul
     SPELL_CORROSIVE_SPIT            = 1291478, // 5 s cast at a player: a frontal line
-    SPELL_CORROSIVE_SPIT_DAMAGE     = 1293295
+    SPELL_CORROSIVE_SPIT_DAMAGE     = 1293295,
+
+    // The Coiled Altar: Zul'jan
+    SPELL_FANGS_OF_THE_COILED_ALTAR = 1282487, // 8 s channel: raid damage every second
+    SPELL_TOXIC_DELUGE              = 1299960,
+    SPELL_AXEGRINDER                = 1283832, // 2 s cast: Axegrinders rise 3 s later
+    SPELL_AXEGRINDER_SPAWN          = 1283841,
+    SPELL_AXEGRINDER_SPIN           = 1285017, // damage every 250 ms around the Axegrinder
+    SPELL_SEVER                     = 1299684, // 3 s cast at the tank
+    SPELL_VENOMFANG                 = 1282287, // 2 s cast at a player
+    SPELL_GUILLOTINE                = 1283485, // 3.5 s cast
+    SPELL_GUILLOTINE_HIT            = 1283489,
+    SPELL_DEFILEMENT                = 1298381, // 8 s channel, Stage Three
+    SPELL_BLIGHTED_SEVER            = 1307292, // 3 s cast at the tank, Stage Three
+    SPELL_GHASTLY_REGENERATION      = 1304033, // the Intermission: Zul'jan is raised
+    SPELL_GHASTLY_REGENERATION_AURA = 1304498,
+    // Hex Lord Malacrass
+    SPELL_DREADFUL_PRESENCE         = 1288624, // aura: damage every 2 s
+    SPELL_DREAD_BOLT                = 1307184,
+    SPELL_DREADMARCH                = 1285643, // 2 s cast
+    SPELL_DREADMARCH_DEBUFF         = 1297445,
+    SPELL_GLOOMBOMB                 = 1310882, // 2 s cast at a player
+    SPELL_SOUL_SEVER                = 1286620, // 4 s cast at the tank
+    SPELL_ETERNAL_NIGHTFALL         = 1286918, // 15 s cast
+    SPELL_DEATHGUARD                = 1304028, // the Intermission
+    SPELL_SOULBINDING               = 1304032,
+    // Manifestation of Dread
+    SPELL_UNASSAILABLE              = 1285847,
+    SPELL_UNNERVING_FIXATION        = 1285911,
+
+    // Ula'tek
+    SPELL_MOTHERS_WRATH             = 1298367, // 5 s cast
+    SPELL_CAUSTIC_WAVES             = 1319282, // 6 s cast
+    SPELL_CAUSTIC_WAVES_TAIL        = 1311807, // Gore Rattle's 6 s cast
+    SPELL_CALL_OF_THE_SERPENT_CAST  = 1304012, // 4 s cast: Blightscale Clutches rise
+    SPELL_CALL_OF_THE_SERPENT_FINAL = 1300751,
+    SPELL_RAGE_OF_THE_SHACKLED      = 1286860, // 6.5 s cast: Stage Two
+    // Gore Rattle
+    SPELL_SPECTRAL_COILS            = 1308927,
+    SPELL_SPECTRAL_COIL_CAST        = 1299010, // the Spectral Coil's own cast
+    SPELL_MEPHITIC_THRASH           = 1296301, // 4 s cast
+    SPELL_RATTLER_SLAM              = 1299206,
+    // Stage Two and Three adds
+    SPELL_HATCHING_DOOM             = 1306862, // the Doomscale Egg: a Doomscale Warden hatches
+    SPELL_SHADOW_MOLT               = 1301213, // Doomscale Warden, 3 s cast
+    SPELL_WRITHING_GESTATION_WARDEN = 1302950, // Doomscale Warden, 3 s cast at a Blightscale Clutch
+    SPELL_MALICE                    = 1290779, // Doomscale Warden, 2.5 s cast
+    SPELL_GRASPING_FANGS            = 1301117, // Doomscale Warden, 2 s cast
+    SPELL_WRITHING_GESTATION        = 1290990, // the Blightscale Clutch's channel
+    SPELL_ACIDIC_BURST              = 1301800, // Blightscale Viper, 2.5 s cast
+    SPELL_WEAKENED_DOOMSCALE_CAST   = 1303410,
+    SPELL_WEAKENED_DOOMSCALE_STRIKE = 1305650,
+    SPELL_WEAKENED_DOOMSCALE_COLLAPSE = 1305709
 };
 
 uint32 DungeonEncounterOf(uint32 bossId)
@@ -204,6 +256,8 @@ uint32 DungeonEncounterOf(uint32 bossId)
         case DATA_VASHNIK: return 3455;
         case DATA_SSZORAK: return 3420;
         case DATA_TWIN_FANGS: return 3421;
+        case DATA_COILED_ALTAR: return 3429;
+        case DATA_ULATEK: return 3492;
         default: return 0;
     }
 }
@@ -244,6 +298,16 @@ uint32 GetBossIdOf(uint32 entry)
             return DATA_VASHNIK;
         case NPC_SPAWN_OF_VEXHUL:
             return DATA_TWIN_FANGS;
+        case NPC_AXEGRINDER:
+        case NPC_MANIFESTATION_OF_DREAD:
+            return DATA_COILED_ALTAR;
+        case NPC_SPECTRAL_COIL:
+        case NPC_DOOMSCALE_EGG:
+        case NPC_DOOMSCALE_WARDEN:
+        case NPC_BLIGHTSCALE_CLUTCH:
+        case NPC_BLIGHTSCALE_VIPER:
+        case NPC_WEAKENED_DOOMSCALE:
+            return DATA_ULATEK;
         default:
             return DATA_NEKZALI;
     }
@@ -435,8 +499,8 @@ struct VenomousAbyssBossAI : public BossAI
         if (!current || current->IsTriggered())
             return false;
         TC_LOG_DEBUG("scripts.venomous_abyss", "The Venomous Abyss: {} event {} waits for the cast of {}", me->GetName(), eventId,
-            current ? current->GetSpellInfo()->Id : 0);
-        events.ScheduleEvent(eventId, 500ms);
+            current->GetSpellInfo()->Id);
+        events.Repeat(500ms); // the executed event again, with its group
         return true;
     }
 };
@@ -1981,7 +2045,8 @@ struct boss_twin_fangs : public VenomousAbyssBossAI
                         _spittleDone = true;
                         Cast(SPELL_CONCENTRATED_SPITTLE, victim, true);
                     }
-                    events.Repeat(1s);
+                    if (!_spittleDone)
+                        events.Repeat(1s);
                     break;
                 }
                 // Ithraz
@@ -2193,6 +2258,880 @@ struct npc_twin_fangs_spawn_of_vexhul : public ScriptedAI
 private:
     EventMap _events;
     float _bearing = 0.0f;
+};
+
+// 257911 - Zul'jan, 259854 - Hex Lord Malacrass (DungeonEncounter 3429), Normal abilities. Four stages, each driven by
+// health: Stage One is Zul'jan alone (Malacrass waits); when Zul'jan's health runs out he is held at 1 health and Stage Two
+// begins with Malacrass; when Malacrass's health runs out the Intermission begins (Deathguard, then Soulbinding raises
+// Zul'jan again) and Stage Three has both bosses fighting until both are dead. Timed abilities run from the stage's start.
+struct boss_coiled_altar : public VenomousAbyssBossAI
+{
+    boss_coiled_altar(Creature* creature) : VenomousAbyssBossAI(creature) { }
+
+    enum Stage : uint8
+    {
+        STAGE_ONE = 1,
+        STAGE_TWO,
+        STAGE_INTERMISSION,
+        STAGE_THREE
+    };
+
+    enum Events : uint32
+    {
+        EVENT_FANGS = 1,
+        EVENT_TOXIC_DELUGE,
+        EVENT_AXEGRINDER,
+        EVENT_AXEGRINDER_SUMMON,
+        EVENT_SEVER,
+        EVENT_VENOMFANG,
+        EVENT_GUILLOTINE,
+        EVENT_GUILLOTINE_HIT,
+        EVENT_DREAD_BOLT,
+        EVENT_DREADMARCH,
+        EVENT_DREADMARCH_RESOLVE,
+        EVENT_GLOOMBOMB,
+        EVENT_SOUL_SEVER,
+        EVENT_ETERNAL_NIGHTFALL,
+        EVENT_SOULBINDING,
+        EVENT_GHASTLY_REGENERATION,
+        EVENT_STAGE_THREE,
+        EVENT_DEFILEMENT,
+        EVENT_BLIGHTED_SEVER,
+        EVENT_WIPE_CHECK
+    };
+
+    bool IsZuljan() const { return me->GetEntry() == BOSS_ZULJAN; }
+
+    static char const* StageName(uint8 stage)
+    {
+        switch (stage)
+        {
+            case STAGE_ONE: return "Stage One";
+            case STAGE_TWO: return "Stage Two";
+            case STAGE_INTERMISSION: return "Intermission";
+            case STAGE_THREE: return "Stage Three";
+            default: return "?";
+        }
+    }
+
+    void Reset() override
+    {
+        _Reset();
+        _stage = STAGE_ONE;
+        _delugeCount = 0;
+        _dreadmarchCount = 0;
+        _gloombombCount = 0;
+        _venomfangs = 0;
+        for (uint32 spellId : { SPELL_DREADFUL_PRESENCE, SPELL_DEATHGUARD, SPELL_SOULBINDING, SPELL_GHASTLY_REGENERATION, SPELL_GHASTLY_REGENERATION_AURA,
+                 SPELL_FANGS_OF_THE_COILED_ALTAR, SPELL_DEFILEMENT })
+            me->RemoveAurasDueToSpell(spellId);
+        SetDormant(!IsZuljan());
+    }
+
+    // A dormant boss stands passive and takes no damage: Malacrass in Stage One, Zul'jan after his fall.
+    void SetDormant(bool dormant)
+    {
+        _dormant = dormant;
+        me->SetReactState(dormant ? REACT_PASSIVE : REACT_AGGRESSIVE);
+        me->SetControlled(dormant, UNIT_STATE_ROOT);
+        if (dormant)
+        {
+            me->InterruptNonMeleeSpells(false);
+            me->AttackStop();
+        }
+    }
+
+    void LogStageChange(uint8 stage)
+    {
+        LogStage(me, DATA_COILED_ALTAR, _stage == stage ? "pull" : StageName(_stage), StageName(stage));
+        _stage = stage;
+    }
+
+    Creature* Partner() const
+    {
+        return instance->GetCreature(IsZuljan() ? DATA_CREATURE_MALACRASS : DATA_CREATURE_ZULJAN);
+    }
+
+    void JustEngagedWith(Unit* who) override
+    {
+        VenomousAbyssBossAI::JustEngagedWith(who);
+        LogStageChange(STAGE_ONE);
+        if (!IsZuljan())
+            return;
+
+        events.ScheduleEvent(EVENT_FANGS, 0ms);
+        events.ScheduleEvent(EVENT_TOXIC_DELUGE, 2s);
+        events.ScheduleEvent(EVENT_AXEGRINDER, 12s);
+        events.ScheduleEvent(EVENT_SEVER, 20s);
+        events.ScheduleEvent(EVENT_VENOMFANG, 28s);
+        events.ScheduleEvent(EVENT_GUILLOTINE, 42s);
+        _delugeCount = 1;
+    }
+
+    void EnterEvadeMode(EvadeReason why) override
+    {
+        VenomousAbyssBossAI::EnterEvadeMode(why);
+        SetDormant(!IsZuljan());
+    }
+
+    void DamageTaken(Unit* /*attacker*/, uint32& damage, DamageEffectType /*damageType*/, SpellInfo const* /*spellInfo*/) override
+    {
+        if (_dormant)
+        {
+            damage = 0;
+            return;
+        }
+        if (damage < me->GetHealth())
+            return;
+
+        // The first two stages end when the boss's health runs out: it is held at 1 health.
+        if (_stage == STAGE_ONE && IsZuljan())
+        {
+            damage = me->GetHealth() - 1;
+            EndStageOne();
+        }
+        else if (_stage == STAGE_TWO && !IsZuljan())
+        {
+            damage = me->GetHealth() - 1;
+            EndStageTwo();
+        }
+    }
+
+    // Stage One -> Stage Two (Zul'jan): the stage-one timeline stops, the Axegrinders leave and Malacrass wakes.
+    void EndStageOne()
+    {
+        LogStageChange(STAGE_TWO);
+        events.Reset();
+        summons.DespawnAll();
+        SetDormant(true);
+        if (Creature* malacrass = Partner(); malacrass && malacrass->IsAIEnabled())
+            malacrass->AI()->DoAction(ACTION_STAGE_TWO);
+    }
+
+    void StartStageTwo()
+    {
+        LogStageChange(STAGE_TWO);
+        events.Reset();
+        SetDormant(false);
+        DoZoneInCombat(me);
+        if (Unit* victim = SelectTarget(SelectTargetMethod::MaxThreat, 0))
+            AttackStart(victim);
+        Cast(SPELL_DREADFUL_PRESENCE, me, true);
+        events.ScheduleEvent(EVENT_DREAD_BOLT, 1500ms);
+        events.ScheduleEvent(EVENT_DREADMARCH, 6s);
+        events.ScheduleEvent(EVENT_GLOOMBOMB, 20s);
+        events.ScheduleEvent(EVENT_SOUL_SEVER, 32500ms);
+        events.ScheduleEvent(EVENT_ETERNAL_NIGHTFALL, 70s);
+        _dreadmarchCount = 1;
+        _gloombombCount = 1;
+    }
+
+    // Stage Two -> Intermission (Malacrass): Deathguard, then Soulbinding raises Zul'jan.
+    void EndStageTwo()
+    {
+        LogStageChange(STAGE_INTERMISSION);
+        events.Reset();
+        summons.DespawnAll();
+        SetDormant(true);
+        me->RemoveAurasDueToSpell(SPELL_DREADFUL_PRESENCE);
+        Cast(SPELL_DEATHGUARD, me, true);
+        events.ScheduleEvent(EVENT_SOULBINDING, 3800ms);
+        events.ScheduleEvent(EVENT_STAGE_THREE, 41200ms);
+        events.ScheduleEvent(EVENT_WIPE_CHECK, 1s);
+        if (Creature* zuljan = Partner(); zuljan && zuljan->IsAIEnabled())
+            zuljan->AI()->DoAction(ACTION_INTERMISSION);
+    }
+
+    void StartStageThree()
+    {
+        LogStageChange(STAGE_THREE);
+        events.Reset();
+        for (uint32 spellId : { SPELL_DEATHGUARD, SPELL_SOULBINDING, SPELL_GHASTLY_REGENERATION, SPELL_GHASTLY_REGENERATION_AURA })
+            me->RemoveAurasDueToSpell(spellId);
+        me->InterruptNonMeleeSpells(false);
+        me->SetHealth(me->CountPctFromMaxHealth(IsZuljan() ? 28 : 25));
+        SetDormant(false);
+        DoZoneInCombat(me);
+        if (Unit* victim = SelectTarget(SelectTargetMethod::MaxThreat, 0))
+            AttackStart(victim);
+        if (IsZuljan())
+        {
+            events.ScheduleEvent(EVENT_DEFILEMENT, 0ms);
+            events.ScheduleEvent(EVENT_TOXIC_DELUGE, 2s);
+            events.ScheduleEvent(EVENT_BLIGHTED_SEVER, 29s);
+            _delugeCount = 1;
+        }
+        else
+        {
+            events.ScheduleEvent(EVENT_DREAD_BOLT, 2s);
+            events.ScheduleEvent(EVENT_ETERNAL_NIGHTFALL, 35s);
+        }
+    }
+
+    void DoAction(int32 action) override
+    {
+        switch (action)
+        {
+            case ACTION_STAGE_TWO:
+                StartStageTwo();
+                break;
+            case ACTION_INTERMISSION:
+                LogStageChange(STAGE_INTERMISSION);
+                events.Reset();
+                summons.DespawnAll();
+                SetDormant(true);
+                events.ScheduleEvent(EVENT_GHASTLY_REGENERATION, 3800ms);
+                break;
+            case ACTION_STAGE_THREE:
+                StartStageThree();
+                break;
+            default:
+                break;
+        }
+    }
+
+    Unit* TankTarget()
+    {
+        return me->GetVictim() ? me->GetVictim() : SelectTarget(SelectTargetMethod::MaxThreat, 0);
+    }
+
+    void UpdateAI(uint32 diff) override
+    {
+        if (!me->IsEngaged())
+            return;
+        if (!_dormant && !UpdateVictim() && !me->IsEngaged())
+            return;
+
+        events.Update(diff);
+
+        while (uint32 eventId = events.ExecuteEvent())
+        {
+            switch (eventId)
+            {
+                case EVENT_SEVER:
+                case EVENT_VENOMFANG:
+                case EVENT_GUILLOTINE:
+                case EVENT_DREADMARCH:
+                case EVENT_GLOOMBOMB:
+                case EVENT_SOUL_SEVER:
+                case EVENT_ETERNAL_NIGHTFALL:
+                case EVENT_AXEGRINDER:
+                case EVENT_BLIGHTED_SEVER:
+                    if (DelayWhileCasting(eventId))
+                        continue;
+                    break;
+                default:
+                    break;
+            }
+
+            switch (eventId)
+            {
+                // Stage One and Stage Three: Zul'jan
+                case EVENT_FANGS:
+                    Cast(SPELL_FANGS_OF_THE_COILED_ALTAR, me, true);
+                    events.ScheduleEvent(EVENT_FANGS, 85s);
+                    break;
+                case EVENT_TOXIC_DELUGE:
+                    Cast(SPELL_TOXIC_DELUGE, me, true);
+                    // A second Deluge follows the first: 43 s later in Stage One, 41 s in Stage Three.
+                    if (_delugeCount++ == 1)
+                        events.ScheduleEvent(EVENT_TOXIC_DELUGE, _stage == STAGE_ONE ? 41s : 39s);
+                    break;
+                case EVENT_AXEGRINDER:
+                    Cast(SPELL_AXEGRINDER, me, false);
+                    events.ScheduleEvent(EVENT_AXEGRINDER_SUMMON, 3s);
+                    break;
+                case EVENT_AXEGRINDER_SUMMON:
+                    for (uint32 i = 0; i < 5; ++i)
+                    {
+                        Position const pos = RandomFloorPoint(me, me->GetPosition(), 6.0f, 12.0f);
+                        me->SummonCreature(NPC_AXEGRINDER, pos, TEMPSUMMON_CORPSE_TIMED_DESPAWN, 10s);
+                    }
+                    break;
+                case EVENT_SEVER:
+                    Cast(SPELL_SEVER, TankTarget(), false);
+                    // 17 s after the first, then every 17 s while Stage One lasts.
+                    events.ScheduleEvent(EVENT_SEVER, 17s);
+                    break;
+                case EVENT_VENOMFANG:
+                {
+                    std::vector<Player*> players = RandomPlayers(me, 1, me->GetVictim());
+                    Cast(SPELL_VENOMFANG, players.empty() ? nullptr : players.front(), false);
+                    if (_venomfangs++ == 0)
+                        events.ScheduleEvent(EVENT_VENOMFANG, 35s);
+                    break;
+                }
+                case EVENT_GUILLOTINE:
+                    Cast(SPELL_GUILLOTINE, nullptr, false);
+                    events.ScheduleEvent(EVENT_GUILLOTINE_HIT, 3500ms);
+                    break;
+                case EVENT_GUILLOTINE_HIT:
+                    for (Player* player : RandomPlayers(me, 1, me->GetVictim()))
+                        Cast(SPELL_GUILLOTINE_HIT, player, true);
+                    break;
+                case EVENT_DEFILEMENT:
+                    Cast(SPELL_DEFILEMENT, me, true);
+                    break;
+                case EVENT_BLIGHTED_SEVER:
+                    Cast(SPELL_BLIGHTED_SEVER, TankTarget(), false);
+                    break;
+                case EVENT_GHASTLY_REGENERATION:
+                    Cast(SPELL_GHASTLY_REGENERATION, me, true);
+                    Cast(SPELL_GHASTLY_REGENERATION_AURA, me, true);
+                    break;
+                // Malacrass
+                case EVENT_DREAD_BOLT:
+                {
+                    Unit* target = urand(0, 99) < 61 ? TankTarget() : nullptr;
+                    if (!target)
+                        if (std::vector<Player*> players = RandomPlayers(me, 1, me->GetVictim()); !players.empty())
+                            target = players.front();
+                    Cast(SPELL_DREAD_BOLT, target ? target : TankTarget(), true);
+                    events.Repeat(2s);
+                    break;
+                }
+                case EVENT_DREADMARCH:
+                    Cast(SPELL_DREADMARCH, nullptr, false);
+                    events.ScheduleEvent(EVENT_DREADMARCH_RESOLVE, 12s);
+                    if (_dreadmarchCount++ == 1)
+                        events.ScheduleEvent(EVENT_DREADMARCH, 35s);
+                    break;
+                case EVENT_DREADMARCH_RESOLVE:
+                    // The possessed players are freed: a Manifestation of Dread rises at each.
+                    for (Player* player : RandomPlayers(me, 5, me->GetVictim()))
+                    {
+                        LogAbility(me, DATA_COILED_ALTAR, SPELL_DREADMARCH_DEBUFF, player, "freed, a Manifestation of Dread rises");
+                        me->SummonCreature(NPC_MANIFESTATION_OF_DREAD, player->GetPosition(), TEMPSUMMON_CORPSE_TIMED_DESPAWN, 10s);
+                    }
+                    break;
+                case EVENT_GLOOMBOMB:
+                {
+                    std::vector<Player*> players = RandomPlayers(me, 1, me->GetVictim());
+                    Cast(SPELL_GLOOMBOMB, players.empty() ? nullptr : players.front(), false);
+                    if (_gloombombCount++ == 1)
+                        events.ScheduleEvent(EVENT_GLOOMBOMB, 40s);
+                    break;
+                }
+                case EVENT_SOUL_SEVER:
+                    Cast(SPELL_SOUL_SEVER, TankTarget(), false);
+                    break;
+                case EVENT_ETERNAL_NIGHTFALL:
+                    Cast(SPELL_ETERNAL_NIGHTFALL, me, false);
+                    break;
+                // The Intermission
+                case EVENT_SOULBINDING:
+                    Cast(SPELL_SOULBINDING, me, true);
+                    break;
+                case EVENT_STAGE_THREE:
+                    StartStageThree();
+                    if (Creature* zuljan = Partner(); zuljan && zuljan->IsAIEnabled())
+                        zuljan->AI()->DoAction(ACTION_STAGE_THREE);
+                    break;
+                case EVENT_WIPE_CHECK:
+                    if (LivingPlayers(me).empty())
+                    {
+                        EnterEvadeMode(EvadeReason::NoHostiles);
+                        return;
+                    }
+                    events.Repeat(1s);
+                    break;
+                default:
+                    break;
+            }
+        }
+
+        if (!_dormant)
+            DoMeleeAttackIfReady();
+    }
+
+private:
+    uint8 _stage = STAGE_ONE;
+    bool _dormant = false;
+    uint32 _delugeCount = 0;
+    uint32 _venomfangs = 0;
+    uint32 _dreadmarchCount = 0;
+    uint32 _gloombombCount = 0;
+};
+
+// The adds that only cast on a timeline: the cast, its target, the delay from the add's rise and the repeat period.
+// A summoned add takes the faction of its summoner.
+namespace
+{
+enum AddTarget : uint8
+{
+    ADD_SELF,
+    ADD_RANDOM_PLAYER,
+    ADD_NEAREST_CLUTCH
+};
+
+struct AddStep
+{
+    Milliseconds at;
+    uint32 spell;
+    AddTarget target;
+    bool triggered;
+    Milliseconds repeat;
+};
+
+std::vector<AddStep> AddStepsOf(uint32 entry)
+{
+    switch (entry)
+    {
+        case NPC_AXEGRINDER:
+            return { { 0ms, SPELL_AXEGRINDER_SPAWN, ADD_SELF, true, 0ms }, { 2s, SPELL_AXEGRINDER_SPIN, ADD_SELF, true, 0ms } };
+        case NPC_MANIFESTATION_OF_DREAD:
+            return { { 0ms, SPELL_UNASSAILABLE, ADD_SELF, true, 0ms }, { 1900ms, SPELL_UNNERVING_FIXATION, ADD_RANDOM_PLAYER, true, 0ms } };
+        case NPC_SPECTRAL_COIL:
+            return { { 3500ms, SPELL_SPECTRAL_COIL_CAST, ADD_SELF, true, 0ms } };
+        case NPC_DOOMSCALE_EGG:
+            return { { 2100ms, SPELL_HATCHING_DOOM, ADD_SELF, true, 0ms } };
+        case NPC_DOOMSCALE_WARDEN:
+            return { { 10500ms, SPELL_SHADOW_MOLT, ADD_SELF, false, 0ms }, { 14s, SPELL_WRITHING_GESTATION_WARDEN, ADD_NEAREST_CLUTCH, false, 0ms },
+                { 15500ms, SPELL_MALICE, ADD_RANDOM_PLAYER, false, 0ms }, { 24s, SPELL_GRASPING_FANGS, ADD_RANDOM_PLAYER, false, 0ms } };
+        case NPC_BLIGHTSCALE_VIPER:
+            return { { 3s, SPELL_ACIDIC_BURST, ADD_RANDOM_PLAYER, false, 8300ms } };
+        case NPC_WEAKENED_DOOMSCALE:
+            return { { 500ms, SPELL_WEAKENED_DOOMSCALE_CAST, ADD_SELF, true, 0ms }, { 8s, SPELL_WEAKENED_DOOMSCALE_STRIKE, ADD_SELF, true, 0ms },
+                { 14s, SPELL_WEAKENED_DOOMSCALE_COLLAPSE, ADD_SELF, true, 0ms } };
+        default:
+            return { };
+    }
+}
+}
+
+// 260474 - Axegrinder, 261218 - Manifestation of Dread, 267679 - Spectral Coil, 268164 - Doomscale Egg, 264045 - Doomscale
+// Warden, 263535 - Blightscale Clutch, 261915 - Blightscale Viper, 269200 - Weakened Doomscale.
+struct npc_venomous_abyss_timed_add : public ScriptedAI
+{
+    npc_venomous_abyss_timed_add(Creature* creature) : ScriptedAI(creature) { }
+
+    enum Events : uint32
+    {
+        EVENT_DESPAWN = 100,
+        EVENT_CLUTCH_CHANNEL,
+        EVENT_CLUTCH_HATCH
+    };
+
+    uint32 BossId() const { return GetBossIdOf(me->GetEntry()); }
+
+    // The adds that stand still and never fight.
+    bool Fights() const
+    {
+        switch (me->GetEntry())
+        {
+            case NPC_SPECTRAL_COIL:
+            case NPC_DOOMSCALE_EGG:
+            case NPC_BLIGHTSCALE_CLUTCH:
+                return false;
+            default:
+                return true;
+        }
+    }
+
+    Milliseconds Lifetime() const
+    {
+        switch (me->GetEntry())
+        {
+            case NPC_AXEGRINDER: return 40s;
+            case NPC_MANIFESTATION_OF_DREAD: return 60s;
+            case NPC_SPECTRAL_COIL: return 8s;
+            case NPC_DOOMSCALE_EGG: return 4s;
+            case NPC_DOOMSCALE_WARDEN: return 90s;
+            case NPC_BLIGHTSCALE_VIPER: return 45s;
+            case NPC_WEAKENED_DOOMSCALE: return 60s;
+            default: return 0ms;
+        }
+    }
+
+    // The boss that owns the encounter's summons: Ula'tek keeps the Wardens and Vipers its adds raise.
+    Creature* SummonOwner()
+    {
+        Creature* ulatek = me->GetInstanceScript() ? me->GetInstanceScript()->GetCreature(DATA_CREATURE_ULATEK) : nullptr;
+        return BossId() == DATA_ULATEK && ulatek ? ulatek : me;
+    }
+
+    void IsSummonedBy(WorldObject* summoner) override
+    {
+        if (Creature const* boss = summoner->ToCreature())
+            me->SetFaction(boss->GetFaction());
+        _steps = AddStepsOf(me->GetEntry());
+        for (std::size_t i = 0; i < _steps.size(); ++i)
+            _events.ScheduleEvent(uint32(i + 1), _steps[i].at);
+        if (Milliseconds const life = Lifetime(); life > 0ms)
+            _events.ScheduleEvent(EVENT_DESPAWN, life);
+        LogEncounter(me, BossId(), Trinity::StringFormat("{} ({}) joins the fight", me->GetName(), me->GetEntry()));
+        if (Fights())
+            DoZoneInCombat();
+        else
+            me->SetReactState(REACT_PASSIVE);
+    }
+
+    void DoAction(int32 action) override
+    {
+        // A Blightscale Clutch grows when a Doomscale Warden's Writhing Gestation reaches it, and hatches a Viper when the channel ends.
+        if (action == ACTION_EMPOWER && me->GetEntry() == NPC_BLIGHTSCALE_CLUTCH && !_empowered)
+        {
+            _empowered = true;
+            _events.ScheduleEvent(EVENT_CLUTCH_CHANNEL, 500ms);
+            _events.ScheduleEvent(EVENT_CLUTCH_HATCH, 10s);
+        }
+    }
+
+    void JustDied(Unit* /*killer*/) override
+    {
+        LogEncounter(me, BossId(), Trinity::StringFormat("{} ({}) dies", me->GetName(), me->GetEntry()));
+    }
+
+    void UpdateAI(uint32 diff) override
+    {
+        _events.Update(diff);
+
+        while (uint32 eventId = _events.ExecuteEvent())
+        {
+            if (eventId == EVENT_DESPAWN)
+            {
+                me->DespawnOrUnsummon();
+                return;
+            }
+            if (eventId == EVENT_CLUTCH_CHANNEL)
+            {
+                LogAbility(me, BossId(), SPELL_WRITHING_GESTATION, me);
+                me->CastSpell(me, SPELL_WRITHING_GESTATION, Triggered());
+                continue;
+            }
+            if (eventId == EVENT_CLUTCH_HATCH)
+            {
+                LogEncounter(me, BossId(), Trinity::StringFormat("{} ({}) hatches a Blightscale Viper", me->GetName(), me->GetEntry()));
+                SummonOwner()->SummonCreature(NPC_BLIGHTSCALE_VIPER, me->GetPosition(), TEMPSUMMON_CORPSE_TIMED_DESPAWN, 10s);
+                me->DespawnOrUnsummon();
+                return;
+            }
+
+            if (eventId > _steps.size())
+                continue;
+            AddStep const& step = _steps[eventId - 1];
+            Unit* target = me;
+            if (step.target == ADD_RANDOM_PLAYER)
+            {
+                std::vector<Player*> players = RandomPlayers(me, 1);
+                target = players.empty() ? nullptr : players.front();
+            }
+            else if (step.target == ADD_NEAREST_CLUTCH)
+            {
+                std::list<Creature*> clutches;
+                me->GetCreatureListWithEntryInGrid(clutches, NPC_BLIGHTSCALE_CLUTCH, 80.0f);
+                clutches.sort([this](Creature const* a, Creature const* b) { return me->GetExactDist2d(a) < me->GetExactDist2d(b); });
+                for (Creature* clutch : clutches)
+                    if (clutch->IsAIEnabled())
+                        clutch->AI()->DoAction(ACTION_EMPOWER);
+                if (!clutches.empty())
+                    target = clutches.front();
+            }
+            if (!target)
+            {
+                if (step.repeat > 0ms)
+                    _events.Repeat(step.repeat);
+                continue;
+            }
+
+            LogAbility(me, BossId(), step.spell, target);
+            me->CastSpell(target, step.spell, step.triggered ? Triggered() : CastSpellExtraArgs());
+            if (step.spell == SPELL_HATCHING_DOOM)
+                SummonOwner()->SummonCreature(NPC_DOOMSCALE_WARDEN, me->GetPosition(), TEMPSUMMON_CORPSE_TIMED_DESPAWN, 10s);
+            if (step.repeat > 0ms)
+                _events.Repeat(step.repeat);
+        }
+
+        if (Fights() && UpdateVictim())
+            DoMeleeAttackIfReady();
+    }
+
+private:
+    EventMap _events;
+    std::vector<AddStep> _steps;
+    bool _empowered = false;
+};
+
+// 268956 - Ula'tek (DungeonEncounter 3492), Normal abilities, on the timeline of the Warcraft Logs kills. Stage One to 130 s;
+// Rage of the Shackled ends it and Ula'tek dives (Stage Two: untargetable, a Doomscale Egg hatches two Doomscale Wardens);
+// Ula'tek rises at 170 s for Stage Three.
+struct boss_ulatek : public VenomousAbyssBossAI
+{
+    boss_ulatek(Creature* creature) : VenomousAbyssBossAI(creature) { }
+
+    enum Stage : uint8
+    {
+        STAGE_ONE = 1,
+        STAGE_TWO,
+        STAGE_THREE
+    };
+
+    enum Events : uint32
+    {
+        EVENT_MOTHERS_WRATH = 1,
+        EVENT_CAUSTIC_WAVES,
+        EVENT_CALL_OF_THE_SERPENT,
+        EVENT_CALL_SUMMON,
+        EVENT_RAGE_OF_THE_SHACKLED,
+        EVENT_STAGE_TWO,
+        EVENT_STAGE_THREE,
+        EVENT_CALL_FINAL,
+        EVENT_WEAKENED_DOOMSCALE,
+        EVENT_WIPE_CHECK
+    };
+
+    static char const* StageName(uint8 stage)
+    {
+        switch (stage)
+        {
+            case STAGE_ONE: return "Stage One";
+            case STAGE_TWO: return "Stage Two";
+            case STAGE_THREE: return "Stage Three";
+            default: return "?";
+        }
+    }
+
+    void Reset() override
+    {
+        _Reset();
+        _stage = STAGE_ONE;
+        _callCount = 0;
+        SetDormant(false);
+    }
+
+    // Diving in Stage Two: passive, rooted, and no damage taken.
+    void SetDormant(bool dormant)
+    {
+        _dormant = dormant;
+        me->SetReactState(dormant ? REACT_PASSIVE : REACT_AGGRESSIVE);
+        me->SetControlled(dormant, UNIT_STATE_ROOT);
+        if (dormant)
+            me->AttackStop();
+    }
+
+    void LogStageChange(uint8 stage)
+    {
+        LogStage(me, DATA_ULATEK, _stage == stage ? "pull" : StageName(_stage), StageName(stage));
+        _stage = stage;
+    }
+
+    void JustEngagedWith(Unit* who) override
+    {
+        VenomousAbyssBossAI::JustEngagedWith(who);
+        LogStageChange(STAGE_ONE);
+        events.ScheduleEvent(EVENT_MOTHERS_WRATH, 10s);
+        events.ScheduleEvent(EVENT_MOTHERS_WRATH, 72s);
+        events.ScheduleEvent(EVENT_CAUSTIC_WAVES, 42s);
+        events.ScheduleEvent(EVENT_CAUSTIC_WAVES, 84s);
+        events.ScheduleEvent(EVENT_CALL_OF_THE_SERPENT, 62s);
+        events.ScheduleEvent(EVENT_RAGE_OF_THE_SHACKLED, 130s);
+        events.ScheduleEvent(EVENT_STAGE_THREE, 170s);
+        events.ScheduleEvent(EVENT_CALL_OF_THE_SERPENT, 171400ms);
+        events.ScheduleEvent(EVENT_WEAKENED_DOOMSCALE, 200s);
+        events.ScheduleEvent(EVENT_MOTHERS_WRATH, 239s);
+        events.ScheduleEvent(EVENT_CALL_FINAL, 291500ms);
+    }
+
+    void EnterEvadeMode(EvadeReason why) override
+    {
+        VenomousAbyssBossAI::EnterEvadeMode(why);
+        SetDormant(false);
+    }
+
+    void DamageTaken(Unit* /*attacker*/, uint32& damage, DamageEffectType /*damageType*/, SpellInfo const* /*spellInfo*/) override
+    {
+        if (_dormant)
+            damage = 0;
+    }
+
+    Unit* TankTarget()
+    {
+        return me->GetVictim() ? me->GetVictim() : SelectTarget(SelectTargetMethod::MaxThreat, 0);
+    }
+
+    void SummonRing(uint32 entry, uint32 count, float minRadius, float radius)
+    {
+        for (uint32 i = 0; i < count; ++i)
+        {
+            Position const pos = RandomFloorPoint(me, me->GetPosition(), minRadius, radius);
+            if (TempSummon* add = me->SummonCreature(entry, pos, TEMPSUMMON_CORPSE_TIMED_DESPAWN, 10s))
+                if (entry == NPC_BLIGHTSCALE_CLUTCH && _stage == STAGE_THREE && add->IsAIEnabled())
+                    add->AI()->DoAction(ACTION_EMPOWER);
+        }
+    }
+
+    void UpdateAI(uint32 diff) override
+    {
+        if (!me->IsEngaged())
+            return;
+        if (!_dormant && !UpdateVictim() && !me->IsEngaged())
+            return;
+
+        events.Update(diff);
+
+        while (uint32 eventId = events.ExecuteEvent())
+        {
+            if ((eventId == EVENT_MOTHERS_WRATH || eventId == EVENT_CAUSTIC_WAVES || eventId == EVENT_CALL_OF_THE_SERPENT
+                    || eventId == EVENT_RAGE_OF_THE_SHACKLED) && DelayWhileCasting(eventId))
+                continue;
+
+            switch (eventId)
+            {
+                case EVENT_MOTHERS_WRATH:
+                    Cast(SPELL_MOTHERS_WRATH, TankTarget(), false);
+                    break;
+                case EVENT_CAUSTIC_WAVES:
+                    Cast(SPELL_CAUSTIC_WAVES, me, false);
+                    break;
+                case EVENT_CALL_OF_THE_SERPENT:
+                    Cast(SPELL_CALL_OF_THE_SERPENT_CAST, me, false);
+                    events.ScheduleEvent(EVENT_CALL_SUMMON, 4s);
+                    break;
+                case EVENT_CALL_SUMMON:
+                    SummonRing(NPC_BLIGHTSCALE_CLUTCH, 3, 10.0f, 18.0f);
+                    break;
+                case EVENT_CALL_FINAL:
+                    Cast(SPELL_CALL_OF_THE_SERPENT_FINAL, me, true);
+                    break;
+                case EVENT_RAGE_OF_THE_SHACKLED:
+                    Cast(SPELL_RAGE_OF_THE_SHACKLED, me, false);
+                    events.ScheduleEvent(EVENT_STAGE_TWO, 6500ms);
+                    break;
+                case EVENT_STAGE_TWO:
+                    LogStageChange(STAGE_TWO);
+                    SetDormant(true);
+                    SummonRing(NPC_DOOMSCALE_EGG, 2, 8.0f, 16.0f);
+                    events.ScheduleEvent(EVENT_WIPE_CHECK, 1s);
+                    break;
+                case EVENT_STAGE_THREE:
+                    LogStageChange(STAGE_THREE);
+                    SetDormant(false);
+                    events.CancelEvent(EVENT_WIPE_CHECK);
+                    if (Unit* victim = SelectTarget(SelectTargetMethod::MaxThreat, 0))
+                        AttackStart(victim);
+                    break;
+                case EVENT_WEAKENED_DOOMSCALE:
+                    SummonRing(NPC_WEAKENED_DOOMSCALE, 2, 6.0f, 12.0f);
+                    break;
+                case EVENT_WIPE_CHECK:
+                    // Diving, Ula'tek has no victim to lose: a raid that is gone ends the encounter.
+                    if (LivingPlayers(me).empty())
+                    {
+                        EnterEvadeMode(EvadeReason::NoHostiles);
+                        return;
+                    }
+                    events.Repeat(1s);
+                    break;
+                default:
+                    break;
+            }
+        }
+
+        if (!_dormant)
+            DoMeleeAttackIfReady();
+    }
+
+private:
+    uint8 _stage = STAGE_ONE;
+    bool _dormant = false;
+    uint32 _callCount = 0;
+};
+
+// 259555 - Gore Rattle (DungeonEncounter 3492): Ula'tek's tail. Spectral Coils 20 s and 104 s (three Spectral Coils at three
+// players), Mephitic Thrash 35 s and 76 s, Caustic Waves 42 s and 84 s; Rattler Slam when no player is within melee range.
+struct boss_gore_rattle : public VenomousAbyssBossAI
+{
+    boss_gore_rattle(Creature* creature) : VenomousAbyssBossAI(creature) { }
+
+    enum Events : uint32
+    {
+        EVENT_SPECTRAL_COILS = 1,
+        EVENT_SPECTRAL_COILS_SUMMON,
+        EVENT_MEPHITIC_THRASH,
+        EVENT_CAUSTIC_WAVES,
+        EVENT_MELEE_CHECK
+    };
+
+    void Reset() override
+    {
+        _Reset();
+        _idleSeconds = 0;
+        _slamCooldown = 0;
+    }
+
+    void JustEngagedWith(Unit* who) override
+    {
+        VenomousAbyssBossAI::JustEngagedWith(who);
+        LogStage(me, DATA_ULATEK, "pull", "Stage One");
+        events.ScheduleEvent(EVENT_SPECTRAL_COILS, 20s);
+        events.ScheduleEvent(EVENT_SPECTRAL_COILS, 104s);
+        events.ScheduleEvent(EVENT_MEPHITIC_THRASH, 35s);
+        events.ScheduleEvent(EVENT_MEPHITIC_THRASH, 76s);
+        events.ScheduleEvent(EVENT_CAUSTIC_WAVES, 42s);
+        events.ScheduleEvent(EVENT_CAUSTIC_WAVES, 84s);
+        events.ScheduleEvent(EVENT_MELEE_CHECK, 1s);
+    }
+
+    void UpdateAI(uint32 diff) override
+    {
+        if (!UpdateVictim() && !me->IsEngaged())
+            return;
+
+        events.Update(diff);
+
+        while (uint32 eventId = events.ExecuteEvent())
+        {
+            if ((eventId == EVENT_MEPHITIC_THRASH || eventId == EVENT_CAUSTIC_WAVES) && DelayWhileCasting(eventId))
+                continue;
+
+            switch (eventId)
+            {
+                case EVENT_SPECTRAL_COILS:
+                    Cast(SPELL_SPECTRAL_COILS, me, true);
+                    events.ScheduleEvent(EVENT_SPECTRAL_COILS_SUMMON, 500ms);
+                    break;
+                case EVENT_SPECTRAL_COILS_SUMMON:
+                    for (Player* player : RandomPlayers(me, 3))
+                        me->SummonCreature(NPC_SPECTRAL_COIL, player->GetPosition(), TEMPSUMMON_TIMED_DESPAWN, 12s);
+                    break;
+                case EVENT_MEPHITIC_THRASH:
+                    Cast(SPELL_MEPHITIC_THRASH, me, false);
+                    break;
+                case EVENT_CAUSTIC_WAVES:
+                    Cast(SPELL_CAUSTIC_WAVES_TAIL, me, false);
+                    break;
+                case EVENT_MELEE_CHECK:
+                {
+                    bool anyoneNear = false;
+                    for (Player* player : LivingPlayers(me))
+                        if (me->IsWithinMeleeRange(player))
+                        {
+                            anyoneNear = true;
+                            break;
+                        }
+                    _idleSeconds = anyoneNear ? 0 : _idleSeconds + 1;
+                    if (_slamCooldown > 0)
+                        --_slamCooldown;
+                    if (_idleSeconds >= 5 && _slamCooldown == 0)
+                    {
+                        _slamCooldown = 20;
+                        if (std::vector<Player*> players = RandomPlayers(me, 1); !players.empty())
+                            Cast(SPELL_RATTLER_SLAM, players.front(), true, "no player in melee range");
+                    }
+                    events.Repeat(1s);
+                    break;
+                }
+                default:
+                    break;
+            }
+        }
+
+        DoMeleeAttackIfReady();
+    }
+
+private:
+    uint32 _idleSeconds = 0;
+    uint32 _slamCooldown = 0;
 };
 
 // 1285681 - Soulcoil Ignition, 1290003 - Uncoiling: the periodic dummy is the raid damage around the caster.
@@ -2567,6 +3506,10 @@ void AddSC_boss_the_venomous_abyss()
     RegisterTheVenomousAbyssCreatureAI(boss_sszorak);
     RegisterTheVenomousAbyssCreatureAI(boss_twin_fangs);
     RegisterTheVenomousAbyssCreatureAI(npc_twin_fangs_spawn_of_vexhul);
+    RegisterTheVenomousAbyssCreatureAI(boss_coiled_altar);
+    RegisterTheVenomousAbyssCreatureAI(npc_venomous_abyss_timed_add);
+    RegisterTheVenomousAbyssCreatureAI(boss_ulatek);
+    RegisterTheVenomousAbyssCreatureAI(boss_gore_rattle);
 
     RegisterSpellScriptWithArgs(spell_venomous_abyss_periodic_raid_damage<SPELL_SOULCOIL_IGNITION_DAMAGE>, "spell_nekzali_soulcoil_ignition");
     RegisterSpellScriptWithArgs(spell_venomous_abyss_periodic_raid_damage<SPELL_UNCOILING_DAMAGE>, "spell_nekzali_uncoiling");

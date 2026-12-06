@@ -43,6 +43,7 @@ static constexpr ObjectData creatureData[] =
     { BOSS_ZULJAN,              DATA_CREATURE_ZULJAN          },
     { BOSS_HEX_LORD_MALACRASS,  DATA_CREATURE_MALACRASS       },
     { BOSS_ULATEK,              DATA_CREATURE_ULATEK          },
+    { BOSS_GORE_RATTLE,         DATA_CREATURE_GORE_RATTLE     },
     { 0,                        0                             }
 };
 
