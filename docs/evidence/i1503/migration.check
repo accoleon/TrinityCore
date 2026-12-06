@@ -1,0 +1,4 @@
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_06_16_world_dragonflight_areatrigger_objectives.sql' AND state='RELEASED'" == 1
+db world "SELECT COUNT(*) FROM areatrigger WHERE SpawnId BETWEEN 99450301 AND 99450399" == 50
+db world "SELECT COUNT(*) FROM areatrigger_create_properties WHERE Id BETWEEN 99450301 AND 99450399 AND IsCustom=1" == 50
+db world "SELECT COUNT(*) FROM areatrigger_template WHERE Id IN (26458,26459) AND IsCustom=0" == 2
