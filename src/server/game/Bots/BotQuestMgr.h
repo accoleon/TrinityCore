@@ -2247,7 +2247,9 @@ private:
     /// templates (a player tells such objects apart only by place). The nearest one of the entries named, unless a
     /// use left it used until its script or timer resets it (a button, door or goober out of GO_STATE_READY, or
     /// one opened by its lock key spell): then the nearest ready one of them all; with none ready, that nearest.
-    GameObject* PickClickObject(Player* bot, std::vector<uint32> const& entries, uint32 questId = 0) const;
+    /// \a ownEntry, one of \a entries, is the object of the step's own GAMEOBJECT objective: its nearest instance not
+    /// left used comes before every other entry, since the other entries' uses do not credit that objective.
+    GameObject* PickClickObject(Player* bot, std::vector<uint32> const& entries, uint32 questId = 0, uint32 ownEntry = 0) const;
 
     /// Zygor `home <inn>`: walk to the step's innkeeper and bind
     /// the hearthstone through the player path (`WorldSession::SendBindPoint`).
