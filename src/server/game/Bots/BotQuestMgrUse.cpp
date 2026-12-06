@@ -7866,11 +7866,10 @@ bool BotQuestMgr::RetreatFromFight(Player* bot, State& state)
 
     // The step's own kill target walks home and returns to full health when the bot leaves its fight, so a
     // retreat from it keeps only the kills already made on the creatures that came with it. After
-    // `Bot.Retreat.ObjectiveRetreats` retreats on this step from a fight its kill target is in, the projection
+    // BOT_RETREAT_OBJECTIVE_RETREATS retreats on this step from a fight its kill target is in, the projection
     // no longer breaks the fight off: the bot fights until the health floor, and the kills it makes on the
     // way stay made for the next pull.
-    int32 const objectiveRetreats = sConfigMgr->GetIntDefault("Bot.Retreat.ObjectiveRetreats", BOT_RETREAT_OBJECTIVE_RETREATS);
-    bool const committed = killTargetOn && objectiveRetreats > 0 && state.RetreatCount >= uint32(objectiveRetreats);
+    bool const committed = killTargetOn && state.RetreatCount >= uint32(BOT_RETREAT_OBJECTIVE_RETREATS);
     if (losing && committed && !lowHealth && now >= state.RetreatLogMs)
     {
         state.RetreatLogMs = now + BOT_RETREAT_HOLD_LOG_MS;
