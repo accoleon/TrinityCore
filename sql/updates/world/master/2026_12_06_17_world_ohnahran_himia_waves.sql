@@ -11,6 +11,7 @@ DELETE FROM `creature` WHERE `guid` = 99032084 AND `id` = 190173;
 
 -- The wave creatures fight the player (their template faction is friendly); nothing else spawns or summons them.
 UPDATE `creature_template` SET `faction` = 14 WHERE `entry` IN (191108, 191110, 191111, 191113);
+UPDATE `creature_template` SET `AIName` = 'SmartAI' WHERE `entry` IN (191108, 191110, 191111, 191113);
 
 DELETE FROM `gossip_menu` WHERE `MenuID` = 91505;
 INSERT INTO `gossip_menu` (`MenuID`, `TextID`, `VerifiedBuild`) VALUES (91505, 68, 0);
@@ -27,9 +28,10 @@ INSERT INTO `conditions` (`SourceTypeOrReferenceId`, `SourceGroup`, `SourceEntry
 
 -- Himia: phase 1 idle, phase 2 waves running. Counter 1 counts her dead summons: 3 ends the fire wave, 6 the water wave.
 -- The waves spawn around the stored player (target 12, id 1) and attack them. Timed event 2 returns her to idle when a wave
--- is not cleared within 5 minutes (its creatures left or despawned), so the event can start again.
+-- is not cleared within 5 minutes. A wave creature that evades (the player left combat or died) tells Himia (data 1 = 1) and
+-- despawns: the event ends and starts over on the next "I am ready.".
 UPDATE `creature_template` SET `AIName` = 'SmartAI' WHERE `entry` IN (190950, 190173);
-DELETE FROM `smart_scripts` WHERE `source_type` = 0 AND `entryorguid` IN (190950, 190173);
+DELETE FROM `smart_scripts` WHERE `source_type` = 0 AND `entryorguid` IN (190950, 190173, 191108, 191110, 191111, 191113);
 INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `Difficulties`, `event_type`, `event_phase_mask`, `event_chance`, `event_flags`, `event_param1`, `event_param2`, `event_param3`, `event_param4`, `event_param5`, `event_param_string`, `action_type`, `action_param1`, `action_param2`, `action_param3`, `action_param4`, `action_param5`, `action_param6`, `action_param7`, `action_param_string`, `target_type`, `target_param1`, `target_param2`, `target_param3`, `target_param4`, `target_param_string`, `target_x`, `target_y`, `target_z`, `target_o`, `comment`) VALUES
 (190950, 0, 0, 0, '', 37, 0, 100, 0, 0, 0, 0, 0, 0, '', 22, 1, 0, 0, 0, 0, 0, 0, NULL, 1, 0, 0, 0, 0, NULL, 0, 0, 0, 0, 'Himia - On AI init - set phase 1 (idle)'),
 (190950, 0, 1, 2, '', 62, 1, 100, 0, 91505, 0, 0, 0, 0, '', 72, 0, 0, 0, 0, 0, 0, 0, NULL, 7, 0, 0, 0, 0, NULL, 0, 0, 0, 0, 'Himia - On gossip option 0 selected (idle) - close gossip'),
@@ -53,5 +55,18 @@ INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `Diffic
 (190950, 0, 21, 22, '', 61, 0, 100, 0, 0, 0, 0, 0, 0, '', 74, 2, 0, 0, 0, 0, 0, 0, NULL, 1, 0, 0, 0, 0, NULL, 0, 0, 0, 0, 'Himia - Linked - drop the idle timer'),
 (190950, 0, 22, 0, '', 61, 0, 100, 0, 0, 0, 0, 0, 0, '', 22, 1, 0, 0, 0, 0, 0, 0, NULL, 1, 0, 0, 0, 0, NULL, 0, 0, 0, 0, 'Himia - Linked - set phase 1 (idle)'),
 (190950, 0, 23, 0, '', 59, 2, 100, 0, 2, 0, 0, 0, 0, '', 22, 1, 0, 0, 0, 0, 0, 0, NULL, 1, 0, 0, 0, 0, NULL, 0, 0, 0, 0, 'Himia - On timed event 2 (waves running) - set phase 1 (idle)'),
+(190950, 0, 24, 25, '', 38, 2, 100, 0, 1, 1, 0, 0, 0, '', 74, 2, 0, 0, 0, 0, 0, 0, NULL, 1, 0, 0, 0, 0, NULL, 0, 0, 0, 0, 'Himia - On data 1 = 1 (a wave creature evaded) - drop the idle timer'),
+(190950, 0, 25, 0, '', 61, 0, 100, 0, 0, 0, 0, 0, 0, '', 22, 1, 0, 0, 0, 0, 0, 0, NULL, 1, 0, 0, 0, 0, NULL, 0, 0, 0, 0, 'Himia - Linked - set phase 1 (idle)'),
 -- Earth Elemental: Terrain Slam at its victim. Its Break Apart (392369) is an instakill on itself and is not cast.
-(190173, 0, 0, 0, '', 0, 0, 100, 0, 5000, 8000, 10000, 14000, 0, '', 11, 392449, 0, 0, 0, 0, 0, 0, NULL, 2, 0, 0, 0, 0, NULL, 0, 0, 0, 0, 'Earth Elemental - In combat - cast Terrain Slam on the victim');
+(190173, 0, 0, 0, '', 0, 0, 100, 0, 5000, 8000, 10000, 14000, 0, '', 11, 392449, 0, 0, 0, 0, 0, 0, NULL, 2, 0, 0, 0, 0, NULL, 0, 0, 0, 0, 'Earth Elemental - In combat - cast Terrain Slam on the victim'),
+-- Every wave creature: leaving combat ends the event.
+(191108, 0, 0, 1, '', 7, 0, 100, 0, 0, 0, 0, 0, 0, '', 45, 1, 1, 0, 0, 0, 0, 0, NULL, 23, 0, 0, 0, 0, NULL, 0, 0, 0, 0, 'Primal Fire Elemental - On evade - data 1 = 1 to its summoner (Himia: the event ends)'),
+(191108, 0, 1, 0, '', 61, 0, 100, 0, 0, 0, 0, 0, 0, '', 41, 0, 0, 0, 0, 0, 0, 0, NULL, 1, 0, 0, 0, 0, NULL, 0, 0, 0, 0, 'Primal Fire Elemental - Linked - despawn'),
+(191110, 0, 0, 1, '', 7, 0, 100, 0, 0, 0, 0, 0, 0, '', 45, 1, 1, 0, 0, 0, 0, 0, NULL, 23, 0, 0, 0, 0, NULL, 0, 0, 0, 0, 'Primal Fire Elemental - On evade - data 1 = 1 to its summoner (Himia: the event ends)'),
+(191110, 0, 1, 0, '', 61, 0, 100, 0, 0, 0, 0, 0, 0, '', 41, 0, 0, 0, 0, 0, 0, 0, NULL, 1, 0, 0, 0, 0, NULL, 0, 0, 0, 0, 'Primal Fire Elemental - Linked - despawn'),
+(191111, 0, 0, 1, '', 7, 0, 100, 0, 0, 0, 0, 0, 0, '', 45, 1, 1, 0, 0, 0, 0, 0, NULL, 23, 0, 0, 0, 0, NULL, 0, 0, 0, 0, 'Water Fury - On evade - data 1 = 1 to its summoner (Himia: the event ends)'),
+(191111, 0, 1, 0, '', 61, 0, 100, 0, 0, 0, 0, 0, 0, '', 41, 0, 0, 0, 0, 0, 0, 0, NULL, 1, 0, 0, 0, 0, NULL, 0, 0, 0, 0, 'Water Fury - Linked - despawn'),
+(191113, 0, 0, 1, '', 7, 0, 100, 0, 0, 0, 0, 0, 0, '', 45, 1, 1, 0, 0, 0, 0, 0, NULL, 23, 0, 0, 0, 0, NULL, 0, 0, 0, 0, 'Elementary Drop - On evade - data 1 = 1 to its summoner (Himia: the event ends)'),
+(191113, 0, 1, 0, '', 61, 0, 100, 0, 0, 0, 0, 0, 0, '', 41, 0, 0, 0, 0, 0, 0, 0, NULL, 1, 0, 0, 0, 0, NULL, 0, 0, 0, 0, 'Elementary Drop - Linked - despawn'),
+(190173, 0, 10, 11, '', 7, 0, 100, 0, 0, 0, 0, 0, 0, '', 45, 1, 1, 0, 0, 0, 0, 0, NULL, 23, 0, 0, 0, 0, NULL, 0, 0, 0, 0, 'Earth Elemental - On evade - data 1 = 1 to its summoner (Himia: the event ends)'),
+(190173, 0, 11, 0, '', 61, 0, 100, 0, 0, 0, 0, 0, 0, '', 41, 0, 0, 0, 0, 0, 0, 0, NULL, 1, 0, 0, 0, 0, NULL, 0, 0, 0, 0, 'Earth Elemental - Linked - despawn');
