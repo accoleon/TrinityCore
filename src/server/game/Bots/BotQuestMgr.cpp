@@ -5448,6 +5448,17 @@ void BotQuestMgr::DoBoundTalk(Player* bot, State& state, BotGuideStep const& ste
             return;
         if (CreditTalkToObjective(bot, state, questId))
             return;
+
+        // The talk line's quest has an open kill objective whose credit creatures the world spawns ("Select
+        // Let's spar" beside "Defeat #6# Nokhud Centaurs"): attacking them credits it, so the row hunts them.
+        if (Quest const* const talkQuest = sObjectMgr->GetQuestTemplate(questId))
+            for (QuestObjective const& objective : talkQuest->GetObjectives())
+                if (objective.Type == QUEST_OBJECTIVE_MONSTER && bot->GetQuestObjectiveData(questId, objective.ID) < objective.Amount
+                    && !GetKillCreditCreatures(uint32(objective.ObjectID)).empty())
+                {
+                    DoKill(bot, state, step);
+                    return;
+                }
     }
 
     if (state.ObjectiveCreditStalled && !state.BoundTalkStallMs)
