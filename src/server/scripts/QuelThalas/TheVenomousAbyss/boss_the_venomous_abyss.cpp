@@ -15,6 +15,8 @@
  * with this program. If not, see <http://www.gnu.org/licenses/>.
  */
 
+#include "AreaTrigger.h"
+#include "AreaTriggerAI.h"
 #include "Containers.h"
 #include "Creature.h"
 #include "GameTime.h"
@@ -2132,14 +2134,7 @@ struct boss_twin_fangs : public VenomousAbyssBossAI
                     if (_floodTicks == 0)
                         LogEncounter(me, DATA_TWIN_FANGS, Trinity::StringFormat("{} ({}) Vile Flood: {} player(s) in the line, {} alive on the map", me->GetName(),
                             me->GetEntry(), inLine.size(), LivingPlayers(me).size()));
-                    for (Player* player : inLine)
-                    {
-                        CastSpellExtraArgs args(TRIGGERED_FULL_MASK);
-                        args.AddSpellMod(SPELLVALUE_DURATION, 1500);
-                        if (_floodHit.insert(player->GetGUID()).second)
-                            LogAbility(me, DATA_TWIN_FANGS, SPELL_VILE_FLOOD_DAMAGE, player);
-                        me->CastSpell(player, SPELL_VILE_FLOOD_DAMAGE, args);
-                    }
+                    // The torrent is the areatrigger of Vile Flood (42841) on Vexhul: the damage over time and Eternal Venom on its players.
                     if (++_floodTicks < 14)
                         events.ScheduleEvent(EVENT_VILE_FLOOD_DAMAGE, 1s);
                     break;
@@ -2233,19 +2228,7 @@ struct npc_twin_fangs_spawn_of_vexhul : public ScriptedAI
                     break;
                 }
                 case EVENT_SPIT_LINE:
-                    // The players within 3 yd of the line the spawn faced.
-                    for (Player* player : LivingPlayers(me))
-                    {
-                        float const delta = std::fabs(Position::NormalizeOrientation(me->GetAbsoluteAngle(player) - _bearing));
-                        float const off = std::min(delta, 2.0f * float(M_PI) - delta);
-                        float const dist = me->GetExactDist2d(player);
-                        if (off < float(M_PI) / 2.0f && dist * std::sin(off) <= 3.0f && dist <= 60.0f)
-                        {
-                            LogAbility(me, DATA_TWIN_FANGS, SPELL_CORROSIVE_SPIT_DAMAGE, player);
-                            me->CastSpell(player, SPELL_CORROSIVE_SPIT_DAMAGE, Triggered());
-                            me->CastSpell(player, SPELL_ETERNAL_VENOM, Triggered());
-                        }
-                    }
+                    // The line is the areatrigger of Corrosive Spit (42733): damage and Eternal Venom on the players it holds.
                     break;
                 default:
                     break;
@@ -3495,8 +3478,122 @@ class spell_ithraz_ravenous_feast_strike : public SpellScript
     }
 };
 
+// The ground effects of the raid's areatriggers (areatrigger_create_properties.ScriptName at_venomous_abyss_ground). The spell
+// a player entering takes (and loses on leaving) is the template action of the row; this adds what an action cannot: the
+// stack that stays after leaving, the periodic spell on everyone inside, a line that starts at the caster, a lifetime tied to
+// the encounter, and the log line of the effect.
+struct GroundEffect
+{
+    uint32 CreatePropertiesId;
+    uint32 BossId;
+    uint32 LoggedSpell;   // the spell the template action casts on a player entering: logged
+    uint32 ExtraSpell;    // cast on a player entering, kept after leaving
+    uint32 TickSpell;     // cast on every player inside every TickMs
+    uint32 TickMs;
+    bool FromCaster;      // the destination only gives the direction: the areatrigger starts at the caster
+    bool EnemiesOnly;     // the caster is hostile to the players inside (false: a neutral object)
+    bool EncounterBound;  // removed when the caster is gone or the encounter is not in progress
+};
+
+constexpr GroundEffect GroundEffects[] =
+{
+    // Spawn of Vexhul: Corrosive Spit, a line from the spawn toward the targeted player
+    { 42733, DATA_TWIN_FANGS,   1293295, 1290336,       0,       0, true,  true,  false },
+    // Vexhul: Vile Flood, a torrent in front of Vexhul
+    { 42841, DATA_TWIN_FANGS,   1294605, 1290336,       0,       0, false, true,  false },
+    // Ithraz: Coiling Ichor on a player: damage to the players around it every second
+    { 42488, DATA_TWIN_FANGS,         0,       0, 1290878,    1000, false, true,  false },
+    { 42654, DATA_TWIN_FANGS,         0,       0, 1290878,    1000, false, true,  false },
+    // Submerge: the Noxious Slick left by each impact
+    { 44108, DATA_TWIN_FANGS,   1309471,       0,       0,       0, false, true,  true },
+    // Bouncy Mushroom
+    { 43347, DATA_LOST_EXPLORERS, 1299854,     0,       0,       0, false, false, true },
+    // Zul'jan: an Axegrinder's spin
+    { 41840, DATA_COILED_ALTAR, 1285017,       0,       0,       0, false, true,  false },
+    // Nek'zali: the Soulcoil Well and the Latent Cultists' spirits
+    { 41698, DATA_NEKZALI,            0,       0, 1290390,    1000, false, true,  true },
+    { 41880, DATA_NEKZALI,            0,       0, 1290390,    1000, false, true,  true },
+    { 42081, DATA_NEKZALI,      1288554,       0,       0,       0, false, true,  false },
+    { 42390, DATA_NEKZALI,      1288554,       0,       0,       0, false, true,  false },
+};
+
+struct at_venomous_abyss_ground : AreaTriggerAI
+{
+    explicit at_venomous_abyss_ground(AreaTrigger* areatrigger) : AreaTriggerAI(areatrigger)
+    {
+        uint32 const id = at->GetCreateProperties()->Id.Id;
+        for (GroundEffect const& effect : GroundEffects)
+            if (effect.CreatePropertiesId == id)
+                _effect = &effect;
+    }
+
+    void OnCreate(Spell const* /*creatingSpell*/) override
+    {
+        Unit* caster = at->GetCaster();
+        if (!_effect || !caster || !_effect->FromCaster)
+            return;
+
+        Position start = caster->GetPosition();
+        start.SetOrientation(caster->GetAbsoluteAngle(at->GetPosition()));
+        at->RelocateStationaryPosition(start);
+    }
+
+    void OnUnitEnter(Unit* unit) override
+    {
+        Unit* caster = at->GetCaster();
+        if (!_effect || !caster || !unit->IsPlayer() || (_effect->EnemiesOnly && !caster->IsValidAttackTarget(unit)))
+            return;
+
+        if (_effect->LoggedSpell)
+            LogAbility(caster, _effect->BossId, _effect->LoggedSpell, unit, Trinity::StringFormat("areatrigger {}", _effect->CreatePropertiesId));
+        if (_effect->ExtraSpell)
+            caster->CastSpell(unit, _effect->ExtraSpell, Triggered());
+    }
+
+    void OnUpdate(uint32 diff) override
+    {
+        if (!_effect)
+            return;
+
+        Unit* caster = at->GetCaster();
+        if (_effect->EncounterBound)
+        {
+            InstanceScript const* instance = at->GetInstanceScript();
+            if (!caster || !caster->IsAlive() || !instance || instance->GetBossState(_effect->BossId) != IN_PROGRESS)
+            {
+                at->Remove();
+                return;
+            }
+        }
+
+        if (!_effect->TickSpell || !caster)
+            return;
+
+        _tick += diff;
+        if (_tick < _effect->TickMs)
+            return;
+        _tick -= _effect->TickMs;
+
+        for (ObjectGuid const& guid : at->GetInsideUnits())
+        {
+            Player* player = ObjectAccessor::GetPlayer(*at, guid);
+            if (!player || !caster->IsValidAttackTarget(player))
+                continue;
+            if (_logged.insert(guid).second)
+                LogAbility(caster, _effect->BossId, _effect->TickSpell, player, Trinity::StringFormat("areatrigger {}", _effect->CreatePropertiesId));
+            caster->CastSpell(player, _effect->TickSpell, Triggered());
+        }
+    }
+
+private:
+    GroundEffect const* _effect = nullptr;
+    uint32 _tick = 0;
+    std::set<ObjectGuid> _logged;
+};
+
 void AddSC_boss_the_venomous_abyss()
 {
+    RegisterAreaTriggerAI(at_venomous_abyss_ground);
     RegisterTheVenomousAbyssCreatureAI(boss_the_venomous_abyss);
     RegisterTheVenomousAbyssCreatureAI(boss_nekzali_the_soulcoiler);
     RegisterTheVenomousAbyssCreatureAI(boss_entombed_sentinel);
