@@ -1,0 +1,32 @@
+$ tools/observe/observe i1484 check --since-boot docs/evidence/i1484/connection-loot.check  (after both migrations applied)
+PASS  1  db  1 == 1  SELECT COUNT(*) FROM updates WHERE name = '2026_12_05_29_wor
+PASS  2  db  5 == 5  SELECT COUNT(*) FROM creature_loot_template WHERE (Entry = 1
+PASS  3  db  1 == 1  SELECT COUNT(*) FROM gameobject_template t JOIN gameobject_l
+PASS  4  db  4 == 4  SELECT COUNT(*) FROM creature_template_difficulty WHERE Entr
+PASS  5  db  1 == 1  SELECT COUNT(*) FROM updates WHERE name = '2026_12_05_02_hot
+PASS  6  log  0 == 0  Item (19110[123]|191085|198460): item does not exist
+check: 6 passed, 0 failed
+
+$ tools/telemetry/telemetry i1484 timeline Lumtestc --kind '^Guide\.(quest\.(staged|objective|objectives_done|turned_in)|step\.(open|done|failed))' --full  (rows for quest 65805, times PST)
+12-05 21:44:26.483  5420  Guide.quest.staged           gm              {"quest":65805,"verb":"add","status":3}
+12-05 21:44:27.914  5437  Guide.step.open              bot   72    24  {"guide":"Leveling Guides\\Dragonflight (10-70)\\Full Zones (Story + Side Quests)\\Ohn'ahran Plains (Full Zone)","step":114,"zygor_step":55,"action":"kill","quest_id":65805,"objective":3,"npc_id":190961,"npc_name":"Mudwalker Salamanther","gameobject_id":0,"item_id":0,"from_step":-1,"step_map":2444,"step_x":-496.875,"step_y":1537.9000244140625,"alive_within_reach":[{"entry":190961,"alive":0}],"reach_yd":45,"phases":""}
+12-05 21:46:16.319  5542  Guide.quest.objective        bot   72        {"step":114,"quest":65805,"objective":423600,"objective_type":1,"object":191103,"from":0,"to":1,"required":1}
+12-05 21:46:16.319  5544  Guide.step.done              bot   72        {"guide":"Leveling Guides\\Dragonflight (10-70)\\Full Zones (Story + Side Quests)\\Ohn'ahran Plains (Full Zone)","step":114,"zygor_step":55,"ms":108405}
+12-05 21:46:16.319  5546  Guide.step.open              bot   73        {"guide":"Leveling Guides\\Dragonflight (10-70)\\Full Zones (Story + Side Quests)\\Ohn'ahran Plains (Full Zone)","step":116,"zygor_step":56,"action":"collect","quest_id":65805,"objective":1,"npc_id":0,"npc_name":"","gameobject_id":0,"item_id":191101,"from_step":114,"step_map":2444,"step_x":-496.875,"step_y":1537.9000244140625}
+12-05 21:46:24.877  5600  Guide.quest.objective        bot   73        {"step":116,"quest":65805,"objective":423598,"objective_type":1,"object":191101,"from":0,"to":1,"required":4}
+12-05 21:46:25.127  5603  Guide.quest.objective        bot   73        {"step":116,"quest":65805,"objective":423598,"objective_type":1,"object":191101,"from":1,"to":2,"required":4}
+12-05 21:46:25.379  5606  Guide.quest.objective        bot   73        {"step":116,"quest":65805,"objective":423598,"objective_type":1,"object":191101,"from":2,"to":3,"required":4}
+12-05 21:46:25.630  5609  Guide.quest.objective        bot   73        {"step":116,"quest":65805,"objective":423598,"objective_type":1,"object":191101,"from":3,"to":4,"required":4}
+12-05 21:46:25.630  5610  Guide.step.done              bot   73        {"guide":"Leveling Guides\\Dragonflight (10-70)\\Full Zones (Story + Side Quests)\\Ohn'ahran Plains (Full Zone)","step":116,"zygor_step":56,"ms":9310}
+12-05 21:46:25.630  5612  Guide.step.open              bot   74        {"guide":"Leveling Guides\\Dragonflight (10-70)\\Full Zones (Story + Side Quests)\\Ohn'ahran Plains (Full Zone)","step":117,"zygor_step":57,"action":"click","quest_id":65805,"objective":2,"npc_id":0,"npc_name":"","gameobject_id":190708,"item_id":0,"from_step":116,"step_map":2444,"step_x":-496.875,"step_y":1537.9000244140625}
+12-05 21:46:56.525  5702  Guide.quest.objective        bot   74        {"step":117,"quest":65805,"objective":423599,"objective_type":1,"object":191102,"from":0,"to":2,"required":8}
+12-05 21:47:09.338  5753  Guide.quest.objective        bot   74        {"step":117,"quest":65805,"objective":423599,"objective_type":1,"object":191102,"from":2,"to":4,"required":8}
+12-05 21:47:21.420  5814  Guide.quest.objective        bot   74        {"step":117,"quest":65805,"objective":423599,"objective_type":1,"object":191102,"from":4,"to":7,"required":8}
+12-05 21:47:42.772  5880  Guide.quest.objective        bot   74        {"step":117,"quest":65805,"objective":423599,"objective_type":1,"object":191102,"from":7,"to":8,"required":8}
+12-05 21:47:42.772  5881  Guide.quest.objectives_done  bot   74        {"step":117,"quest":65805}
+12-05 21:47:42.772  5883  Guide.step.done              bot   74        {"guide":"Leveling Guides\\Dragonflight (10-70)\\Full Zones (Story + Side Quests)\\Ohn'ahran Plains (Full Zone)","step":117,"zygor_step":57,"ms":77143}
+12-05 21:47:42.772  5885  Guide.step.open              bot   75        {"guide":"Leveling Guides\\Dragonflight (10-70)\\Full Zones (Story + Side Quests)\\Ohn'ahran Plains (Full Zone)","step":119,"zygor_step":58,"action":"talk","quest_id":0,"objective":-1,"npc_id":184595,"npc_name":"Ohn Seshteng","gameobject_id":0,"item_id":0,"from_step":117,"step_map":2444,"step_x":-495.3590087890625,"step_y":1521.989990234375}
+12-05 21:47:56.859  5915  Guide.step.done              bot   75        {"guide":"Leveling Guides\\Dragonflight (10-70)\\Full Zones (Story + Side Quests)\\Ohn'ahran Plains (Full Zone)","step":119,"zygor_step":58,"ms":14086}
+12-05 21:47:57.110  5916  Guide.step.open              bot   76        {"guide":"Leveling Guides\\Dragonflight (10-70)\\Full Zones (Story + Side Quests)\\Ohn'ahran Plains (Full Zone)","step":120,"zygor_step":58,"action":"turnin","quest_id":65805,"objective":-1,"npc_id":0,"npc_name":"Connection to Ohn'ahra","gameobject_id":0,"item_id":0,"from_step":119,"step_map":2444,"step_x":-495.3590087890625,"step_y":1521.989990234375}
+12-05 21:47:57.141  5917  Guide.quest.turned_in        bot   76        {"step":120,"quest":65805,"quest_level":24,"to":"npc","entry":184595,"xp":3300,"reward_item":0}
+12-05 21:47:57.141  5918  Guide.step.done              bot   76        {"guide":"Leveling Guides\\Dragonflight (10-70)\\Full Zones (Story + Side Quests)\\Ohn'ahran Plains (Full Zone)","step":120,"zygor_step":58,"ms":31}
