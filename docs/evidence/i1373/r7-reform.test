@@ -1,0 +1,49 @@
+# Run 7 after a worldserver restart: the GM at the instance entrance (28 6 553) takes god mode and gm off, re-forms the raid (Normal) with the two bots, who get level 90 + god mode.
+type /cleartarget
+sleep 1
+key Return
+sleep 1
+type /s .go xyz 28 6 553 3004
+sleep 1
+key Return
+sleep 8
+type /s .cheat god on
+sleep 1
+key Return
+sleep 1
+type /s .gm off
+sleep 1
+key Return
+sleep 1
+console bots invite Agdem Rayna
+console bots invite Vpdkrune Rayna
+sleep 3
+type /run C_PartyInfo.ConvertToRaid()
+key Return
+sleep 2
+type /run SetRaidDifficultyID(14)
+key Return
+sleep 1
+console bots teleport Agdem 28 6 553 3004
+console bots teleport Vpdkrune 28 6 553 3004
+sleep 8
+type /target Agdem
+sleep 1
+key Return
+sleep 1
+type /s .cheat god on
+sleep 1
+key Return
+sleep 1
+type /target Vpdkrune
+sleep 1
+key Return
+sleep 1
+type /s .cheat god on
+sleep 1
+key Return
+sleep 1
+type /cleartarget
+sleep 1
+key Return
+expect "eval return GetNumGroupMembers(), IsInRaid(), GetRaidDifficultyID()" "$.results[0]" == 3

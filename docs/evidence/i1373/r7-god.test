@@ -1,0 +1,34 @@
+# Run 7: both group bots (revived, level 90) are teleported by console to the GM's cleared spot and get god mode from the GM.
+type /cleartarget
+sleep 1
+key Return
+type /s .go xyz 350 24 516 3004
+sleep 1
+key Return
+sleep 5
+console bots teleport Agdem 350 24 516 3004
+console bots teleport Vpdkrune 350 24 516 3004
+sleep 6
+type /target Agdem
+sleep 1
+key Return
+sleep 1
+type /s .cheat god on
+sleep 1
+key Return
+sleep 1
+type /target Vpdkrune
+sleep 1
+key Return
+sleep 1
+type /s .cheat god on
+sleep 1
+key Return
+sleep 1
+type /s .gm off
+sleep 1
+key Return
+sleep 1
+type /cleartarget
+sleep 1
+key Return

@@ -1,0 +1,8 @@
+type /run C_PartyInfo.ConvertToRaid()
+key Return
+sleep 2
+type /run SetRaidDifficultyID(14)
+key Return
+sleep 1
+expect "eval return GetNumGroupMembers(), IsInRaid(), GetRaidDifficultyID()" "$.results[1]" == true
+expect "eval return GetNumGroupMembers(), IsInRaid(), GetRaidDifficultyID()" "$.results[2]" == 14

@@ -1,0 +1,84 @@
+# Run 7: trash pull 'p10-frightmaw' at 488 675 468 3004: the GM (god mode, attackable) and the two god-mode group bots go there, wait 40 s, then the GM kills the pack with .damage on /targetenemy.
+type /cleartarget
+sleep 1
+key Return
+sleep 1
+type /s .go xyz 488 675 468 3004
+sleep 1
+key Return
+sleep 3
+console bots teleport Agdem 488 675 468 3004
+console bots teleport Vpdkrune 488 675 468 3004
+sleep 40
+type /targetenemy
+sleep 1
+key Return
+sleep 1
+type /s .damage 50000000
+sleep 1
+key Return
+sleep 1
+type /targetenemy
+sleep 1
+key Return
+sleep 1
+type /s .damage 50000000
+sleep 1
+key Return
+sleep 1
+type /targetenemy
+sleep 1
+key Return
+sleep 1
+type /s .damage 50000000
+sleep 1
+key Return
+sleep 1
+type /targetenemy
+sleep 1
+key Return
+sleep 1
+type /s .damage 50000000
+sleep 1
+key Return
+sleep 1
+type /targetenemy
+sleep 1
+key Return
+sleep 1
+type /s .damage 50000000
+sleep 1
+key Return
+sleep 1
+type /targetenemy
+sleep 1
+key Return
+sleep 1
+type /s .damage 50000000
+sleep 1
+key Return
+sleep 1
+type /targetenemy
+sleep 1
+key Return
+sleep 1
+type /s .damage 50000000
+sleep 1
+key Return
+sleep 1
+type /targetenemy
+sleep 1
+key Return
+sleep 1
+type /s .damage 50000000
+sleep 1
+key Return
+sleep 1
+type /targetenemy
+sleep 1
+key Return
+sleep 1
+expect "eval return UnitExists('target')" "$.results[0]" == false
+type /cleartarget
+sleep 1
+key Return

@@ -1,0 +1,12 @@
+# Run 7: the GM (Rayna, level 90) forms a two-member Normal (difficulty 14) raid so the map 3004 entrance accepts her; the bots stay outside.
+console bots invite Agdem Rayna
+sleep 3
+sleep 2
+type /run C_PartyInfo.ConvertToRaid()
+key Return
+sleep 2
+type /run SetRaidDifficultyID(14)
+key Return
+sleep 1
+expect "eval return GetNumGroupMembers(), IsInRaid(), GetRaidDifficultyID()" "$.results[1]" == true
+expect "eval return GetNumGroupMembers(), IsInRaid(), GetRaidDifficultyID()" "$.results[2]" == 14
