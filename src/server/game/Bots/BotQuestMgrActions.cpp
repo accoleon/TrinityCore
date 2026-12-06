@@ -7681,7 +7681,12 @@ void BotQuestMgr::DoBuy(Player* bot, State& state, BotGuideStep const& step)
 {
     // The buy step: any outcome but a walk moves the route on (a failure is one event, then the step is skipped).
     char const* reason = "";
-    if (BuyCore(bot, state, step, "buy_step", reason) != BuyResult::Walking)
+    BuyResult const result = BuyCore(bot, state, step, "buy_step", reason);
+    // A purchase credits a creature objective of the row's quest that nothing in the world data credits (a
+    // "Tart Purchased" credit creature): the mechanic skip counts it once the item is in the bags.
+    if (result == BuyResult::Done && step.QuestId && step.ObjectiveIndex >= 1 && bot->GetItemCount(step.ItemId))
+        MechanicSkipObjectives(bot, state, step);
+    if (result != BuyResult::Walking)
         Advance(bot, state);
 }
 
@@ -8658,7 +8663,7 @@ bool BotQuestMgr::MechanicSkipObjectives(Player* bot, State& state, BotGuideStep
     // An objective row credits the quest's open uncreditable objectives; a talk or use row only when its own objective is
     // one of them; a turn-in row when they are all the quest has left open (a sequenced one opens only after the rows
     // before the turn-in credited what it waits for).
-    if (step.Action == BotGuideAction::Talk || step.Action == BotGuideAction::Use)
+    if (step.Action == BotGuideAction::Talk || step.Action == BotGuideAction::Use || step.Action == BotGuideAction::Buy)
     {
         if (!ownOpen)
             return false;
