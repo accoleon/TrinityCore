@@ -2328,12 +2328,13 @@ struct boss_coiled_altar : public VenomousAbyssBossAI
         SetDormant(!IsZuljan());
     }
 
-    // A dormant boss stands passive and takes no damage: Malacrass in Stage One, Zul'jan after his fall.
+    // A dormant boss stands passive and takes no damage: Malacrass in Stage One, Zul'jan after his fall. An evading boss is
+    // not rooted (a rooted creature ends its walk home where it stands); JustReachedHome roots it.
     void SetDormant(bool dormant)
     {
         _dormant = dormant;
         me->SetReactState(dormant ? REACT_PASSIVE : REACT_AGGRESSIVE);
-        me->SetControlled(dormant, UNIT_STATE_ROOT);
+        me->SetControlled(dormant && !me->HasUnitState(UNIT_STATE_EVADE), UNIT_STATE_ROOT);
         if (dormant)
         {
             me->InterruptNonMeleeSpells(false);
@@ -2371,6 +2372,12 @@ struct boss_coiled_altar : public VenomousAbyssBossAI
     void EnterEvadeMode(EvadeReason why) override
     {
         VenomousAbyssBossAI::EnterEvadeMode(why);
+        SetDormant(!IsZuljan());
+    }
+
+    void JustReachedHome() override
+    {
+        VenomousAbyssBossAI::JustReachedHome();
         SetDormant(!IsZuljan());
     }
 
