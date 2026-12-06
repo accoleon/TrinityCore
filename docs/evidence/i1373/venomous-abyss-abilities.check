@@ -279,12 +279,12 @@ log "Axegrinder \(260474\) casts 1285017 Axegrinder on [A-Z][a-z]+ - areatrigger
 # Normal loot rolls from the Journal list
 log "Zul.jan \(257911\) corpse loot for [A-Za-z]+: 268231" >= 1
 
-# Run 7: The Venomous Abyss trash (migration 2026_12_05_29_world_the_venomous_abyss_trash): hostile faction, SmartAI rows, one GM pull per creature type
+# Run 7: The Venomous Abyss trash (migration 2026_12_06_01_world_the_venomous_abyss_trash): hostile faction, SmartAI rows, one GM pull per creature type
 db world "SELECT COUNT(*) FROM creature_template WHERE entry IN (261477,261484,261479,261490,263039,261502,268376,261892,269071,266447,261488,261890,261486,261893,261480,261889,261487,261503,263594,261489,266538,268485,261491,261492,261894,266441,268486,268495) AND faction=16" == 28
 db world "SELECT COUNT(*) FROM creature_template WHERE entry IN (259319,259417,265781,262172,262174,266403,259447,267077,267418) AND faction=35" == 9
 db world "SELECT COUNT(*) FROM creature_template WHERE entry IN (261477,261484,261479,261490,263039,261502,268376,261892,269071,266447,261488,261890,261486,261893,261480,261889,261487,261503,263594,261489,266538,268485,261491,261492,261894,266441,268486,268495) AND AIName='SmartAI'" == 26
 db world "SELECT COUNT(*) FROM smart_scripts WHERE source_type=0 AND Difficulties='14,17' AND entryorguid BETWEEN 261477 AND 269071" == 41
-db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_05_29_world_the_venomous_abyss_trash.sql' AND state='RELEASED'" == 1
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_06_01_world_the_venomous_abyss_trash.sql' AND state='RELEASED'" == 1
 log DBErrors.log "(smart_scripts|SmartAI|creature_template).*(261477|261479|261480|261484|261486|261487|261488|261489|261490|261491|261492|261502|261503|261889|261890|261892|261893|261894|263039|263594|266441|266447|266538|268376|268485|268486|268495|269071)" == 0
 log "spells.cast FAIL caster=(Venomfang|Venomous|Lurking|Ravenous|Thunderous|Writhing|Noxiss|Gorefang|Corrosive|Frightmaw|Vigilant|Soulcoiler|Venomweaver|Serpent Ward|Shriekcoil|Hatchling of Vexhul)" == 0
 # Venomfang Juggernaut (261477): In Combat - Cast spell 1290138
