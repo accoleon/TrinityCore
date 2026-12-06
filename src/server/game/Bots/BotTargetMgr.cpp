@@ -24,6 +24,7 @@
 #include "Player.h"
 #include "SpellAuraDefines.h"
 #include "StringFormat.h"
+#include "TemporarySummon.h"
 #include "Timer.h"
 #include <algorithm>
 #include <cmath>
@@ -384,6 +385,11 @@ namespace
             take(_bot);
             if (Pet* const pet = _bot->GetPet())
                 take(pet);
+
+            // The summons of the step's own event (the waves a quest NPC sends at the bot) are fought before anything
+            // else on the bot: their death moves the event on, an incidental attacker's does not.
+            if (std::ranges::any_of(_attackers, [this](Unit* unit) { return BotTargetMgr::IsStepEventSummon(unit, _hints.GroupNpcs, _hints.GroupKills); }))
+                std::erase_if(_attackers, [this](Unit* unit) { return !BotTargetMgr::IsStepEventSummon(unit, _hints.GroupNpcs, _hints.GroupKills); });
         }
 
         // Enemies fighting a party member in reach (`Bot.Assist.Leash`): the party's fight.
@@ -1300,6 +1306,16 @@ bool BotTargetMgr::IsFightable(Player* bot, Creature* creature, std::vector<uint
 char const* BotSituationName(BotSituation situation)
 {
     return uint8(situation) < uint8(BotSituation::Count) ? SITUATION_NAMES[uint8(situation)] : "?";
+}
+
+bool BotTargetMgr::IsStepEventSummon(Unit const* unit, std::vector<uint32> const& groupNpcs, std::vector<uint32> const& groupKills)
+{
+    if (!unit || !unit->IsSummon())
+        return false;
+    if (std::ranges::find(groupKills, unit->GetEntry()) != groupKills.end())
+        return true;
+    ObjectGuid const summoner = unit->ToTempSummon()->GetSummonerGUID();
+    return summoner.IsCreatureOrVehicle() && std::ranges::find(groupNpcs, summoner.GetEntry()) != groupNpcs.end();
 }
 
 BotTargetMgr* BotTargetMgr::instance()

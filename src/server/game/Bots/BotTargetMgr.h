@@ -68,6 +68,8 @@ struct BotTargetHints
     std::vector<uint32> Protected;          // creatures the step itself works on (use/cast/click/talk)
     bool HoldPosition = false;              // a scripted event or an escort holds the bot: answer attackers only
     std::vector<uint32> EventActors;        // a scripted event's actors in its act phase: fair game in another player's fight
+    std::vector<uint32> GroupNpcs;          // every creature the step's group (its rows of one step_order) names
+    std::vector<uint32> GroupKills;         // ... and the kill targets among them
     bool HasHeading = false;                // where the bot is walking (the approach corridor)
     float HeadingX = 0.0f;
     float HeadingY = 0.0f;
@@ -320,6 +322,9 @@ public:
     /// A creature a bot may take on: alive, a fighting creature, attackable, and not in another
     /// player's fight.
     static bool IsFightable(Player* bot, Creature* creature, std::vector<uint32> const* eventActors = nullptr);
+    /// A summon of the step's own event: a TempSummon whose summoner is a creature the step's group names
+    /// (\a groupNpcs: the npc it talks to, uses or kills), or whose entry is the group's kill target (\a groupKills).
+    static bool IsStepEventSummon(Unit const* unit, std::vector<uint32> const& groupNpcs, std::vector<uint32> const& groupKills);
 
 private:
     BotTargetMgr() = default;
