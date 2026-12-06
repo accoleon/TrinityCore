@@ -21,6 +21,7 @@
 #include "BotMgr.h"
 #include "AchievementMgr.h"
 #include "ConditionMgr.h"
+#include "CriteriaHandler.h"
 #include "DatabaseEnv.h"
 #include "GameEventMgr.h"
 #include "PhaseShift.h"
@@ -66,6 +67,7 @@ namespace
         { "world_state_expression", BotGuideCondKind::WorldStateExpression },
         { "always", BotGuideCondKind::Always }, { "money", BotGuideCondKind::Money }, { "wmo_area", BotGuideCondKind::WmoArea },
         { "heroic_dung", BotGuideCondKind::HeroicDung }, { "chromie_policy", BotGuideCondKind::ChromiePolicy },
+        { "scenario_criteria", BotGuideCondKind::ScenarioCriteria },
     };
 
     constexpr size_t KindCount = size_t(BotGuideCondKind::Count_);
@@ -203,6 +205,24 @@ namespace
                 Scenario const* sc = bot->GetScenario();
                 if (!c.HasArg1) return B(sc != nullptr);
                 return B(sc && sc->GetEntry() && int32(sc->GetEntry()->ID) == c.Arg1);
+            }
+            // RXP's `.scenario <step>,<criteria>[,<max>]`: done once the step is completed or the scenario has moved past it,
+            // or the criteria tree is completed or (arg3) its quantity reaches the threshold. False outside that scenario.
+            case K::ScenarioCriteria:
+            {
+                if (!c.HasArg1) return BotCondValue::Unknown;
+                ScenarioStepEntry const* step = sScenarioStepStore.LookupEntry(a1);
+                if (!step) return BotCondValue::Unknown;
+                Scenario* sc = bot->GetScenario();
+                if (!sc || !sc->GetEntry() || sc->GetEntry()->ID != step->ScenarioID) return BotCondValue::False;
+                if (sc->GetStepState(step) == SCENARIO_STEP_DONE || sc->IsCompletedStep(step)) return BotCondValue::True;
+                ScenarioStepEntry const* current = sc->GetStep();
+                if (current && !step->IsBonusObjective() && !current->IsBonusObjective() && current->OrderIndex > step->OrderIndex)
+                    return BotCondValue::True;
+                uint32 const treeId = c.HasArg2 && c.Arg2 ? uint32(c.Arg2) : step->Criteriatreeid;
+                if (!sCriteriaMgr->GetCriteriaTree(treeId)) return BotCondValue::Unknown;
+                if (sc->IsCompletedCriteriaTreeById(treeId)) return BotCondValue::True;
+                return B(c.HasArg3 && sc->GetCriteriaTreeQuantity(treeId) >= uint64(std::max<int32>(c.Arg3, 0)));
             }
             case K::Walking: return B(!bot->IsFlying());
             case K::Indoors: return B(!bot->IsOutdoors());

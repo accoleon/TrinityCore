@@ -106,6 +106,7 @@ enum class BotGuideCondKind : uint8
     Always, Money, WmoArea,   // the compiler's `always`, `money` (copper) and `wmo_area` (WMOAreaTable id, compared by name)
     HeroicDung,               // Zygor's heroic_dung() - the bot's dungeon map is on a heroic difficulty
     ChromiePolicy,            // the UIChromieTimeExpansionInfo id Bot.ChromieTime.Expansion resolves to (0 = off: false)
+    ScenarioCriteria,         // arg1 ScenarioStep, arg2 CriteriaTree of that step (0 = the whole step), arg3 a quantity threshold
     Count_
 };
 
