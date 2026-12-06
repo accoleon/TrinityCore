@@ -1,0 +1,103 @@
+# rxp walk, guide 'RestedXP Midnight\a) Atal'Aman', bot Rxpaman (guid 91, rxp under GuideSource=mixed), run 6 of stacks/active/slice-i1483/logs/worldserver/bots-events.sqlite
+## outside (map 0, 4422 -7708 196), staged at step_order 1
+5623|2026-12-06 00:17:22|staged|{"guide":"RestedXP Midnight\\a) Atal'Aman","step":1,"step_order":1,"cleared_stop":false,"restage":false}
+5625|2026-12-06 00:17:22|skipped|{"guide":"RestedXP Midnight\\a) Atal'Aman","step":1,"zygor_step":1,"action":"accept","quest":93409,"kind":"no_starter","detail":"accept quest 93409: no starter relation row","via_giver":false}
+5626|2026-12-06 00:17:22|skipped|{"step":2,"guide":"RestedXP Midnight\\a) Atal'Aman","zygor_step":2,"action":"objective","kind":"cond_only_false","step_map":2962}
+5627|2026-12-06 00:17:22|skipped|{"step":3,"guide":"RestedXP Midnight\\a) Atal'Aman","zygor_step":2,"action":"talk","kind":"cond_only_false","step_map":2962}
+5628|2026-12-06 00:17:22|skipped|{"step":4,"guide":"RestedXP Midnight\\a) Atal'Aman","zygor_step":3,"action":"objective","kind":"cond_only_false","step_map":2962}
+5629|2026-12-06 00:17:22|skipped|{"step":5,"guide":"RestedXP Midnight\\a) Atal'Aman","zygor_step":4,"action":"objective","kind":"cond_only_false","step_map":2962}
+5630|2026-12-06 00:17:22|skipped|{"step":6,"guide":"RestedXP Midnight\\a) Atal'Aman","zygor_step":4,"action":"objective","kind":"cond_only_false","step_map":2962}
+5631|2026-12-06 00:17:22|skipped|{"step":7,"guide":"RestedXP Midnight\\a) Atal'Aman","zygor_step":4,"action":"objective","kind":"cond_only_false","step_map":2962}
+5632|2026-12-06 00:17:22|skipped|{"step":8,"guide":"RestedXP Midnight\\a) Atal'Aman","zygor_step":4,"action":"objective","kind":"cond_only_false","step_map":2962}
+5633|2026-12-06 00:17:22|skipped|{"step":9,"guide":"RestedXP Midnight\\a) Atal'Aman","zygor_step":4,"action":"objective","kind":"cond_only_false","step_map":2962}
+5634|2026-12-06 00:17:22|skipped|{"step":10,"guide":"RestedXP Midnight\\a) Atal'Aman","zygor_step":4,"action":"objective","kind":"cond_only_false","step_map":2962}
+5635|2026-12-06 00:17:22|skipped|{"step":11,"guide":"RestedXP Midnight\\a) Atal'Aman","zygor_step":4,"action":"objective","kind":"cond_only_false","step_map":2962}
+5636|2026-12-06 00:17:22|skipped|{"step":12,"guide":"RestedXP Midnight\\a) Atal'Aman","zygor_step":4,"action":"objective","kind":"cond_only_false","step_map":2962}
+5637|2026-12-06 00:17:22|skipped|{"step":13,"guide":"RestedXP Midnight\\a) Atal'Aman","zygor_step":4,"action":"objective","kind":"cond_only_false","step_map":2962}
+5638|2026-12-06 00:17:22|skipped|{"step":14,"guide":"RestedXP Midnight\\a) Atal'Aman","zygor_step":4,"action":"objective","kind":"cond_only_false","step_map":2962}
+5639|2026-12-06 00:17:22|skipped|{"step":15,"guide":"RestedXP Midnight\\a) Atal'Aman","zygor_step":5,"action":"objective","kind":"cond_only_false","step_map":2962}
+5640|2026-12-06 00:17:22|skipped|{"step":16,"guide":"RestedXP Midnight\\a) Atal'Aman","zygor_step":6,"action":"objective","kind":"cond_only_false","step_map":2962}
+5641|2026-12-06 00:17:22|skipped|{"step":17,"guide":"RestedXP Midnight\\a) Atal'Aman","zygor_step":8,"action":"objective","kind":"cond_only_false","step_map":2962}
+5642|2026-12-06 00:17:22|skipped|{"step":18,"guide":"RestedXP Midnight\\a) Atal'Aman","zygor_step":8,"action":"kill","kind":"cond_only_false","step_map":2962}
+5643|2026-12-06 00:17:22|skipped|{"step":19,"guide":"RestedXP Midnight\\a) Atal'Aman","zygor_step":9,"action":"objective","kind":"cond_only_false","step_map":2962}
+5644|2026-12-06 00:17:22|skipped|{"step":20,"guide":"RestedXP Midnight\\a) Atal'Aman","zygor_step":9,"action":"talk","kind":"cond_only_false","step_map":2962}
+5645|2026-12-06 00:17:22|skipped|{"step":21,"guide":"RestedXP Midnight\\a) Atal'Aman","zygor_step":10,"action":"objective","kind":"cond_only_false","step_map":2962}
+5646|2026-12-06 00:17:22|skipped|{"step":22,"guide":"RestedXP Midnight\\a) Atal'Aman","zygor_step":11,"action":"objective","kind":"cond_only_false","step_map":2962}
+5647|2026-12-06 00:17:22|skipped|{"step":23,"guide":"RestedXP Midnight\\a) Atal'Aman","zygor_step":11,"action":"kill","kind":"cond_only_false","step_map":2962}
+5648|2026-12-06 00:17:22|skipped|{"step":24,"guide":"RestedXP Midnight\\a) Atal'Aman","zygor_step":11,"action":"kill","kind":"cond_only_false","step_map":2962}
+5649|2026-12-06 00:17:22|skipped|{"step":25,"guide":"RestedXP Midnight\\a) Atal'Aman","zygor_step":11,"action":"kill","kind":"cond_only_false","step_map":2962}
+5650|2026-12-06 00:17:22|skipped|{"step":26,"guide":"RestedXP Midnight\\a) Atal'Aman","zygor_step":11,"action":"kill","kind":"cond_only_false","step_map":2962}
+5651|2026-12-06 00:17:22|skipped|{"step":27,"guide":"RestedXP Midnight\\a) Atal'Aman","zygor_step":11,"action":"kill","kind":"cond_only_false","step_map":2962}
+5652|2026-12-06 00:17:22|skipped|{"step":28,"guide":"RestedXP Midnight\\a) Atal'Aman","zygor_step":12,"action":"objective","kind":"cond_only_false","step_map":2962}
+5653|2026-12-06 00:17:22|skipped|{"step":29,"guide":"RestedXP Midnight\\a) Atal'Aman","zygor_step":12,"action":"kill","kind":"cond_only_false","step_map":2962}
+5654|2026-12-06 00:17:22|skipped|{"step":30,"guide":"RestedXP Midnight\\a) Atal'Aman","zygor_step":13,"action":"objective","kind":"cond_only_false","step_map":2962}
+5655|2026-12-06 00:17:22|skipped|{"step":31,"guide":"RestedXP Midnight\\a) Atal'Aman","zygor_step":13,"action":"talk","kind":"cond_only_false","step_map":2962}
+5656|2026-12-06 00:17:22|skipped|{"step":32,"guide":"RestedXP Midnight\\a) Atal'Aman","zygor_step":14,"action":"objective","kind":"cond_only_false","step_map":2962}
+5657|2026-12-06 00:17:22|skipped|{"step":33,"guide":"RestedXP Midnight\\a) Atal'Aman","zygor_step":15,"action":"objective","kind":"cond_only_false","step_map":2962}
+5658|2026-12-06 00:17:22|skipped|{"step":34,"guide":"RestedXP Midnight\\a) Atal'Aman","zygor_step":15,"action":"objective","kind":"cond_only_false","step_map":2962}
+5659|2026-12-06 00:17:22|skipped|{"step":35,"guide":"RestedXP Midnight\\a) Atal'Aman","zygor_step":16,"action":"objective","kind":"cond_only_false","step_map":2962}
+5660|2026-12-06 00:17:22|skipped|{"step":36,"guide":"RestedXP Midnight\\a) Atal'Aman","zygor_step":17,"action":"objective","kind":"cond_only_false","step_map":2962}
+5661|2026-12-06 00:17:22|skipped|{"step":37,"guide":"RestedXP Midnight\\a) Atal'Aman","zygor_step":17,"action":"objective","kind":"cond_only_false","step_map":2962}
+5662|2026-12-06 00:17:22|skipped|{"step":38,"guide":"RestedXP Midnight\\a) Atal'Aman","zygor_step":17,"action":"kill","kind":"cond_only_false","step_map":2962}
+5663|2026-12-06 00:17:22|skipped|{"step":39,"guide":"RestedXP Midnight\\a) Atal'Aman","zygor_step":17,"action":"kill","kind":"cond_only_false","step_map":2962}
+5664|2026-12-06 00:17:22|skipped|{"step":40,"guide":"RestedXP Midnight\\a) Atal'Aman","zygor_step":17,"action":"kill","kind":"cond_only_false","step_map":2962}
+5665|2026-12-06 00:17:22|skipped|{"step":41,"guide":"RestedXP Midnight\\a) Atal'Aman","zygor_step":17,"action":"kill","kind":"cond_only_false","step_map":2962}
+5666|2026-12-06 00:17:22|skipped|{"step":42,"guide":"RestedXP Midnight\\a) Atal'Aman","zygor_step":17,"action":"kill","kind":"cond_only_false","step_map":2962}
+5667|2026-12-06 00:17:22|skipped|{"step":43,"guide":"RestedXP Midnight\\a) Atal'Aman","zygor_step":17,"action":"kill","kind":"cond_only_false","step_map":2962}
+5668|2026-12-06 00:17:22|skipped|{"step":44,"guide":"RestedXP Midnight\\a) Atal'Aman","zygor_step":18,"action":"objective","kind":"cond_only_false","step_map":2962}
+5669|2026-12-06 00:17:22|skipped|{"step":45,"guide":"RestedXP Midnight\\a) Atal'Aman","zygor_step":19,"action":"objective","kind":"cond_only_false","step_map":2962}
+5670|2026-12-06 00:17:22|skipped|{"step":46,"guide":"RestedXP Midnight\\a) Atal'Aman","zygor_step":19,"action":"kill","kind":"cond_only_false","step_map":2962}
+5671|2026-12-06 00:17:22|skipped|{"step":47,"guide":"RestedXP Midnight\\a) Atal'Aman","zygor_step":20,"action":"objective","kind":"cond_only_false","step_map":2962}
+5672|2026-12-06 00:17:22|skipped|{"step":48,"guide":"RestedXP Midnight\\a) Atal'Aman","zygor_step":20,"action":"use","kind":"cond_only_false","step_map":2962}
+5673|2026-12-06 00:17:22|skipped|{"step":49,"guide":"RestedXP Midnight\\a) Atal'Aman","zygor_step":20,"action":"use","kind":"cond_only_false","step_map":2962}
+5674|2026-12-06 00:17:22|skipped|{"step":50,"guide":"RestedXP Midnight\\a) Atal'Aman","zygor_step":20,"action":"use","kind":"cond_only_false","step_map":2962}
+5675|2026-12-06 00:17:22|skipped|{"step":51,"guide":"RestedXP Midnight\\a) Atal'Aman","zygor_step":20,"action":"use","kind":"cond_only_false","step_map":2962}
+5676|2026-12-06 00:17:22|skipped|{"step":52,"guide":"RestedXP Midnight\\a) Atal'Aman","zygor_step":20,"action":"use","kind":"cond_only_false","step_map":2962}
+5677|2026-12-06 00:17:22|skipped|{"step":53,"guide":"RestedXP Midnight\\a) Atal'Aman","zygor_step":20,"action":"use","kind":"cond_only_false","step_map":2962}
+5678|2026-12-06 00:17:22|skipped|{"step":54,"guide":"RestedXP Midnight\\a) Atal'Aman","zygor_step":20,"action":"use","kind":"cond_only_false","step_map":2962}
+5679|2026-12-06 00:17:22|skipped|{"step":55,"guide":"RestedXP Midnight\\a) Atal'Aman","zygor_step":20,"action":"use","kind":"cond_only_false","step_map":2962}
+5680|2026-12-06 00:17:22|skipped|{"step":56,"guide":"RestedXP Midnight\\a) Atal'Aman","zygor_step":20,"action":"use","kind":"cond_only_false","step_map":2962}
+5681|2026-12-06 00:17:22|skipped|{"step":57,"guide":"RestedXP Midnight\\a) Atal'Aman","zygor_step":20,"action":"use","kind":"cond_only_false","step_map":2962}
+5682|2026-12-06 00:17:22|open|{"guide":"RestedXP Midnight\\a) Atal'Aman","step":58,"zygor_step":21,"action":"turnin","quest_id":93409,"objective":-1,"npc_id":0,"npc_name":"Delver's Call: Atal'Aman","gameobject_id":0,"item_id":0,"from_step":-1,"step_map":0,"step_x":4422.26318359375,"step_y":-7708.5458984375}
+5686|2026-12-06 00:17:22|skipped|{"guide":"RestedXP Midnight\\a) Atal'Aman","step":58,"zygor_step":21,"action":"turnin","quest":93409,"kind":"no_ender","detail":"turnin quest 93409: no ender relation row","via_giver":false}
+5687|2026-12-06 00:17:22|done|{"guide":"RestedXP Midnight\\a) Atal'Aman","step":58,"zygor_step":21,"ms":251}
+## failed/timeout/to_map 2962 events after staging (outside pass): 0
+## control: inside map 2962 (scenario 3147), staged at step_order 1
+6933|2026-12-06 00:18:32|staged|{"guide":"RestedXP Midnight\\a) Atal'Aman","step":1,"step_order":1,"cleared_stop":false,"restage":false}
+6935|2026-12-06 00:18:32|skipped|{"guide":"RestedXP Midnight\\a) Atal'Aman","step":1,"zygor_step":1,"action":"accept","quest":93409,"kind":"no_starter","detail":"accept quest 93409: no starter relation row","via_giver":false}
+6936|2026-12-06 00:18:32|open|{"guide":"RestedXP Midnight\\a) Atal'Aman","step":2,"zygor_step":2,"action":"objective","quest_id":0,"objective":-1,"npc_id":0,"npc_name":"","gameobject_id":0,"item_id":0,"from_step":-1,"step_map":2962,"step_x":5172.5361328125,"step_y":-5965.88720703125}
+6940|2026-12-06 00:18:32|done|{"guide":"RestedXP Midnight\\a) Atal'Aman","step":2,"zygor_step":2,"ms":1}
+6941|2026-12-06 00:18:33|open|{"guide":"RestedXP Midnight\\a) Atal'Aman","step":3,"zygor_step":2,"action":"talk","quest_id":0,"objective":-1,"npc_id":0,"npc_name":"Torundo The Grizzled","gameobject_id":0,"item_id":0,"from_step":2,"step_map":2962,"step_x":5172.5361328125,"step_y":-5965.88720703125}
+6942|2026-12-06 00:18:33|done|{"guide":"RestedXP Midnight\\a) Atal'Aman","step":3,"zygor_step":2,"ms":0}
+6943|2026-12-06 00:18:33|open|{"guide":"RestedXP Midnight\\a) Atal'Aman","step":4,"zygor_step":3,"action":"objective","quest_id":0,"objective":-1,"npc_id":0,"npc_name":"","gameobject_id":0,"item_id":0,"from_step":3,"step_map":2962,"step_x":5116.22705078125,"step_y":-5975.244140625}
+6944|2026-12-06 00:18:33|done|{"guide":"RestedXP Midnight\\a) Atal'Aman","step":4,"zygor_step":3,"ms":1}
+6946|2026-12-06 00:18:33|open|{"guide":"RestedXP Midnight\\a) Atal'Aman","step":5,"zygor_step":4,"action":"objective","quest_id":0,"objective":-1,"npc_id":0,"npc_name":"","gameobject_id":0,"item_id":0,"from_step":4,"step_map":2962,"step_x":5135.43408203125,"step_y":-6059.8310546875}
+6950|2026-12-06 00:18:33|done|{"guide":"RestedXP Midnight\\a) Atal'Aman","step":5,"zygor_step":4,"ms":0}
+6951|2026-12-06 00:18:33|open|{"guide":"RestedXP Midnight\\a) Atal'Aman","step":6,"zygor_step":4,"action":"objective","quest_id":0,"objective":-1,"npc_id":0,"npc_name":"","gameobject_id":0,"item_id":0,"from_step":5,"step_map":2962,"step_x":5200.85400390625,"step_y":-6140.84716796875}
+6952|2026-12-06 00:18:33|done|{"guide":"RestedXP Midnight\\a) Atal'Aman","step":6,"zygor_step":4,"ms":0}
+6953|2026-12-06 00:18:34|open|{"guide":"RestedXP Midnight\\a) Atal'Aman","step":7,"zygor_step":4,"action":"objective","quest_id":0,"objective":-1,"npc_id":0,"npc_name":"","gameobject_id":0,"item_id":0,"from_step":6,"step_map":2962,"step_x":5218.419921875,"step_y":-6122.501953125}
+6954|2026-12-06 00:18:34|done|{"guide":"RestedXP Midnight\\a) Atal'Aman","step":7,"zygor_step":4,"ms":0}
+6955|2026-12-06 00:18:34|open|{"guide":"RestedXP Midnight\\a) Atal'Aman","step":8,"zygor_step":4,"action":"objective","quest_id":0,"objective":-1,"npc_id":0,"npc_name":"","gameobject_id":0,"item_id":0,"from_step":7,"step_map":2962,"step_x":5224.412109375,"step_y":-6166.333984375}
+6956|2026-12-06 00:18:34|done|{"guide":"RestedXP Midnight\\a) Atal'Aman","step":8,"zygor_step":4,"ms":1}
+6957|2026-12-06 00:18:34|open|{"guide":"RestedXP Midnight\\a) Atal'Aman","step":9,"zygor_step":4,"action":"objective","quest_id":0,"objective":-1,"npc_id":0,"npc_name":"","gameobject_id":0,"item_id":0,"from_step":8,"step_map":2962,"step_x":5274.23583984375,"step_y":-6168.796875}
+6958|2026-12-06 00:18:34|done|{"guide":"RestedXP Midnight\\a) Atal'Aman","step":9,"zygor_step":4,"ms":1}
+6959|2026-12-06 00:18:34|open|{"guide":"RestedXP Midnight\\a) Atal'Aman","step":10,"zygor_step":4,"action":"objective","quest_id":0,"objective":-1,"npc_id":0,"npc_name":"","gameobject_id":0,"item_id":0,"from_step":9,"step_map":2962,"step_x":5254.94677734375,"step_y":-6097.26123046875}
+6960|2026-12-06 00:18:34|done|{"guide":"RestedXP Midnight\\a) Atal'Aman","step":10,"zygor_step":4,"ms":1}
+6961|2026-12-06 00:18:35|open|{"guide":"RestedXP Midnight\\a) Atal'Aman","step":11,"zygor_step":4,"action":"objective","quest_id":0,"objective":-1,"npc_id":0,"npc_name":"","gameobject_id":0,"item_id":0,"from_step":10,"step_map":2962,"step_x":5303.9501953125,"step_y":-6117.3310546875}
+6962|2026-12-06 00:18:35|done|{"guide":"RestedXP Midnight\\a) Atal'Aman","step":11,"zygor_step":4,"ms":1}
+6963|2026-12-06 00:18:35|open|{"guide":"RestedXP Midnight\\a) Atal'Aman","step":12,"zygor_step":4,"action":"objective","quest_id":0,"objective":-1,"npc_id":0,"npc_name":"","gameobject_id":0,"item_id":0,"from_step":11,"step_map":2962,"step_x":5298.615234375,"step_y":-6056.8759765625}
+6964|2026-12-06 00:18:35|done|{"guide":"RestedXP Midnight\\a) Atal'Aman","step":12,"zygor_step":4,"ms":1}
+6965|2026-12-06 00:18:35|open|{"guide":"RestedXP Midnight\\a) Atal'Aman","step":13,"zygor_step":4,"action":"objective","quest_id":0,"objective":-1,"npc_id":0,"npc_name":"","gameobject_id":0,"item_id":0,"from_step":12,"step_map":2962,"step_x":5369.69921875,"step_y":-6077.06884765625}
+6966|2026-12-06 00:18:35|done|{"guide":"RestedXP Midnight\\a) Atal'Aman","step":13,"zygor_step":4,"ms":0}
+6967|2026-12-06 00:18:35|open|{"guide":"RestedXP Midnight\\a) Atal'Aman","step":14,"zygor_step":4,"action":"objective","quest_id":0,"objective":-1,"npc_id":0,"npc_name":"","gameobject_id":0,"item_id":0,"from_step":13,"step_map":2962,"step_x":5369.0419921875,"step_y":-6152.6669921875}
+6968|2026-12-06 00:18:35|done|{"guide":"RestedXP Midnight\\a) Atal'Aman","step":14,"zygor_step":4,"ms":1}
+6969|2026-12-06 00:18:36|open|{"guide":"RestedXP Midnight\\a) Atal'Aman","step":15,"zygor_step":5,"action":"objective","quest_id":0,"objective":-1,"npc_id":0,"npc_name":"","gameobject_id":0,"item_id":0,"from_step":14,"step_map":2962,"step_x":5370.10888671875,"step_y":-6075.5908203125}
+6970|2026-12-06 00:18:36|done|{"guide":"RestedXP Midnight\\a) Atal'Aman","step":15,"zygor_step":5,"ms":1}
+6971|2026-12-06 00:18:36|open|{"guide":"RestedXP Midnight\\a) Atal'Aman","step":16,"zygor_step":6,"action":"objective","quest_id":0,"objective":-1,"npc_id":0,"npc_name":"","gameobject_id":0,"item_id":0,"from_step":15,"step_map":2962,"step_x":5370.10888671875,"step_y":-6075.5908203125}
+6972|2026-12-06 00:18:36|done|{"guide":"RestedXP Midnight\\a) Atal'Aman","step":16,"zygor_step":6,"ms":0}
+6973|2026-12-06 00:18:36|open|{"guide":"RestedXP Midnight\\a) Atal'Aman","step":17,"zygor_step":8,"action":"objective","quest_id":0,"objective":-1,"npc_id":0,"npc_name":"","gameobject_id":0,"item_id":0,"from_step":16,"step_map":2962,"step_x":5314.8681640625,"step_y":-6158.701171875}
+6974|2026-12-06 00:18:36|done|{"guide":"RestedXP Midnight\\a) Atal'Aman","step":17,"zygor_step":8,"ms":0}
+6975|2026-12-06 00:18:36|open|{"guide":"RestedXP Midnight\\a) Atal'Aman","step":18,"zygor_step":8,"action":"kill","quest_id":0,"objective":-1,"npc_id":0,"npc_name":"Spiritflayer Jin'Ma","gameobject_id":0,"item_id":0,"from_step":17,"step_map":2962,"step_x":5314.8681640625,"step_y":-6158.701171875,"alive_within_reach":[],"reach_yd":45,"phases":""}
+6976|2026-12-06 00:18:36|done|{"guide":"RestedXP Midnight\\a) Atal'Aman","step":18,"zygor_step":8,"ms":0}
+6977|2026-12-06 00:18:37|open|{"guide":"RestedXP Midnight\\a) Atal'Aman","step":19,"zygor_step":9,"action":"objective","quest_id":0,"objective":-1,"npc_id":0,"npc_name":"","gameobject_id":0,"item_id":0,"from_step":18,"step_map":2962,"step_x":5180.908203125,"step_y":-5952.09716796875}
+6979|2026-12-06 00:18:37|trip_open|{"trip_no":23,"site":"same","to_map":2962,"to_x":5180.908203125,"to_y":-5952.09716796875,"to_z":264.1554260253906,"to_uimap":2535,"from_uimap":2535,"plan_to_uimap":2535,"cost_s":0.24692168831825256,"plan_len_yd":1.4403764009475708,"straight_yd":1.4403764009475708,"route":{"case_id":"Rxpaman","oracle":"cpp","found":true,"total_cost_s":0.2469,"hops":[{"kind":"walk","content_key":null,"title":"walk","edge_id":0,"reverse":false,"src":{"map":2962,"x":5179.5000,"y":-5952.3999,"z":206.9000},"dst":{"map":2962,"x":5180.9082,"y":-5952.0972,"z":264.1554},"cost_s":0.2469}]}}

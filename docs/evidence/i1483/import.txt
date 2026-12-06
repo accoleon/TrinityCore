@@ -1,0 +1,7 @@
+# import: DB_CONTAINER=wow-slice-i1483-db GUIDE_OUT=/tmp/i1483-guide-routes tools/guide-compiler/import-routes.sh --compile (compiler worktree agent-a2c0ddc5d5487c735 @ ddd07e7)
+deriving guide kinds (2026_10_13_02_characters_bot_guide_map_kind.sql)...
+rxp selection rows: 323, kind zone
+deriving post-cap daily rows (2026_10_17_03_characters_bot_guide_map_postcap.sql)...
+done. bot_guide_step rows: 459586, bot_guide_map rows: 1283, bot_instance_route rows: 4407
+# startup after restart (bots-events.sqlite run 6 Debug/startup/conditions)
+{"guide_rows":64458,"guide_conditions":37824,"travel_rows":279,"travel_conditions":158,"unknown_kinds":0,"ms":78}

@@ -1,3 +1,4 @@
+-- Removed before the second pass: DELETE FROM bot_condition WHERE owner='guide' AND cond_id=2147483001; UPDATE bot_guide_step SET complete_cond=NULL WHERE id=37949;
 -- Hand-staged in the slice characters DB only (not a migration): one guide condition on
 -- RestedXP Midnight\a) Atal'Aman step_order 9 (bot_guide_step 37949, talk Fleek 252930).
 INSERT INTO bot_condition (owner,cond_id,alt,kind,arg1,arg2,arg3,op,negate,raw) VALUES
