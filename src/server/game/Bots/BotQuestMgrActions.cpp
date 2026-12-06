@@ -6262,6 +6262,26 @@ void BotQuestMgr::DoKill(Player* bot, State& state, BotGuideStep const& step)
             Advance(bot, state);
             return;
         }
+
+        // The row's own objective is an ITEM that no creature or gameobject loots and no gold vendor sells: killing
+        // the named creatures can never credit it, so the row stops with `no_drop_source` instead of fighting on.
+        if (step.QuestId == questId && step.ObjectiveIndex >= 1)
+            if (Quest const* const quest = sObjectMgr->GetQuestTemplate(questId))
+                if (QuestObjective const* const own = GetGuideQuestObjective(quest, step.ObjectiveIndex))
+                    if (own->Type == QUEST_OBJECTIVE_ITEM && own->ObjectID > 0
+                        && bot->GetQuestObjectiveData(*own) < own->Amount)
+                    {
+                        uint32 const itemId = uint32(own->ObjectID);
+                        if (GetItemSourceCreatures(itemId).empty() && GetItemSourceGameObjects(itemId).empty()
+                            && GetItemGoldVendors(itemId).empty())
+                        {
+                            std::string const detail = DescribeMissingDropSource(itemId);
+                            RecordProblem(bot, state, questId, PROBLEM_NO_DROP_SOURCE, detail);
+                            FailStep(bot, state, questId, PROBLEM_NO_DROP_SOURCE,
+                                "nothing in this world loots item " + std::to_string(itemId) + ": " + detail);
+                            return;
+                        }
+                    }
     }
 
     // Zygor's *counted-kill* form names no creature at all ("#16# Skullsplitter Trolls
