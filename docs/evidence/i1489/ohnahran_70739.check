@@ -1,0 +1,5 @@
+db world "SELECT npcflag & 1 FROM creature_template WHERE entry = 196449" == 1
+db world "SELECT npcflag & 1 FROM creature_template WHERE entry = 196249" == 1
+db world "SELECT COUNT(*) FROM gameobject WHERE guid BETWEEN 99470205 AND 99470217" == 13
+db world "SELECT COUNT(*) FROM gameobject_loot_template WHERE Entry = 376189 AND Item = 201044" == 1
+db "SELECT COUNT(*) FROM character_queststatus_rewarded WHERE quest = 70739" >= 1

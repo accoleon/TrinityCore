@@ -7025,7 +7025,12 @@ void BotQuestMgr::DoHint(Player* bot, State& state, BotGuideStep const& step)
     // the coordinate if needed, then keep trying (the watchdog / next item use
     // handles the rest). This is what lets an 8-fire objective finish in one
     // pass instead of one fire per turn-in retry.
-    if (step.QuestId && HasIncompleteQuestItemObjective(bot, step.QuestId, step.ItemId))
+    // A row naming no item whose quest has an open GAMEOBJECT objective is that object's credit (a goober's use), not
+    // an item use: the quest item the bot carries (a tart handed over at an earlier row) is not waited for here.
+    uint32 ownGameObjectEntry = 0;
+    bool const gameObjectCredit = step.Action == BotGuideAction::Objective && !step.ItemId && step.QuestId
+        && FindIncompleteGameObjectObjective(bot, step.QuestId, ownGameObjectEntry);
+    if (step.QuestId && !gameObjectCredit && HasIncompleteQuestItemObjective(bot, step.QuestId, step.ItemId))
     {
         if (step.HasCoordinate())
         {
@@ -7058,7 +7063,7 @@ void BotQuestMgr::DoHint(Player* bot, State& state, BotGuideStep const& step)
     if (step.QuestId)
     {
         uint32 itemId = 0;
-        if (FindStepHuntItem(bot, step, itemId)
+        if (!gameObjectCredit && FindStepHuntItem(bot, step, itemId)
             && GetItemSourceCreatures(itemId).empty() && GetItemSourceGameObjects(itemId).empty())
         {
             std::string detail = DescribeMissingDropSource(itemId);
