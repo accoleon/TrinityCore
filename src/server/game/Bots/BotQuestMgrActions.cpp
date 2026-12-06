@@ -7852,7 +7852,8 @@ std::vector<uint32> const& BotQuestMgr::GetItemGoldVendors(uint32 itemId)
     return itr == index.end() ? none : itr->second;
 }
 
-GameObject* BotQuestMgr::PickClickObject(Player* bot, std::vector<uint32> const& entries, uint32 questId /*= 0*/) const
+GameObject* BotQuestMgr::PickClickObject(Player* bot, std::vector<uint32> const& entries, uint32 questId /*= 0*/,
+    uint32 ownEntry /*= 0*/) const
 {
     // An object whose own GAMEOBJECT objective of the step's quest the bot already filled is spent for this quest.
     Quest const* const quest = questId ? sObjectMgr->GetQuestTemplate(questId) : nullptr;
@@ -7893,6 +7894,7 @@ GameObject* BotQuestMgr::PickClickObject(Player* bot, std::vector<uint32> const&
     };
 
     // The entries named come first, as DoClick's own search: a same-named object stands in only for one left used.
+    GameObject* nearestOwn = nullptr;
     GameObject* nearestNamed = nullptr;
     GameObject* nearestAlike = nullptr;
     GameObject* nearestReady = nullptr;
@@ -7904,6 +7906,9 @@ GameObject* BotQuestMgr::PickClickObject(Player* bot, std::vector<uint32> const&
         if (!alike || candidate->IsInvisibleDueToDespawn(bot))
             continue;
         float const dist = bot->GetDistance(candidate);
+        if (ownEntry && candidate->GetEntry() == ownEntry && !leftUsed(candidate)
+            && (!nearestOwn || dist < bot->GetDistance(nearestOwn)))
+            nearestOwn = candidate;
         if (named && (!nearestNamed || dist < bot->GetDistance(nearestNamed)))
             nearestNamed = candidate;
         if (!nearestAlike || dist < bot->GetDistance(nearestAlike))
@@ -7911,6 +7916,8 @@ GameObject* BotQuestMgr::PickClickObject(Player* bot, std::vector<uint32> const&
         if (!leftUsed(candidate) && (!nearestReady || dist < bot->GetDistance(nearestReady)))
             nearestReady = candidate;
     }
+    if (nearestOwn)
+        return nearestOwn;
     if (nearestNamed && !leftUsed(nearestNamed))
         return nearestNamed;
     if (nearestReady)
@@ -7963,9 +7970,16 @@ void BotQuestMgr::DoClick(Player* bot, State& state, BotGuideStep const& step)
 
     // A click line naming several `##ids` clicks the nearest spawned one of them (the
     // nearest one not left used by an earlier click, when one is).
+    // The step's own GAMEOBJECT objective names which of them credits it, so its object is preferred.
     if (step.TargetIds.size() > 1)
     {
-        GameObject* nearest = PickClickObject(bot, step.TargetIds, step.QuestId);
+        uint32 ownEntry = 0;
+        if (step.QuestId && step.ObjectiveIndex >= 1)
+            if (QuestObjective const* own = GetGuideQuestObjective(sObjectMgr->GetQuestTemplate(step.QuestId), step.ObjectiveIndex);
+                own && own->Type == QUEST_OBJECTIVE_GAMEOBJECT
+                && std::find(step.TargetIds.begin(), step.TargetIds.end(), uint32(own->ObjectID)) != step.TargetIds.end())
+                ownEntry = uint32(own->ObjectID);
+        GameObject* nearest = PickClickObject(bot, step.TargetIds, step.QuestId, ownEntry);
         BotGuideStep single = step;
         single.TargetIds.clear();
         if (nearest)
