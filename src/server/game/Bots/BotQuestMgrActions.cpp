@@ -7852,8 +7852,20 @@ std::vector<uint32> const& BotQuestMgr::GetItemGoldVendors(uint32 itemId)
     return itr == index.end() ? none : itr->second;
 }
 
-GameObject* BotQuestMgr::PickClickObject(Player* bot, std::vector<uint32> const& entries) const
+GameObject* BotQuestMgr::PickClickObject(Player* bot, std::vector<uint32> const& entries, uint32 questId /*= 0*/) const
 {
+    // An object whose own GAMEOBJECT objective of the step's quest the bot already filled is spent for this quest.
+    Quest const* const quest = questId ? sObjectMgr->GetQuestTemplate(questId) : nullptr;
+    auto objectiveFilled = [bot, quest](GameObject* go)
+    {
+        if (!quest || bot->GetQuestStatus(quest->GetQuestId()) != QUEST_STATUS_INCOMPLETE)
+            return false;
+        for (QuestObjective const& objective : quest->GetObjectives())
+            if (objective.Type == QUEST_OBJECTIVE_GAMEOBJECT && uint32(objective.ObjectID) == go->GetEntry())
+                return bot->GetQuestObjectiveData(objective) >= objective.Amount;
+        return false;
+    };
+
     std::vector<GameObjectTemplate const*> templates;
     for (uint32 entry : entries)
         if (GameObjectTemplate const* info = sObjectMgr->GetGameObjectTemplate(entry))
@@ -7867,10 +7879,13 @@ GameObject* BotQuestMgr::PickClickObject(Player* bot, std::vector<uint32> const&
         options.GameObjectType = GameobjectTypes(templates.front()->type);
     bot->GetGameObjectListWithOptionsInGrid(candidates, BOT_GAMEOBJECT_SEARCH_RANGE, options);
 
-    // A use that leaves the object active until a reset: the button/door/goober state, or a lock key spell.
-    auto leftUsed = [](GameObject* go)
+    // A use that leaves the object active until a reset: the button/door/goober state, or a lock key spell. The state
+    // read is the one this bot sees: a multi-interact object keeps its use per player, and stays ready for the others.
+    auto leftUsed = [bot, &objectiveFilled](GameObject* go)
     {
-        if (go->GetGoState() == GO_STATE_READY)
+        if (objectiveFilled(go))
+            return true;
+        if (go->GetGoStateFor(bot->GetGUID()) == GO_STATE_READY)
             return false;
         GameobjectTypes const type = go->GetGoType();
         return type == GAMEOBJECT_TYPE_BUTTON || type == GAMEOBJECT_TYPE_DOOR || type == GAMEOBJECT_TYPE_GOOBER
@@ -7886,7 +7901,7 @@ GameObject* BotQuestMgr::PickClickObject(Player* bot, std::vector<uint32> const&
         bool const named = std::find(entries.begin(), entries.end(), candidate->GetEntry()) != entries.end();
         bool const alike = named || std::any_of(templates.begin(), templates.end(), [&](GameObjectTemplate const* t)
             { return t->type == candidate->GetGoType() && t->name == candidate->GetGOInfo()->name; });
-        if (!alike)
+        if (!alike || candidate->IsInvisibleDueToDespawn(bot))
             continue;
         float const dist = bot->GetDistance(candidate);
         if (named && (!nearestNamed || dist < bot->GetDistance(nearestNamed)))
@@ -7950,7 +7965,7 @@ void BotQuestMgr::DoClick(Player* bot, State& state, BotGuideStep const& step)
     // nearest one not left used by an earlier click, when one is).
     if (step.TargetIds.size() > 1)
     {
-        GameObject* nearest = PickClickObject(bot, step.TargetIds);
+        GameObject* nearest = PickClickObject(bot, step.TargetIds, step.QuestId);
         BotGuideStep single = step;
         single.TargetIds.clear();
         if (nearest)
@@ -8083,8 +8098,9 @@ void BotQuestMgr::DoClick(Player* bot, State& state, BotGuideStep const& step)
     // Acherus Soul Prison (191577, 191580-191590, autoClose 0) stays active until its
     // freed Unworthy Initiate respawns, and a click on it then frees nobody - and among
     // the same-named objects too, since the guide pins one of them.
-    if (go && go->GetGoState() != GO_STATE_READY)
-        if (GameObject* ready = PickClickObject(bot, { step.GameObjectId }); ready && ready != go && ready->GetGoState() == GO_STATE_READY)
+    if (go && go->GetGoStateFor(bot->GetGUID()) != GO_STATE_READY)
+        if (GameObject* ready = PickClickObject(bot, { step.GameObjectId });
+            ready && ready != go && ready->GetGoStateFor(bot->GetGUID()) == GO_STATE_READY)
         {
             if (ready->GetEntry() != step.GameObjectId)
             {
