@@ -1,0 +1,6 @@
+db world "SELECT COUNT(*) FROM updates WHERE name = '2026_12_05_29_world_ohnahran_connection_loot.sql'" == 1
+db world "SELECT COUNT(*) FROM creature_loot_template WHERE (Entry = 190961 AND Item = 191103) OR (Entry = 190708 AND Item = 191102) OR (Entry = 186308 AND Item = 191085) OR (Entry IN (186456, 193996) AND Item = 198460)" == 5
+db world "SELECT COUNT(*) FROM gameobject_template t JOIN gameobject_loot_template l ON l.Entry = t.Data1 WHERE t.entry = 376152 AND l.Item = 191101" == 1
+db world "SELECT COUNT(*) FROM creature_template_difficulty WHERE Entry IN (186456, 193996) AND DifficultyID IN (0, 1) AND LootID = Entry" == 4
+db hotfixes "SELECT COUNT(*) FROM updates WHERE name = '2026_12_05_02_hotfixes_ohnahran_connection_items.sql'" == 1
+log DBErrors.log "Item (19110[123]|191085|198460): item does not exist" == 0
