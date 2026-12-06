@@ -1,0 +1,15 @@
+# The Coiled Altar: Malacrass's health runs out; the Intermission begins.
+type /cleartarget
+sleep 1
+key Return
+sleep 1
+type /target Hex Lord Malacrass
+sleep 1
+key Return
+sleep 1
+type /s .damage 2000000000
+sleep 1
+key Return
+sleep 1
+sleep 2
+assert-log 'Hex Lord Malacrass \(259854\) stage Stage Two -> Intermission' >= 1

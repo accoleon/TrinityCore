@@ -1,0 +1,58 @@
+# The Coiled Altar (DungeonEncounter 3429) on Normal: the pull of Zul'jan (Malacrass wakes when Zul'jan falls).
+# The GM character (god mode) and the ten staged bots of the raid stand at the boss; the GM character pulls with .damage 1
+# and stays on the threat list (the bots do not attack these bosses).
+sleep 3
+type /cleartarget
+sleep 1
+key Return
+sleep 1
+type /s .go xyz -45.0 0.0 557.83 3004
+sleep 1
+key Return
+sleep 1
+sleep 9
+type /s .cheat god on
+sleep 1
+key Return
+sleep 1
+console bots teleport Agdem -45.0 0.0 557.83 3004
+console bots teleport Sarsam -45.0 0.0 557.83 3004
+console bots teleport Halsey -45.0 0.0 557.83 3004
+console bots teleport Fanley -45.0 0.0 557.83 3004
+console bots teleport Kevyn -45.0 0.0 557.83 3004
+console bots teleport Jayson -45.0 0.0 557.83 3004
+console bots teleport Hrwarr -45.0 0.0 557.83 3004
+console bots teleport Kozal -45.0 0.0 557.83 3004
+console bots teleport Vpdkrune -45.0 0.0 557.83 3004
+console bots teleport Vpdkrunf -45.0 0.0 557.83 3004
+sleep 6
+type /s .go xyz 1145 2 447.5 3004
+sleep 1
+key Return
+sleep 1
+sleep 3
+console bots teleport Agdem 1145 2 447.5 3004
+console bots teleport Sarsam 1145 2 447.5 3004
+console bots teleport Halsey 1145 2 447.5 3004
+console bots teleport Fanley 1145 2 447.5 3004
+console bots teleport Kevyn 1145 2 447.5 3004
+console bots teleport Jayson 1145 2 447.5 3004
+console bots teleport Hrwarr 1145 2 447.5 3004
+console bots teleport Kozal 1145 2 447.5 3004
+console bots teleport Vpdkrune 1145 2 447.5 3004
+console bots teleport Vpdkrunf 1145 2 447.5 3004
+sleep 4
+type /cleartarget
+sleep 1
+key Return
+sleep 1
+type /target Zul\'jan
+sleep 1
+key Return
+sleep 1
+type /s .damage 1
+sleep 1
+key Return
+sleep 1
+sleep 4
+assert-log 'encounter 6 \(DungeonEncounter 3429\) NOT_STARTED -> IN_PROGRESS' >= 1

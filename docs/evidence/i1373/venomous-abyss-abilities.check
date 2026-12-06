@@ -175,6 +175,86 @@ log "\[3421 t=[0-9.]+s\] Ithraz \(257368\) casts 1306876 Sanguine Storm on none"
 log "encounter 5 \(DungeonEncounter 3421\) IN_PROGRESS -> DONE" == 1
 log "Ithraz \(257368\) corpse loot for" >= 1
 
+# The Coiled Altar (DungeonEncounter 3429): Stage One 0-96 s (Zul'jan), Stage Two (Malacrass) from Zul'jan's fall, Intermission from Malacrass's fall, Stage Three to the kills
+log "\[3429 t=[0-9.]+s\] Zul.jan \(257911\) stage pull -> Stage One" == 1
+log "\[3429 t=[0-9.]+s\] Hex Lord Malacrass \(259854\) stage pull -> Stage One" == 1
+log "\[3429 t=0\.0s\] Zul.jan \(257911\) casts 1282487 Fangs of the Coiled Altar" == 1
+log "\[3429 t=8[0-9]\.[0-9]s\] Zul.jan \(257911\) casts 1282487 Fangs of the Coiled Altar" >= 1
+log "\[3429 t=2\.0s\] Zul.jan \(257911\) casts 1299960 Toxic Deluge" == 1
+log "\[3429 t=4[0-9]\.[0-9]s\] Zul.jan \(257911\) casts 1299960 Toxic Deluge" >= 1
+log "\[3429 t=12\.0s\] Zul.jan \(257911\) casts 1283832 Axegrinder" == 1
+log "\[3429 t=15\.0s\] Axegrinder \(260474\) joins the fight" >= 5
+log "\[3429 t=15\.0s\] Axegrinder \(260474\) casts 1283841 Axegrinder" >= 5
+log "\[3429 t=17\.0s\] Axegrinder \(260474\) casts 1285017 Axegrinder" >= 1
+log "\[3429 t=20\.0s\] Zul.jan \(257911\) casts 1299684 Sever on [A-Za-z]" == 1
+log "\[3429 t=37\.0s\] Zul.jan \(257911\) casts 1299684 Sever on [A-Za-z]" == 1
+log "\[3429 t=28\.0s\] Zul.jan \(257911\) casts 1282287 Venomfang on [A-Z]" == 1
+log "\[3429 t=63\.0s\] Zul.jan \(257911\) casts 1282287 Venomfang on [A-Z]" == 1
+log "\[3429 t=42\.0s\] Zul.jan \(257911\) casts 1283485 Guillotine on none" == 1
+log "\[3429 t=45\.5s\] Zul.jan \(257911\) casts 1283489 Guillotine on [A-Z]" == 1
+log "\[3429 t=[0-9.]+s\] Zul.jan \(257911\) stage Stage One -> Stage Two" == 1
+log "\[3429 t=[0-9.]+s\] Hex Lord Malacrass \(259854\) stage Stage One -> Stage Two" == 1
+log "\[3429 t=[0-9.]+s\] Hex Lord Malacrass \(259854\) casts 1288624 Dreadful Presence" == 1
+log "\[3429 t=[0-9.]+s\] Hex Lord Malacrass \(259854\) casts 1307184 Dread Bolt on [A-Za-z]" >= 40
+log "\[3429 t=[0-9.]+s\] Hex Lord Malacrass \(259854\) casts 1285643 Dreadmarch on none" == 2
+log "\[3429 t=[0-9.]+s\] Hex Lord Malacrass \(259854\) casts 1297445 Dreadmarch on [A-Z][a-z]+ - freed" >= 6
+log "\[3429 t=[0-9.]+s\] Manifestation of Dread \(261218\) joins the fight" >= 6
+log "\[3429 t=[0-9.]+s\] Manifestation of Dread \(261218\) casts 1285847 Unassailable" >= 6
+log "\[3429 t=[0-9.]+s\] Manifestation of Dread \(261218\) casts 1285911 Unnerving Fixation on [A-Z]" >= 6
+log "\[3429 t=[0-9.]+s\] Hex Lord Malacrass \(259854\) casts 1310882 Gloombomb on [A-Z]" == 2
+log "\[3429 t=[0-9.]+s\] Hex Lord Malacrass \(259854\) casts 1286620 Soul Sever on [A-Za-z]" == 1
+log "\[3429 t=[0-9.]+s\] Hex Lord Malacrass \(259854\) casts 1286918 Eternal Nightfall" == 2
+log "\[3429 t=[0-9.]+s\] Hex Lord Malacrass \(259854\) stage Stage Two -> Intermission" == 1
+log "\[3429 t=[0-9.]+s\] Zul.jan \(257911\) stage Stage Two -> Intermission" == 1
+log "\[3429 t=[0-9.]+s\] Hex Lord Malacrass \(259854\) casts 1304028 Deathguard" == 1
+log "\[3429 t=[0-9.]+s\] Hex Lord Malacrass \(259854\) casts 1304032 Soulbinding" == 1
+log "\[3429 t=[0-9.]+s\] Zul.jan \(257911\) casts 1304033 Ghastly Regeneration" == 1
+log "\[3429 t=[0-9.]+s\] Zul.jan \(257911\) casts 1304498 Ghastly Regeneration" == 1
+log "\[3429 t=[0-9.]+s\] Zul.jan \(257911\) stage Intermission -> Stage Three" == 1
+log "\[3429 t=[0-9.]+s\] Hex Lord Malacrass \(259854\) stage Intermission -> Stage Three" == 1
+log "\[3429 t=[0-9.]+s\] Zul.jan \(257911\) casts 1298381 Defilement of the Coiled Altar" == 1
+log "\[3429 t=[0-9.]+s\] Zul.jan \(257911\) casts 1307292 Blighted Sever on [A-Za-z]" == 1
+log "encounter 6 \(DungeonEncounter 3429\) IN_PROGRESS -> DONE" == 1
+log "Zul.jan \(257911\) corpse loot for|Hex Lord Malacrass \(259854\) corpse loot for" >= 1
+
+# Ula'tek (DungeonEncounter 3492), a fight of about 300 s: Stage One to 130 s, Stage Two (dive) to 170 s, Stage Three; Gore Rattle is its second creature
+log "\[3492 t=[0-9.]+s\] Ula.tek \(268956\) stage pull -> Stage One" == 1
+log "\[3492 t=[0-9.]+s\] Gore Rattle \(259555\) stage pull -> Stage One" == 1
+log "\[3492 t=10\.0s\] Ula.tek \(268956\) casts 1298367 Mother.s Wrath on [A-Za-z]" == 1
+log "\[3492 t=72\.0s\] Ula.tek \(268956\) casts 1298367 Mother.s Wrath on [A-Za-z]" == 1
+log "\[3492 t=239\.0s\] Ula.tek \(268956\) casts 1298367 Mother.s Wrath on [A-Za-z]" == 1
+log "\[3492 t=42\.0s\] Ula.tek \(268956\) casts 1319282 Caustic Waves" == 1
+log "\[3492 t=84\.0s\] Ula.tek \(268956\) casts 1319282 Caustic Waves" == 1
+log "\[3492 t=62\.0s\] Ula.tek \(268956\) casts 1304012 Call of the Serpent" == 1
+log "\[3492 t=171\.4s\] Ula.tek \(268956\) casts 1304012 Call of the Serpent" == 1
+log "\[3492 t=291\.5s\] Ula.tek \(268956\) casts 1300751 Call of the Serpent" == 1
+log "\[3492 t=130\.0s\] Ula.tek \(268956\) casts 1286860 Rage of the Shackled" == 1
+log "\[3492 t=[0-9.]+s\] Ula.tek \(268956\) stage Stage One -> Stage Two" == 1
+log "\[3492 t=170\.0s\] Ula.tek \(268956\) stage Stage Two -> Stage Three" == 1
+log "\[3492 t=20\.0s\] Gore Rattle \(259555\) casts 1308927 Spectral Coils" == 1
+log "\[3492 t=104\.0s\] Gore Rattle \(259555\) casts 1308927 Spectral Coils" == 1
+log "\[3492 t=2[0-9]\.[0-9]s\] Spectral Coil \(267679\) casts 1299010" >= 3
+log "\[3492 t=35\.0s\] Gore Rattle \(259555\) casts 1296301 Mephitic Thrash" == 1
+log "\[3492 t=76\.0s\] Gore Rattle \(259555\) casts 1296301 Mephitic Thrash" == 1
+log "\[3492 t=42\.0s\] Gore Rattle \(259555\) casts 1311807 Caustic Waves" == 1
+log "\[3492 t=84\.0s\] Gore Rattle \(259555\) casts 1311807 Caustic Waves" == 1
+log "\[3492 t=[0-9.]+s\] Gore Rattle \(259555\) casts 1299206 Rattler Slam on [A-Z]" >= 1
+log "\[3492 t=138\.6s\] Doomscale Egg \(268164\) casts 1306862 Hatching Doom" >= 1
+log "\[3492 t=138\.6s\] Doomscale Warden \(264045\) joins the fight" >= 2
+log "\[3492 t=14[0-9]\.[0-9]s\] Doomscale Warden \(264045\) casts 1301213 Shadow Molt" >= 1
+log "\[3492 t=15[0-9]\.[0-9]s\] Doomscale Warden \(264045\) casts 1302950 Writhing Gestation" >= 1
+log "\[3492 t=15[0-9]\.[0-9]s\] Doomscale Warden \(264045\) casts 1290779 Malice on [A-Z]" >= 1
+log "\[3492 t=16[0-9]\.[0-9]s\] Doomscale Warden \(264045\) casts 1301117 Grasping Fangs on [A-Z]" >= 1
+log "\[3492 t=[0-9.]+s\] Blightscale Clutch \(263535\) joins the fight" >= 3
+log "\[3492 t=[0-9.]+s\] Blightscale Clutch \(263535\) casts 1290990 Writhing Gestation" >= 3
+log "\[3492 t=[0-9.]+s\] Blightscale Clutch \(263535\) hatches a Blightscale Viper" >= 3
+log "\[3492 t=[0-9.]+s\] Blightscale Viper \(261915\) casts 1301800 Acidic Burst on [A-Z]" >= 3
+log "\[3492 t=200\.5s\] Weakened Doomscale \(269200\) casts 1303410" == 2
+log "\[3492 t=208\.0s\] Weakened Doomscale \(269200\) casts 1305650" == 2
+log "\[3492 t=214\.0s\] Weakened Doomscale \(269200\) casts 1305709" >= 1
+log "encounter 7 \(DungeonEncounter 3492\) IN_PROGRESS -> DONE" == 1
+log "Ula.tek \(268956\) corpse loot for|Gore Rattle \(259555\) corpse loot for" >= 1
+
 # No DB errors for the raid, its scripts or the new ids; no crash
-log DBErrors.log "(3004|venomous|Venomous|sszorak|Sszorak|boss_twin_fangs|npc_twin_fangs|257347|257361|257368|264023|nekzali|sentinel|1285681|1290003|1287426|1292036|1284103|1292034|1284110|1299673|1289855|1284251|1284483|1288232|1284487|1288260|261509|263050|260766|261584|262030|264706|268045|270001|270069|259408|261679|260905|1280935|explorer|vashnik)" == 0
+log DBErrors.log "(3004|venomous|Venomous|sszorak|Sszorak|boss_twin_fangs|npc_twin_fangs|257347|257361|257368|264023|nekzali|sentinel|1285681|1290003|1287426|1292036|1284103|1292034|1284110|1299673|1289855|1284251|1284483|1288232|1284487|1288260|261509|263050|260766|261584|262030|264706|268045|270001|270069|259408|261679|260905|1280935|explorer|vashnik|3429|3492|257911|259854|268956|259555|260474|261218|267679|268164|264045|263535|261915|269200|boss_coiled_altar|boss_ulatek|boss_gore_rattle|npc_venomous_abyss_timed_add)" == 0
 log "ASSERTION FAILED|Segmentation|Crash" == 0
