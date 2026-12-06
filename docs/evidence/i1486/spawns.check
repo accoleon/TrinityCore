@@ -1,0 +1,4 @@
+db world "select count(*) from updates where name like '2026_12_05_31_world_ohnahran_maruukai%' and state<>'' " == 1
+db world "select count(*) from creature where guid between 99467469 and 99467473" == 5
+db world "select count(*) from gameobject where guid between 99470190 and 99470204" == 15
+db world "select count(*) from creature_questender where quest=65806 and id=181217" == 1
