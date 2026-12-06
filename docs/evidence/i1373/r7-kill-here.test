@@ -1,0 +1,69 @@
+# Run 7: GM kills the pack near the Behemoth spot (.damage on /targetenemy)
+# Run 7: trash pull 'x' at 350 24 516 3004: GM (god mode, attackable) enters, waits 0 s, then kills the pack with .damage on /targetenemy.
+type /cleartarget
+sleep 1
+key Return
+sleep 1
+type /s .go xyz 350 24 516 3004
+sleep 1
+key Return
+sleep 8
+sleep 0
+type /targetenemy
+sleep 1
+key Return
+sleep 1
+type /s .damage 50000000
+sleep 1
+key Return
+sleep 2
+type /targetenemy
+sleep 1
+key Return
+sleep 1
+type /s .damage 50000000
+sleep 1
+key Return
+sleep 2
+type /targetenemy
+sleep 1
+key Return
+sleep 1
+type /s .damage 50000000
+sleep 1
+key Return
+sleep 2
+type /targetenemy
+sleep 1
+key Return
+sleep 1
+type /s .damage 50000000
+sleep 1
+key Return
+sleep 2
+type /targetenemy
+sleep 1
+key Return
+sleep 1
+type /s .damage 50000000
+sleep 1
+key Return
+sleep 2
+type /targetenemy
+sleep 1
+key Return
+sleep 1
+type /s .damage 50000000
+sleep 1
+key Return
+sleep 2
+type /cleartarget
+sleep 1
+key Return
+type /targetenemy
+sleep 1
+key Return
+sleep 1
+expect "eval return UnitExists('target')" "$.results[0]" == false
+type /cleartarget
+sleep 1

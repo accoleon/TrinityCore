@@ -1,0 +1,84 @@
+# Run 7: the three trash entries with no spawn (log-only adds) are placed with .npc add (GM setup) on the cleared Behemoth spot, left to fight the GM and the group bots for 40 s, then killed.
+type /cleartarget
+sleep 1
+key Return
+sleep 1
+type /s .go xyz 350 24 516 3004
+sleep 1
+key Return
+sleep 3
+console bots teleport Agdem 350 24 516 3004
+console bots teleport Vpdkrune 350 24 516 3004
+sleep 3
+type /s .npc add 261894
+sleep 1
+key Return
+sleep 1
+type /s .npc add 268486
+sleep 1
+key Return
+sleep 1
+type /s .npc add 268495
+sleep 1
+key Return
+sleep 40
+# Run 7: trash pull 'x' at 0 0 0 3004: the GM (god mode, attackable) and the two god-mode group bots go there, wait 0 s, then the GM kills the pack with .damage on /targetenemy.
+type /cleartarget
+sleep 1
+key Return
+sleep 1
+type /s .go xyz 0 0 0 3004
+sleep 1
+key Return
+sleep 3
+console bots teleport Agdem 0 0 0 3004
+console bots teleport Vpdkrune 0 0 0 3004
+sleep 0
+type /targetenemy
+sleep 1
+key Return
+sleep 1
+type /s .damage 50000000
+sleep 1
+key Return
+sleep 1
+type /targetenemy
+sleep 1
+key Return
+sleep 1
+type /s .damage 50000000
+sleep 1
+key Return
+sleep 1
+type /targetenemy
+sleep 1
+key Return
+sleep 1
+type /s .damage 50000000
+sleep 1
+key Return
+sleep 1
+type /targetenemy
+sleep 1
+key Return
+sleep 1
+type /s .damage 50000000
+sleep 1
+key Return
+sleep 1
+type /targetenemy
+sleep 1
+key Return
+sleep 1
+type /s .damage 50000000
+sleep 1
+key Return
+sleep 1
+type /targetenemy
+sleep 1
+key Return
+sleep 1
+expect "eval return UnitExists('target')" "$.results[0]" == false
+type /cleartarget
+sleep 1
+key Return

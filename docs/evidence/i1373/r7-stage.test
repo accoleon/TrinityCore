@@ -1,0 +1,17 @@
+# Run 7: stage on the cleared Writhing Behemoth spot: the GM goes first, god mode on, gm off; then the two group bots (console: revive, character level <bot> 90, bots teleport <bot> 350 24 516 3004) get god mode from the GM.
+type /cleartarget
+sleep 1
+key Return
+sleep 1
+type /s .go xyz 350 24 516 3004
+sleep 1
+key Return
+sleep 6
+type /s .cheat god on
+sleep 1
+key Return
+sleep 1
+type /s .gm off
+sleep 1
+key Return
+sleep 1
