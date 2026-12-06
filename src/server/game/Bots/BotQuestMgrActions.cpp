@@ -1622,12 +1622,8 @@ namespace
                 spellId = info->spellCaster.spell;
             else if (info->type == GAMEOBJECT_TYPE_GOOBER)
                 spellId = info->goober.spell;
-            SpellInfo const* spellInfo = spellId ? sSpellMgr->GetSpellInfo(spellId, DIFFICULTY_NONE) : nullptr;
-            if (!spellInfo)
-                return false;
-            for (SpellEffectInfo const& effect : spellInfo->GetEffects())
-                if ((effect.IsEffect(SPELL_EFFECT_KILL_CREDIT) || effect.IsEffect(SPELL_EFFECT_KILL_CREDIT2))
-                    && std::find(entries.begin(), entries.end(), uint32(effect.MiscValue)) != entries.end())
+            for (uint32 entry : entries)
+                if (SpellCreditsEntry(spellId, entry))
                     return true;
             return false;
         };

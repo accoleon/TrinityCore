@@ -2087,6 +2087,70 @@ namespace BotQuestDetail
         return false;
     }
 
+    /// True when \a spellId credits \a entry: a KILL_CREDIT/KILL_CREDIT2 effect naming it, its own or one of the
+    /// spell its TRIGGER_SPELL/FORCE_CAST/FORCE_CAST_2 effects cast (a gameobject's use spell that makes its user
+    /// cast the credit spell), two levels deep.
+    bool SpellCreditsEntry(uint32 spellId, uint32 entry, uint32 depth /*= 0*/)
+    {
+        SpellInfo const* spellInfo = spellId ? sSpellMgr->GetSpellInfo(spellId, DIFFICULTY_NONE) : nullptr;
+        if (!spellInfo || !entry)
+            return false;
+        for (SpellEffectInfo const& effect : spellInfo->GetEffects())
+        {
+            if ((effect.IsEffect(SPELL_EFFECT_KILL_CREDIT) || effect.IsEffect(SPELL_EFFECT_KILL_CREDIT2))
+                && uint32(effect.MiscValue) == entry)
+                return true;
+            if (depth < 2 && effect.TriggerSpell && effect.TriggerSpell != spellId
+                && (effect.IsEffect(SPELL_EFFECT_TRIGGER_SPELL) || effect.IsEffect(SPELL_EFFECT_FORCE_CAST)
+                    || effect.IsEffect(SPELL_EFFECT_FORCE_CAST_2))
+                && SpellCreditsEntry(effect.TriggerSpell, entry, depth + 1))
+                return true;
+        }
+        return false;
+    }
+
+    /// True when a spawned gameobject's use spell (a spellcaster's or a goober's) credits \a entry
+    /// (SpellCreditsEntry). Built once from the gameobject spawns and cached for the process lifetime.
+    bool SpawnedGameObjectSpellCredits(uint32 entry)
+    {
+        static std::unordered_set<uint32> const credited = []
+        {
+            std::unordered_set<uint32> spells;
+            std::unordered_set<uint32> seen;
+            for (auto const& [spawnId, data] : sObjectMgr->GetAllGameObjectData())
+            {
+                if (!seen.insert(data.id).second)
+                    continue;
+                GameObjectTemplate const* info = sObjectMgr->GetGameObjectTemplate(data.id);
+                uint32 const spellId = !info ? 0
+                    : info->type == GAMEOBJECT_TYPE_SPELLCASTER ? info->spellCaster.spell
+                    : info->type == GAMEOBJECT_TYPE_GOOBER ? info->goober.spell : 0;
+                if (spellId)
+                    spells.insert(spellId);
+            }
+            std::unordered_set<uint32> entries;
+            auto collect = [&entries](auto&& self, uint32 spellId, uint32 depth) -> void
+            {
+                SpellInfo const* spellInfo = sSpellMgr->GetSpellInfo(spellId, DIFFICULTY_NONE);
+                if (!spellInfo)
+                    return;
+                for (SpellEffectInfo const& effect : spellInfo->GetEffects())
+                {
+                    if ((effect.IsEffect(SPELL_EFFECT_KILL_CREDIT) || effect.IsEffect(SPELL_EFFECT_KILL_CREDIT2)) && effect.MiscValue > 0)
+                        entries.insert(uint32(effect.MiscValue));
+                    if (depth < 2 && effect.TriggerSpell && effect.TriggerSpell != spellId
+                        && (effect.IsEffect(SPELL_EFFECT_TRIGGER_SPELL) || effect.IsEffect(SPELL_EFFECT_FORCE_CAST)
+                            || effect.IsEffect(SPELL_EFFECT_FORCE_CAST_2)))
+                        self(self, effect.TriggerSpell, depth + 1);
+                }
+            };
+            for (uint32 spellId : spells)
+                collect(collect, spellId, 0);
+            return entries;
+        }();
+        return credited.contains(entry);
+    }
+
     bool MonsterObjectiveIsUndeliverable(Player* bot, QuestObjective const& objective)
     {
         if (objective.Type != QUEST_OBJECTIVE_MONSTER || objective.ObjectID <= 0)
@@ -2099,7 +2163,8 @@ namespace BotQuestDetail
 
         uint32 const entry = uint32(objective.ObjectID);
         return !CreatureEntryIsSpawned(entry) && GetKillCreditCreatures(entry).empty() && !SaiCreditsCreature(entry)
-            && !GetSpellClickCreditIndex().contains(entry);    // A script-summoned creature the bot spell-clicks
+            && !GetSpellClickCreditIndex().contains(entry)     // A script-summoned creature the bot spell-clicks
+            && !SpawnedGameObjectSpellCredits(entry);          // A spawned object whose use spell credits it
     }
 } // namespace BotQuestDetail
 
