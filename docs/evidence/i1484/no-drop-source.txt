@@ -1,0 +1,14 @@
+$ tools/observe/observe i1484 check docs/evidence/i1484/no-drop-source.check  (2026-12-05 21:40 PST, before the loot migration applied)
+PASS  1  db  1 >= 1  SELECT COUNT(*) FROM bot_stopped s JOIN characters c ON c.gu
+PASS  2  db  0 == 0  SELECT COUNT(*) FROM updates WHERE name = '2026_12_05_29_wor
+check: 2 passed, 0 failed
+
+$ bot_stopped row
+guid	kind	step	quest_id	reason	detail	attempts	build	stopped_at
+91	quest	114	65805	no_drop_source	nothing in this world loots item 191103: item 191103 is listed in creature_questitem on Mudwalker Salamanther (190961) (the client's own quest-item list) but no creature_loot_template row drops it, and no gameobject loots it	2	addd0dce99b4+	2026-12-06 05:39:09
+
+$ telemetry i1484 timeline Lumtesta --kind ^Guide.(quest.problem|step.failed) --full
+12-05 21:38:11.498  3799  Guide.quest.problem  bot   43        {"step":114,"quest":65805,"reason":"no_drop_source","problem_type":"quest","detail":"item 191103 is listed in creature_questitem on Mudwalker Salamanther (190961) (the client's own quest-item list) but no creature_loot_template row drops it, and no gameobject loots it","recorded":true,"first_sighting":false}
+12-05 21:38:11.498  3800  Guide.step.failed    bot   43        {"guide":"Leveling Guides\\Dragonflight (10-70)\\Full Zones (Story + Side Quests)\\Ohn'ahran Plains (Full Zone)","step":114,"zygor_step":55,"action":"kill","quest_id":65805,"reason":"no_drop_source","detail":"nothing in this world loots item 191103: item 191103 is listed in creature_questitem on Mudwalker Salamanther (190961) (the client's own quest-item list) but no creature_loot_template row drops it, and no gameobject loots it","framework_attempts":1,"then":"relog"}
+12-05 21:39:09.072  3959  Guide.quest.problem  bot   44        {"step":114,"quest":65805,"reason":"no_drop_source","problem_type":"quest","detail":"item 191103 is listed in creature_questitem on Mudwalker Salamanther (190961) (the client's own quest-item list) but no creature_loot_template row drops it, and no gameobject loots it","recorded":true,"first_sighting":false}
+12-05 21:39:09.072  3961  Guide.step.failed    bot   44        {"guide":"Leveling Guides\\Dragonflight (10-70)\\Full Zones (Story + Side Quests)\\Ohn'ahran Plains (Full Zone)","step":114,"zygor_step":55,"action":"kill","quest_id":65805,"reason":"no_drop_source","detail":"nothing in this world loots item 191103: item 191103 is listed in creature_questitem on Mudwalker Salamanther (190961) (the client's own quest-item list) but no creature_loot_template row drops it, and no gameobject loots it","framework_attempts":2,"then":"stop"}

@@ -1,0 +1,2 @@
+db "SELECT COUNT(*) FROM bot_stopped s JOIN characters c ON c.guid = s.guid WHERE c.name = 'Lumtesta' AND s.reason = 'no_drop_source'" >= 1
+db world "SELECT COUNT(*) FROM updates WHERE name = '2026_12_05_29_world_ohnahran_connection_loot.sql'" == 0
