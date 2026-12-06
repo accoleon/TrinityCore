@@ -234,6 +234,29 @@ bool Scenario::IsCompletedStep(ScenarioStepEntry const* step)
     return IsCompletedCriteriaTree(tree);
 }
 
+bool Scenario::IsCompletedCriteriaTreeById(uint32 criteriaTreeId)
+{
+    CriteriaTree const* tree = sCriteriaMgr->GetCriteriaTree(criteriaTreeId);
+    return tree && IsCompletedCriteriaTree(tree);
+}
+
+uint64 Scenario::GetCriteriaTreeQuantity(uint32 criteriaTreeId)
+{
+    CriteriaTree const* tree = sCriteriaMgr->GetCriteriaTree(criteriaTreeId);
+    if (!tree)
+        return 0;
+
+    bool const highest = tree->Entry && CriteriaTreeOperator(tree->Entry->Operator) == CriteriaTreeOperator::Highest;
+    uint64 quantity = 0;
+    CriteriaMgr::WalkCriteriaTree(tree, [this, highest, &quantity](CriteriaTree const* node)
+    {
+        if (node->Criteria)
+            if (Optional<uint64> counter = GetCriteriaCounter(node->Criteria, node))
+                quantity = highest ? std::max(quantity, *counter) : quantity + *counter;
+    });
+    return quantity;
+}
+
 void Scenario::DoForAllPlayers(std::function<void(Player*)> const& worker) const
 {
     for (ObjectGuid guid : _players)

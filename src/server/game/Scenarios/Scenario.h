@@ -73,6 +73,10 @@ class TC_GAME_API Scenario : public CriteriaHandler
         ScenarioStepEntry const* GetStep() const { return _currentstep; }
         ScenarioStepEntry const* GetFirstStep() const;
         ScenarioStepEntry const* GetLastStep() const;
+        // One criteria tree's progress in this scenario, for readers outside the criteria system:
+        // whether the tree is complete, and the summed counter of its criteria (the highest for a Highest tree).
+        bool IsCompletedCriteriaTreeById(uint32 criteriaTreeId);
+        uint64 GetCriteriaTreeQuantity(uint32 criteriaTreeId);
 
         void SendScenarioState(Player const* player) const;
         void SendBootPlayer(Player const* player) const;
