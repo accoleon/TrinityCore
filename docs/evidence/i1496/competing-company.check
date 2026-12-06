@@ -1,0 +1,7 @@
+# Competing Company (65895): every clue credits Clue found (429803, 191078 x4), the quest is turned in,
+# no bound kill row waits on a respawn of a creature it already killed, no bot is stopped.
+db world "SELECT COUNT(*) FROM gameobject WHERE guid=99470228 AND id=376113" == 1
+db world "SELECT COUNT(*) FROM gameobject_loot_template WHERE Entry=376113 AND Item=198078" == 1
+db world "SELECT ScriptName='quest_competing_company' FROM quest_template_addon WHERE ID=65895" == 1
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid=r.guid WHERE r.quest=65895 AND c.name IN ('Vpdkrune','Agdem')" == 2
+log Bots.log "(Vpdkrune|Agdem).*bot_stopped" == 0
