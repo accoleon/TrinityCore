@@ -3475,10 +3475,34 @@ void BotQuestMgr::DoUse(Player* bot, State& state, BotGuideStep const& step)
             // A bound `use` row is its step's objective - with no living target it waits
             // at its point for a respawn (or lets its group's other rows act) instead of handing
             // the objective to a following step.
+            // The creature it waits for is the row's own: its group's row naming a creature (`kill X` before `use the
+            // item on its corpse`), else the creature whose death credits the row's open objective, else that
+            // objective's entry. Only without an own objective is it the quest's first open required one.
             uint32 entry = 0;
-            if (Quest const* quest = sObjectMgr->GetQuestTemplate(questId))
+            Quest const* quest = sObjectMgr->GetQuestTemplate(questId);
+            QuestObjective const* own = quest && step.QuestId == questId && step.ObjectiveIndex >= 1
+                ? GetGuideQuestObjective(quest, step.ObjectiveIndex) : nullptr;
+            if (own && (own->Type == QUEST_OBJECTIVE_MONSTER || own->Type == QUEST_OBJECTIVE_GAMEOBJECT) && own->ObjectID > 0
+                && own->StorageIndex >= 0 && bot->GetQuestObjectiveData(*own) < own->Amount)
+            {
+                uint32 first = 0, end = 0;
+                BoundGroupRange(state, state.Step, first, end);
+                for (uint32 i = first; i < end && !entry; ++i)
+                {
+                    BotGuideStep const& row = state.Route->Steps[i];
+                    if (i != state.Step && row.NpcId && row.QuestId == questId && row.ObjectiveIndex == step.ObjectiveIndex)
+                        entry = row.NpcId;
+                }
+                if (!entry && own->Type == QUEST_OBJECTIVE_MONSTER)
+                    if (std::vector<uint32> const& killers = GetKillCreditCreatures(uint32(own->ObjectID)); !killers.empty())
+                        entry = killers.front();
+                if (!entry)
+                    entry = uint32(own->ObjectID);
+            }
+            if (!entry && quest)
                 for (QuestObjective const& objective : quest->GetObjectives())
                     if ((objective.Type == QUEST_OBJECTIVE_MONSTER || objective.Type == QUEST_OBJECTIVE_GAMEOBJECT)
+                        && !(objective.Flags & QUEST_OBJECTIVE_FLAG_OPTIONAL)
                         && objective.ObjectID > 0 && bot->GetQuestObjectiveData(objective) < objective.Amount)
                     {
                         entry = uint32(objective.ObjectID);
