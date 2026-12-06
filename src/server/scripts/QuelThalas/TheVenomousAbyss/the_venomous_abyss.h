@@ -51,6 +51,7 @@ enum TheVenomousAbyssDataTypes
     DATA_CREATURE_ZULJAN,
     DATA_CREATURE_MALACRASS,
     DATA_CREATURE_ULATEK,
+    DATA_CREATURE_GORE_RATTLE,
 
     // InstanceScript::GetData(DATA_ENCOUNTER_ELAPSED + boss id): milliseconds since that encounter went IN_PROGRESS.
     DATA_ENCOUNTER_ELAPSED = 60
@@ -71,6 +72,7 @@ enum TheVenomousAbyssCreatureIds
     BOSS_ZULJAN            = 257911,
     BOSS_HEX_LORD_MALACRASS = 259854,
     BOSS_ULATEK            = 268956,
+    BOSS_GORE_RATTLE       = 259555, // Ula'tek's tail: the second creature of DungeonEncounter 3492
 
     NPC_RESTLESS_AMANI     = 261509, // Nek'zali: summoned by 1290322
     NPC_ECHO_OF_JAWAE      = 263050, // Nek'zali: summoned by 1289902
@@ -91,14 +93,30 @@ enum TheVenomousAbyssCreatureIds
     NPC_BURNING_VENOM      = 260905,
 
     // The Twin Fangs: the progeny Venomous Emergence calls from the sea.
-    NPC_SPAWN_OF_VEXHUL    = 264023
+    NPC_SPAWN_OF_VEXHUL    = 264023,
+
+    // The Coiled Altar: Axegrinder (Zul'jan's Axegrinder 1283832) and Manifestation of Dread (Malacrass's Dreadmarch).
+    NPC_AXEGRINDER         = 260474,
+    NPC_MANIFESTATION_OF_DREAD = 261218,
+
+    // Ula'tek: Spectral Coils (Gore Rattle), the Doomscale Egg of Rage of the Shackled, its Doomscale Wardens, the
+    // Blightscale Clutches of Call of the Serpent, the Blightscale Viper a Clutch hatches and the Weakened Doomscale.
+    NPC_SPECTRAL_COIL      = 267679,
+    NPC_DOOMSCALE_EGG      = 268164,
+    NPC_DOOMSCALE_WARDEN   = 264045,
+    NPC_BLIGHTSCALE_CLUTCH = 263535,
+    NPC_BLIGHTSCALE_VIPER  = 261915,
+    NPC_WEAKENED_DOOMSCALE = 269200
 };
 
 // InstanceScript actions sent to the encounter adds the instance places.
 enum TheVenomousAbyssActions : int32
 {
     ACTION_ENCOUNTER_START = 1,
-    ACTION_EMPOWER         = 2
+    ACTION_EMPOWER         = 2,
+    ACTION_STAGE_TWO       = 3, // The Coiled Altar: Malacrass wakes when Zul'jan falls
+    ACTION_INTERMISSION    = 4, // The Coiled Altar: Zul'jan joins Malacrass's Soulbinding
+    ACTION_STAGE_THREE     = 5  // The Coiled Altar: both bosses rise again
 };
 
 // A boss creature, its slot and the encounter it belongs to: an encounter with several creatures completes when all die.
@@ -123,7 +141,8 @@ constexpr VenomousAbyssBoss VenomousAbyssBosses[] =
     { BOSS_VEXHUL,             DATA_CREATURE_VEXHUL,            DATA_TWIN_FANGS         },
     { BOSS_ZULJAN,             DATA_CREATURE_ZULJAN,            DATA_COILED_ALTAR       },
     { BOSS_HEX_LORD_MALACRASS, DATA_CREATURE_MALACRASS,         DATA_COILED_ALTAR       },
-    { BOSS_ULATEK,             DATA_CREATURE_ULATEK,            DATA_ULATEK             }
+    { BOSS_ULATEK,             DATA_CREATURE_ULATEK,            DATA_ULATEK             },
+    { BOSS_GORE_RATTLE,        DATA_CREATURE_GORE_RATTLE,       DATA_ULATEK             }
 };
 
 template <class AI, class T>
