@@ -175,6 +175,9 @@ namespace
     // the bot is winning wastes the kill (and the loot/credit) for nothing.
     constexpr float BOT_RETREAT_FLOOR_PCT = 20.0f;
     constexpr float BOT_RETREAT_FINISH_PCT = 25.0f;
+    // Retreats on a kill step with its own kill target among the attackers after which the projection
+    // alone no longer starts one (the health floor still does).
+    constexpr int32 BOT_RETREAT_OBJECTIVE_RETREATS = 2;
     constexpr float BOT_RETREAT_DISTANCE = 40.0f;
     constexpr uint32 BOT_RETREAT_MAX_MS = 20000;
     // How often the regroup walk is re-aimed while the bot is still being
@@ -7675,6 +7678,12 @@ bool BotQuestMgr::RetreatFromFight(Player* bot, State& state)
     float attackerX = 0.0f;
     float attackerY = 0.0f;
     std::string attackersText;
+    BotGuideStep const* const routeStep = (state.Route && state.Step < state.Route->Steps.size())
+        ? &state.Route->Steps[state.Step] : nullptr;
+    std::vector<uint32> const killEntries = routeStep
+        && (routeStep->Action == BotGuideAction::Kill || routeStep->Action == BotGuideAction::Mob)
+        ? routeStep->NpcEntries() : std::vector<uint32>{};
+    bool killTargetOn = false;
 
     for (Unit* attacker : bot->getAttackers())
     {
@@ -7682,6 +7691,8 @@ bool BotQuestMgr::RetreatFromFight(Player* bot, State& state)
             continue;
 
         ++attackers;
+        if (std::ranges::find(killEntries, attacker->GetEntry()) != killEntries.end())
+            killTargetOn = true;
         attackerX += attacker->GetPositionX();
         attackerY += attacker->GetPositionY();
 
@@ -7853,7 +7864,23 @@ bool BotQuestMgr::RetreatFromFight(Player* bot, State& state)
     float const healthLine = sConfigMgr->GetFloatDefault("Bot.Retreat.FloorPct", BOT_RETREAT_FLOOR_PCT);
     bool const lowHealth = healthLine > 0.0f && healthPct <= healthLine;
 
-    if (!losing && !lowHealth)
+    // The step's own kill target walks home and returns to full health when the bot leaves its fight, so a
+    // retreat from it keeps only the kills already made on the creatures that came with it. After
+    // `Bot.Retreat.ObjectiveRetreats` retreats on this step from a fight its kill target is in, the projection
+    // no longer breaks the fight off: the bot fights until the health floor, and the kills it makes on the
+    // way stay made for the next pull.
+    int32 const objectiveRetreats = sConfigMgr->GetIntDefault("Bot.Retreat.ObjectiveRetreats", BOT_RETREAT_OBJECTIVE_RETREATS);
+    bool const committed = killTargetOn && objectiveRetreats > 0 && state.RetreatCount >= uint32(objectiveRetreats);
+    if (losing && committed && !lowHealth && now >= state.RetreatLogMs)
+    {
+        state.RetreatLogMs = now + BOT_RETREAT_HOLD_LOG_MS;
+        BotEvent("Combat", "retreat", "committed").Bot(bot).Span(state.EvAttemptId, state.Trip.EvTripId)
+            .Int("step", state.Route ? int64(state.Step) : -1).Real("hp", healthPct).Real("floor_pct", healthLine)
+            .Real("ttd_s", timeToDie).Real("ttk_s", timeToKill).UInt("attackers", attackers)
+            .UInt("retreats", state.RetreatCount).Str("attackers_text", attackersText).Emit();
+    }
+
+    if ((!losing || committed) && !lowHealth)
         return false;
 
     // The fight is nearly won: finish it. Retreating from a kill that is one
@@ -7918,6 +7945,7 @@ bool BotQuestMgr::RetreatFromFight(Player* bot, State& state)
         .Int("step", state.Route ? int64(state.Step) : -1).Real("hp", healthPct).Real("floor_pct", healthLine)
         .Real("ttd_s", timeToDie).Real("ttk_s", timeToKill).Bool("losing", losing).UInt("attackers", attackers)
         .Real("distance", distance).UInt("new_hostiles", newHostiles).UInt("retreat_no", state.RetreatCount)
+        .Bool("kill_target_on", killTargetOn).Bool("committed", committed)
         .Str("attackers_text", attackersText).Emit();
 
     return true;
