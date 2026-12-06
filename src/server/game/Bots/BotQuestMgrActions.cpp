@@ -6286,6 +6286,12 @@ void BotQuestMgr::DoKill(Player* bot, State& state, BotGuideStep const& step)
             return;
         }
 
+        // An extra action button the bot holds (an OVERRIDE_SPELLS aura's spell) whose spell chain credits an open kill
+        // objective of the row's quest is pressed instead of fighting the creature: 66834's Witness Rellen (384564)
+        // credits "Thunderspine slain" (190954) through its delayed trigger, and the creature itself is a level-70 memory.
+        if (step.QuestId == questId && CastOverrideSpellForObjective(bot, state, step))
+            return;
+
         // The row's own objective is an ITEM that no creature or gameobject loots and no gold vendor sells: killing
         // the named creatures can never credit it, so the row stops with `no_drop_source` instead of fighting on.
         if (step.QuestId == questId && step.ObjectiveIndex >= 1)
