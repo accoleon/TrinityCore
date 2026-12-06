@@ -18,3 +18,10 @@ SELECT (SELECT (MAX(t)-MIN(t))/1000.0 FROM event WHERE id IN (17684,17816)) AS s
        (SELECT SUM(json_extract(payload,'$.damage')) FROM event WHERE guid=91 AND id BETWEEN 17684 AND 17816 AND feature='damage' AND type='taken') AS taken;
 -- Retribution rotation casts since the re-test (no Word of Glory 85673 / Lay on Hands 633 cast by the rotation):
 SELECT json_extract(payload,'$.spell'), COUNT(*) FROM event WHERE guid=91 AND id > 17500 AND feature='rotation' AND type LIKE 'cast_%' GROUP BY 1 ORDER BY 2 DESC;
+
+-- Retribution with the self-heal rows (2026_12_06_01_characters_bot_rotation_retribution_self_heals.sql), staged 22:05:23 UTC.
+-- Wave windows: wave 1 20741 (gossip) - 20887 (third Primal Fire Elemental), wave 2 20887 - 21264 (Water Fury), wave 3 21264 - 21470
+-- (objective 430311 credited); turn-in 22426 (22:10:00).
+SELECT id, time(t/1000,'unixepoch'), feature, type FROM event WHERE guid=91 AND id IN (20741, 20887, 21264, 21470, 21471, 22426);
+SELECT json_extract(payload,'$.spell'), COUNT(*) FROM event WHERE guid=91 AND id BETWEEN 20741 AND 21470 AND feature='rotation' AND type LIKE 'cast_%' AND json_extract(payload,'$.spell') IN (85673, 633) GROUP BY 1;
+SELECT COUNT(*) FROM event WHERE guid=91 AND id BETWEEN 20741 AND 21470 AND feature IN ('retreat','death') AND type IN ('start','died');
