@@ -1,0 +1,4 @@
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_06_18_world_ohnahran_rellen_memories.sql'" == 1
+db world "SELECT COUNT(*) FROM gameobject WHERE guid BETWEEN 99471507 AND 99471510" == 4
+db world "SELECT COUNT(*) FROM spell_area WHERE spell=384386 AND area=13645 AND quest_start=66834" == 1
+db "SELECT COUNT(*) FROM character_queststatus_rewarded WHERE guid=2 AND quest=66834" == 1
