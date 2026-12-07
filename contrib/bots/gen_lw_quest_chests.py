@@ -1,0 +1,250 @@
+#!/usr/bin/env python3
+"""Generate the world (+ hotfixes) migration that ports LoreWalker's quest chests.
+
+A quest chest is a gameobject_template of type 3 (chest) named by gameobject_questitem. The core drops
+its quest item from gameobject_loot_template[Data1]; without a Data1, loot rows and spawns the bot's
+guide step ends in `no_drop_source`. For every such chest that LoreWalker spawns on the map, this ports:
+  - gameobject_template.Data1 (only when ours is 0) and Data2 (chestRestockTime),
+  - the gameobject_loot_template rows of the loot id,
+  - the gameobject spawns (our guids from GUID_BASE), phase 0 unless the reference (PhaseId, PhaseGroup)
+    pair is one of our own spawns on the map; spawntimesecs, state and rotation from LoreWalker.
+An ItemSparse-less loot item gets an item_sparse hotfix clone (quest item flags of a sibling prototype).
+
+Skipped, with the reason in the report: an entry we already spawn (any map) or whose questitem is already in
+one of our gameobject_loot_template rows; a loot row that references another table or is not a plain item
+(ItemType <> 0); a loot id of ours that already has rows; a missing Item.db2 row (no clone possible).
+A chest whose item also drops from a creature is ported and noted `creature-drop`.
+
+Usage:
+  gen_lw_quest_chests.py --stack i1516 --map 2444 --out WORLD.sql --hotfix-out HOTFIXES.sql [--report FILE.tsv]
+"""
+import argparse
+import subprocess
+import sys
+from pathlib import Path
+
+REPO = Path("/home/accoleon/wowmidnight")
+GUID_BASE = 99472000
+GUID_LAST = 99472999
+HOTFIX_BASE = 1516001
+SPARSE_HASH = 4030871717
+PROTO_ITEM = 265695
+SPARSE_BUILD = 69497
+
+
+def unesc(v):
+    if v == "NULL":
+        return None
+    return v.replace("\\t", "\t").replace("\\n", "\n").replace("\\\\", "\\")
+
+
+def parse(out):
+    lines = [l for l in out.splitlines() if l and not l.startswith("mysql: [Warning]")]
+    if not lines:
+        return []
+    head = lines[0].split("\t")
+    return [dict(zip(head, map(unesc, l.split("\t")))) for l in lines[1:]]
+
+
+def lw(sql):
+    out = subprocess.run(
+        ["docker", "exec", "lw1215-mysql", "sh", "-c",
+         'mysql -uroot -p"$MYSQL_ROOT_PASSWORD" world -B -e "$0"', sql],
+        check=True, capture_output=True, text=True, errors="replace").stdout
+    return parse(out)
+
+
+def ours(stack, sql, db="world"):
+    out = subprocess.run([str(REPO / "tools/observe/observe"), stack, "db", "--database", db, sql],
+                         check=True, capture_output=True, text=True, errors="replace").stdout
+    return parse(out)
+
+
+def has_row(table, item):
+    return subprocess.run([str(REPO / "dev-tools/wowdb2/bin/wowdb2"), "get", table, "--id", str(item)],
+                          capture_output=True, text=True).returncode == 0
+
+
+def lit(v):
+    if v is None:
+        return "NULL"
+    try:
+        float(v)
+        return v
+    except ValueError:
+        return "'" + v.replace("\\", "\\\\").replace("'", "''") + "'"
+
+
+def insert(table, rows, cols):
+    head = "INSERT INTO `%s` (%s) VALUES\n" % (table, ", ".join("`%s`" % c for c in cols))
+    return head + ",\n".join("(" + ", ".join(lit(r[c]) for c in cols) + ")" for r in rows) + ";"
+
+
+def quest_item_name(stack, item):
+    """The Display name of the quest objective (Type 1) that names the item, else `Item <id>`."""
+    r = ours(stack, f"SELECT Description FROM quest_objectives WHERE Type = 1 AND ObjectID = {item} AND Description <> '' LIMIT 1")
+    return r[0]["Description"] if r else f"Item {item}"
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--stack", required=True)
+    ap.add_argument("--map", type=int, required=True)
+    ap.add_argument("--out", required=True)
+    ap.add_argument("--hotfix-out", required=True)
+    ap.add_argument("--report")
+    a = ap.parse_args()
+
+    ctpl = {r["entry"]: r for r in ours(a.stack, "SELECT entry, name, Data1, Data2 FROM gameobject_template WHERE type = 3")}
+    qitems = {}
+    for r in ours(a.stack, "SELECT GameObjectEntry, ItemId FROM gameobject_questitem ORDER BY GameObjectEntry, Idx"):
+        if r["GameObjectEntry"] in ctpl:
+            qitems.setdefault(r["GameObjectEntry"], []).append(r["ItemId"])
+    spawned = {r["id"] for r in ours(a.stack, "SELECT DISTINCT id FROM gameobject")}
+    looted = {r["Item"] for r in ours(a.stack, "SELECT DISTINCT Item FROM gameobject_loot_template WHERE ItemType = 0")}
+    loot_ids = {r["Entry"] for r in ours(a.stack, "SELECT DISTINCT Entry FROM gameobject_loot_template")}
+    creature_drop = {r["Item"] for r in ours(a.stack, "SELECT DISTINCT Item FROM creature_loot_template WHERE ItemType = 0")}
+    our_phases = {(r["PhaseId"], r["PhaseGroup"]) for r in ours(
+        a.stack, f"SELECT DISTINCT PhaseId, PhaseGroup FROM gameobject WHERE map = {a.map} UNION "
+                 f"SELECT DISTINCT PhaseId, PhaseGroup FROM creature WHERE map = {a.map}")}
+    hf_sparse = {r["ID"] for r in ours(a.stack, "SELECT ID FROM item_sparse", "hotfixes")}
+
+    lw_tpl = {r["entry"]: r for r in lw("SELECT entry, name, Data1, Data2 FROM gameobject_template WHERE type = 3")}
+    lw_sp = {}
+    for r in lw(f"SELECT * FROM gameobject WHERE map = {a.map} ORDER BY guid"):
+        lw_sp.setdefault(r["id"], []).append(r)
+
+    report, final = [], []
+    for entry in sorted(qitems, key=int):
+        if entry not in lw_sp:
+            continue  # not a chest LoreWalker spawns on this map
+        items = qitems[entry]
+        tag = f"{entry}\t{','.join(items)}"
+        lt = lw_tpl.get(entry)
+        if entry in spawned:
+            report.append(f"skip\t{tag}\twe already spawn the entry")
+            continue
+        if any(i in looted for i in items):
+            report.append(f"skip\t{tag}\tour gameobject_loot_template already loots the item")
+            continue
+        if lt is None or lt["Data1"] == "0":
+            report.append(f"skip\t{tag}\tLoreWalker template has no loot id")
+            continue
+        loot_id = ctpl[entry]["Data1"] if ctpl[entry]["Data1"] != "0" else lt["Data1"]
+        if loot_id in loot_ids:
+            report.append(f"skip\t{tag}\tour loot id {loot_id} already has rows")
+            continue
+        rows = lw(f"SELECT * FROM gameobject_loot_template WHERE Entry = {lt['Data1']}")
+        if not rows:
+            report.append(f"skip\t{tag}\tLoreWalker loot id {lt['Data1']} has no rows")
+            continue
+        if any(r["ItemType"] != "0" for r in rows):
+            report.append(f"skip\t{tag}\tloot references another table or is not a plain item")
+            continue
+        missing = []
+        bad = None
+        for r in rows:
+            i = r["Item"]
+            if i in hf_sparse or has_row("ItemSparse", i):
+                continue
+            if not has_row("Item", i):
+                bad = i
+                break
+            missing.append(i)
+        if bad:
+            report.append(f"skip\t{tag}\titem {bad} has no Item.db2 row (no ItemSparse clone possible)")
+            continue
+        final.append((entry, items, loot_id, lt, rows, missing))
+
+    out_sp, out_loot, out_tpl, sparse = [], [], [], []
+    seen_sparse = set()
+    guid = GUID_BASE
+    for entry, items, loot_id, lt, rows, missing in final:
+        note = []
+        for r in rows:
+            if r["Item"] in creature_drop:
+                note.append("creature-drop")
+                break
+        for i in missing:
+            if i not in seen_sparse:
+                seen_sparse.add(i)
+                sparse.append(i)
+        name = lt["name"]
+        out_tpl.append((entry, loot_id, lt["Data2"]))
+        for r in rows:
+            r2 = dict(r)
+            r2["Entry"] = loot_id
+            out_loot.append(r2)
+        nph = 0
+        for s in lw_sp[entry]:
+            if guid > GUID_LAST:
+                sys.exit("guid range overflow")
+            pid, pg = s["PhaseId"], s["PhaseGroup"]
+            if (pid, pg) not in our_phases:
+                pid, pg = "0", "0"
+                nph += 1
+            out_sp.append(dict(guid=str(guid), id=entry, map=str(a.map), zoneId="0", areaId="0",
+                               spawnDifficulties=s["spawnDifficulties"].strip(), phaseUseFlags=s["phaseUseFlags"],
+                               PhaseId=pid, PhaseGroup=pg, terrainSwapMap=s["terrainSwapMap"],
+                               position_x=s["position_x"], position_y=s["position_y"], position_z=s["position_z"],
+                               orientation=s["orientation"], rotation0=s["rotation0"], rotation1=s["rotation1"],
+                               rotation2=s["rotation2"], rotation3=s["rotation3"],
+                               spawntimesecs=s["spawntimesecs"], animprogress=s["animprogress"], state=s["state"],
+                               ScriptName="", StringId=None, VerifiedBuild="0"))
+            guid += 1
+        if nph:
+            note.append(f"{nph} spawns to phase 0")
+        if missing:
+            note.append("item_sparse clone " + ",".join(missing))
+        report.append(f"add\t{entry}\t{','.join(items)}\t{name}: loot {loot_id}, {len(lw_sp[entry])} spawns, "
+                      f"{len(rows)} loot rows, Data2 {lt['Data2']}" + (" (" + "; ".join(note) + ")" if note else ""))
+
+    out = ["-- Quest chests ported from LoreWalker: template loot id and restock time, gameobject_loot_template rows and",
+           "-- spawns. Generated by contrib/bots/gen_lw_quest_chests.py.", ""]
+    ids = ", ".join(e for e, _, _ in out_tpl) or "0"
+    for entry, loot_id, d2 in out_tpl:
+        out.append(f"UPDATE `gameobject_template` SET `Data1` = {loot_id}, `Data2` = {d2} WHERE `entry` = {entry};")
+    lids = ", ".join(sorted({r["Entry"] for r in out_loot}, key=int)) or "0"
+    out.append(f"DELETE FROM `gameobject_loot_template` WHERE `Entry` IN ({lids});")
+    if out_loot:
+        out.append(insert("gameobject_loot_template", out_loot, list(out_loot[0].keys())))
+    out.append(f"DELETE FROM `gameobject` WHERE `guid` BETWEEN {GUID_BASE} AND {GUID_LAST};")
+    if out_sp:
+        out.append(insert("gameobject", out_sp, list(out_sp[0].keys())))
+    Path(a.out).write_text("\n".join(out) + "\n")
+
+    hf = ["-- item_sparse clones for quest chest loot items that have an Item.db2 row but no ItemSparse row.",
+          "-- Generated by contrib/bots/gen_lw_quest_chests.py.", ""]
+    if sparse:
+        names = {i: quest_item_name(a.stack, i) for i in sparse}
+        hid = HOTFIX_BASE
+        hf.append(f"DELETE FROM `item_sparse` WHERE `ID` IN ({', '.join(sparse)});")
+        for i in sparse:
+            nm = names[i]
+            hf.append("DROP TEMPORARY TABLE IF EXISTS `tmp_item_sparse_proto`;")
+            hf.append(f"CREATE TEMPORARY TABLE `tmp_item_sparse_proto` AS SELECT * FROM `item_sparse` WHERE `ID` = {PROTO_ITEM};")
+            hf.append(f"UPDATE `tmp_item_sparse_proto` SET `ID` = {i}, `Display` = {lit(nm)}, `Description` = '', "
+                      f"`Stackable` = 20, `MaxCount` = 20, `Flags1` = 67648, `Flags2` = 8192, `Bonding` = 4, "
+                      f"`OverallQualityID` = 1, `ExpansionID` = 9, `VerifiedBuild` = {SPARSE_BUILD};")
+            hf.append("INSERT INTO `item_sparse` SELECT * FROM `tmp_item_sparse_proto`;")
+            hf.append("DROP TEMPORARY TABLE `tmp_item_sparse_proto`;")
+        hf.append(f"DELETE FROM `hotfix_data` WHERE `Id` BETWEEN {HOTFIX_BASE} AND {HOTFIX_BASE + 999};")
+        hf.append("INSERT INTO `hotfix_data` (`Id`, `UniqueId`, `TableHash`, `RecordId`, `Status`, `VerifiedBuild`) VALUES")
+        hf.append(",\n".join(f"({HOTFIX_BASE + k}, {HOTFIX_BASE + k}, {SPARSE_HASH}, {i}, 1, {SPARSE_BUILD})"
+                             for k, i in enumerate(sparse)) + ";")
+    Path(a.hotfix_out).write_text("\n".join(hf) + "\n")
+    if a.report:
+        Path(a.report).write_text("\n".join(report) + "\n")
+    skips = {}
+    for l in report:
+        if l.startswith("skip"):
+            k = l.split("\t")[3]
+            skips[k] = skips.get(k, 0) + 1
+    print(f"ported {len(final)} chests, {len(out_sp)} spawns, {len(out_loot)} loot rows, {len(sparse)} item_sparse clones; "
+          f"skipped {sum(skips.values())}", file=sys.stderr)
+    for k, v in sorted(skips.items()):
+        print(f"  {v}\t{k}", file=sys.stderr)
+
+
+if __name__ == "__main__":
+    main()
