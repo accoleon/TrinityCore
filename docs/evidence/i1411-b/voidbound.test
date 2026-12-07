@@ -1,0 +1,29 @@
+# Xal'atath's Bargain: Voidbound (158) in the Kings' Rest +7 run start-plus7.test started (MythicPlus.Affixes = "158 9 0 0").
+# The party fights added Ghostly Brutes; after 60 s of combat Xal'atath casts 462670 and a Voidbound Emissary follows the
+# party's tank with [DNT]Shield 462662 while it casts Dark Prayer (18 s). Staging: succeed kills the emissary (its death is the
+# mechanic's own path); fail: a second cast left to finish Dark Prayer.
+assert-log 'started keystone 249 \+7 .*affixes 158 9 0 0, 5 players' >= 1
+assert-log 'Bargain: Voidbound \(158\) active in keystone 249 \+7' >= 1
+type .npc add temp 135231
+type .npc add temp 135231
+type .npc add temp 135231
+type .npc add temp 135231
+type .npc add temp 135231
+type .npc add temp 135231
+type .npc add temp 135231
+type .npc add temp 135231
+wait-log 'Bargain: Voidbound \(158\) in keystone 249 \+7 .*Xal.atath casts 462670 near .* \(after 60 s of combat\)' 1 180
+sleep 1
+assert-log 'Bargain: Voidbound \(158\) in keystone 249 \+7 .*: Voidbound Emissary \(229537\) .* summoned following' >= 1
+console '.mythicplus status Rayna'
+console '.mythicplus bargain voidbound succeed Rayna'
+sleep 2
+assert-log 'Bargain: Voidbound \(158\) .*success: Voidbound Emissary .* killed .*Voidbinding 462661 on [1-9] players' >= 1
+type .npc add temp 135231
+type .npc add temp 135231
+type .npc add temp 135231
+type .npc add temp 135231
+console '.mythicplus bargain voidbound fail Rayna'
+wait-log 'Bargain: Voidbound \(158\) .*failure: Voidbound Emissary .* Xal.atath.s Gift 1221061 .* on [1-9]' 1 30
+console '.mythicplus status Rayna'
+# continued by voidbound-reset.test in a new run (start-plus7.test, start-plus7-font.test)

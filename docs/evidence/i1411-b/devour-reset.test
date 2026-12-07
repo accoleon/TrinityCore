@@ -1,0 +1,15 @@
+# Xal'atath's Bargain: Devour (160): the party revived (Rayna's .cheat god does not survive a relog), Xal'atath casts at once
+# (.mythicplus bargain devour now), and the keystone owner resets the run while the bargain runs: everything despawns.
+console '.revive Rayna'
+console '.revive Sarsam'
+console '.revive Vpdkrunf'
+console '.revive Vpdkrune'
+console '.revive Agdem'
+type .cheat god on
+sleep 2
+console '.mythicplus bargain devour now Rayna'
+sleep 6
+type /run C_ChallengeMode.Reset()
+sleep 3
+assert-log 'Bargain: Devour \(160\) in keystone 249 \+7 .*despawned on reset: [1-9] Devouring Rift\(s\), Xal.atath despawned' >= 1
+assert-log 'Rayna reset keystone 249 \+7' >= 1

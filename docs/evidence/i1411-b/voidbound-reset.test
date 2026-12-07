@@ -1,0 +1,15 @@
+# Xal'atath's Bargain: Voidbound (158): the party revived (Rayna's .cheat god does not survive a relog), Xal'atath casts at once
+# (.mythicplus bargain voidbound now), and the keystone owner resets the run while the bargain runs: everything despawns.
+console '.revive Rayna'
+console '.revive Sarsam'
+console '.revive Vpdkrunf'
+console '.revive Vpdkrune'
+console '.revive Agdem'
+type .cheat god on
+sleep 2
+console '.mythicplus bargain voidbound now Rayna'
+sleep 3
+type /run C_ChallengeMode.Reset()
+sleep 3
+assert-log 'Bargain: Voidbound \(158\) in keystone 249 \+7 .*despawned on reset: 1 Voidbound Emissary, Xal.atath despawned' >= 1
+assert-log 'Rayna reset keystone 249 \+7' >= 1

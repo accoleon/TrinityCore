@@ -1,0 +1,30 @@
+# Xal'atath's Bargain: Devour (160) in the Kings' Rest +7 run start-plus7.test started (MythicPlus.Affixes = "160 9 0 0").
+# The party fights added Ghostly Brutes; after 60 s of combat Xal'atath casts 465051 (4 s) and every player gets Devouring
+# Rift (heal absorb 47.25% of max health, 15 s). Staging: succeed dispels one rift and heals another through its heal absorb
+# (Unit::HealBySpell); the rifts left run out (failure). fail: a second cast left to run out.
+assert-log 'started keystone 249 \+7 .*affixes 160 9 0 0, 5 players' >= 1
+assert-log 'Bargain: Devour \(160\) active in keystone 249 \+7' >= 1
+type .npc add temp 135231
+type .npc add temp 135231
+type .npc add temp 135231
+type .npc add temp 135231
+type .npc add temp 135231
+type .npc add temp 135231
+type .npc add temp 135231
+type .npc add temp 135231
+wait-log 'Bargain: Devour \(160\) in keystone 249 \+7 .*Xal.atath casts 465051 near .* \(after 60 s of combat\)' 1 180
+wait-log 'Bargain: Devour \(160\) in keystone 249 \+7 .*: Devouring Rift 440313 on [1-9] player' 1 10
+console '.mythicplus status Rayna'
+console '.mythicplus bargain devour succeed Rayna'
+sleep 2
+assert-log 'Bargain: Devour \(160\) .*success: Devouring Rift on .* removed .*Rift Essence 465136 on [1-9] players' >= 2
+wait-log 'Bargain: Devour \(160\) .*failure: Devouring Rift on .* ran out .*Xal.atath.s Gift 440328 on [1-9]' 1 20
+sleep 5
+type .npc add temp 135231
+type .npc add temp 135231
+type .npc add temp 135231
+type .npc add temp 135231
+console '.mythicplus bargain devour fail Rayna'
+wait-log 'Bargain: Devour \(160\) .*failure: Devouring Rift on .* ran out .*Xal.atath.s Gift 440328 on [1-9]' 1 25
+console '.mythicplus status Rayna'
+# continued by devour-reset.test in a new run (start-plus7.test, start-plus7-font.test)
