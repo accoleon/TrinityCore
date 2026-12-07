@@ -443,7 +443,6 @@ relation	add	creature_queststarter	18927	11970	Midnight	quest had no starter
 relation	add	creature_queststarter	18927	13484	Midnight	adds a giver
 relation	add	creature_queststarter	18927	14022	Midnight	quest had no starter
 relation	add	creature_queststarter	18927	78329	Midnight	adds a giver
-relation	add	creature_queststarter	18927	78329	Midnight	adds a giver
 relation	add	creature_queststarter	18930	10120	TBC	adds a giver
 relation	add	creature_queststarter	18940	11497	TBC	quest had no starter
 relation	add	creature_queststarter	18940	11498	TBC	quest had no starter
@@ -476,7 +475,6 @@ relation	add	creature_queststarter	19175	11446	Midnight	quest had no starter
 relation	add	creature_queststarter	19175	11971	Midnight	quest had no starter
 relation	add	creature_queststarter	19175	13483	Midnight	quest had no starter
 relation	add	creature_queststarter	19175	14036	Midnight	quest had no starter
-relation	add	creature_queststarter	19175	78981	Midnight	adds a giver
 relation	add	creature_queststarter	19175	78981	Midnight	adds a giver
 relation	add	creature_queststarter	19176	11446	Midnight	quest had no starter
 relation	add	creature_queststarter	19176	11971	Midnight	quest had no starter
@@ -1570,7 +1568,6 @@ relation	add	creature_queststarter	77312	34583	WoD	adds a giver
 relation	add	creature_queststarter	78272	33010	WoD	adds a giver
 relation	add	creature_queststarter	78272	37291	WoD	adds a giver
 relation	add	creature_queststarter	78288	33868	WoD	creature_template npcflag |= 2; quest had no starter
-relation	add	creature_queststarter	78423	34398	WoD	adds a giver
 relation	add	creature_queststarter	78423	34398	WoD	adds a giver
 relation	add	creature_queststarter	78466	34078	WoD	adds a giver
 relation	add	creature_queststarter	78553	34439	WoD	adds a giver
@@ -3559,7 +3556,6 @@ relation	add	creature_queststarter	160389	61862	Shadowlands	creature_template np
 relation	add	creature_queststarter	160389	61863	Shadowlands	creature_template npcflag |= 2; quest had no starter
 relation	add	creature_queststarter	160389	63068	Shadowlands	creature_template npcflag |= 2; quest had no starter
 relation	add	creature_queststarter	160452	58122	Midnight	quest had no starter
-relation	add	creature_queststarter	160452	58122	Midnight	quest had no starter
 relation	add	creature_queststarter	160482	61058	Shadowlands	quest had no starter
 relation	add	creature_queststarter	160523	57964	Shadowlands	quest had no starter
 relation	add	creature_queststarter	160523	62563	Shadowlands	quest had no starter
@@ -4660,13 +4656,11 @@ relation	add	creature_queststarter	199261	73170	Midnight	quest had no starter
 relation	add	creature_queststarter	199261	76361	Midnight	quest had no starter
 relation	add	creature_queststarter	199261	78040	Midnight	quest had no starter
 relation	add	creature_queststarter	199261	79131	Midnight	quest had no starter
-relation	add	creature_queststarter	199261	79131	Midnight	quest had no starter
 relation	add	creature_queststarter	199336	70750	Dragonflight	creature_template npcflag |= 2; adds a giver
 relation	add	creature_queststarter	199336	72068	Dragonflight	creature_template npcflag |= 2; adds a giver
 relation	add	creature_queststarter	199336	72373	Dragonflight	creature_template npcflag |= 2; adds a giver
 relation	add	creature_queststarter	199336	72374	Dragonflight	creature_template npcflag |= 2; adds a giver
 relation	add	creature_queststarter	199336	72375	Dragonflight	creature_template npcflag |= 2; adds a giver
-relation	add	creature_queststarter	199336	79321	Dragonflight	creature_template npcflag |= 2; quest had no starter
 relation	add	creature_queststarter	199336	79321	Dragonflight	creature_template npcflag |= 2; quest had no starter
 relation	add	creature_queststarter	199370	72659	Dragonflight	quest had no starter
 relation	add	creature_queststarter	199370	72660	Dragonflight	quest had no starter
@@ -4969,7 +4963,6 @@ relation	add	creature_queststarter	206406	76334	Dragonflight	quest had no starte
 relation	add	creature_queststarter	206406	76335	Dragonflight	quest had no starter
 relation	add	creature_queststarter	206406	76337	Dragonflight	quest had no starter
 relation	add	creature_queststarter	206406	78646	Dragonflight	quest had no starter
-relation	add	creature_queststarter	206406	78646	Dragonflight	quest had no starter
 relation	add	creature_queststarter	206408	76327	Dragonflight	creature_template npcflag |= 2; quest had no starter
 relation	add	creature_queststarter	206416	76328	Dragonflight	quest had no starter
 relation	add	creature_queststarter	206416	76329	Dragonflight	quest had no starter
@@ -4999,8 +4992,6 @@ relation	add	creature_queststarter	206688	77818	Dragonflight	quest had no starte
 relation	add	creature_queststarter	206737	76426	Midnight	creature_template npcflag |= 2; quest had no starter
 relation	add	creature_queststarter	206737	77839	Midnight	creature_template npcflag |= 2; quest had no starter
 relation	add	creature_queststarter	206737	78047	Midnight	creature_template npcflag |= 2; quest had no starter
-relation	add	creature_queststarter	206737	78047	Midnight	creature_template npcflag |= 2; quest had no starter
-relation	add	creature_queststarter	206737	79130	Midnight	creature_template npcflag |= 2; quest had no starter
 relation	add	creature_queststarter	206737	79130	Midnight	creature_template npcflag |= 2; quest had no starter
 relation	add	creature_queststarter	206806	76323	Dragonflight	quest had no starter
 relation	add	creature_queststarter	206806	76324	Dragonflight	quest had no starter
@@ -5027,7 +5018,6 @@ relation	add	creature_queststarter	207311	76448	Dragonflight	creature_template n
 relation	add	creature_queststarter	207311	76557	Dragonflight	creature_template npcflag |= 2; quest had no starter
 relation	add	creature_queststarter	207311	77415	Dragonflight	creature_template npcflag |= 2; quest had no starter
 relation	add	creature_queststarter	207311	79231	Dragonflight	creature_template npcflag |= 2; quest had no starter
-relation	add	creature_queststarter	207311	79231	Dragonflight	creature_template npcflag |= 2; quest had no starter
 relation	add	creature_queststarter	207496	76591	Midnight	quest had no starter
 relation	add	creature_queststarter	207496	77208	Midnight	quest had no starter
 relation	add	creature_queststarter	207509	76521	Dragonflight	creature_template npcflag |= 2; quest had no starter
@@ -5050,7 +5040,6 @@ relation	add	creature_queststarter	207763	76564	Dragonflight	creature_template n
 relation	add	creature_queststarter	207763	76576	Dragonflight	creature_template npcflag |= 2; quest had no starter
 relation	add	creature_queststarter	207763	77425	Dragonflight	creature_template npcflag |= 2; quest had no starter
 relation	add	creature_queststarter	207763	79231	Dragonflight	creature_template npcflag |= 2; quest had no starter
-relation	add	creature_queststarter	207763	79231	Dragonflight	creature_template npcflag |= 2; quest had no starter
 relation	add	creature_queststarter	207779	76567	Dragonflight	quest had no starter
 relation	add	creature_queststarter	207779	76568	Dragonflight	quest had no starter
 relation	add	creature_queststarter	207779	76569	Dragonflight	quest had no starter
@@ -5060,42 +5049,25 @@ relation	add	creature_queststarter	207931	76032	Dragonflight	creature_template n
 relation	add	creature_queststarter	208055	75604	Dragonflight	creature_template npcflag |= 2; quest had no starter
 relation	add	creature_queststarter	208055	79231	Dragonflight	creature_template npcflag |= 2; quest had no starter
 relation	add	creature_queststarter	208143	78356	Dragonflight	quest had no starter
-relation	add	creature_queststarter	208143	78356	Dragonflight	quest had no starter
-relation	add	creature_queststarter	208143	78358	Dragonflight	quest had no starter
 relation	add	creature_queststarter	208143	78358	Dragonflight	quest had no starter
 relation	add	creature_queststarter	208143	78364	Dragonflight	quest had no starter
-relation	add	creature_queststarter	208143	78364	Dragonflight	quest had no starter
-relation	add	creature_queststarter	208143	78372	Dragonflight	quest had no starter
 relation	add	creature_queststarter	208143	78372	Dragonflight	quest had no starter
 relation	add	creature_queststarter	208143	78374	Dragonflight	quest had no starter
-relation	add	creature_queststarter	208143	78374	Dragonflight	quest had no starter
-relation	add	creature_queststarter	208143	78444	Dragonflight	quest had no starter
 relation	add	creature_queststarter	208143	78444	Dragonflight	quest had no starter
 relation	add	creature_queststarter	208143	78579	Dragonflight	quest had no starter
-relation	add	creature_queststarter	208143	78579	Dragonflight	quest had no starter
-relation	add	creature_queststarter	208143	78580	Dragonflight	quest had no starter
 relation	add	creature_queststarter	208143	78580	Dragonflight	quest had no starter
 relation	add	creature_queststarter	208143	78581	Dragonflight	quest had no starter
-relation	add	creature_queststarter	208143	78581	Dragonflight	quest had no starter
-relation	add	creature_queststarter	208143	78582	Dragonflight	quest had no starter
 relation	add	creature_queststarter	208143	78582	Dragonflight	quest had no starter
 relation	add	creature_queststarter	208143	78583	Dragonflight	quest had no starter
-relation	add	creature_queststarter	208143	78583	Dragonflight	quest had no starter
-relation	add	creature_queststarter	208143	78584	Dragonflight	quest had no starter
 relation	add	creature_queststarter	208143	78584	Dragonflight	quest had no starter
 relation	add	creature_queststarter	208143	78585	Dragonflight	quest had no starter
-relation	add	creature_queststarter	208143	78585	Dragonflight	quest had no starter
-relation	add	creature_queststarter	208143	78586	Dragonflight	quest had no starter
 relation	add	creature_queststarter	208143	78586	Dragonflight	quest had no starter
 relation	add	creature_queststarter	208143	78587	Dragonflight	quest had no starter
-relation	add	creature_queststarter	208143	78587	Dragonflight	quest had no starter
-relation	add	creature_queststarter	208143	78588	Dragonflight	quest had no starter
 relation	add	creature_queststarter	208143	78588	Dragonflight	quest had no starter
 relation	add	creature_queststarter	208151	76212	Midnight	creature_template npcflag |= 2; quest had no starter
 relation	add	creature_queststarter	208328	76406	Dragonflight	creature_template npcflag |= 2; quest had no starter
 relation	add	creature_queststarter	208337	77711	Dragonflight	creature_template npcflag |= 2; quest had no starter
 relation	add	creature_queststarter	208337	77762	Dragonflight	creature_template npcflag |= 2; quest had no starter
-relation	add	creature_queststarter	208337	78398	Dragonflight	creature_template npcflag |= 2; quest had no starter
 relation	add	creature_queststarter	208337	78398	Dragonflight	creature_template npcflag |= 2; quest had no starter
 relation	add	creature_queststarter	208362	77100	Dragonflight	creature_template npcflag |= 2; quest had no starter
 relation	add	creature_queststarter	208362	79231	Dragonflight	creature_template npcflag |= 2; quest had no starter
@@ -5103,7 +5075,6 @@ relation	add	creature_queststarter	208378	76348	Dragonflight	quest had no starte
 relation	add	creature_queststarter	208398	77154	Dragonflight	creature_template npcflag |= 2; quest had no starter
 relation	add	creature_queststarter	208402	77151	Dragonflight	creature_template npcflag |= 2; quest had no starter
 relation	add	creature_queststarter	208421	77193	Dragonflight	creature_template npcflag |= 2; quest had no starter
-relation	add	creature_queststarter	208474	78319	Dragonflight	quest had no starter
 relation	add	creature_queststarter	208474	78319	Dragonflight	quest had no starter
 relation	skip	creature_queststarter	208494	78071	Midnight	creature is not UNIT_NPC_FLAG_QUESTGIVER in either DB
 relation	skip	creature_queststarter	208496	78072	Midnight	creature is not UNIT_NPC_FLAG_QUESTGIVER in either DB
@@ -5126,7 +5097,6 @@ relation	add	creature_queststarter	208669	77316	Dragonflight	quest had no starte
 relation	add	creature_queststarter	208669	77317	Dragonflight	quest had no starter
 relation	add	creature_queststarter	208669	77318	Dragonflight	quest had no starter
 relation	add	creature_queststarter	208669	78381	Dragonflight	quest had no starter
-relation	add	creature_queststarter	208669	78381	Dragonflight	quest had no starter
 relation	add	creature_queststarter	208713	77311	Dragonflight	quest had no starter
 relation	add	creature_queststarter	208713	77312	Dragonflight	quest had no starter
 relation	add	creature_queststarter	208714	77313	Dragonflight	quest had no starter
@@ -5148,13 +5118,10 @@ relation	add	creature_queststarter	209082	77673	Dragonflight	creature_template n
 relation	add	creature_queststarter	209083	77664	Dragonflight	quest had no starter
 relation	add	creature_queststarter	209083	77739	Dragonflight	quest had no starter
 relation	add	creature_queststarter	209134	79226	Dragonflight	adds a giver
-relation	add	creature_queststarter	209134	79226	Dragonflight	adds a giver
 relation	add	creature_queststarter	209140	76213	Midnight	creature_template npcflag |= 2; quest had no starter
 relation	add	creature_queststarter	209292	77677	Dragonflight	creature_template npcflag |= 2; quest had no starter
 relation	add	creature_queststarter	209318	76566	Dragonflight	creature_template npcflag |= 2; quest had no starter
 relation	add	creature_queststarter	209318	78041	Dragonflight	creature_template npcflag |= 2; quest had no starter
-relation	add	creature_queststarter	209318	78041	Dragonflight	creature_template npcflag |= 2; quest had no starter
-relation	add	creature_queststarter	209318	78065	Dragonflight	creature_template npcflag |= 2; quest had no starter
 relation	add	creature_queststarter	209318	78065	Dragonflight	creature_template npcflag |= 2; quest had no starter
 relation	add	creature_queststarter	209323	77674	Dragonflight	quest had no starter
 relation	add	creature_queststarter	209328	77673	Dragonflight	quest had no starter
@@ -5174,15 +5141,10 @@ relation	add	creature_queststarter	209803	77408	Dragonflight	creature_template n
 relation	add	creature_queststarter	209918	78292	The War Within	creature_template npcflag |= 2; quest had no starter
 relation	add	creature_queststarter	209918	78293	The War Within	creature_template npcflag |= 2; quest had no starter
 relation	add	creature_queststarter	210016	78600	Dragonflight	creature_template npcflag |= 2; quest had no starter
-relation	add	creature_queststarter	210016	78600	Dragonflight	creature_template npcflag |= 2; quest had no starter
 relation	add	creature_queststarter	210016	78601	Dragonflight	creature_template npcflag |= 2; quest had no starter
-relation	add	creature_queststarter	210016	78601	Dragonflight	creature_template npcflag |= 2; quest had no starter
-relation	add	creature_queststarter	210016	78602	Dragonflight	creature_template npcflag |= 2; quest had no starter
 relation	add	creature_queststarter	210016	78602	Dragonflight	creature_template npcflag |= 2; quest had no starter
 relation	add	creature_queststarter	210022	77310	Dragonflight	creature_template npcflag |= 2; quest had no starter
 relation	add	creature_queststarter	210039	78421	Dragonflight	creature_template npcflag |= 2; quest had no starter
-relation	add	creature_queststarter	210039	78421	Dragonflight	creature_template npcflag |= 2; quest had no starter
-relation	add	creature_queststarter	210039	78429	Dragonflight	creature_template npcflag |= 2; quest had no starter
 relation	add	creature_queststarter	210039	78429	Dragonflight	creature_template npcflag |= 2; quest had no starter
 relation	add	creature_queststarter	210039	78473	Dragonflight	creature_template npcflag |= 2; quest had no starter
 relation	skip	creature_queststarter	210086	77899	Midnight	creature is not UNIT_NPC_FLAG_QUESTGIVER in either DB
@@ -5190,7 +5152,6 @@ relation	skip	creature_queststarter	210091	77880	Midnight	creature is not UNIT_N
 relation	skip	creature_queststarter	210091	77882	Midnight	creature is not UNIT_NPC_FLAG_QUESTGIVER in either DB
 relation	skip	creature_queststarter	210091	77894	Midnight	creature is not UNIT_NPC_FLAG_QUESTGIVER in either DB
 relation	skip	creature_queststarter	210091	77898	Midnight	creature is not UNIT_NPC_FLAG_QUESTGIVER in either DB
-relation	skip	creature_queststarter	210091	78875	Midnight	creature is not UNIT_NPC_FLAG_QUESTGIVER in either DB
 relation	skip	creature_queststarter	210091	78875	Midnight	creature is not UNIT_NPC_FLAG_QUESTGIVER in either DB
 relation	skip	creature_queststarter	210092	77871	Midnight	creature is not UNIT_NPC_FLAG_QUESTGIVER in either DB
 relation	add	creature_queststarter	210133	77896	Dragonflight	quest had no starter
@@ -5219,125 +5180,72 @@ relation	add	creature_queststarter	210196	77948	Dragonflight	quest had no starte
 relation	skip	creature_queststarter	210238	77879	Midnight	creature is not UNIT_NPC_FLAG_QUESTGIVER in either DB
 relation	skip	creature_queststarter	210260	77901	Midnight	creature is not UNIT_NPC_FLAG_QUESTGIVER in either DB
 relation	skip	creature_queststarter	210340	78069	Midnight	creature is not UNIT_NPC_FLAG_QUESTGIVER in either DB
-relation	skip	creature_queststarter	210340	78069	Midnight	creature is not UNIT_NPC_FLAG_QUESTGIVER in either DB
-relation	skip	creature_queststarter	210340	78070	Midnight	creature is not UNIT_NPC_FLAG_QUESTGIVER in either DB
 relation	skip	creature_queststarter	210340	78070	Midnight	creature is not UNIT_NPC_FLAG_QUESTGIVER in either DB
 relation	skip	creature_queststarter	210390	78079	Midnight	creature is not UNIT_NPC_FLAG_QUESTGIVER in either DB
-relation	skip	creature_queststarter	210390	78079	Midnight	creature is not UNIT_NPC_FLAG_QUESTGIVER in either DB
-relation	skip	creature_queststarter	210391	78077	Midnight	creature is not UNIT_NPC_FLAG_QUESTGIVER in either DB
 relation	skip	creature_queststarter	210391	78077	Midnight	creature is not UNIT_NPC_FLAG_QUESTGIVER in either DB
 relation	add	creature_queststarter	210524	78064	Dragonflight	quest had no starter
-relation	add	creature_queststarter	210524	78064	Dragonflight	quest had no starter
-relation	add	creature_queststarter	210524	78066	Dragonflight	quest had no starter
 relation	add	creature_queststarter	210524	78066	Dragonflight	quest had no starter
 relation	add	creature_queststarter	210524	78162	Dragonflight	quest had no starter
-relation	add	creature_queststarter	210524	78162	Dragonflight	quest had no starter
-relation	skip	creature_queststarter	210563	78076	Midnight	creature is not UNIT_NPC_FLAG_QUESTGIVER in either DB
 relation	skip	creature_queststarter	210563	78076	Midnight	creature is not UNIT_NPC_FLAG_QUESTGIVER in either DB
 relation	skip	creature_queststarter	210569	78075	Midnight	creature is not UNIT_NPC_FLAG_QUESTGIVER in either DB
-relation	skip	creature_queststarter	210569	78075	Midnight	creature is not UNIT_NPC_FLAG_QUESTGIVER in either DB
-relation	skip	creature_queststarter	210578	78073	Midnight	creature is not UNIT_NPC_FLAG_QUESTGIVER in either DB
 relation	skip	creature_queststarter	210578	78073	Midnight	creature is not UNIT_NPC_FLAG_QUESTGIVER in either DB
 relation	skip	creature_queststarter	210581	78074	Midnight	creature is not UNIT_NPC_FLAG_QUESTGIVER in either DB
-relation	skip	creature_queststarter	210581	78074	Midnight	creature is not UNIT_NPC_FLAG_QUESTGIVER in either DB
 relation	add	creature_queststarter	210585	78043	Dragonflight	quest had no starter
-relation	add	creature_queststarter	210585	78043	Dragonflight	quest had no starter
-relation	add	creature_queststarter	210585	78044	Dragonflight	quest had no starter
 relation	add	creature_queststarter	210585	78044	Dragonflight	quest had no starter
 relation	add	creature_queststarter	210587	77788	Dragonflight	quest had no starter
 relation	add	creature_queststarter	210587	78042	Dragonflight	quest had no starter
-relation	add	creature_queststarter	210587	78042	Dragonflight	quest had no starter
-relation	add	creature_queststarter	210587	78045	Dragonflight	quest had no starter
 relation	add	creature_queststarter	210587	78045	Dragonflight	quest had no starter
 relation	add	creature_queststarter	210587	78046	Dragonflight	quest had no starter
-relation	add	creature_queststarter	210587	78046	Dragonflight	quest had no starter
 relation	skip	creature_queststarter	210588	78078	Midnight	creature is not UNIT_NPC_FLAG_QUESTGIVER in either DB
-relation	skip	creature_queststarter	210588	78078	Midnight	creature is not UNIT_NPC_FLAG_QUESTGIVER in either DB
-relation	skip	creature_queststarter	210598	78080	Midnight	creature is not UNIT_NPC_FLAG_QUESTGIVER in either DB
 relation	skip	creature_queststarter	210598	78080	Midnight	creature is not UNIT_NPC_FLAG_QUESTGIVER in either DB
 relation	skip	creature_queststarter	210605	78081	Midnight	creature is not UNIT_NPC_FLAG_QUESTGIVER in either DB
 relation	add	creature_queststarter	210646	78163	Dragonflight	quest had no starter
-relation	add	creature_queststarter	210646	78163	Dragonflight	quest had no starter
 relation	add	creature_queststarter	210733	77178	Dragonflight	quest had no starter
-relation	skip	creature_queststarter	210781	78097	Dragonflight	quest QUEST_FLAGS_DEPRECATED (0x4000)
 relation	skip	creature_queststarter	210781	78097	Dragonflight	quest QUEST_FLAGS_DEPRECATED (0x4000)
 relation	add	creature_queststarter	210813	76572	Dragonflight	quest had no starter
 relation	add	creature_queststarter	210837	77831	Dragonflight	creature_template npcflag |= 2; quest had no starter
 relation	add	creature_queststarter	210904	78181	Dragonflight	quest had no starter
-relation	add	creature_queststarter	210904	78181	Dragonflight	quest had no starter
-relation	add	creature_queststarter	210904	78189	Dragonflight	quest had no starter
 relation	add	creature_queststarter	210904	78189	Dragonflight	quest had no starter
 relation	add	creature_queststarter	210905	78180	Dragonflight	quest had no starter
-relation	add	creature_queststarter	210905	78180	Dragonflight	quest had no starter
-relation	add	creature_queststarter	210905	78184	Dragonflight	quest had no starter
 relation	add	creature_queststarter	210905	78184	Dragonflight	quest had no starter
 relation	add	creature_queststarter	210905	78185	Dragonflight	quest had no starter
 relation	add	creature_queststarter	210905	78187	Dragonflight	quest had no starter
 relation	add	creature_queststarter	210905	78188	Dragonflight	quest had no starter
-relation	add	creature_queststarter	210905	78188	Dragonflight	quest had no starter
-relation	add	creature_queststarter	210905	78190	Dragonflight	quest had no starter
 relation	add	creature_queststarter	210905	78190	Dragonflight	quest had no starter
 relation	add	creature_queststarter	210964	78183	Dragonflight	quest had no starter
-relation	add	creature_queststarter	210964	78183	Dragonflight	quest had no starter
-relation	add	creature_queststarter	210964	78186	Dragonflight	quest had no starter
 relation	add	creature_queststarter	210964	78186	Dragonflight	quest had no starter
 relation	add	creature_queststarter	210965	78178	Dragonflight	creature_template npcflag |= 2; quest had no starter
-relation	add	creature_queststarter	210965	78178	Dragonflight	creature_template npcflag |= 2; quest had no starter
-relation	add	creature_queststarter	210965	79137	Dragonflight	creature_template npcflag |= 2; quest had no starter
 relation	add	creature_queststarter	210965	79137	Dragonflight	creature_template npcflag |= 2; quest had no starter
 relation	add	creature_queststarter	211193	76443	Dragonflight	quest had no starter
 relation	add	creature_queststarter	211209	78430	Dragonflight	quest had no starter
-relation	add	creature_queststarter	211209	78430	Dragonflight	quest had no starter
-relation	add	creature_queststarter	211209	78431	Dragonflight	quest had no starter
 relation	add	creature_queststarter	211209	78431	Dragonflight	quest had no starter
 relation	add	creature_queststarter	211209	78598	Dragonflight	quest had no starter
-relation	add	creature_queststarter	211209	78598	Dragonflight	quest had no starter
 relation	add	creature_queststarter	211240	78427	Dragonflight	quest had no starter
-relation	add	creature_queststarter	211240	78427	Dragonflight	quest had no starter
-relation	add	creature_queststarter	211240	78428	Dragonflight	quest had no starter
 relation	add	creature_queststarter	211240	78428	Dragonflight	quest had no starter
 relation	add	creature_queststarter	211265	77209	Dragonflight	quest had no starter
 relation	add	creature_queststarter	211265	78170	Dragonflight	quest had no starter
-relation	add	creature_queststarter	211265	78170	Dragonflight	quest had no starter
-relation	add	creature_queststarter	211265	78171	Dragonflight	quest had no starter
 relation	add	creature_queststarter	211265	78171	Dragonflight	quest had no starter
 relation	add	creature_queststarter	211265	78206	Dragonflight	quest had no starter
-relation	add	creature_queststarter	211265	78206	Dragonflight	quest had no starter
 relation	add	creature_queststarter	211328	78262	Dragonflight	quest had no starter
-relation	add	creature_queststarter	211328	78262	Dragonflight	quest had no starter
-relation	add	creature_queststarter	211328	78271	Dragonflight	quest had no starter
 relation	add	creature_queststarter	211328	78271	Dragonflight	quest had no starter
 relation	add	creature_queststarter	211634	77780	Dragonflight	creature_template npcflag |= 2; quest had no starter
 relation	add	creature_queststarter	211646	78274	Midnight	quest had no starter
-relation	add	creature_queststarter	211646	78274	Midnight	quest had no starter
-relation	add	creature_queststarter	211646	79322	Midnight	quest had no starter
 relation	add	creature_queststarter	211646	79322	Midnight	quest had no starter
 relation	add	creature_queststarter	211646	79323	Midnight	quest had no starter
-relation	add	creature_queststarter	211646	79323	Midnight	quest had no starter
-relation	add	creature_queststarter	211646	79331	Midnight	quest had no starter
 relation	add	creature_queststarter	211646	79331	Midnight	quest had no starter
 relation	add	creature_queststarter	211740	78290	The War Within	creature_template npcflag |= 2; quest had no starter
 relation	add	creature_queststarter	211740	78291	The War Within	creature_template npcflag |= 2; quest had no starter
 relation	add	creature_queststarter	211740	78294	The War Within	creature_template npcflag |= 2; quest had no starter
 relation	skip	creature_queststarter	211802	78328	Midnight	creature is not UNIT_NPC_FLAG_QUESTGIVER in either DB
-relation	skip	creature_queststarter	211802	78328	Midnight	creature is not UNIT_NPC_FLAG_QUESTGIVER in either DB
-relation	add	creature_queststarter	211962	78363	Dragonflight	creature_template npcflag |= 2; quest had no starter
 relation	add	creature_queststarter	211962	78363	Dragonflight	creature_template npcflag |= 2; quest had no starter
 relation	add	creature_queststarter	211962	78373	Dragonflight	creature_template npcflag |= 2; quest had no starter
-relation	add	creature_queststarter	211962	78373	Dragonflight	creature_template npcflag |= 2; quest had no starter
 relation	add	creature_queststarter	211962	78386	Dragonflight	creature_template npcflag |= 2; quest had no starter
-relation	add	creature_queststarter	211962	78386	Dragonflight	creature_template npcflag |= 2; quest had no starter
-relation	add	creature_queststarter	211962	78595	Dragonflight	creature_template npcflag |= 2; quest had no starter
 relation	add	creature_queststarter	211962	78595	Dragonflight	creature_template npcflag |= 2; quest had no starter
 relation	add	creature_queststarter	211994	78532	The War Within	adds a giver
 relation	add	creature_queststarter	212187	78182	Dragonflight	quest had no starter
-relation	add	creature_queststarter	212187	78182	Dragonflight	quest had no starter
 relation	skip	creature_queststarter	212387	78083	Midnight	creature is not UNIT_NPC_FLAG_QUESTGIVER in either DB
 relation	skip	creature_queststarter	212677	78565	The War Within	creature is not UNIT_NPC_FLAG_QUESTGIVER in either DB
-relation	skip	creature_queststarter	212677	78565	The War Within	creature is not UNIT_NPC_FLAG_QUESTGIVER in either DB
 relation	skip	creature_queststarter	212677	78591	The War Within	creature is not UNIT_NPC_FLAG_QUESTGIVER in either DB
-relation	skip	creature_queststarter	212677	78591	The War Within	creature is not UNIT_NPC_FLAG_QUESTGIVER in either DB
-relation	skip	creature_queststarter	212677	78594	The War Within	creature is not UNIT_NPC_FLAG_QUESTGIVER in either DB
 relation	skip	creature_queststarter	212677	78594	The War Within	creature is not UNIT_NPC_FLAG_QUESTGIVER in either DB
 relation	add	creature_queststarter	212700	78571	The War Within	creature_template npcflag |= 2; quest had no starter
 relation	add	creature_queststarter	212700	78572	The War Within	creature_template npcflag |= 2; quest had no starter
@@ -5349,27 +5257,17 @@ relation	add	creature_queststarter	212749	78543	The War Within	creature_template
 relation	add	creature_queststarter	212750	78542	The War Within	creature_template npcflag |= 2; quest had no starter
 relation	add	creature_queststarter	212756	78544	The War Within	creature_template npcflag |= 2; quest had no starter
 relation	skip	creature_queststarter	212797	78821	Dragonflight	creature is not UNIT_NPC_FLAG_QUESTGIVER in either DB
-relation	skip	creature_queststarter	212797	78821	Dragonflight	creature is not UNIT_NPC_FLAG_QUESTGIVER in either DB
 relation	skip	creature_queststarter	212829	83723	The War Within	creature is not UNIT_NPC_FLAG_QUESTGIVER in either DB
-relation	add	creature_queststarter	212899	78596	Dragonflight	creature_template npcflag |= 2; quest had no starter
 relation	add	creature_queststarter	212899	78596	Dragonflight	creature_template npcflag |= 2; quest had no starter
 relation	skip	creature_queststarter	213152	79683	The War Within	creature is not UNIT_NPC_FLAG_QUESTGIVER in either DB
 relation	add	creature_queststarter	213184	78743	The War Within	creature_template npcflag |= 2; quest had no starter
 relation	add	creature_queststarter	213184	79335	The War Within	creature_template npcflag |= 2; quest had no starter
-relation	add	creature_queststarter	213184	79335	The War Within	creature_template npcflag |= 2; quest had no starter
-relation	add	creature_queststarter	213187	79338	The War Within	creature_template npcflag |= 2; quest had no starter
 relation	add	creature_queststarter	213187	79338	The War Within	creature_template npcflag |= 2; quest had no starter
 relation	skip	creature_queststarter	213262	78664	Midnight	creature is not UNIT_NPC_FLAG_QUESTGIVER in either DB
-relation	skip	creature_queststarter	213262	78664	Midnight	creature is not UNIT_NPC_FLAG_QUESTGIVER in either DB
-relation	skip	creature_queststarter	213262	78674	Midnight	creature is not UNIT_NPC_FLAG_QUESTGIVER in either DB
 relation	skip	creature_queststarter	213262	78674	Midnight	creature is not UNIT_NPC_FLAG_QUESTGIVER in either DB
 relation	skip	creature_queststarter	213262	78679	Midnight	creature is not UNIT_NPC_FLAG_QUESTGIVER in either DB
-relation	skip	creature_queststarter	213262	78679	Midnight	creature is not UNIT_NPC_FLAG_QUESTGIVER in either DB
-relation	skip	creature_queststarter	213262	78724	Midnight	creature is not UNIT_NPC_FLAG_QUESTGIVER in either DB
 relation	skip	creature_queststarter	213262	78724	Midnight	creature is not UNIT_NPC_FLAG_QUESTGIVER in either DB
 relation	skip	creature_queststarter	213262	78726	The War Within	creature is not UNIT_NPC_FLAG_QUESTGIVER in either DB
-relation	skip	creature_queststarter	213262	78726	The War Within	creature is not UNIT_NPC_FLAG_QUESTGIVER in either DB
-relation	skip	creature_queststarter	213262	78727	The War Within	creature is not UNIT_NPC_FLAG_QUESTGIVER in either DB
 relation	skip	creature_queststarter	213262	78727	The War Within	creature is not UNIT_NPC_FLAG_QUESTGIVER in either DB
 relation	skip	creature_queststarter	213560	78337	Midnight	creature is not UNIT_NPC_FLAG_QUESTGIVER in either DB
 relation	skip	creature_queststarter	213560	78729	Midnight	creature is not UNIT_NPC_FLAG_QUESTGIVER in either DB
@@ -5378,10 +5276,7 @@ relation	add	creature_queststarter	213625	78716	Classic	adds a giver
 relation	skip	creature_queststarter	213627	82540	Dragonflight	creature is not UNIT_NPC_FLAG_QUESTGIVER in either DB
 relation	add	creature_queststarter	213664	78894	MoP	creature_template npcflag |= 2; quest had no starter
 relation	add	creature_queststarter	213664	83775	MoP	creature_template npcflag |= 2; quest had no starter
-relation	add	creature_queststarter	213664	83775	MoP	creature_template npcflag |= 2; quest had no starter
 relation	add	creature_queststarter	213664	83776	MoP	creature_template npcflag |= 2; quest had no starter
-relation	add	creature_queststarter	213664	83776	MoP	creature_template npcflag |= 2; quest had no starter
-relation	add	creature_queststarter	213664	83777	MoP	creature_template npcflag |= 2; quest had no starter
 relation	add	creature_queststarter	213664	83777	MoP	creature_template npcflag |= 2; quest had no starter
 relation	add	creature_queststarter	213687	78744	The War Within	creature_template npcflag |= 2; quest had no starter
 relation	add	creature_queststarter	213687	78745	The War Within	creature_template npcflag |= 2; quest had no starter
@@ -5392,100 +5287,63 @@ relation	add	creature_queststarter	213688	78749	The War Within	creature_template
 relation	add	creature_queststarter	213691	78757	The War Within	quest had no starter
 relation	add	creature_queststarter	213691	78758	The War Within	quest had no starter
 relation	add	creature_queststarter	213769	78881	Midnight	creature_template npcflag |= 2; quest had no starter
-relation	add	creature_queststarter	213769	78881	Midnight	creature_template npcflag |= 2; quest had no starter
 relation	add	creature_queststarter	213769	79126	Midnight	creature_template npcflag |= 2; quest had no starter
 relation	add	creature_queststarter	213769	79128	Midnight	creature_template npcflag |= 2; quest had no starter
-relation	add	creature_queststarter	213769	79128	Midnight	creature_template npcflag |= 2; quest had no starter
-relation	add	creature_queststarter	213769	79133	Midnight	creature_template npcflag |= 2; quest had no starter
 relation	add	creature_queststarter	213769	79133	Midnight	creature_template npcflag |= 2; quest had no starter
 relation	add	creature_queststarter	213930	72354	Dragonflight	quest had no starter
 relation	add	creature_queststarter	213930	72585	Dragonflight	adds a giver
 relation	add	creature_queststarter	213930	72773	Dragonflight	quest had no starter
 relation	add	creature_queststarter	213930	79321	Dragonflight	quest had no starter
-relation	add	creature_queststarter	213930	79321	Dragonflight	quest had no starter
 relation	add	creature_queststarter	213995	78185	Dragonflight	quest had no starter
 relation	add	creature_queststarter	213995	78187	Dragonflight	quest had no starter
 relation	skip	creature_queststarter	214021	78082	Midnight	creature is not UNIT_NPC_FLAG_QUESTGIVER in either DB
 relation	add	creature_queststarter	214022	78880	Midnight	creature_template npcflag |= 2; quest had no starter
-relation	add	creature_queststarter	214022	78880	Midnight	creature_template npcflag |= 2; quest had no starter
 relation	add	creature_queststarter	214022	79127	Midnight	creature_template npcflag |= 2; quest had no starter
-relation	add	creature_queststarter	214022	79127	Midnight	creature_template npcflag |= 2; quest had no starter
-relation	add	creature_queststarter	214031	78880	Midnight	creature_template npcflag |= 2; quest had no starter
 relation	add	creature_queststarter	214031	78880	Midnight	creature_template npcflag |= 2; quest had no starter
 relation	add	creature_queststarter	214031	79125	Midnight	creature_template npcflag |= 2; quest had no starter
 relation	add	creature_queststarter	214031	79127	Midnight	creature_template npcflag |= 2; quest had no starter
-relation	add	creature_queststarter	214031	79127	Midnight	creature_template npcflag |= 2; quest had no starter
-relation	add	creature_queststarter	214031	79132	Midnight	creature_template npcflag |= 2; quest had no starter
 relation	add	creature_queststarter	214031	79132	Midnight	creature_template npcflag |= 2; quest had no starter
 relation	add	creature_queststarter	214095	79127	Midnight	creature_template npcflag |= 2; quest had no starter
-relation	add	creature_queststarter	214095	79127	Midnight	creature_template npcflag |= 2; quest had no starter
-relation	add	creature_queststarter	214097	78881	Midnight	creature_template npcflag |= 2; quest had no starter
 relation	add	creature_queststarter	214097	78881	Midnight	creature_template npcflag |= 2; quest had no starter
 relation	add	creature_queststarter	214097	79128	Midnight	creature_template npcflag |= 2; quest had no starter
-relation	add	creature_queststarter	214097	79128	Midnight	creature_template npcflag |= 2; quest had no starter
-relation	add	creature_queststarter	214097	79133	Midnight	creature_template npcflag |= 2; quest had no starter
 relation	add	creature_queststarter	214097	79133	Midnight	creature_template npcflag |= 2; quest had no starter
 relation	add	creature_queststarter	214103	79128	Midnight	creature_template npcflag |= 2; quest had no starter
 relation	add	creature_queststarter	214107	79128	Midnight	creature_template npcflag |= 2; quest had no starter
 relation	add	creature_queststarter	214111	77839	Midnight	creature_template npcflag |= 2; quest had no starter
 relation	add	creature_queststarter	214111	78047	Midnight	creature_template npcflag |= 2; quest had no starter
-relation	add	creature_queststarter	214111	78047	Midnight	creature_template npcflag |= 2; quest had no starter
-relation	add	creature_queststarter	214111	79130	Midnight	creature_template npcflag |= 2; quest had no starter
 relation	add	creature_queststarter	214111	79130	Midnight	creature_template npcflag |= 2; quest had no starter
 relation	add	creature_queststarter	214112	77839	Midnight	creature_template npcflag |= 2; quest had no starter
 relation	add	creature_queststarter	214112	78047	Midnight	creature_template npcflag |= 2; quest had no starter
-relation	add	creature_queststarter	214112	78047	Midnight	creature_template npcflag |= 2; quest had no starter
 relation	add	creature_queststarter	214112	79130	Midnight	creature_template npcflag |= 2; quest had no starter
-relation	add	creature_queststarter	214112	79130	Midnight	creature_template npcflag |= 2; quest had no starter
-relation	add	creature_queststarter	214296	79150	The War Within	creature_template npcflag |= 2; quest had no starter
 relation	add	creature_queststarter	214296	79150	The War Within	creature_template npcflag |= 2; quest had no starter
 relation	add	creature_queststarter	214296	79282	The War Within	creature_template npcflag |= 2; quest had no starter
 relation	add	creature_queststarter	214296	83240	The War Within	creature_template npcflag |= 2; quest had no starter
 relation	skip	creature_queststarter	214399	78938	Dragonflight	creature is not UNIT_NPC_FLAG_QUESTGIVER in either DB
 relation	add	creature_queststarter	214444	78996	The War Within	quest had no starter
 relation	skip	creature_queststarter	214477	78980	Midnight	creature is not UNIT_NPC_FLAG_QUESTGIVER in either DB
-relation	skip	creature_queststarter	214477	78980	Midnight	creature is not UNIT_NPC_FLAG_QUESTGIVER in either DB
-relation	skip	creature_queststarter	214497	78986	The War Within	creature is not UNIT_NPC_FLAG_QUESTGIVER in either DB
 relation	skip	creature_queststarter	214497	78986	The War Within	creature is not UNIT_NPC_FLAG_QUESTGIVER in either DB
 relation	skip	creature_queststarter	214497	78987	The War Within	creature is not UNIT_NPC_FLAG_QUESTGIVER in either DB
-relation	skip	creature_queststarter	214497	78987	The War Within	creature is not UNIT_NPC_FLAG_QUESTGIVER in either DB
-relation	skip	creature_queststarter	214497	78988	Midnight	creature is not UNIT_NPC_FLAG_QUESTGIVER in either DB
 relation	skip	creature_queststarter	214497	78988	Midnight	creature is not UNIT_NPC_FLAG_QUESTGIVER in either DB
 relation	add	creature_queststarter	214538	78177	Dragonflight	quest had no starter
-relation	add	creature_queststarter	214538	78177	Dragonflight	quest had no starter
-relation	skip	creature_queststarter	214591	78979	The War Within	creature is not UNIT_NPC_FLAG_QUESTGIVER in either DB
 relation	skip	creature_queststarter	214591	78979	The War Within	creature is not UNIT_NPC_FLAG_QUESTGIVER in either DB
 relation	skip	creature_queststarter	214591	78989	Midnight	creature is not UNIT_NPC_FLAG_QUESTGIVER in either DB
-relation	skip	creature_queststarter	214591	78989	Midnight	creature is not UNIT_NPC_FLAG_QUESTGIVER in either DB
-relation	skip	creature_queststarter	214591	78990	Midnight	creature is not UNIT_NPC_FLAG_QUESTGIVER in either DB
 relation	skip	creature_queststarter	214591	78990	Midnight	creature is not UNIT_NPC_FLAG_QUESTGIVER in either DB
 relation	skip	creature_queststarter	214591	78991	The War Within	creature is not UNIT_NPC_FLAG_QUESTGIVER in either DB
-relation	skip	creature_queststarter	214591	78991	The War Within	creature is not UNIT_NPC_FLAG_QUESTGIVER in either DB
-relation	skip	creature_queststarter	214591	78992	The War Within	creature is not UNIT_NPC_FLAG_QUESTGIVER in either DB
 relation	skip	creature_queststarter	214591	78992	The War Within	creature is not UNIT_NPC_FLAG_QUESTGIVER in either DB
 relation	skip	creature_queststarter	214591	78993	Midnight	creature is not UNIT_NPC_FLAG_QUESTGIVER in either DB
-relation	skip	creature_queststarter	214591	78993	Midnight	creature is not UNIT_NPC_FLAG_QUESTGIVER in either DB
-relation	add	creature_queststarter	214634	79014	Dragonflight	quest had no starter
 relation	add	creature_queststarter	214634	79014	Dragonflight	quest had no starter
 relation	add	creature_queststarter	214640	78756	The War Within	quest had no starter
-relation	add	creature_queststarter	214645	79017	Dragonflight	quest had no starter
 relation	add	creature_queststarter	214645	79017	Dragonflight	quest had no starter
 relation	add	creature_queststarter	214645	79018	Dragonflight	quest had no starter
 relation	skip	creature_queststarter	214651	80500	Classic	creature is not UNIT_NPC_FLAG_QUESTGIVER in either DB
 relation	add	creature_queststarter	214657	79021	Dragonflight	creature_template npcflag |= 2; quest had no starter
-relation	add	creature_queststarter	214657	79021	Dragonflight	creature_template npcflag |= 2; quest had no starter
 relation	add	creature_queststarter	214660	79019	Dragonflight	quest had no starter
-relation	add	creature_queststarter	214660	79019	Dragonflight	quest had no starter
-relation	add	creature_queststarter	214698	79013	Dragonflight	creature_template npcflag |= 2; quest had no starter
 relation	add	creature_queststarter	214698	79013	Dragonflight	creature_template npcflag |= 2; quest had no starter
 relation	add	creature_queststarter	214699	79012	Dragonflight	quest had no starter
 relation	add	creature_queststarter	214702	79011	Dragonflight	creature_template npcflag |= 2; quest had no starter
-relation	add	creature_queststarter	214702	79011	Dragonflight	creature_template npcflag |= 2; quest had no starter
-relation	add	creature_queststarter	214702	79012	Dragonflight	creature_template npcflag |= 2; quest had no starter
 relation	add	creature_queststarter	214702	79012	Dragonflight	creature_template npcflag |= 2; quest had no starter
 relation	skip	creature_queststarter	214707	78978	Midnight	creature is not UNIT_NPC_FLAG_QUESTGIVER in either DB
 relation	skip	creature_queststarter	214707	78983	Midnight	creature is not UNIT_NPC_FLAG_QUESTGIVER in either DB
-relation	add	creature_queststarter	214759	79015	Dragonflight	quest had no starter
 relation	add	creature_queststarter	214759	79015	Dragonflight	quest had no starter
 relation	add	creature_queststarter	214759	79016	Dragonflight	quest had no starter
 relation	add	creature_queststarter	214895	78876	Dragonflight	creature_template npcflag |= 2; quest had no starter
@@ -5515,10 +5373,7 @@ relation	add	creature_queststarter	215211	81912	The War Within	creature_template
 relation	add	creature_queststarter	215211	81913	The War Within	creature_template npcflag |= 2; quest had no starter
 relation	add	creature_queststarter	215277	81915	The War Within	creature_template npcflag |= 2; quest had no starter
 relation	add	creature_queststarter	215409	79178	Midnight	creature_template npcflag |= 2; quest had no starter
-relation	add	creature_queststarter	215409	79178	Midnight	creature_template npcflag |= 2; quest had no starter
 relation	add	creature_queststarter	215409	79693	Midnight	creature_template npcflag |= 2; quest had no starter
-relation	add	creature_queststarter	215409	79693	Midnight	creature_template npcflag |= 2; quest had no starter
-relation	add	creature_queststarter	215409	79694	Midnight	creature_template npcflag |= 2; quest had no starter
 relation	add	creature_queststarter	215409	79694	Midnight	creature_template npcflag |= 2; quest had no starter
 relation	add	creature_queststarter	215597	79018	Dragonflight	quest had no starter
 relation	add	creature_queststarter	215744	82784	The War Within	creature_template npcflag |= 2; quest had no starter
@@ -5526,10 +5381,7 @@ relation	add	creature_queststarter	215745	82782	The War Within	creature_template
 relation	add	creature_queststarter	215748	82775	The War Within	creature_template npcflag |= 2; quest had no starter
 relation	add	creature_queststarter	216088	83099	The War Within	quest had no starter
 relation	add	creature_queststarter	216094	79691	The War Within	quest had no starter
-relation	add	creature_queststarter	216094	79691	The War Within	quest had no starter
 relation	add	creature_queststarter	216094	79692	The War Within	quest had no starter
-relation	add	creature_queststarter	216094	79692	The War Within	quest had no starter
-relation	add	creature_queststarter	216129	79330	Midnight	creature_template npcflag |= 2; quest had no starter
 relation	add	creature_queststarter	216129	79330	Midnight	creature_template npcflag |= 2; quest had no starter
 relation	add	creature_queststarter	216149	79197	The War Within	creature_template npcflag |= 2; adds a giver
 relation	add	creature_queststarter	216149	79333	The War Within	creature_template npcflag |= 2; quest had no starter
@@ -5538,41 +5390,24 @@ relation	add	creature_queststarter	216167	79328	The War Within	creature_template
 relation	add	creature_queststarter	216168	79328	The War Within	creature_template npcflag |= 2; quest had no starter
 relation	add	creature_queststarter	216168	82153	The War Within	creature_template npcflag |= 2; quest had no starter
 relation	add	creature_queststarter	216169	79336	The War Within	creature_template npcflag |= 2; quest had no starter
-relation	add	creature_queststarter	216169	79336	The War Within	creature_template npcflag |= 2; quest had no starter
-relation	add	creature_queststarter	216169	79337	The War Within	creature_template npcflag |= 2; quest had no starter
 relation	add	creature_queststarter	216169	79337	The War Within	creature_template npcflag |= 2; quest had no starter
 relation	add	creature_queststarter	216173	79340	The War Within	creature_template npcflag |= 2; quest had no starter
-relation	add	creature_queststarter	216173	79340	The War Within	creature_template npcflag |= 2; quest had no starter
 relation	add	creature_queststarter	216173	79341	The War Within	creature_template npcflag |= 2; quest had no starter
-relation	add	creature_queststarter	216173	79341	The War Within	creature_template npcflag |= 2; quest had no starter
-relation	add	creature_queststarter	216173	79342	The War Within	creature_template npcflag |= 2; quest had no starter
 relation	add	creature_queststarter	216173	79342	The War Within	creature_template npcflag |= 2; quest had no starter
 relation	add	creature_queststarter	216173	82895	The War Within	creature_template npcflag |= 2; quest had no starter
 relation	add	creature_queststarter	216264	79020	Dragonflight	quest had no starter
-relation	add	creature_queststarter	216264	79020	Dragonflight	quest had no starter
 relation	skip	creature_queststarter	216298	79633	The War Within	creature is not UNIT_NPC_FLAG_QUESTGIVER in either DB
 relation	add	creature_queststarter	216309	78643	Dragonflight	creature_template npcflag |= 2; adds a giver
-relation	add	creature_queststarter	216309	78643	Dragonflight	creature_template npcflag |= 2; adds a giver
 relation	add	creature_queststarter	216449	79448	Dragonflight	creature_template npcflag |= 2; quest had no starter
-relation	add	creature_queststarter	216449	79448	Dragonflight	creature_template npcflag |= 2; quest had no starter
-relation	add	creature_queststarter	216449	79453	Dragonflight	creature_template npcflag |= 2; quest had no starter
 relation	add	creature_queststarter	216449	79453	Dragonflight	creature_template npcflag |= 2; quest had no starter
 relation	skip	creature_queststarter	216567	81999	The War Within	creature is not UNIT_NPC_FLAG_QUESTGIVER in either DB
 relation	add	creature_queststarter	216591	79433	MoP	quest had no starter
-relation	add	creature_queststarter	216591	79433	MoP	quest had no starter
-relation	add	creature_queststarter	216594	79434	MoP	quest had no starter
 relation	add	creature_queststarter	216594	79434	MoP	quest had no starter
 relation	add	creature_queststarter	216594	79435	MoP	quest had no starter
-relation	add	creature_queststarter	216594	79435	MoP	quest had no starter
-relation	add	creature_queststarter	216594	79437	MoP	quest had no starter
 relation	add	creature_queststarter	216594	79437	MoP	quest had no starter
 relation	add	creature_queststarter	216594	79438	MoP	quest had no starter
-relation	add	creature_queststarter	216594	79438	MoP	quest had no starter
-relation	add	creature_queststarter	216594	80380	MoP	quest had no starter
 relation	add	creature_queststarter	216594	80380	MoP	quest had no starter
 relation	add	creature_queststarter	216878	79339	The War Within	creature_template npcflag |= 2; quest had no starter
-relation	add	creature_queststarter	216878	79339	The War Within	creature_template npcflag |= 2; quest had no starter
-relation	add	creature_queststarter	216946	82762	Dragonflight	quest had no starter
 relation	add	creature_queststarter	216946	82762	Dragonflight	quest had no starter
 relation	skip	creature_queststarter	216971	82629	The War Within	creature is not UNIT_NPC_FLAG_QUESTGIVER in either DB
 relation	skip	creature_queststarter	216971	82638	The War Within	creature is not UNIT_NPC_FLAG_QUESTGIVER in either DB
@@ -5583,21 +5418,13 @@ relation	add	creature_queststarter	217091	79176	The War Within	creature_template
 relation	add	creature_queststarter	217095	79544	The War Within	creature_template npcflag |= 2; quest had no starter
 relation	add	creature_queststarter	217097	79546	The War Within	creature_template npcflag |= 2; quest had no starter
 relation	add	creature_queststarter	217125	79135	Midnight	quest had no starter
-relation	add	creature_queststarter	217125	79135	Midnight	quest had no starter
-relation	add	creature_queststarter	217125	79575	Midnight	quest had no starter
 relation	add	creature_queststarter	217125	79575	Midnight	quest had no starter
 relation	add	creature_queststarter	217125	79576	Midnight	quest had no starter
-relation	add	creature_queststarter	217125	79576	Midnight	quest had no starter
-relation	add	creature_queststarter	217125	79578	Midnight	quest had no starter
 relation	add	creature_queststarter	217125	79578	Midnight	quest had no starter
 relation	add	creature_queststarter	217131	79556	The War Within	creature_template npcflag |= 2; adds a giver
 relation	add	creature_queststarter	217131	79680	The War Within	creature_template npcflag |= 2; adds a giver
-relation	add	creature_queststarter	217131	79680	The War Within	creature_template npcflag |= 2; adds a giver
-relation	add	creature_queststarter	217131	79681	The War Within	creature_template npcflag |= 2; adds a giver
 relation	add	creature_queststarter	217131	79681	The War Within	creature_template npcflag |= 2; adds a giver
 relation	add	creature_queststarter	217131	79682	The War Within	creature_template npcflag |= 2; adds a giver
-relation	add	creature_queststarter	217131	79682	The War Within	creature_template npcflag |= 2; adds a giver
-relation	add	creature_queststarter	217147	79577	Midnight	creature_template npcflag |= 2; quest had no starter
 relation	add	creature_queststarter	217147	79577	Midnight	creature_template npcflag |= 2; quest had no starter
 relation	add	creature_queststarter	217248	82781	The War Within	creature_template npcflag |= 2; quest had no starter
 relation	add	creature_queststarter	217656	79726	The War Within	creature_template npcflag |= 2; quest had no starter
@@ -5616,17 +5443,14 @@ relation	add	creature_queststarter	217961	78469	The War Within	quest had no star
 relation	add	creature_queststarter	217961	79703	The War Within	quest had no starter
 relation	skip	creature_queststarter	217994	79957	The War Within	creature is not UNIT_NPC_FLAG_QUESTGIVER in either DB
 relation	add	creature_queststarter	218129	79440	MoP	creature_template npcflag |= 2; quest had no starter
-relation	add	creature_queststarter	218129	79440	MoP	creature_template npcflag |= 2; quest had no starter
 relation	add	creature_queststarter	218333	78573	The War Within	creature_template npcflag |= 2; quest had no starter
 relation	add	creature_queststarter	218333	78574	The War Within	creature_template npcflag |= 2; quest had no starter
-relation	add	creature_queststarter	218468	80012	MoP	creature_template npcflag |= 2; quest had no starter
 relation	add	creature_queststarter	218468	80012	MoP	creature_template npcflag |= 2; quest had no starter
 relation	add	creature_queststarter	218469	80013	MoP	creature_template npcflag |= 2; quest had no starter
 relation	add	creature_queststarter	218469	80015	MoP	creature_template npcflag |= 2; quest had no starter
 relation	add	creature_queststarter	218469	80016	MoP	creature_template npcflag |= 2; quest had no starter
 relation	add	creature_queststarter	218469	80017	MoP	creature_template npcflag |= 2; quest had no starter
 relation	add	creature_queststarter	218469	80018	MoP	creature_template npcflag |= 2; quest had no starter
-relation	add	creature_queststarter	218469	80349	MoP	creature_template npcflag |= 2; quest had no starter
 relation	add	creature_queststarter	218469	80349	MoP	creature_template npcflag |= 2; quest had no starter
 relation	skip	creature_queststarter	218623	80069	Dragonflight	creature is not UNIT_NPC_FLAG_QUESTGIVER in either DB
 relation	skip	creature_queststarter	218697	80071	Dragonflight	creature is not UNIT_NPC_FLAG_QUESTGIVER in either DB
@@ -5688,11 +5512,8 @@ relation	add	creature_queststarter	219260	81794	The War Within	quest had no star
 relation	add	creature_queststarter	219260	81795	The War Within	quest had no starter
 relation	add	creature_queststarter	219260	81796	The War Within	quest had no starter
 relation	add	creature_queststarter	219394	79521	The War Within	creature_template npcflag |= 2; quest had no starter
-relation	add	creature_queststarter	219394	79521	The War Within	creature_template npcflag |= 2; quest had no starter
 relation	add	creature_queststarter	219394	79522	The War Within	creature_template npcflag |= 2; quest had no starter
 relation	add	creature_queststarter	219394	79523	The War Within	creature_template npcflag |= 2; quest had no starter
-relation	add	creature_queststarter	219394	79523	The War Within	creature_template npcflag |= 2; quest had no starter
-relation	add	creature_queststarter	219394	79525	The War Within	creature_template npcflag |= 2; quest had no starter
 relation	add	creature_queststarter	219394	79525	The War Within	creature_template npcflag |= 2; quest had no starter
 relation	add	creature_queststarter	219400	79527	The War Within	creature_template npcflag |= 2; quest had no starter
 relation	add	creature_queststarter	219400	79528	The War Within	creature_template npcflag |= 2; quest had no starter
@@ -5736,7 +5557,6 @@ relation	add	creature_queststarter	221891	81888	Midnight	adds a giver
 relation	skip	creature_queststarter	221902	81908	The War Within	creature is not UNIT_NPC_FLAG_QUESTGIVER in either DB
 relation	skip	creature_queststarter	221902	81909	The War Within	creature is not UNIT_NPC_FLAG_QUESTGIVER in either DB
 relation	add	creature_queststarter	222186	81976	MoP	creature_template npcflag |= 2; quest had no starter
-relation	add	creature_queststarter	222186	81976	MoP	creature_template npcflag |= 2; quest had no starter
 relation	skip	creature_queststarter	222277	81993	Dragonflight	creature is not UNIT_NPC_FLAG_QUESTGIVER in either DB
 relation	skip	creature_queststarter	222277	81994	Dragonflight	creature is not UNIT_NPC_FLAG_QUESTGIVER in either DB
 relation	add	creature_queststarter	222314	80212	The War Within	quest had no starter
@@ -5759,7 +5579,6 @@ relation	add	creature_queststarter	223256	79105	The War Within	creature_template
 relation	add	creature_queststarter	223256	79106	The War Within	creature_template npcflag |= 2; quest had no starter
 relation	skip	creature_queststarter	223268	82222	The War Within	creature is not UNIT_NPC_FLAG_QUESTGIVER in either DB
 relation	add	creature_queststarter	223533	82296	The War Within	quest had no starter
-relation	skip	creature_queststarter	223533	82651	The War Within	quest QUEST_FLAGS_DEPRECATED (0x4000)
 relation	skip	creature_queststarter	223533	82651	The War Within	quest QUEST_FLAGS_DEPRECATED (0x4000)
 relation	skip	creature_queststarter	223533	86369	The War Within	quest QUEST_FLAGS_DEPRECATED (0x4000)
 relation	skip	creature_queststarter	223726	82367	The War Within	creature is not UNIT_NPC_FLAG_QUESTGIVER in either DB
@@ -5814,7 +5633,6 @@ relation	add	creature_queststarter	223877	83492	Midnight	creature_template npcfl
 relation	add	creature_queststarter	223877	84254	Midnight	creature_template npcflag |= 2; quest had no starter
 relation	add	creature_queststarter	223877	84489	Midnight	creature_template npcflag |= 2; quest had no starter
 relation	add	creature_queststarter	223877	84616	Midnight	creature_template npcflag |= 2; quest had no starter
-relation	add	creature_queststarter	223877	84616	Midnight	creature_template npcflag |= 2; quest had no starter
 relation	skip	creature_queststarter	223882	57300	Midnight	creature is not UNIT_NPC_FLAG_QUESTGIVER in either DB
 relation	add	creature_queststarter	223884	83274	The War Within	creature_template npcflag |= 2; quest had no starter
 relation	add	creature_queststarter	223884	85947	Midnight	creature_template npcflag |= 2; quest had no starter
@@ -5847,16 +5665,11 @@ relation	skip	creature_queststarter	225355	83502	The War Within	creature is not 
 relation	add	creature_queststarter	225426	79542	The War Within	creature_template npcflag |= 2; quest had no starter
 relation	add	creature_queststarter	225451	78465	The War Within	creature_template npcflag |= 2; quest had no starter
 relation	add	creature_queststarter	225451	83081	The War Within	creature_template npcflag |= 2; quest had no starter
-relation	add	creature_queststarter	225451	83081	The War Within	creature_template npcflag |= 2; quest had no starter
 relation	add	creature_queststarter	225453	79716	The War Within	creature_template npcflag |= 2; quest had no starter
 relation	add	creature_queststarter	225454	83082	The War Within	creature_template npcflag |= 2; quest had no starter
-relation	add	creature_queststarter	225454	83082	The War Within	creature_template npcflag |= 2; quest had no starter
-relation	add	creature_queststarter	225472	83087	The War Within	creature_template npcflag |= 2; quest had no starter
 relation	add	creature_queststarter	225472	83087	The War Within	creature_template npcflag |= 2; quest had no starter
 relation	add	creature_queststarter	225478	78467	The War Within	creature_template npcflag |= 2; quest had no starter
 relation	add	creature_queststarter	225478	79213	The War Within	creature_template npcflag |= 2; quest had no starter
-relation	add	creature_queststarter	225478	79213	The War Within	creature_template npcflag |= 2; quest had no starter
-relation	add	creature_queststarter	225478	83083	The War Within	creature_template npcflag |= 2; quest had no starter
 relation	add	creature_queststarter	225478	83083	The War Within	creature_template npcflag |= 2; quest had no starter
 relation	add	creature_queststarter	225481	83088	The War Within	creature_template npcflag |= 2; quest had no starter
 relation	add	creature_queststarter	225481	83089	The War Within	creature_template npcflag |= 2; quest had no starter
@@ -5903,7 +5716,6 @@ relation	skip	creature_queststarter	226336	83162	The War Within	creature is not 
 relation	skip	creature_queststarter	226368	82783	Midnight	creature is not UNIT_NPC_FLAG_QUESTGIVER in either DB
 relation	add	creature_queststarter	226409	83099	The War Within	quest had no starter
 relation	add	creature_queststarter	226511	82678	The War Within	quest had no starter
-relation	add	creature_queststarter	226511	82678	The War Within	quest had no starter
 relation	add	creature_queststarter	226511	82679	The War Within	quest had no starter
 relation	add	creature_queststarter	226518	83417	The War Within	creature_template npcflag |= 2; quest had no starter
 relation	add	creature_queststarter	226518	83418	The War Within	creature_template npcflag |= 2; quest had no starter
@@ -5922,12 +5734,8 @@ relation	add	creature_queststarter	226623	83459	The War Within	quest had no star
 relation	add	creature_queststarter	226623	83465	The War Within	quest had no starter
 relation	add	creature_queststarter	226623	83469	The War Within	quest had no starter
 relation	add	creature_queststarter	226658	83493	Midnight	quest had no starter
-relation	add	creature_queststarter	226658	83493	Midnight	quest had no starter
-relation	add	creature_queststarter	226658	83494	Midnight	quest had no starter
 relation	add	creature_queststarter	226658	83494	Midnight	quest had no starter
 relation	add	creature_queststarter	226658	83495	Midnight	quest had no starter
-relation	add	creature_queststarter	226658	83495	Midnight	quest had no starter
-relation	add	creature_queststarter	226658	83496	Midnight	quest had no starter
 relation	add	creature_queststarter	226658	83496	Midnight	quest had no starter
 relation	add	creature_queststarter	226660	83195	The War Within	creature_template npcflag |= 2; quest had no starter
 relation	add	creature_queststarter	226660	83196	The War Within	creature_template npcflag |= 2; quest had no starter
@@ -5959,15 +5767,11 @@ relation	add	creature_queststarter	226763	81596	The War Within	creature_template
 relation	skip	creature_queststarter	226766	84521	Midnight	creature is not UNIT_NPC_FLAG_QUESTGIVER in either DB
 relation	skip	creature_queststarter	226766	84868	Midnight	creature is not UNIT_NPC_FLAG_QUESTGIVER in either DB
 relation	add	creature_queststarter	226791	83338	The War Within	creature_template npcflag |= 2; quest had no starter
-relation	add	creature_queststarter	226791	83338	The War Within	creature_template npcflag |= 2; quest had no starter
 relation	add	creature_queststarter	226791	83339	The War Within	creature_template npcflag |= 2; quest had no starter
-relation	add	creature_queststarter	226791	83339	The War Within	creature_template npcflag |= 2; quest had no starter
-relation	add	creature_queststarter	226792	83337	The War Within	creature_template npcflag |= 2; quest had no starter
 relation	add	creature_queststarter	226792	83337	The War Within	creature_template npcflag |= 2; quest had no starter
 relation	skip	creature_queststarter	226796	84237	Midnight	creature is not UNIT_NPC_FLAG_QUESTGIVER in either DB
 relation	skip	creature_queststarter	226796	84336	Midnight	creature is not UNIT_NPC_FLAG_QUESTGIVER in either DB
 relation	skip	creature_queststarter	226796	85503	Midnight	creature is not UNIT_NPC_FLAG_QUESTGIVER in either DB
-relation	add	creature_queststarter	226841	83084	The War Within	creature_template npcflag |= 2; quest had no starter
 relation	add	creature_queststarter	226841	83084	The War Within	creature_template npcflag |= 2; quest had no starter
 relation	add	creature_queststarter	226894	83534	The War Within	creature_template npcflag |= 2; quest had no starter
 relation	add	creature_queststarter	226894	83566	The War Within	creature_template npcflag |= 2; quest had no starter
@@ -5977,7 +5781,6 @@ relation	add	creature_queststarter	226919	83345	The War Within	quest had no star
 relation	add	creature_queststarter	226919	83347	The War Within	quest had no starter
 relation	add	creature_queststarter	226919	83357	The War Within	quest had no starter
 relation	add	creature_queststarter	226919	83358	The War Within	quest had no starter
-relation	add	creature_queststarter	226919	83359	The War Within	quest had no starter
 relation	add	creature_queststarter	226919	83359	The War Within	quest had no starter
 relation	add	creature_queststarter	226919	83360	The War Within	quest had no starter
 relation	add	creature_queststarter	226919	83362	The War Within	quest had no starter
@@ -6005,7 +5808,6 @@ relation	skip	creature_queststarter	227409	83743	The War Within	creature is not 
 relation	skip	creature_queststarter	227428	79627	The War Within	creature is not UNIT_NPC_FLAG_QUESTGIVER in either DB
 relation	add	creature_queststarter	227436	83773	The War Within	creature_template npcflag |= 2; adds a giver
 relation	add	creature_queststarter	227436	84223	The War Within	creature_template npcflag |= 2; quest had no starter
-relation	add	creature_queststarter	227492	83752	The War Within	creature_template npcflag |= 2; quest had no starter
 relation	add	creature_queststarter	227492	83752	The War Within	creature_template npcflag |= 2; quest had no starter
 relation	add	creature_queststarter	227499	84701	The War Within	creature_template npcflag |= 2; quest had no starter
 relation	skip	creature_queststarter	227523	83755	The War Within	creature is not UNIT_NPC_FLAG_QUESTGIVER in either DB
@@ -6089,7 +5891,6 @@ relation	add	creature_queststarter	229246	85941	The War Within	creature_template
 relation	add	creature_queststarter	229257	84451	Midnight	creature_template npcflag |= 2; quest had no starter
 relation	add	creature_queststarter	229261	83127	The War Within	creature_template npcflag |= 2; quest had no starter
 relation	add	creature_queststarter	229266	84457	Midnight	creature_template npcflag |= 2; quest had no starter
-relation	add	creature_queststarter	229336	84490	The War Within	quest had no starter
 relation	add	creature_queststarter	229336	84490	The War Within	quest had no starter
 relation	add	creature_queststarter	229348	84444	Midnight	creature_template npcflag |= 2; quest had no starter
 relation	add	creature_queststarter	229348	84452	Midnight	creature_template npcflag |= 2; quest had no starter
@@ -6360,10 +6161,8 @@ relation	add	creature_queststarter	233500	86193	The War Within	creature_template
 relation	add	creature_queststarter	233501	84941	The War Within	creature_template npcflag |= 2; quest had no starter
 relation	add	creature_queststarter	233706	84960	The War Within	creature_template npcflag |= 2; quest had no starter
 relation	add	creature_queststarter	233708	91863	Midnight	creature_template npcflag |= 2; quest had no starter
-relation	add	creature_queststarter	233708	91863	Midnight	creature_template npcflag |= 2; quest had no starter
 relation	add	creature_queststarter	233708	91968	Midnight	creature_template npcflag |= 2; quest had no starter
 relation	add	creature_queststarter	233708	91969	Midnight	creature_template npcflag |= 2; quest had no starter
-relation	add	creature_queststarter	233708	93057	Midnight	creature_template npcflag |= 2; quest had no starter
 relation	add	creature_queststarter	233708	93057	Midnight	creature_template npcflag |= 2; quest had no starter
 relation	add	creature_queststarter	233708	94210	Midnight	creature_template npcflag |= 2; quest had no starter
 relation	add	creature_queststarter	233708	94379	Midnight	creature_template npcflag |= 2; quest had no starter
@@ -6429,7 +6228,6 @@ relation	add	creature_queststarter	235400	87285	The War Within	creature_template
 relation	add	creature_queststarter	235400	89505	The War Within	creature_template npcflag |= 2; quest had no starter
 relation	skip	creature_queststarter	235402	86535	The War Within	creature is not UNIT_NPC_FLAG_QUESTGIVER in either DB
 relation	add	creature_queststarter	235405	86549	Midnight	quest had no starter
-relation	add	creature_queststarter	235405	86549	Midnight	quest had no starter
 relation	add	creature_queststarter	235411	86558	Midnight	quest had no starter
 relation	add	creature_queststarter	235486	86557	Midnight	quest had no starter
 relation	add	creature_queststarter	235502	86516	Midnight	quest had no starter
@@ -6460,19 +6258,14 @@ relation	add	creature_queststarter	235724	86544	Midnight	quest had no starter
 relation	add	creature_queststarter	235724	86545	Midnight	quest had no starter
 relation	add	creature_queststarter	235763	86521	Midnight	quest had no starter
 relation	add	creature_queststarter	235765	86522	Midnight	quest had no starter
-relation	add	creature_queststarter	235765	86522	Midnight	quest had no starter
 relation	add	creature_queststarter	235787	86734	Midnight	quest had no starter
-relation	add	creature_queststarter	235787	86734	Midnight	quest had no starter
-relation	add	creature_queststarter	235787	86735	Midnight	quest had no starter
 relation	add	creature_queststarter	235787	86735	Midnight	quest had no starter
 relation	add	creature_queststarter	235787	86736	Midnight	quest had no starter
-relation	add	creature_queststarter	235787	86737	Midnight	quest had no starter
 relation	add	creature_queststarter	235787	86737	Midnight	quest had no starter
 relation	add	creature_queststarter	235787	88769	Midnight	quest had no starter
 relation	add	creature_queststarter	235787	90777	Midnight	quest had no starter
 relation	add	creature_queststarter	235787	90861	Midnight	quest had no starter
 relation	add	creature_queststarter	235787	91084	Midnight	quest had no starter
-relation	add	creature_queststarter	235787	91967	Midnight	quest had no starter
 relation	add	creature_queststarter	235787	91967	Midnight	quest had no starter
 relation	add	creature_queststarter	235787	92061	Midnight	quest had no starter
 relation	add	creature_queststarter	235787	92520	Midnight	quest had no starter
@@ -6481,51 +6274,32 @@ relation	add	creature_queststarter	235787	95245	Midnight	quest had no starter
 relation	add	creature_queststarter	235787	95276	Midnight	quest had no starter
 relation	add	creature_queststarter	235787	95973	Midnight	quest had no starter
 relation	add	creature_queststarter	236087	86623	Midnight	quest had no starter
-relation	add	creature_queststarter	236087	86623	Midnight	quest had no starter
 relation	add	creature_queststarter	236087	90907	Midnight	quest had no starter
 relation	add	creature_queststarter	236099	86639	Midnight	quest had no starter
-relation	add	creature_queststarter	236099	86639	Midnight	quest had no starter
-relation	add	creature_queststarter	236100	86624	Midnight	quest had no starter
 relation	add	creature_queststarter	236100	86624	Midnight	quest had no starter
 relation	add	creature_queststarter	236126	86653	Midnight	quest had no starter
 relation	add	creature_queststarter	236126	86681	Midnight	quest had no starter
 relation	add	creature_queststarter	236126	86682	Midnight	quest had no starter
 relation	add	creature_queststarter	236132	86638	Midnight	creature_template npcflag |= 2; quest had no starter
-relation	add	creature_queststarter	236132	86638	Midnight	creature_template npcflag |= 2; quest had no starter
-relation	add	creature_queststarter	236140	86655	Midnight	quest had no starter
 relation	add	creature_queststarter	236140	86655	Midnight	quest had no starter
 relation	add	creature_queststarter	236140	86656	Midnight	quest had no starter
 relation	add	creature_queststarter	236140	89334	Midnight	quest had no starter
-relation	add	creature_queststarter	236140	89334	Midnight	quest had no starter
 relation	add	creature_queststarter	236141	86657	Midnight	quest had no starter
 relation	add	creature_queststarter	236143	86654	Midnight	quest had no starter
-relation	add	creature_queststarter	236143	86654	Midnight	quest had no starter
 relation	add	creature_queststarter	236147	86656	Midnight	quest had no starter
-relation	add	creature_queststarter	236147	86656	Midnight	quest had no starter
-relation	add	creature_queststarter	236155	86661	Midnight	quest had no starter
 relation	add	creature_queststarter	236155	86661	Midnight	quest had no starter
 relation	add	creature_queststarter	236155	86808	Midnight	quest had no starter
 relation	add	creature_queststarter	236155	92084	Midnight	quest had no starter
-relation	add	creature_queststarter	236155	92084	Midnight	quest had no starter
-relation	add	creature_queststarter	236162	86663	Midnight	quest had no starter
 relation	add	creature_queststarter	236162	86663	Midnight	quest had no starter
 relation	add	creature_queststarter	236162	86664	Midnight	quest had no starter
-relation	add	creature_queststarter	236162	86664	Midnight	quest had no starter
-relation	add	creature_queststarter	236162	86665	Midnight	quest had no starter
 relation	add	creature_queststarter	236162	86665	Midnight	quest had no starter
 relation	add	creature_queststarter	236162	86666	Midnight	quest had no starter
-relation	add	creature_queststarter	236162	86666	Midnight	quest had no starter
 relation	add	creature_queststarter	236162	90772	Midnight	quest had no starter
-relation	add	creature_queststarter	236162	90772	Midnight	quest had no starter
-relation	add	creature_queststarter	236363	86633	Midnight	quest had no starter
 relation	add	creature_queststarter	236363	86633	Midnight	quest had no starter
 relation	add	creature_queststarter	236382	87328	The War Within	quest had no starter
 relation	add	creature_queststarter	236382	87329	The War Within	quest had no starter
 relation	add	creature_queststarter	236391	86634	Midnight	quest had no starter
-relation	add	creature_queststarter	236391	86634	Midnight	quest had no starter
 relation	add	creature_queststarter	236436	86710	Midnight	quest had no starter
-relation	add	creature_queststarter	236436	86710	Midnight	quest had no starter
-relation	add	creature_queststarter	236436	90749	Midnight	quest had no starter
 relation	add	creature_queststarter	236436	90749	Midnight	quest had no starter
 relation	add	creature_queststarter	236468	86711	Midnight	creature_template npcflag |= 2; quest had no starter
 relation	add	creature_queststarter	236485	86868	Midnight	quest had no starter
@@ -6540,15 +6314,12 @@ relation	add	creature_queststarter	236559	86720	Midnight	quest had no starter
 relation	add	creature_queststarter	236559	86722	Midnight	quest had no starter
 relation	add	creature_queststarter	236567	86642	Midnight	creature_template npcflag |= 2; quest had no starter
 relation	add	creature_queststarter	236572	86640	Midnight	creature_template npcflag |= 2; quest had no starter
-relation	add	creature_queststarter	236572	86640	Midnight	creature_template npcflag |= 2; quest had no starter
 relation	add	creature_queststarter	236588	86719	Midnight	quest had no starter
 relation	add	creature_queststarter	236602	86723	Midnight	quest had no starter
 relation	add	creature_queststarter	236610	86644	Midnight	quest had no starter
 relation	add	creature_queststarter	236610	86646	Midnight	quest had no starter
 relation	add	creature_queststarter	236612	86648	Midnight	quest had no starter
-relation	add	creature_queststarter	236612	86648	Midnight	quest had no starter
 relation	add	creature_queststarter	236612	86650	Midnight	quest had no starter
-relation	add	creature_queststarter	236659	86652	Midnight	quest had no starter
 relation	add	creature_queststarter	236659	86652	Midnight	quest had no starter
 relation	add	creature_queststarter	236659	86723	Midnight	quest had no starter
 relation	add	creature_queststarter	236686	90493	Midnight	creature_template npcflag |= 2; quest had no starter
@@ -6556,21 +6327,13 @@ relation	add	creature_queststarter	236686	90509	Midnight	creature_template npcfl
 relation	add	creature_queststarter	236687	86632	Midnight	quest had no starter
 relation	add	creature_queststarter	236693	86769	Midnight	adds a giver
 relation	add	creature_queststarter	236716	86621	Midnight	quest had no starter
-relation	add	creature_queststarter	236716	86621	Midnight	quest had no starter
 relation	add	creature_queststarter	236716	86745	Midnight	quest had no starter
-relation	add	creature_queststarter	236716	86745	Midnight	quest had no starter
-relation	add	creature_queststarter	236730	86636	Midnight	quest had no starter
 relation	add	creature_queststarter	236730	86636	Midnight	quest had no starter
 relation	add	creature_queststarter	236734	88920	Midnight	creature_template npcflag |= 2; quest had no starter
 relation	add	creature_queststarter	236737	86647	Midnight	quest had no starter
-relation	add	creature_queststarter	236737	86647	Midnight	quest had no starter
-relation	add	creature_queststarter	236739	86738	Midnight	quest had no starter
 relation	add	creature_queststarter	236739	86738	Midnight	quest had no starter
 relation	add	creature_queststarter	236739	86739	Midnight	quest had no starter
-relation	add	creature_queststarter	236739	86739	Midnight	quest had no starter
 relation	add	creature_queststarter	236743	86740	Midnight	quest had no starter
-relation	add	creature_queststarter	236743	86740	Midnight	quest had no starter
-relation	add	creature_queststarter	236743	86741	Midnight	quest had no starter
 relation	add	creature_queststarter	236743	86741	Midnight	quest had no starter
 relation	add	creature_queststarter	236815	84651	The War Within	quest had no starter
 relation	add	creature_queststarter	236815	84652	The War Within	quest had no starter
@@ -6588,10 +6351,7 @@ relation	add	creature_queststarter	236890	88666	The War Within	creature_template
 relation	add	creature_queststarter	236890	88667	The War Within	creature_template npcflag |= 2; quest had no starter
 relation	add	creature_queststarter	236890	88668	The War Within	creature_template npcflag |= 2; quest had no starter
 relation	add	creature_queststarter	236903	86742	Midnight	quest had no starter
-relation	add	creature_queststarter	236903	86742	Midnight	quest had no starter
 relation	add	creature_queststarter	236903	86743	Midnight	quest had no starter
-relation	add	creature_queststarter	236903	86743	Midnight	quest had no starter
-relation	add	creature_queststarter	236903	86744	Midnight	quest had no starter
 relation	add	creature_queststarter	236903	86744	Midnight	quest had no starter
 relation	add	creature_queststarter	236907	89323	The War Within	creature_template npcflag |= 2; quest had no starter
 relation	add	creature_queststarter	236908	87388	Midnight	quest had no starter
@@ -6610,7 +6370,6 @@ relation	add	creature_queststarter	237224	86825	Midnight	quest had no starter
 relation	add	creature_queststarter	237224	91391	Midnight	quest had no starter
 relation	add	creature_queststarter	237236	86851	Midnight	quest had no starter
 relation	add	creature_queststarter	237236	86855	Midnight	quest had no starter
-relation	add	creature_queststarter	237240	86635	Midnight	quest had no starter
 relation	add	creature_queststarter	237240	86635	Midnight	quest had no starter
 relation	add	creature_queststarter	237268	86826	Midnight	quest had no starter
 relation	add	creature_queststarter	237268	86827	Midnight	quest had no starter
@@ -6634,26 +6393,17 @@ relation	add	creature_queststarter	237356	86880	Midnight	quest had no starter
 relation	add	creature_queststarter	237356	86881	Midnight	quest had no starter
 relation	add	creature_queststarter	237356	86890	Midnight	quest had no starter
 relation	add	creature_queststarter	237361	86884	Midnight	quest had no starter
-relation	add	creature_queststarter	237361	86884	Midnight	quest had no starter
 relation	add	creature_queststarter	237361	86892	Midnight	quest had no starter
-relation	add	creature_queststarter	237361	86892	Midnight	quest had no starter
-relation	add	creature_queststarter	237361	86894	Midnight	quest had no starter
 relation	add	creature_queststarter	237361	86894	Midnight	quest had no starter
 relation	add	creature_queststarter	237361	86896	Midnight	quest had no starter
 relation	add	creature_queststarter	237361	86897	Midnight	quest had no starter
-relation	add	creature_queststarter	237361	86897	Midnight	quest had no starter
 relation	add	creature_queststarter	237433	86650	Midnight	quest had no starter
 relation	add	creature_queststarter	237465	86885	Midnight	quest had no starter
-relation	add	creature_queststarter	237465	86885	Midnight	quest had no starter
 relation	add	creature_queststarter	237465	86887	Midnight	quest had no starter
-relation	add	creature_queststarter	237465	86887	Midnight	quest had no starter
-relation	add	creature_queststarter	237465	86891	Midnight	quest had no starter
 relation	add	creature_queststarter	237465	86891	Midnight	quest had no starter
 relation	add	creature_queststarter	237483	86901	Midnight	creature_template npcflag |= 2; quest had no starter
 relation	add	creature_queststarter	237508	86832	Midnight	creature_template npcflag |= 2; quest had no starter
 relation	add	creature_queststarter	237511	86833	Midnight	quest had no starter
-relation	add	creature_queststarter	237511	86833	Midnight	quest had no starter
-relation	add	creature_queststarter	237565	86837	Midnight	quest had no starter
 relation	add	creature_queststarter	237565	86837	Midnight	quest had no starter
 relation	add	creature_queststarter	237567	86911	Midnight	quest had no starter
 relation	add	creature_queststarter	237594	86840	Midnight	quest had no starter
@@ -6770,10 +6520,7 @@ relation	add	creature_queststarter	239828	88699	Midnight	quest had no starter
 relation	add	creature_queststarter	239944	86543	Midnight	creature_template npcflag |= 2; adds a giver
 relation	add	creature_queststarter	239944	92061	Midnight	creature_template npcflag |= 2; quest had no starter
 relation	add	creature_queststarter	240033	86685	Midnight	quest had no starter
-relation	add	creature_queststarter	240033	86685	Midnight	quest had no starter
 relation	add	creature_queststarter	240033	86687	Midnight	quest had no starter
-relation	add	creature_queststarter	240033	86687	Midnight	quest had no starter
-relation	add	creature_queststarter	240034	86692	Midnight	quest had no starter
 relation	add	creature_queststarter	240034	86692	Midnight	quest had no starter
 relation	add	creature_queststarter	240034	86693	Midnight	quest had no starter
 relation	add	creature_queststarter	240037	86693	Midnight	quest had no starter
@@ -6782,12 +6529,8 @@ relation	add	creature_queststarter	240186	86653	Midnight	quest had no starter
 relation	add	creature_queststarter	240186	86681	Midnight	quest had no starter
 relation	add	creature_queststarter	240186	86682	Midnight	quest had no starter
 relation	add	creature_queststarter	240215	86683	Midnight	quest had no starter
-relation	add	creature_queststarter	240215	86683	Midnight	quest had no starter
-relation	add	creature_queststarter	240216	86684	Midnight	quest had no starter
 relation	add	creature_queststarter	240216	86684	Midnight	quest had no starter
 relation	add	creature_queststarter	240240	86838	Midnight	quest had no starter
-relation	add	creature_queststarter	240240	86838	Midnight	quest had no starter
-relation	add	creature_queststarter	240240	86839	Midnight	quest had no starter
 relation	add	creature_queststarter	240240	86839	Midnight	quest had no starter
 relation	add	creature_queststarter	240262	88928	Midnight	creature_template npcflag |= 2; quest had no starter
 relation	add	creature_queststarter	240279	92386	Midnight	quest had no starter
@@ -6864,14 +6607,11 @@ relation	add	creature_queststarter	241109	89249	Midnight	creature_template npcfl
 relation	add	creature_queststarter	241130	86896	Midnight	quest had no starter
 relation	add	creature_queststarter	241205	86642	Midnight	quest had no starter
 relation	add	creature_queststarter	241205	86643	Midnight	quest had no starter
-relation	add	creature_queststarter	241205	86643	Midnight	quest had no starter
-relation	add	creature_queststarter	241206	86641	Midnight	quest had no starter
 relation	add	creature_queststarter	241206	86641	Midnight	quest had no starter
 relation	add	creature_queststarter	241219	88986	Midnight	quest had no starter
 relation	add	creature_queststarter	241219	88987	Midnight	quest had no starter
 relation	add	creature_queststarter	241219	88988	Midnight	quest had no starter
 relation	add	creature_queststarter	241219	88989	Midnight	quest had no starter
-relation	add	creature_queststarter	241308	91087	Midnight	quest had no starter
 relation	add	creature_queststarter	241308	91087	Midnight	quest had no starter
 relation	add	creature_queststarter	241393	89199	Midnight	quest had no starter
 relation	add	creature_queststarter	241393	89200	Midnight	quest had no starter
@@ -6882,8 +6622,6 @@ relation	add	creature_queststarter	241399	89204	Midnight	quest had no starter
 relation	add	creature_queststarter	241400	89201	Midnight	quest had no starter
 relation	add	creature_queststarter	241401	89205	Midnight	quest had no starter
 relation	add	creature_queststarter	241402	89206	Midnight	quest had no starter
-relation	add	creature_queststarter	241402	89206	Midnight	quest had no starter
-relation	add	creature_queststarter	241403	89207	Midnight	quest had no starter
 relation	add	creature_queststarter	241403	89207	Midnight	quest had no starter
 relation	add	creature_queststarter	241404	89208	Midnight	quest had no starter
 relation	add	creature_queststarter	241405	89200	Midnight	quest had no starter
@@ -6904,11 +6642,8 @@ relation	add	creature_queststarter	241624	89344	The War Within	quest had no star
 relation	add	creature_queststarter	241624	89345	The War Within	quest had no starter
 relation	add	creature_queststarter	241624	91093	The War Within	quest had no starter
 relation	add	creature_queststarter	241654	86649	Midnight	creature_template npcflag |= 2; quest had no starter
-relation	add	creature_queststarter	241654	86649	Midnight	creature_template npcflag |= 2; quest had no starter
 relation	add	creature_queststarter	241655	92732	Midnight	creature_template npcflag |= 2; quest had no starter
 relation	add	creature_queststarter	241704	86898	Midnight	quest had no starter
-relation	add	creature_queststarter	241704	86898	Midnight	quest had no starter
-relation	add	creature_queststarter	241742	86883	Midnight	quest had no starter
 relation	add	creature_queststarter	241742	86883	Midnight	quest had no starter
 relation	add	creature_queststarter	241924	91930	Midnight	creature_template npcflag |= 2; quest had no starter
 relation	add	creature_queststarter	241928	89507	Midnight	quest had no starter
@@ -6917,9 +6652,7 @@ relation	add	creature_queststarter	242120	86829	Midnight	quest had no starter
 relation	add	creature_queststarter	242120	86830	Midnight	quest had no starter
 relation	add	creature_queststarter	242120	86831	Midnight	quest had no starter
 relation	add	creature_queststarter	242143	86626	Midnight	quest had no starter
-relation	add	creature_queststarter	242143	86626	Midnight	quest had no starter
 relation	add	creature_queststarter	242143	86632	Midnight	quest had no starter
-relation	add	creature_queststarter	242143	86781	Midnight	quest had no starter
 relation	add	creature_queststarter	242143	86781	Midnight	quest had no starter
 relation	add	creature_queststarter	242179	89324	The War Within	creature_template npcflag |= 2; quest had no starter
 relation	add	creature_queststarter	242179	89325	The War Within	creature_template npcflag |= 2; quest had no starter
@@ -6939,7 +6672,6 @@ relation	add	creature_queststarter	242393	90484	Midnight	quest had no starter
 relation	add	creature_queststarter	242394	90482	Midnight	quest had no starter
 relation	add	creature_queststarter	242394	90486	Midnight	quest had no starter
 relation	add	creature_queststarter	242433	86637	Midnight	creature_template npcflag |= 2; quest had no starter
-relation	add	creature_queststarter	242433	86637	Midnight	creature_template npcflag |= 2; quest had no starter
 relation	add	creature_queststarter	242538	90517	The War Within	creature_template npcflag |= 2; quest had no starter
 relation	add	creature_queststarter	242592	90534	Midnight	quest had no starter
 relation	add	creature_queststarter	242593	90533	Midnight	creature_template npcflag |= 2; quest had no starter
@@ -6952,7 +6684,6 @@ relation	add	creature_queststarter	242691	90470	Midnight	quest had no starter
 relation	add	creature_queststarter	242691	90474	Midnight	quest had no starter
 relation	add	creature_queststarter	242704	94361	Midnight	creature_template npcflag |= 2; quest had no starter
 relation	add	creature_queststarter	242802	90547	Midnight	creature_template npcflag |= 2; quest had no starter
-relation	add	creature_queststarter	242803	90546	Midnight	creature_template npcflag |= 2; quest had no starter
 relation	add	creature_queststarter	242803	90546	Midnight	creature_template npcflag |= 2; quest had no starter
 relation	add	creature_queststarter	242811	90550	Midnight	creature_template npcflag |= 2; quest had no starter
 relation	add	creature_queststarter	242882	90535	Midnight	quest had no starter
@@ -7007,7 +6738,6 @@ relation	add	creature_queststarter	243926	90770	The War Within	creature_template
 relation	add	creature_queststarter	243926	90773	The War Within	creature_template npcflag |= 2; quest had no starter
 relation	add	creature_queststarter	243984	90493	Midnight	quest had no starter
 relation	add	creature_queststarter	243984	90494	Midnight	quest had no starter
-relation	add	creature_queststarter	243984	90494	Midnight	quest had no starter
 relation	add	creature_queststarter	243984	90509	Midnight	quest had no starter
 relation	add	creature_queststarter	244163	90824	Midnight	creature_template npcflag |= 2; quest had no starter
 relation	add	creature_queststarter	244242	90826	Midnight	quest had no starter
@@ -7019,8 +6749,6 @@ relation	add	creature_queststarter	244308	84708	The War Within	creature_template
 relation	add	creature_queststarter	244394	90830	Midnight	quest had no starter
 relation	add	creature_queststarter	244422	86657	Midnight	quest had no starter
 relation	add	creature_queststarter	244422	86809	Midnight	quest had no starter
-relation	add	creature_queststarter	244422	86809	Midnight	quest had no starter
-relation	add	creature_queststarter	244438	86658	Midnight	quest had no starter
 relation	add	creature_queststarter	244438	86658	Midnight	quest had no starter
 relation	add	creature_queststarter	244438	86660	Midnight	quest had no starter
 relation	add	creature_queststarter	244443	90819	Midnight	quest had no starter
@@ -7043,10 +6771,8 @@ relation	add	creature_queststarter	244522	90860	Midnight	quest had no starter
 relation	add	creature_queststarter	244557	90862	Midnight	creature_template npcflag |= 2; quest had no starter
 relation	add	creature_queststarter	244576	90867	Midnight	creature_template npcflag |= 2; quest had no starter
 relation	add	creature_queststarter	244588	86659	Midnight	quest had no starter
-relation	add	creature_queststarter	244588	86659	Midnight	quest had no starter
 relation	add	creature_queststarter	244588	86660	Midnight	quest had no starter
 relation	add	creature_queststarter	244591	91833	Midnight	quest had no starter
-relation	add	creature_queststarter	244592	86808	Midnight	quest had no starter
 relation	add	creature_queststarter	244592	86808	Midnight	quest had no starter
 relation	add	creature_queststarter	244642	90883	Midnight	creature_template npcflag |= 2; quest had no starter
 relation	add	creature_queststarter	244643	90883	Midnight	creature_template npcflag |= 2; quest had no starter
@@ -7070,7 +6796,6 @@ relation	add	creature_queststarter	244948	90920	Midnight	quest had no starter
 relation	add	creature_queststarter	244948	90922	Midnight	quest had no starter
 relation	add	creature_queststarter	244948	90923	Midnight	quest had no starter
 relation	add	creature_queststarter	245004	86622	Midnight	quest had no starter
-relation	add	creature_queststarter	245004	86622	Midnight	quest had no starter
 relation	add	creature_queststarter	245061	88710	Midnight	creature_template npcflag |= 2; quest had no starter
 relation	add	creature_queststarter	245096	90960	Midnight	creature_template npcflag |= 2; quest had no starter
 relation	add	creature_queststarter	245097	90961	Midnight	creature_template npcflag |= 2; quest had no starter
@@ -7082,7 +6807,6 @@ relation	add	creature_queststarter	245192	91301	Midnight	quest had no starter
 relation	add	creature_queststarter	245200	91291	Midnight	quest had no starter
 relation	add	creature_queststarter	245201	91292	Midnight	quest had no starter
 relation	add	creature_queststarter	245202	91288	Midnight	quest had no starter
-relation	add	creature_queststarter	245270	91001	Midnight	quest had no starter
 relation	add	creature_queststarter	245270	91001	Midnight	quest had no starter
 relation	add	creature_queststarter	245271	86686	Midnight	quest had no starter
 relation	add	creature_queststarter	245285	94393	Midnight	quest had no starter
@@ -7102,7 +6826,6 @@ relation	add	creature_queststarter	245669	91071	Midnight	quest had no starter
 relation	add	creature_queststarter	245669	91556	Midnight	quest had no starter
 relation	add	creature_queststarter	245745	91271	Midnight	quest had no starter
 relation	add	creature_queststarter	245745	91328	Midnight	quest had no starter
-relation	add	creature_queststarter	245748	91090	Midnight	quest had no starter
 relation	add	creature_queststarter	245748	91090	Midnight	quest had no starter
 relation	add	creature_queststarter	245748	91137	Midnight	quest had no starter
 relation	add	creature_queststarter	245878	91145	Midnight	creature_template npcflag |= 2; quest had no starter
@@ -7206,7 +6929,6 @@ relation	add	creature_queststarter	248616	91536	Midnight	quest had no starter
 relation	add	creature_queststarter	248616	91537	Midnight	quest had no starter
 relation	add	creature_queststarter	248616	91541	Midnight	quest had no starter
 relation	add	creature_queststarter	248631	91854	Midnight	quest had no starter
-relation	add	creature_queststarter	248631	91854	Midnight	quest had no starter
 relation	add	creature_queststarter	248657	91813	Midnight	creature_template npcflag |= 2; quest had no starter
 relation	add	creature_queststarter	248750	91823	Midnight	quest had no starter
 relation	add	creature_queststarter	248750	91824	Midnight	quest had no starter
@@ -7232,12 +6954,8 @@ relation	add	creature_queststarter	249045	91545	Midnight	quest had no starter
 relation	add	creature_queststarter	249045	91963	Midnight	quest had no starter
 relation	add	creature_queststarter	249337	92021	Midnight	quest had no starter
 relation	add	creature_queststarter	249337	92022	Midnight	quest had no starter
-relation	add	creature_queststarter	249337	92022	Midnight	quest had no starter
-relation	add	creature_queststarter	249337	92023	Midnight	quest had no starter
 relation	add	creature_queststarter	249337	92023	Midnight	quest had no starter
 relation	add	creature_queststarter	249426	92024	Midnight	quest had no starter
-relation	add	creature_queststarter	249426	92024	Midnight	quest had no starter
-relation	add	creature_queststarter	249653	91062	Midnight	quest had no starter
 relation	add	creature_queststarter	249653	91062	Midnight	quest had no starter
 relation	add	creature_queststarter	249653	93440	Midnight	quest had no starter
 relation	add	creature_queststarter	249935	92155	Midnight	quest had no starter
@@ -7264,7 +6982,6 @@ relation	add	creature_queststarter	251258	92451	Midnight	quest had no starter
 relation	add	creature_queststarter	251258	92453	Midnight	quest had no starter
 relation	add	creature_queststarter	251277	92159	Midnight	quest had no starter
 relation	add	creature_queststarter	251355	86845	Midnight	quest had no starter
-relation	add	creature_queststarter	251355	86902	Midnight	quest had no starter
 relation	add	creature_queststarter	251355	86902	Midnight	quest had no starter
 relation	add	creature_queststarter	251522	92497	Midnight	quest had no starter
 relation	add	creature_queststarter	251601	91933	Midnight	quest had no starter
@@ -7305,7 +7022,6 @@ relation	add	creature_queststarter	253087	92736	Midnight	quest had no starter
 relation	add	creature_queststarter	253105	92737	Midnight	quest had no starter
 relation	add	creature_queststarter	253105	92738	Midnight	quest had no starter
 relation	add	creature_queststarter	253105	92739	Midnight	quest had no starter
-relation	add	creature_queststarter	253125	86903	Midnight	creature_template npcflag |= 2; quest had no starter
 relation	add	creature_queststarter	253125	86903	Midnight	creature_template npcflag |= 2; quest had no starter
 relation	add	creature_queststarter	253312	92864	Midnight	quest had no starter
 relation	add	creature_queststarter	253312	92865	Midnight	quest had no starter
@@ -9810,7 +9526,6 @@ relation	add	creature_questender	133407	49773	Midnight
 relation	add	creature_questender	133407	49933	Midnight	
 relation	add	creature_questender	133407	51485	Midnight	
 relation	add	creature_questender	133407	55137	Midnight	
-relation	add	creature_questender	133407	58122	Midnight	
 relation	add	creature_questender	133407	58122	Midnight	
 relation	add	creature_questender	133407	90961	Midnight	
 relation	add	creature_questender	133417	49285	BfA	
@@ -13526,7 +13241,6 @@ relation	add	creature_questender	166980	59915	Shadowlands
 relation	add	creature_questender	166982	57583	Shadowlands	
 relation	add	creature_questender	167032	62568	Classic	
 relation	add	creature_questender	167032	85026	Midnight	
-relation	add	creature_questender	167032	85026	Midnight	
 relation	add	creature_questender	167034	58976	Shadowlands	
 relation	add	creature_questender	167034	58978	Shadowlands	
 relation	add	creature_questender	167034	58979	Shadowlands	
@@ -15145,10 +14859,7 @@ relation	add	creature_questender	196499	72375	Dragonflight
 relation	add	creature_questender	196499	78446	Dragonflight	
 relation	add	creature_questender	196499	78447	Dragonflight	
 relation	add	creature_questender	196499	80385	Dragonflight	
-relation	add	creature_questender	196499	80385	Dragonflight	
 relation	add	creature_questender	196499	80386	Dragonflight	
-relation	add	creature_questender	196499	80386	Dragonflight	
-relation	add	creature_questender	196499	80388	Dragonflight	
 relation	add	creature_questender	196499	80388	Dragonflight	
 relation	add	creature_questender	196516	71242	Dragonflight	creature_template npcflag |= 2
 relation	add	creature_questender	196812	75239	Dragonflight	
@@ -15388,7 +15099,6 @@ relation	add	creature_questender	206107	77763	Dragonflight
 relation	add	creature_questender	206107	77766	Dragonflight	
 relation	add	creature_questender	206107	79223	Dragonflight	
 relation	add	creature_questender	206107	79231	Dragonflight	
-relation	add	creature_questender	206107	79231	Dragonflight	
 relation	add	creature_questender	206138	76355	Dragonflight	
 relation	add	creature_questender	206158	76075	Midnight	creature_template npcflag |= 2
 relation	add	creature_questender	206188	76271	Midnight	creature_template npcflag |= 2
@@ -15454,7 +15164,6 @@ relation	add	creature_questender	207311	76448	Dragonflight	creature_template npc
 relation	add	creature_questender	207311	76557	Dragonflight	creature_template npcflag |= 2
 relation	add	creature_questender	207311	77415	Dragonflight	creature_template npcflag |= 2
 relation	add	creature_questender	207311	77483	Dragonflight	creature_template npcflag |= 2
-relation	add	creature_questender	207471	78248	The War Within	
 relation	add	creature_questender	207471	78248	The War Within	
 relation	add	creature_questender	207471	78256	The War Within	
 relation	add	creature_questender	207471	78354	The War Within	
@@ -15536,7 +15245,6 @@ relation	add	creature_questender	208421	77192	Dragonflight	creature_template npc
 relation	add	creature_questender	208422	77193	Dragonflight	creature_template npcflag |= 2
 relation	skip	creature_questender	208494	78070	Midnight	creature is not UNIT_NPC_FLAG_QUESTGIVER in either DB
 relation	add	creature_questender	208506	78876	Dragonflight	
-relation	add	creature_questender	208506	78876	Dragonflight	
 relation	add	creature_questender	208537	77201	Dragonflight	
 relation	add	creature_questender	208551	76398	Dragonflight	
 relation	add	creature_questender	208567	76398	Dragonflight	creature_template npcflag |= 2
@@ -15565,14 +15273,9 @@ relation	add	creature_questender	209609	76074	Midnight	creature_template npcflag
 relation	add	creature_questender	209918	78292	The War Within	creature_template npcflag |= 2
 relation	add	creature_questender	209918	78293	The War Within	creature_template npcflag |= 2
 relation	add	creature_questender	210016	78600	Dragonflight	creature_template npcflag |= 2
-relation	add	creature_questender	210016	78600	Dragonflight	creature_template npcflag |= 2
-relation	add	creature_questender	210016	78601	Dragonflight	creature_template npcflag |= 2
 relation	add	creature_questender	210016	78601	Dragonflight	creature_template npcflag |= 2
 relation	add	creature_questender	210016	78602	Dragonflight	creature_template npcflag |= 2
-relation	add	creature_questender	210016	78602	Dragonflight	creature_template npcflag |= 2
 relation	add	creature_questender	210039	78355	Dragonflight	creature_template npcflag |= 2
-relation	add	creature_questender	210039	78355	Dragonflight	creature_template npcflag |= 2
-relation	add	creature_questender	210039	78421	Dragonflight	creature_template npcflag |= 2
 relation	add	creature_questender	210039	78421	Dragonflight	creature_template npcflag |= 2
 relation	skip	creature_questender	210086	77898	Midnight	creature is not UNIT_NPC_FLAG_QUESTGIVER in either DB
 relation	skip	creature_questender	210091	77877	Midnight	creature is not UNIT_NPC_FLAG_QUESTGIVER in either DB
@@ -15589,16 +15292,11 @@ relation	add	creature_questender	210162	77949	Dragonflight	creature_template npc
 relation	skip	creature_questender	210198	77869	Midnight	creature is not UNIT_NPC_FLAG_QUESTGIVER in either DB
 relation	skip	creature_questender	210238	77874	Midnight	creature is not UNIT_NPC_FLAG_QUESTGIVER in either DB
 relation	skip	creature_questender	210340	78068	Midnight	creature is not UNIT_NPC_FLAG_QUESTGIVER in either DB
-relation	skip	creature_questender	210340	78068	Midnight	creature is not UNIT_NPC_FLAG_QUESTGIVER in either DB
 relation	skip	creature_questender	210340	78069	Midnight	creature is not UNIT_NPC_FLAG_QUESTGIVER in either DB
-relation	skip	creature_questender	210390	78076	Midnight	creature is not UNIT_NPC_FLAG_QUESTGIVER in either DB
 relation	skip	creature_questender	210390	78076	Midnight	creature is not UNIT_NPC_FLAG_QUESTGIVER in either DB
 relation	skip	creature_questender	210391	78077	Midnight	creature is not UNIT_NPC_FLAG_QUESTGIVER in either DB
 relation	skip	creature_questender	210562	78075	Midnight	creature is not UNIT_NPC_FLAG_QUESTGIVER in either DB
-relation	skip	creature_questender	210562	78075	Midnight	creature is not UNIT_NPC_FLAG_QUESTGIVER in either DB
 relation	skip	creature_questender	210569	78074	Midnight	creature is not UNIT_NPC_FLAG_QUESTGIVER in either DB
-relation	skip	creature_questender	210569	78074	Midnight	creature is not UNIT_NPC_FLAG_QUESTGIVER in either DB
-relation	skip	creature_questender	210578	78072	Midnight	creature is not UNIT_NPC_FLAG_QUESTGIVER in either DB
 relation	skip	creature_questender	210578	78072	Midnight	creature is not UNIT_NPC_FLAG_QUESTGIVER in either DB
 relation	skip	creature_questender	210581	78073	Midnight	creature is not UNIT_NPC_FLAG_QUESTGIVER in either DB
 relation	skip	creature_questender	210588	78078	Midnight	creature is not UNIT_NPC_FLAG_QUESTGIVER in either DB
@@ -15608,8 +15306,6 @@ relation	add	creature_questender	210636	77938	Dragonflight	creature_template npc
 relation	add	creature_questender	210837	77831	Dragonflight	creature_template npcflag |= 2
 relation	add	creature_questender	211209	78595	Dragonflight	
 relation	add	creature_questender	211265	78387	Dragonflight	
-relation	add	creature_questender	211265	78387	Dragonflight	
-relation	add	creature_questender	211265	78388	Dragonflight	
 relation	add	creature_questender	211265	78388	Dragonflight	
 relation	add	creature_questender	211328	78271	Dragonflight	
 relation	add	creature_questender	211351	78226	The War Within	
@@ -15640,8 +15336,6 @@ relation	add	creature_questender	211740	78294	The War Within	creature_template n
 relation	add	creature_questender	211752	78384	The War Within	
 relation	skip	creature_questender	211802	78328	Midnight	creature is not UNIT_NPC_FLAG_QUESTGIVER in either DB
 relation	skip	creature_questender	211802	78329	Midnight	creature is not UNIT_NPC_FLAG_QUESTGIVER in either DB
-relation	skip	creature_questender	211802	78329	Midnight	creature is not UNIT_NPC_FLAG_QUESTGIVER in either DB
-relation	add	creature_questender	211993	78529	The War Within	
 relation	add	creature_questender	211993	78529	The War Within	
 relation	add	creature_questender	211993	78713	Classic	
 relation	add	creature_questender	211993	78715	Classic	
@@ -15658,7 +15352,6 @@ relation	add	creature_questender	212519	78631	The War Within
 relation	add	creature_questender	212519	78634	The War Within	
 relation	add	creature_questender	212519	78839	The War Within	
 relation	add	creature_questender	212519	79206	The War Within	
-relation	add	creature_questender	212519	79206	The War Within	
 relation	add	creature_questender	212592	78555	The War Within	
 relation	add	creature_questender	212592	80434	The War Within	
 relation	add	creature_questender	212592	83550	The War Within	
@@ -15666,7 +15359,6 @@ relation	skip	creature_questender	212677	78565	The War Within	creature is not UN
 relation	skip	creature_questender	212677	78591	The War Within	creature is not UNIT_NPC_FLAG_QUESTGIVER in either DB
 relation	skip	creature_questender	212677	78594	The War Within	creature is not UNIT_NPC_FLAG_QUESTGIVER in either DB
 relation	add	creature_questender	212695	78562	The War Within	
-relation	add	creature_questender	212695	78563	The War Within	
 relation	add	creature_questender	212695	78563	The War Within	
 relation	add	creature_questender	212695	78564	The War Within	
 relation	add	creature_questender	212700	78570	The War Within	creature_template npcflag |= 2
@@ -15757,7 +15449,6 @@ relation	add	creature_questender	213875	84020	Midnight
 relation	add	creature_questender	213930	72354	Dragonflight	
 relation	add	creature_questender	214019	83767	The War Within	
 relation	skip	creature_questender	214021	78081	Midnight	creature is not UNIT_NPC_FLAG_QUESTGIVER in either DB
-relation	skip	creature_questender	214021	78081	Midnight	creature is not UNIT_NPC_FLAG_QUESTGIVER in either DB
 relation	add	creature_questender	214111	78047	Midnight	creature_template npcflag |= 2
 relation	add	creature_questender	214111	78880	Midnight	creature_template npcflag |= 2
 relation	add	creature_questender	214111	79127	Midnight	creature_template npcflag |= 2
@@ -15765,8 +15456,6 @@ relation	add	creature_questender	214112	78047	Midnight	creature_template npcflag
 relation	add	creature_questender	214112	78881	Midnight	creature_template npcflag |= 2
 relation	add	creature_questender	214112	79128	Midnight	creature_template npcflag |= 2
 relation	add	creature_questender	214168	78901	The War Within	
-relation	add	creature_questender	214168	78901	The War Within	
-relation	add	creature_questender	214168	78902	The War Within	
 relation	add	creature_questender	214168	78902	The War Within	
 relation	add	creature_questender	214271	78941	The War Within	
 relation	add	creature_questender	214274	78942	The War Within	
@@ -15805,7 +15494,6 @@ relation	skip	creature_questender	214591	78989	Midnight	creature is not UNIT_NPC
 relation	skip	creature_questender	214591	78992	The War Within	creature is not UNIT_NPC_FLAG_QUESTGIVER in either DB
 relation	skip	creature_questender	214591	78993	Midnight	creature is not UNIT_NPC_FLAG_QUESTGIVER in either DB
 relation	skip	creature_questender	214592	78991	The War Within	creature is not UNIT_NPC_FLAG_QUESTGIVER in either DB
-relation	skip	creature_questender	214592	78991	The War Within	creature is not UNIT_NPC_FLAG_QUESTGIVER in either DB
 relation	skip	creature_questender	214602	78990	Midnight	creature is not UNIT_NPC_FLAG_QUESTGIVER in either DB
 relation	skip	creature_questender	214651	80500	Classic	creature is not UNIT_NPC_FLAG_QUESTGIVER in either DB
 relation	skip	creature_questender	214651	81966	The War Within	creature is not UNIT_NPC_FLAG_QUESTGIVER in either DB
@@ -15820,7 +15508,6 @@ relation	add	creature_questender	214892	78700	The War Within
 relation	add	creature_questender	214892	78701	The War Within	
 relation	add	creature_questender	214892	78703	The War Within	
 relation	add	creature_questender	214892	78704	The War Within	
-relation	add	creature_questender	214895	78876	Dragonflight	creature_template npcflag |= 2
 relation	add	creature_questender	214895	78876	Dragonflight	creature_template npcflag |= 2
 relation	add	creature_questender	214916	79156	The War Within	creature_template npcflag |= 2
 relation	add	creature_questender	214917	79328	The War Within	
@@ -15871,7 +15558,6 @@ relation	add	creature_questender	215349	79355	The War Within
 relation	add	creature_questender	215349	79356	The War Within	
 relation	add	creature_questender	215349	79357	The War Within	
 relation	add	creature_questender	215409	79178	Midnight	creature_template npcflag |= 2
-relation	add	creature_questender	215409	79184	Midnight	creature_template npcflag |= 2
 relation	add	creature_questender	215409	79184	Midnight	creature_template npcflag |= 2
 relation	add	creature_questender	215409	79693	Midnight	creature_template npcflag |= 2
 relation	add	creature_questender	215409	79694	Midnight	creature_template npcflag |= 2
@@ -15927,14 +15613,12 @@ relation	add	creature_questender	216063	79311	The War Within
 relation	add	creature_questender	216063	79312	The War Within	
 relation	add	creature_questender	216063	79313	The War Within	
 relation	add	creature_questender	216085	79265	The War Within	
-relation	add	creature_questender	216085	79265	The War Within	
 relation	add	creature_questender	216094	79691	The War Within	
 relation	add	creature_questender	216094	79692	The War Within	
 relation	add	creature_questender	216108	79683	The War Within	
 relation	add	creature_questender	216140	79028	The War Within	
 relation	add	creature_questender	216140	79325	The War Within	
 relation	add	creature_questender	216140	80145	The War Within	
-relation	add	creature_questender	216149	79197	The War Within	creature_template npcflag |= 2
 relation	add	creature_questender	216149	79197	The War Within	creature_template npcflag |= 2
 relation	add	creature_questender	216164	79343	The War Within	
 relation	add	creature_questender	216168	79333	The War Within	creature_template npcflag |= 2
@@ -15965,10 +15649,8 @@ relation	add	creature_questender	216568	79681	The War Within
 relation	add	creature_questender	216568	79682	The War Within	
 relation	add	creature_questender	216568	80058	The War Within	
 relation	add	creature_questender	216591	79440	MoP	
-relation	add	creature_questender	216591	79440	MoP	
 relation	add	creature_questender	216598	79554	The War Within	
 relation	add	creature_questender	216598	79555	The War Within	
-relation	add	creature_questender	216598	79565	The War Within	
 relation	add	creature_questender	216598	79565	The War Within	
 relation	add	creature_questender	216598	80378	The War Within	
 relation	add	creature_questender	216878	79338	The War Within	creature_template npcflag |= 2
@@ -15987,7 +15669,6 @@ relation	add	creature_questender	217091	79545	The War Within	creature_template n
 relation	add	creature_questender	217095	79543	The War Within	creature_template npcflag |= 2
 relation	add	creature_questender	217097	79176	The War Within	creature_template npcflag |= 2
 relation	add	creature_questender	217125	79135	Midnight	
-relation	add	creature_questender	217125	79558	Midnight	
 relation	add	creature_questender	217125	79558	Midnight	
 relation	add	creature_questender	217125	79575	Midnight	
 relation	add	creature_questender	217125	79576	Midnight	
@@ -16033,7 +15714,6 @@ relation	add	creature_questender	217565	79711	The War Within
 relation	add	creature_questender	217565	79713	The War Within	
 relation	add	creature_questender	217565	79714	The War Within	
 relation	add	creature_questender	217565	79715	The War Within	
-relation	add	creature_questender	217598	79264	The War Within	
 relation	add	creature_questender	217598	79264	The War Within	
 relation	add	creature_questender	217609	82832	The War Within	
 relation	add	creature_questender	217611	83768	The War Within	creature_template npcflag |= 2
@@ -16112,12 +15792,10 @@ relation	add	creature_questender	219453	78705	The War Within
 relation	add	creature_questender	219475	79530	The War Within	creature_template npcflag |= 2
 relation	add	creature_questender	219566	79546	The War Within	creature_template npcflag |= 2
 relation	add	creature_questender	219674	79552	The War Within	creature_template npcflag |= 2
-relation	add	creature_questender	219674	79552	The War Within	creature_template npcflag |= 2
 relation	add	creature_questender	219674	79998	The War Within	creature_template npcflag |= 2
 relation	add	creature_questender	219674	80000	The War Within	creature_template npcflag |= 2
 relation	add	creature_questender	219674	80202	The War Within	creature_template npcflag |= 2
 relation	add	creature_questender	219674	81999	The War Within	creature_template npcflag |= 2
-relation	skip	creature_questender	219760	80384	Midnight	creature is not UNIT_NPC_FLAG_QUESTGIVER in either DB
 relation	skip	creature_questender	219760	80384	Midnight	creature is not UNIT_NPC_FLAG_QUESTGIVER in either DB
 relation	add	creature_questender	219899	80401	The War Within	
 relation	add	creature_questender	219899	80402	The War Within	
@@ -16291,7 +15969,6 @@ relation	add	creature_questender	223875	84446	The War Within
 relation	add	creature_questender	223875	87422	The War Within	
 relation	add	creature_questender	223875	91039	The War Within	
 relation	add	creature_questender	223877	82672	Midnight	creature_template npcflag |= 2
-relation	add	creature_questender	223877	82672	Midnight	creature_template npcflag |= 2
 relation	add	creature_questender	223877	84254	Midnight	creature_template npcflag |= 2
 relation	add	creature_questender	223877	84489	Midnight	creature_template npcflag |= 2
 relation	add	creature_questender	223877	84616	Midnight	creature_template npcflag |= 2
@@ -16447,7 +16124,6 @@ relation	add	creature_questender	226522	83419	The War Within	creature_template n
 relation	add	creature_questender	226522	83420	The War Within	creature_template npcflag |= 2
 relation	add	creature_questender	226569	83442	The War Within	creature_template npcflag |= 2
 relation	add	creature_questender	226658	83492	Midnight	
-relation	add	creature_questender	226658	83492	Midnight	
 relation	add	creature_questender	226658	83493	Midnight	
 relation	add	creature_questender	226658	83494	Midnight	
 relation	add	creature_questender	226660	85174	The War Within	creature_template npcflag |= 2
@@ -16470,7 +16146,6 @@ relation	add	creature_questender	226710	83484	The War Within	creature_template n
 relation	add	creature_questender	226728	83487	The War Within	creature_template npcflag |= 2
 relation	add	creature_questender	226728	85711	The War Within	creature_template npcflag |= 2
 relation	add	creature_questender	226750	83336	The War Within	
-relation	add	creature_questender	226761	83335	The War Within	
 relation	add	creature_questender	226761	83335	The War Within	
 relation	add	creature_questender	226791	83338	The War Within	creature_template npcflag |= 2
 relation	add	creature_questender	226791	83339	The War Within	creature_template npcflag |= 2
