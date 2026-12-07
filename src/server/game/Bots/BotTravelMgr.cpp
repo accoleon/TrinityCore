@@ -1282,7 +1282,8 @@ bool BotTravelMgr::CutBackToOpenSky(Player* bot, G3D::Vector3 const& from, float
     // A candidate has open sky over it and a navmesh polygon under it: the top-down surface there is the ground (nothing
     // above it up to OPEN_SKY_YD: no roof, no arch, no overhang, no rib of a skeleton), is no building's interior
     // (IndoorColumn), and has a polygon. The leg's own approach line (target -> from, 2D) is searched first, up to
-    // CUT_MAX_YD and never past the start; then the other headings around the target, ring by ring out to AROUND_MAX_YD,
+    // CUT_MAX_YD and never past the start; then the navmesh flood from the target's polygon (below); then, when the flood
+    // has no target polygon or stops at its caps, the other headings around the target, ring by ring out to AROUND_MAX_YD,
     // the headings nearest the approach first in each ring, so the landing is the nearest qualifying point.
     constexpr float SAMPLE_YD = 2.0f;
     constexpr float CUT_MAX_YD = 40.0f;
