@@ -1,0 +1,23 @@
+2026-12-07 13:50:01|Group|run|end|{"lfg_dungeon":2361,"map":2521,"difficulty":1,"instance_type":"dungeon","group_size":5,"group":"Party-0-000000000001","instance_id":1,"ended_by":"human_leash","why":"the run stood down on its human leash: 'Rayna' stayed more than Bot.Dungeon.HumanLeashYards = 15 yd behind the puller (she was 0 yd back when the grace ended) for 210 s and did not move at all during the 30 s grace that followed the announcement (Bot.Dungeon.HumanLeashWaitSeconds = 180, HumanLeashGraceSeconds = 30)","pulls":0,"deaths":0,"seconds":213,"killed":0,"done":0,"total":3,"wipes":0}
+2026-12-07 15:22:54|Debug|view|follow|{"observer":"Rayna","from_map":1,"instance":0,"sent":true}
+2026-12-07 15:22:54|Debug|view|start|{"observer":"Rayna"}
+2026-12-07 15:22:56|Debug|view|attach|{"observer":"Rayna","attached":true}
+2026-12-07 15:23:53|Debug|view|attach|{"observer":"Rayna","attached":true}
+2026-12-07 15:23:53|Debug|view|start|{"observer":"Rayna"}
+2026-12-07 15:23:57|Debug|view|follow|{"observer":"Rayna","from_map":2444,"instance":1,"sent":true}
+2026-12-07 15:23:58|Debug|view|attach|{"observer":"Rayna","attached":true}
+2026-12-07 15:28:24|Group|pull|kill|{"group":"Party-0-000000000001","instance_id":1,"entry":46383,"name":"Randolph Moloch","guid":"Creature-0-1-34-0-46383-0000000076","spawn_id":375766,"kill_n":42,"booked":true,"in_pack":true}
+2026-12-07 15:31:54|Group|pull|kill|{"group":"Party-0-000000000001","instance_id":1,"entry":46264,"name":"Lord Overheat","guid":"Creature-0-1-34-0-46264-000000005F","spawn_id":375719,"kill_n":66,"booked":true,"in_pack":true}
+2026-12-07 15:35:37|Group|lead|drive|{"group":"Party-0-000000000001","instance_id":1,"result":"ending","ended_by":"finished","why":"the run's own book declared the dungeon a *full clear* - every boss encounter the map's instance script knows is DONE (3 of 3, the 0 the script summons excluded as event-summoned for map 34: no row for this map: every boss its instance script knows has a static spawn)","ending_s":5}
+2026-12-07 15:35:37|Group|pull|kill|{"group":"Party-0-000000000001","instance_id":1,"entry":46254,"name":"Hogger","guid":"Creature-0-1-34-0-46254-000000001D","spawn_id":375720,"kill_n":86,"booked":true,"in_pack":true}
+2026-12-07 15:35:42|Group|run|end|{"lfg_dungeon":12,"map":34,"difficulty":1,"instance_type":"dungeon","group_size":5,"group":"Party-0-000000000001","instance_id":1,"ended_by":"finished","why":"the run's own book declared the dungeon a *full clear* - every boss encounter the map's instance script knows is DONE (3 of 3, the 0 the script summons excluded as event-summoned for map 34: no row for this map: every boss its instance script knows has a static spawn)","pulls":27,"deaths":0,"seconds":704,"killed":86,"done":3,"total":3,"wipes":0}
+2026-12-07 15:35:42|Debug|view|follow|{"observer":"Rayna","from_map":34,"instance":0,"sent":true}
+2026-12-07 15:35:47|Debug|view|follow|{"observer":"Rayna","from_map":0,"instance":2,"sent":true}
+2026-12-07 15:35:47|Debug|view|attach|{"observer":"Rayna","attached":true}
+2026-12-07 15:38:58|Group|pull|kill|{"group":"Party-0-000000000002","instance_id":2,"entry":46383,"name":"Randolph Moloch","guid":"Creature-0-1-34-0-46383-0000000076","spawn_id":375766,"kill_n":34,"booked":true,"in_pack":true}
+2026-12-07 15:40:03|Group|run|end|{"lfg_dungeon":12,"map":34,"difficulty":1,"instance_type":"dungeon","group_size":5,"group":"Party-0-000000000002","instance_id":2,"ended_by":"no_human","why":"it holds no human player and Bot.Dungeon.QueueWithoutPlayer = 0 (bots only dungeon to fill a human)","pulls":10,"deaths":0,"seconds":257,"killed":42,"done":1,"total":3,"wipes":0}
+2026-12-07 15:40:03|Debug|view|follow|{"observer":"Rayna","from_map":34,"instance":0,"sent":true}
+2026-12-07 15:40:08|Debug|view|follow|{"observer":"Rayna","from_map":34,"instance":3,"sent":true}
+2026-12-07 15:40:08|Debug|view|attach|{"observer":"Rayna","attached":true}
+2026-12-07 15:41:05|Debug|view|follow|{"observer":"Rayna","from_map":34,"instance":0,"sent":true}
+2026-12-07 15:41:07|Debug|view|attach|{"observer":"Rayna","attached":true}
