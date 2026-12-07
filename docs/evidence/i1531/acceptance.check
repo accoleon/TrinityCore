@@ -1,0 +1,5 @@
+# Quest 66155 Ruriq's River Rapids Ride, staged bot Rurfishb from step_order 76 (run `saveall` first).
+# fail_step <= 141: no failure on the steps of 66155 (step_order 76-79); a later row's failure is reported separately.
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid=r.guid WHERE c.name='Rurfishb' AND r.quest=66155" == 1
+db "SELECT r.step_order FROM character_bot_route r JOIN characters c ON c.guid=r.guid WHERE c.name='Rurfishb'" >= 80
+db "SELECT COUNT(*) FROM character_bot_route r JOIN characters c ON c.guid=r.guid WHERE c.name='Rurfishb' AND r.fail_step IS NOT NULL AND r.fail_step <= 141" == 0
