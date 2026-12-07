@@ -1338,11 +1338,6 @@ private:
     float _carriedY = 0.0f;
     /// Start of the current death/ghost recovery, 0 when alive.
     uint32 _corpseRecoveryStartMs = 0;
-    /// getMSTime() before which an open-world corpse does not search for a revive point again, 0 = search now.
-    uint32 _reviveSearchNextMs = 0;
-    /// How long the open-world corpse held for the camp to reset or for a clear revive point; on the revived row.
-    uint32 _evReviveHeldMs = 0;
-    char const* _evReviveHeldFor = "";
 
     /// The Combat events' book. `TrackCombat` runs once per update and writes
     /// `Combat.rotation.engage` / `fight_end` and `Combat.death.died` / `revived`.

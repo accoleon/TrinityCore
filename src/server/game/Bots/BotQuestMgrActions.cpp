@@ -6632,6 +6632,33 @@ void BotQuestMgr::DoKill(Player* bot, State& state, BotGuideStep const& step)
     // A creature above the bot by more than the level delta is not hunted while one within it credits the same step.
     DropKillTargetsAboveBot(bot, candidates);
 
+    // A friendly creature whose SmartAI gossip hello credits an open MONSTER objective only under conditions this bot
+    // does not meet (the Trapped Bruffalon 187578's hello needs a Duskpaw Key 191736 in the bags) is no candidate yet:
+    // the step then hunts the droppers of the quest's open item objective, and the creature is a candidate again once
+    // the bot meets its conditions.
+    bool helloGated = false;
+    if (questId && bot->GetQuestStatus(questId) == QUEST_STATUS_INCOMPLETE)
+        if (Quest const* const helloQuest = sObjectMgr->GetQuestTemplate(questId))
+            std::erase_if(candidates, [&](uint32 entry)
+            {
+                Creature* const creature = bot->FindNearestCreature(entry, BOT_CREATURE_SEARCH_RANGE);
+                if (!creature || bot->IsValidAttackTarget(creature))
+                    return false;
+                bool gated = false;
+                for (QuestObjective const& objective : helloQuest->Objectives)
+                {
+                    if (objective.Type != QUEST_OBJECTIVE_MONSTER || objective.ObjectID <= 0
+                        || bot->IsQuestObjectiveComplete(questId, objective.ID)
+                        || !GossipHelloCreditsEntry(entry, uint32(objective.ObjectID)))
+                        continue;
+                    if (GossipHelloCreditsEntry(entry, uint32(objective.ObjectID), bot, creature))
+                        return false;
+                    gated = true;
+                }
+                helloGated = helloGated || gated;
+                return gated;
+            });
+
     // A quest completed by its own event (QUEST_FLAGS_COMPLETION_EVENT) whose accept
     // spell is still running on the bot: the spell is the event - "survive for 2 minutes"
     // (14154's 68218 triggers the QUEST_COMPLETE spell 66915 when its aura ticks) - so the
@@ -6668,7 +6695,7 @@ void BotQuestMgr::DoKill(Player* bot, State& state, BotGuideStep const& step)
             ? GetGuideQuestObjective(quest, step.ObjectiveIndex) : nullptr;
         if (own && own->Type == QUEST_OBJECTIVE_ITEM && bot->GetQuestObjectiveData(*own) < own->Amount)
             dropItemId = uint32(own->ObjectID);
-        else if (!own || own->Type == QUEST_OBJECTIVE_ITEM)
+        else if (!own || own->Type == QUEST_OBJECTIVE_ITEM || helloGated)
             FindIncompleteItemObjective(bot, questId, dropItemId);
 
         if (dropItemId)
