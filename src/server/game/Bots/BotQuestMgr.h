@@ -2008,6 +2008,11 @@ private:
     /// friendly NPC there whose SmartAI has SMART_EVENT_GOSSIP_SELECT rows and pick
     /// the offered option it acts on, through HandleGossipSelectOptionOpcode.
     bool CreditGossipSelectObjective(Player* bot, State& state, BotGuideStep const& step);
+    /// A `talk` row naming an NPC whose own spawns carry no gossip-select credit for the row's MONSTER objective, while
+    /// another creature template of the same name has a SmartAI gossip-select row that gives that credit (Zygor names
+    /// one template for a creature the world data splits into several): the row is CreditGossipSelectObjective's at
+    /// the row's point. False when no such same-name template exists or the objective is done.
+    bool CreditSameNameGossipSelectObjective(Player* bot, State& state, BotGuideStep const& step);
     /// A `talk` leg naming an NPC that is the target of an incomplete kill/talk objective of a quest in the bot's
     /// log (the step's own quest first, else any - a branch quest the guide lists under its sibling): interact the
     /// way a client does - the NPC's spellclick (CMSG_SPELL_CLICK, a felsaber to mount) or, where its SmartAI acts
