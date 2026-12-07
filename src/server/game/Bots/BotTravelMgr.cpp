@@ -1552,7 +1552,7 @@ std::vector<Creature*> BotTravelMgr::AboveLevelThreats(Player* bot, float x, flo
         int32 MaxAbove;
         bool operator()(Creature* c) const
         {
-            return BotAggroMap::IsThreat(c, Bot) && BotAggroMap::IsAboveLevel(c, Bot, MaxAbove);
+            return BotAggroMap::IsThreat(c, Bot, /*evading*/ true) && BotAggroMap::IsAboveLevel(c, Bot, MaxAbove);
         }
     } check{ bot, maxAbove };
     Trinity::CreatureListSearcher searcher(bot, threats, check);
@@ -1568,8 +1568,10 @@ Creature* BotTravelMgr::ThreatCovering(std::vector<Creature*> const& threats, Pl
     G3D::Vector3 const p(x, y, z);
     for (Creature* c : threats)
     {
+        // A creature evading home is judged where it will stand again.
+        Position const at = c->IsInEvadeMode() ? c->GetHomePosition() : c->GetPosition();
         float lineYd = 0.0f;
-        if (!BotAggroMap::CoversPoint(c, bot, p, lineYd) || (nearest && lineYd >= nearestYd))
+        if (!BotAggroMap::CoversPoint(c, at, bot, p, lineYd) || (nearest && lineYd >= nearestYd))
             continue;
         nearest = c;
         nearestYd = lineYd;

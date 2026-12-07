@@ -22,10 +22,11 @@
 
 namespace BotAggroMap
 {
-    /// A creature that starts a fight on its own: alive, hostile, attackable and aggressive.
-    inline bool IsThreat(Creature const* c, Player const* bot)
+    /// A creature that starts a fight on its own: alive, hostile, attackable and aggressive. \a evading: one evading home
+    /// counts too (it is a threat again once it is back at its home position).
+    inline bool IsThreat(Creature const* c, Player const* bot, bool evading = false)
     {
-        return c && c->IsAlive() && c->IsInWorld() && !c->IsInEvadeMode() && !c->IsCivilian() && c->IsVisible()
+        return c && c->IsAlive() && c->IsInWorld() && (evading || !c->IsInEvadeMode()) && !c->IsCivilian() && c->IsVisible()
             && !c->IsImmuneToPC() && !c->HasUnitFlag(UnitFlags(UNIT_FLAG_NON_ATTACKABLE | UNIT_FLAG_UNINTERACTIBLE))
             && c->IsHostileTo(bot) && !c->IsNeutralToAll() && c->HasReactState(REACT_AGGRESSIVE)
             && !c->HasNpcFlag(UNIT_NPC_FLAG_SPELLCLICK) && !c->IsVehicle();
@@ -39,13 +40,14 @@ namespace BotAggroMap
 
     /// Whether the creature's reach covers the walk from \a a to \a b: the walk's nearest point to it (2D), on the
     /// floor under the straight line there, and the creature's height rule. \a lineYd: that point's distance.
-    inline bool CoversSegment(Creature const* c, Unit const* who, G3D::Vector3 const& a, G3D::Vector3 const& b, float& lineYd,
-        float* along = nullptr, float extraYd = 0.0f)
+    /// CoversSegment with the creature standing at \a at instead of its current position (an evading creature at home).
+    inline bool CoversSegmentFrom(Creature const* c, Position const& at, Unit const* who, G3D::Vector3 const& a, G3D::Vector3 const& b,
+        float& lineYd, float* along = nullptr, float extraYd = 0.0f)
     {
         float const reach = Reach(c, who) + extraYd;
         if (reach <= 0.0f)
             return false;
-        float const cx = c->GetPositionX(), cy = c->GetPositionY(), cz = c->GetPositionZ();
+        float const cx = at.GetPositionX(), cy = at.GetPositionY(), cz = at.GetPositionZ();
         float const dx = b.x - a.x, dy = b.y - a.y, dz = b.z - a.z;
         float const len2 = dx * dx + dy * dy;
         float t = len2 > 0.0f ? ((cx - a.x) * dx + (cy - a.y) * dy) / len2 : 0.0f;
@@ -67,11 +69,17 @@ namespace BotAggroMap
         return lineYd <= reach;
     }
 
-    /// Whether the creature's reach covers the point \a p: CoversSegment on a walk of no length, its height rule included.
-    /// \a yd: the point's distance.
-    inline bool CoversPoint(Creature const* c, Unit const* who, G3D::Vector3 const& p, float& yd)
+    inline bool CoversSegment(Creature const* c, Unit const* who, G3D::Vector3 const& a, G3D::Vector3 const& b, float& lineYd,
+        float* along = nullptr, float extraYd = 0.0f)
     {
-        return CoversSegment(c, who, p, p, yd);
+        return CoversSegmentFrom(c, c->GetPosition(), who, a, b, lineYd, along, extraYd);
+    }
+
+    /// Whether the reach of the creature standing at \a at covers the point \a p: CoversSegment on a walk of no length,
+    /// its height rule included. \a yd: the point's distance.
+    inline bool CoversPoint(Creature const* c, Position const& at, Unit const* who, G3D::Vector3 const& p, float& yd)
+    {
+        return CoversSegmentFrom(c, at, who, p, p, yd);
     }
 
     /// Whether the creature's reach covers \a path from point \a from on. \a lineYd: the nearest covered distance;

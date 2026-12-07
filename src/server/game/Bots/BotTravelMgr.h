@@ -475,11 +475,12 @@ public:
     /// \a walkRequired false drops the walk-to-target rule and the navmesh flood: the nearest open-sky navmesh point.
     bool CutBackToOpenSky(Player* bot, G3D::Vector3 const& from, float x, float y, float z, float& ex, float& ey, float& ez,
         std::string& why, std::function<bool(float, float, float)> const& reject = nullptr, bool walkRequired = true) const;
-    /// The threats (BotAggroMap::IsThreat) more than Bot.Questing.MaxTargetLevelDelta levels above the bot
+    /// The threats (BotAggroMap::IsThreat, one evading home included) more than Bot.Questing.MaxTargetLevelDelta levels above the bot
     /// (BotAggroMap::IsAboveLevel) within \a radius of (x, y), the map's grids there loaded first. None when the delta is
     /// negative (the check is off).
     std::vector<Creature*> AboveLevelThreats(Player* bot, float x, float y, float radius) const;
-    /// Of \a threats, the nearest whose reach covers (x, y, z) (BotAggroMap::CoversPoint); nullptr when none.
+    /// Of \a threats, the nearest whose reach covers (x, y, z) (BotAggroMap::CoversPoint; an evading one from its home
+    /// position); nullptr when none.
     /// \a reach, \a yd: its reach and its distance to the point.
     static Creature* ThreatCovering(std::vector<Creature*> const& threats, Player const* bot, float x, float y, float z,
         float* reach = nullptr, float* yd = nullptr);
