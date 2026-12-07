@@ -459,7 +459,7 @@ struct BotGuideRoute
 };
 
 /// Mirrors the `bot_guide_map.kind` ENUM. `Zone` is a levelling guide;
-/// values are the ENUM's 1-based index (`CAST(kind AS UNSIGNED)`); every other kind is a post-cap guide, only ever handed to a max-level bot.
+/// values are the ENUM's 1-based index (`CAST(kind AS UNSIGNED)`); every other kind is a max-level guide, only ever handed to a max-level bot.
 enum class BotGuideKind : uint8
 {
     Zone        = 1,
@@ -539,9 +539,10 @@ public:
     /// unchanged. A persisted cursor on such a guide (a chain, a step jump, a GM stage) is kept by
     /// `ResumeRouteCursor`: the refusal is the selection's only.
     ///
-    /// A max-level bot tries `zone` first, then the post-cap kinds
-    /// (daily, reputation, side, profession, petsmount, achievement, title, raiding),
-    /// one kind at a time; an empty kind is skipped with a log line.
+    /// A max-level bot tries `zone` first, then the max-level kinds
+    /// (daily, reputation, side, profession, petsmount, achievement, title),
+    /// one kind at a time; an empty kind is skipped with a log line. With every kind empty the
+    /// bot is handed to raiding (`HandOffToRaiding`) and no guide is returned.
     ///
     /// A guide whose quests are mostly dead (`DeadShareOf` >= `DEAD_SHARE_THRESHOLD`) is refused in
     /// every selection path. `SelectRoute` runs with that refusal on; when it finds nothing and at least one
@@ -868,12 +869,16 @@ private:
     static bool PrerequisiteRefused(Player* bot, BotGuideRoute const& route, RouteRefusals& refusals);
 
     /// The selection for one candidate kind; \a quiet drops the
-    /// "no guide" logs (an empty post-cap kind is logged by `SelectRoute`).
+    /// "no guide" logs (an empty max-level kind is logged by `SelectRoute`).
     /// \a refuseDead turns the dead-share refusal on; \a deadRefused (when set) is raised if it refused one.
     /// The mode is an argument, never a member: selections run from several map update threads.
     BotGuideRoute const* SelectRouteOfKind(Player* bot, BotGuideKind kind, std::vector<std::string> const* exclude, bool quiet,
         bool refuseDead = false, bool* deadRefused = nullptr);
     BotGuideRoute const* SelectRouteMode(Player* bot, std::vector<std::string> const* exclude, bool refuseDead, bool* deadRefused);
+
+    /// The raiding kind, the last max-level kind: with `Bot.Raid.Enabled` the bot's goal becomes `Raiding`
+    /// (logged once, when it changes); with the key off one `raiding_disabled` line per bot session.
+    void HandOffToRaiding(Player* bot);
 
     /// The selection itself, for one candidate kind.
     BotGuideRoute const* SelectRouteInternal(Player* bot, BotGuideKind kind, RouteRefusals& refusals, std::vector<std::string> const* exclude = nullptr,
@@ -943,6 +948,9 @@ private:
     struct GuideStartPoint { uint32 Map = 0; float X = 0.0f, Y = 0.0f; uint32 UiMap = 0; };
     std::map<std::string, GuideStartPoint> _guideStartPoints;
     mutable std::mutex _refusedMapsMutex;
+    /// The bots that logged `raiding_disabled` this session (cleared by `StopBot`).
+    std::set<ObjectGuid> _raidingDisabledLogged;
+    mutable std::mutex _raidingDisabledMutex;
     struct SnapResult { bool Found = false; float X = 0.0f, Y = 0.0f, Z = 0.0f; };
     mutable std::mutex _snapMutex;
     mutable std::unordered_map<BotGuideStep const*, SnapResult> _snapCache;

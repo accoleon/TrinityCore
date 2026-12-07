@@ -369,6 +369,12 @@ public:
     /// @return true on success; on failure \a error receives a user-facing reason.
     bool SetBotGoalByName(std::string const& name, BotGoal goal, std::string& error);
 
+    /// Store \a goal for an online bot from the framework's own decision (the max-level raiding hand-off),
+    /// the same way SetBotGoalByName does: the locked cache, the saved row, the quest controller's goal-change
+    /// note and one `goal_set` event attributed to \a by. Safe from a map update thread.
+    /// @return true when the goal changed; false when the bot already had it (nothing written).
+    bool SetBotGoal(Player* bot, BotGoal goal, char const* by);
+
     /// Called from the party/raid chat handler for every group message. Bots in
     /// the group answer the `state goal` / `state rotation` commands.
     void HandleGroupChat(Player* sender, Group* group, std::string const& msg);

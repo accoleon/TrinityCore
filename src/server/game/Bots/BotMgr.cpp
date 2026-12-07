@@ -2637,6 +2637,31 @@ bool BotMgr::SetBotGoalByName(std::string const& name, BotGoal goal, std::string
     return true;
 }
 
+bool BotMgr::SetBotGoal(Player* bot, BotGoal goal, char const* by)
+{
+    if (!bot)
+        return false;
+
+    ObjectGuid const guid = bot->GetGUID();
+    std::string fromGoal = "default";
+    {
+        std::lock_guard<std::recursive_mutex> tablesLock(_tablesMutex);
+        if (auto prev = _botGoals.find(guid); prev != _botGoals.end())
+        {
+            if (prev->second == goal)
+                return false;
+            fromGoal = GetBotGoalName(prev->second);
+        }
+        _botGoals[guid] = goal;
+    }
+    SaveBotGoal(guid, goal);
+    if (goal != BotGoal::Questing)
+        sBotQuestMgr->OnGoalChange(guid);
+
+    BotEvent("Guide", "selection", "goal_set").Bot(bot).By(by).Str("from", fromGoal).Str("to", GetBotGoalName(goal)).Emit();
+    return true;
+}
+
 uint32 BotMgr::GetBotRotationSpec(Player* bot) const
 {
     return sBotRotationMgr->GetRotationSpec(bot);

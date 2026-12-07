@@ -118,6 +118,28 @@ namespace
         return { tanks, healers, damage };
     }
 
+    /// `Bot.Dungeon.DungeonId` (or another id-list key): one LFGDungeons id, or a comma/space separated list (the
+    /// multi-dungeon stress harness). 0 = unset.
+    std::vector<uint32> ConfiguredDungeonIds(char const* key = "Bot.Dungeon.DungeonId", char const* fallback = "0")
+    {
+        std::vector<uint32> ids;
+        std::string const raw = sConfigMgr->GetStringDefault(key, fallback);
+        for (std::string_view token : Trinity::Tokenize(raw, ',', false))
+            for (std::string_view part : Trinity::Tokenize(token, ' ', false))
+                if (Optional<uint32> id = Trinity::StringTo<uint32>(part))
+                    if (*id && std::find(ids.begin(), ids.end(), *id) == ids.end())
+                        ids.push_back(*id);
+        return ids;
+    }
+
+    /// The `Bot.Raid.DungeonId` wings the raiding queue keeps (`Bot.Raid.Enabled`), empty while it is off.
+    std::vector<uint32> RaidQueueDungeonIds()
+    {
+        if (!sConfigMgr->GetBoolDefault("Bot.Raid.Enabled", false))
+            return {};
+        return ConfiguredDungeonIds("Bot.Raid.DungeonId", "3316");
+    }
+
     /// The roles a class's specializations can declare, from the same
     /// `ChrSpecialization.db2` rows the finder's own `FilterClassRoles` builds its
     /// table from: a spec's `Role` is the finder's role bit `1 << (Role + 1)`.
@@ -1191,19 +1213,27 @@ void BotLfgMgr::WorldTick(std::vector<Player*> const& bots)
     // is configured (see `UpdateFinderJanitor`).
     UpdateFinderJanitor();
 
-    if (!sConfigMgr->GetBoolDefault("Bot.Dungeon.Enabled", false))
+    bool const dungeonEnabled = sConfigMgr->GetBoolDefault("Bot.Dungeon.Enabled", false);
+    bool const raidEnabled = sConfigMgr->GetBoolDefault("Bot.Raid.Enabled", false);
+    if (!dungeonEnabled && !raidEnabled)
         return;
 
+    // A raiding bot's role check and proposal are answered here too, so the raid queue works with the dungeon half off.
     for (Player* bot : bots)
         UpdateBotHandshakes(bot);
 
     // The human half runs whichever way QueueWithoutPlayer is set.
-    UpdateHumanQueues();
+    if (dungeonEnabled)
+        UpdateHumanQueues();
 
-    if (bots.empty() || !sConfigMgr->GetBoolDefault("Bot.Dungeon.QueueWithoutPlayer", false))
+    if (bots.empty())
         return;
 
-    QueueParty();
+    if (dungeonEnabled && sConfigMgr->GetBoolDefault("Bot.Dungeon.QueueWithoutPlayer", false))
+        QueueParty();
+
+    if (raidEnabled)
+        QueueRaids();
 }
 
 void BotLfgMgr::CheckStuckDungeonState(Player* bot)
@@ -1611,6 +1641,7 @@ void BotLfgMgr::CheckHumanDungeonRuns()
     if (sConfigMgr->GetBoolDefault("Bot.Dungeon.QueueWithoutPlayer", false))
         return;
 
+    std::vector<uint32> const raidIds = RaidQueueDungeonIds();
     std::set<ObjectGuid> handled;
     for (BotInfo const& info : sBotMgr->GetBotInfos())
     {
@@ -1624,6 +1655,11 @@ void BotLfgMgr::CheckHumanDungeonRuns()
 
         Group* group = bot->GetGroup();
         if (!group || !group->isLFGGroup() || !handled.insert(group->GetGUID()).second)
+            continue;
+
+        // A wing the raiding queue keeps is an all-bot run by design.
+        uint32 const runDungeon = sLFGMgr->GetDungeon(group->GetGUID(), true);
+        if (std::ranges::find(raidIds, runDungeon) != raidIds.end())
             continue;
 
         std::vector<ObjectGuid> bots;
@@ -2409,19 +2445,6 @@ void BotLfgMgr::RetryRefusedLfgTeleport(Player* bot)
 
 namespace
 {
-    /// `Bot.Dungeon.DungeonId`: one LFGDungeons id, or a comma/space separated list (the multi-dungeon stress harness). 0 = unset.
-    std::vector<uint32> ConfiguredDungeonIds()
-    {
-        std::vector<uint32> ids;
-        std::string const raw = sConfigMgr->GetStringDefault("Bot.Dungeon.DungeonId", "0");
-        for (std::string_view token : Trinity::Tokenize(raw, ',', false))
-            for (std::string_view part : Trinity::Tokenize(token, ' ', false))
-                if (Optional<uint32> id = Trinity::StringTo<uint32>(part))
-                    if (*id && std::find(ids.begin(), ids.end(), *id) == ids.end())
-                        ids.push_back(*id);
-        return ids;
-    }
-
     /// The first configured id (the single-dungeon readers: the wait fill's pin).
     uint32 FirstConfiguredDungeonId()
     {
@@ -2465,6 +2488,26 @@ void BotLfgMgr::QueueParty()
         QueuePartyFor(dungeonIds[(first + i) % count], now, true);
 }
 
+void BotLfgMgr::QueueRaids()
+{
+    uint32 const now = getMSTime();
+    if (_nextRaidQueueAttemptMs && now < _nextRaidQueueAttemptMs)
+        return;
+
+    _nextRaidQueueAttemptMs = now + BOT_LFG_QUEUE_ATTEMPT_INTERVAL_MS;
+
+    std::vector<uint32> const raidIds = ConfiguredDungeonIds("Bot.Raid.DungeonId", "3316");
+    if (raidIds.empty())
+    {
+        BotEvent("Group", "finder", "queue").By("framework").Str("result", "config").Str("why", "raid_dungeon_id_not_set").Emit();
+        return;
+    }
+
+    // The raid wings share the raiding pool one group at a time, as `QueueParty` shares a dungeon list.
+    for (uint32 raidId : raidIds)
+        QueuePartyFor(raidId, now, raidIds.size() > 1, QueuePool::Raiding);
+}
+
 void BotLfgMgr::EmitCandidate(Player* bot, uint32 dungeonId, char const* verdict, char const* reason, std::string const& detail)
 {
     std::string const key = Trinity::StringFormat("{}|{}|{}", verdict, reason, detail);
@@ -2479,19 +2522,21 @@ void BotLfgMgr::EmitCandidate(Player* bot, uint32 dungeonId, char const* verdict
     ev.Emit();
 }
 
-void BotLfgMgr::QueuePartyFor(uint32 dungeonId, uint32 now, bool oneGroupPerAttempt)
+void BotLfgMgr::QueuePartyFor(uint32 dungeonId, uint32 now, bool oneGroupPerAttempt, QueuePool pool)
 {
+    bool const raidPool = pool == QueuePool::Raiding;
     // Parties kept queued at once for this dungeon: the quota scales the
     // party size and the role slots, the finder forms the groups. With
     // `oneGroupPerAttempt` (a list of dungeons) one attempt adds at most one group's
     // composition to the party; the quota is reached over several attempts.
-    uint32 const parties = uint32(std::clamp(sConfigMgr->GetIntDefault("Bot.Dungeon.PartiesPerDungeon", 1), 1, 500));
+    // The raiding pool queues one group per wing.
+    uint32 const parties = raidPool ? 1u : uint32(std::clamp(sConfigMgr->GetIntDefault("Bot.Dungeon.PartiesPerDungeon", 1), 1, 500));
 
     // One group's composition is the dungeon's own (1/1/3, or 2/5/18 for a raid finder wing), and
     // `Bot.Dungeon.PartySize` 0 keeps the party at that size; any other value is an override the finder
     // can only form a group from when it equals the dungeon's size.
     PartyComposition const composition = CompositionOf(dungeonId);
-    int32 const configuredSize = sConfigMgr->GetIntDefault("Bot.Dungeon.PartySize", 0);
+    int32 const configuredSize = raidPool ? 0 : sConfigMgr->GetIntDefault("Bot.Dungeon.PartySize", 0);
     uint32 const groupSize = configuredSize > 0
         ? uint32(std::clamp(configuredSize, 1, int32(composition.Size()))) : composition.Size();
     uint32 const partySize = groupSize * parties;
@@ -2537,10 +2582,20 @@ void BotLfgMgr::QueuePartyFor(uint32 dungeonId, uint32 now, bool oneGroupPerAtte
     // else, so the line names the real gate instead of guessing at the classes.
     uint32 onlineBots = 0;
     uint32 lockedBand = 0, lockedEra = 0, lockedOther = 0;
+    uint32 const maxLevel = sWorld->getIntConfig(CONFIG_MAX_PLAYER_LEVEL);
+    bool const raidQueueOn = !raidPool && sConfigMgr->GetBoolDefault("Bot.Raid.Enabled", false);
     for (BotInfo const& info : sBotMgr->GetBotInfos())
     {
         Player* bot = ObjectAccessor::FindConnectedPlayer(info.Guid);
         if (!bot || !bot->IsInWorld())
+            continue;
+
+        // The raiding pool is the max-level bots the guide selection handed to raiding; the dungeon pool leaves
+        // them to it while the raid queue is on. Neither writes a candidate row for the other pool's bots.
+        bool const raiding = sBotMgr->GetBotGoal(bot) == BotGoal::Raiding;
+        if (raidPool && (!raiding || bot->GetLevel() != maxLevel))
+            continue;
+        if (raidQueueOn && raiding)
             continue;
 
         ++onlineBots;
@@ -3350,7 +3405,11 @@ void BotLfgMgr::ReleaseUnheldQueueEntries()
         live.insert(queued.begin(), queued.end());
     }
 
-    std::vector<uint32> const configuredIds = ConfiguredDungeonIds();
+    // The raiding queue's wings are self-queue entries as well.
+    std::vector<uint32> configuredIds = ConfiguredDungeonIds();
+    for (uint32 raidId : RaidQueueDungeonIds())
+        if (std::ranges::find(configuredIds, raidId) == configuredIds.end())
+            configuredIds.push_back(raidId);
     live.insert(configuredIds.begin(), configuredIds.end());
 
     for (std::map<ObjectGuid, Assignment>::iterator it = _assignment.begin(); it != _assignment.end();)

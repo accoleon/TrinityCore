@@ -819,8 +819,17 @@ void BotQuestMgr::EnsureStarted(Player* bot, State& state, uint32 now)
         std::vector<std::string> excluded = state.FinishedRoutes;
         excluded.insert(excluded.end(), state.RefusedRoutes.begin(), state.RefusedRoutes.end());
         route = SelectRouteFor(bot, state, excluded);
-        if (!route && !state.FinishedRoutes.empty())
-            route = SelectRouteFor(bot, state, state.RefusedRoutes);   // everything fitting is finished: better a repeat than idling
+        // Everything fitting is finished: better a repeat than idling - unless the selection handed a max-level
+        // bot to raiding, which is its next activity.
+        if (!route && !state.FinishedRoutes.empty() && sBotMgr->GetBotGoal(bot) != BotGoal::Raiding)
+            route = SelectRouteFor(bot, state, state.RefusedRoutes);
+    }
+
+    if (!route && sBotMgr->GetBotGoal(bot) == BotGoal::Raiding)
+    {
+        state.Finished = true;
+        GuideEv("selection", "none", bot, state).Str("reason", "goal_raiding").UInt("level", bot->GetLevel()).Emit();
+        return;
     }
 
     if (!route)
