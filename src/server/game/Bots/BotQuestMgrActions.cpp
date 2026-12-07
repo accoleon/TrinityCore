@@ -7514,7 +7514,15 @@ void BotQuestMgr::DoHint(Player* bot, State& state, BotGuideStep const& step)
     // "walk to the hint coordinate and time out" before this. Tried after the
     // quest-item path above, which is the content's own way of doing some of
     // these, and before the AREATRIGGER handling below.
-    if (step.QuestId && CreditGameObjectObjective(bot, state, step.QuestId, 0, step.GossipOptionId, step.GossipOptionText))
+    // A row naming its own open objective of another type leaves the quest's GAMEOBJECT objective to its own row: used
+    // here it is out of sequence, credits nothing and stalls the row's own credit.
+    bool ownOtherObjectiveOpen = false;
+    if (step.QuestId && step.ObjectiveIndex >= 1)
+        if (QuestObjective const* own = GetGuideQuestObjective(sObjectMgr->GetQuestTemplate(step.QuestId), step.ObjectiveIndex))
+            ownOtherObjectiveOpen = own->Type != QUEST_OBJECTIVE_GAMEOBJECT && own->StorageIndex >= 0
+                && bot->GetQuestObjectiveData(*own) < own->Amount;
+    if (step.QuestId && !ownOtherObjectiveOpen
+        && CreditGameObjectObjective(bot, state, step.QuestId, 0, step.GossipOptionId, step.GossipOptionText))
         return;
 
     // A TALKTO objective ("speak with Wrathion") is credited by talking to the
