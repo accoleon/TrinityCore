@@ -1,0 +1,16 @@
+# The Twin Fangs: Ithraz's personal loot went to the GM character ('corpse loot for Rayna').
+# The GM character opens the corpse with the Interact With Target binding (F9; the open chat line is closed first,
+# as it takes the key) and auto loot stores the item; the bag is read from the characters DB after saveall.
+expect "eval return SetBinding('F9','INTERACTTARGET') and GetBindingAction('F9')" "$.results[0]" == INTERACTTARGET
+type /cleartarget
+sleep 1
+key Return
+sleep 1
+type /target Ithraz
+sleep 1
+key Return
+sleep 1
+expect "eval return UnitIsDead('target')" "$.results[0]" == true
+expect "eval local e=ChatEdit_GetActiveWindow() if e then ChatEdit_DeactivateChat(e) end return ChatEdit_GetActiveWindow() == nil" "$.results[0]" == true
+key F9
+sleep 4

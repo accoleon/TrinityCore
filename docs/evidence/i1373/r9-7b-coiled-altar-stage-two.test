@@ -1,0 +1,67 @@
+# The Coiled Altar (encounter 6) from Stage Two: Malacrass's fall (Intermission), Stage Three, both die.
+type /cleartarget
+sleep 1
+key Return
+sleep 1
+type /target Hex Lord Malacrass
+sleep 1
+key Return
+sleep 1
+type /s .damage 2000000000
+sleep 1
+key Return
+sleep 1
+sleep 3
+assert-log 'Hex Lord Malacrass \(259854\) stage Stage Two -> Intermission' >= 1
+wait-log 'stage Intermission -> Stage Three' 1 90
+sleep 3
+type /cleartarget
+sleep 1
+key Return
+sleep 1
+type /target Zul
+sleep 1
+key Return
+sleep 1
+type /s .damage 2000000000
+sleep 1
+key Return
+sleep 1
+type /cleartarget
+sleep 1
+key Return
+sleep 1
+type /target Hex Lord Malacrass
+sleep 1
+key Return
+sleep 1
+type /s .damage 2000000000
+sleep 1
+key Return
+sleep 1
+type /cleartarget
+sleep 1
+key Return
+sleep 1
+type /target Zul
+sleep 1
+key Return
+sleep 1
+type /s .damage 2000000000
+sleep 1
+key Return
+sleep 1
+type /cleartarget
+sleep 1
+key Return
+sleep 1
+type /target Hex Lord Malacrass
+sleep 1
+key Return
+sleep 1
+type /s .damage 2000000000
+sleep 1
+key Return
+sleep 1
+sleep 4
+assert-log 'encounter 6 \(DungeonEncounter 3429\) IN_PROGRESS -> DONE' >= 1
