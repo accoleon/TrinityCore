@@ -2783,9 +2783,25 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
             }
             else
             {
-                DiagStep(bot, state, "talk/target step without an npc id");
-                FailStep(bot, state, 0, STOP_TALK_NO_NPC, "`" + step.NpcName + "`: the step names no npc id and no quest");
-                break;
+                // A talk row with no npc id and no quest whose guide step also holds a turnin or accept row is the
+                // greeting of that row's NPC: the sibling row does the interaction, so the talk row advances to it.
+                bool greetsSibling = false;
+                if (state.Route)
+                    for (BotGuideStep const& row : state.Route->Steps)
+                        if (&row != &step && row.Order == step.Order
+                            && (row.Action == BotGuideAction::TurnIn || row.Action == BotGuideAction::Accept))
+                        {
+                            greetsSibling = true;
+                            break;
+                        }
+                if (!greetsSibling)
+                {
+                    DiagStep(bot, state, "talk/target step without an npc id");
+                    FailStep(bot, state, 0, STOP_TALK_NO_NPC, "`" + step.NpcName + "`: the step names no npc id and no quest");
+                    break;
+                }
+                DiagStep(bot, state, "talk row without an npc id or quest greets the NPC of its step's turnin/accept row; that row acts",
+                    "`" + step.NpcName + "`");
             }
             Advance(bot, state);
             break;
