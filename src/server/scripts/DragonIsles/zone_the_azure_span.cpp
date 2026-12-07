@@ -89,9 +89,9 @@ enum StraightToTheTop
 Position const ArchivesApexLanding = { -5369.5f, 1133.35f, 942.4f };
 
 // 376719 - Arcane Field
-// The arcane focus point carries a player who has the Arcane Stepping Stone (a quest-bound item: the objective, not the
-// bags, holds it) and whose apex objective is open up through
+// The arcane focus point carries a player who has the Arcane Stepping Stone and whose apex objective is open up through
 // the arcane energy to the top of the Azure Archives; the landing enters the apex areatrigger, which gives the credit.
+// The stone is a quest-bound item: its objective, not the bags, holds it.
 struct go_azure_span_arcane_field : public GameObjectAI
 {
     go_azure_span_arcane_field(GameObject* go) : GameObjectAI(go), _checkTimer(1s) { }
