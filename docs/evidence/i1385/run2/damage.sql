@@ -1,0 +1,19 @@
+-- sqlite3 -readonly stacks/active/i1385b/logs/worldserver/bots-events.sqlite < damage.sql
+-- Per-bot boss damage on Nek'zali (259927) and on The Twin Fangs (257361, 257368) from the bots' Combat.damage.done rows
+-- (pets and totems are credited to their owner; the row's source names them), the fight window being the first to the last
+-- boss hit; then the per-spell split for Agdem and two other damage dealers.
+.headers on
+.mode list
+CREATE TEMP VIEW hit AS SELECT e.t, b.name, CAST(json_extract(e.payload,'$.target_entry') AS INT) AS entry,
+  json_extract(e.payload,'$.spell') AS spell, COALESCE(json_extract(e.payload,'$.source'), b.name) AS source,
+  json_extract(e.payload,'$.amount') AS amount FROM event e JOIN bot b ON b.guid=e.guid
+  WHERE e.subsystem='Combat' AND e.feature='damage' AND e.type='done' AND e.map=3004;
+CREATE TEMP VIEW fight AS SELECT CASE WHEN entry=259927 THEN 'Nekzali' ELSE 'TwinFangs' END AS boss, MIN(t) AS t0, MAX(t) AS t1
+  FROM hit WHERE entry IN (259927,257361,257368) GROUP BY 1;
+SELECT f.boss, ROUND((f.t1-f.t0)/1000.0,1) AS window_s, h.name, ROUND(SUM(h.amount)/1e6,2) AS dmg_M,
+  ROUND(SUM(h.amount)/((f.t1-f.t0)/1000.0)/1000,1) AS dps_k,
+  ROUND(100.0*SUM(h.amount)/(SELECT SUM(amount) FROM hit h2 WHERE (CASE WHEN h2.entry=259927 THEN 'Nekzali' ELSE 'TwinFangs' END)=f.boss AND h2.entry IN (259927,257361,257368)),1) AS share_pct
+  FROM hit h JOIN fight f ON (CASE WHEN h.entry=259927 THEN 'Nekzali' ELSE 'TwinFangs' END)=f.boss
+  WHERE h.entry IN (259927,257361,257368) GROUP BY f.boss, h.name ORDER BY f.boss, dmg_M DESC;
+SELECT h.name, h.source, h.spell, COUNT(*) AS hits, ROUND(SUM(h.amount)/1e6,2) AS dmg_M, MAX(h.amount) AS max_hit
+  FROM hit h WHERE h.entry=259927 AND h.name IN ('Agdem','Wgmage','Kevyn','Gunnar','Clark') GROUP BY 1,2,3 HAVING dmg_M >= 0.1 ORDER BY 1, dmg_M DESC;
