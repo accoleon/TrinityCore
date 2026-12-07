@@ -731,6 +731,24 @@ void BotAI::UpdateAI(uint32 diff)
         if (now >= _petGateNextMs)
         {
             _petGateNextMs = now + BOT_FOLLOW_GATE_TEST_MS;
+
+            // In a party with a tank the pet's taunt is not cast on its own: its autocast took a boss off the tank
+            // and held it (Nek'zali's Hollowing Strikes stacked on two hunter pets instead of the raid's tanks).
+            if (pet->IsAlive() && !sBotLfgMgr->IsPartyTank(me) && PartyHasTank())
+                for (uint8 pos = 0; pos < pet->GetPetAutoSpellSize();)
+                {
+                    SpellInfo const* const info = sSpellMgr->GetSpellInfo(pet->GetPetAutoSpellOnPos(pos), DIFFICULTY_NONE);
+                    if (!info || !info->HasEffect(SPELL_EFFECT_ATTACK_ME))
+                    {
+                        ++pos;
+                        continue;
+                    }
+                    pet->ToggleAutocast(info, false);
+                    if (CharmInfo* const charm = pet->GetCharmInfo())
+                        charm->SetSpellAutocast(info, false);
+                    BotEvent("Combat", "rotation", "pet_taunt_autocast").Bot(me).Str("pet", pet->GetName())
+                        .UInt("spell", info->Id).Str("state", "off").Emit();
+                }
             if (Unit* const petVictim = pet->GetVictim(); petVictim && pet->IsAlive()
                 && !sBotDungeonMgr->OpenAllowed(me, petVictim, "pet"))
             {
@@ -3168,6 +3186,19 @@ bool BotAI::IsPartyMate(Player const* member) const
     // on its own map, and alive (a corpse is attacked by nothing and fights
     // nothing, so it can be neither helped nor be the party's reference).
     return member && member != me && member->IsAlive() && member->GetMap() == me->GetMap();
+}
+
+bool BotAI::PartyHasTank() const
+{
+    Group* const group = me->GetGroup();
+    if (!group || !me->GetMap()->IsDungeon())
+        return false;
+
+    for (GroupReference const& reference : group->GetMembers())
+        if (Player* const member = reference.GetSource(); member && member != me && member->GetMap() == me->GetMap()
+            && sBotLfgMgr->IsPartyTank(member))
+            return true;
+    return false;
 }
 
 bool BotAI::HasPartyMate() const
