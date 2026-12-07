@@ -82,6 +82,7 @@ public:
             { "seasonbest", HandleMythicPlusSeasonBestCommand, rbac::RBAC_PERM_COMMAND_MYTHICPLUS, Console::Yes },
             { "resilience", HandleMythicPlusResilienceCommand, rbac::RBAC_PERM_COMMAND_MYTHICPLUS, Console::Yes },
             { "pulsar", HandleMythicPlusPulsarCommand, rbac::RBAC_PERM_COMMAND_MYTHICPLUS, Console::Yes },
+            { "discard", HandleMythicPlusDiscardCommand, rbac::RBAC_PERM_COMMAND_MYTHICPLUS, Console::Yes },
             { "score", HandleMythicPlusScoreCommand, rbac::RBAC_PERM_COMMAND_MYTHICPLUS, Console::Yes },
             { "lootlevels", HandleMythicPlusLootLevelsCommand, rbac::RBAC_PERM_COMMAND_MYTHICPLUS, Console::Yes },
             { "loot", HandleMythicPlusLootCommand, rbac::RBAC_PERM_COMMAND_MYTHICPLUS, Console::Yes },
@@ -231,6 +232,26 @@ public:
 
         run->SetElapsedMs(seconds * IN_MILLISECONDS);
         handler->SendSysMessage(Trinity::StringFormat("Mythic+ timer set: {}", run->GetDebugInfo()));
+        return true;
+    }
+
+    // .mythicplus discard [player]: destroys the keystone run object of the player's instance, as the instance's unload does;
+    // database callbacks the run queued (the run's rows, the keystone change) still complete
+    static bool HandleMythicPlusDiscardCommand(ChatHandler* handler, Optional<PlayerIdentifier> target)
+    {
+        Player* player = ResolvePlayer(handler, target);
+        if (!player)
+            return false;
+
+        ChallengeModeRun* run = ResolveRun(handler, player);
+        if (!run)
+            return false;
+
+        std::string info = run->GetDebugInfo();
+        InstanceMap* map = player->GetMap()->ToInstanceMap();
+        map->DiscardChallengeMode();
+        TC_LOG_INFO("server.mythicplus", "Mythic+: keystone run of instance {} discarded by GM command: {}", map->GetInstanceId(), info);
+        handler->SendSysMessage(Trinity::StringFormat("Mythic+ discard: instance {} run destroyed ({})", map->GetInstanceId(), info));
         return true;
     }
 

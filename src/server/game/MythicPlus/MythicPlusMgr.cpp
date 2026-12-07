@@ -29,7 +29,9 @@
 #include "Mail.h"
 #include "ObjectMgr.h"
 #include "Player.h"
+#include "QueryCallback.h"
 #include "Random.h"
+#include "Transaction.h"
 #include "WeeklyRewards.h"
 #include "StringConvert.h"
 #include "Util.h"
@@ -66,6 +68,7 @@ void MythicPlusMgr::Initialize()
     _rotatingAffixes.clear();
     _alternatingAffixes = { };
     _finalAffix = 0;
+    _hasLindormisGuidance = false;
 
     std::vector<uint32> levels = ParseList<uint32>(sConfigMgr->GetStringDefault("MythicPlus.AffixLevels", "5 7 10 12"));
     if (levels.size() == MAX_KEYSTONE_AFFIXES)
@@ -110,6 +113,8 @@ void MythicPlusMgr::Initialize()
     for (MythicPlusSeasonTrackedAffixEntry const* trackedAffix : trackedAffixes)
     {
         _seasonAffixes.push_back(trackedAffix->KeystoneAffixID);
+        if (trackedAffix->KeystoneAffixID == KEYSTONE_AFFIX_LINDORMIS_GUIDANCE)
+            _hasLindormisGuidance = true;
         if (trackedAffix->BonusRating > highestBonusRating)
         {
             highestBonusRating = trackedAffix->BonusRating;
@@ -138,6 +143,14 @@ void MythicPlusMgr::Initialize()
         displaySeason->ID, _seasonMaps.size(), fmt::join(_seasonMaps, " "), _seasonAffixes.size(), fmt::join(_seasonAffixes, " "),
         GetWeekNumber(), weekly[0], weekly[1], weekly[2], weekly[3], _hasAffixOverride ? " (MythicPlus.Affixes override)" : "",
         _affixLevels[0], _affixLevels[1], _affixLevels[2], _affixLevels[3]);
+    TC_LOG_INFO("server.loading", "Mythic+: Lindormi's Guidance ({}) {} on keystone levels {}-{}", KEYSTONE_AFFIX_LINDORMIS_GUIDANCE,
+        _hasLindormisGuidance ? "active" : "not tracked by the season, not active", KEYSTONE_LINDORMIS_GUIDANCE_MIN_LEVEL, KEYSTONE_LINDORMIS_GUIDANCE_MAX_LEVEL);
+}
+
+void MythicPlusMgr::ProcessAsyncCallbacks()
+{
+    _transactionCallbacks.ProcessReadyCallbacks();
+    _queryCallbacks.ProcessReadyCallbacks();
 }
 
 bool MythicPlusMgr::IsActive() const
@@ -203,6 +216,10 @@ KeystoneAffixes MythicPlusMgr::GetKeystoneAffixes(uint32 keystoneLevel) const
         if (weekly[i] && keystoneLevel >= _affixLevels[i])
             affixes[count++] = weekly[i];
     }
+
+    if (_hasLindormisGuidance && keystoneLevel >= KEYSTONE_LINDORMIS_GUIDANCE_MIN_LEVEL && keystoneLevel <= KEYSTONE_LINDORMIS_GUIDANCE_MAX_LEVEL
+        && count < MAX_KEYSTONE_AFFIXES && std::ranges::find(affixes, KEYSTONE_AFFIX_LINDORMIS_GUIDANCE) == affixes.end())
+        affixes[count++] = KEYSTONE_AFFIX_LINDORMIS_GUIDANCE;
     return affixes;
 }
 

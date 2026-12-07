@@ -38,6 +38,7 @@
 #include "InstancePackets.h"
 #include "InstanceScenario.h"
 #include "ChallengeModeRun.h"
+#include "TemporarySummon.h"
 #include "EncounterTimeline.h"
 #include "InstanceScript.h"
 #include "Log.h"
@@ -3261,6 +3262,11 @@ void InstanceMap::SetInstanceScenario(InstanceScenario* scenario)
     }
 }
 
+void InstanceMap::DiscardChallengeMode()
+{
+    i_challengeModeRun.reset();
+}
+
 void InstanceMap::StartChallengeMode(std::unique_ptr<ChallengeModeRun> run)
 {
     Difficulty previousDifficulty = GetDifficultyID();
@@ -3275,7 +3281,10 @@ void InstanceMap::StartChallengeMode(std::unique_ptr<ChallengeModeRun> run)
     uint32 refreshed = 0;
     for (Creature* creature : creatures)
     {
-        if (creature->IsAlive() && creature->GetSpawnId() && !creature->IsSummon() && !creature->IsPet())
+        // a spawned creature, or a creature's summon (it takes its own tuning in the run, not its summoner's)
+        TempSummon const* summon = creature->ToTempSummon();
+        bool creatureSummon = summon && !creature->IsPet() && summon->TakesKeystoneRunStats(summon->GetSummoner());
+        if (creature->IsAlive() && ((creature->GetSpawnId() && !creature->IsSummon()) || creatureSummon) && !creature->IsPet())
         {
             int32 contentTuningBefore = creature->m_unitData->ContentTuningID;
             uint8 levelBefore = creature->GetLevel();

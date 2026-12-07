@@ -925,6 +925,8 @@ class TC_GAME_API InstanceMap : public Map
         ChallengeModeRun const* GetChallengeModeRun() const { return i_challengeModeRun.get(); }
         // switches the instance to Mythic Keystone difficulty with its challenge scenario, ports the players to the entrance and starts the run
         void StartChallengeMode(std::unique_ptr<ChallengeModeRun> run);
+        // destroys the instance's keystone run object as the instance's unload does (GM staging)
+        void DiscardChallengeMode();
         InstanceLock const* GetInstanceLock() const { return i_instanceLock; }
         void UpdateInstanceLock(UpdateBossStateSaveDataEvent const& updateSaveDataEvent);
         void UpdateInstanceLock(UpdateAdditionalSaveDataEvent const& updateSaveDataEvent);
