@@ -26,6 +26,7 @@
 #include "Map.h"
 #include "MotionMaster.h"
 #include "ObjectAccessor.h"
+#include "ObjectMgr.h"
 #include "Player.h"
 #include "SpellAuraEffects.h"
 #include "SpellAuras.h"
@@ -122,7 +123,9 @@ bool IsBargainCreature(Creature const* creature)
 class XalatathBargainCreatureAI : public CreatureAI
 {
 public:
-    XalatathBargainCreatureAI(Creature* creature, uint32 watchedSpell) : CreatureAI(creature), WatchedSpell(watchedSpell) { }
+    // the creature templates carry no script: the AI takes the script id of NullCreatureAI
+    XalatathBargainCreatureAI(Creature* creature, uint32 watchedSpell)
+        : CreatureAI(creature, sObjectMgr->GetScriptId("NullCreatureAI", false)), WatchedSpell(watchedSpell) { }
 
     void UpdateAI(uint32 /*diff*/) override { }
     void EnterEvadeMode(EvadeReason /*why*/) override { }
