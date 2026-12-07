@@ -7993,17 +7993,36 @@ bool BotQuestMgr::RetreatFromFight(Player* bot, State& state)
 
                 if (moved)
                 {
-                    // The line is walked on the bot's floor; one that stops short is re-picked.
+                    // The line is walked on the bot's floor; one that stops short is re-picked. Each re-aim
+                    // extends the walk by a fresh `distance` from where the bot stands, so the continued line is
+                    // scored like a new one: a line that now ends beside a creature not yet in the fight is re-picked.
                     RetreatLine const line = TraceRetreatLine(bot, dirX, dirY, distance);
                     x = line.X;
                     y = line.Y;
                     z = line.Z;
                     reachShort = line.Reach < distance * 0.5f;
+                    newHostiles = CountNewHostiles(bot, x, y,
+                        std::max(0.0f, sConfigMgr->GetFloatDefault("Bot.Retreat.SafeRadius", BOT_RETREAT_SAFE_RADIUS)));
                 }
 
-                if (!moved || reachShort || IsHarmfulLiquidAt(bot, x, y, z)) // a working line that now ends in lava is re-picked
+                if (!moved || reachShort || newHostiles || IsHarmfulLiquidAt(bot, x, y, z)) // a working line that now ends in lava is re-picked
                 {
                     newHostiles = PickRetreatPoint(bot, dirX, dirY, distance, /*avoidIdeal*/ true, x, y, z, dirX, dirY);
+                }
+
+                // A bot already out of the fight's first spot whose every line runs into creatures not yet
+                // in the fight stops there: the walk would pull the next pack onto the chasers. The step
+                // resumes and the target layer fights the chasers where the bot stands.
+                if (moved && newHostiles)
+                {
+                    state.RetreatQuietUntilMs = now + uint32(std::max(0, sConfigMgr->GetIntDefault("Bot.Retreat.CooldownMs", 10000)));
+                    BotEvent("Combat", "retreat", "end").Bot(bot).Span(state.EvAttemptId, state.Trip.EvTripId)
+                        .Str("ended_by", "no_safe_line").UInt("ms", now - state.RetreatStartMs).Real("hp", healthPct)
+                        .Real("recover_pct", recoverPct).UInt("attackers", attackers).UInt("new_hostiles", newHostiles)
+                        .Bool("in_combat", bot->IsInCombat()).Emit();
+                    state.RetreatActive = false;
+                    StopCombat(bot, state);
+                    return false;       // the step's own action runs on this tick
                 }
 
                 // DIAG: the blocked line is the case worth a line of its
