@@ -1,0 +1,33 @@
+626 quests with a LoreWalker bar and none of ours; ported 6 (12 part objectives)
+  429	skip	our quest_template has no such quest
+  88	skip	our objective ... is not in LoreWalker with the same Type (LoreWalker re-authored the quest)
+  35	skip	LoreWalker's bar ...
+  24	skip	our objective ... already has a credit source
+  7	skip	part ... 79609 has no credit source of ours
+  6	port	port
+  6	skip	part ... Type 2, not MONSTER
+  5	skip	LoreWalker has ...
+  3	skip	our quest_objectives has no objective for the quest (nothing client-known to keep)
+  2	skip	part ... 9100112 is not in our creature_template
+  1	skip	part ... 40162 has no credit source of ours
+  1	skip	part ... 60756 has no credit source of ours
+  1	skip	part ... 69224 has no credit source of ours
+  1	skip	part ... 71511 has no credit source of ours
+  1	skip	part ... 69234 has no credit source of ours
+  1	skip	part ... 69903 has no credit source of ours
+  1	skip	part ... 81906 has no credit source of ours
+  1	skip	part ... 88597 has no credit source of ours
+  1	skip	part ... 90649 has no credit source of ours
+  1	skip	part ... 108561 has no credit source of ours
+  1	skip	part ... 110426 has no credit source of ours
+  1	skip	part ... 9100511 is not in our creature_template
+  1	skip	part ... 146976 has no credit source of ours
+  1	skip	part ... 161280 has no credit source of ours
+  1	skip	part ... 159616 has no credit source of ours
+  1	skip	part ... 162018 has no credit source of ours
+  1	skip	part ... 152988 has no credit source of ours
+  1	skip	part ... 900994 is not in our creature_template
+  1	skip	part ... Type 1, not MONSTER
+  1	skip	part ... 236853 has no credit source of ours
+  1	skip	part ... 253859 has no credit source of ours
+  by expansion (action, expansion): port 3=1, port 4=3, port 6=1, port 9=1, skip =4, skip 0=4, skip 10=90, skip 11=58, skip 3=15, skip 4=15, skip 5=17, skip 6=144, skip 7=128, skip 8=81, skip 9=64

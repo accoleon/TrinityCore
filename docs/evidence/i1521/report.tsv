@@ -1,0 +1,627 @@
+action	quest	expansion	title	detail
+skip	5713	0	One Shot.  One Kill.	our quest_objectives has no objective for the quest (nothing client-known to keep)
+skip	13900	0	The Offering to Azshara	our objective 264115 already has a credit source: a client spell has a kill-credit effect on creature 51314
+skip	14154	3	By the Skin of His Teeth	our quest_objectives has no objective for the quest (nothing client-known to keep)
+skip	25164	3	Backed Into a Corner	part 263068000 creature 40162 has no credit source of ours
+skip	25558	3	All or Nothing	our objective 256440 already has a credit source: a client spell has a kill-credit effect on creature 40714
+skip	25752	3	Swift Action	our objective 266558 is not in LoreWalker with the same Type (LoreWalker re-authored the quest)
+skip	25949	3	Blood and Thunder!	our objective 266122 already has a credit source: creature 41759 is another creature's KillCredit
+skip	25951	3	Final Judgment	our objective 265799 already has a credit source: creature 42135 is another creature's KillCredit
+skip	25963	3	Swift Action	our objective 267051 is not in LoreWalker with the same Type (LoreWalker re-authored the quest)
+skip	26377	3	Unsolid Ground	LoreWalker's bar 267448000 is not one of our objective ids
+skip	26706	3	Endgame	our objective 254200 already has a credit source: a client spell has a kill-credit effect on creature 43729
+skip	27377	3	Devoured	our objective 257093 already has a credit source: creature 48108 is another creature's KillCredit
+skip	27779	3	Gnomebliteration	our objective 257595 already has a credit source: creature 46394 is another creature's KillCredit
+skip	28486	3	Salhet's Gambit	LoreWalker's bar 253837000 is not one of our objective ids
+skip	28497	3	Fire From the Sky	our objective 252041 already has a credit source: creature 48859 is another creature's KillCredit
+skip	28501	3	The Defense of Nahom	our quest_objectives has no objective for the quest (nothing client-known to keep)
+skip	29327	3	Elemental Bonds: Doubt	our objective 257042 already has a credit source: creature 53518 is another creature's KillCredit
+port	29328	3	Elemental Bonds: Desire	bar 257125 (ours Type 0 object 53655) + parts 2571250000:53646x12@9
+port	29637	4	The Rumpus	bar 264201 (ours Type 0 object 54918) + parts 26420101:55139x20@5
+skip	29754	4	To Bridge Earth and Sky	our objective 264207 already has a credit source: creature 55964 is another creature's KillCredit
+skip	29799	4	The Healing of Shen-zin Su	our objective 263988 already has a credit source: a client spell has a kill-credit effect on creature 56011
+port	29824	4	Scouting Report: Like Jinyu in a Barrel	bar 262573 (ours Type 0 object 55667) + parts 26257301:56701x20@5, 26257302:54959x20@5, 26257303:59348x20@5, 26257304:56689x20@5
+skip	30747	4	The Burlap Grind	our objective 256340 already has a credit source: creature 60737 is another creature's KillCredit
+skip	30788	4	Golgoss	part 262033000 creature 60756 has no credit source of ours
+port	30789	4	Arconiss	bar 262034 (ours Type 0 object 60764) + parts 262034000:60733x8@13, 262034001:60697x8@13
+skip	30925	4	Niuzao's Price	our objective 267871 is not in LoreWalker with the same Type (LoreWalker re-authored the quest)
+skip	31069	4	Bound With Shade	our objective 268060 already has a credit source: creature 62817 is another creature's KillCredit
+skip	31085	4	Fires and Fears of Old	our objective 268132 already has a credit source: creature 63108 is another creature's KillCredit
+skip	32216	4	Pterrible Ptorment	part 26994800 creature 69224 has no credit source of ours
+skip	32225	4	The Call of Thunder	part 26998100 creature 71511 has no credit source of ours
+skip	32248	4	A Little Patience	LoreWalker's bar 3224800 is not one of our objective ids
+skip	32277	4	To the Skies!	LoreWalker's bar 2701704 is not one of our objective ids
+skip	32299	4	Just Some Light Clean-Up Work	our objective 269977 already has a credit source: creature 69261 is another creature's KillCredit
+skip	32489	4	The Creeping Carpet of Ihgaluk	part 26996600 creature 69234 has no credit source of ours
+skip	32517	4	The Conquest of Stone	part 27002500 creature 69903 has no credit source of ours
+skip	32652	4	To the Skies!	LoreWalker's bar 27021404 is not one of our objective ids
+skip	33256	5	The Defense of Karabor	LoreWalker's bar 27104203 is not one of our objective ids
+skip	33731	5	The Battle for Shattrath	LoreWalker's bar 27192001 is not one of our objective ids
+skip	34040	5	Maker's Mark	part 272534000 is Type 2, not MONSTER
+skip	34099	5	The Battle for Shattrath	LoreWalker's bar 27234900 is not one of our objective ids
+skip	34779	5	Circle the Wagon	part 27369900 creature 81906 has no credit source of ours
+skip	35142	5	Goren Invasion!	part 273495000 creature 79609 has no credit source of ours
+skip	35926	5	Assassin's Mark	our objective 274201 is not in LoreWalker with the same Type (LoreWalker re-authored the quest)
+skip	35935	5	Iron Horde Invasion!	part 274210000 creature 88597 has no credit source of ours
+skip	35947	5	The Power of Poison	our objective 274366 is not in LoreWalker with the same Type (LoreWalker re-authored the quest)
+skip	35959	5	The Power of Poison	our objective 274367 is not in LoreWalker with the same Type (LoreWalker re-authored the quest)
+skip	36171	5	Botani Invasion!	part 274377000 creature 79609 has no credit source of ours
+skip	36376	5	Goren Invasion!	part 274663000 creature 79609 has no credit source of ours
+skip	36412	5	Shadowmoon Invasion!	part 274750000 creature 79609 has no credit source of ours
+skip	36650	5	Ogre Invasion!	part 275030000 creature 79609 has no credit source of ours
+skip	36655	5	Iron Horde Invasion!	part 275037000 creature 79609 has no credit source of ours
+skip	36830	5	Shadow Council Invasion!	part 275303000 creature 79609 has no credit source of ours
+skip	38223	5	Dark Ascension	part 27753900 creature 90649 has no credit source of ours
+port	40008	6	The Only Way Out is Through	bar 280405 (ours Type 0 object 98707) + parts 28040500:98555x5@20
+skip	40518	6	The Battle for Broken Shore	LoreWalker's bar 28301307 is not one of our objective ids
+skip	40645	6	To The Dreamgrove	part 28195200 creature 9100112 is not in our creature_template
+skip	41629	6	Harnessing the Holy Fire	our objective 282773 is not in LoreWalker with the same Type (LoreWalker re-authored the quest)
+skip	42009	6	Harnessing the Arcane	our objective 283349 is not in LoreWalker with the same Type (LoreWalker re-authored the quest)
+skip	42043	6	Cleaning Up	part 28364200 creature 9100112 is not in our creature_template
+skip	42120	6	The Silver Hand	LoreWalker's bar 28393008 is not one of our objective ids
+skip	42658	6	Delicate Enchantments	part 28463300 creature 108561 has no credit source of ours
+skip	43365	6	The Cycle Continues	part 28523600 creature 110426 has no credit source of ours
+skip	43686	6	The Fourth Horseman	LoreWalker's bar 28561502 is not one of our objective ids
+skip	44719	6	Breaching the Sanctum	LoreWalker's bar 286887005 is not one of our objective ids
+skip	44738	6	Full Might of the Elves	LoreWalker's bar 286923000 is not one of our objective ids
+skip	44753	6	On Public Display	our objective 287163 is not in LoreWalker with the same Type (LoreWalker re-authored the quest)
+skip	44833	6	The Seal's Power	our objective 287512 already has a credit source: creature 116051 is another creature's KillCredit
+skip	45065	6	Survey the City	our objective 287462 already has a credit source: a client spell has a kill-credit effect on creature 115957
+skip	45339	6	Defense of the Fel Hammer	LoreWalker's bar 28789400 is not one of our objective ids
+skip	45565	6	Further Training	LoreWalker has 3 progress-bar objectives
+skip	46318	6	Defense of Aviana	LoreWalker's bar 28926100 is not one of our objective ids
+skip	46734	6	Assault on Broken Shore	LoreWalker's bar 28953201 is not one of our objective ids
+skip	48513	6	Invasion Point Offensive	LoreWalker has 2 progress-bar objectives
+skip	48790	7	Stolen Goods	our objective 334109 is not in LoreWalker with the same Type (LoreWalker re-authored the quest)
+skip	48889	7	Repairing the Past	our objective 336683 is not in LoreWalker with the same Type (LoreWalker re-authored the quest)
+skip	49259	7	And Justice For All	our objective 294119 already has a credit source: creature 128582 has a killable spawn
+skip	49877	7	Temple of Sethraliss: Booking on a Favor	part 295661000 creature 9100511 is not in our creature_template
+skip	50043	7	Archaeological Efficiency	our objective 295950 is not in LoreWalker with the same Type (LoreWalker re-authored the quest)
+skip	50044	7	Archaeological Efficiency	our objective 334439 is not in LoreWalker with the same Type (LoreWalker re-authored the quest)
+skip	50112	7	Casting the First Stone	our objective 296136 is not in LoreWalker with the same Type (LoreWalker re-authored the quest)
+skip	50121	7	Casting the First Stone	our objective 296208 is not in LoreWalker with the same Type (LoreWalker re-authored the quest)
+skip	50493	7	Fetching Wrex	our objective 332872 is not in LoreWalker with the same Type (LoreWalker re-authored the quest)
+skip	50769	7	The Stormwind Extraction	LoreWalker's bar 335889081 is not one of our objective ids
+skip	51426	7	Inspection Gadget	our objective 335870 already has a credit source: a client spell has a kill-credit effect on creature 137723
+skip	51830	7	Zelling's Potential	our objective 337313 is not in LoreWalker with the same Type (LoreWalker re-authored the quest)
+skip	51888	7	Island Expedition	LoreWalker's bar 5188806 is not one of our objective ids
+skip	51904	7	Island Expedition	LoreWalker's bar 33749506 is not one of our objective ids
+skip	52488	7	Runic Resistance	our objective 340478 is not in LoreWalker with the same Type (LoreWalker re-authored the quest)
+skip	52955	7	Tyranny of the Light	LoreWalker's bar 340386001 is not one of our objective ids
+skip	53095	7	A Flicker of Hope	our objective 341093 is not in LoreWalker with the same Type (LoreWalker re-authored the quest)
+skip	53827	7	The Council Has Spoken	our objective 385585 is not in LoreWalker with the same Type (LoreWalker re-authored the quest)
+skip	53990	7	In Darkest Night	LoreWalker's bar 385786007 is not one of our objective ids
+skip	53992	7	Warfront: The Battle for Darkshore	LoreWalker's bar 386601001 is not one of our objective ids
+skip	54049	7	The Dead of Night	part 38634201 creature 146976 has no credit source of ours
+skip	54113	7	Every Little Death Helps	our objective 386565 is not in LoreWalker with the same Type (LoreWalker re-authored the quest)
+skip	54117	7	Every Little Death Helps	our objective 386924 is not in LoreWalker with the same Type (LoreWalker re-authored the quest)
+skip	54169	7	The Treasury Heist	LoreWalker's bar 38633009 is not one of our objective ids
+skip	55211	7	Recharging Rustbolt	our objective 388935 is not in LoreWalker with the same Type (LoreWalker re-authored the quest)
+skip	55222	7	Make Some Noise	our objective 389216 is not in LoreWalker with the same Type (LoreWalker re-authored the quest)
+skip	55640	7	Vision of Stormwind	LoreWalker's bar 39605900 is not one of our objective ids
+skip	55657	7	In the Shadow of Crimson Wings	LoreWalker's bar 390495000 is not one of our objective ids
+skip	56168	7	Factory Refurbished	our objective 390395 is not in LoreWalker with the same Type (LoreWalker re-authored the quest)
+skip	56376	7	Surfacing Threats	part 39107500 creature 161280 has no credit source of ours
+skip	56541	7	The Engine of Nalak'sha	LoreWalker's bar 39146504 is not one of our objective ids
+skip	57374	7	Into the Darkest Depths	LoreWalker's bar 57374001 is not one of our objective ids
+skip	57571	8	Moving Mirrors	our objective 396142 is not in LoreWalker with the same Type (LoreWalker re-authored the quest)
+skip	57717	8	Step Back From That Ledge, My Friend	our objective 393448 is not in LoreWalker with the same Type (LoreWalker re-authored the quest)
+skip	57923	8	Ritual of Absolution	part 39363100 creature 159616 has no credit source of ours
+skip	58009	7	To the Moon	our objective 394742 is not in LoreWalker with the same Type (LoreWalker re-authored the quest)
+skip	58086	8	The Master of Lies	LoreWalker's bar 9033001 is not one of our objective ids
+skip	58560	8	Gothic Fashion	our objective 396467 is not in LoreWalker with the same Type (LoreWalker re-authored the quest)
+skip	58593	8	End of the Dream	part 39459300 creature 162018 has no credit source of ours
+skip	58615	7	Whispers in the Dark	part 39447900 creature 152988 has no credit source of ours
+skip	58846	8	The Greater Good	LoreWalker's bar 396504001 is not one of our objective ids
+skip	59020	8	The Third Fall of Kel'Thuzad	LoreWalker's bar 407736004 is not one of our objective ids
+skip	59770	8	Stand as One	our objective 405181 is not in LoreWalker with the same Type (LoreWalker re-authored the quest)
+skip	59973	8	A Bond Beyond Death	our objective 405561 is not in LoreWalker with the same Type (LoreWalker re-authored the quest)
+skip	60972	8	The Hunt for the Baron	our objective 408975 is not in LoreWalker with the same Type (LoreWalker re-authored the quest)
+skip	63522	8	A Fair Race	our objective 419344 is not in LoreWalker with the same Type (LoreWalker re-authored the quest)
+skip	63578	8	The Battle of Ardenweald	LoreWalker's bar 41956701 is not one of our objective ids
+skip	63757	8	Looting the Looters	our objective 419836 is not in LoreWalker with the same Type (LoreWalker re-authored the quest)
+skip	64511	8	Missing Relics	our objective 420981 is not in LoreWalker with the same Type (LoreWalker re-authored the quest)
+skip	64519	8	Lost Vaults	our objective 420998 is not in LoreWalker with the same Type (LoreWalker re-authored the quest)
+skip	64526	8	Mysterious Rifts	our objective 421017 is not in LoreWalker with the same Type (LoreWalker re-authored the quest)
+skip	64532	8	The Final Relics	our objective 421040 is not in LoreWalker with the same Type (LoreWalker re-authored the quest)
+skip	64644	8	A Splash of the Eternal	our objective 422966 is not in LoreWalker with the same Type (LoreWalker re-authored the quest)
+skip	64780	8	Mawsteel, Maw Problems	our objective 422193 is not in LoreWalker with the same Type (LoreWalker re-authored the quest)
+skip	64888	8	Borrowed Power	part 42168901 creature 900994 is not in our creature_template
+skip	65350	8	Restore the Flow	our objective 423080 is not in LoreWalker with the same Type (LoreWalker re-authored the quest)
+skip	66135	9	The Gardener's Apprentice	our objective 424171 is not in LoreWalker with the same Type (LoreWalker re-authored the quest)
+skip	66527	9	Professional Protography	our objective 429734 is not in LoreWalker with the same Type (LoreWalker re-authored the quest)
+skip	66582	9	Power Procurement	our objective 432442 is not in LoreWalker with the same Type (LoreWalker re-authored the quest)
+port	66784	9	Starve the Storm	bar 428367 (ours Type 0 object 191358) + parts 42836701:191259x20@5, 42836702:191235x20@5, 42836703:188343x20@5
+skip	66825	9	A Ruby Lifecalling	our objective 430380 is not in LoreWalker with the same Type (LoreWalker re-authored the quest)
+skip	66848	9	Omens on the Wind	our objective 428141 is not in LoreWalker with the same Type (LoreWalker re-authored the quest)
+skip	67036	9	Wrath of the Kirin Tor	our objective 428905 already has a credit source: a client spell has a kill-credit effect on creature 192244
+skip	70741	9	Some Favorite Things	part 43099000 is Type 2, not MONSTER
+skip	72374	9	Aiding the Accord: Dragonbane Keep	our objective 431884 already has a credit source: objective Type 14 (only a MONSTER objective is checked for credit sources)
+skip	72415	9	Rebel Rousing Writings	our objective 433179 is not in LoreWalker with the same Type (LoreWalker re-authored the quest)
+skip	72443	9	Tyr's Fall	LoreWalker's bar 433134001 is not one of our objective ids
+skip	72652	9	Self Care	our objective 433346 is not in LoreWalker with the same Type (LoreWalker re-authored the quest)
+skip	72933	9	Rolling Out	our objective 432538 already has a credit source: a client spell has a kill-credit effect on creature 200251
+skip	72981	9	The Patience of Princes	LoreWalker has 2 progress-bar objectives
+skip	73007	9	New Lenses	our objective 433116 is not in LoreWalker with the same Type (LoreWalker re-authored the quest)
+skip	76595	9	Urgent Exfiltration	our objective 437730 is not in LoreWalker with the same Type (LoreWalker re-authored the quest)
+skip	78319	9	The Superbloom	our objective 445021 is not in LoreWalker with the same Type (LoreWalker re-authored the quest)
+skip	78761	10	Into the Machine	LoreWalker's bar 446604003 is not one of our objective ids
+skip	79119	10	It's Rough to Be a Bug!	our objective 445752 is not in LoreWalker with the same Type (LoreWalker re-authored the quest)
+skip	79336	10	The Forging of Memories	part 446416000 is Type 2, not MONSTER
+skip	79646	10	Memorial Wine	part 448781000 is Type 2, not MONSTER
+skip	80204	10	Espionage and Ventriloquism	our objective 447528 is not in LoreWalker with the same Type (LoreWalker re-authored the quest)
+skip	80509	10	A Suit of Slime	our objective 449006 is not in LoreWalker with the same Type (LoreWalker re-authored the quest)
+skip	80678	10	Time Lost	our objective 448783 is not in LoreWalker with the same Type (LoreWalker re-authored the quest)
+skip	82810	10	Time Found	our objective 450356 is not in LoreWalker with the same Type (LoreWalker re-authored the quest)
+skip	82844	10	Something Not Ruined	our objective 450445 is not in LoreWalker with the same Type (LoreWalker re-authored the quest)
+skip	82990	10	Undoing the Damage	our objective 450534 already has a credit source: creature 224905 is another creature's KillCredit
+skip	83182	10	A Bloody Inheritance	our objective 450712 is not in LoreWalker with the same Type (LoreWalker re-authored the quest)
+skip	83528	10	All Part of the Game	part 451131001 is Type 1, not MONSTER
+skip	83539	10	Feeling Blue	our objective 451233 is not in LoreWalker with the same Type (LoreWalker re-authored the quest)
+skip	83569	10	Death and Taxes	our objective 451298 is not in LoreWalker with the same Type (LoreWalker re-authored the quest)
+skip	83764	10	Too Powerful, Too Dangerous	our objective 452958 is not in LoreWalker with the same Type (LoreWalker re-authored the quest)
+skip	84672	10	Garbage Day	our objective 453670 is not in LoreWalker with the same Type (LoreWalker re-authored the quest)
+skip	84820	10	By Oath and Blood	part 455298000 creature 236853 has no credit source of ours
+skip	84898	10	The Sands of K'aresh	our objective 456318 is not in LoreWalker with the same Type (LoreWalker re-authored the quest)
+skip	85021	10	Cleansing the Void	our objective 454158 is not in LoreWalker with the same Type (LoreWalker re-authored the quest)
+skip	85184	10	Repossession is Nine-Tenths of the Law	part 455781000 is Type 2, not MONSTER
+skip	85260	10	Hiving a Hard Day	our objective 454705 is not in LoreWalker with the same Type (LoreWalker re-authored the quest)
+skip	85262	10	The Royal Procession	our objective 454729 is not in LoreWalker with the same Type (LoreWalker re-authored the quest)
+skip	86272	10	Counteracting the Black Blood	our objective 456977 is not in LoreWalker with the same Type (LoreWalker re-authored the quest)
+skip	86594	10	A Cultured Palette	our objective 457423 is not in LoreWalker with the same Type (LoreWalker re-authored the quest)
+skip	86642	11	A Foe Unseen	our objective 461942 is not in LoreWalker with the same Type (LoreWalker re-authored the quest)
+skip	86644	11	Gods Before Us	LoreWalker has 2 progress-bar objectives
+skip	86655	11	De Ancient Path	our objective 462230 is not in LoreWalker with the same Type (LoreWalker re-authored the quest)
+skip	86659	11	Breaching the Mist	our objective 462238 is not in LoreWalker with the same Type (LoreWalker re-authored the quest)
+skip	86687	11	Conduit Crisis	our objective 461726 is not in LoreWalker with the same Type (LoreWalker re-authored the quest)
+skip	86739	11	Fairbreeze Favors	our objective 461536 is not in LoreWalker with the same Type (LoreWalker re-authored the quest)
+skip	86740	11	Displaced Denizens	LoreWalker has 2 progress-bar objectives
+skip	86742	11	Curious Cultivation	our objective 459570 is not in LoreWalker with the same Type (LoreWalker re-authored the quest)
+skip	86811	11	Ethereal Eradication	our objective 459787 already has a credit source: creature 238186 is another creature's KillCredit
+skip	86833	11	A Bulwark Remade	our objective 464352 is not in LoreWalker with the same Type (LoreWalker re-authored the quest)
+skip	86848	11	Light's Arsenal	our objective 459758 is not in LoreWalker with the same Type (LoreWalker re-authored the quest)
+skip	88769	11	The Battle of the Bridge	LoreWalker's bar 461073001 is not one of our objective ids
+skip	89206	11	Break and Enter	our objective 461167 is not in LoreWalker with the same Type (LoreWalker re-authored the quest)
+skip	89502	10	Worldsoul: Nightfall	LoreWalker's bar 89502001 is not one of our objective ids
+skip	90439			our quest_template has no such quest
+skip	90451			our quest_template has no such quest
+skip	90456			our quest_template has no such quest
+skip	90461			our quest_template has no such quest
+skip	90549	11	Signs of the Struggle	our objective 462407 is not in LoreWalker with the same Type (LoreWalker re-authored the quest)
+skip	90620	11	To the Ring	our objective 464790 is not in LoreWalker with the same Type (LoreWalker re-authored the quest)
+skip	90832	11	As Her Voice Goes Silent	our objective 461959 is not in LoreWalker with the same Type (LoreWalker re-authored the quest)
+skip	90837	11	Murder Row: Traces of Fel	our objective 461651 is not in LoreWalker with the same Type (LoreWalker re-authored the quest)
+skip	90915	11	Artifice of Aggression	part 463491000 is Type 2, not MONSTER
+skip	91406	11	Far from the Hinterlands	our objective 462825 is not in LoreWalker with the same Type (LoreWalker re-authored the quest)
+skip	91493	11	Not What I Ordered	our objective 463127 is not in LoreWalker with the same Type (LoreWalker re-authored the quest)
+skip	91748	11	Too Much Twilight	our objective 463374 is not in LoreWalker with the same Type (LoreWalker re-authored the quest)
+skip	92025	11	Flowers for Amalthea	our objective 465570 is not in LoreWalker with the same Type (LoreWalker re-authored the quest)
+skip	92508	11	The Mark of Sacrifice	our objective 468013 is not in LoreWalker with the same Type (LoreWalker re-authored the quest)
+skip	93011	11	Legacy of the Amani	part 467543000 creature 253859 has no credit source of ours
+skip	93018	11	Them That Were Lost	our objective 470869 is not in LoreWalker with the same Type (LoreWalker re-authored the quest)
+skip	95206	11		our quest_template has no such quest
+skip	96469	11	The Crypt of the Disgraced	our objective 473395 is not in LoreWalker with the same Type (LoreWalker re-authored the quest)
+skip	5411300	7		our quest_template has no such quest
+skip	5411700	7		our quest_template has no such quest
+skip	9100003	6		our quest_template has no such quest
+skip	9100206	0		our quest_template has no such quest
+skip	9100217	0		our quest_template has no such quest
+skip	36811000	6		our quest_template has no such quest
+skip	37466000	6		our quest_template has no such quest
+skip	37495000	6		our quest_template has no such quest
+skip	37779000	6		our quest_template has no such quest
+skip	37963000	6		our quest_template has no such quest
+skip	37965000	6		our quest_template has no such quest
+skip	38372000	6		our quest_template has no such quest
+skip	38374000	6		our quest_template has no such quest
+skip	38442000	6		our quest_template has no such quest
+skip	38708000	6		our quest_template has no such quest
+skip	38716000	6		our quest_template has no such quest
+skip	38748000	6		our quest_template has no such quest
+skip	38842000	6		our quest_template has no such quest
+skip	38939000	6		our quest_template has no such quest
+skip	39029000	6		our quest_template has no such quest
+skip	39119000	6		our quest_template has no such quest
+skip	39274000	6		our quest_template has no such quest
+skip	39317000	6		our quest_template has no such quest
+skip	39371000	6		our quest_template has no such quest
+skip	39393000	6		our quest_template has no such quest
+skip	39424000	6		our quest_template has no such quest
+skip	39576000	6		our quest_template has no such quest
+skip	39998000	6		our quest_template has no such quest
+skip	40050000	6		our quest_template has no such quest
+skip	40111000	6		our quest_template has no such quest
+skip	40121000	6		our quest_template has no such quest
+skip	40316000	6		our quest_template has no such quest
+skip	40896000	6		our quest_template has no such quest
+skip	40925000	6		our quest_template has no such quest
+skip	40951000	6		our quest_template has no such quest
+skip	40978000	6		our quest_template has no such quest
+skip	40985000	6		our quest_template has no such quest
+skip	41013000	6		our quest_template has no such quest
+skip	41024000	6		our quest_template has no such quest
+skip	41025000	6		our quest_template has no such quest
+skip	41026000	6		our quest_template has no such quest
+skip	41122000	6		our quest_template has no such quest
+skip	41127000	6		our quest_template has no such quest
+skip	41144000	6		our quest_template has no such quest
+skip	41227000	6		our quest_template has no such quest
+skip	41257000	6		our quest_template has no such quest
+skip	41308000	6		our quest_template has no such quest
+skip	41420000	6		our quest_template has no such quest
+skip	41421000	6		our quest_template has no such quest
+skip	41623000	6		our quest_template has no such quest
+skip	41705000	6		our quest_template has no such quest
+skip	41706000	6		our quest_template has no such quest
+skip	41896000	6		our quest_template has no such quest
+skip	41925000	6		our quest_template has no such quest
+skip	41927000	6		our quest_template has no such quest
+skip	41930000	6		our quest_template has no such quest
+skip	41961000	6		our quest_template has no such quest
+skip	41992000	6		our quest_template has no such quest
+skip	42004000	6		our quest_template has no such quest
+skip	42013000	6		our quest_template has no such quest
+skip	42018000	6		our quest_template has no such quest
+skip	42019000	6		our quest_template has no such quest
+skip	42022000	6		our quest_template has no such quest
+skip	42023000	6		our quest_template has no such quest
+skip	42025000	6		our quest_template has no such quest
+skip	42027000	6		our quest_template has no such quest
+skip	42028000	6		our quest_template has no such quest
+skip	42070000	6		our quest_template has no such quest
+skip	42082000	6		our quest_template has no such quest
+skip	42087000	6		our quest_template has no such quest
+skip	42111000	6		our quest_template has no such quest
+skip	42174000	6		our quest_template has no such quest
+skip	42277000	6		our quest_template has no such quest
+skip	42373000	6		our quest_template has no such quest
+skip	42431000	6		our quest_template has no such quest
+skip	43183000	6		our quest_template has no such quest
+skip	43241000	6		our quest_template has no such quest
+skip	43247000	6		our quest_template has no such quest
+skip	43248000	6		our quest_template has no such quest
+skip	43324000	6		our quest_template has no such quest
+skip	43336000	6		our quest_template has no such quest
+skip	43583000	6		our quest_template has no such quest
+skip	43598000	6		our quest_template has no such quest
+skip	43599000	6		our quest_template has no such quest
+skip	43600000	6		our quest_template has no such quest
+skip	43601000	6		our quest_template has no such quest
+skip	43932000	6		our quest_template has no such quest
+skip	43964000	6		our quest_template has no such quest
+skip	44049000	6		our quest_template has no such quest
+skip	44054000	6		our quest_template has no such quest
+skip	44730000	6		our quest_template has no such quest
+skip	44737000	6		our quest_template has no such quest
+skip	44744000	6		our quest_template has no such quest
+skip	44759000	6		our quest_template has no such quest
+skip	44780000	6		our quest_template has no such quest
+skip	44823000	6		our quest_template has no such quest
+skip	44857000	6		our quest_template has no such quest
+skip	44867000	6		our quest_template has no such quest
+skip	44884000	6		our quest_template has no such quest
+skip	44892000	6		our quest_template has no such quest
+skip	44893000	6		our quest_template has no such quest
+skip	44894000	6		our quest_template has no such quest
+skip	44895000	6		our quest_template has no such quest
+skip	45058000	6		our quest_template has no such quest
+skip	45134000	6		our quest_template has no such quest
+skip	45203000	6		our quest_template has no such quest
+skip	45307000	6		our quest_template has no such quest
+skip	45390000	6		our quest_template has no such quest
+skip	45439000	6		our quest_template has no such quest
+skip	45542000	6		our quest_template has no such quest
+skip	45626000	6		our quest_template has no such quest
+skip	45653000	6		our quest_template has no such quest
+skip	45786000	6		our quest_template has no such quest
+skip	45804000	6		our quest_template has no such quest
+skip	45970000	6		our quest_template has no such quest
+skip	46032000	6		our quest_template has no such quest
+skip	46073000	6		our quest_template has no such quest
+skip	46116000	6		our quest_template has no such quest
+skip	46160000	6		our quest_template has no such quest
+skip	46201000	6		our quest_template has no such quest
+skip	46750000	6		our quest_template has no such quest
+skip	46752000	6		our quest_template has no such quest
+skip	46756000	6		our quest_template has no such quest
+skip	46833000	6		our quest_template has no such quest
+skip	47132000	6		our quest_template has no such quest
+skip	47527000	7		our quest_template has no such quest
+skip	47647000	7		our quest_template has no such quest
+skip	47707000	6		our quest_template has no such quest
+skip	47756000	7		our quest_template has no such quest
+skip	47797000	7		our quest_template has no such quest
+skip	47996000	7		our quest_template has no such quest
+skip	48093000	7		our quest_template has no such quest
+skip	48098000	6		our quest_template has no such quest
+skip	48588000	7		our quest_template has no such quest
+skip	48777000	6		our quest_template has no such quest
+skip	48852000	7		our quest_template has no such quest
+skip	48934000	7		our quest_template has no such quest
+skip	48983000	6		our quest_template has no such quest
+skip	49068000	7		our quest_template has no such quest
+skip	49300000	7		our quest_template has no such quest
+skip	49315000	7		our quest_template has no such quest
+skip	49406000	7		our quest_template has no such quest
+skip	49529000	7		our quest_template has no such quest
+skip	49739000	7		our quest_template has no such quest
+skip	49918000	7		our quest_template has no such quest
+skip	50009000	7		our quest_template has no such quest
+skip	50080000	7		our quest_template has no such quest
+skip	50178000	7		our quest_template has no such quest
+skip	50287000	7		our quest_template has no such quest
+skip	50315000	7		our quest_template has no such quest
+skip	50497000	7		our quest_template has no such quest
+skip	50524000	7		our quest_template has no such quest
+skip	50548000	7		our quest_template has no such quest
+skip	50549000	7		our quest_template has no such quest
+skip	50587000	7		our quest_template has no such quest
+skip	50650000	7		our quest_template has no such quest
+skip	50718000	7		our quest_template has no such quest
+skip	50805000	7		our quest_template has no such quest
+skip	50957000	7		our quest_template has no such quest
+skip	50975000	7		our quest_template has no such quest
+skip	51131000	7		our quest_template has no such quest
+skip	51179000	7		our quest_template has no such quest
+skip	51250000	7		our quest_template has no such quest
+skip	51374000	7		our quest_template has no such quest
+skip	51405000	7		our quest_template has no such quest
+skip	51406000	7		our quest_template has no such quest
+skip	51411000	7		our quest_template has no such quest
+skip	51415000	7		our quest_template has no such quest
+skip	51422000	7		our quest_template has no such quest
+skip	51450000	7		our quest_template has no such quest
+skip	51475000	7		our quest_template has no such quest
+skip	51495000	7		our quest_template has no such quest
+skip	51548000	7		our quest_template has no such quest
+skip	51577000	7		our quest_template has no such quest
+skip	51578000	7		our quest_template has no such quest
+skip	51581000	7		our quest_template has no such quest
+skip	51584000	7		our quest_template has no such quest
+skip	51689000	7		our quest_template has no such quest
+skip	51791000	7		our quest_template has no such quest
+skip	51792000	7		our quest_template has no such quest
+skip	51793000	7		our quest_template has no such quest
+skip	51794000	7		our quest_template has no such quest
+skip	51821000	7		our quest_template has no such quest
+skip	51900000	7		our quest_template has no such quest
+skip	51924000	7		our quest_template has no such quest
+skip	52047000	7		our quest_template has no such quest
+skip	52057000	7		our quest_template has no such quest
+skip	52119000	7		our quest_template has no such quest
+skip	52120000	7		our quest_template has no such quest
+skip	52144000	7		our quest_template has no such quest
+skip	52167000	7		our quest_template has no such quest
+skip	52251000	7		our quest_template has no such quest
+skip	52757000	7		our quest_template has no such quest
+skip	52785000	7		our quest_template has no such quest
+skip	52798000	7		our quest_template has no such quest
+skip	52874000	7		our quest_template has no such quest
+skip	52875000	7		our quest_template has no such quest
+skip	52877000	7		our quest_template has no such quest
+skip	53076000	7		our quest_template has no such quest
+skip	53346000	7		our quest_template has no such quest
+skip	53875000	7		our quest_template has no such quest
+skip	53994000	7		our quest_template has no such quest
+skip	54051000	7		our quest_template has no such quest
+skip	54060000	7		our quest_template has no such quest
+skip	54236000	7		our quest_template has no such quest
+skip	54245000	7		our quest_template has no such quest
+skip	54246000	7		our quest_template has no such quest
+skip	54267000	7		our quest_template has no such quest
+skip	54287000	7		our quest_template has no such quest
+skip	54415000	7		our quest_template has no such quest
+skip	54498000	7		our quest_template has no such quest
+skip	54500000	7		our quest_template has no such quest
+skip	54502000	7		our quest_template has no such quest
+skip	54505000	7		our quest_template has no such quest
+skip	54512000	7		our quest_template has no such quest
+skip	55982000	7		our quest_template has no such quest
+skip	55997000	7		our quest_template has no such quest
+skip	56050000	7		our quest_template has no such quest
+skip	56078000	7		our quest_template has no such quest
+skip	57177000	8		our quest_template has no such quest
+skip	57328000	8		our quest_template has no such quest
+skip	57335000	7		our quest_template has no such quest
+skip	58490000	8		our quest_template has no such quest
+skip	59015000	8		our quest_template has no such quest
+skip	59211000	8		our quest_template has no such quest
+skip	59581000	8		our quest_template has no such quest
+skip	59585000	8		our quest_template has no such quest
+skip	59600000	8		our quest_template has no such quest
+skip	59601000	8		our quest_template has no such quest
+skip	59658000	8		our quest_template has no such quest
+skip	59680000	8		our quest_template has no such quest
+skip	59803000	8		our quest_template has no such quest
+skip	59825000	8		our quest_template has no such quest
+skip	60231000	8		our quest_template has no such quest
+skip	60531000	8		our quest_template has no such quest
+skip	60532000	8		our quest_template has no such quest
+skip	60533000	8		our quest_template has no such quest
+skip	60534000	8		our quest_template has no such quest
+skip	60601000	8		our quest_template has no such quest
+skip	60602000	8		our quest_template has no such quest
+skip	60623000	8		our quest_template has no such quest
+skip	60649000	8		our quest_template has no such quest
+skip	60658000	8		our quest_template has no such quest
+skip	60659000	8		our quest_template has no such quest
+skip	60837000	8		our quest_template has no such quest
+skip	60840000	8		our quest_template has no such quest
+skip	60844000	8		our quest_template has no such quest
+skip	60855000	8		our quest_template has no such quest
+skip	60899000	8		our quest_template has no such quest
+skip	60958000	8		our quest_template has no such quest
+skip	61060000	8		our quest_template has no such quest
+skip	61220000	8		our quest_template has no such quest
+skip	61337000	8		our quest_template has no such quest
+skip	61353000	8		our quest_template has no such quest
+skip	61520000	8		our quest_template has no such quest
+skip	61539000	8		our quest_template has no such quest
+skip	61699000	8		our quest_template has no such quest
+skip	62058000	8		our quest_template has no such quest
+skip	62258000	8		our quest_template has no such quest
+skip	62451000	8		our quest_template has no such quest
+skip	62705000	8		our quest_template has no such quest
+skip	62712000	8		our quest_template has no such quest
+skip	62720000	8		our quest_template has no such quest
+skip	62721000	8		our quest_template has no such quest
+skip	62732000	8		our quest_template has no such quest
+skip	62735000	8		our quest_template has no such quest
+skip	62736000	8		our quest_template has no such quest
+skip	62737000	8		our quest_template has no such quest
+skip	62741000	8		our quest_template has no such quest
+skip	62742000	8		our quest_template has no such quest
+skip	62743000	8		our quest_template has no such quest
+skip	62773000	8		our quest_template has no such quest
+skip	62774000	8		our quest_template has no such quest
+skip	62775000	8		our quest_template has no such quest
+skip	62780000	8		our quest_template has no such quest
+skip	62781000	8		our quest_template has no such quest
+skip	62782000	8		our quest_template has no such quest
+skip	62783000	8		our quest_template has no such quest
+skip	62784000	8		our quest_template has no such quest
+skip	65841000	9		our quest_template has no such quest
+skip	65892000	9		our quest_template has no such quest
+skip	65994000	9		our quest_template has no such quest
+skip	66117000	9		our quest_template has no such quest
+skip	66203000	9		our quest_template has no such quest
+skip	66421000	9		our quest_template has no such quest
+skip	66718000	9		our quest_template has no such quest
+skip	66989000	9		our quest_template has no such quest
+skip	67005000	9		our quest_template has no such quest
+skip	67015000	9		our quest_template has no such quest
+skip	67024000	9		our quest_template has no such quest
+skip	67026000	9		our quest_template has no such quest
+skip	67062000	9		our quest_template has no such quest
+skip	69913000	9		our quest_template has no such quest
+skip	69924000	9		our quest_template has no such quest
+skip	69949000	9		our quest_template has no such quest
+skip	70021000	9		our quest_template has no such quest
+skip	70064000	9		our quest_template has no such quest
+skip	70066000	9		our quest_template has no such quest
+skip	70067000	9		our quest_template has no such quest
+skip	70068000	9		our quest_template has no such quest
+skip	70071000	9		our quest_template has no such quest
+skip	70075000	9		our quest_template has no such quest
+skip	70079000	9		our quest_template has no such quest
+skip	70100000	9		our quest_template has no such quest
+skip	70110000	9		our quest_template has no such quest
+skip	70146000	9		our quest_template has no such quest
+skip	70149000	9		our quest_template has no such quest
+skip	70196000	9		our quest_template has no such quest
+skip	70209000	9		our quest_template has no such quest
+skip	70224000	9		our quest_template has no such quest
+skip	70439000	9		our quest_template has no such quest
+skip	70440000	9		our quest_template has no such quest
+skip	70529000	9		our quest_template has no such quest
+skip	70622000	9		our quest_template has no such quest
+skip	70629000	9		our quest_template has no such quest
+skip	70632000	9		our quest_template has no such quest
+skip	70634000	9		our quest_template has no such quest
+skip	70646000	9		our quest_template has no such quest
+skip	70659000	9		our quest_template has no such quest
+skip	70699000	9		our quest_template has no such quest
+skip	70720000	9		our quest_template has no such quest
+skip	70984000	9		our quest_template has no such quest
+skip	71156000	9		our quest_template has no such quest
+skip	71160000	9		our quest_template has no such quest
+skip	71181000	9		our quest_template has no such quest
+skip	71212000	9		our quest_template has no such quest
+skip	77765000	9		our quest_template has no such quest
+skip	78618000	10		our quest_template has no such quest
+skip	79257000	10		our quest_template has no such quest
+skip	79380000	10		our quest_template has no such quest
+skip	79470000	10		our quest_template has no such quest
+skip	79471000	10		our quest_template has no such quest
+skip	79667000	10		our quest_template has no such quest
+skip	79669000	10		our quest_template has no such quest
+skip	79722000	10		our quest_template has no such quest
+skip	80208000	10		our quest_template has no such quest
+skip	80323000	10		our quest_template has no such quest
+skip	80394000	10		our quest_template has no such quest
+skip	80395000	10		our quest_template has no such quest
+skip	80409000	10		our quest_template has no such quest
+skip	80412000	10		our quest_template has no such quest
+skip	80457000	10		our quest_template has no such quest
+skip	81614000	10		our quest_template has no such quest
+skip	81622000	10		our quest_template has no such quest
+skip	81670000	10		our quest_template has no such quest
+skip	81710000	10		our quest_template has no such quest
+skip	81862000	10		our quest_template has no such quest
+skip	81981000	10		our quest_template has no such quest
+skip	82088000	10		our quest_template has no such quest
+skip	82133000	10		our quest_template has no such quest
+skip	82225000	10		our quest_template has no such quest
+skip	82256000	10		our quest_template has no such quest
+skip	82266000	10		our quest_template has no such quest
+skip	82332000	10		our quest_template has no such quest
+skip	82355000	10		our quest_template has no such quest
+skip	82363000	10		our quest_template has no such quest
+skip	82364000	10		our quest_template has no such quest
+skip	82414000	10		our quest_template has no such quest
+skip	82455000	10		our quest_template has no such quest
+skip	82468000	10		our quest_template has no such quest
+skip	82521000	10		our quest_template has no such quest
+skip	82523000	10		our quest_template has no such quest
+skip	82531000	10		our quest_template has no such quest
+skip	82535000	10		our quest_template has no such quest
+skip	82537000	10		our quest_template has no such quest
+skip	82552000	10		our quest_template has no such quest
+skip	82582000	10		our quest_template has no such quest
+skip	83080000	10		our quest_template has no such quest
+skip	83536000	10		our quest_template has no such quest
+skip	83538000	10		our quest_template has no such quest
+skip	84994000	10		our quest_template has no such quest
+skip	84995000	10		our quest_template has no such quest
+skip	85268000	10		our quest_template has no such quest
+skip	85270000	10		our quest_template has no such quest
+skip	85390000	10		our quest_template has no such quest
+skip	85428000	10		our quest_template has no such quest
+skip	85479000	10		our quest_template has no such quest
+skip	85487000	10		our quest_template has no such quest
+skip	85524000	10		our quest_template has no such quest
+skip	85526000	10		our quest_template has no such quest
+skip	85733000	10		our quest_template has no such quest
+skip	85854000	10		our quest_template has no such quest
+skip	85952000	7		our quest_template has no such quest
+skip	86311000	10		our quest_template has no such quest
+skip	86313000	10		our quest_template has no such quest
+skip	86315000	10		our quest_template has no such quest
+skip	86318000	10		our quest_template has no such quest
+skip	86320000	10		our quest_template has no such quest
+skip	86321000	10		our quest_template has no such quest
+skip	86410000	10		our quest_template has no such quest
+skip	86412000	10		our quest_template has no such quest
+skip	86418000	10		our quest_template has no such quest
+skip	87588000	10		our quest_template has no such quest
+skip	87759000	11		our quest_template has no such quest
+skip	88679000	11		our quest_template has no such quest
+skip	88992000	11		our quest_template has no such quest
+skip	89267000	11		our quest_template has no such quest
+skip	89377000	11		our quest_template has no such quest
+skip	90962000	11		our quest_template has no such quest
+skip	91419000	11		our quest_template has no such quest
+skip	91799000	11		our quest_template has no such quest
+skip	91966000	11		our quest_template has no such quest
+skip	92105000	11		our quest_template has no such quest
+skip	92121000	11		our quest_template has no such quest
+skip	92122000	11		our quest_template has no such quest
+skip	92143000	11		our quest_template has no such quest
+skip	92146000	11		our quest_template has no such quest
+skip	92149000	11		our quest_template has no such quest
+skip	92150000	11		our quest_template has no such quest
+skip	92152000	11		our quest_template has no such quest
+skip	92576000	11		our quest_template has no such quest
+skip	92641000	11		our quest_template has no such quest
+skip	93507000	11		our quest_template has no such quest
+skip	93577000	11		our quest_template has no such quest
+skip	93578000	11		our quest_template has no such quest
+skip	93904000	11		our quest_template has no such quest
+skip	93905000	11		our quest_template has no such quest
+skip	94581000	11		our quest_template has no such quest
+skip	94967000	11		our quest_template has no such quest
+skip	95449000	11		our quest_template has no such quest
+skip	95662000	11		our quest_template has no such quest
+skip	95918000	11		our quest_template has no such quest
+skip	95922000	11		our quest_template has no such quest
+skip	96625000	11		our quest_template has no such quest
