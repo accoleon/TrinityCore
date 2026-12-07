@@ -32,7 +32,10 @@ REPO = Path("/home/accoleon/wowmidnight")
 GUID_BASE = 99472000
 GUID_LAST = 99472999
 HOTFIX_BASE = 1516001
-SPARSE_HASH = 4030871717
+sys.path.insert(0, str(REPO / "dev-tools/wowdb2"))
+from wowdb2.db2 import open_table  # noqa: E402
+
+SPARSE_HASH = open_table("ItemSparse").header["table_hash"]
 PROTO_ITEM = 265695
 SPARSE_BUILD = 69497
 DUP_YD = 3.0
