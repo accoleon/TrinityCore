@@ -2,7 +2,7 @@
 -- Zygor accept step talks to them. Positions: Shiri 185472, Scalecommanders 199199 / 199204 and Tukkaraq 200558 are
 -- LoreWalker world.creature rows (phase 0). Scalecommander Emberthal 199135 / 199141, Celormu 199118, Madam Shadow 203968
 -- and the Demonic Gateway 405307 stand at the Zygor turn-in point with z from the navmesh; Madam Shadow is moved about
--- 3 yd off Korgol Crushskull (55402) onto open mesh. Heleth the Wise 197100 and Venderthvan 197201 stand on the upper
+-- 3 yd off Korgol Crushskull (55402) onto the same wooden floor (z 17.07, as the bot-position floor read). Heleth the Wise 197100 and Venderthvan 197201 stand on the upper
 -- layer (z ~1331) of the Zygor points 45.90,25.98 / 45.94,25.97 / 45.83,25.99, whose exact points are off the mesh.
 
 DELETE FROM `creature` WHERE `guid` IN (99483100, 99483101, 99483102, 99483103, 99483104, 99483105, 99483106, 99483107, 99483108, 99483109);
@@ -13,7 +13,7 @@ INSERT INTO `creature` (`guid`, `id`, `map`, `spawnDifficulties`, `PhaseId`, `Ph
 (99483103, 200558, 2444, '0', 0, 0, -1, 0, 0, 6426.2, -2497.87, 13.8, 3.829, 300, 0, 0, 0, 0),
 (99483104, 199135, 2444, '0', 0, 0, -1, 0, 0, 6125.2, -3598.1, 197.34, 0, 300, 0, 0, 0, 0),
 (99483105, 199141, 2444, '0', 0, 0, -1, 0, 0, 6067.5, -3603.1, 199.63, 0, 300, 0, 0, 0, 0),
-(99483106, 203968, 974, '0', 0, 0, -1, 0, 0, -4303.5, 6390.5, 15.65, 5.58, 300, 0, 0, 0, 0),
+(99483106, 203968, 974, '0', 0, 0, -1, 0, 0, -4303.5, 6390.5, 17.07, 5.58, 300, 0, 0, 0, 0),
 (99483107, 199118, 2444, '0', 0, 0, -1, 0, 0, -410, 148.3, 543.9, 0, 300, 0, 0, 0, 0),
 (99483108, 197100, 2444, '0', 0, 0, -1, 0, 0, -2815, 497, 1331.33, 0, 300, 0, 0, 0, 0),
 (99483109, 197201, 2444, '0', 0, 0, -1, 0, 0, -2815, 502, 1331.4, 0, 300, 0, 0, 0, 0);
