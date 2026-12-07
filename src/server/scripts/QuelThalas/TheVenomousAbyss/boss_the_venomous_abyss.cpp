@@ -411,8 +411,19 @@ struct VenomousAbyssBossAI : public BossAI
 
     uint32 BossId() const { return GetBossIdOf(me->GetEntry()); }
 
+    // A gated encounter does not start: the pull is logged and the boss evades.
+    bool IsGated() const { return instance->GetData(DATA_ENCOUNTER_GATED + BossId()) != 0; }
+
     void JustEngagedWith(Unit* who) override
     {
+        if (IsGated())
+        {
+            TC_LOG_INFO("scripts.venomous_abyss", "The Venomous Abyss: {} ({}) pull refused, encounter {} is gated (pulled by {})",
+                me->GetName(), me->GetEntry(), BossId(), who ? who->GetName() : "?");
+            EnterEvadeMode(EvadeReason::SequenceBreak);
+            return;
+        }
+
         BossAI::JustEngagedWith(who);
 
         for (VenomousAbyssBoss const& boss : VenomousAbyssBosses)
@@ -430,6 +441,7 @@ struct VenomousAbyssBossAI : public BossAI
     void EnterEvadeMode(EvadeReason why) override
     {
         BossAI::EnterEvadeMode(why);
+        instance->SetData(DATA_REFRESH_GATE, BossId());
 
         for (VenomousAbyssBoss const& boss : VenomousAbyssBosses)
         {
