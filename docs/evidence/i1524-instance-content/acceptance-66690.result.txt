@@ -1,0 +1,6 @@
+PASS  1  db  0 == 0  SELECT COUNT(*) FROM bot_stopped b JOIN characters c ON c.gu
+PASS  2  db  1 >= 1  SELECT COUNT(*) FROM bot_problematic_quests WHERE quest_id =
+PASS  3  db  0 == 0  SELECT COUNT(*) FROM bot_problematic_quests WHERE quest_id =
+PASS  4  db  1 == 1  SELECT COUNT(*) FROM character_bot_route r JOIN characters c
+PASS  5  log  0 == 0  Balakpal.*(no_drop_source|no_route)
+check: 5 passed, 0 failed

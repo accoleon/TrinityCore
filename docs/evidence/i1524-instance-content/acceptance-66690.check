@@ -1,0 +1,5 @@
+db "SELECT COUNT(*) FROM bot_stopped b JOIN characters c ON c.guid = b.guid WHERE c.name = 'Balakpal'" == 0
+db "SELECT COUNT(*) FROM bot_problematic_quests WHERE quest_id = 66690 AND reason = 'instance_content'" >= 1
+db "SELECT COUNT(*) FROM bot_problematic_quests WHERE quest_id = 66690 AND reason = 'no_drop_source'" == 0
+db "SELECT COUNT(*) FROM character_bot_route r JOIN characters c ON c.guid = r.guid WHERE c.name = 'Balakpal' AND r.step_order > 416" == 1
+log Bots.log "Balakpal.*(no_drop_source|no_route)" == 0
