@@ -2538,6 +2538,13 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
             AdvancePastQuest(bot, state, step.QuestId, "given_up");
             return;
         }
+        if (!state.GivenUpQuests.count(step.QuestId))
+            if (uint32 const instanceMap = RowInstanceMap(bot, state.Route, state.Step))
+            {
+                GiveUpInstanceContent(bot, state, step.QuestId, instanceMap, "row_target");
+                AdvancePastQuest(bot, state, step.QuestId, "given_up");
+                return;
+            }
     }
     else if (IsInstanceContentSubRow(state))
     {
@@ -4668,13 +4675,9 @@ uint32 BotQuestMgr::QuestInstanceRowMap(Player const* bot, BotGuideRoute const* 
     if (!route || !questId || !IsGroupInstanceQuest(sObjectMgr->GetQuestTemplate(questId)))
         return 0;
     for (uint32 i = 0; i < route->Steps.size(); ++i)
-    {
-        if (route->Steps[i].QuestId != questId)
-            continue;
-        uint32 const stepMap = StepTargetMap(route, i);
-        if (stepMap != BotGuideRoute::MAP_UNKNOWN && InstanceOutOfReach(bot, stepMap))
-            return stepMap;
-    }
+        if (route->Steps[i].QuestId == questId)
+            if (uint32 const instanceMap = RowInstanceMap(bot, route, i))
+                return instanceMap;
     return 0;
 }
 
@@ -4717,6 +4720,52 @@ bool BotQuestMgr::IsInstanceContentSubRow(State const& state) const
     return false;
 }
 
+uint32 BotQuestMgr::RowTargetInstanceMap(Player const* bot, BotGuideStep const& step)
+{
+    std::vector<uint32> entries = step.NpcEntries();
+    auto const addItemSources = [&entries](uint32 itemId)
+    {
+        for (uint32 entry : GetItemSourceCreatures(itemId))
+            entries.push_back(entry);
+    };
+    if (step.ItemId)
+        addItemSources(step.ItemId);
+    if (step.QuestId && step.ObjectiveIndex >= 1)
+        if (QuestObjective const* objective = GetGuideQuestObjective(sObjectMgr->GetQuestTemplate(step.QuestId), step.ObjectiveIndex))
+        {
+            if (objective->Type == QUEST_OBJECTIVE_MONSTER)
+                entries.push_back(uint32(objective->ObjectID));
+            else if (objective->Type == QUEST_OBJECTIVE_ITEM)
+                addItemSources(uint32(objective->ObjectID));
+        }
+
+    uint32 instanceMap = 0;
+    for (uint32 entry : entries)
+        for (BotCreatureSpawnPoint const& spawn : GetCreatureSpawnPoints(entry))
+        {
+            if (!InstanceOutOfReach(bot, spawn.Map))
+                return 0;
+            if (!instanceMap)
+                instanceMap = spawn.Map;
+        }
+    return instanceMap;
+}
+
+uint32 BotQuestMgr::RowInstanceMap(Player const* bot, BotGuideRoute const* route, uint32 index)
+{
+    if (!route || index >= route->Steps.size())
+        return 0;
+    BotGuideStep const& step = route->Steps[index];
+    uint32 const questId = step.QuestId;
+    if (!questId || bot->GetQuestStatus(questId) == QUEST_STATUS_COMPLETE || bot->IsQuestRewarded(questId)
+        || !IsGroupInstanceQuest(sObjectMgr->GetQuestTemplate(questId)))
+        return 0;
+    uint32 const stepMap = StepTargetMap(route, index);
+    if (stepMap != BotGuideRoute::MAP_UNKNOWN && InstanceOutOfReach(bot, stepMap))
+        return stepMap;
+    return RowTargetInstanceMap(bot, step);
+}
+
 uint32 BotQuestMgr::SkipInstanceContentRows(Player* bot, State& state)
 {
     uint32 passed = 0;
@@ -4724,13 +4773,21 @@ uint32 BotQuestMgr::SkipInstanceContentRows(Player* bot, State& state)
     {
         uint32 const stepMap = StepTargetMap(state.Route, state.Step);
         uint32 const questId = state.Route->Steps[state.Step].QuestId;
-        if (!questId || stepMap == BotGuideRoute::MAP_UNKNOWN || OnStepMap(bot, stepMap))
+        if (!questId)
             break;
-        if (!state.GivenUpQuests.count(questId))
+        bool const offMap = stepMap != BotGuideRoute::MAP_UNKNOWN && !OnStepMap(bot, stepMap);
+        if (auto const itr = state.GivenUpQuests.find(questId); itr != state.GivenUpQuests.end())
         {
-            if (!InstanceOutOfReach(bot, stepMap) || !IsGroupInstanceQuest(sObjectMgr->GetQuestTemplate(questId)))
+            // An on-map row of a quest given up for another reason keeps the step driver's own skip.
+            if (!offMap && itr->second.Reason != PROBLEM_INSTANCE_CONTENT)
                 break;
-            GiveUpInstanceContent(bot, state, questId, stepMap, "route_travel");
+        }
+        else
+        {
+            uint32 const instanceMap = RowInstanceMap(bot, state.Route, state.Step);
+            if (!instanceMap)
+                break;
+            GiveUpInstanceContent(bot, state, questId, instanceMap, instanceMap == stepMap ? "route_travel" : "row_target");
         }
         uint32 const before = state.Step;
         AdvancePastQuest(bot, state, questId, "given_up");

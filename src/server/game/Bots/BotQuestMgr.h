@@ -1345,15 +1345,23 @@ private:
     static bool InstanceOutOfReach(Player const* bot, uint32 mapId);
     /// \a quest is a dungeon or raid quest by its `QuestInfo` (Dungeon, Heroic, Raid and its sizes).
     static bool IsGroupInstanceQuest(Quest const* quest);
-    /// The map of a row of \a questId in \a route that lies in a dungeon or raid `InstanceOutOfReach` for \a bot,
-    /// when \a questId is a dungeon or raid quest (`IsGroupInstanceQuest`); 0 otherwise.
+    /// The dungeon or raid map holding every spawn of the creatures \a step targets - its named creatures, its
+    /// objective's creature, the loot-source creatures of its item or its objective's item - when each of those maps
+    /// is `InstanceOutOfReach` for \a bot; 0 otherwise (no spawned target, or a spawn on any other map).
+    static uint32 RowTargetInstanceMap(Player const* bot, BotGuideStep const& step);
+    /// The instance row \a index of \a route needs: a dungeon or raid quest (`IsGroupInstanceQuest`) the bot does not
+    /// hold complete or rewarded, whose row lies on a map `InstanceOutOfReach` or whose targets do
+    /// (`RowTargetInstanceMap`); 0 otherwise.
+    static uint32 RowInstanceMap(Player const* bot, BotGuideRoute const* route, uint32 index);
+    /// The instance map of a row of \a questId in \a route (`RowInstanceMap`) when \a questId is a dungeon or raid
+    /// quest (`IsGroupInstanceQuest`); 0 otherwise.
     static uint32 QuestInstanceRowMap(Player const* bot, BotGuideRoute const* route, uint32 questId);
     /// Give \a questId up for this route pass as instance content on \a mapId: one ledger row
     /// (`instance_content`), one `Guide.quest.given_up` event naming \a at, and the quest joins
     /// `State::GivenUpQuests`, so every later row of it is skipped. Does not move the cursor.
     void GiveUpInstanceContent(Player* bot, State& state, uint32 questId, uint32 mapId, char const* at);
-    /// Before a trip to the cursor's off-map row is armed: a row of a quest this pass gave up on is passed, and a
-    /// row of a dungeon or raid quest (`IsGroupInstanceQuest`) on a map `InstanceOutOfReach` gives its quest up
+    /// Before a trip to the cursor's row is armed: an off-map row of a quest this pass gave up on, or any row of a
+    /// quest given up as instance content, is passed, and a row `RowInstanceMap` answers gives its quest up
     /// (`GiveUpInstanceContent`) and is passed. @return the rows passed.
     uint32 SkipInstanceContentRows(Player* bot, State& state);
     /// The cursor's row names no quest and shares its guide step (`Order`) with a row of a quest this pass gave up
