@@ -160,18 +160,11 @@ namespace
     constexpr uint32 BOT_GRAVEYARD_REVIVE_AFTER_DEATHS = 1;
     constexpr float BOT_GRAVEYARD_REVIVE_MIN_YARDS = 40.0f;
 
-    // An open-world corpse stays dead while a live hostile around it is still in combat or walking home (the camp
-    // that killed the bot has not reset): a player's corpse run takes that long, and a revive before it stands up
-    // among the attackers. The hold ends at BOT_REVIVE_RESET_WAIT_MS whatever the camp does.
-    constexpr uint32 BOT_REVIVE_RESET_WAIT_MS = 30000;
     // A revive point in the open world stands this far outside every hostile creature's aggro radius
-    // (`Creature::GetAttackDistance`). When no point within the offset's reach is clear the search reaches out to
-    // BOT_REVIVE_FAR_SHARES times the offset; when none is clear there either the corpse searches again every
-    // BOT_REVIVE_SEARCH_EVERY_MS and revives in place only after BOT_REVIVE_MAX_WAIT_MS dead.
+    // (`Creature::GetAttackDistance`, at most BOT_REVIVE_MAX_AGGRO_YD); when no point within the offset is clear the
+    // search reaches out to two and three times the offset.
     constexpr float BOT_REVIVE_AGGRO_MARGIN_YD = 5.0f;
     constexpr float BOT_REVIVE_MAX_AGGRO_YD = 45.0f;
-    constexpr uint32 BOT_REVIVE_SEARCH_EVERY_MS = 2000;
-    constexpr uint32 BOT_REVIVE_MAX_WAIT_MS = 60000;
 
     // The server-wide dungeon death rule
     // (`Death.DungeonReviveAtEntrance`), with the reference's own *timing*
@@ -2520,11 +2513,8 @@ void BotAI::WriteRevived(char const* how, float offsetYd, uint32 now)
         .Str("how", how).UInt("dead_ms", _evDeadSinceMs ? now - _evDeadSinceMs : 0)
         .Real("offset_yd", offsetYd).Int("step", ctx.Step).UInt("deaths_at_step", ctx.DeathsAtStep)
         .UInt("offset_tried", _evOffsetTried).UInt("offset_not_clear", _evOffsetNotClear)
-        .UInt("offset_no_floor", _evOffsetNoFloor).UInt("offset_no_walk", _evOffsetNoWalk)
-        .UInt("held_ms", _evReviveHeldMs).Str("held_for", _evReviveHeldFor).Emit();
+        .UInt("offset_no_floor", _evOffsetNoFloor).UInt("offset_no_walk", _evOffsetNoWalk).Emit();
     _evOffsetTried = _evOffsetNotClear = _evOffsetNoFloor = _evOffsetNoWalk = 0;
-    _evReviveHeldMs = 0;
-    _evReviveHeldFor = "";
     _evWasDead = false;
     _evKill = EvKill();
     _evSpiritKill = EvKill();
@@ -9066,7 +9056,8 @@ static bool ReviveAwayFromCamp(Player* me, float offset, float& outX, float& out
     // level (searched down from just above the corpse, with the vmaps, so a cave revive stays on the cave
     // floor - from MAX_HEIGHT the search found the terrain above the cave), the bot walks to it from the corpse
     // (a pathed, complete walk no longer than 2.5x the radius) and it stands further from every live hostile
-    // (within the offset's reach) than the corpse by at least half the radius. No candidate keeps the corpse's own spot.
+    // (within the offset's reach) than the corpse by at least half the radius - in the open world, outside every
+    // hostile creature's aggro radius instead. No candidate keeps the corpse's own spot.
     static constexpr float BEARINGS_DEG[] = { 0.0f, 30.0f, -30.0f, 60.0f, -60.0f, 90.0f, -90.0f, 120.0f, -120.0f,
         150.0f, -150.0f, 180.0f };
     static constexpr float RADIUS_SHARES[] = { 1.0f, 0.66f, 0.4f, 2.0f, 3.0f };
@@ -9162,28 +9153,6 @@ static bool ReviveAwayFromCamp(Player* me, float offset, float& outX, float& out
     outY = y;
     outZ = z;
     return true;
-}
-
-/// Whether a live hostile within `radius` yards of the corpse is still fighting or walking home after an evade:
-/// the camp that killed the bot has not reset yet.
-static bool CampNotReset(Player* me, float radius)
-{
-    struct EngagedCheck
-    {
-        Player* Bot;
-
-        bool operator()(Unit* unit) const
-        {
-            Creature* const creature = unit ? unit->ToCreature() : nullptr;
-            return creature && creature->IsAlive() && Bot->IsValidAttackTarget(creature)
-                && (creature->IsEngaged() || creature->IsInEvadeMode());
-        }
-    } check{ me };
-
-    Unit* found = nullptr;
-    Trinity::UnitSearcher searcher(me->GetPhaseShift(), found, check);
-    Cell::VisitAllObjects(me->GetPositionX(), me->GetPositionY(), me->GetMap(), searcher, radius);
-    return found != nullptr;
 }
 
 /// Release jitter ("instant release was a robot tell") - and
@@ -9455,7 +9424,6 @@ bool BotAI::HandleCorpseRecovery(uint32 /*diff*/)
     if (me->IsAlive() && !me->HasPlayerFlag(PLAYER_FLAGS_GHOST))
     {
         _corpseRecoveryStartMs = 0;
-        _reviveSearchNextMs = 0;
         ResetDungeonDeath();
         return false;
     }
@@ -9514,25 +9482,6 @@ bool BotAI::HandleCorpseRecovery(uint32 /*diff*/)
     if (now - _corpseRecoveryStartMs < BOT_CORPSE_RECOVERY_DELAY_MS)
         return true;
 
-    float const reviveOffset = std::max(0.0f,
-        sConfigMgr->GetFloatDefault("Bot.Dungeon.WipeReviveOffsetYards", BOT_WIPE_REVIVE_OFFSET_YARDS));
-
-    // In the open world the corpse holds while the camp around it has not reset, and between two revive-point
-    // searches that found no clear point.
-    bool const openWorld = !me->GetMap()->Instanceable();
-    uint32 const deadMs = now - _corpseRecoveryStartMs;
-    if (openWorld)
-    {
-        if (_reviveSearchNextMs && int32(now - _reviveSearchNextMs) < 0)
-            return true;
-        if (deadMs < BOT_REVIVE_RESET_WAIT_MS && CampNotReset(me, reviveOffset + BOT_WIPE_REVIVE_THREAT_YARDS))
-        {
-            _evReviveHeldFor = "camp_not_reset";
-            _reviveSearchNextMs = now + 1000;
-            return true;
-        }
-    }
-
     // Come back at full health, clear the corpse and the ghost flag, drop
     // combat and reset movement so the next behaviour tick starts clean.
     // *where* it comes back is part of that - a revive
@@ -9571,8 +9520,6 @@ bool BotAI::HandleCorpseRecovery(uint32 /*diff*/)
             me->GetMotionMaster()->Clear();
 
             _corpseRecoveryStartMs = 0;
-            _reviveSearchNextMs = 0;
-            _evReviveHeldMs = deadMs - BOT_CORPSE_RECOVERY_DELAY_MS;
             sBotLootMgr->RepairEquipment(me);
             sBotQuestMgr->OnBotResurrected(me);
             WriteRevived("graveyard", graveyardYd, now);
@@ -9581,6 +9528,8 @@ bool BotAI::HandleCorpseRecovery(uint32 /*diff*/)
         }
     }
 
+    float const reviveOffset = std::max(0.0f,
+        sConfigMgr->GetFloatDefault("Bot.Dungeon.WipeReviveOffsetYards", BOT_WIPE_REVIVE_OFFSET_YARDS));
     ReviveSearch search;
     bool const moved = reviveOffset > 0.0f && ReviveAwayFromCamp(me, reviveOffset, reviveX, reviveY, reviveZ, search);
     if (!moved)
@@ -9589,14 +9538,6 @@ bool BotAI::HandleCorpseRecovery(uint32 /*diff*/)
         _evOffsetNotClear = search.NotClear;
         _evOffsetNoFloor = search.NoFloor;
         _evOffsetNoWalk = search.NoWalk;
-        // A hostile stands near the corpse and no point around it is clear: an open-world corpse searches again
-        // later rather than standing up in reach of the camp, up to BOT_REVIVE_MAX_WAIT_MS dead.
-        if (openWorld && search.Tried && deadMs < BOT_REVIVE_MAX_WAIT_MS)
-        {
-            _evReviveHeldFor = "no_clear_point";
-            _reviveSearchNextMs = now + BOT_REVIVE_SEARCH_EVERY_MS;
-            return true;
-        }
     }
 
     me->ResurrectPlayer(1.0f);
@@ -9609,8 +9550,6 @@ bool BotAI::HandleCorpseRecovery(uint32 /*diff*/)
     // that is where it fell, and with it, the point the near teleport lands on
     // (`BotMgr::AcknowledgeTeleport`, the same tick).
     _corpseRecoveryStartMs = 0;
-    _reviveSearchNextMs = 0;
-    _evReviveHeldMs = deadMs - BOT_CORPSE_RECOVERY_DELAY_MS;
     sBotLootMgr->RepairEquipment(me);
     sBotQuestMgr->OnBotResurrected(me);
     WriteRevived(moved ? "offset" : "in_place", moved ? std::hypot(reviveX - corpseX, reviveY - corpseY) : 0.0f, now);
