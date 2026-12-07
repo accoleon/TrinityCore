@@ -21,6 +21,7 @@
 #include "AuthenticationPackets.h"
 #include "Bag.h"
 #include "BotHealPredict.h"
+#include "BotMgr.h"
 #include "BattlePetMgr.h"
 #include "BattlegroundMgr.h"
 #include "BattlenetPackets.h"
@@ -225,8 +226,9 @@ std::string WorldSession::GetPlayerInfo() const
 /// Send a packet to the client
 void WorldSession::SendPacket(WorldPacket const* packet, bool forced /*= false*/)
 {
-    // Socket-less bot sessions have no client to receive packets; drop them.
-    if (_isBotSession)
+    // Socket-less bot sessions have no client to receive packets; drop them. A self-bot's session
+    // (a client's character the bot AI drives) keeps its socket and its packets.
+    if (_isBotSession && !m_Socket[CONNECTION_TYPE_REALM])
         return;
 
     if (!opcodeTable.IsValid(static_cast<OpcodeServer>(packet->GetOpcode())))
@@ -555,6 +557,13 @@ bool WorldSession::Update(uint32 diff, PacketFilter& updater)
 
         if (!m_Socket[CONNECTION_TYPE_REALM])
         {
+            // A self-bot whose client went away is a client's session again, and is logged out as one.
+            if (_isBotSession && _player && sBotMgr->IsSelfBot(_player->GetGUID()))
+            {
+                std::string error;
+                sBotMgr->DisableSelfBot(_player, "disconnect", error);
+            }
+
             // Socket-less bot sessions survive the update loop until a logout
             // is requested. If the character finished loading since the logout
             // request (or is loading right now), save it before the session is
@@ -578,6 +587,13 @@ void WorldSession::LogoutPlayer(bool save)
 
     m_playerLogout = true;
     m_playerSave = save;
+
+    // A self-bot's client logging out takes its character back first.
+    if (_player && _isBotSession && sBotMgr->IsSelfBot(_player->GetGUID()))
+    {
+        std::string error;
+        sBotMgr->DisableSelfBot(_player, "logout", error);
+    }
 
     if (_player)
     {

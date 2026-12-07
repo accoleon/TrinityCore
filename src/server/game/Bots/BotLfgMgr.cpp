@@ -1572,7 +1572,7 @@ void BotLfgMgr::CheckHumanDungeonRuns()
     for (SessionMap::const_iterator it = sWorld->GetAllSessions().begin(); it != sWorld->GetAllSessions().end(); ++it)
     {
         WorldSession* session = it->second;
-        if (!session || session->IsBotSession())
+        if (!session || sBotMgr->IsSocketlessBotSession(session))
             continue;
 
         Player* human = session->GetPlayer();
@@ -3136,7 +3136,7 @@ void BotLfgMgr::UpdateHumanQueues()
     for (SessionMap::const_iterator it = sessions.begin(); it != sessions.end(); ++it)
     {
         WorldSession* session = it->second;
-        if (!session || session->IsBotSession())
+        if (!session || sBotMgr->IsSocketlessBotSession(session))
             continue;
 
         Player* human = session->GetPlayer();
@@ -3400,7 +3400,7 @@ void BotLfgMgr::ReleaseUnheldQueueEntries()
     for (SessionMap::const_iterator it = sWorld->GetAllSessions().begin(); it != sWorld->GetAllSessions().end(); ++it)
     {
         WorldSession* session = it->second;
-        if (!session || session->IsBotSession())
+        if (!session || sBotMgr->IsSocketlessBotSession(session))
             continue;
 
         Player* human = session->GetPlayer();
@@ -5023,7 +5023,7 @@ std::vector<BotLfgFillPlan> BotLfgMgr::GetHumanPlans()
     for (SessionMap::const_iterator it = sWorld->GetAllSessions().begin(); it != sWorld->GetAllSessions().end(); ++it)
     {
         WorldSession* session = it->second;
-        if (!session || session->IsBotSession())
+        if (!session || sBotMgr->IsSocketlessBotSession(session))
             continue;
 
         Player* human = session->GetPlayer();

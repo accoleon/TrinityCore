@@ -385,6 +385,18 @@ void BotMgr::Update(uint32 diff)
         if (!player)
             continue;
 
+        // A self-bot has its client: it acknowledges its own teleports, reports its own area triggers,
+        // ends its own movies and taxi legs, and its AI was attached by `EnableSelfBot`. The answers a
+        // client gives through a dialog nobody clicks are still given for it.
+        if (IsSelfBot(entry.first))
+        {
+            AcceptResurrectRequest(player, session);
+            LandFromFall(player);
+            LandFromStoppedLeap(player);
+            AnswerPlayerChoice(player, session);
+            continue;
+        }
+
         // Finish a teleport a client would have acknowledged. Player::TeleportTo
         // only records a near destination and waits for the client's
         // CMSG_MOVE_TELEPORT_ACK, which is what actually moves the player; a
@@ -1800,6 +1812,9 @@ std::vector<BotInfo> BotMgr::GetBotInfos() const
     for (auto const& entry : _botSessions)
     {
         WorldSession* session = entry.second;
+        // A self-bot is a client's character: never a pool bot, a fill candidate or a roster entry.
+        if (IsSelfBot(entry.first))
+            continue;
         BotInfo info;
         info.Guid = entry.first;
         info.GameAccountId = session->GetAccountId();
@@ -2362,6 +2377,18 @@ void BotMgr::LogoutBot(ObjectGuid guid, char const* reason, char const* by, bool
     if (itr == _botSessions.end())
         return;
 
+    // A self-bot's session belongs to its client: the framework hands the character back instead of
+    // logging the client out.
+    if (IsSelfBot(guid))
+    {
+        if (Player* player = itr->second->GetPlayer())
+        {
+            std::string error;
+            DisableSelfBot(player, by, error);
+        }
+        return;
+    }
+
     WorldSession* session = itr->second;
     {
         BotEvent ev("Pool", "logout", "logout");
@@ -2383,16 +2410,7 @@ void BotMgr::LogoutBot(ObjectGuid guid, char const* reason, char const* by, bool
     // Every manager's per-bot state goes through BOT_TEARDOWN, in order. Each entry is counted
     // before and after its stop: `left` is what a relog would find (0 when the teardown is complete), `kept`
     // the state the manager keeps across a logout on purpose.
-    BotTeardownContext const ctx{ guid, session->GetPlayer(), std::string_view(reason) == "shutdown" };
-    for (BotTeardownEntry const& entry : BOT_TEARDOWN)
-    {
-        std::size_t keptBefore = 0;
-        std::size_t const before = entry.Count(guid, keptBefore);
-        entry.Stop(ctx);
-        std::size_t kept = 0;
-        std::size_t const left = entry.Count(guid, kept);
-        BotEvent("Pool", "teardown", entry.Manager).Guid(guid).UInt("before", before).UInt("left", left).UInt("kept", kept).Emit();
-    }
+    RunTeardown(guid, session->GetPlayer(), reason, true);
 
     if (session->GetPlayer())
         session->LogoutPlayer(save);
@@ -2402,6 +2420,138 @@ void BotMgr::LogoutBot(ObjectGuid guid, char const* reason, char const* by, bool
     // World::m_sessions. Instead mark it for removal; World::UpdateSessions()
     // erases and deletes it on its next pass.
     session->RequestBotLogout();
+}
+
+void BotMgr::RunTeardown(ObjectGuid guid, Player* player, std::string_view reason, bool withPool)
+{
+    BotTeardownContext const ctx{ guid, player, reason == "shutdown" };
+    for (BotTeardownEntry const& entry : BOT_TEARDOWN)
+    {
+        if (!withPool && std::string_view(entry.Manager) == "Pool")
+            continue;
+        std::size_t keptBefore = 0;
+        std::size_t const before = entry.Count(guid, keptBefore);
+        entry.Stop(ctx);
+        std::size_t kept = 0;
+        std::size_t const left = entry.Count(guid, kept);
+        BotEvent("Pool", "teardown", entry.Manager).Guid(guid).UInt("before", before).UInt("left", left).UInt("kept", kept).Emit();
+    }
+}
+
+bool BotMgr::IsSelfBot(ObjectGuid guid) const
+{
+    std::lock_guard<std::mutex> lock(_selfBotMutex);
+    return _selfBots.contains(guid);
+}
+
+bool BotMgr::IsSelfBotSession(WorldSession const* session) const
+{
+    if (!session || !session->IsBotSession())
+        return false;
+    std::lock_guard<std::mutex> lock(_selfBotMutex);
+    for (auto const& [guid, selfSession] : _selfBots)
+        if (selfSession == session)
+            return true;
+    return false;
+}
+
+bool BotMgr::IsSocketlessBotSession(WorldSession const* session) const
+{
+    return session && session->IsBotSession() && !IsSelfBotSession(session);
+}
+
+bool BotMgr::EnableSelfBot(Player* player, std::string& error)
+{
+    WorldSession* const session = player ? player->GetSession() : nullptr;
+    if (!session || !player->IsInWorld())
+    {
+        error = "The character is not in the world.";
+        return false;
+    }
+    ObjectGuid const guid = player->GetGUID();
+    if (IsSelfBot(guid))
+    {
+        error = Trinity::StringFormat("'{}' is already a self-bot.", player->GetName());
+        return false;
+    }
+    if (session->IsBotSession() || _botSessions.contains(guid))
+    {
+        error = Trinity::StringFormat("'{}' is a framework bot, not a client's character.", player->GetName());
+        return false;
+    }
+    if (player->GetAI() || player->IsCharmed() || player->GetCharmedGUID() != ObjectGuid::Empty
+        || player->GetUnitBeingMoved() != player)
+    {
+        error = Trinity::StringFormat("'{}' is charmed or controls another unit.", player->GetName());
+        return false;
+    }
+
+    {
+        std::lock_guard<std::mutex> lock(_selfBotMutex);
+        _selfBots[guid] = session;
+    }
+    session->SetBotSession(true);
+    _botSessions[guid] = session;
+    {
+        std::lock_guard<std::recursive_mutex> tablesLock(_tablesMutex);
+        // The client's character keeps its bags and plays no goal of its own: outside an instance it waits
+        // in the finder, inside one it is a party member of the run.
+        _botGoals[guid] = BotGoal::None;
+        _bagsEnsured.insert(guid);
+    }
+    sBotRotationMgr->LoadBotRotation(guid);
+
+    // The server owns the character's movement from here: the client stops sending its own and renders
+    // the server's splines (`Player::SetClientControl` keeps it off while the self-bot lasts).
+    player->StopMoving();
+    player->SetClientControl(player, false);
+    player->SetPlayerAI(new BotAI(player));
+
+    BotEvent("Pool", "login", "attached").Bot(player).By("gm").Str("reason", "self_bot").Emit();
+    TC_LOG_INFO("bots", "Bot '{}' self_bot on: the bot AI drives the client's character (spec {}, level {})",
+        player->GetName(), uint32(player->GetPrimarySpecialization()), uint32(player->GetLevel()));
+    return true;
+}
+
+bool BotMgr::DisableSelfBot(Player* player, char const* by, std::string& error)
+{
+    if (!player || !IsSelfBot(player->GetGUID()))
+    {
+        error = "The character is not a self-bot.";
+        return false;
+    }
+    ObjectGuid const guid = player->GetGUID();
+    WorldSession* const session = player->GetSession();
+
+    player->AttackStop();
+    player->GetMotionMaster()->Clear();
+    player->GetMotionMaster()->MoveIdle();
+    player->StopMoving();
+
+    RunTeardown(guid, player, "self_bot_off", false);
+    _botSessions.erase(guid);
+    {
+        std::lock_guard<std::mutex> lock(_selfBotMutex);
+        _selfBots.erase(guid);
+    }
+
+    // The BotAI is the only AI a self-bot's player holds (`EnableSelfBot` refuses a charmed one).
+    // `SetPlayerAI(nullptr)` makes the current AI empty, and the two pops then drop that empty entry
+    // and the BotAI from the stack (`RefreshAI` is not reachable from here).
+    if (dynamic_cast<BotAI*>(player->GetAI()))
+    {
+        player->SetPlayerAI(nullptr);
+        player->PopAI();
+        player->PopAI();
+    }
+    if (session)
+        session->SetBotSession(false);
+    if (player->IsInWorld())
+        player->SetClientControl(player, true);
+
+    BotEvent("Pool", "logout", "logout").Bot(player).By(by).Str("reason", "self_bot_off").Emit();
+    TC_LOG_INFO("bots", "Bot '{}' self_bot off ({}): the client has its character back", player->GetName(), by);
+    return true;
 }
 
 bool BotMgr::LoginBotByName(std::string const& name, std::string& error)
