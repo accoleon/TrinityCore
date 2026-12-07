@@ -40,6 +40,7 @@
 #include "ItemBonusMgr.h"
 #include "ObjectMgr.h"
 #include "WeeklyRewards.h"
+#include "XalatathBargain.h"
 #include "Log.h"
 #include "Player.h"
 #include "TemporarySummon.h"
@@ -84,6 +85,7 @@ public:
             { "pulsar", HandleMythicPlusPulsarCommand, rbac::RBAC_PERM_COMMAND_MYTHICPLUS, Console::Yes },
             { "discard", HandleMythicPlusDiscardCommand, rbac::RBAC_PERM_COMMAND_MYTHICPLUS, Console::Yes },
             { "discardatcompletion", HandleMythicPlusDiscardAtCompletionCommand, rbac::RBAC_PERM_COMMAND_MYTHICPLUS, Console::Yes },
+            { "bargain", HandleMythicPlusBargainCommand, rbac::RBAC_PERM_COMMAND_MYTHICPLUS, Console::Yes },
             { "score", HandleMythicPlusScoreCommand, rbac::RBAC_PERM_COMMAND_MYTHICPLUS, Console::Yes },
             { "lootlevels", HandleMythicPlusLootLevelsCommand, rbac::RBAC_PERM_COMMAND_MYTHICPLUS, Console::Yes },
             { "loot", HandleMythicPlusLootCommand, rbac::RBAC_PERM_COMMAND_MYTHICPLUS, Console::Yes },
@@ -212,6 +214,55 @@ public:
         InstanceMap* map = player->GetMap()->ToInstanceMap();
         handler->SendSysMessage(Trinity::StringFormat("Mythic+ instance {} map {} difficulty {}: {}, {}", map->GetInstanceId(), map->GetId(),
             uint32(map->GetDifficultyID()), run->GetDebugInfo(), DescribeForces(map)));
+        if (XalatathBargain const* bargain = run->GetBargain())
+            handler->SendSysMessage(Trinity::StringFormat("Mythic+ {}", bargain->GetDebugInfo()));
+        return true;
+    }
+
+    // .mythicplus bargain <ascendant|voidbound|devour> <now|succeed|fail> [player]: GM staging of the run's Xal'atath's Bargain.
+    // now: Xal'atath casts the bargain at once. succeed: the running bargain is answered through the mechanic's own path (an orb's
+    // cast is interrupted and another orb's Unstable Power dispelled, the emissary is killed, a rift is dispelled and another healed
+    // through). fail: Xal'atath casts when nothing runs; the bargain is left to run out.
+    static bool HandleMythicPlusBargainCommand(ChatHandler* handler, std::string_view name, std::string_view action, Optional<PlayerIdentifier> target)
+    {
+        Player* player = ResolvePlayer(handler, target);
+        if (!player)
+            return false;
+
+        ChallengeModeRun* run = ResolveRun(handler, player);
+        if (!run)
+            return false;
+
+        XalatathBargain* bargain = run->GetBargain();
+        if (!bargain || !StringEqualI(name, bargain->GetName()) || run->GetState() != ChallengeModeRunState::Running)
+        {
+            handler->SendSysMessage(Trinity::StringFormat("The running keystone carries no Xal'atath's Bargain: {} ({}).", name,
+                bargain ? Trinity::StringFormat("its bargain is {}", bargain->GetName()) : std::string("no bargain, or the timer has not started")));
+            handler->SetSentErrorMessage(true);
+            return false;
+        }
+
+        std::string result;
+        if (action == "now")
+            result = bargain->Trigger(player, "GM staging") ? "Xal'atath casts" : "no player to cast near";
+        else if (action == "succeed")
+            result = bargain->Stage(player, true);
+        else if (action == "fail")
+        {
+            if (!bargain->HasActive())
+                result = bargain->Trigger(player, "GM staging, left to fail") ? "Xal'atath casts, left to run out" : "no player to cast near";
+            else
+                result = bargain->Stage(player, false);
+        }
+        else
+        {
+            handler->SendSysMessage("Usage: .mythicplus bargain <ascendant|voidbound|devour> <now|succeed|fail> [player]");
+            handler->SetSentErrorMessage(true);
+            return false;
+        }
+
+        TC_LOG_INFO("server.mythicplus", "Mythic+: GM bargain {} {} for {}: {}", bargain->GetName(), action, player->GetName(), result);
+        handler->SendSysMessage(Trinity::StringFormat("Mythic+ bargain {} {}: {}", bargain->GetName(), action, result));
         return true;
     }
 
