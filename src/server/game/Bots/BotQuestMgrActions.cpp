@@ -8139,6 +8139,7 @@ BotQuestMgr::BuyResult BotQuestMgr::BuyCore(Player* bot, State& state, BotGuideS
 
     // Want: the objective's amount (the row's 1-based ObjectiveIndex, as everywhere else) less what the bot holds.
     int64 required = 1;
+    QuestObjective const* boundObjective = nullptr;
     if (Quest const* quest = sObjectMgr->GetQuestTemplate(questId))
     {
         auto const& objectives = quest->GetObjectives();
@@ -8158,9 +8159,15 @@ BotQuestMgr::BuyResult BotQuestMgr::BuyCore(Player* bot, State& state, BotGuideS
                     break;
                 }
         if (found)
+        {
             required = found->Amount;
+            // A quest-bound item is never stored: the objective counter is what the purchase fills.
+            if (found->Flags2 & QUEST_OBJECTIVE_FLAG_2_QUEST_BOUND_ITEM)
+                boundObjective = found;
+        }
     }
-    int64 const want = required - int64(bot->GetItemCount(itemId));
+    int64 const held = boundObjective ? int64(bot->GetQuestObjectiveData(*boundObjective)) : int64(bot->GetItemCount(itemId));
+    int64 const want = required - held;
     if (want <= 0)
     {
         DiagStep(bot, state, "buy step: the bot already holds the item");
@@ -8250,19 +8257,32 @@ BotQuestMgr::BuyResult BotQuestMgr::BuyCore(Player* bot, State& state, BotGuideS
 
     uint64 const moneyBefore = bot->GetMoney();
     uint32 bought = 0;
+    std::string refusal;
     for (uint32 i = 0; i < chunks; ++i)
     {
-        // The return value is "limited stock" (maxcount != 0), not success: the purchase is the item count that grew.
-        uint32 const heldBefore = bot->GetItemCount(itemId);
+        // The return value is "limited stock" (maxcount != 0), not success: the purchase is the item count that grew,
+        // or the objective counter for a quest-bound item.
+        auto heldNow = [&]() -> uint32 { return boundObjective ? uint32(bot->GetQuestObjectiveData(*boundObjective)) : bot->GetItemCount(itemId); };
+        uint32 const heldBefore = heldNow();
+        bot->GetSession()->SetBotRefusal({});
         bot->BuyItemFromVendorSlot(vendor->GetGUID(), index, itemId, stack, NULL_BAG, NULL_SLOT);
-        uint32 const heldAfter = bot->GetItemCount(itemId);
+        uint32 const heldAfter = heldNow();
         if (heldAfter <= heldBefore)
+        {
+            refusal = bot->GetSession()->GetBotRefusal();
             break;
+        }
         bought += heldAfter - heldBefore;
     }
     uint64 const spent = moneyBefore - bot->GetMoney();
     if (!bought)
-        return skip("buy_refused");
+    {
+        GuideEv("buy", "buy_refused", bot, state).UInt("item_id", itemId).UInt("vendor", vendorEntry)
+            .UInt("quest_id", questId).UInt("count", 0).UInt("copper", 0).Str("from", from)
+            .Str("reason", refusal.empty() ? "none_sent" : refusal).Emit();
+        failReason = "buy_refused";
+        return BuyResult::Failed;
+    }
 
     GuideEv("buy", "bought", bot, state).UInt("item_id", itemId).UInt("vendor", vendorEntry)
         .UInt("quest_id", questId).UInt("count", bought).UInt("copper", spent).Str("from", from).Emit();

@@ -13611,6 +13611,10 @@ void Player::RemoveItemFromBuyBackSlot(uint32 slot, bool del)
 
 void Player::SendEquipError(InventoryResult msg, Item const* item1 /*= nullptr*/, Item const* item2 /*= nullptr*/, uint32 itemId /*= 0*/) const
 {
+    if (msg != EQUIP_ERR_OK)
+        if (WorldSession* session = GetSession(); session && session->IsBotSession())
+            session->SetBotRefusal(Trinity::StringFormat("InventoryResult {}", uint32(msg)));
+
     WorldPackets::Item::InventoryChangeFailure failure;
     failure.BagResult = msg;
 
@@ -13659,6 +13663,9 @@ void Player::SendEquipError(InventoryResult msg, Item const* item1 /*= nullptr*/
 
 void Player::SendBuyError(BuyResult msg, Creature const* creature, uint32 vendorslot) const
 {
+    if (WorldSession* session = GetSession(); session && session->IsBotSession())
+        session->SetBotRefusal(Trinity::StringFormat("BuyResult {}", uint32(msg)));
+
     WorldPackets::Item::BuyFailed packet;
     packet.VendorGUID = creature ? creature->GetGUID() : ObjectGuid::Empty;
     packet.Muid = vendorslot + 1;
@@ -24940,10 +24947,16 @@ bool Player::BuyItemFromVendorSlot(ObjectGuid vendorguid, uint32 vendorslot, uin
     // cheating attempt
     if (slot != NULL_SLOT)
         if ((bag != INVENTORY_SLOT_BAG_0 && slot > MAX_BAG_SIZE) || (bag == INVENTORY_SLOT_BAG_0 && slot >= INVENTORY_SLOT_ITEM_END))
+        {
+            if (GetSession()->IsBotSession()) GetSession()->SetBotRefusal("bad_slot");
             return false;
+        }
 
     if (!IsAlive())
+    {
+        if (GetSession()->IsBotSession()) GetSession()->SetBotRefusal("not_alive");
         return false;
+    }
 
     ItemTemplate const* pProto = sObjectMgr->GetItemTemplate(item);
     if (!pProto)
@@ -24959,7 +24972,10 @@ bool Player::BuyItemFromVendorSlot(ObjectGuid vendorguid, uint32 vendorslot, uin
     }
 
     if (!IsGameMaster() && ((pProto->HasFlag(ITEM_FLAG2_FACTION_HORDE) && GetTeam() == ALLIANCE) || (pProto->HasFlag(ITEM_FLAG2_FACTION_ALLIANCE) && GetTeam() == HORDE)))
+    {
+        if (GetSession()->IsBotSession()) GetSession()->SetBotRefusal("item_faction");
         return false;
+    }
 
     Creature* creature = GetNPCIfCanInteractWith(vendorguid, UNIT_NPC_FLAG_VENDOR, UNIT_NPC_FLAG_2_NONE);
     if (!creature)
@@ -25036,6 +25052,7 @@ bool Player::BuyItemFromVendorSlot(ObjectGuid vendorguid, uint32 vendorslot, uin
         if (!iece)
         {
             TC_LOG_ERROR("entities.player", "Player::BuyItemFromVendorSlot: Item {} has wrong ExtendedCost field value {}", pProto->GetId(), crItem->ExtendedCost);
+            if (GetSession()->IsBotSession()) GetSession()->SetBotRefusal("bad_extended_cost");
             return false;
         }
 
