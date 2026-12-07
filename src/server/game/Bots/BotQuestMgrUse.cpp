@@ -6083,21 +6083,31 @@ bool BotQuestMgr::TryUseQuestItemOnObjective(Player* bot, State& state, uint32 q
         // the creature of the entry in that range and in line of sight is the target, nearest first; with none, the
         // walk below closes on the nearest one. A creature up in a tree is never within the 4 yd walk reach. "In that
         // range" is the bot's own distance measure, the one the reach test below uses; the grid search counts the
-        // creature's size, so a large creature found by it can stand outside that range.
+        // creature's size, so a large creature found by it can stand outside that range. A creature above the bot (a
+        // flyer over the floor the walk ends on) within that range horizontally is in reach up to the spell's own range.
         float unitReach = 0.0f;
+        float unitSpellReach = 0.0f;
         if (objective.Type == QUEST_OBJECTIVE_MONSTER)
             if (SpellInfo const* aimInfo = sSpellMgr->GetSpellInfo(spellId, DIFFICULTY_NONE);
                 aimInfo && (aimInfo->GetExplicitTargetMask() & TARGET_FLAG_UNIT_MASK))
-                unitReach = std::min(BOT_QUEST_ITEM_UNIT_REACH_MAX, aimInfo->GetMaxRange(false, bot) - 4.0f);
+            {
+                unitSpellReach = aimInfo->GetMaxRange(false, bot) - 4.0f;
+                unitReach = std::min(BOT_QUEST_ITEM_UNIT_REACH_MAX, unitSpellReach);
+            }
+        auto const inUnitReach = [&](WorldObject const* object)
+        {
+            float const distance = bot->GetDistance(object);
+            return (distance <= unitReach || (bot->GetExactDist2d(object) <= unitReach && distance <= unitSpellReach))
+                && bot->IsWithinLOSInMap(object);
+        };
         if (unitReach > BOT_QUEST_ITEM_RANGE)
         {
             std::list<Creature*> candidates;
-            bot->GetCreatureListWithEntryInGrid(candidates, uint32(objective.ObjectID), unitReach);
+            bot->GetCreatureListWithEntryInGrid(candidates, uint32(objective.ObjectID), std::max(unitReach, unitSpellReach));
             Creature* aimed = nullptr;
             for (Creature* candidate : candidates)
                 if (candidate->IsAlive() && bot->InSamePhase(candidate) && !state.ItemUseUnreachable.count(candidate->GetGUID())
-                    && bot->GetDistance(candidate) <= unitReach && bot->IsWithinLOSInMap(candidate)
-                    && (!aimed || bot->GetDistance(candidate) < bot->GetDistance(aimed)))
+                    && inUnitReach(candidate) && (!aimed || bot->GetDistance(candidate) < bot->GetDistance(aimed)))
                     aimed = candidate;
             if (aimed)
                 target = aimed;
@@ -6121,9 +6131,8 @@ bool BotQuestMgr::TryUseQuestItemOnObjective(Player* bot, State& state, uint32 q
                     itemReach = std::max(BOT_QUEST_ITEM_RANGE, maxRange - 4.0f);
             }
         }
-        itemReach = std::max(itemReach, unitReach);
-        bool const inItemReach = bot->GetDistance(target) <= itemReach
-            && (itemReach <= BOT_QUEST_ITEM_RANGE || bot->IsWithinLOSInMap(target));
+        bool const inItemReach = unitReach > itemReach ? inUnitReach(target)
+            : bot->GetDistance(target) <= itemReach && (itemReach <= BOT_QUEST_ITEM_RANGE || bot->IsWithinLOSInMap(target));
         if (!inItemReach)
         {
             // The item's spell range (200 yd for the extinguisher) is longer
