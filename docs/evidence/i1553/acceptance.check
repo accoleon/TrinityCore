@@ -1,0 +1,4 @@
+log Server.log "World Thread hangs" == 0
+log Server.log "Mythic\+: Rogtest loaded" >= 1
+db "SELECT COUNT(*) FROM character_aura ca JOIN characters c ON c.guid = ca.guid WHERE c.name = 'Rogtest' AND ca.spell = 315341" == 0
+db "SELECT online FROM characters WHERE name = 'Rogtest'" == 1
