@@ -1806,16 +1806,20 @@ private:
     {
         uint32 QuestId;
         int32 Objectives;
+        /// The quest is `QUEST_STATUS_COMPLETE`: finished, waiting for its turn-in.
+        bool Complete;
     };
 
     /// Every quest on \a bot's log that the current route can never use again, sorted the way the
-    /// policy drops them: absent from *every* step of the route
+    /// policy drops them (incomplete quests first, complete ones last): absent from *every* step of the route
     /// (`RouteQuestIds`), not \a keepQuestId (the quest an accept is about to take), and past every
-    /// guard of `AbandonRefusal` - fewest credited objectives first, lowest quest id on a tie, so
-    /// two bots with the same log drop the same quest and two ledger rows compare.
+    /// guard of `AbandonRefusal` - incomplete before complete, then fewest credited objectives first,
+    /// lowest quest id on a tie, so two bots with the same log drop the same quest and two ledger
+    /// rows compare. \a keepComplete is passed on to `AbandonRefusal`: false only on the full-log
+    /// accept, where a complete quest is the last resort.
     void CollectUnwantedLogQuests(Player* bot, State& state, uint32 keepQuestId,
         std::set<uint32> const& remaining, std::set<uint32> const& routeQuestIds,
-        std::vector<UnwantedLogQuest>& out) const;
+        std::vector<UnwantedLogQuest>& out, bool keepComplete) const;
 
     /// Hand back the quest-log slots this route can never use, on the bot's own clock.
     /// A bot's log fills with quests *no step of its current guide names*: the leftovers of every guide
@@ -1856,9 +1860,10 @@ private:
     /// crediting; a quest the route still wants is judged by its state
     /// (`PrevQuestID`/`DependentPreviousQuests`/its `NextQuestID`) - abandoning it would change
     /// whether that successor can be taken at all; and the client's own no-abandon flag with an
-    /// objective already complete.
+    /// objective already complete. While \a keepComplete is set, a quest whose status is
+    /// `QUEST_STATUS_COMPLETE` (finished, awaiting its turn-in) is refused too.
     std::string AbandonRefusal(Player* bot, State& state, uint32 questId,
-        std::set<uint32> const& remaining) const;
+        std::set<uint32> const& remaining, bool keepComplete = true) const;
 
     /// Abandon \a questId through the core's own handler (a synthetic `CMSG_QUEST_LOG_REMOVE_QUEST`
     /// for its slot, the trick `DoAccept` uses for accepts), so every gate stays in play: the
