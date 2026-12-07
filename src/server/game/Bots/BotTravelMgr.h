@@ -479,6 +479,8 @@ public:
     /// (BotAggroMap::IsAboveLevel) within \a radius of (x, y), the map's grids there loaded first. None when the delta is
     /// negative (the check is off).
     std::vector<Creature*> AboveLevelThreats(Player* bot, float x, float y, float radius) const;
+    /// Every threat (BotAggroMap::IsThreat, one evading home included) within \a radius of (x, y), whatever its level.
+    std::vector<Creature*> AllThreats(Player* bot, float x, float y, float radius) const;
     /// Of \a threats, the nearest whose reach covers (x, y, z) (BotAggroMap::CoversPoint; an evading one from its home
     /// position); nullptr when none.
     /// \a reach, \a yd: its reach and its distance to the point.
