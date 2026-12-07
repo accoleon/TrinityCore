@@ -1,0 +1,8 @@
+12-07 09:37:59.614  2310  Guide.quest.staged                 gm                    {"quest":65833,"verb":"add","status":3}
+12-07 09:38:35.147  2476  Items.loot.looted                  bot         25        {"from":"creature","entry":186922,"guid":51,"name":"Frostcaller Sin'tia","quest":0,"item":0}
+12-07 09:38:35.398  2482  Guide.quest.objective              bot         25        {"step":201,"quest":65833,"objective":423420,"objective_type":1,"object":191136,"from":0,"to":1,"required":1}
+12-07 09:40:02.330  2679  Guide.quest.objective              bot         27    14  {"step":203,"quest":65833,"objective":423749,"objective_type":1,"object":191135,"from":0,"to":1,"required":1}
+12-07 09:40:31.747  2805  Items.loot.looted                  bot         28    16  {"from":"creature","entry":186923,"guid":54,"name":"Frostcaller Julh'ek","quest":0,"item":0}
+12-07 09:40:31.997  2812  Guide.quest.objective              bot         28    16  {"step":205,"quest":65833,"objective":423748,"objective_type":1,"object":191137,"from":0,"to":1,"required":1}
+12-07 09:40:31.997  2813  Guide.quest.objectives_done        bot         28    16  {"step":205,"quest":65833}
+12-07 09:40:51.158  2860  Guide.quest.turned_in              bot         30        {"step":211,"quest":65833,"quest_level":41,"to":"npc","entry":185806,"xp":5600,"reward_item":0}
