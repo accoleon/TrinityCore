@@ -6945,6 +6945,50 @@ void BotQuestMgr::DoKill(Player* bot, State& state, BotGuideStep const& step)
                 return;
             }
         }
+        // A friendly creature whose SmartAI gossip hello (conditions met by this bot) gives a MONSTER objective's kill
+        // credit is freed by opening its gossip, as a client's click does.
+        if (questId && bot->GetQuestStatus(questId) == QUEST_STATUS_INCOMPLETE)
+        {
+            Quest const* helloQuest = sObjectMgr->GetQuestTemplate(questId);
+            bool helloCredits = false;
+            if (helloQuest)
+                for (QuestObjective const& objective : helloQuest->Objectives)
+                    if (objective.Type == QUEST_OBJECTIVE_MONSTER && objective.ObjectID > 0
+                        && !bot->IsQuestObjectiveComplete(questId, objective.ID)
+                        && GossipHelloCreditsEntry(target->GetEntry(), uint32(objective.ObjectID), bot, target))
+                    {
+                        helloCredits = true;
+                        break;
+                    }
+            if (helloCredits)
+            {
+                if (bot->GetDistance(target) > BOT_INTERACT_RANGE)
+                {
+                    WalkToTarget(bot, state, target->GetPositionX(), target->GetPositionY(), target->GetPositionZ());
+                    return;
+                }
+                uint32 const helloNow = getMSTime();
+                if (state.LastPaidGossipMs && getMSTimeDiff(state.LastPaidGossipMs, helloNow) < BOT_OBJECTIVE_GOSSIP_RETRY_MS)
+                    return;
+                state.LastPaidGossipMs = helloNow;
+                if (bot->isMoving())
+                    bot->StopMoving();
+                int32 const helloBefore = GetQuestObjectiveTotal(bot, questId);
+                WorldPackets::NPC::Hello hello((WorldPacket(CMSG_TALK_TO_GOSSIP)));
+                hello.Unit = target->GetGUID();
+                bot->GetSession()->HandleGossipHelloOpcode(hello);
+                bot->PlayerTalkClass->SendCloseGossip();
+                int32 const helloAfter = GetQuestObjectiveTotal(bot, questId);
+                InteractEv("talk", bot, state, target->GetEntry(), target->GetGUID(), questId, helloAfter != helloBefore ? "credited" : "interacted")
+                    .Str("kind", "hello_credit").Int("total_from", helloBefore).Int("total_to", helloAfter).Emit();
+                if (bot->GetQuestStatus(questId) == QUEST_STATUS_COMPLETE)
+                {
+                    StopCombat(bot, state);
+                    Advance(bot, state);
+                }
+                return;
+            }
+        }
         if (questId && !IsQuestObjectiveCreature(questId, target->GetEntry())
             && !IsQuestStarterCreature(questId, target->GetEntry())
             && !IsQuestEnderCreature(questId, target->GetEntry()))
