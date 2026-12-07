@@ -1,4 +1,4 @@
-db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_07_19_world_azure_span_for_the_love_of_others_tower_gossip.sql' AND state='RELEASED'" == 1
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_07_20_world_azure_span_for_the_love_of_others_tower_gossip.sql' AND state='RELEASED'" == 1
 db world "SELECT COUNT(*) FROM gossip_menu_option WHERE MenuID=27585 AND GossipOptionID=54965" == 1
 db world "SELECT COUNT(*) FROM smart_scripts WHERE entryorguid=183543 AND source_type=0" == 4
 log "(?i)(27585|183543|389456).*(error|not exist|non-exist|skipp|invalid)" == 0
