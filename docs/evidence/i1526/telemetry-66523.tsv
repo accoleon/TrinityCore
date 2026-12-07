@@ -1,0 +1,51 @@
+3759	2026-12-07 03:21:47 PST	Guide.cursor.resumed	{"guide":"Leveling Guides\\Dragonflight (10-70)\\Full Zones (Story + Side Quests)\\The Azure Span (Full Zone)","step":72,"steps":1004,"zygor_step":44,"action":"kill","quest_id":66523,"step_map":2444,"cursor":"step_order"}
+3760	2026-12-07 03:21:47 PST	Guide.step.open	{"guide":"Leveling Guides\\Dragonflight (10-70)\\Full Zones (Story + Side Quests)\\The Azure Span (Full Zone)","step":72,"zygor_step":44,"action":"kill","quest_id":66523,"objective":1,"npc_id":189312,"npc_name":"Calving Elemental","gameobject_id":0,"item_id":0,"from_step":-1,"step_map":2444,"step_x":-3688.14990234375,"step_y":324.364990234375,"alive_within_reach":[{"entry":189312,"alive":2}],"reach_yd":45,"phases":"18098,19766,19801,"}
+3822	2026-12-07 03:21:57 PST	Items.loot.looted	{"from":"creature","entry":189312,"guid":12,"name":"Calving Elemental","quest":0,"item":0}
+3827	2026-12-07 03:21:57 PST	Guide.quest.objective	{"step":72,"quest":66523,"objective":427146,"objective_type":1,"object":192474,"from":0,"to":1,"required":4}
+3862	2026-12-07 03:22:03 PST	Guide.quest.staged	{"quest":66523,"verb":"add","status":3}
+3864	2026-12-07 03:22:03 PST	Guide.quest.edited	{"quest":66523,"window_s":60,"note":"cursor back at the staged step_order 43 (index 71; it was at index 72)","step_order":43,"index":71,"from_index":72}
+3926	2026-12-07 03:22:15 PST	Items.loot.looted	{"from":"creature","entry":189312,"guid":15,"name":"Calving Elemental","quest":0,"item":0}
+3933	2026-12-07 03:22:15 PST	Guide.quest.objective	{"step":72,"quest":66523,"objective":427146,"objective_type":1,"object":192474,"from":1,"to":2,"required":4}
+4015	2026-12-07 03:22:40 PST	Items.loot.looted	{"from":"creature","entry":189312,"guid":16,"name":"Calving Elemental","quest":0,"item":0}
+4020	2026-12-07 03:22:40 PST	Guide.quest.objective	{"step":72,"quest":66523,"objective":427146,"objective_type":1,"object":192474,"from":2,"to":3,"required":4}
+4093	2026-12-07 03:23:02 PST	Items.loot.looted	{"from":"creature","entry":189312,"guid":18,"name":"Calving Elemental","quest":0,"item":0}
+4098	2026-12-07 03:23:02 PST	Guide.quest.objective	{"step":72,"quest":66523,"objective":427146,"objective_type":1,"object":192474,"from":3,"to":4,"required":4}
+4099	2026-12-07 03:23:02 PST	Guide.step.bound	{"step":72,"kind":"complete","guide":"Leveling Guides\\Dragonflight (10-70)\\Full Zones (Story + Side Quests)\\The Azure Span (Full Zone)","quest":66523,"objective":1,"action":"kill","group_first":72,"group_end":72}
+4179	2026-12-07 03:23:24 PST	Items.loot.looted	{"from":"creature","entry":189314,"guid":138,"name":"Encroaching Hornswog","quest":0,"item":0}
+4185	2026-12-07 03:23:24 PST	Guide.quest.objective	{"step":80,"quest":66523,"objective":427147,"objective_type":1,"object":192473,"from":0,"to":3,"required":8}
+4266	2026-12-07 03:28:09 PST	Guide.step.open	{"guide":"Leveling Guides\\Dragonflight (10-70)\\Full Zones (Story + Side Quests)\\The Azure Span (Full Zone)","step":81,"zygor_step":49,"action":"kill","quest_id":66523,"objective":2,"npc_id":189314,"npc_name":"Encroaching Hornswog","gameobject_id":0,"item_id":0,"from_step":80,"step_map":2444,"step_x":-3946.550048828125,"step_y":419.08599853515625,"alive_within_reach":[{"entry":189314,"alive":0}],"reach_yd":45,"phases":"18098,19766,19801,"}
+4312	2026-12-07 03:28:22 PST	Items.loot.looted	{"from":"creature","entry":189314,"guid":41,"name":"Encroaching Hornswog","quest":0,"item":0}
+4317	2026-12-07 03:28:23 PST	Guide.quest.objective	{"step":81,"quest":66523,"objective":427147,"objective_type":1,"object":192473,"from":3,"to":6,"required":8}
+4364	2026-12-07 03:28:42 PST	Items.loot.looted	{"from":"creature","entry":189314,"guid":44,"name":"Encroaching Hornswog","quest":0,"item":0}
+4369	2026-12-07 03:28:42 PST	Guide.quest.objective	{"step":81,"quest":66523,"objective":427147,"objective_type":1,"object":192473,"from":6,"to":7,"required":8}
+4435	2026-12-07 03:29:04 PST	Items.loot.looted	{"from":"creature","entry":189314,"guid":46,"name":"Encroaching Hornswog","quest":0,"item":0}
+4439	2026-12-07 03:29:04 PST	Guide.quest.objective	{"step":81,"quest":66523,"objective":427147,"objective_type":1,"object":192473,"from":7,"to":8,"required":8}
+4440	2026-12-07 03:29:04 PST	Guide.step.bound	{"step":81,"kind":"complete","guide":"Leveling Guides\\Dragonflight (10-70)\\Full Zones (Story + Side Quests)\\The Azure Span (Full Zone)","quest":66523,"objective":2,"action":"kill","group_first":81,"group_end":81}
+4444	2026-12-07 03:29:04 PST	Guide.step.open	{"guide":"Leveling Guides\\Dragonflight (10-70)\\Full Zones (Story + Side Quests)\\The Azure Span (Full Zone)","step":83,"zygor_step":50,"action":"collect","quest_id":66523,"objective":3,"npc_id":0,"npc_name":"","gameobject_id":0,"item_id":192776,"from_step":81,"step_map":2444,"step_x":-3946.550048828125,"step_y":419.08599853515625}
+4468	2026-12-07 03:29:09 PST	Items.loot.looted	{"from":"gameobject","entry":376792,"guid":7,"name":"Dormant Embercone","quest":66523,"item":192776,"via":"loot_view"}
+4469	2026-12-07 03:29:09 PST	Guide.quest.objective	{"step":83,"quest":66523,"objective":427148,"objective_type":1,"object":192776,"from":0,"to":1,"required":12}
+4471	2026-12-07 03:29:09 PST	Items.loot.looted	{"from":"gameobject","entry":376792,"guid":4,"name":"Dormant Embercone","quest":66523,"item":192776,"via":"loot_view"}
+4472	2026-12-07 03:29:09 PST	Guide.quest.objective	{"step":83,"quest":66523,"objective":427148,"objective_type":1,"object":192776,"from":1,"to":2,"required":12}
+4476	2026-12-07 03:29:10 PST	Items.loot.looted	{"from":"gameobject","entry":376792,"guid":5,"name":"Dormant Embercone","quest":66523,"item":192776,"via":"loot_view"}
+4477	2026-12-07 03:29:10 PST	Guide.quest.objective	{"step":83,"quest":66523,"objective":427148,"objective_type":1,"object":192776,"from":2,"to":3,"required":12}
+4481	2026-12-07 03:29:14 PST	Items.loot.looted	{"from":"gameobject","entry":376792,"guid":3,"name":"Dormant Embercone","quest":66523,"item":192776,"via":"loot_view"}
+4482	2026-12-07 03:29:14 PST	Guide.quest.objective	{"step":83,"quest":66523,"objective":427148,"objective_type":1,"object":192776,"from":3,"to":4,"required":12}
+4484	2026-12-07 03:29:14 PST	Items.loot.looted	{"from":"gameobject","entry":376792,"guid":6,"name":"Dormant Embercone","quest":66523,"item":192776,"via":"loot_view"}
+4485	2026-12-07 03:29:14 PST	Guide.quest.objective	{"step":83,"quest":66523,"objective":427148,"objective_type":1,"object":192776,"from":4,"to":5,"required":12}
+4489	2026-12-07 03:29:16 PST	Items.loot.looted	{"from":"gameobject","entry":376792,"guid":9,"name":"Dormant Embercone","quest":66523,"item":192776,"via":"loot_view"}
+4490	2026-12-07 03:29:16 PST	Guide.quest.objective	{"step":83,"quest":66523,"objective":427148,"objective_type":1,"object":192776,"from":5,"to":6,"required":12}
+4495	2026-12-07 03:29:18 PST	Items.loot.looted	{"from":"gameobject","entry":376792,"guid":15,"name":"Dormant Embercone","quest":66523,"item":192776,"via":"loot_view"}
+4496	2026-12-07 03:29:19 PST	Guide.quest.objective	{"step":83,"quest":66523,"objective":427148,"objective_type":1,"object":192776,"from":6,"to":7,"required":12}
+4500	2026-12-07 03:29:19 PST	Items.loot.looted	{"from":"gameobject","entry":376792,"guid":12,"name":"Dormant Embercone","quest":66523,"item":192776,"via":"loot_view"}
+4501	2026-12-07 03:29:19 PST	Guide.quest.objective	{"step":83,"quest":66523,"objective":427148,"objective_type":1,"object":192776,"from":7,"to":8,"required":12}
+4505	2026-12-07 03:29:21 PST	Items.loot.looted	{"from":"gameobject","entry":376792,"guid":18,"name":"Dormant Embercone","quest":66523,"item":192776,"via":"loot_view"}
+4506	2026-12-07 03:29:22 PST	Guide.quest.objective	{"step":83,"quest":66523,"objective":427148,"objective_type":1,"object":192776,"from":8,"to":9,"required":12}
+4508	2026-12-07 03:29:22 PST	Items.loot.looted	{"from":"gameobject","entry":376792,"guid":20,"name":"Dormant Embercone","quest":66523,"item":192776,"via":"loot_view"}
+4509	2026-12-07 03:29:22 PST	Guide.quest.objective	{"step":83,"quest":66523,"objective":427148,"objective_type":1,"object":192776,"from":9,"to":10,"required":12}
+4516	2026-12-07 03:29:32 PST	Items.loot.looted	{"from":"gameobject","entry":376792,"guid":11,"name":"Dormant Embercone","quest":66523,"item":192776,"via":"loot_view"}
+4517	2026-12-07 03:29:33 PST	Guide.quest.objective	{"step":83,"quest":66523,"objective":427148,"objective_type":1,"object":192776,"from":10,"to":11,"required":12}
+4521	2026-12-07 03:29:33 PST	Items.loot.looted	{"from":"gameobject","entry":376792,"guid":13,"name":"Dormant Embercone","quest":66523,"item":192776,"via":"loot_view"}
+4522	2026-12-07 03:29:33 PST	Guide.quest.objective	{"step":83,"quest":66523,"objective":427148,"objective_type":1,"object":192776,"from":11,"to":12,"required":12}
+4523	2026-12-07 03:29:33 PST	Guide.quest.objectives_done	{"step":83,"quest":66523}
+4547	2026-12-07 03:29:44 PST	Guide.step.open	{"guide":"Leveling Guides\\Dragonflight (10-70)\\Full Zones (Story + Side Quests)\\The Azure Span (Full Zone)","step":85,"zygor_step":51,"action":"turnin","quest_id":66523,"objective":-1,"npc_id":0,"npc_name":"Tending the Forge","gameobject_id":0,"item_id":0,"from_step":84,"step_map":2444,"step_x":-3902.27001953125,"step_y":472.43499755859375}
+4548	2026-12-07 03:29:44 PST	Guide.quest.turned_in	{"step":85,"quest":66523,"quest_level":38,"to":"npc","entry":189208,"xp":5200,"reward_item":0}

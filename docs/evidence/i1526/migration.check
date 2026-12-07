@@ -1,0 +1,9 @@
+db world "SELECT COUNT(*) FROM updates WHERE name = '2026_12_07_03_world_lw_quest_item_creature_loot.sql'" == 1
+db hotfixes "SELECT COUNT(*) FROM updates WHERE name = '2026_12_07_01_hotfixes_lw_quest_item_creature_loot_items.sql'" == 1
+db world "SELECT COUNT(*) FROM creature_loot_template WHERE Comment = 'LoreWalker quest item drop (gen_lw_quest_item_creature_loot.py)'" == 5298
+db world "SELECT COUNT(*) FROM creature_loot_template WHERE Entry = 189312 AND Item = 192474 AND QuestRequired = 1 AND Chance = 100" == 1
+db world "SELECT COUNT(*) FROM creature_loot_template WHERE Entry = 189314 AND Item = 192473 AND QuestRequired = 1 AND MaxCount = 3" == 1
+db hotfixes "SELECT COUNT(*) FROM item_sparse WHERE ID IN (192473, 192474)" == 2
+db hotfixes "SELECT COUNT(*) FROM hotfix_data WHERE Id BETWEEN 1526001 AND 1527999" == 90
+log DBErrors.log "creature_loot_template' Entry \d+ ItemType 0 Item \d+: item does not exist" == 0
+log DBErrors.log "Item 19247[34]" == 0
