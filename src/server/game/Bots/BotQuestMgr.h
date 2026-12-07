@@ -1356,6 +1356,9 @@ private:
     /// row of a dungeon or raid quest (`IsGroupInstanceQuest`) on a map `InstanceOutOfReach` gives its quest up
     /// (`GiveUpInstanceContent`) and is passed. @return the rows passed.
     uint32 SkipInstanceContentRows(Player* bot, State& state);
+    /// The cursor's row names no quest and shares its guide step (`Order`) with a row of a quest this pass gave up
+    /// as instance content (`GiveUpInstanceContent`).
+    bool IsInstanceContentSubRow(State const& state) const;
 
     /// Select and resume the bot's route on the first tick of a session: the
     /// persisted `character_bot_route` cursor when it still applies to this bot,

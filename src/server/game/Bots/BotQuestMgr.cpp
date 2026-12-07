@@ -2609,6 +2609,17 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
         return;
     }
 
+    // A quest-less row of a guide step whose quest row was given up as instance content (the `collect` line of a
+    // dungeon boss's `kill`, the `talk` beside its turn-in) is that quest's work too and is passed with it.
+    if (!step.QuestId && IsInstanceContentSubRow(state))
+    {
+        GuideEv("step", "skipped", bot, state).Str("guide", state.Route->Key).UInt("zygor_step", step.Order).Str("action", ActionName(step.Action))
+            .Str("kind", PROBLEM_INSTANCE_CONTENT).Emit();
+        ScopedValue<char const*> const closeAs(state.EvAdvanceAs, "given_up");
+        Advance(bot, state);
+        return;
+    }
+
     // A bound row is done by its step's complete condition (or a finished quest) and
     // by nothing else; the whole group is stepped past at once.
     if (step.Bound && IsBoundStepDone(bot, step) && !IsBoardingVehicleLeg(bot, state, step))
@@ -4670,6 +4681,28 @@ void BotQuestMgr::GiveUpInstanceContent(Player* bot, State& state, uint32 questI
         .Str("then", "skip_quest").Str("at", at).UInt("map", mapId).UInt("bot_map", bot->GetMapId())
         .Bool("recorded", recorded).Str("detail", detail).Emit();
     state.GivenUpQuests.emplace(questId, State::GiveUpNote{ questId, PROBLEM_INSTANCE_CONTENT });
+}
+
+bool BotQuestMgr::IsInstanceContentSubRow(State const& state) const
+{
+    if (!state.Route || state.Step >= state.Route->Steps.size())
+        return false;
+    std::vector<BotGuideStep> const& steps = state.Route->Steps;
+    uint32 const order = steps[state.Step].Order;
+    auto const givenUp = [&](BotGuideStep const& row)
+    {
+        if (!row.QuestId)
+            return false;
+        auto const itr = state.GivenUpQuests.find(row.QuestId);
+        return itr != state.GivenUpQuests.end() && itr->second.Reason == PROBLEM_INSTANCE_CONTENT;
+    };
+    for (uint32 i = state.Step; i-- > 0 && steps[i].Order == order;)
+        if (givenUp(steps[i]))
+            return true;
+    for (uint32 i = state.Step + 1; i < steps.size() && steps[i].Order == order; ++i)
+        if (givenUp(steps[i]))
+            return true;
+    return false;
 }
 
 uint32 BotQuestMgr::SkipInstanceContentRows(Player* bot, State& state)
