@@ -83,6 +83,7 @@ public:
             { "resilience", HandleMythicPlusResilienceCommand, rbac::RBAC_PERM_COMMAND_MYTHICPLUS, Console::Yes },
             { "pulsar", HandleMythicPlusPulsarCommand, rbac::RBAC_PERM_COMMAND_MYTHICPLUS, Console::Yes },
             { "discard", HandleMythicPlusDiscardCommand, rbac::RBAC_PERM_COMMAND_MYTHICPLUS, Console::Yes },
+            { "discardatcompletion", HandleMythicPlusDiscardAtCompletionCommand, rbac::RBAC_PERM_COMMAND_MYTHICPLUS, Console::Yes },
             { "score", HandleMythicPlusScoreCommand, rbac::RBAC_PERM_COMMAND_MYTHICPLUS, Console::Yes },
             { "lootlevels", HandleMythicPlusLootLevelsCommand, rbac::RBAC_PERM_COMMAND_MYTHICPLUS, Console::Yes },
             { "loot", HandleMythicPlusLootCommand, rbac::RBAC_PERM_COMMAND_MYTHICPLUS, Console::Yes },
@@ -254,6 +255,23 @@ public:
         map->DiscardChallengeMode();
         TC_LOG_INFO("server.mythicplus", "Mythic+: keystone run of instance {} discarded by GM command: {}", map->GetInstanceId(), info);
         handler->SendSysMessage(Trinity::StringFormat("Mythic+ discard: instance {} run destroyed ({})", map->GetInstanceId(), info));
+        return true;
+    }
+
+    // .mythicplus discardatcompletion [player]: the instance destroys the running keystone run right after its completion, in the
+    // same server tick (an instance unload before the run's database callbacks complete)
+    static bool HandleMythicPlusDiscardAtCompletionCommand(ChatHandler* handler, Optional<PlayerIdentifier> target)
+    {
+        Player* player = ResolvePlayer(handler, target);
+        if (!player)
+            return false;
+
+        ChallengeModeRun* run = ResolveRun(handler, player);
+        if (!run)
+            return false;
+
+        run->SetDiscardAtCompletion(true);
+        handler->SendSysMessage(Trinity::StringFormat("Mythic+ discard at completion: {}", run->GetDebugInfo()));
         return true;
     }
 

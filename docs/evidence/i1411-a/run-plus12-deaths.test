@@ -1,0 +1,21 @@
+# Piece 5 in the +12 run of run-plus12-setup.test (Xal'atath's Guile 147): Rayna kills party bot Agdem with .die on her target
+# (typed by the client: .die has no console form) three times, Agdem revived from the console between deaths
+# (.revive Agdem). Timer 1800 s of 1980 (180 s left): 15 s. Timer 1907 s (about 70 s left at the death, the typed .die lands about 2.5 s after the timer): about 10 s. Timer 1930 s (50 s left): 0 s.
+console '.mythicplus timer 1800 Rayna'
+type /target Agdem
+type .die
+console '.mythicplus status Rayna'
+assert-log 'Agdem died in keystone 249 \+12 .*death count 1, penalty 15 s, this death 15\.0 s \(Xal.atath.s Guile, not below the final minute\), time left 1[78][0-9]\.[0-9] s -> 1[67][0-9]\.[0-9] s' >= 1
+console '.revive Agdem'
+console '.mythicplus timer 1907 Rayna'
+type /target Agdem
+type .die
+console '.mythicplus status Rayna'
+assert-log 'Agdem died in keystone 249 \+12 .*death count 2, penalty 2[2-5] s, this death ([7-9]|1[0-2])\.[0-9] s \(Xal.atath.s Guile, not below the final minute\), time left (6[7-9]|7[0-2])\.[0-9] s -> 60\.0 s' >= 1
+console '.revive Agdem'
+console '.mythicplus timer 1930 Rayna'
+type /target Agdem
+type .die
+console '.mythicplus status Rayna'
+assert-log 'Agdem died in keystone 249 \+12 .*death count 3, penalty 2[2-5] s, this death 0\.0 s \(Xal.atath.s Guile, not below the final minute\), time left (4[3-9]|5[0-9])\.[0-9] s -> (4[3-9]|5[0-9])\.[0-9] s' >= 1
+console '.revive Agdem'

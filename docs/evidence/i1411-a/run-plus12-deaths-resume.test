@@ -1,0 +1,15 @@
+# Resume of run-plus12-deaths.test after death 1: the first time-left regex expected 180 s and the typed .die landed at 177.5 s;
+# the regexes allow the typing delay and the second timer is 1907 s so that about 70 s are left at the death.
+console '.revive Agdem'
+console '.mythicplus timer 1907 Rayna'
+type /target Agdem
+type .die
+console '.mythicplus status Rayna'
+assert-log 'Agdem died in keystone 249 \+12 .*death count 2, penalty 2[2-5] s, this death ([7-9]|1[0-2])\.[0-9] s \(Xal.atath.s Guile, not below the final minute\), time left (6[7-9]|7[0-2])\.[0-9] s -> 60\.0 s' >= 1
+console '.revive Agdem'
+console '.mythicplus timer 1930 Rayna'
+type /target Agdem
+type .die
+console '.mythicplus status Rayna'
+assert-log 'Agdem died in keystone 249 \+12 .*death count 3, penalty 2[2-5] s, this death 0\.0 s \(Xal.atath.s Guile, not below the final minute\), time left (4[3-9]|5[0-9])\.[0-9] s -> (4[3-9]|5[0-9])\.[0-9] s' >= 1
+console '.revive Agdem'

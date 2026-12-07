@@ -21,6 +21,7 @@
 #include "DB2Stores.h"
 #include "GameTime.h"
 #include "InstanceScript.h"
+#include "Log.h"
 #include "Map.h"
 #include "MapUtils.h"
 #include "ObjectMgr.h"
@@ -111,7 +112,14 @@ void InstanceScenario::CompleteScenario()
     Scenario::CompleteScenario();
 
     if (ChallengeModeRun* run = _instanceMap->GetChallengeModeRun())
+    {
         run->OnScenarioCompleted();
+        if (run->IsDiscardAtCompletion())
+        {
+            TC_LOG_INFO("server.mythicplus", "Mythic+: keystone run of instance {} discarded at its completion (GM staging): {}", _instanceMap->GetInstanceId(), run->GetDebugInfo());
+            _instanceMap->DiscardChallengeMode();
+        }
+    }
 }
 
 bool InstanceScenario::GetProgressBar(uint64& progress, uint64& required, std::unordered_map<uint32, uint32>* creatureWeights)
