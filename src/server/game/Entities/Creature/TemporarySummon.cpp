@@ -249,7 +249,13 @@ void TempSummon::InitStats(WorldObject* summoner, Milliseconds duration)
             unitSummoner->m_SummonSlot[slot] = GetGUID();
         }
 
-        if (!m_Properties->GetFlags().HasFlag(SummonPropertiesFlags::UseCreatureLevel))
+        if (TakesKeystoneRunStats(summoner))
+        {
+            SelectLevel();
+            UpdateAttackPowerAndDamage(false);
+            UpdateAttackPowerAndDamage(true);
+        }
+        else if (!m_Properties->GetFlags().HasFlag(SummonPropertiesFlags::UseCreatureLevel))
         {
             int32 minLevel = m_unitData->ScalingLevelMin + m_unitData->ScalingLevelDelta;
             int32 maxLevel = m_unitData->ScalingLevelMax + m_unitData->ScalingLevelDelta;
@@ -274,6 +280,16 @@ void TempSummon::InitStats(WorldObject* summoner, Milliseconds duration)
 
     if (m_Properties->GetFlags().HasFlag(SummonPropertiesFlags::SummonFromBattlePetJournal))
         RemoveNpcFlag(UNIT_NPC_FLAG_WILD_BATTLE_PET);
+}
+
+bool TempSummon::TakesKeystoneRunStats(WorldObject const* summoner) const
+{
+    Unit const* unitSummoner = summoner ? summoner->ToUnit() : nullptr;
+    if (!unitSummoner || unitSummoner->IsPlayer() || unitSummoner->IsPet() || unitSummoner->IsControlledByPlayer() || unitSummoner->GetCharmerOrOwnerGUID().IsPlayer())
+        return false;
+
+    InstanceMap const* instance = GetMap()->ToInstanceMap();
+    return instance && instance->GetChallengeModeRun();
 }
 
 namespace
@@ -677,7 +693,9 @@ void Guardian::InitStats(WorldObject* summoner, Milliseconds duration)
 {
     Minion::InitStats(summoner, duration);
 
-    InitStatsForLevel(GetLevel()); // level is already initialized in TempSummon::InitStats, so use that
+    // a creature's guardian in a keystone run already has the run's creature stats from TempSummon::InitStats
+    if (!TakesKeystoneRunStats(summoner))
+        InitStatsForLevel(GetLevel()); // level is already initialized in TempSummon::InitStats, so use that
 
     if (GetOwner()->GetTypeId() == TYPEID_PLAYER && HasUnitTypeMask(UNIT_MASK_CONTROLABLE_GUARDIAN))
         m_charmInfo->InitCharmCreateSpells();

@@ -18,7 +18,6 @@
 #ifndef TRINITYCORE_CHALLENGE_MODE_RUN_H
 #define TRINITYCORE_CHALLENGE_MODE_RUN_H
 
-#include "AsyncCallbackProcessor.h"
 #include "DatabaseEnvFwd.h"
 #include "Define.h"
 #include "MythicPlusMgr.h"
@@ -62,6 +61,20 @@ static constexpr uint32 SPELL_VOID_PULSAR_EMPOWER    = 1216943;  // players: 4% 
 static constexpr uint32 SPELL_XALATATHS_GIFT_PULSAR  = 1216944;  // creatures: +10% damage done, -20% damage taken, 20 s, 5 stacks
 // Resilient Keystones: an over-time or reset keystone of this level or higher does not drop below the owner's resilient level
 static constexpr uint32 KEYSTONE_RESILIENCE_MIN_LEVEL = 12;
+// Xal'atath's Guile: a death costs MythicPlus.DeathPenaltyFinalAffix seconds, never taking the time left below the final minute
+static constexpr uint32 KEYSTONE_GUILE_FINAL_MINUTE_MS = 60 * 1000;
+
+// the keystone a finished or reset run changes: everything the change needs, so that it does not depend on the run object
+struct ChallengeModeKeystoneChange
+{
+    ObjectGuid Owner;
+    ObjectGuid Item;
+    MapChallengeModeEntry const* ChallengeMode = nullptr;
+    uint32 Level = 0;
+    int32 LevelChange = 0;
+    bool ChangeDungeon = false;
+    char const* Reason = "";
+};
 
 /**
  * One keystone run in an instance that a Font of Power switched to Mythic Keystone difficulty.
@@ -73,7 +86,8 @@ static constexpr uint32 KEYSTONE_RESILIENCE_MIN_LEVEL = 12;
  * when the run is over time; every party member in the instance gets a character_mythic_plus_run row.
  * Every hostile creature of the instance carries Challenger's Might for the run's level and affixes; every player in the
  * instance carries Challenger's Burden with the run's death penalty.
- * The run reads and writes character_mythic_plus_run asynchronously; its callbacks run in Update() on the map thread.
+ * The run reads and writes character_mythic_plus_run asynchronously; its callbacks capture what they need by value and run on
+ * the MythicPlusMgr's processors (World::Update), so a run destroyed before they complete (map unload) still changes the keystone.
  */
 class TC_GAME_API ChallengeModeRun
 {
@@ -81,6 +95,11 @@ public:
     ChallengeModeRun(InstanceMap* map, MapChallengeModeEntry const* challengeMode, uint32 level, KeystoneAffixes const& affixes,
         ObjectGuid keystoneOwner, ObjectGuid keystoneItem);
     ~ChallengeModeRun();
+
+    // the death penalty of the next death in milliseconds: 0 under Lindormi's Guidance, MythicPlus.DeathPenaltyFinalAffix seconds
+    // under the season's final affix clamped so that the time left does not drop below KEYSTONE_GUILE_FINAL_MINUTE_MS,
+    // MythicPlus.DeathPenalty seconds otherwise
+    uint32 GetNextDeathPenaltyMs() const;
 
     void Start();
     void Update(uint32 diff);
@@ -147,9 +166,10 @@ private:
     void ApplyBurden(Player* player) const;
     uint32 GetDeathPenaltySeconds() const;
     uint32 ComputeUpgradeLevels(uint32 durationMs) const;
+    ChallengeModeKeystoneChange MakeKeystoneChange(int32 levelChange, bool changeDungeon, char const* reason) const;
     // a failed keystone of KEYSTONE_RESILIENCE_MIN_LEVEL or higher reads the owner's resilient level first, asynchronously
-    void UpdateKeystone(int32 levelChange, bool changeDungeon, char const* reason);
-    void ChangeKeystone(int32 levelChange, bool changeDungeon, char const* reason, std::optional<uint32> resilientLevel);
+    static void UpdateKeystone(ChallengeModeKeystoneChange const& change);
+    static void ChangeKeystone(ChallengeModeKeystoneChange const& change, std::optional<uint32> resilientLevel);
     // commits the party's character_mythic_plus_run rows asynchronously, then calls afterSave
     void SaveRuns(uint32 durationMs, bool inTime, float runScore, std::function<void()> afterSave);
 
@@ -173,9 +193,6 @@ private:
     uint32 _pulsarCastLeftMs;       // the running Void Pulsar cast, 0 when none
     uint32 _pulsarMoveMs;
     std::vector<VoidPulsar> _voidPulsars;
-
-    QueryCallbackProcessor _queryCallbacks;
-    AsyncCallbackProcessor<TransactionCallback> _transactionCallbacks;
 };
 
 #endif // TRINITYCORE_CHALLENGE_MODE_RUN_H

@@ -47,6 +47,9 @@ class TC_GAME_API TempSummon : public Creature
         virtual ~TempSummon();
         void Update(uint32 diff) override;
         virtual void InitStats(WorldObject* summoner, Milliseconds duration);
+        // a summon of a creature (not of a player or its pets) in an instance that holds a keystone run takes its own
+        // Mythic Keystone difficulty tuning, level and stats like a spawned creature of the run, not its summoner's
+        bool TakesKeystoneRunStats(WorldObject const* summoner) const;
         virtual void InitSummon(WorldObject* summoner);
         void UpdateObjectVisibilityOnCreate() override;
         void UpdateObjectVisibilityOnDestroy() override;

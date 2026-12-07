@@ -1629,12 +1629,26 @@ void Creature::UpdateLevelDependantStats()
     uint32 basehp = GetMaxHealthByLevel(level);
     uint32 health = uint32(basehp * healthmod);
 
+    // a creature of a keystone run keeps Challenger's Might on its new base health and its current health fraction
+    bool keystoneScaled = IsInWorld() && IsAlive() && GetMaxHealth() && HasAura(SPELL_CHALLENGERS_MIGHT);
+    uint64 maxHealthBefore = GetMaxHealth();
+    uint64 healthBefore = GetHealth();
+    float healthPctBefore = keystoneScaled ? GetHealthPct() : 100.0f;
+
     SetCreateHealth(health);
     SetMaxHealth(health);
     SetHealth(health);
     ResetPlayerDamageReq();
 
     SetStatFlatModifier(UNIT_MOD_HEALTH, BASE_VALUE, (float)health);
+    if (keystoneScaled)
+    {
+        // UNIT_MOD_HEALTH holds Challenger's Might: the max health above is the base health without it
+        UpdateMaxHealth();
+        SetHealth(std::max<uint64>(1, CountPctFromMaxHealth(healthPctBefore)));
+        TC_LOG_INFO("server.mythicplus", "Mythic+: level dependant stats of {} ({} entry {}) under Challenger's Might at level {}: base health {}, max health {} -> {}, health {} -> {} ({:.1f}% -> {:.1f}%)",
+            GetName(), GetGUID().ToString(), GetEntry(), level, health, maxHealthBefore, GetMaxHealth(), healthBefore, GetHealth(), healthPctBefore, GetHealthPct());
+    }
 
     // mana
     Powers powerType = CalculateDisplayPowerType();

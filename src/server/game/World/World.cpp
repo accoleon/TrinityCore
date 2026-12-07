@@ -3524,6 +3524,7 @@ void World::LoadPersistentWorldVariables()
 void World::ProcessAsyncCallbacks()
 {
     _queryProcessor.ProcessReadyCallbacks();
+    sMythicPlusMgr->ProcessAsyncCallbacks();
     _coroutineExecutor->ResumeReadyCoroutines();
 }
 

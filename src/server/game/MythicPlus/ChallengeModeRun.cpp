@@ -83,7 +83,12 @@ ChallengeModeRun::ChallengeModeRun(InstanceMap* map, MapChallengeModeEntry const
 {
 }
 
-ChallengeModeRun::~ChallengeModeRun() = default;
+ChallengeModeRun::~ChallengeModeRun()
+{
+    static char const* const StateNames[] = { "countdown", "running", "completed", "abandoned" };
+    TC_LOG_INFO("server.mythicplus", "Mythic+: keystone run {} +{} of instance {} destroyed (state {}); its keystone change does not depend on it",
+        _challengeMode->ID, _level, _map->GetInstanceId(), StateNames[AsUnderlyingType(_state)]);
+}
 
 void ChallengeModeRun::Start()
 {
@@ -106,9 +111,6 @@ void ChallengeModeRun::Start()
 
 void ChallengeModeRun::Update(uint32 diff)
 {
-    _transactionCallbacks.ProcessReadyCallbacks();
-    _queryCallbacks.ProcessReadyCallbacks();
-
     if (_state == ChallengeModeRunState::Running)
     {
         UpdatePulsar(diff);
@@ -453,8 +455,13 @@ void ChallengeModeRun::OnPlayerDeath(Player* player)
     if (_state != ChallengeModeRunState::Running)
         return;
 
+    uint32 timeLimitMs = GetTimeLimitMs();
+    uint32 elapsedBeforeMs = GetElapsedMs();
+    uint32 deathPenaltyMs = GetNextDeathPenaltyMs();
+    char const* penaltyRule = HasAffix(KEYSTONE_AFFIX_LINDORMIS_GUIDANCE) ? "Lindormi's Guidance"
+        : (sMythicPlusMgr->GetFinalAffix() && HasAffix(sMythicPlusMgr->GetFinalAffix())) ? "Xal'atath's Guile, not below the final minute" : "base";
     ++_deathCount;
-    _penaltyMs += GetDeathPenaltySeconds() * IN_MILLISECONDS;
+    _penaltyMs += deathPenaltyMs;
 
     WorldPackets::MythicPlus::ChallengeModeUpdateDeathCount deathCount;
     deathCount.NewDeathCount = _deathCount;
@@ -465,8 +472,9 @@ void ChallengeModeRun::OnPlayerDeath(Player* player)
         SendElapsedTimer(member);
     });
 
-    TC_LOG_INFO("server.mythicplus", "Mythic+: {} died in keystone {} +{} (instance {}): death count {}, penalty {} s, elapsed {} s",
-        player->GetName(), _challengeMode->ID, _level, _map->GetInstanceId(), _deathCount, _penaltyMs / IN_MILLISECONDS, GetElapsedMs() / IN_MILLISECONDS);
+    TC_LOG_INFO("server.mythicplus", "Mythic+: {} died in keystone {} +{} (instance {}): death count {}, penalty {} s, this death {:.1f} s ({}), time left {:.1f} s -> {:.1f} s, elapsed {} s",
+        player->GetName(), _challengeMode->ID, _level, _map->GetInstanceId(), _deathCount, _penaltyMs / IN_MILLISECONDS, deathPenaltyMs / 1000.0, penaltyRule,
+        (int32(timeLimitMs) - int32(elapsedBeforeMs)) / 1000.0, (int32(timeLimitMs) - int32(GetElapsedMs())) / 1000.0, GetElapsedMs() / IN_MILLISECONDS);
 }
 
 void ChallengeModeRun::OnScenarioCompleted()
@@ -549,15 +557,18 @@ void ChallengeModeRun::OnScenarioCompleted()
     sMythicPlusMgr->AwardEndOfRunLoot(players, _challengeMode, _level, inTime);
 
     // the keystone and the clients' map stats change once the run's rows are committed
-    SaveRuns(_finalDurationMs, inTime, runScore, [this, inTime, upgradeLevels]()
+    // in time: up by the earned levels, another season dungeon; over time: down one level, another season dungeon
+    ChallengeModeKeystoneChange change = MakeKeystoneChange(inTime ? int32(upgradeLevels) : -1, true, inTime ? "in time" : "over time");
+    std::vector<ObjectGuid> members;
+    for (Player* player : players)
+        members.push_back(player->GetGUID());
+    SaveRuns(_finalDurationMs, inTime, runScore, [change, members = std::move(members)]()
     {
-        // in time: up by the earned levels, another season dungeon; over time: down one level, another season dungeon
-        UpdateKeystone(inTime ? int32(upgradeLevels) : -1, true, inTime ? "in time" : "over time");
+        UpdateKeystone(change);
 
-        _map->DoOnPlayers([](Player* player)
-        {
-            player->GetSession()->SendMythicPlusAllMapStats();
-        });
+        for (ObjectGuid const& member : members)
+            if (Player* player = ObjectAccessor::FindConnectedPlayer(member))
+                player->GetSession()->SendMythicPlusAllMapStats();
     });
 }
 
@@ -585,7 +596,7 @@ void ChallengeModeRun::Abandon(Player* player)
     TC_LOG_INFO("server.mythicplus", "Mythic+: {} reset keystone {} +{} in instance {} after {} s", player ? player->GetName() : std::string("<server>"),
         _challengeMode->ID, _level, _map->GetInstanceId(), GetElapsedMs() / IN_MILLISECONDS);
 
-    UpdateKeystone(-1, false, "reset");
+    UpdateKeystone(MakeKeystoneChange(-1, false, "reset"));
 }
 
 uint32 ChallengeModeRun::GetTimeLimitMs() const
@@ -651,7 +662,12 @@ void ChallengeModeRun::ApplyScaling(Creature* creature) const
 
     FactionTemplateEntry const* faction = creature->GetFactionTemplateEntry();
     if (!faction || !faction->IsHostileToPlayers())
+    {
+        if (TempSummon const* summon = creature->ToTempSummon(); summon && summon->GetSummonerGUID().IsCreature())
+            TC_LOG_INFO("server.mythicplus", "Mythic+: summon {} ({} entry {}) of {} in keystone +{} instance {}: not scaled, faction {} is not hostile to players",
+                creature->GetName(), creature->GetGUID().ToString(), creature->GetEntry(), summon->GetSummonerGUID().ToString(), _level, _map->GetInstanceId(), creature->GetFaction());
         return;
+    }
 
     SpellInfo const* spellInfo = sSpellMgr->GetSpellInfo(SPELL_CHALLENGERS_MIGHT, DIFFICULTY_NONE);
     if (!spellInfo)
@@ -703,6 +719,17 @@ void ChallengeModeRun::ApplyScaling(Creature* creature) const
 
     AuraEffect const* healthEffect = aura->GetEffect(EFFECT_0);
     AuraEffect const* damageEffect = aura->GetEffect(EFFECT_1);
+    if (TempSummon const* summon = creature->ToTempSummon())
+    {
+        Creature const* summoner = summon->GetSummonerGUID().IsCreature() ? _map->GetCreature(summon->GetSummonerGUID()) : nullptr;
+        TC_LOG_INFO("server.mythicplus", "Mythic+: Challenger's Might on summon {} ({} entry {}) of {} (entry {}, content tuning {}, level {}): keystone +{} instance {}, "
+            "health modifier {:.2f} content tuning {} level {}, health {:+}% damage {:+}%, max health {} -> {}, health {}",
+            creature->GetName(), creature->GetGUID().ToString(), creature->GetEntry(), summon->GetSummonerGUID().ToString(), summoner ? summoner->GetEntry() : 0,
+            summoner ? int32(summoner->m_unitData->ContentTuningID) : 0, summoner ? summoner->GetLevel() : 0, _level, _map->GetInstanceId(),
+            creature->GetCreatureDifficulty()->HealthModifier, int32(creature->m_unitData->ContentTuningID), creature->GetLevel(),
+            healthEffect ? healthEffect->GetAmount() : 0, damageEffect ? damageEffect->GetAmount() : 0, maxHealthBefore, creature->GetMaxHealth(), creature->GetHealth());
+        return;
+    }
     TC_LOG_DEBUG("server.mythicplus", "Mythic+: Challenger's Might on {} ({} entry {} spawn {}) boss {} minion {}: keystone +{} instance {}, health {:+}% damage {:+}%, max health {} -> {}, health {}",
         creature->GetName(), creature->GetGUID().ToString(), creature->GetEntry(), creature->GetSpawnId(), boss ? 1 : 0, minion ? 1 : 0, _level, _map->GetInstanceId(),
         healthEffect ? healthEffect->GetAmount() : 0, damageEffect ? damageEffect->GetAmount() : 0, maxHealthBefore, creature->GetMaxHealth(), creature->GetHealth());
@@ -747,11 +774,28 @@ void ChallengeModeRun::SendToPlayers(WorldPacket const* packet) const
 
 uint32 ChallengeModeRun::GetDeathPenaltySeconds() const
 {
+    if (HasAffix(KEYSTONE_AFFIX_LINDORMIS_GUIDANCE))
+        return 0;
+
     int32 finalAffix = sMythicPlusMgr->GetFinalAffix();
     if (finalAffix && std::find(_affixes.begin(), _affixes.end(), finalAffix) != _affixes.end())
         return sConfigMgr->GetIntDefault("MythicPlus.DeathPenaltyFinalAffix", 15);
 
     return sConfigMgr->GetIntDefault("MythicPlus.DeathPenalty", 5);
+}
+
+uint32 ChallengeModeRun::GetNextDeathPenaltyMs() const
+{
+    uint32 penaltyMs = GetDeathPenaltySeconds() * IN_MILLISECONDS;
+    int32 finalAffix = sMythicPlusMgr->GetFinalAffix();
+    if (!finalAffix || !HasAffix(finalAffix) || HasAffix(KEYSTONE_AFFIX_LINDORMIS_GUIDANCE))
+        return penaltyMs;
+
+    // Xal'atath's Guile: a death takes time until the final minute of the run, never below it
+    uint32 elapsedMs = GetElapsedMs();
+    uint32 timeLeftMs = GetTimeLimitMs() > elapsedMs ? GetTimeLimitMs() - elapsedMs : 0;
+    uint32 aboveFinalMinuteMs = timeLeftMs > KEYSTONE_GUILE_FINAL_MINUTE_MS ? timeLeftMs - KEYSTONE_GUILE_FINAL_MINUTE_MS : 0;
+    return std::min(penaltyMs, aboveFinalMinuteMs);
 }
 
 uint32 ChallengeModeRun::ComputeUpgradeLevels(uint32 durationMs) const
@@ -765,58 +809,71 @@ uint32 ChallengeModeRun::ComputeUpgradeLevels(uint32 durationMs) const
     return levels;
 }
 
-void ChallengeModeRun::UpdateKeystone(int32 levelChange, bool changeDungeon, char const* reason)
+ChallengeModeKeystoneChange ChallengeModeRun::MakeKeystoneChange(int32 levelChange, bool changeDungeon, char const* reason) const
 {
-    if (levelChange >= 0 || _level < KEYSTONE_RESILIENCE_MIN_LEVEL || sMythicPlusMgr->GetSeasonMaps().empty())
+    ChallengeModeKeystoneChange change;
+    change.Owner = _keystoneOwner;
+    change.Item = _keystoneItem;
+    change.ChallengeMode = _challengeMode;
+    change.Level = _level;
+    change.LevelChange = levelChange;
+    change.ChangeDungeon = changeDungeon;
+    change.Reason = reason;
+    return change;
+}
+
+void ChallengeModeRun::UpdateKeystone(ChallengeModeKeystoneChange const& change)
+{
+    if (change.LevelChange >= 0 || change.Level < KEYSTONE_RESILIENCE_MIN_LEVEL || sMythicPlusMgr->GetSeasonMaps().empty())
     {
-        ChangeKeystone(levelChange, changeDungeon, reason, {});
+        ChangeKeystone(change, {});
         return;
     }
 
     // Resilient Keystones (spell 1220643): a failed keystone of level 12 or higher does not drop below the lowest of the
     // owner's best in-time levels over every season dungeon
     CharacterDatabasePreparedStatement* stmt = CharacterDatabase.GetPreparedStatement(CHAR_SEL_CHARACTER_MYTHIC_PLUS_BEST_IN_TIME);
-    stmt->setUInt64(0, _keystoneOwner.GetCounter());
+    stmt->setUInt64(0, change.Owner.GetCounter());
     stmt->setInt32(1, sMythicPlusMgr->GetSeasonNumber());
-    _queryCallbacks.AddCallback(CharacterDatabase.AsyncQuery(stmt).WithPreparedCallback([this, levelChange, changeDungeon, reason](PreparedQueryResult result)
+    sMythicPlusMgr->GetQueryProcessor().AddCallback(CharacterDatabase.AsyncQuery(stmt).WithPreparedCallback([change](PreparedQueryResult result)
     {
-        ChangeKeystone(levelChange, changeDungeon, reason, ComputeResilientLevel(result));
+        ChangeKeystone(change, ComputeResilientLevel(result));
     }));
 }
 
-void ChallengeModeRun::ChangeKeystone(int32 levelChange, bool changeDungeon, char const* reason, std::optional<uint32> resilientLevel)
+void ChallengeModeRun::ChangeKeystone(ChallengeModeKeystoneChange const& change, std::optional<uint32> resilientLevel)
 {
-    Player* owner = ObjectAccessor::FindConnectedPlayer(_keystoneOwner);
+    Player* owner = ObjectAccessor::FindConnectedPlayer(change.Owner);
     if (!owner)
     {
-        TC_LOG_ERROR("server.mythicplus", "Mythic+: keystone owner {} is offline, the keystone is not changed ({})", _keystoneOwner.ToString(), reason);
+        TC_LOG_ERROR("server.mythicplus", "Mythic+: keystone owner {} is offline, the keystone is not changed ({})", change.Owner.ToString(), change.Reason);
         return;
     }
 
-    Item* keystone = owner->GetItemByGuid(_keystoneItem);
+    Item* keystone = owner->GetItemByGuid(change.Item);
     if (!keystone)
         keystone = owner->GetItemByEntry(MYTHIC_KEYSTONE_ITEM_ID);
     if (!keystone)
     {
-        TC_LOG_ERROR("server.mythicplus", "Mythic+: {} holds no Mythic Keystone, nothing to change ({})", owner->GetName(), reason);
+        TC_LOG_ERROR("server.mythicplus", "Mythic+: {} holds no Mythic Keystone, nothing to change ({})", owner->GetName(), change.Reason);
         return;
     }
 
-    uint32 newLevel = uint32(std::max<int32>(2, int32(_level) + levelChange));
+    uint32 newLevel = uint32(std::max<int32>(2, int32(change.Level) + change.LevelChange));
     if (resilientLevel)
     {
-        uint32 floorLevel = std::min(*resilientLevel, _level);
+        uint32 floorLevel = std::min(*resilientLevel, change.Level);
         TC_LOG_INFO("server.mythicplus", "Mythic+: {}'s resilient keystone level is +{} ({} pool dungeons): keystone +{} {} -> +{} ({})",
-            owner->GetName(), *resilientLevel, sMythicPlusMgr->GetSeasonMaps().size(), _level, floorLevel > newLevel ? "kept by Resilient Keystones" : "not resilient",
-            std::max(floorLevel, newLevel), reason);
+            owner->GetName(), *resilientLevel, sMythicPlusMgr->GetSeasonMaps().size(), change.Level, floorLevel > newLevel ? "kept by Resilient Keystones" : "not resilient",
+            std::max(floorLevel, newLevel), change.Reason);
         newLevel = std::max(floorLevel, newLevel);
     }
-    int32 newMap = _challengeMode->ID;
-    if (changeDungeon)
+    int32 newMap = change.ChallengeMode->ID;
+    if (change.ChangeDungeon)
     {
         std::vector<int32> candidates;
         for (int32 mapChallengeModeId : sMythicPlusMgr->GetSeasonMaps())
-            if (mapChallengeModeId != int32(_challengeMode->ID))
+            if (mapChallengeModeId != int32(change.ChallengeMode->ID))
                 candidates.push_back(mapChallengeModeId);
 
         if (!candidates.empty())
@@ -825,7 +882,7 @@ void ChallengeModeRun::ChangeKeystone(int32 levelChange, bool changeDungeon, cha
 
     MythicPlusMgr::SetKeystone(keystone, owner, newMap, newLevel);
 
-    TC_LOG_INFO("server.mythicplus", "Mythic+: {}'s keystone {} +{} -> {} +{} ({})", owner->GetName(), _challengeMode->ID, _level, newMap, newLevel, reason);
+    TC_LOG_INFO("server.mythicplus", "Mythic+: {}'s keystone {} +{} -> {} +{} ({})", owner->GetName(), change.ChallengeMode->ID, change.Level, newMap, newLevel, change.Reason);
 }
 
 uint32 ChallengeModeRun::GetResilientLevel(ObjectGuid::LowType guid)
@@ -897,11 +954,11 @@ void ChallengeModeRun::SaveRuns(uint32 durationMs, bool inTime, float runScore, 
         sWeeklyRewardMgr->OnKeystoneCompleted(player, _challengeMode, _level);
     });
 
-    _transactionCallbacks.AddCallback(CharacterDatabase.AsyncCommitTransaction(trans)).AfterComplete(
-        [this, rows, season, durationMs, inTime, afterSave = std::move(afterSave)](bool success)
+    sMythicPlusMgr->GetTransactionProcessor().AddCallback(CharacterDatabase.AsyncCommitTransaction(trans)).AfterComplete(
+        [rows, season, durationMs, inTime, challengeModeId = _challengeMode->ID, level = _level, afterSave = std::move(afterSave)](bool success)
     {
         TC_LOG_INFO("server.mythicplus", "Mythic+: saved {} character_mythic_plus_run rows for keystone {} +{} (season {}, {} ms, completedInTime {}){}",
-            rows, _challengeMode->ID, _level, season, durationMs, inTime ? 1 : 0, success ? "" : ": the commit failed");
+            rows, challengeModeId, level, season, durationMs, inTime ? 1 : 0, success ? "" : ": the commit failed");
         if (afterSave)
             afterSave();
     });

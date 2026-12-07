@@ -18,6 +18,7 @@
 #ifndef TRINITYCORE_MYTHIC_PLUS_MGR_H
 #define TRINITYCORE_MYTHIC_PLUS_MGR_H
 
+#include "AsyncCallbackProcessor.h"
 #include "DatabaseEnvFwd.h"
 #include "Define.h"
 #include "MythicPlusPacketsCommon.h"
@@ -33,6 +34,12 @@ struct MythicPlusSeasonEntry;
 
 static constexpr uint32 MYTHIC_KEYSTONE_ITEM_ID = 180653;
 static constexpr std::size_t MAX_KEYSTONE_AFFIXES = 4;
+
+// Lindormi's Guidance (KeystoneAffix 165): on keystones of level KEYSTONE_LINDORMIS_GUIDANCE_MIN_LEVEL to
+// KEYSTONE_LINDORMIS_GUIDANCE_MAX_LEVEL of a season that tracks it; a death costs no time and it adds no score
+static constexpr int32 KEYSTONE_AFFIX_LINDORMIS_GUIDANCE = 165;
+static constexpr uint32 KEYSTONE_LINDORMIS_GUIDANCE_MIN_LEVEL = 2;
+static constexpr uint32 KEYSTONE_LINDORMIS_GUIDANCE_MAX_LEVEL = 5;
 
 using KeystoneAffixes = std::array<int32, MAX_KEYSTONE_AFFIXES>;
 
@@ -82,6 +89,7 @@ struct MythicPlusLootResult
  *            highest-BonusRating affix and the BonusRating 0 affixes), one per week in DB2 order
  *   slot 2, 3 - Tyrannical and Fortified, their order swapping every week
  *   slot 4 - the season's highest-BonusRating affix, which replaces slot 1 on a keystone that reaches it
+ * Lindormi's Guidance, when the season tracks it, follows the level affixes on keystones of level 2 to 5.
  * The week number is the weekly quest reset counted in whole weeks since the epoch, so the rotation advances at
  * the weekly reset without a restart. MythicPlus.Affixes replaces the rotation with a fixed list.
  */
@@ -91,6 +99,10 @@ public:
     static MythicPlusMgr* instance();
 
     void Initialize();
+    // the keystone runs' database callbacks (World::Update, after the maps): they outlive the run that queued them
+    void ProcessAsyncCallbacks();
+    QueryCallbackProcessor& GetQueryProcessor() { return _queryCallbacks; }
+    AsyncCallbackProcessor<TransactionCallback>& GetTransactionProcessor() { return _transactionCallbacks; }
 
     bool IsActive() const;
     MythicPlusSeasonEntry const* GetSeason() const;
@@ -149,6 +161,10 @@ private:
     std::array<uint32, MAX_KEYSTONE_AFFIXES> _affixLevels = { 5, 7, 10, 12 };
     KeystoneAffixes _affixOverride = { };
     bool _hasAffixOverride = false;
+    bool _hasLindormisGuidance = false;
+
+    QueryCallbackProcessor _queryCallbacks;
+    AsyncCallbackProcessor<TransactionCallback> _transactionCallbacks;
 };
 
 #define sMythicPlusMgr MythicPlusMgr::instance()
