@@ -1,0 +1,5 @@
+db world "SELECT state FROM updates WHERE name='2026_12_07_25_world_dragon_isles_pack_near_duplicate_spawns.sql'" == RELEASED
+db world "SELECT COUNT(*) FROM creature a JOIN creature b ON a.id=b.id AND a.map=b.map AND a.guid<b.guid AND a.guid<10000000 AND b.guid BETWEEN 99000000 AND 99999999 AND SQRT(POW(a.position_x-b.position_x,2)+POW(a.position_y-b.position_y,2)+POW(a.position_z-b.position_z,2))<3 WHERE a.map=2444" == 0
+db world "SELECT COUNT(*) FROM creature WHERE id=187505" == 1
+db "SELECT q.status FROM character_queststatus q JOIN characters c ON c.guid=q.guid WHERE c.name='Gnawtest' AND q.quest=66263" == 1
+db "SELECT o.data FROM character_queststatus_objectives o JOIN characters c ON c.guid=o.guid WHERE c.name='Gnawtest' AND o.quest=66263 AND o.objective=0" == 1
