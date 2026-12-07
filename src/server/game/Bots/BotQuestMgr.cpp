@@ -4683,14 +4683,29 @@ uint32 BotQuestMgr::QuestInstanceRowMap(Player const* bot, BotGuideRoute const* 
 
 void BotQuestMgr::GiveUpInstanceContent(Player* bot, State& state, uint32 questId, uint32 mapId, char const* at)
 {
-    MapEntry const* const entry = sMapStore.LookupEntry(mapId);
+    MapEntry const* const entry = mapId != INSTANCE_MAP_UNSPAWNED ? sMapStore.LookupEntry(mapId) : nullptr;
     Quest const* const quest = sObjectMgr->GetQuestTemplate(questId);
-    std::string const detail = Trinity::StringFormat(
-        "guide '{}' step {} ({}) works quest {} '{}' (QuestInfo {}) on map {} '{}', a {} the bot is not running: it stands on map {}, "
-        "is in no Dungeon Finder group and no group member is inside",
-        state.Route ? state.Route->Key : std::string(), state.Step, at, questId, quest ? quest->GetLogTitle() : std::string(),
-        quest ? quest->GetQuestInfoID() : 0u, mapId, entry ? entry->MapName[DEFAULT_LOCALE] : "",
-        entry && entry->IsRaid() ? "raid" : "dungeon", bot->GetMapId());
+    std::string detail;
+    if (mapId == INSTANCE_MAP_UNSPAWNED)
+    {
+        std::string targets;
+        if (state.Route && state.Step < state.Route->Steps.size())
+            for (uint32 npc : state.Route->Steps[state.Step].NpcEntries())
+                targets += (targets.empty() ? "" : ", ") + std::to_string(npc);
+        detail = Trinity::StringFormat(
+            "guide '{}' step {} ({}) works dungeon or raid quest {} '{}' (QuestInfo {}) whose target creature(s) [{}] have no spawn "
+            "in the world data: its instance places them; the bot stands on map {}, is in no Dungeon Finder group",
+            state.Route ? state.Route->Key : std::string(), state.Step, at, questId, quest ? quest->GetLogTitle() : std::string(),
+            quest ? quest->GetQuestInfoID() : 0u, targets, bot->GetMapId());
+        mapId = 0;
+    }
+    else
+        detail = Trinity::StringFormat(
+            "guide '{}' step {} ({}) works quest {} '{}' (QuestInfo {}) on map {} '{}', a {} the bot is not running: it stands on map {}, "
+            "is in no Dungeon Finder group and no group member is inside",
+            state.Route ? state.Route->Key : std::string(), state.Step, at, questId, quest ? quest->GetLogTitle() : std::string(),
+            quest ? quest->GetQuestInfoID() : 0u, mapId, entry ? entry->MapName[DEFAULT_LOCALE] : "",
+            entry && entry->IsRaid() ? "raid" : "dungeon", bot->GetMapId());
     bool const recorded = RecordProblem(bot, state, questId, PROBLEM_INSTANCE_CONTENT, detail);
     GuideEv("quest", "given_up", bot, state).UInt("quest", questId).Str("reason", PROBLEM_INSTANCE_CONTENT)
         .Str("then", "skip_quest").Str("at", at).UInt("map", mapId).UInt("bot_map", bot->GetMapId())
@@ -4739,6 +4754,10 @@ uint32 BotQuestMgr::RowTargetInstanceMap(Player const* bot, BotGuideStep const& 
                 addItemSources(uint32(objective->ObjectID));
         }
 
+    // A dungeon boss the world data spawns nowhere is placed by its instance: no target of the row standing on a
+    // map the bot can reach counts as the instance's, as a target spawned only in such an instance does.
+    if (entries.empty())
+        return 0;
     uint32 instanceMap = 0;
     for (uint32 entry : entries)
         for (BotCreatureSpawnPoint const& spawn : GetCreatureSpawnPoints(entry))
@@ -4748,7 +4767,7 @@ uint32 BotQuestMgr::RowTargetInstanceMap(Player const* bot, BotGuideStep const& 
             if (!instanceMap)
                 instanceMap = spawn.Map;
         }
-    return instanceMap;
+    return instanceMap ? instanceMap : INSTANCE_MAP_UNSPAWNED;
 }
 
 uint32 BotQuestMgr::RowInstanceMap(Player const* bot, BotGuideRoute const* route, uint32 index)

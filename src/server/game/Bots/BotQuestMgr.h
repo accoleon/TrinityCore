@@ -1347,8 +1347,11 @@ private:
     static bool IsGroupInstanceQuest(Quest const* quest);
     /// The dungeon or raid map holding every spawn of the creatures \a step targets - its named creatures, its
     /// objective's creature, the loot-source creatures of its item or its objective's item - when each of those maps
-    /// is `InstanceOutOfReach` for \a bot; 0 otherwise (no spawned target, or a spawn on any other map).
+    /// is `InstanceOutOfReach` for \a bot, `INSTANCE_MAP_UNSPAWNED` when none of them is spawned anywhere; 0 otherwise (no
+    /// target creature, or a spawn on any other map).
     static uint32 RowTargetInstanceMap(Player const* bot, BotGuideStep const& step);
+    /// `RowTargetInstanceMap`'s answer for a row whose target creatures have no spawn on any map.
+    static constexpr uint32 INSTANCE_MAP_UNSPAWNED = 0xFFFFFFFEu;
     /// The instance row \a index of \a route needs: a dungeon or raid quest (`IsGroupInstanceQuest`) the bot does not
     /// hold complete or rewarded, whose row lies on a map `InstanceOutOfReach` or whose targets do
     /// (`RowTargetInstanceMap`); 0 otherwise.
