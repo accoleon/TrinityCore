@@ -4025,10 +4025,16 @@ bool BotQuestMgr::CreditGossipHelloProxyObjective(Player* bot, State& state, Bot
 
     // A row whose NPC's hello gives the credit takes any crediting creature; a row whose NPC does not (Zygor names a
     // template that has no script and no spawn) takes only a crediting creature of the same name; a row without an NPC
-    // (an `objective` row: "Watch the dialogue") takes any creature whose hello gives it.
+    // (an `objective` row: "Watch the dialogue") takes any creature whose hello gives it. A row whose NPC does not
+    // credit and has no spawn on the bot's map cannot be talked to at all: the crediting creature at the row's point,
+    // whatever its name, is the one the objective means.
     bool const rowCredits = step.NpcId && gives(step.NpcId);
     CreatureTemplate const* rowTemplate = step.NpcId ? sObjectMgr->GetCreatureTemplate(step.NpcId) : nullptr;
-    if (step.NpcId && !rowCredits && (!rowTemplate || rowTemplate->Name.empty()))
+    uint32 const botMap = bot->GetMapId();
+    bool const rowUnspawned = step.NpcId && !rowCredits && std::ranges::none_of(GetCreatureSpawnPoints(step.NpcId),
+        [botMap](BotCreatureSpawnPoint const& spawn) { return spawn.Map == botMap; });
+    bool const anyName = rowCredits || !step.NpcId || rowUnspawned;
+    if (!anyName && (!rowTemplate || rowTemplate->Name.empty()))
         return false;
 
     // Every creature whose gossip hello gives the same credit stands in for the row's NPC: Zygor names one entry for
@@ -4043,7 +4049,7 @@ bool BotQuestMgr::CreditGossipHelloProxyObjective(Player* bot, State& state, Bot
                 && gives(uint32(source.second)))
             {
                 CreatureTemplate const* sourceTemplate = sObjectMgr->GetCreatureTemplate(uint32(source.second));
-                if (rowCredits || !step.NpcId || (sourceTemplate && sourceTemplate->Name == rowTemplate->Name))
+                if (anyName || (sourceTemplate && rowTemplate && sourceTemplate->Name == rowTemplate->Name))
                     entries.push_back(uint32(source.second));
             }
     if (entries.empty())
