@@ -1,0 +1,10 @@
+12-07 00:14:23.217  11116  Guide.quest.staged                 gm                    {"quest":66784,"verb":"add","status":3}
+12-07 00:14:24.421  11151  Guide.quest.objective              bot               31  {"step":633,"quest":66784,"objective":42836702,"objective_type":0,"object":191235,"from":0,"to":20,"required":20}
+12-07 00:14:24.421  11152  Guide.quest.objectives_done        bot               31  {"step":633,"quest":66784}
+12-07 00:14:28.205  11181  Guide.step.open                    bot         94        {"guide":"Leveling Guides\\Dragonflight (10-70)\\Full Zones (Story + Side Quests)\\Ohn'ahran Plains (Full Zone)","step":638,"zygor_step":340,"action":"talk",...
+12-07 00:14:28.205  11182  Guide.step.done                    bot         94        {"guide":"Leveling Guides\\Dragonflight (10-70)\\Full Zones (Story + Side Quests)\\Ohn'ahran Plains (Full Zone)","step":638,"zygor_step":340,"ms":0}
+12-07 00:14:28.455  11192  Guide.step.open                    bot         95        {"guide":"Leveling Guides\\Dragonflight (10-70)\\Full Zones (Story + Side Quests)\\Ohn'ahran Plains (Full Zone)","step":639,"zygor_step":340,"action":"turnin...
+12-07 00:15:02.255  11665  Guide.quest.turned_in              bot         95        {"step":639,"quest":66784,"quest_level":35,"to":"npc","entry":191494,"xp":4800,"reward_item":0}
+12-07 00:15:02.255  11666  Guide.step.done                    bot         95        {"guide":"Leveling Guides\\Dragonflight (10-70)\\Full Zones (Story + Side Quests)\\Ohn'ahran Plains (Full Zone)","step":639,"zygor_step":340,"ms":33799}
+12-07 00:15:02.513  11669  Guide.step.open                    bot         97        {"guide":"Leveling Guides\\Dragonflight (10-70)\\Full Zones (Story + Side Quests)\\Ohn'ahran Plains (Full Zone)","step":643,"zygor_step":344,"action":"talk",...
+12-07 00:15:02.513  11670  Guide.step.done                    bot         97        {"guide":"Leveling Guides\\Dragonflight (10-70)\\Full Zones (Story + Side Quests)\\Ohn'ahran Plains (Full Zone)","step":643,"zygor_step":344,"ms":0}
