@@ -1862,11 +1862,13 @@ public:
     /// roster role counts plus the class's tank/heal/damage specs the automatic
     /// policy reads), or set it through the same `Player::ActivateTalentGroup`
     /// path the policy and the LFG roles use. `auto` lets the policy pick (role
-    /// toward 20/20/60, then the least-carried spec); setting a spec while the
-    /// bot's rotation is pinned is refused.
+    /// toward 20% tank / 80% damage, then the least-carried spec); setting a spec
+    /// while the bot's rotation is pinned is refused. A heal spec set on a bot
+    /// outside any group or finder seat is left for a damage spec on its next
+    /// spec check (pin the rotation to keep it).
     /// `.bots spec rebalance [apply]` - plan (no argument) or apply the one-time
-    /// move of idle, unpinned, online damage bots into short tank/heal roles
-    /// until the online roles reach round(0.2 N) tanks and healers.
+    /// move of idle, unpinned, online damage bots into the tank role until the
+    /// online roles reach round(0.2 N) tanks.
     // .bots talents <bot> [<build>|clear|list]: `list` (or no argument) prints the named builds of the
     // bot's specialization and its current override; `<build>` makes an online bot of that specialization use the
     // named build in place of its spec's `bot_talent_build`; `clear` returns it to the spec's build. The choice is

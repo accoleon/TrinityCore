@@ -960,6 +960,14 @@ uint32 BotLfgMgr::GetPendingRestoreSpec(ObjectGuid guid) const
     return deferred == _deferredSpecRestore.end() ? 0 : deferred->second;
 }
 
+bool BotLfgMgr::IsFinderOwned(ObjectGuid guid) const
+{
+    if (_assignment.count(guid) || _deferredSpecRestore.count(guid) || _savedSeats.count(guid))
+        return true;
+
+    return sLFGMgr->GetState(guid) != lfg::LFG_STATE_NONE;
+}
+
 bool BotLfgMgr::TryRestoreSpec(Player* bot, uint32 specId, std::string const& why)
 {
     uint32 const current = uint32(bot->GetPrimarySpecialization());

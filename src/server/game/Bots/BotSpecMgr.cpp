@@ -19,11 +19,14 @@
 #include "BotAI.h"
 #include "BotMgr.h"
 #include "BotEventLog.h"
+#include "BotGearMgr.h"
+#include "BotLfgMgr.h"
 #include "BotRotationMgr.h"
 #include "BotTalentMgr.h"
 #include "CharacterDatabase.h"
 #include "Config.h"
 #include "DB2Stores.h"
+#include "Group.h"
 #include "LFGMgr.h"
 #include "Log.h"
 #include "Map.h"
@@ -44,13 +47,18 @@ namespace
     // per character (the state it acts on is gone afterwards).
     constexpr uint32 SPEC_CHECK_INTERVAL_MS = 5000;
 
-    // The party shape the roster is balanced toward: 1 tank, 1 healer, 3 damage
-    // (shares in fifths). The order is also the tie-break order.
+    // The roles listed per class by `.bots spec`, in tie-break order.
     constexpr ChrSpecializationRole ROLE_ORDER[] = { ChrSpecializationRole::Tank, ChrSpecializationRole::Healer, ChrSpecializationRole::Dps };
+
+    // The roles a bot is specced into and the roster share each is balanced toward,
+    // in fifths: 1 tank, 4 damage. A solo bot does not quest in a heal spec, so no
+    // bot is given one here; a finder healer seat respecs a healer-capable bot for
+    // the run (`BotRotationMgr::ApplyRoleSpec`) and puts its damage spec back after.
+    constexpr ChrSpecializationRole ASSIGNED_ROLES[] = { ChrSpecializationRole::Tank, ChrSpecializationRole::Dps };
 
     int64 RoleShareFifths(ChrSpecializationRole role)
     {
-        return role == ChrSpecializationRole::Dps ? 3 : 1;
+        return role == ChrSpecializationRole::Dps ? 4 : 1;
     }
 
     char const* RoleName(ChrSpecializationRole role)
@@ -278,7 +286,7 @@ Optional<ChrSpecializationRole> BotSpecMgr::ChooseRole(uint8 charClass, RoleCoun
     int64 const next = int64(counts.Total()) + 1;
     Optional<ChrSpecializationRole> best;
     int64 bestDeficit = 0;
-    for (ChrSpecializationRole role : ROLE_ORDER)
+    for (ChrSpecializationRole role : ASSIGNED_ROLES)
     {
         if (GetRoleSpecs(charClass, role).empty())
             continue;
@@ -593,9 +601,9 @@ void BotSpecMgr::Rebalance(bool apply, std::vector<std::string>& out)
         return !GetRoleSpecs(entry.Class, role).empty();
     };
 
-    for (ChrSpecializationRole role : { ChrSpecializationRole::Tank, ChrSpecializationRole::Healer })
+    // Tanks only: a heal spec is never planned (a solo bot does not quest in one).
+    for (ChrSpecializationRole role : { ChrSpecializationRole::Tank })
     {
-        ChrSpecializationRole const other = role == ChrSpecializationRole::Tank ? ChrSpecializationRole::Healer : ChrSpecializationRole::Tank;
         while (planAfter[role] < target)
         {
             std::vector<OnlineBot const*> candidates;
@@ -609,13 +617,10 @@ void BotSpecMgr::Rebalance(bool apply, std::vector<std::string>& out)
                 break;
             }
 
-            // A class that can fill only this extra role first (its bot is no
-            // use to the other one), then the most crowded (class, damage spec),
-            // then guid ascending.
+            // The most crowded (class, damage spec) first, then guid ascending.
             auto key = [&](OnlineBot const* entry)
             {
-                bool const hybrid = !GetRoleSpecs(entry->Class, other).empty();
-                return std::make_tuple(hybrid ? 1 : 0, -int64(crowd[{ entry->Class, entry->Spec }]), entry->Bot->GetGUID().GetCounter());
+                return std::make_tuple(-int64(crowd[{ entry->Class, entry->Spec }]), entry->Bot->GetGUID().GetCounter());
             };
             OnlineBot const* pick = *std::min_element(candidates.begin(), candidates.end(),
                 [&](OnlineBot const* a, OnlineBot const* b) { return key(a) < key(b); });
@@ -692,7 +697,7 @@ void BotSpecMgr::Rebalance(bool apply, std::vector<std::string>& out)
             ++after[*role];
 
     std::vector<std::pair<ChrSpecializationRole, uint32>> short_;
-    for (ChrSpecializationRole role : { ChrSpecializationRole::Tank, ChrSpecializationRole::Healer })
+    for (ChrSpecializationRole role : { ChrSpecializationRole::Tank })
         if (after[role] < target)
             short_.emplace_back(role, target - after[role]);
 
@@ -758,11 +763,17 @@ void BotSpecMgr::UpdateBot(Player* bot, uint32 /*diff*/)
         return;
     }
 
-    // The one state this policy owns: a bot that never chose a specialization is
-    // still on the class's `Initial` pseudo-spec. A bot with a real one is never
-    // re-specced, whatever happens to the class counts.
+    // A bot with a real specialization is re-specced only out of a heal spec
+    // while it quests alone; otherwise it keeps it, whatever happens to the class
+    // counts.
     if (!IsInitialSpec(bot))
+    {
+        LeaveSoloHealerSpec(bot);
         return;
+    }
+
+    // The other state this policy owns: a bot that never chose a specialization is
+    // still on the class's `Initial` pseudo-spec.
 
     // Specializations unlock at level 10 (`BotRotationMgr::BASELINE_MAX_LEVEL`);
     // below it the class baseline rotation is the right answer and the core's own
@@ -777,6 +788,67 @@ void BotSpecMgr::UpdateBot(Player* bot, uint32 /*diff*/)
         return;
 
     AssignSpec(bot);
+}
+
+uint32 BotSpecMgr::ChooseSoloDamageSpec(uint8 charClass, uint32 healerSpec) const
+{
+    // The damage spec that wears the heal spec's main stat (Shadow, Balance,
+    // Elemental, Devastation), so the intellect gear the bot carries stays
+    // useful; else the class's diversity pick (Retribution, Windwalker).
+    // `GetRoleSpecs` never offers Augmentation.
+    std::vector<uint32> const candidates = GetRoleSpecs(charClass, ChrSpecializationRole::Dps);
+    uint32 const mainStat = MainStatOf(healerSpec);
+    uint32 best = 0;
+    uint32 bestCount = std::numeric_limits<uint32>::max();
+    for (uint32 specId : candidates)
+    {
+        if (MainStatOf(specId) != mainStat)
+            continue;
+        uint32 const count = GetSpecCount(charClass, specId);
+        if (count < bestCount)
+        {
+            best = specId;
+            bestCount = count;
+        }
+    }
+
+    return best ? best : ChooseSpec(charClass, ChrSpecializationRole::Dps);
+}
+
+void BotSpecMgr::LeaveSoloHealerSpec(Player* bot)
+{
+    uint32 const current = uint32(bot->GetPrimarySpecialization());
+    if (GetSpecRole(current) != ChrSpecializationRole::Healer)
+        return;
+
+    if (bot->GetLevel() < BotRotationMgr::BASELINE_MAX_LEVEL || bot->IsInCombat())
+        return;
+
+    // A pinned rotation is the operator's choice; a group (a premade party, a
+    // finder run) and anything the finder holds (a queue entry, a seat, a parked
+    // restore) keep the heal spec the seat or the party gave it.
+    if (sBotRotationMgr->GetStoredBotRotation(bot->GetGUID()) || bot->GetGroup()
+        || sBotLfgMgr->IsFinderOwned(bot->GetGUID()))
+        return;
+
+    uint8 const charClass = bot->GetClass();
+    uint32 const specId = ChooseSoloDamageSpec(charClass, current);
+    if (!specId)
+        return;
+
+    if (sBotRotationMgr->TakeSpecialization(bot, specId) != BotRotationMgr::BotSpecTake::Took)
+        return;
+
+    NoteSpec(bot->GetGUID(), charClass, specId);
+    bool const sameStat = MainStatOf(specId) == MainStatOf(current);
+    BotEvent("Combat", "spec", "spec_set").Bot(bot).By("framework").UInt("from", current).UInt("to", specId)
+        .Str("from_name", BotRotationMgr::GetSpecName(current)).Str("to_name", BotRotationMgr::GetSpecName(specId))
+        .Str("why", "solo_questing").Str("role", RoleName(ChrSpecializationRole::Dps)).Bool("same_main_stat", sameStat)
+        .Str("class_counts", DescribeCounts(*this, charClass, ChrSpecializationRole::Dps)).Emit();
+
+    // The unseated gear pass only conjures missing weapon slots; the armour
+    // still carries the heal spec's stats, so the new spec's set is provisioned once.
+    sBotGearMgr->RequestSpecSet(bot, specId);
 }
 
 void BotSpecMgr::StopBot(ObjectGuid guid)
