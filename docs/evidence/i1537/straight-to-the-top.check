@@ -1,0 +1,6 @@
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid=r.guid WHERE c.name='Apexpal' AND r.quest=65852" == 1
+db "SELECT COUNT(*) FROM bot_stopped s JOIN characters c ON c.guid=s.guid WHERE c.name='Apexpal'" == 0
+db world "SELECT COUNT(*) FROM gameobject WHERE id=376719 AND guid BETWEEN 99475200 AND 99475201" == 2
+db world "SELECT COUNT(*) FROM areatrigger WHERE SpawnId=99450312 AND ROUND(PosZ)=942" == 1
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_07_10_world_azure_span_straight_to_the_top.sql'" == 1
+log DBErrors.log "376719|99475200|99475201|go_azure_span_arcane_field|99450312" == 0
