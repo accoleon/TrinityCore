@@ -1,0 +1,224 @@
+#!/usr/bin/env python3
+"""Generate the world migration that ports LoreWalker's progress-bar quest objectives.
+
+A progress-bar quest has one QUEST_OBJECTIVE_PROGRESS_BAR (Type 15) objective the client shows as the bar,
+and hidden objectives flagged PART_OF_PROGRESS_BAR (0x40) whose counts times ProgressBarWeight add up to the
+bar percent (Player::GetQuestSlotProgressBarPercent). LoreWalker has such a bar for quests where our world has
+a plain objective nothing credits (e.g. a Type 0 objective on a friendly portal bunny), so the quest never
+completes.
+
+The core's layout (the one our sniffed progress-bar quests use) is: the bar at StorageIndex -1 (it stores no
+counter, its value is the bar percent), each part on its own StorageIndex. LoreWalker's hand-made bars often
+put the bar on a counter and several parts on one shared StorageIndex, which the core would read once per part
+(the bar fills several times faster). So the port keeps LoreWalker's objective ids, ObjectIDs, Amounts,
+Flags and weights and re-lays the storage: bar Order 0 StorageIndex -1, parts Order 1..n on StorageIndex
+values above every one our quest already uses (a character's saved counters stay on their own objective).
+
+A quest is ported when every rule holds (otherwise it is reported with the first failing rule):
+  - our quest_template has the quest and our quest_objectives has no Type 15 objective for it;
+  - LoreWalker has exactly one Type 15 objective, not itself flagged PART_OF_PROGRESS_BAR, whose ID is one of
+    ours (the client knows the quest's objectives only from the server's query response, so the bar keeps an
+    objective id of ours; the row's Type changes from ours);
+  - each of our other objectives is in LoreWalker with the same ID and Type (nothing of ours is dropped);
+  - LoreWalker's parts are MONSTER (0) objectives on a creature of our creature_template, with ids none of ours
+    uses, Amount > 0 and ProgressBarWeight > 0, and Amount * weight summed over the parts reaches 100;
+  - each part's creature has a credit source of ours, and the entry of our objective that becomes the bar has
+    none. A credit source is a creature with the entry as KillCredit1/2, a SmartAI action 33
+    (SMART_ACTION_CALL_KILLEDMONSTER) naming it, a client spell with a kill-credit effect (90/134) on it, a C++
+    script under src/server/scripts naming it, or a killable spawn of it (a template with faction 35 or a
+    not-selectable/non-attackable/immune-to-PC unit flag is not killable);
+  - the new StorageIndex values stay below MAX_QUEST_COUNTS (24).
+
+Usage:
+  gen_lw_progress_bar_objectives.py --stack i1521 --out WORLD.sql [--report FILE.tsv] [--quest 66784 ...]
+Without --quest every eligible quest is ported; the report lists every quest LoreWalker has a bar for and our
+world has none, with its expansion and the port decision.
+"""
+import argparse
+import collections
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from gen_lw_objective_gameobjects import REPO, TREE, insert, lw, ours  # noqa: E402
+
+PART_OF_PROGRESS_BAR = 0x40
+MAX_QUEST_COUNTS = 24
+NO_KILL_UNIT_FLAGS = 0x2 | 0x100 | 0x2000000
+COLS = ["ID", "QuestID", "Type", "Order", "StorageIndex", "ObjectID", "Amount", "ConditionalAmount", "Flags",
+        "Flags2", "ProgressBarWeight", "ParentObjectiveID", "Visible", "Description", "VerifiedBuild"]
+# A LoreWalker Description can hold a raw line break, which would split its row in the batch output.
+SEL = ", ".join("REPLACE(REPLACE(`Description`, CHAR(13), ''), CHAR(10), ' ') AS `Description`" if c == "Description"
+                else "`%s`" % c for c in COLS)
+
+
+def kill_credit_spell_targets():
+    out = subprocess.run([str(REPO / "dev-tools/wowdb2/bin/wowdb2"), "--json", "find", "SpellEffect",
+                          "--where", "Effect=90"], check=True, capture_output=True, text=True).stdout
+    out2 = subprocess.run([str(REPO / "dev-tools/wowdb2/bin/wowdb2"), "--json", "find", "SpellEffect",
+                           "--where", "Effect=134"], check=True, capture_output=True, text=True).stdout
+    targets = set()
+    for row in json.loads(out) + json.loads(out2):
+        misc = row.get("EffectMiscValue1")
+        if misc:
+            targets.add(str(misc))
+    return targets
+
+
+def script_names(entry):
+    return subprocess.run(["rg", "-q", "-w", entry, str(TREE / "src/server/scripts")]).returncode == 0
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--stack", required=True)
+    ap.add_argument("--out", required=True)
+    ap.add_argument("--report")
+    ap.add_argument("--quest", action="append", default=[])
+    a = ap.parse_args()
+
+    lw_rows = lw(f"SELECT {SEL} FROM quest_objectives WHERE QuestID IN "
+                 f"(SELECT QuestID FROM quest_objectives WHERE Type = 15) ORDER BY QuestID, `Order`, ID")
+    lq = collections.defaultdict(list)
+    for r in lw_rows:
+        lq[r["QuestID"]].append(r)
+    qids = ", ".join(sorted(lq, key=int))
+    oq = collections.defaultdict(list)
+    for r in ours(a.stack, f"SELECT {SEL} FROM quest_objectives WHERE QuestID IN ({qids})"):
+        oq[r["QuestID"]].append(r)
+    lw_exp = {r["ID"]: r["Expansion"] for r in lw(f"SELECT ID, Expansion FROM quest_template WHERE ID IN ({qids})")}
+    our_q = {r["ID"]: r for r in ours(a.stack, f"SELECT ID, Expansion, LogTitle FROM quest_template WHERE ID IN ({qids})")}
+    all_ids = {r["ID"] for r in ours(a.stack, f"SELECT ID FROM quest_objectives WHERE QuestID IN ({qids})")}
+    cands = [q for q in sorted(lq, key=int) if not any(r["Type"] == "15" for r in oq.get(q, []))]
+
+    entries = {r["ObjectID"] for q in cands for r in lq[q] + oq.get(q, []) if r["ObjectID"] not in ("0", None)}
+    el = ", ".join(sorted(entries, key=int)) or "0"
+    tpl = {r["entry"]: r for r in ours(a.stack, f"SELECT entry, faction, unit_flags FROM creature_template WHERE entry IN ({el})")}
+    killcredit = {r["e"] for r in ours(a.stack, f"SELECT KillCredit1 AS e FROM creature_template WHERE KillCredit1 IN ({el}) "
+                                                f"UNION SELECT KillCredit2 FROM creature_template WHERE KillCredit2 IN ({el})")}
+    sai = {r["e"] for r in ours(a.stack, f"SELECT DISTINCT action_param1 AS e FROM smart_scripts WHERE action_type = 33 "
+                                         f"AND action_param1 IN ({el})")}
+    spawns = collections.defaultdict(list)
+    for r in ours(a.stack, f"SELECT id, unit_flags FROM creature WHERE id IN ({el})"):
+        spawns[r["id"]].append(r)
+    spells = kill_credit_spell_targets()
+
+    def credit_source(obj):
+        e = obj["ObjectID"]
+        if obj["Type"] != "0":
+            return f"objective Type {obj['Type']} (only a MONSTER objective is checked for credit sources)"
+        if e in killcredit:
+            return f"creature {e} is another creature's KillCredit"
+        if e in sai:
+            return f"SmartAI action 33 credits creature {e}"
+        if e in spells:
+            return f"a client spell has a kill-credit effect on creature {e}"
+        if script_names(e):
+            return f"a C++ script names creature {e}"
+        t = tpl.get(e)
+        for s in spawns.get(e, []):
+            if t is None:
+                break
+            flags = int(t["unit_flags"]) | int(s["unit_flags"] or 0)
+            if t["faction"] != "35" and not flags & NO_KILL_UNIT_FLAGS:
+                return f"creature {e} has a killable spawn"
+        return None
+
+    report, out_rows, out_bars = [], [], []
+    for q in cands:
+        l, o = lq[q], oq.get(q, [])
+        exp = (our_q.get(q) or {}).get("Expansion", lw_exp.get(q, ""))
+        title = (our_q.get(q) or {}).get("LogTitle", "")
+        bars = [r for r in l if r["Type"] == "15"]
+        parts = [r for r in l if r["Type"] != "15" and int(r["Flags"]) & PART_OF_PROGRESS_BAR]
+        rest = [r for r in l if r["Type"] != "15" and not int(r["Flags"]) & PART_OF_PROGRESS_BAR]
+        oids = {r["ID"]: r for r in o}
+        reason = None
+        if q not in our_q:
+            reason = "our quest_template has no such quest"
+        elif not o:
+            reason = "our quest_objectives has no objective for the quest (nothing client-known to keep)"
+        elif len(bars) != 1 or int(bars[0]["Flags"]) & PART_OF_PROGRESS_BAR:
+            reason = f"LoreWalker has {len(bars)} progress-bar objectives"
+        elif bars[0]["ID"] not in oids:
+            reason = f"LoreWalker's bar {bars[0]['ID']} is not one of our objective ids"
+        elif a.quest and q not in a.quest:
+            reason = "not requested (--quest)"
+        if reason is None:
+            bar = bars[0]
+            lmap = {r["ID"]: r for r in l}
+            for oid, r in oids.items():
+                if oid == bar["ID"]:
+                    continue
+                if oid not in lmap or lmap[oid]["Type"] != r["Type"] or int(lmap[oid]["Flags"]) & PART_OF_PROGRESS_BAR:
+                    reason = f"our objective {oid} is not in LoreWalker with the same Type (LoreWalker re-authored the quest)"
+                    break
+            if reason is None and not parts:
+                reason = "LoreWalker's bar has no PART_OF_PROGRESS_BAR objective"
+            if reason is None:
+                for p in parts:
+                    if p["ID"] in all_ids:
+                        reason = f"part {p['ID']} reuses an objective id of ours"
+                    elif p["Type"] != "0":
+                        reason = f"part {p['ID']} is Type {p['Type']}, not MONSTER"
+                    elif p["ObjectID"] not in tpl:
+                        reason = f"part {p['ID']} creature {p['ObjectID']} is not in our creature_template"
+                    elif int(p["Amount"]) <= 0 or float(p["ProgressBarWeight"]) <= 0:
+                        reason = f"part {p['ID']} has Amount {p['Amount']} weight {p['ProgressBarWeight']}"
+                    elif not credit_source(p):
+                        reason = f"part {p['ID']} creature {p['ObjectID']} has no credit source of ours"
+                    if reason:
+                        break
+            if reason is None and sum(int(p["Amount"]) * float(p["ProgressBarWeight"]) for p in parts) < 100:
+                reason = "the parts' Amount * weight sum stays below 100 (the bar never fills)"
+            if reason is None:
+                src = credit_source(oids[bar["ID"]])
+                if src:
+                    reason = f"our objective {bar['ID']} already has a credit source: {src}"
+            if reason is None:
+                used = [int(r["StorageIndex"]) for r in o]
+                base = max(used + [-1]) + 1
+                if base + len(parts) > MAX_QUEST_COUNTS:
+                    reason = f"StorageIndex {base + len(parts) - 1} would exceed MAX_QUEST_COUNTS"
+        if reason:
+            report.append(f"skip\t{q}\t{exp}\t{title}\t{reason}")
+            continue
+        out_bars.append(dict(bar, Order="0", StorageIndex="-1"))
+        for i, p in enumerate(sorted(parts, key=lambda r: int(r["ID"]))):
+            out_rows.append(dict(p, Order=str(i + 1), StorageIndex=str(base + i)))
+        report.append(f"port\t{q}\t{exp}\t{title}\tbar {bar['ID']} (ours Type {oids[bar['ID']]['Type']} object "
+                      f"{oids[bar['ID']]['ObjectID']}) + parts " + ", ".join(
+                          f"{p['ID']}:{p['ObjectID']}x{p['Amount']}@{p['ProgressBarWeight']}" for p in parts))
+
+    out = ["-- Progress-bar quest objectives ported from LoreWalker, re-laid to the core's storage layout (bar at",
+           "-- StorageIndex -1, one StorageIndex per part). Generated by contrib/bots/gen_lw_progress_bar_objectives.py.", ""]
+    for b in out_bars:
+        out.append("UPDATE `quest_objectives` SET `Type` = 15, `Order` = 0, `StorageIndex` = -1, `ObjectID` = 0, "
+                   "`Amount` = 1, `Flags` = %s WHERE `ID` = %s AND `QuestID` = %s;" % (b["Flags"], b["ID"], b["QuestID"]))
+    if out_rows:
+        out.append("DELETE FROM `quest_objectives` WHERE `ID` IN (%s);" % ", ".join(r["ID"] for r in out_rows))
+        out.append(insert("quest_objectives", out_rows, COLS))
+    Path(a.out).write_text("\n".join(out) + "\n")
+    if a.report:
+        Path(a.report).write_text("action\tquest\texpansion\ttitle\tdetail\n" + "\n".join(report) + "\n")
+    counts = collections.Counter()
+    for line in report:
+        act, _, exp, _, detail = line.split("\t")
+        key = detail.split(":")[0] if act == "skip" else "port"
+        for pre in ("part ", "our objective ", "LoreWalker's bar ", "LoreWalker has "):
+            if key.startswith(pre):
+                key = pre + "..." + (" " + key.split(" ", 3)[-1] if pre in ("part ", "our objective ") else "")
+        counts[(act, key)] += 1
+    by_exp = collections.Counter((line.split("\t")[0], line.split("\t")[2]) for line in report)
+    print(f"{len(cands)} quests with a LoreWalker bar and none of ours; ported {len(out_bars)} "
+          f"({len(out_rows)} part objectives)", file=sys.stderr)
+    for (act, key), n in sorted(counts.items(), key=lambda kv: -kv[1]):
+        print(f"  {n}\t{act}\t{key}", file=sys.stderr)
+    print("  by expansion (action, expansion): " + ", ".join(f"{k[0]} {k[1]}={v}" for k, v in sorted(by_exp.items())),
+          file=sys.stderr)
+
+
+if __name__ == "__main__":
+    main()
