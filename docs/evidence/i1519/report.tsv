@@ -1,0 +1,261 @@
+action	entry	name	detail
+skip	201951	Well of Tranquility	we already spawn the entry
+skip	216726	Rocket Launcher	no Type 2 quest objective of ours names the entry
+add	290718	Place Trap	quest 51619,51767: 17 spawns
+skip	297002	Cannon	no Type 2 quest objective of ours names the entry
+add	375673	Climbing Gear	quest 65421: 1 spawns (template differs (kept ours): name ours Climbing Gear LoreWalker )
+skip	375887	Worldbreaker Cell	no Type 2 quest objective of ours names the entry
+add	376104	Siege Arbalest	quest 65956: 6 spawns
+add	376116	Titan Door	quest 66013: 2 spawns (2 spawns to phase 0)
+skip	376148	Communal Pot	no Type 2 quest objective of ours names the entry
+skip	376166	Elemental Drainer	no Type 2 quest objective of ours names the entry
+skip	376173	Bakar Cage	we already spawn the entry
+skip	376259	Raw Game Meat	we already spawn the entry
+skip	376260	Basket of Spices	we already spawn the entry
+skip	376261	Jar of Spices	we already spawn the entry
+skip	376262	Pot of Spices	we already spawn the entry
+add	376274	Security Console	quest 66174: 1 spawns
+skip	376278	Khasar's Cage	we already spawn the entry
+skip	376279	Offering Basket	no Type 2 quest objective of ours names the entry
+add	376313	Time Rift	quest 66085: 1 spawns (LoreWalker spawn ScriptName import debris ignored)
+add	376316	Geoscanner 289-07	quest 66175: 1 spawns
+skip	376333	Crystal Focus	no Type 2 quest objective of ours names the entry
+add	376337	Pile of Windswept Time Sand	quest 66138: 8 spawns
+add	376343	Ruined Barrel	quest 66135: 1 spawns (LoreWalker spawn ScriptName import debris ignored)
+add	376345	Scrap Wood	quest 66135: 1 spawns (LoreWalker spawn ScriptName import debris ignored)
+add	376353	Security Console	quest 66173: 1 spawns
+skip	376377	Rotting Pile	no Type 2 quest objective of ours names the entry
+add	376466	Mordigan's Boots	quest 66177: 1 spawns (LoreWalker spawn ScriptName import debris ignored)
+add	376467	Mordigan's Field Notes	quest 66177: 1 spawns (LoreWalker spawn ScriptName import debris ignored)
+add	376468	Mordigan's Flask	quest 66177: 1 spawns (LoreWalker spawn ScriptName import debris ignored)
+add	376469	Mordigan's Pants	quest 66177: 1 spawns (LoreWalker spawn ScriptName import debris ignored)
+skip	376475	Baba's Cage	we already spawn the entry
+skip	376476	Empowerment Totem	no Type 2 quest objective of ours names the entry
+skip	376482	Viscera-Covered Shells	we already spawn the entry
+skip	376483	Matriarch's Egg Bowl	no Type 2 quest objective of ours names the entry
+skip	376534	Shikaar Supplies	we already spawn the entry
+skip	376539	Simmering Bluefeather Chunk Stew	no Type 2 quest objective of ours names the entry
+add	376542	Time-Worn Draconic Tablet	quest 66423: 1 spawns (LoreWalker spawn ScriptName import debris ignored)
+skip	376543	Dragon Console	no Type 2 quest objective of ours names the entry
+add	376570	Crystal Pylon	quest 65689: 1 spawns (LoreWalker spawn ScriptName import debris ignored)
+add	376699	Poisoned Spear Stash	quest 66465: 9 spawns
+skip	376767	Lingering Image	our template type 2 differs from LoreWalker type 10 (quest 66500)
+add	376779	Ancient Remains	quest 66503: 1 spawns (LoreWalker spawn ScriptName import debris ignored)
+skip	376824	Scouting Scope	no Type 2 quest objective of ours names the entry
+add	376829	Ruined Draconic Tablet	quest 66423: 1 spawns (LoreWalker spawn ScriptName import debris ignored)
+skip	376884	Uktulut Bone Spear	no Type 2 quest objective of ours names the entry
+add	376928	Lava Beacon	quest 66007: 4 spawns (LoreWalker spawn ScriptName import debris ignored)
+add	376932	Broken Watcher	quest 66013: 3 spawns
+add	376936	Garden Junk	quest 66135: 2 spawns (LoreWalker spawn ScriptName import debris ignored)
+add	376937	Pile of Leaves	quest 66135: 1 spawns (LoreWalker spawn ScriptName import debris ignored)
+add	376938	Storage Crates	quest 66135: 1 spawns (LoreWalker spawn ScriptName import debris ignored)
+add	376957	Broken Watcher Staff	quest 66013: 1 spawns
+skip	376971	Lingering Image	our template type 2 differs from LoreWalker type 10 (quest 66500)
+skip	376972	Lingering Image	our template type 2 differs from LoreWalker type 10 (quest 66500)
+skip	376974	Lingering Image	our template type 2 differs from LoreWalker type 10 (quest 66500)
+skip	377018	Oathstone Fragments	no Type 2 quest objective of ours names the entry
+skip	377025	Elemental Gateway	no Type 2 quest objective of ours names the entry
+skip	377037	Waygate Rubble	we already spawn the entry
+add	377050	Campfire	quest 66709: 1 spawns (1 spawns to phase 0; template differs (kept ours): Data0 ours 3022 LoreWalker 0)
+add	377054	Burden Key	quest 66546: 1 spawns (template differs (kept ours): Data0 ours 0 LoreWalker 93, Data1 ours 66546 LoreWalker 0, Data3 ours 3000 LoreWalker 30, Data10 ours 373846 LoreWalker 0, Data14 ours 19676 LoreWalker 0, Data23 ours 1 LoreWalker 0, Data31 ours 0 LoreWalker 1)
+add	377056	Gnoll Spear	quest 66709: 1 spawns (1 spawns to phase 0)
+add	377058	Vigilance Key	quest 66546: 2 spawns (template differs (kept ours): Data0 ours 0 LoreWalker 93, Data1 ours 66546 LoreWalker 0, Data3 ours 3000 LoreWalker 30, Data10 ours 373874 LoreWalker 0, Data14 ours 19676 LoreWalker 0, Data23 ours 1 LoreWalker 0, Data31 ours 0 LoreWalker 1)
+add	377059	Judgment Key	quest 66546: 1 spawns (template differs (kept ours): Data0 ours 0 LoreWalker 93, Data1 ours 66546 LoreWalker 0, Data3 ours 3000 LoreWalker 30, Data10 ours 373876 LoreWalker 0, Data14 ours 19676 LoreWalker 0, Data23 ours 1 LoreWalker 0, Data31 ours 0 LoreWalker 1)
+skip	377096	Fertile Soil	we already spawn the entry
+skip	377098	Overgrown Shrub	no Type 2 quest objective of ours names the entry
+skip	377106	Blacktalon Battle Plans	no Type 2 quest objective of ours names the entry
+skip	377109	Temporal Collector	no Type 2 quest objective of ours names the entry
+skip	377129	Wind Totem	we already spawn the entry
+add	377133	Broken Ward Stone	quest 65920: 1 spawns (LoreWalker spawn ScriptName import debris ignored)
+skip	377139	Large Stone	we already spawn the entry
+add	377145	Time Rift	quest 66085: 5 spawns (LoreWalker spawn ScriptName import debris ignored; 4 spawns to phase 0)
+add	377146	Time Rift	quest 66085: 1 spawns (LoreWalker spawn ScriptName import debris ignored)
+skip	377178	Torch	no Type 2 quest objective of ours names the entry
+add	377185	Time Rift	quest 66087: 5 spawns (LoreWalker spawn ScriptName import debris ignored; template differs (kept ours): RequiredLevel ours 36 LoreWalker 0)
+skip	377187	Spear	no Type 2 quest objective of ours names the entry
+skip	377188	Bow	no Type 2 quest objective of ours names the entry
+skip	377224	Ancient Artifact	we already spawn the entry
+add	377225	Dragon-Killer Ballista	quest 66333: 3 spawns (3 column-shifted rows dropped; template addon flags 0x40000)
+skip	377230	Fallen Leaves	no Type 2 quest objective of ours names the entry
+skip	377231	Overgrown Weeds	no Type 2 quest objective of ours names the entry
+add	377251	Snowhide Totem	quest 67050: 3 spawns (3 spawns to phase 0)
+skip	377284	Raw Game Meat	we already spawn the entry
+skip	377298	Shimmery Jar of Fireflies	we already spawn the entry
+skip	377300	Whelptender's Watering Can	we already spawn the entry
+skip	377301	Reinforced Hornstrider Lasso	we already spawn the entry
+skip	377302	Gardener's Trusty Rake	we already spawn the entry
+skip	377310	Spiced Game Meat	we already spawn the entry
+skip	377369	Crude Cage	no Type 2 quest objective of ours names the entry
+add	377537	Maruuk's Spear	quest 66658: 1 spawns
+add	377538	Teera's Bow	quest 66658: 1 spawns
+skip	377551	Rotting Root	no Type 2 quest objective of ours names the entry
+skip	377555	Rotting Root	no Type 2 quest objective of ours names the entry
+skip	377556	Rotting Root	no Type 2 quest objective of ours names the entry
+add	377917	Decay Infection	quest 65847: 1 spawns (LoreWalker spawn ScriptName import debris ignored)
+add	377919	Decay Infection	quest 65847: 1 spawns (LoreWalker spawn ScriptName import debris ignored)
+add	377920	Decay Infection	quest 65847: 1 spawns (LoreWalker spawn ScriptName import debris ignored)
+add	377962	Tyrhold Console	quest 67075: 6 spawns (LoreWalker spawn ScriptName import debris ignored)
+add	377970	Unassuming Flask	quest 67174: 1 spawns
+add	377971	Dusty Teapot	quest 67174: 1 spawns
+add	377972	Toolk's Toy Boat	quest 67174: 1 spawns
+add	377974	Unstable Toy Boat	quest 67175: 1 spawns
+add	378281	Silver Scale	quest 67074: 1 spawns (1 spawns to phase 0)
+add	378286	Tyrhold Console	quest 70703: 1 spawns (LoreWalker spawn ScriptName import debris ignored)
+skip	378348	Sunlight Flower	we already spawn the entry
+add	378420	Forge Console	quest 67084: 2 spawns (LoreWalker spawn ScriptName import debris ignored)
+skip	378435	Embassy Visitor Log	no Type 2 quest objective of ours names the entry
+skip	378438	Brazier of Kinship	no Type 2 quest objective of ours names the entry
+skip	378449	Silver Scale	no gameobject_template of ours (quest 67078)
+add	378450	Forge Console	quest 67078: 1 spawns (LoreWalker spawn ScriptName import debris ignored)
+skip	378706	Ancient Titansteel Ingots	no gameobject_template of ours (quest 67084)
+skip	378891	Explorer's Crate	we already spawn the entry
+add	378906	Warding Console	quest 65920: 1 spawns (LoreWalker spawn ScriptName import debris ignored)
+skip	378979	Proto-Dragon Charred Foreclaw	we already spawn the entry
+skip	378998	Proto-Dragon Cracked Rib	we already spawn the entry
+skip	379001	Proto-Dragon Severed Spine	we already spawn the entry
+skip	379032	Silver Scale	no gameobject_template of ours (quest 70703)
+add	379051	Steria's Mortar and Pestle	quest 68644: 1 spawns
+add	379148	Mysterious Glyph	quest 70134: 1 spawns
+add	379227	Conspicuous Note	quest 70148: 1 spawns (template differs (kept ours): name ours Conspicuous Note LoreWalker )
+add	379285	Broken Ward Stone	quest 65920: 1 spawns (template differs (kept ours): Data1 ours 65920 LoreWalker 0, Data2 ours 81824 LoreWalker 0, Data22 ours 99970 LoreWalker 0)
+add	379286	Broken Ward Stone	quest 65920: 1 spawns (template differs (kept ours): Data1 ours 65920 LoreWalker 0, Data2 ours 81824 LoreWalker 0, Data22 ours 99970 LoreWalker 0)
+skip	380887	Spiced Game Meat	we already spawn the entry
+add	381220	Engine of Innovation	quest 70180: 1 spawns (LoreWalker spawn ScriptName import debris ignored; 1 same-spot duplicates dropped)
+add	381279	More Horrible Mess	quest 70744: 15 spawns (template differs (kept ours): Data3 ours 3000 LoreWalker 30, Data5 ours 0 LoreWalker 1)
+add	381396	Tuskarr Fishing Net	quest 70012: 7 spawns (template differs (kept ours): name ours Tuskarr Fishing Net LoreWalker )
+skip	381536	Cirrus Flowers	we already spawn the entry
+skip	381547	Primalist Focus	no Type 2 quest objective of ours names the entry
+add	381570	Crumbling Tablet	quest 70937: 1 spawns
+add	381571	Scratched Tablet	quest 70937: 1 spawns
+add	381572	Sundered Flame Journal	quest 70937: 1 spawns
+add	381573	Discarded Journal	quest 70937: 1 spawns
+skip	381621	Kolgar's Tankard	no Type 2 quest objective of ours names the entry
+add	381688	Obsidian Teleporter	quest 70742: 1 spawns (template differs (kept ours): name ours Obsidian Teleporter LoreWalker )
+skip	381692	Inert Runestone	no Type 2 quest objective of ours names the entry
+skip	381908	Fish Offering	no Type 2 quest objective of ours names the entry
+skip	381953	Lost S.E.L.F.I.E. Camera	no Type 2 quest objective of ours names the entry
+skip	381956	Stylish Umbrella	no Type 2 quest objective of ours names the entry
+skip	381961	You-ga for Ogres Manual	no Type 2 quest objective of ours names the entry
+skip	381962	Overturned Beach Chair	no Type 2 quest objective of ours names the entry
+skip	381965	Boku's Wind Totem	no Type 2 quest objective of ours names the entry
+add	382043	Medical Supplies	quest 71164: 25 spawns (LoreWalker spawn ScriptName import debris ignored; 51 same-spot duplicates dropped; template addon not ported (flags 0x1 block use))
+add	382060	Titan Chest	quest 71181: 2 spawns (LoreWalker spawn ScriptName import debris ignored)
+add	382061	Titan Urn	quest 71181: 1 spawns (LoreWalker spawn ScriptName import debris ignored)
+add	382062	Watcher Leg	quest 71181: 3 spawns (LoreWalker spawn ScriptName import debris ignored)
+add	382063	Titan Orb	quest 71181: 1 spawns (LoreWalker spawn ScriptName import debris ignored)
+add	382074	Watcher Head	quest 71181: 2 spawns (LoreWalker spawn ScriptName import debris ignored)
+add	382076	Titan Urn	quest 71181: 2 spawns (LoreWalker spawn ScriptName import debris ignored)
+add	382077	Watcher Arm	quest 71181: 2 spawns (LoreWalker spawn ScriptName import debris ignored)
+skip	382082	Incendiary Runestone	no Type 2 quest objective of ours names the entry
+skip	382345	Red Dragon Oathstone	no Type 2 quest objective of ours names the entry
+skip	383180	Incendiary Runestone	no Type 2 quest objective of ours names the entry
+skip	384739	Nest of Coals	no Type 2 quest objective of ours names the entry
+add	384758	Essence Collector	quest 72514: 4 spawns (LoreWalker spawn ScriptName import debris ignored)
+add	384780	Suspicious Rubble	quest 72713: 3 spawns (LoreWalker spawn ScriptName import debris ignored)
+add	384967	Lost Sand	quest 72668: 3 spawns (3 spawns to phase 0; template differs (kept ours): Data5 ours 0 LoreWalker 1)
+add	385006	Forbidden Memoir	quest 72717: 1 spawns (LoreWalker spawn ScriptName import debris ignored)
+add	385388	Forbidden Memoir	quest 72717: 1 spawns
+add	385389	Forbidden Memoir	quest 72717: 1 spawns (LoreWalker spawn ScriptName import debris ignored)
+add	385390	Forbidden Memoir	quest 72717: 1 spawns (LoreWalker spawn ScriptName import debris ignored)
+skip	385534	Crimson Cushion	no Type 2 quest objective of ours names the entry
+skip	385539	Ancient Watering Can	no Type 2 quest objective of ours names the entry
+skip	385540	Garden Planter	no Type 2 quest objective of ours names the entry
+skip	385576	Senegos' Magical Tome	no Type 2 quest objective of ours names the entry
+skip	385678	Snacks	no Type 2 quest objective of ours names the entry
+skip	385769	Fresh Gravestone	no gameobject_template of ours (quest 72934)
+skip	385772	Fresh Gravestone	no gameobject_template of ours (quest 72934)
+skip	385827	Quill and Ink	no Type 2 quest objective of ours names the entry
+skip	385828	Good Night, Azure Span	no Type 2 quest objective of ours names the entry
+skip	385829	Awakened Frost	no Type 2 quest objective of ours names the entry
+add	385955	Dark Blue Shades	quest 73007: 1 spawns
+add	385959	Dazzling Spectacles	quest 73007: 1 spawns
+add	385960	Rhinestone Sunglasses	quest 73007: 1 spawns
+skip	385994	Bowl	no Type 2 quest objective of ours names the entry
+skip	385995	Sand	no Type 2 quest objective of ours names the entry
+skip	385996	Whelp's First Hourglass	no Type 2 quest objective of ours names the entry
+skip	386043	Comforting Ducky	no Type 2 quest objective of ours names the entry
+skip	386057	Tangling Seaweed	no Type 2 quest objective of ours names the entry
+skip	386058	Shipwreck Debris	no Type 2 quest objective of ours names the entry
+skip	386237	Stuffed Doll	no gameobject_template of ours (quest 73021)
+skip	386239	Decorative Shrubbery	no gameobject_template of ours (quest 73021)
+skip	386240	Homely Incense	no gameobject_template of ours (quest 73021)
+skip	386402	Incense Burner	no Type 2 quest objective of ours names the entry
+skip	386485	Portal to Tomb of Tyr	no gameobject_template of ours (quest 72440)
+skip	386536	Tauren Pyre	no Type 2 quest objective of ours names the entry
+skip	387427	Manaheart Bloom	no gameobject_template of ours (quest 73198)
+skip	387517	Infusing Hammer	no Type 2 quest objective of ours names the entry
+skip	388492	Manaheart Bloom	no gameobject_template of ours (quest 73199)
+skip	392592	Portal to Booty Bay	no Type 2 quest objective of ours names the entry
+skip	393963	Prisoner Transfer Notes	no Type 2 quest objective of ours names the entry
+skip	393964	Interrogation Notes	no Type 2 quest objective of ours names the entry
+skip	393965	Prisoner Update Notes	no Type 2 quest objective of ours names the entry
+skip	395901	Spear of a Fallen Shikaar	no Type 2 quest objective of ours names the entry
+add	398093	Djaradin Barricade	quest 75373: 16 spawns
+add	402971	Temporal Hourglass	quest 76141: 1 spawns
+skip	403471	Temporal Hourglass	no Type 2 quest objective of ours names the entry
+add	403853	Temporal Hourglass	quest 76141: 1 spawns
+add	403854	Temporal Hourglass	quest 76141: 1 spawns
+skip	403895	Hourglass of Time	no gameobject_template of ours (quest 76217)
+skip	403896	Compass of Placement	no gameobject_template of ours (quest 76217)
+skip	403897	Specimens of Inspiration	no gameobject_template of ours (quest 76217)
+skip	404470	Melly's Metronographer ++	no gameobject_template of ours (quest 76552)
+skip	405953	Vibrant Feast	no Type 2 quest objective of ours names the entry
+skip	406321	Tome of Archived Isles Research	no gameobject_template of ours (quest 76242)
+skip	408047	Disc of Tyr	no gameobject_template of ours (quest 77342)
+skip	413184	Tarantula Egg	no gameobject_template of ours (quest 76462)
+skip	421581	Ruby Blossom	no gameobject_template of ours (quest 79515)
+skip	421584	Azure Lily	no gameobject_template of ours (quest 79515)
+skip	421585	Time-Touched Daisy	no gameobject_template of ours (quest 79515)
+skip	421586	Viridian Bloom	no gameobject_template of ours (quest 79515)
+skip	421589	Obsidian Iris	no gameobject_template of ours (quest 79515)
+skip	428526	Unidentified Remains	no Type 2 quest objective of ours names the entry
+skip	428527	Unidentified Remains	no Type 2 quest objective of ours names the entry
+add	437761	Supplies	quest 82153: 2 spawns (template differs (kept ours): Data0 ours 2160 LoreWalker 0)
+skip	442820	Barrowstone	no Type 2 quest objective of ours names the entry
+skip	442825	Barrowstone	no Type 2 quest objective of ours names the entry
+skip	442826	Barrowstone	no Type 2 quest objective of ours names the entry
+skip	442827	Barrowstone	no Type 2 quest objective of ours names the entry
+skip	495383	Tent	no gameobject_template of ours (quest 83539)
+skip	504191	Pile of Meat	no gameobject_template of ours (quest 86357)
+skip	586648	Large Mossrock	no gameobject_template of ours (quest 88927)
+skip	614650	Root of War	no gameobject_template of ours (quest 88925)
+skip	614672	Root of War	no gameobject_template of ours (quest 88925)
+skip	900762	Signal flare	no Type 2 quest objective of ours names the entry
+skip	900764	Welcome Message 	no Type 2 quest objective of ours names the entry
+skip	900769	Infused dragon egg	no Type 2 quest objective of ours names the entry
+skip	900812	Rostrum of Transformation	no Type 2 quest objective of ours names the entry
+skip	900829	South Siege Arbalest	no Type 2 quest objective of ours names the entry
+skip	900830	East Siege Arbalest destroyed	no Type 2 quest objective of ours names the entry
+skip	900831	North Siege Arbalest destroyed	no Type 2 quest objective of ours names the entry
+skip	900837	Primalist Pylon	no Type 2 quest objective of ours names the entry
+skip	900838	Primalist Pylon	no Type 2 quest objective of ours names the entry
+skip	900839	Primalist Pylon	no Type 2 quest objective of ours names the entry
+skip	900840		no Type 2 quest objective of ours names the entry
+skip	900841		no Type 2 quest objective of ours names the entry
+skip	900848	Unstable arcane energy	no Type 2 quest objective of ours names the entry
+skip	901024	Open Door	no Type 2 quest objective of ours names the entry
+skip	901026	Fire	no Type 2 quest objective of ours names the entry
+skip	9000903	Barrowstone	no Type 2 quest objective of ours names the entry
+skip	9000946	Camera	no Type 2 quest objective of ours names the entry
+skip	9000947	Camera	no Type 2 quest objective of ours names the entry
+skip	9000948	Camera	no Type 2 quest objective of ours names the entry
+skip	9000949	Camera	no Type 2 quest objective of ours names the entry
+skip	9000950	Camera	no Type 2 quest objective of ours names the entry
+skip	9000951	Camera	no Type 2 quest objective of ours names the entry
+skip	9000952	Camera	no Type 2 quest objective of ours names the entry
+skip	9000953	Camera	no Type 2 quest objective of ours names the entry
+skip	9000954	Camera	no Type 2 quest objective of ours names the entry
+skip	9000955	Kolgar's Axe	no Type 2 quest objective of ours names the entry
+skip	9000961	Arcane Device	no Type 2 quest objective of ours names the entry
+skip	9000965	Crashed Glider	no Type 2 quest objective of ours names the entry
+skip	9000974	Titan Console	no Type 2 quest objective of ours names the entry
+skip	9000975	Titan Spark	no Type 2 quest objective of ours names the entry
+skip	90009177	Timelock	no Type 2 quest objective of ours names the entry
+skip	90009180	Oathstone	no Type 2 quest objective of ours names the entry
+skip	90009181	Blue Oathstone	no Type 2 quest objective of ours names the entry
+skip	90009182	Emerald Oathstone	no Type 2 quest objective of ours names the entry
+skip	90009184	Spyglass	no Type 2 quest objective of ours names the entry
+skip	90009186	Intriguing Dracthyr Goblet	no Type 2 quest objective of ours names the entry
+skip	90009194	Ohn'ir Totem	no Type 2 quest objective of ours names the entry
+skip	90009195	Ohn'ir Totem	no Type 2 quest objective of ours names the entry
+skip	90009196	Ohn'ir Totem	no Type 2 quest objective of ours names the entry
