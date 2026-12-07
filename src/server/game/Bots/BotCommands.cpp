@@ -23,6 +23,8 @@ Category: commandscripts
 EndScriptData */
 
 #include "ItemBonusMgr.h"
+#include "StringConvert.h"
+#include "Util.h"
 #include "ScriptMgr.h"
 #include "AreaTrigger.h"
 #include "AreaTriggerDataStore.h"
@@ -3027,15 +3029,19 @@ public:
         return true;
     }
 
-    /// `.bots give <botname> <itemId> [count] [context]` - staged-acceptance helper: hand an online bot an
-    /// item through the normal bag path (Player::StoreNewItem), the way a GM `.additem` does. A context
-    /// creates the item with that ItemContext and the bonus lists the item's bonus trees give for it.
-    static bool HandleBotsGiveCommand(ChatHandler* handler, std::string_view botName, uint32 itemId, Optional<uint32> count, Optional<uint8> context)
+    /// `.bots give <botname> <itemId> [count] [context] [bonusLists] [equipSlot]` - staged-acceptance helper: hand an
+    /// online bot an item through the normal bag path (Player::StoreNewItem), the way a GM `.additem` does. A context
+    /// creates the item with that ItemContext and the bonus lists the item's bonus trees give for it; `bonusLists`
+    /// (';'-separated ids, `-` for none) adds explicit ones, as `.additem` takes them. `equipSlot` (an
+    /// EQUIPMENT_SLOT_* value) swaps the item into that slot the way the client's item swap does and destroys the
+    /// piece it replaces.
+    static bool HandleBotsGiveCommand(ChatHandler* handler, std::string_view botName, uint32 itemId, Optional<uint32> count, Optional<uint8> context,
+        Optional<std::string_view> bonusLists, Optional<uint8> equipSlot)
     {
         std::string normalized(botName);
         if (!normalizePlayerName(normalized))
         {
-            handler->SendSysMessage("Usage: .bots give <botname> <itemId> [count] [context]");
+            handler->SendSysMessage("Usage: .bots give <botname> <itemId> [count] [context] [bonusLists] [equipSlot]");
             handler->SetSentErrorMessage(true);
             return false;
         }
@@ -3067,6 +3073,18 @@ public:
             }
             bonusListIDs = ItemBonusMgr::GetBonusListsForItem(itemId, itemContext);
         }
+        if (bonusLists && *bonusLists != "-")
+            for (std::string_view token : Trinity::Tokenize(*bonusLists, ';', false))
+                if (Optional<int32> bonusListId = Trinity::StringTo<int32>(token); bonusListId && *bonusListId)
+                    bonusListIDs.push_back(*bonusListId);
+        std::ranges::sort(bonusListIDs);
+        bonusListIDs.erase(std::unique(bonusListIDs.begin(), bonusListIDs.end()), bonusListIDs.end());
+        if (equipSlot && *equipSlot >= EQUIPMENT_SLOT_END)
+        {
+            handler->PSendSysMessage("Equip slot %u is out of range (max %u).", uint32(*equipSlot), uint32(EQUIPMENT_SLOT_END) - 1);
+            handler->SetSentErrorMessage(true);
+            return false;
+        }
         uint32 const wanted = std::max<uint32>(count.value_or(1), 1);
         ItemPosCountVec dest;
         uint32 noSpace = 0;
@@ -3089,7 +3107,26 @@ public:
         }
         bot->SendNewItem(item, stored, true, false);
         BotEvent("Items", "bags", "given").Bot(bot).By("gm").UInt("item", itemId).UInt("n", stored).Emit();
-        handler->PSendSysMessage("Gave %u x item %u to '%s'.", stored, itemId, normalized.c_str());
+        handler->PSendSysMessage("Gave %u x item %u (item level %u) to '%s'.", stored, itemId, item->GetItemLevel(bot), normalized.c_str());
+        if (!equipSlot)
+            return true;
+
+        uint16 const equipPos = uint16((INVENTORY_SLOT_BAG_0 << 8) | *equipSlot);
+        ObjectGuid const oldGuid = bot->GetItemByPos(INVENTORY_SLOT_BAG_0, *equipSlot) ? bot->GetItemByPos(INVENTORY_SLOT_BAG_0, *equipSlot)->GetGUID() : ObjectGuid::Empty;
+        bot->SwapItem(item->GetPos(), equipPos);
+        Item* const worn = bot->GetItemByPos(INVENTORY_SLOT_BAG_0, *equipSlot);
+        if (!worn || worn->GetGUID() != item->GetGUID())
+        {
+            handler->PSendSysMessage("Bot '%s' could not equip item %u in slot %u (it stays in the bags).", normalized.c_str(), itemId, uint32(*equipSlot));
+            handler->SetSentErrorMessage(true);
+            return false;
+        }
+        if (!oldGuid.IsEmpty())
+            if (Item* const old = bot->GetItemByGuid(oldGuid))
+                bot->DestroyItem(old->GetBagSlot(), old->GetSlot(), true);
+        BotEvent("Items", "gear", "equipped").Bot(bot).By("gm").UInt("item", itemId).UInt("slot", *equipSlot)
+            .UInt("ilvl", item->GetItemLevel(bot)).Emit();
+        handler->PSendSysMessage("Equipped item %u in slot %u of '%s'.", itemId, uint32(*equipSlot), normalized.c_str());
         return true;
     }
 
