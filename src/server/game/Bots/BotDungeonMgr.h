@@ -1469,6 +1469,10 @@ private:
     void FinishLinkedGuideSteps(Player* bot, Run& run, uint32 now);
     /// The instance boss a `kill` order with no npc id names by name (nullptr = not linked); `bossIndex`
     /// is its index in the InstanceScript. Read-only, nothing cached.
+    /// Whether \a step's order kills only bosses this instance holds out of reach: every kill row's creature that the
+    /// instance script maps to a boss (`InstanceScript::GetBossIdOfCreatureEntry`) is not DONE and fails
+    /// `CheckRequiredBosses` (a raid finder wing instance's bosses of other wings, a gated boss). \a bossId names one.
+    bool GuideOrderEncounterLocked(Player* bot, Run const& run, BotGuideStep const& step, uint32& bossId) const;
     DungeonEncounterEntry const* GuideLinkedEncounter(Player* bot, Run const& run, BotGuideStep const& step,
         InstanceScript*& script, uint32& bossIndex) const;
 

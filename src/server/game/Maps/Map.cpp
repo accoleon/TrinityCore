@@ -3153,7 +3153,9 @@ void InstanceMap::CreateInstanceData()
     if (!i_data)
         return;
 
-    if (!i_instanceLock || i_instanceLock->IsNew())
+    // A raid finder run starts with every boss of its wing alive: the raid finder lock is a loot lock, its kills are
+    // not the instance's state.
+    if (!i_instanceLock || i_instanceLock->IsNew() || (IsLFR() && i_lfgDungeonsId))
     {
         i_data->Create();
         return;

@@ -16,7 +16,9 @@
  */
 
 #include "GameTime.h"
+#include "Group.h"
 #include "InstanceScript.h"
+#include "LFGMgr.h"
 #include "Log.h"
 #include "Creature.h"
 #include "CreatureTextMgr.h"
@@ -62,6 +64,31 @@ static constexpr DungeonEncounterData const encounters[] =
     { DATA_ULATEK,             {{ 3492 }} }
 };
 
+// A raid finder wing: the LFGDungeons row it is queued by and its two encounters, the second waiting for the first.
+struct VenomousAbyssRaidFinderWing
+{
+    uint32 LfgDungeonsId;
+    uint32 FirstBossId;
+    uint32 SecondBossId;
+    char const* Name;
+};
+
+static constexpr VenomousAbyssRaidFinderWing RaidFinderWings[] =
+{
+    { 3316, DATA_NEKZALI,            DATA_TWIN_FANGS, "The Soulcoilers"     },
+    { 3317, DATA_ENTOMBED_SENTINELS, DATA_VASHNIK,    "The Essence of Venom" },
+    { 3318, DATA_LOST_EXPLORERS,     DATA_SSZORAK,    "The Serpent Warren"  },
+    { 3319, DATA_COILED_ALTAR,       DATA_ULATEK,     "The Tomb of Ula'tek" }
+};
+
+VenomousAbyssRaidFinderWing const* FindRaidFinderWing(uint32 lfgDungeonsId)
+{
+    for (VenomousAbyssRaidFinderWing const& wing : RaidFinderWings)
+        if (wing.LfgDungeonsId == lfgDungeonsId)
+            return &wing;
+    return nullptr;
+}
+
 class instance_the_venomous_abyss : public InstanceMapScript
 {
 public:
@@ -75,6 +102,37 @@ public:
             SetBossNumber(EncounterCount);
             LoadObjectData(creatureData, {});
             LoadDungeonEncounterData(encounters);
+
+            // A raid finder instance holds one wing: the LFGDungeons row the finder created it for (the teleport's
+            // LfgDungeonsId, InstanceMap::GetLfgDungeonsId) names it. Normal, Heroic and Mythic are the whole route.
+            if (map->IsLFR())
+            {
+                if (Optional<uint32> lfgDungeonsId = map->GetLfgDungeonsId())
+                    _wing = FindRaidFinderWing(*lfgDungeonsId);
+                TC_LOG_INFO("scripts.venomous_abyss", "The Venomous Abyss: instance {} difficulty {} created for LFGDungeons {}: gate mode {}{}",
+                    map->GetInstanceId(), uint32(map->GetDifficultyID()), map->GetLfgDungeonsId().value_or(0),
+                    _wing ? "raid finder wing " : "raid finder, wing not known yet", _wing ? _wing->Name : "");
+            }
+            else
+                TC_LOG_INFO("scripts.venomous_abyss", "The Venomous Abyss: instance {} difficulty {} created: gate mode full route",
+                    map->GetInstanceId(), uint32(map->GetDifficultyID()));
+        }
+
+        // The raid finder wing of an instance the finder did not name (a member entered without the finder's
+        // teleport) is the wing of the entering player's finder group.
+        void LearnWingFromGroup(Player* player)
+        {
+            if (_wing || !instance->IsLFR() || !player)
+                return;
+            Group* group = player->GetGroup();
+            if (!group || !group->isLFGGroup())
+                return;
+            uint32 const dungeonId = sLFGMgr->GetDungeon(group->GetGUID());
+            _wing = FindRaidFinderWing(dungeonId);
+            TC_LOG_INFO("scripts.venomous_abyss", "The Venomous Abyss: instance {} learns its raid finder wing from {}'s group: LFGDungeons {} -> {}",
+                instance->GetInstanceId(), player->GetName(), dungeonId, _wing ? _wing->Name : "no wing of this raid");
+            if (_wing)
+                RefreshAllGates();
         }
 
         bool SetBossState(uint32 id, EncounterState state) override
@@ -105,15 +163,33 @@ public:
             return true;
         }
 
-        // The wings gate the bosses: The Twin Fangs waits for the four wing bosses, The Coiled Altar and Ula'tek wait for
-        // The Twin Fangs. The check never looks at the player, so a GM account skipping the required bosses meets it too.
+        // Normal, Heroic and Mythic: the wings gate the bosses - The Twin Fangs waits for the four wing bosses, The Coiled
+        // Altar and Ula'tek wait for The Twin Fangs. Raid finder: only the instance's wing is engageable, its second boss
+        // waits for its first. The check never looks at the player, so a GM account skipping the required bosses meets it too.
         bool CheckRequiredBosses(uint32 bossId, Player const* /*player*/ = nullptr) const override
         {
             return RequirementsMet(bossId);
         }
 
+        Optional<uint32> GetBossIdOfCreatureEntry(uint32 entry) const override
+        {
+            for (VenomousAbyssBoss const& boss : VenomousAbyssBosses)
+                if (boss.Entry == entry)
+                    return boss.BossId;
+            return {};
+        }
+
         bool RequirementsMet(uint32 bossId) const
         {
+            if (_wing)
+            {
+                if (bossId == _wing->FirstBossId)
+                    return true;
+                if (bossId == _wing->SecondBossId)
+                    return GetBossState(_wing->FirstBossId) == DONE;
+                return false;
+            }
+
             switch (bossId)
             {
                 case DATA_TWIN_FANGS:
@@ -127,9 +203,26 @@ public:
             }
         }
 
+        // Whether the gate can hold this encounter: every encounter of a raid finder wing instance, the three gated
+        // encounters of the full route.
+        bool Gateable(uint32 bossId) const
+        {
+            if (_wing)
+                return true;
+            return bossId == DATA_TWIN_FANGS || bossId == DATA_COILED_ALTAR || bossId == DATA_ULATEK;
+        }
+
         std::string MissingRequirements(uint32 bossId) const
         {
             std::string missing;
+            if (_wing)
+            {
+                if (bossId == _wing->SecondBossId && GetBossState(_wing->FirstBossId) != DONE)
+                    missing = Trinity::StringFormat("encounter {} ({})", _wing->FirstBossId, GetBossStateName(GetBossState(_wing->FirstBossId)));
+                else if (bossId != _wing->FirstBossId && bossId != _wing->SecondBossId)
+                    missing = Trinity::StringFormat("not in raid finder wing {}", _wing->Name);
+                return missing;
+            }
             auto add = [&](uint32 required, char const* name)
             {
                 if (GetBossState(required) != DONE)
@@ -156,7 +249,7 @@ public:
                     continue;
 
                 bool const gated = !RequirementsMet(boss.BossId);
-                if (boss.BossId != DATA_TWIN_FANGS && boss.BossId != DATA_COILED_ALTAR && boss.BossId != DATA_ULATEK)
+                if (!Gateable(boss.BossId))
                     return;
 
                 uint32 const templateFlags = creature->GetCreatureTemplate()->unit_flags;
@@ -234,8 +327,9 @@ public:
             TC_LOG_INFO("scripts.venomous_abyss", "The Venomous Abyss: Zul'jarra says group {} (broadcast text {})", group, broadcastTextId);
         }
 
-        void OnPlayerEnter(Player* /*player*/) override
+        void OnPlayerEnter(Player* player) override
         {
+            LearnWingFromGroup(player);
             if (_greeted)
                 return;
             _greeted = true;
@@ -244,6 +338,8 @@ public:
 
         void AnnounceWingProgress(uint32 id)
         {
+            if (_wing)
+                return;
             bool const wingBoss = id == DATA_ENTOMBED_SENTINELS || id == DATA_VASHNIK || id == DATA_LOST_EXPLORERS || id == DATA_SSZORAK;
             if (!wingBoss)
                 return;
@@ -332,6 +428,7 @@ public:
         std::vector<ObjectGuid> _explorersAdds;
         bool _greeted = false;
         uint32 _secondLineTimer = 0;
+        VenomousAbyssRaidFinderWing const* _wing = nullptr;
     };
 
     InstanceScript* GetInstanceScript(InstanceMap* map) const override

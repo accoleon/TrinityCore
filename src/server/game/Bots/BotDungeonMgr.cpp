@@ -4184,6 +4184,20 @@ bool BotDungeonMgr::UpdatePuller(Player* bot, Run& run, uint32 now, bool movemen
                 continue;
             }
 
+            // An order whose bosses this instance holds out of reach (a raid finder wing's instance holds only the
+            // wing's bosses; a gated boss) is not walked to: it is named and stepped over.
+            {
+                uint32 lockedBoss = 0;
+                if (GuideOrderEncounterLocked(bot, run, *step, lockedBoss))
+                {
+                    DungeonGuideRow("failed", bot, run.Guide->Key, *step, run.Group, run.InstanceId)
+                        .Str("reason", "encounter_not_engageable").UInt("boss", lockedBoss).Str("then", "skipped").Emit();
+                    AdvanceGuide(bot, run);
+                    step = CurrentGuideStep(run);
+                    continue;
+                }
+            }
+
             // The bounded give-ups: a point the party cannot
             // get any closer to, and a row with no point at all (a target-only
             // `kill`), after `Bot.Dungeon.GuideWalkTimeoutSeconds` without
@@ -5869,6 +5883,37 @@ DungeonEncounterEntry const* BotDungeonMgr::GuideLinkedEncounter(Player* bot, Ru
         }
     }
     return nullptr;
+}
+
+bool BotDungeonMgr::GuideOrderEncounterLocked(Player* bot, Run const& run, BotGuideStep const& step, uint32& bossId) const
+{
+    bossId = 0;
+    if (!bot || !run.Guide || step.Action != BotGuideAction::Kill)
+        return false;
+
+    Map* map = bot->GetMap();
+    InstanceMap* instanceMap = map && map->GetId() == run.MapId ? map->ToInstanceMap() : nullptr;
+    InstanceScript* instance = instanceMap ? instanceMap->GetInstanceScript() : nullptr;
+    if (!instance)
+        return false;
+
+    bool locked = false;
+    for (BotGuideStep const& row : run.Guide->Steps)
+    {
+        if (row.Order != step.Order || row.Action != BotGuideAction::Kill)
+            continue;
+        for (uint32 entry : row.NpcEntries())
+        {
+            Optional<uint32> boss = instance->GetBossIdOfCreatureEntry(entry);
+            if (!boss)
+                continue;
+            if (instance->GetBossState(*boss) == DONE || instance->CheckRequiredBosses(*boss))
+                return false;
+            locked = true;
+            bossId = *boss;
+        }
+    }
+    return locked;
 }
 
 bool BotDungeonMgr::GuideStepDone(Player* bot, Run const& run, BotGuideStep const& step, uint32 now,

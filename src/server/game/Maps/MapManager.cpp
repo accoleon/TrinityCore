@@ -192,7 +192,43 @@ Map* MapManager::CreateMap(uint32 mapId, Player* player, Optional<uint32> lfgDun
         MapDb2Entries entries{ entry, sDB2Manager.GetDownscaledMapDifficultyData(mapId, difficulty) };
         ObjectGuid instanceOwnerGuid = group ? group->GetRecentInstanceOwner(mapId) : player->GetGUID();
         InstanceLock* instanceLock = sInstanceLockMgr.FindActiveInstanceLock(instanceOwnerGuid, entries);
-        if (instanceLock)
+
+        // A raid finder run (the finder's teleport into a raid finder difficulty) is a fresh instance of its own
+        // wing: its members join the instance the finder group already has for this LFGDungeons row, and the
+        // raid finder lock (one per map for every wing) never routes a new run into an earlier run's instance.
+        bool const raidFinderRun = lfgDungeonsId && group && entries.MapDifficulty
+            && (difficulty == DIFFICULTY_LFR || difficulty == DIFFICULTY_LFR_NEW || difficulty == DIFFICULTY_LFR_15TH_ANNIVERSARY);
+        if (raidFinderRun)
+        {
+            uint32 const recentId = group->GetRecentInstanceId(mapId);
+            Map* recent = recentId ? FindMap_i(mapId, recentId) : nullptr;
+            InstanceMap* own = recent ? recent->ToInstanceMap() : nullptr;
+            if (own && own->GetOwningGroup() == group && own->GetLfgDungeonsId() == lfgDungeonsId)
+            {
+                newInstanceId = recentId;
+                map = own;
+            }
+        }
+
+        if (raidFinderRun && !map)
+        {
+            newInstanceId = GenerateInstanceId();
+            if (instanceLock)
+                instanceLock->SetInstanceId(newInstanceId);
+            else
+                instanceLock = sInstanceLockMgr.CreateInstanceLockForNewInstance(instanceOwnerGuid, entries, newInstanceId);
+
+            TC_LOG_INFO("maps", "Raid finder run: group {} enters a new instance {} of map {} difficulty {} for LFGDungeons {} ({} lock of {})",
+                group->GetGUID().ToString(), newInstanceId, mapId, uint32(difficulty), *lfgDungeonsId,
+                instanceLock && !instanceLock->IsNew() ? "existing" : "new", instanceOwnerGuid.ToString());
+
+            map = CreateInstance(mapId, newInstanceId, instanceLock, Difficulty(entries.MapDifficulty->DifficultyID),
+                GetTeamIdForTeam(sCharacterCache->GetCharacterTeamByGuid(instanceOwnerGuid)), group, lfgDungeonsId);
+            group->SetRecentInstance(mapId, instanceOwnerGuid, newInstanceId);
+        }
+        else if (raidFinderRun)
+            ;
+        else if (instanceLock)
         {
             newInstanceId = instanceLock->GetInstanceId();
 
@@ -214,10 +250,11 @@ Map* MapManager::CreateMap(uint32 mapId, Player* player, Optional<uint32> lfgDun
         }
 
         // it is possible that the save exists but the map doesn't
-        map = FindMap_i(mapId, newInstanceId);
+        if (!raidFinderRun)
+            map = FindMap_i(mapId, newInstanceId);
 
         // is is also possible that instance id is already in use by another group for boss-based locks
-        if (!entries.IsInstanceIdBound() && instanceLock && map && map->ToInstanceMap()->GetInstanceLock() != instanceLock)
+        if (!raidFinderRun && !entries.IsInstanceIdBound() && instanceLock && map && map->ToInstanceMap()->GetInstanceLock() != instanceLock)
         {
             newInstanceId = GenerateInstanceId();
             instanceLock->SetInstanceId(newInstanceId);

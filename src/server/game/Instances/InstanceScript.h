@@ -329,6 +329,9 @@ class TC_GAME_API InstanceScript : public ZoneScript
         // Checks boss requirements (one boss required to kill other)
         virtual bool CheckRequiredBosses(uint32 /*bossId*/, Player const* /*player*/ = nullptr) const { return true; }
 
+        // The boss id a creature entry fights for, for a script that maps its boss creatures (none by default).
+        virtual Optional<uint32> GetBossIdOfCreatureEntry(uint32 /*entry*/) const { return {}; }
+
         bool IsEncounterCompleted(uint32 dungeonEncounterId) const;
         bool IsEncounterCompletedInMaskByBossId(uint32 completedEncountersMask, uint32 bossId) const;
 
