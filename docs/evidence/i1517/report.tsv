@@ -1,0 +1,72 @@
+result	reason	quest	objective	item	lorewalker_credit	detail
+add	event_62	26311	267557	58141	9100741	creature 42638 'Herezegor Flametusk' id 9500 +SmartAI
+add	event_64	13882	267512	46354	9100595	creature 33072 'Onu' id 9500 +SmartAI
+add	event_64	25260	265268	52580	9100366	creature 3203 'Fizzle Darkclaw' id 9500 +gossip_flag
+add	event_64	27180	258499	60862	9100308	creature 45197 'Veteran Forsaken Trooper' id 9500 +SmartAI +gossip_flag
+add	event_64	27508	259874	61317	9100739	creature 45651 'Vermillion Egg' id 9500 +SmartAI +gossip_flag
+add	event_64	27508	259874	61317	9100739	creature 45682 'Vermillion Egg' id 9500 +SmartAI +gossip_flag
+add	event_64	27541	266061	61929	9100724	creature 45874 'Schnottz Scout' id 9500 +SmartAI
+add	event_64	28597	255159	64585	9100732	creature 49143 'Cannon Powder Barrel' id 9500 +SmartAI
+add	event_64	39697	279848	128693	9100693	creature 85805 'Command Table' id 9500
+add	event_64	49586	294830	155587	9100572	creature 122701 'Examiner Alerinda' id 9500
+add	event_64	49586	294832	155589	9100574	creature 144384 'Chronicler Shoopa' id 9500 +SmartAI
+add	event_64	49586	388983	155678	9100575	creature 130901 'Chronicler Grazzul' id 9500 +SmartAI
+add	event_64	50268	296853	160752	9100271	creature 133167 'Voodoo Cauldron' id 9500 +SmartAI +gossip_flag
+add	event_64	62938	408954	184200	9100478	creature 152594 'Broker Ve'ken' id 9500 +SmartAI +gossip_flag
+add	event_64	62938	408955	184199	9100479	creature 170257 'Broker Ve'nott' id 9500 +SmartAI +gossip_flag
+add	event_64	63855	420139	185966	9100563	creature 900208 'Ve'nari's Overstuffed Bag' id 9500
+add	event_64	64555	421106	187437	9100181	creature 180520 'Featherlight' id 9500 +SmartAI +gossip_flag
+add	event_64	64555	421106	187437	9100181	creature 180523 'Nadjia the Mistblade' id 9500 +SmartAI +gossip_flag
+add	event_64	64555	421108	187436	9100182	creature 180520 'Featherlight' id 9501 +SmartAI +gossip_flag
+add	event_64	64555	421110	187438	9100183	creature 180525 'Surveyor Mnemis' id 9500
+add	event_64	65937	424232	191086	9100325	creature 188019 'Decayed Flower' id 9500 +SmartAI +gossip_flag
+add	event_64	65937	424233	201874	9100324	creature 186378 'Injured Cub' id 9500 +SmartAI +gossip_flag
+add	event_64	71195	431582	200598	9100329	creature 190015 'Ohn Meluun' id 9500 +SmartAI +gossip_flag
+add	event_64	72455	432156	202288	9100355	creature 193456 'Archivist Edress' id 9500
+add	event_64	72455	432157	202292	9100356	creature 202277 'Terryn' id 9500 +SmartAI +gossip_flag
+add	event_64	72595	432296	202415	9100330	creature 200787 'Unidentified Tauren' id 9500
+add	event_64	73011	432727	202696	9100360	creature 198907 'Mysindre' id 9500 +gossip_flag
+add	event_64	84724	453424	229001	9100344	creature 230320 'Skeletal Remains' id 9500 +SmartAI +gossip_flag
+add	event_64	84859	453340	233187	9100520	creature 230757 'Om'nittar' id 9500 +SmartAI +gossip_flag
+add	event_64	84859	453341	233189	9100521	creature 230760 'Om'door' id 9500 +SmartAI +gossip_flag
+add	event_64	93181	468877	265401	9100627	creature 254799 'Honnu' id 9500 +SmartAI +gossip_flag
+skip	duplicate_lorewalker_row	64555	421106	187437	9100181	source_type 0 entryorguid 180523 id 100 event 64 action 33
+skip	item_has_source	33548	271516	107338	9100680	creature_loot_template
+skip	item_has_source	35016	273337	112640	9100681	creature_loot_template
+skip	item_has_source	35924	274193	113573	9100686	creature_loot_template
+skip	item_has_source	40673	281047	139780	9100673	npc_vendor
+skip	item_has_source	43514	285404	139631	9100672	npc_vendor
+skip	item_has_source	49586	294831	155588	9100573	npc_vendor
+skip	item_has_source	70058	429774	198344	9100323	smart_scripts add item
+skip	item_has_source	73004	432708	190329	9100359	creature_loot_template
+skip	no_lorewalker_credit_row	13882	267514	46355	9100597	
+skip	no_lorewalker_credit_row	45764	288552	143918	9100082	
+skip	no_lorewalker_credit_row	79716	446761	225886	9100306	
+skip	source_missing	55425	389156	167830	9100058	source_type 0 entryorguid 9100058 id 2 event 64 action 33
+skip	source_missing	65768	423304	190968	9100192	source_type 0 entryorguid 900283 id 2 event 64 action 33
+skip	source_missing	65768	423306	190969	9100191	source_type 0 entryorguid 900284 id 2 event 64 action 33
+skip	source_missing	65768	423309	190971	9100190	source_type 0 entryorguid 900285 id 2 event 64 action 33
+skip	source_not_a_creature	29951	257871	76356	9100203	source_type 12 entryorguid 9106183 id 3 event 46 action 33
+skip	source_not_a_creature	29951	257871	76356	9100203	source_type 12 entryorguid 9106184 id 3 event 46 action 33
+skip	source_not_a_creature	29951	257871	76356	9100203	source_type 12 entryorguid 9106185 id 3 event 46 action 33
+skip	source_not_a_creature	29951	257871	76356	9100203	source_type 12 entryorguid 9106186 id 3 event 46 action 33
+skip	source_not_a_creature	29951	257871	76356	9100203	source_type 12 entryorguid 9106187 id 3 event 46 action 33
+skip	source_not_a_creature	40901	281358	134065	9100227	source_type 12 entryorguid 9106573 id 3 event 46 action 33
+skip	source_not_a_creature	44490	286670	134065	9100227	source_type 12 entryorguid 9106573 id 3 event 46 action 33
+skip	source_not_a_creature	55298	389021	167670	9100493	source_type 12 entryorguid 9107947 id 3 event 46 action 33
+skip	source_not_a_creature	55298	389022	167671	9100492	source_type 12 entryorguid 9107946 id 3 event 46 action 33
+skip	source_not_a_creature	55339	389023	167562	9100494	source_type 12 entryorguid 9107948 id 3 event 46 action 33
+skip	source_not_a_creature	56168	390395	169153	9100490	source_type 12 entryorguid 9107945 id 3 event 46 action 33
+skip	source_not_a_creature	56401	390827	169292	9100486	source_type 12 entryorguid 9107894 id 3 event 46 action 33
+skip	source_not_a_creature	72457	432023	197790	9100357	source_type 12 entryorguid 9107431 id 3 event 46 action 33
+skip	source_not_a_creature	73011	432726	202695	9100361	source_type 12 entryorguid 9107446 id 3 event 46 action 33
+skip	source_not_a_creature	73012	432731	191461	9100362	source_type 12 entryorguid 9107447 id 3 event 46 action 33
+skip	source_not_a_creature	82843	450443	224396	9100320	source_type 12 entryorguid 9107212 id 3 event 46 action 33
+skip	source_not_a_creature	82843	450443	224396	9100320	source_type 12 entryorguid 9107213 id 3 event 46 action 33
+skip	source_not_a_creature	82843	450443	224396	9100320	source_type 12 entryorguid 9107214 id 3 event 46 action 33
+skip	source_not_a_creature	82843	450443	224396	9100320	source_type 12 entryorguid 9107215 id 3 event 46 action 33
+skip	source_not_a_creature	91271	462343	246380	9100618	source_type 12 entryorguid 9108480 id 3 event 46 action 33
+skip	source_not_a_creature	91271	462343	246380	9100618	source_type 12 entryorguid 9108481 id 3 event 46 action 33
+skip	source_not_a_creature	91271	462401	246379	9100619	source_type 12 entryorguid 9108483 id 3 event 46 action 33
+skip	source_not_a_creature	91271	462769	246381	9100620	source_type 12 entryorguid 9108484 id 3 event 46 action 33
+skip	source_not_a_creature	91271	462771	246382	9100621	source_type 12 entryorguid 9108485 id 3 event 46 action 33

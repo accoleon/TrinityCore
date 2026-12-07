@@ -1,0 +1,14 @@
+time                  id  event                  by   att  trip  payload
+12-06 21:43:56.387  1823  Guide.step.skipped     bot             {"step":72,"guide":"RestedXP Midnight\\ab) Northshire Valley 2","zygor_step":6,"action":"accept","kind":"cond_only_false","step_map":0}
+12-06 21:43:56.387  1824  Guide.step.skipped     bot             {"step":73,"guide":"RestedXP Midnight\\ab) Northshire Valley 2","zygor_step":7,"action":"turnin","kind":"cond_only_false","step_map":0}
+12-06 21:43:56.387  1825  Guide.step.skipped     bot             {"step":74,"guide":"RestedXP Midnight\\ab) Northshire Valley 2","zygor_step":7,"action":"turnin","kind":"cond_only_false","step_map":0}
+12-06 21:43:57.520  1851  Guide.quest.staged     gm              {"quest":65937,"verb":"add","status":3}
+12-06 21:43:58.731  1870  Guide.cursor.staged    gm              {"guide":"Leveling Guides\\Dragonflight (10-70)\\Full Zones (Story + Side Quests)\\Ohn'ahran Plains (Full Zone)","step":597,"step_order":315,"cleared_stop":false,"restage":false}
+12-06 21:43:58.909  1874  Guide.step.open        bot   28        {"guide":"Leveling Guides\\Dragonflight (10-70)\\Full Zones (Story + Side Quests)\\Ohn'ahran Plains (Full Zone)","step":597,"zygor_step":315,"action":"talk","quest_id":65937,"objective":2,"npc_id":186378,"npc_name":"Injured Cub","gameobject_id":0,"item_id":0,"from_step":-1,"step_map":2444,"step_x":-1625.010009765625,"step_y":4938.5}
+12-06 21:44:03.938  1919  Guide.quest.given_up   bot   28        {"step":597,"quest":28762,"reason":"no step of the current route names it, so the slot is dead weight (the log held 2 of 35 slots); swept on the bot's own clock (0 credited objective(s), 1 such quests: Bot.Questing.AbandonUnwantedQuests)","then":"abandoned"}
+12-06 21:47:18.176  3164  Guide.step.hold        bot   28        {"step":597,"kind":"target_layer","held_ms":197506,"uncharged_ms":0,"step_uncharged_ms":0,"interact_charged_ms":0}
+12-06 21:47:18.427  3169  Guide.quest.objective  bot   28        {"step":597,"quest":65937,"objective":424226,"objective_type":1,"object":191568,"from":0,"to":1,"required":1}
+12-06 21:48:31.034  3597  Guide.step.hold        bot   28        {"step":597,"kind":"target_layer","held_ms":67575,"uncharged_ms":67575,"step_uncharged_ms":67575,"interact_charged_ms":5031}
+12-06 21:50:34.186  4288  Guide.step.hold        bot   28        {"step":597,"kind":"target_layer","held_ms":117611,"uncharged_ms":117611,"step_uncharged_ms":185186,"interact_charged_ms":6291}
+12-06 21:52:00.671  4751  Guide.step.hold        bot   28        {"step":597,"kind":"target_layer","held_ms":79939,"uncharged_ms":79939,"step_uncharged_ms":265125,"interact_charged_ms":7045}
+spans: tools/telemetry/telemetry i1517 attempts Cubpal | tools/telemetry/telemetry i1517 trips Cubpal
