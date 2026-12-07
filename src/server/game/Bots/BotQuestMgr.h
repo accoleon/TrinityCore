@@ -1340,6 +1340,23 @@ private:
     /// credit anything is skipped as a unit - see State::GivenUpQuests).
     void AdvancePastQuest(Player* bot, State& state, uint32 questId, char const* endedBy = "skipped");
 
+    /// \a mapId is a dungeon or raid map (`Map.db2` `InstanceType`) \a bot is not running: it stands outside it,
+    /// is in no Dungeon Finder group and no member of its group is inside it.
+    static bool InstanceOutOfReach(Player const* bot, uint32 mapId);
+    /// \a quest is a dungeon or raid quest by its `QuestInfo` (Dungeon, Heroic, Raid and its sizes).
+    static bool IsGroupInstanceQuest(Quest const* quest);
+    /// The map of a row of \a questId in \a route that lies in a dungeon or raid `InstanceOutOfReach` for \a bot,
+    /// when \a questId is a dungeon or raid quest (`IsGroupInstanceQuest`); 0 otherwise.
+    static uint32 QuestInstanceRowMap(Player const* bot, BotGuideRoute const* route, uint32 questId);
+    /// Give \a questId up for this route pass as instance content on \a mapId: one ledger row
+    /// (`instance_content`), one `Guide.quest.given_up` event naming \a at, and the quest joins
+    /// `State::GivenUpQuests`, so every later row of it is skipped. Does not move the cursor.
+    void GiveUpInstanceContent(Player* bot, State& state, uint32 questId, uint32 mapId, char const* at);
+    /// Before a trip to the cursor's off-map row is armed: a row of a quest this pass gave up on is passed, and a
+    /// row of a dungeon or raid quest (`IsGroupInstanceQuest`) on a map `InstanceOutOfReach` gives its quest up
+    /// (`GiveUpInstanceContent`) and is passed. @return the rows passed.
+    uint32 SkipInstanceContentRows(Player* bot, State& state);
+
     /// Select and resume the bot's route on the first tick of a session: the
     /// persisted `character_bot_route` cursor when it still applies to this bot,
     /// the route `SelectRoute` picks otherwise. Idempotent; the resume/start and

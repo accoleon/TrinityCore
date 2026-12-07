@@ -3859,6 +3859,17 @@ bool BotQuestMgr::UpdateRouteTravel(Player* bot, State& state, uint32 now)
     BotRouterResult const r = PlanRoute(bot, state, dest);
     if (!r.Found || r.Hops.empty())
     {
+        // A quest row in a dungeon or raid the bot is not running, with no way in: the quest is given up for this pass
+        // and the route goes on with the rows after it.
+        if (step.QuestId && InstanceOutOfReach(bot, tgtMap))
+        {
+            GiveUpInstanceContent(bot, state, step.QuestId, tgtMap, "no_route");
+            state.RouteTravelActive = false;
+            state.RouteTravelFailures = 0;
+            state.TravelCheckStep = UINT32_MAX;
+            AdvancePastQuest(bot, state, step.QuestId, "given_up");
+            return true;
+        }
         StopForRoute(bot, state, "no_route", Trinity::StringFormat("from map {} ({:.0f}, {:.0f}) to map {} ({:.0f}, {:.0f}) for guide '{}' step {}: the router finds no route",
             bot->GetMapId(), bot->GetPositionX(), bot->GetPositionY(), tgtMap, step.WorldX, step.WorldY, state.Route->Key, state.Step));
         return true;

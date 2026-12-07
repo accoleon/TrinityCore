@@ -174,6 +174,11 @@ namespace BotQuestDetail
     /// `detail` names both the occupancy and the rule the sweep applied before giving up. The
     /// step is skipped instead of standing at the giver for its whole interaction budget.
     char const* const PROBLEM_QUEST_LOG_FULL = "quest_log_full";
+    /// A quest whose work lies in a dungeon or raid (`Map.db2` `InstanceType`) that the bot is not running: it
+    /// stands outside it, is in no Dungeon Finder group and no member of its group is inside it. A questing bot
+    /// does not enter group instance content on its own, so the route gives the quest up for this pass and skips
+    /// its rows. The `detail` names the guide row, the map and why it counts as instance content.
+    char const* const PROBLEM_INSTANCE_CONTENT = "instance_content";
     /// The grind's radius (yd) and budget (minutes) defaults - `Bot.Questing.GrindRadius` /
     /// `Bot.Questing.GrindBudget`.
     constexpr float GRIND_RADIUS_DEFAULT = 100.0f;

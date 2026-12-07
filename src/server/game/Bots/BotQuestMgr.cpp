@@ -33,8 +33,10 @@
 #include "Config.h"
 #include "Creature.h"
 #include "DatabaseEnv.h"
+#include "DB2Stores.h"
 #include "GameObject.h"
 #include "GameObjectPackets.h"
+#include "Group.h"
 #include "Item.h"
 #include "LFGMgr.h"
 #include "Log.h"
@@ -1929,6 +1931,16 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
                     .UInt("n", skipped).UInt("now_at", state.Step).UInt("steps", state.Route->Steps.size()).Str("before", "route_travel").Emit();
                 skipOffMapOnlyFalse();
             }
+
+    // A trip is never armed for a row the route will not work: a quest given up this pass, or a dungeon or raid
+    // quest whose row lies in an instance the bot is not running.
+    if (!state.RouteTravelActive && !bot->IsBeingTeleported())
+        if (uint32 const passed = SkipInstanceContentRows(bot, state))
+        {
+            BotEvent("Guide", "cursor", "skipped").Bot(bot).Str("guide", state.Route->Key)
+                .UInt("n", passed).UInt("now_at", state.Step).UInt("steps", state.Route->Steps.size()).Str("before", "route_travel_given_up").Emit();
+            skipOffMapOnlyFalse();
+        }
 
     if (uint32 const stepMap = StepTargetMap(state.Route, state.Step);
         !state.RouteTravelActive && state.Route && stepMap != BotGuideRoute::MAP_UNKNOWN
@@ -4591,6 +4603,97 @@ void BotQuestMgr::AdvancePastQuest(Player* bot, State& state, uint32 questId, ch
 
         Advance(bot, state);
     }
+}
+
+bool BotQuestMgr::InstanceOutOfReach(Player const* bot, uint32 mapId)
+{
+    MapEntry const* const entry = sMapStore.LookupEntry(mapId);
+    if (!entry || !(entry->IsNonRaidDungeon() || entry->IsRaid()) || bot->GetMapId() == mapId)
+        return false;
+
+    Group const* const group = bot->GetGroup();
+    if (!group)
+        return true;
+    if (group->isLFGGroup())
+        return false;
+    for (GroupReference const& ref : group->GetMembers())
+        if (Player const* member = ref.GetSource(); member && member != bot && member->IsInWorld() && member->GetMapId() == mapId)
+            return false;
+    return true;
+}
+
+bool BotQuestMgr::IsGroupInstanceQuest(Quest const* quest)
+{
+    if (!quest)
+        return false;
+    switch (quest->GetQuestInfoID())
+    {
+        case 62:    // Raid
+        case 81:    // Dungeon
+        case 85:    // Heroic
+        case 88:    // Raid (10)
+        case 89:    // Raid (25)
+        case 297:   // Important Quest (Raid)
+            return true;
+        default:
+            return false;
+    }
+}
+
+uint32 BotQuestMgr::QuestInstanceRowMap(Player const* bot, BotGuideRoute const* route, uint32 questId)
+{
+    if (!route || !questId || !IsGroupInstanceQuest(sObjectMgr->GetQuestTemplate(questId)))
+        return 0;
+    for (uint32 i = 0; i < route->Steps.size(); ++i)
+    {
+        if (route->Steps[i].QuestId != questId)
+            continue;
+        uint32 const stepMap = StepTargetMap(route, i);
+        if (stepMap != BotGuideRoute::MAP_UNKNOWN && InstanceOutOfReach(bot, stepMap))
+            return stepMap;
+    }
+    return 0;
+}
+
+void BotQuestMgr::GiveUpInstanceContent(Player* bot, State& state, uint32 questId, uint32 mapId, char const* at)
+{
+    MapEntry const* const entry = sMapStore.LookupEntry(mapId);
+    Quest const* const quest = sObjectMgr->GetQuestTemplate(questId);
+    std::string const detail = Trinity::StringFormat(
+        "guide '{}' step {} ({}) works quest {} '{}' (QuestInfo {}) on map {} '{}', a {} the bot is not running: it stands on map {}, "
+        "is in no Dungeon Finder group and no group member is inside",
+        state.Route ? state.Route->Key : std::string(), state.Step, at, questId, quest ? quest->GetLogTitle() : std::string(),
+        quest ? quest->GetQuestInfoID() : 0u, mapId, entry ? entry->MapName[DEFAULT_LOCALE] : "",
+        entry && entry->IsRaid() ? "raid" : "dungeon", bot->GetMapId());
+    bool const recorded = RecordProblem(bot, state, questId, PROBLEM_INSTANCE_CONTENT, detail);
+    GuideEv("quest", "given_up", bot, state).UInt("quest", questId).Str("reason", PROBLEM_INSTANCE_CONTENT)
+        .Str("then", "skip_quest").Str("at", at).UInt("map", mapId).UInt("bot_map", bot->GetMapId())
+        .Bool("recorded", recorded).Str("detail", detail).Emit();
+    state.GivenUpQuests.emplace(questId, State::GiveUpNote{ questId, PROBLEM_INSTANCE_CONTENT });
+}
+
+uint32 BotQuestMgr::SkipInstanceContentRows(Player* bot, State& state)
+{
+    uint32 passed = 0;
+    for (uint32 guard = 0; guard < 64 && state.Route && state.Step < state.Route->Steps.size(); ++guard)
+    {
+        uint32 const stepMap = StepTargetMap(state.Route, state.Step);
+        uint32 const questId = state.Route->Steps[state.Step].QuestId;
+        if (!questId || stepMap == BotGuideRoute::MAP_UNKNOWN || OnStepMap(bot, stepMap))
+            break;
+        if (!state.GivenUpQuests.count(questId))
+        {
+            if (!InstanceOutOfReach(bot, stepMap) || !IsGroupInstanceQuest(sObjectMgr->GetQuestTemplate(questId)))
+                break;
+            GiveUpInstanceContent(bot, state, questId, stepMap, "route_travel");
+        }
+        uint32 const before = state.Step;
+        AdvancePastQuest(bot, state, questId, "given_up");
+        if (state.Step == before)
+            break;
+        ++passed;
+    }
+    return passed;
 }
 
 bool BotQuestMgr::IsBoardingVehicleLeg(Player* bot, State const& state, BotGuideStep const& step) const
