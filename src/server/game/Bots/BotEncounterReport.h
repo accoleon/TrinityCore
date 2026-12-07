@@ -1,0 +1,90 @@
+/*
+ * This file is part of the TrinityCore Project. See AUTHORS file for Copyright information
+ *
+ * This program is free software; you can redistribute it and/or modify it
+ * under the terms of the GNU General Public License as published by the
+ * Free Software Foundation; either version 2 of the License, or (at your
+ * option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful, but WITHOUT
+ * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+ * FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for
+ * more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program. If not, see <http://www.gnu.org/licenses/>.
+ */
+
+#ifndef TRINITY_BOTENCOUNTERREPORT_H
+#define TRINITY_BOTENCOUNTERREPORT_H
+
+#include "Define.h"
+#include "ObjectGuid.h"
+
+class InstanceScript;
+class Map;
+class Player;
+class SpellInfo;
+class Spell;
+class Unit;
+struct BotEncounterBook;
+struct DungeonEncounterEntry;
+
+/**
+ * BotEncounterReport: per boss encounter pull, every player's damage done, healing done, shield absorbs, damage
+ * taken, casts, active time and deaths, per spell, written once at the encounter's end as aggregate rows of the bot
+ * event log (`encounter`, `encounter_player`, `encounter_spell`, `encounter_target`, `encounter_death`).
+ *
+ * An encounter opens at InstanceScript::SetBossState(IN_PROGRESS) and closes at FAIL ('wipe'), DONE ('kill'), or
+ * when its instance unloads or the server shuts down first ('interrupted'). Its book hangs off the Map
+ * (Map::GetEncounterBook): every hook reads that one pointer first, so a hit in a map with no open encounter costs
+ * one pointer read and nothing else, and with `Bot.EncounterReport.Enabled` off no book is ever opened.
+ *
+ * Threading: a book belongs to one map. Every hook is called for a unit of that map from that map's update (map
+ * worker thread; one thread updates a map at a time), and SetBossState runs there too, so the book itself needs no
+ * lock. The only cross-thread structures are the set of open books (a mutex taken at open and close only) and the
+ * event log's queue (one lock per row pushed at close). The shutdown close and the instance-unload close run on the
+ * world thread while no map is updating.
+ *
+ * A pet, guardian or totem's damage, healing and casts are credited to its owning player
+ * (Unit::GetCharmerOrOwnerPlayerOrPlayerItself) with `source_entry` = its creature entry.
+ */
+class TC_GAME_API BotEncounterReport
+{
+public:
+    /// Reads `Bot.EncounterReport.Enabled` (default on). Called from BotMgr::Initialize.
+    static void Load();
+    static bool IsEnabled();
+
+    /// SetBossState(IN_PROGRESS) of boss \a bossId; \a encounter = its DungeonEncounter row for the map's difficulty
+    /// (nullptr: encounter_id 0, named after the boss creature).
+    static void Open(InstanceScript* script, Map* map, uint32 bossId, DungeonEncounterEntry const* encounter);
+    /// SetBossState(FAIL / DONE) of boss \a bossId: closes the open encounter of that boss with \a result.
+    static void Close(Map* map, uint32 bossId, char const* result);
+    /// The instance unloads: an open encounter closes as 'interrupted'.
+    static void OnMapUnload(Map* map);
+    /// The server shuts down (BotMgr::Shutdown, before the bots log out and the event log stops): every open
+    /// encounter closes as 'interrupted'.
+    static void CloseAll();
+
+    /// A player enters / leaves the map (present_ms).
+    static void OnPlayerEnter(BotEncounterBook* book, Player* player);
+    static void OnPlayerLeave(BotEncounterBook* book, Player* player);
+
+    /// Unit::DealDamage: one hit, before the victim's health moves. \a health = the victim's health before the hit,
+    /// \a applied = the damage the hit applies (`damageTaken`), \a killed = it is the killing blow, \a absorbed = the part
+    /// the victim's shields ate.
+    static void OnDamage(BotEncounterBook* book, Unit* attacker, Unit* victim, uint32 health, uint32 applied, bool killed,
+        uint32 absorbed, SpellInfo const* spell, bool crit);
+    /// Unit::DealHeal: \a heal after heal absorbs, \a gain = the effective part.
+    static void OnHeal(BotEncounterBook* book, Unit* healer, Unit* target, uint32 heal, uint32 gain, SpellInfo const* spell,
+        bool crit);
+    /// An absorb aura of \a casterGuid (spell \a absorbSpell) ate \a amount of damage on \a victim.
+    static void OnAbsorb(BotEncounterBook* book, Unit* victim, ObjectGuid casterGuid, uint32 absorbSpell, uint32 amount);
+    /// Spell::_cast succeeded for a non-triggered spell of \a caster.
+    static void OnCast(BotEncounterBook* book, Unit* caster, Spell const* spell);
+    /// Unit::Kill of a player.
+    static void OnPlayerDeath(BotEncounterBook* book, Player* victim, Unit* attacker);
+};
+
+#endif

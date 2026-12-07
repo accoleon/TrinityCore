@@ -25,6 +25,7 @@
 #include "BotArchaeologyMgr.h"
 #include "BotAI.h"
 #include "BotCombatMetrics.h"
+#include "BotEncounterReport.h"
 #include "BotHealPredict.h"
 #include "BotTimeline.h"
 #include "GameTime.h"
@@ -235,6 +236,8 @@ void BotMgr::Initialize()
     // the run's own numbers will be in the log at all - and with it off nothing
     // this manager owns is ever written.
     sBotCombatMetrics->Load();
+    // The per boss encounter performance report (Bot.EncounterReport.Enabled).
+    BotEncounterReport::Load();
     // The healer's projected-health window (Bot.Heal.PredictMs).
     sBotHealPredict->Load();
     // The learned enemy spell damage the predicted-cast term reads.
@@ -1602,6 +1605,9 @@ void BotMgr::Shutdown()
     // Stop reconciling first: the logout loop below must not be undone by the
     // pool logging the bots back in during teardown.
     sBotPoolMgr->Shutdown();
+
+    // An open boss encounter is written as 'interrupted' while its players are still in the map and the event log runs.
+    BotEncounterReport::CloseAll();
 
     std::vector<ObjectGuid> guids;
     guids.reserve(_botSessions.size());

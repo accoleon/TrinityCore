@@ -26,6 +26,7 @@
 #include "BattlegroundScore.h"
 #include "BattlePetMgr.h"
 #include "BotCombatMetrics.h"
+#include "BotEncounterReport.h"
 #include "BotHealPredict.h"
 #include "BotTimeline.h"
 #include "BotRotationMgr.h"
@@ -942,7 +943,14 @@ bool Unit::HasBreakableByDamageCrowdControlAura(Unit const* excludeCasterChannel
     }
 
     if (!damageDone)
+    {
+        // a hit the victim's shields ate whole: the encounter report counts the hit and its absorbed part
+        if (cleanDamage && cleanDamage->absorbed_damage && damagetype != NODAMAGE)
+            if (Map* map = victim->FindMap(); map && map->GetEncounterBook())
+                BotEncounterReport::OnDamage(map->GetEncounterBook(), attacker, victim, uint32(victim->GetHealth()), 0, false,
+                    cleanDamage->absorbed_damage, spellProto, cleanDamage->hitOutCome == MELEE_HIT_CRIT);
         return 0;
+    }
 
     uint32 health = victim->GetHealth();
 
@@ -1088,6 +1096,8 @@ bool Unit::HasBreakableByDamageCrowdControlAura(Unit const* excludeCasterChannel
                     absorbLog.LogData.Initialize(victim);
                     victim->SendCombatLogMessage(&absorbLog);
                     BotAI::NoteAbsorbPart(victim, absorbLog.AbsorbSpellID, currentAbsorb);
+                    if (Map* map = victim->FindMap(); map && map->GetEncounterBook())
+                        BotEncounterReport::OnAbsorb(map->GetEncounterBook(), victim, absorbLog.Caster, absorbLog.AbsorbSpellID, uint32(currentAbsorb));
                 }
             }
 
@@ -1103,6 +1113,10 @@ bool Unit::HasBreakableByDamageCrowdControlAura(Unit const* excludeCasterChannel
     // criteria credits). With the key off this costs one bool read.
     if (sBotCombatMetrics->IsEnabled())
         sBotCombatMetrics->OnDamage(attacker, victim, killed ? health : damageTaken, damagetype, spellProto);
+    // The open boss encounter's per-player, per-spell account: one pointer read when the map has none.
+    if (Map* map = victim->FindMap(); map && map->GetEncounterBook())
+        BotEncounterReport::OnDamage(map->GetEncounterBook(), attacker, victim, health, damageTaken, killed,
+            cleanDamage ? cleanDamage->absorbed_damage : 0, spellProto, cleanDamage && cleanDamage->hitOutCome == MELEE_HIT_CRIT);
     // A bot's hit (any specialization), the same applied amount (`Combat.damage.done`).
     BotAI::NoteDamageDone(attacker, victim, killed ? health : damageTaken, uint32(damagetype), spellProto, killed);
 
@@ -1380,7 +1394,8 @@ void Unit::DealSpellDamage(SpellNonMeleeDamage const* damageInfo, bool durabilit
             damageInfo->resist, damageInfo->blocked, (damageInfo->HitInfo & SPELL_HIT_TYPE_CRIT) != 0, "dmg");
 
     // Call default DealDamage
-    CleanDamage cleanDamage(damageInfo->cleanDamage, damageInfo->absorb, BASE_ATTACK, MELEE_HIT_NORMAL);
+    CleanDamage cleanDamage(damageInfo->cleanDamage, damageInfo->absorb, BASE_ATTACK,
+        (damageInfo->HitInfo & SPELL_HIT_TYPE_CRIT) ? MELEE_HIT_CRIT : MELEE_HIT_NORMAL);
     Unit::DealDamage(this, victim, damageInfo->damage, &cleanDamage, SPELL_DIRECT_DAMAGE, SpellSchoolMask(damageInfo->schoolMask), damageInfo->Spell, durabilityLoss);
 }
 
@@ -2019,6 +2034,8 @@ void Unit::HandleEmoteCommand(Emote emoteId, Player* target /*=nullptr*/, Trinit
             absorbLog.LogData.Initialize(damageInfo.GetVictim());
             damageInfo.GetVictim()->SendCombatLogMessage(&absorbLog);
             BotAI::NoteAbsorbPart(damageInfo.GetVictim(), absorbLog.AbsorbSpellID, currentAbsorb);
+            if (Map* map = damageInfo.GetVictim()->FindMap(); map && map->GetEncounterBook())
+                BotEncounterReport::OnAbsorb(map->GetEncounterBook(), damageInfo.GetVictim(), absorbLog.Caster, absorbLog.AbsorbSpellID, uint32(currentAbsorb));
         }
     }
 
@@ -2058,6 +2075,8 @@ void Unit::HandleEmoteCommand(Emote emoteId, Player* target /*=nullptr*/, Trinit
                 absorbLog.LogData.Initialize(victim);
                 victim->SendCombatLogMessage(&absorbLog);
                 BotAI::NoteAbsorbPart(victim, SPELL_PALADIN_BLESSED_HAMMER_DAMAGE, uint32(hammerAbsorb));
+                if (Map* map = victim->FindMap(); map && map->GetEncounterBook())
+                    BotEncounterReport::OnAbsorb(map->GetEncounterBook(), victim, absorbLog.Caster, SPELL_PALADIN_BLESSED_HAMMER_DAMAGE, uint32(hammerAbsorb));
             }
         }
 
@@ -2098,6 +2117,8 @@ void Unit::HandleEmoteCommand(Emote emoteId, Player* target /*=nullptr*/, Trinit
                 absorbLog.LogData.Initialize(victim);
                 victim->SendCombatLogMessage(&absorbLog);
                 BotAI::NoteAbsorbPart(victim, SPELL_PALADIN_GREATER_JUDGMENT_SHIELD, uint32(shieldAbsorb));
+                if (Map* map = victim->FindMap(); map && map->GetEncounterBook())
+                    BotEncounterReport::OnAbsorb(map->GetEncounterBook(), victim, absorbLog.Caster, SPELL_PALADIN_GREATER_JUDGMENT_SHIELD, uint32(shieldAbsorb));
             }
 
             TC_LOG_DEBUG("spells.paladin", "Greater Judgment: 414019 on {} (entry {}) hit on {} spell {} damage {} absorbed {} budget {} -> {}",
@@ -2184,6 +2205,8 @@ void Unit::HandleEmoteCommand(Emote emoteId, Player* target /*=nullptr*/, Trinit
             absorbLog.LogData.Initialize(damageInfo.GetVictim());
             damageInfo.GetVictim()->SendCombatLogMessage(&absorbLog);
             BotAI::NoteAbsorbPart(damageInfo.GetVictim(), absorbLog.AbsorbSpellID, currentAbsorb);
+            if (Map* map = damageInfo.GetVictim()->FindMap(); map && map->GetEncounterBook())
+                BotEncounterReport::OnAbsorb(map->GetEncounterBook(), damageInfo.GetVictim(), absorbLog.Caster, absorbLog.AbsorbSpellID, uint32(currentAbsorb));
         }
     }
 
@@ -6738,7 +6761,7 @@ void Unit::SetCharm(Unit* charm, bool apply)
     UpdatePetCombatState();
 }
 
-/*static*/ void Unit::DealHeal(HealInfo& healInfo)
+/*static*/ void Unit::DealHeal(HealInfo& healInfo, bool critical /*= false*/)
 {
     int32 gain = 0;
     Unit* healer = healInfo.GetHealer();
@@ -6785,6 +6808,10 @@ void Unit::SetCharm(Unit* charm, bool apply)
 
     if (gain)
         healInfo.SetEffectiveHeal(gain > 0 ? static_cast<uint32>(gain) : 0UL);
+
+    if (Map* map = victim->FindMap(); map && map->GetEncounterBook())
+        BotEncounterReport::OnHeal(map->GetEncounterBook(), healer, victim, addhealth, gain > 0 ? uint32(gain) : 0,
+            healInfo.GetSpellInfo(), critical);
 
     // The healer's projected-health window: the effective gain, overheal excluded.
     if (gain > 0 && sBotHealPredict->IsEnabled() && victim->IsPlayer())
@@ -6998,7 +7025,7 @@ int32 Unit::HealBySpell(HealInfo& healInfo, bool critical /*= false*/, bool peri
 {
     // calculate heal absorb and reduce healing
     Unit::CalcHealAbsorb(healInfo);
-    Unit::DealHeal(healInfo);
+    Unit::DealHeal(healInfo, critical);
     // The bot's heal with its effective, overheal and absorbed parts (`Combat.heal.done`).
     BotAI::NoteHealDone(healInfo, critical, periodic);
     // The direct healing a player healer delivered, per healer and target (the survival projection's
@@ -11712,6 +11739,10 @@ void Unit::SetMeleeAnimKitId(uint16 animKitId)
 
     if (attacker && !attacker->IsInMap(victim))
         attacker = nullptr;
+
+    if (Player* playerVictim = victim->ToPlayer())
+        if (Map* map = victim->FindMap(); map && map->GetEncounterBook())
+            BotEncounterReport::OnPlayerDeath(map->GetEncounterBook(), playerVictim, attacker);
 
     // DIAG: the ledger records *that* a bot died at a step,
     // never what killed it. This is the one funnel every death goes through.

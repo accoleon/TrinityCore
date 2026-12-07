@@ -79,7 +79,7 @@ class TC_GAME_API BotEventLog
 {
 public:
     /// Bump with every change to the tables or to an event's fields.
-    static constexpr int32 SCHEMA_VERSION = 4;
+    static constexpr int32 SCHEMA_VERSION = 5;
 
     /// One bound value of a span statement. `Run` binds the current run id.
     struct SqlVal
@@ -179,6 +179,8 @@ public:
     std::string GetRunLabel() const;
     /// The current run's id (set in Open before the writer starts, never changes after).
     int64 GetRunId() const { return _runId; }
+    /// The next `encounter` row id (a process counter seeded from the file's MAX(id)); 0 while the log is off.
+    uint64 NextEncounterId() { return Enabled() ? ++_lastEncounter : 0; }
 
 private:
     BotEventLog() = default;
@@ -204,7 +206,7 @@ private:
     sqlite3_stmt* _insertEvent = nullptr;
     sqlite3_stmt* _upsertBot = nullptr;
     std::unordered_map<std::string, sqlite3_stmt*> _spanStmts;
-    std::atomic<uint64> _lastAttempt{ 0 }, _lastTrip{ 0 }, _lastHop{ 0 }, _lastSegment{ 0 };
+    std::atomic<uint64> _lastAttempt{ 0 }, _lastTrip{ 0 }, _lastHop{ 0 }, _lastSegment{ 0 }, _lastEncounter{ 0 };
     int64 _runId = 0;
     std::unordered_set<uint64> _botsSeen;
 };

@@ -5990,6 +5990,9 @@ void AuraEffect::HandlePeriodicDamageAurasTick(Unit* target, Unit* caster) const
 
     // The tick credited to its cast, before absorbs (what a shield has to soak).
     sBotHealPredict->OnEnemyDamage(caster, target, GetSpellInfo(), int32(DOT), uint64(damage) + absorb);
+    // the tick's absorbed part and its crit, for the encounter report (DealDamage reads neither for DOT otherwise)
+    cleanDamage.absorbed_damage = absorb;
+    cleanDamage.hitOutCome = crit ? MELEE_HIT_CRIT : MELEE_HIT_NORMAL;
     Unit::DealDamage(caster, target, damage, &cleanDamage, DOT, GetSpellInfo()->GetSchoolMask(), GetSpellInfo(), true);
 
     Unit::ProcSkillsAndAuras(caster, target, procAttacker, procVictim, PROC_SPELL_TYPE_DAMAGE, PROC_SPELL_PHASE_HIT, hitMask, nullptr, &damageInfo, nullptr);
@@ -6082,6 +6085,8 @@ void AuraEffect::HandlePeriodicHealthLeechAuraTick(Unit* target, Unit* caster) c
         sBotCombatMetrics->OnSpellHit(caster, target, GetId(), damage, absorb, resist, 0, crit, "periodic");
 
     sBotHealPredict->OnEnemyDamage(caster, target, GetSpellInfo(), int32(DOT), uint64(damage) + absorb);
+    cleanDamage.absorbed_damage = absorb;
+    cleanDamage.hitOutCome = crit ? MELEE_HIT_CRIT : MELEE_HIT_NORMAL;
     int32 new_damage = Unit::DealDamage(caster, target, damage, &cleanDamage, DOT, GetSpellInfo()->GetSchoolMask(), GetSpellInfo(), false);
     Unit::ProcSkillsAndAuras(caster, target, procAttacker, procVictim, PROC_SPELL_TYPE_DAMAGE, PROC_SPELL_PHASE_HIT, hitMask, nullptr, &damageInfo, nullptr);
 
@@ -6171,7 +6176,7 @@ void AuraEffect::HandlePeriodicHealAurasTick(Unit* target, Unit* caster) const
 
     HealInfo healInfo(caster, target, damage, GetSpellInfo(), GetSpellInfo()->GetSchoolMask());
     Unit::CalcHealAbsorb(healInfo);
-    Unit::DealHeal(healInfo);
+    Unit::DealHeal(healInfo, crit);
     // A bot's heal-over-time tick (`Combat.heal.done`, periodic).
     BotAI::NoteHealDone(healInfo, crit, true);
 

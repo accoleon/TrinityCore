@@ -15,6 +15,7 @@
  * with this program. If not, see <http://www.gnu.org/licenses/>.
  */
 
+#include "BotEncounterReport.h"
 #include "Map.h"
 #include "Battleground.h"
 #include "BattlegroundMgr.h"
@@ -2979,6 +2980,8 @@ InstanceMap::InstanceMap(uint32 id, time_t expiry, uint32 InstanceId, Difficulty
 
 InstanceMap::~InstanceMap()
 {
+    BotEncounterReport::OnMapUnload(this);
+
     if (i_instanceLock)
         i_instanceLock->SetInUse(false);
 
@@ -3080,6 +3083,9 @@ bool InstanceMap::AddPlayerToMap(Player* player, bool initPlayer /*= true*/)
     if (i_challengeModeRun)
         i_challengeModeRun->OnPlayerEnter(player);
 
+    if (BotEncounterBook* book = GetEncounterBook())
+        BotEncounterReport::OnPlayerEnter(book, player);
+
     return true;
 }
 
@@ -3125,6 +3131,9 @@ void InstanceMap::RemovePlayerFromMap(Player* player, bool remove)
 
     if (i_challengeModeRun)
         i_challengeModeRun->OnPlayerLeave(player);
+
+    if (BotEncounterBook* book = GetEncounterBook())
+        BotEncounterReport::OnPlayerLeave(book, player);
 
     Map::RemovePlayerFromMap(player, remove);
 }
