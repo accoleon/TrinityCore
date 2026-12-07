@@ -4067,6 +4067,7 @@ bool BotQuestMgr::StageAtStep(Player* bot, std::string const& key, uint32 stepOr
     state.SceneWalkStep = UINT32_MAX;
     state.SceneFocusStep = UINT32_MAX;
     state.SceneSeated = false;
+    ResetStepInteraction(state);
     // The staged step plans its travel afresh, as an opened step does: a stage onto the step whose trip it
     // cleared (EnterRoute) left TravelStartedStep on it, and the step walked straight at its point with no trip.
     state.TravelCheckStep = UINT32_MAX;
@@ -4601,6 +4602,33 @@ bool BotQuestMgr::IsBoardingVehicleLeg(Player* bot, State const& state, BotGuide
         && state.RideClickStep == state.Step && getMSTimeDiff(state.RideClickMs, getMSTime()) < BOT_RIDE_SEAT_JOIN_MS;
 }
 
+/// The per-step interaction state a step opens with: the stall and retry bookkeeping of the step the cursor left
+/// (an object use or gossip that credited nothing) belongs to that step, whichever way the cursor moves.
+void BotQuestMgr::ResetStepInteraction(State& state)
+{
+    state.ObjectiveCreditStalled = false;
+    state.PaidGossipAttempts = 0;
+    state.LastPaidGossipMs = 0;
+    state.ObjectiveGossipTries = 0;
+    state.ObjectiveGossipTotal = 0;
+    state.StepGossipTotal = -1;
+    state.StepGossipAnswerMs = 0;
+    state.GossipSelectNpc.Clear();
+    state.GoUseBefore = -1;
+    state.GoUseEntry = 0;
+    state.CastBefore = -1;
+    state.CastSpell = 0;
+    state.DiagStepIndex = UINT32_MAX;
+    state.DiagReason.clear();
+    state.DiagEnteredStep = UINT32_MAX;
+    state.TravelCheckStep = UINT32_MAX;
+    state.TravelStartedStep = UINT32_MAX;
+    state.ItemUseSelfStep = UINT32_MAX;
+    state.ClickAbsentStep = UINT32_MAX;
+    state.ClickCastStep = UINT32_MAX;
+    state.ClickUseWaitStep = UINT32_MAX;
+}
+
 void BotQuestMgr::Advance(Player* bot, State& state)
 {
     // A bound row's handler does not leave the step for any reason but the step's
@@ -4677,27 +4705,7 @@ void BotQuestMgr::Advance(Player* bot, State& state)
     state.DeathCount = 0;   // a new step starts with a clean death count
     state.RetreatActive = false;    // a new step fights its own fight
     state.RetreatCount = 0;
-    state.ObjectiveCreditStalled = false;
-    state.PaidGossipAttempts = 0;
-    state.LastPaidGossipMs = 0;
-    state.ObjectiveGossipTries = 0;
-    state.ObjectiveGossipTotal = 0;
-    state.StepGossipTotal = -1;
-    state.StepGossipAnswerMs = 0;
-    state.GossipSelectNpc.Clear();
-    state.GoUseBefore = -1;
-    state.GoUseEntry = 0;
-    state.CastBefore = -1;
-    state.CastSpell = 0;
-    state.DiagStepIndex = UINT32_MAX;
-    state.DiagReason.clear();
-    state.DiagEnteredStep = UINT32_MAX;
-    state.TravelCheckStep = UINT32_MAX;
-    state.TravelStartedStep = UINT32_MAX;
-    state.ItemUseSelfStep = UINT32_MAX;
-    state.ClickAbsentStep = UINT32_MAX;
-    state.ClickCastStep = UINT32_MAX;
-    state.ClickUseWaitStep = UINT32_MAX;
+    ResetStepInteraction(state);
     // A plan belongs to the step that chose it: a flight to the *next* step's
     // coordinate must not be re-issued for the step after that.
     ClearTravelPlan(state);

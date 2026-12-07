@@ -6301,6 +6301,7 @@ bool BotQuestMgr::RewindToPrerequisite(Player* bot, State& state, uint32 prereqQ
 
     state.Step = target;
     state.EvWhy = "rewind";
+    ResetStepInteraction(state);
     RefreshStepBudget(state, getMSTime());
     state.AttackTarget.Clear();
     state.HasMoveTarget = false;
@@ -6519,6 +6520,7 @@ bool BotQuestMgr::RewindToQuestObjectives(Player* bot, State& state, uint32 ques
 
     state.Step = rewindIndex;
     state.EvWhy = "rewind";
+    ResetStepInteraction(state);
     BotGuideStep const& candidate = state.Route->Steps[state.Step];
     RefreshStepBudget(state, getMSTime());
     state.AttackTarget.Clear();
