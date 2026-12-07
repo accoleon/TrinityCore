@@ -6439,6 +6439,16 @@ void BotQuestMgr::DoKill(Player* bot, State& state, BotGuideStep const& step)
     std::vector<uint32> candidates = step.NpcEntries();
     if (candidates.empty() && questId)
         candidates = GetQuestKillTargets(bot, questId);
+    // A row naming its creatures also fights its open objective's own creature and the creatures its step's other
+    // kill rows name for that objective: the bound row a cursor holds on is one of several lines of one objective.
+    else if (!candidates.empty())
+    {
+        std::vector<uint32> objectiveEntries;
+        StepKillObjectiveEntries(bot, state, step, objectiveEntries);
+        for (uint32 entry : objectiveEntries)
+            if (std::find(candidates.begin(), candidates.end(), entry) == candidates.end())
+                candidates.push_back(entry);
+    }
     // A row whose objective is a progress bar (or a part of one) hunts every creature that fills the bar, after the
     // ones it names: the bar takes any mix of them, and the named camp alone can be a few slow respawns.
     if (questId && step.QuestId == questId && step.ObjectiveIndex >= 1)

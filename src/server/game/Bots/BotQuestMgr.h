@@ -2520,6 +2520,10 @@ private:
     bool RetreatFromFight(Player* bot, State& state);
     /// The creatures the cursor's step group (the consecutive rows of its step_order) names, and its kill targets.
     void StepGroupEntries(State const& state, std::vector<uint32>& npcs, std::vector<uint32>& kills) const;
+    /// The creatures a `kill`/`mob` row fights for its own open objective: the row's named creatures, the objective's
+    /// own creature (a MONSTER objective's ObjectID) and the named creatures of the kill rows of the same step_order
+    /// that carry the same quest objective. Empty when the row's quest is not incomplete or its objective is done.
+    void StepKillObjectiveEntries(Player* bot, State& state, BotGuideStep const& step, std::vector<uint32>& entries) const;
 
     /// Write the bot's current guide + step to `character_bot_route`. Called immediately when the guide changes (the stored key and step
     /// belong together, so they must never be persisted apart) and throttled

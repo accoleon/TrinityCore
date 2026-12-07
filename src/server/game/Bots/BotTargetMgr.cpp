@@ -1558,13 +1558,15 @@ bool BotTargetMgr::UpdateGrab(Player* bot, BotTargetState& state, BotTargetHints
         // other than an objective while solo - is walked away from instead (a break-off), and the step is tried
         // again out of combat. A kill step's one elite (a quest's named boss) is the grab itself, and an elite a
         // sticky kill row of the step credits is an objective the target layer fights on the way, not a reason to leave.
+        // An elite a kill row of the step's group names is the step's own too.
         int32 const above = sConfigMgr->GetIntDefault("Bot.Target.MaxLevelAbove", 3);
         bool const solo = !bot->GetGroup();
         bool strong = maxDiff > above;
         auto const objective = [&hints](uint32 entry)
         {
             return std::find(hints.Entries.begin(), hints.Entries.end(), entry) != hints.Entries.end()
-                || std::find(hints.StickyEntries.begin(), hints.StickyEntries.end(), entry) != hints.StickyEntries.end();
+                || std::find(hints.StickyEntries.begin(), hints.StickyEntries.end(), entry) != hints.StickyEntries.end()
+                || std::find(hints.GroupKills.begin(), hints.GroupKills.end(), entry) != hints.GroupKills.end();
         };
         if (!strong && solo)
             for (Unit* attacker : bot->getAttackers())
