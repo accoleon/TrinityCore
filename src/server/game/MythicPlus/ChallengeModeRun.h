@@ -33,6 +33,7 @@ class Creature;
 class InstanceMap;
 class Item;
 class Player;
+class WorldPacket;
 class XalatathBargain;
 struct MapChallengeModeEntry;
 
