@@ -4244,7 +4244,24 @@ bool BotQuestMgr::CreditGameObjectDeliveredObjective(Player* bot, State& state, 
     // none of the objective's entry, so the interaction is the only thing that can
     // deliver it (see GetSpawnlessMonsterObjectives). A spawned objective creature
     // is the kill path's business, not this one's.
-    std::vector<uint32> const spawnless = GetSpawnlessMonsterObjectives(bot, step.QuestId);
+    std::vector<uint32> spawnless = GetSpawnlessMonsterObjectives(bot, step.QuestId);
+
+    // A row that names its open MONSTER objective and no object, whose credit entry has a spawn (a proxy creature
+    // that cannot be killed for it) while a spawned object's use spell gives that credit: the object at the row's
+    // point is the interaction, found by its spell only (no on-point or scripted-object guess).
+    bool ownSpellCreditOnly = false;
+    if (step.ObjectiveIndex >= 1 && !step.GameObjectId)
+    {
+        QuestObjective const* own = GetGuideQuestObjective(sObjectMgr->GetQuestTemplate(step.QuestId), step.ObjectiveIndex);
+        if (own && own->Type == QUEST_OBJECTIVE_MONSTER && own->ObjectID > 0
+            && bot->GetQuestObjectiveData(*own) < own->Amount && CreatureEntryIsSpawned(uint32(own->ObjectID))
+            && SpawnedGameObjectSpellCredits(uint32(own->ObjectID)))
+        {
+            spawnless = { uint32(own->ObjectID) };
+            ownSpellCreditOnly = true;
+        }
+    }
+
     if (spawnless.empty())
         return false;
 
@@ -4252,7 +4269,7 @@ bool BotQuestMgr::CreditGameObjectDeliveredObjective(Player* bot, State& state, 
     // the quest is a later row's (78464's "Speak to Brann outside the delve", a gossip credit), and an object -
     // the step's named one or one near its point - is not what delivers it; a named chest of an ITEM objective
     // is the loot path's.
-    if (step.ObjectiveIndex >= 1)
+    if (step.ObjectiveIndex >= 1 && !ownSpellCreditOnly)
     {
         QuestObjective const* own = GetGuideQuestObjective(sObjectMgr->GetQuestTemplate(step.QuestId), step.ObjectiveIndex);
         if (!own || own->Type != QUEST_OBJECTIVE_MONSTER
@@ -4347,11 +4364,13 @@ bool BotQuestMgr::CreditGameObjectDeliveredObjective(Player* bot, State& state, 
         if (bot->GetExactDist2d(x, y) <= BOT_GAMEOBJECT_SEARCH_RANGE + BOT_OBJECTIVE_OBJECT_RANGE)
             go = FindSpellCreditGameObject(bot, spawnless, x, y, BOT_OBJECTIVE_OBJECT_RANGE);
         spellCredit = go != nullptr;
+        if (ownSpellCreditOnly && !go)
+            return false;
         // A scripted object standing on the step's own point is the one the guide names, ahead of a
         // spell-credit object elsewhere in the radius (the Hastily-Prepared Antidote 414957 on Zygor's point, the
         // Tower Fragment 414919 50 yd off: using the fragment here spent the next `click` row's own object).
         constexpr float OBJECT_ON_POINT_YD = 5.0f;
-        if (go && go->GetExactDist2d(x, y) > OBJECT_ON_POINT_YD
+        if (go && !ownSpellCreditOnly && go->GetExactDist2d(x, y) > OBJECT_ON_POINT_YD
             && bot->GetExactDist2d(x, y) <= BOT_GAMEOBJECT_SEARCH_RANGE - OBJECT_ON_POINT_YD)
             if (GameObject* onPoint = FindObjectiveGameObject(bot, x, y, z, OBJECT_ON_POINT_YD))
             {
