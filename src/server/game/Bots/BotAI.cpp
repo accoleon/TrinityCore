@@ -9029,8 +9029,10 @@ static bool ReviveAwayFromCamp(Player* me, float offset, float& outX, float& out
     Cell::VisitAllObjects(me->GetPositionX(), me->GetPositionY(), me->GetMap(), aroundSearcher,
         openWorld ? offset * 3.0f + BOT_REVIVE_MAX_AGGRO_YD : offset + BOT_WIPE_REVIVE_THREAT_YARDS);
 
-    // In the open world a point is clear only outside the aggro radius of every hostile creature around it: a
-    // point merely further from the camp than the corpse can still stand inside the next creature's reach.
+    // In the open world a point is clear when it stands outside the aggro radius of every hostile creature around
+    // it: a point merely further from the camp than the corpse can still stand inside the next creature's reach,
+    // and a point far out in a populated zone is never further than the corpse from every creature by half the
+    // radius.
     auto const outsideAggro = [&around, me](float px, float py)
     {
         for (Unit* unit : around)
@@ -9096,8 +9098,7 @@ static bool ReviveAwayFromCamp(Player* me, float offset, float& outX, float& out
             float const angle = awayAngle + bearingDeg * float(M_PI) / 180.0f;
             float const cx = corpseX + std::cos(angle) * r;
             float const cy = corpseY + std::sin(angle) * r;
-            if (nearestHostileDistance(cx, cy) < corpseClearance + r * 0.5f
-                || (openWorld && !outsideAggro(cx, cy))
+            if ((openWorld ? !outsideAggro(cx, cy) : nearestHostileDistance(cx, cy) < corpseClearance + r * 0.5f)
                 || (pass == 0 && !sBotDungeonMgr->MemberMoveAllowed(me, cx, cy, corpseZ, "revive", 0.0f, false)))
             {
                 ++notClear;
