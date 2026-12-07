@@ -1,0 +1,8 @@
+# Tail of boot2-plus12.test: its wait-log (from now) started after the keystone line, which the last .instance setbossstate's
+# console round trip had already written; the same lines asserted on the whole Server.log.
+assert-log 'Rayna.s keystone 249 \+12 -> [0-9]+ \+12 \(over time\)' >= 1
+assert-log 'keystone 249 \+12 completed in instance [0-9]+: .*over time' >= 1
+assert-log 'keystone run of instance [0-9]+ discarded at its completion \(GM staging\): keystone 249 \+12 .*state completed' >= 1
+assert-log 'keystone run 249 \+12 of instance [0-9]+ destroyed \(state completed\)' >= 1
+assert-log 'saved 5 character_mythic_plus_run rows for keystone 249 \+12 .*completedInTime 0\)$' >= 1
+assert-log 'Rayna.s resilient keystone level is \+12 \(8 pool dungeons\): keystone \+12 kept by Resilient Keystones -> \+12 \(over time\)' >= 1

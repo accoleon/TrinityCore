@@ -1,0 +1,28 @@
+# Item 1411 run A acceptance on the Server.log of the final boot (binary b7006679db): one or more lines per piece, server.mythicplus.
+# Piece 1: the +12 run completes over time and is destroyed in the same tick (discard at completion); the commit, the
+# Resilient Keystones read and the keystone change still run (MythicPlusMgr's processors)
+log "keystone 249 \+12 completed in instance [0-9]+: .*over time" >= 1
+log "keystone run of instance [0-9]+ discarded at its completion \(GM staging\): keystone 249 \+12 .*state completed" >= 1
+log "keystone run 249 \+12 of instance [0-9]+ destroyed \(state completed\)" >= 1
+log "saved 5 character_mythic_plus_run rows for keystone 249 \+12 .*completedInTime 0\)$" >= 1
+log "Rayna's resilient keystone level is \+12 \(8 pool dungeons\): keystone \+12 kept by Resilient Keystones -> \+12 \(over time\)" >= 1
+log "Rayna's keystone 249 \+12 -> [0-9]+ \+12 \(over time\)" >= 1
+# Piece 2: a Starvation Effigy summoned by Spirit of Hunger (level 91) takes its own tuning 1279, level 90 and Challenger's Might
+# +14%/+14%, max health 421624 -> 480651, the same as a Starvation Effigy added by GM
+log "on summon Starvation Effigy \(.*\) of Creature-[0-9]+-[0-9]+-[0-9]+-[0-9]+-245855-[0-9A-F]+ \(entry 245855, content tuning 1279, level 91\): keystone \+3 instance [0-9]+, health modifier 0\.65 content tuning 1279 level 90, health \+14% damage \+14%, max health 421624 -> 480651" >= 1
+log "on summon Starvation Effigy \(.*\) of Player-[0-9A-F-]+ \(entry 0, content tuning 0, level 0\): keystone \+3 instance [0-9]+, health modifier 0\.65 content tuning 1279 level 90, health \+14% damage \+14%, max health 421624 -> 480651" >= 1
+log "on summon Magma Totem \(.*\) of Creature-[0-9]+-[0-9]+-[0-9]+-[0-9]+-245143-[0-9A-F]+ .*content tuning 1279 level 90, health \+14% damage \+14%" >= 1
+# Piece 3: .npc set level mid-run keeps Challenger's Might (max health = base x 1.14) and the health fraction
+log "level dependant stats of Ghostly Brute .* under Challenger's Might at level 88: base health 5267703, max health [0-9]+ -> 6005181, health [0-9]+ -> [0-9]+ \(([0-9.]+)% -> \1%\)" >= 1
+# Piece 4: Lindormi's Guidance 165 on the +3 keystone, not on +6; a death costs 0 s; the +3 score is 125 + 45 + 15
+log "GM keystone .* for Rayna: 249 \+6, affixes 162 0 0 0" >= 1
+log "GM keystone .* for Rayna: 249 \+3, affixes 165 0 0 0" >= 1
+log "started keystone 249 \+3 .*affixes 165 0 0 0, 5 players" >= 1
+log "Challenger's Burden 206151 on Rayna in keystone 249 \+3 .*: 0 s per death" >= 1
+log "Agdem died in keystone 249 \+3 .*death count 1, penalty 0 s, this death 0\.0 s \(Lindormi's Guidance\)" >= 1
+log "score of Rayna for keystone 249 \+3: in time, elapsed [0-9]+ ms / limit 1980000 ms, run score 185\.0" >= 1
+# Piece 5: Xal'atath's Guile at +12: 15 s with > 75 s left, the rest above the final minute with ~70 s left, 0 s below 60 s
+log "Agdem died in keystone 249 \+12 .*death count 1, penalty 15 s, this death 15\.0 s \(Xal'atath's Guile, not below the final minute\)" >= 1
+log "Agdem died in keystone 249 \+12 .*death count 2, .*this death ([7-9]|1[0-2])\.[0-9] s \(Xal'atath's Guile, not below the final minute\), time left (6[7-9]|7[0-2])\.[0-9] s -> 60\.0 s" >= 1
+log "Agdem died in keystone 249 \+12 .*death count 3, .*this death 0\.0 s \(Xal'atath's Guile, not below the final minute\), time left (4[3-9]|5[0-9])\.[0-9] s" >= 1
+log "Challenger's Burden 206151 on Rayna in keystone 249 \+12 .*: 15 s per death" >= 1
