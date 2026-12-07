@@ -874,7 +874,8 @@ void Aura::Update(uint32 diff, Unit* caster)
             auto itr = m_stackDropTimes.begin();
             while (itr != m_stackDropTimes.end() && itr->DropTime <= now)
             {
-                ModStackAmount(-itr->StackAmount, AURA_REMOVE_BY_EXPIRE); // erases from m_stackDropTimes
+                if (ModStackAmount(-itr->StackAmount, AURA_REMOVE_BY_EXPIRE)) // erases from m_stackDropTimes unless the aura was removed
+                    return;
                 itr = m_stackDropTimes.begin();
             }
         }
@@ -1348,6 +1349,12 @@ void Aura::SetLoadedState(int32 maxDuration, int32 duration, int32 charges, uint
     m_duration = duration;
     m_procCharges = charges;
     m_isUsingCharges = m_procCharges != 0;
+    if (GetSpellInfo()->HasAttribute(SPELL_ATTR15_AURA_HAS_SEPARATE_STACK_DURATIONS))
+    {
+        // per-stack durations are not saved, all stacks drop when the loaded duration ends
+        m_stackDropTimes.clear();
+        m_stackDropTimes.insert({ .DropTime = GameTime::Now() + Milliseconds(duration), .StackAmount = m_stackAmount });
+    }
     Unit* caster = GetCaster();
     for (AuraEffect* effect : GetAuraEffects())
     {
