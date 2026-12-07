@@ -744,6 +744,11 @@ private:
         ObjectGuid ApproachTarget;
         float ApproachDistance = 0.0f;
         uint32 ApproachRetryMs = 0;
+        // The victim a ranged posture stands in its stand-off of with no fight started, since when, and whether it
+        // has walked in to melee for it (`EngageObjectiveCreature`).
+        ObjectGuid EngageStallTarget;
+        uint32 EngageStallSinceMs = 0;
+        bool EngageStallClosed = false;
 
         // Objective credit. When the core credits nothing
         // for a gameobject use or a talk - the objective is sequenced behind an

@@ -81,6 +81,9 @@
 
 namespace
 {
+    // The shaman's Ghost Wolf.
+    constexpr uint32 BOT_SPELL_GHOST_WOLF = 2645;
+
     // Follow directly behind the leader, like a pet/summon does. This is the
     // *centre* of the party's slot arc: a lone follower still walks exactly here.
     constexpr float BOT_FOLLOW_ANGLE = float(M_PI);
@@ -4930,6 +4933,17 @@ bool BotAI::StealthHoldsMelee(Player* bot, Unit* target)
     return getMSTimeDiff(it->second, now) < 2500;
 }
 
+bool BotAI::InGhostWolf(Player const* bot)
+{
+    return bot && bot->HasAura(BOT_SPELL_GHOST_WOLF);
+}
+
+void BotAI::LeaveGhostWolf(Player* bot)
+{
+    if (bot)
+        bot->RemoveAurasDueToSpell(BOT_SPELL_GHOST_WOLF);
+}
+
 void BotAI::EngageTarget(Player* bot, Unit* target)
 {
     // A passenger whose seat cannot attack (VEHICLE_SEAT_FLAG_CAN_ATTACK unset: Crowley's Horse seat 5106)
@@ -4952,6 +4966,16 @@ void BotAI::EngageTarget(Player* bot, Unit* target)
     // Only the tank opens in a dungeon run (`BotDungeonMgr::OpenAllowed`).
     if (!sBotDungeonMgr->OpenAllowed(bot, target, "engage"))
         return;
+
+    // A shaman that commits to a fight leaves Ghost Wolf, as its player does before the first cast: the form refuses
+    // every not-while-shapeshifted spell, the opener included. The form stays on while the bot breaks off or retreats.
+    if (InGhostWolf(bot) && !sBotQuestMgr->IsRetreating(bot) && !sBotQuestMgr->IsLeaving(bot))
+    {
+        BotEvent("Combat", "rotation", "cast").Bot(bot).Str("what", "unshift").UInt("form", uint32(bot->GetShapeshiftForm()))
+            .Str("by", "engage").Str("target", target->GetName()).UInt("entry", target->GetEntry())
+            .Real("distance", bot->GetDistance(target)).Emit();
+        LeaveGhostWolf(bot);
+    }
 
     // The bot's own attack (`Combat.rotation.engage` started_by=bot).
     NoteBotEngage(bot, target);

@@ -203,6 +203,12 @@ public:
     /// per target.
     static bool HoldsEngageForStealth(Player* bot, Unit* target);
 
+    /// True while \a bot wears Ghost Wolf (2645), whatever shapeshift form id the aura left on the unit.
+    static bool InGhostWolf(Player const* bot);
+
+    /// Drops Ghost Wolf, as the client does when its player casts a spell the form refuses or attacks.
+    static void LeaveGhostWolf(Player* bot);
+
     /// The posture's chase alone (no `Attack`): what the quest controller's
     /// per-tick re-issue uses. \a standOff is `ResolveEngageStandOff`'s answer.
     static void ChaseForEngage(Player* bot, Unit* target, float standOff);

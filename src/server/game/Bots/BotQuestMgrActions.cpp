@@ -113,6 +113,9 @@ namespace
     // while the bot is not closing in. A rejected spline logs a movement warning
     // each time, so the retry is throttled instead of running every tick.
     constexpr uint32 BOT_APPROACH_RETRY_MS = 2000;
+    // How long a ranged posture stands inside its stand-off with its victim set and no fight started before it walks
+    // in to melee: long enough for a cast and its projectile, short of a visible freeze.
+    constexpr uint32 BOT_ENGAGE_STALL_MS = 6000;
 
     // How close to the guide's own exploration point a bound area trigger has to
     // be before the bot walks to it and announces entering it, instead of
@@ -6329,6 +6332,7 @@ void BotQuestMgr::EngageObjectiveCreature(Player* bot, State& state, Creature* t
     if (distance > approachRange)
     {
         uint32 const now = getMSTime();
+        state.EngageStallTarget.Clear();
 
         // A rejected spline (a path much longer than the straight line) installs
         // the point generator without starting it, and MoveTo's de-duplication
@@ -6436,6 +6440,31 @@ void BotQuestMgr::EngageObjectiveCreature(Player* bot, State& state, Creature* t
     else if (standOff > 0.0f && chasing && !bot->HasUnitState(UNIT_STATE_CHASE_MOVE)
         && !bot->IsWithinLOSInMap(target))
         BotAI::ChaseForEngage(bot, target, standOff);
+
+    // A ranged posture parked in its stand-off whose spells never start the fight (each one refused: a form, the
+    // mana, a lockout) walks in and swings, as a player whose spells fail does; the chase above only closes to the
+    // stand-off and would leave it standing there.
+    if (standOff > 0.0f && bot->GetVictim() == target && !bot->IsInCombatWith(target))
+    {
+        uint32 const now = getMSTime();
+        if (state.EngageStallTarget != target->GetGUID())
+        {
+            state.EngageStallTarget = target->GetGUID();
+            state.EngageStallSinceMs = now;
+            state.EngageStallClosed = false;
+        }
+        else if (!state.EngageStallClosed && !bot->HasUnitState(UNIT_STATE_CASTING) && now - state.EngageStallSinceMs >= BOT_ENGAGE_STALL_MS)
+        {
+            state.EngageStallClosed = true;
+            BotEvent("Combat", "target", "engage_stall").Bot(bot).Span(state.EvAttemptId, state.Trip.EvTripId).Str("what", "close")
+                .Str("name", target->GetName()).UInt("entry", target->GetEntry()).Real("distance", distance).Real("stand_off", standOff)
+                .UInt("ms", now - state.EngageStallSinceMs).UInt("form", uint32(bot->GetShapeshiftForm()))
+                .Real("mana_pct", bot->GetMaxPower(POWER_MANA) > 0 ? bot->GetPowerPct(POWER_MANA) : 100.0f).Emit();
+            BotAI::ChaseForEngage(bot, target, 0.0f);
+        }
+    }
+    else if (bot->IsInCombatWith(target))
+        state.EngageStallTarget.Clear();
 }
 
 void BotQuestMgr::CollectStickyEntries(Player* bot, State const& state, BotGuideStep const& step, std::vector<uint32>& out) const
