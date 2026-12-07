@@ -5310,7 +5310,12 @@ namespace
         if (!own)
             return detail + " (the row names no objective of the quest)";
         detail += "; row objective " + std::to_string(own->ID) + " type " + std::to_string(own->Type) + " object "
-            + std::to_string(own->ObjectID) + " " + std::to_string(bot->GetQuestObjectiveData(*own)) + "/" + std::to_string(own->Amount);
+            + std::to_string(own->ObjectID) + " ";
+        // A PROGRESS_BAR objective has no slot data: the core's complete answer stands for its count.
+        if (own->Type == QUEST_OBJECTIVE_PROGRESS_BAR)
+            detail += bot->IsQuestObjectiveComplete(step.QuestId, own->ID) ? "bar full" : "bar not full";
+        else
+            detail += std::to_string(bot->GetQuestObjectiveData(*own)) + "/" + std::to_string(own->Amount);
         if (bot->IsQuestObjectiveCompletable(step.QuestId, own->ID))
             return detail + ", completable but this interaction is not its credit";
         detail += ", not completable: open earlier objectives";

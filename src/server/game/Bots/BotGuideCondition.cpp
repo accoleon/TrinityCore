@@ -156,6 +156,10 @@ namespace
                 if (!guideObjective)
                     return BotCondValue::Unknown;
                 QuestObjective const& obj = *guideObjective;
+                // A progress bar, or an objective that feeds one, is 0 remaining once the core counts the bar full.
+                if (obj.Type == QUEST_OBJECTIVE_PROGRESS_BAR
+                    || ((obj.Flags & QUEST_OBJECTIVE_FLAG_PART_OF_PROGRESS_BAR) && IsGuideQuestObjectiveDone(bot, a1, obj)))
+                    return Compare(IsGuideQuestObjectiveDone(bot, a1, obj) ? 0 : 1, c.Op, true, c.Arg3);
                 // A flag objective (an areatrigger, a criteria tree) is 1 remaining until the core counts it complete.
                 if (obj.IsStoringFlag())
                     return Compare(bot->IsQuestObjectiveComplete(a1, obj.ID) ? 0 : 1, c.Op, true, c.Arg3);
@@ -436,6 +440,23 @@ QuestObjective const* GetGuideQuestObjective(Quest const* quest, int32 index)
             return &objective;
     }
     return nullptr;
+}
+
+bool IsGuideQuestObjectiveDone(Player* bot, uint32 questId, QuestObjective const& objective)
+{
+    if (objective.Type == QUEST_OBJECTIVE_PROGRESS_BAR || objective.StorageIndex < 0)
+        return bot->IsQuestObjectiveComplete(questId, objective.ID);
+    if (bot->GetQuestObjectiveData(objective) >= objective.Amount)
+        return true;
+    if (!(objective.Flags & QUEST_OBJECTIVE_FLAG_PART_OF_PROGRESS_BAR))
+        return false;
+    Quest const* quest = sObjectMgr->GetQuestTemplate(questId);
+    if (!quest)
+        return false;
+    for (QuestObjective const& bar : quest->GetObjectives())
+        if (bar.Type == QUEST_OBJECTIVE_PROGRESS_BAR)
+            return bot->IsQuestObjectiveComplete(questId, bar.ID);
+    return false;
 }
 
 bool EvaluateBotGuideJumpCondition(Player* bot, BotConditionRows const& rows, std::string* trace)
