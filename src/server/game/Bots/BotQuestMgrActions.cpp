@@ -2045,6 +2045,31 @@ namespace
         return targets;
     }
 
+    /// The creatures whose deaths fill \a questId's progress bar when \a objective is that bar or one of its parts:
+    /// for every PART_OF_PROGRESS_BAR MONSTER objective still below its Amount, the creatures crediting it, appended to
+    /// \a targets after what is already there. A guide row names one creature of the bar; the bar fills from any of them.
+    void AddProgressBarKillTargets(Player* bot, uint32 questId, QuestObjective const* objective, std::vector<uint32>& targets)
+    {
+        if (!bot || !questId || !objective)
+            return;
+        if (objective->Type != QUEST_OBJECTIVE_PROGRESS_BAR && !(objective->Flags & QUEST_OBJECTIVE_FLAG_PART_OF_PROGRESS_BAR))
+            return;
+        Quest const* quest = sObjectMgr->GetQuestTemplate(questId);
+        if (!quest)
+            return;
+        for (QuestObjective const& part : quest->GetObjectives())
+        {
+            if (!(part.Flags & QUEST_OBJECTIVE_FLAG_PART_OF_PROGRESS_BAR) || part.Type != QUEST_OBJECTIVE_MONSTER
+                || part.ObjectID <= 0 || part.StorageIndex < 0)
+                continue;
+            if (bot->GetQuestObjectiveData(part) >= part.Amount)
+                continue;
+            for (uint32 entry : GetKillCreditCreatures(uint32(part.ObjectID)))
+                if (std::find(targets.begin(), targets.end(), entry) == targets.end())
+                    targets.push_back(entry);
+        }
+    }
+
     /// Does killing \a entry credit any of \a questId's kill objectives - directly, or
     /// through the `KillCredit1`/`KillCredit2` of its template? The direct comparison
     /// alone (`IsQuestObjectiveCreature`) calls every attack on a proxy-kill creature
@@ -6414,6 +6439,11 @@ void BotQuestMgr::DoKill(Player* bot, State& state, BotGuideStep const& step)
     std::vector<uint32> candidates = step.NpcEntries();
     if (candidates.empty() && questId)
         candidates = GetQuestKillTargets(bot, questId);
+    // A row whose objective is a progress bar (or a part of one) hunts every creature that fills the bar, after the
+    // ones it names: the bar takes any mix of them, and the named camp alone can be a few slow respawns.
+    if (questId && step.QuestId == questId && step.ObjectiveIndex >= 1)
+        if (Quest const* const barQuest = sObjectMgr->GetQuestTemplate(questId))
+            AddProgressBarKillTargets(bot, questId, GetGuideQuestObjective(barQuest, step.ObjectiveIndex), candidates);
     // A creature above the bot by more than the level delta is not hunted while one within it credits the same step.
     DropKillTargetsAboveBot(bot, candidates);
 
