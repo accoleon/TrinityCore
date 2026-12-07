@@ -585,7 +585,31 @@ public:
     /// the shape (sphere, box, polygon, cylinder) at that point. Read from `_areaTriggerIndex`; appended to \a out.
     void FindAreaTriggersAt(Player const* bot, uint32 mapId, float x, float y, float z, std::vector<AreaTriggerEntry const*>& out) const;
 
+    /// `.bots view <bot>`: the \a observer's client camera rides \a bot through `Player::SetViewpoint` (the far
+    /// sight Mind Vision sets: ActivePlayerData::FarsightObject, the bot's shared vision list, visibility from the
+    /// bot's position). `UpdateViews` keeps it there across the bot's map changes: the bot's removal from the world
+    /// ends the viewpoint (`Unit::RemoveFromWorld`), and once the bot is on another map or instance the observer
+    /// is teleported to it in GM mode (the `.appear` route) and the viewpoint is set again. World thread only.
+    void StartView(Player* observer, ObjectGuid botGuid);
+    /// `.bots view off`: forget the observer's view and end its viewpoint. False when it had none.
+    bool StopView(Player* observer);
+    /// The bot the observer's view follows (Empty when none).
+    ObjectGuid GetViewedBot(ObjectGuid observer) const;
+
 private:
+    /// One `.bots view` observer: the bot it rides and the next time a follow teleport may be tried.
+    struct BotView
+    {
+        ObjectGuid Bot;
+        uint32 NextTeleportMs = 0;
+        bool Attached = false;
+        bool Waiting = false;
+    };
+    /// Every 250 ms on the world thread: re-establish each observer's viewpoint on its bot (see `StartView`).
+    void UpdateViews();
+    std::unordered_map<ObjectGuid, BotView> _views;
+    uint32 _nextViewUpdateMs = 0;
+
     /// Build `_sceneTriggerIndex`: SceneScriptPackage -> SceneScriptPackageMember (OrderIndex order, child packages
     /// inlined) -> SceneScript chain (NextSceneScriptID) -> SceneScriptText, parsed once (Initialize; read-only afterwards).
     void BuildSceneTriggerIndex();

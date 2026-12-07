@@ -681,6 +681,8 @@ public:
             { "place", HandleBotsPlaceCommand, rbac::RBAC_PERM_COMMAND_BOTS_PLACE, Console::Yes },
             // Stage a raid target icon on a creature of the bot's party map.
             { "mark", HandleBotsMarkCommand, rbac::RBAC_PERM_COMMAND_BOTS_MARK, Console::Yes },
+            // The invoking GM's camera rides a bot (`Player::SetViewpoint`), across the bot's map changes.
+            { "view", HandleBotsViewCommand, rbac::RBAC_PERM_COMMAND_BOTS_VIEW, Console::No },
             { "save", HandleBotsSaveCommand, rbac::RBAC_PERM_COMMAND_BOTS_SAVE, Console::Yes },
             // Clear a guide-step stop (`bot_stopped`) - the bot is auto-loginable again.
             // Per-bot pool mode, auto or staged.
@@ -3817,6 +3819,56 @@ public:
             .UInt("entry", creature->GetEntry()).Str("spawn", targetArg).Emit();
         handler->PSendSysMessage("Group of '%s': %s mark set on '%s' (entry %u, spawn %s).", std::string(botName).c_str(),
             iconNames[icon], creature->GetName().c_str(), creature->GetEntry(), std::string(targetArg).c_str());
+        return true;
+    }
+
+    /// `.bots view <botname>|off`: the invoking GM's client camera rides the named bot (BotMgr::StartView),
+    /// following it onto every map and instance it enters, until `.bots view off` or a logout.
+    static bool HandleBotsViewCommand(ChatHandler* handler, std::string_view botName)
+    {
+        Player* observer = handler->GetSession() ? handler->GetSession()->GetPlayer() : nullptr;
+        if (!observer)
+            return false;
+
+        if (StringEqualI(botName, "off"))
+        {
+            ObjectGuid const viewed = sBotMgr->GetViewedBot(observer->GetGUID());
+            if (!sBotMgr->StopView(observer))
+            {
+                handler->SendSysMessage("You view no bot.");
+                handler->SetSentErrorMessage(true);
+                return false;
+            }
+            BotEvent("Debug", "view", "stop").Guid(viewed).By("gm").Str("observer", observer->GetName()).Emit();
+            handler->PSendSysMessage("Bot view off.");
+            return true;
+        }
+
+        // A visible or non-GM observer would be a party's target, a leash's member or an instance script's player.
+        if (!observer->IsGameMaster())
+        {
+            handler->SendSysMessage("Bot view needs GM mode (.gm on, .gm visible off).");
+            handler->SetSentErrorMessage(true);
+            return false;
+        }
+
+        Player* bot = ObjectAccessor::FindConnectedPlayerByName(std::string(botName));
+        if (!bot || bot == observer)
+        {
+            handler->PSendSysMessage("Bot '%s' is not online.", std::string(botName).c_str());
+            handler->SetSentErrorMessage(true);
+            return false;
+        }
+        if (!bot->GetSession() || !bot->GetSession()->IsBotSession())
+        {
+            handler->PSendSysMessage("'%s' is not a bot.", std::string(botName).c_str());
+            handler->SetSentErrorMessage(true);
+            return false;
+        }
+
+        sBotMgr->StartView(observer, bot->GetGUID());
+        BotEvent("Debug", "view", "start").Bot(bot).By("gm").Str("observer", observer->GetName()).Emit();
+        handler->PSendSysMessage("Viewing bot '%s' (map %u instance %u).", bot->GetName().c_str(), bot->GetMapId(), bot->GetInstanceId());
         return true;
     }
 

@@ -10704,6 +10704,20 @@ void Unit::RemoveFromWorld()
 
         RemoveCharmAuras();
         RemoveBindSightAuras();
+        // A viewpoint no aura owns (`.bots view`) ends with its target's removal: the viewer's seer
+        // must not outlive the unit, and the unit's destructor asserts an empty shared vision list.
+        while (!m_sharedVision.empty())
+        {
+            Player* viewer = m_sharedVision.front();
+            if (viewer->m_activePlayerData->FarsightObject == GetGUID())
+                viewer->SetViewpoint(this, false);
+            else
+            {
+                RemovePlayerFromVision(viewer);
+                if (viewer->m_seer == this)
+                    viewer->SetSeer(viewer);
+            }
+        }
         RemoveNotOwnSingleTargetAuras();
         RemoveAurasWithInterruptFlags(SpellAuraInterruptFlags::LeaveWorld);
 
