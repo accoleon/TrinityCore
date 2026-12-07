@@ -2539,7 +2539,12 @@ void BotQuestMgr::DoAccept(Player* bot, State& state, BotGuideStep const& step)
         avoidStarter = AvoidThreatenedStarter(bot, step.QuestId, npcId, clearStarter, skipped);
         if (avoidStarter)
         {
-            DiagStep(bot, state, "starter skipped: inside the reach of a creature above the level delta", skipped);
+            if (state.StarterSkippedStep != state.Step)
+            {
+                state.StarterSkippedStep = state.Step;
+                GuideEv("quest", "starter_skipped", bot, state).UInt("quest", step.QuestId).Str("action", "accept")
+                    .UInt("entry", clearStarter.Entry).UInt("spawn", uint32(clearStarter.Spawn.SpawnId)).Str("detail", skipped).Emit();
+            }
             npcId = clearStarter.Entry;
         }
     }

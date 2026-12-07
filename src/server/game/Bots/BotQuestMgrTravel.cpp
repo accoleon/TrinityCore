@@ -3825,6 +3825,12 @@ bool BotQuestMgr::ResolveTravelTarget(Player* bot, State& state, BotGuideStep co
         uint32 const giver = step.NpcId ? step.NpcId : step.Action == BotGuideAction::Accept ? state.LastInteractNpcId : 0;
         if (AvoidThreatenedStarter(bot, acceptQuest, giver, choice, skipped))
         {
+            if (state.StarterSkippedStep != state.Step)
+            {
+                state.StarterSkippedStep = state.Step;
+                GuideEv("quest", "starter_skipped", bot, state).UInt("quest", acceptQuest).Str("action", ActionName(step.Action))
+                    .UInt("entry", choice.Entry).UInt("spawn", uint32(choice.Spawn.SpawnId)).Str("detail", skipped).Emit();
+            }
             x = choice.Spawn.X;
             y = choice.Spawn.Y;
             z = choice.Spawn.Z;

@@ -1114,6 +1114,8 @@ private:
         // The step the router was last asked about and when: a step is checked at most
         // once per TRAVEL_CHECK_INTERVAL_MS (a check costs a plan).
         uint32 TravelCheckStep = UINT32_MAX;
+        /// The step whose threatened starter spawn the Guide.quest.starter_skipped event has named (once per step).
+        uint32 StarterSkippedStep = UINT32_MAX;
         uint32 TravelCheckMs = 0;
         /// The step a bot riding a transport started waiting on for its target to show aboard, and since when.
         uint32 TransportWaitStep = UINT32_MAX;
