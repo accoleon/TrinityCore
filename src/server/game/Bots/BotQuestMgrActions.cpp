@@ -8335,8 +8335,49 @@ void BotQuestMgr::DoClick(Player* bot, State& state, BotGuideStep const& step)
         }
     }
 
+    // The item of the step's quest's ITEM objectives that a chest of `entry` yields and the bot is still short of.
+    auto const shortLootItem = [&](uint32 entry) -> uint32
+    {
+        if (!step.QuestId || bot->GetQuestStatus(step.QuestId) != QUEST_STATUS_INCOMPLETE)
+            return 0;
+        if (Quest const* quest = sObjectMgr->GetQuestTemplate(step.QuestId))
+            for (QuestObjective const& objective : quest->Objectives)
+                if (objective.Type == QUEST_OBJECTIVE_ITEM && IsItemSourceGameObject(uint32(objective.ObjectID), entry)
+                    && bot->GetQuestObjectiveData(objective) < objective.Amount)
+                    return uint32(objective.ObjectID);
+        return 0;
+    };
+    auto const lootSkips = [&](GameObject* chest) { return ItemHuntSkipsChest(bot, state, chest, step.GameObjectEntries()); };
+    auto const lootSpent = [&](GameObject* chest)
+    {
+        Loot const* loot = chest->GetLootForPlayer(bot);
+        return (loot && loot->isLooted()) || lootSkips(chest);
+    };
+
+    // The loot source this step entry chose stays its destination until it is looted, despawns or is found unusable.
+    if (!go && state.ClickLootStep == state.Step)
+    {
+        GameObject* held = ObjectAccessor::GetGameObject(*bot, state.ClickLootSource);
+        if (held && held->isSpawned() && held->InSamePhase(bot) && BotLootMgr::ChestOpenableBy(bot, held)
+            && !lootSpent(held) && shortLootItem(held->GetEntry()))
+            go = held;
+        else
+            state.ClickLootStep = UINT32_MAX;
+    }
+
     if (!go)
         go = bot->FindNearestGameObject(step.GameObjectId, BOT_GAMEOBJECT_SEARCH_RANGE, true);
+
+    // A chest this step entry already emptied is not walked back to: the nearest unspent source of the item it was
+    // looted for becomes the destination, and is held.
+    if (go && lootSpent(go))
+        if (uint32 const item = shortLootItem(go->GetEntry()))
+            if (GameObject* next = FindItemSourceGameObject(bot, item, BOT_QUEST_ITEM_SEARCH_RANGE, false, lootSkips))
+            {
+                go = next;
+                state.ClickLootStep = state.Step;
+                state.ClickLootSource = next->GetGUID();
+            }
 
     // An object opened by its lock key spell is clicked once per instance until it
     // resets (a Merchant Square Door stays open for its autoClose time): take the
@@ -8521,6 +8562,8 @@ void BotQuestMgr::DoClick(Player* bot, State& state, BotGuideStep const& step)
             if (source)
             {
                 state.GameObjectTarget = source->GetGUID();
+                state.ClickLootStep = state.Step;
+                state.ClickLootSource = source->GetGUID();
                 if (LootQuestGameObject(bot, state, source, step.QuestId, lootItem))
                 {
                     // The loot that fills the quest closes the step it was taken for (as
