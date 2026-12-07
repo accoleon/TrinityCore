@@ -1,0 +1,6 @@
+db world "SELECT ScriptName='scene_azure_span_transport_to_archive' FROM scene_template WHERE SceneId=2898" == 1
+db world "SELECT MapID=2444 AND ABS(PositionX+5118.13)<0.01 AND ABS(PositionY-1012.46)<0.01 AND ABS(PositionZ-784.75)<0.01 FROM spell_target_position WHERE ID=398517 AND EffectIndex=0" == 1
+db world "SELECT ABS(PosZ-785.6)<0.01 FROM areatrigger WHERE SpawnId=99450311" == 1
+db world "SELECT state='RELEASED' FROM updates WHERE name='2026_12_07_19_world_azure_span_transport_to_archive.sql'" == 1
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid=r.guid WHERE c.name='Azurimg' AND r.quest=65689" == 1
+db "SELECT COUNT(*) FROM character_queststatus q JOIN characters c ON c.guid=q.guid WHERE c.name='Azurimg' AND q.quest=65702" == 1
