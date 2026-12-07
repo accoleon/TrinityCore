@@ -1,0 +1,5 @@
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid = r.guid WHERE c.name = 'Glmpdl' AND r.quest = 66724" == 1
+db world "SELECT COUNT(*) FROM gameobject WHERE guid = 99475100 AND id = 376279" == 1
+db world "SELECT COUNT(*) FROM updates WHERE name = '2026_12_07_05_world_azure_span_gleamfish_offering_basket.sql'" == 1
+log Server.log "SMART_ACTION_INVOKER_CAST: Invoker Player-1-0000005E casts spell 370029" >= 1
+log DBErrors.log "376279|370029|99475100|186879|194324" == 0
