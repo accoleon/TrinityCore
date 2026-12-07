@@ -1,0 +1,24 @@
+# Resume of run-plus12-setup.test after its keystone line: the affix order of the regex was wrong (the line has 9 10 147 0).
+assert-log 'GM keystone .* for Rayna: 249 \+12, affixes 9 10 147 0' >= 1
+expect 'eval SetDungeonDifficultyID(1) return {GetDungeonDifficultyID()}' '$ok' == 1
+expect 'eval SetDungeonDifficultyID(23) return {GetDungeonDifficultyID()}' '$ok' == 1
+expect 'eval return {GetDungeonDifficultyID()}' 'results[0][0]' == 23
+type .go xyz -941 2550 833.1 1762 1.5708
+type .cheat god on
+console '.bots teleport Sarsam -941 2546 833.1 1762'
+console '.bots teleport Vpdkrunf -941 2546 833.1 1762'
+console '.bots teleport Vpdkrune -941 2546 833.1 1762'
+console '.bots teleport Agdem -941 2546 833.1 1762'
+expect 'eval local n=0 for i=1,4 do if UnitExists("party"..i) and UnitIsVisible("party"..i) then n=n+1 end end return {n, select(3,GetInstanceInfo())}' 'results[0][0]' == 4
+expect 'eval local e=ChatFrame1EditBox if e and e:IsShown() then e:SetText("") ChatEdit_DeactivateChat(e) end for _,f in ipairs({AchievementFrame,GameMenuFrame}) do if f and f:IsShown() then HideUIPanel(f) end end CloseAllBags() return {1}' '$ok' == 1
+type .go xyz -941 2550 833.1 1762 1.5708
+expect 'eval return {UnitName("softinteract") or "none", select(3,GetInstanceInfo())}' 'results[0][1]' == 23
+key f
+expect 'eval return {s=ChallengesKeystoneFrame and ChallengesKeystoneFrame:IsShown() or false}' 'results[0].s' == true
+expect 'eval for b=0,4 do for s=1,C_Container.GetContainerNumSlots(b) do if C_Container.GetContainerItemID(b,s)==180653 then WTHB={b,s} end end end return {b=WTHB}' '$ok' == 1
+expect 'eval C_Container.PickupContainerItem(WTHB[1],WTHB[2]) C_ChallengeMode.SlotKeystone() return {C_ChallengeMode.GetSlottedKeystoneInfo()}' 'results[0][0]' == 249
+expect 'eval return {C_ChallengeMode.StartChallengeMode()}' 'results[0][0]' == true
+wait-log 'timer started for keystone 249 \+12' 1 60
+assert-log 'started keystone 249 \+12 .*affixes 9 10 147 0, 5 players' >= 1
+key Escape
+key Escape

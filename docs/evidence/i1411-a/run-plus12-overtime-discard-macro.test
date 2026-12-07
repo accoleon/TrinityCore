@@ -1,0 +1,11 @@
+# Resume of run-plus12-overtime-discard.test: the client's /run SendChatMessage sent nothing while the keystone runs (no boss 3
+# line, no discard line). A macro sends both chat commands in one key press instead: /run creates macro MPD with the two /s
+# lines and binds it to F9, then the F9 key press sends both in the same client frame.
+type /run local i=GetMacroIndexByName("MPD") if i>0 then DeleteMacro(i) end CreateMacro("MPD",134400,"/s .instance setbossstate 3 3 Rayna\n/s .mythicplus discard Rayna",nil) SetBinding("F9","MACRO MPD")
+key F9
+wait-log 'Rayna.s keystone 249 \+12 -> [0-9]+ \+12 \(over time\)' 1 30
+assert-log 'keystone 249 \+12 completed in instance [0-9]+: .*over time' >= 1
+assert-log 'keystone run of instance [0-9]+ discarded by GM command: keystone 249 \+12 .*state completed' >= 1
+assert-log 'keystone run 249 \+12 of instance [0-9]+ destroyed \(state completed\)' >= 1
+assert-log 'saved 5 character_mythic_plus_run rows for keystone 249 \+12 .*completedInTime 0\)$' >= 1
+assert-log 'Rayna.s resilient keystone level is \+12 \(8 pool dungeons\): keystone \+12 kept by Resilient Keystones -> \+12 \(over time\)' >= 1

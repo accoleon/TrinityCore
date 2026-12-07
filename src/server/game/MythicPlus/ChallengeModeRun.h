@@ -123,6 +123,10 @@ public:
     // moves the timer so that GetElapsedMs() returns elapsedMs (GM staging of over-time runs)
     void SetElapsedMs(uint32 elapsedMs);
     std::string GetDebugInfo() const;
+    // GM staging of an instance unload in the same server tick as the completion, before the run's database callbacks
+    // complete: the instance destroys the run right after OnScenarioCompleted
+    void SetDiscardAtCompletion(bool discard) { _discardAtCompletion = discard; }
+    bool IsDiscardAtCompletion() const { return _discardAtCompletion; }
 
     // the health and damage multiplier of a keystone level: 7% per level compounding up to +10, 10% per level above
     static double GetLevelMultiplier(uint32 level);
@@ -186,6 +190,7 @@ private:
     uint32 _deathCount;
     uint32 _finalDurationMs;
     time_t _startTime;
+    bool _discardAtCompletion = false;
 
     // Xal'atath's Bargain: Pulsar
     ObjectGuid _xalatath;
