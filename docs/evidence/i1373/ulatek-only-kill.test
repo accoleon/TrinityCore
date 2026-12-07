@@ -1,0 +1,39 @@
+# Ula'tek's death is the kill (Gore Rattle withdraws at the end of Stage One).
+type /cleartarget
+sleep 1
+key Return
+sleep 1
+type /target Ula
+sleep 1
+key Return
+sleep 1
+type /s .damage 2000000000
+sleep 1
+key Return
+sleep 1
+type /cleartarget
+sleep 1
+key Return
+sleep 1
+type /target Ula
+sleep 1
+key Return
+sleep 1
+type /s .damage 2000000000
+sleep 1
+key Return
+sleep 1
+type /cleartarget
+sleep 1
+key Return
+sleep 1
+type /target Ula
+sleep 1
+key Return
+sleep 1
+type /s .damage 2000000000
+sleep 1
+key Return
+sleep 1
+sleep 3
+assert-log 'encounter 7 \(DungeonEncounter 3492\) IN_PROGRESS -> DONE' >= 1

@@ -1,0 +1,12 @@
+type /cleartarget
+sleep 1
+key Return
+sleep 1
+type /target Gore
+sleep 1
+key Return
+sleep 1
+type /s .damage 2000000000
+sleep 1
+key Return
+sleep 2

@@ -480,6 +480,21 @@ struct VenomousAbyssBossAI : public BossAI
         summons.DespawnAll();
         scheduler.CancelAll();
 
+        // Ula'tek's death is the kill: Gore Rattle only leaves with her and never completes the encounter alone.
+        if (BossId() == DATA_ULATEK)
+        {
+            if (me->GetEntry() == BOSS_GORE_RATTLE)
+                return;
+            if (Creature* gore = instance->GetCreature(DATA_CREATURE_GORE_RATTLE); gore && gore->IsAlive())
+            {
+                TC_LOG_INFO("scripts.venomous_abyss", "The Venomous Abyss: [3492 t={:.1f}s] Gore Rattle (259555) despawns with Ula'tek",
+                    instance->GetData(DATA_ENCOUNTER_ELAPSED + DATA_ULATEK) / 1000.0f);
+                gore->DespawnOrUnsummon();
+            }
+            instance->SetBossState(BossId(), DONE);
+            return;
+        }
+
         for (VenomousAbyssBoss const& boss : VenomousAbyssBosses)
         {
             if (boss.BossId != BossId() || boss.Entry == me->GetEntry())
@@ -491,6 +506,26 @@ struct VenomousAbyssBossAI : public BossAI
         }
 
         instance->SetBossState(BossId(), DONE);
+    }
+
+    // Ula'tek and Gore Rattle share one health pool: the damage one takes is dealt to the other in proportion to its
+    // maximum health. The guard stops the forwarded damage from bouncing back.
+    void ShareHealthWithPartner(Unit* attacker, uint32 damage)
+    {
+        static bool forwarding = false;
+        if (forwarding || !damage)
+            return;
+        Creature* partner = instance->GetCreature(me->GetEntry() == BOSS_ULATEK ? DATA_CREATURE_GORE_RATTLE : DATA_CREATURE_ULATEK);
+        if (!partner || !partner->IsAlive())
+            return;
+        uint32 const forwarded = uint32(std::min<uint64>(uint64(damage) * partner->GetMaxHealth() / std::max<uint64>(me->GetMaxHealth(), 1),
+            partner->GetHealth()));
+        forwarding = true;
+        Unit::DealDamage(attacker, partner, forwarded, nullptr, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NORMAL, nullptr, false);
+        forwarding = false;
+        TC_LOG_INFO("scripts.venomous_abyss", "The Venomous Abyss: [3492 t={:.1f}s] shared health: {} ({}) takes {} -> {:.1f}% health, {} ({}) {:.1f}% health",
+            instance->GetData(DATA_ENCOUNTER_ELAPSED + DATA_ULATEK) / 1000.0f, me->GetName(), me->GetEntry(), damage,
+            me->GetHealthPct(), partner->GetName(), partner->GetEntry(), partner->GetHealthPct());
     }
 
     void Cast(uint32 spellId, Unit* target, bool triggered, std::string_view note = {})
@@ -2940,10 +2975,11 @@ struct boss_ulatek : public VenomousAbyssBossAI
         SetDormant(false);
     }
 
-    void DamageTaken(Unit* /*attacker*/, uint32& damage, DamageEffectType /*damageType*/, SpellInfo const* /*spellInfo*/) override
+    void DamageTaken(Unit* attacker, uint32& damage, DamageEffectType /*damageType*/, SpellInfo const* /*spellInfo*/) override
     {
         if (_dormant)
             damage = 0;
+        ShareHealthWithPartner(attacker, damage);
     }
 
     Unit* TankTarget()
@@ -3059,6 +3095,11 @@ struct boss_gore_rattle : public VenomousAbyssBossAI
         _Reset();
         _idleSeconds = 0;
         _slamCooldown = 0;
+    }
+
+    void DamageTaken(Unit* attacker, uint32& damage, DamageEffectType /*damageType*/, SpellInfo const* /*spellInfo*/) override
+    {
+        ShareHealthWithPartner(attacker, damage);
     }
 
     void JustEngagedWith(Unit* who) override

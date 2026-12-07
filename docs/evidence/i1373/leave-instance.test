@@ -1,0 +1,9 @@
+# The GM character leaves the instance: a boss with her alone on its threat list evades and its encounter resets.
+type /cleartarget
+sleep 1
+key Return
+sleep 1
+type /s .go xyz -8833.38 628.62 94.0066 0
+sleep 1
+key Return
+sleep 8

@@ -1,0 +1,42 @@
+# Gore Rattle (259555, hostile) shares its name with the friendly Gore Rattle 267418: the GM character stands west of it facing east and selects the next enemy.
+type /s .go xyz 1616.0 10.0 385.8 3004 0
+sleep 1
+key Return
+sleep 3
+type /cleartarget
+sleep 1
+key Return
+sleep 1
+type /targetenemy
+sleep 1
+key Return
+sleep 1
+type /s .damage 2000000000
+sleep 1
+key Return
+sleep 2
+type /cleartarget
+sleep 1
+key Return
+sleep 1
+type /targetenemy
+sleep 1
+key Return
+sleep 1
+type /s .damage 2000000000
+sleep 1
+key Return
+sleep 2
+type /cleartarget
+sleep 1
+key Return
+sleep 1
+type /targetenemy
+sleep 1
+key Return
+sleep 1
+type /s .damage 2000000000
+sleep 1
+key Return
+sleep 2
+assert-log 'encounter 7 \(DungeonEncounter 3492\) IN_PROGRESS -> DONE' >= 1
