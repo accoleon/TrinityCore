@@ -12,6 +12,8 @@ guide step in `no_drop_source`. For every such item, every LoreWalker creature_l
   - Chance, QuestRequired, MinCount, MaxCount and GroupId are LoreWalker's, LootMode 1; a GroupId that one of
     our rows of the target loot id already uses becomes 0; one row per (target loot id, item), the highest
     LoreWalker Chance wins.
+An item with an Item.db2 row but no ItemSparse row (the core skips its loot rows as "item does not exist") gets an
+item_sparse hotfix clone of a quest item prototype, as gen_lw_quest_chests.py does.
 Our existing rows are never touched: the migration deletes only (Entry, ItemType 0, Item) pairs it inserts, and
 those pairs have no row of ours (the item has no source).
 
@@ -21,13 +23,13 @@ StartItem, a create-item spell something casts (SmartAI, spellclick, spell_scrip
 an item id named in a C++ script.
 
 Skipped, with the reason in the report: the item has a source in our DB; LoreWalker has no creature loot row of
-the item (its gameobject loot entries are named); the item has no ItemSparse row (DB2 or hotfix), so the
-core would skip the row; no LoreWalker creature uses the loot id; the creature is not
+the item (its gameobject loot entries are named); the item has neither an ItemSparse row (DB2 or hotfix) nor an
+Item.db2 row to clone one for; no LoreWalker creature uses the loot id; the creature is not
 in our creature_template; no creature_template_difficulty row of ours resolves for a difficulty the creature
 uses.
 
 Usage:
-  gen_lw_quest_item_creature_loot.py --stack i1526 --out WORLD.sql --report FILE.tsv
+  gen_lw_quest_item_creature_loot.py --stack i1526 --out WORLD.sql --hotfix-out HOTFIXES.sql --report FILE.tsv
 """
 import argparse
 import subprocess
@@ -40,6 +42,11 @@ sys.path.insert(0, str(REPO / "dev-tools/wowdb2"))
 from wowdb2.db2 import open_table  # noqa: E402
 
 COMMENT = "LoreWalker quest item drop (gen_lw_quest_item_creature_loot.py)"
+HOTFIX_BASE = 1526001   # hotfix_data ids of the item_sparse clones: HOTFIX_BASE .. HOTFIX_LAST
+HOTFIX_LAST = 1527999
+SPARSE_HASH = 4030871717
+PROTO_ITEM = 265695
+SPARSE_BUILD = 69497
 CAST_ACTIONS = (11, 85, 86, 134)
 LOOT_TABLES = ("creature", "gameobject", "item", "pickpocketing", "skinning", "fishing", "spell", "reference",
                "disenchant", "milling", "prospecting", "mail")
@@ -155,6 +162,7 @@ def main():
     ap.add_argument("--stack", required=True)
     ap.add_argument("--out", required=True)
     ap.add_argument("--report", required=True)
+    ap.add_argument("--hotfix-out", required=True)
     ap.add_argument("--tree", default=None)
     a = ap.parse_args()
     tree = Path(a.tree) if a.tree else Path(__file__).resolve().parents[2]
@@ -169,10 +177,19 @@ def main():
     cand = sorted((i for i in obj if i not in sources), key=int)
     # The core loads a loot row only for an item with an ItemSparse row (DB2 or hotfix); any other row is
     # "item does not exist - skipped" and leaves the loot id empty.
+    # An item with an Item.db2 row but none in ItemSparse gets an item_sparse hotfix clone (this generator's own
+    # clones, keyed by its hotfix_data range, do not count as known).
     known = {str(x.id) for x in open_table("ItemSparse").records}
     known |= {r["ID"] for r in parse(subprocess.run(
-        [str(REPO / "tools/observe/observe"), a.stack, "db", "--database", "hotfixes", "SELECT ID FROM item_sparse"],
+        [str(REPO / "tools/observe/observe"), a.stack, "db", "--database", "hotfixes",
+         "SELECT ID FROM item_sparse WHERE ID NOT IN (SELECT RecordId FROM hotfix_data WHERE TableHash = "
+         f"{SPARSE_HASH} AND Id BETWEEN {HOTFIX_BASE} AND {HOTFIX_LAST})"],
         check=True, capture_output=True, text=True).stdout)}
+    item_rows = {str(x.id) for x in open_table("Item").records}
+    names = {}
+    for r in ours(a.stack, "SELECT ObjectID, Description FROM quest_objectives WHERE Type = 1 AND Description <> '' "
+                           "AND ObjectID IN ({ids})", [i for i in obj if i not in known]):
+        names.setdefault(r["ObjectID"], r["Description"])
 
     lw_loot = defaultdict(list)     # item -> LoreWalker creature loot rows
     for r in lw("SELECT Entry, Item, Chance, QuestRequired, GroupId, MinCount, MaxCount FROM creature_loot_template "
@@ -217,13 +234,13 @@ def main():
         return d
 
     # (target loot id, item) -> row; (creature, difficulty) rows whose LootID is set to the entry
-    plan, set_loot, report = {}, set(), []
+    plan, set_loot, report, clones = {}, set(), [], {}
     for item in cand:
         e, quests = obj[item]
         exp = EXPANSIONS.get(e, str(e))
         tag = (item, ",".join(sorted(set(quests), key=int)[:5]), exp)
-        if item not in known:
-            report.append(("skip", "no_itemsparse_row", *tag, "LoreWalker creature loot " + ",".join(
+        if item not in known and item not in item_rows:
+            report.append(("skip", "no_item_row", *tag, "LoreWalker creature loot " + ",".join(
                 sorted({r["Entry"] for r in lw_loot.get(item, [])}, key=int)) if lw_loot.get(item) else ""))
             continue
         if not lw_loot.get(item):
@@ -264,6 +281,9 @@ def main():
                     details.append(f"creature {c} '{our_tpl[c]}' diff {rd} loot {loot}{note} "
                                    f"(LoreWalker loot {r['Entry']}, {spawns[c]} spawns, chance {r['Chance']})")
         if added:
+            if item not in known:
+                clones[item] = e
+                details.append(f"item_sparse clone '{names.get(item, 'Item ' + item)}'")
             report.append(("add", "lorewalker_creature_loot", *tag, "; ".join(dict.fromkeys(details))))
         else:
             report.append(("skip", details[0].split(": ", 1)[-1].replace(" ", "_") if details else "no_target", *tag,
@@ -308,6 +328,31 @@ def main():
         out.append(f"INSERT INTO `creature_loot_template` ({cols}) VALUES\n" + ",\n".join(out_rows[i:i + 500]) + ";")
     Path(a.out).write_text("\n".join(out) + "\n")
 
+    hf = ["-- item_sparse clones for the ITEM quest-objective items gen_lw_quest_item_creature_loot.py ports a creature",
+          "-- drop for that have an Item.db2 row but no ItemSparse row (the core skips a loot row of an item with",
+          "-- no ItemSparse row). Generated by contrib/bots/gen_lw_quest_item_creature_loot.py.", "",
+          f"DELETE FROM `item_sparse` WHERE `ID` IN (SELECT `RecordId` FROM `hotfix_data` WHERE `TableHash` = {SPARSE_HASH}"
+          f" AND `Id` BETWEEN {HOTFIX_BASE} AND {HOTFIX_LAST});",
+          f"DELETE FROM `hotfix_data` WHERE `Id` BETWEEN {HOTFIX_BASE} AND {HOTFIX_LAST};"]
+    order = sorted(clones, key=int)
+    if len(order) > HOTFIX_LAST - HOTFIX_BASE + 1:
+        sys.exit("hotfix id range overflow")
+    if order:
+        hf.append(f"DELETE FROM `item_sparse` WHERE `ID` IN ({', '.join(order)});")
+        hf.append("DROP TEMPORARY TABLE IF EXISTS `tmp_item_sparse_proto`;")
+        hf.append(f"CREATE TEMPORARY TABLE `tmp_item_sparse_proto` AS SELECT * FROM `item_sparse` WHERE `ID` = {PROTO_ITEM};")
+        for i in order:
+            ex = clones[i] if 0 <= clones[i] <= 11 else 9
+            hf.append(f"UPDATE `tmp_item_sparse_proto` SET `ID` = {i}, `Display` = {lit(names.get(i, 'Item ' + i))}, "
+                      f"`Description` = '', `Stackable` = 20, `MaxCount` = 20, `Flags1` = 67648, `Flags2` = 8192, "
+                      f"`Bonding` = 4, `OverallQualityID` = 1, `ExpansionID` = {ex}, `VerifiedBuild` = {SPARSE_BUILD};")
+            hf.append("INSERT INTO `item_sparse` SELECT * FROM `tmp_item_sparse_proto`;")
+        hf.append("DROP TEMPORARY TABLE `tmp_item_sparse_proto`;")
+        hf.append("INSERT INTO `hotfix_data` (`Id`, `UniqueId`, `TableHash`, `RecordId`, `Status`, `VerifiedBuild`) VALUES")
+        hf.append(",\n".join(f"({HOTFIX_BASE + k}, {HOTFIX_BASE + k}, {SPARSE_HASH}, {i}, 1, {SPARSE_BUILD})"
+                             for k, i in enumerate(order)) + ";")
+    Path(a.hotfix_out).write_text("\n".join(hf) + "\n")
+
     with open(a.report, "w") as f:
         f.write("result\treason\titem\tquests\texpansion\tdetail\n")
         for t in sorted(report, key=lambda t: (t[0], t[1], int(t[2]))):
@@ -319,7 +364,7 @@ def main():
         by_exp[t[4]][t[0] if t[1] != "item_has_source" else "has_source"] += 1
     print(f"objective items {len(obj)}; with a source {len(sources)}; without {len(cand)}; "
           f"loot rows {len(out_rows)} on {len({k[0] for k in plan})} loot ids; guarded LootID = entry update on {len(by_c)} creatures "
-          f"({len(set_loot)} difficulty rows); GroupId to 0 on {regroup} rows")
+          f"({len(set_loot)} difficulty rows); GroupId to 0 on {regroup} rows; item_sparse clones {len(clones)}")
     for k, v in sorted(counts.items()):
         print(f"  {v}\t{k[0]}\t{k[1]}")
     print("by expansion (lowest quest Expansion of the item): add / skip / has_source")

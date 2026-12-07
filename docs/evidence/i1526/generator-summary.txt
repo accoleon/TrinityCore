@@ -1,21 +1,21 @@
-objective items 11547; with a source 7220; without 4327; loot rows 4989 on 2954 loot ids; guarded LootID = entry update on 2949 creatures (4993 difficulty rows); GroupId to 0 on 0 rows
-  977	add	lorewalker_creature_loot
+objective items 11547; with a source 7220; without 4327; loot rows 5298 on 3234 loot ids; guarded LootID = entry update on 3229 creatures (5289 difficulty rows); GroupId to 0 on 0 rows; item_sparse clones 90
+  1067	add	lorewalker_creature_loot
   7220	skip	item_has_source
   6	skip	no_LoreWalker_creature_uses_it
-  350	skip	no_itemsparse_row
-  2993	skip	no_lorewalker_creature_loot
+  130	skip	no_item_row
+  3123	skip	no_lorewalker_creature_loot
   1	skip	not_in_our_creature_template
 by expansion (lowest quest Expansion of the item): add / skip / has_source
-  BfA	118	449	421
+  BfA	124	443	421
   Cataclysm	19	24	302
-  Classic	49	276	1870
-  Dragonflight	117	363	372
-  Legion	179	588	376
-  Midnight	194	465	256
-  MoP	29	115	367
-  Shadowlands	94	383	264
+  Classic	50	275	1870
+  Dragonflight	142	338	372
+  Legion	185	582	376
+  Midnight	196	463	256
+  MoP	30	114	367
+  Shadowlands	105	372	264
   TBC	0	16	762
-  The War Within	102	343	186
-  WoD	46	201	279
+  The War Within	133	312	186
+  WoD	53	194	279
   WotLK	7	38	607
   no quest_template row	23	89	1158
