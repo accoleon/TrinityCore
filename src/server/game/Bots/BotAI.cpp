@@ -26,6 +26,7 @@
 #include "BotEventLog.h"
 #include "BotGroupEvent.h"
 #include "BotDungeonMgr.h"
+#include "BotEncounter.h"
 #include "BotHazardMgr.h"
 #include "BotLfgMgr.h"
 #include "BotLootMgr.h"
@@ -3038,6 +3039,10 @@ void BotAI::UpdateInstanceParty()
     // target (`_assistTarget`) and the fight are left untouched, so the tick the
     // hazard is gone the assist resumes at once - the bot is never told to stop
     // fighting, only to stand somewhere else for as long as the mechanic lasts.
+    // A soak of an encounter outranks the hazard escape: the soak's own cast is the area the member stands in.
+    if (UpdateEncounterSoak())
+        return;
+
     if (UpdateCombatHazardAvoidance())
         return;
 
@@ -3065,6 +3070,10 @@ void BotAI::UpdateInstanceParty()
     // Soulwell to take from it, or a placer standing still to cast it - the
     // run's first gather owns its movement until the take / the place.
     if (sBotDungeonMgr->ConjureOwnsMovement(me))
+        return;
+
+    UpdateEncounterMarks();
+    if (UpdateEncounterTankSwap())
         return;
 
     bool const assisting = UpdatePartyAssist(anchor);
@@ -3245,6 +3254,10 @@ bool BotAI::IsPartyFighting(Unit* target)
     if (!group)
         return false;
 
+    // An encounter's priority add is the party's fight while it is in combat, also a passive one nobody hits yet.
+    if (BotEncounter::IsPriorityAddInCombat(target))
+        return true;
+
     for (GroupReference const& reference : group->GetMembers())
     {
         Player* const member = reference.GetSource();
@@ -3410,7 +3423,7 @@ BotAI::AssistPick BotAI::ResolvePartyAssistTarget(Player* anchor, Unit* current)
     int8 underAttack = -1;
     auto idleWhileHit = [&](Unit* unit)
     {
-        if (!unit || ThreatVictimOf(unit))
+        if (!unit || ThreatVictimOf(unit) || BotEncounter::IsPriorityAddInCombat(unit))
             return false;
         if (underAttack < 0)
             underAttack = PartyMemberUnderAttack(me, unit) ? 1 : 0;
@@ -3437,7 +3450,17 @@ BotAI::AssistPick BotAI::ResolvePartyAssistTarget(Player* anchor, Unit* current)
     // counted a mob as covered once the tank had any threat on it, so one Shield Slam sent the tank
     // to the next mob 30 yd away and the healer's peel pulled it straight back.
     if (sBotLfgMgr->IsPartyTank(me))
-        pick = ResolveTankThreatPick(anchor, current);
+    {
+        uint8 shieldIcon = 0;
+        if (Unit* const add = EncounterShieldedTankPick(&shieldIcon))
+        {
+            pick.Target = add;
+            pick.Aided = anchor ? anchor : me;
+            pick.Reason = std::string(AssistIconReasons[shieldIcon]) + " while the boss is shielded";
+        }
+        else
+            pick = ResolveTankThreatPick(anchor, current);
+    }
 
     // A non-tank takes the first marked enemy of its role's icon list before the anchor's victim.
     if (!pick.Target && !sBotLfgMgr->IsPartyTank(me))
@@ -4311,7 +4334,8 @@ bool BotAI::UpdatePartyAssist(Player* anchor)
     // A non-tank lets go of a target that targets nobody while another creature of the
     // party's fight is hitting a member (`ResolvePartyAssistTarget` passes it over the same way). The
     // tank's own rule is its threat view's (an idle target is `TankHold::Idle` there).
-    if (target && !isTank && !ThreatVictimOf(target) && PartyMemberUnderAttack(me, target))
+    if (target && !isTank && !ThreatVictimOf(target) && !BotEncounter::IsPriorityAddInCombat(target)
+        && PartyMemberUnderAttack(me, target))
     {
         StopPartyAssist("it targets nobody while another creature is hitting a party member");
         target = nullptr;
@@ -10903,4 +10927,295 @@ void BotAI::TryGrantStarterPet()
     if (Pet* const pet = me->GetPet())
         ev.Str("pet", pet->GetName()).UInt("pet_entry", pet->GetEntry());
     ev.Emit();
+}
+
+namespace
+{
+    constexpr uint8 EncounterSkull = 7;
+    constexpr uint8 EncounterCross = 6;
+    constexpr float EncounterSearchYards = 150.0f;
+
+    bool IsEncounterMarker(Player* bot)
+    {
+        Group* const group = bot->GetGroup();
+        if (!group || !bot->IsAlive() || !sBotLfgMgr->IsPartyTank(bot))
+            return false;
+        for (GroupReference const& reference : group->GetMembers())
+        {
+            Player* const member = reference.GetSource();
+            if (member && member != bot && member->IsAlive() && member->GetMap() == bot->GetMap()
+                && sBotLfgMgr->IsPartyTank(member) && member->GetGUID() < bot->GetGUID())
+                return false;
+        }
+        return true;
+    }
+}
+
+void BotAI::UpdateEncounterMarks()
+{
+    if (!IsEncounterMarker(me))
+        return;
+
+    uint32 const now = getMSTime();
+    if (_encounterMarkMs && getMSTimeDiff(_encounterMarkMs, now) < 1000)
+        return;
+    _encounterMarkMs = now ? now : 1;
+
+    Creature* boss = nullptr;
+    BotEncounter::Policy const* const policy = BotEncounter::ActivePolicy(me, &boss);
+    if (!policy || policy->PriorityAdds.empty())
+        return;
+
+    Group* const group = me->GetGroup();
+    Position const home = boss->GetHomePosition();
+
+    // The living, fighting adds of the priority entries: list order first, then the nearest the boss's home (a
+    // Restless Amani nearest the Soulcoil Well reaches it first).
+    struct Candidate
+    {
+        int Rank;
+        float HomeYd;
+        Creature* Add;
+    };
+    std::vector<Candidate> adds;
+    for (std::size_t rank = 0; rank < policy->PriorityAdds.size(); ++rank)
+    {
+        std::list<Creature*> found;
+        me->GetCreatureListWithEntryInGrid(found, policy->PriorityAdds[rank], EncounterSearchYards);
+        for (Creature* add : found)
+            if (add->IsAlive() && add->IsInCombat() && me->IsValidAttackTarget(add))
+                adds.push_back({ int(rank), add->GetExactDist(home), add });
+    }
+    std::sort(adds.begin(), adds.end(), [](Candidate const& a, Candidate const& b)
+    {
+        return a.Rank != b.Rank ? a.Rank < b.Rank : a.HomeYd < b.HomeYd;
+    });
+
+    auto findAdd = [&](ObjectGuid guid) -> Candidate const*
+    {
+        for (Candidate const& candidate : adds)
+            if (candidate.Add->GetGUID() == guid)
+                return &candidate;
+        return nullptr;
+    };
+
+    auto place = [&](uint8 icon, Candidate const& candidate, char const* why)
+    {
+        group->SetTargetIcon(icon, candidate.Add->GetGUID(), me->GetGUID());
+        BotEvent("Combat", "encounter", "priority_mark").Bot(me).UInt("encounter", policy->DungeonEncounterId)
+            .UInt("icon", icon).UInt("entry", candidate.Add->GetEntry()).Str("target", candidate.Add->GetName())
+            .Str("target_guid", candidate.Add->GetGUID().ToString()).UInt("rank", uint32(candidate.Rank))
+            .Real("home_yd", candidate.HomeYd).UInt("adds", uint32(adds.size())).Str("why", why).Emit();
+    };
+
+    ObjectGuid const skullHolder = group->GetTargetIcon(EncounterSkull);
+    ObjectGuid const crossHolder = group->GetTargetIcon(EncounterCross);
+
+    if (adds.empty())
+    {
+        // Cross is the encounter's second mark only: a dead holder gives it up. Skull goes back to the tank's own
+        // target through `TankPlaceSkull`.
+        if (!crossHolder.IsEmpty())
+        {
+            Unit* const holder = ObjectAccessor::GetUnit(*me, crossHolder);
+            if (!holder || !holder->IsAlive())
+                group->SetTargetIcon(EncounterCross, ObjectGuid::Empty, me->GetGUID());
+        }
+        return;
+    }
+
+    // Skull: the first add, unless the holder is an add of the same rank (a kill already under way is not split).
+    Candidate const* skull = findAdd(skullHolder);
+    if (!skull || skull->Rank > adds.front().Rank)
+    {
+        place(EncounterSkull, adds.front(), skull ? "a higher-ranked add" : "no priority add holds Skull");
+        skull = &adds.front();
+    }
+
+    // Cross: the next add after the Skull one.
+    Candidate const* next = nullptr;
+    for (Candidate const& candidate : adds)
+        if (candidate.Add != skull->Add)
+        {
+            next = &candidate;
+            break;
+        }
+    Candidate const* cross = findAdd(group->GetTargetIcon(EncounterCross));
+    if (next && (!cross || cross->Add == skull->Add || cross->Rank > next->Rank))
+        place(EncounterCross, *next, "the next priority add");
+}
+
+Unit* BotAI::EncounterShieldedTankPick(uint8* iconOut)
+{
+    Creature* boss = nullptr;
+    BotEncounter::Policy const* const policy = BotEncounter::ActivePolicy(me, &boss);
+    if (!policy || !policy->BossShieldAura || !boss->HasAura(policy->BossShieldAura))
+        return nullptr;
+
+    Group* const group = me->GetGroup();
+    if (!group)
+        return nullptr;
+
+    for (uint8 icon : { EncounterSkull, EncounterCross })
+    {
+        Unit* const unit = ObjectAccessor::GetUnit(*me, group->GetTargetIcon(icon));
+        if (unit && BotEncounter::IsPriorityAddInCombat(unit) && IsAssistTargetInReach(unit))
+        {
+            if (iconOut)
+                *iconOut = icon;
+            return unit;
+        }
+    }
+    return nullptr;
+}
+
+bool BotAI::UpdateEncounterTankSwap()
+{
+    if (!me->IsAlive() || !sBotLfgMgr->IsPartyTank(me))
+        return false;
+
+    uint32 const now = getMSTime();
+    if (_encounterSwapMs && getMSTimeDiff(_encounterSwapMs, now) < 1500)
+        return false;
+
+    Creature* boss = nullptr;
+    BotEncounter::Policy const* const policy = BotEncounter::ActivePolicy(me, &boss);
+    if (!policy || !policy->TankSwap.Aura || !policy->TankSwap.Stacks)
+        return false;
+
+    Unit* const victim = ThreatVictimOf(boss);
+    Player* const holder = victim ? victim->ToPlayer() : nullptr;
+    if (!holder || holder == me || !IsPartyMate(holder) || !sBotLfgMgr->IsPartyTank(holder))
+        return false;
+
+    uint32 const holderStacks = holder->GetAuraCount(policy->TankSwap.Aura);
+    uint32 const ownStacks = me->GetAuraCount(policy->TankSwap.Aura);
+    if (holderStacks < policy->TankSwap.Stacks || ownStacks * 2 >= policy->TankSwap.Stacks)
+        return false;
+
+    uint32 const taunt = sBotRotationMgr->ResolveDerivedSpellId(me, BotRotationDsl::DerivedSpell::Taunt);
+    if (!taunt || me->GetSpellHistory()->HasCooldown(taunt) || !me->IsWithinDistInMap(boss, 30.0f))
+        return false;
+
+    _encounterSwapMs = now ? now : 1;
+    if (me->IsNonMeleeSpellCast(false))
+        me->InterruptNonMeleeSpells(false);
+    FaceForAction(me, boss);
+    SpellCastResult const result = me->CastSpell(boss, taunt, CastSpellExtraArgs());
+    BotEvent("Combat", "encounter", "tank_swap").Bot(me).UInt("encounter", policy->DungeonEncounterId)
+        .Str("boss", boss->GetName()).Str("from", holder->GetName()).UInt("aura", policy->TankSwap.Aura)
+        .UInt("from_stacks", holderStacks).UInt("own_stacks", ownStacks).UInt("taunt", taunt)
+        .Str("result", result == SPELL_CAST_OK ? "taunted" : "failed").UInt("cast_result", uint32(result)).Emit();
+    if (result != SPELL_CAST_OK)
+        return false;
+
+    if (_assistTarget != boss->GetGUID())
+    {
+        _assistTarget = boss->GetGUID();
+        _assistTargetSinceMs = now;
+    }
+    return true;
+}
+
+bool BotAI::UpdateEncounterSoak()
+{
+    auto release = [this]()
+    {
+        _encounterSoakCaster.Clear();
+        _encounterSoakMarked.Clear();
+        _encounterSoakMoveMs = 0;
+        return false;
+    };
+
+    Group* const group = me->GetGroup();
+    if (!me->IsAlive() || !group)
+        return release();
+
+    BotEncounter::Policy const* const policy = BotEncounter::ActivePolicy(me);
+    if (!policy || policy->Soaks.empty())
+        return release();
+
+    for (BotEncounter::SoakRule const& rule : policy->Soaks)
+    {
+        std::list<Creature*> casters;
+        me->GetCreatureListWithEntryInGrid(casters, rule.CasterEntry, EncounterSearchYards);
+        for (Creature* caster : casters)
+        {
+            if (!caster->IsAlive())
+                continue;
+            Spell const* const spell = caster->GetCurrentSpell(CURRENT_GENERIC_SPELL);
+            if (!spell || spell->GetSpellInfo()->Id != rule.CastSpell)
+                continue;
+            Unit* const markedUnit = spell->m_targets.GetUnitTarget();
+            Player* const marked = markedUnit ? markedUnit->ToPlayer() : nullptr;
+            if (!marked || !marked->IsAlive() || marked->GetGroup() != group || marked->GetMap() != me->GetMap())
+                continue;
+
+            bool const isMarked = marked == me;
+            uint32 rankOfMe = 0;
+            if (!isMarked)
+            {
+                // The soakers: the alive non-tank members nearest the marked member.
+                std::vector<std::pair<float, Player*>> candidates;
+                for (GroupReference const& reference : group->GetMembers())
+                {
+                    Player* const member = reference.GetSource();
+                    if (!member || member == marked || !member->IsAlive() || member->GetMap() != me->GetMap()
+                        || sBotLfgMgr->IsPartyTank(member))
+                        continue;
+                    candidates.emplace_back(member->GetExactDist2d(marked), member);
+                }
+                std::sort(candidates.begin(), candidates.end(), [](auto const& a, auto const& b)
+                {
+                    return a.first != b.first ? a.first < b.first : a.second->GetGUID() < b.second->GetGUID();
+                });
+                if (candidates.size() > rule.Soakers)
+                    candidates.resize(rule.Soakers);
+                auto const it = std::find_if(candidates.begin(), candidates.end(), [this](auto const& c) { return c.second == me; });
+                if (it == candidates.end())
+                    continue;
+                rankOfMe = uint32(it - candidates.begin()) + 1;
+            }
+
+            float const distance = me->GetExactDist2d(marked);
+            if (_encounterSoakCaster != caster->GetGUID() || _encounterSoakMarked != marked->GetGUID())
+            {
+                _encounterSoakCaster = caster->GetGUID();
+                _encounterSoakMarked = marked->GetGUID();
+                _encounterSoakMoveMs = 0;
+                BotEvent("Combat", "encounter", "soak").Bot(me).UInt("encounter", policy->DungeonEncounterId)
+                    .UInt("spell", rule.CastSpell).Str("caster", caster->GetName()).Str("marked", marked->GetName())
+                    .Str("role", isMarked ? "marked" : "soaker").UInt("soaker_rank", rankOfMe)
+                    .Real("distance", distance).Real("radius", rule.Radius).Emit();
+            }
+
+            if (isMarked)
+            {
+                // The marked member holds still so the soakers reach it.
+                if (me->isMoving())
+                    me->StopMoving();
+                return true;
+            }
+
+            uint32 const now = getMSTime();
+            if (distance > rule.Radius * 0.4f)
+            {
+                if (!_encounterSoakMoveMs || getMSTimeDiff(_encounterSoakMoveMs, now) >= 500)
+                {
+                    _encounterSoakMoveMs = now ? now : 1;
+                    float const angle = marked->GetAbsoluteAngle(me);
+                    float const x = marked->GetPositionX() + 1.5f * std::cos(angle);
+                    float const y = marked->GetPositionY() + 1.5f * std::sin(angle);
+                    float z = marked->GetPositionZ();
+                    me->UpdateAllowedPositionZ(x, y, z);
+                    me->GetMotionMaster()->MovePoint(0, x, y, z);
+                }
+            }
+            else if (me->isMoving())
+                me->StopMoving();
+            return true;
+        }
+    }
+
+    return release();
 }

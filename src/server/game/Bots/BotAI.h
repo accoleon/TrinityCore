@@ -607,6 +607,17 @@ private:
     /// The bot tank places Skull on `target` when the Skull slot is free (`Bot.Assist.Marks.TankPlaces`).
     void TankPlaceSkull(Unit* target);
 
+    /// The encounter rules (`BotEncounter`) of the boss this bot's party is fighting. The party's marking tank (the
+    /// alive party tank with the lowest guid) puts Skull, then Cross, on the living priority adds.
+    void UpdateEncounterMarks();
+    /// A party tank taunts the boss off another party tank that carries the tank-swap stacks; true when it taunted.
+    bool UpdateEncounterTankSwap();
+    /// A member chosen to soak a cast at a party member stands within the soak radius of that member until the cast
+    /// ends; true while the soak owns the bot's movement.
+    bool UpdateEncounterSoak();
+    /// While the boss carries the encounter's shield aura, the marked priority add a tank fights instead; nullptr else.
+    Unit* EncounterShieldedTankPick(uint8* iconOut);
+
     /// Whether `target` is an enemy the assist may keep: alive, attackable for
     /// this bot, and within `Bot.Assist.Leash` of *some* member of the party on
     /// this map. The leash is what stops a fleeing mob from dragging the bot out
@@ -879,6 +890,14 @@ private:
     uint32 _assistTargetSinceMs = 0;
     /// When this bot tank last tried to place Skull (at most once per 2 s).
     uint32 _tankMarkTryMs = 0;
+    /// When this tank last ran the encounter mark step (at most once per second).
+    uint32 _encounterMarkMs = 0;
+    /// When this tank last tried an encounter tank-swap taunt (at most once per 1.5 s).
+    uint32 _encounterSwapMs = 0;
+    /// The caster and the marked member of the soak this bot answers (one event per soak), and its last move order.
+    ObjectGuid _encounterSoakCaster;
+    ObjectGuid _encounterSoakMarked;
+    uint32 _encounterSoakMoveMs = 0;
     /// What the last threat check decided: true while the bot holds its swing on
     /// `_assistTarget` because of the ceiling. Only the *transition* is logged,
     /// so a held fight is one line, not one per tick - and a hold that lasts
