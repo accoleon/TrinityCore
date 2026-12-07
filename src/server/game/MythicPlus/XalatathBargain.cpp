@@ -64,9 +64,11 @@ constexpr double VOIDBOUND_GIFT_DAMAGE_DONE_MAX = 50.0;
 constexpr double VOIDBOUND_GIFT_DAMAGE_TAKEN_MAX = -100.0;
 
 // Devour: Devouring Rift effect 0 is 47.25 = percent of the player's max health absorbed from healing; effect 1 (an area
-// trigger) is not applied. The rift lasts its DB2 duration (SpellDuration 8, 15 s); the run removes it at expiry.
+// trigger) is not applied. The rift lasts its DB2 duration (SpellDuration 8, 15 s) and runs out through its own aura expiry. The
+// run reads the rift once per map update, after the aura's own update: a rift gone at or after its expiry less the margin ran
+// out (failure), a rift gone earlier was dispelled or healed through (success).
 constexpr double DEVOUR_HEAL_ABSORB_PCT = 47.25;
-constexpr uint32 DEVOUR_EXPIRY_MARGIN_MS = 100;
+constexpr uint32 DEVOUR_EXPIRY_MARGIN_MS = 250;
 
 uint32 GetCastTimeMs(uint32 spellId)
 {
@@ -518,24 +520,23 @@ protected:
             {
                 Rift const removed = rift;
                 _rifts.erase(_rifts.begin() + i);
+                int32 leftMs = int32(removed.ExpireMs - now);
+                if (leftMs <= int32(DEVOUR_EXPIRY_MARGIN_MS))
+                {
+                    std::string gifted = GiftCreatures(SPELL_XALATATHS_GIFT_DEVOUR, nullptr, 0);
+                    TC_LOG_INFO("server.mythicplus", "{}: failure: Devouring Rift on {} ran out (the aura expired, {} ms from its expiry) with heal absorb {} left: "
+                        "Xal'atath's Gift {} on {}", Prefix(), player->GetName(), leftMs, removed.AbsorbLeft, SPELL_XALATATHS_GIFT_DEVOUR, gifted);
+                    continue;
+                }
+
                 std::string buffed = BuffPlayers(SPELL_RIFT_ESSENCE);
                 TC_LOG_INFO("server.mythicplus", "{}: success: Devouring Rift on {} removed {} ms before it ran out (heal absorb {} at the last read, {}): Rift Essence {} on {}",
-                    Prefix(), player->GetName(), int32(removed.ExpireMs - now), removed.AbsorbLeft, removed.AbsorbLeft <= 0 ? "healed through" : "dispelled or healed through",
+                    Prefix(), player->GetName(), leftMs, removed.AbsorbLeft, removed.AbsorbLeft <= 0 ? "healed through" : "dispelled or healed through",
                     SPELL_RIFT_ESSENCE, buffed);
                 continue;
             }
 
             rift.AbsorbLeft = GetAuraAmount(player, SPELL_DEVOURING_RIFT, EFFECT_0);
-            if (int32(now + DEVOUR_EXPIRY_MARGIN_MS - rift.ExpireMs) >= 0)
-            {
-                Rift const expired = rift;
-                _rifts.erase(_rifts.begin() + i);
-                player->RemoveAurasDueToSpell(SPELL_DEVOURING_RIFT, ObjectGuid::Empty, 0, AURA_REMOVE_BY_EXPIRE);
-                std::string gifted = GiftCreatures(SPELL_XALATATHS_GIFT_DEVOUR, nullptr, 0);
-                TC_LOG_INFO("server.mythicplus", "{}: failure: Devouring Rift on {} ran out with heal absorb {} left: Xal'atath's Gift {} on {}", Prefix(),
-                    player->GetName(), expired.AbsorbLeft, SPELL_XALATATHS_GIFT_DEVOUR, gifted);
-                continue;
-            }
             ++i;
         }
     }
