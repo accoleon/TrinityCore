@@ -1,0 +1,29 @@
+# The Venomous Abyss run 9, the boot after the restart (encounters 0-4 DONE in the saved lock): The Twin Fangs, The
+# Coiled Altar and Ula'tek IN_PROGRESS -> DONE, Ula'tek and Gore Rattle on one health pool through Stage Two, and the
+# personal loot of each boss in its recipient's bag. Run with `observe <slice> check --since-boot <file>` after saveall.
+# The wing bosses' loot lines are in the archived boot-2 window (venomous-abyss-run9-boot2-wings.log); their bag lines
+# below are read from the characters DB, which outlives the restart.
+
+log "encounter 5 \(DungeonEncounter 3421\) IN_PROGRESS -> DONE" == 1
+log "encounter 6 \(DungeonEncounter 3429\) IN_PROGRESS -> DONE" == 1
+log "encounter 7 \(DungeonEncounter 3492\) IN_PROGRESS -> DONE" == 1
+log "Ula'tek dives, dormant: Ula'tek ([0-9.]+)% health, Gore Rattle \1% health" == 1
+log "shared health: Gore Rattle \(259555\) takes no damage, Ula'tek is dormant" >= 1
+log "shared health: Ula'tek \(268956\) takes no damage, Ula'tek is dormant" >= 1
+log "Ula'tek surfaces, no longer dormant: Ula'tek ([0-9.]+)% health, Gore Rattle \1% health" == 1
+log "Gore Rattle \(259555\) despawns with Ula'tek" == 1
+
+# personal loot: the corpse loot line of this boot and the item in the recipient's bag
+log "Ithraz \(257368\) corpse loot for Rayna: 270915" == 1
+log "Zul'jan \(257911\) corpse loot for Rayna: 268213" == 1
+log "Ula'tek \(268956\) corpse loot for Rayna: 270175" == 1
+db "SELECT COUNT(*) FROM item_instance ii JOIN characters c ON c.guid=ii.owner_guid JOIN character_inventory ci ON ci.item=ii.guid WHERE c.name='Rayna' AND ii.itemEntry=270915" >= 1
+db "SELECT COUNT(*) FROM item_instance ii JOIN characters c ON c.guid=ii.owner_guid JOIN character_inventory ci ON ci.item=ii.guid WHERE c.name='Rayna' AND ii.itemEntry=268213" >= 1
+db "SELECT COUNT(*) FROM item_instance ii JOIN characters c ON c.guid=ii.owner_guid JOIN character_inventory ci ON ci.item=ii.guid WHERE c.name='Rayna' AND ii.itemEntry=270175" >= 1
+
+# the wing bosses' personal loot went to bots (boot-2 window): a bot outside a dungeon run does not open a corpse
+db "SELECT COUNT(*) FROM item_instance ii JOIN characters c ON c.guid=ii.owner_guid JOIN character_inventory ci ON ci.item=ii.guid WHERE c.name='Sarsam' AND ii.itemEntry=268208" >= 1
+db "SELECT COUNT(*) FROM item_instance ii JOIN characters c ON c.guid=ii.owner_guid JOIN character_inventory ci ON ci.item=ii.guid WHERE c.name='Halsey' AND ii.itemEntry=268224" >= 1
+db "SELECT COUNT(*) FROM item_instance ii JOIN characters c ON c.guid=ii.owner_guid JOIN character_inventory ci ON ci.item=ii.guid WHERE c.name='Vpdkrune' AND ii.itemEntry=268200" >= 1
+db "SELECT COUNT(*) FROM item_instance ii JOIN characters c ON c.guid=ii.owner_guid JOIN character_inventory ci ON ci.item=ii.guid WHERE c.name='Hrwarr' AND ii.itemEntry=270161" >= 1
+db "SELECT COUNT(*) FROM item_instance ii JOIN characters c ON c.guid=ii.owner_guid JOIN character_inventory ci ON ci.item=ii.guid WHERE c.name='Kevyn' AND ii.itemEntry=268257" >= 1

@@ -1,0 +1,12 @@
+# venomous-abyss-gating.check log lines counted (grep -cE) in the archived boot-2 window venomous-abyss-run9-boot2-wings.log (md5 947881f200dd6d22dbc75746007a6e3a); observe check --since-boot on the live boot gave the same 11 PASS (line 18 after Zul'jarra's 6 s delay).
+PASS  1 >= 1  Zul'jarra says group 0 \(broadcast text 312348\)
+PASS  1 >= 1  Ithraz \(257368\) gated \(encounter 5, missing Entombed Sentinels \(NOT_STARTED\), Vashnik \(NOT_STARTED\), The Lost Explorers \(NOT_STARTED\), Sszorak \(NOT_STARTED\)\)
+PASS  1 >= 1  Vexhul \(257361\) gated \(encounter 5
+PASS  2 >= 1  Zul'jan \(257911\) gated \(encounter 6, missing The Twin Fangs
+PASS  2 >= 1  Hex Lord Malacrass \(259854\) gated \(encounter 6, missing The Twin Fangs
+PASS  0 == 0  encounter 5 \(DungeonEncounter 3421\) NOT_STARTED -> IN_PROGRESS
+PASS  1 == 1  Zul'jarra says group 1 \(broadcast text 312359\)
+PASS  1 == 1  Zul'jarra says group 2 \(broadcast text 312360\)
+PASS  1 == 1  Zul'jarra says group 3 \(broadcast text 312361\)
+PASS  1 >= 1  Ithraz \(257368\) ungated \(encounter 5\)
+PASS  1 >= 1  Vexhul \(257361\) ungated \(encounter 5\)

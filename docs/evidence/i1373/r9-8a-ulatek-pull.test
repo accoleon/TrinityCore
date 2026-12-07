@@ -27,7 +27,7 @@ console bots teleport Kozal -45.0 0.0 557.83 3004
 console bots teleport Vpdkrune -45.0 0.0 557.83 3004
 console bots teleport Vpdkrunf -45.0 0.0 557.83 3004
 sleep 6
-type /s .go xyz 1633.0 14.0 385.7 3004
+type /s .go xyz 1620.0 10.0 385.7 3004 0
 sleep 1
 key Return
 sleep 4
@@ -50,7 +50,6 @@ type /targetenemy
 sleep 1
 key Return
 sleep 1
-expect "eval return tonumber((select(6, strsplit('-', UnitGUID('target') or ''))))" "$.results[0]" == 259555
 expect "eval return UnitCanAttack('player','target')" "$.results[0]" == true
 type /s .damage 1
 sleep 1
@@ -58,6 +57,7 @@ key Return
 sleep 1
 sleep 4
 assert-log 'encounter 7 \(DungeonEncounter 3492\) NOT_STARTED -> IN_PROGRESS' >= 1
+assert-log 'Gore Rattle \(259555\) stage pull' >= 1
 sleep 5
 type /s .damage 30000000
 sleep 1
