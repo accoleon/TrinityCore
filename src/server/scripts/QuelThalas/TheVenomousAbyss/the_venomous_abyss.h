@@ -73,6 +73,7 @@ enum TheVenomousAbyssCreatureIds
     BOSS_SCROLLSAGE_IKU    = 261843,
     BOSS_TRADER_GEBBO      = 261848,
     BOSS_VASHNIK           = 259181,
+    NPC_VASHNIK_GUIDE      = 266403, // Vashnik the Malignant, a second creature of the same name
     BOSS_SSZORAK           = 257347,
     BOSS_ITHRAZ            = 257368,
     BOSS_VEXHUL            = 257361,

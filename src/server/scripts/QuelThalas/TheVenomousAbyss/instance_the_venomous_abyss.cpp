@@ -177,6 +177,9 @@ public:
             for (VenomousAbyssBoss const& boss : VenomousAbyssBosses)
                 if (boss.Entry == entry)
                     return boss.BossId;
+            // The second Vashnik the Malignant creature (the one the raid guides name) is Vashnik's encounter too.
+            if (entry == NPC_VASHNIK_GUIDE)
+                return DATA_VASHNIK;
             return {};
         }
 

@@ -4050,6 +4050,11 @@ bool BotDungeonMgr::UpdatePuller(Player* bot, Run& run, uint32 now, bool movemen
     // party finishes the fight where it stands before it advances. The hold is
     // bounded by `Bot.Dungeon.PullTimeoutSeconds`: a creature that fights the
     // party from where nobody can reach it must not hold the run for good.
+    // A party fighting is not stuck: the guide walk's progress clock runs from the end of the fight, so the trash
+    // the walk clears on the way does not use up the step's walk timeout.
+    if (run.Guided && density.Engaged)
+        run.GuideProgressMs = now;
+
     if (density.MaxEngaged && density.Engaged >= density.MaxEngaged)
     {
         target = PickNextPack(bot, run, density, pack, pullRangeYards, /*onTheWay=*/false, nullptr, /*engagedOnly=*/true);
