@@ -1,0 +1,10 @@
+file     run  time                  id  event                        by   att  trip  payload
+current    2  12-06 22:35:48.561  3097  Guide.quest.accepted         bot   26        {"step":613,"quest":66011,"quest_level":34,"from":"npc","entry":185726,"giver_guid":"Creature-0-1-2444-0-185726-00000000A3"}
+current    2  12-06 22:35:58.113  3141  Guide.quest.objective        bot   27    17  {"step":614,"quest":66011,"objective":423695,"objective_type":0,"object":188916,"from":0,"to":1,"required":1}
+current    2  12-06 22:36:08.176  3149  Guide.interact.gossip        bot   28        {"step":615,"entry":187270,"guid":"Creature-0-1-2444-0-187270-00000000A8","quest":66011,"result":"credited","menu":229177,"option":0,"gossip_option_id":-22917700,"picked_by":"step_gossip_text","option_text":"I understand.","submenu_picks":0,"last_menu":0,"last_gossip_option_id":0,"last_option_text":"","total_from":1,"total_to":3,"rank":5}
+current    2  12-06 22:36:08.426  3152  Guide.quest.objective        bot             {"step":617,"quest":66011,"objective":427042,"objective_type":0,"object":189019,"from":0,"to":1,"required":1}
+current    2  12-06 22:36:08.426  3153  Guide.quest.objective        bot             {"step":617,"quest":66011,"objective":427055,"objective_type":0,"object":189020,"from":0,"to":1,"required":1}
+current    2  12-06 22:36:08.426  3154  Guide.quest.objectives_done  bot             {"step":617,"quest":66011}
+current    2  12-06 22:36:08.692  3159  Guide.quest.turned_in        bot   30        {"step":619,"quest":66011,"quest_level":34,"to":"npc","entry":187270,"xp":4650,"reward_item":0}
+(times PST (America/Los_Angeles; --utc for UTC); files: tools/telemetry/telemetry i1518 files)
+spans: tools/telemetry/telemetry i1518@<file> attempts Vpdkrune --run <run> | tools/telemetry/telemetry i1518@<file> trips Vpdkrune --run <run>
