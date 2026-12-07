@@ -14,9 +14,9 @@ parameters, chance 100, no flags/phase mask/link) with action 33 or 15 on the
 invoker (target 7), whose conditions (source type 22) are group id+1 rows.
 Skipped, with the reason in the report: a script with more than one row or any
 other event/action/target; an action 33 creature that is not the ObjectID of a
-creature objective in our world DB (an action 15 quest that does not exist); a
+creature objective in our world DB (an action 15 quest that does not exist; a creature without a creature_template); a
 credit our DB already gives (smart_scripts action 33/15 with that creature or
-quest, or the creature id named in the C++ scripts); an areatrigger of ours
+quest, a kill credit spell effect naming it, or the creature id named in the C++ scripts); an areatrigger of ours
 already within 10 yd of the spawn.
 
 Usage:
@@ -101,11 +101,17 @@ def main():
     objs = {}
     for r in ours(a.stack, "SELECT QuestID, ObjectID FROM quest_objectives WHERE Type = 0"):
         objs.setdefault(r["ObjectID"], []).append(r["QuestID"])
+    creatures = {r["entry"] for r in ours(a.stack, "SELECT entry FROM creature_template")}
+    spellcredit = set()
+    for eff in (90, 134):
+        p = subprocess.run([str(REPO / "dev-tools/wowdb2/bin/wowdb2"), "find", "SpellEffect", "--where", f"Effect={eff}"],
+                           check=True, capture_output=True, text=True)
+        spellcredit |= set(re.findall(r"EffectMiscValue1=(\d+)", p.stdout))
     quests = {r["ID"] for r in ours(a.stack, "SELECT ID FROM quest_template")}
-    have33 = {r["action_param1"] for r in ours(a.stack, "SELECT DISTINCT action_param1 FROM smart_scripts WHERE action_type = 33")}
-    have15 = {r["action_param1"] for r in ours(a.stack, "SELECT DISTINCT action_param1 FROM smart_scripts WHERE action_type = 15")}
+    have33 = {r["action_param1"] for r in ours(a.stack, f"SELECT DISTINCT action_param1 FROM smart_scripts WHERE action_type = 33 AND NOT (source_type = 12 AND entryorguid BETWEEN {ID_BASE} AND {ID_LAST})")}
+    have15 = {r["action_param1"] for r in ours(a.stack, f"SELECT DISTINCT action_param1 FROM smart_scripts WHERE action_type = 15 AND NOT (source_type = 12 AND entryorguid BETWEEN {ID_BASE} AND {ID_LAST})")}
     near = [(float(r["PosX"]), float(r["PosY"])) for r in ours(
-        a.stack, f"SELECT PosX, PosY FROM areatrigger WHERE MapId = {a.map}")]
+        a.stack, f"SELECT PosX, PosY FROM areatrigger WHERE MapId = {a.map} AND SpawnId NOT BETWEEN {ID_BASE} AND {ID_LAST}")]
 
     report, cand = [], []
     for sp in spawns:
@@ -137,6 +143,12 @@ def main():
         if r["action_type"] == "33":
             if credit not in objs:
                 report.append(f"skip\t{tag}\tcreature {credit} is not a creature objective in our DB")
+                continue
+            if credit not in creatures:
+                report.append(f"skip\t{tag}\tcreature {credit} has no creature_template in our DB")
+                continue
+            if credit in spellcredit:
+                report.append(f"skip\t{tag}\tcreature {credit} credit already given by a kill credit spell effect")
                 continue
             if credit in have33:
                 report.append(f"skip\t{tag}\tcreature {credit} credit already given by a smart_scripts row")
