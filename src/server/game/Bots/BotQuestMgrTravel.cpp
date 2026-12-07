@@ -4955,6 +4955,10 @@ void BotQuestMgr::StartStepTravel(Player* bot, State& state, BotGuideStep const&
                 std::ranges::find(open, own) != open.end())
                 return;
 
+    // An objective row hunting its quest's kill objective plans no trip to its point: the hunt walks to the creature.
+    if (step.Action == BotGuideAction::Objective && state.ObjectiveKillStep == state.Step && state.ObjectiveKillRoute == state.Route)
+        return;
+
     // A seated bot plans no trip - the vehicle carries it. The Incense Burner's vision (42693) flies the
     // passenger 440 yd from the use step's point; the step's travel check opened a walk to the point from the seat, its
     // watchdog judged the held walk stuck and the island recovery ported the bot to the graveyard, out of the vision.
