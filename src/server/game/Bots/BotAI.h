@@ -637,6 +637,8 @@ private:
 
     /// Whether the party has anybody else on this map to help at all.
     bool HasPartyMate() const;
+    /// Whether another member of the bot's party on its instance map is the party's tank (`BotLfgMgr::IsPartyTank`).
+    bool PartyHasTank() const;
 
     /// Whether `unit` is this bot or one of its party's members, alive and on
     /// its own map - the leash's and the ceiling's own definition of "the
