@@ -465,9 +465,11 @@ public:
     /// this point instead of the bot's position (the `.bots flyplan` dry run).
     FlightPlan PlanFlightLine(Player const* bot, float x, float y, float z, bool covered = false, G3D::Vector3 const* from = nullptr) const;
     /// The open-sky point a leg from \a from to an indoor or covered target (x, y, z) lands at, the target walked from
-    /// there: on the leg's approach line (target -> from) within 40 yd of the target first, else the nearest on the other
-    /// headings around the target within 60 yd; open sky over it, a navmesh polygon under it and a navmesh walk from it
-    /// that reaches the target. False (with \a why) when there is none. TryFlyTo and the `.bots flyplan` dry run use it.
+    /// there: on the leg's approach line (target -> from) within 40 yd of the target first, else the cheapest walk of a
+    /// navmesh flood from the target's polygon (150 yd, 512 polygons), else the nearest on the other headings around the
+    /// target within 60 yd; open sky over it, a navmesh polygon under it and a navmesh walk from it that reaches the target.
+    /// False (with \a why) when there is none, or when the flood walked the target's whole piece of navmesh without one.
+    /// The map's grids around the target are loaded first. TryFlyTo and the `.bots flyplan` dry run use it.
     bool CutBackToOpenSky(Player* bot, G3D::Vector3 const& from, float x, float y, float z, float& ex, float& ey, float& ez,
         std::string& why) const;
     void NoteArrival(Player* bot);
