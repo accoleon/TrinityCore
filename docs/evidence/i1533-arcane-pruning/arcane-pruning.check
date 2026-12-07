@@ -1,0 +1,6 @@
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_07_06_world_arcane_pruning_spells.sql'" == 1
+db world "SELECT COUNT(*) FROM spell_script_names WHERE spell_id IN (377942,371689)" == 2
+db world "SELECT COUNT(*) FROM conditions WHERE SourceTypeOrReferenceId=13 AND SourceEntry=371689" == 2
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid=r.guid WHERE c.name='Arcprund' AND r.quest=65709" == 1
+log DBErrors.log "azure_span|371689|377942|65709" == 0
+db "SELECT COUNT(*) FROM bot_stopped s JOIN characters c ON c.guid=s.guid WHERE c.name='Arcprund'" == 0

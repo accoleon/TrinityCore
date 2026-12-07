@@ -1,0 +1,21 @@
+$ tools/telemetry/telemetry i1533 timeline Arcprund --kind "^(Guide\.(quest|interact|step\.failed)|Bot)" --limit 0 --full | grep 65709
+12-07 07:01:11.193  7897  Guide.quest.staged           gm              {"quest":65709,"verb":"add","status":3}
+12-07 07:01:11.193  7900  Guide.quest.edited           bot             {"quest":65709,"window_s":60,"note":"cursor back at the staged step_order 84 (index 150; it was at index 150)","step_order":84,"index":150,"from_index":150}
+12-07 07:01:13.745  7925  Guide.interact.use           bot   85        {"step":152,"entry":0,"guid":"0000000000000000","quest":65709,"result":"used","kind":"quest_item_yield","item":191953,"spell":396627,"cast_result":0,"objective":427037,"objective_entry":191952}
+12-07 07:01:18.975  7928  Guide.quest.objective        bot   85        {"step":152,"quest":65709,"objective":427037,"objective_type":1,"object":191952,"from":0,"to":1,"required":1}
+12-07 07:01:25.026  7950  Guide.interact.use           bot   86        {"step":154,"entry":188858,"guid":"Creature-0-1-2444-0-188858-0000000157","quest":65709,"result":"used","kind":"quest_item","item":191952,"spell":371689,"cast_result":0,"yd":0,"why":"spell_conditions_name_creature"}
+12-07 07:03:44.319  8258  Guide.interact.use           bot   86        {"step":154,"entry":192721,"guid":"Creature-0-1-2444-0-192721-0000000004","quest":65709,"result":"used","kind":"quest_item","item":191952,"spell":371689,"cast_result":0,"yd":26.20526885986328,"why":"spell_conditions_name_creature"}
+12-07 07:03:49.352  8282  Guide.quest.objective        bot   86        {"step":154,"quest":65709,"objective":429115,"objective_type":0,"object":192721,"from":0,"to":1,"required":1}
+12-07 07:04:42.889  8364  Guide.interact.use           bot   86        {"step":154,"entry":188858,"guid":"Creature-0-1-2444-0-188858-0000000157","quest":65709,"result":"used","kind":"quest_item","item":191952,"spell":371689,"cast_result":0,"yd":7.80436897277832,"why":"spell_conditions_name_creature"}
+12-07 07:04:47.927  8366  Guide.quest.objective        bot   86        {"step":154,"quest":65709,"objective":423223,"objective_type":0,"object":188858,"from":0,"to":1,"required":1}
+12-07 07:04:47.927  8367  Guide.quest.objectives_done  bot   86        {"step":154,"quest":65709}
+12-07 07:05:03.542  8421  Guide.quest.turned_in        bot   89        {"step":159,"quest":65709,"quest_level":39,"to":"npc","entry":185622,"xp":5350,"reward_item":0}
+
+$ tools/observe/observe i1533 check --since-boot docs/evidence/i1533-arcane-pruning/arcane-pruning.check
+PASS  1  db  1 == 1  SELECT COUNT(*) FROM updates WHERE name='2026_12_07_06_world
+PASS  2  db  2 == 2  SELECT COUNT(*) FROM spell_script_names WHERE spell_id IN (3
+PASS  3  db  2 == 2  SELECT COUNT(*) FROM conditions WHERE SourceTypeOrReferenceI
+PASS  4  db  1 == 1  SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN c
+PASS  5  log  0 == 0  azure_span|371689|377942|65709
+PASS  6  db  0 == 0  SELECT COUNT(*) FROM bot_stopped s JOIN characters c ON c.gu
+check: 6 passed, 0 failed
