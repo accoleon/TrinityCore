@@ -1560,6 +1560,21 @@ std::vector<Creature*> BotTravelMgr::AboveLevelThreats(Player* bot, float x, flo
     return threats;
 }
 
+std::vector<Creature*> BotTravelMgr::AllThreats(Player* bot, float x, float y, float radius) const
+{
+    std::vector<Creature*> threats;
+    Map* const map = bot->GetMap();
+    map->LoadGridsInRange(x, y, radius);
+    struct AnyThreat
+    {
+        Player const* Bot;
+        bool operator()(Creature* c) const { return BotAggroMap::IsThreat(c, Bot, /*evading*/ true); }
+    } check{ bot };
+    Trinity::CreatureListSearcher searcher(bot, threats, check);
+    Cell::VisitGridObjects(x, y, map, searcher, radius);
+    return threats;
+}
+
 Creature* BotTravelMgr::ThreatCovering(std::vector<Creature*> const& threats, Player const* bot, float x, float y, float z, float* reach,
     float* yd)
 {
@@ -1879,12 +1894,35 @@ bool BotTravelMgr::TryFlyTo(Player* bot, float x, float y, float z, char const* 
         constexpr float THREAT_SEARCH_YD = 80.0f;
         // CutBackToOpenSky searches up to its 150 yd navmesh flood around the target.
         constexpr float CLEAR_SEARCH_YD = 150.0f + THREAT_SEARCH_YD;
+        // A landing inside the reach of BOT_FLIGHT_CAMP_COVER or more threats of any level is a landing in a camp: the
+        // whole camp attacks on touchdown. The leg lands at the camp's edge instead, at the nearest open-sky point clear
+        // of every threat, and the target layer pulls from there; without such a point it keeps its landing.
+        constexpr uint32 BOT_FLIGHT_CAMP_COVER = 2;
         float reach = 0.0f, yd = 0.0f;
         std::vector<Creature*> const nearby = AboveLevelThreats(bot, endX, endY, THREAT_SEARCH_YD);
-        if (Creature const* covering = ThreatCovering(nearby, bot, endX, endY, endZ, &reach, &yd))
+        Creature const* covering = ThreatCovering(nearby, bot, endX, endY, endZ, &reach, &yd);
+        bool camp = false;
+        if (!covering)
+        {
+            std::vector<Creature*> const pack = AllThreats(bot, endX, endY, THREAT_SEARCH_YD);
+            uint32 covers = 0;
+            G3D::Vector3 const end(endX, endY, endZ);
+            for (Creature* c : pack)
+            {
+                float lineYd = 0.0f;
+                if (BotAggroMap::CoversPoint(c, c->IsInEvadeMode() ? c->GetHomePosition() : c->GetPosition(), bot, end, lineYd))
+                    ++covers;
+            }
+            if (covers >= BOT_FLIGHT_CAMP_COVER)
+            {
+                camp = true;
+                covering = ThreatCovering(pack, bot, endX, endY, endZ, &reach, &yd);
+            }
+        }
+        if (covering)
         {
             threatNamed = DescribeThreat(covering, bot, reach, yd);
-            std::vector<Creature*> const threats = AboveLevelThreats(bot, x, y, CLEAR_SEARCH_YD);
+            std::vector<Creature*> const threats = camp ? AllThreats(bot, x, y, CLEAR_SEARCH_YD) : AboveLevelThreats(bot, x, y, CLEAR_SEARCH_YD);
             auto const covered = [&](float px, float py, float pz) { return ThreatCovering(threats, bot, px, py, pz) != nullptr; };
             G3D::Vector3 const here(bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ());
             float cx = 0.0f, cy = 0.0f, cz = 0.0f;
@@ -1894,20 +1932,27 @@ bool BotTravelMgr::TryFlyTo(Player* bot, float x, float y, float z, char const* 
                 threatWhy = walkWhy;
             else if (CutBackToOpenSky(bot, here, x, y, z, cx, cy, cz, anyWhy, covered, false))
                 threatWhy = fmt::format("{} (no walk to the target: {})", anyWhy, walkWhy);
+            else if (camp)
+                threatNamed.clear();
             else
                 return refuse(fmt::format("the landing ({:.1f}, {:.1f}, {:.1f}) is inside the reach of {}, and no open-sky navmesh "
                     "point is clear of the threats above the level delta: {}; {}", endX, endY, endZ, threatNamed, walkWhy, anyWhy).c_str());
-            FlightPlan clear = PlanFlightLine(bot, cx, cy, cz, /*covered*/ true);
-            if (!clear.Ok)
-                return refuse(fmt::format("the landing ({:.1f}, {:.1f}, {:.1f}) is inside the reach of {}; to its clear point ({:.1f}, "
-                    "{:.1f}, {:.1f}): {}", endX, endY, endZ, threatNamed, cx, cy, cz, clear.Refusal).c_str());
-            plan = std::move(clear);
-            endX = cx;
-            endY = cy;
-            endZ = cz;
-            leg.EndX = endX;
-            leg.EndY = endY;
-            leg.EndZ = endZ;
+            if (!threatNamed.empty())
+            {
+                FlightPlan clear = PlanFlightLine(bot, cx, cy, cz, /*covered*/ true);
+                if (!clear.Ok)
+                    return refuse(fmt::format("the landing ({:.1f}, {:.1f}, {:.1f}) is inside the reach of {}; to its clear point ({:.1f}, "
+                        "{:.1f}, {:.1f}): {}", endX, endY, endZ, threatNamed, cx, cy, cz, clear.Refusal).c_str());
+                plan = std::move(clear);
+                endX = cx;
+                endY = cy;
+                endZ = cz;
+                leg.EndX = endX;
+                leg.EndY = endY;
+                leg.EndZ = endZ;
+                if (camp)
+                    threatNamed = "camp: " + threatNamed;
+            }
         }
     }
     {
