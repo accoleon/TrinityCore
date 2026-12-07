@@ -4849,6 +4849,7 @@ void BotQuestMgr::ResetStepInteraction(State& state)
     state.TravelStartedStep = UINT32_MAX;
     state.ItemUseSelfStep = UINT32_MAX;
     state.ClickAbsentStep = UINT32_MAX;
+    state.ClickLootStep = UINT32_MAX;
     state.ClickCastStep = UINT32_MAX;
     state.ClickUseWaitStep = UINT32_MAX;
 }
@@ -5235,6 +5236,7 @@ void BotQuestMgr::NextBoundRow(Player* bot, State& state)
     state.DiagEnteredStep = UINT32_MAX;
     state.ItemUseSelfStep = UINT32_MAX;
     state.ClickAbsentStep = UINT32_MAX;
+    state.ClickLootStep = UINT32_MAX;
     state.ClickCastStep = UINT32_MAX;
     state.ClickUseWaitStep = UINT32_MAX;
     ClearTravelPlan(state);

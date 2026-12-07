@@ -14,6 +14,11 @@ Skipped, with the reason in the report: an entry we already spawn (any map) or w
 one of our gameobject_loot_template rows; a loot row that references another table or is not a plain item
 (ItemType <> 0); a loot id of ours that already has rows; a missing Item.db2 row (no clone possible).
 A chest whose item also drops from a creature is ported and noted `creature-drop`.
+LoreWalker spawns of one entry within DUP_YD of each other are one spawn: the one with the shorter respawn is
+ported (the first by guid on a tie); the dropped spawn's guid stays unused, so every other guid is unchanged.
+
+The generator's own output (its guid range, the loot ids of the entries spawned there, its item_sparse clones)
+is not counted as ours, so a rerun on a database that already applied its migrations writes the same files.
 
 Usage:
   gen_lw_quest_chests.py --stack i1516 --map 2444 --out WORLD.sql --hotfix-out HOTFIXES.sql [--report FILE.tsv]
@@ -30,6 +35,7 @@ HOTFIX_BASE = 1516001
 SPARSE_HASH = 4030871717
 PROTO_ITEM = 265695
 SPARSE_BUILD = 69497
+DUP_YD = 3.0
 
 
 def unesc(v):
@@ -80,6 +86,18 @@ def insert(table, rows, cols):
     return head + ",\n".join("(" + ", ".join(lit(r[c]) for c in cols) + ")" for r in rows) + ";"
 
 
+def dups(spawns):
+    """The LoreWalker guids kept of one entry's spawns: shortest respawn first, then by guid, a spawn within DUP_YD of
+    a kept one is dropped."""
+    kept = []
+    for s in sorted(spawns, key=lambda r: (int(r["spawntimesecs"]), int(r["guid"]))):
+        p = [float(s[k]) for k in ("position_x", "position_y", "position_z")]
+        if any(sum((p[i] - q[i]) ** 2 for i in range(3)) <= DUP_YD ** 2 for _, q in kept):
+            continue
+        kept.append((s["guid"], p))
+    return {g for g, _ in kept}
+
+
 def quest_item_name(stack, item):
     """The Display name of the quest objective (Type 1) that names the item, else `Item <id>`."""
     r = ours(stack, f"SELECT Description FROM quest_objectives WHERE Type = 1 AND ObjectID = {item} AND Description <> '' LIMIT 1")
@@ -100,14 +118,20 @@ def main():
     for r in ours(a.stack, "SELECT GameObjectEntry, ItemId FROM gameobject_questitem ORDER BY GameObjectEntry, Idx"):
         if r["GameObjectEntry"] in ctpl:
             qitems.setdefault(r["GameObjectEntry"], []).append(r["ItemId"])
-    spawned = {r["id"] for r in ours(a.stack, "SELECT DISTINCT id FROM gameobject")}
-    looted = {r["Item"] for r in ours(a.stack, "SELECT DISTINCT Item FROM gameobject_loot_template WHERE ItemType = 0")}
-    loot_ids = {r["Entry"] for r in ours(a.stack, "SELECT DISTINCT Entry FROM gameobject_loot_template")}
+    own_range = f"guid BETWEEN {GUID_BASE} AND {GUID_LAST}"
+    spawned = {r["id"] for r in ours(a.stack, f"SELECT DISTINCT id FROM gameobject WHERE NOT ({own_range})")}
+    own_loot = (f"SELECT t.Data1 FROM gameobject_template t JOIN gameobject g ON g.id = t.entry "
+                f"WHERE g.{own_range} AND t.Data1 <> 0")
+    looted = {r["Item"] for r in ours(a.stack, "SELECT DISTINCT Item FROM gameobject_loot_template WHERE ItemType = 0 "
+                                                f"AND Entry NOT IN ({own_loot})")}
+    loot_ids = {r["Entry"] for r in ours(a.stack, f"SELECT DISTINCT Entry FROM gameobject_loot_template WHERE Entry NOT IN ({own_loot})")}
     creature_drop = {r["Item"] for r in ours(a.stack, "SELECT DISTINCT Item FROM creature_loot_template WHERE ItemType = 0")}
     our_phases = {(r["PhaseId"], r["PhaseGroup"]) for r in ours(
         a.stack, f"SELECT DISTINCT PhaseId, PhaseGroup FROM gameobject WHERE map = {a.map} UNION "
                  f"SELECT DISTINCT PhaseId, PhaseGroup FROM creature WHERE map = {a.map}")}
-    hf_sparse = {r["ID"] for r in ours(a.stack, "SELECT ID FROM item_sparse", "hotfixes")}
+    hf_sparse = {r["ID"] for r in ours(a.stack, "SELECT ID FROM item_sparse WHERE ID NOT IN (SELECT RecordId FROM hotfix_data "
+                                                f"WHERE Id BETWEEN {HOTFIX_BASE} AND {HOTFIX_BASE + 999} AND TableHash = {SPARSE_HASH})",
+                                       "hotfixes")}
 
     lw_tpl = {r["entry"]: r for r in lw("SELECT entry, name, Data1, Data2 FROM gameobject_template WHERE type = 3")}
     lw_sp = {}
@@ -157,6 +181,7 @@ def main():
         final.append((entry, items, loot_id, lt, rows, missing))
 
     out_sp, out_loot, out_tpl, sparse = [], [], [], []
+    dropped = 0
     seen_sparse = set()
     guid = GUID_BASE
     for entry, items, loot_id, lt, rows, missing in final:
@@ -176,9 +201,15 @@ def main():
             r2["Entry"] = loot_id
             out_loot.append(r2)
         nph = 0
+        kept = dups(lw_sp[entry])
+        ndup = len(lw_sp[entry]) - len(kept)
+        dropped += ndup
         for s in lw_sp[entry]:
             if guid > GUID_LAST:
                 sys.exit("guid range overflow")
+            if s["guid"] not in kept:
+                guid += 1
+                continue
             pid, pg = s["PhaseId"], s["PhaseGroup"]
             if (pid, pg) not in our_phases:
                 pid, pg = "0", "0"
@@ -194,9 +225,11 @@ def main():
             guid += 1
         if nph:
             note.append(f"{nph} spawns to phase 0")
+        if ndup:
+            note.append(f"{ndup} duplicate spawns within {DUP_YD:g} yd dropped")
         if missing:
             note.append("item_sparse clone " + ",".join(missing))
-        report.append(f"add\t{entry}\t{','.join(items)}\t{name}: loot {loot_id}, {len(lw_sp[entry])} spawns, "
+        report.append(f"add\t{entry}\t{','.join(items)}\t{name}: loot {loot_id}, {len(kept)} spawns, "
                       f"{len(rows)} loot rows, Data2 {lt['Data2']}" + (" (" + "; ".join(note) + ")" if note else ""))
 
     out = ["-- Quest chests ported from LoreWalker: template loot id and restock time, gameobject_loot_template rows and",
@@ -241,7 +274,7 @@ def main():
             k = l.split("\t")[3]
             skips[k] = skips.get(k, 0) + 1
     print(f"ported {len(final)} chests, {len(out_sp)} spawns, {len(out_loot)} loot rows, {len(sparse)} item_sparse clones; "
-          f"skipped {sum(skips.values())}", file=sys.stderr)
+          f"skipped {sum(skips.values())}; {dropped} duplicate spawns dropped", file=sys.stderr)
     for k, v in sorted(skips.items()):
         print(f"  {v}\t{k}", file=sys.stderr)
 

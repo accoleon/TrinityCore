@@ -909,6 +909,13 @@ private:
         // walking back to the empty point every other tick. Keyed by the step index.
         uint32 ClickAbsentStep = UINT32_MAX;
 
+        // The loot source a `click` step chose for one of its quest's item objectives (another spawn, or another
+        // entry yielding the item): it stays the step's destination until it is looted, despawns or is found
+        // unusable, so the nearest object of the step's own entry does not pull the walk back each tick.
+        // Keyed by the step index.
+        uint32 ClickLootStep = UINT32_MAX;
+        ObjectGuid ClickLootSource;
+
         // A `click` step whose object is opened by its lock's key spell (the cast a
         // client's click sends, CMSG_CAST_SPELL at the object): the step index, the
         // time the cast was issued and the quest's objective total before it, so the
