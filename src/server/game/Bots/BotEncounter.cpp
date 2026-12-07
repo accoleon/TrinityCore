@@ -19,6 +19,7 @@
 #include "Creature.h"
 #include "Map.h"
 #include "Player.h"
+#include <algorithm>
 
 namespace BotEncounter
 {
@@ -35,15 +36,36 @@ namespace
             // until both die) before the Restless Amani walking to the Soulcoil Well; the Echo's Hungering Pyre is
             // split between the players within 10 yd; Hollowing Strikes stacks on her tank.
             {
-                3004, 3470, 259927,
+                3004, 3470, { 259927 },
                 { 263050, 261509 },
                 1289696,
                 { { 263050, 1289855, 10.0f, 4 } },
                 { 1284109, 5 }
             },
+            // The Twin Fangs (The Venomous Abyss): Vexhul and Ithraz. The three Spawn of Vexhul that Venomous Emergence
+            // calls spit Corrosive Spit lines at players until they die.
+            {
+                3004, 3421, { 257361, 257368 },
+                { 264023 },
+                0,
+                { },
+                { }
+            },
         };
         return policies;
     }
+}
+
+std::vector<Creature*> EngagedBosses(Player const* bot, Policy const& policy)
+{
+    std::vector<Creature*> bosses;
+    if (!bot || !bot->IsInWorld() || policy.MapId != bot->GetMapId())
+        return bosses;
+    for (uint32 entry : policy.BossEntries)
+        if (Creature* const boss = bot->FindNearestCreature(entry, BossSearchYards, true))
+            if (boss->IsInCombat())
+                bosses.push_back(boss);
+    return bosses;
 }
 
 Policy const* ActivePolicy(Player const* bot, Creature** bossOut)
@@ -55,13 +77,14 @@ Policy const* ActivePolicy(Player const* bot, Creature** bossOut)
 
     for (Policy const& policy : Policies())
     {
-        if (policy.MapId != bot->GetMapId())
-            continue;
-        Creature* const boss = bot->FindNearestCreature(policy.BossEntry, BossSearchYards, true);
-        if (!boss || !boss->IsInCombat())
+        std::vector<Creature*> const bosses = EngagedBosses(bot, policy);
+        if (bosses.empty())
             continue;
         if (bossOut)
-            *bossOut = boss;
+            *bossOut = *std::min_element(bosses.begin(), bosses.end(), [bot](Creature const* a, Creature const* b)
+            {
+                return bot->GetExactDistSq(a) < bot->GetExactDistSq(b);
+            });
         return &policy;
     }
     return nullptr;

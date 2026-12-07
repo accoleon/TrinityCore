@@ -11150,19 +11150,33 @@ bool BotAI::UpdateEncounterTankSwap()
     if (_encounterSwapMs && getMSTimeDiff(_encounterSwapMs, now) < 1500)
         return false;
 
-    Creature* boss = nullptr;
-    BotEncounter::Policy const* const policy = BotEncounter::ActivePolicy(me, &boss);
+    BotEncounter::Policy const* const policy = BotEncounter::ActivePolicy(me);
     if (!policy || !policy->TankSwap.Aura || !policy->TankSwap.Stacks)
         return false;
 
-    Unit* const victim = ThreatVictimOf(boss);
-    Player* const holder = victim ? victim->ToPlayer() : nullptr;
-    if (!holder || holder == me || !IsPartyMate(holder) || !sBotLfgMgr->IsPartyTank(holder))
+    uint32 const ownStacks = me->GetAuraCount(policy->TankSwap.Aura);
+    if (ownStacks * 2 >= policy->TankSwap.Stacks)
         return false;
 
-    uint32 const holderStacks = holder->GetAuraCount(policy->TankSwap.Aura);
-    uint32 const ownStacks = me->GetAuraCount(policy->TankSwap.Aura);
-    if (holderStacks < policy->TankSwap.Stacks || ownStacks * 2 >= policy->TankSwap.Stacks)
+    // The boss whose tank carries the stacks (an encounter of several bosses: any of them).
+    Creature* boss = nullptr;
+    Player* holder = nullptr;
+    uint32 holderStacks = 0;
+    for (Creature* candidate : BotEncounter::EngagedBosses(me, *policy))
+    {
+        Unit* const victim = ThreatVictimOf(candidate);
+        Player* const tank = victim ? victim->ToPlayer() : nullptr;
+        if (!tank || tank == me || !IsPartyMate(tank) || !sBotLfgMgr->IsPartyTank(tank))
+            continue;
+        uint32 const stacks = tank->GetAuraCount(policy->TankSwap.Aura);
+        if (stacks >= policy->TankSwap.Stacks && stacks > holderStacks)
+        {
+            boss = candidate;
+            holder = tank;
+            holderStacks = stacks;
+        }
+    }
+    if (!boss)
         return false;
 
     uint32 const taunt = sBotRotationMgr->ResolveDerivedSpellId(me, BotRotationDsl::DerivedSpell::Taunt);

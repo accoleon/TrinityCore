@@ -35,5 +35,6 @@ class TC_GAME_API TotemAI : public NullCreatureAI
 
     private:
         ObjectGuid _victimGUID;
+        uint32 _castCooldown = 0;   // milliseconds until the next attack cast
 };
 #endif
