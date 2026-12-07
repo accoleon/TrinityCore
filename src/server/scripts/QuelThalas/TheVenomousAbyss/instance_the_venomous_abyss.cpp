@@ -191,6 +191,10 @@ public:
         void OnCreatureCreate(Creature* creature) override
         {
             InstanceScript::OnCreatureCreate(creature);
+            for (VenomousAbyssBoss const& boss : VenomousAbyssBosses)
+                if (boss.Entry == creature->GetEntry())
+                    TC_LOG_INFO("scripts.venomous_abyss", "The Venomous Abyss: {} ({}) spawned (spawn {}), encounter {} {}", creature->GetName(),
+                        creature->GetEntry(), creature->GetSpawnId(), boss.BossId, GetBossStateName(GetBossState(boss.BossId)));
             ApplyGate(creature, true);
         }
 
