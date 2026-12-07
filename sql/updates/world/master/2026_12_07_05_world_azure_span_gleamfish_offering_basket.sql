@@ -4,8 +4,9 @@
 -- * Offering Basket 376279 (goober, cast bar "Placing", use spell 369950 Placing: removes Catching 369947 and plays
 --   scene package 2884) had no spawn; it stands at Ruriq's camp (LoreWalker spawn, map 2444).
 -- * Nothing credited 186879: [DNT] Ancestor RP Kill Credit 370029 is the one spell whose effect gives kill credit
---   186879 (client SpellEffect 90, target caster). Using the basket while 66724 is in the log with three Gleamfish
---   in the bags and the placing objective still open makes the player cast it.
+--   186879 (client SpellEffect 90, target caster). Using the basket while 66724 is in the log and the placing
+--   objective is still open makes the player cast it; 427811 is SEQUENCED, so the credit counts only once the three
+--   Gleamfish (427810) are in hand.
 
 DELETE FROM `gameobject` WHERE `guid` = 99475100;
 INSERT INTO `gameobject` (`guid`, `id`, `map`, `zoneId`, `areaId`, `spawnDifficulties`, `phaseUseFlags`, `PhaseId`, `PhaseGroup`, `terrainSwapMap`, `position_x`, `position_y`, `position_z`, `orientation`, `rotation0`, `rotation1`, `rotation2`, `rotation3`, `spawntimesecs`, `animprogress`, `state`, `ScriptName`, `StringId`, `VerifiedBuild`) VALUES
@@ -19,5 +20,4 @@ INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `event_
 
 DELETE FROM `conditions` WHERE `SourceTypeOrReferenceId` = 22 AND `SourceEntry` = 376279 AND `SourceId` = 1;
 INSERT INTO `conditions` (`SourceTypeOrReferenceId`, `SourceGroup`, `SourceEntry`, `SourceId`, `ElseGroup`, `ConditionTypeOrReference`, `ConditionTarget`, `ConditionValue1`, `ConditionValue2`, `ConditionValue3`, `NegativeCondition`, `Comment`) VALUES
-(22, 1, 376279, 1, 0, 48, 0, 427811, 0, 0, 0, 'Offering Basket - credit only while Gleamfish placed in basket is 0'),
-(22, 1, 376279, 1, 0, 2, 0, 194324, 3, 0, 0, 'Offering Basket - credit only with three Gleamfish in the bags');
+(22, 1, 376279, 1, 0, 48, 0, 427811, 0, 0, 0, 'Offering Basket - credit only while Gleamfish placed in basket is 0');
