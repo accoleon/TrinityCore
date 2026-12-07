@@ -3803,12 +3803,25 @@ bool BotQuestMgr::ResolveTravelTarget(Player* bot, State& state, BotGuideStep co
     }
 
     // An accept whose starter spawn stands inside the reach of a creature far above the bot goes to the other starter
-    // spawn DoAccept takes instead (AvoidThreatenedStarter).
-    if (step.Action == BotGuideAction::Accept && step.QuestId && bot->GetQuestStatus(step.QuestId) == QUEST_STATUS_NONE)
+    // spawn DoAccept takes instead (AvoidThreatenedStarter). So does the quest-less `talk` row greeting that accept's
+    // starter in the same guide step (`talk Wrathion` before `accept 66044`): its trip is the walk to the giver.
+    uint32 acceptQuest = step.Action == BotGuideAction::Accept ? step.QuestId : 0;
+    if (step.Action == BotGuideAction::Talk && step.NpcId && !step.QuestId && state.Route)
+        for (uint32 i = state.Step + 1; i < state.Route->Steps.size() && state.Route->Steps[i].Order == step.Order; ++i)
+        {
+            BotGuideStep const& row = state.Route->Steps[i];
+            std::vector<uint32> const& starters = sBotGuideMgr->GetQuestStarters(row.QuestId);
+            if (row.Action == BotGuideAction::Accept && row.QuestId && std::ranges::find(starters, step.NpcId) != starters.end())
+            {
+                acceptQuest = row.QuestId;
+                break;
+            }
+        }
+    if (acceptQuest && bot->GetQuestStatus(acceptQuest) == QUEST_STATUS_NONE)
     {
         BotStarterChoice choice;
         std::string skipped;
-        if (AvoidThreatenedStarter(bot, step.QuestId, step.NpcId, choice, skipped))
+        if (AvoidThreatenedStarter(bot, acceptQuest, step.NpcId, choice, skipped))
         {
             x = choice.Spawn.X;
             y = choice.Spawn.Y;
