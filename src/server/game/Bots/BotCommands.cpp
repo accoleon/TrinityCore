@@ -3086,33 +3086,96 @@ public:
             return false;
         }
         uint32 const wanted = std::max<uint32>(count.value_or(1), 1);
-        ItemPosCountVec dest;
-        uint32 noSpace = 0;
-        InventoryResult const result = bot->CanStoreNewItem(NULL_BAG, NULL_SLOT, dest, itemId, wanted, &noSpace);
-        if (result != EQUIP_ERR_OK)
-            noSpace = wanted;
-        uint32 const stored = wanted - noSpace;
-        if (stored == 0 || dest.empty())
+        auto destroyWorn = [bot](uint8 slot)
         {
-            handler->PSendSysMessage("Bot '%s' has no room for item %u.", normalized.c_str(), itemId);
-            handler->SetSentErrorMessage(true);
-            return false;
-        }
-        Item* item = bot->StoreNewItem(dest, itemId, true, {}, GuidSet(), itemContext, bonusListIDs.empty() ? nullptr : &bonusListIDs);
-        if (!item)
+            if (bot->GetItemByPos(INVENTORY_SLOT_BAG_0, slot))
+                bot->DestroyItem(INVENTORY_SLOT_BAG_0, slot, true);
+        };
+
+        // With an equip slot, a copy of the item already in the bags (an earlier give whose equip was refused) is
+        // equipped instead of a new one.
+        Item* item = equipSlot ? bot->GetItemByEntry(itemId, ItemSearchLocation::Inventory) : nullptr;
+        if (item)
+            handler->PSendSysMessage("Bot '%s' carries item %u (item level %u) in its bags already.", normalized.c_str(), itemId, item->GetItemLevel(bot));
+        else
         {
-            handler->SendSysMessage("StoreNewItem failed.");
-            handler->SetSentErrorMessage(true);
-            return false;
+            ItemPosCountVec dest;
+            uint32 noSpace = 0;
+            InventoryResult const result = bot->CanStoreNewItem(NULL_BAG, NULL_SLOT, dest, itemId, wanted, &noSpace);
+            if (result != EQUIP_ERR_OK)
+                noSpace = wanted;
+            uint32 const stored = wanted - noSpace;
+            if (stored == 0 || dest.empty())
+            {
+                if (!equipSlot)
+                {
+                    handler->PSendSysMessage("Bot '%s' has no room for item %u.", normalized.c_str(), itemId);
+                    handler->SetSentErrorMessage(true);
+                    return false;
+                }
+
+                // Full bags: the worn piece goes and the new one is created straight into the slot.
+                destroyWorn(*equipSlot);
+                uint16 equipDest = 0;
+                if (InventoryResult const canEquip = bot->CanEquipNewItem(*equipSlot, equipDest, itemId, false); canEquip != EQUIP_ERR_OK)
+                {
+                    handler->PSendSysMessage("Bot '%s' has no room for item %u and cannot equip it in slot %u: inventory result %u.",
+                        normalized.c_str(), itemId, uint32(*equipSlot), uint32(canEquip));
+                    handler->SetSentErrorMessage(true);
+                    return false;
+                }
+                item = bot->EquipNewItem(equipDest, itemId, itemContext, true);
+                if (!item)
+                {
+                    handler->SendSysMessage("EquipNewItem failed.");
+                    handler->SetSentErrorMessage(true);
+                    return false;
+                }
+                if (!bonusListIDs.empty())
+                {
+                    bot->_ApplyItemMods(item, *equipSlot, false);
+                    item->SetBonuses(bonusListIDs);
+                    bot->_ApplyItemMods(item, *equipSlot, true);
+                }
+                BotEvent("Items", "gear", "equipped").Bot(bot).By("gm").UInt("item", itemId).UInt("slot", *equipSlot)
+                    .UInt("ilvl", item->GetItemLevel(bot)).Str("via", "equip_new").Emit();
+                handler->PSendSysMessage("Equipped item %u (item level %u) in slot %u of '%s'.", itemId, item->GetItemLevel(bot),
+                    uint32(*equipSlot), normalized.c_str());
+                return true;
+            }
+            item = bot->StoreNewItem(dest, itemId, true, {}, GuidSet(), itemContext, bonusListIDs.empty() ? nullptr : &bonusListIDs);
+            if (!item)
+            {
+                handler->SendSysMessage("StoreNewItem failed.");
+                handler->SetSentErrorMessage(true);
+                return false;
+            }
+            bot->SendNewItem(item, stored, true, false);
+            BotEvent("Items", "bags", "given").Bot(bot).By("gm").UInt("item", itemId).UInt("n", stored).Emit();
+            handler->PSendSysMessage("Gave %u x item %u (item level %u) to '%s'.", stored, itemId, item->GetItemLevel(bot), normalized.c_str());
         }
-        bot->SendNewItem(item, stored, true, false);
-        BotEvent("Items", "bags", "given").Bot(bot).By("gm").UInt("item", itemId).UInt("n", stored).Emit();
-        handler->PSendSysMessage("Gave %u x item %u (item level %u) to '%s'.", stored, itemId, item->GetItemLevel(bot), normalized.c_str());
         if (!equipSlot)
             return true;
 
+        uint16 equipDest = 0;
+        InventoryResult canEquip = bot->CanEquipItem(*equipSlot, equipDest, item, true);
+        // A unique-equipped ring or trinket worn in the paired slot (the same item) gives way to the staged pair.
+        if (canEquip == EQUIP_ERR_ITEM_UNIQUE_EQUIPPABLE && *equipSlot >= EQUIPMENT_SLOT_FINGER1 && *equipSlot <= EQUIPMENT_SLOT_TRINKET2)
+        {
+            destroyWorn(uint8(*equipSlot ^ 1));
+            canEquip = bot->CanEquipItem(*equipSlot, equipDest, item, true);
+        }
+        if (canEquip != EQUIP_ERR_OK)
+        {
+            handler->PSendSysMessage("Bot '%s' cannot equip item %u in slot %u: inventory result %u.", normalized.c_str(), itemId,
+                uint32(*equipSlot), uint32(canEquip));
+            handler->SetSentErrorMessage(true);
+            return false;
+        }
+
         uint16 const equipPos = uint16((INVENTORY_SLOT_BAG_0 << 8) | *equipSlot);
-        ObjectGuid const oldGuid = bot->GetItemByPos(INVENTORY_SLOT_BAG_0, *equipSlot) ? bot->GetItemByPos(INVENTORY_SLOT_BAG_0, *equipSlot)->GetGUID() : ObjectGuid::Empty;
+        Item* const before = bot->GetItemByPos(INVENTORY_SLOT_BAG_0, *equipSlot);
+        ObjectGuid const oldGuid = before ? before->GetGUID() : ObjectGuid::Empty;
         bot->SwapItem(item->GetPos(), equipPos);
         Item* const worn = bot->GetItemByPos(INVENTORY_SLOT_BAG_0, *equipSlot);
         if (!worn || worn->GetGUID() != item->GetGUID())

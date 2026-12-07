@@ -1,0 +1,245 @@
+{
+ "source": "report fights (kill=true, difficulty 1, gameZone 3004), deduplicated by encounter + start rounded to 10 s",
+ "encounters": {
+  "3470": {
+   "name": "Nek'zali the Soulcoiler",
+   "kill_duration_s": {
+    "median": 153.4,
+    "p25": 128.2,
+    "p75": 204.0,
+    "n": 155
+   },
+   "wipes_before_kill": {
+    "median": 0,
+    "p25": 0.0,
+    "p75": 0.0,
+    "n": 129
+   },
+   "share_killed_first_pull": 1.0
+  },
+  "3445": {
+   "name": "Entombed Sentinels",
+   "kill_duration_s": {
+    "median": 217.2,
+    "p25": 147.6,
+    "p75": 252.9,
+    "n": 131
+   },
+   "wipes_before_kill": {
+    "median": 0,
+    "p25": 0.0,
+    "p75": 0.0,
+    "n": 113
+   },
+   "share_killed_first_pull": 0.93
+  },
+  "3497": {
+   "name": "The Lost Explorers",
+   "kill_duration_s": {
+    "median": 153.8,
+    "p25": 121.4,
+    "p75": 188.5,
+    "n": 101
+   },
+   "wipes_before_kill": {
+    "median": 0,
+    "p25": 0.0,
+    "p75": 0.0,
+    "n": 81
+   },
+   "share_killed_first_pull": 0.99
+  },
+  "3455": {
+   "name": "Vashnik the Malignant",
+   "kill_duration_s": {
+    "median": 176.8,
+    "p25": 142.7,
+    "p75": 207.5,
+    "n": 123
+   },
+   "wipes_before_kill": {
+    "median": 0.0,
+    "p25": 0.0,
+    "p75": 0.0,
+    "n": 120
+   },
+   "share_killed_first_pull": 0.95
+  },
+  "3420": {
+   "name": "Sszorak",
+   "kill_duration_s": {
+    "median": 259.0,
+    "p25": 197.2,
+    "p75": 306.3,
+    "n": 99
+   },
+   "wipes_before_kill": {
+    "median": 0.0,
+    "p25": 0.0,
+    "p75": 0.0,
+    "n": 96
+   },
+   "share_killed_first_pull": 0.86
+  },
+  "3421": {
+   "name": "The Twin Fangs",
+   "kill_duration_s": {
+    "median": 206.8,
+    "p25": 149.9,
+    "p75": 271.1,
+    "n": 155
+   },
+   "wipes_before_kill": {
+    "median": 0.0,
+    "p25": 0.0,
+    "p75": 0.0,
+    "n": 150
+   },
+   "share_killed_first_pull": 0.87
+  },
+  "3429": {
+   "name": "The Coiled Altar",
+   "kill_duration_s": {
+    "median": 235.1,
+    "p25": 208.9,
+    "p75": 264.5,
+    "n": 121
+   },
+   "wipes_before_kill": {
+    "median": 0.0,
+    "p25": 0.0,
+    "p75": 0.0,
+    "n": 98
+   },
+   "share_killed_first_pull": 0.96
+  },
+  "3492": {
+   "name": "Ula'tek",
+   "kill_duration_s": {
+    "median": 389.1,
+    "p25": 366.0,
+    "p75": 413.8,
+    "n": 129
+   },
+   "wipes_before_kill": {
+    "median": 0,
+    "p25": 0.0,
+    "p75": 0.0,
+    "n": 117
+   },
+   "share_killed_first_pull": 0.85
+  }
+ },
+ "wings": {
+  "3316": {
+   "name": "The Soulcoilers",
+   "bosses": [
+    "Nek'zali the Soulcoiler",
+    "The Twin Fangs"
+   ],
+   "clear_min_first_fight_to_last_kill": {
+    "median": 12.0,
+    "p25": 9.9,
+    "p75": 16.3,
+    "n": 125
+   },
+   "clear_min_first_boss_pull_to_last_kill": {
+    "median": 10.4,
+    "p25": 8.2,
+    "p75": 13.0,
+    "n": 125
+   },
+   "trash_fights_logged_per_clear": {
+    "median": 5,
+    "p25": 4.0,
+    "p75": 5.0,
+    "n": 125
+   }
+  },
+  "3317": {
+   "name": "The Essence of Venom",
+   "bosses": [
+    "Entombed Sentinels",
+    "Vashnik the Malignant"
+   ],
+   "clear_min_first_fight_to_last_kill": {
+    "median": 15.8,
+    "p25": 12.0,
+    "p75": 22.9,
+    "n": 95
+   },
+   "clear_min_first_boss_pull_to_last_kill": {
+    "median": 11.7,
+    "p25": 9.6,
+    "p75": 13.3,
+    "n": 95
+   },
+   "trash_fights_logged_per_clear": {
+    "median": 4,
+    "p25": 3.0,
+    "p75": 6.0,
+    "n": 95
+   }
+  },
+  "3318": {
+   "name": "The Serpent Warren",
+   "bosses": [
+    "The Lost Explorers",
+    "Sszorak"
+   ],
+   "clear_min_first_fight_to_last_kill": {
+    "median": 20.1,
+    "p25": 16.2,
+    "p75": 25.2,
+    "n": 79
+   },
+   "clear_min_first_boss_pull_to_last_kill": {
+    "median": 14.1,
+    "p25": 10.7,
+    "p75": 16.8,
+    "n": 79
+   },
+   "trash_fights_logged_per_clear": {
+    "median": 4,
+    "p25": 3.0,
+    "p75": 6.0,
+    "n": 79
+   }
+  },
+  "3319": {
+   "name": "The Tomb of Ula'tek",
+   "bosses": [
+    "The Coiled Altar",
+    "Ula'tek"
+   ],
+   "clear_min_first_fight_to_last_kill": {
+    "median": 17.0,
+    "p25": 14.6,
+    "p75": 22.1,
+    "n": 104
+   },
+   "clear_min_first_boss_pull_to_last_kill": {
+    "median": 13.5,
+    "p25": 12.2,
+    "p75": 15.3,
+    "n": 104
+   },
+   "trash_fights_logged_per_clear": {
+    "median": 2.0,
+    "p25": 1.0,
+    "p75": 2.0,
+    "n": 104
+   }
+  }
+ },
+ "meta": {
+  "reports_fetched": 300,
+  "reports_with_lfr_fights_on_map_3004": 300,
+  "lfr_sessions": 347,
+  "session_rule": "consecutive difficulty-1 fights on map 3004 in one report; a session ends at a fight of another difficulty or a gap > 30 min (fight start - previous fight end); trash difficulty taken from the next boss fight",
+  "report_dates_utc": [
+   "2026-10-08T08:13",
+   "2026-12-07T14:07"
+  ]
+ }
+}

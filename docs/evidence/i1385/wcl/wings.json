@@ -1,0 +1,256 @@
+{
+ "meta": {
+  "reports_fetched": 300,
+  "reports_with_lfr_fights_on_map_3004": 300,
+  "lfr_sessions": 347,
+  "session_rule": "consecutive difficulty-1 fights on map 3004 in one report; a session ends at a fight of another difficulty or a gap > 30 min (fight start - previous fight end); trash difficulty taken from the next boss fight",
+  "report_dates_utc": [
+   "2026-10-08T08:13",
+   "2026-12-07T14:07"
+  ]
+ },
+ "wings": [
+  {
+   "lfg_dungeon": 3316,
+   "wing": "The Soulcoilers",
+   "first": "Nek'zali the Soulcoiler",
+   "second": "The Twin Fangs",
+   "first_then_second_adjacent": 126,
+   "second_then_first_adjacent": 2,
+   "first_followed_by_any": 128,
+   "sessions_with_both_kills": 129,
+   "sessions_first_before_second": 125,
+   "within_wing_gap_min_median": 4.1
+  },
+  {
+   "lfg_dungeon": 3317,
+   "wing": "The Essence of Venom",
+   "first": "Entombed Sentinels",
+   "second": "Vashnik the Malignant",
+   "first_then_second_adjacent": 100,
+   "second_then_first_adjacent": 0,
+   "first_followed_by_any": 105,
+   "sessions_with_both_kills": 100,
+   "sessions_first_before_second": 98,
+   "within_wing_gap_min_median": 4.8
+  },
+  {
+   "lfg_dungeon": 3318,
+   "wing": "The Serpent Warren",
+   "first": "The Lost Explorers",
+   "second": "Sszorak",
+   "first_then_second_adjacent": 82,
+   "second_then_first_adjacent": 0,
+   "first_followed_by_any": 83,
+   "sessions_with_both_kills": 82,
+   "sessions_first_before_second": 79,
+   "within_wing_gap_min_median": 6.0
+  },
+  {
+   "lfg_dungeon": 3319,
+   "wing": "The Tomb of Ula'tek",
+   "first": "The Coiled Altar",
+   "second": "Ula'tek",
+   "first_then_second_adjacent": 107,
+   "second_then_first_adjacent": 0,
+   "first_followed_by_any": 109,
+   "sessions_with_both_kills": 106,
+   "sessions_first_before_second": 105,
+   "within_wing_gap_min_median": 2.8
+  }
+ ],
+ "kill_followed_by": {
+  "Nek": {
+   "n": 128,
+   "next": {
+    "Twin": 126,
+    "Lost": 1,
+    "Ent": 1
+   },
+   "gap_min_median": {
+    "Twin": 4.1,
+    "Lost": 27.7,
+    "Ent": 23.3
+   }
+  },
+  "Twin": {
+   "n": 93,
+   "next": {
+    "Ent": 42,
+    "Lost": 21,
+    "Altar": 16,
+    "Vash": 5,
+    "Ula": 4,
+    "Ssz": 3,
+    "Nek": 2
+   },
+   "gap_min_median": {
+    "Lost": 6.8,
+    "Ent": 7.7,
+    "Ssz": 10.1,
+    "Altar": 6.4,
+    "Nek": 9.6,
+    "Vash": 6.2,
+    "Ula": 5.1
+   }
+  },
+  "Ent": {
+   "n": 105,
+   "next": {
+    "Vash": 100,
+    "Altar": 2,
+    "Ula": 1,
+    "Ent": 1,
+    "Nek": 1
+   },
+   "gap_min_median": {
+    "Vash": 4.8,
+    "Ula": 1.3,
+    "Ent": 14.1,
+    "Nek": 3.4,
+    "Altar": 16.7
+   }
+  },
+  "Vash": {
+   "n": 64,
+   "next": {
+    "Nek": 24,
+    "Lost": 17,
+    "Altar": 14,
+    "Ssz": 4,
+    "Twin": 3,
+    "Ula": 2
+   },
+   "gap_min_median": {
+    "Lost": 7.7,
+    "Twin": 4.0,
+    "Nek": 5.0,
+    "Altar": 7.7,
+    "Ula": 11.8,
+    "Ssz": 3.9
+   }
+  },
+  "Lost": {
+   "n": 83,
+   "next": {
+    "Ssz": 82,
+    "Altar": 1
+   },
+   "gap_min_median": {
+    "Ssz": 6.0,
+    "Altar": 22.1
+   }
+  },
+  "Ssz": {
+   "n": 50,
+   "next": {
+    "Altar": 16,
+    "Ent": 13,
+    "Nek": 11,
+    "Twin": 4,
+    "Ula": 3,
+    "Vash": 3
+   },
+   "gap_min_median": {
+    "Ent": 5.4,
+    "Altar": 5.4,
+    "Twin": 8.2,
+    "Ula": 12.5,
+    "Nek": 3.4,
+    "Vash": 3.9
+   }
+  },
+  "Altar": {
+   "n": 109,
+   "next": {
+    "Ula": 107,
+    "Twin": 1,
+    "Altar": 1
+   },
+   "gap_min_median": {
+    "Ula": 2.8,
+    "Twin": 22.9,
+    "Altar": 30.3
+   }
+  },
+  "Ula": {
+   "n": 48,
+   "next": {
+    "Ent": 15,
+    "Lost": 14,
+    "Nek": 10,
+    "Vash": 4,
+    "Ssz": 3,
+    "Twin": 2
+   },
+   "gap_min_median": {
+    "Nek": 5.2,
+    "Lost": 7.2,
+    "Ent": 7.6,
+    "Vash": 8.6,
+    "Twin": 20.0,
+    "Ssz": 7.2
+   }
+  }
+ },
+ "first_kill_of_session": {
+  "Ent": 59,
+  "Nek": 108,
+  "Vash": 13,
+  "Twin": 20,
+  "Altar": 72,
+  "Lost": 48,
+  "Ssz": 8,
+  "Ula": 12
+ },
+ "last_kill_of_session": {
+  "Vash": 61,
+  "Lost": 18,
+  "Ssz": 50,
+  "Twin": 63,
+  "Ent": 26,
+  "Ula": 81,
+  "Nek": 28,
+  "Altar": 13
+ },
+ "adjacent_kill_pairs": {
+  "Nek->Twin": 126,
+  "Altar->Ula": 107,
+  "Ent->Vash": 100,
+  "Lost->Ssz": 82,
+  "Twin->Ent": 42,
+  "Vash->Nek": 24,
+  "Twin->Lost": 21,
+  "Vash->Lost": 17,
+  "Twin->Altar": 16,
+  "Ssz->Altar": 16,
+  "Ula->Ent": 15,
+  "Vash->Altar": 14,
+  "Ula->Lost": 14,
+  "Ssz->Ent": 13,
+  "Ssz->Nek": 11,
+  "Ula->Nek": 10,
+  "Twin->Vash": 5,
+  "Ssz->Twin": 4,
+  "Ula->Vash": 4,
+  "Twin->Ula": 4,
+  "Vash->Ssz": 4,
+  "Vash->Twin": 3,
+  "Twin->Ssz": 3,
+  "Ssz->Ula": 3,
+  "Ula->Ssz": 3,
+  "Ssz->Vash": 3,
+  "Twin->Nek": 2,
+  "Vash->Ula": 2,
+  "Ula->Twin": 2,
+  "Ent->Altar": 2,
+  "Altar->Twin": 1,
+  "Lost->Altar": 1,
+  "Ent->Ula": 1,
+  "Altar->Altar": 1,
+  "Ent->Ent": 1,
+  "Nek->Lost": 1,
+  "Ent->Nek": 1,
+  "Nek->Ent": 1
+ }
+}
