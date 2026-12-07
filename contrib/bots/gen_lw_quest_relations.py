@@ -280,6 +280,7 @@ def main():
     counts = defaultdict(lambda: defaultdict(int))
     add_rel = defaultdict(list)
     npcflag_fix = set()
+    seen = defaultdict(set)
     starter_quests_before = {q for t in ("creature_queststarter", "gameobject_queststarter") for (_, q) in our_rel[t]}
     for t, kind, role in REL_TABLES:
         for r in lw_rel[t]:
@@ -289,8 +290,9 @@ def main():
             tpl_ok = (i in ctpl) if kind == "c" else (i in gtpl)
             if not tpl_ok:
                 continue  # a template our DB does not have is out of scope
-            if (i, q) in our_rel[t]:
-                continue
+            if (i, q) in our_rel[t] or (i, q) in seen[t]:
+                continue  # ours already, or a LoreWalker duplicate row
+            seen[t].add((i, q))
             reason = quest_skip(q)
             if reason is None and kind == "c" and not ctpl[i] & NPC_QUESTGIVER and not lw_ctpl.get(i, 0) & NPC_QUESTGIVER:
                 reason = "creature is not UNIT_NPC_FLAG_QUESTGIVER in either DB"

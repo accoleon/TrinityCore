@@ -1,0 +1,8 @@
+db world "SELECT COUNT(*) FROM creature_queststarter WHERE (id, quest) IN ((185615, 65689), (192091, 65688))" == 2
+db world "SELECT COUNT(*) FROM creature WHERE id = 185615" == 1
+db world "SELECT COUNT(*) FROM creature WHERE guid BETWEEN 99480000 AND 99499999" == 3241
+db world "SELECT COUNT(*) FROM gameobject WHERE guid BETWEEN 99500000 AND 99504999" == 342
+db world "SELECT COUNT(*) FROM creature_addon WHERE guid BETWEEN 99480000 AND 99499999" == 140
+db world "SELECT COUNT(*) FROM updates WHERE name IN ('2026_12_07_06_world_lw_quest_relations.sql', '2026_12_07_07_world_lw_quest_giver_spawns.sql')" == 2
+log Bots.log "Guide\.quest\.turned_in.*65688" >= 1
+log Bots.log "Guide\.quest\.accepted.*65689" >= 1
