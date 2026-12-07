@@ -80,8 +80,8 @@ class spell_azure_span_ley_scepter : public AuraScript
 enum StraightToTheTop
 {
     QUEST_STRAIGHT_TO_THE_TOP           = 65852,
+    QUEST_OBJECTIVE_STEPPING_STONE      = 427066,
     QUEST_OBJECTIVE_APEX_REACHED        = 427067,
-    ITEM_ARCANE_STEPPING_STONE          = 191979,
     POINT_ARCHIVES_APEX                 = 1
 };
 
@@ -89,7 +89,8 @@ enum StraightToTheTop
 Position const ArchivesApexLanding = { -5369.5f, 1133.35f, 942.4f };
 
 // 376719 - Arcane Field
-// The arcane focus point carries a player holding the Arcane Stepping Stone, whose apex objective is open, up through
+// The arcane focus point carries a player who has the Arcane Stepping Stone (a quest-bound item: the objective, not the
+// bags, holds it) and whose apex objective is open up through
 // the arcane energy to the top of the Azure Archives; the landing enters the apex areatrigger, which gives the credit.
 struct go_azure_span_arcane_field : public GameObjectAI
 {
@@ -109,7 +110,7 @@ struct go_azure_span_arcane_field : public GameObjectAI
         for (Player* player : players)
         {
             if (player->GetQuestStatus(QUEST_STRAIGHT_TO_THE_TOP) != QUEST_STATUS_INCOMPLETE
-                || !player->HasItemCount(ITEM_ARCANE_STEPPING_STONE)
+                || !player->IsQuestObjectiveComplete(QUEST_STRAIGHT_TO_THE_TOP, QUEST_OBJECTIVE_STEPPING_STONE)
                 || player->IsQuestObjectiveComplete(QUEST_STRAIGHT_TO_THE_TOP, QUEST_OBJECTIVE_APEX_REACHED)
                 || !player->IsQuestObjectiveCompletable(QUEST_STRAIGHT_TO_THE_TOP, QUEST_OBJECTIVE_APEX_REACHED)
                 || player->GetVehicle()

@@ -664,8 +664,9 @@ public:
     /// NearestFloorAt the step's named target spawn (FindTargetSnap, \a ruleOut `any-target`), else the bot
     /// (`any-bot`). False when no floor is found.
     bool ResolveDungeonFloor(Player* bot, BotGuideStep const& step, float& z, char const** ruleOut) const;
-    /// The spawn of the step's named target within Bot.Questing.TargetSnapYd of its point.
-    bool FindTargetSnap(uint32 mapId, BotGuideStep const& step, float& x, float& y, float& z) const;
+    /// The spawn of the step's named target within Bot.Questing.TargetSnapYd of its point; \a floorOnly widens the
+    /// search to TARGET_FLOOR_YD, for a caller that takes only the spawn's floor.
+    bool FindTargetSnap(uint32 mapId, BotGuideStep const& step, float& x, float& y, float& z, bool floorOnly = false) const;
     /// Of several floors at (x, y) in the step's UiMap, the one the navmesh walks the bot to.
     /// Chosen by the walk from the ground under the bot over the floors with a navmesh polygon; \a how is the
     /// rule taken (`walk`, `walk-offmesh`, `fallback-target`, `fallback-ground`, `fallback-bot`).
@@ -945,6 +946,7 @@ private:
     struct SnapResult { bool Found = false; float X = 0.0f, Y = 0.0f, Z = 0.0f; };
     mutable std::mutex _snapMutex;
     mutable std::unordered_map<BotGuideStep const*, SnapResult> _snapCache;
+    mutable std::unordered_map<BotGuideStep const*, SnapResult> _floorTargetCache;
     struct FloorChoice { float Z = 0.0f, FromX = 0.0f, FromY = 0.0f, FromZ = 0.0f; uint32 AtMs = 0; char const* How = "walk"; };
     mutable std::mutex _floorMutex;
     mutable std::map<std::pair<ObjectGuid, BotGuideStep const*>, FloorChoice> _floorCache;   // bot-state: teardown BotGuideMgr::StopBot

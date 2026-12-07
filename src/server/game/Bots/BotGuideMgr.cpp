@@ -2603,11 +2603,15 @@ namespace
 }
 
 /// Rule 2: the spawn of the step's named target nearest the point within Bot.Questing.TargetSnapYd.
-bool BotGuideMgr::FindTargetSnap(uint32 mapId, BotGuideStep const& step, float& x, float& y, float& z) const
+bool BotGuideMgr::FindTargetSnap(uint32 mapId, BotGuideStep const& step, float& x, float& y, float& z, bool floorOnly) const
 {
-    float const range = sConfigMgr->GetFloatDefault("Bot.Questing.TargetSnapYd", 15.0f);
-    if (range <= 0.0f || !step.HasWorldCoordinate)
+    // A floor choice reads only the spawn's z, so a target standing farther from the guide point on the same floor
+    // of a tower still names that floor.
+    constexpr float TARGET_FLOOR_YD = 40.0f;
+    float const snapRange = sConfigMgr->GetFloatDefault("Bot.Questing.TargetSnapYd", 15.0f);
+    if (snapRange <= 0.0f || !step.HasWorldCoordinate)
         return false;
+    float const range = floorOnly ? std::max(snapRange, TARGET_FLOOR_YD) : snapRange;
 
     std::vector<uint32> creatures;
     std::vector<uint32> objects;
@@ -2651,7 +2655,7 @@ bool BotGuideMgr::FindTargetSnap(uint32 mapId, BotGuideStep const& step, float& 
         return false;
 
     std::lock_guard<std::mutex> lock(_snapMutex);
-    auto const [it, inserted] = _snapCache.try_emplace(&step);
+    auto const [it, inserted] = (floorOnly ? _floorTargetCache : _snapCache).try_emplace(&step);
     if (inserted)
     {
         SnapResult& r = it->second;
@@ -2685,7 +2689,7 @@ bool BotGuideMgr::FindTargetSnap(uint32 mapId, BotGuideStep const& step, float& 
 }
 
 /// An `objective` step's floor is the floor of the creature or gameobject its quest objective names, when that
-/// target spawns within Bot.Questing.TargetSnapYd of the point and one of \a floors lies within OBJECTIVE_FLOOR_YD of
+/// target spawns within FindTargetSnap's floor range of the point and one of \a floors lies within OBJECTIVE_FLOOR_YD of
 /// the spawn's z. The point stays the step's: only the floor is taken. A war room over the terrain (Stormwind Keep, area
 /// 6292 over area 1519) is the case: the navmesh walks the bot to the terrain 2 yd under the room's floor, a floor whose
 /// area phases out the objective's trigger, while the objective's creature stands on the room's floor.
@@ -2711,7 +2715,7 @@ bool BotGuideMgr::PreferTargetFloor(Player* bot, BotGuideStep const& step, std::
             return false;
     }
     float tx, ty, tz;
-    if (!FindTargetSnap(bot->GetMapId(), step, tx, ty, tz))
+    if (!FindTargetSnap(bot->GetMapId(), step, tx, ty, tz, /*floorOnly*/ true))
         return false;
     float const floor = NearestFloor(floors, tz);
     if (std::fabs(floor - tz) > OBJECTIVE_FLOOR_YD)
