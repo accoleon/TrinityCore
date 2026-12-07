@@ -100,7 +100,31 @@ namespace
         "  target_guid INTEGER, target_entry INTEGER, activity TEXT," BOT_TOTALS_COLS ", path_result INTEGER, path_left_yd REAL);"
         "CREATE INDEX IF NOT EXISTS segment_guid ON segment (guid, opened_ms);"
         "CREATE INDEX IF NOT EXISTS segment_trip ON segment (trip_id);"
-        "CREATE INDEX IF NOT EXISTS segment_attempt ON segment (attempt_id);";
+        "CREATE INDEX IF NOT EXISTS segment_attempt ON segment (attempt_id);"
+        // One boss encounter pull (BotEncounterReport), its rows written once at the encounter's end. Amounts are
+        // 64-bit integers, *_ms UTC epoch ms, guid the player's guid counter.
+        "CREATE TABLE IF NOT EXISTS encounter ("
+        "  id INTEGER PRIMARY KEY, run_id INTEGER NOT NULL, map INTEGER NOT NULL, instance_id INTEGER NOT NULL,"
+        "  difficulty INTEGER NOT NULL, encounter_id INTEGER NOT NULL, name TEXT NOT NULL, lfg_dungeon INTEGER NOT NULL,"
+        "  group_size INTEGER NOT NULL, opened_ms INTEGER NOT NULL, ended_ms INTEGER NOT NULL, result TEXT NOT NULL);"
+        "CREATE TABLE IF NOT EXISTS encounter_player ("
+        "  encounter INTEGER NOT NULL, guid INTEGER NOT NULL, name TEXT NOT NULL, class INTEGER, spec INTEGER, role TEXT,"
+        "  is_bot INTEGER NOT NULL, strategy TEXT NOT NULL, item_level REAL, present_ms INTEGER NOT NULL,"
+        "  active_ms INTEGER NOT NULL, deaths INTEGER NOT NULL, PRIMARY KEY (encounter, guid));"
+        "CREATE TABLE IF NOT EXISTS encounter_spell ("
+        "  encounter INTEGER NOT NULL, guid INTEGER NOT NULL, source_entry INTEGER NOT NULL, spell INTEGER NOT NULL,"
+        "  kind TEXT NOT NULL, amount INTEGER NOT NULL, overkill INTEGER NOT NULL, absorbed INTEGER NOT NULL,"
+        "  overheal INTEGER NOT NULL, hits INTEGER NOT NULL, crits INTEGER NOT NULL, max_hit INTEGER NOT NULL,"
+        "  UNIQUE (encounter, guid, source_entry, spell, kind));"
+        "CREATE TABLE IF NOT EXISTS encounter_target ("
+        "  encounter INTEGER NOT NULL, target_guid INTEGER NOT NULL, entry INTEGER NOT NULL, name TEXT NOT NULL,"
+        "  max_health INTEGER NOT NULL, health_start INTEGER NOT NULL, health_end INTEGER NOT NULL,"
+        "  damage_all INTEGER NOT NULL, damage_players INTEGER NOT NULL, healed INTEGER NOT NULL, killed INTEGER NOT NULL);"
+        "CREATE INDEX IF NOT EXISTS encounter_target_enc ON encounter_target (encounter);"
+        "CREATE TABLE IF NOT EXISTS encounter_death ("
+        "  encounter INTEGER NOT NULL, guid INTEGER NOT NULL, t_ms INTEGER NOT NULL, spell INTEGER NOT NULL,"
+        "  killer_entry INTEGER NOT NULL, killer_name TEXT NOT NULL);"
+        "CREATE INDEX IF NOT EXISTS encounter_death_enc ON encounter_death (encounter);";
 
     bool Exec(sqlite3* db, char const* sql)
     {
@@ -323,7 +347,7 @@ bool BotEventLog::Open(std::string const& path, int32 maxAgeDays, int32 keepFile
     }
 
     for (auto const& [table, counter] : { std::pair<char const*, std::atomic<uint64>*>{ "attempt", &_lastAttempt },
-            { "trip", &_lastTrip }, { "hop", &_lastHop }, { "segment", &_lastSegment } })
+            { "trip", &_lastTrip }, { "hop", &_lastHop }, { "segment", &_lastSegment }, { "encounter", &_lastEncounter } })
     {
         sqlite3_stmt* max = nullptr;
         uint64 last = 0;

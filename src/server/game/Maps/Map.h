@@ -225,6 +225,8 @@ struct MapStoredObjectsUnorderedMap
 extern template struct TypeListContainer<MapStoredObjectsUnorderedMap, Creature, GameObject, DynamicObject, Pet, Corpse, AreaTrigger, SceneObject, Conversation>;
 typedef TypeListContainer<MapStoredObjectsUnorderedMap, Creature, GameObject, DynamicObject, Pet, Corpse, AreaTrigger, SceneObject, Conversation> MapStoredObjectTypesContainer;
 
+struct BotEncounterBook;
+
 class TC_GAME_API Map : public GridRefManager<NGridType>
 {
     friend class MapReference;
@@ -609,7 +611,13 @@ class TC_GAME_API Map : public GridRefManager<NGridType>
 
         virtual std::string GetDebugInfo() const;
 
+        /// The boss encounter open in this map (BotEncounterReport), nullptr when none: the one read every
+        /// damage, heal, absorb and cast hook makes first. Set and cleared on this map's own update thread.
+        BotEncounterBook* GetEncounterBook() const { return _encounterBook; }
+        void SetEncounterBook(BotEncounterBook* book) { _encounterBook = book; }
+
     private:
+        BotEncounterBook* _encounterBook = nullptr;
 
         void SetTimer(uint32 t) { i_gridExpiry = t < MIN_GRID_DELAY ? MIN_GRID_DELAY : t; }
 

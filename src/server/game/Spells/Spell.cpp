@@ -16,6 +16,7 @@
  */
 
 #include "BotEventLog.h"
+#include "BotEncounterReport.h"
 #include "BotDungeonMgr.h"
 #include "Spell.h"
 #include "AzeriteEmpoweredItem.h"
@@ -4053,6 +4054,11 @@ void Spell::_cast(bool skipCheck)
         m_scriptResult.SetResult(SPELL_CAST_OK);
 
     CallScriptAfterCastHandlers();
+
+    // a successful cast of a player or its pet/guardian, for the open boss encounter's report
+    if (Unit* unitCaster = m_caster->ToUnit(); unitCaster && !IsTriggered())
+        if (Map* map = unitCaster->FindMap(); map && map->GetEncounterBook() && unitCaster->IsControlledByPlayer())
+            BotEncounterReport::OnCast(map->GetEncounterBook(), unitCaster, this);
 
     if (std::vector<int32> const* spell_triggered = sSpellMgr->GetSpellLinked(SPELL_LINK_CAST, m_spellInfo->Id))
     {

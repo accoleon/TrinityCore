@@ -16,6 +16,7 @@
  */
 
 #include "InstanceScript.h"
+#include "BotEncounterReport.h"
 #include "WeeklyRewards.h"
 #include "AreaBoundary.h"
 #include "Creature.h"
@@ -447,6 +448,7 @@ bool InstanceScript::SetBossState(uint32 id, EncounterState state)
                     {
                         player->AtStartOfEncounter(EncounterType::DungeonEncounter);
                     });
+                    BotEncounterReport::Open(this, instance, id, clientEncounter);
                     break;
                 }
                 case FAIL:
@@ -454,6 +456,7 @@ bool InstanceScript::SetBossState(uint32 id, EncounterState state)
                     ResetCombatResurrections();
                     SendEncounterEnd();
                     sendClientEncounterEnd(false);
+                    BotEncounterReport::Close(instance, id, "wipe");
 
                     instance->DoOnPlayers([](Player* player)
                     {
@@ -466,6 +469,7 @@ bool InstanceScript::SetBossState(uint32 id, EncounterState state)
                     ResetCombatResurrections();
                     SendEncounterEnd();
                     sendClientEncounterEnd(true);
+                    BotEncounterReport::Close(instance, id, "kill");
                     dungeonEncounter = bossInfo->GetDungeonEncounterForDifficulty(instance->GetDifficultyID());
                     if (dungeonEncounter)
                     {
@@ -489,6 +493,10 @@ bool InstanceScript::SetBossState(uint32 id, EncounterState state)
                     });
                     break;
                 }
+                case NOT_STARTED:
+                    // a boss script that resets to NOT_STARTED instead of FAIL ends the pull as a wipe too
+                    BotEncounterReport::Close(instance, id, "wipe");
+                    break;
                 default:
                     break;
             }
