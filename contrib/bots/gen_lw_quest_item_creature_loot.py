@@ -21,7 +21,8 @@ StartItem, a create-item spell something casts (SmartAI, spellclick, spell_scrip
 an item id named in a C++ script.
 
 Skipped, with the reason in the report: the item has a source in our DB; LoreWalker has no creature loot row of
-the item (its gameobject loot entries are named); no LoreWalker creature uses the loot id; the creature is not
+the item (its gameobject loot entries are named); the item has no ItemSparse row (DB2 or hotfix), so the
+core would skip the row; no LoreWalker creature uses the loot id; the creature is not
 in our creature_template; no creature_template_difficulty row of ours resolves for a difficulty the creature
 uses.
 
@@ -166,6 +167,12 @@ def main():
         obj[r["item"]] = (min(e, int(r["exp"])) if int(r["exp"]) >= 0 else e, qs + [r["quest"]])
     sources = item_sources(a.stack, tree, list(obj))
     cand = sorted((i for i in obj if i not in sources), key=int)
+    # The core loads a loot row only for an item with an ItemSparse row (DB2 or hotfix); any other row is
+    # "item does not exist - skipped" and leaves the loot id empty.
+    known = {str(x.id) for x in open_table("ItemSparse").records}
+    known |= {r["ID"] for r in parse(subprocess.run(
+        [str(REPO / "tools/observe/observe"), a.stack, "db", "--database", "hotfixes", "SELECT ID FROM item_sparse"],
+        check=True, capture_output=True, text=True).stdout)}
 
     lw_loot = defaultdict(list)     # item -> LoreWalker creature loot rows
     for r in lw("SELECT Entry, Item, Chance, QuestRequired, GroupId, MinCount, MaxCount FROM creature_loot_template "
@@ -194,6 +201,10 @@ def main():
         for d in (r["d"] or "0").replace(" ", "").split(","):
             if d != "":
                 spawn_diff[r["id"]].add(int(d))
+    # A creature entry used as its own loot id with no row of ours but this generator's is treated as LootID 0,
+    # so a run against a DB that already has the migration emits the same (guarded) LootID update.
+    has_rows = {r["Entry"] for r in ours(a.stack, "SELECT DISTINCT Entry FROM creature_loot_template WHERE Entry IN ({ids})"
+                                                  f" AND IFNULL(Comment, '') <> '{COMMENT}'", creatures)}
     fallback = {x.id: x.get("FallbackDifficultyID") for x in open_table("Difficulty").records}
 
     def resolve(creature, d):
@@ -212,6 +223,10 @@ def main():
         e, quests = obj[item]
         exp = EXPANSIONS.get(e, str(e))
         tag = (item, ",".join(sorted(set(quests), key=int)[:5]), exp)
+        if item not in known:
+            report.append(("skip", "no_itemsparse_row", *tag, "LoreWalker creature loot " + ",".join(
+                sorted({r["Entry"] for r in lw_loot.get(item, [])}, key=int)) if lw_loot.get(item) else ""))
+            continue
         if not lw_loot.get(item):
             go = lw_go.get(item)
             report.append(("skip", "no_lorewalker_creature_loot", *tag,
@@ -235,7 +250,7 @@ def main():
                         continue
                     loot = our_diff[c][rd]
                     note = ""
-                    if loot == "0" or (loot == c and (c, rd) in set_loot):
+                    if loot == "0" or (loot == c and c not in has_rows):
                         set_loot.add((c, rd))
                         loot = c
                         note = " LootID 0->entry"
