@@ -319,9 +319,10 @@ public:
     /// when nothing is on the bot.
     bool ForceLeave(Player* bot, BotTargetState& state, BotTargetHints const& hints, std::string& error) const;
 
-    /// A creature a bot may take on: alive, a fighting creature, attackable, and not in another
-    /// player's fight.
-    static bool IsFightable(Player* bot, Creature* creature, std::vector<uint32> const* eventActors = nullptr);
+    /// A creature a bot may take on: alive, a fighting creature (or a critter among \a objectiveEntries),
+    /// attackable, and not in another player's fight.
+    static bool IsFightable(Player* bot, Creature* creature, std::vector<uint32> const* eventActors = nullptr,
+        std::vector<uint32> const* objectiveEntries = nullptr);
     /// A summon of the step's own event: a TempSummon whose summoner is a creature the step's group names
     /// (\a groupNpcs: the npc it talks to, uses or kills), or whose entry is the group's kill target (\a groupKills).
     static bool IsStepEventSummon(Unit const* unit, std::vector<uint32> const& groupNpcs, std::vector<uint32> const& groupKills);
