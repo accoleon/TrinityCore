@@ -1,0 +1,3 @@
+log Server.log "invalid StorageIndex" == 0
+log Server.log "bound_talk_credits_nothing" == 0
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid=r.guid WHERE c.name='Gunnar' AND r.quest=70244" == 1
