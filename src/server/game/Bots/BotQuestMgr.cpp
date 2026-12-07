@@ -5707,6 +5707,26 @@ void BotQuestMgr::DoBoundTalk(Player* bot, State& state, BotGuideStep const& ste
         if (CreditGossipHelloProxyObjective(bot, state, step, uncreditedTry))
             return;
 
+        // The row's own objective is an ITEM the talk line's NPC drops and the bot can attack it: the item comes from
+        // its loot, so the row kills and loots it. The interaction credit below gives the kill credit only, never the
+        // item.
+        if (Quest const* const quest = sObjectMgr->GetQuestTemplate(questId); quest && step.ObjectiveIndex >= 1)
+            if (QuestObjective const* const own = GetGuideQuestObjective(quest, step.ObjectiveIndex);
+                own && own->Type == QUEST_OBJECTIVE_ITEM && own->ObjectID > 0
+                && bot->GetQuestObjectiveData(*own) < own->Amount)
+            {
+                std::vector<uint32> const& sources = GetItemSourceCreatures(uint32(own->ObjectID));
+                if (std::find(sources.begin(), sources.end(), step.NpcId) != sources.end())
+                {
+                    Creature* const npc = bot->FindNearestCreature(step.NpcId, BOT_NPC_SEARCH_RANGE);
+                    if (!npc || bot->IsValidAttackTarget(npc))
+                    {
+                        DoKill(bot, state, step);
+                        return;
+                    }
+                }
+            }
+
         // A MONSTER objective whose creature *is* the talk line's NPC (a rescue/interaction NPC:
         // `clicknpc Injured Stormwind Infantry##50047 |q 28813/1`): the interaction credit
         // is made by this leg.
