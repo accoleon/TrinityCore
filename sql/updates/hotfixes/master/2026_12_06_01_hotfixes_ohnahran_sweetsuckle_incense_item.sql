@@ -11,4 +11,4 @@ DROP TEMPORARY TABLE `tmp_item_sparse_proto`;
 
 DELETE FROM `hotfix_data` WHERE `Id`=1490101;
 INSERT INTO `hotfix_data` (`Id`, `UniqueId`, `TableHash`, `RecordId`, `Status`, `VerifiedBuild`) VALUES
-(1490101, 1490101, 4030871717, 198981, 1, 69497);
+(1490101, 1490101, 2442913102, 198981, 1, 69497);
