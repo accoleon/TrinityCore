@@ -6838,19 +6838,17 @@ void BotQuestMgr::BuildTargetHints(Player* bot, State& state, BotGuideStep const
     // the middle of the cathedral's Frenzied Stalker pack, 73 yd from Crowley; a mage whose step opened into that trip
     // walked into the pack and died to 2-4 stalkers, one whose layer had the objective killed them at range from
     // beside Crowley, among the Northgate Rebels. An open objective only: a full row is `DoKill`'s to advance.
-    if (step && hints.Entries.empty() && !step->Bound && step->NpcId
+    // A bound kill row's are the same: the objective's own creature and the named creatures of its group's kill rows
+    // for that objective, so an elite among them is the step's grab, not a non-objective elite to break off from.
+    if (step && hints.Entries.empty() && step->NpcId
         && (step->Action == BotGuideAction::Kill || step->Action == BotGuideAction::Mob))
     {
-        uint32 const questId = ResolveStepQuest(state, *step);
-        bool open = questId && bot->GetQuestStatus(questId) == QUEST_STATUS_INCOMPLETE;
-        if (open && step->QuestId == questId && step->ObjectiveIndex >= 1)
-            if (Quest const* quest = sObjectMgr->GetQuestTemplate(questId))
-                if (QuestObjective const* objective = GetGuideQuestObjective(quest, step->ObjectiveIndex))
-                    open = !IsGuideQuestObjectiveDone(bot, questId, *objective);
-        if (open)
+        std::vector<uint32> entries;
+        StepKillObjectiveEntries(bot, state, *step, entries);
+        if (!entries.empty())
         {
-            hints.Entries.push_back(step->NpcId);
-            hints.QuestId = questId;
+            hints.Entries = std::move(entries);
+            hints.QuestId = ResolveStepQuest(state, *step);
         }
     }
 
@@ -7681,6 +7679,46 @@ bool BotQuestMgr::RunTargetLayer(Player* bot, State& state, BotGuideStep const* 
         return true;
     }
     return false;
+}
+
+void BotQuestMgr::StepKillObjectiveEntries(Player* bot, State& state, BotGuideStep const& step, std::vector<uint32>& entries) const
+{
+    entries.clear();
+    if (step.Action != BotGuideAction::Kill && step.Action != BotGuideAction::Mob)
+        return;
+    uint32 const questId = ResolveStepQuest(state, step);
+    if (!questId || bot->GetQuestStatus(questId) != QUEST_STATUS_INCOMPLETE)
+        return;
+
+    auto const add = [&entries](uint32 entry)
+    {
+        if (entry && std::ranges::find(entries, entry) == entries.end())
+            entries.push_back(entry);
+    };
+    for (uint32 entry : step.NpcEntries())
+        add(entry);
+    if (step.QuestId != questId || step.ObjectiveIndex < 1)
+        return;
+    Quest const* const quest = sObjectMgr->GetQuestTemplate(questId);
+    QuestObjective const* const objective = quest ? GetGuideQuestObjective(quest, step.ObjectiveIndex) : nullptr;
+    if (!objective)
+        return;
+    if (IsGuideQuestObjectiveDone(bot, questId, *objective))
+    {
+        entries.clear();
+        return;
+    }
+    if (objective->Type == QUEST_OBJECTIVE_MONSTER && objective->ObjectID > 0
+        && sObjectMgr->GetCreatureTemplate(uint32(objective->ObjectID)))
+        add(uint32(objective->ObjectID));
+    if (!state.Route)
+        return;
+    std::vector<BotGuideStep> const& steps = state.Route->Steps;
+    for (BotGuideStep const& row : steps)
+        if (row.Order == step.Order && &row != &step && row.QuestId == step.QuestId && row.ObjectiveIndex == step.ObjectiveIndex
+            && (row.Action == BotGuideAction::Kill || row.Action == BotGuideAction::Mob))
+            for (uint32 entry : row.NpcEntries())
+                add(entry);
 }
 
 void BotQuestMgr::StepGroupEntries(State const& state, std::vector<uint32>& npcs, std::vector<uint32>& kills) const
