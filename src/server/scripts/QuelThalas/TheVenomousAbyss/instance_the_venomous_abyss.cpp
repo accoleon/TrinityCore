@@ -163,9 +163,10 @@ public:
             return true;
         }
 
-        // Normal, Heroic and Mythic: the wings gate the bosses - The Twin Fangs waits for the four wing bosses, The Coiled
-        // Altar and Ula'tek wait for The Twin Fangs. Raid finder: only the instance's wing is engageable, its second boss
-        // waits for its first. The check never looks at the player, so a GM account skipping the required bosses meets it too.
+        // Normal, Heroic and Mythic: Nek'zali opens the two branches (Entombed Sentinels -> Vashnik, The Lost Explorers ->
+        // Sszorak) and The Coiled Altar; The Twin Fangs waits for the four branch bosses, Ula'tek for The Coiled Altar.
+        // Raid finder: only the instance's wing is engageable, its second boss waits for its first. The check never
+        // looks at the player, so a GM account skipping the required bosses meets it too.
         bool CheckRequiredBosses(uint32 bossId, Player const* /*player*/ = nullptr) const override
         {
             return RequirementsMet(bossId);
@@ -192,24 +193,29 @@ public:
 
             switch (bossId)
             {
+                case DATA_ENTOMBED_SENTINELS:
+                case DATA_LOST_EXPLORERS:
+                case DATA_COILED_ALTAR:
+                    return GetBossState(DATA_NEKZALI) == DONE;
+                case DATA_VASHNIK:
+                    return GetBossState(DATA_ENTOMBED_SENTINELS) == DONE;
+                case DATA_SSZORAK:
+                    return GetBossState(DATA_LOST_EXPLORERS) == DONE;
                 case DATA_TWIN_FANGS:
                     return GetBossState(DATA_ENTOMBED_SENTINELS) == DONE && GetBossState(DATA_VASHNIK) == DONE
                         && GetBossState(DATA_LOST_EXPLORERS) == DONE && GetBossState(DATA_SSZORAK) == DONE;
-                case DATA_COILED_ALTAR:
                 case DATA_ULATEK:
-                    return GetBossState(DATA_TWIN_FANGS) == DONE;
+                    return GetBossState(DATA_COILED_ALTAR) == DONE;
                 default:
                     return true;
             }
         }
 
-        // Whether the gate can hold this encounter: every encounter of a raid finder wing instance, the three gated
-        // encounters of the full route.
+        // Whether the gate can hold this encounter: every encounter of a raid finder wing instance, every encounter
+        // after Nek'zali on the full route.
         bool Gateable(uint32 bossId) const
         {
-            if (_wing)
-                return true;
-            return bossId == DATA_TWIN_FANGS || bossId == DATA_COILED_ALTAR || bossId == DATA_ULATEK;
+            return _wing || bossId != DATA_NEKZALI;
         }
 
         std::string MissingRequirements(uint32 bossId) const
@@ -228,15 +234,31 @@ public:
                 if (GetBossState(required) != DONE)
                     missing += Trinity::StringFormat("{}{} ({})", missing.empty() ? "" : ", ", name, GetBossStateName(GetBossState(required)));
             };
-            if (bossId == DATA_TWIN_FANGS)
+            switch (bossId)
             {
-                add(DATA_ENTOMBED_SENTINELS, "Entombed Sentinels");
-                add(DATA_VASHNIK, "Vashnik");
-                add(DATA_LOST_EXPLORERS, "The Lost Explorers");
-                add(DATA_SSZORAK, "Sszorak");
+                case DATA_ENTOMBED_SENTINELS:
+                case DATA_LOST_EXPLORERS:
+                case DATA_COILED_ALTAR:
+                    add(DATA_NEKZALI, "Nek'zali");
+                    break;
+                case DATA_VASHNIK:
+                    add(DATA_ENTOMBED_SENTINELS, "Entombed Sentinels");
+                    break;
+                case DATA_SSZORAK:
+                    add(DATA_LOST_EXPLORERS, "The Lost Explorers");
+                    break;
+                case DATA_TWIN_FANGS:
+                    add(DATA_ENTOMBED_SENTINELS, "Entombed Sentinels");
+                    add(DATA_VASHNIK, "Vashnik");
+                    add(DATA_LOST_EXPLORERS, "The Lost Explorers");
+                    add(DATA_SSZORAK, "Sszorak");
+                    break;
+                case DATA_ULATEK:
+                    add(DATA_COILED_ALTAR, "The Coiled Altar");
+                    break;
+                default:
+                    break;
             }
-            else if (bossId == DATA_COILED_ALTAR || bossId == DATA_ULATEK)
-                add(DATA_TWIN_FANGS, "The Twin Fangs");
             return missing;
         }
 

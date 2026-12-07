@@ -24,6 +24,7 @@
 #include "SpellInfo.h"
 #include "SpellMgr.h"
 #include "Totem.h"
+#include <algorithm>
 
 int32 TotemAI::Permissible(Creature const* creature)
 {
@@ -38,9 +39,13 @@ TotemAI::TotemAI(Creature* creature, uint32 scriptId) noexcept : NullCreatureAI(
     ASSERT(creature->IsTotem(), "TotemAI: AI assigned to a non-totem creature (%s)!", creature->GetGUID().ToString().c_str());
 }
 
-void TotemAI::UpdateAI(uint32 /*diff*/)
+void TotemAI::UpdateAI(uint32 diff)
 {
     if (me->ToTotem()->GetTotemType() != TOTEM_ACTIVE)
+        return;
+
+    _castCooldown = _castCooldown > diff ? _castCooldown - diff : 0;
+    if (_castCooldown)
         return;
 
     if (!me->IsAlive() || me->IsNonMeleeSpellCast(false))
@@ -80,8 +85,10 @@ void TotemAI::UpdateAI(uint32 /*diff*/)
         // remember
         _victimGUID = victim->GetGUID();
 
-        // attack
+        // attack: the next cast waits the spell's base cast time, also when the owner's cast time modifiers (which
+        // the totem's casts take through its spell mod owner) make this one instant
         me->CastSpell(victim, me->ToTotem()->GetSpell());
+        _castCooldown = spellInfo->CastTimeEntry ? uint32(std::max(0, spellInfo->CastTimeEntry->Base)) : 0;
     }
     else
         _victimGUID.Clear();
