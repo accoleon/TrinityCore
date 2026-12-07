@@ -1,0 +1,10 @@
+12-07 01:11:31.711  4861  Guide.quest.objective        bot         28  {"step":677,"quest":67772,"objective":431179,"objective_type":0,"object":196656,"from":0,"to":1,"required":1}
+12-07 01:11:34.733  4884  Guide.interact.use           bot   74        {"step":682,"entry":381535,"guid":"GameObject-0-1-2444-0-381535-000000000C","quest":67772,"result":"used","kind":"spawnless_monster","gameobject":381535,"name":"Pelt Bundle","dist":5.746172904968262}
+12-07 01:11:34.733  4886  Guide.interact.use           bot   74        {"step":682,"entry":381535,"guid":"GameObject-0-1-2444-0-381535-000000000C","quest":67772,"result":"holding","kind":"click_credit_wait","gameobject":381535,"wait_ms":12000}
+12-07 01:11:36.489  4888  Guide.quest.objective        bot   74        {"step":682,"quest":67772,"objective":430139,"objective_type":0,"object":196682,"from":0,"to":1,"required":1}
+12-07 01:14:17.703  5291  Guide.interact.use           bot   75        {"step":683,"entry":381549,"guid":"GameObject-0-1-2444-0-381549-000000000D","quest":67772,"result":"used","kind":"gameobject","gameobject":381549,"name":"Pelt Bundle Location"}
+12-07 01:14:17.952  5294  Guide.quest.objective        bot   75        {"step":683,"quest":67772,"objective":431138,"objective_type":2,"object":381549,"from":0,"to":1,"required":1}
+12-07 01:14:28.266  5306  Guide.quest.objective        bot   78        {"step":684,"quest":67772,"objective":429492,"objective_type":0,"object":193631,"from":0,"to":1,"required":1}
+12-07 01:14:51.430  5322  Guide.quest.objective        bot   79    35  {"step":686,"quest":67772,"objective":430140,"objective_type":19,"object":26215,"from":0,"to":1,"required":0}
+12-07 01:14:51.430  5323  Guide.quest.objectives_done  bot   79    35  {"step":686,"quest":67772}
+12-07 01:14:52.214  5332  Guide.quest.turned_in        bot   80        {"step":687,"quest":67772,"quest_level":36,"to":"npc","entry":192629,"xp":625,"reward_item":0}
