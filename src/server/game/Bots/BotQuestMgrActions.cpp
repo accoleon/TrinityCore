@@ -2266,6 +2266,17 @@ void BotQuestMgr::DoAccept(Player* bot, State& state, BotGuideStep const& step)
         return;
     }
 
+    // A dungeon or raid quest whose own rows in this guide lie in an instance the bot is not running is not
+    // accepted: the quest is given up for this pass and its later rows are skipped.
+    if (bot->GetQuestStatus(step.QuestId) == QUEST_STATUS_NONE && !bot->IsQuestRewarded(step.QuestId))
+        if (uint32 const instanceMap = QuestInstanceRowMap(bot, state.Route, step.QuestId))
+        {
+            GuideEv("quest", "declined", bot, state).UInt("quest", step.QuestId).Str("reason", PROBLEM_INSTANCE_CONTENT).UInt("map", instanceMap).Emit();
+            GiveUpInstanceContent(bot, state, step.QuestId, instanceMap, "accept");
+            AdvancePastQuest(bot, state, step.QuestId, "given_up");
+            return;
+        }
+
     QuestStatus const currentStatus = bot->GetQuestStatus(step.QuestId);
     if (currentStatus != QUEST_STATUS_NONE)
     {
