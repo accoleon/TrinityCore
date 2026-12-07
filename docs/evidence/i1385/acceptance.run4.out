@@ -1,0 +1,8 @@
+PASS  2  log  2 >= 1  LFG group .* made for dungeon 3316 \(The Soulcoilers\): 25 m
+PASS  3  log  1 >= 1  The Venomous Abyss: encounter 0 \(DungeonEncounter 3470\) NO
+PASS  4  log  1 >= 1  The Venomous Abyss: \[3470 t=[0-9.]+s\] Nek'zali the Soulcoi
+PASS  5  log  1 >= 1  The Venomous Abyss: \[3470 t=[0-9.]+s\] Echo of Jawae dies, 
+PASS  6  log  1 >= 1  The Venomous Abyss: \[3470 t=[0-9.]+s\] Nek'zali the Soulcoi
+PASS  7  log  1 >= 1  The Venomous Abyss: Hungering Pyre soaked by ([3-9]|[1-9][0-
+PASS  8  log  1 >= 1  The Venomous Abyss: encounter 0 \(DungeonEncounter 3470\) IN
+check: 7 passed, 0 failed
