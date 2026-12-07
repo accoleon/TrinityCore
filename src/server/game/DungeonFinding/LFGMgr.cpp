@@ -287,6 +287,35 @@ void LFGMgr::LoadLFGDungeons()
         }
     }
 
+    // The encounter that finishes a dungeon where LFGDungeons.FinalEncounterID names another one (a raid finder wing
+    // whose row names its first boss): `lfg_dungeon_final_encounter` holds the DungeonEncounter id.
+    if (QueryResult finals = WorldDatabase.Query("SELECT dungeonId, dungeonEncounterId FROM lfg_dungeon_final_encounter"))
+    {
+        uint32 finalCount = 0;
+        do
+        {
+            Field* fields = finals->Fetch();
+            uint32 const dungeonId = fields[0].GetUInt32();
+            uint32 const encounterId = fields[1].GetUInt32();
+            LFGDungeonContainer::iterator dungeonItr = LfgDungeonStore.find(dungeonId);
+            if (dungeonItr == LfgDungeonStore.end())
+            {
+                TC_LOG_ERROR("sql.sql", "table `lfg_dungeon_final_encounter` names dungeon {}, which is not a loaded LFGDungeons row", dungeonId);
+                continue;
+            }
+            if (!sDungeonEncounterStore.LookupEntry(encounterId))
+            {
+                TC_LOG_ERROR("sql.sql", "table `lfg_dungeon_final_encounter`: dungeon {} names DungeonEncounter {}, which does not exist", dungeonId, encounterId);
+                continue;
+            }
+            TC_LOG_DEBUG("lfg", "LFGDungeons {} ({}) finishes on DungeonEncounter {} (LFGDungeons.FinalEncounterID gives {})",
+                dungeonId, dungeonItr->second.name, encounterId, dungeonItr->second.finalDungeonEncounterId);
+            dungeonItr->second.finalDungeonEncounterId = encounterId;
+            ++finalCount;
+        } while (finals->NextRow());
+        TC_LOG_INFO("server.loading", ">> Loaded {} lfg dungeon final encounters", finalCount);
+    }
+
     // Fill teleport locations from DB
     QueryResult result = WorldDatabase.Query("SELECT dungeonId, position_x, position_y, position_z, orientation, requiredItemLevel FROM lfg_dungeon_template");
     if (!result)
