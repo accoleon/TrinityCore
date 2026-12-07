@@ -5508,6 +5508,11 @@ void BotQuestMgr::DoBoundTalk(Player* bot, State& state, BotGuideStep const& ste
         // No objective names the NPC: its SmartAI gossip option starts what credits the quest (a spar).
         if (!needsInteraction && questId && CreditStepQuestSmartGossip(bot, state, step, questId))
             return;
+
+        // The row's NPC offers no crediting option, but a same-name creature at the row's point does: that creature is
+        // the one the row means.
+        if (!needsInteraction && questId && CreditSameNameGossipSelectObjective(bot, state, step))
+            return;
     }
     else if (questId)
     {

@@ -4699,6 +4699,48 @@ bool BotQuestMgr::CreditGossipSelectObjective(Player* bot, State& state, BotGuid
     return true;
 }
 
+bool BotQuestMgr::CreditSameNameGossipSelectObjective(Player* bot, State& state, BotGuideStep const& step)
+{
+    if (!bot || !step.NpcId || !step.QuestId || step.ObjectiveIndex < 1 || !step.HasCoordinate()
+        || bot->GetQuestStatus(step.QuestId) != QUEST_STATUS_INCOMPLETE)
+        return false;
+    Quest const* quest = sObjectMgr->GetQuestTemplate(step.QuestId);
+    QuestObjective const* objective = quest ? GetGuideQuestObjective(quest, step.ObjectiveIndex) : nullptr;
+    if (!objective || objective->Type != QUEST_OBJECTIVE_MONSTER || objective->ObjectID <= 0
+        || bot->IsQuestObjectiveComplete(step.QuestId, objective->ID))
+        return false;
+    CreatureTemplate const* rowTemplate = sObjectMgr->GetCreatureTemplate(step.NpcId);
+    if (!rowTemplate || rowTemplate->Name.empty())
+        return false;
+
+    uint32 const creditEntry = uint32(objective->ObjectID);
+    auto const& index = GetSaiCreditIndex();
+    auto const sources = index.find(creditEntry);
+    if (sources == index.end())
+        return false;
+    bool sameNameSelectCredits = false;
+    for (auto const& [sourceType, entryOrGuid] : sources->second)
+    {
+        if (sameNameSelectCredits)
+            break;
+        if (sourceType != SMART_SCRIPT_TYPE_CREATURE || entryOrGuid <= 0 || uint32(entryOrGuid) == step.NpcId)
+            continue;
+        CreatureTemplate const* sourceTemplate = sObjectMgr->GetCreatureTemplate(uint32(entryOrGuid));
+        if (!sourceTemplate || sourceTemplate->Name != rowTemplate->Name)
+            continue;
+        for (SmartScriptHolder const& holder : sSmartScriptMgr->GetScript(entryOrGuid, SMART_SCRIPT_TYPE_CREATURE))
+            if (holder.GetEventType() == SMART_EVENT_GOSSIP_SELECT && holder.GetActionType() == SMART_ACTION_CALL_KILLEDMONSTER
+                && holder.action.killedMonster.creature == creditEntry)
+            {
+                sameNameSelectCredits = true;
+                break;
+            }
+    }
+    if (!sameNameSelectCredits)
+        return false;
+    return CreditGossipSelectObjective(bot, state, step);
+}
+
 bool BotQuestMgr::CreditStepQuestSmartGossip(Player* bot, State& state, BotGuideStep const& step, uint32 questId)
 {
     if (!bot || !step.NpcId || !questId || bot->GetQuestStatus(questId) != QUEST_STATUS_INCOMPLETE)
