@@ -1,7 +1,8 @@
 -- Wildsprings Shrub (377002), quest 65907 "Favorite Fruit": a chest whose loot table (377002) gives the
 -- quest-required Wild Bushfruit (192743), nine spawns in Ohn'ahran Plains, 30 s respawn (one shrub lies within the guide row's 25 yd). Feed Wild Bushfruit (spell 377869)
 -- hitting a Mudstomper credits Kill Credit (190396).
-UPDATE `gameobject_template` SET `Data1` = 377002 WHERE `entry` = 377002;
+-- chestRestockTime (Data2) 30 s, the reference world DB's value: at 1 s one shrub restocks before the looter has walked away.
+UPDATE `gameobject_template` SET `Data1` = 377002, `Data2` = 30 WHERE `entry` = 377002;
 
 DELETE FROM `gameobject_loot_template` WHERE `Entry` = 377002;
 INSERT INTO `gameobject_loot_template` (`Entry`, `ItemType`, `Item`, `Chance`, `QuestRequired`, `LootMode`, `GroupId`, `MinCount`, `MaxCount`, `Comment`) VALUES
