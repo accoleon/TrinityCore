@@ -22,10 +22,14 @@ unit_flags* overrides NULL, curHealthPct NULL, MovementType 2 -> 0, wander_dista
 A spawn row is garbage, and skipped, when:
   - its position is at the map origin (|x| < 2 and |y| < 2) or not finite;
   - terrainSwapMap is neither -1, 0 (an unset default, written -1) nor a Map.db2 child of the spawn map;
-  - (gameobject) its rotation is not a unit quaternion (|q| off 1 by more than 0.01), state is not 0/1/2,
-    animprogress is above 255 or ScriptName is a number: the columns are shifted;
+  - (gameobject) its rotation is not a unit quaternion (|q| off 1 by more than 0.01), state is not 0/1/2 or
+    animprogress is above 255: the columns are shifted; a numeric ScriptName alone is kept (ScriptName is written
+    empty) when the orientation equals the rotation quaternion's yaw (2 * atan2(z, w)) within 0.01 rad, which shows
+    the position and rotation columns are aligned, and is garbage otherwise;
   - (creature) MovementType above 2, a negative spawntimesecs or wander_distance, or a numeric ScriptName;
   - the map has no Map.db2 row or no spawn difficulty of the row survives.
+A gameobject spawn within SAME_OBJECT_YD of one of our spawns of a gameobject template with the same name and type
+is the same object under another entry and is not ported (reason in the report).
 Spawns of one entry within DUP_YD of each other are one spawn (the lowest LoreWalker guid wins).
 
 The generator's own output is not counted as ours: the guid ranges below, and the relation pairs found in the
@@ -49,6 +53,8 @@ from wowdb2.db2 import open_table  # noqa: E402
 C_BASE, C_LAST = 99480000, 99499999
 G_BASE, G_LAST = 99500000, 99504999
 DUP_YD = 3.0
+SAME_OBJECT_YD = 10.0
+YAW_TOL = 0.01
 QUEST_FLAGS_DEPRECATED = 0x4000
 NPC_QUESTGIVER = 2
 GO_QUESTGIVER, GO_GOOBER = 2, 10
@@ -195,6 +201,15 @@ def difficulties(spawn, db2):
     return ",".join(keep) or None
 
 
+def yaw_matches(s):
+    """True when the orientation equals the yaw of the rotation quaternion (x, y, z, w) modulo 2 pi."""
+    if not finite(s["rotation0"], s["rotation1"], s["rotation2"], s["rotation3"], s["orientation"]):
+        return False
+    yaw = 2 * math.atan2(float(s["rotation2"]), float(s["rotation3"]))
+    d = (yaw - float(s["orientation"])) % (2 * math.pi)
+    return min(d, 2 * math.pi - d) <= YAW_TOL
+
+
 def garbage(kind, s, db2):
     if not finite(s["position_x"], s["position_y"], s["position_z"], s["orientation"]):
         return "position not finite"
@@ -203,7 +218,7 @@ def garbage(kind, s, db2):
     ts = s["terrainSwapMap"]
     if ts not in ("-1", "0") and db2.parent.get(ts) != s["map"]:
         return f"terrainSwapMap {ts} is not a terrain swap of map {s['map']} (column-shifted)"
-    if is_num(s["ScriptName"]):
+    if is_num(s["ScriptName"]) and (kind != "g" or not yaw_matches(s)):
         return f"numeric ScriptName {s['ScriptName']} (column-shifted)"
     if kind == "g":
         if not finite(s["rotation0"], s["rotation1"], s["rotation2"], s["rotation3"]):
@@ -245,7 +260,7 @@ def main():
     quests = {r["ID"]: r for r in ours(st, "SELECT ID, Flags, IFNULL(Expansion, -1) Expansion FROM quest_template")}
     disabled = {r["entry"] for r in ours(st, "SELECT entry FROM disables WHERE sourceType = 1")}
     ctpl = {r["entry"]: int(r["npcflag"]) for r in ours(st, "SELECT entry, npcflag FROM creature_template")}
-    gtpl = {r["entry"]: r for r in ours(st, "SELECT entry, type, Data7, Data19 FROM gameobject_template")}
+    gtpl = {r["entry"]: r for r in ours(st, "SELECT entry, name, type, Data7, Data19 FROM gameobject_template")}
     mine = own_pairs(a.out_relations)
     for (t, e, _) in mine:
         if t == "npcflag" and e in ctpl:
@@ -260,6 +275,10 @@ def main():
                                                                 f"SELECT DISTINCT map, PhaseId, PhaseGroup FROM gameobject WHERE guid NOT BETWEEN {G_BASE} AND {G_LAST}")}
     c_swap = {(r["map"], r["terrainSwapMap"]) for r in ours(st, f"SELECT DISTINCT map, terrainSwapMap FROM creature WHERE guid NOT BETWEEN {C_BASE} AND {C_LAST} UNION "
                                                            f"SELECT DISTINCT map, terrainSwapMap FROM gameobject WHERE guid NOT BETWEEN {G_BASE} AND {G_LAST}")}
+    g_own = defaultdict(list)  # (map, name, type) -> our gameobject spawn positions
+    for r in ours(st, f"SELECT g.map, g.position_x x, g.position_y y, g.position_z z, t.name, t.type FROM gameobject g "
+                      f"JOIN gameobject_template t ON t.entry = g.id WHERE g.guid NOT BETWEEN {G_BASE} AND {G_LAST}"):
+        g_own[(r["map"], r["name"], r["type"])].append((float(r["x"]), float(r["y"]), float(r["z"])))
     summoned = defaultdict(set)
     for r in ours(st, "SELECT DISTINCT action_param1 e FROM smart_scripts WHERE action_type = 12"):
         summoned[r["e"]].add("SmartAI summon")
@@ -375,6 +394,21 @@ def main():
                     counts[ex][f"{table} spawn garbage"] += 1
                 else:
                     good.append(s)
+            if kind == "g":
+                tpl = gtpl[e]
+                rest = []
+                for s in good:
+                    p = (float(s["position_x"]), float(s["position_y"]), float(s["position_z"]))
+                    near = [q for q in g_own.get((s["map"], tpl["name"], tpl["type"]), [])
+                            if sum((p[i] - q[i]) ** 2 for i in range(3)) <= SAME_OBJECT_YD ** 2]
+                    if near:
+                        report.append(("spawn", "skip", table, e, ",".join(qs), ex,
+                                       f"LoreWalker guid {s['guid']}: within {SAME_OBJECT_YD:g} yd of our spawn of "
+                                       f"another '{tpl['name']}' entry (the same object under another entry)"))
+                        counts[ex][f"{table} spawn same object"] += 1
+                    else:
+                        rest.append(s)
+                good = rest
             kept = dedup(good)
             if len(good) - len(kept):
                 counts[ex][f"{table} spawn duplicate"] += len(good) - len(kept)
