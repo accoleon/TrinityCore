@@ -1,0 +1,30 @@
+12-07 00:01:36.848  5872  Guide.quest.staged                 gm                    {"quest":66784,"verb":"add","status":3}
+12-07 00:01:39.505  5917  Guide.step.open                    bot         40    20  {"guide":"Leveling Guides\\Dragonflight (10-70)\\Full Zones (Story + Side Quests)\\Ohn'ahran Plains (Full Zone)","step":637,"zygor_step":339,"action":"kill",...
+12-07 00:02:36.779  6393  Guide.quest.objective              bot         40        {"step":637,"quest":66784,"objective":42836701,"objective_type":0,"object":191259,"from":0,"to":1,"required":20}
+12-07 00:02:42.558  6467  Guide.quest.objective              bot         40        {"step":637,"quest":66784,"objective":42836701,"objective_type":0,"object":191259,"from":1,"to":2,"required":20}
+12-07 00:02:58.644  6642  Guide.quest.objective              bot         40        {"step":637,"quest":66784,"objective":42836701,"objective_type":0,"object":191259,"from":2,"to":3,"required":20}
+12-07 00:03:07.696  6753  Guide.quest.objective              bot         40        {"step":637,"quest":66784,"objective":42836703,"objective_type":0,"object":188343,"from":0,"to":1,"required":20}
+12-07 00:03:16.508  6841  Guide.quest.objective              bot         40        {"step":637,"quest":66784,"objective":42836702,"objective_type":0,"object":191235,"from":0,"to":1,"required":20}
+12-07 00:03:28.561  6997  Guide.quest.objective              bot         40        {"step":637,"quest":66784,"objective":42836703,"objective_type":0,"object":188343,"from":1,"to":2,"required":20}
+12-07 00:03:47.947  7113  Guide.quest.objective              bot         40        {"step":637,"quest":66784,"objective":42836702,"objective_type":0,"object":191235,"from":1,"to":2,"required":20}
+12-07 00:04:04.077  7317  Guide.quest.objective              bot         40        {"step":637,"quest":66784,"objective":42836703,"objective_type":0,"object":188343,"from":2,"to":3,"required":20}
+12-07 00:04:11.869  7377  Guide.quest.objective              bot         40        {"step":637,"quest":66784,"objective":42836702,"objective_type":0,"object":191235,"from":2,"to":3,"required":20}
+12-07 00:04:27.706  7500  Guide.quest.objective              bot         40        {"step":637,"quest":66784,"objective":42836703,"objective_type":0,"object":188343,"from":3,"to":4,"required":20}
+12-07 00:04:37.497  7584  Guide.quest.objective              bot         40        {"step":637,"quest":66784,"objective":42836702,"objective_type":0,"object":191235,"from":3,"to":4,"required":20}
+12-07 00:04:45.784  7641  Guide.quest.objective              bot         40        {"step":637,"quest":66784,"objective":42836703,"objective_type":0,"object":188343,"from":4,"to":5,"required":20}
+12-07 00:05:02.109  7756  Guide.quest.objective              bot         40        {"step":637,"quest":66784,"objective":42836702,"objective_type":0,"object":191235,"from":4,"to":5,"required":20}
+12-07 00:05:09.660  7832  Guide.quest.objective              bot         40        {"step":637,"quest":66784,"objective":42836701,"objective_type":0,"object":191259,"from":3,"to":4,"required":20}
+12-07 00:06:01.533  8217  Guide.quest.objective              bot         40        {"step":637,"quest":66784,"objective":42836703,"objective_type":0,"object":188343,"from":5,"to":6,"required":20}
+12-07 00:06:08.312  8305  Guide.quest.objective              bot         40        {"step":637,"quest":66784,"objective":42836703,"objective_type":0,"object":188343,"from":6,"to":7,"required":20}
+12-07 00:06:17.850  8409  Guide.quest.objective              bot         40        {"step":637,"quest":66784,"objective":42836703,"objective_type":0,"object":188343,"from":7,"to":8,"required":20}
+12-07 00:06:41.230  8587  Guide.quest.objective              bot         40        {"step":637,"quest":66784,"objective":42836703,"objective_type":0,"object":188343,"from":8,"to":9,"required":20}
+12-07 00:06:55.570  8689  Guide.quest.objective              bot         40        {"step":637,"quest":66784,"objective":42836702,"objective_type":0,"object":191235,"from":5,"to":6,"required":20}
+12-07 00:07:33.905  8908  Guide.quest.objective              bot         40        {"step":637,"quest":66784,"objective":42836702,"objective_type":0,"object":191235,"from":6,"to":7,"required":20}
+12-07 00:07:33.905  8909  Guide.quest.objectives_done        bot         40        {"step":637,"quest":66784}
+12-07 00:07:33.905  8910  Guide.step.bound                   bot         40        {"step":637,"kind":"complete","guide":"Leveling Guides\\Dragonflight (10-70)\\Full Zones (Story + Side Quests)\\Ohn'ahran Plains (Full Zone)","quest":66784,"...
+12-07 00:07:33.905  8911  Guide.step.done                    bot         40        {"guide":"Leveling Guides\\Dragonflight (10-70)\\Full Zones (Story + Side Quests)\\Ohn'ahran Plains (Full Zone)","step":637,"zygor_step":339,"ms":354399}
+12-07 00:07:33.905  8913  Guide.step.open                    bot         42        {"guide":"Leveling Guides\\Dragonflight (10-70)\\Full Zones (Story + Side Quests)\\Ohn'ahran Plains (Full Zone)","step":638,"zygor_step":340,"action":"talk",...
+12-07 00:09:17.926  9472  Guide.step.failed                  bot         42        {"guide":"Leveling Guides\\Dragonflight (10-70)\\Full Zones (Story + Side Quests)\\Ohn'ahran Plains (Full Zone)","step":638,"zygor_step":340,"action":"talk",...
+12-07 00:09:17.928  9473  Pool.hold.kept                     bot                   {"reason":"step_relog"}
+12-07 00:07:33.905 Guide.step.done {"guide": "Leveling Guides\\Dragonflight (10-70)\\Full Zones (Story + Side Quests)\\Ohn'ahran Plains (Full Zone)", "step": 637, "zygor_step": 339, "ms": 354399}
+12-07 00:09:17.926 Guide.step.failed {"guide": "Leveling Guides\\Dragonflight (10-70)\\Full Zones (Story + Side Quests)\\Ohn'ahran Plains (Full Zone)", "step": 638, "zygor_step": 340, "action": "talk", "quest_id": 66784, "reason": "talk_no_npc", "detail": "`Khanam Matra Sarest`: the step names no npc id and no quest", "framework_attempts": 1, "then": "relog"}

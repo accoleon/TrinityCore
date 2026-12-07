@@ -1,0 +1,8 @@
+PASS  1  db  1 == 1  SELECT COUNT(*) FROM updates WHERE name='2026_12_06_32_world
+PASS  2  db  15/-1/0 == 15/-1/0  SELECT CONCAT(Type,'/',StorageIndex,'/',`Order`) FROM quest_
+PASS  3  db  3 == 3  SELECT COUNT(*) FROM quest_objectives WHERE QuestID=66784 AN
+PASS  4  db  6 == 6  SELECT COUNT(*) FROM quest_objectives WHERE Type=15 AND Ques
+PASS  5  log  0 == 0  (?i)quest.*(66784|29328|29637|29824|30789|40008)|42836701|42
+PASS  6  log  0 == 0  Player::GetQuestObjectiveData: .*quest (66784|29328|29637|29
+PASS  7  log  0 == 0  StorageIndex .* quest (66784|29328|29637|29824|30789|40008)
+check: 7 passed, 0 failed

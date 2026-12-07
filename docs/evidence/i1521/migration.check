@@ -1,0 +1,7 @@
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_06_32_world_lw_progress_bar_objectives.sql'" == 1
+db world "SELECT CONCAT(Type,'/',StorageIndex,'/',`Order`) FROM quest_objectives WHERE ID=428367" == 15/-1/0
+db world "SELECT COUNT(*) FROM quest_objectives WHERE QuestID=66784 AND Flags & 64 AND StorageIndex IN (1,2,3)" == 3
+db world "SELECT COUNT(*) FROM quest_objectives WHERE Type=15 AND QuestID IN (29328,29637,29824,30789,40008,66784)" == 6
+log DBErrors.log "(?i)quest.*(66784|29328|29637|29824|30789|40008)|42836701|42836702|42836703" == 0
+log Server.log "Player::GetQuestObjectiveData: .*quest (66784|29328|29637|29824|30789|40008)" == 0
+log Server.log "StorageIndex .* quest (66784|29328|29637|29824|30789|40008)" == 0
