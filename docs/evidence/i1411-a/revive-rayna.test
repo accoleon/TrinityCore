@@ -1,0 +1,7 @@
+# Staging repair before boot2-plus12.test: Rayna lay dead in the completed +3 instance (the run's summoners and brutes still
+# alive, .cheat god cleared) with the chat edit box stuck open, so typed commands did not reach the server.
+expect 'eval local e=ChatFrame1EditBox e:SetText("") ChatEdit_DeactivateChat(e) e:Hide() return {e:IsShown()}' 'results[0][0]' == false
+console '.revive Rayna'
+type .cheat god on
+type .go xyz -1601 1000 9 1642
+expect 'eval return {UnitIsDeadOrGhost("player")}' 'results[0][0]' == false
