@@ -1181,6 +1181,11 @@ private:
         /// The `turnin` row last sent to its ender's spawn away from the row's point (its event is written once per row entry).
         uint32 TurnInEnderSpawnStep = UINT32_MAX;
         BotGuideRoute const* TurnInEnderSpawnRoute = nullptr;
+        /// The `turnin` row whose reward the core is refusing, when it was first refused and last refused (ms).
+        uint32 RewardRefusedStep = UINT32_MAX;
+        BotGuideRoute const* RewardRefusedRoute = nullptr;
+        uint32 RewardRefusedFirstMs = 0;
+        uint32 RewardRefusedLastMs = 0;
         /// The `talk` row whose creature's spell click sends the bot on a taxi path (Scourge Gryphon 29501's
         /// 54575, SPELL_EFFECT_SEND_TAXI): the row it clicked on, the clicks made, when the last was, and whether the
         /// flight started (the row is done when it lands).
@@ -2607,6 +2612,10 @@ private:
     /// the controller halts this bot (`State::Halted`) until the logout lands. The caller
     /// has already written its ledger row (`RecordProblem`), which stays the aggregate.
     void FailStep(Player* bot, State& state, uint32 questId, char const* reason, std::string const& detail);
+
+    /// Records the `reward_rejected` problem for a refused turn-in and fails the step once the core has
+    /// refused that same step without a break for `REWARD_REFUSED_FAIL_MS`.
+    void NoteRewardRefused(Player* bot, State& state, BotGuideStep const& step, std::string const& rejected);
 
     /// Zygor `|ding N` - advance at level >= N, grind band mobs near the step
     /// below it (`Grind`).

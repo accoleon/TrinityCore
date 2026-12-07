@@ -756,6 +756,10 @@ namespace
     /// handler's refusals are silent `return`s, so without this row a refused reward
     /// left no trace at all.
     char const* const PROBLEM_REWARD_REJECTED = "reward_rejected";
+    /// How long the core refuses the same turn-in step before the step fails, and the gap between two
+    /// refusals that starts the count over.
+    constexpr uint32 REWARD_REFUSED_FAIL_MS = 30000;
+    constexpr uint32 REWARD_REFUSED_GAP_MS = 10000;
     char const* const PROBLEM_QUEST_DECLINED = "quest_declined";
     char const* const PROBLEM_AREATRIGGER_STALE = "areatrigger_stale";
     // A kill / loot / talk target whose spawns are all in a non-default phase
@@ -2650,6 +2654,28 @@ void BotQuestMgr::DoAccept(Player* bot, State& state, BotGuideStep const& step)
     FailStep(bot, state, step.QuestId, PROBLEM_NO_STARTER, "no quest giver id: " + DescribeMissingStarter(step.QuestId));
 }
 
+void BotQuestMgr::NoteRewardRefused(Player* bot, State& state, BotGuideStep const& step, std::string const& rejected)
+{
+    RecordProblem(bot, state, step.QuestId, PROBLEM_REWARD_REJECTED, rejected);
+
+    uint32 const now = getMSTime();
+    if (state.RewardRefusedStep != state.Step || state.RewardRefusedRoute != state.Route
+        || getMSTimeDiff(state.RewardRefusedLastMs, now) > REWARD_REFUSED_GAP_MS)
+    {
+        state.RewardRefusedStep = state.Step;
+        state.RewardRefusedRoute = state.Route;
+        state.RewardRefusedFirstMs = now;
+    }
+    state.RewardRefusedLastMs = now;
+
+    if (getMSTimeDiff(state.RewardRefusedFirstMs, now) < REWARD_REFUSED_FAIL_MS)
+        return;
+
+    state.RewardRefusedStep = UINT32_MAX;
+    state.RewardRefusedRoute = nullptr;
+    FailStep(bot, state, step.QuestId, PROBLEM_REWARD_REJECTED, rejected);
+}
+
 void BotQuestMgr::DoTurnInTypeAccept(Player* bot, State& state, BotGuideStep const& step)
 {
     // Same ender order as DoTurnIn: the guide's npc when it really is an ender, the DB's ender,
@@ -2700,8 +2726,7 @@ void BotQuestMgr::DoTurnInTypeAccept(Player* bot, State& state, BotGuideStep con
         {
             std::string const rejected = DescribeRewardRejection(bot, npc->GetGUID(), step.QuestId, sentChoiceItemId);
             DiagStep(bot, state, "reward refused", rejected);
-            RecordProblem(bot, state, step.QuestId, PROBLEM_REWARD_REJECTED,
-                rejected + "; " + DescribeTravelTarget(bot, step));
+            NoteRewardRefused(bot, state, step, rejected + "; " + DescribeTravelTarget(bot, step));
             return;
         }
     }
@@ -2774,7 +2799,7 @@ void BotQuestMgr::DoTurnIn(Player* bot, State& state, BotGuideStep const& step)
         {
             std::string const rejected = DescribeRewardRejection(bot, bot->GetGUID(), step.QuestId, sentChoiceItemId);
             DiagStep(bot, state, "automatic reward refused", rejected);
-            RecordProblem(bot, state, step.QuestId, PROBLEM_REWARD_REJECTED, rejected);
+            NoteRewardRefused(bot, state, step, rejected);
         }
         return;
     }
@@ -2863,8 +2888,7 @@ void BotQuestMgr::DoTurnIn(Player* bot, State& state, BotGuideStep const& step)
             // "Further Concerns" on five characters).
             std::string const rejected = DescribeRewardRejection(bot, npc->GetGUID(), step.QuestId, sentChoiceItemId);
             DiagStep(bot, state, "reward refused", rejected);
-            RecordProblem(bot, state, step.QuestId, PROBLEM_REWARD_REJECTED,
-                rejected + "; " + DescribeTravelTarget(bot, step));
+            NoteRewardRefused(bot, state, step, rejected + "; " + DescribeTravelTarget(bot, step));
             return;
         }
     }
@@ -3427,16 +3451,14 @@ bool BotQuestMgr::UseGameObjectQuestSource(Player* bot, State& state, BotGuideSt
         //
         // The step is *kept*, not skipped: `Advance` here is what left quest 26753
         // COMPLETE forever behind a row nobody could triage.
-        // The turn-in step's own retry budget does the rest - `AbandonSpentStep`
-        // retries a COMPLETE turn-in `MAX_QUEST_RETRIES` times and then skips it -
-        // which is exactly how the creature arm has always behaved (`DoTurnIn`
+        // `NoteRewardRefused` fails the step once the core has refused it for
+        // `REWARD_REFUSED_FAIL_MS`, the same as the creature arm (`DoTurnIn`
         // returns without advancing). A refusal the walk can close was already
         // retried from closer above, so by the time the row is written the bot has
         // been at the gameobject itself and the core still said no.
         std::string const rejected = DescribeRewardRejection(bot, go->GetGUID(), step.QuestId, sentChoiceItemId);
         DiagStep(bot, state, "reward refused", rejected);
-        RecordProblem(bot, state, step.QuestId, PROBLEM_REWARD_REJECTED,
-            rejected + "; " + DescribeTravelTarget(bot, step));
+        NoteRewardRefused(bot, state, step, rejected + "; " + DescribeTravelTarget(bot, step));
         return true;
     }
 
