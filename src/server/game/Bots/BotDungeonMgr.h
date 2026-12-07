@@ -941,6 +941,7 @@ private:
         std::shared_ptr<BotGuideStep> KillAnchor;
         uint32 KillAnchorOrder = UINT32_MAX;
         ObjectGuid::LowType KillAnchorSpawn = 0;
+        float KillAnchorZ = 0.0f;   // the anchored spawn's height: the anchor row's point is on its floor
         /// Per waypoint path id, whether every node of the path was reached from the puller
         /// (`PatrolReachable`), when that was asked and where the puller stood.
         struct PatrolReachEntry
