@@ -10086,7 +10086,7 @@ void BotDungeonMgr::LeaveRun(ObjectGuid guid, Player* bot)
         if (run.EndedBy.empty())
             run.EndedBy = "finder_complete";
         EndRun(run, "the finder declared the dungeon complete on its last encounter's killing blow; a run a real "
-            "player is in stands down there and is hers to end through the finder's own UI", bot);
+            "player is in stands down there; the player leaves through the finder's own UI", bot);
     }
     else
         EndRun(run, group ? "no member of the party is in its dungeon state any more" : "the group is gone", bot);

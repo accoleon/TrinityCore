@@ -2993,11 +2993,11 @@ Player* BotAI::ResolveFollowTarget()
     if (sBotDungeonMgr->HumanLeashHolds(me))
         return nullptr;
 
-    // The run's puller walks the guide and follows nobody, whoever wears the
-    // group's crown: a real player in the run follows the puller (the human
-    // leash measures her from it), so a puller that walks back onto her between
-    // its guide moves undoes every walk while she follows it, and the run stands
-    // still.
+    // The run's puller walks the guide and follows nobody, whoever leads the
+    // group: a real player in the run follows the puller (the human leash
+    // measures the player from it), so a puller that walks back onto that player
+    // between its guide moves undoes every walk while the player follows it, and
+    // the run stands still.
     if (sBotDungeonMgr->IsMarchAnchor(me))
         return nullptr;
 
