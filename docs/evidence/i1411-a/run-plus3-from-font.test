@@ -1,0 +1,20 @@
+# Resume of run-plus3.test at the Font of Power: the interact key went into an open chat edit box (Say: f) with the Achievement frame
+# open; both are closed before one more .go and the key again.
+type .go xyz -941 2550 833.1 1762 1.5708
+expect 'eval return {UnitName("softinteract") or "none"}' '$ok' == 1
+expect 'eval local e=ChatFrame1EditBox if e and e:IsShown() then e:SetText("") ChatEdit_DeactivateChat(e) end if AchievementFrame and AchievementFrame:IsShown() then HideUIPanel(AchievementFrame) end return {1}' '$ok' == 1
+key f
+expect 'eval return {s=ChallengesKeystoneFrame and ChallengesKeystoneFrame:IsShown() or false}' 'results[0].s' == true
+expect 'eval for b=0,4 do for s=1,C_Container.GetContainerNumSlots(b) do if C_Container.GetContainerItemID(b,s)==180653 then WTHB={b,s} end end end return {b=WTHB}' '$ok' == 1
+expect 'eval C_Container.PickupContainerItem(WTHB[1],WTHB[2]) C_ChallengeMode.SlotKeystone() return {C_ChallengeMode.GetSlottedKeystoneInfo()}' 'results[0][0]' == 249
+expect 'eval return {C_ChallengeMode.GetSlottedKeystoneInfo()}' 'results[0][1][0]' == 165
+expect 'eval return {C_ChallengeMode.StartChallengeMode()}' 'results[0][0]' == true
+wait-log 'timer started for keystone 249 \+3' 1 60
+assert-log 'started keystone 249 \+3 .*affixes 165 0 0 0, 5 players' >= 1
+assert-log 'Challenger.s Burden 206151 on Rayna in keystone 249 \+3 .*: 0 s per death' >= 1
+# piece 4: a death costs no time (Rayna kills party bot Agdem with .die on her target)
+type /target Agdem
+type .die
+console '.mythicplus status Rayna'
+assert-log 'Agdem died in keystone 249 \+3 .*death count 1, penalty 0 s, this death 0\.0 s \(Lindormi.s Guidance\)' >= 1
+console '.revive Agdem'

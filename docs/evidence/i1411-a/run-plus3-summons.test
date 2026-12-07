@@ -1,0 +1,15 @@
+# Piece 2 in the +3 run of run-plus3-from-font.test: Lookout Rakana (128750, SmartAI casts 254721 in combat, which summons
+# Soulspitter Cobra 128356 through SummonProperties 4287, a guardian of Rakana) next to a Soulspitter Cobra added by GM
+# (.npc add temp, a creature of the run's own tuning) for the comparison.
+type .npc add temp 128356
+type .npc add temp 128750
+type .npc add temp 128750
+wait-log 'Challenger.s Might on summon Soulspitter Cobra .* of Creature-[0-9]+-[0-9]+-[0-9]+-128750-' 1 120
+assert-log 'Challenger.s Might on summon Soulspitter Cobra .* of Player-' >= 1
+# Piece 3: a Ghostly Brute added by GM carries Challenger's Might; the party fights it, then .npc set level on it mid-run
+type .npc add temp 135231
+wait-log 'Challenger.s Might on summon Ghostly Brute' 1 20
+type /target Ghostly Brute
+type .npc set level 88
+console '.mythicplus status Rayna'
+assert-log 'level dependant stats of Ghostly Brute .* under Challenger.s Might at level 88' >= 1

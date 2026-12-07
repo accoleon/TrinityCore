@@ -1,0 +1,9 @@
+# Piece 2, fourth attempt in the same +3 run. Lookout Rakana and Famos cast their summon spells at their victim
+# (SmartAI target 2) with self-range spells and never summoned. Midnight summoners that cast on themselves (target 1):
+# Ruthless Totemcaller 245143 casts 1246820 in combat (0-9 s), which summons Magma Totem 248666 through SummonProperties 5066
+# (wild, UseSummonerFaction); Spirit of Hunger 245855 casts 1238760 (0.5-3.5 s), which summons Starvation Effigy 245567
+# through SummonProperties 4873 (wild). A Starvation Effigy added by GM (.npc add temp) is the comparison.
+type .npc add temp 245567
+type .npc add temp 245143
+type .npc add temp 245855
+wait-log 'on summon (Magma Totem|Starvation Effigy) .* of Creature-[0-9]+-[0-9]+-[0-9]+-[0-9]+-(245143|245855)-' 1 120

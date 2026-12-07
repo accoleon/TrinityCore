@@ -1,0 +1,10 @@
+# Piece 2, second attempt in the same +3 run: the two Lookout Rakanas of run-plus3-summons.test evaded without casting.
+# The Font frame and the bags are closed (Escape: the harness gets no .wth reply while a keystone runs), Rayna targets a
+# Lookout Rakana and starts attacking it so that the party fights it (Rakana casts 254721 10-20 s into combat).
+key Escape
+key Escape
+key Escape
+type .npc add temp 128750
+type /target Lookout Rakana
+type /startattack
+wait-log 'Challenger.s Might on summon Soulspitter Cobra .* of Creature-[0-9]+-[0-9]+-[0-9]+-128750-' 1 90
