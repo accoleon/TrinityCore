@@ -1,0 +1,5 @@
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid = r.guid WHERE c.name = 'Tuskara' AND r.quest = 65914" == 1
+db world "SELECT COUNT(*) FROM gameobject WHERE guid BETWEEN 99472000 AND 99472999" == 462
+db world "SELECT COUNT(*) FROM gameobject a JOIN gameobject b ON a.id = b.id AND a.guid < b.guid WHERE a.guid BETWEEN 99472000 AND 99472999 AND b.guid BETWEEN 99472000 AND 99472999 AND POW(a.position_x - b.position_x, 2) + POW(a.position_y - b.position_y, 2) + POW(a.position_z - b.position_z, 2) <= 9" == 0
+db world "SELECT COUNT(*) FROM updates WHERE name = '2026_12_06_28_world_quest_chests_lw.sql' AND hash = '40AAED52A81458BA8CAD0275C8294CD0AC111492'" == 1
+log DBErrors.log "GUID: 9947\d+ Entry: 37617[24]" == 0
