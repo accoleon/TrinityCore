@@ -1,0 +1,5 @@
+db world "SELECT COUNT(*) FROM updates WHERE name = '2026_12_06_31_world_quest_objective_gameobjects_lw.sql' AND state = 'RELEASED'" == 1
+db world "SELECT COUNT(*) FROM gameobject WHERE guid BETWEEN 99473000 AND 99474999" == 223
+db world "SELECT COUNT(*) FROM gameobject WHERE id = 377225" == 3
+db world "SELECT flags FROM gameobject_template_addon WHERE entry = 377225" == 262144
+log DBErrors.log "9947[34][0-9]{3}" == 0
