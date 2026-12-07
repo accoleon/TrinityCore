@@ -1,0 +1,8 @@
+db "SELECT primarySpecialization FROM characters WHERE name='Fanley'" == 70
+db "SELECT primarySpecialization FROM characters WHERE name='Korban'" == 258
+db "SELECT primarySpecialization FROM characters WHERE name='Argyll'" == 262
+db "SELECT primarySpecialization FROM characters WHERE name='Jayson'" == 269
+db "SELECT primarySpecialization FROM characters WHERE name='Sarsam'" == 102
+db "SELECT primarySpecialization FROM characters WHERE name='Kozal'" == 1467
+db "SELECT COUNT(*) FROM character_bot_rotation br JOIN characters c ON c.guid=br.guid WHERE c.name IN ('Fanley','Korban','Argyll','Jayson','Sarsam','Kozal')" == 0
+db "SELECT COUNT(*) FROM characters c JOIN character_bot_roster r ON r.guid=c.guid LEFT JOIN character_bot_rotation p ON p.guid=c.guid WHERE c.primarySpecialization=1473 AND p.guid IS NULL" == 0
