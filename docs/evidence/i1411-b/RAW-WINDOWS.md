@@ -4,7 +4,7 @@ The worldserver Server.log of each bargain's boot, copied at the end of the boot
 
 | bargain | boot binary | MythicPlus.Affixes | path | md5 |
 |---|---|---|---|---|
-| Ascendant (148) | built from fdb21e200c's source (stamped ca212d45eb85+) | "148 9 0 0" | stacks/evidence-archive-2026-12-07/docs/evidence/i1411-b/server-ascendant.log | 513da9314fd406a8bc171287f4d6bf18 |
+| Ascendant (148) | 2c5b85562ea6+ (the uncommitted change is fdb21e200c, the NullCreatureAI script id) | "148 9 0 0" | stacks/evidence-archive-2026-12-07/docs/evidence/i1411-b/server-ascendant.log | 513da9314fd406a8bc171287f4d6bf18 |
 | Voidbound (158) | fdb21e200cb9 | "158 9 0 0" | stacks/evidence-archive-2026-12-07/docs/evidence/i1411-b/server-voidbound.log | 313bdcae9b7284ce3f7c336501b32144 |
 | Devour (160) | 138843a4b71a | "160 9 0 0" | stacks/evidence-archive-2026-12-07/docs/evidence/i1411-b/server-devour.log | 78cffb9b4faab7ae84998936351d095d |
 
