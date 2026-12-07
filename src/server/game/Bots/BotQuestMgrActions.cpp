@@ -7307,6 +7307,9 @@ void BotQuestMgr::DoHint(Player* bot, State& state, BotGuideStep const& step)
                 {
                     state.ObjectiveKillStep = state.Step;
                     state.ObjectiveKillRoute = state.Route;
+                    // The layer's hunt point resolves again without the row's point.
+                    state.LayerHints.PointTried = false;
+                    state.LayerHints.HasPoint = false;
                     GuideEv("step", "objective_kill", bot, state).UInt("quest", step.QuestId).UInt("objective", own->ID)
                         .UInt("creature", uint32(own->ObjectID)).UInt("prey", prey.front()).UInt("prey_entries", uint32(prey.size()))
                         .Emit();
