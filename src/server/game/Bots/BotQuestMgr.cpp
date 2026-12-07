@@ -4309,7 +4309,9 @@ bool BotQuestMgr::ResumeRouteCursor(Player* bot, BotGuideRoute const*& route, ui
             return true;
         }
 
-        BotGuideRoute const* onMap = sBotGuideMgr->SelectRoute(bot);
+        // A guide whose own map is the bot's map keeps its cursor even when this
+        // row's target map is unreachable: the route gives that row up or skips it.
+        BotGuideRoute const* onMap = stored->MapId != bot->GetMapId() ? sBotGuideMgr->SelectRoute(bot) : nullptr;
         if (onMap && onMap->MapId == bot->GetMapId() && onMap->Key != cursor->GuideKey)
         {
             GuideEvBot("cursor", "dropped", bot).Str("guide", cursor->GuideKey).UInt("cursor_step", cursor->Step).Str("reason", "other_map").UInt("guide_map", stored->MapId).UInt("map", bot->GetMapId()).Emit();
