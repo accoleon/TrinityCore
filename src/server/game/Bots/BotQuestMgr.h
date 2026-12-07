@@ -877,6 +877,10 @@ private:
         // row reads them to see that its use landed this tick (HandOverToBoundTalkRow).
         uint32 ItemUseLandedCount = 0;
         uint32 ItemUseLandedEntry = 0;
+        // The step (and its open key) whose item lands on a creature whose gossip hello credits the row's objective
+        // without crediting it: its use row opens that gossip (CreditGossipHelloProxyObjective) instead of using the item.
+        uint32 ItemUseHelloStep = UINT32_MAX;
+        uint32 ItemUseHelloKey = UINT32_MAX;
         // The creatures this step's item use landed on (SPELL_CAST_OK), same key as the streak above. The next
         // pick skips them: a creature whose SmartAI SPELLHIT credit is NOT_REPEATABLE credits once per life (a respawn has
         // a new guid).
@@ -1942,6 +1946,9 @@ private:
     /// \a pointRadius is how far from the row's point a crediting creature may stand.
     bool CreditGossipHelloProxyObjective(Player* bot, State& state, BotGuideStep const& step,
         std::function<bool()> const& refuseHello = {}, float pointRadius = 40.0f);
+
+    /// Whether the creature \a entry's SmartAI gossip hello credits the MONSTER objective of \a step's quest the row names.
+    static bool GossipHelloCreditsStepObjective(uint32 entry, BotGuideStep const& step);
 
     /// Credit an incomplete MONSTER objective of \a step's quest that the world
     /// never spawns by *using* the scripted gameobject the step's own guide point
