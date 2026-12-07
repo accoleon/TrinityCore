@@ -24,6 +24,7 @@
 #include "ObjectGuid.h"
 #include <ctime>
 #include <functional>
+#include <memory>
 #include <optional>
 #include <string>
 #include <vector>
@@ -32,6 +33,7 @@ class Creature;
 class InstanceMap;
 class Item;
 class Player;
+class XalatathBargain;
 struct MapChallengeModeEntry;
 
 enum class ChallengeModeRunState : uint8
@@ -145,6 +147,8 @@ public:
     static uint32 ComputeResilientLevel(PreparedQueryResult const& result);
     // the player's own Void Pulsar (own) or the first Void Pulsar of another player (GM staging of a contact)
     Creature* FindVoidPulsar(Player* player, bool own) const;
+    // the run's Xal'atath's Bargain: Ascendant, Voidbound or Devour, nullptr before the timer starts or without one
+    XalatathBargain* GetBargain() const { return _bargain.get(); }
 
 private:
     struct VoidPulsar
@@ -198,6 +202,7 @@ private:
     uint32 _pulsarCastLeftMs;       // the running Void Pulsar cast, 0 when none
     uint32 _pulsarMoveMs;
     std::vector<VoidPulsar> _voidPulsars;
+    std::unique_ptr<XalatathBargain> _bargain;
 };
 
 #endif // TRINITYCORE_CHALLENGE_MODE_RUN_H

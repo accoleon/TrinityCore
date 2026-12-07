@@ -17,6 +17,7 @@
 
 #include "ChallengeModeRun.h"
 #include "WeeklyRewards.h"
+#include "XalatathBargain.h"
 #include "CharacterDatabase.h"
 #include "Config.h"
 #include "Creature.h"
@@ -114,6 +115,8 @@ void ChallengeModeRun::Update(uint32 diff)
     if (_state == ChallengeModeRunState::Running)
     {
         UpdatePulsar(diff);
+        if (_bargain)
+            _bargain->Update(diff);
         return;
     }
 
@@ -147,6 +150,11 @@ void ChallengeModeRun::BeginTimer()
     TC_LOG_INFO("server.mythicplus", "Mythic+: Xal'atath's Bargain: Pulsar ({}) {} in keystone {} +{} (instance {}), affixes {} {} {} {}",
         KEYSTONE_AFFIX_XALATATHS_BARGAIN_PULSAR, HasAffix(KEYSTONE_AFFIX_XALATATHS_BARGAIN_PULSAR) ? "active" : "not active",
         _challengeMode->ID, _level, _map->GetInstanceId(), _affixes[0], _affixes[1], _affixes[2], _affixes[3]);
+
+    _bargain = XalatathBargain::Create(this, _map);
+    if (_bargain)
+        TC_LOG_INFO("server.mythicplus", "Mythic+: Xal'atath's Bargain: {} ({}) active in keystone {} +{} (instance {})", _bargain->GetName(), _bargain->GetAffixId(),
+            _challengeMode->ID, _level, _map->GetInstanceId());
 }
 
 void ChallengeModeRun::UpdatePulsar(uint32 diff)
@@ -485,6 +493,8 @@ void ChallengeModeRun::OnScenarioCompleted()
     _finalDurationMs = GetElapsedMs();
     _state = ChallengeModeRunState::Completed;
     DespawnVoidPulsars();
+    if (_bargain)
+        _bargain->Despawn("completion");
 
     uint32 upgradeLevels = ComputeUpgradeLevels(_finalDurationMs);
     bool inTime = upgradeLevels > 0;
@@ -579,6 +589,8 @@ void ChallengeModeRun::Abandon(Player* player)
 
     _state = ChallengeModeRunState::Abandoned;
     DespawnVoidPulsars();
+    if (_bargain)
+        _bargain->Despawn("reset");
     _map->DoOnPlayers([](Player* member)
     {
         member->RemoveAurasDueToSpell(SPELL_CHALLENGERS_BURDEN);
