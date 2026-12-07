@@ -1,0 +1,4 @@
+db world "SELECT name FROM updates WHERE name='2026_12_06_30_world_i1518_in_memory_of_ysera_credit.sql' AND state='RELEASED'" == 2026_12_06_30_world_i1518_in_memory_of_ysera_credit.sql
+db world "SELECT COUNT(*) FROM areatrigger WHERE SpawnId=99460001" == 1
+db world "SELECT COUNT(*) FROM smart_scripts WHERE entryorguid=187270 AND source_type=0 AND id IN (106,107)" == 2
+db "SELECT COUNT(*) FROM character_queststatus_rewarded WHERE guid=82 AND quest=66011" == 1
