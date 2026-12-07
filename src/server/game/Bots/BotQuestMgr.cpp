@@ -2527,6 +2527,27 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
         BotGuideCondMaybeLogCounters();
     }
 
+    // A row of a quest this pass gave up as instance content plans no trip to its point: its own rows are passed as
+    // a unit, and a quest-less row of the same guide step (the `collect` line of a dungeon boss's `kill`, the `talk`
+    // beside its turn-in) is that quest's work too and is passed with it.
+    if (step.QuestId)
+    {
+        if (auto const itr = state.GivenUpQuests.find(step.QuestId);
+            itr != state.GivenUpQuests.end() && itr->second.Reason == PROBLEM_INSTANCE_CONTENT)
+        {
+            AdvancePastQuest(bot, state, step.QuestId, "given_up");
+            return;
+        }
+    }
+    else if (IsInstanceContentSubRow(state))
+    {
+        GuideEv("step", "skipped", bot, state).Str("guide", state.Route->Key).UInt("zygor_step", step.Order).Str("action", ActionName(step.Action))
+            .Str("kind", PROBLEM_INSTANCE_CONTENT).Emit();
+        ScopedValue<char const*> const closeAs(state.EvAdvanceAs, "given_up");
+        Advance(bot, state);
+        return;
+    }
+
     // Start the routed trip to the step's travel target: the same place the
     // step-entry diagnostic above reports the guide point from. A cast in
     // progress (a hop's spell, a mount) must not be cancelled by the step's own
@@ -2606,17 +2627,6 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
     if (step.QuestId && state.GivenUpQuests.count(step.QuestId))
     {
         AdvancePastQuest(bot, state, step.QuestId);
-        return;
-    }
-
-    // A quest-less row of a guide step whose quest row was given up as instance content (the `collect` line of a
-    // dungeon boss's `kill`, the `talk` beside its turn-in) is that quest's work too and is passed with it.
-    if (!step.QuestId && IsInstanceContentSubRow(state))
-    {
-        GuideEv("step", "skipped", bot, state).Str("guide", state.Route->Key).UInt("zygor_step", step.Order).Str("action", ActionName(step.Action))
-            .Str("kind", PROBLEM_INSTANCE_CONTENT).Emit();
-        ScopedValue<char const*> const closeAs(state.EvAdvanceAs, "given_up");
-        Advance(bot, state);
         return;
     }
 
