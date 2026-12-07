@@ -1,0 +1,47 @@
+entry	name	npcflag_before	status	reason
+11178	Borgosh Corebender	16	fixed	OR 2 into creature_template.npcflag; no SmartAI 81/82/83 or C++ script manages its flag
+13179	Wing Commander Guse	1	fixed	OR 2 into creature_template.npcflag; no SmartAI 81/82/83 or C++ script manages its flag
+13181	Wing Commander Mulverick	1	fixed	OR 2 into creature_template.npcflag; no SmartAI 81/82/83 or C++ script manages its flag
+13437	Wing Commander Ichman	1	fixed	OR 2 into creature_template.npcflag; no SmartAI 81/82/83 or C++ script manages its flag
+13438	Wing Commander Slidore	1	fixed	OR 2 into creature_template.npcflag; no SmartAI 81/82/83 or C++ script manages its flag
+13439	Wing Commander Vipore	1	fixed	OR 2 into creature_template.npcflag; no SmartAI 81/82/83 or C++ script manages its flag
+13447	Corporal Noreg Stormpike	1	fixed	OR 2 into creature_template.npcflag; no SmartAI 81/82/83 or C++ script manages its flag
+15294	Feral Tender	0	fixed	OR 2 into creature_template.npcflag; no SmartAI 81/82/83 or C++ script manages its flag
+19169	Blood Elf Commoner	1	fixed	OR 2 into creature_template.npcflag; no SmartAI 81/82/83 or C++ script manages its flag
+19171	Draenei Commoner	1	fixed	OR 2 into creature_template.npcflag; no SmartAI 81/82/83 or C++ script manages its flag
+19176	Tauren Commoner	1	fixed	OR 2 into creature_template.npcflag; no SmartAI 81/82/83 or C++ script manages its flag
+19177	Troll Commoner	1	fixed	OR 2 into creature_template.npcflag; no SmartAI 81/82/83 or C++ script manages its flag
+19227	Griftah	129	fixed	OR 2 into creature_template.npcflag; no SmartAI 81/82/83 or C++ script manages its flag
+20102	Goblin Commoner	1	fixed	OR 2 into creature_template.npcflag; no SmartAI 81/82/83 or C++ script manages its flag
+31081	Officer Van Rossem	1	fixed	OR 2 into creature_template.npcflag; no SmartAI 81/82/83 or C++ script manages its flag
+35198	Talrendis Ancient	1	fixed	OR 2 into creature_template.npcflag; no SmartAI 81/82/83 or C++ script manages its flag
+38895	Lilian Voss	1	fixed	OR 2 into creature_template.npcflag; no SmartAI 81/82/83 or C++ script manages its flag
+45150	Bree Ironstock	1	fixed	OR 2 into creature_template.npcflag; no SmartAI 81/82/83 or C++ script manages its flag
+45540	Krenk Choplimb	16	fixed	OR 2 into creature_template.npcflag; no SmartAI 81/82/83 or C++ script manages its flag
+49230	Marshal Redpath	1	fixed	OR 2 into creature_template.npcflag; no SmartAI 81/82/83 or C++ script manages its flag
+49231	Valdred Moray	1	fixed	OR 2 into creature_template.npcflag; no SmartAI 81/82/83 or C++ script manages its flag
+49340	Scarlet Corpse	0	fixed	OR 2 into creature_template.npcflag; no SmartAI 81/82/83 or C++ script manages its flag
+51733	Lasha Gearwheel	1	fixed	OR 2 into creature_template.npcflag; no SmartAI 81/82/83 or C++ script manages its flag
+79241	Prophet Velen	1	fixed	OR 2 into creature_template.npcflag; no SmartAI 81/82/83 or C++ script manages its flag
+102278	Lieutenant Sinclari	1	fixed	OR 2 into creature_template.npcflag; no SmartAI 81/82/83 or C++ script manages its flag
+112555	Flameweaver Ovin	1	fixed	OR 2 into creature_template.npcflag; no SmartAI 81/82/83 or C++ script manages its flag
+167126	Wrathion	0	skipped	C++ npc_prisoner_q55879_private (zone_exiles_reach.cpp:6386) calls RemoveNpcFlag(QUESTGIVER) at runtime
+186547	Lil Ki	128	fixed	OR 2 into creature_template.npcflag; no SmartAI 81/82/83 or C++ script manages its flag
+187800	Maddy Scattershot	0	fixed	OR 2 into creature_template.npcflag; no SmartAI 81/82/83 or C++ script manages its flag
+189973	Kemora	0	fixed	OR 2 into creature_template.npcflag; no SmartAI 81/82/83 or C++ script manages its flag
+192335	Arch Enchanter Celeste	0	fixed	OR 2 into creature_template.npcflag; no SmartAI 81/82/83 or C++ script manages its flag
+192926	Trainer Frodrum	0	fixed	OR 2 into creature_template.npcflag; no SmartAI 81/82/83 or C++ script manages its flag
+193108	Azley	0	fixed	OR 2 into creature_template.npcflag; no SmartAI 81/82/83 or C++ script manages its flag
+193835	Mahra Treebender	0	fixed	OR 2 into creature_template.npcflag; no SmartAI 81/82/83 or C++ script manages its flag
+194590	Hemet Nesingwary Jr.	0	fixed	OR 2 into creature_template.npcflag; no SmartAI 81/82/83 or C++ script manages its flag
+194680	Venthi	0	fixed	OR 2 into creature_template.npcflag; no SmartAI 81/82/83 or C++ script manages its flag
+194904	Muqur Rain-Touched	0	fixed	OR 2 into creature_template.npcflag; no SmartAI 81/82/83 or C++ script manages its flag
+195454	Hunt Instructor Basku	0	fixed	OR 2 into creature_template.npcflag; no SmartAI 81/82/83 or C++ script manages its flag
+195547	Farrier Rondare	128	fixed	OR 2 into creature_template.npcflag; no SmartAI 81/82/83 or C++ script manages its flag
+195935	Tavio	0	fixed	OR 2 into creature_template.npcflag; no SmartAI 81/82/83 or C++ script manages its flag
+196018	Omapurita	128	fixed	OR 2 into creature_template.npcflag; no SmartAI 81/82/83 or C++ script manages its flag
+196544	Norukk	128	fixed	OR 2 into creature_template.npcflag; no SmartAI 81/82/83 or C++ script manages its flag
+196620	Pleeqi	0	fixed	OR 2 into creature_template.npcflag; no SmartAI 81/82/83 or C++ script manages its flag
+196707	Quartermaster Huseng	128	fixed	OR 2 into creature_template.npcflag; no SmartAI 81/82/83 or C++ script manages its flag
+221890	Dawn	0	fixed	OR 2 into creature_template.npcflag; no SmartAI 81/82/83 or C++ script manages its flag
+224807	Brunhold	0	fixed	OR 2 into creature_template.npcflag; no SmartAI 81/82/83 or C++ script manages its flag
