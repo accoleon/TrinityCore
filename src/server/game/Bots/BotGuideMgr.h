@@ -949,7 +949,7 @@ private:
     std::map<std::string, GuideStartPoint> _guideStartPoints;
     mutable std::mutex _refusedMapsMutex;
     /// The bots that logged `raiding_disabled` this session (cleared by `StopBot`).
-    std::set<ObjectGuid> _raidingDisabledLogged;
+    std::set<ObjectGuid> _raidingDisabledLogged;   // bot-state: teardown BotGuideMgr::StopBot
     mutable std::mutex _raidingDisabledMutex;
     struct SnapResult { bool Found = false; float X = 0.0f, Y = 0.0f, Z = 0.0f; };
     mutable std::mutex _snapMutex;
