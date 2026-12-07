@@ -1,21 +1,10 @@
-# Ula'tek: Gore Rattle and Ula'tek (the timed adds have left or are not targeted: the encounter is DONE when both die).
+# Ula'tek: the kill on Ula'tek alone (the encounter is DONE on her death and Gore Rattle 259555 leaves with her; /target Gore
+# Rattle would select the friendly Gore Rattle 267418 of the arena edge).
 type /cleartarget
 sleep 1
 key Return
 sleep 1
-type /target Gore Rattle
-sleep 1
-key Return
-sleep 1
-type /s .damage 2000000000
-sleep 1
-key Return
-sleep 1
-type /cleartarget
-sleep 1
-key Return
-sleep 1
-type /target Ula\'tek
+type /target Ula
 sleep 1
 key Return
 sleep 1

@@ -1,0 +1,12 @@
+# Before the restart: the ten bots leave the instance for Stormwind; the GM character stays at Nek'zali's spot.
+console bots teleport Agdem -8835 630 94.0 0
+console bots teleport Sarsam -8835 630 94.0 0
+console bots teleport Halsey -8835 630 94.0 0
+console bots teleport Fanley -8835 630 94.0 0
+console bots teleport Kevyn -8835 630 94.0 0
+console bots teleport Jayson -8835 630 94.0 0
+console bots teleport Hrwarr -8835 630 94.0 0
+console bots teleport Kozal -8835 630 94.0 0
+console bots teleport Vpdkrune -8835 630 94.0 0
+console bots teleport Vpdkrunf -8835 630 94.0 0
+sleep 8

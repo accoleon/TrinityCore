@@ -1,0 +1,97 @@
+# After the restart with encounters 0-4 DONE in the saved lock: the GM character (god mode again after the login) visits
+# each defeated boss's spot; no boss creature spawns there (no 'spawned' line; /target by name finds no living hostile unit:
+# the client hides creature names in the instance (UnitName returns a secret value), and the friendly Trader Gebbo 262174 and
+# First Mate Nama 262172 of the explorers' camp match the names).
+sleep 3
+type /s .cheat god on
+sleep 1
+key Return
+sleep 1
+type /s .go xyz 180 -0.2 522.0 3004
+sleep 1
+key Return
+sleep 5
+type /s .npc near 40
+sleep 1
+key Return
+sleep 2
+type /cleartarget
+sleep 1
+key Return
+sleep 1
+type /target Nek
+sleep 1
+key Return
+sleep 1
+expect "eval return UnitExists('target') and UnitCanAttack('player','target') and not UnitIsDead('target') or false" "$.results[0]" == false
+type /s .go xyz 695 -335 457.9 3004
+sleep 1
+key Return
+sleep 5
+type /s .npc near 40
+sleep 1
+key Return
+sleep 2
+type /cleartarget
+sleep 1
+key Return
+sleep 1
+type /target Blood of Ula
+sleep 1
+key Return
+sleep 1
+expect "eval return UnitExists('target') and UnitCanAttack('player','target') and not UnitIsDead('target') or false" "$.results[0]" == false
+type /s .go xyz 690 460 451.7 3004
+sleep 1
+key Return
+sleep 5
+type /s .npc near 40
+sleep 1
+key Return
+sleep 2
+type /cleartarget
+sleep 1
+key Return
+sleep 1
+type /target Trader Gebbo
+sleep 1
+key Return
+sleep 1
+expect "eval return UnitExists('target') and UnitCanAttack('player','target') and not UnitIsDead('target') or false" "$.results[0]" == false
+type /s .go xyz 430 -290 557.6 3004
+sleep 1
+key Return
+sleep 5
+type /s .npc near 40
+sleep 1
+key Return
+sleep 2
+type /cleartarget
+sleep 1
+key Return
+sleep 1
+type /target Vashnik
+sleep 1
+key Return
+sleep 1
+expect "eval return UnitExists('target') and UnitCanAttack('player','target') and not UnitIsDead('target') or false" "$.results[0]" == false
+type /s .go xyz 388.6 405.6 528.2 3004
+sleep 1
+key Return
+sleep 5
+type /s .npc near 40
+sleep 1
+key Return
+sleep 2
+type /cleartarget
+sleep 1
+key Return
+sleep 1
+type /target Sszorak
+sleep 1
+key Return
+sleep 1
+expect "eval return UnitExists('target') and UnitCanAttack('player','target') and not UnitIsDead('target') or false" "$.results[0]" == false
+assert-log 'Nek.zali the Soulcoiler \(259927\) spawned' == 0
+assert-log 'Sszorak \(257347\) spawned' == 0
+assert-log 'Vashnik \(259181\) spawned' == 0

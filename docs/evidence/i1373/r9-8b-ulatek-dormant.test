@@ -1,0 +1,29 @@
+# Ula'tek (encounter 7), Stage Two: while Ula'tek is dormant the GM deals 30,000,000 to Gore Rattle (the target
+# kept from the pull) twice and to Ula'tek once; both creatures of the pool drop the damage.
+wait-log 'Ula.tek dives, dormant' 1 200
+sleep 2
+type /s .damage 30000000
+sleep 1
+key Return
+sleep 1
+sleep 2
+assert-log 'shared health: Gore Rattle \(259555\) takes no damage, Ula.tek is dormant' >= 1
+type /s .damage 30000000
+sleep 1
+key Return
+sleep 1
+sleep 1
+type /cleartarget
+sleep 1
+key Return
+sleep 1
+type /target Ula
+sleep 1
+key Return
+sleep 1
+type /s .damage 30000000
+sleep 1
+key Return
+sleep 1
+sleep 2
+assert-log 'shared health: Ula.tek \(268956\) takes no damage, Ula.tek is dormant' >= 1

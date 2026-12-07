@@ -1,0 +1,31 @@
+# Ula'tek (encounter 7), Stage Three: one 30,000,000 chunk on Ula'tek (shared with Gore Rattle), then the kill;
+# the encounter is DONE on Ula'tek's death and Gore Rattle leaves with her.
+wait-log 'Ula.tek surfaces, no longer dormant' 1 60
+sleep 2
+type /cleartarget
+sleep 1
+key Return
+sleep 1
+type /target Ula
+sleep 1
+key Return
+sleep 1
+type /s .damage 30000000
+sleep 1
+key Return
+sleep 1
+sleep 2
+type /cleartarget
+sleep 1
+key Return
+sleep 1
+type /target Ula
+sleep 1
+key Return
+sleep 1
+type /s .damage 2000000000
+sleep 1
+key Return
+sleep 1
+sleep 4
+assert-log 'encounter 7 \(DungeonEncounter 3492\) IN_PROGRESS -> DONE' >= 1
