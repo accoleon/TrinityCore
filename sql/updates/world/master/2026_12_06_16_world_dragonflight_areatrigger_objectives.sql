@@ -115,7 +115,7 @@ INSERT INTO `areatrigger` (`SpawnId`, `AreaTriggerCreatePropertiesId`, `IsCustom
 (99450308, 99450308, 1, 2444, '0', 425.57, -2428.74, 1035.84, 0, 0, 0, 0, '', 'Hall of the Aspects (66174) - Enter the Hall of the Aspects through the nearby Teleporter (guide row 383523)', 0),
 (99450309, 99450309, 1, 2444, '0', 423.55, -2441.90, 1036.00, 0, 0, 0, 0, '', 'The Other Side (66636) - Make your way inside (guide row 383507)', 0),
 (99450310, 99450310, 1, 2444, '0', 473.50, -2378.11, 1029.95, 0, 0, 0, 0, '', 'The Other Side (66636) - Ascend the scaffolding to the location of the third watcher (guide row 383505)', 0),
-(99450311, 99450311, 1, 2444, '0', -5123.13, 1012.46, 811.00, 0, 0, 0, 0, '', 'The Many Images of Kalecgos (65689) - Azure Archives reached (guide row 379895)', 0),
+(99450311, 99450311, 1, 2444, '0', -5123.13, 1012.46, 785.60, 0, 0, 0, 0, '', 'The Many Images of Kalecgos (65689) - Azure Archives reached (guide row 379895)', 0),
 (99450312, 99450312, 1, 2444, '0', -5301.68, 1184.48, 749.47, 0, 0, 0, 0, '', 'Straight to the Top (65852) - Azure Archives apex reached (guide row 379914)', 0),
 (99450313, 99450313, 1, 2444, '0', 968.33, 885.11, 127.71, 0, 0, 0, 0, '', 'It Belongs in a Museum... Eventually (66547) - Meet up with Toddy and Naleidea at the Dragonscale Basecamp (guide row 383555)', 0),
 (99450314, 99450314, 1, 2444, '0', -2776.51, -1681.11, 967.34, 0, 0, 0, 0, '', 'To Rhonin''s Shield (65886) - Rhonin''s Shield reached (guide row 380400)', 0),
