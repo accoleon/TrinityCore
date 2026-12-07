@@ -1,0 +1,68 @@
+encounter_row|n|bots
+priority_mark|18|1
+soak|8|8
+tank_swap|6|2
+utc|name|type|payload
+22:13:39|Hrwarr|tank_swap|{"encounter":3470,"boss":"Nek'zali the Soulcoiler","from":"Halsey","aura":1284109,"from_stacks":6,"own_stacks":0,"taunt":355,"result":"taunted","cast_result":0}
+22:14:02|Halsey|tank_swap|{"encounter":3470,"boss":"Nek'zali the Soulcoiler","from":"Hrwarr","aura":1284109,"from_stacks":6,"own_stacks":0,"taunt":355,"result":"taunted","cast_result":0}
+22:14:10|Halsey|priority_mark|{"encounter":3470,"icon":7,"entry":261509,"target":"Restless Amani","target_guid":"Creature-0-1-3004-0-261509-0000000B72","rank":1,"home_yd":29.401676177978516,"adds":2,"why":"no priority add holds Skull"}
+22:14:10|Halsey|priority_mark|{"encounter":3470,"icon":6,"entry":261509,"target":"Restless Amani","target_guid":"Creature-0-1-3004-0-261509-0000000B71","rank":1,"home_yd":29.401973724365234,"adds":2,"why":"the next priority add"}
+22:14:14|Halsey|priority_mark|{"encounter":3470,"icon":7,"entry":261509,"target":"Restless Amani","target_guid":"Creature-0-1-3004-0-261509-0000000B71","rank":1,"home_yd":22.039894104003906,"adds":5,"why":"no priority add holds Skull"}
+22:14:14|Halsey|priority_mark|{"encounter":3470,"icon":6,"entry":261509,"target":"Restless Amani","target_guid":"Creature-0-1-3004-0-261509-0000000BA6","rank":1,"home_yd":22.3599796295166,"adds":5,"why":"the next priority add"}
+22:14:17|Halsey|priority_mark|{"encounter":3470,"icon":7,"entry":261509,"target":"Restless Amani","target_guid":"Creature-0-1-3004-0-261509-0000000BA6","rank":1,"home_yd":14.829211235046387,"adds":4,"why":"no priority add holds Skull"}
+22:14:17|Halsey|priority_mark|{"encounter":3470,"icon":6,"entry":261509,"target":"Restless Amani","target_guid":"Creature-0-1-3004-0-261509-0000000BA5","rank":1,"home_yd":14.83584976196289,"adds":4,"why":"the next priority add"}
+22:14:18|Hrwarr|tank_swap|{"encounter":3470,"boss":"Nek'zali the Soulcoiler","from":"Halsey","aura":1284109,"from_stacks":6,"own_stacks":0,"taunt":355,"result":"taunted","cast_result":0}
+22:14:18|Halsey|priority_mark|{"encounter":3470,"icon":7,"entry":261509,"target":"Restless Amani","target_guid":"Creature-0-1-3004-0-261509-0000000BA5","rank":1,"home_yd":12.330124855041504,"adds":3,"why":"no priority add holds Skull"}
+22:14:18|Halsey|priority_mark|{"encounter":3470,"icon":6,"entry":261509,"target":"Restless Amani","target_guid":"Creature-0-1-3004-0-261509-0000000BB4","rank":1,"home_yd":15.565140724182129,"adds":3,"why":"the next priority add"}
+22:14:20|Halsey|priority_mark|{"encounter":3470,"icon":7,"entry":261509,"target":"Restless Amani","target_guid":"Creature-0-1-3004-0-261509-0000000BB4","rank":1,"home_yd":10.553643226623535,"adds":2,"why":"no priority add holds Skull"}
+22:14:20|Halsey|priority_mark|{"encounter":3470,"icon":6,"entry":261509,"target":"Restless Amani","target_guid":"Creature-0-1-3004-0-261509-0000000BB3","rank":1,"home_yd":22.625417709350586,"adds":2,"why":"the next priority add"}
+22:14:21|Halsey|priority_mark|{"encounter":3470,"icon":7,"entry":261509,"target":"Restless Amani","target_guid":"Creature-0-1-3004-0-261509-0000000BB3","rank":1,"home_yd":20.11368751525879,"adds":1,"why":"no priority add holds Skull"}
+22:14:33|Halsey|tank_swap|{"encounter":3470,"boss":"Nek'zali the Soulcoiler","from":"Hrwarr","aura":1284109,"from_stacks":6,"own_stacks":0,"taunt":355,"result":"taunted","cast_result":0}
+22:15:03|Halsey|priority_mark|{"encounter":3470,"icon":7,"entry":263050,"target":"Echo of Jawae","target_guid":"Creature-0-1-3004-0-263050-0000000FCE","rank":0,"home_yd":16.129602432250977,"adds":2,"why":"no priority add holds Skull"}
+22:15:03|Halsey|priority_mark|{"encounter":3470,"icon":6,"entry":263050,"target":"Echo of Jawae","target_guid":"Creature-0-1-3004-0-263050-0000000FCD","rank":0,"home_yd":16.12982749938965,"adds":2,"why":"the next priority add"}
+22:15:25|Halsey|priority_mark|{"encounter":3470,"icon":7,"entry":263050,"target":"Echo of Jawae","target_guid":"Creature-0-1-3004-0-263050-0000000FCD","rank":0,"home_yd":16.12982749938965,"adds":1,"why":"no priority add holds Skull"}
+22:16:05|Hrwarr|tank_swap|{"encounter":3470,"boss":"Nek'zali the Soulcoiler","from":"Halsey","aura":1284109,"from_stacks":6,"own_stacks":0,"taunt":355,"result":"taunted","cast_result":0}
+22:16:20|Halsey|tank_swap|{"encounter":3470,"boss":"Nek'zali the Soulcoiler","from":"Hrwarr","aura":1284109,"from_stacks":10,"own_stacks":0,"taunt":355,"result":"taunted","cast_result":0}
+22:16:21|Halsey|priority_mark|{"encounter":3470,"icon":7,"entry":261509,"target":"Restless Amani","target_guid":"Creature-0-1-3004-0-261509-000000189E","rank":1,"home_yd":29.928937911987305,"adds":2,"why":"no priority add holds Skull"}
+22:16:21|Halsey|priority_mark|{"encounter":3470,"icon":6,"entry":261509,"target":"Restless Amani","target_guid":"Creature-0-1-3004-0-261509-000000189F","rank":1,"home_yd":29.9553165435791,"adds":2,"why":"the next priority add"}
+22:16:29|Halsey|priority_mark|{"encounter":3470,"icon":7,"entry":261509,"target":"Restless Amani","target_guid":"Creature-0-1-3004-0-261509-00000018AB","rank":1,"home_yd":12.871255874633789,"adds":2,"why":"no priority add holds Skull"}
+22:16:29|Halsey|priority_mark|{"encounter":3470,"icon":6,"entry":261509,"target":"Restless Amani","target_guid":"Creature-0-1-3004-0-261509-00000018B7","rank":1,"home_yd":18.620899200439453,"adds":2,"why":"the next priority add"}
+utc|marked|caster|soakers|bots
+22:15:17|Hrwarr|Echo of Jawae|4|Franklin,Kozal,Hrwarr,Jayson,Enseth
+22:15:22|Hrwarr|Echo of Jawae|3|Hrdruid,Wgmage,Joel
+what|target|reason|n
+target_assist|Restless Amani|it died|285
+target_assist|Restless Amani|it carries the party's Cross mark|184
+target_assist|Restless Amani|it carries the party's Skull mark|115
+target_assist|Echo of Jawae|it died|50
+target_assist|Restless Amani|it switches to 'Restless Amani' (entry 261509)|40
+target_assist|Restless Amani|it switches to 'Nek'zali the Soulcoiler' (entry 259927)|27
+target_assist|Restless Amani|the anchor's victim|27
+target_assist|Echo of Jawae|it carries the party's Cross mark|23
+target_assist|Echo of Jawae|it carries the party's Skull mark|23
+target_assist|Restless Amani|it is hitting party member 'Enseth' (loose); tank threat 0, no threat list read|4
+target_assist|Echo of Jawae|it carries the party's Cross mark while the boss is shielded|2
+target_assist|Echo of Jawae|it is hitting party member 'Enseth' (loose); tank threat 0, no threat list read|2
+target_assist|Restless Amani|it is hitting party member 'Enseth' (loose); tank threat 0 of top 810 ('Franklin', 0%)|2
+target_assist|Restless Amani|it is hitting party member 'Enseth' (loose); tank threat 94 of top 221 ('Aimery', 42%)|2
+target_assist|Echo of Jawae|it carries the party's Skull mark while the boss is shielded|1
+target_assist|Echo of Jawae|it switches to 'Echo of Jawae' (entry 263050)|1
+target_assist|Restless Amani|it is attacking the tank itself (held); tank threat 1198674 of top 1198674 ('Hrwarr', 100%)|1
+target_assist|Restless Amani|it is attacking the tank itself (held); tank threat 425552 of top 425552 ('Hrwarr', 100%)|1
+target_assist|Restless Amani|it is attacking the tank itself (held); tank threat 664307 of top 664307 ('Halsey', 100%)|1
+target_assist|Restless Amani|it is attacking the tank itself (held); tank threat 874131 of top 874131 ('Hrwarr', 100%)|1
+target_assist|Restless Amani|it is hitting party member 'Agdem' (loose); tank threat 121 of top 55741 ('Agdem', 0%)|1
+target_assist|Restless Amani|it is hitting party member 'Agdem' (loose); tank threat 444 of top 55741 ('Agdem', 1%)|1
+target_assist|Restless Amani|it is hitting party member 'Enseth' (loose); tank threat 124 of top 10764 ('Fanley', 1%)|1
+target_assist|Restless Amani|it is hitting party member 'Enseth' (loose); tank threat 128 of top 8353 ('Fanley', 2%)|1
+target_assist|Restless Amani|it is hitting party member 'Enseth' (loose); tank threat 210 of top 848 ('Jayson', 25%)|1
+target_assist|Restless Amani|it is hitting party member 'Enseth' (loose); tank threat 4 of top 10764 ('Fanley', 0%)|1
+target_assist|Restless Amani|it is hitting party member 'Enseth' (loose); tank threat 420 of top 44504 ('Halsey', 1%)|1
+target_assist|Restless Amani|it is hitting party member 'Enseth' (loose); tank threat 420 of top 848 ('Jayson', 50%)|1
+target_assist|Restless Amani|it is hitting party member 'Fanley' (loose); tank threat 1468 of top 47193 ('Fanley', 3%)|1
+target_assist|Restless Amani|it is hitting party member 'Fanley' (loose); tank threat 215 of top 398244 ('Halsey', 0%)|1
+target_assist|Restless Amani|it is hitting party member 'Fanley' (loose); tank threat 975 of top 47193 ('Fanley', 2%)|1
+target_assist|Restless Amani|it is hitting the party healer 'Hrdruid' (loose), over the current target loose on 'Agdem'; tank threat 0 of top 1111 ('Hrdruid', 0%)|1
+target_assist|Restless Amani|it is hitting the party healer 'Hrdruid' (loose), over the current target loose on 'Agdem'; tank threat 5 of top 1111 ('Hrdruid', 0%)|1
+target_assist|Restless Amani|it is hitting the party healer 'Jayson' (loose); tank threat 119 of top 1232 ('Jayson', 10%)|1
+target_assist|Restless Amani|it is hitting the party healer 'Jayson' (loose); tank threat 311 of top 1232 ('Jayson', 25%)|1
