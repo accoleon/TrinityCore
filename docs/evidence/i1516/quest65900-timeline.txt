@@ -1,0 +1,54 @@
+12-06 20:50:37.187  2859  Guide.quest.staged               gm                    {"quest":65900,"verb":"remove","status":0}
+12-06 20:50:38.369  2860  Guide.quest.staged               gm                    {"quest":65900,"verb":"add","status":3}
+12-06 20:50:56.179  2945  Guide.quest.objective            bot         29        {"step":577,"quest":65900,"objective":426972,"objective_type":1,"object":191085,"from":0,"to":1,"required":2}
+12-06 20:51:06.479  2982  Guide.quest.objective            bot         29        {"step":577,"quest":65900,"objective":426972,"objective_type":1,"object":191085,"from":1,"to":2,"required":2}
+12-06 20:51:06.479  2983  Guide.step.bound                 bot         29        {"step":577,"kind":"complete","guide":"Leveling Guides\\Dragonflight (10-70)\\Full Zones (Story + Side Quests)\\Ohn'ahran Plains (Full Zone)","quest"
+12-06 20:51:16.286  3017  Items.loot.looted                bot         30        {"from":"gameobject","entry":376695,"guid":11,"name":"Reptilian Eggshell","quest":65900,"item":191084,"via":"loot_view"}
+12-06 20:51:16.538  3018  Guide.quest.objective            bot         30        {"step":579,"quest":65900,"objective":426973,"objective_type":1,"object":191084,"from":0,"to":1,"required":6}
+12-06 20:51:23.336  3035  Items.loot.looted                bot         30        {"from":"gameobject","entry":376695,"guid":10,"name":"Reptilian Eggshell","quest":65900,"item":191084,"via":"loot_view"}
+12-06 20:51:23.587  3036  Guide.quest.objective            bot         30        {"step":579,"quest":65900,"objective":426973,"objective_type":1,"object":191084,"from":1,"to":2,"required":6}
+12-06 20:51:28.863  3042  Items.loot.looted                bot         30        {"from":"gameobject","entry":376695,"guid":13,"name":"Reptilian Eggshell","quest":65900,"item":191084,"via":"loot_view"}
+12-06 20:51:29.113  3043  Guide.quest.objective            bot         30        {"step":579,"quest":65900,"objective":426973,"objective_type":1,"object":191084,"from":2,"to":3,"required":6}
+12-06 20:51:29.113  3045  Items.loot.looted                bot         30        {"from":"gameobject","entry":376695,"guid":13,"name":"Reptilian Eggshell","quest":65900,"item":191084,"via":"loot_view"}
+12-06 20:51:29.366  3046  Guide.quest.objective            bot         30        {"step":579,"quest":65900,"objective":426973,"objective_type":1,"object":191084,"from":3,"to":4,"required":6}
+12-06 20:51:37.656  3053  Items.loot.looted                bot         30        {"from":"gameobject","entry":376695,"guid":14,"name":"Reptilian Eggshell","quest":65900,"item":191084,"via":"loot_view"}
+12-06 20:51:37.907  3054  Guide.quest.objective            bot         30        {"step":579,"quest":65900,"objective":426973,"objective_type":1,"object":191084,"from":4,"to":5,"required":6}
+12-06 20:51:41.925  3061  Items.loot.looted                bot         30        {"from":"gameobject","entry":376695,"guid":15,"name":"Reptilian Eggshell","quest":65900,"item":191084,"via":"loot_view"}
+12-06 20:51:42.177  3062  Guide.quest.objective            bot         30        {"step":579,"quest":65900,"objective":426973,"objective_type":1,"object":191084,"from":5,"to":6,"required":6}
+12-06 20:51:42.177  3063  Guide.step.bound                 bot         30        {"step":579,"kind":"complete","guide":"Leveling Guides\\Dragonflight (10-70)\\Full Zones (Story + Side Quests)\\Ohn'ahran Plains (Full Zone)","quest"
+12-06 20:51:48.465  3088  Items.loot.looted                bot         31        {"from":"gameobject","entry":376082,"guid":6,"name":"Sourbloom","quest":65900,"item":191083,"via":"loot_view"}
+12-06 20:51:48.716  3089  Guide.quest.objective            bot         31        {"step":581,"quest":65900,"objective":423532,"objective_type":1,"object":191083,"from":0,"to":1,"required":15}
+12-06 20:51:52.989  3095  Items.loot.looted                bot         31        {"from":"gameobject","entry":376082,"guid":7,"name":"Sourbloom","quest":65900,"item":191083,"via":"loot_view"}
+12-06 20:51:53.240  3096  Guide.quest.objective            bot         31        {"step":581,"quest":65900,"objective":423532,"objective_type":1,"object":191083,"from":1,"to":2,"required":15}
+12-06 20:51:53.240  3098  Items.loot.looted                bot         31        {"from":"gameobject","entry":376082,"guid":7,"name":"Sourbloom","quest":65900,"item":191083,"via":"loot_view"}
+12-06 20:51:53.494  3099  Guide.quest.objective            bot         31        {"step":581,"quest":65900,"objective":423532,"objective_type":1,"object":191083,"from":2,"to":3,"required":15}
+12-06 20:51:56.756  3105  Items.loot.looted                bot         31        {"from":"gameobject","entry":376082,"guid":8,"name":"Sourbloom","quest":65900,"item":191083,"via":"loot_view"}
+12-06 20:51:57.006  3106  Guide.quest.objective            bot         31        {"step":581,"quest":65900,"objective":423532,"objective_type":1,"object":191083,"from":3,"to":4,"required":15}
+12-06 20:51:58.259  3115  Items.loot.looted                bot         31        {"from":"gameobject","entry":376082,"guid":9,"name":"Sourbloom","quest":65900,"item":191083,"via":"loot_view"}
+12-06 20:51:58.510  3116  Guide.quest.objective            bot         31        {"step":581,"quest":65900,"objective":423532,"objective_type":1,"object":191083,"from":4,"to":5,"required":15}
+12-06 20:52:01.285  3122  Items.loot.looted                bot         31        {"from":"gameobject","entry":376082,"guid":18,"name":"Sourbloom","quest":65900,"item":191083,"via":"loot_view"}
+12-06 20:52:01.536  3123  Guide.quest.objective            bot         31        {"step":581,"quest":65900,"objective":423532,"objective_type":1,"object":191083,"from":5,"to":6,"required":15}
+12-06 20:52:07.069  3129  Items.loot.looted                bot         31        {"from":"gameobject","entry":376082,"guid":19,"name":"Sourbloom","quest":65900,"item":191083,"via":"loot_view"}
+12-06 20:52:07.320  3130  Guide.quest.objective            bot         31        {"step":581,"quest":65900,"objective":423532,"objective_type":1,"object":191083,"from":6,"to":7,"required":15}
+12-06 20:52:10.089  3136  Items.loot.looted                bot         31        {"from":"gameobject","entry":376082,"guid":20,"name":"Sourbloom","quest":65900,"item":191083,"via":"loot_view"}
+12-06 20:52:10.338  3137  Guide.quest.objective            bot         31        {"step":581,"quest":65900,"objective":423532,"objective_type":1,"object":191083,"from":7,"to":8,"required":15}
+12-06 20:52:12.352  3143  Items.loot.looted                bot         31        {"from":"gameobject","entry":376082,"guid":21,"name":"Sourbloom","quest":65900,"item":191083,"via":"loot_view"}
+12-06 20:52:12.602  3144  Guide.quest.objective            bot         31        {"step":581,"quest":65900,"objective":423532,"objective_type":1,"object":191083,"from":8,"to":9,"required":15}
+12-06 20:52:13.103  3150  Items.loot.looted                bot         31        {"from":"gameobject","entry":376082,"guid":22,"name":"Sourbloom","quest":65900,"item":191083,"via":"loot_view"}
+12-06 20:52:13.353  3151  Guide.quest.objective            bot         31        {"step":581,"quest":65900,"objective":423532,"objective_type":1,"object":191083,"from":9,"to":10,"required":15}
+12-06 20:52:13.855  3157  Items.loot.looted                bot         31        {"from":"gameobject","entry":376082,"guid":23,"name":"Sourbloom","quest":65900,"item":191083,"via":"loot_view"}
+12-06 20:52:14.107  3158  Guide.quest.objective            bot         31        {"step":581,"quest":65900,"objective":423532,"objective_type":1,"object":191083,"from":10,"to":11,"required":15}
+12-06 20:52:14.107  3160  Items.loot.looted                bot         31        {"from":"gameobject","entry":376082,"guid":23,"name":"Sourbloom","quest":65900,"item":191083,"via":"loot_view"}
+12-06 20:52:14.359  3161  Guide.quest.objective            bot         31        {"step":581,"quest":65900,"objective":423532,"objective_type":1,"object":191083,"from":11,"to":12,"required":15}
+12-06 20:52:38.987  3180  Items.loot.looted                bot         31        {"from":"gameobject","entry":376082,"guid":4,"name":"Sourbloom","quest":65900,"item":191083,"via":"loot_view"}
+12-06 20:52:39.237  3181  Guide.quest.objective            bot         31        {"step":581,"quest":65900,"objective":423532,"objective_type":1,"object":191083,"from":12,"to":13,"required":15}
+12-06 20:52:39.237  3183  Items.loot.looted                bot         31        {"from":"gameobject","entry":376082,"guid":4,"name":"Sourbloom","quest":65900,"item":191083,"via":"loot_view"}
+12-06 20:52:39.490  3184  Guide.quest.objective            bot         31        {"step":581,"quest":65900,"objective":423532,"objective_type":1,"object":191083,"from":13,"to":14,"required":15}
+12-06 20:52:41.256  3190  Items.loot.looted                bot         31        {"from":"gameobject","entry":376082,"guid":5,"name":"Sourbloom","quest":65900,"item":191083,"via":"loot_view"}
+12-06 20:52:41.507  3191  Guide.quest.objective            bot         31        {"step":581,"quest":65900,"objective":423532,"objective_type":1,"object":191083,"from":14,"to":15,"required":15}
+12-06 20:52:41.507  3192  Guide.step.bound                 bot         31        {"step":581,"kind":"complete","guide":"Leveling Guides\\Dragonflight (10-70)\\Full Zones (Story + Side Quests)\\Ohn'ahran Plains (Full Zone)","quest"
+12-06 20:53:04.419  3255  Guide.interact.talk              bot         33        {"step":585,"entry":185726,"guid":"Creature-0-1-2444-0-185726-0000000096","quest":65900,"result":"credited","kind":"gossip_hello_proxy","objective":4
+12-06 20:53:04.660  3256  Guide.quest.objective            bot         33        {"step":585,"quest":65900,"objective":427173,"objective_type":0,"object":189300,"from":0,"to":1,"required":1}
+12-06 20:53:04.660  3257  Guide.quest.objectives_done      bot         33        {"step":585,"quest":65900}
+12-06 20:53:04.660  3258  Guide.step.bound                 bot         33        {"step":585,"kind":"complete","guide":"Leveling Guides\\Dragonflight (10-70)\\Full Zones (Story + Side Quests)\\Ohn'ahran Plains (Full Zone)","quest"
+12-06 20:53:04.945  3264  Guide.quest.turned_in            bot         35        {"step":587,"quest":65900,"quest_level":70,"to":"npc","entry":185726,"xp":0,"reward_item":0}
