@@ -1,0 +1,36 @@
+# tools/telemetry/telemetry i1519 timeline Agdem --kind '^Guide\.(quest|interact|step\.(open|done))|Combat\.target\.attack|cast_refused' --since '2026-12-06 22:59:00' --full --limit 0
+file     run  time                  id  event                         by   att  trip  payload
+current    2  12-06 22:59:03.602  2996  Combat.rotation.cast_refused  bot   25    15  {"strategy":"native","spell":"188443","result":"SPELL_FAILED_MOVING","result_id":75,"site":"BotRotationMgrTick.cpp:5091","line":87,"target":"Primalist Stormsurger","target_friendly":false}
+current    2  12-06 22:59:05.065  3030  Combat.rotation.cast_refused  bot   25    15  {"strategy":"native","spell":"51505","result":"SPELL_FAILED_MOVING","result_id":75,"site":"BotRotationMgrTick.cpp:5091","line":91,"target":"Primalist Stormsurger","target_friendly":false}
+current    2  12-06 22:59:16.340  3108  Guide.quest.staged            gm              {"quest":66333,"verb":"add","status":3}
+current    2  12-06 22:59:17.705  3138  Guide.quest.objective         bot   25    15  {"step":637,"quest":66333,"objective":430501,"objective_type":0,"object":188341,"from":0,"to":3,"required":3}
+current    2  12-06 22:59:18.958  3154  Guide.step.open               bot   26        {"guide":"Leveling Guides\\Dragonflight (10-70)\\Full Zones (Story + Side Quests)\\Ohn'ahran Plains (Full Zone)","step":629,"zygor_step":334,"action":"click","quest_id":66333,"objective":2,"npc_id":0,"npc_name":"","gameobject_id":377225,"item_id":0,"from_step":637,"step_map":2444,"step_x":-592.3590087890625,"step_y":4943.0400390625}
+current    2  12-06 23:00:00.788  3572  Combat.rotation.cast_refused  bot   26    17  {"strategy":"native","spell":"61295","result":"unmapped result","result_id":92,"site":"BotRotationMgrTick.cpp:5091","line":72,"target":"Agdem","target_friendly":true}
+current    2  12-06 23:00:26.044  3664  Guide.interact.use            bot   26        {"step":629,"entry":377225,"guid":"GameObject-0-1-2444-0-377225-0000000001","quest":66333,"result":"used","kind":"gameobject","gameobject":377225,"name":"Dragon-Killer Ballista"}
+current    2  12-06 23:00:26.044  3665  Guide.interact.use            bot   26        {"step":629,"entry":377225,"guid":"GameObject-0-1-2444-0-377225-0000000001","gameobject":377225,"quest":0,"result":"report_use"}
+current    2  12-06 23:00:26.296  3666  Guide.quest.objective         bot   26        {"step":629,"quest":66333,"objective":430505,"objective_type":2,"object":377225,"from":0,"to":1,"required":3}
+current    2  12-06 23:00:26.296  3668  Guide.step.done               bot   26        {"guide":"Leveling Guides\\Dragonflight (10-70)\\Full Zones (Story + Side Quests)\\Ohn'ahran Plains (Full Zone)","step":629,"zygor_step":334,"ms":67338}
+current    2  12-06 23:00:26.296  3670  Guide.step.open               bot   28        {"guide":"Leveling Guides\\Dragonflight (10-70)\\Full Zones (Story + Side Quests)\\Ohn'ahran Plains (Full Zone)","step":630,"zygor_step":335,"action":"click","quest_id":66333,"objective":2,"npc_id":0,"npc_name":"","gameobject_id":377225,"item_id":0,"from_step":629,"step_map":2444,"step_x":-520.6190185546875,"step_y":4976.3798828125}
+current    2  12-06 23:00:26.550  3679  Combat.target.attack          bot   28        {"name":"Nokhud Spearman","entry":191227,"guid":"Creature-0-1-2444-0-191227-000000005F","level":70,"level_for_bot":33,"bot_level":34,"bot_hp":100,"objective":false}
+current    2  12-06 23:00:26.700  3680  Combat.rotation.cast_refused  bot   28        {"strategy":"native","spell":"470411","result":"unmapped result","result_id":92,"site":"BotRotationMgrTick.cpp:5091","line":89,"target":"Nokhud Spearman","target_friendly":false}
+(times PST (America/Los_Angeles; --utc for UTC); files: tools/telemetry/telemetry i1519 files)
+spans: tools/telemetry/telemetry i1519@<file> attempts Agdem --run <run> | tools/telemetry/telemetry i1519@<file> trips Agdem --run <run>
+
+# observe i1519 console 'bots target Agdem' at 23:09:39 PST
+target 'Agdem': situation approach (score 0.00, step 630, since 617 s), block 'approach', last ran 104 ms ago
+target 'Agdem': last decision: approach engage (Nokhud Spearman, entry 191227, 27 yd, 100% hp) by 'approach' line 17
+target 'Agdem': target: 'Nokhud Spearman' (entry 191227, 27 yd, 100% hp, rule line 17)
+target 'Agdem': hints: 0 objective entr(y/ies), 0 sticky, quest 66333, item 0, point (-521, 4976) 70 yd, grinding no
+target 'Agdem': candidates (last decision): 2 in the way, 0 objective(s), 0 party fight(s), 1 in range; 0 attacker(s) now
+target 'Agdem': projection: time to die inf s, time to kill inf s, 0 sample(s)
+target 'Agdem': area: approach on step 630, 554 s, 5 yd walked, 0 kill(s)
+target 'Agdem': grab: step is grab_and_go
+target 'Agdem': approach: lane direct blocked
+target 'Agdem': loot queue: 0 corpse(s)
+# observe i1519 console 'bots aura Agdem 2645'
+aura 2645 Ghost Wolf: present stacks 1 remaining -1ms caster Agdem
+aura 2645 effects 0=0 1=30 2=100 3=0 4=1000 5=0
+# observe i1519 console 'bots combat Agdem'
+Bot 'Agdem' in combat 0 (manager 0), map 2444 instance 0: 0 PvP + 0 PvE references
+# observe i1519 console 'bots position Agdem'
+Bot 'Agdem' is online at (-580.0, 4936.8, 7.5) map 2444, orientation 0.87.
