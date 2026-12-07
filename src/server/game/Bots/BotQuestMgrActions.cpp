@@ -3383,9 +3383,20 @@ bool BotQuestMgr::UseGameObjectQuestSource(Player* bot, State& state, BotGuideSt
                 if (!go || bot->GetDistance(found) < bot->GetDistance(go))
                     go = found;
 
-    // No entry of the source is spawned anywhere (any map, any phase): no walk
-    // reaches one, so the caller records the problem and fails the step.
-    if (!go && std::ranges::none_of(goEntries, [](uint32 entry) { return BotWorldIndex::GameObject(entry).Spawns != 0; }))
+    // No entry of the source has a spawn row (any map, any phase) and the search
+    // above already covered the guide point (or there is no point to walk to): a
+    // script- or spell-summoned source would have been found there, so the caller
+    // records the problem and fails the step. Away from the point the walk below
+    // still runs, because a summoned source has no spawn row either.
+    auto const searchedGuidePoint = [&]()
+    {
+        float x = 0.0f, y = 0.0f, z = 0.0f;
+        if (!step.HasCoordinate() || !sBotGuideMgr->ResolveCoordinate(bot, step, x, y, z))
+            return true;
+        return bot->GetDistance(x, y, z) <= BOT_GAMEOBJECT_SEARCH_RANGE;
+    };
+    if (!go && std::ranges::none_of(goEntries, [](uint32 entry) { return BotWorldIndex::GameObject(entry).Spawns != 0; })
+        && searchedGuidePoint())
     {
         if (usedEntry)
             *usedEntry = goEntries.front();
