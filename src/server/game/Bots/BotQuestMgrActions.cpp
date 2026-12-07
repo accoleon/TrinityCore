@@ -892,8 +892,8 @@ namespace
             + ": no creature_questender row and no gameobject_questender row";
     }
 
-    /// The `no_starter` detail for a gameobject quest source the core refused to
-    /// use. A player can only use a gameobject as a quest giver when it is a
+    /// The `no_starter` detail for a gameobject quest source that cannot be used:
+    /// one with no spawn anywhere, or one the core refused to use. A player can only use a gameobject as a quest giver when it is a
     /// QUESTGIVER, or a GOOBER with no page and no gossip that has quest relations
     /// (`Player::CanInteractWithQuestGiver` -> `GameObject::IsQuestGiverObject`,
     /// `ObjectMgr::IsQuestGiverGameObject`), so a type outside that rule is the
@@ -912,6 +912,8 @@ namespace
 
         std::string detail = std::string("only a ") + table + " row (gameobject entry "
             + std::to_string(entry) + ", type " + std::to_string(type);
+        if (BotWorldIndex::GameObject(entry).Spawns == 0)
+            return detail + " - the gameobject has no spawn row in any map, so nothing in the world gives or ends the quest)";
         if (!sObjectMgr->IsQuestGiverGameObject(sObjectMgr->GetGameObjectTemplate(entry)))
             detail += " - not QUESTGIVER nor a GOOBER without page or gossip, so the core refuses the interaction";
         return detail + ")";
@@ -3380,6 +3382,17 @@ bool BotQuestMgr::UseGameObjectQuestSource(Player* bot, State& state, BotGuideSt
             if (GameObject* found = bot->FindNearestGameObject(entry, BOT_GAMEOBJECT_SEARCH_RANGE, true))
                 if (!go || bot->GetDistance(found) < bot->GetDistance(go))
                     go = found;
+
+    // No entry of the source is spawned anywhere (any map, any phase): no walk
+    // reaches one, so the caller records the problem and fails the step.
+    if (!go && std::ranges::none_of(goEntries, [](uint32 entry) { return BotWorldIndex::GameObject(entry).Spawns != 0; }))
+    {
+        if (usedEntry)
+            *usedEntry = goEntries.front();
+        DiagStep(bot, state, "no gameobject of the quest source has a spawn (entries "
+            + std::to_string(goEntries.front()) + (goEntries.size() > 1 ? " and others" : "") + ")");
+        return false;
+    }
 
     if (!go)
     {
