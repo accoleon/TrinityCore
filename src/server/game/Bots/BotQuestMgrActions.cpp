@@ -8260,19 +8260,24 @@ BotQuestMgr::BuyResult BotQuestMgr::BuyCore(Player* bot, State& state, BotGuideS
     std::string refusal;
     for (uint32 i = 0; i < chunks; ++i)
     {
-        // The return value is "limited stock" (maxcount != 0), not success: the purchase is the item count that grew,
-        // or the objective counter for a quest-bound item.
-        auto heldNow = [&]() -> uint32 { return boundObjective ? uint32(bot->GetQuestObjectiveData(*boundObjective)) : bot->GetItemCount(itemId); };
-        uint32 const heldBefore = heldNow();
+        // The return value is "limited stock" (maxcount != 0), not success: the purchase is what grew - the item count,
+        // or the objective counter of a quest-bound item. The core stores a real item instead when it does not credit
+        // the bound objective (an earlier sequenced objective still open), so both are read.
+        auto objectiveNow = [&]() -> uint32 { return boundObjective ? uint32(bot->GetQuestObjectiveData(*boundObjective)) : 0; };
+        uint32 const itemsBefore = bot->GetItemCount(itemId);
+        uint32 const creditBefore = objectiveNow();
         bot->GetSession()->SetBotRefusal({});
         bot->BuyItemFromVendorSlot(vendor->GetGUID(), index, itemId, stack, NULL_BAG, NULL_SLOT);
-        uint32 const heldAfter = heldNow();
-        if (heldAfter <= heldBefore)
+        uint32 const itemsAfter = bot->GetItemCount(itemId);
+        uint32 const creditAfter = objectiveNow();
+        uint32 const gained = (itemsAfter > itemsBefore ? itemsAfter - itemsBefore : 0)
+            + (creditAfter > creditBefore ? creditAfter - creditBefore : 0);
+        if (!gained)
         {
             refusal = bot->GetSession()->GetBotRefusal();
             break;
         }
-        bought += heldAfter - heldBefore;
+        bought += gained;
     }
     uint64 const spent = moneyBefore - bot->GetMoney();
     if (!bought)
