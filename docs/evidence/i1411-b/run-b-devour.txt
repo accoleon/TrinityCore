@@ -1,0 +1,18 @@
+FAIL  10  log  0 >= 1  Bargain: Ascendant \(148\) in keystone 249 \+7 \(instance [0
+FAIL  11  log  0 >= 1  Bargain: Ascendant \(148\) in keystone 249 \+7 \(instance [0
+FAIL  12  log  0 >= 1  Bargain: Ascendant \(148\) in keystone 249 \+7 \(instance [0
+FAIL  13  log  0 >= 1  Bargain: Ascendant \(148\) in keystone 249 \+7 \(instance [0
+FAIL  14  log  0 >= 1  Bargain: Ascendant \(148\) in keystone 249 \+7 \(instance [0
+FAIL  15  log  0 >= 1  Bargain: Ascendant \(148\) in keystone 249 \+7 \(instance [0
+FAIL  18  log  0 >= 1  Bargain: Voidbound \(158\) in keystone 249 \+7 \(instance [0
+FAIL  19  log  0 >= 1  Bargain: Voidbound \(158\) in keystone 249 \+7 \(instance [0
+FAIL  20  log  0 >= 1  Bargain: Voidbound \(158\) in keystone 249 \+7 \(instance [0
+FAIL  21  log  0 >= 1  Bargain: Voidbound \(158\) in keystone 249 \+7 \(instance [0
+FAIL  22  log  0 >= 1  Bargain: Voidbound \(158\) in keystone 249 \+7 \(instance [0
+PASS  25  log  1 >= 1  Bargain: Devour \(160\) in keystone 249 \+7 \(instance [0-9]
+PASS  26  log  3 >= 1  Bargain: Devour \(160\) in keystone 249 \+7 \(instance [0-9]
+PASS  27  log  4 >= 1  Bargain: Devour \(160\) in keystone 249 \+7 \(instance [0-9]
+PASS  28  log  6 >= 1  Bargain: Devour \(160\) in keystone 249 \+7 \(instance [0-9]
+PASS  29  log  1 >= 1  Bargain: Devour \(160\) in keystone 249 \+7 \(instance [0-9]
+PASS  32  log  0 == 0  Bargain: .*could not be (summoned|applied)
+check: 6 passed, 11 failed
