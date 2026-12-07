@@ -17,6 +17,7 @@
 
 #include "GameObject.h"
 #include "GameObjectAI.h"
+#include "Log.h"
 #include "MotionMaster.h"
 #include "MoveSplineInit.h"
 #include "Player.h"
@@ -195,8 +196,32 @@ private:
     Milliseconds _checkTimer;
 };
 
+enum ManyImagesOfKalecgos
+{
+    SPELL_TELEPORT_TO_AZURE_ARCHIVES    = 398517,
+};
+
+// scene 2898 (package 3439 10Azure_Ch1_TransportToArchive_STM, played by 371237 from the Crystal Pylon 376570):
+// the transport ride ends with the player on the Azure Archives ledge (398517, spell_target_position).
+class scene_azure_span_transport_to_archive : public SceneScript
+{
+public:
+    scene_azure_span_transport_to_archive() : SceneScript("scene_azure_span_transport_to_archive") { }
+
+    static void Finish(Player* player)
+    {
+        TC_LOG_INFO("scripts.azure_span", "Transport to Archive scene 2898 ended for {}: teleport to the Azure Archives (398517)",
+            player->GetGUID().ToString());
+        player->CastSpell(player, SPELL_TELEPORT_TO_AZURE_ARCHIVES, true);
+    }
+
+    void OnSceneComplete(Player* player, uint32 /*sceneInstanceID*/, SceneTemplate const* /*sceneTemplate*/) override { Finish(player); }
+    void OnSceneCancel(Player* player, uint32 /*sceneInstanceID*/, SceneTemplate const* /*sceneTemplate*/) override { Finish(player); }
+};
+
 void AddSC_zone_the_azure_span()
 {
+    new scene_azure_span_transport_to_archive();
     RegisterSpellScript(spell_azure_span_searching_through_bag);
     RegisterSpellScript(spell_azure_span_ley_scepter);
     RegisterSpellScript(spell_azure_span_stabilized_arcane_energy);
