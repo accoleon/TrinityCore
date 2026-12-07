@@ -1,0 +1,8 @@
+# Item 1538: staged level-40 Retribution paladin Hookpaltwo holding 65752 'Arcane Annoyances' at step_order 97 on the
+# Azure Archives apex hooks Feasting Wyrms 192739 with Arcane Hook 378061 and turns 65752 in to Kalecgos 186184.
+# Run after `saveall`.
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid = r.guid WHERE c.name = 'Hookpaltwo' AND r.quest = 65752" == 1
+db world "SELECT COUNT(*) FROM spell_script_names WHERE spell_id = 378061 AND ScriptName = 'spell_azure_span_arcane_hook'" == 1
+db world "SELECT COUNT(*) FROM updates WHERE name = '2026_12_07_11_world_arcane_hook.sql'" == 1
+log DBErrors.log "arcane_hook|378061|192739" == 0
+log Server.log "ASSERT|Segmentation" == 0
