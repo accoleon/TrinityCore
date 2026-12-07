@@ -7310,6 +7310,13 @@ void BotQuestMgr::DoHint(Player* bot, State& state, BotGuideStep const& step)
                     // The layer's hunt point resolves again without the row's point.
                     state.LayerHints.PointTried = false;
                     state.LayerHints.HasPoint = false;
+                    // The trip the step opened to the row's point ends: the hunt walks to the creature's spawn.
+                    if (state.Trip.Mode && !state.Trip.ForRoute && !state.CrossMapActive)
+                    {
+                        CloseTripEvent(bot, state, "arrived", "the row hunts its quest's kill objective");
+                        ClearTravelPlan(state);
+                        state.HasMoveTarget = false;
+                    }
                     GuideEv("step", "objective_kill", bot, state).UInt("quest", step.QuestId).UInt("objective", own->ID)
                         .UInt("creature", uint32(own->ObjectID)).UInt("prey", prey.front()).UInt("prey_entries", uint32(prey.size()))
                         .Emit();
