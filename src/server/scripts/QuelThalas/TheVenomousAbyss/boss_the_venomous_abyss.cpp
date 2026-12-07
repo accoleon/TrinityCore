@@ -508,21 +508,61 @@ struct VenomousAbyssBossAI : public BossAI
         instance->SetBossState(BossId(), DONE);
     }
 
-    // Ula'tek and Gore Rattle share one health pool: the damage one takes is dealt to the other in proportion to its
-    // maximum health. The guard stops the forwarded damage from bouncing back.
-    void ShareHealthWithPartner(Unit* attacker, uint32 damage)
+    // Ula'tek is diving (Stage Two): the shared health pool takes no damage.
+    virtual bool IsDormant() const { return false; }
+
+    // The other creature of the shared health pool (Ula'tek for Gore Rattle, Gore Rattle for Ula'tek).
+    Creature* HealthPartner() const
     {
-        static bool forwarding = false;
-        if (forwarding || !damage)
+        return instance->GetCreature(me->GetEntry() == BOSS_ULATEK ? DATA_CREATURE_GORE_RATTLE : DATA_CREATURE_ULATEK);
+    }
+
+    static VenomousAbyssBossAI* PoolAI(Creature* creature)
+    {
+        return creature && creature->IsAIEnabled() ? dynamic_cast<VenomousAbyssBossAI*>(creature->AI()) : nullptr;
+    }
+
+    // True while either creature of the pool is dormant: the damage is dropped and the pool stays equal.
+    bool SharedPoolDormant() const
+    {
+        if (IsDormant())
+            return true;
+        VenomousAbyssBossAI const* partnerAI = PoolAI(HealthPartner());
+        return partnerAI && partnerAI->IsDormant();
+    }
+
+    // Ula'tek and Gore Rattle share one health pool: the damage one takes is dealt to the other in proportion to its
+    // maximum health. The receiving creature marks the forwarded damage so it does not bounce back; the mark belongs
+    // to the creature, as the instance maps update on several threads.
+    void ShareHealthWithPartner(Unit* attacker, uint32& damage)
+    {
+        if (_receivingSharedDamage)
             return;
-        Creature* partner = instance->GetCreature(me->GetEntry() == BOSS_ULATEK ? DATA_CREATURE_GORE_RATTLE : DATA_CREATURE_ULATEK);
+        if (damage && SharedPoolDormant())
+        {
+            if (!_dormantDamageLogged)
+            {
+                _dormantDamageLogged = true;
+                TC_LOG_INFO("scripts.venomous_abyss", "The Venomous Abyss: [3492 t={:.1f}s] shared health: {} ({}) takes no damage, Ula'tek is dormant ({} dropped, {:.1f}% health)",
+                    instance->GetData(DATA_ENCOUNTER_ELAPSED + DATA_ULATEK) / 1000.0f, me->GetName(), me->GetEntry(), damage, me->GetHealthPct());
+            }
+            damage = 0;
+            return;
+        }
+        _dormantDamageLogged = false;
+        if (!damage)
+            return;
+        Creature* partner = HealthPartner();
         if (!partner || !partner->IsAlive())
             return;
+        VenomousAbyssBossAI* partnerAI = PoolAI(partner);
         uint32 const forwarded = uint32(std::min<uint64>(uint64(damage) * partner->GetMaxHealth() / std::max<uint64>(me->GetMaxHealth(), 1),
             partner->GetHealth()));
-        forwarding = true;
+        if (partnerAI)
+            partnerAI->_receivingSharedDamage = true;
         Unit::DealDamage(attacker, partner, forwarded, nullptr, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NORMAL, nullptr, false);
-        forwarding = false;
+        if (partnerAI)
+            partnerAI->_receivingSharedDamage = false;
         TC_LOG_INFO("scripts.venomous_abyss", "The Venomous Abyss: [3492 t={:.1f}s] shared health: {} ({}) takes {} -> {:.1f}% health, {} ({}) {:.1f}% health",
             instance->GetData(DATA_ENCOUNTER_ELAPSED + DATA_ULATEK) / 1000.0f, me->GetName(), me->GetEntry(), damage,
             me->GetHealthPct(), partner->GetName(), partner->GetEntry(), partner->GetHealthPct());
@@ -552,6 +592,10 @@ struct VenomousAbyssBossAI : public BossAI
         events.Repeat(500ms); // the executed event again, with its group
         return true;
     }
+
+private:
+    bool _receivingSharedDamage = false;
+    bool _dormantDamageLogged = false;
 };
 
 // The melee-only bosses (the encounters that have no script of their own yet).
@@ -2936,9 +2980,16 @@ struct boss_ulatek : public VenomousAbyssBossAI
         SetDormant(false);
     }
 
-    // Diving in Stage Two: passive, rooted, and no damage taken.
+    // Diving in Stage Two: passive, rooted, and no damage taken by Ula'tek or Gore Rattle.
     void SetDormant(bool dormant)
     {
+        if (_dormant != dormant)
+        {
+            Creature const* gore = instance->GetCreature(DATA_CREATURE_GORE_RATTLE);
+            TC_LOG_INFO("scripts.venomous_abyss", "The Venomous Abyss: [3492 t={:.1f}s] Ula'tek {}: Ula'tek {:.1f}% health, Gore Rattle {:.1f}% health",
+                instance->GetData(DATA_ENCOUNTER_ELAPSED + DATA_ULATEK) / 1000.0f, dormant ? "dives, dormant" : "surfaces, no longer dormant",
+                me->GetHealthPct(), gore ? gore->GetHealthPct() : 0.0f);
+        }
         _dormant = dormant;
         me->SetReactState(dormant ? REACT_PASSIVE : REACT_AGGRESSIVE);
         me->SetControlled(dormant, UNIT_STATE_ROOT);
@@ -2977,10 +3028,10 @@ struct boss_ulatek : public VenomousAbyssBossAI
 
     void DamageTaken(Unit* attacker, uint32& damage, DamageEffectType /*damageType*/, SpellInfo const* /*spellInfo*/) override
     {
-        if (_dormant)
-            damage = 0;
         ShareHealthWithPartner(attacker, damage);
     }
+
+    bool IsDormant() const override { return _dormant; }
 
     Unit* TankTarget()
     {
