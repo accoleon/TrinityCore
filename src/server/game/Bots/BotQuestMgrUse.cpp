@@ -421,6 +421,9 @@ namespace
             if (effect.ApplyAuraName != SPELL_AURA_PERIODIC_TRIGGER_SPELL
                 && effect.ApplyAuraName != SPELL_AURA_PERIODIC_TRIGGER_SPELL_WITH_VALUE)
                 continue;
+            // An aura put on a creature the spell picks by entry reaches its target itself: the item is used.
+            if (effect.TargetA.GetTarget() == TARGET_UNIT_NEARBY_ENTRY || effect.TargetB.GetTarget() == TARGET_UNIT_NEARBY_ENTRY)
+                return onUseSpell;
             if (effect.TriggerSpell)
                 return effect.TriggerSpell;
         }
@@ -6003,6 +6006,36 @@ bool BotQuestMgr::TryUseQuestItemOnObjective(Player* bot, State& state, uint32 q
             if (c.StepRole == BotGuideStepCondition::Role::Complete && c.KindId == BotGuideCondKind::ObjectiveRemaining
                 && c.HasArg1 && c.HasArg2)
                 addPair(uint32(c.Arg1), c.Arg2);
+
+        // A row's open ITEM objective counting another item than the guide's is that item's source: the use yields
+        // it (a bag searched for the tool the quest counts). A spell that takes no unit or gameobject target is cast
+        // on the bot itself, once per retry window.
+        SpellInfo const* yieldInfo = sSpellMgr->GetSpellInfo(spellId, DIFFICULTY_NONE);
+        auto const yields = std::ranges::find_if(served, [&](uint32 objectiveId)
+        {
+            QuestObjective const* objective = sObjectMgr->GetQuestObjective(objectiveId);
+            return objective && objective->Type == QUEST_OBJECTIVE_ITEM && uint32(objective->ObjectID) != item->GetEntry()
+                && !IsGuideQuestObjectiveDone(bot, questId, *objective);
+        });
+        if (yields != served.end() && yieldInfo
+            && !(yieldInfo->GetExplicitTargetMask() & (TARGET_FLAG_UNIT_MASK | TARGET_FLAG_GAMEOBJECT_MASK)))
+        {
+            if (state.ItemSelfCastMs && getMSTimeDiff(state.ItemSelfCastMs, now) < ITEM_SELF_CREDIT_RETRY_MS)
+                return true;
+            state.LastItemUseMs = now;
+            state.ItemSelfCastMs = now;
+            if (HoldForLanding(bot, state))
+                return true;    // no dismount in the air: wait for the landing
+            if (bot->IsMounted() || bot->HasAuraType(SPELL_AURA_MOUNTED))
+                BotTravelMgr::Dismount(bot);
+            bot->StopMoving();
+            SpellCastResult const result = CastItemUseSpellResult(bot, item, spellId, SpellCastTargets());
+            QuestObjective const* yielded = sObjectMgr->GetQuestObjective(*yields);
+            InteractEv("use", bot, state, 0, ObjectGuid::Empty, questId, "used").Str("kind", "quest_item_yield").UInt("item", item->GetEntry())
+                .UInt("spell", spellId).UInt("cast_result", uint32(result)).UInt("objective", *yields)
+                .UInt("objective_entry", yielded ? uint32(yielded->ObjectID) : 0u).Emit();
+            return true;
+        }
     }
 
     // The item's use swaps in an action bar whose spell credits on the hit of a creature (Catalog on a Proto-Dragon
