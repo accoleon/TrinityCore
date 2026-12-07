@@ -1548,9 +1548,11 @@ bool BotQuestMgr::HoldsRouteInInstance(Player* bot)
     {
         if (holding && bot->IsInWorld())
         {
+            uint32 const heldMs = getMSTime() - holding->InstanceHoldMs;
             holding->InstanceHoldMs = 0;
             holding->InstanceHoldLogMs = 0;
-            GuideEv("step", "hold", bot, *holding).Str("kind", "back_on_world_map").UInt("map", bot->GetMapId())
+            ShiftStepClocks(*holding, heldMs);
+            GuideEv("step", "hold", bot, *holding).Str("kind", "back_on_world_map").UInt("map", bot->GetMapId()).UInt("held_ms", heldMs)
                 .Str("guide", holding->Route ? holding->Route->Key : std::string())
                 .UInt("steps", holding->Route ? uint32(holding->Route->Steps.size()) : 0).Emit();
         }
@@ -1581,9 +1583,11 @@ bool BotQuestMgr::HoldsRouteInInstance(Player* bot)
     {
         if (state.InstanceHoldMs)
         {
+            uint32 const heldMs = now - state.InstanceHoldMs;
             state.InstanceHoldMs = 0;
             state.InstanceHoldLogMs = 0;
-            GuideEv("step", "hold", bot, state).Str("kind", "inside_own_instance").UInt("map", bot->GetMapId()).Str("guide", state.Route ? state.Route->Key : std::string()).UInt("steps", state.Route ? uint32(state.Route->Steps.size()) : 0).Emit();
+            ShiftStepClocks(state, heldMs);
+            GuideEv("step", "hold", bot, state).Str("kind", "inside_own_instance").UInt("map", bot->GetMapId()).UInt("held_ms", heldMs).Str("guide", state.Route ? state.Route->Key : std::string()).UInt("steps", state.Route ? uint32(state.Route->Steps.size()) : 0).Emit();
         }
 
         return false;
@@ -1620,6 +1624,89 @@ bool BotQuestMgr::HoldsRouteInInstance(Player* bot)
             .Str("lfg_state", BotLfgMgr::LfgStateName(lfgState)).Str("guide", state.Route ? state.Route->Key : std::string()).UInt("steps", state.Route ? uint32(state.Route->Steps.size()) : 0).Emit();
     }
 
+    return true;
+}
+
+void BotQuestMgr::ShiftStepClocks(State& state, uint32 held)
+{
+    if (!held)
+        return;
+
+    auto const shift = [held](uint32& stamp)
+    {
+        if (stamp)
+            stamp = (stamp + held) ? stamp + held : 1;
+    };
+    shift(state.BudgetStartedMs);
+    shift(state.Trip.StartedMs);
+    shift(state.RetreatStartMs);
+    shift(state.LayerHoldMs);
+    shift(state.LastObjectiveCreditMs);
+    shift(state.BoundIdleSinceMs);
+    shift(state.BoundTalkStallMs);
+    shift(state.TalkUnusableSinceMs);
+    shift(state.RewardRefusedFirstMs);
+    shift(state.RewardRefusedLastMs);
+    shift(state.NowayWaitMs);
+    shift(state.EngageStallSinceMs);
+    shift(state.GrindStartMs);
+    shift(state.GrindNoMobMs);
+    shift(state.EventInsideWaitMs);
+    shift(state.EventResetWaitMs);
+    shift(state.TransportWaitMs);
+    shift(state.RideWaitMs);
+    shift(state.QuestGossipStartMs);
+    shift(state.LootLegStartMs);
+    shift(state.ExitObjectChosenMs);
+    shift(state.ItemUseApproachSinceMs);
+    shift(state.QuestWalkAwaySinceMs);
+}
+
+void BotQuestMgr::ReleaseFinderHold(Player* bot, State& state, uint32 now, char const* why)
+{
+    if (!state.FinderHoldMs)
+        return;
+
+    uint32 const held = now - state.FinderHoldMs;
+    state.FinderHoldMs = 0;
+    state.FinderHoldLogMs = 0;
+    ShiftStepClocks(state, held);
+    state.LastRunMs = 0;
+    GuideEv("step", "hold", bot, state).Str("kind", "finder_released").Str("why", why).UInt("map", bot->GetMapId()).UInt("held_ms", held)
+        .Str("lfg_state", BotLfgMgr::LfgStateName(uint8(sLFGMgr->GetState(bot->GetGUID()))))
+        .Str("guide", state.Route ? state.Route->Key : std::string()).UInt("steps", state.Route ? uint32(state.Route->Steps.size()) : 0).Emit();
+}
+
+bool BotQuestMgr::HoldsRouteForFinder(Player* bot, State& state, uint32 now)
+{
+    if (!sBotLfgMgr->IsFinderOwned(bot->GetGUID()))
+    {
+        ReleaseFinderHold(bot, state, now, "finder_released");
+        return false;
+    }
+
+    uint8 const lfgState = uint8(sLFGMgr->GetState(bot->GetGUID()));
+    if (!state.FinderHoldMs)
+    {
+        state.FinderHoldMs = now ? now : 1;
+        state.FinderHoldLogMs = now;
+
+        // The walk the last step issued would keep running while the finder holds the bot.
+        bot->StopMoving();
+        bot->GetMotionMaster()->MoveIdle();
+        GuideEv("step", "hold", bot, state).Str("kind", "finder_hold").UInt("map", bot->GetMapId())
+            .Str("lfg_state", BotLfgMgr::LfgStateName(lfgState)).Str("guide", state.Route ? state.Route->Key : std::string())
+            .UInt("steps", state.Route ? uint32(state.Route->Steps.size()) : 0).Emit();
+    }
+    else if (now - state.FinderHoldLogMs > INSTANCE_HOLD_LOG_INTERVAL_MS)
+    {
+        state.FinderHoldLogMs = now;
+        GuideEv("step", "hold", bot, state).Str("kind", "finder_still_held").UInt("map", bot->GetMapId())
+            .Str("lfg_state", BotLfgMgr::LfgStateName(lfgState)).Str("guide", state.Route ? state.Route->Key : std::string())
+            .UInt("steps", state.Route ? uint32(state.Route->Steps.size()) : 0).UInt("held_ms", now - state.FinderHoldMs).Emit();
+    }
+
+    state.RestExit = "finder hold";
     return true;
 }
 
@@ -1801,10 +1888,20 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
     // executed. The same call logs the hold's beginning and end.
     if (HoldsRouteInInstance(bot))
     {
+        // The finder hold ends where the instance hold takes over, so no span is shifted twice.
+        ReleaseFinderHold(bot, state, now, "instance_hold");
         // Deaths here are the instance's (a party bot pulled into a dungeon dies
         // to the dungeon's mobs), not this step's: the route is frozen and the
         // step below will be executed somewhere else, so its death count starts
         // clean when the hold ends.
+        state.DeathCount = 0;
+        return;
+    }
+
+    // The Dungeon Finder owns the bot on a map the instance hold does not cover (queued on the world map, a
+    // proposal, a pending seat): the step waits, and its clocks do not run.
+    if (HoldsRouteForFinder(bot, state, now))
+    {
         state.DeathCount = 0;
         return;
     }
