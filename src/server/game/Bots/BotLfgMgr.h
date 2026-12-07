@@ -613,7 +613,16 @@ private:
     /// tanks, healers and damage, each capped by the dungeon's quota - so the
     /// candidate pool is shared out a group at a time between the dungeons
     /// instead of going to whichever one is asked first.
-    void QueuePartyFor(uint32 dungeonId, uint32 now, bool oneGroupPerAttempt);
+    /// \a pool picks the candidates: `AnyBot` (the `Bot.Dungeon.DungeonId` queue: every online bot, a raiding
+    /// bot excluded while `Bot.Raid.Enabled` is on) or `Raiding` (the `Bot.Raid.DungeonId` queue: only the
+    /// bots whose goal is `Raiding` at the maximum level, one group of the wing's own composition, the
+    /// `Bot.Dungeon.PartiesPerDungeon`/`PartySize` overrides not applied).
+    enum class QueuePool : uint8 { AnyBot, Raiding };
+    void QueuePartyFor(uint32 dungeonId, uint32 now, bool oneGroupPerAttempt, QueuePool pool = QueuePool::AnyBot);
+    /// Queue the max-level raiding bots for every `Bot.Raid.DungeonId` wing (`Bot.Raid.Enabled`), through
+    /// `QueuePartyFor` with the `Raiding` pool; its own attempt clock, independent of
+    /// `Bot.Dungeon.QueueWithoutPlayer`.
+    void QueueRaids();
     /// A `Group.finder.candidate` row for `bot`, written only when its (verdict, reason) for `dungeonId` differs
     /// from the last one written for it (the queue attempt runs every 5 s).
     void EmitCandidate(Player* bot, uint32 dungeonId, char const* verdict, char const* reason, std::string const& detail = {});
@@ -860,6 +869,8 @@ private:
     /// the next attempt: with several ids it advances every attempt, so each
     /// dungeon draws from the candidate pool first in turn.
     uint32 _queueRotation = 0;
+    /// Next allowed `QueueRaids` attempt.
+    uint32 _nextRaidQueueAttemptMs = 0;
     /// Next allowed human sweep (the whole sweep, not per bot).
     uint32 _nextHumanSweepMs = 0;
     /// The bots this manager keeps queued: bot -> what it queued them for.

@@ -1751,7 +1751,7 @@ BotGuideRoute const* BotGuideMgr::SelectRouteMode(Player* bot, std::vector<std::
 
     // Zone guides first, at every level: a max-level bot still finishes unfinished
     // levelling content. Only a bot at the cap with no zone candidate left climbs
-    // the post-cap kinds.
+    // the max-level kinds.
     bool const atCap = bot->GetLevel() >= sWorld->getIntConfig(CONFIG_MAX_PLAYER_LEVEL);
     if (BotGuideRoute const* route = SelectRouteOfKind(bot, BotGuideKind::Zone, exclude, /*quiet=*/atCap, refuseDead, deadRefused))
         return route;
@@ -1759,31 +1759,55 @@ BotGuideRoute const* BotGuideMgr::SelectRouteMode(Player* bot, std::vector<std::
     if (!atCap)
         return nullptr;
 
-    static constexpr std::array<std::pair<BotGuideKind, char const*>, 8> postCapKinds = {{
+    static constexpr std::array<std::pair<BotGuideKind, char const*>, 7> maxLevelKinds = {{
         { BotGuideKind::Daily,       "daily" },
         { BotGuideKind::Reputation,  "reputation" },
         { BotGuideKind::Side,        "side" },
         { BotGuideKind::Profession,  "profession" },
         { BotGuideKind::PetsMount,   "petsmount" },
         { BotGuideKind::Achievement, "achievement" },
-        { BotGuideKind::Title,       "title" },
-        { BotGuideKind::Zone,        "raiding" }       // not a guide kind
+        { BotGuideKind::Title,       "title" }
     }};
-    for (auto const& [kind, name] : postCapKinds)
+    for (auto const& [kind, name] : maxLevelKinds)
     {
-        if (std::string_view(name) == "raiding")
-        {
-            BotEvent("Guide", "selection", "none").Bot(bot).Str("kind", name).Str("reason", "post_cap_kind_not_implemented").Emit();
-            break;
-        }
         if (BotGuideRoute const* route = SelectRouteOfKind(bot, kind, exclude, /*quiet=*/true, refuseDead, deadRefused))
         {
-            BotEvent("Guide", "selection", "selected").Bot(bot).Str("guide", route->Key).Str("kind", name).Str("via", "post_cap_kind").Emit();
+            BotEvent("Guide", "selection", "selected").Bot(bot).Str("guide", route->Key).Str("kind", name).Str("via", "max_level_kind").Emit();
             return route;
         }
-        BotEvent("Guide", "selection", "none").Bot(bot).Str("kind", name).Str("reason", "post_cap_kind_empty").Emit();
+        BotEvent("Guide", "selection", "none").Bot(bot).Str("kind", name).Str("reason", "max_level_kind_empty").Emit();
     }
+
+    // Raiding is the last max-level kind and not a guide: the bot's goal becomes `Raiding` and the raid finder
+    // (`BotLfgMgr::QueueRaids`) seats it. A strict pass that refused a dead guide is followed by the exemption
+    // pass, and a strict probe (`SelectRouteStrict`, no \a deadRefused) is not the bot's selection: neither hands off.
+    if (refuseDead && (!deadRefused || *deadRefused))
+        return nullptr;
+    HandOffToRaiding(bot);
     return nullptr;
+}
+
+void BotGuideMgr::HandOffToRaiding(Player* bot)
+{
+    if (!sConfigMgr->GetBoolDefault("Bot.Raid.Enabled", false))
+    {
+        bool firstTime = false;
+        {
+            std::lock_guard<std::mutex> lock(_raidingDisabledMutex);
+            firstTime = _raidingDisabledLogged.insert(bot->GetGUID()).second;
+        }
+        if (firstTime)
+            BotEvent("Guide", "selection", "none").Bot(bot).Str("kind", "raiding").Str("reason", "raiding_disabled")
+                .UInt("level", bot->GetLevel()).Emit();
+        return;
+    }
+
+    if (!sBotMgr->SetBotGoal(bot, BotGoal::Raiding, "framework"))
+        return;   // already raiding: the hand-off was logged when the goal changed
+
+    std::string const dungeons = sConfigMgr->GetStringDefault("Bot.Raid.DungeonId", "3316");
+    BotEvent("Guide", "selection", "handoff").Bot(bot).Str("kind", "raiding").Str("via", "max_level_kind")
+        .UInt("level", bot->GetLevel()).Str("dungeon", dungeons).Emit();
 }
 
 BotGuideRoute const* BotGuideMgr::SelectRouteOfKind(Player* bot, BotGuideKind kind, std::vector<std::string> const* exclude, bool quiet,
@@ -1840,6 +1864,10 @@ void BotGuideMgr::ClearRefusedMaps(ObjectGuid guid)
 void BotGuideMgr::StopBot(ObjectGuid guid)
 {
     ClearRefusedMaps(guid);
+    {
+        std::lock_guard<std::mutex> lock(_raidingDisabledMutex);
+        _raidingDisabledLogged.erase(guid);
+    }
     std::lock_guard<std::mutex> lock(_floorMutex);
     std::erase_if(_floorCache, [guid](auto const& entry) { return entry.first.first == guid; });
     std::erase_if(_floorDiagAt, [guid](auto const& entry) { return entry.first.first == guid; });
@@ -1852,6 +1880,10 @@ std::size_t BotGuideMgr::CountBotState(ObjectGuid guid, std::size_t& kept) const
     {
         std::lock_guard<std::mutex> lock(_refusedMapsMutex);
         left += _refusedMaps.count(guid);
+    }
+    {
+        std::lock_guard<std::mutex> lock(_raidingDisabledMutex);
+        left += _raidingDisabledLogged.count(guid);
     }
     std::lock_guard<std::mutex> lock(_floorMutex);
     auto const ofBot = [guid](auto const& entry) { return entry.first.first == guid; };
@@ -1937,7 +1969,7 @@ BotGuideRoute const* BotGuideMgr::SelectRouteInternal(Player* bot, BotGuideKind 
                 continue;
             }
 
-            // One kind per call (zone first, then each post-cap kind).
+            // One kind per call (zone first, then each max-level kind).
             if (candidate.Kind != kind)
                 continue;
 
