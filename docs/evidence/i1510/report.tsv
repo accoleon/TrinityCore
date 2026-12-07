@@ -299,7 +299,7 @@ skip	9105577	9105577	action 1 is not a credit
 skip	9105584	9105584	action 62 is not a credit
 skip	9105585	9105585	action 62 is not a credit
 skip	9105586	9105586	creature 9100077 is not a creature objective in our DB
-skip	9105803	9105803	creature 190155 credit already given by a smart_scripts row
+skip	9105803	9105803	creature 190155 credit already given by a smart_scripts row within 40 yd
 skip	9105804	9105804	creature 187406 credit already given by a kill credit spell effect
 skip	9105805	9105805	creature 9100127 is not a creature objective in our DB
 skip	9105806	9105806	creature 9100128 is not a creature objective in our DB
@@ -309,17 +309,16 @@ skip	9105851	9105851	creature 185882 is not a creature objective in our DB
 skip	9105852	9105852	creature 198256 credit already given by a kill credit spell effect
 skip	9105853	9105853	creature 198261 credit already given by a kill credit spell effect
 skip	9105854	9105854	creature 198262 credit already given by a kill credit spell effect
-skip	9105858	9105858	creature 188068 credit already given by a smart_scripts row
 skip	9105859	9105859	creature 194636 is not a creature objective in our DB
 skip	9105880	9105880	creature 9100139 is not a creature objective in our DB
 skip	9105885	9105885	creature 9100140 is not a creature objective in our DB
-skip	9105886	9105886	creature 186188 credit already given by a smart_scripts row
+skip	9105886	9105886	creature 186188 credit already given by a smart_scripts row within 40 yd
 skip	9105888	9105888	creature 9100141 is not a creature objective in our DB
 skip	9105889	9105889	creature 190558 credit already given by a kill credit spell effect
 skip	9105890	9105890	creature 187100 credit already given by a kill credit spell effect
 skip	9105891	9105891	creature 186711 is not a creature objective in our DB
 skip	9105892	9105892	creature 201311 is not a creature objective in our DB
-skip	9105896	9105896	creature 187119 credit already given by a smart_scripts row
+skip	9105896	9105896	creature 187119 credit already given by a smart_scripts row within 40 yd
 skip	9105897	9105897	creature 9100138 is not a creature objective in our DB
 skip	9105986	9105986	action 62 is not a credit
 skip	9106238	9106238	action 7 is not a credit
@@ -330,7 +329,7 @@ skip	9106308	9106308	action 62 is not a credit
 skip	9106311	9106311	action 62 is not a credit
 skip	9106313	9106313	action 62 is not a credit
 skip	9107230	9107230	creature 190764 has no creature_template in our DB
-skip	9107231	9107231	creature 196173 credit already given by a smart_scripts row
+skip	9107231	9107231	creature 196173 credit already given by a smart_scripts row within 40 yd
 skip	9107233	9107233	creature 184913 credit already given by a kill credit spell effect
 skip	9107236	9107236	creature 194889 has no creature_template in our DB
 skip	9107237	9107237	creature 196660 has no creature_template in our DB
@@ -342,9 +341,7 @@ skip	9107246	9107246	creature 195167 credit already given by a kill credit spell
 skip	9107248	9107248	creature 195396 credit already given by a kill credit spell effect
 skip	9107249	9107249	action 62 is not a credit
 skip	9107250	9107250	action 62 is not a credit
-skip	9107252	9107252	creature 194292 credit already given by a smart_scripts row
 skip	9107254	9107254	creature 190022 is not a creature objective in our DB
-skip	9107263	9107263	creature 195611 credit already given by a smart_scripts row
 skip	9107264	9107264	creature 186970 credit already given by a kill credit spell effect
 skip	9107265	9107265	no smart_scripts row
 skip	9107266	9107266	no smart_scripts row
@@ -373,11 +370,11 @@ skip	9107322	9107322	action 62 is not a credit
 skip	9107323	9107323	action 62 is not a credit
 skip	9107324	9107324	creature 9100340 is not a creature objective in our DB
 skip	9107325	9107325	creature 9100340 is not a creature objective in our DB
-skip	9107326	9107326	creature 191260 credit already given by a smart_scripts row
-skip	9107327	9107327	creature 191267 credit already given by a smart_scripts row
-skip	9107328	9107328	creature 191265 credit already given by a smart_scripts row
-skip	9107329	9107329	creature 191266 credit already given by a smart_scripts row
-skip	9107330	9107330	creature 191264 credit already given by a smart_scripts row
+skip	9107326	9107326	creature 191260 credit already given by a smart_scripts row within 40 yd
+skip	9107327	9107327	creature 191267 credit already given by a smart_scripts row within 40 yd
+skip	9107328	9107328	creature 191265 credit already given by a smart_scripts row within 40 yd
+skip	9107329	9107329	creature 191266 credit already given by a smart_scripts row within 40 yd
+skip	9107330	9107330	creature 191264 credit already given by a smart_scripts row within 40 yd
 skip	9107331	9107331	action 62 is not a credit
 skip	9107332	9107332	creature 9100342 is not a creature objective in our DB
 skip	9107333	9107333	action 62 is not a credit
@@ -394,7 +391,7 @@ skip	9107344	9107344	creature 197158 has no creature_template in our DB
 skip	9107345	9107345	creature 188433 has no creature_template in our DB
 skip	9107346	9107346	creature 190261 has no creature_template in our DB
 skip	9107350	9107350	creature 187778 credit already given by a kill credit spell effect
-skip	9107351	9107351	creature 187777 credit already given by a smart_scripts row
+skip	9107351	9107351	creature 187777 credit already given by a smart_scripts row within 40 yd
 skip	9107358	9107358	creature 189892 credit already given by a kill credit spell effect
 skip	9107360	9107360	creature 196107 credit already given by a kill credit spell effect
 skip	9107361	9107361	2 script rows (events/actions beyond enter -> credit)
@@ -417,8 +414,8 @@ skip	9107423	9107423	creature 189842 is not a creature objective in our DB
 skip	9107430	9107430	creature 200435 credit already given by a kill credit spell effect
 skip	9107431	9107431	creature 9100357 is not a creature objective in our DB
 skip	9107432	9107432	creature 200466 credit already given by a kill credit spell effect
-skip	9107433	9107433	creature 201645 credit already given by a smart_scripts row
-skip	9107435	9107435	creature 207174 credit already given by a smart_scripts row
+skip	9107433	9107433	creature 201645 credit already given by a smart_scripts row within 40 yd
+skip	9107435	9107435	creature 207174 credit already given by a smart_scripts row within 40 yd
 skip	9107436	9107436	creature 9100358 is not a creature objective in our DB
 skip	9107442	9107442	creature 9100359 is not a creature objective in our DB
 skip	9107446	9107446	creature 9100361 is not a creature objective in our DB
@@ -432,7 +429,7 @@ skip	9107470	9107470	creature 9100375 is not a creature objective in our DB
 skip	9107480	9107480	creature 207473 credit already given by a kill credit spell effect
 skip	9107519	9107519	creature 9100382 is not a creature objective in our DB
 skip	9108569	9108569	creature 9100636 is not a creature objective in our DB
-skip	9108754	9108754	creature 194125 credit already given by a smart_scripts row
+skip	9108754	9108754	creature 194125 credit already given by a smart_scripts row within 40 yd
 skip	9108767	9108767	creature 186970 credit already given by a kill credit spell effect
 skip	9108783	9108783	2 script rows (events/actions beyond enter -> credit)
 add	9105802	9105802	id 99451001 action 33 credit 186640 at 3525,-642,118
@@ -521,3 +518,6 @@ add	9107477	9107477	id 99451083 action 33 credit 206012 at 6764,-3399,177
 add	9107478	9107478	id 99451084 action 33 credit 206012 at 6850,-3339,200
 add	9107479	9107479	id 99451085 action 33 credit 216954 at 1716,-2802,862
 add	9108755	9108755	id 99451086 action 33 credit 239009 at 3205,-1025,35
+add	9105858	9105858	id 99451087 action 33 credit 188068 at -642,1290,375
+add	9107252	9107252	id 99451088 action 33 credit 194292 at -598,2184,435
+add	9107263	9107263	id 99451089 action 33 credit 195611 at -1834,4940,62

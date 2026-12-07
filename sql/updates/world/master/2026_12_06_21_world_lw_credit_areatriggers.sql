@@ -92,7 +92,10 @@ INSERT INTO `areatrigger_template` (`Id`, `IsCustom`, `Flags`, `ActionSetId`, `A
 (99451083, 1, 0, 0, 0, 0),
 (99451084, 1, 0, 0, 0, 0),
 (99451085, 1, 0, 0, 0, 0),
-(99451086, 1, 0, 0, 0, 0);
+(99451086, 1, 0, 0, 0, 0),
+(99451087, 1, 0, 0, 0, 0),
+(99451088, 1, 0, 0, 0, 0),
+(99451089, 1, 0, 0, 0, 0);
 INSERT INTO `areatrigger_create_properties` (`Id`, `IsCustom`, `AreaTriggerId`, `IsAreatriggerCustom`, `Flags`, `MoveCurveId`, `ScaleCurveId`, `MorphCurveId`, `FacingCurveId`, `AnimId`, `AnimKitId`, `DecalPropertiesId`, `SpellForVisuals`, `MaxSummons`, `MaxUnits`, `PositionalSoundKitId`, `TimeToTargetScale`, `Speed`, `SpeedIsTime`, `Shape`, `ShapeData0`, `ShapeData1`, `ShapeData2`, `ShapeData3`, `ShapeData4`, `ShapeData5`, `ShapeData6`, `ShapeData7`, `Roll`, `Pitch`, `Yaw`, `TargetRoll`, `TargetPitch`, `TargetYaw`, `ScriptName`, `VerifiedBuild`) VALUES
 (99451001, 1, 99451001, 1, 0, 0, 0, 0, 0, -1, 0, 0, NULL, NULL, NULL, 0, 0, 1, 0, 1, 20, 20, 20, 20, 20, 20, 0, 0, 0, 0, 0, NULL, NULL, NULL, '', 0),
 (99451002, 1, 99451002, 1, 0, 0, 0, 0, 0, -1, 0, 0, NULL, NULL, NULL, 0, 0, 1, 0, 1, 20, 20, 20, 20, 20, 20, 0, 0, 0, 0, 0, NULL, NULL, NULL, '', 0),
@@ -179,7 +182,10 @@ INSERT INTO `areatrigger_create_properties` (`Id`, `IsCustom`, `AreaTriggerId`, 
 (99451083, 1, 99451083, 1, 0, 0, 0, 0, 0, -1, 0, 0, NULL, NULL, NULL, 0, 0, 0, 0, 1, 10, 10, 10, 10, 10, 10, 0, 0, 0, 0, 0, NULL, NULL, NULL, '', 0),
 (99451084, 1, 99451084, 1, 0, 0, 0, 0, 0, -1, 0, 0, NULL, NULL, NULL, 0, 0, 0, 0, 1, 10, 10, 10, 10, 10, 10, 0, 0, 0, 0, 0, NULL, NULL, NULL, '', 0),
 (99451085, 1, 99451085, 1, 0, 0, 0, 0, 0, -1, 0, 0, NULL, NULL, NULL, 0, 0, 0, 0, 1, 20, 20, 20, 20, 20, 20, 0, 0, 0, 0, 0, NULL, NULL, NULL, '', 0),
-(99451086, 1, 99451086, 1, 0, 0, 0, 0, 0, -1, 0, 0, NULL, NULL, NULL, 0, 0, 0, 0, 1, 10, 10, 10, 10, 10, 10, 0, 0, 0, 0, 0, NULL, NULL, NULL, '', 0);
+(99451086, 1, 99451086, 1, 0, 0, 0, 0, 0, -1, 0, 0, NULL, NULL, NULL, 0, 0, 0, 0, 1, 10, 10, 10, 10, 10, 10, 0, 0, 0, 0, 0, NULL, NULL, NULL, '', 0),
+(99451087, 1, 99451087, 1, 0, 0, 0, 0, 0, -1, 0, 0, NULL, NULL, NULL, 0, 0, 1, 0, 1, 100, 100, 100, 100, 100, 100, 0, 0, 0, 0, 0, NULL, NULL, NULL, '', 0),
+(99451088, 1, 99451088, 1, 0, 0, 0, 0, 0, -1, 0, 0, NULL, NULL, NULL, 0, 0, 1, 0, 1, 10, 10, 10, 10, 10, 10, 0, 0, 0, 0, 0, NULL, NULL, NULL, '', 0),
+(99451089, 1, 99451089, 1, 0, 0, 0, 0, 0, -1, 0, 0, NULL, NULL, NULL, 0, 0, 1, 0, 1, 10, 10, 10, 10, 10, 10, 0, 0, 0, 0, 0, NULL, NULL, NULL, '', 0);
 INSERT INTO `areatrigger` (`SpawnId`, `AreaTriggerCreatePropertiesId`, `IsCustom`, `MapId`, `SpawnDifficulties`, `PosX`, `PosY`, `PosZ`, `Orientation`, `PhaseUseFlags`, `PhaseId`, `PhaseGroup`, `ScriptName`, `Comment`, `VerifiedBuild`) VALUES
 (99451001, 99451001, 1, 2444, 0, 3525, -642, 118, 0, 1, 0, 0, 'SmartAreaTriggerAI', 'credit 33/186640 (LoreWalker 9105802)', 0),
 (99451002, 99451002, 1, 2444, 0, -1771, 3296, 538, 0, 1, 0, 0, 'SmartAreaTriggerAI', 'credit 33/190483 (LoreWalker 9105855)', 0),
@@ -266,7 +272,10 @@ INSERT INTO `areatrigger` (`SpawnId`, `AreaTriggerCreatePropertiesId`, `IsCustom
 (99451083, 99451083, 1, 2444, 0, 6764, -3399, 177, 1, 1, 0, 0, 'SmartAreaTriggerAI', 'credit 33/206012 (LoreWalker 9107477)', 0),
 (99451084, 99451084, 1, 2444, 0, 6850, -3339, 200, 1, 1, 0, 0, 'SmartAreaTriggerAI', 'credit 33/206012 (LoreWalker 9107478)', 0),
 (99451085, 99451085, 1, 2444, 0, 1716, -2802, 862, 1, 1, 0, 0, 'SmartAreaTriggerAI', 'credit 33/216954 (LoreWalker 9107479)', 0),
-(99451086, 99451086, 1, 2444, 0, 3205, -1025, 35, 0, 1, 0, 0, 'SmartAreaTriggerAI', 'credit 33/239009 (LoreWalker 9108755)', 0);
+(99451086, 99451086, 1, 2444, 0, 3205, -1025, 35, 0, 1, 0, 0, 'SmartAreaTriggerAI', 'credit 33/239009 (LoreWalker 9108755)', 0),
+(99451087, 99451087, 1, 2444, 0, -642, 1290, 375, 0, 1, 0, 0, 'SmartAreaTriggerAI', 'credit 33/188068 (LoreWalker 9105858)', 0),
+(99451088, 99451088, 1, 2444, 0, -598, 2184, 435, 0, 1, 0, 0, 'SmartAreaTriggerAI', 'credit 33/194292 (LoreWalker 9107252)', 0),
+(99451089, 99451089, 1, 2444, 0, -1834, 4940, 62, 0, 1, 0, 0, 'SmartAreaTriggerAI', 'credit 33/195611 (LoreWalker 9107263)', 0);
 INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `Difficulties`, `event_type`, `event_phase_mask`, `event_chance`, `event_flags`, `event_param1`, `event_param2`, `event_param3`, `event_param4`, `event_param5`, `event_param_string`, `action_type`, `action_param1`, `action_param2`, `action_param3`, `action_param4`, `action_param5`, `action_param6`, `action_param7`, `action_param_string`, `target_type`, `target_param1`, `target_param2`, `target_param3`, `target_param4`, `target_param_string`, `target_x`, `target_y`, `target_z`, `target_o`, `comment`) VALUES
 (99451001, 12, 3, 0, '', 46, 0, 100, 0, 0, 0, 0, 0, 0, '', 33, 186640, 0, 0, 0, 0, 0, 0, NULL, 7, 0, 0, 0, 0, NULL, 0, 0, 0, 0, 0),
 (99451002, 12, 3, 0, '', 46, 0, 100, 0, 0, 0, 0, 0, 0, '', 33, 190483, 0, 0, 0, 0, 0, 0, NULL, 7, 0, 0, 0, 0, NULL, 0, 0, 0, 0, 0),
@@ -353,4 +362,7 @@ INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `Diffic
 (99451083, 12, 3, 0, '', 46, 0, 100, 0, 0, 0, 0, 0, 0, '', 33, 206012, 0, 0, 0, 0, 0, 0, NULL, 7, 0, 0, 0, 0, NULL, 0, 0, 0, 0, 0),
 (99451084, 12, 3, 0, '', 46, 0, 100, 0, 0, 0, 0, 0, 0, '', 33, 206012, 0, 0, 0, 0, 0, 0, NULL, 7, 0, 0, 0, 0, NULL, 0, 0, 0, 0, 0),
 (99451085, 12, 3, 0, '', 46, 0, 100, 0, 0, 0, 0, 0, 0, '', 33, 216954, 0, 0, 0, 0, 0, 0, NULL, 7, 0, 0, 0, 0, NULL, 0, 0, 0, 0, 0),
-(99451086, 12, 3, 0, '', 46, 0, 100, 0, 0, 0, 0, 0, 0, '', 33, 239009, 0, 0, 0, 0, 0, 0, NULL, 7, 0, 0, 0, 0, NULL, 0, 0, 0, 0, 0);
+(99451086, 12, 3, 0, '', 46, 0, 100, 0, 0, 0, 0, 0, 0, '', 33, 239009, 0, 0, 0, 0, 0, 0, NULL, 7, 0, 0, 0, 0, NULL, 0, 0, 0, 0, 0),
+(99451087, 12, 3, 0, '', 46, 0, 100, 0, 0, 0, 0, 0, 0, '', 33, 188068, 0, 0, 0, 0, 0, 0, NULL, 7, 0, 0, 0, 0, NULL, 0, 0, 0, 0, 0),
+(99451088, 12, 3, 0, '', 46, 0, 100, 0, 0, 0, 0, 0, 0, '', 33, 194292, 0, 0, 0, 0, 0, 0, NULL, 7, 0, 0, 0, 0, NULL, 0, 0, 0, 0, 0),
+(99451089, 12, 3, 0, '', 46, 0, 100, 0, 0, 0, 0, 0, 0, '', 33, 195611, 0, 0, 0, 0, 0, 0, NULL, 7, 0, 0, 0, 0, NULL, 0, 0, 0, 0, 0);

@@ -33,6 +33,7 @@ REPO = Path("/home/accoleon/wowmidnight")
 ID_BASE = 99451001
 ID_LAST = 99459999
 NEAR = 10.0
+GIVER_NEAR = 40.0
 
 
 def unesc(v):
@@ -108,7 +109,19 @@ def main():
                            check=True, capture_output=True, text=True)
         spellcredit |= set(re.findall(r"EffectMiscValue1=(\d+)", p.stdout))
     quests = {r["ID"] for r in ours(a.stack, "SELECT ID FROM quest_template")}
-    have33 = {r["action_param1"] for r in ours(a.stack, f"SELECT DISTINCT action_param1 FROM smart_scripts WHERE action_type = 33 AND NOT (source_type = 12 AND entryorguid BETWEEN {ID_BASE} AND {ID_LAST})")}
+    # creature credit given by a SmartAI row: credit -> positions of the spawns of the creatures carrying
+    # the row; None marks a row whose owner cannot be located (timed action list, scene, ...)
+    giver_pos = {}
+    for r in ours(a.stack, f"SELECT DISTINCT source_type, entryorguid, action_param1 FROM smart_scripts WHERE action_type = 33 AND source_type <> 12 AND (source_type <> 0 OR action_param1 IN (SELECT ObjectID FROM quest_objectives WHERE Type = 0))"):
+        if r["source_type"] != "0":
+            giver_pos[r["action_param1"]] = None
+        else:
+            giver_pos.setdefault(r["action_param1"], [])
+    for r in ours(a.stack, f"""SELECT DISTINCT s.action_param1 AS credit, c.position_x, c.position_y, c.position_z FROM smart_scripts s
+        JOIN creature c ON c.map = {a.map} AND ((s.entryorguid > 0 AND c.id = s.entryorguid) OR (s.entryorguid < 0 AND c.guid = -s.entryorguid))
+        WHERE s.action_type = 33 AND s.source_type = 0"""):
+        if giver_pos.get(r["credit"]) is not None:
+            giver_pos[r["credit"]].append((float(r["position_x"]), float(r["position_y"]), float(r["position_z"])))
     have15 = {r["action_param1"] for r in ours(a.stack, f"SELECT DISTINCT action_param1 FROM smart_scripts WHERE action_type = 15 AND NOT (source_type = 12 AND entryorguid BETWEEN {ID_BASE} AND {ID_LAST})")}
     near = [(float(r["PosX"]), float(r["PosY"])) for r in ours(
         a.stack, f"SELECT PosX, PosY FROM areatrigger WHERE MapId = {a.map} AND SpawnId NOT BETWEEN {ID_BASE} AND {ID_LAST}")]
@@ -150,9 +163,15 @@ def main():
             if credit in spellcredit:
                 report.append(f"skip\t{tag}\tcreature {credit} credit already given by a kill credit spell effect")
                 continue
-            if credit in have33:
-                report.append(f"skip\t{tag}\tcreature {credit} credit already given by a smart_scripts row")
-                continue
+            if credit in giver_pos:
+                gp = giver_pos[credit]
+                gx, gy, gz = float(sp["PosX"]), float(sp["PosY"]), float(sp["PosZ"])
+                if gp is None:
+                    report.append(f"skip\t{tag}\tcreature {credit} credit given by a smart_scripts row of unlocatable owner")
+                    continue
+                if any(math.dist((gx, gy, gz), q) < GIVER_NEAR for q in gp):
+                    report.append(f"skip\t{tag}\tcreature {credit} credit already given by a smart_scripts row within {GIVER_NEAR:g} yd")
+                    continue
         else:
             if credit not in quests:
                 report.append(f"skip\t{tag}\tquest {credit} is not in our DB")
@@ -183,6 +202,11 @@ def main():
             report.append(f"skip\t{sp['SpawnId']}\t{sp['CpAt']}\tcreature {credit} named in a C++ source")
             continue
         final.append((sp, r, cs, credit))
+    prev = []
+    if Path(a.out).exists():
+        prev = re.findall(r"\(LoreWalker (\d+)\)", Path(a.out).read_text())
+    rank = {x: i for i, x in enumerate(prev)}
+    final.sort(key=lambda f: (rank.get(f[0]["SpawnId"], len(rank) + 1), int(f[0]["SpawnId"])))
     if ID_BASE + len(final) - 1 > ID_LAST:
         sys.exit("id range overflow")
 
