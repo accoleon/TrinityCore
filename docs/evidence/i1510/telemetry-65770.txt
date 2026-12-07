@@ -1,0 +1,6 @@
+12-06 16:56:03.376  3543  Guide.quest.staged           gm              {"quest":65770,"verb":"add","status":3}
+12-06 16:58:42.060  6298  Guide.quest.staged           gm              {"quest":65770,"verb":"add","status":3}
+12-06 16:58:42.620  6308  Guide.quest.objective        bot   39        {"step":444,"quest":65770,"objective":427722,"objective_type":0,"object":190418,"from":0,"to":1,"required":1}
+12-06 16:58:49.418  6387  Guide.quest.objective        bot   41    20  {"step":446,"quest":65770,"objective":429116,"objective_type":0,"object":190419,"from":0,"to":1,"required":1}
+12-06 16:58:49.418  6388  Guide.quest.objectives_done  bot   41    20  {"step":446,"quest":65770}
+12-06 16:58:59.528  6477  Guide.quest.turned_in        bot   42        {"step":447,"quest":65770,"quest_level":70,"to":"npc","entry":190022,"xp":0,"reward_item":0}

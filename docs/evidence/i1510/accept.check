@@ -1,0 +1,4 @@
+db world "SELECT COUNT(*) FROM smart_scripts WHERE source_type = 12 AND entryorguid BETWEEN 99451001 AND 99459999" == 86
+db world "SELECT COUNT(*) FROM areatrigger WHERE SpawnId BETWEEN 99451001 AND 99459999" == 86
+db world "SELECT COUNT(*) FROM areatrigger_template WHERE IsCustom = 1 AND Id BETWEEN 99451001 AND 99459999" == 86
+log DBErrors.log "994510[0-9][0-9]" == 0
