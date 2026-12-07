@@ -1,0 +1,19 @@
+# Resume of run-plus3-level-complete.test: the twelve brutes were added and scaled before its wait-log started (from now), so
+# that wait failed; this file continues from the level change with the scaling asserted instead.
+assert-log 'Challenger.s Might on summon Ghostly Brute' >= 12
+console '.mythicplus status Rayna'
+console '.mythicplus status Rayna'
+type /target Ghostly Brute
+type .npc set level 88
+console '.mythicplus status Rayna'
+assert-log 'level dependant stats of Ghostly Brute .* under Challenger.s Might at level 88' >= 1
+# piece 4: the run completes in time at 600 s; the +3 score has no affix breakpoint (165 adds none): 125 + 15 x 3 + 15 time bonus
+console '.mythicplus forces 100 Rayna'
+console '.mythicplus timer 600 Rayna'
+console '.instance setbossstate 0 3 Rayna'
+console '.instance setbossstate 1 3 Rayna'
+console '.instance setbossstate 2 3 Rayna'
+console '.instance setbossstate 3 3 Rayna'
+console '.mythicplus status Rayna'
+assert-log 'keystone 249 \+3 completed in instance [0-9]+: .*in time' >= 1
+assert-log 'score of Rayna for keystone 249 \+3: in time, elapsed [0-9]+ ms / limit 1980000 ms, run score 185\.0' >= 1

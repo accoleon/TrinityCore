@@ -1,0 +1,10 @@
+# Piece 2, third attempt in the same +3 run: the party killed the single Lookout Rakana of run-plus3-summons-attack.test in about
+# 20 s (Bots.log combat_facing_end held_ms 21580) before its 10-20 s Soulspitter Cobra cast. Four Lookout Rakanas and a Famos
+# (161704, SmartAI casts 339009 in combat, which summons Rigged Cannister 170160 through SummonProperties 121) at once keep
+# the party fighting long enough.
+type .npc add temp 128750
+type .npc add temp 128750
+type .npc add temp 128750
+type .npc add temp 128750
+type .npc add temp 161704
+wait-log 'on summon .* of Creature-[0-9]+-[0-9]+-[0-9]+-[0-9]+-(128750|161704)-|summon .* of Creature-.*not scaled' 1 150

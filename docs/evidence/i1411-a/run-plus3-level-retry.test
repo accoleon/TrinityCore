@@ -1,0 +1,9 @@
+# Piece 3 retry in the same +3 run: Rayna had died to the brutes (death 2 of the run, penalty 0 s under Lindormi's Guidance)
+# and her .npc set level did not reach the server. She is revived, gets .cheat god on again, and sets the targeted brute's level.
+console '.revive Rayna'
+key Escape
+type .cheat god on
+type /target Ghostly Brute
+type .npc set level 88
+console '.mythicplus status Rayna'
+assert-log 'level dependant stats of Ghostly Brute .* under Challenger.s Might at level 88' >= 1
