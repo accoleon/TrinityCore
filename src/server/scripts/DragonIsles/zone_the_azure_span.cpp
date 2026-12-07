@@ -78,6 +78,28 @@ class spell_azure_span_ley_scepter : public AuraScript
     }
 };
 
+// 381695 - Stabilized Arcane Energy
+// The spell click on an Unstable Arcane Energy casts this dummy at it: the energy is dispelled, the clicker is credited
+// with its entry (the creature quest 65751's objective names) and it despawns until its respawn.
+class spell_azure_span_stabilized_arcane_energy : public SpellScript
+{
+    void HandleDummy(SpellEffIndex /*effIndex*/)
+    {
+        Player* player = Object::ToPlayer(GetCaster());
+        Creature* energy = GetHitCreature();
+        if (!player || !energy || !energy->IsAlive())
+            return;
+
+        player->KilledMonsterCredit(energy->GetEntry(), energy->GetGUID());
+        energy->DespawnOrUnsummon(500ms, 30s);
+    }
+
+    void Register() override
+    {
+        OnEffectHitTarget += SpellEffectFn(spell_azure_span_stabilized_arcane_energy::HandleDummy, EFFECT_0, SPELL_EFFECT_DUMMY);
+    }
+};
+
 enum ArcaneAnnoyances
 {
     NPC_FEASTING_WYRM                   = 192739,
@@ -177,6 +199,7 @@ void AddSC_zone_the_azure_span()
 {
     RegisterSpellScript(spell_azure_span_searching_through_bag);
     RegisterSpellScript(spell_azure_span_ley_scepter);
+    RegisterSpellScript(spell_azure_span_stabilized_arcane_energy);
     RegisterSpellScript(spell_azure_span_arcane_hook);
     RegisterGameObjectAI(go_azure_span_arcane_field);
 }

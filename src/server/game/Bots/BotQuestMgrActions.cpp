@@ -5014,9 +5014,16 @@ bool BotQuestMgr::CreditSpellClickObjective(Player* bot, State& state, BotGuideS
                 || !sConditionMgr->IsObjectMeetingSpellClickConditions(c->GetEntry(), info.spellId, bot, c))
                 continue;
             for (QuestObjective const* objective : open)
+            {
                 if (auto const itr = spellCredits.find(uint32(objective->ObjectID)); itr != spellCredits.end()
                     && std::find(itr->second.begin(), itr->second.end(), info.spellId) != itr->second.end())
                     credits = true;
+                // The objective's own creature, offered the click only for this quest (its spell click conditions
+                // name the quest) and seating no one, is credited by its click spell's script.
+                else if (uint32(objective->ObjectID) == c->GetEntry() && !c->GetVehicleKit()
+                    && sConditionMgr->SpellClickEventConditionsNameQuest(c->GetEntry(), info.spellId, step.QuestId))
+                    credits = true;
+            }
         }
         if (credits && (!best || bot->GetDistance(c) < bot->GetDistance(best)))
             best = c;
@@ -7643,8 +7650,8 @@ void BotQuestMgr::DoHint(Player* bot, State& state, BotGuideStep const& step)
     if (step.QuestId && CreditTalkToObjective(bot, state, step.QuestId))
         return;
 
-    // A creature a script summoned for the bot (no spawn row) whose spell click credits an open MONSTER
-    // objective of the step's quest.
+    // A creature whose spell click credits an open MONSTER objective of the step's quest: one a script summoned for
+    // the bot (no spawn row), or the objective's own spawned creature its quest-bound click credits.
     if (CreditSpellClickObjective(bot, state, step))
         return;
 
