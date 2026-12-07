@@ -3879,18 +3879,19 @@ bool BotQuestMgr::GossipObjectiveCreature(Player* bot, State& state, BotGuideSte
 
 namespace
 {
-    /// Whether the creature entry's SmartAI gossip hello gives the kill credit \a creditEntry (directly or along the
-    /// hello row's link chain). With \a bot and \a creature, only a hello row whose SMART_EVENT conditions the bot
-    /// meets on that creature counts.
-    bool GossipHelloCreditsEntry(uint32 entry, uint32 creditEntry, Player const* bot = nullptr, Creature const* creature = nullptr)
+    /// Whether the creature entry's SmartAI gossip hello gives the kill credit \a id, or with \a item the item \a id
+    /// (directly or along the hello row's link chain). With \a bot and \a creature, only a hello row whose SMART_EVENT
+    /// conditions the bot meets on that creature counts.
+    bool GossipHelloGives(uint32 entry, uint32 id, bool item, Player const* bot, Creature const* creature)
     {
         CreatureTemplate const* creatureTemplate = sObjectMgr->GetCreatureTemplate(entry);
         if (!creatureTemplate || creatureTemplate->AIName != "SmartAI" || !(creatureTemplate->npcflag & UNIT_NPC_FLAG_GOSSIP))
             return false;
         SmartAIEventList events = sSmartScriptMgr->GetScript(int32(entry), SMART_SCRIPT_TYPE_CREATURE);
-        auto credits = [creditEntry](SmartScriptHolder const& holder)
+        auto credits = [id, item](SmartScriptHolder const& holder)
         {
-            return holder.action.type == SMART_ACTION_CALL_KILLEDMONSTER && holder.action.killedMonster.creature == creditEntry;
+            return item ? holder.action.type == SMART_ACTION_ADD_ITEM && holder.action.item.entry == id
+                : holder.action.type == SMART_ACTION_CALL_KILLEDMONSTER && holder.action.killedMonster.creature == id;
         };
         for (SmartScriptHolder const& holder : events)
         {
@@ -3913,6 +3914,11 @@ namespace
             }
         }
         return false;
+    }
+
+    bool GossipHelloCreditsEntry(uint32 entry, uint32 creditEntry, Player const* bot = nullptr, Creature const* creature = nullptr)
+    {
+        return GossipHelloGives(entry, creditEntry, false, bot, creature);
     }
 }
 
@@ -3969,15 +3975,22 @@ bool BotQuestMgr::CreditGossipHelloProxyObjective(Player* bot, State& state, Bot
 
     Quest const* quest = sObjectMgr->GetQuestTemplate(step.QuestId);
     QuestObjective const* objective = quest ? GetGuideQuestObjective(quest, step.ObjectiveIndex) : nullptr;
-    if (!objective || objective->Type != QUEST_OBJECTIVE_MONSTER || objective->ObjectID <= 0
+    // A MONSTER objective is credited by a hello that gives its kill credit, an ITEM objective by a hello that adds
+    // its item.
+    if (!objective || (objective->Type != QUEST_OBJECTIVE_MONSTER && objective->Type != QUEST_OBJECTIVE_ITEM) || objective->ObjectID <= 0
         || bot->IsQuestObjectiveComplete(step.QuestId, objective->ID) || !bot->IsQuestObjectiveCompletable(step.QuestId, objective->ID))
         return false;
+    bool const itemObjective = objective->Type == QUEST_OBJECTIVE_ITEM;
+    uint32 const creditEntry = uint32(objective->ObjectID);
+    auto const gives = [creditEntry, itemObjective](uint32 entry, Player const* player = nullptr, Creature const* creature = nullptr)
+    {
+        return GossipHelloGives(entry, creditEntry, itemObjective, player, creature);
+    };
 
     // A row whose NPC's hello gives the credit takes any crediting creature; a row whose NPC does not (Zygor names a
     // template that has no script and no spawn) takes only a crediting creature of the same name; a row without an NPC
     // (an `objective` row: "Watch the dialogue") takes any creature whose hello gives it.
-    uint32 const creditEntry = uint32(objective->ObjectID);
-    bool const rowCredits = step.NpcId && GossipHelloCreditsEntry(step.NpcId, creditEntry);
+    bool const rowCredits = step.NpcId && gives(step.NpcId);
     CreatureTemplate const* rowTemplate = step.NpcId ? sObjectMgr->GetCreatureTemplate(step.NpcId) : nullptr;
     if (step.NpcId && !rowCredits && (!rowTemplate || rowTemplate->Name.empty()))
         return false;
@@ -3987,11 +4000,11 @@ bool BotQuestMgr::CreditGossipHelloProxyObjective(Player* bot, State& state, Bot
     std::vector<uint32> entries;
     if (rowCredits)
         entries.push_back(step.NpcId);
-    auto const& index = GetSaiCreditIndex();
+    auto const& index = itemObjective ? GetSaiItemIndex() : GetSaiCreditIndex();
     if (auto const sources = index.find(creditEntry); sources != index.end())
         for (SaiCreditSource const& source : sources->second)
             if (source.first == SMART_SCRIPT_TYPE_CREATURE && source.second > 0 && uint32(source.second) != step.NpcId
-                && GossipHelloCreditsEntry(uint32(source.second), creditEntry))
+                && gives(uint32(source.second)))
             {
                 CreatureTemplate const* sourceTemplate = sObjectMgr->GetCreatureTemplate(uint32(source.second));
                 if (rowCredits || !step.NpcId || (sourceTemplate && sourceTemplate->Name == rowTemplate->Name))
@@ -4033,7 +4046,7 @@ bool BotQuestMgr::CreditGossipHelloProxyObjective(Player* bot, State& state, Bot
             if (hasPoint && dist > PROXY_POINT_RADIUS)
                 continue;
             // A creature whose crediting hello row is condition-gated off for the bot gives no credit.
-            if (!GossipHelloCreditsEntry(entry, creditEntry, bot, creature))
+            if (!gives(entry, bot, creature))
                 continue;
             if (!npc || (open && !npcOpen) || (open == npcOpen && dist < npcDist))
             {
@@ -4077,7 +4090,7 @@ bool BotQuestMgr::CreditGossipHelloProxyObjective(Player* bot, State& state, Bot
     bot->PlayerTalkClass->SendCloseGossip();
     int32 const after = GetQuestObjectiveTotal(bot, step.QuestId);
     InteractEv("talk", bot, state, npc->GetEntry(), npc->GetGUID(), step.QuestId, after != before ? "credited" : "interacted")
-        .Str("kind", "gossip_hello_proxy").UInt("objective", objective->ID).UInt("credit", creditEntry)
+        .Str("kind", "gossip_hello_proxy").UInt("objective", objective->ID).UInt("credit", creditEntry).Bool("item", itemObjective)
         .Int("total_from", before).Int("total_to", after).Emit();
     state.LastObjectiveCreditMs = getMSTime();
     return true;
@@ -7074,7 +7087,9 @@ void BotQuestMgr::DoHint(Player* bot, State& state, BotGuideStep const& step)
 
     // The row's objective creature is a credit-only entry a nearby creature's SmartAI gossip hello gives: that hello
     // at the creature within reach of the row's point, retried a few times while it credits nothing.
-    if (step.Action == BotGuideAction::Objective && !step.NpcId && step.QuestId && !state.ObjectiveCreditStalled)
+    // A `collect` row's ITEM objective whose item a nearby creature's gossip hello adds is that hello the same way.
+    if (((step.Action == BotGuideAction::Objective && !step.NpcId) || step.Action == BotGuideAction::Collect) && step.QuestId
+        && !state.ObjectiveCreditStalled)
     {
         auto const paceHello = [&]() -> bool
         {

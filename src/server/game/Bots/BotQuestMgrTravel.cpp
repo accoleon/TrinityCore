@@ -1994,6 +1994,25 @@ namespace BotQuestDetail
         }();
         return credited;
     }
+
+    std::unordered_map<uint32, std::vector<SaiCreditSource>> const& GetSaiItemIndex()
+    {
+        static std::unordered_map<uint32, std::vector<SaiCreditSource>> const given = []
+        {
+            std::unordered_map<uint32, std::vector<SaiCreditSource>> built;
+            if (QueryResult result = WorldDatabase.Query("SELECT action_param1, source_type, entryorguid FROM smart_scripts WHERE action_type = 56"))
+                do
+                {
+                    Field* fields = result->Fetch();
+                    SaiCreditSource const source(fields[1].GetInt32(), fields[2].GetInt32());
+                    std::vector<SaiCreditSource>& sources = built[fields[0].GetUInt32()];
+                    if (std::find(sources.begin(), sources.end(), source) == sources.end())
+                        sources.push_back(source);
+                } while (result->NextRow());
+            return built;
+        }();
+        return given;
+    }
 } // namespace BotQuestDetail
 
 namespace

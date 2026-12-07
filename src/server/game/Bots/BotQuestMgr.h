@@ -1005,6 +1005,11 @@ private:
         uint32 BoundTalkTryStep = UINT32_MAX;   // the talk row whose uncredited interactions BoundTalkTries counts
         int32 BoundTalkTryTotal = 0;            // the quest's objective total at the row's last counted interaction
         uint32 BoundTalkTries = 0;              // interactions of the row in a row that left the total unchanged
+        // A bound talk row whose own NPC stands alive in reach but cannot be talked to: the row and step entry
+        // (EvStepOpenMs) it was first seen for and when. Wall-clock time, so fights and other credits do not pause it.
+        uint32 TalkUnusableStep = UINT32_MAX;
+        uint32 TalkUnusableKey = UINT32_MAX;
+        uint32 TalkUnusableSinceMs = 0;
 
         // A kill row with no target in reach that reached its guide point walks on to the nearest spawn of its entry
         // and waits there for the respawn: the row (state.Step) that chose the spawn and the spawn it chose. Cleared
@@ -1380,6 +1385,9 @@ private:
     /// A bound row with no living target: try the group's other rows once, then hold at the
     /// row's point (`walkToPoint`; else the caller's own search walk is the hold) and wait for a
     /// respawn, logged once per wait. False only when the caller is to do its own hold walk.
+    /// A bound talk row whose own NPC is alive in reach but could not be talked to: holds by it, and fails the step
+    /// with `bound_talk_credits_nothing` once the step's interaction budget has passed since it was first seen.
+    bool HoldByUnusableTalkTarget(Player* bot, State& state, BotGuideStep const& step, uint32 questId, bool walkToPoint);
     bool HoldBoundRow(Player* bot, State& state, BotGuideStep const& step, uint32 questId, uint32 entry,
         bool walkToPoint);
     /// A bound row applies to this bot (no `|only`, or its `|only` is not false).
