@@ -16,6 +16,7 @@
  */
 
 #include "BotQuestMgr.h"
+#include "BotQuestMgrInternal.h"
 #include <array>
 #include "BotTravelMgr.h"
 #include "BotAggroMap.h"
@@ -1277,7 +1278,7 @@ BotTravelMgr::FlightPlan BotTravelMgr::PlanCoveredFlight(Map* map, PhaseShift co
 }
 
 bool BotTravelMgr::CutBackToOpenSky(Player* bot, G3D::Vector3 const& from, float x, float y, float z, float& ex, float& ey, float& ez,
-    std::string& why) const
+    std::string& why, std::function<bool(float, float, float)> const& reject, bool walkRequired) const
 {
     // A candidate has open sky over it and a navmesh polygon under it: the top-down surface there is the ground (nothing
     // above it up to OPEN_SKY_YD: no roof, no arch, no overhang, no rib of a skeleton), is no building's interior
@@ -1314,12 +1315,12 @@ bool BotTravelMgr::CutBackToOpenSky(Player* bot, G3D::Vector3 const& from, float
     constexpr uint32 WALK_CALLS = 8;
     constexpr uint32 AROUND_WALK_CALLS = 16;
     constexpr uint32 HEADING_WALK_CALLS = 2;
-    uint32 roofed = 0, indoor = 0, nopoly = 0, raised = 0, nowalk = 0, walkCalls = 0, aroundWalkCalls = 0;
+    uint32 roofed = 0, indoor = 0, nopoly = 0, raised = 0, nowalk = 0, rejected = 0, walkCalls = 0, aroundWalkCalls = 0;
     std::array<uint32, HEADINGS> headingFails = {};
     auto tally = [&]()
     {
-        return fmt::format("indoor {}, roofed {}, no poly {}, raised {}, no walk {}, walks {}", indoor, roofed, nopoly, raised, nowalk,
-            walkCalls + aroundWalkCalls);
+        return fmt::format("indoor {}, roofed {}, no poly {}, raised {}, rejected {}, no walk {}, walks {}", indoor, roofed, nopoly,
+            raised, rejected, nowalk, walkCalls + aroundWalkCalls);
     };
     // Whether (px, py) qualifies; \a top receives its ground. \a k: the heading's index (0 the approach line).
     auto qualifies = [&](float px, float py, uint32 k, float& top) -> bool
@@ -1353,6 +1354,13 @@ bool BotTravelMgr::CutBackToOpenSky(Player* bot, G3D::Vector3 const& from, float
             ++nopoly;   // the top of an arch or a wall: no walk from it
             return false;
         }
+        if (reject && reject(px, py, top))
+        {
+            ++rejected;
+            return false;
+        }
+        if (!walkRequired)
+            return true;
         uint32& calls = k ? aroundWalkCalls : walkCalls;
         if (calls >= (k ? AROUND_WALK_CALLS : WALK_CALLS) || headingFails[k] >= HEADING_WALK_CALLS)
         {
@@ -1393,8 +1401,8 @@ bool BotTravelMgr::CutBackToOpenSky(Player* bot, G3D::Vector3 const& from, float
     // whole piece of navmesh the target stands on: the target is cut off and no landing walks to it.
     constexpr int FLOOD_POLYS = 512;
     constexpr float FLOOD_FLOOR_YD = 3.0f;
-    std::string floodTally = "no navmesh";
-    if (query)
+    std::string floodTally = walkRequired ? "no navmesh" : "no flood (no walk required)";
+    if (query && walkRequired)
     {
         auto const started = std::chrono::steady_clock::now();
         dtQueryFilter filter;
@@ -1424,7 +1432,7 @@ bool BotTravelMgr::CutBackToOpenSky(Player* bot, G3D::Vector3 const& from, float
             float reach = 0.0f;
             for (int i = 0; i < count; ++i)
                 reach = std::max(reach, cost[i]);
-            uint32 fCovered = 0, fRoofed = 0, fIndoor = 0, fNoFly = 0;
+            uint32 fCovered = 0, fRoofed = 0, fIndoor = 0, fNoFly = 0, fRejected = 0;
             dtNavMesh const* const mesh = query->getAttachedNavMesh();
             int found = -1;
             float fx = 0.0f, fy = 0.0f, fz = 0.0f;
@@ -1465,6 +1473,11 @@ bool BotTravelMgr::CutBackToOpenSky(Player* bot, G3D::Vector3 const& from, float
                     ++fNoFly;
                     continue;
                 }
+                if (reject && reject(px, py, top))
+                {
+                    ++fRejected;
+                    continue;
+                }
                 found = i;
                 fx = px;
                 fy = py;
@@ -1473,7 +1486,8 @@ bool BotTravelMgr::CutBackToOpenSky(Player* bot, G3D::Vector3 const& from, float
             }
             long long const us = std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now() - started).count();
             floodTally = fmt::format("flood {} polygons{} within {:.0f} yd, walk reach {:.0f} yd, covered {}, roofed {}, indoor {}, "
-                "no-fly {}, {} us", count, capped ? " (capped)" : "", FLOOD_YD, reach, fCovered, fRoofed, fIndoor, fNoFly, us);
+                "no-fly {}, rejected {}, {} us", count, capped ? " (capped)" : "", FLOOD_YD, reach, fCovered, fRoofed, fIndoor, fNoFly,
+                fRejected, us);
             if (found >= 0)
             {
                 ex = fx;
@@ -1521,6 +1535,59 @@ bool BotTravelMgr::CutBackToOpenSky(Player* bot, G3D::Vector3 const& from, float
     why = fmt::format("no open-sky navmesh point within {:.0f} yd on the approach line nor {:.0f} yd around the target ({}; {})",
         approachYd, AROUND_MAX_YD, tally(), floodTally);
     return false;
+}
+
+std::vector<Creature*> BotTravelMgr::AboveLevelThreats(Player* bot, float x, float y, float radius) const
+{
+    std::vector<Creature*> threats;
+    int32 const maxAbove = sConfigMgr->GetIntDefault("Bot.Questing.MaxTargetLevelDelta", BotQuestDetail::MAX_TARGET_LEVEL_DELTA);
+    if (maxAbove < 0)
+        return threats;
+    Map* const map = bot->GetMap();
+    // A point beyond the grids the bot keeps loaded has no creatures until its grids load: unloaded reads as clear.
+    map->LoadGridsInRange(x, y, radius);
+    struct AboveLevel
+    {
+        Player const* Bot;
+        int32 MaxAbove;
+        bool operator()(Creature* c) const
+        {
+            return BotAggroMap::IsThreat(c, Bot) && BotAggroMap::IsAboveLevel(c, Bot, MaxAbove);
+        }
+    } check{ bot, maxAbove };
+    Trinity::CreatureListSearcher searcher(bot, threats, check);
+    Cell::VisitGridObjects(x, y, map, searcher, radius);
+    return threats;
+}
+
+Creature* BotTravelMgr::ThreatCovering(std::vector<Creature*> const& threats, Player const* bot, float x, float y, float z, float* reach,
+    float* yd)
+{
+    Creature* nearest = nullptr;
+    float nearestYd = 0.0f;
+    G3D::Vector3 const p(x, y, z);
+    for (Creature* c : threats)
+    {
+        float lineYd = 0.0f;
+        if (!BotAggroMap::CoversPoint(c, bot, p, lineYd) || (nearest && lineYd >= nearestYd))
+            continue;
+        nearest = c;
+        nearestYd = lineYd;
+    }
+    if (nearest)
+    {
+        if (reach)
+            *reach = BotAggroMap::Reach(nearest, bot);
+        if (yd)
+            *yd = nearestYd;
+    }
+    return nearest;
+}
+
+std::string BotTravelMgr::DescribeThreat(Creature const* c, Player const* bot, float reach, float yd)
+{
+    return fmt::format("entry {} spawn {} level {}, reach {:.1f} yd, at {:.1f} yd", c->GetEntry(), c->GetSpawnId(),
+        c->GetLevelForTarget(bot), reach, yd);
 }
 
 bool BotTravelMgr::CanFlyByTravel(Player const* bot)
@@ -1799,6 +1866,48 @@ bool BotTravelMgr::TryFlyTo(Player* bot, float x, float y, float z, char const* 
             noFly ? "no-fly area (mountflags lack AllowFlyingMounts): " : "", cap ? cap->ID : 0, bot->GetAreaId(),
             uint32(here ? here->GetMountFlags().AsUnderlyingType() : 0)).c_str());
     }
+    // The landing stays outside the reach of every threat above the level delta (the reach CanStartAttack tests, with
+    // its height rule): a bot set down inside one is attacked on landing by a creature it cannot fight. The leg lands
+    // instead at the nearest open-sky navmesh point clear of them - one the target is walked to from first, else any -
+    // or is refused naming the creature.
+    std::string threatNamed, threatWhy;
+    bool threatWalks = false;
+    {
+        // The aggro radius is at most 45 yd (Creature::GetAttackDistance), plus both combat reaches.
+        constexpr float THREAT_SEARCH_YD = 80.0f;
+        // CutBackToOpenSky searches up to its 150 yd navmesh flood around the target.
+        constexpr float CLEAR_SEARCH_YD = 150.0f + THREAT_SEARCH_YD;
+        float reach = 0.0f, yd = 0.0f;
+        std::vector<Creature*> const nearby = AboveLevelThreats(bot, endX, endY, THREAT_SEARCH_YD);
+        if (Creature const* covering = ThreatCovering(nearby, bot, endX, endY, endZ, &reach, &yd))
+        {
+            threatNamed = DescribeThreat(covering, bot, reach, yd);
+            std::vector<Creature*> const threats = AboveLevelThreats(bot, x, y, CLEAR_SEARCH_YD);
+            auto const covered = [&](float px, float py, float pz) { return ThreatCovering(threats, bot, px, py, pz) != nullptr; };
+            G3D::Vector3 const here(bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ());
+            float cx = 0.0f, cy = 0.0f, cz = 0.0f;
+            std::string walkWhy, anyWhy;
+            threatWalks = CutBackToOpenSky(bot, here, x, y, z, cx, cy, cz, walkWhy, covered, true);
+            if (threatWalks)
+                threatWhy = walkWhy;
+            else if (CutBackToOpenSky(bot, here, x, y, z, cx, cy, cz, anyWhy, covered, false))
+                threatWhy = fmt::format("{} (no walk to the target: {})", anyWhy, walkWhy);
+            else
+                return refuse(fmt::format("the landing ({:.1f}, {:.1f}, {:.1f}) is inside the reach of {}, and no open-sky navmesh "
+                    "point is clear of the threats above the level delta: {}; {}", endX, endY, endZ, threatNamed, walkWhy, anyWhy).c_str());
+            FlightPlan clear = PlanFlightLine(bot, cx, cy, cz, /*covered*/ true);
+            if (!clear.Ok)
+                return refuse(fmt::format("the landing ({:.1f}, {:.1f}, {:.1f}) is inside the reach of {}; to its clear point ({:.1f}, "
+                    "{:.1f}, {:.1f}): {}", endX, endY, endZ, threatNamed, cx, cy, cz, clear.Refusal).c_str());
+            plan = std::move(clear);
+            endX = cx;
+            endY = cy;
+            endZ = cz;
+            leg.EndX = endX;
+            leg.EndY = endY;
+            leg.EndZ = endZ;
+        }
+    }
     {
         float const flySpeed = std::max(sConfigMgr->GetFloatDefault("Bot.Travel.Flight.Speed", 65.0f), MIN_RUN_SPEED);
         float const airSeconds = plan.Length / flySpeed;
@@ -1820,7 +1929,10 @@ bool BotTravelMgr::TryFlyTo(Player* bot, float x, float y, float z, char const* 
             ev.Str("shape_detail", plan.ShapeDetail).UInt("points", uint32(path.size())).Real("length", plan.Length);
         if (hostiles)
             ev.UInt("walk_hostiles", hostiles).Str("walk_hostiles_who", hostilesWho).Real("min_dist", minDist);
-        if (entrance)
+        if (!threatNamed.empty())
+            ev.Str("end", "threat_clear").Real("end_x", endX).Real("end_y", endY).Real("end_z", endZ).Str("threat", threatNamed)
+                .Str("cut", threatWhy).Str("walks", threatWalks ? "yes" : "no");
+        else if (entrance)
             ev.Str("end", "open_sky").Real("end_x", endX).Real("end_y", endY).Real("end_z", endZ).Str("cut", entranceWhy);
         ev.Emit();
     }

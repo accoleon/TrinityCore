@@ -377,6 +377,66 @@ namespace
 
 namespace BotQuestDetail
 {
+    bool AvoidThreatenedStarter(Player* bot, uint32 questId, uint32 npcId, BotStarterChoice& choice, std::string& skipped)
+    {
+        std::vector<uint32> const& entries = sBotGuideMgr->GetQuestStarters(questId);
+        if (entries.size() < 2
+            || sConfigMgr->GetIntDefault("Bot.Questing.MaxTargetLevelDelta", MAX_TARGET_LEVEL_DELTA) < 0)
+            return false;
+        // The starter spawns the bot can see: on its map, in its phase.
+        struct Candidate
+        {
+            uint32 Entry;
+            BotCreatureSpawnPoint const* Spawn;
+            float Yd;
+        };
+        std::vector<Candidate> candidates;
+        for (uint32 entry : entries)
+            for (BotCreatureSpawnPoint const& spawn : GetCreatureSpawnPoints(entry))
+            {
+                if (spawn.Map != bot->GetMapId())
+                    continue;
+                CreatureData const* data = sObjectMgr->GetCreatureData(spawn.SpawnId);
+                if (data && !PhasingHandler::InDbPhaseShift(bot, data->phaseUseFlags, data->phaseId, data->phaseGroup))
+                    continue;
+                candidates.push_back({ entry, &spawn, bot->GetExactDist2d(spawn.X, spawn.Y) });
+            }
+        if (candidates.size() < 2)
+            return false;
+        std::ranges::sort(candidates, [](Candidate const& a, Candidate const& b) { return a.Yd < b.Yd; });
+        bool const npcStarts = std::ranges::find(entries, npcId) != entries.end();
+        auto const used = std::ranges::find_if(candidates, [&](Candidate const& c) { return !npcStarts || c.Entry == npcId; });
+        if (used == candidates.end())
+            return false;
+        // The aggro radius is at most 45 yd (Creature::GetAttackDistance), plus both combat reaches.
+        constexpr float THREAT_SEARCH_YD = 80.0f;
+        auto const covering = [&](Candidate const& c, float& reach, float& yd) -> Creature*
+        {
+            std::vector<Creature*> const threats = sBotTravelMgr->AboveLevelThreats(bot, c.Spawn->X, c.Spawn->Y, THREAT_SEARCH_YD);
+            return BotTravelMgr::ThreatCovering(threats, bot, c.Spawn->X, c.Spawn->Y, c.Spawn->Z, &reach, &yd);
+        };
+        float reach = 0.0f, yd = 0.0f;
+        Creature const* threat = covering(*used, reach, yd);
+        if (!threat)
+            return false;
+        for (Candidate const& c : candidates)
+        {
+            if (&c == &*used)
+                continue;
+            float otherReach = 0.0f, otherYd = 0.0f;
+            if (covering(c, otherReach, otherYd))
+                continue;
+            choice.Entry = c.Entry;
+            choice.Spawn = *c.Spawn;
+            skipped = fmt::format("starter {} spawn {} at ({:.1f}, {:.1f}, {:.1f}) stands inside the reach of {}; using starter {} spawn {} "
+                "at ({:.1f}, {:.1f}, {:.1f}), {:.0f} yd away", used->Entry, used->Spawn->SpawnId, used->Spawn->X, used->Spawn->Y,
+                used->Spawn->Z, BotTravelMgr::DescribeThreat(threat, bot, reach, yd), c.Entry, c.Spawn->SpawnId, c.Spawn->X, c.Spawn->Y,
+                c.Spawn->Z, c.Yd);
+            return true;
+        }
+        return false;
+    }
+
     std::vector<BotCreatureSpawnPoint> const& GetCreatureSpawnPoints(uint32 entry)
     {
         static std::vector<BotCreatureSpawnPoint> const empty;
@@ -3738,6 +3798,21 @@ bool BotQuestMgr::ResolveTravelTarget(Player* bot, State& state, BotGuideStep co
             x = best->X;
             y = best->Y;
             z = best->Z;
+            return true;
+        }
+    }
+
+    // An accept whose starter spawn stands inside the reach of a creature far above the bot goes to the other starter
+    // spawn DoAccept takes instead (AvoidThreatenedStarter).
+    if (step.Action == BotGuideAction::Accept && step.QuestId && bot->GetQuestStatus(step.QuestId) == QUEST_STATUS_NONE)
+    {
+        BotStarterChoice choice;
+        std::string skipped;
+        if (AvoidThreatenedStarter(bot, step.QuestId, step.NpcId, choice, skipped))
+        {
+            x = choice.Spawn.X;
+            y = choice.Spawn.Y;
+            z = choice.Spawn.Z;
             return true;
         }
     }

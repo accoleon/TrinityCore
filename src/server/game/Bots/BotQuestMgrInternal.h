@@ -141,6 +141,19 @@ namespace BotQuestDetail
         ObjectGuid::LowType SpawnId = 0;
     };
     std::vector<BotCreatureSpawnPoint> const& GetCreatureSpawnPoints(uint32 entry);
+    /// A quest starter spawn the accept step takes instead of a threatened one (AvoidThreatenedStarter).
+    struct BotStarterChoice
+    {
+        uint32 Entry = 0;
+        BotCreatureSpawnPoint Spawn{};
+    };
+    /// For a quest with more than one `creature_queststarter` entry: when the starter spawn the accept step would use
+    /// (the spawn of \a npcId nearest the bot when \a npcId starts the quest, else the nearest starter spawn) stands
+    /// inside the reach of a threat more than Bot.Questing.MaxTargetLevelDelta levels above the bot
+    /// (BotTravelMgr::AboveLevelThreats / ThreatCovering), the nearest other starter spawn on the bot's map, in the
+    /// bot's phase, that no such threat covers. \a skipped names the spawn left and its threat. False when there is
+    /// nothing to change (one starter, the delta negative, the spawn clear, or no clear spawn).
+    bool AvoidThreatenedStarter(Player* bot, uint32 questId, uint32 npcId, BotStarterChoice& choice, std::string& skipped);
     Creature* FindNearestOfEntries(Player* bot, std::vector<uint32> const& entries, float range, bool attackableOnly);
     char const* ActionName(BotGuideAction action);
     uint32 GetItemOnUseSpell(Item* item);
