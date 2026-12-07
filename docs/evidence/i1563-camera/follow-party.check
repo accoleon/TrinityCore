@@ -1,0 +1,5 @@
+# Mode 1 / queue-then-camera: the client character Rayna (guid 8) queued with the bots stays in the run.
+log Server.log "the run stood down on its human leash" == 0
+log Server.log "OnRemoveMember \[[^]]*\]: remove \[Player-1-00000008\]" == 0
+log Server.log "LFG group Party-[0-9-]+ made for dungeon" >= 1
+db "SELECT COUNT(*) FROM group_member WHERE memberGuid = 8" == 1
