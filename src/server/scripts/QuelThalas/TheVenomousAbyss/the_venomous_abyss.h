@@ -52,9 +52,16 @@ enum TheVenomousAbyssDataTypes
     DATA_CREATURE_MALACRASS,
     DATA_CREATURE_ULATEK,
     DATA_CREATURE_GORE_RATTLE,
+    DATA_CREATURE_ZULJARRA,
 
     // InstanceScript::GetData(DATA_ENCOUNTER_ELAPSED + boss id): milliseconds since that encounter went IN_PROGRESS.
-    DATA_ENCOUNTER_ELAPSED = 60
+    DATA_ENCOUNTER_ELAPSED = 60,
+
+    // InstanceScript::GetData(DATA_ENCOUNTER_GATED + boss id): 1 while the encounter's requirements are not met.
+    DATA_ENCOUNTER_GATED = 70,
+
+    // InstanceScript::SetData: a boss that evaded or came home asks for its gate flags to be applied again.
+    DATA_REFRESH_GATE = 80
 };
 
 enum TheVenomousAbyssCreatureIds
@@ -73,6 +80,7 @@ enum TheVenomousAbyssCreatureIds
     BOSS_HEX_LORD_MALACRASS = 259854,
     BOSS_ULATEK            = 268956,
     BOSS_GORE_RATTLE       = 259555, // Ula'tek's tail: the second creature of DungeonEncounter 3492
+    NPC_ZULJARRA           = 259319, // portal hall: announces the wing gates
 
     NPC_RESTLESS_AMANI     = 261509, // Nek'zali: summoned by 1290322
     NPC_ECHO_OF_JAWAE      = 263050, // Nek'zali: summoned by 1289902
