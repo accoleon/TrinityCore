@@ -41,6 +41,7 @@
 #include "TemporarySummon.h"
 #include "Random.h"
 #include "SpellAuraEffects.h"
+#include "Spell.h"
 #include "SpellAuras.h"
 #include "SpellInfo.h"
 #include "SpellMgr.h"

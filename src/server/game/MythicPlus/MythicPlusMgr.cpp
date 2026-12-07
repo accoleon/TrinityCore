@@ -36,6 +36,7 @@
 #include "StringConvert.h"
 #include "Util.h"
 #include "World.h"
+#include "WorldSession.h"
 #include <algorithm>
 #include <fmt/ranges.h>
 
