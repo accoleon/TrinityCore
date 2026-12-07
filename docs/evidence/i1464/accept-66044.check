@@ -1,0 +1,1 @@
+db "SELECT COUNT(*) FROM character_queststatus q JOIN characters c ON c.guid=q.guid WHERE c.name='Palfix' AND q.quest=66044" == 1
