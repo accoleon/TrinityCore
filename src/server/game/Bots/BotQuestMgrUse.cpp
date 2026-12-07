@@ -6906,7 +6906,11 @@ void BotQuestMgr::BuildTargetHints(Player* bot, State& state, BotGuideStep const
         float x = 0.0f;
         float y = 0.0f;
         float z = 0.0f;
-        if (!hints.PointTried)
+        // An objective row hunting its quest's kill objective (`objective_kill`) has no camp at its point: the hunt
+        // point is the nearest spawn of the creature.
+        bool const objectiveHunt = state.ObjectiveKillStep == state.Step && state.ObjectiveKillRoute == state.Route
+            && step->Action == BotGuideAction::Objective;
+        if (!hints.PointTried && !objectiveHunt)
         {
             hints.PointTried = true;
             if (sBotGuideMgr->ResolveCoordinate(bot, *step, x, y, z))
