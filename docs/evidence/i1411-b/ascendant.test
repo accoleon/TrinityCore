@@ -1,0 +1,33 @@
+# Xal'atath's Bargain: Ascendant (148) in the Kings' Rest +7 run start-plus7.test started (MythicPlus.Affixes = "148 9 0 0").
+# The party fights added Ghostly Brutes; after 60 s of combat Xal'atath casts 461916 and 10 Orbs of Ascendance cast Cosmic
+# Ascension. Staging: succeed interrupts one orb and dispels another's Unstable Power; the other orbs finish (failure).
+# fail: a second cast left alone. now + reset: the orbs and Xal'atath despawn on the reset.
+assert-log 'started keystone 249 \+7 .*affixes 148 9 0 0, 5 players' >= 1
+assert-log 'Bargain: Ascendant \(148\) active in keystone 249 \+7' >= 1
+type .npc add temp 135231
+type .npc add temp 135231
+type .npc add temp 135231
+type .npc add temp 135231
+type .npc add temp 135231
+type .npc add temp 135231
+type .npc add temp 135231
+type .npc add temp 135231
+type .npc add temp 135231
+type .npc add temp 135231
+wait-log 'Bargain: Ascendant \(148\) in keystone 249 \+7 .*Xal.atath casts 461916 near .* \(after 60 s of combat\)' 1 180
+sleep 1
+assert-log 'Bargain: Ascendant \(148\) in keystone 249 \+7 .*: 10 Orb of Ascendance \(229296\) summoned' >= 1
+console '.mythicplus bargain ascendant succeed Rayna'
+sleep 2
+assert-log 'Bargain: Ascendant \(148\) .*success: Orb of Ascendance .* destroyed \(Cosmic Ascension interrupted\).*Cosmic Ascension 461910 on [1-9] players' >= 1
+assert-log 'Bargain: Ascendant \(148\) .*success: Orb of Ascendance .* destroyed \(Unstable Power removed\)' >= 1
+wait-log 'Bargain: Ascendant \(148\) .*failure: Orb of Ascendance .* Xal.atath.s Gift 1221063 on [1-9]' 1 15
+console '.mythicplus status Rayna'
+sleep 10
+type .npc add temp 135231
+type .npc add temp 135231
+type .npc add temp 135231
+type .npc add temp 135231
+console '.mythicplus bargain ascendant fail Rayna'
+wait-log 'Bargain: Ascendant \(148\) .*failure: Orb of Ascendance .* Xal.atath.s Gift 1221063 on [1-9]' 1 15
+# continued by ascendant-reset.test in a new run (start-plus7.test, start-plus7-font.test)

@@ -1,0 +1,53 @@
+# Kings' Rest +7 started from the Font of Power with Rayna and the four roster bots in a fresh Mythic Keystone instance
+# (copy of i1370-run4b/run-plus7-pulsar.test up to the timer start). The week's affixes come from MythicPlus.Affixes.
+# a previous run's wipe leaves bots dead: revive them before they move
+console '.revive Sarsam'
+console '.revive Vpdkrunf'
+console '.revive Vpdkrune'
+console '.revive Agdem'
+type .cheat god on
+type .gm off
+type /reload
+# the bots leave first; Rayna's own far teleport (loading screen) gives their transfers time to finish before the reset
+console '.bots teleport Sarsam -1601 1000 9 1642'
+console '.bots teleport Vpdkrunf -1601 1000 9 1642'
+console '.bots teleport Vpdkrune -1601 1000 9 1642'
+console '.bots teleport Agdem -1601 1000 9 1642'
+type .go xyz -1601 1000 9 1642
+sleep 10
+expect 'eval local e=ChatEdit_GetActiveWindow() if e then e:SetText("") ChatEdit_DeactivateChat(e) end HideUIPanel(AchievementFrame) return {1}' '$ok' == 1
+expect 'eval ResetInstances() return {select(3,GetInstanceInfo())}' '$ok' == 1
+expect 'eval local n=0 for i=1,4 do if UnitExists("party"..i) and UnitIsVisible("party"..i) then n=n+1 end end return {n}' '$ok' == 1
+console '.mythicplus key 249 7 Rayna'
+console '.mythicplus resilience Rayna'
+# a difficulty change makes the group forget its last Kings' Rest instance even when ResetInstances cannot reset it
+expect 'eval SetDungeonDifficultyID(1) return {GetDungeonDifficultyID()}' '$ok' == 1
+expect 'eval return {GetDungeonDifficultyID()}' 'results[0][0]' == 1
+expect 'eval SetDungeonDifficultyID(23) return {GetDungeonDifficultyID()}' '$ok' == 1
+expect 'eval return {GetDungeonDifficultyID()}' 'results[0][0]' == 23
+type .go xyz -941 2550 833.1 1762 1.5708
+# keys typed during the loading screen are lost and desynchronise the chat box: wait for the world, then clear the chat
+sleep 10
+expect 'eval local e=ChatEdit_GetActiveWindow() if e then e:SetText("") ChatEdit_DeactivateChat(e) end HideUIPanel(AchievementFrame) return {1}' '$ok' == 1
+type .cheat god on
+console '.bots teleport Sarsam -941 2546 833.1 1762'
+console '.bots teleport Vpdkrunf -941 2546 833.1 1762'
+console '.bots teleport Vpdkrune -941 2546 833.1 1762'
+console '.bots teleport Agdem -941 2546 833.1 1762'
+console '.revive Sarsam'
+console '.revive Vpdkrunf'
+console '.revive Vpdkrune'
+console '.revive Agdem'
+expect 'eval local n=0 for i=1,4 do if UnitExists("party"..i) and UnitIsVisible("party"..i) then n=n+1 end end return {n, select(3,GetInstanceInfo())}' 'results[0][0]' == 4
+expect 'eval SetCVar("SoftTargetInteract",3) SetBinding("F","INTERACTTARGET") return {d=select(3,GetInstanceInfo())}' 'results[0].d' == 23
+expect 'eval if GameMenuFrame:IsShown() then HideUIPanel(GameMenuFrame) end return {1}' '$ok' == 1
+# two more teleports onto the Font of Power spot, each with a client round trip, before the interact key: the
+# first arrival does not get the Font as soft interact target
+type .go xyz -941 2550 833.1 1762 1.5708
+expect 'eval return {UnitName("softinteract") or "none"}' '$ok' == 1
+type .go xyz -941 2550 833.1 1762 1.5708
+# the Font of Power becomes the soft interact target after one more teleport a few seconds after the arrival
+sleep 15
+type .go xyz -941 2550 833.1 1762 1.5708
+sleep 3
+# continued by start-plus7-font.test

@@ -1,0 +1,11 @@
+# The tail of start-plus7.test: the Font of Power interaction. Run right after one more teleport onto the Font spot
+# (./client.sh <slice> type '.go xyz -941 2551 833.1 1762 1.5708', 1 yd closer, a few seconds after start-plus7.test ends), which makes the
+# Font Rayna's soft interact target; the same teleport typed inside a test file did not.
+expect 'eval return {UnitName("softinteract") or "none"}' '$ok' == 1
+expect 'eval local e=ChatEdit_GetActiveWindow() if e then e:SetText("") ChatEdit_DeactivateChat(e) end if AchievementFrame and AchievementFrame:IsShown() then AchievementFrame:Hide() end return {UnitName("softinteract") or "none"}' '$ok' == 1
+key f
+expect 'eval return {s=ChallengesKeystoneFrame and ChallengesKeystoneFrame:IsShown() or false}' 'results[0].s' == true
+expect 'eval for b=0,4 do for s=1,C_Container.GetContainerNumSlots(b) do if C_Container.GetContainerItemID(b,s)==180653 then WTHB={b,s} end end end return {b=WTHB}' '$ok' == 1
+expect 'eval C_Container.PickupContainerItem(WTHB[1],WTHB[2]) C_ChallengeMode.SlotKeystone() return {C_ChallengeMode.GetSlottedKeystoneInfo()}' 'results[0][0]' == 249
+expect 'eval return {C_ChallengeMode.StartChallengeMode()}' 'results[0][0]' == true
+wait-log 'timer started for keystone 249 \+7' 1 60

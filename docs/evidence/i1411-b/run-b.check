@@ -1,0 +1,32 @@
+# Item 1411 run B acceptance: Xal'atath's Bargain Ascendant (148), Voidbound (158) and Devour (160) in Kings' Rest +7.
+# Each bargain runs in its own worldserver boot (MythicPlus.Affixes = "148 9 0 0", "158 9 0 0", "160 9 0 0"); the file is
+# run with --since-boot at the end of each boot, so each boot passes its own bargain's block (run-b-<bargain>.txt).
+# (a) the cast with the affix id and keystone: an organic one after 60 s of combat, and what it summoned/applied
+# (b) the success line naming the player buff and the players affected
+# (c) the failure line naming Xal'atath's Gift and the creatures gifted
+# (d) the despawn on reset
+
+# --- Ascendant (148) ---
+log "Bargain: Ascendant \(148\) in keystone 249 \+7 \(instance [0-9]+\): Xal'atath casts 461916 near [A-Za-z]+ \(after 60 s of combat\)" >= 1
+log "Bargain: Ascendant \(148\) in keystone 249 \+7 \(instance [0-9]+\): 10 Orb of Ascendance \(229296\) summoned around [A-Za-z]+: level 90, .*Unstable Power 461895 absorb [1-9]" >= 1
+log "Bargain: Ascendant \(148\) in keystone 249 \+7 \(instance [0-9]+\): success: Orb of Ascendance .* destroyed \(Cosmic Ascension interrupted\), .*Cosmic Ascension 461910 on 5 players: " >= 1
+log "Bargain: Ascendant \(148\) in keystone 249 \+7 \(instance [0-9]+\): success: Orb of Ascendance .* destroyed \(Unstable Power removed\), .*Cosmic Ascension 461910 on 5 players: " >= 1
+log "Bargain: Ascendant \(148\) in keystone 249 \+7 \(instance [0-9]+\): failure: Orb of Ascendance .* finished Cosmic Ascension 461904, .*Xal'atath's Gift 1221063 on [1-9][0-9]* creature\(s\) in combat: Ghostly Brute x" >= 1
+log "Bargain: Ascendant \(148\) in keystone 249 \+7 \(instance [0-9]+\): despawned on reset: [1-9][0-9]* Orb\(s\) of Ascendance, Xal'atath despawned" >= 1
+
+# --- Voidbound (158) ---
+log "Bargain: Voidbound \(158\) in keystone 249 \+7 \(instance [0-9]+\): Xal'atath casts 462670 near [A-Za-z]+ \(after 60 s of combat\)" >= 1
+log "Bargain: Voidbound \(158\) in keystone 249 \+7 \(instance [0-9]+\): Voidbound Emissary \(229537\) .* summoned following [A-Za-z]+: level 90, .*\[DNT\]Shield 462662 absorb [1-9].*Dark Prayer 462508 cast 18000 ms" >= 1
+log "Bargain: Voidbound \(158\) in keystone 249 \+7 \(instance [0-9]+\): success: Voidbound Emissary .* killed [0-9]+ ms before Dark Prayer finished: Voidbinding 462661 on 5 players: " >= 1
+log "Bargain: Voidbound \(158\) in keystone 249 \+7 \(instance [0-9]+\): failure: Voidbound Emissary .* finished Dark Prayer 462508 with shield [0-9]+ of [1-9][0-9]* .*Xal'atath's Gift 1221061 \(\+[1-9][0-9]*% damage done, -[1-9][0-9]*% damage taken\) on [1-9][0-9]* creature\(s\) in combat: Ghostly Brute" >= 1
+log "Bargain: Voidbound \(158\) in keystone 249 \+7 \(instance [0-9]+\): despawned on reset: 1 Voidbound Emissary, Xal'atath despawned" >= 1
+
+# --- Devour (160) ---
+log "Bargain: Devour \(160\) in keystone 249 \+7 \(instance [0-9]+\): Xal'atath casts 465051 near [A-Za-z]+ \(after 60 s of combat\)" >= 1
+log "Bargain: Devour \(160\) in keystone 249 \+7 \(instance [0-9]+\): Devouring Rift 440313 on 5 player\(s\) for 15000 ms: .*heal absorb [1-9]" >= 1
+log "Bargain: Devour \(160\) in keystone 249 \+7 \(instance [0-9]+\): success: Devouring Rift on [A-Za-z]+ removed .*Rift Essence 465136 on 5 players: " >= 1
+log "Bargain: Devour \(160\) in keystone 249 \+7 \(instance [0-9]+\): failure: Devouring Rift on [A-Za-z]+ ran out .*Xal'atath's Gift 440328 on [1-9][0-9]* creature\(s\) in combat: Ghostly Brute" >= 1
+log "Bargain: Devour \(160\) in keystone 249 \+7 \(instance [0-9]+\): despawned on reset: [1-9] Devouring Rift\(s\), Xal'atath despawned" >= 1
+
+# --- every boot ---
+log "Bargain: .*could not be (summoned|applied)" == 0
