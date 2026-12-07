@@ -3992,6 +3992,15 @@ void SpellMgr::LoadSpellInfoCorrections()
         });
     });
 
+    // Devouring Rift (Xal'atath's Bargain: Devour): the heal absorb's DB2 school mask is 0, which absorbs no healing
+    ApplySpellFix({ 440313 }, [](SpellInfo* spellInfo)
+    {
+        ApplySpellEffectFix(spellInfo, EFFECT_0, [](SpellEffectInfo* spellEffectInfo)
+        {
+            spellEffectInfo->MiscValue = SPELL_SCHOOL_MASK_ALL;
+        });
+    });
+
     // Gift of the Naaru (priest and monk variants)
     ApplySpellFix({ 59544, 121093 }, [](SpellInfo* spellInfo)
     {
