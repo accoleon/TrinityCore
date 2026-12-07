@@ -1,0 +1,4 @@
+PASS  1  db  1 == 1  SELECT COUNT(*) FROM updates WHERE name='2026_12_06_25_world
+PASS  2  db  4 == 4  SELECT COUNT(*) FROM conditions WHERE SourceTypeOrReferenceI
+PASS  3  log  0 == 0  Condition SourceType: \(SmartScript\).*SourceEntry: (194161|
+check: 3 passed, 0 failed

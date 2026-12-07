@@ -1,0 +1,20 @@
+file     run  time                  id  event                        by   att  trip  payload
+current    6  12-06 19:45:23.774  8024  Guide.interact.talk          bot   71        {"step":558,"entry":194005,"guid":"Creature-0-1-2444-0-194005-00000007F9","quest":70069,"result":"credited","kind":"gossip_hello_proxy","objective":429912,"credit":194192,"total_from":0,"total_to":2}
+current    6  12-06 19:45:24.026  8026  Guide.quest.objective        bot   71        {"step":558,"quest":70069,"objective":429912,"objective_type":0,"object":194192,"from":0,"to":1,"required":4}
+current    6  12-06 19:45:24.026  8027  Guide.quest.objective        bot   71        {"step":558,"quest":70069,"objective":430855,"objective_type":3,"object":194005,"from":0,"to":1,"required":1}
+current    6  12-06 19:45:25.286  8040  Guide.interact.talk          bot   71        {"step":558,"entry":195049,"guid":"Creature-0-1-2444-0-195049-00000007F8","quest":70069,"result":"credited","kind":"gossip_hello_proxy","objective":429912,"credit":194192,"total_from":2,"total_to":4}
+current    6  12-06 19:45:25.537  8041  Guide.quest.objective        bot   71        {"step":558,"quest":70069,"objective":429912,"objective_type":0,"object":194192,"from":1,"to":2,"required":4}
+current    6  12-06 19:45:25.537  8042  Guide.quest.objective        bot   71        {"step":558,"quest":70069,"objective":430857,"objective_type":3,"object":195049,"from":0,"to":1,"required":1}
+current    6  12-06 19:45:29.588  8059  Guide.interact.talk          bot   71        {"step":558,"entry":194161,"guid":"Creature-0-1-2444-0-194161-00000007EA","quest":70069,"result":"credited","kind":"gossip_hello_proxy","objective":429912,"credit":194192,"total_from":4,"total_to":6}
+current    6  12-06 19:45:29.840  8060  Guide.quest.objective        bot   71        {"step":558,"quest":70069,"objective":429912,"objective_type":0,"object":194192,"from":2,"to":3,"required":4}
+current    6  12-06 19:45:29.840  8061  Guide.quest.objective        bot   71        {"step":558,"quest":70069,"objective":430854,"objective_type":3,"object":194161,"from":0,"to":1,"required":1}
+current    6  12-06 19:45:34.628  8083  Guide.interact.talk          bot   71        {"step":558,"entry":195054,"guid":"Creature-0-1-2444-0-195054-00000007FA","quest":70069,"result":"credited","kind":"gossip_hello_proxy","objective":429912,"credit":194192,"total_from":6,"total_to":8}
+current    6  12-06 19:45:34.628  8084  Guide.step.done              bot   71        {"guide":"Leveling Guides\\Dragonflight (10-70)\\Full Zones (Story + Side Quests)\\Ohn'ahran Plains (Full Zone)","step":558,"zygor_step":295,"ms":18143}
+current    6  12-06 19:45:34.879  8085  Guide.quest.objective        bot             {"step":559,"quest":70069,"objective":429912,"objective_type":0,"object":194192,"from":3,"to":4,"required":4}
+current    6  12-06 19:45:34.879  8086  Guide.quest.objective        bot             {"step":559,"quest":70069,"objective":430856,"objective_type":3,"object":195054,"from":0,"to":1,"required":1}
+current    6  12-06 19:45:34.879  8087  Guide.quest.objectives_done  bot             {"step":559,"quest":70069}
+current    6  12-06 19:45:41.465  8111  Guide.step.done              bot   74        {"guide":"Leveling Guides\\Dragonflight (10-70)\\Full Zones (Story + Side Quests)\\Ohn'ahran Plains (Full Zone)","step":559,"zygor_step":296,"ms":6586}
+current    6  12-06 19:45:59.083  8200  Guide.quest.turned_in        bot   75        {"step":560,"quest":70069,"quest_level":70,"to":"npc","entry":186503,"xp":0,"reward_item":0}
+current    6  12-06 19:45:59.083  8201  Guide.step.done              bot   75        {"guide":"Leveling Guides\\Dragonflight (10-70)\\Full Zones (Story + Side Quests)\\Ohn'ahran Plains (Full Zone)","step":560,"zygor_step":296,"ms":17366}
+(times PST (America/Los_Angeles; --utc for UTC); files: tools/telemetry/telemetry i1513 files)
+spans: tools/telemetry/telemetry i1513@<file> attempts Andra --run <run> | tools/telemetry/telemetry i1513@<file> trips Andra --run <run>
