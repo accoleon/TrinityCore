@@ -1,8 +1,9 @@
-ported 129, skipped 394
+ported 86, skipped 437
   10	N script rows (events/actions beyond enter -> credit)
   261	action N is not a credit
-  3	an areatrigger of ours is within N yd
-  21	creature N credit already given by a smart_scripts row
+  34	creature N credit already given by a kill credit spell effect
+  16	creature N credit already given by a smart_scripts row
+  17	creature N has no creature_template in our DB
   83	creature N is not a creature objective in our DB
   1	event/target/params beyond simple enter -> credit
   15	no smart_scripts row
