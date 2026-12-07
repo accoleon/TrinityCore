@@ -412,6 +412,8 @@ public:
     bool IsSelfBotSession(WorldSession const* session) const;
     /// A bot session that is not a self-bot's: no client is behind it. Any thread.
     bool IsSocketlessBotSession(WorldSession const* session) const;
+    /// A logged-in bot that is not a self-bot: the finder's sweeps count a self-bot as the party's player.
+    bool IsDrivenBot(ObjectGuid guid) const { return IsBotLoggedIn(guid) && !IsSelfBot(guid); }
 
     /// World keys its sessions by game account id, so a second session of an account replaces (and
     /// deletes) the first. True when a login of a character of \a gameAccountId would do that: another

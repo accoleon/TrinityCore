@@ -1,0 +1,5 @@
+# Relaunch the client and enter the world as Amelia (paladin): Rayna carries a Dungeon Deserter aura.
+launch
+list-pick Amelia
+enter-world
+expect "return UnitName('player')" results.1 == Amelia
