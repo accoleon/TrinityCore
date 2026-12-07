@@ -1567,8 +1567,36 @@ void BotGearMgr::UpdateBot(Player* bot, uint32 /*diff*/)
     if (!spec)
     {
         gear.RoleSet = BotGearState::RoleSetState{};
+        gear.SpecSetPending = 0;
         TryEquipUpgrades(bot);
         return;
+    }
+
+    // A whole set asked for the bot's own new spec (`RequestSpecSet`). A seat provisions its own set, and a
+    // spec that moved again since the request is no longer the one to dress for.
+    if (gear.SpecSetPending && (roleSpec || gear.SpecSetPending != spec))
+    {
+        gear.SpecSetPending = 0;
+        gear.SpecSetDeferred = false;
+    }
+    if (gear.SpecSetPending)
+    {
+        if (char const* blocker = GearChangeBlocker(bot))
+        {
+            bool const first = !gear.SpecSetDeferred;
+            gear.SpecSetDeferred = true;
+            if (first)
+                BotEvent("Items", "gear", "role_set_deferred").Bot(bot).Str("role", "own_spec").UInt("spec", spec)
+                    .Str("why", blocker).Emit();
+        }
+        else
+        {
+            gear.SpecSetPending = 0;
+            gear.SpecSetDeferred = false;
+            ProvisionSpecSet(bot, spec, 0, std::vector<uint8>());
+            // The weapon-slot pass below is satisfied by the same set at this level.
+            gear.RoleSet = BotGearState::RoleSetState{ 0, spec, uint8(bot->GetLevel()) };
+        }
     }
 
     // What the pass would conjure: the whole set for a seat, else only the weapon
@@ -1639,6 +1667,18 @@ void BotGearMgr::UpdateBot(Player* bot, uint32 /*diff*/)
     }
 
     TryEquipUpgrades(bot, spec);
+}
+
+void BotGearMgr::RequestSpecSet(Player* bot, uint32 specId)
+{
+    if (!bot || !specId)
+        return;
+
+    BotGearState& gear = StateFor(bot);
+    gear.SpecSetPending = specId;
+    gear.SpecSetDeferred = false;
+    // The next scan runs at once rather than up to a scan interval later.
+    gear.NextScanMs = 0;
 }
 
 char const* BotGearMgr::GearChangeBlocker(Player* bot)

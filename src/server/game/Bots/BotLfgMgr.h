@@ -320,6 +320,13 @@ public:
     /// not vendor the weapons of the spec it returns to.
     uint32 GetPendingRestoreSpec(ObjectGuid guid) const;
 
+    /// Whether the finder holds \a guid: this manager queued or seated it (`_assignment`), a
+    /// spec restore is parked for it (`_deferredSpecRestore`), a shutdown kept its seat for
+    /// the next login (`_savedSeats`), or `LFGMgr` has it in any state but none. Read by the
+    /// solo spec rule on map workers; every writer of these tables runs on the world thread
+    /// outside `sMapMgr->Update`.
+    bool IsFinderOwned(ObjectGuid guid) const;
+
     /// The live fill computation for every *real* player waiting in the finder
     /// (`lfg::LFG_STATE_QUEUED`), recomputed read-only for `.bots dungeon status`
     /// so the command always shows what the next sweep would do.

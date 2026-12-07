@@ -157,6 +157,11 @@ struct BotGearState
     /// The conjuring pass is waiting for `GearChangeBlocker` to clear, so the
     /// `Items.gear.role_set_deferred` row is written once per wait, not once per scan.
     bool RoleSetDeferred = false;
+    /// A specialization the bot's own spec rule has just moved it to (`RequestSpecSet`): the next scan
+    /// that is not blocked provisions that spec's whole set once, then clears it. 0 = none.
+    uint32 SpecSetPending = 0;
+    /// The pending spec set is waiting for `GearChangeBlocker` to clear (one `role_set_deferred` row per wait).
+    bool SpecSetDeferred = false;
     /// The (guid, spec) pairs a wrong-main-stat line was logged for, so the gear pass logs it once.
     std::set<std::pair<uint32, uint32>> StatMismatchLogged;
 
@@ -261,6 +266,11 @@ public:
     /// counts as missing. A hybrid main-stat item and one with no main stat are
     /// not. Logs one line per (bot, item, spec).
     bool WeaponMainStatMismatch(Player* bot, Item* item, uint8 slot, uint32 specId) const;
+
+    /// Ask for \a specId's whole set at \a bot's next unblocked scan (a spec change made outside a seat,
+    /// such as a solo bot leaving a healer spec: the unseated pass only conjures missing weapon slots, so the
+    /// armour would keep the old spec's main stat). Called on the thread that ticks \a bot.
+    void RequestSpecSet(Player* bot, uint32 specId);
 
     /// Throttled bag scan, ticked from BotAI next to the rotation (covers login
     /// and level-ups as well as fresh loot).

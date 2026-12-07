@@ -43,7 +43,8 @@ struct BotSpecState
     void Reset() { *this = BotSpecState{}; }
 };
 
-/// The damage-specialization policy for bots that never chose one.
+/// The specialization policy: a damage or tank spec for bots that never chose
+/// one, and a damage spec for a bot that would otherwise quest alone in a heal spec.
 ///
 /// Bots never open the specialization UI, so a bot that was created and levelled
 /// by the framework keeps the class's `Initial` pseudo-spec
@@ -85,8 +86,10 @@ public:
 
     /// Per-bot tick from `BotAI::UpdateAI`. Cheap every tick (a spec sync and a
     /// cadence check); the actual decision runs at most once per
-    /// `SPEC_CHECK_INTERVAL_MS`. Gated by `Bot.Spec.AutoAssign` and run only for
-    /// a logged-in bot sitting on its class's `Initial` pseudo-spec.
+    /// `SPEC_CHECK_INTERVAL_MS`. Gated by `Bot.Spec.AutoAssign`: a logged-in bot
+    /// sitting on its class's `Initial` pseudo-spec takes a role spec, and a bot
+    /// in a heal spec outside any group or finder seat takes a damage spec
+    /// (`LeaveSoloHealerSpec`).
     void UpdateBot(Player* bot, uint32 diff);
 
     /// Drop the per-bot cadence state (called from `BotMgr::LogoutBot`). The
@@ -131,15 +134,16 @@ public:
     };
     RoleCounts GetRoleCounts() const;
 
-    /// The role a newly specced bot of \a charClass fills: of the roles the class
-    /// can fill (a non-empty `GetRoleSpecs`), the one with the largest deficit
-    /// `share * (n + 1) - count` (shares 0.2 tank / 0.2 heal / 0.6 dps); a tie goes
-    /// tank > heal > dps. Empty when the class can fill no role.
+    /// The role a newly specced bot of \a charClass fills: of the tank and damage
+    /// roles the class can fill (a non-empty `GetRoleSpecs`), the one with the
+    /// largest deficit `share * (n + 1) - count` (shares 0.2 tank / 0.8 dps); a tie
+    /// goes tank > dps. Never the healer role: a heal spec is only taken for a
+    /// finder healer seat. Empty when the class can fill no role.
     Optional<ChrSpecializationRole> ChooseRole(uint8 charClass, RoleCounts const& counts) const;
 
     /// `.bots spec rebalance [apply]`: move idle, unpinned online damage bots
-    /// into the short tank/heal roles until online roles reach 20/20/60. A dry
-    /// run (\a apply false) only plans. One output line per entry of \a out.
+    /// into the tank role until online tanks reach round(0.2 N). A dry run
+    /// (\a apply false) only plans. One output line per entry of \a out.
     void Rebalance(bool apply, std::vector<std::string>& out);
 
     /// The main stat (0 strength, 1 agility, 2 intellect) a specialization's
@@ -155,6 +159,11 @@ public:
     /// candidates, else to the lowest `OrderIndex`. 0 when the class has no
     /// eligible spec of that role.
     uint32 ChooseSpec(uint8 charClass, ChrSpecializationRole role) const;
+
+    /// The damage spec a solo bot in \a healerSpec takes: the eligible damage spec
+    /// of the class with the heal spec's main stat (the least carried when there
+    /// are several), else `ChooseSpec(charClass, Dps)`. 0 when the class has none.
+    uint32 ChooseSoloDamageSpec(uint8 charClass, uint32 healerSpec) const;
 
     /// The last-known specialization of a roster bot (0 when the guid is not one
     /// the roster snapshot covers). Used by `.bots spec` for an offline bot,
@@ -208,6 +217,11 @@ private:
     /// `.bots spec <bot> auto`.
     /// @return the specialization \a bot ended up in (0 when nothing was taken).
     uint32 AssignSpec(Player* bot);
+
+    /// A bot in a heal spec at level 10 or higher that is out of combat, unpinned,
+    /// in no group and not held by the finder (`BotLfgMgr::IsFinderOwned`) takes
+    /// `ChooseSoloDamageSpec` and asks `BotGearMgr` for that spec's whole set.
+    void LeaveSoloHealerSpec(Player* bot);
 
     /// Cached spec of every roster bot, and the (class, spec) -> bot count the
     /// diversity rule reads.
