@@ -1,0 +1,2 @@
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid=r.guid WHERE c.name IN ('Retfix','Retfixb','Retfixc') AND r.quest=66265" == 3
+log Bots.log "Retfix[bc]?' .*why death" == 0
