@@ -497,6 +497,156 @@ void BotMgr::Update(uint32 diff)
     // Window rollover / config refresh of the metrics facility (no-op while off).
     BotPerf::Update(GetBotCount());
     sBotFightMgr->MaybeReloadConfig();
+
+    // `.bots view` observers follow their bot; after the teleport acknowledgements above, so a bot's
+    // far teleport of this tick has put it on its new map already.
+    if (!_views.empty() && now >= _nextViewUpdateMs)
+    {
+        _nextViewUpdateMs = now + 250;
+        UpdateViews();
+    }
+}
+
+void BotMgr::StartView(Player* observer, ObjectGuid botGuid)
+{
+    if (ObjectGuid const previous = GetViewedBot(observer->GetGUID()); !previous.IsEmpty() && previous != botGuid)
+        StopView(observer);
+
+    BotView& view = _views[observer->GetGUID()];
+    view.Bot = botGuid;
+    view.NextTeleportMs = 0;
+    view.Attached = false;
+    view.Waiting = false;
+    UpdateViews();
+}
+
+bool BotMgr::StopView(Player* observer)
+{
+    auto itr = _views.find(observer->GetGUID());
+    if (itr == _views.end())
+        return false;
+
+    ObjectGuid const botGuid = itr->second.Bot;
+    _views.erase(itr);
+
+    if (WorldObject* viewpoint = observer->GetViewpoint())
+        if (viewpoint->GetGUID() == botGuid)
+            observer->SetViewpoint(viewpoint, false);
+    if (observer->IsInWorld())
+        observer->UpdateVisibilityForPlayer();
+
+    TC_LOG_INFO("bots", "Bot view: '{}' stopped viewing {}.", observer->GetName(), botGuid.ToString());
+    return true;
+}
+
+ObjectGuid BotMgr::GetViewedBot(ObjectGuid observer) const
+{
+    auto itr = _views.find(observer);
+    return itr != _views.end() ? itr->second.Bot : ObjectGuid::Empty;
+}
+
+void BotMgr::UpdateViews()
+{
+    uint32 const now = getMSTime();
+    for (auto itr = _views.begin(); itr != _views.end();)
+    {
+        ObjectGuid const observerGuid = itr->first;
+        BotView& view = itr->second;
+
+        // An observer that logged out ends its view; one in a loading screen waits for it.
+        Player* observer = ObjectAccessor::FindConnectedPlayer(observerGuid);
+        if (!observer)
+        {
+            TC_LOG_INFO("bots", "Bot view: observer {} logged out; its view of {} ends.", observerGuid.ToString(), view.Bot.ToString());
+            itr = _views.erase(itr);
+            continue;
+        }
+        ++itr;
+
+        if (!observer->IsInWorld() || observer->IsBeingTeleported())
+            continue;
+
+        Player* bot = ObjectAccessor::FindConnectedPlayer(view.Bot);
+        if (!bot || !bot->IsInWorld() || bot->IsBeingTeleported())
+        {
+            // The bot's removal from its map already ended the viewpoint (Unit::RemoveFromWorld).
+            if (view.Attached)
+            {
+                if (WorldObject* viewpoint = observer->GetViewpoint())
+                    if (viewpoint->GetGUID() == view.Bot)
+                        observer->SetViewpoint(viewpoint, false);
+                view.Attached = false;
+            }
+            if (!view.Waiting)
+            {
+                view.Waiting = true;
+                TC_LOG_INFO("bots", "Bot view: '{}' waits for {} ({}).", observer->GetName(), view.Bot.ToString(),
+                    !bot ? "offline" : "between maps");
+                BotEvent("Debug", "view", "wait").Guid(view.Bot).By("gm").Str("observer", observer->GetName())
+                    .Str("why", !bot ? "offline" : "between_maps").Emit();
+            }
+            continue;
+        }
+        view.Waiting = false;
+
+        if (observer->GetMap() != bot->GetMap())
+        {
+            if (WorldObject* viewpoint = observer->GetViewpoint())
+                observer->SetViewpoint(viewpoint, false);
+            view.Attached = false;
+
+            if (now < view.NextTeleportMs)
+                continue;
+            view.NextTeleportMs = now + 5000;
+
+            // `.appear`'s route into another party's instance: GM mode passes Map::PlayerCannotEnter and
+            // InstanceMap::CannotEnter, and the instance id takes the observer into the bot's own copy.
+            Map const* map = bot->GetMap();
+            if (map->IsDungeon())
+            {
+                if (map->IsRaid())
+                {
+                    observer->SetRaidDifficultyID(bot->GetRaidDifficultyID());
+                    observer->SetLegacyRaidDifficultyID(bot->GetLegacyRaidDifficultyID());
+                }
+                else
+                    observer->SetDungeonDifficultyID(bot->GetDungeonDifficultyID());
+            }
+            if (observer->IsInFlight())
+                observer->FinishTaxiFlight();
+
+            float x, y, z;
+            bot->GetClosePoint(x, y, z, observer->GetCombatReach(), 1.0f);
+            bool const sent = observer->TeleportTo(bot->GetMapId(), x, y, z, observer->GetAbsoluteAngle(bot), TELE_TO_GM_MODE, bot->GetInstanceId());
+            TC_LOG_INFO("bots", "Bot view: '{}' follows '{}' to map {} instance {} ({}).", observer->GetName(), bot->GetName(),
+                bot->GetMapId(), bot->GetInstanceId(), sent ? "teleport sent" : "teleport refused, retry in 5 s");
+            BotEvent("Debug", "view", "follow").Bot(bot).By("gm").Str("observer", observer->GetName())
+                .UInt("from_map", observer->GetMapId()).UInt("instance", bot->GetInstanceId()).Bool("sent", sent).Emit();
+            continue;
+        }
+
+        // The observer sees what its phase shift allows: give it the bot's.
+        if (!observer->InSamePhase(bot))
+        {
+            PhasingHandler::InheritPhaseShift(observer, bot);
+            PhasingHandler::SendToPlayer(observer);
+        }
+
+        WorldObject* viewpoint = observer->GetViewpoint();
+        if (viewpoint == bot)
+        {
+            view.Attached = true;
+            continue;
+        }
+        if (viewpoint)
+            observer->SetViewpoint(viewpoint, false);
+        observer->SetViewpoint(bot, true);
+        observer->UpdateVisibilityForPlayer();
+        view.Attached = observer->GetViewpoint() == bot;
+        TC_LOG_INFO("bots", "Bot view: '{}' views '{}' on map {} instance {} ({}).", observer->GetName(), bot->GetName(),
+            bot->GetMapId(), bot->GetInstanceId(), view.Attached ? "attached" : "refused");
+        BotEvent("Debug", "view", "attach").Bot(bot).By("gm").Str("observer", observer->GetName()).Bool("attached", view.Attached).Emit();
+    }
 }
 
 void BotMgr::AcknowledgeTeleport(Player* bot, WorldSession* session)
