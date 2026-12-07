@@ -1,0 +1,102 @@
+skip	375024	189126	we already spawn the entry
+skip	375513	188959	we already spawn the entry
+skip	376085	191054	we already spawn the entry
+skip	376113	198078	we already spawn the entry
+skip	376152	191101	we already spawn the entry
+skip	376189	201044	we already spawn the entry
+skip	376244	191138	LoreWalker loot id 376244 has no rows
+skip	376299	191160	we already spawn the entry
+skip	376902	193257	we already spawn the entry
+skip	376919	191131	we already spawn the entry
+skip	376930	192448	LoreWalker loot id 376930 has no rows
+skip	376941	192745	our gameobject_loot_template already loots the item
+skip	376942	192753	we already spawn the entry
+skip	376943	192754	we already spawn the entry
+skip	376944	192755	we already spawn the entry
+skip	376945	192756	our gameobject_loot_template already loots the item
+skip	376946	192757	we already spawn the entry
+skip	377002	192743	we already spawn the entry
+skip	377012	192548,191659	we already spawn the entry
+skip	377062	192768	item 377058 has no Item.db2 row (no ItemSparse clone possible)
+skip	377063	192768	item 377058 has no Item.db2 row (no ItemSparse clone possible)
+skip	377064	192768	item 377058 has no Item.db2 row (no ItemSparse clone possible)
+skip	377122	192812	we already spawn the entry
+skip	377138	192496	we already spawn the entry
+skip	377189	192524	we already spawn the entry
+skip	378997	198133	LoreWalker loot id 378997 has no rows
+skip	379037	198343	we already spawn the entry
+skip	379040	198345	we already spawn the entry
+skip	382193	202023,202023,202023,202023	loot references another table or is not a plain item
+skip	384858	202013	we already spawn the entry
+add	374994	189899	Bluefeather Roc Egg: loot 374994, 33 spawns, 1 loot rows, Data2 30
+add	375182	189453	Feather-Plucker 3300 Gasket: loot 375182, 1 spawns, 1 loot rows, Data2 30
+add	375183	191178	Feather-Plucker 3300 Bolts: loot 375183, 1 spawns, 1 loot rows, Data2 30
+add	375184	191177	Feather-Plucker 3300 Exhaust Pipe: loot 375184, 1 spawns, 1 loot rows, Data2 30
+add	376082	191083	Sourbloom: loot 376082, 15 spawns, 1 loot rows, Data2 1
+add	376083	191048	Crate of Horseshoes: loot 376083, 2 spawns, 1 loot rows, Data2 30 (1 spawns to phase 0; item_sparse clone 191048)
+add	376084	191057,191057	: loot 376084, 11 spawns, 1 loot rows, Data2 30
+add	376160	191111	Barrel of Salt: loot 376160, 1 spawns, 1 loot rows, Data2 30
+add	376172	191091	On'tuq Mammoth: loot 376172, 26 spawns, 1 loot rows, Data2 30 (creature-drop)
+add	376174	191091,191092	On'tuq Mammoth Matriarch: loot 376174, 17 spawns, 2 loot rows, Data2 30 (creature-drop)
+add	376312	191176	Feather-Plucker 3300 Gears: loot 376312, 1 spawns, 1 loot rows, Data2 30
+add	376335	192203	Conspicuous Crystal: loot 376335, 5 spawns, 1 loot rows, Data2 0 (item_sparse clone 192203)
+add	376350	191680	Stolen Parts: loot 376350, 12 spawns, 1 loot rows, Data2 30 (item_sparse clone 191680)
+add	376368	189899	Bluefeather Roc Egg: loot 376368, 16 spawns, 1 loot rows, Data2 30
+add	376412	191405	Tarasek Lockbox: loot 376412, 1 spawns, 1 loot rows, Data2 30
+add	376501	189899	Bluefeather Roc Egg: loot 376501, 16 spawns, 1 loot rows, Data2 30
+add	376615	191852	Waywatcher Supplies: loot 376615, 5 spawns, 1 loot rows, Data2 30
+add	376695	191084	Reptilian Eggshell: loot 376695, 8 spawns, 1 loot rows, Data2 1
+add	376792	192776	Dormant Embercone: loot 376792, 51 spawns, 1 loot rows, Data2 30 (item_sparse clone 192776)
+add	376811	192189	Basket of Hunting Game Calls: loot 376811, 1 spawns, 1 loot rows, Data2 30
+add	376812	192190	Barrel of Skinning Tools: loot 376812, 1 spawns, 1 loot rows, Data2 30
+add	377009	191546	: loot 377009, 7 spawns, 1 loot rows, Data2 30 (creature-drop)
+add	377014	191549	: loot 377014, 7 spawns, 1 loot rows, Data2 30 (creature-drop)
+add	377081	192602	Temporal Collector: loot 377081, 8 spawns, 1 loot rows, Data2 30
+add	377115	192758	Coil of Heavy Rope: loot 377115, 11 spawns, 1 loot rows, Data2 30
+add	377119	192810	Basket of Dried Fish: loot 377119, 2 spawns, 1 loot rows, Data2 30 (1 spawns to phase 0; item_sparse clone 192810)
+add	377120	192811	Weapon Rack: loot 377120, 1 spawns, 1 loot rows, Data2 30 (1 spawns to phase 0; item_sparse clone 192811)
+add	377139	193052	Large Stone: loot 377139, 1 spawns, 1 loot rows, Data2 30 (item_sparse clone 193052)
+add	377159	193072	Judgment of Tyr: loot 377159, 2 spawns, 1 loot rows, Data2 1 (item_sparse clone 193072)
+add	377197	193372	Pile of Wood: loot 377197, 5 spawns, 1 loot rows, Data2 20 (5 spawns to phase 0; item_sparse clone 193372)
+add	377199	193351	Bronze Horn: loot 377199, 19 spawns, 1 loot rows, Data2 30 (item_sparse clone 193351)
+add	377203	193352	Dragon Foil: loot 377203, 16 spawns, 1 loot rows, Data2 30 (item_sparse clone 193352)
+add	377207	193356	Blood Berries: loot 377207, 11 spawns, 1 loot rows, Data2 30 (item_sparse clone 193356)
+add	377224	193382	Ancient Artifact: loot 377224, 1 spawns, 1 loot rows, Data2 30 (item_sparse clone 193382)
+add	377250	191659	: loot 377250, 1 spawns, 1 loot rows, Data2 30 (creature-drop)
+add	377447	194033	Waterlogged Cards: loot 377447, 10 spawns, 1 loot rows, Data2 30 (creature-drop)
+add	377472	194115	Stone Sculpture: loot 377472, 1 spawns, 1 loot rows, Data2 30
+add	377475	194119	Ornamented Shield: loot 377475, 1 spawns, 1 loot rows, Data2 30
+add	377477	194120	Decorated Teapot: loot 377477, 1 spawns, 1 loot rows, Data2 30
+add	377478	194121	Handcrafted Boat: loot 377478, 1 spawns, 1 loot rows, Data2 30
+add	377532	194431	Gnawed Ley Crystal: loot 377532, 15 spawns, 1 loot rows, Data2 30
+add	377579	194514,194515,194516,194517	Discarded Book: loot 377579, 5 spawns, 5 loot rows, Data2 30
+add	377973	194900	Wand of Dispelling: loot 377973, 1 spawns, 1 loot rows, Data2 30
+add	378052	195468	Spider Silk Cocoon: loot 378052, 5 spawns, 1 loot rows, Data2 30
+add	378175	198797	Strange Ice Crystal: loot 378175, 7 spawns, 1 loot rows, Data2 30
+add	378176	197983	Drakmoss: loot 378176, 9 spawns, 1 loot rows, Data2 30
+add	378474	198040	Handwoven Basket: loot 378474, 11 spawns, 1 loot rows, Data2 30 (item_sparse clone 198040)
+add	378780	198042	Magnificent Flower: loot 378780, 10 spawns, 1 loot rows, Data2 30 (item_sparse clone 198042)
+add	378999	198134	: loot 378999, 5 spawns, 1 loot rows, Data2 30
+add	379150	198408	Timewalker Notes: loot 379150, 1 spawns, 1 loot rows, Data2 30
+add	379156	198410	Timewalker Staff: loot 379156, 1 spawns, 1 loot rows, Data2 30
+add	379204	193043	Missing Ward Pieces: loot 379204, 1 spawns, 1 loot rows, Data2 30
+add	379273	198448	Dragonscale Expedition Supplies: loot 379273, 16 spawns, 1 loot rows, Data2 30 (16 spawns to phase 0)
+add	379318	198516	Ranpiata's Satchel: loot 379318, 1 spawns, 1 loot rows, Data2 1
+add	380940	198982	: loot 380940, 1 spawns, 1 loot rows, Data2 30
+add	381617	200129	: loot 381617, 1 spawns, 1 loot rows, Data2 30
+add	381702	200273	Dropped Page: loot 381702, 1 spawns, 1 loot rows, Data2 30
+add	381739	200461	Mistyvale Map: loot 381739, 3 spawns, 1 loot rows, Data2 30 (item_sparse clone 200461)
+add	381740	200462	Mistyvale Map: loot 381740, 2 spawns, 1 loot rows, Data2 30
+add	381741	200463	Mistyvale Map: loot 381741, 2 spawns, 1 loot rows, Data2 30
+add	385743	202294	Recipe Pages: loot 385743, 8 spawns, 1 loot rows, Data2 1
+add	385914	202361	Farscale Supply Chest: loot 385914, 10 spawns, 1 loot rows, Data2 1 (creature-drop)
+add	386055	202713	Scattered Supplies: loot 386055, 9 spawns, 1 loot rows, Data2 3
+add	386398	203473	Geyser Flower: loot 386398, 14 spawns, 1 loot rows, Data2 1
+add	388516	204209	Primordial Flame Core: loot 388516, 1 spawns, 1 loot rows, Data2 1
+add	388518	204212	Primordial Water Core: loot 388518, 1 spawns, 1 loot rows, Data2 1
+add	388519	204210	Primordial Storm Core: loot 388519, 1 spawns, 1 loot rows, Data2 1
+add	388522	204208	Primordial Earth Core: loot 388522, 1 spawns, 1 loot rows, Data2 1
+add	388891	204305	Neltharion Signed Notes: loot 388891, 13 spawns, 1 loot rows, Data2 1
+add	389631	204353	Primordial Jeweler's Kit: loot 389631, 2 spawns, 1 loot rows, Data2 1
+add	393934	204685	Primordial Anvil: loot 393934, 2 spawns, 1 loot rows, Data2 1
+add	403751	208469,208468,208466,208467,208464,208465,208463,208462,208461,208460	Chronomatic Crate: loot 403751, 11 spawns, 11 loot rows, Data2 0 (11 spawns to phase 0)
