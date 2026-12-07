@@ -15,7 +15,8 @@ our own on a quest that is not skipped) that our DB spawns nowhere. Skipped entr
 (action 12), creature_summon_groups or vehicle_template_accessory places it, a C++ script names the entry.
 A spawn row is copied with its creature_addon (PathId 0, auras the core accepts), game_event_creature /
 game_event_gameobject rows and its (PhaseId, PhaseGroup) and terrainSwapMap when our own spawns on that map use
-the same values (else phase 0 / -1). Normalised as ObjectMgr::LoadCreatures repairs it: spawnDifficulties reduced
+the same values (else phase 0 / -1); a spawn that would move to phase 0 is ported only when every spawn of
+the entry would. Normalised as ObjectMgr::LoadCreatures repairs it: spawnDifficulties reduced
 to the map's MapDifficulty ids, modelid 0, equipment_id 0 without a creature_equip_template row, npcflag and
 unit_flags* overrides NULL, curHealthPct NULL, MovementType 2 -> 0, wander_distance/MovementType 1 consistent.
 A spawn row is garbage, and skipped, when:
@@ -121,13 +122,18 @@ def insert(table, rows, cols):
 
 
 def own_pairs(path):
-    """The (table, id, quest) triples an earlier run of this generator wrote to PATH."""
+    """The (table, id, quest) triples an earlier run of this generator wrote to PATH, and ("npcflag", entry, "")
+    for each creature_template it gave the QUESTGIVER flag."""
     found = set()
     p = Path(path)
     if not p.exists():
         return found
     table = None
     for line in p.read_text().splitlines():
+        if line.startswith("UPDATE `creature_template` SET `npcflag`"):
+            for e in re.search(r"IN \(([\d,]+)\)", line).group(1).split(","):
+                found.add(("npcflag", e, ""))
+            continue
         m = re.match(r"(?:INSERT INTO|DELETE FROM|UPDATE) `(\w+)`", line)
         if m:
             table = m.group(1)
@@ -241,14 +247,19 @@ def main():
     ctpl = {r["entry"]: int(r["npcflag"]) for r in ours(st, "SELECT entry, npcflag FROM creature_template")}
     gtpl = {r["entry"]: r for r in ours(st, "SELECT entry, type, Data7, Data19 FROM gameobject_template")}
     mine = own_pairs(a.out_relations)
+    for (t, e, _) in mine:
+        if t == "npcflag" and e in ctpl:
+            ctpl[e] &= ~NPC_QUESTGIVER  # the flag is this generator's own
     our_rel = {}
     for t, _, _ in REL_TABLES:
         our_rel[t] = {(r["id"], r["quest"]) for r in ours(st, f"SELECT id, quest FROM {t}")} - \
             {(i, q) for (tt, i, q) in mine if tt == t}
     c_spawned = {r["id"] for r in ours(st, f"SELECT DISTINCT id FROM creature WHERE guid NOT BETWEEN {C_BASE} AND {C_LAST}")}
     g_spawned = {r["id"] for r in ours(st, f"SELECT DISTINCT id FROM gameobject WHERE guid NOT BETWEEN {G_BASE} AND {G_LAST}")}
-    c_phase = {(r["map"], r["PhaseId"], r["PhaseGroup"]) for r in ours(st, "SELECT DISTINCT map, PhaseId, PhaseGroup FROM creature UNION SELECT DISTINCT map, PhaseId, PhaseGroup FROM gameobject")}
-    c_swap = {(r["map"], r["terrainSwapMap"]) for r in ours(st, "SELECT DISTINCT map, terrainSwapMap FROM creature UNION SELECT DISTINCT map, terrainSwapMap FROM gameobject")}
+    c_phase = {(r["map"], r["PhaseId"], r["PhaseGroup"]) for r in ours(st, f"SELECT DISTINCT map, PhaseId, PhaseGroup FROM creature WHERE guid NOT BETWEEN {C_BASE} AND {C_LAST} UNION "
+                                                                f"SELECT DISTINCT map, PhaseId, PhaseGroup FROM gameobject WHERE guid NOT BETWEEN {G_BASE} AND {G_LAST}")}
+    c_swap = {(r["map"], r["terrainSwapMap"]) for r in ours(st, f"SELECT DISTINCT map, terrainSwapMap FROM creature WHERE guid NOT BETWEEN {C_BASE} AND {C_LAST} UNION "
+                                                           f"SELECT DISTINCT map, terrainSwapMap FROM gameobject WHERE guid NOT BETWEEN {G_BASE} AND {G_LAST}")}
     summoned = defaultdict(set)
     for r in ours(st, "SELECT DISTINCT action_param1 e FROM smart_scripts WHERE action_type = 12"):
         summoned[r["e"]].add("SmartAI summon")
@@ -367,6 +378,18 @@ def main():
             kept = dedup(good)
             if len(good) - len(kept):
                 counts[ex][f"{table} spawn duplicate"] += len(good) - len(kept)
+            # A spawn in a LoreWalker phase our DB does not use would be moved to phase 0 and seen by everyone:
+            # when the entry has a spawn that keeps its phase (phase 0 or one ours uses on that map), only those
+            # are ported; the moved ones are ported only when the entry has nothing else.
+            stays = [s for s in kept if (s["map"], s["PhaseId"], s["PhaseGroup"]) in c_phase]
+            if stays and len(stays) < len(kept):
+                for s in kept:
+                    if s not in stays:
+                        report.append(("spawn", "skip", table, e, ",".join(qs), ex,
+                                       f"LoreWalker guid {s['guid']}: phase {s['PhaseId']}/{s['PhaseGroup']} on map "
+                                       f"{s['map']} is not ours and the entry has a spawn that keeps its phase"))
+                        counts[ex][f"{table} spawn phase-moved skip"] += 1
+                kept = stays
             for s in kept:
                 n = dict(s)
                 n["spawnDifficulties"] = difficulties(s, db2)
