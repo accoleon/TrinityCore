@@ -13,6 +13,8 @@ PASS  25  log  1 >= 1  Bargain: Devour \(160\) in keystone 249 \+7 \(instance [0
 PASS  26  log  3 >= 1  Bargain: Devour \(160\) in keystone 249 \+7 \(instance [0-9]
 PASS  27  log  4 >= 1  Bargain: Devour \(160\) in keystone 249 \+7 \(instance [0-9]
 PASS  28  log  6 >= 1  Bargain: Devour \(160\) in keystone 249 \+7 \(instance [0-9]
-PASS  29  log  1 >= 1  Bargain: Devour \(160\) in keystone 249 \+7 \(instance [0-9]
-PASS  32  log  0 == 0  Bargain: .*could not be (summoned|applied)
-check: 6 passed, 11 failed
+PASS  30  log  6 >= 1  Bargain: Devour \(160\) in keystone 249 \+7 \(instance [0-9]
+PASS  31  log  0 == 0  Bargain: Devour \(160\) .*success: Devouring Rift on [A-Za-z
+PASS  32  log  1 >= 1  Bargain: Devour \(160\) in keystone 249 \+7 \(instance [0-9]
+PASS  35  log  0 == 0  Bargain: .*could not be (summoned|applied)
+check: 8 passed, 11 failed

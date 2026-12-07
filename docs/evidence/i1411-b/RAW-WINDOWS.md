@@ -10,3 +10,10 @@ The worldserver Server.log of each bargain's boot, copied at the end of the boot
 
 run-b-<bargain>.txt is `observe slice-i1411b check --since-boot run-b.check` at the end of that boot.
 Order per boot: setup-party.test (first boot only), start-plus7.test, a .go to -941 2551 833.1 1762, start-plus7-font.test, <bargain>.test, then a new run (start-plus7.test, the .go, start-plus7-font.test) and <bargain>-reset.test.
+
+After the rebase onto bots (487f38049b) and the Devouring Rift expiry fix (59aee14525), two more boots:
+
+| boot | binary | MythicPlus.Affixes | path | md5 |
+|---|---|---|---|---|
+| Devour (160): devour.test, devour-reset.test; run-b-devour.txt is this boot's check | 59aee1452570 | "160 9 0 0" | stacks/evidence-archive-2026-12-07/docs/evidence/i1411-b/server-devour-rebased.log | 9adb18483d5c3ee7bacc6c997f8db310 |
+| Ascendant (148): ascendant-reset.test (bargain now + reset) | 59aee1452570+ (the uncommitted change is run-b.check) | "148 9 0 0" | stacks/evidence-archive-2026-12-07/docs/evidence/i1411-b/server-ascendant-rebased.log | 63fa928fb88d8d6b5cb0c5c3bd093c06 |
