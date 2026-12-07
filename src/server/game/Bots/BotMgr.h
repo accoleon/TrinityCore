@@ -396,6 +396,23 @@ public:
     WorldSession* GetBotSession(ObjectGuid guid) const;
     bool IsBotLoggedIn(ObjectGuid guid) const;
 
+    /// Self-bot: the bot AI drives a logged-in client's own character. The session is flagged as a
+    /// bot session (so the framework treats the character as a party bot) and registered with the
+    /// bot sessions, but it keeps its socket: packets still reach the client, the client keeps
+    /// answering its own teleports, area triggers and movies, and the server owns the character's
+    /// movement (`Player::SetClientControl` off) so the client renders the server's splines.
+    /// World thread only.
+    bool EnableSelfBot(Player* player, std::string& error);
+    /// Hands the character back to its client: the AI and the framework's per-bot state go, the
+    /// session is a player's again and the client gets its movement control back. World thread only.
+    bool DisableSelfBot(Player* player, char const* by, std::string& error);
+    /// Whether \a guid is a self-bot. Any thread.
+    bool IsSelfBot(ObjectGuid guid) const;
+    /// Whether \a session is a self-bot's (a client's session the AI drives). Any thread.
+    bool IsSelfBotSession(WorldSession const* session) const;
+    /// A bot session that is not a self-bot's: no client is behind it. Any thread.
+    bool IsSocketlessBotSession(WorldSession const* session) const;
+
     /// World keys its sessions by game account id, so a second session of an account replaces (and
     /// deletes) the first. True when a login of a character of \a gameAccountId would do that: another
     /// bot session of the account (\a holder), or a World session of it that is not a bot session
@@ -764,6 +781,12 @@ private:
     static std::string MakeProblemKey(uint32 questId, std::string const& reason, uint8 race, uint8 botClass);
 
     std::map<ObjectGuid, WorldSession*> _botSessions;   // bot-state: teardown BotMgr::LogoutBot
+    /// The self-bots (a client's session the AI drives), a subset of `_botSessions`; guarded by _selfBotMutex.
+    std::map<ObjectGuid, WorldSession const*> _selfBots;   // bot-state: teardown BotMgr::DisableSelfBot
+    mutable std::mutex _selfBotMutex;
+    /// Every manager's per-bot state of \a guid, stopped in BOT_TEARDOWN order (the pool's own entry
+    /// only for a pool bot's logout).
+    void RunTeardown(ObjectGuid guid, Player* player, std::string_view reason, bool withPool);
     /// Game accounts whose character row is queued but not yet committed: the row is invisible to
     /// `AccountMgr::GetCharactersCount` until then, so `EnsureBotGameAccount` must not hand the account out
     /// again. The weak pointer expires when `FinishCharacterCreation` (or an abandoned creation) drops the pending row.

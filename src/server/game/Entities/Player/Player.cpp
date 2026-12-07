@@ -18,6 +18,7 @@
 #include "BotEventLog.h"
 #include "Player.h"
 #include "BotAI.h"
+#include "BotMgr.h"
 #include "AreaTrigger.h"
 #include "Account.h"
 #include "AccountMgr.h"
@@ -26396,7 +26397,9 @@ void Player::SendInitialPacketsAfterAddToMap()
         SendDirectMessage(setCompoundState.Write());
     }
 
-    if (HasUnitState(UNIT_STATE_FLEEING | UNIT_STATE_CONFUSED) || HasAuraType(SPELL_AURA_MOD_CONFUSE) || HasAuraType(SPELL_AURA_MOD_FEAR))
+    // A self-bot's client loads the new map with its control on, so it is taken again here.
+    if (HasUnitState(UNIT_STATE_FLEEING | UNIT_STATE_CONFUSED) || HasAuraType(SPELL_AURA_MOD_CONFUSE) || HasAuraType(SPELL_AURA_MOD_FEAR)
+        || sBotMgr->IsSelfBot(GetGUID()))
         SetClientControl(this, false);
 
     SendAurasForTarget(this);
@@ -27832,6 +27835,11 @@ void Player::SetClientControl(Unit* target, bool allowMove)
 
     // still affected by some aura that shouldn't allow control, only allow on last such aura to be removed
     if (target->HasUnitState(UNIT_STATE_FLEEING | UNIT_STATE_CONFUSED))
+        allowMove = false;
+
+    // A self-bot's movement is the server's for as long as the bot AI drives it: a fear or a charm
+    // ending does not hand it back to the client.
+    if (target == this && sBotMgr->IsSelfBot(GetGUID()))
         allowMove = false;
 
     WorldPackets::Movement::ControlUpdate data;

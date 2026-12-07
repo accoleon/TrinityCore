@@ -688,6 +688,7 @@ public:
             // Per-bot pool mode, auto or staged.
             { "mode", HandleBotsModeCommand, rbac::RBAC_PERM_COMMAND_BOTS_MODE, Console::Yes },
             { "resume", HandleBotsResumeCommand, rbac::RBAC_PERM_COMMAND_BOTS_RESUME, Console::Yes },
+            { "self", HandleBotsSelfCommand, rbac::RBAC_PERM_COMMAND_BOTS_SELF, Console::Yes },
             { "chromietime", HandleBotsChromieTimeCommand, rbac::RBAC_PERM_COMMAND_BOTS_CHROMIE_TIME, Console::Yes },
             { "scaling", HandleBotsScalingCommand, rbac::RBAC_PERM_COMMAND_BOTS_SCALING, Console::Yes },
             { "lootscale", HandleBotsLootScaleCommand, rbac::RBAC_PERM_COMMAND_BOTS_SCALING, Console::Yes },
@@ -4730,6 +4731,47 @@ public:
     /// `.bots resume <name|all>`: delete the bot's `bot_stopped` row (every row
     /// with `all`). The pool logs the bot in again and it retries the same step with a fresh
     /// budget; a stopped bot a GM logged in by hand resumes its route in place.
+    // `.bots self on|off [name]` - the bot AI drives the invoking player's own character (or the named
+    // online player's, from the console) as a party member, or hands it back.
+    static bool HandleBotsSelfCommand(ChatHandler* handler, std::string_view mode, Optional<std::string> name)
+    {
+        bool const on = mode == "on";
+        if (!on && mode != "off")
+        {
+            handler->SendSysMessage("Usage: .bots self on|off [name]");
+            handler->SetSentErrorMessage(true);
+            return false;
+        }
+
+        Player* player = nullptr;
+        if (name)
+        {
+            std::string normalized = *name;
+            if (normalizePlayerName(normalized))
+                player = ObjectAccessor::FindConnectedPlayerByName(normalized);
+        }
+        else if (handler->GetSession())
+            player = handler->GetSession()->GetPlayer();
+        if (!player)
+        {
+            handler->SendSysMessage("No online player to act on (the console names one: .bots self on|off <name>).");
+            handler->SetSentErrorMessage(true);
+            return false;
+        }
+
+        std::string error;
+        bool const ok = on ? sBotMgr->EnableSelfBot(player, error) : sBotMgr->DisableSelfBot(player, "gm", error);
+        if (!ok)
+        {
+            handler->PSendSysMessage("%s", error.c_str());
+            handler->SetSentErrorMessage(true);
+            return false;
+        }
+        handler->PSendSysMessage(on ? "Self-bot on: the bot AI drives '%s'." : "Self-bot off: '%s' is the client's again.",
+            player->GetName().c_str());
+        return true;
+    }
+
     static bool HandleBotsResumeCommand(ChatHandler* handler, std::string_view target)
     {
         if (target == "all")
