@@ -24,6 +24,7 @@
 #include <array>
 #include <deque>
 #include <map>
+#include <memory>
 #include <mutex>
 #include <set>
 #include <string>
@@ -934,6 +935,12 @@ private:
             float LoggedZ = 0.0f;
         };
         mutable std::map<BotGuideStep const*, GuideZEntry> GuideZCache;
+        /// A kill order whose named creature has no live spawn within `Bot.Dungeon.PullRange` of the guide's point
+        /// is walked to and searched from its nearest live spawn (`SpawnAnchoredStep`): the order's row with
+        /// that spawn's position, and the order and spawn it was made for (a stable address for the walk's caches).
+        std::shared_ptr<BotGuideStep> KillAnchor;
+        uint32 KillAnchorOrder = UINT32_MAX;
+        ObjectGuid::LowType KillAnchorSpawn = 0;
         /// Per waypoint path id, whether every node of the path was reached from the puller
         /// (`PatrolReachable`), when that was asked and where the puller stood.
         struct PatrolReachEntry
@@ -1334,6 +1341,12 @@ private:
     /// its arrive radius - the walk `WalkToGuideStep` would make this tick
     /// (what the walk's clear-the-way pick is asked for).
     bool GuideStepAhead(Player* bot, Run const& run, BotGuideStep const& step) const;
+
+    /// \a step, or - for a kill order whose named creature has no live fightable spawn within
+    /// `Bot.Dungeon.PullRange` of the guide's point while one stands elsewhere on the instance map - the
+    /// order's row moved onto the spawn nearest that point (`Run::KillAnchor`, one `Guide.step.anchored` row
+    /// per order and spawn). The walk, its clear-the-way pick and the guide target search use it.
+    BotGuideStep const& SpawnAnchoredStep(Player* bot, Run& run, BotGuideStep const& step);
 
     /// The height of the step's point - the floor sBotGuideMgr->ResolveCoordinate resolves at (WorldX,
     /// WorldY) on the instance map the bot stands on (cached per step in the run). False (\a z the terrain's top, the
