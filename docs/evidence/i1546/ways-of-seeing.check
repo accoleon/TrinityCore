@@ -1,4 +1,4 @@
-db world "SELECT state FROM updates WHERE name='2026_12_07_17_world_azure_span_ways_of_seeing_lingering_images.sql'" == RELEASED
+db world "SELECT state FROM updates WHERE name='2026_12_07_18_world_azure_span_ways_of_seeing_lingering_images.sql'" == RELEASED
 db world "SELECT COUNT(*) FROM gameobject WHERE id IN (376767,376971,376972,376974) AND map=2444" == 4
 db world "SELECT COUNT(*) FROM gossip_menu_option WHERE MenuID IN (28077,28081,28082,28083) AND GossipOptionID IN (54980,55182,55183,55184)" == 4
 db world "SELECT COUNT(*) FROM smart_scripts WHERE source_type=1 AND entryorguid IN (376767,376971,376972,376974) AND event_type=62 AND action_type=33" == 4
