@@ -1,0 +1,89 @@
+/*
+ * This file is part of the TrinityCore Project. See AUTHORS file for Copyright information
+ *
+ * This program is free software; you can redistribute it and/or modify it
+ * under the terms of the GNU General Public License as published by the
+ * Free Software Foundation; either version 2 of the License, or (at your
+ * option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful, but WITHOUT
+ * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+ * FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for
+ * more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program. If not, see <http://www.gnu.org/licenses/>.
+ */
+
+#include "BotEncounter.h"
+#include "Creature.h"
+#include "Map.h"
+#include "Player.h"
+
+namespace BotEncounter
+{
+namespace
+{
+    // How far from the bot an engaged boss is searched for.
+    constexpr float BossSearchYards = 150.0f;
+
+    std::vector<Policy> const& Policies()
+    {
+        static std::vector<Policy> const policies =
+        {
+            // Nek'zali the Soulcoiler (The Venomous Abyss): the Echoes of Jawae (Tether of Awakening shields her
+            // until both die) before the Restless Amani walking to the Soulcoil Well; the Echo's Hungering Pyre is
+            // split between the players within 10 yd; Hollowing Strikes stacks on her tank.
+            {
+                3004, 3470, 259927,
+                { 263050, 261509 },
+                1289696,
+                { { 263050, 1289855, 10.0f, 4 } },
+                { 1284109, 5 }
+            },
+        };
+        return policies;
+    }
+}
+
+Policy const* ActivePolicy(Player const* bot, Creature** bossOut)
+{
+    if (bossOut)
+        *bossOut = nullptr;
+    if (!bot || !bot->IsInWorld() || !bot->GetMap()->IsDungeon())
+        return nullptr;
+
+    for (Policy const& policy : Policies())
+    {
+        if (policy.MapId != bot->GetMapId())
+            continue;
+        Creature* const boss = bot->FindNearestCreature(policy.BossEntry, BossSearchYards, true);
+        if (!boss || !boss->IsInCombat())
+            continue;
+        if (bossOut)
+            *bossOut = boss;
+        return &policy;
+    }
+    return nullptr;
+}
+
+int PriorityRank(uint32 mapId, uint32 entry)
+{
+    for (Policy const& policy : Policies())
+    {
+        if (policy.MapId != mapId)
+            continue;
+        for (std::size_t i = 0; i < policy.PriorityAdds.size(); ++i)
+            if (policy.PriorityAdds[i] == entry)
+                return int(i);
+    }
+    return -1;
+}
+
+bool IsPriorityAddInCombat(Unit const* unit)
+{
+    Creature const* const creature = unit ? unit->ToCreature() : nullptr;
+    return creature && creature->IsAlive() && creature->IsInCombat() && creature->GetMap()
+        && PriorityRank(creature->GetMapId(), creature->GetEntry()) >= 0;
+}
+}
