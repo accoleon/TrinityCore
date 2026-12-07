@@ -1792,6 +1792,23 @@ namespace
         return walk;
     }
 
+    /// A `collect` row whose own item is an ITEM objective of its quest still short of its amount: the row gathers
+    /// that item. The same item can also be the quest's use item for another objective; using it or waiting to use
+    /// it then spends what the row is still collecting, so neither comes before the hunt.
+    bool CollectRowItemObjectiveOpen(Player* bot, BotGuideStep const& step)
+    {
+        if (step.Action != BotGuideAction::Collect || !step.ItemId || !step.QuestId)
+            return false;
+        Quest const* quest = sObjectMgr->GetQuestTemplate(step.QuestId);
+        if (!quest)
+            return false;
+        for (QuestObjective const& objective : quest->GetObjectives())
+            if (objective.Type == QUEST_OBJECTIVE_ITEM && uint32(objective.ObjectID) == step.ItemId
+                && bot->GetQuestObjectiveData(objective) < objective.Amount)
+                return true;
+        return false;
+    }
+
     /// The item a `collect`/hint step hunts: the step's own source item while the
     /// bot does not hold it (IsCollectSourceItemStep), else the first incomplete
     /// ITEM objective of the step's quest (FindIncompleteItemObjective).
@@ -7029,7 +7046,8 @@ void BotQuestMgr::DoHint(Player* bot, State& state, BotGuideStep const& step)
     // the giver provided (Milly's Fire Extinguisher). Do it before walking to
     // the objective's hint coordinate: the coordinate may itself sit inside a
     // hazard the item is supposed to remove.
-    if (step.QuestId && TryUseQuestItemOnObjective(bot, state, step.QuestId, step.ItemId))
+    bool const collectingOwnItem = CollectRowItemObjectiveOpen(bot, step);
+    if (step.QuestId && !collectingOwnItem && TryUseQuestItemOnObjective(bot, state, step.QuestId, step.ItemId))
         return;
 
     // The row's own objective creature is a friendly gossip creature its own SmartAI credits (`click Lush Seed Pod+`).
@@ -7080,7 +7098,8 @@ void BotQuestMgr::DoHint(Player* bot, State& state, BotGuideStep const& step)
     uint32 ownGameObjectEntry = 0;
     bool const gameObjectCredit = step.Action == BotGuideAction::Objective && !step.ItemId && step.QuestId
         && FindIncompleteGameObjectObjective(bot, step.QuestId, ownGameObjectEntry);
-    if (step.QuestId && !gameObjectCredit && HasIncompleteQuestItemObjective(bot, step.QuestId, step.ItemId))
+    if (step.QuestId && !gameObjectCredit && !collectingOwnItem
+        && HasIncompleteQuestItemObjective(bot, step.QuestId, step.ItemId))
     {
         if (step.HasCoordinate())
         {
