@@ -1,0 +1,32 @@
+# Hookpalfour (fresh bot, build 40a7716bd7), quest 65752 at step_order 97: guide, hook and floor rows (bots-events.sqlite, times PST)
+08:30:50 Guide.step.open {"guide":"Leveling Guides\\Dragonflight (10-70)\\Full Zones (Story + Side Quests)\\The Azure Span (Full Zone)","step":173,"zygor_step":97,"action":"use","quest_id":65752,"objective":1,"npc_id":0,"npc_name":"","gameobject_id":0,"item_id":194891,"from_step":-1,"step_map":2444,"step_x":-5404.75,"step_y":1149.6400146484375}
+08:30:50 Guide.interact.use {"step":173,"entry":192739,"guid":"Creature-0-1-2444-0-192739-000000006C","quest":65752,"result":"used","kind":"quest_item","item":194891,"spell":378061,"cast_result":0,"guide_item":true}
+08:30:51 Guide.quest.given_up {"step":173,"quest":28762,"reason":"no step of the current route names it, so the slot is dead weight (the log held 2 of 35 slots); swept on the bot's own clock (0 credited objective(s), 1 such quests: Bot.Questing.AbandonUnwantedQuests)","then":"abandoned"}
+08:31:24 Guide.quest.objective {"step":173,"quest":65752,"objective":423263,"objective_type":0,"object":192739,"from":0,"to":1,"required":6}
+08:32:40 Travel.steer.air_point_floored {"caller":"quest","x":-5370.68017578125,"y":1180.3199462890625,"z":966.531005859375,"ground_z":942.1438598632812,"floor_z":942.1438598632812,"floor":"under_point","bot_z":943.5161743164062}
+08:32:43 Guide.interact.use {"step":173,"entry":192739,"guid":"Creature-0-1-2444-0-192739-000000005D","quest":65752,"result":"used","kind":"quest_item","item":194891,"spell":378061,"cast_result":0,"guide_item":true}
+08:33:10 Guide.quest.objective {"step":173,"quest":65752,"objective":423263,"objective_type":0,"object":192739,"from":1,"to":2,"required":6}
+08:33:21 Travel.steer.air_point_floored {"caller":"quest","x":-5384.169921875,"y":1210.6199951171875,"z":968.0910034179688,"ground_z":942.3886108398438,"floor_z":942.3886108398438,"floor":"under_point","bot_z":942.792236328125}
+08:33:22 Guide.interact.use {"step":173,"entry":192739,"guid":"Creature-0-1-2444-0-192739-0000000085","quest":65752,"result":"used","kind":"quest_item","item":194891,"spell":378061,"cast_result":0,"guide_item":true}
+08:34:04 Guide.quest.objective {"step":173,"quest":65752,"objective":423263,"objective_type":0,"object":192739,"from":2,"to":3,"required":6}
+08:34:15 Travel.steer.air_point_floored {"caller":"quest","x":-5364.47998046875,"y":1200.6500244140625,"z":967.0449829101562,"ground_z":756.8185424804688,"floor_z":942.1455078125,"floor":"bot_height","bot_z":942.1455078125}
+08:34:15 Guide.interact.use {"step":173,"entry":192739,"guid":"Creature-0-1-2444-0-192739-000000005E","quest":65752,"result":"used","kind":"quest_item","item":194891,"spell":378061,"cast_result":0,"guide_item":true}
+08:35:01 Guide.quest.objective {"step":173,"quest":65752,"objective":423263,"objective_type":0,"object":192739,"from":3,"to":4,"required":6}
+08:35:11 Travel.steer.air_point_floored {"caller":"quest","x":-5352.169921875,"y":1162.3499755859375,"z":965.2449951171875,"ground_z":942.359375,"floor_z":942.359375,"floor":"under_point","bot_z":942.1455078125}
+08:35:14 Guide.interact.use {"step":173,"entry":192739,"guid":"Creature-0-1-2444-0-192739-000000005C","quest":65752,"result":"used","kind":"quest_item","item":194891,"spell":378061,"cast_result":0,"guide_item":true}
+08:35:56 Guide.quest.objective {"step":173,"quest":65752,"objective":423263,"objective_type":0,"object":192739,"from":4,"to":5,"required":6}
+08:36:07 Travel.steer.air_point_floored {"caller":"quest","x":-5394.47998046875,"y":1237.5,"z":969.0599975585938,"ground_z":765.6369018554688,"floor_z":942.1434936523438,"floor":"bot_height","bot_z":942.1434936523438}
+08:36:12 Guide.interact.use {"step":173,"entry":192739,"guid":"Creature-0-1-2444-0-192739-00000000EA","quest":65752,"result":"used","kind":"quest_item","item":194891,"spell":378061,"cast_result":0,"guide_item":true}
+08:36:57 Guide.quest.objective {"step":173,"quest":65752,"objective":423263,"objective_type":0,"object":192739,"from":5,"to":6,"required":6}
+08:36:57 Guide.quest.objectives_done {"step":173,"quest":65752}
+08:36:57 Guide.step.bound {"step":173,"kind":"complete","guide":"Leveling Guides\\Dragonflight (10-70)\\Full Zones (Story + Side Quests)\\The Azure Span (Full Zone)","quest":65752,"objective":1,"action":"use","group_first":173,"group_end":173}
+08:36:57 Guide.step.done {"guide":"Leveling Guides\\Dragonflight (10-70)\\Full Zones (Story + Side Quests)\\The Azure Span (Full Zone)","step":173,"zygor_step":97,"ms":367136}
+08:36:57 Guide.cursor.skipped {"guide":"Leveling Guides\\Dragonflight (10-70)\\Full Zones (Story + Side Quests)\\The Azure Span (Full Zone)","n":2,"now_at":175,"steps":1004}
+08:36:57 Guide.step.open {"guide":"Leveling Guides\\Dragonflight (10-70)\\Full Zones (Story + Side Quests)\\The Azure Span (Full Zone)","step":175,"zygor_step":98,"action":"talk","quest_id":0,"objective":-1,"npc_id":186184,"npc_name":"Kalecgos","gameobject_id":0,"item_id":0,"from_step":173,"step_map":2444,"step_x":-5388.06005859375,"step_y":1142.02001953125}
+08:37:14 Guide.step.done {"guide":"Leveling Guides\\Dragonflight (10-70)\\Full Zones (Story + Side Quests)\\The Azure Span (Full Zone)","step":175,"zygor_step":98,"ms":16588}
+08:37:14 Guide.cursor.skipped {"guide":"Leveling Guides\\Dragonflight (10-70)\\Full Zones (Story + Side Quests)\\The Azure Span (Full Zone)","n":1,"now_at":177,"steps":1004}
+08:37:14 Guide.step.open {"guide":"Leveling Guides\\Dragonflight (10-70)\\Full Zones (Story + Side Quests)\\The Azure Span (Full Zone)","step":177,"zygor_step":98,"action":"turnin","quest_id":65752,"objective":-1,"npc_id":0,"npc_name":"Arcane Annoyances","gameobject_id":0,"item_id":0,"from_step":175,"step_map":2444,"step_x":-5388.06005859375,"step_y":1142.02001953125}
+08:37:15 Guide.quest.turned_in {"step":177,"quest":65752,"quest_level":40,"to":"npc","entry":186184,"xp":5450,"reward_item":0}
+
+# Travel.steer.leg on map 2444: count | max(dst_z - bot_z) | max(leg_z - bot_z) | min(dst_z - bot_z)
+9|0.69|0.69|-1.37
