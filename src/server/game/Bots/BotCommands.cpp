@@ -3598,6 +3598,26 @@ public:
             "cruise={:.1f} length={:.1f} detail={} refusal={} path={}", bot->GetMapId(), from.x, from.y, from.z, x, y, z, plan.Ok ? 1 : 0,
             plan.Shape, plan.Smooth ? 1 : 0, plan.Cruise, plan.Length, plan.ShapeDetail.empty() ? "-" : plan.ShapeDetail,
             plan.Refusal.empty() ? "-" : plan.Refusal, pts.empty() ? "-" : pts));
+        // A target indoors, or under a roof no covered shape reaches, is landed at the open-sky point TryFlyTo cuts the
+        // leg back to, and walked from there.
+        if (!plan.Ok && (plan.TargetIndoors || plan.TargetCovered))
+        {
+            float ex = x, ey = y, ez = z;
+            std::string why;
+            if (!sBotTravelMgr->CutBackToOpenSky(bot, from, x, y, z, ex, ey, ez, why))
+            {
+                handler->SendSysMessage(Trinity::StringFormat("flyplan open_sky: none ({}): {}", plan.TargetIndoors ? "indoors" : "covered", why));
+                return true;
+            }
+            BotTravelMgr::FlightPlan const cut = sBotTravelMgr->PlanFlightLine(bot, ex, ey, ez, /*covered*/ true, &from);
+            std::string cutPts;
+            for (G3D::Vector3 const& p : cut.Path)
+                cutPts += Trinity::StringFormat("{}({:.1f},{:.1f},{:.1f})", cutPts.empty() ? "" : " ", p.x, p.y, p.z);
+            handler->SendSysMessage(Trinity::StringFormat("flyplan open_sky ({}): end=({:.1f},{:.1f},{:.1f}) {:.1f} yd from the target; cut={}; "
+                "ok={} shape={} length={:.1f} detail={} refusal={} path={}", plan.TargetIndoors ? "indoors" : "covered", ex, ey, ez,
+                std::sqrt((ex - x) * (ex - x) + (ey - y) * (ey - y) + (ez - z) * (ez - z)), why, cut.Ok ? 1 : 0, cut.Shape, cut.Length,
+                cut.ShapeDetail.empty() ? "-" : cut.ShapeDetail, cut.Refusal.empty() ? "-" : cut.Refusal, cutPts.empty() ? "-" : cutPts));
+        }
         return true;
     }
 

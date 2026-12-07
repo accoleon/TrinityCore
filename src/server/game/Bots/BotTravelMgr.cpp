@@ -16,6 +16,7 @@
  */
 
 #include "BotQuestMgr.h"
+#include <array>
 #include "BotTravelMgr.h"
 #include "BotAggroMap.h"
 #include "BotSteer.h"
@@ -957,6 +958,7 @@ BotTravelMgr::FlightPlan BotTravelMgr::PlanFlightLine(Player const* bot, float x
     if (cov.Ok)
         return cov;
     plan.Refusal = fmt::format("{}; {}", plan.Refusal, cov.Refusal);
+    plan.TargetCovered = targetCovered;
     return plan;
 }
 
@@ -1269,45 +1271,61 @@ BotTravelMgr::FlightPlan BotTravelMgr::PlanCoveredFlight(Map* map, PhaseShift co
     return plan;
 }
 
-bool BotTravelMgr::CutBackToOpenSky(Player* bot, float x, float y, float z, float& ex, float& ey, float& ez, std::string& why) const
+bool BotTravelMgr::CutBackToOpenSky(Player* bot, G3D::Vector3 const& from, float x, float y, float z, float& ex, float& ey, float& ez,
+    std::string& why) const
 {
-    // From the indoor target back along the leg's own approach line (target -> bot, 2D), the first sample
-    // with open sky over it and a navmesh polygon under it: the top-down surface there is the ground (nothing above it
-    // up to OPEN_SKY_YD: no roof, no arch, no overhang), is no building's interior (IndoorColumn), and has a polygon.
+    // A candidate has open sky over it and a navmesh polygon under it: the top-down surface there is the ground (nothing
+    // above it up to OPEN_SKY_YD: no roof, no arch, no overhang, no rib of a skeleton), is no building's interior
+    // (IndoorColumn), and has a polygon. The leg's own approach line (target -> from, 2D) is searched first, up to
+    // CUT_MAX_YD and never past the start; then the other headings around the target, ring by ring out to AROUND_MAX_YD,
+    // the headings nearest the approach first in each ring, so the landing is the nearest qualifying point.
     constexpr float SAMPLE_YD = 2.0f;
     constexpr float CUT_MAX_YD = 40.0f;
+    constexpr float AROUND_MAX_YD = 60.0f;
     constexpr float OPEN_SKY_YD = 40.0f;
+    constexpr uint32 HEADINGS = 16;
     Map* const map = bot->GetMap();
     PhaseShift const& ps = bot->GetPhaseShift();
-    float const dx = bot->GetPositionX() - x, dy = bot->GetPositionY() - y;
+    float const dx = from.x - x, dy = from.y - y;
     float const len = std::hypot(dx, dy);
     if (len < SAMPLE_YD)
     {
         why = "the bot is at the target";
         return false;
     }
-    float const ux = dx / len, uy = dy / len;
+    float const approach = std::atan2(dy, dx);
+    float const approachYd = std::min(CUT_MAX_YD, len);
     dtNavMeshQuery const* query = BotSteer::NavQuery(map, ps, x, y);
     // The open-sky point is where the target is walked from: a navmesh walk from it reaches the target (NORMAL),
     // or runs past PathGenerator's polygon cap toward it. A hill over a cave (the Deadmines' portal cave under the hill at
-    // trigger 78) has open sky and a polygon but no walk down: its corridor ends on the hill. At most WALK_CALLS walks.
+    // trigger 78) has open sky and a polygon but no walk down: its corridor ends on the hill. At most WALK_CALLS walks on the
+    // approach line and AROUND_WALK_CALLS on the other headings, at most HEADING_WALK_CALLS failed ones per heading (a
+    // heading that leads onto a hill or a ledge with no walk down fails again further out).
     constexpr uint32 WALK_CALLS = 8;
-    uint32 roofed = 0, indoor = 0, nopoly = 0, raised = 0, nowalk = 0, walkCalls = 0;
-    for (float d = SAMPLE_YD; d <= std::min(CUT_MAX_YD, len); d += SAMPLE_YD)
+    constexpr uint32 AROUND_WALK_CALLS = 16;
+    constexpr uint32 HEADING_WALK_CALLS = 2;
+    uint32 roofed = 0, indoor = 0, nopoly = 0, raised = 0, nowalk = 0, walkCalls = 0, aroundWalkCalls = 0;
+    std::array<uint32, HEADINGS> headingFails = {};
+    auto tally = [&]()
     {
-        float const px = x + ux * d, py = y + uy * d;
-        float const top = map->GetHeight(ps, px, py, MAX_HEIGHT, true, MAX_FALL_DISTANCE);
+        return fmt::format("indoor {}, roofed {}, no poly {}, raised {}, no walk {}, walks {}", indoor, roofed, nopoly, raised, nowalk,
+            walkCalls + aroundWalkCalls);
+    };
+    // Whether (px, py) qualifies; \a top receives its ground. \a k: the heading's index (0 the approach line).
+    auto qualifies = [&](float px, float py, uint32 k, float& top) -> bool
+    {
+        top = map->GetHeight(ps, px, py, MAX_HEIGHT, true, MAX_FALL_DISTANCE);
         if (!(top > INVALID_HEIGHT))
-            continue;
+            return false;
         if (BotSteer::IndoorColumn(map, ps, px, py, top))
         {
             ++indoor;
-            continue;
+            return false;
         }
         if (!map->isInLineOfSight(ps, px, py, top + 0.5f, px, py, top + OPEN_SKY_YD, LINEOFSIGHT_ALL_CHECKS, VMAP::ModelIgnoreFlags::Nothing))
         {
             ++roofed;
-            continue;
+            return false;
         }
         // The top surface is a roof, not the ground, when a floor at the target's own level lies more than
         // RAISED_YD under it (the Defias Hideout's doorway: 2 yd back the top was the roof at z 54.6 over the 43.2 floor,
@@ -1317,40 +1335,75 @@ bool BotTravelMgr::CutBackToOpenSky(Player* bot, float x, float y, float z, floa
         if (under > INVALID_HEIGHT && top - under > RAISED_YD)
         {
             ++raised;
-            continue;
+            return false;
         }
         BotSteer::PolyHit const poly = BotSteer::NearestPoly(query, px, py, top, { 1.5f }, 2.0f);
         if (!poly.Found || std::fabs(poly.Z - top) > 2.0f)
         {
             ++nopoly;   // the top of an arch or a wall: no walk from it
-            continue;
+            return false;
         }
-        if (walkCalls >= WALK_CALLS)
+        uint32& calls = k ? aroundWalkCalls : walkCalls;
+        if (calls >= (k ? AROUND_WALK_CALLS : WALK_CALLS) || headingFails[k] >= HEADING_WALK_CALLS)
         {
             ++nowalk;
-            continue;
+            return false;
         }
-        ++walkCalls;
+        ++calls;
+        PathGenerator walk(bot);
+        walk.CalculatePath(px, py, top, x, y, z, false);
+        uint32 const type = uint32(walk.GetPathType());
+        bool const capped = type == PATHFIND_INCOMPLETE && walk.GetPolyLength() >= MAX_PATH_LENGTH;
+        if (type != PATHFIND_NORMAL && !capped)
         {
-            PathGenerator walk(bot);
-            walk.CalculatePath(px, py, top, x, y, z, false);
-            uint32 const type = uint32(walk.GetPathType());
-            bool const capped = type == PATHFIND_INCOMPLETE && walk.GetPolyLength() >= MAX_PATH_LENGTH;
-            if (type != PATHFIND_NORMAL && !capped)
-            {
-                ++nowalk;
-                continue;
-            }
+            ++nowalk;
+            ++headingFails[k];
+            return false;
         }
+        return true;
+    };
+    for (float d = SAMPLE_YD; d <= approachYd; d += SAMPLE_YD)
+    {
+        float top = 0.0f;
+        float const px = x + std::cos(approach) * d, py = y + std::sin(approach) * d;
+        if (!qualifies(px, py, 0, top))
+            continue;
         ex = px;
         ey = py;
         ez = top;
-        why = fmt::format("{:.0f} yd back from ({:.1f}, {:.1f}, {:.1f}) on the approach line (indoor {}, roofed {}, no poly {}, raised {}, no walk {})",
-            d, x, y, z, indoor, roofed, nopoly, raised, nowalk);
+        why = fmt::format("{:.0f} yd back from ({:.1f}, {:.1f}, {:.1f}) on the approach line ({})", d, x, y, z, tally());
         return true;
     }
-    why = fmt::format("no open-sky navmesh point within {:.0f} yd on the approach line (indoor {}, roofed {}, no poly {}, raised {}, no walk {})",
-        CUT_MAX_YD, indoor, roofed, nopoly, raised, nowalk);
+    // The heading order: the approach line's neighbours first (+-1 step, +-2, ...), the opposite heading last; the
+    // approach line itself (index 0) only past the part searched above.
+    constexpr float STEP = 2.0f * float(M_PI) / float(HEADINGS);
+    std::array<std::pair<uint32, float>, HEADINGS> order;
+    order[0] = { 0, 0.0f };
+    for (uint32 k = 1, n = 1; k < HEADINGS / 2; ++k)
+    {
+        order[n++] = { 2 * k - 1, STEP * float(k) };
+        order[n++] = { 2 * k, -STEP * float(k) };
+    }
+    order[HEADINGS - 1] = { HEADINGS - 1, float(M_PI) };
+    for (float d = SAMPLE_YD; d <= AROUND_MAX_YD; d += SAMPLE_YD)
+        for (auto const& [k, off] : order)
+        {
+            if (k == 0 && d <= approachYd)
+                continue;
+            float const h = approach + off;
+            float top = 0.0f;
+            float const px = x + std::cos(h) * d, py = y + std::sin(h) * d;
+            if (!qualifies(px, py, k, top))
+                continue;
+            ex = px;
+            ey = py;
+            ez = top;
+            why = fmt::format("{:.0f} yd out from ({:.1f}, {:.1f}, {:.1f}) at {:+.0f} deg off the approach line ({})", d, x, y, z,
+                off * 180.0f / float(M_PI), tally());
+            return true;
+        }
+    why = fmt::format("no open-sky navmesh point within {:.0f} yd on the approach line nor {:.0f} yd around the target ({})",
+        approachYd, AROUND_MAX_YD, tally());
     return false;
 }
 
@@ -1594,16 +1647,18 @@ bool BotTravelMgr::TryFlyTo(Player* bot, float x, float y, float z, char const* 
     // non-flying capability here was refused above, with its id.
     // A target or a start under a roof is flown in or out level between its pillars (the covered shape).
     FlightPlan plan = PlanFlightLine(bot, x, y, z, /*covered*/ true);
-    // A target inside a building (or on top of one) is walked into from outside, the way a client lands at
-    // the door: the leg is cut back along its own approach line to the last point with open sky and a navmesh polygon
-    // (CutBackToOpenSky), when that is still a flight's distance away; none: refused, and the bot rides.
+    // A target inside a building (or on top of one), or under a roof no covered shape flies in under, is walked into
+    // from outside, the way a client lands at the door: the leg ends at the nearest point with open sky, a navmesh polygon
+    // and a walk to the target (CutBackToOpenSky), when that is still a flight's distance away; none: refused, and the bot
+    // rides.
     float endX = x, endY = y, endZ = z;
     bool entrance = false;
     std::string entranceWhy;
-    if (!plan.Ok && plan.TargetIndoors)
+    if (!plan.Ok && (plan.TargetIndoors || plan.TargetCovered))
     {
         std::string why;
-        if (!CutBackToOpenSky(bot, x, y, z, endX, endY, endZ, why))
+        G3D::Vector3 const here(bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ());
+        if (!CutBackToOpenSky(bot, here, x, y, z, endX, endY, endZ, why))
             return refuse(fmt::format("{}; {}", plan.Refusal, why).c_str());
         float const cutYd = Distance3D(bot, endX, endY, endZ);
         if (cutYd < minDist && !walkBlocked && !(hostiles = walkLineHostiles(endX, endY, endZ, hostilesWho)))
