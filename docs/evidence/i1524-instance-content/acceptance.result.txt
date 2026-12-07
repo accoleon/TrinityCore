@@ -1,0 +1,7 @@
+PASS  1  db  0 == 0  SELECT COUNT(*) FROM bot_stopped WHERE guid = 93
+PASS  2  db  1 >= 1  SELECT COUNT(*) FROM bot_problematic_quests WHERE quest_id =
+PASS  3  db  1 == 1  SELECT COUNT(*) FROM character_bot_route WHERE guid = 93 AND
+PASS  4  db  0 == 0  SELECT COUNT(*) FROM character_queststatus WHERE guid = 93 A
+PASS  5  log  0 == 0  no_route
+PASS  6  log  0 == 0  Nokhpalc.*no_route
+check: 6 passed, 0 failed
