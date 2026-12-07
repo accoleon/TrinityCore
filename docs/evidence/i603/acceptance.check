@@ -1,0 +1,7 @@
+# item 603 acceptance (run after `saveall`); the hand-off events are in logs/worldserver/bots-events.sqlite
+db "SELECT COUNT(*) FROM character_bot_goal g JOIN characters c ON c.guid = g.guid WHERE g.goal = 2 AND c.level = 90" == 25
+db "SELECT COUNT(*) FROM character_bot_goal g JOIN characters c ON c.guid = g.guid WHERE c.name = 'Phillip' AND c.level = 89 AND g.goal = 5" == 1
+db "SELECT COUNT(*) FROM characters WHERE level = 90 AND map = 3004 AND online = 1" == 25
+db "SELECT COUNT(*) FROM characters WHERE name = 'Phillip' AND map <> 3004" == 1
+log Server.log "The Venomous Abyss: Nek'zali the Soulcoiler \(259927\) spawned" >= 1
+log Server.log "The Venomous Abyss: encounter 0 \(DungeonEncounter 3470\) NOT_STARTED -> IN_PROGRESS" >= 1

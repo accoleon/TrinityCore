@@ -1,0 +1,54 @@
+what|n|bots|min_level|max_level
+handoffs|25|25|90|90
+id|utc|name|level|payload
+115582|20:43:11|Jayson|90|{"kind":"raiding","via":"max_level_kind","level":90,"dungeon":"3316"}
+115968|20:43:11|Kozal|90|{"kind":"raiding","via":"max_level_kind","level":90,"dungeon":"3316"}
+115979|20:43:11|Hrwarr|90|{"kind":"raiding","via":"max_level_kind","level":90,"dungeon":"3316"}
+116366|20:43:12|Dabim|90|{"kind":"raiding","via":"max_level_kind","level":90,"dungeon":"3316"}
+116753|20:43:12|Fanley|90|{"kind":"raiding","via":"max_level_kind","level":90,"dungeon":"3316"}
+116770|20:43:12|Anders|90|{"kind":"raiding","via":"max_level_kind","level":90,"dungeon":"3316"}
+116781|20:43:12|Zenet|90|{"kind":"raiding","via":"max_level_kind","level":90,"dungeon":"3316"}
+116792|20:43:12|Halsey|90|{"kind":"raiding","via":"max_level_kind","level":90,"dungeon":"3316"}
+117179|20:43:13|Wgmage|90|{"kind":"raiding","via":"max_level_kind","level":90,"dungeon":"3316"}
+117190|20:43:13|Arius|90|{"kind":"raiding","via":"max_level_kind","level":90,"dungeon":"3316"}
+117577|20:43:14|Yves|90|{"kind":"raiding","via":"max_level_kind","level":90,"dungeon":"3316"}
+117588|20:43:14|Isaac|90|{"kind":"raiding","via":"max_level_kind","level":90,"dungeon":"3316"}
+117981|20:43:14|Agdem|90|{"kind":"raiding","via":"max_level_kind","level":90,"dungeon":"3316"}
+117992|20:43:14|Ethon|90|{"kind":"raiding","via":"max_level_kind","level":90,"dungeon":"3316"}
+118058|20:43:17|Joel|90|{"kind":"raiding","via":"max_level_kind","level":90,"dungeon":"3316"}
+118088|20:43:17|Kevyn|90|{"kind":"raiding","via":"max_level_kind","level":90,"dungeon":"3316"}
+118475|20:43:17|Argyll|90|{"kind":"raiding","via":"max_level_kind","level":90,"dungeon":"3316"}
+118486|20:43:17|Wgwarr|90|{"kind":"raiding","via":"max_level_kind","level":90,"dungeon":"3316"}
+118873|20:43:18|Wghunt|90|{"kind":"raiding","via":"max_level_kind","level":90,"dungeon":"3316"}
+118890|20:43:18|Gunnar|90|{"kind":"raiding","via":"max_level_kind","level":90,"dungeon":"3316"}
+119277|20:43:18|Daniel|90|{"kind":"raiding","via":"max_level_kind","level":90,"dungeon":"3316"}
+119664|20:43:19|Maddox|90|{"kind":"raiding","via":"max_level_kind","level":90,"dungeon":"3316"}
+120197|20:43:19|Sarsam|90|{"kind":"raiding","via":"max_level_kind","level":90,"dungeon":"3316"}
+120604|20:43:20|Hrdruid|90|{"kind":"raiding","via":"max_level_kind","level":90,"dungeon":"3316"}
+120817|20:43:23|Wgdruid|90|{"kind":"raiding","via":"max_level_kind","level":90,"dungeon":"3316"}
+what|id|utc|event|level|payload
+control|115419|20:43:10|selection.goal_applied||{"result":"applied","goal":"questing"}
+control|117994|20:43:14|selection.history|89|{"finished":["Leveling Guides\\Starter Guides\\Human Starter","Leveling Guides\\Classic (1-70)\\Eastern Kingdoms\\Elwynn Forest (1-70)","Leveling Guides\\Starter Guides\\Death Knight Starter","Leveling Guides\\Starter Gu
+control|117995|20:43:14|selection.refused|89|{"guide":"","reason":"no_guide_for_race_class","level":89,"skipped_unreachable":0,"race":1,"class":4}
+control|117997|20:43:14|selection.refused|89|{"guide":"Leveling Guides\\Midnight (80-90)\\Full Zones (Story + Side Quests)\\Voidstorm (Full Zone)","reason":"condition_valid_false","detail":"alt 0: quest_completed 86522; alt 1: achievement 42045"}
+control|118000|20:43:14|selection.selected|89|{"guide":"Leveling Guides\\Midnight (80-90)\\Full Zones (Story + Side Quests)\\The Coiled Isle/Ula'tek Campaign","steps":831,"via":"level_match","level":89,"map":0,"content_min":80,"band_min":80,"band_max":90,"skipped_co
+control|118001|20:43:14|selection.refused|89|{"guide":"Leveling Guides\\Midnight (80-90)\\Full Zones (Story + Side Quests)\\Midnight Intro & Campaign (Full Zone)","reason":"router_unreachable","level":89,"count":1,"from_map":0,"from_zone":15969}
+control|118002|20:43:14|selection.selected|89|{"guide":"Leveling Guides\\Midnight (80-90)\\Full Zones (Story + Side Quests)\\The Coiled Isle/Ula'tek Campaign","steps":831}
+what|role|bots|lfg_dungeon|difficulty|by_queue
+queued_roles|Dps|18|3316|17|self_queue
+queued_roles|Healer|5|3316|17|self_queue
+queued_roles|Tank|2|3316|17|self_queue
+what|result|bots|lfg_dungeon|map|difficulty|group_size
+proposal|accepted|25|3316|3004|17|25
+proposal|sent|25|3316|3004|17|25
+what|bots|map|difficulty|grp|instance_id|first_utc
+entered|25|3004|17|Party-0-000000000001|1|20:43:29
+what|id|utc|name|event|payload
+run|121375|20:43:29|Hrwarr|step.anchored|{"guide":"Dungeon Guides\\Midnight Raids\\Venomous Abyss","step":0,"action":"kill","quest_id":0,"npc_id":259927,"npc_name":"Nek'zali the Soulcoiler","group":"Party-0-000000000001","instance_id":1,"guide_x":52.36949920654297,"guide_y":-213.16900634765625,"spawn_id":99401740,"x":205.82400512695312,"y":-0.18237900733947754,"z":521.
+run|121377|20:43:29|Hrwarr|step.open|{"guide":"Dungeon Guides\\Midnight Raids\\Venomous Abyss","step":0,"action":"kill","quest_id":0,"npc_id":259927,"npc_name":"Nek'zali the Soulcoiler","group":"Party-0-000000000001","instance_id":1,"objective":"Nek'zali the Soulcoiler","step_map":3004,"step_x":205.82400512695312,"step_y":-0.18237900733947754,"floor":0,"distance":2
+run|121741|20:43:42|Hrwarr|pull.pull|{"group":"Party-0-000000000001","instance_id":1,"result":"pulling","picker":"walk_clear","entry":261492,"name":"Gorefang the Reaver","pack":1,"linked":1,"linked_puller_pool":1,"pull_n":1,"target_x":409.4020080566406,"target_y":-0.41016900539398193,"target_yd":23.920764923095703,"tank_hp_pct":100,"gather_worst_yd":8.2275533676147
+run|125726|20:44:14|Hrwarr|pull.pull|{"group":"Party-0-000000000001","instance_id":1,"result":"pulling","picker":"walk_clear","entry":261477,"name":"Venomfang Juggernaut","pack":2,"linked":2,"linked_puller_pool":1,"pull_n":2,"target_x":391.093994140625,"target_y":-68.60099792480469,"target_yd":24.637765884399414,"tank_hp_pct":100,"gather_worst_yd":10.79590225219726
+run|129324|20:44:37|Hrwarr|pull.pull|{"group":"Party-0-000000000001","instance_id":1,"result":"pulling","picker":"walk_clear","entry":261477,"name":"Venomfang Juggernaut","pack":3,"linked":3,"linked_puller_pool":1,"pull_n":3,"target_x":364.09100341796875,"target_y":-5.556849956512451,"target_yd":24.626256942749023,"tank_hp_pct":100,"gather_worst_yd":9.4113645553588
+run|133741|20:44:59|Hrwarr|pull.pull|{"group":"Party-0-000000000001","instance_id":1,"result":"pulling","picker":"engaged","entry":261488,"name":"Writhing Behemoth","pack":1,"linked":1,"linked_puller_pool":1,"pull_n":4,"target_x":353.1847839355469,"target_y":15.385194778442383,"target_yd":27.173377990722656,"tank_hp_pct":99.86174011230469,"gather_worst_yd":22.92270
+run|136826|20:45:33|Hrwarr|pull.pull|{"group":"Party-0-000000000001","instance_id":1,"result":"pulling","picker":"walk_clear","entry":261490,"name":"Venomfang Seer","pack":4,"linked":4,"linked_puller_pool":1,"pull_n":5,"target_x":298.6310119628906,"target_y":-1.5434099435806274,"target_yd":26.605121612548828,"tank_hp_pct":100,"gather_worst_yd":9.660799026489258,"ga
+run|142065|20:46:04|Hrwarr|pull.pull|{"group":"Party-0-000000000001","instance_id":1,"result":"pulling","picker":"walk_clear","entry":259927,"name":"Nek'zali the Soulcoiler","pack":1,"linked":1,"linked_puller_pool":1,"pull_n":6,"target_x":205.82400512695312,"target_y":-0.18237900733947754,"target_yd":22.223236083984375,"tank_hp_pct":100,"gather_worst_yd":8.00931549
