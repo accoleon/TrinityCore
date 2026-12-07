@@ -3323,10 +3323,15 @@ void BotQuestMgr::DoUse(Player* bot, State& state, BotGuideStep const& step)
     if (questId && guideItemId && GatherOwnedSummonsWithItem(bot, state, questId, guideItemId))
         return;
 
-    // The item landed on a creature whose gossip hello credits the row's objective: that hello is the credit.
+    // The item landed on a creature whose gossip hello credits the row's objective: that hello is the credit, on the
+    // creature the item reached wherever it stands around the row's point.
     if (questId && guideItemId && state.ItemUseHelloStep == state.Step && state.ItemUseHelloKey == state.EvStepOpenMs
-        && step.QuestId == questId && CreditGossipHelloProxyObjective(bot, state, step))
-        return;
+        && step.QuestId == questId)
+    {
+        constexpr float ITEM_AREA_RADIUS = 120.0f;
+        if (CreditGossipHelloProxyObjective(bot, state, step, {}, ITEM_AREA_RADIUS))
+            return;
+    }
 
     // The row names the creature the item works on (compiled from its spell's conditions).
     if (questId && guideItemId && step.NpcId && UseItemOnStepCreature(bot, state, step, questId, guideItemId))
