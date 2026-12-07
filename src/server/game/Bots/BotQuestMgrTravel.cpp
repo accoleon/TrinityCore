@@ -3821,7 +3821,9 @@ bool BotQuestMgr::ResolveTravelTarget(Player* bot, State& state, BotGuideStep co
     {
         BotStarterChoice choice;
         std::string skipped;
-        if (AvoidThreatenedStarter(bot, acceptQuest, step.NpcId, choice, skipped))
+        // The giver DoAccept drives: the row's npc, else the last interaction (the greeting `talk` row's npc).
+        uint32 const giver = step.NpcId ? step.NpcId : step.Action == BotGuideAction::Accept ? state.LastInteractNpcId : 0;
+        if (AvoidThreatenedStarter(bot, acceptQuest, giver, choice, skipped))
         {
             x = choice.Spawn.X;
             y = choice.Spawn.Y;
