@@ -1358,6 +1358,11 @@ private:
         /// only its beginning belongs in the log at INFO.
         uint32 InstanceHoldLogMs = 0;
 
+        // Finder hold: when `HoldsRouteForFinder` froze the route (the Dungeon Finder owns the bot while it is on
+        // a map the instance hold does not cover), 0 = not held; and its log throttle.
+        uint32 FinderHoldMs = 0;
+        uint32 FinderHoldLogMs = 0;
+
         // Assist hold: when `HoldRoute` was taken, 0 = not held.
         uint32 AssistHoldMs = 0;
 
@@ -1706,6 +1711,14 @@ private:
     /// throttle key, so it may carry a value that changes every retry (e.g. the
     /// remaining travel distance). Purely diagnostic; never changes behaviour.
     /// Closes the open rest window (logs the INFO line) once the gate stopped holding.
+    /// Holds the route while the Dungeon Finder owns the bot on a map the instance hold does not cover (queued,
+    /// proposal, a pending seat or spec restore): no step runs and no clock charges. Logs both edges.
+    bool HoldsRouteForFinder(Player* bot, State& state, uint32 now);
+    /// Ends a running finder hold and moves the step's clocks forward by its length.
+    void ReleaseFinderHold(Player* bot, State& state, uint32 now, char const* why);
+    /// Moves every wall-clock stamp a give-up path compares against `now` forward by `held`, so the held
+    /// time is charged to no clock of the step.
+    static void ShiftStepClocks(State& state, uint32 held);
     void CheckRestEnd(Player* bot, State& state, uint32 now);
     /// Compares every objective of every quest on the bot's log with the count last seen (State::ObjSeen)
     /// and writes a Guide.quest.objective event per change, then Guide.quest.objectives_done once for a quest seen not
