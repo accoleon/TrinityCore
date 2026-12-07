@@ -6869,6 +6869,10 @@ void BotQuestMgr::BuildTargetHints(Player* bot, State& state, BotGuideStep const
         && (step->InVehicle || step->Action == BotGuideAction::Click || step->Action == BotGuideAction::Use
             || step->Action == BotGuideAction::Cast);
     hints.Order = step ? step->Order : 0;
+    // An objective row's kill hunt ends with its quest's objective: the creatures it handed the layer are not fought on.
+    if (step && step->Action == BotGuideAction::Objective && state.ObjectiveKillStep == state.Step
+        && state.ObjectiveKillRoute == state.Route && step->QuestId && bot->GetQuestStatus(step->QuestId) != QUEST_STATUS_INCOMPLETE)
+        hints.Entries.clear();
     if (step && !hints.QuestId)
         hints.QuestId = ResolveStepQuest(state, *step);
 
