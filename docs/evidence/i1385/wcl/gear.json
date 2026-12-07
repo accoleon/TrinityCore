@@ -1,0 +1,8526 @@
+{
+ "source": "report playerDetails(fightIDs, includeCombatantInfo: true) of raid finder kills; player item level = WCL maxItemLevel (average equipped); per-role and per-spec rows deduplicated per character (latest kill)",
+ "item_level": {
+  "3470": {
+   "name": "Nek'zali the Soulcoiler",
+   "kills": 155,
+   "characters": 3778,
+   "raid_average_ilvl": {
+    "median": 309.4,
+    "p25": 300.1,
+    "p75": 317.1,
+    "n": 155
+   },
+   "player_ilvl": {
+    "median": 316.0,
+    "p25": 291.0,
+    "p75": 327.0,
+    "n": 3778
+   },
+   "per_role": {
+    "tanks": {
+     "median": 325,
+     "p25": 304.5,
+     "p75": 328.0,
+     "n": 311
+    },
+    "dps": {
+     "median": 315.0,
+     "p25": 291.0,
+     "p75": 327.0,
+     "n": 2750
+    },
+    "healers": {
+     "median": 315,
+     "p25": 290.0,
+     "p75": 327.0,
+     "n": 717
+    }
+   }
+  },
+  "3421": {
+   "name": "The Twin Fangs",
+   "kills": 40,
+   "characters": 993,
+   "raid_average_ilvl": {
+    "median": 311.7,
+    "p25": 301.1,
+    "p75": 318.1,
+    "n": 40
+   },
+   "player_ilvl": {
+    "median": 317,
+    "p25": 293.0,
+    "p75": 327.0,
+    "n": 993
+   },
+   "per_role": {
+    "dps": {
+     "median": 316,
+     "p25": 291.0,
+     "p75": 327.0,
+     "n": 719
+    },
+    "tanks": {
+     "median": 321.5,
+     "p25": 299.0,
+     "p75": 327.0,
+     "n": 82
+    },
+    "healers": {
+     "median": 321.0,
+     "p25": 293.8,
+     "p75": 327.0,
+     "n": 192
+    }
+   }
+  }
+ },
+ "gear_band": {
+  "encounters": [
+   3470,
+   3421
+  ],
+  "pooling": "characters of both encounters, one row per character (the Nek'zali kill when both)",
+  "player_median_ilvl": 316.0,
+  "band": "+-3",
+  "players_in_band_with_gear": 361
+ },
+ "specs": {
+  "DeathKnight-Blood": {
+   "role": "tanks",
+   "n": 5,
+   "ilvl_median": 314,
+   "slots": {
+    "head": {
+     "item": 271474,
+     "ilvl": 321,
+     "bonus_ids": [
+      40,
+      12846,
+      13334,
+      13692,
+      13696,
+      13698
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "5/5",
+     "bonus_share": "1/5"
+    },
+    "neck": {
+     "item": 251173,
+     "ilvl": 308,
+     "bonus_ids": [
+      6652,
+      12699,
+      12838,
+      13440,
+      13668
+     ],
+     "ilvl_most_common_any_bonus": 308,
+     "share": "3/5",
+     "bonus_share": "1/3"
+    },
+    "shoulder": {
+     "item": 271472,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13334,
+      13694,
+      13697
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "5/5",
+     "bonus_share": "1/5"
+    },
+    "chest": {
+     "item": 271477,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13440,
+      13690,
+      13698
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "4/5",
+     "bonus_share": "2/4"
+    },
+    "waist": {
+     "item": 268259,
+     "ilvl": 302,
+     "bonus_ids": [
+      6652,
+      12836,
+      13333,
+      13662,
+      13696
+     ],
+     "ilvl_most_common_any_bonus": 302,
+     "share": "2/5",
+     "bonus_share": "1/2"
+    },
+    "legs": {
+     "item": 271473,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13334,
+      13693,
+      13698
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "5/5",
+     "bonus_share": "1/5"
+    },
+    "feet": {
+     "item": 272256,
+     "ilvl": 305,
+     "bonus_ids": [
+      6652,
+      12841,
+      13662
+     ],
+     "ilvl_most_common_any_bonus": 305,
+     "share": "3/5",
+     "bonus_share": "1/3"
+    },
+    "wrist": {
+     "item": 268239,
+     "ilvl": 318,
+     "bonus_ids": [
+      6652,
+      12849,
+      13334,
+      13662,
+      13696
+     ],
+     "ilvl_most_common_any_bonus": 318,
+     "share": "2/5",
+     "bonus_share": "1/2"
+    },
+    "hands": {
+     "item": 271475,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13691,
+      13697
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "3/5",
+     "bonus_share": "1/3"
+    },
+    "finger1": {
+     "item": 251136,
+     "ilvl": 308,
+     "bonus_ids": [
+      6652,
+      12699,
+      12838,
+      13440,
+      13668
+     ],
+     "ilvl_most_common_any_bonus": 308,
+     "share": "1/5",
+     "bonus_share": "1/1"
+    },
+    "finger2": {
+     "item": 272147,
+     "ilvl": 305,
+     "bonus_ids": [
+      6652,
+      12841,
+      13668
+     ],
+     "ilvl_most_common_any_bonus": 305,
+     "share": "2/5",
+     "bonus_share": "1/2"
+    },
+    "trinket1": {
+     "item": 250229,
+     "ilvl": 318,
+     "bonus_ids": [
+      6652,
+      12699,
+      12849,
+      13440
+     ],
+     "ilvl_most_common_any_bonus": 318,
+     "share": "1/5",
+     "bonus_share": "1/1"
+    },
+    "trinket2": {
+     "item": 270163,
+     "ilvl": 321,
+     "bonus_ids": [
+      41,
+      12846,
+      13334
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "1/5",
+     "bonus_share": "1/1"
+    },
+    "back": {
+     "item": 193763,
+     "ilvl": 308,
+     "bonus_ids": [
+      6652,
+      12699,
+      12838,
+      13440,
+      13662
+     ],
+     "ilvl_most_common_any_bonus": 308,
+     "share": "1/5",
+     "bonus_share": "1/1"
+    },
+    "main_hand": {
+     "item": 272274,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "2/5",
+     "bonus_share": "2/2"
+    }
+   }
+  },
+  "DeathKnight-Frost": {
+   "role": "dps",
+   "n": 12,
+   "ilvl_median": 316.5,
+   "slots": {
+    "head": {
+     "item": 271474,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13692,
+      13696,
+      13698
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "10/12",
+     "bonus_share": "2/10"
+    },
+    "neck": {
+     "item": 268265,
+     "ilvl": 328,
+     "bonus_ids": [
+      6652,
+      12852,
+      13334,
+      13668,
+      13987
+     ],
+     "ilvl_most_common_any_bonus": 328,
+     "share": "5/12",
+     "bonus_share": "1/5"
+    },
+    "shoulder": {
+     "item": 271472,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13694,
+      13697
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "11/12",
+     "bonus_share": "4/11"
+    },
+    "chest": {
+     "item": 271477,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13440,
+      13690,
+      13698
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "11/12",
+     "bonus_share": "3/11"
+    },
+    "waist": {
+     "item": 272261,
+     "ilvl": 315,
+     "bonus_ids": [
+      6652,
+      12844,
+      13662,
+      13696
+     ],
+     "ilvl_most_common_any_bonus": 315,
+     "share": "4/12",
+     "bonus_share": "2/4"
+    },
+    "legs": {
+     "item": 271473,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13693,
+      13698
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "9/12",
+     "bonus_share": "2/9"
+    },
+    "feet": {
+     "item": 272256,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13662
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "5/12",
+     "bonus_share": "2/5"
+    },
+    "wrist": {
+     "item": 237834,
+     "ilvl": 331,
+     "bonus_ids": [
+      8791,
+      8960,
+      12214,
+      12384,
+      12497,
+      13667,
+      13696,
+      13751,
+      13836,
+      14001
+     ],
+     "ilvl_most_common_any_bonus": 331,
+     "share": "7/12",
+     "bonus_share": "3/7"
+    },
+    "hands": {
+     "item": 271475,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13691,
+      13697
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "10/12",
+     "bonus_share": "3/10"
+    },
+    "finger1": {
+     "item": 251513,
+     "ilvl": 318,
+     "bonus_ids": [
+      8960,
+      12214,
+      12497,
+      13667,
+      13751,
+      13835,
+      14001
+     ],
+     "ilvl_most_common_any_bonus": 318,
+     "share": "3/12",
+     "bonus_share": "2/3"
+    },
+    "finger2": {
+     "item": 272149,
+     "ilvl": 311,
+     "bonus_ids": [
+      6652,
+      12843,
+      13668
+     ],
+     "ilvl_most_common_any_bonus": 311,
+     "share": "4/12",
+     "bonus_share": "1/4"
+    },
+    "trinket1": {
+     "item": 274493,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "2/12",
+     "bonus_share": "1/2"
+    },
+    "trinket2": {
+     "item": 273796,
+     "ilvl": 311,
+     "bonus_ids": [
+      6652,
+      12699,
+      12843,
+      13440
+     ],
+     "ilvl_most_common_any_bonus": 311,
+     "share": "3/12",
+     "bonus_share": "1/3"
+    },
+    "back": {
+     "item": 272225,
+     "ilvl": 308,
+     "bonus_ids": [
+      6652,
+      12842,
+      13662
+     ],
+     "ilvl_most_common_any_bonus": 308,
+     "share": "5/12",
+     "bonus_share": "2/5"
+    },
+    "main_hand": {
+     "item": 237839,
+     "ilvl": 331,
+     "bonus_ids": [
+      8791,
+      8960,
+      12214,
+      12497,
+      12693,
+      13667,
+      13751,
+      13836,
+      14001
+     ],
+     "ilvl_most_common_any_bonus": 331,
+     "share": "3/12",
+     "bonus_share": "2/3"
+    },
+    "off_hand": {
+     "item": 272283,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "2/12",
+     "bonus_share": "2/2"
+    }
+   }
+  },
+  "DeathKnight-Unholy": {
+   "role": "dps",
+   "n": 13,
+   "ilvl_median": 317,
+   "slots": {
+    "head": {
+     "item": 271474,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13692,
+      13696,
+      13698
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "11/13",
+     "bonus_share": "5/11"
+    },
+    "neck": {
+     "item": 268265,
+     "ilvl": 324,
+     "bonus_ids": [
+      6652,
+      12851,
+      13334,
+      13668,
+      13987
+     ],
+     "ilvl_most_common_any_bonus": 324,
+     "share": "4/13",
+     "bonus_share": "1/4"
+    },
+    "shoulder": {
+     "item": 271472,
+     "ilvl": 321,
+     "bonus_ids": [
+      12846,
+      13694,
+      13697
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "9/13",
+     "bonus_share": "2/9"
+    },
+    "chest": {
+     "item": 271477,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13690,
+      13698
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "12/13",
+     "bonus_share": "4/12"
+    },
+    "waist": {
+     "item": 272261,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13662,
+      13696
+     ],
+     "ilvl_most_common_any_bonus": 308,
+     "share": "6/13",
+     "bonus_share": "2/6"
+    },
+    "legs": {
+     "item": 271473,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13693,
+      13698
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "12/13",
+     "bonus_share": "1/12"
+    },
+    "feet": {
+     "item": 272256,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13662
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "7/13",
+     "bonus_share": "3/7"
+    },
+    "wrist": {
+     "item": 272262,
+     "ilvl": 308,
+     "bonus_ids": [
+      6652,
+      12842,
+      13662,
+      13696
+     ],
+     "ilvl_most_common_any_bonus": 308,
+     "share": "8/13",
+     "bonus_share": "2/8"
+    },
+    "hands": {
+     "item": 271475,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13691,
+      13697
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "12/13",
+     "bonus_share": "6/12"
+    },
+    "finger1": {
+     "item": 272150,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13668
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "4/13",
+     "bonus_share": "2/4"
+    },
+    "finger2": {
+     "item": 272150,
+     "ilvl": 305,
+     "bonus_ids": [
+      6652,
+      12841,
+      13668
+     ],
+     "ilvl_most_common_any_bonus": 305,
+     "share": "2/13",
+     "bonus_share": "1/2"
+    },
+    "trinket1": {
+     "item": 274493,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "3/13",
+     "bonus_share": "3/3"
+    },
+    "trinket2": {
+     "item": 248583,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13183
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "3/13",
+     "bonus_share": "1/3"
+    },
+    "back": {
+     "item": 272230,
+     "ilvl": 308,
+     "bonus_ids": [
+      6652,
+      12842,
+      13662
+     ],
+     "ilvl_most_common_any_bonus": 308,
+     "share": "4/13",
+     "bonus_share": "1/4"
+    },
+    "main_hand": {
+     "item": 272280,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "4/13",
+     "bonus_share": "3/4"
+    }
+   }
+  },
+  "DemonHunter-Devourer": {
+   "role": "dps",
+   "n": 4,
+   "ilvl_median": 315.5,
+   "slots": {
+    "head": {
+     "item": 271537,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12850,
+      13334,
+      13692,
+      13696,
+      13698,
+      13847
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "4/4",
+     "bonus_share": "1/4"
+    },
+    "neck": {
+     "item": 268265,
+     "ilvl": 324,
+     "bonus_ids": [
+      6652,
+      12851,
+      13334,
+      13668,
+      13987
+     ],
+     "ilvl_most_common_any_bonus": 324,
+     "share": "2/4",
+     "bonus_share": "1/2"
+    },
+    "shoulder": {
+     "item": 271535,
+     "ilvl": 318,
+     "bonus_ids": [
+      6652,
+      12849,
+      13440,
+      13694,
+      13697
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "3/4",
+     "bonus_share": "1/3"
+    },
+    "chest": {
+     "item": 271540,
+     "ilvl": 305,
+     "bonus_ids": [
+      1558,
+      12841,
+      13690,
+      13698
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "4/4",
+     "bonus_share": "1/4"
+    },
+    "waist": {
+     "item": 244573,
+     "ilvl": 305,
+     "bonus_ids": [
+      8793,
+      8960,
+      12214,
+      12384,
+      12497,
+      13696,
+      13751,
+      14001
+     ],
+     "ilvl_most_common_any_bonus": 305,
+     "share": "1/4",
+     "bonus_share": "1/1"
+    },
+    "legs": {
+     "item": 271536,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13334,
+      13693,
+      13698
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "3/4",
+     "bonus_share": "1/3"
+    },
+    "feet": {
+     "item": 272240,
+     "ilvl": 305,
+     "bonus_ids": [
+      6652,
+      12841,
+      13662
+     ],
+     "ilvl_most_common_any_bonus": 305,
+     "share": "2/4",
+     "bonus_share": "1/2"
+    },
+    "wrist": {
+     "item": 268240,
+     "ilvl": 305,
+     "bonus_ids": [
+      6652,
+      12841,
+      13334,
+      13662,
+      13696
+     ],
+     "ilvl_most_common_any_bonus": 305,
+     "share": "2/4",
+     "bonus_share": "1/2"
+    },
+    "hands": {
+     "item": 271538,
+     "ilvl": 321,
+     "bonus_ids": [
+      1574,
+      6652,
+      12846,
+      13334,
+      13691,
+      13697
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "4/4",
+     "bonus_share": "1/4"
+    },
+    "finger1": {
+     "item": 251148,
+     "ilvl": 308,
+     "bonus_ids": [
+      6652,
+      12699,
+      12838,
+      13439,
+      13668
+     ],
+     "ilvl_most_common_any_bonus": 308,
+     "share": "1/4",
+     "bonus_share": "1/1"
+    },
+    "finger2": {
+     "item": 251136,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12699,
+      12846,
+      13440,
+      13668
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "1/4",
+     "bonus_share": "1/1"
+    },
+    "trinket1": {
+     "item": 270164,
+     "ilvl": 334,
+     "bonus_ids": [
+      6652,
+      12854,
+      13334
+     ],
+     "ilvl_most_common_any_bonus": 334,
+     "share": "1/4",
+     "bonus_share": "1/1"
+    },
+    "trinket2": {
+     "item": 250215,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "1/4",
+     "bonus_share": "1/1"
+    },
+    "back": {
+     "item": 279217,
+     "ilvl": 308,
+     "bonus_ids": [
+      6652,
+      12838,
+      13662
+     ],
+     "ilvl_most_common_any_bonus": 308,
+     "share": "1/4",
+     "bonus_share": "1/1"
+    },
+    "main_hand": {
+     "item": 237840,
+     "ilvl": 331,
+     "bonus_ids": [
+      8793,
+      8960,
+      12214,
+      12497,
+      13667,
+      13751,
+      13771,
+      13836,
+      14001
+     ],
+     "ilvl_most_common_any_bonus": 331,
+     "share": "4/4",
+     "bonus_share": "2/4"
+    },
+    "off_hand": {
+     "item": 272277,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "2/4",
+     "bonus_share": "1/2"
+    }
+   }
+  },
+  "DemonHunter-Havoc": {
+   "role": "dps",
+   "n": 12,
+   "ilvl_median": 316.0,
+   "slots": {
+    "head": {
+     "item": 271537,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13692,
+      13696,
+      13698
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "11/12",
+     "bonus_share": "3/11"
+    },
+    "neck": {
+     "item": 272229,
+     "ilvl": 305,
+     "bonus_ids": [
+      6652,
+      12841,
+      13668
+     ],
+     "ilvl_most_common_any_bonus": 305,
+     "share": "4/12",
+     "bonus_share": "2/4"
+    },
+    "shoulder": {
+     "item": 271535,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13694,
+      13697
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "11/12",
+     "bonus_share": "4/11"
+    },
+    "chest": {
+     "item": 271540,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13690,
+      13698
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "12/12",
+     "bonus_share": "7/12"
+    },
+    "waist": {
+     "item": 272245,
+     "ilvl": 311,
+     "bonus_ids": [
+      6652,
+      12843,
+      13662,
+      13696
+     ],
+     "ilvl_most_common_any_bonus": 308,
+     "share": "5/12",
+     "bonus_share": "1/5"
+    },
+    "legs": {
+     "item": 271536,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13693,
+      13698
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "10/12",
+     "bonus_share": "5/10"
+    },
+    "feet": {
+     "item": 272240,
+     "ilvl": 321,
+     "bonus_ids": [
+      41,
+      12846,
+      13662
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "3/12",
+     "bonus_share": "1/3"
+    },
+    "wrist": {
+     "item": 244576,
+     "ilvl": 331,
+     "bonus_ids": [
+      8791,
+      8960,
+      12214,
+      12384,
+      12497,
+      13667,
+      13696,
+      13751,
+      13836,
+      14001
+     ],
+     "ilvl_most_common_any_bonus": 331,
+     "share": "5/12",
+     "bonus_share": "4/5"
+    },
+    "hands": {
+     "item": 271538,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13691,
+      13697
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "9/12",
+     "bonus_share": "3/9"
+    },
+    "finger1": {
+     "item": 272148,
+     "ilvl": 308,
+     "bonus_ids": [
+      6652,
+      12842,
+      13668
+     ],
+     "ilvl_most_common_any_bonus": 308,
+     "share": "2/12",
+     "bonus_share": "1/2"
+    },
+    "finger2": {
+     "item": 272147,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13668
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "3/12",
+     "bonus_share": "2/3"
+    },
+    "trinket1": {
+     "item": 270168,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13333
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "2/12",
+     "bonus_share": "1/2"
+    },
+    "trinket2": {
+     "item": 270173,
+     "ilvl": 308,
+     "bonus_ids": [
+      6652,
+      12838,
+      13333
+     ],
+     "ilvl_most_common_any_bonus": 308,
+     "share": "3/12",
+     "bonus_share": "1/3"
+    },
+    "back": {
+     "item": 271532,
+     "ilvl": 308,
+     "bonus_ids": [
+      1561,
+      6652,
+      12838
+     ],
+     "ilvl_most_common_any_bonus": 308,
+     "share": "3/12",
+     "bonus_share": "1/3"
+    },
+    "main_hand": {
+     "item": 237840,
+     "ilvl": 331,
+     "bonus_ids": [
+      8791,
+      8960,
+      12214,
+      12497,
+      13667,
+      13751,
+      13771,
+      13836,
+      14001
+     ],
+     "ilvl_most_common_any_bonus": 331,
+     "share": "3/12",
+     "bonus_share": "3/3"
+    },
+    "off_hand": {
+     "item": 268201,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13334
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "3/12",
+     "bonus_share": "2/3"
+    }
+   }
+  },
+  "Druid-Balance": {
+   "role": "dps",
+   "n": 9,
+   "ilvl_median": 316,
+   "slots": {
+    "head": {
+     "item": 271528,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13692,
+      13696,
+      13698
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "8/9",
+     "bonus_share": "3/8"
+    },
+    "neck": {
+     "item": 272229,
+     "ilvl": 295,
+     "bonus_ids": [
+      40,
+      12834,
+      13668
+     ],
+     "ilvl_most_common_any_bonus": 295,
+     "share": "4/9",
+     "bonus_share": "1/4"
+    },
+    "shoulder": {
+     "item": 271526,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13694,
+      13697
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "9/9",
+     "bonus_share": "4/9"
+    },
+    "chest": {
+     "item": 271531,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13690,
+      13698
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "7/9",
+     "bonus_share": "4/7"
+    },
+    "waist": {
+     "item": 272245,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13662,
+      13696
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "6/9",
+     "bonus_share": "3/6"
+    },
+    "legs": {
+     "item": 271527,
+     "ilvl": 321,
+     "bonus_ids": [
+      41,
+      12846,
+      13693,
+      13698
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "8/9",
+     "bonus_share": "2/8"
+    },
+    "feet": {
+     "item": 272240,
+     "ilvl": 308,
+     "bonus_ids": [
+      40,
+      12838,
+      13662
+     ],
+     "ilvl_most_common_any_bonus": 308,
+     "share": "3/9",
+     "bonus_share": "1/3"
+    },
+    "wrist": {
+     "item": 272246,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13662,
+      13696
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "3/9",
+     "bonus_share": "1/3"
+    },
+    "hands": {
+     "item": 271529,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13691,
+      13697
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "5/9",
+     "bonus_share": "2/5"
+    },
+    "finger1": {
+     "item": 272147,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13668
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "2/9",
+     "bonus_share": "1/2"
+    },
+    "finger2": {
+     "item": 272150,
+     "ilvl": 305,
+     "bonus_ids": [
+      6652,
+      12841,
+      13668
+     ],
+     "ilvl_most_common_any_bonus": 305,
+     "share": "3/9",
+     "bonus_share": "1/3"
+    },
+    "trinket1": {
+     "item": 270164,
+     "ilvl": 308,
+     "bonus_ids": [
+      6652,
+      12838,
+      13333
+     ],
+     "ilvl_most_common_any_bonus": 308,
+     "share": "2/9",
+     "bonus_share": "2/2"
+    },
+    "trinket2": {
+     "item": 274493,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "2/9",
+     "bonus_share": "2/2"
+    },
+    "back": {
+     "item": 272230,
+     "ilvl": 305,
+     "bonus_ids": [
+      6652,
+      12841,
+      13662
+     ],
+     "ilvl_most_common_any_bonus": 305,
+     "share": "2/9",
+     "bonus_share": "1/2"
+    },
+    "main_hand": {
+     "item": 271092,
+     "ilvl": 331,
+     "bonus_ids": [
+      6652,
+      12853,
+      13334
+     ],
+     "ilvl_most_common_any_bonus": 331,
+     "share": "2/9",
+     "bonus_share": "1/2"
+    },
+    "off_hand": {
+     "item": 272275,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "1/9",
+     "bonus_share": "1/1"
+    }
+   }
+  },
+  "Druid-Feral": {
+   "role": "dps",
+   "n": 6,
+   "ilvl_median": 318.0,
+   "slots": {
+    "head": {
+     "item": 271528,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13692,
+      13696,
+      13698
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "5/6",
+     "bonus_share": "2/5"
+    },
+    "neck": {
+     "item": 272228,
+     "ilvl": 315,
+     "bonus_ids": [
+      6652,
+      12844,
+      13668
+     ],
+     "ilvl_most_common_any_bonus": 315,
+     "share": "2/6",
+     "bonus_share": "1/2"
+    },
+    "shoulder": {
+     "item": 271526,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13694,
+      13697
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "3/6",
+     "bonus_share": "1/3"
+    },
+    "chest": {
+     "item": 271531,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13690,
+      13698
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "6/6",
+     "bonus_share": "2/6"
+    },
+    "waist": {
+     "item": 272245,
+     "ilvl": 315,
+     "bonus_ids": [
+      6652,
+      12844,
+      13662,
+      13695,
+      13696
+     ],
+     "ilvl_most_common_any_bonus": 315,
+     "share": "3/6",
+     "bonus_share": "1/3"
+    },
+    "legs": {
+     "item": 271527,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13693,
+      13698
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "5/6",
+     "bonus_share": "2/5"
+    },
+    "feet": {
+     "item": 272240,
+     "ilvl": 315,
+     "bonus_ids": [
+      6652,
+      12844,
+      13662
+     ],
+     "ilvl_most_common_any_bonus": 315,
+     "share": "3/6",
+     "bonus_share": "1/3"
+    },
+    "wrist": {
+     "item": 272246,
+     "ilvl": 311,
+     "bonus_ids": [
+      6652,
+      12843,
+      13662,
+      13696
+     ],
+     "ilvl_most_common_any_bonus": 311,
+     "share": "3/6",
+     "bonus_share": "1/3"
+    },
+    "hands": {
+     "item": 271529,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13691,
+      13697
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "4/6",
+     "bonus_share": "3/4"
+    },
+    "finger1": {
+     "item": 275529,
+     "ilvl": 308,
+     "bonus_ids": [
+      6652,
+      12842,
+      13668
+     ],
+     "ilvl_most_common_any_bonus": 308,
+     "share": "1/6",
+     "bonus_share": "1/1"
+    },
+    "finger2": {
+     "item": 272150,
+     "ilvl": 308,
+     "bonus_ids": [
+      6652,
+      12842,
+      13668
+     ],
+     "ilvl_most_common_any_bonus": 308,
+     "share": "2/6",
+     "bonus_share": "1/2"
+    },
+    "trinket1": {
+     "item": 274493,
+     "ilvl": 308,
+     "bonus_ids": [
+      40,
+      12842
+     ],
+     "ilvl_most_common_any_bonus": 308,
+     "share": "1/6",
+     "bonus_share": "1/1"
+    },
+    "trinket2": {
+     "item": 264507,
+     "ilvl": 295,
+     "bonus_ids": [
+      12830
+     ],
+     "ilvl_most_common_any_bonus": 295,
+     "share": "1/6",
+     "bonus_share": "1/1"
+    },
+    "back": {
+     "item": 271523,
+     "ilvl": 321,
+     "bonus_ids": [
+      1574,
+      6652,
+      12846
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "2/6",
+     "bonus_share": "2/2"
+    },
+    "main_hand": {
+     "item": 245771,
+     "ilvl": 331,
+     "bonus_ids": [
+      8791,
+      8960,
+      12214,
+      12497,
+      13640,
+      13751,
+      13836,
+      14004
+     ],
+     "ilvl_most_common_any_bonus": 331,
+     "share": "2/6",
+     "bonus_share": "1/2"
+    }
+   }
+  },
+  "Druid-Guardian": {
+   "role": "tanks",
+   "n": 6,
+   "ilvl_median": 315.5,
+   "slots": {
+    "head": {
+     "item": 271528,
+     "ilvl": 315,
+     "bonus_ids": [
+      6652,
+      12844,
+      13440,
+      13692,
+      13696,
+      13698
+     ],
+     "ilvl_most_common_any_bonus": 315,
+     "share": "5/6",
+     "bonus_share": "1/5"
+    },
+    "neck": {
+     "item": 251173,
+     "ilvl": 308,
+     "bonus_ids": [
+      6652,
+      12699,
+      12842,
+      13440,
+      13668
+     ],
+     "ilvl_most_common_any_bonus": 308,
+     "share": "2/6",
+     "bonus_share": "1/2"
+    },
+    "shoulder": {
+     "item": 271526,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13694,
+      13697
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "6/6",
+     "bonus_share": "1/6"
+    },
+    "chest": {
+     "item": 271531,
+     "ilvl": 318,
+     "bonus_ids": [
+      1571,
+      6652,
+      12849,
+      13440,
+      13690,
+      13698
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "5/6",
+     "bonus_share": "1/5"
+    },
+    "waist": {
+     "item": 272245,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13662,
+      13696
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "2/6",
+     "bonus_share": "1/2"
+    },
+    "legs": {
+     "item": 271527,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13693,
+      13698
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "4/6",
+     "bonus_share": "2/4"
+    },
+    "feet": {
+     "item": 272240,
+     "ilvl": 308,
+     "bonus_ids": [
+      6652,
+      12838,
+      13662
+     ],
+     "ilvl_most_common_any_bonus": 308,
+     "share": "4/6",
+     "bonus_share": "2/4"
+    },
+    "wrist": {
+     "item": 244576,
+     "ilvl": 331,
+     "bonus_ids": [
+      8792,
+      8960,
+      12214,
+      12384,
+      12497,
+      13667,
+      13696,
+      13751,
+      13836,
+      14001
+     ],
+     "ilvl_most_common_any_bonus": 331,
+     "share": "3/6",
+     "bonus_share": "1/3"
+    },
+    "hands": {
+     "item": 271529,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13691,
+      13697
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "6/6",
+     "bonus_share": "1/6"
+    },
+    "finger1": {
+     "item": 272147,
+     "ilvl": 318,
+     "bonus_ids": [
+      6652,
+      12845,
+      13668
+     ],
+     "ilvl_most_common_any_bonus": 318,
+     "share": "1/6",
+     "bonus_share": "1/1"
+    },
+    "finger2": {
+     "item": 273792,
+     "ilvl": 311,
+     "bonus_ids": [
+      6652,
+      12699,
+      12843,
+      13440,
+      13668
+     ],
+     "ilvl_most_common_any_bonus": 311,
+     "share": "2/6",
+     "bonus_share": "1/2"
+    },
+    "trinket1": {
+     "item": 250245,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12699,
+      12846,
+      13440
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "2/6",
+     "bonus_share": "2/2"
+    },
+    "trinket2": {
+     "item": 251792,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "1/6",
+     "bonus_share": "1/1"
+    },
+    "back": {
+     "item": 193763,
+     "ilvl": 308,
+     "bonus_ids": [
+      6652,
+      12699,
+      12842,
+      13440,
+      13662
+     ],
+     "ilvl_most_common_any_bonus": 308,
+     "share": "2/6",
+     "bonus_share": "1/2"
+    },
+    "main_hand": {
+     "item": 268215,
+     "ilvl": 321,
+     "bonus_ids": [
+      43,
+      12846,
+      13334,
+      13846
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "2/6",
+     "bonus_share": "1/2"
+    },
+    "off_hand": {
+     "item": 159667,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12699,
+      12846,
+      13440
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "1/6",
+     "bonus_share": "1/1"
+    }
+   }
+  },
+  "Druid-Restoration": {
+   "role": "healers",
+   "n": 13,
+   "ilvl_median": 317,
+   "slots": {
+    "head": {
+     "item": 271528,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13440,
+      13692,
+      13696,
+      13698
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "13/13",
+     "bonus_share": "4/13"
+    },
+    "neck": {
+     "item": 268265,
+     "ilvl": 334,
+     "bonus_ids": [
+      6652,
+      12854,
+      13334,
+      13668,
+      13987
+     ],
+     "ilvl_most_common_any_bonus": 334,
+     "share": "2/13",
+     "bonus_share": "1/2"
+    },
+    "shoulder": {
+     "item": 271526,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13694,
+      13697
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "10/13",
+     "bonus_share": "2/10"
+    },
+    "chest": {
+     "item": 271531,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13690,
+      13698
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "9/13",
+     "bonus_share": "2/9"
+    },
+    "waist": {
+     "item": 272245,
+     "ilvl": 305,
+     "bonus_ids": [
+      6652,
+      12841,
+      13662,
+      13696
+     ],
+     "ilvl_most_common_any_bonus": 305,
+     "share": "4/13",
+     "bonus_share": "2/4"
+    },
+    "legs": {
+     "item": 271527,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13693,
+      13698
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "11/13",
+     "bonus_share": "5/11"
+    },
+    "feet": {
+     "item": 271530,
+     "ilvl": 321,
+     "bonus_ids": [
+      43,
+      12846
+     ],
+     "ilvl_most_common_any_bonus": 308,
+     "share": "3/13",
+     "bonus_share": "1/3"
+    },
+    "wrist": {
+     "item": 272246,
+     "ilvl": 311,
+     "bonus_ids": [
+      6652,
+      12843,
+      13662,
+      13696
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "5/13",
+     "bonus_share": "2/5"
+    },
+    "hands": {
+     "item": 271529,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13691,
+      13697
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "13/13",
+     "bonus_share": "5/13"
+    },
+    "finger1": {
+     "item": 272147,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13668
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "5/13",
+     "bonus_share": "4/5"
+    },
+    "finger2": {
+     "item": 272150,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13668
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "3/13",
+     "bonus_share": "2/3"
+    },
+    "trinket1": {
+     "item": 270164,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13333,
+      13696
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "2/13",
+     "bonus_share": "1/2"
+    },
+    "trinket2": {
+     "item": 273796,
+     "ilvl": 308,
+     "bonus_ids": [
+      6652,
+      12699,
+      12838,
+      13439
+     ],
+     "ilvl_most_common_any_bonus": 308,
+     "share": "2/13",
+     "bonus_share": "1/2"
+    },
+    "back": {
+     "item": 271523,
+     "ilvl": 321,
+     "bonus_ids": [
+      1574,
+      6652,
+      12850,
+      13334
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "3/13",
+     "bonus_share": "1/3"
+    },
+    "main_hand": {
+     "item": 272270,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "3/13",
+     "bonus_share": "2/3"
+    },
+    "off_hand": {
+     "item": 272275,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "3/13",
+     "bonus_share": "2/3"
+    }
+   }
+  },
+  "Evoker-Augmentation": {
+   "role": "dps",
+   "n": 1,
+   "ilvl_median": 314,
+   "slots": {
+    "head": {
+     "item": 271501,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13692,
+      13696,
+      13698
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "1/1",
+     "bonus_share": "1/1"
+    },
+    "neck": {
+     "item": 251234,
+     "ilvl": 318,
+     "bonus_ids": [
+      6652,
+      12699,
+      12849,
+      13440,
+      13668
+     ],
+     "ilvl_most_common_any_bonus": 318,
+     "share": "1/1",
+     "bonus_share": "1/1"
+    },
+    "shoulder": {
+     "item": 251184,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12699,
+      12846,
+      13440,
+      13662
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "1/1",
+     "bonus_share": "1/1"
+    },
+    "chest": {
+     "item": 271504,
+     "ilvl": 321,
+     "bonus_ids": [
+      12846,
+      13690,
+      13698
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "1/1",
+     "bonus_share": "1/1"
+    },
+    "waist": {
+     "item": 156188,
+     "ilvl": 308,
+     "bonus_ids": [
+      7756,
+      8902,
+      12699,
+      12842,
+      13662,
+      13696
+     ],
+     "ilvl_most_common_any_bonus": 308,
+     "share": "1/1",
+     "bonus_share": "1/1"
+    },
+    "legs": {
+     "item": 271500,
+     "ilvl": 308,
+     "bonus_ids": [
+      40,
+      12838,
+      13333,
+      13693,
+      13698
+     ],
+     "ilvl_most_common_any_bonus": 308,
+     "share": "1/1",
+     "bonus_share": "1/1"
+    },
+    "feet": {
+     "item": 272248,
+     "ilvl": 308,
+     "bonus_ids": [
+      6652,
+      12842,
+      13662
+     ],
+     "ilvl_most_common_any_bonus": 308,
+     "share": "1/1",
+     "bonus_share": "1/1"
+    },
+    "wrist": {
+     "item": 251200,
+     "ilvl": 308,
+     "bonus_ids": [
+      41,
+      12699,
+      12838,
+      13440,
+      13662,
+      13696
+     ],
+     "ilvl_most_common_any_bonus": 308,
+     "share": "1/1",
+     "bonus_share": "1/1"
+    },
+    "hands": {
+     "item": 271502,
+     "ilvl": 308,
+     "bonus_ids": [
+      6652,
+      12838,
+      13333,
+      13691,
+      13697
+     ],
+     "ilvl_most_common_any_bonus": 308,
+     "share": "1/1",
+     "bonus_share": "1/1"
+    },
+    "finger1": {
+     "item": 251136,
+     "ilvl": 308,
+     "bonus_ids": [
+      6652,
+      12699,
+      12838,
+      13439,
+      13668
+     ],
+     "ilvl_most_common_any_bonus": 308,
+     "share": "1/1",
+     "bonus_share": "1/1"
+    },
+    "finger2": {
+     "item": 252258,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12699,
+      12846,
+      13440,
+      13668
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "1/1",
+     "bonus_share": "1/1"
+    },
+    "trinket1": {
+     "item": 270168,
+     "ilvl": 308,
+     "bonus_ids": [
+      6652,
+      12838,
+      13333
+     ],
+     "ilvl_most_common_any_bonus": 308,
+     "share": "1/1",
+     "bonus_share": "1/1"
+    },
+    "trinket2": {
+     "item": 251786,
+     "ilvl": 308,
+     "bonus_ids": [
+      6652,
+      12842
+     ],
+     "ilvl_most_common_any_bonus": 308,
+     "share": "1/1",
+     "bonus_share": "1/1"
+    },
+    "back": {
+     "item": 193763,
+     "ilvl": 318,
+     "bonus_ids": [
+      41,
+      12699,
+      12849,
+      13440,
+      13662
+     ],
+     "ilvl_most_common_any_bonus": 318,
+     "share": "1/1",
+     "bonus_share": "1/1"
+    },
+    "main_hand": {
+     "item": 273778,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12701,
+      12846,
+      13440
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "1/1",
+     "bonus_share": "1/1"
+    },
+    "off_hand": {
+     "item": 245769,
+     "ilvl": 331,
+     "bonus_ids": [
+      8791,
+      8960,
+      12214,
+      12497,
+      13667,
+      13751,
+      13771,
+      13836,
+      14001
+     ],
+     "ilvl_most_common_any_bonus": 331,
+     "share": "1/1",
+     "bonus_share": "1/1"
+    }
+   }
+  },
+  "Evoker-Devastation": {
+   "role": "dps",
+   "n": 2,
+   "ilvl_median": 316.0,
+   "slots": {
+    "head": {
+     "item": 244579,
+     "ilvl": 331,
+     "bonus_ids": [
+      8791,
+      8960,
+      12214,
+      12384,
+      12497,
+      13667,
+      13696,
+      13751,
+      13836,
+      14001
+     ],
+     "ilvl_most_common_any_bonus": 331,
+     "share": "1/2",
+     "bonus_share": "1/1"
+    },
+    "neck": {
+     "item": 272229,
+     "ilvl": 308,
+     "bonus_ids": [
+      6652,
+      12838,
+      13668
+     ],
+     "ilvl_most_common_any_bonus": 308,
+     "share": "1/2",
+     "bonus_share": "1/1"
+    },
+    "shoulder": {
+     "item": 271499,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13694,
+      13697
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "2/2",
+     "bonus_share": "2/2"
+    },
+    "chest": {
+     "item": 271504,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13690,
+      13698
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "2/2",
+     "bonus_share": "1/2"
+    },
+    "waist": {
+     "item": 251155,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12699,
+      12846,
+      13440,
+      13662,
+      13696
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "1/2",
+     "bonus_share": "1/1"
+    },
+    "legs": {
+     "item": 271500,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13693,
+      13698
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "2/2",
+     "bonus_share": "2/2"
+    },
+    "feet": {
+     "item": 159371,
+     "ilvl": 311,
+     "bonus_ids": [
+      6652,
+      12699,
+      12843,
+      13440,
+      13662
+     ],
+     "ilvl_most_common_any_bonus": 311,
+     "share": "1/2",
+     "bonus_share": "1/1"
+    },
+    "wrist": {
+     "item": 159380,
+     "ilvl": 311,
+     "bonus_ids": [
+      41,
+      12699,
+      12843,
+      13440,
+      13662,
+      13696
+     ],
+     "ilvl_most_common_any_bonus": 311,
+     "share": "1/2",
+     "bonus_share": "1/1"
+    },
+    "hands": {
+     "item": 271502,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13691,
+      13697
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "2/2",
+     "bonus_share": "2/2"
+    },
+    "finger1": {
+     "item": 252258,
+     "ilvl": 311,
+     "bonus_ids": [
+      6652,
+      12699,
+      12843,
+      13440,
+      13668
+     ],
+     "ilvl_most_common_any_bonus": 311,
+     "share": "1/2",
+     "bonus_share": "1/1"
+    },
+    "finger2": {
+     "item": 273792,
+     "ilvl": 308,
+     "bonus_ids": [
+      42,
+      12699,
+      12842,
+      13440,
+      13668
+     ],
+     "ilvl_most_common_any_bonus": 308,
+     "share": "1/2",
+     "bonus_share": "1/1"
+    },
+    "trinket1": {
+     "item": 273796,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "1/2",
+     "bonus_share": "1/1"
+    },
+    "trinket2": {
+     "item": 270167,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13334
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "1/2",
+     "bonus_share": "1/1"
+    },
+    "back": {
+     "item": 272225,
+     "ilvl": 305,
+     "bonus_ids": [
+      6652,
+      12841,
+      13662
+     ],
+     "ilvl_most_common_any_bonus": 305,
+     "share": "2/2",
+     "bonus_share": "1/2"
+    },
+    "main_hand": {
+     "item": 273778,
+     "ilvl": 334,
+     "bonus_ids": [
+      6652,
+      12854
+     ],
+     "ilvl_most_common_any_bonus": 334,
+     "share": "1/2",
+     "bonus_share": "1/1"
+    },
+    "off_hand": {
+     "item": 245769,
+     "ilvl": 318,
+     "bonus_ids": [
+      8790,
+      8960,
+      12214,
+      12497,
+      12693,
+      13667,
+      13751,
+      13835,
+      14001
+     ],
+     "ilvl_most_common_any_bonus": 318,
+     "share": "1/2",
+     "bonus_share": "1/1"
+    }
+   }
+  },
+  "Evoker-Preservation": {
+   "role": "healers",
+   "n": 3,
+   "ilvl_median": 314,
+   "slots": {
+    "head": {
+     "item": 271501,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13692,
+      13696,
+      13698
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "3/3",
+     "bonus_share": "2/3"
+    },
+    "neck": {
+     "item": 251173,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12699,
+      12846,
+      13440,
+      13668
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "1/3",
+     "bonus_share": "1/1"
+    },
+    "shoulder": {
+     "item": 271499,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13440,
+      13694,
+      13697
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "3/3",
+     "bonus_share": "1/3"
+    },
+    "chest": {
+     "item": 271504,
+     "ilvl": 285,
+     "bonus_ids": [
+      6652,
+      12827,
+      13332,
+      13690,
+      13698
+     ],
+     "ilvl_most_common_any_bonus": 285,
+     "share": "3/3",
+     "bonus_share": "1/3"
+    },
+    "waist": {
+     "item": 244581,
+     "ilvl": 331,
+     "bonus_ids": [
+      8790,
+      8960,
+      12214,
+      12384,
+      12497,
+      13667,
+      13696,
+      13751,
+      13836,
+      14001
+     ],
+     "ilvl_most_common_any_bonus": 331,
+     "share": "1/3",
+     "bonus_share": "1/1"
+    },
+    "legs": {
+     "item": 271500,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13693,
+      13698
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "3/3",
+     "bonus_share": "2/3"
+    },
+    "feet": {
+     "item": 159388,
+     "ilvl": 318,
+     "bonus_ids": [
+      6652,
+      12699,
+      12845,
+      13440,
+      13662
+     ],
+     "ilvl_most_common_any_bonus": 318,
+     "share": "1/3",
+     "bonus_share": "1/1"
+    },
+    "wrist": {
+     "item": 159380,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12699,
+      12846,
+      13440,
+      13662,
+      13696
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "1/3",
+     "bonus_share": "1/1"
+    },
+    "hands": {
+     "item": 271502,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13440,
+      13691,
+      13697
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "2/3",
+     "bonus_share": "1/2"
+    },
+    "finger1": {
+     "item": 162544,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12699,
+      12846,
+      13440,
+      13668
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "1/3",
+     "bonus_share": "1/1"
+    },
+    "finger2": {
+     "item": 251148,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12699,
+      12846,
+      13440,
+      13668
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "1/3",
+     "bonus_share": "1/1"
+    },
+    "trinket1": {
+     "item": 270162,
+     "ilvl": 308,
+     "bonus_ids": [
+      40,
+      12838,
+      13333
+     ],
+     "ilvl_most_common_any_bonus": 308,
+     "share": "2/3",
+     "bonus_share": "1/2"
+    },
+    "trinket2": {
+     "item": 270164,
+     "ilvl": 308,
+     "bonus_ids": [
+      6652,
+      12838,
+      13333
+     ],
+     "ilvl_most_common_any_bonus": 308,
+     "share": "2/3",
+     "bonus_share": "1/2"
+    },
+    "back": {
+     "item": 268248,
+     "ilvl": 318,
+     "bonus_ids": [
+      42,
+      12849,
+      13334,
+      13662
+     ],
+     "ilvl_most_common_any_bonus": 318,
+     "share": "1/3",
+     "bonus_share": "1/1"
+    },
+    "main_hand": {
+     "item": 158369,
+     "ilvl": 305,
+     "bonus_ids": [
+      6652,
+      12701,
+      12841,
+      13440
+     ],
+     "ilvl_most_common_any_bonus": 305,
+     "share": "1/3",
+     "bonus_share": "1/1"
+    },
+    "off_hand": {
+     "item": 268197,
+     "ilvl": 321,
+     "bonus_ids": [
+      40,
+      12850,
+      13334
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "2/3",
+     "bonus_share": "1/2"
+    }
+   }
+  },
+  "Hunter-BeastMastery": {
+   "role": "dps",
+   "n": 36,
+   "ilvl_median": 316.0,
+   "slots": {
+    "head": {
+     "item": 271492,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13440,
+      13692,
+      13696,
+      13698
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "29/36",
+     "bonus_share": "4/29"
+    },
+    "neck": {
+     "item": 272229,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13668
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "9/36",
+     "bonus_share": "6/9"
+    },
+    "shoulder": {
+     "item": 271490,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13694,
+      13697
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "30/36",
+     "bonus_share": "13/30"
+    },
+    "chest": {
+     "item": 271495,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13690,
+      13698
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "33/36",
+     "bonus_share": "12/33"
+    },
+    "waist": {
+     "item": 272253,
+     "ilvl": 315,
+     "bonus_ids": [
+      6652,
+      12844,
+      13662,
+      13696
+     ],
+     "ilvl_most_common_any_bonus": 315,
+     "share": "13/36",
+     "bonus_share": "3/13"
+    },
+    "legs": {
+     "item": 271491,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13693,
+      13698
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "33/36",
+     "bonus_share": "6/33"
+    },
+    "feet": {
+     "item": 272248,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13662
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "19/36",
+     "bonus_share": "6/19"
+    },
+    "wrist": {
+     "item": 272254,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13662,
+      13696
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "17/36",
+     "bonus_share": "7/17"
+    },
+    "hands": {
+     "item": 271493,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13691,
+      13697
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "30/36",
+     "bonus_share": "10/30"
+    },
+    "finger1": {
+     "item": 272147,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13668
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "9/36",
+     "bonus_share": "3/9"
+    },
+    "finger2": {
+     "item": 272148,
+     "ilvl": 308,
+     "bonus_ids": [
+      6652,
+      12842,
+      13668
+     ],
+     "ilvl_most_common_any_bonus": 308,
+     "share": "7/36",
+     "bonus_share": "4/7"
+    },
+    "trinket1": {
+     "item": 274493,
+     "ilvl": 308,
+     "bonus_ids": [
+      6652,
+      12842
+     ],
+     "ilvl_most_common_any_bonus": 308,
+     "share": "7/36",
+     "bonus_share": "4/7"
+    },
+    "trinket2": {
+     "item": 251785,
+     "ilvl": 308,
+     "bonus_ids": [
+      6652,
+      12842
+     ],
+     "ilvl_most_common_any_bonus": 308,
+     "share": "4/36",
+     "bonus_share": "1/4"
+    },
+    "back": {
+     "item": 271487,
+     "ilvl": 318,
+     "bonus_ids": [
+      1571,
+      6652,
+      12845
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "6/36",
+     "bonus_share": "1/6"
+    },
+    "main_hand": {
+     "item": 272278,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "17/36",
+     "bonus_share": "9/17"
+    }
+   }
+  },
+  "Hunter-Marksmanship": {
+   "role": "dps",
+   "n": 10,
+   "ilvl_median": 315.0,
+   "slots": {
+    "head": {
+     "item": 271492,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13692,
+      13696,
+      13698
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "8/10",
+     "bonus_share": "2/8"
+    },
+    "neck": {
+     "item": 272229,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13668
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "5/10",
+     "bonus_share": "2/5"
+    },
+    "shoulder": {
+     "item": 271490,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13694,
+      13697
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "9/10",
+     "bonus_share": "5/9"
+    },
+    "chest": {
+     "item": 271495,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13690,
+      13698
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "9/10",
+     "bonus_share": "3/9"
+    },
+    "waist": {
+     "item": 272253,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13662,
+      13696
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "4/10",
+     "bonus_share": "1/4"
+    },
+    "legs": {
+     "item": 271491,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13693,
+      13698
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "9/10",
+     "bonus_share": "6/9"
+    },
+    "feet": {
+     "item": 272248,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13662
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "5/10",
+     "bonus_share": "4/5"
+    },
+    "wrist": {
+     "item": 244584,
+     "ilvl": 318,
+     "bonus_ids": [
+      8791,
+      8960,
+      12214,
+      12384,
+      12497,
+      13667,
+      13695,
+      13696,
+      13751,
+      13835,
+      14001
+     ],
+     "ilvl_most_common_any_bonus": 318,
+     "share": "4/10",
+     "bonus_share": "2/4"
+    },
+    "hands": {
+     "item": 271493,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13691,
+      13697
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "9/10",
+     "bonus_share": "3/9"
+    },
+    "finger1": {
+     "item": 275526,
+     "ilvl": 305,
+     "bonus_ids": [
+      6652,
+      12841,
+      13668
+     ],
+     "ilvl_most_common_any_bonus": 305,
+     "share": "2/10",
+     "bonus_share": "1/2"
+    },
+    "finger2": {
+     "item": 272149,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13668
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "4/10",
+     "bonus_share": "2/4"
+    },
+    "trinket1": {
+     "item": 248583,
+     "ilvl": 315,
+     "bonus_ids": [
+      12844,
+      13183
+     ],
+     "ilvl_most_common_any_bonus": 315,
+     "share": "2/10",
+     "bonus_share": "1/2"
+    },
+    "trinket2": {
+     "item": 251792,
+     "ilvl": 308,
+     "bonus_ids": [
+      6652,
+      12842
+     ],
+     "ilvl_most_common_any_bonus": 308,
+     "share": "4/10",
+     "bonus_share": "2/4"
+    },
+    "back": {
+     "item": 272225,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13662
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "4/10",
+     "bonus_share": "2/4"
+    },
+    "main_hand": {
+     "item": 265337,
+     "ilvl": 331,
+     "bonus_ids": [
+      8791,
+      8960,
+      12214,
+      12497,
+      13667,
+      13751,
+      13771,
+      13836,
+      14004
+     ],
+     "ilvl_most_common_any_bonus": 331,
+     "share": "5/10",
+     "bonus_share": "2/5"
+    }
+   }
+  },
+  "Hunter-Survival": {
+   "role": "dps",
+   "n": 4,
+   "ilvl_median": 318.0,
+   "slots": {
+    "head": {
+     "item": 271492,
+     "ilvl": 308,
+     "bonus_ids": [
+      6652,
+      12838,
+      13439,
+      13692,
+      13696,
+      13698
+     ],
+     "ilvl_most_common_any_bonus": 308,
+     "share": "4/4",
+     "bonus_share": "1/4"
+    },
+    "neck": {
+     "item": 251234,
+     "ilvl": 308,
+     "bonus_ids": [
+      6652,
+      12699,
+      12838,
+      13439,
+      13668
+     ],
+     "ilvl_most_common_any_bonus": 308,
+     "share": "1/4",
+     "bonus_share": "1/1"
+    },
+    "shoulder": {
+     "item": 271490,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13334,
+      13694,
+      13697
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "3/4",
+     "bonus_share": "1/3"
+    },
+    "chest": {
+     "item": 271495,
+     "ilvl": 321,
+     "bonus_ids": [
+      1574,
+      6652,
+      12846,
+      13334,
+      13690,
+      13698
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "2/4",
+     "bonus_share": "1/2"
+    },
+    "waist": {
+     "item": 272253,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13662,
+      13696
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "2/4",
+     "bonus_share": "2/2"
+    },
+    "legs": {
+     "item": 271491,
+     "ilvl": 318,
+     "bonus_ids": [
+      6652,
+      12849,
+      13334,
+      13693,
+      13698
+     ],
+     "ilvl_most_common_any_bonus": 318,
+     "share": "3/4",
+     "bonus_share": "1/3"
+    },
+    "feet": {
+     "item": 272248,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13662
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "3/4",
+     "bonus_share": "2/3"
+    },
+    "wrist": {
+     "item": 276532,
+     "ilvl": 308,
+     "bonus_ids": [
+      12838,
+      13662,
+      13696
+     ],
+     "ilvl_most_common_any_bonus": 308,
+     "share": "1/4",
+     "bonus_share": "1/1"
+    },
+    "hands": {
+     "item": 271493,
+     "ilvl": 321,
+     "bonus_ids": [
+      41,
+      12846,
+      13691,
+      13697
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "4/4",
+     "bonus_share": "1/4"
+    },
+    "finger1": {
+     "item": 272149,
+     "ilvl": 308,
+     "bonus_ids": [
+      6652,
+      12838,
+      13668
+     ],
+     "ilvl_most_common_any_bonus": 308,
+     "share": "1/4",
+     "bonus_share": "1/1"
+    },
+    "finger2": {
+     "item": 272148,
+     "ilvl": 321,
+     "bonus_ids": [
+      12846,
+      13668
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "1/4",
+     "bonus_share": "1/1"
+    },
+    "trinket1": {
+     "item": 270175,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13333
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "2/4",
+     "bonus_share": "2/2"
+    },
+    "trinket2": {
+     "item": 251785,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "1/4",
+     "bonus_share": "1/1"
+    },
+    "back": {
+     "item": 272225,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13662
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "1/4",
+     "bonus_share": "1/1"
+    },
+    "main_hand": {
+     "item": 268215,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13333,
+      13846
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "2/4",
+     "bonus_share": "1/2"
+    },
+    "off_hand": {
+     "item": 251885,
+     "ilvl": 308,
+     "bonus_ids": [
+      6652,
+      12838
+     ],
+     "ilvl_most_common_any_bonus": 308,
+     "share": "1/4",
+     "bonus_share": "1/1"
+    }
+   }
+  },
+  "Mage-Arcane": {
+   "role": "dps",
+   "n": 15,
+   "ilvl_median": 316,
+   "slots": {
+    "head": {
+     "item": 271564,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13440,
+      13692,
+      13696,
+      13698
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "9/15",
+     "bonus_share": "1/9"
+    },
+    "neck": {
+     "item": 268265,
+     "ilvl": 308,
+     "bonus_ids": [
+      6652,
+      12838,
+      13333,
+      13668,
+      13987
+     ],
+     "ilvl_most_common_any_bonus": 308,
+     "share": "4/15",
+     "bonus_share": "4/4"
+    },
+    "shoulder": {
+     "item": 271562,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13694,
+      13697
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "14/15",
+     "bonus_share": "4/14"
+    },
+    "chest": {
+     "item": 271567,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13690,
+      13698
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "12/15",
+     "bonus_share": "4/12"
+    },
+    "waist": {
+     "item": 272237,
+     "ilvl": 308,
+     "bonus_ids": [
+      6652,
+      12842,
+      13662,
+      13696
+     ],
+     "ilvl_most_common_any_bonus": 308,
+     "share": "5/15",
+     "bonus_share": "2/5"
+    },
+    "legs": {
+     "item": 271563,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13334,
+      13693,
+      13698
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "12/15",
+     "bonus_share": "2/12"
+    },
+    "feet": {
+     "item": 272232,
+     "ilvl": 308,
+     "bonus_ids": [
+      6652,
+      12842,
+      13662
+     ],
+     "ilvl_most_common_any_bonus": 308,
+     "share": "3/15",
+     "bonus_share": "2/3"
+    },
+    "wrist": {
+     "item": 272238,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13662,
+      13696
+     ],
+     "ilvl_most_common_any_bonus": 308,
+     "share": "5/15",
+     "bonus_share": "1/5"
+    },
+    "hands": {
+     "item": 271565,
+     "ilvl": 321,
+     "bonus_ids": [
+      1574,
+      6652,
+      12846,
+      13691,
+      13697
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "9/15",
+     "bonus_share": "2/9"
+    },
+    "finger1": {
+     "item": 251148,
+     "ilvl": 318,
+     "bonus_ids": [
+      6652,
+      12699,
+      12845,
+      13440,
+      13668
+     ],
+     "ilvl_most_common_any_bonus": 318,
+     "share": "2/15",
+     "bonus_share": "1/2"
+    },
+    "finger2": {
+     "item": 272150,
+     "ilvl": 311,
+     "bonus_ids": [
+      6652,
+      12843,
+      13668
+     ],
+     "ilvl_most_common_any_bonus": 311,
+     "share": "3/15",
+     "bonus_share": "2/3"
+    },
+    "trinket1": {
+     "item": 250215,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12699,
+      12846,
+      13440
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "2/15",
+     "bonus_share": "1/2"
+    },
+    "trinket2": {
+     "item": 270164,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13333
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "3/15",
+     "bonus_share": "1/3"
+    },
+    "back": {
+     "item": 272225,
+     "ilvl": 308,
+     "bonus_ids": [
+      6652,
+      12842,
+      13662
+     ],
+     "ilvl_most_common_any_bonus": 308,
+     "share": "4/15",
+     "bonus_share": "2/4"
+    },
+    "main_hand": {
+     "item": 272266,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "4/15",
+     "bonus_share": "4/4"
+    },
+    "off_hand": {
+     "item": 272275,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "3/15",
+     "bonus_share": "3/3"
+    }
+   }
+  },
+  "Mage-Fire": {
+   "role": "dps",
+   "n": 3,
+   "ilvl_median": 318,
+   "slots": {
+    "head": {
+     "item": 239047,
+     "ilvl": 311,
+     "bonus_ids": [
+      6652,
+      12699,
+      12843,
+      13440,
+      13662,
+      13696
+     ],
+     "ilvl_most_common_any_bonus": 311,
+     "share": "2/3",
+     "bonus_share": "2/2"
+    },
+    "neck": {
+     "item": 251173,
+     "ilvl": 311,
+     "bonus_ids": [
+      6652,
+      12699,
+      12843,
+      13440,
+      13668
+     ],
+     "ilvl_most_common_any_bonus": 311,
+     "share": "1/3",
+     "bonus_share": "1/1"
+    },
+    "shoulder": {
+     "item": 271562,
+     "ilvl": 334,
+     "bonus_ids": [
+      6652,
+      12854,
+      13440,
+      13694,
+      13697
+     ],
+     "ilvl_most_common_any_bonus": 334,
+     "share": "3/3",
+     "bonus_share": "1/3"
+    },
+    "chest": {
+     "item": 271567,
+     "ilvl": 305,
+     "bonus_ids": [
+      41,
+      1558,
+      12841,
+      13690,
+      13698
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "3/3",
+     "bonus_share": "1/3"
+    },
+    "waist": {
+     "item": 251185,
+     "ilvl": 334,
+     "bonus_ids": [
+      6652,
+      12699,
+      12854,
+      13440,
+      13662,
+      13696
+     ],
+     "ilvl_most_common_any_bonus": 334,
+     "share": "1/3",
+     "bonus_share": "1/1"
+    },
+    "legs": {
+     "item": 271563,
+     "ilvl": 311,
+     "bonus_ids": [
+      1564,
+      6652,
+      12843,
+      13440,
+      13693,
+      13698
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "3/3",
+     "bonus_share": "1/3"
+    },
+    "feet": {
+     "item": 159259,
+     "ilvl": 318,
+     "bonus_ids": [
+      6652,
+      12699,
+      12849,
+      13440,
+      13662
+     ],
+     "ilvl_most_common_any_bonus": 318,
+     "share": "2/3",
+     "bonus_share": "1/2"
+    },
+    "wrist": {
+     "item": 239648,
+     "ilvl": 331,
+     "bonus_ids": [
+      8793,
+      8960,
+      12214,
+      12384,
+      12497,
+      13667,
+      13696,
+      13751,
+      13836,
+      14001
+     ],
+     "ilvl_most_common_any_bonus": 331,
+     "share": "1/3",
+     "bonus_share": "1/1"
+    },
+    "hands": {
+     "item": 271565,
+     "ilvl": 305,
+     "bonus_ids": [
+      1558,
+      6652,
+      12841,
+      13691,
+      13697
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "3/3",
+     "bonus_share": "1/3"
+    },
+    "finger1": {
+     "item": 273792,
+     "ilvl": 311,
+     "bonus_ids": [
+      6652,
+      12699,
+      12843,
+      13440,
+      13668
+     ],
+     "ilvl_most_common_any_bonus": 311,
+     "share": "1/3",
+     "bonus_share": "1/1"
+    },
+    "finger2": {
+     "item": 252258,
+     "ilvl": 311,
+     "bonus_ids": [
+      6652,
+      12699,
+      12843,
+      13440,
+      13668
+     ],
+     "ilvl_most_common_any_bonus": 311,
+     "share": "1/3",
+     "bonus_share": "1/1"
+    },
+    "trinket1": {
+     "item": 273796,
+     "ilvl": 318,
+     "bonus_ids": [
+      6652,
+      12849
+     ],
+     "ilvl_most_common_any_bonus": 318,
+     "share": "1/3",
+     "bonus_share": "1/1"
+    },
+    "trinket2": {
+     "item": 273794,
+     "ilvl": 318,
+     "bonus_ids": [
+      6652,
+      12849
+     ],
+     "ilvl_most_common_any_bonus": 318,
+     "share": "1/3",
+     "bonus_share": "1/1"
+    },
+    "back": {
+     "item": 193763,
+     "ilvl": 311,
+     "bonus_ids": [
+      6652,
+      12699,
+      12843,
+      13440,
+      13662
+     ],
+     "ilvl_most_common_any_bonus": 311,
+     "share": "1/3",
+     "bonus_share": "1/1"
+    },
+    "main_hand": {
+     "item": 245770,
+     "ilvl": 331,
+     "bonus_ids": [
+      8793,
+      8960,
+      12214,
+      12497,
+      13667,
+      13751,
+      13771,
+      13836,
+      14004
+     ],
+     "ilvl_most_common_any_bonus": 331,
+     "share": "1/3",
+     "bonus_share": "1/1"
+    },
+    "off_hand": {
+     "item": 159667,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12699,
+      12846,
+      13440
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "1/3",
+     "bonus_share": "1/1"
+    }
+   }
+  },
+  "Mage-Frost": {
+   "role": "dps",
+   "n": 16,
+   "ilvl_median": 317.0,
+   "slots": {
+    "head": {
+     "item": 271564,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13692,
+      13696,
+      13698
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "14/16",
+     "bonus_share": "3/14"
+    },
+    "neck": {
+     "item": 272229,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13668
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "5/16",
+     "bonus_share": "2/5"
+    },
+    "shoulder": {
+     "item": 271562,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13694,
+      13697
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "11/16",
+     "bonus_share": "5/11"
+    },
+    "chest": {
+     "item": 271567,
+     "ilvl": 321,
+     "bonus_ids": [
+      1574,
+      6652,
+      12846,
+      13690,
+      13698
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "14/16",
+     "bonus_share": "3/14"
+    },
+    "waist": {
+     "item": 272237,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13662,
+      13696
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "5/16",
+     "bonus_share": "2/5"
+    },
+    "legs": {
+     "item": 271563,
+     "ilvl": 308,
+     "bonus_ids": [
+      6652,
+      12838,
+      13693,
+      13698
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "13/16",
+     "bonus_share": "2/13"
+    },
+    "feet": {
+     "item": 272232,
+     "ilvl": 318,
+     "bonus_ids": [
+      6652,
+      12845,
+      13662
+     ],
+     "ilvl_most_common_any_bonus": 318,
+     "share": "7/16",
+     "bonus_share": "2/7"
+    },
+    "wrist": {
+     "item": 272238,
+     "ilvl": 311,
+     "bonus_ids": [
+      6652,
+      12843,
+      13662,
+      13696
+     ],
+     "ilvl_most_common_any_bonus": 311,
+     "share": "6/16",
+     "bonus_share": "2/6"
+    },
+    "hands": {
+     "item": 271565,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13691,
+      13697
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "13/16",
+     "bonus_share": "2/13"
+    },
+    "finger1": {
+     "item": 272149,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13668
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "3/16",
+     "bonus_share": "2/3"
+    },
+    "finger2": {
+     "item": 272149,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13668
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "3/16",
+     "bonus_share": "1/3"
+    },
+    "trinket1": {
+     "item": 251792,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "3/16",
+     "bonus_share": "2/3"
+    },
+    "trinket2": {
+     "item": 274493,
+     "ilvl": 318,
+     "bonus_ids": [
+      6652,
+      12845
+     ],
+     "ilvl_most_common_any_bonus": 318,
+     "share": "2/16",
+     "bonus_share": "1/2"
+    },
+    "back": {
+     "item": 271559,
+     "ilvl": 321,
+     "bonus_ids": [
+      1574,
+      6652,
+      12846
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "5/16",
+     "bonus_share": "2/5"
+    },
+    "main_hand": {
+     "item": 251935,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "3/16",
+     "bonus_share": "2/3"
+    },
+    "off_hand": {
+     "item": 272275,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "4/16",
+     "bonus_share": "2/4"
+    }
+   }
+  },
+  "Monk-Brewmaster": {
+   "role": "tanks",
+   "n": 2,
+   "ilvl_median": 315.0,
+   "slots": {
+    "head": {
+     "item": 271519,
+     "ilvl": 321,
+     "bonus_ids": [
+      1574,
+      6652,
+      12846,
+      13692,
+      13696,
+      13698
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "2/2",
+     "bonus_share": "1/2"
+    },
+    "neck": {
+     "item": 273781,
+     "ilvl": 321,
+     "bonus_ids": [
+      41,
+      12699,
+      12850,
+      13440,
+      13668
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "1/2",
+     "bonus_share": "1/1"
+    },
+    "shoulder": {
+     "item": 271517,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13440,
+      13694,
+      13697
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "2/2",
+     "bonus_share": "1/2"
+    },
+    "chest": {
+     "item": 271522,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13690,
+      13698
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "2/2",
+     "bonus_share": "1/2"
+    },
+    "waist": {
+     "item": 277781,
+     "ilvl": 305,
+     "bonus_ids": [
+      6652,
+      12837,
+      13662,
+      13695
+     ],
+     "ilvl_most_common_any_bonus": 305,
+     "share": "1/2",
+     "bonus_share": "1/1"
+    },
+    "legs": {
+     "item": 244574,
+     "ilvl": 331,
+     "bonus_ids": [
+      8960,
+      12214,
+      12497,
+      12685,
+      13667,
+      13751,
+      13836,
+      14001
+     ],
+     "ilvl_most_common_any_bonus": 331,
+     "share": "1/2",
+     "bonus_share": "1/1"
+    },
+    "feet": {
+     "item": 275514,
+     "ilvl": 305,
+     "bonus_ids": [
+      6652,
+      12841,
+      13662
+     ],
+     "ilvl_most_common_any_bonus": 305,
+     "share": "1/2",
+     "bonus_share": "1/1"
+    },
+    "wrist": {
+     "item": 251183,
+     "ilvl": 308,
+     "bonus_ids": [
+      6652,
+      12699,
+      12838,
+      13439,
+      13662,
+      13696
+     ],
+     "ilvl_most_common_any_bonus": 308,
+     "share": "1/2",
+     "bonus_share": "1/1"
+    },
+    "hands": {
+     "item": 271520,
+     "ilvl": 311,
+     "bonus_ids": [
+      6652,
+      12843,
+      13691,
+      13697
+     ],
+     "ilvl_most_common_any_bonus": 311,
+     "share": "2/2",
+     "bonus_share": "1/2"
+    },
+    "finger1": {
+     "item": 272149,
+     "ilvl": 311,
+     "bonus_ids": [
+      6652,
+      12843,
+      13668
+     ],
+     "ilvl_most_common_any_bonus": 311,
+     "share": "1/2",
+     "bonus_share": "1/1"
+    },
+    "finger2": {
+     "item": 162544,
+     "ilvl": 315,
+     "bonus_ids": [
+      6652,
+      12699,
+      12844,
+      13440,
+      13668
+     ],
+     "ilvl_most_common_any_bonus": 315,
+     "share": "1/2",
+     "bonus_share": "1/1"
+    },
+    "trinket1": {
+     "item": 264701,
+     "ilvl": 308,
+     "bonus_ids": [
+      6652,
+      12842
+     ],
+     "ilvl_most_common_any_bonus": 308,
+     "share": "1/2",
+     "bonus_share": "1/1"
+    },
+    "trinket2": {
+     "item": 273796,
+     "ilvl": 308,
+     "bonus_ids": [
+      6652,
+      12699,
+      12842,
+      13440
+     ],
+     "ilvl_most_common_any_bonus": 308,
+     "share": "1/2",
+     "bonus_share": "1/1"
+    },
+    "back": {
+     "item": 156322,
+     "ilvl": 321,
+     "bonus_ids": [
+      7756,
+      8902,
+      12699,
+      12846,
+      13662
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "1/2",
+     "bonus_share": "1/1"
+    },
+    "main_hand": {
+     "item": 272272,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "1/2",
+     "bonus_share": "1/1"
+    }
+   }
+  },
+  "Monk-Mistweaver": {
+   "role": "healers",
+   "n": 8,
+   "ilvl_median": 315.5,
+   "slots": {
+    "head": {
+     "item": 271519,
+     "ilvl": 318,
+     "bonus_ids": [
+      1571,
+      6652,
+      12849,
+      13692,
+      13696,
+      13698
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "6/8",
+     "bonus_share": "1/6"
+    },
+    "neck": {
+     "item": 272229,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13668
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "3/8",
+     "bonus_share": "2/3"
+    },
+    "shoulder": {
+     "item": 271517,
+     "ilvl": 334,
+     "bonus_ids": [
+      1587,
+      6652,
+      12854,
+      13440,
+      13694,
+      13697
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "7/8",
+     "bonus_share": "1/7"
+    },
+    "chest": {
+     "item": 271522,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13690,
+      13698
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "6/8",
+     "bonus_share": "2/6"
+    },
+    "waist": {
+     "item": 271516,
+     "ilvl": 311,
+     "bonus_ids": [
+      1564,
+      6652,
+      12843,
+      13696
+     ],
+     "ilvl_most_common_any_bonus": 311,
+     "share": "2/8",
+     "bonus_share": "1/2"
+    },
+    "legs": {
+     "item": 271518,
+     "ilvl": 311,
+     "bonus_ids": [
+      1564,
+      6652,
+      12843,
+      13440,
+      13693,
+      13698
+     ],
+     "ilvl_most_common_any_bonus": 311,
+     "share": "7/8",
+     "bonus_share": "2/7"
+    },
+    "feet": {
+     "item": 244569,
+     "ilvl": 331,
+     "bonus_ids": [
+      8793,
+      8960,
+      12214,
+      12384,
+      12497,
+      13667,
+      13751,
+      13836,
+      14001
+     ],
+     "ilvl_most_common_any_bonus": 331,
+     "share": "2/8",
+     "bonus_share": "1/2"
+    },
+    "wrist": {
+     "item": 244576,
+     "ilvl": 318,
+     "bonus_ids": [
+      8790,
+      12214,
+      12497,
+      12715,
+      13667,
+      13696,
+      13751,
+      13835,
+      14001
+     ],
+     "ilvl_most_common_any_bonus": 331,
+     "share": "3/8",
+     "bonus_share": "1/3"
+    },
+    "hands": {
+     "item": 271520,
+     "ilvl": 315,
+     "bonus_ids": [
+      6652,
+      12844,
+      13440,
+      13691,
+      13697
+     ],
+     "ilvl_most_common_any_bonus": 308,
+     "share": "8/8",
+     "bonus_share": "1/8"
+    },
+    "finger1": {
+     "item": 240949,
+     "ilvl": 331,
+     "bonus_ids": [
+      8792,
+      12214,
+      12497,
+      13667,
+      13751,
+      13836,
+      14001
+     ],
+     "ilvl_most_common_any_bonus": 331,
+     "share": "2/8",
+     "bonus_share": "1/2"
+    },
+    "finger2": {
+     "item": 159459,
+     "ilvl": 311,
+     "bonus_ids": [
+      6652,
+      12699,
+      12843,
+      13440,
+      13668
+     ],
+     "ilvl_most_common_any_bonus": 311,
+     "share": "3/8",
+     "bonus_share": "2/3"
+    },
+    "trinket1": {
+     "item": 274495,
+     "ilvl": 308,
+     "bonus_ids": [
+      6652,
+      12842
+     ],
+     "ilvl_most_common_any_bonus": 308,
+     "share": "2/8",
+     "bonus_share": "1/2"
+    },
+    "trinket2": {
+     "item": 273796,
+     "ilvl": 311,
+     "bonus_ids": [
+      6652,
+      12699,
+      12843,
+      13440
+     ],
+     "ilvl_most_common_any_bonus": 311,
+     "share": "2/8",
+     "bonus_share": "2/2"
+    },
+    "back": {
+     "item": 251190,
+     "ilvl": 308,
+     "bonus_ids": [
+      6652,
+      12699,
+      12842,
+      13440,
+      13662
+     ],
+     "ilvl_most_common_any_bonus": 308,
+     "share": "2/8",
+     "bonus_share": "1/2"
+    },
+    "main_hand": {
+     "item": 245770,
+     "ilvl": 331,
+     "bonus_ids": [
+      8793,
+      8960,
+      12214,
+      12497,
+      13640,
+      13667,
+      13751,
+      13836,
+      14004
+     ],
+     "ilvl_most_common_any_bonus": 331,
+     "share": "5/8",
+     "bonus_share": "2/5"
+    },
+    "off_hand": {
+     "item": 193766,
+     "ilvl": 318,
+     "bonus_ids": [
+      6652,
+      12699,
+      12849,
+      13440
+     ],
+     "ilvl_most_common_any_bonus": 318,
+     "share": "1/8",
+     "bonus_share": "1/1"
+    }
+   }
+  },
+  "Monk-Windwalker": {
+   "role": "dps",
+   "n": 7,
+   "ilvl_median": 318,
+   "slots": {
+    "head": {
+     "item": 271519,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13692,
+      13696,
+      13698
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "7/7",
+     "bonus_share": "2/7"
+    },
+    "neck": {
+     "item": 273781,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12850,
+      13668
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "3/7",
+     "bonus_share": "1/3"
+    },
+    "shoulder": {
+     "item": 271517,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13694,
+      13697
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "5/7",
+     "bonus_share": "2/5"
+    },
+    "chest": {
+     "item": 271522,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13690,
+      13698
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "7/7",
+     "bonus_share": "2/7"
+    },
+    "waist": {
+     "item": 159317,
+     "ilvl": 321,
+     "bonus_ids": [
+      43,
+      12699,
+      12850,
+      13440,
+      13662,
+      13696
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "2/7",
+     "bonus_share": "1/2"
+    },
+    "legs": {
+     "item": 271518,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13693,
+      13698
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "6/7",
+     "bonus_share": "2/6"
+    },
+    "feet": {
+     "item": 244569,
+     "ilvl": 331,
+     "bonus_ids": [
+      8790,
+      8960,
+      12214,
+      12384,
+      12497,
+      13667,
+      13751,
+      13836,
+      14001
+     ],
+     "ilvl_most_common_any_bonus": 331,
+     "share": "4/7",
+     "bonus_share": "1/4"
+    },
+    "wrist": {
+     "item": 272246,
+     "ilvl": 308,
+     "bonus_ids": [
+      6652,
+      12842,
+      13662,
+      13696
+     ],
+     "ilvl_most_common_any_bonus": 308,
+     "share": "3/7",
+     "bonus_share": "2/3"
+    },
+    "hands": {
+     "item": 271520,
+     "ilvl": 321,
+     "bonus_ids": [
+      12846,
+      13691,
+      13697
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "5/7",
+     "bonus_share": "1/5"
+    },
+    "finger1": {
+     "item": 272147,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13668
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "2/7",
+     "bonus_share": "1/2"
+    },
+    "finger2": {
+     "item": 272149,
+     "ilvl": 308,
+     "bonus_ids": [
+      6652,
+      12842,
+      13668
+     ],
+     "ilvl_most_common_any_bonus": 308,
+     "share": "1/7",
+     "bonus_share": "1/1"
+    },
+    "trinket1": {
+     "item": 248583,
+     "ilvl": 308,
+     "bonus_ids": [
+      6652,
+      12842,
+      13183
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "3/7",
+     "bonus_share": "1/3"
+    },
+    "trinket2": {
+     "item": 270164,
+     "ilvl": 308,
+     "bonus_ids": [
+      6652,
+      12842,
+      13333
+     ],
+     "ilvl_most_common_any_bonus": 308,
+     "share": "1/7",
+     "bonus_share": "1/1"
+    },
+    "back": {
+     "item": 271514,
+     "ilvl": 321,
+     "bonus_ids": [
+      42,
+      1574,
+      12846
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "1/7",
+     "bonus_share": "1/1"
+    },
+    "main_hand": {
+     "item": 245771,
+     "ilvl": 331,
+     "bonus_ids": [
+      8790,
+      8960,
+      12214,
+      12497,
+      12693,
+      13751,
+      13836,
+      14004
+     ],
+     "ilvl_most_common_any_bonus": 331,
+     "share": "2/7",
+     "bonus_share": "1/2"
+    },
+    "off_hand": {
+     "item": 270930,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12850,
+      13334
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "1/7",
+     "bonus_share": "1/1"
+    }
+   }
+  },
+  "Paladin-Holy": {
+   "role": "healers",
+   "n": 14,
+   "ilvl_median": 317.0,
+   "slots": {
+    "head": {
+     "item": 271465,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13692,
+      13696,
+      13698
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "12/14",
+     "bonus_share": "2/12"
+    },
+    "neck": {
+     "item": 272229,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13668
+     ],
+     "ilvl_most_common_any_bonus": 308,
+     "share": "5/14",
+     "bonus_share": "2/5"
+    },
+    "shoulder": {
+     "item": 271463,
+     "ilvl": 334,
+     "bonus_ids": [
+      6652,
+      12854,
+      13334,
+      13694,
+      13697
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "13/14",
+     "bonus_share": "2/13"
+    },
+    "chest": {
+     "item": 271468,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13690,
+      13698
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "12/14",
+     "bonus_share": "2/12"
+    },
+    "waist": {
+     "item": 159418,
+     "ilvl": 311,
+     "bonus_ids": [
+      6652,
+      12699,
+      12843,
+      13440,
+      13662,
+      13696
+     ],
+     "ilvl_most_common_any_bonus": 311,
+     "share": "5/14",
+     "bonus_share": "3/5"
+    },
+    "legs": {
+     "item": 271464,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13693,
+      13698
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "13/14",
+     "bonus_share": "3/13"
+    },
+    "feet": {
+     "item": 272256,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13662
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "4/14",
+     "bonus_share": "2/4"
+    },
+    "wrist": {
+     "item": 237834,
+     "ilvl": 318,
+     "bonus_ids": [
+      8793,
+      8960,
+      12214,
+      12384,
+      12497,
+      13667,
+      13696,
+      13751,
+      13835,
+      14001
+     ],
+     "ilvl_most_common_any_bonus": 331,
+     "share": "4/14",
+     "bonus_share": "1/4"
+    },
+    "hands": {
+     "item": 271466,
+     "ilvl": 308,
+     "bonus_ids": [
+      6652,
+      12838,
+      13691,
+      13697
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "10/14",
+     "bonus_share": "2/10"
+    },
+    "finger1": {
+     "item": 272150,
+     "ilvl": 321,
+     "bonus_ids": [
+      41,
+      12846,
+      13668
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "3/14",
+     "bonus_share": "1/3"
+    },
+    "finger2": {
+     "item": 240949,
+     "ilvl": 305,
+     "bonus_ids": [
+      8793,
+      12214,
+      12497,
+      13667,
+      13751,
+      14001
+     ],
+     "ilvl_most_common_any_bonus": 305,
+     "share": "2/14",
+     "bonus_share": "1/2"
+    },
+    "trinket1": {
+     "item": 270162,
+     "ilvl": 324,
+     "bonus_ids": [
+      6652,
+      12851,
+      13334
+     ],
+     "ilvl_most_common_any_bonus": 324,
+     "share": "2/14",
+     "bonus_share": "1/2"
+    },
+    "trinket2": {
+     "item": 274493,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "4/14",
+     "bonus_share": "2/4"
+    },
+    "back": {
+     "item": 251190,
+     "ilvl": 318,
+     "bonus_ids": [
+      6652,
+      12699,
+      12845,
+      13440,
+      13662
+     ],
+     "ilvl_most_common_any_bonus": 318,
+     "share": "5/14",
+     "bonus_share": "1/5"
+    },
+    "main_hand": {
+     "item": 237843,
+     "ilvl": 331,
+     "bonus_ids": [
+      8793,
+      8960,
+      12214,
+      12497,
+      12693,
+      13667,
+      13751,
+      13836,
+      14001
+     ],
+     "ilvl_most_common_any_bonus": 331,
+     "share": "5/14",
+     "bonus_share": "1/5"
+    },
+    "off_hand": {
+     "item": 237831,
+     "ilvl": 331,
+     "bonus_ids": [
+      8790,
+      8960,
+      12214,
+      12384,
+      12497,
+      13667,
+      13751,
+      13836,
+      14001
+     ],
+     "ilvl_most_common_any_bonus": 331,
+     "share": "5/14",
+     "bonus_share": "2/5"
+    }
+   }
+  },
+  "Paladin-Protection": {
+   "role": "tanks",
+   "n": 7,
+   "ilvl_median": 319,
+   "slots": {
+    "head": {
+     "item": 271465,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13440,
+      13692,
+      13696,
+      13698
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "5/7",
+     "bonus_share": "2/5"
+    },
+    "neck": {
+     "item": 273781,
+     "ilvl": 318,
+     "bonus_ids": [
+      6652,
+      12849,
+      13668
+     ],
+     "ilvl_most_common_any_bonus": 318,
+     "share": "2/7",
+     "bonus_share": "2/2"
+    },
+    "shoulder": {
+     "item": 271463,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13694,
+      13697
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "6/7",
+     "bonus_share": "2/6"
+    },
+    "chest": {
+     "item": 271468,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13440,
+      13690,
+      13698
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "6/7",
+     "bonus_share": "1/6"
+    },
+    "waist": {
+     "item": 159442,
+     "ilvl": 318,
+     "bonus_ids": [
+      6652,
+      12699,
+      12849,
+      13440,
+      13662,
+      13696
+     ],
+     "ilvl_most_common_any_bonus": 318,
+     "share": "2/7",
+     "bonus_share": "1/2"
+    },
+    "legs": {
+     "item": 271464,
+     "ilvl": 334,
+     "bonus_ids": [
+      6652,
+      12854,
+      13440,
+      13693,
+      13698
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "6/7",
+     "bonus_share": "1/6"
+    },
+    "feet": {
+     "item": 193728,
+     "ilvl": 311,
+     "bonus_ids": [
+      6652,
+      12699,
+      12843,
+      13440,
+      13662
+     ],
+     "ilvl_most_common_any_bonus": 311,
+     "share": "3/7",
+     "bonus_share": "2/3"
+    },
+    "wrist": {
+     "item": 251133,
+     "ilvl": 311,
+     "bonus_ids": [
+      40,
+      12699,
+      12843,
+      13440,
+      13662,
+      13696
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "3/7",
+     "bonus_share": "1/3"
+    },
+    "hands": {
+     "item": 271466,
+     "ilvl": 334,
+     "bonus_ids": [
+      6652,
+      12854,
+      13440,
+      13691,
+      13697
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "7/7",
+     "bonus_share": "2/7"
+    },
+    "finger1": {
+     "item": 273792,
+     "ilvl": 311,
+     "bonus_ids": [
+      6652,
+      12699,
+      12843,
+      13440,
+      13668
+     ],
+     "ilvl_most_common_any_bonus": 311,
+     "share": "2/7",
+     "bonus_share": "2/2"
+    },
+    "finger2": {
+     "item": 252258,
+     "ilvl": 311,
+     "bonus_ids": [
+      6652,
+      12699,
+      12843,
+      13440,
+      13668
+     ],
+     "ilvl_most_common_any_bonus": 311,
+     "share": "2/7",
+     "bonus_share": "2/2"
+    },
+    "trinket1": {
+     "item": 270175,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13334
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "1/7",
+     "bonus_share": "1/1"
+    },
+    "trinket2": {
+     "item": 270173,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13334
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "2/7",
+     "bonus_share": "1/2"
+    },
+    "back": {
+     "item": 251190,
+     "ilvl": 311,
+     "bonus_ids": [
+      6652,
+      12699,
+      12843,
+      13440,
+      13662
+     ],
+     "ilvl_most_common_any_bonus": 311,
+     "share": "2/7",
+     "bonus_share": "1/2"
+    },
+    "main_hand": {
+     "item": 251218,
+     "ilvl": 334,
+     "bonus_ids": [
+      6652,
+      12701,
+      12854,
+      13440
+     ],
+     "ilvl_most_common_any_bonus": 334,
+     "share": "2/7",
+     "bonus_share": "1/2"
+    },
+    "off_hand": {
+     "item": 237831,
+     "ilvl": 331,
+     "bonus_ids": [
+      8795,
+      8960,
+      12214,
+      12384,
+      12497,
+      13751,
+      13836,
+      14001
+     ],
+     "ilvl_most_common_any_bonus": 331,
+     "share": "3/7",
+     "bonus_share": "1/3"
+    }
+   }
+  },
+  "Paladin-Retribution": {
+   "role": "dps",
+   "n": 31,
+   "ilvl_median": 316,
+   "slots": {
+    "head": {
+     "item": 271465,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13692,
+      13696,
+      13698
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "29/31",
+     "bonus_share": "10/29"
+    },
+    "neck": {
+     "item": 272229,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13668
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "10/31",
+     "bonus_share": "3/10"
+    },
+    "shoulder": {
+     "item": 271463,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13694,
+      13697
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "27/31",
+     "bonus_share": "11/27"
+    },
+    "chest": {
+     "item": 271468,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13690,
+      13698
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "30/31",
+     "bonus_share": "6/30"
+    },
+    "waist": {
+     "item": 272261,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13662,
+      13696
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "12/31",
+     "bonus_share": "3/12"
+    },
+    "legs": {
+     "item": 271464,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13693,
+      13698
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "22/31",
+     "bonus_share": "11/22"
+    },
+    "feet": {
+     "item": 272256,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13662
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "16/31",
+     "bonus_share": "5/16"
+    },
+    "wrist": {
+     "item": 272262,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13662,
+      13696
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "11/31",
+     "bonus_share": "4/11"
+    },
+    "hands": {
+     "item": 271466,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13691,
+      13697
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "28/31",
+     "bonus_share": "10/28"
+    },
+    "finger1": {
+     "item": 272150,
+     "ilvl": 308,
+     "bonus_ids": [
+      6652,
+      12842,
+      13668
+     ],
+     "ilvl_most_common_any_bonus": 308,
+     "share": "7/31",
+     "bonus_share": "2/7"
+    },
+    "finger2": {
+     "item": 272149,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13668
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "7/31",
+     "bonus_share": "3/7"
+    },
+    "trinket1": {
+     "item": 274493,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "6/31",
+     "bonus_share": "3/6"
+    },
+    "trinket2": {
+     "item": 265657,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "7/31",
+     "bonus_share": "3/7"
+    },
+    "back": {
+     "item": 272225,
+     "ilvl": 311,
+     "bonus_ids": [
+      6652,
+      12843,
+      13662
+     ],
+     "ilvl_most_common_any_bonus": 311,
+     "share": "7/31",
+     "bonus_share": "3/7"
+    },
+    "main_hand": {
+     "item": 237846,
+     "ilvl": 331,
+     "bonus_ids": [
+      8791,
+      12214,
+      12497,
+      12715,
+      13751,
+      13836,
+      14004
+     ],
+     "ilvl_most_common_any_bonus": 331,
+     "share": "10/31",
+     "bonus_share": "2/10"
+    }
+   }
+  },
+  "Priest-Discipline": {
+   "role": "healers",
+   "n": 6,
+   "ilvl_median": 316.5,
+   "slots": {
+    "head": {
+     "item": 271555,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13692,
+      13696,
+      13698
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "6/6",
+     "bonus_share": "2/6"
+    },
+    "neck": {
+     "item": 268265,
+     "ilvl": 318,
+     "bonus_ids": [
+      6652,
+      12849,
+      13334,
+      13668,
+      13987
+     ],
+     "ilvl_most_common_any_bonus": 318,
+     "share": "2/6",
+     "bonus_share": "1/2"
+    },
+    "shoulder": {
+     "item": 271553,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13694,
+      13697
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "6/6",
+     "bonus_share": "2/6"
+    },
+    "chest": {
+     "item": 271558,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13440,
+      13690,
+      13698
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "5/6",
+     "bonus_share": "2/5"
+    },
+    "waist": {
+     "item": 271552,
+     "ilvl": 308,
+     "bonus_ids": [
+      6652,
+      12842,
+      13695,
+      13696
+     ],
+     "ilvl_most_common_any_bonus": 308,
+     "share": "2/6",
+     "bonus_share": "1/2"
+    },
+    "legs": {
+     "item": 271554,
+     "ilvl": 311,
+     "bonus_ids": [
+      6652,
+      12843,
+      13440,
+      13693,
+      13698
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "5/6",
+     "bonus_share": "1/5"
+    },
+    "feet": {
+     "item": 251219,
+     "ilvl": 315,
+     "bonus_ids": [
+      6652,
+      12699,
+      12844,
+      13440,
+      13662
+     ],
+     "ilvl_most_common_any_bonus": 315,
+     "share": "2/6",
+     "bonus_share": "1/2"
+    },
+    "wrist": {
+     "item": 272238,
+     "ilvl": 308,
+     "bonus_ids": [
+      6652,
+      12842,
+      13662,
+      13696
+     ],
+     "ilvl_most_common_any_bonus": 308,
+     "share": "2/6",
+     "bonus_share": "1/2"
+    },
+    "hands": {
+     "item": 271556,
+     "ilvl": 321,
+     "bonus_ids": [
+      42,
+      12846,
+      13691,
+      13697
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "4/6",
+     "bonus_share": "1/4"
+    },
+    "finger1": {
+     "item": 251136,
+     "ilvl": 315,
+     "bonus_ids": [
+      6652,
+      12699,
+      12844,
+      13440,
+      13668
+     ],
+     "ilvl_most_common_any_bonus": 315,
+     "share": "2/6",
+     "bonus_share": "1/2"
+    },
+    "finger2": {
+     "item": 272149,
+     "ilvl": 308,
+     "bonus_ids": [
+      6652,
+      12842,
+      13668
+     ],
+     "ilvl_most_common_any_bonus": 308,
+     "share": "2/6",
+     "bonus_share": "1/2"
+    },
+    "trinket1": {
+     "item": 250215,
+     "ilvl": 311,
+     "bonus_ids": [
+      40,
+      12699,
+      12843,
+      13440
+     ],
+     "ilvl_most_common_any_bonus": 311,
+     "share": "2/6",
+     "bonus_share": "1/2"
+    },
+    "trinket2": {
+     "item": 274493,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "2/6",
+     "bonus_share": "1/2"
+    },
+    "back": {
+     "item": 251190,
+     "ilvl": 311,
+     "bonus_ids": [
+      6652,
+      12699,
+      12843,
+      13440,
+      13662
+     ],
+     "ilvl_most_common_any_bonus": 311,
+     "share": "1/6",
+     "bonus_share": "1/1"
+    },
+    "main_hand": {
+     "item": 272270,
+     "ilvl": 321,
+     "bonus_ids": [
+      43,
+      12846
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "2/6",
+     "bonus_share": "2/2"
+    },
+    "off_hand": {
+     "item": 245769,
+     "ilvl": 331,
+     "bonus_ids": [
+      8790,
+      8960,
+      12214,
+      12497,
+      13667,
+      13751,
+      13771,
+      13836,
+      14001
+     ],
+     "ilvl_most_common_any_bonus": 331,
+     "share": "2/6",
+     "bonus_share": "1/2"
+    }
+   }
+  },
+  "Priest-Holy": {
+   "role": "healers",
+   "n": 16,
+   "ilvl_median": 315.5,
+   "slots": {
+    "head": {
+     "item": 271555,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13692,
+      13696,
+      13698
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "15/16",
+     "bonus_share": "2/15"
+    },
+    "neck": {
+     "item": 268265,
+     "ilvl": 308,
+     "bonus_ids": [
+      6652,
+      12838,
+      13332,
+      13668,
+      13987
+     ],
+     "ilvl_most_common_any_bonus": 308,
+     "share": "3/16",
+     "bonus_share": "2/3"
+    },
+    "shoulder": {
+     "item": 271553,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13694,
+      13697
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "14/16",
+     "bonus_share": "4/14"
+    },
+    "chest": {
+     "item": 271558,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13690,
+      13698
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "14/16",
+     "bonus_share": "4/14"
+    },
+    "waist": {
+     "item": 272237,
+     "ilvl": 315,
+     "bonus_ids": [
+      6652,
+      12844,
+      13662,
+      13696
+     ],
+     "ilvl_most_common_any_bonus": 308,
+     "share": "5/16",
+     "bonus_share": "1/5"
+    },
+    "legs": {
+     "item": 271554,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13440,
+      13693,
+      13698
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "12/16",
+     "bonus_share": "2/12"
+    },
+    "feet": {
+     "item": 272232,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13662
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "3/16",
+     "bonus_share": "3/3"
+    },
+    "wrist": {
+     "item": 239648,
+     "ilvl": 331,
+     "bonus_ids": [
+      8793,
+      8960,
+      12214,
+      12384,
+      12497,
+      13667,
+      13696,
+      13751,
+      13836,
+      14001
+     ],
+     "ilvl_most_common_any_bonus": 331,
+     "share": "5/16",
+     "bonus_share": "1/5"
+    },
+    "hands": {
+     "item": 271556,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13691,
+      13697
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "12/16",
+     "bonus_share": "3/12"
+    },
+    "finger1": {
+     "item": 273792,
+     "ilvl": 311,
+     "bonus_ids": [
+      6652,
+      12699,
+      12843,
+      13440,
+      13668
+     ],
+     "ilvl_most_common_any_bonus": 311,
+     "share": "3/16",
+     "bonus_share": "2/3"
+    },
+    "finger2": {
+     "item": 272149,
+     "ilvl": 308,
+     "bonus_ids": [
+      6652,
+      12838,
+      13668
+     ],
+     "ilvl_most_common_any_bonus": 308,
+     "share": "2/16",
+     "bonus_share": "1/2"
+    },
+    "trinket1": {
+     "item": 270162,
+     "ilvl": 295,
+     "bonus_ids": [
+      6652,
+      12830,
+      13332
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "4/16",
+     "bonus_share": "1/4"
+    },
+    "trinket2": {
+     "item": 274493,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846
+     ],
+     "ilvl_most_common_any_bonus": 308,
+     "share": "3/16",
+     "bonus_share": "1/3"
+    },
+    "back": {
+     "item": 193763,
+     "ilvl": 311,
+     "bonus_ids": [
+      6652,
+      12699,
+      12843,
+      13440,
+      13662
+     ],
+     "ilvl_most_common_any_bonus": 318,
+     "share": "3/16",
+     "bonus_share": "1/3"
+    },
+    "main_hand": {
+     "item": 245770,
+     "ilvl": 331,
+     "bonus_ids": [
+      8790,
+      12214,
+      12497,
+      12715,
+      13667,
+      13751,
+      13836,
+      14004
+     ],
+     "ilvl_most_common_any_bonus": 331,
+     "share": "5/16",
+     "bonus_share": "2/5"
+    },
+    "off_hand": {
+     "item": 272275,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "3/16",
+     "bonus_share": "3/3"
+    }
+   }
+  },
+  "Priest-Shadow": {
+   "role": "dps",
+   "n": 4,
+   "ilvl_median": 315.0,
+   "slots": {
+    "head": {
+     "item": 271555,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13692,
+      13696,
+      13698
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "4/4",
+     "bonus_share": "2/4"
+    },
+    "neck": {
+     "item": 272228,
+     "ilvl": 298,
+     "bonus_ids": [
+      40,
+      11215,
+      12835,
+      13668
+     ],
+     "ilvl_most_common_any_bonus": 298,
+     "share": "1/4",
+     "bonus_share": "1/1"
+    },
+    "shoulder": {
+     "item": 271553,
+     "ilvl": 318,
+     "bonus_ids": [
+      6652,
+      12849,
+      13334,
+      13694,
+      13697
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "4/4",
+     "bonus_share": "1/4"
+    },
+    "chest": {
+     "item": 271558,
+     "ilvl": 308,
+     "bonus_ids": [
+      6652,
+      12838,
+      13690,
+      13698
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "3/4",
+     "bonus_share": "1/3"
+    },
+    "waist": {
+     "item": 268232,
+     "ilvl": 318,
+     "bonus_ids": [
+      6652,
+      12849,
+      13334,
+      13662,
+      13696
+     ],
+     "ilvl_most_common_any_bonus": 318,
+     "share": "1/4",
+     "bonus_share": "1/1"
+    },
+    "legs": {
+     "item": 271554,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13334,
+      13693,
+      13698
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "3/4",
+     "bonus_share": "1/3"
+    },
+    "feet": {
+     "item": 272232,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13662
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "2/4",
+     "bonus_share": "2/2"
+    },
+    "wrist": {
+     "item": 272238,
+     "ilvl": 305,
+     "bonus_ids": [
+      6652,
+      12841,
+      13662,
+      13695
+     ],
+     "ilvl_most_common_any_bonus": 305,
+     "share": "3/4",
+     "bonus_share": "1/3"
+    },
+    "hands": {
+     "item": 271556,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13691,
+      13697
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "3/4",
+     "bonus_share": "2/3"
+    },
+    "finger1": {
+     "item": 171699,
+     "ilvl": 318,
+     "bonus_ids": [
+      7756,
+      8902,
+      12699,
+      12845,
+      13668
+     ],
+     "ilvl_most_common_any_bonus": 318,
+     "share": "1/4",
+     "bonus_share": "1/1"
+    },
+    "finger2": {
+     "item": 272148,
+     "ilvl": 308,
+     "bonus_ids": [
+      6652,
+      11215,
+      12838,
+      13668
+     ],
+     "ilvl_most_common_any_bonus": 308,
+     "share": "2/4",
+     "bonus_share": "1/2"
+    },
+    "trinket1": {
+     "item": 274493,
+     "ilvl": 315,
+     "bonus_ids": [
+      6652,
+      12844
+     ],
+     "ilvl_most_common_any_bonus": 315,
+     "share": "1/4",
+     "bonus_share": "1/1"
+    },
+    "trinket2": {
+     "item": 274493,
+     "ilvl": 308,
+     "bonus_ids": [
+      6652,
+      12838
+     ],
+     "ilvl_most_common_any_bonus": 308,
+     "share": "2/4",
+     "bonus_share": "1/2"
+    },
+    "back": {
+     "item": 259360,
+     "ilvl": 295,
+     "bonus_ids": [
+      6652,
+      12830,
+      13662
+     ],
+     "ilvl_most_common_any_bonus": 295,
+     "share": "1/4",
+     "bonus_share": "1/1"
+    },
+    "main_hand": {
+     "item": 272273,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "2/4",
+     "bonus_share": "2/2"
+    },
+    "off_hand": {
+     "item": 273779,
+     "ilvl": 308,
+     "bonus_ids": [
+      6652,
+      12699,
+      12838,
+      13439
+     ],
+     "ilvl_most_common_any_bonus": 308,
+     "share": "1/4",
+     "bonus_share": "1/1"
+    }
+   }
+  },
+  "Rogue-Assassination": {
+   "role": "dps",
+   "n": 3,
+   "ilvl_median": 317,
+   "slots": {
+    "head": {
+     "item": 272242,
+     "ilvl": 308,
+     "bonus_ids": [
+      6652,
+      12842,
+      13662,
+      13696
+     ],
+     "ilvl_most_common_any_bonus": 308,
+     "share": "1/3",
+     "bonus_share": "1/1"
+    },
+    "neck": {
+     "item": 273781,
+     "ilvl": 318,
+     "bonus_ids": [
+      6652,
+      12699,
+      12849,
+      13440,
+      13668
+     ],
+     "ilvl_most_common_any_bonus": 318,
+     "share": "2/3",
+     "bonus_share": "1/2"
+    },
+    "shoulder": {
+     "item": 271508,
+     "ilvl": 311,
+     "bonus_ids": [
+      6652,
+      12843,
+      13694,
+      13697
+     ],
+     "ilvl_most_common_any_bonus": 311,
+     "share": "3/3",
+     "bonus_share": "1/3"
+    },
+    "chest": {
+     "item": 271513,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13690,
+      13698
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "3/3",
+     "bonus_share": "2/3"
+    },
+    "waist": {
+     "item": 159317,
+     "ilvl": 315,
+     "bonus_ids": [
+      6652,
+      12699,
+      12844,
+      13440,
+      13662,
+      13696
+     ],
+     "ilvl_most_common_any_bonus": 315,
+     "share": "1/3",
+     "bonus_share": "1/1"
+    },
+    "legs": {
+     "item": 271509,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13440,
+      13693,
+      13698
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "3/3",
+     "bonus_share": "1/3"
+    },
+    "feet": {
+     "item": 272240,
+     "ilvl": 305,
+     "bonus_ids": [
+      40,
+      12841,
+      13662
+     ],
+     "ilvl_most_common_any_bonus": 305,
+     "share": "2/3",
+     "bonus_share": "1/2"
+    },
+    "wrist": {
+     "item": 251135,
+     "ilvl": 334,
+     "bonus_ids": [
+      6652,
+      12854,
+      13662,
+      13696
+     ],
+     "ilvl_most_common_any_bonus": 334,
+     "share": "2/3",
+     "bonus_share": "1/2"
+    },
+    "hands": {
+     "item": 271511,
+     "ilvl": 302,
+     "bonus_ids": [
+      41,
+      12836,
+      13691,
+      13697
+     ],
+     "ilvl_most_common_any_bonus": 302,
+     "share": "3/3",
+     "bonus_share": "1/3"
+    },
+    "finger1": {
+     "item": 272147,
+     "ilvl": 308,
+     "bonus_ids": [
+      6652,
+      12838,
+      13668
+     ],
+     "ilvl_most_common_any_bonus": 308,
+     "share": "1/3",
+     "bonus_share": "1/1"
+    },
+    "finger2": {
+     "item": 162544,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12699,
+      12846,
+      13440,
+      13668
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "1/3",
+     "bonus_share": "1/1"
+    },
+    "trinket1": {
+     "item": 273797,
+     "ilvl": 324,
+     "bonus_ids": [
+      6652,
+      12851
+     ],
+     "ilvl_most_common_any_bonus": 324,
+     "share": "1/3",
+     "bonus_share": "1/1"
+    },
+    "trinket2": {
+     "item": 250259,
+     "ilvl": 321,
+     "bonus_ids": [
+      40,
+      12699,
+      12846,
+      13440
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "1/3",
+     "bonus_share": "1/1"
+    },
+    "back": {
+     "item": 251190,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12850,
+      13662
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "1/3",
+     "bonus_share": "1/1"
+    },
+    "main_hand": {
+     "item": 237837,
+     "ilvl": 331,
+     "bonus_ids": [
+      8791,
+      8960,
+      12214,
+      12497,
+      13751,
+      13771,
+      13836,
+      14001
+     ],
+     "ilvl_most_common_any_bonus": 331,
+     "share": "2/3",
+     "bonus_share": "1/2"
+    },
+    "off_hand": {
+     "item": 272268,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "2/3",
+     "bonus_share": "1/2"
+    }
+   }
+  },
+  "Rogue-Outlaw": {
+   "role": "dps",
+   "n": 2,
+   "ilvl_median": 315.0,
+   "slots": {
+    "head": {
+     "item": 273791,
+     "ilvl": 321,
+     "bonus_ids": [
+      42,
+      12699,
+      12846,
+      13440,
+      13662,
+      13696
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "1/2",
+     "bonus_share": "1/1"
+    },
+    "neck": {
+     "item": 272229,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13668
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "2/2",
+     "bonus_share": "2/2"
+    },
+    "shoulder": {
+     "item": 272244,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13662
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "1/2",
+     "bonus_share": "1/1"
+    },
+    "chest": {
+     "item": 251226,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12699,
+      12846,
+      13440,
+      13662
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "1/2",
+     "bonus_share": "1/1"
+    },
+    "waist": {
+     "item": 275513,
+     "ilvl": 315,
+     "bonus_ids": [
+      6652,
+      12844,
+      13662,
+      13696
+     ],
+     "ilvl_most_common_any_bonus": 315,
+     "share": "1/2",
+     "bonus_share": "1/1"
+    },
+    "legs": {
+     "item": 277783,
+     "ilvl": 308,
+     "bonus_ids": [
+      41,
+      12838,
+      13662
+     ],
+     "ilvl_most_common_any_bonus": 308,
+     "share": "1/2",
+     "bonus_share": "1/1"
+    },
+    "feet": {
+     "item": 251153,
+     "ilvl": 308,
+     "bonus_ids": [
+      6652,
+      12699,
+      12838,
+      13440,
+      13662
+     ],
+     "ilvl_most_common_any_bonus": 308,
+     "share": "1/2",
+     "bonus_share": "1/1"
+    },
+    "wrist": {
+     "item": 272246,
+     "ilvl": 311,
+     "bonus_ids": [
+      6652,
+      12843,
+      13662,
+      13696
+     ],
+     "ilvl_most_common_any_bonus": 311,
+     "share": "1/2",
+     "bonus_share": "1/1"
+    },
+    "hands": {
+     "item": 272241,
+     "ilvl": 308,
+     "bonus_ids": [
+      6652,
+      12842,
+      13662
+     ],
+     "ilvl_most_common_any_bonus": 308,
+     "share": "1/2",
+     "bonus_share": "1/1"
+    },
+    "finger1": {
+     "item": 279010,
+     "ilvl": 308,
+     "bonus_ids": [
+      6652,
+      12838,
+      13668
+     ],
+     "ilvl_most_common_any_bonus": 308,
+     "share": "1/2",
+     "bonus_share": "1/1"
+    },
+    "finger2": {
+     "item": 272150,
+     "ilvl": 315,
+     "bonus_ids": [
+      6652,
+      12844,
+      13668
+     ],
+     "ilvl_most_common_any_bonus": 315,
+     "share": "1/2",
+     "bonus_share": "1/1"
+    },
+    "trinket1": {
+     "item": 274497,
+     "ilvl": 308,
+     "bonus_ids": [
+      41,
+      12838
+     ],
+     "ilvl_most_common_any_bonus": 308,
+     "share": "1/2",
+     "bonus_share": "1/1"
+    },
+    "trinket2": {
+     "item": 248583,
+     "ilvl": 315,
+     "bonus_ids": [
+      6652,
+      12844,
+      13183
+     ],
+     "ilvl_most_common_any_bonus": 315,
+     "share": "1/2",
+     "bonus_share": "1/1"
+    },
+    "back": {
+     "item": 272230,
+     "ilvl": 308,
+     "bonus_ids": [
+      6652,
+      12842,
+      13662
+     ],
+     "ilvl_most_common_any_bonus": 308,
+     "share": "2/2",
+     "bonus_share": "1/2"
+    },
+    "main_hand": {
+     "item": 251186,
+     "ilvl": 315,
+     "bonus_ids": [
+      6652,
+      12701,
+      12844,
+      13440
+     ],
+     "ilvl_most_common_any_bonus": 315,
+     "share": "1/2",
+     "bonus_share": "1/1"
+    },
+    "off_hand": {
+     "item": 275535,
+     "ilvl": 315,
+     "bonus_ids": [
+      6652,
+      12844
+     ],
+     "ilvl_most_common_any_bonus": 315,
+     "share": "1/2",
+     "bonus_share": "1/1"
+    }
+   }
+  },
+  "Rogue-Subtlety": {
+   "role": "dps",
+   "n": 10,
+   "ilvl_median": 317.0,
+   "slots": {
+    "head": {
+     "item": 271510,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13692,
+      13696,
+      13698
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "9/10",
+     "bonus_share": "2/9"
+    },
+    "neck": {
+     "item": 272229,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13668
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "6/10",
+     "bonus_share": "4/6"
+    },
+    "shoulder": {
+     "item": 271508,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13694,
+      13697
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "8/10",
+     "bonus_share": "4/8"
+    },
+    "chest": {
+     "item": 271513,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13690,
+      13698
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "9/10",
+     "bonus_share": "3/9"
+    },
+    "waist": {
+     "item": 272245,
+     "ilvl": 305,
+     "bonus_ids": [
+      6652,
+      12841,
+      13662,
+      13696
+     ],
+     "ilvl_most_common_any_bonus": 305,
+     "share": "5/10",
+     "bonus_share": "3/5"
+    },
+    "legs": {
+     "item": 271509,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13693,
+      13698
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "9/10",
+     "bonus_share": "4/9"
+    },
+    "feet": {
+     "item": 272240,
+     "ilvl": 305,
+     "bonus_ids": [
+      6652,
+      12841,
+      13662
+     ],
+     "ilvl_most_common_any_bonus": 305,
+     "share": "6/10",
+     "bonus_share": "2/6"
+    },
+    "wrist": {
+     "item": 244576,
+     "ilvl": 331,
+     "bonus_ids": [
+      8793,
+      8960,
+      12214,
+      12384,
+      12497,
+      13667,
+      13696,
+      13751,
+      13836,
+      14001
+     ],
+     "ilvl_most_common_any_bonus": 331,
+     "share": "5/10",
+     "bonus_share": "2/5"
+    },
+    "hands": {
+     "item": 271511,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13691,
+      13697
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "8/10",
+     "bonus_share": "3/8"
+    },
+    "finger1": {
+     "item": 272150,
+     "ilvl": 305,
+     "bonus_ids": [
+      6652,
+      12841,
+      13668
+     ],
+     "ilvl_most_common_any_bonus": 305,
+     "share": "2/10",
+     "bonus_share": "1/2"
+    },
+    "finger2": {
+     "item": 272147,
+     "ilvl": 305,
+     "bonus_ids": [
+      6652,
+      12841,
+      13668
+     ],
+     "ilvl_most_common_any_bonus": 305,
+     "share": "3/10",
+     "bonus_share": "1/3"
+    },
+    "trinket1": {
+     "item": 251792,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "3/10",
+     "bonus_share": "2/3"
+    },
+    "trinket2": {
+     "item": 274493,
+     "ilvl": 308,
+     "bonus_ids": [
+      6652,
+      12838
+     ],
+     "ilvl_most_common_any_bonus": 308,
+     "share": "2/10",
+     "bonus_share": "1/2"
+    },
+    "back": {
+     "item": 272225,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13662
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "3/10",
+     "bonus_share": "2/3"
+    },
+    "main_hand": {
+     "item": 237837,
+     "ilvl": 331,
+     "bonus_ids": [
+      8790,
+      8960,
+      12214,
+      12497,
+      13667,
+      13751,
+      13771,
+      13836,
+      14001
+     ],
+     "ilvl_most_common_any_bonus": 331,
+     "share": "6/10",
+     "bonus_share": "2/6"
+    },
+    "off_hand": {
+     "item": 272268,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "4/10",
+     "bonus_share": "3/4"
+    }
+   }
+  },
+  "Shaman-Elemental": {
+   "role": "dps",
+   "n": 11,
+   "ilvl_median": 316,
+   "slots": {
+    "head": {
+     "item": 271483,
+     "ilvl": 308,
+     "bonus_ids": [
+      1561,
+      6652,
+      12842,
+      13440,
+      13692,
+      13696,
+      13698
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "9/11",
+     "bonus_share": "2/9"
+    },
+    "neck": {
+     "item": 272229,
+     "ilvl": 315,
+     "bonus_ids": [
+      6652,
+      12844,
+      13668
+     ],
+     "ilvl_most_common_any_bonus": 315,
+     "share": "3/11",
+     "bonus_share": "1/3"
+    },
+    "shoulder": {
+     "item": 271481,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13694,
+      13697
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "8/11",
+     "bonus_share": "3/8"
+    },
+    "chest": {
+     "item": 271486,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13690,
+      13698
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "10/11",
+     "bonus_share": "2/10"
+    },
+    "waist": {
+     "item": 272253,
+     "ilvl": 318,
+     "bonus_ids": [
+      6652,
+      12845,
+      13662,
+      13696
+     ],
+     "ilvl_most_common_any_bonus": 318,
+     "share": "3/11",
+     "bonus_share": "1/3"
+    },
+    "legs": {
+     "item": 271482,
+     "ilvl": 311,
+     "bonus_ids": [
+      6652,
+      12843,
+      13334,
+      13693,
+      13698
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "10/11",
+     "bonus_share": "2/10"
+    },
+    "feet": {
+     "item": 272248,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13662
+     ],
+     "ilvl_most_common_any_bonus": 311,
+     "share": "6/11",
+     "bonus_share": "2/6"
+    },
+    "wrist": {
+     "item": 272254,
+     "ilvl": 315,
+     "bonus_ids": [
+      6652,
+      12844,
+      13662,
+      13696
+     ],
+     "ilvl_most_common_any_bonus": 315,
+     "share": "4/11",
+     "bonus_share": "1/4"
+    },
+    "hands": {
+     "item": 271484,
+     "ilvl": 315,
+     "bonus_ids": [
+      6652,
+      12844,
+      13691,
+      13697
+     ],
+     "ilvl_most_common_any_bonus": 315,
+     "share": "10/11",
+     "bonus_share": "2/10"
+    },
+    "finger1": {
+     "item": 272147,
+     "ilvl": 315,
+     "bonus_ids": [
+      6652,
+      12844,
+      13668
+     ],
+     "ilvl_most_common_any_bonus": 315,
+     "share": "2/11",
+     "bonus_share": "1/2"
+    },
+    "finger2": {
+     "item": 272148,
+     "ilvl": 308,
+     "bonus_ids": [
+      6652,
+      12842,
+      13668
+     ],
+     "ilvl_most_common_any_bonus": 308,
+     "share": "2/11",
+     "bonus_share": "1/2"
+    },
+    "trinket1": {
+     "item": 270167,
+     "ilvl": 315,
+     "bonus_ids": [
+      6652,
+      12844,
+      13333
+     ],
+     "ilvl_most_common_any_bonus": 315,
+     "share": "2/11",
+     "bonus_share": "1/2"
+    },
+    "trinket2": {
+     "item": 274495,
+     "ilvl": 311,
+     "bonus_ids": [
+      6652,
+      12843
+     ],
+     "ilvl_most_common_any_bonus": 311,
+     "share": "2/11",
+     "bonus_share": "1/2"
+    },
+    "back": {
+     "item": 251190,
+     "ilvl": 315,
+     "bonus_ids": [
+      6652,
+      12699,
+      12844,
+      13440,
+      13662
+     ],
+     "ilvl_most_common_any_bonus": 315,
+     "share": "3/11",
+     "bonus_share": "1/3"
+    },
+    "main_hand": {
+     "item": 272266,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "3/11",
+     "bonus_share": "2/3"
+    },
+    "off_hand": {
+     "item": 272276,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "4/11",
+     "bonus_share": "1/4"
+    }
+   }
+  },
+  "Shaman-Enhancement": {
+   "role": "dps",
+   "n": 5,
+   "ilvl_median": 314,
+   "slots": {
+    "head": {
+     "item": 271483,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13692,
+      13696,
+      13698
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "4/5",
+     "bonus_share": "2/4"
+    },
+    "neck": {
+     "item": 272228,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13668
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "2/5",
+     "bonus_share": "2/2"
+    },
+    "shoulder": {
+     "item": 271481,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13334,
+      13694,
+      13697
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "3/5",
+     "bonus_share": "2/3"
+    },
+    "chest": {
+     "item": 271486,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13690,
+      13698
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "5/5",
+     "bonus_share": "2/5"
+    },
+    "waist": {
+     "item": 272253,
+     "ilvl": 308,
+     "bonus_ids": [
+      6652,
+      12838,
+      13662,
+      13695
+     ],
+     "ilvl_most_common_any_bonus": 308,
+     "share": "3/5",
+     "bonus_share": "1/3"
+    },
+    "legs": {
+     "item": 271482,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13693,
+      13698
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "4/5",
+     "bonus_share": "1/4"
+    },
+    "feet": {
+     "item": 268233,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13334,
+      13662
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "2/5",
+     "bonus_share": "1/2"
+    },
+    "wrist": {
+     "item": 156029,
+     "ilvl": 321,
+     "bonus_ids": [
+      7756,
+      8902,
+      12699,
+      12846,
+      13662,
+      13695
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "1/5",
+     "bonus_share": "1/1"
+    },
+    "hands": {
+     "item": 271484,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13334,
+      13691,
+      13697
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "5/5",
+     "bonus_share": "2/5"
+    },
+    "finger1": {
+     "item": 272150,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13668
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "2/5",
+     "bonus_share": "1/2"
+    },
+    "finger2": {
+     "item": 272149,
+     "ilvl": 308,
+     "bonus_ids": [
+      6652,
+      12842,
+      13668
+     ],
+     "ilvl_most_common_any_bonus": 308,
+     "share": "3/5",
+     "bonus_share": "2/3"
+    },
+    "trinket1": {
+     "item": 270175,
+     "ilvl": 308,
+     "bonus_ids": [
+      6652,
+      12838,
+      13333
+     ],
+     "ilvl_most_common_any_bonus": 308,
+     "share": "1/5",
+     "bonus_share": "1/1"
+    },
+    "trinket2": {
+     "item": 274493,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "1/5",
+     "bonus_share": "1/1"
+    },
+    "back": {
+     "item": 239656,
+     "ilvl": 331,
+     "bonus_ids": [
+      8793,
+      8960,
+      12214,
+      12384,
+      12497,
+      13667,
+      13751,
+      13836,
+      14001
+     ],
+     "ilvl_most_common_any_bonus": 331,
+     "share": "1/5",
+     "bonus_share": "1/1"
+    },
+    "main_hand": {
+     "item": 237850,
+     "ilvl": 331,
+     "bonus_ids": [
+      8793,
+      8960,
+      12214,
+      12497,
+      13751,
+      13771,
+      13836,
+      14001
+     ],
+     "ilvl_most_common_any_bonus": 331,
+     "share": "2/5",
+     "bonus_share": "2/2"
+    },
+    "off_hand": {
+     "item": 272269,
+     "ilvl": 321,
+     "bonus_ids": [
+      43,
+      12846
+     ],
+     "ilvl_most_common_any_bonus": 308,
+     "share": "3/5",
+     "bonus_share": "1/3"
+    }
+   }
+  },
+  "Shaman-Restoration": {
+   "role": "healers",
+   "n": 11,
+   "ilvl_median": 317,
+   "slots": {
+    "head": {
+     "item": 271483,
+     "ilvl": 321,
+     "bonus_ids": [
+      41,
+      12846,
+      13692,
+      13696,
+      13698
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "11/11",
+     "bonus_share": "1/11"
+    },
+    "neck": {
+     "item": 273781,
+     "ilvl": 311,
+     "bonus_ids": [
+      6652,
+      12699,
+      12843,
+      13440,
+      13668
+     ],
+     "ilvl_most_common_any_bonus": 311,
+     "share": "3/11",
+     "bonus_share": "2/3"
+    },
+    "shoulder": {
+     "item": 271481,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13694,
+      13697
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "9/11",
+     "bonus_share": "4/9"
+    },
+    "chest": {
+     "item": 271486,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13690,
+      13698
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "9/11",
+     "bonus_share": "3/9"
+    },
+    "waist": {
+     "item": 251155,
+     "ilvl": 318,
+     "bonus_ids": [
+      6652,
+      12699,
+      12845,
+      13440,
+      13662,
+      13696
+     ],
+     "ilvl_most_common_any_bonus": 311,
+     "share": "3/11",
+     "bonus_share": "1/3"
+    },
+    "legs": {
+     "item": 271482,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13693,
+      13698
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "9/11",
+     "bonus_share": "2/9"
+    },
+    "feet": {
+     "item": 244577,
+     "ilvl": 331,
+     "bonus_ids": [
+      8795,
+      8960,
+      12214,
+      12384,
+      12497,
+      13667,
+      13751,
+      13836,
+      14001
+     ],
+     "ilvl_most_common_any_bonus": 331,
+     "share": "3/11",
+     "bonus_share": "1/3"
+    },
+    "wrist": {
+     "item": 272254,
+     "ilvl": 308,
+     "bonus_ids": [
+      6652,
+      12842,
+      13662,
+      13696
+     ],
+     "ilvl_most_common_any_bonus": 308,
+     "share": "4/11",
+     "bonus_share": "1/4"
+    },
+    "hands": {
+     "item": 271484,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13691,
+      13697
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "9/11",
+     "bonus_share": "3/9"
+    },
+    "finger1": {
+     "item": 272148,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13668
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "4/11",
+     "bonus_share": "2/4"
+    },
+    "finger2": {
+     "item": 251513,
+     "ilvl": 301,
+     "bonus_ids": [
+      8960,
+      12214,
+      12496,
+      13667,
+      13751,
+      14001
+     ],
+     "ilvl_most_common_any_bonus": 301,
+     "share": "2/11",
+     "bonus_share": "1/2"
+    },
+    "trinket1": {
+     "item": 273796,
+     "ilvl": 311,
+     "bonus_ids": [
+      6652,
+      12699,
+      12843,
+      13440
+     ],
+     "ilvl_most_common_any_bonus": 311,
+     "share": "2/11",
+     "bonus_share": "1/2"
+    },
+    "trinket2": {
+     "item": 248583,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13183
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "2/11",
+     "bonus_share": "2/2"
+    },
+    "back": {
+     "item": 272225,
+     "ilvl": 308,
+     "bonus_ids": [
+      6652,
+      12842,
+      13662
+     ],
+     "ilvl_most_common_any_bonus": 308,
+     "share": "2/11",
+     "bonus_share": "1/2"
+    },
+    "main_hand": {
+     "item": 272270,
+     "ilvl": 315,
+     "bonus_ids": [
+      6652,
+      12844
+     ],
+     "ilvl_most_common_any_bonus": 315,
+     "share": "3/11",
+     "bonus_share": "1/3"
+    },
+    "off_hand": {
+     "item": 272276,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "3/11",
+     "bonus_share": "1/3"
+    }
+   }
+  },
+  "Warlock-Affliction": {
+   "role": "dps",
+   "n": 4,
+   "ilvl_median": 317.0,
+   "slots": {
+    "head": {
+     "item": 271546,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13692,
+      13696,
+      13698
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "4/4",
+     "bonus_share": "2/4"
+    },
+    "neck": {
+     "item": 272228,
+     "ilvl": 318,
+     "bonus_ids": [
+      6652,
+      12845,
+      13668
+     ],
+     "ilvl_most_common_any_bonus": 318,
+     "share": "2/4",
+     "bonus_share": "1/2"
+    },
+    "shoulder": {
+     "item": 271544,
+     "ilvl": 305,
+     "bonus_ids": [
+      1558,
+      6652,
+      12841,
+      13694,
+      13697
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "4/4",
+     "bonus_share": "1/4"
+    },
+    "chest": {
+     "item": 271549,
+     "ilvl": 321,
+     "bonus_ids": [
+      1574,
+      6652,
+      12846,
+      13690,
+      13698
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "4/4",
+     "bonus_share": "1/4"
+    },
+    "waist": {
+     "item": 272237,
+     "ilvl": 308,
+     "bonus_ids": [
+      6652,
+      12842,
+      13662,
+      13696
+     ],
+     "ilvl_most_common_any_bonus": 308,
+     "share": "2/4",
+     "bonus_share": "1/2"
+    },
+    "legs": {
+     "item": 271545,
+     "ilvl": 321,
+     "bonus_ids": [
+      1574,
+      6652,
+      12846,
+      13693,
+      13698
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "3/4",
+     "bonus_share": "1/3"
+    },
+    "feet": {
+     "item": 272232,
+     "ilvl": 308,
+     "bonus_ids": [
+      6652,
+      12838,
+      13662
+     ],
+     "ilvl_most_common_any_bonus": 308,
+     "share": "2/4",
+     "bonus_share": "1/2"
+    },
+    "wrist": {
+     "item": 272238,
+     "ilvl": 308,
+     "bonus_ids": [
+      6652,
+      12842,
+      13662,
+      13696
+     ],
+     "ilvl_most_common_any_bonus": 308,
+     "share": "2/4",
+     "bonus_share": "1/2"
+    },
+    "hands": {
+     "item": 271547,
+     "ilvl": 308,
+     "bonus_ids": [
+      6652,
+      12842,
+      13691,
+      13697
+     ],
+     "ilvl_most_common_any_bonus": 308,
+     "share": "4/4",
+     "bonus_share": "1/4"
+    },
+    "finger1": {
+     "item": 272150,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13668
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "2/4",
+     "bonus_share": "2/2"
+    },
+    "finger2": {
+     "item": 251513,
+     "ilvl": 331,
+     "bonus_ids": [
+      8960,
+      12214,
+      12497,
+      13667,
+      13751,
+      13836,
+      14001
+     ],
+     "ilvl_most_common_any_bonus": 331,
+     "share": "1/4",
+     "bonus_share": "1/1"
+    },
+    "trinket1": {
+     "item": 251792,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "2/4",
+     "bonus_share": "1/2"
+    },
+    "trinket2": {
+     "item": 274493,
+     "ilvl": 315,
+     "bonus_ids": [
+      6652,
+      12844
+     ],
+     "ilvl_most_common_any_bonus": 315,
+     "share": "2/4",
+     "bonus_share": "1/2"
+    },
+    "back": {
+     "item": 272226,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13662
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "1/4",
+     "bonus_share": "1/1"
+    },
+    "main_hand": {
+     "item": 272266,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "2/4",
+     "bonus_share": "2/2"
+    },
+    "off_hand": {
+     "item": 272275,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "2/4",
+     "bonus_share": "1/2"
+    }
+   }
+  },
+  "Warlock-Demonology": {
+   "role": "dps",
+   "n": 18,
+   "ilvl_median": 315.0,
+   "slots": {
+    "head": {
+     "item": 271546,
+     "ilvl": 308,
+     "bonus_ids": [
+      6652,
+      12838,
+      13692,
+      13696,
+      13698
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "18/18",
+     "bonus_share": "3/18"
+    },
+    "neck": {
+     "item": 272229,
+     "ilvl": 315,
+     "bonus_ids": [
+      6652,
+      12844,
+      13668
+     ],
+     "ilvl_most_common_any_bonus": 308,
+     "share": "6/18",
+     "bonus_share": "1/6"
+    },
+    "shoulder": {
+     "item": 271544,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13694,
+      13697
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "14/18",
+     "bonus_share": "5/14"
+    },
+    "chest": {
+     "item": 271549,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13690,
+      13698
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "14/18",
+     "bonus_share": "3/14"
+    },
+    "waist": {
+     "item": 239649,
+     "ilvl": 331,
+     "bonus_ids": [
+      8790,
+      8960,
+      12214,
+      12384,
+      12497,
+      13667,
+      13696,
+      13751,
+      13836,
+      14001
+     ],
+     "ilvl_most_common_any_bonus": 331,
+     "share": "6/18",
+     "bonus_share": "3/6"
+    },
+    "legs": {
+     "item": 271545,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13693,
+      13698
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "13/18",
+     "bonus_share": "2/13"
+    },
+    "feet": {
+     "item": 272232,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13662
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "14/18",
+     "bonus_share": "5/14"
+    },
+    "wrist": {
+     "item": 272238,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13662,
+      13696
+     ],
+     "ilvl_most_common_any_bonus": 305,
+     "share": "7/18",
+     "bonus_share": "2/7"
+    },
+    "hands": {
+     "item": 271547,
+     "ilvl": 321,
+     "bonus_ids": [
+      1574,
+      6652,
+      12846,
+      13691,
+      13697
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "14/18",
+     "bonus_share": "1/14"
+    },
+    "finger1": {
+     "item": 272150,
+     "ilvl": 308,
+     "bonus_ids": [
+      6652,
+      11215,
+      12838,
+      13668
+     ],
+     "ilvl_most_common_any_bonus": 308,
+     "share": "4/18",
+     "bonus_share": "1/4"
+    },
+    "finger2": {
+     "item": 272147,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13668
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "6/18",
+     "bonus_share": "2/6"
+    },
+    "trinket1": {
+     "item": 274493,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "6/18",
+     "bonus_share": "4/6"
+    },
+    "trinket2": {
+     "item": 250259,
+     "ilvl": 311,
+     "bonus_ids": [
+      6652,
+      12699,
+      12843,
+      13440
+     ],
+     "ilvl_most_common_any_bonus": 311,
+     "share": "2/18",
+     "bonus_share": "1/2"
+    },
+    "back": {
+     "item": 239656,
+     "ilvl": 331,
+     "bonus_ids": [
+      8790,
+      8960,
+      12214,
+      12384,
+      12497,
+      13667,
+      13751,
+      13836,
+      14001
+     ],
+     "ilvl_most_common_any_bonus": 331,
+     "share": "4/18",
+     "bonus_share": "2/4"
+    },
+    "main_hand": {
+     "item": 245770,
+     "ilvl": 331,
+     "bonus_ids": [
+      8790,
+      8960,
+      12214,
+      12497,
+      12693,
+      13751,
+      13836,
+      14004
+     ],
+     "ilvl_most_common_any_bonus": 331,
+     "share": "4/18",
+     "bonus_share": "2/4"
+    },
+    "off_hand": {
+     "item": 272275,
+     "ilvl": 315,
+     "bonus_ids": [
+      6652,
+      12844
+     ],
+     "ilvl_most_common_any_bonus": 315,
+     "share": "2/18",
+     "bonus_share": "1/2"
+    }
+   }
+  },
+  "Warlock-Destruction": {
+   "role": "dps",
+   "n": 8,
+   "ilvl_median": 314.5,
+   "slots": {
+    "head": {
+     "item": 271546,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13692,
+      13696,
+      13698
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "6/8",
+     "bonus_share": "2/6"
+    },
+    "neck": {
+     "item": 268265,
+     "ilvl": 308,
+     "bonus_ids": [
+      42,
+      12838,
+      13333,
+      13668,
+      13987
+     ],
+     "ilvl_most_common_any_bonus": 308,
+     "share": "2/8",
+     "bonus_share": "1/2"
+    },
+    "shoulder": {
+     "item": 271544,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13694,
+      13697
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "6/8",
+     "bonus_share": "4/6"
+    },
+    "chest": {
+     "item": 271549,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13690,
+      13698
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "7/8",
+     "bonus_share": "3/7"
+    },
+    "waist": {
+     "item": 272237,
+     "ilvl": 311,
+     "bonus_ids": [
+      6652,
+      12843,
+      13662,
+      13696
+     ],
+     "ilvl_most_common_any_bonus": 311,
+     "share": "3/8",
+     "bonus_share": "1/3"
+    },
+    "legs": {
+     "item": 271545,
+     "ilvl": 321,
+     "bonus_ids": [
+      1574,
+      6652,
+      12846,
+      13693,
+      13698
+     ],
+     "ilvl_most_common_any_bonus": 308,
+     "share": "6/8",
+     "bonus_share": "1/6"
+    },
+    "feet": {
+     "item": 272232,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13662
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "6/8",
+     "bonus_share": "3/6"
+    },
+    "wrist": {
+     "item": 239648,
+     "ilvl": 331,
+     "bonus_ids": [
+      8790,
+      8960,
+      12214,
+      12384,
+      12497,
+      13667,
+      13696,
+      13751,
+      13836,
+      14001
+     ],
+     "ilvl_most_common_any_bonus": 331,
+     "share": "2/8",
+     "bonus_share": "1/2"
+    },
+    "hands": {
+     "item": 271547,
+     "ilvl": 321,
+     "bonus_ids": [
+      1574,
+      6652,
+      12846,
+      13691,
+      13697
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "7/8",
+     "bonus_share": "1/7"
+    },
+    "finger1": {
+     "item": 272148,
+     "ilvl": 315,
+     "bonus_ids": [
+      6652,
+      12844,
+      13668
+     ],
+     "ilvl_most_common_any_bonus": 315,
+     "share": "2/8",
+     "bonus_share": "1/2"
+    },
+    "finger2": {
+     "item": 275527,
+     "ilvl": 315,
+     "bonus_ids": [
+      6652,
+      12844,
+      13668
+     ],
+     "ilvl_most_common_any_bonus": 308,
+     "share": "3/8",
+     "bonus_share": "1/3"
+    },
+    "trinket1": {
+     "item": 251784,
+     "ilvl": 272,
+     "bonus_ids": [
+      6652,
+      12819
+     ],
+     "ilvl_most_common_any_bonus": 272,
+     "share": "2/8",
+     "bonus_share": "1/2"
+    },
+    "trinket2": {
+     "item": 274496,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "2/8",
+     "bonus_share": "2/2"
+    },
+    "back": {
+     "item": 271541,
+     "ilvl": 308,
+     "bonus_ids": [
+      6652,
+      12838
+     ],
+     "ilvl_most_common_any_bonus": 308,
+     "share": "2/8",
+     "bonus_share": "1/2"
+    },
+    "main_hand": {
+     "item": 251935,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "2/8",
+     "bonus_share": "1/2"
+    },
+    "off_hand": {
+     "item": 272275,
+     "ilvl": 318,
+     "bonus_ids": [
+      6652,
+      12845
+     ],
+     "ilvl_most_common_any_bonus": 318,
+     "share": "2/8",
+     "bonus_share": "1/2"
+    }
+   }
+  },
+  "Warrior-Arms": {
+   "role": "dps",
+   "n": 12,
+   "ilvl_median": 317.0,
+   "slots": {
+    "head": {
+     "item": 271456,
+     "ilvl": 308,
+     "bonus_ids": [
+      6652,
+      12838,
+      13333,
+      13692,
+      13696,
+      13698
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "11/12",
+     "bonus_share": "2/11"
+    },
+    "neck": {
+     "item": 272229,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13668
+     ],
+     "ilvl_most_common_any_bonus": 308,
+     "share": "7/12",
+     "bonus_share": "2/7"
+    },
+    "shoulder": {
+     "item": 271454,
+     "ilvl": 318,
+     "bonus_ids": [
+      6652,
+      12845,
+      13694,
+      13697
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "10/12",
+     "bonus_share": "3/10"
+    },
+    "chest": {
+     "item": 271459,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13440,
+      13690,
+      13698
+     ],
+     "ilvl_most_common_any_bonus": 308,
+     "share": "9/12",
+     "bonus_share": "2/9"
+    },
+    "waist": {
+     "item": 272261,
+     "ilvl": 305,
+     "bonus_ids": [
+      6652,
+      12841,
+      13662,
+      13696
+     ],
+     "ilvl_most_common_any_bonus": 305,
+     "share": "4/12",
+     "bonus_share": "1/4"
+    },
+    "legs": {
+     "item": 271455,
+     "ilvl": 308,
+     "bonus_ids": [
+      1561,
+      6652,
+      12838,
+      13333,
+      13693,
+      13698,
+      13708
+     ],
+     "ilvl_most_common_any_bonus": 308,
+     "share": "10/12",
+     "bonus_share": "2/10"
+    },
+    "feet": {
+     "item": 237828,
+     "ilvl": 331,
+     "bonus_ids": [
+      8790,
+      8960,
+      12214,
+      12384,
+      12497,
+      13667,
+      13751,
+      13836,
+      14001
+     ],
+     "ilvl_most_common_any_bonus": 331,
+     "share": "5/12",
+     "bonus_share": "2/5"
+    },
+    "wrist": {
+     "item": 272262,
+     "ilvl": 311,
+     "bonus_ids": [
+      6652,
+      12843,
+      13662,
+      13696
+     ],
+     "ilvl_most_common_any_bonus": 311,
+     "share": "5/12",
+     "bonus_share": "1/5"
+    },
+    "hands": {
+     "item": 271457,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13691,
+      13697
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "10/12",
+     "bonus_share": "4/10"
+    },
+    "finger1": {
+     "item": 252258,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12699,
+      12846,
+      13440,
+      13668
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "3/12",
+     "bonus_share": "2/3"
+    },
+    "finger2": {
+     "item": 273792,
+     "ilvl": 318,
+     "bonus_ids": [
+      6652,
+      12699,
+      12849,
+      13440,
+      13668
+     ],
+     "ilvl_most_common_any_bonus": 318,
+     "share": "3/12",
+     "bonus_share": "1/3"
+    },
+    "trinket1": {
+     "item": 273796,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12699,
+      12846,
+      13440
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "4/12",
+     "bonus_share": "3/4"
+    },
+    "trinket2": {
+     "item": 273796,
+     "ilvl": 321,
+     "bonus_ids": [
+      42,
+      12699,
+      12850,
+      13440
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "2/12",
+     "bonus_share": "1/2"
+    },
+    "back": {
+     "item": 275523,
+     "ilvl": 292,
+     "bonus_ids": [
+      6652,
+      12833,
+      13662
+     ],
+     "ilvl_most_common_any_bonus": 292,
+     "share": "2/12",
+     "bonus_share": "1/2"
+    },
+    "main_hand": {
+     "item": 237846,
+     "ilvl": 331,
+     "bonus_ids": [
+      8790,
+      8960,
+      12214,
+      12497,
+      13667,
+      13751,
+      13771,
+      13836,
+      14004
+     ],
+     "ilvl_most_common_any_bonus": 331,
+     "share": "4/12",
+     "bonus_share": "2/4"
+    }
+   }
+  },
+  "Warrior-Fury": {
+   "role": "dps",
+   "n": 10,
+   "ilvl_median": 317.0,
+   "slots": {
+    "head": {
+     "item": 271456,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13692,
+      13695,
+      13698
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "9/10",
+     "bonus_share": "3/9"
+    },
+    "neck": {
+     "item": 272228,
+     "ilvl": 308,
+     "bonus_ids": [
+      6652,
+      12842,
+      13668
+     ],
+     "ilvl_most_common_any_bonus": 308,
+     "share": "3/10",
+     "bonus_share": "1/3"
+    },
+    "shoulder": {
+     "item": 271454,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13694,
+      13697
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "9/10",
+     "bonus_share": "5/9"
+    },
+    "chest": {
+     "item": 271459,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13690,
+      13698
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "10/10",
+     "bonus_share": "7/10"
+    },
+    "waist": {
+     "item": 271453,
+     "ilvl": 315,
+     "bonus_ids": [
+      6652,
+      12844,
+      13696
+     ],
+     "ilvl_most_common_any_bonus": 305,
+     "share": "5/10",
+     "bonus_share": "1/5"
+    },
+    "legs": {
+     "item": 271455,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13693,
+      13698
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "8/10",
+     "bonus_share": "4/8"
+    },
+    "feet": {
+     "item": 271458,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "7/10",
+     "bonus_share": "3/7"
+    },
+    "wrist": {
+     "item": 272262,
+     "ilvl": 315,
+     "bonus_ids": [
+      6652,
+      12844,
+      13662,
+      13696
+     ],
+     "ilvl_most_common_any_bonus": 308,
+     "share": "6/10",
+     "bonus_share": "2/6"
+    },
+    "hands": {
+     "item": 271457,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13691,
+      13697
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "10/10",
+     "bonus_share": "7/10"
+    },
+    "finger1": {
+     "item": 272150,
+     "ilvl": 308,
+     "bonus_ids": [
+      6652,
+      12838,
+      13668
+     ],
+     "ilvl_most_common_any_bonus": 308,
+     "share": "3/10",
+     "bonus_share": "1/3"
+    },
+    "finger2": {
+     "item": 272149,
+     "ilvl": 308,
+     "bonus_ids": [
+      40,
+      12842,
+      13668
+     ],
+     "ilvl_most_common_any_bonus": 308,
+     "share": "3/10",
+     "bonus_share": "1/3"
+    },
+    "trinket1": {
+     "item": 274493,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "6/10",
+     "bonus_share": "4/6"
+    },
+    "trinket2": {
+     "item": 248583,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13183
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "4/10",
+     "bonus_share": "1/4"
+    },
+    "back": {
+     "item": 272230,
+     "ilvl": 315,
+     "bonus_ids": [
+      6652,
+      12844,
+      13662
+     ],
+     "ilvl_most_common_any_bonus": 315,
+     "share": "3/10",
+     "bonus_share": "1/3"
+    },
+    "main_hand": {
+     "item": 237846,
+     "ilvl": 331,
+     "bonus_ids": [
+      8793,
+      8960,
+      12214,
+      12497,
+      12685,
+      13751,
+      13836,
+      14004
+     ],
+     "ilvl_most_common_any_bonus": 331,
+     "share": "5/10",
+     "bonus_share": "1/5"
+    },
+    "off_hand": {
+     "item": 272280,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "5/10",
+     "bonus_share": "4/5"
+    }
+   }
+  },
+  "Warrior-Protection": {
+   "role": "tanks",
+   "n": 2,
+   "ilvl_median": 318.0,
+   "slots": {
+    "head": {
+     "item": 271456,
+     "ilvl": 308,
+     "bonus_ids": [
+      6652,
+      12842,
+      13440,
+      13692,
+      13696,
+      13698
+     ],
+     "ilvl_most_common_any_bonus": 308,
+     "share": "2/2",
+     "bonus_share": "1/2"
+    },
+    "neck": {
+     "item": 273781,
+     "ilvl": 321,
+     "bonus_ids": [
+      40,
+      12699,
+      12846,
+      13440,
+      13668
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "1/2",
+     "bonus_share": "1/1"
+    },
+    "shoulder": {
+     "item": 271454,
+     "ilvl": 318,
+     "bonus_ids": [
+      6652,
+      12849,
+      13440,
+      13694,
+      13697
+     ],
+     "ilvl_most_common_any_bonus": 318,
+     "share": "2/2",
+     "bonus_share": "1/2"
+    },
+    "chest": {
+     "item": 271459,
+     "ilvl": 315,
+     "bonus_ids": [
+      43,
+      12844,
+      13440,
+      13690,
+      13698
+     ],
+     "ilvl_most_common_any_bonus": 315,
+     "share": "2/2",
+     "bonus_share": "1/2"
+    },
+    "waist": {
+     "item": 268259,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13333,
+      13662,
+      13696
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "1/2",
+     "bonus_share": "1/1"
+    },
+    "legs": {
+     "item": 273776,
+     "ilvl": 298,
+     "bonus_ids": [
+      6652,
+      11215,
+      12699,
+      12835,
+      13662
+     ],
+     "ilvl_most_common_any_bonus": 298,
+     "share": "1/2",
+     "bonus_share": "1/1"
+    },
+    "feet": {
+     "item": 193728,
+     "ilvl": 311,
+     "bonus_ids": [
+      6652,
+      12699,
+      12843,
+      13440,
+      13662
+     ],
+     "ilvl_most_common_any_bonus": 311,
+     "share": "1/2",
+     "bonus_share": "1/1"
+    },
+    "wrist": {
+     "item": 237834,
+     "ilvl": 331,
+     "bonus_ids": [
+      8793,
+      12214,
+      12497,
+      13667,
+      13696,
+      13751,
+      13836,
+      14001
+     ],
+     "ilvl_most_common_any_bonus": 331,
+     "share": "1/2",
+     "bonus_share": "1/1"
+    },
+    "hands": {
+     "item": 271457,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12846,
+      13440,
+      13691,
+      13697
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "2/2",
+     "bonus_share": "1/2"
+    },
+    "finger1": {
+     "item": 272147,
+     "ilvl": 305,
+     "bonus_ids": [
+      6652,
+      12841,
+      13668
+     ],
+     "ilvl_most_common_any_bonus": 305,
+     "share": "1/2",
+     "bonus_share": "1/1"
+    },
+    "finger2": {
+     "item": 158366,
+     "ilvl": 311,
+     "bonus_ids": [
+      6652,
+      12699,
+      12843,
+      13440,
+      13668
+     ],
+     "ilvl_most_common_any_bonus": 311,
+     "share": "1/2",
+     "bonus_share": "1/1"
+    },
+    "trinket1": {
+     "item": 250245,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12699,
+      12846,
+      13440
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "2/2",
+     "bonus_share": "1/2"
+    },
+    "trinket2": {
+     "item": 250229,
+     "ilvl": 321,
+     "bonus_ids": [
+      6652,
+      12699,
+      12846,
+      13440
+     ],
+     "ilvl_most_common_any_bonus": 321,
+     "share": "1/2",
+     "bonus_share": "1/1"
+    },
+    "back": {
+     "item": 156047,
+     "ilvl": 311,
+     "bonus_ids": [
+      40,
+      7756,
+      8902,
+      12699,
+      12843,
+      13662
+     ],
+     "ilvl_most_common_any_bonus": 311,
+     "share": "1/2",
+     "bonus_share": "1/1"
+    },
+    "main_hand": {
+     "item": 237839,
+     "ilvl": 331,
+     "bonus_ids": [
+      8790,
+      8960,
+      12214,
+      12497,
+      12693,
+      13751,
+      13836,
+      14001
+     ],
+     "ilvl_most_common_any_bonus": 331,
+     "share": "1/2",
+     "bonus_share": "1/1"
+    },
+    "off_hand": {
+     "item": 237831,
+     "ilvl": 331,
+     "bonus_ids": [
+      8790,
+      8960,
+      12214,
+      12384,
+      12497,
+      13751,
+      13836,
+      14001
+     ],
+     "ilvl_most_common_any_bonus": 331,
+     "share": "1/2",
+     "bonus_share": "1/1"
+    }
+   }
+  }
+ }
+}

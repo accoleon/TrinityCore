@@ -1,0 +1,8 @@
+# item 1385 acceptance (wing 1 first boss): run with `observe i1385 check --since-boot` on the evidence boot
+log Server.log "LFG group .* made for dungeon 3316 \(The Soulcoilers\): 25 members, raid yes, raid difficulty 17" >= 1
+log Server.log "The Venomous Abyss: encounter 0 \(DungeonEncounter 3470\) NOT_STARTED -> IN_PROGRESS" >= 1
+log Server.log "The Venomous Abyss: \[3470 t=[0-9.]+s\] Nek'zali the Soulcoiler \(259927\) stage Stage One -> Intermission" >= 1
+log Server.log "The Venomous Abyss: \[3470 t=[0-9.]+s\] Echo of Jawae dies, 0 of 2 alive" >= 1
+log Server.log "The Venomous Abyss: \[3470 t=[0-9.]+s\] Nek'zali the Soulcoiler \(259927\) stage Intermission -> Stage Two" >= 1
+log Server.log "The Venomous Abyss: Hungering Pyre soaked by ([3-9]|[1-9][0-9]) player" >= 1
+log Server.log "The Venomous Abyss: encounter 0 \(DungeonEncounter 3470\) IN_PROGRESS -> DONE" >= 1
