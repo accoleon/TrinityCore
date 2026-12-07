@@ -7314,6 +7314,9 @@ void BotQuestMgr::DoHint(Player* bot, State& state, BotGuideStep const& step)
                 BotGuideStep kill = step;
                 kill.Action = BotGuideAction::Kill;
                 kill.TargetIds = std::move(prey);
+                // The row's point is the guide's way to the credit, not the creatures' camp: with none in sight the
+                // hunt walks to the nearest spawn of the creature.
+                kill.HasWorldCoordinate = false;
                 DoKill(bot, state, kill);
                 return;
             }
