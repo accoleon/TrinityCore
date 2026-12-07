@@ -6081,7 +6081,9 @@ bool BotQuestMgr::TryUseQuestItemOnObjective(Player* bot, State& state, uint32 q
 
         // A spell aimed at a unit (Throw Rake 375570 at a Ripened Dragonfruit on a tree) is cast from its own range:
         // the creature of the entry in that range and in line of sight is the target, nearest first; with none, the
-        // walk below closes on the nearest one. A creature up in a tree is never within the 4 yd walk reach.
+        // walk below closes on the nearest one. A creature up in a tree is never within the 4 yd walk reach. "In that
+        // range" is the bot's own distance measure, the one the reach test below uses; the grid search counts the
+        // creature's size, so a large creature found by it can stand outside that range.
         float unitReach = 0.0f;
         if (objective.Type == QUEST_OBJECTIVE_MONSTER)
             if (SpellInfo const* aimInfo = sSpellMgr->GetSpellInfo(spellId, DIFFICULTY_NONE);
@@ -6093,7 +6095,8 @@ bool BotQuestMgr::TryUseQuestItemOnObjective(Player* bot, State& state, uint32 q
             bot->GetCreatureListWithEntryInGrid(candidates, uint32(objective.ObjectID), unitReach);
             Creature* aimed = nullptr;
             for (Creature* candidate : candidates)
-                if (candidate->IsAlive() && bot->InSamePhase(candidate) && bot->IsWithinLOSInMap(candidate)
+                if (candidate->IsAlive() && bot->InSamePhase(candidate) && !state.ItemUseUnreachable.count(candidate->GetGUID())
+                    && bot->GetDistance(candidate) <= unitReach && bot->IsWithinLOSInMap(candidate)
                     && (!aimed || bot->GetDistance(candidate) < bot->GetDistance(aimed)))
                     aimed = candidate;
             if (aimed)
