@@ -2835,6 +2835,24 @@ int32 BotQuestMgr::WalkOutPointRow(Player* bot, State& state, BotGuideStep const
 BotMoveOutcome BotQuestMgr::MoveToArriving(Player* bot, State& state, float x, float y, float z, float arrivalRange, bool allowFly,
     char const* caller, BotSteer::Issue* issue, BotArriveMetric metric)
 {
+    // A point hanging in the air over the floor under it (a flying creature's position) is no walk or flight goal: the
+    // bot goes to that floor and acts from there. A point in water keeps its depth.
+    constexpr float AIR_POINT_ABOVE_FLOOR_YD = 10.0f;
+    {
+        Map* const map = bot->GetMap();
+        PhaseShift const& ps = bot->GetPhaseShift();
+        float const floor = map->GetHeight(ps, x, y, z + 0.5f, true, 400.0f);
+        if (floor > INVALID_HEIGHT && z - floor > AIR_POINT_ABOVE_FLOOR_YD
+            && !(map->GetLiquidStatus(ps, x, y, z, {}, nullptr, bot->GetCollisionHeight()) & (LIQUID_MAP_IN_WATER | LIQUID_MAP_UNDER_WATER)))
+        {
+            if (!state.HasMoveTarget || std::fabs(state.MoveX - x) > 1.0f || std::fabs(state.MoveY - y) > 1.0f
+                || std::fabs(state.MoveZ - floor) > 1.0f)
+                BotEvent("Travel", "steer", "air_point_floored").Bot(bot).Str("caller", caller ? caller : "")
+                    .Real("x", x).Real("y", y).Real("z", z).Real("floor_z", floor).Real("bot_z", bot->GetPositionZ()).Emit();
+            z = floor;
+        }
+    }
+
     // Horizontal is BotTravelMgr::HorizontalDistance, the measure the travel code tests its own radii with.
     float const distance = metric == BotArriveMetric::Horizontal
         ? BotTravelMgr::HorizontalDistance(bot, Position(x, y, z))
