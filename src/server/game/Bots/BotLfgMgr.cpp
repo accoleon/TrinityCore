@@ -2722,15 +2722,30 @@ void BotLfgMgr::QueuePartyFor(uint32 dungeonId, uint32 now, bool oneGroupPerAtte
         // `PartiesPerDungeon` parties at once. The quota alone does not
         // share an over-committed pool out - the rotation and the per-attempt cap in
         // `QueueParty` do.
-        if (ObjectAccessor::FindConnectedPlayer(it->first))
-            ++it;
-        else
+        Player* const member = ObjectAccessor::FindConnectedPlayer(it->first);
+        if (!member)
         {
             GroupRowOf("finder", "queue", it->first, dungeonId, ObjectGuid::Empty, 0).Str("result", "replaced")
                 .UInt("roles", it->second).Str("why", "logged_out").Emit();
             _assignment.erase(it->first);
             it = party.erase(it);
+            continue;
         }
+
+        // A seat (a saved one, adopted at login, included) whose bot the pool no longer takes - the raiding pool's
+        // bot that left the raiding goal or the maximum level - is given up while the bot is in no LFG state;
+        // a bot in the finder's hands or in its run keeps it.
+        bool const raiding = sBotMgr->GetBotGoal(member) == BotGoal::Raiding;
+        bool const poolTakes = raidPool ? raiding && member->GetLevel() == maxLevel : !(raidQueueOn && raiding);
+        if (!poolTakes && sLFGMgr->GetState(it->first) == lfg::LFG_STATE_NONE && !member->GetGroup())
+        {
+            GroupRow("finder", "queue", member, dungeonId).Str("result", "replaced").UInt("roles", it->second)
+                .Str("why", raidPool ? "not_raiding" : "raiding").Emit();
+            _assignment.erase(it->first);
+            it = party.erase(it);
+            continue;
+        }
+        ++it;
     }
 
     std::map<ObjectGuid, uint32> eraToEnter;
