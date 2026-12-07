@@ -6208,7 +6208,17 @@ bool BotDungeonMgr::GuideStepZ(Player* bot, Run const& run, BotGuideStep const& 
         // otherwise and can pick another floor the client shows in the same UiMap (Lord Godfrey's kill row: the
         // walkable floor at z 150.3 under his spawn at 155.8).
         bool resolved = false;
-        if (onMap && step.HasWorldCoordinate)
+        // The kill anchor (a kill order moved onto the named creature's live spawn) is on that spawn's floor: the
+        // floor nearest the spawn's height, else the spawn's height itself.
+        if (onMap && run.KillAnchor && &step == run.KillAnchor.get())
+        {
+            float fz;
+            rz = sBotGuideMgr->NearestFloorAt(bot, step.WorldX, step.WorldY, run.KillAnchorZ, fz)
+                && std::fabs(fz - run.KillAnchorZ) <= 3.0f ? fz : run.KillAnchorZ;
+            rule = "anchored-spawn";
+            resolved = true;
+        }
+        if (!resolved && onMap && step.HasWorldCoordinate)
         {
             float tx, ty, tz, fz;
             if (sBotGuideMgr->FindTargetSnap(bot->GetMapId(), step, tx, ty, tz)
@@ -6703,6 +6713,7 @@ BotGuideStep const& BotDungeonMgr::SpawnAnchoredStep(Player* bot, Run& run, BotG
     *run.KillAnchor = step;
     run.KillAnchor->WorldX = nearest->GetPositionX();
     run.KillAnchor->WorldY = nearest->GetPositionY();
+    run.KillAnchorZ = nearest->GetPositionZ();
 
     if (changed)
     {

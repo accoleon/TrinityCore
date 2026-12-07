@@ -1,0 +1,9 @@
+# item 1385 run 2 acceptance (wing 1 The Soulcoilers, both bosses): `observe i1385b check --since-boot` on the attempt's boot
+log Server.log "LFG group .* made for dungeon 3316 \(The Soulcoilers\): 25 members, raid yes, raid difficulty 17" >= 1
+log Server.log "The Venomous Abyss: instance [0-9]+ difficulty 17 created for LFGDungeons 3316: gate mode raid finder wing The Soulcoilers" >= 1
+log Server.log "The Venomous Abyss: Breath of Ula'tek \(258557\) gated \(encounter 1, missing not in raid finder wing The Soulcoilers\)" >= 1
+log Server.log "The Venomous Abyss: encounter 0 \(DungeonEncounter 3470\) IN_PROGRESS -> DONE" == 1
+log Server.log "The Venomous Abyss: (Vexhul|Ithraz) \([0-9]+\) ungated \(encounter 5\)" >= 2
+log Server.log "The Venomous Abyss: encounter 5 \(DungeonEncounter 3421\) IN_PROGRESS -> DONE" == 1
+log Server.log "The Venomous Abyss: encounter [1-467] \(DungeonEncounter [0-9]+\) NOT_STARTED -> IN_PROGRESS" == 0
+log Server.log "pull refused, encounter [0-9] is gated" == 0
