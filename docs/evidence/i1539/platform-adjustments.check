@@ -1,0 +1,6 @@
+db world "SELECT npcflag & 0x1000000 FROM creature_template WHERE entry = 185775" != 0
+db world "SELECT COUNT(*) FROM npc_spellclick_spells WHERE npc_entry = 185775 AND spell_id = 381695" == 1
+db world "SELECT COUNT(*) FROM spell_script_names WHERE spell_id = 381695 AND ScriptName = 'spell_azure_span_stabilized_arcane_energy'" == 1
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid = r.guid WHERE c.name = 'Dispelpal' AND r.quest = 65751" == 1
+log DBErrors.log "381695|185775|65751" == 0
+log Server.log "spell_azure_span_stabilized_arcane_energy" == 0
