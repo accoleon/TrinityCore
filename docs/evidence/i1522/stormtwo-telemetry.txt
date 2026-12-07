@@ -1,0 +1,14 @@
+# sqlite3 -readonly <slice>/logs/worldserver/bots-events.sqlite, bot Stormtwo (fresh staged level-35 Retribution paladin, rev 663bb01df796 + Merithra spawn)
+3844|2026-12-07 08:40:34|Combat.target.situation|{"from":"travelling","to":"objective_area","step":12,"zygor_step":1,"score":0.6031011939048767,"block":"lowest_health_in_reach"}
+3888|2026-12-07 08:40:38|Combat.target.situation|{"from":"objective_area","to":"travelling","step":643,"zygor_step":344,"score":0,"block":"avoid_unless_caught"}
+3928|2026-12-07 08:40:44|Combat.target.situation|{"from":"travelling","to":"grab_and_go","step":646,"zygor_step":345,"score":1,"block":"grab_and_go"}
+3948|2026-12-07 08:42:08|Combat.target.attack|{"name":"Stormbound Proto-Drake","entry":195094,"guid":"Creature-0-1-2444-0-195094-0000001073","level":70,"level_for_bot":34,"bot_level":35,"bot_hp":100,"objective":true}
+4077|2026-12-07 08:42:47|Combat.target.attack|{"name":"Koroleth","entry":188180,"guid":"Creature-0-1-2444-0-188180-0000000BCF","level":70,"level_for_bot":34,"bot_level":35,"bot_hp":100,"objective":true}
+4188|2026-12-07 08:43:14|Guide.quest.objective|{"step":646,"quest":66337,"objective":426824,"objective_type":0,"object":188180,"from":0,"to":1,"required":1}
+4208|2026-12-07 08:43:16|Combat.target.situation|{"from":"grab_and_go","to":"travelling","step":648,"zygor_step":346,"score":0,"block":"avoid_unless_caught"}
+4265|2026-12-07 08:43:27|Guide.interact.talk|{"step":648,"entry":195136,"guid":"Creature-0-1-2444-0-195136-0000000C34","quest":66337,"result":"interacted","kind":"bound_step"}
+4268|2026-12-07 08:43:27|Guide.quest.objective|{"step":648,"quest":66337,"objective":430338,"objective_type":0,"object":195136,"from":0,"to":1,"required":1}
+4269|2026-12-07 08:43:27|Guide.quest.objectives_done|{"step":648,"quest":66337}
+4318|2026-12-07 08:44:03|Combat.target.situation|{"from":"travelling","to":"objective_area","step":650,"zygor_step":347,"score":0.6203511953353882,"block":"lowest_health_in_reach"}
+4333|2026-12-07 08:44:05|Combat.target.situation|{"from":"objective_area","to":"travelling","step":652,"zygor_step":348,"score":0,"block":"avoid_unless_caught"}
+4337|2026-12-07 08:44:07|Guide.quest.turned_in|{"step":652,"quest":66337,"quest_level":35,"to":"npc","entry":188150,"xp":6000,"reward_item":0}

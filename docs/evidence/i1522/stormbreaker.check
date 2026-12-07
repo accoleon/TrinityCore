@@ -1,0 +1,5 @@
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_07_01_world_gerithus_stormbreaker_talk_credit.sql' AND hash='208079E6E94E95C7C87E580BB9E994BFDA4AB5EA'" == 1
+db world "SELECT COUNT(*) FROM creature WHERE guid IN (99467477,99467478)" == 2
+db world "SELECT npcflag & 1 FROM creature_template WHERE entry=195136" == 1
+db world "SELECT COUNT(*) FROM smart_scripts WHERE entryorguid=195136 AND source_type=0 AND event_type=64 AND action_type=33 AND action_param1=195136" == 1
+log DBErrors.log "195136|188150|99467477|99467478|2026_12_07_01" == 0
