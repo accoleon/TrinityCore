@@ -112,7 +112,7 @@ struct go_azure_span_arcane_field : public GameObjectAI
                 || !player->HasItemCount(ITEM_ARCANE_STEPPING_STONE)
                 || player->IsQuestObjectiveComplete(QUEST_STRAIGHT_TO_THE_TOP, QUEST_OBJECTIVE_APEX_REACHED)
                 || !player->IsQuestObjectiveCompletable(QUEST_STRAIGHT_TO_THE_TOP, QUEST_OBJECTIVE_APEX_REACHED)
-                || player->IsInCombat() || player->IsMounted() || player->GetVehicle()
+                || player->GetVehicle()
                 || player->GetMotionMaster()->GetCurrentMovementGeneratorType() == EFFECT_MOTION_TYPE)
                 continue;
 

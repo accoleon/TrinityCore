@@ -446,7 +446,9 @@ bool IsGuideQuestObjectiveDone(Player* bot, uint32 questId, QuestObjective const
 {
     if (objective.Type == QUEST_OBJECTIVE_PROGRESS_BAR || objective.StorageIndex < 0)
         return bot->IsQuestObjectiveComplete(questId, objective.ID);
-    if (bot->GetQuestObjectiveData(objective) >= objective.Amount)
+    // A flag objective (an areatrigger, a criteria tree) carries Amount 0: its stored flag is the only done test.
+    if (objective.IsStoringFlag() ? bot->IsQuestObjectiveComplete(questId, objective.ID)
+                                  : bot->GetQuestObjectiveData(objective) >= objective.Amount)
         return true;
     if (!(objective.Flags & QUEST_OBJECTIVE_FLAG_PART_OF_PROGRESS_BAR))
         return false;
