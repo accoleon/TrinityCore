@@ -22,13 +22,12 @@
 
 enum ArcanePruning
 {
-    SPELL_SEARCHING_THROUGH_BAG         = 371692, // client data: DESTROY_ITEM 191953 Bag of Helpful Goods + CREATE_ITEM 191952 Ley Scepter
+    SPELL_SEARCHING_THROUGH_BAG         = 371692,
 };
 
-// 377942 - Searching Through Bag (DNT) (Bag of Helpful Goods 191953, force-cast by 396627)
-// A 5 s channel whose periodic dummy only scatters visuals; when the channel runs its full duration the searcher
-// finds the Ley Scepter: Searching Through Bag 371692 takes the bag and creates the scepter. DB2 has no effect that
-// links the channel to 371692.
+// 377942 - Searching Through Bag (DNT)
+// The channel's periodic dummy only scatters visuals; a channel that runs its full duration casts the spell that
+// takes the bag and creates the scepter, which DB2 does not link to the channel.
 class spell_azure_span_searching_through_bag : public AuraScript
 {
     bool Validate(SpellInfo const* /*spellInfo*/) override
@@ -50,10 +49,9 @@ class spell_azure_span_searching_through_bag : public AuraScript
     }
 };
 
-// 371689 - Ley Scepter (Ley Scepter 191952)
-// The scepter channels 5 s into an Arcane Distortation (North 188858, East 192721); a channel that runs its full
-// duration repairs that field and credits the caster with the distortion's own entry, the creature its quest
-// objective names. DB2 has no kill credit effect on the scepter's spells.
+// 371689 - Ley Scepter
+// A channel into an Arcane Distortation that runs its full duration repairs that field and credits the caster with
+// the distortion's own entry, the creature its quest objective names; DB2 has no kill credit effect on these spells.
 class spell_azure_span_ley_scepter : public AuraScript
 {
     void HandleRemove(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
