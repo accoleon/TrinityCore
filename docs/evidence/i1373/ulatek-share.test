@@ -1,0 +1,13 @@
+# One 100,000,000 chunk on Ula'tek: Gore Rattle's health follows.
+type /cleartarget
+sleep 1
+key Return
+sleep 1
+type /target Ula
+sleep 1
+key Return
+sleep 1
+type /s .damage 100000000
+sleep 1
+key Return
+sleep 2

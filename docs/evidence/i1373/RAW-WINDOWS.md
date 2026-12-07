@@ -58,3 +58,14 @@ Archive: `stacks/evidence-archive-2026-12-05/docs/evidence/i1373/`.
 - `venomous-abyss-run7-trash-casts.log` (md5 6d8ead1ca9adc4beb783df6a5c9d8375, 33944 lines): the `SMART_ACTION_CAST` lines of map 3004 creatures and the `Spell::prepare: spell id N source E` lines of the trash entries (26xxxx), from the five worldserver boots of the run (the rotated Server.log files, one `# <file>` header per boot). A `SMART_ACTION_CAST` line is an attempt; a `Spell::prepare` line is a cast that passed the spell's own checks. From the boot that added the `result N` field (SpellCastResult; 0 = success) each attempt line carries its result.
 - `venomous-abyss-run7-boot-final.check.out` (in the tree, md5 see the file listing): `observe check --since-boot venomous-abyss-abilities.check` on the last boot only; the run's 41 casts were spread over five boots, so most cast lines FAIL in it; the db lines, the DBErrors line and the `spells.cast FAIL` line pass. The per-spell table of the report is computed over the archive window.
 - Client answers: `stacks/active/i1373-run7/client-evidence/*.wth.log` (the `evidence:` path of each `run-test`; the slice's own directory, not archived).
+
+## Run 8 (wing gating, Zul'jarra lines, saved-lock fix, Ula'tek shared health, Normal clear)
+
+Archive: `stacks/evidence-archive-2026-12-07/docs/evidence/i1373/`. Each window holds the Server.log lines "Venomous Abyss", "Zul'jarra" and "corpse loot" of one worldserver boot.
+
+- `venomous-abyss-run8-boot1.log` (md5 f1a0bd1a0031a0b3adbbdf976c1e35f2): first pass on the pre-fix binary: Twin Fangs gated pull, Nek'zali to Sszorak DONE, Zul'jarra lines 312348/312359/312360/312361; its saved lock held `BossStates` as an object (writer bug), the restart logged "Boss states is not an array".
+- `venomous-abyss-run8-boot3-wings.log` (md5 3ba633b415ff731ff9a08234b86f3429): fresh instance on the fixed writer: Nek'zali, Entombed Sentinels, The Lost Explorers, Vashnik, Sszorak DONE in journal order, Zul'jarra 312359 after Vashnik, 312360 + 312361 after Sszorak, Twin Fangs ungated.
+- `venomous-abyss-run8-boot4-twin-fangs.log` (md5 3dc7b69cf3e0cf6dbf2a2c7d3a35870a): after the first restart: "saved lock loaded, bosses 0=DONE .. 4=DONE 5=NOT_STARTED ..", Twin Fangs ungated, Altar gated, The Twin Fangs IN_PROGRESS -> DONE, Altar and Ula'tek ungated.
+- Boot 5 (after the second restart: saved lock 0..5 DONE, Altar IN_PROGRESS -> DONE, first Ula'tek attempt) was not archived before the next build restarted the worldserver; its lines are quoted in the report only.
+- `venomous-abyss-run8-boot6-ulatek.log` (md5 b47097ef856f65330c10fedfb22670ef): Ula'tek and Gore Rattle on shared health, encounter 7 IN_PROGRESS -> DONE on Ula'tek's death.
+- Client answers: `stacks/active/slice-i1373-run8/client-evidence/*.wth.log` (slice directory, not archived).
