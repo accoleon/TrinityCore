@@ -6065,9 +6065,14 @@ bool BotQuestMgr::TryUseQuestItemOnObjective(Player* bot, State& state, uint32 q
         if (!served.empty() && std::find(served.begin(), served.end(), objective.ID) == served.end())
             continue;
 
+        // A creature the walk could not bring into the item's reach this step (ItemUseApproachStalled) is not picked again.
         WorldObject* target = nullptr;
         if (objective.Type == QUEST_OBJECTIVE_MONSTER)
-            target = bot->FindNearestCreature(objective.ObjectID, BOT_QUEST_ITEM_SEARCH_RANGE, true);
+        {
+            SyncItemUseStreak(state);
+            target = FindNearestOfEntriesExcept(bot, { uint32(objective.ObjectID) }, BOT_QUEST_ITEM_SEARCH_RANGE, nullptr,
+                &state.ItemUseUnreachable);
+        }
         else
             target = bot->FindNearestGameObject(objective.ObjectID, BOT_QUEST_ITEM_SEARCH_RANGE);
 
@@ -6121,6 +6126,8 @@ bool BotQuestMgr::TryUseQuestItemOnObjective(Player* bot, State& state, uint32 q
             // The item's spell range (200 yd for the extinguisher) is longer
             // than the walk distance, but closing in keeps the bot in line of
             // sight and lets it reach targets outside the search radius.
+            if (Creature* creature = target->ToCreature(); creature && ItemUseApproachStalled(bot, state, creature, questId))
+                return true;        // the next tick picks another one
             WalkToTarget(bot, state, target->GetPositionX(), target->GetPositionY(), target->GetPositionZ());
             return true;
         }

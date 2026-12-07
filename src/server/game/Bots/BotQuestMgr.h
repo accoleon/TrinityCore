@@ -672,6 +672,10 @@ private:
         float MoveX = 0.0f;
         float MoveY = 0.0f;
         float MoveZ = 0.0f;
+        /// The last point MoveToArriving moved off the air onto a floor (its Travel.steer.air_point_floored row).
+        float AirFlooredX = 0.0f;
+        float AirFlooredY = 0.0f;
+        float AirFlooredZ = 0.0f;
         uint32 DeathMs = 0;
         bool Started = false;
         bool Finished = false;
