@@ -1298,7 +1298,7 @@ void BotLfgMgr::CheckStuckDungeonState(Player* bot)
     // manager's to break: only this bot's own claim is cleared there.
     bool const botOnlyLfgGroup = group && group->isLFGGroup()
         && std::all_of(group->GetMemberSlots().begin(), group->GetMemberSlots().end(),
-            [](Group::MemberSlot const& member) { return sBotMgr->IsBotLoggedIn(member.guid); });
+            [](Group::MemberSlot const& member) { return sBotMgr->IsDrivenBot(member.guid); });
 
     _staleDungeonSinceMs.erase(guid);
 
@@ -1617,7 +1617,7 @@ void BotLfgMgr::CheckHumanDungeonRuns()
         bool allBots = true;
         for (Group::MemberSlot const& slot : group->GetMemberSlots())
         {
-            if (sBotMgr->IsBotLoggedIn(slot.guid))
+            if (sBotMgr->IsDrivenBot(slot.guid))
                 bots.push_back(slot.guid);
             else
                 allBots = false;
@@ -1666,7 +1666,7 @@ void BotLfgMgr::CheckHumanDungeonRuns()
         bool allBots = true;
         for (Group::MemberSlot const& slot : group->GetMemberSlots())
         {
-            if (sBotMgr->IsBotLoggedIn(slot.guid))
+            if (sBotMgr->IsDrivenBot(slot.guid))
                 bots.push_back(slot.guid);
             else
                 allBots = false;
@@ -1740,7 +1740,7 @@ void BotLfgMgr::CheckResurrectedLfgRuns()
         for (Group::MemberSlot const& slot : group->GetMemberSlots())
         {
             Player* member = ObjectAccessor::FindConnectedPlayer(slot.guid);
-            if (sBotMgr->IsBotLoggedIn(slot.guid))
+            if (sBotMgr->IsDrivenBot(slot.guid))
                 bots.push_back(slot.guid);
             else
             {
@@ -3029,11 +3029,11 @@ void BotLfgMgr::RefillShortDungeonRuns(uint32 dungeonId, uint32 groupSize, uint3
         uint32 tanks = 0, healers = 0, damage = 0;
         // The member slots, not the online references: a member without a session (an offline real player) is
         // in the slots only, and a party holding one is not an all-bot run.
-        if (sBotMgr->IsBotLoggedIn(group->GetLeaderGUID()))
+        if (sBotMgr->IsDrivenBot(group->GetLeaderGUID()))
             bots.push_back(group->GetLeaderGUID());
         for (Group::MemberSlot const& slot : group->GetMemberSlots())
         {
-            if (!sBotMgr->IsBotLoggedIn(slot.guid))
+            if (!sBotMgr->IsDrivenBot(slot.guid))
             {
                 allBots = false;
                 break;
@@ -3601,7 +3601,7 @@ BotLfgFillPlan BotLfgMgr::PlanFill(Player* human) const
     ObjectGuid const guid = human->GetGUID();
     plan.HumanGuid = guid;
     plan.HumanName = human->GetName();
-    plan.HumanIsBot = sBotMgr->IsBotLoggedIn(guid);
+    plan.HumanIsBot = sBotMgr->IsDrivenBot(guid);
     plan.HumanState = uint8(sLFGMgr->GetState(guid));
     plan.HumanRoles = sLFGMgr->GetRoles(guid);
 
