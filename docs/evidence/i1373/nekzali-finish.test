@@ -1,0 +1,81 @@
+# Nek'zali kill in three steps: .damage to the 50% floor (Intermission), both Echoes of Jawae, then the boss again.
+type /s .cheat god on
+sleep 1
+key Return
+sleep 1
+type /cleartarget
+sleep 1
+key Return
+sleep 1
+type /target Nek
+sleep 1
+key Return
+sleep 1
+type /s .damage 2000000000
+sleep 1
+key Return
+sleep 1
+sleep 4
+type /cleartarget
+sleep 1
+key Return
+sleep 1
+type /target Echo
+sleep 1
+key Return
+sleep 1
+type /s .damage 2000000000
+sleep 1
+key Return
+sleep 1
+type /cleartarget
+sleep 1
+key Return
+sleep 1
+type /target Echo
+sleep 1
+key Return
+sleep 1
+type /s .damage 2000000000
+sleep 1
+key Return
+sleep 1
+type /cleartarget
+sleep 1
+key Return
+sleep 1
+type /target Echo
+sleep 1
+key Return
+sleep 1
+type /s .damage 2000000000
+sleep 1
+key Return
+sleep 1
+sleep 8
+type /cleartarget
+sleep 1
+key Return
+sleep 1
+type /target Nek
+sleep 1
+key Return
+sleep 1
+type /s .damage 2000000000
+sleep 1
+key Return
+sleep 1
+type /cleartarget
+sleep 1
+key Return
+sleep 1
+type /target Nek
+sleep 1
+key Return
+sleep 1
+type /s .damage 2000000000
+sleep 1
+key Return
+sleep 1
+sleep 4
+assert-log 'encounter 0 \(DungeonEncounter 3470\) IN_PROGRESS -> DONE' >= 1
