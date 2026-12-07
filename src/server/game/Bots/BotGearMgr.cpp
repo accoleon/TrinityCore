@@ -617,14 +617,21 @@ namespace
             || inv == INVTYPE_WEAPONOFFHAND;
     }
 
-    bool HandStatRefused(ItemTemplate const* proto, uint32 specId)
+    /// Whether \a proto carries one main stat and it is not \a specId's (an intellect-only
+    /// plate chest for Retribution). A hybrid or main-stat-less piece, and a spec with no main stat, never are.
+    bool MainStatRefused(ItemTemplate const* proto, uint32 specId)
     {
-        if (!proto || !IsHandPiece(proto))
+        if (!proto)
             return false;
 
         uint32 const itemStat = SingleMainStat(proto);
         uint32 const specStat = BotSpecMgr::MainStatOf(specId);
         return itemStat < 3 && specStat < 3 && itemStat != specStat;
+    }
+
+    bool HandStatRefused(ItemTemplate const* proto, uint32 specId)
+    {
+        return proto && IsHandPiece(proto) && MainStatRefused(proto, specId);
     }
 
     /// Whether \a proto carries \a specId's main stat, alone or in a hybrid modifier. The
@@ -2164,8 +2171,11 @@ uint32 BotGearMgr::ProvisionSpecSet(Player* bot, uint32 specId, uint8 lfgRole, s
         if (needsShield && slot == EQUIPMENT_SLOT_MAINHAND && proto->GetInventoryType() == INVTYPE_2HWEAPON)
             continue;
 
-        // A conjured weapon or off hand carries the spec's main stat.
+        // A conjured weapon or off hand carries the spec's main stat, and no
+        // conjured piece carries only another one.
         if (IsHandPiece(proto) && !CarriesSpecMainStat(proto, specId))
+            continue;
+        if (MainStatRefused(proto, specId))
             continue;
 
         // (g) ... and its off hand is a shield: an off-hand *weapon* there would
@@ -2365,12 +2375,14 @@ uint32 BotGearMgr::ProvisionSpecSet(Player* bot, uint32 specId, uint8 lfgRole, s
             continue;
         }
 
-        // Only a piece the role could wear is protected. A worn weapon of
-        // another main stat (or a type the spec does not list) is not "real loot" for
-        // this role, whatever its level: the swap scores it 0 and takes the pick.
+        // Only a piece the role could wear is protected. A worn piece of
+        // another single main stat (the intellect plate a heal spec left behind) or
+        // a type the spec does not list is not "real loot" for this role, whatever
+        // its level: the swap takes the pick.
         ItemTemplate const* wornProto = worn->GetTemplate();
         uint32 const wornLevel = worn->GetItemLevel(bot);
-        if (wornProto && wornLevel >= pickItr->second.ItemLevel && IsRoleLegal(wornProto, specId, level))
+        if (wornProto && wornLevel >= pickItr->second.ItemLevel && IsRoleLegal(wornProto, specId, level)
+            && !MainStatRefused(wornProto, specId))
         {
             emitPiece(worn->GetEntry(), pickItr->first, "worn_kept", nullptr,
                 Trinity::StringFormat("worn item level {} is at least the generated item {}'s {}", wornLevel,
