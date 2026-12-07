@@ -1,0 +1,8 @@
+type /cleartarget
+sleep 1
+key Return
+sleep 1
+type /s .instance unbind 3004 14
+sleep 1
+key Return
+sleep 2

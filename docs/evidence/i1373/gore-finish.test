@@ -1,0 +1,34 @@
+# Gore Rattle (tail of Ula'tek) is the second creature of the encounter: the GM character stands beside it and kills it.
+type /s .cheat god on
+sleep 1
+key Return
+sleep 1
+type /s .go xyz 1615.0 8.0 385.8 3004
+sleep 1
+key Return
+sleep 3
+type /cleartarget
+sleep 1
+key Return
+sleep 1
+type /target Gore
+sleep 1
+key Return
+sleep 1
+type /s .damage 2000000000
+sleep 1
+key Return
+sleep 1
+type /cleartarget
+sleep 1
+key Return
+sleep 1
+type /target Gore
+sleep 1
+key Return
+sleep 1
+type /s .damage 2000000000
+sleep 1
+key Return
+sleep 3
+assert-log 'encounter 7 \(DungeonEncounter 3492\) IN_PROGRESS -> DONE' >= 1

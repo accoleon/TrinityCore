@@ -1,0 +1,58 @@
+# Gore Rattle (259555, hostile) shares its name with the friendly Gore Rattle 267418 the name search finds first: /targetenemy selects hostile units.
+type /s .cheat god on
+sleep 1
+key Return
+sleep 1
+type /s .go xyz 1624.0 8.0 385.8 3004
+sleep 1
+key Return
+sleep 3
+type /cleartarget
+sleep 1
+key Return
+sleep 1
+type /targetenemy
+sleep 1
+key Return
+sleep 1
+type /s .damage 2000000000
+sleep 1
+key Return
+sleep 2
+type /cleartarget
+sleep 1
+key Return
+sleep 1
+type /targetenemy
+sleep 1
+key Return
+sleep 1
+type /s .damage 2000000000
+sleep 1
+key Return
+sleep 2
+type /cleartarget
+sleep 1
+key Return
+sleep 1
+type /targetenemy
+sleep 1
+key Return
+sleep 1
+type /s .damage 2000000000
+sleep 1
+key Return
+sleep 2
+type /cleartarget
+sleep 1
+key Return
+sleep 1
+type /targetenemy
+sleep 1
+key Return
+sleep 1
+type /s .damage 2000000000
+sleep 1
+key Return
+sleep 2
+assert-log 'encounter 7 \(DungeonEncounter 3492\) IN_PROGRESS -> DONE' >= 1

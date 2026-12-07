@@ -1,0 +1,27 @@
+# The Coiled Altar: Stage Three, both bosses die (the Axegrinders and Manifestations are gone by then).
+type /cleartarget
+sleep 1
+key Return
+sleep 1
+type /target Zul
+sleep 1
+key Return
+sleep 1
+type /s .damage 2000000000
+sleep 1
+key Return
+sleep 1
+type /cleartarget
+sleep 1
+key Return
+sleep 1
+type /target Hex Lord Malacrass
+sleep 1
+key Return
+sleep 1
+type /s .damage 2000000000
+sleep 1
+key Return
+sleep 1
+sleep 4
+assert-log 'encounter 6 \(DungeonEncounter 3429\) IN_PROGRESS -> DONE' >= 1
