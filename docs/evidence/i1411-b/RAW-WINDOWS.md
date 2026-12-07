@@ -17,3 +17,4 @@ After the rebase onto bots (487f38049b) and the Devouring Rift expiry fix (59aee
 |---|---|---|---|---|
 | Devour (160): devour.test, devour-reset.test; run-b-devour.txt is this boot's check | 59aee1452570 | "160 9 0 0" | stacks/evidence-archive-2026-12-07/docs/evidence/i1411-b/server-devour-rebased.log | 9adb18483d5c3ee7bacc6c997f8db310 |
 | Ascendant (148): ascendant-reset.test (bargain now + reset) | 59aee1452570+ (the uncommitted change is run-b.check) | "148 9 0 0" | stacks/evidence-archive-2026-12-07/docs/evidence/i1411-b/server-ascendant-rebased.log | 63fa928fb88d8d6b5cb0c5c3bd093c06 |
+| Ascendant (148) after the rebase onto bots 21972041a8 (C++23): ascendant-reset.test | cf2f20000661 | "148 9 0 0" | stacks/evidence-archive-2026-12-07/docs/evidence/i1411-b/server-ascendant-c23.log | e03a4378fee71d422eec9c4ebd753a41 |
