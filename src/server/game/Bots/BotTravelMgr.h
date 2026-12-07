@@ -448,6 +448,7 @@ public:
         float Length = 0.0f;                // total spline length
         std::vector<G3D::Vector3> Path;     // start, climb point, descent point, target
         bool TargetIndoors = false;         // refused because the target is inside a building or on top of one
+        bool TargetCovered = false;         // refused because the target is under a roof and no covered shape reaches it
         /// "open" (climb, cruise, descend), or a covered shape: "covered_entry" (the target is under a roof:
         /// a level line in from an open-sky entry point), "covered_exit" (the start is under one: a level line out to an
         /// exit point first) or "covered_both". Covered paths are flown as straight segments (Smooth false): a smoothed
@@ -463,6 +464,12 @@ public:
     /// 40 yd above it), plan the covered shape instead (TryFlyTo asks for it; BotSteer's air legs do not). \a from: plan from
     /// this point instead of the bot's position (the `.bots flyplan` dry run).
     FlightPlan PlanFlightLine(Player const* bot, float x, float y, float z, bool covered = false, G3D::Vector3 const* from = nullptr) const;
+    /// The open-sky point a leg from \a from to an indoor or covered target (x, y, z) lands at, the target walked from
+    /// there: on the leg's approach line (target -> from) within 40 yd of the target first, else the nearest on the other
+    /// headings around the target within 60 yd; open sky over it, a navmesh polygon under it and a navmesh walk from it
+    /// that reaches the target. False (with \a why) when there is none. TryFlyTo and the `.bots flyplan` dry run use it.
+    bool CutBackToOpenSky(Player* bot, G3D::Vector3 const& from, float x, float y, float z, float& ex, float& ey, float& ez,
+        std::string& why) const;
     void NoteArrival(Player* bot);
 
     /// Forget a bot's travel bookkeeping (logout): its `BotTravelState` (mount bookkeeping, flight leg, short-leg
@@ -499,10 +506,6 @@ private:
     /// through open-sky gate points, joined by a direct line or PlanOpenFlight.
     static FlightPlan PlanCoveredFlight(Map* map, PhaseShift const& ps, G3D::Vector3 const& s, G3D::Vector3 const& t,
         bool startCovered, bool targetCovered, float headYd);
-    /// The point a leg to an indoor target (x, y, z) is cut back to: on the leg's approach line (target ->
-    /// bot), within 40 yd of the target, the first with open sky over it and a navmesh polygon under it. False (with
-    /// \a why) when there is none.
-    bool CutBackToOpenSky(Player* bot, float x, float y, float z, float& ex, float& ey, float& ez, std::string& why) const;
 
     /// Battle.net accounts whose collection was granted the warband mount this run:
     /// each bot session loads its own CollectionMgr copy, so the account row alone cannot say
