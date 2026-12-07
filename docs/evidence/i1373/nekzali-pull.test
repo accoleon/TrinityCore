@@ -9,7 +9,7 @@ sleep 1
 key Return
 sleep 10
 expect "eval return GetRaidDifficultyID(), select(3, GetInstanceInfo())" "$.results[1]" == 14
-type /s .cheat god
+type /s .cheat god on
 sleep 1
 key Return
 sleep 1

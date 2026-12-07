@@ -243,7 +243,7 @@ void InstanceScriptDataWriter::SetBossState(UpdateBossStateSaveDataEvent const& 
     rapidjson::Pointer::Token tokens[] =
     {
         { BossStatesSaveDataKey.c_str(), uint32(BossStatesSaveDataKey.length()), rapidjson::kPointerInvalidIndex },
-        { bossIdKey.c_str(), uint32(bossIdKey.length()), rapidjson::kPointerInvalidIndex }
+        { bossIdKey.c_str(), uint32(bossIdKey.length()), data.BossId }
     };
     rapidjson::Pointer ptr(tokens, std::size(tokens));
 
