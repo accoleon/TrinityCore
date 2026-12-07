@@ -1357,6 +1357,7 @@ private:
     static void DropRouteCursor(ObjectGuid guid);
 
     void Advance(Player* bot, State& state);
+    static void ResetStepInteraction(State& state);
     /// A bound row is done when its complete condition holds (unknown = false) or its
     /// quest is finished (rewarded, complete, or not on the log).
     bool IsBoundStepDone(Player* bot, BotGuideStep const& step) const;
