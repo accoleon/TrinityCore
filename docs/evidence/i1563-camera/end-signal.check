@@ -1,0 +1,8 @@
+# Queue-then-camera run (Rayna queued for The Stockade through the finder, invisible GM camera in the group):
+# the dungeon's end is one server-side row, the run never stood down on its human leash, Rayna stayed a member.
+log Server.log "LFG group Party-0-000000000003 made for dungeon 12" == 1
+log Server.log "the run stood down on its human leash" == 0
+log Server.log "OnRemoveMember \[Party-0-000000000003\]: remove \[Player-1-00000008\]" == 0
+# The end row itself lives in the bot event log (logs/worldserver/bots-events.sqlite), not in a text log:
+#   sqlite3 -readonly bots-events.sqlite "SELECT t, payload FROM event WHERE feature='run' AND type='end'
+#     AND json_extract(payload,'$.group')='Party-0-000000000003'"   -> ended_by = finder_complete

@@ -1,4 +1,5 @@
 # Mode 1 / queue-then-camera: the client character Rayna (guid 8) queued with the bots stays in the run.
+# Passed 14:27:39 PST on the e9a02b6fbf boot (see RAW-WINDOWS.md); a later boot of this slice includes a deliberate LeaveParty, so re-run it only on a fresh boot.
 log Server.log "the run stood down on its human leash" == 0
 log Server.log "OnRemoveMember \[[^]]*\]: remove \[Player-1-00000008\]" == 0
 log Server.log "LFG group Party-[0-9-]+ made for dungeon" >= 1
