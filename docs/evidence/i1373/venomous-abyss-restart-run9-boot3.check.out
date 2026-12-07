@@ -1,0 +1,17 @@
+PASS  6  db  8 == 8  SELECT COUNT(*) FROM instance_spawn_groups WHERE instanceMap
+PASS  7  db  14 == 14  SELECT COUNT(*) FROM spawn_group WHERE groupId BETWEEN 12230
+PASS  9  log  1 == 1  saved lock loaded, bosses 0=DONE 1=DONE 2=DONE 3=DONE 4=DONE
+PASS  10  log  0 == 0  Boss states is not an array
+PASS  13  log  0 == 0  Nek'zali the Soulcoiler \(259927\) spawned
+PASS  14  log  0 == 0  Blood of Ula'tek \(258558\) spawned
+PASS  15  log  0 == 0  Breath of Ula'tek \(258557\) spawned
+PASS  16  log  0 == 0  First Mate Nama \(261835\) spawned
+PASS  17  log  0 == 0  Scrollsage Iku \(261843\) spawned
+PASS  18  log  0 == 0  Trader Gebbo \(261848\) spawned
+PASS  19  log  0 == 0  Vashnik \(259181\) spawned
+PASS  20  log  0 == 0  Sszorak \(257347\) spawned
+PASS  21  log  0 == 0  encounter [0-4] \(DungeonEncounter [0-9]+\) NOT_STARTED -> I
+PASS  24  log  1 >= 1  Ithraz \(257368\) spawned \(spawn 99401952\), encounter 5 NO
+PASS  25  log  2 >= 1  Vexhul \(257361\) spawned \(spawn 99401951\), encounter 5 NO
+PASS  26  log  1 >= 1  Ithraz \(257368\) ungated \(encounter 5\)
+check: 16 passed, 0 failed

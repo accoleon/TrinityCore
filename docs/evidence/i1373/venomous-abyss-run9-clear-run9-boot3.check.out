@@ -1,0 +1,20 @@
+PASS  7  log  1 == 1  encounter 5 \(DungeonEncounter 3421\) IN_PROGRESS -> DONE
+PASS  8  log  1 == 1  encounter 6 \(DungeonEncounter 3429\) IN_PROGRESS -> DONE
+PASS  9  log  1 == 1  encounter 7 \(DungeonEncounter 3492\) IN_PROGRESS -> DONE
+PASS  10  log  1 == 1  Ula'tek dives, dormant: Ula'tek ([0-9.]+)% health, Gore Ratt
+PASS  11  log  1 >= 1  shared health: Gore Rattle \(259555\) takes no damage, Ula't
+PASS  12  log  1 >= 1  shared health: Ula'tek \(268956\) takes no damage, Ula'tek i
+PASS  13  log  1 == 1  Ula'tek surfaces, no longer dormant: Ula'tek ([0-9.]+)% heal
+PASS  14  log  1 == 1  Gore Rattle \(259555\) despawns with Ula'tek
+PASS  17  log  1 == 1  Ithraz \(257368\) corpse loot for Rayna: 270915
+PASS  18  log  1 == 1  Zul'jan \(257911\) corpse loot for Rayna: 268213
+PASS  19  log  1 == 1  Ula'tek \(268956\) corpse loot for Rayna: 270175
+PASS  20  db  1 >= 1  SELECT COUNT(*) FROM item_instance ii JOIN characters c ON c
+PASS  21  db  1 >= 1  SELECT COUNT(*) FROM item_instance ii JOIN characters c ON c
+PASS  22  db  1 >= 1  SELECT COUNT(*) FROM item_instance ii JOIN characters c ON c
+FAIL  25  db  0 >= 1  SELECT COUNT(*) FROM item_instance ii JOIN characters c ON c
+FAIL  26  db  0 >= 1  SELECT COUNT(*) FROM item_instance ii JOIN characters c ON c
+FAIL  27  db  0 >= 1  SELECT COUNT(*) FROM item_instance ii JOIN characters c ON c
+FAIL  28  db  0 >= 1  SELECT COUNT(*) FROM item_instance ii JOIN characters c ON c
+FAIL  29  db  0 >= 1  SELECT COUNT(*) FROM item_instance ii JOIN characters c ON c
+check: 14 passed, 5 failed
