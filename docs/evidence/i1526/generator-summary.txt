@@ -1,4 +1,4 @@
-objective items 11547; with a source 7220; without 4327; loot rows 4989 on 2954 loot ids; LootID set on 2848 creatures (4886 difficulty rows); GroupId to 0 on 0 rows
+objective items 11547; with a source 7220; without 4327; loot rows 4989 on 2954 loot ids; guarded LootID = entry update on 2949 creatures (4993 difficulty rows); GroupId to 0 on 0 rows
   977	add	lorewalker_creature_loot
   7220	skip	item_has_source
   6	skip	no_LoreWalker_creature_uses_it
