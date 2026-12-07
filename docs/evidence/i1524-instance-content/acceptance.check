@@ -1,0 +1,6 @@
+db "SELECT COUNT(*) FROM bot_stopped WHERE guid = 93" == 0
+db "SELECT COUNT(*) FROM bot_problematic_quests WHERE quest_id = 66658 AND reason = 'instance_content'" >= 1
+db "SELECT COUNT(*) FROM character_bot_route WHERE guid = 93 AND guide_key NOT LIKE '%Ohn%ahran Plains (Full Zone)'" == 1
+db "SELECT COUNT(*) FROM character_queststatus WHERE guid = 93 AND quest = 66658" == 0
+log Server.log "no_route" == 0
+log Bots.log "Nokhpalc.*no_route" == 0
