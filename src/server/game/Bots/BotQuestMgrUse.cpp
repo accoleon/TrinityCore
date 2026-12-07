@@ -3574,8 +3574,7 @@ Creature* BotQuestMgr::UseStepCreatureInReach(Player* bot, State const& state, B
         if (step.QuestId == questId && step.ObjectiveIndex >= 1 && size_t(step.ObjectiveIndex) <= quest->GetObjectives().size())
         {
             QuestObjective const& objective = quest->GetObjectives()[size_t(step.ObjectiveIndex - 1)];
-            if (objective.StorageIndex < 0 ? bot->IsQuestObjectiveComplete(questId, objective.ID)
-                                           : bot->GetQuestObjectiveData(objective) >= objective.Amount)
+            if (IsGuideQuestObjectiveDone(bot, questId, objective))
                 return nullptr;
         }
     Item* item = FindUsableQuestItem(bot, step.ItemId);
@@ -3611,8 +3610,7 @@ BotGuideStep const* BotQuestMgr::OpenConditionUseRow(Player* bot, State const& s
         if (row.QuestId == rowQuest && row.ObjectiveIndex >= 1)
             if (Quest const* quest = sObjectMgr->GetQuestTemplate(rowQuest))
                 if (QuestObjective const* objective = GetGuideQuestObjective(quest, row.ObjectiveIndex))
-                    if (objective->StorageIndex < 0 ? bot->IsQuestObjectiveComplete(rowQuest, objective->ID)
-                                                    : bot->GetQuestObjectiveData(*objective) >= objective->Amount)
+                    if (IsGuideQuestObjectiveDone(bot, rowQuest, *objective))
                         continue;
         Item* const item = FindUsableQuestItem(bot, row.ItemId);
         if (!item || item->GetEntry() != row.ItemId)
@@ -3697,8 +3695,7 @@ bool BotQuestMgr::UseItemOnStepCreature(Player* bot, State& state, BotGuideStep 
         if (step.QuestId == questId && step.ObjectiveIndex >= 1 && size_t(step.ObjectiveIndex) <= quest->GetObjectives().size())
         {
             QuestObjective const& objective = quest->GetObjectives()[size_t(step.ObjectiveIndex - 1)];
-            if (objective.StorageIndex < 0 ? bot->IsQuestObjectiveComplete(questId, objective.ID)
-                                           : bot->GetQuestObjectiveData(objective) >= objective.Amount)
+            if (IsGuideQuestObjectiveDone(bot, questId, objective))
                 return false;
         }
 
@@ -3940,8 +3937,7 @@ bool BotQuestMgr::UseItemAtSpellTargetCreature(Player* bot, State& state, uint32
         if (quest)
             for (QuestObjective const& objective : quest->GetObjectives())
                 if ((objective.Type == QUEST_OBJECTIVE_MONSTER || objective.Type == QUEST_OBJECTIVE_TALKTO)
-                    && (objective.StorageIndex < 0 ? !bot->IsQuestObjectiveComplete(questId, objective.ID)
-                                                   : bot->GetQuestObjectiveData(objective) < objective.Amount))
+                    && (!IsGuideQuestObjectiveDone(bot, questId, objective)))
                     open = true;
         if (!open)
             return false;
@@ -4798,8 +4794,7 @@ bool BotQuestMgr::IsScriptedEventCredited(Player* bot, BotGuideStep const& step)
     if (step.ObjectiveIndex >= 1)
         if (Quest const* quest = sObjectMgr->GetQuestTemplate(step.QuestId))
             if (QuestObjective const* objective = GetGuideQuestObjective(quest, step.ObjectiveIndex))
-                return objective->StorageIndex < 0 ? bot->IsQuestObjectiveComplete(step.QuestId, objective->ID)
-                                                   : bot->GetQuestObjectiveData(*objective) >= objective->Amount;
+                return IsGuideQuestObjectiveDone(bot, step.QuestId, *objective);
     return false;
 }
 
@@ -6831,8 +6826,7 @@ void BotQuestMgr::BuildTargetHints(Player* bot, State& state, BotGuideStep const
         if (open && step->QuestId == questId && step->ObjectiveIndex >= 1)
             if (Quest const* quest = sObjectMgr->GetQuestTemplate(questId))
                 if (QuestObjective const* objective = GetGuideQuestObjective(quest, step->ObjectiveIndex))
-                    open = objective->StorageIndex < 0 ? !bot->IsQuestObjectiveComplete(questId, objective->ID)
-                                                       : bot->GetQuestObjectiveData(*objective) < objective->Amount;
+                    open = !IsGuideQuestObjectiveDone(bot, questId, *objective);
         if (open)
         {
             hints.Entries.push_back(step->NpcId);

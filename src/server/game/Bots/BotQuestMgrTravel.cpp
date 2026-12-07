@@ -1818,7 +1818,7 @@ namespace BotQuestDetail
         QuestObjective const* objective = quest ? GetGuideQuestObjective(quest, step.ObjectiveIndex) : nullptr;
         if (!objective)
             return false;
-        return bot->IsQuestObjectiveComplete(questId, objective->ID);
+        return IsGuideQuestObjectiveDone(bot, questId, *objective);
     }
 
     /// How many of a source item the step collects - Zygor's count on the row, 1 without one.

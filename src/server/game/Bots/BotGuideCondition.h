@@ -39,6 +39,13 @@ TC_GAME_API char const* BotGuideCondKindName(BotGuideCondKind kind);
 /// \a index is out of range.
 TC_GAME_API QuestObjective const* GetGuideQuestObjective(Quest const* quest, int32 index);
 
+/// True when \a objective of the bot's quest \a questId counts as done for a guide row: the core's
+/// Player::IsQuestObjectiveComplete for a PROGRESS_BAR objective or one with no storage slot, the count at Amount
+/// otherwise. An objective flagged PART_OF_PROGRESS_BAR is also done once the quest's PROGRESS_BAR objective is
+/// complete: the bar is what the quest needs, not every objective that feeds it. Never reads the slot data of a
+/// PROGRESS_BAR objective.
+TC_GAME_API bool IsGuideQuestObjectiveDone(Player* bot, uint32 questId, QuestObjective const& objective);
+
 /// One row, negate applied (an Unknown stays Unknown).
 TC_GAME_API BotCondValue EvaluateBotGuideCondition(Player* bot, BotGuideStep const& step, BotGuideStepCondition const& cond);
 
