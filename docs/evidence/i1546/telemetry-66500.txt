@@ -1,0 +1,16 @@
+# tools/telemetry/telemetry i1546 timeline Seerpal --kind 'Guide\.(interact|quest)' --limit 0 --full | rg '66500'
+12-07 10:16:02.029  2606  Guide.quest.staged           gm              {"quest":66500,"verb":"add","status":3}
+12-07 10:17:29.896  2861  Guide.interact.use           bot   20        {"step":227,"entry":376767,"guid":"GameObject-0-1-2444-0-376767-0000000025","quest":66500,"result":"used","kind":"gameobject","gameobject":376767,"name":"Lingering Image"}
+12-07 10:17:29.897  2863  Guide.interact.gossip        bot   20        {"step":227,"entry":376767,"guid":"GameObject-0-1-2444-0-376767-0000000025","quest":66500,"result":"picked","option":54980,"menu":28077,"picked_by":"step_gossip_id","option_text":"Close your eyes and listen."}
+12-07 10:17:30.147  2864  Guide.quest.objective        bot   20        {"step":227,"quest":66500,"objective":427113,"objective_type":0,"object":189980,"from":0,"to":1,"required":1}
+12-07 10:17:39.450  2913  Guide.interact.use           bot   22        {"step":230,"entry":376974,"guid":"GameObject-0-1-2444-0-376974-0000000067","quest":66500,"result":"used","kind":"gameobject","gameobject":376974,"name":"Lingering Image"}
+12-07 10:17:39.450  2915  Guide.interact.gossip        bot   22        {"step":230,"entry":376974,"guid":"GameObject-0-1-2444-0-376974-0000000067","quest":66500,"result":"picked","option":55184,"menu":28083,"picked_by":"step_gossip_id","option_text":"Close your eyes and listen."}
+12-07 10:17:39.699  2916  Guide.quest.objective        bot   22        {"step":230,"quest":66500,"objective":427483,"objective_type":0,"object":190021,"from":0,"to":1,"required":1}
+12-07 10:17:48.249  2954  Guide.interact.use           bot   25        {"step":235,"entry":376972,"guid":"GameObject-0-1-2444-0-376972-0000000027","quest":66500,"result":"used","kind":"gameobject","gameobject":376972,"name":"Lingering Image"}
+12-07 10:17:48.250  2956  Guide.interact.gossip        bot   25        {"step":235,"entry":376972,"guid":"GameObject-0-1-2444-0-376972-0000000027","quest":66500,"result":"picked","option":55183,"menu":28082,"picked_by":"step_gossip_id","option_text":"Close your eyes and listen."}
+12-07 10:17:48.500  2957  Guide.quest.objective        bot   25        {"step":235,"quest":66500,"objective":427482,"objective_type":0,"object":190020,"from":0,"to":1,"required":1}
+12-07 10:18:00.818  3005  Guide.interact.use           bot   26        {"step":236,"entry":376971,"guid":"GameObject-0-1-2444-0-376971-0000000026","quest":66500,"result":"used","kind":"gameobject","gameobject":376971,"name":"Lingering Image"}
+12-07 10:18:00.819  3007  Guide.interact.gossip        bot   26        {"step":236,"entry":376971,"guid":"GameObject-0-1-2444-0-376971-0000000026","quest":66500,"result":"picked","option":55182,"menu":28081,"picked_by":"step_gossip_id","option_text":"Close your eyes and listen."}
+12-07 10:18:01.068  3008  Guide.quest.objective        bot   26        {"step":236,"quest":66500,"objective":427481,"objective_type":0,"object":190018,"from":0,"to":1,"required":1}
+12-07 10:18:01.068  3009  Guide.quest.objectives_done  bot   26        {"step":236,"quest":66500}
+12-07 10:18:17.939  3112  Guide.quest.turned_in        bot   29        {"step":238,"quest":66500,"quest_level":45,"to":"npc","entry":189198,"xp":6150,"reward_item":0}
