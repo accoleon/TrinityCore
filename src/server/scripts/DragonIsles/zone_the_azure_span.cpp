@@ -15,6 +15,10 @@
  * with this program. If not, see <http://www.gnu.org/licenses/>.
  */
 
+#include "GameObject.h"
+#include "GameObjectAI.h"
+#include "MotionMaster.h"
+#include "MoveSplineInit.h"
 #include "Player.h"
 #include "ScriptMgr.h"
 #include "SpellAuraEffects.h"
@@ -73,8 +77,67 @@ class spell_azure_span_ley_scepter : public AuraScript
     }
 };
 
+enum StraightToTheTop
+{
+    QUEST_STRAIGHT_TO_THE_TOP           = 65852,
+    QUEST_OBJECTIVE_APEX_REACHED        = 427067,
+    ITEM_ARCANE_STEPPING_STONE          = 191979,
+    POINT_ARCHIVES_APEX                 = 1
+};
+
+// Landing on the apex floor beside Kalecgos, inside the apex areatrigger.
+Position const ArchivesApexLanding = { -5369.5f, 1133.35f, 942.4f };
+
+// 376719 - Arcane Field
+// The arcane focus point carries a player holding the Arcane Stepping Stone, whose apex objective is open, up through
+// the arcane energy to the top of the Azure Archives; the landing enters the apex areatrigger, which gives the credit.
+struct go_azure_span_arcane_field : public GameObjectAI
+{
+    go_azure_span_arcane_field(GameObject* go) : GameObjectAI(go), _checkTimer(1s) { }
+
+    static constexpr float LiftRange = 8.0f;
+
+    void UpdateAI(uint32 diff) override
+    {
+        _checkTimer -= Milliseconds(diff);
+        if (_checkTimer > 0s)
+            return;
+        _checkTimer = 1s;
+
+        std::vector<Player*> players;
+        me->GetPlayerListInGrid(players, LiftRange);
+        for (Player* player : players)
+        {
+            if (player->GetQuestStatus(QUEST_STRAIGHT_TO_THE_TOP) != QUEST_STATUS_INCOMPLETE
+                || !player->HasItemCount(ITEM_ARCANE_STEPPING_STONE)
+                || player->IsQuestObjectiveComplete(QUEST_STRAIGHT_TO_THE_TOP, QUEST_OBJECTIVE_APEX_REACHED)
+                || !player->IsQuestObjectiveCompletable(QUEST_STRAIGHT_TO_THE_TOP, QUEST_OBJECTIVE_APEX_REACHED)
+                || player->IsInCombat() || player->IsMounted() || player->GetVehicle()
+                || player->GetMotionMaster()->GetCurrentMovementGeneratorType() == EFFECT_MOTION_TYPE)
+                continue;
+
+            Position const start = player->GetPosition();
+            player->GetMotionMaster()->LaunchMoveSpline([start](Movement::MoveSplineInit& init)
+            {
+                Movement::PointsArray path;
+                path.emplace_back(start.GetPositionX(), start.GetPositionY(), start.GetPositionZ());
+                path.emplace_back(start.GetPositionX(), start.GetPositionY(), ArchivesApexLanding.GetPositionZ() + 15.0f);
+                path.emplace_back(ArchivesApexLanding.GetPositionX(), ArchivesApexLanding.GetPositionY(), ArchivesApexLanding.GetPositionZ() + 5.0f);
+                path.emplace_back(ArchivesApexLanding.GetPositionX(), ArchivesApexLanding.GetPositionY(), ArchivesApexLanding.GetPositionZ());
+                init.MovebyPath(path);
+                init.SetFly();
+                init.SetVelocity(25.0f);
+            }, POINT_ARCHIVES_APEX, MOTION_PRIORITY_HIGHEST, EFFECT_MOTION_TYPE);
+        }
+    }
+
+private:
+    Milliseconds _checkTimer;
+};
+
 void AddSC_zone_the_azure_span()
 {
     RegisterSpellScript(spell_azure_span_searching_through_bag);
     RegisterSpellScript(spell_azure_span_ley_scepter);
+    RegisterGameObjectAI(go_azure_span_arcane_field);
 }
