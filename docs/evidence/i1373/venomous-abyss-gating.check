@@ -1,24 +1,20 @@
 # Wing gating of The Venomous Abyss (instance_the_venomous_abyss: CheckRequiredBosses, NON_ATTACKABLE + IMMUNE_TO_PC on
-# gated bosses, Zul'jarra's lines) and the saved-lock round trip. Run with `observe <slice> check --since-boot <file>`
-# on the boot that holds the lines; lines marked (boot 1) / (restart) belong to the boots named.
+# gated bosses, Zul'jarra's lines) and the Twin Fangs ungated when the fourth wing boss falls. Run with `observe <slice> check --since-boot <file>`
+# on the boot that clears the four wing bosses; the restart lines are in venomous-abyss-restart.check.
 
-# (boot 1) Zul'jarra greets the first player; every wing boss starts gated
+# Zul'jarra greets the first player; The Twin Fangs and The Coiled Altar start gated
 log "Zul'jarra says group 0 \(broadcast text 312348\)" >= 1
 log "Ithraz \(257368\) gated \(encounter 5, missing Entombed Sentinels \(NOT_STARTED\), Vashnik \(NOT_STARTED\), The Lost Explorers \(NOT_STARTED\), Sszorak \(NOT_STARTED\)\)" >= 1
 log "Vexhul \(257361\) gated \(encounter 5" >= 1
 log "Zul'jan \(257911\) gated \(encounter 6, missing The Twin Fangs" >= 1
 log "Hex Lord Malacrass \(259854\) gated \(encounter 6, missing The Twin Fangs" >= 1
 
-# (boot 1) the gated pull never starts encounter 5
+# the gated pull never starts encounter 5
 log "encounter 5 \(DungeonEncounter 3421\) NOT_STARTED -> IN_PROGRESS" == 0
 
-# (boot 1) wing bosses DONE, Twin Fangs ungated when the fourth falls, Zul'jarra's lines
+# wing bosses DONE, Twin Fangs ungated when the fourth falls, Zul'jarra's lines
 log "Zul'jarra says group 1 \(broadcast text 312359\)" == 1
 log "Zul'jarra says group 2 \(broadcast text 312360\)" == 1
 log "Zul'jarra says group 3 \(broadcast text 312361\)" == 1
 log "Ithraz \(257368\) ungated \(encounter 5\)" >= 1
 log "Vexhul \(257361\) ungated \(encounter 5\)" >= 1
-
-# (restart after Sszorak) the saved lock restores the four wing bosses; the Twin Fangs stay ungated, the Altar stays gated
-log "saved lock loaded, bosses 0=DONE 1=DONE 2=DONE 3=DONE 4=DONE 5=NOT_STARTED 6=NOT_STARTED 7=NOT_STARTED" == 1
-log "Boss states is not an array" == 0

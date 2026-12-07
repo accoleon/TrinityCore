@@ -1,0 +1,26 @@
+# The Venomous Abyss across a worldserver restart: run with `observe <slice> check --since-boot <file>` on the boot after
+# the restart, once the GM character has stood at each defeated boss's spot (r9-after-restart.test) and at the Twin Fangs.
+# The saved lock restores encounters 0-4 DONE; the spawn group of a DONE encounter stays inactive, so its boss creatures
+# do not spawn when their grid loads, while the encounters not yet DONE spawn as before.
+
+db world "SELECT COUNT(*) FROM instance_spawn_groups WHERE instanceMapId=3004 AND bossStates=23 AND flags=1" == 8
+db world "SELECT COUNT(*) FROM spawn_group WHERE groupId BETWEEN 12230 AND 12237" == 14
+
+log "saved lock loaded, bosses 0=DONE 1=DONE 2=DONE 3=DONE 4=DONE 5=NOT_STARTED 6=NOT_STARTED 7=NOT_STARTED" == 1
+log "Boss states is not an array" == 0
+
+# the defeated bosses do not come back
+log "Nek'zali the Soulcoiler \(259927\) spawned" == 0
+log "Blood of Ula'tek \(258558\) spawned" == 0
+log "Breath of Ula'tek \(258557\) spawned" == 0
+log "First Mate Nama \(261835\) spawned" == 0
+log "Scrollsage Iku \(261843\) spawned" == 0
+log "Trader Gebbo \(261848\) spawned" == 0
+log "Vashnik \(259181\) spawned" == 0
+log "Sszorak \(257347\) spawned" == 0
+log "encounter [0-4] \(DungeonEncounter [0-9]+\) NOT_STARTED -> IN_PROGRESS" == 0
+
+# the bosses not yet defeated spawn, and the Twin Fangs gate is restored open
+log "Ithraz \(257368\) spawned \(spawn 99401952\), encounter 5 NOT_STARTED" >= 1
+log "Vexhul \(257361\) spawned \(spawn 99401951\), encounter 5 NOT_STARTED" >= 1
+log "Ithraz \(257368\) ungated \(encounter 5\)" >= 1

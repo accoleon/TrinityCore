@@ -1,0 +1,132 @@
+# Nek'zali the Soulcoiler (encounter 0): to the 50% floor (Intermission), the Echoes of Jawae, then the kill.
+# Run 9 Normal (14) clear: the GM character (god mode) and the ten staged level-90 bots of the raid enter at the
+# entrance (-45, 0, 557.83), then stand at the boss; the GM character pulls with .damage 1 and paces the fight with
+# .damage (the bots do not attack these bosses). Targets are cleared with /cleartarget, never Escape.
+sleep 2
+type /cleartarget
+sleep 1
+key Return
+sleep 1
+type /s .go xyz -45.0 0.0 557.83 3004
+sleep 1
+key Return
+sleep 10
+type /s .cheat god on
+sleep 1
+key Return
+sleep 1
+console bots teleport Agdem -45.0 0.0 557.83 3004
+console bots teleport Sarsam -45.0 0.0 557.83 3004
+console bots teleport Halsey -45.0 0.0 557.83 3004
+console bots teleport Fanley -45.0 0.0 557.83 3004
+console bots teleport Kevyn -45.0 0.0 557.83 3004
+console bots teleport Jayson -45.0 0.0 557.83 3004
+console bots teleport Hrwarr -45.0 0.0 557.83 3004
+console bots teleport Kozal -45.0 0.0 557.83 3004
+console bots teleport Vpdkrune -45.0 0.0 557.83 3004
+console bots teleport Vpdkrunf -45.0 0.0 557.83 3004
+sleep 6
+type /s .go xyz 180 -0.2 522.0 3004
+sleep 1
+key Return
+sleep 4
+console bots teleport Agdem 185 -0.2 522.0 3004
+console bots teleport Sarsam 185 -0.2 522.0 3004
+console bots teleport Halsey 185 -0.2 522.0 3004
+console bots teleport Fanley 185 -0.2 522.0 3004
+console bots teleport Kevyn 185 -0.2 522.0 3004
+console bots teleport Jayson 185 -0.2 522.0 3004
+console bots teleport Hrwarr 185 -0.2 522.0 3004
+console bots teleport Kozal 185 -0.2 522.0 3004
+console bots teleport Vpdkrune 185 -0.2 522.0 3004
+console bots teleport Vpdkrunf 185 -0.2 522.0 3004
+sleep 3
+type /cleartarget
+sleep 1
+key Return
+sleep 1
+type /target Nek
+sleep 1
+key Return
+sleep 1
+type /s .damage 1
+sleep 1
+key Return
+sleep 1
+sleep 4
+assert-log 'encounter 0 \(DungeonEncounter 3470\) NOT_STARTED -> IN_PROGRESS' >= 1
+sleep 8
+type /cleartarget
+sleep 1
+key Return
+sleep 1
+type /target Nek
+sleep 1
+key Return
+sleep 1
+type /s .damage 2000000000
+sleep 1
+key Return
+sleep 1
+type /cleartarget
+sleep 1
+key Return
+sleep 1
+type /target Echo
+sleep 1
+key Return
+sleep 1
+type /s .damage 2000000000
+sleep 1
+key Return
+sleep 1
+type /cleartarget
+sleep 1
+key Return
+sleep 1
+type /target Echo
+sleep 1
+key Return
+sleep 1
+type /s .damage 2000000000
+sleep 1
+key Return
+sleep 1
+type /cleartarget
+sleep 1
+key Return
+sleep 1
+type /target Echo
+sleep 1
+key Return
+sleep 1
+type /s .damage 2000000000
+sleep 1
+key Return
+sleep 1
+type /cleartarget
+sleep 1
+key Return
+sleep 1
+type /target Nek
+sleep 1
+key Return
+sleep 1
+type /s .damage 2000000000
+sleep 1
+key Return
+sleep 1
+type /cleartarget
+sleep 1
+key Return
+sleep 1
+type /target Nek
+sleep 1
+key Return
+sleep 1
+type /s .damage 2000000000
+sleep 1
+key Return
+sleep 1
+sleep 4
+assert-log 'encounter 0 \(DungeonEncounter 3470\) IN_PROGRESS -> DONE' >= 1
