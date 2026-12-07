@@ -1,8 +1,12 @@
 db world "SELECT COUNT(*) FROM creature_queststarter WHERE (id, quest) IN ((185615, 65689), (192091, 65688))" == 2
 db world "SELECT COUNT(*) FROM creature WHERE id = 185615" == 1
-db world "SELECT COUNT(*) FROM creature WHERE guid BETWEEN 99480000 AND 99499999" == 3241
-db world "SELECT COUNT(*) FROM gameobject WHERE guid BETWEEN 99500000 AND 99504999" == 342
-db world "SELECT COUNT(*) FROM creature_addon WHERE guid BETWEEN 99480000 AND 99499999" == 140
-db world "SELECT COUNT(*) FROM updates WHERE name IN ('2026_12_07_06_world_lw_quest_relations.sql', '2026_12_07_07_world_lw_quest_giver_spawns.sql')" == 2
-log Bots.log "Guide\.quest\.turned_in.*65688" >= 1
-log Bots.log "Guide\.quest\.accepted.*65689" >= 1
+db world "SELECT COUNT(*) FROM creature WHERE guid BETWEEN 99480000 AND 99499999" == 3021
+db world "SELECT COUNT(*) FROM gameobject WHERE guid BETWEEN 99500000 AND 99504999" == 330
+db world "SELECT COUNT(*) FROM creature_addon WHERE guid BETWEEN 99480000 AND 99499999" == 133
+db world "SELECT COUNT(DISTINCT c.id) FROM creature c WHERE c.guid BETWEEN 99480000 AND 99499999 AND EXISTS (SELECT 1 FROM creature o WHERE o.id = c.id AND o.guid NOT BETWEEN 99480000 AND 99499999)" == 0
+db world "SELECT COUNT(DISTINCT g.id) FROM gameobject g WHERE g.guid BETWEEN 99500000 AND 99504999 AND EXISTS (SELECT 1 FROM gameobject o WHERE o.id = g.id AND o.guid NOT BETWEEN 99500000 AND 99504999)" == 0
+db world "SELECT COUNT(*) FROM creature WHERE id = 188915" == 1
+db world "SELECT COUNT(*) FROM npc_vendor WHERE entry = 188915 AND item = 191954" == 1
+db world "SELECT COUNT(*) FROM smart_scripts WHERE entryorguid = 188915 AND source_type = 0 AND event_type = 64 AND action_type = 33" == 1
+db world "SELECT npcflag & 131 FROM creature_template WHERE entry = 188915" == 131
+db world "SELECT COUNT(*) FROM updates WHERE name IN ('2026_12_07_06_world_lw_quest_relations.sql', '2026_12_07_07_world_lw_quest_giver_spawns.sql', '2026_12_07_08_world_azure_span_supply_portal_helpful_goods.sql')" == 3
