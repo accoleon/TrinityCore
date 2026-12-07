@@ -4246,7 +4246,8 @@ bool BotDungeonMgr::UpdatePuller(Player* bot, Run& run, uint32 now, bool movemen
             // clear aim at the gate's next spawn, and the member nearest it uses it.
             GateTarget gate;
             bool const gateActive = GateEval(bot, run, *step, now, gate);
-            if (walkClearRange > 0.0f && !IsCrossing(bot) && (gateActive ? !gate.Arrived : GuideStepAhead(bot, run, *step)))
+            BotGuideStep const& walkStep = SpawnAnchoredStep(bot, run, *step);
+            if (walkClearRange > 0.0f && !IsCrossing(bot) && (gateActive ? !gate.Arrived : GuideStepAhead(bot, run, walkStep)))
             {
                 uint32 refusedOnTheWay = 0;
                 target = PickNextPack(bot, run, density, pack, walkClearRange, /*onTheWay=*/true, &refusedOnTheWay);
@@ -4291,10 +4292,10 @@ bool BotDungeonMgr::UpdatePuller(Player* bot, Run& run, uint32 now, bool movemen
                 return false;
             }
 
-            if (gateActive ? GateAct(bot, run, gate, now, movementOverridden) : WalkToGuideStep(bot, run, *step, now, movementOverridden))
+            if (gateActive ? GateAct(bot, run, gate, now, movementOverridden) : WalkToGuideStep(bot, run, walkStep, now, movementOverridden))
                 return false;
 
-            target = PickGuideTarget(bot, run, *step, density, pack);
+            target = PickGuideTarget(bot, run, walkStep, density, pack);
             if (target)
                 picker = "guide";
             // A navigation-link hop toward a guide head took the tick.
@@ -6604,6 +6605,71 @@ bool BotDungeonMgr::GateAct(Player* bot, Run& run, GateTarget const& gate, uint3
             row("refused").Str("reason", BotTravelMgr::HopFailReasonName(reason)).Emit();
     }
     return true;
+}
+
+BotGuideStep const& BotDungeonMgr::SpawnAnchoredStep(Player* bot, Run& run, BotGuideStep const& step)
+{
+    if (step.Action != BotGuideAction::Kill || !step.NpcId || !step.HasWorldCoordinate || step.InstanceMap != run.MapId)
+        return step;
+
+    Map* const map = bot->GetMap();
+    if (!map || map->GetId() != run.MapId)
+        return step;
+
+    // A live fightable spawn of the named creature within the pull range of the guide's point keeps the point:
+    // the guide's own target search finds it there.
+    float const range = std::max(0.0f, sConfigMgr->GetFloatDefault("Bot.Dungeon.PullRange", BOT_DUNGEON_PULL_RANGE));
+    Creature* nearest = nullptr;
+    float nearestSq = 0.0f;
+    for (BotMapSpawnPoint const& spawn : GetMapSpawnPoints(run.MapId))
+    {
+        if (spawn.Entry != step.NpcId)
+            continue;
+
+        Creature* const creature = map->GetCreatureBySpawnId(spawn.SpawnId);
+        if (!IsFightableHostile(bot, creature))
+            continue;
+
+        float const dx = creature->GetPositionX() - step.WorldX;
+        float const dy = creature->GetPositionY() - step.WorldY;
+        float const distSq = dx * dx + dy * dy;
+        if (distSq <= range * range)
+            return step;
+
+        if (!nearest || distSq < nearestSq)
+        {
+            nearest = creature;
+            nearestSq = distSq;
+        }
+    }
+
+    if (!nearest)
+        return step;
+
+    if (!run.KillAnchor)
+        run.KillAnchor = std::make_shared<BotGuideStep>();
+
+    bool const changed = run.KillAnchorOrder != step.Order || run.KillAnchorSpawn != nearest->GetSpawnId();
+    *run.KillAnchor = step;
+    run.KillAnchor->WorldX = nearest->GetPositionX();
+    run.KillAnchor->WorldY = nearest->GetPositionY();
+
+    if (changed)
+    {
+        // The copy's address is reused across orders: its cached height and walk target belong to the old one.
+        run.GuideZCache.erase(run.KillAnchor.get());
+        if (run.GuideMoveTarget == run.KillAnchor.get())
+            run.GuideMoveTarget = nullptr;
+        run.GuideBestDistance = 0.0f;
+        run.KillAnchorOrder = step.Order;
+        run.KillAnchorSpawn = nearest->GetSpawnId();
+        DungeonGuideRow("anchored", bot, run.Guide ? run.Guide->Key : std::string(), step, run.Group, run.InstanceId)
+            .Real("guide_x", step.WorldX).Real("guide_y", step.WorldY)
+            .UInt("spawn_id", nearest->GetSpawnId()).Real("x", nearest->GetPositionX()).Real("y", nearest->GetPositionY())
+            .Real("z", nearest->GetPositionZ()).Real("guide_yd", std::sqrt(nearestSq)).Real("pull_range", range).Emit();
+    }
+
+    return *run.KillAnchor;
 }
 
 bool BotDungeonMgr::WalkToGuideStep(Player* bot, Run& run, BotGuideStep const& step, uint32 now,
