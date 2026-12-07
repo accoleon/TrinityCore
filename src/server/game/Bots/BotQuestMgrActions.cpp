@@ -2528,9 +2528,46 @@ void BotQuestMgr::DoAccept(Player* bot, State& state, BotGuideStep const& step)
         npcId = 0;
     }
 
+    // A starter spawn inside the reach of a creature far above the bot is left for another starter of the quest when one
+    // stands clear (AvoidThreatenedStarter), the guide's own npc included: the bot walks to that spawn, not to the guide's
+    // point, and takes the quest there.
+    BotStarterChoice clearStarter;
+    bool avoidStarter = false;
+    if (npcId && starterEntry)
+    {
+        std::string skipped;
+        avoidStarter = AvoidThreatenedStarter(bot, step.QuestId, npcId, clearStarter, skipped);
+        if (avoidStarter)
+        {
+            DiagStep(bot, state, "starter skipped: inside the reach of a creature above the level delta", skipped);
+            npcId = clearStarter.Entry;
+        }
+    }
+
     if (npcId)
     {
-        Creature* npc = bot->FindNearestCreature(npcId, BOT_NPC_SEARCH_RANGE);
+        Creature* npc = nullptr;
+        if (avoidStarter)
+        {
+            auto const bounds = bot->GetMap()->GetCreatureBySpawnIdStore().equal_range(clearStarter.Spawn.SpawnId);
+            for (auto itr = bounds.first; itr != bounds.second; ++itr)
+                if (itr->second->IsAlive() && itr->second->IsInWorld() && bot->IsWithinDist(itr->second, BOT_NPC_SEARCH_RANGE))
+                {
+                    npc = itr->second;
+                    break;
+                }
+            if (!npc)
+            {
+                float x = clearStarter.Spawn.X, y = clearStarter.Spawn.Y, z = clearStarter.Spawn.Z;
+                DiagStep(bot, state, "giver " + std::to_string(npcId) + " spawn " + std::to_string(clearStarter.Spawn.SpawnId)
+                    + " not in range", DescribeTravelTarget(bot, step));
+                DryStandPoint(bot, state, x, y, z);
+                WalkToTarget(bot, state, x, y, z);
+                return;
+            }
+        }
+        else
+            npc = bot->FindNearestCreature(npcId, BOT_NPC_SEARCH_RANGE);
         if (!npc)
         {
             // A giver whose every spawn is in another phase is invisible to the search

@@ -67,6 +67,13 @@ namespace BotAggroMap
         return lineYd <= reach;
     }
 
+    /// Whether the creature's reach covers the point \a p: CoversSegment on a walk of no length, its height rule included.
+    /// \a yd: the point's distance.
+    inline bool CoversPoint(Creature const* c, Unit const* who, G3D::Vector3 const& p, float& yd)
+    {
+        return CoversSegment(c, who, p, p, yd);
+    }
+
     /// Whether the creature's reach covers \a path from point \a from on. \a lineYd: the nearest covered distance;
     /// \a alongYd: the path yards walked from point \a from to the first covered spot.
     inline bool CoversPath(Creature const* c, Unit const* who, std::vector<G3D::Vector3> const& path, size_t from, float& lineYd,
@@ -98,6 +105,13 @@ namespace BotAggroMap
 
     enum class Kind : uint8 { Pullable, Avoid };
 
+    /// More than \a maxAbove levels above the bot, at the level the core computes for this bot (GetLevelForTarget):
+    /// Classify's "level" rule.
+    inline bool IsAboveLevel(Creature const* c, Player const* bot, int32 maxAbove)
+    {
+        return int32(c->GetLevelForTarget(bot)) > int32(bot->GetLevel()) + maxAbove;
+    }
+
     /// Pullable: at most \a maxAbove levels above the bot, not elite while solo, no patrol. Avoid: everything else, and
     /// (with \a packAvoid) a creature with \a packAvoid or more other threats within \a assistYd of it.
     inline Kind Classify(Creature const* c, Player const* bot, int32 maxAbove, char const*& why)
@@ -108,7 +122,7 @@ namespace BotAggroMap
             why = "elite";
             return Kind::Avoid;
         }
-        if (int32(c->GetLevelForTarget(bot)) > int32(bot->GetLevel()) + maxAbove)
+        if (IsAboveLevel(c, bot, maxAbove))
         {
             why = "level";
             return Kind::Avoid;
