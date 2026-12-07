@@ -3880,8 +3880,9 @@ bool BotQuestMgr::GossipObjectiveCreature(Player* bot, State& state, BotGuideSte
 namespace
 {
     /// Whether the creature entry's SmartAI gossip hello gives the kill credit \a creditEntry (directly or along the
-    /// hello row's link chain).
-    bool GossipHelloCreditsEntry(uint32 entry, uint32 creditEntry)
+    /// hello row's link chain). With \a bot and \a creature, only a hello row whose SMART_EVENT conditions the bot
+    /// meets on that creature counts.
+    bool GossipHelloCreditsEntry(uint32 entry, uint32 creditEntry, Player const* bot = nullptr, Creature const* creature = nullptr)
     {
         CreatureTemplate const* creatureTemplate = sObjectMgr->GetCreatureTemplate(entry);
         if (!creatureTemplate || creatureTemplate->AIName != "SmartAI" || !(creatureTemplate->npcflag & UNIT_NPC_FLAG_GOSSIP))
@@ -3894,6 +3895,9 @@ namespace
         for (SmartScriptHolder const& holder : events)
         {
             if (holder.event.type != SMART_EVENT_GOSSIP_HELLO || holder.event.gossipHello.filter == 2)
+                continue;
+            if (bot && creature && !sConditionMgr->IsObjectMeetingSmartEventConditions(holder.entryOrGuid, holder.event_id,
+                    holder.source_type, bot, creature))
                 continue;
             if (credits(holder))
                 return true;
@@ -4001,11 +4005,12 @@ bool BotQuestMgr::CreditGossipHelloProxyObjective(Player* bot, State& state, Bot
     bool const hasPoint = sBotGuideMgr->ResolveCoordinate(bot, step, px, py, pz);
     float const PROXY_POINT_RADIUS = pointRadius;
 
-    // An entry that is itself an incomplete objective of the quest (the per-creature hidden objective) is preferred.
+    // An entry that is itself an incomplete objective of the quest (the per-creature hidden kill or talk-to objective)
+    // is preferred.
     auto ownCreditOpen = [&](uint32 entry)
     {
         for (QuestObjective const& other : quest->GetObjectives())
-            if (other.Type == QUEST_OBJECTIVE_MONSTER && uint32(other.ObjectID) == entry
+            if ((other.Type == QUEST_OBJECTIVE_MONSTER || other.Type == QUEST_OBJECTIVE_TALKTO) && uint32(other.ObjectID) == entry
                 && !bot->IsQuestObjectiveComplete(step.QuestId, other.ID))
                 return true;
         return false;
@@ -4026,6 +4031,9 @@ bool BotQuestMgr::CreditGossipHelloProxyObjective(Player* bot, State& state, Bot
                 continue;
             float const dist = std::hypot(creature->GetPositionX() - px, creature->GetPositionY() - py);
             if (hasPoint && dist > PROXY_POINT_RADIUS)
+                continue;
+            // A creature whose crediting hello row is condition-gated off for the bot gives no credit.
+            if (!GossipHelloCreditsEntry(entry, creditEntry, bot, creature))
                 continue;
             if (!npc || (open && !npcOpen) || (open == npcOpen && dist < npcDist))
             {
