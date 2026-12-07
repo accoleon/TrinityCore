@@ -154,6 +154,8 @@ public:
         if (created)
             player->SendNewItem(keystone, 1, true, false);
 
+        TC_LOG_INFO("server.mythicplus", "Mythic+: GM keystone {} for {}: {} +{}, affixes {} {} {} {} ({})", keystone->GetGUID().ToString(), player->GetName(),
+            mapChallengeModeId, level, affixes[0], affixes[1], affixes[2], affixes[3], DescribeAffixes(affixes));
         handler->SendSysMessage(Trinity::StringFormat("Mythic Keystone {} for {}: {} ({}) +{}, affixes {}{}", keystone->GetGUID().ToString(), player->GetName(),
             challengeMode->Name[handler->GetSessionDbcLocale()], mapChallengeModeId, level, DescribeAffixes(affixes),
             sMythicPlusMgr->IsSeasonMap(int32(mapChallengeModeId)) ? "" : " (not in the season pool)"));
