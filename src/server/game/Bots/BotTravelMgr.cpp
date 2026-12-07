@@ -788,7 +788,7 @@ namespace
         headings.push_back(prefer + float(M_PI));
         for (float const h : headings)
         {
-            uint32 roofed = 0, indoor = 0, los = 0, parapet = 0, nofly = 0;
+            uint32 terrain = 0, roofed = 0, indoor = 0, los = 0, parapet = 0, nofly = 0;
             float const ux = std::cos(h), uy = std::sin(h);
             bool found = false;
             for (float d = 6.0f; d <= 42.0f && !found; d += 4.0f)
@@ -798,7 +798,9 @@ namespace
                 if ((top > INVALID_HEIGHT && top > g.z - 1.0f)
                     || !map->isInLineOfSight(ps, g.x, g.y, g.z, g.x, g.y, g.z + COVER_SKY_YD, LINEOFSIGHT_ALL_CHECKS, VMAP::ModelIgnoreFlags::Nothing))
                 {
-                    ++roofed;
+                    // The tally tells the terrain (the gate is under the ground's own surface) from a model over the gate.
+                    float const ground = map->GetGridHeight(ps, g.x, g.y);
+                    ++(ground > INVALID_HEIGHT && ground > g.z - 1.0f ? terrain : roofed);
                     continue;
                 }
                 if (BotSteer::IndoorsAt(map, ps, g.x, g.y, g.z))
@@ -831,8 +833,8 @@ namespace
                 gates.push_back({ g, deg, d });
             }
             if (!found)
-                tally += fmt::format("{}h{:.0f}:roofed{},indoor{},los{},parapet{},nofly{}", tally.empty() ? "" : " ",
-                    std::fmod(h * 180.0f / float(M_PI) + 720.0f, 360.0f), roofed, indoor, los, parapet, nofly);
+                tally += fmt::format("{}h{:.0f}:terrain{},roofed{},indoor{},los{},parapet{},nofly{}", tally.empty() ? "" : " ",
+                    std::fmod(h * 180.0f / float(M_PI) + 720.0f, 360.0f), terrain, roofed, indoor, los, parapet, nofly);
         }
         return gates;
     }
@@ -1298,6 +1300,10 @@ bool BotTravelMgr::CutBackToOpenSky(Player* bot, G3D::Vector3 const& from, float
     }
     float const approach = std::atan2(dy, dx);
     float const approachYd = std::min(CUT_MAX_YD, len);
+    // The terrain and the models load on the first height read, the navmesh tiles only with the map's grid: a target
+    // beyond the grids the bot keeps loaded has no polygon to walk from until its grids load.
+    constexpr float FLOOD_YD = 150.0f;
+    map->LoadGridsInRange(x, y, FLOOD_YD);
     dtNavMeshQuery const* query = BotSteer::NavQuery(map, ps, x, y);
     // The open-sky point is where the target is walked from: a navmesh walk from it reaches the target (NORMAL),
     // or runs past PathGenerator's polygon cap toward it. A hill over a cave (the Deadmines' portal cave under the hill at
@@ -1384,7 +1390,6 @@ bool BotTravelMgr::CutBackToOpenSky(Player* bot, G3D::Vector3 const& from, float
     // path is built. Under an overhang or inside a throne room the top-down surface over the radial lines is the rock
     // above, while the floor leads out to open sky past them. A flood that ends below its caps without one has walked the
     // whole piece of navmesh the target stands on: the target is cut off and no landing walks to it.
-    constexpr float FLOOD_YD = 150.0f;
     constexpr int FLOOD_POLYS = 512;
     constexpr float FLOOD_FLOOR_YD = 3.0f;
     std::string floodTally = "no navmesh";
