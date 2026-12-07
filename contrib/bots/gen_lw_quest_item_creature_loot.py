@@ -201,8 +201,7 @@ def main():
         for d in (r["d"] or "0").replace(" ", "").split(","):
             if d != "":
                 spawn_diff[r["id"]].add(int(d))
-    # A creature entry used as its own loot id with no row of ours but this generator's is treated as LootID 0,
-    # so a run against a DB that already has the migration emits the same (guarded) LootID update.
+    # A creature entry used as its own loot id with no row of ours but this generator's is reported as LootID 0.
     has_rows = {r["Entry"] for r in ours(a.stack, "SELECT DISTINCT Entry FROM creature_loot_template WHERE Entry IN ({ids})"
                                                   f" AND IFNULL(Comment, '') <> '{COMMENT}'", creatures)}
     fallback = {x.id: x.get("FallbackDifficultyID") for x in open_table("Difficulty").records}
@@ -250,10 +249,14 @@ def main():
                         continue
                     loot = our_diff[c][rd]
                     note = ""
-                    if loot == "0" or (loot == c and c not in has_rows):
+                    if loot == "0" or loot == c:
+                        # The update is guarded on LootID = 0: a no-op where the entry is already the loot id,
+                        # so the generated file is the same before and after the migration is applied.
                         set_loot.add((c, rd))
+                        if loot == "0" or c not in has_rows:
+                            note = " LootID 0->entry" + (" (activates our existing rows of loot id %s)" % c
+                                                         if c in has_rows else "")
                         loot = c
-                        note = " LootID 0->entry"
                     key = (loot, item)
                     if key not in plan or float(r["Chance"]) > float(plan[key]["Chance"]):
                         plan[key] = dict(r, Entry=loot)
@@ -315,7 +318,7 @@ def main():
         counts[(t[0], t[1])] += 1
         by_exp[t[4]][t[0] if t[1] != "item_has_source" else "has_source"] += 1
     print(f"objective items {len(obj)}; with a source {len(sources)}; without {len(cand)}; "
-          f"loot rows {len(out_rows)} on {len({k[0] for k in plan})} loot ids; LootID set on {len(by_c)} creatures "
+          f"loot rows {len(out_rows)} on {len({k[0] for k in plan})} loot ids; guarded LootID = entry update on {len(by_c)} creatures "
           f"({len(set_loot)} difficulty rows); GroupId to 0 on {regroup} rows")
     for k, v in sorted(counts.items()):
         print(f"  {v}\t{k[0]}\t{k[1]}")

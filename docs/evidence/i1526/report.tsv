@@ -25,7 +25,7 @@ add	lorewalker_creature_loot	22376	9095,9097,9098,9111,9112	Classic	creature 159
 add	lorewalker_creature_loot	24226	9692	no quest_template row	creature 17832 'Blood Knight Dawnstar' diff 0 loot 17832 LootID 0->entry (LoreWalker loot 17832, 1 spawns, chance 100)
 add	lorewalker_creature_loot	32364	10994	Classic	creature 23002 'Rizzle Sprysprocket' diff 0 loot 23002 LootID 0->entry (LoreWalker loot 23002, 0 spawns, chance 100)
 add	lorewalker_creature_loot	34115	11464	WotLK	creature 22525 difficulty 0: no creature_template_difficulty row; creature 24539 '"Silvermoon" Harry' diff 0 loot 24539 LootID 0->entry (LoreWalker loot 22525, 1 spawns, chance 100)
-add	lorewalker_creature_loot	34116	11466	WotLK	creature 24788 'Jack Adams' diff 0 loot 24788 (LoreWalker loot 24788, 1 spawns, chance 100)
+add	lorewalker_creature_loot	34116	11466	WotLK	creature 24788 'Jack Adams' diff 0 loot 24788 LootID 0->entry (activates our existing rows of loot id 24788) (LoreWalker loot 24788, 1 spawns, chance 100)
 add	lorewalker_creature_loot	34123	11470	WotLK	creature 24750 'Hidalgo the Master Falconer' diff 0 loot 24750 LootID 0->entry (LoreWalker loot 24750, 1 spawns, chance 100)
 add	lorewalker_creature_loot	35803	11476	WotLK	creature 26503 'Scalawag Frog' diff 0 loot 26503 LootID 0->entry (LoreWalker loot 26503, 11 spawns, chance 100)
 add	lorewalker_creature_loot	36765	12075	WotLK	creature 26809 'Ravaged Crystalline Ice Giant' diff 0 loot 26809 LootID 0->entry (LoreWalker loot 26809, 1 spawns, chance 100)
