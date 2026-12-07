@@ -1789,6 +1789,12 @@ BotGuideRoute const* BotGuideMgr::SelectRouteMode(Player* bot, std::vector<std::
 
 void BotGuideMgr::HandOffToRaiding(Player* bot)
 {
+    // Only the quest controller's own selection hands off: a bot whose goal is not questing reaches the
+    // selection only through an instance hold (`BotQuestMgr::HoldsRouteInInstance`), and an already raiding
+    // bot was handed off when its goal changed.
+    if (sBotMgr->GetBotGoal(bot) != BotGoal::Questing)
+        return;
+
     if (!sConfigMgr->GetBoolDefault("Bot.Raid.Enabled", false))
     {
         bool firstTime = false;
@@ -1803,7 +1809,7 @@ void BotGuideMgr::HandOffToRaiding(Player* bot)
     }
 
     if (!sBotMgr->SetBotGoal(bot, BotGoal::Raiding, "framework"))
-        return;   // already raiding: the hand-off was logged when the goal changed
+        return;
 
     std::string const dungeons = sConfigMgr->GetStringDefault("Bot.Raid.DungeonId", "3316");
     BotEvent("Guide", "selection", "handoff").Bot(bot).Str("kind", "raiding").Str("via", "max_level_kind")
