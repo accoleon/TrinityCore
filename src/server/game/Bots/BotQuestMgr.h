@@ -1710,7 +1710,6 @@ private:
     /// step + reason). `detail` is appended to the line but is not part of the
     /// throttle key, so it may carry a value that changes every retry (e.g. the
     /// remaining travel distance). Purely diagnostic; never changes behaviour.
-    /// Closes the open rest window (logs the INFO line) once the gate stopped holding.
     /// Holds the route while the Dungeon Finder owns the bot on a map the instance hold does not cover (queued,
     /// proposal, a pending seat or spec restore): no step runs and no clock charges. Logs both edges.
     bool HoldsRouteForFinder(Player* bot, State& state, uint32 now);
@@ -1719,6 +1718,7 @@ private:
     /// Moves every wall-clock stamp a give-up path compares against `now` forward by `held`, so the held
     /// time is charged to no clock of the step.
     static void ShiftStepClocks(State& state, uint32 held);
+    /// Closes the open rest window (logs the INFO line) once the gate stopped holding.
     void CheckRestEnd(Player* bot, State& state, uint32 now);
     /// Compares every objective of every quest on the bot's log with the count last seen (State::ObjSeen)
     /// and writes a Guide.quest.objective event per change, then Guide.quest.objectives_done once for a quest seen not
