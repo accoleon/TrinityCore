@@ -1,3 +1,4 @@
+# Before the bot change (binary f0bbb84571d6), no data fix: 8 min at the cub, interaction clock charged 7 s; fights held 197+265 s; the Pulsating Thorn credit of the same quest refreshed the budget. telemetry i1517 timeline Cubpal --kind ^(Guide|Quest)
 time                  id  event                  by   att  trip  payload
 12-06 21:43:56.387  1823  Guide.step.skipped     bot             {"step":72,"guide":"RestedXP Midnight\\ab) Northshire Valley 2","zygor_step":6,"action":"accept","kind":"cond_only_false","step_map":0}
 12-06 21:43:56.387  1824  Guide.step.skipped     bot             {"step":73,"guide":"RestedXP Midnight\\ab) Northshire Valley 2","zygor_step":7,"action":"turnin","kind":"cond_only_false","step_map":0}
