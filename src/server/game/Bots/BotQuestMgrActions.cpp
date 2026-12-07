@@ -8279,7 +8279,7 @@ BotQuestMgr::BuyResult BotQuestMgr::BuyCore(Player* bot, State& state, BotGuideS
     {
         GuideEv("buy", "buy_refused", bot, state).UInt("item_id", itemId).UInt("vendor", vendorEntry)
             .UInt("quest_id", questId).UInt("count", 0).UInt("copper", 0).Str("from", from)
-            .Str("reason", refusal.empty() ? "none_sent" : refusal).Emit();
+            .Str("reason", !refusal.empty() ? refusal : boundObjective ? "none_sent_objective_not_credited" : "none_sent").Emit();
         failReason = "buy_refused";
         return BuyResult::Failed;
     }
