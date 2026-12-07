@@ -6590,7 +6590,8 @@ void BotQuestMgr::DoKill(Player* bot, State& state, BotGuideStep const& step)
             std::list<Creature*> creatures;
             bot->GetCreatureListWithEntryInGrid(creatures, entry, BOT_CREATURE_SEARCH_RANGE);
             for (Creature* creature : creatures)
-                if (BotTargetMgr::IsFightable(bot, creature, &state.LayerHints.EventActors) && (!target || bot->GetDistance(creature) < best)
+                if (BotTargetMgr::IsFightable(bot, creature, &state.LayerHints.EventActors, &candidates)
+                    && (!target || bot->GetDistance(creature) < best)
                     && WalkableObjective(bot, state, creature))
                 {
                     target = creature;

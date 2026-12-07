@@ -143,9 +143,15 @@ namespace
     /// another player's fight (one fighting a guard or a quest ally is fair game). \a eventActors:
     /// the entries of the scripted event the bot is in the act phase of - those are fought even in
     /// another player's fight (the event's script credits every player on their tap lists).
-    bool Fightable(Player* bot, Creature* c, std::vector<uint32> const* eventActors = nullptr)
+    /// \a objectiveEntries: the step's objective creatures - a critter among them is fought (its
+    /// loot holds the step's item), any other critter is not.
+    bool Fightable(Player* bot, Creature* c, std::vector<uint32> const* eventActors = nullptr,
+        std::vector<uint32> const* objectiveEntries = nullptr)
     {
-        if (!c || !c->IsAlive() || c->IsCritter() || c->IsTotem() || c->IsInEvadeMode())
+        if (!c || !c->IsAlive() || c->IsTotem() || c->IsInEvadeMode())
+            return false;
+        if (c->IsCritter() && !(objectiveEntries
+                && std::find(objectiveEntries->begin(), objectiveEntries->end(), c->GetEntry()) != objectiveEntries->end()))
             return false;
         if (CreatureTemplate const* const info = c->GetCreatureTemplate())
             if (info->type == CREATURE_TYPE_NON_COMBAT_PET || info->type == CREATURE_TYPE_TOTEM)
@@ -426,7 +432,7 @@ namespace
                 std::list<Creature*> creatures;
                 _bot->GetCreatureListWithEntryInGrid(creatures, entry, range);
                 for (Creature* c : creatures)
-                    if (Fightable(_bot, c, &_hints.EventActors) && !_excluded.count(c->GetGUID())
+                    if (Fightable(_bot, c, &_hints.EventActors, &_hints.Entries) && !_excluded.count(c->GetGUID())
                         && (!walk || std::find(_objectives.begin(), _objectives.end(), c) != _objectives.end()
                             || WalkDistance(_bot, c, _state, _now) <= range))
                         AddUnique(_objectives, c);
@@ -1298,9 +1304,10 @@ bool BotTargetMgr::LeaveWaypoint(Player* bot, Unit* mover, BotTargetState& state
     return true;
 }
 
-bool BotTargetMgr::IsFightable(Player* bot, Creature* creature, std::vector<uint32> const* eventActors)
+bool BotTargetMgr::IsFightable(Player* bot, Creature* creature, std::vector<uint32> const* eventActors,
+    std::vector<uint32> const* objectiveEntries)
 {
-    return Fightable(bot, creature, eventActors);
+    return Fightable(bot, creature, eventActors, objectiveEntries);
 }
 
 char const* BotSituationName(BotSituation situation)
@@ -1812,7 +1819,7 @@ BotTargetDecision BotTargetMgr::Decide(Player* bot, BotTargetState& state, BotTa
     state.Candidates[3] = uint32(facts.InRangeCount());
 
     Creature* const current = state.Target.IsEmpty() ? nullptr : ObjectAccessor::GetCreature(*bot, state.Target);
-    bool const currentLive = current && Fightable(bot, current, &hints.EventActors) && !state.Excluded.count(current->GetGUID());
+    bool const currentLive = current && Fightable(bot, current, &hints.EventActors, &hints.Entries) && !state.Excluded.count(current->GetGUID());
 
     BotRotationDsl::Context ctx(bot, bot->GetVictim(), facts);
     // At the action point the step acts (the click, the use, the seat) unless something attacks the bot: no
