@@ -1,12 +1,15 @@
--- Gerithus 195136 (Ohn'ahran Plains, quest 66337 Stormbreaker objective 430338 'Speak to Gerithus'):
--- the spawn beside Koroleth's camp, the gossip flag and the SmartAI gossip-hello kill credit the objective needs.
+-- Quest 66337 Stormbreaker (Ohn'ahran Plains): Gerithus 195136 (objective 430338 'Speak to Gerithus') and Merithra 188150 (the ender).
+-- Gerithus: the spawn beside Koroleth's camp, the gossip flag and the SmartAI gossip-hello kill credit the objective needs.
 -- Spawn and script from LoreWalkerTDB1215 (creature guid 40143431, smart_scripts 195136 event 64 -> action 33);
 -- its waypoint/spellclick rows (events 73, 61, 40) are not ported: nothing here starts them.
+-- Merithra 188150, the quest's ender (creature_questender), had no spawn: LoreWalkerTDB1215 guid 40143432's position,
+-- in phase 0 (its PhaseId 46876 is not in Phase.db2).
 
 -- Spawn
-DELETE FROM `creature` WHERE `guid` = 99467477;
+DELETE FROM `creature` WHERE `guid` IN (99467477, 99467478);
 INSERT INTO `creature` (`guid`, `id`, `map`, `zoneId`, `areaId`, `spawnDifficulties`, `phaseUseFlags`, `PhaseId`, `PhaseGroup`, `terrainSwapMap`, `modelid`, `equipment_id`, `position_x`, `position_y`, `position_z`, `orientation`, `spawntimesecs`, `wander_distance`, `currentwaypoint`, `MovementType`, `VerifiedBuild`) VALUES
-(99467477, 195136, 2444, 0, 0, '0', 0, 0, 0, -1, 0, 0, -575.946, 5119.84, -0.087294, 1.71197, 300, 0, 0, 0, 0);
+(99467477, 195136, 2444, 0, 0, '0', 0, 0, 0, -1, 0, 0, -575.946, 5119.84, -0.087294, 1.71197, 300, 0, 0, 0, 0),
+(99467478, 188150, 2444, 0, 0, '0', 0, 0, 0, -1, 0, 0, -1020.73, 4886.88, 1.12237, 4.83346, 300, 0, 0, 0, 0);
 
 -- Gossip flag: the gossip hello is what credits 'Speak to Gerithus'
 UPDATE `creature_template` SET `npcflag` = `npcflag` | 1 WHERE `entry` = 195136;
