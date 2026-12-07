@@ -743,11 +743,15 @@ void BotAI::UpdateAI(uint32 diff)
                         ++pos;
                         continue;
                     }
+                    uint8 const before = pet->GetPetAutoSpellSize();
                     pet->ToggleAutocast(info, false);
                     if (CharmInfo* const charm = pet->GetCharmInfo())
                         charm->SetSpellAutocast(info, false);
                     BotEvent("Combat", "rotation", "pet_taunt_autocast").Bot(me).Str("pet", pet->GetName())
                         .UInt("spell", info->Id).Str("state", "off").Emit();
+                    // ToggleAutocast leaves the list as it is for a spell the pet does not know as autocastable.
+                    if (pet->GetPetAutoSpellSize() >= before)
+                        ++pos;
                 }
             if (Unit* const petVictim = pet->GetVictim(); petVictim && pet->IsAlive()
                 && !sBotDungeonMgr->OpenAllowed(me, petVictim, "pet"))
@@ -11102,7 +11106,7 @@ Unit* BotAI::EncounterShieldedTankPick(uint8* iconOut)
 
 bool BotAI::UpdateEncounterTankSwap()
 {
-    if (!me->IsAlive() || !sBotLfgMgr->IsPartyTank(me))
+    if (!me->IsAlive() || !me->IsInCombat() || !sBotLfgMgr->IsPartyTank(me))
         return false;
 
     uint32 const now = getMSTime();
@@ -11159,7 +11163,7 @@ bool BotAI::UpdateEncounterSoak()
     };
 
     Group* const group = me->GetGroup();
-    if (!me->IsAlive() || !group)
+    if (!me->IsAlive() || !group || !me->IsInCombat())
         return release();
 
     BotEncounter::Policy const* const policy = BotEncounter::ActivePolicy(me);
