@@ -1,0 +1,4 @@
+db world "select count(*) from creature where guid=99467476 and id=188068 and abs(position_x+1121.52)<0.01" == 1
+db world "select count(*) from creature where id=188068" == 2
+db world "select count(*) from smart_scripts where entryorguid=188068 and event_type=64" == 3
+log DBErrors.log "99467476" == 0
