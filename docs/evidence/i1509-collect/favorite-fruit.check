@@ -1,0 +1,4 @@
+db world "SELECT Data1 FROM gameobject_template WHERE entry=377002" == 377002
+db world "SELECT Data2 FROM gameobject_template WHERE entry=377002" == 30
+db world "SELECT hash FROM updates WHERE name='2026_12_06_20_world_ohnahran_favorite_fruit.sql'" ~= 6722985349
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid=r.guid WHERE c.name='Vpdkrunf' AND r.quest=65907" == 1
