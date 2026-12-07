@@ -1,4 +1,4 @@
--- Player bots (item 486): the max-level kinds. `bot_guide_map.kind` grows the
+-- Player bots: the max-level kinds. `bot_guide_map.kind` grows the
 -- max-level kinds (zone > daily/reputation/side/profession/petsmount/achievement/title);
 -- `BotGuideMgr::SelectRoute` tries `zone` first and, for a max-level bot with no zone
 -- guide left, one kind at a time in that order. Only `daily` and `side` have rows today.
