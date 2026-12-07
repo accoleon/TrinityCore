@@ -7240,6 +7240,56 @@ void BotQuestMgr::DoHint(Player* bot, State& state, BotGuideStep const& step)
         }
     }
 
+    // A row naming no creature, gameobject or item whose own objective is an open MONSTER objective is that
+    // objective's kill when the world spawns a creature crediting it that the bot may fight: the row hunts those
+    // creatures as a `kill` row does. The guide's own way to the credit (a vehicle, a minigame the core does not run)
+    // is not needed for a kill credit.
+    if (step.Action == BotGuideAction::Objective && step.QuestId && step.ObjectiveIndex >= 1 && !step.NpcId
+        && !step.GameObjectId && !step.ItemId && bot->GetQuestStatus(step.QuestId) == QUEST_STATUS_INCOMPLETE)
+    {
+        Quest const* const quest = sObjectMgr->GetQuestTemplate(step.QuestId);
+        QuestObjective const* const own = quest ? GetGuideQuestObjective(quest, step.ObjectiveIndex) : nullptr;
+        if (own && own->Type == QUEST_OBJECTIVE_MONSTER && own->ObjectID > 0 && own->StorageIndex >= 0
+            && !IsGuideQuestObjectiveDone(bot, step.QuestId, *own))
+        {
+            std::vector<uint32> const& creditors = GetKillCreditCreatures(uint32(own->ObjectID));
+            std::vector<uint32> prey;
+            for (uint32 entry : creditors)
+            {
+                // A spawned one in sight answers for itself; otherwise its template's faction and flags do.
+                bool fightable = false;
+                if (Creature* const seen = bot->FindNearestCreature(entry, BOT_CREATURE_SEARCH_RANGE, true))
+                    fightable = BotTargetMgr::IsFightable(bot, seen, nullptr, &creditors);
+                else if (CreatureTemplate const* const info = sObjectMgr->GetCreatureTemplate(entry))
+                {
+                    FactionTemplateEntry const* const mine = bot->GetFactionTemplateEntry();
+                    FactionTemplateEntry const* const theirs = sFactionTemplateStore.LookupEntry(info->faction);
+                    fightable = mine && theirs && !mine->IsFriendlyTo(theirs) && info->type != CREATURE_TYPE_NON_COMBAT_PET
+                        && info->type != CREATURE_TYPE_TOTEM
+                        && !(info->unit_flags & (UNIT_FLAG_NON_ATTACKABLE | UNIT_FLAG_IMMUNE_TO_PC | UNIT_FLAG_UNINTERACTIBLE));
+                }
+                if (fightable)
+                    prey.push_back(entry);
+            }
+            if (!prey.empty())
+            {
+                if (state.ObjectiveKillStep != state.Step || state.ObjectiveKillRoute != state.Route)
+                {
+                    state.ObjectiveKillStep = state.Step;
+                    state.ObjectiveKillRoute = state.Route;
+                    GuideEv("step", "objective_kill", bot, state).UInt("quest", step.QuestId).UInt("objective", own->ID)
+                        .UInt("creature", uint32(own->ObjectID)).UInt("prey", prey.front()).UInt("prey_entries", uint32(prey.size()))
+                        .Emit();
+                }
+                BotGuideStep kill = step;
+                kill.Action = BotGuideAction::Kill;
+                kill.TargetIds = std::move(prey);
+                DoKill(bot, state, kill);
+                return;
+            }
+        }
+    }
+
     // A quest-item objective that is still incomplete must not be skipped just
     // because the bot happens to be standing on the hint coordinate. Walk to
     // the coordinate if needed, then keep trying (the watchdog / next item use
