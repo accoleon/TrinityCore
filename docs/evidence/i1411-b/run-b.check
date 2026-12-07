@@ -26,6 +26,9 @@ log "Bargain: Devour \(160\) in keystone 249 \+7 \(instance [0-9]+\): Xal'atath 
 log "Bargain: Devour \(160\) in keystone 249 \+7 \(instance [0-9]+\): Devouring Rift 440313 on 5 player\(s\) for 15000 ms: .*heal absorb [1-9]" >= 1
 log "Bargain: Devour \(160\) in keystone 249 \+7 \(instance [0-9]+\): success: Devouring Rift on [A-Za-z]+ removed .*Rift Essence 465136 on 5 players: " >= 1
 log "Bargain: Devour \(160\) in keystone 249 \+7 \(instance [0-9]+\): failure: Devouring Rift on [A-Za-z]+ ran out .*Xal'atath's Gift 440328 on [1-9][0-9]* creature\(s\) in combat: Ghostly Brute" >= 1
+# a rift that runs out through its own aura expiry is a failure, never a Rift Essence success
+log "Bargain: Devour \(160\) in keystone 249 \+7 \(instance [0-9]+\): failure: Devouring Rift on [A-Za-z]+ ran out \(the aura expired, -?[0-9]+ ms from its expiry\) .*Xal'atath's Gift 440328 on [1-9]" >= 1
+log "Bargain: Devour \(160\) .*success: Devouring Rift on [A-Za-z]+ removed -?[0-9]{1,3} ms before it ran out" == 0
 log "Bargain: Devour \(160\) in keystone 249 \+7 \(instance [0-9]+\): despawned on reset: [1-9] Devouring Rift\(s\), Xal'atath despawned" >= 1
 
 # --- every boot ---
