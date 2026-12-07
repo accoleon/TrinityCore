@@ -20,6 +20,7 @@
 #include "MotionMaster.h"
 #include "MoveSplineInit.h"
 #include "Player.h"
+#include "CreatureAI.h"
 #include "ScriptMgr.h"
 #include "SpellAuraEffects.h"
 #include "SpellScript.h"
@@ -74,6 +75,42 @@ class spell_azure_span_ley_scepter : public AuraScript
     void Register() override
     {
         AfterEffectRemove += AuraEffectRemoveFn(spell_azure_span_ley_scepter::HandleRemove, EFFECT_0, SPELL_AURA_PERIODIC_TRIGGER_SPELL, AURA_EFFECT_HANDLE_REAL);
+    }
+};
+
+enum ArcaneAnnoyances
+{
+    NPC_FEASTING_WYRM                   = 192739,
+    POINT_ARCANE_HOOK_PULL              = 1
+};
+
+// 378061 - Arcane Hook
+// The hook drags the Feasting Wyrm it lands on out of the air down to the caster's floor, beside the caster, and the
+// wyrm fights the caster there. DB2 gives the spell only a dummy aura.
+class spell_azure_span_arcane_hook : public AuraScript
+{
+    static constexpr float PullSpeed = 20.0f;
+    static constexpr float LandingDistance = 3.0f;
+
+    void HandleApply(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        Unit* caster = GetCaster();
+        Creature* wyrm = GetTarget()->ToCreature();
+        if (!caster || !wyrm || wyrm->GetEntry() != NPC_FEASTING_WYRM || !wyrm->IsAlive())
+            return;
+
+        float x = 0.0f, y = 0.0f, z = 0.0f;
+        caster->GetNearPoint(wyrm, x, y, z, LandingDistance, caster->GetAbsoluteAngle(wyrm));
+        Position const landing(x, y, z, wyrm->GetAbsoluteAngle(caster));
+        wyrm->SetHomePosition(landing);
+        wyrm->GetMotionMaster()->MoveJump(POINT_ARCANE_HOOK_PULL, landing, PullSpeed);
+        if (wyrm->IsAIEnabled())
+            wyrm->AI()->AttackStart(caster);
+    }
+
+    void Register() override
+    {
+        AfterEffectApply += AuraEffectApplyFn(spell_azure_span_arcane_hook::HandleApply, EFFECT_0, SPELL_AURA_DUMMY, AURA_EFFECT_HANDLE_REAL);
     }
 };
 
@@ -140,5 +177,6 @@ void AddSC_zone_the_azure_span()
 {
     RegisterSpellScript(spell_azure_span_searching_through_bag);
     RegisterSpellScript(spell_azure_span_ley_scepter);
+    RegisterSpellScript(spell_azure_span_arcane_hook);
     RegisterGameObjectAI(go_azure_span_arcane_field);
 }
