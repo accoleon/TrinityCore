@@ -1,0 +1,6 @@
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_06_29_world_lw_item_objective_credit.sql'" == 1
+db world "SELECT COUNT(*) FROM smart_scripts WHERE source_type=0 AND entryorguid=186378 AND id=9500 AND event_type=64 AND action_type=56 AND action_param1=201874 AND target_type=7" == 1
+db world "SELECT COUNT(*) FROM smart_scripts WHERE source_type=0 AND entryorguid=188019 AND id=9500 AND event_type=64 AND action_type=56 AND action_param1=191086 AND target_type=7" == 1
+db world "SELECT COUNT(*) FROM creature_template WHERE entry IN (186378,188019) AND AIName='SmartAI' AND npcflag & 1" == 2
+db world "SELECT COUNT(*) FROM conditions WHERE SourceTypeOrReferenceId=22 AND SourceEntry IN (186378,188019) AND SourceGroup=9501 AND ConditionTypeOrReference=47 AND ConditionValue1=65937 AND ConditionValue2=8" == 2
+db world "SELECT COUNT(*) FROM smart_scripts WHERE source_type=0 AND id BETWEEN 9500 AND 9599 AND action_type=56" == 31
