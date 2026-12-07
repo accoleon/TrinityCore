@@ -2815,6 +2815,21 @@ void BotQuestMgr::DoTurnIn(Player* bot, State& state, BotGuideStep const& step)
 
             DiagStep(bot, state, "ender " + std::to_string(npcId) + " not in range",
                 DescribeTravelTarget(bot, step));
+            // No ender spawns at the row's point: the nearest spawn of one is where the quest is handed in.
+            float ex = 0.0f, ey = 0.0f, ez = 0.0f;
+            if (uint32 ender = 0; TurnInEnderSpawnAwayFromPoint(bot, step, ex, ey, ez, ender))
+            {
+                if (state.TurnInEnderSpawnStep != state.Step || state.TurnInEnderSpawnRoute != state.Route)
+                {
+                    state.TurnInEnderSpawnStep = state.Step;
+                    state.TurnInEnderSpawnRoute = state.Route;
+                    GuideEv("step", "turnin_ender_spawn", bot, state).UInt("quest", step.QuestId).UInt("ender", ender)
+                        .Real("x", ex).Real("y", ey).Real("z", ez).Real("step_x", step.WorldX).Real("step_y", step.WorldY).Emit();
+                }
+                DryStandPoint(bot, state, ex, ey, ez);
+                WalkToTarget(bot, state, ex, ey, ez);
+                return;
+            }
             MoveToResolved(bot, state, step, npcId);
             return;
         }

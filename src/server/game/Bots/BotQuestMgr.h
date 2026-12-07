@@ -1174,6 +1174,9 @@ private:
         /// The `objective` row last turned into its MONSTER objective's kill (its event is written once per row entry).
         uint32 ObjectiveKillStep = UINT32_MAX;
         BotGuideRoute const* ObjectiveKillRoute = nullptr;
+        /// The `turnin` row last sent to its ender's spawn away from the row's point (its event is written once per row entry).
+        uint32 TurnInEnderSpawnStep = UINT32_MAX;
+        BotGuideRoute const* TurnInEnderSpawnRoute = nullptr;
         /// The `talk` row whose creature's spell click sends the bot on a taxi path (Scourge Gryphon 29501's
         /// 54575, SPELL_EFFECT_SEND_TAXI): the row it clicked on, the clicks made, when the last was, and whether the
         /// flight started (the row is done when it lands).

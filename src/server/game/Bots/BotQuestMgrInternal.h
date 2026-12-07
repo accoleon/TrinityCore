@@ -94,6 +94,10 @@ namespace BotQuestDetail
     constexpr float BOT_ARRIVE_RANGE = 3.0f;
     bool IsCoordinateOnlyObjective(BotGuideStep const& step);
     bool IsCompletableArrivalRow(BotGuideStep const& step);
+    /// A `turnin` row whose point has no spawn of the quest's ender (creature or gameobject) within
+    /// TURNIN_ENDER_NEAR_POINT_YD - the guide names an NPC there the world does not spawn - is handed in at the spawn of a
+    /// `creature_questender` entry on the bot's map nearest the bot: true with that spawn's point and entry.
+    bool TurnInEnderSpawnAwayFromPoint(Player* bot, BotGuideStep const& step, float& x, float& y, float& z, uint32& entry);
     bool AtArrivalRowPoint(Player* bot, BotGuideStep const& step);
     bool TaxiClickDestinationSide(Player* bot, BotGuideRoute const& route, uint32 index, float& toNode, float& toClick);
     BotGuideStep const* WalkRowBefore(BotGuideRoute const& route, uint32 index);

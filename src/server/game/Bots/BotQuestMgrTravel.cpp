@@ -163,6 +163,45 @@ namespace BotQuestDetail
         return step.QuestId && IsCoordinateOnlyObjective(step);
     }
 
+    bool TurnInEnderSpawnAwayFromPoint(Player* bot, BotGuideStep const& step, float& x, float& y, float& z, uint32& entry)
+    {
+        constexpr float TURNIN_ENDER_NEAR_POINT_YD = 100.0f;
+        if (!bot || step.Action != BotGuideAction::TurnIn || !step.QuestId || !step.HasCoordinate())
+            return false;
+        if (step.HasMapId && step.MapId != bot->GetMapId())
+            return false;
+        auto const nearPoint = [&step](uint32 map, float sx, float sy)
+        {
+            return (!step.HasMapId || map == step.MapId)
+                && std::hypot(sx - step.WorldX, sy - step.WorldY) <= TURNIN_ENDER_NEAR_POINT_YD;
+        };
+        bool found = false;
+        float best = 0.0f;
+        for (auto const& [quest, ender] : sObjectMgr->GetCreatureQuestInvolvedRelationReverseBounds(step.QuestId))
+            for (BotCreatureSpawnPoint const& spawn : GetCreatureSpawnPoints(ender))
+            {
+                if (nearPoint(spawn.Map, spawn.X, spawn.Y))
+                    return false;
+                if (spawn.Map != bot->GetMapId())
+                    continue;
+                float const d = bot->GetExactDist2d(spawn.X, spawn.Y);
+                if (!found || d < best)
+                {
+                    found = true;
+                    best = d;
+                    x = spawn.X;
+                    y = spawn.Y;
+                    z = spawn.Z;
+                    entry = ender;
+                }
+            }
+        for (auto const& [quest, ender] : sObjectMgr->GetGOQuestInvolvedRelationReverseBounds(step.QuestId))
+            for (BotWorldIndex::SpawnPos const& spawn : BotWorldIndex::GameObjectSpawns(ender))
+                if (nearPoint(spawn.Map, spawn.X, spawn.Y))
+                    return false;
+        return found;
+    }
+
     /// The goto distance test of a completable arrival row: within its `< N` radius (Zygor's default goto
     /// distance, 3 yd, when the guide names none) in 2D, on the point's floor, on the step's map.
     bool AtArrivalRowPoint(Player* bot, BotGuideStep const& step)
@@ -3665,6 +3704,10 @@ bool BotQuestMgr::ResolveTravelTarget(Player* bot, State& state, BotGuideStep co
             return true;
         }
     }
+
+    // A turn-in whose point no ender spawns at goes to the ender's nearest spawn (TurnInEnderSpawnAwayFromPoint).
+    if (uint32 ender = 0; TurnInEnderSpawnAwayFromPoint(bot, step, x, y, z, ender))
+        return true;
 
     // A click step's trip goes to the object's own spawn when one stands at the guide point (SnapClickPointToSpawn).
     SnapClickPointToSpawn(bot, step, x, y, z);
