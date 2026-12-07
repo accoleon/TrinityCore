@@ -1,7 +1,5 @@
--- Brena (191810) is the questgiver of Howling in the Big Tree Hills (65867) and Snap the Traps (65866) at the
--- Azure Span caravan, beside Brena (186224) who takes Catch the Caravan (65864). Only 186618 Hanu, at the quests'
--- destination, otherwise starts them. 191810 already starts 65867 and ends 65866; it starts 65866 too.
--- The spawn copies 186224's map, phase and difficulty columns.
+-- The caravan Brena who appears after Catch the Caravan gives Howling in the Big Tree Hills and Snap the Traps.
+-- The spawn stands beside the Brena who takes Catch the Caravan and copies her map, phase and difficulty columns.
 
 DELETE FROM `creature` WHERE `guid` = 99483110;
 INSERT INTO `creature` (`guid`, `id`, `map`, `zoneId`, `areaId`, `spawnDifficulties`, `phaseUseFlags`, `PhaseId`, `PhaseGroup`, `terrainSwapMap`, `modelid`, `equipment_id`, `position_x`, `position_y`, `position_z`, `orientation`, `spawntimesecs`, `wander_distance`, `currentwaypoint`, `MovementType`, `VerifiedBuild`) VALUES
