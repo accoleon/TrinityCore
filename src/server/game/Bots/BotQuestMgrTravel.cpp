@@ -5308,7 +5308,7 @@ std::set<uint32> BotQuestMgr::RouteQuestIds(State const& state) const
 }
 
 std::string BotQuestMgr::AbandonRefusal(Player* bot, State& state, uint32 questId,
-    std::set<uint32> const& remaining) const
+    std::set<uint32> const& remaining, bool keepComplete) const
 {
     Quest const* quest = sObjectMgr->GetQuestTemplate(questId);
     if (!quest)
@@ -5317,6 +5317,9 @@ std::string BotQuestMgr::AbandonRefusal(Player* bot, State& state, uint32 questI
     QuestStatus const status = bot->GetQuestStatus(questId);
     if (status == QUEST_STATUS_NONE || status == QUEST_STATUS_REWARDED)
         return "it is not on the log";
+
+    if (keepComplete && status == QUEST_STATUS_COMPLETE)
+        return "its objectives are complete and it waits for its turn-in";
 
     // ...unless this pass has already given up on the quest: the step walk
     // skips every step of a given-up quest as a unit (`AdvancePastQuest`) and
@@ -5485,7 +5488,7 @@ uint32 BotQuestMgr::AbandonGivenUpLogQuests(Player* bot, State& state, uint32 wa
     // accept the same walk to a giver it cannot use.
     for (auto const& [questId, note] : state.GivenUpQuests)
     {
-        std::string const refusal = AbandonRefusal(bot, state, questId, remaining);
+        std::string const refusal = AbandonRefusal(bot, state, questId, remaining, true);
         if (!refusal.empty())
         {
             // Only a quest that is actually on the log is worth a line: a give-up for a quest the
@@ -5510,7 +5513,7 @@ uint32 BotQuestMgr::AbandonGivenUpLogQuests(Player* bot, State& state, uint32 wa
 
 void BotQuestMgr::CollectUnwantedLogQuests(Player* bot, State& state, uint32 keepQuestId,
     std::set<uint32> const& remaining, std::set<uint32> const& routeQuestIds,
-    std::vector<UnwantedLogQuest>& out) const
+    std::vector<UnwantedLogQuest>& out, bool keepComplete) const
 {
     for (uint16 slot = 0; slot < MAX_QUEST_LOG_SIZE; ++slot)
     {
@@ -5518,17 +5521,21 @@ void BotQuestMgr::CollectUnwantedLogQuests(Player* bot, State& state, uint32 kee
         if (!questId || questId == keepQuestId || routeQuestIds.count(questId))
             continue;
 
-        if (!AbandonRefusal(bot, state, questId, remaining).empty())
+        if (!AbandonRefusal(bot, state, questId, remaining, keepComplete).empty())
             continue;
 
-        out.push_back(UnwantedLogQuest{ questId, GetQuestObjectiveTotal(bot, questId) });
+        out.push_back(UnwantedLogQuest{ questId, GetQuestObjectiveTotal(bot, questId),
+            bot->GetQuestStatus(questId) == QUEST_STATUS_COMPLETE });
     }
 
     // The rule, so that two bots with the same log always drop the same quest and two ledger rows
-    // compare: the fewest credited objectives first (the least paid-for work is thrown away), then
-    // the lowest quest id.
+    // compare: incomplete quests before complete ones (a finished quest is only a last resort),
+    // then the fewest credited objectives (the least paid-for work is thrown away), then the
+    // lowest quest id.
     std::sort(out.begin(), out.end(), [](UnwantedLogQuest const& left, UnwantedLogQuest const& right)
     {
+        if (left.Complete != right.Complete)
+            return !left.Complete;
         return left.Objectives != right.Objectives ? left.Objectives < right.Objectives
                                                    : left.QuestId < right.QuestId;
     });
@@ -5558,7 +5565,7 @@ uint32 BotQuestMgr::SweepUnwantedLogQuests(Player* bot, State& state)
     uint32 dropped = AbandonGivenUpLogQuests(bot, state, 0, remaining, false);
 
     std::vector<UnwantedLogQuest> unwanted;
-    CollectUnwantedLogQuests(bot, state, 0, remaining, routeQuestIds, unwanted);
+    CollectUnwantedLogQuests(bot, state, 0, remaining, routeQuestIds, unwanted, true);
     for (UnwantedLogQuest const& victim : unwanted)
         if (AbandonLogQuest(bot, victim.QuestId,
                 "no step of the current route names it, so the slot is dead weight (the log held "
@@ -5606,14 +5613,16 @@ bool BotQuestMgr::FreeQuestLogSlot(Player* bot, State& state, uint32 wantQuestId
     if (sConfigMgr->GetBoolDefault("Bot.Questing.AbandonUnwantedQuests", true))
     {
         std::vector<UnwantedLogQuest> unwanted;
-        CollectUnwantedLogQuests(bot, state, wantQuestId, remaining, routeQuestIds, unwanted);
+        CollectUnwantedLogQuests(bot, state, wantQuestId, remaining, routeQuestIds, unwanted, false);
 
         if (!unwanted.empty())
         {
             uint32 const victim = unwanted.front().QuestId;
             int32 const victimObjectives = unwanted.front().Objectives;
+            bool const victimComplete = unwanted.front().Complete;
             AbandonLogQuest(bot, victim, "the route has no step for it left and the log is full while accepting "
                 + std::to_string(wantQuestId) + " ("
+                + (victimComplete ? "its objectives are complete and it was never turned in, dropped as the last resort; " : "")
                 + std::to_string(victimObjectives) + " credited objective(s), the fewest of "
                 + std::to_string(unwanted.size()) + " such quests: Bot.Questing.AbandonUnwantedQuests)");
 
@@ -5623,7 +5632,9 @@ bool BotQuestMgr::FreeQuestLogSlot(Player* bot, State& state, uint32 wantQuestId
                     "dropped while accepting " + std::to_string(wantQuestId) + ": the quest log was full ("
                     + std::to_string(slotsBefore) + "/" + std::to_string(MAX_QUEST_LOG_SIZE)
                     + ") with quests this route still wants and quests it has no step for; the rule took the quest with the fewest credited objectives ("
-                    + std::to_string(victimObjectives) + ") of " + std::to_string(unwanted.size())
+                    + std::to_string(victimObjectives) + ")"
+                    + (victimComplete ? ", a COMPLETE quest still waiting for its turn-in, the last resort because no incomplete one was droppable" : "")
+                    + " of " + std::to_string(unwanted.size())
                     + " unusable ones, lowest quest id on a tie (Bot.Questing.AbandonUnwantedQuests)");
 
                 return true;
