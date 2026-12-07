@@ -3949,6 +3949,14 @@ uint32 BotQuestDetail::GossipHelloCreditRespawnS(uint32 creditEntry)
     return respawnS;
 }
 
+bool BotQuestMgr::GossipHelloCreditsStepObjective(uint32 entry, BotGuideStep const& step)
+{
+    Quest const* quest = step.QuestId && step.ObjectiveIndex > 0 ? sObjectMgr->GetQuestTemplate(step.QuestId) : nullptr;
+    QuestObjective const* objective = quest ? GetGuideQuestObjective(quest, step.ObjectiveIndex) : nullptr;
+    return objective && objective->Type == QUEST_OBJECTIVE_MONSTER && objective->ObjectID > 0
+        && GossipHelloCreditsEntry(entry, uint32(objective->ObjectID));
+}
+
 bool BotQuestMgr::CreditGossipHelloProxyObjective(Player* bot, State& state, BotGuideStep const& step,
     std::function<bool()> const& refuseHello, float pointRadius)
 {

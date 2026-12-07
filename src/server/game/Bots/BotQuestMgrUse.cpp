@@ -3323,6 +3323,11 @@ void BotQuestMgr::DoUse(Player* bot, State& state, BotGuideStep const& step)
     if (questId && guideItemId && GatherOwnedSummonsWithItem(bot, state, questId, guideItemId))
         return;
 
+    // The item landed on a creature whose gossip hello credits the row's objective: that hello is the credit.
+    if (questId && guideItemId && state.ItemUseHelloStep == state.Step && state.ItemUseHelloKey == state.EvStepOpenMs
+        && step.QuestId == questId && CreditGossipHelloProxyObjective(bot, state, step))
+        return;
+
     // The row names the creature the item works on (compiled from its spell's conditions).
     if (questId && guideItemId && step.NpcId && UseItemOnStepCreature(bot, state, step, questId, guideItemId))
         return;
@@ -5581,6 +5586,16 @@ bool BotQuestMgr::NoteItemUseResult(Player* bot, State& state, uint32 questId, u
         }
         if (++state.ItemUseLanded < ITEM_USE_MAX_LANDED_NO_CREDIT)
             return false;
+        // The creature the item lands on credits the row's objective through its gossip hello: the row opens that
+        // gossip from here on instead of giving up.
+        if (state.Route && state.Step < state.Route->Steps.size()
+            && GossipHelloCreditsStepObjective(targetEntry, state.Route->Steps[state.Step]))
+        {
+            state.ItemUseHelloStep = state.Step;
+            state.ItemUseHelloKey = state.EvStepOpenMs;
+            state.ItemUseLanded = 0;
+            return false;
+        }
         std::string const detail = "item " + std::to_string(itemId) + " (spell " + std::to_string(spellId) + ") on " + std::to_string(targetEntry)
             + " landed " + std::to_string(state.ItemUseLanded) + " time(s) in a row with no quest objective progress: objective total "
             + std::to_string(total);
