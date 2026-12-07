@@ -7258,12 +7258,27 @@ void BotQuestMgr::DoHint(Player* bot, State& state, BotGuideStep const& step)
     // A row naming no creature, gameobject or item whose own objective is an open MONSTER objective is that
     // objective's kill when the world spawns a creature crediting it that the bot may fight: the row hunts those
     // creatures as a `kill` row does. The guide's own way to the credit (a vehicle, a minigame the core does not run)
-    // is not needed for a kill credit.
-    if (step.Action == BotGuideAction::Objective && step.QuestId && step.ObjectiveIndex >= 1 && !step.NpcId
+    // is not needed for a kill credit. A row with no objective index takes the quest's only open MONSTER objective.
+    if (step.Action == BotGuideAction::Objective && step.QuestId && !step.NpcId
         && !step.GameObjectId && !step.ItemId && bot->GetQuestStatus(step.QuestId) == QUEST_STATUS_INCOMPLETE)
     {
         Quest const* const quest = sObjectMgr->GetQuestTemplate(step.QuestId);
-        QuestObjective const* const own = quest ? GetGuideQuestObjective(quest, step.ObjectiveIndex) : nullptr;
+        QuestObjective const* own = nullptr;
+        if (quest && step.ObjectiveIndex >= 1)
+            own = GetGuideQuestObjective(quest, step.ObjectiveIndex);
+        else if (quest && step.ObjectiveIndex < 0)
+        {
+            uint32 open = 0;
+            for (QuestObjective const& candidate : quest->Objectives)
+                if (candidate.Type == QUEST_OBJECTIVE_MONSTER && candidate.ObjectID > 0 && candidate.StorageIndex >= 0
+                    && !IsGuideQuestObjectiveDone(bot, step.QuestId, candidate))
+                {
+                    own = &candidate;
+                    ++open;
+                }
+            if (open != 1)
+                own = nullptr;
+        }
         if (own && own->Type == QUEST_OBJECTIVE_MONSTER && own->ObjectID > 0 && own->StorageIndex >= 0
             && !IsGuideQuestObjectiveDone(bot, step.QuestId, *own))
         {
