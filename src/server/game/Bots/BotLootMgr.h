@@ -99,6 +99,11 @@ public:
     /// @return true if at least one thing (money or item) was looted.
     bool LootGameObject(Player* bot, GameObject* go);
 
+    /// False for a chest a client cannot open right now: one restocking after its last loot (GO_NOT_READY), or a
+    /// conditional chest the client is not shown as usable for \a bot. GameObject::Use does not refuse either, so the
+    /// bot's click is gated here the way the client's is.
+    static bool ChestOpenableBy(Player const* bot, GameObject const* go);
+
     /// Open \a go the way a client's click does and take its loot view. A locked object whose lock the
     /// bot can open with a spell it knows (GameObject::GetSpellForLock: a key spell, or an OPEN_LOCK spell matching
     /// a skill lock) gets that spell cast at it (CMSG_CAST_SPELL; Spell::EffectOpenLock checks the lock and opens

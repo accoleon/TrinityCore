@@ -1467,6 +1467,8 @@ namespace
             {
                 if (!go || !go->isSpawned() || !go->InSamePhase(bot))
                     continue;
+                if (!BotLootMgr::ChestOpenableBy(bot, go))
+                    continue;   // restocking after its last loot: another spawn, not a wait at this one
                 if (skip && skip(go))
                     continue;
 
@@ -7326,6 +7328,8 @@ void BotQuestMgr::DoHint(Player* bot, State& state, BotGuideStep const& step)
                     if (source)
                         if (Loot const* loot = source->GetLootForPlayer(bot); loot && loot->isLooted())
                             source = nullptr;   // already emptied it
+                    if (source && !BotLootMgr::ChestOpenableBy(bot, source))
+                        source = nullptr;   // restocking after its last loot
                     if (source && ItemHuntSkipsChest(bot, state, source, step.GameObjectEntries()))
                         source = nullptr;
                 }

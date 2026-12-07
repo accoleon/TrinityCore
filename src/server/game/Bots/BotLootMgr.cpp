@@ -162,6 +162,9 @@ bool BotLootMgr::LootGameObject(Player* bot, GameObject* go)
     if (!bot->GetGameObjectIfCanInteractWith(go->GetGUID()))
         return false;
 
+    if (!ChestOpenableBy(bot, go))
+        return false;
+
     // The client's click. For a chest / fishing hole / gathering node this is
     // what generates the loot (`chest.chestLoot`, `chest.chestPersonalLoot`,
     // `chest.chestPushLoot`), runs the gameobject's script, and credits what the
@@ -183,6 +186,15 @@ bool BotLootMgr::LootGameObject(Player* bot, GameObject* go)
         sBotGearMgr->TryEquipUpgrades(bot);
 
     return lootedAnything;
+}
+
+bool BotLootMgr::ChestOpenableBy(Player const* bot, GameObject const* go)
+{
+    if (!bot || !go || go->GetGoType() != GAMEOBJECT_TYPE_CHEST)
+        return true;
+    if (go->getLootState() == GO_NOT_READY)
+        return false;
+    return !go->HasConditionalInteraction() || go->CanActivateForPlayer(bot);
 }
 
 bool BotLootMgr::OpenGameObject(Player* bot, GameObject* go, std::string& outcome)
