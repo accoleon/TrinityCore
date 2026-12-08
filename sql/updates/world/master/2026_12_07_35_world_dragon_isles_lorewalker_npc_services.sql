@@ -261,3 +261,7 @@ INSERT IGNORE INTO `trainer_spell` (`TrainerId`, `SpellId`, `MoneyCost`, `ReqSki
 INSERT IGNORE INTO `trainer_spell` (`TrainerId`, `SpellId`, `MoneyCost`, `ReqSkillLine`, `ReqSkillRank`, `ReqAbility1`, `ReqAbility2`, `ReqAbility3`, `ReqLevel`, `VerifiedBuild`) VALUES (900016,300932,0,0,0,0,0,0,50,47213);
 INSERT IGNORE INTO `trainer_spell` (`TrainerId`, `SpellId`, `MoneyCost`, `ReqSkillLine`, `ReqSkillRank`, `ReqAbility1`, `ReqAbility2`, `ReqAbility3`, `ReqLevel`, `VerifiedBuild`) VALUES (900016,366242,0,0,0,0,0,0,50,47213);
 INSERT IGNORE INTO `creature_trainer` (`CreatureID`, `TrainerID`, `MenuID`, `OptionID`) VALUES (193637,900016,912046610,0);
+
+-- Options whose broadcast text or language the core refuses are loaded without it.
+UPDATE `gossip_menu_option` SET `OptionBroadcastTextID`=0 WHERE `MenuID` IN (234777,912046606,912046610) AND `OptionBroadcastTextID` IN (234778,874593,912046659);
+UPDATE `gossip_menu_option` SET `Language`=0 WHERE `MenuID`=6944 AND `OptionID`=2 AND `Language`=4;
