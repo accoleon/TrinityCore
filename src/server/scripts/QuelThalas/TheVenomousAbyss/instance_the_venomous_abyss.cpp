@@ -326,7 +326,7 @@ public:
         void OnGameObjectCreate(GameObject* go) override
         {
             InstanceScript::OnGameObjectCreate(go);
-            if (go->GetEntry() != GO_TOMB_BRIDGE && go->GetEntry() != GO_TOMB_BRIDGE_NORTH)
+            if (go->GetEntry() != GO_TOMB_BRIDGE && go->GetEntry() != GO_TOMB_BRIDGE_WEST)
                 return;
             _tombBridges.push_back(go->GetGUID());
             UpdateTombBridge(go);
@@ -342,7 +342,7 @@ public:
         void UpdateTombBridge(GameObject* go)
         {
             EncounterState const state = GetBossState(DATA_LOST_EXPLORERS);
-            bool const extended = go->GetEntry() == GO_TOMB_BRIDGE_NORTH ? state == DONE : state != IN_PROGRESS;
+            bool const extended = go->GetEntry() == GO_TOMB_BRIDGE_WEST ? state == DONE : state != IN_PROGRESS;
             GOState const goState = extended ? GO_STATE_READY : GO_STATE_ACTIVE;
             if (go->GetGoState() == goState)
                 return;
