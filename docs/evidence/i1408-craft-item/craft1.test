@@ -1,0 +1,22 @@
+# Acceptance craft 1: Martyr's Crown (spell 1228942) with Spark of Tides only, from the profession UI (the player's own
+# /cast Tailoring, the Spark slot flyout and the Create button); the client predicts, crafts and reads the item back
+wth-char Chana
+click 639 535 left
+type /cast Tailoring
+sleep 2
+expect 'eval C_TradeSkillUI.OpenRecipe(1228942) return {r=C_TradeSkillUI.IsTradeSkillReady()}' 'results[0].r' == true
+sleep 2
+click 355 247 left
+sleep 1
+click 450 263 left
+sleep 1
+expect 'eval T=ProfessionsFrame.CraftingPage.SchematicForm.transaction R={} for _,a in ipairs(T:CreateCraftingReagentInfoTbl()) do R[#R+1]={a.reagent.itemID or a.reagent.currencyID,a.dataSlotIndex,a.quantity} end return R' 'results[0]' == '[[239198,1,12],[243602,2,6],[274476,3,2]]'
+expect 'eval local o=C_TradeSkillUI.GetCraftingOperationInfo(1228942,T:CreateCraftingReagentInfoTbl(),nil,false) return {o.baseSkill,o.bonusSkill,o.baseDifficulty,o.bonusDifficulty,o.craftingQualityID}' 'results[0]' == '[320,0,395,0,7]'
+expect 'eval CR=function() local t={} for b=0,4 do for s=1,C_Container.GetContainerNumSlots(b) do local i=C_Container.GetContainerItemInfo(b,s) if i and i.itemID==239652 then t[#t+1]=i.hyperlink end end end return t end return {1}' '$ok' == 1
+expect 'eval CN=function() local t={} for _,i in ipairs({274476,239198,243602,251691,236949,251283,238522}) do t[#t+1]=C_Item.GetItemCount(i) end return t end return {1}' '$ok' == 1
+expect 'eval return {CN(),C_CurrencyInfo.GetCurrencyInfo(3445).quantity,C_CurrencyInfo.GetCurrencyInfo(3446).quantity,#CR()}' 'results[0]' == '[[6,36,18,15,24,3,3],80,80,2]'
+click 884 609 left
+wait-log 'Spell::EffectCraftItem: .* spell 1228942 .* skill 320 \+ reagents 0 vs difficulty 395 -> CraftingQuality 7 \(rank 4\), item 239652 level 301' 1 30
+sleep 2
+expect 'eval return {CN(),C_CurrencyInfo.GetCurrencyInfo(3445).quantity,C_CurrencyInfo.GetCurrencyInfo(3446).quantity,#CR()}' 'results[0]' == '[[4,24,12,10,16,2,2],80,80,3]'
+expect 'eval local t={} for _,l in ipairs(CR()) do t[#t+1]={C_Item.GetDetailedItemLevelInfo(l),l:match("item:([%d:]+)")} end return t' '$ok' == 1

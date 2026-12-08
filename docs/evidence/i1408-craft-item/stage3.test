@@ -1,0 +1,14 @@
+# Third staging on Chana: one craft's reagents to replace the two slot-base probe crafts, so the three acceptance
+# crafts run on the rebuilt binary (allowed lines: .additem of the listed items)
+wth-char Chana
+expect 'eval local t={} for _,i in ipairs({251691,236949,251283,238522,274476,239198,243602}) do t[#t+1]=C_Item.GetItemCount(i) end return t' 'results[0]' == '[10,16,2,2,4,24,12]'
+type .additem 251691 5
+type .additem 236949 8
+type .additem 251283 1
+type .additem 238522 1
+type .additem 274476 2
+type .additem 239198 12
+type .additem 243602 6
+console saveall
+expect 'eval local t={} for _,i in ipairs({251691,236949,251283,238522,274476,239198,243602}) do t[#t+1]=C_Item.GetItemCount(i) end return t' 'results[0]' == '[15,24,3,3,6,36,18]'
+expect 'eval return {C_CurrencyInfo.GetCurrencyInfo(3445).quantity,C_CurrencyInfo.GetCurrencyInfo(3446).quantity}' 'results[0]' == '[80,80]'

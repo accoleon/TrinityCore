@@ -1,0 +1,20 @@
+# Acceptance craft 3: Martyr's Crown with Spark of Tides + 80 of currency 3446. The profession UI shows the Infuse with Power
+# slot locked ("Unlock through learning the specialization: Sin'dorei Finery"; C_ProfSpecs.GetConfigIDForSkillLine(2918) is 0),
+# so the 80 crests go into the UI's own transaction with OverwriteAllocation; the Spark is picked in the slot flyout and the
+# craft is the Create button click
+wth-char Chana
+expect 'eval C_TradeSkillUI.OpenRecipe(1228942) return {r=C_TradeSkillUI.IsTradeSkillReady()}' 'results[0].r' == true
+sleep 2
+click 355 247 left
+sleep 1
+click 450 263 left
+sleep 1
+expect 'eval T=ProfessionsFrame.CraftingPage.SchematicForm.transaction T:OverwriteAllocation(10,{currencyID=3446},80) return {1}' '$ok' == 1
+expect 'eval R={} for _,a in ipairs(T:CreateCraftingReagentInfoTbl()) do R[#R+1]={a.reagent.itemID or a.reagent.currencyID,a.dataSlotIndex,a.quantity} end return R' 'results[0]' == '[[239198,1,12],[243602,2,6],[274476,3,2],[3446,6,80]]'
+expect 'eval local o=C_TradeSkillUI.GetCraftingOperationInfo(1228942,T:CreateCraftingReagentInfoTbl(),nil,false) return {o.baseSkill,o.bonusSkill,o.baseDifficulty,o.bonusDifficulty,o.craftingQualityID}' 'results[0]' == '[320,0,395,20,6]'
+expect 'eval return {CN(),C_CurrencyInfo.GetCurrencyInfo(3445).quantity,C_CurrencyInfo.GetCurrencyInfo(3446).quantity,#CR()}' 'results[0]' == '[[2,12,6,5,8,1,1],0,80,4]'
+click 884 609 left
+wait-log 'Spell::EffectCraftItem: .* spell 1228942 .* skill 320 \+ reagents 0 vs difficulty 415 -> CraftingQuality 6 \(rank 3\), item 239652 level 324' 1 30
+sleep 2
+expect 'eval return {CN(),C_CurrencyInfo.GetCurrencyInfo(3445).quantity,C_CurrencyInfo.GetCurrencyInfo(3446).quantity,#CR()}' 'results[0]' == '[[0,0,0,0,0,0,0],0,0,5]'
+expect 'eval local t={} for _,l in ipairs(CR()) do t[#t+1]={C_Item.GetDetailedItemLevelInfo(l),l:match("item:([%d:]+)")} end return t' 'results[0][-1][0]' == 324
