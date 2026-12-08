@@ -1,0 +1,18 @@
+# Second staging on Chana (after stage.test): the profession spell and the two required basic reagents, plus
+# fixed reagents and Sparks for a slot-base probe craft and the three acceptance crafts (4 crafts in total)
+wth-char Chana
+expect 'eval local t={} for _,i in ipairs({251691,236949,251283,238522,274476}) do t[#t+1]=C_Item.GetItemCount(i) end return t' 'results[0]' == '[15,24,3,3,6]'
+type .learn 3908
+type .additem 239198 48
+type .additem 243602 24
+type .additem 251691 5
+type .additem 236949 8
+type .additem 251283 1
+type .additem 238522 1
+type .additem 274476 2
+console saveall
+expect 'eval return {k=IsPlayerSpell(3908)}' 'results[0].k' == true
+expect 'eval return {p=(GetProfessions())~=nil}' 'results[0].p' == true
+expect 'eval return {r=C_TradeSkillUI.OpenTradeSkill(197)}' 'results[0].r' == true
+expect 'eval local t={} for _,i in ipairs({251691,236949,251283,238522,274476,239198,243602}) do t[#t+1]=C_Item.GetItemCount(i) end return t' 'results[0]' == '[20,32,4,4,8,48,24]'
+expect 'eval return {C_CurrencyInfo.GetCurrencyInfo(3445).quantity,C_CurrencyInfo.GetCurrencyInfo(3446).quantity}' 'results[0]' == '[80,80]'

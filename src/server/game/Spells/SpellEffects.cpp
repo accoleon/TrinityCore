@@ -6611,35 +6611,26 @@ void Spell::EffectIncreaseItemBonusListGroupStep()
 
 SpellCastResult Spell::EvaluateCraft(uint32 craftingDataId, SpellCraftingResult* result, int32* param1 /*= nullptr*/) const
 {
-    // a reagent's Slot is the client's dataSlotIndex, which counts ModifiedCraftingSpellSlot.Slot from 1 in the recipe schematic;
-    // a request that only resolves with Slot counted from 0 is accepted as well
-    int32 firstParam = 0;
-    SpellCastResult castResult = EvaluateCraftForSlotBase(craftingDataId, 1, result, &firstParam);
+    int32 refusedItemId = 0;
+    SpellCastResult castResult = EvaluateCraftReagents(craftingDataId, result, &refusedItemId);
     if (castResult == SPELL_CAST_OK)
         return castResult;
-
-    SpellCraftingResult zeroBased;
-    if (EvaluateCraftForSlotBase(craftingDataId, 0, &zeroBased, nullptr) == SPELL_CAST_OK)
-    {
-        *result = std::move(zeroBased);
-        return SPELL_CAST_OK;
-    }
 
     std::string reagents;
     for (SpellCraftingReagent const& reagent : m_craftingReagents)
         reagents += Trinity::StringFormat("[slot {} item {} currency {} x{}]", reagent.Slot, reagent.ItemID, reagent.CurrencyID, reagent.Quantity);
 
     TC_LOG_INFO("spells.crafting", "Spell::EvaluateCraft: {} spell {} CraftingData {} refused (result {}, item {}): reagents {}",
-        m_caster->GetGUID().ToString(), m_spellInfo->Id, craftingDataId, uint32(castResult), firstParam, reagents);
+        m_caster->GetGUID().ToString(), m_spellInfo->Id, craftingDataId, uint32(castResult), refusedItemId, reagents);
 
     if (param1)
-        *param1 = firstParam;
+        *param1 = refusedItemId;
     return castResult;
 }
 
-SpellCastResult Spell::EvaluateCraftForSlotBase(uint32 craftingDataId, int32 slotBase, SpellCraftingResult* result, int32* param1) const
+// a reagent's Slot is ModifiedCraftingSpellSlot.Slot (the client's dataSlotIndex minus 1)
+SpellCastResult Spell::EvaluateCraftReagents(uint32 craftingDataId, SpellCraftingResult* result, int32* param1) const
 {
-    result->SlotBase = slotBase;
 
     Player const* player = m_caster->ToPlayer();
     if (!player)
@@ -6665,7 +6656,7 @@ SpellCastResult Spell::EvaluateCraftForSlotBase(uint32 craftingDataId, int32 slo
         if (reagent.Quantity <= 0 || !reagent.ItemID == !reagent.CurrencyID)
             return SPELL_FAILED_REAGENTS;
 
-        bool knownSlot = spellSlots && std::ranges::any_of(*spellSlots, [&](ModifiedCraftingSpellSlotEntry const* spellSlot) { return spellSlot->Slot + slotBase == reagent.Slot; });
+        bool knownSlot = spellSlots && std::ranges::any_of(*spellSlots, [&](ModifiedCraftingSpellSlotEntry const* spellSlot) { return spellSlot->Slot == reagent.Slot; });
         if (!knownSlot && !isFixedReagent(reagent.ItemID))
         {
             if (param1)
@@ -6704,7 +6695,7 @@ SpellCastResult Spell::EvaluateCraftForSlotBase(uint32 craftingDataId, int32 slo
             int32 providedCount = 0;
             for (SpellCraftingReagent const& reagent : m_craftingReagents)
             {
-                if (reagent.Slot != spellSlot->Slot + slotBase)
+                if (reagent.Slot != spellSlot->Slot)
                     continue;
 
                 uint32 matchedCategoryId = 0;
@@ -6922,8 +6913,8 @@ void Spell::EffectCraftItem()
 
     player->SendNewItem(item, 1, true, true, false, 0, WorldPackets::Item::ItemPushResult::DISPLAY_TYPE_NORMAL, &craftingResult);
 
-    TC_LOG_INFO("spells.crafting", "Spell::EffectCraftItem: {} spell {} CraftingData {} (reagent slots from {}) skill {} + reagents {} vs difficulty {} -> CraftingQuality {} (rank {}), item {} level {}, bonus trees {}, bonus lists {}",
-        player->GetGUID().ToString(), m_spellInfo->Id, craftingDataId, craft.SlotBase, craft.SkillValue, craft.SkillFromReagents, craft.Difficulty,
+    TC_LOG_INFO("spells.crafting", "Spell::EffectCraftItem: {} spell {} CraftingData {} skill {} + reagents {} vs difficulty {} -> CraftingQuality {} (rank {}), item {} level {}, bonus trees {}, bonus lists {}",
+        player->GetGUID().ToString(), m_spellInfo->Id, craftingDataId, craft.SkillValue, craft.SkillFromReagents, craft.Difficulty,
         craft.CraftingQualityID, craft.QualityTier, itemId, item->GetItemLevel(player), fmt::join(craft.ItemBonusTreeIDs, ","), fmt::join(bonusListIDs, ","));
 
     player->UpdateCraftSkill(m_spellInfo);
