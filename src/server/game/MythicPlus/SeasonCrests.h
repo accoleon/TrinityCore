@@ -43,7 +43,8 @@ public:
 
     void LoadFromDB();
 
-    // the dungeon's final encounter (or the last boss) of a season pool map gives every player of the instance the crests; true once given
+    // the dungeon's final encounter (or the last boss) of a season pool map gives the crests to every player of the instance
+    // not yet locked to the encounter; true once given. Both encounter hooks run before the instance lock update.
     bool OnDungeonEncounterDone(InstanceMap* map, DungeonEncounterEntry const* dungeonEncounter, bool allBossesDone);
     void OnRaidEncounterDone(InstanceMap* map, DungeonEncounterEntry const* dungeonEncounter);
     void OnKeystoneCompleted(Player* player, MapChallengeModeEntry const* challengeMode, uint32 level);

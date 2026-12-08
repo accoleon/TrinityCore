@@ -503,6 +503,17 @@ bool InstanceScript::SetBossState(uint32 id, EncounterState state)
             }
 
             bossInfo->state = state;
+
+            // crests go only to players not yet locked to the encounter, so they are given before the lock update
+            if (state == DONE && dungeonEncounter && !_seasonCrestsAwarded)
+            {
+                bool allBossesDone = std::ranges::all_of(bosses, [](BossInfo const& boss) { return boss.state == DONE; });
+                _seasonCrestsAwarded = sSeasonCrestMgr->OnDungeonEncounterDone(instance, dungeonEncounter, allBossesDone);
+            }
+
+            if (state == DONE && dungeonEncounter && instance->IsRaid())
+                sSeasonCrestMgr->OnRaidEncounterDone(instance, dungeonEncounter);
+
             if (dungeonEncounter)
                 instance->UpdateInstanceLock({ dungeonEncounter, id, state });
 
@@ -512,17 +523,8 @@ bool InstanceScript::SetBossState(uint32 id, EncounterState state)
                 _weeklyRewardCredited = sWeeklyRewardMgr->OnDungeonEncounterDone(instance, dungeonEncounter, allBossesDone);
             }
 
-            if (state == DONE && dungeonEncounter && !_seasonCrestsAwarded)
-            {
-                bool allBossesDone = std::ranges::all_of(bosses, [](BossInfo const& boss) { return boss.state == DONE; });
-                _seasonCrestsAwarded = sSeasonCrestMgr->OnDungeonEncounterDone(instance, dungeonEncounter, allBossesDone);
-            }
-
             if (state == DONE && dungeonEncounter && instance->IsRaid())
-            {
                 sWeeklyRewardMgr->OnRaidEncounterDone(instance, dungeonEncounter);
-                sSeasonCrestMgr->OnRaidEncounterDone(instance, dungeonEncounter);
-            }
         }
 
         for (GuidSet const& doorSet : bossInfo->door)
