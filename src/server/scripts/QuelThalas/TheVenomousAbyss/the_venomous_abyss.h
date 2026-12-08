@@ -90,6 +90,7 @@ enum TheVenomousAbyssCreatureIds
     // The Lost Explorers: Mor'zahi, Hoji and the Creepy Statues are placed by the encounter at the pull; the Bouncy
     // Mushrooms (Mushroom Toss 1292147) and the Useless Junk (Throw Junk 1291935, 1306127) land where Trader Gebbo throws.
     NPC_MORZAHI            = 261584,
+    NPC_MORZAHI_GUIDE      = 267077, // Mor'zahi, the friendly creature at the explorers' camp the raid guides name
     NPC_HOJI               = 262030,
     NPC_CREEPY_STATUE      = 264706,
     NPC_BOUNCY_MUSHROOM    = 268045,
