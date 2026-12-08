@@ -44,6 +44,8 @@
 ////////////////// PathGenerator //////////////////
 // The cost multiple a bot's search pays for a NAV_BOT_LIQUID_HAZARD poly when it may cross one.
 static constexpr float LIQUID_HAZARD_COST = 25.0f;
+// An end farther than this from its poly is far from the navmesh (PATHFIND_FARFROMPOLY_END).
+static constexpr float FAR_FROM_POLY_YD = 7.0f;
 
 PathGenerator::PathGenerator(WorldObject const* owner) :
     _polyLength(0), _type(PATHFIND_BLANK), _useStraightPath(false),
@@ -265,7 +267,7 @@ float PathDoorFilter::getCost(float const* pa, float const* pb,
     dtPolyRef const nextRef, dtMeshTile const* nextTile, dtPoly const* nextPoly) const
 {
     float cost = dtQueryFilter::getCost(pa, pb, prevRef, prevTile, prevPoly, curRef, curTile, curPoly, nextRef, nextTile, nextPoly);
-    if (_liquidCost > 1.0f && curPoly && (curPoly->flags & NAV_BOT_LIQUID_HAZARD))
+    if (_liquidCost > 1.0f && curPoly && (curPoly->flags & (NAV_BOT_LIQUID_HAZARD | NAV_MAGMA_SLIME)))
         cost *= _liquidCost;
     if (!_map || !_phaseShift)
         return cost;
@@ -605,6 +607,18 @@ void PathGenerator::BuildPolyPath(G3D::Vector3 const& startPos, G3D::Vector3 con
         startPoly = GetPolyByLocation(startPoint, &distToStartPoly);
         endPoly = GetPolyByLocation(endPoint, &distToEndPoly);
     }
+    // A bot's end standing on magma or slime polys (a boss fighting in a pool) whose nearest allowed poly is far from it
+    // (the floor under the pool, 20 yd down) or missing: the search crosses the liquid, NAV_MAGMA_SLIME included and the
+    // shallow-liquid exclusion lifted, at LIQUID_HAZARD_COST per liquid poly, so dry ground still wins wherever it exists.
+    // The relaxed filter stays for this generator's later SearchLongPath (the wider search judges the same end).
+    if (startPoly != INVALID_POLYREF && (endPoly == INVALID_POLYREF || distToEndPoly > FAR_FROM_POLY_YD) && EndOnLiquidPoly(endPoint, distToEndPoly))
+    {
+        _filter.setIncludeFlags(_filter.getIncludeFlags() | NAV_MAGMA_SLIME);
+        _filter.setExcludeFlags(_filter.getExcludeFlags() & ~uint16(NAV_BOT_LIQUID_HAZARD));
+        _filter.SetLiquidCost(LIQUID_HAZARD_COST);
+        startPoly = GetPolyByLocation(startPoint, &distToStartPoly);
+        endPoly = GetPolyByLocation(endPoint, &distToEndPoly);
+    }
     _diag = PolyDiag();
     _diag.StartPoly = startPoly;
     _diag.EndPoly = endPoly;
@@ -655,8 +669,8 @@ void PathGenerator::BuildPolyPath(G3D::Vector3 const& startPos, G3D::Vector3 con
     }
 
     // we may need a better number here
-    bool startFarFromPoly = distToStartPoly > 7.0f;
-    bool endFarFromPoly = distToEndPoly > 7.0f;
+    bool startFarFromPoly = distToStartPoly > FAR_FROM_POLY_YD;
+    bool endFarFromPoly = distToEndPoly > FAR_FROM_POLY_YD;
     if (startFarFromPoly || endFarFromPoly)
     {
         TC_LOG_DEBUG("maps.mmaps", "++ BuildPolyPath :: farFromPoly distToStartPoly={:.3f} distToEndPoly={:.3f}", distToStartPoly, distToEndPoly);
@@ -1322,7 +1336,9 @@ void PathGenerator::UpdateFilter()
         if (Player const* player = _source->ToPlayer())
             if (player->GetSession() && player->GetSession()->IsBotSession())
             {
-                _filter.setIncludeFlags(_filter.getIncludeFlags() | GetNavTerrain(_startPosition.x, _startPosition.y, _startPosition.z));
+                // NAV_MAGMA_SLIME is set again from the start alone (BuildPolyPath's end-in-liquid fallback may have added it).
+                _filter.setIncludeFlags((_filter.getIncludeFlags() & ~uint16(NAV_MAGMA_SLIME)) | _source->GetMap()->GetForceEnabledNavMeshFilterFlags()
+                    | GetNavTerrain(_startPosition.x, _startPosition.y, _startPosition.z));
                 // A bot standing on a poly flagged NAV_BOT_LIQUID_HAZARD paths out over such polys (set again
                 // each search: the previous search's start or BuildPolyPath's fallback may have cleared it).
                 _filter.setExcludeFlags(_filter.getExcludeFlags() | NAV_BOT_LIQUID_HAZARD);
@@ -1356,6 +1372,30 @@ void PathGenerator::RetryAcrossLiquid(G3D::Vector3 const& start, G3D::Vector3 co
     _filter.SetLiquidCost(LIQUID_HAZARD_COST);
     _polyLength = 0;
     BuildPolyPath(start, dest);
+}
+
+bool PathGenerator::EndOnLiquidPoly(float const* endPoint, float allowedDist) const
+{
+    // Only a bot's filter keeps magma and slime out (CreateFilter); a filter that already allows them has nothing to lift.
+    if (!_navMeshQuery || !_navMesh)
+        return false;
+    if ((_filter.getIncludeFlags() & NAV_MAGMA_SLIME) && !(_filter.getExcludeFlags() & NAV_BOT_LIQUID_HAZARD))
+        return false;
+    Player const* player = _source->ToPlayer();
+    if (!player || !player->GetSession() || !player->GetSession()->IsBotSession())
+        return false;
+    dtQueryFilter wet = _filter;
+    wet.setIncludeFlags(wet.getIncludeFlags() | NAV_MAGMA_SLIME);
+    wet.setExcludeFlags(wet.getExcludeFlags() & ~uint16(NAV_BOT_LIQUID_HAZARD));
+    float const extents[VERTEX_SIZE] = { 3.0f, 5.0f, 3.0f };
+    float closest[VERTEX_SIZE];
+    dtPolyRef ref = INVALID_POLYREF;
+    if (dtStatusFailed(_navMeshQuery->findNearestPoly(endPoint, extents, &wet, &ref, closest)) || ref == INVALID_POLYREF)
+        return false;
+    unsigned short flags = 0;
+    if (dtStatusFailed(_navMesh->getPolyFlags(ref, &flags)) || !(flags & (NAV_MAGMA_SLIME | NAV_BOT_LIQUID_HAZARD)))
+        return false;
+    return dtVdist(closest, endPoint) < allowedDist;
 }
 
 bool PathGenerator::StartsOnLiquidHazardPoly() const

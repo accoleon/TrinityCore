@@ -385,6 +385,9 @@ class TC_GAME_API PathGenerator
 
         NavTerrainFlag GetNavTerrain(float x, float y, float z) const;
         bool StartsOnLiquidHazardPoly() const;   // the bot's start poly carries NAV_BOT_LIQUID_HAZARD
+        // A bot's end point lies on a magma/slime or NAV_BOT_LIQUID_HAZARD poly nearer than \a allowedDist (the end's
+        // nearest poly under the bot's own filter).
+        bool EndOnLiquidPoly(float const* endPoint, float allowedDist) const;
         void RetryAcrossLiquid(G3D::Vector3 const& start, G3D::Vector3 const& dest);
         void CreateFilter();
         void UpdateFilter();
