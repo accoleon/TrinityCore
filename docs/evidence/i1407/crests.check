@@ -1,0 +1,7 @@
+log Server.log "SeasonCrests: Rayna \+10 currency 3443 from dungeon \(map 2825, difficulty 2\)" == 1
+log Server.log "SeasonCrests: Rayna \+10 currency 3445 from mythicplus \(map 1762, level 5\)" == 1
+log Server.log "SeasonCrests: Rayna \+15 currency 3444 from raid \(map 3004, difficulty 14\)" == 1
+log Server.log "SeasonCrests: Rayna \+10 currency 3442 from delve \(map 2962, tier 4\)" == 1
+db "SELECT Quantity FROM character_currency WHERE CharacterGuid=8 AND Currency=3442" == 10
+db "SELECT EarnedQuantity FROM character_currency WHERE CharacterGuid=8 AND Currency=3445" >= 10
+db "SELECT Quantity FROM character_currency WHERE CharacterGuid=8 AND Currency=3444" > 600

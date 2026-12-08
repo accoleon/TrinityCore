@@ -1,0 +1,43 @@
+click 60 500
+sleep 1
+type .go xyz 4860 -6190 223 2962
+key Return
+sleep 2
+sleep 5
+click 60 500
+sleep 1
+type .cheat god on
+key Return
+sleep 2
+click 60 500
+sleep 1
+type /target Hexbound Ritualist
+key Return
+sleep 2
+click 60 500
+sleep 1
+type .die
+key Return
+sleep 2
+click 60 500
+sleep 1
+type /target Consumption
+key Return
+sleep 2
+click 60 500
+sleep 1
+type .die
+key Return
+sleep 2
+sleep 3
+click 60 500
+sleep 1
+type /target Spiritflayer
+key Return
+sleep 2
+click 60 500
+sleep 1
+type .die
+key Return
+sleep 2
+sleep 4
