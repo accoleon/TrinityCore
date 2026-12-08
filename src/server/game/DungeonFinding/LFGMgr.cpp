@@ -2261,7 +2261,11 @@ void LFGMgr::FinishDungeon(ObjectGuid gguid, const uint32 dungeonId, Map const* 
 
         LfgReward const* reward = GetRandomDungeonReward(rDungeonId, player->GetLevel());
         if (!reward)
+        {
+            TC_LOG_DEBUG("lfg.dungeon.finish", "Group: {}, Player: {} done dungeon {}, no lfg_dungeon_rewards row for dungeon {} at level {}.",
+                gguid.ToString(), guid.ToString(), GetDungeon(gguid), rDungeonId, player->GetLevel());
             continue;
+        }
 
         bool done = false;
         Quest const* quest = sObjectMgr->GetQuestTemplate(reward->firstQuest);
