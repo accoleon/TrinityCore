@@ -2,14 +2,14 @@
 DROP TABLE IF EXISTS `season_crest_reward`;
 CREATE TABLE `season_crest_reward` (
   `Source` tinyint unsigned NOT NULL COMMENT '1 season pool dungeon final encounter (value = Difficulty), 2 Mythic+ completion (value = keystone level), 3 season raid boss kill (value = Difficulty), 4 delve completion (value = tier)',
-  `MinValue` int unsigned NOT NULL,
-  `MaxValue` int unsigned NOT NULL,
+  `RangeMin` int unsigned NOT NULL,
+  `RangeMax` int unsigned NOT NULL,
   `CurrencyID` int unsigned NOT NULL COMMENT 'CurrencyTypes.ID',
   `Amount` int unsigned NOT NULL,
-  PRIMARY KEY (`Source`, `MinValue`)
+  PRIMARY KEY (`Source`, `RangeMin`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-INSERT INTO `season_crest_reward` (`Source`, `MinValue`, `MaxValue`, `CurrencyID`, `Amount`) VALUES
+INSERT INTO `season_crest_reward` (`Source`, `RangeMin`, `RangeMax`, `CurrencyID`, `Amount`) VALUES
 -- Heroic (2) and Mythic (23) season pool dungeon
 (1, 2, 2, 3443, 10),
 (1, 23, 23, 3444, 10),
