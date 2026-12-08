@@ -3967,6 +3967,19 @@ bool BotQuestMgr::CreditTalkToObjective(Player* bot, State& state, uint32 questI
         return false;
     }
 
+    // A creature that offers this bot a spell click is talked to by that click (Unit::HandleSpellClick credits the
+    // objective once the click's spell is cast): the click path (CreditNpcGossipObjective) does it, so the click's ride
+    // or summon happens as it does for a client.
+    if (npc->HasNpcFlag(UNIT_NPC_FLAG_SPELLCLICK))
+        for (auto const& [clickEntry, info] : sObjectMgr->GetSpellClickInfoMapBounds(npc->GetEntry()))
+            if (info.IsFitToRequirements(bot, npc)
+                && sConditionMgr->IsObjectMeetingSpellClickConditions(npc->GetEntry(), info.spellId, bot, npc))
+            {
+                DiagStep(bot, state, "'" + npc->GetName() + "' (entry " + std::to_string(npcEntry)
+                    + ") offers a spell click: the click is the talk for quest " + std::to_string(questId));
+                return false;
+            }
+
     if (bot->GetDistance(npc) > BOT_INTERACT_RANGE)
     {
         DiagStep(bot, state, "walking to '" + npc->GetName() + "' (entry "

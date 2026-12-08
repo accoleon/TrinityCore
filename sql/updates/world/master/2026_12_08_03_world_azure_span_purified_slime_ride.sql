@@ -1,0 +1,27 @@
+-- Making a Mountain Out of a Gnoll Hill: the Purified Slime beside the Brackenhide camp is ridden by spell click
+-- (Summon and Maintain Riding Slime: the linked summon of the ridden slime, which seats its summoner). The click is the
+-- quest's talk-to objective. The ridden slime's bar is Lunge: its landing destroys the Decay Totems and strikes the
+-- gnolls around them. The ride ends once the quest is complete at the hilltop, or when its rider leaves it.
+
+-- The slime to click
+UPDATE `creature_template` SET `npcflag`=16777216 WHERE `entry`=189840;
+
+DELETE FROM `npc_spellclick_spells` WHERE `npc_entry`=189840;
+INSERT INTO `npc_spellclick_spells` (`npc_entry`,`spell_id`,`cast_flags`,`user_type`) VALUES
+(189840,368330,3,0);
+
+DELETE FROM `conditions` WHERE `SourceTypeOrReferenceId`=18 AND `SourceGroup`=189840 AND `SourceEntry`=368330;
+INSERT INTO `conditions` (`SourceTypeOrReferenceId`,`SourceGroup`,`SourceEntry`,`SourceId`,`ElseGroup`,`ConditionTypeOrReference`,`ConditionTarget`,`ConditionValue1`,`ConditionValue2`,`ConditionValue3`,`ConditionStringValue1`,`NegativeCondition`,`ErrorType`,`ErrorTextId`,`ScriptName`,`Comment`) VALUES
+(18,189840,368330,0,0,47,0,65594,8,0,'',0,0,0,'','Purified Slime - Summon and Maintain Riding Slime - only while Making a Mountain Out of a Gnoll Hill is incomplete');
+
+-- The ridden slime: a ground vehicle its rider steers, Lunge on its bar. Summon Riding Slime's effect value is the ride
+-- spell that seats its summoner.
+DELETE FROM `summon_properties_addon` WHERE `SummonPropertiesId`=5307;
+INSERT INTO `summon_properties_addon` (`SummonPropertiesId`,`EffectValueType`) VALUES
+(5307,4);
+
+UPDATE `creature_template` SET `ScriptName`='npc_azure_span_riding_slime' WHERE `entry`=185762;
+
+DELETE FROM `creature_template_spell` WHERE `CreatureID`=185762;
+INSERT INTO `creature_template_spell` (`CreatureID`,`Index`,`Spell`,`VerifiedBuild`) VALUES
+(185762,0,373617,0);

@@ -13198,6 +13198,11 @@ void Unit::HandleSpellClick(Unit* clicker, int8 seatId /*= -1*/)
         // if (!spellEntry) should be checked at npc_spellclick load
     }
 
+    // A handled click is the player's interaction with the creature: it credits a talk-to objective naming it.
+    if (spellClickHandled)
+        if (Player* player = clicker->ToPlayer())
+            player->TalkedToCreature(GetEntry(), GetGUID());
+
     Creature* creature = ToCreature();
     if (creature && creature->IsAIEnabled())
         creature->AI()->OnSpellClick(clicker, spellClickHandled);
