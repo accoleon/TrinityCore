@@ -1,0 +1,5 @@
+# Tome-ward Bound (65848): a staged level-48 Retribution paladin bot rides the Tome of Spellflinging and completes the quest.
+log Server.log "Tome-ward Bound complete for Player-" >= 1
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid=r.guid WHERE c.name='Tometest' AND r.quest=65848" == 1
+db world "SELECT COUNT(*) FROM npc_spellclick_spells WHERE npc_entry=191636 AND spell_id=376316" == 1
+db world "SELECT COUNT(*) FROM summon_properties_addon WHERE SummonPropertiesId=5380 AND EffectValueType=4" == 1
