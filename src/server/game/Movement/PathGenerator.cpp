@@ -1383,8 +1383,10 @@ void PathGenerator::RetryAcrossLiquid(G3D::Vector3 const& start, G3D::Vector3 co
     }
 
     // A bot's corridor that still stops short, with magma/slime polys kept out (a navmesh venom strip across a room's
-    // entrance, no liquid the server reads), is searched again with them at LIQUID_HAZARD_COST. The new path is kept
-    // only when none of its points stands in lava the server reads; otherwise the first answer is searched again.
+    // entrance, the edge of a pool the way skirts), is searched again with them at LIQUID_HAZARD_COST. The new path is
+    // kept only when it runs through no more than MAX_LAVA_CROSSING_YD of lava the server reads (sampled every yard
+    // along the path); otherwise the first answer is searched again.
+    static constexpr float MAX_LAVA_CROSSING_YD = 8.0f;
     Player const* const player = _source->ToPlayer();
     if (!player || !player->GetSession() || !player->GetSession()->IsBotSession())
         return;
@@ -1400,14 +1402,23 @@ void PathGenerator::RetryAcrossLiquid(G3D::Vector3 const& start, G3D::Vector3 co
     _polyLength = 0;
     BuildPolyPath(start, dest);
 
-    bool lava = false;
-    for (std::size_t i = 0; i < _pathPoints.size() && !lava; ++i)
+    float lavaYards = 0.0f;
+    for (std::size_t i = 1; i < _pathPoints.size() && lavaYards <= MAX_LAVA_CROSSING_YD; ++i)
     {
-        G3D::Vector3 const& point = _pathPoints[i];
-        LiquidData liquid;
-        lava = _source->GetMap()->GetLiquidStatus(_source->GetPhaseShift(), point.x, point.y, point.z, {}, &liquid) != LIQUID_MAP_NO_WATER
-            && liquid.type_flags.HasFlag(map_liquidHeaderTypeFlags::Magma);
+        G3D::Vector3 const& from = _pathPoints[i - 1];
+        G3D::Vector3 const& to = _pathPoints[i];
+        float const length = (to - from).length();
+        uint32 const samples = std::max(1u, uint32(std::ceil(length)));
+        for (uint32 k = 0; k < samples; ++k)
+        {
+            G3D::Vector3 const point = from + (to - from) * ((float(k) + 0.5f) / float(samples));
+            LiquidData liquid;
+            if (_source->GetMap()->GetLiquidStatus(_source->GetPhaseShift(), point.x, point.y, point.z, {}, &liquid) != LIQUID_MAP_NO_WATER
+                && liquid.type_flags.HasFlag(map_liquidHeaderTypeFlags::Magma))
+                lavaYards += length / float(samples);
+        }
     }
+    bool const lava = lavaYards > MAX_LAVA_CROSSING_YD;
     if (!lava)
         return;
 
