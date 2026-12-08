@@ -2154,9 +2154,19 @@ void LFGMgr::OnDungeonEncounterDone(ObjectGuid gguid, std::span<uint32 const> du
 
     uint32 gDungeonId = GetDungeon(gguid);
     LFGDungeonData const* dungeonDone = GetLFGDungeon(gDungeonId);
+    if (!dungeonDone)
+    {
+        TC_LOG_DEBUG("lfg.dungeon.finish", "Group: {} completed DungeonEncounter {} in no queued dungeon (dungeon {})", gguid.ToString(),
+            dungeonEncounters.empty() ? 0u : dungeonEncounters.front(), gDungeonId);
+        return;
+    }
     // LFGDungeons can point to a DungeonEncounter from any difficulty so we need this kind of lenient check
     if (!std::ranges::contains(dungeonEncounters, dungeonDone->finalDungeonEncounterId))
+    {
+        TC_LOG_DEBUG("lfg.dungeon.finish", "Group: {} completed DungeonEncounter {}, dungeon {} finishes on {}", gguid.ToString(),
+            dungeonEncounters.empty() ? 0u : dungeonEncounters.front(), gDungeonId, dungeonDone->finalDungeonEncounterId);
         return;
+    }
 
     FinishDungeon(gguid, gDungeonId, currMap);
 }

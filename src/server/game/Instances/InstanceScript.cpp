@@ -991,10 +991,12 @@ void InstanceScript::UpdateLfgEncounterState(BossInfo const* bossInfo)
                     ++itr;
                 }
                 sLFGMgr->OnDungeonEncounterDone(grp->GetGUID(), std::span(dungeonEncounterIds.begin(), itr), instance);
-                break;
+                return;
             }
         }
     }
+    TC_LOG_DEBUG("lfg.dungeon.finish", "Map {} instance {}: boss {} done with no player of a dungeon finder group in the instance",
+        instance->GetId(), instance->GetInstanceId(), bossInfo->DungeonEncounters[0] ? bossInfo->DungeonEncounters[0]->ID : 0u);
 }
 
 void InstanceScript::UpdatePhasing()
