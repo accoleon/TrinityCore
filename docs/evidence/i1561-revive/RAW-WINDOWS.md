@@ -12,3 +12,5 @@ of the slice runs on step 338 of The Azure Span (Full Zone), quest 66267, archiv
 | fix-Fixcpal-events.tsv | fdda2fc3b54260fad61bf35177223718 | Fixcpal, binary 2e7a13ec4f |
 | fix-Fixdpal-events.tsv | 4e378b5b3c7bb5b1705284c3c2dc5aa0 | Fixdpal, binary 5d98c9afef (hello gate), cut by the restart |
 | fix-Fixepal-events.tsv | 56bfba12aad2fbf7bd72a4e966fb1003 | Fixepal, binary 3278f1c723 (hello gate + camp-edge landing) |
+| fix-Fixfpal-events.tsv | 5999ba74ec2e566565da51215b02071d | Fixfpal, binary 3dc7d03a30 (hello targets preferred) |
+| fix-Fixgpal-events.tsv | ac15fc2a38bf7428cec424dd366fa94d | Fixgpal, binary 8d1ed6c816 (guarded hello targets wait) |
