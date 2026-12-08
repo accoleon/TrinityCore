@@ -868,22 +868,29 @@ void BotHazard::LoadSpellAreas()
             }
             else if (kind == "cast_line")
             {
-                // The line's size is the polygon of the areatrigger the trigger spell creates.
+                // The line's size is the polygon of the areatrigger the trigger spell creates (an areatrigger effect, or
+                // an areatrigger aura on the caster). A polygon with a vertex at its origin is a wedge widening from the
+                // caster (Vile Flood): a front arc of the polygon's length and angle, not a line of its widest width.
                 row.Centre = SpellAreaCentre::Line;
                 SpellInfo const* const trigger = sSpellMgr->GetSpellInfo(row.TriggerSpellId, DIFFICULTY_NONE);
                 for (SpellEffectInfo const& effect : trigger->GetEffects())
                 {
-                    if (!effect.IsEffect(SPELL_EFFECT_CREATE_AREATRIGGER))
+                    if (!effect.IsEffect(SPELL_EFFECT_CREATE_AREATRIGGER) && !effect.IsAura(SPELL_AURA_AREA_TRIGGER))
                         continue;
                     AreaTriggerCreateProperties const* const props = sAreaTriggerDataStore->GetAreaTriggerCreateProperties(
                         { .Id = uint32(effect.MiscValue), .IsCustom = false });
                     if (!props || !props->Shape.IsPolygon())
                         continue;
+                    bool apex = false;
                     for (auto const& vertex : std::get<AreaTriggerShapeInfo::Polygon>(props->Shape.Data).PolygonVertices)
                     {
                         row.LineLength = std::max(row.LineLength, vertex.Pos.GetPositionX());
                         row.LineHalfWidth = std::max(row.LineHalfWidth, std::fabs(vertex.Pos.GetPositionY()));
+                        if (std::fabs(vertex.Pos.GetPositionX()) < 0.5f && std::fabs(vertex.Pos.GetPositionY()) < 0.5f)
+                            apex = true;
                     }
+                    if (apex && row.LineLength > 0.0f)
+                        row.LineHalfAngle = std::atan2(row.LineHalfWidth, row.LineLength);
                 }
                 if (row.LineLength <= 0.0f || row.LineHalfWidth <= 0.0f)
                 {
@@ -1034,6 +1041,7 @@ namespace
         float X = 0.0f;
         float Y = 0.0f;
         uint32 Spot = 0;
+        ObjectGuid Exempt;              // a pending impact's own target: no hazard for it
     };
 
     /// One cast_spots cast in progress (or just ended): where each player on the caster's threat list stood the first
@@ -1056,6 +1064,22 @@ namespace
     std::mutex g_spotLock;
     std::vector<SpotCast> g_spotCasts;
     uint32 g_nextSpot = 0;
+
+    /// One scripted impact announced before it lands (`BotHazard::NotePendingImpact`), under g_spotLock.
+    struct PendingImpact
+    {
+        uint32 MapId = 0;
+        uint32 InstanceId = 0;
+        ObjectGuid Caster;
+        ObjectGuid Exempt;
+        uint32 SpellId = 0;
+        float X = 0.0f;
+        float Y = 0.0f;
+        float Radius = 0.0f;
+        int64 LandsAtMs = 0;
+        uint32 Spot = 0;
+    };
+    std::vector<PendingImpact> g_pendingImpacts;
 
     /// Record (first sight) or refresh (later sights) the snapshot of a cast_spots cast.
     void NoteSpotCast(Creature* caster, Spell const* cast, BotHazard::SpellAreaRow const& row, int64 now)
@@ -1228,8 +1252,9 @@ namespace
                     {
                         WorldObject const* const target = cast->m_targets.GetUnitTarget();
                         float const facing = target ? creature->GetAbsoluteAngle(target) : creature->GetOrientation();
-                        scan.Cones.push_back({ creature, row->second.LineLength, 0.0f, row->second.AreaSpellId, row->second.LineHalfWidth,
-                            facing, row->second.TriggerSpellId });
+                        bool const wedge = row->second.LineHalfAngle > 0.0f;
+                        scan.Cones.push_back({ creature, row->second.LineLength, wedge ? row->second.LineHalfAngle : 0.0f,
+                            row->second.AreaSpellId, wedge ? 0.0f : row->second.LineHalfWidth, facing, row->second.TriggerSpellId });
                     }
 
             // A cast that ends in an area at each player's cast-start position (a `bot_hazard_spell_area` cast_spots
@@ -1280,6 +1305,29 @@ namespace
                     }
             }
         }
+
+        // 5) The scripted impacts announced on this map instance: each is a ground hazard at its point until it lands.
+        {
+            int64 const now = GameTime::GetGameTimeMS();
+            std::lock_guard<std::mutex> guard(g_spotLock);
+            std::erase_if(g_pendingImpacts, [now](PendingImpact const& entry) { return now > entry.LandsAtMs; });
+            for (PendingImpact const& entry : g_pendingImpacts)
+            {
+                if (entry.MapId != centre->GetMapId() || entry.InstanceId != centre->GetInstanceId()
+                    || centre->GetExactDist2d(entry.X, entry.Y) > range + entry.Radius)
+                    continue;
+                Creature* const caster = ObjectAccessor::GetCreature(*centre, entry.Caster);
+                if (!caster)
+                    continue;
+                SharedCreatureHazard hazard{ caster, entry.Radius, entry.SpellId, entry.SpellId };
+                hazard.HasPoint = true;
+                hazard.X = entry.X;
+                hazard.Y = entry.Y;
+                hazard.Spot = entry.Spot;
+                hazard.Exempt = entry.Exempt;
+                scan.Creatures.push_back(hazard);
+            }
+        }
     }
 
     /// The per-bot half: what the shared scan means for this bot, plus the ground auras on it.
@@ -1309,7 +1357,8 @@ namespace
         }
 
         for (SharedCreatureHazard const& creature : scan.Creatures)
-            if ((creature.HasPoint ? nearPoint(creature.X, creature.Y) : near(creature.Source)) && !creature.Source->IsFriendlyTo(bot))
+            if ((creature.HasPoint ? nearPoint(creature.X, creature.Y) : near(creature.Source)) && !creature.Source->IsFriendlyTo(bot)
+                && creature.Exempt != bot->GetGUID())
             {
                 BotHazard::Hazard hazard{ creature.Source, creature.Radius, false, 0.0f, 0.0f, creature.SpellId };
                 hazard.TriggerSpellId = creature.TriggerSpellId;
@@ -1332,7 +1381,9 @@ namespace
             if (bot->GetDistance(cone.Caster) > cone.Radius + BotHazard::MARGIN)
                 continue;
 
-            BotHazard::Hazard hazard{ cone.Caster, cone.Radius, true, cone.HalfAngle, cone.HalfWidth > 0.0f ? cone.Facing : cone.Caster->GetOrientation() };
+            // A cast_line row's shape (a line or a wedge) runs toward the cast's target, not along the caster's facing.
+            BotHazard::Hazard hazard{ cone.Caster, cone.Radius, true, cone.HalfAngle,
+                cone.HalfWidth > 0.0f || cone.TriggerSpellId ? cone.Facing : cone.Caster->GetOrientation() };
             hazard.SpellId = cone.SpellId;
             hazard.HalfWidth = cone.HalfWidth;
             hazard.TriggerSpellId = cone.TriggerSpellId;
@@ -2163,4 +2214,26 @@ namespace BotHazard
         }
         return out;
     }
+}
+
+void BotHazard::NotePendingImpact(WorldObject const* caster, float x, float y, float radius, uint32 spellId, uint32 landsInMs,
+    ObjectGuid exempt)
+{
+    if (!caster || !caster->IsInWorld())
+        return;
+    PendingImpact entry;
+    entry.MapId = caster->GetMapId();
+    entry.InstanceId = caster->GetInstanceId();
+    entry.Caster = caster->GetGUID();
+    entry.Exempt = exempt;
+    entry.SpellId = spellId;
+    entry.X = x;
+    entry.Y = y;
+    entry.Radius = std::max(radius, MIN_RADIUS);
+    entry.LandsAtMs = int64(GameTime::GetGameTimeMS()) + int64(landsInMs);
+    std::lock_guard<std::mutex> guard(g_spotLock);
+    entry.Spot = ++g_nextSpot;
+    if (!entry.Spot)
+        entry.Spot = ++g_nextSpot;
+    g_pendingImpacts.push_back(entry);
 }

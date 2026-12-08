@@ -43,13 +43,15 @@ namespace
                 { 1284109, 5 }
             },
             // The Twin Fangs (The Venomous Abyss): Vexhul and Ithraz. The three Spawn of Vexhul that Venomous Emergence
-            // calls spit Corrosive Spit lines at players until they die.
+            // calls spit Corrosive Spit lines at players until they die. Ithraz's Stone Breaker slams its tank three
+            // times a set, each slam a 90 s stack of its vulnerability (1289092, +33% Stone Breaker damage taken): the
+            // other tank takes Ithraz after one set's three slams.
             {
                 3004, 3421, { 257361, 257368 },
                 { 264023 },
                 0,
                 { },
-                { }
+                { 1289092, 3 }
             },
         };
         return policies;

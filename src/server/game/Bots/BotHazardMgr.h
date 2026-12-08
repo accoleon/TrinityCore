@@ -364,6 +364,7 @@ namespace BotHazard
         uint32 GatherEntry = 0;         // aura rows: the creature an earlier expiry left behind, a bearer drops beside one
         float LineLength = 0.0f;        // cast_line rows: the areatrigger polygon's reach along its x axis
         float LineHalfWidth = 0.0f;     // cast_line rows: the polygon's largest |y|
+        float LineHalfAngle = 0.0f;     // cast_line rows whose polygon is a wedge from the caster: its half angle (0: a line)
     };
 
     /// Read `characters.bot_hazard_spell_area` (boot); logs the row count.
@@ -373,6 +374,12 @@ namespace BotHazard
 
     /// The largest area radius of `areaSpellId`'s effects (MIN_RADIUS when it names none).
     float GetAreaSpellRadius(uint32 areaSpellId, WorldObject const* caster);
+
+    /// A boss script's ground impact shown before it lands (the point a player sees marked on the floor): a point
+    /// hazard of `radius` at (x, y) on the caster's map instance from this call until `landsInMs` from now. `exempt`
+    /// is the unit the impact is meant to strike (the tank under a slam that must hit somebody): no hazard for it.
+    void NotePendingImpact(WorldObject const* caster, float x, float y, float radius, uint32 spellId, uint32 landsInMs,
+        ObjectGuid exempt = ObjectGuid::Empty);
 
     /// An aura on the bot that ends in an area spell at the bot (an aura row).
     struct CarriedArea
