@@ -7043,7 +7043,7 @@ void BotQuestMgr::BuildTargetHints(Player* bot, State& state, BotGuideStep const
             auto const usable = [&](GameObject* object)
             {
                 if (!object->isSpawned() || std::find(entries.begin(), entries.end(), object->GetEntry()) == entries.end()
-                    || !object->InSamePhase(bot) || !BotLootMgr::ChestOpenableBy(bot, object))
+                    || !object->InSamePhase(bot) || object->IsInvisibleDueToDespawn(bot) || !BotLootMgr::ChestOpenableBy(bot, object))
                     return false;
                 Loot const* loot = object->GetGoType() == GAMEOBJECT_TYPE_CHEST ? object->GetLootForPlayer(bot) : nullptr;
                 return !loot || !loot->isLooted();
