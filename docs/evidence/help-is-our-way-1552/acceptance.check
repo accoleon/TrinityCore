@@ -1,0 +1,6 @@
+db world "SELECT state FROM updates WHERE name='2026_12_07_28_world_azure_span_help_is_our_way.sql'" == RELEASED
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid=r.guid WHERE r.quest=71094 AND c.name IN ('Halsey','Fanley','Kevyn')" == 3
+db "SELECT COUNT(*) FROM character_queststatus q JOIN characters c ON c.guid=q.guid WHERE q.quest BETWEEN 71095 AND 71097 AND c.name IN ('Halsey','Fanley','Kevyn')" == 0
+db "SELECT COUNT(*) FROM bot_stopped s JOIN characters c ON c.guid=s.guid WHERE c.name IN ('Halsey','Fanley','Kevyn')" == 0
+db "SELECT COUNT(*) FROM character_bot_route r JOIN characters c ON c.guid=r.guid WHERE c.name IN ('Halsey','Fanley','Kevyn') AND r.step_order > 354" == 3
+log Bots.log "off_island|walk_blocked" == 0
