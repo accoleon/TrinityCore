@@ -143,6 +143,12 @@ struct BotTargetState
     ObjectGuid UnhitTarget;
     uint32 UnhitSinceMs = 0;
     float UnhitBestDistance = 0.0f;         // the best walk distance seen (negative: none measured yet)
+    // A creature the bot hits that is not fighting back and whose health does not fall below its lowest
+    // seen for Bot.Target.UnharmedMs (it drops the fight and heals back, it is immune) is excluded with every
+    // creature of its entry until the step changes - unless the entry is one of the step's objectives.
+    std::set<uint32> ExcludedEntries;   // bot-state: owner BotTargetState
+    uint64 UnharmedLowHealth = 0;
+    uint32 UnharmedSinceMs = 0;
 
     // The navmesh walk distance from the bot to a creature, per creature. An entry is reused while
     // neither the bot nor the creature moved `WALK_CACHE_MOVE_YD` and it is younger than `WALK_CACHE_MS`.

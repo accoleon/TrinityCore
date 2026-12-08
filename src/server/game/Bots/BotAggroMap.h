@@ -29,7 +29,7 @@ namespace BotAggroMap
         return c && c->IsAlive() && c->IsInWorld() && (evading || !c->IsInEvadeMode()) && !c->IsCivilian() && c->IsVisible()
             && !c->IsImmuneToPC() && !c->HasUnitFlag(UnitFlags(UNIT_FLAG_NON_ATTACKABLE | UNIT_FLAG_UNINTERACTIBLE))
             && c->IsHostileTo(bot) && !c->IsNeutralToAll() && c->HasReactState(REACT_AGGRESSIVE)
-            && !c->HasNpcFlag(UNIT_NPC_FLAG_SPELLCLICK) && !c->IsVehicle();
+            && !c->HasNpcFlag(UNIT_NPC_FLAG_SPELLCLICK) && !c->IsVehicle() && !c->HasInvisibleModel();
     }
 
     /// The yards past a creature's body that the bot's own area and cleave strikes land at.
