@@ -13,13 +13,20 @@ areatrigger whose AreaTriggerId is the objective's ObjectID, so each one gets:
     GetGuideQuestObjective walks Quest::GetObjectives()).
 
 Ground z: the guide carries x/y only. The walkable navmesh surfaces at x/y are
-read from data/mmaps (dev-tools/nav-links); the surface nearest the z of the
-objective's quest_poi_points point closest to x/y (within 80 yd; else any POI
-point of the quest within 160 yd) is taken - the POI z is the floor of a cave,
-not the terrain above it - or the POI z itself when no surface is within 15 yd
-of it. Without a POI z a single surface is taken; several surfaces or none is
-skipped. A guide point on a map the objective's POI points are not on is skipped
-as a misplaced guide point.
+read from data/mmaps (dev-tools/nav-links). With the z of the objective's
+quest_poi_points point closest to x/y (within 80 yd; else any POI point of the
+quest within 160 yd) the spawn takes, in order: the surface at x/y nearest that
+z within 15 yd - the POI z is the floor of a cave, not the terrain above it -;
+the same over points 2 yd around x/y, where x/y falls in a hole of the mesh; the
+highest surface at x/y under that z. The POI z itself is never the spawn z: the
+sphere is a 3D range (AreaTrigger::SearchUnitInSphere), so a centre more than
+its radius above the floor is out of reach of a unit on it. A row with no
+surface under the POI z is skipped and listed. Without a POI z a single surface
+is taken; several surfaces or none is skipped. A guide point on a map the
+objective's POI points are not on is skipped as a misplaced guide point.
+
+The template ids the existing --out file already inserts are kept: the DB the
+generator reads may already hold the rows that file created.
 
 Usage:
   gen_quest_areatrigger_spawns.py --stack i1503 --out FILE.sql [--report FILE.tsv]
@@ -37,6 +44,8 @@ ID_LAST = 99450399
 RADIUS = 10.0
 SAME_POINT = 10.0           # guide points of one objective closer than this share a spawn
 POI_MAX_DIST = 80.0         # a POI point farther than this from the guide point gives no z
+POI_MESH_DIST = 15.0        # a mesh surface within this of the POI z is the floor the POI marks
+HOLE_RING = 2.0             # sample distance around x/y when x/y falls in a hole of the mesh
 
 GUIDE_FILTER = "g.source = 'zygor' AND g.guide LIKE '%Dragonflight%'"
 
@@ -93,6 +102,14 @@ def mesh_heights(meshes, mmaps, map_id, x, y):
     return merged
 
 
+def ring_heights(meshes, mmaps, map_id, x, y):
+    hs = []
+    for k in range(8):
+        a = k * math.pi / 4
+        hs += mesh_heights(meshes, mmaps, map_id, x + HOLE_RING * math.cos(a), y + HOLE_RING * math.sin(a))
+    return sorted(hs)
+
+
 def nearest_z(points, m, x, y, limit):
     best, z = None, None
     for p in points:
@@ -115,6 +132,12 @@ def main():
     ap.add_argument("--report")
     ap.add_argument("--mmaps", default=str(REPO / "data/mmaps"))
     a = ap.parse_args()
+
+    kept_templates = set()
+    if Path(a.out).exists():
+        for line in Path(a.out).read_text().splitlines():
+            if line.startswith("DELETE FROM `areatrigger_template` WHERE `Id` IN ("):
+                kept_templates = {int(t) for t in line.split("(", 1)[1].split(")", 1)[0].split(",")}
 
     objectives = query(a.stack, f"""
         SELECT qo.ID, qo.QuestID, qo.ObjectID, qo.Flags, qo.Description,
@@ -169,22 +192,34 @@ def main():
             if pz is None:
                 pz, src = nearest_z(qpoi, m, x, y, 2 * POI_MAX_DIST), "quest POI z"
             hs = mesh_heights(meshes, a.mmaps, m, x, y)
-            if pz is not None and hs:
-                z = min(hs, key=lambda h: abs(h - pz))
-                how = f"mesh surface nearest {src} {pz:.0f} ({len(hs)} surfaces)"
-                if abs(z - pz) > 15:
-                    z, how = pz, f"{src} {pz:.0f}, no mesh surface within 15 ({len(hs)} surfaces)"
+            z = None
+            if pz is not None:
+                near = [h for h in hs if abs(h - pz) <= POI_MESH_DIST]
+                ring = [] if near else [h for h in ring_heights(meshes, a.mmaps, m, x, y)
+                                        if abs(h - pz) <= POI_MESH_DIST]
+                under = [h for h in hs if h <= pz]
+                if near:
+                    z = min(near, key=lambda h: abs(h - pz))
+                    how = f"mesh surface nearest {src} {pz:.0f} ({len(hs)} surfaces)"
+                elif ring:
+                    z = min(ring, key=lambda h: abs(h - pz))
+                    how = f"mesh surface {HOLE_RING:g} yd off x/y nearest {src} {pz:.0f} (x/y in a mesh hole)"
+                elif under:
+                    z = max(under)
+                    how = f"highest mesh surface under {src} {pz:.0f}, none within {POI_MESH_DIST:g} ({len(hs)} surfaces)"
+                else:
+                    report.append(f"skip\t{tag}\tguide row {r['id']} map {m} ({x:.1f},{y:.1f}): {src} {pz:.0f}, "
+                                  f"no mesh surface under it {[round(h) for h in hs]}")
+                    continue
             elif hs and len(hs) == 1:
                 z, how = hs[0], "single mesh surface, no POI z"
-            elif pz is not None:
-                z, how = pz, f"{src}, {len(hs)} mesh surfaces"
             else:
                 report.append(f"skip\t{tag}\tguide row {r['id']} map {m} ({x:.1f},{y:.1f}): "
                               f"{len(hs)} mesh surfaces {[round(h) for h in hs]}, no POI z")
                 continue
             comment = f"{o['title']} ({qid}) - {o['Description']} (guide row {r['id']})"
             placed.setdefault(at, []).append((x, y, z, m, comment))
-            if int(o["tmpl"]) == 0:
+            if int(o["tmpl"]) == 0 or at in kept_templates:
                 templates.add(at)
             report.append(f"add\t{tag}\tguide row {r['id']} map {m} ({x:.1f},{y:.1f},{z:.1f}) {how}")
 
@@ -194,8 +229,9 @@ def main():
 
     out = [
         "-- Dragonflight Zygor guide quests: every QUEST_OBJECTIVE_AREA_TRIGGER_ENTER objective without a spawned",
-        "-- server areatrigger gets one at the guide point that names it (sphere radius 10, ground z from the navmesh",
-        "-- surface nearest the objective's quest_poi_points z). Generated by contrib/bots/gen_quest_areatrigger_spawns.py.",
+        "-- server areatrigger gets one at the guide point that names it (sphere radius 10, z on the navmesh floor: the",
+        "-- surface nearest the objective's quest_poi_points z, else the one under it). Generated by",
+        "-- contrib/bots/gen_quest_areatrigger_spawns.py.",
         "",
         f"DELETE FROM `areatrigger` WHERE `SpawnId` BETWEEN {ID_BASE} AND {ID_LAST};",
         f"DELETE FROM `areatrigger_create_properties` WHERE `Id` BETWEEN {ID_BASE} AND {ID_LAST} AND `IsCustom` = 1;",
