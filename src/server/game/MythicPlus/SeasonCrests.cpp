@@ -147,12 +147,13 @@ bool SeasonCrestMgr::OnDungeonEncounterDone(InstanceMap* map, DungeonEncounterEn
 
     map->DoOnPlayers([&](Player* player)
     {
-        Award(player, SeasonCrestSource::Dungeon, uint32(difficulty), map->GetId(), CurrencyGainSource::Loot);
+        if (!player->IsLockedToDungeonEncounter(dungeonEncounter->ID))
+            Award(player, SeasonCrestSource::Dungeon, uint32(difficulty), map->GetId(), CurrencyGainSource::Loot);
     });
     return true;
 }
 
-void SeasonCrestMgr::OnRaidEncounterDone(InstanceMap* map, DungeonEncounterEntry const* /*dungeonEncounter*/)
+void SeasonCrestMgr::OnRaidEncounterDone(InstanceMap* map, DungeonEncounterEntry const* dungeonEncounter)
 {
     if (!sWeeklyRewardMgr->IsSeasonRaid(map->GetId()))
         return;
@@ -160,7 +161,8 @@ void SeasonCrestMgr::OnRaidEncounterDone(InstanceMap* map, DungeonEncounterEntry
     uint32 difficulty = uint32(map->GetDifficultyID());
     map->DoOnPlayers([&](Player* player)
     {
-        Award(player, SeasonCrestSource::Raid, difficulty, map->GetId(), CurrencyGainSource::Loot);
+        if (!player->IsLockedToDungeonEncounter(dungeonEncounter->ID))
+            Award(player, SeasonCrestSource::Raid, difficulty, map->GetId(), CurrencyGainSource::Loot);
     });
 }
 
