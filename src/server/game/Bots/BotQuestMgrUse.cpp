@@ -2462,6 +2462,18 @@ namespace
         return starts;
     }
 
+    /// Every creature template whose KillCredit names \a creditEntry, spawned or not. A quest vehicle aims at the
+    /// living creatures around it, so a credit creature that exists only as an event's summons (the Primalist army
+    /// the Arcane Disc 193845 fires on) is a target too; GetKillCreditCreatures keeps only spawned templates, the
+    /// ones a walk can be planned to.
+    std::vector<uint32> const& KillCreditEntriesInWorld(uint32 creditEntry)
+    {
+        static std::vector<uint32> const none;
+        auto const& index = GetKillCreditIndex();
+        auto const itr = index.find(creditEntry);
+        return itr != index.end() ? itr->second : none;
+    }
+
     /// How long a quest vehicle's spell skips a target it hit or the server refused as out of range.
     constexpr uint32 BOT_VEHICLE_TARGET_SKIP_MS = 30 * IN_MILLISECONDS;
 
@@ -2637,7 +2649,7 @@ bool BotQuestMgr::CastVehicleSpellAtAttackers(Player* bot, State& state, uint32 
                 if (objective.Type == QUEST_OBJECTIVE_MONSTER && objective.ObjectID > 0)
                 {
                     entries.push_back(uint32(objective.ObjectID));
-                    for (uint32 entry : GetKillCreditCreatures(uint32(objective.ObjectID)))
+                    for (uint32 entry : KillCreditEntriesInWorld(uint32(objective.ObjectID)))
                         entries.push_back(entry);
                 }
         if (entries.empty())
@@ -2767,7 +2779,7 @@ BotQuestMgr::VehicleEngage BotQuestMgr::EngageFromQuestVehicle(Player* bot, Stat
             // conditions let it hit (Throw Torch 67063 -> Bloodfang Stalker 35229, whose
             // spellhit credits "Bloodfang Stalker rounded up" 35582).
             std::vector<uint32> entries = { uint32(objective.ObjectID) };
-            for (uint32 entry : GetKillCreditCreatures(uint32(objective.ObjectID)))
+            for (uint32 entry : KillCreditEntriesInWorld(uint32(objective.ObjectID)))
                 entries.push_back(entry);
             // A target condition that the spell's target stand near a creature (Deliver Stolen Horse 52264:
             // CONDITION_NEAR_CREATURE Salanar the Horseman 28653 within 5 yd) names where the spell is cast: beside that
