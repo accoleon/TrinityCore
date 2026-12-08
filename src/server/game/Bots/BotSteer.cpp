@@ -1112,6 +1112,7 @@ namespace
     constexpr int FLOOR_EXIT_ISLAND_POLYS = 6;
     constexpr float FLOOR_EXIT_CLOSED_YD = 80.0f;    // the closed-island search's reach (FloorExitMesh)
     constexpr int FLOOR_EXIT_CLOSED_POLYS = 256;
+    constexpr float LIQUID_POLY_STAND_YD = 2.0f;     // a bot within this of a navmesh liquid polygon stands on it
     constexpr float FLOOR_EXIT_LAND_PAST_YD = 0.5f;  // the landing is taken this far past the ledge (clear of its edge)
     // A closed island's drop lands where the navmesh reaches the target itself: its way ends this near it (3D).
     constexpr float FLOOR_EXIT_LAND_REACH_YD = 7.0f;
@@ -2028,7 +2029,10 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
     // falls first, as a player would, and steers from the ground. The probe starts FALL_PROBE_LIFT_YD above the
     // bot: on a ramp the bot's (navmesh) z lies under the collision surface, and a ray from there passes through
     // the ramp to the floor below it.
-    if (!bot->GetTransport() && !bot->IsFlying() && !bot->IsInWater())
+    // A bot standing on a navmesh liquid polygon the server reads no liquid under (LiquidPolyAt: the venom surface of The
+    // Twin Fangs' pool over a collision floor 22 yd lower) stands on that surface and does not fall.
+    if (!bot->GetTransport() && !bot->IsFlying() && !bot->IsInWater()
+        && !LiquidPolyAt(bot->GetMap(), bot->GetPhaseShift(), bx, by, bz, LIQUID_POLY_STAND_YD))
     {
         float const ground = bot->GetMap()->GetHeight(bot->GetPhaseShift(), bx, by, bz + FALL_PROBE_LIFT_YD, true, MAX_FALL_DISTANCE);
         // Over water the fall ends on the surface, as a player's does (he floats and swims): a bot standing on
