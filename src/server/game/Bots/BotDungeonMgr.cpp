@@ -3580,6 +3580,8 @@ bool BotDungeonMgr::UpdateCross(Player* bot, uint32 now, bool movementOverridden
             if (DungeonMoveNeedsIssue(bot))
                 BotSteer::MoveTo(bot, walkTo.GetPositionX(), walkTo.GetPositionY(), walkTo.GetPositionZ(), "dungeon_navlink_use");
         }
+        else if (outcome == BotTravelMgr::HopOutcome::Wait)
+            hop.LastSummary = summary;
         else if (outcome == BotTravelMgr::HopOutcome::Executed)
         {
             hop.Used = true;
@@ -6621,6 +6623,8 @@ bool BotDungeonMgr::GateAct(Player* bot, Run& run, GateTarget const& gate, uint3
     BotTravelMgr::HopOutcome outcome = sBotTravelMgr->ExecutePlanHop(user, plan, walkTo, walkArrive, summary, reason);
     // A use is judged by its effect: the world state rose, or the creature lost its spellclick flag. A refused
     // spellclick whose script still gathered (Barrel of Apples) is a use.
+    if (outcome == BotTravelMgr::HopOutcome::Wait)
+        return true;
     if (outcome != BotTravelMgr::HopOutcome::Walk && outcome != BotTravelMgr::HopOutcome::Executed && gateMap)
     {
         bool effect = WorldStateMgr::GetValue(int32(gate.Gate.WsId), gateMap) > wsBefore;
