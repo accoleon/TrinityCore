@@ -17,6 +17,8 @@
 
 #include "BotHazardMgr.h"
 #include "AreaTrigger.h"
+#include "AreaTriggerDataStore.h"
+#include "AreaTriggerTemplate.h"
 #include "BotEventLog.h"
 #include "DatabaseEnv.h"
 #include "Log.h"
@@ -97,6 +99,16 @@ namespace
     {
         if (!hazard.Frontal)
             return true;
+
+        if (hazard.HalfWidth > 0.0f)
+        {
+            float const dx = object->GetPositionX() - hazard.Source->GetPositionX();
+            float const dy = object->GetPositionY() - hazard.Source->GetPositionY();
+            float const along = dx * std::cos(hazard.Facing) + dy * std::sin(hazard.Facing);
+            float const across = -dx * std::sin(hazard.Facing) + dy * std::cos(hazard.Facing);
+            return along >= -object->GetCombatReach() && along <= hazard.Radius + object->GetCombatReach()
+                && std::fabs(across) <= hazard.HalfWidth + object->GetCombatReach();
+        }
 
         float delta = BearingFrom(hazard.Source, object) - hazard.Facing;
         while (delta > float(M_PI))
@@ -364,6 +376,7 @@ namespace
     /// `bot_hazard_spell_area`, by trigger spell: written once at boot (`LoadSpellAreas`), read by every map thread.
     std::unordered_map<uint32, BotHazard::SpellAreaRow> g_auraAreas;
     std::unordered_map<uint32, BotHazard::SpellAreaRow> g_castAreas;
+    std::unordered_map<uint32, BotHazard::SpellAreaRow> g_lineAreas;
     std::unordered_map<uint32, BotHazard::SpellAreaRow> g_spotAreas;
     float g_largestAreaRadius = 0.0f;
     /// `bot_hazard_creature_reach` / `bot_hazard_creature_charge`, by creature entry: written once at boot.
@@ -826,6 +839,7 @@ void BotHazard::LoadSpellAreas()
     g_auraAreas.clear();
     g_castAreas.clear();
     g_spotAreas.clear();
+    g_lineAreas.clear();
     uint32 count = 0;
     if (QueryResult result = CharacterDatabase.Query("SELECT trigger_spell_id, CAST(trigger_kind AS CHAR), area_spell_id, gather_entry FROM bot_hazard_spell_area"))
     {
@@ -851,6 +865,32 @@ void BotHazard::LoadSpellAreas()
             {
                 row.Centre = SpellAreaCentre::PlayerSpots;
                 g_spotAreas[row.TriggerSpellId] = row;
+            }
+            else if (kind == "cast_line")
+            {
+                // The line's size is the polygon of the areatrigger the trigger spell creates.
+                row.Centre = SpellAreaCentre::Line;
+                SpellInfo const* const trigger = sSpellMgr->GetSpellInfo(row.TriggerSpellId, DIFFICULTY_NONE);
+                for (SpellEffectInfo const& effect : trigger->GetEffects())
+                {
+                    if (!effect.IsEffect(SPELL_EFFECT_CREATE_AREATRIGGER))
+                        continue;
+                    AreaTriggerCreateProperties const* const props = sAreaTriggerDataStore->GetAreaTriggerCreateProperties(
+                        { .Id = uint32(effect.MiscValue), .IsCustom = false });
+                    if (!props || !props->Shape.IsPolygon())
+                        continue;
+                    for (auto const& vertex : std::get<AreaTriggerShapeInfo::Polygon>(props->Shape.Data).PolygonVertices)
+                    {
+                        row.LineLength = std::max(row.LineLength, vertex.Pos.GetPositionX());
+                        row.LineHalfWidth = std::max(row.LineHalfWidth, std::fabs(vertex.Pos.GetPositionY()));
+                    }
+                }
+                if (row.LineLength <= 0.0f || row.LineHalfWidth <= 0.0f)
+                {
+                    TC_LOG_ERROR("bots", "bot_hazard_spell_area: cast_line trigger spell {} creates no polygon areatrigger, row skipped", row.TriggerSpellId);
+                    continue;
+                }
+                g_lineAreas[row.TriggerSpellId] = row;
             }
             else
             {
@@ -1067,6 +1107,9 @@ namespace
         float Radius = 0.0f;
         float HalfAngle = 0.0f;
         uint32 SpellId = 0;
+        float HalfWidth = 0.0f;         // a cast_line row's line (Hazard::HalfWidth)
+        float Facing = 0.0f;            // the line's bearing: caster -> the cast's target
+        uint32 TriggerSpellId = 0;
     };
 
     struct SharedScan
@@ -1177,6 +1220,18 @@ namespace
                         scan.Creatures.push_back({ creature, BotHazard::GetAreaSpellRadius(row->second.AreaSpellId, creature),
                             row->second.AreaSpellId, row->second.TriggerSpellId });
 
+            // A cast that ends in a line from the caster toward the cast's target (a `bot_hazard_spell_area` cast_line row):
+            // a front shape along that bearing for as long as the cast is in progress.
+            if (!g_lineAreas.empty())
+                if (Spell const* const cast = creature->GetCurrentSpell(CURRENT_GENERIC_SPELL))
+                    if (auto const row = g_lineAreas.find(cast->GetSpellInfo()->Id); row != g_lineAreas.end())
+                    {
+                        WorldObject const* const target = cast->m_targets.GetUnitTarget();
+                        float const facing = target ? creature->GetAbsoluteAngle(target) : creature->GetOrientation();
+                        scan.Cones.push_back({ creature, row->second.LineLength, 0.0f, row->second.AreaSpellId, row->second.LineHalfWidth,
+                            facing, row->second.TriggerSpellId });
+                    }
+
             // A cast that ends in an area at each player's cast-start position (a `bot_hazard_spell_area` cast_spots
             // row): the positions are taken the first time a scan sees the cast and emitted below until it has landed.
             if (!g_spotAreas.empty())
@@ -1277,8 +1332,10 @@ namespace
             if (bot->GetDistance(cone.Caster) > cone.Radius + BotHazard::MARGIN)
                 continue;
 
-            BotHazard::Hazard hazard{ cone.Caster, cone.Radius, true, cone.HalfAngle, cone.Caster->GetOrientation() };
+            BotHazard::Hazard hazard{ cone.Caster, cone.Radius, true, cone.HalfAngle, cone.HalfWidth > 0.0f ? cone.Facing : cone.Caster->GetOrientation() };
             hazard.SpellId = cone.SpellId;
+            hazard.HalfWidth = cone.HalfWidth;
+            hazard.TriggerSpellId = cone.TriggerSpellId;
             hazards.push_back(hazard);
         }
 
@@ -1472,6 +1529,17 @@ bool BotHazard::GetEscapePoint(Player* bot, Hazard const& hazard, float margin, 
     // distance the bot already stands at. Staying inside the radius is safe -
     // only the angle is dangerous - so this repositions beside or behind the
     // caster instead of kiting out of the fight.
+    // A line: step sideways out of it, to the nearer side, CONE_MIN_DISTANCE past its edge.
+    if (hazard.Frontal && hazard.HalfWidth > 0.0f)
+    {
+        float const across = -dx * std::sin(hazard.Facing) + dy * std::cos(hazard.Facing);
+        float const side = across >= 0.0f ? 1.0f : -1.0f;
+        float const step = hazard.HalfWidth - std::fabs(across) + margin + buffer;
+        x = bot->GetPositionX() - std::sin(hazard.Facing) * side * step;
+        y = bot->GetPositionY() + std::cos(hazard.Facing) * side * step;
+        return true;
+    }
+
     if (hazard.Frontal)
     {
         if (distance < 0.5f)
@@ -1541,6 +1609,12 @@ namespace
     /// is inside, so a bot that arrives a little short of its spot is not left in the arc.
     bool InsideFrontArcShape(BotHazard::EscapeShape const& shape, float dx, float dy, float distance, float clearance)
     {
+        if (shape.HalfWidth > 0.0f)
+        {
+            float const along = dx * std::cos(shape.Facing) + dy * std::sin(shape.Facing);
+            float const across = -dx * std::sin(shape.Facing) + dy * std::cos(shape.Facing);
+            return along >= -clearance && along <= shape.Radius + clearance && std::fabs(across) <= shape.HalfWidth + clearance;
+        }
         if (distance > shape.Radius + clearance)
             return false;
         if (distance < BotHazard::CONE_MIN_DISTANCE)

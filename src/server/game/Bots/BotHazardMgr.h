@@ -103,6 +103,7 @@ namespace BotHazard
         float PointX = 0.0f;
         float PointY = 0.0f;
         uint32 Spot = 0;
+        float HalfWidth = 0.0f;         // > 0: a line, not an arc (Frontal): Radius long and 2 * HalfWidth wide from Source along Facing
         /// A hazard a data row names (a spell-area cast row or a creature reach row).
         bool IsDataRow() const { return TriggerSpellId != 0 || ReachEntry != 0; }
         /// Whether two hazards are the same effect: the same source and, for a point hazard, the same spot.
@@ -246,6 +247,7 @@ namespace BotHazard
         bool Frontal = false;
         float HalfAngle = 0.0f;
         float Facing = 0.0f;
+        float HalfWidth = 0.0f;         // > 0: a line from (X, Y) along Facing, Radius long (Hazard::HalfWidth)
     };
 
     enum class EscapeKind : uint8
@@ -341,8 +343,11 @@ namespace BotHazard
     {
         Bearer = 0,     // `trigger_kind` aura: the area lands at the unit carrying the aura
         Caster,         // `trigger_kind` cast: the area lands around the unit casting the trigger spell
-        PlayerSpots     // `trigger_kind` cast_spots: the area lands at each player's position on the caster's threat
+        PlayerSpots,    // `trigger_kind` cast_spots: the area lands at each player's position on the caster's threat
                         // list when the cast began (Den of Nalorakk Poison Spear Volley)
+        Line            // `trigger_kind` cast_line: the trigger spell creates a polygon areatrigger that runs from the caster
+                        // toward the cast's target (The Twin Fangs' Spawn of Vexhul, Corrosive Spit): while the cast is in
+                        // progress the line is a front shape of the polygon's length and half width
     };
 
     // How long a cast_spots snapshot outlives the last scan that saw its cast: the area lands after the cast ends,
@@ -357,6 +362,8 @@ namespace BotHazard
         SpellAreaCentre Centre = SpellAreaCentre::Bearer;
         uint32 AreaSpellId = 0;
         uint32 GatherEntry = 0;         // aura rows: the creature an earlier expiry left behind, a bearer drops beside one
+        float LineLength = 0.0f;        // cast_line rows: the areatrigger polygon's reach along its x axis
+        float LineHalfWidth = 0.0f;     // cast_line rows: the polygon's largest |y|
     };
 
     /// Read `characters.bot_hazard_spell_area` (boot); logs the row count.
