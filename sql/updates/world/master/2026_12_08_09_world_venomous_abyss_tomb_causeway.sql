@@ -19,6 +19,12 @@ INSERT INTO `gameobject_template` (`entry`, `type`, `displayId`, `name`, `size`,
 (99138501, 0, 127160, 'Tomb Bridge', 1, '', 0), -- east and north
 (99138502, 5, 127160, 'Serpent Warren Causeway', 1, '', 0),
 (99138503, 0, 127160, 'Tomb Bridge', 1, '', 0); -- west
+-- The bridges are not selectable (GO_FLAG_NOT_SELECTABLE): nobody opens them, so the server's collision for a door a
+-- player could open (the bot walk validator's player-opened-doors pass) keeps them solid while extended.
+DELETE FROM `gameobject_template_addon` WHERE `entry` IN (99138501, 99138503);
+INSERT INTO `gameobject_template_addon` (`entry`, `faction`, `flags`) VALUES
+(99138501, 0, 16),
+(99138503, 0, 16);
 
 SET @OGUID := 99401602;
 DELETE FROM `gameobject` WHERE `guid` BETWEEN @OGUID AND @OGUID+3;
