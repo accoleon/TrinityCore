@@ -1,0 +1,8 @@
+db world "SELECT COUNT(*) FROM updates WHERE name IN ('2026_12_08_16_world_dragon_isles_lorewalker_quest_gameobjects.sql','2026_12_08_17_world_azure_span_elemental_drainer_credit.sql')" == 2
+db world "SELECT COUNT(*) FROM gameobject WHERE guid BETWEEN 99520000 AND 99529999" == 221
+db world "SELECT COUNT(DISTINCT id) FROM gameobject WHERE guid BETWEEN 99520000 AND 99529999" == 110
+db world "SELECT COUNT(*) FROM gameobject WHERE id = 376166 AND map = 2444" == 6
+db world "SELECT COUNT(*) FROM conditions WHERE SourceTypeOrReferenceId = 13 AND SourceEntry = 373174 AND ConditionValue2 = 189769" == 1
+db world "SELECT COUNT(*) FROM smart_scripts WHERE entryorguid = 189769 AND source_type = 0 AND event_type = 8 AND event_param1 = 373174" == 1
+db characters "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid = r.guid WHERE c.name = 'Drainthree' AND r.quest = 65977" == 1
+db characters "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid = r.guid WHERE c.name = 'Draintwo' AND r.quest = 65977" == 1
