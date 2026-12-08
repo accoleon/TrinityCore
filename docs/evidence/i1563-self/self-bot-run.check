@@ -1,6 +1,6 @@
 # Self-bot camera run: Amelia (guid 2, Holy paladin, client character) driven by the bot AI through a
 # finder-formed Stormwind Stockade (lfg dungeon 12) party with 4 bots.
-db auth "SELECT COUNT(*) FROM rbac_linked_permissions WHERE id = 192 AND linkedId = 1034" == 1
+db auth "SELECT COUNT(*) FROM rbac_linked_permissions WHERE id = 192 AND linkedId = 1035" == 1
 log Bots.log "Bot 'Amelia' self_bot on" >= 1
 log Server.log "LFG group Party-0-000000000002 made for dungeon 12 \(Stormwind Stockade\): 5 members" == 1
 log Server.log "Party-0-000000000002\]: remove \[Player-1-00000002\] .*full clear" == 1
