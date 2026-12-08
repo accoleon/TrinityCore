@@ -196,6 +196,11 @@ namespace
     // in-instance follower can never be dragged out of the party by a runner.
     constexpr float BOT_ASSIST_LEASH = 40.0f;
 
+    // In a dungeon or raid, the farthest a party member may stand from the bot and still anchor the assist leash.
+    // A member that released and walks back from the instance entrance is hundreds of yards from the fight: an
+    // enemy it pulls there is that member's fight, not one the bot leaves its own fight (a boss) to chase.
+    constexpr float BOT_ASSIST_INSTANCE_MEMBER_SPAN = 100.0f;
+
     // The share of the *human* anchor's threat on an
     // enemy a follower may reach before it stops swinging. `mod-playerbots` holds
     // its dps at 80% of the best tank's threat on the current target and at 50%
@@ -3278,10 +3283,14 @@ bool BotAI::IsAssistTargetInReach(Unit* target)
     if (leash <= 0.0f)
         return true;
 
+    bool const instance = me->GetMap()->Instanceable();
     for (GroupReference const& reference : group->GetMembers())
     {
         Player* const member = reference.GetSource();
         if (!member || !member->IsAlive() || member->GetMap() != me->GetMap())
+            continue;
+
+        if (instance && member != me && member->GetDistance(me) > BOT_ASSIST_INSTANCE_MEMBER_SPAN)
             continue;
 
         if (member->GetDistance(target) <= leash)
