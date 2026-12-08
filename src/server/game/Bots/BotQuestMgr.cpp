@@ -2464,6 +2464,11 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
     if (WalkOutOfHeldPull(bot, state, step))
         return;
 
+    // A fishing cast's bobber splashes while its channel runs: ahead of the cast gate below, which would wait the
+    // channel out and let the fish escape.
+    if (UseSplashedBobber(bot, state, step))
+        return;
+
     // Otherwise a cast or channel in flight must not be disturbed by this
     // controller: a spell with the Movement interrupt flag - the hearthstone the
     // travel executor starts, and the guide's quest-item use - is cancelled the moment the caster starts moving, so the walk below

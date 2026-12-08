@@ -5444,11 +5444,30 @@ namespace
         std::list<GameObject*> objects;
         bot->GetGameObjectListWithEntryInGrid(objects, 0, FISH_MAX_RANGE + 10.0f);
         for (GameObject* go : objects)
-            if (go->GetGoType() == GAMEOBJECT_TYPE_FISHINGNODE && go->GetOwnerGUID() == bot->GetGUID() && go->isSpawned()
-                && !used.contains(go->GetGUID()))
+            if (go->GetGoType() == GAMEOBJECT_TYPE_FISHINGNODE && go->GetOwnerGUID() == bot->GetGUID() && go->IsInWorld()
+                && go->getLootState() != GO_JUST_DEACTIVATED && !used.contains(go->GetGUID()))
                 return go;
         return nullptr;
     }
+}
+
+/// A `cast` step's fishing channel whose bobber has splashed: the bobber is used and the catch looted now
+/// (FishStepSpell), while the channel still runs. True when it acted.
+bool BotQuestMgr::UseSplashedBobber(Player* bot, State& state, BotGuideStep const& step)
+{
+    if (step.Action != BotGuideAction::Cast || !step.SpellId || !bot->GetCurrentSpell(CURRENT_CHANNELED_SPELL)
+        || state.FishKey != state.EvStepOpenMs)
+        return false;
+    SpellInfo const* fishing = sSpellMgr->GetSpellInfo(step.SpellId, DIFFICULTY_NONE);
+    if (!fishing || !IsFishingCast(fishing))
+        return false;
+    GameObject* bobber = FindOwnBobber(bot, state.FishUsedBobbers);
+    if (!bobber || bobber->getLootState() != GO_READY)
+        return false;
+    uint32 const questId = ResolveUseStepQuest(bot, step.QuestId ? step.QuestId : state.CurrentQuest, 0);
+    std::string failure;
+    bool castError = false;
+    return FishStepSpell(bot, state, step, questId, fishing, failure, castError);
 }
 
 /// A `cast` step whose spell is a fishing cast fishes until the step's objective is full, as a player does: stand
@@ -5502,8 +5521,16 @@ bool BotQuestMgr::FishStepSpell(Player* bot, State& state, BotGuideStep const& s
     if (bobber && bobber->getLootState() == GO_READY)
     {
         state.FishUsedBobbers.insert(bobber->GetGUID());
+        uint32 const wantedItem = objective && objective->Type == QUEST_OBJECTIVE_ITEM ? uint32(objective->ObjectID) : 0;
+        uint32 const itemsBefore = wantedItem ? bot->GetItemCount(wantedItem, true) : 0;
         std::string why;
         bool const looted = sBotLootMgr->LootGameObject(bot, bobber, &why);
+        if (looted)
+            BotEvent("Items", "loot", "looted").Bot(bot).Span(state.EvAttemptId, state.Trip.EvTripId).Str("from", "fishing")
+                .UInt("entry", bobber->GetEntry()).UInt("guid", bobber->GetGUID().GetCounter()).Str("name", bobber->GetName())
+                .UInt("quest", questId)
+                .UInt("item", wantedItem && bot->GetItemCount(wantedItem, true) > itemsBefore ? wantedItem : 0)
+                .Str("via", "loot_view").Emit();
         InteractEv("use", bot, state, bobber->GetEntry(), bobber->GetGUID(), questId, looted ? "looted" : "loot_failed")
             .UInt("gameobject", bobber->GetEntry()).Str("why", why).UInt("cast", state.FishCasts).Emit();
         DiagStep(bot, state, "used the fishing bobber: " + std::string(looted ? "looted" : "nothing looted") + (why.empty() ? "" : " (" + why + ")"));
@@ -5595,7 +5622,7 @@ bool BotQuestMgr::FishStepSpell(Player* bot, State& state, BotGuideStep const& s
             state.FishX, state.FishY, state.FishZ, state.FishAngle));
     }
 
-    if (bot->GetExactDist2d(state.FishX, state.FishY) > 2.0f)
+    if (bot->GetExactDist2d(state.FishX, state.FishY) > 3.0f)
     {
         if (bot->isMoving() && !bot->movespline->Finalized())
             return true;
@@ -5612,6 +5639,7 @@ bool BotQuestMgr::FishStepSpell(Player* bot, State& state, BotGuideStep const& s
         WalkToTarget(bot, state, state.FishX, state.FishY, state.FishZ);
         return true;
     }
+    state.FishWalks = 0;    // the walk budget is per trip to the spot
     if (bot->isMoving() || !bot->movespline->Finalized())
     {
         bot->StopMoving();
