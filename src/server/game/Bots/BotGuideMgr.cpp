@@ -2830,14 +2830,42 @@ namespace
         }();
         return spawns;
     }
+
+    /// The spawned areatriggers (`world.areatrigger`) keyed by their template's entry (areatrigger_create_properties
+    /// .AreaTriggerId of a non-custom template): the entry AreaTrigger::HandleUnitEnter credits to a
+    /// QUEST_OBJECTIVE_AREA_TRIGGER_ENTER objective. Read once from the world DB.
+    std::unordered_map<uint32, std::vector<ObjectGuid::LowType>> const& GetEnterAreaTriggerSpawns()
+    {
+        static std::unordered_map<uint32, std::vector<ObjectGuid::LowType>> const spawns = []
+        {
+            std::unordered_map<uint32, std::vector<ObjectGuid::LowType>> built;
+            if (QueryResult result = WorldDatabase.Query(
+                    "SELECT p.AreaTriggerId, a.SpawnId FROM areatrigger a"
+                    " JOIN areatrigger_create_properties p ON p.Id = a.AreaTriggerCreatePropertiesId AND p.IsCustom = a.IsCustom"
+                    " WHERE p.IsAreatriggerCustom = 0"))
+                do
+                {
+                    Field* fields = result->Fetch();
+                    built[fields[0].GetUInt32()].push_back(fields[1].GetUInt64());
+                } while (result->NextRow());
+            return built;
+        }();
+        return spawns;
+    }
 }
 
-/// A step acting at a place (use, cast, goto, objective) whose open MONSTER objective is credited by entering a spawned
+/// A step acting at a place (use, cast, goto, objective) whose open objective is credited by entering a spawned
 /// areatrigger stands inside that trigger: of the triggers in the bot's map and phase whose horizontal reach (the shape's
 /// search radius plus CREDIT_TRIGGER_SLACK_YD) covers the step's point, the nearest one's centre, on the floor nearest
 /// its height. A point with several floors (a waterfall's foot under its cliff top) otherwise resolves to the floor the
 /// navmesh walks the bot to from where it stands, which can lie far above or below the trigger's volume.
-bool BotGuideMgr::PreferCreditAreaTrigger(Player* bot, BotGuideStep const& step, float& x, float& y, float& z) const
+/// The credited objectives are a MONSTER objective the trigger's SmartAI kill-credits, and an AREA_TRIGGER_ENTER
+/// objective naming the trigger's entry (a flag objective: Amount 0, open while its stored flag is unset).
+/// A step whose own objective is not completable yet (Player::IsQuestObjectiveCompletable: an earlier sequenced
+/// objective is open) stands in the trigger of an open objective ahead of it; a kill step does so only then, since its
+/// kill credits nothing until the objective ahead of it is done.
+bool BotGuideMgr::PreferCreditAreaTrigger(Player* bot, BotGuideStep const& step, float& x, float& y, float& z,
+    AreaTriggerSpawn const** spawnOut) const
 {
     constexpr float CREDIT_TRIGGER_SLACK_YD = 10.0f;
     switch (step.Action)
@@ -2846,6 +2874,7 @@ bool BotGuideMgr::PreferCreditAreaTrigger(Player* bot, BotGuideStep const& step,
         case BotGuideAction::Cast:
         case BotGuideAction::Goto:
         case BotGuideAction::Objective:
+        case BotGuideAction::Kill:
             break;
         default:
             return false;
@@ -2853,26 +2882,46 @@ bool BotGuideMgr::PreferCreditAreaTrigger(Player* bot, BotGuideStep const& step,
     if (!step.QuestId || bot->GetQuestStatus(step.QuestId) != QUEST_STATUS_INCOMPLETE)
         return false;
     Quest const* quest = sObjectMgr->GetQuestTemplate(step.QuestId);
-    if (!quest)
+    uint16 const slot = bot->FindQuestSlot(step.QuestId);
+    if (!quest || slot >= MAX_QUEST_LOG_SIZE)
         return false;
-    auto const& index = GetCreditAreaTriggerSpawns();
-    if (index.empty())
+    auto const& creditIndex = GetCreditAreaTriggerSpawns();
+    auto const& enterIndex = GetEnterAreaTriggerSpawns();
+    if (creditIndex.empty() && enterIndex.empty())
         return false;
 
     QuestObjective const* own = step.ObjectiveIndex >= 1 ? GetGuideQuestObjective(quest, step.ObjectiveIndex) : nullptr;
+    bool const ownBlocked = own && !bot->IsQuestObjectiveCompletable(slot, quest, *own);
+    if (step.Action == BotGuideAction::Kill && !ownBlocked)
+        return false;
     AreaTriggerSpawn const* best = nullptr;
     float bestYd = std::numeric_limits<float>::max();
     for (QuestObjective const& objective : quest->GetObjectives())
     {
-        if (own && objective.ID != own->ID)
+        // Blocked: the open objectives ahead of the step's own; else the step's own (every objective without one).
+        if (ownBlocked)
+        {
+            if (objective.ID == own->ID)
+                break;
+        }
+        else if (own && objective.ID != own->ID)
             continue;
-        if (objective.Type != QUEST_OBJECTIVE_MONSTER || objective.ObjectID <= 0 || objective.StorageIndex < 0
-            || bot->GetQuestObjectiveData(objective) >= objective.Amount)
+        std::vector<ObjectGuid::LowType> const* spawnIds = nullptr;
+        if (objective.Type == QUEST_OBJECTIVE_MONSTER && objective.ObjectID > 0 && objective.StorageIndex >= 0
+            && bot->GetQuestObjectiveData(objective) < objective.Amount)
+        {
+            if (auto const found = creditIndex.find(uint32(objective.ObjectID)); found != creditIndex.end())
+                spawnIds = &found->second;
+        }
+        else if (objective.Type == QUEST_OBJECTIVE_AREA_TRIGGER_ENTER && objective.ObjectID > 0
+            && !bot->IsQuestObjectiveComplete(slot, quest, objective))
+        {
+            if (auto const found = enterIndex.find(uint32(objective.ObjectID)); found != enterIndex.end())
+                spawnIds = &found->second;
+        }
+        if (!spawnIds)
             continue;
-        auto const found = index.find(uint32(objective.ObjectID));
-        if (found == index.end())
-            continue;
-        for (ObjectGuid::LowType const spawnId : found->second)
+        for (ObjectGuid::LowType const spawnId : *spawnIds)
         {
             AreaTriggerSpawn const* spawn = sAreaTriggerDataStore->GetAreaTriggerSpawn(spawnId);
             if (!spawn || spawn->mapId != bot->GetMapId()
@@ -2894,6 +2943,8 @@ bool BotGuideMgr::PreferCreditAreaTrigger(Player* bot, BotGuideStep const& step,
     y = best->spawnPoint.GetPositionY();
     float floor = 0.0f;
     z = NearestFloorAt(bot, x, y, best->spawnPoint.GetPositionZ(), floor) ? floor : best->spawnPoint.GetPositionZ();
+    if (spawnOut)
+        *spawnOut = best;
     return true;
 }
 

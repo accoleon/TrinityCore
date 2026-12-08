@@ -632,6 +632,13 @@ private:
         // An at_spawn walk that reached the step point outside the trigger walks to its centre instead.
         bool EventAtCentre = false;
         uint32 EventInsideWaitMs = 0;   // when the at_spawn walk reached the trigger's centre still outside (0 = not yet)
+        // A kill step whose objective is sequenced behind an open areatrigger-credited objective walks into that trigger
+        // first (EnterSequenceAreaTrigger): the step it acts for, the spawn it walks to (0 = none yet), when it stood at
+        // the centre uncredited (0 = not yet), and whether it gave the trigger up for this step.
+        uint32 SequenceTriggerStep = UINT32_MAX;
+        uint64 SequenceTriggerSpawn = 0;
+        uint32 SequenceTriggerWaitMs = 0;
+        bool SequenceTriggerGaveUp = false;
         // The gameobject the current step is working on: the drop source of an
         // item objective, or the target of a GAMEOBJECT objective. Kept like
         // AttackTarget, so the hunt does not re-run a 250 yd grid search every
@@ -2098,6 +2105,12 @@ private:
     /// outside of. The bot walks onto the trigger's own spot; the core's
     /// AreaTrigger::UpdateTargetList then runs the script as for a player.
     bool EnterObjectiveAreaTrigger(Player* bot, State& state, BotGuideStep const& step);
+    /// A kill step whose own objective is not completable while an earlier sequenced objective credited by entering a
+    /// spawned areatrigger is open (BotGuideMgr::PreferCreditAreaTrigger): the bot walks into that trigger before the
+    /// step hands its creatures to the target layer, since a kill before the trigger's credit credits nothing. True
+    /// while it walks or waits there; false once the objective ahead is credited, with no such trigger, or after
+    /// SEQUENCE_TRIGGER_WAIT_MS at the centre uncredited (a phase or condition the trigger checks).
+    bool EnterSequenceAreaTrigger(Player* bot, State& state, BotGuideStep const& step);
 
     /// A `talk` leg naming no NPC (quest 58902 "Speak with
     /// Highlord Darion Mograine"): walk to the step point, open the gossip of the

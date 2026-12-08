@@ -22,6 +22,7 @@
 #include "BotAI.h"
 #include "BotAggroMap.h"
 #include "AreaTrigger.h"
+#include "AreaTriggerTemplate.h"
 #include "BotGearMgr.h"
 #include "BotHazardMgr.h"
 #include "BotGuideCondition.h"
@@ -6310,6 +6311,81 @@ bool BotQuestMgr::EnterObjectiveAreaTrigger(Player* bot, State& state, BotGuideS
     return true;
 }
 
+bool BotQuestMgr::EnterSequenceAreaTrigger(Player* bot, State& state, BotGuideStep const& step)
+{
+    constexpr uint32 SEQUENCE_TRIGGER_WAIT_MS = 10 * IN_MILLISECONDS;
+    if (!bot || step.Action != BotGuideAction::Kill || !step.QuestId || step.ObjectiveIndex < 1 || !step.HasCoordinate())
+        return false;
+    if (state.SequenceTriggerStep != state.Step)
+    {
+        state.SequenceTriggerStep = state.Step;
+        state.SequenceTriggerSpawn = 0;
+        state.SequenceTriggerWaitMs = 0;
+        state.SequenceTriggerGaveUp = false;
+    }
+
+    float x = 0.0f, y = 0.0f, z = 0.0f;
+    AreaTriggerSpawn const* spawn = nullptr;
+    if (!sBotGuideMgr->PreferCreditAreaTrigger(bot, step, x, y, z, &spawn) || !spawn)
+    {
+        // The walk ran and the objective ahead is done: the step's own objective is completable now.
+        if (state.SequenceTriggerSpawn)
+        {
+            Quest const* quest = sObjectMgr->GetQuestTemplate(step.QuestId);
+            QuestObjective const* own = quest ? GetGuideQuestObjective(quest, step.ObjectiveIndex) : nullptr;
+            bool const credited = own && bot->IsQuestObjectiveCompletable(step.QuestId, own->ID);
+            GuideEv("interact", "use", bot, state).Str("kind", "sequence_areatrigger").Str("result", credited ? "credited" : "left")
+                .UInt("quest", step.QuestId).UInt("areatrigger", state.SequenceTriggerSpawn).Emit();
+            state.SequenceTriggerSpawn = 0;
+        }
+        return false;
+    }
+    if (state.SequenceTriggerGaveUp)
+        return false;
+
+    AreaTrigger* at = bot->GetMap()->GetAreaTriggerBySpawnId(spawn->spawnId);
+    bool const inside = at && at->GetInsideUnits().count(bot->GetGUID());
+    if (state.SequenceTriggerSpawn != spawn->spawnId)
+    {
+        state.SequenceTriggerSpawn = spawn->spawnId;
+        state.SequenceTriggerWaitMs = 0;
+        GuideEv("interact", "use", bot, state).Str("kind", "sequence_areatrigger").Str("result", "walking_to_trigger")
+            .UInt("quest", step.QuestId).UInt("objective_index", uint32(step.ObjectiveIndex)).UInt("areatrigger", spawn->spawnId)
+            .UInt("entry", at ? at->GetEntry() : 0).UInt("loaded", at ? 1 : 0).UInt("inside", inside ? 1 : 0)
+            .Real("yd", bot->GetDistance(x, y, z)).Real("x", x).Real("y", y).Real("z", z).Emit();
+    }
+
+    // Inside (or at the centre of a loaded trigger) and still uncredited: the trigger's own update credits on entry, so
+    // the bot holds a little, then the step's own path runs.
+    if (inside || (at && bot->GetDistance(x, y, z) <= BOT_ARRIVE_RANGE))
+    {
+        uint32 const now = getMSTime();
+        if (!state.SequenceTriggerWaitMs)
+            state.SequenceTriggerWaitMs = now;
+        else if (getMSTimeDiff(state.SequenceTriggerWaitMs, now) >= SEQUENCE_TRIGGER_WAIT_MS)
+        {
+            state.SequenceTriggerGaveUp = true;
+            DiagStep(bot, state, "areatrigger spawn " + std::to_string(spawn->spawnId) + " ahead of the kill objective: "
+                + (inside ? "inside" : "at the centre") + " for " + std::to_string(SEQUENCE_TRIGGER_WAIT_MS)
+                + " ms and not credited (phase or condition)");
+            GuideEv("interact", "use", bot, state).Str("kind", "sequence_areatrigger").Str("result", "not_credited")
+                .UInt("quest", step.QuestId).UInt("areatrigger", spawn->spawnId).UInt("inside", inside ? 1 : 0).Emit();
+            return false;
+        }
+        if (bot->isMoving())
+            bot->StopMoving();
+        DiagStep(bot, state, "at areatrigger spawn " + std::to_string(spawn->spawnId)
+            + ", waiting for the credit of the objective ahead of the kill");
+        return true;
+    }
+
+    DiagStep(bot, state, "walking into areatrigger spawn " + std::to_string(spawn->spawnId)
+        + " first: the kill objective is sequenced behind its open objective",
+        Trinity::StringFormat("{:.1f} yd away", bot->GetDistance(x, y, z)));
+    WalkToTarget(bot, state, x, y, z);
+    return true;
+}
+
 bool BotQuestMgr::CreditEmoteDeliveredObjective(Player* bot, State& state, BotGuideStep const& step)
 {
     if (!bot || !step.QuestId || state.ObjectiveCreditStalled || !step.HasCoordinate())
@@ -6820,6 +6896,11 @@ void BotQuestMgr::DoKill(Player* bot, State& state, BotGuideStep const& step)
             Advance(bot, state);
             return;
         }
+
+        // The row's own objective is sequenced behind an open objective credited by entering a spawned areatrigger:
+        // the bot enters it before it fights, since a kill before that credit credits nothing.
+        if (step.QuestId == questId && EnterSequenceAreaTrigger(bot, state, step))
+            return;
 
         // An extra action button the bot holds (an OVERRIDE_SPELLS aura's spell) whose spell chain credits an open kill
         // objective of the row's quest is pressed instead of fighting the creature.

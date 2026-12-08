@@ -29,6 +29,7 @@
 #include <vector>
 
 class Player;
+struct AreaTriggerSpawn;
 
 /// Server-meaningful subset of the Zygor guide step vocabulary. Steps the game
 /// server cannot model (client UI, scenes, ...) map to `Other` and are skipped
@@ -679,9 +680,12 @@ public:
     /// An `objective` step takes the floor of \a floors that lies inside a scripted or quest-bound
     /// AreaTrigger.db2 trigger on the bot's map at the step's (x, y), when those floors are one level; false otherwise.
     bool PreferAreaTriggerFloor(Player* bot, BotGuideStep const& step, float x, float y, std::vector<float> const& floors, float& z) const;
-    /// A step acting at a place whose open MONSTER objective is credited by entering a spawned areatrigger: the nearest
-    /// such trigger covering the step's point, its centre on the floor nearest its height; false when none covers it.
-    bool PreferCreditAreaTrigger(Player* bot, BotGuideStep const& step, float& x, float& y, float& z) const;
+    /// A step acting at a place whose open objective is credited by entering a spawned areatrigger (a MONSTER objective
+    /// the trigger's SmartAI kill-credits, or an AREA_TRIGGER_ENTER objective naming the trigger's entry), or a kill step
+    /// whose own objective is sequenced behind such an open objective: the nearest such trigger covering the step's
+    /// point, its centre on the floor nearest its height; false when none covers it. `spawnOut` receives the spawn.
+    bool PreferCreditAreaTrigger(Player* bot, BotGuideStep const& step, float& x, float& y, float& z,
+        AreaTriggerSpawn const** spawnOut = nullptr) const;
     /// A step naming creatures (talk, accept, turnin, kill) whose point has several floors: the floor nearest the
     /// height of the step's creature spawned near the point, else of a creature spawned at the point; the spawn's own
     /// position when it is the step's creature within interact reach of the point. False when no such spawn names a floor.
