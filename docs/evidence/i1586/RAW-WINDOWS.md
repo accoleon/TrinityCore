@@ -33,3 +33,27 @@ Shots and maps:
 - *.wth.log: the run-test request/reply logs.
 - terrain.py, run_terrain.py, height.py, patches.py, fit.py, render.py, render_new.py, casc.py, rawdb2.py: the throwaway
   readers (CascLib from dep/CascLib built as a shared library; WDC5 raw columns through dev-tools/wowdb2's reader).
+
+## Attached, owner-only wind visual (binary 22e617f129)
+Archive: stacks/evidence-archive-2026-12-08/docs/evidence/i1586/
+
+Log (slice-i1586, instance 1):
+- ee92730efc6bab6a1cbee300e612e663  Server-final-boot-run2.log - the whole final boot (banner rev. 22e617f12976, one window);
+  acceptance.check reads it as Server.log --since-boot: the running wind (cycle 13), the party winds (cycles 15-18), the kept
+  shelters, the dropped path points and the party's Squall kill (1761986).
+
+Client recordings (1280x720, 60 fps, game audio; music off from the solo-still recording on):
+- b8e6f29c729033f61e1e2f1c13ba94d1  20261208-003825-wind-follow-run.mp4 - recording 1 (wind-follow-run.test): Rayna autoruns about
+  38 yd from (4450,-5560) during wind 13 (t 17-27); streaks and wind sound stay up through the run and end at the wind's end.
+- 77e79df59a1593b89a0303689034cc68  20261208-003326-wind-follow-run.mp4 - the same run with the camera close in (wind 7, t 55-65).
+- e036d3c1443969f76ff979ec73eff2c2  20261208-003737-wind-solo-still.mp4 - solo baseline (wind-solo-still.test): Rayna alone at
+  (4450,-5560), wind 12 at t 37-47.
+- 6fd948600203612cdfbca41f065bca6e  20261208-004237-wind-party-still.mp4 - recording 2 (wind-party-still.test): Rayna and four bots
+  within 5 yd at (4450,-5560), same camera as the solo baseline; winds 17 (t 8-18) and 18 (t 58-68).
+- f72327abe78b147249996a6ae06b3a64  20261208-004056-wind-party-still.mp4 - the same party, camera not pulled back (winds 15, 16).
+- density.sh / density2.sh (112f30c19d98f47b52f6ac6e5fca3205, 8f1f9bef7e5fc49a3c916529a4498662): per-second mean frame-to-frame
+  luma difference in a crop (snow 220x140+340+310, sky 300x100+140+30) and per-second audio RMS (ffmpeg astats).
+
+Shots: *run-wind-stopped/run-calm.png, *solo-still-*.png, *party-still-*.png. *.wth.log: the run-test request/reply logs;
+squall-kill-party-run-test.out (9fb938ea53f7c1f07b0737980bb6cc51): the Squall run's run-test output; its final wait-log (from now)
+started after the death at 1761986 and timed out, which squall-kill-party.test now asserts over the boot instead.

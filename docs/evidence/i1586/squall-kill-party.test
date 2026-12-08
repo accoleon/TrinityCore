@@ -1,0 +1,22 @@
+# The Squall's death ends the winds: Rayna (GM, god mode) leads the four bots to The Winter Squall, targets it and starts
+# the fight; the party assists. Its death ends the cycle and removes any wind visual areatrigger still up. The party kills
+# it within seconds of /startattack, so the death is asserted over the boot (a wait-log from now starts after it).
+type .gm fly off
+console revive Rayna
+type .cheat god on
+type .go xyz 4516.5 -5300.5 73.2 2825 0
+sleep 2
+type .summon Qatank
+sleep 1
+type .summon Qaheal
+sleep 1
+type .summon Qamagea
+sleep 1
+type .summon Qamageb
+sleep 3
+type /tar The Winter Squall
+sleep 1
+expect 'eval return {e=UnitExists("target") and UnitCanAttack("player","target")}' 'results[0].e' == true
+type /startattack
+sleep 30
+assert-log 'Harsh Winds ended for good \(The Winter Squall died' >= 1
