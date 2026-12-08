@@ -469,7 +469,7 @@ class spell_azure_span_slime_lunge : public SpellScript
 enum OneBadApple
 {
     GO_ROTTING_ROOT                     = 376952,
-    SPELL_PULLING_ROOT_SNAP             = 373365, // client data: knockback from the root, KILL_CREDIT2 190052, removes 373402
+    SPELL_PULLING_ROOT_SNAP             = 373365, // client data: knockback from a nearby entry, KILL_CREDIT2 190052, removes 373402
     SPELL_PULLING_ROOT_TETHER           = 373402, // client data: force-cast by the pull's effect 3, a dummy aura and the tether
 };
 
@@ -479,21 +479,36 @@ constexpr float RootPullDistance = 8.0f;
 
 // 373356 - Pulling Root (Rotting Root 376952, a player-cast goober spell)
 // The user holds the vine (a 50% slow, a periodic dummy every 200 ms, no duration) and pulls it by walking away: the first
-// tick at RootPullDistance or more from where the pull started casts 373365, which knocks the user back from the root,
-// credits the Vine pulled objective (190052) and ends the tether, and the pull ends with it. A user carried beyond the
-// spell's own 30 yd radius (a teleport, a fall) drops the vine without a credit.
+// tick at RootPullDistance or more from where the pull started snaps the vine out. The snap is 373365's effects: the user
+// is knocked back from the root, credited with Vine pulled (190052) and loses the tether. 373365 itself cannot be cast:
+// its knockback's destination is a nearby entry searched within its self-only range, which finds nothing and fails the
+// whole spell. A user carried beyond the spell's own 30 yd radius (a teleport, a fall) drops the vine without a credit.
 class spell_azure_span_pulling_root : public AuraScript
 {
     static constexpr float DropDistance = 30.0f;
+    static constexpr float RootSearchRange = 40.0f;
 
     bool Validate(SpellInfo const* /*spellInfo*/) override
     {
-        return ValidateSpellInfo({ SPELL_PULLING_ROOT_SNAP, SPELL_PULLING_ROOT_TETHER });
+        return ValidateSpellInfo({ SPELL_PULLING_ROOT_SNAP, SPELL_PULLING_ROOT_TETHER })
+            && ValidateSpellEffect({ { SPELL_PULLING_ROOT_SNAP, EFFECT_1 } });
     }
 
     void HandleApply(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
     {
         _pullStart = GetTarget()->GetPosition();
+    }
+
+    void Snap(Player* player) const
+    {
+        SpellInfo const* snap = sSpellMgr->AssertSpellInfo(SPELL_PULLING_ROOT_SNAP, DIFFICULTY_NONE);
+        SpellEffectInfo const& knockback = snap->GetEffect(EFFECT_0);
+        Position origin = _pullStart;
+        if (GameObject const* root = player->FindNearestGameObject(GO_ROTTING_ROOT, RootSearchRange))
+            origin = root->GetPosition();
+        player->KnockbackFrom(origin, float(knockback.MiscValue) * 0.1f, float(knockback.CalcValue(player)) * 0.1f, M_PI, nullptr, snap->Id);
+
+        player->KilledMonsterCredit(uint32(snap->GetEffect(EFFECT_1).MiscValue));
     }
 
     void HandlePeriodic(AuraEffect const* /*aurEff*/)
@@ -503,9 +518,10 @@ class spell_azure_span_pulling_root : public AuraScript
         if (dist < RootPullDistance)
             return;
 
-        if (dist <= DropDistance && std::abs(target->GetPositionZ() - _pullStart.GetPositionZ()) <= DropDistance)
+        Player* player = target->ToPlayer();
+        if (player && dist <= DropDistance && std::abs(target->GetPositionZ() - _pullStart.GetPositionZ()) <= DropDistance)
         {
-            target->CastSpell(target, SPELL_PULLING_ROOT_SNAP, CastSpellExtraArgs(TRIGGERED_FULL_MASK).SetTriggeringAura(GetEffect(EFFECT_1)));
+            Snap(player);
             TC_LOG_INFO("scripts.azure_span", "Rotting Root: {} pulled the vine out {:.1f} yd from the pull start", target->GetName(), dist);
         }
         else
@@ -522,25 +538,6 @@ class spell_azure_span_pulling_root : public AuraScript
     }
 
     Position _pullStart;
-};
-
-// 373365 - Pulling Root (the vine coming out)
-// The knockback's destination is the nearby Rotting Root: the snapping vine throws its puller away from the root. The
-// destination's range is the caster's own, so the search finds nothing and the core falls back to the caster's position.
-class spell_azure_span_pulling_root_snap : public SpellScript
-{
-    static constexpr float RootSearchRange = 40.0f;
-
-    void SelectRoot(WorldObject*& target)
-    {
-        if (GameObject* root = GetCaster()->FindNearestGameObject(GO_ROTTING_ROOT, RootSearchRange))
-            target = root;
-    }
-
-    void Register() override
-    {
-        OnObjectTargetSelect += SpellObjectTargetSelectFn(spell_azure_span_pulling_root_snap::SelectRoot, EFFECT_0, TARGET_DEST_NEARBY_ENTRY_OR_DB);
-    }
 };
 
 // 65594 - Making a Mountain Out of a Gnoll Hill
@@ -598,7 +595,6 @@ void AddSC_zone_the_azure_span()
     RegisterCreatureAI(npc_azure_span_tome_of_spellflinging);
     RegisterSpellScript(spell_azure_span_slime_lunge);
     RegisterSpellScript(spell_azure_span_pulling_root);
-    RegisterSpellScript(spell_azure_span_pulling_root_snap);
     new quest_azure_span_making_a_mountain();
     RegisterCreatureAI(npc_azure_span_riding_slime);
 }
