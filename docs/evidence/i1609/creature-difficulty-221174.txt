@@ -1,0 +1,4 @@
+# CreatureDifficulty.db2 (WOWSTATIC_12_1_5_70077) row decode: ID CreatureID [LevelDeltaMin LevelDeltaMax FactionID(int16) ContentTuningID] Flags[0..8]
+221174 192958 [0, 0, -65522, 2351] ['0x266', '0x0', '0x2000', '0x0', '0x1000000', '0x0', '0x0', '0x0', '0x0']
+# Flags[0]=0x266: NO_XP|NO_LOOT|IMMUNE_PC|IMMUNE_NPC|UNINTERACTIBLE; Flags[2]=0x2000: STATIC_FLAG_3_NO_NAME_PLATE; Flags[4]=0x1000000: STATIC_FLAG_5_CLIENT_LOCAL_CREATURE
+# creature_template_model 192958: idx1 display 11686 probability 1 (invisible trigger model, HasInvisibleModel true)
