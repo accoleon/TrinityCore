@@ -7825,6 +7825,14 @@ SpellCastResult Spell::CheckItems(int32* param1 /*= nullptr*/, int32* param2 /*=
     {
         switch (spellEffectInfo.Effect)
         {
+            case SPELL_EFFECT_CRAFT_ITEM:
+            {
+                SpellCraftingResult craft;
+                SpellCastResult craftResult = EvaluateCraft(spellEffectInfo.MiscValue, &craft, param1);
+                if (craftResult != SPELL_CAST_OK)
+                    return craftResult;
+                break;
+            }
             case SPELL_EFFECT_CREATE_ITEM:
             case SPELL_EFFECT_CREATE_LOOT:
             {

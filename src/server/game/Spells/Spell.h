@@ -226,6 +226,27 @@ struct SpellLogEffectFeedPetParams
     int32 ItemID        = 0;
 };
 
+struct SpellCraftingReagent
+{
+    int32 Slot = 0;
+    int32 Quantity = 0;
+    int32 ItemID = 0;
+    int32 CurrencyID = 0;
+};
+
+struct SpellCraftingResult
+{
+    int32 SkillValue = 0;
+    int32 SkillFromReagents = 0;
+    int32 Difficulty = 0;
+    float QualityProgress = 0.0f;
+    int32 CraftingQualityID = 0;
+    int32 QualityTier = 0;
+    std::vector<int32> ItemBonusTreeIDs;
+    std::vector<std::pair<int32 /*itemId*/, int32 /*count*/>> Items;
+    std::vector<std::pair<int32 /*currencyId*/, int32 /*count*/>> Currencies;
+};
+
 struct SpellLogEffect
 {
     int32 Effect = 0;
@@ -452,6 +473,7 @@ class TC_GAME_API Spell
         void EffectApplyMountEquipment();
         void EffectSkipCampaign();
         void EffectSendChatMessage();
+        void EffectCraftItem();
         void EffectGrantBattlePetExperience();
         void EffectLearnTransmogIllusion();
         void EffectSetChromieTime();
@@ -613,6 +635,9 @@ class TC_GAME_API Spell
         ObjectGuid m_originalCastId;
         bool m_fromClient;
         ObjectGuid m_craftingNpcGuid;               // CraftingNPC of the client cast request
+        std::vector<SpellCraftingReagent> m_craftingReagents; // CraftingReagents of the client cast request (modified crafting reagent slots)
+        // Resolves the provided reagents of a SPELL_EFFECT_CRAFT_ITEM against the spell's ModifiedCraftingSpellSlot rows
+        SpellCastResult EvaluateCraft(uint32 craftingDataId, SpellCraftingResult* result, int32* param1 = nullptr) const;
         uint32 m_castFlagsEx;
         union
         {

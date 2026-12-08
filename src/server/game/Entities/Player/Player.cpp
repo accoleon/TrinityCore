@@ -14411,7 +14411,7 @@ void Player::SendItemPassives()
     SendDirectMessage(sendItemPassives.Write());
 }
 
-void Player::SendNewItem(Item* item, uint32 quantity, bool pushed, bool created, bool broadcast /*= false*/, uint32 dungeonEncounterId /*= 0*/, WorldPackets::Item::ItemPushResult::DisplayType chatNotifyType /*= WorldPackets::Item::ItemPushResult::DISPLAY_TYPE_NORMAL*/)
+void Player::SendNewItem(Item* item, uint32 quantity, bool pushed, bool created, bool broadcast /*= false*/, uint32 dungeonEncounterId /*= 0*/, WorldPackets::Item::ItemPushResult::DisplayType chatNotifyType /*= WorldPackets::Item::ItemPushResult::DISPLAY_TYPE_NORMAL*/, WorldPackets::Crafting::CraftingData const* craftingData /*= nullptr*/)
 {
     if (!item)  // prevent crash
         return;
@@ -14442,6 +14442,9 @@ void Player::SendNewItem(Item* item, uint32 quantity, bool pushed, bool created,
     packet.ChatNotifyType = chatNotifyType;
     packet.Created = created;
     //packet.IsBonusRoll;
+
+    if (craftingData)
+        packet.CraftingData = *craftingData;
 
     if (dungeonEncounterId)
     {
@@ -33755,6 +33758,9 @@ void Player::ExecutePendingSpellCastRequest()
 
     spell->m_fromClient = true;
     spell->m_craftingNpcGuid = _pendingSpellCastRequest->CastRequest.CraftingNPC;
+    for (WorldPackets::Spells::SpellCraftingReagent const& reagent : _pendingSpellCastRequest->CastRequest.CraftingReagents)
+        spell->m_craftingReagents.push_back({ .Slot = reagent.Slot, .Quantity = reagent.Quantity,
+            .ItemID = reagent.Reagent.ItemID.value_or(0), .CurrencyID = reagent.Reagent.CurrencyID.value_or(0) });
     std::ranges::copy(_pendingSpellCastRequest->CastRequest.Misc, std::ranges::begin(spell->m_misc.Raw.Data));
     if (!_pendingSpellCastRequest->CastRequest.Weight.empty())
         spell->m_customArg = std::move(_pendingSpellCastRequest->CastRequest.Weight);

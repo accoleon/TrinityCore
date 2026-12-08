@@ -118,7 +118,11 @@ DB2Storage<ContentTuningXExpectedEntry>         sContentTuningXExpectedStore("Co
 DB2Storage<ContentTuningXLabelEntry>            sContentTuningXLabelStore("ContentTuningXLabel.db2", &ContentTuningXLabelLoadInfo::Instance);
 DB2Storage<ConversationLineEntry>               sConversationLineStore("ConversationLine.db2", &ConversationLineLoadInfo::Instance);
 DB2Storage<CorruptionEffectsEntry>              sCorruptionEffectsStore("CorruptionEffects.db2", &CorruptionEffectsLoadInfo::Instance);
+DB2Storage<CraftingDataEntry>                   sCraftingDataStore("CraftingData.db2", &CraftingDataLoadInfo::Instance);
+DB2Storage<CraftingDifficultyEntry>             sCraftingDifficultyStore("CraftingDifficulty.db2", &CraftingDifficultyLoadInfo::Instance);
+DB2Storage<CraftingDifficultyQualityEntry>      sCraftingDifficultyQualityStore("CraftingDifficultyQuality.db2", &CraftingDifficultyQualityLoadInfo::Instance);
 DB2Storage<CraftingQualityEntry>                sCraftingQualityStore("CraftingQuality.db2", &CraftingQualityLoadInfo::Instance);
+DB2Storage<CraftingReagentQualityEntry>         sCraftingReagentQualityStore("CraftingReagentQuality.db2", &CraftingReagentQualityLoadInfo::Instance);
 DB2Storage<CreatureDisplayInfoEntry>            sCreatureDisplayInfoStore("CreatureDisplayInfo.db2", &CreatureDisplayInfoLoadInfo::Instance);
 DB2Storage<CreatureDisplayInfoExtraEntry>       sCreatureDisplayInfoExtraStore("CreatureDisplayInfoExtra.db2", &CreatureDisplayInfoExtraLoadInfo::Instance);
 DB2Storage<CreatureFamilyEntry>                 sCreatureFamilyStore("CreatureFamily.db2", &CreatureFamilyLoadInfo::Instance);
@@ -243,12 +247,18 @@ DB2Storage<LiquidTypeEntry>                     sLiquidTypeStore("LiquidType.db2
 DB2Storage<LocationEntry>                       sLocationStore("Location.db2", &LocationLoadInfo::Instance);
 DB2Storage<LockEntry>                           sLockStore("Lock.db2", &LockLoadInfo::Instance);
 DB2Storage<MailTemplateEntry>                   sMailTemplateStore("MailTemplate.db2", &MailTemplateLoadInfo::Instance);
+DB2Storage<MCRCurrencyEntry>                    sMCRCurrencyStore("MCRCurrency.db2", &MCRCurrencyLoadInfo::Instance);
+DB2Storage<MCRSlotXMCRCategoryEntry>            sMCRSlotXMCRCategoryStore("MCRSlotXMCRCategory.db2", &MCRSlotXMCRCategoryLoadInfo::Instance);
 DB2Storage<MapEntry>                            sMapStore("Map.db2", &MapLoadInfo::Instance);
 DB2Storage<MapChallengeModeEntry>               sMapChallengeModeStore("MapChallengeMode.db2", &MapChallengeModeLoadInfo::Instance);
 DB2Storage<MapDifficultyEntry>                  sMapDifficultyStore("MapDifficulty.db2", &MapDifficultyLoadInfo::Instance);
 DB2Storage<MapDifficultyXConditionEntry>        sMapDifficultyXConditionStore("MapDifficultyXCondition.db2", &MapDifficultyXConditionLoadInfo::Instance);
 DB2Storage<MawPowerEntry>                       sMawPowerStore("MawPower.db2", &MawPowerLoadInfo::Instance);
+DB2Storage<ModifiedCraftingCategoryEntry>       sModifiedCraftingCategoryStore("ModifiedCraftingCategory.db2", &ModifiedCraftingCategoryLoadInfo::Instance);
 DB2Storage<ModifiedCraftingItemEntry>           sModifiedCraftingItemStore("ModifiedCraftingItem.db2", &ModifiedCraftingItemLoadInfo::Instance);
+DB2Storage<ModifiedCraftingReagentItemEntry>    sModifiedCraftingReagentItemStore("ModifiedCraftingReagentItem.db2", &ModifiedCraftingReagentItemLoadInfo::Instance);
+DB2Storage<ModifiedCraftingReagentSlotEntry>    sModifiedCraftingReagentSlotStore("ModifiedCraftingReagentSlot.db2", &ModifiedCraftingReagentSlotLoadInfo::Instance);
+DB2Storage<ModifiedCraftingSpellSlotEntry>      sModifiedCraftingSpellSlotStore("ModifiedCraftingSpellSlot.db2", &ModifiedCraftingSpellSlotLoadInfo::Instance);
 DB2Storage<ModifierTreeEntry>                   sModifierTreeStore("ModifierTree.db2", &ModifierTreeLoadInfo::Instance);
 DB2Storage<MountCapabilityEntry>                sMountCapabilityStore("MountCapability.db2", &MountCapabilityLoadInfo::Instance);
 DB2Storage<MountEntry>                          sMountStore("Mount.db2", &MountLoadInfo::Instance);
@@ -503,6 +513,10 @@ namespace
     std::array<std::map<HotfixBlobKey, std::vector<DB2Manager::HotfixOptionalData>>, TOTAL_LOCALES> _hotfixOptionalData;
 
     AreaGroupMemberContainer _areaGroupMembers;
+    std::unordered_map<uint32 /*spellId*/, std::vector<ModifiedCraftingSpellSlotEntry const*>> _modifiedCraftingSpellSlots;
+    std::unordered_map<uint32 /*modifiedCraftingReagentSlotId*/, std::vector<uint32 /*modifiedCraftingCategoryId*/>> _modifiedCraftingCategoriesBySlot;
+    std::unordered_map<uint32 /*modifiedCraftingCategoryId*/, std::vector<CraftingReagentQualityEntry const*>> _craftingReagentQualities;
+    std::unordered_map<uint32 /*craftingDifficultyId*/, std::vector<CraftingDifficultyQualityEntry const*>> _craftingDifficultyQualities;
     ArtifactPowersContainer _artifactPowers;
     ArtifactPowerLinksContainer _artifactPowerLinks;
     ArtifactPowerRanksContainer _artifactPowerRanks;
@@ -787,7 +801,11 @@ uint32 DB2Manager::LoadStores(std::string const& dataPath, LocaleConstant defaul
     LOAD_DB2(sContentTuningXLabelStore);
     LOAD_DB2(sConversationLineStore);
     LOAD_DB2(sCorruptionEffectsStore);
+    LOAD_DB2(sCraftingDataStore);
+    LOAD_DB2(sCraftingDifficultyStore);
+    LOAD_DB2(sCraftingDifficultyQualityStore);
     LOAD_DB2(sCraftingQualityStore);
+    LOAD_DB2(sCraftingReagentQualityStore);
     LOAD_DB2(sCreatureDisplayInfoStore);
     LOAD_DB2(sCreatureDisplayInfoExtraStore);
     LOAD_DB2(sCreatureFamilyStore);
@@ -912,12 +930,18 @@ uint32 DB2Manager::LoadStores(std::string const& dataPath, LocaleConstant defaul
     LOAD_DB2(sLocationStore);
     LOAD_DB2(sLockStore);
     LOAD_DB2(sMailTemplateStore);
+    LOAD_DB2(sMCRCurrencyStore);
+    LOAD_DB2(sMCRSlotXMCRCategoryStore);
     LOAD_DB2(sMapStore);
     LOAD_DB2(sMapChallengeModeStore);
     LOAD_DB2(sMapDifficultyStore);
     LOAD_DB2(sMapDifficultyXConditionStore);
     LOAD_DB2(sMawPowerStore);
+    LOAD_DB2(sModifiedCraftingCategoryStore);
     LOAD_DB2(sModifiedCraftingItemStore);
+    LOAD_DB2(sModifiedCraftingReagentItemStore);
+    LOAD_DB2(sModifiedCraftingReagentSlotStore);
+    LOAD_DB2(sModifiedCraftingSpellSlotStore);
     LOAD_DB2(sModifierTreeStore);
     LOAD_DB2(sMountCapabilityStore);
     LOAD_DB2(sMountStore);
@@ -1127,6 +1151,28 @@ void DB2Manager::IndexLoadedStores()
 
     for (AreaGroupMemberEntry const* areaGroupMember : sAreaGroupMemberStore)
         _areaGroupMembers[areaGroupMember->AreaGroupID].push_back(areaGroupMember->AreaID);
+
+    for (ModifiedCraftingSpellSlotEntry const* spellSlot : sModifiedCraftingSpellSlotStore)
+        _modifiedCraftingSpellSlots[spellSlot->SpellID].push_back(spellSlot);
+
+    for (auto& [_, spellSlots] : _modifiedCraftingSpellSlots)
+        std::ranges::sort(spellSlots, {}, &ModifiedCraftingSpellSlotEntry::Slot);
+
+    {
+        std::vector<MCRSlotXMCRCategoryEntry const*> slotCategories(sMCRSlotXMCRCategoryStore.begin(), sMCRSlotXMCRCategoryStore.end());
+        std::ranges::sort(slotCategories, {}, &MCRSlotXMCRCategoryEntry::Order);
+        for (MCRSlotXMCRCategoryEntry const* slotCategory : slotCategories)
+            _modifiedCraftingCategoriesBySlot[slotCategory->ModifiedCraftingReagentSlotID].push_back(slotCategory->ModifiedCraftingCategoryID);
+    }
+
+    for (CraftingReagentQualityEntry const* reagentQuality : sCraftingReagentQualityStore)
+        _craftingReagentQualities[reagentQuality->ModifiedCraftingCategoryID].push_back(reagentQuality);
+
+    for (CraftingDifficultyQualityEntry const* difficultyQuality : sCraftingDifficultyQualityStore)
+        _craftingDifficultyQualities[difficultyQuality->CraftingDifficultyID].push_back(difficultyQuality);
+
+    for (auto& [_, difficultyQualities] : _craftingDifficultyQualities)
+        std::ranges::sort(difficultyQualities, {}, &CraftingDifficultyQualityEntry::QualityPercentage);
 
     for (AreaTableEntry const* areaTable : sAreaTableStore)
     {
@@ -2031,6 +2077,26 @@ void DB2Manager::InsertNewHotfix(uint32 tableHash, uint32 recordId)
     HotfixPush& push = _hotfixData[hotfixRecord.ID.PushID];
     push.Records.push_back(hotfixRecord);
     push.AvailableLocalesMask |= hotfixRecord.AvailableLocalesMask;
+}
+
+std::vector<ModifiedCraftingSpellSlotEntry const*> const* DB2Manager::GetModifiedCraftingSpellSlots(uint32 spellId) const
+{
+    return Trinity::Containers::MapGetValuePtr(_modifiedCraftingSpellSlots, spellId);
+}
+
+std::vector<uint32> const* DB2Manager::GetModifiedCraftingCategoriesForReagentSlot(uint32 modifiedCraftingReagentSlotId) const
+{
+    return Trinity::Containers::MapGetValuePtr(_modifiedCraftingCategoriesBySlot, modifiedCraftingReagentSlotId);
+}
+
+std::vector<CraftingReagentQualityEntry const*> const* DB2Manager::GetCraftingReagentQualities(uint32 modifiedCraftingCategoryId) const
+{
+    return Trinity::Containers::MapGetValuePtr(_craftingReagentQualities, modifiedCraftingCategoryId);
+}
+
+std::vector<CraftingDifficultyQualityEntry const*> const* DB2Manager::GetCraftingDifficultyQualities(uint32 craftingDifficultyId) const
+{
+    return Trinity::Containers::MapGetValuePtr(_craftingDifficultyQualities, craftingDifficultyId);
 }
 
 std::vector<uint32> DB2Manager::GetAreasForGroup(uint32 areaGroupId) const

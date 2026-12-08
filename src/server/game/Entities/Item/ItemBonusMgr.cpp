@@ -519,8 +519,12 @@ std::vector<int32> GetBonusListsForItem(uint32 itemId, ItemBonusGenerationParams
 
     uint32 itemLevelSelectorId = 0;
 
+    int32 sequenceLevel = params.CraftingQualityTier.value_or(0);
     for (auto [_, itemBonusTreeId] : Trinity::Containers::MapEqualRange(_itemToBonusTree, itemId))
-        ApplyBonusTreeHelper(itemTemplate, itemBonusTreeId, params, 0, &itemLevelSelectorId, &bonusListIDs);
+        ApplyBonusTreeHelper(itemTemplate, itemBonusTreeId, params, sequenceLevel, &itemLevelSelectorId, &bonusListIDs);
+
+    for (int32 itemBonusTreeId : params.CraftingItemBonusTreeIDs)
+        ApplyBonusTreeHelper(itemTemplate, itemBonusTreeId, params, sequenceLevel, &itemLevelSelectorId, &bonusListIDs);
 
     if (ItemLevelSelectorEntry const* selector = sItemLevelSelectorStore.LookupEntry(itemLevelSelectorId))
     {

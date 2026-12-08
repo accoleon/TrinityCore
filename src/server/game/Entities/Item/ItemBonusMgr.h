@@ -51,6 +51,8 @@ struct ItemBonusGenerationParams
     ItemContext Context;
     Optional<int32> MythicPlusKeystoneLevel;
     Optional<int32> PvpTier;
+    Optional<int32> CraftingQualityTier;                // the SequenceValue picked from an ItemBonusListGroup node (crafted item rank)
+    std::vector<int32> CraftingItemBonusTreeIDs;        // CraftingData, reagent item and reagent currency trees applied with the item's own
 };
 
 TC_GAME_API std::vector<int32> GetBonusListsForItem(uint32 itemId, ItemBonusGenerationParams const& params);

@@ -380,7 +380,7 @@ NonDefaultConstructible<SpellEffectHandlerFn> SpellEffectHandlers[TOTAL_SPELL_EF
     &Spell::EffectNULL,                                     //285 SPELL_EFFECT_MODIFY_KEYSTONE_2
     &Spell::EffectGrantBattlePetExperience,                 //286 SPELL_EFFECT_GRANT_BATTLEPET_EXPERIENCE
     &Spell::EffectNULL,                                     //287 SPELL_EFFECT_SET_GARRISON_FOLLOWER_LEVEL
-    &Spell::EffectNULL,                                     //288 SPELL_EFFECT_CRAFT_ITEM
+    &Spell::EffectCraftItem,                                //288 SPELL_EFFECT_CRAFT_ITEM
     &Spell::EffectModifyAuraStacks,                         //289 SPELL_EFFECT_MODIFY_AURA_STACKS
     &Spell::EffectModifyCooldown,                           //290 SPELL_EFFECT_MODIFY_COOLDOWN
     &Spell::EffectModifyCooldowns,                          //291 SPELL_EFFECT_MODIFY_COOLDOWNS
@@ -6606,4 +6606,294 @@ void Spell::EffectIncreaseItemBonusListGroupStep()
         current->SequenceValue, next->SequenceValue, current->ItemBonusListID, next->ItemBonusListID, oldItemLevel, newItemLevel,
         cost->Money, cost->CurrencyID[0], cost->CurrencyCount[0], m_spellInfo->Id,
         m_misc.Raw.Data[0], m_misc.Raw.Data[1], m_misc.Raw.Data[2], m_craftingNpcGuid.ToString());
+}
+
+SpellCastResult Spell::EvaluateCraft(uint32 craftingDataId, SpellCraftingResult* result, int32* param1 /*= nullptr*/) const
+{
+    Player const* player = m_caster->ToPlayer();
+    if (!player)
+        return SPELL_FAILED_ERROR;
+
+    CraftingDataEntry const* craftingData = sCraftingDataStore.LookupEntry(craftingDataId);
+    if (!craftingData || !craftingData->CraftedItemID)
+        return SPELL_FAILED_ERROR;
+
+    if (craftingData->ItemBonusTreeID)
+        result->ItemBonusTreeIDs.push_back(craftingData->ItemBonusTreeID);
+
+    std::vector<ModifiedCraftingSpellSlotEntry const*> const* spellSlots = sDB2Manager.GetModifiedCraftingSpellSlots(m_spellInfo->Id);
+
+    auto isFixedReagent = [&](int32 itemId)
+    {
+        return itemId && std::ranges::find(m_spellInfo->Reagent, itemId) != std::ranges::end(m_spellInfo->Reagent);
+    };
+
+    // every provided reagent names one item or one currency and a slot of this recipe
+    for (SpellCraftingReagent const& reagent : m_craftingReagents)
+    {
+        if (reagent.Quantity <= 0 || !reagent.ItemID == !reagent.CurrencyID)
+            return SPELL_FAILED_REAGENTS;
+
+        bool knownSlot = spellSlots && std::ranges::any_of(*spellSlots, [&](ModifiedCraftingSpellSlotEntry const* spellSlot) { return spellSlot->Slot == reagent.Slot; });
+        if (!knownSlot && !isFixedReagent(reagent.ItemID))
+        {
+            if (param1)
+                *param1 = reagent.ItemID;
+            return SPELL_FAILED_REAGENTS;
+        }
+    }
+
+    float difficultyAdjustment = 0.0f;
+    float providedQualityWeight = 0.0f;
+    float maxQualityWeight = 0.0f;
+
+    if (spellSlots)
+    {
+        for (ModifiedCraftingSpellSlotEntry const* spellSlot : *spellSlots)
+        {
+            ModifiedCraftingReagentSlotEntry const* reagentSlot = sModifiedCraftingReagentSlotStore.LookupEntry(spellSlot->ModifiedCraftingReagentSlotID);
+            if (!reagentSlot || spellSlot->ReagentCount <= 0)
+                continue;
+
+            std::vector<uint32> const* categories = sDB2Manager.GetModifiedCraftingCategoriesForReagentSlot(reagentSlot->ID);
+
+            // the quality weight of a basic reagent slot: its category's MatQualityWeight times the slot count
+            float slotWeight = 0.0f;
+            if (categories)
+                for (uint32 categoryId : *categories)
+                    if (ModifiedCraftingCategoryEntry const* category = sModifiedCraftingCategoryStore.LookupEntry(categoryId))
+                        if (category->MatQualityWeight > 0.0f)
+                        {
+                            slotWeight = category->MatQualityWeight;
+                            break;
+                        }
+
+            maxQualityWeight += slotWeight * spellSlot->ReagentCount;
+
+            int32 providedCount = 0;
+            for (SpellCraftingReagent const& reagent : m_craftingReagents)
+            {
+                if (reagent.Slot != spellSlot->Slot)
+                    continue;
+
+                uint32 matchedCategoryId = 0;
+                int32 itemBonusTreeId = 0;
+                CraftingReagentQualityEntry const* reagentQuality = nullptr;
+                int32 maxOrderIndex = 0;
+                if (categories)
+                {
+                    for (uint32 categoryId : *categories)
+                    {
+                        bool matches = false;
+                        if (reagent.ItemID)
+                        {
+                            if (ItemSparseEntry const* itemSparse = sItemSparseStore.LookupEntry(reagent.ItemID))
+                                if (ModifiedCraftingReagentItemEntry const* reagentItem = sModifiedCraftingReagentItemStore.LookupEntry(itemSparse->ModifiedCraftingReagentItemID))
+                                    if (uint32(reagentItem->ModifiedCraftingCategoryID) == categoryId)
+                                    {
+                                        matches = true;
+                                        itemBonusTreeId = reagentItem->ItemBonusTreeID;
+                                    }
+                        }
+                        else if (CurrencyTypesEntry const* currency = sCurrencyTypesStore.LookupEntry(reagent.CurrencyID))
+                        {
+                            if (MCRCurrencyEntry const* reagentCurrency = sMCRCurrencyStore.LookupEntry(currency->MCRCurrencyID))
+                                if (uint32(reagentCurrency->ModifiedCraftingCategoryID) == categoryId)
+                                {
+                                    matches = true;
+                                    itemBonusTreeId = reagentCurrency->ItemBonusTreeID;
+                                }
+                        }
+
+                        if (std::vector<CraftingReagentQualityEntry const*> const* qualities = sDB2Manager.GetCraftingReagentQualities(categoryId))
+                        {
+                            for (CraftingReagentQualityEntry const* quality : *qualities)
+                            {
+                                if (reagent.ItemID ? quality->ItemID == reagent.ItemID : quality->CurrencyTypesID == reagent.CurrencyID)
+                                {
+                                    matches = true;
+                                    reagentQuality = quality;
+                                }
+                            }
+
+                            if (matches)
+                                for (CraftingReagentQualityEntry const* quality : *qualities)
+                                    maxOrderIndex = std::max(maxOrderIndex, quality->OrderIndex);
+                        }
+
+                        if (matches)
+                        {
+                            matchedCategoryId = categoryId;
+                            break;
+                        }
+                    }
+                }
+
+                if (!matchedCategoryId)
+                {
+                    if (param1)
+                        *param1 = reagent.ItemID;
+                    return SPELL_FAILED_REAGENTS;
+                }
+
+                if (reagent.ItemID)
+                {
+                    if (!player->HasItemCount(reagent.ItemID, reagent.Quantity))
+                    {
+                        if (param1)
+                            *param1 = reagent.ItemID;
+                        return SPELL_FAILED_REAGENTS;
+                    }
+
+                    result->Items.emplace_back(reagent.ItemID, reagent.Quantity);
+                }
+                else
+                {
+                    if (!player->HasCurrency(reagent.CurrencyID, reagent.Quantity))
+                        return SPELL_FAILED_REAGENTS;
+
+                    result->Currencies.emplace_back(reagent.CurrencyID, reagent.Quantity);
+                }
+
+                providedCount += reagent.Quantity;
+
+                if (itemBonusTreeId && std::ranges::find(result->ItemBonusTreeIDs, itemBonusTreeId) == result->ItemBonusTreeIDs.end())
+                    result->ItemBonusTreeIDs.push_back(itemBonusTreeId);
+
+                if (reagentQuality)
+                {
+                    difficultyAdjustment += reagentQuality->MaxDifficultyAdjustment;
+                    if (maxOrderIndex > 0)
+                        providedQualityWeight += slotWeight * reagent.Quantity * float(reagentQuality->OrderIndex) / float(maxOrderIndex);
+                }
+            }
+
+            // ReagentType 1 is a basic reagent; a modifying reagent (ReagentType 0) without flag 0x2 is required too (the Spark slot)
+            bool required = reagentSlot->ReagentType == 1 || (reagentSlot->ReagentType == 0 && !(reagentSlot->Flags & 0x2));
+            if (providedCount == 0 && required)
+                return SPELL_FAILED_REAGENTS;
+
+            if (providedCount != 0 && providedCount != spellSlot->ReagentCount)
+                return SPELL_FAILED_REAGENTS;
+        }
+    }
+
+    // crafting quality: the skill in the recipe's skill line plus the basic reagents' quality share of the difficulty,
+    // against the recipe difficulty raised by the provided reagents' difficulty adjustments
+    uint32 skillLineId = 0;
+    SkillLineAbilityMapBounds skillLineAbilities = sSpellMgr->GetSkillLineAbilityMapBounds(m_spellInfo->Id);
+    if (skillLineAbilities.first != skillLineAbilities.second)
+        skillLineId = skillLineAbilities.first->second->SkillupSkillLineID ? skillLineAbilities.first->second->SkillupSkillLineID : skillLineAbilities.first->second->SkillLine;
+
+    float craftSkillBonusPercent = craftingData->CraftSkillBonusPercent;
+    if (craftSkillBonusPercent <= 0.0f)
+        if (CraftingDifficultyEntry const* craftingDifficulty = sCraftingDifficultyStore.LookupEntry(craftingData->CraftingDifficultyID))
+            craftSkillBonusPercent = craftingDifficulty->CraftSkillBonusPercent;
+
+    result->SkillValue = skillLineId ? player->GetSkillValue(skillLineId) : 0;
+    if (maxQualityWeight > 0.0f)
+        result->SkillFromReagents = int32(std::round(float(craftingData->CraftingDifficulty) * craftSkillBonusPercent / 100.0f * providedQualityWeight / maxQualityWeight));
+    result->Difficulty = craftingData->CraftingDifficulty + int32(std::round(difficultyAdjustment));
+
+    float percent = result->Difficulty > 0 ? float(result->SkillValue + result->SkillFromReagents) * 100.0f / float(result->Difficulty) : 100.0f;
+    if (std::vector<CraftingDifficultyQualityEntry const*> const* difficultyQualities = sDB2Manager.GetCraftingDifficultyQualities(craftingData->CraftingDifficultyID))
+    {
+        for (std::size_t i = 0; i < difficultyQualities->size(); ++i)
+        {
+            CraftingDifficultyQualityEntry const* difficultyQuality = (*difficultyQualities)[i];
+            if (difficultyQuality->QualityPercentage > percent && i > 0)
+                break;
+
+            result->CraftingQualityID = difficultyQuality->CraftingQualityID;
+            if (i + 1 < difficultyQualities->size())
+            {
+                float next = (*difficultyQualities)[i + 1]->QualityPercentage;
+                result->QualityProgress = std::clamp((percent - difficultyQuality->QualityPercentage) / (next - difficultyQuality->QualityPercentage), 0.0f, 1.0f);
+            }
+            else
+                result->QualityProgress = 1.0f;
+        }
+    }
+
+    if (CraftingQualityEntry const* craftingQuality = sCraftingQualityStore.LookupEntry(result->CraftingQualityID))
+        result->QualityTier = craftingQuality->QualityTier;
+
+    return SPELL_CAST_OK;
+}
+
+void Spell::EffectCraftItem()
+{
+    if (effectHandleMode != SPELL_EFFECT_HANDLE_HIT_TARGET)
+        return;
+
+    Player* player = m_caster->ToPlayer();
+    if (!player || unitTarget != player)
+        return;
+
+    uint32 craftingDataId = effectInfo->MiscValue;
+    SpellCraftingResult craft;
+    SpellCastResult castResult = EvaluateCraft(craftingDataId, &craft);
+    if (castResult != SPELL_CAST_OK)
+    {
+        TC_LOG_INFO("spells.crafting", "Spell::EffectCraftItem: {} spell {} CraftingData {} refused: result {}", player->GetGUID().ToString(), m_spellInfo->Id, craftingDataId, uint32(castResult));
+        SendCastResult(castResult);
+        return;
+    }
+
+    CraftingDataEntry const* craftingData = sCraftingDataStore.AssertEntry(craftingDataId);
+    uint32 itemId = craftingData->CraftedItemID;
+
+    ItemBonusMgr::ItemBonusGenerationParams bonusParams(ItemContext::Trade_Skill);
+    bonusParams.CraftingQualityTier = craft.QualityTier;
+    bonusParams.CraftingItemBonusTreeIDs = craft.ItemBonusTreeIDs;
+    std::vector<int32> bonusListIDs = ItemBonusMgr::GetBonusListsForItem(itemId, bonusParams);
+
+    ItemPosCountVec dest;
+    InventoryResult msg = player->CanStoreNewItem(NULL_BAG, NULL_SLOT, dest, itemId, 1);
+    if (msg != EQUIP_ERR_OK)
+    {
+        player->SendEquipError(msg, nullptr, nullptr, itemId);
+        return;
+    }
+
+    for (auto const& [reagentItemId, count] : craft.Items)
+        player->DestroyItemCount(reagentItemId, count, true);
+
+    for (auto const& [currencyId, count] : craft.Currencies)
+        player->RemoveCurrency(currencyId, count, CurrencyDestroyReason::Spell);
+
+    Item* item = player->StoreNewItem(dest, itemId, true, GenerateItemRandomBonusListId(itemId), GuidSet(), ItemContext::Trade_Skill, &bonusListIDs);
+    if (!item)
+        return;
+
+    if (item->GetTemplate()->HasSignature())
+        item->SetCreator(player->GetGUID());
+
+    uint32 skillLineAbilityId = 0;
+    SkillLineAbilityMapBounds skillLineAbilities = sSpellMgr->GetSkillLineAbilityMapBounds(m_spellInfo->Id);
+    if (skillLineAbilities.first != skillLineAbilities.second)
+        skillLineAbilityId = skillLineAbilities.first->second->ID;
+
+    item->SetModifier(ITEM_MODIFIER_CRAFTING_QUALITY_ID, craft.CraftingQualityID);
+    item->SetModifier(ITEM_MODIFIER_CRAFTING_DATA_ID, craftingDataId);
+    item->SetModifier(ITEM_MODIFIER_CRAFTING_SKILL_LINE_ABILITY_ID, skillLineAbilityId);
+
+    WorldPackets::Crafting::CraftingData craftingResult;
+    craftingResult.CraftingQualityID = craft.CraftingQualityID;
+    craftingResult.QualityProgress = craft.QualityProgress;
+    craftingResult.SkillLineAbilityID = skillLineAbilityId;
+    craftingResult.CraftingDataID = craftingDataId;
+    craftingResult.SkillFromReagents = craft.SkillFromReagents;
+    craftingResult.Skill = craft.SkillValue;
+    craftingResult.ItemGUID = item->GetGUID();
+    craftingResult.Quantity = 1;
+    craftingResult.NewItem.Initialize(item);
+
+    player->SendNewItem(item, 1, true, true, false, 0, WorldPackets::Item::ItemPushResult::DISPLAY_TYPE_NORMAL, &craftingResult);
+
+    TC_LOG_INFO("spells.crafting", "Spell::EffectCraftItem: {} spell {} CraftingData {} skill {} + reagents {} vs difficulty {} -> CraftingQuality {} (rank {}), item {} level {}, bonus trees {}, bonus lists {}",
+        player->GetGUID().ToString(), m_spellInfo->Id, craftingDataId, craft.SkillValue, craft.SkillFromReagents, craft.Difficulty,
+        craft.CraftingQualityID, craft.QualityTier, itemId, item->GetItemLevel(player), fmt::join(craft.ItemBonusTreeIDs, ","), fmt::join(bonusListIDs, ","));
+
+    player->UpdateCraftSkill(m_spellInfo);
 }
