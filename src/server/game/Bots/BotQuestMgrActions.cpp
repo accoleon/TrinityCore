@@ -6655,8 +6655,8 @@ void BotQuestMgr::DoKill(Player* bot, State& state, BotGuideStep const& step)
 
     bool helloGated = false;
     // A friendly creature whose SmartAI gossip hello credits an open MONSTER objective is the step's target while its
-    // hello credits this bot (its conditions met: the Trapped Bruffalon 187578's hello needs a Duskpaw Key 191736 in
-    // the bags) and no threat's aggro reach covers it: the step frees it before it hunts anything else. While its
+    // hello credits this bot (its conditions met, such as a key the hello needs in the bags) and no threat's aggro
+    // reach covers it: the step frees it before it hunts anything else. While its
     // conditions are not met, or while the camp around the nearest one still stands, it is no candidate and the step
     // hunts the row's other creatures (the key's droppers, its guards), nearest first.
     if (questId && bot->GetQuestStatus(questId) == QUEST_STATUS_INCOMPLETE)
