@@ -16,6 +16,7 @@
  */
 
 #include "GameObject.h"
+#include "GameTime.h"
 #include "GameObjectAI.h"
 #include "Log.h"
 #include "MotionMaster.h"
@@ -35,6 +36,8 @@
 #include "SpellScript.h"
 #include "TemporarySummon.h"
 #include "Vehicle.h"
+#include <mutex>
+#include <unordered_map>
 
 enum ArcanePruning
 {
@@ -582,6 +585,117 @@ private:
     Milliseconds _riderlessTimer;
 };
 
+enum PrimalPower
+{
+    NPC_PRIMAL_LAVA_ELEMENTAL           = 186438,
+    NPC_PRIMALIST_WORSHIPPER            = 186759,
+    NPC_ELEMENTAL_PUNISHER              = 186746,
+
+    SPELL_ELEMENTAL_ABSORB_ELEMENTAL    = 373166,
+    SPELL_ELEMENTAL_ABSORB_PUNISHER     = 373168,
+    SPELL_ELEMENTAL_ABSORB_WORSHIPPER   = 373170,
+};
+
+// The corpses Absorb Elements has drained. A corpse gives its energy once: the corpse stays after the drain, so a
+// second use beside it would credit again. A respawn is a new creature with a new guid; entries older than any corpse
+// can last are dropped.
+class AbsorbedCorpses
+{
+public:
+    static bool IsAbsorbed(ObjectGuid const& guid)
+    {
+        std::lock_guard<std::mutex> lock(_lock);
+        return _absorbed.contains(guid);
+    }
+
+    static void MarkAbsorbed(ObjectGuid const& guid)
+    {
+        std::lock_guard<std::mutex> lock(_lock);
+        TimePoint const now = GameTime::Now();
+        std::erase_if(_absorbed, [&](auto const& entry) { return now - entry.second > 30min; });
+        _absorbed[guid] = now;
+    }
+
+private:
+    static inline std::mutex _lock;
+    static inline std::unordered_map<ObjectGuid, TimePoint> _absorbed;
+};
+
+// 373160 - Absorb Elements (Elemental Focus 192479)
+// The item's dummy aura lands on the units around the caster; on a fresh corpse of the elementals and worshippers
+// around the ritual it drains the corpse and casts the Elemental Absorb credit that corpse is worth on the caster.
+class spell_azure_span_absorb_elements : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_ELEMENTAL_ABSORB_ELEMENTAL, SPELL_ELEMENTAL_ABSORB_PUNISHER, SPELL_ELEMENTAL_ABSORB_WORSHIPPER });
+    }
+
+    static uint32 CreditSpellFor(uint32 entry)
+    {
+        switch (entry)
+        {
+            case NPC_PRIMAL_LAVA_ELEMENTAL: return SPELL_ELEMENTAL_ABSORB_ELEMENTAL;
+            case NPC_ELEMENTAL_PUNISHER:    return SPELL_ELEMENTAL_ABSORB_PUNISHER;
+            case NPC_PRIMALIST_WORSHIPPER:  return SPELL_ELEMENTAL_ABSORB_WORSHIPPER;
+            default:                        return 0;
+        }
+    }
+
+    void FilterTargets(std::list<WorldObject*>& targets)
+    {
+        targets.remove_if([](WorldObject* target)
+        {
+            Creature const* creature = target->ToCreature();
+            return !creature || creature->IsAlive() || !CreditSpellFor(creature->GetEntry())
+                || AbsorbedCorpses::IsAbsorbed(creature->GetGUID());
+        });
+    }
+
+    void HandleHit(SpellEffIndex /*effIndex*/)
+    {
+        Player* player = Object::ToPlayer(GetCaster());
+        Creature* corpse = GetHitCreature();
+        if (!player || !corpse || corpse->IsAlive() || AbsorbedCorpses::IsAbsorbed(corpse->GetGUID()))
+            return;
+
+        uint32 const creditSpell = CreditSpellFor(corpse->GetEntry());
+        if (!creditSpell)
+            return;
+
+        AbsorbedCorpses::MarkAbsorbed(corpse->GetGUID());
+        player->CastSpell(player, creditSpell, CastSpellExtraArgs(TRIGGERED_FULL_MASK));
+    }
+
+    void Register() override
+    {
+        OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(spell_azure_span_absorb_elements::FilterTargets, EFFECT_0, TARGET_UNIT_SRC_AREA_ENTRY);
+        OnEffectHitTarget += SpellEffectFn(spell_azure_span_absorb_elements::HandleHit, EFFECT_0, SPELL_EFFECT_APPLY_AURA);
+    }
+};
+
+// 373166, 373168, 373170 - Elemental Absorb
+// The KILL_CREDIT's base points are the share of the progress bar the drained corpse is worth: that many credits.
+class spell_azure_span_elemental_absorb : public SpellScript
+{
+    void HandleCredit(SpellEffIndex effIndex)
+    {
+        PreventHitDefaultEffect(effIndex);
+        Player* player = Object::ToPlayer(GetHitUnit());
+        int32 const entry = GetEffectInfo().MiscValue;
+        if (!player || entry <= 0)
+            return;
+
+        for (int32 i = 0; i < std::max<int32>(1, int32(GetEffectValue())); ++i)
+            player->KilledMonsterCredit(uint32(entry));
+    }
+
+    void Register() override
+    {
+        OnEffectHitTarget += SpellEffectFn(spell_azure_span_elemental_absorb::HandleCredit, EFFECT_0, SPELL_EFFECT_KILL_CREDIT);
+    }
+};
+
 void AddSC_zone_the_azure_span()
 {
     new scene_azure_span_transport_to_archive();
@@ -597,4 +711,6 @@ void AddSC_zone_the_azure_span()
     RegisterSpellScript(spell_azure_span_pulling_root);
     new quest_azure_span_making_a_mountain();
     RegisterCreatureAI(npc_azure_span_riding_slime);
+    RegisterSpellScript(spell_azure_span_absorb_elements);
+    RegisterSpellScript(spell_azure_span_elemental_absorb);
 }

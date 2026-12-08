@@ -920,6 +920,13 @@ private:
         // use before a fight the core refused (UseConditionItemBeforeFight), same key as the streak above: no pick
         // returns them again.
         std::set<ObjectGuid> ItemUseUnreachable;   // bot-state: owner State
+        // The corpses a corpse-use item was used beside (each one once), the entries whose corpse took the item with
+        // no objective progress, and the last use waiting for its progress: corpse entry, objective total, time.
+        std::set<ObjectGuid> CorpseUseDone;   // bot-state: owner State
+        std::set<uint32> CorpseUseNoCredit;   // bot-state: owner State
+        uint32 CorpseUsePendingEntry = 0;
+        int32 CorpseUsePendingTotal = 0;
+        uint32 CorpseUsePendingMs = 0;
         // The item-use walk's approach watch: the creature walked to, when its distance last dropped a yard below its
         // best, that best, and the watch's last tick.
         ObjectGuid ItemUseApproachTarget;
@@ -2261,6 +2268,20 @@ private:
     /// none in reach a bound row holds for a respawn. False when the row's item/spell is not usable
     /// or (unbound) no such creature is near; the caller's other paths then run.
     bool UseItemOnStepCreature(Player* bot, State& state, BotGuideStep const& step, uint32 questId, uint32 guideItemId);
+    /// The bound `use` row of \a index's group whose item spell is used beside a corpse (CorpseItemSpell) for a quest in
+    /// progress whose row objective is open, in a group that also holds a `kill` row of that quest: the row index,
+    /// its quest, item, spell and the spell's reach around the caster; UINT32_MAX otherwise.
+    uint32 CorpseUseRow(Player* bot, State const& state, uint32 index, uint32& questId, Item*& item, uint32& spellId,
+        float& radius) const;
+    /// The creatures whose corpses a corpse-use row works on: the entries its group's `kill` rows name; when they name
+    /// none (Zygor's "Kill enemies around this area"), the fightable creatures standing within the hunt radius of the
+    /// row's point. Entries whose corpse took the item without objective progress are left out.
+    std::vector<uint32> CorpseUseKillEntries(Player* bot, State const& state, uint32 useRow) const;
+    /// The nearest corpse of \a entries within the corpse search range the bot has not used the item beside yet.
+    Creature* FindUnusedCorpse(Player* bot, State const& state, std::vector<uint32> const& entries) const;
+    /// A corpse-use row (CorpseUseRow): walk beside the nearest fresh corpse of its kill entries and use the item there;
+    /// with none, a bound row hands the cursor to its group's `kill` row. False when the row is no corpse-use row.
+    bool UseItemBesideCorpse(Player* bot, State& state, BotGuideStep const& step, uint32 questId);
     /// The creature UseItemOnStepCreature casts on this tick when it is already in reach - a `use` row with
     /// an npc_id, its quest in progress and objective open, the item usable, the nearest living one within the item
     /// spell's reach and in line of sight; nullptr otherwise. The step's walk ends on it (the step tick).
