@@ -21,6 +21,7 @@
 #include "AchievementPackets.h"
 #include "AreaTriggerPackets.h"
 #include "Battleground.h"
+#include "BotMgr.h"
 #include "CharacterPackets.h"
 #include "Chat.h"
 #include "CinematicMgr.h"
@@ -227,6 +228,15 @@ void WorldSession::HandleWhoOpcode(WorldPackets::Who::WhoRequestPkt& whoRequest)
 
 void WorldSession::HandleLogoutRequestOpcode(WorldPackets::Character::LogoutRequest& logoutRequest)
 {
+    // A self-bot's client gets no input while the server drives its character, so the client's own idle timer
+    // asks for a logout that nobody at the keyboard wants: the request is dropped with no response, and the
+    // client stays in world with no logout countdown. A logout the user asks for still runs.
+    if (logoutRequest.IdleLogout && _isBotSession && sBotMgr->IsSelfBot(GetPlayer()->GetGUID()))
+    {
+        TC_LOG_INFO("bots", "Bot '{}' self_bot: client idle logout refused", GetPlayer()->GetName());
+        return;
+    }
+
     if (!GetPlayer()->GetLootGUID().IsEmpty())
         GetPlayer()->SendLootReleaseAll();
 
