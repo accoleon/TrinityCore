@@ -2686,6 +2686,10 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
         state.RestExit = "walk in";
         return;
     }
+    // The disguise the step (or an earlier row of its quest) waits for is put on before the walk, where the extra
+    // action button is given: the walk to the point crosses what the disguise hides the bot from.
+    if (step.QuestId && CastOverrideSpellForAura(bot, state, step))
+        return;
     StartStepTravel(bot, state, step);
 
     if (bot->HasUnitState(UNIT_STATE_CASTING))
