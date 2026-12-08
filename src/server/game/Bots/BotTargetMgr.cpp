@@ -44,6 +44,8 @@ namespace
     // Height between the bot and an unseen creature past which the creature stands on another floor (a deck, a
     // ledge): the ship decks of Two By Sea lie 5-7 yd apart.
     constexpr float IN_THE_WAY_FLOOR_DZ = 4.5f;
+    // Home spots this close together are one pack: a creature here fights beside the others when one is pulled.
+    constexpr float BOT_GRAB_PACK_YD = 15.0f;
 
     char const* const SITUATION_NAMES[] = { "travelling", "objective_area", "grinding", "grab_and_go", "approach" };
 
@@ -1597,10 +1599,43 @@ bool BotTargetMgr::UpdateGrab(Player* bot, BotTargetState& state, BotTargetHints
                 || std::find(hints.StickyEntries.begin(), hints.StickyEntries.end(), entry) != hints.StickyEntries.end()
                 || std::find(hints.GroupKills.begin(), hints.GroupKills.end(), entry) != hints.GroupKills.end();
         };
+        // The step's own fight: a live objective creature of the step in combat with the bot, or in combat beside
+        // the elite (in its formation, or its pack's home spot). A non-objective elite on the bot then fights
+        // beside the step's objective and is part of the step's fight, not a reason to leave; a fight that goes
+        // badly is the retreat's to answer (the health floor and the loss projection), not the break-off's.
+        bool objectiveInFight = false;
+        if (!strong && solo)
+            for (auto const& [guid, ref] : bot->GetCombatManager().GetPvECombatRefs())
+                if (Unit* const other = ref->GetOther(bot); other && other->IsAlive() && objective(other->GetEntry()))
+                    objectiveInFight = true;
+        auto const besideObjective = [&](Creature* elite)
+        {
+            if (objectiveInFight)
+                return true;
+            float homeX = elite->GetPositionX();
+            float homeY = elite->GetPositionY();
+            elite->GetHomePosition().GetPosition(homeX, homeY);
+            std::list<Creature*> pack;
+            for (uint32 entry : hints.Entries)
+                elite->GetCreatureListWithEntryInGrid(pack, entry, BOT_GRAB_PACK_YD * 2.0f);
+            for (Creature* const member : pack)
+            {
+                if (!member->IsAlive() || !member->IsInCombat())
+                    continue;
+                if (elite->GetFormation() && elite->GetFormation() == member->GetFormation())
+                    return true;
+                float memberX = member->GetPositionX();
+                float memberY = member->GetPositionY();
+                member->GetHomePosition().GetPosition(memberX, memberY);
+                if (std::hypot(homeX - memberX, homeY - memberY) <= BOT_GRAB_PACK_YD)
+                    return true;
+            }
+            return false;
+        };
         if (!strong && solo)
             for (Unit* attacker : bot->getAttackers())
                 if (attacker && attacker->IsAlive() && attacker->ToCreature() && attacker->ToCreature()->IsElite()
-                    && !objective(attacker->GetEntry()))
+                    && !objective(attacker->GetEntry()) && !besideObjective(attacker->ToCreature()))
                     strong = true;
         if (strong)
         {
