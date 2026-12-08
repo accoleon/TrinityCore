@@ -1,4 +1,4 @@
-db world "SELECT COUNT(*) FROM updates WHERE name IN ('2026_12_08_16_world_dragon_isles_lorewalker_quest_gameobjects.sql','2026_12_08_17_world_azure_span_elemental_drainer_credit.sql')" == 2
+db world "SELECT COUNT(*) FROM updates WHERE name IN ('2026_12_08_17_world_dragon_isles_lorewalker_quest_gameobjects.sql','2026_12_08_18_world_azure_span_elemental_drainer_credit.sql')" == 2
 db world "SELECT COUNT(*) FROM gameobject WHERE guid BETWEEN 99520000 AND 99529999" == 221
 db world "SELECT COUNT(DISTINCT id) FROM gameobject WHERE guid BETWEEN 99520000 AND 99529999" == 110
 db world "SELECT COUNT(*) FROM gameobject WHERE id = 376166 AND map = 2444" == 6
