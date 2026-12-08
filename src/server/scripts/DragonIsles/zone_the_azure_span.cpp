@@ -968,7 +968,9 @@ class spell_azure_span_vehicle_defense : public AuraScript
     {
         _stage = NextStage(rider);
         _waitTicks = 0;
-        TC_LOG_INFO("scripts.azure_span", "Storm-Eater's Fury: {} enters stage {}", rider->GetGUID().ToString(), uint32(_stage));
+        TC_LOG_INFO("scripts.azure_span", "Storm-Eater's Fury: {} enters stage {} (disc at {:.1f} {:.1f} {:.1f}, rider at {:.1f} {:.1f} {:.1f})",
+            rider->GetGUID().ToString(), uint32(_stage), disc->GetPositionX(), disc->GetPositionY(), disc->GetPositionZ(),
+            rider->GetPositionX(), rider->GetPositionY(), rider->GetPositionZ());
         DespawnEvent(rider);
         switch (_stage)
         {
