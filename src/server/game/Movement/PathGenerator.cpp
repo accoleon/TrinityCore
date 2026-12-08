@@ -610,8 +610,8 @@ void PathGenerator::BuildPolyPath(G3D::Vector3 const& startPos, G3D::Vector3 con
     // A bot's end (or start) standing on magma or slime polys (a boss fighting in a pool, a bot fighting beside it) whose
     // nearest allowed poly is far from it (the floor under the pool, 20 yd down) or missing: the search crosses the liquid,
     // NAV_MAGMA_SLIME included and the shallow-liquid exclusion lifted, at LIQUID_HAZARD_COST per liquid poly, so dry
-    // ground still wins wherever it exists. The relaxed filter stays for this generator's later SearchLongPath (the wider
-    // search judges the same end).
+    // ground still wins wherever it exists; lava the server reads at the point is never crossed (OnLiquidPoly). The relaxed
+    // filter stays for this generator's later SearchLongPath (the wider search judges the same end).
     bool const startWet = (startPoly == INVALID_POLYREF || distToStartPoly > FAR_FROM_POLY_YD)
         && OnLiquidPoly(startPoint, startPoly == INVALID_POLYREF ? FLT_MAX : distToStartPoly);
     bool const endWet = (startPoly != INVALID_POLYREF || startWet) && (endPoly == INVALID_POLYREF || distToEndPoly > FAR_FROM_POLY_YD)
@@ -1388,6 +1388,11 @@ bool PathGenerator::OnLiquidPoly(float const* point, float allowedDist) const
         return false;
     Player const* player = _source->ToPlayer();
     if (!player || !player->GetSession() || !player->GetSession()->IsBotSession())
+        return false;
+    // Lava the server reads at the point burns (the core's lava tick): a target standing in it is not walked to.
+    LiquidData liquid;
+    if (_source->GetMap()->GetLiquidStatus(_source->GetPhaseShift(), point[2], point[0], point[1], {}, &liquid) != LIQUID_MAP_NO_WATER
+        && liquid.type_flags.HasFlag(map_liquidHeaderTypeFlags::Magma))
         return false;
     dtQueryFilter wet = _filter;
     wet.setIncludeFlags(wet.getIncludeFlags() | NAV_MAGMA_SLIME);
