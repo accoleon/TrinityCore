@@ -1,0 +1,10 @@
+# item 1385 run 5 acceptance (wing 2 The Essence of Venom, Entombed Sentinels then Vashnik, the raid finder completion): `observe i1385d check --since-boot` on the attempt's boot
+log Server.log "LFG group .* made for dungeon 3317 \(The Essence of Venom\): 25 members, raid yes, raid difficulty 17" >= 1
+log Server.log "The Venomous Abyss: instance [0-9]+ difficulty 17 created for LFGDungeons 3317: gate mode raid finder wing The Essence of Venom" >= 1
+log Server.log "The Venomous Abyss: Nek'zali the Soulcoiler \(259927\) gated \(encounter 0, missing not in raid finder wing The Essence of Venom\)" >= 1
+log Server.log "The Venomous Abyss: encounter 1 \(DungeonEncounter 3445\) IN_PROGRESS -> DONE" == 1
+log Server.log "The Venomous Abyss: Vashnik \(259181\) ungated \(encounter 3\)" >= 1
+log Server.log "The Venomous Abyss: encounter 3 \(DungeonEncounter 3455\) IN_PROGRESS -> DONE" == 1
+log Server.log "The Venomous Abyss: encounter [0245-7] \(DungeonEncounter [0-9]+\) NOT_STARTED -> IN_PROGRESS" == 0
+log Server.log "pull refused, encounter [0-9] is gated" == 0
+log Server.log "Group: Party-[^,]*, Player: Player-[^ ]* done dungeon 3317" >= 1

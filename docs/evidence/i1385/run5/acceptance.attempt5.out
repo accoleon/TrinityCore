@@ -1,0 +1,10 @@
+PASS  2  log  4 >= 1  LFG group .* made for dungeon 3317 \(The Essence of Venom\):
+PASS  3  log  1 >= 1  The Venomous Abyss: instance [0-9]+ difficulty 17 created fo
+PASS  4  log  1 >= 1  The Venomous Abyss: Nek'zali the Soulcoiler \(259927\) gated
+PASS  5  log  1 == 1  The Venomous Abyss: encounter 1 \(DungeonEncounter 3445\) IN
+PASS  6  log  1 >= 1  The Venomous Abyss: Vashnik \(259181\) ungated \(encounter 3
+PASS  7  log  1 == 1  The Venomous Abyss: encounter 3 \(DungeonEncounter 3455\) IN
+PASS  8  log  0 == 0  The Venomous Abyss: encounter [0245-7] \(DungeonEncounter [0
+PASS  9  log  0 == 0  pull refused, encounter [0-9] is gated
+PASS  10  log  25 >= 1  Group: Party-[^,]*, Player: Player-[^ ]* done dungeon 3317
+check: 9 passed, 0 failed
