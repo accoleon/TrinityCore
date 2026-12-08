@@ -6,7 +6,9 @@
 #include "Player.h"
 #include "StringConvert.h"
 #include "WorldSession.h"
+#include <cctype>
 #include <chrono>
+#include <vector>
 #include <map>
 #include <set>
 
@@ -65,6 +67,51 @@ namespace
         }
     }
 
+    constexpr std::string_view BLOCKED_WORDS[] = { "runscript", "slashcmdlist", "loadstring", "devtools_dumpcommand" };
+
+    // case-insensitive: the client drops an addon message holding any blocked word
+    std::string_view FindBlockedWord(std::string_view text, size_t& pos)
+    {
+        std::string lower(text);
+        for (char& c : lower)
+            c = char(std::tolower(static_cast<unsigned char>(c)));
+        size_t best = std::string::npos;
+        std::string_view word;
+        for (std::string_view w : BLOCKED_WORDS)
+        {
+            size_t const at = lower.find(w);
+            if (at < best)
+            {
+                best = at;
+                word = w;
+            }
+        }
+        pos = best;
+        return best == std::string::npos ? std::string_view() : word;
+    }
+
+    // '%' and '&' and the first letter of every blocked word become %XX
+    std::string EncodePayload(std::string_view payload)
+    {
+        std::string lower(payload);
+        for (char& c : lower)
+            c = char(std::tolower(static_cast<unsigned char>(c)));
+        std::vector<bool> first(payload.size(), false);
+        for (std::string_view w : BLOCKED_WORDS)
+            for (size_t at = lower.find(w); at != std::string::npos; at = lower.find(w, at + 1))
+                first[at] = true;
+        std::string out;
+        for (size_t i = 0; i < payload.size(); ++i)
+        {
+            char const c = payload[i];
+            if (c == '%' || c == '&' || first[i])
+                out += Trinity::StringFormat("%{:02X}", uint32(static_cast<unsigned char>(c)));
+            else
+                out += c;
+        }
+        return out;
+    }
+
     std::string Printable(std::string_view s)
     {
         std::string out(s.substr(0, 80));
@@ -85,13 +132,36 @@ uint32 SendRequest(Player* target, std::string_view verb, std::string_view paylo
         return 0;
     }
 
-    uint32 const id = ++_nextId;
+    uint32 const id = _nextId + 1;
     std::string text = std::to_string(id) + '\t' + std::string(verb) + '\t' + std::string(payload);
-    if (text.size() > 255)
+    size_t blockedAt = 0;
+    std::string_view const blocked = FindBlockedWord(text, blockedAt);
+    if (!blocked.empty())
+    {
+        if (std::string_view(prefix) == SECURE_PREFIX)
+        {
+            error = Trinity::StringFormat("the client drops a message holding '{}'; a secure request cannot be encoded", blocked);
+            return 0;
+        }
+        std::string const encVerb = std::string(verb);
+        if (!FindBlockedWord(encVerb, blockedAt).empty())
+        {
+            error = Trinity::StringFormat("the verb holds the client-blocked word '{}'", blocked);
+            return 0;
+        }
+        text = std::to_string(id) + "\t%" + encVerb + '\t' + EncodePayload(payload);
+        if (text.size() > 255)
+        {
+            error = Trinity::StringFormat("request text is {} bytes after percent-encoding the client-blocked word '{}', the chat limit is 255", text.size(), blocked);
+            return 0;
+        }
+    }
+    else if (text.size() > 255)
     {
         error = Trinity::StringFormat("request text is {} bytes, the chat limit is 255", text.size());
         return 0;
     }
+    _nextId = id;
 
     Prune();
     _issued[{ target->GetGUID().GetCounter(), id }] = std::chrono::steady_clock::now();
