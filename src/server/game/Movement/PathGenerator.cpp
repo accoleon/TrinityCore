@@ -1363,18 +1363,57 @@ void PathGenerator::UpdateFilter()
 
 void PathGenerator::RetryAcrossLiquid(G3D::Vector3 const& start, G3D::Vector3 const& dest)
 {
+    // Whether the corridor stopped short of its end poly: a corridor cut by the poly budget (MAX_PATH_LENGTH) is not a
+    // closed route and is kept.
+    auto const stoppedShort = [this]
+    {
+        return _navMeshQuery && _diag.StartPoly != INVALID_POLYREF && _diag.EndPoly != INVALID_POLYREF && _polyLength
+            && _polyLength < MAX_PATH_LENGTH && _pathPolyRefs[_polyLength - 1] != _diag.EndPoly && !(_type & PATHFIND_NOT_USING_PATH);
+    };
+
     // A bot's corridor that stopped short of its end poly with the shallow-liquid polys excluded (the end is
     // only reached through the liquid: a quest giver on a ledge a lava strip rings) is searched again with them at
     // LIQUID_HAZARD_COST, so the flag never closes a route - it only makes the bot cross as little liquid as it can.
-    // A corridor cut by the poly budget (MAX_PATH_LENGTH) is not a closed route and is kept.
-    if (!(_filter.getExcludeFlags() & NAV_BOT_LIQUID_HAZARD) || !_navMeshQuery)
+    if ((_filter.getExcludeFlags() & NAV_BOT_LIQUID_HAZARD) && stoppedShort())
+    {
+        _filter.setExcludeFlags(_filter.getExcludeFlags() & ~uint16(NAV_BOT_LIQUID_HAZARD));
+        _filter.SetLiquidCost(LIQUID_HAZARD_COST);
+        _polyLength = 0;
+        BuildPolyPath(start, dest);
+    }
+
+    // A bot's corridor that still stops short, with magma/slime polys kept out (a navmesh venom strip across a room's
+    // entrance, no liquid the server reads), is searched again with them at LIQUID_HAZARD_COST. The new path is kept
+    // only when none of its points stands in lava the server reads; otherwise the first answer is searched again.
+    Player const* const player = _source->ToPlayer();
+    if (!player || !player->GetSession() || !player->GetSession()->IsBotSession())
         return;
-    if (_diag.StartPoly == INVALID_POLYREF || _diag.EndPoly == INVALID_POLYREF || !_polyLength || _polyLength >= MAX_PATH_LENGTH)
+    if ((_filter.getIncludeFlags() & NAV_MAGMA_SLIME) || !stoppedShort())
         return;
-    if (_pathPolyRefs[_polyLength - 1] == _diag.EndPoly || (_type & PATHFIND_NOT_USING_PATH))
-        return;
-    _filter.setExcludeFlags(_filter.getExcludeFlags() & ~uint16(NAV_BOT_LIQUID_HAZARD));
+
+    uint16 const includeFlags = _filter.getIncludeFlags();
+    uint16 const excludeFlags = _filter.getExcludeFlags();
+    float const liquidCost = _filter.GetLiquidCost();
+    _filter.setIncludeFlags(includeFlags | NAV_MAGMA_SLIME);
+    _filter.setExcludeFlags(excludeFlags & ~uint16(NAV_BOT_LIQUID_HAZARD));
     _filter.SetLiquidCost(LIQUID_HAZARD_COST);
+    _polyLength = 0;
+    BuildPolyPath(start, dest);
+
+    bool lava = false;
+    for (std::size_t i = 0; i < _pathPoints.size() && !lava; ++i)
+    {
+        G3D::Vector3 const& point = _pathPoints[i];
+        LiquidData liquid;
+        lava = _source->GetMap()->GetLiquidStatus(_source->GetPhaseShift(), point.x, point.y, point.z, {}, &liquid) != LIQUID_MAP_NO_WATER
+            && liquid.type_flags.HasFlag(map_liquidHeaderTypeFlags::Magma);
+    }
+    if (!lava)
+        return;
+
+    _filter.setIncludeFlags(includeFlags);
+    _filter.setExcludeFlags(excludeFlags);
+    _filter.SetLiquidCost(liquidCost);
     _polyLength = 0;
     BuildPolyPath(start, dest);
 }
