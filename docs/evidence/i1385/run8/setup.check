@@ -5,4 +5,5 @@ db "SELECT COUNT(*) FROM updates WHERE name='2026_12_08_06_characters_bot_guide_
 db world "SELECT GROUP_CONCAT(guid,':',id,':',state ORDER BY guid) FROM gameobject WHERE guid BETWEEN 99401606 AND 99401607" == 99401606:99138504:1,99401607:99138504:1
 db world "SELECT GROUP_CONCAT(guid,':',ROUND(position_x),':',ROUND(position_y),':',ROUND(position_z) ORDER BY guid) FROM creature WHERE guid IN (99401965,99401979)" == 99401965:1350:-10:448,99401979:1342:50:448
 db "SELECT COUNT(*) FROM bot_nav_link WHERE map_id=3004 AND verified=1" == 6
+db "SELECT COUNT(*) FROM bot_nav_link WHERE map_id=3004 AND from_x IN (1071,1203) AND bidirectional=0" == 2
 db "SELECT COUNT(*) FROM bot_guide_step_path WHERE step_id IN (260949,260950,260970)" == 6
