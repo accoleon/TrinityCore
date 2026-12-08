@@ -679,6 +679,9 @@ public:
     /// An `objective` step takes the floor of \a floors that lies inside a scripted or quest-bound
     /// AreaTrigger.db2 trigger on the bot's map at the step's (x, y), when those floors are one level; false otherwise.
     bool PreferAreaTriggerFloor(Player* bot, BotGuideStep const& step, float x, float y, std::vector<float> const& floors, float& z) const;
+    /// A step acting at a place whose open MONSTER objective is credited by entering a spawned areatrigger: the nearest
+    /// such trigger covering the step's point, its centre on the floor nearest its height; false when none covers it.
+    bool PreferCreditAreaTrigger(Player* bot, BotGuideStep const& step, float& x, float& y, float& z) const;
     /// Diagnostic: the floors at a step point, their UiMap and path, and the z chosen (rate-limited per bot+step).
     void LogFloorChoice(Player* bot, BotGuideStep const& step, float x, float y, std::vector<BotGuideFloorProbe> const& all,
         char const* rule, float chosenZ) const;
