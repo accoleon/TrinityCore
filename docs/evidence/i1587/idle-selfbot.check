@@ -1,0 +1,7 @@
+# Self-bot client idle for 60 min after the Find Group click: the client's idle logout and auto-AFK are refused
+# and the self-bot stays on. Run with: tools/observe/observe <slice> check --since-boot <this file>
+log Bots.log "Bot 'Andra' self_bot on:" >= 1
+log Bots.log "Bot 'Andra' self_bot: client AFK ignored" >= 1
+log Bots.log "Bot 'Andra' self_bot: client idle logout refused" >= 1
+log Bots.log "Bot 'Andra' self_bot off" == 0
+db "SELECT online FROM characters WHERE name='Andra'" == 1

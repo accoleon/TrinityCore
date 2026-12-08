@@ -133,6 +133,7 @@ WorldSession::WorldSession(uint32 id, std::string&& name, uint32 battlenetAccoun
     m_playerSave(false),
     _isBotSession(false),
     _botLogoutRequested(false),
+    _selfBotAfkClearAtMs(0),
     m_sessionDbcLocale(sWorld->GetAvailableDbcLocale(locale)),
     m_sessionDbLocaleIndex(locale),
     _timezoneOffset(timezoneOffset),
@@ -366,6 +367,18 @@ bool WorldSession::Update(uint32 diff, PacketFilter& updater)
     if (!IsBotSession() && IsConnectionIdle() && !HasPermission(rbac::RBAC_PERM_IGNORE_IDLE_CONNECTION))
         m_Socket[CONNECTION_TYPE_REALM]->CloseSocket();
 
+    // A self-bot's Away flag, set to answer its client's idle request, is cleared in a later update so the
+    // client sees it go off and drops its own Away state.
+    if (_selfBotAfkClearAtMs && getMSTimeDiff(_selfBotAfkClearAtMs, getMSTime()) < 0x80000000u)
+    {
+        _selfBotAfkClearAtMs = 0;
+        if (_player && _player->isAFK() && _isBotSession && sBotMgr->IsSelfBot(_player->GetGUID()))
+        {
+            _player->ToggleAFK();
+            TC_LOG_INFO("bots", "Bot '{}' self_bot: client AFK cleared", _player->GetName());
+        }
+    }
+
     ///- Retrieve packets from the receive queue and call the appropriate handlers
     /// not process packets if socket already closed
     WorldPacket* packet = nullptr;
@@ -576,6 +589,11 @@ bool WorldSession::Update(uint32 diff, PacketFilter& updater)
     }
 
     return true;
+}
+
+void WorldSession::ScheduleSelfBotAfkClear(uint32 delayMs)
+{
+    _selfBotAfkClearAtMs = std::max<uint32>(getMSTime() + delayMs, 1);
 }
 
 /// %Log the player out
