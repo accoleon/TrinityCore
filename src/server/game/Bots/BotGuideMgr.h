@@ -682,6 +682,10 @@ public:
     /// A step acting at a place whose open MONSTER objective is credited by entering a spawned areatrigger: the nearest
     /// such trigger covering the step's point, its centre on the floor nearest its height; false when none covers it.
     bool PreferCreditAreaTrigger(Player* bot, BotGuideStep const& step, float& x, float& y, float& z) const;
+    /// A step naming creatures (talk, accept, turnin, kill) whose point has several floors: the floor nearest the
+    /// height of the step's creature spawned near the point, else of a creature spawned at the point; the spawn's own
+    /// position when it is the step's creature within interact reach of the point. False when no such spawn names a floor.
+    bool PreferStepCreatureFloor(Player* bot, BotGuideStep const& step, float& x, float& y, float& z) const;
     /// Diagnostic: the floors at a step point, their UiMap and path, and the z chosen (rate-limited per bot+step).
     void LogFloorChoice(Player* bot, BotGuideStep const& step, float x, float y, std::vector<BotGuideFloorProbe> const& all,
         char const* rule, float chosenZ) const;
@@ -958,6 +962,10 @@ private:
     mutable std::mutex _snapMutex;
     mutable std::unordered_map<BotGuideStep const*, SnapResult> _snapCache;
     mutable std::unordered_map<BotGuideStep const*, SnapResult> _floorTargetCache;
+    /// A creature spawn PreferStepCreatureFloor weighs for a step: \a Named when it is the step's creature, \a Yd its
+    /// horizontal distance from the step's point.
+    struct StepCreatureSpawn { float X = 0.0f, Y = 0.0f, Z = 0.0f, Yd = 0.0f; bool Named = false; uint8 PhaseUseFlags = 0; uint32 PhaseId = 0, PhaseGroup = 0; };
+    mutable std::unordered_map<BotGuideStep const*, std::vector<StepCreatureSpawn>> _stepCreatureCache;
     struct FloorChoice { float Z = 0.0f, FromX = 0.0f, FromY = 0.0f, FromZ = 0.0f; uint32 AtMs = 0; char const* How = "walk"; };
     mutable std::mutex _floorMutex;
     mutable std::map<std::pair<ObjectGuid, BotGuideStep const*>, FloorChoice> _floorCache;   // bot-state: teardown BotGuideMgr::StopBot
