@@ -1,0 +1,5 @@
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_07_34_world_funeral_offerings_personal_loot.sql'" == 1
+db world "SELECT COUNT(*) FROM gameobject_template WHERE entry IN (377472,377475,377477,377478) AND Data1=0 AND Data26=375382" == 4
+db world "SELECT COUNT(*) FROM gameobject_loot_template WHERE Entry IN (111683,111687,111688,111689) AND QuestRequired=1" == 4
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid=r.guid WHERE c.name='Gathfive' AND r.quest=66210" == 1
+log "(gameobject_loot_template|smart_scripts|conditions).*(37747[2578]|11168[3789])" == 0
