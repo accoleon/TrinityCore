@@ -2283,13 +2283,17 @@ namespace BotQuestDetail
     {
         if (objective.Type != QUEST_OBJECTIVE_MONSTER || objective.ObjectID <= 0)
             return false;
-        // An objective that already gained credit is deliverable by definition (14212 got 10-14 of 30
-        // and was still called "nothing can credit it").
         int32 const data = bot->GetQuestObjectiveData(objective);
-        if (data >= objective.Amount || data > 0)
+        if (data >= objective.Amount)
             return false;
 
         uint32 const entry = uint32(objective.ObjectID);
+        // An objective that already gained credit is deliverable by definition (14212 got 10-14 of 30
+        // and was still called "nothing can credit it") - unless a spell kill-credit effect is what credits
+        // it: that credit came from the quest item's own use, and the next credit needs the next use.
+        if (data > 0 && !GetSpellCreditIndex().contains(entry))
+            return false;
+
         return !CreatureEntryIsSpawned(entry) && GetKillCreditCreatures(entry).empty() && !SaiCreditsCreature(entry)
             && !GetSpellClickCreditIndex().contains(entry)     // A script-summoned creature the bot spell-clicks
             && !SpawnedGameObjectSpellCredits(entry);          // A spawned object whose use spell credits it
