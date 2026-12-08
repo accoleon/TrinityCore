@@ -8795,6 +8795,14 @@ void BotQuestMgr::DoClick(Player* bot, State& state, BotGuideStep const& step)
             state.ClickLootStep = UINT32_MAX;
     }
 
+    // The approach lane planner's pick among the step's objects (the one with the cheapest way in, the one whose way
+    // the target layer clears) is the one walked to and clicked.
+    if (!go)
+        if (ObjectGuid const planned = BotTargetMgr::ApproachPick(state.Layer, TargetHintKey(state, &step)); planned.IsGameObject())
+            if (GameObject* pick = ObjectAccessor::GetGameObject(*bot, planned); pick && pick->GetEntry() == step.GameObjectId
+                && pick->isSpawned() && pick->InSamePhase(bot) && BotLootMgr::ChestOpenableBy(bot, pick) && !lootSpent(pick))
+                go = pick;
+
     if (!go)
         go = bot->FindNearestGameObject(step.GameObjectId, BOT_GAMEOBJECT_SEARCH_RANGE, true);
 

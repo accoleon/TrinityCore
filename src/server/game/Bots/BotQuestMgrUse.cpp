@@ -7033,14 +7033,30 @@ void BotQuestMgr::BuildTargetHints(Player* bot, State& state, BotGuideStep const
         }
         else if (step->Action == BotGuideAction::Click && toPoint <= 150.0f)
         {
+            // The spawns around the point that the click can still use: a chest this bot already emptied, or one
+            // not ready to loot, is not where the step acts. With none close to the point (the guide's point lies
+            // between scattered spawns) the spawns farther out are the action points, so the lane leads to an
+            // object rather than to an empty point the click then walks away from.
             std::vector<uint32> const entries = step->GameObjectEntries();
             std::list<GameObject*> objects;
-            bot->GetGameObjectListWithEntryInGrid(objects, 0, searchYd);
-            for (GameObject* object : objects)
-                if (object->isSpawned() && std::find(entries.begin(), entries.end(), object->GetEntry()) != entries.end()
-                    && object->GetExactDist2d(hints.X, hints.Y) <= 25.0f)
-                    hints.ApproachTargets.push_back(BotTargetHints::ApproachTarget{ object->GetGUID(),
-                        object->GetPositionX(), object->GetPositionY(), object->GetPositionZ() });
+            bot->GetGameObjectListWithEntryInGrid(objects, 0, std::max(searchYd, toPoint + 60.0f));
+            auto const usable = [&](GameObject* object)
+            {
+                if (!object->isSpawned() || std::find(entries.begin(), entries.end(), object->GetEntry()) == entries.end()
+                    || !object->InSamePhase(bot) || !BotLootMgr::ChestOpenableBy(bot, object))
+                    return false;
+                Loot const* loot = object->GetGoType() == GAMEOBJECT_TYPE_CHEST ? object->GetLootForPlayer(bot) : nullptr;
+                return !loot || !loot->isLooted();
+            };
+            for (float const radius : { 25.0f, 60.0f })
+            {
+                for (GameObject* object : objects)
+                    if (object->GetExactDist2d(hints.X, hints.Y) <= radius && usable(object))
+                        hints.ApproachTargets.push_back(BotTargetHints::ApproachTarget{ object->GetGUID(),
+                            object->GetPositionX(), object->GetPositionY(), object->GetPositionZ() });
+                if (!hints.ApproachTargets.empty())
+                    break;
+            }
         }
         hints.HasExit = false;
         if (state.Route)
