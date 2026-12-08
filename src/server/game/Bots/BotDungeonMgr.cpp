@@ -5944,8 +5944,19 @@ bool BotDungeonMgr::GuideStepDone(Player* bot, Run const& run, BotGuideStep cons
 
     // A kill the run can see: the creature entry the guide names has died in this
     // run (the counter is fed by `CreditKillBook`'s booked kills, whatever pulled them).
+    // A creature the instance script maps to an encounter is done with that encounter: the guide can name a creature
+    // of the encounter that never dies (The Lost Explorers' Mor'zahi, 267077, a friendly at the camp).
     if (step.Action == BotGuideAction::Kill && step.NpcId)
-        return run.GuideKilled.count(step.NpcId) != 0;
+    {
+        if (run.GuideKilled.count(step.NpcId) != 0)
+            return true;
+        Map* map = bot ? bot->GetMap() : nullptr;
+        InstanceMap* instanceMap = map && map->GetId() == run.MapId ? map->ToInstanceMap() : nullptr;
+        if (InstanceScript* instance = instanceMap ? instanceMap->GetInstanceScript() : nullptr)
+            if (Optional<uint32> boss = instance->GetBossIdOfCreatureEntry(step.NpcId))
+                return instance->GetBossState(*boss) == DONE;
+        return false;
+    }
 
     // Everything else the guide names - an event spawn (`Defeat Grubbis`), a door
     // (`click The Final Chamber`), a talk - is not something a headless bot party
