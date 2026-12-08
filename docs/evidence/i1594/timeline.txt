@@ -1,0 +1,37 @@
+# tools/telemetry/telemetry slice-i1594 timeline Roottest --full (Pulling Root window, rows filtered: no pull_walk repeats)
+file     run  time                  id  event                     by   att  trip  payload
+current    4  12-08 04:51:08.437  5100  Guide.quest.objective     bot   91        {"step":568,"quest":65595,"objective":427424,"objective_type":0,"object":189979,"from":0,"to":1,"required":1}
+current    4  12-08 04:51:08.437  5101  Guide.step.bound          bot   91        {"step":568,"kind":"complete","guide":"Leveling Guides\\Dragonflight (10-70)\\Full Zones (Story + Side Quests)\\The Azure Span (Full Zone)","quest":65595,"objective":4,"action":"talk","group_first":568,"group_end":568}
+current    4  12-08 04:51:08.437  5102  Guide.step.done           bot   91        {"guide":"Leveling Guides\\Dragonflight (10-70)\\Full Zones (Story + Side Quests)\\The Azure Span (Full Zone)","step":568,"zygor_step":308,"ms":1259}
+current    4  12-08 04:51:08.437  5103  Guide.cursor.skipped      bot             {"guide":"Leveling Guides\\Dragonflight (10-70)\\Full Zones (Story + Side Quests)\\The Azure Span (Full Zone)","n":1,"now_at":569,"steps":1013}
+current    4  12-08 04:51:08.437  5104  Guide.step.open           bot   92        {"guide":"Leveling Guides\\Dragonflight (10-70)\\Full Zones (Story + Side Quests)\\The Azure Span (Full Zone)","step":569,"zygor_step":309,"action":"click","quest_id":65595,"objective":5,"npc_id":0,"npc_name":"","gameobject_id":376952,"item_id":0,"from_step":568,"step_map":2444,"step_x":-2575.449951171875,"step_y":4079.4599609375}
+current    4  12-08 04:51:08.495  5106  Guide.interact.click      bot   92        {"step":569,"entry":376952,"guid":"GameObject-0-1-2444-0-376952-0000000010","quest":65595,"result":"used_no_credit","kind":"plain_use"}
+current    4  12-08 04:51:08.495  5107  Guide.interact.use        bot   92        {"step":569,"entry":376952,"guid":"GameObject-0-1-2444-0-376952-0000000010","gameobject":376952,"quest":0,"result":"report_use"}
+current    4  12-08 04:51:08.495  5108  Guide.interact.click      bot   92        {"step":569,"entry":376952,"guid":"GameObject-0-1-2444-0-376952-0000000010","quest":65595,"result":"cast_started","kind":"use_spell","spell":373356,"cast_ms":0,"total_from":4}
+current    4  12-08 04:51:15.037  5140  Combat.knockback.started  bot             {"spell":373365,"origin_x":-2575.219970703125,"origin_y":4078.9599609375,"origin_z":519.6920166015625,"speed_xy":10,"speed_z":3.5,"from_x":-2589.58642578125,"from_y":4085.65283203125,"from_z":522.9159545898438,"to_x":-2590.492919921875,"to_y":4086.0751953125,"to_z":524.1179809570312,"ballistic":true,"flight_s":0.10000000149011612}
+current    4  12-08 04:51:15.227  5141  Guide.quest.objective     bot   92        {"step":569,"quest":65595,"objective":427427,"objective_type":0,"object":190052,"from":0,"to":1,"required":1}
+current    4  12-08 04:51:15.227  5142  Guide.step.bound          bot   92        {"step":569,"kind":"complete","guide":"Leveling Guides\\Dragonflight (10-70)\\Full Zones (Story + Side Quests)\\The Azure Span (Full Zone)","quest":65595,"objective":5,"action":"click","group_first":569,"group_end":569}
+current    4  12-08 04:51:15.227  5143  Guide.step.done           bot   92        {"guide":"Leveling Guides\\Dragonflight (10-70)\\Full Zones (Story + Side Quests)\\The Azure Span (Full Zone)","step":569,"zygor_step":309,"ms":6790}
+current    4  12-08 04:51:15.227  5144  Guide.cursor.skipped      bot             {"guide":"Leveling Guides\\Dragonflight (10-70)\\Full Zones (Story + Side Quests)\\The Azure Span (Full Zone)","n":1,"now_at":570,"steps":1013}
+current    4  12-08 04:51:15.227  5145  Guide.step.open           bot   93        {"guide":"Leveling Guides\\Dragonflight (10-70)\\Full Zones (Story + Side Quests)\\The Azure Span (Full Zone)","step":570,"zygor_step":310,"action":"kill","quest_id":65595,"objective":6,"npc_id":185326,"npc_name":"Root of Decay","gameobject_id":0,"item_id":0,"from_step":569,"step_map":2444,"step_x":-2575.449951171875,"step_y":4076.199951171875,"alive_within_reach":[{"entry":185326,"alive":0}],"reach_yd":45,"phases":"18098,19766,19801,"}
+current    4  12-08 04:51:15.287  5151  Combat.knockback.landed   bot             {"phase":"landing","x":-2589.910888671875,"y":4085.908203125,"z":523.3731079101562,"floor_z":523.3731079101562,"dest_dist":0.6055136322975159,"in_combat":false,"motion":8,"spline":true}
+(times PST (America/Los_Angeles; --utc for UTC); files: tools/telemetry/telemetry slice-i1594 files)
+spans: tools/telemetry/telemetry slice-i1594@<file> attempts Roottest --run <run> | tools/telemetry/telemetry slice-i1594@<file> trips Roottest --run <run>
+
+# first and last pull_walk
+current    4  12-08 04:51:08.688  5109  Guide.interact.click        bot   92        {"step":569,"entry":376952,"guid":"GameObject-0-1-2444-0-376952-0000000010","quest":65595,"result":"pull_walk","spell":373356,"yd":19.44451141357422,"from_yd":7.444510459899902}
+current    4  12-08 04:51:13.724  5136  Guide.interact.click        bot   92        {"step":569,"entry":376952,"guid":"GameObject-0-1-2444-0-376952-0000000010","quest":65595,"result":"pull_walk","spell":373356,"yd":19.44451141357422,"from_yd":7.444510459899902}
+
+# kill and turn-in
+file     run  time                  id  event                        by   att  trip  payload
+current    4  12-08 04:55:41.437  5350  Guide.quest.objective        bot   93        {"step":570,"quest":65595,"objective":423130,"objective_type":0,"object":185326,"from":0,"to":1,"required":1}
+current    4  12-08 04:55:41.437  5351  Guide.quest.objectives_done  bot   93        {"step":570,"quest":65595}
+current    4  12-08 04:55:41.437  5352  Guide.step.done              bot   93        {"guide":"Leveling Guides\\Dragonflight (10-70)\\Full Zones (Story + Side Quests)\\The Azure Span (Full Zone)","step":570,"zygor_step":310,"ms":266210}
+current    4  12-08 04:55:41.689  5360  Guide.step.done              bot   95        {"guide":"Leveling Guides\\Dragonflight (10-70)\\Full Zones (Story + Side Quests)\\The Azure Span (Full Zone)","step":571,"zygor_step":311,"ms":251}
+current    4  12-08 04:56:01.810  5378  Guide.quest.turned_in        bot   96        {"step":572,"quest":65595,"quest_level":57,"to":"npc","entry":183997,"xp":9700,"reward_item":0}
+current    4  12-08 04:56:01.810  5379  Guide.step.done              bot   96        {"guide":"Leveling Guides\\Dragonflight (10-70)\\Full Zones (Story + Side Quests)\\The Azure Span (Full Zone)","step":572,"zygor_step":311,"ms":19871}
+(times PST (America/Los_Angeles; --utc for UTC); files: tools/telemetry/telemetry slice-i1594 files)
+spans: tools/telemetry/telemetry slice-i1594@<file> attempts Roottest --run <run> | tools/telemetry/telemetry slice-i1594@<file> trips Roottest --run <run>
+
+# objective_no_credit rows since staging (count)
+0
