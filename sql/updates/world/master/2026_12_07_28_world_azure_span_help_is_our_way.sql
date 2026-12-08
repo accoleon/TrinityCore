@@ -2,7 +2,9 @@
 -- quest-required loot row), the kit is spawned on the table at the Zygor point 45.72,25.85 of the tower's top room
 -- (floor z 1262.05, table top 1263.05), and the injured Venderthvan 197113 lies on the balcony at the Zygor point
 -- 46.43,25.68 (z 1259.11). Clicking him casts Bandaging 390798 (kill credit 197181 on the caster) for a clicker
--- that holds the quest and the bandages.
+-- that holds the quest, has collected the bandages and has not healed him yet. The bandages are a quest-bound item
+-- (objective 431434 Flags2 1): they count on the objective and never enter the bags, so the click's condition reads
+-- the objective's progress, not an item count.
 -- Heleth the Wise 197100 and Venderthvan 197201 stand on the top room's floor (z ~1262), the only navmesh layer
 -- the balcony connects to; the dome's outer roof (z ~1331) above them is a separate navmesh island.
 -- A Claw in Need (71095), Is A Claw Indeed (71096) and A Helping Claw (71097) have no script for their gossip
@@ -34,7 +36,8 @@ INSERT INTO `npc_spellclick_spells` (`npc_entry`, `spell_id`, `cast_flags`, `use
 DELETE FROM `conditions` WHERE `SourceTypeOrReferenceId` = 18 AND `SourceGroup` = 197113 AND `SourceEntry` = 390798;
 INSERT INTO `conditions` (`SourceTypeOrReferenceId`, `SourceGroup`, `SourceEntry`, `SourceId`, `ElseGroup`, `ConditionTypeOrReference`, `ConditionTarget`, `ConditionValue1`, `ConditionValue2`, `ConditionValue3`, `ConditionStringValue1`, `NegativeCondition`, `ErrorType`, `ErrorTextId`, `ScriptName`, `Comment`) VALUES
 (18, 197113, 390798, 0, 0, 9, 0, 71094, 0, 0, '', 0, 0, 0, '', 'Venderthvan - Bandaging spellclick requires Help Is Our Way! taken'),
-(18, 197113, 390798, 0, 0, 2, 0, 200514, 1, 0, '', 0, 0, 0, '', 'Venderthvan - Bandaging spellclick requires Salve-Soaked Bandages');
+(18, 197113, 390798, 0, 0, 48, 0, 431434, 0, 1, '', 0, 0, 0, '', 'Venderthvan - Bandaging spellclick requires the Salve-Soaked Bandages objective done'),
+(18, 197113, 390798, 0, 0, 48, 0, 431436, 0, 0, '', 0, 0, 0, '', 'Venderthvan - Bandaging spellclick requires Venderthvan not yet healed');
 
 DELETE FROM `disables` WHERE `sourceType` = 1 AND `entry` IN (71095, 71096, 71097);
 INSERT INTO `disables` (`sourceType`, `entry`, `flags`, `params_0`, `params_1`, `comment`) VALUES
