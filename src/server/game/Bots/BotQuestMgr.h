@@ -2321,6 +2321,7 @@ private:
     /// same way a player does (the pet bar's dismiss command). True = the tick is spent.
     bool DrivePossessedUnit(Player* bot, State& state, BotGuideStep const& step);
     bool WalkOutOfHeldPull(Player* bot, State& state, BotGuideStep const& step);
+    bool UseSplashedBobber(Player* bot, State& state, BotGuideStep const& step);
     /// One `quest Q objective N ... credited` line per objective of the quest the pet actions serve.
     void TrackPetActionCredits(Player* bot, State& state);
 
