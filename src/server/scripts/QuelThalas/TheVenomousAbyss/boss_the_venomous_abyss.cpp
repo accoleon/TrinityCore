@@ -3016,8 +3016,9 @@ struct npc_venomous_abyss_timed_add : public ScriptedAI
             DoZoneInCombat();
         else
             me->SetReactState(REACT_PASSIVE);
+        // Not attackable, yet not immune to players: an add immune to players cannot hit them with its own spells.
         if (Untargetable())
-            me->SetUnitFlag(UnitFlags(UNIT_FLAG_NON_ATTACKABLE | UNIT_FLAG_IMMUNE_TO_PC));
+            me->SetUnitFlag(UNIT_FLAG_NON_ATTACKABLE);
         if (me->GetEntry() == NPC_SOUL_FRAGMENT)
         {
             me->SetWalk(true);
@@ -3170,57 +3171,75 @@ private:
     bool _empowered = false;
 };
 
-// Caustic Waves (Ula'tek and Gore Rattle): venom waves run in straight lines from the caster toward several players. The
-// lanes are marked on the floor for the 6 s cast; when it ends every player standing in a lane is hit.
+// Caustic Waves (Ula'tek and Gore Rattle): when the 6 s cast ends, venom waves roll out from the caster along straight
+// lanes toward several players at CausticWaveSpeed. A player sees the stretch of lane the wave reaches within the next
+// second marked on the floor; every player the front passes while standing in the lane is hit once.
 namespace
 {
-struct CausticWaveLane
-{
-    float X0, Y0, X1, Y1;
-};
-
 constexpr float CausticWaveLength = 60.0f;
 constexpr float CausticWaveHalfWidth = 3.0f;
+constexpr float CausticWaveSpeed = 12.0f;
+constexpr uint32 CausticWaveStepMs = 250;
 constexpr uint32 CausticWaveLanes = 4;
 
-std::vector<CausticWaveLane> MarkCausticWaves(Unit* caster, uint32 castMs)
+struct CausticWaveRun
 {
-    std::vector<CausticWaveLane> lanes;
-    for (Player* player : RandomPlayers(caster, CausticWaveLanes, caster->GetVictim()))
-    {
-        float const angle = caster->GetAbsoluteAngle(player);
-        CausticWaveLane lane { caster->GetPositionX(), caster->GetPositionY(),
-            caster->GetPositionX() + CausticWaveLength * std::cos(angle), caster->GetPositionY() + CausticWaveLength * std::sin(angle) };
-        lanes.push_back(lane);
-        // The lane as a chain of marked circles from the caster's edge to its end.
-        for (float d = caster->GetCombatReach() + CausticWaveHalfWidth; d <= CausticWaveLength; d += CausticWaveHalfWidth * 1.5f)
-            BotHazard::NotePendingImpact(caster, lane.X0 + d * std::cos(angle), lane.Y0 + d * std::sin(angle), CausticWaveHalfWidth,
-                SPELL_CAUSTIC_WAVES_DAMAGE, castMs);
-    }
-    return lanes;
+    float X = 0.0f;
+    float Y = 0.0f;
+    std::vector<float> Angles;
+    std::vector<std::set<ObjectGuid>> Hit;
+    float Front = 0.0f;
+    uint32 Hits = 0;
+};
+
+void MarkWaveStretch(Unit* caster, CausticWaveRun const& run, float from, float to)
+{
+    for (float angle : run.Angles)
+        for (float d = from; d < to; d += CausticWaveHalfWidth)
+            BotHazard::NotePendingImpact(caster, run.X + d * std::cos(angle), run.Y + d * std::sin(angle), CausticWaveHalfWidth,
+                SPELL_CAUSTIC_WAVES_DAMAGE, uint32((d - run.Front) / CausticWaveSpeed * 1000.0f) + CausticWaveStepMs);
 }
 
-void HitCausticWaves(Unit* caster, uint32 bossId, std::vector<CausticWaveLane> const& lanes)
+// The lanes, from the caster toward players other than its tank; the first second of each is marked at once.
+CausticWaveRun StartCausticWaves(Unit* caster)
 {
-    uint32 hits = 0;
-    for (Player* player : LivingPlayers(caster))
+    CausticWaveRun run;
+    run.X = caster->GetPositionX();
+    run.Y = caster->GetPositionY();
+    run.Front = caster->GetCombatReach();
+    for (Player* player : RandomPlayers(caster, CausticWaveLanes, caster->GetVictim()))
+        run.Angles.push_back(caster->GetAbsoluteAngle(player));
+    run.Hit.resize(run.Angles.size());
+    MarkWaveStretch(caster, run, run.Front, run.Front + CausticWaveSpeed);
+    return run;
+}
+
+// One step of the fronts; false once they have run the lanes' length.
+bool AdvanceCausticWaves(Unit* caster, uint32 bossId, CausticWaveRun& run)
+{
+    float const next = run.Front + CausticWaveSpeed * CausticWaveStepMs / 1000.0f;
+    for (std::size_t i = 0; i < run.Angles.size(); ++i)
     {
-        for (CausticWaveLane const& lane : lanes)
+        float const c = std::cos(run.Angles[i]), s = std::sin(run.Angles[i]);
+        for (Player* player : LivingPlayers(caster))
         {
-            float const dx = lane.X1 - lane.X0, dy = lane.Y1 - lane.Y0;
-            float const length2 = dx * dx + dy * dy;
-            float t = length2 > 0.0f ? ((player->GetPositionX() - lane.X0) * dx + (player->GetPositionY() - lane.Y0) * dy) / length2 : 0.0f;
-            t = std::clamp(t, 0.0f, 1.0f);
-            float const px = lane.X0 + t * dx - player->GetPositionX(), py = lane.Y0 + t * dy - player->GetPositionY();
-            if (std::sqrt(px * px + py * py) <= CausticWaveHalfWidth + player->GetCombatReach())
-            {
-                caster->CastSpell(player, SPELL_CAUSTIC_WAVES_DAMAGE, Triggered());
-                ++hits;
-                break;
-            }
+            float const dx = player->GetPositionX() - run.X, dy = player->GetPositionY() - run.Y;
+            float const along = dx * c + dy * s;
+            float const across = std::fabs(-dx * s + dy * c);
+            if (along < run.Front - player->GetCombatReach() || along > next + player->GetCombatReach()
+                || across > CausticWaveHalfWidth + player->GetCombatReach() || run.Hit[i].contains(player->GetGUID()))
+                continue;
+            run.Hit[i].insert(player->GetGUID());
+            caster->CastSpell(player, SPELL_CAUSTIC_WAVES_DAMAGE, Triggered());
+            ++run.Hits;
         }
     }
-    LogEncounter(caster, bossId, Trinity::StringFormat("{} Caustic Waves: {} lane(s), {} player(s) hit", caster->GetName(), lanes.size(), hits));
+    MarkWaveStretch(caster, run, run.Front + CausticWaveSpeed, next + CausticWaveSpeed);
+    run.Front = next;
+    if (run.Front < CausticWaveLength)
+        return true;
+    LogEncounter(caster, bossId, Trinity::StringFormat("{} Caustic Waves: {} lane(s), {} player(s) hit", caster->GetName(), run.Angles.size(), run.Hits));
+    return false;
 }
 }
 
@@ -3251,7 +3270,8 @@ struct boss_ulatek : public VenomousAbyssBossAI
         EVENT_WEAKENED_DOOMSCALE,
         EVENT_WIPE_CHECK,
         EVENT_CAUSTIC_WAVES_HIT,
-        EVENT_NECROTIC_VAPORS_STACK
+        EVENT_NECROTIC_VAPORS_STACK,
+        EVENT_CAUSTIC_WAVES_START
     };
 
     static char const* StageName(uint8 stage)
@@ -3375,12 +3395,15 @@ struct boss_ulatek : public VenomousAbyssBossAI
                     break;
                 case EVENT_CAUSTIC_WAVES:
                     Cast(SPELL_CAUSTIC_WAVES, me, false);
-                    _waves = MarkCausticWaves(me, 6000);
-                    events.ScheduleEvent(EVENT_CAUSTIC_WAVES_HIT, 6s);
+                    events.ScheduleEvent(EVENT_CAUSTIC_WAVES_START, 6s);
+                    break;
+                case EVENT_CAUSTIC_WAVES_START:
+                    _waves = StartCausticWaves(me);
+                    events.ScheduleEvent(EVENT_CAUSTIC_WAVES_HIT, Milliseconds(CausticWaveStepMs));
                     break;
                 case EVENT_CAUSTIC_WAVES_HIT:
-                    HitCausticWaves(me, DATA_ULATEK, _waves);
-                    _waves.clear();
+                    if (AdvanceCausticWaves(me, DATA_ULATEK, _waves))
+                        events.Repeat(Milliseconds(CausticWaveStepMs));
                     break;
                 case EVENT_NECROTIC_VAPORS_STACK:
                     Cast(SPELL_NECROTIC_VAPORS, me, true, "the pool is stirred");
@@ -3438,7 +3461,7 @@ private:
     uint8 _stage = STAGE_ONE;
     bool _dormant = false;
     uint32 _callCount = 0;
-    std::vector<CausticWaveLane> _waves;
+    CausticWaveRun _waves;
 };
 
 // 259555 - Gore Rattle (DungeonEncounter 3492): Ula'tek's tail, rooted where it lies. Spectral Coils 20 s, 104 s and 274 s
@@ -3455,7 +3478,8 @@ struct boss_gore_rattle : public VenomousAbyssBossAI
         EVENT_MEPHITIC_THRASH,
         EVENT_CAUSTIC_WAVES,
         EVENT_MELEE_CHECK,
-        EVENT_CAUSTIC_WAVES_HIT
+        EVENT_CAUSTIC_WAVES_HIT,
+        EVENT_CAUSTIC_WAVES_START
     };
 
     void Reset() override
@@ -3539,12 +3563,15 @@ struct boss_gore_rattle : public VenomousAbyssBossAI
                 }
                 case EVENT_CAUSTIC_WAVES:
                     Cast(SPELL_CAUSTIC_WAVES_TAIL, me, false);
-                    _waves = MarkCausticWaves(me, 6000);
-                    events.ScheduleEvent(EVENT_CAUSTIC_WAVES_HIT, 6s);
+                    events.ScheduleEvent(EVENT_CAUSTIC_WAVES_START, 6s);
+                    break;
+                case EVENT_CAUSTIC_WAVES_START:
+                    _waves = StartCausticWaves(me);
+                    events.ScheduleEvent(EVENT_CAUSTIC_WAVES_HIT, Milliseconds(CausticWaveStepMs));
                     break;
                 case EVENT_CAUSTIC_WAVES_HIT:
-                    HitCausticWaves(me, DATA_ULATEK, _waves);
-                    _waves.clear();
+                    if (AdvanceCausticWaves(me, DATA_ULATEK, _waves))
+                        events.Repeat(Milliseconds(CausticWaveStepMs));
                     break;
                 case EVENT_MELEE_CHECK:
                 {
@@ -3580,7 +3607,7 @@ private:
     uint32 _slamCooldown = 0;
     uint32 _coilCasts = 0;
     uint32 _coilsLeft = 0;
-    std::vector<CausticWaveLane> _waves;
+    CausticWaveRun _waves;
 };
 
 // 1288624 - Dreadful Presence: the periodic trigger names no spell; each tick is Malacrass's raid damage 1288635.
