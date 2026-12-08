@@ -4526,7 +4526,7 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
         // would refuse the cast with SPELL_FAILED_CANT_DO_THAT_RIGHT_NOW (215).
         if (bot->GetVehicle() && castInfo->CheckVehicle(bot) != SPELL_CAST_OK)
         {
-            if (StateFor(bot).RefusalLogged.insert((uint64(castId) << 8) | 6u).second)
+            if (StateFor(bot).RefusalLogged.Due((uint64(castId) << 8) | 6u))
                 FightSpan(BotEvent("Combat", "rotation", "cast").Bot(bot), bot).Str("what", "not_cast").Str("gate", "vehicle_seat")
                     .Str("strategy", strategyName).Str("spell", gateSpell)
                     .UInt("vehicle_entry", bot->GetVehicleBase() ? bot->GetVehicleBase()->GetEntry() : 0).Str("site", BOT_ROTATION_SITE).Emit();
@@ -4642,7 +4642,7 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
         // spell roots the bot while the retreat's re-aim needs it to move.
         if ((castInfo->IsChanneled() || castInfo->CalcCastTime() > 0) && sBotQuestMgr->IsRetreating(bot))
         {
-            if (StateFor(bot).RefusalLogged.insert((uint64(castId) << 8) | 5u).second)
+            if (StateFor(bot).RefusalLogged.Due((uint64(castId) << 8) | 5u))
                 FightSpan(BotEvent("Combat", "rotation", "cast").Bot(bot), bot).Str("what", "not_cast").Str("gate", "retreat_cast_time")
                     .Str("strategy", strategyName).Str("spell", gateSpell).Str("site", BOT_ROTATION_SITE).Emit();
             noteBlocked("retreat_cast_time", castId, rule.Line);
@@ -4654,7 +4654,7 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
         if (BotAI const* const ai = dynamic_cast<BotAI const*>(bot->GetAI());
             ai && ai->IsHazardEscaping() && BotAI::CastHoldsInPlace(bot, castInfo))
         {
-            if (StateFor(bot).RefusalLogged.insert((uint64(castId) << 8) | 7u).second)
+            if (StateFor(bot).RefusalLogged.Due((uint64(castId) << 8) | 7u))
                 FightSpan(BotEvent("Combat", "rotation", "cast").Bot(bot), bot).Str("what", "not_cast").Str("gate", "hazard_escape")
                     .Str("strategy", strategyName).Str("spell", gateSpell).Str("site", BOT_ROTATION_SITE).Emit();
             noteBlocked("hazard_escape", castId, rule.Line);
@@ -4666,7 +4666,7 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
         if (castTarget && castTarget != bot && bot->IsFriendlyTo(castTarget) && castInfo->DmgClass != SPELL_DAMAGE_CLASS_MELEE
             && !castInfo->HasAttribute(SPELL_ATTR2_IGNORE_LINE_OF_SIGHT) && InterferenceRefuses(bot, castTarget))
         {
-            if (StateFor(bot).RefusalLogged.insert((uint64(castId) << 8) | 10u).second)
+            if (StateFor(bot).RefusalLogged.Due((uint64(castId) << 8) | 10u))
                 FightSpan(BotEvent("Combat", "rotation", "cast").Bot(bot), bot).Str("what", "not_cast").Str("gate", "interference")
                     .Str("strategy", strategyName).Str("spell", gateSpell).Str("target", castTarget->GetName())
                     .Str("site", BOT_ROTATION_SITE).UInt("line", rule.Line).Emit();
@@ -4675,7 +4675,7 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
         }
         if (!bot->GetSpellHistory()->IsReady(castInfo))
         {
-            if (StateFor(bot).RefusalLogged.insert((uint64(castId) << 8) | 1u).second)
+            if (StateFor(bot).RefusalLogged.Due((uint64(castId) << 8) | 1u))
                 FightSpan(BotEvent("Combat", "rotation", "cast").Bot(bot), bot).Str("what", "not_cast").Str("gate", "ready")
                     .Str("strategy", strategyName).Str("spell", gateSpell).Str("site", BOT_ROTATION_SITE).Emit();
             noteBlocked("ready", castId, rule.Line);
@@ -4683,7 +4683,7 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
         }
         if (bot->GetSpellHistory()->HasGlobalCooldown(castInfo))
         {
-            if (StateFor(bot).RefusalLogged.insert((uint64(castId) << 8) | 2u).second)
+            if (StateFor(bot).RefusalLogged.Due((uint64(castId) << 8) | 2u))
                 FightSpan(BotEvent("Combat", "rotation", "cast").Bot(bot), bot).Str("what", "not_cast").Str("gate", "gcd")
                     .Str("strategy", strategyName).Str("spell", gateSpell).Str("site", BOT_ROTATION_SITE).Emit();
             noteBlocked("gcd", castId, rule.Line);
@@ -4708,7 +4708,7 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
                     listed = BotRotationDsl::DoNotDispelAuraOn(castTarget, DispelType(type));
             if (listed)
             {
-                if (StateFor(bot).RefusalLogged.insert((uint64(castId) << 8) | 9u).second)
+                if (StateFor(bot).RefusalLogged.Due((uint64(castId) << 8) | 9u))
                     FightSpan(BotEvent("Combat", "rotation", "cast").Bot(bot), bot).Str("what", "not_cast").Str("gate", "do_not_dispel")
                         .Str("strategy", strategyName).Str("spell", gateSpell).Str("target", castTarget->GetName()).UInt("aura", listed)
                         .Str("site", BOT_ROTATION_SITE).UInt("line", rule.Line).Emit();
@@ -4760,7 +4760,7 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
                     }
                 if (hazard)
                 {
-                    if (StateFor(bot).RefusalLogged.insert((uint64(castId) << 8) | 11u).second)
+                    if (StateFor(bot).RefusalLogged.Due((uint64(castId) << 8) | 11u))
                         FightSpan(BotEvent("Combat", "rotation", "cast").Bot(bot), bot).Str("what", "not_cast").Str("gate", "strike_hazard")
                             .Str("strategy", strategyName).Str("spell", gateSpell).UInt("hazard_entry", hazard->GetEntry())
                             .Real("radius", areaRadius).Real("hazard_yd", centre->GetExactDist(hazard)).Str("site", BOT_ROTATION_SITE)
@@ -5105,10 +5105,8 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
 
         // The core's own refusal, named. The result is the core's
         // `Spell::CheckCast` (`Spell.cpp:5745`, reached through `WorldObject::CastSpell`,
-        // `Object.cpp:2222`); the site is this call. One line per (bot, spell), so a rotation that
-        // keeps asking for an impossible cast does not flood.
-        // A NO_POWER refusal repeats as the pool drains and refills, so it is logged once per
-        // 5 s bucket instead of once per level (every other result keeps one line per spell).
+        // `Object.cpp:2222`); the site is this call. One line per (bot, spell) per 5 s bucket, so a
+        // rotation that keeps asking for an impossible cast does not flood and a lasting refusal stays visible.
         bool logRefusal;
         if (result == SPELL_FAILED_NO_POWER)
         {
@@ -5118,7 +5116,7 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
             stored = bucket;
         }
         else
-            logRefusal = StateFor(bot).RefusalLogged.insert((uint64(castId) << 8) | 3u).second;
+            logRefusal = StateFor(bot).RefusalLogged.Due((uint64(castId) << 8) | 3u);
         if (logRefusal)
         {
             char const* const resultName = SpellCastResultName(result);

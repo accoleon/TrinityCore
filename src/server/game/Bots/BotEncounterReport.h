@@ -71,6 +71,20 @@ public:
     static void OnPlayerEnter(BotEncounterBook* book, Player* player);
     static void OnPlayerLeave(BotEncounterBook* book, Player* player);
 
+    /// A script passes a hit on to another unit inside this scope (a shared health pool): Unit::DealDamage counts it
+    /// against the receiving unit's health but credits no attacker with it, here, in `Combat.damage.done` or in the
+    /// combat metrics - the attacker's own hit on the first unit is already counted.
+    class TC_GAME_API ForwardedDamageScope
+    {
+    public:
+        ForwardedDamageScope();
+        ~ForwardedDamageScope();
+        ForwardedDamageScope(ForwardedDamageScope const&) = delete;
+        ForwardedDamageScope& operator=(ForwardedDamageScope const&) = delete;
+    };
+    /// Whether this thread is inside a ForwardedDamageScope.
+    static bool IsForwardingDamage();
+
     /// Unit::DealDamage: one hit, before the victim's health moves. \a health = the victim's health before the hit,
     /// \a applied = the damage the hit applies (`damageTaken`), \a killed = it is the killing blow, \a absorbed = the part
     /// the victim's shields ate.

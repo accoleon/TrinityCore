@@ -24,6 +24,7 @@
 #include "ObjectGuid.h"
 #include "Optional.h"
 #include "SharedDefines.h"
+#include "Timer.h"
 #include <map>
 #include <deque>
 #include <set>
@@ -277,7 +278,24 @@ struct BotRotationState
     uint32 NextSwapMs = 0;                     // was `_nextSwapMs`
     uint8 SkipLogLevel = 0;                    // was `_skipLogLevel`
     std::set<uint32> SkipLogged;               // was `_skipLogged`
-    std::set<uint64> RefusalLogged;            // was `_refusalLogged`
+    /// A refused cast (bot, spell, gate) logs once per REFUSAL_LOG_BUCKET_MS bucket: a gate that holds a spell for
+    /// most of a fight stays visible in the log without a line per tick. One bucket per key (bounded).
+    struct RefusalLogLimiter
+    {
+        static constexpr uint32 REFUSAL_LOG_BUCKET_MS = 5000;
+        std::unordered_map<uint64, uint32> Bucket;
+        bool Due(uint64 key)
+        {
+            uint32 const bucket = getMSTime() / REFUSAL_LOG_BUCKET_MS + 1;
+            uint32& stored = Bucket[key];
+            if (stored == bucket)
+                return false;
+            stored = bucket;
+            return true;
+        }
+        void clear() { Bucket.clear(); }
+    };
+    RefusalLogLimiter RefusalLogged;
     /// NO_POWER logs once per 5 s bucket per spell; one bucket per spell (bounded), not a set key per bucket.
     std::unordered_map<uint32, uint32> NoPowerLogBucket;
     /// The open `Combat.rotation.pool` span - a `cast ... pool` rule whose gates pass and whose

@@ -414,6 +414,26 @@ void BotEncounterReport::OnPlayerLeave(BotEncounterBook* book, Player* player)
     itr->second.PresentSince = 0;
 }
 
+namespace
+{
+    thread_local uint32 t_forwardedDamageDepth = 0;
+}
+
+BotEncounterReport::ForwardedDamageScope::ForwardedDamageScope()
+{
+    ++t_forwardedDamageDepth;
+}
+
+BotEncounterReport::ForwardedDamageScope::~ForwardedDamageScope()
+{
+    --t_forwardedDamageDepth;
+}
+
+bool BotEncounterReport::IsForwardingDamage()
+{
+    return t_forwardedDamageDepth != 0;
+}
+
 void BotEncounterReport::OnDamage(BotEncounterBook* book, Unit* attacker, Unit* victim, uint32 health, uint32 applied, bool killed,
     uint32 absorbed, SpellInfo const* spell, bool crit)
 {

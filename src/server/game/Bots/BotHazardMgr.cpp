@@ -182,7 +182,18 @@ bool BotHazard::GetCreatureHazardRadius(Creature* creature, float& radius)
             if (!triggered || !IsHarmfulGroundSpell(triggered))
                 continue;
 
-            radius = std::max(radius, std::max(effect.CalcRadius(creature).Max, MIN_RADIUS));
+            // The area is the triggered spell's: the periodic-trigger aura effect carries no radius of its own.
+            // A triggered area at least ROOM_WIDE_RADIUS wide covers the whole fight and has no outside to step
+            // to, so it is raid-wide damage, not a ground hazard.
+            float area = effect.CalcRadius(creature).Max;
+            for (SpellEffectInfo const& hit : triggered->GetEffects())
+                if (hit.IsEffect())
+                    area = std::max({ area, hit.CalcRadius(creature, SpellTargetIndex::TargetA).Max,
+                        hit.CalcRadius(creature, SpellTargetIndex::TargetB).Max });
+            if (area >= ROOM_WIDE_RADIUS)
+                continue;
+
+            radius = std::max(radius, std::max(area, MIN_RADIUS));
             return true;
         }
     }
