@@ -1293,7 +1293,12 @@ bool BotQuestMgr::DriveControlledVehicle(Player* bot, State& state, BotGuideStep
         // step's point (the golem 42601 despawns on leaving its area and the turn-in step times out). An airborne one
         // (Wyrmrest Vanquisher 27996, Wintergarde Gryphon 27258) is still driven to the step's point and left there:
         // leaving it in the air drops the bot.
-        if (engage == VehicleEngage::None && state.WeaponVehicle == vehicle->GetGUID() && !vehicle->IsFlying())
+        // A ride summoned for the bot itself is its mount while the quest is open, also once its spells have no target
+        // left: it is driven to the step's point below, not left.
+        TempSummon const* const ownRide = quested->ToTempSummon();
+        bool const ridesOn = ownRide && ownRide->GetSummonerGUID() == bot->GetGUID() && questId
+            && bot->GetQuestStatus(questId) == QUEST_STATUS_INCOMPLETE && step.HasCoordinate();
+        if (engage == VehicleEngage::None && state.WeaponVehicle == vehicle->GetGUID() && !vehicle->IsFlying() && !ridesOn)
         {
             // A weapon with an escape of its own (Scarlet Cannon 28833's Skeletal Gryphon Escape 52588 hands the
             // rider to a Scourge Gryphon 28864 that flies it back to Death's Breach) is left by that spell, as a player

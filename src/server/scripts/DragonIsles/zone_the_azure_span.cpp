@@ -30,7 +30,9 @@
 #include "ScriptedCreature.h"
 #include "Spell.h"
 #include "SpellInfo.h"
+#include "SpellMgr.h"
 #include "SpellScript.h"
+#include "TemporarySummon.h"
 #include "Vehicle.h"
 
 enum ArcanePruning
@@ -369,6 +371,107 @@ private:
     Milliseconds _checkTimer;
 };
 
+enum MakingAMountainOutOfAGnollHill
+{
+    QUEST_MAKING_A_MOUNTAIN                 = 65594,
+    SPELL_SUMMON_AND_MAINTAIN_RIDING_SLIME  = 368330,
+    SPELL_SLIME_LUNGE                       = 373617,
+    NPC_DECAY_TOTEM                         = 186137
+};
+
+namespace RidingSlime
+{
+    constexpr float LungeRadius = 6.0f;
+    constexpr uint32 LungeDamage = 85000;
+
+    Player* Rider(Unit* slime)
+    {
+        Vehicle* kit = slime->GetVehicleKit();
+        if (!kit)
+            return nullptr;
+        for (auto const& [seatId, seat] : kit->Seats)
+            if (Player* passenger = ObjectAccessor::GetPlayer(*slime, seat.Passenger.Guid))
+                return passenger;
+        return nullptr;
+    }
+
+    // The ride lasts while its summoner's quest is open: once it is complete (the hilltop reached) or gone, the
+    // summoner's aura that keeps the slime is removed, which sets the rider down and dismisses the slime.
+    void EndRide(Creature* slime, Player* summoner, char const* why)
+    {
+        TC_LOG_INFO("scripts.azure_span", "Purified Slime of {} dismissed: {}", summoner->GetGUID().ToString(), why);
+        if (summoner->GetVehicleBase() == slime)
+            summoner->ExitVehicle();
+        if (summoner->HasAura(SPELL_SUMMON_AND_MAINTAIN_RIDING_SLIME))
+            summoner->RemoveAurasDueToSpell(SPELL_SUMMON_AND_MAINTAIN_RIDING_SLIME);
+        else
+            slime->DespawnOrUnsummon();
+    }
+}
+
+// 185762 - Purified Slime (the ridden slime)
+// Lunge leaps at its target; the landing destroys the Decay Totems and strikes the gnolls around it.
+struct npc_azure_span_riding_slime : public ScriptedAI
+{
+    npc_azure_span_riding_slime(Creature* creature) : ScriptedAI(creature), _checkTimer(1s) { }
+
+    void MovementInform(uint32 type, uint32 id) override
+    {
+        if (type != EFFECT_MOTION_TYPE || id != EVENT_JUMP)
+            return;
+
+        Player* rider = RidingSlime::Rider(me);
+        std::vector<Unit*> const enemies = TomeOfSpellflinging::EnemiesAround(me, me->GetPosition(), RidingSlime::LungeRadius);
+        uint32 totems = 0;
+        for (Unit* enemy : enemies)
+        {
+            if (enemy->GetEntry() == NPC_DECAY_TOTEM || enemy->ToCreature()->GetCreatureTemplate()->KillCredit[0] == NPC_DECAY_TOTEM)
+                ++totems;
+            SpellNonMeleeDamage damageInfo(me, enemy, sSpellMgr->AssertSpellInfo(SPELL_SLIME_LUNGE, me->GetMap()->GetDifficultyID()),
+                SpellCastVisual(), SPELL_SCHOOL_MASK_NATURE);
+            damageInfo.damage = RidingSlime::LungeDamage;
+            Unit::DealDamageMods(damageInfo.attacker, damageInfo.target, damageInfo.damage, &damageInfo.absorb);
+            me->SendSpellNonMeleeDamageLog(&damageInfo);
+            me->DealSpellDamage(&damageInfo, false);
+        }
+        TC_LOG_INFO("scripts.azure_span", "Lunge of the Purified Slime ridden by {} landed at ({:.1f}, {:.1f}): {} struck, {} of them Decay Totems",
+            rider ? rider->GetGUID().ToString() : "nobody", me->GetPositionX(), me->GetPositionY(), enemies.size(), totems);
+    }
+
+    void PassengerBoarded(Unit* passenger, int8 /*seatId*/, bool apply) override
+    {
+        if (apply)
+            _boarded = true;
+        else if (passenger->IsPlayer())
+            _riderLeft = true;
+    }
+
+    void UpdateAI(uint32 diff) override
+    {
+        _checkTimer -= Milliseconds(diff);
+        if (_checkTimer > 0s)
+            return;
+        _checkTimer = 1s;
+
+        TempSummon* summon = me->ToTempSummon();
+        Player* summoner = summon ? ObjectAccessor::GetPlayer(*me, summon->GetSummonerGUID()) : nullptr;
+        if (!summoner)
+        {
+            me->DespawnOrUnsummon();
+            return;
+        }
+        if (summoner->GetQuestStatus(QUEST_MAKING_A_MOUNTAIN) != QUEST_STATUS_INCOMPLETE)
+            RidingSlime::EndRide(me, summoner, "its quest is no longer open");
+        else if (_riderLeft || (_boarded && !RidingSlime::Rider(me)))
+            RidingSlime::EndRide(me, summoner, "its rider left it");
+    }
+
+private:
+    Milliseconds _checkTimer;
+    bool _boarded = false;
+    bool _riderLeft = false;
+};
+
 void AddSC_zone_the_azure_span()
 {
     new scene_azure_span_transport_to_archive();
@@ -380,4 +483,5 @@ void AddSC_zone_the_azure_span()
     RegisterSpellScript(spell_azure_span_tome_arcane_blast);
     RegisterSpellScript(spell_azure_span_tome_charge);
     RegisterCreatureAI(npc_azure_span_tome_of_spellflinging);
+    RegisterCreatureAI(npc_azure_span_riding_slime);
 }
