@@ -1385,10 +1385,12 @@ void PathGenerator::RetryAcrossLiquid(G3D::Vector3 const& start, G3D::Vector3 co
     // A bot's corridor that still stops short, with magma/slime polys kept out (a navmesh venom strip across a room's
     // entrance, the edge of a pool the way skirts), is searched again with them at LIQUID_HAZARD_COST. The new path is
     // kept only when it runs through no more than MAX_LAVA_CROSSING_YD of lava the server reads (sampled every yard
-    // along the path); otherwise the first answer is searched again.
+    // along the path); otherwise the first answer is searched again. Only in a dungeon or raid, whose routes are built
+    // to be crossed: in the open world a path that stops short is left short (a questing bot is not walked into lava,
+    // and an unreachable target does not pay for a second search).
     static constexpr float MAX_LAVA_CROSSING_YD = 30.0f;
     Player const* const player = _source->ToPlayer();
-    if (!player || !player->GetSession() || !player->GetSession()->IsBotSession())
+    if (!player || !player->GetSession() || !player->GetSession()->IsBotSession() || !_source->GetMap()->Instanceable())
         return;
     if ((_filter.getIncludeFlags() & NAV_MAGMA_SLIME) || !stoppedShort())
         return;
