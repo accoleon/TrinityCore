@@ -2897,6 +2897,92 @@ bool BotGuideMgr::PreferCreditAreaTrigger(Player* bot, BotGuideStep const& step,
     return true;
 }
 
+/// A step naming creatures (talk, accept, turnin, kill) stands on the floor its creature stands on. Of the spawns in the
+/// bot's map and phase, the step's creature (its named NPC, the quest's starter or ender) nearest the point within
+/// STEP_CREATURE_YD, else any creature within POINT_CREATURE_YD of the point, names the floor: of the floors at the
+/// stand point, the one nearest the spawn's height, when within SPAWN_FLOOR_YD of it. The stand point is the step's
+/// point, or the spawn's own (x, y) when it is the step's creature within interact reach of the point. A point with one
+/// floor is left to the other rules. Without this, a point on a tower's balcony resolves to the floor the navmesh walks
+/// to from the bot, or the floor nearest the bot's height when no walk reaches any: the ground far under the balcony,
+/// which no flight lands on and no walk reaches.
+bool BotGuideMgr::PreferStepCreatureFloor(Player* bot, BotGuideStep const& step, float& x, float& y, float& z) const
+{
+    constexpr float STEP_CREATURE_YD = 80.0f;
+    constexpr float POINT_CREATURE_YD = 5.0f;
+    constexpr float SPAWN_FLOOR_YD = 8.0f;
+    if (!step.HasWorldCoordinate)
+        return false;
+    std::vector<uint32> named = step.NpcEntries();
+    switch (step.Action)
+    {
+        case BotGuideAction::Talk:
+        case BotGuideAction::Kill:
+            break;
+        case BotGuideAction::Accept:
+            if (step.QuestId)
+                for (uint32 const c : GetQuestStarters(step.QuestId))
+                    named.push_back(c);
+            break;
+        case BotGuideAction::TurnIn:
+            if (step.QuestId)
+                for (auto const& [q, e] : sObjectMgr->GetCreatureQuestInvolvedRelationReverseBounds(step.QuestId))
+                    named.push_back(e);
+            break;
+        default:
+            return false;
+    }
+
+    uint32 const mapId = bot->GetMapId();
+    std::vector<StepCreatureSpawn> spawns;
+    {
+        std::lock_guard<std::mutex> lock(_snapMutex);
+        auto const [it, inserted] = _stepCreatureCache.try_emplace(&step);
+        if (inserted)
+            for (auto const& [spawnId, data] : sObjectMgr->GetAllCreatureData())
+            {
+                if (data.mapId != mapId)
+                    continue;
+                float const yd = std::hypot(data.spawnPoint.GetPositionX() - step.WorldX, data.spawnPoint.GetPositionY() - step.WorldY);
+                bool const isNamed = std::find(named.begin(), named.end(), data.id) != named.end();
+                if (yd > (isNamed ? STEP_CREATURE_YD : POINT_CREATURE_YD))
+                    continue;
+                it->second.push_back({ data.spawnPoint.GetPositionX(), data.spawnPoint.GetPositionY(), data.spawnPoint.GetPositionZ(),
+                    yd, isNamed, data.phaseUseFlags, data.phaseId, data.phaseGroup });
+            }
+        spawns = it->second;
+    }
+
+    StepCreatureSpawn const* best = nullptr;
+    for (StepCreatureSpawn const& s : spawns)
+    {
+        if (!PhasingHandler::InDbPhaseShift(bot, s.PhaseUseFlags, s.PhaseId, s.PhaseGroup))
+            continue;
+        if (!best || (s.Named && !best->Named) || (s.Named == best->Named && s.Yd < best->Yd))
+            best = &s;
+    }
+    if (!best)
+        return false;
+
+    bool const atSpawn = best->Named && best->Yd <= INTERACTION_DISTANCE;
+    float const sx = atSpawn ? best->X : step.WorldX;
+    float const sy = atSpawn ? best->Y : step.WorldY;
+    std::vector<FloorProbe> all;
+    ProbeFloors(bot->GetMap(), bot->GetPhaseShift(), sx, sy, all);
+    if (all.size() < 2)
+        return false;
+    std::vector<float> floors;
+    for (FloorProbe const& f : all)
+        floors.push_back(f.Z);
+    float const floor = NearestFloor(floors, best->Z);
+    if (std::fabs(floor - best->Z) > SPAWN_FLOOR_YD)
+        return false;
+    x = sx;
+    y = sy;
+    z = floor;
+    LogFloorChoice(bot, step, x, y, all, "step-creature", z);
+    return true;
+}
+
 bool BotGuideMgr::ResolveCoordinate(Player* bot, BotGuideStep const& step, float& x, float& y, float& z, char const** ruleOut) const
 {
     if (ruleOut)
@@ -2909,6 +2995,14 @@ bool BotGuideMgr::ResolveCoordinate(Player* bot, BotGuideStep const& step, float
     {
         if (ruleOut)
             *ruleOut = "credit-areatrigger";
+        return true;
+    }
+
+    // Rule 0b: a step naming creatures stands on the floor of its creature spawned near the point.
+    if (PreferStepCreatureFloor(bot, step, x, y, z))
+    {
+        if (ruleOut)
+            *ruleOut = "step-creature";
         return true;
     }
 
