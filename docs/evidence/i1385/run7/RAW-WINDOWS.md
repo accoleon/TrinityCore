@@ -12,6 +12,7 @@ Slice i1385e Server.log per attempt, archived under `stacks/evidence-archive-202
 | Server.attempt8.log | 0d9e69a03134f01d7816e10c8af9484f | 8 | The Lost Explorers killed 281.6 s; Sszorak order given up at the platform |
 | Server.attempt9.log | 11f2ea6e75d096f20f77a95af5aeb6d1 | 9 | The Lost Explorers killed 289.7 s; Sszorak pulled, not killed |
 | Server.attempt10.log | 65a4baeada0cbe7217f36553c99a2850 | 10 | The Lost Explorers killed 282.8 s, Sszorak killed 361.5 s, 0 fight deaths |
+| Server.attempt11.log | 1ec0d8601795eb5d878eb5083873d93b | 11 | The Lost Explorers killed 282.5 s, Sszorak killed 365.9 s |
 
 Bot events: `stacks/active/i1385e/logs/worldserver/bots-events.sqlite` (attempt boot epochs in
 `stacks/active/i1385e/attempt<N>.boot`, end stamps in `attempt<N>.end`).
