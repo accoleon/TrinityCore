@@ -119,13 +119,13 @@ enum TheVenomousAbyssCreatureIds
     NPC_WEAKENED_DOOMSCALE = 269200
 };
 
-// The Lost Explorers' platform (Mor'zahi's Tomb) is reached over stone bridges across the raid WMO's holes. The east
-// and west bridges withdraw while the explorers are fought and extend again on a kill or a wipe; the north bridge
-// extends once the encounter is done.
+// The Lost Explorers' platform is reached over stone bridges across the raid WMO's holes. The east bridge (from the
+// entrance hall) and the north one (from Mor'zahi's Tomb) withdraw while the explorers are fought and extend again on a
+// kill or a wipe; the west bridge (on toward Sszorak) extends once the encounter is done.
 enum VenomousAbyssGameObjects
 {
-    GO_TOMB_BRIDGE         = 99138501, // east and west
-    GO_TOMB_BRIDGE_NORTH   = 99138503
+    GO_TOMB_BRIDGE         = 99138501, // east and north
+    GO_TOMB_BRIDGE_WEST    = 99138503
 };
 
 // InstanceScript actions sent to the encounter adds the instance places.
