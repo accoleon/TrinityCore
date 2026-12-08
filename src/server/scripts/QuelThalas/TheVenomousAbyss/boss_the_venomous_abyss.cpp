@@ -1291,8 +1291,31 @@ struct boss_lost_explorer : public VenomousAbyssBossAI
             Unit* target = pieceSpell == SPELL_MUSHROOM_TOSS_PIECE ? nullptr : RandomTarget();
             Position const pos = target ? RandomFloorPoint(me, target->GetPosition(), 0.0f, 4.0f) : RandomFloorPoint(me, me->GetPosition(), 5.0f, 20.0f);
             LogAbility(me, DATA_LOST_EXPLORERS, pieceSpell, target);
+            NotePieceLanding(pieceSpell, pos);
             me->CastSpell(pos, pieceSpell, Triggered());
         }
+    }
+
+    // The landing point of a thrown piece is marked on the floor for its flight (the missile's own delay: distance over
+    // speed, the launch delay added), at the radius of the area spell the missile triggers there.
+    void NotePieceLanding(uint32 pieceSpell, Position const& pos)
+    {
+        SpellInfo const* info = sSpellMgr->GetSpellInfo(pieceSpell, me->GetMap()->GetDifficultyID());
+        if (!info)
+            return;
+        uint32 areaSpell = 0;
+        for (SpellEffectInfo const& effect : info->GetEffects())
+            if (effect.IsEffect(SPELL_EFFECT_TRIGGER_MISSILE) && effect.TriggerSpell)
+                areaSpell = effect.TriggerSpell;
+        if (!areaSpell)
+            return;
+        float seconds = info->LaunchDelay;
+        if (info->HasAttribute(SPELL_ATTR9_MISSILE_SPEED_IS_DELAY_IN_SEC))
+            seconds += std::max(info->Speed, info->MinDuration);
+        else if (info->Speed > 0.0f)
+            seconds += std::max(me->GetExactDist2d(pos) / info->Speed, info->MinDuration);
+        BotHazard::NotePendingImpact(me, pos.GetPositionX(), pos.GetPositionY(), BotHazard::GetAreaSpellRadius(areaSpell, me),
+            areaSpell, uint32(seconds * 1000.0f));
     }
 
     void UpdateAI(uint32 diff) override
