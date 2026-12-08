@@ -1315,7 +1315,7 @@ bool BotQuestMgr::DriveControlledVehicle(Player* bot, State& state, BotGuideStep
         // A flying weapon the bot summoned (the Ruby Whelpling 186771 of Training Wings 70061) is flown back to where
         // the bot boarded it and left there, as the retail whelp sets its rider down on the training platform: driven to
         // the guide's next point, it carried the bot across the zone at 300 yd up.
-        if (engage == VehicleEngage::None && state.WeaponVehicle == vehicle->GetGUID() && vehicle->IsFlying()
+        if (engage == VehicleEngage::None && state.WeaponVehicle == vehicle->GetGUID() && vehicle->IsFlying() && !ridesOn
             && state.RideBoardVehicle == vehicle->GetGUID())
             if (TempSummon const* const summon = quested->ToTempSummon(); summon && summon->GetSummonerGUID() == bot->GetGUID())
             {
