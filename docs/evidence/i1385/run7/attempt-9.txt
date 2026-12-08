@@ -1,0 +1,97 @@
+## attempt 9 (boot_ms 1796747864000 end_ms 1796749646331)
+boss|window_s|name|dmg_M|dps_k|share_pct
+Explorers|289.7|Justus|27.06|93.4|13.3
+Explorers|289.7|Gunnar|26.91|92.9|13.3
+Explorers|289.7|Halsey|17.24|59.5|8.5
+Explorers|289.7|Keelor|16.94|58.5|8.4
+Explorers|289.7|Yves|11.13|38.4|5.5
+Explorers|289.7|Joel|11.03|38.1|5.4
+Explorers|289.7|Wgwarr|10.8|37.3|5.3
+Explorers|289.7|Hrwarr|10.01|34.5|4.9
+Explorers|289.7|Agdem|8.42|29.1|4.1
+Explorers|289.7|Argyll|7.63|26.3|3.8
+Explorers|289.7|Elrond|6.58|22.7|3.2
+Explorers|289.7|Wgmage|6.34|21.9|3.1
+Explorers|289.7|Anders|5.85|20.2|2.9
+Explorers|289.7|Kozal|5.16|17.8|2.5
+Explorers|289.7|Zenet|4.82|16.7|2.4
+Explorers|289.7|Korban|4.78|16.5|2.4
+Explorers|289.7|Anson|4.64|16.0|2.3
+Explorers|289.7|Jayson|3.99|13.8|2.0
+Explorers|289.7|Kevyn|3.55|12.3|1.8
+Explorers|289.7|Sarsam|2.74|9.4|1.3
+Explorers|289.7|Wgdruid|2.01|6.9|1.0
+Explorers|289.7|Wghunt|1.93|6.7|1.0
+Explorers|289.7|Hrdruid|1.78|6.2|0.9
+Explorers|289.7|Daniel|1.47|5.1|0.7
+Explorers|289.7|Fanley|0.03|0.1|0.0
+Sszorak|631.9|Gunnar|34.22|54.2|27.9
+Sszorak|631.9|Justus|13.53|21.4|11.0
+Sszorak|631.9|Keelor|11.37|18.0|9.3
+Sszorak|631.9|Halsey|7.23|11.4|5.9
+Sszorak|631.9|Hrwarr|6.43|10.2|5.2
+Sszorak|631.9|Wgwarr|6.22|9.8|5.1
+Sszorak|631.9|Joel|5.74|9.1|4.7
+Sszorak|631.9|Yves|5.17|8.2|4.2
+Sszorak|631.9|Wgmage|4.41|7.0|3.6
+Sszorak|631.9|Argyll|4.27|6.8|3.5
+Sszorak|631.9|Anders|3.91|6.2|3.2
+Sszorak|631.9|Anson|3.45|5.5|2.8
+Sszorak|631.9|Jayson|3.41|5.4|2.8
+Sszorak|631.9|Elrond|3.19|5.0|2.6
+Sszorak|631.9|Wghunt|2.95|4.7|2.4
+Sszorak|631.9|Sarsam|2.92|4.6|2.4
+Sszorak|631.9|Daniel|1.14|1.8|0.9
+Sszorak|631.9|Agdem|0.71|1.1|0.6
+Sszorak|631.9|Korban|0.67|1.1|0.5
+Sszorak|631.9|Zenet|0.54|0.9|0.4
+Sszorak|631.9|Kevyn|0.54|0.9|0.4
+Sszorak|631.9|Wgdruid|0.28|0.4|0.2
+Sszorak|631.9|Kozal|0.28|0.4|0.2
+Sszorak|631.9|Hrdruid|0.16|0.3|0.1
+Sszorak|631.9|Fanley|0.02|0.0|0.0
+what|entry|dmg_M
+per_boss_entry|257347|122.77
+per_boss_entry|261835|73.18
+per_boss_entry|261843|67.62
+per_boss_entry|261848|62.06
+what|entry|bots|dmg_M
+adds|261477|8|11.12
+adds|0|1|1.04
+check_name|n
+floor_exit_drop|8
+check_name|name|source|spell|overkill|at|x|y
+deaths|Wgdruid|Wgdruid|394046|1038|2026-12-08 16:37:58|-45.0|0.0
+deaths|Sarsam|Sarsam|394046|1048|2026-12-08 16:37:58|-45.0|0.0
+deaths|Daniel|Sszorak|1277101|17965|2026-12-08 16:57:15|385.5|412.2
+deaths|Wgdruid|Sszorak|1285999|135032|2026-12-08 16:57:19|385.6|412.3
+deaths|Kozal|Sszorak|1285999|213124|2026-12-08 16:57:19|385.4|412.3
+deaths|Kevyn|Sszorak|1285999|106268|2026-12-08 16:57:19|385.6|412.3
+deaths|Zenet|Sszorak|1285998|103916|2026-12-08 16:57:41|385.5|412.2
+deaths|Agdem|Sszorak|1277101|665014|2026-12-08 16:58:13|385.4|412.0
+deaths|Fanley|Sszorak|1285998|70209|2026-12-08 16:58:19|411.1|413.3
+deaths|Hrdruid|Sszorak|1285998|23720|2026-12-08 16:59:39|385.6|412.2
+deaths|Elrond|Sszorak|1277101|5711|2026-12-08 16:59:45|384.3|413.3
+deaths|Korban|Sszorak|1277101|1622182|2026-12-08 16:59:45|385.6|412.2
+deaths|Jayson|Sszorak|1285999|429643|2026-12-08 16:59:49|385.6|412.2
+deaths|Zenet|Sszorak|1306120|7236|2026-12-08 17:00:10|34.0|0.0
+deaths|Wgdruid|Sszorak|1285616|1600|2026-12-08 17:00:21|55.5|-5.2
+deaths|Joel|Sszorak|1277101|22106|2026-12-08 17:00:31|385.6|412.2
+deaths|Wgmage|Sszorak|1277101|189842|2026-12-08 17:00:31|385.5|412.1
+deaths|Sarsam|Sszorak|1277101|108740|2026-12-08 17:00:31|385.6|411.9
+deaths|Yves|Sszorak|1277101|26976|2026-12-08 17:00:31|385.5|412.3
+deaths|Kevyn|Venomfang Juggernaut|0|3092|2026-12-08 17:00:39|58.7|-11.2
+deaths|Kozal|Venomfang Juggernaut|0|5112|2026-12-08 17:00:43|67.0|-0.9
+deaths|Jayson|Sszorak|1285998|2125|2026-12-08 17:00:48|385.6|412.0
+deaths|Halsey|Sszorak|1285998|41647|2026-12-08 17:00:49|385.5|412.1
+deaths|Daniel|Sszorak|1285998|6893|2026-12-08 17:00:55|373.5|426.0
+deaths|Anson|Sszorak|1285616|8274|2026-12-08 17:01:19|387.0|409.0
+check_name|spell|source|deaths
+deaths_by_spell|1277101|Sszorak|8
+deaths_by_spell|1285998|Sszorak|6
+deaths_by_spell|1285999|Sszorak|4
+deaths_by_spell|0|Venomfang Juggernaut|2
+deaths_by_spell|1285616|Sszorak|2
+deaths_by_spell|394046|Sarsam|1
+deaths_by_spell|394046|Wgdruid|1
+deaths_by_spell|1306120|Sszorak|1
