@@ -3278,6 +3278,9 @@ bool BotQuestMgr::ItemHuntSkipsChest(Player* bot, State& state, GameObject* go, 
     char const* why = nullptr;
     if (state.EmptiedChestStep == state.Step && std::ranges::find(state.EmptiedChests, go->GetGUID()) != state.EmptiedChests.end())
         why = "emptied";
+    // A personal-loot chest the bot emptied is hidden from it until its respawn, as it is from a client.
+    else if (go->IsInvisibleDueToDespawn(bot))
+        why = "despawned_for_bot";
     else if (GameObjectScriptCreditsQuest(go->GetEntry()) && std::ranges::find(allowEntries, go->GetEntry()) == allowEntries.end())
         why = "quest_script";
     if (!why)
@@ -8696,13 +8699,11 @@ void BotQuestMgr::DoClick(Player* bot, State& state, BotGuideStep const& step)
                         for (QuestObjective const& objective : quest->Objectives)
                             if (objective.Type == QUEST_OBJECTIVE_ITEM && IsItemSourceGameObject(uint32(objective.ObjectID), chest->GetEntry()))
                                 questItem = uint32(objective.ObjectID);
-                    uint32 const countBefore = questItem ? bot->GetItemCount(questItem, true) : 0;
                     std::string outcome;
                     bool const took = sBotLootMgr->OpenGameObject(bot, chest, outcome);
                     BotEvent("Items", "loot", took ? "looted" : "empty").Bot(bot).Span(state.EvAttemptId, state.Trip.EvTripId)
                         .Str("from", "gameobject").UInt("entry", chest->GetEntry()).UInt("guid", chest->GetGUID().GetCounter())
-                        .Str("name", chest->GetName()).UInt("quest", step.QuestId).UInt("item", questItem)
-                        .UInt("count", questItem ? bot->GetItemCount(questItem, true) - countBefore : 0).Str("via", "lock_key")
+                        .Str("name", chest->GetName()).UInt("quest", step.QuestId).UInt("item", questItem).Str("via", "lock_key")
                         .Int("total_to", GetQuestObjectiveTotal(bot, step.QuestId)).Str("outcome", outcome).Emit();
                     if (!took)
                     {
@@ -8800,7 +8801,7 @@ void BotQuestMgr::DoClick(Player* bot, State& state, BotGuideStep const& step)
     if (!go)
         if (ObjectGuid const planned = BotTargetMgr::ApproachPick(state.Layer, TargetHintKey(state, &step)); planned.IsGameObject())
             if (GameObject* pick = ObjectAccessor::GetGameObject(*bot, planned); pick && pick->GetEntry() == step.GameObjectId
-                && pick->isSpawned() && pick->InSamePhase(bot) && BotLootMgr::ChestOpenableBy(bot, pick) && !lootSpent(pick))
+                && pick->isSpawned() && !pick->IsInvisibleDueToDespawn(bot) && pick->InSamePhase(bot) && BotLootMgr::ChestOpenableBy(bot, pick) && !lootSpent(pick))
                 go = pick;
 
     if (!go)
