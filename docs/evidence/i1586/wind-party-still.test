@@ -1,0 +1,33 @@
+# Recording 2: Rayna leads a party with four bots (invited with .bots invite, summoned to her) standing together in open
+# snow at (4450,-5560) through one wind. Each member gets its own wind visual areatrigger; Rayna must see and hear one.
+# Music off, camera SetView(2) + CameraZoomOut(15), harness overlay hidden: the same as wind-solo-still.test.
+type .gm fly off
+console revive Rayna
+type .cheat god on
+expect 'eval SetCVar("Sound_EnableMusic",0) WthRoleOverlay:Hide() WthRoleOverlay.Show=function() end SetView(2) CameraZoomOut(15) return {v=1}' 'results[0].v' == 1
+type .go xyz 4450 -5560 99.5 2825 2.03
+sleep 2
+type .bots invite Qatank
+sleep 1
+type .bots invite Qaheal
+sleep 1
+type .bots invite Qamagea
+sleep 1
+type .bots invite Qamageb
+sleep 2
+expect 'eval return {g=GetNumGroupMembers()}' 'results[0].g' == 5
+type .summon Qatank
+sleep 1
+type .summon Qaheal
+sleep 1
+type .summon Qamagea
+sleep 1
+type .summon Qamageb
+wait-log 'Harsh Winds begin' 1 70
+sleep 4
+shot party-still-wind-4s
+assert-log 'Qatank wind visual areatrigger gets' >= 1
+assert-log 'Qamageb wind visual areatrigger gets' >= 1
+wait-log 'Harsh Winds end' 1 15
+sleep 4
+shot party-still-calm

@@ -1,26 +1,31 @@
-# Item 1586 acceptance (observe <slice> check --since-boot <file>): the wind visual areatrigger is created at each wind,
-# Server-final-boot.log = the three windows of the final boot (binary e8752177de), joined: Server.log.2026-12-08_07-31-55, Server.log.2026-12-08_07-33-16 and Server.log (a reload config rolls the log).
-# sheltered and unsheltered; the GM checks on kept patches and dropped path points; the bot party's Squall dies.
-log Server-final-boot.log "Rayna wind visual areatrigger gets \(Wind Visual 1233875, [0-9]+ ms, at 4423.1, -5506.5\)" >= 1
-log Server-final-boot.log "Rayna wind visual areatrigger gets \(Wind Visual 1233875, [0-9]+ ms, at 4450.0, -5560.0\)" >= 1
-log Server-final-boot.log "failed to get" == 0
-log Server-final-boot.log "Rayna gains Sheltered 1233904 \(instance 1, at 4423.1, -5575.2\)" >= 1
-log Server-final-boot.log "Rayna gains Sheltered 1233904 \(instance 1, at 4402.7, -5531.5\)" >= 1
-log Server-final-boot.log "Rayna gains Sheltered 1233904 \(instance 1, at 4423.1, -5506.5\)" >= 1
-log Server-final-boot.log "Rayna gains Sheltered 1233904 \(instance 1, at 4517.7, -5538.7\)" >= 1
-log Server-final-boot.log "Rayna gains Sheltered 1233904 \(instance 1, at 4499.0, -5533.3\)" >= 1
-log Server-final-boot.log "Rayna gains Sheltered 1233904 \(instance 1, at 4523.4, -5498.2\)" >= 1
-log Server-final-boot.log "Rayna gains Sheltered 1233904 \(instance 1, at 4533.6, -5515.9\)" >= 1
-log Server-final-boot.log "Rayna gains Sheltered 1233904 \(instance 1, at 4456.5, -5457.8\)" >= 1
-log Server-final-boot.log "Rayna gains Sheltered 1233904 \(instance 1, at 4467.9, -5394.1\)" >= 1
-log Server-final-boot.log "Rayna gains Sheltered 1233904 \(instance 1, at 4488.1, -5344.6\)" >= 1
-log Server-final-boot.log "Rayna gains Sheltered 1233904 \(instance 1, at 4539.8, -5375.1\)" >= 1
-log Server-final-boot.log "Rayna gains Harsh Winds 1252825 \(instance 1, at 4487.3, -5435.2\)" >= 1
-log Server-final-boot.log "Rayna gains Harsh Winds 1252825 \(instance 1, at 4484.3, -5480.5\)" >= 1
-log Server-final-boot.log "Rayna gains Harsh Winds 1252825 \(instance 1, at 4459.3, -5520.6\)" >= 1
-log Server-final-boot.log "Rayna gains Harsh Winds 1252825 \(instance 1, at 4476.3, -5501.1\)" >= 1
-log Server-final-boot.log "Rayna gains Harsh Winds 1252825 \(instance 1, at 4515.6, -5523.6\)" >= 1
-log Server-final-boot.log "Rayna gains Harsh Winds 1252825 \(instance 1, at 4488.0, -5393.8\)" >= 1
-log Server-final-boot.log "Rayna gains Harsh Winds 1252825 \(instance 1, at 4504.2, -5346.6\)" >= 1
-log Server-final-boot.log "Harsh Winds ended for good \(The Winter Squall died, instance 2\)" >= 1
-log Server-final-boot.log "Harsh Winds end \(instance 2, cycle" >= 9
+# Item 1586 acceptance (observe <slice> check --since-boot <file>), read over the final boot's Server.log (all its rolled
+# windows; archived joined as Server-final-boot.log): each player's wind visual areatrigger is created attached and seen by
+# that player alone, follows a running player, is removed at the Squall's death; the GM checks on kept patches and dropped
+# path points; the party's Squall kill ends the winds.
+log Server.log "Rayna wind visual areatrigger gets \(Wind Visual 1233875, [0-9]+ ms, attached, seen by them alone, at 4423.1, -5506.5\)" >= 1
+log Server.log "Rayna wind visual areatrigger gets \(Wind Visual 1233875, [0-9]+ ms, attached, seen by them alone, at 4450.0, -5560.0\)" >= 1
+log Server.log "failed to get" == 0
+log Server.log "Rayna gains Sheltered 1233904 \(instance 1, at 4423.1, -5575.2\)" >= 1
+log Server.log "Rayna gains Sheltered 1233904 \(instance 1, at 4402.7, -5531.5\)" >= 1
+log Server.log "Rayna gains Sheltered 1233904 \(instance 1, at 4423.1, -5506.5\)" >= 1
+log Server.log "Rayna gains Sheltered 1233904 \(instance 1, at 4517.7, -5538.7\)" >= 1
+log Server.log "Rayna gains Sheltered 1233904 \(instance 1, at 4499.0, -5533.3\)" >= 1
+log Server.log "Rayna gains Sheltered 1233904 \(instance 1, at 4523.4, -5498.2\)" >= 1
+log Server.log "Rayna gains Sheltered 1233904 \(instance 1, at 4533.6, -5515.9\)" >= 1
+log Server.log "Rayna gains Sheltered 1233904 \(instance 1, at 4456.5, -5457.8\)" >= 1
+log Server.log "Rayna gains Sheltered 1233904 \(instance 1, at 4467.9, -5394.1\)" >= 1
+log Server.log "Rayna gains Sheltered 1233904 \(instance 1, at 4488.1, -5344.6\)" >= 1
+log Server.log "Rayna gains Sheltered 1233904 \(instance 1, at 4539.8, -5375.1\)" >= 1
+log Server.log "Rayna gains Harsh Winds 1252825 \(instance 1, at 4487.3, -5435.2\)" >= 1
+log Server.log "Rayna gains Harsh Winds 1252825 \(instance 1, at 4484.3, -5480.5\)" >= 1
+log Server.log "Rayna gains Harsh Winds 1252825 \(instance 1, at 4459.3, -5520.6\)" >= 1
+log Server.log "Rayna gains Harsh Winds 1252825 \(instance 1, at 4476.3, -5501.1\)" >= 1
+log Server.log "Rayna gains Harsh Winds 1252825 \(instance 1, at 4515.6, -5523.6\)" >= 1
+log Server.log "Rayna gains Harsh Winds 1252825 \(instance 1, at 4488.0, -5393.8\)" >= 1
+log Server.log "Rayna gains Harsh Winds 1252825 \(instance 1, at 4504.2, -5346.6\)" >= 1
+log Server.log "Harsh Winds ended for good \(The Winter Squall died, instance 1\)" >= 1
+log Server.log "Harsh Winds end \(instance 1, cycle" >= 9
+log Server.log "Rayna wind visual areatrigger moves with them \(at 4434.5, -5528.6; player at 4434.5, -5528.6\)" >= 1
+log Server.log "Rayna wind visual areatrigger is gone before the wind ends" == 0
+log Server.log "Qatank wind visual areatrigger gets \(Wind Visual 1233875, [0-9]+ ms, attached, seen by them alone" >= 1
+log Server.log "Qamageb wind visual areatrigger gets \(Wind Visual 1233875, [0-9]+ ms, attached, seen by them alone" >= 1
