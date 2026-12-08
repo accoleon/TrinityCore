@@ -1346,7 +1346,9 @@ private:
     /// \a step, or - for a kill order whose named creature has no live fightable spawn within
     /// `Bot.Dungeon.PullRange` of the guide's point while one stands elsewhere on the instance map - the
     /// order's row moved onto the spawn nearest that point (`Run::KillAnchor`, one `Guide.step.anchored` row
-    /// per order and spawn). The walk, its clear-the-way pick and the guide target search use it.
+    /// per order and spawn). A named creature with no fightable spawn at all (a friendly creature of the boss's
+    /// name) is stood in for by the fightable spawn the instance script maps to the same boss, the anchor's
+    /// `NpcId` being that spawn's entry. The walk, its clear-the-way pick and the guide target search use it.
     BotGuideStep const& SpawnAnchoredStep(Player* bot, Run& run, BotGuideStep const& step);
 
     /// The height of the step's point - the floor sBotGuideMgr->ResolveCoordinate resolves at (WorldX,

@@ -6707,6 +6707,37 @@ BotGuideStep const& BotDungeonMgr::SpawnAnchoredStep(Player* bot, Run& run, BotG
         }
     }
 
+    // The named creature has no fightable spawn on the map (a friendly creature of the boss's name): the fightable
+    // spawn the instance script maps to the same boss stands in for it, and the anchor's target is that creature.
+    uint32 standInEntry = 0;
+    if (!nearest)
+    {
+        InstanceMap* const instanceMap = map->ToInstanceMap();
+        InstanceScript* const instance = instanceMap ? instanceMap->GetInstanceScript() : nullptr;
+        Optional<uint32> const boss = instance ? instance->GetBossIdOfCreatureEntry(step.NpcId) : Optional<uint32>();
+        if (boss)
+        {
+            for (BotMapSpawnPoint const& spawn : GetMapSpawnPoints(run.MapId))
+            {
+                if (spawn.Entry == step.NpcId || instance->GetBossIdOfCreatureEntry(spawn.Entry) != boss)
+                    continue;
+                Creature* const creature = map->GetCreatureBySpawnId(spawn.SpawnId);
+                if (!IsFightableHostile(bot, creature))
+                    continue;
+                float const dx = creature->GetPositionX() - step.WorldX;
+                float const dy = creature->GetPositionY() - step.WorldY;
+                float const distSq = dx * dx + dy * dy;
+                if (!nearest || distSq < nearestSq)
+                {
+                    nearest = creature;
+                    nearestSq = distSq;
+                }
+            }
+            if (nearest)
+                standInEntry = nearest->GetEntry();
+        }
+    }
+
     if (!nearest)
         return step;
 
@@ -6715,6 +6746,11 @@ BotGuideStep const& BotDungeonMgr::SpawnAnchoredStep(Player* bot, Run& run, BotG
 
     bool const changed = run.KillAnchorOrder != step.Order || run.KillAnchorSpawn != nearest->GetSpawnId();
     *run.KillAnchor = step;
+    if (standInEntry)
+    {
+        run.KillAnchor->NpcId = standInEntry;
+        run.KillAnchor->TargetIds.clear();
+    }
     run.KillAnchor->WorldX = nearest->GetPositionX();
     run.KillAnchor->WorldY = nearest->GetPositionY();
     run.KillAnchorZ = nearest->GetPositionZ();
@@ -6730,7 +6766,7 @@ BotGuideStep const& BotDungeonMgr::SpawnAnchoredStep(Player* bot, Run& run, BotG
         run.KillAnchorSpawn = nearest->GetSpawnId();
         DungeonGuideRow("anchored", bot, run.Guide ? run.Guide->Key : std::string(), step, run.Group, run.InstanceId)
             .Real("guide_x", step.WorldX).Real("guide_y", step.WorldY)
-            .UInt("spawn_id", nearest->GetSpawnId()).Real("x", nearest->GetPositionX()).Real("y", nearest->GetPositionY())
+            .UInt("spawn_id", nearest->GetSpawnId()).UInt("entry", nearest->GetEntry()).Real("x", nearest->GetPositionX()).Real("y", nearest->GetPositionY())
             .Real("z", nearest->GetPositionZ()).Real("guide_yd", std::sqrt(nearestSq)).Real("pull_range", range).Emit();
     }
 
