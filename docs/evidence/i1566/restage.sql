@@ -1,9 +1,10 @@
--- Item 1566 copy of the item 1385 staging, names substituted with this slice pool's own bots (Aimery->Gage, Chom->Alonsus,
--- Clinton->Graham, Franklin->Elgar, Keltis->Ecthis, Enseth->Jaaron); Phillip is the level-89 control.
+-- Item 1566 copy of the item 1385 staging, names substituted with this slice pool's own bots (Aimery->Keelor, Chom->Alonsus,
+-- Clinton->Vpdkrune, Franklin->Elgar, Keltis->Vpdkrunf, Enseth->Jaaron; Gage, Graham and Ecthis share a game account
+-- with Anders or Joel, so they can never be online beside them); Phillip is the level-89 control.
 -- Re-stage before the evidence boot (slice DB only, the 26 bots offline): the route cursors the earlier boots
 -- gave them are dropped again, so each login selects (and the selection hands the level-90 ones to raiding).
 USE characters;
-SET @set := 'Phillip,Agdem,Yves,Sarsam,Halsey,Fanley,Kevyn,Jayson,Hrwarr,Hrdruid,Zenet,Kozal,Wgwarr,Wghunt,Wgdruid,Wgmage,Anders,Argyll,Joel,Gunnar,Gage,Alonsus,Graham,Elgar,Ecthis,Jaaron';
+SET @set := 'Phillip,Agdem,Yves,Sarsam,Halsey,Fanley,Kevyn,Jayson,Hrwarr,Hrdruid,Zenet,Kozal,Wgwarr,Wghunt,Wgdruid,Wgmage,Anders,Argyll,Joel,Gunnar,Keelor,Alonsus,Vpdkrune,Elgar,Vpdkrunf,Jaaron';
 DELETE r FROM character_bot_route r JOIN characters c ON c.guid = r.guid WHERE FIND_IN_SET(c.name, @set);
 -- A raid finder kill on an earlier boot leaves the raid's weekly lockout (character_instance_lock, the instance row):
 -- the next raid would enter that instance with Nek'zali already dead, so the staged bots' map 3004 lockouts go.

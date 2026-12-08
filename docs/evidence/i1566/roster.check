@@ -1,0 +1,5 @@
+# the 26 staged bots (25 raiders at 90 + Phillip at 89) online
+db "SELECT COUNT(*) FROM characters WHERE online = 1 AND FIND_IN_SET(name, 'Phillip,Agdem,Yves,Sarsam,Halsey,Fanley,Kevyn,Jayson,Hrwarr,Hrdruid,Zenet,Kozal,Wgwarr,Wghunt,Wgdruid,Wgmage,Anders,Argyll,Joel,Gunnar,Keelor,Alonsus,Vpdkrune,Elgar,Vpdkrunf,Jaaron')" == 26
+db "SELECT COUNT(*) FROM characters WHERE level = 90 AND FIND_IN_SET(name, 'Agdem,Yves,Sarsam,Halsey,Fanley,Kevyn,Jayson,Hrwarr,Hrdruid,Zenet,Kozal,Wgwarr,Wghunt,Wgdruid,Wgmage,Anders,Argyll,Joel,Gunnar,Keelor,Alonsus,Vpdkrune,Elgar,Vpdkrunf,Jaaron')" == 25
+db "SELECT COUNT(*) FROM characters WHERE level = 89 AND name = 'Phillip'" == 1
+db "SELECT COUNT(*) FROM bot_stopped s JOIN characters c ON c.guid = s.guid WHERE FIND_IN_SET(c.name, 'Phillip,Agdem,Yves,Sarsam,Halsey,Fanley,Kevyn,Jayson,Hrwarr,Hrdruid,Zenet,Kozal,Wgwarr,Wghunt,Wgdruid,Wgmage,Anders,Argyll,Joel,Gunnar,Keelor,Alonsus,Vpdkrune,Elgar,Vpdkrunf,Jaaron')" == 0

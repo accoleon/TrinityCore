@@ -1,12 +1,13 @@
--- Item 1566 copy of the item 1385 staging, names substituted with this slice pool's own bots (Aimery->Gage, Chom->Alonsus,
--- Clinton->Graham, Franklin->Elgar, Keltis->Ecthis, Enseth->Jaaron); Phillip is the level-89 control.
+-- Item 1566 copy of the item 1385 staging, names substituted with this slice pool's own bots (Aimery->Keelor, Chom->Alonsus,
+-- Clinton->Vpdkrune, Franklin->Elgar, Keltis->Vpdkrunf, Enseth->Jaaron; Gage, Graham and Ecthis share a game account
+-- with Anders or Joel, so they can never be online beside them); Phillip is the level-89 control.
 -- Slice DB staging (never live): every guide the 25 level-90 bots and the level-89 control could be selected
 -- onto is finished. The set is a superset of BotGuideMgr::SelectRouteInternal's filter: every enabled
 -- bot_guide_map guide (any kind, both sources) whose race column admits the bot's race, plus the Chromie Time
 -- guide; class, faction and band are left to the selection itself (a finished row for a guide the bot could
 -- never select changes nothing). The bots' persisted route cursors are dropped, so EnsureStarted selects
 -- instead of resuming. Applied with the worldserver stopped (the cursor and the history are read at login).
-SET @set := 'Phillip,Agdem,Yves,Sarsam,Halsey,Fanley,Kevyn,Jayson,Hrwarr,Hrdruid,Zenet,Kozal,Wgwarr,Wghunt,Wgdruid,Wgmage,Anders,Argyll,Joel,Gunnar,Gage,Alonsus,Graham,Elgar,Ecthis,Jaaron';
+SET @set := 'Phillip,Agdem,Yves,Sarsam,Halsey,Fanley,Kevyn,Jayson,Hrwarr,Hrdruid,Zenet,Kozal,Wgwarr,Wghunt,Wgdruid,Wgmage,Anders,Argyll,Joel,Gunnar,Keelor,Alonsus,Vpdkrune,Elgar,Vpdkrunf,Jaaron';
 USE characters;
 INSERT INTO bot_route_history (guid, name, race, class, route_key, source, map_id, entered_at, exited_at, level_entry, level_exit, exit_reason)
 SELECT c.guid, c.name, c.race, c.class, g.guide, g.source, 0, NOW(), NOW(), c.level, c.level, 'reselect'
