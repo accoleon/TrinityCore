@@ -54,6 +54,7 @@
 #include "NPCPackets.h"
 #include "ObjectAccessor.h"
 #include "BotAI.h"
+#include "BotMgr.h"
 #include "ObjectMgr.h"
 #include "PathGenerator.h"
 #include "Player.h"
@@ -126,6 +127,8 @@ namespace
     /// Within this of a hop's source the grid around the bot holds the hop's object if it exists at all,
     /// so its absence is the verdict (no walk to the edge's coordinate, whose z can be NULL).
     constexpr float HOP_NEAR_SOURCE_YD = 50.0f;
+    // How long a self-bot's client shows a gossip menu before the bot selects its option.
+    constexpr uint32 CLIENT_GOSSIP_SHOW_MS = 1500;
 
     /// Horizontal distance between two points (the height of a taxi node's
     /// position is not what makes it the node next to the bot, and a node's Z can
@@ -2708,8 +2711,55 @@ BotTravelMgr::HopOutcome BotTravelMgr::ExecutePlanHop(Player* bot, PlanHop const
                 select.GossipOptionID = pick->GossipOptionID;
                 select.GossipID = int32(menuId);
                 bot->GetSession()->HandleGossipSelectOptionOpcode(select);
+                // An option that neither closes the menu nor opens another one (no script, no ActionMenuID) leaves the
+                // menu open: close it, as the client does once a player's click is done with it.
+                if (bot->PlayerTalkClass->GetInteractionData().IsInteractingWith(unit, PlayerInteractionType::Gossip)
+                    && bot->PlayerTalkClass->GetGossipMenu().GetMenuId() == menuId)
+                    bot->PlayerTalkClass->SendCloseGossip();
                 summary = "chose gossip menu " + std::to_string(menuId) + " option " + std::to_string(hop.GossipOptionId) + " '" + text + "' of " + label;
                 return HopOutcome::Executed;
+            };
+
+            // Open the menu, then select. A self-bot's client shows the menu the open sends, and a select answered on
+            // the same update leaves its gossip frame up without options after the close: the self-bot's select waits
+            // until the client has had the menu for CLIENT_GOSSIP_SHOW_MS, as a player's click does.
+            auto openAndChoose = [&](ObjectGuid unit, std::function<void()> const& open, std::string const& label) -> HopOutcome
+            {
+                if (!sBotMgr->IsSelfBot(bot->GetGUID()))
+                {
+                    open();
+                    return chooseGossip(unit, label);
+                }
+                auto menuShown = [&]()
+                {
+                    return bot->PlayerTalkClass->GetInteractionData().IsInteractingWith(unit, PlayerInteractionType::Gossip)
+                        && bot->PlayerTalkClass->GetGossipMenu().GetMenuId() == hop.GossipMenuId;
+                };
+                uint32 const now = getMSTime();
+                Optional<uint32> sentMs;
+                {
+                    std::lock_guard<std::recursive_mutex> lock(_stateMutex);
+                    auto shown = _clientGossipShown.find(bot->GetGUID());
+                    if (shown != _clientGossipShown.end() && shown->second.first == unit)
+                        sentMs = shown->second.second;
+                    _clientGossipShown.erase(bot->GetGUID());
+                }
+                if (sentMs && menuShown())
+                {
+                    if (getMSTimeDiff(*sentMs, now) >= CLIENT_GOSSIP_SHOW_MS)
+                        return chooseGossip(unit, label);
+                    std::lock_guard<std::recursive_mutex> lock(_stateMutex);
+                    _clientGossipShown[bot->GetGUID()] = { unit, *sentMs };
+                    summary = "the client shows the gossip of " + label;
+                    return HopOutcome::Wait;
+                }
+                open();
+                if (!menuShown())
+                    return chooseGossip(unit, label);
+                std::lock_guard<std::recursive_mutex> lock(_stateMutex);
+                _clientGossipShown[bot->GetGUID()] = { unit, now };
+                summary = "opened the gossip of " + label + " on the client";
+                return HopOutcome::Wait;
             };
 
             if (hop.RefType == 2)
@@ -2744,8 +2794,8 @@ BotTravelMgr::HopOutcome BotTravelMgr::ExecutePlanHop(Player* bot, PlanHop const
                     return walk(here(go->GetPosition()), 1.0f);
                 if (!prepareAction("gameobject gossip"))
                     return HopOutcome::Failed;
-                go->Use(bot);
-                return chooseGossip(go->GetGUID(), "gameobject " + std::to_string(hop.RefId) + " '" + go->GetName() + "'");
+                return openAndChoose(go->GetGUID(), [&]() { go->Use(bot); },
+                    "gameobject " + std::to_string(hop.RefId) + " '" + go->GetName() + "'");
             }
 
             HopOutcome out = HopOutcome::Failed;
@@ -2754,10 +2804,12 @@ BotTravelMgr::HopOutcome BotTravelMgr::ExecutePlanHop(Player* bot, PlanHop const
                 return out;
             if (!prepareAction("gossip"))
                 return HopOutcome::Failed;
-            WorldPackets::NPC::Hello hello((WorldPacket(CMSG_TALK_TO_GOSSIP)));
-            hello.Unit = target->GetGUID();
-            bot->GetSession()->HandleGossipHelloOpcode(hello);
-            return chooseGossip(target->GetGUID(), "creature " + std::to_string(hop.RefId) + " '" + target->GetName() + "'");
+            return openAndChoose(target->GetGUID(), [&]()
+            {
+                WorldPackets::NPC::Hello hello((WorldPacket(CMSG_TALK_TO_GOSSIP)));
+                hello.Unit = target->GetGUID();
+                bot->GetSession()->HandleGossipHelloOpcode(hello);
+            }, "creature " + std::to_string(hop.RefId) + " '" + target->GetName() + "'");
         }
         case 11:    // flight from a flight master
         {
@@ -4186,6 +4238,12 @@ bool BotTravelMgr::UpdateRoutedTrip(Player* bot, BotTravelTrip& trip, BotTravelH
             return true;
         }
         return hopFailed(hop, reason, summary);
+    }
+
+    if (outcome == HopOutcome::Wait)
+    {
+        host.RefreshStepBudget(now);
+        return true;
     }
 
     if (outcome == HopOutcome::Walk)
