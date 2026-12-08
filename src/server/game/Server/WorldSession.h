@@ -1098,7 +1098,6 @@ class TC_GAME_API WorldSession
         /// BotMgr and driven by the normal world session update loop.
         void SetBotSession(bool isBot) { _isBotSession = isBot; }
         bool IsBotSession() const { return _isBotSession; }
-        void ScheduleSelfBotAfkClear(uint32 delayMs);
         /// The last refusal the core would have sent a bot session (BuyResult / InventoryResult name, or the named
         /// silent check); the controller clears it before a call and reads it after.
         void SetBotRefusal(std::string reason) { _botRefusal = std::move(reason); }
@@ -2165,7 +2164,6 @@ class TC_GAME_API WorldSession
         bool _isBotSession;                                 // socket-less session driven by BotMgr
         std::string _botRefusal;                            // last refusal the core tried to send to the bot
         bool _botLogoutRequested;                           // bot session that World should remove
-        uint32 _selfBotAfkClearAtMs;                        // getMSTime at which a self-bot's Away flag is cleared, 0 = none
         LocaleConstant m_sessionDbcLocale;
         LocaleConstant m_sessionDbLocaleIndex;
         Minutes _timezoneOffset;
