@@ -199,6 +199,7 @@ struct BotTargetState
     ObjectGuid LaneBoardWaitBy;             // the avoid creature the boarding last waited out (`ride board_wait`)
     ObjectGuid LaneBackOffBy;               // the hold creature the bot last backed off from (`Combat.approach.back_off`)
     bool LaneBackOffCombat = false;         // held and in a fight, the bot walks out of the hold creature's reach
+    ObjectGuid LanePullRefusedBy;           // the creature whose pull was last refused beside a strike hazard (`Combat.approach.pull_refused`)
     /// The lane as walked on this step (the bot's positions every few yards since the approach started): the
     /// cleared way in, which is the way out.
     std::vector<G3D::Vector3> LaneTrail;

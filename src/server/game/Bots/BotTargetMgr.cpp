@@ -2019,7 +2019,9 @@ BotTargetDecision BotTargetMgr::Decide(Player* bot, BotTargetState& state, BotTa
         // In a fight with no hold up, a creature that is not hostile and must not be fought (BotAggroMap::IsStrikeHazard)
         // whose body the fight stands beside is the hold creature of that fight: the bot's own area strikes would bring it,
         // so the bot walks out of its reach and fights from there, the same as beside an avoid creature it held off.
-        if (!by && fight && !run)
+        bool const engaging = decision.Verb == BotTargetDecision::Kind::Engage && decision.Target && !decision.IsObjective;
+        bool hazard = false;
+        if (!by && (fight || engaging) && !run)
         {
             int32 const above = sConfigMgr->GetIntDefault("Bot.Target.MaxLevelAbove", 3);
             float const near = Cfg("Bot.Approach.HoldMarginYd", 5.0f) + std::max(0.0f, Cfg("Bot.Approach.FightClearYd", 3.0f))
@@ -2028,7 +2030,7 @@ BotTargetDecision BotTargetMgr::Decide(Player* bot, BotTargetState& state, BotTa
             for (Unit* unit : CreaturesAround(bot, 120.0f))
             {
                 Creature* const c = unit->ToCreature();
-                if (!BotAggroMap::IsStrikeHazard(c, bot, above))
+                if (!BotAggroMap::IsStrikeHazard(c, bot, above) || facts.IsObjectiveEntry(c->GetEntry()))
                     continue;
                 float const over = BotAggroMap::Reach(c, bot) + near - bot->GetExactDist(c);
                 if (over > 0.0f && (!by || over > best))
@@ -2038,7 +2040,28 @@ BotTargetDecision BotTargetMgr::Decide(Player* bot, BotTargetState& state, BotTa
                 }
             }
             if (by)
+            {
+                hazard = true;
                 state.LaneHoldWhy = "strike_reach";
+            }
+        }
+        // Out of a fight, no pull starts beside the hazard: a pull of a creature inside its reach, or made from inside it,
+        // lands the bot's first strikes there. The step's own walk goes on; an attack on the way is the fight branch's.
+        if (hazard && !fight && engaging)
+        {
+            float const zone = BotAggroMap::Reach(by, bot) + Cfg("Bot.Approach.HoldMarginYd", 5.0f);
+            if (bot->GetExactDist(by) <= zone || decision.Target->GetExactDist(by) <= zone)
+            {
+                if (state.LanePullRefusedBy != decision.Target->GetGUID())
+                    BotEvent("Combat", "approach", "pull_refused").Bot(bot).Span(hints.EvAttemptId, hints.EvTripId)
+                        .UInt("zygor_step", hints.Order).UInt("entry", decision.Target->GetEntry()).Str("guid", decision.Target->GetGUID().ToString())
+                        .UInt("hazard_entry", by->GetEntry()).Str("hazard_guid", by->GetGUID().ToString()).Real("reach", BotAggroMap::Reach(by, bot))
+                        .Real("bot_yd", bot->GetExactDist(by)).Real("target_yd", decision.Target->GetExactDist(by)).Emit();
+                state.LanePullRefusedBy = decision.Target->GetGUID();
+                decision = BotTargetDecision();
+            }
+            by = nullptr;
+            hazard = false;
         }
         if (!by || !fight || run)
             state.LaneBackOffCombat = false;
