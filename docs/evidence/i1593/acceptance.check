@@ -1,0 +1,6 @@
+log Server.log "HandleSpellClick 189840 spell 368330: handled true" >= 1
+log Server.log "Lunge of the Purified Slime ridden by .* [1-9] of them Decay Totems" >= 3
+db "SELECT data FROM character_queststatus_objectives WHERE guid=91 AND quest=65594 AND objective=0" == 3
+db "SELECT data FROM character_queststatus_objectives WHERE guid=91 AND quest=65594 AND objective=1" == 1
+db "SELECT COALESCE(MAX(data),0) FROM character_queststatus_objectives WHERE guid=91 AND quest=65594 AND objective=2" == 1
+log Server.log "Purified Slime of .* dismissed: its quest is no longer open" >= 1
