@@ -1,0 +1,26 @@
+2026-12-08 12:09:14|Guide.step.open|{"guide":"Leveling Guides\\Dragonflight (10-70)\\Full Zones (Story + Side Quests)\\The Azure Span (Full Zone)","step":808,"zygor_step":440,"action":"talk","quest_id":0,"objective":-1,"npc_id":186779,"npc_name":"Archmage Khadgar","gameobject_id":0,"item_id":0,"from_step":-1,"step_map":2444,"step_x":-3789.0400390625,"step_y":-2884.179931640625}
+2026-12-08 12:09:19|Guide.step.open|{"guide":"Leveling Guides\\Dragonflight (10-70)\\Full Zones (Story + Side Quests)\\The Azure Span (Full Zone)","step":806,"zygor_step":439,"action":"kill","quest_id":65958,"objective":1,"npc_id":0,"npc_name":"enemies around this area","gameobject_id":0,"item_id":0,"from_step":808,"step_map":2444,"step_x":-3704.85009765625,"step_y":-2725.219970703125,"alive_withi
+2026-12-08 12:12:30|Guide.step.open|{"guide":"Leveling Guides\\Dragonflight (10-70)\\Full Zones (Story + Side Quests)\\The Azure Span (Full Zone)","step":807,"zygor_step":439,"action":"use","quest_id":65958,"objective":1,"npc_id":0,"npc_name":"","gameobject_id":0,"item_id":192479,"from_step":806,"step_map":2444,"step_x":-3704.85009765625,"step_y":-2725.219970703125}
+2026-12-08 12:12:41|Guide.quest.objective|{"step":807,"quest":65958,"objective":427411,"objective_type":0,"object":189949,"from":0,"to":4,"required":100}
+2026-12-08 12:12:41|Guide.quest.objective|{"step":807,"quest":65958,"objective":427474,"objective_type":0,"object":189949,"from":0,"to":4,"required":15}
+2026-12-08 12:12:47|Guide.quest.objective|{"step":807,"quest":65958,"objective":427411,"objective_type":0,"object":189949,"from":4,"to":8,"required":100}
+2026-12-08 12:12:47|Guide.quest.objective|{"step":807,"quest":65958,"objective":427474,"objective_type":0,"object":189949,"from":4,"to":8,"required":15}
+2026-12-08 12:12:52|Guide.quest.objective|{"step":807,"quest":65958,"objective":427411,"objective_type":0,"object":189949,"from":8,"to":12,"required":100}
+2026-12-08 12:12:52|Guide.quest.objective|{"step":807,"quest":65958,"objective":427474,"objective_type":0,"object":189949,"from":8,"to":12,"required":15}
+2026-12-08 12:12:56|Guide.quest.objective|{"step":807,"quest":65958,"objective":427411,"objective_type":0,"object":189949,"from":12,"to":30,"required":100}
+2026-12-08 12:12:56|Guide.quest.objective|{"step":807,"quest":65958,"objective":427474,"objective_type":0,"object":189949,"from":12,"to":15,"required":15}
+2026-12-08 12:13:03|Guide.quest.objective|{"step":807,"quest":65958,"objective":427411,"objective_type":0,"object":189949,"from":30,"to":34,"required":100}
+2026-12-08 12:13:08|Guide.quest.objective|{"step":807,"quest":65958,"objective":427411,"objective_type":0,"object":189949,"from":34,"to":43,"required":100}
+2026-12-08 12:13:11|Guide.step.open|{"guide":"Leveling Guides\\Dragonflight (10-70)\\Full Zones (Story + Side Quests)\\The Azure Span (Full Zone)","step":806,"zygor_step":439,"action":"kill","quest_id":65958,"objective":1,"npc_id":0,"npc_name":"enemies around this area","gameobject_id":0,"item_id":0,"from_step":807,"step_map":2444,"step_x":-3704.85009765625,"step_y":-2725.219970703125,"alive_withi
+2026-12-08 12:14:08|Guide.step.open|{"guide":"Leveling Guides\\Dragonflight (10-70)\\Full Zones (Story + Side Quests)\\The Azure Span (Full Zone)","step":807,"zygor_step":439,"action":"use","quest_id":65958,"objective":1,"npc_id":0,"npc_name":"","gameobject_id":0,"item_id":192479,"from_step":806,"step_map":2444,"step_x":-3704.85009765625,"step_y":-2725.219970703125}
+2026-12-08 12:14:11|Guide.quest.objective|{"step":807,"quest":65958,"objective":427411,"objective_type":0,"object":189949,"from":43,"to":52,"required":100}
+2026-12-08 12:18:17|Guide.quest.objective|{"step":807,"quest":65958,"objective":427411,"objective_type":0,"object":189949,"from":52,"to":70,"required":100}
+2026-12-08 12:18:22|Guide.quest.objective|{"step":807,"quest":65958,"objective":427411,"objective_type":0,"object":189949,"from":70,"to":88,"required":100}
+2026-12-08 12:22:24|Guide.quest.objective|{"step":807,"quest":65958,"objective":427411,"objective_type":0,"object":189949,"from":88,"to":100,"required":100}
+2026-12-08 12:22:24|Guide.step.done|{"guide":"Leveling Guides\\Dragonflight (10-70)\\Full Zones (Story + Side Quests)\\The Azure Span (Full Zone)","step":807,"zygor_step":439,"ms":496090}
+2026-12-08 12:22:24|Guide.step.open|{"guide":"Leveling Guides\\Dragonflight (10-70)\\Full Zones (Story + Side Quests)\\The Azure Span (Full Zone)","step":808,"zygor_step":440,"action":"talk","quest_id":0,"objective":-1,"npc_id":186779,"npc_name":"Archmage Khadgar","gameobject_id":0,"item_id":0,"from_step":807,"step_map":2444,"step_x":-3789.0400390625,"step_y":-2884.179931640625}
+2026-12-08 12:22:39|Guide.step.done|{"guide":"Leveling Guides\\Dragonflight (10-70)\\Full Zones (Story + Side Quests)\\The Azure Span (Full Zone)","step":808,"zygor_step":440,"ms":14341}
+attacks_on_192958|0
+any_event_on_192958|0
+unharmed|0
+unreachable|0
