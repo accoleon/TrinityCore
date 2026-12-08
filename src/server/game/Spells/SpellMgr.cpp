@@ -5383,6 +5383,12 @@ void SpellMgr::LoadSpellInfoCorrections()
         spellInfo->NegativeEffects[EFFECT_0] = true;
     });
 
+    // Arcane Blast (the Arcane Disc's bar): its dummy at the target point strikes enemies there
+    ApplySpellFix({ 394720 }, [](SpellInfo* spellInfo)
+    {
+        spellInfo->NegativeEffects[EFFECT_0] = true;
+    });
+
     // Collective Anguish channel hack (triggered by another channel)
     ApplySpellFix({ 391057, 393831 }, [](SpellInfo* spellInfo)
     {
