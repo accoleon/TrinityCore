@@ -1,0 +1,7 @@
+db world "SELECT COUNT(*) FROM updates WHERE name IN ('2026_12_08_09_world_azure_span_hollow_up_clues.sql','2026_12_08_10_world_remapped_large_entries_smart_scripts.sql')" == 2
+db world "SELECT COUNT(*) FROM gameobject WHERE guid BETWEEN 99506100 AND 99506108 AND id IN (376817,376818,376823,376826,376827,376828)" == 9
+db world "SELECT COUNT(*) FROM smart_scripts WHERE source_type = 0 AND entryorguid BETWEEN 8300000 AND 8399999" == 31
+db world "SELECT COUNT(*) FROM creature_template WHERE AIName = 'SmartAI' AND entry BETWEEN 8300000 AND 8399999" == 14
+db world "SELECT COUNT(*) FROM smart_scripts WHERE entryorguid = 8300337 AND event_type = 64 AND action_type = 33 AND action_param1 = 189528 AND target_type = 7" == 1
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid = r.guid WHERE c.name = 'Cluetest' AND r.quest = 66553" == 1
+log "SmartAIMgr.*Entry 83[0-9]{5}" == 0
