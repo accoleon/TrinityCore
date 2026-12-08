@@ -753,7 +753,7 @@ NonDefaultConstructible<pAuraEffectHandler> AuraEffectHandler[TOTAL_AURAS]=
 AuraEffect::AuraEffect(Aura* base, SpellEffectInfo const& spellEfffectInfo, SpellEffectValue const* baseAmount, Unit* caster) :
 m_base(base), m_spellInfo(base->GetSpellInfo()), m_effectInfo(spellEfffectInfo), m_spellmod(nullptr),
 m_baseAmount(baseAmount ? *baseAmount : spellEfffectInfo.CalcBaseValue(caster, base->GetType() == UNIT_AURA_TYPE ? base->GetOwner()->ToUnit() : nullptr, base->GetCastItemId(), base->GetCastItemLevel())),
-_amount(), _periodicTimer(0), _period(0), _ticksDone(0),
+_amount(), _rollingPeriodicAmount(0), _periodicTimer(0), _period(0), _ticksDone(0),
 m_canBeRecalculated(true), m_isPeriodic(false)
 {
     CalculatePeriodic(caster, true, false);
@@ -843,17 +843,28 @@ SpellEffectValue AuraEffect::CalculateAmount(Unit* caster)
             break;
     }
 
+    // The carried amount of a rolling periodic aura is the remaining per-tick value of the previous applications.
+    // Where an estimate exists it is already past the caster's done bonuses, so it is kept apart from the raw
+    // amount and added to the tick after the done bonuses instead of being bonused again.
+    _rollingPeriodicAmount = 0;
     if (GetSpellInfo()->HasAttribute(SPELL_ATTR10_ROLLING_PERIODIC))
     {
         Unit::AuraEffectList const& periodicAuras = unitOwner->GetAuraEffectsByType(GetAuraType());
         if (uint32 totalTicks = GetTotalTicks())
         {
-            amount = std::accumulate(std::begin(periodicAuras), std::end(periodicAuras), amount, [&](SpellEffectValue val, AuraEffect const* aurEff)
+            SpellEffectValue carried = std::accumulate(std::begin(periodicAuras), std::end(periodicAuras), SpellEffectValue(0), [&](SpellEffectValue val, AuraEffect const* aurEff)
             {
                 if (aurEff->GetCasterGUID() == GetCasterGUID() && aurEff->GetId() == GetId() && aurEff->GetEffIndex() == GetEffIndex())
                     val += aurEff->GetEstimatedAmount().value_or(aurEff->GetAmount()) * static_cast<float>(aurEff->GetRemainingTicks()) / static_cast<float>(totalTicks);
                 return val;
             });
+
+            bool const hasEstimate = caster && GetBase()->GetType() == UNIT_AURA_TYPE &&
+                (GetAuraType() == SPELL_AURA_PERIODIC_DAMAGE || GetAuraType() == SPELL_AURA_PERIODIC_LEECH || GetAuraType() == SPELL_AURA_PERIODIC_HEAL);
+            if (hasEstimate)
+                _rollingPeriodicAmount = carried;
+            else
+                amount += carried;
         }
     }
 
@@ -886,7 +897,10 @@ SpellEffectValue AuraEffect::CalculateAmount(Unit* caster)
 
     _estimatedAmount = CalculateEstimatedAmount(caster, amount);
     if (_estimatedAmount)
+    {
+        *_estimatedAmount += _rollingPeriodicAmount;
         _estimatedAmount = std::clamp(*_estimatedAmount, SpellEffectInfo::MinValue, SpellEffectInfo::MaxValue);
+    }
 
     return amount;
 }
@@ -5895,6 +5909,7 @@ void AuraEffect::HandlePeriodicDamageAurasTick(Unit* target, Unit* caster) const
         {
             if (caster)
                 damage = caster->SpellDamageBonusDone(target, GetSpellInfo(), damage, DOT, GetSpellEffectInfo(), stackAmountForBonuses, nullptr, this);
+            damage += uint32(std::max<SpellEffectValue>(_rollingPeriodicAmount, 0));
             damage = target->SpellDamageBonusTaken(caster, GetSpellInfo(), damage, DOT);
 
             if (GetSpellInfo()->SpellFamilyName == SPELLFAMILY_GENERIC)
@@ -6025,6 +6040,7 @@ void AuraEffect::HandlePeriodicHealthLeechAuraTick(Unit* target, Unit* caster) c
 
     if (caster)
         damage = caster->SpellDamageBonusDone(target, GetSpellInfo(), damage, DOT, GetSpellEffectInfo(), stackAmountForBonuses, nullptr, this);
+    damage += uint32(std::max<SpellEffectValue>(_rollingPeriodicAmount, 0));
     damage = target->SpellDamageBonusTaken(caster, GetSpellInfo(), damage, DOT);
 
     bool crit = roll_chance(GetCritChanceFor(caster, target));
@@ -6163,6 +6179,7 @@ void AuraEffect::HandlePeriodicHealAurasTick(Unit* target, Unit* caster) const
     else if (caster)
         damage = caster->SpellHealingBonusDone(target, GetSpellInfo(), damage, DOT, GetSpellEffectInfo(), stackAmountForBonuses, nullptr, this);
 
+    damage += uint32(std::max<SpellEffectValue>(_rollingPeriodicAmount, 0));
     damage = target->SpellHealingBonusTaken(caster, GetSpellInfo(), damage, DOT);
 
     bool crit = roll_chance(GetCritChanceFor(caster, target));

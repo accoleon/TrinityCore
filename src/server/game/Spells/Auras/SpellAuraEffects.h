@@ -115,6 +115,7 @@ class TC_GAME_API AuraEffect
         SpellEffectValue const m_baseAmount;
         SpellEffectValue _amount;
         Optional<SpellEffectValue> _estimatedAmount;   // for periodic damage and healing auras this will include damage done bonuses
+        SpellEffectValue _rollingPeriodicAmount;       // per-tick amount carried from earlier applications of a rolling periodic aura, already past the caster's done bonuses
 
         // periodic stuff
         int32 _periodicTimer;
