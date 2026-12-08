@@ -5445,6 +5445,98 @@ bool BotQuestMgr::CastOverrideSpellForObjective(Player* bot, State& state, BotGu
     return false;
 }
 
+bool BotQuestMgr::CastOverrideSpellForAura(Player* bot, State& state, BotGuideStep const& step)
+{
+    if (!bot || !step.QuestId || bot->GetQuestStatus(step.QuestId) != QUEST_STATUS_INCOMPLETE)
+        return false;
+
+    // The auras the step's own `|complete` waits for, and those of the earlier rows of its quest up to its accept: a
+    // disguise put on for the quest is worn for its later rows too, and put on again once it drops.
+    std::vector<uint32> wanted;
+    auto collect = [&wanted](BotGuideStep const& row)
+    {
+        if (!row.HasComplete)
+            return;
+        for (BotGuideStepCondition const& c : row.Conditions)
+            if (c.StepRole == BotGuideStepCondition::Role::Complete && c.KindId == BotGuideCondKind::Aura && !c.Negate
+                && c.HasArg1 && c.Arg1 > 0 && std::find(wanted.begin(), wanted.end(), uint32(c.Arg1)) == wanted.end())
+                wanted.push_back(uint32(c.Arg1));
+    };
+    collect(step);
+    if (state.Route && state.Step < state.Route->Steps.size())
+        for (uint32 i = state.Step; i > 0 && state.Step - i < 16; --i)
+        {
+            BotGuideStep const& row = state.Route->Steps[i - 1];
+            if (row.QuestId != step.QuestId)
+                continue;
+            if (row.Action == BotGuideAction::Accept)
+                break;
+            collect(row);
+        }
+    std::erase_if(wanted, [bot](uint32 aura) { return bot->HasAura(aura); });
+    if (wanted.empty())
+        return false;
+
+    // The spell an OVERRIDE_SPELLS aura on the bot grants (the extra action button) that is the wanted aura's own
+    // spell or triggers it.
+    uint32 const now = getMSTime();
+    for (AuraEffect const* aurEff : bot->GetAuraEffectsByType(SPELL_AURA_OVERRIDE_SPELLS))
+    {
+        OverrideSpellDataEntry const* data = sOverrideSpellDataStore.LookupEntry(uint32(aurEff->GetMiscValue()));
+        if (!data)
+            continue;
+        for (uint32 spellId : data->Spells)
+        {
+            SpellInfo const* spellInfo = spellId ? sSpellMgr->GetSpellInfo(spellId, bot->GetMap()->GetDifficultyID()) : nullptr;
+            if (!spellInfo)
+                continue;
+            uint32 aura = 0;
+            for (uint32 w : wanted)
+            {
+                if (spellId == w)
+                    aura = w;
+                else
+                    for (SpellEffectInfo const& effect : spellInfo->GetEffects())
+                        if ((effect.Effect == SPELL_EFFECT_TRIGGER_SPELL || effect.Effect == SPELL_EFFECT_FORCE_CAST)
+                            && effect.TriggerSpell == w)
+                            aura = w;
+                if (aura)
+                    break;
+            }
+            if (!aura)
+                continue;
+
+            // A fight puts it off: the aura a disguise applies ends on entering combat, so it is put on after the fight.
+            if (bot->IsInCombat() || bot->HasUnitState(UNIT_STATE_CASTING) || bot->IsBeingTeleported())
+                return bot->HasUnitState(UNIT_STATE_CASTING);
+            if (state.OverrideCastQuest == step.QuestId && state.OverrideCastSpell == spellId && state.OverrideCastMs
+                && getMSTimeDiff(state.OverrideCastMs, now) < 3 * IN_MILLISECONDS)
+                return true;    // the last cast's aura is about to land
+            if (HoldForLanding(bot, state))
+                return true;
+            if (bot->isMoving())
+                bot->StopMoving();
+            state.HasMoveTarget = false;
+            if (bot->IsMounted() || bot->HasAuraType(SPELL_AURA_MOUNTED))
+                BotTravelMgr::Dismount(bot);
+
+            SpellCastResult const result = bot->CastSpell(bot, spellId, CastSpellExtraArgs(TRIGGERED_NONE));
+            state.OverrideCastQuest = step.QuestId;
+            state.OverrideCastSpell = spellId;
+            state.OverrideCastObjective = 0;
+            state.OverrideCastMs = now;
+            InteractEv("cast", bot, state, 0, ObjectGuid::Empty, step.QuestId, result == SPELL_CAST_OK ? "cast" : "cast_failed")
+                .Str("kind", "override_spell").Str("why", "complete_aura").UInt("spell", spellId).UInt("override", uint32(aurEff->GetMiscValue()))
+                .UInt("aura", aurEff->GetId()).UInt("wanted_aura", aura).Int("cast_result", int32(result)).Emit();
+            DiagStep(bot, state, "cast the extra action button's spell for the aura the step waits for",
+                Trinity::StringFormat("spell {} (override {} from aura {}) for aura {} result {}", spellId,
+                    aurEff->GetMiscValue(), aurEff->GetId(), aura, uint32(result)));
+            return result == SPELL_CAST_OK;
+        }
+    }
+    return false;
+}
+
 namespace
 {
     /// The spells a criteria tree counts as learned: every LearnOrKnowSpell criterion under \a tree.
@@ -7622,6 +7714,10 @@ void BotQuestMgr::DoHint(Player* bot, State& state, BotGuideStep const& step)
             return;
         }
 
+        // The aura the step waits for comes from an extra action button the bot holds: press it.
+        if (CastOverrideSpellForAura(bot, state, step))
+            return;
+
         // The row's own objective is still open and the quest's `|invehicle` leg just before it is where its credit
         // comes from (Luminous Wings 86806: Distressed civilians are rescued only by the Empowered Dragonhawk 240226's
         // Grappling Rope): a bot that is not seated (the vehicle died, or it was never boarded) rides the leg again
@@ -8801,6 +8897,10 @@ void BotQuestMgr::DoClick(Player* bot, State& state, BotGuideStep const& step)
         DoHint(bot, state, step);
         return;
     }
+
+    // A disguise the quest's earlier row put on is put on again before the click when it has dropped.
+    if (step.TargetIds.empty() && CastOverrideSpellForAura(bot, state, step))
+        return;
 
     // A click line naming several `##ids` clicks the nearest spawned one of them (the
     // nearest one not left used by an earlier click, when one is).

@@ -2170,6 +2170,10 @@ private:
     /// - directly or through FORCE_CAST/TRIGGER_SPELL - credit an open objective of the step's quest is cast through the
     /// normal Spell path, once per credit; then the step waits while what the cast started (a channel, a scene) runs.
     bool CastOverrideSpellForObjective(Player* bot, State& state, BotGuideStep const& step);
+    /// The aura a non-negated `aura` leaf of the step's `|complete` (or of an earlier row of its quest) waits for, and the
+    /// bot lacks, is the spell (or a spell's TRIGGER_SPELL/FORCE_CAST) of an OVERRIDE_SPELLS aura it holds (the extra action
+    /// button): cast it out of combat. True while it casts or the aura is landing.
+    bool CastOverrideSpellForAura(Player* bot, State& state, BotGuideStep const& step);
     /// Credits the open required objectives of the step's quest that nothing in the world data can credit
     /// (BotQuestDetail::UncreditableObjectives) at the step's point, then carries the bot to the quest's ender when no
     /// walk path reaches it. An objective row credits them all, a talk or use row only when its own objective is one of
