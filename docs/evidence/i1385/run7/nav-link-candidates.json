@@ -10,7 +10,7 @@
   "radius": 4,
   "bidirectional": 1,
   "kind": "walk",
-  "comment": "The Venomous Abyss tomb causeway: from the hall's braziers across the stone causeway (gameobject 99138501) into Mor'zahi's Tomb; the navmesh carries no gameobject, so the hole x 685.6..711.6, y 379.3..412.9 splits it (item 1385)",
+  "comment": "The Venomous Abyss east tomb causeway: hall braziers to The Lost Explorers' camp over gameobject 99138501; the navmesh has no gameobjects, so the WMO hole x 685.6..711.6, y 379.3..412.9 splits it (item 1385)",
   "verified": 1,
   "created_by": "slice-i1385e"
  },
@@ -25,7 +25,7 @@
   "radius": 4,
   "bidirectional": 1,
   "kind": "walk",
-  "comment": "The Venomous Abyss tomb west causeway: from The Lost Explorers' camp across the stone causeway (gameobject 99138501) to the venom hall toward Sszorak; the navmesh carries no gameobject, so the hole y 527.6..561.8 splits it (item 1385)",
+  "comment": "The Venomous Abyss west tomb causeway: The Lost Explorers' camp to the venom hall over gameobject 99138501; the navmesh has no gameobjects, so the WMO hole y 527.6..561.8 splits it (item 1385)",
   "verified": 1,
   "created_by": "slice-i1385e"
  },
@@ -40,7 +40,7 @@
   "radius": 4,
   "bidirectional": 1,
   "kind": "walk",
-  "comment": "The Venomous Abyss Sszorak southwest causeway: from the hall south of the venom stair across the stone causeway (gameobject 99138501) into Sszorak's arena; the navmesh carries no gameobject, so the diagonal hole between x-y = -152 and -108 splits it (item 1385)",
+  "comment": "The Venomous Abyss Sszorak southwest causeway: the hall to Sszorak's arena over gameobject 99138501; the navmesh has no gameobjects, so the diagonal WMO hole between x-y -152 and -108 splits it (item 1385)",
   "verified": 1,
   "created_by": "slice-i1385e"
  }
