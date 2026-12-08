@@ -1,0 +1,20 @@
+== pull 3 The Coiled Altar (3429) kill 417.2 s
+   raid damage taken per second 550,404 vs median 646,757: 0.85x PASS
+   deaths 4 vs p75 2: FAIL
+      spell  ability                         bots/s  median/s  ratio  verdict
+    1288635  Dreadful Presence              236,919   189,898   1.25  PASS
+    1287722  Spirit Erasure                  74,408   128,093   0.58  PASS
+    1282408  Coalesced Venom                172,425   105,066   1.64  PASS
+    1299838  Venom Rupture                   13,298    30,060   0.44  PASS
+    1282512  Fangs of the Coiled Altar       14,144    24,049   0.59  PASS
+   pull verdict: FAIL
+== pull 4 Ula'tek (3492) kill 889.4 s
+   raid damage taken per second 428,631 vs median 788,005: 0.54x PASS
+   deaths 31 vs p75 7: FAIL
+      spell  ability                         bots/s  median/s  ratio  verdict
+    1286835  Necrotic Vapors                279,200   440,470   0.63  PASS
+    1287265  Spectral Coils                  19,505    75,578   0.26  FAIL
+    1292403  Caustic Waves                   28,561    40,167   0.71  PASS
+    1307367  Rage of the Shackled            17,534    39,053   0.45  PASS
+          1  Melee                           39,477    36,168   1.09  PASS
+   pull verdict: FAIL

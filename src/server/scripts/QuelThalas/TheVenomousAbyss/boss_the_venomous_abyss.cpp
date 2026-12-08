@@ -3172,8 +3172,9 @@ private:
 };
 
 // Caustic Waves (Ula'tek and Gore Rattle): when the 6 s cast ends, venom waves roll out from the caster along straight
-// lanes toward several players at CausticWaveSpeed. A player sees the stretch of lane the wave reaches within the next
-// second marked on the floor; every player the front passes while standing in the lane is hit once.
+// lanes toward several players at CausticWaveSpeed. The lanes' first stretch is marked on the floor for the cast's last
+// CausticWaveWarningMs, then a player sees the stretch of lane the wave reaches within the next second; every player
+// the front passes while standing in the lane is hit once.
 namespace
 {
 constexpr float CausticWaveLength = 60.0f;
@@ -3181,6 +3182,7 @@ constexpr float CausticWaveHalfWidth = 3.0f;
 constexpr float CausticWaveSpeed = 12.0f;
 constexpr uint32 CausticWaveStepMs = 250;
 constexpr uint32 CausticWaveLanes = 4;
+constexpr uint32 CausticWaveWarningMs = 2000;
 
 struct CausticWaveRun
 {
@@ -3192,15 +3194,16 @@ struct CausticWaveRun
     uint32 Hits = 0;
 };
 
-void MarkWaveStretch(Unit* caster, CausticWaveRun const& run, float from, float to)
+void MarkWaveStretch(Unit* caster, CausticWaveRun const& run, float from, float to, uint32 leadMs = 0)
 {
     for (float angle : run.Angles)
         for (float d = from; d < to; d += CausticWaveHalfWidth)
             BotHazard::NotePendingImpact(caster, run.X + d * std::cos(angle), run.Y + d * std::sin(angle), CausticWaveHalfWidth,
-                SPELL_CAUSTIC_WAVES_DAMAGE, uint32((d - run.Front) / CausticWaveSpeed * 1000.0f) + CausticWaveStepMs);
+                SPELL_CAUSTIC_WAVES_DAMAGE, leadMs + uint32((d - run.Front) / CausticWaveSpeed * 1000.0f) + CausticWaveStepMs);
 }
 
-// The lanes, from the caster toward players other than its tank; the first second of each is marked at once.
+// The lanes, from the caster toward players other than its tank, chosen CausticWaveWarningMs before the cast ends; the
+// first second of each is marked at once.
 CausticWaveRun StartCausticWaves(Unit* caster)
 {
     CausticWaveRun run;
@@ -3210,7 +3213,7 @@ CausticWaveRun StartCausticWaves(Unit* caster)
     for (Player* player : RandomPlayers(caster, CausticWaveLanes, caster->GetVictim()))
         run.Angles.push_back(caster->GetAbsoluteAngle(player));
     run.Hit.resize(run.Angles.size());
-    MarkWaveStretch(caster, run, run.Front, run.Front + CausticWaveSpeed);
+    MarkWaveStretch(caster, run, run.Front, run.Front + CausticWaveSpeed, CausticWaveWarningMs);
     return run;
 }
 
@@ -3395,11 +3398,11 @@ struct boss_ulatek : public VenomousAbyssBossAI
                     break;
                 case EVENT_CAUSTIC_WAVES:
                     Cast(SPELL_CAUSTIC_WAVES, me, false);
-                    events.ScheduleEvent(EVENT_CAUSTIC_WAVES_START, 6s);
+                    events.ScheduleEvent(EVENT_CAUSTIC_WAVES_START, 6s - Milliseconds(CausticWaveWarningMs));
                     break;
                 case EVENT_CAUSTIC_WAVES_START:
                     _waves = StartCausticWaves(me);
-                    events.ScheduleEvent(EVENT_CAUSTIC_WAVES_HIT, Milliseconds(CausticWaveStepMs));
+                    events.ScheduleEvent(EVENT_CAUSTIC_WAVES_HIT, Milliseconds(CausticWaveWarningMs + CausticWaveStepMs));
                     break;
                 case EVENT_CAUSTIC_WAVES_HIT:
                     if (AdvanceCausticWaves(me, DATA_ULATEK, _waves))
@@ -3563,11 +3566,11 @@ struct boss_gore_rattle : public VenomousAbyssBossAI
                 }
                 case EVENT_CAUSTIC_WAVES:
                     Cast(SPELL_CAUSTIC_WAVES_TAIL, me, false);
-                    events.ScheduleEvent(EVENT_CAUSTIC_WAVES_START, 6s);
+                    events.ScheduleEvent(EVENT_CAUSTIC_WAVES_START, 6s - Milliseconds(CausticWaveWarningMs));
                     break;
                 case EVENT_CAUSTIC_WAVES_START:
                     _waves = StartCausticWaves(me);
-                    events.ScheduleEvent(EVENT_CAUSTIC_WAVES_HIT, Milliseconds(CausticWaveStepMs));
+                    events.ScheduleEvent(EVENT_CAUSTIC_WAVES_HIT, Milliseconds(CausticWaveWarningMs + CausticWaveStepMs));
                     break;
                 case EVENT_CAUSTIC_WAVES_HIT:
                     if (AdvanceCausticWaves(me, DATA_ULATEK, _waves))
