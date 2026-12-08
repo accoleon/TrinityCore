@@ -815,9 +815,9 @@ namespace
     {
         Variant,        // correct skip: not this bot's class, race or level band
         Prerequisite,   // a PrevQuestID / breadcrumb target / dependent previous quest (NextQuestID) the bot lacks
-        Structural,     // correct skip: a failing positive exclusive group (whatever else fails), or every
+        Structural,     // correct skip: a quest disabled for the bot, a failing positive exclusive group (whatever else fails), or every
                         // inspected gate passes and the core still refuses it (a cooldown)
-        Other           // reputation, skill, condition, disables, ... - a defect
+        Other           // reputation, skill, condition, ... - a defect
     };
 
     TakeQuestFailure ClassifyTakeQuestFailure(Player* bot, Quest const* quest)
@@ -833,6 +833,11 @@ namespace
             return TakeQuestFailure::Variant;
         if (quest->GetMaxLevel() && bot->GetLevel() > quest->GetMaxLevel())
             return TakeQuestFailure::Variant;
+
+        // A quest the disables table turns off for the bot is one the server withholds on purpose: a correct
+        // skip, not a data defect the bot should stop on.
+        if (DisableMgr::IsDisabledFor(DISABLE_TYPE_QUEST, quest->GetQuestId(), bot))
+            return TakeQuestFailure::Structural;
 
         // A positive exclusive group another member of which the bot holds or was rewarded is structural
         // whatever other gate also fails.
@@ -2430,17 +2435,20 @@ void BotQuestMgr::DoAccept(Player* bot, State& state, BotGuideStep const& step)
                 return;
             }
             case TakeQuestFailure::Structural:
-                // Every named gate passes and the core still refuses: a mutually exclusive group
-                // or a daily/weekly cooldown. Not a data defect and not something
+            {
+                // A quest disabled for the bot, or every named gate passes and the core still refuses: a
+                // mutually exclusive group or a daily/weekly cooldown. Not a data defect and not something
                 // a bot can influence, so the quest is skipped as a unit rather than retried
                 // step by step.
+                bool const disabled = DisableMgr::IsDisabledFor(DISABLE_TYPE_QUEST, step.QuestId, bot);
                 RecordProblem(bot, state, step.QuestId, PROBLEM_QUEST_DECLINED,
                     DescribeTakeQuestGates(bot, quest));
-                GuideEv("quest", "declined", bot, state).UInt("quest", step.QuestId).Str("reason", "gates").Str("detail", DescribeTakeQuestGates(bot, quest)).Emit();
+                GuideEv("quest", "declined", bot, state).UInt("quest", step.QuestId).Str("reason", disabled ? "disabled" : "gates").Str("detail", DescribeTakeQuestGates(bot, quest)).Emit();
                 state.GivenUpQuests.emplace(step.QuestId,
                     State::GiveUpNote{ step.QuestId, PROBLEM_QUEST_DECLINED });
                 AdvancePastQuest(bot, state, step.QuestId, "given_up");
                 return;
+            }
             default:
                 RecordProblem(bot, state, step.QuestId, PROBLEM_NOT_TAKEABLE,
                     DescribeTakeQuestGates(bot, quest));
