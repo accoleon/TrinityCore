@@ -1,0 +1,5 @@
+click 60 500
+sleep 1
+type .go xyz 5000 -4846 -23.4 2825
+key Return
+sleep 12

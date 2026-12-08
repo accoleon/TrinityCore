@@ -1,0 +1,16 @@
+sleep 12
+click 60 500
+sleep 1
+type .delve objective complete
+key Return
+sleep 2
+click 60 500
+sleep 1
+type .delve objective complete
+key Return
+sleep 2
+click 60 500
+sleep 1
+type .delve objective complete
+key Return
+sleep 2

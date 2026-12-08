@@ -1,0 +1,10 @@
+click 60 500
+sleep 1
+type .go xyz 5121 -5861.4 217.1 0
+key Return
+sleep 10
+click 60 500
+sleep 1
+type .npc add 212407
+key Return
+sleep 4
