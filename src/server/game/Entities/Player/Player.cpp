@@ -3870,7 +3870,7 @@ void Player::DeleteFromDB(ObjectGuid playerguid, uint32 accountId, bool updateRe
                     do
                     {
                         Field* fields = resultItems->Fetch();
-                        uint64 mailId = fields[59].GetUInt64();
+                        uint64 mailId = fields[62].GetUInt64();
                         if (Item* mailItem = _LoadMailedItem(playerguid, nullptr, mailId, nullptr, fields, Trinity::Containers::MapGetValuePtr(additionalData, fields[0].GetUInt64())))
                             itemsByMail[mailId].push_back(mailItem);
 
@@ -20069,8 +20069,8 @@ void Player::_LoadInventory(PreparedQueryResult result, PreparedQueryResult arti
                 if (ItemAdditionalLoadInfo* addionalDataPtr = Trinity::Containers::MapGetValuePtr(additionalData, fields[0].GetUInt64()))
                     item->LoadAdditionalDataFromDB(this, addionalDataPtr);
 
-                ObjectGuid bagGuid = fields[58].GetUInt64() ? ObjectGuid::Create<HighGuid::Item>(fields[58].GetUInt64()) : ObjectGuid::Empty;
-                uint8 slot = fields[59].GetUInt8();
+                ObjectGuid bagGuid = fields[61].GetUInt64() ? ObjectGuid::Create<HighGuid::Item>(fields[61].GetUInt64()) : ObjectGuid::Empty;
+                uint8 slot = fields[62].GetUInt8();
 
                 GetSession()->GetCollectionMgr()->CheckHeirloomUpgrades(item);
                 GetSession()->GetCollectionMgr()->AddItemAppearance(item);
@@ -20366,7 +20366,7 @@ Item* Player::_LoadMailedItem(ObjectGuid const& playerGuid, Player* player, uint
 
     Item* item = NewItemOrBag(proto);
 
-    ObjectGuid ownerGuid = fields[58].GetUInt64() ? ObjectGuid::Create<HighGuid::Player>(fields[58].GetUInt64()) : ObjectGuid::Empty;
+    ObjectGuid ownerGuid = fields[61].GetUInt64() ? ObjectGuid::Create<HighGuid::Player>(fields[61].GetUInt64()) : ObjectGuid::Empty;
     if (!item->LoadFromDB(itemGuid, ownerGuid, fields, itemEntry))
     {
         TC_LOG_ERROR("entities.player", "Player::_LoadMailedItems: Item (GUID: {}) in mail ({}) doesn't exist, deleted from mail.", itemGuid, mailId);
@@ -20443,7 +20443,7 @@ void Player::_LoadMail(PreparedQueryResult mailsResult, PreparedQueryResult mail
         do
         {
             Field* fields = mailItemsResult->Fetch();
-            uint64 mailId = fields[59].GetUInt64();
+            uint64 mailId = fields[62].GetUInt64();
             _LoadMailedItem(GetGUID(), this, mailId, mailById[mailId], fields, Trinity::Containers::MapGetValuePtr(additionalData, fields[0].GetUInt64()));
         } while (mailItemsResult->NextRow());
     }
@@ -21340,9 +21340,9 @@ void Player::_LoadAccountBankItems(uint32 timeDiff)
         GetSession()->GetBattlenetAccountId()).c_str());
 
     // Same field layout as character_inventory load (SelectItemInstanceContent):
-    //  Fields 0-51: item fields (same as _LoadInventory)
-    //  Field 52: abi.bag (tab index 0-4)
-    //  Field 53: abi.slot (slot within tab 0-97)
+    //  Fields 0-60: item fields (same as _LoadInventory)
+    //  Field 61: abi.bag (tab index 0-4)
+    //  Field 62: abi.slot (slot within tab 0-97)
 
     // First, ensure all account bank tabs have their bag objects created
     // This fixes the issue where empty tabs appear but have no slots
@@ -21386,8 +21386,8 @@ void Player::_LoadAccountBankItems(uint32 timeDiff)
         Field* fields = result->Fetch();
         if (Item* item = _LoadItem(trans, zoneId, timeDiff, fields))
         {
-            uint8 tabIndex = fields[58].GetUInt8();
-            uint8 slot = fields[59].GetUInt8();
+            uint8 tabIndex = fields[61].GetUInt8();
+            uint8 slot = fields[62].GetUInt8();
 
             if (tabIndex >= GetAccountBankTabCount())
             {
