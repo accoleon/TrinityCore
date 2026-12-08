@@ -1931,6 +1931,18 @@ namespace BotHazard
         return spell && !spell->IsPositive();
     }
 
+    // Immunity to a school that outlasts a walk through it: an aura with no end or at least a minute left. A short
+    // immunity (a defensive cooldown) would end with the bot inside the liquid it planned through.
+    bool HasLastingSchoolImmunity(Unit const* unit, SpellSchoolMask school)
+    {
+        for (AuraType type : { SPELL_AURA_SCHOOL_IMMUNITY, SPELL_AURA_DAMAGE_IMMUNITY })
+            for (AuraEffect const* effect : unit->GetAuraEffectsByType(type))
+                if ((effect->GetMiscValue() & school) == school)
+                    if (Aura const* aura = effect->GetBase(); aura->GetDuration() < 0 || aura->GetDuration() >= 60000)
+                        return true;
+        return false;
+    }
+
     bool LiquidHarmsBot(Player* bot, uint32 entry, uint32 typeFlags)
     {
         if (!IsHarmfulLiquidType(entry, typeFlags))
@@ -1941,7 +1953,7 @@ namespace BotHazard
         if (LiquidTypeEntry const* type = sLiquidTypeStore.LookupEntry(entry); type && type->SpellID)
             if (SpellInfo const* spell = sSpellMgr->GetSpellInfo(type->SpellID, DIFFICULTY_NONE); spell && spell->GetSchoolMask())
                 school = spell->GetSchoolMask();
-        return !bot->IsImmunedToDamage(school);
+        return !HasLastingSchoolImmunity(bot, school);
     }
 
     LiquidContact GetLiquidContact(Player* bot, float x, float y, float z)
