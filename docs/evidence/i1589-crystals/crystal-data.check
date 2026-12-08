@@ -1,0 +1,5 @@
+db world "SELECT Data1 FROM gameobject_template WHERE entry=376335" == 0
+db world "SELECT Data30 FROM gameobject_template WHERE entry=376335" == 110857
+db world "SELECT COUNT(*) FROM gameobject_loot_template WHERE Entry=110857 AND Item=192203 AND QuestRequired=1" == 1
+db world "SELECT COUNT(*) FROM gameobject_loot_template WHERE Entry=376335" == 0
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_08_01_world_conspicuous_crystal_personal_loot.sql'" == 1
