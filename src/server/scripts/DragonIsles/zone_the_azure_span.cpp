@@ -21,10 +21,17 @@
 #include "MotionMaster.h"
 #include "MoveSplineInit.h"
 #include "Player.h"
+#include "CellImpl.h"
 #include "CreatureAI.h"
+#include "GridNotifiersImpl.h"
 #include "ScriptMgr.h"
 #include "SpellAuraEffects.h"
+#include "ObjectAccessor.h"
+#include "ScriptedCreature.h"
+#include "Spell.h"
+#include "SpellInfo.h"
 #include "SpellScript.h"
+#include "Vehicle.h"
 
 enum ArcanePruning
 {
@@ -219,6 +226,142 @@ public:
     void OnSceneCancel(Player* player, uint32 /*sceneInstanceID*/, SceneTemplate const* /*sceneTemplate*/) override { Finish(player); }
 };
 
+enum TomeWardBound
+{
+    QUEST_TOME_WARD_BOUND               = 65848,
+    SPELL_TOME_ARCANE_BLAST             = 376389,
+    SPELL_TOME_CHARGE                   = 376439
+};
+
+// The cave mouth of Brackenhide Hollow, where the ride ends.
+Position const TomeWardBoundCave = { -3770.9f, 3843.2f, 126.3f, 3.6f };
+
+namespace TomeOfSpellflinging
+{
+    constexpr uint32 SpellDamage = 85000;
+    constexpr float ArcaneBlastRadius = 6.0f;
+    constexpr float ChargeRadius = 8.0f;
+
+    struct EnemyCheck
+    {
+        Unit const* Caster; Position Center; float Range;
+        bool operator()(Unit const* unit) const
+        {
+            return unit->IsAlive() && unit->GetExactDist(Center) <= Range + unit->GetCombatReach() && Caster->IsValidAttackTarget(unit);
+        }
+    };
+
+    std::vector<Unit*> EnemiesAround(Unit* caster, Position const& center, float range)
+    {
+        EnemyCheck check{ caster, center, range };
+        std::vector<Unit*> enemies;
+        Trinity::UnitListSearcher searcher(caster, enemies, check);
+        Cell::VisitAllObjects(center.GetPositionX(), center.GetPositionY(), caster->GetMap(), searcher, range + 10.0f);
+        return enemies;
+    }
+
+    void Strike(Spell* spell, Unit* caster, Unit* victim)
+    {
+        SpellInfo const* spellInfo = spell->GetSpellInfo();
+        SpellNonMeleeDamage damageInfo(caster, victim, spellInfo, spell->m_SpellVisual, spellInfo->SchoolMask, spell->m_castId);
+        damageInfo.damage = SpellDamage;
+        Unit::DealDamageMods(damageInfo.attacker, damageInfo.target, damageInfo.damage, &damageInfo.absorb);
+        caster->SendSpellNonMeleeDamageLog(&damageInfo);
+        caster->DealSpellDamage(&damageInfo, false);
+    }
+
+    // The quest is done once the Twisted Ancient and the Putrifiers are dead: the tome carries its rider into the cave
+    // and sets it down there.
+    void EndRideIfDone(Unit* tome)
+    {
+        Vehicle* kit = tome->GetVehicleKit();
+        if (!kit)
+            return;
+        Player* rider = nullptr;
+        for (auto const& [seatId, seat] : kit->Seats)
+            if (Player* passenger = ObjectAccessor::GetPlayer(*tome, seat.Passenger.Guid))
+                rider = passenger;
+        if (!rider || rider->GetQuestStatus(QUEST_TOME_WARD_BOUND) != QUEST_STATUS_COMPLETE)
+            return;
+
+        TC_LOG_INFO("scripts.azure_span", "Tome-ward Bound complete for {}: the tome sets its rider down at the cave",
+            rider->GetGUID().ToString());
+        rider->ExitVehicle();
+        rider->NearTeleportTo(TomeWardBoundCave);
+    }
+}
+
+// 376389 - Arcane Blast (the Tome of Spellflinging's bar)
+// The blast lands on its target point and strikes every enemy around it; DB2 gives it only a dummy effect.
+class spell_azure_span_tome_arcane_blast : public SpellScript
+{
+    void HandleDummy(SpellEffIndex /*effIndex*/)
+    {
+        Unit* caster = GetCaster();
+        WorldLocation const* dest = GetHitDest();
+        if (!caster || !dest)
+            return;
+
+        for (Unit* enemy : TomeOfSpellflinging::EnemiesAround(caster, *dest, TomeOfSpellflinging::ArcaneBlastRadius))
+            TomeOfSpellflinging::Strike(GetSpell(), caster, enemy);
+        TomeOfSpellflinging::EndRideIfDone(caster);
+    }
+
+    void Register() override
+    {
+        OnEffectHit += SpellEffectFn(spell_azure_span_tome_arcane_blast::HandleDummy, EFFECT_0, SPELL_EFFECT_DUMMY);
+    }
+};
+
+// 376439 - Tome Charge (the Tome of Spellflinging's bar)
+// The tome bowls through the gnolls around it: each is struck and thrown into the air; DB2 gives it only a dummy effect.
+class spell_azure_span_tome_charge : public SpellScript
+{
+    void HandleDummy(SpellEffIndex /*effIndex*/)
+    {
+        Unit* caster = GetCaster();
+        if (!caster)
+            return;
+
+        for (Unit* enemy : TomeOfSpellflinging::EnemiesAround(caster, caster->GetPosition(), TomeOfSpellflinging::ChargeRadius))
+        {
+            TomeOfSpellflinging::Strike(GetSpell(), caster, enemy);
+            if (enemy->IsAlive())
+                enemy->KnockbackFrom(caster->GetPosition(), 12.0f, 10.0f);
+        }
+        TomeOfSpellflinging::EndRideIfDone(caster);
+    }
+
+    void Register() override
+    {
+        OnEffectHit += SpellEffectFn(spell_azure_span_tome_charge::HandleDummy, EFFECT_0, SPELL_EFFECT_DUMMY);
+    }
+};
+
+// 191638 - Tome of Spellflinging (the ridden tome)
+// A kill credited some other way (the rider's own spells, a group member) also ends the ride once the quest is done.
+struct npc_azure_span_tome_of_spellflinging : public ScriptedAI
+{
+    npc_azure_span_tome_of_spellflinging(Creature* creature) : ScriptedAI(creature), _checkTimer(1s) { }
+
+    void KilledUnit(Unit* /*victim*/) override
+    {
+        TomeOfSpellflinging::EndRideIfDone(me);
+    }
+
+    void UpdateAI(uint32 diff) override
+    {
+        _checkTimer -= Milliseconds(diff);
+        if (_checkTimer > 0s)
+            return;
+        _checkTimer = 1s;
+        TomeOfSpellflinging::EndRideIfDone(me);
+    }
+
+private:
+    Milliseconds _checkTimer;
+};
+
 void AddSC_zone_the_azure_span()
 {
     new scene_azure_span_transport_to_archive();
@@ -227,4 +370,7 @@ void AddSC_zone_the_azure_span()
     RegisterSpellScript(spell_azure_span_stabilized_arcane_energy);
     RegisterSpellScript(spell_azure_span_arcane_hook);
     RegisterGameObjectAI(go_azure_span_arcane_field);
+    RegisterSpellScript(spell_azure_span_tome_arcane_blast);
+    RegisterSpellScript(spell_azure_span_tome_charge);
+    RegisterCreatureAI(npc_azure_span_tome_of_spellflinging);
 }
