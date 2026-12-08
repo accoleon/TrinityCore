@@ -711,6 +711,7 @@ enum StormEatersFury
     NPC_STORM_FUNNEL                    = 187367,
     NPC_RASZAGETH                       = 189938,
     NPC_ARCHMAGE_KHADGAR                = 193837,
+    NPC_ARCANE_DISC_RIDDEN              = 193845,
 
     SPELL_RIDE_ARCANE_DISC              = 173426,
     SPELL_DISC_ARCANE_BLAST             = 394720,
@@ -802,14 +803,11 @@ namespace StormEatersFuryEvent
 }
 
 // 193845 - Arcane Disc (the ridden disc of Vehicle Defense 382534)
-// The summon seats its summoner (the ride spell of the summon's effect) and rises over the battlefield. The rider's
-// objectives drive the event: the army walks below until 150 are repelled, then three Storm Funnels wait for Azure
-// Dispel, then the army returns until 200 are eliminated; Raszageth retreats and the disc sets its rider down where
-// it was boarded. Each stage has its own bar (OverrideSpellData 2330, 2342, 2341).
+// The summon's effect value is the ride spell: the summoner is seated on the disc's first update. Once seated the
+// rider charms the disc and its own AI is set aside (Unit::UpdateCharmAI), so the event is run by the rider's
+// Vehicle Defense aura (spell_azure_span_vehicle_defense).
 struct npc_azure_span_storm_eaters_fury_disc : public ScriptedAI
 {
-    enum class Stage { Boarding, Rising, Repel, Funnels, Eliminate, Ending, Landing };
-
     npc_azure_span_storm_eaters_fury_disc(Creature* creature) : ScriptedAI(creature) { }
 
     void IsSummonedBy(WorldObject* summoner) override
@@ -818,96 +816,116 @@ struct npc_azure_span_storm_eaters_fury_disc : public ScriptedAI
             _riderGuid = player->GetGUID();
         me->SetDisableGravity(true);
         me->SetReactState(REACT_PASSIVE);
-        _stage = Stage::Boarding;
-        _tick = 200ms;
     }
 
     void PassengerBoarded(Unit* passenger, int8 /*seatId*/, bool apply) override
     {
         Player* rider = passenger->ToPlayer();
-        if (!rider)
+        if (!rider || !apply)
             return;
-        if (!apply)
-        {
-            TC_LOG_INFO("scripts.azure_span", "Storm-Eater's Fury: {} left the Arcane Disc at stage {}", rider->GetGUID().ToString(), uint32(_stage));
-            DespawnEvent();
-            me->DespawnOrUnsummon(1s);
-            return;
-        }
 
         TC_LOG_INFO("scripts.azure_span", "Storm-Eater's Fury: {} boarded the Arcane Disc", rider->GetGUID().ToString());
-        _riderGuid = rider->GetGUID();
-        SetBar(rider, StormEatersFuryEvent::BarRepel);
         rider->CastSpell(rider, SPELL_RASZAGETH_CONVO, CastSpellExtraArgs(TRIGGERED_FULL_MASK));
         StormEatersFuryEvent::Say(me, NPC_RASZAGETH, SAY_RASZAGETH_BOARDING, rider);
         StormEatersFuryEvent::Say(me, NPC_ARCHMAGE_KHADGAR, SAY_KHADGAR_NOT_ALONE, rider);
-        _stage = Stage::Rising;
-        Position const hover = StormEatersFuryEvent::HoverSpot;
-        me->GetMotionMaster()->LaunchMoveSpline([hover](Movement::MoveSplineInit& init)
-        {
-            init.MoveTo(hover.GetPositionX(), hover.GetPositionY(), hover.GetPositionZ(), false);
-            init.SetFly();
-            init.SetVelocity(8.0f);
-        }, POINT_DISC_HOVER, MOTION_PRIORITY_NORMAL, POINT_MOTION_TYPE);
-    }
-
-    void MovementInform(uint32 type, uint32 id) override
-    {
-        if (type != POINT_MOTION_TYPE)
-            return;
-        Player* rider = StormEatersFuryEvent::RiderOf(me);
-        if (id == POINT_DISC_HOVER && _stage == Stage::Rising)
-        {
-            me->SetFacingTo(StormEatersFuryEvent::HoverSpot.GetOrientation());
-            if (rider)
-                EnterStage(rider);
-        }
-        else if (id == POINT_DISC_HOME && _stage == Stage::Landing && rider)
-        {
-            TC_LOG_INFO("scripts.azure_span", "Storm-Eater's Fury: the Arcane Disc sets {} down", rider->GetGUID().ToString());
-            rider->ExitVehicle(&StormEatersFuryEvent::BoardingSpot);
-        }
     }
 
     void UpdateAI(uint32 diff) override
     {
+        if (_boarded)
+            return;
         _tick -= Milliseconds(diff);
         if (_tick > 0s)
             return;
         _tick = 1s;
-
-        if (_stage == Stage::Boarding)
+        Player* summoner = ObjectAccessor::GetPlayer(*me, _riderGuid);
+        if (summoner && summoner->GetVehicleBase() == me)
         {
-            // The summon's effect value is the ride spell: the summoner boards on the next update.
-            if (Player* summoner = ObjectAccessor::GetPlayer(*me, _riderGuid); summoner && !summoner->GetVehicle())
-                summoner->CastSpell(me, SPELL_RIDE_ARCANE_DISC, CastSpellExtraArgs(TRIGGERED_FULL_MASK));
-            if (++_boardTries > 5)
-                me->DespawnOrUnsummon();
+            _boarded = true;
+            return;
+        }
+        if (summoner && !summoner->GetVehicle())
+            summoner->CastSpell(me, SPELL_RIDE_ARCANE_DISC, CastSpellExtraArgs(TRIGGERED_FULL_MASK));
+        if (++_boardTries > 5)
+            me->DespawnOrUnsummon();
+    }
+
+private:
+    ObjectGuid _riderGuid;
+    Milliseconds _tick = 200ms;
+    uint32 _boardTries = 0;
+    bool _boarded = false;
+};
+
+// 382534 - Vehicle Defense (DNT)
+// The rider's aura runs the event once a second (its dummy effect made periodic): the disc rises over the battlefield,
+// the army walks below until 150 are repelled, three Storm Funnels wait for Azure Dispel, the army returns until 200 are
+// eliminated, Raszageth retreats and the disc sets its rider down where it was boarded. Each stage has its own bar
+// (OverrideSpellData 2330, 2342, 2341). Leaving the disc removes the aura (AuraInterruptFlags2 AbandonVehicle) and
+// with it the disc, the orb and the event's creatures.
+class spell_azure_span_vehicle_defense : public AuraScript
+{
+    enum class Stage { Boarding, Rising, Repel, Funnels, Eliminate, Ending, Landing };
+
+    void CalcPeriodic(AuraEffect const* /*aurEff*/, bool& isPeriodic, int32& amplitude)
+    {
+        isPeriodic = true;
+        amplitude = 1 * IN_MILLISECONDS;
+    }
+
+    void HandleTick(AuraEffect const* /*aurEff*/)
+    {
+        Player* rider = GetTarget()->ToPlayer();
+        Creature* disc = rider ? Object::ToCreature(rider->GetVehicleBase()) : nullptr;
+        if (!rider)
+            return;
+        if (!disc || disc->GetEntry() != NPC_ARCANE_DISC_RIDDEN)
+        {
+            if (_stage != Stage::Boarding || ++_waitTicks > 10)
+                Remove();
             return;
         }
 
-        Player* rider = StormEatersFuryEvent::RiderOf(me);
-        if (!rider)
-            return;
-
         switch (_stage)
         {
+            case Stage::Boarding:
+            {
+                _stage = Stage::Rising;
+                SetBar(rider, disc, StormEatersFuryEvent::BarRepel);
+                Position const hover = StormEatersFuryEvent::HoverSpot;
+                disc->GetMotionMaster()->LaunchMoveSpline([hover](Movement::MoveSplineInit& init)
+                {
+                    init.MoveTo(hover.GetPositionX(), hover.GetPositionY(), hover.GetPositionZ(), false);
+                    init.SetFly();
+                    init.SetVelocity(8.0f);
+                }, POINT_DISC_HOVER, MOTION_PRIORITY_NORMAL, POINT_MOTION_TYPE);
+                TC_LOG_INFO("scripts.azure_span", "Storm-Eater's Fury: the Arcane Disc of {} rises", rider->GetGUID().ToString());
+                break;
+            }
+            case Stage::Rising:
+                if (disc->movespline->Finalized() || ++_waitTicks > 20)
+                {
+                    disc->SetFacingTo(StormEatersFuryEvent::HoverSpot.GetOrientation());
+                    EnterStage(rider, disc);
+                }
+                break;
             case Stage::Repel:
             case Stage::Funnels:
             case Stage::Eliminate:
                 if (NextStage(rider) != _stage)
-                    EnterStage(rider);
+                    EnterStage(rider, disc);
                 else if (_stage == Stage::Funnels)
-                    KeepFunnels(rider);
+                    KeepFunnels(rider, disc);
                 else
-                    KeepArmy(rider);
+                    KeepArmy(rider, disc);
                 break;
             case Stage::Ending:
-                if (++_endingTicks >= 6)
+                if (++_waitTicks >= 6)
                 {
                     _stage = Stage::Landing;
+                    _waitTicks = 0;
                     Position const home = StormEatersFuryEvent::BoardingSpot;
-                    me->GetMotionMaster()->LaunchMoveSpline([home](Movement::MoveSplineInit& init)
+                    disc->GetMotionMaster()->LaunchMoveSpline([home](Movement::MoveSplineInit& init)
                     {
                         init.MoveTo(home.GetPositionX(), home.GetPositionY(), home.GetPositionZ() + 1.0f, false);
                         init.SetFly();
@@ -915,12 +933,24 @@ struct npc_azure_span_storm_eaters_fury_disc : public ScriptedAI
                     }, POINT_DISC_HOME, MOTION_PRIORITY_NORMAL, POINT_MOTION_TYPE);
                 }
                 break;
+            case Stage::Landing:
+                if (disc->movespline->Finalized() || ++_waitTicks > 15)
+                {
+                    TC_LOG_INFO("scripts.azure_span", "Storm-Eater's Fury: the Arcane Disc sets {} down", rider->GetGUID().ToString());
+                    rider->ExitVehicle(&StormEatersFuryEvent::BoardingSpot);
+                }
+                break;
             default:
                 break;
         }
     }
 
-private:
+    void HandleRemove(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        TC_LOG_INFO("scripts.azure_span", "Storm-Eater's Fury: Vehicle Defense ends for {} at stage {}", GetTarget()->GetGUID().ToString(), uint32(_stage));
+        DespawnEvent(GetTarget());
+    }
+
     Stage NextStage(Player* rider) const
     {
         if (rider->GetQuestStatus(QUEST_STORM_EATERS_FURY) != QUEST_STATUS_INCOMPLETE)
@@ -934,67 +964,67 @@ private:
         return Stage::Ending;
     }
 
-    void EnterStage(Player* rider)
+    void EnterStage(Player* rider, Creature* disc)
     {
         _stage = NextStage(rider);
+        _waitTicks = 0;
         TC_LOG_INFO("scripts.azure_span", "Storm-Eater's Fury: {} enters stage {}", rider->GetGUID().ToString(), uint32(_stage));
-        DespawnEvent();
+        DespawnEvent(rider);
         switch (_stage)
         {
             case Stage::Repel:
-                SetBar(rider, StormEatersFuryEvent::BarRepel);
-                StormEatersFuryEvent::Say(me, NPC_RASZAGETH, SAY_RASZAGETH_ARMY, rider);
-                KeepArmy(rider);
+                SetBar(rider, disc, StormEatersFuryEvent::BarRepel);
+                StormEatersFuryEvent::Say(disc, NPC_RASZAGETH, SAY_RASZAGETH_ARMY, rider);
+                KeepArmy(rider, disc);
                 break;
             case Stage::Funnels:
-                SetBar(rider, StormEatersFuryEvent::BarFunnels);
-                KeepFunnels(rider);
+                SetBar(rider, disc, StormEatersFuryEvent::BarFunnels);
+                KeepFunnels(rider, disc);
                 break;
             case Stage::Eliminate:
-                SetBar(rider, StormEatersFuryEvent::BarEliminate);
-                StormEatersFuryEvent::Say(me, NPC_RASZAGETH, SAY_RASZAGETH_LAST_WAVE, rider);
-                KeepArmy(rider);
+                SetBar(rider, disc, StormEatersFuryEvent::BarEliminate);
+                StormEatersFuryEvent::Say(disc, NPC_RASZAGETH, SAY_RASZAGETH_LAST_WAVE, rider);
+                KeepArmy(rider, disc);
                 break;
             case Stage::Ending:
-                SetBar(rider, StormEatersFuryEvent::BarLeaveOnly);
-                StormEatersFuryEvent::Say(me, NPC_RASZAGETH, SAY_RASZAGETH_RETREAT, rider);
-                _endingTicks = 0;
+                SetBar(rider, disc, StormEatersFuryEvent::BarLeaveOnly);
+                StormEatersFuryEvent::Say(disc, NPC_RASZAGETH, SAY_RASZAGETH_RETREAT, rider);
                 break;
             default:
                 break;
         }
     }
 
-    void SetBar(Player* rider, std::array<uint32, MAX_CREATURE_SPELLS> const& bar)
+    static void SetBar(Player* rider, Creature* disc, std::array<uint32, MAX_CREATURE_SPELLS> const& bar)
     {
-        std::copy(bar.begin(), bar.end(), std::begin(me->m_spells));
+        std::copy(bar.begin(), bar.end(), std::begin(disc->m_spells));
         rider->VehicleSpellInitialize();
     }
 
-    Position GroundPoint(Position const& center, float minRadius, float maxRadius) const
+    static Position GroundPoint(Creature* disc, Position const& center, float minRadius, float maxRadius)
     {
         float const angle = frand(0.0f, 2.0f * float(M_PI));
         float const radius = frand(minRadius, maxRadius);
         float const x = center.GetPositionX() + radius * std::cos(angle);
         float const y = center.GetPositionY() + radius * std::sin(angle);
-        float const z = me->GetMap()->GetHeight(me->GetPhaseShift(), x, y, center.GetPositionZ() + 25.0f, true, 80.0f);
+        float const z = disc->GetMap()->GetHeight(disc->GetPhaseShift(), x, y, center.GetPositionZ() + 25.0f, true, 80.0f);
         return { x, y, z, angle + float(M_PI) };
     }
 
-    void KeepArmy(Player* rider)
+    void KeepArmy(Player* rider, Creature* disc)
     {
         std::erase_if(_army, [&](ObjectGuid const& guid)
         {
-            Creature* elemental = ObjectAccessor::GetCreature(*me, guid);
+            Creature* elemental = ObjectAccessor::GetCreature(*rider, guid);
             return !elemental || !elemental->IsAlive();
         });
         for (uint32 i = 0; i < StormEatersFuryEvent::ArmySpawnsPerTick && _army.size() < StormEatersFuryEvent::ArmyAlive; ++i)
         {
-            Position const pos = GroundPoint(StormEatersFuryEvent::BattleCenter, 4.0f, 28.0f);
+            Position const pos = GroundPoint(disc, StormEatersFuryEvent::BattleCenter, 4.0f, 28.0f);
             if (pos.GetPositionZ() <= INVALID_HEIGHT)
                 continue;
             uint32 const entry = (_stage == Stage::Eliminate && urand(0, 1)) ? NPC_PRIMALIST_AIR_ELEMENTAL : NPC_PRIMALIST_FIRE_ELEMENTAL;
-            if (TempSummon* elemental = me->SummonCreature(entry, pos, TEMPSUMMON_TIMED_DESPAWN, 5min, 0, 0, rider->GetGUID()))
+            if (TempSummon* elemental = disc->SummonCreature(entry, pos, TEMPSUMMON_TIMED_DESPAWN, 5min, 0, 0, rider->GetGUID()))
             {
                 elemental->SetReactState(REACT_PASSIVE);
                 elemental->GetMotionMaster()->MoveRandom(6.0f);
@@ -1003,11 +1033,11 @@ private:
         }
     }
 
-    void KeepFunnels(Player* rider)
+    void KeepFunnels(Player* rider, Creature* disc)
     {
         std::erase_if(_funnels, [&](ObjectGuid const& guid)
         {
-            Creature* funnel = ObjectAccessor::GetCreature(*me, guid);
+            Creature* funnel = ObjectAccessor::GetCreature(*rider, guid);
             return !funnel || !funnel->IsAlive();
         });
         if (!_funnels.empty())
@@ -1015,10 +1045,10 @@ private:
         // A fresh set while funnels are still owed (the first set, or one lost to its despawn timer).
         for (Position const& spot : StormEatersFuryEvent::FunnelSpots)
         {
-            Position pos = GroundPoint(spot, 0.0f, 0.0f);
+            Position pos = GroundPoint(disc, spot, 0.0f, 0.0f);
             if (pos.GetPositionZ() <= INVALID_HEIGHT)
                 pos = spot;
-            if (TempSummon* funnel = me->SummonCreature(NPC_STORM_FUNNEL, pos, TEMPSUMMON_TIMED_DESPAWN, 5min, 0, 0, rider->GetGUID()))
+            if (TempSummon* funnel = disc->SummonCreature(NPC_STORM_FUNNEL, pos, TEMPSUMMON_TIMED_DESPAWN, 5min, 0, 0, rider->GetGUID()))
             {
                 funnel->SetReactState(REACT_PASSIVE);
                 _funnels.push_back(funnel->GetGUID());
@@ -1026,23 +1056,27 @@ private:
         }
     }
 
-    void DespawnEvent()
+    void DespawnEvent(Unit* rider)
     {
         for (ObjectGuid const& guid : _army)
-            if (Creature* elemental = ObjectAccessor::GetCreature(*me, guid))
+            if (Creature* elemental = ObjectAccessor::GetCreature(*rider, guid))
                 elemental->DespawnOrUnsummon();
         for (ObjectGuid const& guid : _funnels)
-            if (Creature* funnel = ObjectAccessor::GetCreature(*me, guid))
+            if (Creature* funnel = ObjectAccessor::GetCreature(*rider, guid))
                 funnel->DespawnOrUnsummon();
         _army.clear();
         _funnels.clear();
     }
 
-    ObjectGuid _riderGuid;
+    void Register() override
+    {
+        DoEffectCalcPeriodic += AuraEffectCalcPeriodicFn(spell_azure_span_vehicle_defense::CalcPeriodic, EFFECT_1, SPELL_AURA_DUMMY);
+        OnEffectPeriodic += AuraEffectPeriodicFn(spell_azure_span_vehicle_defense::HandleTick, EFFECT_1, SPELL_AURA_DUMMY);
+        AfterEffectRemove += AuraEffectRemoveFn(spell_azure_span_vehicle_defense::HandleRemove, EFFECT_1, SPELL_AURA_DUMMY, AURA_EFFECT_HANDLE_REAL);
+    }
+
     Stage _stage = Stage::Boarding;
-    Milliseconds _tick = 1s;
-    uint32 _boardTries = 0;
-    uint32 _endingTicks = 0;
+    uint32 _waitTicks = 0;
     std::vector<ObjectGuid> _army;
     std::vector<ObjectGuid> _funnels;
 };
@@ -1141,6 +1175,7 @@ class spell_azure_span_disc_leave_vehicle : public SpellScript
 void AddSC_zone_the_azure_span()
 {
     RegisterCreatureAI(npc_azure_span_storm_eaters_fury_disc);
+    RegisterSpellScript(spell_azure_span_vehicle_defense);
     RegisterSpellScript(spell_azure_span_disc_arcane_blast);
     RegisterSpellScript(spell_azure_span_disc_azure_dispel);
     RegisterSpellScript(spell_azure_span_disc_kalecgos_aid);
