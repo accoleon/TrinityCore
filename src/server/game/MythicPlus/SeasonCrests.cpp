@@ -69,7 +69,7 @@ void SeasonCrestMgr::LoadFromDB()
 
     uint32 count = 0;
     //                                               0       1         2         3           4
-    if (QueryResult result = WorldDatabase.Query("SELECT Source, MinValue, MaxValue, CurrencyID, Amount FROM season_crest_reward ORDER BY Source, MinValue"))
+    if (QueryResult result = WorldDatabase.Query("SELECT Source, RangeMin, RangeMax, CurrencyID, Amount FROM season_crest_reward ORDER BY Source, RangeMin"))
     {
         do
         {
