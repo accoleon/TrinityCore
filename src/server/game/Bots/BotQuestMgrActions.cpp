@@ -6311,11 +6311,8 @@ bool BotQuestMgr::EnterObjectiveAreaTrigger(Player* bot, State& state, BotGuideS
     return true;
 }
 
-bool BotQuestMgr::EnterSequenceAreaTrigger(Player* bot, State& state, BotGuideStep const& step)
+void BotQuestMgr::NoteSequenceTriggerWalk(Player* bot, State& state, BotGuideStep const& step, AreaTriggerSpawn const* spawn)
 {
-    constexpr uint32 SEQUENCE_TRIGGER_WAIT_MS = 10 * IN_MILLISECONDS;
-    if (!bot || step.Action != BotGuideAction::Kill || !step.QuestId || step.ObjectiveIndex < 1 || !step.HasCoordinate())
-        return false;
     if (state.SequenceTriggerStep != state.Step)
     {
         state.SequenceTriggerStep = state.Step;
@@ -6323,6 +6320,25 @@ bool BotQuestMgr::EnterSequenceAreaTrigger(Player* bot, State& state, BotGuideSt
         state.SequenceTriggerWaitMs = 0;
         state.SequenceTriggerGaveUp = false;
     }
+    if (!spawn || state.SequenceTriggerSpawn == spawn->spawnId)
+        return;
+    state.SequenceTriggerSpawn = spawn->spawnId;
+    state.SequenceTriggerWaitMs = 0;
+    AreaTrigger* at = bot->GetMap()->GetAreaTriggerBySpawnId(spawn->spawnId);
+    Position const& centre = spawn->spawnPoint;
+    GuideEv("interact", "use", bot, state).Str("kind", "sequence_areatrigger").Str("result", "walking_to_trigger")
+        .UInt("quest", step.QuestId).UInt("objective_index", uint32(step.ObjectiveIndex)).UInt("areatrigger", spawn->spawnId)
+        .UInt("entry", at ? at->GetEntry() : 0).UInt("loaded", at ? 1 : 0)
+        .UInt("inside", at && at->GetInsideUnits().count(bot->GetGUID()) ? 1 : 0).Real("yd", bot->GetExactDist(centre))
+        .Real("x", centre.GetPositionX()).Real("y", centre.GetPositionY()).Real("z", centre.GetPositionZ()).Emit();
+}
+
+bool BotQuestMgr::EnterSequenceAreaTrigger(Player* bot, State& state, BotGuideStep const& step)
+{
+    constexpr uint32 SEQUENCE_TRIGGER_WAIT_MS = 10 * IN_MILLISECONDS;
+    if (!bot || step.Action != BotGuideAction::Kill || !step.QuestId || step.ObjectiveIndex < 1 || !step.HasCoordinate())
+        return false;
+    NoteSequenceTriggerWalk(bot, state, step, nullptr);
 
     float x = 0.0f, y = 0.0f, z = 0.0f;
     AreaTriggerSpawn const* spawn = nullptr;
@@ -6345,15 +6361,7 @@ bool BotQuestMgr::EnterSequenceAreaTrigger(Player* bot, State& state, BotGuideSt
 
     AreaTrigger* at = bot->GetMap()->GetAreaTriggerBySpawnId(spawn->spawnId);
     bool const inside = at && at->GetInsideUnits().count(bot->GetGUID());
-    if (state.SequenceTriggerSpawn != spawn->spawnId)
-    {
-        state.SequenceTriggerSpawn = spawn->spawnId;
-        state.SequenceTriggerWaitMs = 0;
-        GuideEv("interact", "use", bot, state).Str("kind", "sequence_areatrigger").Str("result", "walking_to_trigger")
-            .UInt("quest", step.QuestId).UInt("objective_index", uint32(step.ObjectiveIndex)).UInt("areatrigger", spawn->spawnId)
-            .UInt("entry", at ? at->GetEntry() : 0).UInt("loaded", at ? 1 : 0).UInt("inside", inside ? 1 : 0)
-            .Real("yd", bot->GetDistance(x, y, z)).Real("x", x).Real("y", y).Real("z", z).Emit();
-    }
+    NoteSequenceTriggerWalk(bot, state, step, spawn);
 
     // Inside (or at the centre of a loaded trigger) and still uncredited: the trigger's own update credits on entry, so
     // the bot holds a little, then the step's own path runs.

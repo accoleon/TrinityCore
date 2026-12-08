@@ -41,6 +41,7 @@ class Item;
 struct BotRouteCursor;
 class AuraEffect;
 class Player;
+struct AreaTriggerSpawn;
 class Quest;
 class SpellInfo;
 class TransportBase;
@@ -2111,6 +2112,9 @@ private:
     /// while it walks or waits there; false once the objective ahead is credited, with no such trigger, or after
     /// SEQUENCE_TRIGGER_WAIT_MS at the centre uncredited (a phase or condition the trigger checks).
     bool EnterSequenceAreaTrigger(Player* bot, State& state, BotGuideStep const& step);
+    /// Records the areatrigger spawn a kill step walks into ahead of its objective (once per step and spawn, with a
+    /// Guide.interact.use kind sequence_areatrigger event); a null spawn only resets the record for a new step.
+    void NoteSequenceTriggerWalk(Player* bot, State& state, BotGuideStep const& step, AreaTriggerSpawn const* spawn);
 
     /// A `talk` leg naming no NPC (quest 58902 "Speak with
     /// Highlord Darion Mograine"): walk to the step point, open the gossip of the
