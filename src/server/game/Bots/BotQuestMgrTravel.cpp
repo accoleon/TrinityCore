@@ -2288,9 +2288,9 @@ namespace BotQuestDetail
             return false;
 
         uint32 const entry = uint32(objective.ObjectID);
-        // An objective that already gained credit is deliverable by definition (14212 got 10-14 of 30
-        // and was still called "nothing can credit it") - unless a spell kill-credit effect is what credits
-        // it: that credit came from the quest item's own use, and the next credit needs the next use.
+        // An objective that already gained credit is deliverable by definition, unless a spell kill-credit
+        // effect is what credits it: that credit came from the quest item's own use, and the next credit
+        // needs the next use.
         if (data > 0 && !GetSpellCreditIndex().contains(entry))
             return false;
 
