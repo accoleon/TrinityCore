@@ -1579,7 +1579,7 @@ namespace BotQuestDetail
     }
 
     /// True when \a go is a gameobject whose *use* runs server-side logic: a
-    /// SmartGameObjectAI script or a C++ script (`gameobject_template.ScriptId`).
+    /// SmartGameObjectAI script, a C++ script (`gameobject_template.ScriptId`) or a spell the use casts.
     /// A plain doodad standing at the same spot cannot be what credits a quest -
     /// and using one would only log "tries to use object of unknown type"
     /// (`GameObject::Use`).
@@ -1592,6 +1592,10 @@ namespace BotQuestDetail
         // A spellcaster object (type 22, the allied DK starter's Death Gate,
         //) runs its logic through the spell it casts on use.
         if (info->type == GAMEOBJECT_TYPE_SPELLCASTER && info->spellCaster.spell)
+            return true;
+
+        // A chest with a spell makes each user cast it on the first opening: its credit is the chest's own.
+        if (info->type == GAMEOBJECT_TYPE_CHEST && info->chest.spell)
             return true;
 
         return info->AIName == "SmartGameObjectAI" || info->ScriptId != 0;
