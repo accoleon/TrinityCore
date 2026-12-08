@@ -8682,6 +8682,52 @@ void BotQuestMgr::DoClick(Player* bot, State& state, BotGuideStep const& step)
         if (bot->IsNonMeleeSpellCast(false))
             return;
 
+        // A chest the key spell opened shows its loot to the caster, as a client's loot window does: the view is
+        // taken the way the client's autoloot takes it, then released. A chest the cast left closed (a hit, a pull
+        // or a move interrupted the cast) is clicked again at once rather than after the credit wait.
+        if (step.QuestId && bot->GetQuestStatus(step.QuestId) == QUEST_STATUS_INCOMPLETE)
+            if (GameObject* chest = ObjectAccessor::GetGameObject(*bot, state.GameObjectTarget);
+                chest && chest->GetGoType() == GAMEOBJECT_TYPE_CHEST && GetLockKeySpell(chest))
+            {
+                if (bot->GetLootGUID() == chest->GetGUID())
+                {
+                    uint32 questItem = 0;
+                    if (Quest const* quest = sObjectMgr->GetQuestTemplate(step.QuestId))
+                        for (QuestObjective const& objective : quest->Objectives)
+                            if (objective.Type == QUEST_OBJECTIVE_ITEM && IsItemSourceGameObject(uint32(objective.ObjectID), chest->GetEntry()))
+                                questItem = uint32(objective.ObjectID);
+                    uint32 const countBefore = questItem ? bot->GetItemCount(questItem, true) : 0;
+                    std::string outcome;
+                    bool const took = sBotLootMgr->OpenGameObject(bot, chest, outcome);
+                    BotEvent("Items", "loot", took ? "looted" : "empty").Bot(bot).Span(state.EvAttemptId, state.Trip.EvTripId)
+                        .Str("from", "gameobject").UInt("entry", chest->GetEntry()).UInt("guid", chest->GetGUID().GetCounter())
+                        .Str("name", chest->GetName()).UInt("quest", step.QuestId).UInt("item", questItem)
+                        .UInt("count", questItem ? bot->GetItemCount(questItem, true) - countBefore : 0).Str("via", "lock_key")
+                        .Int("total_to", GetQuestObjectiveTotal(bot, step.QuestId)).Str("outcome", outcome).Emit();
+                    if (!took)
+                    {
+                        if (state.EmptiedChestStep != state.Step)
+                        {
+                            state.EmptiedChestStep = state.Step;
+                            state.EmptiedChests.clear();
+                            state.SkipReportedChests.clear();
+                        }
+                        if (std::ranges::find(state.EmptiedChests, chest->GetGUID()) == state.EmptiedChests.end())
+                            state.EmptiedChests.push_back(chest->GetGUID());
+                    }
+                    state.ClickCastStep = UINT32_MAX;
+                    state.GameObjectTarget.Clear();
+                    return;
+                }
+                if (chest->getLootState() == GO_READY)
+                {
+                    InteractEv("click", bot, state, chest->GetEntry(), chest->GetGUID(), step.QuestId, "cast_interrupted")
+                        .UInt("spell", GetLockKeySpell(chest)->Id).Bool("in_combat", bot->IsInCombat()).Emit();
+                    state.ClickCastStep = UINT32_MAX;
+                    return;
+                }
+            }
+
         // The use's own credit landed during the wait: the object credits through its own use, so the step's next use
         // waits for its credit again rather than taking the by-entry fallback.
         if (step.QuestId && state.ClickUseWaitStep == state.Step && GetQuestObjectiveTotal(bot, step.QuestId) != state.ClickCastBefore)
@@ -8877,6 +8923,13 @@ void BotQuestMgr::DoClick(Player* bot, State& state, BotGuideStep const& step)
         if (bot->isMoving())
         {
             bot->StopMoving();
+            return;
+        }
+
+        // The key spell is refused while mounted (SPELL_FAILED_NOT_MOUNTED): a player dismounts before the click.
+        if (bot->IsMounted())
+        {
+            sBotTravelMgr->Dismount(bot);
             return;
         }
 
