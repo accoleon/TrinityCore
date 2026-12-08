@@ -8224,6 +8224,7 @@ bool BotAI::UpdateCombatHazardAvoidance()
             _hazardSource.Clear();
             _hazardSpot = 0;
             _hazardHasMove = false;
+            _hazardArrived = false;
             BotEvent("Combat", "avoid", "hazard").Bot(me).Str("what", "clear").Emit();
         }
         return false;
@@ -8242,6 +8243,7 @@ bool BotAI::UpdateCombatHazardAvoidance()
         _hazardClearedSource.Clear();
         _hazardClearedSpot = 0;
         _hazardHasMove = false;
+        _hazardArrived = false;
 
         std::string const source = BotHazard::GetSourceName(*threat);
         std::string const spell = BotHazard::GetSpellName(threat->SpellId);
@@ -8265,13 +8267,29 @@ bool BotAI::UpdateCombatHazardAvoidance()
                 .Bool("keeps_posture", chosenKeepsPosture).Bool("hold_relaxed", chosenHoldRelaxed).Emit();
     }
 
+    float const z = me->GetPositionZ();
+
+    // An escape already reached is held, not re-issued. The point generator ends on arrival, so a test on the
+    // running generator alone re-issued the leg at the bot's own position on every tick for as long as the threat stayed
+    // picked. A spot within the arrival radius of the previous order is the same order (the spot jitters between
+    // updates); a bot within the arrival radius of the spot (2D; the escape spot carries no z of its own) has arrived
+    // and stands. The held spot stays only while IsEscapeSpotSafe passes above; an unsafe one is replaced by a new pick
+    // and moved to.
+    constexpr float HAZARD_SPOT_ARRIVED_YD = 1.5f;
+    bool const sameSpot = _hazardHasMove
+        && std::hypot(_hazardMoveX - x, _hazardMoveY - y) < HAZARD_SPOT_ARRIVED_YD;
+    bool const inFlight = sameSpot
+        && me->GetMotionMaster()->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == POINT_MOTION_TYPE;
+    bool const arrivedAtSpot = BotTravelMgr::InReach(me, x, y, z, HAZARD_SPOT_ARRIVED_YD);
+
     // A cast that holds the bot in place (PointMovementGenerator.cpp:66/:153 refuse to launch
     // the spline while Unit::IsMovementPreventedByCasting, Unit.cpp:3376) keeps it standing in
     // the hazard until the cast ends. Per blocking spell: let it finish when it is about to land
     // or when it kills the hazard's own source (the escape point still goes out below; the
     // generator waits INTERRUPTED and launches the tick the cast ends), otherwise interrupt only
     // that slot - move-allowed casts and auto-repeat shots are left alone.
-    if (me->IsMovementPreventedByCasting())
+    // A bot already standing on its spot moves nowhere, so its cast is not in the way.
+    if (!arrivedAtSpot && me->IsMovementPreventedByCasting())
     {
         constexpr int32 HAZARD_CAST_GRACE_MS = 500;
         constexpr float HAZARD_SOURCE_LOW_HP_PCT = 20.0f;
@@ -8329,21 +8347,8 @@ bool BotAI::UpdateCombatHazardAvoidance()
         }
     }
 
-    float const z = me->GetPositionZ();
 
-    // An escape already reached is held, not re-issued. The point generator ends on arrival, so a test on the
-    // running generator alone re-issued the leg at the bot's own position on every tick for as long as the threat stayed
-    // picked. A spot within the arrival radius of the previous order is the same order (the spot jitters between
-    // updates); a bot within the arrival radius of the spot (2D; the escape spot carries no z of its own) has arrived
-    // and stands. The held spot stays only while IsEscapeSpotSafe passes above; an unsafe one is replaced by a new pick
-    // and moved to.
-    constexpr float HAZARD_SPOT_ARRIVED_YD = 1.5f;
-    bool const sameSpot = _hazardHasMove
-        && std::hypot(_hazardMoveX - x, _hazardMoveY - y) < HAZARD_SPOT_ARRIVED_YD;
-    bool const inFlight = sameSpot
-        && me->GetMotionMaster()->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == POINT_MOTION_TYPE;
-    bool const arrivedAtSpot = BotTravelMgr::InReach(me, x, y, z, HAZARD_SPOT_ARRIVED_YD);
-
+    _hazardArrived = arrivedAtSpot;
     if (!inFlight && !arrivedAtSpot)
     {
         _hazardHasMove = true;

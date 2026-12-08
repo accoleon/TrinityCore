@@ -1111,14 +1111,17 @@ bool Unit::HasBreakableByDamageCrowdControlAura(Unit const* excludeCasterChannel
     // the last thing that moves it, and a killing blow can only credit the
     // victim's remaining health (the number the core's own `TotalDamageTaken`
     // criteria credits). With the key off this costs one bool read.
-    if (sBotCombatMetrics->IsEnabled())
+    // A hit a script passes on to a shared-health partner moves the partner's health but is no attacker's damage.
+    bool const forwardedDamage = BotEncounterReport::IsForwardingDamage();
+    if (sBotCombatMetrics->IsEnabled() && !forwardedDamage)
         sBotCombatMetrics->OnDamage(attacker, victim, killed ? health : damageTaken, damagetype, spellProto);
     // The open boss encounter's per-player, per-spell account: one pointer read when the map has none.
     if (Map* map = victim->FindMap(); map && map->GetEncounterBook())
-        BotEncounterReport::OnDamage(map->GetEncounterBook(), attacker, victim, health, damageTaken, killed,
+        BotEncounterReport::OnDamage(map->GetEncounterBook(), forwardedDamage ? nullptr : attacker, victim, health, damageTaken, killed,
             cleanDamage ? cleanDamage->absorbed_damage : 0, spellProto, cleanDamage && cleanDamage->hitOutCome == MELEE_HIT_CRIT);
     // A bot's hit (any specialization), the same applied amount (`Combat.damage.done`).
-    BotAI::NoteDamageDone(attacker, victim, killed ? health : damageTaken, uint32(damagetype), spellProto, killed);
+    if (!forwardedDamage)
+        BotAI::NoteDamageDone(attacker, victim, killed ? health : damageTaken, uint32(damagetype), spellProto, killed);
 
     // The healer's projected-health window (`Bot.Heal.PredictMs`): the same applied
     // amount, for a player victim. With the key at 0 this is one bool read.
@@ -15143,10 +15146,19 @@ bool Unit::VisibleAuraSlotCompare::operator()(AuraApplication* left, AuraApplica
     return left->GetSlot() < right->GetSlot();
 }
 
-// Returns collisionheight of the unit. If it is 0, it returns DEFAULT_COLLISION_HEIGHT.
+// Returns collisionheight of the unit. If it is 0 or less, it returns DEFAULT_COLLISION_HEIGHT.
 float Unit::GetCollisionHeight() const
 {
     float scaleMod = GetObjectScale(); // 99% sure about this
+
+    // CreatureModelData.CollisionHeight is a negative placeholder on models that carry none; such a model's height
+    // is its bounding box (GeoBox z extent).
+    auto modelHeight = [](CreatureModelDataEntry const* modelData)
+    {
+        if (modelData->CollisionHeight > 0.0f)
+            return modelData->CollisionHeight;
+        return std::max(modelData->GeoBox[5] - modelData->GeoBox[2], 0.0f);
+    };
 
     if (IsMounted())
     {
@@ -15156,8 +15168,8 @@ float Unit::GetCollisionHeight() const
             {
                 CreatureDisplayInfoEntry const* displayInfo = sCreatureDisplayInfoStore.AssertEntry(GetNativeDisplayId());
                 CreatureModelDataEntry const* modelData = sCreatureModelDataStore.AssertEntry(displayInfo->ModelID);
-                float const collisionHeight = scaleMod * ((mountModelData->MountHeight * mountDisplayInfo->CreatureModelScale) + (modelData->CollisionHeight * modelData->ModelScale * displayInfo->CreatureModelScale * 0.5f));
-                return collisionHeight == 0.0f ? DEFAULT_COLLISION_HEIGHT : collisionHeight;
+                float const collisionHeight = scaleMod * ((mountModelData->MountHeight * mountDisplayInfo->CreatureModelScale) + (modelHeight(modelData) * modelData->ModelScale * displayInfo->CreatureModelScale * 0.5f));
+                return collisionHeight <= 0.0f ? DEFAULT_COLLISION_HEIGHT : collisionHeight;
             }
         }
     }
@@ -15166,8 +15178,8 @@ float Unit::GetCollisionHeight() const
     CreatureDisplayInfoEntry const* displayInfo = sCreatureDisplayInfoStore.AssertEntry(GetNativeDisplayId());
     CreatureModelDataEntry const* modelData = sCreatureModelDataStore.AssertEntry(displayInfo->ModelID);
 
-    float const collisionHeight = scaleMod * modelData->CollisionHeight * modelData->ModelScale * displayInfo->CreatureModelScale;
-    return collisionHeight == 0.0f ? DEFAULT_COLLISION_HEIGHT : collisionHeight;
+    float const collisionHeight = scaleMod * modelHeight(modelData) * modelData->ModelScale * displayInfo->CreatureModelScale;
+    return collisionHeight <= 0.0f ? DEFAULT_COLLISION_HEIGHT : collisionHeight;
 }
 
 void Unit::AddWorldEffect(int32 worldEffectId)

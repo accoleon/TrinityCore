@@ -17,6 +17,7 @@
 
 #include "AreaTrigger.h"
 #include "AreaTriggerAI.h"
+#include "BotEncounterReport.h"
 #include "BotHazardMgr.h"
 #include "Containers.h"
 #include "Creature.h"
@@ -585,7 +586,10 @@ struct VenomousAbyssBossAI : public BossAI
             partner->GetHealth()));
         if (partnerAI)
             partnerAI->_receivingSharedDamage = true;
-        Unit::DealDamage(attacker, partner, forwarded, nullptr, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NORMAL, nullptr, false);
+        {
+            BotEncounterReport::ForwardedDamageScope forwarding;
+            Unit::DealDamage(attacker, partner, forwarded, nullptr, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NORMAL, nullptr, false);
+        }
         if (partnerAI)
             partnerAI->_receivingSharedDamage = false;
         TC_LOG_INFO("scripts.venomous_abyss", "The Venomous Abyss: [3492 t={:.1f}s] shared health: {} ({}) takes {} -> {:.1f}% health, {} ({}) {:.1f}% health",

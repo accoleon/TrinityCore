@@ -68,6 +68,8 @@ namespace BotHazard
     constexpr float BUFFER = 6.0f;
     // Some area spells expose a 0 radius; still treat them as small hazards.
     constexpr float MIN_RADIUS = 2.0f;
+    /// A creature's periodic triggered area at least this wide is raid-wide damage, not a shape to leave.
+    constexpr float ROOM_WIDE_RADIUS = 40.0f;
     // How far outside a front arc the escape point is aimed, on top of the
     // arc's own half angle - the caster must not have to turn for the bot to be
     // back in it.

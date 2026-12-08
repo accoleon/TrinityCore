@@ -557,8 +557,9 @@ public:
     /// view's pick with no current target, nullptr when there is none.
     static Unit* TankThreatPick(Player* bot);
     /// Whether the in-instance hazard escape is under way (a ground hazard or a held
-    /// front arc this bot is leaving): the rotation starts no cast that holds it in place.
-    bool IsHazardEscaping() const { return _hazardAvoidActive || _carriedMoving || _blockMoving; }
+    /// front arc this bot is leaving and has not reached its spot): the rotation starts no cast that holds it in place.
+    /// A bot standing on its escape spot has no move to protect, so it casts even while the episode stays open.
+    bool IsHazardEscaping() const { return (_hazardAvoidActive && !_hazardArrived) || _carriedMoving || _blockMoving; }
     /// True when a targeting-interference aura on this bot or on \a target refuses this bot's non-melee casts at
     /// \a target (`InterferenceRefusesCasts`, the `Spell::CheckCast` test): a heal or buff target selector skips
     /// such a member, and the rotation's cast site does not start a friendly cast at it.
@@ -1316,6 +1317,7 @@ private:
     uint32 _breathHoldOffMs = 0;        // an episode that arrived still under water: the next one waits from here
     float _breathX = 0.0f, _breathY = 0.0f, _breathZ = 0.0f;
     bool _hazardHasMove = false;
+    bool _hazardArrived = false;        // the bot stands on the spot of the open hazard episode (no move under way)
     ObjectGuid _hazardCastKey;          // the cast the hazard escape last decided to let finish
     BotHazard::EscapeKind _hazardKind = BotHazard::EscapeKind::Refused;  // how the ordered spot was chosen
     float _hazardMoveX = 0.0f;
