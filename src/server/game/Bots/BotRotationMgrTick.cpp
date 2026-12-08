@@ -27,6 +27,7 @@
 #include "BotLfgMgr.h"
 #include "BotMgr.h"
 #include "BotQuestMgr.h"
+#include "BotAggroMap.h"
 #include "CellImpl.h"
 #include "Config.h"
 #include "DB2Stores.h"
@@ -4734,6 +4735,39 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
             {
                 noteBlocked("only_tank_opens", castId, rule.Line);
                 continue;
+            }
+        }
+        // ... nor where its area reaches the body of a creature that is not hostile and must not be fought
+        // (BotAggroMap::IsStrikeHazard): the area lands on it and starts that fight.
+        {
+            bool casterCentered = false;
+            float const areaRadius = BotDungeonMgr::EnemyAreaRadius(castInfo, bot, casterCentered);
+            Unit* const centre = casterCentered || !castTarget || castTarget == bot ? bot : castTarget;
+            if (areaRadius > 0.0f)
+            {
+                int32 const above = sConfigMgr->GetIntDefault("Bot.Target.MaxLevelAbove", 3);
+                std::list<Creature*> around;
+                Trinity::AllWorldObjectsInRange check(centre, areaRadius + 60.0f);
+                Trinity::CreatureListSearcher searcher(centre, around, check);
+                Cell::VisitGridObjects(centre, searcher, areaRadius + 60.0f);
+                Creature const* hazard = nullptr;
+                for (Creature const* c : around)
+                    if (c != castTarget && BotAggroMap::IsStrikeHazard(c, bot, above)
+                        && centre->GetExactDist(c) <= areaRadius + c->GetCombatReach() + 1.0f)
+                    {
+                        hazard = c;
+                        break;
+                    }
+                if (hazard)
+                {
+                    if (StateFor(bot).RefusalLogged.insert((uint64(castId) << 8) | 11u).second)
+                        FightSpan(BotEvent("Combat", "rotation", "cast").Bot(bot), bot).Str("what", "not_cast").Str("gate", "strike_hazard")
+                            .Str("strategy", strategyName).Str("spell", gateSpell).UInt("hazard_entry", hazard->GetEntry())
+                            .Real("radius", areaRadius).Real("hazard_yd", centre->GetExactDist(hazard)).Str("site", BOT_ROTATION_SITE)
+                            .UInt("line", rule.Line).Emit();
+                    noteBlocked("strike_hazard", castId, rule.Line);
+                    continue;
+                }
             }
         }
         if (castTarget != bot)
