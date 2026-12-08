@@ -34,6 +34,9 @@
 
 namespace
 {
+    // How long a creature the bot hits may stay unharmed while fighting no one before the bot gives up on its entry.
+    constexpr uint32 BOT_UNHARMED_GIVE_UP_MS = 10000;
+
     using BotRotationDsl::Element;
     using BotRotationDsl::ElementFact;
     using BotRotationDsl::BotFact;
@@ -2303,7 +2306,7 @@ BotTargetDecision BotTargetMgr::Decide(Player* bot, BotTargetState& state, BotTa
             state.UnharmedSinceMs = now;
             state.UnharmedLowHealth = t->GetHealth();
         }
-        else if (now - state.UnharmedSinceMs >= uint32(std::max(0, sConfigMgr->GetIntDefault("Bot.Target.UnharmedMs", 10000))))
+        else if (now - state.UnharmedSinceMs >= BOT_UNHARMED_GIVE_UP_MS)
         {
             state.Excluded.insert(t->GetGUID());
             state.ExcludedEntries.insert(t->GetEntry());
