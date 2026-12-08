@@ -245,8 +245,10 @@ def main():
     i = ID_BASE
     for at in sorted(placed):
         for x, y, z, m, comment in placed[at]:
+            # PhaseUseFlags 1 (always visible): a quest in progress may phase its area, and the trigger credits only a
+            # player holding the objective.
             cp.append(f"({i}, 1, {at}, 0, 0, 0, 0, 0, 0, -1, 0, 0, NULL, 0, 0, {RADIUS:g}, {RADIUS:g}, 0, 0, 0, 0, 0, 0, '', 0)")
-            sp.append(f"({i}, {i}, 1, {m}, '0', {x:.2f}, {y:.2f}, {z:.2f}, 0, 0, 0, 0, '', {sql_str(comment)}, 0)")
+            sp.append(f"({i}, {i}, 1, {m}, '0', {x:.2f}, {y:.2f}, {z:.2f}, 0, 1, 0, 0, '', {sql_str(comment)}, 0)")
             i += 1
     if cp:
         out.append("INSERT INTO `areatrigger_create_properties` (`Id`, `IsCustom`, `AreaTriggerId`, `IsAreatriggerCustom`, `Flags`, `MoveCurveId`, `ScaleCurveId`, `MorphCurveId`, `FacingCurveId`, `AnimId`, `AnimKitId`, `DecalPropertiesId`, `SpellForVisuals`, `TimeToTargetScale`, `Shape`, `ShapeData0`, `ShapeData1`, `ShapeData2`, `ShapeData3`, `ShapeData4`, `ShapeData5`, `ShapeData6`, `ShapeData7`, `ScriptName`, `VerifiedBuild`) VALUES")
