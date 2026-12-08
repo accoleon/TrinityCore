@@ -1,0 +1,8 @@
+# The self-bot Andra crossed both Ethereal Pyres through their gossip option
+log "Andra selects option 0 of menu 40087 at Ethereal Pyre 616377" == 1
+log "Andra wakes in the dream" == 1
+log "Andra selects option 0 of menu 40088 at Ethereal Pyre 616428" == 1
+log "Andra wakes in the hub" == 1
+# Both bosses of the take died with no party death
+log "encounter 1 'The Hoardmonger' .* closed kill .* 0 deaths" == 1
+log "encounter 2 'Sentinel of Winter' .* closed kill .* 0 deaths" == 1
