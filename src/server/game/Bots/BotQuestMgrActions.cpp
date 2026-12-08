@@ -264,143 +264,18 @@ namespace
         return entries.front();
     }
 
-    /// The environmental damage the core deals a player standing at (x, y, z) - the mirror of
-    /// Player::UpdateLiquidMirrorTimerFlagsOnPositionChange and the tick conditions of Player::UpdateMirrorTimers.
-    /// Slime with no SpellID is not harm: the core's slime tick is commented out. A magma/slime liquid whose LiquidType
-    /// has a harmful SpellID is lava (the core skips the tick and applies the spell instead). Nothing harms a
-    /// player the core treats as immune (Player::IsImmuneToEnvironmentalDamage).
-    enum class RestHarm : uint8 { None, Breath, Lava, Fatigue };
+    /// The environmental harm at a rest spot and the point a rest moves to off it (BotHazard::SpotHarmAt, FindSafePoint).
+    using RestHarm = BotHazard::SpotHarm;
+    using RestSafePoint = BotHazard::SafePoint;
 
-    char const* RestHarmName(RestHarm harm)
-    {
-        switch (harm)
-        {
-            case RestHarm::Breath:  return "breath";
-            case RestHarm::Lava:    return "lava";
-            case RestHarm::Fatigue: return "fatigue";
-            default:                return "none";
-        }
-    }
-
-    RestHarm RestSpotHarmAt(Player* bot, float x, float y, float z)
-    {
-        // Player::EnvironmentalDamage deals nothing to a player it cannot attack (dead, a GM, on a taxi flight).
-        if (bot->IsImmuneToEnvironmentalDamage())
-            return RestHarm::None;
-        bool const breathes = bot->GetSession()->GetSecurity() < AccountTypes(sWorld->getIntConfig(CONFIG_DISABLE_BREATHING))
-            && !bot->HasAuraType(SPELL_AURA_WATER_BREATHING);
-        PositionFullTerrainStatus data;
-        bot->GetMap()->GetFullTerrainStatusForPosition(bot->GetPhaseShift(), x, y, z, data, {}, bot->GetCollisionHeight());
-        if (data.liquidStatus == LIQUID_MAP_NO_WATER || !data.liquidInfo)
-            return breathes && bot->HasAuraType(SPELL_AURA_FORCE_BREATH_BAR) ? RestHarm::Breath : RestHarm::None;
-
-        LiquidData const& liquid = *data.liquidInfo;
-        // A magma or slime liquid whose LiquidType casts a harmful SpellID on the unit in it (Waking Shores
-        // Lava 372339) is lava too - the same rule as the hazard step-out (BotHazard::IsHarmfulLiquidType).
-        if (liquid.type_flags.HasFlag(map_liquidHeaderTypeFlags::Magma | map_liquidHeaderTypeFlags::Slime)
-            && (data.liquidStatus & MAP_LIQUID_STATUS_IN_CONTACT)
-            && BotHazard::IsHarmfulLiquidType(liquid.entry, liquid.type_flags.AsUnderlyingType()))
-            return RestHarm::Lava;
-        if (breathes && ((liquid.type_flags.HasFlag(map_liquidHeaderTypeFlags::AllLiquids) && (data.liquidStatus & LIQUID_MAP_UNDER_WATER))
-            || bot->HasAuraType(SPELL_AURA_FORCE_BREATH_BAR)))
-            return RestHarm::Breath;
-        if (liquid.type_flags.HasFlag(map_liquidHeaderTypeFlags::DarkWater) && !bot->IsInFlight() && !bot->GetTransport())
-        {
-            if (data.wmoLocation)
-                if (WMOAreaTableEntry const* wmoEntry = DB2Manager::GetWMOAreaTable(data.wmoLocation->RootId, data.wmoLocation->NameSetId,
-                        data.wmoLocation->GroupId, true))
-                    if (wmoEntry->HasFlag(WMOAreaTableFlags::IgnoreFatigue))
-                        return RestHarm::None;
-            if (Vehicle const* vehicle = bot->GetVehicle())
-                if (VehicleSeatEntry const* seat = vehicle->GetSeatForPassenger(bot))
-                    if (seat->HasFlag(VehicleSeatFlagsC::NoFatigue))
-                        return RestHarm::None;
-            return RestHarm::Fatigue;
-        }
-        return RestHarm::None;
-    }
+    char const* RestHarmName(RestHarm harm) { return BotHazard::SpotHarmName(harm); }
 
     RestHarm RestSpotHarm(Player* bot)
     {
-        return RestSpotHarmAt(bot, bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ());
+        return BotHazard::SpotHarmAt(bot, bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ());
     }
 
-    /// The point a rest moves to off a harmful spot. Breath: the surface straight above when the line up
-    /// is clear. Otherwise (and for lava and fatigue) a ring search nearest first out to 30 yd: a point with a floor
-    /// on the bot's level, no harm there, and a complete PATHFIND_NORMAL walk to it. `Straight` is a swim straight
-    /// up (no path).
-    struct RestSafePoint
-    {
-        bool Found = false;
-        bool Straight = false;
-        float X = 0.0f, Y = 0.0f, Z = 0.0f;
-        uint32 Tried = 0, NoFloor = 0, Harmful = 0, NoWalk = 0;
-    };
-
-    RestSafePoint FindRestSafePoint(Player* bot, RestHarm harm)
-    {
-        RestSafePoint point;
-        float const bx = bot->GetPositionX();
-        float const by = bot->GetPositionY();
-        float const bz = bot->GetPositionZ();
-        if (harm == RestHarm::Breath)
-        {
-            LiquidData liquid;
-            ZLiquidStatus const status = bot->GetMap()->GetLiquidStatus(bot->GetPhaseShift(), bx, by, bz, {}, &liquid,
-                bot->GetCollisionHeight());
-            if (status != LIQUID_MAP_NO_WATER && liquid.level > bz
-                && bot->GetMap()->isInLineOfSight(bot->GetPhaseShift(), bx, by, bz + 0.5f, bx, by, liquid.level, LINEOFSIGHT_ALL_CHECKS,
-                    VMAP::ModelIgnoreFlags::Nothing)
-                && RestSpotHarmAt(bot, bx, by, liquid.level) == RestHarm::None)
-            {
-                point.Found = true;
-                point.Straight = true;
-                point.X = bx;
-                point.Y = by;
-                point.Z = liquid.level;
-                return point;
-            }
-        }
-
-        static constexpr float RADII[] = { 5.0f, 10.0f, 15.0f, 20.0f, 25.0f, 30.0f };
-        for (float r : RADII)
-        {
-            uint32 const bearings = r <= 10.0f ? 8 : 12;
-            for (uint32 i = 0; i < bearings; ++i)
-            {
-                ++point.Tried;
-                float const angle = bot->GetOrientation() + float(i) * 2.0f * float(M_PI) / float(bearings);
-                float const cx = bx + std::cos(angle) * r;
-                float const cy = by + std::sin(angle) * r;
-                float const height = bot->GetMap()->GetHeight(bot->GetPhaseShift(), cx, cy, bz + 5.0f, true, 30.0f);
-                if (!std::isfinite(height) || height <= INVALID_HEIGHT || std::fabs(height - bz) > std::max(6.0f, r * 0.5f))
-                {
-                    ++point.NoFloor;
-                    continue;
-                }
-                if (RestSpotHarmAt(bot, cx, cy, height) != RestHarm::None)
-                {
-                    ++point.Harmful;
-                    continue;
-                }
-                PathGenerator path(bot);
-                path.CalculatePath(cx, cy, height, false);
-                Movement::PointsArray const& points = path.GetPath();
-                float const walk = path.GetPathType() == PATHFIND_NORMAL && !points.empty() ? path.GetPathLength() : 0.0f;
-                if (!walk || (points.back() - G3D::Vector3(cx, cy, height)).length() > 3.0f || walk > std::max(10.0f, r * 2.5f))
-                {
-                    ++point.NoWalk;
-                    continue;
-                }
-                point.Found = true;
-                point.X = cx;
-                point.Y = cy;
-                point.Z = height;
-                return point;
-            }
-        }
-        return point;
-    }
+    RestSafePoint FindRestSafePoint(Player* bot, RestHarm harm) { return BotHazard::FindSafePoint(bot, harm); }
 
     // --- Step diagnostics ------------------------------------
     // A step that cannot proceed is otherwise silent until the watchdog skips
@@ -6645,7 +6520,7 @@ bool BotQuestMgr::RestInPlace(Player* bot, State& state, uint8 restPct, bool man
         ev.Str("harm", state.RestMoveHarm).UInt("rest_id", state.RestId).UInt("map", bot->GetMapId())
             .Real("from_x", fromX).Real("from_y", fromY).Real("from_z", fromZ)
             .Real("to_x", moveTo->X).Real("to_y", moveTo->Y).Real("to_z", moveTo->Z).Real("distance", distance)
-            .Str("how", moveTo->Straight ? "surface" : "ring").UInt("tried", moveTo->Tried)
+            .Str("how", moveTo->Kind).UInt("tried", moveTo->Tried)
             .Bool("immune", bot->IsImmuneToEnvironmentalDamage()).Bool("breath_timer", bot->IsMirrorTimerActive(MIRROR_TIMER_BREATH)).Emit();
     }
     if (state.RestMoveActive)

@@ -43,6 +43,10 @@
 #include "MoveSpline.h"
 #include "PathGenerator.h"
 #include "Util.h"
+#include "Vehicle.h"
+#include "World.h"
+#include "WorldSession.h"
+#include "ModelIgnoreFlags.h"
 #include <algorithm>
 #include <atomic>
 #include <cmath>
@@ -1957,6 +1961,170 @@ namespace BotHazard
         // IN_WATER and WATER_WALK from one relocation to the next, and every flip back in re-casts the liquid's spell
         // (Unit::UpdateLiquidStatusOnPositionChange), whose aura is gone on the WATER_WALK frames.
         return true;
+    }
+
+    char const* SpotHarmName(SpotHarm harm)
+    {
+        switch (harm)
+        {
+            case SpotHarm::Breath:  return "breath";
+            case SpotHarm::Lava:    return "lava";
+            case SpotHarm::Fatigue: return "fatigue";
+            default:                return "none";
+        }
+    }
+
+    SpotHarm SpotHarmAt(Player* bot, float x, float y, float z)
+    {
+        // Player::EnvironmentalDamage deals nothing to a player it cannot attack (dead, a GM, on a taxi flight).
+        if (bot->IsImmuneToEnvironmentalDamage())
+            return SpotHarm::None;
+        bool const breathes = bot->GetSession()->GetSecurity() < AccountTypes(sWorld->getIntConfig(CONFIG_DISABLE_BREATHING))
+            && !bot->HasAuraType(SPELL_AURA_WATER_BREATHING);
+        PositionFullTerrainStatus data;
+        bot->GetMap()->GetFullTerrainStatusForPosition(bot->GetPhaseShift(), x, y, z, data, {}, bot->GetCollisionHeight());
+        if (data.liquidStatus == LIQUID_MAP_NO_WATER || !data.liquidInfo)
+            return breathes && bot->HasAuraType(SPELL_AURA_FORCE_BREATH_BAR) ? SpotHarm::Breath : SpotHarm::None;
+
+        LiquidData const& liquid = *data.liquidInfo;
+        // A magma or slime liquid whose LiquidType casts a harmful SpellID on the unit in it (Waking Shores
+        // Lava 372339) is lava too - the same rule as the hazard step-out (IsHarmfulLiquidType).
+        if (liquid.type_flags.HasFlag(map_liquidHeaderTypeFlags::Magma | map_liquidHeaderTypeFlags::Slime)
+            && (data.liquidStatus & MAP_LIQUID_STATUS_IN_CONTACT)
+            && IsHarmfulLiquidType(liquid.entry, liquid.type_flags.AsUnderlyingType()))
+            return SpotHarm::Lava;
+        if (breathes && ((liquid.type_flags.HasFlag(map_liquidHeaderTypeFlags::AllLiquids) && (data.liquidStatus & LIQUID_MAP_UNDER_WATER))
+            || bot->HasAuraType(SPELL_AURA_FORCE_BREATH_BAR)))
+            return SpotHarm::Breath;
+        if (liquid.type_flags.HasFlag(map_liquidHeaderTypeFlags::DarkWater) && !bot->IsInFlight() && !bot->GetTransport())
+        {
+            if (data.wmoLocation)
+                if (WMOAreaTableEntry const* wmoEntry = DB2Manager::GetWMOAreaTable(data.wmoLocation->RootId, data.wmoLocation->NameSetId,
+                        data.wmoLocation->GroupId, true))
+                    if (wmoEntry->HasFlag(WMOAreaTableFlags::IgnoreFatigue))
+                        return SpotHarm::None;
+            if (Vehicle const* vehicle = bot->GetVehicle())
+                if (VehicleSeatEntry const* seat = vehicle->GetSeatForPassenger(bot))
+                    if (seat->HasFlag(VehicleSeatFlagsC::NoFatigue))
+                        return SpotHarm::None;
+            return SpotHarm::Fatigue;
+        }
+        return SpotHarm::None;
+    }
+
+    SafePoint FindSafePoint(Player* bot, SpotHarm harm)
+    {
+        SafePoint point;
+        Map* const map = bot->GetMap();
+        PhaseShift const& phaseShift = bot->GetPhaseShift();
+        float const bx = bot->GetPositionX();
+        float const by = bot->GetPositionY();
+        float const bz = bot->GetPositionZ();
+        static constexpr float RADII[] = { 5.0f, 10.0f, 15.0f, 20.0f, 25.0f, SAFE_POINT_MAX_YD };
+        if (harm == SpotHarm::Breath)
+        {
+            LiquidData liquid;
+            ZLiquidStatus const status = map->GetLiquidStatus(phaseShift, bx, by, bz, {}, &liquid, bot->GetCollisionHeight());
+            if (status != LIQUID_MAP_NO_WATER)
+                point.Level = liquid.level;
+            if (status != LIQUID_MAP_NO_WATER && liquid.level > bz
+                && map->isInLineOfSight(phaseShift, bx, by, bz + 0.5f, bx, by, liquid.level, LINEOFSIGHT_ALL_CHECKS,
+                    VMAP::ModelIgnoreFlags::Nothing)
+                && SpotHarmAt(bot, bx, by, liquid.level) == SpotHarm::None)
+            {
+                point.Found = true;
+                point.Straight = true;
+                point.Kind = "surface";
+                point.X = bx;
+                point.Y = by;
+                point.Z = liquid.level;
+                return point;
+            }
+
+            // The surface straight above is closed (a ledge, a roof, an ice sheet): the nearest open surface point
+            // the bot swims to in a straight line - liquid there, its surface above the floor, nothing between.
+            for (float r : RADII)
+            {
+                uint32 const bearings = r <= 10.0f ? 8 : 12;
+                for (uint32 i = 0; i < bearings; ++i)
+                {
+                    ++point.Tried;
+                    float const angle = bot->GetOrientation() + float(i) * 2.0f * float(M_PI) / float(bearings);
+                    float const cx = bx + std::cos(angle) * r;
+                    float const cy = by + std::sin(angle) * r;
+                    LiquidData there;
+                    if (map->GetLiquidStatus(phaseShift, cx, cy, bz, {}, &there, bot->GetCollisionHeight()) == LIQUID_MAP_NO_WATER
+                        || !std::isfinite(there.level) || there.level <= bz)
+                    {
+                        ++point.NoFloor;
+                        continue;
+                    }
+                    float const floor = map->GetHeight(phaseShift, cx, cy, there.level + 1.0f, true, 100.0f);
+                    if (std::isfinite(floor) && floor > INVALID_HEIGHT && floor >= there.level)
+                    {
+                        ++point.NoFloor;
+                        continue;
+                    }
+                    if (!map->isInLineOfSight(phaseShift, bx, by, bz + 0.5f, cx, cy, there.level, LINEOFSIGHT_ALL_CHECKS,
+                            VMAP::ModelIgnoreFlags::Nothing))
+                    {
+                        ++point.NoSight;
+                        continue;
+                    }
+                    if (SpotHarmAt(bot, cx, cy, there.level) != SpotHarm::None)
+                    {
+                        ++point.Harmful;
+                        continue;
+                    }
+                    point.Found = true;
+                    point.Straight = true;
+                    point.Kind = "surface_ring";
+                    point.X = cx;
+                    point.Y = cy;
+                    point.Z = there.level;
+                    return point;
+                }
+            }
+        }
+
+        for (float r : RADII)
+        {
+            uint32 const bearings = r <= 10.0f ? 8 : 12;
+            for (uint32 i = 0; i < bearings; ++i)
+            {
+                ++point.Tried;
+                float const angle = bot->GetOrientation() + float(i) * 2.0f * float(M_PI) / float(bearings);
+                float const cx = bx + std::cos(angle) * r;
+                float const cy = by + std::sin(angle) * r;
+                float const height = map->GetHeight(phaseShift, cx, cy, bz + 5.0f, true, 30.0f);
+                if (!std::isfinite(height) || height <= INVALID_HEIGHT || std::fabs(height - bz) > std::max(6.0f, r * 0.5f))
+                {
+                    ++point.NoFloor;
+                    continue;
+                }
+                if (SpotHarmAt(bot, cx, cy, height) != SpotHarm::None)
+                {
+                    ++point.Harmful;
+                    continue;
+                }
+                PathGenerator path(bot);
+                path.CalculatePath(cx, cy, height, false);
+                Movement::PointsArray const& points = path.GetPath();
+                float const walk = path.GetPathType() == PATHFIND_NORMAL && !points.empty() ? path.GetPathLength() : 0.0f;
+                if (!walk || (points.back() - G3D::Vector3(cx, cy, height)).length() > 3.0f || walk > std::max(10.0f, r * 2.5f))
+                {
+                    ++point.NoWalk;
+                    continue;
+                }
+                point.Found = true;
+                point.Kind = "ring";
+                point.X = cx;
+                point.Y = cy;
+                point.Z = height;
+                return point;
+            }
+        }
+        return point;
     }
 
     LiquidExit FindLiquidExit(Player* bot, G3D::Vector3 const* destination)
