@@ -6910,6 +6910,31 @@ void BotQuestMgr::DoKill(Player* bot, State& state, BotGuideStep const& step)
         if (step.QuestId == questId && EnterSequenceAreaTrigger(bot, state, step))
             return;
 
+        // The group's corpse-use row (its item is used beside the kills' corpses): a fresh corpse near and nothing on
+        // the bot hands the cursor to it before the next pull.
+        if (step.Bound && !bot->IsInCombat())
+        {
+            uint32 useQuest = 0;
+            Item* useItem = nullptr;
+            uint32 useSpell = 0;
+            float useRadius = 0.0f;
+            uint32 const useRow = CorpseUseRow(bot, state, state.Step, useQuest, useItem, useSpell, useRadius);
+            if (useRow != UINT32_MAX && FindUnusedCorpse(bot, state, CorpseUseKillEntries(bot, state, useRow)))
+            {
+                uint32 first = 0, end = 0;
+                BoundGroupRange(state, state.Step, first, end);
+                for (uint32 n = end - first; n > 0 && state.Step != useRow; --n)
+                {
+                    uint32 const before = state.Step;
+                    NextBoundRow(bot, state);
+                    if (state.Step == before)
+                        break;
+                }
+                if (state.Step == useRow)
+                    return;
+            }
+        }
+
         // An extra action button the bot holds (an OVERRIDE_SPELLS aura's spell) whose spell chain credits an open kill
         // objective of the row's quest is pressed instead of fighting the creature.
         if (step.QuestId == questId && CastOverrideSpellForObjective(bot, state, step))
@@ -7055,6 +7080,25 @@ void BotQuestMgr::DoKill(Player* bot, State& state, BotGuideStep const& step)
             std::stable_sort(candidates.begin(), candidates.end(), [](uint32 left, uint32 right)
             {
                 return GetPhasedSpawnInfo("creature", left).Spawns > GetPhasedSpawnInfo("creature", right).Spawns;
+            });
+        }
+    }
+
+    // A row naming no creature beside its group's corpse-use row: the creatures whose corpses that row's item works on.
+    if (candidates.empty() && questId && step.Bound && step.NpcEntries().empty())
+    {
+        uint32 useQuest = 0;
+        Item* useItem = nullptr;
+        uint32 useSpell = 0;
+        float useRadius = 0.0f;
+        uint32 const useRow = CorpseUseRow(bot, state, state.Step, useQuest, useItem, useSpell, useRadius);
+        if (useRow != UINT32_MAX && useQuest == questId)
+        {
+            candidates = CorpseUseKillEntries(bot, state, useRow);
+            std::erase_if(candidates, [&](uint32 entry)
+            {
+                Creature* creature = bot->FindNearestCreature(entry, BOT_CREATURE_SEARCH_RANGE);
+                return !creature;
             });
         }
     }

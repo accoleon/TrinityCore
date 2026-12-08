@@ -3362,6 +3362,10 @@ void BotQuestMgr::DoUse(Player* bot, State& state, BotGuideStep const& step)
         && UseItemAtSpellTargetCreature(bot, state, questId, guideItemId, /*interactionObjective*/ true))
         return;
 
+    // A bound row whose item is used beside its group's kills' corpses (an area spell that takes the dead).
+    if (questId && guideItemId && step.Bound && UseItemBesideCorpse(bot, state, step, questId))
+        return;
+
     uint32 const landedBefore = state.ItemUseLandedCount;
     uint32 const stepBefore = state.Step;
     int32 const totalBefore = questId ? GetQuestObjectiveTotal(bot, questId) : 0;
@@ -3814,6 +3818,237 @@ bool BotQuestMgr::UseItemOnStepCreature(Player* bot, State& state, BotGuideStep 
         state.BoundIdleRows = 0;
         state.BoundWaitStep = UINT32_MAX;
     }
+    return true;
+}
+
+namespace
+{
+    constexpr float CORPSE_USE_SEARCH_RANGE = 60.0f;      // the corpses the use row walks to around the bot
+    constexpr float CORPSE_USE_HUNT_RADIUS = 60.0f;       // "enemies around this area": around the row's point
+    constexpr uint32 CORPSE_USE_CREDIT_WAIT_MS = 2500;    // the use's credit lands with the cast; then it is judged
+
+    /// The item spell is used beside a corpse: it may hit dead units, takes no explicit unit target, and an effect hits
+    /// the units in an area around the caster. \a radius is that area's.
+    bool CorpseItemSpell(SpellInfo const* info, float& radius)
+    {
+        if (!info || !info->IsAllowingDeadTarget() || (info->GetExplicitTargetMask() & TARGET_FLAG_UNIT_MASK))
+            return false;
+        for (SpellEffectInfo const& effect : info->GetEffects())
+        {
+            if (!effect.IsEffect())
+                continue;
+            for (SpellTargetIndex index : { SpellTargetIndex::TargetA, SpellTargetIndex::TargetB })
+            {
+                SpellImplicitTargetInfo const& target = index == SpellTargetIndex::TargetA ? effect.TargetA : effect.TargetB;
+                if (target.GetSelectionCategory() != TARGET_SELECT_CATEGORY_AREA || target.GetObjectType() != TARGET_OBJECT_TYPE_UNIT)
+                    continue;
+                if (target.GetReferenceType() != TARGET_REFERENCE_TYPE_SRC && target.GetReferenceType() != TARGET_REFERENCE_TYPE_CASTER)
+                    continue;
+                radius = effect.CalcRadius(nullptr, index).Max;
+                if (radius > 0.0f)
+                    return true;
+            }
+        }
+        return false;
+    }
+}
+
+uint32 BotQuestMgr::CorpseUseRow(Player* bot, State const& state, uint32 index, uint32& questId, Item*& item, uint32& spellId,
+    float& radius) const
+{
+    if (!state.Route || index >= state.Route->Steps.size() || !state.Route->Steps[index].Bound)
+        return UINT32_MAX;
+    uint32 first = 0, end = 0;
+    BoundGroupRange(state, index, first, end);
+    std::vector<BotGuideStep> const& rows = state.Route->Steps;
+    for (uint32 i = first; i < end; ++i)
+    {
+        BotGuideStep const& row = rows[i];
+        if (row.Action != BotGuideAction::Use || !row.ItemId || !row.QuestId || row.NpcId || !BoundRowApplies(bot, row)
+            || bot->GetQuestStatus(row.QuestId) != QUEST_STATUS_INCOMPLETE)
+            continue;
+        bool const killRow = std::ranges::any_of(rows.begin() + first, rows.begin() + end, [&](BotGuideStep const& other)
+        {
+            return other.Action == BotGuideAction::Kill && other.QuestId == row.QuestId;
+        });
+        if (!killRow)
+            continue;
+        Quest const* quest = sObjectMgr->GetQuestTemplate(row.QuestId);
+        QuestObjective const* own = quest && row.ObjectiveIndex >= 1 ? GetGuideQuestObjective(quest, row.ObjectiveIndex) : nullptr;
+        if (own && IsGuideQuestObjectiveDone(bot, row.QuestId, *own))
+            continue;
+        Item* carried = FindUsableQuestItem(bot, row.ItemId);
+        uint32 const carriedSpell = GetItemOnUseSpell(carried);
+        if (!carried || !carriedSpell || !CorpseItemSpell(sSpellMgr->GetSpellInfo(carriedSpell, DIFFICULTY_NONE), radius))
+            continue;
+        questId = row.QuestId;
+        item = carried;
+        spellId = carriedSpell;
+        return i;
+    }
+    return UINT32_MAX;
+}
+
+std::vector<uint32> BotQuestMgr::CorpseUseKillEntries(Player* bot, State const& state, uint32 useRow) const
+{
+    std::vector<uint32> entries;
+    if (!state.Route || useRow >= state.Route->Steps.size())
+        return entries;
+    BotGuideStep const& use = state.Route->Steps[useRow];
+    uint32 first = 0, end = 0;
+    BoundGroupRange(state, useRow, first, end);
+    for (uint32 i = first; i < end; ++i)
+    {
+        BotGuideStep const& row = state.Route->Steps[i];
+        if (row.Action == BotGuideAction::Kill && row.QuestId == use.QuestId)
+            for (uint32 entry : row.NpcEntries())
+                if (std::ranges::find(entries, entry) == entries.end())
+                    entries.push_back(entry);
+    }
+
+    // The kill rows name no creature: the creatures the bot may fight around the row's point.
+    if (entries.empty())
+    {
+        float x = 0.0f, y = 0.0f, z = 0.0f;
+        if (!sBotGuideMgr->ResolveCoordinate(bot, use, x, y, z)
+            || bot->GetExactDist2d(x, y) > CORPSE_USE_HUNT_RADIUS + BOT_CREATURE_SEARCH_RANGE)
+            return entries;
+        std::list<Creature*> nearby;
+        bot->GetCreatureListWithOptionsInGrid(nearby, BOT_CREATURE_SEARCH_RANGE, FindCreatureOptions());
+        for (Creature* creature : nearby)
+        {
+            if (creature->GetExactDist2d(x, y) > CORPSE_USE_HUNT_RADIUS || std::ranges::find(entries, creature->GetEntry()) != entries.end())
+                continue;
+            // A corpse counts as the kill it was: the entries of the dead ones around are kept with the living.
+            if (creature->IsAlive() ? BotTargetMgr::IsFightable(bot, creature) : bot->IsHostileTo(creature))
+                entries.push_back(creature->GetEntry());
+        }
+    }
+    std::erase_if(entries, [&](uint32 entry) { return state.CorpseUseNoCredit.contains(entry); });
+    return entries;
+}
+
+Creature* BotQuestMgr::FindUnusedCorpse(Player* bot, State const& state, std::vector<uint32> const& entries) const
+{
+    Creature* nearest = nullptr;
+    float best = 0.0f;
+    for (uint32 entry : entries)
+    {
+        std::list<Creature*> creatures;
+        bot->GetCreatureListWithEntryInGrid(creatures, entry, CORPSE_USE_SEARCH_RANGE);
+        for (Creature* creature : creatures)
+        {
+            if (creature->IsAlive() || !creature->IsInWorld() || state.CorpseUseDone.contains(creature->GetGUID()))
+                continue;
+            float const distance = bot->GetExactDist(creature);
+            if (!nearest || distance < best)
+            {
+                nearest = creature;
+                best = distance;
+            }
+        }
+    }
+    return nearest;
+}
+
+bool BotQuestMgr::UseItemBesideCorpse(Player* bot, State& state, BotGuideStep const& step, uint32 questId)
+{
+    uint32 rowQuest = 0;
+    Item* item = nullptr;
+    uint32 spellId = 0;
+    float radius = 0.0f;
+    uint32 const useRow = CorpseUseRow(bot, state, state.Step, rowQuest, item, spellId, radius);
+    if (useRow != state.Step || rowQuest != questId)
+        return false;
+
+    uint32 const now = getMSTime();
+    int32 const total = GetQuestObjectiveTotal(bot, questId);
+    if (state.CorpseUsePendingEntry)
+    {
+        if (total != state.CorpseUsePendingTotal)
+            state.CorpseUsePendingEntry = 0;
+        else if (getMSTimeDiff(state.CorpseUsePendingMs, now) >= CORPSE_USE_CREDIT_WAIT_MS)
+        {
+            // The item drained that corpse and nothing rose: its entry's corpses credit nothing.
+            GuideEv("quest", "corpse_use_no_credit", bot, state).UInt("quest", questId).UInt("entry", state.CorpseUsePendingEntry)
+                .UInt("item", step.ItemId).UInt("spell", spellId).Emit();
+            state.CorpseUseNoCredit.insert(state.CorpseUsePendingEntry);
+            state.CorpseUsePendingEntry = 0;
+        }
+        else
+            return true;
+    }
+
+    if (bot->HasUnitState(UNIT_STATE_CASTING))
+    {
+        RefreshStepBudget(state, now);
+        return true;
+    }
+
+    std::vector<uint32> const entries = CorpseUseKillEntries(bot, state, useRow);
+    Creature* corpse = FindUnusedCorpse(bot, state, entries);
+    if (!corpse)
+    {
+        // No fresh corpse: the group's kill row makes one.
+        uint32 first = 0, end = 0;
+        BoundGroupRange(state, state.Step, first, end);
+        for (uint32 n = end - first; n > 0; --n)
+        {
+            uint32 const before = state.Step;
+            NextBoundRow(bot, state);
+            if (state.Step == before || state.Route->Steps[state.Step].Action == BotGuideAction::Kill)
+                break;
+        }
+        if (state.Step != useRow)
+        {
+            DiagStep(bot, state, "no fresh corpse for item " + std::to_string(step.ItemId) + "; the group's kill row makes one");
+            return true;
+        }
+        return HoldBoundRow(bot, state, step, questId, entries.empty() ? 0 : entries.front(), /*walkToPoint*/ true);
+    }
+
+    // Beside it, well inside the spell's area around the caster.
+    float const reach = std::max(1.5f, radius - 2.0f);
+    if (bot->GetExactDist(corpse) > reach)
+    {
+        DiagStep(bot, state, "walking beside " + corpse->GetName() + "'s corpse (entry " + std::to_string(corpse->GetEntry())
+            + ") to use item " + std::to_string(step.ItemId), std::to_string(uint32(bot->GetExactDist(corpse))) + " yd away");
+        WalkToTarget(bot, state, corpse->GetPositionX(), corpse->GetPositionY(), corpse->GetPositionZ());
+        RefreshStepBudget(state, now);
+        return true;
+    }
+
+    if (state.LastItemUseMs && getMSTimeDiff(state.LastItemUseMs, now) < 1500)
+        return true;
+    if (bot->GetMotionMaster()->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == POINT_MOTION_TYPE)
+        bot->GetMotionMaster()->MoveIdle();
+    if (bot->isMoving() || !bot->movespline->Finalized())
+    {
+        bot->StopMoving();
+        return true;
+    }
+    if (HoldForLanding(bot, state))
+        return true;    // no dismount in the air: wait for the landing
+    if (bot->IsMounted() || bot->HasAuraType(SPELL_AURA_MOUNTED))
+        BotTravelMgr::Dismount(bot);
+
+    state.LastItemUseMs = now;
+    SpellCastResult const result = CastItemUseSpellResult(bot, item, spellId, SpellCastTargets());
+    InteractEv("use", bot, state, corpse->GetEntry(), corpse->GetGUID(), questId, "used").Str("kind", "quest_item_corpse")
+        .UInt("item", step.ItemId).UInt("spell", spellId).UInt("cast_result", uint32(result)).Real("yd", bot->GetExactDist(corpse))
+        .Int("total", total).Emit();
+    if (result == SPELL_CAST_OK)
+    {
+        state.CorpseUseDone.insert(corpse->GetGUID());
+        state.CorpseUsePendingEntry = corpse->GetEntry();
+        state.CorpseUsePendingTotal = total;
+        state.CorpseUsePendingMs = now;
+    }
+    else if (NoteItemUseResult(bot, state, questId, item->GetEntry(), spellId, corpse->GetEntry(), result))
+        return true;        // the step failed on the refusal
+    RefreshStepBudget(state, now);
+    state.BoundIdleRows = 0;
+    state.BoundWaitStep = UINT32_MAX;
     return true;
 }
 
