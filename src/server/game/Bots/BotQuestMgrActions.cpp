@@ -20,6 +20,7 @@
 
 #include "BotQuestMgr.h"
 #include "BotAI.h"
+#include "BotAggroMap.h"
 #include "AreaTrigger.h"
 #include "BotGearMgr.h"
 #include "BotHazardMgr.h"
@@ -4062,6 +4063,26 @@ namespace
     {
         return GossipHelloGives(entry, creditEntry, false, bot, creature);
     }
+
+    // Whether a threat's aggro reach (BotAggroMap::CoversPoint) covers a friendly creature the bot would walk up to.
+    bool HelloTargetGuarded(Player* bot, Creature const* target)
+    {
+        constexpr float GUARD_SEARCH_YD = 50.0f;
+        struct Guard
+        {
+            Player const* Bot;
+            G3D::Vector3 At;
+            bool operator()(Creature* c) const
+            {
+                float yd = 0.0f;
+                return BotAggroMap::IsThreat(c, Bot) && BotAggroMap::CoversPoint(c, c->GetPosition(), Bot, At, yd);
+            }
+        } check{ bot, G3D::Vector3(target->GetPositionX(), target->GetPositionY(), target->GetPositionZ()) };
+        Creature* found = nullptr;
+        Trinity::CreatureSearcher searcher(target, found, check);
+        Cell::VisitGridObjects(target, searcher, GUARD_SEARCH_YD);
+        return found != nullptr;
+    }
 }
 
 uint32 BotQuestDetail::GossipHelloCreditRespawnS(uint32 creditEntry)
@@ -6635,8 +6656,9 @@ void BotQuestMgr::DoKill(Player* bot, State& state, BotGuideStep const& step)
     bool helloGated = false;
     // A friendly creature whose SmartAI gossip hello credits an open MONSTER objective is the step's target while its
     // hello credits this bot (its conditions met: the Trapped Bruffalon 187578's hello needs a Duskpaw Key 191736 in
-    // the bags): the step frees it before it hunts anything else. While its conditions are not met it is no candidate,
-    // and the step hunts the row's other creatures (the key's droppers).
+    // the bags) and no threat's aggro reach covers it: the step frees it before it hunts anything else. While its
+    // conditions are not met, or while the camp around the nearest one still stands, it is no candidate and the step
+    // hunts the row's other creatures (the key's droppers, its guards), nearest first.
     if (questId && bot->GetQuestStatus(questId) == QUEST_STATUS_INCOMPLETE)
         if (Quest const* const helloQuest = sObjectMgr->GetQuestTemplate(questId))
         {
@@ -6660,9 +6682,9 @@ void BotQuestMgr::DoKill(Player* bot, State& state, BotGuideStep const& step)
                     else
                         gated = true;
                 }
-                if (credits)
+                if (credits && !HelloTargetGuarded(bot, creature))
                     helloNow.push_back(entry);
-                else if (gated)
+                else if (credits || gated)
                     helloLater.push_back(entry);
             }
             helloGated = !helloLater.empty() && helloNow.empty();
