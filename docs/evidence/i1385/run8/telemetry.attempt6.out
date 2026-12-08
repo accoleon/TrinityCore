@@ -1,0 +1,10 @@
+check_name|x10|y10|z_from|drop_yd|n
+floor_exit_drop|1380.0|0.0|449.0|21.9|10
+floor_exit_drop|1380.0|-10.0|449.0|21.9|1
+floor_exit_drop|1380.0|0.0|450.0|21.9|1
+check_name|name|source|spell|overkill|at|x|y
+deaths|Vale|Vale|1265862|1387|2026-12-08 20:23:52|-45.0|0.0
+deaths|Sarsam|Sarsam|394046|1048|2026-12-08 20:23:52|-45.0|0.0
+check_name|spell|source|deaths
+deaths_by_spell|394046|Sarsam|1
+deaths_by_spell|1265862|Vale|1
