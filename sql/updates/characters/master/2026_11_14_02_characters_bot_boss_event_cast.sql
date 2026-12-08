@@ -1838,7 +1838,7 @@ INSERT INTO `bot_boss_event_cast` (`script_name`,`event_id`,`spell_id`,`site`,`t
 ('boss_twilight_halion',7,74792,0,'random','src/server/scripts/Northrend/ChamberOfAspects/RubySanctum/boss_halion.cpp:527'),
 ('boss_twin_fangs',4,1290336,1,'other','src/server/scripts/QuelThalas/TheVenomousAbyss/boss_the_venomous_abyss.cpp:2117'),
 ('boss_twin_fangs',4,1308122,0,'other','src/server/scripts/QuelThalas/TheVenomousAbyss/boss_the_venomous_abyss.cpp:2116'),
-('boss_twin_fangs',8,1288538,0,'other','src/server/scripts/QuelThalas/TheVenomousAbyss/boss_the_venomous_abyss.cpp:2154'),
+('boss_twin_fangs',8,1288538,0,'other','src/server/scripts/QuelThalas/TheVenomousAbyss/boss_the_venomous_abyss.cpp:2155'),
 ('boss_tyrannus',1,69172,0,'random','src/server/scripts/Northrend/FrozenHalls/PitOfSaron/boss_scourgelord_tyrannus.cpp:251'),
 ('boss_tyrannus',2,69155,0,'victim','src/server/scripts/Northrend/FrozenHalls/PitOfSaron/boss_scourgelord_tyrannus.cpp:255'),
 ('boss_tyrannus',3,69167,0,'self','src/server/scripts/Northrend/FrozenHalls/PitOfSaron/boss_scourgelord_tyrannus.cpp:261'),
