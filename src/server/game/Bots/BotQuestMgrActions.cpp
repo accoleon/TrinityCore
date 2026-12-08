@@ -6632,18 +6632,22 @@ void BotQuestMgr::DoKill(Player* bot, State& state, BotGuideStep const& step)
     // A creature above the bot by more than the level delta is not hunted while one within it credits the same step.
     DropKillTargetsAboveBot(bot, candidates);
 
-    // A friendly creature whose SmartAI gossip hello credits an open MONSTER objective only under conditions this bot
-    // does not meet (the Trapped Bruffalon 187578's hello needs a Duskpaw Key 191736 in the bags) is no candidate yet:
-    // the step then hunts the droppers of the quest's open item objective, and the creature is a candidate again once
-    // the bot meets its conditions.
     bool helloGated = false;
+    // A friendly creature whose SmartAI gossip hello credits an open MONSTER objective is the step's target while its
+    // hello credits this bot (its conditions met: the Trapped Bruffalon 187578's hello needs a Duskpaw Key 191736 in
+    // the bags): the step frees it before it hunts anything else. While its conditions are not met it is no candidate,
+    // and the step hunts the row's other creatures (the key's droppers).
     if (questId && bot->GetQuestStatus(questId) == QUEST_STATUS_INCOMPLETE)
         if (Quest const* const helloQuest = sObjectMgr->GetQuestTemplate(questId))
-            std::erase_if(candidates, [&](uint32 entry)
+        {
+            std::vector<uint32> helloNow;
+            std::vector<uint32> helloLater;
+            for (uint32 entry : candidates)
             {
                 Creature* const creature = bot->FindNearestCreature(entry, BOT_CREATURE_SEARCH_RANGE);
                 if (!creature || bot->IsValidAttackTarget(creature))
-                    return false;
+                    continue;
+                bool credits = false;
                 bool gated = false;
                 for (QuestObjective const& objective : helloQuest->Objectives)
                 {
@@ -6652,12 +6656,24 @@ void BotQuestMgr::DoKill(Player* bot, State& state, BotGuideStep const& step)
                         || !GossipHelloCreditsEntry(entry, uint32(objective.ObjectID)))
                         continue;
                     if (GossipHelloCreditsEntry(entry, uint32(objective.ObjectID), bot, creature))
-                        return false;
-                    gated = true;
+                        credits = true;
+                    else
+                        gated = true;
                 }
-                helloGated = helloGated || gated;
-                return gated;
-            });
+                if (credits)
+                    helloNow.push_back(entry);
+                else if (gated)
+                    helloLater.push_back(entry);
+            }
+            helloGated = !helloLater.empty() && helloNow.empty();
+            if (!helloNow.empty())
+                candidates = std::move(helloNow);
+            else
+                std::erase_if(candidates, [&helloLater](uint32 entry)
+                {
+                    return std::find(helloLater.begin(), helloLater.end(), entry) != helloLater.end();
+                });
+        }
 
     // A quest completed by its own event (QUEST_FLAGS_COMPLETION_EVENT) whose accept
     // spell is still running on the bot: the spell is the event - "survive for 2 minutes"
