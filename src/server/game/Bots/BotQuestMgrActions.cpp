@@ -4612,6 +4612,16 @@ bool BotQuestMgr::CreditGameObjectDeliveredObjective(Player* bot, State& state, 
             }
         }
 
+    // A quest chest the player cannot activate (it no longer needs the chest's quest loot) is one a client cannot
+    // click: using it anyway would run the chest's own credit again.
+    if (!BotLootMgr::ChestOpenableBy(bot, go))
+    {
+        state.ObjectiveCreditStalled = true;
+        InteractEv("use", bot, state, go->GetEntry(), go->GetGUID(), step.QuestId, "gave_up").Str("kind", "gameobject_objective")
+            .Str("reason", "not_interactable").UInt("gameobject", go->GetEntry()).Emit();
+        return false;
+    }
+
     int32 const before = GetQuestObjectiveTotal(bot, step.QuestId);
 
     // The faithful path: the same `GameObject::Use` a client's click drives
