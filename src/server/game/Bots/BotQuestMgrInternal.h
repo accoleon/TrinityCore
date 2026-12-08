@@ -209,6 +209,7 @@ namespace BotQuestDetail
     bool CreatureEntryIsSpawned(uint32 entry);
     bool SpellCreditsEntry(uint32 spellId, uint32 entry, uint32 depth = 0);
     bool SpawnedGameObjectSpellCredits(uint32 entry);
+    std::vector<uint32> SpellTargetSaiCreditEntries(uint32 spellId);
     std::vector<uint32> GetSpawnlessMonsterObjectives(Player* bot, uint32 questId);
     bool GameObjectIsScripted(GameObject* go);
     bool IsOppositeFactionPortal(Player* bot, GameObject* go);

@@ -2221,12 +2221,18 @@ namespace BotQuestDetail
 
     /// True when \a spellId credits \a entry: a KILL_CREDIT/KILL_CREDIT2 effect naming it, its own or one of the
     /// spell its TRIGGER_SPELL/FORCE_CAST/FORCE_CAST_2 effects cast (a gameobject's use spell that makes its user
-    /// cast the credit spell), two levels deep.
+    /// cast the credit spell), two levels deep; or the SmartAI spell-hit credit of a creature the spell's target
+    /// conditions name (SpellTargetSaiCreditEntries).
     bool SpellCreditsEntry(uint32 spellId, uint32 entry, uint32 depth /*= 0*/)
     {
         SpellInfo const* spellInfo = spellId ? sSpellMgr->GetSpellInfo(spellId, DIFFICULTY_NONE) : nullptr;
         if (!spellInfo || !entry)
             return false;
+        {
+            std::vector<uint32> const saiCredits = SpellTargetSaiCreditEntries(spellId);
+            if (std::find(saiCredits.begin(), saiCredits.end(), entry) != saiCredits.end())
+                return true;
+        }
         for (SpellEffectInfo const& effect : spellInfo->GetEffects())
         {
             if ((effect.IsEffect(SPELL_EFFECT_KILL_CREDIT) || effect.IsEffect(SPELL_EFFECT_KILL_CREDIT2))
@@ -2266,6 +2272,8 @@ namespace BotQuestDetail
                 SpellInfo const* spellInfo = sSpellMgr->GetSpellInfo(spellId, DIFFICULTY_NONE);
                 if (!spellInfo)
                     return;
+                for (uint32 credit : SpellTargetSaiCreditEntries(spellId))
+                    entries.insert(credit);
                 for (SpellEffectInfo const& effect : spellInfo->GetEffects())
                 {
                     if ((effect.IsEffect(SPELL_EFFECT_KILL_CREDIT) || effect.IsEffect(SPELL_EFFECT_KILL_CREDIT2)) && effect.MiscValue > 0)

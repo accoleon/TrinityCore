@@ -8974,3 +8974,42 @@ bool BotQuestMgr::WalkToCarryVehicleSpawn(Player* bot, State& state, uint32 ques
     RefreshStepBudget(state, now);
     return true;
 }
+
+namespace BotQuestDetail
+{
+    /// The credit entries a spell gives through the creatures it hits: the creatures its effects' implicit-target
+    /// conditions name (SpellConditionCreatureEntries) whose SmartAI has a SMART_EVENT_SPELLHIT row for the spell
+    /// ending in SMART_ACTION_CALL_KILLEDMONSTER, directly or through its link chain. A goober whose use spell is a
+    /// dummy aimed at a nearby creature credits that way: the creature's own script gives the kill credit.
+    std::vector<uint32> SpellTargetSaiCreditEntries(uint32 spellId)
+    {
+        std::vector<uint32> credits;
+        SpellInfo const* spellInfo = spellId ? sSpellMgr->GetSpellInfo(spellId, DIFFICULTY_NONE) : nullptr;
+        if (!spellInfo)
+            return credits;
+        for (uint32 entry : SpellConditionCreatureEntries(spellInfo))
+        {
+            CreatureTemplate const* creatureTemplate = sObjectMgr->GetCreatureTemplate(entry);
+            if (!creatureTemplate || creatureTemplate->AIName != "SmartAI")
+                continue;
+            SmartAIEventList const events = sSmartScriptMgr->GetScript(int32(entry), SMART_SCRIPT_TYPE_CREATURE);
+            for (SmartScriptHolder const& holder : events)
+            {
+                if (holder.event.type != SMART_EVENT_SPELLHIT || (holder.event.spellHit.spell && holder.event.spellHit.spell != spellId))
+                    continue;
+                SmartScriptHolder const* row = &holder;
+                for (uint32 hop = 0; row && hop < 8; ++hop)
+                {
+                    if (row->action.type == SMART_ACTION_CALL_KILLEDMONSTER && row->action.killedMonster.creature
+                        && std::find(credits.begin(), credits.end(), row->action.killedMonster.creature) == credits.end())
+                        credits.push_back(row->action.killedMonster.creature);
+                    uint32 const link = row->link;
+                    auto next = link ? std::find_if(events.begin(), events.end(),
+                        [link](SmartScriptHolder const& e) { return e.event_id == link; }) : events.end();
+                    row = next == events.end() ? nullptr : &*next;
+                }
+            }
+        }
+        return credits;
+    }
+} // namespace BotQuestDetail
