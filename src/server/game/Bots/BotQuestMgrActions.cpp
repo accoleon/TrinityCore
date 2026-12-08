@@ -31,6 +31,7 @@
 #include "CellImpl.h"
 #include "ChatPackets.h"
 #include "ConditionMgr.h"
+#include "CriteriaHandler.h"
 #include "Config.h"
 #include "Creature.h"
 #include "DatabaseEnv.h"
@@ -49,6 +50,7 @@
 #include "MovementDefines.h"
 #include "ObjectAccessor.h"
 #include "ObjectMgr.h"
+#include "NPCPackets.h"
 #include "Opcodes.h"
 #include "PathGenerator.h"
 #include "PhasingHandler.h"
@@ -5565,6 +5567,102 @@ bool BotQuestMgr::CastOverrideSpellForObjective(Player* bot, State& state, BotGu
     }
 
     return false;
+}
+
+namespace
+{
+    /// The spells a criteria tree counts as learned: every LearnOrKnowSpell criterion under \a tree.
+    void CollectLearnSpellCriteria(CriteriaTree const* tree, std::vector<uint32>& spells, uint32 depth = 0)
+    {
+        if (!tree || depth > 8)
+            return;
+        if (::Criteria const* criteria = tree->Criteria)
+        {
+            if (CriteriaType(criteria->Entry->Type) == CriteriaType::LearnOrKnowSpell && criteria->Entry->Asset.SpellID > 0)
+                spells.push_back(uint32(criteria->Entry->Asset.SpellID));
+            return;
+        }
+        for (CriteriaTree const* child : tree->Children)
+            CollectLearnSpellCriteria(child, spells, depth + 1);
+    }
+}
+
+bool BotQuestMgr::CreditTrainerObjective(Player* bot, State& state, BotGuideStep const& step)
+{
+    if (!bot || !step.NpcId || !step.QuestId || step.ObjectiveIndex < 1 || state.ObjectiveCreditStalled
+        || state.PaidGossipAttempts >= BOT_PAID_GOSSIP_MAX_ATTEMPTS)
+        return false;
+    Quest const* quest = sObjectMgr->GetQuestTemplate(step.QuestId);
+    QuestObjective const* own = quest ? GetGuideQuestObjective(quest, step.ObjectiveIndex) : nullptr;
+    if (!own || own->Type != QUEST_OBJECTIVE_CRITERIA_TREE || own->ObjectID <= 0 || bot->GetQuestStatus(step.QuestId) != QUEST_STATUS_INCOMPLETE
+        || bot->GetQuestObjectiveData(*own) >= own->Amount)
+        return false;
+
+    // A tree that counts a spell learned is credited by learning it from the row's trainer NPC.
+    std::vector<uint32> wanted;
+    CollectLearnSpellCriteria(sCriteriaMgr->GetCriteriaTree(uint32(own->ObjectID)), wanted);
+    if (wanted.empty())
+        return false;
+    Creature* npc = bot->FindNearestCreature(step.NpcId, BOT_NPC_SEARCH_RANGE, true);
+    if (!npc || !npc->HasNpcFlag(UNIT_NPC_FLAG_TRAINER) || !npc->HasNpcFlag(UNIT_NPC_FLAG_GOSSIP) || bot->IsValidAttackTarget(npc))
+        return false;
+    if (bot->GetDistance(npc) > BOT_INTERACT_RANGE)
+    {
+        DiagStep(bot, state, "walking to trainer '" + npc->GetName() + "' (entry " + std::to_string(npc->GetEntry())
+            + ") to learn the spell objective " + std::to_string(own->ID) + " of quest " + std::to_string(step.QuestId) + " counts");
+        WalkToTarget(bot, state, npc->GetPositionX(), npc->GetPositionY(), npc->GetPositionZ());
+        return true;
+    }
+    uint32 const now = getMSTime();
+    if (state.LastPaidGossipMs && now - state.LastPaidGossipMs < BOT_PAID_GOSSIP_RETRY_MS)
+        return true;
+    state.LastPaidGossipMs = now;
+    ++state.PaidGossipAttempts;
+
+    // The client's path: the gossip hello, the menu's trainer option (which opens the trainer list), then one
+    // CMSG_TRAINER_BUY_SPELL per wanted spell the trainer teaches.
+    WorldPackets::NPC::Hello hello((WorldPacket(CMSG_TALK_TO_GOSSIP)));
+    hello.Unit = npc->GetGUID();
+    bot->GetSession()->HandleGossipHelloOpcode(hello);
+    uint32 const menuId = bot->PlayerTalkClass->GetGossipMenu().GetMenuId();
+    GossipMenuItem const* option = nullptr;
+    for (GossipMenuItem const& item : bot->PlayerTalkClass->GetGossipMenu().GetMenuItems())
+        if (item.OptionNpc == GossipOptionNpc::Trainer && sObjectMgr->GetCreatureTrainerForGossipOption(npc->GetEntry(), menuId, item.OrderIndex))
+        {
+            option = &item;
+            break;
+        }
+    if (!option)
+    {
+        bot->PlayerTalkClass->SendCloseGossip();
+        DiagStep(bot, state, "trainer '" + npc->GetName() + "' (entry " + std::to_string(npc->GetEntry()) + ") lists no trainer option (menu "
+            + std::to_string(menuId) + ")");
+        return false;
+    }
+    uint32 const trainerId = sObjectMgr->GetCreatureTrainerForGossipOption(npc->GetEntry(), menuId, option->OrderIndex);
+    WorldPackets::NPC::GossipSelectOption select((WorldPacket(CMSG_GOSSIP_SELECT_OPTION)));
+    select.GossipUnit = npc->GetGUID();
+    select.GossipOptionID = option->GossipOptionID;
+    select.GossipID = int32(menuId);
+    bot->GetSession()->HandleGossipSelectOptionOpcode(select);
+
+    int32 const before = bot->GetQuestObjectiveData(*own);
+    for (uint32 spellId : wanted)
+    {
+        if (bot->HasSpell(spellId))
+            continue;
+        WorldPackets::NPC::TrainerBuySpell buy((WorldPacket(CMSG_TRAINER_BUY_SPELL)));
+        buy.TrainerGUID = npc->GetGUID();
+        buy.TrainerID = int32(trainerId);
+        buy.SpellID = int32(spellId);
+        bot->GetSession()->HandleTrainerBuySpellOpcode(buy);
+    }
+    state.LastInteractNpcId = npc->GetEntry();
+    int32 const after = bot->GetQuestObjectiveData(*own);
+    InteractEv("gossip", bot, state, npc->GetEntry(), npc->GetGUID(), step.QuestId, after != before ? "credited" : "credits_nothing")
+        .Str("kind", "trainer").UInt("menu", menuId).UInt("trainer", trainerId).UInt("objective", own->ID)
+        .Int("total_from", before).Int("total_to", after).Emit();
+    return true;    // the learn's credit lands in the same call; a miss is retried up to the attempt cap
 }
 
 bool BotQuestMgr::CreditNpcGossipObjective(Player* bot, State& state, BotGuideStep const& step, bool advance)

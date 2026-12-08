@@ -2095,6 +2095,10 @@ private:
     /// one template for a creature the world data splits into several): the row is CreditGossipSelectObjective's at
     /// the row's point. False when no such same-name template exists or the objective is done.
     bool CreditSameNameGossipSelectObjective(Player* bot, State& state, BotGuideStep const& step);
+    /// A `talk` row naming a trainer NPC whose own objective is a criteria tree that counts a spell learned: the
+    /// bot opens the NPC's trainer option and buys that spell as a client does. True while it walks or retries;
+    /// false when the row is not such a trainer row or the attempts are spent.
+    bool CreditTrainerObjective(Player* bot, State& state, BotGuideStep const& step);
     /// A `talk` leg naming an NPC that is the target of an incomplete kill/talk objective of a quest in the bot's
     /// log (the step's own quest first, else any - a branch quest the guide lists under its sibling): interact the
     /// way a client does - the NPC's spellclick (CMSG_SPELL_CLICK, a felsaber to mount) or, where its SmartAI acts
