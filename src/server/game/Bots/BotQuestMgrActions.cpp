@@ -2086,6 +2086,38 @@ namespace
         }
     }
 
+    /// The gameobjects whose use fills \a questId's progress bar when \a objective is that bar or one of its parts: for
+    /// every PART_OF_PROGRESS_BAR objective still below its Amount, the object of a GAMEOBJECT part and the loot sources
+    /// of an ITEM part's item, appended to \a targets after what is already there. A guide row names one object of the
+    /// bar; the bar fills from any of them.
+    void AddProgressBarGatherTargets(Player* bot, uint32 questId, QuestObjective const* objective, std::vector<uint32>& targets)
+    {
+        if (!bot || !questId || !objective || bot->GetQuestStatus(questId) != QUEST_STATUS_INCOMPLETE)
+            return;
+        if (objective->Type != QUEST_OBJECTIVE_PROGRESS_BAR && !(objective->Flags & QUEST_OBJECTIVE_FLAG_PART_OF_PROGRESS_BAR))
+            return;
+        Quest const* quest = sObjectMgr->GetQuestTemplate(questId);
+        if (!quest)
+            return;
+        auto const add = [&targets](uint32 entry)
+        {
+            if (entry && std::find(targets.begin(), targets.end(), entry) == targets.end())
+                targets.push_back(entry);
+        };
+        for (QuestObjective const& part : quest->GetObjectives())
+        {
+            if (!(part.Flags & QUEST_OBJECTIVE_FLAG_PART_OF_PROGRESS_BAR) || part.ObjectID <= 0 || part.StorageIndex < 0)
+                continue;
+            if (bot->GetQuestObjectiveData(part) >= part.Amount)
+                continue;
+            if (part.Type == QUEST_OBJECTIVE_GAMEOBJECT)
+                add(uint32(part.ObjectID));
+            else if (part.Type == QUEST_OBJECTIVE_ITEM)
+                for (uint32 entry : GetItemSourceGameObjects(uint32(part.ObjectID)))
+                    add(entry);
+        }
+    }
+
     /// Does killing \a entry credit any of \a questId's kill objectives - directly, or
     /// through the `KillCredit1`/`KillCredit2` of its template? The direct comparison
     /// alone (`IsQuestObjectiveCreature`) calls every attack on a proxy-kill creature
@@ -8667,6 +8699,38 @@ void BotQuestMgr::DoClick(Player* bot, State& state, BotGuideStep const& step)
     // A click line naming several `##ids` clicks the nearest spawned one of them (the
     // nearest one not left used by an earlier click, when one is).
     // The step's own GAMEOBJECT objective names which of them credits it, so its object is preferred.
+    // A row whose objective is a progress bar (or a part of one) also clicks every object that fills the bar, after the
+    // ones it names: the bar takes any mix of them, and the named object alone can be a few slow respawns.
+    // The picked object is passed on as the row's single target (TargetIds of one), which this expansion leaves alone.
+    std::vector<uint32> clickEntries = step.TargetIds.empty() ? step.GameObjectEntries() : step.TargetIds;
+    if (step.TargetIds.empty() && step.QuestId && step.ObjectiveIndex >= 1)
+        if (Quest const* const barQuest = sObjectMgr->GetQuestTemplate(step.QuestId))
+            AddProgressBarGatherTargets(bot, step.QuestId, GetGuideQuestObjective(barQuest, step.ObjectiveIndex), clickEntries);
+    if (clickEntries.size() > 1 && step.TargetIds.size() <= 1)
+    {
+        // The object whose lock key cast or loot view this row is waiting on, or the loot source it holds, stays the
+        // target until that use resolves.
+        GameObject* pick = nullptr;
+        auto const keep = [&](ObjectGuid guid)
+        {
+            if (GameObject* held = ObjectAccessor::GetGameObject(*bot, guid);
+                held && std::find(clickEntries.begin(), clickEntries.end(), held->GetEntry()) != clickEntries.end())
+                pick = held;
+        };
+        if (state.ClickCastStep == state.Step && !state.GameObjectTarget.IsEmpty()
+            && (bot->IsNonMeleeSpellCast(false) || bot->GetLootGUID() == state.GameObjectTarget))
+            keep(state.GameObjectTarget);
+        if (!pick && state.ClickLootStep == state.Step)
+            keep(state.ClickLootSource);
+        if (!pick)
+            pick = PickClickObject(bot, clickEntries, step.QuestId);
+        BotGuideStep single = step;
+        if (pick)
+            single.GameObjectId = pick->GetEntry();
+        single.TargetIds = { single.GameObjectId };
+        DoClick(bot, state, single);
+        return;
+    }
     if (step.TargetIds.size() > 1)
     {
         uint32 ownEntry = 0;
