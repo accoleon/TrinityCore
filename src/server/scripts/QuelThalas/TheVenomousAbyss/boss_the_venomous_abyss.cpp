@@ -2465,13 +2465,17 @@ struct boss_coiled_altar : public VenomousAbyssBossAI
         SetDormant(!IsZuljan());
     }
 
-    // A dormant boss stands passive and takes no damage: Malacrass in Stage One, Zul'jan after his fall. An evading boss is
-    // not rooted (a rooted creature ends its walk home where it stands); JustReachedHome roots it.
+    // A dormant boss stands passive, cannot be targeted and takes no damage: Malacrass in Stage One, Zul'jan after his
+    // fall. An evading boss is not rooted (a rooted creature ends its walk home where it stands); JustReachedHome roots it.
     void SetDormant(bool dormant)
     {
         _dormant = dormant;
         me->SetReactState(dormant ? REACT_PASSIVE : REACT_AGGRESSIVE);
         me->SetControlled(dormant && !me->HasUnitState(UNIT_STATE_EVADE), UNIT_STATE_ROOT);
+        if (dormant)
+            me->SetUnitFlag(UNIT_FLAG_NON_ATTACKABLE_2);
+        else
+            me->RemoveUnitFlag(UNIT_FLAG_NON_ATTACKABLE_2);
         if (dormant)
         {
             me->InterruptNonMeleeSpells(false);
@@ -3043,9 +3047,18 @@ struct boss_ulatek : public VenomousAbyssBossAI
         SetDormant(false);
     }
 
-    // Diving in Stage Two: passive, rooted, and no damage taken by Ula'tek or Gore Rattle.
+    // Diving in Stage Two: passive, rooted, and neither Ula'tek nor Gore Rattle can be targeted or takes damage.
     void SetDormant(bool dormant)
     {
+        for (Creature* creature : { me, instance->GetCreature(DATA_CREATURE_GORE_RATTLE) })
+        {
+            if (!creature)
+                continue;
+            if (dormant)
+                creature->SetUnitFlag(UNIT_FLAG_NON_ATTACKABLE_2);
+            else
+                creature->RemoveUnitFlag(UNIT_FLAG_NON_ATTACKABLE_2);
+        }
         if (_dormant != dormant)
         {
             Creature const* gore = instance->GetCreature(DATA_CREATURE_GORE_RATTLE);
@@ -3189,8 +3202,9 @@ private:
     uint32 _callCount = 0;
 };
 
-// 259555 - Gore Rattle (DungeonEncounter 3492): Ula'tek's tail. Spectral Coils 20 s and 104 s (three Spectral Coils at three
-// players), Mephitic Thrash 35 s and 76 s, Caustic Waves 42 s and 84 s; Rattler Slam when no player is within melee range.
+// 259555 - Gore Rattle (DungeonEncounter 3492): Ula'tek's tail, rooted where it lies. Spectral Coils 20 s and 104 s (three
+// Spectral Coils at three players), Mephitic Thrash 35 s and 76 s, Caustic Waves 42 s and 84 s; Rattler Slam when no player is
+// within melee range.
 struct boss_gore_rattle : public VenomousAbyssBossAI
 {
     boss_gore_rattle(Creature* creature) : VenomousAbyssBossAI(creature) { }
@@ -3209,6 +3223,7 @@ struct boss_gore_rattle : public VenomousAbyssBossAI
         _Reset();
         _idleSeconds = 0;
         _slamCooldown = 0;
+        me->SetControlled(true, UNIT_STATE_ROOT);
     }
 
     void DamageTaken(Unit* attacker, uint32& damage, DamageEffectType /*damageType*/, SpellInfo const* /*spellInfo*/) override
@@ -3252,8 +3267,16 @@ struct boss_gore_rattle : public VenomousAbyssBossAI
                         me->SummonCreature(NPC_SPECTRAL_COIL, player->GetPosition(), TEMPSUMMON_TIMED_DESPAWN, 12s);
                     break;
                 case EVENT_MEPHITIC_THRASH:
+                {
                     Cast(SPELL_MEPHITIC_THRASH, me, false);
+                    // The sweep knocks back the players within its first effect's radius when the 4 s cast ends: the
+                    // circle is marked for the cast, so the bots step out of it instead of being thrown.
+                    SpellInfo const* info = sSpellMgr->GetSpellInfo(SPELL_MEPHITIC_THRASH, me->GetMap()->GetDifficultyID());
+                    float const radius = info ? info->GetEffect(EFFECT_0).CalcRadius(me, SpellTargetIndex::TargetB).Max : 0.0f;
+                    if (radius > 0.0f)
+                        BotHazard::NotePendingImpact(me, me->GetPositionX(), me->GetPositionY(), radius, SPELL_MEPHITIC_THRASH, 4000);
                     break;
+                }
                 case EVENT_CAUSTIC_WAVES:
                     Cast(SPELL_CAUSTIC_WAVES_TAIL, me, false);
                     break;
