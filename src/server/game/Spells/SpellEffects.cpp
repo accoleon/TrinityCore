@@ -86,6 +86,7 @@
 #include "TraitPacketsCommon.h"
 #include "Unit.h"
 #include "Util.h"
+#include <fmt/ranges.h>
 #include "World.h"
 #include "WorldPacket.h"
 #include "WorldSession.h"
