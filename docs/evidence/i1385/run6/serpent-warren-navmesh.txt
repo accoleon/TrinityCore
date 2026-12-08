@@ -1,0 +1,49 @@
+# python3 -I docs/evidence/i1385/run6/navmesh-components.py (data/mmaps build 70961)
+camp 49 x 647 755 y 414 526 z 452 452 {'camp': True, 'entr': False, 'sszorak': False, 'ledge': False}
+entr 6409 x -74 1303 y -628 378 z 316 564 {'camp': False, 'entr': True, 'sszorak': False, 'ledge': False}
+sszorak 202 x 333 449 y 350 470 z 528 529 {'camp': False, 'entr': False, 'sszorak': True, 'ledge': False}
+ledge no anchor
+camp 36.1 (692.2, 414.4, 451.8) -> (691.7, 378.3, 451.6)
+camp 39.1 (707.5, 417.5, 451.8) -> (708.1, 378.3, 451.6)
+camp 39.2 (692.2, 414.4, 451.8) -> (682.1, 376.5, 452.8)
+camp 39.4 (692.2, 414.4, 451.8) -> (708.1, 378.3, 451.6)
+camp 40.1 (692.2, 414.4, 451.8) -> (683.2, 375.3, 454.0)
+camp 40.4 (692.2, 414.4, 451.8) -> (682.1, 375.3, 453.4)
+camp 2d 36.1 (692.2, 414.4, 451.8) -> (691.7, 378.3, 451.6)
+camp 2d 39.1 (707.5, 417.5, 451.8) -> (708.1, 378.3, 451.6)
+camp 2d 39.2 (692.2, 414.4, 451.8) -> (682.1, 376.5, 452.8)
+camp 2d 39.4 (692.2, 414.4, 451.8) -> (708.1, 378.3, 451.6)
+sszorak 232.5 (448.8, 414.4, 528.8) -> (663.3, 367.9, 452.2)
+sszorak 235.7 (448.8, 414.4, 528.8) -> (667.6, 372.3, 452.1)
+sszorak 236.2 (448.8, 414.4, 528.8) -> (669.3, 375.2, 453.9)
+sszorak 237.3 (448.8, 414.4, 528.8) -> (667.5, 343.9, 469.6)
+sszorak 237.3 (448.8, 414.4, 528.8) -> (666.5, 359.2, 452.0)
+sszorak 237.8 (448.8, 414.4, 528.8) -> (667.7, 342.3, 470.3)
+sszorak 2d 297.0 (406.0, 350.0, 528.8) -> (377.9, 54.3, 524.3)
+sszorak 2d 297.1 (406.0, 350.1, 528.8) -> (377.9, 54.3, 524.3)
+sszorak 2d 297.3 (406.9, 350.2, 528.6) -> (358.9, 56.8, 522.7)
+sszorak 2d 297.3 (406.9, 350.2, 528.6) -> (377.9, 54.3, 524.3)
+
+# bots navpath Halsey 696.4 452.7 451.7 (attempt 2, Halsey at the entrance side)
+navpath map 3004 (102.0,-46.8,553.2) -> (696.4,452.7,451.7)
+  wide: nodes=65535 maxpolys=8192 sp=2,1#79:f1a11@(102.0,-46.8,553.4) ep=3,2#2489:f1a11@(696.4,452.7,451.8) status=ok|partial searched=6150 npolys=141 last=3,2#2468:f1a11 reached=0 searched_box=x-72..1063,y-629..378,z447..564 unloaded_edges=7 unloaded_tile=3,3:3@(1333,267) unloaded_tile=2,3:4@(1333,-267) corners=20 len=944.9 z=451.5..553.4 end=(696.4,378.7,451.5) path: 0:(102.0,-46.8,553.4) 1:(106.7,-42.7,553.4) 2:(117.6,-14.7,540.8) 3:(259.2,-7.5,522.4) 4:(273.3,-7.5,522.4) 5:(341.3,-21.3,516.6) 6:(380.3,-40.3,516.6) 7:(388.0,-40.5,516.6) 8:(429.1,-16.3,516.8) 9:(457.6,-7.5,510.7) 10:(512.0,0.5,485.1) 11:(543.5,7.2,467.8) 12:(559.7,7.2,467.5) 13:(590.7,20.3,468.6) 14:(634.1,43.7,468.8) 15:(
+  prod: nodes=1024 maxpolys=74 sp=2,1#79:f1a11@(102.0,-46.8,553.4) ep=3,2#2489:f1a11@(696.4,452.7,451.8) status=ok|partial|out_of_nodes|buffer_too_small searched=1024 npolys=74 last=3,2#210:f1a11 reached=0 searched_box=x-72..576,y-73..72,z466..562 unloaded_edges=0 corners=15 len=523.9 z=467.5..553.4 end=(565.6,21.1,468.6) path: 0:(102.0,-46.8,553.4) 1:(106.7,-42.7,553.4) 2:(117.6,-14.7,540.8) 3:(259.2,-7.5,522.4) 4:(273.3,-7.5,522.4) 5:(341.3,-21.3,516.6) 6:(380.3,-40.3,516.6) 7:(388.0,-40.5,516.6) 8:(429.1,-16.3,516.8) 9:(457.6,-7.5,510.7) 10:(512.0,0.5,485.1) 11:(543.5,7.2,467.8) 12:(559.7,7.2,467.5) 13:(561.3,8.3,468.6) 14:(565.6,21.1,468.6)
+  any : nodes=65535 maxpolys=8192 sp=2,1#79:f1a11@(102.0,-46.8,553.4) ep=3,2#2489:f1a11@(696.4,452.7,451.8) status=ok|partial searched=6150 npolys=141 last=3,2#2468:f1a11 reached=0 searched_box=x-72..1063,y-629..378,z447..564 unloaded_edges=7 unloaded_tile=3,3:3@(1333,267) unloaded_tile=2,3:4@(1333,-267) corners=20 len=944.9 z=451.5..553.4 end=(696.4,378.7,451.5) path: 0:(102.0,-46.8,553.4) 1:(106.7,-42.7,553.4) 2:(117.6,-14.7,540.8) 3:(259.2,-7.5,522.4) 4:(273.3,-7.5,522.4) 5:(341.3,-21.3,516.6) 6:(380.3,-40.3,516.6) 7:(388.0,-40.5,516.6) 8:(429.1,-16.3,516.8) 9:(457.6,-7.5,510.7) 10:(512.0,0.5,485.1) 11:(543.5,7.2,467.8) 12:(559.7,7.2,467.5) 13:(590.7,20.3,468.6) 14:(634.1,43.7,468.8) 15:(
+  gen : type=36 points=74 polys=74 end=(366.5,-33.6,516.4) last=(366.5,-33.6,516.4) nav=3004 sp=2,1#79:f1a11/0.1 ep=3,2#2489:f1a11/0.1 np=74 last=3,2#210:f1a11 pts=74/74 st=point_cap left=591.2 cleft=39 p1=(105.0,-44.1,553.9) pm=(226.8,-8.4,522.9) pl=(366.5,-33.6,517.1)
+  liquid: status 0x0 (none); ground under 451.68
+
+# bots walkprobe Halsey 696.4 <y> 455 (vmap floor within 60 yd below z 455)
+walkprobe map 3004 (696.40,375.00,455.00): grid=0.00 vmap=451.88 go_floor=-inf height=451.88 height_novmap=0.00 go_floor
+walkprobe map 3004 (696.40,380.00,455.00): grid=0.00 vmap=426.96 go_floor=-inf height=426.96 height_novmap=0.00 go_floor
+walkprobe map 3004 (696.40,390.00,455.00): grid=0.00 vmap=-200000.00 go_floor=-inf height=0.00 height_novmap=0.00 go_flo
+walkprobe map 3004 (696.40,400.00,455.00): grid=0.00 vmap=-200000.00 go_floor=-inf height=0.00 height_novmap=0.00 go_flo
+walkprobe map 3004 (696.40,410.00,455.00): grid=0.00 vmap=-200000.00 go_floor=-inf height=0.00 height_novmap=0.00 go_flo
+walkprobe map 3004 (696.40,415.00,455.00): grid=0.00 vmap=452.19 go_floor=-inf height=452.19 height_novmap=0.00 go_floor
+walkprobe map 3004 (696.40,420.00,455.00): grid=0.00 vmap=452.08 go_floor=-inf height=452.08 height_novmap=0.00 go_floor
+# bots walkprobe Halsey <x> <y> 560 between the entrance area (y 54) and Sszorak's island (y 350)
+walkprobe map 3004 (400.00,60.00,560.00): grid=0.00 vmap=556.68 go_floor=-inf height=556.68 height_novmap=0.00 go_floor_
+walkprobe map 3004 (400.00,90.00,560.00): grid=0.00 vmap=-200000.00 go_floor=-inf height=0.00 height_novmap=0.00 go_floo
+walkprobe map 3004 (400.00,150.00,560.00): grid=0.00 vmap=-200000.00 go_floor=-inf height=0.00 height_novmap=0.00 go_flo
+walkprobe map 3004 (400.00,210.00,560.00): grid=0.00 vmap=-200000.00 go_floor=-inf height=0.00 height_novmap=0.00 go_flo
+walkprobe map 3004 (400.00,330.00,560.00): grid=0.00 vmap=-200000.00 go_floor=-inf height=0.00 height_novmap=0.00 go_flo
+walkprobe map 3004 (400.00,350.00,560.00): grid=0.00 vmap=528.67 go_floor=-inf height=528.67 height_novmap=0.00 go_floor
