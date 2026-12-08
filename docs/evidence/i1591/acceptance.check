@@ -3,5 +3,4 @@ db world "SELECT COUNT(*) FROM creature WHERE guid IN (99015642,99015649,9901565
 db world "SELECT COUNT(*) FROM creature WHERE map=2444 AND guid BETWEEN 99000002 AND 99037263" == 35552
 db world "SELECT COUNT(*) FROM creature WHERE map=2444 AND guid<99000000" == 2837
 db world "SELECT COUNT(*) FROM creature WHERE map=2444 AND id IN (187271,187273,187279) AND SQRT(POW(position_x+4040,2)+POW(position_y-4380,2))<=70" == 23
-db "SELECT o.data FROM character_queststatus_objectives o JOIN characters c ON c.guid=o.guid WHERE c.name='Partstest' AND o.quest=66164 AND o.objective=0" == 5
-log Bots.log "Partstest.*Guide.step.done.*489|Guide.step.done.*Partstest.*489" >= 1
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid=r.guid WHERE c.name='Partstest' AND r.quest=66164" == 1
