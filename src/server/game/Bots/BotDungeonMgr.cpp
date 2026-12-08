@@ -517,9 +517,6 @@ namespace
     /// ever. Progress, not elapsed time, is the signal, so a long but honest walk
     /// (Gnomeregan's own entrance-to-first-boss leg is 400+ yd) is not cut short.
     constexpr int32 BOT_DUNGEON_GUIDE_WALK_TIMEOUT_SECONDS = 60;
-    /// How long a guided walk to a kill step's point may make no progress before the step's named creature is
-    /// pulled from where the party stands (a boss standing where the walk cannot get any closer).
-    constexpr uint32 BOT_DUNGEON_GUIDE_STALLED_PULL_MS = 10000;
 
     /// How far from the run's own entrance a guide step's point
     /// may lie before the run calls it *not in this instance* and skips it
@@ -4307,23 +4304,6 @@ bool BotDungeonMgr::UpdatePuller(Player* bot, Run& run, uint32 now, bool movemen
                 }
             }
 
-            // A walk to a kill step's point that has stopped closing on it pulls the step's named creature from where
-            // the party stands: the guide target search finds it around the point, within the pull range, and pulls it
-            // only when the puller can reach it.
-            if (!gateActive && step->Action == BotGuideAction::Kill && run.GuideProgressMs
-                && getMSTimeDiff(run.GuideProgressMs, now) >= BOT_DUNGEON_GUIDE_STALLED_PULL_MS && GuideStepAhead(bot, run, walkStep))
-            {
-                target = PickGuideTarget(bot, run, walkStep, density, pack);
-                if (target)
-                {
-                    HoldAnchor(bot, movementOverridden);
-                    picker = "guide_stalled";
-                    break;
-                }
-                if (IsCrossing(bot))
-                    return false;
-            }
-
             // On a shelter in the calm the tank starts the walk only when the next shelter along the path is reached
             // before the hazard; until then it holds where it stands.
             if (ShelterLeaveHolds(bot, run, now, nullptr))
@@ -4444,7 +4424,7 @@ bool BotDungeonMgr::UpdatePuller(Player* bot, Run& run, uint32 now, bool movemen
     run.PackLastTickMs = now;
     run.PackEngaged = false;
     run.PackWalkClear = std::string_view(picker) == "walk_clear";
-    if (std::string_view(picker) == "guide" || std::string_view(picker) == "guide_stalled")
+    if (std::string_view(picker) == "guide")
         run.PackLinked = run.PackLinkedPuller = uint32(run.Pack.size());
 
     // The gather state at the moment the pull opens, and the committed pack by spawn id.
