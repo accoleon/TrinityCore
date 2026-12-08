@@ -15,6 +15,7 @@
  * with this program. If not, see <http://www.gnu.org/licenses/>.
  */
 
+#include "GameObject.h"
 #include "GameTime.h"
 #include "Group.h"
 #include "InstanceScript.h"
@@ -155,6 +156,9 @@ public:
 
             if (id == DATA_LOST_EXPLORERS)
             {
+                UpdateTombBridges();
+                // After a wipe the explorers killed in the attempt return a minute later.
+                _explorersRespawnTimer = state == FAIL ? 60000 : 0;
                 if (state == IN_PROGRESS)
                     PlaceExplorersAdds();
                 else
@@ -319,6 +323,56 @@ public:
             ApplyGate(creature, true);
         }
 
+        void OnGameObjectCreate(GameObject* go) override
+        {
+            InstanceScript::OnGameObjectCreate(go);
+            if (go->GetEntry() != GO_TOMB_BRIDGE && go->GetEntry() != GO_TOMB_BRIDGE_NORTH)
+                return;
+            _tombBridges.push_back(go->GetGUID());
+            UpdateTombBridge(go);
+        }
+
+        void OnGameObjectRemove(GameObject* go) override
+        {
+            InstanceScript::OnGameObjectRemove(go);
+            std::erase(_tombBridges, go->GetGUID());
+        }
+
+        // A bridge is extended and walkable in GO_STATE_READY (its collision is on) and withdrawn in GO_STATE_ACTIVE.
+        void UpdateTombBridge(GameObject* go)
+        {
+            EncounterState const state = GetBossState(DATA_LOST_EXPLORERS);
+            bool const extended = go->GetEntry() == GO_TOMB_BRIDGE_NORTH ? state == DONE : state != IN_PROGRESS;
+            GOState const goState = extended ? GO_STATE_READY : GO_STATE_ACTIVE;
+            if (go->GetGoState() == goState)
+                return;
+            go->SetGoState(goState);
+            TC_LOG_INFO("scripts.venomous_abyss", "The Venomous Abyss: {} ({}) at ({:.1f}, {:.1f}) {} (The Lost Explorers {})",
+                go->GetName(), go->GetEntry(), go->GetPositionX(), go->GetPositionY(), extended ? "extends" : "withdraws",
+                GetBossStateName(state));
+        }
+
+        void RespawnDeadExplorers()
+        {
+            if (GetBossState(DATA_LOST_EXPLORERS) == DONE || GetBossState(DATA_LOST_EXPLORERS) == IN_PROGRESS)
+                return;
+            for (uint32 slot : { DATA_CREATURE_NAMA, DATA_CREATURE_IKU, DATA_CREATURE_GEBBO })
+            {
+                Creature* explorer = GetCreature(slot);
+                if (!explorer || explorer->IsAlive())
+                    continue;
+                explorer->Respawn(true);
+                TC_LOG_INFO("scripts.venomous_abyss", "The Venomous Abyss: {} ({}) respawns after the wipe", explorer->GetName(), explorer->GetEntry());
+            }
+        }
+
+        void UpdateTombBridges()
+        {
+            for (ObjectGuid const& guid : _tombBridges)
+                if (GameObject* go = instance->GetGameObject(guid))
+                    UpdateTombBridge(go);
+        }
+
         void AfterDataLoad() override
         {
             TC_LOG_INFO("scripts.venomous_abyss", "The Venomous Abyss: saved lock loaded, bosses {}",
@@ -383,6 +437,17 @@ public:
 
         void Update(uint32 diff) override
         {
+            if (_explorersRespawnTimer)
+            {
+                if (_explorersRespawnTimer > diff)
+                    _explorersRespawnTimer -= diff;
+                else
+                {
+                    _explorersRespawnTimer = 0;
+                    RespawnDeadExplorers();
+                }
+            }
+
             if (!_secondLineTimer)
                 return;
             if (_secondLineTimer > diff)
@@ -454,6 +519,8 @@ public:
     private:
         std::array<uint32, EncounterCount> _encounterStart = { };
         std::vector<ObjectGuid> _explorersAdds;
+        std::vector<ObjectGuid> _tombBridges;
+        uint32 _explorersRespawnTimer = 0;
         bool _greeted = false;
         uint32 _secondLineTimer = 0;
         VenomousAbyssRaidFinderWing const* _wing = nullptr;
