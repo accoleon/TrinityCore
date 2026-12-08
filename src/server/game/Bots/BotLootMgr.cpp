@@ -149,21 +149,27 @@ bool BotLootMgr::HoldsNeededQuestItem(Player* bot, Creature* creature, uint32 wa
     return false;
 }
 
-bool BotLootMgr::LootGameObject(Player* bot, GameObject* go)
+bool BotLootMgr::LootGameObject(Player* bot, GameObject* go, std::string* why)
 {
-    if (!bot || !go || !bot->IsInWorld() || !bot->IsAlive())
+    auto refuse = [why](std::string reason)
+    {
+        if (why)
+            *why = std::move(reason);
         return false;
+    };
+    if (!bot || !go || !bot->IsInWorld() || !bot->IsAlive())
+        return refuse("not_in_world");
 
     if (!sConfigMgr->GetBoolDefault("Bot.Loot.Enabled", true))
-        return false;
+        return refuse("loot_disabled");
 
     // The gate a client's CMSG_GAMEOBJ_USE goes through: same map, same phase
     // and inside the gameobject's own interaction distance.
     if (!bot->GetGameObjectIfCanInteractWith(go->GetGUID()))
-        return false;
+        return refuse(Trinity::StringFormat("out_of_interact_range {:.1f} yd", bot->GetDistance(go)));
 
     if (!ChestOpenableBy(bot, go))
-        return false;
+        return refuse(Trinity::StringFormat("not_openable loot_state {}", uint32(go->getLootState())));
 
     // The client's click. For a chest / fishing hole / gathering node this is
     // what generates the loot (`chest.chestLoot`, `chest.chestPersonalLoot`,
@@ -175,10 +181,19 @@ bool BotLootMgr::LootGameObject(Player* bot, GameObject* go)
     BotReportGameObjectUse(bot, go);
 
     Loot* loot = go->GetLootForPlayer(bot);
-    if (!loot || loot->isLooted())
-        return false;
+    if (!loot)
+        return refuse("no_loot");
+    if (loot->isLooted())
+        return refuse(Trinity::StringFormat("loot_looted items {}", uint32(loot->items.size())));
 
     bool const lootedAnything = StoreLootView(bot, *loot);
+    if (!lootedAnything && why)
+    {
+        *why = Trinity::StringFormat("stored_nothing items {}:", uint32(loot->items.size()));
+        for (LootItem const& item : loot->items)
+            *why += Trinity::StringFormat(" {}x{}{}{}", item.itemid, item.count, item.is_looted ? " looted" : "",
+                item.HasAllowedLooter(bot->GetGUID()) ? "" : " not_allowed");
+    }
 
     bot->GetSession()->DoLootRelease(loot);
 

@@ -1862,6 +1862,7 @@ class TC_GAME_API Player final : public Unit, public GridObject<Player>
             std::vector<QuestObjective const*>* updatedObjectives = nullptr, std::function<bool(QuestObjective const*)> const* objectiveFilter = nullptr);
         bool HasQuestForItem(uint32 itemId) const;
         QuestObjective const* GetQuestObjectiveForItem(uint32 itemId, bool onlyIncomplete) const;
+        uint32 GetQuestBoundItemCount(uint32 itemId) const;
         bool HasQuestForGO(int32 goId) const;
         bool HasQuestForCurrency(uint32 currencyId) const;
         void UpdateVisibleObjectInteractions(bool allUnits, bool onlySpellClicks, bool gameObjectQuestGiverStatus, bool questObjectiveGameObjects);

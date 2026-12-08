@@ -3320,6 +3320,10 @@ bool ConditionMgr::IsPlayerMeetingCondition(Player const* player, PlayerConditio
             if (foundItemCount)
                 return true;
 
+            // A quest-bound item is held by its quest objective, not in the bags.
+            if ((itemFlags & 2) == 0 && foundCount + player->GetQuestBoundItemCount(itemId) >= itemCount)
+                return true;
+
             if (itemCount == 1 && sDB2Manager.IsToyItem(itemId) && player->GetSession()->GetCollectionMgr()->HasToy(itemId))
                 return true;
 

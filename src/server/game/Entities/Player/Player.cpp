@@ -17644,6 +17644,22 @@ bool Player::HasQuestForItem(uint32 itemid) const
     return false;
 }
 
+// A quest-bound item is never stored in the bags: the objective's counter is the item the player holds.
+uint32 Player::GetQuestBoundItemCount(uint32 itemId) const
+{
+    uint32 count = 0;
+    for (QuestObjectiveStatusMap::value_type const& objectiveItr : Trinity::Containers::MapEqualRange(m_questObjectiveStatus, { QUEST_OBJECTIVE_ITEM, int32(itemId) }))
+    {
+        QuestObjective const* objective = sObjectMgr->GetQuestObjective(objectiveItr.second.ObjectiveId);
+        if (!objective || !(objective->Flags2 & QUEST_OBJECTIVE_FLAG_2_QUEST_BOUND_ITEM))
+            continue;
+
+        if (int32 data = GetQuestSlotObjectiveData(objectiveItr.second.QuestStatusItr->second.Slot, *objective); data > 0)
+            count += uint32(data);
+    }
+    return count;
+}
+
 QuestObjective const* Player::GetQuestObjectiveForItem(uint32 itemId, bool onlyIncomplete) const
 {
     auto findObjectiveForItem = [this, onlyIncomplete](uint32 itemId) -> QuestObjective const*
