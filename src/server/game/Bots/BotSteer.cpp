@@ -1113,6 +1113,8 @@ namespace
     constexpr float FLOOR_EXIT_CLOSED_YD = 80.0f;    // the closed-island search's reach (FloorExitMesh)
     constexpr int FLOOR_EXIT_CLOSED_POLYS = 256;
     constexpr float FLOOR_EXIT_LAND_PAST_YD = 0.5f;  // the landing is taken this far past the ledge (clear of its edge)
+    // A closed island's drop lands where the navmesh reaches the target itself: its way ends this near it (3D).
+    constexpr float FLOOR_EXIT_LAND_REACH_YD = 7.0f;
     constexpr float FLOOR_EXIT_NO_POLY_YD = 1000.0f; // the polygon distance of a point with none in the search box
     constexpr uint32 FLOOR_EXIT_RETRY_MS = 10000;    // a refused plan is not searched again sooner at the same spot
     constexpr float FLOOR_EXIT_RETRY_YD = 2.0f;
@@ -1387,15 +1389,26 @@ namespace
             if (closedIsland)
             {
                 // The landing lies on navmesh that reaches the target: not a lower part of the same island, nor another one.
+                // The way's end lies at the target too (FLOOR_EXIT_LAND_REACH_YD): a target whose nearest allowed polygon is
+                // another floor (the one under a pool its boss stands in) is "reached" on that floor, and a drop there
+                // brings the bot no nearer the target than it stands.
                 PathGenerator landPath(bot);
                 landPath.CalculatePath(lx, ly, lz, x, y, z, false);
                 if (landPath.GetPathType() != PATHFIND_NORMAL)
                 {
+                    Movement::PointsArray landWay;
                     PathGenerator::LongPathResult const lr = landPath.SearchLongPath(G3D::Vector3(lx, ly, lz), G3D::Vector3(x, y, z),
-                        WIDE_WAY_LONG_NODES, WIDE_WAY_LONG_POLYS);
+                        WIDE_WAY_LONG_NODES, WIDE_WAY_LONG_POLYS, nullptr, 0, &landWay);
                     if (!lr.Reached)
                     {
                         tries += Trinity::StringFormat("[land_unreached:{}:{:.1f}]", lr.Searched, drop);
+                        continue;
+                    }
+                    float const landGap = landWay.empty() ? FLOOR_EXIT_NO_POLY_YD
+                        : (landWay.back() - G3D::Vector3(x, y, z)).length();
+                    if (landGap > FLOOR_EXIT_LAND_REACH_YD)
+                    {
+                        tries += Trinity::StringFormat("[land_no_gain:{:.1f}:{:.1f}]", landGap, drop);
                         continue;
                     }
                 }
