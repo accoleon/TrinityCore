@@ -686,6 +686,8 @@ public:
     /// point, its centre on the floor nearest its height; false when none covers it. `spawnOut` receives the spawn.
     bool PreferCreditAreaTrigger(Player* bot, BotGuideStep const& step, float& x, float& y, float& z,
         AreaTriggerSpawn const** spawnOut = nullptr) const;
+    /// The spawn PreferCreditAreaTrigger stands the step in, without the floor probe; nullptr when none.
+    AreaTriggerSpawn const* FindCreditAreaTrigger(Player* bot, BotGuideStep const& step) const;
     /// A step naming creatures (talk, accept, turnin, kill) whose point has several floors: the floor nearest the
     /// height of the step's creature spawned near the point, else of a creature spawned at the point; the spawn's own
     /// position when it is the step's creature within interact reach of the point. False when no such spawn names a floor.

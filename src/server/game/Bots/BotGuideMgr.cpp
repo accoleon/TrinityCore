@@ -2867,6 +2867,20 @@ namespace
 bool BotGuideMgr::PreferCreditAreaTrigger(Player* bot, BotGuideStep const& step, float& x, float& y, float& z,
     AreaTriggerSpawn const** spawnOut) const
 {
+    AreaTriggerSpawn const* best = FindCreditAreaTrigger(bot, step);
+    if (!best)
+        return false;
+    x = best->spawnPoint.GetPositionX();
+    y = best->spawnPoint.GetPositionY();
+    float floor = 0.0f;
+    z = NearestFloorAt(bot, x, y, best->spawnPoint.GetPositionZ(), floor) ? floor : best->spawnPoint.GetPositionZ();
+    if (spawnOut)
+        *spawnOut = best;
+    return true;
+}
+
+AreaTriggerSpawn const* BotGuideMgr::FindCreditAreaTrigger(Player* bot, BotGuideStep const& step) const
+{
     constexpr float CREDIT_TRIGGER_SLACK_YD = 10.0f;
     switch (step.Action)
     {
@@ -2877,23 +2891,23 @@ bool BotGuideMgr::PreferCreditAreaTrigger(Player* bot, BotGuideStep const& step,
         case BotGuideAction::Kill:
             break;
         default:
-            return false;
+            return nullptr;
     }
     if (!step.QuestId || bot->GetQuestStatus(step.QuestId) != QUEST_STATUS_INCOMPLETE)
-        return false;
+        return nullptr;
     Quest const* quest = sObjectMgr->GetQuestTemplate(step.QuestId);
     uint16 const slot = bot->FindQuestSlot(step.QuestId);
     if (!quest || slot >= MAX_QUEST_LOG_SIZE)
-        return false;
+        return nullptr;
     auto const& creditIndex = GetCreditAreaTriggerSpawns();
     auto const& enterIndex = GetEnterAreaTriggerSpawns();
     if (creditIndex.empty() && enterIndex.empty())
-        return false;
+        return nullptr;
 
     QuestObjective const* own = step.ObjectiveIndex >= 1 ? GetGuideQuestObjective(quest, step.ObjectiveIndex) : nullptr;
     bool const ownBlocked = own && !bot->IsQuestObjectiveCompletable(slot, quest, *own);
     if (step.Action == BotGuideAction::Kill && !ownBlocked)
-        return false;
+        return nullptr;
     AreaTriggerSpawn const* best = nullptr;
     float bestYd = std::numeric_limits<float>::max();
     for (QuestObjective const& objective : quest->GetObjectives())
@@ -2937,15 +2951,7 @@ bool BotGuideMgr::PreferCreditAreaTrigger(Player* bot, BotGuideStep const& step,
             }
         }
     }
-    if (!best)
-        return false;
-    x = best->spawnPoint.GetPositionX();
-    y = best->spawnPoint.GetPositionY();
-    float floor = 0.0f;
-    z = NearestFloorAt(bot, x, y, best->spawnPoint.GetPositionZ(), floor) ? floor : best->spawnPoint.GetPositionZ();
-    if (spawnOut)
-        *spawnOut = best;
-    return true;
+    return best;
 }
 
 /// A step naming creatures (talk, accept, turnin, kill) stands on the floor its creature stands on. Of the spawns in the
