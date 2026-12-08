@@ -1,0 +1,60 @@
+== pull 3 The Coiled Altar (3429) kill 366.5 s
+   raid damage taken per second 46,546 vs median 646,757: 0.07x FAIL
+   deaths 0 vs p75 2: PASS
+      spell  ability                         bots/s  median/s  ratio  verdict
+    1288635  Dreadful Presence                    0   189,898   0.00  FAIL
+    1287722  Spirit Erasure                       0   128,093   0.00  FAIL
+    1282408  Coalesced Venom                      0   105,066   0.00  FAIL
+    1299838  Venom Rupture                        0    30,060   0.00  FAIL
+    1282512  Fangs of the Coiled Altar       15,790    24,049   0.66  PASS
+   pull verdict: FAIL
+== pull 4 Ula'tek (3492) kill 436.5 s
+   raid damage taken per second 148,378 vs median 788,005: 0.19x FAIL
+   deaths 1 vs p75 7: PASS
+      spell  ability                         bots/s  median/s  ratio  verdict
+    1286835  Necrotic Vapors                      0   440,470   0.00  FAIL
+    1287265  Spectral Coils                       0    75,578   0.00  FAIL
+    1292403  Caustic Waves                        0    40,167   0.00  FAIL
+    1307367  Rage of the Shackled            37,990    39,053   0.97  PASS
+          1  Melee                              813    36,168   0.02  FAIL
+   pull verdict: FAIL
+== pull 5 The Coiled Altar (3429) kill 365.7 s
+   raid damage taken per second 50,542 vs median 646,757: 0.08x FAIL
+   deaths 0 vs p75 2: PASS
+      spell  ability                         bots/s  median/s  ratio  verdict
+    1288635  Dreadful Presence                    0   189,898   0.00  FAIL
+    1287722  Spirit Erasure                       0   128,093   0.00  FAIL
+    1282408  Coalesced Venom                      0   105,066   0.00  FAIL
+    1299838  Venom Rupture                        0    30,060   0.00  FAIL
+    1282512  Fangs of the Coiled Altar       19,634    24,049   0.82  PASS
+   pull verdict: FAIL
+== pull 6 Ula'tek (3492) kill 447.1 s
+   raid damage taken per second 126,982 vs median 788,005: 0.16x FAIL
+   deaths 0 vs p75 7: PASS
+      spell  ability                         bots/s  median/s  ratio  verdict
+    1286835  Necrotic Vapors                      0   440,470   0.00  FAIL
+    1287265  Spectral Coils                       0    75,578   0.00  FAIL
+    1292403  Caustic Waves                        0    40,167   0.00  FAIL
+    1307367  Rage of the Shackled            37,978    39,053   0.97  PASS
+          1  Melee                              717    36,168   0.02  FAIL
+   pull verdict: FAIL
+== pull 7 The Coiled Altar (3429) kill 369.8 s
+   raid damage taken per second 38,244 vs median 646,757: 0.06x FAIL
+   deaths 0 vs p75 2: PASS
+      spell  ability                         bots/s  median/s  ratio  verdict
+    1288635  Dreadful Presence                    0   189,898   0.00  FAIL
+    1287722  Spirit Erasure                       0   128,093   0.00  FAIL
+    1282408  Coalesced Venom                      0   105,066   0.00  FAIL
+    1299838  Venom Rupture                        0    30,060   0.00  FAIL
+    1282512  Fangs of the Coiled Altar       13,594    24,049   0.57  PASS
+   pull verdict: FAIL
+== pull 8 Ula'tek (3492) kill 437.6 s
+   raid damage taken per second 140,358 vs median 788,005: 0.18x FAIL
+   deaths 0 vs p75 7: PASS
+      spell  ability                         bots/s  median/s  ratio  verdict
+    1286835  Necrotic Vapors                      0   440,470   0.00  FAIL
+    1287265  Spectral Coils                       0    75,578   0.00  FAIL
+    1292403  Caustic Waves                        0    40,167   0.00  FAIL
+    1307367  Rage of the Shackled            38,993    39,053   1.00  PASS
+          1  Melee                              858    36,168   0.02  FAIL
+   pull verdict: FAIL

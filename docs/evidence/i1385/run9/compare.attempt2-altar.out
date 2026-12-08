@@ -1,0 +1,10 @@
+== pull 3 The Coiled Altar (3429) kill 417.2 s
+   raid damage taken per second 550,404 vs median 646,757: 0.85x PASS
+   deaths 4 vs p75 2: FAIL
+      spell  ability                         bots/s  median/s  ratio  verdict
+    1288635  Dreadful Presence              236,919   189,898   1.25  PASS
+    1287722  Spirit Erasure                  74,408   128,093   0.58  PASS
+    1282408  Coalesced Venom                172,425   105,066   1.64  PASS
+    1299838  Venom Rupture                   13,298    30,060   0.44  PASS
+    1282512  Fangs of the Coiled Altar       14,144    24,049   0.59  PASS
+   pull verdict: FAIL
