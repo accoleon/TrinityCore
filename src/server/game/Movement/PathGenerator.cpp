@@ -35,11 +35,28 @@
 #include "WorldSession.h"
 #include "Metric.h"
 #include "PhasingHandler.h"
+#include "SpellAuraEffects.h"
+#include "SpellAuras.h"
 #include "StringFormat.h"
 #include <algorithm>
 #include <cmath>
 #include <limits>
 #include <vector>
+
+namespace
+{
+    // Fire immunity that outlasts a walk over magma: an aura with no end or at least a minute left, so a short
+    // defensive immunity never plans a path that ends inside a lava pool.
+    bool HasLastingFireImmunity(Unit const* unit)
+    {
+        for (AuraType type : { SPELL_AURA_SCHOOL_IMMUNITY, SPELL_AURA_DAMAGE_IMMUNITY })
+            for (AuraEffect const* effect : unit->GetAuraEffectsByType(type))
+                if (effect->GetMiscValue() & SPELL_SCHOOL_MASK_FIRE)
+                    if (Aura const* aura = effect->GetBase(); aura->GetDuration() < 0 || aura->GetDuration() >= 60000)
+                        return true;
+        return false;
+    }
+}
 
 ////////////////// PathGenerator //////////////////
 // The cost multiple a bot's search pays for a NAV_BOT_LIQUID_HAZARD poly when it may cross one.
@@ -1302,7 +1319,7 @@ void PathGenerator::CreateFilter()
         // A bot has no player to steer it round a lava pool, so its paths never cross magma or slime unless it is
         // immune to fire (UpdateFilter re-adds the start tile's terrain when the bot is already standing in it, so it can path out).
         if (Player const* player = _source->ToPlayer())
-            if (player->GetSession() && player->GetSession()->IsBotSession() && !player->IsImmunedToDamage(SPELL_SCHOOL_MASK_FIRE))
+            if (player->GetSession() && player->GetSession()->IsBotSession() && !HasLastingFireImmunity(player))
             {
                 includeFlags &= ~uint16(NAV_MAGMA_SLIME);
                 // Nor the ground polys that stand in shallow magma/slime (flagged at tile load); UpdateFilter
@@ -1339,7 +1356,7 @@ void PathGenerator::UpdateFilter()
         // A bot standing in magma/slime (a corpse run, a knock-back) can path out of it: the start tile's
         // terrain is allowed even when the unit is not counted as in water (a lava surface is no swim).
         if (Player const* player = _source->ToPlayer())
-            if (player->GetSession() && player->GetSession()->IsBotSession() && !player->IsImmunedToDamage(SPELL_SCHOOL_MASK_FIRE))
+            if (player->GetSession() && player->GetSession()->IsBotSession() && !HasLastingFireImmunity(player))
             {
                 // NAV_MAGMA_SLIME is set again from the start alone (BuildPolyPath's end-in-liquid fallback may have added it).
                 _filter.setIncludeFlags((_filter.getIncludeFlags() & ~uint16(NAV_MAGMA_SLIME)) | _source->GetMap()->GetForceEnabledNavMeshFilterFlags()
