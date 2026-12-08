@@ -1,11 +1,10 @@
 --
 -- Player bots (local): validated instance/dungeon traversal links (`bot_nav_link`).
 --
--- Roadmap item 224's authoring half: emitted by dev-tools/nav-links, which
+-- Emitted by dev-tools/nav-links, which
 -- validated every pair below offline against the shipped navmeshes before it
 -- wrote anything. The file exists only because the whole set validated.
 --
---   candidates  docs/evidence/i1385/run7/nav-link-candidates.json
 --   navmeshes   /home/accoleon/wowmidnight/data/mmaps
 --   rule        cap 74 polygons (the core's MAX_PATH_LENGTH), mouth tolerance
 --               7y (the core's own FARFROMPOLY bound); one poly cap is
@@ -23,10 +22,10 @@
 -- 4 link row(s):
 --
 --   map   rollup           verdict         polys   length  link
---   3004  NEEDED_OVER_CAP INCOMPLETE       2698    0.0y  The Venomous Abyss east tomb bridge: hall braziers to The Lost Explorers' platform over gameobject 99138501 (withdrawn while the explorers are fought); the WMO hole x 685.6..711.6, y 379.3..412.9 splits it (item 1385)
---   3004  NEEDED          NOPATH             49    0.0y  The Venomous Abyss west tomb bridge: The Lost Explorers' platform to the venom hall toward Sszorak over gameobject 99138503 (extended once the explorers are done); the WMO hole y 527.6..561.8 splits the navmesh (item 1385)
---   3004  NEEDED_OVER_CAP INCOMPLETE        787    0.0y  The Venomous Abyss Sszorak southwest causeway: the hall to Sszorak's arena over gameobject 99138502; the navmesh has no gameobjects, so the diagonal WMO hole between x-y -152 and -108 splits it (item 1385)
---   3004  NEEDED          NOPATH             49    0.0y  The Venomous Abyss north tomb bridge: The Lost Explorers' platform to Mor'zahi's Tomb over gameobject 99138501 (withdrawn while the explorers are fought); the WMO hole x 756.3..789.8 splits the navmesh (item 1385)
+--   3004  NEEDED_OVER_CAP INCOMPLETE       2698    0.0y  The Venomous Abyss east tomb bridge: hall braziers to The Lost Explorers' platform over gameobject 99138501 (withdrawn while the explorers are fought); the WMO hole x 685.6..711.6, y 379.3..412.9 splits it
+--   3004  NEEDED          NOPATH             49    0.0y  The Venomous Abyss west tomb bridge: The Lost Explorers' platform to the venom hall toward Sszorak over gameobject 99138503 (extended once the explorers are done); the WMO hole y 527.6..561.8 splits the navmesh
+--   3004  NEEDED_OVER_CAP INCOMPLETE        787    0.0y  The Venomous Abyss Sszorak southwest causeway: the hall to Sszorak's arena over gameobject 99138502; the navmesh has no gameobjects, so the diagonal WMO hole between x-y -152 and -108 splits it
+--   3004  NEEDED          NOPATH             49    0.0y  The Venomous Abyss north tomb bridge: The Lost Explorers' platform to Mor'zahi's Tomb over gameobject 99138501 (withdrawn while the explorers are fought); the WMO hole x 756.3..789.8 splits the navmesh
 --
 
 INSERT INTO `bot_nav_link`
