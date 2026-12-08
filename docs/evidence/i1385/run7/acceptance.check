@@ -1,0 +1,9 @@
+# item 1385 run 7 acceptance (wing 3 The Serpent Warren: The Lost Explorers then Sszorak, the raid finder completion): observe i1385e check --since-boot on the attempt's boot.
+# The no-floor_exit-drop half: Travel.steer.floor_exit is a bots-events.sqlite row only (BotSteer.cpp emits no log line), so it is run7/telemetry.sql's floor_exit_drop == 0 over the attempt window.
+log Server.log "LFG group .* made for dungeon 3318 \(The Serpent Warren\): 25 members, raid yes, raid difficulty 17" >= 1
+log Server.log "The Venomous Abyss: instance [0-9]+ difficulty 17 created for LFGDungeons 3318: gate mode raid finder wing The Serpent Warren" >= 1
+log Server.log "The Venomous Abyss: encounter 2 \(DungeonEncounter 3497\) IN_PROGRESS -> DONE" == 1
+log Server.log "The Venomous Abyss: encounter 4 \(DungeonEncounter 3420\) IN_PROGRESS -> DONE" == 1
+log Server.log "The Venomous Abyss: encounter [013567] \(DungeonEncounter [0-9]+\) NOT_STARTED -> IN_PROGRESS" == 0
+log Server.log "pull refused, encounter [0-9] is gated" == 0
+log Server.log "Group: Party-[^,]*, Player: Player-[^ ]* done dungeon 3318" >= 1
