@@ -3771,7 +3771,9 @@ bool BotQuestMgr::CreditGameObjectObjective(Player* bot, State& state, uint32 qu
 
     state.GameObjectTarget = go->GetGUID();
 
-    if (bot->GetDistance(go) > BOT_GAMEOBJECT_RANGE)
+    // In reach by the core's own rule for a click too (the object's display box expanded by its interaction distance):
+    // an object floating above the bot (a beacon over a lava pool) is used from under it.
+    if (bot->GetDistance(go) > BOT_GAMEOBJECT_RANGE && !go->IsWithinDistInMap(bot))
     {
         DiagStep(bot, state, "walking to gameobject '" + go->GetName() + "' (entry "
             + std::to_string(goEntry) + ") for quest " + std::to_string(questId),

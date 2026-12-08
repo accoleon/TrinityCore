@@ -633,6 +633,11 @@ uint32 Player::EnvironmentalDamage(EnviromentalDamage type, uint32 damage)
     if (IsImmuneToEnvironmentalDamage())
         return 0;
 
+    // Lava, fire and slime hurt with a school: a player immune to it takes none.
+    if ((type == DAMAGE_LAVA || type == DAMAGE_FIRE || type == DAMAGE_SLIME)
+        && IsImmunedToDamage(type == DAMAGE_SLIME ? SPELL_SCHOOL_MASK_NATURE : SPELL_SCHOOL_MASK_FIRE))
+        return 0;
+
     // EnviromentalDamage is the only source of the drowning/fatigue/lava/fire/fall damage a bot takes
     // with no attacker: a `Combat.death.environmental` row per tick, and the stamp a death's cause reads.
     if (GetSession() && GetSession()->IsBotSession())
