@@ -837,7 +837,7 @@ struct npc_azure_span_storm_eaters_fury_disc : public ScriptedAI
 
         TC_LOG_INFO("scripts.azure_span", "Storm-Eater's Fury: {} boarded the Arcane Disc", rider->GetGUID().ToString());
         _riderGuid = rider->GetGUID();
-        SetBar(rider, StormEatersFuryEvent::BarLeaveOnly);
+        SetBar(rider, StormEatersFuryEvent::BarRepel);
         rider->CastSpell(rider, SPELL_RASZAGETH_CONVO, CastSpellExtraArgs(TRIGGERED_FULL_MASK));
         StormEatersFuryEvent::Say(me, NPC_RASZAGETH, SAY_RASZAGETH_BOARDING, rider);
         StormEatersFuryEvent::Say(me, NPC_ARCHMAGE_KHADGAR, SAY_KHADGAR_NOT_ALONE, rider);
