@@ -1,0 +1,43 @@
+$ observe slice-i1605 console "bots knows Fishtest 131474"   (20 s after the trainer step 773, before the first fishing cast)
+Bot 'Fishtest' (class 2, level 64) HasSpell(131474) = 1
+
+$ observe slice-i1605 check docs/evidence/i1605/fishing.check   (after saveall; the bot had turned 71013 in)
+PASS  6  db  1 == 1  SELECT COUNT(*) FROM character_spell s JOIN characters c ON 
+PASS  7  db  2 == 2  SELECT COUNT(*) FROM character_skills s JOIN characters c ON
+PASS  8  db  1 == 1  SELECT (SELECT COALESCE(MAX(o.data),0) FROM character_quests
+PASS  9  db  1 == 1  SELECT COUNT(*) FROM updates WHERE name='2026_12_08_12_world
+PASS  10  db  1 == 1  SELECT COUNT(*) FROM fishing_loot_template WHERE Entry=13646
+check: 5 passed, 0 failed
+
+$ sqlite3 -readonly logs/worldserver/bots-events.sqlite  (Fishtest guid 0x60, steps 773-776, loot)
+2026-12-08 18:22:19|Guide.step.done|{"guide":"Leveling Guides\\Dragonflight (10-70)\\Full Zones (Story + Side Quests)\\The Azure Span (Full Zone)","step":775,"zygor_step":422,"ms":806}
+2026-12-08 18:22:19|Guide.interact.gossip|{"step":773,"entry":196840,"guid":"Creature-0-1-2444-0-196840-0000000247","quest":71013,"result":"credited","kind":"trainer","menu":7361,"trainer":900011,"objective":431801,"total_from":0,"total_to":1}
+2026-12-08 18:22:19|Guide.quest.objective|{"step":773,"quest":71013,"objective":431801,"objective_type":14,"object":139677,"from":0,"to":1,"required":1}
+2026-12-08 18:22:19|Guide.step.done|{"guide":"Leveling Guides\\Dragonflight (10-70)\\Full Zones (Story + Side Quests)\\The Azure Span (Full Zone)","step":773,"zygor_step":420,"ms":501}
+2026-12-08 18:22:24|Guide.quest.given_up|{"step":774,"quest":28762,"reason":"no step of the current route names it, so the slot is dead weight (the log held 2 of 35 slots); swept on the bot's own clock (0 credited objective(s), 1 such quests: Bot.Questing.AbandonUnwantedQuests)","then":"abandoned"}
+2026-12-08 18:23:52|Guide.interact.cast|{"step":774,"entry":131474,"guid":"0000000000000000","quest":71013,"result":"cast","spell":131474,"step_spell":131474,"cast":1,"cast_result":0,"count":0}
+2026-12-08 18:24:02|Guide.interact.use|{"step":774,"entry":35591,"guid":"GameObject-0-1-2444-0-35591-0000000038","gameobject":35591,"quest":0,"result":"report_use"}
+2026-12-08 18:24:02|Items.loot.looted|{"from":"fishing","entry":35591,"guid":56,"name":"Fishing Bobber","quest":71013,"item":200220,"via":"loot_view"}
+2026-12-08 18:24:02|Guide.interact.use|{"step":774,"entry":35591,"guid":"GameObject-0-1-2444-0-35591-0000000038","quest":71013,"result":"looted","gameobject":35591,"why":"","cast":1}
+2026-12-08 18:24:02|Guide.quest.objective|{"step":774,"quest":71013,"objective":431313,"objective_type":1,"object":200220,"from":0,"to":1,"required":3}
+2026-12-08 18:24:02|Guide.interact.cast|{"step":774,"entry":131474,"guid":"0000000000000000","quest":71013,"result":"cast","spell":131474,"step_spell":131474,"cast":2,"cast_result":0,"count":1}
+2026-12-08 18:24:20|Guide.interact.use|{"step":774,"entry":35591,"guid":"GameObject-0-1-2444-0-35591-0000000039","gameobject":35591,"quest":0,"result":"report_use"}
+2026-12-08 18:24:20|Items.loot.looted|{"from":"fishing","entry":35591,"guid":57,"name":"Fishing Bobber","quest":71013,"item":200220,"via":"loot_view"}
+2026-12-08 18:24:20|Guide.interact.use|{"step":774,"entry":35591,"guid":"GameObject-0-1-2444-0-35591-0000000039","quest":71013,"result":"looted","gameobject":35591,"why":"","cast":2}
+2026-12-08 18:24:20|Guide.quest.objective|{"step":774,"quest":71013,"objective":431313,"objective_type":1,"object":200220,"from":1,"to":2,"required":3}
+2026-12-08 18:24:20|Guide.interact.cast|{"step":774,"entry":131474,"guid":"0000000000000000","quest":71013,"result":"cast","spell":131474,"step_spell":131474,"cast":3,"cast_result":0,"count":2}
+2026-12-08 18:24:38|Guide.interact.use|{"step":774,"entry":35591,"guid":"GameObject-0-1-2444-0-35591-000000003A","gameobject":35591,"quest":0,"result":"report_use"}
+2026-12-08 18:24:38|Items.loot.looted|{"from":"fishing","entry":35591,"guid":58,"name":"Fishing Bobber","quest":71013,"item":200220,"via":"loot_view"}
+2026-12-08 18:24:38|Guide.interact.use|{"step":774,"entry":35591,"guid":"GameObject-0-1-2444-0-35591-000000003A","quest":71013,"result":"looted","gameobject":35591,"why":"","cast":3}
+2026-12-08 18:24:38|Guide.quest.objective|{"step":774,"quest":71013,"objective":431313,"objective_type":1,"object":200220,"from":2,"to":3,"required":3}
+2026-12-08 18:24:38|Guide.quest.objectives_done|{"step":774,"quest":71013}
+2026-12-08 18:24:38|Guide.step.done|{"guide":"Leveling Guides\\Dragonflight (10-70)\\Full Zones (Story + Side Quests)\\The Azure Span (Full Zone)","step":774,"zygor_step":421,"ms":138294}
+2026-12-08 18:24:38|Guide.step.done|{"guide":"Leveling Guides\\Dragonflight (10-70)\\Full Zones (Story + Side Quests)\\The Azure Span (Full Zone)","step":775,"zygor_step":422,"ms":1}
+2026-12-08 18:24:39|Guide.quest.turned_in|{"step":776,"quest":71013,"quest_level":64,"to":"npc","entry":196812,"xp":8700,"reward_item":0}
+2026-12-08 18:24:39|Guide.step.done|{"guide":"Leveling Guides\\Dragonflight (10-70)\\Full Zones (Story + Side Quests)\\The Azure Span (Full Zone)","step":776,"zygor_step":422,"ms":511}
+2026-12-08 18:24:39|Guide.quest.accepted|{"step":777,"quest":71014,"quest_level":64,"from":"npc","entry":196812,"giver_guid":"Creature-0-1-2444-0-196812-0000000246"}
+2026-12-08 18:24:39|Guide.step.done|{"guide":"Leveling Guides\\Dragonflight (10-70)\\Full Zones (Story + Side Quests)\\The Azure Span (Full Zone)","step":777,"zygor_step":422,"ms":1}
+2026-12-08 18:24:39|Guide.quest.accepted|{"step":778,"quest":71015,"quest_level":64,"from":"npc","entry":196812,"giver_guid":"Creature-0-1-2444-0-196812-0000000246"}
+2026-12-08 18:24:39|Guide.step.done|{"guide":"Leveling Guides\\Dragonflight (10-70)\\Full Zones (Story + Side Quests)\\The Azure Span (Full Zone)","step":778,"zygor_step":422,"ms":47}
+2026-12-08 18:24:39|Guide.quest.accepted|{"step":779,"quest":71016,"quest_level":64,"from":"npc","entry":196812,"giver_guid":"Creature-0-1-2444-0-196812-0000000246"}
+2026-12-08 18:24:39|Guide.step.done|{"guide":"Leveling Guides\\Dragonflight (10-70)\\Full Zones (Story + Side Quests)\\The Azure Span (Full Zone)","step":779,"zygor_step":422,"ms":57}
