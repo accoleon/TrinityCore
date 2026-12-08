@@ -435,8 +435,59 @@ public:
                 Say(1, 312359);
         }
 
+        // A wipe: an engaged boss with no living player within WipeCheckRangeYd for WipeCheckGraceMs evades. Players
+        // that died and released come back alive at the instance entrance and stay on the threat list, so a raid boss
+        // (which does not evade for an unreachable target) would otherwise stay engaged with nobody fighting it.
+        void CheckWipes(uint32 diff)
+        {
+            _wipeCheckTimer += diff;
+            if (_wipeCheckTimer < 1000)
+                return;
+            uint32 const elapsed = _wipeCheckTimer;
+            _wipeCheckTimer = 0;
+
+            for (uint32 bossId = 0; bossId < EncounterCount; ++bossId)
+            {
+                if (GetBossState(bossId) != IN_PROGRESS)
+                {
+                    _wipeMs[bossId] = 0;
+                    continue;
+                }
+                Creature* engaged = nullptr;
+                bool fought = false;
+                for (VenomousAbyssBoss const& boss : VenomousAbyssBosses)
+                {
+                    if (boss.BossId != bossId)
+                        continue;
+                    Creature* creature = GetCreature(boss.Slot);
+                    if (!creature || !creature->IsAlive() || !creature->IsEngaged())
+                        continue;
+                    engaged = creature;
+                    for (MapReference const& ref : instance->GetPlayers())
+                        if (Player const* player = ref.GetSource())
+                            if (player->IsAlive() && !player->IsGameMaster() && player->IsWithinDist(creature, WipeCheckRangeYd))
+                                fought = true;
+                }
+                if (!engaged || fought)
+                {
+                    _wipeMs[bossId] = 0;
+                    continue;
+                }
+                _wipeMs[bossId] += elapsed;
+                if (_wipeMs[bossId] < WipeCheckGraceMs)
+                    continue;
+                _wipeMs[bossId] = 0;
+                TC_LOG_INFO("scripts.venomous_abyss", "The Venomous Abyss: encounter {} wipe: no living player within {:.0f} yd of {} ({}) for {} s, it evades",
+                    bossId, WipeCheckRangeYd, engaged->GetName(), engaged->GetEntry(), WipeCheckGraceMs / 1000);
+                if (engaged->IsAIEnabled())
+                    engaged->AI()->EnterEvadeMode(EvadeReason::NoHostiles);
+            }
+        }
+
         void Update(uint32 diff) override
         {
+            CheckWipes(diff);
+
             if (_explorersRespawnTimer)
             {
                 if (_explorersRespawnTimer > diff)
@@ -521,6 +572,10 @@ public:
         std::vector<ObjectGuid> _explorersAdds;
         std::vector<ObjectGuid> _tombBridges;
         uint32 _explorersRespawnTimer = 0;
+        uint32 _wipeCheckTimer = 0;
+        std::array<uint32, EncounterCount> _wipeMs = { };
+        static constexpr float WipeCheckRangeYd = 100.0f;
+        static constexpr uint32 WipeCheckGraceMs = 10000;
         bool _greeted = false;
         uint32 _secondLineTimer = 0;
         VenomousAbyssRaidFinderWing const* _wing = nullptr;
