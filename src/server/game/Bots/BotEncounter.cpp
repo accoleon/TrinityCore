@@ -53,6 +53,26 @@ namespace
                 { },
                 { 1289092, 3 }
             },
+            // The Coiled Altar (The Venomous Abyss): Zul'jan and Hex Lord Malacrass. During Soulbinding the fragments of
+            // Malacrass creep back to Zul'jan and heal him when they reach him; a player stepping on one erases it.
+            {
+                3004, 3429, { 257911, 259854 },
+                { },
+                0,
+                { },
+                { },
+                { 261763 }
+            },
+            // Ula'tek (The Venomous Abyss): Ula'tek and Gore Rattle. Each Spectral Coil crashes down 6 s after it rises
+            // and its damage to the raid falls with every player within 10 yd of it: half the raid stands under each.
+            {
+                3004, 3492, { 268956, 259555 },
+                { },
+                0,
+                { { 267679, 1299010, 10.0f, 11, true } },
+                { },
+                { }
+            },
         };
         return policies;
     }

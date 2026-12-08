@@ -32,7 +32,11 @@ class Unit;
 ///     add of the list is the party's fight while it is in combat, also when it is passive and targets nobody;
 ///   * shield aura: while the boss carries it, the tanks fight the marked adds too (the boss takes no damage);
 ///   * soak: a creature of `CasterEntry` casting `CastSpell` at a party member is answered by the `Soakers` alive
-///     non-tank members nearest that member, who stand within `Radius` of it until the cast ends;
+///     non-tank members nearest that member, who stand within `Radius` of it until the cast ends; an `AtCaster` rule
+///     is a circle around the casting creature itself (a marker on the floor), answered by the `Soakers` alive
+///     non-tank members nearest it;
+///   * intercept adds: each living creature of the listed entries is stepped on by the nearest alive member that is
+///     neither a tank nor a healer and is not already sent to another one (a fragment that must not reach its boss);
 ///   * tank swap: a party tank taunts a boss off another party tank that carries `Stacks` or more of `Aura`
 ///     while its own stacks are below half of that (each engaged boss of the encounter is looked at).
 namespace BotEncounter
@@ -43,6 +47,7 @@ namespace BotEncounter
         uint32 CastSpell = 0;
         float Radius = 0.0f;
         uint8 Soakers = 0;
+        bool AtCaster = false;
     };
 
     struct TankSwapRule
@@ -60,6 +65,7 @@ namespace BotEncounter
         uint32 BossShieldAura = 0;
         std::vector<SoakRule> Soaks;
         TankSwapRule TankSwap;
+        std::vector<uint32> InterceptAdds;
     };
 
     /// The policy whose boss is engaged (alive and in combat) near `bot` on its map, and the nearest such boss;

@@ -108,6 +108,9 @@ enum TheVenomousAbyssCreatureIds
     // The Coiled Altar: Axegrinder (Zul'jan's Axegrinder 1283832) and Manifestation of Dread (Malacrass's Dreadmarch).
     NPC_AXEGRINDER         = 260474,
     NPC_MANIFESTATION_OF_DREAD = 261218,
+    // The Coalesced Venom globules Toxic Deluge leaves, and the fragments of Malacrass Soulbinding tears from Zul'jan.
+    NPC_COALESCED_VENOM    = 264005,
+    NPC_SOUL_FRAGMENT      = 261763,
 
     // Ula'tek: Spectral Coils (Gore Rattle), the Doomscale Egg of Rage of the Shackled, its Doomscale Wardens, the
     // Blightscale Clutches of Call of the Serpent, the Blightscale Viper a Clutch hatches and the Weakened Doomscale.
@@ -135,7 +138,8 @@ enum TheVenomousAbyssActions : int32
     ACTION_EMPOWER         = 2,
     ACTION_STAGE_TWO       = 3, // The Coiled Altar: Malacrass wakes when Zul'jan falls
     ACTION_INTERMISSION    = 4, // The Coiled Altar: Zul'jan joins Malacrass's Soulbinding
-    ACTION_STAGE_THREE     = 5  // The Coiled Altar: both bosses rise again
+    ACTION_STAGE_THREE     = 5, // The Coiled Altar: both bosses rise again
+    ACTION_RUPTURE         = 6  // The Coiled Altar: a Coalesced Venom bursts (Venom Rupture)
 };
 
 // A boss creature, its slot and the encounter it belongs to: an encounter with several creatures completes when all die.
