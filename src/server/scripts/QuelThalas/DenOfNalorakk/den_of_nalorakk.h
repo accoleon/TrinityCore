@@ -130,6 +130,7 @@ enum DenOfNalorakkMisc
     AREA_ENDURING_WINTER           = 16390,
     SPELL_HARSH_WINDS              = 1252825,
     SPELL_SHELTERED                = 1233904,
+    AREATRIGGER_WIND_VISUAL        = 99158601, // custom areatrigger_create_properties: SpellForVisuals Wind Visual 1233875
     SAY_HARSH_WINDS_FORM           = 0       // creature_text group of The Winter Squall: the raid boss emote
 };
 

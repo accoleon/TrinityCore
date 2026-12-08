@@ -15,6 +15,7 @@
  * with this program. If not, see <http://www.gnu.org/licenses/>.
  */
 
+#include "AreaTrigger.h"
 #include "Conversation.h"
 #include "ConversationDataStore.h"
 #include "Creature.h"
@@ -128,7 +129,10 @@ constexpr uint32 WINDS_BEGIN_MS  = 4000;
 constexpr uint32 WINDS_END_MS    = 14000;
 constexpr uint32 WINDS_TICK_MS   = 250;
 
-// A shelter is the ellipse with the centre and radii given; its area equals the patch's area from the client terrain.
+// A shelter is the union of the ellipses of one order; each ellipse's area equals that of the part of the patch it
+// covers. The patches are the bright brown leaf-and-dirt ground (texture 12zam_grass03, FileDataID 5888025) of the
+// map-2825 ADTs, each with boulders or ice blocks on it or at its rim; the dark dirt strips along the middle of the
+// route (12zam_dirt02, 5869897) are open ground and give no shelter.
 struct ShelterPatch
 {
     float x, y, rx, ry;
@@ -137,20 +141,17 @@ struct ShelterPatch
 
 constexpr ShelterPatch ShelterPatches[] =
 {
-    { 4423.2f, -5575.0f,  6.7f,  8.2f, 1 },
-    { 4423.5f, -5506.0f,  9.6f,  9.1f, 2 },
-    { 4454.9f, -5521.2f,  4.0f,  4.0f, 3 },
-    { 4463.7f, -5520.0f,  4.0f,  4.0f, 3 },
-    { 4515.6f, -5523.6f, 20.3f, 21.4f, 4 },
-    { 4456.9f, -5457.3f,  7.8f,  7.8f, 5 },
-    { 4476.3f, -5501.1f,  3.7f,  5.5f, 6 },
-    { 4487.3f, -5435.2f,  5.0f,  5.0f, 7 },
-    { 4484.3f, -5480.5f,  5.0f,  5.0f, 7 },
-    { 4468.3f, -5393.6f,  5.5f,  5.5f, 8 },
-    { 4488.0f, -5393.8f,  5.5f,  5.5f, 8 },
-    { 4504.2f, -5346.6f,  5.0f,  5.0f, 9 },
-    { 4488.4f, -5344.2f,  5.0f,  5.0f, 9 },
-    { 4540.1f, -5374.4f, 16.3f,  6.5f, 10 }
+    { 4423.1f, -5575.2f,  6.3f,  5.2f, 1 },
+    { 4402.7f, -5531.5f,  4.1f,  4.4f, 2 },
+    { 4423.1f, -5506.5f,  9.4f,  9.2f, 3 },
+    { 4517.7f, -5538.7f, 11.7f,  9.0f, 4 },
+    { 4499.0f, -5533.3f, 10.4f, 14.8f, 4 },
+    { 4523.4f, -5498.2f,  9.6f,  9.2f, 4 },
+    { 4533.6f, -5515.9f,  7.1f, 12.1f, 4 },
+    { 4456.5f, -5457.8f,  8.3f,  7.3f, 5 },
+    { 4467.9f, -5394.1f,  5.3f,  4.9f, 6 },
+    { 4488.1f, -5344.6f,  3.6f,  3.5f, 7 },
+    { 4539.8f, -5375.1f, 16.9f,  6.5f, 8 }
 };
 
 bool IsOnShelter(Position const& pos)
@@ -705,6 +706,7 @@ public:
                     _windExposedMs.clear();
                     TC_LOG_DEBUG("scripts", "Den of Nalorakk: [{}] Harsh Winds begin (instance {}, cycle {})", GameTime::GetGameTimeMS(),
                         instance->GetInstanceId(), _windsCycle);
+                    _windVisualSent.clear();
                 }
                 else
                     LogWindEnd();
@@ -721,6 +723,7 @@ public:
                 bool sheltered = inArea && IsOnShelter(*player);
                 SetPlayerAura(player, SPELL_SHELTERED, sheltered, nullptr);
                 SetPlayerAura(player, SPELL_HARSH_WINDS, windBlowing && inArea && !sheltered && player->IsAlive(), squall);
+                UpdateWindVisual(player, inArea);
 
                 // The wind's account: the time each alive player in the area stood in it, and how much of it out of
                 // shelter.
@@ -774,6 +777,23 @@ public:
                 ellipse.Order = patch.order;
             }
             return true;
+        }
+
+        // The wind's streaks and sound: Wind Visual 1233875's SpellVisual 161413 plays its kit (the 10xp_wind_10 model
+        // and SoundKit 319129) from AreaTriggerStart to AreaTriggerEnd, so it shows through an areatrigger that names
+        // the spell as its SpellForVisuals. Every player in Enduring Winter gets one for the rest of the wind, sheltered
+        // or not.
+        void UpdateWindVisual(Player* player, bool inArea)
+        {
+            if (!_windBlowing || !inArea || _windVisualSent.count(player->GetGUID()))
+                return;
+            _windVisualSent.insert(player->GetGUID());
+            int32 remaining = int32(WINDS_END_MS) - int32(_windsClock);
+            if (remaining <= 0)
+                return;
+            AreaTrigger* at = AreaTrigger::CreateAreaTrigger({ AREATRIGGER_WIND_VISUAL, true }, player->GetPosition(), remaining, player, player);
+            TC_LOG_DEBUG("scripts", "Den of Nalorakk: [{}] {} wind visual areatrigger {} (Wind Visual 1233875, {} ms, at {:.1f}, {:.1f})",
+                GameTime::GetGameTimeMS(), player->GetName(), at ? "gets" : "failed to get", remaining, player->GetPositionX(), player->GetPositionY());
         }
 
         void SetPlayerAura(Player* player, uint32 spellId, bool wanted, Unit* caster)
@@ -900,6 +920,7 @@ public:
         uint32 _windsCycle = 0;
         std::map<std::string, uint32> _windEligibleMs;
         std::map<std::string, uint32> _windExposedMs;
+        std::set<ObjectGuid> _windVisualSent;
         bool _windsRunning = false;
         bool _windsEmoted = false;
         bool _windBlowing = false;
