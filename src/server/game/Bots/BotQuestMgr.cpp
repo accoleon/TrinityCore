@@ -2518,6 +2518,8 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
     // the way and the step's own objectives (the step names them to it). The step action runs only
     // on a tick it yields.
     // A fight or rest it holds the tick for is not charged to the step's interaction clock.
+    // The loot a lock key cast opened is taken before the layer starts the next fight, as a client autoloots it.
+    TakeClickCastLoot(bot, state, step);
     bool const layerHeld = RunTargetLayer(bot, state, &step);
     NoteLayerHold(bot, state, now, layerHeld && state.LayerFightOrRest);
     if (layerHeld)
