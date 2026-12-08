@@ -1,4 +1,4 @@
--- Echoes of the Fallen: Brena's Totem makes its summoner summon the spirit of each tuskarr corpse within 15 yd and
+-- Echoes of the Fallen: Brena's Totem, when summoned, makes its summoner summon the spirit of each tuskarr corpse within 15 yd and
 -- pulses Contact Spirit (it reaches only units of the totem's creator, so the summoned spirits); a summoned spirit
 -- speaks its line and credits its summoner once (the per-spirit hidden objective guards the shared count).
 
@@ -23,11 +23,11 @@ UPDATE `creature_template` SET `AIName`='SmartAI', `ScriptName`='' WHERE `entry`
 DELETE FROM `smart_scripts` WHERE `source_type`=0 AND `entryorguid` IN (188820,186197,188853,188854,188855,188856);
 INSERT INTO `smart_scripts` (`entryorguid`,`source_type`,`id`,`link`,`Difficulties`,`event_type`,`event_phase_mask`,`event_chance`,`event_flags`,`event_param1`,`event_param2`,`event_param3`,`event_param4`,`event_param5`,`event_param_string`,`action_type`,`action_param1`,`action_param2`,`action_param3`,`action_param4`,`action_param5`,`action_param6`,`action_param7`,`action_param_string`,`target_type`,`target_param1`,`target_param2`,`target_param3`,`target_param4`,`target_param_string`,`target_x`,`target_y`,`target_z`,`target_o`,`comment`) VALUES
 (188820,0,0,0,'',60,0,100,0,0,0,5000,5000,0,'',11,371592,2,0,0,0,0,0,NULL,1,0,0,0,0,NULL,0,0,0,0,'Brena''s Totem - Update - Cast Contact Spirit'),
-(188820,0,1,0,'',60,0,100,1,500,500,0,0,0,'',86,371673,2,23,0,0,0,0,NULL,19,186197,15,0,0,NULL,0,0,0,0,'Brena''s Totem - Update (once) - Summoner casts Summon Tuskarr 1 at the nearest Popoak within 15 yd'),
-(188820,0,2,0,'',60,0,100,1,500,500,0,0,0,'',86,371743,2,23,0,0,0,0,NULL,19,188853,15,0,0,NULL,0,0,0,0,'Brena''s Totem - Update (once) - Summoner casts Summon Tuskarr 2 at the nearest Lutokk within 15 yd'),
-(188820,0,3,0,'',60,0,100,1,500,500,0,0,0,'',86,371744,2,23,0,0,0,0,NULL,19,188854,15,0,0,NULL,0,0,0,0,'Brena''s Totem - Update (once) - Summoner casts Summon Tuskarr 3 at the nearest Kaqiata within 15 yd'),
-(188820,0,4,0,'',60,0,100,1,500,500,0,0,0,'',86,371745,2,23,0,0,0,0,NULL,19,188855,15,0,0,NULL,0,0,0,0,'Brena''s Totem - Update (once) - Summoner casts Summon Tuskarr 4 at the nearest Tuyuki within 15 yd'),
-(188820,0,5,0,'',60,0,100,1,500,500,0,0,0,'',86,371746,2,23,0,0,0,0,NULL,19,188856,15,0,0,NULL,0,0,0,0,'Brena''s Totem - Update (once) - Summoner casts Summon Tuskarr 5 at the nearest Nomurok within 15 yd'),
+(188820,0,1,0,'',54,0,100,0,0,0,0,0,0,'',86,371673,2,7,0,0,0,0,NULL,19,186197,15,0,0,NULL,0,0,0,0,'Brena''s Totem - Just summoned - Summoner casts Summon Tuskarr 1 at the nearest Popoak within 15 yd'),
+(188820,0,2,0,'',54,0,100,0,0,0,0,0,0,'',86,371743,2,7,0,0,0,0,NULL,19,188853,15,0,0,NULL,0,0,0,0,'Brena''s Totem - Just summoned - Summoner casts Summon Tuskarr 2 at the nearest Lutokk within 15 yd'),
+(188820,0,3,0,'',54,0,100,0,0,0,0,0,0,'',86,371744,2,7,0,0,0,0,NULL,19,188854,15,0,0,NULL,0,0,0,0,'Brena''s Totem - Just summoned - Summoner casts Summon Tuskarr 3 at the nearest Kaqiata within 15 yd'),
+(188820,0,4,0,'',54,0,100,0,0,0,0,0,0,'',86,371745,2,7,0,0,0,0,NULL,19,188855,15,0,0,NULL,0,0,0,0,'Brena''s Totem - Just summoned - Summoner casts Summon Tuskarr 4 at the nearest Tuyuki within 15 yd'),
+(188820,0,5,0,'',54,0,100,0,0,0,0,0,0,'',86,371746,2,7,0,0,0,0,NULL,19,188856,15,0,0,NULL,0,0,0,0,'Brena''s Totem - Just summoned - Summoner casts Summon Tuskarr 5 at the nearest Nomurok within 15 yd'),
 (186197,0,0,1,'',54,0,100,0,0,0,0,0,0,'',1,0,0,0,0,0,0,0,NULL,7,0,0,0,0,NULL,0,0,0,0,'Popoak - Just summoned - Say line to summoner'),
 (186197,0,1,2,'',61,0,100,0,0,0,0,0,0,'',86,371645,2,7,0,0,0,0,NULL,7,0,0,0,0,NULL,0,0,0,0,'Popoak - Linked - Summoner casts Award Kill Credit'),
 (186197,0,2,0,'',61,0,100,0,0,0,0,0,0,'',33,186197,0,0,0,0,0,0,NULL,7,0,0,0,0,NULL,0,0,0,0,'Popoak - Linked - Summoner: kill credit Popoak'),
