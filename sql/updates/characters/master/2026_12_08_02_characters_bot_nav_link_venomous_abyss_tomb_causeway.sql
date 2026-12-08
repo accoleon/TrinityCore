@@ -5,7 +5,7 @@
 -- validated every pair below offline against the shipped navmeshes before it
 -- wrote anything. The file exists only because the whole set validated.
 --
---   candidates  /tmp/i1385s/south.json
+--   candidates  docs/evidence/i1385/run7/nav-link-candidates.json
 --   navmeshes   /home/accoleon/wowmidnight/data/mmaps
 --   rule        cap 74 polygons (the core's MAX_PATH_LENGTH), mouth tolerance
 --               7y (the core's own FARFROMPOLY bound); one poly cap is
@@ -20,16 +20,20 @@
 -- re-applying an edited file updates the rows it names instead of duplicating
 -- them. A link this file later drops is not deleted by re-applying it.
 --
--- 1 link row(s):
+-- 3 link row(s):
 --
 --   map   rollup           verdict         polys   length  link
 --   3004  NEEDED_OVER_CAP INCOMPLETE       2698    0.0y  The Venomous Abyss tomb causeway: from the hall's braziers across the stone causeway (gameobject 99138501) into Mor'zahi's Tomb; the navmesh carries no gameobject, so the hole x 685.6..711.6, y 379.3..412.9 splits it (item 1385)
+--   3004  NEEDED          NOPATH             49    0.0y  The Venomous Abyss tomb west causeway: from The Lost Explorers' camp across the stone causeway (gameobject 99138501) to the venom hall toward Sszorak; the navmesh carries no gameobject, so the hole y 527.6..561.8 splits it (item 1385)
+--   3004  NEEDED_OVER_CAP INCOMPLETE        787    0.0y  The Venomous Abyss Sszorak southwest causeway: from the hall south of the venom stair across the stone causeway (gameobject 99138501) into Sszorak's arena; the navmesh carries no gameobject, so the diagonal hole between x-y = -152 and -108 splits it (item 1385)
 --
 
 INSERT INTO `bot_nav_link`
   (`map_id`, `from_x`, `from_y`, `from_z`, `to_x`, `to_y`, `to_z`, `radius`, `bidirectional`, `kind`, `comment`, `verified`, `created_by`)
 VALUES
-  (3004, 698.6, 377.5, 451.6, 698.6, 414.5, 451.8, 4, 1, 'walk', 'The Venomous Abyss tomb causeway: from the hall''s braziers across the stone causeway (gameobject 99138501) into Mor''zahi''s Tomb; the navmesh carries no gameobject, so the hole x 685.6..711.6, y 379.3..412.9 splits it (item 1385)', 1, 'slice-i1385e')
+  (3004, 698.6, 377.5, 451.6, 698.6, 414.5, 451.8, 4, 1, 'walk', 'The Venomous Abyss tomb causeway: from the hall''s braziers across the stone causeway (gameobject 99138501) into Mor''zahi''s Tomb; the navmesh carries no gameobject, so the hole x 685.6..711.6, y 379.3..412.9 splits it (item 1385)', 1, 'slice-i1385e'),
+  (3004, 698.6, 525.5, 451.9, 698.6, 563.5, 451.9, 4, 1, 'walk', 'The Venomous Abyss tomb west causeway: from The Lost Explorers'' camp across the stone causeway (gameobject 99138501) to the venom hall toward Sszorak; the navmesh carries no gameobject, so the hole y 527.6..561.8 splits it (item 1385)', 1, 'slice-i1385e'),
+  (3004, 326, 488, 528.3, 357, 457, 528.7, 4, 1, 'walk', 'The Venomous Abyss Sszorak southwest causeway: from the hall south of the venom stair across the stone causeway (gameobject 99138501) into Sszorak''s arena; the navmesh carries no gameobject, so the diagonal hole between x-y = -152 and -108 splits it (item 1385)', 1, 'slice-i1385e')
 AS `new`
 ON DUPLICATE KEY UPDATE
   `radius` = `new`.`radius`,
