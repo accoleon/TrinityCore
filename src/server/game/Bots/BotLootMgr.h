@@ -97,7 +97,7 @@ public:
     /// never credit those.
     ///
     /// @return true if at least one thing (money or item) was looted.
-    bool LootGameObject(Player* bot, GameObject* go);
+    bool LootGameObject(Player* bot, GameObject* go, std::string* why = nullptr);
 
     /// False for a chest a client cannot open right now: one restocking after its last loot (GO_NOT_READY), or a
     /// conditional chest the client is not shown as usable for \a bot. GameObject::Use does not refuse either, so the

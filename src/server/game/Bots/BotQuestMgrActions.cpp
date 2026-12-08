@@ -3378,7 +3378,8 @@ bool BotQuestMgr::LootQuestGameObject(Player* bot, State& state, GameObject* go,
     // (GameObject::Use -> the loot view -> StoreLootItem), so the item objective
     // is credited exactly as it would be for a client that opened the chest.
     uint32 const countBefore = bot->GetItemCount(itemId, true);
-    bool const looted = sBotLootMgr->LootGameObject(bot, go);
+    std::string why;
+    bool const looted = sBotLootMgr->LootGameObject(bot, go, &why);
     // A goober whose use spell stores the item directly opens no loot view: the
     // bags gaining the item is its success.
     bool const stored = !looted && bot->GetItemCount(itemId, true) > countBefore;
@@ -3408,7 +3409,7 @@ bool BotQuestMgr::LootQuestGameObject(Player* bot, State& state, GameObject* go,
     // tick searches for another spawn, and let the caller carry on with the step
     // (the objective stays as it was).
     BotEvent("Items", "loot", "empty").Bot(bot).Span(state.EvAttemptId, state.Trip.EvTripId).UInt("entry", go->GetEntry())
-        .UInt("guid", go->GetGUID().GetCounter()).UInt("item", itemId).Emit();
+        .UInt("guid", go->GetGUID().GetCounter()).UInt("item", itemId).Str("why", why).Emit();
     // Remembered for the step: the item hunt does not pick this chest again.
     if (state.EmptiedChestStep != state.Step)
     {
