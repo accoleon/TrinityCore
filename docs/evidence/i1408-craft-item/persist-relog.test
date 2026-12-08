@@ -1,0 +1,20 @@
+# Continuation of persist.test after its craft step (run persist-20261208T052717Z crafted the crown; its link check
+# expected modifier 39 in the client link, which the client link does not carry): link, save, DB row, relog, link
+wth-char Chana
+expect 'eval CR=function() local t={} for b=0,4 do for s=1,C_Container.GetContainerNumSlots(b) do local i=C_Container.GetContainerItemInfo(b,s) if i and i.itemID==239652 then t[#t+1]=i.hyperlink end end end return t end return {1}' '$ok' == 1
+expect 'eval CB=function() local n,c=0,0 for b=0,4 do for s=1,C_Container.GetContainerNumSlots(b) do local i=C_Container.GetContainerItemInfo(b,s) if i then n=n+1 c=c+i.stackCount end end end return {n,c} end return {1}' '$ok' == 1
+expect 'eval local l=CR() l=l[#l] return {C_Item.GetDetailedItemLevelInfo(l),l:match("item:([%d:]+)")}' 'results[0][1]' ~= ':2:38:7:40:2556:'
+expect 'eval local l=CR() l=l[#l] return {C_Item.GetDetailedItemLevelInfo(l),l:match("item:([%d:]+)")}' 'results[0][0]' == 301
+expect 'eval return {#CR(),CB()}' '$ok' == 1
+console saveall
+assert-db "SELECT CONCAT(im.craftingQualityId,'/',im.craftingSkillLineAbilityId,'/',im.craftingDataId) FROM item_instance ii JOIN item_instance_modifiers im ON im.itemGuid=ii.guid WHERE ii.itemEntry=239652 AND ii.owner_guid=1 ORDER BY ii.guid DESC LIMIT 1" == 7/52173/2556
+type /camp
+wait-db "SELECT online FROM characters WHERE name='Chana'" == 0 60
+wait-screen character-list 60
+enter-world
+wth-char Chana
+expect 'eval CR=function() local t={} for b=0,4 do for s=1,C_Container.GetContainerNumSlots(b) do local i=C_Container.GetContainerItemInfo(b,s) if i and i.itemID==239652 then t[#t+1]=i.hyperlink end end end return t end return {1}' '$ok' == 1
+expect 'eval CB=function() local n,c=0,0 for b=0,4 do for s=1,C_Container.GetContainerNumSlots(b) do local i=C_Container.GetContainerItemInfo(b,s) if i then n=n+1 c=c+i.stackCount end end end return {n,c} end return {1}' '$ok' == 1
+expect 'eval local t={} for _,l in ipairs(CR()) do t[#t+1]={C_Item.GetDetailedItemLevelInfo(l),l:match("item:([%d:]+)")} end return t' '$' ~= ':2:38:7:40:2556:'
+expect 'eval return {#CR(),CB()}' '$ok' == 1
+assert-log 'Refusing to load|LoadFromDB.*(error|fail)|Item::LoadFromDB' == 0
