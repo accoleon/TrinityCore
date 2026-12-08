@@ -3825,7 +3825,9 @@ namespace
 {
     constexpr float CORPSE_USE_SEARCH_RANGE = 60.0f;      // the corpses the use row walks to around the bot
     constexpr float CORPSE_USE_HUNT_RADIUS = 60.0f;       // "enemies around this area": around the row's point
+    constexpr float CORPSE_USE_HUNT_HEIGHT = 25.0f;       // ... and within this height of it
     constexpr uint32 CORPSE_USE_CREDIT_WAIT_MS = 2500;    // the use's credit lands with the cast; then it is judged
+    constexpr uint32 CORPSE_USE_MISSES = 2;               // uses in a row beside an entry's corpses that credit nothing
 
     /// The item spell is used beside a corpse: it may hit dead units, takes no explicit unit target, and an effect hits
     /// the units in an area around the caster. \a radius is that area's.
@@ -3919,6 +3921,10 @@ std::vector<uint32> BotQuestMgr::CorpseUseKillEntries(Player* bot, State const& 
         {
             if (creature->GetExactDist2d(x, y) > CORPSE_USE_HUNT_RADIUS || std::ranges::find(entries, creature->GetEntry()) != entries.end())
                 continue;
+            // An enemy of the area stands on its ground: no ambient effect (a creature of no type) and none hovering
+            // far above or below the point.
+            if (creature->GetCreatureType() == CREATURE_TYPE_NOT_SPECIFIED || std::fabs(creature->GetPositionZ() - z) > CORPSE_USE_HUNT_HEIGHT)
+                continue;
             // A corpse counts as the kill it was: the entries of the dead ones around are kept with the living.
             if (creature->IsAlive() ? BotTargetMgr::IsFightable(bot, creature) : bot->IsHostileTo(creature))
                 entries.push_back(creature->GetEntry());
@@ -3966,13 +3972,19 @@ bool BotQuestMgr::UseItemBesideCorpse(Player* bot, State& state, BotGuideStep co
     if (state.CorpseUsePendingEntry)
     {
         if (total != state.CorpseUsePendingTotal)
+        {
+            state.CorpseUseMisses.erase(state.CorpseUsePendingEntry);
             state.CorpseUsePendingEntry = 0;
+        }
         else if (getMSTimeDiff(state.CorpseUsePendingMs, now) >= CORPSE_USE_CREDIT_WAIT_MS)
         {
-            // The item drained that corpse and nothing rose: its entry's corpses credit nothing.
+            // The item was used beside that corpse and nothing rose. A second corpse of the entry in a row that credits
+            // nothing: its entry's corpses credit nothing.
+            uint32 const misses = ++state.CorpseUseMisses[state.CorpseUsePendingEntry];
             GuideEv("quest", "corpse_use_no_credit", bot, state).UInt("quest", questId).UInt("entry", state.CorpseUsePendingEntry)
-                .UInt("item", step.ItemId).UInt("spell", spellId).Emit();
-            state.CorpseUseNoCredit.insert(state.CorpseUsePendingEntry);
+                .UInt("item", step.ItemId).UInt("spell", spellId).UInt("misses", misses).Emit();
+            if (misses >= CORPSE_USE_MISSES)
+                state.CorpseUseNoCredit.insert(state.CorpseUsePendingEntry);
             state.CorpseUsePendingEntry = 0;
         }
         else
@@ -4039,6 +4051,15 @@ bool BotQuestMgr::UseItemBesideCorpse(Player* bot, State& state, BotGuideStep co
         .Int("total", total).Emit();
     if (result == SPELL_CAST_OK)
     {
+        // The spell takes every corpse in its area: the others beside this one are used with it.
+        for (uint32 entry : entries)
+        {
+            std::list<Creature*> around;
+            bot->GetCreatureListWithEntryInGrid(around, entry, radius);
+            for (Creature* other : around)
+                if (!other->IsAlive())
+                    state.CorpseUseDone.insert(other->GetGUID());
+        }
         state.CorpseUseDone.insert(corpse->GetGUID());
         state.CorpseUsePendingEntry = corpse->GetEntry();
         state.CorpseUsePendingTotal = total;

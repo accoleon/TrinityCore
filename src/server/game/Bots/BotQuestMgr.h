@@ -920,10 +920,12 @@ private:
         // use before a fight the core refused (UseConditionItemBeforeFight), same key as the streak above: no pick
         // returns them again.
         std::set<ObjectGuid> ItemUseUnreachable;   // bot-state: owner State
-        // The corpses a corpse-use item was used beside (each one once), the entries whose corpse took the item with
-        // no objective progress, and the last use waiting for its progress: corpse entry, objective total, time.
+        // The corpses a corpse-use item was used beside (each one once), the entries whose corpses took the item with
+        // no objective progress, each entry's uses in a row that credited nothing, and the last use waiting for its
+        // progress: corpse entry, objective total, time.
         std::set<ObjectGuid> CorpseUseDone;   // bot-state: owner State
         std::set<uint32> CorpseUseNoCredit;   // bot-state: owner State
+        std::map<uint32, uint32> CorpseUseMisses;   // bot-state: owner State
         uint32 CorpseUsePendingEntry = 0;
         int32 CorpseUsePendingTotal = 0;
         uint32 CorpseUsePendingMs = 0;
