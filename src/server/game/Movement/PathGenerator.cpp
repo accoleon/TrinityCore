@@ -1386,7 +1386,7 @@ void PathGenerator::RetryAcrossLiquid(G3D::Vector3 const& start, G3D::Vector3 co
     // entrance, the edge of a pool the way skirts), is searched again with them at LIQUID_HAZARD_COST. The new path is
     // kept only when it runs through no more than MAX_LAVA_CROSSING_YD of lava the server reads (sampled every yard
     // along the path); otherwise the first answer is searched again.
-    static constexpr float MAX_LAVA_CROSSING_YD = 8.0f;
+    static constexpr float MAX_LAVA_CROSSING_YD = 30.0f;
     Player const* const player = _source->ToPlayer();
     if (!player || !player->GetSession() || !player->GetSession()->IsBotSession())
         return;
@@ -1419,6 +1419,8 @@ void PathGenerator::RetryAcrossLiquid(G3D::Vector3 const& start, G3D::Vector3 co
         }
     }
     bool const lava = lavaYards > MAX_LAVA_CROSSING_YD;
+    TC_LOG_DEBUG("maps.mmaps.liquid", "PathGenerator: {} across magma/slime polys from ({:.1f}, {:.1f}, {:.1f}) to ({:.1f}, {:.1f}, {:.1f}): {} polys, {:.1f} yd in lava the server reads, {}",
+        player->GetName(), start.x, start.y, start.z, dest.x, dest.y, dest.z, _polyLength, lavaYards, lava ? "refused" : "kept");
     if (!lava)
         return;
 
