@@ -1,0 +1,26 @@
+23:14:57.587|Guide.quest.staged|{"quest":66210,"verb":"add","status":3}
+23:14:57.587|Guide.quest.edited|{"quest":66210,"window_s":60,"note":"cursor back at the staged step_order 227 (index 421; it was at index 421)","step_order":227,"index":421,"from_index":421}
+23:16:30.617|Guide.interact.use|{"step":421,"entry":377477,"guid":"GameObject-0-1-2444-0-377477-0000000032","quest":66210,"result":"used","kind":"spawnless_monster","gameobject":377477,"name":"Decorated Teapot","dist":3.586609363555908}
+23:16:30.619|Guide.interact.use|{"step":421,"entry":377477,"guid":"GameObject-0-1-2444-0-377477-0000000032","quest":66210,"result":"credited","kind":"spawnless_objective","gameobject":377477,"total_from":0,"total_to":1}
+23:16:30.867|Guide.quest.objective|{"step":421,"quest":66210,"objective":428641,"objective_type":0,"object":191822,"from":0,"to":1,"required":4}
+23:16:48.226|Guide.interact.use|{"step":424,"entry":377478,"guid":"GameObject-0-1-2444-0-377478-0000000033","quest":66210,"result":"used","kind":"spawnless_monster","gameobject":377478,"name":"Handcrafted Boat","dist":2.68929123878479}
+23:16:48.227|Guide.interact.use|{"step":424,"entry":377478,"guid":"GameObject-0-1-2444-0-377478-0000000033","quest":66210,"result":"credited","kind":"spawnless_objective","gameobject":377478,"total_from":1,"total_to":2}
+23:16:48.476|Guide.quest.objective|{"step":424,"quest":66210,"objective":428641,"objective_type":0,"object":191822,"from":1,"to":2,"required":4}
+23:20:15.436|Guide.interact.use|{"step":451,"entry":377472,"guid":"GameObject-0-1-2444-0-377472-0000000030","quest":66210,"result":"used","kind":"spawnless_monster","gameobject":377472,"name":"Stone Sculpture","dist":4.813731670379639}
+23:20:15.437|Guide.interact.use|{"step":451,"entry":377472,"guid":"GameObject-0-1-2444-0-377472-0000000030","quest":66210,"result":"credited","kind":"spawnless_objective","gameobject":377472,"total_from":2,"total_to":3}
+23:20:15.687|Guide.quest.objective|{"step":451,"quest":66210,"objective":428641,"objective_type":0,"object":191822,"from":2,"to":3,"required":4}
+23:20:33.276|Guide.interact.use|{"step":452,"entry":377475,"guid":"GameObject-0-1-2444-0-377475-0000000031","quest":66210,"result":"used","kind":"spawnless_monster","gameobject":377475,"name":"Ornamented Shield","dist":4.453725814819336}
+23:20:33.276|Guide.interact.use|{"step":452,"entry":377475,"guid":"GameObject-0-1-2444-0-377475-0000000031","quest":66210,"result":"credited","kind":"spawnless_objective","gameobject":377475,"total_from":3,"total_to":4}
+23:20:33.526|Guide.quest.objective|{"step":452,"quest":66210,"objective":428641,"objective_type":0,"object":191822,"from":3,"to":4,"required":4}
+23:20:56.389|Items.loot.looted|{"from":"gameobject","entry":377472,"guid":48,"name":"Stone Sculpture","quest":66210,"item":194115,"via":"loot_view"}
+23:20:56.641|Guide.quest.objective|{"step":455,"quest":66210,"objective":428642,"objective_type":1,"object":194115,"from":0,"to":1,"required":1}
+23:21:13.973|Items.loot.looted|{"from":"gameobject","entry":377475,"guid":49,"name":"Ornamented Shield","quest":66210,"item":194119,"via":"loot_view"}
+23:21:14.225|Guide.quest.objective|{"step":455,"quest":66210,"objective":428654,"objective_type":1,"object":194119,"from":0,"to":1,"required":1}
+23:21:38.653|Items.loot.looted|{"from":"gameobject","entry":377477,"guid":50,"name":"Decorated Teapot","quest":66210,"item":194120,"via":"loot_view"}
+23:21:38.903|Guide.quest.objective|{"step":455,"quest":66210,"objective":428655,"objective_type":1,"object":194120,"from":0,"to":1,"required":1}
+23:21:48.953|Items.loot.looted|{"from":"gameobject","entry":377478,"guid":51,"name":"Handcrafted Boat","quest":66210,"item":194121,"via":"loot_view"}
+23:21:49.203|Guide.quest.objective|{"step":455,"quest":66210,"objective":428656,"objective_type":1,"object":194121,"from":0,"to":1,"required":1}
+23:22:01.274|Guide.interact.talk|{"step":455,"entry":192008,"guid":"Creature-0-1-2444-0-192008-000000003A","quest":66210,"result":"credited","kind":"gossip_hello_proxy","objective":428665,"credit":192001,"item":false,"total_from":8,"total_to":9}
+23:22:01.528|Guide.quest.objective|{"step":456,"quest":66210,"objective":428665,"objective_type":0,"object":192001,"from":0,"to":1,"required":1}
+23:22:01.528|Guide.quest.objectives_done|{"step":456,"quest":66210}
+23:22:07.595|Guide.quest.turned_in|{"step":457,"quest":66210,"quest_level":49,"to":"npc","entry":186480,"xp":6700,"reward_item":0}
