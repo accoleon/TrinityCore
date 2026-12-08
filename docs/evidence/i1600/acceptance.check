@@ -1,0 +1,2 @@
+# Towertest took quest 71094 from Heleth on the balcony (in the log, or already turned in as the guide went on)
+db "SELECT (SELECT COUNT(*) FROM character_queststatus q JOIN characters c ON c.guid=q.guid WHERE c.name='Towertest' AND q.quest=71094) + (SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid=r.guid WHERE c.name='Towertest' AND r.quest=71094)" >= 1
