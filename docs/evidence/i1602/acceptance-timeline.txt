@@ -1,0 +1,50 @@
+$ tools/telemetry/telemetry slice-i1602 timeline Guardtest --since "2026-12-08 08:33:40" --until "2026-12-08 08:34:50" --limit 0 --kind "^(Combat\.target\.(leave|attack|situation)|Guide\.(step|quest)|Combat\.retreat\.(start|end)|Pool\.park)"
+file     run  time                   id  event                        by         att  trip  payload
+current    4  12-08 08:33:41.264  13437  Pool.park.parked             framework             {"kind":"stop","stop_kind":"quest","guide":"Leveling Guides\\Dragonflight (10-70)\\Full Zones (Story + Side Quests)\\The Azure Span (Full Zone)","step":696,"...
+current    4  12-08 08:33:41.264  13438  Guide.step.failed            bot         88        {"guide":"Leveling Guides\\Dragonflight (10-70)\\Full Zones (Story + Side Quests)\\The Azure Span (Full Zone)","step":696,"zygor_step":379,"action":"kill","q...
+current    4  12-08 08:33:44.865  13485  Pool.park.released           gm                    {"reason":"gm_resume","guide":"Leveling Guides\\Dragonflight (10-70)\\Full Zones (Story + Side Quests)\\The Azure Span (Full Zone)","step":696,"stop_reason":...
+current    4  12-08 08:33:49.361  13522  Guide.step.open              bot        103        {"guide":"Leveling Guides\\Dragonflight (10-70)\\Full Zones (Story + Side Quests)\\The Azure Span (Full Zone)","step":696,"zygor_step":379,"action":"kill","q...
+current    4  12-08 08:33:49.361  13523  Combat.target.situation      bot        103        {"from":"travelling","to":"grab_and_go","step":696,"zygor_step":379,"score":0.8384211659431458,"block":"grab_and_go"}
+current    4  12-08 08:33:49.361  13525  Combat.target.attack         bot        103        {"name":"Stormshackler Rynea","entry":189391,"guid":"Creature-0-1-2444-0-189391-0000000695","level":70,"level_for_bot":61,"bot_level":61,"bot_hp":100,"object...
+current    4  12-08 08:33:52.679  13563  Combat.target.attack         bot        103        {"name":"Stormshackler Rynea","entry":189391,"guid":"Creature-0-1-2444-0-189391-0000000695","level":70,"level_for_bot":61,"bot_level":61,"bot_hp":96.92816925...
+current    4  12-08 08:33:59.622  13674  Guide.quest.objective        bot        103        {"step":696,"quest":66556,"objective":427185,"objective_type":0,"object":189391,"from":0,"to":1,"required":1}
+current    4  12-08 08:33:59.622  13675  Guide.quest.objectives_done  bot        103        {"step":696,"quest":66556}
+current    4  12-08 08:33:59.622  13676  Guide.step.done              bot        103        {"guide":"Leveling Guides\\Dragonflight (10-70)\\Full Zones (Story + Side Quests)\\The Azure Span (Full Zone)","step":696,"zygor_step":379,"ms":10262}
+current    4  12-08 08:33:59.622  13678  Guide.step.open              bot        104        {"guide":"Leveling Guides\\Dragonflight (10-70)\\Full Zones (Story + Side Quests)\\The Azure Span (Full Zone)","step":697,"zygor_step":380,"action":"objectiv...
+current    4  12-08 08:34:04.901  13726  Combat.target.leave          bot        104    33  {"step":696,"reason":"after_grab","ended_by":"clear","ms":5279,"yards":41.36064529418945,"attackers":2,"max_level_diff":-1,"break_offs":0,"attackers_now":2}
+current    4  12-08 08:34:04.901  13727  Combat.target.situation      bot        104    33  {"from":"grab_and_go","to":"objective_area","step":697,"zygor_step":380,"score":0.64040207862854,"block":"lowest_health_in_reach"}
+current    4  12-08 08:34:04.901  13730  Combat.target.attack         bot        104    33  {"name":"Winterpelt Prisoner","entry":189392,"guid":"Creature-0-1-2444-0-189392-0000000694","level":70,"level_for_bot":60,"bot_level":61,"bot_hp":75.52844238...
+current    4  12-08 08:34:06.410  13744  Combat.target.attack         bot        104    33  {"name":"Kranac Sagesnow","entry":189759,"guid":"Creature-0-1-2444-0-189759-0000000696","level":70,"level_for_bot":60,"bot_level":61,"bot_hp":88.082145690917...
+current    4  12-08 08:34:17.887  13842  Guide.step.hold              bot        104    33  {"step":697,"kind":"target_layer","held_ms":12986,"uncharged_ms":0,"step_uncharged_ms":0,"interact_charged_ms":0}
+current    4  12-08 08:34:29.415  13973  Guide.step.hold              bot        104    33  {"step":697,"kind":"target_layer","held_ms":11274,"uncharged_ms":0,"step_uncharged_ms":0,"interact_charged_ms":0}
+current    4  12-08 08:34:34.712  14026  Guide.step.done              bot        104        {"guide":"Leveling Guides\\Dragonflight (10-70)\\Full Zones (Story + Side Quests)\\The Azure Span (Full Zone)","step":697,"zygor_step":380,"ms":35090}
+current    4  12-08 08:34:34.963  14027  Guide.step.open              bot        105        {"guide":"Leveling Guides\\Dragonflight (10-70)\\Full Zones (Story + Side Quests)\\The Azure Span (Full Zone)","step":698,"zygor_step":380,"action":"talk","q...
+current    4  12-08 08:34:34.964  14028  Guide.step.done              bot        105        {"guide":"Leveling Guides\\Dragonflight (10-70)\\Full Zones (Story + Side Quests)\\The Azure Span (Full Zone)","step":698,"zygor_step":380,"ms":0}
+current    4  12-08 08:34:35.215  14029  Guide.step.open              bot        106        {"guide":"Leveling Guides\\Dragonflight (10-70)\\Full Zones (Story + Side Quests)\\The Azure Span (Full Zone)","step":699,"zygor_step":380,"action":"turnin",...
+current    4  12-08 08:34:36.725  14041  Combat.target.situation      bot        106    34  {"from":"objective_area","to":"travelling","step":699,"zygor_step":380,"score":0,"block":"avoid_unless_caught"}
+current    4  12-08 08:34:45.500  14087  Guide.quest.turned_in        bot        106        {"step":699,"quest":66556,"quest_level":61,"to":"npc","entry":189401,"xp":8300,"reward_item":0}
+current    4  12-08 08:34:45.500  14088  Guide.step.done              bot        106        {"guide":"Leveling Guides\\Dragonflight (10-70)\\Full Zones (Story + Side Quests)\\The Azure Span (Full Zone)","step":699,"zygor_step":380,"ms":10285}
+current    4  12-08 08:34:45.751  14090  Guide.step.open              bot        107        {"guide":"Leveling Guides\\Dragonflight (10-70)\\Full Zones (Story + Side Quests)\\The Azure Span (Full Zone)","step":701,"zygor_step":381,"action":"talk","q...
+(times PST (America/Los_Angeles; --utc for UTC); files: tools/telemetry/telemetry slice-i1602 files)
+spans: tools/telemetry/telemetry slice-i1602@<file> attempts Guardtest --run <run> | tools/telemetry/telemetry slice-i1602@<file> trips Guardtest --run <run>
+
+$ telemetry ... --kind "(?i)(death|died|spirit|revive|break_off)" since 08:33:45
+no rows
+
+$ damage taken by source, kills, bot_hp at each target decision (08:33:45-08:34:35, from --json)
+decision 12-08 08:33:49.361 bot_hp 100 engage Stormshackler Rynea attackers 0
+decision 12-08 08:33:49.861 bot_hp 100 engage Stormshackler Rynea attackers 1
+decision 12-08 08:33:50.112 bot_hp 100 engage Stormshackler Rynea attackers 1
+kill 12-08 08:33:59.312 Winterpelt Prisoner
+kill 12-08 08:33:59.443 Stormshackler Rynea
+decision 12-08 08:33:59.623 bot_hp 75.5 yield None attackers 2
+decision 12-08 08:34:04.901 bot_hp 75.5 engage Winterpelt Prisoner attackers 2
+decision 12-08 08:34:06.157 bot_hp 77.9 engage Winterpelt Prisoner attackers 2
+kill 12-08 08:34:06.300 Winterpelt Prisoner
+decision 12-08 08:34:06.410 bot_hp 88.1 engage Kranac Sagesnow attackers 1
+decision 12-08 08:34:07.163 bot_hp 88.1 engage Kranac Sagesnow attackers 1
+kill 12-08 08:34:17.777 Kranac Sagesnow
+decision 12-08 08:34:18.140 bot_hp 87.0 rest None attackers 0
+decision 12-08 08:34:29.415 bot_hp 96.0 yield None attackers 0
+damage taken by source {'Stormshackler Rynea': 3074, 'Winterpelt Prisoner': 4635, 'Kranac Sagesnow': 5361}
+first hit on the bot by source {'Stormshackler Rynea': '12-08 08:33:50.820', 'Winterpelt Prisoner': '12-08 08:33:51.120', 'Kranac Sagesnow': '12-08 08:33:53.393'}
