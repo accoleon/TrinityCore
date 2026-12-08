@@ -19,7 +19,12 @@ DELETE FROM `conditions` WHERE `SourceTypeOrReferenceId`=18 AND `SourceGroup`=19
 INSERT INTO `conditions` (`SourceTypeOrReferenceId`,`SourceGroup`,`SourceEntry`,`SourceId`,`ElseGroup`,`ConditionTypeOrReference`,`ConditionTarget`,`ConditionValue1`,`ConditionValue2`,`ConditionValue3`,`ConditionStringValue1`,`NegativeCondition`,`ErrorType`,`ErrorTextId`,`ScriptName`,`Comment`) VALUES
 (18,191636,376316,0,0,47,0,65848,8,0,'',0,0,0,'','Tome of Spellflinging - Riding Spellbook - only while Tome-ward Bound is incomplete');
 
--- The ridden tome: a ground vehicle its rider steers, with its two spells on the bar
+-- The ridden tome: a ground vehicle its rider steers, with its two spells on the bar. Control Spellbook's effect value
+-- is the ride spell that seats its summoner.
+DELETE FROM `summon_properties_addon` WHERE `SummonPropertiesId`=5380;
+INSERT INTO `summon_properties_addon` (`SummonPropertiesId`,`EffectValueType`) VALUES
+(5380,4);
+
 UPDATE `creature_template` SET `VehicleId`=7766, `speed_run`=2.0, `ScriptName`='npc_azure_span_tome_of_spellflinging' WHERE `entry`=191638;
 
 DELETE FROM `creature_template_spell` WHERE `CreatureID`=191638;

@@ -242,12 +242,18 @@ namespace TomeOfSpellflinging
     constexpr float ArcaneBlastRadius = 6.0f;
     constexpr float ChargeRadius = 8.0f;
 
+    // Any creature not friendly to the rider: the gnolls and the neutral Twisted Ancient. The blast lands far from the
+    // tome, beyond what the tome itself sees, so the attack check is the faction and the target's own flags.
     struct EnemyCheck
     {
         Unit const* Caster; Position Center; float Range;
         bool operator()(Unit const* unit) const
         {
-            return unit->IsAlive() && unit->GetExactDist(Center) <= Range + unit->GetCombatReach() && Caster->IsValidAttackTarget(unit);
+            return unit->IsCreature() && unit->IsAlive() && unit != Caster && !unit->IsOnVehicle(Caster)
+                && unit->GetExactDist(Center) <= Range + unit->GetCombatReach()
+                && !Caster->IsFriendlyTo(unit) && !unit->IsFriendlyTo(Caster)
+                && !unit->HasUnitState(UNIT_STATE_UNATTACKABLE) && !unit->IsImmuneToPC() && !unit->IsUninteractible()
+                && !unit->HasUnitFlag(UNIT_FLAG_NON_ATTACKABLE | UNIT_FLAG_NOT_ATTACKABLE_1 | UNIT_FLAG_NON_ATTACKABLE_2);
         }
     };
 
@@ -302,7 +308,8 @@ class spell_azure_span_tome_arcane_blast : public SpellScript
         if (!caster || !dest)
             return;
 
-        for (Unit* enemy : TomeOfSpellflinging::EnemiesAround(caster, *dest, TomeOfSpellflinging::ArcaneBlastRadius))
+        std::vector<Unit*> const enemies = TomeOfSpellflinging::EnemiesAround(caster, *dest, TomeOfSpellflinging::ArcaneBlastRadius);
+        for (Unit* enemy : enemies)
             TomeOfSpellflinging::Strike(GetSpell(), caster, enemy);
         TomeOfSpellflinging::EndRideIfDone(caster);
     }
