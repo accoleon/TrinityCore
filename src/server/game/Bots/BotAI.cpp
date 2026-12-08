@@ -827,6 +827,11 @@ void BotAI::UpdateAI(uint32 diff)
     if (UpdateLiquidHazard(now))
         return;
 
+    // A bot whose breath runs low under water swims up for air before any layer acts, whatever its goal, in or out of
+    // combat: the surfacing consumes the tick, so no hold, wait or rotation cast keeps it under.
+    if (UpdateBreath(now))
+        return;
+
     // The de-stack / caster-kite sweep, before the goal dispatch so it
     // also reaches a bot standing idle at a camp (the `Questing`/`Leveling` paths below return).
     // It only ever moves a *parked* bot or re-issues the chase a fighting one already holds.
@@ -7466,6 +7471,148 @@ bool BotAI::UpdateLiquidHazard(uint32 now)
         me->GetName(), contact.Entry, contact.SpellId, _liquidStartX, _liquidStartY, _liquidStartZ, exit.X, exit.Y, exit.Z, exit.Walk,
         me->IsInCombat() ? 1 : 0);
     BotSteer::MoveTo(me, _liquidX, _liquidY, _liquidZ, "hazard_liquid");
+    return true;
+}
+
+bool BotAI::UpdateBreath(uint32 now)
+{
+    constexpr int32 BREATH_TRIGGER_DIVISOR = 3;         // the episode opens at a third of the breath maximum left
+    constexpr uint32 BREATH_EPISODE_MAX_MS = 60000;     // still under water by then: the episode re-chooses its point
+    constexpr uint32 BREATH_REISSUE_MS = 1000;          // a stopped move short of the point is re-issued this often
+    constexpr float BREATH_ARRIVE_YD = 1.5f;
+    constexpr uint32 BREATH_REFUSED_LOG_MS = 5000;
+    constexpr uint32 BREATH_HOLD_OFF_MS = 2000;         // after an "arrived" end, before the next episode opens
+
+    MirrorTimer const& timer = me->GetMirrorTimer(MIRROR_TIMER_BREATH);
+    auto const clear = [&](char const* outcome)
+    {
+        BotEvent("Hazard", "breath", "clear").Bot(me).Str("outcome", outcome).UInt("ms", getMSTimeDiff(_breathStartMs, now))
+            .Str("how", _breathKind).Bool("surfaced", _breathSurfaced).Int("breath_ms", timer.IsActive() ? timer.GetValue() : -1)
+            .Int("max_ms", timer.GetMaxValue()).Real("x", me->GetPositionX()).Real("y", me->GetPositionY()).Real("z", me->GetPositionZ())
+            .Real("point_yd", me->GetExactDist(_breathX, _breathY, _breathZ)).Bool("under_water", me->IsUnderWater())
+            .Bool("combat", me->IsInCombat()).Real("hp_pct", me->GetHealthPct()).Emit();
+        TC_LOG_INFO("bots", "Bot '{}' breath clear: {} after {} ms at ({:.1f}, {:.1f}, {:.1f}), under water {}", me->GetName(), outcome,
+            getMSTimeDiff(_breathStartMs, now), me->GetPositionX(), me->GetPositionY(), me->GetPositionZ(), me->IsUnderWater() ? 1 : 0);
+        _breathActive = false;
+    };
+    if (!me->IsAlive() || !me->IsInWorld() || me->IsInFlight() || me->GetVehicle() || me->GetTransport()
+        || me->IsBeingTeleported() || me->IsCharmed())
+    {
+        if (_breathActive)
+            clear("aborted");
+        return false;
+    }
+
+    auto const issueMove = [&]()
+    {
+        _breathMoveMs = now ? now : 1;
+        if (me->HasUnitState(UNIT_STATE_CASTING))
+            me->InterruptNonMeleeSpells(false);
+        me->GetMotionMaster()->Clear(MOTION_SLOT_ACTIVE);
+        float mx = _breathX, my = _breathY, mz = _breathZ;
+        if (!_breathStraight)
+            me->GetMotionMaster()->MovePoint(0, mx, my, mz, true);
+        else if (BotDoorRows::CutBotPoint(me, mx, my, mz, "breath_move") != 2)
+            me->GetMotionMaster()->MovePoint(0, mx, my, mz, false);
+        BotSteer::Forget(me->GetGUID());
+    };
+
+    if (_breathActive)
+    {
+        // The core stops the timer once it has regenerated to its maximum.
+        if (!timer.IsActive())
+        {
+            clear("refilled");
+            return false;
+        }
+        bool const atPoint = me->GetExactDist(_breathX, _breathY, _breathZ) <= BREATH_ARRIVE_YD;
+        if (!_breathSurfaced && (!me->IsUnderWater() || atPoint) && timer.IsRegenerating())
+        {
+            _breathSurfaced = true;
+            if (me->isMoving())
+                me->StopMoving();
+            BotEvent("Hazard", "breath", "surfaced").Bot(me).UInt("ms", getMSTimeDiff(_breathStartMs, now)).Str("how", _breathKind)
+                .Int("breath_ms", timer.GetValue()).Int("max_ms", timer.GetMaxValue()).Real("x", me->GetPositionX())
+                .Real("y", me->GetPositionY()).Real("z", me->GetPositionZ()).Real("point_yd", me->GetExactDist(_breathX, _breathY, _breathZ))
+                .Bool("under_water", me->IsUnderWater()).Bool("combat", me->IsInCombat()).Emit();
+        }
+        if (_breathSurfaced)
+        {
+            // Hold at the air until the timer is full: no layer below moves the bot or casts it back down.
+            if (me->HasUnitState(UNIT_STATE_CASTING))
+                me->InterruptNonMeleeSpells(false);
+            if (timer.IsRegenerating() || !me->IsUnderWater())
+                return true;
+            // Pushed back under (a knockback, a current): swim to the point again.
+            _breathSurfaced = false;
+        }
+        if (atPoint && me->movespline->Finalized())
+        {
+            // At the point and the breath still drains (the point read as air and is not): the episode ends and a
+            // new one chooses again from here after a short hold-off.
+            clear("arrived");
+            _breathHoldOffMs = now ? now : 1;
+            return false;
+        }
+        if (getMSTimeDiff(_breathStartMs, now) >= BREATH_EPISODE_MAX_MS)
+            clear("timeout");       // a new episode below chooses a point from where the bot is now
+        else
+        {
+            if (me->movespline->Finalized() && !atPoint && getMSTimeDiff(_breathMoveMs, now) >= BREATH_REISSUE_MS)
+                issueMove();
+            else if (me->HasUnitState(UNIT_STATE_CASTING))
+                me->InterruptNonMeleeSpells(false);
+            return true;
+        }
+    }
+
+    if (!timer.IsActive() || timer.IsRegenerating() || timer.IsPaused() || timer.GetMaxValue() <= 0
+        || timer.GetValue() > timer.GetMaxValue() / BREATH_TRIGGER_DIVISOR)
+        return false;
+    if (_breathHoldOffMs && getMSTimeDiff(_breathHoldOffMs, now) < BREATH_HOLD_OFF_MS)
+        return false;
+    _breathHoldOffMs = 0;
+
+    BotHazard::SafePoint const point = BotHazard::FindSafePoint(me, BotHazard::SpotHarm::Breath);
+    if (!point.Found)
+    {
+        if (!_breathRefusedMs || getMSTimeDiff(_breathRefusedMs, now) >= BREATH_REFUSED_LOG_MS)
+        {
+            _breathRefusedMs = now ? now : 1;
+            BotEvent("Hazard", "breath", "clear").Bot(me).Str("outcome", "no_point").UInt("ms", 0u).Int("breath_ms", timer.GetValue())
+                .Int("max_ms", timer.GetMaxValue()).Real("x", me->GetPositionX()).Real("y", me->GetPositionY()).Real("z", me->GetPositionZ())
+                .Real("level", point.Level).UInt("tried", point.Tried).UInt("no_floor", point.NoFloor).UInt("no_sight", point.NoSight)
+                .UInt("harmful", point.Harmful).UInt("no_walk", point.NoWalk).Bool("combat", me->IsInCombat()).Emit();
+        }
+        return false;
+    }
+
+    _breathActive = true;
+    _breathSurfaced = false;
+    _breathStraight = point.Straight;
+    _breathKind = point.Kind;
+    _breathStartMs = now ? now : 1;
+    _breathX = point.X;
+    _breathY = point.Y;
+    _breathZ = point.Z;
+    uint32 cancelled = 0;
+    if (me->HasUnitState(UNIT_STATE_CASTING))
+    {
+        Spell const* spell = me->GetCurrentSpell(CURRENT_CHANNELED_SPELL);
+        if (!spell)
+            spell = me->GetCurrentSpell(CURRENT_GENERIC_SPELL);
+        cancelled = spell ? spell->GetSpellInfo()->Id : 0u;
+    }
+    BotEvent("Hazard", "breath", "start").Bot(me).Int("breath_ms", timer.GetValue()).Int("max_ms", timer.GetMaxValue())
+        .UInt("map", me->GetMapId()).Real("x", me->GetPositionX()).Real("y", me->GetPositionY()).Real("z", me->GetPositionZ())
+        .Real("level", point.Level).Str("how", point.Kind).Real("to_x", point.X).Real("to_y", point.Y).Real("to_z", point.Z)
+        .Real("distance", me->GetExactDist(point.X, point.Y, point.Z)).UInt("tried", point.Tried)
+        .UInt("goal", uint32(sBotMgr->GetBotGoal(me))).Bool("combat", me->IsInCombat()).UInt("cancelled_cast", cancelled)
+        .Real("hp_pct", me->GetHealthPct()).Emit();
+    TC_LOG_INFO("bots", "Bot '{}' breath low ({} of {} ms) at ({:.1f}, {:.1f}, {:.1f}), surface {:.1f}: swims {} to ({:.1f}, {:.1f}, {:.1f})",
+        me->GetName(), timer.GetValue(), timer.GetMaxValue(), me->GetPositionX(), me->GetPositionY(), me->GetPositionZ(), point.Level,
+        point.Kind, point.X, point.Y, point.Z);
+    issueMove();
     return true;
 }
 

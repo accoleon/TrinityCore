@@ -739,6 +739,11 @@ private:
     /// A bot standing in a harmful magma/slime liquid (its LiquidType's spell on it, or the lava tick)
     /// walks to the nearest spot out of it, in and out of combat, whatever its goal; consumes the tick while it does.
     bool UpdateLiquidHazard(uint32 now);
+    /// A breathing bot whose breath timer runs down to a third of its maximum swims to the surface (straight up when the
+    /// line is clear, else the nearest open surface point in a straight line, else a dry floor point it walks to), holds
+    /// there until the timer is full, and hands the tick back; in and out of combat, whatever its goal. Consumes the tick
+    /// while it does.
+    bool UpdateBreath(uint32 now);
     /// The bot carries an aura that ends in an area spell at itself (`BotHazard::GetCarriedArea`): it takes
     /// the area to a spot more than its radius plus a margin from every other member before the aura expires.
     /// \a query is the tick's hazard query (the effect shapes); @return true while it owns the movement.
@@ -1290,6 +1295,16 @@ private:
     uint32 _liquidSpell = 0;
     float _liquidX = 0.0f, _liquidY = 0.0f, _liquidZ = 0.0f;
     float _liquidStartX = 0.0f, _liquidStartY = 0.0f, _liquidStartZ = 0.0f;
+    /// The breath episode (UpdateBreath).
+    bool _breathActive = false;
+    bool _breathSurfaced = false;       // the bot reached a point with air (not under water) in this episode
+    bool _breathStraight = false;
+    char const* _breathKind = "none";
+    uint32 _breathStartMs = 0;
+    uint32 _breathMoveMs = 0;           // the last move order of the episode
+    uint32 _breathRefusedMs = 0;        // the last no_point line, throttled
+    uint32 _breathHoldOffMs = 0;        // an episode that arrived still under water: the next one waits from here
+    float _breathX = 0.0f, _breathY = 0.0f, _breathZ = 0.0f;
     bool _hazardHasMove = false;
     ObjectGuid _hazardCastKey;          // the cast the hazard escape last decided to let finish
     BotHazard::EscapeKind _hazardKind = BotHazard::EscapeKind::Refused;  // how the ordered spot was chosen

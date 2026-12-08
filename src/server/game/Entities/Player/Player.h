@@ -2451,6 +2451,7 @@ class TC_GAME_API Player final : public Unit, public GridObject<Player>
         void DurabilityRepair(uint16 pos, bool takeCost, float discountMod);
 
         bool IsMirrorTimerActive(MirrorTimerType type) const;
+        MirrorTimer const& GetMirrorTimer(MirrorTimerType type) const { return m_mirrorTimers[type]; }
 
         bool CanJoinConstantChannelInZone(ChatChannelsEntry const* channel, AreaTableEntry const* zone) const;
 

@@ -627,6 +627,33 @@ namespace BotHazard
     constexpr float LIQUID_CROSS_STEP_YD = 1.0f;
     LiquidCrossing FindLiquidCrossing(Player* bot, float x, float y, float z, float scanYd);
 
+    // ---- Environmental harm at a spot (breath, lava, fatigue) ---------------------------
+    /// The environmental damage the core deals a player standing at (x, y, z) - the mirror of
+    /// Player::UpdateLiquidMirrorTimerFlagsOnPositionChange and the tick conditions of Player::UpdateMirrorTimers.
+    /// Slime with no SpellID is not harm: the core's slime tick is commented out. A magma/slime liquid whose LiquidType
+    /// has a harmful SpellID is lava (the core skips the tick and applies the spell instead). Nothing harms a
+    /// player the core treats as immune (Player::IsImmuneToEnvironmentalDamage).
+    enum class SpotHarm : uint8 { None, Breath, Lava, Fatigue };
+    char const* SpotHarmName(SpotHarm harm);
+    SpotHarm SpotHarmAt(Player* bot, float x, float y, float z);
+
+    /// The point a bot moves to off a harmful spot. Breath: the surface straight above when the line up is clear
+    /// (`surface`), else the nearest surface point within SAFE_POINT_MAX_YD that the bot sees in a straight line from where
+    /// it is (`surface_ring`). Otherwise (and for lava and fatigue) a ring search nearest first out to SAFE_POINT_MAX_YD:
+    /// a point with a floor on the bot's level, no harm there, and a complete PATHFIND_NORMAL walk to it (`ring`).
+    /// `Straight` is a straight swim (no path).
+    struct SafePoint
+    {
+        bool Found = false;
+        bool Straight = false;
+        char const* Kind = "none";
+        float X = 0.0f, Y = 0.0f, Z = 0.0f;
+        float Level = 0.0f;         // the liquid surface the bot is under (breath), 0 otherwise
+        uint32 Tried = 0, NoFloor = 0, Harmful = 0, NoWalk = 0, NoSight = 0;
+    };
+    constexpr float SAFE_POINT_MAX_YD = 30.0f;
+    SafePoint FindSafePoint(Player* bot, SpotHarm harm);
+
     /// The client's English name of `spellId`, or an empty string - for the
     /// caller's own log line.
     std::string GetSpellName(uint32 spellId);
