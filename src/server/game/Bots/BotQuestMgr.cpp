@@ -5865,6 +5865,10 @@ void BotQuestMgr::DoBoundTalk(Player* bot, State& state, BotGuideStep const& ste
         if (Quest const* quest = questId ? sObjectMgr->GetQuestTemplate(questId) : nullptr)
             for (QuestObjective const& objective : quest->GetObjectives())
             {
+                // A TALKTO objective on a spellclick NPC is credited by its click (Unit::HandleSpellClick).
+                if (objective.Type == QUEST_OBJECTIVE_TALKTO && npcHasSpellClick && uint32(objective.ObjectID) == step.NpcId
+                    && bot->GetQuestObjectiveData(objective) < objective.Amount)
+                    creditOnlySpellClick = true;
                 if (objective.Type != QUEST_OBJECTIVE_MONSTER || bot->GetQuestObjectiveData(objective) >= objective.Amount)
                     continue;
                 if (uint32(objective.ObjectID) == step.NpcId)
