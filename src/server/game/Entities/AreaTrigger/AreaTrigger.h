@@ -59,6 +59,12 @@ enum class AreaTriggerFieldFlags : uint32
 
 DEFINE_ENUM_FLAG(AreaTriggerFieldFlags);
 
+struct AreaTriggerCreateOptions
+{
+    bool AttachToTarget = false;        // moves with the target like an aura's areatrigger, without an AuraEffect
+    bool VisibleOnlyToTarget = false;   // no other player sees or hears it, the target's group included
+};
+
 enum class AreaTriggerPathType : int32
 {
     Spline          = 0,
@@ -120,10 +126,10 @@ class TC_GAME_API AreaTrigger final : public WorldObject, public GridObject<Area
         void PlaySpellVisual(uint32 spellVisualId) const;
 
     private:
-        bool Create(AreaTriggerCreatePropertiesId areaTriggerCreatePropertiesId, Map* map, Position const& pos, int32 duration, AreaTriggerSpawn const* spawnData = nullptr, Unit* caster = nullptr, Unit* target = nullptr, SpellCastVisual spellVisual = { 0, 0 }, SpellInfo const* spellInfo = nullptr, Spell* spell = nullptr, AuraEffect const* aurEff = nullptr);
+        bool Create(AreaTriggerCreatePropertiesId areaTriggerCreatePropertiesId, Map* map, Position const& pos, int32 duration, AreaTriggerSpawn const* spawnData = nullptr, Unit* caster = nullptr, Unit* target = nullptr, SpellCastVisual spellVisual = { 0, 0 }, SpellInfo const* spellInfo = nullptr, Spell* spell = nullptr, AuraEffect const* aurEff = nullptr, AreaTriggerCreateOptions const& options = {});
 
     public:
-        static AreaTrigger* CreateAreaTrigger(AreaTriggerCreatePropertiesId areaTriggerCreatePropertiesId, Position const& pos, int32 duration, Unit* caster, Unit* target, SpellCastVisual spellVisual = { 0, 0 }, SpellInfo const* spellInfo = nullptr, Spell* spell = nullptr, AuraEffect const* aurEff = nullptr);
+        static AreaTrigger* CreateAreaTrigger(AreaTriggerCreatePropertiesId areaTriggerCreatePropertiesId, Position const& pos, int32 duration, Unit* caster, Unit* target, SpellCastVisual spellVisual = { 0, 0 }, SpellInfo const* spellInfo = nullptr, Spell* spell = nullptr, AuraEffect const* aurEff = nullptr, AreaTriggerCreateOptions const& options = {});
         static ObjectGuid CreateNewMovementForceId(Map* map, uint32 areaTriggerId);
         bool LoadFromDB(ObjectGuid::LowType spawnId, Map* map, bool addToMap, bool allowDuplicate);
 
@@ -288,6 +294,7 @@ class TC_GAME_API AreaTrigger final : public WorldObject, public GridObject<Area
         ObjectGuid _targetGuid;
 
         AuraEffect const* _aurEff;
+        bool _visibleOnlyToTarget;
 
         Position _stationaryPosition;
         QuaternionData _rotation;

@@ -26,6 +26,7 @@
 #include "InstanceScript.h"
 #include "Log.h"
 #include "Map.h"
+#include "ObjectAccessor.h"
 #include "Player.h"
 #include "ScriptMgr.h"
 #include "TemporarySummon.h"
@@ -706,10 +707,13 @@ public:
                     _windExposedMs.clear();
                     TC_LOG_DEBUG("scripts", "Den of Nalorakk: [{}] Harsh Winds begin (instance {}, cycle {})", GameTime::GetGameTimeMS(),
                         instance->GetInstanceId(), _windsCycle);
-                    _windVisualSent.clear();
+                    _windVisuals.clear();
                 }
                 else
+                {
                     LogWindEnd();
+                    EndWindVisuals(false);
+                }
             }
 
             Creature* squall = windBlowing ? GetSquall(false) : nullptr;
@@ -782,18 +786,59 @@ public:
         // The wind's streaks and sound: Wind Visual 1233875's SpellVisual 161413 plays its kit (the 10xp_wind_10 model
         // and SoundKit 319129) from AreaTriggerStart to AreaTriggerEnd, so it shows through an areatrigger that names
         // the spell as its SpellForVisuals. Every player in Enduring Winter gets one for the rest of the wind, sheltered
-        // or not.
+        // or not: attached to the player so it moves with them, and seen and heard by that player alone, so a party
+        // standing together hears one wind each rather than one per member.
         void UpdateWindVisual(Player* player, bool inArea)
         {
-            if (!_windBlowing || !inArea || _windVisualSent.count(player->GetGUID()))
+            if (!_windBlowing)
                 return;
-            _windVisualSent.insert(player->GetGUID());
+
+            auto itr = _windVisuals.find(player->GetGUID());
+            if (itr != _windVisuals.end())
+            {
+                if (itr->second.AreaTriggerGuid.IsEmpty() || player->GetExactDist2d(itr->second.LastLogged) < 5.0f)
+                    return;
+                itr->second.LastLogged = player->GetPosition();
+                AreaTrigger const* at = ObjectAccessor::GetAreaTrigger(*player, itr->second.AreaTriggerGuid);
+                if (at)
+                    TC_LOG_DEBUG("scripts", "Den of Nalorakk: [{}] {} wind visual areatrigger moves with them (at {:.1f}, {:.1f}; player at {:.1f}, {:.1f})",
+                        GameTime::GetGameTimeMS(), player->GetName(), at->GetPositionX(), at->GetPositionY(), player->GetPositionX(), player->GetPositionY());
+                else
+                    TC_LOG_DEBUG("scripts", "Den of Nalorakk: [{}] {} wind visual areatrigger is gone before the wind ends (player at {:.1f}, {:.1f})",
+                        GameTime::GetGameTimeMS(), player->GetName(), player->GetPositionX(), player->GetPositionY());
+                return;
+            }
+
+            if (!inArea)
+                return;
             int32 remaining = int32(WINDS_END_MS) - int32(_windsClock);
             if (remaining <= 0)
                 return;
-            AreaTrigger* at = AreaTrigger::CreateAreaTrigger({ AREATRIGGER_WIND_VISUAL, true }, player->GetPosition(), remaining, player, player);
-            TC_LOG_DEBUG("scripts", "Den of Nalorakk: [{}] {} wind visual areatrigger {} (Wind Visual 1233875, {} ms, at {:.1f}, {:.1f})",
+            AreaTriggerCreateOptions options;
+            options.AttachToTarget = true;
+            options.VisibleOnlyToTarget = true;
+            AreaTrigger* at = AreaTrigger::CreateAreaTrigger({ AREATRIGGER_WIND_VISUAL, true }, player->GetPosition(), remaining, player, player,
+                { 0, 0 }, nullptr, nullptr, nullptr, options);
+            _windVisuals[player->GetGUID()] = { at ? at->GetGUID() : ObjectGuid::Empty, player->GetPosition() };
+            TC_LOG_DEBUG("scripts", "Den of Nalorakk: [{}] {} wind visual areatrigger {} (Wind Visual 1233875, {} ms, attached, seen by them alone, at {:.1f}, {:.1f})",
                 GameTime::GetGameTimeMS(), player->GetName(), at ? "gets" : "failed to get", remaining, player->GetPositionX(), player->GetPositionY());
+        }
+
+        // The wind's end: each areatrigger runs out with its duration; the Squall's death removes them at once.
+        void EndWindVisuals(bool remove)
+        {
+            for (auto const& [playerGuid, visual] : _windVisuals)
+            {
+                if (visual.AreaTriggerGuid.IsEmpty())
+                    continue;
+                Player* player = ObjectAccessor::GetPlayer(instance, playerGuid);
+                AreaTrigger* at = player ? ObjectAccessor::GetAreaTrigger(*player, visual.AreaTriggerGuid) : nullptr;
+                if (remove && at)
+                    at->Remove();
+                TC_LOG_DEBUG("scripts", "Den of Nalorakk: [{}] {} wind visual areatrigger {} (wind end)", GameTime::GetGameTimeMS(),
+                    player ? player->GetName() : playerGuid.ToString(), !at ? "is gone" : remove ? "removed" : Trinity::StringFormat("ends in {} ms", at->GetDuration()));
+            }
+            _windVisuals.clear();
         }
 
         void SetPlayerAura(Player* player, uint32 spellId, bool wanted, Unit* caster)
@@ -843,6 +888,7 @@ public:
         {
             if (_windBlowing)
                 LogWindEnd();
+            EndWindVisuals(true);
             _windsEnded = true;
             _windsRunning = false;
             _windBlowing = false;
@@ -920,7 +966,12 @@ public:
         uint32 _windsCycle = 0;
         std::map<std::string, uint32> _windEligibleMs;
         std::map<std::string, uint32> _windExposedMs;
-        std::set<ObjectGuid> _windVisualSent;
+        struct WindVisual
+        {
+            ObjectGuid AreaTriggerGuid;
+            Position LastLogged;
+        };
+        std::map<ObjectGuid, WindVisual> _windVisuals;
         bool _windsRunning = false;
         bool _windsEmoted = false;
         bool _windBlowing = false;
