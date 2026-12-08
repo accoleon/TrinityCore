@@ -1599,10 +1599,11 @@ bool BotTargetMgr::UpdateGrab(Player* bot, BotTargetState& state, BotTargetHints
                 || std::find(hints.StickyEntries.begin(), hints.StickyEntries.end(), entry) != hints.StickyEntries.end()
                 || std::find(hints.GroupKills.begin(), hints.GroupKills.end(), entry) != hints.GroupKills.end();
         };
-        // The step's own fight: a live objective creature of the step in combat with the bot, or in combat beside
-        // the elite (in its formation, or its pack's home spot). A non-objective elite on the bot then fights
-        // beside the step's objective and is part of the step's fight, not a reason to leave; a fight that goes
-        // badly is the retreat's to answer (the health floor and the loss projection), not the break-off's.
+        // The step's own fight: a non-objective elite on the bot while a live objective creature of the step is in
+        // combat with the bot, or one that guards a live objective creature (in its formation, or with its home
+        // spot in the objective's pack) fights beside the step's objective. Walking away from it cannot reach the
+        // grab - the next try meets the same guard - so it is part of the step's fight, not a reason to leave; a
+        // fight that goes badly is the retreat's to answer (the health floor and the loss projection).
         bool objectiveInFight = false;
         if (!strong && solo)
             for (auto const& [guid, ref] : bot->GetCombatManager().GetPvECombatRefs())
@@ -1615,12 +1616,14 @@ bool BotTargetMgr::UpdateGrab(Player* bot, BotTargetState& state, BotTargetHints
             float homeX = elite->GetPositionX();
             float homeY = elite->GetPositionY();
             elite->GetHomePosition().GetPosition(homeX, homeY);
+            // A guard that chased the bot is searched from where it stands out to its pack's home spot.
+            float const reach = elite->GetExactDist2d(homeX, homeY) + BOT_GRAB_PACK_YD * 2.0f;
             std::list<Creature*> pack;
             for (uint32 entry : hints.Entries)
-                elite->GetCreatureListWithEntryInGrid(pack, entry, BOT_GRAB_PACK_YD * 2.0f);
+                elite->GetCreatureListWithEntryInGrid(pack, entry, reach);
             for (Creature* const member : pack)
             {
-                if (!member->IsAlive() || !member->IsInCombat())
+                if (!member->IsAlive())
                     continue;
                 if (elite->GetFormation() && elite->GetFormation() == member->GetFormation())
                     return true;
