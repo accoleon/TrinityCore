@@ -1406,7 +1406,7 @@ class spell_rog_swift_slasher : public AuraScript
     void CalcAmount(AuraEffect const* /*aurEff*/, SpellEffectValue& amount, bool const& /*canBeRecalculated*/) const
     {
         if (AuraEffect const* amountHolder = GetEffect(EFFECT_1))
-            amount = CalculatePct((1.0f / GetUnitOwner()->m_unitData->ModHaste - 1.0f) * 100.0f, amountHolder->GetAmount());
+            amount = CalculatePct((1.0f / GetUnitOwner()->m_unitData->ModHasteRegen - 1.0f) * 100.0f, amountHolder->GetAmount());
     }
 
     void UpdatePeriodic(AuraEffect const* aurEff) const
