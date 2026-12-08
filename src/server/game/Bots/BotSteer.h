@@ -251,6 +251,9 @@ namespace BotSteer
     /// (2D) x \a vert, when that point lies within \a vert of z (Detour's search box admits a polygon by its bounds, whose
     /// closest point can lie further off: the polygon under a model surface 4.7 yd below the bot). NaN when none.
     TC_GAME_API float NavFloorZ(Map* map, PhaseShift const& phaseShift, float x, float y, float z, float box, float vert);
+    // Whether a navmesh liquid polygon (NAV_WATER or NAV_MAGMA_SLIME: the mmaps generator lays them on a liquid's surface)
+    // lies under (x, y) within `vert` of z.
+    TC_GAME_API bool LiquidPolyAt(Map* map, PhaseShift const& phaseShift, float x, float y, float z, float vert);
 
     /// The straight walk along the navmesh surface from (ax, ay, az) toward (x, y) - Detour's raycast from the
     /// polygon under the start (within MESH_RAY_START_2D_YD in 2D and MESH_RAY_START_Z_YD in z), the formation clip

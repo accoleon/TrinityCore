@@ -3408,6 +3408,20 @@ float BotSteer::NavFloorZ(Map* map, PhaseShift const& phaseShift, float x, float
     return hit.Z;
 }
 
+bool BotSteer::LiquidPolyAt(Map* map, PhaseShift const& phaseShift, float x, float y, float z, float vert)
+{
+    dtNavMeshQuery const* const query = NavQuery(map, phaseShift, x, y);
+    if (!query)
+        return false;
+    dtQueryFilter filter;
+    filter.setIncludeFlags(NAV_WATER | NAV_MAGMA_SLIME);
+    float const point[3] = { y, z, x };
+    float const extents[3] = { 1.0f, vert, 1.0f };
+    float closest[3] = { 0.0f, 0.0f, 0.0f };
+    dtPolyRef ref = 0;
+    return dtStatusSucceed(query->findNearestPoly(point, extents, &filter, &ref, closest)) && ref && std::fabs(closest[1] - z) <= vert;
+}
+
 BotSteer::SurfaceRead BotSteer::ReadSurface(Map* map, PhaseShift const& phaseShift, float x, float y, float z)
 {
     SurfaceRead read;

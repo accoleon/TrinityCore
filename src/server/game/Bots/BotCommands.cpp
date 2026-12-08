@@ -3453,6 +3453,20 @@ public:
         return true;
     }
 
+    // The liquid the core reads at (x, y, z) for a unit of `height` (Map::GetLiquidStatus): its LiquidType row and the
+    // spell that row casts on a unit in it, and the vmap ground under the point.
+    static std::string LiquidLine(Map* map, PhaseShift const& phaseShift, float x, float y, float z, float height)
+    {
+        LiquidData liquid;
+        ZLiquidStatus const status = map->GetLiquidStatus(phaseShift, x, y, z, {}, &liquid, height);
+        LiquidTypeEntry const* type = status != LIQUID_MAP_NO_WATER ? sLiquidTypeStore.LookupEntry(liquid.entry) : nullptr;
+        return Trinity::StringFormat("  liquid: status 0x{:X}{}; ground under {:.2f}", uint32(status), status == LIQUID_MAP_NO_WATER ? std::string(" (none)")
+            : Trinity::StringFormat(" entry {} type_flags 0x{:X} level {:.2f} depth_level {:.2f}; LiquidType SoundBank {} SpellID {} MaxDarkenDepth {:.1f}",
+                liquid.entry, uint32(liquid.type_flags.AsUnderlyingType()), liquid.level, liquid.depth_level,
+                type ? uint32(type->SoundBank) : 0u, type ? type->SpellID : 0u, type ? type->MaxDarkenDepth : 0.0f),
+            map->GetHeight(phaseShift, x, y, z + 0.5f, true, MAX_FALL_DISTANCE));
+    }
+
     /// `.bots navpath <bot> <x> <y> <z> [nodes] [polys] [corners]` - whether the navmesh connects the bot's
     /// spot to a point: the corridor on a private query with `nodes` search nodes (default 65535) and up to `polys`
     /// polygons (default 8192), then the same with the production query's 1024 nodes and MAX_PATH_LENGTH polygons, and
@@ -3488,6 +3502,7 @@ public:
         handler->SendSysMessage("  prod: " + prod);
         handler->SendSysMessage("  any : " + any);
         handler->SendSysMessage("  gen : " + gen);
+        handler->SendSysMessage(LiquidLine(bot->GetMap(), bot->GetPhaseShift(), x, y, z, bot->GetCollisionHeight()));
         BotEvent("Travel", "steer", "nav_path").Bot(bot).By("gm").UInt("map", bot->GetMapId())
             .Real("x", from.x).Real("y", from.y).Real("z", from.z).Real("dst_x", x).Real("dst_y", y).Real("dst_z", z)
             .Str("wide", wide).Str("prod", prod).Str("any", any).Str("gen", gen).Emit();
@@ -4229,6 +4244,9 @@ public:
             handler->PSendSysMessage("  surface: %.2f (under by %.2f, headroom %u), floor below %.2f; outdoors %u, wmo group %d",
                 surface.Surface, surface.Depth, uint32(surface.Headroom), surface.FloorBelow, uint32(bot->IsOutdoors()),
                 bot->GetCurrentWmo() ? bot->GetCurrentWmo()->GroupId : -1);
+
+            // The liquid the core reads at the bot.
+            handler->SendSysMessage(LiquidLine(map, bot->GetPhaseShift(), x, y, z, bot->GetCollisionHeight()));
 
             // The under-the-world detector's verdict on the same spot.
             BotSteer::UnderworldProbe const probe = BotSteer::ProbeUnderworld(bot);
