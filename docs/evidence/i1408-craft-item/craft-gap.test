@@ -1,0 +1,27 @@
+# The client side of the Martyr's Crown (spell 1228942) craft on Chana after stage.test: what the client's own
+# crafting path needs that the staging block does not give
+wth-char Chana
+# staged state still holds after the relog
+expect 'eval return {k=IsPlayerSpell(1228942), s=C_Item.GetItemCount(274476)}' 'results[0].k' == true
+expect 'eval return {s=C_Item.GetItemCount(274476)}' 'results[0].s' == 6
+# 1. the profession: .setskill 197/2918 does not make Tailoring a known profession on the client
+expect 'eval return {p={GetProfessions()}}' 'results[0].p' == '{}'
+expect 'eval return {k=IsPlayerSpell(3908)}' 'results[0].k' == false
+expect 'eval return {r=C_TradeSkillUI.OpenTradeSkill(197)}' 'results[0].r' == false
+expect 'eval return {r=C_TradeSkillUI.OpenTradeSkill(2918)}' 'results[0].r' == false
+# 2. the schematic: slots 1 (Arcanoweave Bolt x12) and 2 (Radiant Shard x6) are required basic reagents
+expect 'eval local r=C_TradeSkillUI.GetRecipeSchematic(1228942,false).reagentSlotSchematics[5] return {r.dataSlotIndex,r.reagentType,r.quantityRequired,r.required,r.reagents}' 'results[0]' == '[1,1,12,true,[{"itemID":239198},{"itemID":239200}]]'
+expect 'eval local r=C_TradeSkillUI.GetRecipeSchematic(1228942,false).reagentSlotSchematics[6] return {r.dataSlotIndex,r.reagentType,r.quantityRequired,r.required,r.reagents}' 'results[0]' == '[2,1,6,true,[{"itemID":243602},{"itemID":243603}]]'
+expect 'eval local r=C_TradeSkillUI.GetRecipeSchematic(1228942,false).reagentSlotSchematics[7] return {r.dataSlotIndex,r.reagentType,r.quantityRequired,r.required}' 'results[0]' == '[3,0,2,true]'
+expect 'eval local r=C_TradeSkillUI.GetRecipeSchematic(1228942,false).reagentSlotSchematics[10] return {r.dataSlotIndex,r.quantityRequired,r.required,r.reagents}' 'results[0]' == '[6,80,false,[{"currencyID":3345},{"currencyID":3347},{"currencyID":3445},{"currencyID":3446}]]'
+expect 'eval local t={} for _,i in ipairs({239198,239200,243602,243603}) do t[#t+1]=C_Item.GetItemCount(i) end return t' 'results[0]' == '[0,0,0,0]'
+# 3. the client's own crafting-quality prediction for the three crafts (skill 320, CraftingData 2556 difficulty 395)
+expect 'eval W={{reagent={itemID=239198},dataSlotIndex=1,quantity=12},{reagent={itemID=243602},dataSlotIndex=2,quantity=6},{reagent={itemID=274476},dataSlotIndex=3,quantity=2}} return {1}' '$ok' == 1
+expect 'eval local o=C_TradeSkillUI.GetCraftingOperationInfo(1228942,W,nil,false) return {o.baseSkill,o.bonusSkill,o.baseDifficulty,o.bonusDifficulty,o.craftingQualityID}' 'results[0]' == '[320,0,395,0,7]'
+expect 'eval local w={unpack(W)} w[4]={reagent={currencyID=3445},dataSlotIndex=6,quantity=80} local o=C_TradeSkillUI.GetCraftingOperationInfo(1228942,w,nil,false) return {o.bonusDifficulty,o.craftingQualityID}' 'results[0]' == '[10,6]'
+expect 'eval local w={unpack(W)} w[4]={reagent={currencyID=3446},dataSlotIndex=6,quantity=80} local o=C_TradeSkillUI.GetCraftingOperationInfo(1228942,w,nil,false) return {o.bonusDifficulty,o.craftingQualityID}' 'results[0]' == '[20,6]'
+expect 'eval local w={unpack(W)} w[1]={reagent={itemID=239200},dataSlotIndex=1,quantity=12} local o=C_TradeSkillUI.GetCraftingOperationInfo(1228942,w,nil,false) return {o.bonusSkill,o.craftingQualityID}' 'results[0]' == '[131,8]'
+# 4. CraftRecipe with the Spark-only table: the client sends no CMSG_CAST_SPELL (opcode trace on), the server logs no craft
+expect 'eval local ok=pcall(C_TradeSkillUI.CraftRecipe,1228942,1,{W[3]}) return {ok=ok}' 'results[0].ok' == true
+sleep 3
+assert-log 'Spell::EffectCraftItem|Spell::EvaluateCraft' == 0
