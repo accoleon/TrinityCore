@@ -7274,6 +7274,13 @@ void BotQuestMgr::BuildTargetHints(Player* bot, State& state, BotGuideStep const
             hints.QuestId = ResolveStepQuest(state, *step);
         }
     }
+    // A kill row whose objective is sequenced behind an open objective credited by entering a spawned areatrigger hands
+    // the layer no objective: the trip and EnterSequenceAreaTrigger walk into the trigger first, and a kill before its
+    // credit credits nothing. Once the walk gave the trigger up for the step, the row's creatures are the layer's again.
+    if (step && step->Action == BotGuideAction::Kill && !hints.Entries.empty()
+        && !(state.SequenceTriggerStep == state.Step && state.SequenceTriggerGaveUp)
+        && sBotGuideMgr->FindCreditAreaTrigger(bot, *step))
+        hints.Entries.clear();
 
     // The hunt point: the guide's coordinate, else the nearest spawn of the step's first objective.
     if (step && (hints.ObjectiveLeg || hints.Approach))
