@@ -1,0 +1,10 @@
+12-08 06:30:41.532  5668  Guide.quest.objective            bot         66    29  {"step":594,"quest":66840,"objective":428253,"objective_type":0,"object":191137,"from":0,"to":1,"required":3}
+12-08 06:30:41.532  5670  Guide.step.done                  bot         66    29  {"guide":"Leveling Guides\\Dragonflight (10-70)\\Full Zones (Story + Side Quests)\\The Azure Span (Full Zone)","step":5
+12-08 06:32:09.289  5809  Guide.quest.objective            bot         75    32  {"step":597,"quest":66840,"objective":428253,"objective_type":0,"object":191137,"from":1,"to":2,"required":3}
+12-08 06:32:09.289  5811  Guide.step.done                  bot         75    32  {"guide":"Leveling Guides\\Dragonflight (10-70)\\Full Zones (Story + Side Quests)\\The Azure Span (Full Zone)","step":5
+12-08 06:32:37.705  5909  Guide.quest.objective            bot         79    33  {"step":598,"quest":66840,"objective":428253,"objective_type":0,"object":191137,"from":2,"to":3,"required":3}
+12-08 06:32:37.705  5910  Guide.quest.objectives_done      bot         79    33  {"step":598,"quest":66840}
+12-08 06:32:37.705  5912  Guide.step.done                  bot         79    33  {"guide":"Leveling Guides\\Dragonflight (10-70)\\Full Zones (Story + Side Quests)\\The Azure Span (Full Zone)","step":5
+12-08 06:33:00.092  5949  Guide.quest.objective            bot         80        {"step":599,"quest":66841,"objective":430242,"objective_type":2,"object":377224,"from":0,"to":1,"required":1}
+12-08 06:33:00.348  5955  Guide.quest.objective            bot                   {"step":600,"quest":66841,"objective":428204,"objective_type":1,"object":193382,"from":0,"to":1,"required":1}
+12-08 06:33:00.348  5956  Guide.quest.objectives_done      bot                   {"step":600,"quest":66841}

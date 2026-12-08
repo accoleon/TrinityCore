@@ -6,3 +6,4 @@ db world "SELECT ProvidedItemCount FROM quest_template_addon WHERE ID=66840" == 
 db hotfixes "SELECT COUNT(*) FROM item_sparse WHERE ID=193569 AND MaxCount=1" == 1
 db hotfixes "SELECT COUNT(*) FROM hotfix_data WHERE Id BETWEEN 1597001 AND 1597999" == 130
 log "Quest [0-9]+ has .SourceItemId" == 0
+db world "SELECT PosY FROM areatrigger WHERE SpawnId=99451033" == 3382
