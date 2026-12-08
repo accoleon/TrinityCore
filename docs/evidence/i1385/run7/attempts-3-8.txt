@@ -1,0 +1,263 @@
+## attempt 3 (boot_ms 1796742691000 end_ms 1796743782266)
+boss|window_s|name|dmg_M|dps_k|share_pct
+Explorers|281.4|Gunnar|27.76|98.6|13.7
+Explorers|281.4|Justus|26.3|93.5|13.0
+Explorers|281.4|Keelor|16.33|58.0|8.0
+Explorers|281.4|Halsey|16.18|57.5|8.0
+Explorers|281.4|Argyll|12.6|44.8|6.2
+Explorers|281.4|Wgwarr|11.75|41.8|5.8
+Explorers|281.4|Joel|10.94|38.9|5.4
+Explorers|281.4|Hrwarr|10.37|36.9|5.1
+Explorers|281.4|Yves|10.18|36.2|5.0
+Explorers|281.4|Anders|7.07|25.1|3.5
+Explorers|281.4|Wgmage|6.93|24.6|3.4
+Explorers|281.4|Elrond|6.92|24.6|3.4
+Explorers|281.4|Agdem|5.91|21.0|2.9
+Explorers|281.4|Kozal|4.84|17.2|2.4
+Explorers|281.4|Jayson|4.76|16.9|2.3
+Explorers|281.4|Zenet|4.66|16.6|2.3
+Explorers|281.4|Anson|3.53|12.5|1.7
+Explorers|281.4|Kevyn|3.36|11.9|1.7
+Explorers|281.4|Korban|3.26|11.6|1.6
+Explorers|281.4|Sarsam|2.95|10.5|1.5
+Explorers|281.4|Wgdruid|2.04|7.2|1.0
+Explorers|281.4|Wghunt|1.95|6.9|1.0
+Explorers|281.4|Daniel|1.67|5.9|0.8
+Explorers|281.4|Hrdruid|0.49|1.8|0.2
+Explorers|281.4|Fanley|0.09|0.3|0.0
+what|entry|dmg_M
+per_boss_entry|261835|73.18
+per_boss_entry|261843|67.62
+per_boss_entry|261848|62.06
+what|entry|bots|dmg_M
+adds|0|1|0.6
+check_name|n
+floor_exit_drop|0
+check_name|name|source|spell|overkill|at|x|y
+deaths|Wgdruid|Wgdruid|394046|1053|2026-12-08 15:11:44|-45.0|0.0
+deaths|Sarsam|Sarsam|394046|1033|2026-12-08 15:11:44|-45.0|0.0
+deaths|Anson|Hoji|1308238|201912|2026-12-08 15:17:58|696.7|447.6
+deaths|Anson|Trader Gebbo|1291935|36905|2026-12-08 15:20:06|702.1|444.9
+deaths|Anson|Trader Gebbo|1291935|31172|2026-12-08 15:20:10|693.8|441.7
+check_name|spell|source|deaths
+deaths_by_spell|1291935|Trader Gebbo|2
+deaths_by_spell|394046|Sarsam|1
+deaths_by_spell|394046|Wgdruid|1
+deaths_by_spell|1308238|Hoji|1
+## attempt 4 (boot_ms 1796743804000 end_ms 1796744580686)
+boss|window_s|name|dmg_M|dps_k|share_pct
+Explorers|490.2|Gunnar|27.33|55.8|14.5
+Explorers|490.2|Justus|24.0|49.0|12.8
+Explorers|490.2|Keelor|17.74|36.2|9.4
+Explorers|490.2|Yves|12.9|26.3|6.9
+Explorers|490.2|Argyll|12.19|24.9|6.5
+Explorers|490.2|Halsey|12.15|24.8|6.5
+Explorers|490.2|Joel|10.12|20.6|5.4
+Explorers|490.2|Wgwarr|9.9|20.2|5.3
+Explorers|490.2|Hrwarr|9.02|18.4|4.8
+Explorers|490.2|Wgmage|7.36|15.0|3.9
+Explorers|490.2|Anders|7.06|14.4|3.8
+Explorers|490.2|Agdem|5.62|11.5|3.0
+Explorers|490.2|Elrond|5.3|10.8|2.8
+Explorers|490.2|Kevyn|4.28|8.7|2.3
+Explorers|490.2|Kozal|3.62|7.4|1.9
+Explorers|490.2|Sarsam|3.61|7.4|1.9
+Explorers|490.2|Jayson|2.89|5.9|1.5
+Explorers|490.2|Korban|2.8|5.7|1.5
+Explorers|490.2|Wghunt|2.33|4.7|1.2
+Explorers|490.2|Zenet|2.1|4.3|1.1
+Explorers|490.2|Anson|1.72|3.5|0.9
+Explorers|490.2|Wgdruid|1.62|3.3|0.9
+Explorers|490.2|Daniel|1.43|2.9|0.8
+Explorers|490.2|Hrdruid|0.89|1.8|0.5
+Explorers|490.2|Fanley|0.07|0.1|0.0
+what|entry|dmg_M
+per_boss_entry|261835|58.36
+per_boss_entry|261843|67.62
+per_boss_entry|261848|62.06
+what|entry|bots|dmg_M
+adds|261477|2|3.47
+adds|0|1|0.51
+check_name|n
+floor_exit_drop|0
+check_name|name|source|spell|overkill|at|x|y
+deaths|Wgdruid|Wgdruid|394046|1038|2026-12-08 15:30:17|-45.0|0.0
+deaths|Sarsam|Sarsam|394046|1048|2026-12-08 15:30:17|-45.0|0.0
+deaths|Anson|Trader Gebbo|1291935|43538|2026-12-08 15:35:47|697.4|436.8
+deaths|Anson|Trader Gebbo|1291935|21661|2026-12-08 15:36:18|699.5|435.5
+deaths|Anson|Trader Gebbo|1291935|124430|2026-12-08 15:36:22|699.4|435.6
+deaths|Zenet|Trader Gebbo|1291935|23927|2026-12-08 15:36:49|694.2|436.3
+deaths|Anson|Venomfang Juggernaut|0|8217|2026-12-08 15:38:54|51.7|-1.3
+deaths|Zenet|Venomfang Juggernaut|1303951|45753|2026-12-08 15:41:46|41.6|-1.7
+deaths|Anson|Venomfang Juggernaut|1303951|27283|2026-12-08 15:41:53|34.8|2.2
+deaths|Anson|Venomfang Juggernaut|0|16092|2026-12-08 15:41:59|34.8|2.2
+check_name|spell|source|deaths
+deaths_by_spell|1291935|Trader Gebbo|4
+deaths_by_spell|0|Venomfang Juggernaut|2
+deaths_by_spell|1303951|Venomfang Juggernaut|2
+deaths_by_spell|394046|Sarsam|1
+deaths_by_spell|394046|Wgdruid|1
+## attempt 5 (boot_ms 1796744641000 end_ms 1796745490241)
+boss|window_s|name|dmg_M|dps_k|share_pct
+Explorers|317.4|Justus|26.63|83.9|13.1
+Explorers|317.4|Gunnar|26.18|82.5|12.9
+Explorers|317.4|Keelor|18.15|57.2|8.9
+Explorers|317.4|Halsey|14.5|45.7|7.1
+Explorers|317.4|Argyll|12.85|40.5|6.3
+Explorers|317.4|Yves|12.33|38.8|6.1
+Explorers|317.4|Joel|12.11|38.1|6.0
+Explorers|317.4|Wgwarr|11.14|35.1|5.5
+Explorers|317.4|Hrwarr|8.68|27.3|4.3
+Explorers|317.4|Wgmage|7.8|24.6|3.8
+Explorers|317.4|Elrond|6.86|21.6|3.4
+Explorers|317.4|Anders|6.83|21.5|3.4
+Explorers|317.4|Agdem|5.71|18.0|2.8
+Explorers|317.4|Kozal|5.12|16.1|2.5
+Explorers|317.4|Zenet|5.04|15.9|2.5
+Explorers|317.4|Jayson|4.9|15.4|2.4
+Explorers|317.4|Kevyn|3.81|12.0|1.9
+Explorers|317.4|Sarsam|3.08|9.7|1.5
+Explorers|317.4|Wgdruid|2.4|7.6|1.2
+Explorers|317.4|Wghunt|2.32|7.3|1.1
+Explorers|317.4|Korban|2.14|6.8|1.1
+Explorers|317.4|Anson|1.88|5.9|0.9
+Explorers|317.4|Daniel|1.28|4.0|0.6
+Explorers|317.4|Hrdruid|1.02|3.2|0.5
+Explorers|317.4|Fanley|0.11|0.3|0.1
+what|entry|dmg_M
+per_boss_entry|261835|73.18
+per_boss_entry|261843|67.62
+per_boss_entry|261848|62.06
+what|entry|bots|dmg_M
+adds|261477|1|0.81
+adds|0|1|0.67
+check_name|n
+floor_exit_drop|0
+check_name|name|source|spell|overkill|at|x|y
+deaths|Wgdruid|Wgdruid|394046|1139|2026-12-08 15:44:15|-45.0|0.0
+deaths|Sarsam|Sarsam|394046|1133|2026-12-08 15:44:15|-45.0|0.0
+deaths|Anson|Trader Gebbo|1291935|21661|2026-12-08 15:49:27|696.0|453.9
+deaths|Anson|Trader Gebbo|1291935|16163|2026-12-08 15:50:29|697.3|453.9
+deaths|Korban|Trader Gebbo|1291935|154971|2026-12-08 15:51:06|696.3|448.9
+deaths|Anson|Trader Gebbo|1291935|161020|2026-12-08 15:51:06|697.3|456.4
+deaths|Anson|Venomfang Juggernaut|0|16957|2026-12-08 15:53:40|64.5|-1.1
+deaths|Anson|Venomfang Juggernaut|0|5441|2026-12-08 15:54:54|26.8|-4.2
+deaths|Anson|Venomfang Juggernaut|0|16469|2026-12-08 15:54:59|26.8|-4.2
+deaths|Anson|Venomfang Juggernaut|0|17001|2026-12-08 15:56:14|56.7|-0.2
+deaths|Anson|Venomfang Juggernaut|0|5615|2026-12-08 15:57:19|32.0|0.1
+check_name|spell|source|deaths
+deaths_by_spell|0|Venomfang Juggernaut|5
+deaths_by_spell|1291935|Trader Gebbo|4
+deaths_by_spell|394046|Sarsam|1
+deaths_by_spell|394046|Wgdruid|1
+## attempt 7 (boot_ms 1796746296000 end_ms 1796747052830)
+boss|window_s|name|dmg_M|dps_k|share_pct
+Explorers|261.6|Justus|23.53|89.9|17.6
+Explorers|261.6|Halsey|15.26|58.4|11.4
+Explorers|261.6|Keelor|13.48|51.5|10.1
+Explorers|261.6|Argyll|11.48|43.9|8.6
+Explorers|261.6|Yves|10.51|40.2|7.9
+Explorers|261.6|Joel|9.89|37.8|7.4
+Explorers|261.6|Anders|7.17|27.4|5.4
+Explorers|261.6|Elrond|6.51|24.9|4.9
+Explorers|261.6|Wgmage|5.2|19.9|3.9
+Explorers|261.6|Jayson|4.24|16.2|3.2
+Explorers|261.6|Zenet|3.73|14.3|2.8
+Explorers|261.6|Kozal|3.33|12.7|2.5
+Explorers|261.6|Gunnar|3.07|11.7|2.3
+Explorers|261.6|Kevyn|2.93|11.2|2.2
+Explorers|261.6|Wgdruid|2.38|9.1|1.8
+Explorers|261.6|Sarsam|2.24|8.6|1.7
+Explorers|261.6|Agdem|1.93|7.4|1.4
+Explorers|261.6|Daniel|1.72|6.6|1.3
+Explorers|261.6|Hrwarr|1.68|6.4|1.3
+Explorers|261.6|Wgwarr|1.31|5.0|1.0
+Explorers|261.6|Anson|0.69|2.6|0.5
+Explorers|261.6|Korban|0.43|1.7|0.3
+Explorers|261.6|Wghunt|0.41|1.6|0.3
+Explorers|261.6|Hrdruid|0.22|0.8|0.2
+Explorers|261.6|Fanley|0.1|0.4|0.1
+what|entry|dmg_M
+per_boss_entry|261835|35.76
+per_boss_entry|261843|67.62
+per_boss_entry|261848|30.06
+what|entry|bots|dmg_M
+adds|261477|7|11.13
+adds|0|1|0.03
+check_name|n
+floor_exit_drop|0
+check_name|name|source|spell|overkill|at|x|y
+deaths|Wgdruid|Wgdruid|394046|1038|2026-12-08 16:11:49|-45.0|0.0
+deaths|Sarsam|Sarsam|394046|1048|2026-12-08 16:11:50|-45.0|0.0
+deaths|Korban|Trader Gebbo|1291935|76684|2026-12-08 16:16:47|703.9|441.3
+deaths|Anson|Trader Gebbo|1291935|149059|2026-12-08 16:16:47|704.0|442.0
+deaths|Wghunt|Trader Gebbo|1291935|43645|2026-12-08 16:16:47|703.7|441.6
+deaths|Anson|Trader Gebbo|1291935|47978|2026-12-08 16:16:51|704.0|442.0
+deaths|Wgwarr|Trader Gebbo|1291935|37850|2026-12-08 16:16:51|704.1|441.9
+deaths|Hrwarr|Trader Gebbo|1291935|64673|2026-12-08 16:16:51|703.8|441.5
+deaths|Gunnar|Trader Gebbo|1291935|68774|2026-12-08 16:16:51|703.8|441.6
+deaths|Wghunt|Hoji|1308238|22263|2026-12-08 16:17:18|703.8|442.7
+deaths|Hrdruid|Trader Gebbo|1291935|55310|2026-12-08 16:17:22|701.8|444.8
+deaths|Agdem|Trader Gebbo|1291935|76234|2026-12-08 16:17:22|701.8|444.9
+deaths|Kozal|Trader Gebbo|1291935|195|2026-12-08 16:19:30|699.5|435.9
+deaths|Wgmage|Trader Gebbo|1291935|72656|2026-12-08 16:19:30|702.2|448.4
+deaths|Kevyn|Trader Gebbo|1291935|23485|2026-12-08 16:19:57|700.3|435.9
+deaths|Argyll|Trader Gebbo|1291935|60806|2026-12-08 16:19:57|700.3|435.9
+deaths|Keelor|Trader Gebbo|1291935|121740|2026-12-08 16:19:57|700.4|437.0
+deaths|Sarsam|Trader Gebbo|1291935|31321|2026-12-08 16:19:57|700.3|435.9
+deaths|Joel|Trader Gebbo|1291935|193964|2026-12-08 16:19:57|700.3|435.9
+deaths|Zenet|Trader Gebbo|1291935|110036|2026-12-08 16:19:57|700.3|435.9
+deaths|Wgdruid|Trader Gebbo|1291935|4486|2026-12-08 16:19:57|700.3|435.8
+deaths|Daniel|Trader Gebbo|1291935|17183|2026-12-08 16:19:57|700.3|435.7
+deaths|Yves|Trader Gebbo|1291935|63473|2026-12-08 16:19:57|700.4|436.6
+deaths|Fanley|Trader Gebbo|1291935|57639|2026-12-08 16:19:57|700.3|435.9
+deaths|Justus|Trader Gebbo|1291935|39878|2026-12-08 16:20:01|700.3|433.6
+deaths|Joel|Trader Gebbo|1291935|89143|2026-12-08 16:20:01|700.3|433.6
+deaths|Jayson|Trader Gebbo|1291935|25891|2026-12-08 16:20:01|700.3|435.7
+deaths|Anders|Trader Gebbo|1291935|63237|2026-12-08 16:20:01|700.3|433.7
+deaths|Elrond|Trader Gebbo|1291935|113689|2026-12-08 16:20:32|702.3|439.0
+deaths|Halsey|Hoji|1308238|111122|2026-12-08 16:20:42|700.3|435.8
+deaths|Anson|Venomfang Juggernaut|1303951|72882|2026-12-08 16:22:16|124.8|-12.1
+deaths|Wgdruid|Wgdruid|394046|1053|2026-12-08 16:23:52|-45.0|0.0
+deaths|Sarsam|Sarsam|394046|1133|2026-12-08 16:23:52|-45.0|0.0
+check_name|spell|source|deaths
+deaths_by_spell|1291935|Trader Gebbo|26
+deaths_by_spell|394046|Sarsam|2
+deaths_by_spell|394046|Wgdruid|2
+deaths_by_spell|1308238|Hoji|2
+deaths_by_spell|1303951|Venomfang Juggernaut|1
+## attempt 8 (boot_ms 1796747071000 end_ms 1796747862810)
+boss|window_s|name|dmg_M|dps_k|share_pct
+Explorers|281.6|Justus|25.43|90.3|12.5
+Explorers|281.6|Gunnar|25.09|89.1|12.4
+Explorers|281.6|Keelor|16.45|58.4|8.1
+Explorers|281.6|Halsey|15.55|55.2|7.7
+Explorers|281.6|Argyll|12.48|44.3|6.2
+Explorers|281.6|Yves|11.35|40.3|5.6
+Explorers|281.6|Joel|10.93|38.8|5.4
+Explorers|281.6|Wgwarr|10.82|38.4|5.3
+Explorers|281.6|Hrwarr|9.66|34.3|4.8
+Explorers|281.6|Agdem|9.35|33.2|4.6
+Explorers|281.6|Anders|7.24|25.7|3.6
+Explorers|281.6|Wgmage|6.64|23.6|3.3
+Explorers|281.6|Elrond|6.48|23.0|3.2
+Explorers|281.6|Kozal|4.73|16.8|2.3
+Explorers|281.6|Anson|4.67|16.6|2.3
+Explorers|281.6|Korban|4.51|16.0|2.2
+Explorers|281.6|Zenet|4.49|16.0|2.2
+Explorers|281.6|Jayson|4.14|14.7|2.0
+Explorers|281.6|Kevyn|3.32|11.8|1.6
+Explorers|281.6|Sarsam|2.35|8.3|1.2
+Explorers|281.6|Wgdruid|2.14|7.6|1.1
+Explorers|281.6|Wghunt|1.96|7.0|1.0
+Explorers|281.6|Hrdruid|1.67|5.9|0.8
+Explorers|281.6|Daniel|1.38|4.9|0.7
+Explorers|281.6|Fanley|0.03|0.1|0.0
+what|entry|dmg_M
+per_boss_entry|261835|73.18
+per_boss_entry|261843|67.62
+per_boss_entry|261848|62.06
+what|entry|bots|dmg_M
+adds|0|1|0.22
+check_name|n
+floor_exit_drop|0
