@@ -242,6 +242,7 @@ struct SpellCraftingResult
     float QualityProgress = 0.0f;
     int32 CraftingQualityID = 0;
     int32 QualityTier = 0;
+    int32 SlotBase = 0;
     std::vector<int32> ItemBonusTreeIDs;
     std::vector<std::pair<int32 /*itemId*/, int32 /*count*/>> Items;
     std::vector<std::pair<int32 /*currencyId*/, int32 /*count*/>> Currencies;
@@ -638,6 +639,7 @@ class TC_GAME_API Spell
         std::vector<SpellCraftingReagent> m_craftingReagents; // CraftingReagents of the client cast request (modified crafting reagent slots)
         // Resolves the provided reagents of a SPELL_EFFECT_CRAFT_ITEM against the spell's ModifiedCraftingSpellSlot rows
         SpellCastResult EvaluateCraft(uint32 craftingDataId, SpellCraftingResult* result, int32* param1 = nullptr) const;
+        SpellCastResult EvaluateCraftForSlotBase(uint32 craftingDataId, int32 slotBase, SpellCraftingResult* result, int32* param1) const;
         uint32 m_castFlagsEx;
         union
         {

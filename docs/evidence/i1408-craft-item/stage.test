@@ -1,0 +1,21 @@
+# Staging for the Martyr's Crown (spell 1228942) crafts on the client character Chana: only the task's listed GM
+# lines, typed by Chana herself; every step is read back from the client before the crafts rely on it
+wth-char Chana
+expect 'eval return {f=C_Container.GetContainerNumFreeSlots(1)+C_Container.GetContainerNumFreeSlots(2)}' 'results[0].f' >= 8
+type .levelup 81
+expect 'eval return {l=UnitLevel("player")}' 'results[0].l' == 90
+type .learn 1228942
+type .setskill 197 100 100
+type .setskill 2918 320 320
+type .additem 251691 15
+type .additem 236949 24
+type .additem 251283 3
+type .additem 238522 3
+type .additem 274476 6
+type .modify currency 3445 80
+type .modify currency 3446 80
+console saveall
+expect 'eval return {k=IsPlayerSpell(1228942)}' 'results[0].k' == true
+expect 'eval local t={} for _,i in ipairs({251691,236949,251283,238522,274476}) do t[#t+1]=C_Item.GetItemCount(i) end return t' 'results[0]' == '[15,24,3,3,6]'
+expect 'eval return {n=C_CurrencyInfo.GetCurrencyInfo(3445).quantity}' 'results[0].n' == 80
+expect 'eval return {n=C_CurrencyInfo.GetCurrencyInfo(3446).quantity}' 'results[0].n' == 80
