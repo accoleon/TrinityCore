@@ -7605,6 +7605,12 @@ bool BotAI::UpdateCombatHazardAvoidance()
         shape.Frontal = hazard.Frontal;
         shape.HalfAngle = hazard.HalfAngle;
         shape.Facing = hazard.Facing;
+        if (hazard.HalfWidth > 0.0f)
+        {
+            // A line hits a target whose body reaches into it: its half width and its length grow by the bot's reach.
+            shape.HalfWidth = hazard.HalfWidth + me->GetCombatReach();
+            shape.Radius = hazard.Radius + me->GetCombatReach();
+        }
         query.Shapes.push_back(shape);
     }
 
