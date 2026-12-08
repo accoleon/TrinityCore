@@ -17,6 +17,7 @@
 
 #include "AreaTrigger.h"
 #include "AreaTriggerAI.h"
+#include "BotHazardMgr.h"
 #include "Containers.h"
 #include "Creature.h"
 #include "GameTime.h"
@@ -39,6 +40,7 @@
 #include "TemporarySummon.h"
 #include "the_venomous_abyss.h"
 #include <algorithm>
+#include <deque>
 #include <set>
 #include <vector>
 
@@ -344,6 +346,17 @@ Position RandomFloorPoint(Unit const* reference, Position const& center, float m
     float const dist = frand(minRadius, radius);
     Position pos(center.GetPositionX() + dist * std::cos(angle), center.GetPositionY() + dist * std::sin(angle), center.GetPositionZ());
     reference->UpdateAllowedPositionZ(pos.GetPositionX(), pos.GetPositionY(), pos.m_positionZ);
+    return pos;
+}
+
+// A point within `radius` of `center` at the height a player stands on there: the collision floor, unless that floor
+// lies more than 5 yd under `center` (a venom pool's surface has no collision floor; its bed is 20 yd lower), where the
+// point keeps `center`'s height.
+Position RandomSurfacePoint(Unit const* reference, Position const& center, float minRadius, float radius)
+{
+    Position pos = RandomFloorPoint(reference, center, minRadius, radius);
+    if (pos.GetPositionZ() < center.GetPositionZ() - 5.0f)
+        pos.m_positionZ = center.GetPositionZ();
     return pos;
 }
 
@@ -2007,6 +2020,9 @@ struct boss_twin_fangs : public VenomousAbyssBossAI
 
     bool IsVexhul() const { return me->GetEntry() == BOSS_VEXHUL; }
 
+    // How long a Sanguine Storm glob falls between its marked point and its impact.
+    static constexpr uint32 SanguineStormFallMs = 2000;
+
     void Reset() override
     {
         _Reset();
@@ -2015,6 +2031,7 @@ struct boss_twin_fangs : public VenomousAbyssBossAI
         _stormImpacts = 0;
         _feastStrikes = 0;
         _stoneBreakerTarget = Position();
+        _fallingGlobs.clear();
         RemovePlayerAuras();
     }
 
@@ -2088,6 +2105,13 @@ struct boss_twin_fangs : public VenomousAbyssBossAI
 
         events.Update(diff);
 
+        // The Sanguine Storm globs whose fall is over land.
+        while (!_fallingGlobs.empty() && _fallingGlobs.front().first <= GameTime::GetGameTimeMS())
+        {
+            CastAt(SPELL_SANGUINE_STORM_IMPACT, _fallingGlobs.front().second);
+            _fallingGlobs.pop_front();
+        }
+
         while (uint32 eventId = events.ExecuteEvent())
         {
             if ((eventId == EVENT_CAUSTIC_DELUGE || eventId == EVENT_VENOMOUS_EMERGENCE || eventId == EVENT_STONE_BREAKER
@@ -2148,7 +2172,13 @@ struct boss_twin_fangs : public VenomousAbyssBossAI
                 {
                     Unit* target = TankTarget();
                     if (target)
+                    {
                         BeginCastAt(SPELL_STONE_BREAKER, target->GetPosition(), 1500ms, EVENT_STONE_BREAKER_IMPACT);
+                        // The slam's point is marked for its 1.5 s cast: everyone but its tank steps out (the slam must
+                        // strike somebody, or it hits the whole raid).
+                        BotHazard::NotePendingImpact(me, _stoneBreakerTarget.GetPositionX(), _stoneBreakerTarget.GetPositionY(),
+                            BotHazard::GetAreaSpellRadius(SPELL_STONE_BREAKER, me), SPELL_STONE_BREAKER, 1500, target->GetGUID());
+                    }
                     break;
                 }
                 case EVENT_STONE_BREAKER_IMPACT:
@@ -2233,10 +2263,14 @@ struct boss_twin_fangs : public VenomousAbyssBossAI
                 }
                 case EVENT_SANGUINE_STORM_IMPACT:
                 {
+                    // A glob each second falls near a random player, on the surface that player stands on; its point is
+                    // marked while it falls and the impact lands SanguineStormFallMs later.
                     for (Player* player : RandomPlayers(me, 1))
                     {
-                        Position pos = RandomFloorPoint(me, player->GetPosition(), 0.0f, 5.0f);
-                        CastAt(SPELL_SANGUINE_STORM_IMPACT, pos);
+                        Position const pos = RandomSurfacePoint(me, player->GetPosition(), 0.0f, 5.0f);
+                        BotHazard::NotePendingImpact(me, pos.GetPositionX(), pos.GetPositionY(),
+                            BotHazard::GetAreaSpellRadius(SPELL_SANGUINE_STORM_IMPACT, me), SPELL_SANGUINE_STORM_IMPACT, SanguineStormFallMs);
+                        _fallingGlobs.push_back({ GameTime::GetGameTimeMS() + SanguineStormFallMs, pos });
                     }
                     if (++_stormImpacts < 18)
                         events.ScheduleEvent(EVENT_SANGUINE_STORM_IMPACT, 1s);
@@ -2260,6 +2294,7 @@ private:
     uint32 _feastStrikes = 0;
     Position _stoneBreakerTarget;
     std::set<ObjectGuid> _floodHit;
+    std::deque<std::pair<uint32, Position>> _fallingGlobs;
 };
 
 // 264023 - Spawn of Vexhul: joins the fight where Venomous Emergence calls it and spits (Corrosive Spit, a 5 s cast) at

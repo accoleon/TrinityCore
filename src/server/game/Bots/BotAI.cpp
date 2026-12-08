@@ -11013,16 +11013,23 @@ namespace
     constexpr uint8 EncounterCross = 6;
     constexpr float EncounterSearchYards = 150.0f;
 
+    // The member that places an encounter's priority marks: the living party tank with the lowest guid on the map, or,
+    // with every tank dead, the living member with the lowest guid (the adds still need their marks).
     bool IsEncounterMarker(Player* bot)
     {
         Group* const group = bot->GetGroup();
-        if (!group || !bot->IsAlive() || !sBotLfgMgr->IsPartyTank(bot))
+        if (!group || !bot->IsAlive())
             return false;
+        bool const tank = sBotLfgMgr->IsPartyTank(bot);
         for (GroupReference const& reference : group->GetMembers())
         {
             Player* const member = reference.GetSource();
-            if (member && member != bot && member->IsAlive() && member->GetMap() == bot->GetMap()
-                && sBotLfgMgr->IsPartyTank(member) && member->GetGUID() < bot->GetGUID())
+            if (!member || member == bot || !member->IsAlive() || member->GetMap() != bot->GetMap())
+                continue;
+            bool const memberTank = sBotLfgMgr->IsPartyTank(member);
+            if (memberTank && !tank)
+                return false;
+            if (memberTank == tank && member->GetGUID() < bot->GetGUID())
                 return false;
         }
         return true;
