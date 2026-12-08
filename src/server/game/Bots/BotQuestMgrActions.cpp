@@ -797,6 +797,7 @@ namespace
     char const* const STOP_KILL_NO_TARGET = "kill_no_target";
     char const* const STOP_INTERACTION_NO_CREDIT = "interaction_no_credit";
     char const* const STOP_HOME_NO_INNKEEPER = "home_no_innkeeper";
+    char const* const STOP_BUY_NOT_SOLD = "not_sold";
     char const* const STOP_CLICK_NO_GAMEOBJECT = "click_no_gameobject";
 
     /// Why `Player::CanTakeQuest(quest, false)` rejected \a quest for \a bot,
@@ -8259,9 +8260,16 @@ void BotQuestMgr::DoHome(Player* bot, State& state, BotGuideStep const& step)
 
 void BotQuestMgr::DoBuy(Player* bot, State& state, BotGuideStep const& step)
 {
-    // The buy step: any outcome but a walk moves the route on (a failure is one event, then the step is skipped).
+    // The buy step: any outcome but a walk moves the route on (a failure is one event, then the step is skipped),
+    // except a vendor that does not sell the item: the quest cannot be finished from here, so the step stops.
     char const* reason = "";
     BuyResult const result = BuyCore(bot, state, step, "buy_step", reason);
+    if (result == BuyResult::Failed && !strcmp(reason, STOP_BUY_NOT_SOLD))
+    {
+        FailStep(bot, state, step.QuestId, STOP_BUY_NOT_SOLD, "vendor " + std::to_string(step.NpcId)
+            + " does not sell item " + std::to_string(step.ItemId));
+        return;
+    }
     // A purchase credits a creature objective of the row's quest that nothing in the world data credits: the
     // mechanic skip counts it once the item is in the bags.
     if (result == BuyResult::Done && step.QuestId && step.ObjectiveIndex >= 1 && bot->GetItemCount(step.ItemId))
