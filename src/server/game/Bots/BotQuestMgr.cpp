@@ -5826,6 +5826,10 @@ void BotQuestMgr::DoBoundTalk(Player* bot, State& state, BotGuideStep const& ste
         if (questId && CreditTalkToObjective(bot, state, questId, step.NpcId))
             return;
 
+        // The row's own objective counts a spell learned from the NPC's trainer option.
+        if (CreditTrainerObjective(bot, state, step))
+            return;
+
         // The NPC's SmartAI gossip hello credits the row's own MONSTER objective creature: the hello at the creature
         // that stands at the row's point (any creature whose hello gives that credit) runs its whole script.
         if (CreditGossipHelloProxyObjective(bot, state, step, uncreditedTry))
