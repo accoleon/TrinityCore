@@ -218,6 +218,8 @@ public:
     // the bonus lists with the item's upgrade track bonus list replaced by rank (1-based) of the same track; empty without a track
     std::vector<int32> SelectTrackRank(std::vector<int32> const& bonusListIDs, uint32 rank) const;
     void OnKeystoneCompleted(Player* player, MapChallengeModeEntry const* challengeMode, uint32 level);
+    // the DungeonEncounter ID that completes the dungeon map; 0 when none is known
+    uint32 GetFinalDungeonEncounter(uint32 mapId) const;
 
 private:
     WeeklyRewardMgr() = default;
@@ -225,7 +227,6 @@ private:
     bool CanEarnCredit(Player const* player) const;
     // the upgrade tracks (ItemBonusListGroupIDs) the item's bonus trees give in the active season
     std::vector<uint32> GetItemTrackGroups(uint32 itemId) const;
-    uint32 GetFinalDungeonEncounter(uint32 mapId) const;
 
     std::unordered_map<uint32, std::vector<uint32>> _seasonThresholds;   // DisplaySeason ID -> WeeklyRewardChestThreshold IDs
     std::unordered_map<uint32, std::vector<uint32>> _dungeonLoot;        // map -> item ids

@@ -31,6 +31,7 @@
 #include "ScriptedCreature.h"
 #include "ScriptedGossip.h"
 #include "ScenarioMgr.h"
+#include "SeasonCrests.h"
 #include "WeeklyRewards.h"
 #include "WorldSession.h"
 
@@ -49,6 +50,7 @@ void TransitionDelveToRewardScenario(InstanceMap* instanceMap, uint32 tierIndex)
         TC_LOG_ERROR("scripts.delve", "Delve map {}: failed to create reward scenario {}", instanceMap->GetId(), info->RewardScenarioId);
 
     sWeeklyRewardMgr->OnDelveCompleted(instanceMap, tierIndex + 1);
+    sSeasonCrestMgr->OnDelveCompleted(instanceMap, tierIndex + 1);
 }
 
 enum DelveSystemConsts

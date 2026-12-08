@@ -7445,8 +7445,10 @@ void Player::ModifyCurrency(uint32 id, int32 amount, CurrencyGainSource gainSour
 
         // Max cap
         uint32 maxCap = GetCurrencyMaxQuantity(currency, false, gainSource == CurrencyGainSource::UpdatingVersion);
-        if (maxCap && amount > 0 && (itr->second.Quantity + amount) > maxCap)
-            amount = maxCap - itr->second.Quantity;
+        // a currency that counts total earned is capped on what was earned, so spending does not open room to earn again
+        uint32 capped = currency->HasTotalEarned() ? itr->second.EarnedQuantity : itr->second.Quantity;
+        if (maxCap && amount > 0 && (capped + amount) > maxCap)
+            amount = capped < maxCap ? maxCap - capped : 0;
     }
 
     // Underflow protection
@@ -7654,7 +7656,12 @@ uint32 Player::GetCurrencyMaxQuantity(CurrencyTypesEntry const* currency, bool o
 
     uint32 maxQuantity = currency->MaxQty;
     if (currency->MaxQtyWorldStateID)
+    {
         maxQuantity = WorldStateMgr::GetValue(currency->MaxQtyWorldStateID, GetMap());
+        // a world state value of 0 removes the cap
+        if (!maxQuantity)
+            return 0;
+    }
 
     uint32 increasedCap = 0;
     if (currency->GetFlags().HasFlag(CurrencyTypesFlags::DynamicMaximum))

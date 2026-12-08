@@ -20,6 +20,7 @@
 */
 
 #include "World.h"
+#include "SeasonCrests.h"
 #include "WeeklyRewards.h"
 #include "AccountMgr.h"
 #include "AchievementMgr.h"
@@ -2096,6 +2097,9 @@ bool World::SetInitialWorldSettings()
 
     TC_LOG_INFO("server.loading", "Loading the Great Vault season slots and dungeon loot...");
     sWeeklyRewardMgr->LoadFromDB();
+
+    TC_LOG_INFO("server.loading", "Loading the season crest rewards...");
+    sSeasonCrestMgr->LoadFromDB();
 
     TC_LOG_INFO("server.loading", "Calculate random battleground reset time...");
     InitRandomBGResetTime();
