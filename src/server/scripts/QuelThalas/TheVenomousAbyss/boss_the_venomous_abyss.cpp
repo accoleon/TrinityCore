@@ -2116,12 +2116,13 @@ struct boss_twin_fangs : public VenomousAbyssBossAI
                         me->CastSpell(player, SPELL_VENOMOUS_EMERGENCE_HIT, Triggered());
                         me->CastSpell(player, SPELL_ETERNAL_VENOM, Triggered());
                     }
+                    // The spawns rise from the venom at Vexhul's own depth: the pool's bed is no collision floor (the one
+                    // under it lies 20 yd lower), so the height is not snapped to the ground.
                     float const angle = frand(0.0f, 2.0f * float(M_PI));
                     for (uint32 i = 0; i < 3; ++i)
                     {
                         float const a = angle + float(i) * 2.0f * float(M_PI) / 3.0f;
                         Position pos(me->GetPositionX() + 8.0f * std::cos(a), me->GetPositionY() + 8.0f * std::sin(a), me->GetPositionZ());
-                        me->UpdateAllowedPositionZ(pos.GetPositionX(), pos.GetPositionY(), pos.m_positionZ);
                         me->SummonCreature(NPC_SPAWN_OF_VEXHUL, pos, TEMPSUMMON_CORPSE_TIMED_DESPAWN, 10s);
                     }
                     break;
