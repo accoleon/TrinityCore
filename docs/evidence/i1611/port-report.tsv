@@ -1,0 +1,279 @@
+action	entry	name	detail
+add	189993	Portal to Theramore	type 22, zygor: 1 spawns (template differs (kept ours): Data5 ours 924 LoreWalker 0)
+add	201951	Well of Tranquility	type 10, objective+goober_quest: 1 spawns (template differs (kept ours): ContentTuningId ours 78 LoreWalker 0)
+add	208545	Ash Pile	type 10, goober_quest+goober_credit: 1 spawns (template differs (kept ours): ContentTuningId ours 165 LoreWalker 0)
+add	369687	Climbing Gear	type 10, goober_credit+zygor: 1 spawns (template differs (kept ours): name ours Climbing Gear LoreWalker )
+add	375668	Misty Treasure Chest	type 3, zygor: 1 spawns (template differs (kept ours): name ours Misty Treasure Chest LoreWalker , Data1 ours 0 LoreWalker 375668, Data2 ours 1 LoreWalker 30, Data20 ours 16 LoreWalker 2064, Data31 ours 0 LoreWalker 1, ContentTuningId ours 2151 LoreWalker 0)
+skip	376105	Essence of Awakening	no LoreWalker spawn left (1 malformed, 0 duplicate, 0 on ours)
+add	376166	Elemental Drainer	type 10, zygor: 6 spawns (template differs (kept ours): Data0 ours 43 LoreWalker 93, Data3 ours 1 LoreWalker 20)
+add	376240	Climbing Gear	type 10, zygor: 1 spawns (template differs (kept ours): name ours Climbing Gear LoreWalker )
+add	376244	Clinging Gustbloom	type 3, questitem: 1 spawns (template differs (kept ours): name ours Clinging Gustbloom LoreWalker , Data1 ours 0 LoreWalker 376244, Data2 ours 1 LoreWalker 30, ContentTuningId ours 2151 LoreWalker 0)
+add	376333	Crystal Focus	type 10, goober_credit+zygor: 1 spawns (template differs (kept ours): ContentTuningId ours 2388 LoreWalker 0)
+skip	376382	Portal to Ardenweald	no gameobject_template of ours
+skip	376450	Otter Burrow	no LoreWalker spawn left (2 malformed, 0 duplicate, 0 on ours)
+add	376461	Boku's Belongings	type 10, zygor: 3 spawns (3 spawns to phase 0; template differs (kept ours): type ours 10 LoreWalker 3, displayId ours 73544 LoreWalker 74947, Data0 ours 43 LoreWalker 1691, Data1 ours 0 LoreWalker 376461, Data2 ours 0 LoreWalker 30, Data4 ours 0 LoreWalker 1, Data5 ours 0 LoreWalker 1, Data14 ours 193761 LoreWalker 24982, Data19 ours 28149 LoreWalker 0, Data20 ours 1 LoreWalker 2048, Data23 ours 1 LoreWalker 0, Data31 ours 0 LoreWalker 1, ContentTuningId ours 2152 LoreWalker 0)
+add	376476	Empowerment Totem	type 10, goober_quest+goober_credit+zygor: 4 spawns (template differs (kept ours): ContentTuningId ours 2258 LoreWalker 0)
+add	376483	Matriarch's Egg Bowl	type 10, goober_credit+zygor: 1 spawns
+add	376502	Protodragon Rib Cage	type 10, goober_credit+zygor: 1 spawns
+add	376539	Simmering Bluefeather Chunk Stew	type 10, goober_credit+zygor: 1 spawns
+skip	376611	Dragonhorn Mouthpiece	no LoreWalker spawn left (1 malformed, 0 duplicate, 0 on ours)
+add	376635	Decay Totem	type 10, goober_credit: 9 spawns
+add	376743	Fragmented Dragon Record	type 10, goober_quest+zygor: 1 spawns (template differs (kept ours): name ours Fragmented Dragon Record LoreWalker , ContentTuningId ours 2284 LoreWalker 0)
+add	376759	Elemental Gateway	type 10, goober_credit+zygor: 1 spawns (template differs (kept ours): ContentTuningId ours 2367 LoreWalker 0)
+skip	376801	Pile of Driftwood	no gameobject_template of ours
+skip	376802	Pile of Driftwood	no gameobject_template of ours
+skip	376805	Whalebone Fragment	no gameobject_template of ours
+skip	376884	Uktulut Bone Spear	no gameobject_template of ours
+skip	376929	Emerald Tear	no gameobject_template of ours
+add	376930	Azure Crystal	type 3, questitem: 1 spawns (template differs (kept ours): Data1 ours 0 LoreWalker 376930, Data2 ours 1 LoreWalker 30, Data20 ours 0 LoreWalker 2048, Data31 ours 0 LoreWalker 1, ContentTuningId ours 2424 LoreWalker 0)
+add	376941	The Titanic Comedy	type 3, questitem: 1 spawns (template differs (kept ours): Data2 ours 1 LoreWalker 30, ContentTuningId ours 2285 LoreWalker 0)
+add	376945	The Red and the Black Flights	type 3, questitem: 1 spawns (template differs (kept ours): Data2 ours 1 LoreWalker 30, ContentTuningId ours 2285 LoreWalker 0)
+add	376990	Lantern of Karkut	type 10, goober_credit+zygor: 1 spawns (template differs (kept ours): ContentTuningId ours 2306 LoreWalker 0)
+add	377018	Oathstone Fragments	type 10, goober_credit+zygor: 1 spawns (template differs (kept ours): castBarCaption ours Placing LoreWalker Fragments placing and repairing, ContentTuningId ours 2151 LoreWalker 0)
+add	377024	Elemental Gateway	type 10, goober_credit+zygor: 1 spawns (template differs (kept ours): ContentTuningId ours 2367 LoreWalker 0)
+add	377025	Elemental Gateway	type 10, goober_credit+zygor: 1 spawns (template differs (kept ours): Data0 ours 3443 LoreWalker 93, Data22 ours 97984 LoreWalker 0, Data23 ours 1 LoreWalker 0, ContentTuningId ours 2367 LoreWalker 0)
+add	377062	Tyr's Judgment	type 3, questitem+zygor: 1 spawns (template differs (kept ours): Data0 ours 1690 LoreWalker 93, Data1 ours 0 LoreWalker 377062, Data2 ours 1 LoreWalker 0, Data8 ours 66546 LoreWalker 0, Data14 ours 19676 LoreWalker 0, Data17 ours 97809 LoreWalker 0, Data26 ours 389198 LoreWalker 0, ContentTuningId ours 2078 LoreWalker 0)
+add	377063	Try's Vigilance	type 3, questitem+zygor: 1 spawns (template differs (kept ours): Data0 ours 1690 LoreWalker 93, Data1 ours 0 LoreWalker 377063, Data2 ours 1 LoreWalker 0, Data8 ours 66546 LoreWalker 0, Data11 ours 1 LoreWalker 0, Data14 ours 19676 LoreWalker 0, Data17 ours 97778 LoreWalker 0, Data20 ours 2052 LoreWalker 2048, Data26 ours 389197 LoreWalker 0, ContentTuningId ours 2078 LoreWalker 0)
+add	377064	Tyr's Burden	type 3, questitem+zygor: 1 spawns (template differs (kept ours): Data0 ours 1690 LoreWalker 93, Data1 ours 0 LoreWalker 377064, Data2 ours 1 LoreWalker 0, Data8 ours 66546 LoreWalker 0, Data11 ours 1 LoreWalker 0, Data14 ours 19676 LoreWalker 0, Data16 ours 1 LoreWalker 0, Data17 ours 97779 LoreWalker 0, Data20 ours 2116 LoreWalker 2048, Data26 ours 389189 LoreWalker 0, ContentTuningId ours 2078 LoreWalker 0)
+add	377075	Boku's Belongings	type 10, zygor: 2 spawns (1 spawns to phase 0; template differs (kept ours): type ours 10 LoreWalker 3, displayId ours 74859 LoreWalker 74947, size ours 0.7 LoreWalker 1, Data0 ours 43 LoreWalker 1691, Data1 ours 0 LoreWalker 377075, Data2 ours 0 LoreWalker 30, Data4 ours 0 LoreWalker 1, Data5 ours 0 LoreWalker 1, Data14 ours 193761 LoreWalker 24982, Data19 ours 28149 LoreWalker 0, Data20 ours 1 LoreWalker 2048, Data23 ours 1 LoreWalker 0, Data31 ours 0 LoreWalker 1, ContentTuningId ours 2152 LoreWalker 0)
+add	377076	Boku's Belongings	type 10, zygor: 2 spawns (2 spawns to phase 0; template differs (kept ours): type ours 10 LoreWalker 3, Data0 ours 43 LoreWalker 1691, Data1 ours 0 LoreWalker 377076, Data2 ours 0 LoreWalker 30, Data4 ours 0 LoreWalker 1, Data5 ours 0 LoreWalker 1, Data14 ours 193761 LoreWalker 24982, Data19 ours 28149 LoreWalker 0, Data20 ours 1 LoreWalker 2048, Data23 ours 1 LoreWalker 0, Data31 ours 0 LoreWalker 1, ContentTuningId ours 2152 LoreWalker 0)
+add	377098	Overgrown Shrub	type 10, goober_credit+zygor: 25 spawns (3 same-spot duplicates dropped; 9 spawns to phase 0; template differs (kept ours): name ours Overgrown Shrub LoreWalker , castBarCaption ours Pruning LoreWalker )
+skip	377106	Blacktalon Battle Plans	no LoreWalker spawn left (0 malformed, 0 duplicate, 1 on ours)
+add	377109	Temporal Collector	type 10, goober_credit+zygor: 1 spawns (template differs (kept ours): ContentTuningId ours 2388 LoreWalker 0)
+add	377118	Consortium Ledger	type 10, zygor: 1 spawns (template addon flags 0x40000; template differs (kept ours): ContentTuningId ours 2401 LoreWalker 0)
+add	377123	Storage Chest	type 10, zygor: 1 spawns (1 same-spot duplicates dropped; template addon flags 0x40000; template differs (kept ours): ContentTuningId ours 2401 LoreWalker 0)
+add	377193	Time-Lost Amulet	type 10, goober_credit: 1 spawns (template differs (kept ours): ContentTuningId ours 2388 LoreWalker 0)
+add	377232	Time-Lost Cup	type 10, goober_credit: 1 spawns (template differs (kept ours): ContentTuningId ours 2388 LoreWalker 0)
+add	377234	Time-Lost Compass	type 10, goober_credit: 1 spawns (template differs (kept ours): ContentTuningId ours 2388 LoreWalker 0)
+add	377235	Time-Lost Aegis	type 10, goober_credit: 1 spawns (template differs (kept ours): ContentTuningId ours 2388 LoreWalker 0)
+add	377239	Time-Lost Scroll	type 10, goober_credit: 1 spawns (template differs (kept ours): ContentTuningId ours 2388 LoreWalker 0)
+add	377265	Overgrown Weeds	type 10, zygor: 1 spawns (template differs (kept ours): name ours Overgrown Weeds LoreWalker , castBarCaption ours Grabbing LoreWalker )
+add	377319	Storm Pylon	type 10, goober_credit+zygor: 1 spawns (1 malformed rows dropped; template addon flags 0x40000)
+add	377369	Crude Cage	type 10, goober_quest+goober_credit+zygor: 5 spawns (template differs (kept ours): ContentTuningId ours 2153 LoreWalker 0)
+add	377551	Rotting Root	type 10, zygor: 1 spawns
+add	377555	Rotting Root	type 10, zygor: 1 spawns
+add	377556	Rotting Root	type 10, zygor: 1 spawns
+add	377876	Stone Ponoliak Figure	type 10, goober_credit: 1 spawns (template differs (kept ours): ContentTuningId ours 2153 LoreWalker 0)
+add	377998	Titan Lure	type 10, goober_credit+zygor: 1 spawns (template differs (kept ours): ContentTuningId ours 2078 LoreWalker 0)
+add	378055	Coldsnap Sagittate Bush	type 10, goober_credit: 10 spawns
+skip	378079	Wild Leapmaize	no gameobject_template of ours
+skip	378447	Wild Leapmaize	no gameobject_template of ours
+skip	378449	Silver Scale	no gameobject_template of ours
+skip	378706	Ancient Titansteel Ingots	no gameobject_template of ours
+add	378786	Medical Supplies	type 10, goober_credit+zygor: 1 spawns (template differs (kept ours): ContentTuningId ours 2401 LoreWalker 0)
+add	378997	Golden Expedition Compass	type 3, questitem: 1 spawns (template differs (kept ours): name ours Golden Expedition Compass LoreWalker , Data1 ours 0 LoreWalker 378997, Data2 ours 1 LoreWalker 30, Data20 ours 0 LoreWalker 2048, Data31 ours 0 LoreWalker 1, ContentTuningId ours 2309 LoreWalker 0)
+skip	379032	Silver Scale	no gameobject_template of ours
+add	379159	Shovel	type 10, zygor: 15 spawns (3 malformed rows dropped; template differs (kept ours): name ours Shovel LoreWalker )
+skip	379278	Wind Cage	no LoreWalker spawn left (9 malformed, 0 duplicate, 0 on ours)
+skip	380430		no gameobject_template of ours
+add	380502	Siege Arbalest	type 10, zygor: 1 spawns (template differs (kept ours): name ours Siege Arbalest LoreWalker , castBarCaption ours Firing LoreWalker , ContentTuningId ours 2151 LoreWalker 0)
+skip	380518		no gameobject_template of ours
+add	380551	Mysterious Cauldron	type 10, goober_credit: 1 spawns (template differs (kept ours): ContentTuningId ours 2214 LoreWalker 0)
+add	380552	Mysterious Cauldron	type 10, goober_credit: 1 spawns (template differs (kept ours): ContentTuningId ours 2214 LoreWalker 0)
+add	380553	Mysterious Cauldron	type 10, goober_credit: 1 spawns (template differs (kept ours): ContentTuningId ours 2214 LoreWalker 0)
+add	380653	Yennu's Kite	type 3, zygor: 1 spawns (template differs (kept ours): name ours Yennu's Kite LoreWalker , castBarCaption ours Opening LoreWalker Collecting, Data1 ours 0 LoreWalker 380653, Data2 ours 1 LoreWalker 30, Data20 ours 17 LoreWalker 2065, Data31 ours 0 LoreWalker 1, ContentTuningId ours 2151 LoreWalker 0)
+add	380654	Dead Man's Chestplate	type 3, zygor: 1 spawns (template differs (kept ours): name ours Dead Man's Chestplate LoreWalker , castBarCaption ours Opening LoreWalker Collecting, Data1 ours 0 LoreWalker 380654, Data2 ours 1 LoreWalker 30, Data20 ours 17 LoreWalker 2065, Data31 ours 0 LoreWalker 1, ContentTuningId ours 2151 LoreWalker 0)
+add	380837	Warpcaster's Portal	type 22, zygor: 1 spawns (1 spawns to phase 0; 1 SmartAI rows; template differs (kept ours): type ours 22 LoreWalker 10, size ours 1 LoreWalker 0.7, Data0 ours 385365 LoreWalker 0, Data3 ours 1 LoreWalker 3000, Data5 ours 100498 LoreWalker 0, Data6 ours 1 LoreWalker 0, Data19 ours 0 LoreWalker 12412, Data20 ours 0 LoreWalker 1, ContentTuningId ours 482 LoreWalker 0)
+add	380838	Warpcaster's Portal	type 22, zygor: 1 spawns (1 spawns to phase 0; 1 SmartAI rows; template differs (kept ours): type ours 22 LoreWalker 10, size ours 1 LoreWalker 0.7, Data0 ours 385366 LoreWalker 0, Data3 ours 1 LoreWalker 3000, Data5 ours 100498 LoreWalker 0, Data6 ours 1 LoreWalker 0, Data19 ours 0 LoreWalker 12412, Data20 ours 0 LoreWalker 1, ContentTuningId ours 482 LoreWalker 0)
+add	380839	Warpcaster's Portal	type 22, zygor: 1 spawns (1 spawns to phase 0; 1 SmartAI rows; template differs (kept ours): type ours 22 LoreWalker 10, size ours 1 LoreWalker 0.7, Data0 ours 385367 LoreWalker 0, Data3 ours 1 LoreWalker 3000, Data5 ours 100498 LoreWalker 0, Data6 ours 1 LoreWalker 0, Data19 ours 0 LoreWalker 12412, Data20 ours 0 LoreWalker 1, ContentTuningId ours 482 LoreWalker 0)
+add	380840	Torn Riding Pack	type 3, zygor: 1 spawns (1 malformed rows dropped; template differs (kept ours): name ours Torn Riding Pack LoreWalker , castBarCaption ours Opening LoreWalker Collecting, Data1 ours 0 LoreWalker 380840, Data2 ours 1 LoreWalker 30, Data20 ours 17 LoreWalker 2065, Data31 ours 0 LoreWalker 1, ContentTuningId ours 2151 LoreWalker 0)
+add	380849	Fern Spores	type 10, goober_credit+zygor: 14 spawns
+skip	380859	Tuskarr Toy Boat	no LoreWalker spawn left (1 malformed, 0 duplicate, 0 on ours)
+skip	380860	Centaur Horn	no LoreWalker spawn left (1 malformed, 0 duplicate, 0 on ours)
+add	380935	Crude Gnoll Cage	type 10, goober_quest+goober_credit+zygor: 3 spawns (3 spawns to phase 0; template differs (kept ours): ContentTuningId ours 2437 LoreWalker 0)
+skip	380941		no gameobject_template of ours
+add	380955	Ornamented Statue	type 2, zygor: 1 spawns (1 spawns to phase 0)
+skip	381046	Incense Burner	no LoreWalker spawn left (1 malformed, 0 duplicate, 0 on ours)
+add	381094	Elegant Canvas Brush	type 3, zygor: 1 spawns (template differs (kept ours): Data1 ours 0 LoreWalker 381094, Data2 ours 1 LoreWalker 30, Data20 ours 17 LoreWalker 2065, Data31 ours 0 LoreWalker 1, ContentTuningId ours 2154 LoreWalker 0)
+skip	381208	Climbing Gear	no LoreWalker spawn left (1 malformed, 0 duplicate, 0 on ours)
+add	381224	Worldbreaker Cell	type 10, zygor: 1 spawns (template differs (kept ours): name ours Worldbreaker Cell LoreWalker , castBarCaption ours Unlocking LoreWalker , ContentTuningId ours 2151 LoreWalker 0)
+add	381357	Stone Tablet	type 10, zygor: 1 spawns (template differs (kept ours): name ours Stone Tablet LoreWalker )
+add	381358	Stone Tablet	type 10, zygor: 1 spawns (template differs (kept ours): name ours Stone Tablet LoreWalker )
+add	381359	Stone Tablet	type 10, zygor: 1 spawns (template differs (kept ours): name ours Stone Tablet LoreWalker )
+add	381399	Fragrant Plant	type 10, zygor: 1 spawns (template differs (kept ours): ContentTuningId ours 2151 LoreWalker 0)
+add	381424	Acorn	type 10, zygor: 4 spawns (template differs (kept ours): ContentTuningId ours 2154 LoreWalker 0)
+add	381482	Incendiary Runestone	type 10, goober_credit+zygor: 2 spawns (template differs (kept ours): ContentTuningId ours 2378 LoreWalker 0)
+add	381537	Destroyed Brazier	type 10, goober_credit: 1 spawns (template differs (kept ours): ContentTuningId ours 2474 LoreWalker 0)
+add	381538	Destroyed Dragon Table	type 10, goober_credit: 1 spawns (template differs (kept ours): ContentTuningId ours 2474 LoreWalker 0)
+add	381539	Destroyed Dragon Table	type 10, goober_credit: 1 spawns (template differs (kept ours): ContentTuningId ours 2474 LoreWalker 0)
+add	381540	Destroyed Half Arch	type 10, goober_credit: 1 spawns (template differs (kept ours): ContentTuningId ours 2474 LoreWalker 0)
+add	381541	Destroyed Half Arch	type 10, goober_credit: 1 spawns (template differs (kept ours): ContentTuningId ours 2474 LoreWalker 0)
+add	381542	Destroyed Dragon Statue	type 10, goober_credit: 1 spawns (template differs (kept ours): ContentTuningId ours 2474 LoreWalker 0)
+add	381543	Dragon Bone Pile	type 10, goober_credit: 1 spawns (template differs (kept ours): ContentTuningId ours 2474 LoreWalker 0)
+add	381547	Primalist Focus	type 10, goober_credit+zygor: 6 spawns (template differs (kept ours): Data3 ours 1 LoreWalker 30, Data5 ours 0 LoreWalker 1, ContentTuningId ours 2378 LoreWalker 0)
+add	381578	Pilfered Focus	type 10, goober_credit: 1 spawns (template differs (kept ours): name ours Pilfered Focus LoreWalker , castBarCaption ours Collecting LoreWalker )
+skip	381621	Kolgar's Tankard	no gameobject_template of ours
+skip	381654	Broken Fishing Pole	no gameobject_template of ours
+skip	381655	Stuffed Duckling Toy	no gameobject_template of ours
+skip	381666	Seasoned Musken Meat	no LoreWalker spawn left (4 malformed, 0 duplicate, 0 on ours)
+add	381687	Discarded Note	type 2, zygor: 1 spawns (1 same-spot duplicates dropped; template addon not ported (flags 0x4 block use); template differs (kept ours): ContentTuningId ours 2401 LoreWalker 0)
+add	381692	Inert Runestone	type 10, goober_credit+zygor: 1 spawns (1 spawns to phase 0; template differs (kept ours): ContentTuningId ours 2378 LoreWalker 0)
+add	381907	Tuskarr Incense	type 10, goober_credit+zygor: 1 spawns
+skip	381908	Fish Offering	no gameobject_template of ours
+skip	381911	Scepter of Rebirth	no gameobject_template of ours
+add	381953	Lost S.E.L.F.I.E. Camera	type 10, goober_quest+goober_credit+zygor: 1 spawns (template differs (kept ours): ContentTuningId ours 2375 LoreWalker 0)
+add	381956	Stylish Umbrella	type 10, goober_quest+goober_credit+zygor: 1 spawns (template differs (kept ours): ContentTuningId ours 2375 LoreWalker 0)
+add	381961	You-ga for Ogres Manual	type 10, goober_quest+goober_credit: 1 spawns (template differs (kept ours): ContentTuningId ours 2375 LoreWalker 0)
+add	381962	Overturned Beach Chair	type 10, goober_quest+goober_credit+zygor: 1 spawns (template differs (kept ours): ContentTuningId ours 2375 LoreWalker 0)
+add	381965	Boku's Wind Totem	type 10, goober_quest+goober_credit+zygor: 7 spawns (1 same-spot duplicates dropped; template differs (kept ours): ContentTuningId ours 2152 LoreWalker 0)
+add	382082	Incendiary Runestone	type 10, goober_credit+zygor: 2 spawns (template differs (kept ours): ContentTuningId ours 2378 LoreWalker 0)
+add	382193	Chest of the Elements	type 3, questitem: 1 spawns (template differs (kept ours): castBarCaption ours  LoreWalker Collecting, Data1 ours 0 LoreWalker 382193, Data2 ours 0 LoreWalker 30, Data20 ours 1603 LoreWalker 3651, Data31 ours 0 LoreWalker 1, ContentTuningId ours 2385 LoreWalker 0)
+add	383179	Incendiary Runestone	type 10, goober_credit+zygor: 2 spawns (template differs (kept ours): ContentTuningId ours 2378 LoreWalker 0)
+add	383180	Incendiary Runestone	type 10, goober_credit+zygor: 1 spawns (template differs (kept ours): ContentTuningId ours 2378 LoreWalker 0)
+add	383252	Fruit Platter	type 10, zygor: 1 spawns (template addon flags 0x40000)
+add	383676	Papa's Feather	type 10, goober_credit: 1 spawns (template differs (kept ours): ContentTuningId ours 2401 LoreWalker 0)
+add	383819	Incendiary Runestone	type 10, goober_credit+zygor: 1 spawns (template differs (kept ours): ContentTuningId ours 2378 LoreWalker 0)
+add	384516	Beacon	type 10, goober_credit+zygor: 1 spawns
+add	384739	Nest of Coals	type 10, goober_credit+zygor: 1 spawns
+add	384759	Watcher Log	type 10, objective+goober_quest+zygor: 1 spawns (template differs (kept ours): type ours 10 LoreWalker 3, castBarCaption ours  LoreWalker Collecting, Data1 ours 66673 LoreWalker 384759, Data19 ours 30188 LoreWalker 0, Data20 ours 1 LoreWalker 2048, Data23 ours 1 LoreWalker 0, Data31 ours 0 LoreWalker 1, ContentTuningId ours 2078 LoreWalker 0)
+add	384781	Damaged Tome	type 10, objective+goober_quest+zygor: 2 spawns (1 same-spot duplicates dropped)
+skip	384855	Beaver Dam	no LoreWalker spawn left (1 malformed, 0 duplicate, 0 on ours)
+skip	384857	Beaver Dam	no LoreWalker spawn left (3 malformed, 0 duplicate, 0 on ours)
+add	384952	Rustling Bush	type 10, zygor: 1 spawns
+add	384955	Portal to Jade Forest	type 22, zygor: 1 spawns (1 same-spot duplicates dropped; template differs (kept ours): ContentTuningId ours 2424 LoreWalker 0)
+add	384998	Wistera's Pillow	type 10, goober_credit: 1 spawns (1 same-spot duplicates dropped)
+add	385002	Rebel Writings	type 3, zygor: 4 spawns (template differs (kept ours): castBarCaption ours  LoreWalker Collecting, Data20 ours 0 LoreWalker 2048, Data31 ours 0 LoreWalker 1)
+skip	385534	Crimson Cushion	no gameobject_template of ours
+skip	385539	Ancient Watering Can	no gameobject_template of ours
+skip	385540	Garden Planter	no gameobject_template of ours
+skip	385562	Hidden Tome	no gameobject_template of ours
+skip	385563	Hidden Tome	no gameobject_template of ours
+skip	385564	Hidden Tome	no gameobject_template of ours
+skip	385576	Senegos' Magical Tome	no gameobject_template of ours
+skip	385678	Snacks	no gameobject_template of ours
+skip	385769	Fresh Gravestone	no gameobject_template of ours
+skip	385772	Fresh Gravestone	no gameobject_template of ours
+skip	385827	Quill and Ink	no gameobject_template of ours
+skip	385828	Good Night, Azure Span	no gameobject_template of ours
+skip	385829	Awakened Frost	no gameobject_template of ours
+skip	385941	Bite-Sized Ley Crystal	no gameobject_template of ours
+skip	385942	Bloody Axe	no gameobject_template of ours
+skip	385946	Discarded Necklace	no gameobject_template of ours
+skip	385992	Unused Bowl	no gameobject_template of ours
+skip	385994	Bowl	no gameobject_template of ours
+skip	385995	Sand	no gameobject_template of ours
+skip	385996	Whelp's First Hourglass	no gameobject_template of ours
+skip	386043	Comforting Ducky	no gameobject_template of ours
+skip	386046	Manaheart Bloom	no gameobject_template of ours
+add	386057	Tangling Seaweed	type 10, goober_credit+zygor: 2 spawns
+add	386058	Shipwreck Debris	type 10, goober_credit: 3 spawns (11 same-spot duplicates dropped)
+skip	386078	Sweet Snapflower	no gameobject_template of ours
+skip	386116	Sindragosa's Lingering Essence	no gameobject_template of ours
+skip	386117	Malygos's Lingering Essence	no gameobject_template of ours
+skip	386237	Stuffed Doll	no gameobject_template of ours
+skip	386238	Decorative Shrubbery	no gameobject_template of ours
+skip	386239	Decorative Shrubbery	no gameobject_template of ours
+skip	386240	Homely Incense	no gameobject_template of ours
+skip	386343		no gameobject_template of ours
+skip	386402	Incense Burner	no gameobject_template of ours
+skip	386485	Portal to Tomb of Tyr	no gameobject_template of ours
+skip	386491	Mysterious Wand	no gameobject_template of ours
+skip	386536	Tauren Pyre	no gameobject_template of ours
+skip	386538	Centaur Pyre	no gameobject_template of ours
+add	386646	Devouring Thirst	type 10, goober_credit: 1 spawns (2 same-spot duplicates dropped; template differs (kept ours): ContentTuningId ours 2589 LoreWalker 0)
+skip	387427	Manaheart Bloom	no gameobject_template of ours
+skip	387431	Verdant Manaheart	no gameobject_template of ours
+add	387517	Infusing Hammer	type 10, zygor: 2 spawns (2 spawns to phase 0)
+skip	388492	Manaheart Bloom	no gameobject_template of ours
+add	388517	Envoy Charter	type 10, zygor: 1 spawns (template differs (kept ours): ContentTuningId ours 2589 LoreWalker 0)
+skip	392592	Portal to Booty Bay	no gameobject_template of ours
+skip	392596	Pile of Soft Sand	no gameobject_template of ours
+skip	393963	Prisoner Transfer Notes	no gameobject_template of ours
+skip	393964	Interrogation Notes	no gameobject_template of ours
+skip	393965	Prisoner Update Notes	no gameobject_template of ours
+add	395901	Spear of a Fallen Shikaar	type 10, goober_credit+zygor: 1 spawns
+skip	398664	Bolt of Ruby Cloth	no gameobject_template of ours
+skip	398668	Lasztak's Thread Order	no gameobject_template of ours
+skip	401293	Time Grime Pile	no gameobject_template of ours
+skip	403464	Abandoned Tuskarr Relic	no gameobject_template of ours
+add	403471	Temporal Hourglass	type 10, goober_credit: 1 spawns (template differs (kept ours): ContentTuningId ours 2691 LoreWalker 0)
+skip	403862	Smoldering Blossom	no gameobject_template of ours
+skip	403895	Hourglass of Time	no gameobject_template of ours
+skip	403896	Compass of Placement	no gameobject_template of ours
+skip	403897	Specimens of Inspiration	no gameobject_template of ours
+skip	403931	Time Rift	no gameobject_template of ours
+skip	404470	Melly's Metronographer ++	no gameobject_template of ours
+skip	404597	Wingfoil	no gameobject_template of ours
+skip	404849	Dreadsquall Nest	no gameobject_template of ours
+skip	405953	Vibrant Feast	no gameobject_template of ours
+skip	406321	Tome of Archived Isles Research	no gameobject_template of ours
+skip	406369	Seashellamayne	no gameobject_template of ours
+skip	408047	Disc of Tyr	no gameobject_template of ours
+skip	409338	Washed-Up Pack	no gameobject_template of ours
+skip	413184	Tarantula Egg	no gameobject_template of ours
+skip	421581	Ruby Blossom	no gameobject_template of ours
+skip	421584	Azure Lily	no gameobject_template of ours
+skip	421585	Time-Touched Daisy	no gameobject_template of ours
+skip	421586	Viridian Bloom	no gameobject_template of ours
+skip	421589	Obsidian Iris	no gameobject_template of ours
+skip	428526	Unidentified Remains	no gameobject_template of ours
+skip	428527	Unidentified Remains	no gameobject_template of ours
+skip	428528	Unidentified Remains	no gameobject_template of ours
+skip	442820	Barrowstone	no gameobject_template of ours
+skip	442825	Barrowstone	no gameobject_template of ours
+skip	442826	Barrowstone	no gameobject_template of ours
+skip	442827	Barrowstone	no gameobject_template of ours
+skip	495383	Tent	no gameobject_template of ours
+skip	504181	Fallen Log	no gameobject_template of ours
+skip	504191	Pile of Meat	no gameobject_template of ours
+skip	515645	Portal to the Azure Archives	no gameobject_template of ours
+skip	573350	Portal to Silverglade Refuge	no gameobject_template of ours
+skip	586648	Large Mossrock	no gameobject_template of ours
+skip	614650	Root of War	no gameobject_template of ours
+skip	614672	Root of War	no gameobject_template of ours
+skip	621992	Portal to Silvermoon	no gameobject_template of ours
+skip	900215	Portal to Dalaran (Karazhan/Broken Isles)	no gameobject_template of ours
+skip	900762	Signal flare	no gameobject_template of ours
+skip	900764	Welcome Message 	no gameobject_template of ours
+skip	900769	Infused dragon egg	no gameobject_template of ours
+skip	900806	Flight to Rubin Life Pool	no gameobject_template of ours
+skip	900807	Flight from Rubin Life Pool	no gameobject_template of ours
+skip	900812	Rostrum of Transformation	no gameobject_template of ours
+skip	900829	South Siege Arbalest	no gameobject_template of ours
+skip	900830	East Siege Arbalest destroyed	no gameobject_template of ours
+skip	900831	North Siege Arbalest destroyed	no gameobject_template of ours
+skip	900836	Flight with Gerithus	no gameobject_template of ours
+skip	900837	Primalist Pylon	no gameobject_template of ours
+skip	900838	Primalist Pylon	no gameobject_template of ours
+skip	900839	Primalist Pylon	no gameobject_template of ours
+skip	900840		no gameobject_template of ours
+skip	900841		no gameobject_template of ours
+skip	900848	Unstable arcane energy	no gameobject_template of ours
+skip	901022	Rope	no gameobject_template of ours
+skip	901024	Open Door	no gameobject_template of ours
+skip	901026	Fire	no gameobject_template of ours
+skip	3764070	Time-Lost Artifact	no gameobject_template of ours
+skip	3765290	Chirpsnide's One-Way	no gameobject_template of ours
+skip	4059140	Portal to Nighthold	no gameobject_template of ours
+skip	9000903	Barrowstone	no gameobject_template of ours
+skip	9000945	Campfire	no gameobject_template of ours
+skip	9000946	Camera	no gameobject_template of ours
+skip	9000947	Camera	no gameobject_template of ours
+skip	9000948	Camera	no gameobject_template of ours
+skip	9000949	Camera	no gameobject_template of ours
+skip	9000950	Camera	no gameobject_template of ours
+skip	9000951	Camera	no gameobject_template of ours
+skip	9000952	Camera	no gameobject_template of ours
+skip	9000953	Camera	no gameobject_template of ours
+skip	9000954	Camera	no gameobject_template of ours
+skip	9000955	Kolgar's Axe	no gameobject_template of ours
+skip	9000961	Arcane Device	no gameobject_template of ours
+skip	9000962	Cage	no gameobject_template of ours
+skip	9000965	Crashed Glider	no gameobject_template of ours
+skip	9000971	Teleportation Pad	no gameobject_template of ours
+skip	9000972	Wrath Bubble	no gameobject_template of ours
+skip	9000973	Wrath Bubble	no gameobject_template of ours
+skip	9000974	Titan Console	no gameobject_template of ours
+skip	9000975	Titan Spark	no gameobject_template of ours
+skip	9008550	Portal to the Primalist Future	no gameobject_template of ours
+skip	9008580	Portal to Azmeloth	no gameobject_template of ours
+skip	9008620	Portal to Gnoll War	no gameobject_template of ours
+skip	90009177	Timelock	no gameobject_template of ours
+skip	90009180	Oathstone	no gameobject_template of ours
+skip	90009181	Blue Oathstone	no gameobject_template of ours
+skip	90009182	Emerald Oathstone	no gameobject_template of ours
+skip	90009184	Spyglass	no gameobject_template of ours
+skip	90009186	Intriguing Dracthyr Goblet	no gameobject_template of ours
+skip	90009194	Ohn'ir Totem	no gameobject_template of ours
+skip	90009195	Ohn'ir Totem	no gameobject_template of ours
+skip	90009196	Ohn'ir Totem	no gameobject_template of ours
