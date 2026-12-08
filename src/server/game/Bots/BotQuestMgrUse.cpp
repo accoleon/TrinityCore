@@ -90,6 +90,8 @@ namespace
     constexpr float BOT_QUEST_ITEM_RANGE = 4.0f;
     // The farthest a quest item aimed at a unit is cast from (TryUseQuestItemOnObjective), inside the spell's own range.
     constexpr float BOT_QUEST_ITEM_UNIT_REACH_MAX = 25.0f;
+    // How near the step's point a quest item used on its caster is used from.
+    constexpr float BOT_QUEST_ITEM_SELF_POINT_RANGE = 5.0f;
     // How near a creature this step's credit item already hit stays the bot's fight when it is not yet in combat with it.
     constexpr float BOT_CREDIT_ITEM_FIGHT_REACH = 40.0f;
 
@@ -6258,6 +6260,27 @@ bool BotQuestMgr::TryUseQuestItemOnObjective(Player* bot, State& state, uint32 q
             {
                 Advance(bot, state);
                 return true;
+            }
+
+            // A step that names a point is used at that point: what the use summons or credits is around it (the
+            // corpse whose spirit a totem calls), so a use from wherever the bot stands - its revive spot - is
+            // wasted and would spend the step's one use. The bot walks there first.
+            if (state.Route && state.Step < state.Route->Steps.size())
+            {
+                BotGuideStep const& row = state.Route->Steps[state.Step];
+                float x = 0.0f, y = 0.0f, z = 0.0f;
+                if (row.HasCoordinate() && (!row.HasMapId || row.MapId == bot->GetMapId())
+                    && sBotGuideMgr->ResolveCoordinate(bot, row, x, y, z) && bot->GetExactDist2d(x, y) > BOT_QUEST_ITEM_SELF_POINT_RANGE)
+                {
+                    WalkToTarget(bot, state, x, y, z);
+                    return true;
+                }
+                // The walk's spline is still running on arrival: a cast now fails while moving.
+                if (bot->isMoving() || !bot->movespline->Finalized())
+                {
+                    bot->StopMoving();
+                    return true;
+                }
             }
 
             state.LastItemUseMs = now;
