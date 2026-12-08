@@ -1,0 +1,4 @@
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_08_06_world_questitem_only_loot_creatures.sql'" == 1
+db world "SELECT COUNT(*) FROM creature_loot_template WHERE Entry=190726 AND Item=194030 AND QuestRequired=1" == 1
+db world "SELECT LootID FROM creature_template_difficulty WHERE Entry=190726 AND DifficultyID=0" == 190726
+db "SELECT COUNT(*) FROM character_queststatus_objectives o JOIN characters c ON c.guid=o.guid WHERE c.name='Bruftest' AND o.quest=66837 AND o.objective=1 AND o.data=3" == 1
