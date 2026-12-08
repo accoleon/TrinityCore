@@ -1,0 +1,6 @@
+Detry Hornswald 187463 spawn 9002715 (-3951.88, 3019.22, 171.905) map 2444, read with `bots position Vpdkrune` standing there:
+  ground: vmap 165.23, no-vmap 165.23, from top 165.23; swimming 1
+  navmesh (map 2444): nearest poly box 3 yd: poly at (-3951.9, 3019.2, 175.7), 3.8 yd away
+  liquid: status 0x8 entry 5 type_flags 0x1 level 175.58 depth_level 165.23; LiquidType SoundBank 0 SpellID 0 (LiquidType 5 'Slow Water'); wmo group -1 (terrain liquid)
+Second spawn 99035078 (-3952.14, 3008.37, 166.438): the same liquid (level 175.58), 9.1 yd under the surface.
+No gameobject within 20 yd of the spawn (nearest: Rotting Pile 376377 at 20.2 yd); creature_template_movement 187463 HoverInitiallyEnabled=1.

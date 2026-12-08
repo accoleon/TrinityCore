@@ -1,0 +1,6 @@
+log Bots.log "Bot 'Vpdkrune' breath low .* swims surface" >= 2
+log Bots.log "Bot 'Vpdkrune' breath clear: refilled .* under water 0" >= 2
+log Bots.log "Bot 'Vpdkrunf' breath low .* swims surface" >= 1
+log Bots.log "Bot 'Vpdkrunf' breath clear: refilled .* under water 0" >= 1
+log Bots.log "breath clear: (timeout|no_point|arrived|aborted)" == 0
+log Bots.log "Bot '(Vpdkrune|Vpdkrunf)' .*(died|drown)" == 0

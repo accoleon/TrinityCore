@@ -1,0 +1,8 @@
+== observe slice-i1564 check --since-boot breath.check
+PASS  1  log  2 >= 2  Bot 'Vpdkrune' breath low .* swims surface
+PASS  2  log  2 >= 2  Bot 'Vpdkrune' breath clear: refilled .* under water 0
+PASS  3  log  1 >= 1  Bot 'Vpdkrunf' breath low .* swims surface
+PASS  4  log  1 >= 1  Bot 'Vpdkrunf' breath clear: refilled .* under water 0
+PASS  5  log  0 == 0  breath clear: (timeout|no_point|arrived|aborted)
+PASS  6  log  0 == 0  Bot '(Vpdkrune|Vpdkrunf)' .*(died|drown)
+check: 6 passed, 0 failed
