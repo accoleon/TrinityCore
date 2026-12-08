@@ -1,0 +1,7 @@
+db world "SELECT state FROM updates WHERE name='2026_12_08_02_world_dragon_isles_pack_retail_point_duplicate_spawns.sql'" == RELEASED
+db world "SELECT COUNT(*) FROM creature WHERE guid IN (99015642,99015649,99015650,99015654,99015655,99015665)" == 0
+db world "SELECT COUNT(*) FROM creature WHERE map=2444 AND guid BETWEEN 99000002 AND 99037263" == 35552
+db world "SELECT COUNT(*) FROM creature WHERE map=2444 AND guid<99000000" == 2837
+db world "SELECT COUNT(*) FROM creature WHERE map=2444 AND id IN (187271,187273,187279) AND SQRT(POW(position_x+4040,2)+POW(position_y-4380,2))<=70" == 23
+db "SELECT o.data FROM character_queststatus_objectives o JOIN characters c ON c.guid=o.guid WHERE c.name='Partstest' AND o.quest=66164 AND o.objective=0" == 5
+log Bots.log "Partstest.*Guide.step.done.*489|Guide.step.done.*Partstest.*489" >= 1
