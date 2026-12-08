@@ -2,7 +2,7 @@
 -- Every spawned creature template still at the friendly placeholder 35: take the faction the
 -- sources record (the port 2026_11_15_01_world_dragon_isles_creature_faction.sql did for map 2444;
 -- its header documents the cause: TDB's faction 0 became 35, friendly to both teams, so a bot
--- cannot attack e.g. Ruvin Stonegrinder 189939 for quest 66647 objective 1).
+-- cannot attack a quest kill target or loot its quest item).
 --
 -- SOURCES, first answer wins: 1. CreatureDifficulty.db2 FactionID (a 35 there keeps 35);
 -- 2. stefalwow sniffed `UPDATE creature_template SET faction` rows; 3. LoreWalkerTDB1215
