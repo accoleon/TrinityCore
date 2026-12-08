@@ -1,0 +1,12 @@
+expect ping pong == true
+expect 'eval return {s=1}' 'results[0].s' == 1
+expect 'eval return {s="slashcmdlist"}' 'results[0].s' == 'slashcmdlist'
+expect 'eval return {s="SLASHCMDLIST"}' 'results[0].s' == 'SLASHCMDLIST'
+expect 'eval return {s="runscript"}' 'results[0].s' == 'runscript'
+expect 'eval return {s="loadstring"}' 'results[0].s' == 'loadstring'
+expect 'eval return {s="devtools_dumpcommand"}' 'results[0].s' == 'devtools_dumpcommand'
+expect 'eval return {s="xloadstringx"}' 'results[0].s' == 'xloadstringx'
+expect 'eval return {s=string.lower("LOADSTRING")}' 'results[0].s' == 'loadstring'
+expect 'eval return {s="100%&x loadstring"}' 'results[0].s' == '100%&x loadstring'
+expect 'eval return {s=type(SlashCmdList)}' 'results[0].s' == 'table'
+expect 'eval return {s=type(loadstring)}' 'results[0].s' == 'function'

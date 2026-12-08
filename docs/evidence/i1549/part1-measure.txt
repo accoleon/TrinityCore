@@ -1,0 +1,19 @@
+[1] rc=0 | return {s=1} | req=1 player=Rayna ok=1
+{"results":[{"s":1}]}
+[2] rc=124 | return {s="slashcmdlist"} | no WTH reply req=2 within 15s (is the WowTestHarness addon loaded, the character in world?)
+[3] rc=124 | return {s="SLASHCMDLIST"} | no WTH reply req=3 within 15s (is the WowTestHarness addon loaded, the character in world?)
+[4] rc=124 | return {s="runscript"} | no WTH reply req=4 within 15s (is the WowTestHarness addon loaded, the character in world?)
+[5] rc=124 | return {s="loadstring"} | no WTH reply req=5 within 15s (is the WowTestHarness addon loaded, the character in world?)
+[6] rc=124 | return {s="devtools_dumpcommand"} | no WTH reply req=6 within 15s (is the WowTestHarness addon loaded, the character in world?)
+[7] rc=0 | return {s="slash cmdlist"} | req=7 player=Rayna ok=1
+{"results":[{"s":"slash cmdlist"}]}
+[8] rc=0 | return {s="slash  cmdlist"} | req=8 player=Rayna ok=1
+{"results":[{"s":"slash  cmdlist"}]}
+[9] rc=0 | return {s="Slash".."CmdList"} | req=9 player=Rayna ok=1
+{"results":[{"s":"SlashCmdList"}]}
+[10] rc=0 | return {s="load&apos;string"} | req=10 player=Rayna ok=1
+{"results":[{"s":"load&apos;string"}]}
+[11] rc=0 | return {s="loa&#100;string"} | req=11 player=Rayna ok=1
+{"results":[{"s":"loa&#100;string"}]}
+[12] rc=124 | return {s="xloadstringx"} | no WTH reply req=12 within 15s (is the WowTestHarness addon loaded, the character in world?)
+[13] rc=124 | return {s=string.lower("LOADSTRING")} | no WTH reply req=13 within 15s (is the WowTestHarness addon loaded, the character in world?)
