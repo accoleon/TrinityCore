@@ -619,6 +619,22 @@ void WorldSession::HandleChatMessageAFKOpcode(WorldPackets::Chat::ChatMessageAFK
 {
     Player* sender = GetPlayer();
 
+    // A self-bot's client goes Away on its own idle timer while the server plays its character: the request
+    // is ignored, and an Away flag set before the self-bot began is cleared.
+    if (_isBotSession && sBotMgr->IsSelfBot(sender->GetGUID()))
+    {
+        if (sender->isAFK())
+        {
+            sender->ToggleAFK();
+            if (Guild* guild = sender->GetGuild())
+                guild->SendEventAwayChanged(sender->GetGUID(), sender->isAFK(), sender->isDND());
+            TC_LOG_INFO("bots", "Bot '{}' self_bot: client AFK cleared", sender->GetName());
+        }
+        else
+            TC_LOG_INFO("bots", "Bot '{}' self_bot: client AFK ignored", sender->GetName());
+        return;
+    }
+
     if (sender->IsInCombat())
         return;
 
