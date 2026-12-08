@@ -28,15 +28,15 @@ INSERT INTO `smart_scripts` (`entryorguid`,`source_type`,`id`,`link`,`Difficulti
 (188820,0,3,0,'',31,0,100,0,371592,0,15000,15000,0,'',86,371744,2,23,0,0,0,0,NULL,7,0,0,0,0,NULL,0,0,0,0,'Brena''s Totem - On Contact Spirit hit Kaqiata - Summoner casts Summon Tuskarr 3'),
 (188820,0,4,0,'',31,0,100,0,371592,0,15000,15000,0,'',86,371745,2,23,0,0,0,0,NULL,7,0,0,0,0,NULL,0,0,0,0,'Brena''s Totem - On Contact Spirit hit Tuyuki - Summoner casts Summon Tuskarr 4'),
 (188820,0,5,0,'',31,0,100,0,371592,0,15000,15000,0,'',86,371746,2,23,0,0,0,0,NULL,7,0,0,0,0,NULL,0,0,0,0,'Brena''s Totem - On Contact Spirit hit Nomurok - Summoner casts Summon Tuskarr 5'),
-(186197,0,0,1,'',54,0,100,0,0,0,0,0,0,'',33,186237,0,0,0,0,0,0,NULL,7,0,0,0,0,NULL,0,0,0,0,'Popoak - Just summoned - Summoner: kill credit Totem Charged'),
+(186197,0,0,1,'',54,0,100,0,0,0,0,0,0,'',86,371645,2,7,0,0,0,0,NULL,7,0,0,0,0,NULL,0,0,0,0,'Popoak - Just summoned - Summoner casts Award Kill Credit'),
 (186197,0,1,0,'',61,0,100,0,0,0,0,0,0,'',33,186197,0,0,0,0,0,0,NULL,7,0,0,0,0,NULL,0,0,0,0,'Popoak - Linked - Summoner: kill credit Popoak'),
-(188853,0,0,1,'',54,0,100,0,0,0,0,0,0,'',33,186237,0,0,0,0,0,0,NULL,7,0,0,0,0,NULL,0,0,0,0,'Lutokk - Just summoned - Summoner: kill credit Totem Charged'),
+(188853,0,0,1,'',54,0,100,0,0,0,0,0,0,'',86,371645,2,7,0,0,0,0,NULL,7,0,0,0,0,NULL,0,0,0,0,'Lutokk - Just summoned - Summoner casts Award Kill Credit'),
 (188853,0,1,0,'',61,0,100,0,0,0,0,0,0,'',33,188853,0,0,0,0,0,0,NULL,7,0,0,0,0,NULL,0,0,0,0,'Lutokk - Linked - Summoner: kill credit Lutokk'),
-(188854,0,0,1,'',54,0,100,0,0,0,0,0,0,'',33,186237,0,0,0,0,0,0,NULL,7,0,0,0,0,NULL,0,0,0,0,'Kaqiata - Just summoned - Summoner: kill credit Totem Charged'),
+(188854,0,0,1,'',54,0,100,0,0,0,0,0,0,'',86,371645,2,7,0,0,0,0,NULL,7,0,0,0,0,NULL,0,0,0,0,'Kaqiata - Just summoned - Summoner casts Award Kill Credit'),
 (188854,0,1,0,'',61,0,100,0,0,0,0,0,0,'',33,188854,0,0,0,0,0,0,NULL,7,0,0,0,0,NULL,0,0,0,0,'Kaqiata - Linked - Summoner: kill credit Kaqiata'),
-(188855,0,0,1,'',54,0,100,0,0,0,0,0,0,'',33,186237,0,0,0,0,0,0,NULL,7,0,0,0,0,NULL,0,0,0,0,'Tuyuki - Just summoned - Summoner: kill credit Totem Charged'),
+(188855,0,0,1,'',54,0,100,0,0,0,0,0,0,'',86,371645,2,7,0,0,0,0,NULL,7,0,0,0,0,NULL,0,0,0,0,'Tuyuki - Just summoned - Summoner casts Award Kill Credit'),
 (188855,0,1,0,'',61,0,100,0,0,0,0,0,0,'',33,188855,0,0,0,0,0,0,NULL,7,0,0,0,0,NULL,0,0,0,0,'Tuyuki - Linked - Summoner: kill credit Tuyuki'),
-(188856,0,0,1,'',54,0,100,0,0,0,0,0,0,'',33,186237,0,0,0,0,0,0,NULL,7,0,0,0,0,NULL,0,0,0,0,'Nomurok - Just summoned - Summoner: kill credit Totem Charged'),
+(188856,0,0,1,'',54,0,100,0,0,0,0,0,0,'',86,371645,2,7,0,0,0,0,NULL,7,0,0,0,0,NULL,0,0,0,0,'Nomurok - Just summoned - Summoner casts Award Kill Credit'),
 (188856,0,1,0,'',61,0,100,0,0,0,0,0,0,'',33,188856,0,0,0,0,0,0,NULL,7,0,0,0,0,NULL,0,0,0,0,'Nomurok - Linked - Summoner: kill credit Nomurok');
 
 -- Contact Spirit and the five Summon Tuskarr spells reach only a corpse (the feign-death aura) of their own entry;
