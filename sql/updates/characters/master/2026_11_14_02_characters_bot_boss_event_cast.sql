@@ -320,6 +320,7 @@ INSERT INTO `bot_boss_event_cast` (`script_name`,`event_id`,`spell_id`,`site`,`t
 ('boss_chrono_lord_deja',2,31467,0,'self','src/server/scripts/Kalimdor/CavernsOfTime/TheBlackMorass/boss_chrono_lord_deja.cpp:123'),
 ('boss_chrono_lord_deja',3,31472,0,'self','src/server/scripts/Kalimdor/CavernsOfTime/TheBlackMorass/boss_chrono_lord_deja.cpp:127'),
 ('boss_chrono_lord_deja',5,38540,0,'self','src/server/scripts/Kalimdor/CavernsOfTime/TheBlackMorass/boss_chrono_lord_deja.cpp:136'),
+('boss_coiled_altar',21,1300137,0,'other','src/server/scripts/QuelThalas/TheVenomousAbyss/boss_the_venomous_abyss.cpp:2737'),
 ('boss_coin_operated_crowd_pummeler',1,271903,0,'self','src/server/scripts/Custom/Zandalar/TheMotherlode/Custom_Motherlode_Boss_CrowdPummeler.cpp:182'),
 ('boss_coin_operated_crowd_pummeler',2,262347,0,'self','src/server/scripts/Custom/Zandalar/TheMotherlode/Custom_Motherlode_Boss_CrowdPummeler.cpp:199'),
 ('boss_coin_operated_crowd_pummeler',3,1217294,0,'victim','src/server/scripts/Custom/Zandalar/TheMotherlode/Custom_Motherlode_Boss_CrowdPummeler.cpp:217'),
@@ -416,9 +417,9 @@ INSERT INTO `bot_boss_event_cast` (`script_name`,`event_id`,`spell_id`,`site`,`t
 ('boss_doomwalker_anniversary',1,32636,1,'self','src/server/scripts/Events/Anniversary/boss_doomwalker_anniversary.cpp:128'),
 ('boss_doomwalker_anniversary',2,33661,0,'victim','src/server/scripts/Events/Anniversary/boss_doomwalker_anniversary.cpp:148'),
 ('boss_doomwalker_anniversary',3,33665,0,'random','src/server/scripts/Events/Anniversary/boss_doomwalker_anniversary.cpp:142'),
-('boss_doomwalker_anniversary',4,326405,0,'self','src/server/scripts/Events/Anniversary/boss_doomwalker_anniversary.cpp:135'),
-('boss_drakkari_colossus',1,54719,0,'victim','src/server/scripts/Northrend/Gundrak/boss_drakkari_colossus.cpp:192');
+('boss_doomwalker_anniversary',4,326405,0,'self','src/server/scripts/Events/Anniversary/boss_doomwalker_anniversary.cpp:135');
 INSERT INTO `bot_boss_event_cast` (`script_name`,`event_id`,`spell_id`,`site`,`target_kind`,`source`) VALUES
+('boss_drakkari_colossus',1,54719,0,'victim','src/server/scripts/Northrend/Gundrak/boss_drakkari_colossus.cpp:192'),
 ('boss_drakkisath',1,23462,0,'victim','src/server/scripts/EasternKingdoms/BlackrockMountain/BlackrockSpire/boss_drakkisath.cpp:76'),
 ('boss_drakkisath',2,20691,0,'victim','src/server/scripts/EasternKingdoms/BlackrockMountain/BlackrockSpire/boss_drakkisath.cpp:80'),
 ('boss_drakkisath',3,16805,0,'victim','src/server/scripts/EasternKingdoms/BlackrockMountain/BlackrockSpire/boss_drakkisath.cpp:84'),
@@ -617,9 +618,9 @@ INSERT INTO `bot_boss_event_cast` (`script_name`,`event_id`,`spell_id`,`site`,`t
 ('boss_gathios_the_shatterer',12,41468,0,'random','src/server/scripts/Outland/BlackTemple/boss_illidari_council.cpp:351'),
 ('boss_gehennas',1,19716,0,'self','src/server/scripts/EasternKingdoms/BlackrockMountain/MoltenCore/boss_gehennas.cpp:68'),
 ('boss_gehennas',2,19717,0,'random','src/server/scripts/EasternKingdoms/BlackrockMountain/MoltenCore/boss_gehennas.cpp:73'),
-('boss_gehennas',3,19728,0,'victim','src/server/scripts/EasternKingdoms/BlackrockMountain/MoltenCore/boss_gehennas.cpp:77'),
-('boss_gehennas',4,19729,0,'random','src/server/scripts/EasternKingdoms/BlackrockMountain/MoltenCore/boss_gehennas.cpp:82');
+('boss_gehennas',3,19728,0,'victim','src/server/scripts/EasternKingdoms/BlackrockMountain/MoltenCore/boss_gehennas.cpp:77');
 INSERT INTO `bot_boss_event_cast` (`script_name`,`event_id`,`spell_id`,`site`,`target_kind`,`source`) VALUES
+('boss_gehennas',4,19729,0,'random','src/server/scripts/EasternKingdoms/BlackrockMountain/MoltenCore/boss_gehennas.cpp:82'),
 ('boss_gelihast',1,6533,0,'victim','src/server/scripts/Kalimdor/BlackfathomDeeps/boss_gelihast.cpp:53'),
 ('boss_general_angerforge',1,14099,0,'victim','src/server/scripts/EasternKingdoms/BlackrockMountain/BlackrockDepths/boss_general_angerforge.cpp:96'),
 ('boss_general_angerforge',2,9080,0,'victim','src/server/scripts/EasternKingdoms/BlackrockMountain/BlackrockDepths/boss_general_angerforge.cpp:100'),
@@ -818,9 +819,9 @@ INSERT INTO `bot_boss_event_cast` (`script_name`,`event_id`,`spell_id`,`site`,`t
 ('boss_hydross_the_unstable',3,38190,3,'self','src/server/scripts/Outland/CoilfangReservoir/SerpentShrine/boss_hydross_the_unstable.cpp:248'),
 ('boss_hydross_the_unstable',3,38191,4,'self','src/server/scripts/Outland/CoilfangReservoir/SerpentShrine/boss_hydross_the_unstable.cpp:249'),
 ('boss_hydross_the_unstable',5,38246,0,'random','src/server/scripts/Outland/CoilfangReservoir/SerpentShrine/boss_hydross_the_unstable.cpp:292'),
-('boss_hydross_the_unstable',6,38198,0,'self','src/server/scripts/Outland/CoilfangReservoir/SerpentShrine/boss_hydross_the_unstable.cpp:306'),
-('boss_hydross_the_unstable',6,38199,1,'self','src/server/scripts/Outland/CoilfangReservoir/SerpentShrine/boss_hydross_the_unstable.cpp:307');
+('boss_hydross_the_unstable',6,38198,0,'self','src/server/scripts/Outland/CoilfangReservoir/SerpentShrine/boss_hydross_the_unstable.cpp:306');
 INSERT INTO `bot_boss_event_cast` (`script_name`,`event_id`,`spell_id`,`site`,`target_kind`,`source`) VALUES
+('boss_hydross_the_unstable',6,38199,1,'self','src/server/scripts/Outland/CoilfangReservoir/SerpentShrine/boss_hydross_the_unstable.cpp:307'),
 ('boss_hydross_the_unstable',6,38200,2,'self','src/server/scripts/Outland/CoilfangReservoir/SerpentShrine/boss_hydross_the_unstable.cpp:308'),
 ('boss_hydross_the_unstable',6,38201,3,'self','src/server/scripts/Outland/CoilfangReservoir/SerpentShrine/boss_hydross_the_unstable.cpp:309'),
 ('boss_hydross_the_unstable',7,27680,0,'self','src/server/scripts/Outland/CoilfangReservoir/SerpentShrine/boss_hydross_the_unstable.cpp:329'),
@@ -1019,9 +1020,9 @@ INSERT INTO `bot_boss_event_cast` (`script_name`,`event_id`,`spell_id`,`site`,`t
 ('boss_kurinnaxx',5,26527,0,'self','src/server/scripts/Kalimdor/RuinsOfAhnQiraj/boss_kurinnaxx.cpp:126'),
 ('boss_kurinnaxx',6,26446,0,'victim','src/server/scripts/Kalimdor/RuinsOfAhnQiraj/boss_kurinnaxx.cpp:130'),
 ('boss_kystia_manaheart',1,1230298,0,'victim','src/server/scripts/QuelThalas/MurderRow/boss_kystia_manaheart.cpp:232'),
-('boss_kystia_manaheart',2,1264095,0,'self','src/server/scripts/QuelThalas/MurderRow/boss_kystia_manaheart.cpp:239'),
-('boss_kystia_manaheart',3,474240,0,'spellinfo','src/server/scripts/QuelThalas/MurderRow/boss_kystia_manaheart.cpp:246');
+('boss_kystia_manaheart',2,1264095,0,'self','src/server/scripts/QuelThalas/MurderRow/boss_kystia_manaheart.cpp:239');
 INSERT INTO `bot_boss_event_cast` (`script_name`,`event_id`,`spell_id`,`site`,`target_kind`,`source`) VALUES
+('boss_kystia_manaheart',3,474240,0,'spellinfo','src/server/scripts/QuelThalas/MurderRow/boss_kystia_manaheart.cpp:246'),
 ('boss_kystia_manaheart_nibbles',4,1253811,0,'random','src/server/scripts/QuelThalas/MurderRow/boss_kystia_manaheart.cpp:330'),
 ('boss_kystia_manaheart_nibbles',5,1228198,0,'random','src/server/scripts/QuelThalas/MurderRow/boss_kystia_manaheart.cpp:338'),
 ('boss_lady_malande',13,41455,0,'self','src/server/scripts/Outland/BlackTemple/boss_illidari_council.cpp:479'),
@@ -1220,9 +1221,9 @@ INSERT INTO `bot_boss_event_cast` (`script_name`,`event_id`,`spell_id`,`site`,`t
 ('boss_mechano_lord_capacitus',4,39096,0,'aoe','src/server/scripts/Outland/TempestKeep/Mechanar/boss_mechano_lord_capacitus.cpp:170'),
 ('boss_mechano_lord_capacitus',6,26662,0,'self','src/server/scripts/Outland/TempestKeep/Mechanar/boss_mechano_lord_capacitus.cpp:178'),
 ('boss_mekgineer_steamrigger',1,31485,0,'self','src/server/scripts/Outland/CoilfangReservoir/SteamVault/boss_mekgineer_steamrigger.cpp:154'),
-('boss_mekgineer_steamrigger',2,31486,0,'random','src/server/scripts/Outland/CoilfangReservoir/SteamVault/boss_mekgineer_steamrigger.cpp:159'),
-('boss_mekgineer_steamrigger',3,35107,0,'random','src/server/scripts/Outland/CoilfangReservoir/SteamVault/boss_mekgineer_steamrigger.cpp:164');
+('boss_mekgineer_steamrigger',2,31486,0,'random','src/server/scripts/Outland/CoilfangReservoir/SteamVault/boss_mekgineer_steamrigger.cpp:159');
 INSERT INTO `bot_boss_event_cast` (`script_name`,`event_id`,`spell_id`,`site`,`target_kind`,`source`) VALUES
+('boss_mekgineer_steamrigger',3,35107,0,'random','src/server/scripts/Outland/CoilfangReservoir/SteamVault/boss_mekgineer_steamrigger.cpp:164'),
 ('boss_mekgineer_steamrigger',4,31531,0,'self','src/server/scripts/Outland/CoilfangReservoir/SteamVault/boss_mekgineer_steamrigger.cpp:168'),
 ('boss_mekgineer_steamrigger',5,31528,0,'self','src/server/scripts/Outland/CoilfangReservoir/SteamVault/boss_mekgineer_steamrigger.cpp:171'),
 ('boss_mekgineer_steamrigger',5,31529,0,'self','src/server/scripts/Outland/CoilfangReservoir/SteamVault/boss_mekgineer_steamrigger.cpp:171'),
@@ -1308,7 +1309,7 @@ INSERT INTO `bot_boss_event_cast` (`script_name`,`event_id`,`spell_id`,`site`,`t
 ('boss_nefarian',9,23427,6,'self','src/server/scripts/EasternKingdoms/BlackrockMountain/BlackwingLair/boss_nefarian.cpp:591'),
 ('boss_nefarian',9,23436,7,'self','src/server/scripts/EasternKingdoms/BlackrockMountain/BlackwingLair/boss_nefarian.cpp:595'),
 ('boss_nefarian',9,49576,9,'self','src/server/scripts/EasternKingdoms/BlackrockMountain/BlackwingLair/boss_nefarian.cpp:603'),
-('boss_nekzali_the_soulcoiler',7,1289683,0,'self','src/server/scripts/QuelThalas/TheVenomousAbyss/boss_the_venomous_abyss.cpp:863'),
+('boss_nekzali_the_soulcoiler',7,1289683,0,'self','src/server/scripts/QuelThalas/TheVenomousAbyss/boss_the_venomous_abyss.cpp:875'),
 ('boss_nerubenkan',1,31602,0,'victim','src/server/scripts/EasternKingdoms/Stratholme/boss_nerubenkan.cpp:72'),
 ('boss_nerubenkan',2,4962,0,'victim','src/server/scripts/EasternKingdoms/Stratholme/boss_nerubenkan.cpp:76'),
 ('boss_nerubenkan',3,6016,0,'victim','src/server/scripts/EasternKingdoms/Stratholme/boss_nerubenkan.cpp:80'),
@@ -1421,9 +1422,9 @@ INSERT INTO `bot_boss_event_cast` (`script_name`,`event_id`,`spell_id`,`site`,`t
 ('boss_prince_taldaram_icc',8,72040,0,'self','src/server/scripts/Northrend/IcecrownCitadel/boss_blood_prince_council.cpp:733'),
 ('boss_prince_valanar_icc',4,26662,0,'self','src/server/scripts/Northrend/IcecrownCitadel/boss_blood_prince_council.cpp:813'),
 ('boss_prince_valanar_icc',9,72053,0,'random','src/server/scripts/Northrend/IcecrownCitadel/boss_blood_prince_council.cpp:819'),
-('boss_prince_valanar_icc',10,72037,1,'random','src/server/scripts/Northrend/IcecrownCitadel/boss_blood_prince_council.cpp:834'),
-('boss_prince_valanar_icc',10,72039,0,'self','src/server/scripts/Northrend/IcecrownCitadel/boss_blood_prince_council.cpp:827');
+('boss_prince_valanar_icc',10,72037,1,'random','src/server/scripts/Northrend/IcecrownCitadel/boss_blood_prince_council.cpp:834');
 INSERT INTO `bot_boss_event_cast` (`script_name`,`event_id`,`spell_id`,`site`,`target_kind`,`source`) VALUES
+('boss_prince_valanar_icc',10,72039,0,'self','src/server/scripts/Northrend/IcecrownCitadel/boss_blood_prince_council.cpp:827'),
 ('boss_professor_putricide',2,72299,0,'aoe','src/server/scripts/Northrend/IcecrownCitadel/boss_professor_putricide.cpp:578'),
 ('boss_professor_putricide',6,47008,0,'self','src/server/scripts/Northrend/IcecrownCitadel/boss_professor_putricide.cpp:594'),
 ('boss_professor_putricide',7,70341,0,'other','src/server/scripts/Northrend/IcecrownCitadel/boss_professor_putricide.cpp:602'),
@@ -1622,9 +1623,9 @@ INSERT INTO `bot_boss_event_cast` (`script_name`,`event_id`,`spell_id`,`site`,`t
 ('boss_sister_svalna',8,70053,0,'self','src/server/scripts/Northrend/IcecrownCitadel/boss_sister_svalna.cpp:488'),
 ('boss_sister_svalna',10,71443,1,'random','src/server/scripts/Northrend/IcecrownCitadel/boss_sister_svalna.cpp:498'),
 ('boss_sister_svalna',10,71463,0,'self','src/server/scripts/Northrend/IcecrownCitadel/boss_sister_svalna.cpp:497'),
-('boss_sjonnir',1,50830,0,'victim','src/server/scripts/Northrend/Ulduar/HallsOfStone/boss_sjonnir.cpp:219'),
-('boss_sjonnir',1,59844,0,'victim','src/server/scripts/Northrend/Ulduar/HallsOfStone/boss_sjonnir.cpp:219');
+('boss_sjonnir',1,50830,0,'victim','src/server/scripts/Northrend/Ulduar/HallsOfStone/boss_sjonnir.cpp:219');
 INSERT INTO `bot_boss_event_cast` (`script_name`,`event_id`,`spell_id`,`site`,`target_kind`,`source`) VALUES
+('boss_sjonnir',1,59844,0,'victim','src/server/scripts/Northrend/Ulduar/HallsOfStone/boss_sjonnir.cpp:219'),
 ('boss_sjonnir',2,50831,0,'self','src/server/scripts/Northrend/Ulduar/HallsOfStone/boss_sjonnir.cpp:224'),
 ('boss_sjonnir',2,59845,0,'self','src/server/scripts/Northrend/Ulduar/HallsOfStone/boss_sjonnir.cpp:224'),
 ('boss_sjonnir',3,50834,0,'random','src/server/scripts/Northrend/Ulduar/HallsOfStone/boss_sjonnir.cpp:229'),
@@ -1659,8 +1660,8 @@ INSERT INTO `bot_boss_event_cast` (`script_name`,`event_id`,`spell_id`,`site`,`t
 ('boss_sporecaller_zancha',3,259717,0,'self','src/server/scripts/Zandalar/Underrot/boss_sporecaller_zancha.cpp:252'),
 ('boss_sporecaller_zancha',4,273271,0,'self','src/server/scripts/Zandalar/Underrot/boss_sporecaller_zancha.cpp:276'),
 ('boss_sporecaller_zancha',5,259830,0,'self','src/server/scripts/Zandalar/Underrot/boss_sporecaller_zancha.cpp:286'),
-('boss_sszorak',3,1277105,0,'other','src/server/scripts/QuelThalas/TheVenomousAbyss/boss_the_venomous_abyss.cpp:1941'),
-('boss_sszorak',5,1285999,0,'other','src/server/scripts/QuelThalas/TheVenomousAbyss/boss_the_venomous_abyss.cpp:1956'),
+('boss_sszorak',3,1277105,0,'other','src/server/scripts/QuelThalas/TheVenomousAbyss/boss_the_venomous_abyss.cpp:1953'),
+('boss_sszorak',5,1285999,0,'other','src/server/scripts/QuelThalas/TheVenomousAbyss/boss_the_venomous_abyss.cpp:1968'),
 ('boss_steelbreaker',1,47008,0,'spellinfo','src/server/scripts/Northrend/Ulduar/Ulduar/boss_assembly_of_iron.cpp:249'),
 ('boss_steelbreaker',2,61903,0,'victim','src/server/scripts/Northrend/Ulduar/Ulduar/boss_assembly_of_iron.cpp:254'),
 ('boss_steelbreaker',3,44008,0,'random','src/server/scripts/Northrend/Ulduar/Ulduar/boss_assembly_of_iron.cpp:259'),
@@ -1823,9 +1824,9 @@ INSERT INTO `bot_boss_event_cast` (`script_name`,`event_id`,`spell_id`,`site`,`t
 ('boss_toravon',1,72090,0,'random','src/server/scripts/Northrend/VaultOfArchavon/boss_toravon.cpp:89'),
 ('boss_toravon',2,72091,0,'self','src/server/scripts/Northrend/VaultOfArchavon/boss_toravon.cpp:79'),
 ('boss_toravon',3,72034,0,'self','src/server/scripts/Northrend/VaultOfArchavon/boss_toravon.cpp:84'),
-('boss_trollgore',1,49380,0,'aoe','src/server/scripts/Northrend/DraktharonKeep/boss_trollgore.cpp:139'),
-('boss_trollgore',2,49639,0,'victim','src/server/scripts/Northrend/DraktharonKeep/boss_trollgore.cpp:143');
+('boss_trollgore',1,49380,0,'aoe','src/server/scripts/Northrend/DraktharonKeep/boss_trollgore.cpp:139');
 INSERT INTO `bot_boss_event_cast` (`script_name`,`event_id`,`spell_id`,`site`,`target_kind`,`source`) VALUES
+('boss_trollgore',2,49639,0,'victim','src/server/scripts/Northrend/DraktharonKeep/boss_trollgore.cpp:143'),
 ('boss_trollgore',3,49637,0,'victim','src/server/scripts/Northrend/DraktharonKeep/boss_trollgore.cpp:147'),
 ('boss_trollgore',4,49555,0,'aoe','src/server/scripts/Northrend/DraktharonKeep/boss_trollgore.cpp:152'),
 ('boss_tunk',1,321240,0,'self','src/server/scripts/ExilesReach/DarkmaulCitadel/boss_tunk.cpp:102'),
@@ -1836,9 +1837,9 @@ INSERT INTO `bot_boss_event_cast` (`script_name`,`event_id`,`spell_id`,`site`,`t
 ('boss_twilight_halion',3,74806,0,'self','src/server/scripts/Northrend/ChamberOfAspects/RubySanctum/boss_halion.cpp:522'),
 ('boss_twilight_halion',6,74531,0,'aoe','src/server/scripts/Northrend/ChamberOfAspects/RubySanctum/boss_halion.cpp:518'),
 ('boss_twilight_halion',7,74792,0,'random','src/server/scripts/Northrend/ChamberOfAspects/RubySanctum/boss_halion.cpp:527'),
-('boss_twin_fangs',4,1290336,1,'other','src/server/scripts/QuelThalas/TheVenomousAbyss/boss_the_venomous_abyss.cpp:2168'),
-('boss_twin_fangs',4,1308122,0,'other','src/server/scripts/QuelThalas/TheVenomousAbyss/boss_the_venomous_abyss.cpp:2167'),
-('boss_twin_fangs',8,1288538,0,'other','src/server/scripts/QuelThalas/TheVenomousAbyss/boss_the_venomous_abyss.cpp:2212'),
+('boss_twin_fangs',4,1290336,1,'other','src/server/scripts/QuelThalas/TheVenomousAbyss/boss_the_venomous_abyss.cpp:2180'),
+('boss_twin_fangs',4,1308122,0,'other','src/server/scripts/QuelThalas/TheVenomousAbyss/boss_the_venomous_abyss.cpp:2179'),
+('boss_twin_fangs',8,1288538,0,'other','src/server/scripts/QuelThalas/TheVenomousAbyss/boss_the_venomous_abyss.cpp:2224'),
 ('boss_tyrannus',1,69172,0,'random','src/server/scripts/Northrend/FrozenHalls/PitOfSaron/boss_scourgelord_tyrannus.cpp:251'),
 ('boss_tyrannus',2,69155,0,'victim','src/server/scripts/Northrend/FrozenHalls/PitOfSaron/boss_scourgelord_tyrannus.cpp:255'),
 ('boss_tyrannus',3,69167,0,'self','src/server/scripts/Northrend/FrozenHalls/PitOfSaron/boss_scourgelord_tyrannus.cpp:261'),
@@ -2024,9 +2025,9 @@ INSERT INTO `bot_boss_event_cast` (`script_name`,`event_id`,`spell_id`,`site`,`t
 ('npc_toc_mage',6,65792,0,'aoe','src/server/scripts/Northrend/CrusadersColiseum/TrialOfTheCrusader/boss_faction_champions.cpp:1295'),
 ('npc_toc_mage',7,65802,0,'spellinfo','src/server/scripts/Northrend/CrusadersColiseum/TrialOfTheCrusader/boss_faction_champions.cpp:1301'),
 ('npc_toc_mage',8,65801,0,'random','src/server/scripts/Northrend/CrusadersColiseum/TrialOfTheCrusader/boss_faction_champions.cpp:1309'),
-('npc_toc_paladin',1,68757,0,'other','src/server/scripts/Northrend/CrusadersColiseum/TrialOfTheCrusader/boss_faction_champions.cpp:938'),
-('npc_toc_paladin',2,66010,0,'self','src/server/scripts/Northrend/CrusadersColiseum/TrialOfTheCrusader/boss_faction_champions.cpp:944');
+('npc_toc_paladin',1,68757,0,'other','src/server/scripts/Northrend/CrusadersColiseum/TrialOfTheCrusader/boss_faction_champions.cpp:938');
 INSERT INTO `bot_boss_event_cast` (`script_name`,`event_id`,`spell_id`,`site`,`target_kind`,`source`) VALUES
+('npc_toc_paladin',2,66010,0,'self','src/server/scripts/Northrend/CrusadersColiseum/TrialOfTheCrusader/boss_faction_champions.cpp:944'),
 ('npc_toc_paladin',3,66116,0,'other','src/server/scripts/Northrend/CrusadersColiseum/TrialOfTheCrusader/boss_faction_champions.cpp:952'),
 ('npc_toc_paladin',4,66113,0,'other','src/server/scripts/Northrend/CrusadersColiseum/TrialOfTheCrusader/boss_faction_champions.cpp:957'),
 ('npc_toc_paladin',5,66112,0,'other','src/server/scripts/Northrend/CrusadersColiseum/TrialOfTheCrusader/boss_faction_champions.cpp:962'),
