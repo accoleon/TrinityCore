@@ -466,6 +466,83 @@ class spell_azure_span_slime_lunge : public SpellScript
     }
 };
 
+enum OneBadApple
+{
+    GO_ROTTING_ROOT                     = 376952,
+    SPELL_PULLING_ROOT_SNAP             = 373365, // client data: knockback from the root, KILL_CREDIT2 190052, removes 373402
+    SPELL_PULLING_ROOT_TETHER           = 373402, // client data: force-cast by the pull's effect 3, a dummy aura and the tether
+};
+
+// The distance from the point the pull started at which the vine comes out of the root. The client data names no distance
+// (its periodic dummy ticks every 200 ms with no radius); Zygor's tip is "run away from it after clicking it".
+constexpr float RootPullDistance = 8.0f;
+
+// 373356 - Pulling Root (Rotting Root 376952, a player-cast goober spell)
+// The user holds the vine (a 50% slow, a periodic dummy every 200 ms, no duration) and pulls it by walking away: the first
+// tick at RootPullDistance or more from where the pull started casts 373365, which knocks the user back from the root,
+// credits the Vine pulled objective (190052) and ends the tether, and the pull ends with it. A user carried beyond the
+// spell's own 30 yd radius (a teleport, a fall) drops the vine without a credit.
+class spell_azure_span_pulling_root : public AuraScript
+{
+    static constexpr float DropDistance = 30.0f;
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_PULLING_ROOT_SNAP, SPELL_PULLING_ROOT_TETHER });
+    }
+
+    void HandleApply(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        _pullStart = GetTarget()->GetPosition();
+    }
+
+    void HandlePeriodic(AuraEffect const* /*aurEff*/)
+    {
+        Unit* target = GetTarget();
+        float const dist = target->GetExactDist2d(_pullStart);
+        if (dist < RootPullDistance)
+            return;
+
+        if (dist <= DropDistance && std::abs(target->GetPositionZ() - _pullStart.GetPositionZ()) <= DropDistance)
+        {
+            target->CastSpell(target, SPELL_PULLING_ROOT_SNAP, CastSpellExtraArgs(TRIGGERED_FULL_MASK).SetTriggeringAura(GetEffect(EFFECT_1)));
+            TC_LOG_INFO("scripts.azure_span", "Rotting Root: {} pulled the vine out {:.1f} yd from the pull start", target->GetName(), dist);
+        }
+        else
+            TC_LOG_INFO("scripts.azure_span", "Rotting Root: {} dropped the vine {:.1f} yd from the pull start", target->GetName(), dist);
+
+        Remove();
+        target->RemoveAurasDueToSpell(SPELL_PULLING_ROOT_TETHER);
+    }
+
+    void Register() override
+    {
+        AfterEffectApply += AuraEffectApplyFn(spell_azure_span_pulling_root::HandleApply, EFFECT_1, SPELL_AURA_PERIODIC_DUMMY, AURA_EFFECT_HANDLE_REAL);
+        OnEffectPeriodic += AuraEffectPeriodicFn(spell_azure_span_pulling_root::HandlePeriodic, EFFECT_1, SPELL_AURA_PERIODIC_DUMMY);
+    }
+
+    Position _pullStart;
+};
+
+// 373365 - Pulling Root (the vine coming out)
+// The knockback's destination is the nearby Rotting Root: the snapping vine throws its puller away from the root. The
+// destination's range is the caster's own, so the search finds nothing and the core falls back to the caster's position.
+class spell_azure_span_pulling_root_snap : public SpellScript
+{
+    static constexpr float RootSearchRange = 40.0f;
+
+    void SelectRoot(WorldObject*& target)
+    {
+        if (GameObject* root = GetCaster()->FindNearestGameObject(GO_ROTTING_ROOT, RootSearchRange))
+            target = root;
+    }
+
+    void Register() override
+    {
+        OnObjectTargetSelect += SpellObjectTargetSelectFn(spell_azure_span_pulling_root_snap::SelectRoot, EFFECT_0, TARGET_DEST_NEARBY_ENTRY_OR_DB);
+    }
+};
+
 // 65594 - Making a Mountain Out of a Gnoll Hill
 // The slime carries its rider while the quest is open: complete at the hilltop, or dropped, the ride ends.
 class quest_azure_span_making_a_mountain : public QuestScript
@@ -520,6 +597,8 @@ void AddSC_zone_the_azure_span()
     RegisterSpellScript(spell_azure_span_tome_charge);
     RegisterCreatureAI(npc_azure_span_tome_of_spellflinging);
     RegisterSpellScript(spell_azure_span_slime_lunge);
+    RegisterSpellScript(spell_azure_span_pulling_root);
+    RegisterSpellScript(spell_azure_span_pulling_root_snap);
     new quest_azure_span_making_a_mountain();
     RegisterCreatureAI(npc_azure_span_riding_slime);
 }
