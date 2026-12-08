@@ -1078,6 +1078,8 @@ namespace
         float Radius = 0.0f;
         int64 LandsAtMs = 0;
         uint32 Spot = 0;
+        float HalfAngle = 0.0f;         // > 0: a front arc from the caster along Facing (NotePendingCone), not a point
+        float Facing = 0.0f;
     };
     std::vector<PendingImpact> g_pendingImpacts;
 
@@ -1134,6 +1136,7 @@ namespace
         float HalfWidth = 0.0f;         // a cast_line row's line (Hazard::HalfWidth)
         float Facing = 0.0f;            // the line's bearing: caster -> the cast's target
         uint32 TriggerSpellId = 0;
+        ObjectGuid Exempt;              // a scripted cone's intended target: no hazard for it
     };
 
     struct SharedScan
@@ -1319,6 +1322,13 @@ namespace
                 Creature* const caster = ObjectAccessor::GetCreature(*centre, entry.Caster);
                 if (!caster)
                     continue;
+                if (entry.HalfAngle > 0.0f)
+                {
+                    SharedCone cone{ caster, entry.Radius, entry.HalfAngle, entry.SpellId, 0.0f, entry.Facing, entry.SpellId };
+                    cone.Exempt = entry.Exempt;
+                    scan.Cones.push_back(cone);
+                    continue;
+                }
                 SharedCreatureHazard hazard{ caster, entry.Radius, entry.SpellId, entry.SpellId };
                 hazard.HasPoint = true;
                 hazard.X = entry.X;
@@ -1376,7 +1386,7 @@ namespace
         // mistaken for the arc ending. The arc's own reach is the test, not `range`: an arc reaches past it.
         for (SharedCone const& cone : scan.Cones)
         {
-            if (cone.Caster->IsFriendlyTo(bot))
+            if (cone.Caster->IsFriendlyTo(bot) || (!cone.Exempt.IsEmpty() && cone.Exempt == bot->GetGUID()))
                 continue;
             if (bot->GetDistance(cone.Caster) > cone.Radius + BotHazard::MARGIN)
                 continue;
@@ -2230,6 +2240,29 @@ void BotHazard::NotePendingImpact(WorldObject const* caster, float x, float y, f
     entry.X = x;
     entry.Y = y;
     entry.Radius = std::max(radius, MIN_RADIUS);
+    entry.LandsAtMs = int64(GameTime::GetGameTimeMS()) + int64(landsInMs);
+    std::lock_guard<std::mutex> guard(g_spotLock);
+    entry.Spot = ++g_nextSpot;
+    if (!entry.Spot)
+        entry.Spot = ++g_nextSpot;
+    g_pendingImpacts.push_back(entry);
+}
+
+void BotHazard::NotePendingCone(Unit const* caster, float radius, float arc, uint32 spellId, uint32 landsInMs, ObjectGuid exempt)
+{
+    if (!caster || !caster->IsInWorld())
+        return;
+    PendingImpact entry;
+    entry.MapId = caster->GetMapId();
+    entry.InstanceId = caster->GetInstanceId();
+    entry.Caster = caster->GetGUID();
+    entry.Exempt = exempt;
+    entry.SpellId = spellId;
+    entry.X = caster->GetPositionX();
+    entry.Y = caster->GetPositionY();
+    entry.Radius = std::max(radius, MIN_RADIUS);
+    entry.HalfAngle = arc * 0.5f;
+    entry.Facing = caster->GetOrientation();
     entry.LandsAtMs = int64(GameTime::GetGameTimeMS()) + int64(landsInMs);
     std::lock_guard<std::mutex> guard(g_spotLock);
     entry.Spot = ++g_nextSpot;
