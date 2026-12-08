@@ -2726,6 +2726,14 @@ BotQuestMgr::VehicleEngage BotQuestMgr::EngageFromQuestVehicle(Player* bot, Stat
     for (auto itr = state.VehicleTargetSkip.begin(); itr != state.VehicleTargetSkip.end();)
         itr = getMSTimeDiff(itr->second, getMSTime()) >= BOT_VEHICLE_TARGET_SKIP_MS ? state.VehicleTargetSkip.erase(itr) : std::next(itr);
 
+    // A leap the vehicle's spell started (a jump to its target) runs to its landing: a drive order issued meanwhile
+    // replaces the jump's spline and sets the vehicle down short of the target.
+    if (vehicle && vehicle->GetMotionMaster()->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == EFFECT_MOTION_TYPE)
+    {
+        RefreshStepBudget(state, getMSTime());
+        return drive ? VehicleEngage::Driving : VehicleEngage::Cast;
+    }
+
     // The ride's own attackers first - each Throw Torch hit despawns its stalker 3 s later and credits it - and
     // after the objective is done too: the 14212 riders reached 30/30 and were then killed on the horse by the
     // stalkers that kept pace with it, with no torch thrown at them.

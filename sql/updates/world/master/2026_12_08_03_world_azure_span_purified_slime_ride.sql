@@ -25,3 +25,13 @@ UPDATE `creature_template` SET `ScriptName`='npc_azure_span_riding_slime' WHERE 
 DELETE FROM `creature_template_spell` WHERE `CreatureID`=185762;
 INSERT INTO `creature_template_spell` (`CreatureID`,`Index`,`Spell`,`VerifiedBuild`) VALUES
 (185762,0,373617,0);
+
+DELETE FROM `spell_script_names` WHERE `spell_id`=373617;
+INSERT INTO `spell_script_names` (`spell_id`,`ScriptName`) VALUES
+(373617,'spell_azure_span_slime_lunge');
+
+-- The quest ends the ride once it is complete
+UPDATE `quest_template_addon` SET `ScriptName`='quest_azure_span_making_a_mountain' WHERE `ID`=65594;
+
+-- The ridden slime is not killed under its rider by the camp's gnolls
+UPDATE `creature_template_difficulty` SET `StaticFlags1`=`StaticFlags1`|0x8 WHERE `Entry`=185762;
