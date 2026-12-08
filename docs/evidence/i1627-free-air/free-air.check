@@ -1,0 +1,4 @@
+# Free Air (66007): the Elemental Disguise button grant, and the staged paladin's turn-in (run after `saveall`).
+db world "SELECT COUNT(*) FROM spell_area WHERE spell=378887 AND quest_start=66007 AND quest_start_status=8" == 2
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_08_20_world_free_air_elemental_disguise.sql'" == 1
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid=r.guid WHERE c.name='Disguisetest' AND r.quest=66007" == 1
