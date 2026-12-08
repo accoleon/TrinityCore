@@ -180,6 +180,9 @@ public:
             // The second Vashnik the Malignant creature (the one the raid guides name) is Vashnik's encounter too.
             if (entry == NPC_VASHNIK_GUIDE)
                 return DATA_VASHNIK;
+            // The friendly Mor'zahi standing at the explorers' camp (the one the raid guides name) is The Lost Explorers.
+            if (entry == NPC_MORZAHI_GUIDE)
+                return DATA_LOST_EXPLORERS;
             return {};
         }
 
