@@ -3593,15 +3593,20 @@ class spell_ithraz_stone_breaker : public SpellScript
     }
 };
 
-// 1290654 - Ravenous Feast strike: each player near the strike takes the damage, loses Eternal Venom stacks and is Feasted.
+// 1290654 - Ravenous Feast strike: the strike's damage is split evenly among the players within its 14 yd; each of them
+// loses Eternal Venom stacks and is Feasted.
 class spell_ithraz_ravenous_feast_strike : public SpellScript
 {
     void HandleHit(SpellEffIndex /*effIndex*/)
     {
         Unit* caster = GetCaster();
         Unit* target = GetHitUnit();
-        LogAbility(caster, DATA_TWIN_FANGS, SPELL_RAVENOUS_FEAST_DAMAGE, target);
-        caster->CastSpell(target, SPELL_RAVENOUS_FEAST_DAMAGE, Triggered());
+        int64 const struck = std::max<int64>(1, GetUnitTargetCountForEffect(EFFECT_0));
+        CastSpellExtraArgs args = Triggered();
+        if (SpellInfo const* damage = sSpellMgr->GetSpellInfo(SPELL_RAVENOUS_FEAST_DAMAGE, caster->GetMap()->GetDifficultyID()))
+            args.AddSpellBP0(damage->GetEffect(EFFECT_0).CalcValue(caster) / SpellEffectValue(struck));
+        LogAbility(caster, DATA_TWIN_FANGS, SPELL_RAVENOUS_FEAST_DAMAGE, target, Trinity::StringFormat("split among {}", struck));
+        caster->CastSpell(target, SPELL_RAVENOUS_FEAST_DAMAGE, args);
 
         SpellInfo const* feast = sSpellMgr->GetSpellInfo(SPELL_RAVENOUS_FEAST, DIFFICULTY_NONE);
         int32 const consumed = feast ? feast->GetEffect(EFFECT_1).CalcValue() : 1;
