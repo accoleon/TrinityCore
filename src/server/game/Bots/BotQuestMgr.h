@@ -1908,6 +1908,9 @@ private:
     /// the gameobject yielded nothing this tick, so the caller can fall through
     /// to the rest of the step's handling.
     bool LootQuestGameObject(Player* bot, State& state, GameObject* go, uint32 questId, uint32 itemId);
+    /// The loot view of the chest a `click` row's lock key cast opened, taken as a client's autoloot takes it; a cast
+    /// that ended with the chest still closed is let go so the click casts again. True when it acted.
+    bool TakeClickCastLoot(Player* bot, State& state, BotGuideStep const& step);
 
     /// Credit an incomplete GAMEOBJECT objective of \a questId by reaching the
     /// gameobject it names. The faithful path comes first: for the types whose script or whose own `Use` handling credits

@@ -3301,6 +3301,64 @@ bool BotQuestMgr::ItemHuntSkipsChest(Player* bot, State& state, GameObject* go, 
     return true;
 }
 
+bool BotQuestMgr::TakeClickCastLoot(Player* bot, State& state, BotGuideStep const& step)
+{
+    if (state.ClickCastStep != state.Step || bot->IsNonMeleeSpellCast(false) || !step.QuestId
+        || bot->GetQuestStatus(step.QuestId) != QUEST_STATUS_INCOMPLETE)
+        return false;
+    GameObject* chest = ObjectAccessor::GetGameObject(*bot, state.GameObjectTarget);
+    if (!chest || chest->GetGoType() != GAMEOBJECT_TYPE_CHEST || !GetLockKeySpell(chest))
+        return false;
+
+    // A chest the key spell opened shows its loot to the caster, as a client's loot window does: the view is taken
+    // the way the client's autoloot takes it, at once (in a fight too), then released.
+    if (bot->GetLootGUID() == chest->GetGUID())
+    {
+        // Carried out of reach before the view was taken (a fight moved the bot): the click walks back and opens it again.
+        if (!bot->GetGameObjectIfCanInteractWith(chest->GetGUID()))
+        {
+            state.ClickCastStep = UINT32_MAX;
+            return false;
+        }
+        uint32 questItem = 0;
+        if (Quest const* quest = sObjectMgr->GetQuestTemplate(step.QuestId))
+            for (QuestObjective const& objective : quest->Objectives)
+                if (objective.Type == QUEST_OBJECTIVE_ITEM && IsItemSourceGameObject(uint32(objective.ObjectID), chest->GetEntry()))
+                    questItem = uint32(objective.ObjectID);
+        std::string outcome;
+        bool const took = sBotLootMgr->OpenGameObject(bot, chest, outcome);
+        BotEvent("Items", "loot", took ? "looted" : "empty").Bot(bot).Span(state.EvAttemptId, state.Trip.EvTripId)
+            .Str("from", "gameobject").UInt("entry", chest->GetEntry()).UInt("guid", chest->GetGUID().GetCounter())
+            .Str("name", chest->GetName()).UInt("quest", step.QuestId).UInt("item", questItem).Str("via", "lock_key")
+            .Int("total_to", GetQuestObjectiveTotal(bot, step.QuestId)).Str("outcome", outcome).Emit();
+        if (!took)
+        {
+            if (state.EmptiedChestStep != state.Step)
+            {
+                state.EmptiedChestStep = state.Step;
+                state.EmptiedChests.clear();
+                state.SkipReportedChests.clear();
+            }
+            if (std::ranges::find(state.EmptiedChests, chest->GetGUID()) == state.EmptiedChests.end())
+                state.EmptiedChests.push_back(chest->GetGUID());
+        }
+        state.ClickCastStep = UINT32_MAX;
+        state.GameObjectTarget.Clear();
+        return true;
+    }
+
+    // The cast ended and the chest is still closed: a hit, a pull or a move interrupted it. The chest is clicked again
+    // at once rather than after the credit wait.
+    if (chest->getLootState() == GO_READY)
+    {
+        InteractEv("click", bot, state, chest->GetEntry(), chest->GetGUID(), step.QuestId, "cast_interrupted")
+            .UInt("spell", GetLockKeySpell(chest)->Id).Bool("in_combat", bot->IsInCombat()).Emit();
+        state.ClickCastStep = UINT32_MAX;
+        return true;
+    }
+    return false;
+}
+
 bool BotQuestMgr::LootQuestGameObject(Player* bot, State& state, GameObject* go, uint32 questId, uint32 itemId)
 {
     if (!bot || !go)
@@ -8680,54 +8738,12 @@ void BotQuestMgr::DoClick(Player* bot, State& state, BotGuideStep const& step)
     // its way (the summoned citizen walking to its stalker): hold still - a walk would
     // interrupt the cast - and let the credit land before the next click.
     uint32 const nowMs = getMSTime();
+    if (TakeClickCastLoot(bot, state, step))
+        return;
     if (state.ClickCastStep == state.Step)
     {
         if (bot->IsNonMeleeSpellCast(false))
             return;
-
-        // A chest the key spell opened shows its loot to the caster, as a client's loot window does: the view is
-        // taken the way the client's autoloot takes it, then released. A chest the cast left closed (a hit, a pull
-        // or a move interrupted the cast) is clicked again at once rather than after the credit wait.
-        if (step.QuestId && bot->GetQuestStatus(step.QuestId) == QUEST_STATUS_INCOMPLETE)
-            if (GameObject* chest = ObjectAccessor::GetGameObject(*bot, state.GameObjectTarget);
-                chest && chest->GetGoType() == GAMEOBJECT_TYPE_CHEST && GetLockKeySpell(chest))
-            {
-                if (bot->GetLootGUID() == chest->GetGUID())
-                {
-                    uint32 questItem = 0;
-                    if (Quest const* quest = sObjectMgr->GetQuestTemplate(step.QuestId))
-                        for (QuestObjective const& objective : quest->Objectives)
-                            if (objective.Type == QUEST_OBJECTIVE_ITEM && IsItemSourceGameObject(uint32(objective.ObjectID), chest->GetEntry()))
-                                questItem = uint32(objective.ObjectID);
-                    std::string outcome;
-                    bool const took = sBotLootMgr->OpenGameObject(bot, chest, outcome);
-                    BotEvent("Items", "loot", took ? "looted" : "empty").Bot(bot).Span(state.EvAttemptId, state.Trip.EvTripId)
-                        .Str("from", "gameobject").UInt("entry", chest->GetEntry()).UInt("guid", chest->GetGUID().GetCounter())
-                        .Str("name", chest->GetName()).UInt("quest", step.QuestId).UInt("item", questItem).Str("via", "lock_key")
-                        .Int("total_to", GetQuestObjectiveTotal(bot, step.QuestId)).Str("outcome", outcome).Emit();
-                    if (!took)
-                    {
-                        if (state.EmptiedChestStep != state.Step)
-                        {
-                            state.EmptiedChestStep = state.Step;
-                            state.EmptiedChests.clear();
-                            state.SkipReportedChests.clear();
-                        }
-                        if (std::ranges::find(state.EmptiedChests, chest->GetGUID()) == state.EmptiedChests.end())
-                            state.EmptiedChests.push_back(chest->GetGUID());
-                    }
-                    state.ClickCastStep = UINT32_MAX;
-                    state.GameObjectTarget.Clear();
-                    return;
-                }
-                if (chest->getLootState() == GO_READY)
-                {
-                    InteractEv("click", bot, state, chest->GetEntry(), chest->GetGUID(), step.QuestId, "cast_interrupted")
-                        .UInt("spell", GetLockKeySpell(chest)->Id).Bool("in_combat", bot->IsInCombat()).Emit();
-                    state.ClickCastStep = UINT32_MAX;
-                    return;
-                }
-            }
 
         // The use's own credit landed during the wait: the object credits through its own use, so the step's next use
         // waits for its credit again rather than taking the by-entry fallback.
