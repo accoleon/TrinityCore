@@ -1392,6 +1392,30 @@ namespace
     /// Hill tower reads 0.78 yd above it) - while `MotionMaster::MoveFall` already starts a fall at
     /// 0.1 yd. Within this height the fall is over; above it a client would still be falling.
     constexpr float BOT_LANDED_HEIGHT_YD = 2.0f;
+
+    /// How far from a landing bot (above or below it) a navmesh polygon may lie and still be its floor.
+    constexpr float BOT_NAV_LANDING_YD = 8.0f;
+
+    /// The navmesh surface a landing bot stands on where the collision has no floor: a polygon within
+    /// BOT_NAV_LANDING_YD of the bot that lies more than BOT_LANDED_HEIGHT_YD over the collision floor, with nothing
+    /// solid between it and the bot. The mmaps generator lays such polygons on a liquid surface the server reads no
+    /// liquid for (the venom pool of The Twin Fangs: polygons at z 467 over a collision floor at z 444.8, the creatures
+    /// standing in it at z 464.6). A polygon above the bot counts only when `allowAbove` (a charge that ends inside the
+    /// pool, under its surface). NaN when there is none.
+    float NavLandingZ(Player* bot, float x, float y, float z, float collisionFloor, bool hasCollisionFloor, bool allowAbove)
+    {
+        Map* const map = bot->GetMap();
+        BotSteer::PolyHit const hit = BotSteer::NearestPoly(BotSteer::NavQuery(map, bot->GetPhaseShift(), x, y), x, y, z, { 1.0f },
+            BOT_NAV_LANDING_YD);
+        if (!hit.Found || std::fabs(hit.Z - z) > BOT_NAV_LANDING_YD || (!allowAbove && hit.Z > z + 0.5f))
+            return std::numeric_limits<float>::quiet_NaN();
+        if (hasCollisionFloor && hit.Z <= collisionFloor + BOT_LANDED_HEIGHT_YD)
+            return std::numeric_limits<float>::quiet_NaN();
+        if (!map->isInLineOfSight(bot->GetPhaseShift(), x, y, z + 0.5f, x, y, hit.Z + 0.5f, LINEOFSIGHT_CHECK_VMAP,
+                VMAP::ModelIgnoreFlags::Nothing))
+            return std::numeric_limits<float>::quiet_NaN();
+        return hit.Z;
+    }
 }
 
 void BotMgr::LandFromFall(Player* bot)
@@ -1412,7 +1436,13 @@ void BotMgr::LandFromFall(Player* bot)
         return;
 
     float const x = bot->GetPositionX(), y = bot->GetPositionY(), z = bot->GetPositionZ();
-    float const floor = bot->GetMapHeight(x, y, z, true, MAX_FALL_DISTANCE);
+    float floor = bot->GetMapHeight(x, y, z, true, MAX_FALL_DISTANCE);
+    // A navmesh surface over the collision floor (NavLandingZ) ends the fall there.
+    {
+        float const nav = NavLandingZ(bot, x, y, z, floor, floor > INVALID_HEIGHT, false);
+        if (std::isfinite(nav))
+            floor = nav;
+    }
     bool const hasFloor = floor > INVALID_HEIGHT;
     float const height = hasFloor ? z - (floor + bot->GetHoverOffset()) : 0.0f;
     uint32 const flags = uint32(bot->GetUnitMovementFlags());
@@ -1499,8 +1529,23 @@ void BotMgr::LandFromStoppedLeap(Player* bot)
     bool const wet = map->GetLiquidStatus(bot->GetPhaseShift(), x, y, z, {}, &liquid) != LIQUID_MAP_NO_WATER;
     if (wet && (!hasFloor || liquid.level > floor))
         floor = liquid.level;
+    // A navmesh surface over the collision floor (NavLandingZ) is the floor; a charge that ended under it (into the pool
+    // after a creature standing in it) is lifted onto it.
+    float const nav = wet ? std::numeric_limits<float>::quiet_NaN() : NavLandingZ(bot, x, y, z, floor, hasFloor, true);
+    if (std::isfinite(nav))
+        floor = nav;
     float const toZ = floor + bot->GetHoverOffset();
-    float const height = (hasFloor || wet) ? z - toZ : 0.0f;
+    float const height = (hasFloor || wet || std::isfinite(nav)) ? z - toZ : 0.0f;
+    if (std::isfinite(nav) && height < -0.5f)
+    {
+        Movement::MoveSplineInit rise(bot);
+        rise.MoveTo(x, y, toZ, false);
+        bool const launched = rise.Launch() > 0;
+        BotEvent("Travel", "fall", "landed").Bot(bot).By("framework").Str("cause", mark.cause).Str("on", launched ? "nav_surface_rise" : "nav_surface_refused")
+            .Real("z", z).Real("floor_z", floor).Real("height", height).Emit();
+        _leapMarks.erase(it);
+        return;
+    }
 
     if (!(hasFloor || wet) || height <= BOT_LANDED_HEIGHT_YD || bot->IsInWater())
     {

@@ -17,6 +17,7 @@
 
 #include "BotWalkValidator.h"
 #include "BotPerf.h"
+#include "BotSteer.h"
 #include "Config.h"
 #include "DB2Stores.h"
 #include "StringFormat.h"
@@ -305,10 +306,14 @@ BotWalkValidator::Result BotWalkValidator::Validate(Unit const* unit, Movement::
     // A swim: liquid SWIM_DEPTH_YD over the walker at (x, y, z), and the spline line there runs no higher than
     // Z_TOL_ABOVE_YD over the liquid's surface (the navmesh lays liquid polys on the surface). A line high over the
     // water crosses the air above it: the rest of the leg is still judged.
+    // A line on a navmesh liquid polygon is one too where the server reads no liquid under it (a WMO liquid whose group the
+    // collision ray does not hit: the venom pool of The Twin Fangs, polygons at z 467 over a collision floor at z 444.8).
     auto swimAt = [&](float x, float y, float z, float lineZ)
     {
         LiquidData liquid;
-        return map->IsInWater(phase, x, y, z + SWIM_DEPTH_YD, &liquid) && lineZ - liquid.level <= Z_TOL_ABOVE_YD;
+        if (map->IsInWater(phase, x, y, z + SWIM_DEPTH_YD, &liquid))
+            return lineZ - liquid.level <= Z_TOL_ABOVE_YD;
+        return BotSteer::LiquidPolyAt(map, phase, x, y, lineZ, Z_TOL_ABOVE_YD);
     };
     // Trace only: the first geometry straight above (x, y, z) within 8 yd (+8 when none).
     auto ceilingOver = [&](float x, float y, float z)
