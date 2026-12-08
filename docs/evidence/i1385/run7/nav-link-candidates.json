@@ -40,7 +40,22 @@
   "radius": 4,
   "bidirectional": 1,
   "kind": "walk",
-  "comment": "The Venomous Abyss Sszorak southwest causeway: the hall to Sszorak's arena over gameobject 99138501; the navmesh has no gameobjects, so the diagonal WMO hole between x-y -152 and -108 splits it (item 1385)",
+  "comment": "The Venomous Abyss Sszorak southwest causeway: the hall to Sszorak's arena over gameobject 99138502; the navmesh has no gameobjects, so the diagonal WMO hole between x-y -152 and -108 splits it (item 1385)",
+  "verified": 1,
+  "created_by": "slice-i1385e"
+ },
+ {
+  "map_id": 3004,
+  "from_x": 754.0,
+  "from_y": 470.4,
+  "from_z": 451.7,
+  "to_x": 792.0,
+  "to_y": 470.4,
+  "to_z": 451.0,
+  "radius": 4,
+  "bidirectional": 1,
+  "kind": "walk",
+  "comment": "The Venomous Abyss north tomb bridge: The Lost Explorers' platform to the north alcove over gameobject 99138503 (extended once the explorers are done); the WMO hole x 756.3..789.8 splits the navmesh (item 1385)",
   "verified": 1,
   "created_by": "slice-i1385e"
  }
