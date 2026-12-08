@@ -1,0 +1,10 @@
+# Item 1605: Fishtest (staged at Zygor step 420 of The Azure Span) learns Fishing 131474 through Dragon Isles
+# Fishing 366253 from Young Quickhands, fishes 3 Frozen Tail Darters 200220 and completes objective 431313.
+# Run after `saveall`.
+# Fishing 131474 is granted by the Fishing skill line and not saved (a skill-granted spell is re-learned at login):
+# it is read with the console's `bots knows Fishtest 131474`, recorded in run.txt.
+db "SELECT COUNT(*) FROM character_spell s JOIN characters c ON c.guid=s.guid WHERE c.name='Fishtest' AND s.spell=366253" == 1
+db "SELECT COUNT(*) FROM character_skills s JOIN characters c ON c.guid=s.guid WHERE c.name='Fishtest' AND s.skill IN (356,2826) AND s.value>=1" == 2
+db "SELECT (SELECT COALESCE(MAX(o.data),0) FROM character_queststatus_objectives o JOIN characters c ON c.guid=o.guid WHERE c.name='Fishtest' AND o.quest=71013 AND o.objective=1) = 3 OR (SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid=r.guid WHERE c.name='Fishtest' AND r.quest=71013) = 1" == 1
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_08_12_world_fishing_loot_frozen_tail_darter.sql'" == 1
+db world "SELECT COUNT(*) FROM fishing_loot_template WHERE Entry=13646 AND Item=200220 AND QuestRequired=1" == 1
