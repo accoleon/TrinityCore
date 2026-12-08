@@ -1,0 +1,13 @@
+# After the change: one wind sheltered on shelter 3 with the camera pulled back (the streaks are world models round the player).
+expect 'eval WthRoleOverlay:Hide() WthRoleOverlay.Show=function() end CameraZoomOut(20) return {z=GetCameraZoom()}' 'results[0].z' >= 0
+type .go xyz 4423.1 -5506.5 99.6 2825 0
+wait-log 'Rayna wind visual areatrigger gets .*at 4423.1, -5506.5' 1 70
+sleep 2
+shot after-sheltered-wind-wide-2s
+sleep 3
+shot after-sheltered-wind-wide-5s
+expect 'eval return {s=C_UnitAuras.GetPlayerAuraBySpellID(1233904)~=nil,h=C_UnitAuras.GetPlayerAuraBySpellID(1252825)~=nil}' 'results[0].s' == true
+expect 'eval return {s=C_UnitAuras.GetPlayerAuraBySpellID(1233904)~=nil,h=C_UnitAuras.GetPlayerAuraBySpellID(1252825)~=nil}' 'results[0].h' == false
+wait-log 'Harsh Winds end \(instance 1' 1 20
+sleep 3
+shot after-sheltered-calm-wide

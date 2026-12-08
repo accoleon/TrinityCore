@@ -1,0 +1,19 @@
+# After the change: one wind sheltered on shelter 3 and one unsheltered in open snow, recorded with game audio.
+# The verdict per wind is the client's own aura list and the server's wind visual areatrigger line.
+type .gm fly off
+expect 'eval SetView(2) return {v=1}' 'results[0].v' == 1
+type .go xyz 4423.1 -5506.5 99.6 2825 0
+wait-log 'Harsh Winds end' 1 70
+wait-log 'Rayna wind visual areatrigger gets' 1 60
+sleep 3
+shot after-sheltered-wind
+expect 'eval return {s=C_UnitAuras.GetPlayerAuraBySpellID(1233904)~=nil,h=C_UnitAuras.GetPlayerAuraBySpellID(1252825)~=nil}' 'results[0].s' == true
+expect 'eval return {s=C_UnitAuras.GetPlayerAuraBySpellID(1233904)~=nil,h=C_UnitAuras.GetPlayerAuraBySpellID(1252825)~=nil}' 'results[0].h' == false
+wait-log 'Harsh Winds end' 1 20
+type .go xyz 4450 -5560 99.5 2825 0
+wait-log 'Rayna wind visual areatrigger gets' 1 60
+sleep 3
+shot after-unsheltered-wind
+expect 'eval return {s=C_UnitAuras.GetPlayerAuraBySpellID(1233904)~=nil,h=C_UnitAuras.GetPlayerAuraBySpellID(1252825)~=nil}' 'results[0].h' == true
+wait-log 'Harsh Winds end' 1 20
+sleep 3

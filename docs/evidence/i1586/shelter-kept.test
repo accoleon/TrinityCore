@@ -1,0 +1,57 @@
+# Each kept shelter ellipse centre: Rayna (GM) steps from open snow (4450,-5560) onto it and gains Sheltered 1233904 there.
+type .gm fly off
+type .go xyz 4450 -5560 99.5 2825 0
+sleep 1.5
+type .go xyz 4423.1 -5575.2 95.1 2825 0
+sleep 2
+assert-log 'Rayna gains Sheltered 1233904 \(instance [0-9]+, at 4423.1, -5575.2\)' >= 1
+type .go xyz 4450 -5560 99.5 2825 0
+sleep 1.5
+type .go xyz 4402.7 -5531.5 98.8 2825 0
+sleep 2
+assert-log 'Rayna gains Sheltered 1233904 \(instance [0-9]+, at 4402.7, -5531.5\)' >= 1
+type .go xyz 4450 -5560 99.5 2825 0
+sleep 1.5
+type .go xyz 4423.1 -5506.5 99.6 2825 0
+sleep 2
+assert-log 'Rayna gains Sheltered 1233904 \(instance [0-9]+, at 4423.1, -5506.5\)' >= 1
+type .go xyz 4450 -5560 99.5 2825 0
+sleep 1.5
+type .go xyz 4517.7 -5538.7 102.2 2825 0
+sleep 2
+assert-log 'Rayna gains Sheltered 1233904 \(instance [0-9]+, at 4517.7, -5538.7\)' >= 1
+type .go xyz 4450 -5560 99.5 2825 0
+sleep 1.5
+type .go xyz 4499.0 -5533.3 98.5 2825 0
+sleep 2
+assert-log 'Rayna gains Sheltered 1233904 \(instance [0-9]+, at 4499.0, -5533.3\)' >= 1
+type .go xyz 4450 -5560 99.5 2825 0
+sleep 1.5
+type .go xyz 4523.4 -5498.2 104.7 2825 0
+sleep 2
+assert-log 'Rayna gains Sheltered 1233904 \(instance [0-9]+, at 4523.4, -5498.2\)' >= 1
+type .go xyz 4450 -5560 99.5 2825 0
+sleep 1.5
+type .go xyz 4533.6 -5515.9 106.7 2825 0
+sleep 2
+assert-log 'Rayna gains Sheltered 1233904 \(instance [0-9]+, at 4533.6, -5515.9\)' >= 1
+type .go xyz 4450 -5560 99.5 2825 0
+sleep 1.5
+type .go xyz 4456.5 -5457.8 97.1 2825 0
+sleep 2
+assert-log 'Rayna gains Sheltered 1233904 \(instance [0-9]+, at 4456.5, -5457.8\)' >= 1
+type .go xyz 4450 -5560 99.5 2825 0
+sleep 1.5
+type .go xyz 4467.9 -5394.1 85.8 2825 0
+sleep 2
+assert-log 'Rayna gains Sheltered 1233904 \(instance [0-9]+, at 4467.9, -5394.1\)' >= 1
+type .go xyz 4450 -5560 99.5 2825 0
+sleep 1.5
+type .go xyz 4488.1 -5344.6 82.7 2825 0
+sleep 2
+assert-log 'Rayna gains Sheltered 1233904 \(instance [0-9]+, at 4488.1, -5344.6\)' >= 1
+type .go xyz 4450 -5560 99.5 2825 0
+sleep 1.5
+type .go xyz 4539.8 -5375.1 84.3 2825 0
+sleep 2
+assert-log 'Rayna gains Sheltered 1233904 \(instance [0-9]+, at 4539.8, -5375.1\)' >= 1
