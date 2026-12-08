@@ -1065,6 +1065,28 @@ namespace
         return true;
     }
 
+    /// The point straight away from \a c, beyond its reach with \a extraYd, on the floor and walkable from the bot: where
+    /// the bot leaves a reach its lane as walked never left (it came in by air, or the lane starts inside it).
+    bool RadialPointOutside(Player* bot, Creature const* c, float extraYd, G3D::Vector3& out)
+    {
+        float dx = bot->GetPositionX() - c->GetPositionX(), dy = bot->GetPositionY() - c->GetPositionY();
+        float const len = std::hypot(dx, dy);
+        if (len < 0.1f)
+            return false;
+        dx /= len;
+        dy /= len;
+        float const yd = BotAggroMap::Reach(c, bot) + extraYd;
+        float const x = c->GetPositionX() + dx * yd, y = c->GetPositionY() + dy * yd;
+        float const z = bot->GetMap()->GetHeight(bot->GetPhaseShift(), x, y, bot->GetPositionZ() + 10.0f, true, 50.0f);
+        if (z <= INVALID_HEIGHT)
+            return false;
+        PathGenerator path(bot);
+        if (!path.CalculatePath(x, y, z, false) || (path.GetPathType() & (PATHFIND_NOPATH | PATHFIND_SHORTCUT | PATHFIND_INCOMPLETE)))
+            return false;
+        out = G3D::Vector3(x, y, z);
+        return true;
+    }
+
     /// The hold creature is in the bot's fight (it attacks the bot, or the bot attacks it): the hold ends.
     bool HoldCreatureFights(Player* bot, Creature* by)
     {
@@ -1992,8 +2014,32 @@ BotTargetDecision BotTargetMgr::Decide(Player* bot, BotTargetState& state, BotTa
         }
         // Held while the avoid creature's reach (with its margins) covers where the bot stands - a patrol walked up to the
         // hold, or the hold is the action point itself: the bot backs off along the lane it walked, out of that reach.
-        Creature* const by = state.LaneHold ? ObjectAccessor::GetCreature(*bot, state.LaneHoldBy) : nullptr;
+        Creature* by = state.LaneHold ? ObjectAccessor::GetCreature(*bot, state.LaneHoldBy) : nullptr;
         bool const fight = bot->IsInCombat() || !bot->getAttackers().empty();
+        // In a fight with no hold up, a creature that is not hostile and must not be fought (BotAggroMap::IsStrikeHazard)
+        // whose body the fight stands beside is the hold creature of that fight: the bot's own area strikes would bring it,
+        // so the bot walks out of its reach and fights from there, the same as beside an avoid creature it held off.
+        if (!by && fight && !run)
+        {
+            int32 const above = sConfigMgr->GetIntDefault("Bot.Target.MaxLevelAbove", 3);
+            float const near = Cfg("Bot.Approach.HoldMarginYd", 5.0f) + std::max(0.0f, Cfg("Bot.Approach.FightClearYd", 3.0f))
+                + BotAggroMap::STRIKE_SPLASH_YD;
+            float best = 0.0f;
+            for (Unit* unit : CreaturesAround(bot, 120.0f))
+            {
+                Creature* const c = unit->ToCreature();
+                if (!BotAggroMap::IsStrikeHazard(c, bot, above))
+                    continue;
+                float const over = BotAggroMap::Reach(c, bot) + near - bot->GetExactDist(c);
+                if (over > 0.0f && (!by || over > best))
+                {
+                    by = c;
+                    best = over;
+                }
+            }
+            if (by)
+                state.LaneHoldWhy = "strike_reach";
+        }
         if (!by || !fight || run)
             state.LaneBackOffCombat = false;
         if (by && !fight && (decision.Verb == BotTargetDecision::Kind::Hold || decision.Verb == BotTargetDecision::Kind::Yield))
@@ -2031,7 +2077,18 @@ BotTargetDecision BotTargetMgr::Decide(Player* bot, BotTargetState& state, BotTa
             float const botYd = bot->GetExactDist(by);
             G3D::Vector3 back;
             bool walk = false;
-            if ((botYd <= zone || state.LaneBackOffCombat) && TrailPointOutside(bot, state, by, extra + clear, back)
+            // The lane as walked first; where it never left the reach, the point straight away from the creature.
+            bool hasBack = TrailPointOutside(bot, state, by, extra + clear, back);
+            if ((!hasBack || by->GetExactDist(back.x, back.y, back.z) <= zone) && (botYd <= zone || state.LaneBackOffCombat))
+            {
+                G3D::Vector3 radial;
+                if (RadialPointOutside(bot, by, extra + clear, radial))
+                {
+                    back = radial;
+                    hasBack = true;
+                }
+            }
+            if ((botYd <= zone || state.LaneBackOffCombat) && hasBack
                 && std::hypot(back.x - bot->GetPositionX(), back.y - bot->GetPositionY()) > 2.0f)
                 walk = true;
             if (walk)
