@@ -1,0 +1,10 @@
+click 60 500
+sleep 1
+type .mythicplus key 249 5
+key Return
+sleep 2
+click 60 500
+sleep 1
+type .go xyz -941 2553 833.1 1762
+key Return
+sleep 12

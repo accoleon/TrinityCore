@@ -1,0 +1,10 @@
+click 60 500
+sleep 1
+type /target Nalorakk
+key Return
+sleep 2
+click 60 500
+sleep 1
+type .die
+key Return
+sleep 6

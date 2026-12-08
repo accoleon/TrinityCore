@@ -1,0 +1,10 @@
+click 60 500
+sleep 1
+type .debug worldstate 30933 0
+key Return
+sleep 2
+click 60 500
+sleep 1
+type .modify currency 3443 100
+key Return
+sleep 2
