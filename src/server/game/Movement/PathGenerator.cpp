@@ -607,11 +607,16 @@ void PathGenerator::BuildPolyPath(G3D::Vector3 const& startPos, G3D::Vector3 con
         startPoly = GetPolyByLocation(startPoint, &distToStartPoly);
         endPoly = GetPolyByLocation(endPoint, &distToEndPoly);
     }
-    // A bot's end standing on magma or slime polys (a boss fighting in a pool) whose nearest allowed poly is far from it
-    // (the floor under the pool, 20 yd down) or missing: the search crosses the liquid, NAV_MAGMA_SLIME included and the
-    // shallow-liquid exclusion lifted, at LIQUID_HAZARD_COST per liquid poly, so dry ground still wins wherever it exists.
-    // The relaxed filter stays for this generator's later SearchLongPath (the wider search judges the same end).
-    if (startPoly != INVALID_POLYREF && (endPoly == INVALID_POLYREF || distToEndPoly > FAR_FROM_POLY_YD) && EndOnLiquidPoly(endPoint, distToEndPoly))
+    // A bot's end (or start) standing on magma or slime polys (a boss fighting in a pool, a bot fighting beside it) whose
+    // nearest allowed poly is far from it (the floor under the pool, 20 yd down) or missing: the search crosses the liquid,
+    // NAV_MAGMA_SLIME included and the shallow-liquid exclusion lifted, at LIQUID_HAZARD_COST per liquid poly, so dry
+    // ground still wins wherever it exists. The relaxed filter stays for this generator's later SearchLongPath (the wider
+    // search judges the same end).
+    bool const startWet = (startPoly == INVALID_POLYREF || distToStartPoly > FAR_FROM_POLY_YD)
+        && OnLiquidPoly(startPoint, startPoly == INVALID_POLYREF ? FLT_MAX : distToStartPoly);
+    bool const endWet = (startPoly != INVALID_POLYREF || startWet) && (endPoly == INVALID_POLYREF || distToEndPoly > FAR_FROM_POLY_YD)
+        && OnLiquidPoly(endPoint, endPoly == INVALID_POLYREF ? FLT_MAX : distToEndPoly);
+    if (startWet || endWet)
     {
         _filter.setIncludeFlags(_filter.getIncludeFlags() | NAV_MAGMA_SLIME);
         _filter.setExcludeFlags(_filter.getExcludeFlags() & ~uint16(NAV_BOT_LIQUID_HAZARD));
@@ -1374,7 +1379,7 @@ void PathGenerator::RetryAcrossLiquid(G3D::Vector3 const& start, G3D::Vector3 co
     BuildPolyPath(start, dest);
 }
 
-bool PathGenerator::EndOnLiquidPoly(float const* endPoint, float allowedDist) const
+bool PathGenerator::OnLiquidPoly(float const* point, float allowedDist) const
 {
     // Only a bot's filter keeps magma and slime out (CreateFilter); a filter that already allows them has nothing to lift.
     if (!_navMeshQuery || !_navMesh)
@@ -1390,12 +1395,12 @@ bool PathGenerator::EndOnLiquidPoly(float const* endPoint, float allowedDist) co
     float const extents[VERTEX_SIZE] = { 3.0f, 5.0f, 3.0f };
     float closest[VERTEX_SIZE];
     dtPolyRef ref = INVALID_POLYREF;
-    if (dtStatusFailed(_navMeshQuery->findNearestPoly(endPoint, extents, &wet, &ref, closest)) || ref == INVALID_POLYREF)
+    if (dtStatusFailed(_navMeshQuery->findNearestPoly(point, extents, &wet, &ref, closest)) || ref == INVALID_POLYREF)
         return false;
     unsigned short flags = 0;
     if (dtStatusFailed(_navMesh->getPolyFlags(ref, &flags)) || !(flags & (NAV_MAGMA_SLIME | NAV_BOT_LIQUID_HAZARD)))
         return false;
-    return dtVdist(closest, endPoint) < allowedDist;
+    return dtVdist(closest, point) < allowedDist;
 }
 
 bool PathGenerator::StartsOnLiquidHazardPoly() const

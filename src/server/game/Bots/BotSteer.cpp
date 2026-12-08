@@ -1112,7 +1112,7 @@ namespace
     constexpr int FLOOR_EXIT_ISLAND_POLYS = 6;
     constexpr float FLOOR_EXIT_CLOSED_YD = 80.0f;    // the closed-island search's reach (FloorExitMesh)
     constexpr int FLOOR_EXIT_CLOSED_POLYS = 256;
-    constexpr float LIQUID_POLY_STAND_YD = 2.0f;     // a bot within this of a navmesh liquid polygon stands on it
+    constexpr float LIQUID_POLY_STAND_YD = 4.0f;     // a bot within this of a navmesh liquid polygon stands in it
     constexpr float FLOOR_EXIT_LAND_PAST_YD = 0.5f;  // the landing is taken this far past the ledge (clear of its edge)
     // A closed island's drop lands where the navmesh reaches the target itself: its way ends this near it (3D).
     constexpr float FLOOR_EXIT_LAND_REACH_YD = 7.0f;
