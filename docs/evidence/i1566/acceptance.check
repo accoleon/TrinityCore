@@ -1,0 +1,5 @@
+# item 1566 acceptance, Server.log side (the table side is acceptance.sql -> acceptance.out): observe i1566 check --since-boot
+log Server.log "LFG group .* made for dungeon 3316 \(The Soulcoilers\): 25 members, raid yes, raid difficulty 17" >= 1
+log Server.log "BotEncounterReport: encounter [0-9]+ 'Nek'zali the Soulcoiler' \(DungeonEncounter 3470\) map 3004 instance [0-9]+ difficulty 17 opened: 25 players, lfg dungeon 3316" >= 1
+log Server.log "BotEncounterReport: encounter [0-9]+ 'Nek'zali the Soulcoiler' \(DungeonEncounter 3470\) .* closed kill after" >= 1
+log Server.log "The Venomous Abyss: encounter 0 \(DungeonEncounter 3470\) IN_PROGRESS -> DONE" >= 1

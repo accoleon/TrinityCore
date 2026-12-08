@@ -1,0 +1,5 @@
+PASS  2  log  1 >= 1  LFG group .* made for dungeon 3316 \(The Soulcoilers\): 25 m
+PASS  3  log  1 >= 1  BotEncounterReport: encounter [0-9]+ 'Nek'zali the Soulcoile
+PASS  4  log  1 >= 1  BotEncounterReport: encounter [0-9]+ 'Nek'zali the Soulcoile
+PASS  5  log  1 >= 1  The Venomous Abyss: encounter 0 \(DungeonEncounter 3470\) IN
+check: 4 passed, 0 failed
