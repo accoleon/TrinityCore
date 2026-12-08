@@ -3089,6 +3089,9 @@ void BotAI::UpdateInstanceParty()
     if (UpdateEncounterSoak())
         return;
 
+    if (UpdateEncounterIntercept())
+        return;
+
     if (UpdateCombatHazardAvoidance())
         return;
 
@@ -11372,6 +11375,92 @@ bool BotAI::UpdateEncounterTankSwap()
     return true;
 }
 
+bool BotAI::UpdateEncounterIntercept()
+{
+    auto release = [this]()
+    {
+        _encounterInterceptAdd.Clear();
+        _encounterInterceptMoveMs = 0;
+        return false;
+    };
+
+    Group* const group = me->GetGroup();
+    if (!me->IsAlive() || !group || !me->IsInCombat() || sBotLfgMgr->IsPartyTank(me) || sBotRotationMgr->IsPartyHealer(me))
+        return release();
+
+    BotEncounter::Policy const* const policy = BotEncounter::ActivePolicy(me);
+    if (!policy || policy->InterceptAdds.empty())
+        return release();
+
+    constexpr float InterceptSearchYards = 60.0f;
+    std::vector<Creature*> adds;
+    for (uint32 entry : policy->InterceptAdds)
+    {
+        std::list<Creature*> found;
+        me->GetCreatureListWithEntryInGrid(found, entry, InterceptSearchYards);
+        for (Creature* add : found)
+            if (add->IsAlive())
+                adds.push_back(add);
+    }
+    if (adds.empty())
+        return release();
+    std::sort(adds.begin(), adds.end(), [](Creature const* a, Creature const* b) { return a->GetGUID() < b->GetGUID(); });
+
+    std::vector<Player*> members;
+    for (GroupReference const& reference : group->GetMembers())
+    {
+        Player* const member = reference.GetSource();
+        if (member && member->IsAlive() && member->GetMap() == me->GetMap() && !sBotLfgMgr->IsPartyTank(member)
+            && !sBotRotationMgr->IsPartyHealer(member))
+            members.push_back(member);
+    }
+
+    // Every member computes the same assignment: each add, in guid order, takes the nearest member not yet taken.
+    Creature* mine = nullptr;
+    std::vector<Player*> taken;
+    for (Creature* add : adds)
+    {
+        Player* best = nullptr;
+        float bestDistance = 0.0f;
+        for (Player* member : members)
+        {
+            if (std::find(taken.begin(), taken.end(), member) != taken.end())
+                continue;
+            float const distance = member->GetExactDist2d(add);
+            if (!best || distance < bestDistance || (distance == bestDistance && member->GetGUID() < best->GetGUID()))
+            {
+                best = member;
+                bestDistance = distance;
+            }
+        }
+        if (!best)
+            break;
+        taken.push_back(best);
+        if (best == me)
+        {
+            mine = add;
+            break;
+        }
+    }
+    if (!mine)
+        return release();
+
+    uint32 const now = getMSTime();
+    if (_encounterInterceptAdd != mine->GetGUID())
+    {
+        _encounterInterceptAdd = mine->GetGUID();
+        _encounterInterceptMoveMs = 0;
+        BotEvent("Combat", "encounter", "intercept").Bot(me).UInt("encounter", policy->DungeonEncounterId)
+            .UInt("entry", mine->GetEntry()).Str("add", mine->GetName()).Real("distance", me->GetExactDist2d(mine)).Emit();
+    }
+    if (!_encounterInterceptMoveMs || getMSTimeDiff(_encounterInterceptMoveMs, now) >= 300)
+    {
+        _encounterInterceptMoveMs = now ? now : 1;
+        me->GetMotionMaster()->MovePoint(0, mine->GetPositionX(), mine->GetPositionY(), mine->GetPositionZ());
+    }
+    return true;
+}
+
 bool BotAI::UpdateEncounterSoak()
 {
     auto release = [this]()
@@ -11401,6 +11490,58 @@ bool BotAI::UpdateEncounterSoak()
             Spell const* const spell = caster->GetCurrentSpell(CURRENT_GENERIC_SPELL);
             if (!spell || spell->GetSpellInfo()->Id != rule.CastSpell)
                 continue;
+            if (rule.AtCaster)
+            {
+                // The circle is around the caster: the soakers are the alive non-tank members nearest it.
+                std::vector<std::pair<float, Player*>> candidates;
+                for (GroupReference const& reference : group->GetMembers())
+                {
+                    Player* const member = reference.GetSource();
+                    if (!member || !member->IsAlive() || member->GetMap() != me->GetMap() || sBotLfgMgr->IsPartyTank(member))
+                        continue;
+                    candidates.emplace_back(member->GetExactDist2d(caster), member);
+                }
+                std::sort(candidates.begin(), candidates.end(), [](auto const& a, auto const& b)
+                {
+                    return a.first != b.first ? a.first < b.first : a.second->GetGUID() < b.second->GetGUID();
+                });
+                if (candidates.size() > rule.Soakers)
+                    candidates.resize(rule.Soakers);
+                auto const it = std::find_if(candidates.begin(), candidates.end(), [this](auto const& c) { return c.second == me; });
+                if (it == candidates.end())
+                    continue;
+
+                float const distance = me->GetExactDist2d(caster);
+                if (_encounterSoakCaster != caster->GetGUID())
+                {
+                    _encounterSoakCaster = caster->GetGUID();
+                    _encounterSoakMarked.Clear();
+                    _encounterSoakMoveMs = 0;
+                    BotEvent("Combat", "encounter", "soak").Bot(me).UInt("encounter", policy->DungeonEncounterId)
+                        .UInt("spell", rule.CastSpell).Str("caster", caster->GetName()).Str("marked", "")
+                        .Str("role", "soaker").UInt("soaker_rank", uint32(it - candidates.begin()) + 1)
+                        .Real("distance", distance).Real("radius", rule.Radius).Emit();
+                }
+
+                uint32 const now = getMSTime();
+                if (distance > rule.Radius * 0.5f)
+                {
+                    if (!_encounterSoakMoveMs || getMSTimeDiff(_encounterSoakMoveMs, now) >= 500)
+                    {
+                        _encounterSoakMoveMs = now ? now : 1;
+                        float const angle = caster->GetAbsoluteAngle(me);
+                        float const x = caster->GetPositionX() + 2.0f * std::cos(angle);
+                        float const y = caster->GetPositionY() + 2.0f * std::sin(angle);
+                        float z = caster->GetPositionZ();
+                        me->UpdateAllowedPositionZ(x, y, z);
+                        me->GetMotionMaster()->MovePoint(0, x, y, z);
+                    }
+                }
+                else if (me->isMoving())
+                    me->StopMoving();
+                return true;
+            }
+
             Unit* const markedUnit = spell->m_targets.GetUnitTarget();
             Player* const marked = markedUnit ? markedUnit->ToPlayer() : nullptr;
             if (!marked || !marked->IsAlive() || marked->GetGroup() != group || marked->GetMap() != me->GetMap())

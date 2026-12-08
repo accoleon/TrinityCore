@@ -200,6 +200,9 @@ enum VenomousAbyssSpells : uint32
     // The Coiled Altar: Zul'jan
     SPELL_FANGS_OF_THE_COILED_ALTAR = 1282487, // 8 s channel: raid damage every second
     SPELL_TOXIC_DELUGE              = 1299960,
+    SPELL_TOXIC_DELUGE_IMPACT       = 1300137, // 4 yd at each impact point: a Coalesced Venom rises there
+    SPELL_COALESCED_VENOM_PULSE     = 1282408, // a Coalesced Venom's raid damage every 2 s
+    SPELL_VENOM_RUPTURE             = 1299838, // a Coalesced Venom bursts: raid damage
     SPELL_AXEGRINDER                = 1283832, // 2 s cast: Axegrinders rise 3 s later
     SPELL_AXEGRINDER_SPAWN          = 1283841,
     SPELL_AXEGRINDER_SPIN           = 1285017, // damage every 250 ms around the Axegrinder
@@ -213,6 +216,7 @@ enum VenomousAbyssSpells : uint32
     SPELL_GHASTLY_REGENERATION_AURA = 1304498,
     // Hex Lord Malacrass
     SPELL_DREADFUL_PRESENCE         = 1288624, // aura: damage every 2 s
+    SPELL_DREADFUL_PRESENCE_DAMAGE  = 1288635,
     SPELL_DREAD_BOLT                = 1307184,
     SPELL_DREADMARCH                = 1285643, // 2 s cast
     SPELL_DREADMARCH_DEBUFF         = 1297445,
@@ -221,6 +225,8 @@ enum VenomousAbyssSpells : uint32
     SPELL_ETERNAL_NIGHTFALL         = 1286918, // 15 s cast
     SPELL_DEATHGUARD                = 1304028, // the Intermission
     SPELL_SOULBINDING               = 1304032,
+    SPELL_SPIRIT_ERASURE            = 1287722, // a fragment of Malacrass is stepped on: raid damage
+    SPELL_RECLAIM_ESSENCE           = 1287718, // a fragment of Malacrass reaches Zul'jan: Zul'jan heals
     // Manifestation of Dread
     SPELL_UNASSAILABLE              = 1285847,
     SPELL_UNNERVING_FIXATION        = 1285911,
@@ -232,9 +238,13 @@ enum VenomousAbyssSpells : uint32
     SPELL_CALL_OF_THE_SERPENT_CAST  = 1304012, // 4 s cast: Blightscale Clutches rise
     SPELL_CALL_OF_THE_SERPENT_FINAL = 1300751,
     SPELL_RAGE_OF_THE_SHACKLED      = 1286860, // 6.5 s cast: Stage Two
+    SPELL_NECROTIC_VAPORS           = 1286834, // Ula'tek's own aura: raid damage every second, times its stacks
+    SPELL_NECROTIC_VAPORS_DAMAGE    = 1286835,
+    SPELL_CAUSTIC_WAVES_DAMAGE      = 1292403, // a wave reaches a player: impact and a stacking damage over time
     // Gore Rattle
     SPELL_SPECTRAL_COILS            = 1308927,
     SPELL_SPECTRAL_COIL_CAST        = 1299010, // the Spectral Coil's own cast
+    SPELL_SPECTRAL_COIL_IMPACT      = 1287265, // raid damage, less for each player within 10 yd of the Spectral Coil
     SPELL_MEPHITIC_THRASH           = 1296301, // 4 s cast
     SPELL_RATTLER_SLAM              = 1299206,
     // Stage Two and Three adds
@@ -304,6 +314,8 @@ uint32 GetBossIdOf(uint32 entry)
             return DATA_TWIN_FANGS;
         case NPC_AXEGRINDER:
         case NPC_MANIFESTATION_OF_DREAD:
+        case NPC_COALESCED_VENOM:
+        case NPC_SOUL_FRAGMENT:
             return DATA_COILED_ALTAR;
         case NPC_SPECTRAL_COIL:
         case NPC_DOOMSCALE_EGG:
@@ -2434,7 +2446,10 @@ struct boss_coiled_altar : public VenomousAbyssBossAI
         EVENT_STAGE_THREE,
         EVENT_DEFILEMENT,
         EVENT_BLIGHTED_SEVER,
-        EVENT_WIPE_CHECK
+        EVENT_WIPE_CHECK,
+        EVENT_DELUGE_IMPACT,
+        EVENT_SEVER_RESOLVE,
+        EVENT_SOUL_FRAGMENTS
     };
 
     bool IsZuljan() const { return me->GetEntry() == BOSS_ZULJAN; }
@@ -2545,11 +2560,30 @@ struct boss_coiled_altar : public VenomousAbyssBossAI
         }
     }
 
-    // Stage One -> Stage Two (Zul'jan): the stage-one timeline stops, the Axegrinders leave and Malacrass wakes.
+    // Every Coalesced Venom of this boss bursts (Venom Rupture), or only those `filter` accepts.
+    template <typename Filter>
+    void RuptureVenoms(Filter filter, std::string_view why)
+    {
+        std::vector<Creature*> venoms;
+        for (ObjectGuid const& guid : summons)
+            if (Creature* summon = ObjectAccessor::GetCreature(*me, guid); summon && summon->GetEntry() == NPC_COALESCED_VENOM
+                && summon->IsAlive() && filter(summon))
+                venoms.push_back(summon);
+        if (venoms.empty())
+            return;
+        LogEncounter(me, DATA_COILED_ALTAR, Trinity::StringFormat("{} Coalesced Venom(s) burst: {}", venoms.size(), why));
+        for (Creature* venom : venoms)
+            if (venom->IsAIEnabled())
+                venom->AI()->DoAction(ACTION_RUPTURE);
+    }
+
+    // Stage One -> Stage Two (Zul'jan): the stage-one timeline stops, the Coalesced Venoms burst, the Axegrinders leave and
+    // Malacrass wakes.
     void EndStageOne()
     {
         LogStageChange(STAGE_TWO);
         events.Reset();
+        RuptureVenoms([](Creature const*) { return true; }, "Zul'jan falls");
         summons.DespawnAll();
         SetDormant(true);
         if (Creature* malacrass = Partner(); malacrass && malacrass->IsAIEnabled())
@@ -2680,10 +2714,31 @@ struct boss_coiled_altar : public VenomousAbyssBossAI
                     events.ScheduleEvent(EVENT_FANGS, 85s);
                     break;
                 case EVENT_TOXIC_DELUGE:
+                {
                     Cast(SPELL_TOXIC_DELUGE, me, true);
+                    // The crucible's venom lands at several points around Zul'jan, marked on the floor for 2 s; a
+                    // Coalesced Venom rises at each.
+                    _delugePoints.clear();
+                    for (uint32 i = 0; i < DelugeImpacts; ++i)
+                    {
+                        Position const pos = RandomFloorPoint(me, me->GetPosition(), 8.0f, 28.0f);
+                        _delugePoints.push_back(pos);
+                        BotHazard::NotePendingImpact(me, pos.GetPositionX(), pos.GetPositionY(), 4.0f, SPELL_TOXIC_DELUGE_IMPACT, 2000);
+                    }
+                    events.ScheduleEvent(EVENT_DELUGE_IMPACT, 2s);
                     // A second Deluge follows the first: 43 s later in Stage One, 41 s in Stage Three.
                     if (_delugeCount++ == 1)
                         events.ScheduleEvent(EVENT_TOXIC_DELUGE, _stage == STAGE_ONE ? 41s : 39s);
+                    break;
+                }
+                case EVENT_DELUGE_IMPACT:
+                    for (Position const& pos : _delugePoints)
+                    {
+                        me->CastSpell(pos, SPELL_TOXIC_DELUGE_IMPACT, Triggered());
+                        me->SummonCreature(NPC_COALESCED_VENOM, pos, TEMPSUMMON_MANUAL_DESPAWN);
+                    }
+                    LogEncounter(me, DATA_COILED_ALTAR, Trinity::StringFormat("Toxic Deluge lands: {} Coalesced Venom(s) rise", _delugePoints.size()));
+                    _delugePoints.clear();
                     break;
                 case EVENT_AXEGRINDER:
                     Cast(SPELL_AXEGRINDER, me, false);
@@ -2698,6 +2753,7 @@ struct boss_coiled_altar : public VenomousAbyssBossAI
                     break;
                 case EVENT_SEVER:
                     Cast(SPELL_SEVER, TankTarget(), false);
+                    events.ScheduleEvent(EVENT_SEVER_RESOLVE, 3s);
                     // 17 s after the first, then every 17 s while Stage One lasts.
                     events.ScheduleEvent(EVENT_SEVER, 17s);
                     break;
@@ -2717,6 +2773,16 @@ struct boss_coiled_altar : public VenomousAbyssBossAI
                     for (Player* player : RandomPlayers(me, 1, me->GetVictim()))
                         Cast(SPELL_GUILLOTINE_HIT, player, true);
                     break;
+                case EVENT_SEVER_RESOLVE:
+                {
+                    // Sever's cleave destroys the Coalesced Venoms in its cone.
+                    float const range = 35.0f;
+                    RuptureVenoms([this, range](Creature const* venom)
+                    {
+                        return me->GetExactDist2d(venom) <= range && me->HasInArc(float(M_PI) / 2.0f, venom);
+                    }, "Sever cleaves them");
+                    break;
+                }
                 case EVENT_DEFILEMENT:
                     Cast(SPELL_DEFILEMENT, me, true);
                     break;
@@ -2769,6 +2835,17 @@ struct boss_coiled_altar : public VenomousAbyssBossAI
                 // The Intermission
                 case EVENT_SOULBINDING:
                     Cast(SPELL_SOULBINDING, me, true);
+                    _fragmentWaves = 0;
+                    events.ScheduleEvent(EVENT_SOUL_FRAGMENTS, 4s);
+                    break;
+                case EVENT_SOUL_FRAGMENTS:
+                    // While the ritual holds, fragments of Malacrass tear out of Zul'jan and creep back to him.
+                    if (Creature* zuljan = Partner())
+                        for (uint32 i = 0; i < 2; ++i)
+                            me->SummonCreature(NPC_SOUL_FRAGMENT, RandomFloorPoint(zuljan, zuljan->GetPosition(), 12.0f, 22.0f),
+                                TEMPSUMMON_TIMED_DESPAWN, 30s);
+                    if (++_fragmentWaves < FragmentWaves)
+                        events.Repeat(1s);
                     break;
                 case EVENT_STAGE_THREE:
                     StartStageThree();
@@ -2793,8 +2870,13 @@ struct boss_coiled_altar : public VenomousAbyssBossAI
     }
 
 private:
+    static constexpr uint32 DelugeImpacts = 5;
+    static constexpr uint32 FragmentWaves = 24;
+
     uint8 _stage = STAGE_ONE;
     bool _dormant = false;
+    std::vector<Position> _delugePoints;
+    uint32 _fragmentWaves = 0;
     uint32 _delugeCount = 0;
     uint32 _venomfangs = 0;
     uint32 _dreadmarchCount = 0;
@@ -2830,7 +2912,9 @@ std::vector<AddStep> AddStepsOf(uint32 entry)
         case NPC_MANIFESTATION_OF_DREAD:
             return { { 0ms, SPELL_UNASSAILABLE, ADD_SELF, true, 0ms }, { 1900ms, SPELL_UNNERVING_FIXATION, ADD_RANDOM_PLAYER, true, 0ms } };
         case NPC_SPECTRAL_COIL:
-            return { { 3500ms, SPELL_SPECTRAL_COIL_CAST, ADD_SELF, true, 0ms } };
+            return { { 500ms, SPELL_SPECTRAL_COIL_CAST, ADD_SELF, false, 0ms } };
+        case NPC_COALESCED_VENOM:
+            return { { 2s, SPELL_COALESCED_VENOM_PULSE, ADD_SELF, true, 2s } };
         case NPC_DOOMSCALE_EGG:
             return { { 2100ms, SPELL_HATCHING_DOOM, ADD_SELF, true, 0ms } };
         case NPC_DOOMSCALE_WARDEN:
@@ -2839,8 +2923,9 @@ std::vector<AddStep> AddStepsOf(uint32 entry)
         case NPC_BLIGHTSCALE_VIPER:
             return { { 3s, SPELL_ACIDIC_BURST, ADD_RANDOM_PLAYER, false, 8300ms } };
         case NPC_WEAKENED_DOOMSCALE:
-            return { { 500ms, SPELL_WEAKENED_DOOMSCALE_CAST, ADD_SELF, true, 0ms }, { 8s, SPELL_WEAKENED_DOOMSCALE_STRIKE, ADD_SELF, true, 0ms },
-                { 14s, SPELL_WEAKENED_DOOMSCALE_COLLAPSE, ADD_SELF, true, 0ms } };
+            // Anguished Cry is a 2.5 s cast players interrupt; Desperate Thrash a 3 s frontal cone they step out of.
+            return { { 500ms, SPELL_WEAKENED_DOOMSCALE_CAST, ADD_SELF, true, 0ms }, { 8s, SPELL_WEAKENED_DOOMSCALE_STRIKE, ADD_SELF, false, 0ms },
+                { 14s, SPELL_WEAKENED_DOOMSCALE_COLLAPSE, ADD_SELF, false, 0ms } };
         default:
             return { };
     }
@@ -2848,7 +2933,8 @@ std::vector<AddStep> AddStepsOf(uint32 entry)
 }
 
 // 260474 - Axegrinder, 261218 - Manifestation of Dread, 267679 - Spectral Coil, 268164 - Doomscale Egg, 264045 - Doomscale
-// Warden, 263535 - Blightscale Clutch, 261915 - Blightscale Viper, 269200 - Weakened Doomscale.
+// Warden, 263535 - Blightscale Clutch, 261915 - Blightscale Viper, 269200 - Weakened Doomscale, 264005 - Coalesced Venom,
+// 261763 - Soul Fragment (a fragment of Malacrass during Soulbinding).
 struct npc_venomous_abyss_timed_add : public ScriptedAI
 {
     npc_venomous_abyss_timed_add(Creature* creature) : ScriptedAI(creature) { }
@@ -2857,7 +2943,8 @@ struct npc_venomous_abyss_timed_add : public ScriptedAI
     {
         EVENT_DESPAWN = 100,
         EVENT_CLUTCH_CHANNEL,
-        EVENT_CLUTCH_HATCH
+        EVENT_CLUTCH_HATCH,
+        EVENT_FRAGMENT_CHECK
     };
 
     uint32 BossId() const { return GetBossIdOf(me->GetEntry()); }
@@ -2870,9 +2957,25 @@ struct npc_venomous_abyss_timed_add : public ScriptedAI
             case NPC_SPECTRAL_COIL:
             case NPC_DOOMSCALE_EGG:
             case NPC_BLIGHTSCALE_CLUTCH:
+            case NPC_COALESCED_VENOM:
+            case NPC_SOUL_FRAGMENT:
                 return false;
             default:
                 return true;
+        }
+    }
+
+    // The adds players stand on or beside but never attack.
+    bool Untargetable() const
+    {
+        switch (me->GetEntry())
+        {
+            case NPC_SPECTRAL_COIL:
+            case NPC_COALESCED_VENOM:
+            case NPC_SOUL_FRAGMENT:
+                return true;
+            default:
+                return false;
         }
     }
 
@@ -2882,7 +2985,7 @@ struct npc_venomous_abyss_timed_add : public ScriptedAI
         {
             case NPC_AXEGRINDER: return 40s;
             case NPC_MANIFESTATION_OF_DREAD: return 60s;
-            case NPC_SPECTRAL_COIL: return 8s;
+            case NPC_SPECTRAL_COIL: return 9s;
             case NPC_DOOMSCALE_EGG: return 4s;
             case NPC_DOOMSCALE_WARDEN: return 90s;
             case NPC_BLIGHTSCALE_VIPER: return 45s;
@@ -2907,15 +3010,71 @@ struct npc_venomous_abyss_timed_add : public ScriptedAI
             _events.ScheduleEvent(uint32(i + 1), _steps[i].at);
         if (Milliseconds const life = Lifetime(); life > 0ms)
             _events.ScheduleEvent(EVENT_DESPAWN, life);
-        LogEncounter(me, BossId(), Trinity::StringFormat("{} ({}) joins the fight", me->GetName(), me->GetEntry()));
+        if (me->GetEntry() != NPC_SOUL_FRAGMENT)
+            LogEncounter(me, BossId(), Trinity::StringFormat("{} ({}) joins the fight", me->GetName(), me->GetEntry()));
         if (Fights())
             DoZoneInCombat();
         else
             me->SetReactState(REACT_PASSIVE);
+        if (Untargetable())
+            me->SetUnitFlag(UnitFlags(UNIT_FLAG_NON_ATTACKABLE | UNIT_FLAG_IMMUNE_TO_PC));
+        if (me->GetEntry() == NPC_SOUL_FRAGMENT)
+        {
+            me->SetWalk(true);
+            if (Creature* zuljan = me->GetInstanceScript() ? me->GetInstanceScript()->GetCreature(DATA_CREATURE_ZULJAN) : nullptr)
+                me->GetMotionMaster()->MovePoint(0, zuljan->GetPosition());
+            _events.ScheduleEvent(EVENT_FRAGMENT_CHECK, 250ms);
+        }
+    }
+
+    // A fragment of Malacrass is erased by the first player that steps on it (raid damage from Malacrass), or heals
+    // Zul'jan when it reaches him.
+    bool UpdateFragment()
+    {
+        InstanceScript* instance = me->GetInstanceScript();
+        Creature* zuljan = instance ? instance->GetCreature(DATA_CREATURE_ZULJAN) : nullptr;
+        Creature* malacrass = instance ? instance->GetCreature(DATA_CREATURE_MALACRASS) : nullptr;
+        for (Player* player : LivingPlayers(me))
+        {
+            if (me->GetExactDist2d(player) > FragmentStepRadius + player->GetCombatReach())
+                continue;
+            LogEncounter(me, BossId(), Trinity::StringFormat("Soul Fragment erased by {}", player->GetName()));
+            (malacrass ? static_cast<Unit*>(malacrass) : me)->CastSpell(me->GetPosition(), SPELL_SPIRIT_ERASURE, Triggered());
+            me->DespawnOrUnsummon();
+            return true;
+        }
+        if (zuljan && me->GetExactDist2d(zuljan) <= zuljan->GetCombatReach() + 1.0f)
+        {
+            LogEncounter(me, BossId(), "Soul Fragment reaches Zul'jan: Reclaim Essence");
+            zuljan->CastSpell(zuljan, SPELL_RECLAIM_ESSENCE, Triggered());
+            me->DespawnOrUnsummon();
+            return true;
+        }
+        return false;
+    }
+
+    void OnSpellCast(SpellInfo const* spell) override
+    {
+        // The Spectral Coil crashes down when its cast completes.
+        if (me->GetEntry() == NPC_SPECTRAL_COIL && spell->Id == SPELL_SPECTRAL_COIL_CAST)
+        {
+            uint32 soakers = 0;
+            for (Player* player : LivingPlayers(me))
+                if (me->GetExactDist2d(player) <= SpectralCoilSoakRadius)
+                    ++soakers;
+            LogEncounter(me, BossId(), Trinity::StringFormat("Spectral Coil crashes down, {} player(s) within {} yd", soakers, SpectralCoilSoakRadius));
+            me->CastSpell(me->GetPosition(), SPELL_SPECTRAL_COIL_IMPACT, Triggered());
+        }
     }
 
     void DoAction(int32 action) override
     {
+        if (action == ACTION_RUPTURE && me->GetEntry() == NPC_COALESCED_VENOM && me->IsAlive())
+        {
+            me->CastSpell(me->GetPosition(), SPELL_VENOM_RUPTURE, Triggered());
+            me->DespawnOrUnsummon();
+            return;
+        }
         // A Blightscale Clutch grows when a Doomscale Warden's Writhing Gestation reaches it, and hatches a Viper when the channel ends.
         if (action == ACTION_EMPOWER && me->GetEntry() == NPC_BLIGHTSCALE_CLUTCH && !_empowered)
         {
@@ -2945,6 +3104,13 @@ struct npc_venomous_abyss_timed_add : public ScriptedAI
             {
                 LogAbility(me, BossId(), SPELL_WRITHING_GESTATION, me);
                 me->CastSpell(me, SPELL_WRITHING_GESTATION, Triggered());
+                continue;
+            }
+            if (eventId == EVENT_FRAGMENT_CHECK)
+            {
+                if (UpdateFragment())
+                    return;
+                _events.Repeat(250ms);
                 continue;
             }
             if (eventId == EVENT_CLUTCH_HATCH)
@@ -2982,7 +3148,8 @@ struct npc_venomous_abyss_timed_add : public ScriptedAI
                 continue;
             }
 
-            LogAbility(me, BossId(), step.spell, target);
+            if (step.spell != SPELL_COALESCED_VENOM_PULSE)
+                LogAbility(me, BossId(), step.spell, target);
             me->CastSpell(target, step.spell, step.triggered ? Triggered() : CastSpellExtraArgs());
             if (step.spell == SPELL_HATCHING_DOOM)
                 SummonOwner()->SummonCreature(NPC_DOOMSCALE_WARDEN, me->GetPosition(), TEMPSUMMON_CORPSE_TIMED_DESPAWN, 10s);
@@ -2995,10 +3162,67 @@ struct npc_venomous_abyss_timed_add : public ScriptedAI
     }
 
 private:
+    static constexpr float FragmentStepRadius = 1.5f;
+    static constexpr float SpectralCoilSoakRadius = 10.0f;
+
     EventMap _events;
     std::vector<AddStep> _steps;
     bool _empowered = false;
 };
+
+// Caustic Waves (Ula'tek and Gore Rattle): venom waves run in straight lines from the caster toward several players. The
+// lanes are marked on the floor for the 6 s cast; when it ends every player standing in a lane is hit.
+namespace
+{
+struct CausticWaveLane
+{
+    float X0, Y0, X1, Y1;
+};
+
+constexpr float CausticWaveLength = 60.0f;
+constexpr float CausticWaveHalfWidth = 3.0f;
+constexpr uint32 CausticWaveLanes = 4;
+
+std::vector<CausticWaveLane> MarkCausticWaves(Unit* caster, uint32 castMs)
+{
+    std::vector<CausticWaveLane> lanes;
+    for (Player* player : RandomPlayers(caster, CausticWaveLanes, caster->GetVictim()))
+    {
+        float const angle = caster->GetAbsoluteAngle(player);
+        CausticWaveLane lane { caster->GetPositionX(), caster->GetPositionY(),
+            caster->GetPositionX() + CausticWaveLength * std::cos(angle), caster->GetPositionY() + CausticWaveLength * std::sin(angle) };
+        lanes.push_back(lane);
+        // The lane as a chain of marked circles from the caster's edge to its end.
+        for (float d = caster->GetCombatReach() + CausticWaveHalfWidth; d <= CausticWaveLength; d += CausticWaveHalfWidth * 1.5f)
+            BotHazard::NotePendingImpact(caster, lane.X0 + d * std::cos(angle), lane.Y0 + d * std::sin(angle), CausticWaveHalfWidth,
+                SPELL_CAUSTIC_WAVES_DAMAGE, castMs);
+    }
+    return lanes;
+}
+
+void HitCausticWaves(Unit* caster, uint32 bossId, std::vector<CausticWaveLane> const& lanes)
+{
+    uint32 hits = 0;
+    for (Player* player : LivingPlayers(caster))
+    {
+        for (CausticWaveLane const& lane : lanes)
+        {
+            float const dx = lane.X1 - lane.X0, dy = lane.Y1 - lane.Y0;
+            float const length2 = dx * dx + dy * dy;
+            float t = length2 > 0.0f ? ((player->GetPositionX() - lane.X0) * dx + (player->GetPositionY() - lane.Y0) * dy) / length2 : 0.0f;
+            t = std::clamp(t, 0.0f, 1.0f);
+            float const px = lane.X0 + t * dx - player->GetPositionX(), py = lane.Y0 + t * dy - player->GetPositionY();
+            if (std::sqrt(px * px + py * py) <= CausticWaveHalfWidth + player->GetCombatReach())
+            {
+                caster->CastSpell(player, SPELL_CAUSTIC_WAVES_DAMAGE, Triggered());
+                ++hits;
+                break;
+            }
+        }
+    }
+    LogEncounter(caster, bossId, Trinity::StringFormat("{} Caustic Waves: {} lane(s), {} player(s) hit", caster->GetName(), lanes.size(), hits));
+}
+}
 
 // 268956 - Ula'tek (DungeonEncounter 3492), Normal abilities, on the timeline of the Warcraft Logs kills. Stage One to 130 s;
 // Rage of the Shackled ends it and Ula'tek dives (Stage Two: untargetable, a Doomscale Egg hatches two Doomscale Wardens);
@@ -3025,7 +3249,9 @@ struct boss_ulatek : public VenomousAbyssBossAI
         EVENT_STAGE_THREE,
         EVENT_CALL_FINAL,
         EVENT_WEAKENED_DOOMSCALE,
-        EVENT_WIPE_CHECK
+        EVENT_WIPE_CHECK,
+        EVENT_CAUSTIC_WAVES_HIT,
+        EVENT_NECROTIC_VAPORS_STACK
     };
 
     static char const* StageName(uint8 stage)
@@ -3083,6 +3309,8 @@ struct boss_ulatek : public VenomousAbyssBossAI
     {
         VenomousAbyssBossAI::JustEngagedWith(who);
         LogStageChange(STAGE_ONE);
+        // Necrotic Vapors fill the room from the pull; Rage of the Shackled stirs the pool for a second stack.
+        Cast(SPELL_NECROTIC_VAPORS, me, true);
         events.ScheduleEvent(EVENT_MOTHERS_WRATH, 10s);
         events.ScheduleEvent(EVENT_MOTHERS_WRATH, 72s);
         events.ScheduleEvent(EVENT_CAUSTIC_WAVES, 42s);
@@ -3147,6 +3375,15 @@ struct boss_ulatek : public VenomousAbyssBossAI
                     break;
                 case EVENT_CAUSTIC_WAVES:
                     Cast(SPELL_CAUSTIC_WAVES, me, false);
+                    _waves = MarkCausticWaves(me, 6000);
+                    events.ScheduleEvent(EVENT_CAUSTIC_WAVES_HIT, 6s);
+                    break;
+                case EVENT_CAUSTIC_WAVES_HIT:
+                    HitCausticWaves(me, DATA_ULATEK, _waves);
+                    _waves.clear();
+                    break;
+                case EVENT_NECROTIC_VAPORS_STACK:
+                    Cast(SPELL_NECROTIC_VAPORS, me, true, "the pool is stirred");
                     break;
                 case EVENT_CALL_OF_THE_SERPENT:
                     Cast(SPELL_CALL_OF_THE_SERPENT_CAST, me, false);
@@ -3161,6 +3398,7 @@ struct boss_ulatek : public VenomousAbyssBossAI
                 case EVENT_RAGE_OF_THE_SHACKLED:
                     Cast(SPELL_RAGE_OF_THE_SHACKLED, me, false);
                     events.ScheduleEvent(EVENT_STAGE_TWO, 6500ms);
+                    events.ScheduleEvent(EVENT_NECROTIC_VAPORS_STACK, 9s);
                     break;
                 case EVENT_STAGE_TWO:
                     LogStageChange(STAGE_TWO);
@@ -3200,11 +3438,12 @@ private:
     uint8 _stage = STAGE_ONE;
     bool _dormant = false;
     uint32 _callCount = 0;
+    std::vector<CausticWaveLane> _waves;
 };
 
-// 259555 - Gore Rattle (DungeonEncounter 3492): Ula'tek's tail, rooted where it lies. Spectral Coils 20 s and 104 s (three
-// Spectral Coils at three players), Mephitic Thrash 35 s and 76 s, Caustic Waves 42 s and 84 s; Rattler Slam when no player is
-// within melee range.
+// 259555 - Gore Rattle (DungeonEncounter 3492): Ula'tek's tail, rooted where it lies. Spectral Coils 20 s, 104 s and 274 s
+// (two Spectral Coils, three the third time), Mephitic Thrash 35 s and 76 s above Raid Finder, Caustic Waves 42 s and 84 s;
+// Rattler Slam when no player is within melee range.
 struct boss_gore_rattle : public VenomousAbyssBossAI
 {
     boss_gore_rattle(Creature* creature) : VenomousAbyssBossAI(creature) { }
@@ -3215,7 +3454,8 @@ struct boss_gore_rattle : public VenomousAbyssBossAI
         EVENT_SPECTRAL_COILS_SUMMON,
         EVENT_MEPHITIC_THRASH,
         EVENT_CAUSTIC_WAVES,
-        EVENT_MELEE_CHECK
+        EVENT_MELEE_CHECK,
+        EVENT_CAUSTIC_WAVES_HIT
     };
 
     void Reset() override
@@ -3223,6 +3463,7 @@ struct boss_gore_rattle : public VenomousAbyssBossAI
         _Reset();
         _idleSeconds = 0;
         _slamCooldown = 0;
+        _coilCasts = 0;
         me->SetControlled(true, UNIT_STATE_ROOT);
     }
 
@@ -3237,8 +3478,13 @@ struct boss_gore_rattle : public VenomousAbyssBossAI
         LogStage(me, DATA_ULATEK, "pull", "Stage One");
         events.ScheduleEvent(EVENT_SPECTRAL_COILS, 20s);
         events.ScheduleEvent(EVENT_SPECTRAL_COILS, 104s);
-        events.ScheduleEvent(EVENT_MEPHITIC_THRASH, 35s);
-        events.ScheduleEvent(EVENT_MEPHITIC_THRASH, 76s);
+        events.ScheduleEvent(EVENT_SPECTRAL_COILS, 274s);
+        // Raid Finder has no Mephitic Thrash.
+        if (me->GetMap()->GetDifficultyID() != DIFFICULTY_LFR_NEW)
+        {
+            events.ScheduleEvent(EVENT_MEPHITIC_THRASH, 35s);
+            events.ScheduleEvent(EVENT_MEPHITIC_THRASH, 76s);
+        }
         events.ScheduleEvent(EVENT_CAUSTIC_WAVES, 42s);
         events.ScheduleEvent(EVENT_CAUSTIC_WAVES, 84s);
         events.ScheduleEvent(EVENT_MELEE_CHECK, 1s);
@@ -3259,13 +3505,27 @@ struct boss_gore_rattle : public VenomousAbyssBossAI
             switch (eventId)
             {
                 case EVENT_SPECTRAL_COILS:
+                    // Two Spectral Coils rise one after the other (three in Stage Three), each beneath a player away from
+                    // the bosses' tanks; each crashes down 6 s later on whoever soaks it.
                     Cast(SPELL_SPECTRAL_COILS, me, true);
-                    events.ScheduleEvent(EVENT_SPECTRAL_COILS_SUMMON, 500ms);
+                    _coilsLeft = ++_coilCasts >= 3 ? 3 : 2;
+                    events.ScheduleEvent(EVENT_SPECTRAL_COILS_SUMMON, 3500ms);
                     break;
                 case EVENT_SPECTRAL_COILS_SUMMON:
-                    for (Player* player : RandomPlayers(me, 3))
-                        me->SummonCreature(NPC_SPECTRAL_COIL, player->GetPosition(), TEMPSUMMON_TIMED_DESPAWN, 12s);
+                {
+                    Creature const* ulatek = instance->GetCreature(DATA_CREATURE_ULATEK);
+                    std::vector<Player*> players = RandomPlayers(me, 1, ulatek ? ulatek->GetVictim() : me->GetVictim());
+                    if (!players.empty() && players.front() == me->GetVictim())
+                        players = RandomPlayers(me, 1, me->GetVictim());
+                    if (!players.empty())
+                    {
+                        LogAbility(me, DATA_ULATEK, SPELL_SPECTRAL_COIL_CAST, players.front(), "a Spectral Coil rises");
+                        me->SummonCreature(NPC_SPECTRAL_COIL, players.front()->GetPosition(), TEMPSUMMON_TIMED_DESPAWN, 12s);
+                    }
+                    if (_coilsLeft > 0 && --_coilsLeft > 0)
+                        events.ScheduleEvent(EVENT_SPECTRAL_COILS_SUMMON, 4200ms);
                     break;
+                }
                 case EVENT_MEPHITIC_THRASH:
                 {
                     Cast(SPELL_MEPHITIC_THRASH, me, false);
@@ -3279,6 +3539,12 @@ struct boss_gore_rattle : public VenomousAbyssBossAI
                 }
                 case EVENT_CAUSTIC_WAVES:
                     Cast(SPELL_CAUSTIC_WAVES_TAIL, me, false);
+                    _waves = MarkCausticWaves(me, 6000);
+                    events.ScheduleEvent(EVENT_CAUSTIC_WAVES_HIT, 6s);
+                    break;
+                case EVENT_CAUSTIC_WAVES_HIT:
+                    HitCausticWaves(me, DATA_ULATEK, _waves);
+                    _waves.clear();
                     break;
                 case EVENT_MELEE_CHECK:
                 {
@@ -3312,6 +3578,75 @@ struct boss_gore_rattle : public VenomousAbyssBossAI
 private:
     uint32 _idleSeconds = 0;
     uint32 _slamCooldown = 0;
+    uint32 _coilCasts = 0;
+    uint32 _coilsLeft = 0;
+    std::vector<CausticWaveLane> _waves;
+};
+
+// 1288624 - Dreadful Presence: the periodic trigger names no spell; each tick is Malacrass's raid damage 1288635.
+class spell_malacrass_dreadful_presence : public AuraScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_DREADFUL_PRESENCE_DAMAGE });
+    }
+
+    void HandlePeriodic(AuraEffect const* /*aurEff*/)
+    {
+        PreventDefaultAction();
+        if (Unit* caster = GetCaster())
+            caster->CastSpell(caster, SPELL_DREADFUL_PRESENCE_DAMAGE, Triggered());
+    }
+
+    void Register() override
+    {
+        OnEffectPeriodic += AuraEffectPeriodicFn(spell_malacrass_dreadful_presence::HandlePeriodic, EFFECT_0, SPELL_AURA_PERIODIC_TRIGGER_SPELL);
+    }
+};
+
+// 1286835 - Necrotic Vapors: each tick deals its damage once per stack of Ula'tek's Necrotic Vapors (1286834).
+class spell_ulatek_necrotic_vapors : public SpellScript
+{
+    void HandleDamage(SpellEffIndex /*effIndex*/)
+    {
+        Unit* caster = GetCaster();
+        Aura const* vapors = caster ? caster->GetAura(SPELL_NECROTIC_VAPORS) : nullptr;
+        if (vapors && vapors->GetStackAmount() > 1)
+            SetHitDamage(GetHitDamage() * vapors->GetStackAmount());
+    }
+
+    void Register() override
+    {
+        OnEffectHitTarget += SpellEffectFn(spell_ulatek_necrotic_vapors::HandleDamage, EFFECT_0, SPELL_EFFECT_SCHOOL_DAMAGE);
+    }
+};
+
+// 1287265 - Spectral Coils: the crash's damage to every player is 4% lower for each player within 10 yd of the Spectral Coil,
+// down to 40% of it.
+class spell_gore_rattle_spectral_coil_impact : public SpellScript
+{
+    void CountSoakers()
+    {
+        _soakers = 0;
+        if (Unit* caster = GetCaster())
+            for (Player* player : LivingPlayers(caster))
+                if (caster->GetExactDist2d(player) <= 10.0f)
+                    ++_soakers;
+    }
+
+    void HandleDamage(SpellEffIndex /*effIndex*/)
+    {
+        float const factor = std::max(0.4f, 1.0f - 0.04f * float(_soakers));
+        SetHitDamage(int32(GetHitDamage() * factor));
+    }
+
+    void Register() override
+    {
+        BeforeCast += SpellCastFn(spell_gore_rattle_spectral_coil_impact::CountSoakers);
+        OnEffectHitTarget += SpellEffectFn(spell_gore_rattle_spectral_coil_impact::HandleDamage, EFFECT_0, SPELL_EFFECT_SCHOOL_DAMAGE);
+    }
+
+    uint32 _soakers = 0;
 };
 
 // 1285681 - Soulcoil Ignition, 1290003 - Uncoiling: the periodic dummy is the raid damage around the caster.
@@ -3828,6 +4163,9 @@ void AddSC_boss_the_venomous_abyss()
     RegisterSpellScriptWithArgs(spell_venomous_abyss_periodic_raid_damage<SPELL_SOULCOIL_IGNITION_DAMAGE>, "spell_nekzali_soulcoil_ignition");
     RegisterSpellScriptWithArgs(spell_venomous_abyss_periodic_raid_damage<SPELL_UNCOILING_DAMAGE>, "spell_nekzali_uncoiling");
     RegisterSpellScript(spell_nekzali_essence_rend);
+    RegisterSpellScript(spell_malacrass_dreadful_presence);
+    RegisterSpellScript(spell_ulatek_necrotic_vapors);
+    RegisterSpellScript(spell_gore_rattle_spectral_coil_impact);
     RegisterSpellScript(spell_nekzali_possession_barrage);
     RegisterSpellScript(spell_nekzali_possession_barrage_aura);
     RegisterSpellScript(spell_nekzali_possession_barrage_bolt);

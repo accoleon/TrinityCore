@@ -615,6 +615,9 @@ private:
     /// A member chosen to soak a cast at a party member stands within the soak radius of that member until the cast
     /// ends; true while the soak owns the bot's movement.
     bool UpdateEncounterSoak();
+    /// A member sent to step on one of the encounter's intercept adds walks onto it; true while that owns the bot's
+    /// movement.
+    bool UpdateEncounterIntercept();
     /// While the boss carries the encounter's shield aura, the marked priority add a tank fights instead; nullptr else.
     Unit* EncounterShieldedTankPick(uint8* iconOut);
 
@@ -905,6 +908,9 @@ private:
     ObjectGuid _encounterSoakCaster;
     ObjectGuid _encounterSoakMarked;
     uint32 _encounterSoakMoveMs = 0;
+    /// The intercept add this bot is sent to step on, and its last move order.
+    ObjectGuid _encounterInterceptAdd;
+    uint32 _encounterInterceptMoveMs = 0;
     /// What the last threat check decided: true while the bot holds its swing on
     /// `_assistTarget` because of the ceiling. Only the *transition* is logged,
     /// so a held fight is one line, not one per tick - and a hold that lasts
