@@ -7112,7 +7112,7 @@ bool BotQuestMgr::RewindToQuestObjectives(Player* bot, State& state, uint32 ques
     // bound `talk`/`target` row is such a leg too.
     uint32 rewindIndex = uint32(state.Route->Steps.size());
     uint32 objectiveOrder = uint32(state.Route->Steps.size());
-    uint32 fallbackIndex = uint32(state.Route->Steps.size());   // the last objective block when every one's objective is done
+    uint32 fallbackIndex = uint32(state.Route->Steps.size());   // the last objective block when no one's objective is open and creditable
     for (uint32 i = state.Step; i > 0; --i)
     {
         BotGuideStep const& candidate = state.Route->Steps[i - 1];
@@ -7138,13 +7138,16 @@ bool BotQuestMgr::RewindToQuestObjectives(Player* bot, State& state, uint32 ques
                 default:
                     break;
             }
-            // The leg's own objective must still be open (a step with no objective index may credit).
+            // The leg's own objective must still be open and creditable now (a step with no objective index may
+            // credit): a sequenced objective behind an open one (Player::IsQuestObjectiveCompletable) takes no credit,
+            // so the rewind goes on back to the row of the objective that blocks it.
             if (objectiveLeg && rewindIndex == state.Route->Steps.size() && candidate.ObjectiveIndex >= 1)
                 if (Quest const* rewindQuest = sObjectMgr->GetQuestTemplate(questId))
                     if (QuestObjective const* own = GetGuideQuestObjective(rewindQuest, candidate.ObjectiveIndex))
                     {
                         uint16 const ownSlot = bot->FindQuestSlot(questId);
-                        if (ownSlot < MAX_QUEST_LOG_SIZE && bot->IsQuestObjectiveComplete(ownSlot, rewindQuest, *own))
+                        if (ownSlot < MAX_QUEST_LOG_SIZE && (bot->IsQuestObjectiveComplete(ownSlot, rewindQuest, *own)
+                                || !bot->IsQuestObjectiveCompletable(ownSlot, rewindQuest, *own)))
                         {
                             if (fallbackIndex == state.Route->Steps.size())
                                 fallbackIndex = i - 1;
