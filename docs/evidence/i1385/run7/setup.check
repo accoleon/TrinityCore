@@ -1,0 +1,7 @@
+# item 1385 run 7 setup: the bridge and causeway rows and the nav links are in the slice DB through the updater.
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_08_09_world_venomous_abyss_tomb_causeway.sql'" == 1
+db "SELECT COUNT(*) FROM updates WHERE name='2026_12_08_02_characters_bot_nav_link_venomous_abyss_tomb_causeway.sql'" == 1
+db world "SELECT GROUP_CONCAT(entry,':',type,':',displayId ORDER BY entry) FROM gameobject_template WHERE entry BETWEEN 99138501 AND 99138503" == 99138501:0:127160,99138502:5:127160,99138503:0:127160
+db world "SELECT GROUP_CONCAT(guid,':',id,':',state ORDER BY guid) FROM gameobject WHERE guid BETWEEN 99401602 AND 99401605" == 99401602:99138501:1,99401603:99138503:0,99401604:99138502:1,99401605:99138501:1
+db "SELECT COUNT(*) FROM bot_nav_link WHERE map_id=3004 AND verified=1" == 4
+db world "SELECT GROUP_CONCAT(entry,'-',flags ORDER BY entry) FROM gameobject_template_addon WHERE entry IN (99138501,99138503)" == 99138501-16,99138503-16
