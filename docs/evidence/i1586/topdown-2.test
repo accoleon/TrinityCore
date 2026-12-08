@@ -1,0 +1,28 @@
+# Overhead shots, second half (see topdown-1.test).
+expect 'eval MoveViewUpStart(0.5) C_Timer.After(4,function() MoveViewUpStop() end) CameraZoomOut(50) return {z=GetCameraZoom()}' 'results[0].z' > 0
+sleep 5
+type .go xyz 4485 -5480 102 2825 0
+sleep 3
+expect 'eval UIParent:Hide() return {h=UIParent:IsShown()}' 'results[0].h' == false
+shot top-4485-5480
+expect 'eval UIParent:Show() return {h=UIParent:IsShown()}' 'results[0].h' == true
+type .go xyz 4478 -5394 92 2825 0
+sleep 3
+expect 'eval UIParent:Hide() return {h=UIParent:IsShown()}' 'results[0].h' == false
+shot top-4478-5394
+expect 'eval UIParent:Show() return {h=UIParent:IsShown()}' 'results[0].h' == true
+type .go xyz 4495 -5345 88 2825 0
+sleep 3
+expect 'eval UIParent:Hide() return {h=UIParent:IsShown()}' 'results[0].h' == false
+shot top-4495-5345
+expect 'eval UIParent:Show() return {h=UIParent:IsShown()}' 'results[0].h' == true
+type .go xyz 4540 -5374 88 2825 0
+sleep 3
+expect 'eval UIParent:Hide() return {h=UIParent:IsShown()}' 'results[0].h' == false
+shot top-4540-5374
+expect 'eval UIParent:Show() return {h=UIParent:IsShown()}' 'results[0].h' == true
+type .go xyz 4405 -5530 100 2825 0
+sleep 3
+expect 'eval UIParent:Hide() return {h=UIParent:IsShown()}' 'results[0].h' == false
+shot top-4405-5530
+expect 'eval UIParent:Show() return {h=UIParent:IsShown()}' 'results[0].h' == true

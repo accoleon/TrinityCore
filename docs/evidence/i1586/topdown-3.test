@@ -1,0 +1,16 @@
+# Overhead shots of the big ring patch (old patch 4), camera straight down facing north.
+type .go xyz 4515 -5520 135 2825 0
+sleep 3
+expect 'eval UIParent:Hide() return {h=UIParent:IsShown()}' 'results[0].h' == false
+shot top-4515-5520-high
+expect 'eval UIParent:Show() return {h=UIParent:IsShown()}' 'results[0].h' == true
+type .go xyz 4500 -5535 104 2825 0
+sleep 3
+expect 'eval UIParent:Hide() return {h=UIParent:IsShown()}' 'results[0].h' == false
+shot top-4500-5535
+expect 'eval UIParent:Show() return {h=UIParent:IsShown()}' 'results[0].h' == true
+type .go xyz 4528 -5505 104 2825 0
+sleep 3
+expect 'eval UIParent:Hide() return {h=UIParent:IsShown()}' 'results[0].h' == false
+shot top-4528-5505
+expect 'eval UIParent:Show() return {h=UIParent:IsShown()}' 'results[0].h' == true

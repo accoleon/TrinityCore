@@ -1,0 +1,34 @@
+# Overhead shots of the Enduring Winter shelter candidates, taken in a calm (camera straight down, facing north: screen up = +X, screen left = +Y).
+type .gm fly on
+expect 'eval MoveViewUpStart(0.5) C_Timer.After(4,function() MoveViewUpStop() end) CameraZoomOut(50) return {z=GetCameraZoom()}' 'results[0].z' > 0
+sleep 5
+type .go xyz 4425 -5560 101 2825 0
+sleep 3
+expect 'eval UIParent:Hide() return {h=UIParent:IsShown()}' 'results[0].h' == false
+shot top-4425-5560
+expect 'eval UIParent:Show() return {h=UIParent:IsShown()}' 'results[0].h' == true
+type .go xyz 4425 -5505 103 2825 0
+sleep 3
+expect 'eval UIParent:Hide() return {h=UIParent:IsShown()}' 'results[0].h' == false
+shot top-4425-5505
+expect 'eval UIParent:Show() return {h=UIParent:IsShown()}' 'results[0].h' == true
+type .go xyz 4465 -5525 103 2825 0
+sleep 3
+expect 'eval UIParent:Hide() return {h=UIParent:IsShown()}' 'results[0].h' == false
+shot top-4465-5525
+expect 'eval UIParent:Show() return {h=UIParent:IsShown()}' 'results[0].h' == true
+type .go xyz 4515 -5520 103 2825 0
+sleep 3
+expect 'eval UIParent:Hide() return {h=UIParent:IsShown()}' 'results[0].h' == false
+shot top-4515-5520
+expect 'eval UIParent:Show() return {h=UIParent:IsShown()}' 'results[0].h' == true
+type .go xyz 4465 -5460 103 2825 0
+sleep 3
+expect 'eval UIParent:Hide() return {h=UIParent:IsShown()}' 'results[0].h' == false
+shot top-4465-5460
+expect 'eval UIParent:Show() return {h=UIParent:IsShown()}' 'results[0].h' == true
+type .go xyz 4486 -5440 101 2825 0
+sleep 3
+expect 'eval UIParent:Hide() return {h=UIParent:IsShown()}' 'results[0].h' == false
+shot top-4486-5440
+expect 'eval UIParent:Show() return {h=UIParent:IsShown()}' 'results[0].h' == true
