@@ -1,0 +1,6 @@
+# One Bad Apple 65595 (Pulling Root 373356): the staged bot Roottest turned the quest in after the vine pull.
+db world "SELECT COUNT(*) FROM spell_script_names WHERE spell_id=373356 AND ScriptName='spell_azure_span_pulling_root'" == 1
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_08_05_world_azure_span_pulling_root.sql'" == 1
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid=r.guid WHERE c.name='Roottest' AND r.quest=65595" == 1
+db "SELECT COUNT(*) FROM character_queststatus q JOIN characters c ON c.guid=q.guid WHERE c.name='Roottest' AND q.quest=65595" == 0
+log "spell_azure_span_pulling_root.*won't be executed" == 0
