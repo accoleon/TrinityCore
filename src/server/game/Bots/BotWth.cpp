@@ -8,9 +8,9 @@
 #include "WorldSession.h"
 #include <cctype>
 #include <chrono>
-#include <vector>
 #include <map>
 #include <set>
+#include <vector>
 
 namespace BotWth
 {
@@ -144,9 +144,10 @@ uint32 SendRequest(Player* target, std::string_view verb, std::string_view paylo
             return 0;
         }
         std::string const encVerb = std::string(verb);
-        if (!FindBlockedWord(encVerb, blockedAt).empty())
+        std::string_view const verbBlocked = FindBlockedWord(encVerb, blockedAt);
+        if (!verbBlocked.empty())
         {
-            error = Trinity::StringFormat("the verb holds the client-blocked word '{}'", blocked);
+            error = Trinity::StringFormat("the verb holds the client-blocked word '{}'", verbBlocked);
             return 0;
         }
         text = std::to_string(id) + "\t%" + encVerb + '\t' + EncodePayload(payload);
