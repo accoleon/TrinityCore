@@ -62,3 +62,8 @@ INSERT INTO `creature_text` (`CreatureID`, `GroupID`, `ID`, `Text`, `Type`, `Lan
 (189938, 2, 0, 'You have failed, "Aspect". You will soon learn that killing you would have been a mercy.', 14, 0, 100, 0, 0, 0, 0, 229195, 5, 'Raszageth - The Storm-Eater''s Fury last wave'),
 (189938, 3, 0, 'Now you can watch your empire collapse alongside your false queen.', 14, 0, 100, 0, 0, 0, 0, 229196, 5, 'Raszageth - The Storm-Eater''s Fury retreat'),
 (193837, 0, 0, 'He is not alone!', 14, 0, 100, 0, 0, 0, 0, 229194, 5, 'Archmage Khadgar - The Storm-Eater''s Fury boarding');
+
+-- The rider's Vehicle Defense aura runs the event (the disc's own AI is set aside while the rider charms it).
+DELETE FROM `spell_script_names` WHERE `spell_id` = 382534;
+INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
+(382534, 'spell_azure_span_vehicle_defense');
