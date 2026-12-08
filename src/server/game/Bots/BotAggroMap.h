@@ -32,9 +32,16 @@ namespace BotAggroMap
             && !c->HasNpcFlag(UNIT_NPC_FLAG_SPELLCLICK) && !c->IsVehicle();
     }
 
-    /// The yards at which \a c starts a fight with \a who (CanStartAttack's IsWithinDistInMap).
+    /// The yards past a creature's body that the bot's own area and cleave strikes land at.
+    constexpr float STRIKE_SPLASH_YD = 8.0f;
+
+    /// The yards at which \a c starts a fight with \a who (CanStartAttack's IsWithinDistInMap). A creature that is not
+    /// hostile to \a who never starts one: its fight starts when the bot's strikes land on its body, so its reach is that
+    /// body (both combat reaches) and the splash of the bot's area strikes.
     inline float Reach(Creature const* c, Unit const* who)
     {
+        if (!c->IsHostileTo(who))
+            return c->GetCombatReach() + who->GetCombatReach() + STRIKE_SPLASH_YD;
         return c->GetAttackDistance(who) + c->GetCombatReach() + who->GetCombatReach();
     }
 
@@ -142,6 +149,15 @@ namespace BotAggroMap
         }
         why = "pullable";
         return Kind::Pullable;
+    }
+
+    /// A creature that is not hostile to the bot, out of any fight, that the bot may hit and must not fight (Classify's
+    /// Avoid): its fight starts only when the bot's own strikes land on it, so the bot fights nothing within its Reach.
+    inline bool IsStrikeHazard(Creature const* c, Player const* bot, int32 maxAbove)
+    {
+        char const* why = "";
+        return c && c->IsAlive() && c->IsInWorld() && c->IsVisible() && !c->IsInCombat() && !c->IsHostileTo(bot)
+            && bot->IsValidAttackTarget(c) && Classify(c, bot, maxAbove, why) == Kind::Avoid;
     }
 }
 
