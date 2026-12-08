@@ -1,0 +1,32 @@
+# Disctest (level 66 paladin) bot events, run of 2026-12-08 14:52-14:55 PST, bots-events.sqlite id > 13700: objective milestones, rides, step results, turn-in
+13726|2026-12-08 14:52:19|Guide.interact.click|{"step":825,"entry":193842,"guid":"Creature-0-1-2444-0-193842-000000007E","quest":70041,"result":"credited","kind":"spell_click","total_from":0,"total_to":1}
+13730|2026-12-08 14:52:19|Guide.quest.objective|{"step":825,"quest":70041,"objective":432191,"objective_type":0,"object":199337,"from":0,"to":1,"required":1}
+13731|2026-12-08 14:52:19|Guide.quest.objective|{"step":825,"quest":70041,"objective":429757,"objective_type":0,"object":193842,"from":0,"to":1,"required":1}
+13732|2026-12-08 14:52:19|Guide.step.done|{"guide":"Leveling Guides\\Dragonflight (10-70)\\Full Zones (Story + Side Quests)\\The Azure Span (Full Zone)","step":825,"zygor_step":450,"ms":252}
+13771|2026-12-08 14:52:23|Guide.quest.objective|{"step":826,"quest":70041,"objective":429715,"objective_type":0,"object":198718,"from":0,"to":3,"required":150}
+14289|2026-12-08 14:53:16|Guide.quest.objective|{"step":826,"quest":70041,"objective":429715,"objective_type":0,"object":198718,"from":149,"to":150,"required":150}
+14291|2026-12-08 14:53:16|Guide.step.done|{"guide":"Leveling Guides\\Dragonflight (10-70)\\Full Zones (Story + Side Quests)\\The Azure Span (Full Zone)","step":826,"zygor_step":451,"ms":57064}
+14309|2026-12-08 14:53:18|Guide.quest.objective|{"step":827,"quest":70041,"objective":432251,"objective_type":0,"object":199369,"from":0,"to":1,"required":3}
+14339|2026-12-08 14:53:21|Guide.quest.objective|{"step":827,"quest":70041,"objective":432251,"objective_type":0,"object":199369,"from":2,"to":3,"required":3}
+14340|2026-12-08 14:53:21|Guide.step.done|{"guide":"Leveling Guides\\Dragonflight (10-70)\\Full Zones (Story + Side Quests)\\The Azure Span (Full Zone)","step":827,"zygor_step":452,"ms":5528}
+14347|2026-12-08 14:53:22|Guide.quest.objective|{"step":828,"quest":70041,"objective":432252,"objective_type":0,"object":199371,"from":0,"to":2,"required":200}
+14961|2026-12-08 14:54:31|Guide.quest.objective|{"step":828,"quest":70041,"objective":432252,"objective_type":0,"object":199371,"from":196,"to":200,"required":200}
+14964|2026-12-08 14:54:31|Guide.step.done|{"guide":"Leveling Guides\\Dragonflight (10-70)\\Full Zones (Story + Side Quests)\\The Azure Span (Full Zone)","step":828,"zygor_step":453,"ms":69683}
+14991|2026-12-08 14:54:38|Guide.interact.ride|{"step":829,"entry":193845,"guid":"Vehicle-0-1-2444-0-193845-0000000154","quest":0,"result":"left","why":"returned_to_boarding_point","x":-3284.305908203125,"y":-3002.266357421875,"z":1247.0030517578125}
+15054|2026-12-08 14:54:45|Guide.step.done|{"guide":"Leveling Guides\\Dragonflight (10-70)\\Full Zones (Story + Side Quests)\\The Azure Span (Full Zone)","step":829,"zygor_step":454,"ms":13551}
+15083|2026-12-08 14:54:49|Guide.quest.turned_in|{"step":830,"quest":70041,"quest_level":66,"to":"npc","entry":187034,"xp":9000,"reward_item":0}
+15084|2026-12-08 14:54:49|Guide.step.done|{"guide":"Leveling Guides\\Dragonflight (10-70)\\Full Zones (Story + Side Quests)\\The Azure Span (Full Zone)","step":830,"zygor_step":454,"ms":4525}
+15149|2026-12-08 14:54:59|Guide.step.done|{"guide":"Leveling Guides\\Dragonflight (10-70)\\Full Zones (Story + Side Quests)\\The Azure Span (Full Zone)","step":831,"zygor_step":454,"ms":8822}
+
+# vehicle casts by spell (394720 Arcane Blast, 396373 Azure Dispel)
+394720|0|164
+396373|0|3
+
+# Server.log event lines
+INFO Storm-Eater's Fury: Player-1-0000005B boarded the Arcane Disc
+INFO Storm-Eater's Fury: the Arcane Disc of Player-1-0000005B rises
+INFO Storm-Eater's Fury: Player-1-0000005B enters stage 2 (disc at -3285.0 -3002.0 1245.4, rider at -3285.0 -3002.0 1245.4)
+INFO Storm-Eater's Fury: Player-1-0000005B enters stage 3 (disc at -3289.9 -3004.0 1246.5, rider at -3289.9 -3004.0 1246.5)
+INFO Storm-Eater's Fury: Player-1-0000005B enters stage 4 (disc at -3326.4 -3018.1 1240.6, rider at -3326.4 -3018.1 1240.6)
+INFO Storm-Eater's Fury: Player-1-0000005B enters stage 5 (disc at -3336.5 -3012.2 1239.7, rider at -3336.5 -3012.2 1239.7)
+INFO Storm-Eater's Fury: Vehicle Defense ends for Player-1-0000005B at stage 6

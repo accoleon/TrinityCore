@@ -1,0 +1,7 @@
+# The Storm-Eater's Fury (70041): staged level-66 paladin Disctest boards the Arcane Disc, fills every objective from it and turns the quest in.
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid = r.guid WHERE c.name = 'Disctest' AND r.quest = 70041" == 1
+log "Storm-Eater's Fury: Player-\S+ boarded the Arcane Disc" >= 1
+log "Storm-Eater's Fury: Player-\S+ enters stage 3" >= 1
+log "Storm-Eater's Fury: Player-\S+ enters stage 4" >= 1
+log "Storm-Eater's Fury: Player-\S+ enters stage 5" >= 1
+log "Storm-Eater's Fury: Vehicle Defense ends for Player-\S+ at stage 6" >= 1
