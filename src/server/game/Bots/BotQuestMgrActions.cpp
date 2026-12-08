@@ -8638,14 +8638,17 @@ bool BotQuestMgr::WalkOutOfHeldPull(Player* bot, State& state, BotGuideStep cons
         || held->GetSpellInfo()->HasAuraInterruptFlag(SpellAuraInterruptFlags::Moving))
         return false;
 
+    // The pull's distance is the object's script's, not the data's: each walk goes PULL_WALK_YD beyond where the bot
+    // stands, so a walk that ended short of the credit is followed by a longer one.
     constexpr float PULL_WALK_YD = 12.0f;
-    float const angle = bot->GetExactDist2d(go) > 0.5f ? go->GetAbsoluteAngle(bot) : bot->GetOrientation();
+    float const fromYd = bot->GetExactDist2d(go);
+    float const angle = fromYd > 0.5f ? go->GetAbsoluteAngle(bot) : bot->GetOrientation();
     float px = 0.0f;
     float py = 0.0f;
     float pz = 0.0f;
-    go->GetNearPoint(bot, px, py, pz, PULL_WALK_YD, angle);
+    go->GetNearPoint(bot, px, py, pz, fromYd + PULL_WALK_YD, angle);
     InteractEv("click", bot, state, go->GetEntry(), go->GetGUID(), step.QuestId, "pull_walk")
-        .UInt("spell", info->goober.spell).Real("yd", PULL_WALK_YD).Real("from_yd", bot->GetExactDist2d(go)).Emit();
+        .UInt("spell", info->goober.spell).Real("yd", fromYd + PULL_WALK_YD).Real("from_yd", fromYd).Emit();
     WalkToTarget(bot, state, px, py, pz);
     return true;
 }
@@ -9073,7 +9076,10 @@ void BotQuestMgr::DoClick(Player* bot, State& state, BotGuideStep const& step)
     // spell with a cast time is refused while moving and interrupted by a move (the Translocation Portal 540373 casts
     // teleport 1235253, 3 s). The walk that brought the bot stops first; a quest-less use then holds its step until
     // the cast ends, since the next step's walk or pull would break it.
-    uint32 const useSpell = go->GetGoType() == GAMEOBJECT_TYPE_SPELLCASTER ? go->GetGOInfo()->spellCaster.spell : 0;
+    // A goober whose spell its user casts (playerCast) is the same: the user's own cast, refused while moving.
+    GameObjectTemplate const* const useInfo = go->GetGOInfo();
+    uint32 const useSpell = useInfo->type == GAMEOBJECT_TYPE_SPELLCASTER ? useInfo->spellCaster.spell
+        : useInfo->type == GAMEOBJECT_TYPE_GOOBER && useInfo->goober.playerCast ? useInfo->goober.spell : 0;
     SpellInfo const* const useSpellInfo = useSpell ? sSpellMgr->GetSpellInfo(useSpell, bot->GetMap()->GetDifficultyID()) : nullptr;
     if (useSpellInfo && useSpellInfo->CalcCastTime() > 0 && bot->isMoving())
     {
@@ -9081,9 +9087,25 @@ void BotQuestMgr::DoClick(Player* bot, State& state, BotGuideStep const& step)
         return;
     }
 
+    int32 const totalBeforeUse = step.QuestId ? GetQuestObjectiveTotal(bot, step.QuestId) : 0;
     InteractEv("click", bot, state, go->GetEntry(), go->GetGUID(), step.QuestId, step.QuestId ? "used_no_credit" : "used").Str("kind", "plain_use").Emit();
     go->Use(bot);
     BotReportGameObjectUse(bot, go);
+
+    // A use whose spell the bot now casts, for a quest still open: the credit comes with the spell (its effects, or the
+    // walk away that a held pull's aura waits for, WalkOutOfHeldPull), so the step holds for it as a lock key cast does,
+    // and the next step's walk does not break the cast.
+    if (step.QuestId && useSpellInfo && bot->GetQuestStatus(step.QuestId) == QUEST_STATUS_INCOMPLETE
+        && bot->GetCurrentSpell(CURRENT_GENERIC_SPELL)
+        && bot->GetCurrentSpell(CURRENT_GENERIC_SPELL)->GetSpellInfo()->Id == useSpell)
+    {
+        state.ClickCastStep = state.Step;
+        state.ClickCastMs = nowMs;
+        state.ClickCastBefore = totalBeforeUse;
+        InteractEv("click", bot, state, go->GetEntry(), go->GetGUID(), step.QuestId, "cast_started").Str("kind", "use_spell")
+            .UInt("spell", useSpell).UInt("cast_ms", uint32(useSpellInfo->CalcCastTime())).Int("total_from", totalBeforeUse).Emit();
+        return;
+    }
     if (!step.QuestId && useSpellInfo && bot->GetCurrentSpell(CURRENT_GENERIC_SPELL)
         && bot->GetCurrentSpell(CURRENT_GENERIC_SPELL)->GetSpellInfo()->Id == useSpell)
     {
