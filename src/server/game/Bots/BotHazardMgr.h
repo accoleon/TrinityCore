@@ -576,6 +576,9 @@ namespace BotHazard
     /// a positive spell.
     bool IsHarmfulLiquidType(uint32 entry, uint32 typeFlags);
 
+    /// IsHarmfulLiquidType, and \a bot is not immune to the school the liquid hurts with (its SpellID's, else fire).
+    bool LiquidHarmsBot(Player* bot, uint32 entry, uint32 typeFlags);
+
     /// The magma/slime liquid at (x, y, z) for `bot` (contact: in, under or on the surface).
     LiquidContact GetLiquidContact(Player* bot, float x, float y, float z);
 

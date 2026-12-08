@@ -1931,6 +1931,19 @@ namespace BotHazard
         return spell && !spell->IsPositive();
     }
 
+    bool LiquidHarmsBot(Player* bot, uint32 entry, uint32 typeFlags)
+    {
+        if (!IsHarmfulLiquidType(entry, typeFlags))
+            return false;
+        // The school the liquid hurts with: its SpellID's, else the core's lava tick (fire). A bot immune to it (a fire
+        // elemental's disguise in lava) walks the liquid unhurt.
+        SpellSchoolMask school = SPELL_SCHOOL_MASK_FIRE;
+        if (LiquidTypeEntry const* type = sLiquidTypeStore.LookupEntry(entry); type && type->SpellID)
+            if (SpellInfo const* spell = sSpellMgr->GetSpellInfo(type->SpellID, DIFFICULTY_NONE); spell && spell->GetSchoolMask())
+                school = spell->GetSchoolMask();
+        return !bot->IsImmunedToDamage(school);
+    }
+
     LiquidContact GetLiquidContact(Player* bot, float x, float y, float z)
     {
         LiquidContact contact;
@@ -1946,7 +1959,7 @@ namespace BotHazard
         contact.Level = data.level;
         if (LiquidTypeEntry const* type = sLiquidTypeStore.LookupEntry(data.entry))
             contact.SpellId = type->SpellID;
-        contact.Harmful = IsHarmfulLiquidType(data.entry, data.type_flags.AsUnderlyingType());
+        contact.Harmful = LiquidHarmsBot(bot, data.entry, data.type_flags.AsUnderlyingType());
         return contact;
     }
 
@@ -1991,7 +2004,7 @@ namespace BotHazard
         // Lava 372339) is lava too - the same rule as the hazard step-out (IsHarmfulLiquidType).
         if (liquid.type_flags.HasFlag(map_liquidHeaderTypeFlags::Magma | map_liquidHeaderTypeFlags::Slime)
             && (data.liquidStatus & MAP_LIQUID_STATUS_IN_CONTACT)
-            && IsHarmfulLiquidType(liquid.entry, liquid.type_flags.AsUnderlyingType()))
+            && LiquidHarmsBot(bot, liquid.entry, liquid.type_flags.AsUnderlyingType()))
             return SpotHarm::Lava;
         if (breathes && ((liquid.type_flags.HasFlag(map_liquidHeaderTypeFlags::AllLiquids) && (data.liquidStatus & LIQUID_MAP_UNDER_WATER))
             || bot->HasAuraType(SPELL_AURA_FORCE_BREATH_BAR)))
