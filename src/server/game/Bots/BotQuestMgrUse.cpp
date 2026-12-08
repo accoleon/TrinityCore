@@ -5522,14 +5522,14 @@ bool BotQuestMgr::FishStepSpell(Player* bot, State& state, BotGuideStep const& s
     {
         state.FishUsedBobbers.insert(bobber->GetGUID());
         uint32 const wantedItem = objective && objective->Type == QUEST_OBJECTIVE_ITEM ? uint32(objective->ObjectID) : 0;
-        uint32 const itemsBefore = wantedItem ? bot->GetItemCount(wantedItem, true) : 0;
+        int32 const itemsBefore = wantedItem ? bot->GetQuestObjectiveData(*objective) : 0;
         std::string why;
         bool const looted = sBotLootMgr->LootGameObject(bot, bobber, &why);
         if (looted)
             BotEvent("Items", "loot", "looted").Bot(bot).Span(state.EvAttemptId, state.Trip.EvTripId).Str("from", "fishing")
                 .UInt("entry", bobber->GetEntry()).UInt("guid", bobber->GetGUID().GetCounter()).Str("name", bobber->GetName())
                 .UInt("quest", questId)
-                .UInt("item", wantedItem && bot->GetItemCount(wantedItem, true) > itemsBefore ? wantedItem : 0)
+                .UInt("item", wantedItem && bot->GetQuestObjectiveData(*objective) > itemsBefore ? wantedItem : 0)
                 .Str("via", "loot_view").Emit();
         InteractEv("use", bot, state, bobber->GetEntry(), bobber->GetGUID(), questId, looted ? "looted" : "loot_failed")
             .UInt("gameobject", bobber->GetEntry()).Str("why", why).UInt("cast", state.FishCasts).Emit();
