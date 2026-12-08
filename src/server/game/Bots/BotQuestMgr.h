@@ -807,6 +807,20 @@ private:
         int32 CastBefore = -1;
         uint32 CastSpell = 0;
         uint32 CastMs = 0;
+        /// A `cast` step's fishing loop (FishStepSpell), keyed by the step's open time: the standing spot and
+        /// the bearing to open water chosen for it, the casts made, the casts since the objective last rose, the
+        /// objective count at that rise and the bobbers already used.
+        uint32 FishKey = 0;
+        bool FishSpotSet = false;
+        float FishX = 0.0f;
+        float FishY = 0.0f;
+        float FishZ = 0.0f;
+        float FishAngle = 0.0f;
+        uint32 FishCasts = 0;
+        uint32 FishCastsSinceCredit = 0;
+        int32 FishCount = -1;
+        uint32 FishWalks = 0;
+        std::set<ObjectGuid> FishUsedBobbers;
 
         /// The step whose quest-log sweep already logged its notes. The sweep
         /// runs on every action tick while the log has no free slot, so the refusals it reports -
@@ -2169,6 +2183,7 @@ private:
     // the quest is not open). `castError` is set when the core rejected the cast (a SpellCastResult
     // error); a failure without it is soft and the caller skips the step.
     bool CastStepSpell(Player* bot, State& state, BotGuideStep const& step, uint32 questId, std::string& failure, bool& castError);
+    bool FishStepSpell(Player* bot, State& state, BotGuideStep const& step, uint32 questId, SpellInfo const* fishingCast, std::string& failure, bool& castError);
 
     /// A `use` step whose quest has no objective to aim the item at - it completes on a
     /// scripted event (quest 26228 "Livin' the Life": Two-Shoed Lou's Old House 57761 seats the bot in

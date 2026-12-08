@@ -3055,6 +3055,11 @@ bool Player::AddSpell(uint32 spellId, bool active, bool learning, bool dependent
                         {
                             SkillTiersEntry const* tier = sObjectMgr->GetSkillTier(rcInfo->SkillTierID);
                             new_skill_max_value = tier->GetValueForTierIndex(spellLearnSkill->step - 1);
+                            // A learned rank skill starts at 1, as the cast of the same spell sets it
+                            // (Spell::EffectSkill); a value of 0 leaves the skill line, its parent line and
+                            // the abilities they grant unlearned.
+                            if (skill_value < 1)
+                                skill_value = 1;
                             break;
                         }
                         default:

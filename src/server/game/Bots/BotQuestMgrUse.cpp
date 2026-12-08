@@ -5366,6 +5366,289 @@ bool BotQuestMgr::UseStepPointGameObject(Player* bot, State& state, BotGuideStep
     return true;
 }
 
+namespace
+{
+    /// A fishing cast: a spell that summons a fishing bobber (a FISHINGNODE gameobject), or an active ability of the
+    /// Fishing skill line or one of its expansion child lines (the cast whose script picks the bobber spell).
+    bool IsFishingCast(SpellInfo const* spell)
+    {
+        if (!spell || spell->IsPassive())
+            return false;
+        for (SpellEffectInfo const& effect : spell->GetEffects())
+            if (effect.IsEffect(SPELL_EFFECT_SUMMON_OBJECT_WILD))
+                if (GameObjectTemplate const* go = sObjectMgr->GetGameObjectTemplate(uint32(effect.MiscValue)))
+                    if (go->type == GAMEOBJECT_TYPE_FISHINGNODE)
+                        return true;
+        SkillLineAbilityMapBounds const bounds = sSpellMgr->GetSkillLineAbilityMapBounds(spell->Id);
+        for (auto itr = bounds.first; itr != bounds.second; ++itr)
+        {
+            SkillLineEntry const* line = sSkillLineStore.LookupEntry(itr->second->SkillLine);
+            if (line && (line->ID == SKILL_FISHING || line->ParentSkillLineID == SKILL_FISHING))
+                return true;
+        }
+        return false;
+    }
+
+    /// The fishing cast's reach: the bobber lands 12-15 yd ahead within 17.5 degrees of the caster's facing
+    /// (TARGET_DEST_CASTER_FISHING), on liquid at least 0.75 yd deep. Every sampled landing point of a bearing
+    /// from (x, y, z) must pass the core's own test for the bearing to count.
+    constexpr float FISH_MIN_RANGE = 12.0f;
+    constexpr float FISH_MAX_RANGE = 15.0f;
+    constexpr float FISH_SPREAD = float(M_PI) * 17.5f / 180.0f;
+
+    bool FishableAt(Player* bot, float x, float y, float fromZ)
+    {
+        Map* map = bot->GetMap();
+        float const ground = map->GetHeight(bot->GetPhaseShift(), x, y, fromZ + 2.0f, true, 60.0f);
+        if (ground <= INVALID_HEIGHT)
+            return false;
+        LiquidData liquid;
+        if (!map->GetLiquidStatus(bot->GetPhaseShift(), x, y, ground + 0.1f, {}, &liquid, bot->GetCollisionHeight()))
+            return false;
+        return liquid.level > ground + 0.75f && liquid.level <= fromZ + 2.0f;
+    }
+
+    bool FishableBearing(Player* bot, float x, float y, float z, float angle)
+    {
+        for (float const offset : { -FISH_SPREAD, 0.0f, FISH_SPREAD })
+            for (float const distance : { FISH_MIN_RANGE, (FISH_MIN_RANGE + FISH_MAX_RANGE) / 2.0f, FISH_MAX_RANGE })
+            {
+                float const a = angle + offset;
+                if (!FishableAt(bot, x + distance * std::cos(a), y + distance * std::sin(a), z))
+                    return false;
+            }
+        return true;
+    }
+
+    /// A bearing from (x, y, z) whose whole landing fan is fishable water, the first of 36 tried from \a preferred.
+    bool FindFishingBearing(Player* bot, float x, float y, float z, float preferred, float& angle)
+    {
+        constexpr uint32 BEARINGS = 36;
+        for (uint32 i = 0; i < BEARINGS; ++i)
+        {
+            // preferred, then alternating either side of it
+            float const step = float(2 * M_PI) / BEARINGS * float((i + 1) / 2) * (i % 2 ? 1.0f : -1.0f);
+            float const a = Position::NormalizeOrientation(preferred + step);
+            if (FishableBearing(bot, x, y, z, a))
+            {
+                angle = a;
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /// The bot's own bobber near it, the one not already used.
+    GameObject* FindOwnBobber(Player* bot, std::set<ObjectGuid> const& used)
+    {
+        std::list<GameObject*> objects;
+        bot->GetGameObjectListWithEntryInGrid(objects, 0, FISH_MAX_RANGE + 10.0f);
+        for (GameObject* go : objects)
+            if (go->GetGoType() == GAMEOBJECT_TYPE_FISHINGNODE && go->GetOwnerGUID() == bot->GetGUID() && go->isSpawned()
+                && !used.contains(go->GetGUID()))
+                return go;
+        return nullptr;
+    }
+}
+
+/// A `cast` step whose spell is a fishing cast fishes until the step's objective is full, as a player does: stand
+/// on dry ground with open water 12-15 yd ahead (searched around the step's point when the bot's own spot has
+/// none), face it, cast, wait for the bobber's splash (its loot state turns GO_READY), use the bobber
+/// (CMSG_GAME_OBJ_USE) and loot the catch, then cast again. Each cast holds the step's budget; FISH_MAX_DRY_CASTS
+/// casts in a row with no rise of the objective fail the step.
+bool BotQuestMgr::FishStepSpell(Player* bot, State& state, BotGuideStep const& step, uint32 questId, SpellInfo const* fishingCast,
+    std::string& failure, bool& castError)
+{
+    constexpr uint32 FISH_MAX_DRY_CASTS = 12;
+    constexpr uint32 FISH_MAX_WALKS = 3;
+    constexpr float FISH_SPOT_SEARCH_RADIUS = 40.0f;
+
+    if (state.FishKey != state.EvStepOpenMs || !state.FishKey)
+    {
+        state.FishKey = state.EvStepOpenMs ? state.EvStepOpenMs : 1;
+        state.FishSpotSet = false;
+        state.FishCasts = 0;
+        state.FishCastsSinceCredit = 0;
+        state.FishCount = -1;
+        state.FishWalks = 0;
+        state.FishUsedBobbers.clear();
+    }
+
+    Quest const* quest = questId ? sObjectMgr->GetQuestTemplate(questId) : nullptr;
+    QuestObjective const* objective = quest && step.ObjectiveIndex >= 1 ? GetGuideQuestObjective(quest, step.ObjectiveIndex) : nullptr;
+    bool const questOpen = questId && bot->GetQuestStatus(questId) == QUEST_STATUS_INCOMPLETE;
+    int32 const count = objective ? bot->GetQuestObjectiveData(*objective) : (questOpen ? int32(GetQuestObjectiveTotal(bot, questId)) : 0);
+    bool const full = !questOpen || (objective && count >= objective->Amount);
+    if (state.FishCount < 0)
+        state.FishCount = count;
+    else if (count > state.FishCount)
+    {
+        state.FishCount = count;
+        state.FishCastsSinceCredit = 0;
+    }
+
+    GameObject* bobber = FindOwnBobber(bot, state.FishUsedBobbers);
+    if (full)
+    {
+        if (bot->GetCurrentSpell(CURRENT_CHANNELED_SPELL))
+            bot->InterruptSpell(CURRENT_CHANNELED_SPELL);
+        InteractEv("cast", bot, state, fishingCast->Id, ObjectGuid::Empty, questId, "credited")
+            .UInt("spell", fishingCast->Id).UInt("casts", state.FishCasts).Int("count", count).Emit();
+        Advance(bot, state);
+        return true;
+    }
+
+    // The bobber splashed: the client's click on it, then the catch's loot.
+    if (bobber && bobber->getLootState() == GO_READY)
+    {
+        state.FishUsedBobbers.insert(bobber->GetGUID());
+        std::string why;
+        bool const looted = sBotLootMgr->LootGameObject(bot, bobber, &why);
+        InteractEv("use", bot, state, bobber->GetEntry(), bobber->GetGUID(), questId, looted ? "looted" : "loot_failed")
+            .UInt("gameobject", bobber->GetEntry()).Str("why", why).UInt("cast", state.FishCasts).Emit();
+        DiagStep(bot, state, "used the fishing bobber: " + std::string(looted ? "looted" : "nothing looted") + (why.empty() ? "" : " (" + why + ")"));
+        if (bot->GetCurrentSpell(CURRENT_CHANNELED_SPELL))
+            bot->InterruptSpell(CURRENT_CHANNELED_SPELL);
+        RefreshStepBudget(state, getMSTime());
+        return true;
+    }
+    // A cast in flight: the channel holds the bobber until it splashes or the fish escapes.
+    if (bobber || bot->HasUnitState(UNIT_STATE_CASTING) || bot->GetCurrentSpell(CURRENT_CHANNELED_SPELL))
+        return true;
+
+    if (state.FishCastsSinceCredit >= FISH_MAX_DRY_CASTS)
+    {
+        failure = "fishing: " + std::to_string(state.FishCastsSinceCredit) + " casts without a catch for objective "
+            + std::to_string(objective ? objective->ID : 0) + " (" + std::to_string(count) + " so far)";
+        DiagStep(bot, state, failure);
+        castError = true;
+        return false;
+    }
+
+    // The standing spot: the bot's own place when open water lies in reach of it, else the nearest dry point
+    // around the step's point that has some.
+    if (!state.FishSpotSet)
+    {
+        float angle = 0.0f;
+        float px = bot->GetPositionX(), py = bot->GetPositionY(), pz = bot->GetPositionZ();
+        if (step.HasCoordinate())
+        {
+            float x = 0.0f, y = 0.0f, z = 0.0f;
+            if (sBotGuideMgr->ResolveCoordinate(bot, step, x, y, z))
+            {
+                px = x;
+                py = y;
+                pz = z;
+            }
+        }
+        bool found = !bot->IsInWater() && FindFishingBearing(bot, bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ(),
+            bot->GetAbsoluteAngle(px, py), angle);
+        if (found)
+        {
+            state.FishX = bot->GetPositionX();
+            state.FishY = bot->GetPositionY();
+            state.FishZ = bot->GetPositionZ();
+        }
+        Map* map = bot->GetMap();
+        for (float radius = 0.0f; !found && radius <= FISH_SPOT_SEARCH_RADIUS; radius += 4.0f)
+        {
+            uint32 const points = radius > 0.0f ? uint32(radius * 2.0f) : 1;
+            float bestDist = std::numeric_limits<float>::max();
+            for (uint32 i = 0; i < points; ++i)
+            {
+                float const a = float(2 * M_PI) * float(i) / float(points);
+                float const cx = px + radius * std::cos(a);
+                float const cy = py + radius * std::sin(a);
+                float const cz = map->GetHeight(bot->GetPhaseShift(), cx, cy, pz + 5.0f, true, 30.0f);
+                if (cz <= INVALID_HEIGHT || std::fabs(cz - pz) > 15.0f)
+                    continue;
+                LiquidData liquid;
+                if (map->GetLiquidStatus(bot->GetPhaseShift(), cx, cy, cz + 0.1f, {}, &liquid, bot->GetCollisionHeight())
+                    && liquid.level > cz + 0.5f)
+                    continue;   // a standing spot is dry ground, not the water itself
+                float candidate = 0.0f;
+                if (!FindFishingBearing(bot, cx, cy, cz, std::atan2(cy - py, cx - px), candidate))
+                    continue;
+                float const dist = bot->GetExactDist2d(cx, cy);
+                if (dist < bestDist)
+                {
+                    bestDist = dist;
+                    angle = candidate;
+                    state.FishX = cx;
+                    state.FishY = cy;
+                    state.FishZ = cz;
+                    found = true;
+                }
+            }
+        }
+        if (!found)
+        {
+            failure = "fishing: no dry spot within " + std::to_string(uint32(FISH_SPOT_SEARCH_RADIUS))
+                + " yd of the step's point with open water 12-15 yd ahead";
+            DiagStep(bot, state, failure);
+            castError = true;
+            return false;
+        }
+        state.FishAngle = angle;
+        state.FishSpotSet = true;
+        DiagStep(bot, state, Trinity::StringFormat("fishing spot ({:.1f}, {:.1f}, {:.1f}) facing {:.2f}",
+            state.FishX, state.FishY, state.FishZ, state.FishAngle));
+    }
+
+    if (bot->GetExactDist2d(state.FishX, state.FishY) > 2.0f)
+    {
+        if (bot->isMoving() && !bot->movespline->Finalized())
+            return true;
+        if (state.FishWalks >= FISH_MAX_WALKS)
+        {
+            failure = Trinity::StringFormat("fishing: the bot did not reach its fishing spot ({:.1f}, {:.1f}, {:.1f}); {:.1f} yd away",
+                state.FishX, state.FishY, state.FishZ, bot->GetExactDist2d(state.FishX, state.FishY));
+            DiagStep(bot, state, failure);
+            castError = true;
+            return false;
+        }
+        ++state.FishWalks;
+        DiagStep(bot, state, "walking to the fishing spot");
+        WalkToTarget(bot, state, state.FishX, state.FishY, state.FishZ);
+        return true;
+    }
+    if (bot->isMoving() || !bot->movespline->Finalized())
+    {
+        bot->StopMoving();
+        return true;
+    }
+    if (HoldForLanding(bot, state))
+        return true;
+    if ((bot->IsMounted() || bot->HasAuraType(SPELL_AURA_MOUNTED)) && !fishingCast->HasAttribute(SPELL_ATTR0_ALLOW_WHILE_MOUNTED))
+        BotTravelMgr::Dismount(bot);
+    if (!bot->GetSpellHistory()->IsReady(fishingCast) || bot->GetSpellHistory()->HasGlobalCooldown(fishingCast))
+        return true;
+
+    // Face the water, then cast: the core lands the bobber along the caster's facing.
+    if (std::fabs(Position::NormalizeOrientation(bot->GetOrientation() - state.FishAngle)) > 0.05f)
+    {
+        bot->SetFacingTo(state.FishAngle, true);
+        bot->SetOrientation(state.FishAngle);
+        return true;
+    }
+
+    SpellCastResult const result = bot->CastSpell(bot, fishingCast->Id);
+    ++state.FishCasts;
+    ++state.FishCastsSinceCredit;
+    state.CastMs = getMSTime();
+    RefreshStepBudget(state, state.CastMs);
+    InteractEv("cast", bot, state, fishingCast->Id, ObjectGuid::Empty, questId, result == SPELL_CAST_OK ? "cast" : "cast_failed")
+        .UInt("spell", fishingCast->Id).UInt("step_spell", step.SpellId).UInt("cast", state.FishCasts)
+        .Int("cast_result", int32(result)).Int("count", count).Emit();
+    if (result != SPELL_CAST_OK)
+    {
+        // The landing point missed the water (the fan's edge, a phase's liquid): look for the water again.
+        state.FishSpotSet = false;
+        DiagStep(bot, state, "fishing cast " + std::to_string(fishingCast->Id) + " failed: " + std::to_string(uint32(result)));
+    }
+    return true;
+}
+
 /// A `cast` step casts the spell it names. A spell that only opens a trade-skill window
 /// (SPELL_EFFECT_TRADE_SKILL: Runeforging 53428) stands for using that window, which a bot has none of: it
 /// casts one known ability of the same skill line instead - an item-enchant one (a rune) on the equipped
@@ -5400,6 +5683,11 @@ bool BotQuestMgr::CastStepSpell(Player* bot, State& state, BotGuideStep const& s
         state.CastSpell = 0;
         return false;
     }
+
+    // A fishing cast runs its own loop, which waits out its channel and ends the step itself.
+    if (SpellInfo const* fishing = sSpellMgr->GetSpellInfo(step.SpellId, DIFFICULTY_NONE);
+        fishing && IsFishingCast(fishing) && bot->HasSpell(step.SpellId))
+        return FishStepSpell(bot, state, step, questId, fishing, failure, castError);
 
     if (questId && !questOpen)
         return false;
