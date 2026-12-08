@@ -1,0 +1,45 @@
+# Dropped dirt-path points during a wind: Rayna (GM) waits on shelter 3, steps onto a path point at the wind's start and gains Harsh Winds 1252825 there (one point per wind: a teleport hop takes about 3.5 s).
+type .gm fly off
+type .go xyz 4423.1 -5506.5 99.6 2825 0
+wait-log 'Harsh Winds begin' 1 70
+type .go xyz 4487.3 -5435.2 96.2 2825 0
+sleep 1.5
+assert-log 'Rayna gains Harsh Winds 1252825 \(instance [0-9]+, at 4487.3, -5435.2\)' >= 1
+type .go xyz 4423.1 -5506.5 99.6 2825 0
+sleep 1
+wait-log 'Harsh Winds begin' 1 70
+type .go xyz 4484.3 -5480.5 98.5 2825 0
+sleep 1.5
+assert-log 'Rayna gains Harsh Winds 1252825 \(instance [0-9]+, at 4484.3, -5480.5\)' >= 1
+type .go xyz 4423.1 -5506.5 99.6 2825 0
+sleep 1
+wait-log 'Harsh Winds begin' 1 70
+type .go xyz 4459.3 -5520.6 98.6 2825 0
+sleep 1.5
+assert-log 'Rayna gains Harsh Winds 1252825 \(instance [0-9]+, at 4459.3, -5520.6\)' >= 1
+type .go xyz 4423.1 -5506.5 99.6 2825 0
+sleep 1
+wait-log 'Harsh Winds begin' 1 70
+type .go xyz 4476.3 -5501.1 98.0 2825 0
+sleep 1.5
+assert-log 'Rayna gains Harsh Winds 1252825 \(instance [0-9]+, at 4476.3, -5501.1\)' >= 1
+type .go xyz 4423.1 -5506.5 99.6 2825 0
+sleep 1
+wait-log 'Harsh Winds begin' 1 70
+type .go xyz 4515.6 -5523.6 100.1 2825 0
+sleep 1.5
+assert-log 'Rayna gains Harsh Winds 1252825 \(instance [0-9]+, at 4515.6, -5523.6\)' >= 1
+type .go xyz 4423.1 -5506.5 99.6 2825 0
+sleep 1
+wait-log 'Harsh Winds begin' 1 70
+type .go xyz 4488.0 -5393.8 87.5 2825 0
+sleep 1.5
+assert-log 'Rayna gains Harsh Winds 1252825 \(instance [0-9]+, at 4488.0, -5393.8\)' >= 1
+type .go xyz 4423.1 -5506.5 99.6 2825 0
+sleep 1
+wait-log 'Harsh Winds begin' 1 70
+type .go xyz 4504.2 -5346.6 83.1 2825 0
+sleep 1.5
+assert-log 'Rayna gains Harsh Winds 1252825 \(instance [0-9]+, at 4504.2, -5346.6\)' >= 1
+type .go xyz 4423.1 -5506.5 99.6 2825 0
+sleep 1
