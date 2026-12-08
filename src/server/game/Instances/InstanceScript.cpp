@@ -17,6 +17,7 @@
 
 #include "InstanceScript.h"
 #include "BotEncounterReport.h"
+#include "SeasonCrests.h"
 #include "WeeklyRewards.h"
 #include "AreaBoundary.h"
 #include "Creature.h"
@@ -68,7 +69,7 @@ DungeonEncounterEntry const* BossInfo::GetDungeonEncounterForDifficulty(Difficul
 }
 
 InstanceScript::InstanceScript(InstanceMap* map) noexcept : instance(map), _instanceSpawnGroups(sObjectMgr->GetInstanceSpawnGroupsForMap(map->GetId())),
-_entranceId(0), _temporaryEntranceId(0), _combatResurrectionTimer(0), _combatResurrectionCharges(0), _combatResurrectionTimerStarted(false), _weeklyRewardCredited(false)
+_entranceId(0), _temporaryEntranceId(0), _combatResurrectionTimer(0), _combatResurrectionCharges(0), _combatResurrectionTimerStarted(false), _weeklyRewardCredited(false), _seasonCrestsAwarded(false)
 {
 #ifdef TRINITY_API_USE_DYNAMIC_LINKING
     uint32 scriptId = sObjectMgr->GetInstanceTemplate(map->GetId())->ScriptId;
@@ -511,8 +512,17 @@ bool InstanceScript::SetBossState(uint32 id, EncounterState state)
                 _weeklyRewardCredited = sWeeklyRewardMgr->OnDungeonEncounterDone(instance, dungeonEncounter, allBossesDone);
             }
 
+            if (state == DONE && dungeonEncounter && !_seasonCrestsAwarded)
+            {
+                bool allBossesDone = std::ranges::all_of(bosses, [](BossInfo const& boss) { return boss.state == DONE; });
+                _seasonCrestsAwarded = sSeasonCrestMgr->OnDungeonEncounterDone(instance, dungeonEncounter, allBossesDone);
+            }
+
             if (state == DONE && dungeonEncounter && instance->IsRaid())
+            {
                 sWeeklyRewardMgr->OnRaidEncounterDone(instance, dungeonEncounter);
+                sSeasonCrestMgr->OnRaidEncounterDone(instance, dungeonEncounter);
+            }
         }
 
         for (GuidSet const& doorSet : bossInfo->door)

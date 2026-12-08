@@ -16,6 +16,7 @@
  */
 
 #include "ChallengeModeRun.h"
+#include "SeasonCrests.h"
 #include "WeeklyRewards.h"
 #include "XalatathBargain.h"
 #include "CharacterDatabase.h"
@@ -965,6 +966,7 @@ void ChallengeModeRun::SaveRuns(uint32 durationMs, bool inTime, float runScore, 
         ++rows;
 
         sWeeklyRewardMgr->OnKeystoneCompleted(player, _challengeMode, _level);
+        sSeasonCrestMgr->OnKeystoneCompleted(player, _challengeMode, _level);
     });
 
     sMythicPlusMgr->GetTransactionProcessor().AddCallback(CharacterDatabase.AsyncCommitTransaction(trans)).AfterComplete(
