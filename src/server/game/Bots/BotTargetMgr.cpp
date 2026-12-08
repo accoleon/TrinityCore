@@ -152,8 +152,14 @@ namespace
     {
         if (!c || !c->IsAlive() || c->IsTotem() || c->IsInEvadeMode())
             return false;
-        if (c->IsCritter() && !(objectiveEntries
-                && std::find(objectiveEntries->begin(), objectiveEntries->end(), c->GetEntry()) != objectiveEntries->end()))
+        bool const objective = objectiveEntries
+            && std::find(objectiveEntries->begin(), objectiveEntries->end(), c->GetEntry()) != objectiveEntries->end();
+        if (c->IsCritter() && !objective)
+            return false;
+        // A creature shown by an invisible model is scenery (a spell's visual, a trigger): its AI drops every fight
+        // it enters and it heals back out of combat, so only the step's own objective or event entry is fought.
+        if (c->HasInvisibleModel() && !objective
+            && !(eventActors && std::find(eventActors->begin(), eventActors->end(), c->GetEntry()) != eventActors->end()))
             return false;
         if (CreatureTemplate const* const info = c->GetCreatureTemplate())
             if (info->type == CREATURE_TYPE_NON_COMBAT_PET || info->type == CREATURE_TYPE_TOTEM)
@@ -284,6 +290,8 @@ namespace
         bool IsObjectiveEntry(uint32 entry) const { return _objectiveEntries.count(entry) != 0; }
         float Reach() const { return _reach; }
         bool IsPartyFight(Unit* unit) const { return std::find(_partyFights.begin(), _partyFights.end(), unit) != _partyFights.end(); }
+        /// A creature of an entry the bot gave up on as unharmed this step (never one of the step's objectives).
+        bool ExcludedEntry(Creature const* c) const { return _state.ExcludedEntries.count(c->GetEntry()) && !IsObjectiveEntry(c->GetEntry()); }
 
         Unit* UnitFor(Player* bot, Unit* victim, BotRotationDsl::TargetKind kind, uint8 healBandPct) const override
         {
@@ -466,7 +474,8 @@ namespace
                 for (ObjectGuid const& guid : _state.LaneBlockers)
                 {
                     Creature* const c = ObjectAccessor::GetCreature(*_bot, guid);
-                    if (!Fightable(_bot, c, &_hints.EventActors) || _excluded.count(guid) || _protected.count(c->GetEntry()))
+                    if (!Fightable(_bot, c, &_hints.EventActors) || _excluded.count(guid) || _protected.count(c->GetEntry())
+                        || ExcludedEntry(c))
                         continue;
                     AddUnique(_inTheWay, c);
                     if (InRangeOfSpot(c))
@@ -515,7 +524,7 @@ namespace
             for (Unit* unit : units)
             {
                 Creature* const c = unit->ToCreature();
-                if (!Fightable(_bot, c, &_hints.EventActors) || _excluded.count(c->GetGUID()) || c->isWorldBoss())
+                if (!Fightable(_bot, c, &_hints.EventActors) || _excluded.count(c->GetGUID()) || c->isWorldBoss() || ExcludedEntry(c))
                     continue;
                 if (_protected.count(c->GetEntry()))
                     continue;   // the step uses, casts on or clicks this one: killing it loses the credit
@@ -1870,6 +1879,7 @@ BotTargetDecision BotTargetMgr::Decide(Player* bot, BotTargetState& state, BotTa
     if (state.ExcludedStep != hints.Step)
     {
         state.Excluded.clear();
+        state.ExcludedEntries.clear();
         state.ExcludedStep = hints.Step;
     }
     TargetFacts facts(bot, hints, caught, state.Leaving, state, now);
@@ -1879,7 +1889,8 @@ BotTargetDecision BotTargetMgr::Decide(Player* bot, BotTargetState& state, BotTa
     state.Candidates[3] = uint32(facts.InRangeCount());
 
     Creature* const current = state.Target.IsEmpty() ? nullptr : ObjectAccessor::GetCreature(*bot, state.Target);
-    bool const currentLive = current && Fightable(bot, current, &hints.EventActors, &hints.Entries) && !state.Excluded.count(current->GetGUID());
+    bool const currentLive = current && Fightable(bot, current, &hints.EventActors, &hints.Entries) && !state.Excluded.count(current->GetGUID())
+        && !facts.ExcludedEntry(current);
 
     BotRotationDsl::Context ctx(bot, bot->GetVictim(), facts);
     // At the action point the step acts (the click, the use, the seat) unless something attacks the bot: no
@@ -2252,6 +2263,8 @@ BotTargetDecision BotTargetMgr::Decide(Player* bot, BotTargetState& state, BotTa
             state.UnhitTarget = t->GetGUID();
             state.UnhitSinceMs = now;
             state.UnhitBestDistance = hitting ? -1.0f : WalkDistance(bot, t, state, now);
+            state.UnharmedSinceMs = now;
+            state.UnharmedLowHealth = t->GetHealth();
         }
         else if (hitting)
         {
@@ -2271,6 +2284,32 @@ BotTargetDecision BotTargetMgr::Decide(Player* bot, BotTargetState& state, BotTa
                 .UInt("entry", t->GetEntry()).UInt("spawn", t->GetSpawnId()).UInt("ms", now - state.UnhitSinceMs)
                 .Real("closest_yd", std::isfinite(state.UnhitBestDistance) ? state.UnhitBestDistance : -1.0f)
                 .Real("walk_yd", std::isfinite(walk) ? walk : -1.0f).Real("distance", bot->GetDistance(t)).Emit();
+            state.UnhitTarget.Clear();
+            state.Target.Clear();
+            state.TargetRule = 0;
+            state.TargetPickMs = 0;
+            state.TargetIsObjective = false;
+            state.LastFullDecisionMs = 0;
+            return Decide(bot, state, hints);
+        }
+
+        // Hit but unharmed: a creature that is not fighting anyone and whose health never falls below its lowest
+        // seen (it drops each fight and heals back out of combat, or it is immune) is given up with its whole entry.
+        // The step's objectives and its event's actors are kept: their fight is the step.
+        bool const keep = t->GetVictim() || facts.IsObjectiveEntry(t->GetEntry())
+            || std::find(hints.EventActors.begin(), hints.EventActors.end(), t->GetEntry()) != hints.EventActors.end();
+        if (!hitting || keep || t->GetHealth() < state.UnharmedLowHealth)
+        {
+            state.UnharmedSinceMs = now;
+            state.UnharmedLowHealth = t->GetHealth();
+        }
+        else if (now - state.UnharmedSinceMs >= uint32(std::max(0, sConfigMgr->GetIntDefault("Bot.Target.UnharmedMs", 10000))))
+        {
+            state.Excluded.insert(t->GetGUID());
+            state.ExcludedEntries.insert(t->GetEntry());
+            BotEvent("Combat", "target", "unharmed").Bot(bot).Span(hints.EvAttemptId, hints.EvTripId).Str("name", t->GetName())
+                .UInt("entry", t->GetEntry()).UInt("spawn", t->GetSpawnId()).UInt("ms", now - state.UnharmedSinceMs)
+                .Real("hp_pct", t->GetHealthPct()).Real("distance", bot->GetDistance(t)).Emit();
             state.UnhitTarget.Clear();
             state.Target.Clear();
             state.TargetRule = 0;
