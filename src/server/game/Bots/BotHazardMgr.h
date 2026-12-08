@@ -381,6 +381,12 @@ namespace BotHazard
     void NotePendingImpact(WorldObject const* caster, float x, float y, float radius, uint32 spellId, uint32 landsInMs,
         ObjectGuid exempt = ObjectGuid::Empty);
 
+    /// A boss script's frontal strike shown while it winds up (a scripted cone the spell data does not carry): a front
+    /// arc of `radius` and full angle `arc` from the caster along its facing now, until `landsInMs` from now. `exempt`
+    /// is the unit the strike is meant for (the tank): no hazard for it.
+    void NotePendingCone(Unit const* caster, float radius, float arc, uint32 spellId, uint32 landsInMs,
+        ObjectGuid exempt = ObjectGuid::Empty);
+
     /// An aura on the bot that ends in an area spell at the bot (an aura row).
     struct CarriedArea
     {

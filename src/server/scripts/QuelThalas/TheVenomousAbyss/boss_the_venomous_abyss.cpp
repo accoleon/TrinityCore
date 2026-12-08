@@ -1931,6 +1931,8 @@ struct boss_sszorak : public VenomousAbyssBossAI
                 case EVENT_RAVAGE:
                     Cast(SPELL_RAVAGE, nullptr, false);
                     events.ScheduleEvent(EVENT_RAVAGE_HIT, 3s);
+                    BotHazard::NotePendingCone(me, 15.0f, 2.0f * float(M_PI) / 3.0f, SPELL_RAVAGE_HIT, 3000,
+                        me->GetVictim() ? me->GetVictim()->GetGUID() : ObjectGuid::Empty);
                     break;
                 case EVENT_RAVAGE_HIT:
                     for (Player* player : PlayersInCone(me, 15.0f, 2.0f * float(M_PI) / 3.0f))
@@ -1942,6 +1944,8 @@ struct boss_sszorak : public VenomousAbyssBossAI
                 case EVENT_MUTILATE:
                     Cast(SPELL_MUTILATE, nullptr, false);
                     events.ScheduleEvent(EVENT_MUTILATE_HIT, 3s);
+                    BotHazard::NotePendingCone(me, 15.0f, 2.0f * float(M_PI) / 3.0f, SPELL_MUTILATE_DAMAGE, 3000,
+                        me->GetVictim() ? me->GetVictim()->GetGUID() : ObjectGuid::Empty);
                     break;
                 case EVENT_MUTILATE_HIT:
                 {
