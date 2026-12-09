@@ -973,9 +973,8 @@ struct boss_nekzali_the_soulcoiler : public VenomousAbyssBossAI
                     break;
                 case EVENT_IGNITION:
                 {
-                    // Five Rites: one as the aura lands, one on each of its four ticks.
+                    // Five Rites: the aura ticks as it lands and once a second for its 4 s.
                     Cast(SPELL_SOULCOIL_IGNITION, me, true);
-                    Rite("Soulcoil Ignition");
                     // Soulcoil Ignition to Soulcoil Ignition: 74.5 s, then 70.5 s.
                     Milliseconds const next = ++_ignitionCount == 1 ? 74500ms : 70500ms;
                     events.ScheduleEvent(EVENT_IGNITION_PRECAST, next - 3s);
