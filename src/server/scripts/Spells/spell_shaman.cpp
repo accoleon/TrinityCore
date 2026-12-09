@@ -3799,8 +3799,9 @@ struct npc_sha_ancestor : public ScriptedAI
         if (_departed || !summon)
             return;
 
-        // Depart a tick before the summon expires, so the departure cast still has a caster.
-        if (summon->GetTimer() > Milliseconds(diff + 250))
+        // Depart a second before the summon expires: Elemental Blast travels at 40 yd/s and a missile in flight is lost
+        // with its caster.
+        if (summon->GetTimer() > Milliseconds(diff + 1000))
             return;
 
         _departed = true;
