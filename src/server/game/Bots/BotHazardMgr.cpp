@@ -161,13 +161,23 @@ bool BotHazard::IsHarmfulGroundSpell(SpellInfo const* spell)
     return false;
 }
 
-bool BotHazard::GetCreatureHazardRadius(Creature* creature, float& radius)
+bool BotHazard::GetCreatureHazardRadius(Creature* creature, float& radius, uint32* auraSpellId, uint32* triggerSpellId)
 {
     for (auto const& pair : creature->GetAppliedAuras())
     {
         Aura* aura = pair.second->GetBase();
         SpellInfo const* spell = aura->GetSpellInfo();
         if (!spell)
+            continue;
+
+        // An aura an enemy of the creature put on it (a player's damage-over-time on a boss) fires at the creature's
+        // own side, never at the players: only the creature's own auras and those of its allies are its ground effect.
+        if (Unit* const caster = aura->GetCaster())
+        {
+            if (caster != creature && caster->IsHostileTo(creature))
+                continue;
+        }
+        else if (aura->GetCasterGUID().IsPlayer() || aura->GetCasterGUID().IsPet())
             continue;
 
         for (SpellEffectInfo const& effect : spell->GetEffects())
@@ -194,6 +204,10 @@ bool BotHazard::GetCreatureHazardRadius(Creature* creature, float& radius)
                 continue;
 
             radius = std::max(radius, std::max(area, MIN_RADIUS));
+            if (auraSpellId)
+                *auraSpellId = spell->Id;
+            if (triggerSpellId)
+                *triggerSpellId = triggered->Id;
             return true;
         }
     }
@@ -1052,6 +1066,8 @@ namespace
         uint32 SpellId = 0;             // a spell-area cast row: the area spell
         uint32 TriggerSpellId = 0;      // ... and the cast in progress
         uint32 ReachEntry = 0;          // a creature reach row
+        uint32 AuraSpellId = 0;         // a periodic-trigger aura on the creature: the aura
+        uint32 AuraTriggerSpellId = 0;  // ... and the harmful spell it fires
         bool HasPoint = false;          // a cast_spots row: the area lands at (X, Y), not around Source
         float X = 0.0f;
         float Y = 0.0f;
@@ -1251,8 +1267,15 @@ namespace
             }
 
             float radius = 0.0f;
-            if (BotHazard::GetCreatureHazardRadius(creature, radius))
-                scan.Creatures.push_back({ creature, radius });
+            uint32 auraSpellId = 0;
+            uint32 auraTriggerSpellId = 0;
+            if (BotHazard::GetCreatureHazardRadius(creature, radius, &auraSpellId, &auraTriggerSpellId))
+            {
+                SharedCreatureHazard hazard{ creature, radius };
+                hazard.AuraSpellId = auraSpellId;
+                hazard.AuraTriggerSpellId = auraTriggerSpellId;
+                scan.Creatures.push_back(hazard);
+            }
 
             // A cast that ends in an area around the caster (a `bot_hazard_spell_area` cast row): a ground effect
             // centred on the caster for as long as the cast is in progress.
@@ -1388,6 +1411,8 @@ namespace
                 BotHazard::Hazard hazard{ creature.Source, creature.Radius, false, 0.0f, 0.0f, creature.SpellId };
                 hazard.TriggerSpellId = creature.TriggerSpellId;
                 hazard.ReachEntry = creature.ReachEntry;
+                hazard.AuraSpellId = creature.AuraSpellId;
+                hazard.AuraTriggerSpellId = creature.AuraTriggerSpellId;
                 hazard.HasPoint = creature.HasPoint;
                 hazard.PointX = creature.X;
                 hazard.PointY = creature.Y;

@@ -557,6 +557,14 @@ struct VenomousAbyssBossAI : public BossAI
         return partnerAI && partnerAI->IsDormant();
     }
 
+    // Neither creature of the shared health pool regenerates: the core heals a raid boss that cannot reach its victim by a
+    // third of its maximum health every 2 s (Creature.RegenHPCannotReachTargetInRaid), which refills one creature of the
+    // pool while the other keeps its health. The spawn health a wipe restores is unaffected.
+    void KeepPoolFromRegenerating()
+    {
+        me->SetRegenerateHealth(false);
+    }
+
     // Ula'tek and Gore Rattle share one health pool: the damage one takes is dealt to the other in proportion to its
     // maximum health. The receiving creature marks the forwarded damage so it does not bounce back; the mark belongs
     // to the creature, as the instance maps update on several threads.
@@ -3278,7 +3286,8 @@ struct boss_ulatek : public VenomousAbyssBossAI
         EVENT_WIPE_CHECK,
         EVENT_CAUSTIC_WAVES_HIT,
         EVENT_NECROTIC_VAPORS_STACK,
-        EVENT_CAUSTIC_WAVES_START
+        EVENT_CAUSTIC_WAVES_START,
+        EVENT_SYNC_HEALTH
     };
 
     static char const* StageName(uint8 stage)
@@ -3295,9 +3304,28 @@ struct boss_ulatek : public VenomousAbyssBossAI
     void Reset() override
     {
         _Reset();
+        KeepPoolFromRegenerating();
         _stage = STAGE_ONE;
         _callCount = 0;
         SetDormant(false);
+    }
+
+    // Health that reaches one creature of the pool outside DamageTaken (a heal) leaves the pair apart: the higher creature
+    // is brought down to the lower one's percentage, and the gap is logged.
+    void SyncSharedHealth()
+    {
+        Creature* gore = instance->GetCreature(DATA_CREATURE_GORE_RATTLE);
+        if (!gore || !gore->IsAlive() || !me->IsAlive())
+            return;
+        float const mine = me->GetHealthPct();
+        float const theirs = gore->GetHealthPct();
+        if (std::fabs(mine - theirs) < 1.0f)
+            return;
+        Creature* const higher = mine > theirs ? me : gore;
+        float const lower = std::min(mine, theirs);
+        TC_LOG_INFO("scripts.venomous_abyss", "The Venomous Abyss: [3492 t={:.1f}s] shared health out of sync: Ula'tek {:.1f}% health, Gore Rattle {:.1f}% health; {} set to {:.1f}%",
+            instance->GetData(DATA_ENCOUNTER_ELAPSED + DATA_ULATEK) / 1000.0f, mine, theirs, higher->GetName(), lower);
+        higher->SetHealth(std::max<uint64>(higher->CountPctFromMaxHealth(lower), 1));
     }
 
     // Diving in Stage Two: passive, rooted, and neither Ula'tek nor Gore Rattle can be targeted or takes damage.
@@ -3349,6 +3377,7 @@ struct boss_ulatek : public VenomousAbyssBossAI
         events.ScheduleEvent(EVENT_WEAKENED_DOOMSCALE, 200s);
         events.ScheduleEvent(EVENT_MOTHERS_WRATH, 239s);
         events.ScheduleEvent(EVENT_CALL_FINAL, 291500ms);
+        events.ScheduleEvent(EVENT_SYNC_HEALTH, 1s);
     }
 
     void EnterEvadeMode(EvadeReason why) override
@@ -3446,6 +3475,10 @@ struct boss_ulatek : public VenomousAbyssBossAI
                 case EVENT_WEAKENED_DOOMSCALE:
                     SummonRing(NPC_WEAKENED_DOOMSCALE, 2, 6.0f, 12.0f);
                     break;
+                case EVENT_SYNC_HEALTH:
+                    SyncSharedHealth();
+                    events.Repeat(1s);
+                    break;
                 case EVENT_WIPE_CHECK:
                     // Diving, Ula'tek has no victim to lose: a raid that is gone ends the encounter.
                     if (LivingPlayers(me).empty())
@@ -3495,6 +3528,7 @@ struct boss_gore_rattle : public VenomousAbyssBossAI
         _idleSeconds = 0;
         _slamCooldown = 0;
         _coilCasts = 0;
+        KeepPoolFromRegenerating();
         me->SetControlled(true, UNIT_STATE_ROOT);
     }
 

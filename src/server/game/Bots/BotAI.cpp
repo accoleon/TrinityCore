@@ -7219,7 +7219,7 @@ namespace
         if (!hold.Has)
         {
             BotEvent("Combat", "avoid", "hazard").Bot(bot).Str("what", "no_spot").Str("source", source).Str("spell", spell)
-                .Real("radius", hazard.Radius).UInt("candidates", candidates).UInt("safe", safe).UInt("relaxed_safe", relaxedSafe)
+                .UInt("aura_spell_id", hazard.AuraSpellId).UInt("aura_trigger_spell_id", hazard.AuraTriggerSpellId).Real("radius", hazard.Radius).UInt("candidates", candidates).UInt("safe", safe).UInt("relaxed_safe", relaxedSafe)
             .UInt("rejected_move", rejects.Move).UInt("rejected_path", rejects.Path).UInt("rejected_long", rejects.Long)
             .UInt("rejected_los", rejects.Los).UInt("rejected_late", rejects.Late).Emit();
             return;
@@ -8193,7 +8193,8 @@ bool BotAI::UpdateCombatHazardAvoidance()
                         _hazardLeastBadX = x;
                         _hazardLeastBadY = y;
                         BotEvent("Combat", "avoid", "hazard").Bot(me).Str("what", "least_bad").Str("source", BotHazard::GetSourceName(*candidate))
-                            .UInt("spell_id", candidate->SpellId).UInt("reach_entry", candidate->ReachEntry).Real("radius", candidate->Radius)
+                            .UInt("spell_id", candidate->SpellId).UInt("reach_entry", candidate->ReachEntry)
+                            .UInt("aura_spell_id", candidate->AuraSpellId).UInt("aura_trigger_spell_id", candidate->AuraTriggerSpellId).Real("radius", candidate->Radius)
                             .Real("score_now", currentScore).Real("score_spot", scores[i]).UInt("shapes", uint32(spread.Shapes.size()))
                             .UInt("candidates", leastCandidates).UInt("better", uint32(least.size())).Real("spot_x", x).Real("spot_y", y)
                             .Real("travel_yd", spot.Travel).Real("victim_yd", chosenVictimYd).Emit();
@@ -8265,6 +8266,7 @@ bool BotAI::UpdateCombatHazardAvoidance()
         else
             BotEvent("Combat", "avoid", "hazard").Bot(me).Str("what", "ground").Str("source", source).Str("spell", spell)
                 .UInt("spell_id", threat->SpellId).UInt("trigger_spell_id", threat->TriggerSpellId).UInt("reach_entry", threat->ReachEntry)
+                .UInt("aura_spell_id", threat->AuraSpellId).UInt("aura_trigger_spell_id", threat->AuraTriggerSpellId)
                 .Real("radius", threat->Radius).Bool("point", threat->HasPoint).Real("hazard_x", threatX).Real("hazard_y", threatY)
                 .Real("hazard_yd", BotHazard::GetHazardDistance(me, *threat))
                 .Str("chosen", BotHazard::GetEscapeKindName(chosenKind)).UInt("candidates", chosenCandidates).UInt("safe", chosenSafe)

@@ -1,13 +1,4 @@
--- The Venomous Abyss guide (zygor 'Dungeon Guides\\Midnight Raids\\Venomous Abyss'): the walks of The Tomb of Ula'tek's
--- orders. The Coiled Altar (bot_guide_step 260949 Zul'jan, 260950 Hex Lord Malacrass) lies past the altar's west bridge
--- and Ula'tek (260970) past its east bridge, both bot_nav_link walk links; each walk follows the link's two mouths, then
--- the boss's floor (dev-tools/nav-links --routes: every pair FOLLOWABLE, at most 46 polygons).
--- No loc_uimap: each waypoint is judged in 2D on the floor nearest the bot.
-DELETE FROM `bot_guide_step_path` WHERE `step_id` IN (260949, 260950, 260970);
-INSERT INTO `bot_guide_step_path` (`step_id`, `idx`, `map_id`, `x`, `y`, `loc_uimap`) VALUES
-(260949, 0, 3004, 1071.0, 0.0, NULL),
-(260949, 1, 3004, 1112.0, 0.0, NULL),
-(260950, 0, 3004, 1071.0, 0.0, NULL),
-(260950, 1, 3004, 1112.0, 0.0, NULL),
-(260970, 0, 3004, 1203.0, 0.0, NULL),
-(260970, 1, 3004, 1245.0, 0.0, NULL);
+-- No-op. The Venomous Abyss Tomb of Ula'tek walks (2 points each for the kill steps of npc 257911 Zul'jan, 259854 Hex Lord
+-- Malacrass and 268956 Ula'tek) live in the root repo's tools/guide-compiler/step-path-overrides.tsv, keyed by guide and
+-- kill id: a guide import deletes the compiled step paths (step_id < 1000000000) and compiled step ids shift between
+-- compiles, so the import writes these points, not this file.

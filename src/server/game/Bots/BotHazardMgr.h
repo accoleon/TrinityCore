@@ -99,6 +99,8 @@ namespace BotHazard
                                         // (`CollectShared`); `Collect` never reports one
         uint32 TriggerSpellId = 0;      // a `bot_hazard_spell_area` cast row: the cast in progress (SpellId is its area spell)
         uint32 ReachEntry = 0;          // a `bot_hazard_creature_reach` row: the creature's entry (Radius is its reach)
+        uint32 AuraSpellId = 0;         // a creature's periodic-trigger aura: the aura (for the log line)
+        uint32 AuraTriggerSpellId = 0;  // ... and the harmful spell it fires
         // A `cast_spots` row: the area lands at a fixed point (PointX, PointY), not around Source (still the caster,
         // for its name and hostility). Spot tells the points of one caster apart (unique per snapshot spot).
         bool HasPoint = false;
@@ -126,8 +128,9 @@ namespace BotHazard
 
     /// A creature is an environmental hazard when it carries a periodic-trigger
     /// aura that fires a harmful spell (burning ground, poison cloud, ...).
-    /// Returns the effect radius through \a radius.
-    bool GetCreatureHazardRadius(Creature* creature, float& radius);
+    /// Returns the effect radius through \a radius, and the aura and its triggered spell through the optional
+    /// \a auraSpellId and \a triggerSpellId. An aura cast by an enemy of the creature is never its hazard.
+    bool GetCreatureHazardRadius(Creature* creature, float& radius, uint32* auraSpellId = nullptr, uint32* triggerSpellId = nullptr);
 
     /// Why a live area trigger is, or is not, a ground hazard for one bot.
     enum class AreaTriggerVerdict
