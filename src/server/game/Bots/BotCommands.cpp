@@ -60,6 +60,7 @@ EndScriptData */
 #include "DatabaseEnv.h"
 #include "BotGroupStuckMgr.h"
 #include "BotWth.h"
+#include "BotStageMgr.h"
 #include "CellImpl.h"
 #include "CharacterCache.h"
 #include "Chat.h"
@@ -631,6 +632,10 @@ public:
             // online bot's quest log through the Player quest API (`.quest`'s sequence), never a DB row.
             { "quest", HandleBotsQuestCommand, rbac::RBAC_PERM_COMMAND_BOTS_SCALING, Console::Yes },
             { "create", HandleBotsCreateCommand, rbac::RBAC_PERM_COMMAND_BOTS_CREATE, Console::Yes },
+            // `.bots stage <file>|status` - run a file of `.bots` lines from `Bot.Stage.Dir` on the world update.
+            { "stage", HandleBotsStageCommand, rbac::RBAC_PERM_COMMAND_BOTS_STAGE, Console::Yes },
+            // `.bots level <bot> <level>` - `.character level` on a named online bot.
+            { "level", HandleBotsLevelCommand, rbac::RBAC_PERM_COMMAND_BOTS_SCALING, Console::Yes },
             { "login",  HandleBotsLoginCommand,  rbac::RBAC_PERM_COMMAND_BOTS_LOGIN,  Console::Yes },
             { "logout", HandleBotsLogoutCommand, rbac::RBAC_PERM_COMMAND_BOTS_LOGOUT, Console::Yes },
             { "delete", HandleBotsDeleteCommand, rbac::RBAC_PERM_COMMAND_BOTS_DELETE, Console::Yes },
@@ -800,6 +805,43 @@ public:
         }
 
         handler->SendSysMessage(Trinity::StringFormat("Bot '{}' is logging in (roster: enabled).", botName));
+        return true;
+    }
+
+    // .bots stage <file> | status
+    static bool HandleBotsStageCommand(ChatHandler* handler, std::string_view arg)
+    {
+        if (arg == "status")
+        {
+            for (std::string const& line : sBotStageMgr->Status())
+                handler->SendSysMessage(line);
+            return true;
+        }
+
+        std::string error, started;
+        if (!sBotStageMgr->Start(std::string(arg), error, started))
+        {
+            handler->SendSysMessage(error);
+            handler->SetSentErrorMessage(true);
+            return false;
+        }
+        handler->SendSysMessage(started);
+        return true;
+    }
+
+    // .bots level <bot> <level>: `Player::GiveLevel` and the follow-ups `.character level` runs on an online target.
+    static bool HandleBotsLevelCommand(ChatHandler* handler, std::string_view botName, int16 level)
+    {
+        Player* bot = FindStagedBot(handler, botName);
+        if (!bot)
+            return false;
+
+        uint8 const oldLevel = bot->GetLevel();
+        uint8 const newLevel = uint8(std::clamp<int16>(level, 1, int16(STRONG_MAX_LEVEL)));
+        bot->GiveLevel(newLevel);
+        bot->InitTalentForLevel();
+        bot->SetXP(0);
+        handler->SendSysMessage(Trinity::StringFormat("Bot '{}' level {} -> {}.", bot->GetName(), uint32(oldLevel), uint32(bot->GetLevel())));
         return true;
     }
 
@@ -1716,7 +1758,7 @@ public:
         return true;
     }
 
-    static bool HandleBotsQuestCommand(ChatHandler* handler, std::string_view botName, std::string_view verb, uint32 questId)
+    static bool HandleBotsQuestCommand(ChatHandler* handler, std::string_view botName, std::string_view verb, uint32 questId, Optional<uint32> count)
     {
         if (verb == "add")
             return HandleBotsQuestAddCommand(handler, botName, questId);
@@ -1727,7 +1769,8 @@ public:
         if (verb == "remove")
             return HandleBotsQuestRemoveCommand(handler, botName, questId);
         // `.quest objective complete <id>` on the bot, for an ITEM or counted objective (the id is the
-        // quest_objectives ID; the number after the verb is that id, not a quest id).
+        // quest_objectives ID; the number after the verb is that id, not a quest id). With a count the
+        // objective is set to that progress (capped at its amount), else it is filled.
         if (verb == "objective")
         {
             Player* bot = FindStagedBot(handler, botName);
@@ -1740,17 +1783,27 @@ public:
                 handler->SetSentErrorMessage(true);
                 return false;
             }
+            uint32 const wanted = count ? std::min<uint32>(*count, uint32(std::max<int32>(obj->Amount, 0))) : uint32(std::max<int32>(obj->Amount, 0));
             if (obj->Type == QUEST_OBJECTIVE_ITEM)
             {
                 uint32 const have = bot->GetItemCount(obj->ObjectID, true);
                 ItemPosCountVec dest;
-                if (have < uint32(obj->Amount)
-                    && bot->CanStoreNewItem(NULL_BAG, NULL_SLOT, dest, obj->ObjectID, obj->Amount - have) == EQUIP_ERR_OK)
+                if (have < wanted
+                    && bot->CanStoreNewItem(NULL_BAG, NULL_SLOT, dest, obj->ObjectID, wanted - have) == EQUIP_ERR_OK)
                     if (Item* item = bot->StoreNewItem(dest, obj->ObjectID, true))
-                        bot->SendNewItem(item, obj->Amount - have, true, false);
+                        bot->SendNewItem(item, wanted - have, true, false);
             }
-            else
+            else if (!count)
                 bot->UpdateQuestObjectiveProgress(static_cast<QuestObjectiveType>(obj->Type), obj->ObjectID, obj->Amount);
+            else
+            {
+                // Partial progress: the credit path for the missing part, a direct set to lower it.
+                int32 const have = bot->GetQuestObjectiveData(*obj);
+                if (int32(wanted) > have)
+                    bot->UpdateQuestObjectiveProgress(static_cast<QuestObjectiveType>(obj->Type), obj->ObjectID, int64(int32(wanted) - have));
+                else if (int32(wanted) < have)
+                    bot->SetQuestObjectiveData(*obj, int32(wanted));
+            }
             handler->SendSysMessage(Trinity::StringFormat("Bot '{}' objective {} (quest {}): data {}/{}", bot->GetName(), questId,
                 obj->QuestID, bot->GetQuestObjectiveData(*obj), obj->Amount));
             return true;
@@ -1765,7 +1818,7 @@ public:
                 text.empty() ? "no open MONSTER objective" : text));
             return true;
         }
-        handler->SendSysMessage("Usage: .bots quest <bot> add|complete|reward|remove|credit <questId>");
+        handler->SendSysMessage("Usage: .bots quest <bot> add|complete|reward|remove|credit <questId> | objective <questObjectiveId> [count]");
         handler->SetSentErrorMessage(true);
         return false;
     }

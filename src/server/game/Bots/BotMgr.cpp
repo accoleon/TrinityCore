@@ -40,6 +40,7 @@
 #include "BotRotationMgr.h"
 #include "BotTargetMgr.h"
 #include "BotSpecMgr.h"
+#include "BotStageMgr.h"
 #include "BotTalentMgr.h"
 #include "BotRouter.h"
 #include "BotTravelMgr.h"
@@ -293,6 +294,9 @@ void BotMgr::Initialize()
     // without one is put into, so it levels with the world scaled to it.
     ResolveChromieTimePolicy();
 
+    // The stage-file runner's keys; its `Bot.Stage.File` starts on the first `Update`, once the world is up.
+    sBotStageMgr->Load();
+
     if (!sConfigMgr->GetBoolDefault("Bot.Enabled", false))
     {
         BotEvent("Debug", "startup", "framework").By("framework").Bool("enabled", false).Emit();
@@ -311,6 +315,8 @@ void BotMgr::Update(uint32 diff)
     BotPerf::Scope const perfScope(BotPerf::Id::BotMgrUpdate);
 
     sBotPoolMgr->Update(diff);
+    // The stage-file run's lines of this tick (`.bots stage`, `Bot.Stage.File`).
+    sBotStageMgr->Update(diff);
     // The learned enemy spell damage's periodic write-back.
     sBotHealPredict->Update(diff);
     // The timeline fights that went quiet get their summary.
