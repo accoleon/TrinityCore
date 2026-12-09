@@ -141,6 +141,7 @@ private:
         std::string WaitingOn;
         bool Talenting = false;         // a Talents action waits for `UpdateBot`
         bool Created = false;           // the lane's create made a new character (else reused)
+        bool Aborted = false;           // the create failed: the lane's other lines are skipped
     };
 
     /// The lanes between two barriers, then the barrier (if any) that closes them.
