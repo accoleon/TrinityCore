@@ -1,0 +1,49 @@
+# 25 level-90 bots for an organic Raid Finder wing run of The Venomous Abyss: 2 tanks, 5 healers, 18 damage.
+# Raid Finder p50 loadouts from the stage library. Only the two Protection warriors can take a tank seat and only
+# the five priests a healer seat (the damage bots are mage, hunter, rogue and warlock), so the finder's guid-order
+# seating matches the staged specs. Goal raiding: the Bot.Raid.DungeonId queue forms the raid.
+defaults
+  level 90
+  goal raiding
+
+include library/the-venomous-abyss/lfr/hunter-beastmastery.p50.stage
+include library/the-venomous-abyss/lfr/hunter-marksmanship.p50.stage
+include library/the-venomous-abyss/lfr/hunter-survival.p50.stage
+include library/the-venomous-abyss/lfr/mage-arcane.p50.stage
+include library/the-venomous-abyss/lfr/mage-fire.p50.stage
+include library/the-venomous-abyss/lfr/mage-frost.p50.stage
+include library/the-venomous-abyss/lfr/priest-discipline.p50.stage
+include library/the-venomous-abyss/lfr/priest-holy.p50.stage
+include library/the-venomous-abyss/lfr/rogue-assassination.p50.stage
+include library/the-venomous-abyss/lfr/rogue-outlaw.p50.stage
+include library/the-venomous-abyss/lfr/rogue-subtlety.p50.stage
+include library/the-venomous-abyss/lfr/warlock-affliction.p50.stage
+include library/the-venomous-abyss/lfr/warlock-demonology.p50.stage
+include library/the-venomous-abyss/lfr/warlock-destruction.p50.stage
+include library/the-venomous-abyss/lfr/warrior-protection.p50.stage
+
+bot Lfsta human male warrior protection from warrior_protection_p50
+bot Lfstb human male warrior protection from warrior_protection_p50
+bot Lfsha human male priest holy from priest_holy_p50
+bot Lfshb human male priest holy from priest_holy_p50
+bot Lfshc human male priest holy from priest_holy_p50
+bot Lfshd human male priest discipline from priest_discipline_p50
+bot Lfshe human male priest discipline from priest_discipline_p50
+bot Lfsda human male mage fire from mage_fire_p50
+bot Lfsdb human male mage frost from mage_frost_p50
+bot Lfsdc human male mage arcane from mage_arcane_p50
+bot Lfsdd dwarf male hunter marksmanship from hunter_marksmanship_p50
+bot Lfsde dwarf male hunter beastmastery from hunter_beastmastery_p50
+bot Lfsdf dwarf male hunter survival from hunter_survival_p50
+bot Lfsdg human male rogue assassination from rogue_assassination_p50
+bot Lfsdh human male rogue outlaw from rogue_outlaw_p50
+bot Lfsdi human male rogue subtlety from rogue_subtlety_p50
+bot Lfsdj human male warlock destruction from warlock_destruction_p50
+bot Lfsdk human male warlock affliction from warlock_affliction_p50
+bot Lfsdl human male warlock demonology from warlock_demonology_p50
+bot Lfsdm human male mage fire from mage_fire_p50
+bot Lfsdn dwarf male hunter beastmastery from hunter_beastmastery_p50
+bot Lfsdo human male rogue outlaw from rogue_outlaw_p50
+bot Lfsdp human male warlock destruction from warlock_destruction_p50
+bot Lfsdq human male mage frost from mage_frost_p50
+bot Lfsdr dwarf male hunter marksmanship from hunter_marksmanship_p50
