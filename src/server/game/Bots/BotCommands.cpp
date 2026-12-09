@@ -672,6 +672,9 @@ public:
             // mixes coordinate and named forms, which one argument list cannot
             // express (see the handler).
             { "teleport", HandleBotsTeleportCommand, rbac::RBAC_PERM_COMMAND_BOTS_TELEPORT, Console::Yes },
+            // `.bots difficulty <bot> <DifficultyID>` - the raid difficulty the bot and its group enter a raid at, as the
+            // client's raid difficulty menu sets it (staging for a teleport into a raid instance).
+            { "difficulty", HandleBotsDifficultyCommand, rbac::RBAC_PERM_COMMAND_BOTS_TELEPORT, Console::Yes },
             { "summon", HandleBotsSummonCommand, rbac::RBAC_PERM_COMMAND_BOTS_SUMMON, Console::Yes },
             { "position", HandleBotsPositionCommand, rbac::RBAC_PERM_COMMAND_BOTS_POSITION, Console::Yes },
             // The surfaces at a point, top-down, with what the core reads on each (read-only).
@@ -3882,6 +3885,30 @@ public:
 
     /// `.bots mark <botname> <icon> <creature spawn guid|clear>`: set or clear a raid target icon
     /// on the named bot's group, as the command issuer (Empty from the console). Icon = 0-7 or its name.
+    static bool HandleBotsDifficultyCommand(ChatHandler* handler, std::string_view botName, uint32 difficultyId)
+    {
+        Player* bot = FindStagedBot(handler, botName);
+        if (!bot)
+            return false;
+
+        DifficultyEntry const* difficulty = sDifficultyStore.LookupEntry(difficultyId);
+        if (!difficulty || difficulty->InstanceType != MAP_RAID)
+        {
+            handler->SendSysMessage(Trinity::StringFormat("{} is not a raid difficulty.", difficultyId));
+            handler->SetSentErrorMessage(true);
+            return false;
+        }
+
+        bot->SetRaidDifficultyID(Difficulty(difficultyId));
+        Group* group = bot->GetGroup();
+        if (group)
+            group->SetRaidDifficultyID(Difficulty(difficultyId));
+
+        handler->SendSysMessage(Trinity::StringFormat("Bot '{}' raid difficulty {} ({}){}.", bot->GetName(), difficultyId,
+            difficulty->Name[DEFAULT_LOCALE], group ? ", its group's too" : ""));
+        return true;
+    }
+
     static bool HandleBotsMarkCommand(ChatHandler* handler, std::string_view botName, std::string_view iconArg, std::string_view targetArg)
     {
         static char const* const iconNames[TARGET_ICONS_COUNT] = { "Star", "Circle", "Diamond", "Triangle", "Moon", "Square", "Cross", "Skull" };

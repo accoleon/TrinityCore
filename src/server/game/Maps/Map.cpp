@@ -3086,12 +3086,17 @@ bool InstanceMap::AddPlayerToMap(Player* player, bool initPlayer /*= true*/)
     if (BotEncounterBook* book = GetEncounterBook())
         BotEncounterReport::OnPlayerEnter(book, player);
 
+    if (IsGroupSizeHealthScaled())
+        _groupSizeHealthPending = true;
+
     return true;
 }
 
 void InstanceMap::Update(uint32 t_diff)
 {
     Map::Update(t_diff);
+
+    UpdateGroupSizeHealth(t_diff);
 
     if (i_data)
     {
@@ -3136,6 +3141,75 @@ void InstanceMap::RemovePlayerFromMap(Player* player, bool remove)
         BotEncounterReport::OnPlayerLeave(book, player);
 
     Map::RemovePlayerFromMap(player, remove);
+
+    if (IsGroupSizeHealthScaled())
+        _groupSizeHealthPending = true;
+}
+
+bool InstanceMap::IsGroupSizeHealthScaled() const
+{
+    if (!i_data || !i_data->UsesGroupSizeHealthScaling())
+        return false;
+
+    DifficultyEntry const* difficulty = sDifficultyStore.LookupEntry(GetDifficultyID());
+    return difficulty && difficulty->InstanceType == MAP_RAID && difficulty->MinPlayers < difficulty->MaxPlayers
+        && !(difficulty->Flags & DIFFICULTY_FLAG_LFG_ONLY);
+}
+
+uint32 InstanceMap::GetGroupSizeHealthPlayers() const
+{
+    if (!IsGroupSizeHealthScaled())
+        return 0;
+
+    DifficultyEntry const* difficulty = sDifficultyStore.AssertEntry(GetDifficultyID());
+    return std::clamp<uint32>(_groupSizeHealthPlayers, difficulty->MinPlayers, difficulty->MaxPlayers);
+}
+
+double InstanceMap::GetGroupSizeHealthFactor(uint32 players) const
+{
+    if (!players)
+        return 1.0;
+
+    DifficultyEntry const* difficulty = sDifficultyStore.AssertEntry(GetDifficultyID());
+    return 1.0 + 0.105 * (double(players) - double(difficulty->MinPlayers));
+}
+
+void InstanceMap::UpdateGroupSizeHealth(uint32 diff)
+{
+    if (!_groupSizeHealthPending)
+        return;
+
+    if (_groupSizeHealthTimer > diff)
+    {
+        _groupSizeHealthTimer -= diff;
+        return;
+    }
+    _groupSizeHealthTimer = 1000;
+
+    _groupSizeHealthPlayers = GetPlayersCountExceptGMs();
+    uint32 const players = GetGroupSizeHealthPlayers();
+
+    bool pending = false;
+    uint32 rescaled = 0;
+    for (auto const& [guid, creature] : GetObjectsStore().Data.FindContainer<Creature>())
+    {
+        if (!creature->IsAlive() || creature->GetGroupSizeHealthPlayers() == creature->GetGroupSizeHealthPlayersOnMap())
+            continue;
+
+        if (creature->IsInCombat())
+        {
+            pending = true;
+            continue;
+        }
+
+        creature->UpdateGroupSizeHealth();
+        ++rescaled;
+    }
+
+    _groupSizeHealthPending = pending;
+    if (rescaled)
+        TC_LOG_DEBUG("entities.unit.health", "Instance {} of map {} difficulty {}: {} players, group-size health of {} creatures rescaled (factor {:.4f}){}",
+            GetInstanceId(), GetId(), uint32(GetDifficultyID()), players, rescaled, GetGroupSizeHealthFactor(players), pending ? ", creatures in combat wait" : "");
 }
 
 void InstanceMap::CreateInstanceData()

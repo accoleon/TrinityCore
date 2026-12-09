@@ -103,6 +103,8 @@ public:
             SetBossNumber(EncounterCount);
             LoadObjectData(creatureData, {});
             LoadDungeonEncounterData(encounters);
+            // Normal and Heroic are flex: the creature health rows hold the 10-player value, scaled by the players inside.
+            SetGroupSizeHealthScaling(true);
 
             // A raid finder instance holds one wing: the LFGDungeons row the finder created it for (the teleport's
             // LfgDungeonsId, InstanceMap::GetLfgDungeonsId) names it. Normal, Heroic and Mythic are the whole route.

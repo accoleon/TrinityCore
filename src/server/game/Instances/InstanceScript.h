@@ -255,6 +255,10 @@ class TC_GAME_API InstanceScript : public ZoneScript
         // This is to prevent players from entering during boss encounters.
         virtual bool IsEncounterInProgress() const;
 
+        // On a flex difficulty (Difficulty MinPlayers below MaxPlayers, not raid finder) the instance's creatures take
+        // the group-size health factor of InstanceMap::GetGroupSizeHealthFactor.
+        bool UsesGroupSizeHealthScaling() const { return _groupSizeHealthScaling; }
+
         // Called when a creature/gameobject is added to map or removed from map.
         // Insert/Remove objectguid to dynamic guid store
         virtual void OnCreatureCreate(Creature* creature) override;
@@ -374,6 +378,7 @@ class TC_GAME_API InstanceScript : public ZoneScript
     protected:
         void SetHeaders(std::string_view dataHeaders);
         void SetBossNumber(uint32 number);
+        void SetGroupSizeHealthScaling(bool scaled) { _groupSizeHealthScaling = scaled; }
         void LoadBossBoundaries(BossBoundaryData const& data);
         void LoadDoorData(std::span<DoorData const> data);
         void LoadObjectData(std::span<ObjectData const> creatureData, std::span<ObjectData const> gameObjectData);
@@ -418,6 +423,7 @@ class TC_GAME_API InstanceScript : public ZoneScript
         ObjectGuidMap _objectGuids;
         std::vector<InstanceSpawnGroupInfo> const* const _instanceSpawnGroups;
         std::unordered_set<uint32> _activatedAreaTriggers;
+        bool _groupSizeHealthScaling = false;
         uint32 _entranceId;
         uint32 _temporaryEntranceId;
         uint32 _combatResurrectionTimer;

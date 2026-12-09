@@ -1628,6 +1628,7 @@ void Creature::UpdateLevelDependantStats()
 
     uint32 basehp = GetMaxHealthByLevel(level);
     uint32 health = uint32(basehp * healthmod);
+    _groupSizeHealthPlayers = GetGroupSizeHealthPlayersOnMap();
 
     // a creature of a keystone run keeps Challenger's Might on its new base health and its current health fraction
     bool keystoneScaled = IsInWorld() && IsAlive() && GetMaxHealth() && HasAura(SPELL_CHALLENGERS_MIGHT);
@@ -1676,6 +1677,10 @@ void Creature::UpdateLevelDependantStats()
 
     float armor = GetBaseArmorForLevel(level);
     SetStatFlatModifier(UNIT_MOD_ARMOR, BASE_VALUE, armor);
+
+    if (FindMap() && GetMap()->IsDungeon())
+        TC_LOG_DEBUG("entities.unit.health", "Creature {} entry {} map {} instance {} difficulty {} level {} content tuning {}: group-size health players {}, max health {}",
+            GetName(), GetEntry(), GetMapId(), GetInstanceId(), uint32(GetMap()->GetDifficultyID()), level, int32(m_unitData->ContentTuningID), _groupSizeHealthPlayers, health);
 }
 
 void Creature::SelectWildBattlePetLevel()
@@ -3233,7 +3238,36 @@ uint64 Creature::GetMaxHealthByLevel(uint8 level) const
     CreatureTemplate const* cInfo = GetCreatureTemplate();
     CreatureDifficulty const* creatureDifficulty = GetCreatureDifficulty();
     double baseHealth = sDB2Manager.EvaluateExpectedStat(ExpectedStatType::CreatureHealth, level, creatureDifficulty->GetHealthScalingExpansion(), m_unitData->ContentTuningID, Classes(cInfo->unit_class), sDB2Manager.GetActiveMythicPlusMilestoneSeason());
-    return std::ceil(baseHealth * creatureDifficulty->HealthModifier);
+    double health = std::ceil(baseHealth * creatureDifficulty->HealthModifier);
+    if (uint32 players = GetGroupSizeHealthPlayersOnMap())
+        health = std::ceil(health * GetMap()->ToInstanceMap()->GetGroupSizeHealthFactor(players));
+    return uint64(health);
+}
+
+uint32 Creature::GetGroupSizeHealthPlayersOnMap() const
+{
+    if (IsPet() || IsCritter() || GetCharmerOrOwnerGUID().IsPlayer() || !FindMap())
+        return 0;
+
+    InstanceMap const* instance = GetMap()->ToInstanceMap();
+    return instance ? instance->GetGroupSizeHealthPlayers() : 0;
+}
+
+void Creature::UpdateGroupSizeHealth()
+{
+    CreatureClassifications classification = IsPet() ? CreatureClassifications::Normal : GetCreatureTemplate()->Classification;
+    float healthPct = GetHealthPct();
+    uint64 maxHealthBefore = GetMaxHealth();
+
+    uint32 health = uint32(GetMaxHealthByLevel(GetLevel()) * GetHealthMod(classification));
+    _groupSizeHealthPlayers = GetGroupSizeHealthPlayersOnMap();
+    SetCreateHealth(health);
+    SetStatFlatModifier(UNIT_MOD_HEALTH, BASE_VALUE, float(health));
+    UpdateMaxHealth();
+    SetHealth(std::max<uint64>(1, CountPctFromMaxHealth(healthPct)));
+
+    TC_LOG_DEBUG("entities.unit.health", "Creature {} entry {} map {} instance {} difficulty {}: group-size health for {} players, max health {} -> {}",
+        GetName(), GetEntry(), GetMapId(), GetInstanceId(), uint32(GetMap()->GetDifficultyID()), _groupSizeHealthPlayers, maxHealthBefore, GetMaxHealth());
 }
 
 float Creature::GetHealthMultiplierForTarget(WorldObject const* target) const
