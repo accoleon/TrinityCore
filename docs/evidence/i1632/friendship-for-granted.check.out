@@ -1,0 +1,6 @@
+PASS  1  log  1 >= 1  R\.A\.D\.D\.E\.R\.E\.R: Raddertest credited with 189911 \(co
+PASS  2  log  1 >= 1  R\.A\.D\.D\.E\.R\.E\.R: 189791 says broadcast text 218467
+PASS  3  log  1 >= 1  R\.A\.D\.D\.E\.R\.E\.R: 189792 says broadcast text 218678
+PASS  4  log  1 >= 1  R\.A\.D\.D\.E\.R\.E\.R: Raddertest credited with 189792 \(ba
+PASS  5  db  1 == 1  SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN c
+check: 5 passed, 0 failed

@@ -1181,6 +1181,8 @@ enum FriendshipForGranted
     NPC_LATHOS_SUNBAND                  = 189792,
     NPC_MAIN_DRAGON_CONSOLE             = 189911,
 
+    SPELL_DESTROY_RADDERER              = 373367,
+
     TEXT_RANNAN_EXPLODED                = 218467,
     TEXT_LATHOS_NOT_ENOUGH_TIME         = 218469,
     TEXT_RANNAN_OUT_OF_YOUR_MIND        = 218474,
@@ -1191,10 +1193,32 @@ enum FriendshipForGranted
 };
 
 // 373061 - R.A.D.D.E.R.E.R (item 192475)
-// The aura lands on the Main Dragon Console and its tick sends event 80688, which nothing on this server handles. The
-// tick credits the user with the console; then Rannan and Lathos speak the conversation lines that follow the device
-// exploding, Lathos dispels the barrier himself and the user is credited with him.
-class spell_azure_span_radderer : public AuraScript
+// The channel's FORCE_CAST of Destroy RADDERER removes the item as the channel starts, and a channel whose cast item is
+// gone is cancelled before its aura on the Main Dragon Console ticks. The destroy waits for the tick instead.
+class spell_azure_span_radderer : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_DESTROY_RADDERER });
+    }
+
+    void PreventDestroy(SpellEffIndex effIndex)
+    {
+        if (GetEffectInfo(effIndex).TriggerSpell == SPELL_DESTROY_RADDERER)
+            PreventHitDefaultEffect(effIndex);
+    }
+
+    void Register() override
+    {
+        OnEffectLaunchTarget += SpellEffectFn(spell_azure_span_radderer::PreventDestroy, EFFECT_1, SPELL_EFFECT_FORCE_CAST);
+    }
+};
+
+// 373061 - R.A.D.D.E.R.E.R (item 192475)
+// The aura's tick on the Main Dragon Console sends event 80688, which nothing on this server handles. The tick credits
+// the user with the console and destroys the item; then Rannan and Lathos speak the conversation lines that follow the
+// device exploding, Lathos dispels the barrier himself and the user is credited with him.
+class spell_azure_span_radderer_aura : public AuraScript
 {
     struct Line
     {
@@ -1217,6 +1241,11 @@ class spell_azure_span_radderer : public AuraScript
     static constexpr Milliseconds BarrierDispelled = 30s;
     static constexpr float SpeakerSearchRange = 40.0f;
 
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_DESTROY_RADDERER });
+    }
+
     void HandlePeriodic(AuraEffect const* /*aurEff*/)
     {
         Player* player = Object::ToPlayer(GetCaster());
@@ -1225,6 +1254,8 @@ class spell_azure_span_radderer : public AuraScript
             return;
 
         player->KilledMonsterCredit(NPC_MAIN_DRAGON_CONSOLE, console->GetGUID());
+        player->CastSpell(player, SPELL_DESTROY_RADDERER, CastSpellExtraArgs(TRIGGERED_FULL_MASK));
+        TC_LOG_INFO("scripts.azure_span", "R.A.D.D.E.R.E.R: {} credited with {} (console reached)", player->GetName(), uint32(NPC_MAIN_DRAGON_CONSOLE));
 
         Creature* rannan = console->FindNearestCreature(NPC_RANNAN_KORREN, SpeakerSearchRange);
         Creature* lathos = console->FindNearestCreature(NPC_LATHOS_SUNBAND, SpeakerSearchRange);
@@ -1238,20 +1269,26 @@ class spell_azure_span_radderer : public AuraScript
             {
                 ObjectGuid const speakerGuid = line.Speaker == NPC_RANNAN_KORREN ? rannanGuid : lathosGuid;
                 if (Creature* speaker = ObjectAccessor::GetCreature(*console, speakerGuid))
+                {
                     speaker->Say(line.TextId, ObjectAccessor::GetPlayer(*console, playerGuid));
+                    TC_LOG_INFO("scripts.azure_span", "R.A.D.D.E.R.E.R: {} says broadcast text {} for {}", speaker->GetEntry(), line.TextId, playerGuid.ToString());
+                }
             }, line.Delay);
         }
 
         console->m_Events.AddEventAtOffset([console, playerGuid, lathosGuid]()
         {
             if (Player* user = ObjectAccessor::GetPlayer(*console, playerGuid))
+            {
                 user->KilledMonsterCredit(NPC_LATHOS_SUNBAND, lathosGuid);
+                TC_LOG_INFO("scripts.azure_span", "R.A.D.D.E.R.E.R: {} credited with {} (barrier dispelled)", user->GetName(), uint32(NPC_LATHOS_SUNBAND));
+            }
         }, BarrierDispelled);
     }
 
     void Register() override
     {
-        OnEffectPeriodic += AuraEffectPeriodicFn(spell_azure_span_radderer::HandlePeriodic, EFFECT_0, SPELL_AURA_PERIODIC_TRIGGER_SPELL);
+        OnEffectPeriodic += AuraEffectPeriodicFn(spell_azure_span_radderer_aura::HandlePeriodic, EFFECT_0, SPELL_AURA_PERIODIC_TRIGGER_SPELL);
     }
 };
 
@@ -1278,5 +1315,5 @@ void AddSC_zone_the_azure_span()
     RegisterCreatureAI(npc_azure_span_riding_slime);
     RegisterSpellScript(spell_azure_span_absorb_elements);
     RegisterSpellScript(spell_azure_span_elemental_absorb);
-    RegisterSpellScript(spell_azure_span_radderer);
+    RegisterSpellAndAuraScriptPair(spell_azure_span_radderer, spell_azure_span_radderer_aura);
 }

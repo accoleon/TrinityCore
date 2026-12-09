@@ -1,0 +1,5 @@
+log Server.log "R\.A\.D\.D\.E\.R\.E\.R: Raddertest credited with 189911 \(console reached\)" >= 1
+log Server.log "R\.A\.D\.D\.E\.R\.E\.R: 189791 says broadcast text 218467" >= 1
+log Server.log "R\.A\.D\.D\.E\.R\.E\.R: 189792 says broadcast text 218678" >= 1
+log Server.log "R\.A\.D\.D\.E\.R\.E\.R: Raddertest credited with 189792 \(barrier dispelled\)" >= 1
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid=r.guid WHERE c.name='Raddertest' AND r.quest=66428" == 1
