@@ -5936,7 +5936,10 @@ bool BotAI::UpdateStandSpot(Unit* target, CombatPosture posture)
     {
         spellRange = PostureReach(me, CombatPosture::Ranged);
         needs.push_back({ target, spellRange, "victim" });
-        if (healer)
+        // A walking add of the encounter rises across the hall from the raid: a stand that also keeps the healer in
+        // reach has no point in the add's casting reach, and its dealer would cast at it only once it is at the
+        // boss's home. Its barrier is broken in seconds and the dealer goes back to the boss.
+        if (healer && !BotEncounter::IsWalkingSpreadAdd(target))
             needs.push_back({ healer, healRange, "healer" });
     }
 
