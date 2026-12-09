@@ -1,0 +1,32 @@
+# Raid of 12 for the paladin group-heal mechanic: Protection and Retribution paladins from two loadout tiers (so the talent
+# loadouts differ), a Holy paladin and other specs. The pack is 7 level-90 creatures in The Venomous Abyss (map 3004).
+include library/the-venomous-abyss/lfr/paladin-protection.p50.stage
+include library/the-venomous-abyss/lfr/paladin-protection.top.stage
+include library/the-venomous-abyss/lfr/paladin-retribution.p50.stage
+include library/the-venomous-abyss/lfr/paladin-retribution.top.stage
+include library/the-venomous-abyss/lfr/paladin-holy.p50.stage
+include library/the-venomous-abyss/lfr/warrior-fury.p50.stage
+include library/the-venomous-abyss/lfr/mage-frost.p50.stage
+include library/the-venomous-abyss/lfr/priest-holy.p50.stage
+include library/the-venomous-abyss/lfr/hunter-marksmanship.p50.stage
+include library/the-venomous-abyss/lfr/rogue-assassination.p50.stage
+include library/the-venomous-abyss/lfr/deathknight-unholy.p50.stage
+
+defaults
+  at 0 -8915 554 94
+  goal none
+
+bot Praxa human male paladin protection 90 from paladin_protection_p50
+bot Praxb human male paladin protection 90 from paladin_protection_top
+bot Praxc human male paladin protection 90 from paladin_protection_p50
+bot Retra human male paladin retribution 90 from paladin_retribution_p50
+bot Retrb human male paladin retribution 90 from paladin_retribution_top
+bot Holya human male paladin holy 90 from paladin_holy_p50
+bot Furya human male warrior fury 90 from warrior_fury_p50
+bot Frosta human male mage frost 90 from mage_frost_p50
+bot Priesta human female priest holy 90 from priest_holy_p50
+bot Marka human male hunter marksmanship 90 from hunter_marksmanship_p50
+bot Rogua human male rogue assassination 90 from rogue_assassination_p50
+bot Unholya human male deathknight unholy 90 from deathknight_unholy_p50
+
+raid Praxa,Praxb,Praxc,Retra,Retrb,Holya,Furya,Frosta,Priesta,Marka,Rogua,Unholya
