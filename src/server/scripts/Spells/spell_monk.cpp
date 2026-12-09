@@ -4128,6 +4128,8 @@ class spell_monk_dual_threat : public AuraScript
     bool CheckProc(AuraEffect const* aurEff, ProcEventInfo& eventInfo) const
     {
         DamageInfo const* damage = eventInfo.GetDamageInfo();
+        TC_LOG_INFO("spells.cast", "MonkWindwalker: Dual Threat check on {} (damage {}, attack {}, spell {})", GetTarget()->GetName(),
+            damage != nullptr, damage ? uint32(damage->GetAttackType()) : 0, eventInfo.GetSpellInfo() ? eventInfo.GetSpellInfo()->Id : 0);
         if (!damage || damage->GetAttackType() != BASE_ATTACK || eventInfo.GetSpellInfo())
             return false;
         if (GetTarget()->HasAura(WindwalkerSpells::DualThreatOverride))
@@ -4138,6 +4140,8 @@ class spell_monk_dual_threat : public AuraScript
     void HandleProc(AuraEffect const* /*aurEff*/, ProcEventInfo& /*eventInfo*/) const
     {
         GetTarget()->CastSpell(GetTarget(), WindwalkerSpells::DualThreatOverride, CastSpellExtraArgsInit{ .TriggerFlags = TRIGGERED_FULL_MASK });
+        TC_LOG_INFO("spells.cast", "MonkWindwalker: Dual Threat 451835 on {} (override applied: {})", GetTarget()->GetName(),
+            GetTarget()->HasAura(WindwalkerSpells::DualThreatOverride));
     }
 
     void Register() override
@@ -4327,14 +4331,23 @@ class spell_monk_whirling_dragon_punch_enabler : public SpellScript
 };
 
 // 1249625 - Zenith
-// "Activating Zenith resets the remaining cooldown on Rising Sun Kick."
+// "Activating Zenith resets the remaining cooldown on Rising Sun Kick." Zenith Stomp 1272694: "Activating Zenith causes you to
+// release a powerful stomp", the 1272696 damage and chi.
 class spell_monk_zenith : public SpellScript
 {
     void HandleAfterCast() const
     {
-        GetCaster()->GetSpellHistory()->ResetCooldown(SPELL_MONK_RISING_SUN_KICK, true);
-        GetCaster()->RemoveAurasDueToSpell(WindwalkerSpells::WhirlingDragonPunchEnabler);
+        Unit* caster = GetCaster();
+        caster->GetSpellHistory()->ResetCooldown(SPELL_MONK_RISING_SUN_KICK, true);
+        caster->RemoveAurasDueToSpell(WindwalkerSpells::WhirlingDragonPunchEnabler);
+        if (caster->HasAura(ZenithStompTalent))
+            caster->CastSpell(caster, WindwalkerSpells::ZenithStomp, CastSpellExtraArgsInit{
+                .TriggerFlags = TRIGGERED_FULL_MASK,
+                .TriggeringSpell = GetSpell()
+            });
     }
+
+    static constexpr uint32 ZenithStompTalent = 1272694;
 
     void Register() override
     {
