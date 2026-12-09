@@ -1,0 +1,423 @@
+encounter 7: Nek'zali the Soulcoiler (3470), Raid Finder, map 3004, wipe, 9:05 (545.0 s), group 25, started 2026-12-09 12:26:06 PST
+
+Damage done
+player     spec                   role     ilvl  bot    amount    dps  share%  active%  cast/min  deaths  ref_dps  vs_ref  ref_share%  ref_n
+Hrwarrak   Warrior-Fury           dps     316.3  bot  37132068  68130    12.0     78.8      49.9       1    68831    0.99         3.4     21
+Gregoryak  Hunter-Marksmanship    dps     317.8  bot  26343267  48334     8.5     87.5     137.8       2    89149    0.54         4.8     14
+Gunnarak   Paladin-Retribution    dps     320.1  bot  23830285  43724     7.7     80.5      82.8       1    89894    0.49         3.9     57
+Wgwarrak   Warrior-Arms           dps     301.8  bot  23673678  43436     7.7     72.5      41.8       1   109893    0.40         4.9     27
+Benesak    Paladin-Retribution    dps     320.1  bot  22197128  40727     7.2     75.9      78.5       1    89894    0.45         3.9     57
+Kevynak    Hunter-BeastMastery    dps     317.8  bot  16485942  30248     5.3     55.7      45.5       1   107545    0.28         5.4     58
+Hrdruidak  Druid-Balance          dps     319.3  bot  14620036  26825     4.7     41.9      30.9       1    61377    0.44         3.2     18
+Wghuntak   Hunter-Survival        dps     317.3  bot  14094471  25860     4.6     77.1      51.5       1    71765    0.36         3.4      5
+Sarsamak   Druid-Balance          dps     316.1  bot  13550641  24863     4.4     41.5      28.5       1    61377    0.41         3.2     18
+Andersak   Monk-Windwalker        dps     301.3  bot  13261391  24332     4.3     62.1      32.0       1   145307    0.17         6.0     19
+Keelorak   Mage-Frost             dps     316.7  bot  11710803  21487     3.8     44.3      22.5       1    65500    0.33         3.5     13
+Yvesak     Warlock-Affliction     dps     316.5  bot  11205590  20560     3.6     43.6      19.2       1    99834    0.21         4.2     17
+Wgdruidak  Druid-Balance          dps     316.1  bot  11194743  20540     3.6     35.3      23.9       1    61377    0.33         3.2     18
+Maddoxak   Rogue-Outlaw           dps     311.1  bot  10711970  19654     3.5     78.0      47.8       1    72941    0.27         3.9      6
+Argyllak   Shaman-Elemental       dps     315.3  bot   9824690  18026     3.2     33.6      28.0       1   169454    0.11         7.7     38
+Halseyak   Warrior-Protection     tank    316.3  bot   8109475  14879     2.6     54.9      35.7       2    69859    0.21         3.1      9
+Joelak     Warlock-Affliction     dps     316.5  bot   7888895  14474     2.6     33.5      13.5       1    99834    0.14         4.2     17
+Wgmageak   Mage-Arcane            dps     316.7  bot   7600323  13945     2.5     66.1      32.5       1   141517    0.10         5.4     43
+Kozalak    Evoker-Devastation     dps     317.7  bot   6732345  12352     2.2     46.5      20.6       1   103898    0.12         4.9      8
+Agdemak    Shaman-Restoration     healer  319.7  bot   5632622  10335     1.8     72.1     162.5       1    17050    0.61         0.8     29
+Elrondak   DemonHunter-Vengeance  tank    316.5  bot   4497137   8251     1.5     55.4      90.9       2    51393    0.16         2.3      7
+Korbanak   Priest-Discipline      healer  298.7  bot   3320034   6092     1.1     61.3      77.8       1    15550    0.39         1.1     12
+Jaysonak   Monk-Mistweaver        healer  318.7  bot   3173393   5823     1.0     62.2      36.0       1    15326    0.38         0.8      7
+Fanleyak   Paladin-Holy           healer  316.7  bot   1293566   2373     0.4     76.0      60.8       1    11299    0.21         0.6     35
+Zenetak    Evoker-Preservation    healer  316.1  bot    656019   1204     0.2     59.0      29.4       1     9335    0.13         0.4     12
+
+Healing done
+player     spec                   role     ilvl    amount     hps  share%  overheal%  ref_hps  vs_ref  ref_share%  ref_ovh%  ref_n
+Fanleyak   Paladin-Holy           healer  316.7  81331305  149226    37.3       31.6    55600    2.68        16.2      60.9     35
+Jaysonak   Monk-Mistweaver        healer  318.7  35231440   64642    16.2       36.1    52363    1.23        15.2      50.0      7
+Korbanak   Priest-Discipline      healer  298.7  33224141   60959    15.3       11.4    70225    0.87        17.0      57.4     12
+Agdemak    Shaman-Restoration     healer  319.7  21306070   39092     9.8        9.8    45395    0.86        11.3      57.0     31
+Zenetak    Evoker-Preservation    healer  316.1  19935419   36577     9.2       17.1    52592    0.70        13.4      70.2     12
+Benesak    Paladin-Retribution    dps     320.1   4558065    8363     2.1       30.5     5163    1.62         1.2      47.3     57
+Gunnarak   Paladin-Retribution    dps     320.1   3685027    6761     1.7       17.8     5163    1.31         1.2      47.3     57
+Argyllak   Shaman-Elemental       dps     315.3   2349627    4311     1.1        0.0     1211    3.56         0.3      56.3     36
+Keelorak   Mage-Frost             dps     316.7   2171440    3984     1.0        0.0     2358    1.69         0.7       0.8     10
+Elrondak   DemonHunter-Vengeance  tank    316.5   1515012    2780     0.7       65.3    18465    0.15         4.5      63.6      7
+Wgdruidak  Druid-Balance          dps     316.1   1457358    2674     0.7       35.2     1655    1.62         0.4      17.5     18
+Wghuntak   Hunter-Survival        dps     317.3   1265206    2321     0.6        0.0     3982    0.58         1.0      21.6      5
+Sarsamak   Druid-Balance          dps     316.1   1243266    2281     0.6       36.0     1655    1.38         0.4      17.5     18
+Wgmageak   Mage-Arcane            dps     316.7   1107005    2031     0.5        9.4     3447    0.59         0.9       8.4     33
+Hrdruidak  Druid-Balance          dps     319.3   1102722    2023     0.5       45.8     1655    1.22         0.4      17.5     18
+Andersak   Monk-Windwalker        dps     301.3    988358    1813     0.5        0.0     5297    0.34         1.3      45.3     19
+Gregoryak  Hunter-Marksmanship    dps     317.8    964360    1769     0.4        0.0     4490    0.39         1.4      40.1     12
+Kevynak    Hunter-BeastMastery    dps     317.8    935598    1717     0.4        0.0     1707    1.01         0.4      46.0     55
+Yvesak     Warlock-Affliction     dps     316.5    817054    1499     0.4       21.2     6549    0.23         1.7      22.4     17
+Wgwarrak   Warrior-Arms           dps     301.8    744871    1367     0.3       20.7     4165    0.33         1.2      38.8     27
+Joelak     Warlock-Affliction     dps     316.5    628365    1153     0.3       28.7     6549    0.18         1.7      22.4     17
+Hrwarrak   Warrior-Fury           dps     316.3    381270     700     0.2       16.4     4515    0.16         1.1      52.8     21
+Halseyak   Warrior-Protection     tank    316.3    318361     584     0.1        0.0     6944    0.08         1.9      50.9      9
+Maddoxak   Rogue-Outlaw           dps     311.1    307906     565     0.1        0.0     3162    0.18         0.7      37.4      6
+Kozalak    Evoker-Devastation     dps     317.7    209455     384     0.1        0.0     3029    0.13         0.8      48.1      8
+
+Damage taken by player
+player     role      amount  absorbed   dtps  deaths
+Yvesak     dps     12487483   1203869  22912       1
+Halseyak   tank    11935338   1887218  21899       2
+Benesak    dps     11896097    985679  21827       1
+Agdemak    healer  11078055   1263985  20326       1
+Wgdruidak  dps     11071611   1592133  20314       1
+Elrondak   tank    10722267   1435451  19673       2
+Kozalak    dps     10610552   1412740  19468       1
+Wgmageak   dps     10534472   1416549  19329       1
+Gunnarak   dps     10381281    937086  19047       1
+Zenetak    healer  10374980   1271636  19036       1
+Wghuntak   dps      9872939    971714  18115       1
+Wgwarrak   dps      9529465    784072  17485       1
+Joelak     dps      9359802   1063359  17173       1
+Fanleyak   healer   9254378   1191211  16980       1
+Sarsamak   dps      9107329   1437302  16710       1
+Jaysonak   healer   8896678   2516531  16324       1
+Argyllak   dps      8862873    838526  16262       1
+Keelorak   dps      8570113   3123682  15724       1
+Andersak   dps      8356210   1674913  15332       1
+Maddoxak   dps      8210666   1360449  15065       1
+Hrwarrak   dps      7949149   1026521  14585       1
+Korbanak   healer   7779904    998729  14275       1
+Hrdruidak  dps      7695456   1436626  14120       1
+Kevynak    dps      7474268   1167833  13714       1
+Gregoryak  dps      7201352   1549734  13213       2
+
+Damage taken by ability (top 10)
+  spell  ability             attacker                    amount  share%  absorbed  hits  max_hit  victims
+1288772  Soulcoil Rite       Nek'zali the Soulcoiler  159721458    66.8  24934127  4768   128020       25
+1288554  Latent Cultist      Nek'zali the Soulcoiler   24855231    10.4   2592450   288   101556       21
+1287434  Essence Rend        Nek'zali the Soulcoiler   12177107     5.1   1746220   416   287478       18
+1307939  Corpse Blight       Nek'zali the Soulcoiler    8327189     3.5   1444236  4241     6347       25
+1294846  Anguished Echoes    Nek'zali the Soulcoiler    6330124     2.6    664128    40   188045       19
+1284109  Hollowing Strikes   Nek'zali the Soulcoiler    5488483     2.3    636505   109   417081        9
+1294729  Corpse Blight       Restless Amani             4946253     2.1    649996   730     7936       25
+1292899  Latent Cultist      Nek'zali the Soulcoiler    4154605     1.7     45559    25   267592       15
+1292034  Possession Barrage  Nek'zali the Soulcoiler    3488508     1.5    307919    33   409893        6
+1290390  Soulcoil Well       Nek'zali the Soulcoiler    3389139     1.4    332591    77   192680        7
+
+Spells (top 10 per player)
+player     kind    source        spell  name                          amount  share%  hits  crit%     avg  casts  ref_share%  ref_used%
+Agdemak    damage  pet 2523       3606  Searing Bolt                 3855648    68.5   890    4.9    4332   1105
+Agdemak    damage               285452  Lava Burst                   1042873    18.5    17  100.0   61345
+Agdemak    damage               188196  Lightning Bolt                377146     6.7    10    0.0   37715     10        22.6       72.4
+Agdemak    damage               188389  Flame Shock                   354619     6.3   123   17.9    2883               10.8       96.6
+Agdemak    damage                    0  Melee                           2336     0.0     3   66.7     779
+Agdemak    heal                  77472  Healing Wave                 8690381    40.8    85   29.4  102240     86         0.0        6.5
+Agdemak    heal                   1064  Chain Heal                   3900237    18.3   196   19.4   19899     44        17.5       93.5
+Agdemak    heal                  61295  Riptide                      3850027    18.1   525   20.4    7333     58         0.0       45.2
+Agdemak    heal                  31616  Nature's Guardian            1835398     8.6     6    0.0  305900
+Agdemak    heal                  73921  Healing Rain                 1676929     7.9   486   18.9    3450    103        31.1      100.0
+Yvesak     damage               146739  Corruption                   4584659    40.9   817   25.6    5612
+Yvesak     damage              1257065  Dark Harvest                 1854838    16.6    50   20.0   37097                0.0        5.9
+Yvesak     damage                48181  Haunt                        1362477    12.2    16   18.8   85155     16         9.8       82.4
+Yvesak     damage              1259790  Unstable Affliction           926407     8.3    75   22.7   12352     17        20.7       88.2
+Yvesak     damage               198590  Drain Soul                    690985     6.2   100   11.0    6910     26         0.0       17.6
+Yvesak     damage  pet 254505        0  Melee                         687164     6.1   104    7.7    6607
+Yvesak     damage                  980  Agony                         563973     5.0   305   21.0    1849     29         9.9      100.0
+Yvesak     damage              1261153  Malefic Grasp                 214881     1.9    15   13.3   14325      5         0.0       29.4
+Yvesak     damage  pet 103673        0  Melee                         210612     1.9    34    0.0    6194
+Yvesak     damage                  172  Corruption                     76250     0.7    12   41.7    6354     12         0.0       35.3
+Sarsamak   damage               194153  Starfire                     4586094    33.8    96   31.2   47772     76        17.5       66.7
+Sarsamak   damage               164812  Moonfire                     3657279    27.0   453   21.9    8073
+Sarsamak   damage                78674  Starsurge                    3086563    22.8    41   22.0   75282     42        24.8       94.4
+Sarsamak   damage               164815  Sunfire                      1353501    10.0   227   22.5    5963                0.0       44.4
+Sarsamak   damage               202497  Shooting Stars                594936     4.4    54   18.5   11017     56         9.7       77.8
+Sarsamak   damage               394047  Goldrinn's Fang               262667     1.9    14   21.4   18762
+Sarsamak   damage                    0  Melee                           9601     0.1     9   11.1    1067
+Sarsamak   heal                 474683  Aessina's Renewal             820286    66.0    16    0.0   51268                6.7       50.0
+Sarsamak   heal                   6262  Healthstone                   229678    18.5     1    0.0  229678      1
+Sarsamak   absorb               385787  Matted Fur                    193302    15.5     9    0.0   21478               26.7       61.1
+Halseyak   damage                 6572  Revenge                      3356266    41.4   107   30.8   31367    105         7.7       66.7
+Halseyak   damage                 6343  Thunder Clap                 1255736    15.5    48   41.7   26161     24        21.6      100.0
+Halseyak   damage                23922  Shield Slam                   856062    10.6    28   28.6   30574     28        27.0      100.0
+Halseyak   damage               236282  Devastator                    785432     9.7    96   27.1    8182                9.3      100.0
+Halseyak   damage               385954  Shield Charge                 778696     9.6    15   46.7   51913
+Halseyak   damage               260798  Execute                       555255     6.8    10   30.0   55526
+Halseyak   damage                    0  Melee                         424587     5.2    96   35.4    4423
+Halseyak   damage                57755  Heroic Throw                   82098     1.0    36   44.4    2280     36
+Halseyak   damage               126664  Charge                         15343     0.2    12   33.3    1279
+Halseyak   absorb               190456  Ignore Pain                   222241    69.8    18    0.0   12347      4        70.9      100.0
+Fanleyak   damage                25912  Holy Shock                    574024    44.4    23   56.5   24958
+Fanleyak   damage               275773  Judgment                      449439    34.7    17   47.1   26438     17        27.0      100.0
+Fanleyak   damage              1241413  Hammer of Wrath               108145     8.4     2   50.0   54072      2         0.0       37.1
+Fanleyak   damage                81297  Consecration                  108013     8.4   181   37.6     597    180
+Fanleyak   damage               415091  Shield of the Righteous        33516     2.6     1  100.0   33516      1         1.4       51.4
+Fanleyak   damage                    0  Melee                          20429     1.6    12   50.0    1702
+Fanleyak   heal                  85222  Light of Dawn               40285927    49.5  2109    0.0   19102     89        12.2       62.9
+Fanleyak   heal                  53652  Beacon of Light             18861056    23.2  2163    0.0    8720                9.7       71.4
+Fanleyak   heal                  25914  Holy Shock                   9655370    11.9    89   50.6  108487
+Fanleyak   heal                  19750  Flash of Light               7906520     9.7   122   40.2   64808    122         0.0        8.6
+Kevynak    damage               217200  Barbed Shot                  5951277    36.1   361   45.7   16486     35        16.2       96.6
+Kevynak    damage                   75  Auto Shot                    4713003    28.6   206   33.0   22879      1         8.8       91.4
+Kevynak    damage               193455  Cobra Shot                   2498516    15.2    74   66.2   33764     74        11.6       86.2
+Kevynak    damage  pet 42717     83381  Kill Command                 1606160     9.7    79    7.6   20331
+Kevynak    damage  pet 42717     17253  Bite                          782800     4.7    87    9.2    8998     92
+Kevynak    damage  pet 42717   1264355  Wild Thrash                   702973     4.3    38    5.3   18499
+Kevynak    damage  pet 42717         0  Melee                         227219     1.4   116    6.9    1959
+Kevynak    damage                    0  Melee                           3994     0.0     3   33.3    1331
+Kevynak    heal                 109304  Exhilaration                  515010    55.0     2    0.0  257505      2         0.0        7.3
+Kevynak    heal                   6262  Healthstone                   214588    22.9     1    0.0  214588      1
+Jaysonak   damage               468179  Rushing Wind Kick            1410510    44.4    28   14.3   50375                0.0       28.6
+Jaysonak   damage               457917  Courage of the White Tiger    760696    24.0    24   25.0   31696                0.0       42.9
+Jaysonak   damage               443038  Celestial Conduit             338967    10.7    14   14.3   24212
+Jaysonak   damage               107270  Spinning Crane Kick           253942     8.0    79   16.5    3214                0.0       14.3
+Jaysonak   damage               100780  Tiger Palm                    132730     4.2    22   22.7    6033     22         0.0       42.9
+Jaysonak   damage               228649  Blackout Kick                 131998     4.2    12   25.0   11000
+Jaysonak   damage                    0  Melee                         109584     3.5    23   21.7    4765
+Jaysonak   damage               100784  Blackout Kick                  34966     1.1     4    0.0    8742      4        11.2       71.4
+Jaysonak   absorb              1260681  Chi Cocoon                   9495953    27.0   651    0.0   14587
+Jaysonak   heal                 119611  Renewing Mist                3888970    11.0  1033   20.0    3765                9.9       57.1
+Hrwarrak   damage                96103  Raging Blow                  7311242    19.7   114   43.0   64134
+Hrwarrak   damage               335098  Crushing Blow                6810470    18.3    65   61.5  104776
+Hrwarrak   damage                85384  Raging Blow                  3669784     9.9   114   45.6   32191
+Hrwarrak   damage                    0  Melee                        3446464     9.3   554   33.2    6221
+Hrwarrak   damage               335100  Crushing Blow                3260493     8.8    64   59.4   50945
+Hrwarrak   damage              1299944  Rampaging Ruin               2225455     6.0   139   38.1   16010
+Hrwarrak   damage                23881  Bloodthirst                  2008883     5.4    35   28.6   57397     33         0.0       28.6
+Hrwarrak   damage                50622  Bladestorm                    963413     2.6    42   42.9   22938
+Hrwarrak   damage               385060  Odyn's Fury                   943431     2.5    54   55.6   17471
+Hrwarrak   damage               201363  Rampage                       895543     2.4    65   36.9   13778
+Hrdruidak  damage                78674  Starsurge                    4314599    29.5    47   29.8   91800     47        24.8       94.4
+Hrdruidak  damage               194153  Starfire                     4248986    29.1    86   26.7   49407     76        17.5       66.7
+Hrdruidak  damage               164812  Moonfire                     3480103    23.8   396   24.7    8788
+Hrdruidak  damage               164815  Sunfire                      1390285     9.5   227   22.9    6125                0.0       44.4
+Hrdruidak  damage               202497  Shooting Stars                941857     6.4    70   24.3   13455     74         9.7       77.8
+Hrdruidak  damage               394047  Goldrinn's Fang               233284     1.6    14    7.1   16663
+Hrdruidak  damage                    0  Melee                          10922     0.1     7   14.3    1560
+Hrdruidak  heal                 474683  Aessina's Renewal             676068    61.3    16    0.0   42254                6.7       50.0
+Hrdruidak  heal                   6262  Healthstone                   235686    21.4     1    0.0  235686      1
+Hrdruidak  absorb               385787  Matted Fur                    190968    17.3     9    0.0   21219               26.7       61.1
+Zenetak    damage               356995  Disintegrate                  341824    52.1    12   33.3   28485      3        24.8       58.3
+Zenetak    damage               357209  Fire Breath                   204630    31.2    21   23.8    9744
+Zenetak    damage               361500  Living Flame                  104893    16.0     2    0.0   52446
+Zenetak    damage                    0  Melee                           4672     0.7     4   50.0    1168
+Zenetak    heal                 355941  Dream Breath                10028529    50.3  1779    0.0    5637
+Zenetak    heal                 361509  Living Flame                 4209605    21.1    24   37.5  175400
+Zenetak    heal                 355916  Emerald Blossom              1601926     8.0   107   25.2   14971     28
+Zenetak    heal                 361195  Verdant Embrace              1592870     8.0    16    0.0   99554
+Zenetak    heal                 363534  Rewind                        565155     2.8   135    0.0    4186      1         0.0       16.7
+Zenetak    heal                 376788  Dream Breath                  478220     2.4    92   34.8    5198
+Kozalak    damage               356995  Disintegrate                 2180820    32.4   102   26.5   21381     19        52.2      100.0
+Kozalak    damage               353759  Deep Breath                   859019    12.8    35   20.0   24543
+Kozalak    damage               361500  Living Flame                  771533    11.5    35   28.6   22044
+Kozalak    damage               434481  Bombardments                  771255    11.5    39   15.4   19776                8.0       87.5
+Kozalak    damage               362969  Azure Strike                  721757    10.7    46   28.3   15690     41         0.0       12.5
+Kozalak    damage               441172  Melt Armor                    525398     7.8    41   17.1   12815
+Kozalak    damage               357209  Fire Breath                   522101     7.8    97   34.0    5382
+Kozalak    damage               359077  Eternity Surge                204426     3.0     4   25.0   51106
+Kozalak    damage               357212  Pyre                          170105     2.5     6   33.3   28351
+Kozalak    damage                    0  Melee                           5931     0.1     8   37.5     741
+Wgwarrak   damage              1269383  Heroic Strike                6447081    27.2    63   39.7  102335     61         0.0       18.5
+Wgwarrak   damage               260798  Execute                      4976449    21.0    78   39.7   63801
+Wgwarrak   damage                 7384  Overpower                    4280199    18.1    93   40.9   46024     92        10.1       66.7
+Wgwarrak   damage                    0  Melee                        2949694    12.5   175   26.3   16855
+Wgwarrak   damage                12294  Mortal Strike                2680492    11.3    61   27.9   43942     59        16.5      100.0
+Wgwarrak   damage               262115  Deep Wounds                   933227     3.9   220   25.9    4242
+Wgwarrak   damage                50622  Bladestorm                    886822     3.7    46   28.3   19279
+Wgwarrak   damage               167105  Colossus Smash                325155     1.4    19   26.3   17113     17
+Wgwarrak   damage                  845  Cleave                        167975     0.7    12    8.3   13998     11
+Wgwarrak   damage                57755  Heroic Throw                   16514     0.1     8   37.5    2064      8
+Wghuntak   damage               186270  Raptor Strike                3167777    22.5   120   35.0   26398    120        19.2      100.0
+Wghuntak   damage  pet 42722    259277  Kill Command                 2997584    21.3   103    5.8   29103
+Wghuntak   damage                    0  Melee                        2293372    16.3   138   33.3   16619
+Wghuntak   damage               265157  Wildfire Bomb                1623056    11.5    52   34.6   31213
+Wghuntak   damage              1261215  Boomstick                    1549256    11.0    45   22.2   34428                0.0       40.0
+Wghuntak   damage               269747  Wildfire Bomb                1002374     7.1   273   36.6    3672
+Wghuntak   damage              1266081  Moonlight Chakram             648582     4.6    42   31.0   15442
+Wghuntak   damage  pet 42722     17253  Bite                          414696     2.9    84    0.0    4937     87
+Wghuntak   damage  pet 42722         0  Melee                         283050     2.0   122    5.7    2320
+Wghuntak   damage               193265  Hatchet Toss                  114724     0.8    25    8.0    4589     26
+Wgdruidak  damage               194153  Starfire                     3698832    33.0    78   33.3   47421     66        17.5       66.7
+Wgdruidak  damage                78674  Starsurge                    3165935    28.3    40   20.0   79148     40        24.8       94.4
+Wgdruidak  damage               164812  Moonfire                     2485498    22.2   301   24.3    8257
+Wgdruidak  damage               164815  Sunfire                      1047925     9.4   181   23.8    5790                0.0       44.4
+Wgdruidak  damage               202497  Shooting Stars                443630     4.0    39   25.6   11375     40         9.7       77.8
+Wgdruidak  damage               394047  Goldrinn's Fang               339592     3.0    18   22.2   18866
+Wgdruidak  damage                    0  Melee                          13331     0.1    13    7.7    1025
+Wgdruidak  heal                 474683  Aessina's Renewal             890745    61.1    17    0.0   52397                6.7       50.0
+Wgdruidak  absorb               385787  Matted Fur                    336935    23.1    10    0.0   33694               26.7       61.1
+Wgdruidak  heal                   6262  Healthstone                   229678    15.8     1    0.0  229678      1
+Wgmageak   damage                30451  Arcane Blast                 1641494    21.6    43   18.6   38174     43         7.9       74.4
+Wgmageak   damage                44425  Arcane Barrage               1545036    20.3    68   23.5   22721     58        21.3       97.7
+Wgmageak   damage                 7268  Arcane Missiles              1450297    19.1   101   28.7   14359               31.9      100.0
+Wgmageak   damage               210833  Touch of the Magi             746355     9.8     7    0.0  106622                4.6       53.5
+Wgmageak   damage               153640  Arcane Orb                    608633     8.0    35   17.1   17390
+Wgmageak   damage              1295924  Prismatic Bolt                584035     7.7     3    0.0  194678      3        16.9       90.7
+Wgmageak   damage              1295939  Prismatic Bolt                480083     6.3     3   33.3  160028
+Wgmageak   damage                 1449  Arcane Explosion              424758     5.6   153   12.4    2776    125
+Wgmageak   damage               365350  Arcane Surge                   94439     1.2     4   25.0   23610      4
+Wgmageak   damage               449569  Meteorite                      24326     0.3     5   20.0    4865                5.4       65.1
+Andersak   damage               117418  Fists of Fury                3134115    23.6   110   30.9   28492
+Andersak   damage               185099  Rising Sun Kick              2808554    21.2    57   43.9   49273
+Andersak   damage               100780  Tiger Palm                   2646286    20.0   121   24.8   21870    121         0.0        5.3
+Andersak   damage                    0  Melee                        2465023    18.6   383   43.9    6436
+Andersak   damage               100784  Blackout Kick                1497462    11.3    85   27.1   17617     85         0.0       21.1
+Andersak   damage               228649  Blackout Kick                 485891     3.7   116   22.4    4189
+Andersak   damage               107270  Spinning Crane Kick           138904     1.0    11   63.6   12628                8.3       63.2
+Andersak   damage               113656  Fists of Fury                  85156     0.6    24   25.0    3548     24        25.9      100.0
+Andersak   absorb               414143  Yu'lon's Grace                792543    80.2   178    0.0    4452               40.9      100.0
+Andersak   heal                   6262  Healthstone                   195815    19.8     1    0.0  195815      1
+Argyllak   damage               117014  Elemental Blast              3191971    32.5    20   45.0  159599     20        27.0       92.1
+Argyllak   damage               285452  Lava Burst                   2119081    21.6    52  100.0   40752
+Argyllak   damage               188196  Lightning Bolt               1402069    14.3    35   45.7   40059     35        16.8      100.0
+Argyllak   damage               188389  Flame Shock                  1136289    11.6   214   36.9    5310                0.0       36.8
+Argyllak   damage               120588  Elemental Blast Overload      644557     6.6    10   60.0   64456
+Argyllak   damage                77478  Earthquake                    480186     4.9    68    0.0    7062
+Argyllak   damage               285466  Lava Burst Overload           302465     3.1    22  100.0   13748
+Argyllak   damage               170379  Earthen Rage                  259654     2.6    96   29.2    2705
+Argyllak   damage                45284  Lightning Bolt Overload       208355     2.1    23   47.8    9059
+Argyllak   damage               188443  Chain Lightning                71073     0.7     6   16.7   11846      2         0.0        5.3
+Joelak     damage               146739  Corruption                   2934819    37.2   533   24.2    5506
+Joelak     damage              1257065  Dark Harvest                 1367509    17.3    38   18.4   35987                0.0        5.9
+Joelak     damage                48181  Haunt                         938054    11.9    11   18.2   85278     11         9.8       82.4
+Joelak     damage               198590  Drain Soul                    676324     8.6    92   10.9    7351     22         0.0       17.6
+Joelak     damage              1259790  Unstable Affliction           614470     7.8    52   19.2   11817     12        20.7       88.2
+Joelak     damage  pet 254505        0  Melee                         462311     5.9    74    2.7    6247
+Joelak     damage                  980  Agony                         420158     5.3   187   20.3    2247     17         9.9      100.0
+Joelak     damage              1261153  Malefic Grasp                 242607     3.1    18    5.6   13478      6         0.0       29.4
+Joelak     damage  pet 103673        0  Melee                         210186     2.7    32    3.1    6568
+Joelak     damage                  172  Corruption                     21901     0.3     4   25.0    5475      4         0.0       35.3
+Gunnarak   damage               383328  Final Verdict                8603477    36.1   182   40.7   47272    182        21.7      100.0
+Gunnarak   damage               408385  Crusading Strikes            4078558    17.1   257   38.9   15870                8.3       80.7
+Gunnarak   damage                24275  Hammer of Wrath              2659539    11.2    57   49.1   46659     42         0.0       19.3
+Gunnarak   damage               383346  Expurgation                  1855565     7.8   230   40.4    8068     99
+Gunnarak   damage               184575  Blade of Justice             1819281     7.6    85   36.5   21403     85        14.9       96.5
+Gunnarak   damage                20271  Judgment                     1743121     7.3    53   30.2   32889     44         0.0        7.0
+Gunnarak   damage               255937  Wake of Ashes                 614662     2.6    21   47.6   29270     16         0.0        1.8
+Gunnarak   damage              1260251  Execution Sentence            568846     2.4    10   70.0   56885
+Gunnarak   damage               405350  Wake of Ashes                 498571     2.1    22   63.6   22662
+Gunnarak   damage               405345  Wake of Ashes                 400739     1.7    21   47.6   19083
+Korbanak   damage                  585  Smite                         806742    24.3    66   12.1   12223     66        12.4      100.0
+Korbanak   damage                47666  Penance                       764049    23.0    91   20.9    8396
+Korbanak   damage                 8092  Mind Blast                    549627    16.6    13   15.4   42279     13         4.5       58.3
+Korbanak   damage               447448  Entropic Rift                 544627    16.4   210   19.0    2593    210
+Korbanak   damage                  589  Shadow Word: Pain             527076    15.9   214   26.6    2463     18         9.8      100.0
+Korbanak   damage                32379  Shadow Word: Death             89241     2.7     3   33.3   29747      3         0.0       25.0
+Korbanak   damage               132157  Holy Nova                      38464     1.2     4    0.0    9616      5
+Korbanak   damage                    0  Melee                            208     0.0     1    0.0     208
+Korbanak   absorb              1253593  Void Shield                 16483681    49.6  1274    0.0   12939     18        26.9      100.0
+Korbanak   heal                   2061  Flash Heal                   5449111    16.4    51   37.3  106845     51
+Elrondak   damage                    0  Melee                         944250    21.0   164   29.9    5758
+Elrondak   damage               228478  Soul Cleave                   631032    14.0    53   30.2   11906
+Elrondak   damage               258922  Immolation Aura               529051    11.8   363   40.5    1457
+Elrondak   damage               225921  Fracture                      485598    10.8    59   44.1    8230
+Elrondak   damage               225919  Fracture                      468880    10.4    59   35.6    7947
+Elrondak   damage               389860  Sigil of Spite                401165     8.9     9   22.2   44574      5
+Elrondak   damage               204598  Sigil of Flame                329320     7.3    61   29.5    5399     12
+Elrondak   damage               212105  Fel Devastation               256304     5.7    68   33.8    3769
+Elrondak   damage               204021  Fiery Brand                   162426     3.6     5   40.0   32485      5         0.0       14.3
+Elrondak   damage               207771  Fiery Brand                    95460     2.1    32   34.4    2983
+Keelorak   damage              1246949  Shatter                      9011561    77.0   808   33.5   11153               25.8      100.0
+Keelorak   damage               228598  Ice Lance                    2568159    21.9   173   17.9   14845
+Keelorak   damage               228354  Flurry                        126811     1.1    11   18.2   11528
+Keelorak   damage                  122  Frost Nova                      3831     0.0    15   13.3     255     12
+Keelorak   damage                    0  Melee                            441     0.0     5   20.0      88
+Keelorak   absorb                11426  Ice Barrier                  1522505    70.1    70    0.0   21750      6        95.9       90.0
+Keelorak   heal                 414658  Ice Cold                      458070    21.1    20    0.0   22904      1
+Keelorak   heal                   6262  Healthstone                   190865     8.8     1    0.0  190865      1
+Maddoxak   damage                86392  Main Gauche                  4800471    44.8   378   29.9   12700               10.8       66.7
+Maddoxak   damage                    0  Melee                        3191584    29.8   477   37.1    6691
+Maddoxak   damage               193315  Sinister Strike              2251529    21.0   334   35.3    6741    334         0.0       16.7
+Maddoxak   damage                 2098  Dispatch                      191385     1.8    55   25.5    3480     55        11.8      100.0
+Maddoxak   damage                 8680  Wound Poison                  169447     1.6   389   27.2     436
+Maddoxak   damage               315341  Between the Eyes              107554     1.0    12   50.0    8963     12        14.7       83.3
+Maddoxak   heal                   6262  Healthstone                   191145    62.1     1    0.0  191145      1
+Maddoxak   absorb                31230  Cheat Death                   116761    37.9     1    0.0  116761
+Benesak    damage               383328  Final Verdict                7619446    34.3   162   40.7   47034    162        21.7      100.0
+Benesak    damage               408385  Crusading Strikes            4006765    18.1   256   36.7   15651                8.3       80.7
+Benesak    damage                24275  Hammer of Wrath              2852314    12.8    52   59.6   54852     46         0.0       19.3
+Benesak    damage                20271  Judgment                     1900413     8.6    54   35.2   35193     46         0.0        7.0
+Benesak    damage               383346  Expurgation                  1682554     7.6   226   44.7    7445     86
+Benesak    damage               184575  Blade of Justice             1600577     7.2    74   37.8   21629     74        14.9       96.5
+Benesak    damage               255937  Wake of Ashes                 476190     2.1    19   26.3   25063     17         0.0        1.8
+Benesak    damage              1260251  Execution Sentence            435848     2.0    10   30.0   43585
+Benesak    damage               405350  Wake of Ashes                 402014     1.8    21   38.1   19144
+Benesak    damage                53385  Divine Storm                  362317     1.6    10   60.0   36232      4         0.0        1.8
+Gregoryak  damage                19434  Aimed Shot                   5014094    19.0    60   43.3   83568     60        19.9      100.0
+Gregoryak  damage                   75  Auto Shot                    4951709    18.8   200   47.5   24759      5         0.0       14.3
+Gregoryak  damage               185358  Arcane Shot                  4518502    17.2   141   24.1   32046    141         8.7       92.9
+Gregoryak  damage               257045  Rapid Fire                   3964823    15.1   337   34.1   11765    337        12.7       92.9
+Gregoryak  damage               212431  Explosive Shot               2382664     9.0    84   25.0   28365     17        12.9      100.0
+Gregoryak  damage                56641  Steady Shot                  2219385     8.4    69   30.4   32165     69
+Gregoryak  damage               257620  Multi-Shot                   1890841     7.2    85   36.5   22245     44
+Gregoryak  damage               269576  Master Marksman               986762     3.7   161    0.0    6129    249         0.0       35.7
+Gregoryak  damage                53351  Kill Shot                     411141     1.6     6   50.0   68524      6
+Gregoryak  damage                    0  Melee                           3346     0.0     4    0.0     836
+
+Deaths
+t     player       spell  ability             killer
+7:53  Halseyak   1284109  Hollowing Strikes   Nek'zali the Soulcoiler
+8:04  Elrondak   1288554  Latent Cultist      Nek'zali the Soulcoiler
+8:07  Hrwarrak   1288772  Soulcoil Rite       Nek'zali the Soulcoiler
+8:07  Wgwarrak   1288772  Soulcoil Rite       Nek'zali the Soulcoiler
+8:07  Gregoryak  1288772  Soulcoil Rite       Nek'zali the Soulcoiler
+8:08  Maddoxak   1288772  Soulcoil Rite       Nek'zali the Soulcoiler
+8:09  Joelak     1288772  Soulcoil Rite       Nek'zali the Soulcoiler
+8:09  Hrdruidak  1288772  Soulcoil Rite       Nek'zali the Soulcoiler
+8:09  Kozalak    1288772  Soulcoil Rite       Nek'zali the Soulcoiler
+8:09  Sarsamak   1288772  Soulcoil Rite       Nek'zali the Soulcoiler
+8:09  Elrondak   1292034  Possession Barrage  Nek'zali the Soulcoiler
+8:12  Kevynak    1288772  Soulcoil Rite       Nek'zali the Soulcoiler
+8:16  Keelorak   1287434  Essence Rend        Nek'zali the Soulcoiler
+8:19  Korbanak   1287434  Essence Rend        Nek'zali the Soulcoiler
+8:25  Gunnarak   1284109  Hollowing Strikes   Nek'zali the Soulcoiler
+8:26  Argyllak   1287434  Essence Rend        Nek'zali the Soulcoiler
+8:31  Halseyak   1292899  Latent Cultist      Nek'zali the Soulcoiler
+8:36  Benesak    1292034  Possession Barrage  Nek'zali the Soulcoiler
+8:40  Andersak   1284109  Hollowing Strikes   Nek'zali the Soulcoiler
+8:41  Wghuntak   1288772  Soulcoil Rite       Nek'zali the Soulcoiler
+8:43  Fanleyak   1284109  Hollowing Strikes   Nek'zali the Soulcoiler
+8:44  Wgdruidak        0  Melee               Nek'zali the Soulcoiler
+8:46  Wgmageak         0  Melee               Nek'zali the Soulcoiler
+8:47  Yvesak     1288772  Soulcoil Rite       Nek'zali the Soulcoiler
+8:50  Jaysonak   1284109  Hollowing Strikes   Nek'zali the Soulcoiler
+8:56  Zenetak          0  Melee               Nek'zali the Soulcoiler
+9:00  Agdemak    1284109  Hollowing Strikes   Nek'zali the Soulcoiler
+9:05  Gregoryak  1288772  Soulcoil Rite       Nek'zali the Soulcoiler
+
+Targets
+ entry  name                     max_health  health_lost  damage_all  damage_players  players%  all/lost  killed
+259927  Nek'zali the Soulcoiler   223019344    186668810   186668810       186668810     100.0       1.0       0
+263050  Echo of Jawae              42934292     42934292    42934292        42934292     100.0       1.0       1
+263050  Echo of Jawae              42934292     42934292    42934292        42934292     100.0       1.0       1
+259417  Lady Liadrin                1852613            0    13229017               0       0.0                 0
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261477  Venomfang Juggernaut       14019607       158116      158116          158116     100.0       1.0       0
+261477  Venomfang Juggernaut       14019607       153530      153530          153530     100.0       1.0       0
+261509  Restless Amani              1908191       129411      129411          129411     100.0       1.0       0
+261490  Venomfang Seer              5719923        61412       61412           61412     100.0       1.0       0
+261509  Restless Amani              1908191        58145       58145           58145     100.0       1.0       0
+261509  Restless Amani              1908191        45382       45382           45382     100.0       1.0       0
+261490  Venomfang Seer              5719923        30706       30706           30706     100.0       1.0       0
+261509  Restless Amani              1908191        29628       29628           29628     100.0       1.0       0
+261509  Restless Amani              1908191        18413       18413           18413     100.0       1.0       0
+261509  Restless Amani              1908191        16775       16775           16775     100.0       1.0       0
+261509  Restless Amani              1908191        10887       10887           10887     100.0       1.0       0
+261509  Restless Amani              1908191         2758        2758            2758     100.0       1.0       0
+261509  Restless Amani              1908191         1347        1347            1347     100.0       1.0       0
+261509  Restless Amani              1908191         1335        1335            1335     100.0       1.0       0
+261509  Restless Amani              1908191            0           0               0                           0
+261509  Restless Amani              1908191            0           0               0                           0
+261509  Restless Amani              1908191            0           0               0                           0
+261509  Restless Amani              1908191            0           0               0                           0
+261509  Restless Amani              1908191            0           0               0                           0
+261509  Restless Amani              1908191            0           0               0                           0
+
+check: health lost over the targets 299969913, damage_all 313198930, damage_players 299969913; player damage rows (amount only, absorbs and overkill excluded) 299969913
+reference: Warcraft Logs encounter 3470 difficulty 1, 30 kill fights; 2 live queries, 95 cached; 1.0 points
+(times PST (America/Los_Angeles; --utc for UTC); the rows: tools/telemetry/telemetry i1385ak encounter 7 --json)
