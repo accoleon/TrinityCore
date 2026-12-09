@@ -1,0 +1,66 @@
+section
+== pulls: healer mana floor at each pull
+t|pull_n|picker|target|healer_mana_min|lowest_healer
+1796784485739|1|walk_clear|Zul'jan|100.0|Gunnar
+1796784581607|2|engaged|Hex Lord Malacrass|36.7|Sarsam
+1796784716194|3|engaged|Hex Lord Malacrass|0.3|Kozal
+1796784933226|4|engaged|Ula'tek|99.6|Gunnar
+1796785071852|5|engaged|Doomscale Warden|38.6|Sarsam
+1796785165838|6|engaged|Ula'tek|38.7|Sarsam
+section
+== healer ready holds
+t|result|pull_n|seconds|waiting
+1796784762234|held|3||Gunnar 31% mana 100% health, Kozal 30% mana 100% health, Sarsam 17% mana 100% health, Agdem 27% mana 100% health, Argyll 10% mana 100% health
+1796784801085|ready|3|38.852|
+section
+== Refreshment Table / Soulwell
+result|item|n|items
+placed|5512|2|
+placed|113509|2|
+took|5512|24|24
+took|113509|25|500
+section
+== drink: used / empty per healer seat (any time this boot)
+name|type|why|item|n
+Agdem|used||113509|1
+Argyll|used||159|1
+Argyll|used||113509|1
+Benes|none|empty||1
+Benes|used||159|1
+Gunnar|none|cooldown||1
+Gunnar|used||113509|15
+Kozal|used||113509|1
+Sarsam|used||159|2
+Sarsam|used||113509|1
+Wgmage|used||113509|1
+section
+== encounters
+id|name|result|seconds
+1|The Coiled Altar|kill|271.198
+2|Ula'tek|wipe|305.205
+section
+== Dispatch 2098 (Raiford, Outlaw): verified casts and refusals by result
+name|type|result|n
+Raiford|cast_refused|SPELL_FAILED_OUT_OF_RANGE|1
+Raiford|cast_verified||50
+section
+== Devastation spells (Kozal): verified casts
+name|spell|n
+Kozal|359073|6
+Kozal|370553|3
+Kozal|375087|3
+Zenet|359073|16
+Zenet|370553|6
+Zenet|375087|6
+section
+== Efflorescence 145205: verified casts and the gap between them
+section
+== Surging Totem 444995 / Healing Rain casts
+name|spell|type|n
+Agdem|444995|cast_unverified|18
+Argyll|444995|cast_unverified|17
+section
+== Fury (Hrwarr): Rampage / Bloodthirst / Raging Blow casts per encounter and the share of the fight inside 4 s after a Rampage (Enrage 184362 lower bound)
+id|rampage|bloodthirst|raging_blow|rampage_cover_pct
+1|60|8|40|77.5
+2|17|13|36|20.9

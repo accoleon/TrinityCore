@@ -1,0 +1,16 @@
+# Raw windows (archived, not in the tree)
+
+Archive root: `stacks/evidence-archive-2026-12-08/docs/evidence/i1385/run11-class/`
+
+| file | md5 | what |
+|---|---|---|
+| bots-events.attempt1.sqlite | 96b55ed0a331bac3a607e37b965c7875 | attempt 1 boot (a9a1fea6dc + Fury DSL 109561c887): The Coiled Altar kill 271 s, Ula'tek wipe 305 s |
+| Server.attempt1.log | f563c375d517ed62c3277382481b06a6 | the same boot's Server.log |
+
+Staging deviations: this clone's pool created Benes (paladin), Shal (hunter), Raiford (rogue) at guids 91-93 in
+place of run 10's Elgar, Jesse, Layton (staging files renamed). Bot.AutoLogin.Max 26 -> 30 in the slice's
+bots.conf (the pool logged out roster bots over_max while Vpdkrune/Vpdkrunf were online); Bot.Raid.Enabled 1,
+Bot.Raid.DungeonId 3319. The roster was logged in with `bots login` and given `bots goal <name> raiding`
+(goal.out). Raiford had no gear lines in run 10: it got the Warcraft Logs Outlaw items except the main hand
+(gear-raiford.staged.lines; 7 of 15 refused, inventory result 40, while the raid finder group formed), the
+main hand stayed with autogear (mace 277799).
