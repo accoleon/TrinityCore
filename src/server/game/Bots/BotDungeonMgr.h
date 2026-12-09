@@ -1612,8 +1612,7 @@ private:
     bool ConjureHolds(Player* bot, Run& run, uint32 now, bool movementOverridden);
     /// The bounded between-pulls hold for the healers: true while no member is in combat and a living
     /// healer on the run's map is not at its rotation row's `ready` condition (drinking back to its mana
-    /// line); one hold per pull, bounded by BOT_DUNGEON_HEALER_HOLD_MS. \a outName / \a outMana name
-    /// the lowest-mana healer for the pull row.
+    /// line); one hold per pull, bounded by BOT_DUNGEON_HEALER_HOLD_MS.
     bool HealerReadyHolds(Player* bot, Run& run, uint32 now, bool movementOverridden);
     /// The lowest mana percentage among the run's living healers on its map (100 with none), and its name.
     float HealerManaFloor(Player* bot, Run const& run, std::string& outName) const;
