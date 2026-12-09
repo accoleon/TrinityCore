@@ -33,6 +33,7 @@
 #include "SpellHistory.h"
 #include "SpellMgr.h"
 #include "SpellScript.h"
+#include "ScriptedCreature.h"
 #include "TemporarySummon.h"
 
 enum ShamanSpells
@@ -3491,6 +3492,456 @@ private:
     int32 _refreshTimer = REFRESH_TIME;
 };
 
+// Farseer and the Elemental summons: Call of the Ancestors (Ancestors copy the shaman's spells), Fury of the Storms
+// (Stormkeeper summons a Storm Elemental) and Call of Fire (Ascendance summons a Fire Elemental).
+enum ShamanSummonSpells
+{
+    SPELL_SHAMAN_CALL_OF_THE_ANCESTORS          = 443450,
+    SPELL_SHAMAN_CALL_OF_THE_ANCESTORS_SUMMON   = 445624,
+    SPELL_SHAMAN_ANCESTOR_LAVA_BURST            = 447419,
+    SPELL_SHAMAN_ANCESTOR_CHAIN_LIGHTNING       = 447425,
+    SPELL_SHAMAN_ANCESTOR_ELEMENTAL_BLAST       = 465717,
+    SPELL_SHAMAN_ANCIENT_FELLOWSHIP             = 443423,
+    SPELL_SHAMAN_ROUTINE_COMMUNICATION          = 443445,
+    SPELL_SHAMAN_FINAL_CALLING                  = 443446,
+    SPELL_SHAMAN_OFFERING_FROM_BEYOND           = 443451,
+    SPELL_SHAMAN_ANCESTRAL_SWIFTNESS            = 443454,
+    SPELL_SHAMAN_NATURES_SWIFTNESS_TALENT       = 378081,
+    SPELL_SHAMAN_FURY_OF_THE_STORMS             = 191717,
+    SPELL_SHAMAN_CALL_OF_FIRE                   = 378255,
+    SPELL_SHAMAN_PRIMAL_ELEMENTALIST            = 117013,
+    SPELL_SHAMAN_SUMMON_PRIMAL_STORM_ELEMENTAL  = 157319,
+    SPELL_SHAMAN_SUMMON_GREATER_STORM_ELEMENTAL = 157299,
+    SPELL_SHAMAN_SUMMON_PRIMAL_FIRE_ELEMENTAL   = 118291,
+    SPELL_SHAMAN_SUMMON_GREATER_FIRE_ELEMENTAL  = 188592,
+    SPELL_SHAMAN_FIRE_ELEMENTAL_METEOR          = 117588,
+    SPELL_SHAMAN_FIRE_ELEMENTAL_IMMOLATE        = 118297,
+    SPELL_SHAMAN_FIRE_ELEMENTAL_FIRE_BLAST      = 57984,
+    SPELL_SHAMAN_STORM_ELEMENTAL_STORMFURY      = 157375,
+    SPELL_SHAMAN_STORM_ELEMENTAL_CALL_LIGHTNING = 157348,
+    SPELL_SHAMAN_STORM_ELEMENTAL_WIND_GUST      = 157331,
+};
+
+enum ShamanSummonCreatures
+{
+    NPC_SHAMAN_ANCESTOR                         = 221177,
+    NPC_SHAMAN_PRIMAL_FIRE_ELEMENTAL            = 61029,
+    NPC_SHAMAN_GREATER_FIRE_ELEMENTAL           = 95061,
+    NPC_SHAMAN_PRIMAL_STORM_ELEMENTAL           = 77942,
+    NPC_SHAMAN_GREATER_STORM_ELEMENTAL          = 77936,
+};
+
+enum ShamanSummonData
+{
+    DATA_SHAMAN_SUMMON_TARGET                   = 1,
+};
+
+namespace ShamanSummons
+{
+// A summon fights with its summoner's spell power (SimulationCraft's `sp_from_sp`), times `spellPowerPct` percent.
+void SyncSpellPower(Creature* summon, Unit* owner, float spellPowerPct)
+{
+    if (!summon->HasUnitTypeMask(UNIT_MASK_GUARDIAN))
+        return;
+    int32 const spellPower = owner->SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_MAGIC);
+    static_cast<Guardian*>(summon)->SetBonusDamage(int32(spellPower * spellPowerPct / 100.0f));
+}
+
+float OwnerSpellCrit(Unit const* owner)
+{
+    if (Player const* player = owner->ToPlayer())
+        return *player->m_activePlayerData->SpellCritPercentage;
+    return 0.0f;
+}
+
+// The summoner's current enemy: the target the summon was last given, else the summoner's victim or selection.
+Unit* SummonerTarget(Creature* summon, Unit* owner, ObjectGuid given)
+{
+    auto valid = [&](Unit* unit) { return unit && unit->IsAlive() && owner->IsValidAttackTarget(unit) && unit->IsInMap(summon); };
+    if (Unit* unit = ObjectAccessor::GetUnit(*summon, given); valid(unit))
+        return unit;
+    if (Unit* victim = owner->GetVictim(); valid(victim))
+        return victim;
+    if (Player* player = owner->ToPlayer())
+        if (Unit* selected = player->GetSelectedUnit(); valid(selected))
+            return selected;
+    return nullptr;
+}
+
+// Calls an Ancestor (Call of the Ancestors) to the shaman; Offering from Beyond shortens Stormkeeper's cooldown.
+void SummonAncestor(Unit* shaman, Spell* triggeringSpell)
+{
+    if (!shaman->HasAura(SPELL_SHAMAN_CALL_OF_THE_ANCESTORS))
+        return;
+
+    shaman->CastSpell(shaman, SPELL_SHAMAN_CALL_OF_THE_ANCESTORS_SUMMON, CastSpellExtraArgsInit{
+        .TriggerFlags = TRIGGERED_FULL_MASK,
+        .TriggeringSpell = triggeringSpell
+    });
+
+    if (AuraEffect const* offering = shaman->GetAuraEffect(SPELL_SHAMAN_OFFERING_FROM_BEYOND, EFFECT_0))
+        shaman->GetSpellHistory()->ModifyCooldown(SPELL_SHAMAN_STORMKEEPER, Milliseconds(offering->GetAmount()));
+}
+
+// Every active Ancestor casts `spellId` at `target`.
+void AncestorsCast(Unit* shaman, uint32 spellId, Unit* target)
+{
+    std::list<TempSummon*> ancestors;
+    shaman->GetAllMinionsByEntry(ancestors, NPC_SHAMAN_ANCESTOR);
+    for (TempSummon* ancestor : ancestors)
+    {
+        if (!ancestor->IsAlive() || !ancestor->IsInMap(target))
+            continue;
+        if (ancestor->IsAIEnabled())
+            ancestor->AI()->SetGUID(target->GetGUID(), DATA_SHAMAN_SUMMON_TARGET);
+        SyncSpellPower(ancestor, shaman, 100.0f);
+        ancestor->CastSpell(target, spellId, CastSpellExtraArgs(TRIGGERED_FULL_MASK)
+            .AddSpellMod(SPELLVALUE_CRIT_CHANCE, spellId == SPELL_SHAMAN_ANCESTOR_LAVA_BURST ? 100.0 : double(OwnerSpellCrit(shaman))));
+    }
+}
+}
+
+// 8042 - Earth Shock, 51505 - Lava Burst, 117014 - Elemental Blast, 188196 - Lightning Bolt, 188389 - Flame Shock,
+// 196840 - Frost Shock: each active Ancestor casts Lava Burst at the target.
+// 61882 / 462620 - Earthquake, 114050 - Ascendance, 188443 - Chain Lightning: each active Ancestor casts Chain Lightning.
+// Routine Communication: Lightning Bolt, Lava Burst, Flame Shock, Voltaic Blaze and Chain Lightning call an Ancestor at
+// its Elemental chance (effect 1).
+class spell_sha_call_of_the_ancestors_trigger : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_SHAMAN_CALL_OF_THE_ANCESTORS_SUMMON, SPELL_SHAMAN_ANCESTOR_LAVA_BURST, SPELL_SHAMAN_ANCESTOR_CHAIN_LIGHTNING })
+            && ValidateSpellEffect({ { SPELL_SHAMAN_ROUTINE_COMMUNICATION, EFFECT_1 } });
+    }
+
+    bool Load() override
+    {
+        return GetCaster()->IsPlayer() && GetCaster()->HasAura(SPELL_SHAMAN_CALL_OF_THE_ANCESTORS);
+    }
+
+    void HandleAfterCast() const
+    {
+        Unit* caster = GetCaster();
+        Unit* target = GetExplTargetUnit();
+        if (!target || !caster->IsValidAttackTarget(target))
+            target = caster->GetVictim();
+        if (!target && caster->IsPlayer())
+            target = caster->ToPlayer()->GetSelectedUnit();
+
+        if (target && caster->IsValidAttackTarget(target))
+        {
+            uint32 ancestorSpell = 0;
+            switch (GetSpellInfo()->Id)
+            {
+                case 61882: case 462620: case 114050: case 188443:
+                    ancestorSpell = SPELL_SHAMAN_ANCESTOR_CHAIN_LIGHTNING;
+                    break;
+                case 8042: case 51505: case 117014: case 188196: case 188389: case 196840:
+                    ancestorSpell = SPELL_SHAMAN_ANCESTOR_LAVA_BURST;
+                    break;
+                default:
+                    break;
+            }
+            if (ancestorSpell)
+                ShamanSummons::AncestorsCast(caster, ancestorSpell, target);
+        }
+
+        switch (GetSpellInfo()->Id)
+        {
+            case 51505: case 188196: case 188389: case 188443: case 470057:
+                if (AuraEffect const* routine = caster->GetAuraEffect(SPELL_SHAMAN_ROUTINE_COMMUNICATION, EFFECT_1))
+                    if (roll_chance_i(routine->GetAmount()))
+                        ShamanSummons::SummonAncestor(caster, GetSpell());
+                break;
+            default:
+                break;
+        }
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_sha_call_of_the_ancestors_trigger::HandleAfterCast);
+    }
+};
+
+// 191634 - Stormkeeper: calls an Ancestor (Call of the Ancestors) and, with Fury of the Storms, summons a Storm
+// Elemental (Primal with Primal Elementalist).
+class spell_sha_stormkeeper_summons : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_SHAMAN_SUMMON_PRIMAL_STORM_ELEMENTAL, SPELL_SHAMAN_SUMMON_GREATER_STORM_ELEMENTAL,
+            SPELL_SHAMAN_CALL_OF_THE_ANCESTORS_SUMMON });
+    }
+
+    void HandleAfterCast() const
+    {
+        Unit* caster = GetCaster();
+        if (caster->HasAura(SPELL_SHAMAN_FURY_OF_THE_STORMS))
+            caster->CastSpell(caster, caster->HasAura(SPELL_SHAMAN_PRIMAL_ELEMENTALIST)
+                ? SPELL_SHAMAN_SUMMON_PRIMAL_STORM_ELEMENTAL : SPELL_SHAMAN_SUMMON_GREATER_STORM_ELEMENTAL, CastSpellExtraArgsInit{
+                    .TriggerFlags = TRIGGERED_FULL_MASK,
+                    .TriggeringSpell = GetSpell()
+                });
+
+        ShamanSummons::SummonAncestor(caster, GetSpell());
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_sha_stormkeeper_summons::HandleAfterCast);
+    }
+};
+
+// 114050 - Ascendance (Elemental): with Call of Fire, summons a Fire Elemental (Primal with Primal Elementalist).
+class spell_sha_ascendance_call_of_fire : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_SHAMAN_SUMMON_PRIMAL_FIRE_ELEMENTAL, SPELL_SHAMAN_SUMMON_GREATER_FIRE_ELEMENTAL });
+    }
+
+    bool Load() override
+    {
+        return GetCaster()->HasAura(SPELL_SHAMAN_CALL_OF_FIRE);
+    }
+
+    void HandleAfterCast() const
+    {
+        Unit* caster = GetCaster();
+        caster->CastSpell(caster, caster->HasAura(SPELL_SHAMAN_PRIMAL_ELEMENTALIST)
+            ? SPELL_SHAMAN_SUMMON_PRIMAL_FIRE_ELEMENTAL : SPELL_SHAMAN_SUMMON_GREATER_FIRE_ELEMENTAL, CastSpellExtraArgsInit{
+                .TriggerFlags = TRIGGERED_FULL_MASK,
+                .TriggeringSpell = GetSpell()
+            });
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_sha_ascendance_call_of_fire::HandleAfterCast);
+    }
+};
+
+// 443454 - Ancestral Swiftness: when the shaman knows Nature's Swiftness, it calls an Ancestor.
+class spell_sha_ancestral_swiftness_ancestor : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_SHAMAN_CALL_OF_THE_ANCESTORS_SUMMON });
+    }
+
+    void HandleAfterCast() const
+    {
+        if (GetCaster()->HasSpell(SPELL_SHAMAN_NATURES_SWIFTNESS_TALENT))
+            ShamanSummons::SummonAncestor(GetCaster(), GetSpell());
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_sha_ancestral_swiftness_ancestor::HandleAfterCast);
+    }
+};
+
+// 447419 - Lava Burst (Ancestor): always critical, and its damage is increased by the critical strike chance.
+class spell_sha_ancestor_lava_burst : public SpellScript
+{
+    void CalcCritBonus(SpellEffectInfo const& /*spellEffectInfo*/, Unit const* /*victim*/, int32& /*damage*/, int32& /*flatMod*/, float& pctMod) const
+    {
+        if (TempSummon const* summon = GetCaster()->ToTempSummon())
+            if (Unit const* owner = summon->GetSummonerUnit())
+                pctMod *= 1.0f + ShamanSummons::OwnerSpellCrit(owner) / 100.0f;
+    }
+
+    void Register() override
+    {
+        CalcDamage += SpellCalcDamageFn(spell_sha_ancestor_lava_burst::CalcCritBonus);
+    }
+};
+
+// 221177 - Ancestor (Call of the Ancestors): follows the shaman and casts the copies the shaman's spells call for
+// (spell_sha_call_of_the_ancestors_trigger). When it departs, Final Calling casts Elemental Blast at the shaman's
+// target and Ancient Fellowship calls another Ancestor at its chance (effect 0).
+struct npc_sha_ancestor : public ScriptedAI
+{
+    npc_sha_ancestor(Creature* creature) : ScriptedAI(creature) { }
+
+    void IsSummonedBy(WorldObject* summoner) override
+    {
+        me->SetReactState(REACT_PASSIVE);
+        if (Unit* owner = summoner->ToUnit())
+        {
+            me->GetMotionMaster()->MoveFollow(owner, PET_FOLLOW_DIST, me->GetFollowAngle());
+            ShamanSummons::SyncSpellPower(me, owner, 100.0f);
+        }
+    }
+
+    void SetGUID(ObjectGuid const& guid, int32 id) override
+    {
+        if (id == DATA_SHAMAN_SUMMON_TARGET)
+            _target = guid;
+    }
+
+    void UpdateAI(uint32 diff) override
+    {
+        TempSummon* summon = me->ToTempSummon();
+        if (_departed || !summon)
+            return;
+
+        // Depart a tick before the summon expires, so the departure cast still has a caster.
+        if (summon->GetTimer() > Milliseconds(diff + 250))
+            return;
+
+        _departed = true;
+        Unit* owner = summon->GetSummonerUnit();
+        if (!owner)
+            return;
+
+        if (owner->HasAura(SPELL_SHAMAN_FINAL_CALLING))
+            if (Unit* target = ShamanSummons::SummonerTarget(me, owner, _target))
+            {
+                ShamanSummons::SyncSpellPower(me, owner, 100.0f);
+                me->CastSpell(target, SPELL_SHAMAN_ANCESTOR_ELEMENTAL_BLAST, CastSpellExtraArgs(TRIGGERED_FULL_MASK)
+                    .AddSpellMod(SPELLVALUE_CRIT_CHANCE, double(ShamanSummons::OwnerSpellCrit(owner))));
+            }
+
+        if (AuraEffect const* fellowship = owner->GetAuraEffect(SPELL_SHAMAN_ANCIENT_FELLOWSHIP, EFFECT_0))
+            if (roll_chance_i(fellowship->GetAmount()))
+                ShamanSummons::SummonAncestor(owner, nullptr);
+    }
+
+private:
+    ObjectGuid _target;
+    bool _departed = false;
+};
+
+// 61029 - Primal Fire Elemental, 95061 - Greater Fire Elemental, 77942 - Primal Storm Elemental,
+// 77936 - Greater Storm Elemental: attack the shaman's target with their spells, in SimulationCraft's priority.
+// Fire: Meteor, Immolate when not on the target, Fire Blast. Storm: Stormfury while Call Lightning has 10+ sec left,
+// Call Lightning, Wind Gust. A Primal elemental's spell power is the shaman's times Primal Elementalist (effect 0).
+struct npc_sha_elemental_guardian : public ScriptedAI
+{
+    npc_sha_elemental_guardian(Creature* creature) : ScriptedAI(creature) { }
+
+    static constexpr uint32 SYNC_INTERVAL = 1000;
+
+    bool IsFire() const
+    {
+        return me->GetEntry() == NPC_SHAMAN_PRIMAL_FIRE_ELEMENTAL || me->GetEntry() == NPC_SHAMAN_GREATER_FIRE_ELEMENTAL;
+    }
+
+    bool IsPrimal() const
+    {
+        return me->GetEntry() == NPC_SHAMAN_PRIMAL_FIRE_ELEMENTAL || me->GetEntry() == NPC_SHAMAN_PRIMAL_STORM_ELEMENTAL;
+    }
+
+    Unit* GetShaman() const
+    {
+        if (TempSummon const* summon = me->ToTempSummon())
+            return summon->GetSummonerUnit();
+        return nullptr;
+    }
+
+    void Sync(Unit* owner)
+    {
+        float pct = 100.0f;
+        if (IsPrimal())
+            if (AuraEffect const* primal = owner->GetAuraEffect(SPELL_SHAMAN_PRIMAL_ELEMENTALIST, EFFECT_0))
+                pct += primal->GetAmount();
+        ShamanSummons::SyncSpellPower(me, owner, pct);
+    }
+
+    void IsSummonedBy(WorldObject* summoner) override
+    {
+        me->SetReactState(REACT_PASSIVE);
+        if (Unit* owner = summoner->ToUnit())
+        {
+            Sync(owner);
+            me->GetMotionMaster()->MoveFollow(owner, PET_FOLLOW_DIST, me->GetFollowAngle());
+        }
+    }
+
+    bool Ready(uint32 spellId) const
+    {
+        SpellInfo const* info = sSpellMgr->GetSpellInfo(spellId, me->GetMap()->GetDifficultyID());
+        return info && me->GetSpellHistory()->IsReady(info);
+    }
+
+    uint32 NextSpell(Unit* target) const
+    {
+        if (IsFire())
+        {
+            if (IsPrimal() && Ready(SPELL_SHAMAN_FIRE_ELEMENTAL_METEOR))
+                return SPELL_SHAMAN_FIRE_ELEMENTAL_METEOR;
+            if (IsPrimal() && Ready(SPELL_SHAMAN_FIRE_ELEMENTAL_IMMOLATE) && !target->HasAura(SPELL_SHAMAN_FIRE_ELEMENTAL_IMMOLATE, me->GetGUID()))
+                return SPELL_SHAMAN_FIRE_ELEMENTAL_IMMOLATE;
+            return SPELL_SHAMAN_FIRE_ELEMENTAL_FIRE_BLAST;
+        }
+
+        if (IsPrimal() && Ready(SPELL_SHAMAN_STORM_ELEMENTAL_STORMFURY))
+            if (Aura const* charged = me->GetAura(SPELL_SHAMAN_STORM_ELEMENTAL_CALL_LIGHTNING))
+                if (charged->GetDuration() >= 10 * IN_MILLISECONDS)
+                    return SPELL_SHAMAN_STORM_ELEMENTAL_STORMFURY;
+        if (Ready(SPELL_SHAMAN_STORM_ELEMENTAL_CALL_LIGHTNING))
+            return SPELL_SHAMAN_STORM_ELEMENTAL_CALL_LIGHTNING;
+        return SPELL_SHAMAN_STORM_ELEMENTAL_WIND_GUST;
+    }
+
+    void UpdateAI(uint32 diff) override
+    {
+        Unit* owner = GetShaman();
+        if (!owner)
+            return;
+
+        if (_syncTimer <= diff)
+        {
+            Sync(owner);
+            _syncTimer = SYNC_INTERVAL;
+        }
+        else
+            _syncTimer -= diff;
+
+        if (me->HasUnitState(UNIT_STATE_CASTING))
+            return;
+
+        Unit* target = ShamanSummons::SummonerTarget(me, owner, ObjectGuid::Empty);
+        if (!target)
+        {
+            if (_chasing)
+            {
+                _chasing = false;
+                me->GetMotionMaster()->MoveFollow(owner, PET_FOLLOW_DIST, me->GetFollowAngle());
+            }
+            return;
+        }
+
+        float const range = 30.0f;
+        if (!me->IsWithinDistInMap(target, range) || !me->IsWithinLOSInMap(target))
+        {
+            if (!_chasing || _chaseTarget != target->GetGUID())
+            {
+                _chasing = true;
+                _chaseTarget = target->GetGUID();
+                me->GetMotionMaster()->MoveChase(target, ChaseRange(0.0f, range - 5.0f));
+            }
+            return;
+        }
+
+        if (me->isMoving())
+            me->StopMoving();
+        if (!me->HasInArc(float(M_PI) / 2, target))
+            me->SetFacingToObject(target);
+
+        uint32 const spellId = NextSpell(target);
+        me->CastSpell(target, spellId, CastSpellExtraArgs()
+            .AddSpellMod(SPELLVALUE_CRIT_CHANCE, double(ShamanSummons::OwnerSpellCrit(owner))));
+    }
+
+private:
+    uint32 _syncTimer = 0;
+    bool _chasing = false;
+    ObjectGuid _chaseTarget;
+};
+
 void AddSC_shaman_spell_scripts()
 {
     RegisterSpellScript(spell_sha_aftershock);
@@ -3598,6 +4049,13 @@ void AddSC_shaman_spell_scripts()
     RegisterSpellScript(spell_sha_windfury_weapon);
     RegisterSpellScript(spell_sha_windfury_weapon_proc);
     RegisterSpellScript(spell_sha_windveil);
+    RegisterSpellScript(spell_sha_call_of_the_ancestors_trigger);
+    RegisterSpellScript(spell_sha_stormkeeper_summons);
+    RegisterSpellScript(spell_sha_ascendance_call_of_fire);
+    RegisterSpellScript(spell_sha_ancestral_swiftness_ancestor);
+    RegisterSpellScript(spell_sha_ancestor_lava_burst);
+    RegisterCreatureAI(npc_sha_ancestor);
+    RegisterCreatureAI(npc_sha_elemental_guardian);
     RegisterAreaTriggerAI(areatrigger_sha_arctic_snowstorm);
     RegisterAreaTriggerAI(areatrigger_sha_wind_rush_totem);
 }

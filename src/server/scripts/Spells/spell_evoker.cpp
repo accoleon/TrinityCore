@@ -75,6 +75,11 @@ enum EvokerSpells
     SPELL_EVOKER_FIRESTORM_DAMAGE               = 369374,
     SPELL_EVOKER_ETERNITY_SURGE                 = 359073,
     SPELL_EVOKER_ETERNITY_SURGE_DAMAGE          = 359077,
+    SPELL_EVOKER_ETERNITYS_SPAN                 = 375757,
+    SPELL_EVOKER_SCINTILLATION                  = 370821,
+    SPELL_EVOKER_SHATTERING_STARS               = 1265802,
+    SPELL_EVOKER_SHATTERING_STAR                = 1265804,
+    SPELL_EVOKER_STAR_SALVO                     = 1265826,
     SPELL_EVOKER_DREAM_BREATH_HEAL              = 355941,
     SPELL_EVOKER_DREAM_BREATH_ECHO              = 376788,
     SPELL_EVOKER_ECHO                           = 364343,
@@ -908,6 +913,7 @@ public:
     {
         int32 EmpowerLevel;
         uint32 CastSeq = 0;
+        float DamagePct = 100.0f;
     };
 
     bool Validate(SpellInfo const* /*spellInfo*/) override
@@ -935,33 +941,120 @@ public:
     }
 };
 
-// 359077 Eternity Surge (Blue): the chain is cut to `rank` targets (approximation of retail 1/2/3).
+// 359077 Eternity Surge (Blue): the chain is cut to the empower level's target count (1/2/3/4), doubled by Eternity's
+// Span. Shattering Stars releases a Shattering Star at the primary target (at every target with Star Salvo) that deals
+// effect 0's percent more per empower level above the first. A Scintillation surge (DamagePct below 100) scales both.
 class spell_evo_eternity_surge_damage : public SpellScript
 {
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_EVOKER_SHATTERING_STAR })
+            && ValidateSpellEffect({ { SPELL_EVOKER_SHATTERING_STARS, EFFECT_0 } });
+    }
+
     void LimitTargets(std::list<WorldObject*>& targets) const
     {
         spell_evo_eternity_surge::data const* params = std::any_cast<spell_evo_eternity_surge::data>(&GetSpell()->m_customArg);
         if (!params)
             return;
+        int32 maxTargets = params->EmpowerLevel;
+        if (GetCaster()->HasAura(SPELL_EVOKER_ETERNITYS_SPAN))
+            maxTargets *= 2;
         // the chain's primary target is added earlier; `targets` holds the extra ones
-        while (int32(targets.size()) > params->EmpowerLevel - 1 && !targets.empty())
+        while (int32(targets.size()) > maxTargets - 1 && !targets.empty())
             targets.pop_back();
     }
 
-    void LogHit() const
+    void ScaleDamage(SpellEffectInfo const& /*spellEffectInfo*/, Unit const* /*victim*/, int32& /*damage*/, int32& /*flatMod*/, float& pctMod) const
+    {
+        if (spell_evo_eternity_surge::data const* params = std::any_cast<spell_evo_eternity_surge::data>(&GetSpell()->m_customArg))
+            pctMod *= params->DamagePct / 100.0f;
+    }
+
+    void HandleHit() const
     {
         spell_evo_eternity_surge::data const* params = std::any_cast<spell_evo_eternity_surge::data>(&GetSpell()->m_customArg);
-        if (sBotCombatMetrics->IsEmpowerDebug() && params && GetCaster()->IsPlayer() && GetHitUnit())
-            if (GetCaster()->ToPlayer()->GetSession()->IsBotSession())
-                BotEvent("Combat", "rotation", "empower").Bot(GetCaster()->ToPlayer()).Str("what", "eternity_surge_hit")
+        Unit* caster = GetCaster();
+        Unit* hit = GetHitUnit();
+        if (!hit)
+            return;
+
+        if (sBotCombatMetrics->IsEmpowerDebug() && params && caster->IsPlayer())
+            if (caster->ToPlayer()->GetSession()->IsBotSession())
+                BotEvent("Combat", "rotation", "empower").Bot(caster->ToPlayer()).Str("what", "eternity_surge_hit")
                     .UInt("cast", params->CastSeq).UInt("spell", GetSpellInfo()->Id).Int("rank", params->EmpowerLevel)
-                    .Str("hit", GetHitUnit()->GetGUID().ToString()).Emit();
+                    .Str("hit", hit->GetGUID().ToString()).Emit();
+
+        AuraEffect const* stars = caster->GetAuraEffect(SPELL_EVOKER_SHATTERING_STARS, EFFECT_0);
+        if (!stars || !params)
+            return;
+        if (hit != GetExplTargetUnit() && !caster->HasAura(SPELL_EVOKER_STAR_SALVO))
+            return;
+
+        float const starPct = (100.0f + float(params->EmpowerLevel - 1) * stars->GetAmount()) * params->DamagePct / 100.0f;
+        caster->CastSpell(hit, SPELL_EVOKER_SHATTERING_STAR, CastSpellExtraArgs()
+            .SetTriggeringSpell(GetSpell())
+            .SetTriggerFlags(TRIGGERED_FULL_MASK)
+            .SetCustomArg(spell_evo_eternity_surge::data{ .EmpowerLevel = params->EmpowerLevel, .CastSeq = params->CastSeq, .DamagePct = starPct }));
     }
 
     void Register() override
     {
         OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(spell_evo_eternity_surge_damage::LimitTargets, EFFECT_1, TARGET_UNIT_TARGET_ENEMY);
-        OnHit += SpellHitFn(spell_evo_eternity_surge_damage::LogHit);
+        CalcDamage += SpellCalcDamageFn(spell_evo_eternity_surge_damage::ScaleDamage);
+        AfterHit += SpellHitFn(spell_evo_eternity_surge_damage::HandleHit);
+    }
+};
+
+// 1265804 Shattering Star (Shattering Stars): its damage percent comes from the Eternity Surge that released it.
+class spell_evo_shattering_star : public SpellScript
+{
+    void ScaleDamage(SpellEffectInfo const& /*spellEffectInfo*/, Unit const* /*victim*/, int32& /*damage*/, int32& /*flatMod*/, float& pctMod) const
+    {
+        if (spell_evo_eternity_surge::data const* params = std::any_cast<spell_evo_eternity_surge::data>(&GetSpell()->m_customArg))
+            pctMod *= params->DamagePct / 100.0f;
+    }
+
+    void Register() override
+    {
+        CalcDamage += SpellCalcDamageFn(spell_evo_shattering_star::ScaleDamage);
+    }
+};
+
+// 356995 Disintegrate (Blue), Scintillation 370821: each damage tick has effect 1's percent chance to launch a level 1
+// Eternity Surge at effect 0's percent power at the target.
+class spell_evo_scintillation : public AuraScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellEffect({ { SPELL_EVOKER_SCINTILLATION, EFFECT_1 } })
+            && ValidateSpellInfo({ SPELL_EVOKER_ETERNITY_SURGE_DAMAGE });
+    }
+
+    bool Load() override
+    {
+        return GetCaster() && GetCaster()->HasAura(SPELL_EVOKER_SCINTILLATION);
+    }
+
+    void OnTick(AuraEffect const* aurEff) const
+    {
+        Unit* caster = GetCaster();
+        if (!caster)
+            return;
+        AuraEffect const* power = caster->GetAuraEffect(SPELL_EVOKER_SCINTILLATION, EFFECT_0);
+        AuraEffect const* chance = caster->GetAuraEffect(SPELL_EVOKER_SCINTILLATION, EFFECT_1);
+        if (!power || !chance || !roll_chance_i(chance->GetAmount()))
+            return;
+
+        caster->CastSpell(GetTarget(), SPELL_EVOKER_ETERNITY_SURGE_DAMAGE, CastSpellExtraArgs()
+            .SetTriggeringAura(aurEff)
+            .SetTriggerFlags(TRIGGERED_FULL_MASK)
+            .SetCustomArg(spell_evo_eternity_surge::data{ .EmpowerLevel = 1, .DamagePct = float(power->GetAmount()) }));
+    }
+
+    void Register() override
+    {
+        OnEffectPeriodic += AuraEffectPeriodicFn(spell_evo_scintillation::OnTick, EFFECT_0, SPELL_AURA_PERIODIC_DAMAGE);
     }
 };
 
@@ -1680,6 +1773,8 @@ void AddSC_evoker_spell_scripts()
     RegisterSpellScript(spell_evo_emerald_blossom_heal);
     RegisterSpellScript(spell_evo_eternity_surge);
     RegisterSpellScript(spell_evo_eternity_surge_damage);
+    RegisterSpellScript(spell_evo_shattering_star);
+    RegisterSpellScript(spell_evo_scintillation);
     RegisterSpellScript(spell_evo_spiritbloom);
     RegisterSpellScriptWithArgs(spell_evo_essence_burst_trigger, "spell_evo_azure_essence_burst", SPELL_EVOKER_AZURE_ESSENCE_BURST);
     RegisterSpellScriptWithArgs(spell_evo_essence_burst_trigger, "spell_evo_ruby_essence_burst", SPELL_EVOKER_RUBY_ESSENCE_BURST);

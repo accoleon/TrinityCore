@@ -81,18 +81,22 @@ void BotCombatMetrics::Load()
 void BotCombatMetrics::OnSpellHit(Unit* caster, Unit* victim, uint32 spellId, uint32 amount, uint32 absorbed,
     uint32 resisted, uint32 blocked, bool crit, char const* type)
 {
-    // A player's hit, or a hit on a player (an enemy cast's applied amount on a party member).
-    if (!_spellHitsDebug || !caster || !victim
-        || (caster->GetTypeId() != TYPEID_PLAYER && victim->GetTypeId() != TYPEID_PLAYER))
+    // A player's hit (its own or its summon's), or a hit on a player (an enemy cast's applied amount on a party member).
+    if (!_spellHitsDebug || !caster || !victim)
+        return;
+    Player* const casterSide = caster->IsPlayer() ? caster->ToPlayer()
+        : (caster->IsSummon() && caster->GetOwnerGUID().IsPlayer() ? caster->GetCharmerOrOwnerPlayerOrPlayerItself() : nullptr);
+    if (!casterSide && victim->GetTypeId() != TYPEID_PLAYER)
         return;
 
     int32 sp = (type[0] == 'h')
         ? caster->SpellBaseHealingBonusDone(SPELL_SCHOOL_MASK_HOLY)
         : caster->SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_HOLY);
-    // The row is about the player side of the hit: the caster when it is a player, else the victim (an enemy's hit on a
-    // party member), so the guid column never holds a creature's counter.
+    // The row is about the player side of the hit: the caster when it is a player or its summon's owner (its
+    // caster_entry is the summon's entry), else the victim (an enemy's hit on a party member), so the guid column never
+    // holds a creature's counter.
     BotEvent ev("Combat", "metrics", "spellhit");
-    ev.Bot(caster->ToPlayer() ? caster->ToPlayer() : victim->ToPlayer());
+    ev.Bot(casterSide ? casterSide : victim->ToPlayer());
     ev.Str("caster", caster->GetName()).UInt("caster_entry", caster->GetEntry()).UInt("caster_guid", caster->GetGUID().GetCounter()).UInt("spell", spellId)
         .Str("victim", victim->GetName()).UInt("amount", amount).UInt("absorbed", absorbed).UInt("resisted", resisted)
         .UInt("blocked", blocked).Bool("crit", crit).Int("sp", sp).Str("kind", type).Emit();

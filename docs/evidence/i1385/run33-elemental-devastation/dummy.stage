@@ -1,0 +1,48 @@
+# Run 33 single-target check at the lone Raider's Training Dummy (spawn 850249): run 31's dummy.stage Devastation evoker and
+# Elemental shaman under fresh names (the Arcane mage is i1385ar's), one bot per spec, no party.
+defaults
+  level 90
+  goal none
+
+bot Kozalaq dracthyr alliance male evoker devastation
+  spec devastation
+  .bots give Kozalaq 244579 1 0 8791;8960;12214;12384;12497;13667;13696;13751;13836;14001 0
+  .bots give Kozalaq 272229 1 0 6652;12838;13668 1
+  .bots give Kozalaq 271499 1 0 6652;12846;13694;13697 2
+  .bots give Kozalaq 271504 1 0 6652;12846;13690;13698 4
+  .bots give Kozalaq 251155 1 0 6652;12699;12846;13440;13662;13696 5
+  .bots give Kozalaq 271500 1 0 6652;12846;13693;13698 6
+  .bots give Kozalaq 159371 1 0 6652;12699;12843;13440;13662 7
+  .bots give Kozalaq 159380 1 0 41;12699;12843;13440;13662;13696 8
+  .bots give Kozalaq 271502 1 0 6652;12846;13691;13697 9
+  .bots give Kozalaq 252258 1 0 6652;12699;12843;13440;13668 10
+  .bots give Kozalaq 273792 1 0 42;12699;12842;13440;13668 11
+  .bots give Kozalaq 273796 1 0 6652;12846 12
+  .bots give Kozalaq 270167 1 0 6652;12846;13334 13
+  .bots give Kozalaq 272225 1 0 6652;12841;13662 14
+  .bots give Kozalaq 273778 1 0 6652;12854 15
+  .bots give Kozalaq 245769 1 0 8790;8960;12214;12497;12693;13667;13751;13835;14001 16
+  at 0 -8757 356 101.2
+  .bots target Kozalaq victim spawn 850249
+
+bot Argyllaq dwarf male shaman elemental
+  spec elemental
+  talents CYQAAAAAAAAAAAAAAAAAAAAAAAAAAAzMbLzMmZmZZbZMMjBAAAAsYmNYADY2YCMLAwsMzMjx2iJMzsMWmZmZMsMLzYxMDzsMAgBAmZMMMA
+  .bots give Argyllaq 271483 1 0 1561;6652;12842;13440;13692;13696;13698 0
+  .bots give Argyllaq 272229 1 0 6652;12844;13668 1
+  .bots give Argyllaq 271481 1 0 6652;12846;13694;13697 2
+  .bots give Argyllaq 271486 1 0 6652;12846;13690;13698 4
+  .bots give Argyllaq 272253 1 0 6652;12845;13662;13696 5
+  .bots give Argyllaq 271482 1 0 6652;12843;13334;13693;13698 6
+  .bots give Argyllaq 272248 1 0 6652;12846;13662 7
+  .bots give Argyllaq 272254 1 0 6652;12844;13662;13696 8
+  .bots give Argyllaq 271484 1 0 6652;12844;13691;13697 9
+  .bots give Argyllaq 272147 1 0 6652;12844;13668 10
+  .bots give Argyllaq 272148 1 0 6652;12842;13668 11
+  .bots give Argyllaq 270167 1 0 6652;12844;13333 12
+  .bots give Argyllaq 274495 1 0 6652;12843 13
+  .bots give Argyllaq 251190 1 0 6652;12699;12844;13440;13662 14
+  .bots give Argyllaq 272266 1 0 6652;12846 15
+  .bots give Argyllaq 272276 1 0 6652;12846 16
+  at 0 -8757 352 101.2
+  .bots target Argyllaq victim spawn 850249
