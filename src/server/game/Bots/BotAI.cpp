@@ -4265,9 +4265,13 @@ bool BotAI::AssistHoldsForThreat(Unit* target, Player* anchor)
                 return !referenceIsTank || (enemy && enemy->GetVictim() == readAgainst);
             };
 
+            // An enemy the bot cannot attack (an encounter add that chases the player it fixates, with no threat
+            // to win) is not a fight the bot's damage can take from the tank: its threat share holds nothing.
             auto consider = [&](Unit* enemy)
             {
                 if (!enemy || !enemy->IsAlive() || !ThreatManager::CanHaveThreatList(enemy))
+                    return;
+                if (enemy != target && !me->IsValidAttackTarget(enemy))
                     return;
                 if (!heldByReference(enemy))
                     return;
