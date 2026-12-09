@@ -1,0 +1,40 @@
+Run 17 (slice i1385z, code b10fae0a68): The Coiled Altar (DungeonEncounter 3429) Intermission and Stage Three scripted
+as on retail; two organic wing 4 raid finder attempts (LFGDungeons 3319) from wing4-ez.stage and wing4-fz.stage.
+
+Retail mechanics (Warcraft Logs, recon_auras-0.out, recon_auras-1-20.out, recon_vessel.out; DB2 SpellEffect/Spell):
+- Intermission start (Malacrass's health runs out, held at 1): Deathguard 1304028 on Malacrass (-99% damage taken).
+  Within 1 s Malacrass's maximum health rises 109720810 -> 123984515 (x1.13); Zul'jan's maximum is 303877319 at his
+  first Intermission event (Stage One 132.1 M, x2.30). No aura carries either rise (no applybuff before it): the
+  creature's maximum health is set by the encounter.
+- +2.7-2.9 s: Malacrass casts Soulbinding 1304032 (35 s, aura 20: 2% of maximum health a second) on himself (with
+  1307130) and Zul'jan; +2.9-3.1 s Zul'jan casts Ghastly Regeneration 1304033 (35 s: aura 20 2% a second; aura 87
+  +100% damage taken, all schools) and 1304498 (fragment ruptures, 23 s). 35 ticks each: Zul'jan 203.5-212.7 M (70% of
+  his maximum), Malacrass 83.3-86.8 M (70%). Reclaim Essence 1287718 heals 1% of maximum on both, per fragment.
+- Zul'jan is attacked through the Intermission and held at 1 health (qJ8mfG3jVw6yMnB7 fight 8: 210 M dealt, every tick
+  lands on 1 health); he deals no damage in the Intermission (recon_vessel.out).
+- The Intermission ends on a timer: Soulbinding expires 35 s after its cast, Stage Three at 37.7-38.0 s; both bosses keep
+  the health it left (no reset). Soulbound 1313196 on both; its 1313204 is aura 300 SHARE_DAMAGE_PCT 100% to the other.
+  Shared damage: 187.2 s on J4VvNLbBcQgtnyM3 both bosses drop 10.3 M at once; when one dies (qJ8m: Zul'jan at 6 M, 3 s
+  in) the other continues alone; recorded damage is the larger pool.
+
+Answers: 1. Zul'jan's maximum health rises to 230% (Malacrass's to 113%) at the Intermission start, set by the encounter
+(no aura). 2. Stage Three is two pools with shared damage (each hit is dealt to both); recorded damage = the larger pool.
+3. A timer: Soulbinding's 35 s (Intermission 38 s); health does not end it (Zul'jan cannot die in it).
+
+Ours per pull (stage-damage.py, Server.log stage lines; M = damage the players dealt):
+pull           kill s  S1 s/M          S2 s/M          Int s/M (M/s)       S3 start Z / M          S3 s/M (Z+M)        total M
+retail median  211     65.6/132.1      73.3/109.7      38.0/126.1 (3.32)    82 M 27.1% / 87 M 70.6%  35.4/93.9 (59.2+34.7) 462
+a1 enc 1       471.7   139.1/132.1     129.6/109.7     38.0/51.4 (1.35)    161.3 M 53.1% / 86.8 M 70.0%  165.0/161.3 (137.2+24.1) 456.0
+a2 enc 3       474.6   135.8/132.1     130.1/109.7     38.0/49.9 (1.31)    162.8 M 53.6% / 86.8 M 70.0%  170.7/162.9 (139.3+23.6) 456.3
+Intermission heal on Zul'jan = S3 start + Intermission damage = 212.7 M both pulls (retail 203.5-212.7 M); Malacrass
+70.0% (retail 67.6-76.9%, median 70.6%). Maximum health 303877216 / 123984488 (retail 303877319 / 123984515).
+Stage Three recorded damage = Zul'jan's pool (the larger): 161.3 M against 161.3 / 86.8 M; Malacrass dies 76-80 s in.
+Intermission + Stage Three damage 212.7 / 212.8 M against retail 220.0 M (-3.3%); total 456 M against 462 M (-1.3%).
+The split between the Intermission and Stage Three, and every stage's length, follow the raid's damage rate: the bots
+deal 0.96 M/s in Stage One against retail's 2.02 M/s, so they deal 51 M in the Intermission (retail 126 M) and Stage
+Three starts Zul'jan at 161-163 M (retail 82 M). With retail's 126 M the same script starts him at 86.7 M.
+24 of 25 players hit Zul'jan in the Intermission from 4.1-6.9 s after its start (attackable at 2.9 s)
+(attempt*-intermission-*.txt); 0.01-0.03 M went to other targets.
+
+Ula'tek (unchanged code): 491.8 s and 491.2 s kills (run 15: 487.3 s, 470.5 s).
+Per-spec vs_ref Altar: spec-compare.txt (run 15 pulls beside run 17's).

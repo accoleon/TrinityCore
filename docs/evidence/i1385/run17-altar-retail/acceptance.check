@@ -1,0 +1,12 @@
+# The Coiled Altar Intermission and Stage Three as on retail, two organic wing 4 raid finder attempts (this boot).
+log "3429 t=.*Zul'jan \(257911\) maximum health 132120536 -> 303877216 \(230%\), health 1" >= 2
+log "3429 t=.*Hex Lord Malacrass \(259854\) maximum health 109720784 -> 123984488 \(113%\)" >= 2
+log "3429 t=.*Zul'jan \(257911\) casts 1304033 Ghastly Regeneration" >= 2
+log "3429 t=.*Hex Lord Malacrass \(259854\) casts 1304032 Soulbinding" >= 2
+log "3429 t=.*Hex Lord Malacrass \(259854\) starts Stage Three at 8[4-9][0-9]{6} health" >= 2
+log "3429 t=.*Zul'jan \(257911\) starts Stage Three at" >= 2
+log "3429 t=.*shared health: " >= 2
+log "3429 t=.*Zul'jan \(257911\) stage Intermission -> Stage Three" >= 2
+log "encounter [0-9]+ 'The Coiled Altar' \(DungeonEncounter 3429\) .* closed kill" >= 2
+log "encounter [0-9]+ 'Ula'tek' \(DungeonEncounter 3492\) .* closed kill" >= 2
+log "encounter [0-9]+ 'The Coiled Altar' .* closed wipe" == 0

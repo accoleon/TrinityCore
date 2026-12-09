@@ -1,0 +1,12 @@
+PASS  2  log  2 >= 2  3429 t=.*Zul'jan \(257911\) maximum health 132120536 -> 3038
+PASS  3  log  2 >= 2  3429 t=.*Hex Lord Malacrass \(259854\) maximum health 109720
+PASS  4  log  2 >= 2  3429 t=.*Zul'jan \(257911\) casts 1304033 Ghastly Regenerati
+PASS  5  log  2 >= 2  3429 t=.*Hex Lord Malacrass \(259854\) casts 1304032 Soulbin
+PASS  6  log  2 >= 2  3429 t=.*Hex Lord Malacrass \(259854\) starts Stage Three at
+PASS  7  log  2 >= 2  3429 t=.*Zul'jan \(257911\) starts Stage Three at
+PASS  8  log  156 >= 2  3429 t=.*shared health: 
+PASS  9  log  2 >= 2  3429 t=.*Zul'jan \(257911\) stage Intermission -> Stage Thre
+PASS  10  log  2 >= 2  encounter [0-9]+ 'The Coiled Altar' \(DungeonEncounter 3429\
+PASS  11  log  2 >= 2  encounter [0-9]+ 'Ula'tek' \(DungeonEncounter 3492\) .* clos
+PASS  12  log  0 == 0  encounter [0-9]+ 'The Coiled Altar' .* closed wipe
+check: 11 passed, 0 failed
