@@ -1035,20 +1035,22 @@ std::string BotStageMgr::Summary(BotStageBot const& planned) const
 
 void BotStageMgr::Finish()
 {
-    if (_run->Out)
-        for (BotStageBot const& bot : _run->Plan.Bots)
-            _run->Out << Summary(bot) << '\n';
-
     std::string const done = Trinity::StringFormat("Stage '{}' done: {} lines, {} ok, {} failed, {} refused, {} timed out, {} ms",
         _run->Plan.File, _run->Total, _run->Ok, _run->Failed, _run->Refused, _run->TimedOut, getMSTimeDiff(_run->StartMs, getMSTime()));
-    TC_LOG_INFO("bots", "Stage '{}' world thread: the runner's longest update {} ms, its longest line {} ms (L{} {})", _run->Plan.File,
-        _run->MaxTickMs, _run->MaxLineMs, _run->MaxLine, _run->MaxLineText);
-    TC_LOG_INFO("bots", "{}", done);
+
+    // The `.out` is complete and closed before Bots.log says the run is done: a reader waiting on the done line
+    // reads the whole file.
     if (_run->Out)
     {
+        for (BotStageBot const& bot : _run->Plan.Bots)
+            _run->Out << Summary(bot) << '\n';
         _run->Out << done << '\n';
         _run->Out.close();
     }
+
+    TC_LOG_INFO("bots", "Stage '{}' world thread: the runner's longest update {} ms, its longest line {} ms (L{} {})", _run->Plan.File,
+        _run->MaxTickMs, _run->MaxLineMs, _run->MaxLine, _run->MaxLineText);
+    TC_LOG_INFO("bots", "{}", done);
     _run.reset();
 }
 
