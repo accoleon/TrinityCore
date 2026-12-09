@@ -534,6 +534,24 @@ BotWalkValidator::Result BotWalkValidator::Validate(Unit const* unit, Movement::
                         return Verdict::Stop;
                     return refuse(Reason::AboveGround, g, -gap);
                 }
+                // A deliberate drop's line above the ground carries the body through the air: the rays run along the line
+                // itself (knee and head height), not from the walker on the ground below it.
+                if (options.DeliberateDrop && -gap > Z_TOL_ABOVE_YD)
+                {
+                    if (!los(px, py, lineZ + KNEE_YD, jx, jy, lineZ + KNEE_YD))
+                    {
+                        hitAt(px, py, lineZ + KNEE_YD, jx, jy, lineZ + KNEE_YD);
+                        out.Hit = true;
+                        return refuse(Reason::KneeHit, g, KNEE_YD);
+                    }
+                    if (!los(px, py, lineZ + head, jx, jy, lineZ + head))
+                    {
+                        hitAt(px, py, lineZ + head, jx, jy, lineZ + head);
+                        out.Hit = true;
+                        return refuse(Reason::HeadHit, g, head);
+                    }
+                    return Verdict::Pass;
+                }
 
                 // A sustained run steeper than 50 degrees: the rise over the last SLOPE_WINDOW_YD, one step-up of slack.
                 {
