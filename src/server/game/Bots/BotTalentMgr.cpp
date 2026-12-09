@@ -867,7 +867,14 @@ void BotTalentMgr::UpdateBot(Player* bot)
         }
         bot->UpdateTraitConfig(std::move(selection), 0, false);
         if (checked.Pending)
+        {
+            // The ranks are committed once the action bars of the new identifier load; this row carries the
+            // count, the `phase=selection` row that follows carries none.
+            BotEvent("Combat", "spec", "talent").Bot(bot).UInt("spec", specId).UInt("ranks", applied).UInt("level", bot->GetLevel())
+                .Str("mode", mode).Str("build", buildName).Bool("replaced", replace).UInt("left_ranks", leftRanks)
+                .Str("left_nodes", leftNodes).Str("phase", "commit").Emit();
             return;
+        }
     }
     else
     {
