@@ -59,7 +59,12 @@ namespace
             take(At, over.At);
             if (over.Gear) { Gear = over.Gear; Provision.reset(); }
             if (over.Provision) { Provision = over.Provision; Gear.reset(); }
-            Quests.insert(Quests.end(), over.Quests.begin(), over.Quests.end());
+            // Per quest id the higher layer's state replaces the lower one's.
+            for (QuestReq const& req : over.Quests)
+            {
+                std::erase_if(Quests, [&](QuestReq const& have) { return have.QuestId == req.QuestId; });
+                Quests.push_back(req);
+            }
             Escapes.insert(Escapes.end(), over.Escapes.begin(), over.Escapes.end());
         }
     };
@@ -682,6 +687,11 @@ namespace
             Props props, simc;
             for (Prop const& prop : list)
                 Property(prop, props, simc);
+            // One block names a quest once: two states of it in one layer have no order to settle them.
+            std::map<uint32, uint32> questLines;
+            for (QuestReq const& req : props.Quests)
+                if (auto [itr, added] = questLines.emplace(req.QuestId, req.Line); !added)
+                    Error(req.Line, Trinity::StringFormat("quest {} is named twice in one block (L{} and L{})", req.QuestId, Where(itr->second), Where(req.Line)));
             if (simcOut)
             {
                 *simcOut = simc;

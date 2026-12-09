@@ -1,0 +1,8 @@
+# The template rewards quest 79437; the bot's own line holds it at 1/3. Per quest id the higher layer replaces the
+# lower one, so the run emits only the bot's `quest 79437 held` action (no `rewarded` line in the .out).
+template Rewarded
+  quests rewarded 79437
+
+bot Fixquest Human Female Warrior Arms from Rewarded
+  goal none
+  quest 79437 held 1/3
