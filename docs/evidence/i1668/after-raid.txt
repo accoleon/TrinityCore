@@ -1,0 +1,43 @@
+### raid step: wing1-tq.stage queued and entered (bots dungeon status: in dungeon 25)  (2026-12-09T23:33:26Z)
+Bots: 34 logged in, 25 queued by this manager (queued 0, role check 0, proposal 0, in dungeon 25).
+Bot 'Argylltq' (class 7, level 90) HasSpell(191634) = 1
+Bot 'Argylltq' (class 7, level 90) HasSpell(114050) = 1
+Bot 'Kozaltq' (class 13, level 90) HasSpell(375087) = 1
+Bot 'Kozaltq' (class 13, level 90) HasSpell(359073) = 1
+Bot 'Kozaltq' (class 13, level 90) HasSpell(431442) = 0
+node 94892 entry 117489 rank 0+1 spell 454009 'Tempest' known 0 passive 1 aura 0
+Bot 'Argylltq' spec 262 config 1796859190 subtree 56: 81 entries, 80 with a spell, 1 not known, 61 passive, 1 passive without its aura
+node 94950 entry 117547 rank 0+1 spell 1264269 'Legacy of the Lifebinder' known 0 passive 1 aura 0
+node 94954 entry 117551 rank 0+1 spell 431442 'Chrono Flame' known 0 passive 1 aura 0
+Bot 'Kozaltq' spec 1467 config 1796859165 subtree 36: 79 entries, 78 with a spell, 2 not known, 65 passive, 2 passive without its aura
+
+### raid step: trash combat inside wing 1 (Bots.log: 12 Argylltq combat_facing_end lines)  (2026-12-09T23:39:13Z)
+Bot 'Argylltq' (class 7, level 90) HasSpell(191634) = 1
+Bot 'Argylltq' (class 7, level 90) HasSpell(114050) = 1
+Bot 'Kozaltq' (class 13, level 90) HasSpell(375087) = 1
+Bot 'Kozaltq' (class 13, level 90) HasSpell(359073) = 1
+Bot 'Kozaltq' (class 13, level 90) HasSpell(431442) = 0
+Bot 'Argylltq' spec 262 config 1796859190 subtree 56: 81 entries, 80 with a spell, 1 not known, 61 passive, 1 passive without its aura
+Bot 'Kozaltq' spec 1467 config 1796859165 subtree 36: 79 entries, 78 with a spell, 2 not known, 65 passive, 2 passive without its aura
+
+### raid step: after the Nek'zali pull (BotEncounterReport: encounter 1 'Nek'zali the Soulcoiler' (DungeonEncounter 3470) map 3004 instance 1 difficulty 17 closed wipe after 588.4 s: 25 players, 1022 spell rows, 69 targets, 28 deaths, 229 notes; hooks 75261 calls, mean 997 ns)  (2026-12-09T23:46:06Z)
+Bot 'Argylltq' (class 7, level 90) HasSpell(191634) = 1
+Bot 'Argylltq' (class 7, level 90) HasSpell(114050) = 1
+Bot 'Kozaltq' (class 13, level 90) HasSpell(375087) = 1
+Bot 'Kozaltq' (class 13, level 90) HasSpell(359073) = 1
+Bot 'Kozaltq' (class 13, level 90) HasSpell(431442) = 0
+node 94892 entry 117489 rank 0+1 spell 454009 'Tempest' known 0 passive 1 aura 0
+Bot 'Argylltq' spec 262 config 1796859190 subtree 56: 81 entries, 80 with a spell, 1 not known, 61 passive, 1 passive without its aura
+node 94950 entry 117547 rank 0+1 spell 1264269 'Legacy of the Lifebinder' known 0 passive 1 aura 0
+node 94954 entry 117551 rank 0+1 spell 431442 'Chrono Flame' known 0 passive 1 aura 0
+Bot 'Kozaltq' spec 1467 config 1796859165 subtree 36: 79 entries, 78 with a spell, 2 not known, 65 passive, 2 passive without its aura
+
+### raid step: worldserver restart  (2026-12-09T23:50:29Z)
+Bot 'Argylltq' (class 7, level 90) HasSpell(191634) = 1
+Bot 'Argylltq' (class 7, level 90) HasSpell(114050) = 1
+Bot 'Kozaltq' is not online.
+Bot 'Kozaltq' is not online.
+Bot 'Kozaltq' is not online.
+Bot 'Argylltq' spec 262 config 1796859190 subtree 56: 81 entries, 80 with a spell, 1 not known, 61 passive, 1 passive without its aura
+Bot 'Kozaltq' is not online.
+

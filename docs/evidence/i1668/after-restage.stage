@@ -1,0 +1,57 @@
+# Re-stage of after.stage without the dummy target lines (the bots stay out of combat for the spec and talents lines).
+defaults
+  level 90
+  goal none
+
+bot Argyllts dwarf male shaman elemental
+  spec elemental
+  talents CYQAAAAAAAAAAAAAAAAAAAAAAAAAAAzMbLzMmZmZZbZMMjBAAAAsYmNYADY2YCMLAwsMzMjx2iJMzsMWmZmZMsMLzYxMDzsMAgBAmZMMMA
+  .bots give Argyllts 271483 1 0 1561;6652;12842;13440;13692;13696;13698 0
+  .bots give Argyllts 272229 1 0 6652;12844;13668 1
+  .bots give Argyllts 271481 1 0 6652;12846;13694;13697 2
+  .bots give Argyllts 271486 1 0 6652;12846;13690;13698 4
+  .bots give Argyllts 272253 1 0 6652;12845;13662;13696 5
+  .bots give Argyllts 271482 1 0 6652;12843;13334;13693;13698 6
+  .bots give Argyllts 272248 1 0 6652;12846;13662 7
+  .bots give Argyllts 272254 1 0 6652;12844;13662;13696 8
+  .bots give Argyllts 271484 1 0 6652;12844;13691;13697 9
+  .bots give Argyllts 272147 1 0 6652;12844;13668 10
+  .bots give Argyllts 272148 1 0 6652;12842;13668 11
+  .bots give Argyllts 270167 1 0 6652;12844;13333 12
+  .bots give Argyllts 274495 1 0 6652;12843 13
+  .bots give Argyllts 251190 1 0 6652;12699;12844;13440;13662 14
+  .bots give Argyllts 272266 1 0 6652;12846 15
+  .bots give Argyllts 272276 1 0 6652;12846 16
+  at 0 -8757 352 101.2
+
+bot Argylltu dwarf male shaman elemental
+  spec elemental
+  at 0 -8757 348 101.2
+
+bot Kozalts dracthyr alliance male evoker devastation
+  spec devastation
+  .bots give Kozalts 244579 1 0 8791;8960;12214;12384;12497;13667;13696;13751;13836;14001 0
+  .bots give Kozalts 272229 1 0 6652;12838;13668 1
+  .bots give Kozalts 271499 1 0 6652;12846;13694;13697 2
+  .bots give Kozalts 271504 1 0 6652;12846;13690;13698 4
+  .bots give Kozalts 251155 1 0 6652;12699;12846;13440;13662;13696 5
+  .bots give Kozalts 271500 1 0 6652;12846;13693;13698 6
+  .bots give Kozalts 159371 1 0 6652;12699;12843;13440;13662 7
+  .bots give Kozalts 159380 1 0 41;12699;12843;13440;13662;13696 8
+  .bots give Kozalts 271502 1 0 6652;12846;13691;13697 9
+  .bots give Kozalts 252258 1 0 6652;12699;12843;13440;13668 10
+  .bots give Kozalts 273792 1 0 42;12699;12842;13440;13668 11
+  .bots give Kozalts 273796 1 0 6652;12846 12
+  .bots give Kozalts 270167 1 0 6652;12846;13334 13
+  .bots give Kozalts 272225 1 0 6652;12841;13662 14
+  .bots give Kozalts 273778 1 0 6652;12854 15
+  .bots give Kozalts 245769 1 0 8790;8960;12214;12497;12693;13667;13751;13835;14001 16
+  at 0 -8757 356 101.2
+
+bot Kozaltu dracthyr alliance male evoker devastation
+  spec devastation
+  at 0 -8757 360 101.2
+
+bot Mirtu human male mage arcane
+  spec arcane
+  at 0 -8757 364 101.2

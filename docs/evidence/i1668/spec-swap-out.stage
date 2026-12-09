@@ -1,0 +1,13 @@
+# Spec swap, out: Argyllts to Enhancement, Kozaltu to Augmentation, Mirtu to Fire (Player::ActivateTalentGroup).
+defaults
+  level 90
+  goal none
+
+bot Argyllts dwarf male shaman enhancement
+  spec enhancement
+
+bot Kozaltu dracthyr alliance male evoker augmentation
+  spec augmentation
+
+bot Mirtu human male mage fire
+  spec fire

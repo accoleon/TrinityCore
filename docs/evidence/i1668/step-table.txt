@@ -1,0 +1,28 @@
+# Item 1668: bots knows per step. Before = binary e877d9ef0ae0+ (bots tip + two temporary DIAG1668 log lines);
+# after = 280fbc2c6ca1 (Player::RemoveTalent keeps a trait-taught spell). Raw replies: before-restage.txt, after-steps.txt, after-raid.txt.
+# "traitcheck not known" counts only entries of the inactive hero subtree (granted keystones: Tempest 454009 subtree 55,
+# Legacy of the Lifebinder 1264269 subtree 37, Chrono Flame 431442 subtree 38, Splintering Sorcery 443739 subtree 40).
+
+before (Argylltr, trace-elemental.stage, talents line)
+step                               191634 Stormkeeper  114050 Ascendance  traitcheck not known
+stage                              1                   1                  1 (Tempest)
+idle 7 min, dummy combat           1                   1                  -
+re-stage (level 90 line)           0                   0                  3 (Tempest, Stormkeeper, Ascendance)
+  cause: DIAG1668 InitTalentForLevel player Argylltr level 90 tiers 6
+         DIAG1668 RemoveTalent player Argylltr talent 22153 tier 6 spell 191634 trait-held
+         DIAG1668 RemoveTalent player Argylltr talent 21675 tier 6 spell 114050 trait-held
+
+after (all reads 1 for the bought spells; 431442 Chrono Flame 0 on every evoker)
+step                               Argyllts Argylltu  Kozalts Kozaltu       Mirtu   Argylltq  Kozaltq      traitcheck not known
+                                   191634/114050      375087/359073/431442  365350  191634/114050 375087/359073/431442
+stage                              1/1      1/1       1/1/0   1/1/0         1       1/1       1/1/0        inactive-subtree keystones only
+idle 5 min + dummy combat          1/1      1/1       1/1/0   1/1/0         1       -         -            same
+raid finder queue + wing 3316      -        -         -       -             -       1/1       1/1/0        same
+raid trash combat                  -        -         -       -             -       1/1       1/1/0        same
+Nek'zali pull (wipe 588.4 s)       -        -         -       -             -       1/1       1/1/0        same
+logout + login                     1/1      1/1       1/1/0   1/1/0         1       -         -            same
+re-stage (level 90 line)           1/1      1/1       1/1/0   1/1/0         1       -         -            same
+spec swap out and back             1/1      -         -       1/1/0         1       -         -            same
+worldserver restart                1/1      1/1       1/1/0   1/1/0         1       1/1       offline      same
+Argylltr (lost both before) after the fixed restart: 191634 = 1, 114050 = 1.
+Kozaltq stayed offline after the restart: its roster row is mode auto, beyond Bot.AutoLogin.Max.

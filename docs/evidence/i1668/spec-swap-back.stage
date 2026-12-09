@@ -1,0 +1,13 @@
+# Spec swap, back: Argyllts to Elemental, Kozaltu to Devastation, Mirtu to Arcane (Player::ActivateTalentGroup).
+defaults
+  level 90
+  goal none
+
+bot Argyllts dwarf male shaman elemental
+  spec elemental
+
+bot Kozaltu dracthyr alliance male evoker devastation
+  spec devastation
+
+bot Mirtu human male mage arcane
+  spec arcane
