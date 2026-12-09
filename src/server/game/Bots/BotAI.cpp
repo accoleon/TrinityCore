@@ -5421,7 +5421,11 @@ bool BotAI::TakeBandLineOfSight(Unit* target, float maxRange)
     BotEvent("Combat", "spacing", "posture").Bot(me).Str("what", "take_line_of_sight").Str("target", target->GetName())
         .UInt("entry", target->GetEntry()).Real("from_yd", me->GetDistance(target)).Real("stand_yd", standRange)
         .Real("walk_yd", me->GetExactDist(stand.x, stand.y, stand.z)).Emit();
-    me->GetMotionMaster()->MovePoint(0, stand.x, stand.y, stand.z);
+    {
+        float dx = stand.x, dy = stand.y, dz = stand.z;
+        BotEncounter::DetourFor(me, dx, dy, dz);
+        me->GetMotionMaster()->MovePoint(0, dx, dy, dz);
+    }
     return true;
 }
 
@@ -6379,7 +6383,11 @@ bool BotAI::UpdateStandSpot(Unit* target, CombatPosture posture)
                 .UInt("left_ms", uint32(std::max(spell->GetTimer(), 0))).Str("source", "boss_band").Emit();
             me->InterruptSpell(slot, slot == CURRENT_CHANNELED_SPELL);
         }
-    motion->MovePoint(0, pick.X, pick.Y, pick.Z);
+    {
+        float dx = pick.X, dy = pick.Y, dz = pick.Z;
+        BotEncounter::DetourFor(me, dx, dy, dz);
+        motion->MovePoint(0, dx, dy, dz);
+    }
     _stand.Move = motion->GetCurrentMovementGenerator(MOTION_SLOT_ACTIVE);
     return true;
 }
@@ -6786,7 +6794,11 @@ bool BotAI::MeleeGateHolds(Unit* target, float wantRel)
     {
         // Another layer installed a chase: the spot's walk replaces it.
         if (_meleeGateSpotSet && me->GetExactDist(_meleeGateSpot) > 0.5f)
-            motion->MovePoint(0, _meleeGateSpot.GetPositionX(), _meleeGateSpot.GetPositionY(), _meleeGateSpot.GetPositionZ());
+            {
+                float gx = _meleeGateSpot.GetPositionX(), gy = _meleeGateSpot.GetPositionY(), gz = _meleeGateSpot.GetPositionZ();
+                BotEncounter::DetourFor(me, gx, gy, gz);
+                motion->MovePoint(0, gx, gy, gz);
+            }
         else
         {
             motion->MoveIdle();
@@ -6883,7 +6895,11 @@ void BotAI::MeleeGatePick(Unit* target, float wantRel, char const* why, Creature
         _meleeGateHeld = !found;
         _meleeGateSpot.Relocate(px, py, pz);
         if (me->GetExactDist(px, py, pz) > 0.5f)
-            motion->MovePoint(0, px, py, pz);
+            {
+                float dx = px, dy = py, dz = pz;
+                BotEncounter::DetourFor(me, dx, dy, dz);
+                motion->MovePoint(0, dx, dy, dz);
+            }
         else if (active == CHASE_MOTION_TYPE || active == POINT_MOTION_TYPE || active == FOLLOW_MOTION_TYPE)
         {
             motion->MoveIdle();
@@ -7361,7 +7377,11 @@ bool BotAI::TankStepBack(Unit* target, bool inReach, uint32 behind, uint32 attac
 
     // It keeps facing its victim from the new spot (a point move turns a unit along its path).
     float const face = Position::NormalizeOrientation(std::atan2(target->GetPositionY() - y, target->GetPositionX() - x));
-    me->GetMotionMaster()->MovePoint(0, x, y, z, true, face);
+    {
+        float dx = x, dy = y, dz = z;
+        BotEncounter::DetourFor(me, dx, dy, dz);
+        me->GetMotionMaster()->MovePoint(0, dx, dy, dz, true, face);
+    }
     _tankStepActive = true;
 
     // Diagnostic only: the point's x/y/z after UpdateAllowedPositionZ and the z it started from.
@@ -12084,7 +12104,11 @@ bool BotAI::UpdateEncounterSoak()
                         float const y = caster->GetPositionY() + 2.0f * std::sin(angle);
                         float z = caster->GetPositionZ();
                         me->UpdateAllowedPositionZ(x, y, z);
-                        me->GetMotionMaster()->MovePoint(0, x, y, z);
+                        {
+                            float dx = x, dy = y, dz = z;
+                            BotEncounter::DetourFor(me, dx, dy, dz);
+                            me->GetMotionMaster()->MovePoint(0, dx, dy, dz);
+                        }
                     }
                 }
                 else if (me->isMoving())
@@ -12154,7 +12178,11 @@ bool BotAI::UpdateEncounterSoak()
                     float const y = marked->GetPositionY() + 1.5f * std::sin(angle);
                     float z = marked->GetPositionZ();
                     me->UpdateAllowedPositionZ(x, y, z);
-                    me->GetMotionMaster()->MovePoint(0, x, y, z);
+                    {
+                        float dx = x, dy = y, dz = z;
+                        BotEncounter::DetourFor(me, dx, dy, dz);
+                        me->GetMotionMaster()->MovePoint(0, dx, dy, dz);
+                    }
                 }
             }
             else if (me->isMoving())
@@ -12363,30 +12391,50 @@ bool BotAI::UpdateEncounterWalkOut()
             away = policy->Stand.Bearing;
         std::vector<BotHazard::Hazard> const hazards = BotHazard::CollectShared(me, BotHazard::SEARCH_RANGE);
         VictimHold const noHold;
-        bool found = false;
-        uint32 tried = 0;
-        for (float const distance : { rule->Yards + 4.0f, rule->Yards + 8.0f, rule->Yards + 1.0f })
+        // The candidates the rule's yards from the members' centre, away from it first: the spot farthest from the
+        // nearest member (up to the rule's yards) wins, then the shortest walk.
+        struct Candidate
         {
-            for (float const offset : { 0.0f, 0.35f, -0.35f, 0.7f, -0.7f, 1.05f, -1.05f, 1.4f, -1.4f, 1.75f, -1.75f })
+            float X;
+            float Y;
+            float Clear;
+            float Travel;
+        };
+        std::vector<Candidate> candidates;
+        uint32 tried = 0;
+        for (float const distance : { rule->Yards + 2.0f, rule->Yards + 6.0f, rule->Yards + 10.0f })
+            for (uint32 i = 0; i < 24; ++i)
             {
-                float const angle = away + offset;
+                float const angle = away + float(2.0 * M_PI) * float(i) / 24.0f;
                 float const x = centreX + std::cos(angle) * distance;
                 float const y = centreY + std::sin(angle) * distance;
                 ++tried;
                 if (hasNoGo && BotEncounter::InsideNoGo(noGo, x, y, me->GetCombatReach() + 1.0f))
                     continue;
-                if (nearestMember(x, y) < rule->Yards || EncounterSpotInHazard(me, hazards, policy, x, y))
+                if (EncounterSpotInHazard(me, hazards, policy, x, y))
                     continue;
-                float z = 0.0f;
-                if (!EscapeSpotUsable(me, noHold, x, y, z))
-                    continue;
-                _encounterWalkOutX = x;
-                _encounterWalkOutY = y;
-                found = true;
-                break;
+                float const travel = me->GetExactDist2d(x, y);
+                candidates.push_back({ x, y, std::min(nearestMember(x, y), rule->Yards), travel });
             }
-            if (found)
+        std::sort(candidates.begin(), candidates.end(), [](Candidate const& a, Candidate const& b)
+        {
+            if (std::fabs(a.Clear - b.Clear) > 2.0f)
+                return a.Clear > b.Clear;
+            return a.Travel < b.Travel;
+        });
+        bool found = false;
+        uint32 queries = 0;
+        for (Candidate const& candidate : candidates)
+        {
+            if (queries++ >= 8)
                 break;
+            float z = 0.0f;
+            if (!EscapeSpotUsable(me, noHold, candidate.X, candidate.Y, z))
+                continue;
+            _encounterWalkOutX = candidate.X;
+            _encounterWalkOutY = candidate.Y;
+            found = true;
+            break;
         }
         if (!found)
         {

@@ -127,6 +127,9 @@ namespace BotEncounter
     /// A walk from (fromX, fromY) to (toX, toY) whose straight line crosses the disk grown by `clearance` goes round
     /// it: true and the next waypoint on the disk's rim, on the shorter side. False when the line stays outside.
     bool NoGoDetour(NoGo const& noGo, float clearance, float fromX, float fromY, float toX, float toY, float& wx, float& wy);
+    /// A walk of `bot` to (x, y, z) that crosses the no-go disk of its engaged encounter is rewritten to the next waypoint
+    /// round it; true when it was.
+    bool DetourFor(Player const* bot, float& x, float& y, float& z);
     /// Whether a dispel of `auraId` on `unit` waits (the policy's carried aura while the bearer is too near the disk
     /// or another member).
     bool DispelHeld(Unit const* unit, uint32 auraId);

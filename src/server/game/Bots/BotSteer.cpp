@@ -16,6 +16,7 @@
  */
 
 #include "BotSteer.h"
+#include "BotEncounter.h"
 #include "BotDungeonMgr.h"
 #include "BotEventLog.h"
 #include "BotMgr.h"
@@ -1573,6 +1574,9 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
 
     // A finished landing air leg clears FLYING before this call decides how to steer.
     NoteAirLanding(bot);
+
+    // A walk across an engaged encounter's no-go disk goes round it.
+    BotEncounter::DetourFor(bot, x, y, z);
 
     ObjectGuid const guid = bot->GetGUID();
     SteerState st;

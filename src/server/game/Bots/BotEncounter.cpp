@@ -197,14 +197,21 @@ bool NoGoDetour(NoGo const& noGo, float clearance, float fromX, float fromY, flo
     if (std::hypot(nearX - noGo.X, nearY - noGo.Y) >= radius)
         return false;
 
-    // Round the rim on the shorter side, a step of at most 50 degrees at a time from the walker's own bearing.
+    // Round the rim on the shorter side, by the rim points every 30 degrees: the next one ahead of the walker's own
+    // bearing (a fixed point, so a walk re-planned every tick keeps its waypoint until it gets there).
+    constexpr float RimStep = float(M_PI) / 6.0f;
     float const fromAngle = std::atan2(fromY - noGo.Y, fromX - noGo.X);
     float const toAngle = std::atan2(toY - noGo.Y, toX - noGo.X);
-    float diff = std::remainder(toAngle - fromAngle, float(2.0 * M_PI));
-    float const step = std::copysign(std::min(std::fabs(diff), 0.87f), diff == 0.0f ? 1.0f : diff);
-    float const ring = std::max(radius + 1.5f, std::min(std::hypot(fromX - noGo.X, fromY - noGo.Y), radius + 4.0f));
-    wx = noGo.X + std::cos(fromAngle + step) * ring;
-    wy = noGo.Y + std::sin(fromAngle + step) * ring;
+    float const diff = std::remainder(toAngle - fromAngle, float(2.0 * M_PI));
+    float const sign = diff < 0.0f ? -1.0f : 1.0f;
+    // The next rim point at least 10 degrees ahead, but never past the destination's own bearing.
+    float const ahead = fromAngle + sign * 0.17f;
+    float next = sign > 0.0f ? std::ceil(ahead / RimStep) * RimStep : std::floor(ahead / RimStep) * RimStep;
+    if (std::fabs(std::remainder(next - fromAngle, float(2.0 * M_PI))) > std::fabs(diff))
+        next = toAngle;
+    float const ring = radius / std::cos(RimStep / 2.0f) + 1.0f;
+    wx = noGo.X + std::cos(next) * ring;
+    wy = noGo.Y + std::sin(next) * ring;
     return true;
 }
 
@@ -234,5 +241,21 @@ bool DispelHeld(Unit const* unit, uint32 auraId)
                 return true;
         }
     return false;
+}
+
+bool DetourFor(Player const* bot, float& x, float& y, float& z)
+{
+    NoGo noGo;
+    if (!bot || !ActiveNoGo(bot, noGo))
+        return false;
+    float wx = 0.0f;
+    float wy = 0.0f;
+    if (!NoGoDetour(noGo, bot->GetCombatReach() + 1.0f, bot->GetPositionX(), bot->GetPositionY(), x, y, wx, wy))
+        return false;
+    x = wx;
+    y = wy;
+    z = bot->GetPositionZ();
+    bot->UpdateAllowedPositionZ(x, y, z);
+    return true;
 }
 }
