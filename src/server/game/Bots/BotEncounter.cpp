@@ -18,6 +18,7 @@
 #include "BotEncounter.h"
 #include "Creature.h"
 #include "Map.h"
+#include "MoveSpline.h"
 #include "Player.h"
 #include <algorithm>
 
@@ -34,14 +35,14 @@ namespace
         {
             // Nek'zali the Soulcoiler (The Venomous Abyss): the Echoes of Jawae (Tether of Awakening shields her
             // until both die) before the Restless Amani walking to the Soulcoil Well; the Echo's Hungering Pyre is
-            // split between the players within 10 yd; Hollowing Strikes stacks on her tank. The damage dealers split over the
-            // walking Restless Amani while she is not tethered.
+            // split between the players within 10 yd (ten soak it); Hollowing Strikes stacks on her tank (the other tank takes her
+            // at six). The spell casters break the walking Restless Amani's barriers while she is not tethered.
             {
                 3004, 3470, { 259927 },
                 { 263050, 261509 },
                 1289696,
-                { { 263050, 1289855, 10.0f, 4 } },
-                { 1284109, 3 },
+                { { 263050, 1289855, 10.0f, 10 } },
+                { 1284109, 6 },
                 { },
                 { 261509 }
             },
@@ -126,6 +127,18 @@ int PriorityRank(uint32 mapId, uint32 entry)
                 return int(i);
     }
     return -1;
+}
+
+bool IsWalkingSpreadAdd(Unit const* unit)
+{
+    Creature const* const creature = unit ? unit->ToCreature() : nullptr;
+    if (!creature || !creature->IsAlive() || !creature->GetMap() || creature->movespline->Finalized())
+        return false;
+    for (Policy const& policy : Policies())
+        if (policy.MapId == creature->GetMapId()
+            && std::find(policy.SpreadAdds.begin(), policy.SpreadAdds.end(), creature->GetEntry()) != policy.SpreadAdds.end())
+            return true;
+    return false;
 }
 
 bool IsPriorityAddInCombat(Unit const* unit)

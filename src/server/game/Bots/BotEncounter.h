@@ -80,6 +80,8 @@ namespace BotEncounter
     int PriorityRank(uint32 mapId, uint32 entry);
     /// Whether `unit` is a priority add of a policy of its map and is in combat (the party's fight while it lives).
     bool IsPriorityAddInCombat(Unit const* unit);
+    /// Whether `unit` is an encounter's walking add (a spread add of a policy of its map), alive and on the move.
+    bool IsWalkingSpreadAdd(Unit const* unit);
 }
 
 #endif
