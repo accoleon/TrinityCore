@@ -1,0 +1,20 @@
+$ DB_CONTAINER=wow-i1385n-db GUIDE_OUT=stacks/active/i1385n/guide-routes tools/guide-compiler/import-routes.sh --compile
+110:dungeon step paths replaced by step-path-overrides.tsv: 4 step(s)
+5681:path rows: 9356 imported, 9329 in routes_paths.sql
+5697:done. bot_guide_step rows: 459811, bot_guide_map rows: 1283, bot_instance_route rows: 4437
+
+$ rg "^INSERT INTO bot_guide_step_path .*\((260921|260949|260950|260970)," routes_paths.sql | wc -l
+19
+
+# before the import (after the boot that re-applied the emptied migrations):
+$ observe i1385n db "SELECT step_id, COUNT(*) FROM bot_guide_step_path WHERE step_id IN (260921,260949,260950,260970) GROUP BY step_id"
+(no rows)
+
+# after the import:
+step_id	npc_id	action	points	walk
+260921	257347	kill	13	698.6,524 698.6,566 683.1,653 608,672 541.5,669.4 424.8,673.5 383.4,680.6 340.4,663.7 323.4,604.3 320.4,536.6 330.4,488.1 326,488 357,457
+260949	257911	kill	2	1071,0 1112,0
+260950	259854	kill	2	1071,0 1112,0
+260970	268956	kill	2	1203,0 1245,0
+points
+19
