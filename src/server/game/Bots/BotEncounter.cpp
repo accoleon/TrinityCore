@@ -48,7 +48,7 @@ namespace
             // its Latent Cultist 30 yd or more from the well on the raid's side, in a healer's reach, and is dispelled only
             // there and clear of the other members; the Latent
             // Cultist bursts (1292899) at the spot 5.1 s after Essence Rend ends. The target of Possession Barrage walks
-            // 30 yd from the raid for the cast; the other tank taunts her at the cast's start, so she stays at her stand. The
+            // 30 yd from the raid for the cast; the other tank taunts her when the cast lands, so she stays at her stand. The
             // healers' raid cooldowns answer Soulcoil Ignition, Ritual of Awakening and Invoke 28 to 40 s after each.
             {
                 3004, 3470, { 259927 },

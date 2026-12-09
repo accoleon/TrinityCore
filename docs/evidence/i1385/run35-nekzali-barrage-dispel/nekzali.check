@@ -1,0 +1,5 @@
+log "casts 1284103 Possession Barrage on" >= 4
+log "Essence Rend dispelled: a Latent Cultist rises" >= 10
+log "stage Stage One -> Intermission" >= 2
+log "BotEncounterReport: encounter .*DungeonEncounter 3470.* closed" >= 2
+db "SELECT COUNT(*) FROM updates WHERE name = '2026_12_09_13_characters_healer_dispel_raid_cooldown_window.sql'" == 1

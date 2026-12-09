@@ -629,11 +629,11 @@ private:
     void UpdateEncounterMarks();
     /// A party tank taunts the boss off another party tank that carries the tank-swap stacks; true when it taunted.
     bool UpdateEncounterTankSwap();
-    /// The engaged boss of `policy` casting one of its walk-out casts at the party tank it is on (that tank in
-    /// `holderOut`), or nullptr.
-    Creature* WalkOutCastOnTank(BotEncounter::Policy const& policy, Player** holderOut) const;
-    /// Whether another party tank within taunt range of `boss` has its taunt ready.
-    bool OtherTankCanTaunt(Creature* boss) const;
+    /// The engaged boss of `policy` whose threat victim, a party tank, carries the aura of one of its walk-out casts
+    /// (that tank in `holderOut`), or nullptr.
+    Creature* WalkOutLandedOnTank(BotEncounter::Policy const& policy, Player** holderOut) const;
+    /// Whether another party tank within taunt range and sight of `boss` has its taunt ready within `withinMs`.
+    bool OtherTankCanTaunt(Creature* boss, uint32 withinMs) const;
     /// A member chosen to soak a cast at a party member stands within the soak radius of that member until the cast
     /// ends; true while the soak owns the bot's movement.
     bool UpdateEncounterSoak();
@@ -966,7 +966,6 @@ private:
     float _encounterWalkOutY = 0.0f;
     bool _encounterWalkOutLanded = false;
     bool _encounterWalkOutRefusedLogged = false;
-    bool _encounterWalkOutWaitLogged = false;
     /// The last encounter stand move order (`EncounterMoveTo`) and its point.
     uint32 _encounterMoveMs = 0;
     float _encounterMoveX = 0.0f;

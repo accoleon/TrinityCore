@@ -52,8 +52,8 @@ class Unit;
 ///     other member stands within `DispelClearYd` of it; when it ends, its `BurstSpell` lands at the bearer's spot
 ///     `BurstDelayMs` later, and the spot is a ground hazard until then;
 ///   * walk out: the target of a creature's `CastSpell` (and the carrier of its aura) walks `Yards` from the other
-///     members for the cast and its aura; the others do not follow. A target that holds the casting boss waits at its
-///     stand for the other tank's taunt, so the boss stays at its stand while the target walks out alone;
+///     members for the cast and its aura; the others do not follow. When the cast lands on the tank the boss is on, the
+///     other tank taunts the boss, so it stays at its stand; without a taunt ready the target steps only a few yards out;
 ///   * raid cooldowns: the healers' raid cooldowns (`raid_cooldown_window`) answer a boss's raid damage event
 ///     `FromMs` to `ToMs` after the boss completes its `CastSpell`.
 namespace BotEncounter
