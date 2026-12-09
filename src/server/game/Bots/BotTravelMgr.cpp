@@ -57,6 +57,7 @@
 #include "BotMgr.h"
 #include "ObjectMgr.h"
 #include "PathGenerator.h"
+#include "BotDungeonMgr.h"
 #include "Player.h"
 #include "SpellHistory.h"
 #include "SpellInfo.h"
@@ -1325,6 +1326,62 @@ bool BotTravelMgr::CutBackToOpenSky(Player* bot, G3D::Vector3 const& from, float
         return fmt::format("indoor {}, roofed {}, no poly {}, raised {}, rejected {}, no walk {}, walks {}", indoor, roofed, nopoly,
             raised, rejected, nowalk, walkCalls + aroundWalkCalls);
     };
+    // A target whose piece of navmesh has no open sky over it (a pit's floor inside the pit's model, the Opalcreg under the
+    // Third Mine Blind) is entered by a verified one-way open-world link (`bot_nav_link` kind `drop`) whose far mouth lies on
+    // that piece: the far mouth within FLOOD_YD of the target and a NORMAL walk from it to the target. The landing is the
+    // link's near mouth when it has open sky over it and is no building's interior; the walk takes the link from there
+    // (BotSteer PlanNavLink). Kept only when walkRequired; appended to \a why either way.
+    auto linkMouth = [&]() -> bool
+    {
+        if (!walkRequired || map->Instanceable())
+            return false;
+        std::string tried;
+        float best = std::numeric_limits<float>::max();
+        for (BotDungeonMgr::NavLink const& link : sBotDungeonMgr->CopyNavLinks(map->GetId()))
+        {
+            if (link.Kind != "drop")
+                continue;
+            G3D::Vector3 const foot(link.Bx, link.By, link.Bz), mouth(link.Ax, link.Ay, link.Az);
+            if ((foot - G3D::Vector3(x, y, z)).length() > FLOOD_YD)
+                continue;
+            auto note = [&](std::string_view r) { tried += fmt::format("{}link{}:{}", tried.empty() ? "" : " ", link.Id, r); };
+            if (BotSteer::IndoorColumn(map, ps, mouth.x, mouth.y, mouth.z))
+            {
+                note("mouth_indoors");
+                continue;
+            }
+            if (!map->isInLineOfSight(ps, mouth.x, mouth.y, mouth.z + 1.0f, mouth.x, mouth.y, mouth.z + OPEN_SKY_YD,
+                    LINEOFSIGHT_ALL_CHECKS, VMAP::ModelIgnoreFlags::Nothing))
+            {
+                note("mouth_roofed");
+                continue;
+            }
+            PathGenerator walk(bot);
+            walk.CalculatePath(foot.x, foot.y, foot.z, x, y, z, false);
+            if (walk.GetPathType() != PATHFIND_NORMAL)
+            {
+                note(fmt::format("foot_walk:{}", uint32(walk.GetPathType())));
+                continue;
+            }
+            float const yd = (mouth - from).length();
+            if (yd >= best)
+                continue;
+            best = yd;
+            ex = mouth.x;
+            ey = mouth.y;
+            ez = mouth.z;
+            tried += fmt::format("{}link{}:ok", tried.empty() ? "" : " ", link.Id);
+        }
+        if (best == std::numeric_limits<float>::max())
+        {
+            if (!tried.empty())
+                why += fmt::format("; drop links: {}", tried);
+            return false;
+        }
+        why = fmt::format("the near mouth ({:.1f}, {:.1f}, {:.1f}) of a drop link onto the target's navmesh ({}); {}", ex, ey, ez,
+            tried, why);
+        return true;
+    };
     // Whether (px, py) qualifies; \a top receives its ground. \a k: the heading's index (0 the approach line).
     auto qualifies = [&](float px, float py, uint32 k, float& top) -> bool
     {
@@ -1503,7 +1560,7 @@ bool BotTravelMgr::CutBackToOpenSky(Player* bot, G3D::Vector3 const& from, float
             if (!capped)
             {
                 why = fmt::format("the target's navmesh is cut off from open sky: {} (approach line: {})", floodTally, tally());
-                return false;
+                return linkMouth();
             }
         }
     }
@@ -1537,7 +1594,7 @@ bool BotTravelMgr::CutBackToOpenSky(Player* bot, G3D::Vector3 const& from, float
         }
     why = fmt::format("no open-sky navmesh point within {:.0f} yd on the approach line nor {:.0f} yd around the target ({}; {})",
         approachYd, AROUND_MAX_YD, tally(), floodTally);
-    return false;
+    return linkMouth();
 }
 
 std::vector<Creature*> BotTravelMgr::AboveLevelThreats(Player* bot, float x, float y, float radius) const
