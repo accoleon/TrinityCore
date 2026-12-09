@@ -4395,6 +4395,21 @@ bool BotQuestMgr::CreditGossipObjective(Player* bot, State& state, BotGuideStep 
     return true;
 }
 
+bool BotQuestMgr::ChestSourcesShortItemObjective(Player* bot, uint32 questId, GameObject* go)
+{
+    if (!bot || !go || !go->GetGOInfo() || go->GetGOInfo()->type != GAMEOBJECT_TYPE_CHEST
+        || bot->GetQuestStatus(questId) != QUEST_STATUS_INCOMPLETE)
+        return false;
+    Quest const* quest = sObjectMgr->GetQuestTemplate(questId);
+    if (!quest)
+        return false;
+    for (QuestObjective const& objective : quest->Objectives)
+        if (objective.Type == QUEST_OBJECTIVE_ITEM && IsItemSourceGameObject(uint32(objective.ObjectID), go->GetEntry())
+            && bot->GetQuestObjectiveData(objective) < objective.Amount)
+            return true;
+    return false;
+}
+
 bool BotQuestMgr::CreditGameObjectDeliveredObjective(Player* bot, State& state, BotGuideStep const& step)
 {
     if (!bot || !step.QuestId || state.ObjectiveCreditStalled)
@@ -4450,6 +4465,11 @@ bool BotQuestMgr::CreditGameObjectDeliveredObjective(Player* bot, State& state, 
         if (!state.GameObjectTarget.IsEmpty())
             go = ObjectAccessor::GetGameObject(*bot, state.GameObjectTarget);
         if (!go || go->GetEntry() != step.GameObjectId)
+            return false;
+
+        // A chest that sources a short ITEM objective of the quest is looted by the click path, which then gives the
+        // stand-in credit; a bare use here would credit the objective without the chest's item ever being taken.
+        if (ChestSourcesShortItemObjective(bot, step.QuestId, go))
             return false;
 
         // The object's own spell credits only objectives the bot already holds full (the Tower Fragment
@@ -9380,8 +9400,19 @@ void BotQuestMgr::DoClick(Player* bot, State& state, BotGuideStep const& step)
                 state.GameObjectTarget = source->GetGUID();
                 state.ClickLootStep = state.Step;
                 state.ClickLootSource = source->GetGUID();
+                uint32 const itemsBefore = bot->GetItemCount(lootItem, true);
                 if (LootQuestGameObject(bot, state, source, step.QuestId, lootItem))
                 {
+                    // The chest's item is in the bags: the open spawnless MONSTER objective the chest stands in for is
+                    // credited once, by entry with the chest's guid, as the bare-use fallback does for an unscripted object.
+                    if (bot->GetItemCount(lootItem, true) > itemsBefore && !GameObjectIsScripted(source))
+                        for (uint32 const entry : GetSpawnlessMonsterObjectives(bot, step.QuestId))
+                        {
+                            InteractEv("use", bot, state, source->GetEntry(), source->GetGUID(), step.QuestId, "credited")
+                                .Str("kind", "spawnless_objective").UInt("gameobject", source->GetEntry())
+                                .UInt("objective_entry", entry).Emit();
+                            bot->KilledMonsterCredit(entry, source->GetGUID());
+                        }
                     // The loot that fills the quest closes the step it was taken for (as
                     // DoKill does for its last kill), rather than leaving it to be skipped
                     // as satisfied on the next tick.

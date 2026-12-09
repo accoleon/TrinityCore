@@ -2107,6 +2107,8 @@ private:
     /// KILLEDMONSTER` row does for the scripted ones), and the object is used as
     /// soon as the bot is in range of it. This covers the gameobjects whose objective no creature can deliver and whose click Zygor's line
     /// names but the route does not carry.
+    /// A chest that is the loot source of an open, short ITEM objective of the quest: the click path loots it.
+    bool ChestSourcesShortItemObjective(Player* bot, uint32 questId, GameObject* go);
     bool CreditGameObjectDeliveredObjective(Player* bot, State& state, BotGuideStep const& step);
 
     /// The spawn-less MONSTER objective delivered by a *text emote* at a creature
