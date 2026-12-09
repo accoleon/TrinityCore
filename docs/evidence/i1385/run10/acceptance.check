@@ -1,0 +1,8 @@
+# The Tomb of Ula'tek raid finder wing (LFGDungeons 3319): The Coiled Altar then Ula'tek; observe i1385g check --since-boot on the attempt's boot.
+log Server.log "LFG group .* made for dungeon 3319 \(The Tomb of Ula'tek\): 25 members, raid yes, raid difficulty 17" >= 1
+log Server.log "The Venomous Abyss: instance [0-9]+ difficulty 17 created for LFGDungeons 3319: gate mode raid finder wing The Tomb of Ula'tek" >= 1
+log Server.log "The Venomous Abyss: encounter 6 \(DungeonEncounter 3429\) IN_PROGRESS -> DONE" == 1
+log Server.log "The Venomous Abyss: encounter 7 \(DungeonEncounter 3492\) IN_PROGRESS -> DONE" == 1
+log Server.log "The Venomous Abyss: encounter [0-5] \(DungeonEncounter [0-9]+\) NOT_STARTED -> IN_PROGRESS" == 0
+log Server.log "pull refused, encounter [0-9] is gated" == 0
+log Server.log "Group: Party-[^,]*, Player: Player-[^ ]* done dungeon 3319" >= 1
