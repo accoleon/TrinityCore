@@ -1144,6 +1144,11 @@ namespace
     // A polygon further below or above the bot than the walk validator's line tolerance (its Z_TOL_BELOW_YD) is another
     // floor's: the ledge round Lion's Rest's hall at z 103.8 has the hall floor's polygon 4.8 yd under it.
     constexpr float FLOOR_EXIT_OFF_VERT_YD = 2.5f;
+    // The bot stands off the navmesh, though a polygon lies within the box above, when that polygon's closest point lies
+    // more than FLOOR_EXIT_BESIDE_YD beside it (past the navmesh's erosion at a wall's foot) and more than
+    // FLOOR_EXIT_LEDGE_YD (a step-up) below it.
+    constexpr float FLOOR_EXIT_BESIDE_YD = 1.0f;
+    constexpr float FLOOR_EXIT_LEDGE_YD = 1.0f;
     constexpr float FLOOR_EXIT_ON_BOX_YD = 1.5f;
     constexpr float FLOOR_EXIT_ON_VERT_YD = 2.0f;
     constexpr uint32 FLOOR_EXIT_BEARINGS = 16;
@@ -1211,7 +1216,7 @@ namespace
     // of walk away: the single polygon on the ledge round Lion's Rest's hall at z 105, which the watchdog's island
     // search reads as 1 node), or a polygon on a navmesh that goes on (usable).
     enum class FloorMesh { None, Island, Usable };
-    FloorMesh FloorExitMesh(dtNavMeshQuery const* query, float x, float y, float z, float box, float vert)
+    FloorMesh FloorExitMesh(dtNavMeshQuery const* query, float x, float y, float z, float box, float vert, G3D::Vector3* nearest = nullptr)
     {
         dtQueryFilter filter;
         float const point[3] = { y, z, x };
@@ -1220,6 +1225,8 @@ namespace
         dtPolyRef ref = 0;
         if (!dtStatusSucceed(query->findNearestPoly(point, extents, &filter, &ref, closest)) || !ref)
             return FloorMesh::None;
+        if (nearest)
+            *nearest = G3D::Vector3(closest[2], closest[0], closest[1]);
         // Detour admits a polygon by its bounds; its closest point can lie further below than `vert` (the
         // polygon 4.7 yd under the bot on a slab of the Okril'lon camp, Blasted Lands): that polygon is another floor's.
         if (std::fabs(closest[1] - z) > vert)
@@ -1264,8 +1271,17 @@ namespace
         query = BotSteer::NavQuery(bot->GetMap(), bot->GetPhaseShift(), bot->GetPositionX(), bot->GetPositionY());
         if (!query)
             return false;
-        FloorMesh const mesh = FloorExitMesh(query, bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ(),
-            FLOOR_EXIT_OFF_BOX_YD, FLOOR_EXIT_OFF_VERT_YD);
+        float const bx = bot->GetPositionX(), by = bot->GetPositionY(), bz = bot->GetPositionZ();
+        G3D::Vector3 nearest;
+        FloorMesh const mesh = FloorExitMesh(query, bx, by, bz, FLOOR_EXIT_OFF_BOX_YD, FLOOR_EXIT_OFF_VERT_YD, &nearest);
+        // A bot on a ledge the navmesh does not have (the foot of a wall, a pedestal's rim) finds the floor's polygon
+        // beside it and below it: it stands off the navmesh, and the way onto it is the drop off that ledge.
+        if (mesh == FloorMesh::Usable && !closedIsland && std::hypot(nearest.x - bx, nearest.y - by) > FLOOR_EXIT_BESIDE_YD
+            && bz - nearest.z > FLOOR_EXIT_LEDGE_YD)
+        {
+            onIsland = false;
+            return true;
+        }
         onIsland = mesh == FloorMesh::Island || (mesh == FloorMesh::Usable && closedIsland);
         return mesh != FloorMesh::Usable || closedIsland;
     }
