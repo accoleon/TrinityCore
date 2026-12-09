@@ -674,7 +674,7 @@ class spell_mage_prismatic_bolt_splash : public SpellScript
 {
     void FilterPrimary(std::list<WorldObject*>& targets) const
     {
-        if (Unit const* primary = GetExplTargetUnit())
+        if (Unit* primary = GetExplTargetUnit())
             targets.remove(primary);
     }
 
