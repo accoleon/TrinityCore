@@ -1,0 +1,9 @@
+# summaries
+Stage 'check-lfr.stage' passes: 160 bots, 960 actions, 844 warning(s).
+Stage 'check-normal.stage' passes: 160 bots, 960 actions, 1062 warning(s).
+Stage 'check-heroic.stage' passes: 160 bots, 960 actions, 1124 warning(s).
+Stage 'check-mythic.stage' passes: 160 bots, 960 actions, 1142 warning(s).
+Stage 'fight5.stage' passes: 25 bots, 151 actions, 94 warning(s).
+
+# normal first run (Human monk Chkdgx), the only error:
+Llibrary/the-venomous-abyss/normal/monk-windwalker.p25.stage:9: bot 'Chkdgx': slot finger1 item 171539: a Horde item and race 1 is Alliance (EQUIP_ERR_CANT_EQUIP_EVER)
