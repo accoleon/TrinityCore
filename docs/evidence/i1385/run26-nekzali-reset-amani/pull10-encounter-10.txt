@@ -1,0 +1,399 @@
+encounter 10: Nek'zali the Soulcoiler (3470), Raid Finder, map 3004, wipe, 4:53 (293.6 s), group 25, started 2026-12-09 12:42:54 PST
+
+Damage done
+player     spec                   role     ilvl  bot   amount    dps  share%  active%  cast/min  deaths  ref_dps  vs_ref  ref_share%  ref_n
+Hrwarrai   Warrior-Fury           dps     316.3  bot  8775860  29895     7.6     43.1      29.2       2    68831    0.43         3.4     21
+Gunnarai   Paladin-Retribution    dps     320.1  bot  8348524  28439     7.2     57.9      55.0       1    89894    0.32         3.9     57
+Argyllai   Shaman-Elemental       dps     315.3  bot  7445162  25362     6.5     37.1      33.5       1   169454    0.15         7.7     38
+Joelai     Warlock-Affliction     dps     316.5  bot  7174888  24441     6.2     44.3      20.0       1    99834    0.24         4.2     17
+Wgwarrai   Warrior-Arms           dps     301.8  bot  7159154  24388     6.2     38.5      24.5       1   109893    0.22         4.9     27
+Wgdruidai  Druid-Balance          dps     316.1  bot  7048010  24009     6.1     39.8      29.0       1    61377    0.39         3.2     18
+Benesai    Paladin-Retribution    dps     320.1  bot  6745453  22978     5.8     51.8      47.4       1    89894    0.26         3.9     57
+Yvesai     Warlock-Affliction     dps     316.5  bot  6453372  21983     5.6     44.0      22.1       1    99834    0.22         4.2     17
+Gregoryai  Hunter-Marksmanship    dps     317.8  bot  5966756  20326     5.2     34.8      64.8       1    89149    0.23         4.8     14
+Hrdruidai  Druid-Balance          dps     319.3  bot  5485755  18687     4.8     39.3      27.6       1    61377    0.30         3.2     18
+Halseyai   Warrior-Protection     tank    316.3  bot  4493103  15306     3.9     54.6      37.6       1    69859    0.22         3.1      9
+Sarsamai   Druid-Balance          dps     316.1  bot  4284903  14597     3.7     28.3      21.1       1    61377    0.24         3.2     18
+Kozalai    Evoker-Devastation     dps     317.7  bot  4253286  14489     3.7     46.6      21.9       1   103898    0.14         4.9      8
+Kevynai    Hunter-BeastMastery    dps     317.8  bot  4189924  14273     3.6     33.1      36.8       1   107545    0.13         5.4     58
+Keelorai   Mage-Frost             dps     316.7  bot  4150444  14139     3.6     27.0      16.4       1    65500    0.22         3.5     13
+Wgmageai   Mage-Arcane            dps     316.7  bot  4067322  13855     3.5     39.9      21.1       1   141517    0.10         5.4     43
+Wghuntai   Hunter-Survival        dps     317.3  bot  4066969  13854     3.5     41.2      33.1       2    71765    0.19         3.4      5
+Andersai   Monk-Windwalker        dps     301.3  bot  4049904  13796     3.5     36.4      19.0       1   145307    0.09         6.0     19
+Agdemai    Shaman-Restoration     healer  319.7  bot  2625232   8943     2.3     61.7     129.8       1    17050    0.52         0.8     29
+Maddoxai   Rogue-Outlaw           dps     311.1  bot  2075194   7069     1.8     32.7      21.1       1    72941    0.10         3.9      6
+Elrondai   DemonHunter-Vengeance  tank    316.5  bot  1910229   6507     1.7     41.8      75.6       1    51393    0.13         2.3      7
+Korbanai   Priest-Discipline      healer  298.7  bot  1726855   5883     1.5     64.6      82.0       1    15550    0.38         1.1     12
+Jaysonai   Monk-Mistweaver        healer  318.7  bot  1215852   4142     1.1     52.8      31.7       1    15326    0.27         0.8      7
+Fanleyai   Paladin-Holy           healer  316.7  bot   901781   3072     0.8     67.6      54.6       1    11299    0.27         0.6     35
+Zenetai    Evoker-Preservation    healer  316.1  bot   714771   2435     0.6     55.4      29.4       1     9335    0.26         0.4     12
+
+Healing done
+player     spec                   role     ilvl    amount     hps  share%  overheal%  ref_hps  vs_ref  ref_share%  ref_ovh%  ref_n
+Fanleyai   Paladin-Holy           healer  316.7  35394629  120572    30.1       26.4    55600    2.17        16.2      60.9     35
+Jaysonai   Monk-Mistweaver        healer  318.7  22333406   76079    19.0       20.1    52363    1.45        15.2      50.0      7
+Korbanai   Priest-Discipline      healer  298.7  18151066   61832    15.5        8.1    70225    0.88        17.0      57.4     12
+Zenetai    Evoker-Preservation    healer  316.1  11864105   40415    10.1        9.8    52592    0.77        13.4      70.2     12
+Agdemai    Shaman-Restoration     healer  319.7  10662040   36320     9.1        6.5    45395    0.80        11.3      57.0     31
+Keelorai   Mage-Frost             dps     316.7   2329097    7934     2.0        0.0     2358    3.36         0.7       0.8     10
+Benesai    Paladin-Retribution    dps     320.1   1921556    6546     1.6       35.2     5163    1.27         1.2      47.3     57
+Gunnarai   Paladin-Retribution    dps     320.1   1851087    6306     1.6        4.4     5163    1.22         1.2      47.3     57
+Elrondai   DemonHunter-Vengeance  tank    316.5   1841890    6274     1.6       16.9    18465    0.34         4.5      63.6      7
+Argyllai   Shaman-Elemental       dps     315.3   1412165    4811     1.2        0.0     1211    3.97         0.3      56.3     36
+Wgdruidai  Druid-Balance          dps     316.1   1162443    3960     1.0       17.9     1655    2.39         0.4      17.5     18
+Sarsamai   Druid-Balance          dps     316.1   1156165    3938     1.0       20.2     1655    2.38         0.4      17.5     18
+Gregoryai  Hunter-Marksmanship    dps     317.8    982381    3346     0.8        0.0     4490    0.75         1.4      40.1     12
+Kevynai    Hunter-BeastMastery    dps     317.8    909848    3099     0.8        0.0     1707    1.82         0.4      46.0     55
+Hrdruidai  Druid-Balance          dps     319.3    815572    2778     0.7       21.3     1655    1.68         0.4      17.5     18
+Halseyai   Warrior-Protection     tank    316.3    703412    2396     0.6        0.0     6944    0.35         1.9      50.9      9
+Wgmageai   Mage-Arcane            dps     316.7    648935    2211     0.6        0.0     3447    0.64         0.9       8.4     33
+Joelai     Warlock-Affliction     dps     316.5    627094    2136     0.5       31.1     6549    0.33         1.7      22.4     17
+Andersai   Monk-Windwalker        dps     301.3    623680    2125     0.5        0.0     5297    0.40         1.3      45.3     19
+Wghuntai   Hunter-Survival        dps     317.3    561384    1912     0.5        0.0     3982    0.48         1.0      21.6      5
+Hrwarrai   Warrior-Fury           dps     316.3    404565    1378     0.3        5.8     4515    0.31         1.1      52.8     21
+Yvesai     Warlock-Affliction     dps     316.5    392900    1338     0.3        0.0     6549    0.20         1.7      22.4     17
+Wgwarrai   Warrior-Arms           dps     301.8    284836     970     0.2        5.5     4165    0.23         1.2      38.8     27
+Kozalai    Evoker-Devastation     dps     317.7    209455     714     0.2        0.0     3029    0.24         0.8      48.1      8
+Maddoxai   Rogue-Outlaw           dps     311.1    198623     677     0.2        0.0     3162    0.21         0.7      37.4      6
+
+Damage taken by player
+player     role     amount  absorbed   dtps  deaths
+Kevynai    dps     7228836   1230947  24625       1
+Joelai     dps     7070450   1104345  24086       1
+Elrondai   tank    7036545    559584  23970       1
+Benesai    dps     6824553    405327  23248       1
+Argyllai   dps     6808182   1011141  23192       1
+Korbanai   healer  6477945    512293  22067       1
+Gunnarai   dps     6178977    958133  21049       1
+Agdemai    healer  6153547    504875  20962       1
+Yvesai     dps     6064065    475216  20657       1
+Kozalai    dps     5858284   1195633  19956       1
+Jaysonai   healer  5729410   2034816  19517       1
+Hrdruidai  dps     5720141    549149  19486       1
+Hrwarrai   dps     5711413    265241  19456       2
+Andersai   dps     5572473   1179894  18983       1
+Wgdruidai  dps     5450392   1016780  18567       1
+Zenetai    healer  5403724    480220  18408       1
+Maddoxai   dps     5321055    648299  18126       1
+Halseyai   tank    5101790    775779  17379       1
+Wgwarrai   dps     5045843    542077  17189       1
+Fanleyai   healer  4873750    156815  16602       1
+Sarsamai   dps     4702559    761172  16019       1
+Keelorai   dps     4047749   1787628  13789       1
+Wghuntai   dps     3586378    412034  12217       2
+Gregoryai  dps     3354041    306435  11426       1
+Wgmageai   dps     2994388    361548  10200       1
+
+Damage taken by ability (top 10)
+  spell  ability             attacker                   amount  share%  absorbed  hits  max_hit  victims
+1288772  Soulcoil Rite       Nek'zali the Soulcoiler  82887465    59.9  14359235  2668    47314       25
+1287434  Essence Rend        Nek'zali the Soulcoiler  14830231    10.7   1562849   352   362663       16
+1288554  Latent Cultist      Nek'zali the Soulcoiler  13328004     9.6   1100272   138   505403       24
+1292899  Latent Cultist      Nek'zali the Soulcoiler   6949835     5.0    257379    34   811743       18
+1307939  Corpse Blight       Nek'zali the Soulcoiler   5039352     3.6    677645  2673     3808       25
+1290390  Soulcoil Well       Nek'zali the Soulcoiler   4196160     3.0    530082   113    47221       14
+1292034  Possession Barrage  Nek'zali the Soulcoiler   3820590     2.8         0    33   428792        5
+1284109  Hollowing Strikes   Nek'zali the Soulcoiler   2967729     2.1    250386    45   343838        5
+1294729  Corpse Blight       Restless Amani            2309415     1.7    224404   334     8007       25
+      0  Melee               Nek'zali the Soulcoiler   1040697     0.8     87355    44    95979        5
+
+Spells (top 10 per player)
+player     kind    source        spell  name                          amount  share%  hits  crit%     avg  casts  ref_share%  ref_used%
+Agdemai    damage  pet 2523       3606  Searing Bolt                 1845922    70.3   411    5.6    4491    440
+Agdemai    damage               285452  Lava Burst                    504625    19.2     8  100.0   63078
+Agdemai    damage               188389  Flame Shock                   196292     7.5    65   20.0    3020               10.8       96.6
+Agdemai    damage               188196  Lightning Bolt                 78393     3.0     1  100.0   78393      1        22.6       72.4
+Agdemai    heal                   1064  Chain Heal                   3150380    29.5   130   21.5   24234     32        17.5       93.5
+Agdemai    heal                  77472  Healing Wave                 3120610    29.3    31   22.6  100665     31         0.0        6.5
+Agdemai    heal                  61295  Riptide                      2200616    20.6   321   22.1    6856     32         0.0       45.2
+Agdemai    heal                  73921  Healing Rain                  933512     8.8   201   23.4    4644     66        31.1      100.0
+Agdemai    heal                  31616  Nature's Guardian             594287     5.6     2    0.0  297144
+Agdemai    heal    pet 3527      52042  Healing Stream Totem          590048     5.5    99   11.1    5960
+Yvesai     damage               146739  Corruption                   2926403    45.3   556   22.7    5263
+Yvesai     damage              1257065  Dark Harvest                 1001014    15.5    28   10.7   35750                0.0        5.9
+Yvesai     damage                48181  Haunt                         726489    11.3     9   11.1   80721      9         9.8       82.4
+Yvesai     damage              1259790  Unstable Affliction           453956     7.0    32   31.2   14186     10        20.7       88.2
+Yvesai     damage              1261153  Malefic Grasp                 390480     6.1    22   36.4   17749      8         0.0       29.4
+Yvesai     damage                  980  Agony                         303442     4.7   150   18.0    2023     18         9.9      100.0
+Yvesai     damage               198590  Drain Soul                    301125     4.7    44   11.4    6844     12         0.0       17.6
+Yvesai     damage  pet 103673        0  Melee                         161895     2.5    22   18.2    7359
+Yvesai     damage  pet 254505        0  Melee                         135353     2.1    22    0.0    6152
+Yvesai     damage                  172  Corruption                     52256     0.8    11    9.1    4751     11         0.0       35.3
+Sarsamai   damage               194153  Starfire                     1313095    30.6    35   25.7   37517     35        17.5       66.7
+Sarsamai   damage                78674  Starsurge                    1238777    28.9    18   16.7   68821     18        24.8       94.4
+Sarsamai   damage               164812  Moonfire                      937886    21.9   108   29.6    8684
+Sarsamai   damage               164815  Sunfire                       531403    12.4    88   25.0    6039                0.0       44.4
+Sarsamai   damage               202497  Shooting Stars                171036     4.0    16   18.8   10690     16         9.7       77.8
+Sarsamai   damage               394047  Goldrinn's Fang                92706     2.2     5   20.0   18541
+Sarsamai   heal                 474683  Aessina's Renewal             546089    47.2     9    0.0   60677                6.7       50.0
+Sarsamai   absorb               385787  Matted Fur                    380398    32.9    16    0.0   23775               26.7       61.1
+Sarsamai   heal                   6262  Healthstone                   229678    19.9     1    0.0  229678      1
+Halseyai   damage                 6572  Revenge                      2566630    57.1    74   31.1   34684     85         7.7       66.7
+Halseyai   damage                 6343  Thunder Clap                  609782    13.6    23   30.4   26512     15        21.6      100.0
+Halseyai   damage               236282  Devastator                    441746     9.8    54   22.2    8180                9.3      100.0
+Halseyai   damage               385954  Shield Charge                 336432     7.5     5   40.0   67286
+Halseyai   damage                23922  Shield Slam                   273386     6.1     9   44.4   30376      9        27.0      100.0
+Halseyai   damage                    0  Melee                         224281     5.0    54   24.1    4153
+Halseyai   damage                57755  Heroic Throw                   31190     0.7    16   25.0    1949     15
+Halseyai   damage               126664  Charge                          9656     0.2     6   50.0    1609
+Halseyai   absorb               190456  Ignore Pain                   575253    81.8    52    0.0   11063      7        70.9      100.0
+Halseyai   heal                   6262  Healthstone                   128159    18.2     1    0.0  128159      1
+Fanleyai   damage                25912  Holy Shock                    407113    45.1    17   52.9   23948
+Fanleyai   damage               275773  Judgment                      305778    33.9    11   54.5   27798     11        27.0      100.0
+Fanleyai   damage              1241413  Hammer of Wrath               145348    16.1     2  100.0   72674      2         0.0       37.1
+Fanleyai   damage                81297  Consecration                   33374     3.7    51   49.0     654     88
+Fanleyai   damage                    0  Melee                          10168     1.1     6   50.0    1695
+Fanleyai   heal                  85222  Light of Dawn               15541377    43.9   787    0.0   19748     48        12.2       62.9
+Fanleyai   heal                  53652  Beacon of Light              7646519    21.6   750    0.0   10195                9.7       71.4
+Fanleyai   heal                  25914  Holy Shock                   6407478    18.1    62   43.5  103346
+Fanleyai   heal                  19750  Flash of Light               4193615    11.8    42   35.7   99848     42         0.0        8.6
+Fanleyai   heal                1265595  Brought to Light              367301     1.0    56    0.0    6559                0.0        5.7
+Kevynai    damage               217200  Barbed Shot                  1295297    30.9    83   33.7   15606     11        16.2       96.6
+Kevynai    damage                   75  Auto Shot                    1068754    25.5    52   21.2   20553      2         8.8       91.4
+Kevynai    damage               193455  Cobra Shot                    658623    15.7    21   57.1   31363     21        11.6       86.2
+Kevynai    damage  pet 42717     17253  Bite                          436720    10.4    50    6.0    8734     54
+Kevynai    damage  pet 42717     83381  Kill Command                  396816     9.5    19   10.5   20885
+Kevynai    damage  pet 42717   1264355  Wild Thrash                   230826     5.5    14   14.3   16488
+Kevynai    damage  pet 42717         0  Melee                         102888     2.5    53    5.7    1941
+Kevynai    heal                 109304  Exhilaration                  515010    56.6     2    0.0  257505      2         0.0        7.3
+Kevynai    heal                   6262  Healthstone                   214588    23.6     1    0.0  214588      1
+Kevynai    heal                 385540  Rejuvenating Wind             180250    19.8    14    0.0   12875      2
+Jaysonai   damage               468179  Rushing Wind Kick             636124    52.3    12   16.7   53010                0.0       28.6
+Jaysonai   damage               457917  Courage of the White Tiger    403702    33.2    13   15.4   31054                0.0       42.9
+Jaysonai   damage               443038  Celestial Conduit             157639    13.0     5   40.0   31528
+Jaysonai   damage               100780  Tiger Palm                     18387     1.5     3   33.3    6129      3         0.0       42.9
+Jaysonai   absorb              1260681  Chi Cocoon                   5800031    26.0   311    0.0   18650
+Jaysonai   heal                 443039  Celestial Conduit            2242129    10.0    55    0.0   40766
+Jaysonai   heal                 124682  Enveloping Mist              2148493     9.6   244   21.7    8805     27         0.0       42.9
+Jaysonai   heal                 191894  Gust of Mists                1857785     8.3    98   20.4   18957               10.1       71.4
+Jaysonai   heal                 119611  Renewing Mist                1712142     7.7   391   21.0    4379                9.9       57.1
+Jaysonai   heal                 116670  Vivify                       1645514     7.4    55   12.7   29918     55         0.0       14.3
+Hrwarrai   damage               335098  Crushing Blow                2184656    24.9    24   62.5   91027
+Hrwarrai   damage                96103  Raging Blow                  1753566    20.0    27   44.4   64947
+Hrwarrai   damage                85384  Raging Blow                   874105    10.0    26   53.8   33619
+Hrwarrai   damage               335100  Crushing Blow                 817450     9.3    24   37.5   34060
+Hrwarrai   damage                    0  Melee                         747621     8.5   121   38.0    6179
+Hrwarrai   damage              1299944  Rampaging Ruin                549603     6.3    36   33.3   15267
+Hrwarrai   damage               201363  Rampage                       245139     2.8    18   38.9   13619
+Hrwarrai   damage               385060  Odyn's Fury                   215068     2.5    20   30.0   10753
+Hrwarrai   damage                50622  Bladestorm                    210035     2.4    10   40.0   21004
+Hrwarrai   damage               201364  Rampage                       163428     1.9    18   11.1    9079
+Hrdruidai  damage               194153  Starfire                     1742460    31.8    44   27.3   39601     40        17.5       66.7
+Hrdruidai  damage                78674  Starsurge                    1566009    28.5    19   31.6   82422     20        24.8       94.4
+Hrdruidai  damage               164812  Moonfire                     1233706    22.5   152   22.4    8116
+Hrdruidai  damage               164815  Sunfire                       585728    10.7   101   19.8    5799                0.0       44.4
+Hrdruidai  damage               202497  Shooting Stars                264943     4.8    25   20.0   10598     27         9.7       77.8
+Hrdruidai  damage               394047  Goldrinn's Fang                92909     1.7     6    0.0   15485
+Hrdruidai  heal                 474683  Aessina's Renewal             603455    74.0     9    0.0   67051                6.7       50.0
+Hrdruidai  heal                   6262  Healthstone                   212117    26.0     1    0.0  212117      1
+Zenetai    damage               357209  Fire Breath                   378655    53.0    39   25.6    9709
+Zenetai    damage               361500  Living Flame                  205624    28.8     3   33.3   68541
+Zenetai    damage               356995  Disintegrate                  128184    17.9     4   50.0   32046      1        24.8       58.3
+Zenetai    damage                    0  Melee                           2308     0.3     3    0.0     769
+Zenetai    heal                 355941  Dream Breath                 5526021    46.6   840    0.0    6579
+Zenetai    heal                 361509  Living Flame                 2478384    20.9    14   42.9  177027
+Zenetai    heal                 361195  Verdant Embrace              1214073    10.2    13    0.0   93390
+Zenetai    heal                 355916  Emerald Blossom               994901     8.4    61   26.2   16310     18
+Zenetai    heal                 376788  Dream Breath                  421845     3.6    63   22.2    6696
+Zenetai    heal                 363534  Rewind                        270821     2.3    80    0.0    3385      1         0.0       16.7
+Kozalai    damage               356995  Disintegrate                 1497635    35.2    70   25.7   21395     12        52.2      100.0
+Kozalai    damage               361500  Living Flame                  457205    10.7    22   22.7   20782
+Kozalai    damage               357212  Pyre                          418004     9.8    16   25.0   26125
+Kozalai    damage               359077  Eternity Surge                410104     9.6     8   25.0   51263
+Kozalai    damage               357209  Fire Breath                   325329     7.6    63   25.4    5164
+Kozalai    damage               441172  Melt Armor                    309366     7.3    23   21.7   13451
+Kozalai    damage               434481  Bombardments                  291363     6.9    16    6.2   18210                8.0       87.5
+Kozalai    damage               353759  Deep Breath                   272706     6.4    14    0.0   19479
+Kozalai    damage               362969  Azure Strike                  266281     6.3    18   22.2   14793     14         0.0       12.5
+Kozalai    damage                    0  Melee                           5293     0.1     8   25.0     662
+Wgwarrai   damage              1269383  Heroic Strike                2574667    36.0    23   43.5  111942     21         0.0       18.5
+Wgwarrai   damage                 7384  Overpower                    1186063    16.6    27   40.7   43928     25        10.1       66.7
+Wgwarrai   damage                12294  Mortal Strike                 979525    13.7    24   20.8   40814     23        16.5      100.0
+Wgwarrai   damage               260798  Execute                       805582    11.3    14   42.9   57542
+Wgwarrai   damage                    0  Melee                         767354    10.7    46   28.3   16682
+Wgwarrai   damage                50622  Bladestorm                    553180     7.7    25   24.0   22127
+Wgwarrai   damage               167105  Colossus Smash                153121     2.1     7   57.1   21874      7
+Wgwarrai   damage               262115  Deep Wounds                   116278     1.6    52   46.2    2236
+Wgwarrai   damage                57755  Heroic Throw                   13128     0.2     6   50.0    2188      7
+Wgwarrai   damage               126664  Charge                          9075     0.1     8   25.0    1134
+Wghuntai   damage  pet 42722    259277  Kill Command                 1060365    26.1    35   11.4   30296
+Wghuntai   damage               186270  Raptor Strike                 626394    15.4    25   24.0   25056     25        19.2      100.0
+Wghuntai   damage                    0  Melee                         545208    13.4    32   37.5   17038
+Wghuntai   damage               265157  Wildfire Bomb                 489302    12.0    13   61.5   37639
+Wghuntai   damage              1261215  Boomstick                     444826    10.9    12   33.3   37069                0.0       40.0
+Wghuntai   damage               269747  Wildfire Bomb                 266906     6.6    66   42.4    4044
+Wghuntai   damage              1266081  Moonlight Chakram             231657     5.7    14   42.9   16547
+Wghuntai   damage  pet 42722     17253  Bite                          191887     4.7    36    8.3    5330     37
+Wghuntai   damage  pet 42722         0  Melee                         123616     3.0    55    1.8    2248
+Wghuntai   damage               193265  Hatchet Toss                   86808     2.1    16   31.2    5426     16
+Wgdruidai  damage               194153  Starfire                     2703754    38.4    51   31.4   53015     43        17.5       66.7
+Wgdruidai  damage                78674  Starsurge                    1484644    21.1    22   13.6   67484     22        24.8       94.4
+Wgdruidai  damage               164812  Moonfire                     1364798    19.4   165   23.6    8272
+Wgdruidai  damage               164815  Sunfire                      1086569    15.4   185   20.0    5873                0.0       44.4
+Wgdruidai  damage               202497  Shooting Stars                314688     4.5    27   25.9   11655     27         9.7       77.8
+Wgdruidai  damage               394047  Goldrinn's Fang                92616     1.3     6    0.0   15436
+Wgdruidai  damage                    0  Melee                            941     0.0     1    0.0     941
+Wgdruidai  heal                 474683  Aessina's Renewal             608317    52.3     9    0.0   67591                6.7       50.0
+Wgdruidai  absorb               385787  Matted Fur                    324448    27.9    19    0.0   17076               26.7       61.1
+Wgdruidai  heal                   6262  Healthstone                   229678    19.8     1    0.0  229678      1
+Wgmageai   damage                30451  Arcane Blast                 1561962    38.4    32   25.0   48811     32         7.9       74.4
+Wgmageai   damage                44425  Arcane Barrage                673224    16.6    27   14.8   24934     27        21.3       97.7
+Wgmageai   damage                 7268  Arcane Missiles               598894    14.7    41   22.0   14607               31.9      100.0
+Wgmageai   damage               153640  Arcane Orb                    343611     8.4    18   38.9   19090
+Wgmageai   damage              1295924  Prismatic Bolt                322881     7.9     2    0.0  161440      2        16.9       90.7
+Wgmageai   damage               210833  Touch of the Magi             286847     7.1     2    0.0  143424                4.6       53.5
+Wgmageai   damage              1295939  Prismatic Bolt                196022     4.8     2    0.0   98011
+Wgmageai   damage                 1449  Arcane Explosion               52171     1.3    17   23.5    3069     19
+Wgmageai   damage               365350  Arcane Surge                   19623     0.5     1    0.0   19623      1
+Wgmageai   damage               449569  Meteorite                      12087     0.3     3    0.0    4029                5.4       65.1
+Andersai   damage               185099  Rising Sun Kick              1050237    25.9    20   55.0   52512
+Andersai   damage               117418  Fists of Fury                 884814    21.8    35   22.9   25280
+Andersai   damage               100780  Tiger Palm                    877076    21.7    38   31.6   23081     38         0.0        5.3
+Andersai   damage                    0  Melee                         590428    14.6    93   41.9    6349
+Andersai   damage               100784  Blackout Kick                 442450    10.9    25   28.0   17698     25         0.0       21.1
+Andersai   damage               228649  Blackout Kick                 173286     4.3    36   36.1    4814
+Andersai   damage               113656  Fists of Fury                  31613     0.8     8   37.5    3952      8        25.9      100.0
+Andersai   absorb               414143  Yu'lon's Grace                427865    68.6    96    0.0    4457               40.9      100.0
+Andersai   heal                   6262  Healthstone                   195815    31.4     1    0.0  195815      1
+Argyllai   damage               117014  Elemental Blast              2524616    33.9    15   46.7  168308     15        27.0       92.1
+Argyllai   damage               188196  Lightning Bolt               1276326    17.1    29   62.1   44011     30        16.8      100.0
+Argyllai   damage               285452  Lava Burst                   1236979    16.6    30   96.7   41233
+Argyllai   damage               188389  Flame Shock                   985839    13.2   162   46.3    6085                0.0       36.8
+Argyllai   damage               120588  Elemental Blast Overload      578060     7.8    11   36.4   52551
+Argyllai   damage                77478  Earthquake                    323894     4.4    45    0.0    7198
+Argyllai   damage               170379  Earthen Rage                  213428     2.9    63   44.4    3388
+Argyllai   damage                45284  Lightning Bolt Overload       187597     2.5    21   42.9    8933
+Argyllai   damage               285466  Lava Burst Overload           118423     1.6     9   88.9   13158
+Argyllai   heal                   8004  Healing Surge                 847055    60.0     9   22.2   94117      9
+Joelai     damage               146739  Corruption                   2599325    36.2   477   24.9    5449
+Joelai     damage              1257065  Dark Harvest                 1842358    25.7    50   16.0   36847                0.0        5.9
+Joelai     damage                48181  Haunt                         753949    10.5     8   25.0   94244      8         9.8       82.4
+Joelai     damage               198590  Drain Soul                    445668     6.2    60   16.7    7428     16         0.0       17.6
+Joelai     damage              1259790  Unstable Affliction           436740     6.1    39   23.1   11198      8        20.7       88.2
+Joelai     damage  pet 254505        0  Melee                         339541     4.7    53    7.5    6406
+Joelai     damage              1261153  Malefic Grasp                 304986     4.3    20   10.0   15249      7         0.0       29.4
+Joelai     damage                  980  Agony                         304432     4.2   147   18.4    2071     16         9.9      100.0
+Joelai     damage  pet 103673        0  Melee                          82800     1.2    14    0.0    5914
+Joelai     damage               453176  Shadowbolt Volley              32500     0.5     6   16.7    5417     19
+Gunnarai   damage               383328  Final Verdict                2645416    31.7    57   42.1   46411     57        21.7      100.0
+Gunnarai   damage               408385  Crusading Strikes            1288149    15.4    76   48.7   16949                8.3       80.7
+Gunnarai   damage                20271  Judgment                      944297    11.3    23   52.2   41056     22         0.0        7.0
+Gunnarai   damage                24275  Hammer of Wrath               882149    10.6    17   47.1   51891     17         0.0       19.3
+Gunnarai   damage               184575  Blade of Justice              719752     8.6    32   43.8   22492     32        14.9       96.5
+Gunnarai   damage               383346  Expurgation                   628694     7.5    86   30.2    7310     33
+Gunnarai   damage                53385  Divine Storm                  286796     3.4     9   55.6   31866      6         0.0        1.8
+Gunnarai   damage               255937  Wake of Ashes                 204166     2.4     6   66.7   34028      9         0.0        1.8
+Gunnarai   damage              1260251  Execution Sentence            201900     2.4     4   50.0   50475
+Gunnarai   damage               403695  Truth's Wake                  155939     1.9    18   44.4    8663
+Korbanai   damage                  585  Smite                         509594    29.5    36   22.2   14155     36        12.4      100.0
+Korbanai   damage                47666  Penance                       498354    28.9    64   17.2    7787
+Korbanai   damage               447448  Entropic Rift                 221900    12.8    85   20.0    2611     85
+Korbanai   damage                 8092  Mind Blast                    220514    12.8     5   20.0   44103      5         4.5       58.3
+Korbanai   damage                  589  Shadow Word: Pain             157664     9.1    65   24.6    2426      7         9.8      100.0
+Korbanai   damage                32379  Shadow Word: Death             88983     5.2     3   33.3   29661      3         0.0       25.0
+Korbanai   damage               132157  Holy Nova                      28837     1.7     3    0.0    9612      5
+Korbanai   damage                    0  Melee                           1009     0.1     4   25.0     252
+Korbanai   absorb              1253593  Void Shield                  6983051    38.5   438    0.0   15943     10        26.9      100.0
+Korbanai   heal                   2061  Flash Heal                   3790856    20.9    33   36.4  114874     33
+Elrondai   damage                    0  Melee                         388129    20.3    62   35.5    6260
+Elrondai   damage               228478  Soul Cleave                   269128    14.1    21   38.1   12816
+Elrondai   damage               389860  Sigil of Spite                250867    13.1     4   50.0   62717      3
+Elrondai   damage               225921  Fracture                      221050    11.6    26   42.3    8502
+Elrondai   damage               225919  Fracture                      192987    10.1    26   23.1    7423
+Elrondai   damage               258922  Immolation Aura               160071     8.4   108   38.9    1482
+Elrondai   damage               212105  Fel Devastation               124009     6.5    30   33.3    4134
+Elrondai   damage               204598  Sigil of Flame                 90445     4.7    17   17.6    5320      4
+Elrondai   damage               204021  Fiery Brand                    73509     3.8     3    0.0   24503      3         0.0       14.3
+Elrondai   damage               207771  Fiery Brand                    70921     3.7    25   28.0    2837
+Keelorai   damage              1246949  Shatter                      3216968    77.5   272   30.5   11827               25.8      100.0
+Keelorai   damage               228598  Ice Lance                     932584    22.5    65   26.2   14347
+Keelorai   damage                  122  Frost Nova                       892     0.0     3   33.3     297      2
+Keelorai   absorb                11426  Ice Barrier                  1222092    52.5    93    0.0   13141      4        95.9       90.0
+Keelorai   heal                 414658  Ice Cold                      916140    39.3    40    0.0   22904      2
+Keelorai   heal                   6262  Healthstone                   190865     8.2     1    0.0  190865      1
+Maddoxai   damage                86392  Main Gauche                   868536    41.9    73   21.9   11898               10.8       66.7
+Maddoxai   damage                    0  Melee                         607418    29.3    97   38.1    6262
+Maddoxai   damage               193315  Sinister Strike               502348    24.2    71   40.8    7075     71         0.0       16.7
+Maddoxai   damage                 2098  Dispatch                       35662     1.7    11   18.2    3242     11        11.8      100.0
+Maddoxai   damage                 8680  Wound Poison                   31495     1.5    68   35.3     463
+Maddoxai   damage               315341  Between the Eyes               29735     1.4     3   66.7    9912      3        14.7       83.3
+Maddoxai   heal                   6262  Healthstone                   191145    96.2     1    0.0  191145      1
+Maddoxai   absorb                31230  Cheat Death                     7478     3.8     1    0.0    7478
+Benesai    damage               383328  Final Verdict                2104528    31.2    48   35.4   43844     48        21.7      100.0
+Benesai    damage                24275  Hammer of Wrath               999758    14.8    17   64.7   58809     17         0.0       19.3
+Benesai    damage               408385  Crusading Strikes             846788    12.6    57   31.6   14856                8.3       80.7
+Benesai    damage                20271  Judgment                      668681     9.9    20   30.0   33434     18         0.0        7.0
+Benesai    damage               184575  Blade of Justice              570226     8.5    27   37.0   21119     27        14.9       96.5
+Benesai    damage               383346  Expurgation                   556280     8.2    81   37.0    6868     30
+Benesai    damage                53385  Divine Storm                  257639     3.8     8   62.5   32205      8         0.0        1.8
+Benesai    damage              1260251  Execution Sentence            235550     3.5     4   75.0   58888
+Benesai    damage               255937  Wake of Ashes                 197592     2.9     5  100.0   39518      9         0.0        1.8
+Benesai    damage               405345  Wake of Ashes                  99063     1.5     5   40.0   19813
+Gregoryai  damage               185358  Arcane Shot                  1286791    21.6    36   36.1   35744     36         8.7       92.9
+Gregoryai  damage                   75  Auto Shot                    1167372    19.6    46   52.2   25378      2         0.0       14.3
+Gregoryai  damage               257045  Rapid Fire                   1078830    18.1    94   31.9   11477     97        12.7       92.9
+Gregoryai  damage                19434  Aimed Shot                    977565    16.4    15   20.0   65171     15        19.9      100.0
+Gregoryai  damage               212431  Explosive Shot                745207    12.5    20   50.0   37260      4        12.9      100.0
+Gregoryai  damage                56641  Steady Shot                   477832     8.0    16   25.0   29864     16
+Gregoryai  damage               269576  Master Marksman               233159     3.9    30    0.0    7772     60         0.0       35.7
+Gregoryai  heal                 109304  Exhilaration                  540760    55.0     2    0.0  270380      2
+Gregoryai  heal                   6262  Healthstone                   225317    22.9     1    0.0  225317      1
+Gregoryai  heal                 385540  Rejuvenating Wind             216304    22.0    16    0.0   13519      2
+
+Deaths
+t     player       spell  ability             killer
+2:36  Wghuntai   1288772  Soulcoil Rite       Nek'zali the Soulcoiler
+2:49  Wghuntai   1288554  Latent Cultist      Nek'zali the Soulcoiler
+3:08  Wgmageai   1288772  Soulcoil Rite       Nek'zali the Soulcoiler
+3:15  Hrwarrai   1292899  Latent Cultist      Nek'zali the Soulcoiler
+3:45  Wgwarrai   1287434  Essence Rend        Nek'zali the Soulcoiler
+3:47  Maddoxai   1288772  Soulcoil Rite       Nek'zali the Soulcoiler
+3:55  Fanleyai   1292899  Latent Cultist      Nek'zali the Soulcoiler
+3:55  Agdemai    1292899  Latent Cultist      Nek'zali the Soulcoiler
+3:55  Zenetai    1292899  Latent Cultist      Nek'zali the Soulcoiler
+3:55  Yvesai     1292899  Latent Cultist      Nek'zali the Soulcoiler
+3:56  Halseyai         0  Melee               Nek'zali the Soulcoiler
+3:56  Joelai     1288554  Latent Cultist      Nek'zali the Soulcoiler
+4:03  Gregoryai  1288772  Soulcoil Rite       Nek'zali the Soulcoiler
+4:07  Andersai   1288772  Soulcoil Rite       Nek'zali the Soulcoiler
+4:10  Elrondai   1292034  Possession Barrage  Nek'zali the Soulcoiler
+4:17  Keelorai   1288772  Soulcoil Rite       Nek'zali the Soulcoiler
+4:20  Gunnarai         0  Melee               Nek'zali the Soulcoiler
+4:23  Benesai    1287434  Essence Rend        Nek'zali the Soulcoiler
+4:26  Argyllai   1288554  Latent Cultist      Nek'zali the Soulcoiler
+4:27  Kevynai    1287434  Essence Rend        Nek'zali the Soulcoiler
+4:32  Korbanai   1287434  Essence Rend        Nek'zali the Soulcoiler
+4:39  Jaysonai   1284109  Hollowing Strikes   Nek'zali the Soulcoiler
+4:46  Hrdruidai  1292034  Possession Barrage  Nek'zali the Soulcoiler
+4:48  Wgdruidai  1288772  Soulcoil Rite       Nek'zali the Soulcoiler
+4:50  Hrwarrai   1288772  Soulcoil Rite       Nek'zali the Soulcoiler
+4:50  Sarsamai   1288772  Soulcoil Rite       Nek'zali the Soulcoiler
+4:53  Kozalai    1288772  Soulcoil Rite       Nek'zali the Soulcoiler
+
+Targets
+ entry  name                     max_health  health_lost  damage_all  damage_players  players%  all/lost  killed
+259927  Nek'zali the Soulcoiler   223019344     81342589    81342589        81342589     100.0       1.0       0
+259417  Lady Liadrin                1852613        26808     5137789               0       0.0     191.7       0
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1683663     1683663         1683663     100.0       1.0       0
+261509  Restless Amani              1908191      1392682     1392682         1392682     100.0       1.0       0
+261509  Restless Amani              1908191       372021      372021          372021     100.0       1.0       0
+261509  Restless Amani              1908191       330677      330677          330677     100.0       1.0       0
+261509  Restless Amani              1908191        29886       29886           29886     100.0       1.0       0
+261509  Restless Amani              1908191            0           0               0                           0
+261509  Restless Amani              1908191            0           0               0                           0
+
+check: health lost over the targets 108076618, damage_all 113187599, damage_players 108049810; player damage rows (amount only, absorbs and overkill excluded) 108049810
+reference: Warcraft Logs encounter 3470 difficulty 1, 30 kill fights; 2 live queries, 95 cached; 1.0 points
+(times PST (America/Los_Angeles; --utc for UTC); the rows: tools/telemetry/telemetry i1385aj encounter 10 --json)
