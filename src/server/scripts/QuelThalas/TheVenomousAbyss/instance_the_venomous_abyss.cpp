@@ -82,6 +82,11 @@ static constexpr VenomousAbyssRaidFinderWing RaidFinderWings[] =
     { 3319, DATA_COILED_ALTAR,       DATA_ULATEK,     "The Tomb of Ula'tek" }
 };
 
+// The Pit of Fangs trash between Gorefang's room and The Twin Fangs (creature spawns 99401752-99401770). Raid finder
+// wings 2 and 3 enter at the Pit's far side and do not fight it; wing 1 and the full-raid difficulties do.
+static constexpr ObjectGuid::LowType PitTrashFirstSpawn = 99401752;
+static constexpr ObjectGuid::LowType PitTrashLastSpawn = 99401770;
+
 VenomousAbyssRaidFinderWing const* FindRaidFinderWing(uint32 lfgDungeonsId)
 {
     for (VenomousAbyssRaidFinderWing const& wing : RaidFinderWings)
@@ -135,7 +140,24 @@ public:
             TC_LOG_INFO("scripts.venomous_abyss", "The Venomous Abyss: instance {} learns its raid finder wing from {}'s group: LFGDungeons {} -> {}",
                 instance->GetInstanceId(), player->GetName(), dungeonId, _wing ? _wing->Name : "no wing of this raid");
             if (_wing)
+            {
                 RefreshAllGates();
+                if (SkipsPitTrash())
+                    for (auto const& [spawnId, creature] : instance->GetCreatureBySpawnIdStore())
+                        if (spawnId >= PitTrashFirstSpawn && spawnId <= PitTrashLastSpawn)
+                            RemovePitTrash(creature);
+            }
+        }
+
+        bool SkipsPitTrash() const
+        {
+            return _wing && (_wing->LfgDungeonsId == 3317 || _wing->LfgDungeonsId == 3318);
+        }
+
+        // The creature stays despawned: the respawn timer is a week, longer than any instance.
+        static void RemovePitTrash(Creature* creature)
+        {
+            creature->m_Events.AddEventAtOffset([creature]() { creature->DespawnOrUnsummon(0ms, Seconds(7 * DAY)); }, 100ms);
         }
 
         bool SetBossState(uint32 id, EncounterState state) override
@@ -323,6 +345,8 @@ public:
                     TC_LOG_INFO("scripts.venomous_abyss", "The Venomous Abyss: {} ({}) spawned (spawn {}), encounter {} {}", creature->GetName(),
                         creature->GetEntry(), creature->GetSpawnId(), boss.BossId, GetBossStateName(GetBossState(boss.BossId)));
             ApplyGate(creature, true);
+            if (SkipsPitTrash() && creature->GetSpawnId() >= PitTrashFirstSpawn && creature->GetSpawnId() <= PitTrashLastSpawn)
+                RemovePitTrash(creature);
         }
 
         void OnGameObjectCreate(GameObject* go) override
