@@ -1609,11 +1609,11 @@ void BotAI::PickFollowStop(Player* anchor, uint32 now, bool fresh)
     float const ax = anchor->GetPositionX(), ay = anchor->GetPositionY(), az = anchor->GetPositionZ();
 
     // The soft tests: the party healer's reach and the run's next target in sight (when the anchor sees it).
-    float const healRange = sConfigMgr->GetFloatDefault("Bot.Heal.Range", 30.0f);
     Player* healer = nullptr;
     Player* tank = nullptr;
     ResolvePartySightRoles(healer, tank);
     bool const meHealer = HoldsHealerPosture(me);
+    float const healRange = sBotRotationMgr->HealRange(meHealer ? me : healer ? healer : me);
     std::vector<Player*> members;
     if (meHealer)
         if (Group* const group = me->GetGroup())
@@ -2887,7 +2887,7 @@ void BotAI::UpdateSpacing(uint32 now)
             && victim->GetVictim() == me
             && me->GetDistance(victim) < BOT_SPACING_MELEE_ON_CASTER_YARDS)
         {
-            float const maxRange = sConfigMgr->GetFloatDefault("Bot.Combat.RangedDistance", BOT_COMBAT_RANGED_DISTANCE);
+            float const maxRange = PostureReach(me, ResolveCombatPosture(me));
             float const minRange = maxRange * BOT_COMBAT_BAND_MIN;
             // `ChaseAngle` is *relative to the victim's orientation*: `ChaseMovementGenerator`
             // resolves it as `target->ToAbsoluteAngle(angle->RelativeAngle)` (`ChaseMovementGenerator
@@ -4778,7 +4778,7 @@ bool BotAI::IsMeleeHealer(Player* bot)
     if (!sBotRotationMgr->IsPartyHealer(bot))
         return false;
     Optional<bool> const rowPosture = sBotRotationMgr->StrategyRangedPosture(bot);
-    // In a boss encounter the party healer takes the healer band (Bot.Heal.Range, line of sight) whatever
+    // In a boss encounter the party healer takes the healer band (its heal reach, line of sight) whatever
     // its strategy row's posture: a melee healer stands in every area the boss lands on the tank.
     return rowPosture && !*rowPosture && !InBossEncounter(bot, bot->GetVictim());
 }
@@ -4814,12 +4814,11 @@ float BotAI::ResolveEngageStandOff(Player* bot, uint32* spellId, float* spellRan
             ? std::max(bestRange - BOT_ENGAGE_RANGE_MARGIN, BOT_ENGAGE_MIN_SPELL_RANGE)
             : sConfigMgr->GetFloatDefault("Bot.Combat.RangedDistance", BOT_COMBAT_RANGED_DISTANCE);
 
-        // The healer still stands no further out than it heals from.
-        if (posture == CombatPosture::Healer)
-            standOff = std::min(standOff, sConfigMgr->GetFloatDefault("Bot.Heal.Range", 30.0f));
-
         if (!ai)
         {
+            // The healer still stands no further out than it heals from.
+            if (posture == CombatPosture::Healer)
+                standOff = std::min(standOff, sBotRotationMgr->HealRange(bot));
             if (spellId)
                 *spellId = bestSpell;
             if (spellRange)
@@ -4837,7 +4836,20 @@ float BotAI::ResolveEngageStandOff(Player* bot, uint32* spellId, float* spellRan
         *spellId = ai->_engageStandOffSpell;
     if (spellRange)
         *spellRange = ai->_engageStandOffSpellRange;
-    return ai->_engageStandOff;
+    // The healer still stands no further out than it heals from (its heal reach follows its talents, so it is not
+    // part of the cached answer).
+    return posture == CombatPosture::Healer ? std::min(ai->_engageStandOff, sBotRotationMgr->HealRange(bot)) : ai->_engageStandOff;
+}
+
+float BotAI::PostureReach(Player* bot, CombatPosture posture)
+{
+    if (posture == CombatPosture::Melee)
+        return 0.0f;
+    if (posture == CombatPosture::Healer)
+        return sBotRotationMgr->HealRange(bot);
+    float range = 0.0f;
+    ResolveEngageStandOff(bot, nullptr, &range);
+    return range > 0.0f ? range : sConfigMgr->GetFloatDefault("Bot.Combat.RangedDistance", BOT_COMBAT_RANGED_DISTANCE);
 }
 
 void BotAI::NoteBotEngage(Player* bot, Unit* target)
@@ -5455,7 +5467,7 @@ Player* BotAI::ResolveHealerSpotAnchor(Unit* target, char const*& role) const
 
 bool BotAI::PickHealerSpot(Player* anchor, char const* role, Unit* target, char const* reason)
 {
-    float const healRange = sConfigMgr->GetFloatDefault("Bot.Heal.Range", 30.0f);
+    float const healRange = sBotRotationMgr->HealRange(me);
     float const ring = std::clamp(sConfigMgr->GetFloatDefault("Bot.Heal.SpotDistance", 15.0f), 5.0f, healRange - 3.0f);
     BotSpotPicker picker(me);
 
@@ -5759,13 +5771,13 @@ bool BotAI::UpdateStandSpot(Unit* target, CombatPosture posture)
     _stand.NextTestMs = now + BOT_STAND_TEST_MS;
 
     // The units the stand has to see and reach. A damage dealer: its victim, at the rotation's longest spell range,
-    // and the party healer, at `Bot.Heal.Range`. The healer: the tank (or the member the target attacks) and every
-    // other member it is about to heal (below `BOT_STAND_HURT_PCT`), at `Bot.Heal.Range`.
+    // and the party healer, at the healer's heal reach. The healer: the tank (or the member the target attacks) and
+    // every other member it is about to heal (below `BOT_STAND_HURT_PCT`), at its own heal reach (`HealRange`).
     bool const healerPosture = posture == CombatPosture::Healer;
-    float const healRange = sConfigMgr->GetFloatDefault("Bot.Heal.Range", 30.0f);
     Player* healer = nullptr;
     Player* tank = nullptr;
     ResolvePartySightRoles(healer, tank);
+    float const healRange = sBotRotationMgr->HealRange(healerPosture || !healer ? me : healer);
     char const* anchorRole = "tank";
     Player* anchor = nullptr;
     float spellRange = healRange;
@@ -5801,15 +5813,13 @@ bool BotAI::UpdateStandSpot(Unit* target, CombatPosture posture)
     }
     else
     {
-        float range = 0.0f;
-        ResolveEngageStandOff(me, nullptr, &range);
-        spellRange = range > 0.0f ? range : sConfigMgr->GetFloatDefault("Bot.Combat.RangedDistance", BOT_COMBAT_RANGED_DISTANCE);
+        spellRange = PostureReach(me, CombatPosture::Ranged);
         needs.push_back({ target, spellRange, "victim" });
         if (healer)
             needs.push_back({ healer, healRange, "healer" });
     }
 
-    // In a boss encounter the stand is a spot in the bot's own band of the target - Bot.Heal.Range for the
+    // In a boss encounter the stand is a spot in the bot's own band of the target - its heal reach for the
     // healer, its casting reach for a damage dealer, no nearer than BOT_COMBAT_BAND_MIN of it. Members stand together
     // (players have no collision; soaks and stacked healing need it): only the exact point of another member or its
     // claimed spot (BOT_STOP_SPREAD_YD) is refused. Trash keeps the ordinary stand.
@@ -5817,7 +5827,7 @@ bool BotAI::UpdateStandSpot(Unit* target, CombatPosture posture)
     // ... and inside the boss's `bot_boss_arena` row when it has one.
     float arenaX = 0.0f, arenaY = 0.0f, arenaRadius = 0.0f;
     bool const hasArena = bossFight && ResolveBossArena(me, target, arenaX, arenaY, arenaRadius);
-    float const bandMax = healerPosture ? healRange : sConfigMgr->GetFloatDefault("Bot.Combat.RangedDistance", BOT_COMBAT_RANGED_DISTANCE);
+    float const bandMax = healerPosture ? healRange : spellRange;
     float const bandMin = bossFight ? bandMax * BOT_COMBAT_BAND_MIN : 0.0f;
     float const spread = BOT_STOP_SPREAD_YD;
     // The stand's distance to a boss at its first tick on it and 30 s later (the run's tally reads both).
@@ -6329,7 +6339,7 @@ void BotAI::PickMeleeDpsAngle(Unit* target, float& angle, float& tolerance)
         { float(M_PI) * 0.75f, BOT_DPS_MELEE_SIDE_TOLERANCE }, { float(M_PI) * 1.25f, BOT_DPS_MELEE_SIDE_TOLERANCE },
         { float(M_PI) * 0.5f, BOT_DPS_MELEE_SIDE_TOLERANCE }, { float(M_PI) * 1.5f, BOT_DPS_MELEE_SIDE_TOLERANCE },
     };
-    float const healRange = sConfigMgr->GetFloatDefault("Bot.Heal.Range", 30.0f);
+    float const healRange = sBotRotationMgr->HealRange(me);
 
     // A melee healer's spot also has to see the rest of the party it heals (every living member on
     // its map other than itself and the tank, within heal range of the spot).
@@ -7013,12 +7023,9 @@ void BotAI::UpdateCombatPosture(Unit* target, Player* anchor)
     }
     else
     {
-        // The healer stands no further out than it can heal from (the same
-        // `Bot.Heal.Range` the heal target gate measures against); a ranged damage
-        // dealer stands at its own configured distance.
-        maxRange = posture == CombatPosture::Healer
-            ? sConfigMgr->GetFloatDefault("Bot.Heal.Range", 30.0f)
-            : sConfigMgr->GetFloatDefault("Bot.Combat.RangedDistance", BOT_COMBAT_RANGED_DISTANCE);
+        // The healer stands no further out than it can heal from (the same heal reach the heal target gate
+        // measures against); a ranged damage dealer no further than its spells reach.
+        maxRange = PostureReach(me, posture);
         minRange = maxRange * BOT_COMBAT_BAND_MIN;
 
         // In an instance, in a group, a ranged damage dealer or the healer stands where it is while it
@@ -7925,9 +7932,7 @@ bool BotAI::UpdateCombatHazardAvoidance()
         CombatPosture const posture = ResolveCombatPosture(me);
         if (posture != CombatPosture::Melee)
         {
-            float const maxRange = posture == CombatPosture::Healer
-                ? sConfigMgr->GetFloatDefault("Bot.Heal.Range", 30.0f)
-                : sConfigMgr->GetFloatDefault("Bot.Combat.RangedDistance", BOT_COMBAT_RANGED_DISTANCE);
+            float const maxRange = PostureReach(me, posture);
             query.PreferMin = maxRange * BOT_COMBAT_BAND_MIN + me->GetCombatReach() + hold.Victim->GetCombatReach();
         }
         else if (!sBotLfgMgr->IsPartyTank(me) && hold.Victim->GetVictim() && hold.Victim->GetVictim() != me
@@ -8186,9 +8191,7 @@ bool BotAI::UpdateCombatHazardAvoidance()
             }
             else
             {
-                float const castRange = posture == CombatPosture::Healer
-                    ? sConfigMgr->GetFloatDefault("Bot.Heal.Range", 30.0f)
-                    : sConfigMgr->GetFloatDefault("Bot.Combat.RangedDistance", BOT_COMBAT_RANGED_DISTANCE);
+                float const castRange = PostureReach(me, posture);
                 relaxed.HoldLimit = std::max(hold.Limit, castRange + me->GetCombatReach() + hold.Victim->GetCombatReach());
                 relaxedHold.Limit = relaxed.HoldLimit;
                 relaxedHold.InMelee = false;
@@ -8708,7 +8711,7 @@ bool BotAI::UpdateChargeBlock()
                         blocker.HasAnchor = true;
                         blocker.AnchorX = tank->GetPositionX();
                         blocker.AnchorY = tank->GetPositionY();
-                        blocker.AnchorRange = std::max(sConfigMgr->GetFloatDefault("Bot.Heal.Range", 30.0f) - CHARGE_HEAL_RANGE_MARGIN, 5.0f);
+                        blocker.AnchorRange = std::max(sBotRotationMgr->HealRange(member) - CHARGE_HEAL_RANGE_MARGIN, 5.0f);
                     }
                     float ax = 0.0f, ay = 0.0f, ar = 0.0f;
                     if (ResolveBossArena(member, member->GetVictim(), ax, ay, ar))
@@ -8890,7 +8893,7 @@ bool BotAI::UpdateCarriedAreaAvoidance(BotHazard::CarriedArea const& carried, Bo
         query.Base.HasVictim = true;
         query.Base.VictimX = hold.Victim->GetPositionX();
         query.Base.VictimY = hold.Victim->GetPositionY();
-        query.Base.HoldLimit = std::max(hold.Limit, sConfigMgr->GetFloatDefault("Bot.Combat.RangedDistance", BOT_COMBAT_RANGED_DISTANCE)
+        query.Base.HoldLimit = std::max(hold.Limit, PostureReach(me, CombatPosture::Ranged)
             + me->GetCombatReach() + hold.Victim->GetCombatReach());
         hold.InMelee = false;
     }
@@ -8963,7 +8966,7 @@ bool BotAI::UpdateCarriedAreaAvoidance(BotHazard::CarriedArea const& carried, Bo
         query.HasAnchor = true;
         query.AnchorX = anchor->GetPositionX();
         query.AnchorY = anchor->GetPositionY();
-        query.AnchorRange = std::max(sConfigMgr->GetFloatDefault("Bot.Heal.Range", 30.0f) - CARRIED_HEAL_RANGE_MARGIN, 5.0f);
+        query.AnchorRange = std::max(sBotRotationMgr->HealRange(sBotRotationMgr->IsPartyHealer(me) ? me : anchor) - CARRIED_HEAL_RANGE_MARGIN, 5.0f);
     }
 
     float const speed = me->GetSpeed(MOVE_RUN);

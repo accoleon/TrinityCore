@@ -4090,6 +4090,82 @@ float BotRotationMgr::LongestRotationSpellRange(Player* bot, float minRange, flo
     return best;
 }
 
+float BotRotationMgr::HealRange(Player* bot, uint32* spellId) const
+{
+    float const fallback = sConfigMgr->GetFloatDefault("Bot.Heal.Range", BOT_HEAL_RANGE);
+    if (spellId)
+        *spellId = 0;
+    if (!bot)
+        return fallback;
+
+    BotRotationState& state = StateFor(bot);
+    uint32 const spec = GetRotationSpec(bot);
+    uint64 const key = (uint64(bot->GetLevel()) << 32) | uint64(spec) | (uint64(1) << 63);
+    uint32 const now = getMSTime();
+    if (state.Heal.Key == key && now < state.Heal.NextMs)
+    {
+        if (spellId)
+            *spellId = state.Heal.SpellId;
+        return state.Heal.Range > 0.0f ? state.Heal.Range : fallback;
+    }
+
+    struct Reach { float Range; uint32 Spell; };
+    std::vector<Reach> reaches;
+    if (BotRotationDsl::Program const* const program = ResolveRotationProgram(bot, spec))
+        for (BotRotationDsl::Rule const& rule : program->Rules())
+        {
+            BotRotationDsl::Action const& action = rule.Action;
+            if (action.Kind != BotRotationDsl::ActionKind::Cast && action.Kind != BotRotationDsl::ActionKind::CastAt)
+                continue;
+            switch (action.Target)
+            {
+                case BotRotationDsl::TargetKind::PartyMember:
+                case BotRotationDsl::TargetKind::LowestAlly:
+                case BotRotationDsl::TargetKind::GroupTank:
+                case BotRotationDsl::TargetKind::PointerGate:
+                    break;
+                default:
+                    continue;
+            }
+            uint32 const id = action.SpellId;
+            if (!id || !bot->HasSpell(id))
+                continue;
+            SpellInfo const* const info = sSpellMgr->GetSpellInfo(id, DIFFICULTY_NONE);
+            if (!info || !IsHealSpell(info))
+                continue;
+            float const range = info->GetMaxRange(true, bot);
+            if (range <= 0.0f)
+                continue;
+            reaches.push_back({ range, id });
+        }
+
+    float range = 0.0f;
+    uint32 spell = 0;
+    if (!reaches.empty())
+    {
+        // Longest first: the entry at n/2 is a range more than half of the heal rules reach.
+        std::stable_sort(reaches.begin(), reaches.end(), [](Reach const& a, Reach const& b) { return a.Range > b.Range; });
+        Reach const& majority = reaches[reaches.size() / 2];
+        range = majority.Range;
+        spell = majority.Spell;
+    }
+
+    bool const changed = state.Heal.Key != key || std::fabs(state.Heal.Range - range) > 0.01f || state.Heal.SpellId != spell;
+    state.Heal.Key = key;
+    state.Heal.NextMs = now + BOT_HEAL_REACH_REFRESH_MS;
+    state.Heal.Range = range;
+    state.Heal.SpellId = spell;
+    if (changed && FindState(bot) && IsPartyHealer(bot))
+        BotEvent("Combat", "heal", "reach").Bot(bot).UInt("spec", spec).Real("range", range > 0.0f ? range : fallback)
+            .UInt("spell", spell).UInt("heal_rules", uint32(reaches.size()))
+            .Real("longest", reaches.empty() ? 0.0f : reaches.front().Range)
+            .Real("shortest", reaches.empty() ? 0.0f : reaches.back().Range).Bool("fallback", range <= 0.0f).Emit();
+
+    if (spellId)
+        *spellId = spell;
+    return range > 0.0f ? range : fallback;
+}
+
 uint32 BotRotationMgr::GetRotationSpec(Player* bot) const
 {
     if (!bot)
@@ -4603,6 +4679,7 @@ namespace
         if (!group)
             return nullptr;
 
+        float const reach = sBotRotationMgr->ResurrectRange(bot, bot->IsInCombat());
         Player* first = nullptr;
         Player* firstTank = nullptr;
         Player* firstHealer = nullptr;
@@ -4612,7 +4689,7 @@ namespace
             Player* const member = reference.GetSource();
             if (!member || member == bot || member->IsAlive() || member->GetMap() != bot->GetMap())
                 continue;
-            if (!bot->IsWithinDistInMap(member, BOT_RESURRECT_RANGE))
+            if (!bot->IsWithinDistInMap(member, reach))
                 continue;
             if (mapId != 0 && member->GetMapId() != mapId)
                 continue;

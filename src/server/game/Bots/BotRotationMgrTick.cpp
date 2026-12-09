@@ -1784,12 +1784,11 @@ namespace
         // The survival projection of every member over the horizon.
         uint32 const survivalMs = sBotTimeline->HorizonMs();
         uint32 const windowMs = sBotTimeline->HealWindowMs();
-        float const range = sConfigMgr->GetFloatDefault("Bot.Heal.Range", BOT_HEAL_RANGE);
-        // A healer counts for a member while it is alive, inside Bot.Heal.Range, in line of sight, not refused by a
-        // targeting-interference aura, and holds 10% mana.
-        auto const canHeal = [range](Player* healer, Player* member)
+        // A healer counts for a member while it is alive, inside its heal reach (`HealRange`), in line of sight, not
+        // refused by a targeting-interference aura, and holds 10% mana.
+        auto const canHeal = [](Player* healer, Player* member)
         {
-            if (!healer->IsAlive() || !healer->IsWithinDistInMap(member, range) || !healer->IsWithinLOSInMap(member)
+            if (!healer->IsAlive() || !healer->IsWithinDistInMap(member, sBotRotationMgr->HealRange(healer)) || !healer->IsWithinLOSInMap(member)
                 || InterferenceRefuses(healer, member))
                 return false;
             int32 const maxMana = healer->GetMaxPower(POWER_MANA);
@@ -2528,7 +2527,7 @@ BotRotationMgr::HealPick BotRotationMgr::ResolvePartyHealTarget(Player* bot, uin
     // rules run over that one member, so a solo healer heals itself like a grouped one heals its party.
     Group* const group = bot->GetGroup();
 
-    float const range = sConfigMgr->GetFloatDefault("Bot.Heal.Range", BOT_HEAL_RANGE);
+    float const range = HealRange(bot);
     // The rule's band: 100 means the rule asks for no band at all, which is how a
     // "keep this up on everyone" rule (a HoT whose aura gate is the real rule)
     // says so.
@@ -2666,7 +2665,7 @@ SpellInfo const* BotRotationMgr::NextRotationHeal(Player* bot, BotRotationDsl::P
     // whose action is a heal that can land on *another* party member and whose own guard is true
     // **with \a target as its target** - the rule's `target_hp_pct` band, its aura gates and its
     // power gate read the member the swap is re-aiming at, which is what "the rule the rotation would
-    // use on the new member" means. Inside `Bot.Heal.Range` with line of sight, and ready: off the
+    // use on the new member" means. Inside the heal reach (`HealRange`) with line of sight, and ready: off the
     // spell's own cooldown, and off the *global* cooldown or - for a swap, \a gcdBeforeMs > 0 -
     // within \a gcdBeforeMs of it. Null when no rule of the rotation can.
     //
@@ -2691,7 +2690,7 @@ SpellInfo const* BotRotationMgr::NextRotationHeal(Player* bot, BotRotationDsl::P
     // and the rows it emitted into `bot_rotations_dsl/native/*` spell the order out: the cheap
     // instant heals first, the slow fillers behind them), which is what makes the rule this
     // returns the one the loop's next tick picks.
-    float const range = sConfigMgr->GetFloatDefault("Bot.Heal.Range", BOT_HEAL_RANGE);
+    float const range = HealRange(bot);
     BotRotationDsl::Context ctx(bot, bot->GetVictim(), *this);
 
     for (BotRotationDsl::Rule const& rule : program.Rules())
@@ -2913,7 +2912,7 @@ bool BotRotationMgr::TryHealSwap(Player* bot, uint32 now)
         return false;
 
     float const delta = float(sConfigMgr->GetIntDefault("Bot.Heal.SwapDeltaPct", BOT_HEAL_SWAP_DELTA_PCT));
-    float const range = sConfigMgr->GetFloatDefault("Bot.Heal.Range", BOT_HEAL_RANGE);
+    float const range = HealRange(bot);
     float const fromPct = from->GetHealthPct();
 
     // One pass over the party: prove the cast's target is one of them, and find
@@ -3216,6 +3215,20 @@ uint32 BotRotationMgr::ResolveDerivedSpellId(Player* bot, BotRotationDsl::Derive
     return resolved;
 }
 
+float BotRotationMgr::ResurrectRange(Player* bot, bool inCombat)
+{
+    float const fallback = sConfigMgr->GetFloatDefault("Bot.Resurrect.Range", BOT_RESURRECT_RANGE);
+    if (!bot)
+        return fallback;
+    ResurrectSpells const spells = GetResurrectSpells(bot);
+    float best = 0.0f;
+    for (uint32 const spellId : { inCombat ? 0u : spells.OutOfCombat, spells.BattleRes })
+        if (spellId)
+            if (SpellInfo const* const info = sSpellMgr->GetSpellInfo(spellId, DIFFICULTY_NONE))
+                best = std::max(best, info->GetMaxRange(true, bot));
+    return best > 0.0f ? best : fallback;
+}
+
 BotRotationMgr::ResurrectSpells BotRotationMgr::GetResurrectSpells(Player* bot)
 {
     // `ResurrectSpellOf` asks this of other party members (humans included), so the
@@ -3305,7 +3318,7 @@ bool BotRotationMgr::TryResurrectPartyMember(Player* bot, bool inCombat)
     if (!group)
         return false;
 
-    float const range = sConfigMgr->GetFloatDefault("Bot.Resurrect.Range", BOT_RESURRECT_RANGE);
+    float const range = ResurrectRange(bot, inCombat);
 
     Player* target = nullptr;
     for (GroupReference const& reference : group->GetMembers())

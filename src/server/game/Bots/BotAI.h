@@ -161,7 +161,7 @@ public:
     {
         Melee,   // the tank, or a melee damage specialization: the enemy's own melee range
         Ranged,  // a damage specialization that fights from range: a stand-off band
-        Healer   // the party's healer: the same band, capped by `Bot.Heal.Range`
+        Healer   // the party's healer: the same band, capped by its heal reach (`BotRotationMgr::HealRange`)
     };
 
     /// @return the posture \a bot fights in, from its role (`UpdateCombatPosture`,
@@ -187,6 +187,10 @@ public:
     /// @param spellId/spellRange receive the spell the range comes from (0 for
     ///        the melee posture and the config fallback).
     static float ResolveEngageStandOff(Player* bot, uint32* spellId = nullptr, float* spellRange = nullptr);
+    /// How far \a bot reaches from its stand in \a posture: a healer its heal reach (`BotRotationMgr::HealRange`), a
+    /// ranged damage dealer its rotation's longest spell range (`ResolveEngageStandOff`), else
+    /// `Bot.Combat.RangedDistance`. Zero for the melee posture.
+    static float PostureReach(Player* bot, CombatPosture posture);
 
     /// The one engage of a target - dismount if mounted,
     /// `Attack`, and the posture's chase: the bare `MoveChase` for melee, else a
@@ -1098,7 +1102,7 @@ private:
     /// A ranged damage dealer's or the party healer's stand in an instance, in a group (`UpdateStandSpot`):
     /// it stays where it stands while it sees and reaches the units it has to (a damage dealer: its victim at the
     /// rotation's longest spell range and the party healer; the healer: the tank and every member below 90% health,
-    /// at `Bot.Heal.Range`). A miss lasting `BOT_STAND_MISS_GRACE_MS` walks it to the shortest-walk candidate point
+    /// at its heal reach). A miss lasting `BOT_STAND_MISS_GRACE_MS` walks it to the shortest-walk candidate point
     /// that restores them and is outside every resting creature's aggro radius, else to the nearest point toward the
     /// tank that restores them.
     struct StandSpot
