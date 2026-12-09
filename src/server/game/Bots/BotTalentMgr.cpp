@@ -15,6 +15,7 @@
 #include "Player.h"
 #include "TraitMgr.h"
 #include "TraitPackets.h"
+#include "World.h"
 #include "WorldSession.h"
 #include "MapUtils.h"
 #include "StringFormat.h"
@@ -426,6 +427,17 @@ BotTalentMgr::NamedBuild const* BotTalentMgr::FindNamed(std::string_view name) c
     return itr == _named.end() ? nullptr : &*itr;
 }
 
+BotTalentMgr::NamedBuild const* BotTalentMgr::FindDefaultNamed(uint32 specId) const
+{
+    constexpr std::string_view suffix = "-default";
+    auto itr = std::ranges::find_if(_named, [&](NamedBuild const& build)
+    {
+        return build.Info.Spec == specId && build.Info.Name.size() > suffix.size()
+            && StringEqualI(std::string_view(build.Info.Name).substr(build.Info.Name.size() - suffix.size()), suffix);
+    });
+    return itr == _named.end() ? nullptr : &*itr;
+}
+
 std::vector<BotTalentMgr::NamedBuildInfo> BotTalentMgr::GetNamedBuilds(uint32 specId) const
 {
     std::vector<NamedBuildInfo> builds;
@@ -516,11 +528,19 @@ void BotTalentMgr::UpdateBot(Player* bot)
     if (named && named->Info.Spec != specId)
         named = nullptr;
 
+    // Without an override, the spec's default named build replaces the compiled leveling build at the
+    // maximum level, and stands in for it at every level when the spec has none.
+    auto const compiled = _builds.find(specId);
+    if (!named && overrideName.empty())
+        if (NamedBuild const* fallback = FindDefaultNamed(specId))
+            if (compiled == _builds.end() || bot->GetLevel() >= sWorld->getIntConfig(CONFIG_MAX_PLAYER_LEVEL))
+                named = fallback;
+
     std::vector<Step> const* steps = nullptr;
     if (named)
         steps = &named->Steps;
-    else if (auto build = _builds.find(specId); build != _builds.end())
-        steps = &build->second;
+    else if (compiled != _builds.end())
+        steps = &compiled->second;
     if (!steps)
         return;
     std::string const buildName = named ? named->Info.Name : std::string("spec");

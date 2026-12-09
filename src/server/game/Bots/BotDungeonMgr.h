@@ -23,6 +23,7 @@
 #include "ObjectGuid.h"
 #include <array>
 #include <deque>
+#include <limits>
 #include <map>
 #include <memory>
 #include <mutex>
@@ -705,6 +706,10 @@ private:
         std::map<std::pair<ObjectGuid, ObjectGuid>, uint32> ConjureRetryMs;   // bot-state: owner Run
         uint32 ConjureHoldSinceMs = 0;
         bool ConjureTimedOut = false;
+        /// The bounded between-pulls hold for the healers' `ready` (`HealerReadyHolds`): when it began, and the
+        /// pull count it was spent for (a spent hold does not hold again until the next pull opens).
+        uint32 HealerHoldSinceMs = 0;
+        uint32 HealerHoldSpentPull = std::numeric_limits<uint32>::max();
         /// The *human leash* - the hold the team owes a person
         /// rather than a bot. `LeashHoldSinceMs` is when the current hold began
         /// (0 = the leash is not holding: no real player in the run on its map,
@@ -1605,6 +1610,13 @@ private:
     /// the party has not placed or a gathered member has not taken; logs once
     /// when `Bot.Dungeon.ConjureHoldSeconds` is spent and the pull opens.
     bool ConjureHolds(Player* bot, Run& run, uint32 now, bool movementOverridden);
+    /// The bounded between-pulls hold for the healers: true while no member is in combat and a living
+    /// healer on the run's map is not at its rotation row's `ready` condition (drinking back to its mana
+    /// line); one hold per pull, bounded by BOT_DUNGEON_HEALER_HOLD_MS. \a outName / \a outMana name
+    /// the lowest-mana healer for the pull row.
+    bool HealerReadyHolds(Player* bot, Run& run, uint32 now, bool movementOverridden);
+    /// The lowest mana percentage among the run's living healers on its map (100 with none), and its name.
+    float HealerManaFloor(Player* bot, Run const& run, std::string& outName) const;
     /// The members still owed by the conjure hold ("'X' has not placed ...").
     std::vector<std::string> ConjurePending(Player* bot, Run const& run) const;
 

@@ -592,6 +592,9 @@ namespace BotRotationDsl
         { "pet_has_spell",           G_PetHasSpell,          false, 1 },
         { "pet_is_summon_of",        G_PetIsSummonOf,        false, 1 },
         { "pet_aura_remaining",      G_PetAuraRemaining,     false, 1 },
+        // The bot owns an area trigger its cast of that spell created (Efflorescence 145205): a ground
+        // effect with no aura on the caster and no cooldown is recast only once its area is gone.
+        { "areatrigger_active",      G_AreaTriggerActive,    false, 1 },
         { "charges",                 G_Charges,              false, 1 },
         { "victim_info_x",           G_VictimInfoX,          false },
         { "victim_info_y",           G_VictimInfoY,          false },
@@ -2414,6 +2417,12 @@ namespace BotRotationDsl
                         return Value::Num(0);
                     Pet* const pet = bot->GetPet();
                     return Value::Num(pet && pet->HasSpell(uint32(EvalNumber(*node.Args[0], ctx, element))) ? 1 : 0);
+                }
+                case G_AreaTriggerActive:
+                {
+                    if (node.Args.empty())
+                        return Value::Num(0);
+                    return Value::Num(bot->GetAreaTrigger(uint32(EvalNumber(*node.Args[0], ctx, element))) ? 1 : 0);
                 }
                 case G_PetIsSummonOf:
                 {

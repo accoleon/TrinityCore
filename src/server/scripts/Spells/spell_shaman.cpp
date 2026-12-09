@@ -99,6 +99,7 @@ enum ShamanSpells
     SPELL_SHAMAN_HEALING_RAIN_ACTIVE_AURA       = 1307888,
     SPELL_SHAMAN_HEALING_RAIN_AT                = 1298679,
     SPELL_SHAMAN_HEALING_RAIN_HEAL              = 73921,
+    SPELL_SHAMAN_SURGING_TOTEM_NPC              = 225409,
     SPELL_SHAMAN_ICE_STRIKE_OVERRIDE_AURA       = 466469,
     SPELL_SHAMAN_ICE_STRIKE_PROC                = 466467,
     SPELL_SHAMAN_ICEFURY                        = 210714,
@@ -1370,6 +1371,37 @@ class spell_sha_healing_rain_areatrigger : public SpellScript
     void Register() override
     {
         OnEffectLaunch += SpellEffectFn(spell_sha_healing_rain_areatrigger::HandleHit, EFFECT_0, SPELL_EFFECT_CREATE_AREATRIGGER);
+    }
+};
+
+// 444995 - Surging Totem (replaces Healing Rain): the totem keeps a Healing Rain at its own position
+class spell_sha_surging_totem : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_SHAMAN_HEALING_RAIN });
+    }
+
+    void HandleAfterCast() const
+    {
+        Unit* caster = GetCaster();
+        for (SpellLogEffectGenericVictimParams const& summonedObject : GetSpell()->GetExecuteLogEffectTargets(SPELL_EFFECT_SUMMON, &SpellLogEffect::GenericVictimTargets))
+        {
+            Creature* totem = ObjectAccessor::GetCreature(*caster, summonedObject.Victim);
+            if (!totem || totem->GetEntry() != SPELL_SHAMAN_SURGING_TOTEM_NPC)
+                continue;
+
+            caster->CastSpell(totem->GetPosition(), SPELL_SHAMAN_HEALING_RAIN, CastSpellExtraArgsInit{
+                .TriggerFlags = TRIGGERED_FULL_MASK,
+                .TriggeringSpell = GetSpell()
+            });
+            break;
+        }
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_sha_surging_totem::HandleAfterCast);
     }
 };
 
@@ -3505,6 +3537,7 @@ void AddSC_shaman_spell_scripts()
     RegisterSpellScript(spell_sha_healing_rain);
     RegisterSpellScript(spell_sha_healing_rain_areatrigger);
     RegisterSpellScript(spell_sha_healing_rain_target_limit);
+    RegisterSpellScript(spell_sha_surging_totem);
     RegisterSpellScript(spell_sha_healing_stream_totem_heal);
     RegisterSpellScript(spell_sha_hot_hand);
     RegisterSpellScript(spell_sha_ice_strike);

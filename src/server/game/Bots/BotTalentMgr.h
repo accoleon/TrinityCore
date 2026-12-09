@@ -87,6 +87,9 @@ private:
     };
 
     NamedBuild const* FindNamed(std::string_view name) const;
+    /// The spec's default named build: the row named `<anything>-default` for \a specId. It applies to a
+    /// bot with no override when the spec has no compiled build, or at the maximum player level.
+    NamedBuild const* FindDefaultNamed(uint32 specId) const;
 
     std::unordered_map<uint32, std::vector<Step>> _builds;
     /// Guards _checked: UpdateBot runs on map workers, StopBot/Load on the world thread.
