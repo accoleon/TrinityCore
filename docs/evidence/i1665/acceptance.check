@@ -1,0 +1,5 @@
+db characters "SELECT COUNT(*) FROM updates WHERE name='2026_12_09_11_characters_bot_nav_link_opalcreg_parachute_drop.sql'" == 1
+db characters "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid=r.guid WHERE c.name='Lumenstall' AND r.quest=82797" == 1
+db characters "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid=r.guid WHERE c.name='Lumenrim' AND r.quest=82797" == 1
+db characters "SELECT COUNT(*) FROM characters WHERE name IN ('Lumenstall','Lumenrim') AND map=2552" == 2
+log Server.log "Lumen(stall|rim).*island_recovery" == 0
