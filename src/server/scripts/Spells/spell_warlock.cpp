@@ -104,6 +104,8 @@ enum WarlockSpells
     SPELL_WARLOCK_STRENGTHEN_PACT_INCUBUS           = 366325,
     SPELL_WARLOCK_STRENGTHEN_PACT_SUCCUBUS          = 366323,
     SPELL_WARLOCK_SUCCUBUS_PACT                     = 365360,
+    SPELL_WARLOCK_MALEFIC_GRASP_OVERRIDE            = 1279659,
+    SPELL_WARLOCK_MALEFIC_GRASP_TALENT              = 1261149,
     SPELL_WARLOCK_SUMMON_INCUBUS                    = 365349,
     SPELL_WARLOCK_SUMMON_SUCCUBUS                   = 712,
     SPELL_WARLOCK_UNSTABLE_AFFLICTION_DAMAGE        = 196364,
@@ -1267,6 +1269,35 @@ class spell_warl_doom : public AuraScript
     }
 };
 
+// 205180 - Summon Darkglare
+// Malefic Grasp 1261149: while Darkglare is out, Shadow Bolt and Drain Soul become Malefic Grasp (1279659 holds both
+// overrides for Darkglare's duration).
+class spell_warl_summon_darkglare_malefic_grasp : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_WARLOCK_MALEFIC_GRASP_TALENT, SPELL_WARLOCK_MALEFIC_GRASP_OVERRIDE });
+    }
+
+    bool Load() override
+    {
+        return GetCaster()->HasAura(SPELL_WARLOCK_MALEFIC_GRASP_TALENT);
+    }
+
+    void Apply() const
+    {
+        GetCaster()->CastSpell(GetCaster(), SPELL_WARLOCK_MALEFIC_GRASP_OVERRIDE, CastSpellExtraArgsInit{
+            .TriggerFlags = TRIGGERED_FULL_MASK,
+            .TriggeringSpell = GetSpell()
+        });
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_warl_summon_darkglare_malefic_grasp::Apply);
+    }
+};
+
 // 198590 - Drain Soul
 class spell_warl_drain_soul : public AuraScript
 {
@@ -2390,6 +2421,7 @@ void AddSC_warlock_spell_scripts()
     RegisterSpellScriptWithArgs(spell_warl_t4_2p_bonus<SPELL_WARLOCK_FLAMESHADOW>, "spell_warl_t4_2p_bonus_shadow");
     RegisterSpellScriptWithArgs(spell_warl_t4_2p_bonus<SPELL_WARLOCK_SHADOWFLAME>, "spell_warl_t4_2p_bonus_fire");
     RegisterSpellScript(spell_warl_unstable_affliction);
+    RegisterSpellScript(spell_warl_summon_darkglare_malefic_grasp);
     RegisterSpellScript(spell_warl_vile_taint);
     RegisterSpellScript(spell_warl_volatile_agony);
 }
