@@ -22,9 +22,11 @@
 #include "StringConvert.h"
 #include "Timer.h"
 #include "Util.h"
+#include "World.h"
 #include "WorldSession.h"
 #include <array>
 #include <cctype>
+#include <cmath>
 #include <filesystem>
 #include <set>
 
@@ -1013,7 +1015,11 @@ bool BotStageMgr::ApplyState(Player* bot, BotStageAction const& action, std::str
             FactionState const* state = faction ? reputation.GetState(faction) : nullptr;
             if (state && state->Standing == standing)
                 continue;
-            if (faction && !reputation.IsRenownReputation(faction))
+            // A renown faction's standing only moves by an increment (SetOneFactionReputation scales it by the gain rate).
+            if (faction && reputation.IsRenownReputation(faction))
+                reputation.SetOneFactionReputation(faction, int32(std::lround(double(standing - (state ? state->Standing : 0))
+                    / std::max(0.0001f, sWorld->getRate(RATE_REPUTATION_GAIN)))), true);
+            else if (faction)
                 reputation.SetOneFactionReputation(faction, reputation.GetBaseReputation(faction) + int32(standing), false);
             state = faction ? reputation.GetState(faction) : nullptr;
             if (state && state->Standing == standing)

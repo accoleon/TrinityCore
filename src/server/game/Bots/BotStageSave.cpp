@@ -885,12 +885,17 @@ void BotStageMgr::FinishSave(SaveJob& job)
                     : Trinity::StringFormat("    {}.{}={}", uint32(item.Bag), uint32(item.Slot), ItemFields(item, false)));
         }
         out.push_back(Trinity::StringFormat("  money {}", c.Money));
-        out.push_back(Trinity::StringFormat("  at {} {:.3f} {:.3f} {:.3f} {:.3f}", c.Map, c.X, c.Y, c.Z, c.O));
+        // Centimetres: a teleport to the saved point lands on the ground height there, which can differ from the
+        // saved z in the third decimal.
+        out.push_back(Trinity::StringFormat("  at {} {:.2f} {:.2f} {:.2f} {:.3f}", c.Map, c.X, c.Y, c.Z, c.O));
 
-        // Rewarded quests, twenty per line.
+        // Rewarded quests, twenty per line. A tracking quest (QUEST_FLAGS_TRACKING_EVENT) is a hidden flag the core sets on
+        // its own events (a quest-complete spell effect cast on a new character among them), not a quest the character
+        // took: it is left out, so a staged copy's own flags never read as a difference.
         std::vector<uint32> rewarded;
         for (uint32 id : c.Rewarded)
-            if (sObjectMgr->GetQuestTemplate(id) && !(c.Held.contains(id) && c.Held.at(id).InLog))
+            if (Quest const* quest = sObjectMgr->GetQuestTemplate(id); quest && !quest->HasFlag(QUEST_FLAGS_TRACKING_EVENT)
+                && !(c.Held.contains(id) && c.Held.at(id).InLog))
                 rewarded.push_back(id);
         for (size_t i = 0; i < rewarded.size(); i += 20)
             out.push_back("  quests rewarded " + Join({ rewarded.begin() + i, rewarded.begin() + std::min(rewarded.size(), i + 20) }, ' '));
