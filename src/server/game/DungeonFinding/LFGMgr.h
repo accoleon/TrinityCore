@@ -468,9 +468,6 @@ class TC_GAME_API LFGMgr
         LfgReward const* GetRandomDungeonReward(uint32 dungeon, uint8 level);
         /// Returns all random and seasonal dungeons for given level and expansion
         LfgDungeonSet GetRandomAndSeasonalDungeons(uint8 level, uint8 expansion, std::span<uint32 const> contentTuningReplacementConditionMask, uint32 chromieTimeExpansionMask = 0, Player const* player = nullptr);
-        /// Returns the raid finder wings offered at the given level and expansion, under the same gates as the random entries.
-        /// The client enables its Raid Finder only when SMSG_LFG_PLAYER_INFO lists at least one of them.
-        LfgDungeonSet GetRaidFinderDungeons(uint8 level, uint8 expansion, std::span<uint32 const> contentTuningReplacementConditionMask, uint32 chromieTimeExpansionMask = 0, Player const* player = nullptr);
         /// Teleport a player to/from selected dungeon
         void TeleportPlayer(Player* player, bool out, bool fromOpcode = false);
         /// Inits new proposal to boot a player
@@ -545,8 +542,6 @@ class TC_GAME_API LFGMgr
         static void SendLfgQueueStatus(ObjectGuid guid, LfgQueueStatusData const& data);
 
     private:
-        /// The expansion, Chromie Time, ContentTuning level and RequiredPlayerConditionId gates of a SMSG_LFG_PLAYER_INFO entry.
-        static bool IsOfferedInPlayerInfo(LFGDungeonData const& dungeon, uint8 level, uint8 expansion, std::span<uint32 const> contentTuningReplacementConditionMask, uint32 chromieTimeExpansionMask, Player const* player);
         uint8 GetTeam(ObjectGuid guid);
         uint8 FilterClassRoles(Player* player, uint8 roles);
         void RestoreState(ObjectGuid guid, char const* debugMsg);
