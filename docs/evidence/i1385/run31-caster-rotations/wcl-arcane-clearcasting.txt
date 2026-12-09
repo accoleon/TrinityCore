@@ -1,0 +1,24 @@
+  Hixxmage: 76 gains of 263725 over 152 s = 30.0/min
+  Majak: 65 gains of 263725 over 123 s = 31.7/min
+  Solanmage: 52 gains of 263725 over 110 s = 28.3/min
+  Vyw: 107 gains of 263725 over 225 s = 28.6/min
+gains/min per player: [30.0, 31.7, 28.3, 28.6]
+cast just before each gain:
+    154 Arcane Missiles
+     95 Arcane Barrage
+     22 Touch of the Magi
+      8 Arcane Blast
+      6 Arcane Orb
+      5 Shimmer
+      4 Freightrunner's Flask
+      2 None
+      2 Light's Potential
+      1 Arcane Surge
+      1 Prismatic Barrier
+gain event types: {'applybuff': 66, 'applybuffstack': 96, 'refreshbuff': 138}
+last damage event before each gain: [('Refraction', 96), ('Rune of Lingering', 45), ('Meteorite', 40), ('Arcane Missiles', 37), ('Arcane Barrage', 33), ('Arcane Orb', 22)]
+  ms from the Touch of the Magi cast to the gain: median 1, p10 0, p90 322
+  ms from the Arcane Barrage cast to the gain: median 101, p10 0, p90 468
+  ms from the Arcane Missiles cast to the gain: median 90, p10 0, p90 3588
+  ms from the Arcane Orb cast to the gain: median 1421, p10 0, p90 3084
+  ms from the Arcane Blast cast to the gain: median 1, p10 0, p90 19

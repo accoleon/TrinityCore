@@ -1,0 +1,27 @@
+# Run 31 single-target check at the lone Raider's Training Dummy (spawn 850249): run 29's Devastation evoker, Arcane mage and
+# Elemental shaman (wing1-aq.stage gear, default talent build) under fresh names, one bot per spec, no party.
+defaults
+  level 90
+  goal none
+
+bot Kozalao dracthyr alliance male evoker devastation
+  spec devastation
+  .bots give Kozalao 244579 1 0 8791;8960;12214;12384;12497;13667;13696;13751;13836;14001 0
+  .bots give Kozalao 272229 1 0 6652;12838;13668 1
+  .bots give Kozalao 271499 1 0 6652;12846;13694;13697 2
+  .bots give Kozalao 271504 1 0 6652;12846;13690;13698 4
+  .bots give Kozalao 251155 1 0 6652;12699;12846;13440;13662;13696 5
+  .bots give Kozalao 271500 1 0 6652;12846;13693;13698 6
+  .bots give Kozalao 159371 1 0 6652;12699;12843;13440;13662 7
+  .bots give Kozalao 159380 1 0 41;12699;12843;13440;13662;13696 8
+  .bots give Kozalao 271502 1 0 6652;12846;13691;13697 9
+  .bots give Kozalao 252258 1 0 6652;12699;12843;13440;13668 10
+  .bots give Kozalao 273792 1 0 42;12699;12842;13440;13668 11
+  .bots give Kozalao 273796 1 0 6652;12846 12
+  .bots give Kozalao 270167 1 0 6652;12846;13334 13
+  .bots give Kozalao 272225 1 0 6652;12841;13662 14
+  .bots give Kozalao 273778 1 0 6652;12854 15
+  .bots give Kozalao 245769 1 0 8790;8960;12214;12497;12693;13667;13751;13835;14001 16
+  at 0 -8757 356 101.2
+  .bots target Kozalao victim spawn 850249
+
