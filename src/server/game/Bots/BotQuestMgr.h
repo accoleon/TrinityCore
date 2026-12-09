@@ -69,6 +69,10 @@ class TC_GAME_API BotQuestMgr
 public:
     static BotQuestMgr* instance();
 
+    /// Drives the core's own quest-giver handlers on \a giver for \a questId: accepts the quest when the bot has it
+    /// not yet, then turns it in when it is complete. @return the bot's quest status afterwards.
+    static QuestStatus TakeQuestFromGiver(Player* bot, Creature* giver, uint32 questId);
+
     /// The credit sources (or the undeliverable text) of each open MONSTER objective of \a questId.
     static std::string DescribeObjectiveCredit(Player* bot, uint32 questId);
 

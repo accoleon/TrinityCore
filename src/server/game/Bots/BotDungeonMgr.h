@@ -291,6 +291,7 @@ public:
     /// spacing step-aside (`BotAI::UpdateSpacing`) yield for as long as this
     /// holds, as they do for a nav-link hop; it ends with the first pull, a wipe
     /// or the spent `Bot.Dungeon.ConjureHoldSeconds`.
+    /// A member walking to or standing at an instance-entry quest giver (`UpdateEntryQuests`) is held the same way.
     bool ConjureOwnsMovement(Player* bot) const;
 
     /// The shelter phase of an instance hazard the instance script reports (`InstanceScript::GetBotShelterState`):
@@ -343,6 +344,11 @@ public:
     /// beside the guide routes, for the same reason - the table is a fact about
     /// instance maps, not about a run), public for that call.
     void LoadEventSummoned();
+
+    /// Load `world.bot_instance_entry_quest` (map, quest, questgiver entry): the quests a bot takes from a creature
+    /// standing at an instance's entrance while the run's party gathers for its first pull. Called once at world
+    /// init beside `LoadEventSummoned`.
+    void LoadEntryQuests();
 
     /// One authored traversal link, loaded from
     /// `characters.bot_nav_link`. Only rows the author confirmed in-game
@@ -654,6 +660,12 @@ private:
             uint32 AskedMs = 0;     // the last tick that asked it (a gap past BOT_DUNGEON_GATHER_HOLD_GAP_MS is a new hold)
             bool TimedOut = false;  // its bound has been spent and said
         };
+        /// The run's first gather: the members walking to an instance-entry questgiver (guid -> when the walk began),
+        /// the members whose entry quests are finished or given up, and the bounded first-pull hold.
+        std::map<ObjectGuid, uint32> EntryQuestWalks;   // bot-state: owner Run
+        std::set<ObjectGuid> EntryQuestDone;   // bot-state: owner Run
+        uint32 EntryQuestHoldSinceMs = 0;
+        bool EntryQuestTimedOut = false;
         GatherClock WalkGather;
         GatherClock PullGather;
         GatherClock LinkGather;
@@ -1492,6 +1504,16 @@ private:
     /// take walk to a party object then ends and no new one starts (`UpdateConjure`), so the take does not walk a follower
     /// back to the table while the tank uses the hub's Ethereal Pyre.
     bool TankLeftGather(Player const* bot, Run const& run) const;
+
+    /// The first unfinished instance-entry quest row of \a run's map for \a member: the quest is not rewarded and its
+    /// questgiver stands within reach. Returns the questgiver, or null when the member owes none.
+    Creature* PendingEntryQuest(Player* member, Run const& run, uint32& outQuest) const;
+    /// The run's first gather, before the first pull: \a bot walks to the questgiver of each pending instance-entry
+    /// quest, accepts it and turns it in. True while the walk or the interaction owns the member's tick.
+    bool UpdateEntryQuests(Player* bot, Run& run, uint32 now, bool movementOverridden);
+    /// Before the first pull the party waits, bounded by `BOT_DUNGEON_ENTRY_QUEST_HOLD_MS`, for the members that
+    /// still owe an entry quest.
+    bool EntryQuestHolds(Player* bot, Run& run, uint32 now, bool movementOverridden);
     /// Whether every other alive member of the run stands within
     /// `Bot.Dungeon.PartyGatherRadius` of `bot` - what the puller waits for
     /// before it opens on the next pack. \a outWorstName / \a outWorstDistance
@@ -1762,6 +1784,14 @@ private:
     /// `world.instance_event_summoned` (map id -> the rows). Loaded once, read by
     /// `FullClear`.
     std::map<uint32, std::vector<EventSummonedBoss>> _eventSummoned;
+    /// An instance-entry quest: the quest and the creature entry that gives and takes it.
+    struct EntryQuest
+    {
+        uint32 QuestId = 0;
+        uint32 GiverEntry = 0;
+    };
+    /// `world.bot_instance_entry_quest` by map id. Loaded once at world init, read-only after.
+    std::map<uint32, std::vector<EntryQuest>> _entryQuests;
     /// The authored traversal links of every map that has `verified = 1` rows in
     /// `characters.bot_nav_link` (map id -> its links). Swapped whole on reload.
     std::map<uint32, std::vector<NavLink>> _navLinks;

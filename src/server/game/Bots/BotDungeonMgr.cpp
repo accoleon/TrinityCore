@@ -28,6 +28,7 @@
 #include "BotGuideMgr.h"
 #include "BotGuideCondition.h"
 #include "BotLfgMgr.h"
+#include "BotQuestMgr.h"
 #include "BotLootMgr.h"
 #include "BotRotationMgr.h"
 #include "BotTravelMgr.h"
@@ -223,6 +224,12 @@ namespace
     /// is an object search, not the party's spacing: a member within the gather radius of the anchor on one side
     /// stands up to twice that from a table a placer put down on the other, so it keeps the 30 yd it always had.
     constexpr float BOT_DUNGEON_CONJURE_RADIUS = 30.0f;
+    /// An instance-entry questgiver farther than this from a member is out of its reach (the member skips the quest).
+    constexpr float BOT_DUNGEON_ENTRY_QUEST_RADIUS = 60.0f;
+    /// The walk and the interaction of one member are dropped after this long.
+    constexpr uint32 BOT_DUNGEON_ENTRY_QUEST_WALK_MS = 25000;
+    /// The party's first-pull hold for the members that still owe an entry quest.
+    constexpr uint32 BOT_DUNGEON_ENTRY_QUEST_HOLD_MS = 30000;
     /// A walk hold, once begun, ends only when every member is within this fraction of the gather radius
     /// (12 yd -> 8 yd). Released at the radius itself, the anchor stepped on the tick a trailing follower crossed back
     /// inside it, the shape flipped to strung out again, and the party crept along with one member at the radius edge.
@@ -1542,6 +1549,9 @@ bool BotDungeonMgr::ConjureOwnsMovement(Player* bot) const
         return false;
 
     Run const& r = entry->second;
+    if (r.EntryQuestWalks.count(bot->GetGUID()))
+        return !r.Pulls && !r.Wipe && !r.Ending;
+
     // A take walk ends when the tank leaves the gather (UpdateConjure drops it on the member's next update).
     if (r.ConjureWalks.count(bot->GetGUID()))
         return !TankLeftGather(bot, r);
@@ -1683,6 +1693,9 @@ void BotDungeonMgr::UpdateBot(Player* bot, uint32 /*diff*/, bool movementOverrid
     // The party's conjured objects at the run's first gather
     // (place detection for everyone, the take for this member). A take in
     // progress owns the member's movement for the tick.
+    if (UpdateEntryQuests(bot, run, now, movementOverridden))
+        return;
+
     if (UpdateConjure(bot, run, now, movementOverridden))
         return;
 
@@ -2841,6 +2854,161 @@ void BotDungeonMgr::LoadEventSummoned()
     for (std::pair<uint32 const, std::vector<EventSummonedBoss>> const& map : _eventSummoned)
         BotEvent("Debug", "startup", "event_summoned_map").By("framework").UInt("map", map.first).UInt("bosses", map.second.size())
             .Str("text", EventSummonedText(map.first)).Emit();
+}
+
+void BotDungeonMgr::LoadEntryQuests()
+{
+    _entryQuests.clear();
+
+    uint32 rows = 0;
+    if (QueryResult result = WorldDatabase.Query("SELECT map_id, quest_id, giver_entry FROM bot_instance_entry_quest ORDER BY map_id, quest_id"))
+    {
+        do
+        {
+            Field* const fields = result->Fetch();
+            EntryQuest row;
+            uint32 const mapId = fields[0].GetUInt32();
+            row.QuestId = fields[1].GetUInt32();
+            row.GiverEntry = fields[2].GetUInt32();
+            if (!row.QuestId || !row.GiverEntry)
+                continue;
+            _entryQuests[mapId].push_back(row);
+            ++rows;
+        } while (result->NextRow());
+    }
+
+    BotEvent("Debug", "startup", "entry_quests").By("framework").UInt("rows", rows).UInt("maps", _entryQuests.size()).Emit();
+}
+
+Creature* BotDungeonMgr::PendingEntryQuest(Player* member, Run const& run, uint32& outQuest) const
+{
+    outQuest = 0;
+    if (!member || !member->IsInWorld() || !member->IsAlive() || member->GetMapId() != run.MapId)
+        return nullptr;
+
+    std::map<uint32, std::vector<EntryQuest>>::const_iterator const rows = _entryQuests.find(run.MapId);
+    if (rows == _entryQuests.end())
+        return nullptr;
+
+    for (EntryQuest const& row : rows->second)
+    {
+        if (member->GetQuestStatus(row.QuestId) == QUEST_STATUS_REWARDED || member->IsQuestRewarded(row.QuestId))
+            continue;
+        if (!sObjectMgr->GetQuestTemplate(row.QuestId))
+            continue;
+        Creature* const giver = member->FindNearestCreature(row.GiverEntry, BOT_DUNGEON_ENTRY_QUEST_RADIUS, true);
+        if (!giver)
+            continue;
+        outQuest = row.QuestId;
+        return giver;
+    }
+    return nullptr;
+}
+
+bool BotDungeonMgr::UpdateEntryQuests(Player* bot, Run& run, uint32 now, bool movementOverridden)
+{
+    ObjectGuid const guid = bot->GetGUID();
+
+    if (run.Pulls || run.Wipe || run.Ending || run.Entry || _entryQuests.empty() || bot->IsInCombat()
+        || run.EntryQuestDone.count(guid))
+    {
+        run.EntryQuestWalks.erase(guid);
+        return false;
+    }
+
+    uint32 questId = 0;
+    Creature* const giver = PendingEntryQuest(bot, run, questId);
+    if (!giver)
+    {
+        std::map<ObjectGuid, uint32>::iterator const walk = run.EntryQuestWalks.find(guid);
+        run.EntryQuestDone.insert(guid);
+        if (walk != run.EntryQuestWalks.end())
+        {
+            RunRow("run", "entry_quest", bot, run.Group, run.InstanceId).Str("result", "done")
+                .Real("seconds", getMSTimeDiff(walk->second, now) / 1000.0).Emit();
+            run.EntryQuestWalks.erase(walk);
+        }
+        return false;
+    }
+
+    std::map<ObjectGuid, uint32>::iterator walk = run.EntryQuestWalks.find(guid);
+    if (walk == run.EntryQuestWalks.end())
+    {
+        walk = run.EntryQuestWalks.emplace(guid, now ? now : 1).first;
+        RunRow("run", "entry_quest", bot, run.Group, run.InstanceId).Str("result", "walk").UInt("quest", questId)
+            .UInt("giver", giver->GetEntry()).Real("distance", bot->GetDistance(giver)).Emit();
+    }
+
+    if (getMSTimeDiff(walk->second, now) >= BOT_DUNGEON_ENTRY_QUEST_WALK_MS)
+    {
+        RunRow("run", "entry_quest", bot, run.Group, run.InstanceId).Str("result", "timeout").UInt("quest", questId)
+            .UInt("giver", giver->GetEntry()).Real("distance", bot->GetDistance(giver)).Emit();
+        run.EntryQuestDone.insert(guid);
+        run.EntryQuestWalks.erase(walk);
+        return false;
+    }
+
+    if (!bot->IsWithinDistInMap(giver, INTERACTION_DISTANCE - 1.0f))
+    {
+        if (movementOverridden)
+            return false;
+        if (bot->GetMotionMaster()->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) != POINT_MOTION_TYPE)
+            bot->GetMotionMaster()->MovePoint(0, giver->GetPositionX(), giver->GetPositionY(), giver->GetPositionZ());
+        return true;
+    }
+
+    if (bot->GetMotionMaster()->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == POINT_MOTION_TYPE)
+    {
+        bot->GetMotionMaster()->MoveIdle();
+        bot->StopMoving();
+    }
+
+    QuestStatus const before = bot->GetQuestStatus(questId);
+    QuestStatus const after = BotQuestMgr::TakeQuestFromGiver(bot, giver, questId);
+    if (before == QUEST_STATUS_NONE && after != QUEST_STATUS_NONE)
+        RunRow("run", "entry_quest", bot, run.Group, run.InstanceId).Str("result", "accepted").UInt("quest", questId)
+            .UInt("giver", giver->GetEntry()).Real("seconds", getMSTimeDiff(walk->second, now) / 1000.0).Emit();
+    if (after == QUEST_STATUS_REWARDED)
+        RunRow("run", "entry_quest", bot, run.Group, run.InstanceId).Str("result", "turned_in").UInt("quest", questId)
+            .UInt("giver", giver->GetEntry()).Real("seconds", getMSTimeDiff(walk->second, now) / 1000.0).Emit();
+    return true;
+}
+
+bool BotDungeonMgr::EntryQuestHolds(Player* bot, Run& run, uint32 now, bool movementOverridden)
+{
+    if (run.Pulls || run.Wipe || run.Entry || run.EntryQuestTimedOut || _entryQuests.empty())
+        return false;
+
+    Group* const group = bot->GetGroup();
+    if (!group)
+        return false;
+
+    std::string pending;
+    for (GroupReference const& reference : group->GetMembers())
+    {
+        Player* const member = reference.GetSource();
+        uint32 questId = 0;
+        if (!member || run.EntryQuestDone.count(member->GetGUID()) || !PendingEntryQuest(member, run, questId))
+            continue;
+        pending += (pending.empty() ? "" : "; ") + member->GetName();
+    }
+
+    if (pending.empty())
+        return false;
+
+    if (!run.EntryQuestHoldSinceMs)
+        run.EntryQuestHoldSinceMs = now ? now : 1;
+
+    if (getMSTimeDiff(run.EntryQuestHoldSinceMs, now) < BOT_DUNGEON_ENTRY_QUEST_HOLD_MS)
+    {
+        HoldAnchor(bot, movementOverridden);
+        return true;
+    }
+
+    run.EntryQuestTimedOut = true;
+    RunRow("run", "entry_quest", bot, run.Group, run.InstanceId).Str("result", "waited")
+        .UInt("seconds", BOT_DUNGEON_ENTRY_QUEST_HOLD_MS / 1000).Str("pending", pending).Emit();
+    return false;
 }
 
 void BotDungeonMgr::LoadNavLinks(bool reload)
@@ -4099,6 +4267,9 @@ bool BotDungeonMgr::UpdatePuller(Player* bot, Run& run, uint32 now, bool movemen
     // for its placers to put down their Refreshment Table / Soulwell and for the
     // gathered members to take from them - the walk and the pull alike.
     if (!run.Pulls && ConjureHolds(bot, run, now, movementOverridden))
+        return false;
+
+    if (!run.Pulls && EntryQuestHolds(bot, run, now, movementOverridden))
         return false;
 
     // Between pulls (the first, after a kill and after a wipe regroup alike) the party waits, bounded, for
