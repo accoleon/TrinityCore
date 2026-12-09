@@ -100,6 +100,11 @@ namespace
     /// The follow and melee chase gates re-test their point this often; the follow gate tests at most this
     /// many alternative points per test; a `resume` follow row is written at most this often.
     constexpr uint32 BOT_FOLLOW_GATE_TEST_MS = 500;
+    // The pet catch-up (`UpdateAI`'s pet block): the owner distance it starts at, how long a pet that has not moved
+    // BOT_PET_STALL_MOVE_YD waits, in an instance.
+    constexpr float BOT_PET_CATCHUP_YD = 40.0f;
+    constexpr float BOT_PET_STALL_MOVE_YD = 2.0f;
+    constexpr uint32 BOT_PET_STALL_MS = 3000;
     constexpr uint32 BOT_FOLLOW_GATE_MAX_TESTS = 16;
     constexpr uint32 BOT_FOLLOW_RESUME_RELOG_MS = 3000;
 
@@ -765,6 +770,38 @@ void BotAI::UpdateAI(uint32 diff)
                     if (pet->GetPetAutoSpellSize() >= before)
                         ++pos;
                 }
+            // A pet left behind in an instance - its owner jumped or dropped down a ledge the pet's navmesh path does
+            // not take, so its chase and its follow stand still - is put beside the owner: farther than
+            // BOT_PET_CATCHUP_YD from it and not moved for BOT_PET_STALL_MS, unless it stands at melee reach of its
+            // victim (a pet fighting does not move).
+            if (pet->IsAlive() && me->IsAlive() && me->GetMap()->IsDungeon() && !me->IsMounted() && !me->IsInFlight()
+                && pet->IsInMap(me))
+            {
+                float const ownerYd = pet->GetExactDist(me);
+                if (ownerYd <= BOT_PET_CATCHUP_YD)
+                    _petStallSinceMs = 0;
+                else
+                {
+                    if (!_petStallSinceMs || pet->GetExactDist(_petStallPos) > BOT_PET_STALL_MOVE_YD)
+                    {
+                        _petStallPos = pet->GetPosition();
+                        _petStallSinceMs = now ? now : 1;
+                    }
+                    uint32 const stalledMs = getMSTimeDiff(_petStallSinceMs, now);
+                    Unit* const petVictim = pet->GetVictim();
+                    if (stalledMs >= BOT_PET_STALL_MS && !(petVictim && pet->IsWithinMeleeRange(petVictim)))
+                    {
+                        PathGenerator path(pet);
+                        bool const built = path.CalculatePath(me->GetPositionX(), me->GetPositionY(), me->GetPositionZ(), false);
+                        BotEvent("Combat", "pet", "catch_up").Bot(me).Str("pet", pet->GetName()).UInt("pet_entry", pet->GetEntry())
+                            .Real("owner_yd", ownerYd).Real("pet_x", pet->GetPositionX()).Real("pet_y", pet->GetPositionY())
+                            .Real("pet_z", pet->GetPositionZ()).UInt("path_type", built ? uint32(path.GetPathType()) : 0u)
+                            .UInt("stalled_ms", stalledMs).Str("victim", petVictim ? petVictim->GetName() : std::string("none")).Emit();
+                        pet->NearTeleportTo(me->GetPositionX(), me->GetPositionY(), me->GetPositionZ(), me->GetOrientation());
+                        _petStallSinceMs = 0;
+                    }
+                }
+            }
             if (Unit* const petVictim = pet->GetVictim(); petVictim && pet->IsAlive()
                 && !sBotDungeonMgr->OpenAllowed(me, petVictim, "pet"))
             {
