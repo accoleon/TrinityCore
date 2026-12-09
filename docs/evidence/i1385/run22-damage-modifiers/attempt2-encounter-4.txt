@@ -1,0 +1,353 @@
+encounter 4: Ula'tek (3492), Raid Finder, map 3004, kill, 7:55 (475.6 s), group 25, started 2026-12-09 10:26:13 PST
+
+Damage done
+player     spec                   role     ilvl  bot    amount     dps  share%  active%  cast/min  deaths  ref_dps  vs_ref  ref_share%  ref_n
+Hrwarrgb   Warrior-Fury           dps     316.3  bot  53313172  112089    10.7     92.9      57.6       0    46316    2.42         3.7     25
+Gunnargb   Paladin-Retribution    dps     320.1  bot  31169139   65532     6.2     85.6      95.7       0    55225    1.19         4.3     51
+Wgwarrgb   Warrior-Arms           dps     316.5  bot  31034512   65249     6.2     87.1      47.7       0    52366    1.25         4.1     24
+Sarsamgb   Druid-Balance          dps     316.1  bot  30957745   65087     6.2     89.8      58.5       0    51552    1.26         4.7     23
+Hrdruidgb  Druid-Balance          dps     319.3  bot  30933636   65037     6.2     87.0      55.3       0    51552    1.26         4.7     23
+Benesgb    Paladin-Retribution    dps     320.1  bot  30538619   64206     6.1     86.0      95.2       0    55225    1.16         4.3     51
+Wgdruidgb  Druid-Balance          dps     316.1  bot  30280720   63664     6.1     87.7      56.3       0    51552    1.23         4.7     23
+Argyllgb   Shaman-Elemental       dps     315.3  bot  30231703   63561     6.1     83.8      74.9       0    57496    1.11         4.6     20
+Gregorygb  Hunter-Marksmanship    dps     317.8  bot  29753922   62556     6.0     95.1     185.6       0    52931    1.18         4.6     16
+Keelorgb   Mage-Frost             dps     316.7  bot  27519220   57858     5.5     96.1      48.1       0    51078    1.13         4.3     23
+Andersgb   Monk-Windwalker        dps     318.2  bot  19788225   41604     4.0     70.3      36.2       0    55873    0.74         4.9     13
+Halseygb   Warrior-Protection     tank    316.3  bot  19197245   40361     3.8     95.7      61.3       0    60179    0.67         4.7     10
+Yvesgb     Warlock-Affliction     dps     316.5  bot  18223186   38314     3.7     90.9      47.3       0    56081    0.68         4.9      4
+Kevyngb    Hunter-BeastMastery    dps     317.8  bot  17703860   37222     3.5     65.0      59.4       0    62261    0.60         5.2     65
+Joelgb     Warlock-Affliction     dps     316.5  bot  17064763   35878     3.4     91.0      47.3       0    56081    0.64         4.9      4
+Wgmagegb   Mage-Arcane            dps     316.7  bot  15480054   32546     3.1     94.5      41.5       0    52574    0.62         4.5     37
+Wghuntgb   Hunter-Survival        dps     317.3  bot  14873866   31272     3.0     85.0      61.4       0    58992    0.53         4.9      5
+Maddoxgb   Rogue-Outlaw           dps     311.1  bot  11249339   23651     2.3     94.5      57.4       0    41856    0.57         3.3      8
+Kozalgb    Evoker-Devastation     dps     317.7  bot  11150138   23443     2.2     89.5      35.6       0    42651    0.55         3.5      9
+Agdemgb    Shaman-Restoration     healer  316.7  bot   8546339   17968     1.7     84.2     149.0       0     6699    2.68         0.6     28
+Elrondgb   DemonHunter-Vengeance  tank    316.5  bot   7854401   16514     1.6     96.4     121.7       0    24380    0.68         2.0      7
+Korbangb   Priest-Discipline      healer  313.3  bot   6367683   13388     1.3     88.3     160.5       0    12823    1.04         1.1     17
+Jaysongb   Monk-Mistweaver        healer  318.7  bot   3146351    6615     0.6     71.7      41.9       0     3990    1.66         0.3      8
+Zenetgb    Evoker-Preservation    healer  316.1  bot   1447613    3044     0.3     70.1      31.8       0     3060    0.99         0.3     12
+Fanleygb   Paladin-Holy           healer  319.7  bot   1057415    2223     0.2     94.9      54.0       0     4083    0.54         0.4     24
+
+Healing done
+player     spec                   role     ilvl     amount     hps  share%  overheal%  ref_hps  vs_ref  ref_share%  ref_ovh%  ref_n
+Fanleygb   Paladin-Holy           healer  319.7  118111139  248324    44.0       25.3   126334    1.97        15.8      27.1     24
+Jaysongb   Monk-Mistweaver        healer  318.7   49702291  104497    18.5       15.0    57698    1.81         7.6      19.4      8
+Korbangb   Priest-Discipline      healer  313.3   32676090   68700    12.2       14.6    74740    0.92        10.5      28.0     17
+Agdemgb    Shaman-Restoration     healer  316.7   27930881   58724    10.4        7.2   114409    0.51        15.0      19.8     34
+Zenetgb    Evoker-Preservation    healer  316.1   19009124   39966     7.1        7.6   100894    0.40        13.6      26.4     13
+Halseygb   Warrior-Protection     tank    316.3    3435723    7223     1.3        0.0    24435    0.30         2.9      22.1     10
+Keelorgb   Mage-Frost             dps     316.7    2152380    4525     0.8                8430    0.54         1.1       0.6     23
+Elrondgb   DemonHunter-Vengeance  tank    316.5    1828793    3845     0.7       66.9    22805    0.17         2.8      38.0      7
+Benesgb    Paladin-Retribution    dps     320.1    1365286    2870     0.5        0.0     9142    0.31         1.2      16.6     51
+Sarsamgb   Druid-Balance          dps     316.1    1289652    2711     0.5       11.5     5240    0.52         0.7      14.3     23
+Joelgb     Warlock-Affliction     dps     316.5    1275021    2681     0.5       17.8    12320    0.22         1.7      21.7      4
+Yvesgb     Warlock-Affliction     dps     316.5    1252629    2634     0.5       33.6    12320    0.21         1.7      21.7      4
+Gunnargb   Paladin-Retribution    dps     320.1    1246290    2620     0.5        0.2     9142    0.29         1.2      16.6     51
+Hrdruidgb  Druid-Balance          dps     319.3    1225005    2576     0.5       18.1     5240    0.49         0.7      14.3     23
+Wgdruidgb  Druid-Balance          dps     316.1    1181849    2485     0.4       17.6     5240    0.47         0.7      14.3     23
+Wghuntgb   Hunter-Survival        dps     317.3    1055733    2220     0.4        0.0     3987    0.56         0.5      15.0      5
+Wgwarrgb   Warrior-Arms           dps     316.5    1044836    2197     0.4        1.3     6963    0.32         1.0      14.6     24
+Andersgb   Monk-Windwalker        dps     318.2     990703    2083     0.4        0.0     4447    0.47         0.6      10.0     13
+Hrwarrgb   Warrior-Fury           dps     316.3     527696    1109     0.2        0.5     6820    0.16         0.9      23.2     25
+Gregorygb  Hunter-Marksmanship    dps     317.8     378532     796     0.1        0.0     3915    0.20         0.5       5.4     16
+Kevyngb    Hunter-BeastMastery    dps     317.8     360505     758     0.1        0.0     3713    0.20         0.5      61.9     64
+Argyllgb   Shaman-Elemental       dps     315.3     231308     486     0.1        0.0     2670    0.18         0.4       6.3     20
+Maddoxgb   Rogue-Outlaw           dps     311.1     191145     402     0.1        0.0     5705    0.07         0.7       9.7      8
+
+Damage taken by player
+player     role      amount  absorbed   dtps  deaths
+Halseygb   tank    21293716   4800704  44769       0
+Yvesgb     dps     11609202   1138591  24408       0
+Joelgb     dps     11516607   1152652  24213       0
+Maddoxgb   dps     11378932   2123410  23924       0
+Fanleygb   healer  11063159    682182  23260       0
+Kevyngb    dps     10905541   1023298  22928       0
+Argyllgb   dps     10903477   1258557  22924       0
+Kozalgb    dps     10902646   1796536  22922       0
+Korbangb   healer  10649089   1168706  22389       0
+Benesgb    dps     10418525   2063410  21905       0
+Gunnargb   dps     10398308   1329320  21862       0
+Hrdruidgb  dps     10382499    947510  21829       0
+Agdemgb    healer  10361138   1403778  21784       0
+Sarsamgb   dps     10323076    870004  21704       0
+Hrwarrgb   dps     10311301   1408085  21679       0
+Wgwarrgb   dps     10235477   1552211  21520       0
+Wgdruidgb  dps     10231018   1025136  21510       0
+Keelorgb   dps     10123627   3268039  21285       0
+Gregorygb  dps     10080166   1653064  21193       0
+Wghuntgb   dps      9968142   1510821  20958       0
+Jaysongb   healer   9914030   3022227  20844       0
+Wgmagegb   dps      9911355   1535790  20838       0
+Zenetgb    healer   9630637   1246442  20248       0
+Andersgb   dps      9567819   2205964  20116       0
+Elrondgb   tank     8347823   2027384  17551       0
+
+Damage taken by ability (top 10)
+  spell  ability             attacker               amount  share%  absorbed   hits  max_hit  victims
+1286835  Necrotic Vapors     Ula'tek             212252309    78.5  35597111  11417    27200       25
+1287265  Spectral Coils      entry 267679         23879409     8.8   2456175    166   187003       25
+1299206  Rattler Slam        Gore Rattle          15447911     5.7   1792285    562    31886       25
+      0  Melee               Ula'tek              13497691     5.0   1808658    109   312843        1
+1292403  Caustic Waves       Ula'tek               3908947     1.4    288687    116   134165        9
+1292403  Caustic Waves       Gore Rattle            545278     0.2    121564     22   135443        2
+1301800  Acidic Burst        Blightscale Viper      321760     0.1     18391     11   128629        1
+  32409  Shadow Word: Death  player                 259195     0.1         0      8    33566        1
+1301800  Acidic Burst        player                 151560     0.1     57288      8    19359        1
+      0  Melee               Weakened Doomscale      93736     0.0     48920     31     4626        3
+
+Spells (top 10 per player)
+player     kind    source        spell  name                          amount  share%  hits  crit%     avg  casts  ref_share%  ref_used%
+Agdemgb    damage  pet 2523       3606  Searing Bolt                 4962917    58.1   760    5.4    6530    830
+Agdemgb    damage               285452  Lava Burst                   1972576    23.1    25   92.0   78903
+Agdemgb    damage               188389  Flame Shock                   943972    11.0   200   41.0    4720                8.9       78.6
+Agdemgb    damage               188196  Lightning Bolt                666874     7.8     7   85.7   95268      7         0.0       46.4
+Agdemgb    heal                  77472  Healing Wave                 9121905    32.7    81   42.0  112616     81
+Agdemgb    heal                  61295  Riptide                      8525971    30.5   793   39.8   10752     79        12.0       76.5
+Agdemgb    heal                   1064  Chain Heal                   5681222    20.3   178   39.3   31917     36        24.8       97.1
+Agdemgb    heal                  73921  Healing Rain                 3295289    11.8   438   40.2    7523     73        23.0       97.1
+Agdemgb    heal    pet 3527      52042  Healing Stream Totem          940885     3.4   132   11.4    7128
+Agdemgb    heal                 294020  Restorative Mists             365609     1.3   103   31.1    3550
+Yvesgb     damage               445474  Wither                       3651148    20.0   613   23.5    5956
+Yvesgb     damage              1257065  Dark Harvest                 3555748    19.5    91    8.8   39074                3.3       50.0
+Yvesgb     damage                48181  Haunt                        2460445    13.5    25   20.0   98418     25        10.5      100.0
+Yvesgb     damage                  980  Agony                        2434447    13.4   362   25.1    6725     28        12.2      100.0
+Yvesgb     damage               198590  Drain Soul                   2150134    11.8   248   16.9    8670     61         0.0       25.0
+Yvesgb     damage              1259790  Unstable Affliction          2098096    11.5   154   22.1   13624     34        16.6       75.0
+Yvesgb     damage              1261153  Malefic Grasp                1192218     6.5    74   16.2   16111     20         3.9       50.0
+Yvesgb     damage  pet 254505        0  Melee                         348389     1.9    52    7.7    6700
+Yvesgb     damage  pet 103673        0  Melee                         169486     0.9    26    7.7    6519
+Yvesgb     damage  pet 417           0  Melee                         129804     0.7   191    7.3     680
+Sarsamgb   damage               194153  Starfire                    17344703    56.0   302   33.4   57433    215         0.0       47.8
+Sarsamgb   damage                78674  Starsurge                    6688493    21.6    90   18.9   74317     90        19.8       95.7
+Sarsamgb   damage               164812  Moonfire                     3667248    11.8   444   23.9    8260
+Sarsamgb   damage               164815  Sunfire                      1601049     5.2   214   30.4    7482                8.6       65.2
+Sarsamgb   damage               202497  Shooting Stars               1055709     3.4    84   28.6   12568     87         9.4       82.6
+Sarsamgb   damage               394047  Goldrinn's Fang               587138     1.9    30   26.7   19571
+Sarsamgb   damage                    0  Melee                          13405     0.0    12   16.7    1117
+Sarsamgb   heal                 474683  Aessina's Renewal            1289652   100.0    16    0.0   80603                0.0        8.7
+Halseygb   damage                 6572  Revenge                      8712817    45.4   243   29.6   35855    230         9.3       90.0
+Halseygb   damage                 6343  Thunder Clap                 2958536    15.4    68   38.2   43508     28        20.2      100.0
+Halseygb   damage               236282  Devastator                   2664657    13.9   252   35.7   10574                9.1       90.0
+Halseygb   damage                23922  Shield Slam                  2189557    11.4    52   40.4   42107     52        25.6      100.0
+Halseygb   damage                    0  Melee                        1252646     6.5   252   29.0    4971
+Halseygb   damage               260798  Execute                       700365     3.6    11   45.5   63670
+Halseygb   damage               385954  Shield Charge                 700169     3.6    13   15.4   53859
+Halseygb   damage                57755  Heroic Throw                    8684     0.0     5   20.0    1737      4
+Halseygb   damage               202168  Impending Victory               5032     0.0     2    0.0    2516      2
+Halseygb   damage               126664  Charge                          4782     0.0     4   25.0    1196
+Fanleygb   damage                25912  Holy Shock                    470154    44.5    17   47.1   27656
+Fanleygb   damage               275773  Judgment                      338097    32.0    11   45.5   30736     11        31.2       95.8
+Fanleygb   damage              1241413  Hammer of Wrath               218501    20.7     4   25.0   54625      4         6.4       54.2
+Fanleygb   damage                81297  Consecration                   26583     2.5    43   18.6     618     45
+Fanleygb   damage                    0  Melee                           4080     0.4     3    0.0    1360
+Fanleygb   heal                  85222  Light of Dawn               69965087    59.2  3029    0.0   23098    103        16.0       83.3
+Fanleygb   heal                  53652  Beacon of Light             29588549    25.1  2823    0.0   10481               18.3      100.0
+Fanleygb   heal                  25914  Holy Shock                   7643396     6.5    73   32.9  104704
+Fanleygb   heal                  19750  Flash of Light               6474311     5.5   122   22.1   53068    122         4.8       54.2
+Fanleygb   heal                 469435  Selfless Healer              1085512     0.9   119    0.0    9122
+Kevyngb    damage               217200  Barbed Shot                  5767595    32.6   349   42.1   16526     35        13.7       96.9
+Kevyngb    damage                   75  Auto Shot                    4389868    24.8   194   31.4   22628      2         8.4       78.5
+Kevyngb    damage               193455  Cobra Shot                   2174022    12.3    65   63.1   33446     66         8.9       64.6
+Kevyngb    damage  pet 42717   1264355  Wild Thrash                  1802570    10.2    59    3.4   30552
+Kevyngb    damage  pet 42717     83381  Kill Command                 1228240     6.9    62    4.8   19810
+Kevyngb    damage  pet 42717     17253  Bite                          997040     5.6   116    4.3    8595    124
+Kevyngb    damage               466930  Black Arrow                   703583     4.0    18   33.3   39088     18         0.0        6.2
+Kevyngb    damage               468572  Black Arrow                   313828     1.8   134    0.0    2342     18
+Kevyngb    damage  pet 42717         0  Melee                         300140     1.7   162    1.2    1853
+Kevyngb    damage                    0  Melee                          26974     0.2    19   42.1    1420
+Jaysongb   damage               468179  Rushing Wind Kick            1843849    58.6    31   12.9   59479                0.0       25.0
+Jaysongb   damage               457917  Courage of the White Tiger    918132    29.2    30   16.7   30604                5.2       50.0
+Jaysongb   damage               443038  Celestial Conduit             384370    12.2    15   13.3   25625
+Jaysongb   absorb              1260681  Chi Cocoon                  12172227    24.5   774    0.0   15726
+Jaysongb   heal                 119611  Renewing Mist                5291370    10.6  1331   18.3    3975                0.0       25.0
+Jaysongb   heal                 443039  Celestial Conduit            5230113    10.5   123    0.0   42521
+Jaysongb   heal                 388615  Restoral                     5216136    10.5    55   20.0   94839      2
+Jaysongb   heal                 425804  Invigorating Mists           4598364     9.3   290   23.1   15856
+Jaysongb   heal                 191894  Gust of Mists                3738080     7.5   195   23.6   19170                9.7       75.0
+Jaysongb   heal                 124682  Enveloping Mist              3537456     7.1   451   26.4    7844     52         0.0       37.5
+Hrwarrgb   damage               335098  Crushing Blow                9626589    18.1    99   51.5   97238
+Hrwarrgb   damage                96103  Raging Blow                  8937009    16.8   136   36.0   65713
+Hrwarrgb   damage              1299944  Rampaging Ruin               5973836    11.2   272   40.1   21963
+Hrwarrgb   damage                85384  Raging Blow                  4970985     9.3   136   49.3   36551
+Hrwarrgb   damage               335100  Crushing Blow                4394495     8.2    94   50.0   46750
+Hrwarrgb   damage                    0  Melee                        3750892     7.0   588   30.1    6379
+Hrwarrgb   damage                23881  Bloodthirst                  2297045     4.3    31   51.6   74098     23         8.3       56.0
+Hrwarrgb   damage               335096  Bloodbath                    2194584     4.1    25   40.0   87783     13         0.0       20.0
+Hrwarrgb   damage               201363  Rampage                      1275617     2.4    86   43.0   14833
+Hrwarrgb   damage               199852  Whirlwind                    1187294     2.2   112   42.0   10601
+Hrdruidgb  damage               194153  Starfire                    16641672    53.8   277   31.8   60078    201         0.0       47.8
+Hrdruidgb  damage                78674  Starsurge                    7095608    22.9    80   27.5   88695     81        19.8       95.7
+Hrdruidgb  damage               164812  Moonfire                     3851064    12.4   447   21.9    8615
+Hrdruidgb  damage               164815  Sunfire                      1543406     5.0   218   22.0    7080                8.6       65.2
+Hrdruidgb  damage               202497  Shooting Stars               1033722     3.3    78   26.9   13253     79         9.4       82.6
+Hrdruidgb  damage               394047  Goldrinn's Fang               750091     2.4    36   33.3   20836
+Hrdruidgb  damage                    0  Melee                          18073     0.1    12    8.3    1506
+Hrdruidgb  heal                 474683  Aessina's Renewal            1225005   100.0    16    0.0   76563                0.0        8.7
+Zenetgb    damage               356995  Disintegrate                  790468    54.6    24   54.2   32936      6        10.6       58.3
+Zenetgb    damage               361500  Living Flame                  614516    42.5    10   20.0   61452
+Zenetgb    damage               362969  Azure Strike                   31746     2.2     3    0.0   10582      2         0.0        8.3
+Zenetgb    damage                    0  Melee                          10883     0.8    10   40.0    1088
+Zenetgb    heal                 355941  Dream Breath                12551457    66.0  1726    0.0    7272
+Zenetgb    heal                 361195  Verdant Embrace              1911622    10.1    18    0.0  106201                0.0        7.7
+Zenetgb    heal                 376788  Dream Breath                  920188     4.8   120   24.2    7668
+Zenetgb    heal                1256581  Merithra's Blessing           883990     4.7    95    0.0    9305     19         7.4       53.8
+Zenetgb    heal                 361509  Living Flame                  877255     4.6     8   12.5  109657
+Zenetgb    heal                 364343  Echo                          762759     4.0    82    0.0    9302     82
+Kozalgb    damage               356995  Disintegrate                 5433916    48.7   256   26.6   21226     53        48.5      100.0
+Kozalgb    damage               361500  Living Flame                 2810838    25.2   131   26.0   21457
+Kozalgb    damage               357212  Pyre                         1721206    15.4    43   27.9   40028
+Kozalgb    damage               359077  Eternity Surge                655925     5.9    13   23.1   50456
+Kozalgb    damage               362969  Azure Strike                  528253     4.7    31   32.3   17040     27
+Wgwarrgb   damage              1269383  Heroic Strike                8262940    26.6    66   40.9  125196     57         0.0        4.2
+Wgwarrgb   damage                 7384  Overpower                    6505429    21.0   111   45.0   58607     92         9.0       54.2
+Wgwarrgb   damage               260798  Execute                      5524139    17.8    81   44.4   68199
+Wgwarrgb   damage                12294  Mortal Strike                3952340    12.7    74   27.0   53410     59        15.7       91.7
+Wgwarrgb   damage                    0  Melee                        3345083    10.8   181   28.7   18481
+Wgwarrgb   damage               262115  Deep Wounds                  1106147     3.6   260   25.8    4254
+Wgwarrgb   damage                50622  Bladestorm                   1080066     3.5    43   37.2   25118
+Wgwarrgb   damage                  845  Cleave                        806563     2.6    28   25.0   28806     10
+Wgwarrgb   damage               167105  Colossus Smash                450057     1.5    25    4.0   18002     18
+Wgwarrgb   damage                57755  Heroic Throw                    1748     0.0     1    0.0    1748      1
+Wghuntgb   damage               186270  Raptor Strike                3584481    24.1   138   32.6   25974    138        28.5      100.0
+Wghuntgb   damage  pet 42722    259277  Kill Command                 2829030    19.0    93   10.8   30420
+Wghuntgb   damage                    0  Melee                        2583029    17.4   157   30.6   16452
+Wghuntgb   damage               265157  Wildfire Bomb                1778573    12.0    44   45.5   40422
+Wghuntgb   damage              1261215  Boomstick                    1418841     9.5    35   22.9   40538                7.1       60.0
+Wghuntgb   damage               269747  Wildfire Bomb                1162363     7.8   254   37.8    4576
+Wghuntgb   damage              1266081  Moonlight Chakram             603338     4.1    35   31.4   17238
+Wghuntgb   damage  pet 42722     17253  Bite                          527896     3.5    99    7.1    5332    109
+Wghuntgb   damage  pet 42722         0  Melee                         373886     2.5   157    8.3    2381
+Wghuntgb   damage               193265  Hatchet Toss                   12429     0.1     2   50.0    6214      2
+Wgdruidgb  damage               194153  Starfire                    17431962    57.6   301   35.9   57913    213         0.0       47.8
+Wgdruidgb  damage                78674  Starsurge                    7239985    23.9    90   26.7   80444     91        19.8       95.7
+Wgdruidgb  damage               164812  Moonfire                     3570289    11.8   444   20.0    8041
+Wgdruidgb  damage               202497  Shooting Stars                852206     2.8    76   23.7   11213     76         9.4       82.6
+Wgdruidgb  damage               164815  Sunfire                       644525     2.1   114   21.1    5654                8.6       65.2
+Wgdruidgb  damage               394047  Goldrinn's Fang               524824     1.7    26   30.8   20186
+Wgdruidgb  damage                    0  Melee                          16929     0.1    15   20.0    1129
+Wgdruidgb  heal                 474683  Aessina's Renewal            1181849   100.0    16    0.0   73866                0.0        8.7
+Wgmagegb   damage                44425  Arcane Barrage               4198267    27.1   135   24.4   31098    105        20.6      100.0
+Wgmagegb   damage                30451  Arcane Blast                 3594736    23.2   130   17.7   27652    130         7.2       67.6
+Wgmagegb   damage                 7268  Arcane Missiles              2914581    18.8   209   23.4   13945               33.6      100.0
+Wgmagegb   damage               153640  Arcane Orb                   1460618     9.4    62   30.6   23558
+Wgmagegb   damage              1295939  Prismatic Bolt               1287594     8.3     8   37.5  160949
+Wgmagegb   damage               210833  Touch of the Magi             979739     6.3    11    0.0   89067                0.0       32.4
+Wgmagegb   damage              1295924  Prismatic Bolt                823153     5.3     4   25.0  205788      4        13.7      100.0
+Wgmagegb   damage               365350  Arcane Surge                  201765     1.3     6   50.0   33628      5         0.0        2.7
+Wgmagegb   damage                 1449  Arcane Explosion               19601     0.1     7   14.3    2800      2
+Andersgb   damage               117418  Fists of Fury                4695394    23.7   126   35.7   37265
+Andersgb   damage                    0  Melee                        3328167    16.8   400   61.8    8320
+Andersgb   damage               107270  Spinning Crane Kick          3258468    16.5   183   38.3   17806                0.0       30.8
+Andersgb   damage               185099  Rising Sun Kick              3219147    16.3    55   49.1   58530
+Andersgb   damage               100780  Tiger Palm                   3021761    15.3   117   29.9   25827    117         0.0       46.2
+Andersgb   damage               100784  Blackout Kick                1555900     7.9    73   34.2   21314     73         0.0       30.8
+Andersgb   damage               228649  Blackout Kick                 607788     3.1   116   32.8    5240
+Andersgb   damage               113656  Fists of Fury                 101600     0.5    22   40.9    4618     22        18.6      100.0
+Andersgb   absorb               414143  Yu'lon's Grace                784983    79.2   154    0.0    5097               28.0      100.0
+Andersgb   heal                   6262  Healthstone                   205720    20.8     1    0.0  205720      1         0.0       38.5
+Argyllgb   damage               117014  Elemental Blast              8225837    27.2    52   40.4  158189     52        11.3       70.0
+Argyllgb   damage               285452  Lava Burst                   6310566    20.9   150   98.7   42070
+Argyllgb   damage               188196  Lightning Bolt               4286892    14.2    90   61.1   47632     91        13.2      100.0
+Argyllgb   damage                77478  Earthquake                   3403452    11.3   320    0.0   10636
+Argyllgb   damage               188389  Flame Shock                  2039689     6.7   359   39.6    5682                0.0       45.0
+Argyllgb   damage               188443  Chain Lightning              1957850     6.5    68   50.0   28792     27         0.0       10.0
+Argyllgb   damage               285466  Lava Burst Overload          1207748     4.0    85  100.0   14209
+Argyllgb   damage               120588  Elemental Blast Overload     1145028     3.8    22   36.4   52047
+Argyllgb   damage                45284  Lightning Bolt Overload       662054     2.2    63   60.3   10509
+Argyllgb   damage               170379  Earthen Rage                  632706     2.1   182   39.6    3476
+Joelgb     damage               445474  Wither                       3547250    20.8   613   22.0    5787
+Joelgb     damage              1257065  Dark Harvest                 2876400    16.9    74    8.1   38870                3.3       50.0
+Joelgb     damage                  980  Agony                        2401803    14.1   361   23.5    6653     29        12.2      100.0
+Joelgb     damage               198590  Drain Soul                   2222456    13.0   256   15.2    8681     64         0.0       25.0
+Joelgb     damage              1259790  Unstable Affliction          2116422    12.4   159   25.8   13311     33        16.6       75.0
+Joelgb     damage                48181  Haunt                        1910905    11.2    23    4.3   83083     23        10.5      100.0
+Joelgb     damage              1261153  Malefic Grasp                1189911     7.0    72   20.8   16527     20         3.9       50.0
+Joelgb     damage  pet 254505        0  Melee                         440750     2.6    63    7.9    6996
+Joelgb     damage  pet 103673        0  Melee                         132775     0.8    20   10.0    6639
+Joelgb     damage  pet 417           0  Melee                         129765     0.8   195    5.1     665
+Gunnargb   damage               383328  Final Verdict                7261317    23.3   150   44.0   48409    150        15.8       98.0
+Gunnargb   damage               408385  Crusading Strikes            7028027    22.5   372   40.1   18893                9.1       64.7
+Gunnargb   damage                24275  Hammer of Wrath              3276563    10.5    59   71.2   55535     40         0.0       17.6
+Gunnargb   damage                20271  Judgment                     2644521     8.5    67   47.8   39470     50         0.0        5.9
+Gunnargb   damage               427453  Hammer of Light              2530261     8.1    16   62.5  158141     16         0.0       45.1
+Gunnargb   damage               383346  Expurgation                  2221041     7.1   249   40.2    8920    106
+Gunnargb   damage               184575  Blade of Justice             1747046     5.6    79   41.8   22115     79        13.4       96.1
+Gunnargb   damage               429826  Hammer of Light               745868     2.4     6   33.3  124311
+Gunnargb   damage              1260251  Execution Sentence            740300     2.4    11   63.6   67300
+Gunnargb   damage               255937  Wake of Ashes                 678724     2.2    21   42.9   32320     16         0.0        2.0
+Korbangb   damage                  585  Smite                        2133031    33.5   153   20.3   13941    153        14.3       94.1
+Korbangb   damage                47666  Penance                      2005441    31.5   231   23.4    8682
+Korbangb   damage               447448  Entropic Rift                 889162    14.0   266   22.2    3343    266
+Korbangb   damage                 8092  Mind Blast                    766611    12.0    17   17.6   45095     17         6.9       64.7
+Korbangb   damage                  589  Shadow Word: Pain             364336     5.7   146   22.6    2495     11        12.4       94.1
+Korbangb   damage                32379  Shadow Word: Death            208909     3.3     8   12.5   26114      8
+Korbangb   damage                    0  Melee                            193     0.0     1    0.0     193
+Korbangb   absorb              1253593  Void Shield                 18463490    56.5  1120    0.0   16485     15        18.4       94.1
+Korbangb   heal                 194509  Power Word: Radiance         4025890    12.3   137   46.0   29386     28         9.7       94.1
+Korbangb   absorb                   17  Power Word: Shield           3730093    11.4   229    0.0   16289     45         0.0       11.8
+Elrondgb   damage                    0  Melee                        2080218    26.5   306   35.0    6798
+Elrondgb   damage               228478  Soul Cleave                  1489929    19.0   115   27.8   12956
+Elrondgb   damage               225919  Fracture                      931611    11.9   111   31.5    8393
+Elrondgb   damage               225921  Fracture                      884798    11.3   110   30.0    8044
+Elrondgb   damage               258922  Immolation Aura               654458     8.3   405   35.1    1616
+Elrondgb   damage               212105  Fel Devastation               606403     7.7   158   28.5    3838
+Elrondgb   damage               204598  Sigil of Flame                474196     6.0    81   27.2    5854     15
+Elrondgb   damage               389860  Sigil of Spite                442052     5.6     9   11.1   49117      7
+Elrondgb   damage               213243  Felblade                      195198     2.5    22   18.2    8873
+Elrondgb   damage               346665  Throw Glaive                   92998     1.2    45   33.3    2067
+Keelorgb   damage              1246949  Shatter                     21677898    78.8  2080   34.8   10422               25.7      100.0
+Keelorgb   damage               228598  Ice Lance                    5187657    18.9   369   22.0   14059
+Keelorgb   damage               205021  Ray of Frost                  557954     2.0     8   25.0   69744      1        13.3       78.3
+Keelorgb   damage               228354  Flurry                         95711     0.3     7   42.9   13673
+Keelorgb   absorb                11426  Ice Barrier                  2152380   100.0   126    0.0   17082      7        94.3      100.0
+Maddoxgb   damage                86392  Main Gauche                  5152055    45.8   415   26.7   12415               14.1      100.0
+Maddoxgb   damage                    0  Melee                        3244429    28.8   486   37.7    6676
+Maddoxgb   damage               193315  Sinister Strike              2352375    20.9   357   33.1    6589    357         0.0       12.5
+Maddoxgb   damage                 2098  Dispatch                      222407     2.0    60   33.3    3707     60        10.3       75.0
+Maddoxgb   damage                 8680  Wound Poison                  181114     1.6   419   26.5     432
+Maddoxgb   damage               315341  Between the Eyes               96959     0.9    11   45.5    8814     11        11.2       75.0
+Maddoxgb   heal                   6262  Healthstone                   191145   100.0     1    0.0  191145      1
+Benesgb    damage               383328  Final Verdict                7602026    24.9   157   45.2   48421    157        15.8       98.0
+Benesgb    damage               408385  Crusading Strikes            6862648    22.5   365   38.1   18802                9.1       64.7
+Benesgb    damage                24275  Hammer of Wrath              2952350     9.7    52   67.3   56776     37         0.0       17.6
+Benesgb    damage               383346  Expurgation                  2417129     7.9   256   38.7    9442    110
+Benesgb    damage                20271  Judgment                     2323566     7.6    64   40.6   36306     46         0.0        5.9
+Benesgb    damage               427453  Hammer of Light              1768398     5.8    16   12.5  110525     16         0.0       45.1
+Benesgb    damage               184575  Blade of Justice             1486749     4.9    76   25.0   19562     76        13.4       96.1
+Benesgb    damage               429826  Hammer of Light               951033     3.1     7   57.1  135862
+Benesgb    damage               403695  Truth's Wake                  753246     2.5    72   45.8   10462
+Benesgb    damage               255937  Wake of Ashes                 698104     2.3    20   40.0   34905     16         0.0        2.0
+Gregorygb  damage                   75  Auto Shot                    4902907    16.5   190   53.7   25805      2         3.6       50.0
+Gregorygb  damage               185358  Arcane Shot                  4555503    15.3   128   37.5   35590    128         0.0       37.5
+Gregorygb  damage                19434  Aimed Shot                   4463741    15.0    59   28.8   75657     59        17.1       93.8
+Gregorygb  damage               257045  Rapid Fire                   4235375    14.2   343   37.3   12348    344        12.8       93.8
+Gregorygb  damage               257620  Multi-Shot                   3371685    11.3   111   24.3   30376     37         0.0        6.2
+Gregorygb  damage               212431  Explosive Shot               2788352     9.4    80   42.5   34854     16        17.9       93.8
+Gregorygb  damage                56641  Steady Shot                  2049839     6.9    60   36.7   34164     60
+Gregorygb  damage               269576  Master Marksman              1197415     4.0   155    0.0    7725    284         0.0       12.5
+Gregorygb  damage               466930  Black Arrow                  1029745     3.5    19   42.1   54197     19         0.0       12.5
+Gregorygb  damage               468572  Black Arrow                   697411     2.3   143    0.0    4877     19
+
+Deaths
+no rows
+
+Targets
+ entry  name                max_health  health_lost  damage_all  damage_players  players%  all/lost  killed
+259555  Gore Rattle          395949568    395948133   395948133         1937836       0.5       1.0       1
+268956  Ula'tek              387875872    387875872   387875872       385977604      99.5       1.0       1
+269200  Weakened Doomscale    46731960     35933653    35933653        35933653     100.0       1.0       0
+269200  Weakened Doomscale    46731960     35088578    35088578        35088578     100.0       1.0       0
+264045  Doomscale Warden      15421572     15421572    15421572        15421572     100.0       1.0       1
+264045  Doomscale Warden      15421572     15421572    15421572        15421572     100.0       1.0       1
+268164  Doomscale Egg         55578372      2171262     2171262         2171262     100.0       1.0       0
+261915  Blightscale Viper      1401961      1401961     1401961         1401961     100.0       1.0       1
+261915  Blightscale Viper      1401961      1401961     1401961         1401961     100.0       1.0       1
+263535  Blightscale Clutch     1025974      1025974     1025974         1025974     100.0       1.0       1
+263535  Blightscale Clutch     1025974      1025974     1025974         1025974     100.0       1.0       1
+263535  Blightscale Clutch     1025974      1025974     1025974         1025974     100.0       1.0       1
+263535  Blightscale Clutch     1025974      1025974     1025974         1025974     100.0       1.0       1
+268164  Doomscale Egg         55578372        22971       22971           22971     100.0       1.0       0
+
+check: health lost over the targets 894791431, damage_all 894791431, damage_players 498882866; player damage rows (amount only, absorbs and overkill excluded) 498882866
+reference: Warcraft Logs encounter 3492 difficulty 1, 30 kill fights; 2 live queries, 94 cached; 1.0 points
+(times PST (America/Los_Angeles; --utc for UTC); the rows: tools/telemetry/telemetry i1385ae encounter 4 --json)

@@ -1,0 +1,36 @@
+kill times: {'run17 The Coiled Altar': [471.7, 474.6], "run17 Ula'tek": [491.8, 491.2], 'run22 The Coiled Altar': [457.7, 454.6], "run22 Ula'tek": [488.1, 475.6]}
+boss             spec                       run17 vs_ref   run22 vs_ref
+The Coiled Altar DemonHunter-Havoc              0.30 (1)              -
+The Coiled Altar Druid-Balance                  0.87 (5)       0.87 (5)
+The Coiled Altar Evoker-Devastation             0.14 (2)       0.15 (3)
+The Coiled Altar Hunter-BeastMastery            0.26 (2)       0.29 (2)
+The Coiled Altar Hunter-Marksmanship            0.47 (2)       0.47 (2)
+The Coiled Altar Hunter-Survival                0.22 (2)       0.24 (2)
+The Coiled Altar Mage-Arcane                    0.27 (2)       0.29 (2)
+The Coiled Altar Mage-Frost                     0.57 (2)       0.62 (2)
+The Coiled Altar Monk-Windwalker                0.35 (2)       0.43 (2)
+The Coiled Altar Paladin-Retribution            0.44 (4)       0.46 (4)
+The Coiled Altar Rogue-Outlaw                   0.33 (2)       0.33 (2)
+The Coiled Altar Shaman-Elemental               0.67 (2)       0.71 (2)
+The Coiled Altar Warlock-Affliction             0.40 (4)       0.42 (4)
+The Coiled Altar Warrior-Arms                   0.44 (2)       0.50 (2)
+The Coiled Altar Warrior-Fury                   1.65 (2)       1.65 (2)
+Ula'tek          DemonHunter-Havoc              0.47 (1)              -
+Ula'tek          Druid-Balance                  1.27 (5)       1.26 (5)
+Ula'tek          Evoker-Devastation             0.55 (2)       0.55 (3)
+Ula'tek          Hunter-BeastMastery            0.60 (2)       0.58 (2)
+Ula'tek          Hunter-Marksmanship            1.20 (2)       1.20 (2)
+Ula'tek          Hunter-Survival                0.50 (2)       0.52 (2)
+Ula'tek          Mage-Arcane                    0.73 (2)       0.67 (2)
+Ula'tek          Mage-Frost                     1.05 (2)       1.11 (2)
+Ula'tek          Monk-Windwalker                0.59 (2)       0.70 (2)
+Ula'tek          Paladin-Retribution            1.14 (4)       1.14 (4)
+Ula'tek          Rogue-Outlaw                   0.55 (2)       0.56 (2)
+Ula'tek          Shaman-Elemental               1.12 (2)       1.10 (2)
+Ula'tek          Warlock-Affliction             0.64 (4)       0.67 (4)
+Ula'tek          Warrior-Arms                   1.03 (2)       1.15 (2)
+Ula'tek          Warrior-Fury                   2.41 (2)       2.24 (2)
+The Coiled Altar run17 median dps vs_ref 0.43
+The Coiled Altar run22 median dps vs_ref 0.454
+Ula'tek run17 median dps vs_ref 1.023
+Ula'tek run22 median dps vs_ref 1.064
