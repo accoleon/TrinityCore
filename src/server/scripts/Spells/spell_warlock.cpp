@@ -131,6 +131,8 @@ enum WarlockSpells
     SPELL_WARLOCK_SOUL_ANATHEMA_TALENT              = 449624,
     SPELL_WARLOCK_SOUL_ANATHEMA_DOT                 = 450538,
     SPELL_WARLOCK_WRATH_OF_NATHREZA                 = 1278047,
+    SPELL_WARLOCK_DEMONIACS_FERVOR                  = 449629,
+    SPELL_WARLOCK_UNSTABLE_AFFLICTION               = 1259790,
 };
 
 enum MiscSpells
@@ -1888,7 +1890,16 @@ class spell_warl_shadow_bolt : public SpellScript
 
     void HandleBeforeCast()
     {
-        _nightfall = GetCaster()->HasAura(SPELL_WARLOCK_NIGHTFALL_BUFF);
+        AuraEffect const* nightfall = GetCaster()->GetAuraEffect(SPELL_WARLOCK_NIGHTFALL_BUFF, EFFECT_1);
+        _nightfall = nightfall != nullptr;
+        _nightfallPct = nightfall ? float(nightfall->GetAmount()) : 0.0f;
+    }
+
+    void HandleDamageCalculation(SpellEffectInfo const& /*spellEffectInfo*/, Unit const* /*victim*/, int32 const& /*damage*/, int32 const& /*flatMod*/, float& pctMod) const
+    {
+        // Nightfall's damage bonus (its effect 1 is a dummy the core does not apply on its own).
+        if (_nightfall)
+            AddPct(pctMod, _nightfallPct);
     }
 
     void HandleAfterCast()
@@ -1908,10 +1919,12 @@ class spell_warl_shadow_bolt : public SpellScript
     void Register() override
     {
         BeforeCast += SpellCastFn(spell_warl_shadow_bolt::HandleBeforeCast);
+        CalcDamage += SpellCalcDamageFn(spell_warl_shadow_bolt::HandleDamageCalculation);
         AfterCast += SpellCastFn(spell_warl_shadow_bolt::HandleAfterCast);
     }
 
     bool _nightfall = false;
+    float _nightfallPct = 0.0f;
 };
 
 namespace spell_warl_affliction_rng
@@ -2116,6 +2129,29 @@ class spell_warl_soul_anathema : public SpellScript
     void Register() override
     {
         OnEffectHitTarget += SpellEffectFn(spell_warl_soul_anathema::HandleHit, EFFECT_0, SPELL_EFFECT_SCHOOL_DAMAGE);
+    }
+};
+
+// 449801 - Demonic Soul
+class spell_warl_demoniacs_fervor : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellEffect({ { SPELL_WARLOCK_DEMONIACS_FERVOR, EFFECT_0 } });
+    }
+
+    void HandleDamageCalculation(SpellEffectInfo const& /*spellEffectInfo*/, Unit const* victim, int32 const& /*damage*/, int32 const& /*flatMod*/, float& pctMod) const
+    {
+        // Demoniac's Fervor: more damage to a target carrying the warlock's Unstable Affliction.
+        Unit* caster = GetCaster();
+        if (AuraEffect const* fervor = caster->GetAuraEffect(SPELL_WARLOCK_DEMONIACS_FERVOR, EFFECT_0))
+            if (victim->HasAura(SPELL_WARLOCK_UNSTABLE_AFFLICTION, caster->GetGUID()))
+                AddPct(pctMod, fervor->GetAmount());
+    }
+
+    void Register() override
+    {
+        CalcDamage += SpellCalcDamageFn(spell_warl_demoniacs_fervor::HandleDamageCalculation);
     }
 };
 
@@ -2692,5 +2728,6 @@ void AddSC_warlock_spell_scripts()
     RegisterSpellScript(spell_warl_haunt_sataiels_volition);
     RegisterSpellScript(spell_warl_unstable_affliction_succulent_soul);
     RegisterSpellScript(spell_warl_soul_anathema);
+    RegisterSpellScript(spell_warl_demoniacs_fervor);
     RegisterCreatureAI(npc_warl_desperate_soul);
 }
