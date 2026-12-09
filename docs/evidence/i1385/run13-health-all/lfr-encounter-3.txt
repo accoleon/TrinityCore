@@ -1,0 +1,382 @@
+encounter 3: Nek'zali the Soulcoiler (3470), Raid Finder, map 3004, wipe, 9:21 (561.0 s), group 25, started 2026-12-08 23:57:29 PST
+
+Damage done
+player  spec                 role     ilvl  bot    amount    dps  share%  active%  cast/min  deaths  ref_dps  vs_ref  ref_share%  ref_n
+Lfsdp   Warlock-Destruction  dps     298.8  bot  32914553  58666    10.3     92.8      92.4       1    57182    1.03         3.2     15
+Lfsdq   Mage-Frost           dps     307.1  bot  27642935  49270     8.6     96.4      48.2       0    65500    0.75         3.5     13
+Lfsdj   Warlock-Destruction  dps     298.8  bot  26670772  47537     8.3     91.8      89.7       0    57182    0.83         3.2     15
+Lfsdb   Mage-Frost           dps     307.1  bot  26328767  46928     8.2     92.8      46.1       0    65500    0.72         3.5     13
+Lfsdd   Hunter-Marksmanship  dps     310.6  bot  17518325  31224     5.5     91.4     128.7       0    89149    0.35         4.8     14
+Lfsdr   Hunter-Marksmanship  dps     310.6  bot  17399107  31012     5.4     93.3     126.0       1    89149    0.35         4.8     14
+Lfsde   Hunter-BeastMastery  dps     311.4  bot  15424670  27493     4.8     59.0      53.0       0   107545    0.26         5.4     58
+Lfsdk   Warlock-Affliction   dps     312.6  bot  15124959  26958     4.7     82.5      40.7       0    99834    0.27         4.2     17
+Lfsdn   Hunter-BeastMastery  dps     311.4  bot  14706898  26213     4.6     59.2      52.7       1   107545    0.24         5.4     58
+Lfsdo   Rogue-Outlaw         dps     291.0  bot  14121735  25170     4.4     90.6      55.1       1    72941    0.35         3.9      6
+Lfsta   Warrior-Protection   tank    320.9  bot  13819551  24632     4.3     89.9      52.7       0    69859    0.35         3.1      9
+Lfsdh   Rogue-Outlaw         dps     291.0  bot  13423454  23926     4.2     90.7      55.1       1    72941    0.33         3.9      6
+Lfstb   Warrior-Protection   tank    320.9  bot  12842612  22890     4.0     90.6      55.4       0    69859    0.33         3.1      9
+Lfsdf   Hunter-Survival      dps     327.5  bot  12197723  21741     3.8     81.5      58.7       0    71765    0.30         3.4      5
+Lfsdl   Warlock-Demonology   dps     320.4  bot  11955527  21309     3.7     77.6     198.6       0   143333    0.15         5.9     30
+Lfsdg   Rogue-Assassination  dps     316.6  bot  11487768  20476     3.6     66.0      39.8       0    89054    0.23         4.6     15
+Lfsdc   Mage-Arcane          dps     323.5  bot   8362680  14905     2.6     89.4      37.8       0   141517    0.11         5.4     43
+Lfsdi   Rogue-Subtlety       dps     327.3  bot   8290803  14777     2.6     46.3      35.2       0   163763    0.09         8.1     16
+Lfsdm   Mage-Fire            dps     283.6  bot   4965461   8850     1.5     85.6      47.7       0    70830    0.12         3.2      8
+Lfsda   Mage-Fire            dps     283.6  bot   4635572   8262     1.4     82.9      44.0       0    70830    0.12         3.2      8
+Lfshe   Priest-Discipline    healer  297.3  bot   4290415   7647     1.3     82.3     157.0       0    15550    0.49         1.1     12
+Lfshd   Priest-Discipline    healer  297.3  bot   4280330   7629     1.3     83.3     221.9       0    15550    0.49         1.1     12
+Lfsha   Priest-Holy          healer  314.5  bot    791677   1411     0.2     52.9      26.5       0     3891    0.36         0.2     21
+Lfshc   Priest-Holy          healer  314.5  bot    766382   1366     0.2     55.9      27.9       0     3891    0.35         0.2     21
+Lfshb   Priest-Holy          healer  314.5  bot    612116   1091     0.2     54.4      27.1       0     3891    0.28         0.2     21
+
+Healing done
+player  spec                 role     ilvl    amount     hps  share%  overheal%  ref_hps  vs_ref  ref_share%  ref_ovh%  ref_n
+Lfshc   Priest-Holy          healer  314.5  74261189  132361    26.7       52.3    64928    2.04        16.2      66.2     29
+Lfshb   Priest-Holy          healer  314.5  72618777  129434    26.1       49.6    64928    1.99        16.2      66.2     29
+Lfsha   Priest-Holy          healer  314.5  52329837   93271    18.8       47.3    64928    1.44        16.2      66.2     29
+Lfshe   Priest-Discipline    healer  297.3  34433336   61373    12.4       15.0    70225    0.87        17.0      57.4     12
+Lfshd   Priest-Discipline    healer  297.3  30767885   54840    11.1       18.6    70225    0.78        17.0      57.4     12
+Lfsdq   Mage-Frost           dps     307.1   2039886    3636     0.7        0.0     2358    1.54         0.7       0.8     10
+Lfsdb   Mage-Frost           dps     307.1   1486465    2649     0.5                2358    1.12         0.7       0.8     10
+Lfsta   Warrior-Protection   tank    320.9   1141129    2034     0.4       23.1     6944    0.29         1.9      50.9      9
+Lfstb   Warrior-Protection   tank    320.9   1134202    2022     0.4       57.1     6944    0.29         1.9      50.9      9
+Lfsdf   Hunter-Survival      dps     327.5   1009503    1799     0.4        0.0     3982    0.45         1.0      21.6      5
+Lfsdk   Warlock-Affliction   dps     312.6    937147    1670     0.3       47.1     6549    0.26         1.7      22.4     17
+Lfsdr   Hunter-Marksmanship  dps     310.6    902909    1609     0.3        0.0     4490    0.36         1.4      40.1     12
+Lfsdn   Hunter-BeastMastery  dps     311.4    829600    1479     0.3        4.1     1707    0.87         0.4      46.0     55
+Lfsde   Hunter-BeastMastery  dps     311.4    739123    1317     0.3        3.1     1707    0.77         0.4      46.0     55
+Lfsdm   Mage-Fire            dps     283.6    655757    1169     0.2        0.0     2782    0.42         0.6      15.5      6
+Lfsdd   Hunter-Marksmanship  dps     310.6    538077     959     0.2        3.0     4490    0.21         1.4      40.1     12
+Lfsda   Mage-Fire            dps     283.6    452184     806     0.2       47.6     2782    0.29         0.6      15.5      6
+Lfsdi   Rogue-Subtlety       dps     327.3    329841     588     0.1        0.0     6977    0.08         1.8      30.7     16
+Lfsdl   Warlock-Demonology   dps     320.4    289755     516     0.1        0.0     7200    0.07         1.9       3.7     31
+Lfsdj   Warlock-Destruction  dps     298.8    237081     423     0.1        0.0     6692    0.06         1.6       1.9     15
+Lfsdp   Warlock-Destruction  dps     298.8    237081     423     0.1        0.0     6692    0.06         1.6       1.9     15
+Lfsdg   Rogue-Assassination  dps     316.6    192925     344     0.1        0.0     4219    0.08         1.1      39.4     15
+Lfsdh   Rogue-Outlaw         dps     291.0    150035     267     0.1        0.0     3162    0.08         0.7      37.4      6
+Lfsdo   Rogue-Outlaw         dps     291.0    150035     267     0.1        0.0     3162    0.08         0.7      37.4      6
+
+Damage taken by player
+player  role      amount  absorbed   dtps  deaths
+Lfsdg   dps     11822086   1514893  21071       0
+Lfsdi   dps     11678028   1430815  20815       0
+Lfsdl   dps     11619665   1257805  20711       0
+Lfsdo   dps     11479712   1607657  20461       1
+Lfsdf   dps     11053037   1334270  19701       0
+Lfsdh   dps     10952430   1773095  19521       1
+Lfsdj   dps     10912097   1267710  19449       0
+Lfsdp   dps     10851443   1800616  19341       1
+Lfshe   healer  10538009   1565293  18783       0
+Lfshd   healer   9990966   1507987  17808       0
+Lfsdc   dps      9908382   1222371  17660       0
+Lfshb   healer   9895647   1468206  17638       0
+Lfshc   healer   9781975   1626728  17435       0
+Lfsdr   dps      9416869    977289  16784       1
+Lfsdn   dps      9364934   1407147  16692       1
+Lfsdm   dps      9328278   1761229  16626       0
+Lfsdk   dps      9244438   1037101  16477       0
+Lfsdq   dps      9008104   2936800  16056       0
+Lfstb   tank     8806943   2752942  15697       0
+Lfsdb   dps      8794655   2644616  15675       0
+Lfsha   healer   8791357   1541102  15669       0
+Lfsde   dps      8664516   1028420  15443       0
+Lfsdd   dps      8569271    900075  15274       0
+Lfsta   tank     8280201   2653026  14758       0
+Lfsda   dps      7863992   1366615  14017       0
+
+Damage taken by ability (top 10)
+  spell  ability             attacker                   amount  share%  absorbed  hits  max_hit  victims
+1288772  Soulcoil Rite       Nek'zali the Soulcoiler  94515156    38.3  13661174  2379   172382       25
+1288772  Soulcoil Rite       player                   85385872    34.6  15924592  2207   158405       25
+1287301  Soulcoil Ignition   Nek'zali the Soulcoiler  20457485     8.3   2191080   481    49123       25
+1288772  Soulcoil Rite       Restless Amani           14047672     5.7   4496353   597    38994       25
+1292034  Possession Barrage  Nek'zali the Soulcoiler  13863408     5.6    341962   116   139247       16
+1287434  Essence Rend        Nek'zali the Soulcoiler  11303528     4.6   1483899   512    61887       19
+1284109  Hollowing Strikes   Nek'zali the Soulcoiler   2856755     1.2   1194918   141    70237        4
+1289855  Hungering Pyre      Echo of Jawae             1403155     0.6    282675    16    83609       16
+ 186439  Shadow Mend         player                    1179738     0.5    241342   128    13478       11
+  32409  Shadow Word: Death  player                     875685     0.4    401171    30    29287        2
+
+Spells (top 10 per player)
+player  kind    source        spell  name                    amount  share%  hits  crit%     avg  casts  ref_share%  ref_used%
+Lfsta   damage                 6572  Revenge                5530992    40.0   226   26.5   24473    207         7.7       66.7
+Lfsta   damage               236282  Devastator             2055006    14.9   229   29.3    8974                9.3      100.0
+Lfsta   damage                 6343  Thunder Clap           1843276    13.3    75   22.7   24577     33        21.6      100.0
+Lfsta   damage                23922  Shield Slam            1553392    11.2    48   37.5   32362     49        27.0      100.0
+Lfsta   damage                    0  Melee                  1044348     7.6   229   26.6    4560
+Lfsta   damage               435222  Thunder Blast           825886     6.0    22   27.3   37540     16
+Lfsta   damage               385954  Shield Charge           706698     5.1    12   25.0   58892
+Lfsta   damage               260798  Execute                 203515     1.5     4    0.0   50879
+Lfsta   damage                57755  Heroic Throw             40558     0.3    22   27.3    1844     22
+Lfsta   damage               126664  Charge                   15880     0.1    13   30.8    1222
+Lfstb   damage                 6572  Revenge                5027850    39.1   211   26.1   23829    201         7.7       66.7
+Lfstb   damage               236282  Devastator             1953317    15.2   232   25.0    8419                9.3      100.0
+Lfstb   damage                 6343  Thunder Clap           1469648    11.4    63   28.6   23328     34        21.6      100.0
+Lfstb   damage                23922  Shield Slam            1445286    11.3    53   24.5   27270     54        27.0      100.0
+Lfstb   damage               435222  Thunder Blast          1105577     8.6    26   30.8   42522     16
+Lfstb   damage                    0  Melee                   988896     7.7   232   23.3    4262
+Lfstb   damage               385954  Shield Charge           632088     4.9    12    8.3   52674
+Lfstb   damage               260798  Execute                 161930     1.3     4    0.0   40482
+Lfstb   damage                57755  Heroic Throw             43070     0.3    25   20.0    1723     25
+Lfstb   damage               126664  Charge                   14950     0.1    13   23.1    1150
+Lfsha   damage                  585  Smite                   614957    77.7    16   43.8   38435     16        29.8       61.9
+Lfsha   damage                14914  Holy Fire               168759    21.3    34   26.5    4964      4        26.1       66.7
+Lfsha   damage                    0  Melee                     7961     1.0    36   30.6     221
+Lfsha   heal                    596  Prayer of Healing     29968014    57.3  1413   46.7   21209     22         0.0       20.7
+Lfsha   heal                   2061  Flash Heal             9050145    17.3   100   39.0   90501    100         0.0        6.9
+Lfsha   heal                   2050  Holy Word: Serenity    5607877    10.7    31   54.8  180899     31         9.0       55.2
+Lfsha   heal                  33110  Prayer of Mending      2221987     4.2   227   23.3    9788               18.1       86.2
+Lfsha   heal                 234946  Trail of Light         2170211     4.1   100    0.0   21702
+Lfsha   heal                    139  Renew                  1512677     2.9   266   33.5    5687               12.0       69.0
+Lfsha   heal                 368276  Binding Heal           1404889     2.7    97    0.0   14483
+Lfshb   damage                  585  Smite                   479340    78.3    13   38.5   36872     13        29.8       61.9
+Lfshb   damage                14914  Holy Fire               125041    20.4    20   35.0    6252      4        26.1       66.7
+Lfshb   damage                    0  Melee                     7735     1.3    33   30.3     234
+Lfshb   heal                    596  Prayer of Healing     36942591    50.9  1795   46.2   20581     28         0.0       20.7
+Lfshb   heal                  64844  Divine Hymn           11907656    16.4   300   31.3   39692
+Lfshb   heal                   2061  Flash Heal             9844923    13.6   100   55.0   98449    100         0.0        6.9
+Lfshb   heal                   2050  Holy Word: Serenity    5175755     7.1    31   32.3  166960     31         9.0       55.2
+Lfshb   heal                  33110  Prayer of Mending      2474860     3.4   229   34.9   10807               18.1       86.2
+Lfshb   heal                 234946  Trail of Light         2336355     3.2   100    0.0   23364
+Lfshb   heal                    139  Renew                  1744271     2.4   313   32.6    5573               12.0       69.0
+Lfshc   damage                  585  Smite                   582900    76.1    17   29.4   34288     17        29.8       61.9
+Lfshc   damage                14914  Holy Fire               173366    22.6    28   28.6    6192      4        26.1       66.7
+Lfshc   damage                    0  Melee                    10116     1.3    39   48.7     259
+Lfshc   heal                    596  Prayer of Healing     52614542    70.9  2464   45.6   21353     37         0.0       20.7
+Lfshc   heal                   2061  Flash Heal             8708589    11.7    97   45.4   89779     97         0.0        6.9
+Lfshc   heal                   2050  Holy Word: Serenity    4813962     6.5    31   35.5  155289     31         9.0       55.2
+Lfshc   heal                  33110  Prayer of Mending      2488623     3.4   249   26.9    9994               18.1       86.2
+Lfshc   heal                 234946  Trail of Light         1994704     2.7    97    0.0   20564
+Lfshc   heal                    139  Renew                  1764713     2.4   305   35.7    5786               12.0       69.0
+Lfshc   heal                 368276  Binding Heal           1482019     2.0    94    0.0   15766
+Lfshd   damage                  585  Smite                  2070342    48.4   178   12.4   11631    183        12.4      100.0
+Lfshd   damage                47666  Penance                1267997    29.6   232   14.2    5466
+Lfshd   damage                32379  Shadow Word: Death      387966     9.1    16    6.2   24248     16         0.0       25.0
+Lfshd   damage               447448  Entropic Rift           228966     5.3   105   14.3    2181    105
+Lfshd   damage                 8092  Mind Blast              198578     4.6     7    0.0   28368      7         4.5       58.3
+Lfshd   damage                  589  Shadow Word: Pain       126260     2.9    64   12.5    1973     10         9.8      100.0
+Lfshd   damage                    0  Melee                      221     0.0     2    0.0     110
+Lfshd   absorb              1253593  Void Shield           17448167    56.7   889    0.0   19627     17        26.9      100.0
+Lfshd   heal                  81751  Atonement              4169952    13.6  1202    0.0    3469   1481        27.1      100.0
+Lfshd   heal                 194509  Power Word: Radiance   2528949     8.2   110   31.8   22990     22         4.8       66.7
+Lfshe   damage                  585  Smite                  2200398    51.3   182   13.2   12090    187        12.4      100.0
+Lfshe   damage                47666  Penance                1314136    30.6   248   13.7    5299
+Lfshe   damage                32379  Shadow Word: Death      308745     7.2    14   14.3   22053     14         0.0       25.0
+Lfshe   damage                 8092  Mind Blast              193301     4.5     5   20.0   38660      5         4.5       58.3
+Lfshe   damage               447448  Entropic Rift           186152     4.3    81   13.6    2298     81
+Lfshe   damage                  589  Shadow Word: Pain        87436     2.0    44   13.6    1987      7         9.8      100.0
+Lfshe   damage                    0  Melee                      247     0.0     3    0.0      82
+Lfshe   absorb              1253593  Void Shield           22290446    64.7  1312    0.0   16990     22        26.9      100.0
+Lfshe   heal                  81751  Atonement              2925087     8.5   709    0.0    4126    898        27.1      100.0
+Lfshe   heal                 194509  Power Word: Radiance   2765004     8.0   125   27.2   22120     25         4.8       66.7
+Lfsda   damage              1254851  Flamestrike            3360061    72.5   177   38.4   18983    163
+Lfsda   damage               108853  Fire Blast              477873    10.3    45  100.0   10619     45         7.6       75.0
+Lfsda   damage                 2948  Scorch                  461093     9.9    62   53.2    7437     62
+Lfsda   damage                12654  Ignite                  336545     7.3   544    0.0     619               19.5      100.0
+Lfsda   absorb               235313  Blazing Barrier         210483    46.5    15    0.0   14032     14        66.5       66.7
+Lfsda   heal                   6262  Healthstone             135725    30.0     1    0.0  135725      1
+Lfsda   heal                 414658  Ice Cold                105976    23.4    20    0.0    5299      1
+Lfsdb   damage              1246949  Shatter               20950548    79.6  1927   40.7   10872               25.8      100.0
+Lfsdb   damage               228598  Ice Lance              5082471    19.3   399   28.1   12738
+Lfsdb   damage               205021  Ray of Frost            295748     1.1     8   25.0   36968      1        10.9       53.8
+Lfsdb   absorb                11426  Ice Barrier            1486465   100.0    48    0.0   30968      5        95.9       90.0
+Lfsdc   damage                30451  Arcane Blast           3682937    44.0   140   29.3   26307    144         7.9       74.4
+Lfsdc   damage                 7268  Arcane Missiles        2396636    28.7   263   28.9    9113               31.9      100.0
+Lfsdc   damage                44425  Arcane Barrage         1650025    19.7   113   33.6   14602    102        21.3       97.7
+Lfsdc   damage               210833  Touch of the Magi       475938     5.7     9    0.0   52882                4.6       53.5
+Lfsdc   damage               365350  Arcane Surge            157144     1.9     6   33.3   26191      6
+Lfsdd   damage               257620  Multi-Shot             4580894    26.1   237   27.4   19329    207
+Lfsdd   damage               257045  Rapid Fire             3091288    17.6   318   28.0    9721    338        12.7       92.9
+Lfsdd   damage                   75  Auto Shot              2812363    16.1   182   22.5   15453      4         0.0       14.3
+Lfsdd   damage                19434  Aimed Shot             2780098    15.9    47   23.4   59151     51        19.9      100.0
+Lfsdd   damage               212431  Explosive Shot         1600895     9.1    71   21.1   22548     18        12.9      100.0
+Lfsdd   damage                56641  Steady Shot            1113464     6.4    40   30.0   27837     40
+Lfsdd   damage               466930  Black Arrow             563531     3.2    16   25.0   35221     16         0.0       14.3
+Lfsdd   damage               269576  Master Marksman         539167     3.1   150    0.0    3594    198         0.0       35.7
+Lfsdd   damage               468572  Black Arrow             433252     2.5    97    0.0    4467     16
+Lfsdd   damage                    0  Melee                     3373     0.0     3   33.3    1124
+Lfsde   damage               217200  Barbed Shot            4560421    29.6   332   19.6   13736     37        16.2       96.6
+Lfsde   damage                   75  Auto Shot              3932033    25.5   204   17.6   19275      6         8.8       91.4
+Lfsde   damage  pet 42713     83381  Kill Command           1652942    10.7    81    3.7   20407
+Lfsde   damage  pet 42713     16827  Claw                   1240945     8.0   103    7.8   12048    156
+Lfsde   damage  pet 42713   1264355  Wild Thrash            1160394     7.5    48    6.2   24175
+Lfsde   damage               466930  Black Arrow            1115026     7.2    25   48.0   44601     26
+Lfsde   damage               193455  Cobra Shot             1043385     6.8    45   15.6   23186     47        11.6       86.2
+Lfsde   damage  pet 42713         0  Melee                   381923     2.5   180    5.0    2122
+Lfsde   damage               468572  Black Arrow             330178     2.1   140    0.0    2358     25
+Lfsde   damage                    0  Melee                     7423     0.0     6   33.3    1237
+Lfsdf   damage               186270  Raptor Strike          3611748    29.6   156   34.6   23152    160        19.2      100.0
+Lfsdf   damage  pet 42713    259277  Kill Command           2782986    22.8   116    2.6   23991
+Lfsdf   damage                    0  Melee                  2569732    21.1   184   27.7   13966
+Lfsdf   damage              1261215  Boomstick              1841885    15.1    50   44.0   36838                0.0       40.0
+Lfsdf   damage              1266081  Moonlight Chakram       566769     4.6    42   33.3   13494
+Lfsdf   damage  pet 42713     16827  Claw                    398859     3.3    90    4.4    4432    135
+Lfsdf   damage  pet 42713         0  Melee                   376666     3.1   179    5.0    2104
+Lfsdf   damage               193265  Hatchet Toss             49078     0.4    12   16.7    4090     12
+Lfsdf   heal                 109304  Exhilaration            555692    55.0     2    0.0  277846      2
+Lfsdf   heal                   6262  Healthstone             231539    22.9     1    0.0  231539      1
+Lfsdg   damage                51723  Fan of Knives          6039807    52.6   451   57.2   13392    349
+Lfsdg   damage                    0  Melee                  4105571    35.7   858   42.2    4785
+Lfsdg   damage                  703  Garrote                 547209     4.8    65   33.8    8419      5        12.4      100.0
+Lfsdg   damage               385627  Kingsbane               420432     3.7    46   47.8    9140      9        11.6      100.0
+Lfsdg   damage               360194  Deathmark               194453     1.7    45   28.9    4321      5
+Lfsdg   damage                 8680  Wound Poison            180296     1.6   284   35.6     635
+Lfsdg   heal                   6262  Healthstone             192925   100.0     1    0.0  192925      1
+Lfsdh   damage                86392  Main Gauche            8615861    64.2   613   21.4   14055               10.8       66.7
+Lfsdh   damage                    0  Melee                  2448715    18.2   563   25.8    4349
+Lfsdh   damage                 2098  Dispatch               1485149    11.1   354   20.6    4195    364        11.8      100.0
+Lfsdh   damage               193315  Sinister Strike         600735     4.5    97   20.6    6193     97         0.0       16.7
+Lfsdh   damage                 8680  Wound Poison            188210     1.4   500   20.6     376
+Lfsdh   damage               315341  Between the Eyes         84784     0.6    12   58.3    7065     12        14.7       83.3
+Lfsdh   heal                   6262  Healthstone             150035   100.0     1    0.0  150035      1
+Lfsdi   damage                    0  Melee                  3338438    40.3  1272   36.1    2625
+Lfsdi   damage                   53  Backstab               2218797    26.8   150   55.3   14792    156         0.0       12.5
+Lfsdi   damage               197835  Shuriken Storm         1086606    13.1    95   65.3   11438     50
+Lfsdi   damage               426592  Goremaw's Bite          668216     8.1    15   20.0   44548
+Lfsdi   damage               426593  Goremaw's Bite          412589     5.0   136    0.0    3034
+Lfsdi   damage               196819  Eviscerate              267481     3.2    11   27.3   24316     11        25.9      100.0
+Lfsdi   damage                 8680  Wound Poison            193937     2.3   646   28.6     300
+Lfsdi   damage               319175  Black Powder             96454     1.2    40   40.0    2411     15
+Lfsdi   damage               114014  Shuriken Toss             8285     0.1     8   25.0    1036      8
+Lfsdi   heal                   6262  Healthstone             214920    65.2     1    0.0  214920      1
+Lfsdj   damage  pet 217429        0  Melee                 22382658    83.9  2785    6.1    8037
+Lfsdj   damage               445468  Wither                 1791417     6.7   398   33.2    4501    407        11.6       53.3
+Lfsdj   damage               445474  Wither                 1673474     6.3   240   26.2    6973
+Lfsdj   damage                17962  Conflagrate             424127     1.6    14  100.0   30295     14        10.9      100.0
+Lfsdj   damage               116858  Chaos Bolt              399096     1.5     5  100.0   79819      5        25.0      100.0
+Lfsdj   heal                   6262  Healthstone             237081   100.0     1    0.0  237081      1
+Lfsdk   damage              1259790  Unstable Affliction    4863894    32.2   272   26.5   17882    113        20.7       88.2
+Lfsdk   damage              1257065  Dark Harvest           2921587    19.3    65   21.5   44947                0.0        5.9
+Lfsdk   damage                48181  Haunt                  2380748    15.7    28    7.1   85027     30         9.8       82.4
+Lfsdk   damage                  686  Shadow Bolt            2306117    15.2   104   18.3   22174    110         0.0       41.2
+Lfsdk   damage                  980  Agony                  1806365    11.9   407   22.9    4438     57         9.9      100.0
+Lfsdk   damage  pet 254505        0  Melee                   527605     3.5    82    4.9    6434
+Lfsdk   damage  pet 103673        0  Melee                   168032     1.1    26    7.7    6463
+Lfsdk   damage               445474  Wither                   90086     0.6    18   33.3    5005
+Lfsdk   damage               453176  Shadowbolt Volley        49613     0.3     9   22.2    5513     54
+Lfsdk   damage               445468  Wither                   10912     0.1     4   25.0    2728      4         0.0       41.2
+Lfsdl   damage                  686  Shadow Bolt            3285144    27.5   134   23.9   24516    142         7.6       83.3
+Lfsdl   damage               264178  Demonbolt              3187315    26.7    75   29.3   42498     81         0.0       36.7
+Lfsdl   damage  pet 98035         0  Melee                  2119409    17.7   216    5.1    9812
+Lfsdl   damage  pet 55659    104318  Fel Firebolt           1352353    11.3  1514    0.0     893   1488
+Lfsdl   damage                86040  Hand of Gul'dan         993821     8.3   114   28.1    8718
+Lfsdl   damage  pet 135002        0  Melee                   518319     4.3    48    2.1   10798
+Lfsdl   damage  pet 250289        0  Melee                   498427     4.2    49    2.0   10172
+Lfsdl   damage                    0  Melee                      739     0.0     6   16.7     123
+Lfsdl   heal                   6262  Healthstone             289755   100.0     1    0.0  289755      1
+Lfsdm   damage              1254851  Flamestrike            3294627    66.4   173   39.3   19044    168
+Lfsdm   damage                 2948  Scorch                  570794    11.5    73   65.8    7819     73
+Lfsdm   damage               108853  Fire Blast              487341     9.8    45  100.0   10830     47         7.6       75.0
+Lfsdm   damage                12654  Ignite                  383420     7.7   555    0.0     691               19.5      100.0
+Lfsdm   damage               351140  Meteor                  147820     3.0     2  100.0   73910
+Lfsdm   damage               155158  Meteor Burn              81459     1.6    15   26.7    5431      2
+Lfsdm   heal                 414658  Ice Cold                325740    49.7    20    0.0   16287      1
+Lfsdm   absorb               235313  Blazing Barrier         194292    29.6    12    0.0   16191     12        66.5       66.7
+Lfsdm   heal                   6262  Healthstone             135725    20.7     1    0.0  135725      1
+Lfsdn   damage               217200  Barbed Shot            4134284    28.1   302   16.9   13690     37        16.2       96.6
+Lfsdn   damage                   75  Auto Shot              3933120    26.7   204   18.1   19280      2         8.8       91.4
+Lfsdn   damage  pet 42713     83381  Kill Command           1546857    10.5    77    2.6   20089
+Lfsdn   damage  pet 42713     16827  Claw                   1229874     8.4   102    6.9   12058    155
+Lfsdn   damage  pet 42713   1264355  Wild Thrash            1203563     8.2    48    4.2   25074
+Lfsdn   damage               466930  Black Arrow            1005720     6.8    26   26.9   38682     27
+Lfsdn   damage               193455  Cobra Shot              943949     6.4    45    8.9   20977     48        11.6       86.2
+Lfsdn   damage  pet 42713         0  Melee                   368239     2.5   174    4.6    2116
+Lfsdn   damage               468572  Black Arrow             335891     2.3   143    0.0    2349     26
+Lfsdn   damage                    0  Melee                     5401     0.0     6    0.0     900
+Lfsdo   damage                86392  Main Gauche            9293220    65.8   664   21.4   13996               10.8       66.7
+Lfsdo   damage                    0  Melee                  2411764    17.1   571   22.8    4224
+Lfsdo   damage                 2098  Dispatch               1522209    10.8   354   22.9    4300    364        11.8      100.0
+Lfsdo   damage               193315  Sinister Strike         624874     4.4    97   25.8    6442     97         0.0       16.7
+Lfsdo   damage                 8680  Wound Poison            204219     1.4   544   19.1     375
+Lfsdo   damage               315341  Between the Eyes         65449     0.5    12   41.7    5454     12        14.7       83.3
+Lfsdo   heal                   6262  Healthstone             150035   100.0     1    0.0  150035      1
+Lfsdp   damage  pet 217429        0  Melee                 28535696    86.7  3557    5.7    8022
+Lfsdp   damage               445474  Wither                 1785980     5.4   252   27.8    7087
+Lfsdp   damage               445468  Wither                 1703528     5.2   404   27.2    4217    412        11.6       53.3
+Lfsdp   damage                17962  Conflagrate             502817     1.5    17  100.0   29577     17        10.9      100.0
+Lfsdp   damage               116858  Chaos Bolt              366190     1.1     5  100.0   73238      5        25.0      100.0
+Lfsdp   damage  pet 417           0  Melee                    18731     0.1    28    3.6     669
+Lfsdp   damage  pet 417       54049  Shadow Bite               1611     0.0    11    0.0     146     11
+Lfsdp   heal                   6262  Healthstone             237081   100.0     1    0.0  237081      1
+Lfsdq   damage              1246949  Shatter               22177121    80.2  2036   43.0   10892               25.8      100.0
+Lfsdq   damage               228598  Ice Lance              5381535    19.5   419   27.7   12844
+Lfsdq   damage               468655  Frostfire Bolt           83324     0.3    12   33.3    6944
+Lfsdq   damage                  122  Frost Nova                 955     0.0     4   25.0     239      2
+Lfsdq   absorb                11426  Ice Barrier            1482071    72.7    45    0.0   32935      5        95.9       90.0
+Lfsdq   heal                 414658  Ice Cold                383930    18.8    20    0.0   19196      1
+Lfsdq   heal                   6262  Healthstone             173885     8.5     1    0.0  173885      1
+Lfsdr   damage               257620  Multi-Shot             4548547    26.1   247   27.9   18415    208
+Lfsdr   damage                   75  Auto Shot              3010473    17.3   187   32.6   16099      5         0.0       14.3
+Lfsdr   damage                19434  Aimed Shot             2934147    16.9    49   28.6   59881     50        19.9      100.0
+Lfsdr   damage               257045  Rapid Fire             2696979    15.5   305   25.6    8843    307        12.7       92.9
+Lfsdr   damage               212431  Explosive Shot         1693218     9.7    75   25.3   22576     17        12.9      100.0
+Lfsdr   damage                56641  Steady Shot            1005437     5.8    41   22.0   24523     47
+Lfsdr   damage               466930  Black Arrow             513886     3.0    17   17.6   30229     18         0.0       14.3
+Lfsdr   damage               269576  Master Marksman         508437     2.9   158    0.0    3218    195         0.0       35.7
+Lfsdr   damage               468572  Black Arrow             482334     2.8   114    0.0    4231     17
+Lfsdr   damage                    0  Melee                     5649     0.0     5   40.0    1130
+
+Deaths
+t     player    spell  ability        killer
+9:09  Lfsdo   1288772  Soulcoil Rite  Nek'zali the Soulcoiler
+9:09  Lfsdh   1288772  Soulcoil Rite  Nek'zali the Soulcoiler
+9:15  Lfsdp   1288772  Soulcoil Rite  Nek'zali the Soulcoiler
+9:15  Lfsdr   1288772  Soulcoil Rite  Nek'zali the Soulcoiler
+9:17  Lfsdn   1288772  Soulcoil Rite  Nek'zali the Soulcoiler
+
+Targets
+ entry  name                     max_health  health_lost  damage_all  damage_players  players%  all/lost  killed
+259927  Nek'zali the Soulcoiler   223019344    189060225   189060225       189046991     100.0       1.0       0
+263050  Echo of Jawae              42934292     42934292    42934292        42934292     100.0       1.0       1
+263050  Echo of Jawae              42934292     42934292    42934292        42934292     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+259417  Lady Liadrin                1852613      1574485     1574485               0       0.0       1.0       1
+261509  Restless Amani              1908191      1270525     1270525         1270525     100.0       1.0       0
+261509  Restless Amani              1908191      1194842     1194842         1194842     100.0       1.0       0
+261509  Restless Amani              1908191      1149217     1149217         1149217     100.0       1.0       0
+261509  Restless Amani              1908191      1148219     1148219         1148219     100.0       1.0       0
+261509  Restless Amani              1908191       998440      998440          998440     100.0       1.0       0
+261509  Restless Amani              1908191       968096      968096          968096     100.0       1.0       0
+261509  Restless Amani              1908191       962124      962124          962124     100.0       1.0       0
+261509  Restless Amani              1908191       948522      948522          948522     100.0       1.0       0
+261509  Restless Amani              1908191       911033      911033          911033     100.0       1.0       0
+261509  Restless Amani              1908191       835126      835126          835126     100.0       1.0       0
+261509  Restless Amani              1908191       771329      771329          771329     100.0       1.0       0
+261509  Restless Amani              1908191       760878      760878          760878     100.0       1.0       0
+261509  Restless Amani              1908191       715939      715939          715939     100.0       1.0       0
+261509  Restless Amani              1908191       642574      642574          642574     100.0       1.0       0
+261509  Restless Amani              1908191       630387      630387          630387     100.0       1.0       0
+261509  Restless Amani              1908191       602113      602113          602113     100.0       1.0       0
+261509  Restless Amani              1908191       536187      536187          536187     100.0       1.0       0
+261509  Restless Amani              1908191       483955      483955          483955     100.0       1.0       0
+261509  Restless Amani              1908191       458991      458991          458991     100.0       1.0       0
+261509  Restless Amani              1908191       417729      417729          417729     100.0       1.0       0
+261509  Restless Amani              1908191       378076      378076          378076     100.0       1.0       0
+261509  Restless Amani              1908191       306101      306101          306101     100.0       1.0       0
+261490  Venomfang Seer              5719923       278600      278600          278600     100.0       1.0       0
+261509  Restless Amani              1908191       261614      261614          261614     100.0       1.0       0
+261509  Restless Amani              1908191       248648      248648          248648     100.0       1.0       0
+261509  Restless Amani              1908191       245497      245497          245497     100.0       1.0       0
+261509  Restless Amani              1908191       142258      142258          142258     100.0       1.0       0
+263039  Venomfang Assassin          5719923       118450      118450          118450     100.0       1.0       0
+263039  Venomfang Assassin          5719923        77618       77618           77618     100.0       1.0       0
+261490  Venomfang Seer              5719923        70066       70066           70066     100.0       1.0       0
+261509  Restless Amani              1908191        43924       43924           43924     100.0       1.0       0
+263039  Venomfang Assassin          5719923        40266       40266           40266     100.0       1.0       0
+261509  Restless Amani              1908191        19092       19092           19092     100.0       1.0       0
+261509  Restless Amani              1908191            0           0               0                           0
+261509  Restless Amani              1908191            0           0               0                           0
+
+check: health lost over the targets 318038022, damage_all 318038022, damage_players 316450303; player damage rows (amount only, absorbs and overkill excluded) 316450303
+reference: Warcraft Logs encounter 3470 difficulty 1, 30 kill fights; 2 live queries, 95 cached; 1.0 points
+(times PST (America/Los_Angeles; --utc for UTC); the rows: tools/telemetry/telemetry i1385t encounter 3 --json)

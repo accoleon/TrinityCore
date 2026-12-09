@@ -1,0 +1,8 @@
+id  start                     map  encounter                       difficulty   result  duration  players  raid_dps
+ 1  2026-12-08 23:45:44 PST  3004  Nek'zali the Soulcoiler (3470)  Raid Finder  wipe    10:50     25/0       562128
+ 2  2026-12-08 23:56:43 PST  3004  Nek'zali the Soulcoiler (3470)  Raid Finder  wipe    0:09      25/0            0
+ 3  2026-12-08 23:57:29 PST  3004  Nek'zali the Soulcoiler (3470)  Raid Finder  wipe    9:21      25/0       571385
+ 4  2026-12-09 00:09:56 PST  3004  Nek'zali the Soulcoiler (3470)  Raid Finder  kill    5:33      25/0      1210693
+ 5  2026-12-09 00:20:21 PST  3004  The Twin Fangs (3421)           Raid Finder  kill    7:14      25/0      1296357
+(times PST (America/Los_Angeles; --utc for UTC); players = bots/humans; raid_dps = damage rows / duration)
+one pull: tools/telemetry/telemetry i1385t encounter <id>

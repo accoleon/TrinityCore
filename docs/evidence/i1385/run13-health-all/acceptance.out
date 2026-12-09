@@ -1,0 +1,11 @@
+PASS  1  db  RELEASED == RELEASED  SELECT state FROM updates WHERE name = '2026_12_08_30_world_
+PASS  2  db  14 == 14  SELECT COUNT(*) FROM creature_template_difficulty WHERE Diff
+PASS  3  db  14 == 14  SELECT COUNT(*) FROM creature_template_difficulty WHERE Diff
+PASS  4  db  14 == 14  SELECT COUNT(*) FROM creature_template_difficulty WHERE Diff
+PASS  5  db  14 == 14  SELECT COUNT(*) FROM creature_template_difficulty WHERE Diff
+PASS  6  log  2 >= 1  TrinityCore rev. 3ee76ab19b52
+PASS  7  log  1 == 1  instance 2 difficulty 17 created for LFGDungeons 3316
+PASS  8  log  1 == 1  DungeonEncounter 3470\) IN_PROGRESS -> DONE
+PASS  9  log  1 == 1  DungeonEncounter 3421\) IN_PROGRESS -> DONE
+PASS  10  log  0 == 0  difficulty 17 level .*group-size health players [1-9]
+check: 10 passed, 0 failed
