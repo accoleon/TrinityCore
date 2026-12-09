@@ -1,0 +1,1 @@
+db "SELECT MAX(step_order) FROM character_bot_route WHERE guid=(SELECT guid FROM characters WHERE name='Lumenhald')" >= 202
