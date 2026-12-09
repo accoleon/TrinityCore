@@ -3646,6 +3646,38 @@ bool BotTravelMgr::UpdateRoutedTrip(Player* bot, BotTravelTrip& trip, BotTravelH
                         zSource = "trigger";
                     }
         }
+        // A z-less hop to the source of a gameobject edge (a portal clicked in a portal room under a tower) is aimed at
+        // the floor under the gameobject's spawn on the bot's map: the vmap floor near the bot's height there is a
+        // surface over the room, and the top-down floor probe does not see a room under the terrain.
+        if (z == 0.0f && trip.HopIndex + 1 < trip.Hops.size())
+        {
+            BotRouterHop const& nh = trip.Hops[trip.HopIndex + 1];
+            PlanHop eh;
+            if (sBotRouter->GetHop(nh.EdgeId, nh.Reverse, eh) && !eh.Reverse && eh.RefType == 2 && eh.RefId
+                && (eh.Kind == 1 || eh.Kind == 10))
+            {
+                constexpr float GAMEOBJECT_HOP_NEAR_YD = 25.0f;
+                BotWorldIndex::SpawnPos const* best = nullptr;
+                float bestD = GAMEOBJECT_HOP_NEAR_YD;
+                for (BotWorldIndex::SpawnPos const& spawn : BotWorldIndex::GameObjectSpawns(eh.RefId))
+                {
+                    if (spawn.Map != bot->GetMapId())
+                        continue;
+                    float const d = Dist2D(spawn.X, spawn.Y, x, y);
+                    if (d <= bestD)
+                    {
+                        bestD = d;
+                        best = &spawn;
+                    }
+                }
+                if (best)
+                {
+                    float const floor = bot->GetMap()->GetHeight(bot->GetPhaseShift(), best->X, best->Y, best->Z + 1.0f, true, 20.0f);
+                    z = floor > INVALID_HEIGHT && std::fabs(floor - best->Z) <= 5.0f ? floor : best->Z;
+                    zSource = "gameobject";
+                }
+            }
+        }
         if (z == 0.0f)
         {
             // No z (a guide step's world point, a node whose source row has none). The floor there the navmesh
