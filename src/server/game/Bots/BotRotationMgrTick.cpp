@@ -6062,15 +6062,27 @@ namespace
     /// from range. Started here on the bot's victim, and again whenever the victim changes or the
     /// auto-repeat slot was emptied; the core keeps it firing at the ranged attack timer
     /// (`Unit::_UpdateAutoRepeatSpell`) and a refused start still queues it there (`Spell::prepare`).
+    /// The core never ends an Auto Shot by itself (`Unit::AttackStop` stops the swing only): it is stopped
+    /// here once the fight or the victim is gone, as the client stops it, and the bot turns to a victim
+    /// behind it while it stands, as a player faces the target it shoots.
     void KeepAutoShot(Player* bot, Unit* victim, BotRotationState& state, uint32 now)
     {
+        Spell const* const current = bot->GetCurrentSpell(CURRENT_AUTOREPEAT_SPELL);
+        bool const shooting = current && current->m_spellInfo->Id == SPELL_AUTO_SHOT;
         if (!victim || !victim->IsAlive() || !bot->IsInCombat() || bot->IsMounted() || bot->HasAuraType(SPELL_AURA_MOUNTED))
+        {
+            if (shooting)
+                bot->InterruptSpell(CURRENT_AUTOREPEAT_SPELL);
             return;
+        }
         if (!bot->HasSpell(SPELL_AUTO_SHOT) || !bot->GetWeaponForAttack(RANGED_ATTACK, true))
             return;
-        if (Spell const* current = bot->GetCurrentSpell(CURRENT_AUTOREPEAT_SPELL))
-            if (current->m_targets.GetUnitTargetGUID() == victim->GetGUID())
-                return;
+        if (current && current->m_targets.GetUnitTargetGUID() == victim->GetGUID())
+        {
+            if (shooting && !bot->isMoving() && !bot->HasInArc(float(M_PI), victim))
+                BotAI::FaceForAction(bot, victim);
+            return;
+        }
         if (state.AutoShotStartMs && getMSTimeDiff(state.AutoShotStartMs, now) < 1000)
             return;
         if (!bot->IsValidAttackTarget(victim))
