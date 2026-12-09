@@ -2734,15 +2734,23 @@ void Player::RemoveTalent(TalentEntry const* talent)
     if (!spellInfo)
         return;
 
-    RemoveSpell(talent->SpellID);
+    // Talent.db2 still lists spells that are now trait node definitions (Stormkeeper, Ascendance). A spell a trait
+    // entry taught belongs to the trait config, which learns and unlearns it; the legacy talent tier checks
+    // (InitTalentForLevel, ResetTalents) must not unlearn it.
+    PlayerSpellMap::const_iterator spellItr = m_spells.find(talent->SpellID);
+    bool const learnedByTrait = spellItr != m_spells.end() && spellItr->second.Trait && spellItr->second.state != PLAYERSPELL_REMOVED;
+    if (!learnedByTrait)
+    {
+        RemoveSpell(talent->SpellID);
 
-    // search for spells that the talent teaches and unlearn them
-    for (SpellEffectInfo const& spellEffectInfo : spellInfo->GetEffects())
-        if (spellEffectInfo.IsEffect(SPELL_EFFECT_LEARN_SPELL) && spellEffectInfo.TriggerSpell > 0)
-            RemoveSpell(spellEffectInfo.TriggerSpell);
+        // search for spells that the talent teaches and unlearn them
+        for (SpellEffectInfo const& spellEffectInfo : spellInfo->GetEffects())
+            if (spellEffectInfo.IsEffect(SPELL_EFFECT_LEARN_SPELL) && spellEffectInfo.TriggerSpell > 0)
+                RemoveSpell(spellEffectInfo.TriggerSpell);
 
-    if (talent->OverridesSpellID)
-        RemoveOverrideSpell(talent->OverridesSpellID, talent->SpellID);
+        if (talent->OverridesSpellID)
+            RemoveOverrideSpell(talent->OverridesSpellID, talent->SpellID);
+    }
 
     // if this talent rank can be found in the PlayerTalentMap, mark the talent as removed so it gets deleted
     PlayerTalentMap::iterator plrTalent = GetTalentMap(GetActiveTalentGroup())->find(talent->ID);
