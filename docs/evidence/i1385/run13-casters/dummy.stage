@@ -1,0 +1,89 @@
+# Run 13 single-mechanic check: the four caster bots of the raid, run 12 gear, at the Raider's Training Dummy.
+
+bot Sarsam nightelf male druid balance 90
+  gear
+    head=,id=271528,bonus_id=6652/12846/13692/13696/13698
+    neck=,id=272229,bonus_id=40/12834/13668
+    shoulder=,id=271526,bonus_id=6652/12846/13694/13697
+    chest=,id=271531,bonus_id=6652/12846/13690/13698
+    waist=,id=272245,bonus_id=6652/12846/13662/13696
+    legs=,id=271527,bonus_id=41/12846/13693/13698
+    feet=,id=272240,bonus_id=40/12838/13662
+    wrist=,id=272246,bonus_id=6652/12846/13662/13696
+    hands=,id=271529,bonus_id=6652/12846/13691/13697
+    finger1=,id=272147,bonus_id=6652/12846/13668
+    finger2=,id=272150,bonus_id=6652/12841/13668
+    trinket1=,id=270164,bonus_id=6652/12838/13333
+    trinket2=,id=274493,bonus_id=6652/12846
+    back=,id=272230,bonus_id=6652/12841/13662
+    main_hand=,id=271092,bonus_id=6652/12853/13334
+    off_hand=,id=272275,bonus_id=6652/12846
+  at 0 -8724 345 101.2
+  goal none
+  .bots target Sarsam victim spawn 850240
+
+bot Yves human male warlock affliction 90
+  gear
+    head=,id=271546,bonus_id=6652/12846/13692/13696/13698
+    neck=,id=272228,bonus_id=6652/12845/13668
+    shoulder=,id=271544,bonus_id=1558/6652/12841/13694/13697
+    chest=,id=271549,bonus_id=1574/6652/12846/13690/13698
+    waist=,id=272237,bonus_id=6652/12842/13662/13696
+    legs=,id=271545,bonus_id=1574/6652/12846/13693/13698
+    feet=,id=272232,bonus_id=6652/12838/13662
+    wrist=,id=272238,bonus_id=6652/12842/13662/13696
+    hands=,id=271547,bonus_id=6652/12842/13691/13697
+    finger1=,id=272150,bonus_id=6652/12846/13668
+    finger2=,id=251513,bonus_id=8960/12214/12497/13667/13751/13836/14001
+    trinket1=,id=251792,bonus_id=6652/12846
+    trinket2=,id=274493,bonus_id=6652/12844
+    back=,id=272226,bonus_id=6652/12846/13662
+    main_hand=,id=272266,bonus_id=6652/12846
+    off_hand=,id=272275,bonus_id=6652/12846
+  at 0 -8728 356 101.2
+  goal none
+  .bots target Yves victim spawn 850240
+
+bot Kozal dracthyr alliance male evoker devastation 90
+  gear
+    head=,id=244579,bonus_id=8791/8960/12214/12384/12497/13667/13696/13751/13836/14001
+    neck=,id=272229,bonus_id=6652/12838/13668
+    shoulder=,id=271499,bonus_id=6652/12846/13694/13697
+    chest=,id=271504,bonus_id=6652/12846/13690/13698
+    waist=,id=251155,bonus_id=6652/12699/12846/13440/13662/13696
+    legs=,id=271500,bonus_id=6652/12846/13693/13698
+    feet=,id=159371,bonus_id=6652/12699/12843/13440/13662
+    wrist=,id=159380,bonus_id=41/12699/12843/13440/13662/13696
+    hands=,id=271502,bonus_id=6652/12846/13691/13697
+    finger1=,id=252258,bonus_id=6652/12699/12843/13440/13668
+    finger2=,id=273792,bonus_id=42/12699/12842/13440/13668
+    trinket1=,id=273796,bonus_id=6652/12846
+    trinket2=,id=270167,bonus_id=6652/12846/13334
+    back=,id=272225,bonus_id=6652/12841/13662
+    main_hand=,id=273778,bonus_id=6652/12854
+    off_hand=,id=245769,bonus_id=8790/8960/12214/12497/12693/13667/13751/13835/14001
+  at 0 -8722 352 101.2
+  goal none
+  .bots target Kozal victim spawn 850240
+
+bot Wgmage worgen male mage arcane 90
+  gear
+    head=,id=271564,bonus_id=6652/12846/13440/13692/13696/13698
+    neck=,id=268265,bonus_id=6652/12838/13333/13668/13987
+    shoulder=,id=271562,bonus_id=6652/12846/13694/13697
+    chest=,id=271567,bonus_id=6652/12846/13690/13698
+    waist=,id=272237,bonus_id=6652/12842/13662/13696
+    legs=,id=271563,bonus_id=6652/12846/13334/13693/13698
+    feet=,id=272232,bonus_id=6652/12842/13662
+    wrist=,id=272238,bonus_id=6652/12846/13662/13696
+    hands=,id=271565,bonus_id=1574/6652/12846/13691/13697
+    finger1=,id=251148,bonus_id=6652/12699/12845/13440/13668
+    finger2=,id=272150,bonus_id=6652/12843/13668
+    trinket1=,id=250215,bonus_id=6652/12699/12846/13440
+    trinket2=,id=270164,bonus_id=6652/12846/13333
+    back=,id=272225,bonus_id=6652/12842/13662
+    main_hand=,id=272266,bonus_id=6652/12846
+    off_hand=,id=272275,bonus_id=6652/12846
+  at 0 -8730 350 101.2
+  goal none
+  .bots target Wgmage victim spawn 850240

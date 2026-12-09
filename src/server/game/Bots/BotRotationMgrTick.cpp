@@ -4633,6 +4633,21 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
         if (bot->HasUnitState(UNIT_STATE_JUMPING | UNIT_STATE_CHARGING) && SpellMovesCaster(castInfo))
             continue;
 
+        // While the bot moves, a spell the core would refuse or break for the move (`Spell::CheckMovement`: a cast time
+        // with the Movement interrupt flag, or a channel that does not allow movement, unless the caster may cast it
+        // while moving) is not started: the walk goes on to the instants below it in the same tick, and the bot is not
+        // turned to face a target for a cast the core refuses with SPELL_FAILED_MOVING.
+        if (bot->isMoving() && !bot->CanCastSpellWhileMoving(castInfo)
+            && ((castInfo->CalcCastTime() > 0 && castInfo->InterruptFlags.HasFlag(SpellInterruptFlags::Movement))
+                || (castInfo->IsChanneled() && !castInfo->IsMoveAllowedChannel())))
+        {
+            if (debug && StateFor(bot).RefusalLogged.Due((uint64(castId) << 8) | 13u))
+                FightSpan(BotEvent("Combat", "rotation", "cast").Bot(bot), bot).Str("what", "not_cast").Str("gate", "moving")
+                    .Str("strategy", strategyName).Str("spell", gateSpell).Str("site", BOT_ROTATION_SITE).UInt("line", rule.Line).Emit();
+            noteBlocked("moving", castId, rule.Line);
+            continue;
+        }
+
         // In a dungeon run a charge or leap at a unit lands where the bot's own walk there would be refused (an
         // un-engaged creature's aggro radius reaches the unit's point: a Shadowy Attendant 12 yd from Baron Silverlaine),
         // so it is not started; a `Group.pull.move_refused` row (kind gap_closer) says so, and the walk goes on.
