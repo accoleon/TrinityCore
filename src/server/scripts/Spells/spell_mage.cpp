@@ -667,6 +667,23 @@ class spell_mage_prismatic_bolt : public SpellScript
     }
 };
 
+// 1295939 - Prismatic Bolt (the splash)
+// "dealing $s1 Arcane damage to them and $1295939s2 Arcane damage to other nearby enemies": effect 1's area around the
+// target Prismatic Bolt hit leaves that target out.
+class spell_mage_prismatic_bolt_splash : public SpellScript
+{
+    void FilterPrimary(std::list<WorldObject*>& targets) const
+    {
+        if (Unit const* primary = GetExplTargetUnit())
+            targets.remove(primary);
+    }
+
+    void Register() override
+    {
+        OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(spell_mage_prismatic_bolt_splash::FilterPrimary, EFFECT_1, TARGET_UNIT_DEST_AREA_ENEMY);
+    }
+};
+
 // 1295942 - Prismatic Bolt!
 // Its one proc charge is spent only by casting Prismatic Bolt (spell_mage_prismatic_bolt), not by any harmful spell.
 class spell_mage_prismatic_bolt_override : public AuraScript
@@ -3313,6 +3330,7 @@ void AddSC_mage_spell_scripts()
     RegisterSpellScript(spell_mage_meteorite_pyrocosm);
     RegisterSpellScript(spell_mage_spellfire_spheres);
     RegisterSpellScript(spell_mage_arcane_phoenix);
+    RegisterSpellScript(spell_mage_prismatic_bolt_splash);
     RegisterSpellScript(spell_mage_cold_snap);
     RegisterSpellScript(spell_mage_comet_storm);
     RegisterSpellScript(spell_mage_comet_storm_damage);
