@@ -297,6 +297,10 @@ public:
     /// the resulting step index.
     bool StageAtStep(Player* bot, std::string const& key, uint32 stepOrder, std::string& error, uint32& index, std::string& usedKey,
         bool clearedStop = false, bool restage = false);
+    /// Whether the bot has a questing state (`.bots guide stage` needs one).
+    bool HasQuestState(ObjectGuid guid) const { return FindState(guid) != nullptr; }
+    /// The bot's route and the step_order of its cursor's step; false when it has no questing state or no route.
+    bool GetRouteStep(ObjectGuid guid, std::string& key, uint32& stepOrder) const;
     /// A `.bots quest <bot> add|complete|reward|remove` within BOT_RESTAGE_WINDOW_MS of a `.bots guide stage`
     /// applies that stage again, so the staging lines' order never lets the skip pass carry the cursor past the
     /// staged step. False when there is no recent stage. \a note says where the cursor went.

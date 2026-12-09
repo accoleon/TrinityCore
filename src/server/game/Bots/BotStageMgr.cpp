@@ -1,5 +1,6 @@
 #include "BotStageMgr.h"
 #include "BotPoolMgr.h"
+#include "BotQuestMgr.h"
 #include "BotTalentMgr.h"
 #include "CharacterCache.h"
 #include "Chat.h"
@@ -7,7 +8,10 @@
 #include "DatabaseEnv.h"
 #include "DB2Stores.h"
 #include "Group.h"
+#include "Bag.h"
 #include "Item.h"
+#include "PhasingHandler.h"
+#include "ReputationMgr.h"
 #include "ObjectAccessor.h"
 #include "Log.h"
 #include "ObjectMgr.h"
@@ -396,6 +400,9 @@ void BotStageMgr::Update(uint32 /*diff*/)
     // The stage creates' account allocations (their database callbacks run here, inside the runner's timed share).
     sBotMgr->ProcessBotAccounts();
     uint32 const accountsMs = getMSTimeDiff(_tickStartMs, getMSTime());
+    // The saves read and write on the world update; they never wait on a stage run.
+    if (!_saves.empty())
+        UpdateSaves();
 
     if (!_startupFile.empty())
     {
@@ -760,9 +767,24 @@ bool BotStageMgr::IsLaneReady(Lane const& lane, BotStageAction const& action, st
         case BotStageAction::Kind::Talents:
         case BotStageAction::Kind::Gear:
             return IsBotReady(lane.Name, action.Verb, action.Type == BotStageAction::Kind::Gear, false, why);
+        case BotStageAction::Kind::State:
+            // The bags move items: they wait out what `Player::CanStoreItem` refuses in game, as an equip does.
+            return IsBotReady(lane.Name, action.Verb, action.Verb == "bags", false, why);
         default:
             if (lane.Name.empty())
                 return true;
+            // `.bots guide stage` needs the bot's questing state: its goal questing and one quest tick.
+            if (action.Verb == "route")
+            {
+                if (!IsBotReady(lane.Name, action.Verb, false, false, why))
+                    return false;
+                if (!sBotQuestMgr->HasQuestState(LaneGuid(lane.Name)))
+                {
+                    why = "the questing state (goal questing and one quest tick)";
+                    return false;
+                }
+                return true;
+            }
             // `give` and `gear` (the `gear provision` property and a `.bots gear` escape line) equip items: they wait out
             // what `Player::CanEquipItem` refuses in game, as the exact `gear` set does.
             return IsBotReady(lane.Name, action.Verb, action.Verb == "give" || action.Verb == "gear", true, why);
@@ -900,6 +922,210 @@ bool BotStageMgr::ApplyGear(Player* bot, BotStageAction const& action, std::stri
     return failures.empty();
 }
 
+namespace
+{
+    /// The bag byte and slot byte of a `bags` line's place.
+    std::pair<uint8, uint8> BagPosition(BotStageBagItem const& item)
+    {
+        auto bagSlot = [](uint8 bag) { return uint8(bag == 5 ? REAGENT_BAG_SLOT_START : INVENTORY_SLOT_BAG_START + bag - 1); };
+        if (item.IsContainer)
+            return { uint8(INVENTORY_SLOT_BAG_0), bagSlot(item.Bag) };
+        if (item.Bag == 0)
+            return { uint8(INVENTORY_SLOT_BAG_0), uint8(INVENTORY_SLOT_ITEM_START + item.Slot) };
+        return { bagSlot(item.Bag), item.Slot };
+    }
+
+    /// The item's bonus lists, enchant and gems as a stage line gives them (the item not equipped).
+    void WriteItemData(Player* bot, Item* item, uint32 enchant, std::vector<uint32> const& gems)
+    {
+        for (size_t i = 0; i < gems.size() && i < MAX_GEM_SOCKETS; ++i)
+        {
+            ItemDynamicFieldGems gem = { };
+            gem.ItemId = gems[i];
+            item->SetGem(uint16(i), &gem, bot->GetLevel());
+            if (ItemTemplate const* gemProto = sObjectMgr->GetItemTemplate(gems[i]))
+                if (GemPropertiesEntry const* properties = sGemPropertiesStore.LookupEntry(gemProto->GetGemProperties()))
+                    if (properties->EnchantId)
+                        item->SetEnchantment(EnchantmentSlot(SOCK_ENCHANTMENT_SLOT + i), properties->EnchantId, 0, 0, bot->GetGUID());
+        }
+        if (enchant)
+            item->SetEnchantment(PERM_ENCHANTMENT_SLOT, enchant, 0, 0, bot->GetGUID());
+    }
+}
+
+bool BotStageMgr::ApplyState(Player* bot, BotStageAction const& action, std::string& reply)
+{
+    std::string failures;
+    uint32 changed = 0;
+    if (action.Verb == "rewarded")
+    {
+        // The rewarded flag a saved character holds, without the rewards (its experience, money, items and reputation
+        // are the file's own lines): a quest still in the log leaves it.
+        for (uint32 id : action.Ids)
+        {
+            if (bot->IsQuestRewarded(id))
+                continue;
+            if (bot->IsActiveQuest(id))
+            {
+                if (uint16 const slot = bot->FindQuestSlot(id); slot < MAX_QUEST_LOG_SIZE)
+                    bot->SetQuestSlot(slot, 0);
+                bot->RemoveActiveQuest(id, false);
+            }
+            bot->SetRewardedQuest(id);
+            ++changed;
+        }
+        PhasingHandler::OnConditionChange(bot);
+        reply = Trinity::StringFormat("{} quests rewarded ({} set now)", action.Ids.size(), changed);
+    }
+    else if (action.Verb == "spells")
+    {
+        for (uint32 id : action.Ids)
+            if (!bot->HasSpell(id))
+            {
+                bot->LearnSpell(id, false, 0, true);
+                if (bot->HasSpell(id))
+                    ++changed;
+                else
+                    failures += Trinity::StringFormat(" {}", id);
+            }
+        reply = Trinity::StringFormat("{} spells known ({} learned now){}", action.Ids.size(), changed, failures.empty() ? "" : "; not learned:" + failures);
+    }
+    else if (action.Verb == "skills")
+    {
+        for (auto const& [id, value, max] : action.Skills)
+        {
+            if (bot->GetPureSkillValue(id) == value && bot->GetPureMaxSkillValue(id) == max)
+                continue;
+            bot->SetSkill(id, bot->HasSkill(id) ? bot->GetSkillStep(id) : 1, value, max);
+            if (bot->GetPureSkillValue(id) == value && bot->GetPureMaxSkillValue(id) == max)
+                ++changed;
+            else
+                failures += Trinity::StringFormat(" {} is {}/{};", id, bot->GetPureSkillValue(id), bot->GetPureMaxSkillValue(id));
+        }
+        reply = Trinity::StringFormat("{} skills ({} set now){}", action.Skills.size(), changed, failures.empty() ? "" : "; failed:" + failures);
+    }
+    else if (action.Verb == "reputation")
+    {
+        ReputationMgr& reputation = bot->GetReputationMgr();
+        for (auto const& [id, standing] : action.Pairs)
+        {
+            FactionEntry const* faction = sFactionStore.LookupEntry(id);
+            FactionState const* state = faction ? reputation.GetState(faction) : nullptr;
+            if (state && state->Standing == standing)
+                continue;
+            if (faction && !reputation.IsRenownReputation(faction))
+                reputation.SetOneFactionReputation(faction, reputation.GetBaseReputation(faction) + int32(standing), false);
+            state = faction ? reputation.GetState(faction) : nullptr;
+            if (state && state->Standing == standing)
+                ++changed;
+            else
+                failures += Trinity::StringFormat(" {} is {};", id, state ? std::to_string(state->Standing) : std::string("not in the list"));
+        }
+        reply = Trinity::StringFormat("{} reputations ({} set now){}", action.Pairs.size(), changed, failures.empty() ? "" : "; failed:" + failures);
+    }
+    else if (action.Verb == "currency")
+    {
+        for (auto const& [id, amount] : action.Pairs)
+        {
+            int64 const have = bot->GetCurrencyQuantity(id);
+            if (have == amount)
+                continue;
+            bot->ModifyCurrency(id, int32(amount - have), CurrencyGainSource::Cheat, CurrencyDestroyReason::Cheat);
+            if (int64(bot->GetCurrencyQuantity(id)) == amount)
+                ++changed;
+            else
+                failures += Trinity::StringFormat(" {} is {};", id, bot->GetCurrencyQuantity(id));
+        }
+        reply = Trinity::StringFormat("{} currencies ({} set now){}", action.Pairs.size(), changed, failures.empty() ? "" : "; failed:" + failures);
+    }
+    else if (action.Verb == "bags")
+    {
+        // The carried items are exactly the block's: every item in the backpack and the bags goes, the bags that are
+        // not the listed ones go, then the listed bags and items are made at their places. The bank is not touched.
+        uint32 removed = 0;
+        auto bagSlot = [](uint8 bag) { return uint8(bag == 5 ? REAGENT_BAG_SLOT_START : INVENTORY_SLOT_BAG_START + bag - 1); };
+        for (uint8 slot = INVENTORY_SLOT_ITEM_START; slot < INVENTORY_SLOT_ITEM_END; ++slot)
+            if (bot->GetItemByPos(INVENTORY_SLOT_BAG_0, slot))
+            {
+                bot->DestroyItem(INVENTORY_SLOT_BAG_0, slot, true);
+                ++removed;
+            }
+        for (uint8 bag = 1; bag <= 5; ++bag)
+        {
+            uint8 const container = bagSlot(bag);
+            Bag* have = bot->GetBagByPos(container);
+            if (!have)
+                continue;
+            for (uint32 slot = 0; slot < have->GetBagSize(); ++slot)
+                if (have->GetItemByPos(uint8(slot)))
+                {
+                    bot->DestroyItem(container, uint8(slot), true);
+                    ++removed;
+                }
+            auto wanted = std::ranges::find_if(action.Bags, [&](BotStageBagItem const& item) { return item.IsContainer && item.Bag == bag; });
+            if (wanted == action.Bags.end() || wanted->ItemId != have->GetEntry())
+            {
+                bot->DestroyItem(INVENTORY_SLOT_BAG_0, container, true);
+                ++removed;
+            }
+        }
+        uint32 made = 0;
+        for (bool containers : { true, false })
+            for (BotStageBagItem const& want : action.Bags)
+            {
+                if (want.IsContainer != containers)
+                    continue;
+                auto const [bag, slot] = BagPosition(want);
+                if (containers && bot->GetItemByPos(bag, slot))
+                    continue;   // the listed bag is already there
+                Item* item = nullptr;
+                if (containers)
+                {
+                    uint16 dest = 0;
+                    if (InventoryResult const result = bot->CanEquipNewItem(slot, dest, want.ItemId, false); result == EQUIP_ERR_OK)
+                        item = bot->EquipNewItem(dest, want.ItemId, ItemContext::NONE, true);
+                    else
+                        failures += Trinity::StringFormat(" bag{} item {}: inventory result {};", uint32(want.Bag), want.ItemId, uint32(result));
+                }
+                else
+                {
+                    ItemPosCountVec dest;
+                    if (InventoryResult const result = bot->CanStoreNewItem(bag, slot, dest, want.ItemId, want.Count); result == EQUIP_ERR_OK)
+                        item = bot->StoreNewItem(dest, want.ItemId, true, 0, GuidSet(), ItemContext::NONE, &want.BonusListIDs);
+                    else
+                        failures += Trinity::StringFormat(" {}.{} item {}: inventory result {};", uint32(want.Bag), uint32(want.Slot), want.ItemId, uint32(result));
+                }
+                if (!item)
+                    continue;
+                if (containers)
+                    item->SetBonuses(want.BonusListIDs);
+                WriteItemData(bot, item, want.Enchant, want.Gems);
+                ++made;
+            }
+        reply = Trinity::StringFormat("bags: {} lines, {} items removed, {} made{}", action.Bags.size(), removed, made, failures.empty() ? "" : " - failed:" + failures);
+        return failures.empty();
+    }
+    else if (action.Verb == "money")
+    {
+        bot->SetMoney(action.Money);
+        reply = Trinity::StringFormat("money {}", bot->GetMoney());
+        return bot->GetMoney() == action.Money;
+    }
+    else if (action.Verb == "facing")
+    {
+        bot->SetFacingTo(action.Orientation, true);
+        bot->SetOrientation(action.Orientation);
+        reply = Trinity::StringFormat("facing {:.3f}", bot->GetOrientation());
+        return true;
+    }
+    else
+    {
+        reply = Trinity::StringFormat("unknown state '{}'", action.Verb);
+        return false;
+    }
+    return failures.empty();
+}
+
 void BotStageMgr::ApplyGroup(BotStageAction const& action, bool& ok, std::string& reply) const
 {
     ok = false;
@@ -1031,6 +1257,14 @@ void BotStageMgr::Execute(BotStageAction const& action, Lane& lane)
             Player* bot = ObjectAccessor::FindConnectedPlayerByName(action.Lane);
             std::string reply = Trinity::StringFormat("Bot '{}' is not online.", action.Lane);
             bool const ok = bot && ApplyGear(bot, action, reply);
+            Report(action, ok ? Result::Ok : Result::Fail, getMSTimeDiff(reached, getMSTime()), reply);
+            return;
+        }
+        case BotStageAction::Kind::State:
+        {
+            Player* bot = ObjectAccessor::FindConnectedPlayerByName(action.Lane);
+            std::string reply = Trinity::StringFormat("Bot '{}' is not online.", action.Lane);
+            bool const ok = bot && ApplyState(bot, action, reply);
             Report(action, ok ? Result::Ok : Result::Fail, getMSTimeDiff(reached, getMSTime()), reply);
             return;
         }

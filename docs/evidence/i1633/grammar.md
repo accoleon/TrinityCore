@@ -91,3 +91,32 @@ block runs once every bot it names has finished its lane.
 - `Bots.log` ends the run with
   `Stage '<file>' done: <n> lines, <ok> ok, <fail> failed, <refused> refused, <timeout> timed out, <ms> ms`
   (n = actions).
+
+## Saved character state (properties a save writes; a stage file may use them too)
+
+| property | end state |
+|---|---|
+| `bags` + nested lines `<bag>.<slot>=,id=<item>[,count=<n>][,bonus_id=a/b][,enchant_id=n][,gem_id=a/b]` | bag 0 is the backpack (slots from `INVENTORY_SLOT_ITEM_START`), bags 1-4 the equipped bags; the bag containers themselves as `bag1=,id=<item>` ... `bag4=`. With a `bags` block the carried items are exactly the listed ones (bank untouched) |
+| `money <copper>` | the money |
+| `reputation <factionId> <standing>` | the faction's standing value (one line per faction) |
+| `currency <currencyId> <amount>` | the currency amount (one line per currency) |
+| `skill <skillLineId> <value>/<max>` | a profession or secondary skill at that value and maximum |
+| `spells <spellId>...` | learned non-talent spells (riding, recipes, class quest spells) are known; never used to stage the spell a test exercises |
+| `route "<guide key>" step <n>` | the bot's guide route and step (`.bots guide stage`'s staging) |
+| `alliance` / `horde` (header word) | the faction of a race that has both |
+
+## Saving a character
+
+`.bots stage save <file> <char>[,<char>...] [as <Name>[,<Name>...]]`
+
+- Writes `<LogsDir>/stage/saved/<file>` (on a slice and on live: the worldserver's logs folder; no DB write).
+- An online character is read from memory; an offline one from its saved rows, with the same output.
+- A bot keeps its name unless `as` gives one; a player character needs `as` (a new bot name), never its own.
+- Characters saved together that share a group get a `party`/`raid` block.
+- The header comment holds the stack, the time (UTC), each character's guid, the bot's stop reason (`bot_stopped`) and route.
+- The command replies at once `Stage save '<file>' started: <n> characters`. An offline character's rows are read
+  asynchronously, after the bot's own logout save has committed. The file is written to `<path>.tmp` and renamed
+  when complete, then Bots.log gets `Stage save '<file>': <n> characters, <m> lines -> <path>`; a failure logs
+  `Stage save '<file>' failed: <reason>`.
+- The header comment names each character as `# <name> guid <n> ...`.
+- Staging a saved file on a slice and saving it again gives the same file, except the header comment.

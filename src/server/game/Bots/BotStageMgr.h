@@ -5,6 +5,7 @@
 #include "Define.h"
 #include "Optional.h"
 #include "ObjectGuid.h"
+#include <array>
 #include <fstream>
 #include <functional>
 #include <memory>
@@ -26,6 +27,20 @@ struct BotStageGearSlot
     uint8 Context = 0;
 };
 
+/// One line of a stage file's `bags` block: a bag container (`bag1=` ... `bag5=`, `IsContainer`) or an item in the
+/// backpack (bag 0, slot 0 = `INVENTORY_SLOT_ITEM_START`) or in an equipped bag (1-4, and 5 the reagent bag).
+struct BotStageBagItem
+{
+    uint8 Bag = 0;
+    uint8 Slot = 0;
+    bool IsContainer = false;
+    uint32 ItemId = 0;
+    uint32 Count = 1;
+    std::vector<int32> BonusListIDs;    // sorted, unique
+    uint32 Enchant = 0;
+    std::vector<uint32> Gems;
+};
+
 /// One action of a stage plan: one `.bots` command, a stage `create`, or a line the parser refused.
 /// A front end (the `.bots`-line parser below, or a structured stage-file compiler) produces these;
 /// the executor only reads them.
@@ -40,7 +55,9 @@ struct BotStageAction
         Commands,   // several console commands in order (`Commands`), the first failure fails the action
         Talents,    // the export-string override, then a wait until `BotTalentMgr::UpdateBot` applied it
         Gear,       // the equipped set is exactly `Gear`; unlisted equipment slots are emptied
-        Group       // a party or raid of `Members` (the first leads), run as a barrier
+        Group,      // a party or raid of `Members` (the first leads), run as a barrier
+        State       // a saved character's state applied on the bot (`Verb`: rewarded, spells, skills, reputation,
+                    // currency, bags, money, facing)
     };
 
     Kind Type = Kind::Command;
@@ -71,6 +88,14 @@ struct BotStageAction
     /// Group: a raid (else a party), leader first.
     bool Raid = false;
     std::vector<std::string> Members;
+    /// State: quest or spell ids (rewarded, spells); (id, value) pairs (reputation, currency); (skill, value, max)
+    /// (skills); the bags block; the money; the orientation (facing).
+    std::vector<uint32> Ids;
+    std::vector<std::pair<uint32, int64>> Pairs;
+    std::vector<std::array<uint32, 3>> Skills;
+    std::vector<BotStageBagItem> Bags;
+    uint64 Money = 0;
+    float Orientation = 0.0f;
 };
 
 /// A bot of a structured stage file, for its end-of-run summary line.
@@ -99,6 +124,8 @@ struct BotStagePlan
 class TC_GAME_API BotStageMgr
 {
 public:
+    BotStageMgr();
+    ~BotStageMgr();
     static BotStageMgr* instance();
 
     /// Reads the `Bot.Stage.*` keys; a `Bot.Stage.File` is started on the first `Update`.
@@ -120,6 +147,9 @@ public:
     bool IsRunningStageCommand() const { return _inStageCommand; }
     /// `.bots stage status`: one line per entry.
     std::vector<std::string> Status() const;
+    /// `.bots stage save <file> <char>[,<char>...] [as <Name>[,...]]` (the arguments after `save`): checks the names and
+    /// queues the save; `started` is the one-line start reply. The file is written by `Update` (BotStageSave.cpp).
+    bool StartSave(std::string const& args, std::string& error, std::string& started);
 
     /// The `.bots`-line front end: one action per non-comment, non-blank line.
     static BotStagePlan ParseBotsLines(std::string const& file, std::vector<std::pair<uint32, std::string>> const& lines);
@@ -179,6 +209,14 @@ private:
 
     enum class Result : uint8 { Ok, Fail, Refused, Timeout, Exists };
 
+    /// A `.bots stage save` in progress (BotStageSave.cpp).
+    struct SaveJob;
+    std::vector<std::unique_ptr<SaveJob>> _saves;
+    void UpdateSaves();
+    void QueueOfflineReads(SaveJob& job, size_t index);
+    void QueueHeaderReads(SaveJob& job, size_t index);
+    void FinishSave(SaveJob& job);
+
     bool RunLane(Lane& lane, uint32 nowMs);
     void Execute(BotStageAction const& action, Lane& lane);
     /// A create's step that runs on the world update outside `Execute` (the character row, its publish): counted as a
@@ -192,6 +230,8 @@ private:
     std::string RunCommand(std::string const& command, bool& ok) const;
     bool ApplyGear(Player* bot, BotStageAction const& action, std::string& reply);
     void ApplyGroup(BotStageAction const& action, bool& ok, std::string& reply) const;
+    /// A `State` action (the saved character state) on the online bot; false with the failures in `reply`.
+    bool ApplyState(Player* bot, BotStageAction const& action, std::string& reply);
     std::string Summary(BotStageBot const& bot) const;
 
     std::string _dir = "/stage";
