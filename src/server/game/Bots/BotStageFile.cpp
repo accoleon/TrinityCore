@@ -134,6 +134,18 @@ namespace
         return std::string(text.substr(b, e - b));
     }
 
+    /// FNV-1a: a hash that is the same on every build and run.
+    uint64 Fnv1a(std::string_view text)
+    {
+        uint64 hash = 14695981039346656037ULL;
+        for (char c : text)
+        {
+            hash ^= uint8(c);
+            hash *= 1099511628211ULL;
+        }
+        return hash;
+    }
+
     bool IsPlayableRace(uint8 race)
     {
         for (uint8 c = 1; c < MAX_CLASSES; ++c)
@@ -944,6 +956,14 @@ BotStagePlan BotStageMgr::ParseStructured(std::string const& file, std::vector<s
     std::set<std::string> names;
     std::map<std::string, uint32> nameLines;
     std::vector<Block const*> groups;
+
+    // The names `bot` blocks write, and the names generated so far: a generated name is never one of them.
+    std::set<std::string> explicitNames, generated;
+    for (Block const& block : blocks)
+        if (block.Kind == "bot" && !block.Words.empty())
+            for (std::string n : Words(block.Words[0], ','))
+                if (normalizePlayerName(n))
+                    explicitNames.insert(n);
     for (Block const& block : blocks)
     {
         if (block.Kind == "party" || block.Kind == "raid")
@@ -988,17 +1008,43 @@ BotStagePlan BotStageMgr::ParseStructured(std::string const& file, std::vector<s
         final.Merge(header);
         final.Merge(own);
 
-        for (uint32 i = 0; i < count; ++i)
+        // Generated names are a pure function of the file, the block's place and the bot's index, so `check` and every run
+        // of the same file name the same bots: a probe through the race's NameGen names from a hashed start, taking the
+        // first name no other bot of the file holds and no existing character holds other than a roster bot of the
+        // block's race and class (which is reused).
+        if (count)
         {
             uint8 const race = final.Race ? final.Race->Value : 0;
+            uint8 const cls = final.Class ? final.Class->Value : 0;
             uint8 const gender = final.Gender ? final.Gender->Value : uint8(GENDER_MALE);
-            std::string name;
-            for (uint32 attempt = 0; attempt < 20 && (name.empty() || names.contains(name)); ++attempt)
-                name = race ? sBotMgr->GenerateBotName(race, gender) : std::string();
-            if (name.empty() || names.contains(name))
-                c.Error(block.No, "no free generated name (the block needs a race)");
-            else
+            std::vector<NameGenEntry const*> const* pool = race ? sDB2Manager.GetNameGenEntries(race, gender, NameType::Name) : nullptr;
+            for (uint32 i = 0; i < count; ++i)
+            {
+                std::string name;
+                if (pool)
+                {
+                    uint64 const seed = Fnv1a(Trinity::StringFormat("{}|{}|{}", file, c.Where(block.No), i));
+                    for (size_t probe = 0; probe < pool->size() && name.empty(); ++probe)
+                    {
+                        std::string candidate = (*pool)[(seed + probe) % pool->size()]->Name;
+                        if (!normalizePlayerName(candidate) || ObjectMgr::CheckPlayerName(candidate, sWorld->GetDefaultDbcLocale(), true) != CHAR_NAME_SUCCESS)
+                            continue;
+                        if (names.contains(candidate) || explicitNames.contains(candidate) || generated.contains(candidate))
+                            continue;
+                        if (CharacterCacheEntry const* entry = sCharacterCache->GetCharacterCacheByName(candidate))
+                            if (!sBotPoolMgr->IsInRoster(entry->Guid) || entry->Race != race || entry->Class != cls)
+                                continue;
+                        name = candidate;
+                    }
+                }
+                if (name.empty())
+                {
+                    c.Error(block.No, race ? "no free generated name left for the block's race and gender" : "no free generated name (the block needs a race)");
+                    break;
+                }
+                generated.insert(name);
                 botNames.push_back(name);
+            }
         }
 
         for (std::string name : botNames)

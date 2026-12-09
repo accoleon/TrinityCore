@@ -1,0 +1,4 @@
+# Forty generated names: `stage check` twice lists the same 40 names (a pure function of the file, the block's line
+# and the index, unique within the file); the second run reuses all 40 bots and creates none.
+bots 40 Human Male Warrior Arms
+  goal none
