@@ -3580,7 +3580,7 @@ void SummonAncestor(Unit* shaman, Spell* triggeringSpell)
     });
 
     if (AuraEffect const* offering = shaman->GetAuraEffect(SPELL_SHAMAN_OFFERING_FROM_BEYOND, EFFECT_0))
-        shaman->GetSpellHistory()->ModifyCooldown(SPELL_SHAMAN_STORMKEEPER, Milliseconds(offering->GetAmount()));
+        shaman->GetSpellHistory()->ModifyCooldown(SPELL_SHAMAN_STORMKEEPER, Milliseconds(offering->GetAmountAsInt()));
 }
 
 // Every active Ancestor casts `spellId` at `target`.
@@ -3650,7 +3650,7 @@ class spell_sha_call_of_the_ancestors_trigger : public SpellScript
         {
             case 51505: case 188196: case 188389: case 188443: case 470057:
                 if (AuraEffect const* routine = caster->GetAuraEffect(SPELL_SHAMAN_ROUTINE_COMMUNICATION, EFFECT_1))
-                    if (roll_chance_i(routine->GetAmount()))
+                    if (roll_chance(routine->GetAmount()))
                         ShamanSummons::SummonAncestor(caster, GetSpell());
                 break;
             default:
@@ -3805,7 +3805,7 @@ struct npc_sha_ancestor : public ScriptedAI
             }
 
         if (AuraEffect const* fellowship = owner->GetAuraEffect(SPELL_SHAMAN_ANCIENT_FELLOWSHIP, EFFECT_0))
-            if (roll_chance_i(fellowship->GetAmount()))
+            if (roll_chance(fellowship->GetAmount()))
                 ShamanSummons::SummonAncestor(owner, nullptr);
     }
 
@@ -3846,7 +3846,7 @@ struct npc_sha_elemental_guardian : public ScriptedAI
         float pct = 100.0f;
         if (IsPrimal())
             if (AuraEffect const* primal = owner->GetAuraEffect(SPELL_SHAMAN_PRIMAL_ELEMENTALIST, EFFECT_0))
-                pct += primal->GetAmount();
+                pct += float(primal->GetAmount());
         ShamanSummons::SyncSpellPower(me, owner, pct);
     }
 

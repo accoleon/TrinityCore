@@ -991,7 +991,7 @@ class spell_evo_eternity_surge_damage : public SpellScript
         if (hit != GetExplTargetUnit() && !caster->HasAura(SPELL_EVOKER_STAR_SALVO))
             return;
 
-        float const starPct = (100.0f + float(params->EmpowerLevel - 1) * stars->GetAmount()) * params->DamagePct / 100.0f;
+        float const starPct = (100.0f + float(params->EmpowerLevel - 1) * float(stars->GetAmount())) * params->DamagePct / 100.0f;
         caster->CastSpell(hit, SPELL_EVOKER_SHATTERING_STAR, CastSpellExtraArgs()
             .SetTriggeringSpell(GetSpell())
             .SetTriggerFlags(TRIGGERED_FULL_MASK)
@@ -1043,7 +1043,7 @@ class spell_evo_scintillation : public AuraScript
             return;
         AuraEffect const* power = caster->GetAuraEffect(SPELL_EVOKER_SCINTILLATION, EFFECT_0);
         AuraEffect const* chance = caster->GetAuraEffect(SPELL_EVOKER_SCINTILLATION, EFFECT_1);
-        if (!power || !chance || !roll_chance_i(chance->GetAmount()))
+        if (!power || !chance || !roll_chance(chance->GetAmount()))
             return;
 
         caster->CastSpell(GetTarget(), SPELL_EVOKER_ETERNITY_SURGE_DAMAGE, CastSpellExtraArgs()
