@@ -1,0 +1,7 @@
+L6 ok 100 Fixquest create 1 1 1 | Created bot 'Fixquest' (guid Player-1-00000095) on game account 2#46, mode staged.
+L6 ok 3 Fixquest login | Bot 'Fixquest' is logging in (roster: enabled).
+L6 fail 132 Fixquest spec 71 | Bot 'Fixquest' (level 1) cannot take specialization 'arms'.
+L8 ok 1 Fixquest quest 79437 held | Bot 'Fixquest' quest 79437 add: status 3 (incomplete) / Bot 'Fixquest' objective 446764 (quest 79437): data 1/3
+L7 ok 1 Fixquest goal none | Bot 'Fixquest' goal set to 'none'.
+Fixquest: created, Alliance, level 1, Initial, gear 8/8 ilvl 1.0, quests 0 rewarded 1 held, goal none
+Stage 'fix03-quest-layers.stage' done: 5 lines, 4 ok, 1 failed, 0 refused, 0 timed out, 233 ms

@@ -1,0 +1,9 @@
+L5 ok 9 Fixpin create 1 2 0 | Created bot 'Fixpin' (guid Player-1-000000CD) on game account 2#102, mode staged.
+L5 ok 1 Fixpin login | Bot 'Fixpin' is logging in (roster: enabled).
+L6 ok 17 Fixpin level 90 | Bot 'Fixpin' level 1 -> 90.
+Llibrary/paladin-holy.p50.stage:3 ok 1 Fixpin spec 65 | Bot 'Fixpin' specialization: holy.
+Llibrary/paladin-holy.p50.stage:4 ok 209 Fixpin talents | talents 82/83 applied (spec 65); ranks the level cannot buy, nodes 103853
+Llibrary/paladin-holy.p50.stage:5 ok 2 Fixpin gear 15 slots | gear 15/15: 0 kept, 15 equipped, 8 emptied, ilvl 320.1
+L7 ok 2 Fixpin goal none | Bot 'Fixpin' goal set to 'none'.
+Fixpin: created, Alliance, level 90, Holy, talents 82/83, gear 15/15 ilvl 320.1, goal none
+Stage 'fix10-pin.stage' done: 7 lines, 7 ok, 0 failed, 0 refused, 0 timed out, 236 ms

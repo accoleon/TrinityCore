@@ -1,0 +1,201 @@
+L3 exists 0 Halsey create 1 1 0 | Bot 'Halsey' already exists (guid Player-1-0000007F, race 1, class 1), mode staged.
+L3 exists 0 Halsey login | Bot 'Halsey' is online.
+L3 ok 1 Halsey spec 71 | Bot 'Halsey' specialization: arms.
+L4 ok 1 Halsey goal none | Bot 'Halsey' goal set to 'none'.
+L3 ok 14 Leroy create 1 1 0 | Created bot 'Leroy' (guid Player-1-000000A6) on game account 2#63, mode staged.
+L3 ok 1 Leroy login | Bot 'Leroy' is logging in (roster: enabled).
+L3 ok 19 Warin create 1 1 0 | Created bot 'Warin' (guid Player-1-000000A7) on game account 2#64, mode staged.
+L3 ok 0 Warin login | Bot 'Warin' is logging in (roster: enabled).
+L3 fail 14 Leroy spec 71 | Bot 'Leroy' (level 1) cannot take specialization 'arms'.
+L4 ok 0 Leroy goal none | Bot 'Leroy' goal set to 'none'.
+L3 ok 28 Clement create 1 1 0 | Created bot 'Clement' (guid Player-1-000000A8) on game account 2#65, mode staged.
+L3 ok 0 Clement login | Bot 'Clement' is logging in (roster: enabled).
+L3 ok 28 Hadrian create 1 1 0 | Created bot 'Hadrian' (guid Player-1-000000A9) on game account 2#66, mode staged.
+L3 ok 0 Hadrian login | Bot 'Hadrian' is logging in (roster: enabled).
+L3 fail 18 Warin spec 71 | Bot 'Warin' (level 1) cannot take specialization 'arms'.
+L4 ok 0 Warin goal none | Bot 'Warin' goal set to 'none'.
+L3 ok 37 Sage create 1 1 0 | Created bot 'Sage' (guid Player-1-000000AA) on game account 2#67, mode staged.
+L3 ok 0 Sage login | Bot 'Sage' is logging in (roster: enabled).
+L3 fail 24 Clement spec 71 | Bot 'Clement' (level 1) cannot take specialization 'arms'.
+L4 ok 0 Clement goal none | Bot 'Clement' goal set to 'none'.
+L3 fail 24 Hadrian spec 71 | Bot 'Hadrian' (level 1) cannot take specialization 'arms'.
+L4 ok 0 Hadrian goal none | Bot 'Hadrian' goal set to 'none'.
+L3 ok 53 Alonso create 1 1 0 | Created bot 'Alonso' (guid Player-1-000000AB) on game account 2#68, mode staged.
+L3 ok 1 Alonso login | Bot 'Alonso' is logging in (roster: enabled).
+L3 fail 36 Sage spec 71 | Bot 'Sage' (level 1) cannot take specialization 'arms'.
+L4 ok 1 Sage goal none | Bot 'Sage' goal set to 'none'.
+L3 fail 21 Alonso spec 71 | Bot 'Alonso' (level 1) cannot take specialization 'arms'.
+L4 ok 1 Alonso goal none | Bot 'Alonso' goal set to 'none'.
+L3 ok 79 Dalar create 1 1 0 | Created bot 'Dalar' (guid Player-1-000000AC) on game account 2#69, mode staged.
+L3 ok 0 Dalar login | Bot 'Dalar' is logging in (roster: enabled).
+L3 fail 16 Dalar spec 71 | Bot 'Dalar' (level 1) cannot take specialization 'arms'.
+L4 ok 0 Dalar goal none | Bot 'Dalar' goal set to 'none'.
+L3 ok 95 Shal create 1 1 0 | Created bot 'Shal' (guid Player-1-000000AD) on game account 2#70, mode staged.
+L3 ok 1 Shal login | Bot 'Shal' is logging in (roster: enabled).
+L3 ok 96 Symon create 1 1 0 | Created bot 'Symon' (guid Player-1-000000AE) on game account 2#71, mode staged.
+L3 ok 1 Symon login | Bot 'Symon' is logging in (roster: enabled).
+L3 fail 21 Shal spec 71 | Bot 'Shal' (level 1) cannot take specialization 'arms'.
+L4 ok 0 Shal goal none | Bot 'Shal' goal set to 'none'.
+L3 fail 21 Symon spec 71 | Bot 'Symon' (level 1) cannot take specialization 'arms'.
+L4 ok 0 Symon goal none | Bot 'Symon' goal set to 'none'.
+L3 ok 116 Fordred create 1 1 0 | Created bot 'Fordred' (guid Player-1-000000AF) on game account 2#72, mode staged.
+L3 ok 0 Fordred login | Bot 'Fordred' is logging in (roster: enabled).
+L3 fail 20 Fordred spec 71 | Bot 'Fordred' (level 1) cannot take specialization 'arms'.
+L4 ok 1 Fordred goal none | Bot 'Fordred' goal set to 'none'.
+L3 ok 136 Holden create 1 1 0 | Created bot 'Holden' (guid Player-1-000000B0) on game account 2#73, mode staged.
+L3 ok 1 Holden login | Bot 'Holden' is logging in (roster: enabled).
+L3 fail 16 Holden spec 71 | Bot 'Holden' (level 1) cannot take specialization 'arms'.
+L4 ok 0 Holden goal none | Bot 'Holden' goal set to 'none'.
+L3 ok 151 Ethon create 1 1 0 | Created bot 'Ethon' (guid Player-1-000000B1) on game account 2#74, mode staged.
+L3 ok 0 Ethon login | Bot 'Ethon' is logging in (roster: enabled).
+L3 fail 13 Ethon spec 71 | Bot 'Ethon' (level 1) cannot take specialization 'arms'.
+L4 ok 1 Ethon goal none | Bot 'Ethon' goal set to 'none'.
+L3 ok 165 Lashan create 1 1 0 | Created bot 'Lashan' (guid Player-1-000000B2) on game account 2#75, mode staged.
+L3 ok 1 Lashan login | Bot 'Lashan' is logging in (roster: enabled).
+L3 fail 14 Lashan spec 71 | Bot 'Lashan' (level 1) cannot take specialization 'arms'.
+L4 ok 0 Lashan goal none | Bot 'Lashan' goal set to 'none'.
+L3 ok 178 Kalvin create 1 1 0 | Created bot 'Kalvin' (guid Player-1-000000B3) on game account 2#76, mode staged.
+L3 ok 0 Kalvin login | Bot 'Kalvin' is logging in (roster: enabled).
+L3 fail 13 Kalvin spec 71 | Bot 'Kalvin' (level 1) cannot take specialization 'arms'.
+L4 ok 0 Kalvin goal none | Bot 'Kalvin' goal set to 'none'.
+L3 ok 192 Wymon create 1 1 0 | Created bot 'Wymon' (guid Player-1-000000B4) on game account 2#77, mode staged.
+L3 ok 1 Wymon login | Bot 'Wymon' is logging in (roster: enabled).
+L3 fail 14 Wymon spec 71 | Bot 'Wymon' (level 1) cannot take specialization 'arms'.
+L4 ok 0 Wymon goal none | Bot 'Wymon' goal set to 'none'.
+L3 ok 205 Reese create 1 1 0 | Created bot 'Reese' (guid Player-1-000000B5) on game account 2#78, mode staged.
+L3 ok 0 Reese login | Bot 'Reese' is logging in (roster: enabled).
+L3 fail 10 Reese spec 71 | Bot 'Reese' (level 1) cannot take specialization 'arms'.
+L4 ok 0 Reese goal none | Bot 'Reese' goal set to 'none'.
+L3 ok 215 Curtis create 1 1 0 | Created bot 'Curtis' (guid Player-1-000000B6) on game account 2#79, mode staged.
+L3 ok 0 Curtis login | Bot 'Curtis' is logging in (roster: enabled).
+L3 fail 10 Curtis spec 71 | Bot 'Curtis' (level 1) cannot take specialization 'arms'.
+L4 ok 0 Curtis goal none | Bot 'Curtis' goal set to 'none'.
+L3 ok 225 Ashton create 1 1 0 | Created bot 'Ashton' (guid Player-1-000000B7) on game account 2#80, mode staged.
+L3 ok 0 Ashton login | Bot 'Ashton' is logging in (roster: enabled).
+L3 fail 12 Ashton spec 71 | Bot 'Ashton' (level 1) cannot take specialization 'arms'.
+L4 ok 0 Ashton goal none | Bot 'Ashton' goal set to 'none'.
+L3 ok 237 Apollo create 1 1 0 | Created bot 'Apollo' (guid Player-1-000000B8) on game account 2#81, mode staged.
+L3 ok 0 Apollo login | Bot 'Apollo' is logging in (roster: enabled).
+L3 ok 239 Peril create 1 1 0 | Created bot 'Peril' (guid Player-1-000000B9) on game account 2#82, mode staged.
+L3 ok 1 Peril login | Bot 'Peril' is logging in (roster: enabled).
+L3 fail 9 Apollo spec 71 | Bot 'Apollo' (level 1) cannot take specialization 'arms'.
+L4 ok 0 Apollo goal none | Bot 'Apollo' goal set to 'none'.
+L3 ok 247 Zann create 1 1 0 | Created bot 'Zann' (guid Player-1-000000BA) on game account 2#83, mode staged.
+L3 ok 1 Zann login | Bot 'Zann' is logging in (roster: enabled).
+L3 fail 13 Peril spec 71 | Bot 'Peril' (level 1) cannot take specialization 'arms'.
+L4 ok 0 Peril goal none | Bot 'Peril' goal set to 'none'.
+L3 fail 12 Zann spec 71 | Bot 'Zann' (level 1) cannot take specialization 'arms'.
+L4 ok 0 Zann goal none | Bot 'Zann' goal set to 'none'.
+L3 ok 259 Carl create 1 1 0 | Created bot 'Carl' (guid Player-1-000000BB) on game account 2#84, mode staged.
+L3 ok 1 Carl login | Bot 'Carl' is logging in (roster: enabled).
+L3 fail 12 Carl spec 71 | Bot 'Carl' (level 1) cannot take specialization 'arms'.
+L4 ok 0 Carl goal none | Bot 'Carl' goal set to 'none'.
+L3 ok 270 Geoff create 1 1 0 | Created bot 'Geoff' (guid Player-1-000000BC) on game account 2#85, mode staged.
+L3 ok 0 Geoff login | Bot 'Geoff' is logging in (roster: enabled).
+L3 ok 270 Jessie create 1 1 0 | Created bot 'Jessie' (guid Player-1-000000BD) on game account 2#86, mode staged.
+L3 ok 1 Jessie login | Bot 'Jessie' is logging in (roster: enabled).
+L3 ok 275 Yani create 1 1 0 | Created bot 'Yani' (guid Player-1-000000BE) on game account 2#87, mode staged.
+L3 ok 0 Yani login | Bot 'Yani' is logging in (roster: enabled).
+L3 fail 15 Geoff spec 71 | Bot 'Geoff' (level 1) cannot take specialization 'arms'.
+L4 ok 0 Geoff goal none | Bot 'Geoff' goal set to 'none'.
+L3 fail 15 Jessie spec 71 | Bot 'Jessie' (level 1) cannot take specialization 'arms'.
+L4 ok 0 Jessie goal none | Bot 'Jessie' goal set to 'none'.
+L3 ok 285 Conjurus create 1 1 0 | Created bot 'Conjurus' (guid Player-1-000000BF) on game account 2#88, mode staged.
+L3 ok 0 Conjurus login | Bot 'Conjurus' is logging in (roster: enabled).
+L3 ok 285 Geros create 1 1 0 | Created bot 'Geros' (guid Player-1-000000C0) on game account 2#89, mode staged.
+L3 ok 0 Geros login | Bot 'Geros' is logging in (roster: enabled).
+L3 fail 17 Yani spec 71 | Bot 'Yani' (level 1) cannot take specialization 'arms'.
+L4 ok 0 Yani goal none | Bot 'Yani' goal set to 'none'.
+L3 fail 16 Conjurus spec 71 | Bot 'Conjurus' (level 1) cannot take specialization 'arms'.
+L4 ok 1 Conjurus goal none | Bot 'Conjurus' goal set to 'none'.
+L3 fail 16 Geros spec 71 | Bot 'Geros' (level 1) cannot take specialization 'arms'.
+L4 ok 1 Geros goal none | Bot 'Geros' goal set to 'none'.
+L3 ok 301 Morlune create 1 1 0 | Created bot 'Morlune' (guid Player-1-000000C1) on game account 2#90, mode staged.
+L3 ok 1 Morlune login | Bot 'Morlune' is logging in (roster: enabled).
+L3 fail 10 Morlune spec 71 | Bot 'Morlune' (level 1) cannot take specialization 'arms'.
+L4 ok 0 Morlune goal none | Bot 'Morlune' goal set to 'none'.
+L3 ok 310 Galan create 1 1 0 | Created bot 'Galan' (guid Player-1-000000C2) on game account 2#91, mode staged.
+L3 ok 0 Galan login | Bot 'Galan' is logging in (roster: enabled).
+L3 ok 313 Jesse create 1 1 0 | Created bot 'Jesse' (guid Player-1-000000C3) on game account 2#92, mode staged.
+L3 ok 0 Jesse login | Bot 'Jesse' is logging in (roster: enabled).
+L3 fail 10 Galan spec 71 | Bot 'Galan' (level 1) cannot take specialization 'arms'.
+L4 ok 0 Galan goal none | Bot 'Galan' goal set to 'none'.
+L3 ok 320 Elroy create 1 1 0 | Created bot 'Elroy' (guid Player-1-000000C4) on game account 2#93, mode staged.
+L3 ok 0 Elroy login | Bot 'Elroy' is logging in (roster: enabled).
+L3 fail 15 Jesse spec 71 | Bot 'Jesse' (level 1) cannot take specialization 'arms'.
+L4 ok 0 Jesse goal none | Bot 'Jesse' goal set to 'none'.
+L3 fail 20 Elroy spec 71 | Bot 'Elroy' (level 1) cannot take specialization 'arms'.
+L4 ok 0 Elroy goal none | Bot 'Elroy' goal set to 'none'.
+L3 ok 340 Corey create 1 1 0 | Created bot 'Corey' (guid Player-1-000000C5) on game account 2#94, mode staged.
+L3 ok 1 Corey login | Bot 'Corey' is logging in (roster: enabled).
+L3 fail 14 Corey spec 71 | Bot 'Corey' (level 1) cannot take specialization 'arms'.
+L4 ok 0 Corey goal none | Bot 'Corey' goal set to 'none'.
+L3 ok 354 Artim create 1 1 0 | Created bot 'Artim' (guid Player-1-000000C6) on game account 2#95, mode staged.
+L3 ok 0 Artim login | Bot 'Artim' is logging in (roster: enabled).
+L3 fail 14 Artim spec 71 | Bot 'Artim' (level 1) cannot take specialization 'arms'.
+L4 ok 1 Artim goal none | Bot 'Artim' goal set to 'none'.
+L3 ok 368 Wayne create 1 1 0 | Created bot 'Wayne' (guid Player-1-000000C7) on game account 2#96, mode staged.
+L3 ok 1 Wayne login | Bot 'Wayne' is logging in (roster: enabled).
+L3 fail 15 Wayne spec 71 | Bot 'Wayne' (level 1) cannot take specialization 'arms'.
+L4 ok 0 Wayne goal none | Bot 'Wayne' goal set to 'none'.
+L3 ok 382 Paul create 1 1 0 | Created bot 'Paul' (guid Player-1-000000C8) on game account 2#97, mode staged.
+L3 ok 0 Paul login | Bot 'Paul' is logging in (roster: enabled).
+L3 fail 13 Paul spec 71 | Bot 'Paul' (level 1) cannot take specialization 'arms'.
+L4 ok 0 Paul goal none | Bot 'Paul' goal set to 'none'.
+L3 ok 395 Harold create 1 1 0 | Created bot 'Harold' (guid Player-1-000000C9) on game account 2#98, mode staged.
+L3 ok 0 Harold login | Bot 'Harold' is logging in (roster: enabled).
+L3 fail 12 Harold spec 71 | Bot 'Harold' (level 1) cannot take specialization 'arms'.
+L4 ok 0 Harold goal none | Bot 'Harold' goal set to 'none'.
+L3 ok 407 Daniel create 1 1 0 | Created bot 'Daniel' (guid Player-1-000000CA) on game account 2#99, mode staged.
+L3 ok 1 Daniel login | Bot 'Daniel' is logging in (roster: enabled).
+L3 fail 14 Daniel spec 71 | Bot 'Daniel' (level 1) cannot take specialization 'arms'.
+L4 ok 0 Daniel goal none | Bot 'Daniel' goal set to 'none'.
+L3 ok 421 Aran create 1 1 0 | Created bot 'Aran' (guid Player-1-000000CB) on game account 2#100, mode staged.
+L3 ok 0 Aran login | Bot 'Aran' is logging in (roster: enabled).
+L3 fail 13 Aran spec 71 | Bot 'Aran' (level 1) cannot take specialization 'arms'.
+L4 ok 0 Aran goal none | Bot 'Aran' goal set to 'none'.
+L3 ok 434 Malak create 1 1 0 | Created bot 'Malak' (guid Player-1-000000CC) on game account 2#101, mode staged.
+L3 ok 0 Malak login | Bot 'Malak' is logging in (roster: enabled).
+L3 fail 14 Malak spec 71 | Bot 'Malak' (level 1) cannot take specialization 'arms'.
+L4 ok 0 Malak goal none | Bot 'Malak' goal set to 'none'.
+Leroy: created, Alliance, level 1, Initial, gear 8/8 ilvl 1.0, goal none
+Warin: created, Alliance, level 1, Initial, gear 8/8 ilvl 1.0, goal none
+Clement: created, Alliance, level 1, Initial, gear 8/8 ilvl 1.0, goal none
+Hadrian: created, Alliance, level 1, Initial, gear 8/8 ilvl 1.0, goal none
+Sage: created, Alliance, level 1, Initial, gear 8/8 ilvl 1.0, goal none
+Alonso: created, Alliance, level 1, Initial, gear 8/8 ilvl 1.0, goal none
+Dalar: created, Alliance, level 1, Initial, gear 8/8 ilvl 1.0, goal none
+Shal: created, Alliance, level 1, Initial, gear 8/8 ilvl 1.0, goal none
+Symon: created, Alliance, level 1, Initial, gear 8/8 ilvl 1.0, goal none
+Fordred: created, Alliance, level 1, Initial, gear 8/8 ilvl 1.0, goal none
+Holden: created, Alliance, level 1, Initial, gear 8/8 ilvl 1.0, goal none
+Ethon: created, Alliance, level 1, Initial, gear 8/8 ilvl 1.0, goal none
+Lashan: created, Alliance, level 1, Initial, gear 8/8 ilvl 1.0, goal none
+Kalvin: created, Alliance, level 1, Initial, gear 8/8 ilvl 1.0, goal none
+Wymon: created, Alliance, level 1, Initial, gear 8/8 ilvl 1.0, goal none
+Reese: created, Alliance, level 1, Initial, gear 8/8 ilvl 1.0, goal none
+Curtis: created, Alliance, level 1, Initial, gear 8/8 ilvl 1.0, goal none
+Ashton: created, Alliance, level 1, Initial, gear 8/8 ilvl 1.0, goal none
+Apollo: created, Alliance, level 1, Initial, gear 8/8 ilvl 1.0, goal none
+Peril: created, Alliance, level 1, Initial, gear 8/8 ilvl 1.0, goal none
+Zann: created, Alliance, level 1, Initial, gear 8/8 ilvl 1.0, goal none
+Carl: created, Alliance, level 1, Initial, gear 8/8 ilvl 1.0, goal none
+Geoff: created, Alliance, level 1, Initial, gear 8/8 ilvl 1.0, goal none
+Jessie: created, Alliance, level 1, Initial, gear 8/8 ilvl 1.0, goal none
+Yani: created, Alliance, level 1, Initial, gear 8/8 ilvl 1.0, goal none
+Conjurus: created, Alliance, level 1, Initial, gear 8/8 ilvl 1.0, goal none
+Geros: created, Alliance, level 1, Initial, gear 8/8 ilvl 1.0, goal none
+Morlune: created, Alliance, level 1, Initial, gear 8/8 ilvl 1.0, goal none
+Galan: created, Alliance, level 1, Initial, gear 8/8 ilvl 1.0, goal none
+Jesse: created, Alliance, level 1, Initial, gear 8/8 ilvl 1.0, goal none
+Halsey: reused, Alliance, level 90, Arms, gear 16/16 ilvl 317.2, goal none
+Elroy: created, Alliance, level 1, Initial, gear 8/8 ilvl 1.0, goal none
+Corey: created, Alliance, level 1, Initial, gear 8/8 ilvl 1.0, goal none
+Artim: created, Alliance, level 1, Initial, gear 8/8 ilvl 1.0, goal none
+Wayne: created, Alliance, level 1, Initial, gear 8/8 ilvl 1.0, goal none
+Paul: created, Alliance, level 1, Initial, gear 8/8 ilvl 1.0, goal none
+Harold: created, Alliance, level 1, Initial, gear 8/8 ilvl 1.0, goal none
+Daniel: created, Alliance, level 1, Initial, gear 8/8 ilvl 1.0, goal none
+Aran: created, Alliance, level 1, Initial, gear 8/8 ilvl 1.0, goal none
+Malak: created, Alliance, level 1, Initial, gear 8/8 ilvl 1.0, goal none
+Stage 'fix02-bots40.stage' done: 160 lines, 121 ok, 39 failed, 0 refused, 0 timed out, 448 ms

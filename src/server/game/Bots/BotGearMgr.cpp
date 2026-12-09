@@ -1549,7 +1549,7 @@ void BotGearMgr::UpdateBot(Player* bot, uint32 /*diff*/)
     if (!sConfigMgr->GetBoolDefault("Bot.AutoGear.Enabled", true))
         return;
 
-    // A stage file's exact gear set is the bot's equipment until the server stops.
+    // A stage file's exact gear set is the bot's equipment until `.bots delete` or an operator's `.bots gear <bot> provision` releases it.
     if (sBotStageMgr->IsGearPinned(bot->GetGUID()))
         return;
 

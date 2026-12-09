@@ -1,0 +1,7 @@
+L4 fail 0 Rayna create 1 1 1 | 'Rayna' (guid Player-1-00000008, account 1) is a player character, not a bot; it is not touched.
+L4 fail 0 Rayna login | skipped: the create of 'Rayna' failed
+L5 fail 0 Rayna level 90 | skipped: the create of 'Rayna' failed
+L4 fail 0 Rayna spec 71 | skipped: the create of 'Rayna' failed
+L6 fail 0 Rayna goal none | skipped: the create of 'Rayna' failed
+Rayna: reused, offline
+Stage 'fix01-player-takeover.stage' done: 5 lines, 0 ok, 5 failed, 0 refused, 0 timed out, 0 ms

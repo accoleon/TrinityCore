@@ -1,0 +1,51 @@
+L4 ok 23 Tock create 7 8 0 | Created bot 'Tock' (guid Player-1-0000009B) on game account 2#52, mode staged.
+L4 ok 1 Tock login | Bot 'Tock' is logging in (roster: enabled).
+L4 ok 28 Grommet create 7 8 0 | Created bot 'Grommet' (guid Player-1-0000009C) on game account 2#53, mode staged.
+L4 ok 0 Grommet login | Bot 'Grommet' is logging in (roster: enabled).
+L4 fail 61 Tock spec 64 | Bot 'Tock' (level 1) cannot take specialization 'frost'.
+L5 ok 0 Tock goal none | Bot 'Tock' goal set to 'none'.
+L4 ok 84 Spheed create 7 8 0 | Created bot 'Spheed' (guid Player-1-0000009D) on game account 2#54, mode staged.
+L4 ok 0 Spheed login | Bot 'Spheed' is logging in (roster: enabled).
+L4 ok 84 Hammer create 7 8 0 | Created bot 'Hammer' (guid Player-1-0000009E) on game account 2#55, mode staged.
+L4 ok 0 Hammer login | Bot 'Hammer' is logging in (roster: enabled).
+L4 ok 85 Lem create 7 8 0 | Created bot 'Lem' (guid Player-1-0000009F) on game account 2#56, mode staged.
+L4 fail 73 Grommet spec 64 | Bot 'Grommet' (level 1) cannot take specialization 'frost'.
+L5 ok 1 Grommet goal none | Bot 'Grommet' goal set to 'none'.
+L4 ok 18 Lem login | Bot 'Lem' is logging in (roster: enabled).
+L4 ok 102 Airor create 7 8 0 | Created bot 'Airor' (guid Player-1-000000A0) on game account 2#57, mode staged.
+L4 ok 1 Airor login | Bot 'Airor' is logging in (roster: enabled).
+L4 fail 33 Spheed spec 64 | Bot 'Spheed' (level 1) cannot take specialization 'frost'.
+L5 ok 0 Spheed goal none | Bot 'Spheed' goal set to 'none'.
+L4 fail 33 Hammer spec 64 | Bot 'Hammer' (level 1) cannot take specialization 'frost'.
+L5 ok 0 Hammer goal none | Bot 'Hammer' goal set to 'none'.
+L4 fail 28 Lem spec 64 | Bot 'Lem' (level 1) cannot take specialization 'frost'.
+L5 ok 0 Lem goal none | Bot 'Lem' goal set to 'none'.
+L4 fail 28 Airor spec 64 | Bot 'Airor' (level 1) cannot take specialization 'frost'.
+L5 ok 0 Airor goal none | Bot 'Airor' goal set to 'none'.
+L4 ok 129 Lopper create 7 8 0 | Created bot 'Lopper' (guid Player-1-000000A1) on game account 2#58, mode staged.
+L4 ok 1 Lopper login | Bot 'Lopper' is logging in (roster: enabled).
+L4 fail 10 Lopper spec 64 | Bot 'Lopper' (level 1) cannot take specialization 'frost'.
+L5 ok 0 Lopper goal none | Bot 'Lopper' goal set to 'none'.
+L4 ok 139 Trowel create 7 8 0 | Created bot 'Trowel' (guid Player-1-000000A2) on game account 2#59, mode staged.
+L4 ok 1 Trowel login | Bot 'Trowel' is logging in (roster: enabled).
+L4 ok 143 Basillus create 7 8 0 | Created bot 'Basillus' (guid Player-1-000000A3) on game account 2#60, mode staged.
+L4 ok 0 Basillus login | Bot 'Basillus' is logging in (roster: enabled).
+L4 fail 10 Trowel spec 64 | Bot 'Trowel' (level 1) cannot take specialization 'frost'.
+L5 ok 0 Trowel goal none | Bot 'Trowel' goal set to 'none'.
+L4 ok 149 Mickle create 7 8 0 | Created bot 'Mickle' (guid Player-1-000000A4) on game account 2#61, mode staged.
+L4 ok 0 Mickle login | Bot 'Mickle' is logging in (roster: enabled).
+L4 fail 13 Basillus spec 64 | Bot 'Basillus' (level 1) cannot take specialization 'frost'.
+L5 ok 1 Basillus goal none | Bot 'Basillus' goal set to 'none'.
+L4 fail 10 Mickle spec 64 | Bot 'Mickle' (level 1) cannot take specialization 'frost'.
+L5 ok 0 Mickle goal none | Bot 'Mickle' goal set to 'none'.
+Tock: created, Alliance, level 1, Initial, gear 7/7 ilvl 1.0, goal none
+Grommet: created, Alliance, level 1, Initial, gear 7/7 ilvl 1.0, goal none
+Spheed: created, Alliance, level 1, Initial, gear 7/7 ilvl 1.0, goal none
+Hammer: created, Alliance, level 1, Initial, gear 7/7 ilvl 1.0, goal none
+Lem: created, Alliance, level 1, Initial, gear 7/7 ilvl 1.0, goal none
+Airor: created, Alliance, level 1, Initial, gear 7/7 ilvl 1.0, goal none
+Lopper: created, Alliance, level 1, Initial, gear 7/7 ilvl 1.0, goal none
+Trowel: created, Alliance, level 1, Initial, gear 7/7 ilvl 1.0, goal none
+Basillus: created, Alliance, level 1, Initial, gear 7/7 ilvl 1.0, goal none
+Mickle: created, Alliance, level 1, Initial, gear 7/7 ilvl 1.0, goal none
+Stage 'fix11-create10.stage' done: 40 lines, 30 ok, 10 failed, 0 refused, 0 timed out, 968 ms
