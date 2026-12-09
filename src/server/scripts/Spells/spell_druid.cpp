@@ -733,7 +733,9 @@ class spell_dru_efflorescence : public SpellScript
         GetCaster()->RemoveAreaTrigger(GetSpellInfo()->Id);
     }
 
-    void InitSummon()
+    // The summon (effect 1) is in the execute log until the target processing sends it (Spell::FinishTargetProcessing
+    // clears the log before AfterCast), so its periodic heal aura is given at the area trigger's hit, effect 2.
+    void InitSummon(SpellEffIndex /*effIndex*/)
     {
         for (SpellLogEffectGenericVictimParams const& summonedObject : GetSpell()->GetExecuteLogEffectTargets(SPELL_EFFECT_SUMMON, &SpellLogEffect::GenericVictimTargets))
             if (Unit* summon = ObjectAccessor::GetCreature(*GetCaster(), summonedObject.Victim))
@@ -744,7 +746,7 @@ class spell_dru_efflorescence : public SpellScript
     void Register() override
     {
         OnEffectLaunch += SpellEffectFn(spell_dru_efflorescence::RemoveOldAreaTrigger, EFFECT_2, SPELL_EFFECT_CREATE_AREATRIGGER);
-        AfterCast += SpellCastFn(spell_dru_efflorescence::InitSummon);
+        OnEffectHit += SpellEffectFn(spell_dru_efflorescence::InitSummon, EFFECT_2, SPELL_EFFECT_CREATE_AREATRIGGER);
     }
 };
 
