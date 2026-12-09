@@ -1,0 +1,16 @@
+PASS  3  log  1 >= 1  Soulcoil Rite 5 from Soulcoil Ignition \(5 from it\), energy
+PASS  4  log  0 == 0  t=[0-9]\.[0-9]s\] .*Soulcoil Rite 6 from Soulcoil Ignition
+PASS  5  log  9 >= 0  Soulcoil Rite [0-9]+ from Restless Amani at the well
+FAIL  6  log  0 >= 1  Soulcoil Rite [0-9]+ from Invoke
+FAIL  7  log  0 >= 1  Uncoiling: energy [0-9]+ -> 0
+PASS  9  log  1 >= 1  areatrigger 41698 created
+PASS  10  log  25 >= 1  casts 1290390 Soulcoil Well on
+FAIL  12  log  0 >= 1  casts 1295397 Restless Amani on Nek'zali the Soulcoiler - In
+FAIL  13  log  0 >= 2  Echo of Jawae .* joins at .*, 49\.[0-9] yd from the well
+FAIL  14  log  0 >= 1  casts 1295196 Tether of Awakening on Nek'zali the Soulcoiler
+FAIL  15  log  0 >= 1  casts 1306178 Tether of Awakening on Nek'zali the Soulcoiler
+FAIL  16  log  0 >= 1  Ritual of Awakening holds: 2 Echo\(es\) of Jawae tether her
+PASS  18  log  14 >= 1  casts 1294729 Corpse Blight
+FAIL  19  log  0 >= 1  stage Intermission -> Stage Two
+FAIL  21  log  0 >= 1  encounter [0-9]+ 'Nek'zali the Soulcoiler' \(DungeonEncounte
+check: 6 passed, 9 failed
