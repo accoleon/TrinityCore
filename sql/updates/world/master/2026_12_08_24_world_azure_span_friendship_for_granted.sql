@@ -6,3 +6,7 @@ INSERT INTO `conditions` (`SourceTypeOrReferenceId`,`SourceGroup`,`SourceEntry`,
 DELETE FROM `spell_script_names` WHERE `spell_id`=373061 AND `ScriptName`='spell_azure_span_radderer';
 INSERT INTO `spell_script_names` (`spell_id`,`ScriptName`) VALUES
 (373061,'spell_azure_span_radderer');
+
+-- Lathos Sunband: the barrier credit comes from the R.A.D.D.E.R.E.R dialogue, not from opening his gossip
+DELETE FROM `smart_scripts` WHERE `entryorguid`=189792 AND `source_type`=0 AND `id`=100;
+UPDATE `creature_template` SET `AIName`='' WHERE `entry`=189792 AND `AIName`='SmartAI' AND `ScriptName`='';
