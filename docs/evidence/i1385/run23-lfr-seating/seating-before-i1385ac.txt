@@ -1,0 +1,30 @@
+# slice i1385ac run 20 attempt 1, before the fix: each 'tc' bot's first raid finder join role
+# (SMSG_LFG_UPDATE_STATUS updatetype 13, attempt1-Server.log) against its wing1-tc.stage spec.
+bot        staged         spec_role joined_role
+Agdemtc    restoration    Healer    Healer
+Yvestc     affliction     Dps       Dps
+Sarsamtc   balance        Dps       Tank  <-- outside staged spec
+Halseytc   protection     Tank      Tank
+Fanleytc   holy           Healer    Healer
+Kevyntc    beastmastery   Dps       Dps
+Jaysontc   mistweaver     Healer    Healer
+Hrwarrtc   fury           Dps       Dps
+Hrdruidtc  balance        Dps       Dps
+Zenettc    preservation   Healer    Healer
+Kozaltc    devastation    Dps       Dps
+Wgwarrtc   arms           Dps       Dps
+Wghunttc   survival       Dps       Dps
+Wgdruidtc  balance        Dps       Dps
+Wgmagetc   arcane         Dps       Dps
+Anderstc   windwalker     Dps       Dps
+Argylltc   elemental      Dps       Dps
+Joeltc     affliction     Dps       Dps
+Gunnartc   retribution    Dps       Dps
+Korbantc   discipline     Healer    Healer
+Elrondtc   vengeance      Tank      Dps  <-- outside staged spec
+Keelortc   frost          Dps       Dps
+Maddoxtc   outlaw         Dps       Dps
+Benestc    retribution    Dps       Dps
+Gregorytc  marksmanship   Dps       Dps
+
+seated outside the staged spec's role: 2 of 25
