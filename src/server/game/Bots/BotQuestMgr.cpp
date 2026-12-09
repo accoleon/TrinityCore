@@ -3034,6 +3034,16 @@ BotQuestMgr::State* BotQuestMgr::FindState(ObjectGuid guid) const
     return itr == states.end() ? nullptr : &itr->second;
 }
 
+bool BotQuestMgr::GetRouteStep(ObjectGuid guid, std::string& key, uint32& stepOrder) const
+{
+    State const* const state = FindState(guid);
+    if (!state || !state->Route || state->Step >= state->Route->Steps.size())
+        return false;
+    key = state->Route->Key;
+    stepOrder = state->Route->Steps[state->Step].Order;
+    return true;
+}
+
 BotQuestMgr::State& BotQuestMgr::StateFor(ObjectGuid guid)
 {
     std::lock_guard<std::mutex> lock(_statesMutex);

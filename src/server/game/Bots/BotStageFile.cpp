@@ -4,6 +4,7 @@
 #include "BotStageMgr.h"
 #include "BotPoolMgr.h"
 #include "BotTalentMgr.h"
+#include "BotGuideMgr.h"
 #include "CharacterCache.h"
 #include "DB2Stores.h"
 #include "Group.h"
@@ -59,6 +60,14 @@ namespace
         Optional<Val<std::vector<std::string>>> At;
         std::vector<QuestReq> Quests;
         std::vector<Val<std::string>> Escapes;
+        // The saved character state (a `.bots stage save` file).
+        Optional<Val<std::vector<BotStageBagItem>>> Bags;
+        Optional<Val<uint64>> Money;
+        std::map<uint32, Val<int64>> Reputations;           // faction -> standing
+        std::map<uint32, Val<int64>> Currencies;            // currency -> amount
+        std::map<uint32, Val<std::pair<uint32, uint32>>> Skills;   // skill line -> (value, max)
+        std::map<uint32, uint32> Spells;                    // spell -> line
+        Optional<Val<std::pair<std::string, uint32>>> Route;    // guide key, step_order
 
         void Merge(Props const& over)
         {
@@ -75,6 +84,15 @@ namespace
                 Quests.push_back(req);
             }
             Escapes.insert(Escapes.end(), over.Escapes.begin(), over.Escapes.end());
+            take(Bags, over.Bags); take(Money, over.Money); take(Route, over.Route);
+            for (auto const& [id, v] : over.Reputations)
+                Reputations[id] = v;
+            for (auto const& [id, v] : over.Currencies)
+                Currencies[id] = v;
+            for (auto const& [id, v] : over.Skills)
+                Skills[id] = v;
+            for (auto const& [id, line] : over.Spells)
+                Spells[id] = line;
         }
     };
 
@@ -511,7 +529,7 @@ namespace
                 prop.Rest = sp == std::string::npos ? std::string() : TrimCopy(line.Text.substr(sp));
                 while (i + 1 < lines.size() && lines[i + 1].Indent > line.Indent)
                     prop.Nested.push_back(lines[++i]);
-                if (!prop.Nested.empty() && prop.Key != "simc" && prop.Key != "gear")
+                if (!prop.Nested.empty() && prop.Key != "simc" && prop.Key != "gear" && prop.Key != "bags")
                     Error(prop.No, Trinity::StringFormat("'{}' takes no nested lines", prop.Key));
                 blocks.back().Props.push_back(std::move(prop));
             }
@@ -598,6 +616,126 @@ namespace
             if (gear.CraftedStats.size() > 2)
                 Error(line.No, "crafted_stats takes at most two stats");
             return gear;
+        }
+
+        /// A `bags` block: `bag<n>=,id=<item>` containers and `<bag>.<slot>=,id=<item>[,count=n][,bonus_id=a/b][,enchant_id=n][,gem_id=a/b]` items.
+        void BagsBlock(Prop const& prop, Props& props)
+        {
+            std::vector<BotStageBagItem> items;
+            std::set<std::pair<uint8, uint8>> places;
+            std::map<uint8, uint32> containerSlots;     // bag -> its slots
+            for (Line const& line : prop.Nested)
+            {
+                std::vector<std::string> fields = Words(line.Text, ',');
+                size_t const eq = fields.empty() ? std::string::npos : fields[0].find('=');
+                if (eq == std::string::npos)
+                {
+                    Error(line.No, Trinity::StringFormat("'{}' is not a <bag>.<slot>=,id=<item> or bag<n>=,id=<item> line", line.Text));
+                    continue;
+                }
+                std::string const place = Lower(TrimCopy(fields[0].substr(0, eq)));
+                BotStageBagItem item;
+                if (place.starts_with("bag"))
+                {
+                    Optional<uint8> n = Trinity::StringTo<uint8>(place.substr(3));
+                    if (!n || *n < 1 || *n > 5)
+                    {
+                        Error(line.No, Trinity::StringFormat("'{}' is not bag1..bag4 or bag5 (the reagent bag)", place));
+                        continue;
+                    }
+                    item.IsContainer = true;
+                    item.Bag = *n;
+                }
+                else
+                {
+                    std::vector<std::string> parts = Words(place, '.');
+                    Optional<uint8> bag = parts.size() == 2 ? Trinity::StringTo<uint8>(parts[0]) : Optional<uint8>();
+                    Optional<uint8> slot = parts.size() == 2 ? Trinity::StringTo<uint8>(parts[1]) : Optional<uint8>();
+                    if (!bag || !slot || *bag > 5)
+                    {
+                        Error(line.No, Trinity::StringFormat("'{}' is not <bag>.<slot> (bag 0-5)", place));
+                        continue;
+                    }
+                    item.Bag = *bag;
+                    item.Slot = *slot;
+                }
+                auto numbers = [&](std::string const& value, std::string const& key, auto& out)
+                {
+                    for (std::string const& part : Words(value, '/'))
+                    {
+                        Optional<int64> n = Trinity::StringTo<int64>(part);
+                        if (!n || *n <= 0)
+                        {
+                            Error(line.No, Trinity::StringFormat("{}: '{}' is not an id", key, part));
+                            return;
+                        }
+                        out.push_back(typename std::remove_reference_t<decltype(out)>::value_type(*n));
+                    }
+                };
+                for (size_t f = 1; f < fields.size(); ++f)
+                {
+                    size_t const e = fields[f].find('=');
+                    std::string const key = Lower(TrimCopy(fields[f].substr(0, e)));
+                    std::string const value = e == std::string::npos ? std::string() : TrimCopy(fields[f].substr(e + 1));
+                    if (key == "id")
+                        item.ItemId = Trinity::StringTo<uint32>(value).value_or(0);
+                    else if (key == "count")
+                        item.Count = Trinity::StringTo<uint32>(value).value_or(0);
+                    else if (key == "bonus_id")
+                        numbers(value, key, item.BonusListIDs);
+                    else if (key == "enchant_id")
+                        item.Enchant = Trinity::StringTo<uint32>(value).value_or(0);
+                    else if (key == "gem_id")
+                        numbers(value, key, item.Gems);
+                    else
+                        Warn(line.No, Trinity::StringFormat("bag item key '{}' ignored", key));
+                }
+                std::ranges::sort(item.BonusListIDs);
+                item.BonusListIDs.erase(std::unique(item.BonusListIDs.begin(), item.BonusListIDs.end()), item.BonusListIDs.end());
+                ItemTemplate const* proto = item.ItemId ? sObjectMgr->GetItemTemplate(item.ItemId) : nullptr;
+                if (!proto)
+                {
+                    Error(line.No, Trinity::StringFormat("item {} does not exist", item.ItemId));
+                    continue;
+                }
+                if (item.Count < 1 || item.Count > std::max<uint32>(1, proto->GetMaxStackSize()))
+                    Error(line.No, Trinity::StringFormat("count {} of item {} is not 1-{}", item.Count, item.ItemId, std::max<uint32>(1, proto->GetMaxStackSize())));
+                for (int32 bonus : item.BonusListIDs)
+                    if (ItemBonusMgr::GetItemBonuses(uint32(bonus)).empty())
+                        Error(line.No, Trinity::StringFormat("bonus list {} does not exist", bonus));
+                if (item.Enchant && !sSpellItemEnchantmentStore.LookupEntry(item.Enchant))
+                    Error(line.No, Trinity::StringFormat("enchant {} does not exist", item.Enchant));
+                if (item.Gems.size() > MAX_GEM_SOCKETS)
+                    Error(line.No, Trinity::StringFormat("{} gems (at most {})", item.Gems.size(), uint32(MAX_GEM_SOCKETS)));
+                for (uint32 gem : item.Gems)
+                    if (ItemTemplate const* gemProto = sObjectMgr->GetItemTemplate(gem); !gemProto || !gemProto->GetGemProperties())
+                        Error(line.No, Trinity::StringFormat("gem {} is not a gem item", gem));
+                if (item.IsContainer)
+                {
+                    if (proto->GetClass() != ITEM_CLASS_CONTAINER || proto->GetContainerSlots() == 0)
+                        Error(line.No, Trinity::StringFormat("item {} is not a bag", item.ItemId));
+                    else if ((item.Bag == 5) != (proto->GetInventoryType() == INVTYPE_BAG && proto->GetSubClass() == ITEM_SUBCLASS_REAGENT_CONTAINER))
+                        Error(line.No, Trinity::StringFormat("item {} {} the reagent bag slot (bag5 takes a reagent bag, bag1-bag4 the others)", item.ItemId,
+                            item.Bag == 5 ? "does not fit" : "goes only in"));
+                    if (!containerSlots.emplace(item.Bag, proto->GetContainerSlots()).second)
+                        Error(line.No, Trinity::StringFormat("bag{} listed twice", uint32(item.Bag)));
+                }
+                else if (!places.emplace(item.Bag, item.Slot).second)
+                    Error(line.No, Trinity::StringFormat("{}.{} listed twice", uint32(item.Bag), uint32(item.Slot)));
+                items.push_back(std::move(item));
+            }
+            for (BotStageBagItem const& item : items)
+            {
+                if (item.IsContainer)
+                    continue;
+                uint32 const size = item.Bag == 0 ? uint32(INVENTORY_SLOT_ITEM_END - INVENTORY_SLOT_ITEM_START)
+                    : containerSlots.contains(item.Bag) ? containerSlots[item.Bag] : 0;
+                if (item.Bag && !containerSlots.contains(item.Bag))
+                    Error(prop.No, Trinity::StringFormat("item {} at {}.{}: the block lists no bag{}", item.ItemId, uint32(item.Bag), uint32(item.Slot), uint32(item.Bag)));
+                else if (item.Slot >= size)
+                    Error(prop.No, Trinity::StringFormat("item {} at {}.{}: the bag has {} slots", item.ItemId, uint32(item.Bag), uint32(item.Slot), size));
+            }
+            props.Bags = Val<std::vector<BotStageBagItem>>{ std::move(items), prop.No };
         }
 
         /// A `gear` block's slot lines, or a `simc` block's: its keys go to `props`.
@@ -770,6 +908,89 @@ namespace
             }
             else if (prop.Key == "quest")
                 Quest(prop, args, props);
+            else if (prop.Key == "bags")
+            {
+                if (!args.empty())
+                    Error(prop.No, "usage: bags + nested <bag>.<slot>=,id=<item> lines");
+                else
+                    BagsBlock(prop, props);
+            }
+            else if (prop.Key == "money")
+            {
+                Optional<uint64> money = args.size() == 1 ? Trinity::StringTo<uint64>(args[0]) : Optional<uint64>();
+                if (!money || *money > MAX_MONEY_AMOUNT)
+                    Error(prop.No, Trinity::StringFormat("money '{}' is not a copper amount 0-{}", prop.Rest, uint64(MAX_MONEY_AMOUNT)));
+                else
+                    props.Money = Val<uint64>{ *money, prop.No };
+            }
+            else if (prop.Key == "reputation")
+            {
+                Optional<uint32> id = args.size() == 2 ? Trinity::StringTo<uint32>(args[0]) : Optional<uint32>();
+                Optional<int64> standing = args.size() == 2 ? Trinity::StringTo<int64>(args[1]) : Optional<int64>();
+                FactionEntry const* faction = id ? sFactionStore.LookupEntry(*id) : nullptr;
+                if (!id || !standing)
+                    Error(prop.No, "usage: reputation <factionId> <standing>");
+                else if (!faction || faction->ReputationIndex < 0)
+                    Error(prop.No, Trinity::StringFormat("faction {} is not a Faction with a reputation", args[0]));
+                else if (*standing < -42000 - 1000000 || *standing > 1000000)
+                    Error(prop.No, Trinity::StringFormat("standing {} is out of range", *standing));
+                else if (!props.Reputations.emplace(*id, Val<int64>{ *standing, prop.No }).second)
+                    Error(prop.No, Trinity::StringFormat("faction {} is named twice in one block", *id));
+            }
+            else if (prop.Key == "currency")
+            {
+                Optional<uint32> id = args.size() == 2 ? Trinity::StringTo<uint32>(args[0]) : Optional<uint32>();
+                Optional<int64> amount = args.size() == 2 ? Trinity::StringTo<int64>(args[1]) : Optional<int64>();
+                CurrencyTypesEntry const* currency = id ? sCurrencyTypesStore.LookupEntry(*id) : nullptr;
+                if (!id || !amount || *amount < 0)
+                    Error(prop.No, "usage: currency <currencyId> <amount>");
+                else if (!currency)
+                    Error(prop.No, Trinity::StringFormat("currency {} is not a CurrencyTypes record", args[0]));
+                else if (currency->MaxQty && *amount > int64(currency->MaxQty))
+                    Error(prop.No, Trinity::StringFormat("currency {}: {} is over its maximum {}", *id, *amount, currency->MaxQty));
+                else if (!props.Currencies.emplace(*id, Val<int64>{ *amount, prop.No }).second)
+                    Error(prop.No, Trinity::StringFormat("currency {} is named twice in one block", *id));
+            }
+            else if (prop.Key == "skill")
+            {
+                std::vector<std::string> parts = args.size() == 2 ? Words(args[1], '/') : std::vector<std::string>();
+                Optional<uint32> id = args.size() == 2 ? Trinity::StringTo<uint32>(args[0]) : Optional<uint32>();
+                Optional<uint32> value = parts.size() == 2 ? Trinity::StringTo<uint32>(parts[0]) : Optional<uint32>();
+                Optional<uint32> max = parts.size() == 2 ? Trinity::StringTo<uint32>(parts[1]) : Optional<uint32>();
+                if (!id || !value || !max)
+                    Error(prop.No, "usage: skill <skillLineId> <value>/<max>");
+                else if (!sSkillLineStore.LookupEntry(*id))
+                    Error(prop.No, Trinity::StringFormat("skill line {} does not exist", *id));
+                else if (*value < 1 || *value > *max || *max > 0xFFFF)
+                    Error(prop.No, Trinity::StringFormat("skill {}: {}/{} is not 1 <= value <= max", *id, *value, *max));
+                else if (!props.Skills.emplace(*id, Val<std::pair<uint32, uint32>>{ { *value, *max }, prop.No }).second)
+                    Error(prop.No, Trinity::StringFormat("skill {} is named twice in one block", *id));
+            }
+            else if (prop.Key == "spells")
+            {
+                if (args.empty())
+                    Error(prop.No, "usage: spells <spellId>...");
+                for (std::string const& arg : args)
+                {
+                    Optional<uint32> id = Trinity::StringTo<uint32>(arg);
+                    if (!id || !sSpellMgr->GetSpellInfo(*id, DIFFICULTY_NONE))
+                        Error(prop.No, Trinity::StringFormat("spell '{}' does not exist", arg));
+                    else
+                        props.Spells[*id] = prop.No;
+                }
+            }
+            else if (prop.Key == "route")
+            {
+                // route "<guide key>" step <n>: the key is quoted (it holds spaces and backslashes).
+                size_t const open = prop.Rest.find('"');
+                size_t const close = open == std::string::npos ? std::string::npos : prop.Rest.find('"', open + 1);
+                std::vector<std::string> tail = close == std::string::npos ? std::vector<std::string>() : Words(prop.Rest.substr(close + 1));
+                Optional<uint32> step = tail.size() == 2 && Lower(tail[0]) == "step" ? Trinity::StringTo<uint32>(tail[1]) : Optional<uint32>();
+                if (open != 0 || close == std::string::npos || close == open + 1 || !step)
+                    Error(prop.No, "usage: route \"<guide key>\" step <n>");
+                else
+                    props.Route = Val<std::pair<std::string, uint32>>{ { prop.Rest.substr(open + 1, close - open - 1), *step }, prop.No };
+            }
             else
                 Error(prop.No, Trinity::StringFormat("unknown property '{}'", prop.Key));
         }
@@ -806,9 +1027,10 @@ namespace
                     Error(prop.No, Trinity::StringFormat("'{}': the coordinates are not valid on map {} (MapManager::IsValidMapCoord)", prop.Rest, *map));
                     return;
                 }
+                std::vector<std::string> at = { args[1], args[2], args[3], args[0] };
                 if (args.size() == 5)
-                    Warn(prop.No, "the orientation is not staged");
-                props.At = Val<std::vector<std::string>>{ { args[1], args[2], args[3], args[0] }, prop.No };
+                    at.push_back(args[4]);
+                props.At = Val<std::vector<std::string>>{ at, prop.No };
                 return;
             }
             if (args.size() != 1 || !sObjectMgr->GetGameTele(args[0]))
@@ -993,18 +1215,36 @@ namespace
             else if (final.Provision)
                 command(final.Provision->Line, "gear", final.Provision->Value);
 
+            auto state = [&](uint32 line, std::string const& verb, std::string const& what) -> BotStageAction&
+            {
+                BotStageAction& a = action(BotStageAction::Kind::State, line, what);
+                a.Verb = verb;
+                return a;
+            };
+
+            // The rewarded quests first (the held ones' prerequisites): the rewarded flag, as a saved character holds it.
+            {
+                std::vector<uint32> rewarded;
+                uint32 line = 0;
+                for (QuestReq const& req : final.Quests)
+                    if (req.State == QuestReq::Rewarded)
+                    {
+                        rewarded.push_back(req.QuestId);
+                        line = line ? line : req.Line;
+                    }
+                if (!rewarded.empty())
+                {
+                    BotStageAction& a = state(line, "rewarded", Trinity::StringFormat("quests rewarded ({})", rewarded.size()));
+                    a.Ids = std::move(rewarded);
+                    bot.QuestsRewarded = uint32(a.Ids.size());
+                }
+            }
             for (QuestReq const& req : final.Quests)
             {
                 ::Quest const* quest = sObjectMgr->GetQuestTemplate(req.QuestId);
                 std::string const id = std::to_string(req.QuestId);
                 if (req.State == QuestReq::Rewarded)
-                {
-                    BotStageAction& a = action(BotStageAction::Kind::Commands, req.Line, "quest " + id + " rewarded");
-                    a.Verb = "quest";
-                    a.Commands.push_back(BotsCommand("quest", name, "reward " + id));
-                    ++bot.QuestsRewarded;
                     continue;
-                }
                 BotStageAction& a = action(BotStageAction::Kind::Commands, req.Line,
                     "quest " + id + (req.State == QuestReq::Complete ? " complete" : " held"));
                 a.Verb = "quest";
@@ -1023,18 +1263,67 @@ namespace
                 ++bot.QuestsHeld;
             }
 
+            // The saved character state: learned spells before the skills (a profession spell teaches its skill at 1), the
+            // bags after the quests (a quest gives its items) and the money last.
+            if (!final.Spells.empty())
+            {
+                BotStageAction& a = state(final.Spells.begin()->second, "spells", Trinity::StringFormat("spells ({})", final.Spells.size()));
+                for (auto const& [id, line] : final.Spells)
+                    a.Ids.push_back(id);
+            }
+            if (!final.Skills.empty())
+            {
+                BotStageAction& a = state(final.Skills.begin()->second.Line, "skills", Trinity::StringFormat("skills ({})", final.Skills.size()));
+                for (auto const& [id, v] : final.Skills)
+                    a.Skills.push_back({ id, v.Value.first, v.Value.second });
+            }
+            if (!final.Reputations.empty())
+            {
+                BotStageAction& a = state(final.Reputations.begin()->second.Line, "reputation", Trinity::StringFormat("reputation ({})", final.Reputations.size()));
+                for (auto const& [id, v] : final.Reputations)
+                    a.Pairs.emplace_back(id, v.Value);
+            }
+            if (!final.Currencies.empty())
+            {
+                BotStageAction& a = state(final.Currencies.begin()->second.Line, "currency", Trinity::StringFormat("currency ({})", final.Currencies.size()));
+                for (auto const& [id, v] : final.Currencies)
+                    a.Pairs.emplace_back(id, v.Value);
+            }
+            if (final.Bags)
+            {
+                BotStageAction& a = state(final.Bags->Line, "bags", Trinity::StringFormat("bags ({} lines)", final.Bags->Value.size()));
+                a.Bags = final.Bags->Value;
+            }
+            if (final.Money)
+            {
+                BotStageAction& a = state(final.Money->Line, "money", Trinity::StringFormat("money {}", final.Money->Value));
+                a.Money = final.Money->Value;
+            }
+
             if (final.ChromieTime)
                 command(final.ChromieTime->Line, "chromietime", final.ChromieTime->Value);
             if (final.At)
             {
                 std::string rest;
-                for (std::string const& part : final.At->Value)
-                    rest += (rest.empty() ? "" : " ") + part;
+                for (size_t i = 0; i < final.At->Value.size() && i < 4; ++i)
+                    rest += (rest.empty() ? "" : " ") + final.At->Value[i];
                 command(final.At->Line, "teleport", rest);
                 bot.At = rest;
+                if (final.At->Value.size() == 5)
+                {
+                    BotStageAction& a = state(final.At->Line, "facing", "facing " + final.At->Value[4]);
+                    a.Orientation = Trinity::StringTo<float>(final.At->Value[4]).value_or(0.0f);
+                }
             }
             if (final.Goal)
                 command(final.Goal->Line, "goal", final.Goal->Value);
+            if (final.Route)
+            {
+                BotStageAction& a = action(BotStageAction::Kind::Command, final.Route->Line,
+                    Trinity::StringFormat("route \"{}\" step {}", final.Route->Value.first, final.Route->Value.second));
+                a.Command = BotsCommand("guide", "stage " + name, Trinity::StringFormat("{} {}", final.Route->Value.second, final.Route->Value.first));
+                a.Verb = "route";
+            }
             for (Val<std::string> const& escape : final.Escapes)
             {
                 BotStageAction& a = action(BotStageAction::Kind::Command, escape.Line, "." + escape.Value);
@@ -1088,6 +1377,21 @@ namespace
             }
             if (final.Gear)
                 ValidateGear(name, final, spec);
+            for (auto const& [skill, v] : final.Skills)
+                if (!sDB2Manager.GetSkillRaceClassInfo(skill, final.Race->Value, final.Class->Value))
+                    Error(v.Line, Trinity::StringFormat("bot '{}': skill {} has no SkillRaceClassInfo for race {} class {}", name, skill,
+                        uint32(final.Race->Value), uint32(final.Class->Value)));
+            if (final.Route)
+            {
+                uint8 const faction = Player::TeamIdForRace(final.Race->Value) == TEAM_ALLIANCE ? 1 : 2;
+                BotGuideRoute const* route = sBotGuideMgr->GetRouteByKey(final.Route->Value.first, faction);
+                if (!route || route->Steps.empty())
+                    Error(final.Route->Line, Trinity::StringFormat("bot '{}': no guide route '{}' (bot_guide_step) for the {} faction", name,
+                        final.Route->Value.first, TeamName(Player::TeamIdForRace(final.Race->Value))));
+                else if (std::ranges::none_of(route->Steps, [&](BotGuideStep const& step) { return step.Order == final.Route->Value.second; }))
+                    Error(final.Route->Line, Trinity::StringFormat("bot '{}': route '{}' has no step_order {}", name, final.Route->Value.first,
+                        final.Route->Value.second));
+            }
         }
 
         /// The equipped set as `Player::CanEquipItem` and `Player::CanUseItem` would take it, slot by slot and as a set.
@@ -1109,7 +1413,6 @@ namespace
                     protos[slot.Slot] = proto;
                 }
 
-            ChrClassesEntry const* classEntry = sChrClassesStore.LookupEntry(cls);
             bool const dualWield = CanDualWield(race, cls, spec);
             std::map<uint32, std::pair<uint32, std::string>> limitCounts;   // equip limit category -> (count, items)
             auto countLimit = [&](uint32 category, uint32 itemId)
@@ -1132,15 +1435,14 @@ namespace
                 int32 const allowed = proto->GetAllowableClass();
                 if (allowed != 0 && allowed != -1 && !(allowed & (1 << (cls - 1))))
                     fail(slot, Trinity::StringFormat("class {} is not among the item's allowable classes", uint32(cls)));
-                else if (classEntry && proto->GetClass() == ITEM_CLASS_ARMOR && type != INVTYPE_CLOAK && proto->GetSubClass() != ITEM_SUBCLASS_ARMOR_MISCELLANEOUS
-                    && !(classEntry->ArmorTypeMask & (1 << proto->GetSubClass())))
-                    fail(slot, Trinity::StringFormat("class {} cannot wear armor subclass {}", uint32(cls), proto->GetSubClass()));
 
-                // `Player::CanUseItem`: a weapon's skill (`ItemTemplate::GetSkill`) the class never has is EQUIP_ERR_PROFICIENCY_NEEDED.
-                if (proto->GetClass() == ITEM_CLASS_WEAPON)
+                // `Player::CanUseItem`: an armor or weapon skill (`ItemTemplate::GetSkill`: cloth, leather, mail, plate, a weapon
+                // type) the race and class never have is EQUIP_ERR_PROFICIENCY_NEEDED. A lighter armor type than the class's own is
+                // one of its skills (a monk wears cloth).
+                if (proto->GetClass() == ITEM_CLASS_WEAPON || proto->GetClass() == ITEM_CLASS_ARMOR)
                     if (uint32 const skill = proto->GetSkill(); skill && !sDB2Manager.GetSkillRaceClassInfo(skill, race, cls))
-                        fail(slot, Trinity::StringFormat("weapon subclass {} needs skill {}, which race {} class {} never has", proto->GetSubClass(), skill,
-                            uint32(race), uint32(cls)));
+                        fail(slot, Trinity::StringFormat("{} subclass {} needs skill {}, which race {} class {} never has",
+                            proto->GetClass() == ITEM_CLASS_WEAPON ? "weapon" : "armor", proto->GetSubClass(), skill, uint32(race), uint32(cls)));
 
                 if (slotId == EQUIPMENT_SLOT_OFFHAND)
                 {
