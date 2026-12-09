@@ -1,0 +1,17 @@
+Run 12 (slice i1385p) on d33ef08b98 + 9cc126a9ba (DifficultyID 17 boss health). Wing = finder proposal -> last Ula'tek pull end.
+Targets: The Coiled Altar <= 294 s, Ula'tek <= 486 s, wing <= 21.25 min.
+
+Boss max health (health.out, encounter_target): Zul'jan 132,120,896 (retail 132,120,576), Hex Lord Malacrass
+109,720,968 (109,720,810), Ula'tek 393,796,800 and Gore Rattle 393,796,800 (retail logs 395,949,010 / 391,643,136).
+
+attempt  pull  encounter          result  time     raid dps  vs same-spec ref sum  deaths
+1        1     The Coiled Altar   kill    408.2 s  770,717   0.38                  2
+1        2     Ula'tek            kill    553.6 s  806,905   0.76                  2
+2        3     The Coiled Altar   kill    402.0 s  782,672   0.39                  0
+2        4     Ula'tek            wipe    436.6 s  532,413   0.50                  27 (25 players, 54.5% boss health)
+2        5     Ula'tek            kill    642.3 s  695,997   0.65                  3
+wing: attempt 1 proposal 21:35:33 PST -> kill 21:54:23 = 18.8 min; attempt 2 proposal 21:55:49 -> kill 22:25:12 = 29.4 min (with the wipe)
+run 11 at the old health: The Coiled Altar 270-290 s, Ula'tek 283-594 s.
+
+pulls.out: per-pull spec tables, healer HPS vs_ref, deaths, the pooled spec damage gap ranking and the top-5 spell tables.
+defects.sql / defects.out: cast refusals and verified casts per player inside the pulls.

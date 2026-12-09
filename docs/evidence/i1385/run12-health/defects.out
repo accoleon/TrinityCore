@@ -1,0 +1,126 @@
+section
+== cast refusals inside pulls, per player, spell, result (top 40)
+player | spell | result | n | pulls
+Wghunt | 185358 (-> 193265) | SPELL_FAILED_NO_POWER | 172 | 5
+Wghunt | 186270 | SPELL_FAILED_NO_POWER | 171 | 5
+Kevyn | 185358 (-> 193455) | SPELL_FAILED_NO_POWER | 142 | 2
+Gregory | 257620 | SPELL_FAILED_NO_POWER | 141 | 2
+Joel | 686 | SPELL_FAILED_MOVING | 130 | 5
+Kevyn | 34026 | SPELL_FAILED_NO_POWER | 107 | 2
+Wgmage | 30451 | SPELL_FAILED_MOVING | 95 | 5
+Gregory | 185358 | SPELL_FAILED_OUT_OF_RANGE | 76 | 3
+Gregory | 19434 | SPELL_FAILED_OUT_OF_RANGE | 76 | 3
+Gregory | 257044 | SPELL_FAILED_OUT_OF_RANGE | 76 | 3
+Gregory | 257620 | SPELL_FAILED_OUT_OF_RANGE | 76 | 3
+Gregory | 56641 | SPELL_FAILED_OUT_OF_RANGE | 76 | 3
+Gregory | 185358 | SPELL_FAILED_NO_POWER | 71 | 2
+Yves | 686 | SPELL_FAILED_MOVING | 65 | 5
+Kevyn | 185358 (-> 193455) | SPELL_FAILED_OUT_OF_RANGE | 64 | 3
+Kevyn | 217200 | SPELL_FAILED_OUT_OF_RANGE | 64 | 3
+Joel | 1259790 | SPELL_FAILED_MOVING | 61 | 5
+Gregory | 212431 | SPELL_FAILED_OUT_OF_RANGE | 60 | 3
+Kevyn | 1264359 | SPELL_FAILED_NO_POWER | 59 | 2
+Joel | 48181 | SPELL_FAILED_MOVING | 49 | 5
+Yves | 1259790 | SPELL_FAILED_MOVING | 35 | 5
+Kozal | 357210 | SPELL_FAILED_OUT_OF_RANGE | 34 | 3
+Wghunt | 1261193 | SPELL_FAILED_NO_POWER | 34 | 5
+Kevyn | 34026 | SPELL_FAILED_OUT_OF_RANGE | 33 | 2
+Kevyn | 1264359 | SPELL_FAILED_OUT_OF_RANGE | 32 | 2
+Yves | 48181 | SPELL_FAILED_MOVING | 25 | 5
+Kozal | 359073 | SPELL_FAILED_OUT_OF_RANGE | 20 | 5
+Gregory | 19434 | SPELL_FAILED_NO_POWER | 17 | 2
+Wghunt | 185358 (-> 193265) | SPELL_FAILED_LINE_OF_SIGHT | 16 | 3
+Wghunt | 186270 | SPELL_FAILED_LINE_OF_SIGHT | 16 | 3
+Wghunt | 259495 | SPELL_FAILED_LINE_OF_SIGHT | 15 | 3
+Sarsam | 190984 | SPELL_FAILED_LINE_OF_SIGHT | 13 | 3
+Sarsam | 194153 | SPELL_FAILED_LINE_OF_SIGHT | 13 | 3
+Sarsam | 8921 | SPELL_FAILED_LINE_OF_SIGHT | 13 | 3
+Sarsam | 93402 | SPELL_FAILED_LINE_OF_SIGHT | 13 | 3
+Wgmage | 365350 | SPELL_FAILED_MOVING | 13 | 4
+Yves | 172 (-> 445468) | SPELL_FAILED_LINE_OF_SIGHT | 13 | 3
+Yves | 686 | SPELL_FAILED_LINE_OF_SIGHT | 13 | 3
+Yves | 980 | SPELL_FAILED_LINE_OF_SIGHT | 13 | 3
+Joel | 980 | SPELL_FAILED_LINE_OF_SIGHT | 12 | 3
+section
+== verified casts inside pulls, per player and spell
+player | spell | n
+Gregory | 257620 | 325
+Gregory | 56641 | 78
+Gregory | 19434 | 76
+Gregory | 257044 | 49
+Gregory | 260243 | 28
+Gregory | 212431 | 28
+Gregory | 288613 | 13
+Hrdruid | 190984 | 1221
+Hrdruid | 78674 | 361
+Hrdruid | 194153 | 83
+Hrdruid | 8921 | 68
+Hrdruid | 93402 | 48
+Hrdruid | 102560 | 25
+Hrdruid | 22812 | 4
+Hrdruid | 24858 | 3
+Hrdruid | 191034 | 2
+Joel | 1259790 | 576
+Joel | 686 | 473
+Joel | 48181 | 120
+Joel | 980 | 102
+Joel | 1257052 | 40
+Joel | 442726 | 40
+Joel | 205180 | 22
+Joel | 445468 | 6
+Joel | 104773 | 4
+Kevyn | 34026 | 156
+Kevyn | 1264359 | 98
+Kevyn | 193455 | 77
+Kevyn | 217200 | 57
+Kevyn | 19574 | 40
+Kozal | 356995 | 239
+Kozal | 362969 | 225
+Kozal | 359073 | 100
+Kozal | 357208 | 96
+Kozal | 364342 | 42
+Kozal | 375087 | 22
+Kozal | 370553 | 19
+Kozal | 363916 | 8
+Sarsam | 190984 | 1241
+Sarsam | 78674 | 363
+Sarsam | 194153 | 83
+Sarsam | 8921 | 70
+Sarsam | 93402 | 50
+Sarsam | 102560 | 26
+Sarsam | 22812 | 7
+Sarsam | 191034 | 6
+Sarsam | 24858 | 3
+Sarsam | 1126 | 2
+Wgdruid | 190984 | 1243
+Wgdruid | 78674 | 371
+Wgdruid | 194153 | 84
+Wgdruid | 8921 | 60
+Wgdruid | 93402 | 56
+Wgdruid | 102560 | 26
+Wgdruid | 22812 | 6
+Wgdruid | 24858 | 3
+Wgdruid | 1126 | 1
+Wghunt | 186270 | 656
+Wghunt | 259489 | 505
+Wghunt | 259495 | 227
+Wghunt | 1261193 | 49
+Wghunt | 1250646 | 28
+Wghunt | 193265 | 15
+Wgmage | 30451 | 576
+Wgmage | 44425 | 388
+Wgmage | 5143 | 188
+Wgmage | 235450 | 51
+Wgmage | 365350 | 26
+Wgmage | 1449 | 14
+Wgmage | 414658 | 4
+Wgmage | 1459 | 2
+Yves | 1259790 | 614
+Yves | 686 | 502
+Yves | 48181 | 120
+Yves | 980 | 86
+Yves | 1257052 | 40
+Yves | 442726 | 40
+Yves | 205180 | 22
+Yves | 445468 | 6
+Yves | 104773 | 2

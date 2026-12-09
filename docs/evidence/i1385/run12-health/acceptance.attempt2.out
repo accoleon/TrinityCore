@@ -1,0 +1,7 @@
+PASS  1  log  1 >= 1  BotEncounterReport: encounter [0-9]+ 'The Coiled Altar' \(Du
+PASS  2  log  2 >= 1  BotEncounterReport: encounter [0-9]+ 'Ula'tek' \(DungeonEnco
+PASS  3  log  0 == 0  shared health out of sync
+PASS  4  db  4 == 4  SELECT COUNT(*) FROM creature_template_difficulty WHERE Diff
+PASS  5  db  2 == 2  SELECT COUNT(*) FROM creature_template_difficulty WHERE Diff
+PASS  6  db  1 == 1  SELECT COUNT(*) FROM updates WHERE name = '2026_12_08_27_wor
+check: 6 passed, 0 failed
