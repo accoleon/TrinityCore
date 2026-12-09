@@ -307,9 +307,6 @@ namespace
     constexpr uint32 BOT_STAND_NONE_RETRY_MS = 3000;
     // A raid healer's stand counts this many of the most hurt members (`BotAI::UpdateStandSpot`).
     constexpr size_t BOT_RAID_STAND_SOFT_NEEDS = 5;
-    // When no spot in a raid healer's band passes, the spots closer than the band count: apart from every other member
-    // by this much instead of the boss spread, the band only breaking ties.
-    constexpr float BOT_RAID_STAND_SPREAD_YD = 2.0f;
     // ... the healer's "members it heals" are the members below this health ...
     constexpr float BOT_STAND_HURT_PCT = 90.0f;
     // ... a point is rejected within a resting creature's aggro radius (`Creature::GetAttackDistance`) plus this ...
@@ -5518,12 +5515,8 @@ bool BotAI::PickHealerSpot(Player* anchor, char const* role, Unit* target, char 
     {
         if (anchor->GetExactDist(x, y, z) > healRange || !sees(anchor, x, y, z) || picker.InTeleportTrigger(x, y, z))
             return;
-        // Not on another member nor on the spot another member picked.
-        if (SpotCrowded(me, x, y, BOT_STOP_SPREAD_YD, current))
-        {
-            ++crowded;
-            return;
-        }
+        // A spot on or beside another member, or on the spot another member picked, is as good as any other: players
+        // have no collision and stand together.
         Candidate c{ x, y, z, false, 0, 0, false, 0, me->GetExactDist(x, y, z), current ? 0.0f : -1.0f, current };
         Position const at(x, y, z);
         c.Frontal = enemy && enemy != anchor && enemy->HasInArc(float(2.0 * M_PI / 3.0), &at);
@@ -5905,15 +5898,9 @@ bool BotAI::UpdateStandSpot(Unit* target, CombatPosture posture)
 
     float const meX = me->GetPositionX(), meY = me->GetPositionY(), meZ = me->GetPositionZ();
     char const* reason = misses(meX, meY, meZ, 0.0f);
-    // A stand on another member (the higher guid of two moves) or on another member's picked spot is a miss.
-    if (!reason && SpotCrowded(me, meX, meY, spread, true))
-    {
-        reason = "crowded";
-        lost = "crowded";
-        lostUnit = nullptr;
-    }
-    // The raid healer's own stand: what it misses with the band off and the tight spread (the score a new spot has to
-    // beat), and a miss of a counted member is a miss too.
+    // Players have no collision and stand together (a soak, stacked healing): another member on or near the stand is no
+    // miss. The raid healer's own stand: what it misses with the band off (the score a new spot has to beat), and a
+    // miss of a counted member is a miss too.
     uint32 currentSoft = 0;
     bool currentRelaxedHolds = false;
     if (raidHealer)
@@ -5923,7 +5910,7 @@ bool BotAI::UpdateStandSpot(Unit* target, CombatPosture posture)
         char const* const savedLost = lost;
         Unit* const savedUnit = lostUnit;
         bandOn = false;
-        currentRelaxedHolds = !misses(meX, meY, meZ, 0.0f) && !SpotCrowded(me, meX, meY, BOT_RAID_STAND_SPREAD_YD, true);
+        currentRelaxedHolds = !misses(meX, meY, meZ, 0.0f);
         bandOn = true;
         lost = savedLost;
         lostUnit = savedUnit;
@@ -5933,7 +5920,7 @@ bool BotAI::UpdateStandSpot(Unit* target, CombatPosture posture)
             lost = "member";
             lostUnit = firstSoft;
         }
-        // Holding the anchor and every counted member, the stand is kept even inside the band or the boss spread.
+        // Holding the anchor and every counted member, the stand is kept even inside the band.
         if (reason && currentRelaxedHolds && !currentSoft)
             reason = nullptr;
     }
@@ -5947,8 +5934,8 @@ bool BotAI::UpdateStandSpot(Unit* target, CombatPosture posture)
     // The miss has to last (a mob running in, a member passing a pillar), and no walk starts during a cast or a
     // facing hold (a player's own movement breaks the cast). Auto Shot is not such a cast: it stays the current
     // autorepeat spell for the whole fight, out of range too, and a walk does not cancel it.
-    // A boss encounter's band or spread miss is a mechanic to meet - it does not wait for a cast.
-    bool const bossMiss = bossFight && (reason == std::string_view("inside_band") || reason == std::string_view("crowded")
+    // A boss encounter's band or arena miss is a mechanic to meet - it does not wait for a cast.
+    bool const bossMiss = bossFight && (reason == std::string_view("inside_band")
         || reason == std::string_view("outside_arena"));
     if (getMSTimeDiff(_stand.MissSinceMs, now) < BOT_STAND_MISS_GRACE_MS || now < _stand.NextPickMs
         || (!bossMiss && (_faceHold.Active || me->HasUnitState(UNIT_STATE_CASTING) || me->IsNonMeleeSpellCast(false, false, true))))
@@ -6010,7 +5997,7 @@ bool BotAI::UpdateStandSpot(Unit* target, CombatPosture posture)
         uint32 Soft = 0;
     };
     std::vector<Candidate> candidates;
-    // A raid healer's second tier: the points that hold the anchor with the band off and the tight spread.
+    // A raid healer's second tier: the points that hold the anchor with the band off.
     std::vector<Candidate> relaxed;
     uint32 considered = 0;
     uint32 restingRejected = 0;
@@ -6018,13 +6005,10 @@ bool BotAI::UpdateStandSpot(Unit* target, CombatPosture posture)
     auto consider = [&](float x, float y, float z, char const* from)
     {
         ++considered;
-        // Not on another member nor on the spot another member picked.
-        bool const crowded = SpotCrowded(me, x, y, spread);
-        if (crowded)
-            ++crowdedRejected;
-        bool const strict = !crowded && !misses(x, y, z, BOT_ENGAGE_RANGE_MARGIN);
+        // A spot on or beside another member, or on the spot another member picked, is as good as any other.
+        bool const strict = !misses(x, y, z, BOT_ENGAGE_RANGE_MARGIN);
         bool loose = false;
-        if (raidHealer && !strict && !SpotCrowded(me, x, y, BOT_RAID_STAND_SPREAD_YD))
+        if (raidHealer && !strict)
         {
             bandOn = false;
             loose = !misses(x, y, z, BOT_ENGAGE_RANGE_MARGIN);
