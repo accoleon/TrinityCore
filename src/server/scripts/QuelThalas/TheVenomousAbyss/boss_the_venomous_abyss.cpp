@@ -1208,6 +1208,14 @@ struct npc_venomous_abyss_restless_amani : public ScriptedAI
         me->CastSpell(me, SPELL_GRAVEBOUND_ADVANCE, Triggered());
         DoZoneInCombat();
         me->SetWalk(true);
+        // The summon spell's destination is projected to the ground (TARGET_DEST_DEST_GROUND), and the ground under
+        // the outer sarcophagi is the cavern floor some 500 yd below the well: from there the spirit would walk up
+        // through the air out of every player's sight. It rises at the well's height and walks level to it.
+        if (me->GetPositionZ() < _well.GetPositionZ() - 5.0f)
+        {
+            me->SetDisableGravity(true);
+            me->NearTeleportTo(me->GetPositionX(), me->GetPositionY(), _well.GetPositionZ(), me->GetOrientation());
+        }
         // Straight at the well: the navigation mesh holds no path from the outer sarcophagi.
         me->GetMotionMaster()->MovePoint(1, _well, false);
     }
