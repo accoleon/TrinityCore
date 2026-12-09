@@ -1,0 +1,598 @@
+# Attempt 1: the wing4.stage roster under fresh names (suffix 'ra'), so the attempt starts with bots
+# that hold no raid finder group, lockout or instance; the previous roster is logged out and parked.
+# Run 13: the run 12 roster (slice i1385p) as a stage file - names, level 90, spec, goal raiding, and run 12's
+# gear-staging.lines + gear-maddox.lines items as .bots give escape lines. The bots queue for the raid finder
+# on their own (Bot.Raid.Enabled = 1, Bot.Raid.DungeonId = "3319").
+
+defaults
+  level 90
+  goal raiding
+
+bot Agdemra dwarf male shaman restoration
+  spec restoration
+  .bots logout Agdem
+  .bots logout Yves
+  .bots logout Sarsam
+  .bots logout Halsey
+  .bots logout Fanley
+  .bots logout Kevyn
+  .bots logout Jayson
+  .bots logout Hrwarr
+  .bots logout Hrdruid
+  .bots logout Zenet
+  .bots logout Kozal
+  .bots logout Wgwarr
+  .bots logout Wghunt
+  .bots logout Wgdruid
+  .bots logout Wgmage
+  .bots logout Anders
+  .bots logout Argyll
+  .bots logout Joel
+  .bots logout Gunnar
+  .bots logout Korban
+  .bots logout Elrond
+  .bots logout Keelor
+  .bots logout Maddox
+  .bots logout Benes
+  .bots logout Gregory
+  .bots give Agdemra 271483 1 0 6652;12846;13692;13696;13698 0
+  .bots give Agdemra 272228 1 0 6652;12846;13668 1
+  .bots give Agdemra 271481 1 0 6652;12846;13334;13694;13697 2
+  .bots give Agdemra 271486 1 0 6652;12846;13690;13698 4
+  .bots give Agdemra 272253 1 0 6652;12838;13662;13695 5
+  .bots give Agdemra 271482 1 0 6652;12846;13693;13698 6
+  .bots give Agdemra 268233 1 0 6652;12846;13334;13662 7
+  .bots give Agdemra 156029 1 0 7756;8902;12699;12846;13662;13695 8
+  .bots give Agdemra 271484 1 0 6652;12846;13334;13691;13697 9
+  .bots give Agdemra 272150 1 0 6652;12846;13668 10
+  .bots give Agdemra 272149 1 0 6652;12842;13668 11
+  .bots give Agdemra 270175 1 0 6652;12838;13333 12
+  .bots give Agdemra 274493 1 0 6652;12846 13
+  .bots give Agdemra 239656 1 0 8793;8960;12214;12384;12497;13667;13751;13836;14001 14
+  .bots give Agdemra 237850 1 0 8793;8960;12214;12497;13751;13771;13836;14001 15
+  .bots give Agdemra 272269 1 0 43;12846 16
+  .bots give Agdemra 272228 1 0 6652;12846;13668 1
+  .bots give Agdemra 271481 1 0 6652;12846;13334;13694;13697 2
+  .bots give Agdemra 271486 1 0 6652;12846;13690;13698 4
+  .bots give Agdemra 272253 1 0 6652;12838;13662;13695 5
+  .bots give Agdemra 271482 1 0 6652;12846;13693;13698 6
+  .bots give Agdemra 268233 1 0 6652;12846;13334;13662 7
+  .bots give Agdemra 156029 1 0 7756;8902;12699;12846;13662;13695 8
+  .bots give Agdemra 271484 1 0 6652;12846;13334;13691;13697 9
+
+bot Yvesra human male warlock affliction
+  spec affliction
+  .bots give Yvesra 271546 1 0 6652;12846;13692;13696;13698 0
+  .bots give Yvesra 272228 1 0 6652;12845;13668 1
+  .bots give Yvesra 271544 1 0 1558;6652;12841;13694;13697 2
+  .bots give Yvesra 271549 1 0 1574;6652;12846;13690;13698 4
+  .bots give Yvesra 272237 1 0 6652;12842;13662;13696 5
+  .bots give Yvesra 271545 1 0 1574;6652;12846;13693;13698 6
+  .bots give Yvesra 272232 1 0 6652;12838;13662 7
+  .bots give Yvesra 272238 1 0 6652;12842;13662;13696 8
+  .bots give Yvesra 271547 1 0 6652;12842;13691;13697 9
+  .bots give Yvesra 272150 1 0 6652;12846;13668 10
+  .bots give Yvesra 251513 1 0 8960;12214;12497;13667;13751;13836;14001 11
+  .bots give Yvesra 251792 1 0 6652;12846 12
+  .bots give Yvesra 274493 1 0 6652;12844 13
+  .bots give Yvesra 272226 1 0 6652;12846;13662 14
+  .bots give Yvesra 272266 1 0 6652;12846 15
+  .bots give Yvesra 272275 1 0 6652;12846 16
+  .bots give Yvesra 272228 1 0 6652;12845;13668 1
+  .bots give Yvesra 271544 1 0 1558;6652;12841;13694;13697 2
+  .bots give Yvesra 271549 1 0 1574;6652;12846;13690;13698 4
+  .bots give Yvesra 272237 1 0 6652;12842;13662;13696 5
+  .bots give Yvesra 271545 1 0 1574;6652;12846;13693;13698 6
+  .bots give Yvesra 272232 1 0 6652;12838;13662 7
+
+bot Sarsamra nightelf male druid balance
+  spec balance
+  .bots give Sarsamra 271528 1 0 6652;12846;13692;13696;13698 0
+  .bots give Sarsamra 272229 1 0 40;12834;13668 1
+  .bots give Sarsamra 271526 1 0 6652;12846;13694;13697 2
+  .bots give Sarsamra 271531 1 0 6652;12846;13690;13698 4
+  .bots give Sarsamra 272245 1 0 6652;12846;13662;13696 5
+  .bots give Sarsamra 271527 1 0 41;12846;13693;13698 6
+  .bots give Sarsamra 272240 1 0 40;12838;13662 7
+  .bots give Sarsamra 272246 1 0 6652;12846;13662;13696 8
+  .bots give Sarsamra 271529 1 0 6652;12846;13691;13697 9
+  .bots give Sarsamra 272147 1 0 6652;12846;13668 10
+  .bots give Sarsamra 272150 1 0 6652;12841;13668 11
+  .bots give Sarsamra 270164 1 0 6652;12838;13333 12
+  .bots give Sarsamra 274493 1 0 6652;12846 13
+  .bots give Sarsamra 272230 1 0 6652;12841;13662 14
+  .bots give Sarsamra 271092 1 0 6652;12853;13334 15
+  .bots give Sarsamra 272275 1 0 6652;12846 16
+  .bots give Sarsamra 272229 1 0 40;12834;13668 1
+  .bots give Sarsamra 271526 1 0 6652;12846;13694;13697 2
+  .bots give Sarsamra 271531 1 0 6652;12846;13690;13698 4
+  .bots give Sarsamra 272245 1 0 6652;12846;13662;13696 5
+  .bots give Sarsamra 271527 1 0 41;12846;13693;13698 6
+  .bots give Sarsamra 272240 1 0 40;12838;13662 7
+  .bots give Sarsamra 272246 1 0 6652;12846;13662;13696 8
+  .bots give Sarsamra 271529 1 0 6652;12846;13691;13697 9
+
+bot Halseyra human male warrior protection
+  spec protection
+  .bots give Halseyra 271456 1 0 6652;12842;13440;13692;13696;13698 0
+  .bots give Halseyra 273781 1 0 40;12699;12846;13440;13668 1
+  .bots give Halseyra 271454 1 0 6652;12849;13440;13694;13697 2
+  .bots give Halseyra 271459 1 0 43;12844;13440;13690;13698 4
+  .bots give Halseyra 268259 1 0 6652;12846;13333;13662;13696 5
+  .bots give Halseyra 273776 1 0 6652;11215;12699;12835;13662 6
+  .bots give Halseyra 193728 1 0 6652;12699;12843;13440;13662 7
+  .bots give Halseyra 237834 1 0 8793;12214;12497;13667;13696;13751;13836;14001 8
+  .bots give Halseyra 271457 1 0 6652;12846;13440;13691;13697 9
+  .bots give Halseyra 272147 1 0 6652;12841;13668 10
+  .bots give Halseyra 158366 1 0 6652;12699;12843;13440;13668 11
+  .bots give Halseyra 250245 1 0 6652;12699;12846;13440 12
+  .bots give Halseyra 250229 1 0 6652;12699;12846;13440 13
+  .bots give Halseyra 156047 1 0 40;7756;8902;12699;12843;13662 14
+  .bots give Halseyra 237839 1 0 8790;8960;12214;12497;12693;13751;13836;14001 15
+  .bots give Halseyra 237831 1 0 8790;8960;12214;12384;12497;13751;13836;14001 16
+
+bot Fanleyra human male paladin holy
+  spec holy
+  .bots give Fanleyra 271465 1 0 6652;12846;13692;13696;13698 0
+  .bots give Fanleyra 272229 1 0 6652;12846;13668 1
+  .bots give Fanleyra 271463 1 0 6652;12846;13694;13697 2
+  .bots give Fanleyra 271468 1 0 6652;12846;13690;13698 4
+  .bots give Fanleyra 272261 1 0 6652;12846;13662;13696 5
+  .bots give Fanleyra 271464 1 0 6652;12846;13693;13698 6
+  .bots give Fanleyra 272256 1 0 6652;12846;13662 7
+  .bots give Fanleyra 272262 1 0 6652;12846;13662;13696 8
+  .bots give Fanleyra 271466 1 0 6652;12846;13691;13697 9
+  .bots give Fanleyra 272150 1 0 6652;12842;13668 10
+  .bots give Fanleyra 272149 1 0 6652;12846;13668 11
+  .bots give Fanleyra 274493 1 0 6652;12846 12
+  .bots give Fanleyra 265657 1 0 6652;12846 13
+  .bots give Fanleyra 272225 1 0 6652;12843;13662 14
+  .bots give Fanleyra 237846 1 0 8791;12214;12497;12715;13751;13836;14004 15
+
+bot Kevynra human male hunter beastmastery
+  spec beastmastery
+  .bots give Kevynra 271492 1 0 6652;12846;13440;13692;13696;13698 0
+  .bots give Kevynra 272229 1 0 6652;12846;13668 1
+  .bots give Kevynra 271490 1 0 6652;12846;13694;13697 2
+  .bots give Kevynra 271495 1 0 6652;12846;13690;13698 4
+  .bots give Kevynra 272253 1 0 6652;12844;13662;13696 5
+  .bots give Kevynra 271491 1 0 6652;12846;13693;13698 6
+  .bots give Kevynra 272248 1 0 6652;12846;13662 7
+  .bots give Kevynra 272254 1 0 6652;12846;13662;13696 8
+  .bots give Kevynra 271493 1 0 6652;12846;13691;13697 9
+  .bots give Kevynra 272147 1 0 6652;12846;13668 10
+  .bots give Kevynra 272148 1 0 6652;12842;13668 11
+  .bots give Kevynra 274493 1 0 6652;12842 12
+  .bots give Kevynra 251785 1 0 6652;12842 13
+  .bots give Kevynra 271487 1 0 1571;6652;12845 14
+  .bots give Kevynra 272278 1 0 6652;12846 15
+
+bot Jaysonra human male monk mistweaver
+  spec mistweaver
+  .bots give Jaysonra 271519 1 0 1571;6652;12849;13692;13696;13698 0
+  .bots give Jaysonra 272229 1 0 6652;12846;13668 1
+  .bots give Jaysonra 271517 1 0 1587;6652;12854;13440;13694;13697 2
+  .bots give Jaysonra 271522 1 0 6652;12846;13690;13698 4
+  .bots give Jaysonra 271516 1 0 1564;6652;12843;13696 5
+  .bots give Jaysonra 271518 1 0 1564;6652;12843;13440;13693;13698 6
+  .bots give Jaysonra 244569 1 0 8793;8960;12214;12384;12497;13667;13751;13836;14001 7
+  .bots give Jaysonra 244576 1 0 8790;12214;12497;12715;13667;13696;13751;13835;14001 8
+  .bots give Jaysonra 271520 1 0 6652;12844;13440;13691;13697 9
+  .bots give Jaysonra 240949 1 0 8792;12214;12497;13667;13751;13836;14001 10
+  .bots give Jaysonra 159459 1 0 6652;12699;12843;13440;13668 11
+  .bots give Jaysonra 274495 1 0 6652;12842 12
+  .bots give Jaysonra 273796 1 0 6652;12699;12843;13440 13
+  .bots give Jaysonra 251190 1 0 6652;12699;12842;13440;13662 14
+  .bots give Jaysonra 245770 1 0 8793;8960;12214;12497;13640;13667;13751;13836;14004 15
+  .bots give Jaysonra 193766 1 0 6652;12699;12849;13440 16
+  .bots give Jaysonra 193766 1 0 6652;12699;12849;13440 16
+
+bot Hrwarrra haranir alliance male warrior fury
+  spec fury
+  .bots give Hrwarrra 271456 1 0 6652;12842;13440;13692;13696;13698 0
+  .bots give Hrwarrra 273781 1 0 40;12699;12846;13440;13668 1
+  .bots give Hrwarrra 271454 1 0 6652;12849;13440;13694;13697 2
+  .bots give Hrwarrra 271459 1 0 43;12844;13440;13690;13698 4
+  .bots give Hrwarrra 268259 1 0 6652;12846;13333;13662;13696 5
+  .bots give Hrwarrra 273776 1 0 6652;11215;12699;12835;13662 6
+  .bots give Hrwarrra 193728 1 0 6652;12699;12843;13440;13662 7
+  .bots give Hrwarrra 237834 1 0 8793;12214;12497;13667;13696;13751;13836;14001 8
+  .bots give Hrwarrra 271457 1 0 6652;12846;13440;13691;13697 9
+  .bots give Hrwarrra 272147 1 0 6652;12841;13668 10
+  .bots give Hrwarrra 158366 1 0 6652;12699;12843;13440;13668 11
+  .bots give Hrwarrra 250245 1 0 6652;12699;12846;13440 12
+  .bots give Hrwarrra 250229 1 0 6652;12699;12846;13440 13
+  .bots give Hrwarrra 156047 1 0 40;7756;8902;12699;12843;13662 14
+  .bots give Hrwarrra 237839 1 0 8790;8960;12214;12497;12693;13751;13836;14001 15
+  .bots give Hrwarrra 237831 1 0 8790;8960;12214;12384;12497;13751;13836;14001 16
+
+bot Hrdruidra haranir alliance male druid balance
+  spec balance
+  .bots give Hrdruidra 271528 1 0 6652;12846;13440;13692;13696;13698 0
+  .bots give Hrdruidra 268265 1 0 6652;12854;13334;13668;13987 1
+  .bots give Hrdruidra 271526 1 0 6652;12846;13694;13697 2
+  .bots give Hrdruidra 271531 1 0 6652;12846;13690;13698 4
+  .bots give Hrdruidra 272245 1 0 6652;12841;13662;13696 5
+  .bots give Hrdruidra 271527 1 0 6652;12846;13693;13698 6
+  .bots give Hrdruidra 271530 1 0 43;12846 7
+  .bots give Hrdruidra 272246 1 0 6652;12843;13662;13696 8
+  .bots give Hrdruidra 271529 1 0 6652;12846;13691;13697 9
+  .bots give Hrdruidra 272147 1 0 6652;12846;13668 10
+  .bots give Hrdruidra 272150 1 0 6652;12846;13668 11
+  .bots give Hrdruidra 270164 1 0 6652;12846;13333;13696 12
+  .bots give Hrdruidra 273796 1 0 6652;12699;12838;13439 13
+  .bots give Hrdruidra 271523 1 0 1574;6652;12850;13334 14
+  .bots give Hrdruidra 272270 1 0 6652;12846 15
+  .bots give Hrdruidra 272275 1 0 6652;12846 16
+  .bots give Hrdruidra 268265 1 0 6652;12854;13334;13668;13987 1
+  .bots give Hrdruidra 271526 1 0 6652;12846;13694;13697 2
+  .bots give Hrdruidra 271531 1 0 6652;12846;13690;13698 4
+  .bots give Hrdruidra 272245 1 0 6652;12841;13662;13696 5
+  .bots give Hrdruidra 271527 1 0 6652;12846;13693;13698 6
+  .bots give Hrdruidra 271530 1 0 43;12846 7
+  .bots give Hrdruidra 272246 1 0 6652;12843;13662;13696 8
+  .bots give Hrdruidra 271529 1 0 6652;12846;13691;13697 9
+
+bot Zenetra dracthyr alliance male evoker preservation
+  spec preservation
+  .bots give Zenetra 271501 1 0 6652;12846;13692;13696;13698 0
+  .bots give Zenetra 251173 1 0 6652;12699;12846;13440;13668 1
+  .bots give Zenetra 271499 1 0 6652;12846;13440;13694;13697 2
+  .bots give Zenetra 271504 1 0 6652;12827;13332;13690;13698 4
+  .bots give Zenetra 244581 1 0 8790;8960;12214;12384;12497;13667;13696;13751;13836;14001 5
+  .bots give Zenetra 271500 1 0 6652;12846;13693;13698 6
+  .bots give Zenetra 159388 1 0 6652;12699;12845;13440;13662 7
+  .bots give Zenetra 159380 1 0 6652;12699;12846;13440;13662;13696 8
+  .bots give Zenetra 271502 1 0 6652;12846;13440;13691;13697 9
+  .bots give Zenetra 162544 1 0 6652;12699;12846;13440;13668 10
+  .bots give Zenetra 251148 1 0 6652;12699;12846;13440;13668 11
+  .bots give Zenetra 270162 1 0 40;12838;13333 12
+  .bots give Zenetra 270164 1 0 6652;12838;13333 13
+  .bots give Zenetra 268248 1 0 42;12849;13334;13662 14
+  .bots give Zenetra 158369 1 0 6652;12701;12841;13440 15
+  .bots give Zenetra 268197 1 0 40;12850;13334 16
+
+bot Kozalra dracthyr alliance male evoker devastation
+  spec devastation
+  .bots give Kozalra 244579 1 0 8791;8960;12214;12384;12497;13667;13696;13751;13836;14001 0
+  .bots give Kozalra 272229 1 0 6652;12838;13668 1
+  .bots give Kozalra 271499 1 0 6652;12846;13694;13697 2
+  .bots give Kozalra 271504 1 0 6652;12846;13690;13698 4
+  .bots give Kozalra 251155 1 0 6652;12699;12846;13440;13662;13696 5
+  .bots give Kozalra 271500 1 0 6652;12846;13693;13698 6
+  .bots give Kozalra 159371 1 0 6652;12699;12843;13440;13662 7
+  .bots give Kozalra 159380 1 0 41;12699;12843;13440;13662;13696 8
+  .bots give Kozalra 271502 1 0 6652;12846;13691;13697 9
+  .bots give Kozalra 252258 1 0 6652;12699;12843;13440;13668 10
+  .bots give Kozalra 273792 1 0 42;12699;12842;13440;13668 11
+  .bots give Kozalra 273796 1 0 6652;12846 12
+  .bots give Kozalra 270167 1 0 6652;12846;13334 13
+  .bots give Kozalra 272225 1 0 6652;12841;13662 14
+  .bots give Kozalra 273778 1 0 6652;12854 15
+  .bots give Kozalra 245769 1 0 8790;8960;12214;12497;12693;13667;13751;13835;14001 16
+
+bot Wgwarrra worgen male warrior arms
+  spec arms
+  .bots give Wgwarrra 271456 1 0 6652;12838;13333;13692;13696;13698 0
+  .bots give Wgwarrra 272229 1 0 6652;12846;13668 1
+  .bots give Wgwarrra 271454 1 0 6652;12845;13694;13697 2
+  .bots give Wgwarrra 271459 1 0 6652;12846;13440;13690;13698 4
+  .bots give Wgwarrra 272261 1 0 6652;12841;13662;13696 5
+  .bots give Wgwarrra 271455 1 0 1561;6652;12838;13333;13693;13698;13708 6
+  .bots give Wgwarrra 237828 1 0 8790;8960;12214;12384;12497;13667;13751;13836;14001 7
+  .bots give Wgwarrra 272262 1 0 6652;12843;13662;13696 8
+  .bots give Wgwarrra 271457 1 0 6652;12846;13691;13697 9
+  .bots give Wgwarrra 252258 1 0 6652;12699;12846;13440;13668 10
+  .bots give Wgwarrra 273792 1 0 6652;12699;12849;13440;13668 11
+  .bots give Wgwarrra 273796 1 0 6652;12699;12846;13440 12
+  .bots give Wgwarrra 273796 1 0 42;12699;12850;13440 13
+  .bots give Wgwarrra 275523 1 0 6652;12833;13662 14
+  .bots give Wgwarrra 237846 1 0 8790;8960;12214;12497;13667;13751;13771;13836;14004 15
+
+bot Wghuntra worgen male hunter survival
+  spec survival
+  .bots give Wghuntra 271492 1 0 6652;12838;13439;13692;13696;13698 0
+  .bots give Wghuntra 251234 1 0 6652;12699;12838;13439;13668 1
+  .bots give Wghuntra 271490 1 0 6652;12846;13334;13694;13697 2
+  .bots give Wghuntra 271495 1 0 1574;6652;12846;13334;13690;13698 4
+  .bots give Wghuntra 272253 1 0 6652;12846;13662;13696 5
+  .bots give Wghuntra 271491 1 0 6652;12849;13334;13693;13698 6
+  .bots give Wghuntra 272248 1 0 6652;12846;13662 7
+  .bots give Wghuntra 276532 1 0 12838;13662;13696 8
+  .bots give Wghuntra 271493 1 0 41;12846;13691;13697 9
+  .bots give Wghuntra 272149 1 0 6652;12838;13668 10
+  .bots give Wghuntra 272148 1 0 12846;13668 11
+  .bots give Wghuntra 270175 1 0 6652;12846;13333 12
+  .bots give Wghuntra 251785 1 0 6652;12846 13
+  .bots give Wghuntra 272225 1 0 6652;12846;13662 14
+  .bots give Wghuntra 268215 1 0 6652;12846;13333;13846 15
+  .bots give Wghuntra 251885 1 0 6652;12838 16
+  .bots give Wghuntra 251885 1 0 6652;12838 16
+  .bots give Wghuntra 251234 1 0 6652;12699;12838;13439;13668 1
+  .bots give Wghuntra 271490 1 0 6652;12846;13334;13694;13697 2
+  .bots give Wghuntra 271495 1 0 1574;6652;12846;13334;13690;13698 4
+  .bots give Wghuntra 272253 1 0 6652;12846;13662;13696 5
+  .bots give Wghuntra 271491 1 0 6652;12849;13334;13693;13698 6
+  .bots give Wghuntra 272248 1 0 6652;12846;13662 7
+  .bots give Wghuntra 276532 1 0 12838;13662;13696 8
+  .bots give Wghuntra 271493 1 0 41;12846;13691;13697 9
+
+bot Wgdruidra worgen male druid balance
+  spec balance
+  .bots give Wgdruidra 271528 1 0 6652;12846;13692;13696;13698 0
+  .bots give Wgdruidra 272229 1 0 40;12834;13668 1
+  .bots give Wgdruidra 271526 1 0 6652;12846;13694;13697 2
+  .bots give Wgdruidra 271531 1 0 6652;12846;13690;13698 4
+  .bots give Wgdruidra 272245 1 0 6652;12846;13662;13696 5
+  .bots give Wgdruidra 271527 1 0 41;12846;13693;13698 6
+  .bots give Wgdruidra 272240 1 0 40;12838;13662 7
+  .bots give Wgdruidra 272246 1 0 6652;12846;13662;13696 8
+  .bots give Wgdruidra 271529 1 0 6652;12846;13691;13697 9
+  .bots give Wgdruidra 272147 1 0 6652;12846;13668 10
+  .bots give Wgdruidra 272150 1 0 6652;12841;13668 11
+  .bots give Wgdruidra 270164 1 0 6652;12838;13333 12
+  .bots give Wgdruidra 274493 1 0 6652;12846 13
+  .bots give Wgdruidra 272230 1 0 6652;12841;13662 14
+  .bots give Wgdruidra 271092 1 0 6652;12853;13334 15
+  .bots give Wgdruidra 272275 1 0 6652;12846 16
+  .bots give Wgdruidra 272229 1 0 40;12834;13668 1
+  .bots give Wgdruidra 271526 1 0 6652;12846;13694;13697 2
+  .bots give Wgdruidra 271531 1 0 6652;12846;13690;13698 4
+  .bots give Wgdruidra 272245 1 0 6652;12846;13662;13696 5
+  .bots give Wgdruidra 271527 1 0 41;12846;13693;13698 6
+  .bots give Wgdruidra 272240 1 0 40;12838;13662 7
+  .bots give Wgdruidra 272246 1 0 6652;12846;13662;13696 8
+  .bots give Wgdruidra 271529 1 0 6652;12846;13691;13697 9
+
+bot Wgmagera worgen male mage arcane
+  spec arcane
+  .bots give Wgmagera 271564 1 0 6652;12846;13440;13692;13696;13698 0
+  .bots give Wgmagera 268265 1 0 6652;12838;13333;13668;13987 1
+  .bots give Wgmagera 271562 1 0 6652;12846;13694;13697 2
+  .bots give Wgmagera 271567 1 0 6652;12846;13690;13698 4
+  .bots give Wgmagera 272237 1 0 6652;12842;13662;13696 5
+  .bots give Wgmagera 271563 1 0 6652;12846;13334;13693;13698 6
+  .bots give Wgmagera 272232 1 0 6652;12842;13662 7
+  .bots give Wgmagera 272238 1 0 6652;12846;13662;13696 8
+  .bots give Wgmagera 271565 1 0 1574;6652;12846;13691;13697 9
+  .bots give Wgmagera 251148 1 0 6652;12699;12845;13440;13668 10
+  .bots give Wgmagera 272150 1 0 6652;12843;13668 11
+  .bots give Wgmagera 250215 1 0 6652;12699;12846;13440 12
+  .bots give Wgmagera 270164 1 0 6652;12846;13333 13
+  .bots give Wgmagera 272225 1 0 6652;12842;13662 14
+  .bots give Wgmagera 272266 1 0 6652;12846 15
+  .bots give Wgmagera 272275 1 0 6652;12846 16
+  .bots give Wgmagera 268265 1 0 6652;12838;13333;13668;13987 1
+  .bots give Wgmagera 271562 1 0 6652;12846;13694;13697 2
+  .bots give Wgmagera 271567 1 0 6652;12846;13690;13698 4
+  .bots give Wgmagera 272237 1 0 6652;12842;13662;13696 5
+  .bots give Wgmagera 272225 1 0 6652;12842;13662 14
+  .bots give Wgmagera 272266 1 0 6652;12846 15
+  .bots give Wgmagera 272275 1 0 6652;12846 16
+
+bot Andersra human male monk windwalker
+  spec windwalker
+  .bots give Andersra 271519 1 0 1571;6652;12849;13692;13696;13698 0
+  .bots give Andersra 272229 1 0 6652;12846;13668 1
+  .bots give Andersra 271517 1 0 1587;6652;12854;13440;13694;13697 2
+  .bots give Andersra 271522 1 0 6652;12846;13690;13698 4
+  .bots give Andersra 271516 1 0 1564;6652;12843;13696 5
+  .bots give Andersra 271518 1 0 1564;6652;12843;13440;13693;13698 6
+  .bots give Andersra 244569 1 0 8793;8960;12214;12384;12497;13667;13751;13836;14001 7
+  .bots give Andersra 244576 1 0 8790;12214;12497;12715;13667;13696;13751;13835;14001 8
+  .bots give Andersra 271520 1 0 6652;12844;13440;13691;13697 9
+  .bots give Andersra 240949 1 0 8792;12214;12497;13667;13751;13836;14001 10
+  .bots give Andersra 159459 1 0 6652;12699;12843;13440;13668 11
+  .bots give Andersra 274495 1 0 6652;12842 12
+  .bots give Andersra 273796 1 0 6652;12699;12843;13440 13
+  .bots give Andersra 251190 1 0 6652;12699;12842;13440;13662 14
+  .bots give Andersra 245770 1 0 8793;8960;12214;12497;13640;13667;13751;13836;14004 15
+  .bots give Andersra 193766 1 0 6652;12699;12849;13440 16
+  .bots give Andersra 193766 1 0 6652;12699;12849;13440 16
+
+bot Argyllra dwarf male shaman elemental
+  spec elemental
+  .bots give Argyllra 271483 1 0 1561;6652;12842;13440;13692;13696;13698 0
+  .bots give Argyllra 272229 1 0 6652;12844;13668 1
+  .bots give Argyllra 271481 1 0 6652;12846;13694;13697 2
+  .bots give Argyllra 271486 1 0 6652;12846;13690;13698 4
+  .bots give Argyllra 272253 1 0 6652;12845;13662;13696 5
+  .bots give Argyllra 271482 1 0 6652;12843;13334;13693;13698 6
+  .bots give Argyllra 272248 1 0 6652;12846;13662 7
+  .bots give Argyllra 272254 1 0 6652;12844;13662;13696 8
+  .bots give Argyllra 271484 1 0 6652;12844;13691;13697 9
+  .bots give Argyllra 272147 1 0 6652;12844;13668 10
+  .bots give Argyllra 272148 1 0 6652;12842;13668 11
+  .bots give Argyllra 270167 1 0 6652;12844;13333 12
+  .bots give Argyllra 274495 1 0 6652;12843 13
+  .bots give Argyllra 251190 1 0 6652;12699;12844;13440;13662 14
+  .bots give Argyllra 272266 1 0 6652;12846 15
+  .bots give Argyllra 272276 1 0 6652;12846 16
+  .bots give Argyllra 271482 1 0 6652;12843;13334;13693;13698 6
+  .bots give Argyllra 272248 1 0 6652;12846;13662 7
+  .bots give Argyllra 272254 1 0 6652;12844;13662;13696 8
+  .bots give Argyllra 271484 1 0 6652;12844;13691;13697 9
+  .bots give Argyllra 272147 1 0 6652;12844;13668 10
+  .bots give Argyllra 272148 1 0 6652;12842;13668 11
+  .bots give Argyllra 270167 1 0 6652;12844;13333 12
+  .bots give Argyllra 274495 1 0 6652;12843 13
+
+bot Joelra human male warlock affliction
+  spec affliction
+  .bots give Joelra 271546 1 0 6652;12846;13692;13696;13698 0
+  .bots give Joelra 272228 1 0 6652;12845;13668 1
+  .bots give Joelra 271544 1 0 1558;6652;12841;13694;13697 2
+  .bots give Joelra 271549 1 0 1574;6652;12846;13690;13698 4
+  .bots give Joelra 272237 1 0 6652;12842;13662;13696 5
+  .bots give Joelra 271545 1 0 1574;6652;12846;13693;13698 6
+  .bots give Joelra 272232 1 0 6652;12838;13662 7
+  .bots give Joelra 272238 1 0 6652;12842;13662;13696 8
+  .bots give Joelra 271547 1 0 6652;12842;13691;13697 9
+  .bots give Joelra 272150 1 0 6652;12846;13668 10
+  .bots give Joelra 251513 1 0 8960;12214;12497;13667;13751;13836;14001 11
+  .bots give Joelra 251792 1 0 6652;12846 12
+  .bots give Joelra 274493 1 0 6652;12844 13
+  .bots give Joelra 272226 1 0 6652;12846;13662 14
+  .bots give Joelra 272266 1 0 6652;12846 15
+  .bots give Joelra 272275 1 0 6652;12846 16
+
+bot Gunnarra human male paladin retribution
+  spec retribution
+  .bots give Gunnarra 271465 1 0 6652;12846;13692;13696;13698 0
+  .bots give Gunnarra 272229 1 0 6652;12846;13668 1
+  .bots give Gunnarra 271463 1 0 6652;12846;13694;13697 2
+  .bots give Gunnarra 271468 1 0 6652;12846;13690;13698 4
+  .bots give Gunnarra 272261 1 0 6652;12846;13662;13696 5
+  .bots give Gunnarra 271464 1 0 6652;12846;13693;13698 6
+  .bots give Gunnarra 272256 1 0 6652;12846;13662 7
+  .bots give Gunnarra 272262 1 0 6652;12846;13662;13696 8
+  .bots give Gunnarra 271466 1 0 6652;12846;13691;13697 9
+  .bots give Gunnarra 272150 1 0 6652;12842;13668 10
+  .bots give Gunnarra 272149 1 0 6652;12846;13668 11
+  .bots give Gunnarra 274493 1 0 6652;12846 12
+  .bots give Gunnarra 265657 1 0 6652;12846 13
+  .bots give Gunnarra 272225 1 0 6652;12843;13662 14
+  .bots give Gunnarra 237846 1 0 8791;12214;12497;12715;13751;13836;14004 15
+  .bots give Gunnarra 274493 1 0 6652;12846 12
+  .bots give Gunnarra 265657 1 0 6652;12846 13
+  .bots give Gunnarra 272225 1 0 6652;12843;13662 14
+  .bots give Gunnarra 237846 1 0 8791;12214;12497;12715;13751;13836;14004 15
+
+bot Korbanra human male priest discipline
+  spec discipline
+  .bots give Korbanra 271555 1 0 6652;12846;13692;13696;13698 0
+  .bots give Korbanra 272228 1 0 40;11215;12835;13668 1
+  .bots give Korbanra 271553 1 0 6652;12849;13334;13694;13697 2
+  .bots give Korbanra 271558 1 0 6652;12838;13690;13698 4
+  .bots give Korbanra 268232 1 0 6652;12849;13334;13662;13696 5
+  .bots give Korbanra 271554 1 0 6652;12846;13334;13693;13698 6
+  .bots give Korbanra 272232 1 0 6652;12846;13662 7
+  .bots give Korbanra 272238 1 0 6652;12841;13662;13695 8
+  .bots give Korbanra 271556 1 0 6652;12846;13691;13697 9
+  .bots give Korbanra 171699 1 0 7756;8902;12699;12845;13668 10
+  .bots give Korbanra 272148 1 0 6652;11215;12838;13668 11
+  .bots give Korbanra 274493 1 0 6652;12844 12
+  .bots give Korbanra 274493 1 0 6652;12838 13
+  .bots give Korbanra 259360 1 0 6652;12830;13662 14
+  .bots give Korbanra 272273 1 0 6652;12846 15
+  .bots give Korbanra 273779 1 0 6652;12699;12838;13439 16
+  .bots give Korbanra 273779 1 0 6652;12699;12838;13439 16
+  .bots give Korbanra 272228 1 0 40;11215;12835;13668 1
+  .bots give Korbanra 271553 1 0 6652;12849;13334;13694;13697 2
+  .bots give Korbanra 271558 1 0 6652;12838;13690;13698 4
+  .bots give Korbanra 268232 1 0 6652;12849;13334;13662;13696 5
+  .bots give Korbanra 271554 1 0 6652;12846;13334;13693;13698 6
+  .bots give Korbanra 272232 1 0 6652;12846;13662 7
+  .bots give Korbanra 272238 1 0 6652;12841;13662;13695 8
+  .bots give Korbanra 271556 1 0 6652;12846;13691;13697 9
+
+bot Elrondra nightelf male demonhunter vengeance
+  spec vengeance
+  .bots give Elrondra 271537 1 0 6652;12850;13334;13692;13696;13698;13847 0
+  .bots give Elrondra 268265 1 0 6652;12851;13334;13668;13987 1
+  .bots give Elrondra 271535 1 0 6652;12849;13440;13694;13697 2
+  .bots give Elrondra 271540 1 0 1558;12841;13690;13698 4
+  .bots give Elrondra 244573 1 0 8793;8960;12214;12384;12497;13696;13751;14001 5
+  .bots give Elrondra 271536 1 0 6652;12846;13334;13693;13698 6
+  .bots give Elrondra 272240 1 0 6652;12841;13662 7
+  .bots give Elrondra 268240 1 0 6652;12841;13334;13662;13696 8
+  .bots give Elrondra 271538 1 0 1574;6652;12846;13334;13691;13697 9
+  .bots give Elrondra 251148 1 0 6652;12699;12838;13439;13668 10
+  .bots give Elrondra 251136 1 0 6652;12699;12846;13440;13668 11
+  .bots give Elrondra 270164 1 0 6652;12854;13334 12
+  .bots give Elrondra 250215 1 0 6652;12846 13
+  .bots give Elrondra 279217 1 0 6652;12838;13662 14
+  .bots give Elrondra 237840 1 0 8793;8960;12214;12497;13667;13751;13771;13836;14001 15
+  .bots give Elrondra 272277 1 0 6652;12846 16
+  .bots give Elrondra 268265 1 0 6652;12851;13334;13668;13987 1
+  .bots give Elrondra 271535 1 0 6652;12849;13440;13694;13697 2
+  .bots give Elrondra 271540 1 0 1558;12841;13690;13698 4
+  .bots give Elrondra 244573 1 0 8793;8960;12214;12384;12497;13696;13751;14001 5
+  .bots give Elrondra 271536 1 0 6652;12846;13334;13693;13698 6
+  .bots give Elrondra 272240 1 0 6652;12841;13662 7
+  .bots give Elrondra 268240 1 0 6652;12841;13334;13662;13696 8
+  .bots give Elrondra 271538 1 0 1574;6652;12846;13334;13691;13697 9
+
+bot Keelorra voidelf male mage frost
+  spec frost
+  .bots give Keelorra 271564 1 0 6652;12846;13440;13692;13696;13698 0
+  .bots give Keelorra 268265 1 0 6652;12838;13333;13668;13987 1
+  .bots give Keelorra 271562 1 0 6652;12846;13694;13697 2
+  .bots give Keelorra 271567 1 0 6652;12846;13690;13698 4
+  .bots give Keelorra 272237 1 0 6652;12842;13662;13696 5
+  .bots give Keelorra 271563 1 0 6652;12846;13334;13693;13698 6
+  .bots give Keelorra 272232 1 0 6652;12842;13662 7
+  .bots give Keelorra 272238 1 0 6652;12846;13662;13696 8
+  .bots give Keelorra 271565 1 0 1574;6652;12846;13691;13697 9
+  .bots give Keelorra 251148 1 0 6652;12699;12845;13440;13668 10
+  .bots give Keelorra 272150 1 0 6652;12843;13668 11
+  .bots give Keelorra 250215 1 0 6652;12699;12846;13440 12
+  .bots give Keelorra 270164 1 0 6652;12846;13333 13
+  .bots give Keelorra 272225 1 0 6652;12842;13662 14
+  .bots give Keelorra 272266 1 0 6652;12846 15
+  .bots give Keelorra 272275 1 0 6652;12846 16
+
+bot Maddoxra human male rogue outlaw
+  spec outlaw
+  .bots give Maddoxra 273791 1 0 42;12699;12846;13440;13662;13696 0
+  .bots give Maddoxra 272229 1 0 6652;12846;13668 1
+  .bots give Maddoxra 272244 1 0 6652;12846;13662 2
+  .bots give Maddoxra 251226 1 0 6652;12699;12846;13440;13662 4
+  .bots give Maddoxra 275513 1 0 6652;12844;13662;13696 5
+  .bots give Maddoxra 277783 1 0 41;12838;13662 6
+  .bots give Maddoxra 251153 1 0 6652;12699;12838;13440;13662 7
+  .bots give Maddoxra 272246 1 0 6652;12843;13662;13696 8
+  .bots give Maddoxra 272241 1 0 6652;12842;13662 9
+  .bots give Maddoxra 279010 1 0 6652;12838;13668 10
+  .bots give Maddoxra 272150 1 0 6652;12844;13668 11
+  .bots give Maddoxra 274497 1 0 41;12838 12
+  .bots give Maddoxra 248583 1 0 6652;12844;13183 13
+  .bots give Maddoxra 272230 1 0 6652;12842;13662 14
+  .bots give Maddoxra 275535 1 0 6652;12844 16
+
+bot Benesra human male paladin retribution
+  spec retribution
+  .bots give Benesra 271465 1 0 6652;12846;13692;13696;13698 0
+  .bots give Benesra 272229 1 0 6652;12846;13668 1
+  .bots give Benesra 271463 1 0 6652;12846;13694;13697 2
+  .bots give Benesra 271468 1 0 6652;12846;13690;13698 4
+  .bots give Benesra 272261 1 0 6652;12846;13662;13696 5
+  .bots give Benesra 271464 1 0 6652;12846;13693;13698 6
+  .bots give Benesra 272256 1 0 6652;12846;13662 7
+  .bots give Benesra 272262 1 0 6652;12846;13662;13696 8
+  .bots give Benesra 271466 1 0 6652;12846;13691;13697 9
+  .bots give Benesra 272150 1 0 6652;12842;13668 10
+  .bots give Benesra 272149 1 0 6652;12846;13668 11
+  .bots give Benesra 274493 1 0 6652;12846 12
+  .bots give Benesra 265657 1 0 6652;12846 13
+  .bots give Benesra 272225 1 0 6652;12843;13662 14
+  .bots give Benesra 237846 1 0 8791;12214;12497;12715;13751;13836;14004 15
+  .bots give Benesra 272229 1 0 6652;12846;13668 1
+  .bots give Benesra 271463 1 0 6652;12846;13694;13697 2
+  .bots give Benesra 271468 1 0 6652;12846;13690;13698 4
+  .bots give Benesra 272261 1 0 6652;12846;13662;13696 5
+  .bots give Benesra 272225 1 0 6652;12843;13662 14
+  .bots give Benesra 237846 1 0 8791;12214;12497;12715;13751;13836;14004 15
+
+bot Gregoryra human male hunter marksmanship
+  spec marksmanship
+  .bots give Gregoryra 271492 1 0 6652;12846;13440;13692;13696;13698 0
+  .bots give Gregoryra 272229 1 0 6652;12846;13668 1
+  .bots give Gregoryra 271490 1 0 6652;12846;13694;13697 2
+  .bots give Gregoryra 271495 1 0 6652;12846;13690;13698 4
+  .bots give Gregoryra 272253 1 0 6652;12844;13662;13696 5
+  .bots give Gregoryra 271491 1 0 6652;12846;13693;13698 6
+  .bots give Gregoryra 272248 1 0 6652;12846;13662 7
+  .bots give Gregoryra 272254 1 0 6652;12846;13662;13696 8
+  .bots give Gregoryra 271493 1 0 6652;12846;13691;13697 9
+  .bots give Gregoryra 272147 1 0 6652;12846;13668 10
+  .bots give Gregoryra 272148 1 0 6652;12842;13668 11
+  .bots give Gregoryra 274493 1 0 6652;12842 12
+  .bots give Gregoryra 251785 1 0 6652;12842 13
+  .bots give Gregoryra 271487 1 0 1571;6652;12845 14
+  .bots give Gregoryra 272278 1 0 6652;12846 15
+  .bots give Gregoryra 272229 1 0 6652;12846;13668 1
+  .bots give Gregoryra 271490 1 0 6652;12846;13694;13697 2
+  .bots give Gregoryra 271495 1 0 6652;12846;13690;13698 4
+  .bots give Gregoryra 272253 1 0 6652;12844;13662;13696 5
+
