@@ -990,6 +990,8 @@ bool BotHazard::IsCarriedSpotSafe(CarriedQuery const& query, float x, float y)
         return false;
     if (query.MaxTravel > 0.0f && std::hypot(x - query.Base.BotX, y - query.Base.BotY) > query.MaxTravel)
         return false;
+    if (query.HasMinFrom && std::hypot(x - query.MinFromX, y - query.MinFromY) < query.MinFromYd)
+        return false;
     return true;
 }
 
@@ -1041,6 +1043,15 @@ BotHazard::EscapeChoice BotHazard::ChooseCarriedSpot(CarriedQuery const& query)
             float const angle = float(2.0 * M_PI) * float(i) / float(RING_ANGLES);
             consider(query.Base.BotX + std::cos(angle) * radius, query.Base.BotY + std::sin(angle) * radius, EscapeKind::Ring);
         }
+    // A minimum distance from a point can lie past the bot's rings: rings round that point as well.
+    if (query.HasMinFrom)
+        for (float const extra : { 1.0f, 4.0f, 8.0f, 12.0f })
+            for (uint32 i = 0; i < RING_ANGLES; ++i)
+            {
+                float const angle = float(2.0 * M_PI) * float(i) / float(RING_ANGLES);
+                float const radius = query.MinFromYd + extra;
+                consider(query.MinFromX + std::cos(angle) * radius, query.MinFromY + std::sin(angle) * radius, EscapeKind::Ring);
+            }
 
     std::stable_sort(ranked.begin(), ranked.end(), [](auto const& left, auto const& right) { return left.first < right.first; });
     for (auto const& entry : ranked)

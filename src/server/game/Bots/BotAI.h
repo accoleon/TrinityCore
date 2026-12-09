@@ -630,6 +630,24 @@ private:
     /// A member sent to step on one of the encounter's intercept adds walks onto it; true while that owns the bot's
     /// movement.
     bool UpdateEncounterIntercept();
+    /// The target of an encounter's walk-out cast (or the carrier of its aura) walks the rule's yards from the other
+    /// members until the cast and the aura end; true while that owns the bot's movement.
+    bool UpdateEncounterWalkOut();
+    /// The tank the encounter's boss is on holds it at the encounter's stand (the rule's distance from the no-go disk's
+    /// centre on its bearing); a party tank whose boss is on the other tank stands as melee. True while that owns the
+    /// movement.
+    bool UpdateEncounterTankStand(Unit* target);
+    /// A melee member whose target is near the encounter's no-go disk stands round it outside the disk, or at the
+    /// disk's rim when every melee spot is inside; true while that owns the movement.
+    bool UpdateEncounterMeleeRim(Unit* target);
+    /// A ranged damage dealer or a healer takes its slot on the encounter's arc round the no-go disk; true while that
+    /// owns the movement (false when the slot does not reach the target and the ordinary stand runs).
+    bool UpdateEncounterRoleStand(Unit* target, CombatPosture posture);
+    /// A point move to (x, y, z) that goes round the encounter's no-go disk (re-issued at most every 500 ms or on a
+    /// new point).
+    void EncounterMoveTo(float x, float y, float z, char const* why);
+    /// Every 5 s in an encounter with a no-go disk: the member's and the boss's distance from its centre.
+    void SampleEncounterStand();
     /// While the boss carries the encounter's shield aura, the marked priority add a tank fights instead; nullptr else.
     Unit* EncounterShieldedTankPick(uint8* iconOut);
     /// The encounter's spread add this damage dealer takes (the dealers in guid order over the adds nearest the boss's
@@ -931,6 +949,21 @@ private:
     /// The intercept add this bot is sent to step on, and its last move order.
     ObjectGuid _encounterInterceptAdd;
     uint32 _encounterInterceptMoveMs = 0;
+    /// The walk-out under way: its cast, its spot, whether its aura has landed.
+    bool _encounterWalkOut = false;
+    uint32 _encounterWalkOutSpell = 0;
+    float _encounterWalkOutX = 0.0f;
+    float _encounterWalkOutY = 0.0f;
+    bool _encounterWalkOutLanded = false;
+    bool _encounterWalkOutRefusedLogged = false;
+    /// The last encounter stand move order (`EncounterMoveTo`) and its point.
+    uint32 _encounterMoveMs = 0;
+    float _encounterMoveX = 0.0f;
+    float _encounterMoveY = 0.0f;
+    /// The last stand line per kind (tank, melee rim, role) and the last 5 s sample.
+    uint32 _encounterStandLogMs = 0;
+    uint8 _encounterStandKind = 0;
+    uint32 _encounterSampleMs = 0;
     /// What the last threat check decided: true while the bot holds its swing on
     /// `_assistTarget` because of the ceiling. Only the *transition* is logged,
     /// so a held fight is one line, not one per tick - and a hold that lasts
