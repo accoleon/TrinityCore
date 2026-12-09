@@ -1,0 +1,5 @@
+id  start                     map  encounter                difficulty   result  duration  players  raid_dps
+ 1  2026-12-09 00:06:33 PST  3004  The Coiled Altar (3429)  Raid Finder  kill    6:55      25/0       756953
+ 2  2026-12-09 00:14:48 PST  3004  Ula'tek (3492)           Raid Finder  kill    8:31      25/0       839277
+(times PST (America/Los_Angeles; --utc for UTC); players = bots/humans; raid_dps = damage rows / duration)
+one pull: tools/telemetry/telemetry i1385v2 encounter <id>
