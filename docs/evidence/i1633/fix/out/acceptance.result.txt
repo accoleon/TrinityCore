@@ -1,0 +1,18 @@
+PASS  1  log  2 >= 1  Stage 'raid26.stage' done: 155 lines, 155 ok, 0 failed, 0 re
+PASS  2  log  1 >= 1  Stage 'party5.stage' done: 35 lines, 35 ok, 0 failed, 0 refu
+PASS  3  db  25 == 25  SELECT COUNT(*) FROM characters WHERE level=90 AND FIND_IN_S
+PASS  4  db  1 == 1  SELECT COUNT(*) FROM characters WHERE level=89 AND name='Phi
+PASS  5  db  1 == 1  SELECT o.data FROM character_queststatus_objectives o JOIN c
+PASS  6  db  3 == 3  SELECT COUNT(*) FROM bot_talent_override o JOIN characters c
+PASS  7  db  1 == 1  SELECT COUNT(DISTINCT g.guid) FROM group_member m JOIN `grou
+PASS  8  db  5 == 5  SELECT COUNT(*) FROM group_member m JOIN characters c ON c.g
+PASS  10  log  2 >= 1  Stage 'raid26.stage' world thread: the runner's longest upda
+PASS  11  db  0 == 0  SELECT COUNT(*) FROM character_bot_roster r JOIN characters 
+PASS  12  db  11 == 11  SELECT COUNT(DISTINCT account) FROM characters WHERE FIND_IN
+PASS  13  db  40 == 40  SELECT COUNT(*) FROM characters WHERE FIND_IN_SET(name,'Lero
+PASS  14  db  0 == 0  SELECT COUNT(*) FROM character_queststatus_rewarded q JOIN c
+PASS  15  db  0 == 0  SELECT r.gear_pinned FROM character_bot_roster r JOIN charac
+PASS  16  db  28 >= 26  SELECT COUNT(*) FROM character_bot_roster WHERE gear_pinned 
+PASS  17  db  26 == 26  SELECT c.race FROM characters c WHERE c.name='Fixpanda'
+PASS  18  log  0 == 0  create_failed
+check: 17 passed, 0 failed

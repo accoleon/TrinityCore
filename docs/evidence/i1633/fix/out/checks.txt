@@ -1,0 +1,72 @@
+== .bots stage check fix01-player-takeover.stage
+L4: warning: bot 'Rayna' is an existing player character (guid Player-1-00000008, account 1), not a bot: its create fails and its other lines are skipped
+Bots: Rayna
+Stage 'fix01-player-takeover.stage' passes: 1 bots, 5 actions, 1 warning(s).
+== .bots stage check fix02-bots40.stage
+Bots: Leroy,Warin,Clement,Hadrian,Sage,Alonso,Dalar,Shal,Symon,Fordred,Holden,Ethon,Lashan,Kalvin,Wymon,Reese,Curtis,Ashton,Apollo,Peril,Zann,Carl,Geoff,Jessie,Yani,Conjurus,Geros,Morlune,Galan,Jesse,Halsey,Elroy,Corey,Artim,Wayne,Paul,Harold,Daniel,Aran,Malak
+Stage 'fix02-bots40.stage' passes: 40 bots, 160 actions, 0 warning(s).
+== .bots stage check fix02-bots40.stage
+Bots: Leroy,Warin,Clement,Hadrian,Sage,Alonso,Dalar,Shal,Symon,Fordred,Holden,Ethon,Lashan,Kalvin,Wymon,Reese,Curtis,Ashton,Apollo,Peril,Zann,Carl,Geoff,Jessie,Yani,Conjurus,Geros,Morlune,Galan,Jesse,Halsey,Elroy,Corey,Artim,Wayne,Paul,Harold,Daniel,Aran,Malak
+Stage 'fix02-bots40.stage' passes: 40 bots, 160 actions, 0 warning(s).
+== .bots stage check fix03-quest-layers.stage
+Bots: Fixquest
+Stage 'fix03-quest-layers.stage' passes: 1 bots, 5 actions, 0 warning(s).
+== .bots stage check fix04-simc-noslots.stage
+Bots: Fixsimc
+Stage 'fix04-simc-noslots.stage' passes: 1 bots, 5 actions, 0 warning(s).
+== .bots stage check fix04-gear-empty.stage
+L4: a gear block lists no slot lines (use `gear provision ...`, or list the slots)
+Stage 'fix04-gear-empty.stage' refused: 1 error(s), 0 warning(s).
+== .bots stage check fix05-talents-spec.stage
+Bots: Fixtal
+Stage 'fix05-talents-spec.stage' passes: 1 bots, 6 actions, 0 warning(s).
+== .bots stage check fix06-groups.stage
+L6: 'Fixga' is listed twice in this party
+L7: bot 'Fixgb' is in two groups (L6 and L7)
+L7: a party takes 2-5 bots, not 1
+L8: the party mixes factions: Fixgd (Alliance), Fixgo (Horde)
+Stage 'fix06-groups.stage' refused: 4 error(s), 0 warning(s).
+== .bots stage check fix06-faction.stage
+L6: warning: bot 'Fixpandb': race 24 has a form per faction; Neutral (race 24) is taken - write alliance or horde to pick
+Bots: Fixpanda,Fixpandb,Fixdrac
+Stage 'fix06-faction.stage' passes: 3 bots, 9 actions, 1 warning(s).
+== .bots stage check fix07-gear.stage
+L7: bot 'Fixwa': slot off_hand item 251885: an off-hand weapon, and class 2 spec 65 cannot dual wield
+L13: bot 'Fixwb': slot off_hand item 268215: a two-handed weapon (INVTYPE_2HWEAPON) in the off hand needs Titan's Grip (a Fury warrior)
+L13: bot 'Fixwb': slot off_hand item 268215: the main hand 237846 is two-handed and only Titan's Grip (a Fury warrior) wears an off hand beside it
+L19: bot 'Fixwc': slot main_hand item 237846: weapon subclass 8 needs skill 55, which race 1 class 8 never has
+L25: bot 'Fixwd': slot finger1 item 272150: enchant 1900 does not fit the item (item class 4 subclass 0 inventory type 11; spell 20034 wants class 2 subclass mask 0xAE7F3 inventory type mask 0x0)
+L25: bot 'Fixwd': slot trinket1 item 274493: gem_id lists 1 gem(s) and the item has 0 socket(s) with its bonus lists
+L25: bot 'Fixwd': slot finger2 item 272150: item 272150 is unique (unique-equipped or max count 1) and is in finger1 too
+L25: bot 'Fixwd': items 236881,236882 share the equip limit category 680 (Void-Touched), at most 1 equipped, 2 listed
+Stage 'fix07-gear.stage' refused: 8 error(s), 0 warning(s).
+== .bots stage check fix07-titangrip.stage
+Bots: Fixwf
+Stage 'fix07-titangrip.stage' passes: 1 bots, 5 actions, 0 warning(s).
+== .bots stage check fix08-validation.stage
+L4: chromietime 'nosuchera' is not a timeline record id or era keyword of this client's records (`.chromietime list`), nor off
+L7: gear provision: 'legendary' is not tank|healer|dps or one of normal|heroic|mythic|mplus <n>|raid
+L10: gear provision: mplus takes a keystone level of 2 or more, not '1'
+L13: '0 99999 99999 0': the coordinates are not valid on map 0 (MapManager::IsValidMapCoord)
+L16: bot 'Fixve': level 300 is out of range 1-90
+L19: level 'ninety' is not a number (usage: level <n>)
+Stage 'fix08-validation.stage' refused: 6 error(s), 0 warning(s).
+== .bots stage check fix08-namelist.stage
+Bots: Fixna,Fixnb,Fixnc
+Stage 'fix08-namelist.stage' passes: 3 bots, 12 actions, 0 warning(s).
+== .bots stage check fix10-pin.stage
+Bots: Fixpin
+Stage 'fix10-pin.stage' passes: 1 bots, 7 actions, 0 warning(s).
+== .bots stage check fix11-create10.stage
+Bots: Tock,Grommet,Spheed,Hammer,Lem,Airor,Lopper,Trowel,Basillus,Mickle
+Stage 'fix11-create10.stage' passes: 10 bots, 40 actions, 0 warning(s).
+== .bots stage check raid26.stage
+L140: warning: bot 'Hrwarr': race 86 has a form per faction; Alliance (race 86) is taken - write alliance or horde to pick
+L159: warning: bot 'Hrdruid': race 86 has a form per faction; Alliance (race 86) is taken - write alliance or horde to pick
+L178: warning: bot 'Zenet': race 52 has a form per faction; Alliance (race 52) is taken - write alliance or horde to pick
+L197: warning: bot 'Kozal': race 52 has a form per faction; Alliance (race 52) is taken - write alliance or horde to pick
+Bots: Phillip,Agdem,Yves,Sarsam,Halsey,Fanley,Kevyn,Jayson,Hrwarr,Hrdruid,Zenet,Kozal,Wgwarr,Wghunt,Wgdruid,Wgmage,Anders,Argyll,Joel,Gunnar,Korban,Elrond,Keelor,Edward,Raiford,Jairund
+Stage 'raid26.stage' passes: 26 bots, 155 actions, 4 warning(s).
+== .bots stage check party5.stage
+Bots: Stpala,Stpalb,Stpalc,Stsimc,Stquest
+Stage 'party5.stage' passes: 5 bots, 35 actions, 0 warning(s).

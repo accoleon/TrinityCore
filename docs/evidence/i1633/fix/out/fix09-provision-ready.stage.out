@@ -1,0 +1,9 @@
+L3 ok 10 Fixprov create 1 1 0 | Created bot 'Fixprov' (guid Player-1-000000E8) on game account 2#103, mode staged.
+L3 ok 0 Fixprov login | Bot 'Fixprov' is logging in (roster: enabled).
+L4 ok 13 Fixprov level 10 | Bot 'Fixprov' level 1 -> 10.
+L3 ok 1 Fixprov spec 71 | Bot 'Fixprov' specialization: arms.
+L6 ok 10 Fixprov gear provision dps | Fixprov provisioned 15 item(s); equipped: 15 slot(s), avg ilvl 23.5, lowest chest 10 (Whispering Vest), bot level 10
+L5 ok 0 Fixprov goal none | Bot 'Fixprov' goal set to 'none'.
+L7 ok 9 Fixprov .bots gear Fixprov provision dps | Fixprov provisioned 0 item(s); equipped: 15 slot(s), avg ilvl 23.5, lowest chest 10 (Whispering Vest), bot level 10
+Fixprov: created, Alliance, level 10, Arms, gear 15/15 ilvl 23.5, goal none
+Stage 'fix09-provision-ready.stage' done: 7 lines, 7 ok, 0 failed, 0 refused, 0 timed out, 49 ms

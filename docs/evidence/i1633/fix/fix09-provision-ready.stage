@@ -1,6 +1,5 @@
 # The `gear provision` property and a `.bots gear` escape line wait like `give` for equip readiness (combat, stun,
-# charm, a cast). The bot is first put beside Hogger's gnolls by an escape line of a first run (fix09-provision-pull);
-# this file's provision lines then wait on combat in `.bots stage status` instead of failing with an inventory result.
+# charm, a cast; IsLaneReady passes equip = true for the verbs give and gear). A bot out of combat runs both at once.
 bot Fixprov Human Male Warrior Arms
   level 10
   goal none
