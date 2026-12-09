@@ -1,0 +1,4 @@
+db world "SELECT COUNT(*) FROM gameobject WHERE guid BETWEEN 99530000 AND 99539999" == 1084
+db world "SELECT Data1 FROM gameobject_template WHERE entry = 432893" == 432893
+db world "SELECT COUNT(*) FROM gameobject WHERE id = 432893 AND guid BETWEEN 99530000 AND 99539999" == 5
+log Bots.log "no_drop_source" == 0
