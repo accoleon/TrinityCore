@@ -1,0 +1,409 @@
+encounter 5: Nek'zali the Soulcoiler (3470), Raid Finder, map 3004, wipe, 5:40 (340.5 s), group 25, started 2026-12-09 14:34:37 PST
+
+Damage done
+player     spec                   role     ilvl  bot    amount    dps  share%  active%  cast/min  deaths  ref_dps  vs_ref  ref_share%  ref_n
+Hrwarrat   Warrior-Fury           dps     316.3  bot  15969229  46894     9.7     46.9      31.7       2    68831    0.68         3.4     21
+Yvesat     Warlock-Affliction     dps     316.5  bot  11324273  33254     6.9     66.7      29.8       1    99834    0.33         4.2     17
+Sarsamat   Druid-Balance          dps     316.1  bot  11303774  33193     6.9     46.6      35.6       1    61377    0.54         3.2     18
+Joelat     Warlock-Affliction     dps     316.5  bot  10489551  30803     6.4     53.6      24.7       1    99834    0.31         4.2     17
+Hrdruidat  Druid-Balance          dps     319.3  bot   9885071  29027     6.0     41.1      32.1       1    61377    0.47         3.2     18
+Argyllat   Shaman-Elemental       dps     315.3  bot   9832641  28874     6.0     44.9      28.9       1   169454    0.17         7.7     38
+Keelorat   Mage-Frost             dps     316.7  bot   9542697  28022     5.8     45.8      25.2       1    65500    0.43         3.5     13
+Gregoryat  Hunter-Marksmanship    dps     317.8  bot   8715359  25593     5.3     40.2      87.6       1    89149    0.29         4.8     14
+Wgwarrat   Warrior-Arms           dps     301.8  bot   8271582  24289     5.0     37.8      23.8       1   109893    0.22         4.9     27
+Gunnarat   Paladin-Retribution    dps     320.1  bot   8038380  23605     4.9     40.9      43.9       1    89894    0.26         3.9     57
+Benesat    Paladin-Retribution    dps     320.1  bot   7830059  22993     4.8     40.4      43.0       1    89894    0.26         3.9     57
+Wgdruidat  Druid-Balance          dps     316.1  bot   7775765  22833     4.7     34.6      26.8       1    61377    0.37         3.2     18
+Kevynat    Hunter-BeastMastery    dps     317.8  bot   6585106  19337     4.0     31.4      40.0       1   107545    0.18         5.4     58
+Kozalat    Evoker-Devastation     dps     317.7  bot   5334348  15664     3.3     44.5      21.8       1   103898    0.15         4.9      8
+Wghuntat   Hunter-Survival        dps     317.3  bot   5217406  15321     3.2     43.2      41.4       1    71765    0.21         3.4      5
+Andersat   Monk-Windwalker        dps     301.3  bot   4318669  12682     2.6     30.6      16.2       1   145307    0.09         6.0     19
+Halseyat   Warrior-Protection     tank    316.3  bot   4095598  12027     2.5     40.9      28.7       2    69859    0.17         3.1      9
+Wgmageat   Mage-Arcane            dps     316.7  bot   4078651  11977     2.5     50.7      25.9       1   141517    0.08         5.4     43
+Agdemat    Shaman-Restoration     healer  319.7  bot   4064287  11935     2.5     75.7     170.2       1    17050    0.70         0.8     29
+Maddoxat   Rogue-Outlaw           dps     311.1  bot   3564442  10467     2.2     39.1      24.5       1    72941    0.14         3.9      6
+Fanleyat   Paladin-Holy           healer  316.7  bot   2234495   6562     1.4     77.8      77.7       1    11299    0.58         0.6     35
+Jaysonat   Monk-Mistweaver        healer  318.7  bot   2176962   6393     1.3     58.7      34.4       1    15326    0.42         0.8      7
+Korbanat   Priest-Discipline      healer  298.7  bot   1716470   5040     1.0     59.8      53.2       1    15550    0.32         1.1     12
+Elrondat   DemonHunter-Vengeance  tank    316.5  bot   1609713   4727     1.0     31.4      58.8       1    51393    0.09         2.3      7
+Zenetat    Evoker-Preservation    healer  316.1  bot     96511    283     0.1     53.4      27.8       1     9335    0.03         0.4     12
+
+Healing done
+player     spec                   role     ilvl    amount     hps  share%  overheal%  ref_hps  vs_ref  ref_share%  ref_ovh%  ref_n
+Fanleyat   Paladin-Holy           healer  316.7  44552746  130829    33.3       34.7    55600    2.35        16.2      60.9     35
+Jaysonat   Monk-Mistweaver        healer  318.7  27239560   79989    20.4       27.8    52363    1.53        15.2      50.0      7
+Korbanat   Priest-Discipline      healer  298.7  19494150   57244    14.6        7.7    70225    0.82        17.0      57.4     12
+Agdemat    Shaman-Restoration     healer  319.7  14834305   43561    11.1        9.2    45395    0.96        11.3      57.0     31
+Zenetat    Evoker-Preservation    healer  316.1  13925097   40891    10.4       15.7    52592    0.78        13.4      70.2     12
+Benesat    Paladin-Retribution    dps     320.1   1946152    5715     1.5       34.1     5163    1.11         1.2      47.3     57
+Keelorat   Mage-Frost             dps     316.7   1831979    5380     1.4        0.0     2358    2.28         0.7       0.8     10
+Argyllat   Shaman-Elemental       dps     315.3   1232182    3618     0.9        0.0     1211    2.99         0.3      56.3     36
+Gunnarat   Paladin-Retribution    dps     320.1   1028138    3019     0.8        0.0     5163    0.58         1.2      47.3     57
+Sarsamat   Druid-Balance          dps     316.1    937116    2752     0.7       45.2     1655    1.66         0.4      17.5     18
+Halseyat   Warrior-Protection     tank    316.3    854288    2509     0.6        0.0     6944    0.36         1.9      50.9      9
+Elrondat   DemonHunter-Vengeance  tank    316.5    846698    2486     0.6       50.6    18465    0.13         4.5      63.6      7
+Yvesat     Warlock-Affliction     dps     316.5    816091    2396     0.6       26.1     6549    0.37         1.7      22.4     17
+Hrdruidat  Druid-Balance          dps     319.3    714410    2098     0.5       48.2     1655    1.27         0.4      17.5     18
+Wgdruidat  Druid-Balance          dps     316.1    640382    1880     0.5       52.7     1655    1.14         0.4      17.5     18
+Andersat   Monk-Windwalker        dps     301.3    550195    1616     0.4                5297    0.31         1.3      45.3     19
+Joelat     Warlock-Affliction     dps     316.5    493303    1449     0.4       36.0     6549    0.22         1.7      22.4     17
+Wgmageat   Mage-Arcane            dps     316.7    458070    1345     0.3        0.0     3447    0.39         0.9       8.4     33
+Kevynat    Hunter-BeastMastery    dps     317.8    419025    1230     0.3        0.0     1707    0.72         0.4      46.0     55
+Wghuntat   Hunter-Survival        dps     317.3    408318    1199     0.3        0.2     3982    0.30         1.0      21.6      5
+Gregoryat  Hunter-Marksmanship    dps     317.8    378532    1112     0.3        0.0     4490    0.25         1.4      40.1     12
+Wgwarrat   Warrior-Arms           dps     301.8    105559     310     0.1       10.2     4165    0.07         1.2      38.8     27
+Maddoxat   Rogue-Outlaw           dps     311.1     68655     202     0.1                3162    0.06         0.7      37.4      6
+Hrwarrat   Warrior-Fury           dps     316.3     39784     117     0.0        0.0     4515    0.03         1.1      52.8     21
+
+Damage taken by player
+player     role     amount  absorbed   dtps  deaths
+Jaysonat   healer  8492627   1934157  24939       1
+Fanleyat   healer  8162974    449094  23971       1
+Yvesat     dps     7631376    827706  22410       1
+Wgdruidat  dps     7494473   1128557  22007       1
+Agdemat    healer  7238308    941452  21255       1
+Argyllat   dps     6704130   1679747  19687       1
+Korbanat   healer  6526490    776798  19165       1
+Benesat    dps     6278143    570830  18436       1
+Kevynat    dps     6254765    305214  18367       1
+Wghuntat   dps     6210104    546029  18236       1
+Kozalat    dps     6192867    534624  18185       1
+Gunnarat   dps     6153759    896527  18070       1
+Maddoxat   dps     6133693    457889  18012       1
+Zenetat    healer  6010147    523660  17649       1
+Keelorat   dps     5962486   1677780  17509       1
+Wgmageat   dps     5886902    758347  17287       1
+Joelat     dps     5823738    970100  17101       1
+Halseyat   tank    5782417    962292  16980       2
+Gregoryat  dps     5547619   1274357  16291       1
+Sarsamat   dps     5498521   1023333  16146       1
+Andersat   dps     5333603   1033141  15662       1
+Hrdruidat  dps     5278036    945181  15499       1
+Hrwarrat   dps     5029675    136233  14770       2
+Wgwarrat   dps     4831381    410309  14187       1
+Elrondat   tank    3399294    136149   9982       1
+
+Damage taken by ability (top 10)
+  spell  ability             attacker                    amount  share%  absorbed  hits  max_hit  victims
+1288772  Soulcoil Rite       Nek'zali the Soulcoiler  104638213    68.0  14845818  3353    75027       25
+1287434  Essence Rend        Nek'zali the Soulcoiler   12185745     7.9   1825722   441   380949       19
+1288554  Latent Cultist      Nek'zali the Soulcoiler   10087781     6.6    688561   101   601932       19
+1307939  Corpse Blight       Nek'zali the Soulcoiler    5230600     3.4    972746  3144     3808       25
+1294846  Anguished Echoes    Nek'zali the Soulcoiler    3974184     2.6    216031    24   448307       16
+1294729  Corpse Blight       Restless Amani             3035693     2.0    601169   443     7936       25
+1284109  Hollowing Strikes   Nek'zali the Soulcoiler    2260551     1.5    285345    69   304764        8
+1292034  Possession Barrage  Nek'zali the Soulcoiler    2036469     1.3     83259    17   402936        4
+      0  Melee               Nek'zali the Soulcoiler    1873137     1.2    248470    62   150974       11
+1292899  Latent Cultist      Nek'zali the Soulcoiler    1762668     1.1    189854    10   187031        9
+
+Spells (top 10 per player)
+player     kind    source        spell  name                          amount  share%  hits  crit%     avg  casts  ref_share%  ref_used%
+Agdemat    damage  pet 2523       3606  Searing Bolt                 3088249    76.0   652    5.1    4737    709
+Agdemat    damage               285452  Lava Burst                    664391    16.3    10  100.0   66439
+Agdemat    damage               188389  Flame Shock                   188627     4.6    62   14.5    3042               10.8       96.6
+Agdemat    damage               188196  Lightning Bolt                122561     3.0     3    0.0   40854      3        22.6       72.4
+Agdemat    damage                    0  Melee                            459     0.0     1    0.0     459
+Agdemat    heal                  77472  Healing Wave                 5764494    38.9    59   18.6   97703     59         0.0        6.5
+Agdemat    heal                  61295  Riptide                      3624683    24.4   414   21.5    8755     44         0.0       45.2
+Agdemat    heal                   1064  Chain Heal                   2719141    18.3   117   22.2   23241     32        17.5       93.5
+Agdemat    heal                  73921  Healing Rain                 1244556     8.4   316   22.8    3938     78        31.1      100.0
+Agdemat    heal    pet 3527      52042  Healing Stream Totem          728649     4.9   124    8.1    5876
+Yvesat     damage               146739  Corruption                   4537067    40.1   760   24.6    5970
+Yvesat     damage              1257065  Dark Harvest                 2245812    19.8    55   25.5   40833                0.0        5.9
+Yvesat     damage                48181  Haunt                        1291202    11.4    12   41.7  107600     13         9.8       82.4
+Yvesat     damage              1259790  Unstable Affliction           951176     8.4    68   27.9   13988     14        20.7       88.2
+Yvesat     damage               198590  Drain Soul                    724169     6.4    97   16.5    7466     30         0.0       17.6
+Yvesat     damage                  980  Agony                         544231     4.8   262   25.2    2077     26         9.9      100.0
+Yvesat     damage              1261153  Malefic Grasp                 438401     3.9    25   20.0   17536      8         0.0       29.4
+Yvesat     damage  pet 254505        0  Melee                         373018     3.3    56    0.0    6661
+Yvesat     damage               453176  Shadowbolt Volley              86361     0.8    16    0.0    5398     33
+Yvesat     damage  pet 103673        0  Melee                          83274     0.7    13    0.0    6406
+Sarsamat   damage               194153  Starfire                     3470651    30.7    60   43.3   57844     54        17.5       66.7
+Sarsamat   damage               164812  Moonfire                     3082649    27.3   355   25.9    8684
+Sarsamat   damage                78674  Starsurge                    3081920    27.3    31   48.4   99417     32        24.8       94.4
+Sarsamat   damage               164815  Sunfire                       872786     7.7   152   19.1    5742                0.0       44.4
+Sarsamat   damage               202497  Shooting Stars                581846     5.1    51   19.6   11409     51         9.7       77.8
+Sarsamat   damage               394047  Goldrinn's Fang               212927     1.9    11   18.2   19357
+Sarsamat   damage                    0  Melee                            995     0.0     1    0.0     995
+Sarsamat   heal                 474683  Aessina's Renewal             527316    56.3    11    0.0   47938                6.7       50.0
+Sarsamat   absorb               385787  Matted Fur                    409800    43.7    22    0.0   18627               26.7       61.1
+Halseyat   damage                 6572  Revenge                      1680256    41.0    47   27.7   35750     64         7.7       66.7
+Halseyat   damage                 6343  Thunder Clap                  841490    20.5    31   25.8   27145     21        21.6      100.0
+Halseyat   damage                23922  Shield Slam                   654626    16.0    14   50.0   46759     14        27.0      100.0
+Halseyat   damage               236282  Devastator                    420360    10.3    46   21.7    9138                9.3      100.0
+Halseyat   damage               385954  Shield Charge                 254126     6.2     5   40.0   50825
+Halseyat   damage                    0  Melee                         224339     5.5    46   30.4    4877
+Halseyat   damage                57755  Heroic Throw                   15362     0.4     6   66.7    2560      5
+Halseyat   damage               202168  Impending Victory               3152     0.1     1    0.0    3152      1
+Halseyat   damage               126664  Charge                          1887     0.0     2    0.0     944
+Halseyat   absorb               190456  Ignore Pain                   469808    55.0    31    0.0   15155      5        70.9      100.0
+Fanleyat   damage                25912  Holy Shock                    868776    38.9    30   66.7   28959
+Fanleyat   damage              1241413  Hammer of Wrath               617533    27.6     9   77.8   68615      9         0.0       37.1
+Fanleyat   damage               275773  Judgment                      436717    19.5    16   43.8   27295     16        27.0      100.0
+Fanleyat   damage                81297  Consecration                  183092     8.2   276   38.0     663    190
+Fanleyat   damage               415091  Shield of the Righteous        66823     3.0     3   33.3   22274      3         1.4       51.4
+Fanleyat   damage                    0  Melee                          61554     2.8    34   50.0    1810
+Fanleyat   heal                  85222  Light of Dawn               21977320    49.3  1182    0.0   18593     62        12.2       62.9
+Fanleyat   heal                  53652  Beacon of Light             10036164    22.5  1184    0.0    8476                9.7       71.4
+Fanleyat   heal                  25914  Holy Shock                   6700159    15.0    61   42.6  109839
+Fanleyat   heal                  19750  Flash of Light               3472214     7.8    49   38.8   70862     49         0.0        8.6
+Kevynat    damage               217200  Barbed Shot                  2079907    31.6   108   46.3   19258     12        16.2       96.6
+Kevynat    damage                   75  Auto Shot                    1517816    23.0    65   29.2   23351      6         8.8       91.4
+Kevynat    damage               193455  Cobra Shot                    994100    15.1    26   84.6   38235     26        11.6       86.2
+Kevynat    damage  pet 42717     17253  Bite                          672518    10.2    72    6.9    9341     81
+Kevynat    damage  pet 42717     83381  Kill Command                  560840     8.5    27    3.7   20772
+Kevynat    damage  pet 42717   1264355  Wild Thrash                   533856     8.1    20    5.0   26693
+Kevynat    damage  pet 42717         0  Melee                         203809     3.1   102    2.9    1998
+Kevynat    damage                    0  Melee                          22260     0.3    15   40.0    1484
+Kevynat    heal                 109304  Exhilaration                  257505    61.5     1    0.0  257505      1         0.0        7.3
+Kevynat    heal                 385540  Rejuvenating Wind             103000    24.6     8    0.0   12875      1
+Jaysonat   damage               468179  Rushing Wind Kick             916262    42.1    16   18.8   57266                0.0       28.6
+Jaysonat   damage               443038  Celestial Conduit             522125    24.0    20   30.0   26106
+Jaysonat   damage               457917  Courage of the White Tiger    475240    21.8    16   12.5   29702                0.0       42.9
+Jaysonat   damage               228649  Blackout Kick                 110880     5.1     9   33.3   12320
+Jaysonat   damage               100780  Tiger Palm                     89769     4.1    14   21.4    6412     14         0.0       42.9
+Jaysonat   damage               100784  Blackout Kick                  37722     1.7     3   33.3   12574      3        11.2       71.4
+Jaysonat   damage                    0  Melee                          24964     1.1     5   20.0    4993
+Jaysonat   absorb              1260681  Chi Cocoon                   7593860    27.9   545    0.0   13934
+Jaysonat   heal                 443039  Celestial Conduit            2956269    10.9    78    0.0   37901
+Jaysonat   heal                 119611  Renewing Mist                2813740    10.3   700   17.1    4020                9.9       57.1
+Hrwarrat   damage               335098  Crushing Blow                4241482    26.6    34   64.7  124749
+Hrwarrat   damage                96103  Raging Blow                  2860903    17.9    42   42.9   68117
+Hrwarrat   damage               335100  Crushing Blow                2034009    12.7    34   64.7   59824
+Hrwarrat   damage                85384  Raging Blow                  1451586     9.1    42   50.0   34562
+Hrwarrat   damage                    0  Melee                        1243182     7.8   187   28.3    6648
+Hrwarrat   damage              1299944  Rampaging Ruin                791421     5.0    50   30.0   15828
+Hrwarrat   damage                23881  Bloodthirst                   534375     3.3     9   22.2   59375      9         0.0       28.6
+Hrwarrat   damage               385060  Odyn's Fury                   461686     2.9    34   32.4   13579
+Hrwarrat   damage               201363  Rampage                       443841     2.8    27   51.9   16439
+Hrwarrat   damage               201364  Rampage                       376138     2.4    27   51.9   13931
+Hrdruidat  damage               194153  Starfire                     2981712    30.2    55   34.5   54213     46        17.5       66.7
+Hrdruidat  damage               164812  Moonfire                     2361150    23.9   266   23.3    8877
+Hrdruidat  damage                78674  Starsurge                    2340169    23.7    30   10.0   78006     30        24.8       94.4
+Hrdruidat  damage               164815  Sunfire                      1471884    14.9   237   19.0    6210                0.0       44.4
+Hrdruidat  damage               202497  Shooting Stars                515212     5.2    47    6.4   10962     49         9.7       77.8
+Hrdruidat  damage               394047  Goldrinn's Fang               212044     2.1    11   18.2   19277
+Hrdruidat  damage                    0  Melee                           2900     0.0     2    0.0    1450
+Hrdruidat  heal                 474683  Aessina's Renewal             511983    71.7    11    0.0   46544                6.7       50.0
+Hrdruidat  absorb               385787  Matted Fur                    202427    28.3     8    0.0   25303               26.7       61.1
+Zenetat    damage               362969  Azure Strike                   89905    93.2     5   60.0   17981      5
+Zenetat    damage                    0  Melee                           6606     6.8     5   60.0    1321
+Zenetat    heal                 355941  Dream Breath                 7599985    54.6  1225    0.0    6204
+Zenetat    heal                 361509  Living Flame                 2180871    15.7    13   30.8  167759
+Zenetat    heal                 361195  Verdant Embrace              1279579     9.2    11    0.0  116325
+Zenetat    heal                 355916  Emerald Blossom              1252920     9.0    79   22.8   15860     17
+Zenetat    heal                 376788  Dream Breath                  493738     3.5    92   31.5    5367
+Zenetat    heal                 364343  Echo                          262299     1.9    26    0.0   10088     26
+Zenetat    heal                 363534  Rewind                        231092     1.7    80    0.0    2889      1         0.0       16.7
+Zenetat    heal                 387763  Panacea                       203255     1.5    28    0.0    7259
+Kozalat    damage               356995  Disintegrate                 1879876    35.2    76   36.8   24735     16        52.2      100.0
+Kozalat    damage               362969  Azure Strike                  683952    12.8    42   26.2   16285     27         0.0       12.5
+Kozalat    damage               441172  Melt Armor                    620260    11.6    35   45.7   17722
+Kozalat    damage               434481  Bombardments                  531309    10.0    24   29.2   22138                8.0       87.5
+Kozalat    damage               353759  Deep Breath                   520328     9.8    20   20.0   26016
+Kozalat    damage               361500  Living Flame                  491912     9.2    20   35.0   24596
+Kozalat    damage               357209  Fire Breath                   302567     5.7    59   22.0    5128
+Kozalat    damage               359077  Eternity Surge                166236     3.1     4    0.0   41559
+Kozalat    damage               357212  Pyre                          137908     2.6     4   50.0   34477
+Wgwarrat   damage              1269383  Heroic Strike                3214386    38.9    29   37.9  110841     29         0.0       18.5
+Wgwarrat   damage                 7384  Overpower                    1574839    19.0    35   37.1   44995     31        10.1       66.7
+Wgwarrat   damage                12294  Mortal Strike                1233647    14.9    29   24.1   42540     26        16.5      100.0
+Wgwarrat   damage                    0  Melee                        1062821    12.8    60   26.7   17714
+Wgwarrat   damage               260798  Execute                       812304     9.8    12   41.7   67692
+Wgwarrat   damage               262115  Deep Wounds                   144901     1.8    62   24.2    2337
+Wgwarrat   damage               167105  Colossus Smash                113330     1.4     6   33.3   18888      8
+Wgwarrat   damage                50622  Bladestorm                     72319     0.9     4   25.0   18080
+Wgwarrat   damage                  845  Cleave                         29455     0.4     1  100.0   29455      1
+Wgwarrat   damage                57755  Heroic Throw                    8459     0.1     3   66.7    2820      3
+Wghuntat   damage               186270  Raptor Strike                1090854    20.9    43   23.3   25369     43        19.2      100.0
+Wghuntat   damage  pet 42722    259277  Kill Command                 1077605    20.7    36    2.8   29933
+Wghuntat   damage                    0  Melee                         773335    14.8    47   25.5   16454
+Wghuntat   damage               265157  Wildfire Bomb                 539597    10.3    18   27.8   29978
+Wghuntat   damage              1261215  Boomstick                     507413     9.7    11   54.5   46128                0.0       40.0
+Wghuntat   damage  pet 42722     17253  Bite                          382548     7.3    71    4.2    5388     74
+Wghuntat   damage               269747  Wildfire Bomb                 382333     7.3    88   45.5    4345
+Wghuntat   damage  pet 42722         0  Melee                         236604     4.5    98    5.1    2414
+Wghuntat   damage              1266081  Moonlight Chakram             209517     4.0    12   41.7   17460
+Wghuntat   damage               193265  Hatchet Toss                   17600     0.3     4    0.0    4400      6
+Wgdruidat  damage               164812  Moonfire                     2345412    30.2   265   28.3    8851
+Wgdruidat  damage               194153  Starfire                     1911455    24.6    38   36.8   50301     32        17.5       66.7
+Wgdruidat  damage                78674  Starsurge                    1827131    23.5    20   35.0   91357     21        24.8       94.4
+Wgdruidat  damage               164815  Sunfire                      1169608    15.0   182   29.1    6426                0.0       44.4
+Wgdruidat  damage               202497  Shooting Stars                410880     5.3    34   20.6   12085     40         9.7       77.8
+Wgdruidat  damage               394047  Goldrinn's Fang                98172     1.3     5   20.0   19634
+Wgdruidat  damage                    0  Melee                          13107     0.2     9   44.4    1456
+Wgdruidat  heal                 474683  Aessina's Renewal             435654    68.0    11    0.0   39605                6.7       50.0
+Wgdruidat  absorb               385787  Matted Fur                    204728    32.0     5    0.0   40946               26.7       61.1
+Wgmageat   damage                 7268  Arcane Missiles              1095386    26.9    71   29.6   15428               31.9      100.0
+Wgmageat   damage                44425  Arcane Barrage               1022806    25.1    58   20.7   17635     57        21.3       97.7
+Wgmageat   damage                30451  Arcane Blast                 1000679    24.5    29   24.1   34506     29         7.9       74.4
+Wgmageat   damage              1295924  Prismatic Bolt                343358     8.4     1  100.0  343358      1        16.9       90.7
+Wgmageat   damage               153640  Arcane Orb                    263568     6.5    13   30.8   20274
+Wgmageat   damage               210833  Touch of the Magi             138948     3.4     5    0.0   27790                4.6       53.5
+Wgmageat   damage              1295939  Prismatic Bolt                103043     2.5     1    0.0  103043
+Wgmageat   damage                 1449  Arcane Explosion               54021     1.3    15   33.3    3601     18
+Wgmageat   damage               365350  Arcane Surge                   39400     1.0     2    0.0   19700      2
+Wgmageat   damage               449569  Meteorite                      17366     0.4     3   33.3    5789                5.4       65.1
+Andersat   damage               117418  Fists of Fury                 921288    21.3    33   21.2   27918
+Andersat   damage               185099  Rising Sun Kick               861867    20.0    18   33.3   47882
+Andersat   damage                    0  Melee                         841251    19.5   121   46.3    6952
+Andersat   damage               100780  Tiger Palm                    780581    18.1    37   13.5   21097     37         0.0        5.3
+Andersat   damage               100784  Blackout Kick                 499992    11.6    27   25.9   18518     27         0.0       21.1
+Andersat   damage               107270  Spinning Crane Kick           235206     5.4    23   26.1   10226                8.3       63.2
+Andersat   damage               228649  Blackout Kick                 150968     3.5    36   16.7    4194
+Andersat   damage               113656  Fists of Fury                  27516     0.6     7   28.6    3931      7        25.9      100.0
+Andersat   absorb               414143  Yu'lon's Grace                550195   100.0   125    0.0    4402               40.9      100.0
+Argyllat   damage               285452  Lava Burst                   3482044    35.4    79   97.5   44077
+Argyllat   damage               117014  Elemental Blast              2766136    28.1    16   43.8  172884     17        27.0       92.1
+Argyllat   damage               188389  Flame Shock                  1274337    13.0   217   38.7    5873                0.0       36.8
+Argyllat   damage                77478  Earthquake                    925520     9.4   121    0.0    7649
+Argyllat   damage               285466  Lava Burst Overload           604502     6.1    40  100.0   15113
+Argyllat   damage               120588  Elemental Blast Overload      314477     3.2     8   12.5   39310
+Argyllat   damage               170379  Earthen Rage                  256479     2.6    83   32.5    3090
+Argyllat   damage               188443  Chain Lightning                93313     0.9     3  100.0   31104      1         0.0        5.3
+Argyllat   damage               188196  Lightning Bolt                 55982     0.6     2   50.0   27991      2        16.8      100.0
+Argyllat   damage                45284  Lightning Bolt Overload        29851     0.3     2  100.0   14926
+Joelat     damage               146739  Corruption                   4891625    46.6   857   22.9    5708
+Joelat     damage              1257065  Dark Harvest                 1738062    16.6    46   15.2   37784                0.0        5.9
+Joelat     damage                48181  Haunt                        1164667    11.1    10   50.0  116467     10         9.8       82.4
+Joelat     damage              1261153  Malefic Grasp                 614746     5.9    35   34.3   17564      9         0.0       29.4
+Joelat     damage              1259790  Unstable Affliction           571218     5.4    47   23.4   12154     10        20.7       88.2
+Joelat     damage               198590  Drain Soul                    533545     5.1    69   24.6    7733     19         0.0       17.6
+Joelat     damage                  980  Agony                         456736     4.4   223   19.3    2048     22         9.9      100.0
+Joelat     damage  pet 254505        0  Melee                         235362     2.2    34    5.9    6922
+Joelat     damage  pet 103673        0  Melee                         133624     1.3    20    5.0    6681
+Joelat     damage               453176  Shadowbolt Volley              78746     0.8    11   18.2    7159     29
+Gunnarat   damage               383328  Final Verdict                2352379    29.3    50   34.0   47048     50        21.7      100.0
+Gunnarat   damage               408385  Crusading Strikes            1595684    19.9    92   43.5   17344                8.3       80.7
+Gunnarat   damage                20271  Judgment                      824473    10.3    27   25.9   30536     18         0.0        7.0
+Gunnarat   damage                24275  Hammer of Wrath               809691    10.1    16   50.0   50606     12         0.0       19.3
+Gunnarat   damage               383346  Expurgation                   747241     9.3    86   39.5    8689     33
+Gunnarat   damage               184575  Blade of Justice              609013     7.6    26   38.5   23424     26        14.9       96.5
+Gunnarat   damage               255937  Wake of Ashes                 220306     2.7     8   37.5   27538      7         0.0        1.8
+Gunnarat   damage               406957  Judgment                      171833     2.1     6   50.0   28639
+Gunnarat   damage               405345  Wake of Ashes                 156997     2.0     8   37.5   19625
+Gunnarat   damage               405350  Wake of Ashes                 156997     2.0     9   22.2   17444
+Korbanat   damage                47666  Penance                       581001    33.8    65   26.2    8938
+Korbanat   damage                  585  Smite                         365006    21.3    27   11.1   13519     28        12.4      100.0
+Korbanat   damage                 8092  Mind Blast                    272325    15.9     5   40.0   54465      5         4.5       58.3
+Korbanat   damage                  589  Shadow Word: Pain             186880    10.9    76   19.7    2459      7         9.8      100.0
+Korbanat   damage               447448  Entropic Rift                 183650    10.7    68   17.6    2701     68
+Korbanat   damage                32379  Shadow Word: Death            117279     6.8     3   66.7   39093      3         0.0       25.0
+Korbanat   damage               132157  Holy Nova                       9932     0.6     1    0.0    9932      8
+Korbanat   damage                    0  Melee                            397     0.0     2    0.0     198
+Korbanat   absorb              1253593  Void Shield                  5997732    30.8   509    0.0   11783      6        26.9      100.0
+Korbanat   heal                   2061  Flash Heal                   4246097    21.8    34   41.2  124885     34
+Elrondat   damage                    0  Melee                         374089    23.2    62   37.1    6034
+Elrondat   damage               389860  Sigil of Spite                221843    13.8     5   20.0   44369      3
+Elrondat   damage               258922  Immolation Aura               166612    10.4   115   40.0    1449
+Elrondat   damage               225919  Fracture                      158582     9.9    22   27.3    7208
+Elrondat   damage               225921  Fracture                      150574     9.4    22   22.7    6844
+Elrondat   damage               228478  Soul Cleave                   136239     8.5    12   25.0   11353
+Elrondat   damage               204021  Fiery Brand                    95641     5.9     3   33.3   31880      3         0.0       14.3
+Elrondat   damage               212105  Fel Devastation                89509     5.6    28   14.3    3197
+Elrondat   damage               204598  Sigil of Flame                 78696     4.9    15   26.7    5246      3
+Elrondat   damage               207771  Fiery Brand                    73374     4.6    25   32.0    2935
+Keelorat   damage              1246949  Shatter                      7275483    76.2   649   34.5   11210               25.8      100.0
+Keelorat   damage               228598  Ice Lance                    1915179    20.1   123   20.3   15571
+Keelorat   damage               205021  Ray of Frost                  223076     2.3     4    0.0   55769      1        10.9       53.8
+Keelorat   damage               228354  Flurry                        128237     1.3     7   71.4   18320
+Keelorat   damage                  122  Frost Nova                       722     0.0     3    0.0     241      3
+Keelorat   heal                 414658  Ice Cold                      916140    50.0    40    0.0   22904      2
+Keelorat   absorb                11426  Ice Barrier                   915839    50.0    54    0.0   16960      3        95.9       90.0
+Maddoxat   damage                86392  Main Gauche                  1619681    45.4   124   25.0   13062               10.8       66.7
+Maddoxat   damage                    0  Melee                        1100299    30.9   151   39.1    7287
+Maddoxat   damage               193315  Sinister Strike               678968    19.0    98   30.6    6928     98         0.0       16.7
+Maddoxat   damage                 2098  Dispatch                       70288     2.0    16   50.0    4393     16        11.8      100.0
+Maddoxat   damage                 8680  Wound Poison                   56096     1.6   122   26.2     460
+Maddoxat   damage               315341  Between the Eyes               39110     1.1     4   50.0    9778      4        14.7       83.3
+Maddoxat   absorb                31230  Cheat Death                    68655   100.0     1    0.0   68655
+Benesat    damage               383328  Final Verdict                2623406    33.5    54   37.0   48582     54        21.7      100.0
+Benesat    damage               408385  Crusading Strikes            1461818    18.7    84   42.9   17403                8.3       80.7
+Benesat    damage                24275  Hammer of Wrath               820891    10.5    14   50.0   58635     14         0.0       19.3
+Benesat    damage               383346  Expurgation                   700015     8.9    81   40.7    8642     34
+Benesat    damage               184575  Blade of Justice              649798     8.3    27   44.4   24067     27        14.9       96.5
+Benesat    damage                20271  Judgment                      646142     8.3    19   42.1   34007     12         0.0        7.0
+Benesat    damage               255937  Wake of Ashes                 219163     2.8     8   37.5   27395      7         0.0        1.8
+Benesat    damage                53385  Divine Storm                  140790     1.8     3  100.0   46930      2         0.0        1.8
+Benesat    damage               405345  Wake of Ashes                 126356     1.6     8   12.5   15794
+Benesat    damage               405350  Wake of Ashes                 125693     1.6     9    0.0   13966
+Gregoryat  damage                   75  Auto Shot                    1699160    19.5    59   57.6   28799      6         0.0       14.3
+Gregoryat  damage                19434  Aimed Shot                   1655529    19.0    16   56.2  103471     17        19.9      100.0
+Gregoryat  damage               185358  Arcane Shot                  1473680    16.9    43   25.6   34272     44         8.7       92.9
+Gregoryat  damage               257045  Rapid Fire                   1317936    15.1   101   35.6   13049    101        12.7       92.9
+Gregoryat  damage               212431  Explosive Shot                896548    10.3    25   40.0   35862      7        12.9      100.0
+Gregoryat  damage                56641  Steady Shot                   678878     7.8    20   30.0   33944     20
+Gregoryat  damage               257620  Multi-Shot                    354242     4.1    18   33.3   19680      7
+Gregoryat  damage               269576  Master Marksman               353509     4.1    43    0.0    8221     77         0.0       35.7
+Gregoryat  damage  pet 42717     17253  Bite                          157620     1.8    66    7.6    2388     74
+Gregoryat  damage  pet 42717         0  Melee                         114463     1.3   106    9.4    1080
+
+Deaths
+t     player       spell  ability             killer
+3:45  Elrondat   1288772  Soulcoil Rite       Nek'zali the Soulcoiler
+4:05  Halseyat   1284109  Hollowing Strikes   Nek'zali the Soulcoiler
+4:11  Halseyat   1292034  Possession Barrage  Nek'zali the Soulcoiler
+4:43  Hrwarrat   1284109  Hollowing Strikes   Nek'zali the Soulcoiler
+4:46  Hrwarrat   1292034  Possession Barrage  Nek'zali the Soulcoiler
+4:53  Joelat     1288772  Soulcoil Rite       Nek'zali the Soulcoiler
+4:56  Wgmageat   1294846  Anguished Echoes    Nek'zali the Soulcoiler
+4:56  Wgwarrat   1288554  Latent Cultist      Nek'zali the Soulcoiler
+5:01  Benesat    1287434  Essence Rend        Nek'zali the Soulcoiler
+5:02  Wghuntat   1287434  Essence Rend        Nek'zali the Soulcoiler
+5:03  Zenetat    1288554  Latent Cultist      Nek'zali the Soulcoiler
+5:05  Fanleyat   1288772  Soulcoil Rite       Nek'zali the Soulcoiler
+5:11  Gregoryat  1284109  Hollowing Strikes   Nek'zali the Soulcoiler
+5:13  Gunnarat   1288554  Latent Cultist      Nek'zali the Soulcoiler
+5:15  Sarsamat         0  Melee               Nek'zali the Soulcoiler
+5:16  Keelorat   1297026  Flame Spit          Serpent Ward
+5:17  Kevynat    1288772  Soulcoil Rite       Nek'zali the Soulcoiler
+5:19  Hrdruidat  1288772  Soulcoil Rite       Nek'zali the Soulcoiler
+5:22  Argyllat   1292034  Possession Barrage  Nek'zali the Soulcoiler
+5:23  Kozalat    1288772  Soulcoil Rite       Nek'zali the Soulcoiler
+5:23  Andersat   1288772  Soulcoil Rite       Nek'zali the Soulcoiler
+5:27  Maddoxat   1288772  Soulcoil Rite       Nek'zali the Soulcoiler
+5:27  Yvesat     1288772  Soulcoil Rite       Nek'zali the Soulcoiler
+5:29  Korbanat   1288772  Soulcoil Rite       Nek'zali the Soulcoiler
+5:32  Wgdruidat        0  Melee               Nek'zali the Soulcoiler
+5:37  Jaysonat   1288772  Soulcoil Rite       Nek'zali the Soulcoiler
+5:40  Agdemat    1287434  Essence Rend        Nek'zali the Soulcoiler
+
+Targets
+ entry  name                     max_health  health_lost  damage_all  damage_players  players%  all/lost  killed
+259927  Nek'zali the Soulcoiler   223019344      5482764   115008683       115008683     100.0      21.0       0
+259417  Lady Liadrin                1852613            0    10547654               0       0.0                 0
+261490  Venomfang Seer              5719923      4836121     4836121         4836121     100.0       1.0       0
+261477  Venomfang Juggernaut       14019607      2080287     2080287         2080287     100.0       1.0       0
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1551406     1862789         1862789     100.0       1.2       0
+261509  Restless Amani              1908191        16857     1550757         1550757     100.0      92.0       0
+261509  Restless Amani              1908191      1231882     1432399         1432399     100.0       1.2       0
+261509  Restless Amani              1908191      1208489     1274752         1274752     100.0       1.1       0
+266441  Serpent Ward                 477046       477046      477046          477046     100.0       1.0       1
+261509  Restless Amani              1908191       227142      475507          475507     100.0       2.1       0
+266441  Serpent Ward                 477046       141090      141090          141090     100.0       1.0       0
+266441  Serpent Ward                 477046       116812      116812          116812     100.0       1.0       0
+261490  Venomfang Seer              5719923        97644       97644           97644     100.0       1.0       0
+261477  Venomfang Juggernaut       14019607        85162       85162           85162     100.0       1.0       0
+261509  Restless Amani              1908191        27058       27058           27058     100.0       1.0       0
+261509  Restless Amani              1908191            0           0               0                           0
+261509  Restless Amani              1908191            0           0               0                           0
+261509  Restless Amani              1908191            0           0               0                           0
+261509  Restless Amani              1908191            0           0               0                           0
+261509  Restless Amani              1908191            0           0               0                           0
+
+check: health lost over the targets 42386243, damage_all 164820244, damage_players 154272590; player damage rows (amount only, absorbs and overkill excluded) 154272590
+reference: Warcraft Logs encounter 3470 difficulty 1, 30 kill fights; 2 live queries, 95 cached; 1.0 points
+(times PST (America/Los_Angeles; --utc for UTC); the rows: tools/telemetry/telemetry i1385ap encounter 5 --json)

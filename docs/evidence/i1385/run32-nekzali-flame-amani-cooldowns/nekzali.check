@@ -1,0 +1,6 @@
+log "Hungering Pyre: [0-9]+ soaker\(s\), Slithering Flame on [0-9]+ player" >= 2
+log "Slithering Flame on 0 player" == 0
+log "stage Stage One -> Intermission" >= 2
+log "stage Intermission -> Stage Two" >= 2
+log "BotEncounterReport: encounter .*DungeonEncounter 3470.* closed" >= 2
+log "BotEncounterReport: encounter .*DungeonEncounter 3470.* closed .* [0-9]+ notes" >= 2

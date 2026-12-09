@@ -1,0 +1,384 @@
+encounter 6: Nek'zali the Soulcoiler (3470), Raid Finder, map 3004, kill, 7:59 (480.0 s), group 25, started 2026-12-09 14:34:48 PST
+
+Damage done
+player     spec                   role     ilvl  bot    amount    dps  share%  active%  cast/min  deaths  ref_dps  vs_ref  ref_share%  ref_n
+Hrwarrau   Warrior-Fury           dps     316.3  bot  40503468  84385     9.9     88.8      56.9       0    68831    1.23         3.4     21
+Hrdruidau  Druid-Balance          dps     319.3  bot  29322448  61091     7.1     81.0      56.1       0    61377    1.00         3.2     18
+Wgwarrau   Warrior-Arms           dps     301.8  bot  28331646  59026     6.9     83.7      47.6       0   109893    0.54         4.9     27
+Wgdruidau  Druid-Balance          dps     316.1  bot  27046853  56350     6.6     78.2      52.4       0    61377    0.92         3.2     18
+Gregoryau  Hunter-Marksmanship    dps     317.8  bot  26167668  54518     6.4     80.9     160.1       0    89149    0.61         4.8     14
+Sarsamau   Druid-Balance          dps     316.1  bot  26016195  54202     6.3     78.6      55.0       0    61377    0.88         3.2     18
+Benesau    Paladin-Retribution    dps     320.1  bot  25550309  53232     6.2     85.0      95.0       0    89894    0.59         3.9     57
+Gunnarau   Paladin-Retribution    dps     320.1  bot  24647118  51350     6.0     82.3      91.8       1    89894    0.57         3.9     57
+Keelorau   Mage-Frost             dps     316.7  bot  20820180  43377     5.1     70.9      36.1       0    65500    0.66         3.5     13
+Kevynau    Hunter-BeastMastery    dps     317.8  bot  17346820  36141     4.2     61.2      55.4       0   107545    0.34         5.4     58
+Joelau     Warlock-Affliction     dps     316.5  bot  16221983  33797     3.9     84.9      37.3       0    99834    0.34         4.2     17
+Andersau   Monk-Windwalker        dps     301.3  bot  14445385  30096     3.5     69.8      35.9       0   145307    0.21         6.0     19
+Wgmageau   Mage-Arcane            dps     316.7  bot  14291989  29776     3.5     86.1      39.5       0   141517    0.21         5.4     43
+Wghuntau   Hunter-Survival        dps     317.3  bot  14018326  29206     3.4     84.4      57.0       0    71765    0.41         3.4      5
+Yvesau     Warlock-Affliction     dps     316.5  bot  13148994  27395     3.2     81.1      36.3       0    99834    0.27         4.2     17
+Halseyau   Warrior-Protection     tank    316.3  bot  13037395  27162     3.2     80.9      52.4       0    69859    0.39         3.1      9
+Kozalau    Evoker-Devastation     dps     317.7  bot  12832416  26735     3.1     68.2      32.6       0   103898    0.26         4.9      8
+Maddoxau   Rogue-Outlaw           dps     311.1  bot  11229668  23396     2.7     87.4      52.9       0    72941    0.32         3.9      6
+Argyllau   Shaman-Elemental       dps     315.3  bot   9747148  20307     2.4     27.7      17.0       0   169454    0.12         7.7     38
+Agdemau    Shaman-Restoration     healer  319.7  bot   7940735  16544     1.9     57.6     191.9       0    17050    0.97         0.8     29
+Elrondau   DemonHunter-Vengeance  tank    316.5  bot   7080396  14751     1.7     82.6     120.5       0    51393    0.29         2.3      7
+Korbanau   Priest-Discipline      healer  298.7  bot   4967561  10349     1.2     64.6      98.1       0    15550    0.67         1.1     12
+Jaysonau   Monk-Mistweaver        healer  318.7  bot   2957650   6162     0.7     49.6      27.0       0    15326    0.40         0.8      7
+Fanleyau   Paladin-Holy           healer  316.7  bot   2408302   5017     0.6     65.2      77.0       0    11299    0.44         0.6     35
+Zenetau    Evoker-Preservation    healer  316.1  bot    624159   1300     0.2     47.4      23.1       0     9335    0.14         0.4     12
+
+Healing done
+player     spec                   role     ilvl    amount    hps  share%  overheal%  ref_hps  vs_ref  ref_share%  ref_ovh%  ref_n
+Fanleyau   Paladin-Holy           healer  316.7  43029117  89647    38.0       43.5    55600    1.61        16.2      60.9     35
+Jaysonau   Monk-Mistweaver        healer  318.7  23779500  49542    21.0       36.5    52363    0.95        15.2      50.0      7
+Korbanau   Priest-Discipline      healer  298.7  17242769  35924    15.2       45.5    70225    0.51        17.0      57.4     12
+Agdemau    Shaman-Restoration     healer  319.7  11871136  24732    10.5       15.9    45395    0.54        11.3      57.0     31
+Zenetau    Evoker-Preservation    healer  316.1   8151998  16984     7.2       21.9    52592    0.32        13.4      70.2     12
+Elrondau   DemonHunter-Vengeance  tank    316.5   1100282   2292     1.0       76.9    18465    0.12         4.5      63.6      7
+Gunnarau   Paladin-Retribution    dps     320.1    982883   2048     0.9       52.8     5163    0.40         1.2      47.3     57
+Halseyau   Warrior-Protection     tank    316.3    955284   1990     0.8        0.0     6944    0.29         1.9      50.9      9
+Benesau    Paladin-Retribution    dps     320.1    895200   1865     0.8       53.6     5163    0.36         1.2      47.3     57
+Argyllau   Shaman-Elemental       dps     315.3    860705   1793     0.8        0.0     1211    1.48         0.3      56.3     36
+Wgwarrau   Warrior-Arms           dps     301.8    823937   1717     0.7       31.4     4165    0.41         1.2      38.8     27
+Keelorau   Mage-Frost             dps     316.7    816303   1701     0.7                2358    0.72         0.7       0.8     10
+Andersau   Monk-Windwalker        dps     301.3    794496   1655     0.7                5297    0.31         1.3      45.3     19
+Wgdruidau  Druid-Balance          dps     316.1    511184   1065     0.5       62.2     1655    0.64         0.4      17.5     18
+Sarsamau   Druid-Balance          dps     316.1    406380    847     0.4       70.5     1655    0.51         0.4      17.5     18
+Wghuntau   Hunter-Survival        dps     317.3    333272    694     0.3        5.3     3982    0.17         1.0      21.6      5
+Hrdruidau  Druid-Balance          dps     319.3    308192    642     0.3       78.2     1655    0.39         0.4      17.5     18
+Hrwarrau   Warrior-Fury           dps     316.3    148550    309     0.1       50.2     4515    0.07         1.1      52.8     21
+Joelau     Warlock-Affliction     dps     316.5    114428    238     0.1       80.2     6549    0.04         1.7      22.4     17
+
+Damage taken by player
+player     role     amount  absorbed   dtps  deaths
+Halseyau   tank    6636163   1727055  13826       0
+Zenetau    healer  5348476    889666  11143       0
+Elrondau   tank    5262682    667614  10964       0
+Gunnarau   dps     4850424    917477  10105       1
+Yvesau     dps     4776677   1116672   9952       0
+Kozalau    dps     4762672   1077039   9923       0
+Wghuntau   dps     4693926    938211   9779       0
+Wgwarrau   dps     4630675    863859   9648       0
+Fanleyau   healer  4628646    668891   9643       0
+Maddoxau   dps     4598032   1280335   9580       0
+Sarsamau   dps     4563194    563505   9507       0
+Agdemau    healer  4546972    649918   9473       0
+Gregoryau  dps     4514988    728657   9407       0
+Benesau    dps     4467955   1553473   9309       0
+Jaysonau   healer  4447288   1973751   9266       0
+Korbanau   healer  4421548    677295   9212       0
+Wgdruidau  dps     4266304    855207   8888       0
+Kevynau    dps     4258790    722868   8873       0
+Andersau   dps     4256593   1870137   8868       0
+Keelorau   dps     4127062   2124362   8598       0
+Hrdruidau  dps     4075227    830250   8490       0
+Argyllau   dps     3927493    252184   8183       0
+Hrwarrau   dps     3848097    833882   8017       0
+Joelau     dps     3829639    662356   7979       0
+Wgmageau   dps     3490173    702541   7271       0
+
+Damage taken by ability (top 10)
+  spell  ability             attacker                   amount  share%  absorbed  hits  max_hit  victims
+1288772  Soulcoil Rite       Nek'zali the Soulcoiler  62349714    55.1  15357543  3564    39420       25
+1307939  Corpse Blight       Nek'zali the Soulcoiler   9997280     8.8   3447521  5027     4354       25
+1294933  Slithering Flame    Echo of Jawae             7712788     6.8    992615   462    95237       13
+1294729  Corpse Blight       Restless Amani            6863179     6.1   2117145  1014     7936       25
+1287434  Essence Rend        Nek'zali the Soulcoiler   6448487     5.7    680017   288    60443       13
+1288554  Latent Cultist      Nek'zali the Soulcoiler   4203113     3.7    447051    17   586430        9
+1292034  Possession Barrage  Nek'zali the Soulcoiler   3953211     3.5    258096    47   121889        8
+1284109  Hollowing Strikes   Nek'zali the Soulcoiler   3111337     2.7    556153    97   576341        2
+1294846  Anguished Echoes    Nek'zali the Soulcoiler   2932913     2.6     66231    19   168967       18
+1290390  Soulcoil Well       Nek'zali the Soulcoiler   2256377     2.0    240021    20   269055       10
+
+Spells (top 10 per player)
+player     kind    source        spell  name                          amount  share%  hits  crit%     avg  casts  ref_share%  ref_used%
+Agdemau    damage  pet 2523       3606  Searing Bolt                 4173398    52.6   890    4.2    4689   1162
+Agdemau    damage               285452  Lava Burst                   2229625    28.1    34   97.1   65577
+Agdemau    damage               188196  Lightning Bolt                783532     9.9    16   18.8   48971     16        22.6       72.4
+Agdemau    damage               188389  Flame Shock                   752269     9.5   227   24.2    3314               10.8       96.6
+Agdemau    damage                    0  Melee                           1911     0.0     4    0.0     478
+Agdemau    heal                  73921  Healing Rain                 4140629    34.9   974   21.4    4251    171        31.1      100.0
+Agdemau    heal                   1064  Chain Heal                   2847649    24.0   130   21.5   21905     31        17.5       93.5
+Agdemau    heal                  61295  Riptide                      2179322    18.4   338   21.3    6448     35         0.0       45.2
+Agdemau    heal    pet 3527      52042  Healing Stream Totem         1601506    13.5   312   10.3    5133
+Agdemau    heal                  77472  Healing Wave                 1002810     8.4    11   27.3   91165     11         0.0        6.5
+Yvesau     damage               146739  Corruption                   5418214    41.2   901   24.1    6014
+Yvesau     damage                48181  Haunt                        1974030    15.0    22   18.2   89729     23         9.8       82.4
+Yvesau     damage               198590  Drain Soul                   1867115    14.2   240   21.2    7780     56         0.0       17.6
+Yvesau     damage              1259790  Unstable Affliction          1619412    12.3   130   18.5   12457     30        20.7       88.2
+Yvesau     damage                  980  Agony                         922775     7.0   449   19.8    2055     43         9.9      100.0
+Yvesau     damage  pet 254505        0  Melee                         720158     5.5   104    7.7    6925
+Yvesau     damage              1261153  Malefic Grasp                 355130     2.7    24    4.2   14797      6         0.0       29.4
+Yvesau     damage               453176  Shadowbolt Volley             111028     0.8    19   15.8    5844     69
+Yvesau     damage                  172  Corruption                    106524     0.8    20   15.0    5326     20         0.0       35.3
+Yvesau     damage  pet 103673        0  Melee                          52104     0.4     8    0.0    6513
+Sarsamau   damage               194153  Starfire                    11073958    42.6   212   32.1   52236    137        17.5       66.7
+Sarsamau   damage               164812  Moonfire                     5973632    23.0   700   21.0    8534
+Sarsamau   damage                78674  Starsurge                    5081134    19.5    67   13.4   75838     67        24.8       94.4
+Sarsamau   damage               164815  Sunfire                      2169364     8.3   336   27.4    6456                0.0       44.4
+Sarsamau   damage               202497  Shooting Stars               1240113     4.8   104   25.0   11924    107         9.7       77.8
+Sarsamau   damage               394047  Goldrinn's Fang               474991     1.8    23   26.1   20652
+Sarsamau   damage                    0  Melee                           3003     0.0     3    0.0    1001
+Sarsamau   heal                 474683  Aessina's Renewal             406380   100.0    15    0.0   27092                6.7       50.0
+Halseyau   damage                 6572  Revenge                      6244604    47.9   188   28.7   33216    171         7.7       66.7
+Halseyau   damage                 6343  Thunder Clap                 2321952    17.8    88   27.3   26386     39        21.6      100.0
+Halseyau   damage               236282  Devastator                   1304627    10.0   143   27.3    9123                9.3      100.0
+Halseyau   damage                23922  Shield Slam                  1216606     9.3    30   40.0   40554     30        27.0      100.0
+Halseyau   damage                    0  Melee                         683039     5.2   143   32.2    4776
+Halseyau   damage               385954  Shield Charge                 671190     5.1     9   44.4   74577
+Halseyau   damage               260798  Execute                       512320     3.9     9   22.2   56924
+Halseyau   damage                57755  Heroic Throw                   63393     0.5    33   24.2    1921     33
+Halseyau   damage               126664  Charge                         12982     0.1     9   44.4    1442
+Halseyau   damage               202168  Impending Victory               6682     0.1     1  100.0    6682      1
+Fanleyau   damage                25912  Holy Shock                    934019    38.8    36   55.6   25945
+Fanleyau   damage               275773  Judgment                      722524    30.0    28   35.7   25804     29        27.0      100.0
+Fanleyau   damage              1241413  Hammer of Wrath               501774    20.8     8   62.5   62722      8         0.0       37.1
+Fanleyau   damage                81297  Consecration                  166209     6.9   264   36.0     630    308
+Fanleyau   damage               415091  Shield of the Righteous        61567     2.6     3   33.3   20522      3         1.4       51.4
+Fanleyau   damage                    0  Melee                          22209     0.9    13   46.2    1708
+Fanleyau   heal                  85222  Light of Dawn               23399860    54.4  1435    0.0   16307     57        12.2       62.9
+Fanleyau   heal                  53652  Beacon of Light             11266837    26.2  1488    0.0    7572                9.7       71.4
+Fanleyau   heal                  19750  Flash of Light               2475475     5.8    74   35.1   33452     74         0.0        8.6
+Fanleyau   heal                  25914  Holy Shock                   2276008     5.3    27   59.3   84297
+Kevynau    damage               217200  Barbed Shot                  5925188    34.2   336   47.9   17634     35        16.2       96.6
+Kevynau    damage                   75  Auto Shot                    4836768    27.9   199   34.2   24305      5         8.8       91.4
+Kevynau    damage               193455  Cobra Shot                   2275348    13.1    70   54.3   32505     72        11.6       86.2
+Kevynau    damage  pet 42717     83381  Kill Command                 1522280     8.8    72    5.6   21143
+Kevynau    damage  pet 42717   1264355  Wild Thrash                  1423616     8.2    51    3.9   27914
+Kevynau    damage  pet 42717     17253  Bite                         1021878     5.9   115    1.7    8886    122
+Kevynau    damage  pet 42717         0  Melee                         304642     1.8   146    7.5    2087
+Kevynau    damage                    0  Melee                          37100     0.2    24   45.8    1546
+Jaysonau   damage               468179  Rushing Wind Kick            2173015    73.5    38   18.4   57185                0.0       28.6
+Jaysonau   damage               457917  Courage of the White Tiger    453351    15.3    12   25.0   37779                0.0       42.9
+Jaysonau   damage               443038  Celestial Conduit             313387    10.6    11   18.2   28490
+Jaysonau   damage                    0  Melee                          12569     0.4     2   50.0    6284
+Jaysonau   damage               100780  Tiger Palm                      5328     0.2     1    0.0    5328      1         0.0       42.9
+Jaysonau   absorb              1260681  Chi Cocoon                   6822179    28.7   748    0.0    9121
+Jaysonau   heal                 119611  Renewing Mist                3871088    16.3   964   19.1    4016                9.9       57.1
+Jaysonau   heal                 443039  Celestial Conduit            3525818    14.8    96    0.0   36727
+Jaysonau   heal                 124682  Enveloping Mist              1419391     6.0   211   24.2    6727     24         0.0       42.9
+Jaysonau   absorb               414143  Yu'lon's Grace               1332396     5.6   266    0.0    5009                0.0       42.9
+Hrwarrau   damage                96103  Raging Blow                  7146054    17.6   117   33.3   61077
+Hrwarrau   damage               335098  Crushing Blow                7057508    17.4    72   52.8   98021
+Hrwarrau   damage              1299944  Rampaging Ruin               3926523     9.7   219   44.3   17929
+Hrwarrau   damage                85384  Raging Blow                  3616239     8.9   115   40.9   31446
+Hrwarrau   damage                    0  Melee                        3534825     8.7   526   31.6    6720
+Hrwarrau   damage               335100  Crushing Blow                3411160     8.4    72   54.2   47377
+Hrwarrau   damage               335096  Bloodbath                    1571439     3.9    22   50.0   71429     14         0.0       28.6
+Hrwarrau   damage                23881  Bloodthirst                  1214978     3.0    19   31.6   63946     19         0.0       28.6
+Hrwarrau   damage                50622  Bladestorm                    978841     2.4    37   43.2   26455
+Hrwarrau   damage               280849  Execute                       976942     2.4    24   33.3   40706
+Hrdruidau  damage               194153  Starfire                    12232138    41.7   210   37.6   58248    135        17.5       66.7
+Hrdruidau  damage               164812  Moonfire                     6637861    22.6   726   24.4    9143
+Hrdruidau  damage                78674  Starsurge                    6110035    20.8    72   16.7   84862     72        24.8       94.4
+Hrdruidau  damage               164815  Sunfire                      2436805     8.3   384   20.1    6346                0.0       44.4
+Hrdruidau  damage               202497  Shooting Stars               1443452     4.9   114   23.7   12662    115         9.7       77.8
+Hrdruidau  damage               394047  Goldrinn's Fang               459267     1.6    24   16.7   19136
+Hrdruidau  damage                    0  Melee                           2890     0.0     2    0.0    1445
+Hrdruidau  heal                 474683  Aessina's Renewal             308192   100.0    15    0.0   20546                6.7       50.0
+Zenetau    damage               356995  Disintegrate                  249106    39.9     8   37.5   31138      2        24.8       58.3
+Zenetau    damage               357209  Fire Breath                   183882    29.5    20   15.0    9194
+Zenetau    damage               361500  Living Flame                  109711    17.6     2    0.0   54856
+Zenetau    damage               362969  Azure Strike                   77352    12.4     4   75.0   19338      4
+Zenetau    damage                    0  Melee                           4108     0.7     3   66.7    1369
+Zenetau    heal                 355941  Dream Breath                 4859736    59.6   879    0.0    5529
+Zenetau    heal                 361509  Living Flame                  935975    11.5     5   60.0  187195
+Zenetau    heal                 355916  Emerald Blossom               463773     5.7    26   26.9   17837      9
+Zenetau    heal                 364343  Echo                          426444     5.2    44    0.0    9692     46
+Zenetau    heal                 361195  Verdant Embrace               372311     4.6     3    0.0  124104
+Kozalau    damage               356995  Disintegrate                 4206310    32.8   180   30.6   23368     39        52.2      100.0
+Kozalau    damage               434481  Bombardments                 1251147     9.7    56   30.4   22342                8.0       87.5
+Kozalau    damage               361500  Living Flame                 1243899     9.7    51   33.3   24390
+Kozalau    damage               353759  Deep Breath                  1184212     9.2    40   35.0   29605
+Kozalau    damage               362969  Azure Strike                 1181245     9.2    74   24.3   15963     52         0.0       12.5
+Kozalau    damage               357212  Pyre                         1126775     8.8    36   38.9   31299
+Kozalau    damage               441172  Melt Armor                   1003758     7.8    63   33.3   15933
+Kozalau    damage               357209  Fire Breath                   929683     7.2   167   29.3    5567
+Kozalau    damage               359077  Eternity Surge                699914     5.5    13   23.1   53840
+Kozalau    damage                    0  Melee                           5473     0.0     8   25.0     684
+Wgwarrau   damage               260798  Execute                      8824565    31.1   133   41.4   66350
+Wgwarrau   damage              1269383  Heroic Strike                6205770    21.9    56   39.3  110817     52         0.0       18.5
+Wgwarrau   damage                 7384  Overpower                    4007393    14.1    95   27.4   42183     81        10.1       66.7
+Wgwarrau   damage                    0  Melee                        3190614    11.3   180   24.4   17726
+Wgwarrau   damage                12294  Mortal Strike                2675907     9.4    59   20.3   45354     49        16.5      100.0
+Wgwarrau   damage               262115  Deep Wounds                  1496644     5.3   308   23.1    4859
+Wgwarrau   damage                50622  Bladestorm                    936468     3.3    44   29.5   21283
+Wgwarrau   damage               167105  Colossus Smash                615487     2.2    31   38.7   19854     18
+Wgwarrau   damage                  845  Cleave                        343559     1.2    19   26.3   18082      9
+Wgwarrau   damage                57755  Heroic Throw                   25560     0.1    11   27.3    2324     11
+Wghuntau   damage               186270  Raptor Strike                3305000    23.6   122   31.1   27090    122        19.2      100.0
+Wghuntau   damage  pet 42722    259277  Kill Command                 2443511    17.4    81    3.7   30167
+Wghuntau   damage                    0  Melee                        2424447    17.3   143   27.3   16954
+Wghuntau   damage              1261215  Boomstick                    1738654    12.4    43   37.2   40434                0.0       40.0
+Wghuntau   damage               265157  Wildfire Bomb                1714005    12.2    52   36.5   32962
+Wghuntau   damage               269747  Wildfire Bomb                1012231     7.2   240   42.1    4218
+Wghuntau   damage              1266081  Moonlight Chakram             502310     3.6    32   25.0   15697
+Wghuntau   damage  pet 42722     17253  Bite                          439299     3.1    80    5.0    5491     86
+Wghuntau   damage  pet 42722         0  Melee                         306886     2.2   120    9.2    2557
+Wghuntau   damage               193265  Hatchet Toss                  131983     0.9    23   30.4    5738     23
+Wgdruidau  damage               194153  Starfire                    12673808    46.9   222   33.3   57089    142        17.5       66.7
+Wgdruidau  damage                78674  Starsurge                    5529643    20.4    69   20.3   80140     70        24.8       94.4
+Wgdruidau  damage               164812  Moonfire                     5279841    19.5   633   19.3    8341
+Wgdruidau  damage               164815  Sunfire                      2237186     8.3   363   24.0    6163                0.0       44.4
+Wgdruidau  damage               202497  Shooting Stars                946028     3.5    84   19.0   11262     88         9.7       77.8
+Wgdruidau  damage               394047  Goldrinn's Fang               376326     1.4    18   27.8   20907
+Wgdruidau  damage                    0  Melee                           4021     0.0     3   33.3    1340
+Wgdruidau  heal                 474683  Aessina's Renewal             511184   100.0    15    0.0   34079                6.7       50.0
+Wgmageau   damage                30451  Arcane Blast                 4126888    28.9   103   18.4   40067    103         7.9       74.4
+Wgmageau   damage                 7268  Arcane Missiles              3511841    24.6   244   22.1   14393               31.9      100.0
+Wgmageau   damage                44425  Arcane Barrage               2819200    19.7   125   23.2   22554     94        21.3       97.7
+Wgmageau   damage               153640  Arcane Orb                   1032847     7.2    50   32.0   20657
+Wgmageau   damage              1295924  Prismatic Bolt                897646     6.3     4   25.0  224412      4        16.9       90.7
+Wgmageau   damage              1295939  Prismatic Bolt                747779     5.2     7   28.6  106826
+Wgmageau   damage               210833  Touch of the Magi             720183     5.0    13    0.0   55399                4.6       53.5
+Wgmageau   damage               365350  Arcane Surge                  199213     1.4     9   11.1   22135      5
+Wgmageau   damage                 1449  Arcane Explosion              146449     1.0    45   24.4    3254     39
+Wgmageau   damage               449569  Meteorite                      89689     0.6    19   10.5    4720                5.4       65.1
+Andersau   damage               117418  Fists of Fury                3110537    21.5   113   17.7   27527
+Andersau   damage               185099  Rising Sun Kick              2905707    20.1    55   43.6   52831
+Andersau   damage               100780  Tiger Palm                   2606410    18.0   120   17.5   21720    120         0.0        5.3
+Andersau   damage                    0  Melee                        2506148    17.3   357   45.9    7020
+Andersau   damage               100784  Blackout Kick                1418421     9.8    77   26.0   18421     77         0.0       21.1
+Andersau   damage               107270  Spinning Crane Kick          1276339     8.8   129   23.3    9894                8.3       63.2
+Andersau   damage               228649  Blackout Kick                 530672     3.7   118   23.7    4497
+Andersau   damage               113656  Fists of Fury                  91151     0.6    23   30.4    3963     23        25.9      100.0
+Andersau   absorb               414143  Yu'lon's Grace                794496   100.0   230    0.0    3454               40.9      100.0
+Argyllau   damage               285452  Lava Burst                   3461841    35.5    77  100.0   44959
+Argyllau   damage               117014  Elemental Blast              3298326    33.8    18   50.0  183240     18        27.0       92.1
+Argyllau   damage               188389  Flame Shock                  1339848    13.7   218   41.7    6146                0.0       36.8
+Argyllau   damage               120588  Elemental Blast Overload      578643     5.9     8   62.5   72330
+Argyllau   damage               285466  Lava Burst Overload           548038     5.6    37   97.3   14812
+Argyllau   damage                77478  Earthquake                    310800     3.2    41    0.0    7580
+Argyllau   damage               170379  Earthen Rage                  209652     2.2    65   35.4    3225
+Argyllau   heal                  31616  Nature's Guardian             695520    80.8     2    0.0  347760                0.0        2.8
+Argyllau   heal                   8004  Healing Surge                 165185    19.2     1  100.0  165185      1
+Joelau     damage               146739  Corruption                   6854837    42.3  1153   25.2    5945
+Joelau     damage                48181  Haunt                        1976885    12.2    22   18.2   89858     22         9.8       82.4
+Joelau     damage              1257065  Dark Harvest                 1627397    10.0    41   19.5   39693                0.0        5.9
+Joelau     damage              1259790  Unstable Affliction          1528717     9.4   130   25.4   11759     26        20.7       88.2
+Joelau     damage               198590  Drain Soul                   1352737     8.3   186   13.4    7273     51         0.0       17.6
+Joelau     damage                  980  Agony                        1254844     7.7   571   26.4    2198     54         9.9      100.0
+Joelau     damage              1261153  Malefic Grasp                 582907     3.6    38   18.4   15340     11         0.0       29.4
+Joelau     damage  pet 254505        0  Melee                         523620     3.2    73    8.2    7173
+Joelau     damage  pet 103673        0  Melee                         268934     1.7    41    0.0    6559
+Joelau     damage                  172  Corruption                    124721     0.8    24   12.5    5197     24         0.0       35.3
+Gunnarau   damage               383328  Final Verdict                7617031    30.9   157   38.2   48516    157        21.7      100.0
+Gunnarau   damage               408385  Crusading Strikes            4860790    19.7   295   36.6   16477                8.3       80.7
+Gunnarau   damage                24275  Hammer of Wrath              2867837    11.6    51   62.7   56232     41         0.0       19.3
+Gunnarau   damage                20271  Judgment                     2132334     8.7    67   32.8   31826     46         0.0        7.0
+Gunnarau   damage               383346  Expurgation                  1869744     7.6   241   37.3    7758    121
+Gunnarau   damage               184575  Blade of Justice             1736086     7.0    80   31.2   21701     80        14.9       96.5
+Gunnarau   damage              1260251  Execution Sentence            592789     2.4    12   41.7   49399
+Gunnarau   damage               255937  Wake of Ashes                 571282     2.3    17   58.8   33605     15         0.0        1.8
+Gunnarau   damage                53385  Divine Storm                  558235     2.3    17   52.9   32837      5         0.0        1.8
+Gunnarau   damage               405350  Wake of Ashes                 447484     1.8    21   42.9   21309
+Korbanau   damage                47666  Penance                      1615657    32.5   187   21.9    8640
+Korbanau   damage                  585  Smite                        1273257    25.6    85   25.9   14979     85        12.4      100.0
+Korbanau   damage                 8092  Mind Blast                    647003    13.0    14   21.4   46214     14         4.5       58.3
+Korbanau   damage               447448  Entropic Rift                 587539    11.8   205   24.4    2866    205
+Korbanau   damage                  589  Shadow Word: Pain             570712    11.5   237   16.9    2408     23         9.8      100.0
+Korbanau   damage                32379  Shadow Word: Death            222199     4.5     7    0.0   31743      7         0.0       25.0
+Korbanau   damage               132157  Holy Nova                      50990     1.0     4   25.0   12748     11
+Korbanau   damage                    0  Melee                            204     0.0     1    0.0     204
+Korbanau   absorb              1253593  Void Shield                 10460966    60.7  1581    0.0    6617     11        26.9      100.0
+Korbanau   absorb                   17  Power Word: Shield           2940881    17.1   381    0.0    7719     44         0.0       25.0
+Elrondau   damage                    0  Melee                        1401119    19.8   237   32.9    5912
+Elrondau   damage               389860  Sigil of Spite               1181285    16.7    21   52.4   56252      8
+Elrondau   damage               228478  Soul Cleave                   944362    13.3    76   32.9   12426
+Elrondau   damage               225921  Fracture                      636407     9.0    85   30.6    7487
+Elrondau   damage               225919  Fracture                      633473     8.9    86   24.4    7366
+Elrondau   damage               212105  Fel Devastation               609580     8.6   164   29.3    3717
+Elrondau   damage               258922  Immolation Aura               541187     7.6   371   40.7    1459
+Elrondau   damage               204598  Sigil of Flame                485616     6.9    87   31.0    5582     15
+Elrondau   damage               204021  Fiery Brand                   288708     4.1     7   71.4   41244      7         0.0       14.3
+Elrondau   damage               346665  Throw Glaive                  111375     1.6    61   32.8    1826
+Keelorau   damage              1246949  Shatter                     15915083    76.4  1508   35.1   10554               25.8      100.0
+Keelorau   damage               228598  Ice Lance                    4352885    20.9   268   25.7   16242
+Keelorau   damage               205021  Ray of Frost                  548943     2.6     6   50.0   91490      1        10.9       53.8
+Keelorau   damage                  122  Frost Nova                      2963     0.0     8   50.0     370      6
+Keelorau   damage                    0  Melee                            306     0.0     2  100.0     153
+Keelorau   absorb                11426  Ice Barrier                   816303   100.0    62    0.0   13166      3        95.9       90.0
+Maddoxau   damage                86392  Main Gauche                  5248831    46.7   378   33.6   13886               10.8       66.7
+Maddoxau   damage                    0  Melee                        3181602    28.3   451   38.1    7055
+Maddoxau   damage               193315  Sinister Strike              2313863    20.6   328   34.8    7054    328         0.0       16.7
+Maddoxau   damage                 2098  Dispatch                      199743     1.8    55   23.6    3632     55        11.8      100.0
+Maddoxau   damage                 8680  Wound Poison                  168463     1.5   356   30.9     473
+Maddoxau   damage               315341  Between the Eyes              117166     1.0    11   63.6   10651     11        14.7       83.3
+Benesau    damage               383328  Final Verdict                8009092    31.3   170   35.3   47112    170        21.7      100.0
+Benesau    damage               408385  Crusading Strikes            5268119    20.6   317   37.5   16619                8.3       80.7
+Benesau    damage                24275  Hammer of Wrath              2759217    10.8    54   51.9   51097     41         0.0       19.3
+Benesau    damage               383346  Expurgation                  2104718     8.2   272   35.7    7738    120
+Benesau    damage               184575  Blade of Justice             2046920     8.0    82   50.0   24962     82        14.9       96.5
+Benesau    damage                20271  Judgment                     1740573     6.8    50   34.0   34811     37         0.0        7.0
+Benesau    damage               255937  Wake of Ashes                 634876     2.5    25   28.0   25395     16         0.0        1.8
+Benesau    damage                53385  Divine Storm                  557574     2.2    19   47.4   29346      7         0.0        1.8
+Benesau    damage              1260251  Execution Sentence            526545     2.1    12   25.0   43879
+Benesau    damage               405345  Wake of Ashes                 499965     2.0    25   44.0   19999
+Gregoryau  damage                   75  Auto Shot                    4562197    17.4   164   54.9   27818      6         0.0       14.3
+Gregoryau  damage                19434  Aimed Shot                   4396372    16.8    48   47.9   91591     49        19.9      100.0
+Gregoryau  damage               185358  Arcane Shot                  4281815    16.4   111   40.5   38575    112         8.7       92.9
+Gregoryau  damage               257045  Rapid Fire                   3982861    15.2   275   47.6   14483    275        12.7       92.9
+Gregoryau  damage               257620  Multi-Shot                   2327672     8.9    99   38.4   23512     37
+Gregoryau  damage               212431  Explosive Shot               2250507     8.6    65   38.5   34623     14        12.9      100.0
+Gregoryau  damage                56641  Steady Shot                  2072370     7.9    58   34.5   35731     58
+Gregoryau  damage               269576  Master Marksman              1177066     4.5   152    0.0    7744    285         0.0       35.7
+Gregoryau  damage                53351  Kill Shot                     736103     2.8     8   50.0   92013      8
+Gregoryau  damage  pet 42717     17253  Bite                          222000     0.8    98    2.0    2265    106
+
+Deaths
+t     player      spell  ability         killer
+7:45  Gunnarau  1288554  Latent Cultist  Nek'zali the Soulcoiler
+
+Targets
+ entry  name                     max_health  health_lost  damage_all  damage_players  players%  all/lost  killed
+259927  Nek'zali the Soulcoiler   223019344    223019344   223019344       223019344     100.0       1.0       1
+263050  Echo of Jawae              42934292     42934292    42934292        42934292     100.0       1.0       1
+263050  Echo of Jawae              42934292     42934292    42934292        42934292     100.0       1.0       1
+259417  Lady Liadrin                1852613        41885     3903961               0       0.0      93.2       0
+261509  Restless Amani              1908191      1908191     3671298         3671298     100.0       1.9       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+
+check: health lost over the targets 389073835, damage_all 394699018, damage_players 390795057; player damage rows (amount only, absorbs and overkill excluded) 390795057
+reference: Warcraft Logs encounter 3470 difficulty 1, 30 kill fights; 2 live queries, 95 cached; 1.0 points
+(times PST (America/Los_Angeles; --utc for UTC); the rows: tools/telemetry/telemetry i1385ap encounter 6 --json)

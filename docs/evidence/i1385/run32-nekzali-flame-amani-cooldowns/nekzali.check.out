@@ -1,0 +1,7 @@
+PASS  1  log  2 >= 2  Hungering Pyre: [0-9]+ soaker\(s\), Slithering Flame on [0-9
+PASS  2  log  0 == 0  Slithering Flame on 0 player
+FAIL  3  log  1 >= 2  stage Stage One -> Intermission
+FAIL  4  log  1 >= 2  stage Intermission -> Stage Two
+PASS  5  log  3 >= 2  BotEncounterReport: encounter .*DungeonEncounter 3470.* clos
+PASS  6  log  3 >= 2  BotEncounterReport: encounter .*DungeonEncounter 3470.* clos
+check: 4 passed, 2 failed
