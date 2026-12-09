@@ -5947,7 +5947,9 @@ bool BotAI::UpdateStandSpot(Unit* target, CombatPosture posture)
     float arenaX = 0.0f, arenaY = 0.0f, arenaRadius = 0.0f;
     bool const hasArena = bossFight && ResolveBossArena(me, target, arenaX, arenaY, arenaRadius);
     float const bandMax = healerPosture ? healRange : spellRange;
-    float const bandMin = bossFight ? bandMax * BOT_COMBAT_BAND_MIN : 0.0f;
+    // A walking add of the encounter (a Restless Amani under its barrier) walks at the raid to reach the boss's home: a
+    // band around it would send its dealers walking away from it, out of every cast, for the whole walk.
+    float const bandMin = bossFight && !BotEncounter::IsWalkingSpreadAdd(target) ? bandMax * BOT_COMBAT_BAND_MIN : 0.0f;
     float const spread = BOT_STOP_SPREAD_YD;
     // The stand's distance to a boss at its first tick on it and 30 s later (the run's tally reads both).
     if (bossFight)
@@ -11782,6 +11784,12 @@ namespace
     };
     std::mutex g_spreadBossLock;
     std::unordered_map<ObjectGuid, SpreadBossSample> g_spreadBoss;
+
+    /// The time a walking add was first estimated to reach the boss's home: the order its dealers take the adds in. Two
+    /// adds walking at one speed keep their arrival times, so the order holds while they walk; a mirrored pair at the same
+    /// distance would swap places at every tick if the order were the distance measured now.
+    std::mutex g_spreadArrivalLock;
+    std::unordered_map<ObjectGuid, uint32> g_spreadArrival;
 }
 
 Unit* BotAI::EncounterSpreadPick()
@@ -11824,10 +11832,35 @@ Unit* BotAI::EncounterSpreadPick()
     }
     if (adds.empty())
         return nullptr;
-    std::sort(adds.begin(), adds.end(), [](std::pair<float, Creature*> const& a, std::pair<float, Creature*> const& b)
+    // The adds in order of their arrival at the home, as first estimated (the nearest first when they rise together).
+    std::vector<uint32> arrival(adds.size());
     {
-        return a.first != b.first ? a.first < b.first : a.second->GetGUID() < b.second->GetGUID();
+        uint32 const at = getMSTime();
+        std::lock_guard<std::mutex> guard(g_spreadArrivalLock);
+        if (g_spreadArrival.size() > 512)
+            g_spreadArrival.clear();
+        for (std::size_t i = 0; i < adds.size(); ++i)
+        {
+            Creature* const add = adds[i].second;
+            float const speed = add->GetSpeed(add->IsWalking() ? MOVE_WALK : MOVE_RUN);
+            uint32 const eta = !add->movespline->Finalized() && speed > 0.0f ? uint32(adds[i].first / speed * 1000.0f) : 0;
+            arrival[i] = g_spreadArrival.try_emplace(add->GetGUID(), at + eta).first->second;
+        }
+    }
+    std::vector<std::size_t> order(adds.size());
+    for (std::size_t i = 0; i < order.size(); ++i)
+        order[i] = i;
+    std::sort(order.begin(), order.end(), [&](std::size_t a, std::size_t b)
+    {
+        return arrival[a] != arrival[b] ? arrival[a] < arrival[b] : adds[a].second->GetGUID() < adds[b].second->GetGUID();
     });
+    {
+        std::vector<std::pair<float, Creature*>> sorted;
+        sorted.reserve(adds.size());
+        for (std::size_t i : order)
+            sorted.push_back(adds[i]);
+        adds.swap(sorted);
+    }
 
     // A walking add's barrier (Gravebound Advance) absorbs magic: the spell casters break it, the melee and the
     // hunters stay on the boss. Every caster computes the same split: the casters in guid order take the adds in turn.
