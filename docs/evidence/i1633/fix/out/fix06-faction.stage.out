@@ -1,0 +1,13 @@
+L3 ok 17 Fixpanda create 26 10 0 | Created bot 'Fixpanda' (guid Player-1-00000098) on game account 2#49, mode staged.
+L3 ok 0 Fixpanda login | Bot 'Fixpanda' is logging in (roster: enabled).
+L6 ok 26 Fixpandb create 24 10 0 | Created bot 'Fixpandb' (guid Player-1-00000099) on game account 2#50, mode staged.
+L6 ok 1 Fixpandb login | Bot 'Fixpandb' is logging in (roster: enabled).
+L4 ok 178 Fixpanda goal none | Bot 'Fixpanda' goal set to 'none'.
+L9 ok 195 Fixdrac create 70 13 1 | Created bot 'Fixdrac' (guid Player-1-0000009A) on game account 2#51, mode staged.
+L9 ok 2 Fixdrac login | Bot 'Fixdrac' is logging in (roster: enabled).
+L7 ok 280 Fixpandb goal none | Bot 'Fixpandb' goal set to 'none'.
+L10 ok 257 Fixdrac goal none | Bot 'Fixdrac' goal set to 'none'.
+Fixpanda: created, Horde, level 1, Initial, gear 5/5 ilvl 1.0, goal none
+Fixpandb: created, Neutral (race 24, the default form; alliance or horde picks one), level 1, Initial, gear 4/4 ilvl 1.0, goal none
+Fixdrac: created, Horde, level 10, Devastation, gear 12/12 ilvl 10.0, goal none
+Stage 'fix06-faction.stage' done: 9 lines, 9 ok, 0 failed, 0 refused, 0 timed out, 453 ms

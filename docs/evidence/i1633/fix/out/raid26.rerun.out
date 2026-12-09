@@ -1,0 +1,182 @@
+L6 exists 0 Phillip create 1 4 0 | Bot 'Phillip' already exists (guid Player-1-0000007B, race 1, class 4), mode staged.
+L6 exists 0 Phillip login | Bot 'Phillip' is online.
+L7 ok 0 Phillip level 89 | Bot 'Phillip' level 89 -> 89.
+L6 ok 0 Phillip spec 259 | Bot 'Phillip' specialization: assassination.
+L4 ok 0 Phillip goal none | Bot 'Phillip' goal set to 'none'.
+L9 exists 0 Agdem create 3 7 0 | Bot 'Agdem' already exists (guid Player-1-0000007C, race 3, class 7), mode staged.
+L9 exists 0 Agdem login | Bot 'Agdem' is online.
+L3 ok 0 Agdem level 90 | Bot 'Agdem' level 90 -> 90.
+L9 ok 0 Agdem spec 263 | Bot 'Agdem' specialization: enhancement.
+L10 ok 0 Agdem gear 16 slots | gear 16/16: 16 kept, 0 equipped, 0 emptied, ilvl 319.8
+L4 ok 0 Agdem goal none | Bot 'Agdem' goal set to 'none'.
+L28 exists 0 Yves create 1 9 0 | Bot 'Yves' already exists (guid Player-1-0000007D, race 1, class 9), mode staged.
+L47 exists 0 Sarsam create 4 11 0 | Bot 'Sarsam' already exists (guid Player-1-0000007E, race 4, class 11), mode staged.
+L66 exists 0 Halsey create 1 1 0 | Bot 'Halsey' already exists (guid Player-1-0000007F, race 1, class 1), mode staged.
+L85 exists 0 Fanley create 1 2 0 | Bot 'Fanley' already exists (guid Player-1-00000080, race 1, class 2), mode staged.
+L103 exists 0 Kevyn create 1 3 0 | Bot 'Kevyn' already exists (guid Player-1-00000081, race 1, class 3), mode staged.
+L121 exists 0 Jayson create 1 10 0 | Bot 'Jayson' already exists (guid Player-1-00000082, race 1, class 10), mode staged.
+L140 exists 0 Hrwarr create 86 1 0 | Bot 'Hrwarr' already exists (guid Player-1-00000083, race 86, class 1), mode staged.
+L159 exists 0 Hrdruid create 86 11 0 | Bot 'Hrdruid' already exists (guid Player-1-00000084, race 86, class 11), mode staged.
+L178 exists 0 Zenet create 52 13 0 | Bot 'Zenet' already exists (guid Player-1-00000085, race 52, class 13), mode staged.
+L197 exists 0 Kozal create 52 13 0 | Bot 'Kozal' already exists (guid Player-1-00000086, race 52, class 13), mode staged.
+L216 exists 0 Wgwarr create 22 1 0 | Bot 'Wgwarr' already exists (guid Player-1-00000087, race 22, class 1), mode staged.
+L234 exists 0 Wghunt create 22 3 0 | Bot 'Wghunt' already exists (guid Player-1-00000088, race 22, class 3), mode staged.
+L253 exists 0 Wgdruid create 22 11 0 | Bot 'Wgdruid' already exists (guid Player-1-00000089, race 22, class 11), mode staged.
+L272 exists 0 Wgmage create 22 8 0 | Bot 'Wgmage' already exists (guid Player-1-0000008A, race 22, class 8), mode staged.
+L291 exists 0 Anders create 1 10 0 | Bot 'Anders' already exists (guid Player-1-0000008B, race 1, class 10), mode staged.
+L310 exists 0 Argyll create 3 7 0 | Bot 'Argyll' already exists (guid Player-1-0000008C, race 3, class 7), mode staged.
+L329 exists 0 Joel create 1 9 0 | Bot 'Joel' already exists (guid Player-1-0000008D, race 1, class 9), mode staged.
+L348 exists 0 Gunnar create 1 2 0 | Bot 'Gunnar' already exists (guid Player-1-0000008E, race 1, class 2), mode staged.
+L366 exists 0 Korban create 1 5 0 | Bot 'Korban' already exists (guid Player-1-0000008F, race 1, class 5), mode staged.
+L385 exists 0 Elrond create 4 12 0 | Bot 'Elrond' already exists (guid Player-1-00000090, race 4, class 12), mode staged.
+L404 exists 0 Keelor create 29 8 0 | Bot 'Keelor' already exists (guid Player-1-00000091, race 29, class 8), mode staged.
+L423 exists 0 Edward create 1 4 0 | Bot 'Edward' already exists (guid Player-1-00000092, race 1, class 4), mode staged.
+L426 exists 0 Raiford create 1 2 0 | Bot 'Raiford' already exists (guid Player-1-00000093, race 1, class 2), mode staged.
+L444 exists 0 Jairund create 1 3 0 | Bot 'Jairund' already exists (guid Player-1-00000094, race 1, class 3), mode staged.
+L28 exists 4308 Yves login | Bot 'Yves' is logging in.
+L47 exists 4308 Sarsam login | Bot 'Sarsam' is online.
+L3 ok 1 Sarsam level 90 | Bot 'Sarsam' level 90 -> 90.
+L47 ok 1 Sarsam spec 102 | Bot 'Sarsam' specialization: balance.
+L48 ok 1 Sarsam gear 16 slots | gear 16/16: 16 kept, 0 equipped, 0 emptied, ilvl 316.4
+L4 ok 1 Sarsam goal none | Bot 'Sarsam' goal set to 'none'.
+L66 exists 4424 Halsey login | Bot 'Halsey' is online.
+L3 ok 0 Halsey level 90 | Bot 'Halsey' level 90 -> 90.
+L66 ok 0 Halsey spec 72 | Bot 'Halsey' specialization: fury.
+L85 exists 4424 Fanley login | Bot 'Fanley' is online.
+L3 ok 0 Fanley level 90 | Bot 'Fanley' level 90 -> 90.
+L85 ok 0 Fanley spec 66 | Bot 'Fanley' specialization: protection.
+L3 ok 293 Yves level 90 | Bot 'Yves' level 90 -> 90.
+L28 ok 0 Yves spec 265 | Bot 'Yves' specialization: affliction.
+L29 ok 0 Yves gear 16 slots | gear 16/16: 16 kept, 0 equipped, 0 emptied, ilvl 316.8
+L4 ok 0 Yves goal none | Bot 'Yves' goal set to 'none'.
+L103 exists 4601 Kevyn login | Bot 'Kevyn' is online.
+L3 ok 0 Kevyn level 90 | Bot 'Kevyn' level 90 -> 90.
+L103 ok 0 Kevyn spec 253 | Bot 'Kevyn' specialization: beast mastery.
+L121 exists 4601 Jayson login | Bot 'Jayson' is online.
+L3 ok 0 Jayson level 90 | Bot 'Jayson' level 90 -> 90.
+L121 ok 0 Jayson spec 269 | Bot 'Jayson' specialization: windwalker.
+L140 exists 4614 Hrwarr login | Bot 'Hrwarr' is online.
+L3 ok 0 Hrwarr level 90 | Bot 'Hrwarr' level 90 -> 90.
+L140 ok 0 Hrwarr spec 72 | Bot 'Hrwarr' specialization: fury.
+L141 ok 0 Hrwarr gear 16 slots | gear 16/16: 16 kept, 0 equipped, 0 emptied, ilvl 317.2
+L4 ok 0 Hrwarr goal none | Bot 'Hrwarr' goal set to 'none'.
+L159 exists 4614 Hrdruid login | Bot 'Hrdruid' is online.
+L3 ok 0 Hrdruid level 90 | Bot 'Hrdruid' level 90 -> 90.
+L159 ok 0 Hrdruid spec 105 | Bot 'Hrdruid' specialization: restoration.
+L160 ok 0 Hrdruid gear 16 slots | gear 16/16: 16 kept, 0 equipped, 0 emptied, ilvl 319.4
+L4 ok 0 Hrdruid goal none | Bot 'Hrdruid' goal set to 'none'.
+L178 exists 4620 Zenet login | Bot 'Zenet' is online.
+L3 ok 0 Zenet level 90 | Bot 'Zenet' level 90 -> 90.
+L178 ok 0 Zenet spec 1467 | Bot 'Zenet' specialization: devastation.
+L197 exists 4620 Kozal login | Bot 'Kozal' is online.
+L3 ok 0 Kozal level 90 | Bot 'Kozal' level 90 -> 90.
+L197 ok 0 Kozal spec 1467 | Bot 'Kozal' specialization: devastation.
+L216 exists 4622 Wgwarr login | Bot 'Wgwarr' is online.
+L3 ok 0 Wgwarr level 90 | Bot 'Wgwarr' level 90 -> 90.
+L216 ok 0 Wgwarr spec 71 | Bot 'Wgwarr' specialization: arms.
+L217 ok 0 Wgwarr gear 14 slots | gear 14/14: 14 kept, 0 equipped, 0 emptied, ilvl 316.2
+L4 ok 0 Wgwarr goal none | Bot 'Wgwarr' goal set to 'none'.
+L234 exists 4622 Wghunt login | Bot 'Wghunt' is online.
+L3 ok 0 Wghunt level 90 | Bot 'Wghunt' level 90 -> 90.
+L234 ok 0 Wghunt spec 255 | Bot 'Wghunt' specialization: survival.
+L253 exists 4623 Wgdruid login | Bot 'Wgdruid' is online.
+L3 ok 0 Wgdruid level 90 | Bot 'Wgdruid' level 90 -> 90.
+L253 ok 0 Wgdruid spec 102 | Bot 'Wgdruid' specialization: balance.
+L254 ok 1 Wgdruid gear 16 slots | gear 16/16: 16 kept, 0 equipped, 0 emptied, ilvl 316.4
+L4 ok 1 Wgdruid goal none | Bot 'Wgdruid' goal set to 'none'.
+L272 exists 4624 Wgmage login | Bot 'Wgmage' is online.
+L3 ok 1 Wgmage level 90 | Bot 'Wgmage' level 90 -> 90.
+L272 ok 1 Wgmage spec 62 | Bot 'Wgmage' specialization: arcane.
+L291 exists 4624 Anders login | Bot 'Anders' is online.
+L3 ok 0 Anders level 90 | Bot 'Anders' level 90 -> 90.
+L291 ok 0 Anders spec 268 | Bot 'Anders' specialization: brewmaster.
+L310 exists 4624 Argyll login | Bot 'Argyll' is online.
+L3 ok 0 Argyll level 90 | Bot 'Argyll' level 90 -> 90.
+L310 ok 0 Argyll spec 264 | Bot 'Argyll' specialization: restoration.
+L311 ok 0 Argyll gear 16 slots | gear 16/16: 16 kept, 0 equipped, 0 emptied, ilvl 315.7
+L4 ok 0 Argyll goal none | Bot 'Argyll' goal set to 'none'.
+L329 exists 4630 Joel login | Bot 'Joel' is online.
+L3 ok 1 Joel level 90 | Bot 'Joel' level 90 -> 90.
+L329 ok 1 Joel spec 265 | Bot 'Joel' specialization: affliction.
+L348 exists 4631 Gunnar login | Bot 'Gunnar' is online.
+L3 ok 1 Gunnar level 90 | Bot 'Gunnar' level 90 -> 90.
+L348 ok 1 Gunnar spec 65 | Bot 'Gunnar' specialization: holy.
+L349 ok 1 Gunnar gear 15 slots | gear 15/15: 15 kept, 0 equipped, 0 emptied, ilvl 320.1
+L4 ok 1 Gunnar goal none | Bot 'Gunnar' goal set to 'none'.
+L366 exists 4631 Korban login | Bot 'Korban' is online.
+L3 ok 0 Korban level 90 | Bot 'Korban' level 90 -> 90.
+L366 ok 0 Korban spec 256 | Bot 'Korban' specialization: discipline.
+L367 ok 0 Korban gear 14 slots | gear 14/14: 14 kept, 0 equipped, 0 emptied, ilvl 313.4
+L4 ok 0 Korban goal none | Bot 'Korban' goal set to 'none'.
+L385 exists 4631 Elrond login | Bot 'Elrond' is online.
+L3 ok 0 Elrond level 90 | Bot 'Elrond' level 90 -> 90.
+L385 ok 0 Elrond spec 577 | Bot 'Elrond' specialization: havoc.
+L386 ok 0 Elrond gear 16 slots | gear 16/16: 16 kept, 0 equipped, 0 emptied, ilvl 316.8
+L4 ok 0 Elrond goal none | Bot 'Elrond' goal set to 'none'.
+L404 exists 4633 Keelor login | Bot 'Keelor' is online.
+L3 ok 0 Keelor level 90 | Bot 'Keelor' level 90 -> 90.
+L404 ok 0 Keelor spec 64 | Bot 'Keelor' specialization: frost.
+L405 ok 0 Keelor gear 16 slots | gear 16/16: 16 kept, 0 equipped, 0 emptied, ilvl 316.9
+L4 ok 0 Keelor goal none | Bot 'Keelor' goal set to 'none'.
+L423 exists 4633 Edward login | Bot 'Edward' is online.
+L3 ok 0 Edward level 90 | Bot 'Edward' level 90 -> 90.
+L423 ok 0 Edward spec 261 | Bot 'Edward' specialization: subtlety.
+L424 ok 107 Edward gear provision dps raid | Edward provisioned 0 item(s); equipped: 16 slot(s), avg ilvl 292.0, lowest head 292 (Helm of Cheated Fate), bot level 90
+L4 ok 0 Edward goal none | Bot 'Edward' goal set to 'none'.
+L426 exists 4741 Raiford login | Bot 'Raiford' is online.
+L3 ok 0 Raiford level 90 | Bot 'Raiford' level 90 -> 90.
+L426 ok 0 Raiford spec 65 | Bot 'Raiford' specialization: holy.
+L427 ok 0 Raiford gear 15 slots | gear 15/15: 15 kept, 0 equipped, 0 emptied, ilvl 320.1
+L4 ok 0 Raiford goal none | Bot 'Raiford' goal set to 'none'.
+L444 exists 4741 Jairund login | Bot 'Jairund' is online.
+L3 ok 0 Jairund level 90 | Bot 'Jairund' level 90 -> 90.
+L444 ok 0 Jairund spec 254 | Bot 'Jairund' specialization: marksmanship.
+L67 ok 9895 Halsey gear 16 slots | gear 16/16: 16 kept, 0 equipped, 0 emptied, ilvl 317.2
+L4 ok 0 Halsey goal none | Bot 'Halsey' goal set to 'none'.
+L86 ok 9895 Fanley gear 15 slots | gear 15/15: 15 kept, 0 equipped, 0 emptied, ilvl 320.1
+L4 ok 0 Fanley goal none | Bot 'Fanley' goal set to 'none'.
+L104 ok 9718 Kevyn gear 15 slots | gear 15/15: 15 kept, 0 equipped, 0 emptied, ilvl 317.8
+L4 ok 0 Kevyn goal none | Bot 'Kevyn' goal set to 'none'.
+L122 ok 9838 Jayson gear 15 slots | gear 15/15: 15 kept, 0 equipped, 0 emptied, ilvl 318.7
+L4 ok 0 Jayson goal none | Bot 'Jayson' goal set to 'none'.
+L198 ok 9819 Kozal gear 16 slots | gear 16/16: 16 kept, 0 equipped, 0 emptied, ilvl 317.8
+L4 ok 0 Kozal goal none | Bot 'Kozal' goal set to 'none'.
+L273 ok 9816 Wgmage gear 16 slots | gear 16/16: 16 kept, 0 equipped, 0 emptied, ilvl 316.9
+L4 ok 0 Wgmage goal none | Bot 'Wgmage' goal set to 'none'.
+L330 ok 9809 Joel gear 16 slots | gear 16/16: 16 kept, 0 equipped, 0 emptied, ilvl 316.8
+L4 ok 0 Joel goal none | Bot 'Joel' goal set to 'none'.
+L445 ok 9698 Jairund gear 15 slots | gear 15/15: 15 kept, 0 equipped, 0 emptied, ilvl 317.8
+L4 ok 0 Jairund goal none | Bot 'Jairund' goal set to 'none'.
+L179 ok 10010 Zenet gear 16 slots | gear 16/16: 16 kept, 0 equipped, 0 emptied, ilvl 316.4
+L4 ok 0 Zenet goal none | Bot 'Zenet' goal set to 'none'.
+L235 ok 10008 Wghunt gear 15 slots | gear 15/15: 15 kept, 0 equipped, 0 emptied, ilvl 317.3
+L4 ok 0 Wghunt goal none | Bot 'Wghunt' goal set to 'none'.
+L292 ok 10006 Anders gear 15 slots | gear 15/15: 15 kept, 0 equipped, 0 emptied, ilvl 318.7
+L4 ok 0 Anders goal none | Bot 'Anders' goal set to 'none'.
+Phillip: reused, Alliance, level 89, Assassination, gear 7/7 ilvl 1.0, goal none
+Agdem: reused, Alliance, level 90, Enhancement, gear 16/16 ilvl 319.8, goal none
+Yves: reused, Alliance, level 90, Affliction, gear 16/16 ilvl 316.8, goal none
+Sarsam: reused, Alliance, level 90, Balance, gear 16/16 ilvl 316.4, goal none
+Halsey: reused, Alliance, level 90, Fury, gear 16/16 ilvl 317.2, goal none
+Fanley: reused, Alliance, level 90, Protection, gear 15/15 ilvl 320.1, goal none
+Kevyn: reused, Alliance, level 90, Beast Mastery, gear 15/15 ilvl 317.8, goal none
+Jayson: reused, Alliance, level 90, Windwalker, gear 15/15 ilvl 318.7, goal none
+Hrwarr: reused, Alliance (race 86, the default form; alliance or horde picks one), level 90, Fury, gear 16/16 ilvl 317.2, goal none
+Hrdruid: reused, Alliance (race 86, the default form; alliance or horde picks one), level 90, Restoration, gear 16/16 ilvl 319.4, goal none
+Zenet: reused, Alliance (race 52, the default form; alliance or horde picks one), level 90, Devastation, gear 16/16 ilvl 316.4, goal none
+Kozal: reused, Alliance (race 52, the default form; alliance or horde picks one), level 90, Devastation, gear 16/16 ilvl 317.8, goal none
+Wgwarr: reused, Alliance, level 90, Arms, gear 14/14 ilvl 316.2, goal none
+Wghunt: reused, Alliance, level 90, Survival, gear 15/15 ilvl 317.3, goal none
+Wgdruid: reused, Alliance, level 90, Balance, gear 16/16 ilvl 316.4, goal none
+Wgmage: reused, Alliance, level 90, Arcane, gear 16/16 ilvl 316.9, goal none
+Anders: reused, Alliance, level 90, Brewmaster, gear 15/15 ilvl 318.7, goal none
+Argyll: reused, Alliance, level 90, Restoration, gear 16/16 ilvl 315.7, goal none
+Joel: reused, Alliance, level 90, Affliction, gear 16/16 ilvl 316.8, goal none
+Gunnar: reused, Alliance, level 90, Holy, gear 15/15 ilvl 320.1, goal none
+Korban: reused, Alliance, level 90, Discipline, gear 14/14 ilvl 313.4, goal none
+Elrond: reused, Alliance, level 90, Havoc, gear 16/16 ilvl 316.8, goal none
+Keelor: reused, Alliance, level 90, Frost, gear 16/16 ilvl 316.9, goal none
+Edward: reused, Alliance, level 90, Subtlety, gear 16/16 ilvl 292.0, goal none
+Raiford: reused, Alliance, level 90, Holy, gear 15/15 ilvl 320.1, goal none
+Jairund: reused, Alliance, level 90, Marksmanship, gear 15/15 ilvl 317.8, goal none
+Stage 'raid26.stage' done: 155 lines, 155 ok, 0 failed, 0 refused, 0 timed out, 16498 ms

@@ -1,0 +1,8 @@
+L4 ok 15 Fixtal create 1 2 0 | Created bot 'Fixtal' (guid Player-1-00000097) on game account 2#48, mode staged.
+L4 ok 1 Fixtal login | Bot 'Fixtal' is logging in (roster: enabled).
+L5 ok 30 Fixtal level 5 | Bot 'Fixtal' level 1 -> 5.
+L4 fail 1 Fixtal spec 65 | Bot 'Fixtal' (level 5) cannot take specialization 'holy'.
+L7 fail 0 Fixtal talents | the loadout cannot be applied: the bot's spec is 1451, the export string is for spec 65
+L6 ok 2 Fixtal goal none | Bot 'Fixtal' goal set to 'none'.
+Fixtal: created, Alliance, level 5, Initial, talents 0/83, gear 8/8 ilvl 1.0, goal none
+Stage 'fix05-talents-spec.stage' done: 6 lines, 4 ok, 2 failed, 0 refused, 0 timed out, 46 ms

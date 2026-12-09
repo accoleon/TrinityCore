@@ -2307,6 +2307,7 @@ void BotMgr::BeginCharacterCreation(BotCharacterCreation& creation, uint32 gameA
         delete ptr;
     });
 
+    uint32 const t0 = getMSTime();
     newChar->GetMotionMaster()->Initialize();
     if (!newChar->Create(sObjectMgr->GetGenerator<HighGuid::Player>().Generate(), &createInfo))
     {
@@ -2325,7 +2326,9 @@ void BotMgr::BeginCharacterCreation(BotCharacterCreation& creation, uint32 gameA
     // (cs_bots -> BotMgr::CreateBot) and the pool's auto-created bots
     // (BotPoolMgr::EnsureMinimumRoster -> CreateBot) both reach
     // EnsureCharacter, so neither needs its own copy of this.
+    uint32 const t1 = getMSTime();
     EnsureBotBags(newChar.get());
+    uint32 const t2 = getMSTime();
 
     // Queue the row and leave both commits pending. Commit and wait is what the
     // one-call path does (`EnsureCharacter`); a caller that must not block the world
@@ -2333,6 +2336,9 @@ void BotMgr::BeginCharacterCreation(BotCharacterCreation& creation, uint32 gameA
     LoginDatabaseTransaction loginTransaction = LoginDatabase.BeginTransaction();
     CharacterDatabaseTransaction trans = CharacterDatabase.BeginTransaction();
     newChar->SaveToDB(loginTransaction, trans, true);
+    if (uint32 const total = getMSTimeDiff(t0, getMSTime()); total >= 50)
+        TC_LOG_INFO("bots", "Bot creation of '{}' took {} ms on the world thread: Player::Create {} ms, bags {} ms, SaveToDB {} ms", name, total,
+            getMSTimeDiff(t0, t1), getMSTimeDiff(t1, t2), getMSTimeDiff(t2, getMSTime()));
 
     creation.Pending = std::make_shared<BotPendingCharacter>(std::move(newChar), session,
         CharacterDatabase.AsyncCommitTransaction(trans), LoginDatabase.AsyncCommitTransaction(loginTransaction), useNPE);
