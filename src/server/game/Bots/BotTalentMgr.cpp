@@ -23,6 +23,8 @@
 #include <algorithm>
 #include <limits>
 #include <map>
+#include <mutex>
+#include <set>
 #include <unordered_set>
 
 namespace
@@ -246,6 +248,100 @@ DecodedExport DecodeExportString(std::string_view text, uint32 specId, uint32 tr
         }
     }
     out.BitsLeft = reader.BitsLeft();
+    return out;
+}
+
+// The writer of ExportBitReader's format: 6-bit base64 characters filled least-significant bit first.
+class ExportBitWriter
+{
+public:
+    void Write(uint32 value, uint32 bits)
+    {
+        for (uint32 i = 0; i < bits; ++i)
+            _bits.push_back(uint8((value >> i) & 1));
+    }
+
+    std::string Text() const
+    {
+        static constexpr std::string_view Alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+        std::string out;
+        for (std::size_t i = 0; i < _bits.size(); i += 6)
+        {
+            uint32 value = 0;
+            for (std::size_t j = 0; j < 6 && i + j < _bits.size(); ++j)
+                value |= uint32(_bits[i + j]) << j;
+            out += Alphabet[value];
+        }
+        return out;
+    }
+
+private:
+    std::vector<uint8> _bits;
+};
+
+// The (node, entry) ranks the core grants a character of the spec for free: the Granted conditions on a node, its
+// groups or an entry whose specialization set holds the spec, on a node whose Visible and Available conditions the
+// spec meets (an IsSufficient condition that passes settles its kind; quest, level, currency and rank conditions are
+// taken as met). The same rule as tools/stage-library's Talents.granted_ranks.
+std::map<std::pair<int32, int32>, int32> GrantedRanks(uint32 specId, uint32 treeId)
+{
+    std::unordered_map<uint32, std::vector<TraitCondEntry const*>> nodeConds, entryConds, groupConds, nodeGroupConds;
+    for (TraitNodeXTraitCondEntry const* link : sTraitNodeXTraitCondStore)
+        if (TraitCondEntry const* cond = sTraitCondStore.LookupEntry(link->TraitCondID))
+            nodeConds[link->TraitNodeID].push_back(cond);
+    for (TraitNodeEntryXTraitCondEntry const* link : sTraitNodeEntryXTraitCondStore)
+        if (TraitCondEntry const* cond = sTraitCondStore.LookupEntry(link->TraitCondID))
+            entryConds[link->TraitNodeEntryID].push_back(cond);
+    for (TraitNodeGroupXTraitCondEntry const* link : sTraitNodeGroupXTraitCondStore)
+        if (TraitCondEntry const* cond = sTraitCondStore.LookupEntry(link->TraitCondID))
+            groupConds[link->TraitNodeGroupID].push_back(cond);
+    for (TraitNodeGroupXTraitNodeEntry const* link : sTraitNodeGroupXTraitNodeStore)
+        if (auto itr = groupConds.find(link->TraitNodeGroupID); itr != groupConds.end())
+            nodeGroupConds[uint32(link->TraitNodeID)].insert(nodeGroupConds[uint32(link->TraitNodeID)].end(), itr->second.begin(), itr->second.end());
+
+    auto passes = [&](TraitCondEntry const* cond) { return !cond->SpecSetID || sDB2Manager.IsSpecSetMember(cond->SpecSetID, specId); };
+    static std::vector<TraitCondEntry const*> const None;
+    auto conds = [](auto const& map, uint32 key) -> std::vector<TraitCondEntry const*> const&
+    {
+        auto itr = map.find(key);
+        return itr == map.end() ? None : itr->second;
+    };
+    auto meets = [&](uint32 node, uint32 entry, TraitConditionType kind)
+    {
+        bool failed = false;
+        for (std::vector<TraitCondEntry const*> const* source : { &conds(nodeConds, node), &conds(nodeGroupConds, node), &conds(entryConds, entry) })
+            for (TraitCondEntry const* cond : *source)
+            {
+                if (cond->GetCondType() != kind)
+                    continue;
+                if (!passes(cond))
+                    failed = true;
+                else if (cond->GetFlags().HasFlag(TraitCondFlags::IsSufficient))
+                    return true;
+            }
+        return !failed;
+    };
+
+    std::map<std::pair<int32, int32>, int32> out;
+    for (TraitNodeXTraitNodeEntryEntry const* link : sTraitNodeXTraitNodeEntryStore)
+    {
+        TraitNodeEntry const* node = sTraitNodeStore.LookupEntry(link->TraitNodeID);
+        if (!node || node->TraitTreeID != treeId)
+            continue;
+        uint32 const entry = uint32(link->TraitNodeEntryID);
+        if (!meets(node->ID, entry, TraitConditionType::Visible) || !meets(node->ID, entry, TraitConditionType::Available))
+            continue;
+        int32 granted = 0;
+        for (std::vector<TraitCondEntry const*> const* source : { &conds(entryConds, entry), &conds(nodeConds, node->ID), &conds(nodeGroupConds, node->ID) })
+            for (TraitCondEntry const* cond : *source)
+                if (cond->GetCondType() == TraitConditionType::Granted && passes(cond))
+                    granted += cond->GrantedRanks;
+        if (granted > 0)
+        {
+            TraitNodeEntryEntry const* nodeEntry = sTraitNodeEntryStore.LookupEntry(entry);
+            out[{ int32(node->ID), int32(entry) }] = nodeEntry ? std::min(granted, nodeEntry->MaxRanks) : granted;
+        }
+    }
     return out;
 }
 
@@ -869,6 +965,146 @@ bool BotTalentMgr::IsOverrideApplied(Player const* bot, std::string const& text,
     if (leftNodes)
         *leftNodes = checked.LeftNodes;
     return true;
+}
+
+std::string BotTalentMgr::EncodeExportString(uint32 specId, std::vector<PaidRank> const& ranks, std::string& error) const
+{
+    ChrSpecializationEntry const* spec = sChrSpecializationStore.LookupEntry(specId);
+    uint32 const* treeId = spec ? Trinity::Containers::MapGetValuePtr(_classTree, uint8(spec->ClassID)) : nullptr;
+    if (!treeId)
+    {
+        error = Trinity::StringFormat("no class talent tree for spec {}", specId);
+        return {};
+    }
+
+    std::vector<TraitNodeEntry const*> nodes;
+    for (TraitNodeEntry const* node : sTraitNodeStore)
+        if (node->TraitTreeID == *treeId)
+            nodes.push_back(node);
+    std::ranges::sort(nodes, {}, &TraitNodeEntry::ID);
+    std::unordered_map<uint32, std::vector<std::pair<int32, int32>>> nodeEntries;   // node -> (Index, entry)
+    for (TraitNodeXTraitNodeEntryEntry const* link : sTraitNodeXTraitNodeEntryStore)
+        nodeEntries[link->TraitNodeID].emplace_back(link->Index, link->TraitNodeEntryID);
+    for (auto& [nodeId, entries] : nodeEntries)
+        std::ranges::sort(entries);
+
+    std::map<int32, std::vector<std::pair<int32, int32>>> bought;     // node -> (entry, paid ranks)
+    for (PaidRank const& rank : ranks)
+    {
+        if (rank.Rank <= 0)
+            continue;
+        TraitNodeEntry const* node = sTraitNodeStore.LookupEntry(rank.Node);
+        if (!node || node->TraitTreeID != *treeId)
+        {
+            error = Trinity::StringFormat("node {} is not in the class tree {} of spec {}", rank.Node, *treeId, specId);
+            return {};
+        }
+        auto& list = bought[rank.Node];
+        auto itr = std::ranges::find_if(list, [&](auto const& have) { return have.first == rank.Entry; });
+        if (itr == list.end())
+            list.emplace_back(rank.Entry, rank.Rank);
+        else
+            itr->second += rank.Rank;
+    }
+    // The grant conditions are fixed DB2 data: one pass per spec.
+    static std::mutex grantedLock;
+    static std::map<uint32, std::set<int32>> grantedBySpec;
+    std::set<int32> grantedNodes;
+    {
+        std::lock_guard<std::mutex> guard(grantedLock);
+        auto itr = grantedBySpec.find(specId);
+        if (itr == grantedBySpec.end())
+        {
+            itr = grantedBySpec.emplace(specId, std::set<int32>()).first;
+            for (auto const& [key, granted] : GrantedRanks(specId, *treeId))
+                itr->second.insert(key.first);
+        }
+        grantedNodes = itr->second;
+    }
+
+    ExportBitWriter writer;
+    writer.Write(2, 8);
+    writer.Write(specId, 16);
+    for (uint32 i = 0; i < 16; ++i)
+        writer.Write(0, 8);
+    for (TraitNodeEntry const* node : nodes)
+    {
+        auto paid = bought.find(int32(node->ID));
+        if (paid == bought.end())
+        {
+            bool const granted = grantedNodes.contains(int32(node->ID));
+            writer.Write(granted ? 1 : 0, 1);
+            if (granted)
+                writer.Write(0, 1);
+            continue;
+        }
+        std::vector<std::pair<int32, int32>> const& entries = nodeEntries[node->ID];
+        int32 total = 0;
+        for (auto const& [entry, count] : paid->second)
+            total += count;
+        int32 maximum = 0;
+        int32 chosen = 0;
+        if (node->GetType() == TraitNodeType::Tiered)
+        {
+            for (auto const& [index, entryId] : entries)
+                if (TraitNodeEntryEntry const* entry = sTraitNodeEntryStore.LookupEntry(entryId))
+                    maximum += entry->MaxRanks;
+        }
+        else
+        {
+            if (paid->second.size() != 1)
+            {
+                error = Trinity::StringFormat("choice node {} holds {} entries", node->ID, paid->second.size());
+                return {};
+            }
+            int32 const entryId = paid->second.front().first;
+            auto itr = std::ranges::find_if(entries, [&](auto const& e) { return e.second == entryId; });
+            TraitNodeEntryEntry const* entry = sTraitNodeEntryStore.LookupEntry(entryId);
+            if (itr == entries.end() || !entry)
+            {
+                error = Trinity::StringFormat("entry {} is not an entry of node {}", entryId, node->ID);
+                return {};
+            }
+            maximum = entry->MaxRanks;
+            chosen = int32(itr - entries.begin());
+        }
+        writer.Write(1, 1);
+        writer.Write(1, 1);
+        bool const partial = total != maximum;
+        writer.Write(partial ? 1 : 0, 1);
+        if (partial)
+            writer.Write(uint32(total), 6);
+        // A node with several entries is a choice whatever its type: the index is the only way to say which.
+        bool const choice = node->GetType() != TraitNodeType::Tiered && (node->GetType() != TraitNodeType::Single || entries.size() > 1);
+        writer.Write(choice ? 1 : 0, 1);
+        if (choice)
+            writer.Write(uint32(chosen), 2);
+    }
+    return writer.Text();
+}
+
+std::string BotTalentMgr::CompareExportString(std::string const& text, uint32 specId, std::vector<PaidRank> const& ranks) const
+{
+    std::vector<Step> steps;
+    std::string error;
+    if (!DecodeExport(text, specId, steps, error))
+        return "does not decode: " + error;
+    std::map<std::pair<int32, int32>, int32> decoded, wanted;
+    for (Step const& step : steps)
+        ++decoded[{ step.Node, step.Entry }];
+    for (PaidRank const& rank : ranks)
+        if (rank.Rank > 0)
+            wanted[{ rank.Node, rank.Entry }] += rank.Rank;
+    if (decoded == wanted)
+        return {};
+    std::string diff;
+    for (auto const& [key, count] : wanted)
+        if (auto itr = decoded.find(key); itr == decoded.end() || itr->second != count)
+            diff += Trinity::StringFormat(" {}/{}: {} paid, {} decoded;", key.first, key.second, count, itr == decoded.end() ? 0 : itr->second);
+    for (auto const& [key, count] : decoded)
+        if (!wanted.contains(key))
+            diff += Trinity::StringFormat(" {}/{}: 0 paid, {} decoded;", key.first, key.second, count);
+    return "the decoded ranks differ:" + diff;
 }
 
 std::string BotTalentMgr::OverrideBlocker(Player const* bot, std::string const& text, bool& transient) const

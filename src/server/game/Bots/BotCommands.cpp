@@ -808,7 +808,7 @@ public:
         return true;
     }
 
-    // .bots stage <file> | check <file> | status
+    // .bots stage <file> | check <file> | status | save <file> <char>[,...] [as <Name>[,...]]
     static bool HandleBotsStageCommand(ChatHandler* handler, Tail tail)
     {
         std::string_view const arg = tail;
@@ -816,6 +816,18 @@ public:
         {
             for (std::string const& line : sBotStageMgr->Status())
                 handler->SendSysMessage(line);
+            return true;
+        }
+        if (arg.starts_with("save ") || arg == "save")
+        {
+            std::string error, started;
+            if (!sBotStageMgr->StartSave(std::string(arg.substr(std::min<size_t>(arg.size(), 5))), error, started))
+            {
+                handler->SendSysMessage(error);
+                handler->SetSentErrorMessage(true);
+                return false;
+            }
+            handler->SendSysMessage(started);
             return true;
         }
         if (arg.starts_with("check ") || arg == "check")
