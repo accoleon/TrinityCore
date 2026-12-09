@@ -1,0 +1,118 @@
+encounter: 8
+instance: 4
+result: kill
+duration_s: 531.5
+stages:
+    (0.0, 'pull -> Stage One at 100.0% health, energy 0')
+    (153.4, 'Stage One -> Intermission at 50.0% health, energy 75')
+    (321.5, 'Intermission -> Stage Two at 46.2% health, energy 80')
+stage_lengths_s: {'Stage One': 153.4, 'Intermission': 168.1, 'Stage Two': 210.0}
+rite_by_source: {'Soulcoil Ignition': 15, 'Restless Amani at the well': 1, 'Invoke': 3}
+rite_by_source_and_stage:
+    ('Soulcoil Ignition in Stage One', 15)
+    ('Restless Amani at the well in Intermission', 1)
+    ('Invoke in Stage Two', 3)
+amani_at_well: {'Intermission': 1}
+amani_at_well_times: [233.9]
+uncoiled_rage: [(518.9, 'Stage Two')]
+hungering_pyre:
+    (186.5, '13 soaker(s), Slithering Flame on 12 player(s)')
+    (218.1, '11 soaker(s), Slithering Flame on 14 player(s)')
+essence_rend: {'dispelled': 11, 'expired': 13}
+raid_cooldowns:
+    (0.0, 'Stage One', 'Heroism', 'Argyllbd (dps) Heroism')
+    (7.2, 'Stage One', 'Celestial Conduit', 'Jaysonbd (healer) Celestial Conduit')
+    (21.2, 'Stage One', 'Restoral', 'Jaysonbd (healer) Restoral')
+    (31.1, 'Stage One', 'Aura Mastery', 'Fanleybd (healer) Aura Mastery')
+    (37.4, 'Stage One', 'Spirit Link Totem', 'Agdembd (healer) Spirit Link Totem')
+    (54.8, 'Stage One', 'Rewind', 'Zenetbd (healer) Rewind')
+    (97.4, 'Stage One', 'Celestial Conduit', 'Jaysonbd (healer) Celestial Conduit')
+    (187.8, 'Intermission', 'Celestial Conduit', 'Jaysonbd (healer) Celestial Conduit')
+    (332.8, 'Stage Two', 'Celestial Conduit', 'Jaysonbd (healer) Celestial Conduit')
+    (374.0, 'Stage Two', 'Rewind', 'Zenetbd (healer) Rewind')
+    (398.2, 'Stage Two', 'Restoral', 'Jaysonbd (healer) Restoral')
+    (416.5, 'Stage Two', 'Aura Mastery', 'Fanleybd (healer) Aura Mastery')
+    (437.7, 'Stage Two', 'Celestial Conduit', 'Jaysonbd (healer) Celestial Conduit')
+    (448.8, 'Stage Two', 'Spirit Link Totem', 'Agdembd (healer) Spirit Link Totem')
+raid_cooldown_spells: {'Heroism': 1, 'Celestial Conduit': 5, 'Restoral': 2, 'Aura Mastery': 2, 'Spirit Link Totem': 2, 'Rewind': 2}
+group_cooldown_claims:
+    (21.2, 'Jaysonbd', 'Restoral', 0)
+    (31.1, 'Fanleybd', 'Aura Mastery', 0)
+    (37.4, 'Agdembd', 'Spirit Link Totem', 0)
+    (54.8, 'Zenetbd', 'Rewind', 0)
+    (374.0, 'Zenetbd', 'Rewind', 0)
+    (416.5, 'Fanleybd', 'Aura Mastery', 0)
+    (448.8, 'Agdembd', 'Spirit Link Totem', 0)
+slithering_flame: {'hits': 546, 'amount': 7224852, 'victims': 15}
+deaths: 10
+deaths_by_spell: {1288554: 9, 1284109: 1}
+stand:
+    ('healer/later', {'n': 375, 'boss_yd_median': 20.9, 'well_yd_median': 21.3, 'boss_well_yd_median': 3.5, 'in_reach_pct': 7.2, 'on_boss_pct': 33.6, 'in_reach_when_on_boss_pct': 11.9})
+    ('healer/s1', {'n': 270, 'boss_yd_median': 16.7, 'well_yd_median': 21.6, 'boss_well_yd_median': 10.6, 'in_reach_pct': 12.2, 'on_boss_pct': 56.7, 'in_reach_when_on_boss_pct': 11.8})
+    ('melee/later', {'n': 510, 'boss_yd_median': 14.5, 'well_yd_median': 21.9, 'boss_well_yd_median': 3.5, 'in_reach_pct': 38.6, 'on_boss_pct': 55.7, 'in_reach_when_on_boss_pct': 62.3})
+    ('melee/s1', {'n': 378, 'boss_yd_median': 5.6, 'well_yd_median': 11.7, 'boss_well_yd_median': 10.6, 'in_reach_pct': 83.9, 'on_boss_pct': 94.7, 'in_reach_when_on_boss_pct': 86.3})
+    ('ranged/later', {'n': 820, 'boss_yd_median': 20.1, 'well_yd_median': 19.7, 'boss_well_yd_median': 3.5, 'in_reach_pct': 6.3, 'on_boss_pct': 32.9, 'in_reach_when_on_boss_pct': 6.3})
+    ('ranged/s1', {'n': 594, 'boss_yd_median': 22.3, 'well_yd_median': 26.3, 'boss_well_yd_median': 10.6, 'in_reach_pct': 9.4, 'on_boss_pct': 60.8, 'in_reach_when_on_boss_pct': 8.3})
+    ('tank/later', {'n': 151, 'boss_yd_median': 39.8, 'well_yd_median': 42.1, 'boss_well_yd_median': 3.5, 'in_reach_pct': 29.1, 'on_boss_pct': 38.4, 'in_reach_when_on_boss_pct': 75.9})
+    ('tank/s1', {'n': 108, 'boss_yd_median': 9.5, 'well_yd_median': 18.4, 'boss_well_yd_median': 10.6, 'in_reach_pct': 47.2, 'on_boss_pct': 63.0, 'in_reach_when_on_boss_pct': 75.0})
+barrages:
+    {'t': 28.0, 'target': 'Halseybd', 'boss_well_yd_max': 10.6, 'boss_well_yd_median': 10.3, 'samples': 100, 'events': ['0.0 Halseybd walk_out spot', '6.0 Elrondbd tank_swap walk_out taunted']}
+    {'t': 64.0, 'target': 'Halseybd', 'boss_well_yd_max': 10.6, 'boss_well_yd_median': 10.6, 'samples': 100, 'events': ['0.0 Halseybd walk_out spot', '7.1 Elrondbd tank_swap walk_out taunted']}
+    {'t': 100.0, 'target': 'Halseybd', 'boss_well_yd_max': 15.3, 'boss_well_yd_median': 11.2, 'samples': 100, 'events': []}
+    {'t': 136.0, 'target': 'Halseybd', 'boss_well_yd_max': 15.3, 'boss_well_yd_median': 15.3, 'samples': 50, 'events': ['0.0 Halseybd walk_out short_step']}
+    {'t': 366.5, 'target': 'Elrondbd', 'boss_well_yd_max': 10.7, 'boss_well_yd_median': 10.7, 'samples': 50, 'events': ['0.0 Elrondbd walk_out spot']}
+    {'t': 394.5, 'target': 'Elrondbd', 'boss_well_yd_max': 10.7, 'boss_well_yd_median': 10.7, 'samples': 50, 'events': ['0.0 Elrondbd walk_out short_step', '6.0 Halseybd tank_swap walk_out taunted']}
+    {'t': 446.5, 'target': 'Halseybd', 'boss_well_yd_max': 3.5, 'boss_well_yd_median': 3.5, 'samples': 50, 'events': ['0.0 Halseybd walk_out short_step']}
+    {'t': 474.5, 'target': 'Elrondbd', 'boss_well_yd_max': 12.1, 'boss_well_yd_median': 11.6, 'samples': 50, 'events': ['0.0 Elrondbd walk_out short_step']}
+    {'t': 526.5, 'target': 'Elrondbd', 'boss_well_yd_max': 12.1, 'boss_well_yd_median': 12.1, 'samples': 19, 'events': ['0.0 Elrondbd walk_out short_step']}
+boss_events:
+    (3.0, 'Soulcoil Ignition')
+    (75.8, 'Soulcoil Ignition')
+    (147.7, 'Soulcoil Ignition')
+    (153.4, 'Ritual of Awakening')
+    (334.5, 'Invoke')
+    (382.5, 'Invoke')
+    (414.5, 'Invoke')
+    (462.5, 'Invoke')
+    (494.5, 'Invoke')
+raid_cooldowns_after_event:
+    (7.2, 'Celestial Conduit', 'Jaysonbd', 'Soulcoil Ignition', 4.2)
+    (21.2, 'Restoral', 'Jaysonbd', 'Soulcoil Ignition', 18.2)
+    (31.1, 'Aura Mastery', 'Fanleybd', 'Soulcoil Ignition', 28.1)
+    (37.4, 'Spirit Link Totem', 'Agdembd', 'Soulcoil Ignition', 34.4)
+    (54.8, 'Rewind', 'Zenetbd', 'Soulcoil Ignition', 51.8)
+    (97.4, 'Celestial Conduit', 'Jaysonbd', 'Soulcoil Ignition', 21.6)
+    (187.8, 'Celestial Conduit', 'Jaysonbd', 'Ritual of Awakening', 34.4)
+    (332.8, 'Celestial Conduit', 'Jaysonbd', 'Ritual of Awakening', 179.4)
+    (374.0, 'Rewind', 'Zenetbd', 'Invoke', 39.5)
+    (398.2, 'Restoral', 'Jaysonbd', 'Invoke', 15.7)
+    (416.5, 'Aura Mastery', 'Fanleybd', 'Invoke', 2.0)
+    (437.7, 'Celestial Conduit', 'Jaysonbd', 'Invoke', 23.2)
+    (448.8, 'Spirit Link Totem', 'Agdembd', 'Invoke', 34.3)
+essence_rend_detail:
+    (22.0, 'Hrdruidbd', 'dispelled', 2.0)
+    (22.5, 'Korbanbd', 'dispelled', 2.5)
+    (22.5, 'Agdembd', 'dispelled', 2.5)
+    (24.7, 'Wghuntbd', 'dispelled', 4.7)
+    (63.2, 'Yvesbd', 'dispelled', 3.2)
+    (66.5, 'Wgwarrbd', 'dispelled', 6.5)
+    (75.5, 'Andersbd', 'expires', 15.5)
+    (75.5, 'Kevynbd', 'expires', 15.5)
+    (101.5, 'Joelbd', 'dispelled', 1.5)
+    (115.5, 'Andersbd', 'expires', 15.5)
+    (115.5, 'Hrwarrbd', 'expires', 15.5)
+    (115.5, 'Jaysonbd', 'expires', 15.5)
+    (152.4, 'Kevynbd', 'dispelled', 12.4)
+    (155.5, 'Gunnarbd', 'expires', 15.5)
+    (155.5, 'Jaysonbd', 'expires', 15.5)
+    (155.5, 'Sarsambd', 'expires', 15.5)
+    (382.6, 'Gregorybd', 'dispelled', 1.6)
+    (385.7, 'Maddoxbd', 'dispelled', 4.7)
+    (396.5, 'Wgwarrbd', 'expires', 15.5)
+    (396.5, 'Halseybd', 'expires', 15.5)
+    (466.7, 'Agdembd', 'dispelled', 5.7)
+    (476.5, 'Maddoxbd', 'expires', 15.5)
+    (476.5, 'Argyllbd', 'expires', 15.5)
+    (476.5, 'Gregorybd', 'expires', 15.5)
+essence_rend_dispel_s: {'n': 11, 'median': 3.2, 'dispelled_share': 0.46}
+essence_rend_dispel_well_yd_median: 35.4
