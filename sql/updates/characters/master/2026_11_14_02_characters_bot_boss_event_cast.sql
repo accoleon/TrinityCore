@@ -1309,9 +1309,7 @@ INSERT INTO `bot_boss_event_cast` (`script_name`,`event_id`,`spell_id`,`site`,`t
 ('boss_nefarian',9,23427,6,'self','src/server/scripts/EasternKingdoms/BlackrockMountain/BlackwingLair/boss_nefarian.cpp:591'),
 ('boss_nefarian',9,23436,7,'self','src/server/scripts/EasternKingdoms/BlackrockMountain/BlackwingLair/boss_nefarian.cpp:595'),
 ('boss_nefarian',9,49576,9,'self','src/server/scripts/EasternKingdoms/BlackrockMountain/BlackwingLair/boss_nefarian.cpp:603'),
-('boss_nekzali_the_soulcoiler',2,1288772,0,'other','src/server/scripts/QuelThalas/TheVenomousAbyss/boss_the_venomous_abyss.cpp:784'),
-('boss_nekzali_the_soulcoiler',2,1288773,1,'self','src/server/scripts/QuelThalas/TheVenomousAbyss/boss_the_venomous_abyss.cpp:785'),
-('boss_nekzali_the_soulcoiler',12,1289683,0,'self','src/server/scripts/QuelThalas/TheVenomousAbyss/boss_the_venomous_abyss.cpp:1033'),
+('boss_nekzali_the_soulcoiler',12,1289683,0,'self','src/server/scripts/QuelThalas/TheVenomousAbyss/boss_the_venomous_abyss.cpp:1032'),
 ('boss_nerubenkan',1,31602,0,'victim','src/server/scripts/EasternKingdoms/Stratholme/boss_nerubenkan.cpp:72'),
 ('boss_nerubenkan',2,4962,0,'victim','src/server/scripts/EasternKingdoms/Stratholme/boss_nerubenkan.cpp:76'),
 ('boss_nerubenkan',3,6016,0,'victim','src/server/scripts/EasternKingdoms/Stratholme/boss_nerubenkan.cpp:80'),
@@ -1422,10 +1420,10 @@ INSERT INTO `bot_boss_event_cast` (`script_name`,`event_id`,`spell_id`,`site`,`t
 ('boss_prince_taldaram_icc',7,71806,0,'victim','src/server/scripts/Northrend/IcecrownCitadel/boss_blood_prince_council.cpp:727'),
 ('boss_prince_taldaram_icc',8,71718,1,'self','src/server/scripts/Northrend/IcecrownCitadel/boss_blood_prince_council.cpp:738'),
 ('boss_prince_taldaram_icc',8,72040,0,'self','src/server/scripts/Northrend/IcecrownCitadel/boss_blood_prince_council.cpp:733'),
-('boss_prince_valanar_icc',4,26662,0,'self','src/server/scripts/Northrend/IcecrownCitadel/boss_blood_prince_council.cpp:813');
-INSERT INTO `bot_boss_event_cast` (`script_name`,`event_id`,`spell_id`,`site`,`target_kind`,`source`) VALUES
+('boss_prince_valanar_icc',4,26662,0,'self','src/server/scripts/Northrend/IcecrownCitadel/boss_blood_prince_council.cpp:813'),
 ('boss_prince_valanar_icc',9,72053,0,'random','src/server/scripts/Northrend/IcecrownCitadel/boss_blood_prince_council.cpp:819'),
-('boss_prince_valanar_icc',10,72037,1,'random','src/server/scripts/Northrend/IcecrownCitadel/boss_blood_prince_council.cpp:834'),
+('boss_prince_valanar_icc',10,72037,1,'random','src/server/scripts/Northrend/IcecrownCitadel/boss_blood_prince_council.cpp:834');
+INSERT INTO `bot_boss_event_cast` (`script_name`,`event_id`,`spell_id`,`site`,`target_kind`,`source`) VALUES
 ('boss_prince_valanar_icc',10,72039,0,'self','src/server/scripts/Northrend/IcecrownCitadel/boss_blood_prince_council.cpp:827'),
 ('boss_professor_putricide',2,72299,0,'aoe','src/server/scripts/Northrend/IcecrownCitadel/boss_professor_putricide.cpp:578'),
 ('boss_professor_putricide',6,47008,0,'self','src/server/scripts/Northrend/IcecrownCitadel/boss_professor_putricide.cpp:594'),
@@ -1623,10 +1621,10 @@ INSERT INTO `bot_boss_event_cast` (`script_name`,`event_id`,`spell_id`,`site`,`t
 ('boss_sister_solena',11,260907,0,'spellinfo','src/server/scripts/KulTiras/WaycrestManor/boss_heartsbane_triad.cpp:654'),
 ('boss_sister_solena',12,268077,0,'self','src/server/scripts/KulTiras/WaycrestManor/boss_heartsbane_triad.cpp:662'),
 ('boss_sister_svalna',8,70053,0,'self','src/server/scripts/Northrend/IcecrownCitadel/boss_sister_svalna.cpp:488'),
-('boss_sister_svalna',10,71443,1,'random','src/server/scripts/Northrend/IcecrownCitadel/boss_sister_svalna.cpp:498');
-INSERT INTO `bot_boss_event_cast` (`script_name`,`event_id`,`spell_id`,`site`,`target_kind`,`source`) VALUES
+('boss_sister_svalna',10,71443,1,'random','src/server/scripts/Northrend/IcecrownCitadel/boss_sister_svalna.cpp:498'),
 ('boss_sister_svalna',10,71463,0,'self','src/server/scripts/Northrend/IcecrownCitadel/boss_sister_svalna.cpp:497'),
-('boss_sjonnir',1,50830,0,'victim','src/server/scripts/Northrend/Ulduar/HallsOfStone/boss_sjonnir.cpp:219'),
+('boss_sjonnir',1,50830,0,'victim','src/server/scripts/Northrend/Ulduar/HallsOfStone/boss_sjonnir.cpp:219');
+INSERT INTO `bot_boss_event_cast` (`script_name`,`event_id`,`spell_id`,`site`,`target_kind`,`source`) VALUES
 ('boss_sjonnir',1,59844,0,'victim','src/server/scripts/Northrend/Ulduar/HallsOfStone/boss_sjonnir.cpp:219'),
 ('boss_sjonnir',2,50831,0,'self','src/server/scripts/Northrend/Ulduar/HallsOfStone/boss_sjonnir.cpp:224'),
 ('boss_sjonnir',2,59845,0,'self','src/server/scripts/Northrend/Ulduar/HallsOfStone/boss_sjonnir.cpp:224'),
@@ -1824,10 +1822,10 @@ INSERT INTO `bot_boss_event_cast` (`script_name`,`event_id`,`spell_id`,`site`,`t
 ('boss_thorngrin_the_tender',3,34670,0,'self','src/server/scripts/Outland/TempestKeep/botanica/boss_thorngrin_the_tender.cpp:161'),
 ('boss_timmy_the_cruel',1,17470,0,'victim','src/server/scripts/EasternKingdoms/Stratholme/boss_timmy_the_cruel.cpp:78'),
 ('boss_toravon',1,72090,0,'random','src/server/scripts/Northrend/VaultOfArchavon/boss_toravon.cpp:89'),
-('boss_toravon',2,72091,0,'self','src/server/scripts/Northrend/VaultOfArchavon/boss_toravon.cpp:79');
-INSERT INTO `bot_boss_event_cast` (`script_name`,`event_id`,`spell_id`,`site`,`target_kind`,`source`) VALUES
+('boss_toravon',2,72091,0,'self','src/server/scripts/Northrend/VaultOfArchavon/boss_toravon.cpp:79'),
 ('boss_toravon',3,72034,0,'self','src/server/scripts/Northrend/VaultOfArchavon/boss_toravon.cpp:84'),
-('boss_trollgore',1,49380,0,'aoe','src/server/scripts/Northrend/DraktharonKeep/boss_trollgore.cpp:139'),
+('boss_trollgore',1,49380,0,'aoe','src/server/scripts/Northrend/DraktharonKeep/boss_trollgore.cpp:139');
+INSERT INTO `bot_boss_event_cast` (`script_name`,`event_id`,`spell_id`,`site`,`target_kind`,`source`) VALUES
 ('boss_trollgore',2,49639,0,'victim','src/server/scripts/Northrend/DraktharonKeep/boss_trollgore.cpp:143'),
 ('boss_trollgore',3,49637,0,'victim','src/server/scripts/Northrend/DraktharonKeep/boss_trollgore.cpp:147'),
 ('boss_trollgore',4,49555,0,'aoe','src/server/scripts/Northrend/DraktharonKeep/boss_trollgore.cpp:152'),
@@ -2025,10 +2023,10 @@ INSERT INTO `bot_boss_event_cast` (`script_name`,`event_id`,`spell_id`,`site`,`t
 ('npc_toc_mage',4,65793,0,'spellinfo','src/server/scripts/Northrend/CrusadersColiseum/TrialOfTheCrusader/boss_faction_champions.cpp:1285'),
 ('npc_toc_mage',5,65790,0,'other','src/server/scripts/Northrend/CrusadersColiseum/TrialOfTheCrusader/boss_faction_champions.cpp:1290'),
 ('npc_toc_mage',6,65792,0,'aoe','src/server/scripts/Northrend/CrusadersColiseum/TrialOfTheCrusader/boss_faction_champions.cpp:1295'),
-('npc_toc_mage',7,65802,0,'spellinfo','src/server/scripts/Northrend/CrusadersColiseum/TrialOfTheCrusader/boss_faction_champions.cpp:1301');
-INSERT INTO `bot_boss_event_cast` (`script_name`,`event_id`,`spell_id`,`site`,`target_kind`,`source`) VALUES
+('npc_toc_mage',7,65802,0,'spellinfo','src/server/scripts/Northrend/CrusadersColiseum/TrialOfTheCrusader/boss_faction_champions.cpp:1301'),
 ('npc_toc_mage',8,65801,0,'random','src/server/scripts/Northrend/CrusadersColiseum/TrialOfTheCrusader/boss_faction_champions.cpp:1309'),
-('npc_toc_paladin',1,68757,0,'other','src/server/scripts/Northrend/CrusadersColiseum/TrialOfTheCrusader/boss_faction_champions.cpp:938'),
+('npc_toc_paladin',1,68757,0,'other','src/server/scripts/Northrend/CrusadersColiseum/TrialOfTheCrusader/boss_faction_champions.cpp:938');
+INSERT INTO `bot_boss_event_cast` (`script_name`,`event_id`,`spell_id`,`site`,`target_kind`,`source`) VALUES
 ('npc_toc_paladin',2,66010,0,'self','src/server/scripts/Northrend/CrusadersColiseum/TrialOfTheCrusader/boss_faction_champions.cpp:944'),
 ('npc_toc_paladin',3,66116,0,'other','src/server/scripts/Northrend/CrusadersColiseum/TrialOfTheCrusader/boss_faction_champions.cpp:952'),
 ('npc_toc_paladin',4,66113,0,'other','src/server/scripts/Northrend/CrusadersColiseum/TrialOfTheCrusader/boss_faction_champions.cpp:957'),
