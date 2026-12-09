@@ -1016,7 +1016,10 @@ BotHazard::EscapeChoice BotHazard::ChooseCarriedSpot(CarriedQuery const& query)
         spot.VictimYd = query.Base.HasVictim ? std::hypot(x - query.Base.VictimX, y - query.Base.VictimY) : 0.0f;
         float key = spot.Travel;
         if (query.HasAway)
-            key -= std::hypot(x - query.AwayX, y - query.AwayY);
+        {
+            float const away = std::hypot(x - query.AwayX, y - query.AwayY);
+            key -= query.AwayCapYd > 0.0f ? std::min(away, query.AwayCapYd) : away;
+        }
         if (query.HasSide)
             key += std::hypot(x - query.SideX, y - query.SideY) * 0.8f;
         else if (!query.Gather.empty())
@@ -1047,7 +1050,7 @@ BotHazard::EscapeChoice BotHazard::ChooseCarriedSpot(CarriedQuery const& query)
         }
     // A minimum distance from a point can lie past the bot's rings: rings round that point as well.
     if (query.HasMinFrom)
-        for (float const extra : { 1.0f, 4.0f, 8.0f, 12.0f })
+        for (float const extra : { 1.0f, 4.0f, 8.0f, 12.0f, 16.0f, 20.0f, 25.0f, 30.0f })
             for (uint32 i = 0; i < RING_ANGLES; ++i)
             {
                 float const angle = float(2.0 * M_PI) * float(i) / float(RING_ANGLES);

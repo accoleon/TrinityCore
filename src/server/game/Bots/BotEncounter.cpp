@@ -16,6 +16,7 @@
  */
 
 #include "BotEncounter.h"
+#include "BotHazardMgr.h"
 #include "Creature.h"
 #include "Map.h"
 #include "MoveSpline.h"
@@ -42,7 +43,8 @@ namespace
             // while she is not tethered. The Soulcoil Well at her home hurts within 10 yd: she is tanked 13 yd from its
             // centre on the entrance side (west), the ranged stand 28 yd and the healers 23 yd from it on her side. An
             // Essence Rend bearer drops its Latent Cultist 30 yd or more from the well, and is dispelled only there and
-            // clear of the raid. The target of Possession Barrage walks 30 yd from the raid for the cast.
+            // clear of the raid; its Latent Cultist bursts (1292899) at the spot 5.1 s after Essence Rend ends. The target of
+            // Possession Barrage walks 30 yd from the raid for the cast.
             {
                 3004, 3470, { 259927 },
                 { 263050, 261509 },
@@ -53,7 +55,7 @@ namespace
                 { 261509 },
                 10.0f,
                 { 13.0f, float(M_PI), 28.0f, 23.0f, 1.22f, 0.87f },
-                { 1287434, 30.0f, 30.0f, 8.0f },
+                { 1287434, 30.0f, 30.0f, 8.0f, 1292899, 5100 },
                 { { 259927, 1284103, 30.0f } }
             },
             // The Twin Fangs (The Venomous Abyss): Vexhul and Ithraz. The three Spawn of Vexhul that Venomous Emergence
@@ -182,26 +184,30 @@ bool NoGoDetour(NoGo const& noGo, float clearance, float fromX, float fromY, flo
 {
     if (!noGo.Rule)
         return false;
-    float const radius = noGo.Radius + clearance;
+    return CircleDetour(noGo.X, noGo.Y, noGo.Radius + clearance, fromX, fromY, toX, toY, wx, wy);
+}
+
+bool CircleDetour(float cx, float cy, float radius, float fromX, float fromY, float toX, float toY, float& wx, float& wy)
+{
     // A walker already inside leaves by the straight line.
-    if (std::hypot(fromX - noGo.X, fromY - noGo.Y) < radius)
+    if (std::hypot(fromX - cx, fromY - cy) < radius)
         return false;
     // The segment's nearest point to the centre.
     float const dx = toX - fromX;
     float const dy = toY - fromY;
     float const lengthSq = dx * dx + dy * dy;
-    float t = lengthSq > 0.0f ? ((noGo.X - fromX) * dx + (noGo.Y - fromY) * dy) / lengthSq : 0.0f;
+    float t = lengthSq > 0.0f ? ((cx - fromX) * dx + (cy - fromY) * dy) / lengthSq : 0.0f;
     t = std::clamp(t, 0.0f, 1.0f);
     float const nearX = fromX + t * dx;
     float const nearY = fromY + t * dy;
-    if (std::hypot(nearX - noGo.X, nearY - noGo.Y) >= radius)
+    if (std::hypot(nearX - cx, nearY - cy) >= radius)
         return false;
 
     // Round the rim on the shorter side, by the rim points every 30 degrees: the next one ahead of the walker's own
     // bearing (a fixed point, so a walk re-planned every tick keeps its waypoint until it gets there).
     constexpr float RimStep = float(M_PI) / 6.0f;
-    float const fromAngle = std::atan2(fromY - noGo.Y, fromX - noGo.X);
-    float const toAngle = std::atan2(toY - noGo.Y, toX - noGo.X);
+    float const fromAngle = std::atan2(fromY - cy, fromX - cx);
+    float const toAngle = std::atan2(toY - cy, toX - cx);
     float const diff = std::remainder(toAngle - fromAngle, float(2.0 * M_PI));
     float const sign = diff < 0.0f ? -1.0f : 1.0f;
     // The next rim point at least 10 degrees ahead, but never past the destination's own bearing.
@@ -210,8 +216,8 @@ bool NoGoDetour(NoGo const& noGo, float clearance, float fromX, float fromY, flo
     if (std::fabs(std::remainder(next - fromAngle, float(2.0 * M_PI))) > std::fabs(diff))
         next = toAngle;
     float const ring = radius / std::cos(RimStep / 2.0f) + 1.0f;
-    wx = noGo.X + std::cos(next) * ring;
-    wy = noGo.Y + std::sin(next) * ring;
+    wx = cx + std::cos(next) * ring;
+    wy = cy + std::sin(next) * ring;
     return true;
 }
 
@@ -243,35 +249,183 @@ bool DispelHeld(Unit const* unit, uint32 auraId)
     return false;
 }
 
-bool DetourFor(Player const* bot, float& x, float& y, float& z)
+namespace
+{
+    /// Whether `hazard` is one a walk of the encounter goes round: a ground area, not a front arc and not the periodic
+    /// aura round one of the encounter's own bosses (every melee spot keeps that).
+    bool RoutedHazard(BotHazard::Hazard const& hazard, Policy const* policy)
+    {
+        if (!hazard.Source || hazard.Frontal)
+            return false;
+        if (Creature const* const creature = hazard.Source->ToCreature(); creature && !hazard.HasPoint && policy
+            && std::find(policy->BossEntries.begin(), policy->BossEntries.end(), creature->GetEntry()) != policy->BossEntries.end())
+            return false;
+        return true;
+    }
+
+    /// A walk of `bot` to (x, y) round the ground hazards of the fight: an end inside one moves to its edge on the bot's
+    /// side, and a straight line that crosses one goes round the first it crosses. True when rewritten.
+    bool HazardDetour(Player* bot, Policy const* policy, float& x, float& y)
+    {
+        std::vector<BotHazard::Hazard> const hazards = BotHazard::CollectShared(bot, BotHazard::SEARCH_RANGE);
+        if (hazards.empty())
+            return false;
+        float const fromX = bot->GetPositionX();
+        float const fromY = bot->GetPositionY();
+        auto grown = [bot](BotHazard::Hazard const& hazard)
+        {
+            return hazard.Radius + bot->GetCombatReach() + (hazard.HasPoint ? 0.0f : hazard.Source->GetCombatReach()) + 1.0f;
+        };
+        bool rewritten = false;
+        for (BotHazard::Hazard const& hazard : hazards)
+        {
+            if (!RoutedHazard(hazard, policy))
+                continue;
+            float cx = 0.0f;
+            float cy = 0.0f;
+            BotHazard::GetCentre(hazard, cx, cy);
+            float const radius = grown(hazard);
+            // A bot inside the hazard is the escape's to move.
+            if (std::hypot(fromX - cx, fromY - cy) < radius)
+                continue;
+            if (std::hypot(x - cx, y - cy) < radius)
+            {
+                float const angle = std::atan2(fromY - cy, fromX - cx);
+                x = cx + std::cos(angle) * (radius + 0.5f);
+                y = cy + std::sin(angle) * (radius + 0.5f);
+                rewritten = true;
+            }
+        }
+        // The first hazard along the line is gone round.
+        float firstT = 2.0f;
+        float wx = 0.0f;
+        float wy = 0.0f;
+        float const dx = x - fromX;
+        float const dy = y - fromY;
+        float const lengthSq = dx * dx + dy * dy;
+        if (lengthSq < 0.25f)
+            return rewritten;
+        for (BotHazard::Hazard const& hazard : hazards)
+        {
+            if (!RoutedHazard(hazard, policy))
+                continue;
+            float cx = 0.0f;
+            float cy = 0.0f;
+            BotHazard::GetCentre(hazard, cx, cy);
+            float const radius = grown(hazard);
+            float px = 0.0f;
+            float py = 0.0f;
+            if (!CircleDetour(cx, cy, radius, fromX, fromY, x, y, px, py))
+                continue;
+            float const t = std::clamp(((cx - fromX) * dx + (cy - fromY) * dy) / lengthSq, 0.0f, 1.0f);
+            if (t < firstT)
+            {
+                firstT = t;
+                wx = px;
+                wy = py;
+            }
+        }
+        if (firstT > 1.0f)
+            return rewritten;
+        x = wx;
+        y = wy;
+        return true;
+    }
+}
+
+bool DetourFor(Player* bot, float& x, float& y, float& z)
 {
     NoGo noGo;
     if (!bot || !ActiveNoGo(bot, noGo))
         return false;
     float const clearance = bot->GetCombatReach() + 1.0f;
+    float const rim = noGo.Radius + clearance;
+    float const botYd = std::hypot(bot->GetPositionX() - noGo.X, bot->GetPositionY() - noGo.Y);
     bool rewritten = false;
+    auto settle = [&]()
+    {
+        z = bot->GetPositionZ();
+        bot->UpdateAllowedPositionZ(x, y, z);
+    };
+    if (botYd < rim)
+    {
+        // A walk that starts inside the grown disk leaves it by the nearest rim point unless it heads straight out
+        // (its line never comes nearer the centre than the bot stands).
+        float const dx = x - bot->GetPositionX();
+        float const dy = y - bot->GetPositionY();
+        float const lengthSq = dx * dx + dy * dy;
+        float t = lengthSq > 0.0f ? ((noGo.X - bot->GetPositionX()) * dx + (noGo.Y - bot->GetPositionY()) * dy) / lengthSq : 0.0f;
+        t = std::clamp(t, 0.0f, 1.0f);
+        float const nearYd = std::hypot(bot->GetPositionX() + t * dx - noGo.X, bot->GetPositionY() + t * dy - noGo.Y);
+        if (std::hypot(x - noGo.X, y - noGo.Y) < rim || nearYd < botYd - 0.25f)
+        {
+            float const angle = botYd > 0.5f ? std::atan2(bot->GetPositionY() - noGo.Y, bot->GetPositionX() - noGo.X)
+                : noGo.Rule->Stand.Bearing;
+            x = noGo.X + std::cos(angle) * (rim + 0.5f);
+            y = noGo.Y + std::sin(angle) * (rim + 0.5f);
+            settle();
+            return true;
+        }
+        return false;
+    }
     // A walk from outside the disk to a point inside it (a chase after a unit in the well) stops at the rim on that
     // point's bearing.
-    if (InsideNoGo(noGo, x, y, clearance) && !InsideNoGo(noGo, bot->GetPositionX(), bot->GetPositionY(), clearance))
+    if (InsideNoGo(noGo, x, y, clearance))
     {
         float const dx = x - noGo.X;
         float const dy = y - noGo.Y;
         float const angle = std::hypot(dx, dy) > 0.5f ? std::atan2(dy, dx)
             : std::atan2(bot->GetPositionY() - noGo.Y, bot->GetPositionX() - noGo.X);
-        x = noGo.X + std::cos(angle) * (noGo.Radius + clearance + 0.5f);
-        y = noGo.Y + std::sin(angle) * (noGo.Radius + clearance + 0.5f);
-        z = bot->GetPositionZ();
-        bot->UpdateAllowedPositionZ(x, y, z);
+        x = noGo.X + std::cos(angle) * (rim + 0.5f);
+        y = noGo.Y + std::sin(angle) * (rim + 0.5f);
         rewritten = true;
     }
     float wx = 0.0f;
     float wy = 0.0f;
-    if (!NoGoDetour(noGo, clearance, bot->GetPositionX(), bot->GetPositionY(), x, y, wx, wy))
-        return rewritten;
-    x = wx;
-    y = wy;
-    z = bot->GetPositionZ();
-    bot->UpdateAllowedPositionZ(x, y, z);
-    return true;
+    if (NoGoDetour(noGo, clearance, bot->GetPositionX(), bot->GetPositionY(), x, y, wx, wy))
+    {
+        x = wx;
+        y = wy;
+        rewritten = true;
+    }
+    else if (HazardDetour(bot, noGo.Rule, x, y))
+        rewritten = true;
+    if (rewritten)
+        settle();
+    return rewritten;
+}
+
+bool MeleeUnreachableInNoGo(Player const* bot, Unit const* target)
+{
+    if (!bot || !target)
+        return false;
+    NoGo noGo;
+    if (!ActiveNoGo(bot, noGo))
+        return false;
+    if (Creature const* const creature = target->ToCreature();
+        creature && std::find(noGo.Rule->BossEntries.begin(), noGo.Rule->BossEntries.end(), creature->GetEntry()) != noGo.Rule->BossEntries.end())
+        return false;
+    float const clearance = bot->GetCombatReach() + 1.0f;
+    float const targetYd = std::hypot(target->GetPositionX() - noGo.X, target->GetPositionY() - noGo.Y);
+    float const rim = noGo.Radius + clearance;
+    if (targetYd >= rim)
+        return false;
+    // From the rim the bot reaches a unit on its own floor within its melee range of the rim.
+    float const reach = bot->GetMeleeRange(target) - 0.5f;
+    float const floorDz = std::fabs(target->GetPositionZ() - bot->GetPositionZ());
+    return rim - targetYd > reach || floorDz > 4.0f;
+}
+
+void NoteCarriedEnd(Player* bearer, uint32 auraId)
+{
+    if (!bearer || !bearer->IsAlive() || !auraId)
+        return;
+    Creature* boss = nullptr;
+    Policy const* const policy = ActivePolicy(bearer, &boss);
+    if (!policy || !boss || policy->Carried.Aura != auraId || !policy->Carried.BurstSpell)
+        return;
+    float const radius = BotHazard::GetAreaSpellRadius(policy->Carried.BurstSpell, boss);
+    BotHazard::NotePendingImpact(boss, bearer->GetPositionX(), bearer->GetPositionY(), radius, policy->Carried.BurstSpell,
+        policy->Carried.BurstDelayMs + 300);
 }
 }

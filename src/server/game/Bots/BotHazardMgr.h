@@ -427,6 +427,8 @@ namespace BotHazard
         bool HasAway = false;
         float AwayX = 0.0f;
         float AwayY = 0.0f;
+        // > 0: the away ranking counts no farther than this (a spot past the room's wall ranks no better than one at it).
+        float AwayCapYd = 0.0f;
         // The earlier drops' centroid (their reach is a shape): a spot near it ranks first, so the dropped
         // creatures stay on one side of the room.
         bool HasSide = false;

@@ -3404,6 +3404,11 @@ bool BotAI::IsAssistTargetInReach(Unit* target)
     if (HoldsUnreachable(me, target->GetGUID()))
         return false;
 
+    // A tank or melee member never takes a unit deep in an engaged encounter's no-go disk (the well's pit) that it
+    // cannot hit from outside the disk.
+    if (ResolveCombatPosture(me) == CombatPosture::Melee && BotEncounter::MeleeUnreachableInNoGo(me, target))
+        return false;
+
     // So is a victim it left out of sight for another enemy, for a while.
     if (auto const blocked = _sightBlocked.find(target->GetGUID());
         blocked != _sightBlocked.end() && getMSTimeDiff(blocked->second, getMSTime()) < BOT_SIGHT_BLOCKED_FORGET_MS)
@@ -3988,6 +3993,22 @@ BotAI::AssistPick BotAI::ResolveTankThreatPick(Player* anchor, Unit* current)
     };
 
     TankThreatEntry const* const healerLoose = nearestLoose(true);
+
+    // An unshielded encounter boss with a stand that is on this tank keeps it: the tank's stand holds the boss there, and
+    // a loose add is the other tank's (a boss that follows its tank after an add is dragged into the no-go disk).
+    {
+        Creature* nearestBoss = nullptr;
+        BotEncounter::Policy const* const policy = BotEncounter::ActivePolicy(me, &nearestBoss);
+        if (policy && policy->Stand.BossYd > 0.0f)
+            for (Creature* boss : BotEncounter::EngagedBosses(me, *policy))
+                if (ThreatVictimOf(boss) == me && !(policy->BossShieldAura && boss->HasAura(policy->BossShieldAura))
+                    && IsAssistTargetInReach(boss))
+                {
+                    TankThreatEntry const entry = ClassifyForTank(boss);
+                    take(entry, me, "the encounter boss is on the tank, whose stand holds it");
+                    return pick;
+                }
+    }
 
     // A current target on the tank (held or slipping) that the melee gate has no allowed melee spot for
     // (`MeleeGateHolds` stands the tank out, the target inside an un-engaged boss's aggro radius) is never hit while the
@@ -8174,6 +8195,7 @@ bool BotAI::UpdateCombatHazardAvoidance()
         BotEvent("Combat", "avoid", "hazard").Bot(me).Str("what", "carried_end").UInt("spell_id", _carriedSpellId)
             .UInt("area_spell_id", _carriedAreaSpellId).Real("nearest_member_yd", nearest).Bool("had_spot", _carriedHasSpot)
             .Real("no_go_yd", hasNoGo ? std::hypot(me->GetPositionX() - noGo.X, me->GetPositionY() - noGo.Y) : -1.0f).Emit();
+        BotEncounter::NoteCarriedEnd(me, _carriedSpellId);
         _carriedActive = false;
         _carriedHasSpot = false;
         _carriedMoving = false;
@@ -9177,6 +9199,9 @@ bool BotAI::UpdateCarriedAreaAvoidance(BotHazard::CarriedArea const& carried, Bo
                 query.BeyondDirX = -std::cos(noGo.Rule->Stand.Bearing);
                 query.BeyondDirY = -std::sin(noGo.Rule->Stand.Bearing);
                 query.BeyondYd = noGo.Rule->Carried.MinYd * 0.5f;
+                // Past the rule's yards beyond the disk a spot is no better for its distance from the stand: the nearer
+                // walk wins, and the spots past the room's outer wall do not use up the walkability checks.
+                query.AwayCapYd = noGo.Rule->Stand.RangedYd + noGo.Rule->Carried.MinYd + 10.0f;
             }
         }
     }
@@ -9284,8 +9309,9 @@ bool BotAI::UpdateCarriedAreaAvoidance(BotHazard::CarriedArea const& carried, Bo
             uint32 queries = 0;
             for (BotHazard::EscapeSpot const& spot : choice.Safe)
             {
-                // The away ranking puts the room's far edge first, past which no spot is walkable.
-                if (queries++ >= BOT_HAZARD_SPOT_QUERIES * 4)
+                // The away ranking puts the room's far edge first, past which no spot is walkable; an encounter's drop far
+                // from its no-go disk tries more of them.
+                if (queries++ >= BOT_HAZARD_SPOT_QUERIES * (query.HasMinFrom ? 8 : 4))
                     break;
                 float spotZ = 0.0f;
                 if (!EscapeSpotUsable(me, hold, spot.X, spot.Y, spotZ))
@@ -12329,19 +12355,8 @@ void BotAI::EncounterMoveTo(float x, float y, float z, char const* why)
     uint32 const now = getMSTime();
     float tx = x;
     float ty = y;
-    BotEncounter::NoGo noGo;
-    if (BotEncounter::ActiveNoGo(me, noGo))
-    {
-        float wx = 0.0f;
-        float wy = 0.0f;
-        if (BotEncounter::NoGoDetour(noGo, me->GetCombatReach() + 1.0f, me->GetPositionX(), me->GetPositionY(), x, y, wx, wy))
-        {
-            tx = wx;
-            ty = wy;
-            z = me->GetPositionZ();
-            me->UpdateAllowedPositionZ(tx, ty, z);
-        }
-    }
+    // Round the no-go disk and the fight's ground hazards.
+    BotEncounter::DetourFor(me, tx, ty, z);
     bool const samePoint = std::hypot(tx - _encounterMoveX, ty - _encounterMoveY) < 1.0f;
     if (me->isMoving() && _encounterMoveMs)
     {
@@ -12589,8 +12604,9 @@ bool BotAI::UpdateEncounterTankStand(Unit* target)
     if (!BotEncounter::ActiveNoGo(me, noGo) || noGo.Rule->Stand.BossYd <= 0.0f)
         return false;
     Creature* const boss = target->ToCreature();
+    // An add near the disk: the tank takes it from a spot outside the disk, as a melee member does.
     if (!boss || std::find(noGo.Rule->BossEntries.begin(), noGo.Rule->BossEntries.end(), boss->GetEntry()) == noGo.Rule->BossEntries.end())
-        return false;
+        return UpdateEncounterMeleeRim(target);
 
     Unit* const victim = boss->GetVictim();
     if (victim != me)
@@ -12671,11 +12687,33 @@ bool BotAI::UpdateEncounterMeleeRim(Unit* target)
     float const rim = noGo.Radius + clearance;
     float const targetYd = std::hypot(target->GetPositionX() - noGo.X, target->GetPositionY() - noGo.Y);
     float const reach = std::max(me->GetMeleeRange(target) - 1.0f, 1.5f);
-    // A target well clear of the disk: the ordinary chase.
-    if (targetYd > rim + reach + 3.0f && !BotEncounter::InsideNoGo(noGo, me->GetPositionX(), me->GetPositionY(), clearance))
-        return false;
-
     std::vector<BotHazard::Hazard> const hazards = BotHazard::CollectShared(me, BotHazard::SEARCH_RANGE);
+    // A target well clear of the disk and of every ground hazard of the fight: the ordinary chase. One beside a hazard
+    // (a Latent Cultist's lasting area) is fought from a spot outside it.
+    bool const nearDisk = targetYd <= rim + reach + 3.0f || BotEncounter::InsideNoGo(noGo, me->GetPositionX(), me->GetPositionY(), clearance);
+    if (!nearDisk)
+    {
+        bool nearHazard = false;
+        for (BotHazard::Hazard const& hazard : hazards)
+        {
+            if (!hazard.Source || hazard.Frontal)
+                continue;
+            if (Creature const* const creature = hazard.Source->ToCreature(); creature && !hazard.HasPoint
+                && std::find(noGo.Rule->BossEntries.begin(), noGo.Rule->BossEntries.end(), creature->GetEntry()) != noGo.Rule->BossEntries.end())
+                continue;
+            float cx = 0.0f;
+            float cy = 0.0f;
+            BotHazard::GetCentre(hazard, cx, cy);
+            if (std::hypot(target->GetPositionX() - cx, target->GetPositionY() - cy)
+                < hazard.Radius + me->GetCombatReach() + (hazard.HasPoint ? 0.0f : hazard.Source->GetCombatReach()) + reach + 2.0f)
+            {
+                nearHazard = true;
+                break;
+            }
+        }
+        if (!nearHazard)
+            return false;
+    }
 
     // The spot: behind the target when it fights someone else (its flank next), else on the side the bot comes from,
     // turned until it is outside the disk; each member a little apart from the others.
@@ -12702,6 +12740,28 @@ bool BotAI::UpdateEncounterMeleeRim(Unit* target)
             break;
         }
     char const* kind = "melee";
+    if (!found && !nearDisk)
+    {
+        // Every melee spot round a target away from the disk is in a ground hazard: the bot stays out of it.
+        uint32 const holdNow = getMSTime();
+        if (_encounterStandKind != 6 || getMSTimeDiff(_encounterStandLogMs, holdNow) >= 5000)
+        {
+            _encounterStandKind = 6;
+            _encounterStandLogMs = holdNow;
+            BotEvent("Combat", "encounter", "stand").Bot(me).Str("kind", "hazard_hold").UInt("encounter", noGo.Rule->DungeonEncounterId)
+                .Str("target", target->GetName()).UInt("entry", target->GetEntry()).Real("target_no_go_yd", targetYd)
+                .Real("victim_yd", me->GetExactDist2d(target)).Emit();
+        }
+        MotionMaster* const holdMotion = me->GetMotionMaster();
+        MovementGeneratorType const holdActive = holdMotion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE);
+        if (holdActive == CHASE_MOTION_TYPE || holdActive == FOLLOW_MOTION_TYPE)
+        {
+            holdMotion->MoveIdle();
+            me->StopMoving();
+        }
+        _meleeChaseGenerator = nullptr;
+        return true;
+    }
     if (!found)
     {
         // Every melee spot is inside the disk: the rim nearest the target.
