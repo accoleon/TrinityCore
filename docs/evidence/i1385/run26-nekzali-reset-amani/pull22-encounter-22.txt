@@ -1,0 +1,462 @@
+encounter 22: Nek'zali the Soulcoiler (3470), Raid Finder, map 3004, wipe, 10:42 (642.6 s), group 25, started 2026-12-09 13:34:16 PST
+
+Damage done
+player     spec                   role     ilvl  bot    amount    dps  share%  active%  cast/min  deaths  ref_dps  vs_ref  ref_share%  ref_n
+Hrwarraj   Warrior-Fury           dps     316.3  bot  43581918  67820    10.1     70.6      45.0       1    68831    0.99         3.4     21
+Gregoryaj  Hunter-Marksmanship    dps     317.8  bot  30164804  46941     7.0     79.5     132.9       1    89149    0.53         4.8     14
+Gunnaraj   Paladin-Retribution    dps     320.1  bot  25178415  39181     5.9     71.2      75.6       1    89894    0.44         3.9     57
+Keeloraj   Mage-Frost             dps     316.7  bot  24903192  38753     5.8     70.8      36.4       1    65500    0.59         3.5     13
+Sarsamaj   Druid-Balance          dps     316.1  bot  24798039  38590     5.8     71.3      46.8       1    61377    0.63         3.2     18
+Benesaj    Paladin-Retribution    dps     320.1  bot  24274788  37775     5.6     67.7      71.0       2    89894    0.42         3.9     57
+Hrdruidaj  Druid-Balance          dps     319.3  bot  23341385  36323     5.4     70.6      47.2       1    61377    0.59         3.2     18
+Wgdruidaj  Druid-Balance          dps     316.1  bot  22476586  34977     5.2     65.9      45.4       1    61377    0.57         3.2     18
+Wgwarraj   Warrior-Arms           dps     301.8  bot  22292463  34690     5.2     59.2      35.3       1   109893    0.32         4.9     27
+Argyllaj   Shaman-Elemental       dps     315.3  bot  20489426  31885     4.8     58.1      48.6       1   169454    0.19         7.7     38
+Yvesaj     Warlock-Affliction     dps     316.5  bot  19604040  30507     4.6     78.1      34.0       1    99834    0.31         4.2     17
+Joelaj     Warlock-Affliction     dps     316.5  bot  19277388  29999     4.5     73.9      33.0       1    99834    0.30         4.2     17
+Wgmageaj   Mage-Arcane            dps     316.7  bot  19242946  29945     4.5     83.9      39.4       1   141517    0.21         5.4     43
+Kevynaj    Hunter-BeastMastery    dps     317.8  bot  16007910  24911     3.7     51.7      49.6       1   107545    0.23         5.4     58
+Halseyaj   Warrior-Protection     tank    316.3  bot  15551081  24200     3.6     77.8      50.0       1    69859    0.35         3.1      9
+Wghuntaj   Hunter-Survival        dps     317.3  bot  13260756  20636     3.1     68.0      50.8       2    71765    0.29         3.4      5
+Andersaj   Monk-Windwalker        dps     301.3  bot  12850690  19998     3.0     50.9      26.4       1   145307    0.14         6.0     19
+Kozalaj    Evoker-Devastation     dps     317.7  bot  11784451  18338     2.7     44.4      21.8       1   103898    0.18         4.9      8
+Maddoxaj   Rogue-Outlaw           dps     311.1  bot   8957007  13938     2.1     63.5      38.7       2    72941    0.19         3.9      6
+Agdemaj    Shaman-Restoration     healer  319.7  bot   8947116  13923     2.1     77.6     181.0       1    17050    0.82         0.8     29
+Elrondaj   DemonHunter-Vengeance  tank    316.5  bot   7314083  11382     1.7     69.0     105.6       1    51393    0.22         2.3      7
+Jaysonaj   Monk-Mistweaver        healer  318.7  bot   6054734   9422     1.4     62.6      37.2       1    15326    0.61         0.8      7
+Korbanaj   Priest-Discipline      healer  298.7  bot   5912962   9201     1.4     74.2     110.5       1    15550    0.59         1.1     12
+Fanleyaj   Paladin-Holy           healer  316.7  bot   3044197   4737     0.7     73.2      61.2       1    11299    0.42         0.6     35
+Zenetaj    Evoker-Preservation    healer  316.1  bot   1039144   1617     0.2     56.1      27.9       1     9335    0.17         0.4     12
+
+Healing done
+player     spec                   role     ilvl    amount     hps  share%  overheal%  ref_hps  vs_ref  ref_share%  ref_ovh%  ref_n
+Fanleyaj   Paladin-Holy           healer  316.7  80171283  124759    38.8       32.8    55600    2.24        16.2      60.9     35
+Jaysonaj   Monk-Mistweaver        healer  318.7  48632587   75680    23.5       24.1    52363    1.45        15.2      50.0      7
+Korbanaj   Priest-Discipline      healer  298.7  24471489   38081    11.8       26.9    70225    0.54        17.0      57.4     12
+Agdemaj    Shaman-Restoration     healer  319.7  20483763   31876     9.9       12.4    45395    0.70        11.3      57.0     31
+Zenetaj    Evoker-Preservation    healer  316.1  17322566   26957     8.4       19.7    52592    0.51        13.4      70.2     12
+Keeloraj   Mage-Frost             dps     316.7   1671489    2601     0.8        0.0     2358    1.10         0.7       0.8     10
+Gunnaraj   Paladin-Retribution    dps     320.1   1494361    2325     0.7       41.5     5163    0.45         1.2      47.3     57
+Halseyaj   Warrior-Protection     tank    316.3   1148503    1787     0.6        0.0     6944    0.26         1.9      50.9      9
+Hrdruidaj  Druid-Balance          dps     319.3   1148068    1787     0.6       52.9     1655    1.08         0.4      17.5     18
+Wgdruidaj  Druid-Balance          dps     316.1   1114759    1735     0.5       52.5     1655    1.05         0.4      17.5     18
+Elrondaj   DemonHunter-Vengeance  tank    316.5   1087556    1692     0.5       80.6    18465    0.09         4.5      63.6      7
+Joelaj     Warlock-Affliction     dps     316.5    919055    1430     0.4       56.4     6549    0.22         1.7      22.4     17
+Sarsamaj   Druid-Balance          dps     316.1    870535    1355     0.4       58.2     1655    0.82         0.4      17.5     18
+Wghuntaj   Hunter-Survival        dps     317.3    812751    1265     0.4        0.0     3982    0.32         1.0      21.6      5
+Andersaj   Monk-Windwalker        dps     301.3    803800    1251     0.4                5297    0.24         1.3      45.3     19
+Yvesaj     Warlock-Affliction     dps     316.5    677984    1055     0.3       58.6     6549    0.16         1.7      22.4     17
+Kevynaj    Hunter-BeastMastery    dps     317.8    630885     982     0.3        0.0     1707    0.58         0.4      46.0     55
+Wgwarraj   Warrior-Arms           dps     301.8    614746     957     0.3       39.3     4165    0.23         1.2      38.8     27
+Argyllaj   Shaman-Elemental       dps     315.3    586521     913     0.3        0.0     1211    0.75         0.3      56.3     36
+Wgmageaj   Mage-Arcane            dps     316.7    458070     713     0.2        0.0     3447    0.21         0.9       8.4     33
+Benesaj    Paladin-Retribution    dps     320.1    401215     624     0.2       12.3     5163    0.12         1.2      47.3     57
+Hrwarraj   Warrior-Fury           dps     316.3    307439     478     0.1       17.6     4515    0.11         1.1      52.8     21
+Maddoxaj   Rogue-Outlaw           dps     311.1    302141     470     0.1                3162    0.15         0.7      37.4      6
+Gregoryaj  Hunter-Marksmanship    dps     317.8    268125     417     0.1        0.0     4490    0.09         1.4      40.1     12
+Kozalaj    Evoker-Devastation     dps     317.7    209455     326     0.1        0.0     3029    0.11         0.8      48.1      8
+
+Damage taken by player
+player     role      amount  absorbed   dtps  deaths
+Halseyaj   tank    11354163   2513566  17669       1
+Wgwarraj   dps     10757711    621605  16741       1
+Jaysonaj   healer  10588164   2659302  16477       1
+Joelaj     dps     10538808   1623439  16400       1
+Agdemaj    healer  10339720    920023  16090       1
+Kevynaj    dps      9938027   1096199  15465       1
+Keeloraj   dps      9841405   2641499  15315       1
+Elrondaj   tank     9793765   1121064  15241       1
+Gunnaraj   dps      9744517   1948197  15164       1
+Wghuntaj   dps      9712971    614144  15115       2
+Yvesaj     dps      9469044    923842  14735       1
+Wgdruidaj  dps      8943183   1416951  13917       1
+Sarsamaj   dps      8805423   1125297  13703       1
+Kozalaj    dps      8791810    914854  13681       1
+Korbanaj   healer   8788403   1221324  13676       1
+Zenetaj    healer   8711471   1178239  13556       1
+Benesaj    dps      8491224   1360178  13214       2
+Hrwarraj   dps      8385470    722903  13049       1
+Argyllaj   dps      8316702   1130135  12942       1
+Hrdruidaj  dps      8210547   1414481  12777       1
+Gregoryaj  dps      8203880   1308966  12766       1
+Wgmageaj   dps      7475378   1098514  11633       1
+Maddoxaj   dps      7167890   1365287  11154       2
+Andersaj   dps      6636517   1397951  10327       1
+Fanleyaj   healer   6452367    856000  10041       1
+
+Damage taken by ability (top 10)
+  spell  ability             attacker                   amount  share%  absorbed  hits  max_hit  victims
+1288772  Soulcoil Rite       Nek'zali the Soulcoiler  91254312    40.5  18224255  4790    59118       25
+1288554  Latent Cultist      Nek'zali the Soulcoiler  59239698    26.3   4400023   541   593411       25
+1287434  Essence Rend        Nek'zali the Soulcoiler  14206356     6.3   1783970   467   331175       15
+1307939  Corpse Blight       Nek'zali the Soulcoiler  13051921     5.8   2801070  6307     4455       25
+1284109  Hollowing Strikes   Nek'zali the Soulcoiler   9378689     4.2    579270   147   407567       10
+1294729  Corpse Blight       Restless Amani            8170814     3.6   1661605  1204     7936       25
+1292034  Possession Barrage  Nek'zali the Soulcoiler   5173314     2.3   1065011    58   181853       10
+1292899  Latent Cultist      Nek'zali the Soulcoiler   5085717     2.3         0    28   409028       15
+1297026  Flame Spit          Serpent Ward              3960863     1.8    456849    74    64321       10
+      0  Melee               Nek'zali the Soulcoiler   3747547     1.7    361115   124   151224       12
+
+Spells (top 10 per player)
+player     kind    source        spell  name                          amount  share%  hits  crit%     avg  casts  ref_share%  ref_used%
+Agdemaj    damage  pet 2523       3606  Searing Bolt                 5230737    58.5  1239    5.2    4222   1458
+Agdemaj    damage               285452  Lava Burst                   2030017    22.7    35   97.1   58000
+Agdemaj    damage               188196  Lightning Bolt               1024784    11.5    23   21.7   44556     23        22.6       72.4
+Agdemaj    damage               188389  Flame Shock                   660651     7.4   220   22.3    3003               10.8       96.6
+Agdemaj    damage                    0  Melee                            927     0.0     2    0.0     464
+Agdemaj    heal                  61295  Riptide                      6017282    29.4   876   23.1    6869     99         0.0       45.2
+Agdemaj    heal                   1064  Chain Heal                   5547645    27.1   256   23.0   21670     52        17.5       93.5
+Agdemaj    heal                  77472  Healing Wave                 4279412    20.9    60   20.0   71324     60         0.0        6.5
+Agdemaj    heal                  73921  Healing Rain                 2219052    10.8   676   24.3    3283    128        31.1      100.0
+Agdemaj    heal    pet 3527      52042  Healing Stream Totem         1307713     6.4   264   11.0    4953
+Yvesaj     damage               146739  Corruption                   6344532    32.4  1147   24.0    5531
+Yvesaj     damage              1257065  Dark Harvest                 4274270    21.8   122   16.4   35035                0.0        5.9
+Yvesaj     damage                48181  Haunt                        2479119    12.6    28   25.0   88540     29         9.8       82.4
+Yvesaj     damage              1259790  Unstable Affliction          1810882     9.2   134   26.1   13514     34        20.7       88.2
+Yvesaj     damage               198590  Drain Soul                   1715347     8.7   251   13.9    6834     68         0.0       17.6
+Yvesaj     damage                  980  Agony                        1124327     5.7   565   22.5    1990     71         9.9      100.0
+Yvesaj     damage  pet 254505        0  Melee                         916476     4.7   141    4.3    6500
+Yvesaj     damage              1261153  Malefic Grasp                 386857     2.0    26   11.5   14879      9         0.0       29.4
+Yvesaj     damage               453176  Shadowbolt Volley             216890     1.1    41   17.1    5290     67
+Yvesaj     damage                  172  Corruption                    214221     1.1    35   40.0    6121     35         0.0       35.3
+Sarsamaj   damage               194153  Starfire                     8321585    33.6   193   36.8   43117    141        17.5       66.7
+Sarsamaj   damage               164812  Moonfire                     7259529    29.3   922   22.3    7874
+Sarsamaj   damage                78674  Starsurge                    5069649    20.4    68   25.0   74554     74        24.8       94.4
+Sarsamaj   damage               164815  Sunfire                      2685272    10.8   473   24.5    5677                0.0       44.4
+Sarsamaj   damage               202497  Shooting Stars               1025976     4.1    94   25.5   10915     98         9.7       77.8
+Sarsamaj   damage               394047  Goldrinn's Fang               435145     1.8    23   26.1   18919
+Sarsamaj   damage                    0  Melee                            883     0.0     1    0.0     883
+Sarsamaj   heal                 474683  Aessina's Renewal             763011    87.6    20    0.0   38151                6.7       50.0
+Sarsamaj   absorb               385787  Matted Fur                    107524    12.4     7    0.0   15361               26.7       61.1
+Halseyaj   damage                 6572  Revenge                      7862667    50.6   240   35.0   32761    235         7.7       66.7
+Halseyaj   damage                 6343  Thunder Clap                 2991878    19.2   116   32.8   25792     38        21.6      100.0
+Halseyaj   damage               236282  Devastator                   1688336    10.9   187   36.9    9029                9.3      100.0
+Halseyaj   damage                23922  Shield Slam                  1397577     9.0    36   50.0   38822     36        27.0      100.0
+Halseyaj   damage                    0  Melee                         802291     5.2   187   31.0    4290
+Halseyaj   damage               385954  Shield Charge                 594082     3.8    12   25.0   49507
+Halseyaj   damage               260798  Execute                        93976     0.6     2    0.0   46988
+Halseyaj   damage                57755  Heroic Throw                   92551     0.6    50   26.0    1851     50
+Halseyaj   damage               126664  Charge                         22774     0.1    16   50.0    1423
+Halseyaj   damage               202168  Impending Victory               4949     0.0     1  100.0    4949      1
+Fanleyaj   damage                25912  Holy Shock                   1225754    40.3    49   55.1   25015
+Fanleyaj   damage              1241413  Hammer of Wrath               870981    28.6    15   60.0   58065     16         0.0       37.1
+Fanleyaj   damage               275773  Judgment                      518332    17.0    23   26.1   22536     24        27.0      100.0
+Fanleyaj   damage               415091  Shield of the Righteous       212438     7.0     9   55.6   23604      6         1.4       51.4
+Fanleyaj   damage                81297  Consecration                  149559     4.9   245   37.1     610    225
+Fanleyaj   damage                    0  Melee                          67133     2.2    40   47.5    1678
+Fanleyaj   heal                  85222  Light of Dawn               40341388    50.3  2283    0.0   17670     89        12.2       62.9
+Fanleyaj   heal                  53652  Beacon of Light             21047621    26.3  2401    0.0    8766                9.7       71.4
+Fanleyaj   heal                  25914  Holy Shock                   8686573    10.8    88   38.6   98711
+Fanleyaj   heal                  19750  Flash of Light               5155911     6.4   106   41.5   48641    106         0.0        8.6
+Kevynaj    damage               217200  Barbed Shot                  4558716    28.5   307   36.2   14849     40        16.2       96.6
+Kevynaj    damage                   75  Auto Shot                    4208290    26.3   201   30.8   20937      5         8.8       91.4
+Kevynaj    damage               193455  Cobra Shot                   2278304    14.2    72   68.1   31643     76        11.6       86.2
+Kevynaj    damage  pet 42717   1264355  Wild Thrash                  1951714    12.2    72    8.3   27107
+Kevynaj    damage  pet 42717     83381  Kill Command                 1481234     9.3    82    3.7   18064
+Kevynaj    damage  pet 42717     17253  Bite                         1159152     7.2   143    6.3    8106    156
+Kevynaj    damage  pet 42717         0  Melee                         370500     2.3   196    8.2    1890
+Kevynaj    heal                 109304  Exhilaration                  515010    81.6     2    0.0  257505      2         0.0        7.3
+Kevynaj    heal                 385540  Rejuvenating Wind             115875    18.4     9    0.0   12875      2
+Jaysonaj   damage               468179  Rushing Wind Kick            3282598    54.2    63   17.5   52105                0.0       28.6
+Jaysonaj   damage               443038  Celestial Conduit            1218247    20.1    82    8.5   14857
+Jaysonaj   damage               457917  Courage of the White Tiger   1177030    19.4    37   21.6   31812                0.0       42.9
+Jaysonaj   damage               107270  Spinning Crane Kick           361442     6.0   112   20.5    3227                0.0       14.3
+Jaysonaj   damage                    0  Melee                          15417     0.3     4    0.0    3854
+Jaysonaj   absorb              1260681  Chi Cocoon                  11534078    23.7  1012    0.0   11397
+Jaysonaj   heal                 443039  Celestial Conduit            5972332    12.3   168    0.0   35550
+Jaysonaj   heal                 119611  Renewing Mist                5182284    10.7  1519   17.6    3412                9.9       57.1
+Jaysonaj   heal                 388615  Restoral                     4860776    10.0    65   15.4   74781      3
+Jaysonaj   heal                 425804  Invigorating Mists           3557567     7.3   257   19.8   13843
+Hrwarraj   damage               335098  Crushing Blow               10115346    23.2    97   63.9  104282
+Hrwarraj   damage                96103  Raging Blow                  6714781    15.4   105   41.9   63950
+Hrwarraj   damage               335100  Crushing Blow                4848432    11.1    96   64.6   50504
+Hrwarraj   damage              1299944  Rampaging Ruin               3878063     8.9   234   41.5   16573
+Hrwarraj   damage                    0  Melee                        3221204     7.4   530   29.8    6078
+Hrwarraj   damage                85384  Raging Blow                  2726152     6.3   102   31.4   26727
+Hrwarraj   damage               280849  Execute                      1140999     2.6    33   39.4   34576
+Hrwarraj   damage                23881  Bloodthirst                  1094437     2.5    21   23.8   52116     19         0.0       28.6
+Hrwarraj   damage               199852  Whirlwind                    1054970     2.4   196   36.2    5382
+Hrwarraj   damage                50622  Bladestorm                   1023142     2.3    41   51.2   24955
+Hrdruidaj  damage               194153  Starfire                     6894117    29.5   165   26.7   41783    134        17.5       66.7
+Hrdruidaj  damage               164812  Moonfire                     6774509    29.0   804   24.6    8426
+Hrdruidaj  damage                78674  Starsurge                    5291544    22.7    72   18.1   73494     75        24.8       94.4
+Hrdruidaj  damage               164815  Sunfire                      2670778    11.4   463   22.5    5768                0.0       44.4
+Hrdruidaj  damage               202497  Shooting Stars               1330087     5.7   109   26.6   12203    113         9.7       77.8
+Hrdruidaj  damage               394047  Goldrinn's Fang               375260     1.6    22   13.6   17057
+Hrdruidaj  damage                    0  Melee                           5090     0.0     4    0.0    1272
+Hrdruidaj  heal                 474683  Aessina's Renewal             737433    64.2    20    0.0   36872                6.7       50.0
+Hrdruidaj  heal                   6262  Healthstone                   235686    20.5     1    0.0  235686      1
+Hrdruidaj  absorb               385787  Matted Fur                    174949    15.2     2    0.0   87474               26.7       61.1
+Zenetaj    damage               361500  Living Flame                  450283    43.3     7   28.6   64326
+Zenetaj    damage               357209  Fire Breath                   385042    37.1    36   25.0   10696
+Zenetaj    damage               356995  Disintegrate                  187173    18.0     8   12.5   23397      2        24.8       58.3
+Zenetaj    damage                    0  Melee                          16646     1.6    19   15.8     876
+Zenetaj    heal                 355941  Dream Breath                 9019368    52.1  1637    0.0    5510
+Zenetaj    heal                 361509  Living Flame                 2652349    15.3    17   29.4  156021
+Zenetaj    heal                 355916  Emerald Blossom              1492047     8.6   103   27.2   14486     26
+Zenetaj    heal                 361195  Verdant Embrace              1450009     8.4    14    0.0  103572
+Zenetaj    heal                1256581  Merithra's Blessing           673727     3.9    87    0.0    7744     22         6.3       75.0
+Zenetaj    heal                 364343  Echo                          459433     2.7    55    0.0    8353     56
+Kozalaj    damage               356995  Disintegrate                 3100239    26.3   138   33.3   22466     27        52.2      100.0
+Kozalaj    damage               357212  Pyre                         1749800    14.8    61   37.7   28685
+Kozalaj    damage               353759  Deep Breath                  1419058    12.0    59   22.0   24052
+Kozalaj    damage               441172  Melt Armor                   1184856    10.1    89   23.6   13313
+Kozalaj    damage               434481  Bombardments                 1028340     8.7    49   22.4   20987                8.0       87.5
+Kozalaj    damage               361500  Living Flame                  914395     7.8    43   27.9   21265
+Kozalaj    damage               359077  Eternity Surge                837778     7.1    13   53.8   64444
+Kozalaj    damage               357209  Fire Breath                   806841     6.8   150   28.0    5379
+Kozalaj    damage               362969  Azure Strike                  739089     6.3    48   29.2   15398     29         0.0       12.5
+Kozalaj    damage                    0  Melee                           4055     0.0     7   14.3     579
+Wgwarraj   damage               260798  Execute                      6339019    28.4   108   36.1   58695
+Wgwarraj   damage              1269383  Heroic Strike                4844028    21.7    50   40.0   96881     48         0.0       18.5
+Wgwarraj   damage                 7384  Overpower                    3285803    14.7    83   33.7   39588     71        10.1       66.7
+Wgwarraj   damage                    0  Melee                        2486717    11.2   154   26.6   16148
+Wgwarraj   damage                12294  Mortal Strike                2353751    10.6    59   16.9   39894     50        16.5      100.0
+Wgwarraj   damage                50622  Bladestorm                   1032533     4.6    53   20.8   19482
+Wgwarraj   damage               262115  Deep Wounds                  1021553     4.6   279   25.1    3661
+Wgwarraj   damage               167105  Colossus Smash                526235     2.4    30   36.7   17541     18
+Wgwarraj   damage                  845  Cleave                        336545     1.5    21   23.8   16026     18
+Wgwarraj   damage                57755  Heroic Throw                   41890     0.2    22   27.3    1904     22
+Wghuntaj   damage  pet 42722    259277  Kill Command                 2933357    22.1   111    1.8   26427
+Wghuntaj   damage               186270  Raptor Strike                2528023    19.1   102   34.3   24785    102        19.2      100.0
+Wghuntaj   damage                    0  Melee                        1859081    14.0   119   28.6   15623
+Wghuntaj   damage               265157  Wildfire Bomb                1669236    12.6    57   35.1   29285
+Wghuntaj   damage              1261215  Boomstick                    1330778    10.0    40   22.5   33269                0.0       40.0
+Wghuntaj   damage               269747  Wildfire Bomb                1079625     8.1   296   34.8    3647
+Wghuntaj   damage              1266081  Moonlight Chakram             594505     4.5    40   32.5   14863
+Wghuntaj   damage  pet 42722     17253  Bite                          582974     4.4   117    5.1    4983    129
+Wghuntaj   damage  pet 42722         0  Melee                         411663     3.1   187    4.3    2201
+Wghuntaj   damage               193265  Hatchet Toss                  271514     2.0    47   42.6    5777     48
+Wgdruidaj  damage               194153  Starfire                     7223824    32.1   171   35.1   42245    135        17.5       66.7
+Wgdruidaj  damage               164812  Moonfire                     6494664    28.9   823   24.1    7891
+Wgdruidaj  damage                78674  Starsurge                    4865039    21.6    70   18.6   69501     73        24.8       94.4
+Wgdruidaj  damage               164815  Sunfire                      2358061    10.5   401   27.7    5880                0.0       44.4
+Wgdruidaj  damage               202497  Shooting Stars               1188413     5.3   107   28.0   11107    110         9.7       77.8
+Wgdruidaj  damage               394047  Goldrinn's Fang               344747     1.5    18   27.8   19153
+Wgdruidaj  damage                    0  Melee                           1838     0.0     1  100.0    1838
+Wgdruidaj  heal                 474683  Aessina's Renewal             697076    62.5    19    0.0   36688                6.7       50.0
+Wgdruidaj  heal                   6262  Healthstone                   229678    20.6     1    0.0  229678      1
+Wgdruidaj  absorb               385787  Matted Fur                    188005    16.9     3    0.0   62668               26.7       61.1
+Wgmageaj   damage                30451  Arcane Blast                 4150598    21.6   112   23.2   37059    112         7.9       74.4
+Wgmageaj   damage                44425  Arcane Barrage               3787076    19.7   184   22.8   20582    117        21.3       97.7
+Wgmageaj   damage                 7268  Arcane Missiles              3753362    19.5   265   25.3   14164               31.9      100.0
+Wgmageaj   damage              1295939  Prismatic Bolt               2801649    14.6    22   31.8  127348
+Wgmageaj   damage               153640  Arcane Orb                   1872363     9.7   116   15.5   16141
+Wgmageaj   damage              1295924  Prismatic Bolt                952138     4.9     5   20.0  190428      6        16.9       90.7
+Wgmageaj   damage               210833  Touch of the Magi             947654     4.9    16    0.0   59228                4.6       53.5
+Wgmageaj   damage                 1449  Arcane Explosion              670377     3.5   235   20.0    2853     76
+Wgmageaj   damage               365350  Arcane Surge                  251530     1.3     9   44.4   27948      7
+Wgmageaj   damage               449569  Meteorite                      51762     0.3    12    8.3    4314                5.4       65.1
+Andersaj   damage               117418  Fists of Fury                2548805    19.8   102   20.6   24988
+Andersaj   damage               185099  Rising Sun Kick              2518881    19.6    54   44.4   46646
+Andersaj   damage               100780  Tiger Palm                   2286229    17.8   115   20.0   19880    115         0.0        5.3
+Andersaj   damage                    0  Melee                        2224495    17.3   351   49.6    6338
+Andersaj   damage               107270  Spinning Crane Kick          1719305    13.4   196   23.0    8772                8.3       63.2
+Andersaj   damage               100784  Blackout Kick                1097301     8.5    74   16.2   14828     74         0.0       21.1
+Andersaj   damage               228649  Blackout Kick                 390801     3.0   105   16.2    3722
+Andersaj   damage               113656  Fists of Fury                  64873     0.5    21   14.3    3089     21        25.9      100.0
+Andersaj   absorb               414143  Yu'lon's Grace                803800   100.0   209    0.0    3846               40.9      100.0
+Argyllaj   damage               117014  Elemental Blast              6097614    29.8    41   41.5  148722     43        27.0       92.1
+Argyllaj   damage               285452  Lava Burst                   3784430    18.5   110   79.1   34404
+Argyllaj   damage               188389  Flame Shock                  2943106    14.4   567   36.5    5191                0.0       36.8
+Argyllaj   damage               188196  Lightning Bolt               2186830    10.7    78   43.6   28036     78        16.8      100.0
+Argyllaj   damage                77478  Earthquake                   2088778    10.2   314    0.0    6652
+Argyllaj   damage               120588  Elemental Blast Overload      998394     4.9    23   26.1   43408
+Argyllaj   damage               188443  Chain Lightning               635886     3.1    42   38.1   15140     14         0.0        5.3
+Argyllaj   damage               285466  Lava Burst Overload           596916     2.9    52   78.8   11479
+Argyllaj   damage               170379  Earthen Rage                  570736     2.8   184   42.4    3102
+Argyllaj   damage                45284  Lightning Bolt Overload       404077     2.0    44   52.3    9184
+Joelaj     damage               146739  Corruption                   6346826    32.9  1167   23.8    5439
+Joelaj     damage              1257065  Dark Harvest                 4995710    25.9   145   15.2   34453                0.0        5.9
+Joelaj     damage                48181  Haunt                        2159016    11.2    27   11.1   79964     27         9.8       82.4
+Joelaj     damage              1259790  Unstable Affliction          1640007     8.5   122   27.0   13443     32        20.7       88.2
+Joelaj     damage               198590  Drain Soul                   1548869     8.0   206   17.0    7519     60         0.0       17.6
+Joelaj     damage                  980  Agony                         959490     5.0   623   21.5    1540     77         9.9      100.0
+Joelaj     damage  pet 254505        0  Melee                         662749     3.4    99    7.1    6694
+Joelaj     damage              1261153  Malefic Grasp                 339625     1.8    22   18.2   15438      6         0.0       29.4
+Joelaj     damage               453176  Shadowbolt Volley             281226     1.5    53   18.9    5306     57
+Joelaj     damage                  172  Corruption                    215468     1.1    40   25.0    5387     40         0.0       35.3
+Gunnaraj   damage               383328  Final Verdict                8142743    32.3   185   37.8   44015    185        21.7      100.0
+Gunnaraj   damage               408385  Crusading Strikes            4565320    18.1   309   35.9   14774                8.3       80.7
+Gunnaraj   damage                24275  Hammer of Wrath              2765212    11.0    55   58.2   50277     45         0.0       19.3
+Gunnaraj   damage                20271  Judgment                     2128422     8.5    85   31.8   25040     47         0.0        7.0
+Gunnaraj   damage               383346  Expurgation                  1899793     7.5   272   41.2    6985    123
+Gunnaraj   damage               184575  Blade of Justice             1835569     7.3    85   44.7   21595     85        14.9       96.5
+Gunnaraj   damage               255937  Wake of Ashes                 710683     2.8    25   48.0   28427     20         0.0        1.8
+Gunnaraj   damage              1260251  Execution Sentence            637908     2.5    13   53.8   49070
+Gunnaraj   damage               405350  Wake of Ashes                 565732     2.2    30   43.3   18858
+Gunnaraj   damage               405345  Wake of Ashes                 494742     2.0    25   48.0   19790
+Korbanaj   damage                  585  Smite                        1740474    29.4   130   19.2   13388    130        12.4      100.0
+Korbanaj   damage                47666  Penance                      1568394    26.5   200   19.5    7842
+Korbanaj   damage                 8092  Mind Blast                    925217    15.6    19   36.8   48696     19         4.5       58.3
+Korbanaj   damage               447448  Entropic Rift                 718921    12.2   283   20.1    2540    289
+Korbanaj   damage                  589  Shadow Word: Pain             695633    11.8   296   22.6    2350     38         9.8      100.0
+Korbanaj   damage               132157  Holy Nova                     149747     2.5    13   23.1   11519     12
+Korbanaj   damage                32379  Shadow Word: Death            114576     1.9     5    0.0   22915      5         0.0       25.0
+Korbanaj   absorb              1253593  Void Shield                 10726791    43.8  1092    0.0    9823     10        26.9      100.0
+Korbanaj   absorb                   17  Power Word: Shield           3555482    14.5   448    0.0    7936     68         0.0       25.0
+Korbanaj   heal                  47750  Penance                      3317327    13.6   100   43.0   33173
+Elrondaj   damage                    0  Melee                        1507565    20.6   252   34.5    5982
+Elrondaj   damage               228478  Soul Cleave                  1127875    15.4    94   29.8   11999
+Elrondaj   damage               204598  Sigil of Flame                720271     9.8   132   31.1    5457     17
+Elrondaj   damage               225919  Fracture                      709161     9.7    91   33.0    7793
+Elrondaj   damage               258922  Immolation Aura               701820     9.6   477   41.3    1471
+Elrondaj   damage               389860  Sigil of Spite                681239     9.3    14   28.6   48660      8
+Elrondaj   damage               225921  Fracture                      612602     8.4    89   19.1    6883
+Elrondaj   damage               212105  Fel Devastation               528530     7.2   141   25.5    3748
+Elrondaj   damage               204021  Fiery Brand                   290711     4.0     9   33.3   32301      9         0.0       14.3
+Elrondaj   damage               207771  Fiery Brand                   154940     2.1    58   22.4    2671
+Keeloraj   damage              1246949  Shatter                     19570173    78.6  2235   36.3    8756               25.8      100.0
+Keeloraj   damage               228598  Ice Lance                    4806937    19.3   344   23.8   13974
+Keeloraj   damage               205021  Ray of Frost                  265084     1.1     4   25.0   66271      1        10.9       53.8
+Keeloraj   damage               228354  Flurry                        256405     1.0    21   33.3   12210
+Keeloraj   damage                  122  Frost Nova                      4593     0.0    18   16.7     255     11
+Keeloraj   absorb                11426  Ice Barrier                  1488265    89.0    95    0.0   15666      5        95.9       90.0
+Keeloraj   heal                 414658  Ice Cold                      183224    11.0    22    0.0    8328      2
+Maddoxaj   damage                86392  Main Gauche                  3627645    40.5   341   25.8   10638               10.8       66.7
+Maddoxaj   damage                    0  Melee                        2853909    31.9   451   35.7    6328
+Maddoxaj   damage               193315  Sinister Strike              2048662    22.9   317   36.0    6463    317         0.0       16.7
+Maddoxaj   damage                 2098  Dispatch                      183124     2.0    51   35.3    3591     51        11.8      100.0
+Maddoxaj   damage                 8680  Wound Poison                  150867     1.7   359   28.7     420
+Maddoxaj   damage               315341  Between the Eyes               92800     1.0    12   41.7    7733     12        14.7       83.3
+Maddoxaj   absorb                31230  Cheat Death                   302141   100.0     1    0.0  302141
+Benesaj    damage               383328  Final Verdict                7425722    30.6   159   40.3   46703    159        21.7      100.0
+Benesaj    damage               408385  Crusading Strikes            4398274    18.1   275   40.7   15994                8.3       80.7
+Benesaj    damage                24275  Hammer of Wrath              3096095    12.8    62   56.5   49937     45         0.0       19.3
+Benesaj    damage                20271  Judgment                     2707007    11.2    99   36.4   27344     51         0.0        7.0
+Benesaj    damage               383346  Expurgation                  1824763     7.5   257   42.4    7100    120
+Benesaj    damage               184575  Blade of Justice             1800869     7.4    84   38.1   21439     84        14.9       96.5
+Benesaj    damage              1260251  Execution Sentence            599292     2.5    13   38.5   46099
+Benesaj    damage               255937  Wake of Ashes                 474400     2.0    17   41.2   27906     18         0.0        1.8
+Benesaj    damage               406957  Judgment                      436659     1.8    15   60.0   29111
+Benesaj    damage                53385  Divine Storm                  406016     1.7    12   66.7   33835     17         0.0        1.8
+Gregoryaj  damage               185358  Arcane Shot                  5634753    18.7   143   46.2   39404    143         8.7       92.9
+Gregoryaj  damage                   75  Auto Shot                    5430738    18.0   214   54.2   25377      8         0.0       14.3
+Gregoryaj  damage                19434  Aimed Shot                   4663955    15.5    62   37.1   75225     63        19.9      100.0
+Gregoryaj  damage               257045  Rapid Fire                   3887484    12.9   330   37.3   11780    348        12.7       92.9
+Gregoryaj  damage               257620  Multi-Shot                   3764892    12.5   179   39.1   21033     56
+Gregoryaj  damage               212431  Explosive Shot               2784834     9.2    85   40.0   32763     19        12.9      100.0
+Gregoryaj  damage                56641  Steady Shot                  2074730     6.9    67   31.3   30966     69
+Gregoryaj  damage               269576  Master Marksman              1200085     4.0   193    0.0    6218    338         0.0       35.7
+Gregoryaj  damage                53351  Kill Shot                     710126     2.4    11   45.5   64557     14
+Gregoryaj  damage                    0  Melee                          13207     0.0     9   66.7    1467
+
+Deaths
+t      player       spell  ability             killer
+8:50   Hrwarraj   1288554  Latent Cultist      Nek'zali the Soulcoiler
+8:51   Wgwarraj   1288554  Latent Cultist      Nek'zali the Soulcoiler
+8:51   Wghuntaj   1288554  Latent Cultist      Nek'zali the Soulcoiler
+8:51   Benesaj    1288554  Latent Cultist      Nek'zali the Soulcoiler
+8:51   Andersaj   1288554  Latent Cultist      Nek'zali the Soulcoiler
+8:52   Maddoxaj   1288554  Latent Cultist      Nek'zali the Soulcoiler
+8:54   Wghuntaj   1288554  Latent Cultist      Nek'zali the Soulcoiler
+8:56   Benesaj    1288554  Latent Cultist      Nek'zali the Soulcoiler
+8:57   Maddoxaj   1288554  Latent Cultist      Nek'zali the Soulcoiler
+9:00   Halseyaj   1284109  Hollowing Strikes   Nek'zali the Soulcoiler
+9:09   Zenetaj    1288554  Latent Cultist      Nek'zali the Soulcoiler
+9:14   Elrondaj   1284109  Hollowing Strikes   Nek'zali the Soulcoiler
+9:27   Kevynaj    1287434  Essence Rend        Nek'zali the Soulcoiler
+9:33   Fanleyaj   1284109  Hollowing Strikes   Nek'zali the Soulcoiler
+9:40   Korbanaj   1292899  Latent Cultist      Nek'zali the Soulcoiler
+9:40   Wgdruidaj  1292899  Latent Cultist      Nek'zali the Soulcoiler
+9:44   Gregoryaj  1292034  Possession Barrage  Nek'zali the Soulcoiler
+9:52   Gunnaraj   1284109  Hollowing Strikes   Nek'zali the Soulcoiler
+9:59   Hrdruidaj  1284109  Hollowing Strikes   Nek'zali the Soulcoiler
+10:12  Sarsamaj   1284109  Hollowing Strikes   Nek'zali the Soulcoiler
+10:19  Argyllaj   1284109  Hollowing Strikes   Nek'zali the Soulcoiler
+10:29  Keeloraj   1284109  Hollowing Strikes   Nek'zali the Soulcoiler
+10:33  Yvesaj     1288772  Soulcoil Rite       Nek'zali the Soulcoiler
+10:35  Kozalaj    1303951  Savage Bellow       Venomfang Juggernaut
+10:37  Jaysonaj   1297026  Flame Spit          Serpent Ward
+10:41  Joelaj     1288772  Soulcoil Rite       Nek'zali the Soulcoiler
+10:41  Wgmageaj         0  Melee               Nek'zali the Soulcoiler
+10:42  Agdemaj          0  Melee               Nek'zali the Soulcoiler
+
+Targets
+ entry  name                     max_health  health_lost  damage_all  damage_players  players%  all/lost  killed
+259927  Nek'zali the Soulcoiler   223019344    206265153   206265153       206265153     100.0       1.0       0
+263050  Echo of Jawae              42934292     42934292    42934292        42934292     100.0       1.0       1
+263050  Echo of Jawae              42934292     42934292    42934292        42934292     100.0       1.0       1
+259417  Lady Liadrin                1852613       668507     4153363               0       0.0       6.2       0
+261490  Venomfang Seer              5719923      3367440     3367440         3367440     100.0       1.0       0
+261477  Venomfang Juggernaut       14019607      2715380     2715380         2715380     100.0       1.0       0
+261509  Restless Amani              1908191      1908191     2501635         2501635     100.0       1.3       1
+261490  Venomfang Seer              5719923      2106074     2106074         2106074     100.0       1.0       0
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1556134     1556134         1556134     100.0       1.0       0
+261509  Restless Amani              1908191      1457750     1457750         1457750     100.0       1.0       0
+261509  Restless Amani              1908191      1404537     1404537         1404537     100.0       1.0       0
+261509  Restless Amani              1908191      1300330     1300330         1300330     100.0       1.0       0
+261509  Restless Amani              1908191      1029638     1029638         1029638     100.0       1.0       0
+261477  Venomfang Juggernaut       14019607       816366      816366          816366     100.0       1.0       0
+266441  Serpent Ward                 477046       477046      477046          477046     100.0       1.0       1
+266441  Serpent Ward                 477046       477046      477046          477046     100.0       1.0       1
+266441  Serpent Ward                 477046       477046      477046          477046     100.0       1.0       1
+266441  Serpent Ward                 477046       477046      477046          477046     100.0       1.0       1
+266441  Serpent Ward                 477046       409935      409935          409935     100.0       1.0       0
+266441  Serpent Ward                 477046       239120      239120          239120     100.0       1.0       0
+266441  Serpent Ward                 477046       209230      209230          209230     100.0       1.0       0
+266441  Serpent Ward                 477046       171528      171528          171528     100.0       1.0       0
+266441  Serpent Ward                 477046       119560      119560          119560     100.0       1.0       0
+266441  Serpent Ward                 477046        63616       63616           63616     100.0       1.0       0
+266441  Serpent Ward                 477046        55320       55320           55320     100.0       1.0       0
+261509  Restless Amani              1908191            0           0               0                           0
+261509  Restless Amani              1908191            0           0               0                           0
+261509  Restless Amani              1908191            0           0               0                           0
+261509  Restless Amani              1908191            0           0               0                           0
+261509  Restless Amani              1908191            0           0               0                           0
+261509  Restless Amani              1908191            0           0               0                           0
+261509  Restless Amani              1908191            0           0               0                           0
+261509  Restless Amani              1908191            0           0               0                           0
+261509  Restless Amani              1908191            0           0               0                           0
+
+check: health lost over the targets 405233745, damage_all 409312045, damage_players 405158682; player damage rows (amount only, absorbs and overkill excluded) 405158682
+reference: Warcraft Logs encounter 3470 difficulty 1, 30 kill fights; 2 live queries, 95 cached; 1.0 points
+(times PST (America/Los_Angeles; --utc for UTC); the rows: tools/telemetry/telemetry i1385aj encounter 22 --json)
