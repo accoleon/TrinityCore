@@ -479,11 +479,16 @@ struct VenomousAbyssBossAI : public BossAI
         }
     }
 
-    // A wipe resets the whole encounter: the partners still fighting evade with this creature.
+    // A wipe resets the whole encounter: the partners still fighting evade with this creature, and the auras this
+    // creature and its summons left on the players end with it. A damage over time tick of an evaded boss on a player
+    // who survived the wipe would put the boss back in combat at once, before its health and stage are restored.
     void EnterEvadeMode(EvadeReason why) override
     {
+        GuidUnorderedSet casters(summons.begin(), summons.end());
+        casters.insert(me->GetGUID());
         BossAI::EnterEvadeMode(why);
         instance->SetData(DATA_REFRESH_GATE, BossId());
+        RemoveEncounterAurasFromPlayers(casters);
 
         for (VenomousAbyssBoss const& boss : VenomousAbyssBosses)
         {
@@ -494,6 +499,27 @@ struct VenomousAbyssBossAI : public BossAI
             if (partner && partner->IsAlive() && partner->IsEngaged() && !partner->IsInEvadeMode() && partner->IsAIEnabled())
                 partner->AI()->EnterEvadeMode(why);
         }
+    }
+
+    void RemoveEncounterAurasFromPlayers(GuidUnorderedSet const& casters) const
+    {
+        uint32 removed = 0;
+        auto const fromEncounter = [&](AuraApplication const* aurApp)
+        {
+            if (!casters.contains(aurApp->GetBase()->GetCasterGUID()))
+                return false;
+            ++removed;
+            return true;
+        };
+        for (MapReference const& ref : me->GetMap()->GetPlayers())
+        {
+            Player* player = ref.GetSource();
+            player->RemoveAppliedAuras(fromEncounter);
+            for (Unit* controlled : player->m_Controlled)
+                controlled->RemoveAppliedAuras(fromEncounter);
+        }
+        TC_LOG_INFO("scripts.venomous_abyss", "The Venomous Abyss: {} ({}) evades at {:.1f}% health: {} aura(s) of it and its {} summon(s) removed from the players",
+            me->GetName(), me->GetEntry(), me->GetHealthPct(), removed, casters.size() - 1);
     }
 
     // The corpse loot each player of the map holds for this creature (generated before JustDied runs).
@@ -729,6 +755,9 @@ struct boss_nekzali_the_soulcoiler : public VenomousAbyssBossAI
     void Reset() override
     {
         _Reset();
+        // A wipe restores her at once: she regenerates out of combat, but a pull before the refill would start at the
+        // health the wipe left.
+        me->SetFullHealth();
         _stage = STAGE_ONE;
         _ignitionCount = 0;
         _amaniWave = 0;
@@ -978,6 +1007,16 @@ struct boss_nekzali_the_soulcoiler : public VenomousAbyssBossAI
         }
     }
 
+    // The floor of the hall at (x, y): the model floor within a few yards of the well's height. The terrain far under the
+    // hall answers where the model has no floor below the search start; a spirit raised there walks to the well through
+    // the ground, out of every player's sight. Without a model floor the well's height is kept.
+    float FloorNearWell(float x, float y) const
+    {
+        float const wellZ = WellPosition().GetPositionZ();
+        float const floor = me->GetMap()->GetHeight(me->GetPhaseShift(), x, y, wellZ + 15.0f, true, 30.0f);
+        return std::fabs(floor - wellZ) <= 15.0f ? floor : wellZ;
+    }
+
     void RaiseAmani()
     {
         // A pair of Restless Amani rises from a sarcophagus on the outer floor and from its mirror across the well.
@@ -985,9 +1024,9 @@ struct boss_nekzali_the_soulcoiler : public VenomousAbyssBossAI
         for (float side : { 1.0f, -1.0f })
         {
             Position pos(point.GetPositionX(), WellPosition().GetPositionY() + side * point.GetPositionY(), WellPosition().GetPositionZ());
-            me->UpdateAllowedPositionZ(pos.GetPositionX(), pos.GetPositionY(), pos.m_positionZ);
-            CastAt(SPELL_RESTLESS_AMANI_SUMMON, pos, Trinity::StringFormat("wave {} rises at ({:.1f}, {:.1f}), {:.1f} yd from the well", _amaniWave,
-                pos.GetPositionX(), pos.GetPositionY(), pos.GetExactDist2d(WellPosition())));
+            pos.m_positionZ = FloorNearWell(pos.GetPositionX(), pos.GetPositionY());
+            CastAt(SPELL_RESTLESS_AMANI_SUMMON, pos, Trinity::StringFormat("wave {} rises at ({:.1f}, {:.1f}, {:.1f}), {:.1f} yd from the well", _amaniWave,
+                pos.GetPositionX(), pos.GetPositionY(), pos.GetPositionZ(), pos.GetExactDist2d(WellPosition())));
         }
     }
 
