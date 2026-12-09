@@ -4408,6 +4408,9 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
         idleState.IdleLine = line;
     };
 
+    bool const sittingToRecover = !bot->IsInCombat() && !bot->IsStandState()
+        && (sBotQuestMgr->IsDrinking(bot) || sBotQuestMgr->IsEating(bot)) && !IsReadyForCombat(bot);
+
     for (BotRotationDsl::Rule const& rule : program.Rules())
     {
         // The early match reads the target-side gates on whatever `StepTarget` the previous rule
@@ -4424,6 +4427,14 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
             continue;
 
         BotRotationDsl::Action const& action = rule.Action;
+
+        // Out of combat a bot sitting with a drink or food aura below its `ready` line casts nothing: the
+        // cast stands it up (NoteCastPrepared), the aura ends and the drink rule uses the next item - a Holy
+        // paladin's Beacon of Light swap burned its 20 Conjured Mana Buns in seconds. `use_item` and
+        // `cancel_channel` (the stand-up once ready) still run.
+        if (sittingToRecover && (action.Kind == BotRotationDsl::ActionKind::Cast || action.Kind == BotRotationDsl::ActionKind::CastAt
+            || action.Kind == BotRotationDsl::ActionKind::PetCast))
+            continue;
 
         // `noop` (the mapper's `DoNothing`) is an idle rule that consumes the tick, and
         // `cancel_cast` (the heal swap's `DoCancelHealForSwap`) drops the in-flight cast; both are
