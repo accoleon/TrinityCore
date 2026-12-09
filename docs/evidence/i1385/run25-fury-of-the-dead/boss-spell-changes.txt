@@ -1,0 +1,66 @@
+Venomous Abyss and other boss spells whose stale build 69497 spell_effect hotfix row is removed (value before -> after = build 70961 DB2).
+encounter	spell	name	effect	difficulty	column	69497_hotfix	70961_db2	change
+-	980	Agony	0	0	PvpMultiplier	0.416667	0.7	+68.0%
+-	81749	Atonement	0	0	PvpMultiplier	1.26	1.0	-20.6%
+-	382504	Dark Brew	1	0	EffectSpellClassMask4	4194306	138412034.0	+3200.0%
+-	392406	Thunderous Stomp	0	0	EffectBasePoints	5.5	4.5	-18.2%
+-	395152	Ebon Might	0	0	PvpMultiplier	1.25	1.5	+20.0%
+-	395152	Ebon Might	1	0	PvpMultiplier	1.25	1.0	-20.0%
+-	382504	Dark Brew	2	0	EffectSpellClassMask4	4194306	138412034.0	+3200.0%
+-	438607	Meteor	0	0	PvpMultiplier	0.667	0.8	+19.9%
+Atroxus	1222692	Toxic Aura	0	0	EffectBasePoints	2.25	1.8	-20.0%
+-	1249975	Vampiric Revitalization	0	0	BonusCoefficientFromAP	18.75	2.21	-88.2%
+-	1250591	Mycolic Medicine	0	0	Coefficient	100.062	158.0985	+58.0%
+-	1250591	Mycolic Medicine	1	0	Coefficient	57.179	90.342	+58.0%
+-	1250741	Crimson Vial Fumes	0	0	BonusCoefficientFromAP	2.3125	0.28	-87.9%
+-	1256896	Gaze of the Alnseer	0	0	Coefficient	0.115517	0.104	-10.0%
+-	1259293	Vaelgor's Final Stare	0	0	Coefficient	5.18548	4.6669	-10.0%
+-	1262863	Pyroblast	0	0	PvpMultiplier	0.33	0.396	+20.0%
+-	1266081	Moonlight Chakram	0	0	PvpMultiplier	0.7	0.595	-15.0%
+-	1266821	Unstable Felheart Crystal	0	0	Coefficient	765.392	1209.3192	+58.0%
+-	1282288	Volatile Venom	0	0	GroupSizeBasePointsCoefficient	1	1.15	+15.0%
+-	1282288	Volatile Venom	0	0	EffectBasePoints	10.5	8.925	-15.0%
+-	1295224	Siphoning Infection	0	0	EffectBasePoints	7.5	4.5	-40.0%
+-	1295762	Corrosive Bilespear	0	0	EffectBasePoints	18.5	2.0	-89.2%
+-	1295775	Preternatural Antivenom	0	0	Coefficient	481.78	843.1122	+75.0%
+-	1295978	Essence Trap	0	0	EffectBasePoints	12	1.0	-91.7%
+-	1296019	Dundun's Favor	0	0	Variance	0.05	0.01	-80.0%
+-	1296019	Dundun's Favor	0	0	EffectBasePoints	1.5	0.15	-90.0%
+Ula'tek	1287265	Spectral Coils	0	Heroic	EffectBasePoints	110	88.0	-20.0%
+-	1297911	Font of Venomous Rage	0	0	PvpMultiplier	0.5	0.25	-50.0%
+-	1297911	Font of Venomous Rage	0	0	Coefficient	2574.71	3218.385	+25.0%
+-	1297911	Font of Venomous Rage	1	0	PvpMultiplier	0.5	0.25	-50.0%
+-	1297911	Font of Venomous Rage	1	0	Coefficient	453.112	566.3883	+25.0%
+-	1298418	Stone Venom	0	0	EffectBasePoints	5	2.55	-49.0%
+The Coiled Altar	1299838	Venom Rupture	0	0	Variance	0.05	0.0	-100.0%
+The Coiled Altar	1299838	Venom Rupture	1	Heroic	GroupSizeBasePointsCoefficient	1	1.15	+15.0%
+The Coiled Altar	1299838	Venom Rupture	1	Heroic	EffectBasePoints	8.1	6.1965	-23.5%
+-	1305083	Corrosive Bilespear	0	0	EffectBasePoints	18.5	1.5	-91.9%
+-	1306550	Blood Sacrifice	0	0	EffectBasePoints	32.4	28.5	-12.0%
+-	1306746	Malignant Totem	0	0	EffectBasePoints	14	12.0	-14.3%
+-	1306818	Malignant Totem	0	0	EffectRadiusIndex1	189	164.0	-13.2%
+-	1306818	Malignant Totem	0	0	EffectRadiusIndex2	51	164.0	+221.6%
+-	1307205	Earthbound's Imprint	1	0	EffectBasePoints	3.75	3.25	-13.3%
+The Coiled Altar	1286912	Veil of Twilight	0	Mythic	EffectBasePoints	6128	4902.0	-20.0%
+-	1297016	Writhing Strike	1	0	EffectBasePoints	6	5.0	-16.7%
+-	1287083	Tempest	0	Heroic	EffectBasePoints	12.5	10.0	-20.0%
+-	1293295	Corrosive Spit	0	Mythic	EffectBasePoints	80	64.0	-20.0%
+-	1290991	Malice	0	Normal	EffectBasePoints	95.0318	35.0318	-63.1%
+-	1313448	Frost Orb	0	Mythic - Flexible Raiding	GroupSizeBasePointsCoefficient	1	1.2	+20.0%
+-	1313448	Frost Orb	0	Mythic - Flexible Raiding	EffectBasePoints	25	20.75	-17.0%
+-	1313448	Frost Orb	0	Heroic	GroupSizeBasePointsCoefficient	1	1.5	+50.0%
+-	1313448	Frost Orb	0	Heroic	EffectBasePoints	20	13.33	-33.4%
+-	1313448	Frost Orb	1	Mythic - Flexible Raiding	GroupSizeBasePointsCoefficient	1	1.2	+20.0%
+-	1313448	Frost Orb	1	Mythic - Flexible Raiding	EffectBasePoints	14	11.67	-16.6%
+-	1313448	Frost Orb	1	Heroic	GroupSizeBasePointsCoefficient	1	1.5	+50.0%
+-	1313448	Frost Orb	1	Heroic	EffectBasePoints	12	8.0	-33.3%
+Ula'tek	1302982	Virulent Spit	0	Mythic	EffectBasePoints	110.209	70.2089	-36.3%
+Ula'tek	1302982	Virulent Spit	0	Heroic	EffectBasePoints	90.2089	60.2089	-33.3%
+-	1306766	[DNT] Increase Max Health	0	Mythic	EffectBasePoints	35	19.0	-45.7%
+-	1308849	[DNT] Increase Max Health	0	Mythic	EffectBasePoints	160	156.0	-2.5%
+-	1285017	Axegrinder	0	Mythic	EffectBasePoints	15	12.0	-20.0%
+-	1317955	Blight Vein	0	Mythic	EffectBasePoints	35	26.0	-25.7%
+The Coiled Altar	1299838	Venom Rupture	1	Mythic	EffectBasePoints	9.7	6.681	-31.1%
+-	1282408	Coalesced Venom	0	Mythic	Variance	0.05	0.0	-100.0%
+-	1282408	Coalesced Venom	0	Mythic	EffectBasePoints	2.5	2.125	-15.0%
+-	1298594	Defilement of the Coiled Altar	0	Mythic	EffectBasePoints	15	12.0	-20.0%

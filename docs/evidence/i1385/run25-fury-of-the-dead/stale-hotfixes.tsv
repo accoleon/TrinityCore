@@ -1,0 +1,596 @@
+table	id	spell	spell_name	column	hotfix_69497	db2_70961
+spell_effect	374	980	Agony	PvpMultiplier	0.416667	0.699999988079071
+spell_effect	135203	81749	Atonement	PvpMultiplier	1.26	1.0
+spell_effect	1013873	382504	Dark Brew	EffectSpellClassMask4	4194306	138412034
+spell_effect	1030600	392406	Thunderous Stomp	EffectBasePoints	5.5	4.5
+spell_effect	1035393	395152	Ebon Might	PvpMultiplier	1.25	1.5
+spell_effect	1035394	395152	Ebon Might	PvpMultiplier	1.25	1.0
+spell_effect	1083909	382504	Dark Brew	EffectSpellClassMask4	4194306	138412034
+spell_effect	1131321	438607	Meteor	PvpMultiplier	0.667	0.800000011920929
+spell_effect	1210162	1222692	Toxic Aura	EffectBasePoints	2.25	1.7999999523162842
+spell_effect	1253819	1249975	Vampiric Revitalization	BonusCoefficientFromAP	18.75	2.2100000381469727
+spell_effect	1254732	1250591	Mycolic Medicine	Coefficient	100.062	158.0985107421875
+spell_effect	1254733	1250591	Mycolic Medicine	Coefficient	57.179	90.34201049804688
+spell_effect	1254966	1250741	Crimson Vial Fumes	BonusCoefficientFromAP	2.3125	0.2800000011920929
+spell_effect	1264645	1256896	Gaze of the Alnseer	Coefficient	0.115517	0.10396493226289749
+spell_effect	1268341	1259293	Vaelgor's Final Stare	Coefficient	5.18548	4.66693115234375
+spell_effect	1273366	1262863	Pyroblast	PvpMultiplier	0.33	0.3959999978542328
+spell_effect	1278279	1266081	Moonlight Chakram	PvpMultiplier	0.7	0.5950000286102295
+spell_effect	1279509	1266821	Unstable Felheart Crystal	Coefficient	765.392	1209.3192138671875
+spell_effect	1295950	1282288	Volatile Venom	GroupSizeBasePointsCoefficient	1	1.149999976158142
+spell_effect	1295950	1282288	Volatile Venom	EffectBasePoints	10.5	8.925000190734863
+spell_effect	1317129	1295224	Siphoning Infection	EffectBasePoints	7.5	4.5
+spell_effect	1318019	1295762	Corrosive Bilespear	EffectBasePoints	18.5	2.0
+spell_effect	1318047	1295775	Preternatural Antivenom	Coefficient	481.78	843.1122436523438
+spell_effect	1318351	1295978	Essence Trap	EffectBasePoints	12	1.0
+spell_effect	1318425	1296019	Dundun's Favor	Variance	0.05	0.009999999776482582
+spell_effect	1318425	1296019	Dundun's Favor	EffectBasePoints	1.5	0.15000000596046448
+spell_effect	1318956	1287265	Spectral Coils	EffectBasePoints	110	88.0
+spell_effect	1321360	1297911	Font of Venomous Rage	PvpMultiplier	0.5	0.25
+spell_effect	1321360	1297911	Font of Venomous Rage	Coefficient	2574.71	3218.385009765625
+spell_effect	1321379	1297911	Font of Venomous Rage	PvpMultiplier	0.5	0.25
+spell_effect	1321379	1297911	Font of Venomous Rage	Coefficient	453.112	566.3883056640625
+spell_effect	1322073	1298418	Stone Venom	EffectBasePoints	5	2.549999952316284
+spell_effect	1324233	1299838	Venom Rupture	Variance	0.05	0.0
+spell_effect	1326827	1299838	Venom Rupture	GroupSizeBasePointsCoefficient	1	1.149999976158142
+spell_effect	1326827	1299838	Venom Rupture	EffectBasePoints	8.1	6.196499824523926
+spell_effect	1332053	1305083	Corrosive Bilespear	EffectBasePoints	18.5	1.5
+spell_effect	1334019	1306550	Blood Sacrifice	EffectBasePoints	32.4	28.5
+spell_effect	1334276	1306746	Malignant Totem	EffectBasePoints	14	12.0
+spell_effect	1334387	1306818	Malignant Totem	EffectRadiusIndex1	189	164
+spell_effect	1334387	1306818	Malignant Totem	EffectRadiusIndex2	51	164
+spell_effect	1334983	1307205	Earthbound's Imprint	EffectBasePoints	3.75	3.25
+spell_effect	1339943	1286912	Veil of Twilight	EffectBasePoints	6128	4902.0
+spell_effect	1344489	1297016	Writhing Strike	EffectBasePoints	6	5.0
+spell_effect	1345549	1287083	Tempest	EffectBasePoints	12.5	10.0
+spell_effect	1346076	1293295	Corrosive Spit	EffectBasePoints	80	64.0
+spell_effect	1347371	1290991	Malice	EffectBasePoints	95.0318	35.03175354003906
+spell_effect	1347388	1313448	Frost Orb	GroupSizeBasePointsCoefficient	1	1.2000000476837158
+spell_effect	1347388	1313448	Frost Orb	EffectBasePoints	25	20.75
+spell_effect	1347389	1313448	Frost Orb	GroupSizeBasePointsCoefficient	1	1.5
+spell_effect	1347389	1313448	Frost Orb	EffectBasePoints	20	13.329999923706055
+spell_effect	1347391	1313448	Frost Orb	GroupSizeBasePointsCoefficient	1	1.2000000476837158
+spell_effect	1347391	1313448	Frost Orb	EffectBasePoints	14	11.670000076293945
+spell_effect	1347392	1313448	Frost Orb	GroupSizeBasePointsCoefficient	1	1.5
+spell_effect	1347392	1313448	Frost Orb	EffectBasePoints	12	8.0
+spell_effect	1347525	1302982	Virulent Spit	EffectBasePoints	110.209	70.20893096923828
+spell_effect	1347526	1302982	Virulent Spit	EffectBasePoints	90.2089	60.20893096923828
+spell_effect	1348372	1306766	[DNT] Increase Max Health	EffectBasePoints	35	19.0
+spell_effect	1348381	1308849	[DNT] Increase Max Health	EffectBasePoints	160	156.0
+spell_effect	1349973	1285017	Axegrinder	EffectBasePoints	15	12.0
+spell_effect	1351175	1317955	Blight Vein	EffectBasePoints	35	26.0
+spell_effect	1351635	1299838	Venom Rupture	EffectBasePoints	9.7	6.681000232696533
+spell_effect	1351636	1282408	Coalesced Venom	Variance	0.05	0.0
+spell_effect	1351636	1282408	Coalesced Venom	EffectBasePoints	2.5	2.125
+spell_effect	1351639	1298594	Defilement of the Coiled Altar	EffectBasePoints	15	12.0
+sound_kit	367730			MinDistance	8	10.0
+sound_kit	367730			DistanceCutoff	45	35.0
+sound_kit	367732			VolumeFloat	0.501187	0.17782793939113617
+sound_kit	367732			MinDistance	8	10.0
+sound_kit	367732			DistanceCutoff	45	35.0
+sound_kit	367927			SoundMixGroupID	0	1162
+sound_kit	367928			SoundMixGroupID	0	1162
+sound_kit	367929			SoundMixGroupID	0	1162
+sound_kit	367930			SoundMixGroupID	0	1162
+sound_kit	367931			SoundMixGroupID	0	1162
+sound_kit	367932			SoundMixGroupID	0	1162
+sound_kit	368055			SoundMixGroupID	1134	1160
+sound_kit	368056			SoundMixGroupID	1134	1160
+sound_kit	368057			SoundMixGroupID	1134	1160
+sound_kit	368058			SoundMixGroupID	1134	1160
+sound_kit	368059			SoundMixGroupID	1134	1160
+sound_kit	368061			SoundMixGroupID	1134	1160
+sound_kit	368062			SoundMixGroupID	1134	1160
+sound_kit	368665			DistanceCutoff	20	10.0
+item_sparse	272196			Flags1	134287424	69696
+item_sparse	272196			Flags2	139264	8192
+item_sparse	277967			Flags1	134287424	69696
+item_sparse	277967			Flags2	139264	8192
+item_sparse	279624			Display	Nebulous Voidcache:Temple of Sethraliss	Nebulous Voidcache: Temple of Sethraliss
+item_sparse	284846			StatModifierBonusStat4	32	49
+spell_misc	343546	270931	Shadow Volley	Attributes6	917512	950280
+spell_misc	737888	445495	Consume Flame	Attributes7	0	134217728
+spell_misc	827144	1279084	Scar of Kathra'natir	DurationIndex	29	8
+spell_misc	829771	1282078	Plague Froth	Attributes1	218103936	754974848
+spell_misc	829771	1282078	Plague Froth	Attributes3	268451844	335560708
+spell_misc	829771	1282078	Plague Froth	Attributes5	129	2177
+spell_misc	829771	1282078	Plague Froth	Attributes6	917768	3014920
+spell_misc	829771	1282078	Plague Froth	Attributes12	0	2
+spell_misc	834094	1286399	Wail of Terror	CastingTimeIndex	7	193
+spell_misc	834594	1286918	Eternal Nightfall	CastingTimeIndex	192	299
+spell_misc	840228	1292780	Final Ascension	Attributes4	1073872896	1073873408
+spell_misc	841958	1294569	Paralyzing Shots	DurationIndex	18	305
+spell_misc	842401	1295004	Fury Unleashed	Attributes4	1073741824	1107296256
+spell_misc	842842	1295450	Malevolent Presence	Attributes12	0	2097152
+spell_misc	845300	1286837	Gravebound	DurationIndex	38	564
+spell_misc	845754	1298417	Stone Venom	RangeIndex	6	13
+spell_misc	850220	1303196	Eternal Venom	Attributes1	218103808	226492416
+spell_misc	854583	1307803	Soul Shackles	SpellIconFileDataID	463284	2576090
+spell_misc	855003	1308275	Putrid Membrane	Attributes4	1073741824	1107296256
+spell_misc	858080	1311499	Serpentogenesis	Attributes12	0	33554432
+spell_misc	858181	1311609	Blight Vein	DurationIndex	32	35
+spell_misc	860120	1313758	Boiling Venom	Attributes16	0	2048
+spell_misc	861541	1315342	Boiling Venom	Attributes16	0	2048
+spell_misc	861542	1315343	Boiling Venom	Attributes16	0	2048
+spell_misc	862402	1316357	Volatile Purge	Attributes4	1073741824	1107296256
+spell_misc	863755	1317955	Blight Vein	Attributes4	1073741824	1107296256
+item	245539			IconFileDataID	7421955	975745
+modifier_tree	465226			Parent	465211	465210
+modifier_tree	465226			Operator	2	8
+modifier_tree	465226			Type	361	0
+modifier_tree	465226			Asset	95	0
+modifier_tree	465228			Parent	465211	465226
+modifier_tree	465228			Type	361	360
+modifier_tree	465228			Asset	95	615
+journal_encounter_section	35060			BodyText	$bullet; |cFF2959D3|Hspell:1282487|h[Fangs of the Coiled Altar]|h|r and |cFF2959D3|Hspell:1298381|h[Defilement of the Co	$bullet; |cFF2959D3|Hspell:1282487|h[Fangs of the Coiled Altar]|h|r and |cFF2959D3|Hspell:1298381|h[Defilement of the Co
+journal_encounter_section	35062			OrderIndex	164	162
+journal_encounter_section	35063			OrderIndex	117	115
+journal_encounter_section	35253			BodyText	$bullet; |cFF2959D3|Hspell:1292034|h[Possession Barrage]|h|r inflicts damage based on the distance each barrage travels.	$bullet; |cFF2959D3|Hspell:1292034|h[Possession Barrage]|h|r inflicts damage based on the distance each barrage travels.
+journal_encounter_section	35403			OrderIndex	114	112
+journal_encounter_section	35405			OrderIndex	29	32
+journal_encounter_section	35415			OrderIndex	27	30
+journal_encounter_section	35416			OrderIndex	28	31
+journal_encounter_section	35419			OrderIndex	23	26
+journal_encounter_section	35419			IconFlags	8	4096
+journal_encounter_section	35420			OrderIndex	24	27
+journal_encounter_section	35429			OrderIndex	30	33
+journal_encounter_section	35533			OrderIndex	102	100
+journal_encounter_section	35534			OrderIndex	110	108
+journal_encounter_section	35568			FirstChildSectionID	36318	0
+journal_encounter_section	35568			IconFlags	8	0
+journal_encounter_section	35577			OrderIndex	180	178
+journal_encounter_section	35578			OrderIndex	181	179
+journal_encounter_section	35579			OrderIndex	182	180
+journal_encounter_section	35582			OrderIndex	111	109
+journal_encounter_section	35583			OrderIndex	108	106
+journal_encounter_section	35613			OrderIndex	100	98
+journal_encounter_section	35614			OrderIndex	112	110
+journal_encounter_section	35615			OrderIndex	195	193
+journal_encounter_section	36109			OrderIndex	165	163
+journal_encounter_section	36110			OrderIndex	166	164
+journal_encounter_section	36111			OrderIndex	167	165
+journal_encounter_section	36112			OrderIndex	168	166
+journal_encounter_section	36114			OrderIndex	169	167
+journal_encounter_section	36115			OrderIndex	170	168
+journal_encounter_section	36116			OrderIndex	171	169
+journal_encounter_section	36141			OrderIndex	172	170
+journal_encounter_section	36142			OrderIndex	176	174
+journal_encounter_section	36143			OrderIndex	177	175
+journal_encounter_section	36148			OrderIndex	118	116
+journal_encounter_section	36149			OrderIndex	120	118
+journal_encounter_section	36152			OrderIndex	119	117
+journal_encounter_section	36179			OrderIndex	156	154
+journal_encounter_section	36180			OrderIndex	159	157
+journal_encounter_section	36181			OrderIndex	160	158
+journal_encounter_section	36279			OrderIndex	158	156
+journal_encounter_section	36280			OrderIndex	161	159
+journal_encounter_section	36317			Flags	0	2
+journal_encounter_section	36317			DifficultyMask	-1	0
+journal_encounter_section	36550			OrderIndex	25	28
+journal_encounter_section	36550			IconFlags	8	4096
+journal_encounter_section	36583			OrderIndex	26	29
+journal_encounter_section	36583			IconFlags	0	4096
+journal_encounter_section	36606			NextSiblingSectionID	35419	37544
+journal_encounter_section	36617			OrderIndex	121	119
+journal_encounter_section	36618			OrderIndex	122	120
+journal_encounter_section	36619			OrderIndex	124	122
+journal_encounter_section	36620			OrderIndex	123	121
+journal_encounter_section	36621			OrderIndex	129	127
+journal_encounter_section	36622			OrderIndex	130	128
+journal_encounter_section	36623			OrderIndex	132	130
+journal_encounter_section	36624			OrderIndex	131	129
+journal_encounter_section	36658			OrderIndex	103	101
+journal_encounter_section	36659			OrderIndex	104	102
+journal_encounter_section	36660			OrderIndex	105	103
+journal_encounter_section	36661			OrderIndex	106	104
+journal_encounter_section	36662			OrderIndex	107	105
+journal_encounter_section	36663			OrderIndex	109	107
+journal_encounter_section	36712			OrderIndex	163	161
+journal_encounter_section	36713			OrderIndex	162	160
+journal_encounter_section	36713			Flags	1	3
+journal_encounter_section	36713			DifficultyMask	-1	0
+journal_encounter_section	36715			OrderIndex	101	99
+journal_encounter_section	36719			OrderIndex	183	181
+journal_encounter_section	36720			OrderIndex	184	182
+journal_encounter_section	36721			OrderIndex	186	184
+journal_encounter_section	36723			OrderIndex	189	187
+journal_encounter_section	36724			OrderIndex	191	189
+journal_encounter_section	36725			OrderIndex	190	188
+journal_encounter_section	36768			OrderIndex	157	155
+journal_encounter_section	36834			OrderIndex	187	185
+journal_encounter_section	36837			OrderIndex	113	111
+journal_encounter_section	36854			OrderIndex	185	183
+journal_encounter_section	36862			OrderIndex	125	123
+journal_encounter_section	36863			OrderIndex	126	124
+journal_encounter_section	36864			OrderIndex	127	125
+journal_encounter_section	36865			OrderIndex	128	126
+journal_encounter_section	36866			OrderIndex	133	131
+journal_encounter_section	36867			OrderIndex	134	132
+journal_encounter_section	36929			OrderIndex	151	149
+journal_encounter_section	36931			OrderIndex	153	151
+journal_encounter_section	36932			OrderIndex	154	152
+journal_encounter_section	36933			OrderIndex	155	153
+journal_encounter_section	36951			OrderIndex	135	133
+journal_encounter_section	36952			OrderIndex	136	134
+journal_encounter_section	36953			OrderIndex	137	135
+journal_encounter_section	36954			OrderIndex	138	136
+journal_encounter_section	36955			OrderIndex	139	137
+journal_encounter_section	36956			OrderIndex	140	138
+journal_encounter_section	36964			OrderIndex	141	139
+journal_encounter_section	36965			OrderIndex	142	140
+journal_encounter_section	36966			OrderIndex	143	141
+journal_encounter_section	36967			OrderIndex	144	142
+journal_encounter_section	36968			OrderIndex	145	143
+journal_encounter_section	36975			OrderIndex	173	171
+journal_encounter_section	36976			OrderIndex	174	172
+journal_encounter_section	36978			OrderIndex	178	176
+journal_encounter_section	36979			OrderIndex	179	177
+journal_encounter_section	36981			OrderIndex	175	173
+journal_encounter_section	37079			OrderIndex	146	144
+journal_encounter_section	37081			OrderIndex	148	146
+journal_encounter_section	37082			OrderIndex	149	147
+journal_encounter_section	37083			OrderIndex	150	148
+journal_encounter_section	37087			OrderIndex	192	190
+journal_encounter_section	37088			OrderIndex	193	191
+journal_encounter_section	37089			OrderIndex	194	192
+journal_encounter_section	37184			OrderIndex	147	145
+journal_encounter_section	37185			OrderIndex	152	150
+journal_encounter_section	37191			OrderIndex	115	113
+journal_encounter_section	37192			OrderIndex	116	114
+journal_encounter_section	37280			OrderIndex	188	186
+spell_target_restrictions	353616	1302972	Virulent Spit	MaxTargets	2	1
+spell_target_restrictions	353862	1304012	Call of the Serpent	MaxTargets	14	9
+spell_target_restrictions	353864	1304012	Call of the Serpent	MaxTargets	7	4
+spell_target_restrictions	355066	1301117	Grasping Fangs	MaxTargets	3	2
+spell_target_restrictions	355795	1315541	Call of the Serpent	MaxTargets	14	8
+spell_target_restrictions	355840	1315805	Call of the Serpent	MaxTargets	14	8
+curve_point	336092			PosX	24192000	2592000.0
+curve_point	336092			PosY	2682	1626.6400146484375
+curve_point	336095			PosX	24192000	2592000.0
+curve_point	336095			PosY	2482	1605.199951171875
+curve_point	336097			PosX	24192000	2592000.0
+curve_point	336097			PosY	2494	1606.5
+curve_point	336100			PosX	24192000	2592000.0
+curve_point	336100			PosY	2700	1628.5699462890625
+curve_point	336104			PosX	24192000	2592000.0
+curve_point	336104			PosY	2433	1600.0
+achievement	61808			UiOrder	24	29
+achievement	63529			UiOrder	46	50
+achievement	63669			UiOrder	54	58
+criteria_tree	140281			OrderIndex	9	8
+criteria_tree	140282			OrderIndex	10	9
+criteria_tree	140284			OrderIndex	12	10
+criteria_tree	140285			OrderIndex	13	11
+criteria_tree	140286			OrderIndex	14	12
+criteria_tree	140287			OrderIndex	15	13
+criteria_tree	140289			OrderIndex	16	14
+spell_aura_options	246171	1248935	Dundun's Favor	SpellProcsPerMinuteID	105	86
+spell_aura_options	246999	1305673	Dundun's Favor	SpellProcsPerMinuteID	105	86
+spell_aura_options	247000	1305674	Dundun's Favor	SpellProcsPerMinuteID	105	86
+spell_aura_options	247001	1305675	Dundun's Favor	SpellProcsPerMinuteID	105	86
+creature_display_info	147586			TextureVariationFileDataID1	8284168	8284169
+lfg_dungeons	3245			RewardsBgTextureFileID	7864770	8280403
+lfg_dungeons	3316			OrderIndex	1	21
+lfg_dungeons	3317			OrderIndex	2	22
+lfg_dungeons	3318			OrderIndex	3	23
+lfg_dungeons	3319			OrderIndex	4	24
+spell_item_enchantment	13			EffectPointsMin1	0	1
+spell_item_enchantment	13			EffectPointsMin3	1	0
+spell_item_enchantment	13			Flags	1835008	33
+spell_item_enchantment	13			EffectScalingPoints1	0	1.0
+spell_item_enchantment	13			EffectScalingPoints2	1	0.0
+spell_item_enchantment	13			MinItemLevel	0	10
+spell_item_enchantment	13			MaxItemLevel	10	120
+spell_item_enchantment	13			TransmogUseConditionID	120	0
+spell_item_enchantment	13			ItemVisual	0	28
+spell_item_enchantment	14			EffectPointsMin1	0	2
+spell_item_enchantment	14			EffectPointsMin3	2	0
+spell_item_enchantment	14			Flags	1835008	33
+spell_item_enchantment	14			EffectScalingPoints1	0	0.3637000024318695
+spell_item_enchantment	14			EffectScalingPoints2	0.3637	0.0
+spell_item_enchantment	14			MinItemLevel	0	10
+spell_item_enchantment	14			MaxItemLevel	10	120
+spell_item_enchantment	14			TransmogUseConditionID	120	0
+spell_item_enchantment	14			ItemVisual	0	28
+spell_item_enchantment	19			EffectPointsMin1	0	1
+spell_item_enchantment	19			EffectPointsMin3	1	0
+spell_item_enchantment	19			Flags	0	33
+spell_item_enchantment	19			EffectScalingPoints1	0	0.666700005531311
+spell_item_enchantment	19			EffectScalingPoints2	0.6667	0.0
+spell_item_enchantment	19			MinItemLevel	0	10
+spell_item_enchantment	19			MaxItemLevel	10	120
+spell_item_enchantment	19			TransmogUseConditionID	120	0
+spell_item_enchantment	20			EffectPointsMin1	0	1
+spell_item_enchantment	20			EffectPointsMin3	1	0
+spell_item_enchantment	20			Flags	0	33
+spell_item_enchantment	20			EffectScalingPoints1	0	1.0
+spell_item_enchantment	20			EffectScalingPoints2	1	0.0
+spell_item_enchantment	20			MinItemLevel	0	10
+spell_item_enchantment	20			MaxItemLevel	10	120
+spell_item_enchantment	20			TransmogUseConditionID	120	0
+spell_item_enchantment	21			EffectPointsMin1	0	2
+spell_item_enchantment	21			EffectPointsMin3	2	0
+spell_item_enchantment	21			Flags	0	33
+spell_item_enchantment	21			EffectScalingPoints1	0	0.3637000024318695
+spell_item_enchantment	21			EffectScalingPoints2	0.3637	0.0
+spell_item_enchantment	21			MinItemLevel	0	10
+spell_item_enchantment	21			MaxItemLevel	10	120
+spell_item_enchantment	21			TransmogUseConditionID	120	0
+spell_item_enchantment	25			EffectPointsMin1	0	15
+spell_item_enchantment	25			EffectPointsMin3	15	0
+spell_item_enchantment	25			Flags	65536	0
+spell_item_enchantment	25			MinItemLevel	0	10
+spell_item_enchantment	25			MaxItemLevel	10	120
+spell_item_enchantment	25			TransmogUseConditionID	120	0
+spell_item_enchantment	25			ItemVisual	0	1
+spell_item_enchantment	26			EffectPointsMin1	0	10
+spell_item_enchantment	26			EffectPointsMin3	10	0
+spell_item_enchantment	26			Flags	1769472	0
+spell_item_enchantment	26			MinItemLevel	0	10
+spell_item_enchantment	26			MaxItemLevel	10	120
+spell_item_enchantment	26			TransmogUseConditionID	120	0
+spell_item_enchantment	26			ItemVisual	0	27
+spell_item_enchantment	30			EffectPointsMin1	0	1
+spell_item_enchantment	30			EffectPointsMin3	1	0
+spell_item_enchantment	30			Flags	0	32
+spell_item_enchantment	30			EffectScalingPoints1	0	0.07999999821186066
+spell_item_enchantment	30			EffectScalingPoints2	0.08	0.0
+spell_item_enchantment	30			MinItemLevel	0	10
+spell_item_enchantment	30			MaxItemLevel	10	120
+spell_item_enchantment	30			TransmogUseConditionID	120	0
+spell_item_enchantment	32			EffectPointsMin1	0	1
+spell_item_enchantment	32			EffectPointsMin3	1	0
+spell_item_enchantment	32			Flags	0	32
+spell_item_enchantment	32			EffectScalingPoints1	0	0.05999999865889549
+spell_item_enchantment	32			EffectScalingPoints2	0.06	0.0
+spell_item_enchantment	32			MinItemLevel	0	10
+spell_item_enchantment	32			MaxItemLevel	10	120
+spell_item_enchantment	32			TransmogUseConditionID	120	0
+spell_item_enchantment	33			EffectPointsMin1	0	2
+spell_item_enchantment	33			EffectPointsMin3	2	0
+spell_item_enchantment	33			Flags	0	33
+spell_item_enchantment	33			EffectScalingPoints1	0	0.10000000149011612
+spell_item_enchantment	33			EffectScalingPoints2	0.1	0.0
+spell_item_enchantment	33			MinItemLevel	0	10
+spell_item_enchantment	33			MaxItemLevel	10	120
+spell_item_enchantment	33			TransmogUseConditionID	120	0
+spell_item_enchantment	34			EffectPointsMin1	0	20
+spell_item_enchantment	34			EffectPointsMin3	20	0
+spell_item_enchantment	34			Flags	0	32
+spell_item_enchantment	34			EffectScalingPoints1	0	0.6000000238418579
+spell_item_enchantment	34			EffectScalingPoints2	0.6	0.0
+spell_item_enchantment	34			MinItemLevel	0	10
+spell_item_enchantment	34			MaxItemLevel	10	120
+spell_item_enchantment	34			TransmogUseConditionID	120	0
+spell_item_enchantment	40			EffectPointsMin1	0	1
+spell_item_enchantment	40			EffectPointsMin3	1	0
+spell_item_enchantment	40			Flags	1835008	33
+spell_item_enchantment	40			EffectScalingPoints1	0	0.6700000166893005
+spell_item_enchantment	40			EffectScalingPoints2	0.67	0.0
+spell_item_enchantment	40			MinItemLevel	0	10
+spell_item_enchantment	40			MaxItemLevel	10	120
+spell_item_enchantment	40			TransmogUseConditionID	120	0
+spell_item_enchantment	40			ItemVisual	0	28
+spell_item_enchantment	464			MinItemLevel	0	10
+spell_item_enchantment	464			MaxItemLevel	10	120
+spell_item_enchantment	464			TransmogUseConditionID	120	0
+spell_item_enchantment	483			EffectPointsMin1	0	2
+spell_item_enchantment	483			EffectPointsMin3	2	0
+spell_item_enchantment	483			Flags	0	33
+spell_item_enchantment	483			EffectScalingPoints1	0	0.3529999852180481
+spell_item_enchantment	483			EffectScalingPoints2	0.353	0.0
+spell_item_enchantment	483			MinItemLevel	0	10
+spell_item_enchantment	483			MaxItemLevel	10	120
+spell_item_enchantment	483			TransmogUseConditionID	120	0
+spell_item_enchantment	484			EffectPointsMin1	0	2
+spell_item_enchantment	484			EffectPointsMin3	2	0
+spell_item_enchantment	484			Flags	0	33
+spell_item_enchantment	484			EffectScalingPoints1	0	0.3529999852180481
+spell_item_enchantment	484			EffectScalingPoints2	0.353	0.0
+spell_item_enchantment	484			MinItemLevel	0	10
+spell_item_enchantment	484			MaxItemLevel	10	120
+spell_item_enchantment	484			TransmogUseConditionID	120	0
+spell_item_enchantment	663			EffectPointsMin1	0	2
+spell_item_enchantment	663			EffectPointsMin3	2	0
+spell_item_enchantment	663			Flags	0	33
+spell_item_enchantment	663			EffectScalingPoints1	0	0.15000000596046448
+spell_item_enchantment	663			EffectScalingPoints2	0.15	0.0
+spell_item_enchantment	663			MinItemLevel	0	10
+spell_item_enchantment	663			MaxItemLevel	10	120
+spell_item_enchantment	663			TransmogUseConditionID	120	0
+spell_item_enchantment	664			EffectPointsMin1	0	3
+spell_item_enchantment	664			EffectPointsMin3	3	0
+spell_item_enchantment	664			Flags	0	33
+spell_item_enchantment	664			EffectScalingPoints1	0	0.20000000298023224
+spell_item_enchantment	664			EffectScalingPoints2	0.2	0.0
+spell_item_enchantment	664			MinItemLevel	0	10
+spell_item_enchantment	664			MaxItemLevel	10	120
+spell_item_enchantment	664			TransmogUseConditionID	120	0
+spell_item_enchantment	1643			EffectPointsMin1	0	3
+spell_item_enchantment	1643			EffectPointsMin3	3	0
+spell_item_enchantment	1643			Flags	0	33
+spell_item_enchantment	1643			EffectScalingPoints1	0	0.3479999899864197
+spell_item_enchantment	1643			EffectScalingPoints2	0.348	0.0
+spell_item_enchantment	1643			MinItemLevel	0	10
+spell_item_enchantment	1643			MaxItemLevel	10	120
+spell_item_enchantment	1643			TransmogUseConditionID	120	0
+spell_item_enchantment	1703			EffectPointsMin1	0	3
+spell_item_enchantment	1703			EffectPointsMin3	3	0
+spell_item_enchantment	1703			Flags	0	33
+spell_item_enchantment	1703			EffectScalingPoints1	0	0.3479999899864197
+spell_item_enchantment	1703			EffectScalingPoints2	0.348	0.0
+spell_item_enchantment	1703			MinItemLevel	0	10
+spell_item_enchantment	1703			MaxItemLevel	10	120
+spell_item_enchantment	1703			TransmogUseConditionID	120	0
+spell_item_enchantment	2506			EffectPointsMin1	0	28
+spell_item_enchantment	2506			EffectPointsMin3	28	0
+spell_item_enchantment	2506			Flags	1835008	1
+spell_item_enchantment	2506			EffectScalingPoints1	0	0.9032999873161316
+spell_item_enchantment	2506			EffectScalingPoints2	0.9033	0.0
+spell_item_enchantment	2506			MinItemLevel	0	10
+spell_item_enchantment	2506			MaxItemLevel	10	120
+spell_item_enchantment	2506			TransmogUseConditionID	120	0
+spell_item_enchantment	2506			ItemVisual	0	28
+spell_item_enchantment	2523			EffectPointsMin1	0	30
+spell_item_enchantment	2523			EffectPointsMin3	30	0
+spell_item_enchantment	2523			Flags	0	33
+spell_item_enchantment	2523			EffectScalingPoints1	0	0.46000000834465027
+spell_item_enchantment	2523			EffectScalingPoints2	0.46	0.0
+spell_item_enchantment	2523			MinItemLevel	0	10
+spell_item_enchantment	2523			MaxItemLevel	10	120
+spell_item_enchantment	2523			TransmogUseConditionID	120	0
+spell_item_enchantment	2712			EffectPointsMin1	0	3
+spell_item_enchantment	2712			EffectPointsMin3	3	0
+spell_item_enchantment	2712			Flags	0	33
+spell_item_enchantment	2712			EffectScalingPoints1	0	0.24500000476837158
+spell_item_enchantment	2712			EffectScalingPoints2	0.245	0.0
+spell_item_enchantment	2712			MinItemLevel	0	10
+spell_item_enchantment	2712			MaxItemLevel	10	120
+spell_item_enchantment	2712			TransmogUseConditionID	120	0
+spell_item_enchantment	2713			EffectPointsMin1	0	4
+spell_item_enchantment	2713			EffectPointsMin2	0	12
+spell_item_enchantment	2713			EffectPointsMin3	4	0
+spell_item_enchantment	2713			Flags	0	33
+spell_item_enchantment	2713			EffectScalingPoints1	0	0.28600001335144043
+spell_item_enchantment	2713			EffectScalingPoints2	0.286	0.24500000476837158
+spell_item_enchantment	2713			EffectScalingPoints3	0.245	0.0
+spell_item_enchantment	2713			MinItemLevel	0	10
+spell_item_enchantment	2713			MaxItemLevel	10	120
+spell_item_enchantment	2713			TransmogUseConditionID	120	0
+spell_item_enchantment	2713			ItemVisual	12	0
+spell_item_enchantment	2718			MinItemLevel	0	10
+spell_item_enchantment	2718			MaxItemLevel	10	120
+spell_item_enchantment	2718			TransmogUseConditionID	120	0
+spell_item_enchantment	2722			EffectPointsMin1	0	3
+spell_item_enchantment	2722			EffectPointsMin3	3	0
+spell_item_enchantment	2722			Flags	0	33
+spell_item_enchantment	2722			EffectScalingPoints1	0	0.30000001192092896
+spell_item_enchantment	2722			EffectScalingPoints2	0.3	0.0
+spell_item_enchantment	2722			MinItemLevel	0	10
+spell_item_enchantment	2722			MaxItemLevel	10	120
+spell_item_enchantment	2722			TransmogUseConditionID	120	0
+spell_item_enchantment	2723			EffectPointsMin1	0	4
+spell_item_enchantment	2723			EffectPointsMin3	4	0
+spell_item_enchantment	2723			Flags	0	33
+spell_item_enchantment	2723			EffectScalingPoints1	0	0.36000001430511475
+spell_item_enchantment	2723			EffectScalingPoints2	0.36	0.0
+spell_item_enchantment	2723			MinItemLevel	0	10
+spell_item_enchantment	2723			MaxItemLevel	10	120
+spell_item_enchantment	2723			TransmogUseConditionID	120	0
+spell_item_enchantment	2724			EffectPointsMin1	0	28
+spell_item_enchantment	2724			EffectPointsMin3	28	0
+spell_item_enchantment	2724			Flags	0	33
+spell_item_enchantment	2724			EffectScalingPoints1	0	0.8500000238418579
+spell_item_enchantment	2724			EffectScalingPoints2	0.85	0.0
+spell_item_enchantment	2724			MinItemLevel	0	10
+spell_item_enchantment	2724			MaxItemLevel	10	120
+spell_item_enchantment	2724			TransmogUseConditionID	120	0
+spell_item_enchantment	2791			MinItemLevel	0	10
+spell_item_enchantment	2791			MaxItemLevel	10	120
+spell_item_enchantment	2791			TransmogUseConditionID	120	0
+spell_item_enchantment	2841			EffectPointsMin1	0	10
+spell_item_enchantment	2841			EffectPointsMin3	10	0
+spell_item_enchantment	2841			Flags	0	32
+spell_item_enchantment	2841			EffectScalingPoints1	0	0.23999999463558197
+spell_item_enchantment	2841			EffectScalingPoints2	0.24	0.0
+spell_item_enchantment	2841			MinItemLevel	0	10
+spell_item_enchantment	2841			MaxItemLevel	10	44
+spell_item_enchantment	2841			TransmogUseConditionID	44	0
+spell_item_enchantment	2954			EffectPointsMin1	0	3
+spell_item_enchantment	2954			EffectPointsMin3	3	0
+spell_item_enchantment	2954			Flags	0	1
+spell_item_enchantment	2954			EffectScalingPoints1	0	0.24500000476837158
+spell_item_enchantment	2954			EffectScalingPoints2	0.245	0.0
+spell_item_enchantment	2954			MinItemLevel	0	10
+spell_item_enchantment	2954			MaxItemLevel	10	120
+spell_item_enchantment	2954			TransmogUseConditionID	120	0
+spell_item_enchantment	2955			EffectPointsMin1	0	4
+spell_item_enchantment	2955			EffectPointsMin2	0	12
+spell_item_enchantment	2955			EffectPointsMin3	4	0
+spell_item_enchantment	2955			Flags	0	33
+spell_item_enchantment	2955			EffectScalingPoints1	0	0.2856999933719635
+spell_item_enchantment	2955			EffectScalingPoints2	0.2857	0.24490000307559967
+spell_item_enchantment	2955			EffectScalingPoints3	0.2449	0.0
+spell_item_enchantment	2955			MinItemLevel	0	10
+spell_item_enchantment	2955			MaxItemLevel	10	120
+spell_item_enchantment	2955			TransmogUseConditionID	120	0
+spell_item_enchantment	2955			ItemVisual	12	0
+spell_item_enchantment	3607			EffectPointsMin1	0	40
+spell_item_enchantment	3607			EffectPointsMin3	40	0
+spell_item_enchantment	3607			Flags	0	33
+spell_item_enchantment	3607			EffectScalingPoints1	0	0.9200000166893005
+spell_item_enchantment	3607			EffectScalingPoints2	0.92	0.0
+spell_item_enchantment	3607			MinItemLevel	0	10
+spell_item_enchantment	3607			MaxItemLevel	10	120
+spell_item_enchantment	3607			TransmogUseConditionID	120	0
+spell_item_enchantment	3608			EffectPointsMin1	0	40
+spell_item_enchantment	3608			EffectPointsMin3	40	0
+spell_item_enchantment	3608			Flags	0	33
+spell_item_enchantment	3608			EffectScalingPoints1	0	0.9200000166893005
+spell_item_enchantment	3608			EffectScalingPoints2	0.92	0.0
+spell_item_enchantment	3608			MinItemLevel	0	10
+spell_item_enchantment	3608			MaxItemLevel	10	120
+spell_item_enchantment	3608			TransmogUseConditionID	120	0
+spell_item_enchantment	3843			EffectPointsMin1	0	4
+spell_item_enchantment	3843			EffectPointsMin3	4	0
+spell_item_enchantment	3843			Flags	0	33
+spell_item_enchantment	3843			EffectScalingPoints1	0	0.3499999940395355
+spell_item_enchantment	3843			EffectScalingPoints2	0.35	0.0
+spell_item_enchantment	3843			MinItemLevel	0	10
+spell_item_enchantment	3843			MaxItemLevel	10	120
+spell_item_enchantment	3843			TransmogUseConditionID	120	0
+spell_item_enchantment	4175			Flags	0	1
+spell_item_enchantment	4175			MinItemLevel	0	10
+spell_item_enchantment	4175			MaxItemLevel	10	120
+spell_item_enchantment	4175			TransmogUseConditionID	120	0
+spell_item_enchantment	4176			EffectPointsMin1	0	88
+spell_item_enchantment	4176			EffectPointsMin3	88	0
+spell_item_enchantment	4176			Flags	0	33
+spell_item_enchantment	4176			EffectScalingPoints1	0	0.8500000238418579
+spell_item_enchantment	4176			EffectScalingPoints2	0.85	0.0
+spell_item_enchantment	4176			MinItemLevel	0	10
+spell_item_enchantment	4176			MaxItemLevel	10	120
+spell_item_enchantment	4176			TransmogUseConditionID	120	0
+spell_item_enchantment	4177			EffectPointsMin1	0	88
+spell_item_enchantment	4177			EffectPointsMin3	88	0
+spell_item_enchantment	4177			Flags	0	33
+spell_item_enchantment	4177			EffectScalingPoints1	0	0.8500000238418579
+spell_item_enchantment	4177			EffectScalingPoints2	0.85	0.0
+spell_item_enchantment	4177			MinItemLevel	0	10
+spell_item_enchantment	4177			MaxItemLevel	10	120
+spell_item_enchantment	4177			TransmogUseConditionID	120	0
+spell_item_enchantment	4267			Flags	0	1
+spell_item_enchantment	4267			MinItemLevel	0	10
+spell_item_enchantment	4267			MaxItemLevel	10	120
+spell_item_enchantment	4267			TransmogUseConditionID	120	0
+scene_script	72521			Unknown915	1	3
+scene_script	72522			Unknown915	1	3
+scene_script	72523			Unknown915	1	3
+scene_script	72525			Unknown915	1	3
+scene_script	72526			Unknown915	1	3
+scene_script	72527			Unknown915	1	3
+scene_script	72528			Unknown915	1	3
+scene_script	72529			Unknown915	1	3
+scene_script	72530			Unknown915	1	3
+scene_script	72531			Unknown915	1	3
+scene_script	72532			Unknown915	1	3
+scene_script	72533			Unknown915	1	3
+scene_script	72534			Unknown915	1	3
+scene_script	72535			Unknown915	1	3
+scene_script	72536			Unknown915	1	3
+scene_script	72537			Unknown915	1	3
+scene_script	72565			Unknown915	1	3
+scene_script	72566			Unknown915	1	3
+scene_script	72567			Unknown915	1	3
+scene_script	72568			Unknown915	1	3
+scene_script	72569			Unknown915	1	3
+scene_script	72570			Unknown915	1	3
+scene_script	72571			Unknown915	1	3
+scene_script	72572			Unknown915	1	3
+scene_script	72573			Unknown915	1	3
+scene_script	72574			Unknown915	1	3
+scene_script	72575			Unknown915	1	3
+scene_script	72576			Unknown915	1	3
+scene_script	72577			Unknown915	1	3
+scene_script	72578			Unknown915	1	3
+currency_types	3356			AwardConditionID	156185	160869

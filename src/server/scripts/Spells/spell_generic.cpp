@@ -5735,6 +5735,36 @@ private:
     float _healthPct;
 };
 
+// 1296934 - Fury of the Dead
+// The raid buff's damage, healing and absorb effects take their percent from a realm world state that rises
+// weekly; the dummy effect carries the cap the spell's tooltip names ($w6).
+class spell_gen_weekly_raid_buff : public AuraScript
+{
+public:
+    spell_gen_weekly_raid_buff(int32 worldStateId, int32 capPct) : _worldStateId(worldStateId), _capPct(capPct) { }
+
+private:
+    void CalculateAmount(AuraEffect const* aurEff, SpellEffectValue& amount, bool& /*canBeRecalculated*/) const
+    {
+        if (aurEff->GetAuraType() == SPELL_AURA_DUMMY)
+        {
+            amount = _capPct;
+            return;
+        }
+
+        Unit const* owner = GetUnitOwner();
+        amount = std::clamp(WorldStateMgr::GetValue(_worldStateId, owner ? owner->GetMap() : nullptr), 0, _capPct);
+    }
+
+    void Register() override
+    {
+        DoEffectCalcAmount += AuraEffectCalcAmountFn(spell_gen_weekly_raid_buff::CalculateAmount, EFFECT_ALL, SPELL_AURA_ANY);
+    }
+
+    int32 _worldStateId;
+    int32 _capPct;
+};
+
 // 92678 - Abandon Vehicle
 class spell_gen_abandon_vehicle : public SpellScript
 {
@@ -5947,4 +5977,5 @@ void AddSC_generic_spell_scripts()
     RegisterSpellScriptWithArgs(spell_gen_no_npc_damage_below_override, "spell_gen_no_npc_damage_below_override_45", 45.0f);
     RegisterSpellScriptWithArgs(spell_gen_no_npc_damage_below_override, "spell_gen_no_npc_damage_below_override_70", 70.0f);
     RegisterSpellScript(spell_gen_abandon_vehicle);
+    RegisterSpellScriptWithArgs(spell_gen_weekly_raid_buff, "spell_gen_fury_of_the_dead", 31740, 15);
 }

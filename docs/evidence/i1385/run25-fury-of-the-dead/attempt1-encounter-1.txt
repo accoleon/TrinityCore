@@ -1,0 +1,346 @@
+encounter 1: The Coiled Altar (3429), Raid Finder, map 3004, kill, 7:08 (428.5 s), group 25, started 2026-12-09 10:56:28 PST
+
+Damage done
+player     spec                 role     ilvl  bot    amount     dps  share%  active%  cast/min  deaths  ref_dps  vs_ref  ref_share%  ref_n
+Hrwarrgh   Warrior-Fury         dps     316.3  bot  49011724  114391    10.8     96.7      62.3       0    64155    1.78         3.4     13
+Argyllgh   Shaman-Elemental     dps     315.3  bot  31814060   74253     7.0     91.6      64.0       0    97090    0.76         4.5     19
+Gregorygh  Hunter-Marksmanship  dps     317.8  bot  29441421   68715     6.5     92.1     160.8       0   128905    0.53         5.8     16
+Wgdruidgh  Druid-Balance        dps     316.1  bot  28750489   67103     6.3     94.8      65.3       0    69478    0.97         3.3     22
+Keelorgh   Mage-Frost           dps     316.7  bot  27646655   64526     6.1     99.1      50.1       0    97118    0.66         4.7     30
+Wgwarrgh   Warrior-Arms         dps     316.5  bot  27334984   63799     6.0     88.5      47.8       0   126606    0.50         5.7     29
+Benesgh    Paladin-Retribution  dps     320.1  bot  27052219   63139     5.9     86.3      96.5       0   125762    0.50         6.0     53
+Gunnargh   Paladin-Retribution  dps     320.1  bot  26416104   61654     5.8     89.1      98.4       0   125762    0.49         6.0     53
+Korbangh   Priest-Shadow        dps     313.3  bot  19824358   46269     4.4     93.1      86.3       0   101523    0.46         5.3     20
+Halseygh   Warrior-Protection   tank    316.3  bot  18075292   42187     4.0     92.9      57.8       0    59890    0.70         2.7      8
+Kevyngh    Hunter-BeastMastery  dps     317.8  bot  17440286   40705     3.8     65.2      58.4       0   111422    0.37         4.7     59
+Sarsamgh   Druid-Guardian       tank    312.6  bot  17200907   40146     3.8     98.3     113.4       0    65549    0.61         2.8     11
+Andersgh   Monk-Windwalker      dps     318.2  bot  17028741   39744     3.7     71.8      36.4       0    90047    0.44         3.8     14
+Joelgh     Warlock-Affliction   dps     316.5  bot  16103201   37584     3.5     96.2      52.7       0    86425    0.43         4.4      8
+Yvesgh     Warlock-Affliction   dps     316.5  bot  15885204   37075     3.5     97.2      52.9       0    86425    0.43         4.4      8
+Wgmagegh   Mage-Arcane          dps     316.7  bot  15720917   36692     3.5     82.8      37.5       0   125025    0.29         5.4     47
+Wghuntgh   Hunter-Survival      dps     317.3  bot  15468214   36102     3.4     85.6      63.2       0   137259    0.26         6.3     10
+Elrondgh   DemonHunter-Havoc    dps     316.5  bot  13441114   31371     3.0     97.5     132.8       0    89603    0.35         3.7     27
+Kozalgh    Evoker-Devastation   dps     317.7  bot  12996577   30334     2.9     87.8      34.2       0   166105    0.18         6.1      5
+Maddoxgh   Rogue-Outlaw         dps     311.1  bot  12651081   29527     2.8     96.4      58.5       0    78294    0.38         4.5      5
+Agdemgh    Shaman-Restoration   healer  316.7  bot   7427363   17335     1.6     84.2     127.2       0    14182    1.22         0.7     30
+Jaysongh   Monk-Mistweaver      healer  318.7  bot   3534136    8249     0.8     71.9      42.9       0    20649    0.40         1.1     12
+Fanleygh   Paladin-Holy         healer  319.7  bot   2547494    5946     0.6     95.1      63.0       0    10940    0.54         0.5     26
+Zenetgh    Evoker-Preservation  healer  316.1  bot   1798118    4197     0.4     71.7      31.6       0     4787    0.88         0.2      9
+Hrdruidgh  Druid-Restoration    healer  319.3  bot    866092    2021     0.2     89.2      97.9       0     3462    0.58         0.2     20
+
+Healing done
+player     spec                 role     ilvl     amount     hps  share%  overheal%  ref_hps  vs_ref  ref_share%  ref_ovh%  ref_n
+Fanleygh   Paladin-Holy         healer  319.7  109012498  254431    42.7       31.5   104359    2.44        14.5      46.5     26
+Jaysongh   Monk-Mistweaver      healer  318.7   46298576  108059    18.1       21.5    89063    1.21        12.8      33.2     12
+Hrdruidgh  Druid-Restoration    healer  319.3   36060269   84163    14.1       19.0    89121    0.94        12.3      38.7     21
+Agdemgh    Shaman-Restoration   healer  316.7   26251303   61270    10.3       11.2   114893    0.53        16.0      29.6     34
+Zenetgh    Evoker-Preservation  healer  316.1   19161836   44723     7.5       12.4   100315    0.45        13.9      41.2      9
+Korbangh   Priest-Shadow        dps     313.3    5487852   12808     2.2       18.3    12582    1.02         1.8      40.5     20
+Sarsamgh   Druid-Guardian       tank    312.6    4155771    9699     1.6       45.8    19654    0.49         2.7      44.3     11
+Halseygh   Warrior-Protection   tank    316.3    1728661    4035     0.7               12523    0.32         1.8      27.0      8
+Wgwarrgh   Warrior-Arms         dps     316.5    1443938    3370     0.6        7.5     8596    0.39         1.3      24.7     29
+Keelorgh   Mage-Frost           dps     316.7    1222092    2852     0.5                5877    0.49         0.9       3.9     29
+Wgdruidgh  Druid-Balance        dps     316.1    1090325    2545     0.4       15.2     1568    1.62         0.2      28.4     20
+Andersgh   Monk-Windwalker      dps     318.2     705991    1648     0.3                5971    0.28         0.8      31.8     14
+Yvesgh     Warlock-Affliction   dps     316.5     552899    1290     0.2       13.8     9377    0.14         1.3      11.8      8
+Joelgh     Warlock-Affliction   dps     316.5     490259    1144     0.2       10.2     9377    0.12         1.3      11.8      8
+Gregorygh  Hunter-Marksmanship  dps     317.8     371845     868     0.1        1.8     7219    0.12         1.1      18.3     16
+Elrondgh   DemonHunter-Havoc    dps     316.5     371303     867     0.1        8.8    10723    0.08         1.5      64.8     27
+Wghuntgh   Hunter-Survival      dps     317.3     339343     792     0.1        3.6     8207    0.10         1.2      18.1     10
+Maddoxgh   Rogue-Outlaw         dps     311.1     191145     446     0.1        0.0     4807    0.09         0.8      21.9      5
+Hrwarrgh   Warrior-Fury         dps     316.3      74595     174     0.0       40.0     7201    0.02         1.0      37.7     14
+Benesgh    Paladin-Retribution  dps     320.1      72418     169     0.0        0.4     7348    0.02         1.1      28.8     53
+Gunnargh   Paladin-Retribution  dps     320.1      67128     157     0.0       25.0     7348    0.02         1.1      28.8     53
+
+Damage taken by player
+player     role      amount  absorbed   dtps  deaths
+Halseygh   tank    15480814   2436925  36132       0
+Sarsamgh   tank    12966848    806369  30264       0
+Maddoxgh   dps     12749775    661325  29757       0
+Wgwarrgh   dps     11645634    526920  27180       0
+Joelgh     dps     10942435    710233  25539       0
+Wghuntgh   dps     10937267    830358  25527       0
+Hrwarrgh   dps     10735682    730417  25057       0
+Yvesgh     dps     10560981    550768  24649       0
+Fanleygh   healer  10267378    304834  23964       0
+Gunnargh   dps     10234348    360549  23887       0
+Elrondgh   dps     10165183    566048  23725       0
+Benesgh    dps     10077276    624229  23520       0
+Hrdruidgh  healer  10017243    530632  23380       0
+Korbangh   dps      9788054    456799  22845       0
+Kevyngh    dps      9662035    473516  22551       0
+Zenetgh    healer   9636710    807484  22492       0
+Argyllgh   dps      9632512    905178  22482       0
+Agdemgh    healer   9506754    829216  22188       0
+Wgdruidgh  dps      9484356    243839  22136       0
+Andersgh   dps      9428571   1057574  22006       0
+Kozalgh    dps      9331909    595359  21780       0
+Wgmagegh   dps      9171836    780711  21407       0
+Jaysongh   healer   9145957   1469330  21346       0
+Gregorygh  dps      9109220    476293  21261       0
+Keelorgh   dps      8683028   2281192  20266       0
+
+Damage taken by ability (top 10)
+  spell  ability                    attacker               amount  share%  absorbed   hits  max_hit  victims
+1282408  Coalesced Venom            entry 264005        118812516    45.8  10510853  21703     6349       25
+1288635  Dreadful Presence          Hex Lord Malacrass   68634953    26.5   4725518   1422    63516       25
+1287722  Spirit Erasure             Hex Lord Malacrass   29718807    11.5   1391929   1157    31047       25
+1299684  Sever                      Zul'jan              10902565     4.2    167228     37   415377        9
+      0  Melee                      Zul'jan               8290675     3.2   1458567     67   284059        2
+1282512  Fangs of the Coiled Altar  Zul'jan               6444032     2.5    462429    257    30337       25
+1299838  Venom Rupture              entry 264005          5757357     2.2    690972    245    26467       25
+1307184  Dread Bolt                 Hex Lord Malacrass    5536586     2.1    326320     94    76301       20
+      0  Melee                      entry 261218          2987343     1.2    137503    265    31348       10
+1307292  Blighted Sever             Zul'jan               1326606     0.5     64172      8   188703        8
+
+Spells (top 10 per player)
+player     kind    source        spell  name                          amount  share%  hits  crit%     avg  casts  ref_share%  ref_used%
+Agdemgh    damage  pet 2523       3606  Searing Bolt                 3270546    44.0   534    4.1    6125    575
+Agdemgh    damage               285452  Lava Burst                   2709349    36.5    29  100.0   93426
+Agdemgh    damage               188389  Flame Shock                  1073207    14.4   217   36.9    4946               10.0       96.7
+Agdemgh    damage               188196  Lightning Bolt                374261     5.0     7    0.0   53466      7        10.8       66.7
+Agdemgh    heal                   1064  Chain Heal                   7670580    29.2   233   37.8   32921     43        23.3       97.1
+Agdemgh    heal                  61295  Riptide                      7526904    28.7   731   39.8   10297     72         7.5       79.4
+Agdemgh    heal                  77472  Healing Wave                 5450984    20.8    57   26.3   95631     57
+Agdemgh    heal                  73921  Healing Rain                 4312074    16.4   516   40.3    8357     79        29.0       97.1
+Agdemgh    heal    pet 3527      52042  Healing Stream Totem          984735     3.8   132    9.8    7460
+Agdemgh    heal                 294020  Restorative Mists             306026     1.2    90   45.6    3400
+Yvesgh     damage               445474  Wither                       3666138    23.1   577   18.4    6354
+Yvesgh     damage                48181  Haunt                        2379600    15.0    24    4.2   99150     24        11.2      100.0
+Yvesgh     damage               198590  Drain Soul                   2327991    14.7   225   13.8   10347    104         0.0       25.0
+Yvesgh     damage              1259790  Unstable Affliction          2127981    13.4   140   20.7   15200     30        17.7       87.5
+Yvesgh     damage                  980  Agony                        2125965    13.4   322   25.5    6602     24        14.0      100.0
+Yvesgh     damage              1257065  Dark Harvest                 1321438     8.3    23   26.1   57454
+Yvesgh     damage              1261153  Malefic Grasp                1102125     6.9    68   10.3   16208     34         0.0       12.5
+Yvesgh     damage  pet 254505        0  Melee                         375019     2.4    54    3.7    6945
+Yvesgh     damage  pet 103673        0  Melee                         258893     1.6    37    5.4    6997
+Yvesgh     damage               453176  Shadowbolt Volley              93473     0.6    14   14.3    6677     74
+Sarsamgh   damage                77758  Thrash                       3481258    20.2   122   20.5   28535    105        29.3      100.0
+Sarsamgh   damage                33917  Mangle                       2913038    16.9   100   27.0   29130    100        10.0      100.0
+Sarsamgh   damage                    0  Melee                        2076551    12.1   208   27.9    9983
+Sarsamgh   damage               192090  Thrash                       1615268     9.4   204   27.0    7918
+Sarsamgh   damage               400254  Raze                         1539382     8.9    40   17.5   38485     38
+Sarsamgh   damage               400360  Moonless Night               1434566     8.3   138    0.0   10395    138
+Sarsamgh   damage               414613  Lunar Beam                   1309040     7.6   139   29.5    9418    121
+Sarsamgh   damage               213771  Swipe                         985486     5.7   114   28.9    8645     86
+Sarsamgh   damage              1270292  Lunar Beam                    959633     5.6   102    0.0    9408
+Sarsamgh   damage               164812  Moonfire                      864296     5.0   192   27.6    4502
+Halseygh   damage                 6572  Revenge                      7709400    42.7   190   38.4   40576    163        10.4       62.5
+Halseygh   damage                23922  Shield Slam                  2786279    15.4    57   49.1   48882     57        18.5      100.0
+Halseygh   damage               236282  Devastator                   2397714    13.3   227   35.7   10563                9.7      100.0
+Halseygh   damage               260798  Execute                      2044988    11.3    32   28.1   63906
+Halseygh   damage                    0  Melee                        1174826     6.5   227   31.7    5175
+Halseygh   damage                 6343  Thunder Clap                 1168994     6.5    34   41.2   34382     27        20.4      100.0
+Halseygh   damage               385954  Shield Charge                 774772     4.3    11   36.4   70434
+Halseygh   damage                57755  Heroic Throw                   15049     0.1     8   25.0    1881      7
+Halseygh   damage               126664  Charge                          3270     0.0     2   50.0    1635
+Halseygh   absorb               190456  Ignore Pain                  1728661   100.0   184    0.0    9395     19        49.4      100.0
+Fanleygh   damage                25912  Holy Shock                   1097540    43.1    36   44.4   30487
+Fanleygh   damage               275773  Judgment                      628616    24.7    23   21.7   27331     23        23.0       96.2
+Fanleygh   damage              1241413  Hammer of Wrath               555801    21.8     8   37.5   69475      8         4.5       53.8
+Fanleygh   damage                    0  Melee                         172980     6.8    76   31.6    2276
+Fanleygh   damage                81297  Consecration                   92557     3.6   129   28.7     717     90
+Fanleygh   heal                  85222  Light of Dawn               65645408    60.2  2771    0.0   23690     92        15.6       73.1
+Fanleygh   heal                  53652  Beacon of Light             29339438    26.9  2700    0.0   10866               15.2       96.2
+Fanleygh   heal                  25914  Holy Shock                   5610227     5.1    51   41.2  110004
+Fanleygh   heal                  19750  Flash of Light               5349902     4.9    89   28.1   60111     89         0.0       26.9
+Fanleygh   heal                 469435  Selfless Healer              1099859     1.0    88    0.0   12498
+Kevyngh    damage               217200  Barbed Shot                  5646401    32.4   316   38.9   17868     32        14.7       96.6
+Kevyngh    damage                   75  Auto Shot                    4823061    27.7   182   34.1   26500      2         8.4       71.2
+Kevyngh    damage               193455  Cobra Shot                   2357874    13.5    60   68.3   39298     60         9.7       81.4
+Kevyngh    damage  pet 42717     83381  Kill Command                 1536301     8.8    70    2.9   21947
+Kevyngh    damage  pet 42717     17253  Bite                          882143     5.1    90    2.2    9802    104
+Kevyngh    damage  pet 42717   1264355  Wild Thrash                   871966     5.0    41    2.4   21267
+Kevyngh    damage               466930  Black Arrow                   633651     3.6    17   11.8   37274     17         0.0        6.8
+Kevyngh    damage               468572  Black Arrow                   332722     1.9   126    0.0    2641     17
+Kevyngh    damage  pet 42717         0  Melee                         302603     1.7   134    5.2    2258
+Kevyngh    damage                    0  Melee                          53564     0.3    43   20.9    1246
+Jaysongh   damage               468179  Rushing Wind Kick            1914327    54.2    29   27.6   66011                0.0       16.7
+Jaysongh   damage               457917  Courage of the White Tiger   1190084    33.7    33   15.2   36063                7.0       66.7
+Jaysongh   damage               443038  Celestial Conduit             429725    12.2    10   20.0   42972
+Jaysongh   absorb              1260681  Chi Cocoon                  12841794    27.7  1562    0.0    8221
+Jaysongh   heal                 388615  Restoral                     5239242    11.3    60   10.0   87321      2
+Jaysongh   heal                 119611  Renewing Mist                4794619    10.4  1233   18.2    3889                0.0        8.3
+Jaysongh   heal                 443039  Celestial Conduit            4500754     9.7    98    0.0   45926
+Jaysongh   heal                 425804  Invigorating Mists           3806241     8.2   267   19.1   14256
+Jaysongh   heal                 124682  Enveloping Mist              2963562     6.4   425   21.4    6973     50         0.0       16.7
+Jaysongh   heal                 191894  Gust of Mists                2835021     6.1   179   16.8   15838                9.6       83.3
+Hrwarrgh   damage               335098  Crushing Blow               10115186    20.6    92   57.6  109948
+Hrwarrgh   damage                96103  Raging Blow                  8839753    18.0   122   38.5   72457
+Hrwarrgh   damage               335100  Crushing Blow                4697948     9.6    90   56.7   52199
+Hrwarrgh   damage                85384  Raging Blow                  4221078     8.6   121   38.0   34885
+Hrwarrgh   damage                    0  Melee                        4169074     8.5   566   32.0    7366
+Hrwarrgh   damage              1299944  Rampaging Ruin               3084951     6.3   168   36.9   18363
+Hrwarrgh   damage               280849  Execute                      1776739     3.6    37   37.8   48020
+Hrwarrgh   damage                23881  Bloodthirst                  1771645     3.6    25   48.0   70866     19         0.0       23.1
+Hrwarrgh   damage               201363  Rampage                      1469063     3.0    91   37.4   16144
+Hrwarrgh   damage               201364  Rampage                      1244177     2.5    91   36.3   13672
+Hrdruidgh  damage               164812  Moonfire                      866092   100.0   187   18.2    4632
+Hrdruidgh  heal                  48438  Wild Growth                 12774895    35.4  1750   21.0    7300     31        15.1       85.7
+Hrdruidgh  heal                    774  Rejuvenation                11484131    31.8  1107   20.3   10374    168        21.4      100.0
+Hrdruidgh  heal                  81269  Efflorescence                2980232     8.3   630   22.5    4731    210         7.0       57.1
+Hrdruidgh  heal                  33763  Lifebloom                    2971608     8.2   537   20.5    5534     28         0.0       14.3
+Hrdruidgh  heal                   8936  Regrowth                     2484126     6.9   225   52.4   11041     27         7.7       52.4
+Hrdruidgh  heal                 157982  Tranquility                  1447216     4.0    31   16.1   46684                7.1       61.9
+Hrdruidgh  heal                  18562  Swiftmend                    1255029     3.5    22   13.6   57047     22         0.0       19.0
+Hrdruidgh  heal                 474683  Aessina's Renewal             576008     1.6    14    0.0   41143
+Hrdruidgh  heal                 155777  Rejuvenation (Germination)     87024     0.2    13   15.4    6694
+Zenetgh    damage               356995  Disintegrate                  883194    49.1    28   25.0   31543      7        10.0       66.7
+Zenetgh    damage               361500  Living Flame                  870909    48.4    11   45.5   79174
+Zenetgh    damage                    0  Melee                          32712     1.8    36   11.1     909
+Zenetgh    damage               362969  Azure Strike                   11303     0.6     1    0.0   11303      1         0.0       11.1
+Zenetgh    heal                 355941  Dream Breath                14635143    76.4  1989    0.0    7358
+Zenetgh    heal                 361195  Verdant Embrace              1652712     8.6    18    0.0   91817                0.0       22.2
+Zenetgh    heal                 361509  Living Flame                  729346     3.8     6   33.3  121558
+Zenetgh    heal                 364343  Echo                          662151     3.5    69    0.0    9596     69
+Zenetgh    heal                 376788  Dream Breath                  512297     2.7    74   32.4    6923
+Zenetgh    heal                1256581  Merithra's Blessing           415975     2.2    45    0.0    9244      9         7.9       55.6
+Kozalgh    damage               356995  Disintegrate                 7374001    56.7   288   34.0   25604     60        44.5      100.0
+Kozalgh    damage               361500  Living Flame                 2933164    22.6   112   40.2   26189
+Kozalgh    damage               434481  Bombardments                 1234008     9.5    54   24.1   22852                7.4       80.0
+Kozalgh    damage               359077  Eternity Surge                783802     6.0    13   15.4   60292
+Kozalgh    damage               362969  Azure Strike                  671602     5.2    21   42.9   31981     19
+Wgwarrgh   damage               260798  Execute                      8845017    32.4   126   35.7   70199
+Wgwarrgh   damage                 7384  Overpower                    4823285    17.6    91   31.9   53003     83         0.0       41.4
+Wgwarrgh   damage              1269383  Heroic Strike                4578074    16.7    47   19.1   97406     45         0.0       24.1
+Wgwarrgh   damage                    0  Melee                        3536877    12.9   166   29.5   21306
+Wgwarrgh   damage                12294  Mortal Strike                2194182     8.0    40   35.0   54855     39        17.9      100.0
+Wgwarrgh   damage               262115  Deep Wounds                  1870738     6.8   319   26.6    5864                0.0       10.3
+Wgwarrgh   damage                50622  Bladestorm                   1084889     4.0    38   26.3   28550
+Wgwarrgh   damage               167105  Colossus Smash                400101     1.5    18   33.3   22228     16
+Wgwarrgh   damage                57755  Heroic Throw                    1821     0.0     1    0.0    1821      1
+Wgwarrgh   heal                 383104  Fueled by Violence           1273910    88.2   248    0.0    5137               47.5       96.6
+Wghuntgh   damage               186270  Raptor Strike                3931229    25.4   128   35.9   30713    128        20.1      100.0
+Wghuntgh   damage  pet 42722    259277  Kill Command                 3380563    21.9    98    7.1   34496
+Wghuntgh   damage                    0  Melee                        2714561    17.5   147   27.9   18466
+Wghuntgh   damage              1261215  Boomstick                    1691917    10.9    38   39.5   44524                0.0       40.0
+Wghuntgh   damage               265157  Wildfire Bomb                1237644     8.0    34   38.2   36401
+Wghuntgh   damage               269747  Wildfire Bomb                 855137     5.5   195   40.5    4385
+Wghuntgh   damage              1266081  Moonlight Chakram             630895     4.1    35   42.9   18026
+Wghuntgh   damage  pet 42722     17253  Bite                          595842     3.9    99    5.1    6019    105
+Wghuntgh   damage  pet 42722         0  Melee                         430426     2.8   155    9.0    2777
+Wghuntgh   heal                 109304  Exhilaration                  251367    74.1     1    0.0  251367      1
+Wgdruidgh  damage               194153  Starfire                    12250133    42.6   238   30.3   51471    196        14.2       59.1
+Wgdruidgh  damage                78674  Starsurge                    7899521    27.5    93   19.4   84941     93        27.1       95.5
+Wgdruidgh  damage               164812  Moonfire                     3660633    12.7   382   24.6    9583
+Wgdruidgh  damage               164815  Sunfire                      2898795    10.1   438   21.9    6618                7.5       54.5
+Wgdruidgh  damage               202497  Shooting Stars               1307251     4.5   104   23.1   12570    105         8.4       77.3
+Wgdruidgh  damage               394047  Goldrinn's Fang               719928     2.5    30   30.0   23998
+Wgdruidgh  damage                    0  Melee                          14228     0.0     9   33.3    1581
+Wgdruidgh  heal                 474683  Aessina's Renewal            1090325   100.0    14    0.0   77880                0.0       20.0
+Wgmagegh   damage                30451  Arcane Blast                 6232631    39.6   129   19.4   48315    129         7.7       63.8
+Wgmagegh   damage                44425  Arcane Barrage               2744230    17.5    78   17.9   35182     67        21.1      100.0
+Wgmagegh   damage                 7268  Arcane Missiles              2050304    13.0   140   20.7   14645               33.4      100.0
+Wgmagegh   damage              1295924  Prismatic Bolt               1398552     8.9     6   33.3  233092      6        15.4      100.0
+Wgmagegh   damage              1295939  Prismatic Bolt               1273960     8.1     9   33.3  141551
+Wgmagegh   damage               153640  Arcane Orb                   1101727     7.0    54   20.4   20402
+Wgmagegh   damage               210833  Touch of the Magi             630513     4.0     8    0.0   78814                6.4       63.8
+Wgmagegh   damage               365350  Arcane Surge                  149583     1.0     5   20.0   29917      5
+Wgmagegh   damage               449569  Meteorite                     139037     0.9    22   27.3    6320                5.7       61.7
+Wgmagegh   damage                    0  Melee                            380     0.0     4   25.0      95
+Andersgh   damage               117418  Fists of Fury                4287737    25.2   107   42.1   40072
+Andersgh   damage               185099  Rising Sun Kick              3790274    22.3    54   57.4   70190
+Andersgh   damage               100780  Tiger Palm                   3281856    19.3   109   34.9   30109    110         0.0       21.4
+Andersgh   damage                    0  Melee                        3107909    18.3   362   52.2    8585
+Andersgh   damage               100784  Blackout Kick                1797235    10.6    74   33.8   24287     74         8.3       64.3
+Andersgh   damage               228649  Blackout Kick                 649483     3.8   108   32.4    6014
+Andersgh   damage               113656  Fists of Fury                 114247     0.7    22   40.9    5193     22        17.5       92.9
+Andersgh   absorb               414143  Yu'lon's Grace                705991   100.0   144    0.0    4903               26.9      100.0
+Argyllgh   damage               285452  Lava Burst                  12232342    38.4   253   99.6   48349
+Argyllgh   damage               117014  Elemental Blast             10401950    32.7    56   41.1  185749     59        17.9       89.5
+Argyllgh   damage               285466  Lava Burst Overload          2162772     6.8   136  100.0   15903
+Argyllgh   damage               188389  Flame Shock                  2138882     6.7   311   45.3    6877                0.0       42.1
+Argyllgh   damage               120588  Elemental Blast Overload     1809920     5.7    30   40.0   60331
+Argyllgh   damage                77478  Earthquake                   1445057     4.5   190    0.0    7606
+Argyllgh   damage               188196  Lightning Bolt                642446     2.0    17   35.3   37791     17        17.4      100.0
+Argyllgh   damage               170379  Earthen Rage                  636726     2.0   176   39.8    3618
+Argyllgh   damage               188443  Chain Lightning               159499     0.5     6   83.3   26583      3
+Argyllgh   damage                45284  Lightning Bolt Overload       149736     0.5    10   80.0   14974
+Joelgh     damage               445474  Wither                       3802015    23.6   578   22.7    6578
+Joelgh     damage                48181  Haunt                        2469849    15.3    24    8.3  102910     24        11.2      100.0
+Joelgh     damage              1259790  Unstable Affliction          2343010    14.5   149   24.8   15725     32        17.7       87.5
+Joelgh     damage               198590  Drain Soul                   2297931    14.3   226   19.9   10168    102         0.0       25.0
+Joelgh     damage                  980  Agony                        2186238    13.6   322   24.2    6790     25        14.0      100.0
+Joelgh     damage              1261153  Malefic Grasp                1160905     7.2    65   21.5   17860     32         0.0       12.5
+Joelgh     damage              1257065  Dark Harvest                 1028506     6.4    24   16.7   42854
+Joelgh     damage  pet 254505        0  Melee                         403980     2.5    52   13.5    7769
+Joelgh     damage  pet 103673        0  Melee                         234744     1.5    35    5.7    6707
+Joelgh     damage  pet 417           0  Melee                          85793     0.5   106    5.7     809
+Gunnargh   damage               383328  Final Verdict                8406609    31.8   158   36.1   53206    158        17.6      100.0
+Gunnargh   damage               408385  Crusading Strikes            5430600    20.6   300   39.7   18102                9.0       83.0
+Gunnargh   damage                24275  Hammer of Wrath              2690740    10.2    42   61.9   64065     35         0.0        3.8
+Gunnargh   damage               427453  Hammer of Light              2174951     8.2    14   42.9  155354     14         0.0       37.7
+Gunnargh   damage               184575  Blade of Justice             1940187     7.3    73   45.2   26578     74        14.4       98.1
+Gunnargh   damage               383346  Expurgation                  1849406     7.0   213   32.9    8683     89
+Gunnargh   damage                20271  Judgment                     1777598     6.7    46   34.8   38643     39         0.0        1.9
+Gunnargh   damage              1260251  Execution Sentence            426330     1.6     9   33.3   47370
+Gunnargh   damage               255937  Wake of Ashes                 382614     1.4    14   21.4   27330     15
+Gunnargh   damage               405350  Wake of Ashes                 281654     1.1    13   38.5   21666
+Korbangh   damage               335467  Shadow Word: Madness         4820176    24.3   269   21.2   17919     71        16.2       95.0
+Korbangh   damage                 8092  Mind Blast                   3786283    19.1    36   97.2  105175     36        14.5       95.0
+Korbangh   damage                32379  Shadow Word: Death           3386802    17.1    14   35.7  241914     13
+Korbangh   damage                15407  Mind Flay                    2832154    14.3   164   27.4   17269     52         0.0       25.0
+Korbangh   damage                  589  Shadow Word: Pain            1343737     6.8   278   21.6    4834     24         0.0        5.0
+Korbangh   damage              1231479  Shadeburst                    852480     4.3   125   23.2    6820                0.0       15.0
+Korbangh   damage                34914  Vampiric Touch                706368     3.6   163   18.4    4334     18         0.0       10.0
+Korbangh   damage               413231  Shadowy Apparition            635834     3.2   103   23.3    6173
+Korbangh   damage               447448  Entropic Rift                 508399     2.6   123   19.5    4133    123
+Korbangh   damage               263165  Void Torrent                  502196     2.5    32   15.6   15694     13         0.0       40.0
+Elrondgh   damage                    0  Melee                        2563731    19.1   312   31.4    8217
+Elrondgh   damage               210155  Death Sweep                  1539609    11.5    45   37.8   34214
+Elrondgh   damage               227518  Annihilation                 1401990    10.4    73   37.0   19205
+Elrondgh   damage               198030  Eye Beam                     1297992     9.7   242   28.9    5364    231
+Elrondgh   damage               370966  The Hunt                     1168117     8.7     7   71.4  166874
+Elrondgh   damage               201428  Annihilation                 1004920     7.5    73   30.1   13766
+Elrondgh   damage               210153  Death Sweep                   833513     6.2   135   37.0    6174
+Elrondgh   damage               162243  Demon's Bite                  831555     6.2   130   26.9    6397    130
+Elrondgh   damage               370969  The Hunt                      626934     4.7    24   33.3   26122
+Elrondgh   damage               213243  Felblade                      440754     3.3    40   30.0   11019
+Keelorgh   damage              1246949  Shatter                     20974635    75.9  1644   33.5   12758               26.3      100.0
+Keelorgh   damage               228598  Ice Lance                    6019954    21.8   349   25.5   17249
+Keelorgh   damage               205021  Ray of Frost                  652066     2.4     8   25.0   81508      1        11.7       83.3
+Keelorgh   absorb                11426  Ice Barrier                  1222092   100.0   137    0.0    8920      4        91.4       89.7
+Maddoxgh   damage                86392  Main Gauche                  6275856    49.6   411   35.8   15270               14.7       80.0
+Maddoxgh   damage                    0  Melee                        3398790    26.9   458   35.6    7421
+Maddoxgh   damage               193315  Sinister Strike              2452612    19.4   328   32.3    7477    329         0.0       20.0
+Maddoxgh   damage                 2098  Dispatch                      208285     1.6    55   23.6    3787     55        12.7      100.0
+Maddoxgh   damage                 8680  Wound Poison                  207399     1.6   403   34.5     515
+Maddoxgh   damage               315341  Between the Eyes              108139     0.9    11   36.4    9831     11        11.4       80.0
+Maddoxgh   heal                   6262  Healthstone                   191145   100.0     1    0.0  191145      1
+Benesgh    damage               383328  Final Verdict                8483818    31.4   149   51.0   56938    150        17.6      100.0
+Benesgh    damage               408385  Crusading Strikes            5454649    20.2   301   40.2   18122                9.0       83.0
+Benesgh    damage                24275  Hammer of Wrath              2635906     9.7    44   63.6   59907     34         0.0        3.8
+Benesgh    damage               427453  Hammer of Light              2067735     7.6    14   35.7  147695     14         0.0       37.7
+Benesgh    damage                20271  Judgment                     1959260     7.2    51   29.4   38417     43         0.0        1.9
+Benesgh    damage               383346  Expurgation                  1933608     7.1   218   38.1    8870     84
+Benesgh    damage               184575  Blade of Justice             1779328     6.6    71   38.0   25061     71        14.4       98.1
+Benesgh    damage              1260251  Execution Sentence            426330     1.6     9   33.3   47370
+Benesgh    damage               255937  Wake of Ashes                 421418     1.6    13   46.2   32417     14
+Benesgh    damage                53385  Divine Storm                  411047     1.5     9   88.9   45672                0.0       22.6
+Gregorygh  damage               185358  Arcane Shot                  5952802    20.2   141   36.9   42218    141         0.0       43.8
+Gregorygh  damage                   75  Auto Shot                    5773099    19.6   179   63.1   32252      2         0.0       37.5
+Gregorygh  damage                19434  Aimed Shot                   4700143    16.0    50   36.0   94003     50        20.1       93.8
+Gregorygh  damage               257045  Rapid Fire                   3425879    11.6   200   43.5   17129    200        13.4      100.0
+Gregorygh  damage               212431  Explosive Shot               2838268     9.6    69   40.6   41134     14        11.7       87.5
+Gregorygh  damage                56641  Steady Shot                  2636741     9.0    63   42.9   41853     63         0.0        6.2
+Gregorygh  damage               269576  Master Marksman              1571301     5.3   126    0.0   12471    228         2.4       50.0
+Gregorygh  damage               466930  Black Arrow                  1416701     4.8    17   88.2   83335     17         0.0       18.8
+Gregorygh  damage               468572  Black Arrow                   651294     2.2   118    0.0    5519     17
+Gregorygh  damage  pet 42717     17253  Bite                          213120     0.7    84    4.8    2537     95
+
+Deaths
+no rows
+
+Targets
+ entry  name                max_health  health_lost  damage_all  damage_players  players%  all/lost  killed
+257911  Zul'jan              132120536    132115618   344829658       324755161      94.2       2.6       1
+259854  Hex Lord Malacrass   109720784    109720784   196509899       129795280      66.1       1.8       1
+260474  Axegrinder              185262       185262      185262          185262     100.0       1.0       1
+260474  Axegrinder              185262       185262      185262          185262     100.0       1.0       1
+260474  Axegrinder              185262       185262      185262          185262     100.0       1.0       1
+260474  Axegrinder              185262       185262      185262          185262     100.0       1.0       1
+260474  Axegrinder              185262       185262      185262          185262     100.0       1.0       1
+
+check: health lost over the targets 242762712, damage_all 542265867, damage_players 455476751; player damage rows (amount only, absorbs and overkill excluded) 455476751
+reference: Warcraft Logs encounter 3429 difficulty 1, 30 kill fights; 2 live queries, 91 cached; 1.0 points
+(times PST (America/Los_Angeles; --utc for UTC); the rows: tools/telemetry/telemetry i1385ah encounter 1 --json)
