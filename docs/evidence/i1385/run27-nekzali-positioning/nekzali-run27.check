@@ -1,0 +1,16 @@
+# Nek'zali the Soulcoiler (DungeonEncounter 3470) run 27 positioning, run with: observe i1385ak check --since-boot <this file>
+# The boss's tank holds the stand; the melee stand round her outside the Soulcoil Well; the ranged and healers take the arc.
+log Bots.log "encounter.stand .*kind=tank" >= 1
+log Bots.log "encounter.stand .*kind=melee" >= 1
+log Bots.log "encounter.stand .*kind=ranged" >= 1
+log Bots.log "encounter.stand .*kind=healer" >= 1
+# Essence Rend bearers take the Latent Cultist 30 yd or more from the well.
+log Bots.log "what=carried .*spell_id=1287434" >= 1
+log Bots.log "what=carried_end .*spell_id=1287434" >= 1
+# Possession Barrage: its target walks out of the raid.
+log Bots.log "walk_out .*result=spot" >= 1
+log Bots.log "walk_out_landed" >= 1
+# The tank swap at 6 Hollowing Strikes.
+log Bots.log "tank_swap .*result=taunted" >= 1
+# Kills.
+log "encounter [0-9]+ 'Nek'zali the Soulcoiler' \(DungeonEncounter 3470\).* closed kill" >= 2
