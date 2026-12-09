@@ -4354,6 +4354,12 @@ bool BotQuestMgr::UseItemAtSpellTargetCreature(Player* bot, State& state, uint32
 
     ResetItemUseApproach(state);        // in reach: a later walk to it starts a new watch
     uint32 const now = getMSTime();
+    // The item's spell is on its recovery: hold beside the target until it is ready.
+    if (!bot->GetSpellHistory()->IsReady(spellInfo, item->GetEntry()))
+    {
+        RefreshStepBudget(state, now);
+        return true;
+    }
     if (state.LastItemUseMs && getMSTimeDiff(state.LastItemUseMs, now) < 1500)
         return true;
     state.LastItemUseMs = now;
