@@ -34,6 +34,8 @@ namespace
     constexpr uint32 MAX_LOGINS_PER_TICK = 2;
     /// A line that holds the world update this long is logged with its time.
     constexpr uint32 SLOW_LINE_MS = 50;
+    /// How long a talent wait gives a state a spec change may still settle before it fails the line.
+    constexpr uint32 TALENT_SETTLE_MS = 5000;
 
     uint32 _tickLogins = 0;
     uint32 _tickLines = 0;
@@ -497,6 +499,20 @@ bool BotStageMgr::RunLane(Lane& lane, uint32 nowMs)
             }
             if (!lane.WaitSinceMs)
                 lane.WaitSinceMs = nowMs;
+            // A state the talent pass never applies the loadout in fails the line now rather than at the timeout; one a
+            // spec change may still settle gets a few seconds.
+            bool transient = false;
+            if (std::string const blocker = bot ? sBotTalentMgr->OverrideBlocker(bot, action.Talents, transient) : std::string();
+                !blocker.empty() && (!transient || getMSTimeDiff(lane.WaitSinceMs, nowMs) >= TALENT_SETTLE_MS))
+            {
+                lane.Talenting = false;
+                lane.WaitSinceMs = 0;
+                lane.WaitingOn.clear();
+                Report(action, Result::Fail, getMSTimeDiff(lane.ReachedMs, nowMs), Trinity::StringFormat("the loadout cannot be applied: {}", blocker));
+                lane.ReachedMs = 0;
+                ++lane.Next;
+                continue;
+            }
             lane.WaitingOn = Trinity::StringFormat("the talent loadout ({}/{} ranks)", have, want);
             if (getMSTimeDiff(lane.WaitSinceMs, nowMs) < _waitTimeoutMs)
                 return false;

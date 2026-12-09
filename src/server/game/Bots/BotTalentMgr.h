@@ -74,6 +74,10 @@ public:
     /// level's currencies and the tree's gates allow: `have` and `want` are its ranks held and named, `leftNodes`
     /// the nodes of any rank the pass could not buy.
     bool IsOverrideApplied(Player const* bot, std::string const& text, uint32& have, uint32& want, std::string* leftNodes = nullptr) const;
+    /// Why `UpdateBot` can never apply the export override `text` to the bot as it is now (empty when nothing stands in
+    /// its way): the bot's spec is not the string's, or its active talent config is a player's own build. `transient` is
+    /// set for a state a spec change may still settle (the active config is another spec's).
+    std::string OverrideBlocker(Player const* bot, std::string const& text, bool& transient) const;
 
 private:
     struct Step
