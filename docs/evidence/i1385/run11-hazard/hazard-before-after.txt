@@ -1,0 +1,25 @@
+# Creature-aura hazard episodes (Combat.avoid.hazard what=ground, spell_id 0, trigger_spell_id 0, reach_entry 0) per pull
+## before: run 10 (slice i1385h, bots-events.sqlite md5 cd8409e0cd6d220dfc1e109dcc0a9b26)
+$ sqlite3 run10/bots-events.sqlite "select n.id, n.name, json_extract(payload,'$.source'), json_extract(payload,'$.radius'), count(*) ... group by n.id, source"
+4|The Coiled Altar|Zul'jan|2|121
+4|The Coiled Altar|Hex Lord Malacrass|2|18
+5|Ula'tek|Ula'tek|2|356
+6|The Coiled Altar|Zul'jan|2|76
+7|The Coiled Altar|Zul'jan|2|216
+7|The Coiled Altar|Hex Lord Malacrass|2|35
+8|Ula'tek|Ula'tek|2|589
+8|Ula'tek|Doomscale Warden|2|44
+8|Ula'tek|Doomscale Egg|2|11
+9|The Coiled Altar|Zul'jan|2|94
+9|The Coiled Altar|Hex Lord Malacrass|2|33
+10|Ula'tek|Ula'tek|2|305
+
+## after: run 11 (slice i1385n, both attempts)
+1|The Coiled Altar|0
+2|Ula'tek|0
+3|The Coiled Altar|0
+4|Ula'tek|0
+
+## Ula'tek hazard open share median (observables.py)
+run 10 pulls 2/5/8/10: 1.3% / 8.3% / 8.0% / 6.0% (observables.attempt*.out of run10)
+run 11 pulls 2/4: median 1.2% / median 1.5%
