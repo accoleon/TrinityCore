@@ -1,0 +1,9 @@
+INFO BotEncounterReport: encounter 2 'Ula'tek' (DungeonEncounter 3492) map 3004 instance 1 difficulty 17 opened: 25 players, lfg dungeon 3319
+INFO The Venomous Abyss: [3492 t=0.0s] Gore Rattle (259555) stage pull -> Stage One
+INFO The Venomous Abyss: [3492 t=0.0s] Ula'tek (268956) stage pull -> Stage One
+INFO The Venomous Abyss: [3492 t=136.5s] Ula'tek (268956) stage Stage One -> Stage Two
+INFO The Venomous Abyss: [3492 t=136.5s] Ula'tek dives, dormant: Ula'tek 73.4% health, Gore Rattle 73.4% health
+INFO The Venomous Abyss: [3492 t=136.6s] shared health: Ula'tek (268956) takes no damage, Ula'tek is dormant (15778 dropped, 73.4% health)
+INFO The Venomous Abyss: [3492 t=170.0s] Ula'tek (268956) stage Stage Two -> Stage Three
+INFO The Venomous Abyss: [3492 t=170.0s] Ula'tek surfaces, no longer dormant: Ula'tek 73.4% health, Gore Rattle 73.4% health
+INFO BotEncounterReport: encounter 2 'Ula'tek' (DungeonEncounter 3492) map 3004 instance 1 difficulty 17 closed kill after 511.7 s: 25 players, 697 spell rows, 14 targets, 0 deaths; hooks 105684 calls, mean 710 ns

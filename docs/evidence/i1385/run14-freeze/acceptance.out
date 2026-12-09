@@ -1,0 +1,4 @@
+FAIL  1  log  1 >= 2  \[3492 t=0\.0s\] Ula'tek \(268956\) stage pull
+FAIL  2  log  1 >= 2  encounter [0-9]+ 'Ula'tek' \(DungeonEncounter 3492\) .* clos
+PASS  3  log  13812 >= 2  \[3492 t=[0-9.]+s\] shared health: Ula'tek \(268956\) takes 
+check: 1 passed, 2 failed
