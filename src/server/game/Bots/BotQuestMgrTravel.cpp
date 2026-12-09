@@ -2673,6 +2673,7 @@ bool BotQuestMgr::WalkInFirst(Player* bot, State& state, BotGuideStep const& ste
     constexpr uint32 WALK_IN_CHECK_MS = 1000;
     constexpr uint32 WALK_IN_ROWS = 8;          // the `|walk` row is this close before the step
     constexpr float WALK_IN_KEEP_YD = 40.0f;    // a bot that passed the row stays passed this close to it
+    constexpr uint32 WALK_IN_MAX_BEGINS = 3;    // a walk-in that never holds is begun this often per step
     if (!state.Route || step.ForceWalk || !step.HasCoordinate() || step.InstanceMap || bot->GetVehicle() || bot->GetTransport()
         || !bot->IsAlive())
         return false;
@@ -2686,11 +2687,21 @@ bool BotQuestMgr::WalkInFirst(Player* bot, State& state, BotGuideStep const& ste
         state.WalkInActive = false;
         state.WalkInPassed = false;
         state.WalkInCheckMs = 0;
+        state.WalkInBegins = 0;
         for (uint32 i = state.Step; i-- > 0 && state.Step - i <= WALK_IN_ROWS;)
         {
             BotGuideStep const& row = state.Route->Steps[i];
             if (!row.ForceWalk)
+            {
+                // A row with its own point away from the step's point is another destination: the `|walk` row before
+                // it leads there, not into this step.
+                float sx, sy, sz, rx, ry, rz;
+                if (row.HasCoordinate() && row.HasMapId && step.HasMapId && row.MapId == step.MapId
+                    && sBotGuideMgr->ResolveCoordinate(bot, step, sx, sy, sz) && sBotGuideMgr->ResolveCoordinate(bot, row, rx, ry, rz)
+                    && std::hypot(rx - sx, ry - sy) > std::max(BOT_ARRIVE_RANGE, step.ArriveRadius))
+                    break;
                 continue;
+            }
             // A `|walk` row leading out of a building (WalkRowLeadsOut) is no way in: the step after it is
             // outside, its point only the door's (a `talk` row whose location the compiler inherited from the row).
             if (WalkRowLeadsOut(bot, state, i))
@@ -2735,6 +2746,9 @@ bool BotQuestMgr::WalkInFirst(Player* bot, State& state, BotGuideStep const& ste
             return false;
         if (BotSteer::IndoorsAt(bot->GetMap(), bot->GetPhaseShift(), bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ()))
             return false;
+        if (state.WalkInBegins >= WALK_IN_MAX_BEGINS)
+            return false;
+        ++state.WalkInBegins;
         state.WalkInActive = true;
         state.WalkInPassed = false;
         GuideEv("step", "walk_in", bot, state).Str("phase", "begin").UInt("row", uint32(state.WalkInRow))
