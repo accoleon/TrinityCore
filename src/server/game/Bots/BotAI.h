@@ -495,6 +495,7 @@ private:
         Unit* Target = nullptr;
         Player* Aided = nullptr;
         std::string Reason;
+        bool Spread = false;    // the encounter's spread add (`EncounterSpreadPick`)
     };
 
     /// Non-tanks join the anchor's/tank's fight. The in-instance party tank
@@ -629,6 +630,9 @@ private:
     bool UpdateEncounterIntercept();
     /// While the boss carries the encounter's shield aura, the marked priority add a tank fights instead; nullptr else.
     Unit* EncounterShieldedTankPick(uint8* iconOut);
+    /// The encounter's spread add this damage dealer takes (the dealers in guid order over the adds nearest the boss's
+    /// home first) while the boss carries no shield aura; nullptr else.
+    Unit* EncounterSpreadPick();
 
     /// Whether `target` is an enemy the assist may keep: alive, attackable for
     /// this bot, and within `Bot.Assist.Leash` of *some* member of the party on

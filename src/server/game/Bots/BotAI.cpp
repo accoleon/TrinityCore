@@ -3642,6 +3642,16 @@ BotAI::AssistPick BotAI::ResolvePartyAssistTarget(Player* anchor, Unit* current)
             pick = ResolveTankThreatPick(anchor, current);
     }
 
+    // A damage dealer takes its share of the encounter's walking adds before any mark.
+    if (!pick.Target && !sBotLfgMgr->IsPartyTank(me) && !sBotRotationMgr->IsPartyHealer(me))
+        if (Unit* const add = EncounterSpreadPick())
+        {
+            pick.Target = add;
+            pick.Aided = anchor ? anchor : me;
+            pick.Reason = "its share of the encounter's walking adds";
+            pick.Spread = true;
+        }
+
     // A non-tank takes the first marked enemy of its role's icon list before the anchor's victim.
     if (!pick.Target && !sBotLfgMgr->IsPartyTank(me))
     {
@@ -4536,8 +4546,10 @@ bool BotAI::UpdatePartyAssist(Player* anchor)
         // lowest). Equal ranks never switch. The tank's mark step is inside its threat view's order.
         bool const markBetter = !isTank && pick.Target && target && pick.Target != target
             && AssistMarkRank(pick.Target) < AssistMarkRank(target);
+        // A damage dealer's share of the encounter's walking adds replaces whatever it fights.
+        bool const spreadSwitch = !isTank && pick.Spread && target && pick.Target != target;
 
-        if (pick.Target && (!target || (isTank && pick.Target != target) || markBetter))
+        if (pick.Target && (!target || (isTank && pick.Target != target) || markBetter || spreadSwitch))
         {
             if (target)
                 StopPartyAssist(Trinity::StringFormat("it switches to '{}' (entry {})", pick.Target->GetName(),
@@ -11626,6 +11638,52 @@ Unit* BotAI::EncounterShieldedTankPick(uint8* iconOut)
         }
     }
     return nullptr;
+}
+
+Unit* BotAI::EncounterSpreadPick()
+{
+    Creature* boss = nullptr;
+    BotEncounter::Policy const* const policy = BotEncounter::ActivePolicy(me, &boss);
+    if (!policy || policy->SpreadAdds.empty() || (policy->BossShieldAura && boss->HasAura(policy->BossShieldAura)))
+        return nullptr;
+
+    Group* const group = me->GetGroup();
+    if (!group)
+        return nullptr;
+
+    Position const home = boss->GetHomePosition();
+    std::vector<std::pair<float, Creature*>> adds;
+    for (uint32 entry : policy->SpreadAdds)
+    {
+        std::list<Creature*> found;
+        me->GetCreatureListWithEntryInGrid(found, entry, EncounterSearchYards);
+        for (Creature* add : found)
+            if (add->IsAlive() && add->IsInCombat() && me->IsValidAttackTarget(add))
+                adds.emplace_back(add->GetExactDist2d(home), add);
+    }
+    if (adds.empty())
+        return nullptr;
+    std::sort(adds.begin(), adds.end(), [](std::pair<float, Creature*> const& a, std::pair<float, Creature*> const& b)
+    {
+        return a.first != b.first ? a.first < b.first : a.second->GetGUID() < b.second->GetGUID();
+    });
+
+    // Every dealer computes the same split: the dealers in guid order take the adds in turn.
+    std::vector<ObjectGuid> dealers;
+    for (GroupReference const& reference : group->GetMembers())
+    {
+        Player* const member = reference.GetSource();
+        if (member && member->IsAlive() && member->GetMap() == me->GetMap() && !sBotLfgMgr->IsPartyTank(member)
+            && !sBotRotationMgr->IsPartyHealer(member))
+            dealers.push_back(member->GetGUID());
+    }
+    std::sort(dealers.begin(), dealers.end());
+    auto const self = std::find(dealers.begin(), dealers.end(), me->GetGUID());
+    if (self == dealers.end())
+        return nullptr;
+
+    Creature* const add = adds[std::size_t(self - dealers.begin()) % adds.size()].second;
+    return IsAssistTargetInReach(add) ? add : nullptr;
 }
 
 bool BotAI::UpdateEncounterTankSwap()

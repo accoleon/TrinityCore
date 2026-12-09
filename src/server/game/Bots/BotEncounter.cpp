@@ -34,13 +34,16 @@ namespace
         {
             // Nek'zali the Soulcoiler (The Venomous Abyss): the Echoes of Jawae (Tether of Awakening shields her
             // until both die) before the Restless Amani walking to the Soulcoil Well; the Echo's Hungering Pyre is
-            // split between the players within 10 yd; Hollowing Strikes stacks on her tank.
+            // split between the players within 10 yd; Hollowing Strikes stacks on her tank. The damage dealers split over the
+            // walking Restless Amani while she is not tethered.
             {
                 3004, 3470, { 259927 },
                 { 263050, 261509 },
                 1289696,
                 { { 263050, 1289855, 10.0f, 4 } },
-                { 1284109, 3 }
+                { 1284109, 3 },
+                { },
+                { 261509 }
             },
             // The Twin Fangs (The Venomous Abyss): Vexhul and Ithraz. The three Spawn of Vexhul that Venomous Emergence
             // calls spit Corrosive Spit lines at players until they die. Ithraz's Stone Breaker slams its tank three
