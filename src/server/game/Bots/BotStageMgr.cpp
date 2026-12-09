@@ -1,8 +1,13 @@
 #include "BotStageMgr.h"
 #include "BotPoolMgr.h"
+#include "BotTalentMgr.h"
 #include "CharacterCache.h"
 #include "Chat.h"
 #include "Config.h"
+#include "DB2Stores.h"
+#include "Group.h"
+#include "Item.h"
+#include "ObjectAccessor.h"
 #include "Log.h"
 #include "ObjectMgr.h"
 #include "Player.h"
@@ -13,6 +18,7 @@
 #include "Timer.h"
 #include "Util.h"
 #include "WorldSession.h"
+#include <array>
 #include <cctype>
 #include <filesystem>
 #include <set>
@@ -206,14 +212,8 @@ BotStagePlan BotStageMgr::ParseBotsLines(std::string const& file, std::vector<st
     return plan;
 }
 
-bool BotStageMgr::Start(std::string const& file, std::string& error, std::string& started)
+bool BotStageMgr::ReadFile(std::string const& file, std::vector<std::pair<uint32, std::string>>& lines, std::string& error) const
 {
-    if (_run)
-    {
-        error = Trinity::StringFormat("Stage '{}' is running ({}/{} lines); one run at a time.", _run->Plan.File, _run->Done, _run->Total);
-        return false;
-    }
-
     if (file.empty() || file.find('/') != std::string::npos || file.find('\\') != std::string::npos || file.find("..") != std::string::npos)
     {
         error = Trinity::StringFormat("Stage file '{}' refused: a bare file name in {} (no '/', '\\' or '..').", file, _dir);
@@ -228,7 +228,6 @@ bool BotStageMgr::Start(std::string const& file, std::string& error, std::string
         return false;
     }
 
-    std::vector<std::pair<uint32, std::string>> lines;
     std::string line;
     uint32 lineNo = 0;
     while (std::getline(in, line))
@@ -239,9 +238,72 @@ bool BotStageMgr::Start(std::string const& file, std::string& error, std::string
             line.erase(0, 3);
         lines.emplace_back(lineNo, std::move(line));
     }
+    return true;
+}
+
+bool BotStageMgr::Check(std::string const& file, std::vector<std::string>& out)
+{
+    std::vector<std::pair<uint32, std::string>> lines;
+    std::string error;
+    if (!ReadFile(file, lines, error))
+    {
+        out.push_back(error);
+        return false;
+    }
+    if (!IsStructured(lines))
+    {
+        BotStagePlan plan = ParseBotsLines(file, lines);
+        size_t refused = 0;
+        for (BotStageAction const& action : plan.Actions)
+            if (action.Type == BotStageAction::Kind::Refused)
+            {
+                ++refused;
+                out.push_back(Trinity::StringFormat("L{}: refused: {} ({})", action.LineNo, action.Text, action.Reason));
+            }
+        out.push_back(Trinity::StringFormat("Stage '{}' (.bots lines): {} lines, {} refused.", file, plan.Actions.size(), refused));
+        return refused == 0;
+    }
+
+    std::vector<std::string> errors, warnings;
+    BotStagePlan plan = ParseStructured(file, lines, errors, warnings);
+    out.insert(out.end(), errors.begin(), errors.end());
+    out.insert(out.end(), warnings.begin(), warnings.end());
+    if (!errors.empty())
+    {
+        out.push_back(Trinity::StringFormat("Stage '{}' refused: {} error(s), {} warning(s).", file, errors.size(), warnings.size()));
+        return false;
+    }
+    out.push_back(Trinity::StringFormat("Stage '{}' passes: {} bots, {} actions, {} warning(s).", file, plan.Bots.size(), plan.Actions.size(), warnings.size()));
+    return true;
+}
+
+bool BotStageMgr::Start(std::string const& file, std::string& error, std::string& started)
+{
+    if (_run)
+    {
+        error = Trinity::StringFormat("Stage '{}' is running ({}/{} lines); one run at a time.", _run->Plan.File, _run->Done, _run->Total);
+        return false;
+    }
+
+    std::vector<std::pair<uint32, std::string>> lines;
+    if (!ReadFile(file, lines, error))
+        return false;
 
     std::unique_ptr<Run> run = std::make_unique<Run>();
-    run->Plan = ParseBotsLines(file, lines);
+    if (IsStructured(lines))
+    {
+        std::vector<std::string> errors, warnings;
+        run->Plan = ParseStructured(file, lines, errors, warnings);
+        if (!errors.empty())
+        {
+            error = Trinity::StringFormat("Stage '{}' refused: {} error(s)", file, errors.size());
+            for (std::string const& e : errors)
+                error += "\n" + e;
+            return false;
+        }
+    }
+    else
+        run->Plan = ParseBotsLines(file, lines);
     run->Total = run->Plan.Actions.size();
     run->StartMs = getMSTime();
 
@@ -256,6 +318,7 @@ bool BotStageMgr::Start(std::string const& file, std::string& error, std::string
         if (action.Lane.empty())
         {
             run->Segments.back().Barrier = i;
+            run->Segments.back().BarrierLane.Actions.push_back(i);
             run->Segments.emplace_back();
             continue;
         }
@@ -326,13 +389,9 @@ void BotStageMgr::Update(uint32 /*diff*/)
         if (!allDone || !TickBudgetLeft())
             return;
 
-        if (segment.Barrier)
-        {
-            BotStageAction const& barrier = _run->Plan.Actions[*segment.Barrier];
-            Lane none;
-            Execute(barrier, none);
-            ++_tickLines;
-        }
+        // The barrier: a one-line lane of its own, so it waits on its bots like any other line.
+        if (segment.Barrier && !RunLane(segment.BarrierLane, now))
+            return;
         ++_run->Segment;
     }
 
@@ -368,11 +427,46 @@ bool BotStageMgr::RunLane(Lane& lane, uint32 nowMs)
             {
                 sBotPoolMgr->RegisterBot(lane.Creation.Guid, lane.Creation.GameAccountId);
                 sBotPoolMgr->SetBotStaged(lane.Creation.Guid, true);
+                lane.Created = true;
+                _run->CreatedBots.insert(lane.Name);
                 Report(action, Result::Ok, getMSTimeDiff(lane.ReachedMs, getMSTime()),
                     Trinity::StringFormat("Created bot '{}' (guid {}) on game account {}, mode staged.", lane.Creation.Name,
                         lane.Creation.Guid.ToString(), lane.Creation.GameAccountName));
             }
             lane.Creation = BotCharacterCreation();
+            lane.ReachedMs = 0;
+            ++lane.Next;
+            continue;
+        }
+
+        if (lane.Talenting)
+        {
+            // `BotTalentMgr::UpdateBot` applies the override on the bot's own update, out of combat.
+            ObjectGuid const guid = LaneGuid(lane.Name);
+            WorldSession* session = guid.IsEmpty() ? nullptr : sBotMgr->GetBotSession(guid);
+            Player* bot = session ? session->GetPlayer() : nullptr;
+            uint32 have = 0, want = 0;
+            if (bot && sBotTalentMgr->IsOverrideApplied(bot, action.Talents, have, want))
+            {
+                lane.Talenting = false;
+                lane.WaitSinceMs = 0;
+                lane.WaitingOn.clear();
+                Report(action, Result::Ok, getMSTimeDiff(lane.ReachedMs, getMSTime()),
+                    Trinity::StringFormat("talents {}/{} applied (spec {})", have, want, action.Spec));
+                lane.ReachedMs = 0;
+                ++lane.Next;
+                continue;
+            }
+            if (!lane.WaitSinceMs)
+                lane.WaitSinceMs = nowMs;
+            lane.WaitingOn = Trinity::StringFormat("the talent loadout ({}/{} ranks)", have, want);
+            if (getMSTimeDiff(lane.WaitSinceMs, nowMs) < _waitTimeoutMs)
+                return false;
+            lane.Talenting = false;
+            Report(action, Result::Timeout, getMSTimeDiff(lane.ReachedMs, nowMs), Trinity::StringFormat("waited {} s on {}",
+                _waitTimeoutMs / IN_MILLISECONDS, lane.WaitingOn));
+            lane.WaitSinceMs = 0;
+            lane.WaitingOn.clear();
             lane.ReachedMs = 0;
             ++lane.Next;
             continue;
@@ -400,7 +494,7 @@ bool BotStageMgr::RunLane(Lane& lane, uint32 nowMs)
         lane.WaitingOn.clear();
         Execute(action, lane);
         ++_tickLines;
-        if (!lane.Creating)
+        if (!lane.Creating && !lane.Talenting)
         {
             lane.ReachedMs = 0;
             ++lane.Next;
@@ -409,65 +503,252 @@ bool BotStageMgr::RunLane(Lane& lane, uint32 nowMs)
     return true;
 }
 
+namespace
+{
+    /// Whether one bot may take an online line now; `why` names what it waits on.
+    bool IsBotReady(std::string const& name, std::string const& verb, bool equip, bool parkedOk, std::string& why)
+    {
+        ObjectGuid const guid = LaneGuid(name);
+        if (guid.IsEmpty())
+            return true;                        // the command reports the missing character
+
+        WorldSession* session = sBotMgr->GetBotSession(guid);
+        if (!session)
+        {
+            if (parkedOk)
+                return true;                    // parked: an offline verb runs, an online one reports "not online"
+            why = Trinity::StringFormat("'{}' to log in", name);
+            return false;
+        }
+
+        Player* bot = session->GetPlayer();
+        if (!bot || session->PlayerLoading())
+        {
+            why = Trinity::StringFormat("the login of '{}'", name);
+            return false;
+        }
+        if (!bot->IsInWorld())
+        {
+            why = bot->IsBeingTeleportedFar() ? "a far teleport" : "entering the world";
+            return false;
+        }
+        if (bot->IsBeingTeleported())
+        {
+            why = "a teleport";
+            return false;
+        }
+
+        // `.bots spec` and the talent pass refuse a bot in combat.
+        if ((verb == "spec" || verb == "talents") && bot->IsInCombat())
+        {
+            why = "combat";
+            return false;
+        }
+
+        // `Player::CanEquipItem`'s in-game refusals (its `not_loading` block): an equip waits them out instead of
+        // failing with the inventory result.
+        if (equip)
+        {
+            if (bot->IsCharmed())
+            {
+                why = "a charm (EQUIP_ERR_CLIENT_LOCKED_OUT)";
+                return false;
+            }
+            if (bot->HasUnitState(UNIT_STATE_STUNNED))
+            {
+                why = "a stun (EQUIP_ERR_GENERIC_STUNNED)";
+                return false;
+            }
+            if (bot->IsInCombat())
+            {
+                why = "combat (EQUIP_ERR_NOT_IN_COMBAT)";
+                return false;
+            }
+            for (CurrentSpellTypes type : { CURRENT_GENERIC_SPELL, CURRENT_CHANNELED_SPELL })
+                if (Spell* spell = bot->GetCurrentSpell(type))
+                    if (!spell->GetSpellInfo()->HasAttribute(SPELL_ATTR6_ALLOW_EQUIP_WHILE_CASTING))
+                    {
+                        why = Trinity::StringFormat("the cast of spell {} (EQUIP_ERR_CLIENT_LOCKED_OUT)", spell->GetSpellInfo()->Id);
+                        return false;
+                    }
+        }
+        return true;
+    }
+}
+
 bool BotStageMgr::IsLaneReady(Lane const& lane, BotStageAction const& action, std::string& why) const
 {
-    if (action.Type == BotStageAction::Kind::Create || action.Type == BotStageAction::Kind::Login)
-        return true;
-
-    ObjectGuid const guid = LaneGuid(lane.Name);
-    if (guid.IsEmpty())
-        return true;                        // the command reports the missing character
-
-    WorldSession* session = sBotMgr->GetBotSession(guid);
-    if (!session)
-        return true;                        // parked: an offline verb runs, an online one reports "not online"
-
-    Player* bot = session->GetPlayer();
-    if (!bot || session->PlayerLoading())
+    switch (action.Type)
     {
-        why = "the login";
-        return false;
-    }
-    if (!bot->IsInWorld())
-    {
-        why = bot->IsBeingTeleportedFar() ? "a far teleport" : "entering the world";
-        return false;
-    }
-    if (bot->IsBeingTeleported())
-    {
-        why = "a teleport";
-        return false;
-    }
-
-    // `Player::CanEquipItem`'s in-game refusals (its `not_loading` block): a `give` with an equip slot
-    // waits them out instead of failing with the inventory result.
-    if (action.Verb == "give")
-    {
-        if (bot->IsCharmed())
-        {
-            why = "a charm (EQUIP_ERR_CLIENT_LOCKED_OUT)";
-            return false;
-        }
-        if (bot->HasUnitState(UNIT_STATE_STUNNED))
-        {
-            why = "a stun (EQUIP_ERR_GENERIC_STUNNED)";
-            return false;
-        }
-        if (bot->IsInCombat())
-        {
-            why = "combat (EQUIP_ERR_NOT_IN_COMBAT)";
-            return false;
-        }
-        for (CurrentSpellTypes type : { CURRENT_GENERIC_SPELL, CURRENT_CHANNELED_SPELL })
-            if (Spell* spell = bot->GetCurrentSpell(type))
-                if (!spell->GetSpellInfo()->HasAttribute(SPELL_ATTR6_ALLOW_EQUIP_WHILE_CASTING))
-                {
-                    why = Trinity::StringFormat("the cast of spell {} (EQUIP_ERR_CLIENT_LOCKED_OUT)", spell->GetSpellInfo()->Id);
+        case BotStageAction::Kind::Create:
+        case BotStageAction::Kind::Login:
+        case BotStageAction::Kind::Refused:
+            return true;
+        case BotStageAction::Kind::Group:
+            for (std::string const& member : action.Members)
+                if (!IsBotReady(member, action.Verb, false, false, why))
                     return false;
-                }
+            return true;
+        case BotStageAction::Kind::Talents:
+        case BotStageAction::Kind::Gear:
+            return IsBotReady(lane.Name, action.Verb, action.Type == BotStageAction::Kind::Gear, false, why);
+        default:
+            if (lane.Name.empty())
+                return true;
+            return IsBotReady(lane.Name, action.Verb, action.Verb == "give", true, why);
+    }
+}
+
+std::string BotStageMgr::RunCommand(std::string const& command, bool& ok) const
+{
+    std::string reply;
+    CliHandler handler(&reply, &AppendReply);
+    handler.ParseCommands(command);
+    ok = !handler.HasSentErrorMessage();
+    return OneLine(reply);
+}
+
+bool BotStageMgr::ApplyGear(Player* bot, BotStageAction const& action, std::string& reply) const
+{
+    auto matches = [&](Item const* item, BotStageGearSlot const& want)
+    {
+        if (!item || item->GetEntry() != want.ItemId)
+            return false;
+        std::vector<int32> bonus = item->GetBonusListIDs();
+        std::ranges::sort(bonus);
+        bonus.erase(std::unique(bonus.begin(), bonus.end()), bonus.end());
+        if (bonus != want.BonusListIDs || item->GetEnchantmentId(PERM_ENCHANTMENT_SLOT) != want.Enchant)
+            return false;
+        for (uint16 i = 0; i < MAX_GEM_SOCKETS; ++i)
+        {
+            UF::SocketedGem const* gem = item->GetGem(i);
+            uint32 const have = gem ? uint32(gem->ItemID) : 0;
+            if (have != (i < want.Gems.size() ? want.Gems[i] : 0))
+                return false;
+        }
+        for (size_t i = 0; i < 2; ++i)
+            if (item->GetModifier(ItemModifier(ITEM_MODIFIER_CHANGE_MODIFIED_CRAFTING_STAT_1 + i)) != (i < want.CraftedStats.size() ? want.CraftedStats[i] : 0))
+                return false;
+        return true;
+    };
+
+    std::array<BotStageGearSlot const*, EQUIPMENT_SLOT_END> wanted = { };
+    for (BotStageGearSlot const& slot : action.Gear)
+        wanted[slot.Slot] = &slot;
+
+    // Every slot whose item is not the wanted one is emptied first, so a ring or trinket moving between the paired
+    // slots never meets its own unique-equipped copy.
+    uint32 kept = 0, removed = 0;
+    std::vector<BotStageGearSlot const*> toEquip;
+    for (uint8 slot = EQUIPMENT_SLOT_START; slot < EQUIPMENT_SLOT_END; ++slot)
+    {
+        Item* worn = bot->GetItemByPos(INVENTORY_SLOT_BAG_0, slot);
+        if (wanted[slot] && matches(worn, *wanted[slot]))
+        {
+            ++kept;
+            continue;
+        }
+        if (worn)
+        {
+            bot->DestroyItem(INVENTORY_SLOT_BAG_0, slot, true);
+            ++removed;
+        }
+        if (wanted[slot])
+            toEquip.push_back(wanted[slot]);
     }
 
-    return true;
+    std::string failures;
+    uint32 equipped = 0;
+    for (BotStageGearSlot const* want : toEquip)
+    {
+        uint16 dest = 0;
+        if (InventoryResult const result = bot->CanEquipNewItem(want->Slot, dest, want->ItemId, false); result != EQUIP_ERR_OK)
+        {
+            failures += Trinity::StringFormat(" slot {} item {}: inventory result {};", uint32(want->Slot), want->ItemId, uint32(result));
+            continue;
+        }
+        Item* item = bot->EquipNewItem(dest, want->ItemId, ItemContext(want->Context), true);
+        if (!item)
+        {
+            failures += Trinity::StringFormat(" slot {} item {}: EquipNewItem failed;", uint32(want->Slot), want->ItemId);
+            continue;
+        }
+
+        // The item's mods come off while its bonuses, gems, enchant and crafted stats are written, as the socket
+        // handler does, then go back on with them.
+        bot->_ApplyItemMods(item, want->Slot, false);
+        item->SetBonuses(want->BonusListIDs);
+        for (size_t i = 0; i < want->CraftedStats.size(); ++i)
+            item->SetModifier(ItemModifier(ITEM_MODIFIER_CHANGE_MODIFIED_CRAFTING_STAT_1 + i), want->CraftedStats[i]);
+        if (want->CraftingQuality)
+            item->SetModifier(ITEM_MODIFIER_CRAFTING_QUALITY_ID, want->CraftingQuality);
+        for (size_t i = 0; i < want->Gems.size() && i < MAX_GEM_SOCKETS; ++i)
+        {
+            ItemDynamicFieldGems gem = { };
+            gem.ItemId = want->Gems[i];
+            item->SetGem(uint16(i), &gem, bot->GetLevel());
+            if (ItemTemplate const* gemProto = sObjectMgr->GetItemTemplate(want->Gems[i]))
+                if (GemPropertiesEntry const* properties = sGemPropertiesStore.LookupEntry(gemProto->GetGemProperties()))
+                    if (properties->EnchantId)
+                        item->SetEnchantment(EnchantmentSlot(SOCK_ENCHANTMENT_SLOT + i), properties->EnchantId, 0, 0, bot->GetGUID());
+        }
+        if (want->Enchant)
+            item->SetEnchantment(PERM_ENCHANTMENT_SLOT, want->Enchant, 0, 0, bot->GetGUID());
+        bot->_ApplyItemMods(item, want->Slot, true);
+        ++equipped;
+    }
+
+    uint32 ilvlSum = 0, ilvlCount = 0;
+    for (BotStageGearSlot const& slot : action.Gear)
+        if (Item* item = bot->GetItemByPos(INVENTORY_SLOT_BAG_0, slot.Slot))
+        {
+            ilvlSum += item->GetItemLevel(bot);
+            ++ilvlCount;
+        }
+    reply = Trinity::StringFormat("gear {}/{}: {} kept, {} equipped, {} emptied, ilvl {:.1f}{}", kept + equipped, action.Gear.size(), kept, equipped,
+        removed, ilvlCount ? float(ilvlSum) / ilvlCount : 0.0f, failures.empty() ? "" : " - failed:" + failures);
+    return failures.empty();
+}
+
+void BotStageMgr::ApplyGroup(BotStageAction const& action, bool& ok, std::string& reply) const
+{
+    ok = false;
+    Player* leader = ObjectAccessor::FindConnectedPlayerByName(action.Members.front());
+    if (!leader)
+    {
+        reply = Trinity::StringFormat("leader '{}' is not online", action.Members.front());
+        return;
+    }
+
+    uint32 already = 0, invited = 0;
+    std::string failures;
+    for (size_t i = 1; i < action.Members.size(); ++i)
+    {
+        Player* member = ObjectAccessor::FindConnectedPlayerByName(action.Members[i]);
+        if (member && leader->GetGroup() && member->GetGroup() == leader->GetGroup())
+        {
+            ++already;
+            continue;
+        }
+        // A raid is converted before its sixth member (a party holds five).
+        if (action.Raid)
+            if (Group* group = leader->GetGroup(); group && !group->isRaidGroup() && group->GetMembersCount() >= MAX_GROUP_SIZE)
+                group->ConvertToRaid();
+        std::string error;
+        if (sBotMgr->InviteBotToGroup(leader, action.Members[i], error))
+            ++invited;
+        else
+            failures += " " + error;
+        if (action.Raid)
+            if (Group* group = leader->GetGroup(); group && !group->isRaidGroup())
+                group->ConvertToRaid();
+    }
+
+    Group* group = leader->GetGroup();
+    uint32 const size = group ? group->GetMembersCount() : 1;
+    ok = failures.empty() && size == action.Members.size() && (!action.Raid || (group && group->isRaidGroup()));
+    reply = Trinity::StringFormat("{} led by '{}': {} members ({} invited, {} already in it){}", group && group->isRaidGroup() ? "raid" : "party",
+        leader->GetName(), size, invited, already, failures.empty() ? "" : " - failed:" + failures);
 }
 
 void BotStageMgr::Execute(BotStageAction const& action, Lane& lane)
@@ -475,63 +756,109 @@ void BotStageMgr::Execute(BotStageAction const& action, Lane& lane)
     uint32 const begin = getMSTime();
     uint32 const reached = lane.ReachedMs ? lane.ReachedMs : begin;
 
-    if (action.Type == BotStageAction::Kind::Create)
+    switch (action.Type)
     {
-        uint8 const race = action.Race.value_or(uint8(sConfigMgr->GetIntDefault("Bot.Test.Race", RACE_HUMAN)));
-        uint8 const charClass = action.Class.value_or(uint8(sConfigMgr->GetIntDefault("Bot.Test.Class", CLASS_WARRIOR)));
-        uint8 const gender = action.Gender.value_or(uint8(sConfigMgr->GetIntDefault("Bot.Test.Gender", GENDER_MALE)));
-
-        // An existing character of that name is reused before any account is touched (`BotMgr::CreateBot`'s order).
-        if (CharacterCacheEntry const* entry = sCharacterCache->GetCharacterCacheByName(action.Lane))
+        case BotStageAction::Kind::Create:
         {
-            sBotPoolMgr->RegisterBot(entry->Guid, entry->AccountId);
-            sBotPoolMgr->SetBotStaged(entry->Guid, true);
-            Report(action, Result::Exists, getMSTimeDiff(reached, getMSTime()),
-                Trinity::StringFormat("Bot '{}' already exists (guid {}, race {}, class {}), mode staged.", entry->Name,
-                    entry->Guid.ToString(), uint32(entry->Race), uint32(entry->Class)));
-            return;
-        }
+            uint8 const race = action.Race.value_or(uint8(sConfigMgr->GetIntDefault("Bot.Test.Race", RACE_HUMAN)));
+            uint8 const charClass = action.Class.value_or(uint8(sConfigMgr->GetIntDefault("Bot.Test.Class", CLASS_WARRIOR)));
+            uint8 const gender = action.Gender.value_or(uint8(sConfigMgr->GetIntDefault("Bot.Test.Gender", GENDER_MALE)));
 
-        lane.Creation = sBotMgr->BeginBotCreation(action.Lane, race, charClass, gender,
-            sConfigMgr->GetBoolDefault("Bot.Test.UseNPE", false), "gm");
-        if (!lane.Creation.Error.empty())
-        {
-            Report(action, Result::Fail, getMSTimeDiff(reached, getMSTime()), lane.Creation.Error);
-            lane.Creation = BotCharacterCreation();
-            return;
-        }
-        if (lane.Creation.Ready)
-        {
-            sBotPoolMgr->RegisterBot(lane.Creation.Guid, lane.Creation.GameAccountId);
-            sBotPoolMgr->SetBotStaged(lane.Creation.Guid, true);
-            Report(action, Result::Exists, getMSTimeDiff(reached, getMSTime()),
-                Trinity::StringFormat("Bot '{}' already exists (guid {}), mode staged.", lane.Creation.Name, lane.Creation.Guid.ToString()));
-            lane.Creation = BotCharacterCreation();
-            return;
-        }
-        lane.Creating = true;
-        lane.WaitingOn = "the character commit";
-        return;
-    }
-
-    if (action.Type == BotStageAction::Kind::Login)
-    {
-        // The pool logs a staged bot in by itself; a login it already started is this line's login.
-        ObjectGuid const guid = LaneGuid(action.Lane);
-        if (!guid.IsEmpty())
-            if (WorldSession* session = sBotMgr->GetBotSession(guid))
+            // An existing character of that name is reused before any account is touched (`BotMgr::CreateBot`'s order).
+            if (CharacterCacheEntry const* entry = sCharacterCache->GetCharacterCacheByName(action.Lane))
             {
-                Report(action, Result::Exists, getMSTimeDiff(reached, getMSTime()),
-                    Trinity::StringFormat("Bot '{}' is {}.", action.Lane, session->GetPlayer() ? "online" : "logging in"));
+                sBotPoolMgr->RegisterBot(entry->Guid, entry->AccountId);
+                sBotPoolMgr->SetBotStaged(entry->Guid, true);
+                bool const mismatch = entry->Race != race || entry->Class != charClass;
+                Report(action, mismatch ? Result::Fail : Result::Exists, getMSTimeDiff(reached, getMSTime()),
+                    Trinity::StringFormat("Bot '{}' already exists (guid {}, race {}, class {}){}, mode staged.", entry->Name,
+                        entry->Guid.ToString(), uint32(entry->Race), uint32(entry->Class), mismatch ? " - not the race and class asked for" : ""));
                 return;
             }
+
+            lane.Creation = sBotMgr->BeginBotCreation(action.Lane, race, charClass, gender,
+                sConfigMgr->GetBoolDefault("Bot.Test.UseNPE", false), "gm");
+            if (!lane.Creation.Error.empty())
+            {
+                Report(action, Result::Fail, getMSTimeDiff(reached, getMSTime()), lane.Creation.Error);
+                lane.Creation = BotCharacterCreation();
+                return;
+            }
+            if (lane.Creation.Ready)
+            {
+                sBotPoolMgr->RegisterBot(lane.Creation.Guid, lane.Creation.GameAccountId);
+                sBotPoolMgr->SetBotStaged(lane.Creation.Guid, true);
+                Report(action, Result::Exists, getMSTimeDiff(reached, getMSTime()),
+                    Trinity::StringFormat("Bot '{}' already exists (guid {}), mode staged.", lane.Creation.Name, lane.Creation.Guid.ToString()));
+                lane.Creation = BotCharacterCreation();
+                return;
+            }
+            lane.Creating = true;
+            lane.WaitingOn = "the character commit";
+            return;
+        }
+        case BotStageAction::Kind::Login:
+        {
+            // The pool logs a staged bot in by itself; a login it already started is this line's login.
+            ObjectGuid const guid = LaneGuid(action.Lane);
+            if (!guid.IsEmpty())
+                if (WorldSession* session = sBotMgr->GetBotSession(guid))
+                {
+                    Report(action, Result::Exists, getMSTimeDiff(reached, getMSTime()),
+                        Trinity::StringFormat("Bot '{}' is {}.", action.Lane, session->GetPlayer() ? "online" : "logging in"));
+                    return;
+                }
+            break;
+        }
+        case BotStageAction::Kind::Commands:
+        {
+            std::string replies;
+            bool ok = true;
+            for (std::string const& command : action.Commands)
+            {
+                std::string const reply = RunCommand(command, ok);
+                replies += (replies.empty() ? "" : " / ") + reply;
+                if (!ok)
+                    break;
+            }
+            Report(action, ok ? Result::Ok : Result::Fail, getMSTimeDiff(reached, getMSTime()), replies);
+            return;
+        }
+        case BotStageAction::Kind::Talents:
+        {
+            ObjectGuid const guid = LaneGuid(action.Lane);
+            std::string error;
+            if (!sBotTalentMgr->SetExportOverride(guid, action.Talents, action.Spec, error))
+            {
+                Report(action, Result::Fail, getMSTimeDiff(reached, getMSTime()), "the talent string does not decode: " + error);
+                return;
+            }
+            lane.Talenting = true;
+            return;
+        }
+        case BotStageAction::Kind::Gear:
+        {
+            Player* bot = ObjectAccessor::FindConnectedPlayerByName(action.Lane);
+            std::string reply = Trinity::StringFormat("Bot '{}' is not online.", action.Lane);
+            bool const ok = bot && ApplyGear(bot, action, reply);
+            Report(action, ok ? Result::Ok : Result::Fail, getMSTimeDiff(reached, getMSTime()), reply);
+            return;
+        }
+        case BotStageAction::Kind::Group:
+        {
+            bool ok = false;
+            std::string reply;
+            ApplyGroup(action, ok, reply);
+            Report(action, ok ? Result::Ok : Result::Fail, getMSTimeDiff(reached, getMSTime()), reply);
+            return;
+        }
+        default:
+            break;
     }
 
-    std::string reply;
-    CliHandler handler(&reply, &AppendReply);
-    handler.ParseCommands(action.Command);
-    bool const ok = !handler.HasSentErrorMessage();
-    Report(action, ok ? Result::Ok : Result::Fail, getMSTimeDiff(reached, getMSTime()), OneLine(reply));
+    bool ok = false;
+    std::string const reply = RunCommand(action.Command, ok);
+    Report(action, ok ? Result::Ok : Result::Fail, getMSTimeDiff(reached, getMSTime()), reply);
 }
 
 void BotStageMgr::Report(BotStageAction const& action, Result result, uint32 ms, std::string const& reply)
@@ -555,8 +882,47 @@ void BotStageMgr::Report(BotStageAction const& action, Result result, uint32 ms,
         TC_LOG_INFO("bots", "Stage '{}' L{} {}: {} | {}", _run->Plan.File, action.LineNo, ResultName(uint8(result)), action.Text, reply);
 }
 
+std::string BotStageMgr::Summary(BotStageBot const& planned) const
+{
+    std::string const origin = _run->CreatedBots.contains(planned.Name) ? "created" : "reused";
+    Player* bot = ObjectAccessor::FindConnectedPlayerByName(planned.Name);
+    if (!bot)
+        return Trinity::StringFormat("{}: {}, offline", planned.Name, origin);
+
+    ChrSpecializationEntry const* spec = sChrSpecializationStore.LookupEntry(uint32(bot->GetPrimarySpecialization()));
+    std::string text = Trinity::StringFormat("{}: {}, level {}, {}", planned.Name, origin, uint32(bot->GetLevel()),
+        spec ? std::string(spec->Name[LOCALE_enUS]) : std::string("no spec"));
+    if (!planned.Talents.empty())
+    {
+        uint32 have = 0, want = 0;
+        sBotTalentMgr->IsOverrideApplied(bot, planned.Talents, have, want);
+        text += Trinity::StringFormat(", talents {}/{}", have, want);
+    }
+    uint32 worn = 0, ilvlSum = 0;
+    for (uint8 slot = EQUIPMENT_SLOT_START; slot < EQUIPMENT_SLOT_END; ++slot)
+        if (slot != EQUIPMENT_SLOT_BODY && slot != EQUIPMENT_SLOT_TABARD)
+            if (Item* item = bot->GetItemByPos(INVENTORY_SLOT_BAG_0, slot))
+            {
+                ++worn;
+                ilvlSum += item->GetItemLevel(bot);
+            }
+    text += Trinity::StringFormat(", gear {}/{} ilvl {:.1f}", worn, planned.GearSlots ? planned.GearSlots : worn, worn ? float(ilvlSum) / worn : 0.0f);
+    if (planned.QuestsRewarded || planned.QuestsHeld)
+        text += Trinity::StringFormat(", quests {} rewarded {} held", planned.QuestsRewarded, planned.QuestsHeld);
+    if (!planned.At.empty())
+        text += Trinity::StringFormat(", at {} (map {} {:.1f} {:.1f} {:.1f})", planned.At, bot->GetMapId(), bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ());
+    if (Group* group = bot->GetGroup())
+        text += Trinity::StringFormat(", {} of {}", group->isRaidGroup() ? "raid" : "party", group->GetMembersCount());
+    text += Trinity::StringFormat(", goal {}", GetBotGoalName(sBotMgr->GetBotGoal(bot)));
+    return text;
+}
+
 void BotStageMgr::Finish()
 {
+    if (_run->Out)
+        for (BotStageBot const& bot : _run->Plan.Bots)
+            _run->Out << Summary(bot) << '\n';
+
     std::string const done = Trinity::StringFormat("Stage '{}' done: {} lines, {} ok, {} failed, {} refused, {} timed out, {} ms",
         _run->Plan.File, _run->Total, _run->Ok, _run->Failed, _run->Refused, _run->TimedOut, getMSTimeDiff(_run->StartMs, getMSTime()));
     TC_LOG_INFO("bots", "{}", done);

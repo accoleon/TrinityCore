@@ -288,6 +288,11 @@ void BotTalentMgr::Load()
                     classTrees[charClass].insert(uint32(relation->TraitTreeID));
     }
 
+    _classTree.clear();
+    for (auto const& [charClass, trees] : classTrees)
+        if (trees.size() == 1)
+            _classTree[charClass] = *trees.begin();
+
     // Empty table is normal before the local build compiler has been run.
     auto loadSpecBuilds = [&]()
     {
@@ -403,7 +408,20 @@ void BotTalentMgr::Load()
             do
             {
                 Field* fields = overrides->Fetch();
-                _overrides[ObjectGuid::Create<HighGuid::Player>(fields[0].GetUInt64())] = fields[1].GetString();
+                std::string const value = fields[1].GetString();
+                _overrides[ObjectGuid::Create<HighGuid::Player>(fields[0].GetUInt64())] = value;
+                // An override that names no build is an export string: decoded for the spec its header names.
+                if (!FindNamed(value) && !_exports.contains(value))
+                    for (ChrSpecializationEntry const* spec : sChrSpecializationStore)
+                    {
+                        std::vector<Step> steps;
+                        std::string error;
+                        if (spec->ClassID && DecodeExport(value, spec->ID, steps, error))
+                        {
+                            _exports[value] = { spec->ID, std::move(steps) };
+                            break;
+                        }
+                    }
             } while (overrides->NextRow());
         }
     }
@@ -528,6 +546,19 @@ void BotTalentMgr::UpdateBot(Player* bot)
     if (named && named->Info.Spec != specId)
         named = nullptr;
 
+    // An override that names no build is an export string (`SetExportOverride`), applied while the spec is its own.
+    std::vector<Step> exportSteps;
+    bool exported = false;
+    if (!named && !overrideName.empty())
+    {
+        std::lock_guard<std::mutex> guard(_checkedLock);
+        if (auto itr = _exports.find(overrideName); itr != _exports.end() && itr->second.first == specId)
+        {
+            exportSteps = itr->second.second;
+            exported = true;
+        }
+    }
+
     // Without an override, the spec's default named build replaces the compiled leveling build at the
     // maximum level, and stands in for it at every level when the spec has none.
     auto const compiled = _builds.find(specId);
@@ -539,12 +570,14 @@ void BotTalentMgr::UpdateBot(Player* bot)
     std::vector<Step> const* steps = nullptr;
     if (named)
         steps = &named->Steps;
+    else if (exported)
+        steps = &exportSteps;
     else if (compiled != _builds.end())
         steps = &compiled->second;
     if (!steps)
         return;
-    std::string const buildName = named ? named->Info.Name : std::string("spec");
-    char const* const mode = named ? "named" : "spec";
+    std::string const buildName = named ? named->Info.Name : exported ? overrideName : std::string("spec");
+    char const* const mode = named ? "named" : exported ? "export" : "spec";
 
     ChrSpecializationEntry const* spec = sChrSpecializationStore.LookupEntry(specId);
     if (!spec || spec->ClassID != bot->GetClass())
@@ -592,7 +625,7 @@ void BotTalentMgr::UpdateBot(Player* bot)
     // unmarked one is an existing human-selected build, not ours to edit.
     if (existing && !IsBotOwned(*existing) && !IsUntouched(*existing))
     {
-        checked = { bot->GetLevel(), specId, configId, false, buildName };
+        checked = { bot->GetLevel(), specId, configId, false, buildName, UINT32_MAX, 0 };
         return;
     }
 
@@ -725,7 +758,7 @@ void BotTalentMgr::UpdateBot(Player* bot)
         leftNodes += Trinity::StringFormat("{}{}", leftNodes.empty() ? "" : ",", uint32(key >> 32));
     }
 
-    checked = { bot->GetLevel(), specId, configId, false, buildName };
+    checked = { bot->GetLevel(), specId, configId, false, buildName, leftRanks, uint32(steps->size()) };
     if (!applied && !replace)
         return;
 
@@ -759,4 +792,79 @@ void BotTalentMgr::UpdateBot(Player* bot)
     BotEvent("Combat", "spec", "talent").Bot(bot).UInt("spec", specId).UInt("ranks", applied).UInt("level", bot->GetLevel())
         .Str("mode", mode).Str("build", buildName).Bool("replaced", replace).UInt("left_ranks", leftRanks).Str("left_nodes", leftNodes)
         .UInt("hero_subtree", uint32(bot->m_playerData->CurrentCombatTraitConfigSubTreeID)).Emit();
+}
+
+bool BotTalentMgr::DecodeExport(std::string const& text, uint32 specId, std::vector<Step>& steps, std::string& error) const
+{
+    ChrSpecializationEntry const* spec = sChrSpecializationStore.LookupEntry(specId);
+    uint32 const* treeId = spec ? Trinity::Containers::MapGetValuePtr(_classTree, uint8(spec->ClassID)) : nullptr;
+    if (!treeId)
+    {
+        error = Trinity::StringFormat("no class talent tree for spec {}", specId);
+        return false;
+    }
+
+    DecodedExport decoded = DecodeExportString(text, specId, *treeId);
+    if (!decoded.Error.empty())
+    {
+        error = decoded.Error;
+        return false;
+    }
+    steps.clear();
+    for (auto const& [node, entry] : decoded.Ranks)
+    {
+        WorldPackets::Traits::TraitEntry candidate;
+        candidate.TraitNodeID = node;
+        candidate.TraitNodeEntryID = entry;
+        candidate.Rank = 1;
+        if (!TraitMgr::IsValidEntry(candidate))
+        {
+            error = Trinity::StringFormat("invalid_entry_{}_{}", node, entry);
+            return false;
+        }
+        steps.push_back({ node, entry });
+    }
+    return true;
+}
+
+std::string BotTalentMgr::CheckExportString(std::string const& text, uint32 specId, uint32* ranks) const
+{
+    std::vector<Step> steps;
+    std::string error;
+    if (!DecodeExport(text, specId, steps, error))
+        return error.empty() ? std::string("does not decode") : error;
+    if (ranks)
+        *ranks = uint32(steps.size());
+    return {};
+}
+
+bool BotTalentMgr::SetExportOverride(ObjectGuid guid, std::string const& text, uint32 specId, std::string& error)
+{
+    std::vector<Step> steps;
+    if (!DecodeExport(text, specId, steps, error))
+        return false;
+    {
+        std::lock_guard<std::mutex> guard(_checkedLock);
+        _exports[text] = { specId, std::move(steps) };
+    }
+    SetOverride(guid, text);
+    return true;
+}
+
+bool BotTalentMgr::IsOverrideApplied(Player const* bot, std::string const& text, uint32& have, uint32& want) const
+{
+    std::lock_guard<std::mutex> guard(_checkedLock);
+    have = 0;
+    want = 0;
+    if (auto exp = _exports.find(text); exp != _exports.end())
+        want = uint32(exp->second.second.size());
+    auto itr = _checked.find(bot->GetGUID());
+    if (itr == _checked.end())
+        return false;
+    CheckedState const& checked = itr->second;
+    if (checked.Build != text || checked.Spec != uint32(bot->GetPrimarySpecialization()) || checked.Level != bot->GetLevel()
+        || checked.Pending || checked.Left == UINT32_MAX)
+        return false;
+    have = checked.Want >= checked.Left ? checked.Want - checked.Left : 0;
+    return checked.Left == 0;
 }

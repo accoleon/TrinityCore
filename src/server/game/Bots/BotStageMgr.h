@@ -7,8 +7,22 @@
 #include "ObjectGuid.h"
 #include <fstream>
 #include <memory>
+#include <set>
 #include <string>
 #include <vector>
+
+/// One SimulationCraft slot line of a stage file's `gear` set.
+struct BotStageGearSlot
+{
+    uint8 Slot = 0;
+    uint32 ItemId = 0;
+    std::vector<int32> BonusListIDs;    // sorted, unique
+    uint32 Enchant = 0;
+    std::vector<uint32> Gems;
+    std::vector<uint32> CraftedStats;
+    uint32 CraftingQuality = 0;
+    uint8 Context = 0;
+};
 
 /// One action of a stage plan: one `.bots` command, a stage `create`, or a line the parser refused.
 /// A front end (the `.bots`-line parser below, or a structured stage-file compiler) produces these;
@@ -20,7 +34,11 @@ struct BotStageAction
         Command,    // run through a console handler (`CliHandler`)
         Create,     // the asynchronous create (`BotMgr::BeginBotCreation`), mode staged
         Login,      // `.bots login`: an already online or logging-in bot is reported `exists`
-        Refused     // not runnable; reported at start with `Reason`
+        Refused,    // not runnable; reported at start with `Reason`
+        Commands,   // several console commands in order (`Commands`), the first failure fails the action
+        Talents,    // the export-string override, then a wait until `BotTalentMgr::UpdateBot` applied it
+        Gear,       // the equipped set is exactly `Gear`; unlisted equipment slots are emptied
+        Group       // a party or raid of `Members` (the first leads), run as a barrier
     };
 
     Kind Type = Kind::Command;
@@ -39,6 +57,27 @@ struct BotStageAction
     Optional<uint8> Race;
     Optional<uint8> Class;
     Optional<uint8> Gender;
+    /// Commands: the console lines (without the leading `.`).
+    std::vector<std::string> Commands;
+    /// Talents: the export string and the spec it is decoded for.
+    std::string Talents;
+    uint32 Spec = 0;
+    /// Gear: the slots.
+    std::vector<BotStageGearSlot> Gear;
+    /// Group: a raid (else a party), leader first.
+    bool Raid = false;
+    std::vector<std::string> Members;
+};
+
+/// A bot of a structured stage file, for its end-of-run summary line.
+struct BotStageBot
+{
+    std::string Name;
+    std::string Talents;
+    uint32 GearSlots = 0;
+    uint32 QuestsRewarded = 0;
+    uint32 QuestsHeld = 0;
+    std::string At;
 };
 
 /// A parsed stage file: its actions in file order. Lanes and barriers are read off `Lane`.
@@ -46,6 +85,8 @@ struct BotStagePlan
 {
     std::string File;
     std::vector<BotStageAction> Actions;
+    /// The structured form's bots (empty for a file of `.bots` lines).
+    std::vector<BotStageBot> Bots;
 };
 
 /// The stage-file runner: a file of `.bots` command lines run asynchronously on the world update,
@@ -63,12 +104,21 @@ public:
     /// `.bots stage <file>`: parse the file and start the run. False with `error` when a run is going,
     /// the name is refused or the file cannot be read; `started` is the one-line start reply.
     bool Start(std::string const& file, std::string& error, std::string& started);
+    /// `.bots stage check <file>`: the parse and validation pass alone; `lines` is the report.
+    bool Check(std::string const& file, std::vector<std::string>& lines);
     bool IsRunning() const { return _run != nullptr; }
     /// `.bots stage status`: one line per entry.
     std::vector<std::string> Status() const;
 
     /// The `.bots`-line front end: one action per non-comment, non-blank line.
     static BotStagePlan ParseBotsLines(std::string const& file, std::vector<std::pair<uint32, std::string>> const& lines);
+    /// Whether a file is the structured form (its first block word is `defaults`, `template`, `bot`, `party`,
+    /// `raid`, or `bots <count>`).
+    static bool IsStructured(std::vector<std::pair<uint32, std::string>> const& lines);
+    /// The structured front end (BotStageFile.cpp): validation errors and warnings carry their line; the plan is
+    /// complete only without errors.
+    static BotStagePlan ParseStructured(std::string const& file, std::vector<std::pair<uint32, std::string>> const& lines,
+        std::vector<std::string>& errors, std::vector<std::string>& warnings);
 
 private:
     struct Lane
@@ -81,6 +131,8 @@ private:
         uint32 ReachedMs = 0;           // when the lane reached its current line (0 = not yet)
         uint32 WaitSinceMs = 0;         // 0 = not waiting
         std::string WaitingOn;
+        bool Talenting = false;         // a Talents action waits for `UpdateBot`
+        bool Created = false;           // the lane's create made a new character (else reused)
     };
 
     /// The lanes between two barriers, then the barrier (if any) that closes them.
@@ -88,6 +140,8 @@ private:
     {
         std::vector<Lane> Lanes;
         Optional<size_t> Barrier;
+        Lane BarrierLane;               // the barrier, run as a one-line lane once the lanes are done
+        bool BarrierQueued = false;
     };
 
     struct Run
@@ -101,6 +155,7 @@ private:
         size_t Ok = 0, Failed = 0, Refused = 0, TimedOut = 0;
         uint32 StartMs = 0;
         std::ofstream Out;
+        std::set<std::string> CreatedBots;
     };
 
     enum class Result : uint8 { Ok, Fail, Refused, Timeout, Exists };
@@ -111,6 +166,11 @@ private:
     /// Whether the bot of `lane` may run `action` now; `why` names what it waits on.
     bool IsLaneReady(Lane const& lane, BotStageAction const& action, std::string& why) const;
     void Finish();
+    bool ReadFile(std::string const& file, std::vector<std::pair<uint32, std::string>>& lines, std::string& error) const;
+    std::string RunCommand(std::string const& command, bool& ok) const;
+    bool ApplyGear(Player* bot, BotStageAction const& action, std::string& reply) const;
+    void ApplyGroup(BotStageAction const& action, bool& ok, std::string& reply) const;
+    std::string Summary(BotStageBot const& bot) const;
 
     std::string _dir = "/stage";
     std::string _startupFile;
