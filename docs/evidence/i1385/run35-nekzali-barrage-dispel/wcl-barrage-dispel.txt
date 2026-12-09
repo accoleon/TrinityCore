@@ -1,0 +1,19 @@
+Possession Barrage: 20 casts in 11 kills
+  target role: {'tank': 18, None: 2}; target held the boss at cast start: 17
+  of those, the boss on another player after the cast: 3 of 17
+  taunts by another player, s after cast start: median 3.4 [1.7, 3.0, 3.4, 4.1, 7.8]
+  first taunt per Barrage (s after start): [4.1, None, None, None, None, None, None, 7.8, None, None, 1.7, None, None, 3.0, 3.4, None, None]
+  target moved during the cast (yd): median 7.9 [0.0, 0.0, 0.0, 0.0, 0.0, 1.8, 2.0, 6.3, 7.9, 24.4, 24.9, 25.0, 27.9, 33.4, 47.3, 48.1, 50.4]
+  boss from the well 0-10 s after cast start: median 10.0 max 38.9
+  target from the boss at the first tick (+7 s): median 10.5 [5.7, 6.5, 7.5, 8.0, 8.1, 8.3, 8.4, 8.9, 12.1, 25.9, 27.0, 28.6, 35.2, 35.2, 41.1, 51.7]
+  nearest other player from the target at +1 s after the cast: median 4.8 [1.4, 1.7, 3.5, 3.5, 4.1, 4.2, 4.3, 4.4, 5.3, 7.8, 7.9, 15.8, 24.6, 28.9, 38.8, 44.8]
+Essence Rend: 67 removals: {'dispel': 41, 'expire': 21, 'removed': 5}
+  dispelled, s after application: median 5.0 [0.8, 1.2, 1.4, 1.8, 2.0, 2.1, 2.2, 2.4, 2.5, 2.8, 2.9, 2.9, 3.0, 3.4, 3.8, 4.0, 4.1, 4.1, 4.2, 4.3, 5.0, 5.0, 5.5, 5.6, 5.7, 7.1, 7.7, 9.2, 10.2, 10.9, 10.9, 11.1, 11.7, 12.3, 12.8, 13.0, 13.5, 13.9, 14.2, 14.3, 14.3]
+  dispelled by: {'Purify': 9, 'Purify Spirit': 13, "Nature's Cure": 7, 'Cleanse': 7, 'Naturalize': 1, 'Detox': 4}; self: 8
+  bearer from the well at the dispel: median 34.6 [8.4, 9.6, 9.7, 10.6, 12.6, 13.3, 16.5, 18.0, 18.7, 18.8, 22.7, 23.0, 24.9, 27.8, 28.4, 29.1, 30.1, 30.8, 31.3, 33.9, 34.6, 35.2, 35.2, 36.1, 36.7, 38.3, 40.4, 40.6, 41.2, 41.2, 42.0, 42.6, 42.8, 45.0, 46.6, 46.6, 47.5, 48.4, 48.6, 50.3, 51.8]
+  bearer from the well at application: median 23.6
+  nearest other player at the dispel: median 7.1 [0.8, 1.1, 1.3, 1.3, 1.6, 1.7, 1.8, 2.3, 2.7, 3.4, 3.5, 3.7, 3.7, 3.9, 4.0, 5.2, 5.7, 5.8, 6.5, 7.0, 7.1, 7.1, 8.1, 8.2, 9.6, 10.0, 10.9, 11.6, 12.7, 12.7, 12.9, 13.5, 13.9, 14.7, 15.3, 16.7, 17.7, 19.0, 21.9, 22.2, 23.9]
+  players within 8 yd at the dispel: {1: 5, 0: 19, 3: 4, 4: 3, 6: 2, 7: 2, 9: 1, 5: 3, 8: 1, 2: 1}
+  bearer bearing from the well against the boss bearing (deg, 0 = the boss side): [0, 1, 3, 3, 6, 7, 10, 11, 11, 13, 13, 13, 20, 24, 27, 28, 28, 29, 32, 33, 33, 39, 40, 40, 40, 43, 44, 45, 45, 46, 49, 55, 59, 61, 67, 69, 69, 75, 79, 97, 99]
+  dispeller from the bearer (yd): [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 5.8, 7.5, 9.5, 9.6, 10.8, 11.4, 12.5, 12.8, 13.5, 13.7, 13.9, 15.9, 16.5, 16.8, 18.5, 19.0, 19.2, 19.8, 21.0, 22.8, 23.0, 23.2, 24.3, 24.3, 25.5, 25.9, 27.8, 28.8, 29.2, 29.2, 32.3, 36.8, 40.7]
+  expired: bearer from the well [10.2, 11.4, 11.8, 13.1, 13.7, 17.0, 20.3, 23.0, 25.3, 25.4, 27.1, 28.4, 28.4, 31.6, 31.7, 32.7, 36.4, 37.8, 38.9, 40.5, 45.4]
