@@ -59,6 +59,12 @@ namespace
     /// enough that a scripted test sees the party fill within a few seconds.
     constexpr uint32 BOT_LFG_QUEUE_ATTEMPT_INTERVAL_MS = 5000;
 
+    /// How long a self-queue role slot stays open with no candidate whose current spec fills it before a
+    /// candidate of another spec is seated in it (and respecced by `ApplyQueuedRoleSpec`). Bots log in and
+    /// leave their runs one at a time, so a slot left open at one attempt is usually filled in spec a few
+    /// attempts later; seating the first hybrid to arrive would respec it away from its build.
+    constexpr uint32 BOT_LFG_OFF_SPEC_WAIT_MS = 60 * IN_MILLISECONDS;
+
     /// How long the human-side sweep waits between two passes. It walks every
     /// online session and (for a waiting player) the finder's lock map, so it is
     /// emphatically not a per-bot-tick job; a couple of seconds still fills a
@@ -2529,8 +2535,9 @@ void BotLfgMgr::QueuePartyFor(uint32 dungeonId, uint32 now, bool oneGroupPerAtte
     // party size and the role slots, the finder forms the groups. With
     // `oneGroupPerAttempt` (a list of dungeons) one attempt adds at most one group's
     // composition to the party; the quota is reached over several attempts.
-    // The raiding pool queues one group per wing.
-    uint32 const parties = raidPool ? 1u : uint32(std::clamp(sConfigMgr->GetIntDefault("Bot.Dungeon.PartiesPerDungeon", 1), 1, 500));
+    // The raiding pool keeps `Bot.Raid.PartiesPerWing` groups queued per wing, each of the wing's composition.
+    uint32 const parties = raidPool ? uint32(std::clamp(sConfigMgr->GetIntDefault("Bot.Raid.PartiesPerWing", 1), 1, 20))
+        : uint32(std::clamp(sConfigMgr->GetIntDefault("Bot.Dungeon.PartiesPerDungeon", 1), 1, 500));
 
     // One group's composition is the dungeon's own (1/1/3, or 2/5/18 for a raid finder wing), and
     // `Bot.Dungeon.PartySize` 0 keeps the party at that size; any other value is an override the finder
@@ -2779,6 +2786,19 @@ void BotLfgMgr::QueuePartyFor(uint32 dungeonId, uint32 now, bool oneGroupPerAtte
         attemptSize = attemptComposition.Size();
     }
 
+    // The role a candidate's own spec fills: its current spec, or the spec a pending restore puts back
+    // (a bot respecced for its last run that left it in combat still holds the run's spec).
+    auto specRoleOf = [this](Player const* bot) -> uint8
+    {
+        if (uint32 const pending = GetPendingRestoreSpec(bot->GetGUID()))
+            return SpecLfgRole(bot->GetClass(), bot->GetLevel(), pending);
+        return SpecLfgRole(bot);
+    };
+
+    // The new seats. First pass: each candidate takes a slot of the role its spec fills, in candidate
+    // (guid) order; a candidate with no spec role (below the specialization level, the Initial spec)
+    // takes any slot its class can fill. Second pass: a slot still open after `BOT_LFG_OFF_SPEC_WAIT_MS`
+    // of attempts takes a candidate whose spec role is full, which `ApplyQueuedRoleSpec` respecs.
     std::vector<Candidate const*> fresh;
     std::vector<SpecSeat> seats;
     uint32 seatedNow = uint32(party.size());
@@ -2787,18 +2807,63 @@ void BotLfgMgr::QueuePartyFor(uint32 dungeonId, uint32 now, bool oneGroupPerAtte
         if (party.find(candidate.Bot->GetGUID()) != party.end())
             continue;
 
+        uint8 const allowed = uint8(candidate.AllowedRoles & ~lfg::PLAYER_ROLE_LEADER);
+        uint8 const specRole = specRoleOf(candidate.Bot);
+        uint8 const inSpec = specRole ? uint8(allowed & specRole) : allowed;
         uint8 role = lfg::PLAYER_ROLE_NONE;
-        if (seatedNow < partySize)
-            role = TakePartySlot(tanks, healers, damage, attemptSize, candidate.AllowedRoles, attemptParties, attemptComposition);
+        if (seatedNow < partySize && inSpec)
+            role = TakePartySlot(tanks, healers, damage, attemptSize, inSpec, attemptParties, attemptComposition);
 
         if (role)
             ++seatedNow;
 
         fresh.push_back(&candidate);
-        seats.push_back({ uint8(candidate.AllowedRoles & ~lfg::PLAYER_ROLE_LEADER), SpecLfgRole(candidate.Bot), role });
+        seats.push_back({ allowed, specRole, role });
     }
 
-    PreferSpecSeats(seats);
+    uint32 const wantedTanks = attemptComposition.Tanks * attemptParties;
+    uint32 const wantedHealers = attemptComposition.Healers * attemptParties;
+    uint32 const wantedDamage = attemptSize > (attemptComposition.Tanks + attemptComposition.Healers) * attemptParties
+        ? attemptSize - (attemptComposition.Tanks + attemptComposition.Healers) * attemptParties : 0;
+    uint8 offSpecRoles = 0;
+    for (auto const& [roleBit, open] : { std::pair<uint8, bool>{ uint8(lfg::PLAYER_ROLE_TANK), tanks < wantedTanks },
+        { uint8(lfg::PLAYER_ROLE_HEALER), healers < wantedHealers }, { uint8(lfg::PLAYER_ROLE_DAMAGE), damage < wantedDamage } })
+    {
+        std::pair<uint32, uint8> const key{ dungeonId, roleBit };
+        if (!open)
+        {
+            _roleOpenSinceMs.erase(key);
+            continue;
+        }
+
+        uint32& since = _roleOpenSinceMs.try_emplace(key, now).first->second;
+        if (getMSTimeDiff(since, now) >= BOT_LFG_OFF_SPEC_WAIT_MS)
+            offSpecRoles |= roleBit;
+    }
+
+    if (offSpecRoles)
+    {
+        for (std::size_t i = 0; i < fresh.size() && seatedNow < partySize; ++i)
+        {
+            SpecSeat& seat = seats[i];
+            if (seat.Seat)
+                continue;
+
+            uint8 const offSpec = uint8(seat.Allowed & offSpecRoles);
+            if (!offSpec)
+                continue;
+
+            if (uint8 const role = TakePartySlot(tanks, healers, damage, attemptSize, offSpec, attemptParties, attemptComposition))
+            {
+                seat.Seat = role;
+                ++seatedNow;
+                GroupRow("finder", "queue", fresh[i]->Bot, dungeonId).Str("result", "off_spec_seat")
+                    .Str("role", lfg::GetRolesString(role)).Str("spec_role", lfg::GetRolesString(seat.SpecRole))
+                    .UInt("spec", uint32(fresh[i]->Bot->GetPrimarySpecialization()))
+                    .UInt("open_s", BOT_LFG_OFF_SPEC_WAIT_MS / IN_MILLISECONDS).Emit();
+            }
+        }
+    }
 
     for (std::size_t i = 0; i < fresh.size(); ++i)
     {
@@ -2955,7 +3020,10 @@ void BotLfgMgr::QueuePartyFor(uint32 dungeonId, uint32 now, bool oneGroupPerAtte
             {
                 BotEvent ev = GroupRow("finder", "queue", bot, dungeonId);
                 ev.Str("result", "queued").Str("role", lfg::GetRolesString(role)).UInt("roles", roles)
-                    .Str("lfg_state", LfgStateName(uint8(stateAfter))).Str("by_queue", "self_queue");
+                    .Str("lfg_state", LfgStateName(uint8(stateAfter))).Str("by_queue", "self_queue")
+                    .UInt("spec", uint32(bot->GetPrimarySpecialization()))
+                    .Str("spec_name", BotRotationMgr::GetSpecName(uint32(bot->GetPrimarySpecialization())))
+                    .Bool("in_spec", (SpecLfgRole(bot) & role) != 0);
                 if (eraMoved)
                     ev.UInt("era_from", eraBefore).UInt("era_to", eraMoved).Str("era_to_name", EraNameOfRecord(eraMoved));
                 ev.Emit();
