@@ -12045,7 +12045,8 @@ bool BotAI::UpdateEncounterTankSwap()
     // A walk-out cast at the tank that holds the boss: this tank taunts the boss at once, whatever the stacks, so the
     // target walks out alone and the boss stays at its stand.
     if (Player* holder = nullptr; Creature* const boss = WalkOutCastOnTank(*policy, &holder))
-        if (holder != me && tauntInfo && me->GetSpellHistory()->IsReady(tauntInfo) && me->IsWithinDistInMap(boss, 30.0f))
+        if (holder != me && tauntInfo && me->GetSpellHistory()->IsReady(tauntInfo) && me->IsWithinDistInMap(boss, 30.0f)
+            && me->IsWithinLOSInMap(boss))
             return tauntOff(boss, holder, holder->GetAuraCount(policy->TankSwap.Aura), "walk_out");
 
     bool const carrierSwapOnly = ownStacks * 2 >= policy->TankSwap.Stacks;
@@ -12088,7 +12089,7 @@ bool BotAI::UpdateEncounterTankSwap()
         return false;
 
     // A taunt on charges (Torment) is ready only with a charge left: HasCooldown does not see a spent charge.
-    if (!tauntInfo || !me->GetSpellHistory()->IsReady(tauntInfo) || !me->IsWithinDistInMap(boss, 30.0f))
+    if (!tauntInfo || !me->GetSpellHistory()->IsReady(tauntInfo) || !me->IsWithinDistInMap(boss, 30.0f) || !me->IsWithinLOSInMap(boss))
         return false;
     return tauntOff(boss, holder, holderStacks, "stacks");
 }
@@ -12119,8 +12120,12 @@ bool BotAI::OtherTankCanTaunt(Creature* boss) const
     for (GroupReference const& reference : group->GetMembers())
     {
         Player* const member = reference.GetSource();
+        // A tank that carries the encounter's carried aura walks it to its drop and takes no boss (UpdateEncounterTankSwap).
         if (!member || member == me || !member->IsAlive() || !member->IsInMap(me) || !sBotLfgMgr->IsPartyTank(member)
-            || !member->IsWithinDistInMap(boss, 30.0f))
+            || !member->IsWithinDistInMap(boss, 30.0f) || !member->IsWithinLOSInMap(boss))
+            continue;
+        if (BotEncounter::Policy const* const policy = BotEncounter::ActivePolicy(member); policy && policy->Carried.Aura
+            && member->HasAura(policy->Carried.Aura))
             continue;
         uint32 const taunt = sBotRotationMgr->ResolveDerivedSpellId(member, BotRotationDsl::DerivedSpell::Taunt);
         SpellInfo const* const info = taunt ? sSpellMgr->GetSpellInfo(taunt, member->GetMap()->GetDifficultyID()) : nullptr;
@@ -12561,10 +12566,17 @@ bool BotAI::UpdateEncounterWalkOut()
     }
 
     // The target that holds the casting boss stays at its stand until the other tank's taunt takes the boss, then walks
-    // out alone. It walks out anyway once the cast is half done, or at once when no other tank can taunt.
+    // out alone. Once the cast is half done, or at once when no other tank can taunt, it steps only a few yards out from
+    // the boss on the side away from the disk: the boss, which follows it when the cast ends, stays near its stand.
+    bool shortStep = false;
     if (casting && !_encounterWalkOut && caster && ThreatVictimOf(caster) == me)
-        if (Spell const* const spell = caster->GetCurrentSpell(CURRENT_GENERIC_SPELL);
-            spell && spell->GetTimer() * 2 > spell->GetCastTime() && OtherTankCanTaunt(caster->ToCreature()))
+    {
+        bool taunted = false;
+        for (AuraEffect const* effect : caster->GetAuraEffectsByType(SPELL_AURA_MOD_TAUNT))
+            if (effect->GetCasterGUID() != me->GetGUID())
+                taunted = true;
+        Spell const* const spell = caster->GetCurrentSpell(CURRENT_GENERIC_SPELL);
+        if (!taunted && spell && spell->GetTimer() * 2 > spell->GetCastTime() && OtherTankCanTaunt(caster->ToCreature()))
         {
             if (!_encounterWalkOutWaitLogged)
             {
@@ -12576,9 +12588,41 @@ bool BotAI::UpdateEncounterWalkOut()
             }
             return false;
         }
+        shortStep = !taunted;
+    }
 
     BotEncounter::NoGo noGo;
     bool const hasNoGo = BotEncounter::ActiveNoGo(me, noGo);
+    if (shortStep && hasNoGo)
+    {
+        constexpr float ShortStepYards = 6.0f;
+        float const out = std::atan2(caster->GetPositionY() - noGo.Y, caster->GetPositionX() - noGo.X);
+        float const yd = me->GetMeleeRange(caster) + ShortStepYards;
+        float const x = caster->GetPositionX() + std::cos(out) * yd;
+        float const y = caster->GetPositionY() + std::sin(out) * yd;
+        float z = 0.0f;
+        VictimHold const noHold;
+        bool const usable = EscapeSpotUsable(me, noHold, x, y, z);
+        if (usable)
+        {
+            _encounterWalkOutX = x;
+            _encounterWalkOutY = y;
+        }
+        else
+        {
+            _encounterWalkOutX = me->GetPositionX();
+            _encounterWalkOutY = me->GetPositionY();
+        }
+        _encounterWalkOut = true;
+        _encounterWalkOutSpell = rule->CastSpell;
+        _encounterWalkOutLanded = landed;
+        BotEvent("Combat", "encounter", "walk_out").Bot(me).UInt("encounter", policy->DungeonEncounterId).UInt("spell", rule->CastSpell)
+            .Str("result", usable ? "short_step" : "short_step_in_place").Str("caster", caster->GetName()).Bool("casting", casting)
+            .Bool("boss_on_me", true).Real("spot_x", _encounterWalkOutX).Real("spot_y", _encounterWalkOutY)
+            .Real("travel_yd", std::hypot(_encounterWalkOutX - me->GetPositionX(), _encounterWalkOutY - me->GetPositionY()))
+            .Real("spot_no_go_yd", std::hypot(_encounterWalkOutX - noGo.X, _encounterWalkOutY - noGo.Y))
+            .Real("nearest_member_yd", nearestMember(_encounterWalkOutX, _encounterWalkOutY)).Emit();
+    }
     if (!_encounterWalkOut || _encounterWalkOutSpell != rule->CastSpell)
     {
         float sumX = 0.0f;
