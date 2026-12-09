@@ -4425,8 +4425,8 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
     bool const sittingToRecover = !bot->IsInCombat() && !bot->IsStandState()
         && (sBotQuestMgr->IsDrinking(bot) || sBotQuestMgr->IsEating(bot)) && !IsReadyForCombat(bot);
 
-    // Whether the bot sees a hostile cast target, by the core's own test (`Spell::IsWithinLOS`), read once per unit
-    // per walk.
+    // Whether a hostile cast target sees the bot, by the core's own test (`Spell::CheckCast`: the line runs from the
+    // target to the caster, M2 models ignored; a charge's line ignores none), read once per unit per walk.
     Unit* sightUnit = nullptr;
     bool sightSees = true;
     auto seesForCast = [&](Unit* unit, SpellInfo const* info)
@@ -4434,10 +4434,12 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
         if (info->HasAttribute(SPELL_ATTR2_IGNORE_LINE_OF_SIGHT) || DisableMgr::IsDisabledFor(DISABLE_TYPE_SPELL, info->Id, nullptr, SPELL_DISABLE_LOS)
             || (unit->IsCreature() && unit->ToCreature()->CanIgnoreLineOfSightWhenCastingOnMe()))
             return true;
+        if (info->HasEffect(SPELL_EFFECT_CHARGE) && info->NeedsExplicitUnitTarget())
+            return unit->IsWithinLOSInMap(bot, LINEOFSIGHT_ALL_CHECKS, VMAP::ModelIgnoreFlags::Nothing);
         if (sightUnit != unit)
         {
             sightUnit = unit;
-            sightSees = bot->IsWithinLOSInMap(unit, LINEOFSIGHT_ALL_CHECKS, VMAP::ModelIgnoreFlags::M2);
+            sightSees = unit->IsWithinLOSInMap(bot, LINEOFSIGHT_ALL_CHECKS, VMAP::ModelIgnoreFlags::M2);
         }
         return sightSees;
     };
@@ -4682,7 +4684,7 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
         // A hostile spell at an enemy the bot does not see is not started: the core refuses it with
         // SPELL_FAILED_LINE_OF_SIGHT. The stand (`BotAI::UpdateStandSpot`) walks the bot back into sight, or the target
         // rule (`BotAI::DropSightBlockedVictim`) leaves the enemy for one it sees.
-        if (castTarget && castTarget != bot && !castInfo->IsPositive() && bot->IsValidAttackTarget(castTarget)
+        if (castTarget && castTarget != bot && !castInfo->IsPositive() && !bot->IsFriendlyTo(castTarget)
             && !seesForCast(castTarget, castInfo))
         {
             if (StateFor(bot).RefusalLogged.Due((uint64(castId) << 8) | 14u))
