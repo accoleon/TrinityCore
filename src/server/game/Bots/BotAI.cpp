@@ -3663,8 +3663,9 @@ BotAI::AssistPick BotAI::ResolvePartyAssistTarget(Player* anchor, Unit* current)
         {
             pick.Target = add;
             pick.Aided = anchor ? anchor : me;
-            pick.Reason = "its share of the encounter's walking adds";
-            pick.Spread = true;
+            bool const onAdd = add->GetTypeId() == TYPEID_UNIT && BotEncounter::PriorityRank(add->GetMapId(), add->GetEntry()) >= 0;
+            pick.Reason = onAdd ? "its share of the encounter's walking adds" : "the boss: the encounter's walking adds have their dealers";
+            pick.Spread = onAdd;
         }
 
     // A non-tank takes the first marked enemy of its role's icon list before the anchor's victim.
@@ -11574,7 +11575,12 @@ void BotAI::UpdateEncounterMarks()
     }
     std::sort(adds.begin(), adds.end(), [](Candidate const& a, Candidate const& b)
     {
-        return a.Rank != b.Rank ? a.Rank < b.Rank : a.HomeYd < b.HomeYd;
+        // Adds of one rank standing as far from the home (the two Echoes of Jawae): the first summoned first.
+        if (a.Rank != b.Rank)
+            return a.Rank < b.Rank;
+        if (std::abs(a.HomeYd - b.HomeYd) < 2.0f)
+            return a.Add->GetGUID().GetCounter() < b.Add->GetGUID().GetCounter();
+        return a.HomeYd < b.HomeYd;
     });
 
     auto findAdd = [&](ObjectGuid guid) -> Candidate const*
@@ -11620,8 +11626,9 @@ void BotAI::UpdateEncounterMarks()
 
     // Cross: the next add after the Skull one.
     Candidate const* next = nullptr;
+    // An add of the first rank is the whole raid's kill: Cross never marks a second one of that rank.
     for (Candidate const& candidate : adds)
-        if (candidate.Add != skull->Add)
+        if (candidate.Add != skull->Add && (skull->Rank != 0 || candidate.Rank != 0))
         {
             next = &candidate;
             break;
@@ -11655,12 +11662,41 @@ Unit* BotAI::EncounterShieldedTankPick(uint8* iconOut)
     return nullptr;
 }
 
+namespace
+{
+    /// The boss's health when a dealer of its fight first asked for the spread split, and when: the raid's damage rate
+    /// on the boss since then sizes how many dealers each walking add needs.
+    struct SpreadBossSample
+    {
+        uint32 FirstMs = 0;
+        uint64 FirstHealth = 0;
+    };
+    std::mutex g_spreadBossLock;
+    std::unordered_map<ObjectGuid, SpreadBossSample> g_spreadBoss;
+}
+
 Unit* BotAI::EncounterSpreadPick()
 {
+    // The time an add is given to die before it reaches the boss's home: the dealers turn, walk and cast first.
+    constexpr float SpreadReactionSeconds = 3.0f;
+    // The least time an add is sized for (one already at the home still gets a bounded share, not the whole raid).
+    constexpr float SpreadMinSeconds = 4.0f;
+    // A dealer's share of the boss's damage rate counts this much against an add (the add's own armour and
+    // absorb, the dealers' travel and target swaps).
+    constexpr float SpreadRateMargin = 1.3f;
+    // An add's share before the raid's rate on the boss is known (the first seconds of the fight): a dealer
+    // takes 0.02% of the boss's maximum health a second.
+    constexpr float SpreadDefaultDealerPctPerSec = 0.02f;
+    constexpr uint32 SpreadMinSampleMs = 8000;
+    constexpr uint32 SpreadMaxDealersPerAdd = 5;
+
     Creature* boss = nullptr;
     BotEncounter::Policy const* const policy = BotEncounter::ActivePolicy(me, &boss);
-    if (!policy || policy->SpreadAdds.empty() || (policy->BossShieldAura && boss->HasAura(policy->BossShieldAura)))
+    if (!policy || policy->SpreadAdds.empty())
         return nullptr;
+    // While the boss is shielded the casters not needed on a walking add take the marked adds, not the boss.
+    bool const shielded = policy->BossShieldAura && boss->HasAura(policy->BossShieldAura);
+    Unit* const rest = shielded ? nullptr : boss;
 
     Group* const group = me->GetGroup();
     if (!group)
@@ -11673,7 +11709,8 @@ Unit* BotAI::EncounterSpreadPick()
         std::list<Creature*> found;
         me->GetCreatureListWithEntryInGrid(found, entry, EncounterSearchYards);
         for (Creature* add : found)
-            if (add->IsAlive() && add->IsInCombat() && me->IsValidAttackTarget(add))
+            if (add->IsAlive() && add->IsInCombat() && me->IsValidAttackTarget(add)
+                && !add->GetAuraEffectsByType(SPELL_AURA_SCHOOL_ABSORB).empty())
                 adds.emplace_back(add->GetExactDist2d(home), add);
     }
     if (adds.empty())
@@ -11683,22 +11720,61 @@ Unit* BotAI::EncounterSpreadPick()
         return a.first != b.first ? a.first < b.first : a.second->GetGUID() < b.second->GetGUID();
     });
 
-    // Every dealer computes the same split: the dealers in guid order take the adds in turn.
+    // A walking add's barrier (Gravebound Advance) absorbs magic: the spell casters break it, the melee and the
+    // hunters stay on the boss. Every caster computes the same split: the casters in guid order take the adds in turn.
+    auto const isCaster = [](Player* member)
+    {
+        return member->GetClass() != CLASS_HUNTER && ResolveCombatPosture(member) == CombatPosture::Ranged;
+    };
     std::vector<ObjectGuid> dealers;
     for (GroupReference const& reference : group->GetMembers())
     {
         Player* const member = reference.GetSource();
         if (member && member->IsAlive() && member->GetMap() == me->GetMap() && !sBotLfgMgr->IsPartyTank(member)
-            && !sBotRotationMgr->IsPartyHealer(member))
+            && !sBotRotationMgr->IsPartyHealer(member) && isCaster(member))
             dealers.push_back(member->GetGUID());
     }
     std::sort(dealers.begin(), dealers.end());
     auto const self = std::find(dealers.begin(), dealers.end(), me->GetGUID());
     if (self == dealers.end())
-        return nullptr;
+        return rest && IsAssistTargetInReach(rest) ? rest : nullptr;
+    std::size_t const rank = std::size_t(self - dealers.begin());
 
-    Creature* const add = adds[std::size_t(self - dealers.begin()) % adds.size()].second;
-    return IsAssistTargetInReach(add) ? add : nullptr;
+    // A dealer's damage a second: the raid's rate on the boss since the first ask, over its dealers.
+    uint32 const now = getMSTime();
+    float dealerRate = boss->GetMaxHealth() * SpreadDefaultDealerPctPerSec / 100.0f;
+    {
+        std::lock_guard<std::mutex> guard(g_spreadBossLock);
+        auto [it, inserted] = g_spreadBoss.try_emplace(boss->GetGUID());
+        if (inserted || !it->second.FirstMs)
+            it->second = { now ? now : 1, boss->GetHealth() };
+        uint32 const sampleMs = getMSTimeDiff(it->second.FirstMs, now);
+        if (sampleMs >= SpreadMinSampleMs && it->second.FirstHealth > boss->GetHealth())
+            dealerRate = std::max(dealerRate * 0.25f, float(it->second.FirstHealth - boss->GetHealth()) / (sampleMs / 1000.0f) / dealers.size());
+    }
+
+    // Each add in turn, the nearest to the home first, takes the casters it needs to break its barrier before it gets
+    // there: the absorb left over the time it has left at its own speed. The casters left over stay on the boss.
+    std::size_t next = 0;
+    for (auto const& [distance, add] : adds)
+    {
+        if (next >= dealers.size())
+            break;
+        float effective = 0.0f;
+        for (AuraEffect const* absorb : add->GetAuraEffectsByType(SPELL_AURA_SCHOOL_ABSORB))
+            effective += float(std::max<int64>(0, int64(absorb->GetAmount())));
+        bool const moving = !add->movespline->Finalized();
+        float const speed = add->GetSpeed(add->IsWalking() ? MOVE_WALK : MOVE_RUN);
+        float const seconds = moving && speed > 0.0f
+            ? std::max(SpreadMinSeconds, distance / speed - SpreadReactionSeconds) : 30.0f;
+        uint32 const need = std::clamp<uint32>(uint32(std::ceil(effective * SpreadRateMargin / (dealerRate * seconds))), 1, SpreadMaxDealersPerAdd);
+        if (rank >= next && rank < next + need)
+            return IsAssistTargetInReach(add) ? add : nullptr;
+        next += need;
+    }
+
+    // Not needed on an add: the boss (the marked adds while it is shielded).
+    return rest && IsAssistTargetInReach(rest) ? rest : nullptr;
 }
 
 bool BotAI::UpdateEncounterTankSwap()

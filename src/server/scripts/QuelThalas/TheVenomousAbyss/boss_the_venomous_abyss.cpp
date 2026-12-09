@@ -90,6 +90,9 @@ enum VenomousAbyssSpells : uint32
     SPELL_CORPSE_BLIGHT_DOT         = 1307939, // 15 s stacking damage over time on every player
     SPELL_LATENT_CULTIST            = 1287198, // areatrigger 42081 where Essence Rend ends
     SPELL_LATENT_CULTIST_BURST      = 1292899, // 6 yd burst at that spot
+    SPELL_ANGUISHED_ECHO_MISSILE    = 1295585, // missile (4 yd/s) at a player's spot, triggers 1295586 where it lands
+    SPELL_ANGUISHED_ECHO            = 1295586, // dummy at the landing spot -> 1294846
+    SPELL_ANGUISHED_ECHOES          = 1294846, // damage and knockback around the landing spot
 
     // Entombed Sentinels
     SPELL_EMPOWERING_SLAM           = 1284458,
@@ -672,6 +675,7 @@ enum NekzaliActions : int32
     ACTION_NEKZALI_RITE_IGNITION,       // a Soulcoil Ignition tick
     ACTION_NEKZALI_RITE_AMANI,          // a Restless Amani reached the Soulcoil Well
     ACTION_NEKZALI_RITE_INVOKE,         // an Invoke completed
+    ACTION_NEKZALI_ANGUISHED_ECHOES,    // an Uncoiling tick
     ACTION_ECHO_TETHER = 10             // an Echo of Jawae tethers Nek'zali
 };
 
@@ -713,10 +717,13 @@ struct boss_nekzali_the_soulcoiler : public VenomousAbyssBossAI
         EVENT_INVOKE,
         EVENT_ESSENCE_REND_DEBUFF,
         EVENT_TETHER,
-        EVENT_UNCOILING_ENERGY
+        EVENT_UNCOILING_ENERGY,
+        EVENT_INTERMISSION_AMANI
     };
 
     static constexpr uint32 EchoCount = 2;
+    // Anguished Echoes launched by each Soulcoil Ignition or Uncoiling tick.
+    static constexpr uint32 AnguishedEchoesPerTick = 2;
     static constexpr int32 MaxEnergy = 100;
 
     void Reset() override
@@ -828,8 +835,9 @@ struct boss_nekzali_the_soulcoiler : public VenomousAbyssBossAI
         events.ScheduleEvent(EVENT_RITUAL_CHANNEL, 1500ms);
         events.ScheduleEvent(EVENT_SOUL_TRANSFER, 10500ms);
         events.ScheduleEvent(EVENT_TETHER, 21500ms);
-        // The Restless Amani awaken 45 s into the Ritual; the pairs rise 12.7 to 15.2 s later.
-        events.ScheduleEvent(EVENT_RESTLESS_AMANI, 45100ms);
+        // The Intermission's Restless Amani rise 59.2 s into the Ritual, only while both Echoes of Jawae still live 49.2 s
+        // into it.
+        events.ScheduleEvent(EVENT_INTERMISSION_AMANI, 49200ms);
     }
 
     void RemoveTethers()
@@ -920,6 +928,10 @@ struct boss_nekzali_the_soulcoiler : public VenomousAbyssBossAI
                 break;
             case ACTION_NEKZALI_RITE_IGNITION:
                 Rite("Soulcoil Ignition");
+                LaunchAnguishedEchoes("Soulcoil Ignition");
+                break;
+            case ACTION_NEKZALI_ANGUISHED_ECHOES:
+                LaunchAnguishedEchoes("Uncoiling");
                 break;
             case ACTION_NEKZALI_RITE_AMANI:
                 Rite("Restless Amani at the well");
@@ -940,6 +952,31 @@ struct boss_nekzali_the_soulcoiler : public VenomousAbyssBossAI
     }
 
     Position WellPosition() const { return me->GetHomePosition(); }
+
+    // Anguished Echoes: each is a missile at a player's spot that lands after its flight (4 s) with
+    // damage and a knockback around the spot. The spot is marked on the floor for the flight.
+    void LaunchAnguishedEchoes(std::string_view source)
+    {
+        if (!me->IsAlive() || !me->IsEngaged())
+            return;
+        std::vector<Player*> players = LivingPlayers(me);
+        Trinity::Containers::RandomResize(players, AnguishedEchoesPerTick);
+        SpellInfo const* missile = sSpellMgr->GetSpellInfo(SPELL_ANGUISHED_ECHO_MISSILE, me->GetMap()->GetDifficultyID());
+        float const radius = BotHazard::GetAreaSpellRadius(SPELL_ANGUISHED_ECHOES, me);
+        for (Player* player : players)
+        {
+            Position const pos = player->GetPosition();
+            float seconds = missile ? missile->LaunchDelay : 0.0f;
+            if (missile && missile->HasAttribute(SPELL_ATTR9_MISSILE_SPEED_IS_DELAY_IN_SEC))
+                seconds += std::max(missile->Speed, missile->MinDuration);
+            else if (missile && missile->Speed > 0.0f)
+                seconds += std::max(me->GetExactDist2d(pos) / missile->Speed, missile->MinDuration);
+            LogAbility(me, DATA_NEKZALI, SPELL_ANGUISHED_ECHO_MISSILE, player, Trinity::StringFormat("{}: lands at ({:.1f}, {:.1f}) in {:.1f} s, {:.1f} yd",
+                source, pos.GetPositionX(), pos.GetPositionY(), seconds, radius));
+            BotHazard::NotePendingImpact(me, pos.GetPositionX(), pos.GetPositionY(), radius, SPELL_ANGUISHED_ECHOES, uint32(seconds * 1000.0f));
+            me->CastSpell(pos, SPELL_ANGUISHED_ECHO_MISSILE, Triggered());
+        }
+    }
 
     void RaiseAmani()
     {
@@ -975,8 +1012,8 @@ struct boss_nekzali_the_soulcoiler : public VenomousAbyssBossAI
                 {
                     // Five Rites: the aura ticks as it lands and once a second for its 4 s.
                     Cast(SPELL_SOULCOIL_IGNITION, me, true);
-                    // Soulcoil Ignition to Soulcoil Ignition: 74.5 s, then 70.5 s.
-                    Milliseconds const next = ++_ignitionCount == 1 ? 74500ms : 70500ms;
+                    // Soulcoil Ignition to Soulcoil Ignition (cast start to cast start): 72.8 s, then 71.9 s.
+                    Milliseconds const next = ++_ignitionCount == 1 ? 72800ms : 71900ms;
                     events.ScheduleEvent(EVENT_IGNITION_PRECAST, next - 3s);
                     break;
                 }
@@ -1000,8 +1037,27 @@ struct boss_nekzali_the_soulcoiler : public VenomousAbyssBossAI
                     events.ScheduleEvent(EVENT_AMANI_RISE, 12700ms);
                     events.ScheduleEvent(EVENT_AMANI_RISE, 13900ms);
                     events.ScheduleEvent(EVENT_AMANI_RISE, 15200ms);
-                    events.ScheduleEvent(EVENT_RESTLESS_AMANI, _stage == STAGE_TWO ? 40s : 71s);
+                    events.ScheduleEvent(EVENT_RESTLESS_AMANI, _stage == STAGE_TWO ? 40000ms : 68500ms);
                     break;
+                case EVENT_INTERMISSION_AMANI:
+                {
+                    uint32 alive = 0;
+                    for (ObjectGuid const& guid : _echoes)
+                        if (Creature* echo = ObjectAccessor::GetCreature(*me, guid); echo && echo->IsAlive())
+                            ++alive;
+                    if (_echoes.size() < EchoCount || alive < EchoCount)
+                    {
+                        LogEncounter(me, DATA_NEKZALI, Trinity::StringFormat("{} ({}) no Intermission Restless Amani: {} of {} Echo(es) of Jawae alive",
+                            me->GetName(), me->GetEntry(), alive, _echoes.size()));
+                        break;
+                    }
+                    Cast(SPELL_RESTLESS_AMANI, me, true, "Intermission, both Echoes of Jawae alive");
+                    ++_amaniWave;
+                    events.ScheduleEvent(EVENT_AMANI_RISE, 10000ms);
+                    events.ScheduleEvent(EVENT_AMANI_RISE, 11300ms);
+                    events.ScheduleEvent(EVENT_AMANI_RISE, 12600ms);
+                    break;
+                }
                 case EVENT_AMANI_RISE:
                     RaiseAmani();
                     break;
@@ -1136,11 +1192,36 @@ struct npc_venomous_abyss_restless_amani : public ScriptedAI
         me->DespawnOrUnsummon(5s);
     }
 
-    void UpdateAI(uint32 /*diff*/) override { }
+    // While Gravebound Advance holds the spirit cannot die.
+    void DamageTaken(Unit* /*attacker*/, uint32& damage, DamageEffectType /*damageType*/, SpellInfo const* /*spellInfo*/) override
+    {
+        if (!_broken && me->HasAura(SPELL_GRAVEBOUND_ADVANCE) && damage >= me->GetHealth())
+            damage = me->GetHealth() > 1 ? uint32(me->GetHealth() - 1) : 0;
+    }
+
+    // Once its barrier breaks the spirit stops walking and fights the players around it.
+    void UpdateAI(uint32 /*diff*/) override
+    {
+        if (!_broken && !me->HasAura(SPELL_GRAVEBOUND_ADVANCE) && me->IsAlive())
+        {
+            _broken = true;
+            me->GetMotionMaster()->Clear();
+            me->StopMoving();
+            me->SetWalk(false);
+            me->SetReactState(REACT_AGGRESSIVE);
+            LogEncounter(me, DATA_NEKZALI, Trinity::StringFormat("Restless Amani {} Gravebound Advance breaks {:.1f} yd from the well at {:.1f}% health: it stops walking",
+                me->GetGUID().ToString(), me->GetExactDist2d(_well), me->GetHealthPct()));
+            if (Player* target = me->SelectNearestPlayer(40.0f))
+                AttackStart(target);
+        }
+        if (_broken)
+            UpdateVictim();
+    }
 
 private:
     ObjectGuid _boss;
     Position _well;
+    bool _broken = false;
 };
 
 // 263050 - Echo of Jawae: Soul Transfer (15 s), then Hungering Pyre on a player; it tethers Nek'zali while the Ritual of
@@ -1192,7 +1273,8 @@ struct npc_venomous_abyss_echo_of_jawae : public ScriptedAI
         if (_events.ExecuteEvent() != EVENT_HUNGERING_PYRE)
             return;
 
-        Unit* target = SelectTarget(SelectTargetMethod::Random, 0, 100.0f, true);
+        // Hungering Pyre lands on the Echo's tank (the player at the top of its threat list).
+        Unit* target = SelectTarget(SelectTargetMethod::MaxThreat, 0, 100.0f, true);
         if (!target)
         {
             std::list<Player*> players;
@@ -4059,19 +4141,61 @@ class spell_nekzali_essence_rend_debuff : public AuraScript
     }
 };
 
-// 1290003 - Uncoiling: the periodic dummy is the raid damage around the caster.
-template <uint32 DamageSpell>
-class spell_venomous_abyss_periodic_raid_damage : public AuraScript
+// 1290003 - Uncoiling: the periodic dummy is the raid damage around the caster and a launch of Anguished Echoes.
+class spell_nekzali_uncoiling : public AuraScript
 {
     void HandlePeriodic(AuraEffect const* /*aurEff*/)
     {
-        if (Unit* caster = GetCaster())
-            caster->CastSpell(caster->GetPosition(), DamageSpell, Triggered());
+        Unit* caster = GetCaster();
+        if (!caster)
+            return;
+        caster->CastSpell(caster->GetPosition(), SPELL_UNCOILING_DAMAGE, Triggered());
+        if (Creature* boss = caster->ToCreature(); boss && boss->IsAIEnabled())
+            boss->AI()->DoAction(ACTION_NEKZALI_ANGUISHED_ECHOES);
     }
 
     void Register() override
     {
-        OnEffectPeriodic += AuraEffectPeriodicFn(spell_venomous_abyss_periodic_raid_damage::HandlePeriodic, EFFECT_0, SPELL_AURA_PERIODIC_DUMMY);
+        OnEffectPeriodic += AuraEffectPeriodicFn(spell_nekzali_uncoiling::HandlePeriodic, EFFECT_0, SPELL_AURA_PERIODIC_DUMMY);
+    }
+};
+
+// 1295586 - Anguished Echo: where the missile lands, Anguished Echoes (1294846) strikes.
+class spell_nekzali_anguished_echo : public SpellScript
+{
+    void HandleDummy(SpellEffIndex /*effIndex*/)
+    {
+        Unit* caster = GetCaster();
+        WorldLocation const* dest = GetHitDest();
+        if (caster && dest)
+            caster->CastSpell(*dest, SPELL_ANGUISHED_ECHOES, Triggered());
+    }
+
+    void Register() override
+    {
+        OnEffectHit += SpellEffectFn(spell_nekzali_anguished_echo::HandleDummy, EFFECT_0, SPELL_EFFECT_DUMMY);
+    }
+};
+
+// 1294846 - Anguished Echoes: one line per landing with the players it strikes.
+class spell_nekzali_anguished_echoes : public SpellScript
+{
+    void LogTargets(std::list<WorldObject*>& targets)
+    {
+        Unit* caster = GetCaster();
+        WorldLocation const* dest = GetExplTargetDest();
+        if (!caster || !dest)
+            return;
+        std::string names;
+        for (WorldObject const* target : targets)
+            names += Trinity::StringFormat(" {}", target->GetName());
+        LogEncounter(caster, DATA_NEKZALI, Trinity::StringFormat("Anguished Echoes lands at ({:.1f}, {:.1f}): {} player(s) struck{}",
+            dest->GetPositionX(), dest->GetPositionY(), targets.size(), names));
+    }
+
+    void Register() override
+    {
+        OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(spell_nekzali_anguished_echoes::LogTargets, EFFECT_0, TARGET_UNIT_DEST_AREA_ENEMY);
     }
 };
 
@@ -4098,8 +4222,10 @@ class spell_nekzali_possession_barrage : public SpellScript
 {
     void HandleDummy(SpellEffIndex /*effIndex*/)
     {
-        LogAbility(GetCaster(), DATA_NEKZALI, SPELL_POSSESSION_BARRAGE_CAST, GetHitUnit());
-        GetCaster()->CastSpell(GetHitUnit(), SPELL_POSSESSION_BARRAGE_CAST, CastSpellExtraArgs());
+        // The barrage is cast at her tank.
+        Unit* target = GetCaster()->GetVictim() ? GetCaster()->GetVictim() : GetHitUnit();
+        LogAbility(GetCaster(), DATA_NEKZALI, SPELL_POSSESSION_BARRAGE_CAST, target);
+        GetCaster()->CastSpell(target, SPELL_POSSESSION_BARRAGE_CAST, CastSpellExtraArgs());
     }
 
     void Register() override
@@ -4453,8 +4579,8 @@ constexpr GroundEffect GroundEffects[] =
     // Nek'zali: the Soulcoil Well and the Latent Cultists' spirits
     { 41698, DATA_NEKZALI,            0,       0, 1290390,    1000, false, true,  true },
     { 41880, DATA_NEKZALI,            0,       0, 1290390,    1000, false, true,  true },
-    { 42081, DATA_NEKZALI,      1288554,       0,       0,       0, false, true,  false },
-    { 42390, DATA_NEKZALI,      1288554,       0,       0,       0, false, true,  false },
+    { 42081, DATA_NEKZALI,      1288554,       0,       0,       0, false, true,  true  },
+    { 42390, DATA_NEKZALI,      1288554,       0,       0,       0, false, true,  true  },
 };
 
 struct at_venomous_abyss_ground : AreaTriggerAI
@@ -4482,6 +4608,9 @@ struct at_venomous_abyss_ground : AreaTriggerAI
             start.SetOrientation(focus ? caster->GetAbsoluteAngle(focus) : caster->GetOrientation());
             at->RelocateStationaryPosition(start);
         }
+        // A Latent Cultist's area stays until the encounter ends.
+        if (_effect->CreatePropertiesId == 42081 || _effect->CreatePropertiesId == 42390)
+            at->SetDuration(-1);
         LogEncounter(caster, _effect->BossId, Trinity::StringFormat("{} ({}) areatrigger {} created at ({:.1f}, {:.1f}) facing {:.2f}, duration {} ms", caster->GetName(),
             caster->GetEntry(), _effect->CreatePropertiesId, start.GetPositionX(), start.GetPositionY(), start.GetOrientation(), at->GetDuration()));
     }
@@ -4573,7 +4702,9 @@ void AddSC_boss_the_venomous_abyss()
     RegisterSpellScript(spell_nekzali_soulcoil_ignition);
     RegisterSpellScript(spell_nekzali_gravebound_advance);
     RegisterSpellScript(spell_nekzali_essence_rend_debuff);
-    RegisterSpellScriptWithArgs(spell_venomous_abyss_periodic_raid_damage<SPELL_UNCOILING_DAMAGE>, "spell_nekzali_uncoiling");
+    RegisterSpellScript(spell_nekzali_uncoiling);
+    RegisterSpellScript(spell_nekzali_anguished_echo);
+    RegisterSpellScript(spell_nekzali_anguished_echoes);
     RegisterSpellScript(spell_nekzali_essence_rend);
     RegisterSpellScript(spell_malacrass_dreadful_presence);
     RegisterSpellScript(spell_ulatek_necrotic_vapors);

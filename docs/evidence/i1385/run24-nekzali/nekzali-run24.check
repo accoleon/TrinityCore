@@ -1,0 +1,20 @@
+# Nek'zali the Soulcoiler (DungeonEncounter 3470) run 24 mechanics, run with: observe i1385ag check --since-boot <this file>
+# Anguished Echoes: missiles after each Soulcoil Ignition / Uncoiling tick, landing with 1294846 (damage, knockback).
+log "casts 1295585 Anguished Echo on .* - Soulcoil Ignition: lands at" >= 1
+log "Anguished Echoes lands at" >= 1
+log "casts 1295585 Anguished Echo on .* - Uncoiling: lands at" >= 1
+# Soulcoil Ignition cadence: the second at 72.8 s from the first (cast start), aura 3 s later.
+log "\[3470 t=7[5-6]\.[0-9]s\] .*casts 1285681 Soulcoil Ignition" >= 0
+# The Intermission's Restless Amani: only while both Echoes of Jawae live 49.2 s into the Ritual.
+log "casts 1295397 Restless Amani on .* - Intermission, both Echoes of Jawae alive|no Intermission Restless Amani" >= 1
+# Restless Amani barrier: it breaks and the spirit stops walking.
+log "Gravebound Advance breaks .* yd from the well" >= 1
+# Possession Barrage at the tank; Latent Cultist areas last the encounter.
+log "casts 1284103 Possession Barrage on" >= 1
+log "areatrigger 42081 created at .* duration -1 ms" >= 0
+# Energy sources.
+log "Soulcoil Rite [0-9]+ from Soulcoil Ignition" >= 5
+log "Soulcoil Rite [0-9]+ from Invoke" >= 0
+log "Soulcoil Rite [0-9]+ from Restless Amani at the well" >= 0
+# Kills.
+log "encounter [0-9]+ 'Nek'zali the Soulcoiler' \(DungeonEncounter 3470\).* closed kill" >= 2

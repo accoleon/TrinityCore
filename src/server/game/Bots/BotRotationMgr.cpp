@@ -20,6 +20,7 @@
 // both parts use are in BotRotationMgrInternal.h.
 
 #include "BotRotationMgr.h"
+#include "BotEncounter.h"
 #include "BotSpecMgr.h"
 #include "BotAI.h"
 #include "BotHealPredict.h"
@@ -573,6 +574,7 @@ namespace BotRotationDsl
         { "victim_info",             G_VictimInfo,           false },
         { "victim_hp",               G_VictimHp,             false },
         { "victim_max_hp",           G_VictimMaxHp,          false },
+        { "victim_walking_add",      G_VictimWalkingAdd,     false },
         { "target_dispellable",      G_TargetDispellable,    false, 1 },
         { "interruptible_caster",    G_InterruptibleCaster,  false },
         { "kick_target",             G_KickTarget,           false, 1 },
@@ -2146,6 +2148,7 @@ namespace BotRotationDsl
                 case G_VictimInfo:          return Value::Unit_(ctx.UnitFor(TargetKind::Victim));
                 case G_VictimHp:            return Value::Num(victim ? int64(victim->GetHealth()) : 0);
                 case G_VictimMaxHp:         return Value::Num(victim ? int64(victim->GetMaxHealth()) : 0);
+                case G_VictimWalkingAdd:    return Value::Num(BotEncounter::IsWalkingSpreadAdd(victim) ? 1 : 0);
                 case G_TargetDispellable:   return Value::Num(node.Args.empty() ? 0 : (victim && HasDebuffOfType(victim, DispelType(uint32(EvalNumber(*node.Args[0], ctx, element)))) ? 1 : 0));
                 case G_InterruptibleCaster: return Value::Unit_(ctx.UnitFor(TargetKind::Interruptible));
                 case G_KickTarget:

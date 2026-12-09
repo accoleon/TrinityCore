@@ -1,0 +1,394 @@
+encounter 1: Nek'zali the Soulcoiler (3470), Raid Finder, map 3004, wipe, 4:17 (257.0 s), group 25, started 2026-12-09 10:41:28 PST
+
+Damage done
+player     spec                 role     ilvl  bot   amount    dps  share%  active%  cast/min  deaths  ref_dps  vs_ref  ref_share%  ref_n
+Gregoryag  Hunter-Marksmanship  dps     317.8  bot  8642643  33626     7.9     46.7      99.7       1    89149    0.38         4.8     14
+Hrwarrag   Warrior-Fury         dps     316.3  bot  8513031  33122     7.8     35.1      26.1       1    68831    0.48         3.4     21
+Keelorag   Mage-Frost           dps     316.7  bot  8344990  32468     7.7     46.2      25.7       1    65500    0.50         3.5     13
+Benesag    Paladin-Retribution  dps     320.1  bot  8154472  31727     7.5     44.8      52.5       1    89894    0.35         3.9     57
+Gunnarag   Paladin-Retribution  dps     320.1  bot  8074754  31417     7.4     43.8      49.0       1    89894    0.35         3.9     57
+Argyllag   Shaman-Elemental     dps     315.3  bot  6923116  26936     6.4     37.6      25.4       1   169454    0.16         7.7     38
+Wgmageag   Mage-Arcane          dps     316.7  bot  5279698  20542     4.9     61.5      31.3       1   141517    0.15         5.4     43
+Korbanag   Priest-Shadow        dps     292.1  bot  5206070  20256     4.8     50.4      33.1       3    88591    0.23         4.5     15
+Kevynag    Hunter-BeastMastery  dps     317.8  bot  5061818  19694     4.7     32.2      39.5       1   107545    0.18         5.4     58
+Sarsamag   Druid-Guardian       tank    316.1  bot  4504596  17526     4.1     42.6      61.2       1    56566    0.31         2.8     14
+Yvesag     Warlock-Affliction   dps     316.5  bot  4483214  17443     4.1     44.2      23.1       1    99834    0.17         4.2     17
+Halseyag   Warrior-Protection   tank    316.3  bot  4372300  17012     4.0     40.8      31.3       1    69859    0.24         3.1      9
+Wghuntag   Hunter-Survival      dps     317.3  bot  3818879  14858     3.5     39.5      40.4       1    71765    0.21         3.4      5
+Wgwarrag   Warrior-Arms         dps     301.8  bot  3802833  14796     3.5     34.1      23.3       1   109893    0.13         4.9     27
+Kozalag    Evoker-Devastation   dps     317.7  bot  3749379  14588     3.4     46.6      22.9       1   103898    0.14         4.9      8
+Joelag     Warlock-Affliction   dps     316.5  bot  3560944  13855     3.3     44.9      22.4       1    99834    0.14         4.2     17
+Zenetag    Evoker-Devastation   dps     316.1  bot  3540159  13774     3.3     44.6      19.8       1   103898    0.13         4.9      8
+Agdemag    Shaman-Restoration   healer  319.7  bot  3065512  11927     2.8     73.3     182.3       1    17050    0.70         0.8     29
+Andersag   Monk-Windwalker      dps     313.3  bot  2989982  11633     2.7     28.2      14.7       1   145307    0.08         6.0     19
+Maddoxag   Rogue-Outlaw         dps     311.1  bot  2299802   8948     2.1     37.0      23.8       1    72941    0.12         3.9      6
+Elrondag   DemonHunter-Havoc    dps     316.5  bot  2254832   8773     2.1     35.8      50.9       1    93475    0.09         4.7     16
+Jaysonag   Monk-Mistweaver      healer  318.7  bot  1333498   5188     1.2     54.7      33.8       1    15326    0.34         0.8      7
+Fanleyag   Paladin-Holy         healer  320.1  bot   357038   1389     0.3     70.6      44.8       1    11299    0.12         0.6     35
+Hrdruidag  Druid-Restoration    healer  319.3  bot   245866    957     0.2     79.5      82.9       1     3782    0.25         0.2     19
+Wgdruidag  Druid-Restoration    healer  316.1  bot   236628    921     0.2     78.9      86.1       1     3782    0.24         0.2     19
+
+Healing done
+player     spec                 role     ilvl    amount     hps  share%  overheal%  ref_hps  vs_ref  ref_share%  ref_ovh%  ref_n
+Fanleyag   Paladin-Holy         healer  320.1  35435600  137872    25.9       24.5    55600    2.48        16.2      60.9     35
+Hrdruidag  Druid-Restoration    healer  319.3  25301903   98444    18.5       23.3    36144    2.72        11.1      76.9     19
+Jaysonag   Monk-Mistweaver      healer  318.7  24217573   94225    17.7       16.1    52363    1.80        15.2      50.0      7
+Wgdruidag  Druid-Restoration    healer  316.1  21101291   82100    15.4       14.2    36144    2.27        11.1      76.9     19
+Agdemag    Shaman-Restoration   healer  319.7  11565020   44997     8.4        7.2    45395    0.99        11.3      57.0     31
+Sarsamag   Druid-Guardian       tank    316.1   4760095   18520     3.5       11.9    12249    1.51         2.9      61.6     14
+Korbanag   Priest-Shadow        dps     292.1   2468734    9605     1.8       14.8     7645    1.26         2.0      68.9     15
+Benesag    Paladin-Retribution  dps     320.1   2121117    8253     1.5       26.9     5163    1.60         1.2      47.3     57
+Keelorag   Mage-Frost           dps     316.7   1567694    6100     1.1        0.0     2358    2.59         0.7       0.8     10
+Gregoryag  Hunter-Marksmanship  dps     317.8    982381    3822     0.7        0.0     4490    0.85         1.4      40.1     12
+Gunnarag   Paladin-Retribution  dps     320.1    937193    3646     0.7        0.0     5163    0.71         1.2      47.3     57
+Kevynag    Hunter-BeastMastery  dps     317.8    935598    3640     0.7        0.0     1707    2.13         0.4      46.0     55
+Argyllag   Shaman-Elemental     dps     315.3    917146    3568     0.7        0.0     1211    2.95         0.3      56.3     36
+Wghuntag   Hunter-Survival      dps     317.3    913295    3553     0.7        0.0     3982    0.89         1.0      21.6      5
+Wgmageag   Mage-Arcane          dps     316.7    643387    2503     0.5        0.9     3447    0.73         0.9       8.4     33
+Andersag   Monk-Windwalker      dps     313.3    568866    2213     0.4        0.0     5297    0.42         1.3      45.3     19
+Elrondag   DemonHunter-Havoc    dps     316.5    473964    1844     0.3        1.9     5908    0.31         1.5      79.9     16
+Halseyag   Warrior-Protection   tank    316.3    295171    1148     0.2        0.0     6944    0.17         1.9      50.9      9
+Yvesag     Warlock-Affliction   dps     316.5    279757    1088     0.2        0.0     6549    0.17         1.7      22.4     17
+Joelag     Warlock-Affliction   dps     316.5    279757    1088     0.2        0.0     6549    0.17         1.7      22.4     17
+Wgwarrag   Warrior-Arms         dps     301.8    266927    1039     0.2        4.0     4165    0.25         1.2      38.8     27
+Maddoxag   Rogue-Outlaw         dps     311.1    237851     925     0.2        0.0     3162    0.29         0.7      37.4      6
+Hrwarrag   Warrior-Fury         dps     316.3    223792     871     0.2        0.0     4515    0.19         1.1      52.8     21
+Kozalag    Evoker-Devastation   dps     317.7    209455     815     0.2        0.0     3029    0.27         0.8      48.1      8
+Zenetag    Evoker-Devastation   dps     316.1    207435     807     0.2        0.0     3029    0.27         0.8      48.1      8
+
+Damage taken by player
+player     role     amount  absorbed   dtps  deaths
+Sarsamag   tank    9031855    867577  35141       1
+Benesag    dps     8497195    313321  33061       1
+Wgwarrag   dps     7944695    554860  30911       1
+Agdemag    healer  7831759    497020  30472       1
+Gregoryag  dps     7013665    522257  27289       1
+Yvesag     dps     6803143    143630  26469       1
+Korbanag   dps     6669963    339962  25951       3
+Hrdruidag  healer  6644890    461879  25854       1
+Wgmageag   dps     6584473    372196  25619       1
+Fanleyag   healer  6408217    289290  24933       1
+Gunnarag   dps     6397359    316744  24891       1
+Keelorag   dps     6272882   1108267  24406       1
+Wgdruidag  healer  6253852    392788  24332       1
+Wghuntag   dps     6226856    184391  24227       1
+Jaysonag   healer  6154421    972625  23945       1
+Halseyag   tank    6090230    367319  23696       1
+Kozalag    dps     5985289    206229  23287       1
+Joelag     dps     5935347    208474  23093       1
+Kevynag    dps     5878877    463447  22873       1
+Zenetag    dps     5306536    387361  20646       1
+Hrwarrag   dps     5292014    478217  20590       1
+Argyllag   dps     5034336    194532  19587       1
+Maddoxag   dps     5026471     76233  19557       1
+Elrondag   dps     4658872    187324  18127       1
+Andersag   dps     4622044    569609  17983       1
+
+Damage taken by ability (top 10)
+  spell  ability             attacker                   amount  share%  absorbed  hits  max_hit  victims
+1288772  Soulcoil Rite       Nek'zali the Soulcoiler  77719016    49.0   6902534  2436    62272       25
+1303951  Savage Bellow       Venomfang Juggernaut     24992861    15.8   1664651   478    78258       25
+1287434  Essence Rend        Nek'zali the Soulcoiler  11646734     7.3    223618   308   353305       16
+1290138  Rending Slash       Venomfang Juggernaut      9829210     6.2    124320   195   189997       11
+1294846  Anguished Echoes    Nek'zali the Soulcoiler   7800703     4.9         0    49   468633       20
+1290390  Soulcoil Well       Nek'zali the Soulcoiler   6282791     4.0    312888   146   285710       22
+1292034  Possession Barrage  Nek'zali the Soulcoiler   5062579     3.2    311277    41   542794       12
+1284109  Hollowing Strikes   Nek'zali the Soulcoiler   3861664     2.4    252180    95   468230        3
+1292899  Latent Cultist      Nek'zali the Soulcoiler   3355873     2.1    107391    18   700016       16
+1288554  Latent Cultist      Nek'zali the Soulcoiler   2466599     1.6    105715    30   104165       14
+
+Spells (top 10 per player)
+player     kind    source        spell  name                          amount  share%  hits  crit%     avg  casts  ref_share%  ref_used%
+Agdemag    damage  pet 2523       3606  Searing Bolt                 2459306    80.2   545    6.1    4512    579
+Agdemag    damage               285452  Lava Burst                    379251    12.4     6  100.0   63208
+Agdemag    damage               188389  Flame Shock                   189406     6.2    60   25.0    3157               10.8       96.6
+Agdemag    damage               188196  Lightning Bolt                 37549     1.2     1    0.0   37549      1        22.6       72.4
+Agdemag    heal                  77472  Healing Wave                 4325313    37.4    45   17.8   96118     45         0.0        6.5
+Agdemag    heal                  61295  Riptide                      2434433    21.0   319   22.6    7631     33         0.0       45.2
+Agdemag    heal                   1064  Chain Heal                   2247215    19.4    99   31.3   22699     22        17.5       93.5
+Agdemag    heal                  73921  Healing Rain                  914375     7.9   242   18.2    3778     66        31.1      100.0
+Agdemag    heal    pet 3527      52042  Healing Stream Totem          722184     6.2   121    9.9    5968
+Agdemag    heal                  31616  Nature's Guardian             584462     5.1     2    0.0  292231
+Yvesag     damage               445474  Wither                       2226559    49.7   416   25.7    5352
+Yvesag     damage                48181  Haunt                         610395    13.6     7   14.3   87199      7         9.8       82.4
+Yvesag     damage              1259790  Unstable Affliction           595273    13.3    35   34.3   17008      9        20.7       88.2
+Yvesag     damage               198590  Drain Soul                    528739    11.8    78   14.1    6779     19         0.0       17.6
+Yvesag     damage                  980  Agony                         232392     5.2    94   17.0    2472     12         9.9      100.0
+Yvesag     damage  pet 254505        0  Melee                         220665     4.9    36    2.8    6130
+Yvesag     damage               453176  Shadowbolt Volley              45771     1.0     7   42.9    6539     21
+Yvesag     damage               445468  Wither                         22319     0.5     7   28.6    3188      7         0.0       41.2
+Yvesag     damage  pet 417           0  Melee                            640     0.0     1    0.0     640
+Yvesag     damage  pet 417       54049  Shadow Bite                      319     0.0     2    0.0     160      2
+Sarsamag   damage                77758  Thrash                       1042768    23.1    49   24.5   21281     27        34.7      100.0
+Sarsamag   damage                33917  Mangle                        521146    11.6    22   36.4   23688     22        10.3       92.9
+Sarsamag   damage               192090  Thrash                        496567    11.0   164   23.8    3028
+Sarsamag   damage               164812  Moonfire                      489866    10.9   171   24.0    2865
+Sarsamag   damage               213771  Swipe                         484053    10.7    80   26.2    6051     28
+Sarsamag   damage               414613  Lunar Beam                    387123     8.6    59   22.0    6561     44
+Sarsamag   damage              1270292  Lunar Beam                    317103     7.0    44    0.0    7207
+Sarsamag   damage                    0  Melee                         289734     6.4    53   26.4    5467
+Sarsamag   damage               400360  Moonless Night                219893     4.9    25    0.0    8796     25
+Sarsamag   damage               400254  Raze                          150668     3.3     5   40.0   30134      5
+Halseyag   damage                 6572  Revenge                      2838692    64.9    84   33.3   33794     55         7.7       66.7
+Halseyag   damage                 6343  Thunder Clap                  601304    13.8    24   41.7   25054      9        21.6      100.0
+Halseyag   damage               236282  Devastator                    390612     8.9    49   22.4    7972                9.3      100.0
+Halseyag   damage               385954  Shield Charge                 216481     5.0     4   50.0   54120
+Halseyag   damage                    0  Melee                         215600     4.9    49   32.7    4400
+Halseyag   damage                23922  Shield Slam                    73507     1.7     2   50.0   36754      2        27.0      100.0
+Halseyag   damage                57755  Heroic Throw                   28738     0.7    17   17.6    1690     17
+Halseyag   damage               126664  Charge                          7366     0.2     6   33.3    1228
+Halseyag   absorb               190456  Ignore Pain                   263131    89.1    22    0.0   11960      3        70.9      100.0
+Halseyag   heal                   6262  Healthstone                    32040    10.9     1    0.0   32040      1
+Fanleyag   damage               275773  Judgment                      170465    47.7     9   33.3   18941      9        27.0      100.0
+Fanleyag   damage                25912  Holy Shock                    167574    46.9    12   16.7   13964
+Fanleyag   damage                81297  Consecration                   18999     5.3    31   41.9     613     30
+Fanleyag   heal                  85222  Light of Dawn               18305952    51.7  1077    0.0   16997     41        12.2       62.9
+Fanleyag   heal                  53652  Beacon of Light              8547706    24.1  1074    0.0    7959                9.7       71.4
+Fanleyag   heal                  19750  Flash of Light               3019541     8.5    55   43.6   54901     55         0.0        8.6
+Fanleyag   heal                  25914  Holy Shock                   2862360     8.1    27   51.9  106013
+Fanleyag   heal                  82326  Holy Light                    557998     1.6     2   50.0  278999      2
+Fanleyag   heal                    633  Lay on Hands                  504968     1.4     1    0.0  504968      1
+Fanleyag   heal                 469435  Selfless Healer               451603     1.3    54    0.0    8363
+Kevynag    damage               217200  Barbed Shot                  1833777    36.2    84   48.8   21831     11        16.2       96.6
+Kevynag    damage                   75  Auto Shot                    1008711    19.9    46   28.3   21928      2         8.8       91.4
+Kevynag    damage               193455  Cobra Shot                    479467     9.5    17   41.2   28204     17        11.6       86.2
+Kevynag    damage  pet 42717   1264355  Wild Thrash                   444125     8.8    18    5.6   24674
+Kevynag    damage               466930  Black Arrow                   374569     7.4     8   62.5   46821      8
+Kevynag    damage  pet 42717     17253  Bite                          355096     7.0    51    9.8    6963     53
+Kevynag    damage  pet 42717     83381  Kill Command                  319902     6.3    20   10.0   15995
+Kevynag    damage               468572  Black Arrow                   131152     2.6    56    0.0    2342      8
+Kevynag    damage  pet 42717         0  Melee                         112104     2.2    71    9.9    1579
+Kevynag    damage                    0  Melee                           2915     0.1     2   50.0    1458
+Jaysonag   damage               457917  Courage of the White Tiger    555273    41.6    22    0.0   25240                0.0       42.9
+Jaysonag   damage               468179  Rushing Wind Kick             498159    37.4    10   10.0   49816                0.0       28.6
+Jaysonag   damage               443038  Celestial Conduit             280066    21.0    14    7.1   20005
+Jaysonag   absorb              1260681  Chi Cocoon                   5762967    23.8   261    0.0   22080
+Jaysonag   heal                 388615  Restoral                     3123887    12.9    31   19.4  100771      1
+Jaysonag   heal                 443039  Celestial Conduit            2428013    10.0    55    0.0   44146
+Jaysonag   heal                 425804  Invigorating Mists           2220008     9.2   159   12.6   13962
+Jaysonag   heal                 119611  Renewing Mist                2156757     8.9   571   14.5    3777                9.9       57.1
+Jaysonag   heal                 116670  Vivify                       1761247     7.3    59   15.3   29852     59         0.0       14.3
+Jaysonag   heal                 191894  Gust of Mists                1426621     5.9   101   15.8   14125               10.1       71.4
+Hrwarrag   damage                96103  Raging Blow                  2441104    28.7    36   52.8   67808
+Hrwarrag   damage                85384  Raging Blow                  1019893    12.0    36   33.3   28330
+Hrwarrag   damage               335098  Crushing Blow                 798215     9.4     7   71.4  114031
+Hrwarrag   damage               385060  Odyn's Fury                   596496     7.0    45   35.6   13255
+Hrwarrag   damage                    0  Melee                         593726     7.0    99   29.3    5997
+Hrwarrag   damage              1299944  Rampaging Ruin                560533     6.6    36   33.3   15570
+Hrwarrag   damage                50622  Bladestorm                    437228     5.1    21   52.4   20820
+Hrwarrag   damage               199852  Whirlwind                     238899     2.8    58   41.4    4119
+Hrwarrag   damage                95738  Bladestorm Off-Hand           217528     2.6    21   57.1   10358
+Hrwarrag   damage               335100  Crushing Blow                 205467     2.4     7   14.3   29352
+Hrdruidag  damage               164812  Moonfire                      243058    98.9    57   22.8    4264
+Hrdruidag  damage                    0  Melee                           2808     1.1     2    0.0    1404
+Hrdruidag  heal                  48438  Wild Growth                  6645030    26.3  1034   21.8    6427     19        15.9       89.5
+Hrdruidag  heal                 157982  Tranquility                  5919034    23.4   173   30.6   34214                0.0       36.8
+Hrdruidag  heal                   8936  Regrowth                     4978335    19.7   361   51.0   13790     57         0.0       47.4
+Hrdruidag  heal                    774  Rejuvenation                 3454558    13.7   336   20.5   10281     50        19.5       89.5
+Hrdruidag  heal                  81269  Efflorescence                1311197     5.2   325   21.2    4034    120         7.7       52.6
+Hrdruidag  heal                  33763  Lifebloom                    1146376     4.5   297   23.6    3860     16         0.0       15.8
+Hrdruidag  heal                  18562  Swiftmend                     834233     3.3    16    6.2   52140     16
+Hrdruidag  heal                 474683  Aessina's Renewal             538120     2.1     9    0.0   59791
+Zenetag    damage               356995  Disintegrate                 1767669    49.9    78   26.9   22662     14        52.2      100.0
+Zenetag    damage               357212  Pyre                          612516    17.3    24   16.7   25522
+Zenetag    damage               361500  Living Flame                  552771    15.6    22   36.4   25126
+Zenetag    damage               362969  Azure Strike                  260478     7.4    15   33.3   17365     12         0.0       12.5
+Zenetag    damage               434481  Bombardments                  220870     6.2    11   18.2   20079                8.0       87.5
+Zenetag    damage               359077  Eternity Surge                125088     3.5     3    0.0   41696
+Zenetag    damage                    0  Melee                            767     0.0     1    0.0     767
+Zenetag    heal                   6262  Healthstone                   207435   100.0     1    0.0  207435      1
+Kozalag    damage               356995  Disintegrate                 1118655    29.8    54   24.1   20716     13        52.2      100.0
+Kozalag    damage               357212  Pyre                          935959    25.0    37   21.6   25296
+Kozalag    damage               362969  Azure Strike                  669374    17.9    40   35.0   16734     26         0.0       12.5
+Kozalag    damage               359077  Eternity Surge                464863    12.4     8   37.5   58108
+Kozalag    damage               361500  Living Flame                  421819    11.3    20   25.0   21091
+Kozalag    damage               434481  Bombardments                  137112     3.7     6   33.3   22852                8.0       87.5
+Kozalag    damage                    0  Melee                           1597     0.0     2   50.0     798
+Kozalag    heal                   6262  Healthstone                   209455   100.0     1    0.0  209455      1
+Wgwarrag   damage              1269383  Heroic Strike                 952817    25.1    11   27.3   86620     11         0.0       18.5
+Wgwarrag   damage                 7384  Overpower                     637042    16.8    14   42.9   45503     14        10.1       66.7
+Wgwarrag   damage                12294  Mortal Strike                 556594    14.6    13   23.1   42815     13        16.5      100.0
+Wgwarrag   damage               260798  Execute                       520379    13.7     9   33.3   57820
+Wgwarrag   damage                    0  Melee                         483164    12.7    33   12.1   14641
+Wgwarrag   damage                50622  Bladestorm                    303174     8.0    17   17.6   17834
+Wgwarrag   damage                  845  Cleave                        135676     3.6    10   10.0   13568      5
+Wgwarrag   damage               167105  Colossus Smash                124713     3.3     8   25.0   15589      5
+Wgwarrag   damage               262115  Deep Wounds                    70046     1.8    35   25.7    2001
+Wgwarrag   damage               126664  Charge                          9708     0.3     9   22.2    1079
+Wghuntag   damage  pet 42722    259277  Kill Command                  772655    20.2    28    0.0   27595
+Wghuntag   damage               186270  Raptor Strike                 659117    17.3    23   47.8   28657     23        19.2      100.0
+Wghuntag   damage               265157  Wildfire Bomb                 621770    16.3    20   35.0   31088
+Wghuntag   damage                    0  Melee                         497672    13.0    29   37.9   17161
+Wghuntag   damage               269747  Wildfire Bomb                 409884    10.7    77   37.7    5323
+Wghuntag   damage              1261215  Boomstick                     251968     6.6     7   28.6   35995                0.0       40.0
+Wghuntag   damage  pet 42722     17253  Bite                          243983     6.4    48    4.2    5083     55
+Wghuntag   damage  pet 42722         0  Melee                         170498     4.5    76    2.6    2243
+Wghuntag   damage              1266081  Moonlight Chakram             144608     3.8     7   71.4   20658
+Wghuntag   damage               193265  Hatchet Toss                   46724     1.2     7   57.1    6675      7
+Wgdruidag  damage               164812  Moonfire                      224719    95.0    54   18.5    4161
+Wgdruidag  damage                    0  Melee                          11909     5.0     8   50.0    1489
+Wgdruidag  heal                  48438  Wild Growth                  6210393    29.4   994   27.5    6248     18        15.9       89.5
+Wgdruidag  heal                   8936  Regrowth                     4526687    21.5   348   53.7   13008     53         0.0       47.4
+Wgdruidag  heal                    774  Rejuvenation                 3585228    17.0   390   26.9    9193     58        19.5       89.5
+Wgdruidag  heal                 157982  Tranquility                  2762313    13.1    58   25.9   47626                0.0       36.8
+Wgdruidag  heal                  81269  Efflorescence                1305771     6.2   327   25.4    3993    120         7.7       52.6
+Wgdruidag  heal                  33763  Lifebloom                    1063825     5.0   304   24.7    3499     16         0.0       15.8
+Wgdruidag  heal                  18562  Swiftmend                     716794     3.4    16    0.0   44800     16
+Wgdruidag  heal                 474683  Aessina's Renewal             503258     2.4     9    0.0   55918
+Wgmageag   damage                30451  Arcane Blast                 1226945    23.2    26   23.1   47190     26         7.9       74.4
+Wgmageag   damage                 7268  Arcane Missiles              1096667    20.8    68   35.3   16127               31.9      100.0
+Wgmageag   damage                44425  Arcane Barrage                981661    18.6    40   32.5   24542     25        21.3       97.7
+Wgmageag   damage               153640  Arcane Orb                    482105     9.1    29   13.8   16624
+Wgmageag   damage               210833  Touch of the Magi             476791     9.0     5    0.0   95358                4.6       53.5
+Wgmageag   damage                 1449  Arcane Explosion              445082     8.4   145   23.4    3070     48
+Wgmageag   damage              1295924  Prismatic Bolt                317353     6.0     2    0.0  158676      2        16.9       90.7
+Wgmageag   damage              1295939  Prismatic Bolt                192058     3.6     2    0.0   96029
+Wgmageag   damage               365350  Arcane Surge                   45064     0.9     2    0.0   22532      2
+Wgmageag   damage               449569  Meteorite                      15972     0.3     3   33.3    5324                5.4       65.1
+Andersag   damage               117418  Fists of Fury                 756961    25.3    26   46.2   29114
+Andersag   damage               107270  Spinning Crane Kick           582233    19.5    67   25.4    8690                8.3       63.2
+Andersag   damage               185099  Rising Sun Kick               577777    19.3    12   58.3   48148
+Andersag   damage               100780  Tiger Palm                    499208    16.7    25   24.0   19968     25         0.0        5.3
+Andersag   damage                    0  Melee                         321689    10.8    40   45.0    8042
+Andersag   damage               100784  Blackout Kick                 154793     5.2    13    0.0   11907     13         0.0       21.1
+Andersag   damage               228649  Blackout Kick                  81376     2.7    22   18.2    3699
+Andersag   damage               113656  Fists of Fury                  15945     0.5     5   20.0    3189      5        25.9      100.0
+Andersag   absorb               414143  Yu'lon's Grace                378731    66.6    60    0.0    6312               40.9      100.0
+Andersag   heal                   6262  Healthstone                   190135    33.4     1    0.0  190135      1
+Argyllag   damage               285452  Lava Burst                   2386204    34.5    57   98.2   41863
+Argyllag   damage               117014  Elemental Blast              1772492    25.6    10   50.0  177249     10        27.0       92.1
+Argyllag   damage                77478  Earthquake                    973769    14.1   138    0.0    7056
+Argyllag   damage               188389  Flame Shock                   630642     9.1   116   35.3    5437                0.0       36.8
+Argyllag   damage               285466  Lava Burst Overload           453051     6.5    32  100.0   14158
+Argyllag   damage               120588  Elemental Blast Overload      333698     4.8     7   28.6   47671
+Argyllag   damage               170379  Earthen Rage                  235037     3.4    77   36.4    3052
+Argyllag   damage               188196  Lightning Bolt                 98142     1.4     3   66.7   32714      3        16.8      100.0
+Argyllag   damage                45284  Lightning Bolt Overload        19343     0.3     2   50.0    9672
+Argyllag   damage               192109  Lightning Shield               18878     0.3     9   66.7    2098
+Joelag     damage               445474  Wither                       1562246    43.9   288   25.0    5424
+Joelag     damage              1259790  Unstable Affliction           570194    16.0    41   26.8   13907     10        20.7       88.2
+Joelag     damage               198590  Drain Soul                    567835    15.9    83   19.3    6841     21         0.0       17.6
+Joelag     damage                48181  Haunt                         437983    12.3     6    0.0   72997      6         9.8       82.4
+Joelag     damage                  980  Agony                         257160     7.2    93   24.7    2765     11         9.9      100.0
+Joelag     damage  pet 254505        0  Melee                         147637     4.1    21   14.3    7030
+Joelag     damage               445468  Wither                         12175     0.3     4   25.0    3044      4         0.0       41.2
+Joelag     damage               453176  Shadowbolt Volley               4774     0.1     1    0.0    4774     22
+Joelag     damage  pet 417           0  Melee                            625     0.0     1    0.0     625
+Joelag     damage  pet 417       54049  Shadow Bite                      315     0.0     2    0.0     158      2
+Gunnarag   damage               383328  Final Verdict                1725210    21.4    38   36.8   45400     38        21.7      100.0
+Gunnarag   damage               408385  Crusading Strikes            1643846    20.4   101   41.6   16276                8.3       80.7
+Gunnarag   damage                24275  Hammer of Wrath               906255    11.2    21   61.9   43155     10         0.0       19.3
+Gunnarag   damage               383346  Expurgation                   732292     9.1   107   37.4    6844     39
+Gunnarag   damage               427453  Hammer of Light               575297     7.1     5   20.0  115059      5         0.0       40.4
+Gunnarag   damage               184575  Blade of Justice              435741     5.4    20   40.0   21787     20        14.9       96.5
+Gunnarag   damage                53385  Divine Storm                  380218     4.7    13   53.8   29248      5         0.0        1.8
+Gunnarag   damage                20271  Judgment                      358922     4.4    13   15.4   27609     10         0.0        7.0
+Gunnarag   damage               429826  Hammer of Light               349042     4.3     3  100.0  116347
+Gunnarag   damage              1260251  Execution Sentence            227540     2.8     4   75.0   56885
+Korbanag   damage               335467  Shadow Word: Madness         1161791    22.3    84   13.1   13831     20        18.1      100.0
+Korbanag   damage                15407  Mind Flay                    1072890    20.6    72   30.6   14901     13         8.4       60.0
+Korbanag   damage               390964  Halo                          864148    16.6    53   17.0   16305
+Korbanag   damage                 8092  Mind Blast                    831189    16.0     9  100.0   92354      9        14.0      100.0
+Korbanag   damage                  589  Shadow Word: Pain             408623     7.8   107   17.8    3819     10         0.0        6.7
+Korbanag   damage              1231479  Shadeburst                    344140     6.6    56   30.4    6145
+Korbanag   damage                34914  Vampiric Touch                213912     4.1    57   19.3    3753      7         0.0       26.7
+Korbanag   damage                32379  Shadow Word: Death            175438     3.4     2   50.0   87719      2
+Korbanag   damage               413231  Shadowy Apparition            133939     2.6    27   18.5    4961
+Korbanag   heal                 390971  Halo                         1571947    63.7   294   22.1    5347
+Elrondag   damage                    0  Melee                         432653    19.2    59   33.9    7333
+Elrondag   damage               370969  The Hunt                      352013    15.6    13   46.2   27078
+Elrondag   damage               198030  Eye Beam                      273504    12.1    63   22.2    4341     55
+Elrondag   damage               370966  The Hunt                      224649    10.0     3    0.0   74883
+Elrondag   damage               162243  Demon's Bite                  188863     8.4    35   22.9    5396     35
+Elrondag   damage               200685  Blade Dance                   145277     6.4    11   45.5   13207
+Elrondag   damage               210155  Death Sweep                   113023     5.0     8   25.0   14128
+Elrondag   damage               222031  Chaos Strike                  106163     4.7    11    9.1    9651
+Elrondag   damage               199547  Chaos Strike                   96559     4.3    10   30.0    9656
+Elrondag   damage               227518  Annihilation                   83960     3.7     5   40.0   16792
+Keelorag   damage              1246949  Shatter                      5634734    67.5   688   35.3    8190               25.8      100.0
+Keelorag   damage               205021  Ray of Frost                 1369135    16.4    17   47.1   80537      3        10.9       53.8
+Keelorag   damage               228598  Ice Lance                    1339035    16.0    91   19.8   14715
+Keelorag   damage                  122  Frost Nova                      2041     0.0     7   28.6     292      4
+Keelorag   damage                    0  Melee                             45     0.0     1    0.0      45
+Keelorag   absorb                11426  Ice Barrier                   918759    58.6    21    0.0   43750      3        95.9       90.0
+Keelorag   heal                 414658  Ice Cold                      458070    29.2    20    0.0   22904      2
+Keelorag   heal                   6262  Healthstone                   190865    12.2     1    0.0  190865      1
+Maddoxag   damage                86392  Main Gauche                  1005304    43.7    75   36.0   13404               10.8       66.7
+Maddoxag   damage                    0  Melee                         697353    30.3   108   38.9    6457
+Maddoxag   damage               193315  Sinister Strike               496446    21.6    70   38.6    7092     70         0.0       16.7
+Maddoxag   damage                 2098  Dispatch                       43746     1.9    10   50.0    4375     10        11.8      100.0
+Maddoxag   damage                 8680  Wound Poison                   33261     1.4    71   36.6     468
+Maddoxag   damage               315341  Between the Eyes               23692     1.0     4   25.0    5923      4        14.7       83.3
+Maddoxag   heal                   6262  Healthstone                   191145    80.4     1    0.0  191145      1
+Maddoxag   absorb                31230  Cheat Death                    46706    19.6     1    0.0   46706
+Benesag    damage               408385  Crusading Strikes            1807307    22.2   110   42.7   16430                8.3       80.7
+Benesag    damage               383328  Final Verdict                1522359    18.7    31   51.6   49108     31        21.7      100.0
+Benesag    damage               383346  Expurgation                  1134030    13.9   138   42.8    8218     56
+Benesag    damage                20271  Judgment                      835522    10.2    28   42.9   29840     16         0.0        7.0
+Benesag    damage               427453  Hammer of Light               663819     8.1     6   16.7  110636      6         0.0       40.4
+Benesag    damage                24275  Hammer of Wrath               558646     6.9    13   46.2   42973      8         0.0       19.3
+Benesag    damage               184575  Blade of Justice              557457     6.8    25   40.0   22298     25        14.9       96.5
+Benesag    damage               429826  Hammer of Light               225264     2.8     3   33.3   75088
+Benesag    damage              1260251  Execution Sentence            223986     2.7     5   40.0   44797
+Benesag    damage               404358  Blade of Justice              212169     2.6    31   41.9    6844
+Gregoryag  damage               257620  Multi-Shot                   1764520    20.4    72   38.9   24507     18
+Gregoryag  damage                   75  Auto Shot                    1427329    16.5    56   48.2   25488      3         0.0       14.3
+Gregoryag  damage               257045  Rapid Fire                   1159662    13.4    97   32.0   11955     97        12.7       92.9
+Gregoryag  damage                19434  Aimed Shot                    884926    10.2    13   23.1   68071     13        19.9      100.0
+Gregoryag  damage               212431  Explosive Shot                867918    10.0    30   26.7   28931      6        12.9      100.0
+Gregoryag  damage               185358  Arcane Shot                   816247     9.4    24   29.2   34010     24         8.7       92.9
+Gregoryag  damage                56641  Steady Shot                   508809     5.9    16   31.2   31801     16
+Gregoryag  damage               466930  Black Arrow                   365264     4.2     9   33.3   40585      9         0.0       14.3
+Gregoryag  damage               468572  Black Arrow                   321882     3.7    66    0.0    4877      9
+Gregoryag  damage               269576  Master Marksman               318739     3.7    80    0.0    3984     81         0.0       35.7
+
+Deaths
+t     player       spell  ability             killer
+3:05  Korbanag   1290138  Rending Slash       Venomfang Juggernaut
+3:10  Fanleyag   1290390  Soulcoil Well       Nek'zali the Soulcoiler
+3:16  Kevynag    1288554  Latent Cultist      Nek'zali the Soulcoiler
+3:34  Wgmageag   1292034  Possession Barrage  Nek'zali the Soulcoiler
+3:35  Korbanag   1290138  Rending Slash       Venomfang Juggernaut
+3:39  Hrwarrag   1290390  Soulcoil Well       Nek'zali the Soulcoiler
+3:40  Andersag   1287434  Essence Rend        Nek'zali the Soulcoiler
+3:41  Wghuntag   1288772  Soulcoil Rite       Nek'zali the Soulcoiler
+3:42  Korbanag   1290390  Soulcoil Well       Nek'zali the Soulcoiler
+3:43  Elrondag   1288772  Soulcoil Rite       Nek'zali the Soulcoiler
+3:43  Kozalag    1288772  Soulcoil Rite       Nek'zali the Soulcoiler
+3:43  Yvesag     1294846  Anguished Echoes    Nek'zali the Soulcoiler
+3:43  Argyllag   1294846  Anguished Echoes    Nek'zali the Soulcoiler
+3:43  Joelag     1294846  Anguished Echoes    Nek'zali the Soulcoiler
+3:43  Keelorag   1294846  Anguished Echoes    Nek'zali the Soulcoiler
+3:45  Zenetag    1288772  Soulcoil Rite       Nek'zali the Soulcoiler
+3:46  Jaysonag   1287434  Essence Rend        Nek'zali the Soulcoiler
+3:51  Agdemag    1287434  Essence Rend        Nek'zali the Soulcoiler
+3:55  Maddoxag   1303951  Savage Bellow       Venomfang Juggernaut
+3:55  Sarsamag   1292899  Latent Cultist      Nek'zali the Soulcoiler
+3:55  Halseyag   1284109  Hollowing Strikes   Nek'zali the Soulcoiler
+3:56  Gunnarag   1290390  Soulcoil Well       Nek'zali the Soulcoiler
+3:57  Gregoryag  1288772  Soulcoil Rite       Nek'zali the Soulcoiler
+4:05  Benesag    1288772  Soulcoil Rite       Nek'zali the Soulcoiler
+4:10  Hrdruidag  1292034  Possession Barrage  Nek'zali the Soulcoiler
+4:13  Wgdruidag        0  Melee               Nek'zali the Soulcoiler
+4:17  Wgwarrag   1288772  Soulcoil Rite       Nek'zali the Soulcoiler
+
+Targets
+ entry  name                     max_health  health_lost  damage_all  damage_players  players%  all/lost  killed
+259927  Nek'zali the Soulcoiler   223019344     69590654    69590654        69590654     100.0       1.0       0
+261477  Venomfang Juggernaut       14019607     10587832    10587832        10587832     100.0       1.0       0
+261477  Venomfang Juggernaut       14019607      5931139     5931139         5931139     100.0       1.0       0
+259417  Lady Liadrin                1852613       221164     5278132               0       0.0      23.9       0
+261477  Venomfang Juggernaut       14019607      4260778     4260778         4260778     100.0       1.0       0
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261477  Venomfang Juggernaut       14019607      1750340     1750340         1750340     100.0       1.0       0
+261509  Restless Amani              1908191      1685905     1685905         1685905     100.0       1.0       0
+261509  Restless Amani              1908191      1584602     1584602         1584602     100.0       1.0       0
+261509  Restless Amani              1908191      1433730     1433730         1433730     100.0       1.0       0
+261509  Restless Amani              1908191       562835      562835          562835     100.0       1.0       0
+
+check: health lost over the targets 105241743, damage_all 110298711, damage_players 105020579; player damage rows (amount only, absorbs and overkill excluded) 105020579
+reference: Warcraft Logs encounter 3470 difficulty 1, 30 kill fights; 2 live queries, 95 cached; 1.0 points
+(times PST (America/Los_Angeles; --utc for UTC); the rows: tools/telemetry/telemetry i1385ag encounter 1 --json)

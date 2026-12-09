@@ -1,0 +1,13 @@
+PASS  3  log  20 >= 1  casts 1295585 Anguished Echo on .* - Soulcoil Ignition: land
+PASS  4  log  32 >= 1  Anguished Echoes lands at
+PASS  5  log  12 >= 1  casts 1295585 Anguished Echo on .* - Uncoiling: lands at
+PASS  7  log  1 >= 0  \[3470 t=7[5-6]\.[0-9]s\] .*casts 1285681 Soulcoil Ignition
+PASS  9  log  1 >= 1  casts 1295397 Restless Amani on .* - Intermission, both Echo
+PASS  11  log  11 >= 1  Gravebound Advance breaks .* yd from the well
+PASS  13  log  8 >= 1  casts 1284103 Possession Barrage on
+PASS  14  log  20 >= 0  areatrigger 42081 created at .* duration -1 ms
+PASS  16  log  10 >= 5  Soulcoil Rite [0-9]+ from Soulcoil Ignition
+PASS  17  log  4 >= 0  Soulcoil Rite [0-9]+ from Invoke
+PASS  18  log  21 >= 0  Soulcoil Rite [0-9]+ from Restless Amani at the well
+FAIL  20  log  0 >= 2  encounter [0-9]+ 'Nek'zali the Soulcoiler' \(DungeonEncounte
+check: 11 passed, 1 failed
