@@ -1,0 +1,26 @@
+# Run 33 Elemental after the Final Calling departure fix: the dummy-after.stage shaman under a fresh name.
+defaults
+  level 90
+  goal none
+
+bot Argyllat dwarf male shaman elemental
+  spec elemental
+  talents CYQAAAAAAAAAAAAAAAAAAAAAAAAAAAzMbLzMmZmZZbZMMjBAAAAsYmNYADY2YCMLAwsMzMjx2iJMzsMWmZmZMsMLzYxMDzsMAgBAmZMMMA
+  .bots give Argyllat 271483 1 0 1561;6652;12842;13440;13692;13696;13698 0
+  .bots give Argyllat 272229 1 0 6652;12844;13668 1
+  .bots give Argyllat 271481 1 0 6652;12846;13694;13697 2
+  .bots give Argyllat 271486 1 0 6652;12846;13690;13698 4
+  .bots give Argyllat 272253 1 0 6652;12845;13662;13696 5
+  .bots give Argyllat 271482 1 0 6652;12843;13334;13693;13698 6
+  .bots give Argyllat 272248 1 0 6652;12846;13662 7
+  .bots give Argyllat 272254 1 0 6652;12844;13662;13696 8
+  .bots give Argyllat 271484 1 0 6652;12844;13691;13697 9
+  .bots give Argyllat 272147 1 0 6652;12844;13668 10
+  .bots give Argyllat 272148 1 0 6652;12842;13668 11
+  .bots give Argyllat 270167 1 0 6652;12844;13333 12
+  .bots give Argyllat 274495 1 0 6652;12843 13
+  .bots give Argyllat 251190 1 0 6652;12699;12844;13440;13662 14
+  .bots give Argyllat 272266 1 0 6652;12846 15
+  .bots give Argyllat 272276 1 0 6652;12846 16
+  at 0 -8757 352 101.2
+  .bots target Argyllat victim spawn 850249
