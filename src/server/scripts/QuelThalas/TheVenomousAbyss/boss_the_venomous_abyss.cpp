@@ -2632,7 +2632,7 @@ struct boss_coiled_altar : public VenomousAbyssBossAI
         me->RemoveAurasDueToSpell(SPELL_DREADFUL_PRESENCE);
         Cast(SPELL_DEATHGUARD, me, true);
         events.ScheduleEvent(EVENT_SOULBINDING, 3800ms);
-        events.ScheduleEvent(EVENT_STAGE_THREE, 41200ms);
+        events.ScheduleEvent(EVENT_STAGE_THREE, 38s);
         events.ScheduleEvent(EVENT_WIPE_CHECK, 1s);
         if (Creature* zuljan = Partner(); zuljan && zuljan->IsAIEnabled())
             zuljan->AI()->DoAction(ACTION_INTERMISSION);
