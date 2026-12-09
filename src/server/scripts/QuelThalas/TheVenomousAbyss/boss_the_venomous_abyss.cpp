@@ -559,10 +559,12 @@ struct VenomousAbyssBossAI : public BossAI
 
     // Neither creature of the shared health pool regenerates: the core heals a raid boss that cannot reach its victim by a
     // third of its maximum health every 2 s (Creature.RegenHPCannotReachTargetInRaid), which refills one creature of the
-    // pool while the other keeps its health. The spawn health a wipe restores is unaffected.
+    // pool while the other keeps its health. Without regeneration nothing refills a summoned creature out of combat
+    // (SetSpawnHealth applies only to a database spawn), so the reset after a wipe sets full health itself.
     void KeepPoolFromRegenerating()
     {
         me->SetRegenerateHealth(false);
+        me->SetFullHealth();
     }
 
     // Ula'tek and Gore Rattle share one health pool: the damage one takes is dealt to the other in proportion to its
