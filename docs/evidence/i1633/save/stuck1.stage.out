@@ -1,0 +1,23 @@
+L5 ok 33 Ecthiscp create 4 12 0 | Created bot 'Ecthiscp' (guid Player-1-000000EC) on game account 2#105, mode staged.
+L5 ok 1 Ecthiscp login | Bot 'Ecthiscp' is logging in (roster: enabled).
+L5 ok 43 Ecthiscp level 15 | Bot 'Ecthiscp' level 8 -> 15.
+L5 ok 4 Ecthiscp spec 577 | Bot 'Ecthiscp' specialization: havoc.
+L6 ok 25 Ecthiscp talents | talents 6/6 applied (spec 577)
+L7 ok 0 Ecthiscp gear 16 slots | gear 16/16: 16 kept, 0 equipped, 0 emptied, ilvl 6.0
+L41 ok 0 Ecthiscp quests rewarded (53) | 53 quests rewarded (53 set now)
+L44 ok 1 Ecthiscp quest 66101 held | Bot 'Ecthiscp' quest 66101 add: status 3 (incomplete) / Bot 'Ecthiscp' objective 423899 (quest 66101): data 0/1 / Bot 'Ecthiscp' objective 423900 (quest 66101): data 0/1 / Bot 'Ecthiscp' objective 423901 (quest 66101): data 0/1 / Bot 'Ecthiscp' objective 423902 (quest 66101): data 0/1
+L45 ok 1 Ecthiscp quest 66112 held | Bot 'Ecthiscp' quest 66112 add: status 3 (incomplete) / Bot 'Ecthiscp' objective 428921 (quest 66112): data 0/1 / Bot 'Ecthiscp' objective 428922 (quest 66112): data 1/1
+L46 ok 1 Ecthiscp quest 69965 held | Bot 'Ecthiscp' quest 69965 add: status 3 (incomplete) / Bot 'Ecthiscp' objective 429578 (quest 69965): data 0/6
+L47 ok 1 Ecthiscp quest 70135 complete | Bot 'Ecthiscp' quest 70135 add: status 3 (incomplete) / Bot 'Ecthiscp' quest 70135 complete: status 1 (complete)
+L53 ok 1 Ecthiscp skills (4) | 4 skills (0 set now)
+L49 ok 1 Ecthiscp reputation (1) | 1 reputations (1 set now)
+L50 ok 1 Ecthiscp currency (3) | 3 currencies (3 set now)
+L24 ok 1 Ecthiscp bags (14 lines) | bags: 14 lines, 2 items removed, 10 made
+L39 ok 1 Ecthiscp money 1308995 | money 1308995
+L48 ok 2 Ecthiscp chromietime 16 | Bot 'Ecthiscp 16' is now in Chromie Time 16 - df.
+L40 ok 3 Ecthiscp teleport 3630.42 -1161.01 142.59 2444 | Bot 'Ecthiscp' teleported from (1180.6, 3285.0) map 1481 to (3630.4, -1161.0, 142.6) map 2444 (the given coordinates).
+L40 ok 11 Ecthiscp facing 6.252 | facing 6.252
+L57 ok 0 Ecthiscp goal questing | Bot 'Ecthiscp' goal set to 'questing'.
+L58 ok 0 Ecthiscp route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\Intro & The Waking Shores (Full Zone)" step 127 | Bot 'Ecthiscp' staged at guide 'Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\Intro & The Waking Shores (Full Zone)' step_order 127 (index 219)
+Ecthiscp: created, Alliance, level 15, Havoc, talents 6/6, gear 16/16 ilvl 6.0, quests 53 rewarded 4 held, at 3630.42 -1161.01 142.59 2444 (map 2444 3630.4 -1161.0 142.6), goal questing
+Stage 'stuck1.stage' done: 21 lines, 21 ok, 0 failed, 0 refused, 0 timed out, 110 ms

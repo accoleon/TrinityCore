@@ -1,0 +1,177 @@
+L32 ok 34 Krarasia create 1 2 1 | Created bot 'Krarasia' (guid Player-1-000000F7) on game account 2#116, mode staged.
+L32 ok 1 Krarasia login | Bot 'Krarasia' is logging in (roster: enabled).
+L52 ok 38 Zokates create 22 11 0 | Created bot 'Zokates' (guid Player-1-000000F8) on game account 2#117, mode staged.
+L52 ok 0 Zokates login | Bot 'Zokates' is logging in (roster: enabled).
+L32 ok 51 Krarasia level 90 | Bot 'Krarasia' level 1 -> 90.
+L32 ok 3 Krarasia spec 66 | Bot 'Krarasia' specialization: protection.
+L52 ok 51 Zokates level 90 | Bot 'Zokates' level 1 -> 90.
+L52 ok 5 Zokates spec 104 | Bot 'Zokates' specialization: guardian.
+L72 ok 90 Traethei create 1 5 0 | Created bot 'Traethei' (guid Player-1-000000F9) on game account 2#118, mode staged.
+L72 ok 6 Traethei login | Bot 'Traethei' is logging in (roster: enabled).
+L92 ok 91 Niakrasith create 4 11 1 | Created bot 'Niakrasith' (guid Player-1-000000FA) on game account 2#119, mode staged.
+L92 ok 6 Niakrasith login | Bot 'Niakrasith' is logging in (roster: enabled).
+L113 ok 91 Ranok create 1 2 1 | Created bot 'Ranok' (guid Player-1-000000FB) on game account 2#120, mode staged.
+L113 ok 226 Ranok login | Bot 'Ranok' is logging in (roster: enabled).
+L33 ok 269 Krarasia talents | talents 82/82 applied (spec 66)
+L53 ok 269 Zokates talents | talents 82/82 applied (spec 104)
+L72 ok 269 Traethei level 90 | Bot 'Traethei' level 1 -> 90.
+L72 ok 1 Traethei spec 257 | Bot 'Traethei' specialization: holy.
+L92 ok 271 Niakrasith level 90 | Bot 'Niakrasith' level 1 -> 90.
+L92 ok 2 Niakrasith spec 105 | Bot 'Niakrasith' specialization: restoration.
+L113 ok 46 Ranok level 90 | Bot 'Ranok' level 1 -> 90.
+L113 ok 4 Ranok spec 65 | Bot 'Ranok' specialization: holy.
+L134 ok 359 Retiashel create 52 13 1 | Created bot 'Retiashel' (guid Player-1-000000FC) on game account 2#121, mode staged.
+L134 ok 5 Retiashel login | Bot 'Retiashel' is logging in (roster: enabled).
+L73 ok 85 Traethei talents | talents 82/82 applied (spec 257)
+L74 ok 3 Traethei gear 16 slots | gear 16/16: 0 kept, 16 equipped, 7 emptied, ilvl 327.1
+L93 ok 88 Niakrasith talents | talents 82/82 applied (spec 105)
+L94 ok 5 Niakrasith gear 17 slots | gear 17/17: 0 kept, 17 equipped, 6 emptied, ilvl 310.1
+L114 ok 90 Ranok talents | talents 82/82 applied (spec 65)
+L115 ok 7 Ranok gear 17 slots | gear 17/17: 0 kept, 17 equipped, 8 emptied, ilvl 298.2
+L154 ok 446 Thuteth create 11 2 0 | Created bot 'Thuteth' (guid Player-1-000000FD) on game account 2#122, mode staged.
+L154 ok 7 Thuteth login | Bot 'Thuteth' is logging in (roster: enabled).
+L134 ok 99 Retiashel level 90 | Bot 'Retiashel' level 10 -> 90.
+L134 ok 1 Retiashel spec 1468 | Bot 'Retiashel' specialization: preservation.
+L34 ok 129 Krarasia gear 16 slots | gear 16/16: 0 kept, 16 equipped, 8 emptied, ilvl 292.3
+L154 ok 44 Thuteth level 90 | Bot 'Thuteth' level 1 -> 90.
+L154 ok 3 Thuteth spec 65 | Bot 'Thuteth' specialization: holy.
+L174 ok 485 Vouziadraeth create 1 9 1 | Created bot 'Vouziadraeth' (guid Player-1-000000FE) on game account 2#123, mode staged.
+L174 ok 4 Vouziadraeth login | Bot 'Vouziadraeth' is logging in (roster: enabled).
+L135 ok 76 Retiashel talents | talents 82/82 applied (spec 1468)
+L155 ok 71 Thuteth talents | talents 82/82 applied (spec 65)
+L156 ok 3 Thuteth gear 16 slots | gear 16/16: 0 kept, 16 equipped, 8 emptied, ilvl 325.5
+L174 ok 75 Vouziadraeth level 90 | Bot 'Vouziadraeth' level 1 -> 90.
+L174 ok 5 Vouziadraeth spec 267 | Bot 'Vouziadraeth' specialization: destruction.
+L195 ok 558 Deltax create 11 7 0 | Created bot 'Deltax' (guid Player-1-000000FF) on game account 2#124, mode staged.
+L195 ok 6 Deltax login | Bot 'Deltax' is logging in (roster: enabled).
+L175 ok 33 Vouziadraeth talents | talents 82/82 applied (spec 267)
+L195 ok 34 Deltax level 90 | Bot 'Deltax' level 1 -> 90.
+L195 ok 2 Deltax spec 263 | Bot 'Deltax' specialization: enhancement.
+L217 ok 588 Mudraeflen create 52 13 1 | Created bot 'Mudraeflen' (guid Player-1-00000100) on game account 2#125, mode staged.
+L217 ok 3 Mudraeflen login | Bot 'Mudraeflen' is logging in (roster: enabled).
+L176 ok 186 Vouziadraeth gear 17 slots | gear 17/17: 0 kept, 17 equipped, 7 emptied, ilvl 268.3
+L196 ok 210 Deltax talents | talents 82/82 applied (spec 263)
+L197 fail 2 Deltax gear 18 slots | gear 17/18: 0 kept, 17 equipped, 8 emptied, ilvl 291.4 - failed: slot 18 item 179282: inventory result 65;
+L236 ok 798 Kraelu create 11 7 0 | Created bot 'Kraelu' (guid Player-1-00000101) on game account 2#126, mode staged.
+L236 ok 3 Kraelu login | Bot 'Kraelu' is logging in (roster: enabled).
+L217 ok 557 Mudraeflen level 90 | Bot 'Mudraeflen' level 10 -> 90.
+L217 ok 1 Mudraeflen spec 1467 | Bot 'Mudraeflen' specialization: devastation.
+L236 ok 514 Kraelu level 90 | Bot 'Kraelu' level 1 -> 90.
+L236 ok 2 Kraelu spec 262 | Bot 'Kraelu' specialization: elemental.
+L256 ok 1311 Delli create 11 7 0 | Created bot 'Delli' (guid Player-1-00000102) on game account 2#127, mode staged.
+L256 ok 3 Delli login | Bot 'Delli' is logging in (roster: enabled).
+L218 ok 252 Mudraeflen talents | talents 82/82 applied (spec 1467)
+L237 ok 106 Kraelu talents | talents 82/82 applied (spec 262)
+L238 ok 1 Kraelu gear 16 slots | gear 16/16: 0 kept, 16 equipped, 8 emptied, ilvl 307.8
+L256 ok 108 Delli level 90 | Bot 'Delli' level 1 -> 90.
+L256 ok 2 Delli spec 263 | Bot 'Delli' specialization: enhancement.
+L277 ok 1417 Checho create 4 12 0 | Created bot 'Checho' (guid Player-1-00000103) on game account 2#128, mode staged.
+L277 ok 4 Checho login | Bot 'Checho' is logging in (roster: enabled).
+L257 ok 40 Delli talents | talents 82/82 applied (spec 263)
+L258 ok 3 Delli gear 17 slots | gear 17/17: 0 kept, 17 equipped, 8 emptied, ilvl 281.3
+L277 ok 44 Checho level 90 | Bot 'Checho' level 8 -> 90.
+L277 ok 4 Checho spec 1480 | Bot 'Checho' specialization: devourer.
+L299 ok 1459 Bialael create 1 2 1 | Created bot 'Bialael' (guid Player-1-00000104) on game account 2#129, mode staged.
+L299 ok 6 Bialael login | Bot 'Bialael' is logging in (roster: enabled).
+L299 ok 23 Bialael level 90 | Bot 'Bialael' level 1 -> 90.
+L299 ok 1 Bialael spec 70 | Bot 'Bialael' specialization: retribution.
+L320 ok 1479 Biavorsei create 22 11 1 | Created bot 'Biavorsei' (guid Player-1-00000105) on game account 2#130, mode staged.
+L320 ok 3 Biavorsei login | Bot 'Biavorsei' is logging in (roster: enabled).
+L278 ok 48 Checho talents | talents 82/82 applied (spec 1480)
+L279 ok 3 Checho gear 18 slots | gear 18/18: 0 kept, 18 equipped, 16 emptied, ilvl 286.3
+L300 ok 55 Bialael talents | talents 82/82 applied (spec 70)
+L320 ok 56 Biavorsei level 90 | Bot 'Biavorsei' level 1 -> 90.
+L320 ok 1 Biavorsei spec 103 | Bot 'Biavorsei' specialization: feral.
+L340 ok 1534 Drousaetheit create 4 3 0 | Created bot 'Drousaetheit' (guid Player-1-00000106) on game account 2#131, mode staged.
+L340 ok 2 Drousaetheit login | Bot 'Drousaetheit' is logging in (roster: enabled).
+L321 ok 41 Biavorsei talents | talents 82/82 applied (spec 103)
+L340 ok 41 Drousaetheit level 90 | Bot 'Drousaetheit' level 1 -> 90.
+L340 ok 1 Drousaetheit spec 253 | Bot 'Drousaetheit' specialization: beast mastery.
+L301 ok 50 Bialael gear 17 slots | gear 17/17: 0 kept, 17 equipped, 7 emptied, ilvl 284.0
+L360 ok 1707 Bitrun create 3 1 0 | Created bot 'Bitrun' (guid Player-1-00000107) on game account 2#132, mode staged.
+L360 ok 1 Bitrun login | Bot 'Bitrun' is logging in (roster: enabled).
+L341 ok 138 Drousaetheit talents | talents 81/81 applied (spec 253)
+L342 ok 2 Drousaetheit gear 16 slots | gear 16/16: 0 kept, 16 equipped, 7 emptied, ilvl 243.6
+L382 ok 1713 Thoubuth create 3 3 1 | Created bot 'Thoubuth' (guid Player-1-00000108) on game account 2#133, mode staged.
+L382 ok 2 Thoubuth login | Bot 'Thoubuth' is logging in (roster: enabled).
+L360 ok 16 Bitrun level 90 | Bot 'Bitrun' level 1 -> 90.
+L360 ok 1 Bitrun spec 72 | Bot 'Bitrun' specialization: fury.
+L402 ok 1725 Shigarnos create 11 7 1 | Created bot 'Shigarnos' (guid Player-1-00000109) on game account 2#134, mode staged.
+L402 ok 2 Shigarnos login | Bot 'Shigarnos' is logging in (roster: enabled).
+L382 ok 47 Thoubuth level 90 | Bot 'Thoubuth' level 1 -> 90.
+L382 ok 1 Thoubuth spec 254 | Bot 'Thoubuth' specialization: marksmanship.
+L402 ok 36 Shigarnos level 90 | Bot 'Shigarnos' level 1 -> 90.
+L402 ok 3 Shigarnos spec 263 | Bot 'Shigarnos' specialization: enhancement.
+L361 ok 98 Bitrun talents | talents 82/82 applied (spec 72)
+L424 ok 1821 Vargelmiam create 7 9 0 | Created bot 'Vargelmiam' (guid Player-1-0000010A) on game account 2#135, mode staged.
+L424 ok 0 Vargelmiam login | Bot 'Vargelmiam' is logging in (roster: enabled).
+L383 ok 111 Thoubuth talents | talents 82/82 applied (spec 254)
+L384 ok 2 Thoubuth gear 16 slots | gear 16/16: 0 kept, 16 equipped, 7 emptied, ilvl 256.4
+L403 ok 113 Shigarnos talents | talents 82/82 applied (spec 263)
+L404 ok 5 Shigarnos gear 18 slots | gear 18/18: 0 kept, 18 equipped, 8 emptied, ilvl 291.6
+L424 ok 641 Vargelmiam level 90 | Bot 'Vargelmiam' level 1 -> 90.
+L424 ok 1 Vargelmiam spec 266 | Bot 'Vargelmiam' specialization: demonology.
+L362 ok 793 Bitrun gear 18 slots | gear 18/18: 0 kept, 18 equipped, 8 emptied, ilvl 244.2
+L136 ok 2441 Retiashel gear 16 slots | gear 16/16: 0 kept, 16 equipped, 12 emptied, ilvl 297.4
+L219 ok 1722 Mudraeflen gear 15 slots | gear 15/15: 0 kept, 15 equipped, 12 emptied, ilvl 328.2
+L443 ok 3401 Glaeshorn create 4 3 1 | Created bot 'Glaeshorn' (guid Player-1-0000010B) on game account 2#136, mode staged.
+L443 ok 0 Glaeshorn login | Bot 'Glaeshorn' is logging in (roster: enabled).
+L425 ok 942 Vargelmiam talents | talents 82/82 applied (spec 266)
+L426 ok 2 Vargelmiam gear 15 slots | gear 15/15: 0 kept, 15 equipped, 7 emptied, ilvl 309.8
+L463 ok 3406 Feidrem create 3 7 0 | Created bot 'Feidrem' (guid Player-1-0000010C) on game account 2#137, mode staged.
+L463 ok 2 Feidrem login | Bot 'Feidrem' is logging in (roster: enabled).
+L443 ok 14 Glaeshorn level 90 | Bot 'Glaeshorn' level 1 -> 90.
+L443 ok 1 Glaeshorn spec 253 | Bot 'Glaeshorn' specialization: beast mastery.
+L484 ok 3417 Druchelm create 1 8 1 | Created bot 'Druchelm' (guid Player-1-0000010D) on game account 2#138, mode staged.
+L484 ok 2 Druchelm login | Bot 'Druchelm' is logging in (roster: enabled).
+L463 ok 35 Feidrem level 90 | Bot 'Feidrem' level 1 -> 90.
+L463 ok 1 Feidrem spec 263 | Bot 'Feidrem' specialization: enhancement.
+L506 ok 3440 Sharkufein create 11 5 0 | Created bot 'Sharkufein' (guid Player-1-0000010E) on game account 2#139, mode staged.
+L506 ok 2 Sharkufein login | Bot 'Sharkufein' is logging in (roster: enabled).
+L444 ok 56 Glaeshorn talents | talents 82/82 applied (spec 253)
+L445 ok 1 Glaeshorn gear 16 slots | gear 16/16: 0 kept, 16 equipped, 7 emptied, ilvl 259.7
+L484 ok 57 Druchelm level 90 | Bot 'Druchelm' level 1 -> 90.
+L484 ok 2 Druchelm spec 62 | Bot 'Druchelm' specialization: arcane.
+L464 ok 64 Feidrem talents | talents 82/82 applied (spec 263)
+L465 ok 3 Feidrem gear 17 slots | gear 17/17: 0 kept, 17 equipped, 8 emptied, ilvl 259.9
+L506 ok 68 Sharkufein level 90 | Bot 'Sharkufein' level 1 -> 90.
+L506 ok 4 Sharkufein spec 258 | Bot 'Sharkufein' specialization: shadow.
+L527 ok 3507 Tukrars create 1 9 0 | Created bot 'Tukrars' (guid Player-1-0000010F) on game account 2#140, mode staged.
+L527 ok 6 Tukrars login | Bot 'Tukrars' is logging in (roster: enabled).
+L485 ok 43 Druchelm talents | talents 82/82 applied (spec 62)
+L486 ok 3 Druchelm gear 18 slots | gear 18/18: 0 kept, 18 equipped, 7 emptied, ilvl 291.6
+L507 ok 35 Sharkufein talents | talents 82/82 applied (spec 258)
+L508 ok 1 Sharkufein gear 17 slots | gear 17/17: 0 kept, 17 equipped, 7 emptied, ilvl 287.6
+L527 ok 37 Tukrars level 90 | Bot 'Tukrars' level 1 -> 90.
+L527 ok 3 Tukrars spec 267 | Bot 'Tukrars' specialization: destruction.
+L528 ok 21 Tukrars talents | talents 82/82 applied (spec 267)
+L529 fail 8 Tukrars gear 17 slots | gear 16/17: 0 kept, 16 equipped, 7 emptied, ilvl 298.1 - failed: slot 18 item 45581: inventory result 10;
+L54 ok 3745 Zokates gear 16 slots | gear 16/16: 0 kept, 16 equipped, 5 emptied, ilvl 265.6
+L322 ok 3972 Biavorsei gear 16 slots | gear 16/16: 0 kept, 16 equipped, 5 emptied, ilvl 299.4
+L548 ok 7 raid Krarasia,Zokates,Traethei,Niakrasith,Ranok,Retiashel,Thuteth,Vouziadraeth,Deltax,Mudraeflen,Kraelu,Delli,Checho,Bialael,Biavorsei,Drousaetheit,Bitrun,Thoubuth,Shigarnos,Vargelmiam,Glaeshorn,Feidrem,Druchelm,Sharkufein,Tukrars | raid led by 'Krarasia': 25 members (24 invited, 0 already in it)
+Krarasia: created, Alliance, level 90, Protection, talents 82/82, gear 16/16 ilvl 292.3, raid of 25, goal questing
+Zokates: created, Alliance, level 90, Guardian, talents 82/82, gear 15/16 ilvl 283.2, raid of 25, goal questing
+Traethei: created, Alliance, level 90, Holy, talents 82/82, gear 16/16 ilvl 327.1, raid of 25, goal questing
+Niakrasith: created, Alliance, level 90, Restoration, talents 82/82, gear 16/17 ilvl 329.4, raid of 25, goal questing
+Ranok: created, Alliance, level 90, Holy, talents 82/82, gear 16/17 ilvl 316.8, raid of 25, goal questing
+Retiashel: created, Alliance (race 52, the default form; alliance or horde picks one), level 90, Preservation, talents 82/82, gear 16/16 ilvl 297.4, raid of 25, goal questing
+Thuteth: created, Alliance, level 90, Holy, talents 82/82, gear 16/16 ilvl 325.5, raid of 25, goal questing
+Vouziadraeth: created, Alliance, level 90, Destruction, talents 82/82, gear 16/17 ilvl 285.0, raid of 25, goal questing
+Deltax: created, Alliance, level 90, Enhancement, talents 82/82, gear 16/18 ilvl 309.5, raid of 25, goal questing
+Mudraeflen: created, Alliance (race 52, the default form; alliance or horde picks one), level 90, Devastation, talents 82/82, gear 15/15 ilvl 328.2, raid of 25, goal questing
+Kraelu: created, Alliance, level 90, Elemental, talents 82/82, gear 16/16 ilvl 307.8, raid of 25, goal questing
+Delli: created, Alliance, level 90, Enhancement, talents 82/82, gear 16/17 ilvl 298.8, raid of 25, goal questing
+Checho: created, Alliance, level 90, Devourer, talents 82/82, gear 16/18 ilvl 321.9, raid of 25, goal questing
+Bialael: created, Alliance, level 90, Retribution, talents 82/82, gear 15/17 ilvl 321.7, raid of 25, goal questing
+Biavorsei: created, Alliance, level 90, Feral, talents 82/82, gear 15/16 ilvl 319.3, raid of 25, goal questing
+Drousaetheit: created, Alliance, level 90, Beast Mastery, talents 81/81, gear 15/16 ilvl 259.7, raid of 25, goal questing
+Bitrun: created, Alliance, level 90, Fury, talents 82/82, gear 16/18 ilvl 274.6, raid of 25, goal questing
+Thoubuth: created, Alliance, level 90, Marksmanship, talents 82/82, gear 15/16 ilvl 273.4, raid of 25, goal questing
+Shigarnos: created, Alliance, level 90, Enhancement, talents 82/82, gear 16/18 ilvl 327.9, raid of 25, goal questing
+Vargelmiam: created, Alliance, level 90, Demonology, talents 82/82, gear 15/15 ilvl 309.8, raid of 25, goal questing
+Glaeshorn: created, Alliance, level 90, Beast Mastery, talents 82/82, gear 15/16 ilvl 276.9, raid of 25, goal questing
+Feidrem: created, Alliance, level 90, Enhancement, talents 82/82, gear 16/17 ilvl 276.1, raid of 25, goal questing
+Druchelm: created, Alliance, level 90, Arcane, talents 82/82, gear 16/18 ilvl 327.9, raid of 25, goal questing
+Sharkufein: created, Alliance, level 90, Shadow, talents 82/82, gear 16/17 ilvl 305.6, raid of 25, goal questing
+Tukrars: created, Alliance, level 90, Destruction, talents 82/82, gear 16/17 ilvl 298.1, raid of 25, goal questing
+Stage 'fight5-staged.stage' done: 151 lines, 149 ok, 2 failed, 0 refused, 0 timed out, 5551 ms

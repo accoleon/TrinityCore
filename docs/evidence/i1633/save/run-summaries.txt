@@ -1,0 +1,12 @@
+INFO Stage 'raid26.stage' world thread: the runner's longest update 84 ms, its longest line 83 ms (L424 Edward gear provision dps raid)
+INFO Stage 'raid26.stage' done: 155 lines, 155 ok, 0 failed, 0 refused, 0 timed out, 104 ms
+INFO Stage 'raid26.stage' world thread: the runner's longest update 36 ms, its longest line 36 ms (L424 Edward gear provision dps raid)
+INFO Stage 'raid26.stage' done: 155 lines, 155 ok, 0 failed, 0 refused, 0 timed out, 48 ms
+INFO Stage 'party5.stage' world thread: the runner's longest update 2 ms, its longest line 1 ms (L7 Stpalb talents)
+INFO Stage 'party5.stage' done: 35 lines, 35 ok, 0 failed, 0 refused, 0 timed out, 26 ms
+# earlier boots of this round (read before the rebuilds that added the gear faction/race/level/reputation checks):
+INFO Stage 'lib10.stage' done: 60 lines, 58 ok, 2 failed, 0 refused, 0 timed out, 12496 ms
+INFO Stage 'lib10.stage' world thread: the runner's longest update 17 ms, its longest line 17 ms (L13 Tenwar create 1 1 0 (character row))
+INFO Stage 'fight5-staged.stage' done: 151 lines, 149 ok, 2 failed, 0 refused, 0 timed out, 5551 ms
+INFO Stage 'fight5-staged.stage' world thread: the runner's longest update 20 ms, its longest line 20 ms (L32 Krarasia create 1 2 1 (character row))
+INFO Stage 'stuck1.stage' world thread: the runner's longest update 6 ms, its longest line 5 ms

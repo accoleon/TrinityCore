@@ -1,0 +1,29 @@
+$ diff rt1.stage rt2.stage
+2,3c2,3
+< # saved: 2026-12-09 03:04:53 UTC
+< # Graham guid 86 account 33 bot saved as Grahamrt, offline, route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\Intro & The Waking Shores (Full Zone)" step 127, stopped: step_kills_bot ("Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\Intro & The Waking Shores (Full Zone)" step 221)
+---
+> # saved: 2026-12-09 03:06:04 UTC
+> # Grahamrt guid 235 account 106 bot, offline, route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\Intro & The Waking Shores (Full Zone)" step 127, not stopped
+
+$ diff rt2.stage rt2online.stage   # the same copy, offline (after its logout) and online (logged in again)
+2,3c2,3
+< # saved: 2026-12-09 03:06:04 UTC
+< # Grahamrt guid 235 account 106 bot, offline, route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\Intro & The Waking Shores (Full Zone)" step 127, not stopped
+---
+> # saved: 2026-12-09 03:06:30 UTC
+> # Grahamrt guid 235 account 106 bot, online, route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\Intro & The Waking Shores (Full Zone)" step 127, not stopped
+27c27
+<   at 2444 3628.27 -1157.53 142.42 5.335
+---
+>   at 2444 3628.27 -1157.53 142.42 3.649
+46a47
+>   skill 762 150/150
+
+$ diff stuck1.stage stuck2.stage
+2,3c2,3
+< # saved: 2026-12-09 03:06:56 UTC
+< # Ecthis guid 89 account 35 bot saved as Ecthiscp, offline, route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\Intro & The Waking Shores (Full Zone)" step 127, stopped: step_kills_bot ("Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\Intro & The Waking Shores (Full Zone)" step 221)
+---
+> # saved: 2026-12-09 03:07:07 UTC
+> # Ecthiscp guid 236 account 107 bot, online, route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\Intro & The Waking Shores (Full Zone)" step 127, not stopped

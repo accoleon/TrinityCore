@@ -1,0 +1,24 @@
+L5 ok 21 Grahamrt create 1 4 0 | Created bot 'Grahamrt' (guid Player-1-000000EB) on game account 2#104, mode staged.
+L5 ok 1 Grahamrt login | Bot 'Grahamrt' is logging in (roster: enabled).
+L5 ok 36 Grahamrt level 12 | Bot 'Grahamrt' level 1 -> 12.
+L5 ok 2 Grahamrt spec 260 | Bot 'Grahamrt' specialization: outlaw.
+L6 ok 361 Grahamrt talents | talents 3/3 applied (spec 260)
+L7 ok 1 Grahamrt gear 9 slots | gear 9/9: 0 kept, 9 equipped, 7 emptied, ilvl 12.0
+L28 ok 1 Grahamrt quests rewarded (53) | 53 quests rewarded (53 set now)
+L31 ok 1 Grahamrt quest 66101 held | Bot 'Grahamrt' quest 66101 add: status 3 (incomplete) / Bot 'Grahamrt' objective 423899 (quest 66101): data 0/1 / Bot 'Grahamrt' objective 423900 (quest 66101): data 0/1 / Bot 'Grahamrt' objective 423901 (quest 66101): data 0/1 / Bot 'Grahamrt' objective 423902 (quest 66101): data 0/1
+L32 ok 1 Grahamrt quest 66112 held | Bot 'Grahamrt' quest 66112 add: status 3 (incomplete) / Bot 'Grahamrt' objective 428921 (quest 66112): data 0/1 / Bot 'Grahamrt' objective 428922 (quest 66112): data 1/1
+L33 ok 1 Grahamrt quest 69965 held | Bot 'Grahamrt' quest 69965 add: status 3 (incomplete) / Bot 'Grahamrt' objective 429578 (quest 69965): data 0/6
+L34 ok 1 Grahamrt quest 70135 complete | Bot 'Grahamrt' quest 70135 add: status 3 (incomplete) / Bot 'Grahamrt' quest 70135 complete: status 1 (complete)
+L46 ok 1 Grahamrt skills (3) | 3 skills (0 set now)
+L36 ok 1 Grahamrt reputation (7) | 7 reputations (7 set now)
+L43 ok 2 Grahamrt currency (3) | 3 currencies (3 set now)
+L17 ok 2 Grahamrt bags (8 lines) | bags: 8 lines, 1 items removed, 8 made
+L26 ok 2 Grahamrt money 904387 | money 904387
+L35 ok 2 Grahamrt chromietime 16 | Bot 'Grahamrt 16' is now in Chromie Time 16 - df.
+L27 ok 3 Grahamrt teleport 3628.27 -1157.53 142.42 2444 | Bot 'Grahamrt' teleported from (-8914.6, -133.9) map 0 to (3628.3, -1157.5, 142.4) map 2444 (the given coordinates).
+L27 ok 26 Grahamrt facing 5.335 | facing 5.335
+L49 ok 1 Grahamrt goal questing | Bot 'Grahamrt' goal set to 'questing'.
+L50 ok 1 Grahamrt route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\Intro & The Waking Shores (Full Zone)" step 127 | Bot 'Grahamrt' staged at guide 'Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\Intro & The Waking Shores (Full Zone)' step_order 127 (index 219)
+L51 ok 1 Grahamrt .bots logout Grahamrt | Bot 'Grahamrt' has been logged out and parked (the auto-login pool will leave it offline; `.bots login` brings it back).
+Grahamrt: created, offline
+Stage 'rt1-frozen.stage' done: 22 lines, 22 ok, 0 failed, 0 refused, 0 timed out, 444 ms

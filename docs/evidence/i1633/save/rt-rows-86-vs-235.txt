@@ -1,0 +1,37 @@
+== inventory (character_inventory + item_instance; bonus lists sorted): guid 86 17 rows, guid 235 17 rows
+10,15c10,15
+< top	30	57247	1		0	11
+< top	31	57251	1		0	11
+< top	32	188213	1		0	11
+< top	35	6948	1		0	75
+< top	36	118	3		0	11
+< top	37	159	8		0	11
+---
+> top	30	57247	1		0	0
+> top	31	57251	1		0	0
+> top	32	188213	1		0	0
+> top	35	6948	1		0	0
+> top	36	118	3		0	0
+> top	37	159	8		0	0
+== character_reputation (standing<>0): guid 86 7 rows, guid 235 7 rows
+   equal
+== character_currency: guid 86 3 rows, guid 235 3 rows
+   equal
+== character_skills: guid 86 24 rows, guid 235 24 rows
+   equal
+== character_queststatus: guid 86 4 rows, guid 235 4 rows
+   equal
+== character_queststatus_objectives: guid 86 2 rows, guid 235 2 rows
+   equal
+== character_queststatus_rewarded: guid 86 53 rows, guid 235 54 rows
+53a54
+> 79573
+== characters (identity, money, position, chromie time, spec): guid 86 1 rows, guid 235 1 rows
+   equal
+== character_bot_route: guid 86 1 rows, guid 235 1 rows
+   equal
+== character_bot_goal: guid 86 1 rows, guid 235 1 rows
+   equal
+== character_spell: guid 86 0 rows, guid 235 1 rows
+0a1
+> 376777

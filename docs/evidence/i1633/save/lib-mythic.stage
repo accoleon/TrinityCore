@@ -1,0 +1,310 @@
+# every mythic template of the stage library, one bot each (check only)
+include library/the-venomous-abyss/mythic/deathknight-blood.p25.stage
+include library/the-venomous-abyss/mythic/deathknight-blood.p50.stage
+include library/the-venomous-abyss/mythic/deathknight-blood.p90.stage
+include library/the-venomous-abyss/mythic/deathknight-blood.top.stage
+include library/the-venomous-abyss/mythic/deathknight-frost.p25.stage
+include library/the-venomous-abyss/mythic/deathknight-frost.p50.stage
+include library/the-venomous-abyss/mythic/deathknight-frost.p90.stage
+include library/the-venomous-abyss/mythic/deathknight-frost.top.stage
+include library/the-venomous-abyss/mythic/deathknight-unholy.p25.stage
+include library/the-venomous-abyss/mythic/deathknight-unholy.p50.stage
+include library/the-venomous-abyss/mythic/deathknight-unholy.p90.stage
+include library/the-venomous-abyss/mythic/deathknight-unholy.top.stage
+include library/the-venomous-abyss/mythic/demonhunter-devourer.p25.stage
+include library/the-venomous-abyss/mythic/demonhunter-devourer.p50.stage
+include library/the-venomous-abyss/mythic/demonhunter-devourer.p90.stage
+include library/the-venomous-abyss/mythic/demonhunter-devourer.top.stage
+include library/the-venomous-abyss/mythic/demonhunter-havoc.p25.stage
+include library/the-venomous-abyss/mythic/demonhunter-havoc.p50.stage
+include library/the-venomous-abyss/mythic/demonhunter-havoc.p90.stage
+include library/the-venomous-abyss/mythic/demonhunter-havoc.top.stage
+include library/the-venomous-abyss/mythic/demonhunter-vengeance.p25.stage
+include library/the-venomous-abyss/mythic/demonhunter-vengeance.p50.stage
+include library/the-venomous-abyss/mythic/demonhunter-vengeance.p90.stage
+include library/the-venomous-abyss/mythic/demonhunter-vengeance.top.stage
+include library/the-venomous-abyss/mythic/druid-balance.p25.stage
+include library/the-venomous-abyss/mythic/druid-balance.p50.stage
+include library/the-venomous-abyss/mythic/druid-balance.p90.stage
+include library/the-venomous-abyss/mythic/druid-balance.top.stage
+include library/the-venomous-abyss/mythic/druid-feral.p25.stage
+include library/the-venomous-abyss/mythic/druid-feral.p50.stage
+include library/the-venomous-abyss/mythic/druid-feral.p90.stage
+include library/the-venomous-abyss/mythic/druid-feral.top.stage
+include library/the-venomous-abyss/mythic/druid-guardian.p25.stage
+include library/the-venomous-abyss/mythic/druid-guardian.p50.stage
+include library/the-venomous-abyss/mythic/druid-guardian.p90.stage
+include library/the-venomous-abyss/mythic/druid-guardian.top.stage
+include library/the-venomous-abyss/mythic/druid-restoration.p25.stage
+include library/the-venomous-abyss/mythic/druid-restoration.p50.stage
+include library/the-venomous-abyss/mythic/druid-restoration.p90.stage
+include library/the-venomous-abyss/mythic/druid-restoration.top.stage
+include library/the-venomous-abyss/mythic/evoker-augmentation.p25.stage
+include library/the-venomous-abyss/mythic/evoker-augmentation.p50.stage
+include library/the-venomous-abyss/mythic/evoker-augmentation.p90.stage
+include library/the-venomous-abyss/mythic/evoker-augmentation.top.stage
+include library/the-venomous-abyss/mythic/evoker-devastation.p25.stage
+include library/the-venomous-abyss/mythic/evoker-devastation.p50.stage
+include library/the-venomous-abyss/mythic/evoker-devastation.p90.stage
+include library/the-venomous-abyss/mythic/evoker-devastation.top.stage
+include library/the-venomous-abyss/mythic/evoker-preservation.p25.stage
+include library/the-venomous-abyss/mythic/evoker-preservation.p50.stage
+include library/the-venomous-abyss/mythic/evoker-preservation.p90.stage
+include library/the-venomous-abyss/mythic/evoker-preservation.top.stage
+include library/the-venomous-abyss/mythic/hunter-beastmastery.p25.stage
+include library/the-venomous-abyss/mythic/hunter-beastmastery.p50.stage
+include library/the-venomous-abyss/mythic/hunter-beastmastery.p90.stage
+include library/the-venomous-abyss/mythic/hunter-beastmastery.top.stage
+include library/the-venomous-abyss/mythic/hunter-marksmanship.p25.stage
+include library/the-venomous-abyss/mythic/hunter-marksmanship.p50.stage
+include library/the-venomous-abyss/mythic/hunter-marksmanship.p90.stage
+include library/the-venomous-abyss/mythic/hunter-marksmanship.top.stage
+include library/the-venomous-abyss/mythic/hunter-survival.p25.stage
+include library/the-venomous-abyss/mythic/hunter-survival.p50.stage
+include library/the-venomous-abyss/mythic/hunter-survival.p90.stage
+include library/the-venomous-abyss/mythic/hunter-survival.top.stage
+include library/the-venomous-abyss/mythic/mage-arcane.p25.stage
+include library/the-venomous-abyss/mythic/mage-arcane.p50.stage
+include library/the-venomous-abyss/mythic/mage-arcane.p90.stage
+include library/the-venomous-abyss/mythic/mage-arcane.top.stage
+include library/the-venomous-abyss/mythic/mage-fire.p25.stage
+include library/the-venomous-abyss/mythic/mage-fire.p50.stage
+include library/the-venomous-abyss/mythic/mage-fire.p90.stage
+include library/the-venomous-abyss/mythic/mage-fire.top.stage
+include library/the-venomous-abyss/mythic/mage-frost.p25.stage
+include library/the-venomous-abyss/mythic/mage-frost.p50.stage
+include library/the-venomous-abyss/mythic/mage-frost.p90.stage
+include library/the-venomous-abyss/mythic/mage-frost.top.stage
+include library/the-venomous-abyss/mythic/monk-brewmaster.p25.stage
+include library/the-venomous-abyss/mythic/monk-brewmaster.p50.stage
+include library/the-venomous-abyss/mythic/monk-brewmaster.p90.stage
+include library/the-venomous-abyss/mythic/monk-brewmaster.top.stage
+include library/the-venomous-abyss/mythic/monk-mistweaver.p25.stage
+include library/the-venomous-abyss/mythic/monk-mistweaver.p50.stage
+include library/the-venomous-abyss/mythic/monk-mistweaver.p90.stage
+include library/the-venomous-abyss/mythic/monk-mistweaver.top.stage
+include library/the-venomous-abyss/mythic/monk-windwalker.p25.stage
+include library/the-venomous-abyss/mythic/monk-windwalker.p50.stage
+include library/the-venomous-abyss/mythic/monk-windwalker.p90.stage
+include library/the-venomous-abyss/mythic/monk-windwalker.top.stage
+include library/the-venomous-abyss/mythic/paladin-holy.p25.stage
+include library/the-venomous-abyss/mythic/paladin-holy.p50.stage
+include library/the-venomous-abyss/mythic/paladin-holy.p90.stage
+include library/the-venomous-abyss/mythic/paladin-holy.top.stage
+include library/the-venomous-abyss/mythic/paladin-protection.p25.stage
+include library/the-venomous-abyss/mythic/paladin-protection.p50.stage
+include library/the-venomous-abyss/mythic/paladin-protection.p90.stage
+include library/the-venomous-abyss/mythic/paladin-protection.top.stage
+include library/the-venomous-abyss/mythic/paladin-retribution.p25.stage
+include library/the-venomous-abyss/mythic/paladin-retribution.p50.stage
+include library/the-venomous-abyss/mythic/paladin-retribution.p90.stage
+include library/the-venomous-abyss/mythic/paladin-retribution.top.stage
+include library/the-venomous-abyss/mythic/priest-discipline.top.stage
+include library/the-venomous-abyss/mythic/priest-holy.p25.stage
+include library/the-venomous-abyss/mythic/priest-holy.p50.stage
+include library/the-venomous-abyss/mythic/priest-holy.p90.stage
+include library/the-venomous-abyss/mythic/priest-holy.top.stage
+include library/the-venomous-abyss/mythic/priest-shadow.p25.stage
+include library/the-venomous-abyss/mythic/priest-shadow.p50.stage
+include library/the-venomous-abyss/mythic/priest-shadow.p90.stage
+include library/the-venomous-abyss/mythic/priest-shadow.top.stage
+include library/the-venomous-abyss/mythic/rogue-assassination.p25.stage
+include library/the-venomous-abyss/mythic/rogue-assassination.p50.stage
+include library/the-venomous-abyss/mythic/rogue-assassination.p90.stage
+include library/the-venomous-abyss/mythic/rogue-assassination.top.stage
+include library/the-venomous-abyss/mythic/rogue-outlaw.top.stage
+include library/the-venomous-abyss/mythic/rogue-subtlety.p25.stage
+include library/the-venomous-abyss/mythic/rogue-subtlety.p50.stage
+include library/the-venomous-abyss/mythic/rogue-subtlety.p90.stage
+include library/the-venomous-abyss/mythic/rogue-subtlety.top.stage
+include library/the-venomous-abyss/mythic/shaman-elemental.p25.stage
+include library/the-venomous-abyss/mythic/shaman-elemental.p50.stage
+include library/the-venomous-abyss/mythic/shaman-elemental.p90.stage
+include library/the-venomous-abyss/mythic/shaman-elemental.top.stage
+include library/the-venomous-abyss/mythic/shaman-enhancement.p25.stage
+include library/the-venomous-abyss/mythic/shaman-enhancement.p50.stage
+include library/the-venomous-abyss/mythic/shaman-enhancement.p90.stage
+include library/the-venomous-abyss/mythic/shaman-enhancement.top.stage
+include library/the-venomous-abyss/mythic/shaman-restoration.p25.stage
+include library/the-venomous-abyss/mythic/shaman-restoration.p50.stage
+include library/the-venomous-abyss/mythic/shaman-restoration.p90.stage
+include library/the-venomous-abyss/mythic/shaman-restoration.top.stage
+include library/the-venomous-abyss/mythic/warlock-affliction.p25.stage
+include library/the-venomous-abyss/mythic/warlock-affliction.p50.stage
+include library/the-venomous-abyss/mythic/warlock-affliction.p90.stage
+include library/the-venomous-abyss/mythic/warlock-affliction.top.stage
+include library/the-venomous-abyss/mythic/warlock-demonology.p25.stage
+include library/the-venomous-abyss/mythic/warlock-demonology.p50.stage
+include library/the-venomous-abyss/mythic/warlock-demonology.p90.stage
+include library/the-venomous-abyss/mythic/warlock-demonology.top.stage
+include library/the-venomous-abyss/mythic/warlock-destruction.p25.stage
+include library/the-venomous-abyss/mythic/warlock-destruction.p50.stage
+include library/the-venomous-abyss/mythic/warlock-destruction.p90.stage
+include library/the-venomous-abyss/mythic/warlock-destruction.top.stage
+include library/the-venomous-abyss/mythic/warrior-arms.p25.stage
+include library/the-venomous-abyss/mythic/warrior-arms.p50.stage
+include library/the-venomous-abyss/mythic/warrior-arms.p90.stage
+include library/the-venomous-abyss/mythic/warrior-arms.top.stage
+include library/the-venomous-abyss/mythic/warrior-fury.p25.stage
+include library/the-venomous-abyss/mythic/warrior-fury.p50.stage
+include library/the-venomous-abyss/mythic/warrior-fury.p90.stage
+include library/the-venomous-abyss/mythic/warrior-fury.top.stage
+include library/the-venomous-abyss/mythic/warrior-protection.p25.stage
+include library/the-venomous-abyss/mythic/warrior-protection.p50.stage
+include library/the-venomous-abyss/mythic/warrior-protection.p90.stage
+include library/the-venomous-abyss/mythic/warrior-protection.top.stage
+
+bot LibMbaba Human Male deathknight 90 from deathknight_blood_p25
+bot LibMbada Human Male deathknight 90 from deathknight_blood_p50
+bot LibMbafa Human Male deathknight 90 from deathknight_blood_p90
+bot LibMbaga Human Male deathknight 90 from deathknight_blood_top
+bot LibMbaka Human Male deathknight 90 from deathknight_frost_p25
+bot LibMbala Human Male deathknight 90 from deathknight_frost_p50
+bot LibMbama Human Male deathknight 90 from deathknight_frost_p90
+bot LibMbana Human Male deathknight 90 from deathknight_frost_top
+bot LibMbapa Human Male deathknight 90 from deathknight_unholy_p25
+bot LibMbara Human Male deathknight 90 from deathknight_unholy_p50
+bot LibMbasa Human Male deathknight 90 from deathknight_unholy_p90
+bot LibMbata Human Male deathknight 90 from deathknight_unholy_top
+bot LibMbava NightElf Male demonhunter 90 from demonhunter_devourer_p25
+bot LibMbaza NightElf Male demonhunter 90 from demonhunter_devourer_p50
+bot LibMbabe NightElf Male demonhunter 90 from demonhunter_devourer_p90
+bot LibMbade NightElf Male demonhunter 90 from demonhunter_devourer_top
+bot LibMbafe NightElf Male demonhunter 90 from demonhunter_havoc_p25
+bot LibMbage NightElf Male demonhunter 90 from demonhunter_havoc_p50
+bot LibMbake NightElf Male demonhunter 90 from demonhunter_havoc_p90
+bot LibMbale NightElf Male demonhunter 90 from demonhunter_havoc_top
+bot LibMbame NightElf Male demonhunter 90 from demonhunter_vengeance_p25
+bot LibMbane NightElf Male demonhunter 90 from demonhunter_vengeance_p50
+bot LibMbape NightElf Male demonhunter 90 from demonhunter_vengeance_p90
+bot LibMbare NightElf Male demonhunter 90 from demonhunter_vengeance_top
+bot LibMbase NightElf Male druid 90 from druid_balance_p25
+bot LibMbate NightElf Male druid 90 from druid_balance_p50
+bot LibMbave NightElf Male druid 90 from druid_balance_p90
+bot LibMbaze NightElf Male druid 90 from druid_balance_top
+bot LibMbabi NightElf Male druid 90 from druid_feral_p25
+bot LibMbadi NightElf Male druid 90 from druid_feral_p50
+bot LibMbafi NightElf Male druid 90 from druid_feral_p90
+bot LibMbagi NightElf Male druid 90 from druid_feral_top
+bot LibMbaki NightElf Male druid 90 from druid_guardian_p25
+bot LibMbali NightElf Male druid 90 from druid_guardian_p50
+bot LibMbami NightElf Male druid 90 from druid_guardian_p90
+bot LibMbani NightElf Male druid 90 from druid_guardian_top
+bot LibMbapi NightElf Male druid 90 from druid_restoration_p25
+bot LibMbari NightElf Male druid 90 from druid_restoration_p50
+bot LibMbasi NightElf Male druid 90 from druid_restoration_p90
+bot LibMbati NightElf Male druid 90 from druid_restoration_top
+bot LibMbavi Dracthyr alliance Male evoker 90 from evoker_augmentation_p25
+bot LibMbazi Dracthyr alliance Male evoker 90 from evoker_augmentation_p50
+bot LibMbabo Dracthyr alliance Male evoker 90 from evoker_augmentation_p90
+bot LibMbado Dracthyr alliance Male evoker 90 from evoker_augmentation_top
+bot LibMbafo Dracthyr alliance Male evoker 90 from evoker_devastation_p25
+bot LibMbago Dracthyr alliance Male evoker 90 from evoker_devastation_p50
+bot LibMbako Dracthyr alliance Male evoker 90 from evoker_devastation_p90
+bot LibMbalo Dracthyr alliance Male evoker 90 from evoker_devastation_top
+bot LibMbamo Dracthyr alliance Male evoker 90 from evoker_preservation_p25
+bot LibMbano Dracthyr alliance Male evoker 90 from evoker_preservation_p50
+bot LibMbapo Dracthyr alliance Male evoker 90 from evoker_preservation_p90
+bot LibMbaro Dracthyr alliance Male evoker 90 from evoker_preservation_top
+bot LibMbaso Human Male hunter 90 from hunter_beastmastery_p25
+bot LibMbato Human Male hunter 90 from hunter_beastmastery_p50
+bot LibMbavo Human Male hunter 90 from hunter_beastmastery_p90
+bot LibMbazo Human Male hunter 90 from hunter_beastmastery_top
+bot LibMbabu Human Male hunter 90 from hunter_marksmanship_p25
+bot LibMbadu Human Male hunter 90 from hunter_marksmanship_p50
+bot LibMbafu Human Male hunter 90 from hunter_marksmanship_p90
+bot LibMbagu Human Male hunter 90 from hunter_marksmanship_top
+bot LibMbaku Human Male hunter 90 from hunter_survival_p25
+bot LibMbalu Human Male hunter 90 from hunter_survival_p50
+bot LibMbamu Human Male hunter 90 from hunter_survival_p90
+bot LibMbanu Human Male hunter 90 from hunter_survival_top
+bot LibMbapu Human Male mage 90 from mage_arcane_p25
+bot LibMbaru Human Male mage 90 from mage_arcane_p50
+bot LibMbasu Human Male mage 90 from mage_arcane_p90
+bot LibMbatu Human Male mage 90 from mage_arcane_top
+bot LibMbavu Human Male mage 90 from mage_fire_p25
+bot LibMbazu Human Male mage 90 from mage_fire_p50
+bot LibMdaba Human Male mage 90 from mage_fire_p90
+bot LibMdada Human Male mage 90 from mage_fire_top
+bot LibMdafa Human Male mage 90 from mage_frost_p25
+bot LibMdaga Human Male mage 90 from mage_frost_p50
+bot LibMdaka Human Male mage 90 from mage_frost_p90
+bot LibMdala Human Male mage 90 from mage_frost_top
+bot LibMdama Human Male monk 90 from monk_brewmaster_p25
+bot LibMdana Human Male monk 90 from monk_brewmaster_p50
+bot LibMdapa Human Male monk 90 from monk_brewmaster_p90
+bot LibMdara Human Male monk 90 from monk_brewmaster_top
+bot LibMdasa Human Male monk 90 from monk_mistweaver_p25
+bot LibMdata Human Male monk 90 from monk_mistweaver_p50
+bot LibMdava Human Male monk 90 from monk_mistweaver_p90
+bot LibMdaza orc Male monk 90 from monk_mistweaver_top
+bot LibMdabe Human Male monk 90 from monk_windwalker_p25
+bot LibMdade Human Male monk 90 from monk_windwalker_p50
+bot LibMdafe Human Male monk 90 from monk_windwalker_p90
+bot LibMdage Human Male monk 90 from monk_windwalker_top
+bot LibMdake tauren Male paladin 90 from paladin_holy_p25
+bot LibMdale Human Male paladin 90 from paladin_holy_p50
+bot LibMdame Human Male paladin 90 from paladin_holy_p90
+bot LibMdane Human Male paladin 90 from paladin_holy_top
+bot LibMdape Human Male paladin 90 from paladin_protection_p25
+bot LibMdare Human Male paladin 90 from paladin_protection_p50
+bot LibMdase Human Male paladin 90 from paladin_protection_p90
+bot LibMdate Human Male paladin 90 from paladin_protection_top
+bot LibMdave Human Male paladin 90 from paladin_retribution_p25
+bot LibMdaze Human Male paladin 90 from paladin_retribution_p50
+bot LibMdabi Human Male paladin 90 from paladin_retribution_p90
+bot LibMdadi Human Male paladin 90 from paladin_retribution_top
+bot LibMdafi Human Male priest 90 from priest_discipline_top
+bot LibMdagi Human Male priest 90 from priest_holy_p25
+bot LibMdaki Human Male priest 90 from priest_holy_p50
+bot LibMdali Human Male priest 90 from priest_holy_p90
+bot LibMdami Human Male priest 90 from priest_holy_top
+bot LibMdani Human Male priest 90 from priest_shadow_p25
+bot LibMdapi Human Male priest 90 from priest_shadow_p50
+bot LibMdari Human Male priest 90 from priest_shadow_p90
+bot LibMdasi Human Male priest 90 from priest_shadow_top
+bot LibMdati Human Male rogue 90 from rogue_assassination_p25
+bot LibMdavi orc Male rogue 90 from rogue_assassination_p50
+bot LibMdazi Human Male rogue 90 from rogue_assassination_p90
+bot LibMdabo Human Male rogue 90 from rogue_assassination_top
+bot LibMdado Human Male rogue 90 from rogue_outlaw_top
+bot LibMdafo Human Male rogue 90 from rogue_subtlety_p25
+bot LibMdago Human Male rogue 90 from rogue_subtlety_p50
+bot LibMdako Human Male rogue 90 from rogue_subtlety_p90
+bot LibMdalo Human Male rogue 90 from rogue_subtlety_top
+bot LibMdamo Dwarf Male shaman 90 from shaman_elemental_p25
+bot LibMdano Dwarf Male shaman 90 from shaman_elemental_p50
+bot LibMdapo Dwarf Male shaman 90 from shaman_elemental_p90
+bot LibMdaro Dwarf Male shaman 90 from shaman_elemental_top
+bot LibMdaso Dwarf Male shaman 90 from shaman_enhancement_p25
+bot LibMdato Dwarf Male shaman 90 from shaman_enhancement_p50
+bot LibMdavo Dwarf Male shaman 90 from shaman_enhancement_p90
+bot LibMdazo Dwarf Male shaman 90 from shaman_enhancement_top
+bot LibMdabu Dwarf Male shaman 90 from shaman_restoration_p25
+bot LibMdadu Dwarf Male shaman 90 from shaman_restoration_p50
+bot LibMdafu Dwarf Male shaman 90 from shaman_restoration_p90
+bot LibMdagu Dwarf Male shaman 90 from shaman_restoration_top
+bot LibMdaku Human Male warlock 90 from warlock_affliction_p25
+bot LibMdalu Human Male warlock 90 from warlock_affliction_p50
+bot LibMdamu Human Male warlock 90 from warlock_affliction_p90
+bot LibMdanu Human Male warlock 90 from warlock_affliction_top
+bot LibMdapu Human Male warlock 90 from warlock_demonology_p25
+bot LibMdaru Human Male warlock 90 from warlock_demonology_p50
+bot LibMdasu Human Male warlock 90 from warlock_demonology_p90
+bot LibMdatu Human Male warlock 90 from warlock_demonology_top
+bot LibMdavu Human Male warlock 90 from warlock_destruction_p25
+bot LibMdazu Human Male warlock 90 from warlock_destruction_p50
+bot LibMfaba Human Male warlock 90 from warlock_destruction_p90
+bot LibMfada Human Male warlock 90 from warlock_destruction_top
+bot LibMfafa Human Male warrior 90 from warrior_arms_p25
+bot LibMfaga Human Male warrior 90 from warrior_arms_p50
+bot LibMfaka Human Male warrior 90 from warrior_arms_p90
+bot LibMfala Human Male warrior 90 from warrior_arms_top
+bot LibMfama Human Male warrior 90 from warrior_fury_p25
+bot LibMfana Human Male warrior 90 from warrior_fury_p50
+bot LibMfapa Human Male warrior 90 from warrior_fury_p90
+bot LibMfara Human Male warrior 90 from warrior_fury_top
+bot LibMfasa Human Male warrior 90 from warrior_protection_p25
+bot LibMfata Human Male warrior 90 from warrior_protection_p50
+bot LibMfava Human Male warrior 90 from warrior_protection_p90
+bot LibMfaza Human Male warrior 90 from warrior_protection_top
