@@ -322,6 +322,8 @@ private:
     FollowStop _stop;
     /// When the follower's path to the anchor was first seen cut (no stop passed, out of combat); 0 = not cut.
     uint32 _stopCutSinceMs = 0;
+    /// The zone the bot's level-dependent skill spells were last learned in (0 = not yet this session).
+    uint32 _skillSpellsZone = 0;
     /// The picks the current cut hold ran (one per BOT_STOP_TEST_MS), on the teleport row.
     uint32 _stopCutPicks = 0;
     /// The current cut hold already wrote its `mode=hold` row (the teleport could not help: the follower stands
