@@ -1,0 +1,595 @@
+# Run 24: run 20's wing 1 roster (wing1-tc.stage) under fresh names (suffix 'al'); both run-24 rosters queue for the raid finder
+# at once (Bot.Raid.Enabled = 1, Bot.Raid.DungeonId = "3316"), each a full 2-tank, 5-healer, 18-damage raid.
+
+defaults
+  level 90
+  goal raiding
+
+bot Agdemal dwarf male shaman restoration
+  spec restoration
+  .bots logout Agdem
+  .bots logout Yves
+  .bots logout Sarsam
+  .bots logout Halsey
+  .bots logout Fanley
+  .bots logout Kevyn
+  .bots logout Jayson
+  .bots logout Hrwarr
+  .bots logout Hrdruid
+  .bots logout Zenet
+  .bots logout Kozal
+  .bots logout Wgwarr
+  .bots logout Wghunt
+  .bots logout Wgdruid
+  .bots logout Wgmage
+  .bots logout Anders
+  .bots logout Argyll
+  .bots logout Joel
+  .bots logout Gunnar
+  .bots logout Korban
+  .bots logout Elrond
+  .bots logout Keelor
+  .bots logout Maddox
+  .bots logout Benes
+  .bots logout Gregory
+  .bots give Agdemal 271483 1 0 6652;12846;13692;13696;13698 0
+  .bots give Agdemal 272228 1 0 6652;12846;13668 1
+  .bots give Agdemal 271481 1 0 6652;12846;13334;13694;13697 2
+  .bots give Agdemal 271486 1 0 6652;12846;13690;13698 4
+  .bots give Agdemal 272253 1 0 6652;12838;13662;13695 5
+  .bots give Agdemal 271482 1 0 6652;12846;13693;13698 6
+  .bots give Agdemal 268233 1 0 6652;12846;13334;13662 7
+  .bots give Agdemal 156029 1 0 7756;8902;12699;12846;13662;13695 8
+  .bots give Agdemal 271484 1 0 6652;12846;13334;13691;13697 9
+  .bots give Agdemal 272150 1 0 6652;12846;13668 10
+  .bots give Agdemal 272149 1 0 6652;12842;13668 11
+  .bots give Agdemal 270175 1 0 6652;12838;13333 12
+  .bots give Agdemal 274493 1 0 6652;12846 13
+  .bots give Agdemal 239656 1 0 8793;8960;12214;12384;12497;13667;13751;13836;14001 14
+  .bots give Agdemal 237850 1 0 8793;8960;12214;12497;13751;13771;13836;14001 15
+  .bots give Agdemal 272269 1 0 43;12846 16
+  .bots give Agdemal 272228 1 0 6652;12846;13668 1
+  .bots give Agdemal 271481 1 0 6652;12846;13334;13694;13697 2
+  .bots give Agdemal 271486 1 0 6652;12846;13690;13698 4
+  .bots give Agdemal 272253 1 0 6652;12838;13662;13695 5
+  .bots give Agdemal 271482 1 0 6652;12846;13693;13698 6
+  .bots give Agdemal 268233 1 0 6652;12846;13334;13662 7
+  .bots give Agdemal 156029 1 0 7756;8902;12699;12846;13662;13695 8
+  .bots give Agdemal 271484 1 0 6652;12846;13334;13691;13697 9
+
+bot Yvesal human male warlock affliction
+  spec affliction
+  .bots give Yvesal 271546 1 0 6652;12846;13692;13696;13698 0
+  .bots give Yvesal 272228 1 0 6652;12845;13668 1
+  .bots give Yvesal 271544 1 0 1558;6652;12841;13694;13697 2
+  .bots give Yvesal 271549 1 0 1574;6652;12846;13690;13698 4
+  .bots give Yvesal 272237 1 0 6652;12842;13662;13696 5
+  .bots give Yvesal 271545 1 0 1574;6652;12846;13693;13698 6
+  .bots give Yvesal 272232 1 0 6652;12838;13662 7
+  .bots give Yvesal 272238 1 0 6652;12842;13662;13696 8
+  .bots give Yvesal 271547 1 0 6652;12842;13691;13697 9
+  .bots give Yvesal 272150 1 0 6652;12846;13668 10
+  .bots give Yvesal 251513 1 0 8960;12214;12497;13667;13751;13836;14001 11
+  .bots give Yvesal 251792 1 0 6652;12846 12
+  .bots give Yvesal 274493 1 0 6652;12844 13
+  .bots give Yvesal 272226 1 0 6652;12846;13662 14
+  .bots give Yvesal 272266 1 0 6652;12846 15
+  .bots give Yvesal 272275 1 0 6652;12846 16
+  .bots give Yvesal 272228 1 0 6652;12845;13668 1
+  .bots give Yvesal 271544 1 0 1558;6652;12841;13694;13697 2
+  .bots give Yvesal 271549 1 0 1574;6652;12846;13690;13698 4
+  .bots give Yvesal 272237 1 0 6652;12842;13662;13696 5
+  .bots give Yvesal 271545 1 0 1574;6652;12846;13693;13698 6
+  .bots give Yvesal 272232 1 0 6652;12838;13662 7
+
+bot Sarsamal nightelf male druid balance
+  spec balance
+  .bots give Sarsamal 271528 1 0 6652;12846;13692;13696;13698 0
+  .bots give Sarsamal 272229 1 0 40;12834;13668 1
+  .bots give Sarsamal 271526 1 0 6652;12846;13694;13697 2
+  .bots give Sarsamal 271531 1 0 6652;12846;13690;13698 4
+  .bots give Sarsamal 272245 1 0 6652;12846;13662;13696 5
+  .bots give Sarsamal 271527 1 0 41;12846;13693;13698 6
+  .bots give Sarsamal 272240 1 0 40;12838;13662 7
+  .bots give Sarsamal 272246 1 0 6652;12846;13662;13696 8
+  .bots give Sarsamal 271529 1 0 6652;12846;13691;13697 9
+  .bots give Sarsamal 272147 1 0 6652;12846;13668 10
+  .bots give Sarsamal 272150 1 0 6652;12841;13668 11
+  .bots give Sarsamal 270164 1 0 6652;12838;13333 12
+  .bots give Sarsamal 274493 1 0 6652;12846 13
+  .bots give Sarsamal 272230 1 0 6652;12841;13662 14
+  .bots give Sarsamal 271092 1 0 6652;12853;13334 15
+  .bots give Sarsamal 272275 1 0 6652;12846 16
+  .bots give Sarsamal 272229 1 0 40;12834;13668 1
+  .bots give Sarsamal 271526 1 0 6652;12846;13694;13697 2
+  .bots give Sarsamal 271531 1 0 6652;12846;13690;13698 4
+  .bots give Sarsamal 272245 1 0 6652;12846;13662;13696 5
+  .bots give Sarsamal 271527 1 0 41;12846;13693;13698 6
+  .bots give Sarsamal 272240 1 0 40;12838;13662 7
+  .bots give Sarsamal 272246 1 0 6652;12846;13662;13696 8
+  .bots give Sarsamal 271529 1 0 6652;12846;13691;13697 9
+
+bot Halseyal human male warrior protection
+  spec protection
+  .bots give Halseyal 271456 1 0 6652;12842;13440;13692;13696;13698 0
+  .bots give Halseyal 273781 1 0 40;12699;12846;13440;13668 1
+  .bots give Halseyal 271454 1 0 6652;12849;13440;13694;13697 2
+  .bots give Halseyal 271459 1 0 43;12844;13440;13690;13698 4
+  .bots give Halseyal 268259 1 0 6652;12846;13333;13662;13696 5
+  .bots give Halseyal 273776 1 0 6652;11215;12699;12835;13662 6
+  .bots give Halseyal 193728 1 0 6652;12699;12843;13440;13662 7
+  .bots give Halseyal 237834 1 0 8793;12214;12497;13667;13696;13751;13836;14001 8
+  .bots give Halseyal 271457 1 0 6652;12846;13440;13691;13697 9
+  .bots give Halseyal 272147 1 0 6652;12841;13668 10
+  .bots give Halseyal 158366 1 0 6652;12699;12843;13440;13668 11
+  .bots give Halseyal 250245 1 0 6652;12699;12846;13440 12
+  .bots give Halseyal 250229 1 0 6652;12699;12846;13440 13
+  .bots give Halseyal 156047 1 0 40;7756;8902;12699;12843;13662 14
+  .bots give Halseyal 237839 1 0 8790;8960;12214;12497;12693;13751;13836;14001 15
+  .bots give Halseyal 237831 1 0 8790;8960;12214;12384;12497;13751;13836;14001 16
+
+bot Fanleyal human male paladin holy
+  spec holy
+  .bots give Fanleyal 271465 1 0 6652;12846;13692;13696;13698 0
+  .bots give Fanleyal 272229 1 0 6652;12846;13668 1
+  .bots give Fanleyal 271463 1 0 6652;12846;13694;13697 2
+  .bots give Fanleyal 271468 1 0 6652;12846;13690;13698 4
+  .bots give Fanleyal 272261 1 0 6652;12846;13662;13696 5
+  .bots give Fanleyal 271464 1 0 6652;12846;13693;13698 6
+  .bots give Fanleyal 272256 1 0 6652;12846;13662 7
+  .bots give Fanleyal 272262 1 0 6652;12846;13662;13696 8
+  .bots give Fanleyal 271466 1 0 6652;12846;13691;13697 9
+  .bots give Fanleyal 272150 1 0 6652;12842;13668 10
+  .bots give Fanleyal 272149 1 0 6652;12846;13668 11
+  .bots give Fanleyal 274493 1 0 6652;12846 12
+  .bots give Fanleyal 265657 1 0 6652;12846 13
+  .bots give Fanleyal 272225 1 0 6652;12843;13662 14
+  .bots give Fanleyal 237846 1 0 8791;12214;12497;12715;13751;13836;14004 15
+
+bot Kevynal human male hunter beastmastery
+  spec beastmastery
+  .bots give Kevynal 271492 1 0 6652;12846;13440;13692;13696;13698 0
+  .bots give Kevynal 272229 1 0 6652;12846;13668 1
+  .bots give Kevynal 271490 1 0 6652;12846;13694;13697 2
+  .bots give Kevynal 271495 1 0 6652;12846;13690;13698 4
+  .bots give Kevynal 272253 1 0 6652;12844;13662;13696 5
+  .bots give Kevynal 271491 1 0 6652;12846;13693;13698 6
+  .bots give Kevynal 272248 1 0 6652;12846;13662 7
+  .bots give Kevynal 272254 1 0 6652;12846;13662;13696 8
+  .bots give Kevynal 271493 1 0 6652;12846;13691;13697 9
+  .bots give Kevynal 272147 1 0 6652;12846;13668 10
+  .bots give Kevynal 272148 1 0 6652;12842;13668 11
+  .bots give Kevynal 274493 1 0 6652;12842 12
+  .bots give Kevynal 251785 1 0 6652;12842 13
+  .bots give Kevynal 271487 1 0 1571;6652;12845 14
+  .bots give Kevynal 272278 1 0 6652;12846 15
+
+bot Jaysonal human male monk mistweaver
+  spec mistweaver
+  .bots give Jaysonal 271519 1 0 1571;6652;12849;13692;13696;13698 0
+  .bots give Jaysonal 272229 1 0 6652;12846;13668 1
+  .bots give Jaysonal 271517 1 0 1587;6652;12854;13440;13694;13697 2
+  .bots give Jaysonal 271522 1 0 6652;12846;13690;13698 4
+  .bots give Jaysonal 271516 1 0 1564;6652;12843;13696 5
+  .bots give Jaysonal 271518 1 0 1564;6652;12843;13440;13693;13698 6
+  .bots give Jaysonal 244569 1 0 8793;8960;12214;12384;12497;13667;13751;13836;14001 7
+  .bots give Jaysonal 244576 1 0 8790;12214;12497;12715;13667;13696;13751;13835;14001 8
+  .bots give Jaysonal 271520 1 0 6652;12844;13440;13691;13697 9
+  .bots give Jaysonal 240949 1 0 8792;12214;12497;13667;13751;13836;14001 10
+  .bots give Jaysonal 159459 1 0 6652;12699;12843;13440;13668 11
+  .bots give Jaysonal 274495 1 0 6652;12842 12
+  .bots give Jaysonal 273796 1 0 6652;12699;12843;13440 13
+  .bots give Jaysonal 251190 1 0 6652;12699;12842;13440;13662 14
+  .bots give Jaysonal 245770 1 0 8793;8960;12214;12497;13640;13667;13751;13836;14004 15
+  .bots give Jaysonal 193766 1 0 6652;12699;12849;13440 16
+  .bots give Jaysonal 193766 1 0 6652;12699;12849;13440 16
+
+bot Hrwarral haranir alliance male warrior fury
+  spec fury
+  .bots give Hrwarral 271456 1 0 6652;12842;13440;13692;13696;13698 0
+  .bots give Hrwarral 273781 1 0 40;12699;12846;13440;13668 1
+  .bots give Hrwarral 271454 1 0 6652;12849;13440;13694;13697 2
+  .bots give Hrwarral 271459 1 0 43;12844;13440;13690;13698 4
+  .bots give Hrwarral 268259 1 0 6652;12846;13333;13662;13696 5
+  .bots give Hrwarral 273776 1 0 6652;11215;12699;12835;13662 6
+  .bots give Hrwarral 193728 1 0 6652;12699;12843;13440;13662 7
+  .bots give Hrwarral 237834 1 0 8793;12214;12497;13667;13696;13751;13836;14001 8
+  .bots give Hrwarral 271457 1 0 6652;12846;13440;13691;13697 9
+  .bots give Hrwarral 272147 1 0 6652;12841;13668 10
+  .bots give Hrwarral 158366 1 0 6652;12699;12843;13440;13668 11
+  .bots give Hrwarral 250245 1 0 6652;12699;12846;13440 12
+  .bots give Hrwarral 250229 1 0 6652;12699;12846;13440 13
+  .bots give Hrwarral 156047 1 0 40;7756;8902;12699;12843;13662 14
+  .bots give Hrwarral 237839 1 0 8790;8960;12214;12497;12693;13751;13836;14001 15
+  .bots give Hrwarral 237831 1 0 8790;8960;12214;12384;12497;13751;13836;14001 16
+
+bot Hrdruidal haranir alliance male druid balance
+  spec balance
+  .bots give Hrdruidal 271528 1 0 6652;12846;13440;13692;13696;13698 0
+  .bots give Hrdruidal 268265 1 0 6652;12854;13334;13668;13987 1
+  .bots give Hrdruidal 271526 1 0 6652;12846;13694;13697 2
+  .bots give Hrdruidal 271531 1 0 6652;12846;13690;13698 4
+  .bots give Hrdruidal 272245 1 0 6652;12841;13662;13696 5
+  .bots give Hrdruidal 271527 1 0 6652;12846;13693;13698 6
+  .bots give Hrdruidal 271530 1 0 43;12846 7
+  .bots give Hrdruidal 272246 1 0 6652;12843;13662;13696 8
+  .bots give Hrdruidal 271529 1 0 6652;12846;13691;13697 9
+  .bots give Hrdruidal 272147 1 0 6652;12846;13668 10
+  .bots give Hrdruidal 272150 1 0 6652;12846;13668 11
+  .bots give Hrdruidal 270164 1 0 6652;12846;13333;13696 12
+  .bots give Hrdruidal 273796 1 0 6652;12699;12838;13439 13
+  .bots give Hrdruidal 271523 1 0 1574;6652;12850;13334 14
+  .bots give Hrdruidal 272270 1 0 6652;12846 15
+  .bots give Hrdruidal 272275 1 0 6652;12846 16
+  .bots give Hrdruidal 268265 1 0 6652;12854;13334;13668;13987 1
+  .bots give Hrdruidal 271526 1 0 6652;12846;13694;13697 2
+  .bots give Hrdruidal 271531 1 0 6652;12846;13690;13698 4
+  .bots give Hrdruidal 272245 1 0 6652;12841;13662;13696 5
+  .bots give Hrdruidal 271527 1 0 6652;12846;13693;13698 6
+  .bots give Hrdruidal 271530 1 0 43;12846 7
+  .bots give Hrdruidal 272246 1 0 6652;12843;13662;13696 8
+  .bots give Hrdruidal 271529 1 0 6652;12846;13691;13697 9
+
+bot Zenetal dracthyr alliance male evoker preservation
+  spec preservation
+  .bots give Zenetal 271501 1 0 6652;12846;13692;13696;13698 0
+  .bots give Zenetal 251173 1 0 6652;12699;12846;13440;13668 1
+  .bots give Zenetal 271499 1 0 6652;12846;13440;13694;13697 2
+  .bots give Zenetal 271504 1 0 6652;12827;13332;13690;13698 4
+  .bots give Zenetal 244581 1 0 8790;8960;12214;12384;12497;13667;13696;13751;13836;14001 5
+  .bots give Zenetal 271500 1 0 6652;12846;13693;13698 6
+  .bots give Zenetal 159388 1 0 6652;12699;12845;13440;13662 7
+  .bots give Zenetal 159380 1 0 6652;12699;12846;13440;13662;13696 8
+  .bots give Zenetal 271502 1 0 6652;12846;13440;13691;13697 9
+  .bots give Zenetal 162544 1 0 6652;12699;12846;13440;13668 10
+  .bots give Zenetal 251148 1 0 6652;12699;12846;13440;13668 11
+  .bots give Zenetal 270162 1 0 40;12838;13333 12
+  .bots give Zenetal 270164 1 0 6652;12838;13333 13
+  .bots give Zenetal 268248 1 0 42;12849;13334;13662 14
+  .bots give Zenetal 158369 1 0 6652;12701;12841;13440 15
+  .bots give Zenetal 268197 1 0 40;12850;13334 16
+
+bot Kozalal dracthyr alliance male evoker devastation
+  spec devastation
+  .bots give Kozalal 244579 1 0 8791;8960;12214;12384;12497;13667;13696;13751;13836;14001 0
+  .bots give Kozalal 272229 1 0 6652;12838;13668 1
+  .bots give Kozalal 271499 1 0 6652;12846;13694;13697 2
+  .bots give Kozalal 271504 1 0 6652;12846;13690;13698 4
+  .bots give Kozalal 251155 1 0 6652;12699;12846;13440;13662;13696 5
+  .bots give Kozalal 271500 1 0 6652;12846;13693;13698 6
+  .bots give Kozalal 159371 1 0 6652;12699;12843;13440;13662 7
+  .bots give Kozalal 159380 1 0 41;12699;12843;13440;13662;13696 8
+  .bots give Kozalal 271502 1 0 6652;12846;13691;13697 9
+  .bots give Kozalal 252258 1 0 6652;12699;12843;13440;13668 10
+  .bots give Kozalal 273792 1 0 42;12699;12842;13440;13668 11
+  .bots give Kozalal 273796 1 0 6652;12846 12
+  .bots give Kozalal 270167 1 0 6652;12846;13334 13
+  .bots give Kozalal 272225 1 0 6652;12841;13662 14
+  .bots give Kozalal 273778 1 0 6652;12854 15
+  .bots give Kozalal 245769 1 0 8790;8960;12214;12497;12693;13667;13751;13835;14001 16
+
+bot Wgwarral worgen male warrior arms
+  spec arms
+  .bots give Wgwarral 271456 1 0 6652;12838;13333;13692;13696;13698 0
+  .bots give Wgwarral 272229 1 0 6652;12846;13668 1
+  .bots give Wgwarral 271454 1 0 6652;12845;13694;13697 2
+  .bots give Wgwarral 271459 1 0 6652;12846;13440;13690;13698 4
+  .bots give Wgwarral 272261 1 0 6652;12841;13662;13696 5
+  .bots give Wgwarral 271455 1 0 1561;6652;12838;13333;13693;13698;13708 6
+  .bots give Wgwarral 237828 1 0 8790;8960;12214;12384;12497;13667;13751;13836;14001 7
+  .bots give Wgwarral 272262 1 0 6652;12843;13662;13696 8
+  .bots give Wgwarral 271457 1 0 6652;12846;13691;13697 9
+  .bots give Wgwarral 252258 1 0 6652;12699;12846;13440;13668 10
+  .bots give Wgwarral 273792 1 0 6652;12699;12849;13440;13668 11
+  .bots give Wgwarral 273796 1 0 6652;12699;12846;13440 12
+  .bots give Wgwarral 273796 1 0 42;12699;12850;13440 13
+  .bots give Wgwarral 275523 1 0 6652;12833;13662 14
+  .bots give Wgwarral 237846 1 0 8790;8960;12214;12497;13667;13751;13771;13836;14004 15
+
+bot Wghuntal worgen male hunter survival
+  spec survival
+  .bots give Wghuntal 271492 1 0 6652;12838;13439;13692;13696;13698 0
+  .bots give Wghuntal 251234 1 0 6652;12699;12838;13439;13668 1
+  .bots give Wghuntal 271490 1 0 6652;12846;13334;13694;13697 2
+  .bots give Wghuntal 271495 1 0 1574;6652;12846;13334;13690;13698 4
+  .bots give Wghuntal 272253 1 0 6652;12846;13662;13696 5
+  .bots give Wghuntal 271491 1 0 6652;12849;13334;13693;13698 6
+  .bots give Wghuntal 272248 1 0 6652;12846;13662 7
+  .bots give Wghuntal 276532 1 0 12838;13662;13696 8
+  .bots give Wghuntal 271493 1 0 41;12846;13691;13697 9
+  .bots give Wghuntal 272149 1 0 6652;12838;13668 10
+  .bots give Wghuntal 272148 1 0 12846;13668 11
+  .bots give Wghuntal 270175 1 0 6652;12846;13333 12
+  .bots give Wghuntal 251785 1 0 6652;12846 13
+  .bots give Wghuntal 272225 1 0 6652;12846;13662 14
+  .bots give Wghuntal 268215 1 0 6652;12846;13333;13846 15
+  .bots give Wghuntal 251885 1 0 6652;12838 16
+  .bots give Wghuntal 251885 1 0 6652;12838 16
+  .bots give Wghuntal 251234 1 0 6652;12699;12838;13439;13668 1
+  .bots give Wghuntal 271490 1 0 6652;12846;13334;13694;13697 2
+  .bots give Wghuntal 271495 1 0 1574;6652;12846;13334;13690;13698 4
+  .bots give Wghuntal 272253 1 0 6652;12846;13662;13696 5
+  .bots give Wghuntal 271491 1 0 6652;12849;13334;13693;13698 6
+  .bots give Wghuntal 272248 1 0 6652;12846;13662 7
+  .bots give Wghuntal 276532 1 0 12838;13662;13696 8
+  .bots give Wghuntal 271493 1 0 41;12846;13691;13697 9
+
+bot Wgdruidal worgen male druid balance
+  spec balance
+  .bots give Wgdruidal 271528 1 0 6652;12846;13692;13696;13698 0
+  .bots give Wgdruidal 272229 1 0 40;12834;13668 1
+  .bots give Wgdruidal 271526 1 0 6652;12846;13694;13697 2
+  .bots give Wgdruidal 271531 1 0 6652;12846;13690;13698 4
+  .bots give Wgdruidal 272245 1 0 6652;12846;13662;13696 5
+  .bots give Wgdruidal 271527 1 0 41;12846;13693;13698 6
+  .bots give Wgdruidal 272240 1 0 40;12838;13662 7
+  .bots give Wgdruidal 272246 1 0 6652;12846;13662;13696 8
+  .bots give Wgdruidal 271529 1 0 6652;12846;13691;13697 9
+  .bots give Wgdruidal 272147 1 0 6652;12846;13668 10
+  .bots give Wgdruidal 272150 1 0 6652;12841;13668 11
+  .bots give Wgdruidal 270164 1 0 6652;12838;13333 12
+  .bots give Wgdruidal 274493 1 0 6652;12846 13
+  .bots give Wgdruidal 272230 1 0 6652;12841;13662 14
+  .bots give Wgdruidal 271092 1 0 6652;12853;13334 15
+  .bots give Wgdruidal 272275 1 0 6652;12846 16
+  .bots give Wgdruidal 272229 1 0 40;12834;13668 1
+  .bots give Wgdruidal 271526 1 0 6652;12846;13694;13697 2
+  .bots give Wgdruidal 271531 1 0 6652;12846;13690;13698 4
+  .bots give Wgdruidal 272245 1 0 6652;12846;13662;13696 5
+  .bots give Wgdruidal 271527 1 0 41;12846;13693;13698 6
+  .bots give Wgdruidal 272240 1 0 40;12838;13662 7
+  .bots give Wgdruidal 272246 1 0 6652;12846;13662;13696 8
+  .bots give Wgdruidal 271529 1 0 6652;12846;13691;13697 9
+
+bot Wgmageal worgen male mage arcane
+  spec arcane
+  .bots give Wgmageal 271564 1 0 6652;12846;13440;13692;13696;13698 0
+  .bots give Wgmageal 268265 1 0 6652;12838;13333;13668;13987 1
+  .bots give Wgmageal 271562 1 0 6652;12846;13694;13697 2
+  .bots give Wgmageal 271567 1 0 6652;12846;13690;13698 4
+  .bots give Wgmageal 272237 1 0 6652;12842;13662;13696 5
+  .bots give Wgmageal 271563 1 0 6652;12846;13334;13693;13698 6
+  .bots give Wgmageal 272232 1 0 6652;12842;13662 7
+  .bots give Wgmageal 272238 1 0 6652;12846;13662;13696 8
+  .bots give Wgmageal 271565 1 0 1574;6652;12846;13691;13697 9
+  .bots give Wgmageal 251148 1 0 6652;12699;12845;13440;13668 10
+  .bots give Wgmageal 272150 1 0 6652;12843;13668 11
+  .bots give Wgmageal 250215 1 0 6652;12699;12846;13440 12
+  .bots give Wgmageal 270164 1 0 6652;12846;13333 13
+  .bots give Wgmageal 272225 1 0 6652;12842;13662 14
+  .bots give Wgmageal 272266 1 0 6652;12846 15
+  .bots give Wgmageal 272275 1 0 6652;12846 16
+  .bots give Wgmageal 268265 1 0 6652;12838;13333;13668;13987 1
+  .bots give Wgmageal 271562 1 0 6652;12846;13694;13697 2
+  .bots give Wgmageal 271567 1 0 6652;12846;13690;13698 4
+  .bots give Wgmageal 272237 1 0 6652;12842;13662;13696 5
+  .bots give Wgmageal 272225 1 0 6652;12842;13662 14
+  .bots give Wgmageal 272266 1 0 6652;12846 15
+  .bots give Wgmageal 272275 1 0 6652;12846 16
+
+bot Andersal human male monk windwalker
+  spec windwalker
+  .bots give Andersal 271519 1 0 1571;6652;12849;13692;13696;13698 0
+  .bots give Andersal 272229 1 0 6652;12846;13668 1
+  .bots give Andersal 271517 1 0 1587;6652;12854;13440;13694;13697 2
+  .bots give Andersal 271522 1 0 6652;12846;13690;13698 4
+  .bots give Andersal 271516 1 0 1564;6652;12843;13696 5
+  .bots give Andersal 271518 1 0 1564;6652;12843;13440;13693;13698 6
+  .bots give Andersal 244569 1 0 8793;8960;12214;12384;12497;13667;13751;13836;14001 7
+  .bots give Andersal 244576 1 0 8790;12214;12497;12715;13667;13696;13751;13835;14001 8
+  .bots give Andersal 271520 1 0 6652;12844;13440;13691;13697 9
+  .bots give Andersal 240949 1 0 8792;12214;12497;13667;13751;13836;14001 10
+  .bots give Andersal 159459 1 0 6652;12699;12843;13440;13668 11
+  .bots give Andersal 274495 1 0 6652;12842 12
+  .bots give Andersal 273796 1 0 6652;12699;12843;13440 13
+  .bots give Andersal 251190 1 0 6652;12699;12842;13440;13662 14
+  .bots give Andersal 245770 1 0 8793;8960;12214;12497;13640;13667;13751;13836;14004 15
+  .bots give Andersal 193766 1 0 6652;12699;12849;13440 16
+  .bots give Andersal 193766 1 0 6652;12699;12849;13440 16
+
+bot Argyllal dwarf male shaman elemental
+  spec elemental
+  .bots give Argyllal 271483 1 0 1561;6652;12842;13440;13692;13696;13698 0
+  .bots give Argyllal 272229 1 0 6652;12844;13668 1
+  .bots give Argyllal 271481 1 0 6652;12846;13694;13697 2
+  .bots give Argyllal 271486 1 0 6652;12846;13690;13698 4
+  .bots give Argyllal 272253 1 0 6652;12845;13662;13696 5
+  .bots give Argyllal 271482 1 0 6652;12843;13334;13693;13698 6
+  .bots give Argyllal 272248 1 0 6652;12846;13662 7
+  .bots give Argyllal 272254 1 0 6652;12844;13662;13696 8
+  .bots give Argyllal 271484 1 0 6652;12844;13691;13697 9
+  .bots give Argyllal 272147 1 0 6652;12844;13668 10
+  .bots give Argyllal 272148 1 0 6652;12842;13668 11
+  .bots give Argyllal 270167 1 0 6652;12844;13333 12
+  .bots give Argyllal 274495 1 0 6652;12843 13
+  .bots give Argyllal 251190 1 0 6652;12699;12844;13440;13662 14
+  .bots give Argyllal 272266 1 0 6652;12846 15
+  .bots give Argyllal 272276 1 0 6652;12846 16
+  .bots give Argyllal 271482 1 0 6652;12843;13334;13693;13698 6
+  .bots give Argyllal 272248 1 0 6652;12846;13662 7
+  .bots give Argyllal 272254 1 0 6652;12844;13662;13696 8
+  .bots give Argyllal 271484 1 0 6652;12844;13691;13697 9
+  .bots give Argyllal 272147 1 0 6652;12844;13668 10
+  .bots give Argyllal 272148 1 0 6652;12842;13668 11
+  .bots give Argyllal 270167 1 0 6652;12844;13333 12
+  .bots give Argyllal 274495 1 0 6652;12843 13
+
+bot Joelal human male warlock affliction
+  spec affliction
+  .bots give Joelal 271546 1 0 6652;12846;13692;13696;13698 0
+  .bots give Joelal 272228 1 0 6652;12845;13668 1
+  .bots give Joelal 271544 1 0 1558;6652;12841;13694;13697 2
+  .bots give Joelal 271549 1 0 1574;6652;12846;13690;13698 4
+  .bots give Joelal 272237 1 0 6652;12842;13662;13696 5
+  .bots give Joelal 271545 1 0 1574;6652;12846;13693;13698 6
+  .bots give Joelal 272232 1 0 6652;12838;13662 7
+  .bots give Joelal 272238 1 0 6652;12842;13662;13696 8
+  .bots give Joelal 271547 1 0 6652;12842;13691;13697 9
+  .bots give Joelal 272150 1 0 6652;12846;13668 10
+  .bots give Joelal 251513 1 0 8960;12214;12497;13667;13751;13836;14001 11
+  .bots give Joelal 251792 1 0 6652;12846 12
+  .bots give Joelal 274493 1 0 6652;12844 13
+  .bots give Joelal 272226 1 0 6652;12846;13662 14
+  .bots give Joelal 272266 1 0 6652;12846 15
+  .bots give Joelal 272275 1 0 6652;12846 16
+
+bot Gunnaral human male paladin retribution
+  spec retribution
+  .bots give Gunnaral 271465 1 0 6652;12846;13692;13696;13698 0
+  .bots give Gunnaral 272229 1 0 6652;12846;13668 1
+  .bots give Gunnaral 271463 1 0 6652;12846;13694;13697 2
+  .bots give Gunnaral 271468 1 0 6652;12846;13690;13698 4
+  .bots give Gunnaral 272261 1 0 6652;12846;13662;13696 5
+  .bots give Gunnaral 271464 1 0 6652;12846;13693;13698 6
+  .bots give Gunnaral 272256 1 0 6652;12846;13662 7
+  .bots give Gunnaral 272262 1 0 6652;12846;13662;13696 8
+  .bots give Gunnaral 271466 1 0 6652;12846;13691;13697 9
+  .bots give Gunnaral 272150 1 0 6652;12842;13668 10
+  .bots give Gunnaral 272149 1 0 6652;12846;13668 11
+  .bots give Gunnaral 274493 1 0 6652;12846 12
+  .bots give Gunnaral 265657 1 0 6652;12846 13
+  .bots give Gunnaral 272225 1 0 6652;12843;13662 14
+  .bots give Gunnaral 237846 1 0 8791;12214;12497;12715;13751;13836;14004 15
+  .bots give Gunnaral 274493 1 0 6652;12846 12
+  .bots give Gunnaral 265657 1 0 6652;12846 13
+  .bots give Gunnaral 272225 1 0 6652;12843;13662 14
+  .bots give Gunnaral 237846 1 0 8791;12214;12497;12715;13751;13836;14004 15
+
+bot Korbanal human male priest discipline
+  spec discipline
+  .bots give Korbanal 271555 1 0 6652;12846;13692;13696;13698 0
+  .bots give Korbanal 272228 1 0 40;11215;12835;13668 1
+  .bots give Korbanal 271553 1 0 6652;12849;13334;13694;13697 2
+  .bots give Korbanal 271558 1 0 6652;12838;13690;13698 4
+  .bots give Korbanal 268232 1 0 6652;12849;13334;13662;13696 5
+  .bots give Korbanal 271554 1 0 6652;12846;13334;13693;13698 6
+  .bots give Korbanal 272232 1 0 6652;12846;13662 7
+  .bots give Korbanal 272238 1 0 6652;12841;13662;13695 8
+  .bots give Korbanal 271556 1 0 6652;12846;13691;13697 9
+  .bots give Korbanal 171699 1 0 7756;8902;12699;12845;13668 10
+  .bots give Korbanal 272148 1 0 6652;11215;12838;13668 11
+  .bots give Korbanal 274493 1 0 6652;12844 12
+  .bots give Korbanal 274493 1 0 6652;12838 13
+  .bots give Korbanal 259360 1 0 6652;12830;13662 14
+  .bots give Korbanal 272273 1 0 6652;12846 15
+  .bots give Korbanal 273779 1 0 6652;12699;12838;13439 16
+  .bots give Korbanal 273779 1 0 6652;12699;12838;13439 16
+  .bots give Korbanal 272228 1 0 40;11215;12835;13668 1
+  .bots give Korbanal 271553 1 0 6652;12849;13334;13694;13697 2
+  .bots give Korbanal 271558 1 0 6652;12838;13690;13698 4
+  .bots give Korbanal 268232 1 0 6652;12849;13334;13662;13696 5
+  .bots give Korbanal 271554 1 0 6652;12846;13334;13693;13698 6
+  .bots give Korbanal 272232 1 0 6652;12846;13662 7
+  .bots give Korbanal 272238 1 0 6652;12841;13662;13695 8
+  .bots give Korbanal 271556 1 0 6652;12846;13691;13697 9
+
+bot Elrondal nightelf male demonhunter vengeance
+  spec vengeance
+  .bots give Elrondal 271537 1 0 6652;12850;13334;13692;13696;13698;13847 0
+  .bots give Elrondal 268265 1 0 6652;12851;13334;13668;13987 1
+  .bots give Elrondal 271535 1 0 6652;12849;13440;13694;13697 2
+  .bots give Elrondal 271540 1 0 1558;12841;13690;13698 4
+  .bots give Elrondal 244573 1 0 8793;8960;12214;12384;12497;13696;13751;14001 5
+  .bots give Elrondal 271536 1 0 6652;12846;13334;13693;13698 6
+  .bots give Elrondal 272240 1 0 6652;12841;13662 7
+  .bots give Elrondal 268240 1 0 6652;12841;13334;13662;13696 8
+  .bots give Elrondal 271538 1 0 1574;6652;12846;13334;13691;13697 9
+  .bots give Elrondal 251148 1 0 6652;12699;12838;13439;13668 10
+  .bots give Elrondal 251136 1 0 6652;12699;12846;13440;13668 11
+  .bots give Elrondal 270164 1 0 6652;12854;13334 12
+  .bots give Elrondal 250215 1 0 6652;12846 13
+  .bots give Elrondal 279217 1 0 6652;12838;13662 14
+  .bots give Elrondal 237840 1 0 8793;8960;12214;12497;13667;13751;13771;13836;14001 15
+  .bots give Elrondal 272277 1 0 6652;12846 16
+  .bots give Elrondal 268265 1 0 6652;12851;13334;13668;13987 1
+  .bots give Elrondal 271535 1 0 6652;12849;13440;13694;13697 2
+  .bots give Elrondal 271540 1 0 1558;12841;13690;13698 4
+  .bots give Elrondal 244573 1 0 8793;8960;12214;12384;12497;13696;13751;14001 5
+  .bots give Elrondal 271536 1 0 6652;12846;13334;13693;13698 6
+  .bots give Elrondal 272240 1 0 6652;12841;13662 7
+  .bots give Elrondal 268240 1 0 6652;12841;13334;13662;13696 8
+  .bots give Elrondal 271538 1 0 1574;6652;12846;13334;13691;13697 9
+
+bot Keeloral voidelf male mage frost
+  spec frost
+  .bots give Keeloral 271564 1 0 6652;12846;13440;13692;13696;13698 0
+  .bots give Keeloral 268265 1 0 6652;12838;13333;13668;13987 1
+  .bots give Keeloral 271562 1 0 6652;12846;13694;13697 2
+  .bots give Keeloral 271567 1 0 6652;12846;13690;13698 4
+  .bots give Keeloral 272237 1 0 6652;12842;13662;13696 5
+  .bots give Keeloral 271563 1 0 6652;12846;13334;13693;13698 6
+  .bots give Keeloral 272232 1 0 6652;12842;13662 7
+  .bots give Keeloral 272238 1 0 6652;12846;13662;13696 8
+  .bots give Keeloral 271565 1 0 1574;6652;12846;13691;13697 9
+  .bots give Keeloral 251148 1 0 6652;12699;12845;13440;13668 10
+  .bots give Keeloral 272150 1 0 6652;12843;13668 11
+  .bots give Keeloral 250215 1 0 6652;12699;12846;13440 12
+  .bots give Keeloral 270164 1 0 6652;12846;13333 13
+  .bots give Keeloral 272225 1 0 6652;12842;13662 14
+  .bots give Keeloral 272266 1 0 6652;12846 15
+  .bots give Keeloral 272275 1 0 6652;12846 16
+
+bot Maddoxal human male rogue outlaw
+  spec outlaw
+  .bots give Maddoxal 273791 1 0 42;12699;12846;13440;13662;13696 0
+  .bots give Maddoxal 272229 1 0 6652;12846;13668 1
+  .bots give Maddoxal 272244 1 0 6652;12846;13662 2
+  .bots give Maddoxal 251226 1 0 6652;12699;12846;13440;13662 4
+  .bots give Maddoxal 275513 1 0 6652;12844;13662;13696 5
+  .bots give Maddoxal 277783 1 0 41;12838;13662 6
+  .bots give Maddoxal 251153 1 0 6652;12699;12838;13440;13662 7
+  .bots give Maddoxal 272246 1 0 6652;12843;13662;13696 8
+  .bots give Maddoxal 272241 1 0 6652;12842;13662 9
+  .bots give Maddoxal 279010 1 0 6652;12838;13668 10
+  .bots give Maddoxal 272150 1 0 6652;12844;13668 11
+  .bots give Maddoxal 274497 1 0 41;12838 12
+  .bots give Maddoxal 248583 1 0 6652;12844;13183 13
+  .bots give Maddoxal 272230 1 0 6652;12842;13662 14
+  .bots give Maddoxal 275535 1 0 6652;12844 16
+
+bot Benesal human male paladin retribution
+  spec retribution
+  .bots give Benesal 271465 1 0 6652;12846;13692;13696;13698 0
+  .bots give Benesal 272229 1 0 6652;12846;13668 1
+  .bots give Benesal 271463 1 0 6652;12846;13694;13697 2
+  .bots give Benesal 271468 1 0 6652;12846;13690;13698 4
+  .bots give Benesal 272261 1 0 6652;12846;13662;13696 5
+  .bots give Benesal 271464 1 0 6652;12846;13693;13698 6
+  .bots give Benesal 272256 1 0 6652;12846;13662 7
+  .bots give Benesal 272262 1 0 6652;12846;13662;13696 8
+  .bots give Benesal 271466 1 0 6652;12846;13691;13697 9
+  .bots give Benesal 272150 1 0 6652;12842;13668 10
+  .bots give Benesal 272149 1 0 6652;12846;13668 11
+  .bots give Benesal 274493 1 0 6652;12846 12
+  .bots give Benesal 265657 1 0 6652;12846 13
+  .bots give Benesal 272225 1 0 6652;12843;13662 14
+  .bots give Benesal 237846 1 0 8791;12214;12497;12715;13751;13836;14004 15
+  .bots give Benesal 272229 1 0 6652;12846;13668 1
+  .bots give Benesal 271463 1 0 6652;12846;13694;13697 2
+  .bots give Benesal 271468 1 0 6652;12846;13690;13698 4
+  .bots give Benesal 272261 1 0 6652;12846;13662;13696 5
+  .bots give Benesal 272225 1 0 6652;12843;13662 14
+  .bots give Benesal 237846 1 0 8791;12214;12497;12715;13751;13836;14004 15
+
+bot Gregoryal human male hunter marksmanship
+  spec marksmanship
+  .bots give Gregoryal 271492 1 0 6652;12846;13440;13692;13696;13698 0
+  .bots give Gregoryal 272229 1 0 6652;12846;13668 1
+  .bots give Gregoryal 271490 1 0 6652;12846;13694;13697 2
+  .bots give Gregoryal 271495 1 0 6652;12846;13690;13698 4
+  .bots give Gregoryal 272253 1 0 6652;12844;13662;13696 5
+  .bots give Gregoryal 271491 1 0 6652;12846;13693;13698 6
+  .bots give Gregoryal 272248 1 0 6652;12846;13662 7
+  .bots give Gregoryal 272254 1 0 6652;12846;13662;13696 8
+  .bots give Gregoryal 271493 1 0 6652;12846;13691;13697 9
+  .bots give Gregoryal 272147 1 0 6652;12846;13668 10
+  .bots give Gregoryal 272148 1 0 6652;12842;13668 11
+  .bots give Gregoryal 274493 1 0 6652;12842 12
+  .bots give Gregoryal 251785 1 0 6652;12842 13
+  .bots give Gregoryal 271487 1 0 1571;6652;12845 14
+  .bots give Gregoryal 272278 1 0 6652;12846 15
+  .bots give Gregoryal 272229 1 0 6652;12846;13668 1
+  .bots give Gregoryal 271490 1 0 6652;12846;13694;13697 2
+  .bots give Gregoryal 271495 1 0 6652;12846;13690;13698 4
+  .bots give Gregoryal 272253 1 0 6652;12844;13662;13696 5
+

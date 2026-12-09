@@ -237,6 +237,8 @@ namespace
     // minimum walks the bot back out while it is inside it, so a mob that jumps
     // the mage is kept at arm's length instead of being hugged into melee range.
     constexpr float BOT_COMBAT_BAND_MIN = 0.8f;
+    // A dead bot sent to its dungeon's entrance stands up once it is this near the entrance (its teleport has landed).
+    constexpr float BOT_DUNGEON_ENTRANCE_LANDED_YD = 5.0f;
 
     // How long a victim stays out of the bot's sight while the bot stands (moves less than the yards below) before the
     // bot leaves it for a fight enemy it sees, and how long it then leaves it alone.
@@ -9917,10 +9919,16 @@ bool BotAI::ReviveAtDungeonEntrance(uint32 now)
     float const z = entrance->Location.GetPositionZ();
 
     // The bot is dead or a ghost here, so the move is a teleport and the revive
-    // follows it - the same order `ReviveAwayFromCamp` uses (the corpse is moved,
-    // then it stands up), and the same near teleport, finished by
-    // `BotMgr::AcknowledgeTeleport` on the bot's own session tick.
-    me->NearTeleportTo(x, y, z, entrance->Location.GetOrientation());
+    // follows it - the same near teleport `ReviveAwayFromCamp` uses, finished by
+    // `BotMgr::AcknowledgeTeleport` on the bot's own session tick. The bot stands up
+    // only once that tick has landed it: resurrected before, it stands alive at its
+    // corpse until the ack, and a boss that reset beside the corpse engages it there.
+    if (me->IsBeingTeleported() || me->GetExactDist(x, y, z) > BOT_DUNGEON_ENTRANCE_LANDED_YD)
+    {
+        if (!me->IsBeingTeleported())
+            me->NearTeleportTo(x, y, z, entrance->Location.GetOrientation());
+        return false;
+    }
     me->ResurrectPlayer(1.0f);
     me->SpawnCorpseBones();
     me->RemovePlayerFlag(PLAYER_FLAGS_GHOST);
