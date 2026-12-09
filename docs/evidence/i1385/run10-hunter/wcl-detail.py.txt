@@ -1,0 +1,15 @@
+import sys, json
+sys.path.insert(0, '/home/accoleon/wowmidnight/tools/lib')
+import wcl as wcllib
+from pathlib import Path
+w = wcllib.Wcl(Path(sys.argv[1]))
+code, fid = sys.argv[2], int(sys.argv[3])
+t = w.query('{ reportData { report(code: "%s") { table(dataType: %s, fightIDs: [%d]) } } }' % (code, "DamageDone", fid))["reportData"]["report"]["table"]["data"]
+for e in t["entries"]:
+    if e.get("icon") in sys.argv[4].split(','):
+        for ab in [int(x) for x in sys.argv[5].split(',')]:
+            st = w.query('{ reportData { report(code: "%s") { table(dataType: DamageDone, fightIDs: [%d], sourceID: %d, abilityID: %d) } } }' % (code, fid, e["id"], ab))["reportData"]["report"]["table"]["data"]
+            ents = st.get("entries", [])
+            for a in ents:
+                hd = a.get("hitdetails") or []
+                print(e["icon"], e.get("itemLevel"), ab, a.get("name"), [(h.get("type"), h.get("count"), round(h.get("total",0)/max(h.get("count",1),1)), h.get("min"), h.get("max")) for h in hd])
