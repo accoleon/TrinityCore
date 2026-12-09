@@ -1112,7 +1112,8 @@ struct npc_venomous_abyss_restless_amani : public ScriptedAI
         me->CastSpell(me, SPELL_GRAVEBOUND_ADVANCE, Triggered());
         DoZoneInCombat();
         me->SetWalk(true);
-        me->GetMotionMaster()->MovePoint(1, _well);
+        // Straight at the well: the navigation mesh holds no path from the outer sarcophagi.
+        me->GetMotionMaster()->MovePoint(1, _well, false);
     }
 
     void MovementInform(uint32 type, uint32 id) override
