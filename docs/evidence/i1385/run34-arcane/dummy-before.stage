@@ -1,0 +1,28 @@
+# Run 34 Arcane dummy: run 31's Arcane mage (dummy.stage gear, default talent build, Sunfury) alone at the lone Raider's Training Dummy (spawn 850249).
+defaults
+  level 90
+  goal none
+
+bot Wgmageard worgen male mage arcane
+  spec arcane
+  .bots give Wgmageard 271564 1 0 6652;12846;13440;13692;13696;13698 0
+  .bots give Wgmageard 268265 1 0 6652;12838;13333;13668;13987 1
+  .bots give Wgmageard 271562 1 0 6652;12846;13694;13697 2
+  .bots give Wgmageard 271567 1 0 6652;12846;13690;13698 4
+  .bots give Wgmageard 272237 1 0 6652;12842;13662;13696 5
+  .bots give Wgmageard 271563 1 0 6652;12846;13334;13693;13698 6
+  .bots give Wgmageard 272232 1 0 6652;12842;13662 7
+  .bots give Wgmageard 272238 1 0 6652;12846;13662;13696 8
+  .bots give Wgmageard 271565 1 0 1574;6652;12846;13691;13697 9
+  .bots give Wgmageard 251148 1 0 6652;12699;12845;13440;13668 10
+  .bots give Wgmageard 272150 1 0 6652;12843;13668 11
+  .bots give Wgmageard 250215 1 0 6652;12699;12846;13440 12
+  .bots give Wgmageard 270164 1 0 6652;12846;13333 13
+  .bots give Wgmageard 272225 1 0 6652;12842;13662 14
+  .bots give Wgmageard 272266 1 0 6652;12846 15
+  .bots give Wgmageard 272275 1 0 6652;12846 16
+  at 0 -8762 360 101.2
+  # The bot opens a questing trip at login before the stage's goal none lands and walks it off; this places it again after the goal.
+  .bots teleport Wgmageard -8762 360 101.2 0
+  .bots target Wgmageard victim spawn 850249
+
