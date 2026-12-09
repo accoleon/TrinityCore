@@ -447,6 +447,20 @@ void BotStageMgr::Update(uint32 /*diff*/)
         Finish();
 }
 
+void BotStageMgr::NoteStep(BotStageAction const& action, char const* step, uint32 ms)
+{
+    ++_tickLines;
+    if (ms >= SLOW_LINE_MS)
+        TC_LOG_INFO("bots", "Stage '{}' L{} ({}) took {} ms of one world update: {}", _run->Plan.File,
+            action.Loc.empty() ? std::to_string(action.LineNo) : action.Loc, step, ms, action.Text);
+    if (ms > _run->MaxLineMs)
+    {
+        _run->MaxLineMs = ms;
+        _run->MaxLine = action.LineNo;
+        _run->MaxLineText = Trinity::StringFormat("{} ({})", action.Text, step);
+    }
+}
+
 bool BotStageMgr::RunLane(Lane& lane, uint32 nowMs)
 {
     while (lane.Next < lane.Actions.size())
@@ -485,9 +499,11 @@ bool BotStageMgr::RunLane(Lane& lane, uint32 nowMs)
                 ++lane.Next;
                 continue;
             }
+            uint32 const beginMs = getMSTime();
             lane.Creation = sBotMgr->BeginBotCreationOnAccount(*account, action.Lane, action.Race.value_or(uint8(sConfigMgr->GetIntDefault("Bot.Test.Race", RACE_HUMAN))),
                 action.Class.value_or(uint8(sConfigMgr->GetIntDefault("Bot.Test.Class", CLASS_WARRIOR))),
                 action.Gender.value_or(uint8(sConfigMgr->GetIntDefault("Bot.Test.Gender", GENDER_MALE))), sConfigMgr->GetBoolDefault("Bot.Test.UseNPE", false));
+            NoteStep(action, "character row", getMSTimeDiff(beginMs, getMSTime()));
             if (!lane.Creation.Error.empty() || lane.Creation.Ready)
             {
                 // A failure, or a character of that name that appeared meanwhile on the same account.
@@ -522,7 +538,9 @@ bool BotStageMgr::RunLane(Lane& lane, uint32 nowMs)
                 return false;
             }
 
+            uint32 const finishMs = getMSTime();
             sBotMgr->FinishCharacterCreation(lane.Creation);
+            NoteStep(action, "character publish", getMSTimeDiff(finishMs, getMSTime()));
             lane.Creating = false;
             lane.WaitingOn.clear();
             if (!lane.Creation.Ready)

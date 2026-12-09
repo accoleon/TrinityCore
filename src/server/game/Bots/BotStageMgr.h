@@ -181,6 +181,9 @@ private:
 
     bool RunLane(Lane& lane, uint32 nowMs);
     void Execute(BotStageAction const& action, Lane& lane);
+    /// A create's step that runs on the world update outside `Execute` (the character row, its publish): counted as a
+    /// line of the update's budget and timed like one.
+    void NoteStep(BotStageAction const& action, char const* step, uint32 ms);
     void Report(BotStageAction const& action, Result result, uint32 ms, std::string const& reply);
     /// Whether the bot of `lane` may run `action` now; `why` names what it waits on.
     bool IsLaneReady(Lane const& lane, BotStageAction const& action, std::string& why) const;
