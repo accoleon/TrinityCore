@@ -1,0 +1,6 @@
+log "BotEncounterReport: encounter [0-9]+ 'The Coiled Altar' \(DungeonEncounter 3429\) map 3004 instance [0-9]+ difficulty 17 closed" >= 1
+log "BotEncounterReport: encounter [0-9]+ 'Ula'tek' \(DungeonEncounter 3492\) map 3004 instance [0-9]+ difficulty 17 closed" >= 1
+log "shared health out of sync" == 0
+db world "SELECT COUNT(*) FROM creature_template_difficulty WHERE DifficultyID = 17 AND Entry IN (257911, 259854, 268956, 259555)" == 4
+db world "SELECT COUNT(*) FROM creature_template_difficulty WHERE DifficultyID = 17 AND Entry IN (268956, 259555) AND HealthModifier BETWEEN 2125.62 AND 2125.64" == 2
+db world "SELECT COUNT(*) FROM updates WHERE name = '2026_12_08_27_world_venomous_abyss_raid_finder_boss_health.sql'" == 1

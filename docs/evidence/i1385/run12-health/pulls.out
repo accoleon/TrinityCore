@@ -1,0 +1,215 @@
+== attempt1-encounter-1.json: encounter 1 The Coiled Altar (3429) kill 408.2 s
+   raid dps 770,717 vs same-spec reference sum 2,028,842 = 0.38
+   spec                     role    seats  dps_each            ref_dps  vs_ref
+   Warrior-Fury             dps        1  95444                 64155  1.49
+   Shaman-Restoration       healer     1  9286                  14182  0.65
+   Paladin-Holy             healer     1  7062                  10940  0.65
+   Monk-Mistweaver          healer     1  11935                 20649  0.58
+   Shaman-Elemental         dps        1  53165                 97090  0.55
+   Warrior-Protection       tank       1  32444                 59890  0.54
+   Druid-Balance            dps        3  36619,35822,34661     69478  0.53,0.52,0.50
+   Mage-Frost               dps        1  44927                 97118  0.46
+   Warrior-Arms             dps        1  57179                126606  0.45
+   Paladin-Retribution      dps        2  56932,53864          125762  0.45,0.43
+   Hunter-Marksmanship      dps        1  44269                128905  0.34
+   Warlock-Affliction       dps        2  30442,28375           86425  0.35,0.33
+   DemonHunter-Vengeance    tank       1  13887                 41673  0.33
+   Priest-Discipline        healer     1  6748                  21887  0.31
+   Evoker-Preservation      healer     1  1372                   4787  0.29
+   Rogue-Outlaw             dps        1  20895                 78294  0.27
+   Monk-Windwalker          dps        1  19728                 90047  0.22
+   Hunter-BeastMastery      dps        1  23129                111422  0.21
+   Mage-Arcane              dps        1  18314                125025  0.15
+   Evoker-Devastation       dps        1  18752                166105  0.11
+   Hunter-Survival          dps        1  15466                137259  0.11
+   healers: Fanley Paladin-Holy 243,721 hps vs_ref 2.34; Jayson Monk-Mistweaver 102,874 hps vs_ref 1.16; Korban Priest-Discipline 88,773 hps vs_ref 0.81; Zenet Evoker-Preservation 52,934 hps vs_ref 0.53; Agdem Shaman-Restoration 39,081 hps vs_ref 0.34
+   deaths: 4:17 Kevyn Dread Bolt (1307184) by Hex Lord Malacrass; 5:29 Hrwarr Spirit Erasure (1287722) by Hex Lord Malacrass
+== attempt1-encounter-2.json: encounter 2 Ula'tek (3492) kill 553.6 s
+   raid dps 806,905 vs same-spec reference sum 1,066,876 = 0.76
+   spec                     role    seats  dps_each            ref_dps  vs_ref
+   Monk-Mistweaver          healer     1  17401                  3990  4.36
+   Shaman-Restoration       healer     1  17132                  6699  2.56
+   Warrior-Fury             dps        1  99671                 46316  2.15
+   Paladin-Holy             healer     1  7161                   4083  1.75
+   Evoker-Preservation      healer     1  3699                   3060  1.21
+   Paladin-Retribution      dps        2  60409,59649           55225  1.09,1.08
+   Warrior-Arms             dps        1  55943                 52366  1.07
+   Shaman-Elemental         dps        1  60927                 57496  1.06
+   Mage-Frost               dps        1  48529                 51078  0.95
+   Priest-Discipline        healer     1  11229                 12823  0.88
+   Druid-Balance            dps        3  41227,40439,39149     51552  0.80,0.78,0.76
+   Warlock-Affliction       dps        2  41870,39047           56081  0.75,0.70
+   DemonHunter-Vengeance    tank       1  16599                 24380  0.68
+   Warrior-Protection       tank       1  33994                 60179  0.56
+   Evoker-Devastation       dps        1  21702                 42651  0.51
+   Rogue-Outlaw             dps        1  19992                 41856  0.48
+   Mage-Arcane              dps        1  23643                 52574  0.45
+   Monk-Windwalker          dps        1  23573                 55873  0.42
+   Hunter-Survival          dps        1  23235                 58992  0.39
+   Hunter-Marksmanship      dps        1  388                   52931  0.01
+   Hunter-BeastMastery      dps        1  297                   62261  0.00
+   healers: Fanley Paladin-Holy 221,008 hps vs_ref 1.75; Jayson Monk-Mistweaver 108,767 hps vs_ref 1.89; Korban Priest-Discipline 85,323 hps vs_ref 1.14; Zenet Evoker-Preservation 36,996 hps vs_ref 0.37; Agdem Shaman-Restoration 34,320 hps vs_ref 0.30
+   deaths: 1:35 Kevyn Caustic Waves (1292403) by Ula'tek; 2:12 Gregory Necrotic Vapors (1286835) by Ula'tek
+== attempt2-encounter-3.json: encounter 3 The Coiled Altar (3429) kill 402.0 s
+   raid dps 782,672 vs same-spec reference sum 2,028,842 = 0.39
+   spec                     role    seats  dps_each            ref_dps  vs_ref
+   Warrior-Fury             dps        1  107643                64155  1.68
+   Shaman-Restoration       healer     1  8980                  14182  0.63
+   Monk-Mistweaver          healer     1  12603                 20649  0.61
+   Paladin-Holy             healer     1  6364                  10940  0.58
+   Warrior-Protection       tank       1  33003                 59890  0.55
+   Shaman-Elemental         dps        1  52437                 97090  0.54
+   Druid-Balance            dps        3  36279,34980,33151     69478  0.52,0.50,0.48
+   Mage-Frost               dps        1  44940                 97118  0.46
+   Warrior-Arms             dps        1  58291                126606  0.46
+   Paladin-Retribution      dps        2  55966,54034          125762  0.45,0.43
+   Warlock-Affliction       dps        2  32961,29841           86425  0.38,0.35
+   Priest-Discipline        healer     1  7596                  21887  0.35
+   Hunter-Marksmanship      dps        1  43573                128905  0.34
+   DemonHunter-Vengeance    tank       1  13523                 41673  0.32
+   Rogue-Outlaw             dps        1  18933                 78294  0.24
+   Monk-Windwalker          dps        1  20634                 90047  0.23
+   Evoker-Preservation      healer     1  1015                   4787  0.21
+   Hunter-BeastMastery      dps        1  20805                111422  0.19
+   Mage-Arcane              dps        1  19910                125025  0.16
+   Evoker-Devastation       dps        1  19398                166105  0.12
+   Hunter-Survival          dps        1  15812                137259  0.12
+   healers: Fanley Paladin-Holy 213,631 hps vs_ref 2.05; Jayson Monk-Mistweaver 110,824 hps vs_ref 1.24; Korban Priest-Discipline 83,045 hps vs_ref 0.75; Zenet Evoker-Preservation 51,510 hps vs_ref 0.51; Agdem Shaman-Restoration 38,113 hps vs_ref 0.33
+   deaths: none
+== attempt2-encounter-4.json: encounter 4 Ula'tek (3492) wipe 436.6 s
+   raid dps 532,413 vs same-spec reference sum 1,066,876 = 0.50
+   spec                     role    seats  dps_each            ref_dps  vs_ref
+   Monk-Mistweaver          healer     1  7736                   3990  1.94
+   Warrior-Fury             dps        1  71547                 46316  1.54
+   Shaman-Restoration       healer     1  7752                   6699  1.16
+   Paladin-Holy             healer     1  4154                   4083  1.02
+   Warrior-Arms             dps        1  40387                 52366  0.77
+   Paladin-Retribution      dps        2  42851,41369           55225  0.78,0.75
+   Mage-Frost               dps        1  34806                 51078  0.68
+   Shaman-Elemental         dps        1  36490                 57496  0.63
+   Druid-Balance            dps        3  31241,27612,27179     51552  0.61,0.54,0.53
+   Priest-Discipline        healer     1  6486                  12823  0.51
+   Warlock-Affliction       dps        2  28021,27106           56081  0.50,0.48
+   DemonHunter-Vengeance    tank       1  10459                 24380  0.43
+   Evoker-Preservation      healer     1  1196                   3060  0.39
+   Warrior-Protection       tank       1  20974                 60179  0.35
+   Monk-Windwalker          dps        1  16290                 55873  0.29
+   Mage-Arcane              dps        1  14771                 52574  0.28
+   Rogue-Outlaw             dps        1  11218                 41856  0.27
+   Evoker-Devastation       dps        1  9580                  42651  0.22
+   Hunter-Survival          dps        1  12021                 58992  0.20
+   Hunter-Marksmanship      dps        1  656                   52931  0.01
+   Hunter-BeastMastery      dps        1  511                   62261  0.01
+   healers: Fanley Paladin-Holy 132,621 hps vs_ref 1.05; Jayson Monk-Mistweaver 73,903 hps vs_ref 1.28; Korban Priest-Discipline 55,968 hps vs_ref 0.75; Zenet Evoker-Preservation 37,786 hps vs_ref 0.37; Agdem Shaman-Restoration 33,863 hps vs_ref 0.30
+   deaths: 1:58 Kevyn Spectral Coils (1287265) by Spectral Coil; 2:20 Gregory Rage of the Shackled (1307367) by Ula'tek; 4:21 Kozal Necrotic Vapors (1286835) by Ula'tek; 4:36 Kozal Necrotic Vapors (1286835) by Ula'tek; 4:36 Anders Necrotic Vapors (1286835) by Ula'tek; 4:36 Maddox Necrotic Vapors (1286835) by Ula'tek; 4:44 Hrwarr Spectral Coils (1287265) by Spectral Coil; 4:44 Wgwarr Spectral Coils (1287265) by Spectral Coil; 4:44 Maddox Spectral Coils (1287265) by Spectral Coil; 4:48 Wghunt Spectral Coils (1287265) by Spectral Coil; 4:55 Halsey Melee (0) by Ula'tek; 4:59 Elrond Melee (0) by Ula'tek; 5:03 Benes Melee (0) by Ula'tek; 5:11 Gunnar Melee (0) by Ula'tek; 5:22 Keelor Melee (0) by Ula'tek; 5:43 Argyll Melee (0) by Ula'tek; 5:47 Yves Melee (0) by Ula'tek; 6:00 Fanley Melee (0) by Ula'tek; 6:08 Joel Melee (0) by Ula'tek; 6:13 Sarsam Melee (0) by Ula'tek; 6:15 Hrdruid Melee (0) by Ula'tek; 6:17 Wgdruid Melee (0) by Ula'tek; 6:23 Wgmage Melee (0) by Ula'tek; 6:31 Korban Melee (0) by Ula'tek; 6:46 Zenet Melee (0) by Ula'tek; 7:05 Jayson Melee (0) by Ula'tek; 7:16 Agdem Melee (0) by Ula'tek
+== attempt2-encounter-5.json: encounter 5 Ula'tek (3492) kill 642.3 s
+   raid dps 695,997 vs same-spec reference sum 1,066,876 = 0.65
+   spec                     role    seats  dps_each            ref_dps  vs_ref
+   Monk-Mistweaver          healer     1  16217                  3990  4.06
+   Warrior-Fury             dps        1  111502                46316  2.41
+   Paladin-Holy             healer     1  5013                   4083  1.23
+   Warrior-Arms             dps        1  58102                 52366  1.11
+   Paladin-Retribution      dps        2  60760,60018           55225  1.10,1.09
+   Mage-Frost               dps        1  47529                 51078  0.93
+   Shaman-Restoration       healer     1  5944                   6699  0.89
+   Priest-Discipline        healer     1  10967                 12823  0.86
+   Druid-Balance            dps        3  41037,39450,38776     51552  0.80,0.77,0.75
+   Warlock-Affliction       dps        2  40099,38787           56081  0.72,0.69
+   DemonHunter-Vengeance    tank       1  14180                 24380  0.58
+   Warrior-Protection       tank       1  32119                 60179  0.53
+   Evoker-Devastation       dps        1  21546                 42651  0.51
+   Rogue-Outlaw             dps        1  18419                 41856  0.44
+   Mage-Arcane              dps        1  18979                 52574  0.36
+   Hunter-Survival          dps        1  14445                 58992  0.24
+   Evoker-Preservation      healer     1  182                    3060  0.06
+   Hunter-BeastMastery      dps        1  1562                  62261  0.03
+   Hunter-Marksmanship      dps        1  364                   52931  0.01
+   Monk-Windwalker          dps        1  0                     55873  0.00
+   Shaman-Elemental         dps        1  0                     57496  0.00
+   healers: Fanley Paladin-Holy 202,408 hps vs_ref 1.60; Jayson Monk-Mistweaver 113,984 hps vs_ref 1.98; Zenet Evoker-Preservation 46,474 hps vs_ref 0.46; Korban Priest-Discipline 44,894 hps vs_ref 0.60; Agdem Shaman-Restoration 33,909 hps vs_ref 0.30
+   deaths: 0:44 Anders Necrotic Vapors (1286835) by Ula'tek; 1:54 Kevyn Spectral Coils (1287265) by Spectral Coil; 1:54 Gregory Spectral Coils (1287265) by Spectral Coil
+
+== damage gap per spec over 5 pulls: sum over seat-pulls of (ref_dps - dps); per_pull = that / pulls
+   rank spec                     seat_pulls  our_dps_med  ref_dps_med  gap_per_pull
+      1 Hunter-Survival                   5       15,466       58,992        74,103
+      2 Evoker-Devastation                5       19,398       42,651        73,837
+      3 Hunter-BeastMastery               5        1,562       62,261        72,665
+      4 Warlock-Affliction               10       32,961       56,081        69,127
+      5 Druid-Balance                    15       36,279       51,552        68,643
+      6 Hunter-Marksmanship               5          656       52,931        65,471
+      7 Mage-Arcane                       5       18,979       52,574        62,431
+      8 Paladin-Retribution              10       56,932       55,225        57,709
+      9 Monk-Windwalker                   5       19,728       55,873        53,498
+     10 Rogue-Outlaw                      5       18,933       41,856        38,540
+     11 Shaman-Elemental                  5       52,437       57,496        32,730
+     12 Warrior-Protection                5       32,444       60,179        29,557
+     13 Warrior-Arms                      5       57,179       52,366        28,082
+     14 Mage-Frost                        5       44,940       51,078        25,348
+     15 DemonHunter-Vengeance             5       13,887       24,380        17,568
+     16 Warrior-Fury                      5       99,671       46,316       -43,710
+
+-- Hunter-Survival: our spell share (all pulls) vs reference share / used
+   spell     name                               ours%   casts  ref_share%  ref_used%
+     186270  Raptor Strike                        39.3     656       28.5       100
+          0  Melee                                25.5       0        0.0         0
+    1261215  Boomstick                            16.1       0        7.1        60
+          1  (never cast)                          0.0       0       14.1       100
+     259495  (never cast)                          0.0       0       13.2       100
+     259277  Kill Command                          9.7       0        0.0        20
+    1251779  (never cast)                          0.0       0        8.1        60
+    1266081  Moonlight Chakram                     7.0       0        0.0         0
+      17253  Bite                                  2.2     192        0.0         0
+     193265  Hatchet Toss                          0.2      15        0.0         0
+
+-- Evoker-Devastation: our spell share (all pulls) vs reference share / used
+   spell     name                               ours%   casts  ref_share%  ref_used%
+     356995  Disintegrate                         51.5     239       48.5       100
+     362969  Azure Strike                         13.6     225        0.0         0
+     359073  (never cast)                          0.0       0       12.7       100
+     361500  Living Flame                         12.2       0        0.0         0
+     359077  Eternity Surge                       10.6       0        0.0         0
+     357209  Fire Breath                           8.2       0        0.0         0
+     433874  (never cast)                          0.0       0        7.6        56
+     434481  (never cast)                          0.0       0        6.8        89
+     357212  Pyre                                  3.8       0        0.0         0
+          0  Melee                                 0.1       0        0.0         0
+
+-- Hunter-BeastMastery: our spell share (all pulls) vs reference share / used
+   spell     name                               ours%   casts  ref_share%  ref_used%
+     217200  Barbed Shot                          41.4      57       13.7        97
+         75  Auto Shot                            36.4       8        8.4        78
+      83381  Kill Command                          2.8       0       15.1        95
+     321538  (never cast)                          0.0       0       12.1        95
+     193455  Cobra Shot                           10.1      77        8.9        65
+    1264355  Wild Thrash                           4.8       0        0.0         0
+      17253  Bite                                  3.7      75        0.0         0
+          0  Melee                                 0.9       0        0.0         0
+
+-- Warlock-Affliction: our spell share (all pulls) vs reference share / used
+   spell     name                               ours%   casts  ref_share%  ref_used%
+    1259790  Unstable Affliction                  40.0    1193       16.6        75
+      48181  Haunt                                13.8     241       10.5       100
+        980  Agony                                 9.9     188       12.2       100
+    1257065  Dark Harvest                         10.7       0        3.3        50
+        686  Shadow Bolt                          10.5     980        0.0        12
+     445474  Wither                                9.3       0        0.0         0
+     445468  Wither                                0.0      12        6.0        50
+          0  Melee                                 5.3       0        0.0         0
+        172  (never cast)                          0.0       0        4.3        50
+    1261153  (never cast)                          0.0       0        3.9        50
+     453176  Shadowbolt Volley                     0.4     456        0.0         0
+      54049  Shadow Bite                           0.0     261        0.0         0
+
+-- Druid-Balance: our spell share (all pulls) vs reference share / used
+   spell     name                               ours%   casts  ref_share%  ref_used%
+     190984  Wrath                                31.5    3729        0.0        13
+      78674  Starsurge                            30.3    1097       19.8        96
+       8921  (never cast)                          0.0       0       13.1       100
+     164812  Moonfire                              9.6       0        0.0         0
+     202497  Shooting Stars                        2.5     615        9.4        83
+     164815  Sunfire                               5.6       0        8.6        65
+     194153  Starfire                              7.7     250        0.0        48
+          0  Melee                                 7.0       0        0.0         0
+     191034  (never cast)                          0.0       0        6.2        52
+    1280212  Sunseeker Mushroom                    3.1       0        0.0         0
+     394047  Goldrinn's Fang                       2.6       0        0.0         0

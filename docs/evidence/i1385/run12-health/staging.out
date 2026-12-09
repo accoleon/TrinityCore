@@ -1,0 +1,44 @@
+== staging.sql
+mysql: [Warning] Using a password on the command line interface can be insecure.
+name	level	finished
+Phillip	89	1137
+Korban	90	1137
+Agdem	90	1137
+Yves	90	1137
+Sarsam	90	1137
+Elrond	90	1137
+Keelor	90	1137
+Halsey	90	1137
+Fanley	90	1137
+Kevyn	90	1137
+Jayson	90	1137
+Hrwarr	90	1136
+Hrdruid	90	1136
+Zenet	90	1137
+Kozal	90	1137
+Wgwarr	90	1136
+Wghunt	90	1136
+Wgdruid	90	1136
+Wgmage	90	1136
+Anders	90	1137
+Argyll	90	1137
+Joel	90	1137
+Gunnar	90	1137
+Benes	90	1137
+Gregory	90	1137
+Maddox	90	1137
+cursors_left
+0
+== restage.sql
+mysql: [Warning] Using a password on the command line interface can be insecure.
+goal	bots	online	MIN(c.level)	MAX(c.level)
+0	1	0	89	89
+2	25	0	90	90
+cursors_left
+0
+seats
+0
+raid_locks
+0
+grouped
+0
