@@ -942,6 +942,14 @@ class TC_GAME_API InstanceMap : public Map
         TransferAbortParams CannotEnter(Player* player) override;
 
         uint32 GetMaxPlayers() const;
+
+        // Flex difficulties (Normal and Heroic raids: Difficulty MinPlayers below MaxPlayers, not raid finder) scale
+        // creature health by the players in the instance: 1 + 0.105 per player above the difficulty's MinPlayers.
+        // Only an instance whose InstanceScript opts in scales; GetGroupSizeHealthPlayers is 0 for the others.
+        bool IsGroupSizeHealthScaled() const;
+        uint32 GetGroupSizeHealthPlayers() const;
+        double GetGroupSizeHealthFactor(uint32 players) const;
+
         TeamId GetTeamIdInInstance() const;
         Team GetTeamInInstance() const { return GetTeamIdInInstance() == TEAM_ALLIANCE ? ALLIANCE : HORDE; }
         Optional<uint32> GetLfgDungeonsId() const { return i_lfgDungeonsId; }
@@ -962,6 +970,13 @@ class TC_GAME_API InstanceMap : public Map
         InstanceLock* i_instanceLock;
         GroupInstanceReference i_owningGroupRef;
         Optional<uint32> i_lfgDungeonsId;
+
+        // Rescales the creatures out of combat to the instance's player count after a player entered or left;
+        // a creature in combat keeps its health until it is out of combat.
+        void UpdateGroupSizeHealth(uint32 diff);
+        uint32 _groupSizeHealthPlayers = 0;
+        bool _groupSizeHealthPending = false;
+        uint32 _groupSizeHealthTimer = 0;
 };
 
 class TC_GAME_API BattlegroundMap : public Map

@@ -223,6 +223,13 @@ class TC_GAME_API Creature : public Unit, public GridObject<Creature>, public Ma
         int32 GetScalingLevelMaxFor(Player const* viewer) const { return GetViewerScalingLevels(viewer).second; }
 
         uint64 GetMaxHealthByLevel(uint8 level) const;
+        // The instance player count a flex difficulty scales this creature's health by (InstanceMap::GetGroupSizeHealthFactor):
+        // the one its health carries, and the one the map holds now. 0 when it does not scale: not a flex instance, a critter,
+        // a pet or a player's summon.
+        uint32 GetGroupSizeHealthPlayers() const { return _groupSizeHealthPlayers; }
+        uint32 GetGroupSizeHealthPlayersOnMap() const;
+        // Sets the health to the map's current player count, keeping the health percentage.
+        void UpdateGroupSizeHealth();
         float GetHealthMultiplierForTarget(WorldObject const* target) const override;
 
         float GetBaseDamageForLevel(uint8 level) const;
@@ -642,6 +649,7 @@ class TC_GAME_API Creature : public Unit, public GridObject<Creature>, public Ma
         /// viewer timeline (plus the spawn's own timeline-less band). Filled on demand by
         /// `GetViewerScalingLevels` and dropped whenever the spawn's scaling is (re)applied.
         mutable std::vector<std::pair<uint32 /*contentTuningId*/, std::pair<int32, int32>>> _viewerScalingLevels;
+        uint32 _groupSizeHealthPlayers = 0;
         std::pair<int32, int32> const& GetViewerScalingLevels(Player const* viewer) const;
 };
 
