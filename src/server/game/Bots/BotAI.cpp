@@ -49,6 +49,7 @@
 #include "Spell.h"
 #include "SpellDefines.h"
 #include "GridNotifiersImpl.h"
+#include "Corpse.h"
 #include "Group.h"
 #include "Log.h"
 #include "MotionMaster.h"
@@ -9474,11 +9475,51 @@ bool BotAI::HandleDungeonDeath(uint32 now)
     if (now - sinceMs < holdMs)
         return true;
 
+    // A resurrection already being cast at this corpse outlasts the hold: releasing now would put the bot at the
+    // entrance a moment before the cast lands (a carrier's out-of-combat resurrection starts only when the fight ends,
+    // which can be seconds before the hold runs out).
+    if (Player* const caster = ResurrectionCastAt(me))
+    {
+        if (_dungeonDeathRezCastLogged != caster->GetGUID())
+        {
+            _dungeonDeathRezCastLogged = caster->GetGUID();
+            auto const ctx = sBotQuestMgr->GetCombatContext(me);
+            BotEvent("Combat", "death", "held").Bot(me).Span(ctx.Attempt, ctx.Trip)
+                .Str("rule", "RezCasting").Str("reason", Trinity::StringFormat("'{}' is casting a resurrection at this corpse", caster->GetName()))
+                .UInt("held_ms", now - _dungeonDeathSinceMs).UInt("hold_ms", holdMs).Emit();
+        }
+        return true;
+    }
+
     return !ReviveAtDungeonEntrance(now);
+}
+
+Player* BotAI::ResurrectionCastAt(Player* corpse)
+{
+    Group const* const group = corpse->GetGroup();
+    if (!group)
+        return nullptr;
+    for (GroupReference const& ref : group->GetMembers())
+    {
+        Player* const member = ref.GetSource();
+        if (!member || member == corpse || !member->IsAlive() || !member->IsInMap(corpse))
+            continue;
+        Spell const* const spell = member->GetCurrentSpell(CURRENT_GENERIC_SPELL);
+        if (!spell || spell->getState() != SPELL_STATE_PREPARING)
+            continue;
+        Corpse const* const corpseTarget = spell->m_targets.GetCorpseTarget();
+        if (spell->m_targets.GetUnitTargetGUID() != corpse->GetGUID()
+            && !(corpseTarget && corpseTarget->GetOwnerGUID() == corpse->GetGUID()))
+            continue;
+        if (spell->GetSpellInfo()->HasEffect(SPELL_EFFECT_RESURRECT) || spell->GetSpellInfo()->HasEffect(SPELL_EFFECT_RESURRECT_WITH_AURA))
+            return member;
+    }
+    return nullptr;
 }
 
 void BotAI::ResetDungeonDeath()
 {
+    _dungeonDeathRezCastLogged.Clear();
     _dungeonDeathSinceMs = 0;
     _dungeonDeathHoldMs = 0;
     _dungeonDeathWipeMs = 0;
