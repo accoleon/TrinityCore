@@ -26,6 +26,7 @@
 #include "BotCombatMetrics.h"
 #include "BotEventLog.h"
 #include "DB2Stores.h"
+#include "G3DPosition.hpp"
 #include "GridNotifiers.h"
 #include "ObjectAccessor.h"
 #include "Player.h"
@@ -57,6 +58,15 @@ enum MageSpells
     SPELL_MAGE_ARCANE_MISSILES                   = 5143,
     SPELL_MAGE_ARCANE_MISSILES_DAMAGE            = 7268,
     SPELL_MAGE_ARCANE_ORB                        = 153626,
+    SPELL_MAGE_ARCANE_ORB_DAMAGE                 = 153640,
+    SPELL_MAGE_ARCANE_SALVO                      = 1242974,
+    SPELL_MAGE_ARCANE_SALVO_GRANTS               = 1243557,
+    SPELL_MAGE_ARCANE_SOUL                       = 451038,
+    SPELL_MAGE_ORB_BARRAGE                       = 384858,
+    SPELL_MAGE_PRISMATIC_BOLT                    = 1295924,
+    SPELL_MAGE_PRISMATIC_BOLT_CHANCE             = 1295946,
+    SPELL_MAGE_PRISMATIC_BOLT_OVERRIDE           = 1295942,
+    SPELL_MAGE_PRISMATIC_BOLT_TALENT             = 1295923,
     SPELL_MAGE_BLAZING_BARRIER_TRIGGER           = 235314,
     SPELL_MAGE_BLINK                             = 1953,
     SPELL_MAGE_BLIZZARD_DAMAGE                   = 190357,
@@ -337,16 +347,58 @@ class spell_mage_arcane_barrage : public SpellScript
             _read.Take(GetCaster());
     }
 
+    // Arcane Salvo 1242974: Arcane Barrage consumes the stacks (its damage, launched before AfterCast, carries their
+    // bonus). Per stack consumed, Prismatic Bolt 1295923 (plus 1295946's effect 1) is the percent chance to replace the
+    // next Arcane Blast with Prismatic Bolt (1295942's override), and Orb Barrage 384858 the percent chance to launch an
+    // Arcane Orb. Arcane Soul 451038 keeps the stacks.
+    void ReadArcaneSalvo()
+    {
+        if (Aura const* salvo = GetCaster()->GetAura(SPELL_MAGE_ARCANE_SALVO))
+            _salvo = salvo->GetStackAmount();
+    }
+
+    void ConsumeArcaneSalvo()
+    {
+        Unit* caster = GetCaster();
+        if (_salvo <= 0)
+            return;
+
+        if (AuraEffect const* prismatic = caster->GetAuraEffect(SPELL_MAGE_PRISMATIC_BOLT_TALENT, EFFECT_0))
+        {
+            int32 perStack = prismatic->GetAmount();
+            if (AuraEffect const* more = caster->GetAuraEffect(SPELL_MAGE_PRISMATIC_BOLT_CHANCE, EFFECT_1))
+                perStack += more->GetAmount();
+            if (roll_chance_i(perStack * _salvo))
+                caster->CastSpell(caster, SPELL_MAGE_PRISMATIC_BOLT_OVERRIDE, CastSpellExtraArgsInit{
+                    .TriggerFlags = TRIGGERED_FULL_MASK,
+                    .TriggeringSpell = GetSpell()
+                });
+        }
+
+        if (AuraEffect const* orbBarrage = caster->GetAuraEffect(SPELL_MAGE_ORB_BARRAGE, EFFECT_0))
+            if (roll_chance_i(orbBarrage->GetAmount() * _salvo))
+                caster->CastSpell(caster, SPELL_MAGE_ARCANE_ORB, CastSpellExtraArgsInit{
+                    .TriggerFlags = TRIGGERED_FULL_MASK,
+                    .TriggeringSpell = GetSpell()
+                });
+
+        if (!caster->HasAura(SPELL_MAGE_ARCANE_SOUL))
+            caster->RemoveAurasDueToSpell(SPELL_MAGE_ARCANE_SALVO);
+    }
+
     void Register() override
     {
         OnCast += SpellCastFn(spell_mage_arcane_barrage::ReadArcaneCharges);
+        OnCast += SpellCastFn(spell_mage_arcane_barrage::ReadArcaneSalvo);
         OnEffectHitTarget += SpellEffectFn(spell_mage_arcane_barrage::HandleEffectHitTarget, EFFECT_0, SPELL_EFFECT_SCHOOL_DAMAGE);
         OnEffectLaunchTarget += SpellEffectFn(spell_mage_arcane_barrage::MarkPrimaryTarget, EFFECT_1, SPELL_EFFECT_DUMMY);
         AfterCast += SpellCastFn(spell_mage_arcane_barrage::ConsumeArcaneCharges);
+        AfterCast += SpellCastFn(spell_mage_arcane_barrage::ConsumeArcaneSalvo);
     }
 
     ObjectGuid _primaryTarget;
     ArcaneChargeRead _read;
+    int32 _salvo = 0;
 };
 
 // 30451 - Arcane Blast
@@ -372,6 +424,124 @@ class spell_mage_arcane_blast : public SpellScript
     }
 
     ArcaneChargeRead _read;
+};
+
+// 30451 - Arcane Blast, 153626 - Arcane Orb, 1295924 - Prismatic Bolt
+// The Arcane Salvo 1242974 stacks a cast grants: 1243557's effect 0 (Arcane Blast), 1 (Arcane Orb) or 2 (Prismatic Bolt).
+class spell_mage_arcane_salvo_grant : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_MAGE_ARCANE_SALVO }) && ValidateSpellEffect({ { SPELL_MAGE_ARCANE_SALVO_GRANTS, EFFECT_2 } });
+    }
+
+    bool Load() override
+    {
+        return GetCaster()->HasAura(SPELL_MAGE_ARCANE_SALVO_GRANTS);
+    }
+
+    void Grant()
+    {
+        if (GetSpell()->IsTriggered())
+            return;
+
+        Unit* caster = GetCaster();
+        SpellEffIndex const index = GetSpellInfo()->Id == SPELL_MAGE_ARCANE_ORB ? EFFECT_1
+            : GetSpellInfo()->Id == SPELL_MAGE_PRISMATIC_BOLT ? EFFECT_2 : EFFECT_0;
+        AuraEffect const* grants = caster->GetAuraEffect(SPELL_MAGE_ARCANE_SALVO_GRANTS, index);
+        int32 stacks = grants ? grants->GetAmount() : 0;
+        if (stacks <= 0)
+            return;
+
+        Aura* salvo = caster->GetAura(SPELL_MAGE_ARCANE_SALVO);
+        if (!salvo)
+        {
+            caster->CastSpell(caster, SPELL_MAGE_ARCANE_SALVO, CastSpellExtraArgsInit{
+                .TriggerFlags = TRIGGERED_FULL_MASK,
+                .TriggeringSpell = GetSpell()
+            });
+            salvo = caster->GetAura(SPELL_MAGE_ARCANE_SALVO);
+            --stacks;
+        }
+        if (salvo && stacks > 0)
+            salvo->ModStackAmount(stacks);
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_mage_arcane_salvo_grant::Grant);
+    }
+};
+
+// 1295924 - Prismatic Bolt
+// Casting it spends the override 1295942 that put it on the Arcane Blast button.
+class spell_mage_prismatic_bolt : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_MAGE_PRISMATIC_BOLT_OVERRIDE });
+    }
+
+    void Spend() const
+    {
+        GetCaster()->RemoveAurasDueToSpell(SPELL_MAGE_PRISMATIC_BOLT_OVERRIDE);
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_mage_prismatic_bolt::Spend);
+    }
+};
+
+// 1295942 - Prismatic Bolt!
+// Its one proc charge is spent only by casting Prismatic Bolt (spell_mage_prismatic_bolt), not by any harmful spell.
+class spell_mage_prismatic_bolt_override : public AuraScript
+{
+    bool CheckProc(ProcEventInfo& /*eventInfo*/) const
+    {
+        return false;
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_mage_prismatic_bolt_override::CheckProc);
+    }
+};
+
+// 153626 - Arcane Orb (areatrigger 1612)
+// The orb travels forward from the mage and deals Arcane Orb 153640 to each enemy it passes through.
+struct at_mage_arcane_orb : AreaTriggerAI
+{
+    using AreaTriggerAI::AreaTriggerAI;
+
+    static constexpr float Distance = 40.0f;
+
+    void OnInitialize() override
+    {
+        Unit* caster = at->GetCaster();
+        if (!caster)
+            return;
+
+        Position const dest = caster->GetFirstCollisionPosition(Distance, 0.0f);
+        std::array<G3D::Vector3, 2> path = { PositionToVector3(*at), PositionToVector3(dest) };
+        at->InitSplines(path);
+    }
+
+    void OnUnitEnter(Unit* unit) override
+    {
+        Unit* caster = at->GetCaster();
+        if (!caster || !caster->IsValidAttackTarget(unit))
+            return;
+
+        caster->CastSpell(unit, SPELL_MAGE_ARCANE_ORB_DAMAGE, CastSpellExtraArgsInit{
+            .TriggerFlags = TRIGGERED_IGNORE_GCD | TRIGGERED_IGNORE_CAST_IN_PROGRESS | TRIGGERED_DONT_REPORT_CAST_ERROR
+        });
+    }
+
+    void OnDestinationReached() override
+    {
+        at->Remove();
+    }
 };
 
 // 5143 - Arcane Missiles
@@ -2749,6 +2919,10 @@ void AddSC_mage_spell_scripts()
     RegisterSpellScript(spell_mage_spontaneous_combustion);
     RegisterSpellScript(spell_mage_supernova);
     RegisterSpellScript(spell_mage_tempest_barrier);
+    RegisterSpellScript(spell_mage_arcane_salvo_grant);
+    RegisterSpellScript(spell_mage_prismatic_bolt);
+    RegisterSpellScript(spell_mage_prismatic_bolt_override);
+    RegisterAreaTriggerAI(at_mage_arcane_orb);
     RegisterSpellScript(spell_mage_touch_of_the_magi_aura);
     RegisterSpellScript(spell_mage_water_elemental_freeze);
     RegisterSpellScriptWithArgs(spell_mage_wildfire_crit, "spell_mage_wildfire_area_crit", SPELL_AURA_MOD_CRIT_PCT, EFFECT_3);
