@@ -1,0 +1,108 @@
+encounter 2: Nek'zali the Soulcoiler (3470), Raid Finder, map 3004, wipe, 0:09 (9.9 s), group 25, started 2026-12-08 23:56:43 PST
+
+Damage done
+player  spec                 role     ilvl  bot  amount  dps  share%  active%  cast/min  deaths  ref_dps  vs_ref  ref_share%  ref_n
+Lfsta   Warrior-Protection   tank    320.9  bot       0    0              0.0       0.0       0    69859    0.00         3.1      9
+Lfstb   Warrior-Protection   tank    320.9  bot       0    0              0.0       0.0       0    69859    0.00         3.1      9
+Lfsha   Priest-Holy          healer  314.5  bot       0    0             59.3      30.3       0     3891    0.00         0.2     21
+Lfshb   Priest-Holy          healer  314.5  bot       0    0             64.3      30.3       0     3891    0.00         0.2     21
+Lfshc   Priest-Holy          healer  314.5  bot       0    0              0.0       0.0       0     3891    0.00         0.2     21
+Lfshd   Priest-Discipline    healer  297.3  bot       0    0             62.1     187.8       0    15550    0.00         1.1     12
+Lfshe   Priest-Discipline    healer  297.3  bot       0    0             66.1      96.9       0    15550    0.00         1.1     12
+Lfsda   Mage-Fire            dps     283.6  bot       0    0             28.2      30.3       0    70830    0.00         3.2      8
+Lfsdb   Mage-Frost           dps     307.1  bot       0    0             19.9      12.1       0    65500    0.00         3.5     13
+Lfsdc   Mage-Arcane          dps     323.5  bot       0    0              0.0       0.0       0   141517    0.00         5.4     43
+Lfsdd   Hunter-Marksmanship  dps     310.6  bot       0    0             13.1      12.1       0    89149    0.00         4.8     14
+Lfsde   Hunter-BeastMastery  dps     311.4  bot       0    0             12.4      24.2       0   107545    0.00         5.4     58
+Lfsdf   Hunter-Survival      dps     327.5  bot       0    0             24.3      18.2       0    71765    0.00         3.4      5
+Lfsdg   Rogue-Assassination  dps     316.6  bot       0    0              0.0       0.0       0    89054    0.00         4.6     15
+Lfsdh   Rogue-Outlaw         dps     291.0  bot       0    0             10.1      12.1       0    72941    0.00         3.9      6
+Lfsdi   Rogue-Subtlety       dps     327.3  bot       0    0              0.0      24.2       0   163763    0.00         8.1     16
+Lfsdj   Warlock-Destruction  dps     298.8  bot       0    0             12.8       6.1       0    57182    0.00         3.2     15
+Lfsdk   Warlock-Affliction   dps     312.6  bot       0    0              0.0       0.0       0    99834    0.00         4.2     17
+Lfsdl   Warlock-Demonology   dps     320.4  bot       0    0             11.9       6.1       0   143333    0.00         5.9     30
+Lfsdm   Mage-Fire            dps     283.6  bot       0    0             28.2      30.3       0    70830    0.00         3.2      8
+Lfsdn   Hunter-BeastMastery  dps     311.4  bot       0    0             12.3      24.2       0   107545    0.00         5.4     58
+Lfsdo   Rogue-Outlaw         dps     291.0  bot       0    0             10.1      12.1       0    72941    0.00         3.9      6
+Lfsdp   Warlock-Destruction  dps     298.8  bot       0    0             12.8       6.1       0    57182    0.00         3.2     15
+Lfsdq   Mage-Frost           dps     307.1  bot       0    0             32.0      18.2       0    65500    0.00         3.5     13
+Lfsdr   Hunter-Marksmanship  dps     310.6  bot       0    0             13.1      12.1       0    89149    0.00         4.8     14
+
+Healing done
+player  spec               role     ilvl  amount    hps  share%  overheal%  ref_hps  vs_ref  ref_share%  ref_ovh%  ref_n
+Lfshe   Priest-Discipline  healer  297.3  576395  58192    29.2        4.7    70225    0.83        17.0      57.4     12
+Lfshd   Priest-Discipline  healer  297.3  569486  57495    28.8        6.6    70225    0.82        17.0      57.4     12
+Lfsha   Priest-Holy        healer  314.5  395610  39940    20.0       46.3    64928    0.62        16.2      66.2     29
+Lfshb   Priest-Holy        healer  314.5  303143  30605    15.4       43.0    64928    0.47        16.2      66.2     29
+Lfsdq   Mage-Frost         dps     307.1   57909   5846     2.9                2358    2.48         0.7       0.8     10
+Lfsda   Mage-Fire          dps     283.6   32382   3269     1.6                2782    1.18         0.6      15.5      6
+Lfsdm   Mage-Fire          dps     283.6   32382   3269     1.6                2782    1.18         0.6      15.5      6
+Lfsdb   Mage-Frost         dps     307.1    7386    746     0.4                2358    0.32         0.7       0.8     10
+
+Damage taken by player
+player  role    amount  absorbed   dtps  deaths
+Lfsdl   dps     296372         0  29921       0
+Lfsdj   dps     294634         0  29746       0
+Lfsdi   dps     292778         0  29559       0
+Lfsdg   dps     292446         0  29525       0
+Lfsdh   dps     285807         0  28855       0
+Lfsdo   dps     284693         0  28742       0
+Lfsha   healer  281995         0  28470       0
+Lfshb   healer  280750     12427  28344       0
+Lfsda   dps     277168     60334  27983       0
+Lfsdn   dps     274869         0  27751       0
+Lfsdf   dps     272496         0  27511       0
+Lfsdm   dps     267137     50303  26970       0
+Lfshe   healer  264759         0  26730       0
+Lfsdq   dps     264291     71201  26683       0
+Lfshd   healer  263590         0  26612       0
+Lfsdr   dps     260565         0  26306       0
+Lfsdp   dps     243359         0  24569       0
+Lfsde   dps     225059         0  22722       0
+Lfsta   tank    223709    113071  22585       0
+Lfstb   tank    189332      6147  19115       0
+Lfsdk   dps     189158         0  19097       0
+Lfsdb   dps     178756      7386  18047       0
+Lfsdd   dps     129564         0  13081       0
+
+Damage taken by ability (top 10)
+  spell  ability            attacker       amount  share%  absorbed  hits  max_hit  victims
+1287301  Soulcoil Ignition  entry 259927  4822538    82.7    226126   107    49254       23
+1288772  Soulcoil Rite      entry 259927   979036    16.8     63030    84    26199       21
+ 186439  Shadow Mend        player          31713     0.5     31713     3        0        2
+
+Spells (top 10 per player)
+player  kind    source   spell  name                  amount  share%  hits  crit%     avg  casts  ref_share%  ref_used%
+Lfsha   heal              2050  Holy Word: Serenity   298053    75.3     2   50.0  149026      2         9.0       55.2
+Lfsha   heal             33110  Prayer of Mending      87507    22.1     6   50.0   14584               18.1       86.2
+Lfsha   heal               139  Renew                  10050     2.5     2    0.0    5025               12.0       69.0
+Lfshb   heal              2050  Holy Word: Serenity   262206    86.5     2   50.0  131103      2         9.0       55.2
+Lfshb   heal             33110  Prayer of Mending      40937    13.5     4   25.0   10234               18.1       86.2
+Lfshd   heal            186263  Shadow Mend           208727    36.7     1  100.0  208727      1         0.0        8.3
+Lfshd   heal             47750  Penance               135501    23.8     7   14.3   19357
+Lfshd   heal            194509  Power Word: Radiance  116544    20.5     5   20.0   23309      1         4.8       66.7
+Lfshd   absorb           47753  Divine Aegis           53671     9.4     6    0.0    8945      3         0.0       41.7
+Lfshd   heal            368276  Binding Heal           48896     8.6     1    0.0   48896
+Lfshd   absorb              17  Power Word: Shield      6147     1.1     1    0.0    6147      1         0.0       25.0
+Lfshe   heal            186263  Shadow Mend           216834    37.6     1  100.0  216834      1         0.0        8.3
+Lfshe   heal            194509  Power Word: Radiance  117811    20.4     5   20.0   23562      1         4.8       66.7
+Lfshe   absorb              17  Power Word: Shield    113071    19.6     4    0.0   28268      1         0.0       25.0
+Lfshe   heal             47750  Penance                62957    10.9     4    0.0   15739
+Lfshe   heal            368276  Binding Heal           47801     8.3     1    0.0   47801
+Lfshe   absorb           47753  Divine Aegis           17921     3.1     2    0.0    8960      2         0.0       41.7
+Lfsda   absorb          235313  Blazing Barrier        32382   100.0     3    0.0   10794      2        66.5       66.7
+Lfsdb   absorb           11426  Ice Barrier             7386   100.0     1    0.0    7386      1        95.9       90.0
+Lfsdi   heal            185313  Shadow Dance               0             6    0.0       0      2
+Lfsdm   absorb          235313  Blazing Barrier        32382   100.0     2    0.0   16191      2        66.5       66.7
+Lfsdq   absorb           11426  Ice Barrier            57909   100.0     3    0.0   19303      1        95.9       90.0
+
+Deaths
+no rows
+
+Targets
+ entry  name          max_health  health_lost  damage_all  damage_players  players%  all/lost  killed
+259417  Lady Liadrin     1852613       278128      278128               0       0.0       1.0       0
+
+check: health lost over the targets 278128, damage_all 278128, damage_players 0; player damage rows (amount only, absorbs and overkill excluded) 0
+reference: Warcraft Logs encounter 3470 difficulty 1, 30 kill fights; 2 live queries, 95 cached; 1.0 points
+(times PST (America/Los_Angeles; --utc for UTC); the rows: tools/telemetry/telemetry i1385t encounter 2 --json)

@@ -1,0 +1,349 @@
+encounter 4: Nek'zali the Soulcoiler (3470), Raid Finder, map 3004, kill, 5:33 (333.7 s), group 25, started 2026-12-09 00:09:56 PST
+
+Damage done
+player  spec                 role     ilvl  bot    amount    dps  share%  active%  cast/min  deaths  ref_dps  vs_ref  ref_share%  ref_n
+Lftdr   Mage-Frost           dps     329.3  bot  21683539  64977     5.4     98.4      51.6       0    65500    0.99         3.5     13
+Lftdh   Mage-Frost           dps     329.3  bot  21525222  64503     5.3     97.3      50.9       0    65500    0.98         3.5     13
+Lftdn   Mage-Frost           dps     329.3  bot  21510072  64458     5.3     97.9      51.2       0    65500    0.98         3.5     13
+Lftdd   Mage-Frost           dps     329.3  bot  21447693  64271     5.3     97.9      51.1       0    65500    0.98         3.5     13
+Lftdp   Mage-Frost           dps     329.3  bot  20913372  62669     5.2     97.8      51.1       0    65500    0.96         3.5     13
+Lftdb   Mage-Frost           dps     329.3  bot  20846676  62470     5.2     98.9      51.8       0    65500    0.95         3.5     13
+Lftdl   Mage-Frost           dps     329.3  bot  20701625  62035     5.1     96.8      50.7       0    65500    0.95         3.5     13
+Lftdj   Mage-Frost           dps     329.3  bot  20665492  61927     5.1     95.6      50.0       0    65500    0.95         3.5     13
+Lftdf   Mage-Frost           dps     329.3  bot  20556707  61601     5.1     97.5      51.1       0    65500    0.94         3.5     13
+Lftdq   Warlock-Destruction  dps     324.1  bot  20524498  61504     5.1     93.3      77.9       0    57182    1.08         3.2     15
+Lftdk   Warlock-Destruction  dps     324.1  bot  20459276  61309     5.1     93.1      75.7       0    57182    1.07         3.2     15
+Lftdm   Warlock-Destruction  dps     324.1  bot  20336771  60942     5.0     91.5      75.9       0    57182    1.07         3.2     15
+Lftdi   Warlock-Destruction  dps     324.1  bot  19954878  59797     4.9     88.9      74.6       0    57182    1.05         3.2     15
+Lftdo   Warlock-Destruction  dps     324.1  bot  19839358  59451     4.9     94.2      77.7       0    57182    1.04         3.2     15
+Lftdg   Warlock-Destruction  dps     324.1  bot  19047761  57079     4.7     91.9      73.5       0    57182    1.00         3.2     15
+Lftda   Warlock-Destruction  dps     324.1  bot  18996519  56925     4.7     92.6      75.9       0    57182    1.00         3.2     15
+Lftdc   Warlock-Destruction  dps     324.1  bot  18590895  55710     4.6     91.1      75.5       0    57182    0.97         3.2     15
+Lftde   Warlock-Destruction  dps     324.1  bot  17577146  52672     4.4     92.1      75.9       0    57182    0.92         3.2     15
+Lftta   Warrior-Protection   tank    327.5  bot  12898311  38651     3.2     96.7      66.0       0    69859    0.55         3.1      9
+Lfttb   Warrior-Protection   tank    327.5  bot  11617873  34814     2.9     97.7      63.8       0    69859    0.50         3.1      9
+Lfthd   Priest-Discipline    healer  322.3  bot   4137364  12398     1.0     85.8     276.2       0    15550    0.80         1.1     12
+Lfthe   Priest-Discipline    healer  322.3  bot   4014972  12031     1.0     85.1     255.3       0    15550    0.77         1.1     12
+Lftha   Priest-Holy          healer  328.9  bot   2469131   7399     0.6     63.8      45.7       0     3891    1.90         0.2     21
+Lfthb   Priest-Holy          healer  328.9  bot   1895633   5680     0.5     57.7      40.6       0     3891    1.46         0.2     21
+Lfthc   Priest-Holy          healer  328.9  bot   1808302   5419     0.4     62.9      45.7       0     3891    1.39         0.2     21
+
+Healing done
+player  spec                 role     ilvl    amount     hps  share%  overheal%  ref_hps  vs_ref  ref_share%  ref_ovh%  ref_n
+Lfthe   Priest-Discipline    healer  322.3  43078548  129090    28.1       21.1    70225    1.84        17.0      57.4     12
+Lfthd   Priest-Discipline    healer  322.3  26644838   79845    17.4       34.4    70225    1.14        17.0      57.4     12
+Lftha   Priest-Holy          healer  328.9  14848690   44496     9.7       28.9    64928    0.69        16.2      66.2     29
+Lfthc   Priest-Holy          healer  328.9  13473790   40376     8.8       39.8    64928    0.62        16.2      66.2     29
+Lfthb   Priest-Holy          healer  328.9  12088838   36226     7.9       22.8    64928    0.56        16.2      66.2     29
+Lftdk   Warlock-Destruction  dps     324.1   3868025   11591     2.5       62.0     6692    1.73         1.6       1.9     15
+Lftdi   Warlock-Destruction  dps     324.1   3740044   11208     2.4       64.2     6692    1.67         1.6       1.9     15
+Lftdg   Warlock-Destruction  dps     324.1   3657271   10959     2.4       64.0     6692    1.64         1.6       1.9     15
+Lftdc   Warlock-Destruction  dps     324.1   3602678   10796     2.4       64.4     6692    1.61         1.6       1.9     15
+Lftdq   Warlock-Destruction  dps     324.1   3595159   10773     2.3       64.7     6692    1.61         1.6       1.9     15
+Lftda   Warlock-Destruction  dps     324.1   3574911   10713     2.3       64.9     6692    1.60         1.6       1.9     15
+Lftdm   Warlock-Destruction  dps     324.1   3333264    9989     2.2       68.1     6692    1.49         1.6       1.9     15
+Lftde   Warlock-Destruction  dps     324.1   3275617    9816     2.1       67.8     6692    1.47         1.6       1.9     15
+Lftdo   Warlock-Destruction  dps     324.1   3051472    9144     2.0       70.0     6692    1.37         1.6       1.9     15
+Lftta   Warrior-Protection   tank    327.5   1822906    5463     1.2        0.5     6944    0.79         1.9      50.9      9
+Lftdb   Mage-Frost           dps     329.3   1261536    3780     0.8                2358    1.60         0.7       0.8     10
+Lftdr   Mage-Frost           dps     329.3   1162147    3483     0.8        0.0     2358    1.48         0.7       0.8     10
+Lftdl   Mage-Frost           dps     329.3   1151837    3452     0.8                2358    1.46         0.7       0.8     10
+Lftdh   Mage-Frost           dps     329.3   1065298    3192     0.7                2358    1.35         0.7       0.8     10
+Lftdn   Mage-Frost           dps     329.3   1020818    3059     0.7                2358    1.30         0.7       0.8     10
+Lftdp   Mage-Frost           dps     329.3    966519    2896     0.6                2358    1.23         0.7       0.8     10
+Lftdj   Mage-Frost           dps     329.3    946152    2835     0.6                2358    1.20         0.7       0.8     10
+Lftdf   Mage-Frost           dps     329.3    695922    2085     0.5                2358    0.88         0.7       0.8     10
+Lfttb   Warrior-Protection   tank    327.5    677774    2031     0.4       39.1     6944    0.29         1.9      50.9      9
+Lftdd   Mage-Frost           dps     329.3    630768    1890     0.4                2358    0.80         0.7       0.8     10
+
+Damage taken by player
+player  role     amount  absorbed   dtps  deaths
+Lftdq   dps     6443016   1890238  19307       0
+Lftdr   dps     6424762   2281050  19253       0
+Lftdm   dps     6350851   1717213  19031       0
+Lfthd   healer  6172366   1378552  18496       0
+Lftta   tank    6005974   3700047  17998       0
+Lfthe   healer  5946762   1694669  17820       0
+Lftha   healer  5868010   1270323  17584       0
+Lfthb   healer  5854481   1338225  17544       0
+Lftdk   dps     5787616   1257410  17343       0
+Lftdi   dps     5778892   1215390  17317       0
+Lftdo   dps     5485480   1779567  16438       0
+Lfthc   healer  5441021   1220778  16305       0
+Lftdj   dps     5333292   2228189  15982       0
+Lftdn   dps     5113866   2775489  15324       0
+Lfttb   tank    5110327   2059518  15314       0
+Lftdg   dps     5082553   1195082  15230       0
+Lftda   dps     5045585   1265441  15120       0
+Lftdb   dps     4968991   2430565  14890       0
+Lftdc   dps     4946621   1009917  14823       0
+Lftde   dps     4876908   1248848  14614       0
+Lftdp   dps     4852969   2650020  14543       0
+Lftdh   dps     4629374   2244833  13872       0
+Lftdd   dps     4501367   2107043  13489       0
+Lftdl   dps     4397538   2269256  13178       0
+Lftdf   dps     3792920   1707228  11366       0
+
+Damage taken by ability (top 10)
+  spell  ability             attacker                   amount  share%  absorbed  hits  max_hit  victims
+1288772  Soulcoil Rite       player                   65607371    48.9  23344259  2102    81939       25
+1303951  Savage Bellow       Venomfang Juggernaut     20630437    15.4   9016448   319    82930       25
+1292034  Possession Barrage  Nek'zali the Soulcoiler  14217265    10.6   2971344   122   146435       21
+1287301  Soulcoil Ignition   Nek'zali the Soulcoiler   9495237     7.1    710259   214    48886       25
+1288772  Soulcoil Rite       Restless Amani            6211776     4.6   1804072   262    26222       25
+1288772  Soulcoil Rite       Nek'zali the Soulcoiler   6053941     4.5   3862486   624    26073       25
+1287434  Essence Rend        Nek'zali the Soulcoiler   5103117     3.8   1778903   240    65082       11
+1284109  Hollowing Strikes   Nek'zali the Soulcoiler   2921100     2.2   1267169   100    99543        2
+1290138  Rending Slash       Venomfang Juggernaut      1452138     1.1    140834    37   163329        4
+  32409  Shadow Word: Death  player                     898431     0.7    342142    23    39267        2
+
+Spells (top 10 per player)
+player  kind    source        spell  name                    amount  share%  hits  crit%     avg  casts  ref_share%  ref_used%
+Lftta   damage                 6572  Revenge                4863763    37.7   196   27.6   24815    139         7.7       66.7
+Lftta   damage                 6343  Thunder Clap           3890589    30.2   144   29.2   27018     43        21.6      100.0
+Lftta   damage               236282  Devastator             1394524    10.8   166   24.7    8401                9.3      100.0
+Lftta   damage                23922  Shield Slam             846514     6.6    27   37.0   31352     30        27.0      100.0
+Lftta   damage                    0  Melee                   748927     5.8   166   28.3    4512
+Lftta   damage               385954  Shield Charge           520425     4.0     9   33.3   57825
+Lftta   damage               435222  Thunder Blast           435034     3.4    10   40.0   43503      8
+Lftta   damage               260798  Execute                 161759     1.3     3   33.3   53920
+Lftta   damage                57755  Heroic Throw             23492     0.2    15    6.7    1566     14
+Lftta   damage               126664  Charge                   13284     0.1    11   27.3    1208
+Lfttb   damage                 6572  Revenge                4312047    37.1   179   24.6   24090    141         7.7       66.7
+Lfttb   damage                 6343  Thunder Clap           2606391    22.4   109   30.3   23912     30        21.6      100.0
+Lfttb   damage               236282  Devastator             1333443    11.5   157   25.5    8493                9.3      100.0
+Lfttb   damage                23922  Shield Slam             986913     8.5    29   41.4   34031     30        27.0      100.0
+Lfttb   damage                    0  Melee                   707393     6.1   157   28.7    4506
+Lfttb   damage               435222  Thunder Blast           642512     5.5    11   54.5   58410      8
+Lfttb   damage               260798  Execute                 541836     4.7    10   40.0   54184
+Lfttb   damage               385954  Shield Charge           440883     3.8     7   28.6   62983
+Lfttb   damage                57755  Heroic Throw             33196     0.3    18   27.8    1844     19
+Lfttb   damage               126664  Charge                   10845     0.1    10   20.0    1084
+Lftha   damage                  585  Smite                  1517645    61.5    39   30.8   38914     39        29.8       61.9
+Lftha   damage                14914  Holy Fire               439678    17.8    76   11.8    5785     10        26.1       66.7
+Lftha   damage               132157  Holy Nova               260400    10.5     5   20.0   52080      1         0.0       19.0
+Lftha   damage                88625  Holy Word: Chastise     248645    10.1     7   42.9   35521      7        11.1       76.2
+Lftha   damage                    0  Melee                     2763     0.1    12   16.7     230
+Lftha   heal                   2061  Flash Heal             6220221    41.9    64   28.1   97191     68         0.0        6.9
+Lftha   heal                   2050  Holy Word: Serenity    3359790    22.6    20   15.0  167990     21         9.0       55.2
+Lftha   heal                    139  Renew                  1459266     9.8   241   27.8    6055               12.0       69.0
+Lftha   heal                 368276  Binding Heal           1077647     7.3    63    0.0   17106
+Lftha   heal                  33110  Prayer of Mending       916587     6.2    85   21.2   10783               18.1       86.2
+Lfthb   damage                  585  Smite                  1292479    68.2    34   26.5   38014     34        29.8       61.9
+Lfthb   damage                14914  Holy Fire               424313    22.4    74   24.3    5734      9        26.1       66.7
+Lfthb   damage                88625  Holy Word: Chastise     173984     9.2     7    0.0   24855      7        11.1       76.2
+Lfthb   damage                    0  Melee                     4857     0.3    20   25.0     243
+Lfthb   heal                   2061  Flash Heal             5142520    42.5    57   15.8   90220     57         0.0        6.9
+Lfthb   heal                   2050  Holy Word: Serenity    3018983    25.0    18    5.6  167721     19         9.0       55.2
+Lfthb   heal                    139  Renew                  1582701    13.1   267   26.6    5928               12.0       69.0
+Lfthb   heal                 368276  Binding Heal            899387     7.4    54    0.0   16655
+Lfthb   heal                  33110  Prayer of Mending       837759     6.9    82   20.7   10217               18.1       86.2
+Lfthb   heal                1215266  Dispersing Light        379648     3.1   228    0.0    1665     57         0.0        3.4
+Lfthc   damage                  585  Smite                  1008924    55.8    31    6.5   32546     31        29.8       61.9
+Lfthc   damage                14914  Holy Fire               376300    20.8    65   13.8    5789      8        26.1       66.7
+Lfthc   damage               132157  Holy Nova               216159    12.0     3   66.7   72053      1         0.0       19.0
+Lfthc   damage                88625  Holy Word: Chastise     203771    11.3     6   33.3   33962      6        11.1       76.2
+Lfthc   damage                    0  Melee                     3148     0.2    12   33.3     262
+Lfthc   heal                   2061  Flash Heal             6738776    50.0    72   27.8   93594     73         0.0        6.9
+Lfthc   heal                   2050  Holy Word: Serenity    3249533    24.1    20   40.0  162477     22         9.0       55.2
+Lfthc   heal                    139  Renew                  1255063     9.3   211   24.2    5948               12.0       69.0
+Lfthc   heal                 368276  Binding Heal           1087125     8.1    68    0.0   15987
+Lfthc   heal                  33110  Prayer of Mending       632041     4.7    59   20.3   10713               18.1       86.2
+Lfthd   damage                  585  Smite                  1504483    36.4   106   22.6   14193    111        12.4      100.0
+Lfthd   damage                47666  Penance                1458587    35.3   190   21.6    7677
+Lfthd   damage               447448  Entropic Rift           414802    10.0   170   16.5    2440    180
+Lfthd   damage                  589  Shadow Word: Pain       229465     5.5   106   23.6    2165     16         9.8      100.0
+Lfthd   damage              1280134  Searing Light           228773     5.5    81    0.0    2824    195
+Lfthd   damage                32379  Shadow Word: Death      221084     5.3     9   33.3   24565     10         0.0       25.0
+Lfthd   damage                 8092  Mind Blast               80170     1.9    11   18.2    7288     12         4.5       58.3
+Lfthd   absorb              1253593  Void Shield           19031797    71.4   937    0.0   20311     16        26.9      100.0
+Lfthd   heal                 194509  Power Word: Radiance   2126759     8.0    95   48.4   22387     19         4.8       66.7
+Lfthd   absorb                   17  Power Word: Shield     2109727     7.9   105    0.0   20093     32         0.0       25.0
+Lfthe   damage                47666  Penance                1400058    34.9   187   18.2    7487
+Lfthe   damage                  585  Smite                  1387020    34.5    97   23.7   14299    102        12.4      100.0
+Lfthe   damage               447448  Entropic Rift           467110    11.6   189   18.0    2471    198
+Lfthe   damage                32379  Shadow Word: Death      391642     9.8    12   33.3   32637     13         0.0       25.0
+Lfthe   damage              1280134  Searing Light           227784     5.7    83    0.0    2744    188
+Lfthe   damage                 8092  Mind Blast               73480     1.8    12    0.0    6123     13         4.5       58.3
+Lfthe   damage                  589  Shadow Word: Pain        67878     1.7    35    5.7    1939     11         9.8      100.0
+Lfthe   absorb              1253593  Void Shield           33938672    78.8  1467    0.0   23135     16        26.9      100.0
+Lfthe   heal                 194509  Power Word: Radiance   2263109     5.3    95   42.1   23822     19         4.8       66.7
+Lfthe   heal                 186263  Shadow Mend            1835253     4.3     8   37.5  229407      8         0.0        8.3
+Lftda   damage  pet 217429        0  Melee                 11801207    62.1  1624    4.7    7267
+Lftda   damage                29722  Incinerate             1991357    10.5    60   26.7   33189     54        16.1       93.3
+Lftda   damage                17962  Conflagrate            1218355     6.4    32  100.0   38074     32        10.9      100.0
+Lftda   damage                 6353  Soul Fire              1017726     5.4     5   20.0  203545      5         0.0       33.3
+Lftda   damage               445474  Wither                  739422     3.9   143   22.4    5171
+Lftda   damage               116858  Chaos Bolt              560601     3.0     9  100.0   62289     10        25.0      100.0
+Lftda   damage               157736  Immolate                451008     2.4   114   23.7    3956
+Lftda   damage               445468  Wither                  447897     2.4   138   26.8    3246    143        11.6       53.3
+Lftda   damage  pet 89            0  Melee                   315772     1.7    44    2.3    7177
+Lftda   damage               152108  Cataclysm               274656     1.4    15   20.0   18310     10         0.0        6.7
+Lftdb   damage              1246949  Shatter               17329408    83.1  1939   39.9    8937               25.8      100.0
+Lftdb   damage               228598  Ice Lance              3353752    16.1   257   21.4   13050
+Lftdb   damage               153596  Comet Storm             145120     0.7     7   42.9   20731
+Lftdb   damage               468655  Frostfire Bolt           18396     0.1    11   36.4    1672
+Lftdb   absorb                11426  Ice Barrier            1261536   100.0    38    0.0   33198      4        95.9       90.0
+Lftdc   damage  pet 217429        0  Melee                 12223444    65.7  1660    5.6    7364
+Lftdc   damage                29722  Incinerate             1692309     9.1    51   25.5   33183     50        16.1       93.3
+Lftdc   damage                17962  Conflagrate            1219984     6.6    32  100.0   38124     33        10.9      100.0
+Lftdc   damage               445474  Wither                  677298     3.6   126   26.2    5375
+Lftdc   damage                 6353  Soul Fire               629751     3.4     4    0.0  157438      4         0.0       33.3
+Lftdc   damage               157736  Immolate                562059     3.0   147   20.4    3824
+Lftdc   damage               116858  Chaos Bolt              554501     3.0     9  100.0   61611      9        25.0      100.0
+Lftdc   damage               445468  Wither                  407994     2.2   137   18.2    2978    142        11.6       53.3
+Lftdc   damage               152108  Cataclysm               272728     1.5    19    0.0   14354     11         0.0        6.7
+Lftdc   damage  pet 89            0  Melee                   238044     1.3    31    9.7    7679
+Lftdd   damage              1246949  Shatter               17669886    82.4  1908   43.4    9261               25.8      100.0
+Lftdd   damage               228598  Ice Lance              3632010    16.9   259   30.1   14023
+Lftdd   damage               153596  Comet Storm             127997     0.6     7   28.6   18285
+Lftdd   damage               468655  Frostfire Bolt           17800     0.1    11   18.2    1618
+Lftdd   absorb                11426  Ice Barrier             630768   100.0    21    0.0   30037      2        95.9       90.0
+Lftde   damage  pet 217429        0  Melee                 10427216    59.3  1417    5.1    7359
+Lftde   damage                29722  Incinerate             1696505     9.7    59   13.6   28754     45        16.1       93.3
+Lftde   damage                17962  Conflagrate            1261153     7.2    33  100.0   38217     34        10.9      100.0
+Lftde   damage                 6353  Soul Fire              1235011     7.0     5   40.0  247002      5         0.0       33.3
+Lftde   damage               445474  Wither                  742214     4.2   141   24.1    5264
+Lftde   damage               116858  Chaos Bolt              603484     3.4    10  100.0   60348     10        25.0      100.0
+Lftde   damage               445468  Wither                  433440     2.5   140   22.1    3096    145        11.6       53.3
+Lftde   damage               157736  Immolate                425817     2.4   111   20.7    3836
+Lftde   damage  pet 89            0  Melee                   299420     1.7    43    2.3    6963
+Lftde   damage               152108  Cataclysm               273086     1.6    15   20.0   18206     10         0.0        6.7
+Lftdf   damage              1246949  Shatter               16841952    81.9  1847   41.9    9119               25.8      100.0
+Lftdf   damage               228598  Ice Lance              3539190    17.2   253   29.6   13989
+Lftdf   damage               153596  Comet Storm             128365     0.6     7   28.6   18338
+Lftdf   damage               468655  Frostfire Bolt           47200     0.2    11   36.4    4291
+Lftdf   absorb                11426  Ice Barrier             695922   100.0    31    0.0   22449      4        95.9       90.0
+Lftdg   damage  pet 217429        0  Melee                 11679995    61.3  1595    5.7    7323
+Lftdg   damage                29722  Incinerate             2762171    14.5    87   23.0   31749     67        16.1       93.3
+Lftdg   damage                17962  Conflagrate            1225163     6.4    32  100.0   38286     32        10.9      100.0
+Lftdg   damage                 6353  Soul Fire               795009     4.2     5    0.0  159002      5         0.0       33.3
+Lftdg   damage               445474  Wither                  626430     3.3   124   20.2    5052
+Lftdg   damage               116858  Chaos Bolt              490907     2.6     8  100.0   61363      9        25.0      100.0
+Lftdg   damage               157736  Immolate                397791     2.1   103   21.4    3862
+Lftdg   damage               445468  Wither                  391939     2.1   124   24.2    3161    129        11.6       53.3
+Lftdg   damage               152108  Cataclysm               376845     2.0    18   33.3   20936     11         0.0        6.7
+Lftdg   damage  pet 89            0  Melee                   236379     1.2    31    6.5    7625
+Lftdh   damage              1246949  Shatter               17788634    82.6  1976   42.2    9002               25.8      100.0
+Lftdh   damage               228598  Ice Lance              3607551    16.8   261   28.4   13822
+Lftdh   damage               153596  Comet Storm             110680     0.5     7   14.3   15811
+Lftdh   damage               468655  Frostfire Bolt           18357     0.1    11   27.3    1669
+Lftdh   absorb                11426  Ice Barrier            1065298   100.0    38    0.0   28034      4        95.9       90.0
+Lftdi   damage  pet 217429        0  Melee                 12941586    64.9  1771    4.8    7308
+Lftdi   damage                29722  Incinerate             2045488    10.3    57   38.6   35886     47        16.1       93.3
+Lftdi   damage                17962  Conflagrate            1222194     6.1    32  100.0   38194     33        10.9      100.0
+Lftdi   damage                 6353  Soul Fire               849432     4.3     4   25.0  212358      4         0.0       33.3
+Lftdi   damage               445474  Wither                  746184     3.7   142   23.9    5255
+Lftdi   damage               116858  Chaos Bolt              614842     3.1    10  100.0   61484     10        25.0      100.0
+Lftdi   damage               157736  Immolate                427923     2.1   109   22.9    3926
+Lftdi   damage               445468  Wither                  425773     2.1   138   21.7    3085    143        11.6       53.3
+Lftdi   damage  pet 89            0  Melee                   323176     1.6    42    7.1    7695
+Lftdi   damage               152108  Cataclysm               234311     1.2    15    6.7   15621     10         0.0        6.7
+Lftdj   damage              1246949  Shatter               17040894    82.5  1896   41.0    8988               25.8      100.0
+Lftdj   damage               228598  Ice Lance              3448481    16.7   250   28.4   13794
+Lftdj   damage               153596  Comet Storm             128031     0.6     7   28.6   18290
+Lftdj   damage               468655  Frostfire Bolt           48086     0.2    11   27.3    4371
+Lftdj   absorb                11426  Ice Barrier             946152   100.0    37    0.0   25572      3        95.9       90.0
+Lftdk   damage  pet 217429        0  Melee                 13209940    64.6  1798    5.7    7347
+Lftdk   damage                29722  Incinerate             2292280    11.2    73   20.5   31401     52        16.1       93.3
+Lftdk   damage                17962  Conflagrate            1258019     6.1    33  100.0   38122     33        10.9      100.0
+Lftdk   damage                 6353  Soul Fire               852738     4.2     4   25.0  213184      5         0.0       33.3
+Lftdk   damage               445474  Wither                  749936     3.7   147   21.1    5102
+Lftdk   damage               116858  Chaos Bolt              427394     2.1     7  100.0   61056      8        25.0      100.0
+Lftdk   damage               445468  Wither                  424453     2.1   138   21.0    3076    142        11.6       53.3
+Lftdk   damage               157736  Immolate                412776     2.0   108   20.4    3822
+Lftdk   damage               152108  Cataclysm               348228     1.7    16   37.5   21764     11         0.0        6.7
+Lftdk   damage  pet 89            0  Melee                   310444     1.5    43    7.0    7220
+Lftdl   damage              1246949  Shatter               16980629    82.0  1900   40.9    8937               25.8      100.0
+Lftdl   damage               228598  Ice Lance              3544745    17.1   255   29.0   13901
+Lftdl   damage               153596  Comet Storm             127702     0.6     7   28.6   18243
+Lftdl   damage               468655  Frostfire Bolt           48549     0.2    11   45.5    4414
+Lftdl   absorb                11426  Ice Barrier            1151837   100.0    42    0.0   27425      4        95.9       90.0
+Lftdm   damage  pet 217429        0  Melee                 13877386    68.2  1887    5.4    7354
+Lftdm   damage                29722  Incinerate             1630696     8.0    51   21.6   31974     46        16.1       93.3
+Lftdm   damage                17962  Conflagrate            1180143     5.8    31  100.0   38069     32        10.9      100.0
+Lftdm   damage                 6353  Soul Fire               798913     3.9     5    0.0  159783      5         0.0       33.3
+Lftdm   damage               445474  Wither                  748758     3.7   144   22.9    5200
+Lftdm   damage               157736  Immolate                517995     2.5   135   20.7    3837
+Lftdm   damage               116858  Chaos Bolt              494568     2.4     8  100.0   61821      9        25.0      100.0
+Lftdm   damage               445468  Wither                  416929     2.1   142   16.9    2936    146        11.6       53.3
+Lftdm   damage  pet 89            0  Melee                   301886     1.5    39   10.3    7741
+Lftdm   damage               152108  Cataclysm               301843     1.5    17   17.6   17755     10         0.0        6.7
+Lftdn   damage              1246949  Shatter               17715170    82.4  2011   41.4    8809               25.8      100.0
+Lftdn   damage               228598  Ice Lance              3600800    16.7   262   27.9   13744
+Lftdn   damage               153596  Comet Storm             145287     0.7     7   42.9   20755
+Lftdn   damage               468655  Frostfire Bolt           48622     0.2    11   36.4    4420
+Lftdn   damage                    0  Melee                      193     0.0     1    0.0     193
+Lftdn   absorb                11426  Ice Barrier            1020818   100.0    41    0.0   24898      4        95.9       90.0
+Lftdo   damage  pet 217429        0  Melee                 12512825    63.1  1687    6.5    7417
+Lftdo   damage                29722  Incinerate             2099015    10.6    65   23.1   32293     53        16.1       93.3
+Lftdo   damage                 6353  Soul Fire              1457808     7.3     5   60.0  291562      5         0.0       33.3
+Lftdo   damage                17962  Conflagrate            1181163     6.0    31  100.0   38102     32        10.9      100.0
+Lftdo   damage               445474  Wither                  723324     3.6   143   20.3    5058
+Lftdo   damage               116858  Chaos Bolt              481211     2.4     8  100.0   60151      9        25.0      100.0
+Lftdo   damage               445468  Wither                  459066     2.3   145   24.1    3166    149        11.6       53.3
+Lftdo   damage               157736  Immolate                431811     2.2   113   20.4    3821
+Lftdo   damage               152108  Cataclysm               268779     1.4    16   12.5   16799     10         0.0        6.7
+Lftdo   damage  pet 89            0  Melee                   214509     1.1    31    0.0    6920
+Lftdp   damage              1246949  Shatter               17126743    81.9  1853   41.4    9243               25.8      100.0
+Lftdp   damage               228598  Ice Lance              3521807    16.8   254   28.7   13865
+Lftdp   damage               205021  Ray of Frost            264822     1.3     7   42.9   37832      1        10.9       53.8
+Lftdp   absorb                11426  Ice Barrier             966519   100.0    36    0.0   26848      4        95.9       90.0
+Lftdq   damage  pet 217429        0  Melee                 13763389    67.1  1885    5.5    7302
+Lftdq   damage                29722  Incinerate             1843008     9.0    59   18.6   31237     53        16.1       93.3
+Lftdq   damage                17962  Conflagrate            1185723     5.8    31  100.0   38249     32        10.9      100.0
+Lftdq   damage                 6353  Soul Fire               853497     4.2     4   25.0  213374      5         0.0       33.3
+Lftdq   damage               445474  Wither                  739422     3.6   143   22.4    5171
+Lftdq   damage               157736  Immolate                483651     2.4   133   15.8    3636
+Lftdq   damage               445468  Wither                  445210     2.2   143   22.4    3113    147        11.6       53.3
+Lftdq   damage               116858  Chaos Bolt              437990     2.1     7  100.0   62570      8        25.0      100.0
+Lftdq   damage               152108  Cataclysm               337601     1.6    18   22.2   18756     11         0.0        6.7
+Lftdq   damage  pet 89            0  Melee                   307440     1.5    42    7.1    7320
+Lftdr   damage              1246949  Shatter               18009944    83.1  1988   43.6    9059               25.8      100.0
+Lftdr   damage               228598  Ice Lance              3480754    16.1   261   24.5   13336
+Lftdr   damage               153596  Comet Storm             144795     0.7     7   42.9   20685
+Lftdr   damage               468655  Frostfire Bolt           48046     0.2    11   54.5    4368
+Lftdr   absorb                11426  Ice Barrier             946152    81.4    23    0.0   41137      3        95.9       90.0
+Lftdr   heal                   6262  Healthstone             215995    18.6     1    0.0  215995      1
+
+Deaths
+no rows
+
+Targets
+ entry  name                     max_health  health_lost  damage_all  damage_players  players%  all/lost  killed
+259927  Nek'zali the Soulcoiler   223019344    223019344   223019344       223019344     100.0       1.0       1
+263050  Echo of Jawae              42934292     42934292    42934292        42934292     100.0       1.0       1
+263050  Echo of Jawae              42934292     42934292    42934292        42934292     100.0       1.0       1
+261477  Venomfang Juggernaut       14019607     14019607    14854203        14854203     100.0       1.1       1
+261477  Venomfang Juggernaut       14019607     14019607    14019607        14019607     100.0       1.0       1
+261477  Venomfang Juggernaut       14019607     14019607    14019607        14019607     100.0       1.0       1
+261477  Venomfang Juggernaut       14019607     14019607    14019607        14019607     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1848206     1848206         1848206     100.0       1.0       0
+261509  Restless Amani              1908191      1746215     1746215         1746215     100.0       1.0       0
+261509  Restless Amani              1908191      1706726     1706726         1706726     100.0       1.0       0
+259417  Lady Liadrin                1852613       187656     1683817               0       0.0       9.0       0
+261509  Restless Amani              1908191      1255771     1255771         1255771     100.0       1.0       0
+261509  Restless Amani              1908191       913409      913409          913409     100.0       1.0       0
+261509  Restless Amani              1908191       752321      752321          752321     100.0       1.0       0
+261509  Restless Amani              1908191       751044      751044          751044     100.0       1.0       0
+261509  Restless Amani              1908191       545168      545168          545168     100.0       1.0       0
+261509  Restless Amani              1908191       509782      509782          509782     100.0       1.0       0
+261509  Restless Amani              1908191       388872      388872          388872     100.0       1.0       0
+261509  Restless Amani              1908191       158345      158345          158345     100.0       1.0       0
+
+check: health lost over the targets 400536354, damage_all 402867111, damage_players 401183294; player damage rows (amount only, absorbs and overkill excluded) 401183294
+reference: Warcraft Logs encounter 3470 difficulty 1, 30 kill fights; 2 live queries, 95 cached; 1.0 points
+(times PST (America/Los_Angeles; --utc for UTC); the rows: tools/telemetry/telemetry i1385t encounter 4 --json)

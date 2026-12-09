@@ -1,0 +1,39 @@
+# 25 level-90 bots for an organic Raid Finder wing run of The Venomous Abyss: 2 tanks, 5 healers, 18 damage,
+# Raid Finder p90 loadouts from the stage library. Only the two Protection warriors can take a tank seat and only
+# the five priests a healer seat; the damage seats are Destruction warlocks and Frost mages, the two specs nearest
+# their Warcraft Logs median in the first set's pull. Goal raiding: the Bot.Raid.DungeonId queue forms the raid.
+defaults
+  level 90
+  goal raiding
+
+include library/the-venomous-abyss/lfr/mage-frost.p90.stage
+include library/the-venomous-abyss/lfr/priest-discipline.p90.stage
+include library/the-venomous-abyss/lfr/priest-holy.p90.stage
+include library/the-venomous-abyss/lfr/warlock-destruction.p90.stage
+include library/the-venomous-abyss/lfr/warrior-protection.p90.stage
+
+bot Lftta human male warrior protection from warrior_protection_p90
+bot Lfttb human male warrior protection from warrior_protection_p90
+bot Lftha human male priest holy from priest_holy_p90
+bot Lfthb human male priest holy from priest_holy_p90
+bot Lfthc human male priest holy from priest_holy_p90
+bot Lfthd human male priest discipline from priest_discipline_p90
+bot Lfthe human male priest discipline from priest_discipline_p90
+bot Lftda human male warlock destruction from warlock_destruction_p90
+bot Lftdb human male mage frost from mage_frost_p90
+bot Lftdc human male warlock destruction from warlock_destruction_p90
+bot Lftdd human male mage frost from mage_frost_p90
+bot Lftde human male warlock destruction from warlock_destruction_p90
+bot Lftdf human male mage frost from mage_frost_p90
+bot Lftdg human male warlock destruction from warlock_destruction_p90
+bot Lftdh human male mage frost from mage_frost_p90
+bot Lftdi human male warlock destruction from warlock_destruction_p90
+bot Lftdj human male mage frost from mage_frost_p90
+bot Lftdk human male warlock destruction from warlock_destruction_p90
+bot Lftdl human male mage frost from mage_frost_p90
+bot Lftdm human male warlock destruction from warlock_destruction_p90
+bot Lftdn human male mage frost from mage_frost_p90
+bot Lftdo human male warlock destruction from warlock_destruction_p90
+bot Lftdp human male mage frost from mage_frost_p90
+bot Lftdq human male warlock destruction from warlock_destruction_p90
+bot Lftdr human male mage frost from mage_frost_p90
