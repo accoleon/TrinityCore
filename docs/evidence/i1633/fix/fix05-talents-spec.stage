@@ -1,0 +1,7 @@
+# A level 5 bot cannot take a specialization (none exists before level 10), so its `spec Holy` line fails and the bot
+# stays on its class's initial spec. The Holy export string can then never be applied: the talents line fails at once
+# naming the bot's spec and the string's, instead of waiting out Bot.Stage.WaitTimeout.
+bot Fixtal Human Male Paladin Holy
+  level 5
+  goal none
+  talents CEEAAAAAAAAAAAAAAAAAAAAAAAAAALAwMAADWGzMzMjZmZBGDLjNzsY0EDjZmhxslBgBgNwGLzMzsMbzMzWDAAAwCLMzwmHAmxgZAAMzwMGjGA

@@ -870,3 +870,32 @@ bool BotTalentMgr::IsOverrideApplied(Player const* bot, std::string const& text,
         *leftNodes = checked.LeftNodes;
     return true;
 }
+
+std::string BotTalentMgr::OverrideBlocker(Player const* bot, std::string const& text, bool& transient) const
+{
+    transient = false;
+    uint32 const specId = uint32(bot->GetPrimarySpecialization());
+    {
+        std::lock_guard<std::mutex> guard(_checkedLock);
+        auto exp = _exports.find(text);
+        if (exp == _exports.end())
+            return "the export string is not decoded";
+        if (exp->second.first != specId)
+            return Trinity::StringFormat("the bot's spec is {}, the export string is for spec {}", specId, exp->second.first);
+    }
+
+    int32 const configId = bot->m_activePlayerData->ActiveCombatTraitConfigID;
+    UF::TraitConfig const* existing = bot->GetTraitConfig(configId);
+    if (!existing)
+        return {};
+    if (existing->Type != AsUnderlyingType(TraitConfigType::Combat) || existing->ChrSpecializationID != int32(specId)
+        || !(existing->CombatConfigFlags & AsUnderlyingType(TraitCombatConfigFlags::ActiveForSpec)))
+    {
+        transient = true;
+        return Trinity::StringFormat("the active talent config {} is not spec {}'s active combat config (its spec {})", configId, specId,
+            int32(existing->ChrSpecializationID));
+    }
+    if (!IsBotOwned(*existing) && !IsUntouched(*existing))
+        return Trinity::StringFormat("the active talent config {} is a player-owned build (not the bot's), which the talent pass never edits", configId);
+    return {};
+}
