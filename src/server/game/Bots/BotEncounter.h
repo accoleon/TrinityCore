@@ -49,7 +49,7 @@ class Unit;
 ///     on the boss's side, spread over an arc;
 ///   * carried aura: a member carrying `Aura` (an aura that ends in an area at the bearer) drops it at least
 ///     `MinYd` from the disk's centre; a dispel of it waits until the bearer is `DispelMinYd` from the centre and no
-///     other member stands within `DispelClearYd` of it; when it ends, its `BurstSpell` lands at the bearer's spot
+///     other member stands within `DispelClearYd` of it, or until the aura has `DispelWaitLeftMs` left; when it ends, its `BurstSpell` lands at the bearer's spot
 ///     `BurstDelayMs` later, and the spot is a ground hazard until then;
 ///   * walk out: the target of a creature's `CastSpell` (and the carrier of its aura) walks `Yards` from the other
 ///     members for the cast and its aura; the others do not follow. When the cast lands on the tank the boss is on, the
@@ -94,6 +94,8 @@ namespace BotEncounter
         // from the aura's end until it lands (0: none).
         uint32 BurstSpell = 0;
         uint32 BurstDelayMs = 0;
+        // The dispel stops waiting once the aura has this much left.
+        uint32 DispelWaitLeftMs = 0;
     };
 
     struct WalkOutRule
