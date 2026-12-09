@@ -145,7 +145,11 @@ public:
                 if (SkipsPitTrash())
                     for (auto const& [spawnId, creature] : instance->GetCreatureBySpawnIdStore())
                         if (spawnId >= PitTrashFirstSpawn && spawnId <= PitTrashLastSpawn)
+                        {
+                            TC_LOG_INFO("scripts.venomous_abyss", "The Venomous Abyss: Pit of Fangs trash {} ({}) spawn {} in instance {}: despawned",
+                                creature->GetName(), creature->GetEntry(), spawnId, instance->GetInstanceId());
                             RemovePitTrash(creature);
+                        }
             }
         }
 
@@ -345,8 +349,13 @@ public:
                     TC_LOG_INFO("scripts.venomous_abyss", "The Venomous Abyss: {} ({}) spawned (spawn {}), encounter {} {}", creature->GetName(),
                         creature->GetEntry(), creature->GetSpawnId(), boss.BossId, GetBossStateName(GetBossState(boss.BossId)));
             ApplyGate(creature, true);
-            if (SkipsPitTrash() && creature->GetSpawnId() >= PitTrashFirstSpawn && creature->GetSpawnId() <= PitTrashLastSpawn)
-                RemovePitTrash(creature);
+            if (creature->GetSpawnId() >= PitTrashFirstSpawn && creature->GetSpawnId() <= PitTrashLastSpawn)
+            {
+                TC_LOG_INFO("scripts.venomous_abyss", "The Venomous Abyss: Pit of Fangs trash {} ({}) spawn {} in instance {}: {}", creature->GetName(),
+                    creature->GetEntry(), creature->GetSpawnId(), instance->GetInstanceId(), SkipsPitTrash() ? "despawned" : "kept");
+                if (SkipsPitTrash())
+                    RemovePitTrash(creature);
+            }
         }
 
         void OnGameObjectCreate(GameObject* go) override
