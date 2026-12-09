@@ -1,20 +1,20 @@
-Traceback (most recent call last):
-  File "/home/accoleon/wowmidnight/stacks/active/i1385h/tree/docs/evidence/i1385/run10/compare.py", line 55, in <module>
-    sys.exit(main(sys.argv))
-             ~~~~^^^^^^^^^^
-  File "/home/accoleon/wowmidnight/stacks/active/i1385h/tree/docs/evidence/i1385/run10/compare.py", line 22, in main
-    report = json.load(open(path))
-  File "/usr/lib/python3.14/json/__init__.py", line 298, in load
-    return loads(fp.read(),
-        cls=cls, object_hook=object_hook,
-        parse_float=parse_float, parse_int=parse_int,
-        parse_constant=parse_constant, object_pairs_hook=object_pairs_hook, **kw)
-  File "/usr/lib/python3.14/json/__init__.py", line 352, in loads
-    return _default_decoder.decode(s)
-           ~~~~~~~~~~~~~~~~~~~~~~~^^^
-  File "/usr/lib/python3.14/json/decoder.py", line 345, in decode
-    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
-               ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
-  File "/usr/lib/python3.14/json/decoder.py", line 363, in raw_decode
-    raise JSONDecodeError("Expecting value", s, err.value) from None
-json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+== pull 4 The Coiled Altar (3429) kill 418.7 s
+   raid damage taken per second 539,426 vs median 646,757: 0.83x PASS
+   deaths 7 vs p75 2: FAIL
+      spell  ability                         bots/s  median/s  ratio  verdict
+    1288635  Dreadful Presence              238,128   189,898   1.25  PASS
+    1287722  Spirit Erasure                  69,643   128,093   0.54  PASS
+    1282408  Coalesced Venom                152,123   105,066   1.45  PASS
+    1299838  Venom Rupture                   13,648    30,060   0.45  PASS
+    1282512  Fangs of the Coiled Altar       14,114    24,049   0.59  PASS
+   pull verdict: FAIL
+== pull 5 Ula'tek (3492) kill 409.5 s
+   raid damage taken per second 607,304 vs median 788,005: 0.77x PASS
+   deaths 1 vs p75 7: PASS
+      spell  ability                         bots/s  median/s  ratio  verdict
+    1286835  Necrotic Vapors                444,223   440,470   1.01  PASS
+    1287265  Spectral Coils                  53,532    75,578   0.71  PASS
+    1292403  Caustic Waves                    7,422    40,167   0.18  FAIL
+    1307367  Rage of the Shackled            45,707    39,053   1.17  PASS
+          1  Melee                           31,208    36,168   0.86  PASS
+   pull verdict: FAIL
