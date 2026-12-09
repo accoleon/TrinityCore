@@ -15152,11 +15152,14 @@ float Unit::GetCollisionHeight() const
     float scaleMod = GetObjectScale(); // 99% sure about this
 
     // CreatureModelData.CollisionHeight is a negative placeholder on models that carry none; such a model's height
-    // is its bounding box (GeoBox z extent).
+    // is the top of its bounding box above the model origin (GeoBox max z), or the box's z extent when the top is not
+    // above the origin.
     auto modelHeight = [](CreatureModelDataEntry const* modelData)
     {
         if (modelData->CollisionHeight > 0.0f)
             return modelData->CollisionHeight;
+        if (modelData->GeoBox[5] > 0.0f)
+            return modelData->GeoBox[5];
         return std::max(modelData->GeoBox[5] - modelData->GeoBox[2], 0.0f);
     };
 
