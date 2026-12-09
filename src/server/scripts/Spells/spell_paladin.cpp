@@ -5100,6 +5100,80 @@ class spell_pal_divine_guidance_consecration : public SpellScript
     }
 };
 
+// 403460 - Lightforged Blessing, 1265595 - Brought to Light
+// Both heal TARGET_UNIT_DEST_AREA_ALLY around the paladin. The paladin always receives the heal; up to a talent's amount of other
+// living members of the paladin's group (the paladin alone when ungrouped) share it, injured members first, full-health members fill
+// the rest. Lightforged Blessing (talent 406468, "heals you and up to $s3 nearby allies") heals nobody without the talent and gives
+// every target the full amount. Brought to Light (talent 1265549, "healing up to $s1 nearby allies and yourself ... split evenly
+// among them") divides the amount by the final target count.
+class spell_pal_group_heal_cap : public SpellScript
+{
+    static constexpr uint32 LIGHTFORGED_BLESSING_HEAL = 403460;
+    static constexpr uint32 LIGHTFORGED_BLESSING_TALENT = 406468;
+    static constexpr uint32 BROUGHT_TO_LIGHT_TALENT = 1265549;
+
+    bool IsLightforged() const { return GetSpellInfo()->Id == LIGHTFORGED_BLESSING_HEAL; }
+
+    uint32 TalentId() const { return IsLightforged() ? LIGHTFORGED_BLESSING_TALENT : BROUGHT_TO_LIGHT_TALENT; }
+
+    void FilterTargets(std::list<WorldObject*>& targets)
+    {
+        Unit* caster = GetCaster();
+        _candidates = uint32(targets.size());
+        _talent = caster->HasAura(TalentId());
+        if (!_talent && IsLightforged())
+        {
+            targets.clear();
+            _targets = 0;
+            return;
+        }
+
+        SpellInfo const* talentInfo = sSpellMgr->GetSpellInfo(TalentId(), DIFFICULTY_NONE);
+        uint32 const others = talentInfo ? uint32(std::max<int32>(talentInfo->GetEffect(IsLightforged() ? EFFECT_2 : EFFECT_0).CalcValue(caster), 0)) : 0;
+
+        bool const grouped = caster->IsPlayer() && caster->ToPlayer()->GetGroup();
+        targets.remove_if([caster, grouped](WorldObject const* object)
+        {
+            Unit const* unit = object->ToUnit();
+            if (!unit || !unit->IsAlive() || unit == caster)
+                return true;
+            return !grouped || !unit->IsInRaidWith(caster);
+        });
+        if (targets.size() > others)
+        {
+            Trinity::SelectRandomInjuredTargets(targets, others, true, caster);
+            Trinity::Containers::RandomResize(targets, others);
+        }
+        targets.push_front(caster);
+        _targets = uint32(targets.size());
+    }
+
+    void SplitHeal()
+    {
+        if (!IsLightforged() && _targets > 1)
+            SetHitHeal(GetHitHeal() / int32(_targets));
+        _healed += GetHitHeal();
+    }
+
+    void LogTargets() const
+    {
+        TC_LOG_INFO("spells.cast", "PaladinHealCap: heal {} of {} talent {} candidates {} final targets {} per target {} (before crit and healing taken)",
+            GetSpellInfo()->Id, GetCaster()->GetName(), _talent ? "yes" : "no", _candidates, _targets, _targets ? _healed / int32(_targets) : 0);
+    }
+
+    void Register() override
+    {
+        OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(spell_pal_group_heal_cap::FilterTargets, EFFECT_0, TARGET_UNIT_DEST_AREA_ALLY);
+        OnHit += SpellHitFn(spell_pal_group_heal_cap::SplitHeal);
+        AfterCast += SpellCastFn(spell_pal_group_heal_cap::LogTargets);
+    }
+
+    uint32 _candidates = 0;
+    uint32 _targets = 0;
+    int32 _healed = 0;
+    bool _talent = false;
+};
+
 void AddSC_paladin_spell_scripts()
 {
     RegisterSpellScript(spell_pal_a_just_reward);
@@ -5215,4 +5289,5 @@ void AddSC_paladin_spell_scripts()
     RegisterSpellScript(spell_pal_divine_guidance);
     RegisterSpellScript(spell_pal_divine_guidance_consecration);
     RegisterSpellScript(spell_pal_punishment);
+    RegisterSpellScript(spell_pal_group_heal_cap);
 }
