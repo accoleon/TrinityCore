@@ -1,0 +1,187 @@
+{
+ "encounter": 6,
+ "instance": 5,
+ "result": "kill",
+ "duration_s": 480.0,
+ "stages": [
+  [
+   0.0,
+   "pull -> Stage One at 100.0% health, energy 0"
+  ],
+  [
+   131.9,
+   "Stage One -> Intermission at 50.0% health, energy 50"
+  ],
+  [
+   284.2,
+   "Intermission -> Stage Two at 47.6% health, energy 50"
+  ]
+ ],
+ "stage_lengths_s": {
+  "Stage One": 131.9,
+  "Intermission": 152.3,
+  "Stage Two": 195.8
+ },
+ "rite_by_source": {
+  "Soulcoil Ignition": 10,
+  "Invoke": 5
+ },
+ "rite_by_source_and_stage": {
+  "Soulcoil Ignition in Stage One": 10,
+  "Invoke in Stage Two": 5
+ },
+ "amani_at_well": {},
+ "amani_at_well_times": [],
+ "uncoiled_rage": [
+  [
+   462.2,
+   "Stage Two"
+  ]
+ ],
+ "hungering_pyre": [
+  [
+   165.0,
+   "15 soaker(s), Slithering Flame on 10 player(s)"
+  ],
+  [
+   196.5,
+   "12 soaker(s), Slithering Flame on 13 player(s)"
+  ]
+ ],
+ "essence_rend": {
+  "expired": 18
+ },
+ "raid_cooldowns": [
+  [
+   0.1,
+   "Stage One",
+   "Fury of the Aspects",
+   "Zenetau (healer) Fury of the Aspects"
+  ],
+  [
+   7.0,
+   "Stage One",
+   "Celestial Conduit",
+   "Jaysonau (healer) Celestial Conduit"
+  ],
+  [
+   97.2,
+   "Stage One",
+   "Celestial Conduit",
+   "Jaysonau (healer) Celestial Conduit"
+  ],
+  [
+   196.6,
+   "Intermission",
+   "Celestial Conduit",
+   "Jaysonau (healer) Celestial Conduit"
+  ],
+  [
+   297.2,
+   "Stage Two",
+   "Celestial Conduit",
+   "Jaysonau (healer) Celestial Conduit"
+  ],
+  [
+   392.3,
+   "Stage Two",
+   "Celestial Conduit",
+   "Jaysonau (healer) Celestial Conduit"
+  ],
+  [
+   465.7,
+   "Stage Two",
+   "Restoral",
+   "Jaysonau (healer) Restoral"
+  ]
+ ],
+ "raid_cooldown_spells": {
+  "Fury of the Aspects": 1,
+  "Celestial Conduit": 5,
+  "Restoral": 1
+ },
+ "group_cooldown_claims": [],
+ "slithering_flame": {
+  "hits": 462,
+  "amount": 6720173,
+  "victims": 13
+ },
+ "deaths": 1,
+ "deaths_by_spell": {
+  "1288554": 1
+ },
+ "stand": {
+  "healer/later": {
+   "n": 591,
+   "boss_yd_median": 23.2,
+   "well_yd_median": 22.0,
+   "boss_well_yd_median": 14.2,
+   "in_reach_pct": 4.2,
+   "on_boss_pct": 24.4,
+   "in_reach_when_on_boss_pct": 6.2
+  },
+  "healer/s1": {
+   "n": 265,
+   "boss_yd_median": 22.6,
+   "well_yd_median": 22.0,
+   "boss_well_yd_median": 19.0,
+   "in_reach_pct": 5.7,
+   "on_boss_pct": 65.3,
+   "in_reach_when_on_boss_pct": 5.8
+  },
+  "melee/later": {
+   "n": 794,
+   "boss_yd_median": 20.0,
+   "well_yd_median": 32.4,
+   "boss_well_yd_median": 15.1,
+   "in_reach_pct": 42.6,
+   "on_boss_pct": 46.1,
+   "in_reach_when_on_boss_pct": 89.1
+  },
+  "melee/s1": {
+   "n": 371,
+   "boss_yd_median": 5.9,
+   "well_yd_median": 18.9,
+   "boss_well_yd_median": 19.0,
+   "in_reach_pct": 82.5,
+   "on_boss_pct": 90.8,
+   "in_reach_when_on_boss_pct": 86.9
+  },
+  "ranged/later": {
+   "n": 1274,
+   "boss_yd_median": 29.1,
+   "well_yd_median": 26.8,
+   "boss_well_yd_median": 15.1,
+   "in_reach_pct": 3.5,
+   "on_boss_pct": 26.0,
+   "in_reach_when_on_boss_pct": 4.5
+  },
+  "ranged/s1": {
+   "n": 583,
+   "boss_yd_median": 25.7,
+   "well_yd_median": 27.1,
+   "boss_well_yd_median": 19.0,
+   "in_reach_pct": 6.2,
+   "on_boss_pct": 70.3,
+   "in_reach_when_on_boss_pct": 4.1
+  },
+  "tank/later": {
+   "n": 200,
+   "boss_yd_median": 25.2,
+   "well_yd_median": 43.9,
+   "boss_well_yd_median": 11.9,
+   "in_reach_pct": 24.0,
+   "on_boss_pct": 24.0,
+   "in_reach_when_on_boss_pct": 60.4
+  },
+  "tank/s1": {
+   "n": 105,
+   "boss_yd_median": 9.6,
+   "well_yd_median": 27.2,
+   "boss_well_yd_median": 18.9,
+   "in_reach_pct": 49.5,
+   "on_boss_pct": 50.5,
+   "in_reach_when_on_boss_pct": 83.0
+  }
+ }
+}

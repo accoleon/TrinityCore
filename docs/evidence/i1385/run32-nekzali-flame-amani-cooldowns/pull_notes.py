@@ -6,7 +6,9 @@ import sys, json, sqlite3, collections, statistics
 
 HEALER_RAID_CD = {31821: 'Aura Mastery', 62618: 'Power Word: Barrier', 64843: 'Divine Hymn', 108280: 'Healing Tide Totem',
                   98008: 'Spirit Link Totem', 115310: 'Revival', 388615: 'Restoral', 740: 'Tranquility', 359816: 'Dream Flight',
-                  363534: 'Rewind', 374227: 'Zephyr', 33206: 'Pain Suppression'}
+                  363534: 'Rewind', 374227: 'Zephyr', 443028: 'Celestial Conduit', 325197: 'Invoke Chi-Ji', 322118: "Invoke Yu'lon",
+                  200183: 'Apotheosis', 114052: 'Ascendance', 472433: 'Evangelism', 246287: 'Evangelism', 47536: 'Rapture',
+                  370984: 'Emerald Communion', 197721: 'Flourish', 33891: 'Incarnation: Tree of Life'}
 LUST = {2825: 'Bloodlust', 32182: 'Heroism', 80353: 'Time Warp', 390386: 'Fury of the Aspects', 264667: 'Primal Rage'}
 
 
@@ -48,6 +50,13 @@ def main():
             cds.append((round(t, 1), stage, HEALER_RAID_CD.get(sid) or LUST.get(sid), n['text']))
     out['raid_cooldowns'] = cds
     out['raid_cooldown_spells'] = dict(collections.Counter(c[2] for c in cds))
+    members = {r[0] for r in db.execute('SELECT name FROM encounter_player WHERE encounter = ?', (eid,))}
+    # the rotation's group cooldown claims (a rule that reads group_cooldown_claimed) in the pull's window
+    gc = db.execute("SELECT e.t, b.name, e.payload FROM event e LEFT JOIN bot b ON b.guid = e.guid WHERE e.subsystem = 'Combat' "
+                    "AND e.feature = 'timeline' AND e.type = 'group_cooldown' AND e.t BETWEEN ? AND ? ORDER BY e.t",
+                    (e['opened_ms'], e['ended_ms'])).fetchall()
+    out['group_cooldown_claims'] = [(round((r['t'] - e['opened_ms']) / 1000, 1), r['name'], json.loads(r['payload']).get('spell_name'),
+                                     json.loads(r['payload']).get('members_deadly')) for r in gc if r['name'] in members]
     # Slithering Flame hits and deaths by spell from the report rows
     flame = db.execute("SELECT SUM(hits), SUM(amount), COUNT(DISTINCT guid) FROM encounter_spell WHERE encounter = ? AND spell = 1294933 AND kind = 'taken'", (eid,)).fetchone()
     out['slithering_flame'] = {'hits': flame[0] or 0, 'amount': flame[1] or 0, 'victims': flame[2] or 0}

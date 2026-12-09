@@ -1,0 +1,257 @@
+{
+ "encounter": 2,
+ "instance": 2,
+ "result": "wipe",
+ "duration_s": 620.5,
+ "stages": [
+  [
+   0.0,
+   "pull -> Stage One at 100.0% health, energy 0"
+  ],
+  [
+   160.6,
+   "Stage One -> Intermission at 50.0% health, energy 75"
+  ],
+  [
+   282.4,
+   "Intermission -> Stage Two at 44.4% health, energy 75"
+  ]
+ ],
+ "stage_lengths_s": {
+  "Stage One": 160.6,
+  "Intermission": 121.8,
+  "Stage Two": 338.1
+ },
+ "rite_by_source": {
+  "Soulcoil Ignition": 15,
+  "Invoke": 9,
+  "Restless Amani at the well": 14
+ },
+ "rite_by_source_and_stage": {
+  "Soulcoil Ignition in Stage One": 15,
+  "Invoke in Stage Two": 9,
+  "Restless Amani at the well in Stage Two": 14
+ },
+ "amani_at_well": {
+  "Stage Two": 14
+ },
+ "amani_at_well_times": [
+  540.1,
+  540.1,
+  550.5,
+  550.5,
+  587.2,
+  587.3,
+  588.4,
+  588.5,
+  591.5,
+  591.5,
+  618.9,
+  618.9,
+  620.1,
+  620.1
+ ],
+ "uncoiled_rage": [
+  [
+   460.5,
+   "Stage Two"
+  ]
+ ],
+ "hungering_pyre": [
+  [
+   193.7,
+   "12 soaker(s), Slithering Flame on 13 player(s)"
+  ],
+  [
+   225.2,
+   "11 soaker(s), Slithering Flame on 14 player(s)"
+  ]
+ ],
+ "essence_rend": {
+  "expired": 24
+ },
+ "raid_cooldowns": [
+  [
+   3.7,
+   "Stage One",
+   "Fury of the Aspects",
+   "Zenetas (healer) Fury of the Aspects"
+  ],
+  [
+   25.1,
+   "Stage One",
+   "Celestial Conduit",
+   "Jaysonas (healer) Celestial Conduit"
+  ],
+  [
+   83.9,
+   "Stage One",
+   "Aura Mastery",
+   "Fanleyas (healer) Aura Mastery"
+  ],
+  [
+   115.8,
+   "Stage One",
+   "Celestial Conduit",
+   "Jaysonas (healer) Celestial Conduit"
+  ],
+  [
+   205.9,
+   "Intermission",
+   "Celestial Conduit",
+   "Jaysonas (healer) Celestial Conduit"
+  ],
+  [
+   349.6,
+   "Stage Two",
+   "Celestial Conduit",
+   "Jaysonas (healer) Celestial Conduit"
+  ],
+  [
+   443.7,
+   "Stage Two",
+   "Celestial Conduit",
+   "Jaysonas (healer) Celestial Conduit"
+  ],
+  [
+   533.9,
+   "Stage Two",
+   "Celestial Conduit",
+   "Jaysonas (healer) Celestial Conduit"
+  ]
+ ],
+ "raid_cooldown_spells": {
+  "Fury of the Aspects": 1,
+  "Celestial Conduit": 6,
+  "Aura Mastery": 1
+ },
+ "group_cooldown_claims": [
+  [
+   83.9,
+   "Fanleyas",
+   "Aura Mastery",
+   0
+  ],
+  [
+   117.1,
+   "Zenetas",
+   "Rewind",
+   0
+  ],
+  [
+   162.0,
+   "Jaysonas",
+   "Restoral",
+   0
+  ],
+  [
+   195.4,
+   "Agdemas",
+   "Spirit Link Totem",
+   0
+  ],
+  [
+   456.8,
+   "Zenetas",
+   "Rewind",
+   0
+  ],
+  [
+   554.9,
+   "Agdemas",
+   "Spirit Link Totem",
+   0
+  ]
+ ],
+ "slithering_flame": {
+  "hits": 546,
+  "amount": 7251539,
+  "victims": 24
+ },
+ "deaths": 28,
+ "deaths_by_spell": {
+  "1288772": 5,
+  "1288554": 7,
+  "1284109": 3,
+  "1292034": 3,
+  "1287434": 6,
+  "1307939": 1,
+  "1294729": 1,
+  "1297026": 1,
+  "1290147": 1
+ },
+ "stand": {
+  "healer/later": {
+   "n": 680,
+   "boss_yd_median": 23.9,
+   "well_yd_median": 21.9,
+   "boss_well_yd_median": 19.3,
+   "in_reach_pct": 3.2,
+   "on_boss_pct": 18.8,
+   "in_reach_when_on_boss_pct": 3.1
+  },
+  "healer/s1": {
+   "n": 319,
+   "boss_yd_median": 21.3,
+   "well_yd_median": 23.0,
+   "boss_well_yd_median": 18.7,
+   "in_reach_pct": 13.8,
+   "on_boss_pct": 38.6,
+   "in_reach_when_on_boss_pct": 12.2
+  },
+  "melee/later": {
+   "n": 901,
+   "boss_yd_median": 10.2,
+   "well_yd_median": 37.8,
+   "boss_well_yd_median": 16.0,
+   "in_reach_pct": 46.4,
+   "on_boss_pct": 55.7,
+   "in_reach_when_on_boss_pct": 74.7
+  },
+  "melee/s1": {
+   "n": 427,
+   "boss_yd_median": 7.9,
+   "well_yd_median": 28.9,
+   "boss_well_yd_median": 18.7,
+   "in_reach_pct": 58.8,
+   "on_boss_pct": 62.1,
+   "in_reach_when_on_boss_pct": 87.5
+  },
+  "ranged/later": {
+   "n": 1390,
+   "boss_yd_median": 26.3,
+   "well_yd_median": 26.4,
+   "boss_well_yd_median": 19.3,
+   "in_reach_pct": 3.5,
+   "on_boss_pct": 25.1,
+   "in_reach_when_on_boss_pct": 3.2
+  },
+  "ranged/s1": {
+   "n": 667,
+   "boss_yd_median": 21.6,
+   "well_yd_median": 26.7,
+   "boss_well_yd_median": 19.8,
+   "in_reach_pct": 6.4,
+   "on_boss_pct": 42.1,
+   "in_reach_when_on_boss_pct": 7.5
+  },
+  "tank/later": {
+   "n": 242,
+   "boss_yd_median": 31.9,
+   "well_yd_median": 38.0,
+   "boss_well_yd_median": 13.5,
+   "in_reach_pct": 21.5,
+   "on_boss_pct": 15.3,
+   "in_reach_when_on_boss_pct": 83.8
+  },
+  "tank/s1": {
+   "n": 127,
+   "boss_yd_median": 13.6,
+   "well_yd_median": 31.4,
+   "boss_well_yd_median": 18.7,
+   "in_reach_pct": 39.4,
+   "on_boss_pct": 38.6,
+   "in_reach_when_on_boss_pct": 91.8
+  }
+ }
+}
