@@ -18,9 +18,14 @@
 #ifndef TRINITYCORE_BOT_MGR_H
 #define TRINITYCORE_BOT_MGR_H
 
+#include "AsyncCallbackProcessor.h"
+#include "DatabaseEnvFwd.h"
 #include "Define.h"
+#include "QueryCallback.h"
+#include "Transaction.h"
 #include "ObjectGuid.h"
 #include "Optional.h"
+#include <deque>
 #include <map>
 #include <memory>
 #include <mutex>
@@ -161,6 +166,21 @@ struct BotCharacterCreation
     std::shared_ptr<BotPendingCharacter> Pending;
 };
 
+/// The asynchronous account half of a bot creation (`BotMgr::RequestBotAccount`): the shared Battle.net account and a
+/// dedicated game account - an empty one reused, or a new one - found and made without a database round trip on the
+/// world thread. `Done` once resolved; `Error` set when it failed. The game account stays reserved (no other creation
+/// path hands it out) until `BeginBotCreationOnAccount` or `ReleaseBotAccount`.
+struct BotAccountTicket
+{
+    bool Done = false;
+    std::string Error;
+    std::string Email;
+    uint32 BnetAccountId = 0;
+    uint32 GameAccountId = 0;
+    std::string GameAccountName;
+    char const* By = "framework";
+};
+
 /// One row of `bot_problematic_quests` (the quest-defect triage ledger), for
 /// `.bots problems`. `QuestId` + `Reason` (+ the observing bot's race/class) are
 /// the primary key; the rest is context and bookkeeping.
@@ -265,6 +285,18 @@ public:
     /// must be dropped; one whose `Ready` is already true needs no polling (the
     /// character was already there).
     BotCharacterCreation BeginBotCreation(std::string const& name, uint8 race, uint8 charClass, uint8 gender, bool useNPE, char const* by = "framework");
+
+    /// Queue an asynchronous account allocation for a new bot (`BotAccountTicket`). One allocation is in flight at a
+    /// time; `ProcessBotAccounts` advances it on the world thread.
+    std::shared_ptr<BotAccountTicket> RequestBotAccount(char const* by = "framework");
+    /// World thread: the account allocations' database callbacks, and the next queued allocation once none is in flight.
+    void ProcessBotAccounts();
+    /// `BeginBotCreation` on a resolved ticket's accounts: no account query, no account creation. Releases the ticket's
+    /// reservation (the pending character row holds the account from here, `_pendingCreationAccounts`).
+    BotCharacterCreation BeginBotCreationOnAccount(BotAccountTicket const& ticket, std::string const& name, uint8 race, uint8 charClass,
+        uint8 gender, bool useNPE);
+    /// Drops a ticket's reservation without creating a character.
+    void ReleaseBotAccount(BotAccountTicket const& ticket);
 
     /// Whether a started creation's two commits have finished. **Never waits** -
     /// that is the whole point of the split: the world tick polls with this
@@ -642,7 +674,12 @@ private:
     /// failed (`Error`) or `Pending`. Shared by `EnsureCharacter` (which then waits)
     /// and `BeginBotCreation` (which does not).
     void BeginCharacterCreation(BotCharacterCreation& creation, uint32 gameAccountId, uint32 bnetAccountId,
-        std::string const& bnetEmail, std::string const& name, uint8 race, uint8 charClass, uint8 gender, bool useNPE);
+        std::string const& bnetEmail, std::string const& name, uint8 race, uint8 charClass, uint8 gender, bool useNPE,
+        std::string const* gameAccountName = nullptr);
+    /// The account allocation's steps (`RequestBotAccount`): the account list, the accounts holding characters, a new
+    /// account's commit and its id read back.
+    void AllocateBotAccount();
+    void FinishBotAccount(std::string error, uint32 gameAccountId = 0, std::string const& gameAccountName = {});
 
     /// (Re-)resolve `Bot.ChromieTime.Expansion` (an era, a record id, or off).
     void ResolveChromieTimePolicy();
@@ -793,6 +830,15 @@ private:
     /// `AccountMgr::GetCharactersCount` until then, so `EnsureBotGameAccount` must not hand the account out
     /// again. The weak pointer expires when `FinishCharacterCreation` (or an abandoned creation) drops the pending row.
     std::map<uint32, std::weak_ptr<BotPendingCharacter>> _pendingCreationAccounts;
+    /// The asynchronous account allocations (`RequestBotAccount`): the queue, the one in flight, its callbacks, the game
+    /// accounts tickets hold until their character is begun, and the Battle.net index a new account in flight takes.
+    /// Every synchronous path (`EnsureBotGameAccount`) skips the reserved accounts and the index in flight.
+    std::deque<std::shared_ptr<BotAccountTicket>> _accountQueue;
+    std::shared_ptr<BotAccountTicket> _accountInFlight;
+    QueryCallbackProcessor _accountQueries;
+    AsyncCallbackProcessor<TransactionCallback> _accountCommits;
+    std::set<uint32> _reservedAccounts;
+    std::pair<uint32, uint8> _allocatingIndex = { 0, 0 };   // (Battle.net account, index) of the account being created
     /// Bots whose bag pass (`EnsureBotBags`) has completed: it ran at a moment
     /// the bot could actually take items (alive, out of combat - the core's own
     /// CanEquipItem gate), so there is nothing left to retry for this session.

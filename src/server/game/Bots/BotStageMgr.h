@@ -140,6 +140,7 @@ private:
         std::vector<size_t> Actions;    // indices into the plan, file order
         size_t Next = 0;
         bool Creating = false;
+        std::shared_ptr<BotAccountTicket> Account;  // the create's asynchronous account allocation, until it resolves
         BotCharacterCreation Creation;
         uint32 ReachedMs = 0;           // when the lane reached its current line (0 = not yet)
         uint32 WaitSinceMs = 0;         // 0 = not waiting

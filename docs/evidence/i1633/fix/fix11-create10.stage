@@ -1,0 +1,5 @@
+# Ten new bots in ten lanes at once: each create's game account is found or made off the world thread, one allocation
+# in flight at a time, so the ten bots land on ten distinct game accounts with no create_failed event; a `.bots create`
+# sent mid-run takes yet another account.
+bots 10 Gnome Male Mage Frost
+  goal none
