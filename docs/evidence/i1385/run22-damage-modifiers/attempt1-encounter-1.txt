@@ -1,0 +1,326 @@
+encounter 1: The Coiled Altar (3429), Raid Finder, map 3004, kill, 7:37 (457.7 s), group 25, started 2026-12-09 09:58:29 PST
+
+Damage done
+player     spec                   role     ilvl  bot    amount     dps  share%  active%  cast/min  deaths  ref_dps  vs_ref  ref_share%  ref_n
+Hrwarrga   Warrior-Fury           dps     316.3  bot  49268310  107650    10.8     96.5      61.1       0    64155    1.68         3.4     13
+Argyllga   Shaman-Elemental       dps     315.3  bot  32517080   71049     7.1     90.9      72.5       0    97090    0.73         4.5     19
+Wgwarrga   Warrior-Arms           dps     316.5  bot  28640646   62579     6.3     87.3      46.9       0   126606    0.49         5.7     29
+Sarsamga   Druid-Balance          dps     316.1  bot  28495782   62262     6.3     98.2      63.3       0    69478    0.90         3.3     22
+Hrdruidga  Druid-Balance          dps     319.3  bot  28484960   62239     6.3     97.8      59.9       0    69478    0.90         3.3     22
+Gregoryga  Hunter-Marksmanship    dps     317.8  bot  28304449   61844     6.2     93.2     161.1       0   128905    0.48         5.8     16
+Gunnarga   Paladin-Retribution    dps     320.1  bot  27428086   59930     6.0     90.8     100.4       0   125762    0.48         6.0     53
+Keelorga   Mage-Frost             dps     316.7  bot  27112754   59241     6.0     99.1      50.1       0    97118    0.61         4.7     30
+Benesga    Paladin-Retribution    dps     320.1  bot  26861966   58693     5.9     88.5      96.8       0   125762    0.47         6.0     53
+Wgmagega   Mage-Arcane            dps     316.7  bot  17407048   38034     3.8     85.3      37.0       0   125025    0.30         5.4     47
+Andersga   Monk-Windwalker        dps     318.2  bot  17377950   37970     3.8     71.9      36.8       0    90047    0.42         3.8     14
+Halseyga   Warrior-Protection     tank    316.3  bot  16793098   36692     3.7     96.2      62.9       0    59890    0.61         2.7      8
+Yvesga     Warlock-Affliction     dps     316.5  bot  16486130   36022     3.6     98.4      55.7       0    86425    0.42         4.4      8
+Joelga     Warlock-Affliction     dps     316.5  bot  16477056   36002     3.6     99.0      56.8       0    86425    0.42         4.4      8
+Kevynga    Hunter-BeastMastery    dps     317.8  bot  15595147   34075     3.4     65.2      39.6       0   111422    0.31         4.7     59
+Wghuntga   Hunter-Survival        dps     317.3  bot  14757720   32245     3.2     85.1      62.9       0   137259    0.23         6.3     10
+Zenetga    Evoker-Devastation     dps     316.1  bot  11485449   25095     2.5     90.3      33.2       0   166105    0.15         6.1      5
+Kozalga    Evoker-Devastation     dps     317.7  bot  11470333   25062     2.5     89.1      34.5       0   166105    0.15         6.1      5
+Maddoxga   Rogue-Outlaw           dps     311.1  bot  11369850   24843     2.5     95.8      58.1       0    78294    0.32         4.5      5
+Agdemga    Shaman-Restoration     healer  316.7  bot   9529861   20822     2.1     82.0     172.7       0    14182    1.47         0.7     30
+Elrondga   DemonHunter-Vengeance  tank    316.5  bot   7900764   17263     1.7     98.9     123.2       0    41673    0.41         2.2     10
+Korbanga   Priest-Discipline      healer  313.3  bot   5171576   11300     1.1     82.5     210.3       0    21887    0.52         1.0      8
+Jaysonga   Monk-Mistweaver        healer  318.7  bot   3329543    7275     0.7     71.7      42.0       0    20649    0.35         1.1     12
+Fanleyga   Paladin-Holy           healer  319.7  bot   2241444    4897     0.5     94.5      56.8       0    10940    0.45         0.5     26
+Wgdruidga  Druid-Restoration      healer  316.1  bot    884697    1933     0.2     89.3      96.1       0     3462    0.56         0.2     20
+
+Healing done
+player     spec                   role     ilvl     amount     hps  share%  overheal%  ref_hps  vs_ref  ref_share%  ref_ovh%  ref_n
+Fanleyga   Paladin-Holy           healer  319.7  109010006  238184    41.4       28.8   104359    2.28        14.5      46.5     26
+Jaysonga   Monk-Mistweaver        healer  318.7   44468401   97162    16.9       17.8    89063    1.09        12.8      33.2     12
+Wgdruidga  Druid-Restoration      healer  316.1   36704666   80199    14.0       16.1    89121    0.90        12.3      38.7     21
+Korbanga   Priest-Discipline      healer  313.3   34065358   74432    12.9       22.9   110226    0.68        15.9      43.3      8
+Agdemga    Shaman-Restoration     healer  316.7   26493107   57887    10.1        6.5   114893    0.50        16.0      29.6     34
+Halseyga   Warrior-Protection     tank    316.3    2978275    6507     1.1               12523    0.52         1.8      27.0      8
+Keelorga   Mage-Frost             dps     316.7    1542794    3371     0.6                5877    0.57         0.9       3.9     29
+Wgwarrga   Warrior-Arms           dps     316.5    1305122    2852     0.5        6.9     8596    0.33         1.3      24.7     29
+Sarsamga   Druid-Balance          dps     316.1    1294158    2828     0.5       11.0     1568    1.80         0.2      28.4     20
+Elrondga   DemonHunter-Vengeance  tank    316.5    1286390    2811     0.5       75.4    26968    0.10         3.9      49.5     10
+Hrdruidga  Druid-Balance          dps     319.3    1283154    2804     0.5       14.0     1568    1.79         0.2      28.4     20
+Andersga   Monk-Windwalker        dps     318.2     750424    1640     0.3                5971    0.27         0.8      31.8     14
+Joelga     Warlock-Affliction     dps     316.5     488103    1066     0.2        6.4     9377    0.11         1.3      11.8      8
+Yvesga     Warlock-Affliction     dps     316.5     452692     989     0.2       14.4     9377    0.11         1.3      11.8      8
+Gunnarga   Paladin-Retribution    dps     320.1     321317     702     0.1        0.0     7348    0.10         1.1      28.8     53
+Hrwarrga   Warrior-Fury           dps     316.3     256421     560     0.1        6.2     7201    0.08         1.0      37.7     14
+Maddoxga   Rogue-Outlaw           dps     311.1     191145     418     0.1        0.0     4807    0.09         0.8      21.9      5
+Argyllga   Shaman-Elemental       dps     315.3     153791     336     0.1        0.0     3530    0.10         0.5      20.8     20
+Benesga    Paladin-Retribution    dps     320.1      68614     150     0.0        0.0     7348    0.02         1.1      28.8     53
+
+Damage taken by player
+player     role      amount  absorbed   dtps  deaths
+Halseyga   tank    20484510   4865500  44758       0
+Maddoxga   dps     12094257   2013846  26426       0
+Benesga    dps     11433039   2207354  24981       0
+Wgdruidga  healer  11291257   1473860  24671       0
+Yvesga     dps     11159200   1207159  24383       0
+Gunnarga   dps     11054909   1700984  24155       0
+Joelga     dps     10909179   1592213  23836       0
+Fanleyga   healer  10863063   1709974  23735       0
+Agdemga    healer  10546921   1426265  23045       0
+Sarsamga   dps     10499073    747072  22940       0
+Korbanga   healer  10482199   1527970  22903       0
+Kevynga    dps     10383516   1244812  22688       0
+Wgwarrga   dps     10279546   1195786  22461       0
+Hrdruidga  dps     10226875    789988  22345       0
+Kozalga    dps     10211401   1401484  22312       0
+Gregoryga  dps     10046112   1358489  21950       0
+Argyllga   dps     10037878   1720259  21932       0
+Wghuntga   dps      9999945   1647137  21850       0
+Hrwarrga   dps      9991483    998341  21831       0
+Jaysonga   healer   9803077   2749220  21419       0
+Zenetga    dps      9619125   1696491  21018       0
+Andersga   dps      9353378   2089357  20437       0
+Wgmagega   dps      9341304   1025172  20410       0
+Keelorga   dps      9233368   3439360  20175       0
+Elrondga   tank     8592629    934227  18775       0
+
+Damage taken by ability (top 10)
+  spell  ability                    attacker               amount  share%  absorbed   hits  max_hit  victims
+1282408  Coalesced Venom            entry 264005        128047247    47.8  20760459  23374     6349       25
+1288635  Dreadful Presence          Hex Lord Malacrass   76267418    28.5  10360635   1507    64796       25
+1287722  Spirit Erasure             Hex Lord Malacrass   29344684    11.0   6575571   1147    31300       25
+      0  Melee                      Zul'jan               9885116     3.7   1866255     84   312952        1
+1282512  Fangs of the Coiled Altar  Zul'jan               5873313     2.2    554410    264    32287       25
+1299838  Venom Rupture              entry 264005          5561380     2.1    619565    240    25840       25
+1307184  Dread Bolt                 Hex Lord Malacrass    5363581     2.0   1049698     98    77087       21
+1299684  Sever                      Zul'jan               3575597     1.3    243222     11   400221        3
+      0  Melee                      entry 261218          2996017     1.1    383492    257    29904       10
+1285017  Axegrinder                 Axegrinder             583518     0.2    346344     31    28718        9
+
+Spells (top 10 per player)
+player     kind    source        spell  name                          amount  share%  hits  crit%     avg  casts  ref_share%  ref_used%
+Agdemga    damage  pet 2523       3606  Searing Bolt                 5203659    54.6   890    5.4    5847    957
+Agdemga    damage               285452  Lava Burst                   2553088    26.8    30  100.0   85103
+Agdemga    damage               188389  Flame Shock                   906689     9.5   189   39.2    4797               10.0       96.7
+Agdemga    damage               188196  Lightning Bolt                866425     9.1    12   41.7   72202     12        10.8       66.7
+Agdemga    heal                   1064  Chain Heal                   7888037    29.8   239   39.7   33004     48        23.3       97.1
+Agdemga    heal                  61295  Riptide                      7157947    27.0   728   42.7    9832     72         7.5       79.4
+Agdemga    heal                  73921  Healing Rain                 5092759    19.2   636   40.1    8007     97        29.0       97.1
+Agdemga    heal                  77472  Healing Wave                 4715969    17.8    46   28.3  102521     46
+Agdemga    heal    pet 3527      52042  Healing Stream Totem         1346998     5.1   187    9.1    7203
+Agdemga    heal                 294020  Restorative Mists             291397     1.1    80   25.0    3642
+Yvesga     damage               445474  Wither                       3807240    23.1   616   22.2    6181
+Yvesga     damage                48181  Haunt                        2691083    16.3    25   20.0  107643     25        11.2      100.0
+Yvesga     damage                  980  Agony                        2220582    13.5   345   22.0    6436     26        14.0      100.0
+Yvesga     damage              1259790  Unstable Affliction          2192140    13.3   159   18.2   13787     35        17.7       87.5
+Yvesga     damage               198590  Drain Soul                   2180431    13.2   237   17.3    9200    101         0.0       25.0
+Yvesga     damage              1261153  Malefic Grasp                1511085     9.2    82   24.4   18428     37         0.0       12.5
+Yvesga     damage              1257065  Dark Harvest                 1050140     6.4    22   13.6   47734
+Yvesga     damage  pet 254505        0  Melee                         433619     2.6    59    8.5    7349
+Yvesga     damage  pet 103673        0  Melee                         246579     1.5    35    5.7    7045
+Yvesga     damage  pet 417           0  Melee                         136548     0.8   190    4.7     719
+Sarsamga   damage               194153  Starfire                    13608776    47.8   268   34.3   50779    226        14.2       59.1
+Sarsamga   damage                78674  Starsurge                    8204580    28.8   101   22.8   81233    103        27.1       95.5
+Sarsamga   damage               164812  Moonfire                     3446846    12.1   408   19.1    8448
+Sarsamga   damage               164815  Sunfire                      1505968     5.3   262   21.0    5748                7.5       54.5
+Sarsamga   damage               202497  Shooting Stars               1003415     3.5    85   27.1   11805     85         8.4       77.3
+Sarsamga   damage               394047  Goldrinn's Fang               726197     2.5    38   21.1   19110
+Sarsamga   heal                 474683  Aessina's Renewal            1294158   100.0    16    0.0   80885                0.0       20.0
+Halseyga   damage                 6572  Revenge                      7111471    42.3   203   28.1   35032    200        10.4       62.5
+Halseyga   damage                23922  Shield Slam                  3098678    18.5    67   43.3   46249     67        18.5      100.0
+Halseyga   damage               236282  Devastator                   2372036    14.1   247   30.8    9603                9.7      100.0
+Halseyga   damage               260798  Execute                      1247448     7.4    21   28.6   59402
+Halseyga   damage                    0  Melee                        1192961     7.1   247   31.2    4830
+Halseyga   damage                 6343  Thunder Clap                 1025041     6.1    34   23.5   30148     26        20.4      100.0
+Halseyga   damage               385954  Shield Charge                 741440     4.4    11   36.4   67404
+Halseyga   damage                57755  Heroic Throw                    2765     0.0     2    0.0    1382      2
+Halseyga   damage               126664  Charge                          1258     0.0     1    0.0    1258
+Halseyga   absorb               190456  Ignore Pain                  2978275   100.0   229    0.0   13006     34        49.4      100.0
+Fanleyga   damage              1241413  Hammer of Wrath               738808    33.0    10   50.0   73881     10         4.5       53.8
+Fanleyga   damage                25912  Holy Shock                    707470    31.6    31   22.6   22822
+Fanleyga   damage               275773  Judgment                      653208    29.1    23   30.4   28400     23        23.0       96.2
+Fanleyga   damage                81297  Consecration                   79118     3.5    90   36.7     879     60
+Fanleyga   damage                    0  Melee                          62840     2.8    26   23.1    2417
+Fanleyga   heal                  85222  Light of Dawn               64123378    58.8  2899    0.0   22119     97        15.6       73.1
+Fanleyga   heal                  53652  Beacon of Light             28576529    26.2  2840    0.0   10062               15.2       96.2
+Fanleyga   heal                  25914  Holy Shock                   6404186     5.9    60   43.3  106736
+Fanleyga   heal                  19750  Flash of Light               6063697     5.6    94   26.6   64507     94         0.0       26.9
+Fanleyga   heal                  82326  Holy Light                    956116     0.9     5   20.0  191223      5
+Kevynga    damage               217200  Barbed Shot                  6154028    39.5   334   45.5   18425     34        14.7       96.6
+Kevynga    damage                   75  Auto Shot                    4482815    28.7   193   25.9   23227      2         8.4       71.2
+Kevynga    damage               193455  Cobra Shot                   2292962    14.7    65   61.5   35276     65         9.7       81.4
+Kevynga    damage  pet 42717     83381  Kill Command                 1538140     9.9    72    8.3   21363
+Kevynga    damage               466930  Black Arrow                   782928     5.0    19   36.8   41207     19         0.0        6.8
+Kevynga    damage               468572  Black Arrow                   344274     2.2   139    0.0    2477     19
+Jaysonga   damage               468179  Rushing Wind Kick            1572420    47.2    25   28.0   62897                0.0       16.7
+Jaysonga   damage               457917  Courage of the White Tiger   1203581    36.1    37   16.2   32529                7.0       66.7
+Jaysonga   damage               443038  Celestial Conduit             553542    16.6    15   26.7   36903
+Jaysonga   absorb              1260681  Chi Cocoon                  10903449    24.5  1307    0.0    8342
+Jaysonga   heal                 119611  Renewing Mist                5106433    11.5  1274   19.8    4008                0.0        8.3
+Jaysonga   heal                 443039  Celestial Conduit            4868189    10.9   124    0.0   39260
+Jaysonga   heal                 425804  Invigorating Mists           4142175     9.3   285   18.6   14534
+Jaysonga   heal                 124682  Enveloping Mist              3841766     8.6   512   21.1    7503     58         0.0       16.7
+Jaysonga   heal                 191894  Gust of Mists                3498100     7.9   197   18.8   17757                9.6       83.3
+Jaysonga   heal                 388615  Restoral                     2929503     6.6    30   16.7   97650      1
+Hrwarrga   damage               335098  Crushing Blow                9688002    19.7    84   61.9  115333
+Hrwarrga   damage                96103  Raging Blow                  9146872    18.6   124   44.4   73765
+Hrwarrga   damage               335100  Crushing Blow                4819198     9.8    83   66.3   58063
+Hrwarrga   damage                    0  Melee                        4254865     8.6   603   34.2    7056
+Hrwarrga   damage                85384  Raging Blow                  4209900     8.5   124   40.3   33951
+Hrwarrga   damage              1299944  Rampaging Ruin               2921489     5.9   159   44.7   18374
+Hrwarrga   damage               280849  Execute                      1777614     3.6    38   42.1   46779
+Hrwarrga   damage                23881  Bloodthirst                  1653959     3.4    27   37.0   61258     22         0.0       23.1
+Hrwarrga   damage               201363  Rampage                      1421491     2.9    96   30.2   14807
+Hrwarrga   damage               201364  Rampage                      1312603     2.7    96   46.9   13673
+Hrdruidga  damage               194153  Starfire                    13300838    46.7   262   31.7   50767    223        14.2       59.1
+Hrdruidga  damage                78674  Starsurge                    8698139    30.5   100   19.0   86981    100        27.1       95.5
+Hrdruidga  damage               164812  Moonfire                     3601067    12.6   398   22.9    9048
+Hrdruidga  damage               164815  Sunfire                      1313956     4.6   197   16.8    6670                7.5       54.5
+Hrdruidga  damage               202497  Shooting Stars                957423     3.4    69   29.0   13876     69         8.4       77.3
+Hrdruidga  damage               394047  Goldrinn's Fang               613537     2.2    32   18.8   19173
+Hrdruidga  heal                 474683  Aessina's Renewal            1283154   100.0    16    0.0   80197                0.0       20.0
+Zenetga    damage               356995  Disintegrate                 7591072    66.1   306   28.4   24807     63        44.5      100.0
+Zenetga    damage               361500  Living Flame                 2734080    23.8   114   29.8   23983
+Zenetga    damage               359077  Eternity Surge                617684     5.4    11   27.3   56153
+Zenetga    damage               362969  Azure Strike                  542613     4.7    22   22.7   24664     21
+Kozalga    damage               356995  Disintegrate                 7726447    67.4   336   27.4   22995     69        44.5      100.0
+Kozalga    damage               361500  Living Flame                 2828068    24.7   123   29.3   22992
+Kozalga    damage               359077  Eternity Surge                531598     4.6    11   18.2   48327
+Kozalga    damage               362969  Azure Strike                  384220     3.3    16   18.8   24014     16
+Wgwarrga   damage               260798  Execute                      7913234    27.6   117   33.3   67634
+Wgwarrga   damage              1269383  Heroic Strike                6421543    22.4    59   37.3  108840     54         0.0       24.1
+Wgwarrga   damage                 7384  Overpower                    5108121    17.8    96   39.6   53210     88         0.0       41.4
+Wgwarrga   damage                    0  Melee                        3695668    12.9   179   30.7   20646
+Wgwarrga   damage                12294  Mortal Strike                2481940     8.7    46   34.8   53955     43        17.9      100.0
+Wgwarrga   damage               262115  Deep Wounds                  1720050     6.0   294   26.9    5851                0.0       10.3
+Wgwarrga   damage                50622  Bladestorm                    893454     3.1    40   10.0   22336
+Wgwarrga   damage               167105  Colossus Smash                403029     1.4    19   36.8   21212     17
+Wgwarrga   damage                57755  Heroic Throw                    3607     0.0     1  100.0    3607      1
+Wgwarrga   heal                 383104  Fueled by Violence           1218568    93.4   240    0.0    5077               47.5       96.6
+Wghuntga   damage               186270  Raptor Strike                3501949    23.7   131   32.1   26732    131        20.1      100.0
+Wghuntga   damage  pet 42722    259277  Kill Command                 3059438    20.7   101    3.0   30291
+Wghuntga   damage                    0  Melee                        2698688    18.3   151   35.8   17872
+Wghuntga   damage              1261215  Boomstick                    1709410    11.6    43   34.9   39754                0.0       40.0
+Wghuntga   damage               265157  Wildfire Bomb                1200274     8.1    36   36.1   33341
+Wghuntga   damage               269747  Wildfire Bomb                 830098     5.6   201   40.3    4130
+Wghuntga   damage              1266081  Moonlight Chakram             676235     4.6    35   34.3   19321
+Wghuntga   damage  pet 42722     17253  Bite                          600936     4.1   105    5.7    5723    113
+Wghuntga   damage  pet 42722         0  Melee                         417827     2.8   169    4.1    2472
+Wghuntga   damage               193265  Hatchet Toss                   62865     0.4     7   14.3    8981      7
+Wgdruidga  damage               164812  Moonfire                      884697   100.0   200   25.5    4423
+Wgdruidga  heal                  48438  Wild Growth                 12861124    35.0  1876   26.5    6856     34        15.1       85.7
+Wgdruidga  heal                    774  Rejuvenation                11456641    31.2  1096   26.7   10453    159        21.4      100.0
+Wgdruidga  heal                  81269  Efflorescence                2956838     8.1   681   26.0    4342    227         7.0       57.1
+Wgdruidga  heal                  33763  Lifebloom                    2733774     7.4   577   23.7    4738     30         0.0       14.3
+Wgdruidga  heal                   8936  Regrowth                     2642133     7.2   253   53.4   10443     33         7.7       52.4
+Wgdruidga  heal                 157982  Tranquility                  1692207     4.6    30   33.3   56407                7.1       61.9
+Wgdruidga  heal                  18562  Swiftmend                    1534904     4.2    26   23.1   59035     26         0.0       19.0
+Wgdruidga  heal                 474683  Aessina's Renewal             827045     2.3    16    0.0   51690
+Wgmagega   damage                30451  Arcane Blast                 3787453    21.8   117   24.8   32371    117         7.7       63.8
+Wgmagega   damage                44425  Arcane Barrage               3433867    19.7    92   22.8   37325     79        21.1      100.0
+Wgmagega   damage                 7268  Arcane Missiles              2836371    16.3   182   23.1   15584               33.4      100.0
+Wgmagega   damage               210833  Touch of the Magi            2146199    12.3    12    0.0  178850                6.4       63.8
+Wgmagega   damage              1295924  Prismatic Bolt               2076489    11.9     9   22.2  230721      9        15.4      100.0
+Wgmagega   damage              1295939  Prismatic Bolt               1670779     9.6    10   30.0  167078
+Wgmagega   damage               153640  Arcane Orb                   1296750     7.4    64   26.6   20262
+Wgmagega   damage               365350  Arcane Surge                  159140     0.9     6   16.7   26523      5
+Andersga   damage               117418  Fists of Fury                4317289    24.8   123   35.0   35100
+Andersga   damage               185099  Rising Sun Kick              3548746    20.4    58   43.1   61185
+Andersga   damage                    0  Melee                        3522812    20.3   401   60.6    8785
+Andersga   damage               100780  Tiger Palm                   3422083    19.7   117   35.0   29249    118         0.0       21.4
+Andersga   damage               100784  Blackout Kick                1789168    10.3    83   30.1   21556     83         8.3       64.3
+Andersga   damage               228649  Blackout Kick                 676994     3.9   118   36.4    5737
+Andersga   damage               113656  Fists of Fury                 100858     0.6    22   27.3    4584     22        17.5       92.9
+Andersga   absorb               414143  Yu'lon's Grace                750424   100.0   156    0.0    4810               26.9      100.0
+Argyllga   damage               117014  Elemental Blast             10508813    32.3    57   45.6  184365     57        17.9       89.5
+Argyllga   damage               285452  Lava Burst                   9372880    28.8   208  100.0   45062
+Argyllga   damage               188196  Lightning Bolt               4183209    12.9    76   59.2   55042     76        17.4      100.0
+Argyllga   damage               188389  Flame Shock                  2139242     6.6   333   44.4    6424                0.0       42.1
+Argyllga   damage               120588  Elemental Blast Overload     1971742     6.1    34   38.2   57992
+Argyllga   damage               285466  Lava Burst Overload          1489161     4.6   100  100.0   14892
+Argyllga   damage                77478  Earthquake                   1362922     4.2   190    0.0    7173
+Argyllga   damage                45284  Lightning Bolt Overload       623533     1.9    58   53.4   10751
+Argyllga   damage               170379  Earthen Rage                  617146     1.9   189   37.0    3265
+Argyllga   damage               188443  Chain Lightning               208496     0.6    12   41.7   17375      6
+Joelga     damage               445474  Wither                       3814699    23.2   615   22.3    6203
+Joelga     damage              1259790  Unstable Affliction          2403586    14.6   171   21.6   14056     38        17.7       87.5
+Joelga     damage                48181  Haunt                        2273143    13.8    25    4.0   90926     25        11.2      100.0
+Joelga     damage                  980  Agony                        2259638    13.7   345   22.6    6550     26        14.0      100.0
+Joelga     damage               198590  Drain Soul                   2216592    13.5   233   21.5    9513    105         0.0       25.0
+Joelga     damage              1261153  Malefic Grasp                1483358     9.0    84   16.7   17659     39         0.0       12.5
+Joelga     damage              1257065  Dark Harvest                 1043999     6.3    22   18.2   47454
+Joelga     damage  pet 254505        0  Melee                         596928     3.6    95    4.2    6283
+Joelga     damage  pet 103673        0  Melee                         225598     1.4    32    0.0    7050
+Joelga     damage  pet 417           0  Melee                         141846     0.9   192    6.8     739
+Gunnarga   damage               383328  Final Verdict                8832338    32.2   174   41.4   50761    174        17.6      100.0
+Gunnarga   damage               408385  Crusading Strikes            5395648    19.7   322   39.8   16757                9.0       83.0
+Gunnarga   damage               427453  Hammer of Light              2344677     8.5    15   53.3  156312     15         0.0       37.7
+Gunnarga   damage                24275  Hammer of Wrath              2174867     7.9    42   52.4   51783     35         0.0        3.8
+Gunnarga   damage               383346  Expurgation                  2038486     7.4   234   40.6    8711    103
+Gunnarga   damage                20271  Judgment                     2027587     7.4    49   36.7   41379     44         0.0        1.9
+Gunnarga   damage               184575  Blade of Justice             1885859     6.9    81   38.3   23282     81        14.4       98.1
+Gunnarga   damage              1260251  Execution Sentence            536798     2.0    10   60.0   53680
+Gunnarga   damage               255937  Wake of Ashes                 499359     1.8    17   41.2   29374     15
+Gunnarga   damage               405345  Wake of Ashes                 405675     1.5    17   58.8   23863
+Korbanga   damage                  585  Smite                        1778894    34.4   120   22.5   14824    120        13.0       75.0
+Korbanga   damage                47666  Penance                      1184543    22.9   136   16.9    8710
+Korbanga   damage                 8092  Mind Blast                    849498    16.4    17   17.6   49970     17         1.4       50.0
+Korbanga   damage               447448  Entropic Rift                 772200    14.9   263   21.3    2936    263
+Korbanga   damage                  589  Shadow Word: Pain             563642    10.9   206   20.4    2736     16         9.9       87.5
+Korbanga   damage                32379  Shadow Word: Death             22799     0.4     1    0.0   22799      1
+Korbanga   absorb              1253593  Void Shield                 20011912    58.7  2217    0.0    9027     18        21.8      100.0
+Korbanga   heal                 194509  Power Word: Radiance         3746214    11.0   135   35.6   27750     27         8.1      100.0
+Korbanga   absorb                   17  Power Word: Shield           3447188    10.1   401    0.0    8596     43         0.0       25.0
+Korbanga   heal                  81751  Atonement                    2852201     8.4   833    0.0    3424    951        42.6      100.0
+Elrondga   damage                    0  Melee                        2127209    26.9   317   37.5    6710
+Elrondga   damage               228478  Soul Cleave                  1705779    21.6   126   35.7   13538
+Elrondga   damage               225919  Fracture                      904162    11.4   115   27.0    7862
+Elrondga   damage               225921  Fracture                      866605    11.0   115   24.3    7536
+Elrondga   damage               212105  Fel Devastation               598496     7.6   150   30.7    3990
+Elrondga   damage               258922  Immolation Aura               529975     6.7   341   40.8    1554
+Elrondga   damage               204598  Sigil of Flame                509976     6.5    90   26.7    5666     15
+Elrondga   damage               389860  Sigil of Spite                403599     5.1    10   10.0   40360      8
+Elrondga   damage               213243  Felblade                      216489     2.7    24   25.0    9020
+Elrondga   damage               346665  Throw Glaive                   38474     0.5    24   12.5    1603
+Keelorga   damage              1246949  Shatter                     20774289    76.6  1744   32.1   11912               26.3      100.0
+Keelorga   damage               228598  Ice Lance                    5826254    21.5   370   25.4   15747
+Keelorga   damage               205021  Ray of Frost                  512211     1.9     8   12.5   64026      1        11.7       83.3
+Keelorga   absorb                11426  Ice Barrier                  1542794   100.0   187    0.0    8250      5        91.4       89.7
+Maddoxga   damage                86392  Main Gauche                  4898476    43.1   373   27.3   13133               14.7       80.0
+Maddoxga   damage                    0  Melee                        3450038    30.3   487   38.8    7084
+Maddoxga   damage               193315  Sinister Strike              2508992    22.1   346   37.3    7251    347         0.0       20.0
+Maddoxga   damage                 2098  Dispatch                      211607     1.9    58   25.9    3648     58        12.7      100.0
+Maddoxga   damage                 8680  Wound Poison                  177604     1.6   391   25.6     454
+Maddoxga   damage               315341  Between the Eyes              123133     1.1    11   63.6   11194     11        11.4       80.0
+Maddoxga   heal                   6262  Healthstone                   191145   100.0     1    0.0  191145      1
+Benesga    damage               383328  Final Verdict                8107030    30.2   166   39.8   48838    167        17.6      100.0
+Benesga    damage               408385  Crusading Strikes            5287532    19.7   314   42.0   16839                9.0       83.0
+Benesga    damage                24275  Hammer of Wrath              2517282     9.4    42   64.3   59935     38         0.0        3.8
+Benesga    damage               427453  Hammer of Light              2168377     8.1    15   40.0  144558     15         0.0       37.7
+Benesga    damage                20271  Judgment                     2111406     7.9    53   37.7   39838     46         0.0        1.9
+Benesga    damage               383346  Expurgation                  1965159     7.3   226   40.3    8695     90
+Benesga    damage               184575  Blade of Justice             1709695     6.4    76   35.5   22496     76        14.4       98.1
+Benesga    damage              1260251  Execution Sentence            501546     1.9    10   50.0   50155
+Benesga    damage               403695  Truth's Wake                  499140     1.9    54   48.1    9243
+Benesga    damage               255937  Wake of Ashes                 421612     1.6    17   17.6   24801     15
+Gregoryga  damage               185358  Arcane Shot                  6287821    22.2   153   41.2   41097    153         0.0       43.8
+Gregoryga  damage                   75  Auto Shot                    5471527    19.3   190   55.8   28798      2         0.0       37.5
+Gregoryga  damage                19434  Aimed Shot                   4852123    17.1    52   50.0   93310     53        20.1       93.8
+Gregoryga  damage               257045  Rapid Fire                   3157959    11.2   225   38.2   14035    225        13.4      100.0
+Gregoryga  damage               212431  Explosive Shot               2789499     9.9    75   41.3   37193     15        11.7       87.5
+Gregoryga  damage                56641  Steady Shot                  2428051     8.6    68   35.3   35707     68         0.0        6.2
+Gregoryga  damage               269576  Master Marksman              1299523     4.6   121    0.0   10740    237         2.4       50.0
+Gregoryga  damage               466930  Black Arrow                   950924     3.4    17   35.3   55937     18         0.0       18.8
+Gregoryga  damage               468572  Black Arrow                   663272     2.3   128    0.0    5182     17
+Gregoryga  damage  pet 42717     17253  Bite                          240810     0.9    99    6.1    2432    105
+
+Deaths
+no rows
+
+Targets
+ entry  name                max_health  health_lost  damage_all  damage_players  players%  all/lost  killed
+257911  Zul'jan              132120536    132120536   344834576       324226121      94.0       2.6       1
+259854  Hex Lord Malacrass   109720784    109720784   196509899       130329238      66.3       1.8       1
+260474  Axegrinder              185262       185262      185262          185262     100.0       1.0       1
+260474  Axegrinder              185262       185262      185262          185262     100.0       1.0       1
+260474  Axegrinder              185262       185262      185262          185262     100.0       1.0       1
+260474  Axegrinder              185262       185262      185262           95292      51.4       1.0       1
+260474  Axegrinder              185262       185262      185262          185262     100.0       1.0       1
+
+check: health lost over the targets 242767630, damage_all 542270785, damage_players 455391699; player damage rows (amount only, absorbs and overkill excluded) 455391699
+reference: Warcraft Logs encounter 3429 difficulty 1, 30 kill fights; 2 live queries, 91 cached; 1.0 points
+(times PST (America/Los_Angeles; --utc for UTC); the rows: tools/telemetry/telemetry i1385ae encounter 1 --json)

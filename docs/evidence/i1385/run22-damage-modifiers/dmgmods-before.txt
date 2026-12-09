@@ -1,0 +1,77 @@
+Console output of the read-only `.bots dmgmods` / `.bots traitcheck` on binary slice/i1385ae before the fix
+(commit 6911a32e5c + the debug commands only), the bots of dummy.stage / dummy-fresh.stage beside the
+Raider's Training Dummy 31146 in Stormwind.
+
+$ .bots dmgmods Wgwarrae 12294
+Wgwarrae spell 12294 'Mortal Strike' family 4 flags 2040300/100000/0/0 school 1 dmgclass 2 victim 'Raider's Training Dummy' | ap 3159 sp 0 crit melee 23.65 ranged 23.65 spell 23.65 vers 3.78 mastery 17.74 school_pct_done 1.000
+  eff 0 effect 2 aura 0 base 0 coef_sp 0.0000 coef_ap 5.2012 -> SpellDamageBonusDone 30060 pct_done 1.038
+  spellmod HealingAndDamage: flat 0.00 pct 1.7628
+  spellmod PeriodicHealingAndDamage: flat 0.00 pct 1.4569
+  spellmod CritChance: flat 0.00 pct 1.0000
+  spellmod CritDamageAndHealing: flat 0.00 pct 1.2100
+  spellmod BonusCoefficient: flat 0.00 pct 1.0000
+  aura 137049 'Arms Warrior' eff 0 type 108 op 0 amount 15.00
+  aura 137049 'Arms Warrior' eff 1 type 108 op 22 amount 15.00
+  aura 382896 'Two-Handed Weapon Specialization' eff 0 type 108 op 0 amount 6.00
+  aura 382896 'Two-Handed Weapon Specialization' eff 1 type 108 op 22 amount 6.00
+  aura 383341 'Sharpened Blades' eff 0 type 108 op 0 amount 10.00
+  aura 383341 'Sharpened Blades' eff 1 type 108 op 15 amount 10.00
+  aura 383430 'Impale' eff 0 type 108 op 15 amount 10.00
+  aura 1258398 'Mastery: Master of Arms' eff 0 type 108 op 0 amount 19.51
+  aura 1258398 'Mastery: Master of Arms' eff 1 type 108 op 22 amount 19.51
+  aura 1296643 'Warrior Arms 12.1 Class Set 2pc' eff 0 type 108 op 0 amount 10.00
+
+$ .bots dmgmods Gunnarae 383328
+Gunnarae spell 383328 'Final Verdict' family 10 flags 8000000/1000/2002/0 school 2 dmgclass 2 victim 'Raider's Training Dummy' | ap 3341 sp 3207 crit melee 28.85 ranged 28.85 spell 28.85 vers 1.67 mastery 29.89 school_pct_done 1.000
+  eff 0 effect 2 aura 0 base 0 coef_sp 0.0000 coef_ap 4.6507 -> SpellDamageBonusDone 26374 pct_done 1.017
+  spellmod HealingAndDamage: flat 0.00 pct 1.6697
+  spellmod PeriodicHealingAndDamage: flat 0.00 pct 1.4737
+  spellmod CritChance: flat 0.00 pct 1.0000
+  spellmod CritDamageAndHealing: flat 0.00 pct 1.0000
+  spellmod BonusCoefficient: flat 0.00 pct 1.0000
+  aura 137027 'Retribution Paladin' eff 0 type 108 op 0 amount 0.00
+  aura 137027 'Retribution Paladin' eff 1 type 108 op 22 amount 0.00
+  aura 137027 'Retribution Paladin' eff 10 type 108 op 0 amount 5.00
+  aura 137027 'Retribution Paladin' eff 11 type 108 op 22 amount 5.00
+  aura 267316 'Mastery: Highlord's Judgment' eff 0 type 108 op 0 amount 40.35
+  aura 267316 'Mastery: Highlord's Judgment' eff 1 type 108 op 22 amount 40.35
+  aura 402971 'Jurisdiction' eff 1 type 219 op 5 amount 8.00
+  aura 402971 'Jurisdiction' eff 3 type 108 op 0 amount 10.00
+  aura 431480 'Gleaming Rays' eff 0 type 108 op 0 amount 3.00
+
+$ .bots dmgmods Yvesae 1259790
+Yvesae spell 1259790 'Unstable Affliction' family 5 flags 0/20100/0/0 school 32 dmgclass 1 victim 'Raider's Training Dummy' | ap 284 sp 3053 crit melee 17.67 ranged 17.67 spell 17.67 vers 9.94 mastery 33.80 school_pct_done 1.000
+  eff 1 effect 6 aura 3 base 0 coef_sp 0.8693 coef_ap 0.0000 -> SpellDamageBonusDone 6097 pct_done 1.099
+  spellmod HealingAndDamage: flat 0.00 pct 2.0905
+  spellmod PeriodicHealingAndDamage: flat 0.00 pct 2.0905
+  spellmod CritChance: flat 0.00 pct 1.0000
+  spellmod CritDamageAndHealing: flat 0.00 pct 1.1500
+  spellmod BonusCoefficient: flat 0.00 pct 1.0000
+  aura 77215 'Mastery: Potent Afflictions' eff 0 type 108 op 22 amount 84.51
+  aura 77215 'Mastery: Potent Afflictions' eff 1 type 108 op 0 amount 84.51
+  aura 137043 'Affliction Warlock' eff 0 type 108 op 0 amount 0.00
+  aura 137043 'Affliction Warlock' eff 1 type 108 op 22 amount 0.00
+  aura 264000 'Creeping Death' eff 0 type 108 op 19 amount -20.00
+  aura 416615 'Xavius' Gambit' eff 0 type 107 op 10 amount -300.00
+  aura 416615 'Xavius' Gambit' eff 1 type 108 op 0 amount 10.00
+  aura 416615 'Xavius' Gambit' eff 2 type 108 op 22 amount 10.00
+  aura 453087 'Malediction' eff 0 type 107 op 7 amount 5.00
+  aura 453096 'Contagion' eff 0 type 108 op 15 amount 15.00
+  aura 453105 'Summoner's Embrace' eff 0 type 108 op 0 amount 3.00
+  aura 453105 'Summoner's Embrace' eff 2 type 108 op 22 amount 3.00
+
+(Malediction's +5 crit chance (aura 107 op 7) is listed as reaching Unstable Affliction, yet the CritChance
+total is 0: Player::IsAffectedBySpellmod drops it because the spell lacks SPELL_ATTR0_CU_CAN_CRIT.)
+
+$ .bots traitcheck  (relogged bots / freshly staged bots, before any relog)
+node 94818 entry 117415 rank 0+1 spell 436358 'Demolish' known 0 passive 0 aura 0
+Bot 'Wgwarrae' spec 71 config 1796837678 subtree 60: 77 entries, 76 with a spell, 1 not known, 59 passive, 0 passive without its aura
+node 95180 entry 117813 rank 0+1 spell 427445 'Light's Guidance' known 0 passive 1 aura 0
+Bot 'Gunnarae' spec 70 config 1796837677 subtree 50: 79 entries, 78 with a spell, 1 not known, 62 passive, 1 passive without its aura
+node 94840 entry 117437 rank 0+1 spell 445465 'Wither' known 0 passive 1 aura 0
+Bot 'Yvesae' spec 265 config 1796837672 subtree 57: 78 entries, 77 with a spell, 1 not known, 64 passive, 1 passive without its aura
+Bot 'Wgwarraf' spec 71 config 1796837907 subtree 60: 77 entries, 76 with a spell, 0 not known, 59 passive, 0 passive without its aura
+Bot 'Gunnaraf' spec 70 config 1796837914 subtree 50: 79 entries, 78 with a spell, 0 not known, 62 passive, 0 passive without its aura
+Bot 'Yvesaf' spec 265 config 1796837904 subtree 57: 78 entries, 77 with a spell, 0 not known, 64 passive, 0 passive without its aura
+(The one entry a relogged bot misses is the other hero tree's granted keystone, which the inactive subtree
+correctly does not apply; a freshly staged bot still holds it until its first relog.)

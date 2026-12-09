@@ -1,0 +1,8 @@
+# stale-class-spell-effects.tsv columns: spell id, effect index, SpellEffect row id, (base points, SP coefficient, AP coefficient) of the build 69497 hotfix row, the same from the build 70961 DB2 file, spell name, SpellClassSet.
+# Run 22 acceptance: the stale hotfix rows are gone (the DB2 value applies), the migration ran through the updater,
+# and the wing 4 raid finder bosses were killed in two organic attempts.
+db hotfixes "SELECT COUNT(*) FROM spell_effect WHERE ID IN (1269008,1293650,179703,191121) AND VerifiedBuild=69497" == 0
+db hotfixes "SELECT COUNT(*) FROM hotfix_data WHERE TableHash=4030871717 AND RecordId=1269008" == 0
+db hotfixes "SELECT COUNT(*) FROM updates WHERE name='2026_12_09_01_hotfixes_stale_class_spell_effect_hotfixes.sql'" == 1
+log Server.log "encounter [0-9]+ 'The Coiled Altar' .* closed kill" >= 2
+log Server.log "encounter [0-9]+ 'Ula'tek' .* closed kill" >= 2
