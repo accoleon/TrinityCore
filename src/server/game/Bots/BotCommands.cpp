@@ -808,14 +808,25 @@ public:
         return true;
     }
 
-    // .bots stage <file> | status
-    static bool HandleBotsStageCommand(ChatHandler* handler, std::string_view arg)
+    // .bots stage <file> | check <file> | status
+    static bool HandleBotsStageCommand(ChatHandler* handler, Tail tail)
     {
+        std::string_view const arg = tail;
         if (arg == "status")
         {
             for (std::string const& line : sBotStageMgr->Status())
                 handler->SendSysMessage(line);
             return true;
+        }
+        if (arg.starts_with("check ") || arg == "check")
+        {
+            std::vector<std::string> lines;
+            bool const ok = sBotStageMgr->Check(std::string(arg.substr(std::min<size_t>(arg.size(), 6))), lines);
+            for (std::string const& line : lines)
+                handler->SendSysMessage(line);
+            if (!ok)
+                handler->SetSentErrorMessage(true);
+            return ok;
         }
 
         std::string error, started;

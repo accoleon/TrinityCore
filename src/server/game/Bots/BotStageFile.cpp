@@ -1,0 +1,986 @@
+// The structured stage-file front end: blocks of bot end states, compiled into the per-lane actions
+// `BotStageMgr` runs. Every name and id is resolved here; any error refuses the whole file.
+
+#include "BotStageMgr.h"
+#include "BotTalentMgr.h"
+#include "CharacterCache.h"
+#include "DB2Stores.h"
+#include "Group.h"
+#include "ItemBonusMgr.h"
+#include "ItemTemplate.h"
+#include "ObjectMgr.h"
+#include "QuestDef.h"
+#include "SharedDefines.h"
+#include "StringConvert.h"
+#include "StringFormat.h"
+#include "Util.h"
+#include "World.h"
+#include <algorithm>
+#include <cctype>
+#include <map>
+#include <set>
+
+namespace
+{
+    template <typename T>
+    struct Val
+    {
+        T Value{};
+        uint32 Line = 0;
+    };
+
+    struct QuestReq
+    {
+        uint32 Line = 0;
+        uint32 QuestId = 0;
+        enum { Rewarded, Held, Complete } State = Held;
+        std::vector<uint32> Counts;
+    };
+
+    /// One layer of properties (defaults, a template, a simc block, header words, a bot's own lines).
+    struct Props
+    {
+        Optional<Val<uint8>> Race, Class, Gender, Level;
+        Optional<Val<std::string>> Spec;        // resolved against the final class
+        Optional<Val<std::string>> Talents;
+        Optional<Val<std::vector<BotStageGearSlot>>> Gear;
+        Optional<Val<std::string>> Provision;
+        Optional<Val<std::string>> Goal, ChromieTime;
+        Optional<Val<std::vector<std::string>>> At;
+        std::vector<QuestReq> Quests;
+        std::vector<Val<std::string>> Escapes;
+
+        void Merge(Props const& over)
+        {
+            auto take = [](auto& dst, auto const& src) { if (src) dst = src; };
+            take(Race, over.Race); take(Class, over.Class); take(Gender, over.Gender); take(Level, over.Level);
+            take(Spec, over.Spec); take(Talents, over.Talents); take(Goal, over.Goal); take(ChromieTime, over.ChromieTime);
+            take(At, over.At);
+            if (over.Gear) { Gear = over.Gear; Provision.reset(); }
+            if (over.Provision) { Provision = over.Provision; Gear.reset(); }
+            Quests.insert(Quests.end(), over.Quests.begin(), over.Quests.end());
+            Escapes.insert(Escapes.end(), over.Escapes.begin(), over.Escapes.end());
+        }
+    };
+
+    struct Line
+    {
+        uint32 No = 0;
+        uint32 Indent = 0;
+        std::string Text;       // comment and surrounding blanks stripped
+    };
+
+    struct Prop
+    {
+        uint32 No = 0;
+        std::string Key;
+        std::string Rest;
+        std::vector<Line> Nested;
+    };
+
+    struct Block
+    {
+        uint32 No = 0;
+        std::string Kind;
+        std::vector<std::string> Words;
+        std::vector<Prop> Props;
+    };
+
+    std::string Lower(std::string text)
+    {
+        strToLower(text);
+        return text;
+    }
+
+    /// A DB2 name with spaces, hyphens, underscores and apostrophes removed, lower case.
+    std::string Key(std::string_view text)
+    {
+        std::string out;
+        for (char c : text)
+            if (c != ' ' && c != '-' && c != '_' && c != '\'')
+                out += char(std::tolower(static_cast<unsigned char>(c)));
+        return out;
+    }
+
+    std::vector<std::string> Words(std::string_view text, char sep = 0)
+    {
+        std::vector<std::string> out;
+        std::string word;
+        for (char c : text)
+        {
+            bool const split = sep ? c == sep : std::isspace(static_cast<unsigned char>(c)) != 0;
+            if (split)
+            {
+                if (!word.empty() || sep)
+                    out.push_back(word);
+                word.clear();
+            }
+            else if (sep || !std::isspace(static_cast<unsigned char>(c)))
+                word += c;
+        }
+        if (!word.empty() || (sep && !out.empty()))
+            out.push_back(word);
+        return out;
+    }
+
+    std::string TrimCopy(std::string_view text)
+    {
+        size_t b = 0, e = text.size();
+        while (b < e && std::isspace(static_cast<unsigned char>(text[b])))
+            ++b;
+        while (e > b && std::isspace(static_cast<unsigned char>(text[e - 1])))
+            --e;
+        return std::string(text.substr(b, e - b));
+    }
+
+    bool IsPlayableRace(uint8 race)
+    {
+        for (uint8 c = 1; c < MAX_CLASSES; ++c)
+            if (sObjectMgr->GetPlayerInfo(race, c))
+                return true;
+        return false;
+    }
+
+    std::vector<uint8> FindRaces(std::string const& word)
+    {
+        std::vector<uint8> races;
+        std::string const k = Key(word);
+        for (ChrRacesEntry const* race : sChrRacesStore)
+            if (race->ID < 256 && IsPlayableRace(uint8(race->ID)) && Key(race->Name[LOCALE_enUS]) == k)
+                races.push_back(uint8(race->ID));
+        return races;
+    }
+
+    Optional<uint8> FindClass(std::string const& word)
+    {
+        std::string const k = Key(word);
+        for (ChrClassesEntry const* cls : sChrClassesStore)
+            if (Key(cls->Name[LOCALE_enUS]) == k)
+                return uint8(cls->ID);
+        return {};
+    }
+
+    Optional<uint8> FindGender(std::string const& word)
+    {
+        std::string const k = Key(word);
+        if (k == "male")
+            return uint8(GENDER_MALE);
+        if (k == "female")
+            return uint8(GENDER_FEMALE);
+        return {};
+    }
+
+    bool IsSpecName(std::string const& word)
+    {
+        std::string const k = Key(word);
+        for (ChrSpecializationEntry const* spec : sChrSpecializationStore)
+            if (spec->ClassID && Key(spec->Name[LOCALE_enUS]) == k)
+                return true;
+        return false;
+    }
+
+    Optional<uint32> FindSpec(std::string const& word, uint8 cls)
+    {
+        if (Optional<uint32> id = Trinity::StringTo<uint32>(word))
+        {
+            ChrSpecializationEntry const* spec = sChrSpecializationStore.LookupEntry(*id);
+            return spec && spec->ClassID == cls ? id : Optional<uint32>();
+        }
+        std::string const k = Key(word);
+        for (ChrSpecializationEntry const* spec : sChrSpecializationStore)
+            if (spec->ClassID == cls && Key(spec->Name[LOCALE_enUS]) == k)
+                return spec->ID;
+        return {};
+    }
+
+    Optional<uint8> SlotByName(std::string const& name)
+    {
+        static std::map<std::string, uint8> const SLOTS =
+        {
+            { "head", EQUIPMENT_SLOT_HEAD }, { "neck", EQUIPMENT_SLOT_NECK }, { "shoulder", EQUIPMENT_SLOT_SHOULDERS },
+            { "shoulders", EQUIPMENT_SLOT_SHOULDERS }, { "shirt", EQUIPMENT_SLOT_BODY }, { "chest", EQUIPMENT_SLOT_CHEST },
+            { "waist", EQUIPMENT_SLOT_WAIST }, { "legs", EQUIPMENT_SLOT_LEGS }, { "feet", EQUIPMENT_SLOT_FEET },
+            { "wrist", EQUIPMENT_SLOT_WRISTS }, { "wrists", EQUIPMENT_SLOT_WRISTS }, { "hands", EQUIPMENT_SLOT_HANDS },
+            { "finger1", EQUIPMENT_SLOT_FINGER1 }, { "finger2", EQUIPMENT_SLOT_FINGER2 }, { "trinket1", EQUIPMENT_SLOT_TRINKET1 },
+            { "trinket2", EQUIPMENT_SLOT_TRINKET2 }, { "back", EQUIPMENT_SLOT_BACK }, { "main_hand", EQUIPMENT_SLOT_MAINHAND },
+            { "off_hand", EQUIPMENT_SLOT_OFFHAND }, { "tabard", EQUIPMENT_SLOT_TABARD },
+        };
+        auto itr = SLOTS.find(Lower(name));
+        return itr == SLOTS.end() ? Optional<uint8>() : Optional<uint8>(itr->second);
+    }
+
+    /// The equipment slots an inventory type goes in (`Player::FindEquipSlot`'s table, without the player).
+    bool SlotFits(uint8 slot, InventoryType type)
+    {
+        switch (type)
+        {
+            case INVTYPE_HEAD: return slot == EQUIPMENT_SLOT_HEAD;
+            case INVTYPE_NECK: return slot == EQUIPMENT_SLOT_NECK;
+            case INVTYPE_SHOULDERS: return slot == EQUIPMENT_SLOT_SHOULDERS;
+            case INVTYPE_BODY: return slot == EQUIPMENT_SLOT_BODY;
+            case INVTYPE_CHEST: case INVTYPE_ROBE: return slot == EQUIPMENT_SLOT_CHEST;
+            case INVTYPE_WAIST: return slot == EQUIPMENT_SLOT_WAIST;
+            case INVTYPE_LEGS: return slot == EQUIPMENT_SLOT_LEGS;
+            case INVTYPE_FEET: return slot == EQUIPMENT_SLOT_FEET;
+            case INVTYPE_WRISTS: return slot == EQUIPMENT_SLOT_WRISTS;
+            case INVTYPE_HANDS: return slot == EQUIPMENT_SLOT_HANDS;
+            case INVTYPE_FINGER: return slot == EQUIPMENT_SLOT_FINGER1 || slot == EQUIPMENT_SLOT_FINGER2;
+            case INVTYPE_TRINKET: return slot == EQUIPMENT_SLOT_TRINKET1 || slot == EQUIPMENT_SLOT_TRINKET2;
+            case INVTYPE_CLOAK: return slot == EQUIPMENT_SLOT_BACK;
+            case INVTYPE_TABARD: return slot == EQUIPMENT_SLOT_TABARD;
+            case INVTYPE_WEAPON: case INVTYPE_2HWEAPON: return slot == EQUIPMENT_SLOT_MAINHAND || slot == EQUIPMENT_SLOT_OFFHAND;
+            case INVTYPE_WEAPONMAINHAND: case INVTYPE_RANGED: case INVTYPE_RANGEDRIGHT: return slot == EQUIPMENT_SLOT_MAINHAND;
+            case INVTYPE_WEAPONOFFHAND: case INVTYPE_SHIELD: case INVTYPE_HOLDABLE: return slot == EQUIPMENT_SLOT_OFFHAND;
+            default: return false;
+        }
+    }
+
+    class Compiler
+    {
+    public:
+        Compiler(std::vector<std::string>& errors, std::vector<std::string>& warnings) : _errors(errors), _warnings(warnings) { }
+
+        void Error(uint32 line, std::string const& text) { _errors.push_back(Trinity::StringFormat("L{}: {}", line, text)); }
+        void Warn(uint32 line, std::string const& text) { _warnings.push_back(Trinity::StringFormat("L{}: warning: {}", line, text)); }
+
+        std::vector<Block> Lex(std::vector<std::pair<uint32, std::string>> const& raw)
+        {
+            std::vector<Line> lines;
+            for (auto const& [no, text] : raw)
+            {
+                std::string t = text;
+                if (size_t hash = t.find('#'); hash != std::string::npos)
+                    t.erase(hash);
+                uint32 indent = 0;
+                while (indent < t.size() && (t[indent] == ' ' || t[indent] == '\t'))
+                    ++indent;
+                std::string const body = TrimCopy(t);
+                if (!body.empty())
+                    lines.push_back({ no, indent, body });
+            }
+
+            std::vector<Block> blocks;
+            for (size_t i = 0; i < lines.size(); ++i)
+            {
+                Line const& line = lines[i];
+                if (line.Indent == 0)
+                {
+                    std::vector<std::string> words = Words(line.Text);
+                    Block block;
+                    block.No = line.No;
+                    block.Kind = Lower(words[0]);
+                    block.Words.assign(words.begin() + 1, words.end());
+                    if (block.Kind != "defaults" && block.Kind != "template" && block.Kind != "bot" && block.Kind != "bots"
+                        && block.Kind != "party" && block.Kind != "raid")
+                        Error(line.No, Trinity::StringFormat("'{}' is not a block (defaults, template, bot, bots, party, raid)", words[0]));
+                    blocks.push_back(std::move(block));
+                    continue;
+                }
+                if (blocks.empty())
+                {
+                    Error(line.No, "an indented line outside any block");
+                    continue;
+                }
+                Prop prop;
+                prop.No = line.No;
+                size_t const sp = line.Text.find_first_of(" \t");
+                prop.Key = Lower(line.Text.substr(0, sp));
+                prop.Rest = sp == std::string::npos ? std::string() : TrimCopy(line.Text.substr(sp));
+                while (i + 1 < lines.size() && lines[i + 1].Indent > line.Indent)
+                    prop.Nested.push_back(lines[++i]);
+                if (!prop.Nested.empty() && prop.Key != "simc" && prop.Key != "gear")
+                    Error(prop.No, Trinity::StringFormat("'{}' takes no nested lines", prop.Key));
+                blocks.back().Props.push_back(std::move(prop));
+            }
+            return blocks;
+        }
+
+        Optional<BotStageGearSlot> SlotLine(Line const& line)
+        {
+            std::vector<std::string> fields = Words(line.Text, ',');
+            size_t const eq = fields.empty() ? std::string::npos : fields[0].find('=');
+            if (eq == std::string::npos)
+            {
+                Error(line.No, Trinity::StringFormat("'{}' is not a <slot>=...,id=<item> line", line.Text));
+                return {};
+            }
+            Optional<uint8> slot = SlotByName(fields[0].substr(0, eq));
+            if (!slot)
+            {
+                Error(line.No, Trinity::StringFormat("unknown slot '{}'", fields[0].substr(0, eq)));
+                return {};
+            }
+            BotStageGearSlot gear;
+            gear.Slot = *slot;
+            auto numbers = [&](std::string const& value, std::string const& key, auto& out)
+            {
+                for (std::string const& part : Words(value, '/'))
+                {
+                    Optional<int64> n = Trinity::StringTo<int64>(part);
+                    if (!n || *n <= 0)
+                    {
+                        Error(line.No, Trinity::StringFormat("{}: '{}' is not an id", key, part));
+                        return;
+                    }
+                    out.push_back(typename std::remove_reference_t<decltype(out)>::value_type(*n));
+                }
+            };
+            for (size_t f = 1; f < fields.size(); ++f)
+            {
+                size_t const e = fields[f].find('=');
+                std::string const key = Lower(TrimCopy(fields[f].substr(0, e)));
+                std::string const value = e == std::string::npos ? std::string() : TrimCopy(fields[f].substr(e + 1));
+                if (key == "id")
+                    gear.ItemId = Trinity::StringTo<uint32>(value).value_or(0);
+                else if (key == "bonus_id")
+                    numbers(value, key, gear.BonusListIDs);
+                else if (key == "enchant_id")
+                    gear.Enchant = Trinity::StringTo<uint32>(value).value_or(0);
+                else if (key == "gem_id")
+                    numbers(value, key, gear.Gems);
+                else if (key == "crafted_stats")
+                    numbers(value, key, gear.CraftedStats);
+                else if (key == "crafting_quality")
+                    gear.CraftingQuality = Trinity::StringTo<uint32>(value).value_or(0);
+                else if (key == "context")
+                    gear.Context = Trinity::StringTo<uint8>(value).value_or(0);
+                else
+                    Warn(line.No, Trinity::StringFormat("slot key '{}' ignored", key));
+            }
+            std::ranges::sort(gear.BonusListIDs);
+            gear.BonusListIDs.erase(std::unique(gear.BonusListIDs.begin(), gear.BonusListIDs.end()), gear.BonusListIDs.end());
+
+            ItemTemplate const* proto = gear.ItemId ? sObjectMgr->GetItemTemplate(gear.ItemId) : nullptr;
+            if (!proto)
+            {
+                Error(line.No, Trinity::StringFormat("item {} does not exist", gear.ItemId));
+                return gear;
+            }
+            if (!SlotFits(gear.Slot, InventoryType(proto->GetInventoryType())))
+                Error(line.No, Trinity::StringFormat("item {} (inventory type {}) does not fit slot '{}'", gear.ItemId,
+                    uint32(proto->GetInventoryType()), fields[0].substr(0, eq)));
+            for (int32 bonus : gear.BonusListIDs)
+                if (ItemBonusMgr::GetItemBonuses(uint32(bonus)).empty())
+                    Error(line.No, Trinity::StringFormat("bonus list {} does not exist", bonus));
+            if (gear.Enchant && !sSpellItemEnchantmentStore.LookupEntry(gear.Enchant))
+                Error(line.No, Trinity::StringFormat("enchant {} does not exist", gear.Enchant));
+            if (gear.Gems.size() > MAX_GEM_SOCKETS)
+                Error(line.No, Trinity::StringFormat("{} gems (at most {})", gear.Gems.size(), uint32(MAX_GEM_SOCKETS)));
+            for (uint32 gem : gear.Gems)
+            {
+                ItemTemplate const* gemProto = sObjectMgr->GetItemTemplate(gem);
+                if (!gemProto || !gemProto->GetGemProperties())
+                    Error(line.No, Trinity::StringFormat("gem {} is not a gem item", gem));
+            }
+            if (gear.CraftedStats.size() > 2)
+                Error(line.No, "crafted_stats takes at most two stats");
+            return gear;
+        }
+
+        /// A `gear` block's slot lines, or a `simc` block's: its keys go to `props`.
+        void Simc(Prop const& prop, Props& props, bool gearOnly)
+        {
+            std::vector<BotStageGearSlot> gear;
+            std::set<uint8> slots;
+            for (Line const& line : prop.Nested)
+            {
+                size_t const eq = line.Text.find('=');
+                std::string const key = Lower(TrimCopy(line.Text.substr(0, eq)));
+                std::string value = eq == std::string::npos ? std::string() : TrimCopy(line.Text.substr(eq + 1));
+                if (value.size() >= 2 && value.front() == '"' && value.back() == '"')
+                    value = value.substr(1, value.size() - 2);
+                if (SlotByName(key))
+                {
+                    if (Optional<BotStageGearSlot> slot = SlotLine(line))
+                    {
+                        if (!slots.insert(slot->Slot).second)
+                            Error(line.No, Trinity::StringFormat("slot '{}' listed twice", key));
+                        gear.push_back(std::move(*slot));
+                    }
+                    continue;
+                }
+                if (gearOnly)
+                {
+                    Error(line.No, Trinity::StringFormat("'{}' is not a slot line", line.Text));
+                    continue;
+                }
+                if (key == "level")
+                {
+                    if (Optional<uint8> level = Trinity::StringTo<uint8>(value))
+                        props.Level = Val<uint8>{ *level, line.No };
+                    else
+                        Error(line.No, Trinity::StringFormat("level '{}' is not a number", value));
+                }
+                else if (key == "race")
+                {
+                    std::vector<uint8> races = FindRaces(value);
+                    if (races.empty())
+                        Error(line.No, Trinity::StringFormat("unknown race '{}'", value));
+                    else
+                        props.Race = Val<uint8>{ races.front(), line.No };
+                }
+                else if (key == "spec")
+                    props.Spec = Val<std::string>{ value, line.No };
+                else if (key == "talents")
+                    props.Talents = Val<std::string>{ value, line.No };
+                else if (Optional<uint8> cls = FindClass(key))
+                    props.Class = Val<uint8>{ *cls, line.No };
+                // region, server, role, professions, checksum and the rest are not end state.
+            }
+            props.Gear = Val<std::vector<BotStageGearSlot>>{ std::move(gear), prop.No };
+            props.Provision.reset();
+        }
+
+        void Property(Prop const& prop, Props& props, Props& simc)
+        {
+            std::vector<std::string> args = Words(prop.Rest);
+            if (prop.Key.starts_with(".bots") || prop.Key == "bots")
+            {
+                std::string text = prop.Key + (prop.Rest.empty() ? "" : " " + prop.Rest);
+                if (text[0] == '.')
+                    text.erase(0, 1);
+                std::vector<std::string> words = Words(text);
+                if (words.size() >= 2 && Lower(words[1]) == "stage")
+                    Error(prop.No, "a stage file cannot start a stage run");
+                props.Escapes.push_back({ text, prop.No });
+                return;
+            }
+            if (prop.Key == "level")
+            {
+                Optional<uint8> level = args.size() == 1 ? Trinity::StringTo<uint8>(args[0]) : Optional<uint8>();
+                if (!level)
+                    Error(prop.No, "usage: level <n>");
+                else
+                    props.Level = Val<uint8>{ *level, prop.No };
+            }
+            else if (prop.Key == "spec")
+            {
+                if (prop.Rest.empty())
+                    Error(prop.No, "usage: spec <name>");
+                else
+                    props.Spec = Val<std::string>{ prop.Rest, prop.No };
+            }
+            else if (prop.Key == "talents")
+            {
+                if (args.size() != 1)
+                    Error(prop.No, "usage: talents <export string>");
+                else
+                    props.Talents = Val<std::string>{ args[0], prop.No };
+            }
+            else if (prop.Key == "gear")
+            {
+                if (!args.empty() && Lower(args[0]) == "provision")
+                {
+                    props.Provision = Val<std::string>{ prop.Rest, prop.No };
+                    props.Gear.reset();
+                }
+                else if (!args.empty())
+                    Error(prop.No, "usage: gear provision [...] | gear + nested slot lines");
+                else
+                    Simc(prop, props, true);
+            }
+            else if (prop.Key == "simc")
+                Simc(prop, simc, false);
+            else if (prop.Key == "goal")
+            {
+                if (args.size() != 1 || !ParseBotGoal(args[0]))
+                    Error(prop.No, Trinity::StringFormat("unknown goal '{}'", prop.Rest));
+                else
+                    props.Goal = Val<std::string>{ args[0], prop.No };
+            }
+            else if (prop.Key == "chromietime")
+            {
+                if (args.size() != 1)
+                    Error(prop.No, "usage: chromietime <timeline|off>");
+                else
+                    props.ChromieTime = Val<std::string>{ args[0], prop.No };
+            }
+            else if (prop.Key == "at")
+                At(prop, args, props);
+            else if (prop.Key == "quests")
+            {
+                if (args.empty() || Lower(args[0]) != "rewarded" || args.size() < 2)
+                {
+                    Error(prop.No, "usage: quests rewarded <id>...");
+                    return;
+                }
+                for (size_t i = 1; i < args.size(); ++i)
+                {
+                    QuestReq req;
+                    req.Line = prop.No;
+                    req.State = QuestReq::Rewarded;
+                    req.QuestId = Trinity::StringTo<uint32>(args[i]).value_or(0);
+                    if (!sObjectMgr->GetQuestTemplate(req.QuestId))
+                        Error(prop.No, Trinity::StringFormat("quest '{}' does not exist", args[i]));
+                    props.Quests.push_back(req);
+                }
+            }
+            else if (prop.Key == "quest")
+                Quest(prop, args, props);
+            else
+                Error(prop.No, Trinity::StringFormat("unknown property '{}'", prop.Key));
+        }
+
+        void At(Prop const& prop, std::vector<std::string> const& args, Props& props)
+        {
+            if (args.empty())
+            {
+                Error(prop.No, "usage: at <game_tele> | <map> <x> <y> <z> [<o>] | quest <id> | creature <entry>");
+                return;
+            }
+            std::string const first = Lower(args[0]);
+            if ((first == "quest" || first == "creature") && args.size() == 2)
+            {
+                uint32 const id = Trinity::StringTo<uint32>(args[1]).value_or(0);
+                if (first == "quest" ? !sObjectMgr->GetQuestTemplate(id) : !sObjectMgr->GetCreatureTemplate(id))
+                    Error(prop.No, Trinity::StringFormat("{} {} does not exist", first, args[1]));
+                props.At = Val<std::vector<std::string>>{ { first, args[1] }, prop.No };
+                return;
+            }
+            if (args.size() >= 4 && args.size() <= 5)
+            {
+                Optional<uint32> map = Trinity::StringTo<uint32>(args[0]);
+                bool numbers = map.has_value();
+                for (size_t i = 1; i < args.size(); ++i)
+                    numbers = numbers && Trinity::StringTo<float>(args[i]).has_value();
+                if (!numbers || !sMapStore.LookupEntry(*map))
+                {
+                    Error(prop.No, Trinity::StringFormat("'{}' is not <map> <x> <y> <z> [<o>]", prop.Rest));
+                    return;
+                }
+                if (args.size() == 5)
+                    Warn(prop.No, "the orientation is not staged");
+                props.At = Val<std::vector<std::string>>{ { args[1], args[2], args[3], args[0] }, prop.No };
+                return;
+            }
+            if (args.size() != 1 || !sObjectMgr->GetGameTele(args[0]))
+            {
+                Error(prop.No, Trinity::StringFormat("no game_tele '{}'", prop.Rest));
+                return;
+            }
+            props.At = Val<std::vector<std::string>>{ { args[0] }, prop.No };
+        }
+
+        void Quest(Prop const& prop, std::vector<std::string> const& args, Props& props)
+        {
+            QuestReq req;
+            req.Line = prop.No;
+            req.QuestId = args.empty() ? 0 : Trinity::StringTo<uint32>(args[0]).value_or(0);
+            ::Quest const* quest = sObjectMgr->GetQuestTemplate(req.QuestId);
+            if (!quest)
+            {
+                Error(prop.No, Trinity::StringFormat("quest '{}' does not exist", args.empty() ? "" : args[0]));
+                return;
+            }
+            std::string const state = args.size() > 1 ? Lower(args[1]) : "";
+            if (state == "complete" && args.size() == 2)
+                req.State = QuestReq::Complete;
+            else if (state == "held")
+            {
+                req.State = QuestReq::Held;
+                std::vector<QuestObjective const*> objectives;
+                for (QuestObjective const& obj : quest->Objectives)
+                    objectives.push_back(&obj);
+                std::ranges::sort(objectives, {}, &QuestObjective::StorageIndex);
+                for (size_t i = 2; i < args.size(); ++i)
+                {
+                    std::vector<std::string> parts = Words(args[i], '/');
+                    Optional<uint32> n = parts.empty() ? Optional<uint32>() : Trinity::StringTo<uint32>(parts[0]);
+                    size_t const index = i - 2;
+                    if (!n || parts.size() > 2)
+                    {
+                        Error(prop.No, Trinity::StringFormat("'{}' is not <n>/<max>", args[i]));
+                        continue;
+                    }
+                    if (index >= objectives.size())
+                    {
+                        Error(prop.No, Trinity::StringFormat("quest {} has {} objective(s); count {} has none", req.QuestId, objectives.size(), index + 1));
+                        continue;
+                    }
+                    if (*n > uint32(std::max<int32>(objectives[index]->Amount, 0)))
+                        Error(prop.No, Trinity::StringFormat("objective {} of quest {} counts to {}, not {}", index + 1, req.QuestId,
+                            objectives[index]->Amount, *n));
+                    if (parts.size() == 2 && Trinity::StringTo<uint32>(parts[1]) != uint32(objectives[index]->Amount))
+                        Warn(prop.No, Trinity::StringFormat("objective {} of quest {} counts to {}, the file says {}", index + 1, req.QuestId,
+                            objectives[index]->Amount, parts[1]));
+                    req.Counts.push_back(*n);
+                }
+            }
+            else
+            {
+                Error(prop.No, "usage: quest <id> held [<n>/<max> ...] | quest <id> complete");
+                return;
+            }
+            props.Quests.push_back(req);
+        }
+
+        /// A block's property lines; with `simcOut` the simc block's keys stay apart (they rank below the header).
+        Props Layer(std::vector<Prop> const& list, Props* simcOut)
+        {
+            Props props, simc;
+            for (Prop const& prop : list)
+                Property(prop, props, simc);
+            if (simcOut)
+            {
+                *simcOut = simc;
+                return props;
+            }
+            simc.Merge(props);
+            return simc;
+        }
+
+        /// Header words: race, gender, class, a spec of that class, a level; the spec is left by name.
+        Props Header(uint32 line, std::vector<std::string> const& words, std::string& fromTemplate)
+        {
+            Props props;
+            for (size_t i = 0; i < words.size(); ++i)
+            {
+                std::string const& word = words[i];
+                if (Lower(word) == "from")
+                {
+                    if (i + 1 >= words.size())
+                        Error(line, "'from' names no template");
+                    else
+                        fromTemplate = words[++i];
+                    continue;
+                }
+                if (Optional<uint8> level = Trinity::StringTo<uint8>(word))
+                    props.Level = Val<uint8>{ *level, line };
+                else if (Optional<uint8> gender = FindGender(word))
+                    props.Gender = Val<uint8>{ *gender, line };
+                else if (Optional<uint8> cls = FindClass(word))
+                    props.Class = Val<uint8>{ *cls, line };
+                else if (std::vector<uint8> races = FindRaces(word); !races.empty())
+                    props.Race = Val<uint8>{ races.front(), line };
+                else if (IsSpecName(word))
+                    props.Spec = Val<std::string>{ word, line };
+                else
+                    Error(line, Trinity::StringFormat("'{}' is not a race, gender, class, spec or level", word));
+            }
+            return props;
+        }
+
+        static std::string BotsCommand(std::string const& verb, std::string const& name, std::string const& rest)
+        {
+            return Trinity::StringFormat("bots {} {}{}{}", verb, name, rest.empty() ? "" : " ", rest);
+        }
+
+        void Emit(BotStagePlan& plan, std::string const& name, uint32 blockLine, Props const& final)
+        {
+            BotStageBot bot;
+            bot.Name = name;
+
+            auto action = [&](BotStageAction::Kind kind, uint32 line, std::string const& what) -> BotStageAction&
+            {
+                BotStageAction& a = plan.Actions.emplace_back();
+                a.Type = kind;
+                a.LineNo = line;
+                a.Lane = name;
+                a.Text = Trinity::StringFormat("{} {}", name, what);
+                return a;
+            };
+            auto command = [&](uint32 line, std::string const& verb, std::string const& rest)
+            {
+                BotStageAction& a = action(BotStageAction::Kind::Command, line, verb + (rest.empty() ? "" : " " + rest));
+                a.Command = BotsCommand(verb, name, rest);
+                a.Verb = verb;
+            };
+
+            uint8 const race = final.Race->Value, cls = final.Class->Value;
+            uint8 const gender = final.Gender ? final.Gender->Value : uint8(GENDER_MALE);
+            BotStageAction& create = action(BotStageAction::Kind::Create, blockLine, Trinity::StringFormat("create {} {} {}", uint32(race), uint32(cls), uint32(gender)));
+            create.Verb = "create";
+            create.Race = race;
+            create.Class = cls;
+            create.Gender = gender;
+
+            BotStageAction& login = action(BotStageAction::Kind::Login, blockLine, "login");
+            login.Verb = "login";
+            login.Command = BotsCommand("login", name, "");
+
+            if (final.Level)
+                command(final.Level->Line, "level", std::to_string(final.Level->Value));
+
+            uint32 specId = 0;
+            if (final.Spec)
+            {
+                specId = *FindSpec(final.Spec->Value, cls);
+                command(final.Spec->Line, "spec", std::to_string(specId));
+            }
+            if (final.Talents)
+            {
+                BotStageAction& a = action(BotStageAction::Kind::Talents, final.Talents->Line, "talents");
+                a.Verb = "talents";
+                a.Talents = final.Talents->Value;
+                a.Spec = specId;
+                bot.Talents = a.Talents;
+            }
+            if (final.Gear)
+            {
+                BotStageAction& a = action(BotStageAction::Kind::Gear, final.Gear->Line, Trinity::StringFormat("gear {} slots", final.Gear->Value.size()));
+                a.Verb = "gear";
+                a.Gear = final.Gear->Value;
+                bot.GearSlots = uint32(a.Gear.size());
+            }
+            else if (final.Provision)
+                command(final.Provision->Line, "gear", final.Provision->Value);
+
+            for (QuestReq const& req : final.Quests)
+            {
+                ::Quest const* quest = sObjectMgr->GetQuestTemplate(req.QuestId);
+                std::string const id = std::to_string(req.QuestId);
+                if (req.State == QuestReq::Rewarded)
+                {
+                    BotStageAction& a = action(BotStageAction::Kind::Commands, req.Line, "quest " + id + " rewarded");
+                    a.Verb = "quest";
+                    a.Commands.push_back(BotsCommand("quest", name, "reward " + id));
+                    ++bot.QuestsRewarded;
+                    continue;
+                }
+                BotStageAction& a = action(BotStageAction::Kind::Commands, req.Line,
+                    "quest " + id + (req.State == QuestReq::Complete ? " complete" : " held"));
+                a.Verb = "quest";
+                a.Commands.push_back(BotsCommand("quest", name, "add " + id));
+                if (req.State == QuestReq::Complete)
+                    a.Commands.push_back(BotsCommand("quest", name, "complete " + id));
+                else if (quest)
+                {
+                    std::vector<QuestObjective const*> objectives;
+                    for (QuestObjective const& obj : quest->Objectives)
+                        objectives.push_back(&obj);
+                    std::ranges::sort(objectives, {}, &QuestObjective::StorageIndex);
+                    for (size_t i = 0; i < req.Counts.size() && i < objectives.size(); ++i)
+                        a.Commands.push_back(BotsCommand("quest", name, Trinity::StringFormat("objective {} {}", objectives[i]->ID, req.Counts[i])));
+                }
+                ++bot.QuestsHeld;
+            }
+
+            if (final.ChromieTime)
+                command(final.ChromieTime->Line, "chromietime", final.ChromieTime->Value);
+            if (final.At)
+            {
+                std::string rest;
+                for (std::string const& part : final.At->Value)
+                    rest += (rest.empty() ? "" : " ") + part;
+                command(final.At->Line, "teleport", rest);
+                bot.At = rest;
+            }
+            if (final.Goal)
+                command(final.Goal->Line, "goal", final.Goal->Value);
+            for (Val<std::string> const& escape : final.Escapes)
+            {
+                BotStageAction& a = action(BotStageAction::Kind::Command, escape.Line, "." + escape.Value);
+                a.Command = escape.Value;
+                std::vector<std::string> words = Words(escape.Value);
+                a.Verb = words.size() > 1 ? Lower(words[1]) : "";
+            }
+            plan.Bots.push_back(std::move(bot));
+        }
+
+        void Validate(std::string const& name, uint32 line, Props const& final)
+        {
+            if (!final.Race || !final.Class)
+            {
+                Error(line, Trinity::StringFormat("bot '{}' has no {}", name, !final.Race ? "race" : "class"));
+                return;
+            }
+            if (!sObjectMgr->GetPlayerInfo(final.Race->Value, final.Class->Value))
+                Error(final.Class->Line, Trinity::StringFormat("bot '{}': race {} cannot be class {}", name, uint32(final.Race->Value), uint32(final.Class->Value)));
+            if (final.Level && (final.Level->Value < 1 || final.Level->Value > sWorld->getIntConfig(CONFIG_MAX_PLAYER_LEVEL)))
+                Error(final.Level->Line, Trinity::StringFormat("bot '{}': level {} is out of range 1-{}", name, uint32(final.Level->Value),
+                    sWorld->getIntConfig(CONFIG_MAX_PLAYER_LEVEL)));
+            Optional<uint32> spec;
+            if (final.Spec)
+            {
+                spec = FindSpec(final.Spec->Value, final.Class->Value);
+                if (!spec)
+                    Error(final.Spec->Line, Trinity::StringFormat("bot '{}': '{}' is not a spec of class {}", name, final.Spec->Value, uint32(final.Class->Value)));
+            }
+            if (final.Talents)
+            {
+                if (!spec)
+                    Error(final.Talents->Line, Trinity::StringFormat("bot '{}': talents need a spec", name));
+                else if (std::string why = sBotTalentMgr->CheckExportString(final.Talents->Value, *spec); !why.empty())
+                    Error(final.Talents->Line, Trinity::StringFormat("bot '{}': the talent string does not decode for spec {}: {}", name, *spec, why));
+            }
+            if (final.Gear)
+            {
+                ChrClassesEntry const* classEntry = sChrClassesStore.LookupEntry(final.Class->Value);
+                for (BotStageGearSlot const& slot : final.Gear->Value)
+                {
+                    ItemTemplate const* proto = sObjectMgr->GetItemTemplate(slot.ItemId);
+                    if (!proto)
+                        continue;
+                    int32 const allowed = proto->GetAllowableClass();
+                    bool fits = allowed == 0 || allowed == -1 || (allowed & (1 << (final.Class->Value - 1)));
+                    if (fits && classEntry && proto->GetClass() == ITEM_CLASS_ARMOR && proto->GetInventoryType() != INVTYPE_CLOAK
+                        && proto->GetSubClass() != ITEM_SUBCLASS_ARMOR_MISCELLANEOUS)
+                        fits = (classEntry->ArmorTypeMask & (1 << proto->GetSubClass())) != 0;
+                    if (!fits)
+                        Error(final.Gear->Line, Trinity::StringFormat("bot '{}': class {} cannot equip item {}", name, uint32(final.Class->Value), slot.ItemId));
+                }
+            }
+        }
+
+    private:
+        std::vector<std::string>& _errors;
+        std::vector<std::string>& _warnings;
+    };
+}
+
+bool BotStageMgr::IsStructured(std::vector<std::pair<uint32, std::string>> const& lines)
+{
+    for (auto const& [no, text] : lines)
+    {
+        std::string t = text;
+        if (size_t hash = t.find('#'); hash != std::string::npos)
+            t.erase(hash);
+        std::vector<std::string> words = Words(t);
+        if (words.empty())
+            continue;
+        std::string const first = Lower(words[0]);
+        if (first == "defaults" || first == "template" || first == "bot" || first == "party" || first == "raid")
+            return true;
+        return first == "bots" && words.size() > 1 && Trinity::StringTo<uint32>(words[1]).has_value();
+    }
+    return false;
+}
+
+BotStagePlan BotStageMgr::ParseStructured(std::string const& file, std::vector<std::pair<uint32, std::string>> const& lines,
+    std::vector<std::string>& errors, std::vector<std::string>& warnings)
+{
+    BotStagePlan plan;
+    plan.File = file;
+    Compiler c(errors, warnings);
+    std::vector<Block> blocks = c.Lex(lines);
+
+    Props defaults;
+    std::map<std::string, Props> templates;
+    for (Block const& block : blocks)
+    {
+        if (block.Kind == "defaults")
+            defaults.Merge(c.Layer(block.Props, nullptr));
+        else if (block.Kind == "template")
+        {
+            if (block.Words.size() != 1)
+                c.Error(block.No, "usage: template <TemplateName>");
+            else if (!templates.emplace(Lower(block.Words[0]), c.Layer(block.Props, nullptr)).second)
+                c.Error(block.No, Trinity::StringFormat("template '{}' defined twice", block.Words[0]));
+        }
+    }
+
+    std::set<std::string> names;
+    std::vector<Block const*> groups;
+    for (Block const& block : blocks)
+    {
+        if (block.Kind == "party" || block.Kind == "raid")
+        {
+            groups.push_back(&block);
+            continue;
+        }
+        if (block.Kind != "bot" && block.Kind != "bots")
+            continue;
+
+        std::vector<std::string> headerWords = block.Words;
+        std::vector<std::string> botNames;
+        uint32 count = 0;
+        if (headerWords.empty())
+        {
+            c.Error(block.No, Trinity::StringFormat("'{}' names no bot", block.Kind));
+            continue;
+        }
+        if (block.Kind == "bot")
+            botNames = Words(headerWords[0], ',');
+        else if (Optional<uint32> n = Trinity::StringTo<uint32>(headerWords[0]); n && *n > 0 && *n <= 1000)
+            count = *n;
+        else
+            c.Error(block.No, "usage: bots <count> [<word>...] [from <TemplateName>]");
+        headerWords.erase(headerWords.begin());
+
+        std::string fromTemplate;
+        Props header = c.Header(block.No, headerWords, fromTemplate);
+        Props simc;
+        Props own = c.Layer(block.Props, &simc);
+
+        Props final = defaults;
+        if (!fromTemplate.empty())
+        {
+            auto itr = templates.find(Lower(fromTemplate));
+            if (itr == templates.end())
+                c.Error(block.No, Trinity::StringFormat("unknown template '{}'", fromTemplate));
+            else
+                final.Merge(itr->second);
+        }
+        final.Merge(simc);
+        final.Merge(header);
+        final.Merge(own);
+
+        for (uint32 i = 0; i < count; ++i)
+        {
+            uint8 const race = final.Race ? final.Race->Value : 0;
+            uint8 const gender = final.Gender ? final.Gender->Value : uint8(GENDER_MALE);
+            std::string name;
+            for (uint32 attempt = 0; attempt < 20 && (name.empty() || names.contains(name)); ++attempt)
+                name = race ? sBotMgr->GenerateBotName(race, gender) : std::string();
+            if (name.empty() || names.contains(name))
+                c.Error(block.No, "no free generated name (the block needs a race)");
+            else
+                botNames.push_back(name);
+        }
+
+        for (std::string name : botNames)
+        {
+            std::string const asWritten = name;
+            if (!normalizePlayerName(name) || ObjectMgr::CheckPlayerName(name, sWorld->GetDefaultDbcLocale(), true) != CHAR_NAME_SUCCESS)
+            {
+                c.Error(block.No, Trinity::StringFormat("'{}' is not a valid character name", asWritten));
+                continue;
+            }
+            if (!names.insert(name).second)
+            {
+                c.Error(block.No, Trinity::StringFormat("bot '{}' is defined twice", name));
+                continue;
+            }
+            size_t const errorsBefore = errors.size();
+            c.Validate(name, block.No, final);
+            if (errors.size() == errorsBefore)
+                c.Emit(plan, name, block.No, final);
+        }
+    }
+
+    for (Block const* block : groups)
+    {
+        std::vector<std::string> members;
+        for (std::string const& word : block->Words)
+            for (std::string n : Words(word, ','))
+            {
+                if (n.empty())
+                    continue;
+                if (!normalizePlayerName(n) || !names.contains(n))
+                    c.Error(block->No, Trinity::StringFormat("'{}' is not a bot of this file", n));
+                else
+                    members.push_back(n);
+            }
+        bool const raid = block->Kind == "raid";
+        size_t const max = raid ? MAX_RAID_SIZE : MAX_GROUP_SIZE;
+        if (members.size() < 2 || members.size() > max)
+            c.Error(block->No, Trinity::StringFormat("a {} takes 2-{} bots, not {}", block->Kind, max, members.size()));
+        if (!block->Props.empty())
+            c.Error(block->No, Trinity::StringFormat("a {} block takes no properties", block->Kind));
+
+        BotStageAction& a = plan.Actions.emplace_back();
+        a.Type = BotStageAction::Kind::Group;
+        a.LineNo = block->No;
+        a.Verb = block->Kind;
+        a.Raid = raid;
+        a.Members = members;
+        std::string list;
+        for (std::string const& m : members)
+            list += (list.empty() ? "" : ",") + m;
+        a.Text = Trinity::StringFormat("{} {}", block->Kind, list);
+    }
+
+    if (plan.Bots.empty() && errors.empty())
+        c.Error(1, "the file defines no bot");
+    return plan;
+}

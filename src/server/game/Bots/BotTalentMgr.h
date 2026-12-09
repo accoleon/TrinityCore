@@ -64,6 +64,16 @@ public:
     /// `bot_talent_override`. The bot's next out-of-combat UpdateBot applies it.
     void SetOverride(ObjectGuid guid, std::string const& name);
 
+    /// A client talent export string decoded against the spec's class tree: empty when it decodes, else
+    /// why not. `ranks` is the paid ranks it names.
+    std::string CheckExportString(std::string const& text, uint32 specId, uint32* ranks = nullptr) const;
+    /// The per-bot export-string override: the bot's talents become exactly that loadout (kept per character,
+    /// like a named build's override). False with `error` when the string does not decode for the spec.
+    bool SetExportOverride(ObjectGuid guid, std::string const& text, uint32 specId, std::string& error);
+    /// Whether `UpdateBot` has applied the override `text` at the bot's current level and spec: `have`
+    /// and `want` are its ranks held and named.
+    bool IsOverrideApplied(Player const* bot, std::string const& text, uint32& have, uint32& want) const;
+
 private:
     struct Step
     {
@@ -78,6 +88,9 @@ private:
         int32 Config = 0;
         bool Pending = false;
         std::string Build;
+        /// The build's ranks the last pass left unpaid (`UINT32_MAX` = the pass did not apply it).
+        uint32 Left = 0;
+        uint32 Want = 0;
     };
 
     struct NamedBuild
@@ -97,6 +110,9 @@ private:
     mutable std::mutex _checkedLock;
     std::unordered_map<ObjectGuid, CheckedState> _checked;   // bot-state: teardown BotTalentMgr::StopBot
     std::vector<NamedBuild> _named;
+    std::unordered_map<uint8, uint32> _classTree;   // class -> its one class trait tree, written by Load only
+    std::unordered_map<std::string, std::pair<uint32, std::vector<Step>>> _exports;   // bot-state: kept _checkedLock export-string overrides decoded: string -> (spec, steps)
+    bool DecodeExport(std::string const& text, uint32 specId, std::vector<Step>& steps, std::string& error) const;
     /// Guarded by _checkedLock: the GM command writes it on the world thread.
     std::unordered_map<ObjectGuid, std::string> _overrides;   // bot-state: kept _checkedLock the operator's talent build override, loaded from the database for every bot at Load
 };
