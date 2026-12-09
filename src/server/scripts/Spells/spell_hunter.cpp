@@ -123,6 +123,7 @@ enum HunterSpells
     SPELL_HUNTER_TRAILBLAZER                        = 231390,
     SPELL_HUNTER_WILDERNESS_MEDICINE_TALENT         = 343242,
     SPELL_HUNTER_WILDERNESS_MEDICINE_DISPEL         = 384784,
+    SPELL_HUNTER_WILD_THRASH                        = 1264359,
     SPELL_HUNTER_WILD_THRASH_DAMAGE                 = 1264355,
     SPELL_ROAR_OF_SACRIFICE_TRIGGERED               = 67481
 };
@@ -1990,6 +1991,30 @@ class spell_hun_wild_thrash : public SpellScript
     }
 };
 
+// 1264355 - Wild Thrash (pet damage)
+// Damage is increased by 1264359 EFFECT_0's percent when it hits at least 1264359 EFFECT_1's number of enemies.
+class spell_hun_wild_thrash_damage : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellEffect({ { SPELL_HUNTER_WILD_THRASH, EFFECT_1 } });
+    }
+
+    void CalculateDamage(SpellEffectInfo const& spellEffectInfo, Unit const* /*victim*/, int32& /*damage*/, int32& /*flatMod*/, float& pctMod) const
+    {
+        SpellInfo const* wildThrash = sSpellMgr->AssertSpellInfo(SPELL_HUNTER_WILD_THRASH, GetCastDifficulty());
+        if (GetUnitTargetCountForEffect(spellEffectInfo.EffectIndex) < wildThrash->GetEffect(EFFECT_1).CalcValue())
+            return;
+
+        AddPct(pctMod, wildThrash->GetEffect(EFFECT_0).CalcValue());
+    }
+
+    void Register() override
+    {
+        CalcDamage += SpellCalcDamageFn(spell_hun_wild_thrash_damage::CalculateDamage);
+    }
+};
+
 // 1264949 - Moonlight Chakram
 // The chakram deals 1266081 EFFECT_0's chain-target count of times ($x), shared out over the targets it bounces
 // to; the cast ends the 1264946 window that replaced Trueshot / Takedown with it.
@@ -2110,6 +2135,7 @@ void AddSC_hunter_spell_scripts()
     RegisterSpellScript(spell_hun_t9_4p_bonus);
     RegisterSpellScript(spell_hun_t29_2p_marksmanship_bonus);
     RegisterSpellScript(spell_hun_wild_thrash);
+    RegisterSpellScript(spell_hun_wild_thrash_damage);
     RegisterSpellScript(spell_hun_wilderness_medicine);
     RegisterSpellScript(spell_hun_windrunner_quiver);
 }
