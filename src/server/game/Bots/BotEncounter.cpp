@@ -24,6 +24,7 @@
 #include "MoveSpline.h"
 #include "Group.h"
 #include "Player.h"
+#include "SpellAuras.h"
 #include <algorithm>
 #include <cmath>
 
@@ -45,8 +46,8 @@ namespace
             // (while she is tethered only the casters each barrier needs; the others stay on the Echo). The Soulcoil Well
             // (areatrigger 41698, an 8 yd sphere) hurts at her home: she is tanked 10 yd from its centre on the entrance
             // side (west), the ranged stand 28 yd and the healers 23 yd from it on her side. An Essence Rend bearer drops
-            // its Latent Cultist 30 yd or more from the well on the raid's side, in a healer's reach, and is dispelled only
-            // there and clear of the other members; the Latent
+            // its Latent Cultist 30 yd or more from the well on the raid's side, in a healer's reach, and is dispelled there
+            // clear of the other members, or wherever it stands once 8 s of the aura are left; the Latent
             // Cultist bursts (1292899) at the spot 5.1 s after Essence Rend ends. The target of Possession Barrage walks
             // 30 yd from the raid for the cast; the other tank taunts her when the cast lands, so she stays at her stand. The
             // healers' raid cooldowns answer Soulcoil Ignition, Ritual of Awakening and Invoke 28 to 40 s after each.
@@ -60,7 +61,7 @@ namespace
                 { 261509 },
                 8.0f,
                 { 10.0f, float(M_PI), 28.0f, 23.0f, 1.22f, 0.87f },
-                { 1287434, 30.0f, 30.0f, 8.0f, 1292899, 5100 },
+                { 1287434, 30.0f, 30.0f, 8.0f, 1292899, 5100, 8000 },
                 { { 259927, 1284103, 30.0f } },
                 { { 1285681, 28000, 40000 }, { 1295124, 28000, 40000 }, { 1299673, 28000, 40000 } }
             },
@@ -263,6 +264,10 @@ bool DispelHeld(Unit const* unit, uint32 auraId)
 
     NoGo noGo;
     if (!ActiveNoGo(bearer, noGo) || noGo.Rule->Carried.Aura != auraId)
+        return false;
+    // The wait lasts while the bearer can still walk to its drop: past it the area lands where the bearer stands whether
+    // the aura is dispelled or expires, and only its damage is left to stop.
+    if (Aura const* const aura = bearer->GetAura(auraId); !aura || aura->GetDuration() <= int32(noGo.Rule->Carried.DispelWaitLeftMs))
         return false;
     if (std::hypot(bearer->GetPositionX() - noGo.X, bearer->GetPositionY() - noGo.Y) < noGo.Rule->Carried.DispelMinYd)
         return true;
