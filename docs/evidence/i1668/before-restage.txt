@@ -1,0 +1,30 @@
+# Before the fix: binary e877d9ef0ae0+ with two temporary DIAG1668 log lines (Player::InitTalentForLevel entry, Player::RemoveTalent on a trait-held spell); not committed.
+## Staged fresh, idle + dummy combat 7 min (both spells known), then the same stage file run a second time
+## second stage run reply, then bots knows / bots traitcheck / DIAG lines
+Argylltr: reused, Alliance, level 90, Elemental, talents 82/82, gear 16/16 ilvl 315.7, at -8757 352 101.2 0 (map 0 -8757.0 352.0 101.2), goal none
+Stage 'trace-elemental.stage' done: 24 lines, 22 ok, 0 failed, 0 refused, 2 timed out, 240003 ms
+Bot 'Argylltr' (class 7, level 90) HasSpell(191634) = 0
+Bot 'Argylltr' (class 7, level 90) HasSpell(114050) = 0
+node 94892 entry 117489 rank 0+1 spell 454009 'Tempest' known 0 passive 1 aura 0
+node 80988 entry 101859 rank 1+0 spell 191634 'Stormkeeper' known 0 passive 0 aura 0
+node 80989 entry 101860 rank 1+0 spell 114050 'Ascendance' known 0 passive 0 aura 0
+Bot 'Argylltr' spec 262 config 1796858309 subtree 56: 81 entries, 80 with a spell, 3 not known, 61 passive, 1 passive without its aura
+INFO DIAG1668 InitTalentForLevel player Argylltr level 1 tiers 0
+INFO DIAG1668 InitTalentForLevel player Argylltr level 1 tiers 0
+INFO DIAG1668 InitTalentForLevel player Argylltr level 90 tiers 6
+INFO DIAG1668 InitTalentForLevel player Argylltr level 90 tiers 6
+INFO DIAG1668 InitTalentForLevel player Argylltr level 90 tiers 6
+INFO DIAG1668 InitTalentForLevel player Argylltr level 90 tiers 6
+INFO DIAG1668 RemoveTalent player Argylltr talent 22153 tier 6 spell 191634 trait-held
+INFO DIAG1668 RemoveTalent player Argylltr talent 21675 tier 6 spell 114050 trait-held
+
+
+## Bots.log stage lines (observe logs --log Bots.log --since-boot)
+INFO Stage 'trace-elemental.stage' started: 24 lines, 1 lanes
+INFO Stage 'trace-elemental.stage' world thread: the runner's longest update 8 ms, its longest line 4 ms (L3 Argylltr level 90)
+INFO Stage 'trace-elemental.stage' done: 24 lines, 24 ok, 0 failed, 0 refused, 0 timed out, 282 ms
+INFO Stage 'trace-elemental.stage' started: 24 lines, 1 lanes
+INFO Stage 'trace-elemental.stage' L7 timeout: Argylltr spec 262 | waited 120 s on combat
+INFO Stage 'trace-elemental.stage' L8 timeout: Argylltr talents | waited 120 s on combat
+INFO Stage 'trace-elemental.stage' world thread: the runner's longest update 2 ms, its longest line 1 ms (L10 Argylltr .bots give Argylltr 272229 1 0 6652;12844;13668 1)
+INFO Stage 'trace-elemental.stage' done: 24 lines, 22 ok, 0 failed, 0 refused, 2 timed out, 240003 ms
