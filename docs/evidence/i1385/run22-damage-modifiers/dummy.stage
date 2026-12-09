@@ -1,0 +1,63 @@
+# Dummy staging for the per-hit trace: run 17 attempt 2's Arms, Retribution and Affliction bots (gear-gap/wing4-fz.stage)
+# under fresh names, idle beside the Raider's Training Dummy 31146 in Stormwind.
+
+defaults
+  level 90
+  goal none
+  at 0 -8740.0 340.0 101.0
+
+bot Yvesae human male warlock affliction
+  spec affliction
+  .bots give Yvesae 271546 1 0 6652;12846;13692;13696;13698 0
+  .bots give Yvesae 272228 1 0 6652;12845;13668 1
+  .bots give Yvesae 271544 1 0 1558;6652;12841;13694;13697 2
+  .bots give Yvesae 271549 1 0 1574;6652;12846;13690;13698 4
+  .bots give Yvesae 272237 1 0 6652;12842;13662;13696 5
+  .bots give Yvesae 271545 1 0 1574;6652;12846;13693;13698 6
+  .bots give Yvesae 272232 1 0 6652;12838;13662 7
+  .bots give Yvesae 272238 1 0 6652;12842;13662;13696 8
+  .bots give Yvesae 271547 1 0 6652;12842;13691;13697 9
+  .bots give Yvesae 272150 1 0 6652;12846;13668 10
+  .bots give Yvesae 251513 1 0 8960;12214;12497;13667;13751;13836;14001 11
+  .bots give Yvesae 251792 1 0 6652;12846 12
+  .bots give Yvesae 274493 1 0 6652;12844 13
+  .bots give Yvesae 272226 1 0 6652;12846;13662 14
+  .bots give Yvesae 272266 1 0 6652;12846 15
+  .bots give Yvesae 272275 1 0 6652;12846 16
+
+bot Wgwarrae worgen male warrior arms
+  spec arms
+  .bots give Wgwarrae 271456 1 0 6652;12838;13333;13692;13696;13698 0
+  .bots give Wgwarrae 272229 1 0 6652;12846;13668 1
+  .bots give Wgwarrae 271454 1 0 6652;12845;13694;13697 2
+  .bots give Wgwarrae 271459 1 0 6652;12846;13440;13690;13698 4
+  .bots give Wgwarrae 272261 1 0 6652;12841;13662;13696 5
+  .bots give Wgwarrae 271455 1 0 1561;6652;12838;13333;13693;13698;13708 6
+  .bots give Wgwarrae 237828 1 0 8790;8960;12214;12384;12497;13667;13751;13836;14001 7
+  .bots give Wgwarrae 272262 1 0 6652;12843;13662;13696 8
+  .bots give Wgwarrae 271457 1 0 6652;12846;13691;13697 9
+  .bots give Wgwarrae 252258 1 0 6652;12699;12846;13440;13668 10
+  .bots give Wgwarrae 273792 1 0 6652;12699;12849;13440;13668 11
+  .bots give Wgwarrae 273796 1 0 6652;12699;12846;13440 12
+  .bots give Wgwarrae 273796 1 0 42;12699;12850;13440 13
+  .bots give Wgwarrae 275523 1 0 6652;12833;13662 14
+  .bots give Wgwarrae 237846 1 0 8790;8960;12214;12497;13667;13751;13771;13836;14004 15
+
+bot Gunnarae human male paladin retribution
+  spec retribution
+  .bots give Gunnarae 271465 1 0 6652;12846;13692;13696;13698 0
+  .bots give Gunnarae 272229 1 0 6652;12846;13668 1
+  .bots give Gunnarae 271463 1 0 6652;12846;13694;13697 2
+  .bots give Gunnarae 271468 1 0 6652;12846;13690;13698 4
+  .bots give Gunnarae 272261 1 0 6652;12846;13662;13696 5
+  .bots give Gunnarae 271464 1 0 6652;12846;13693;13698 6
+  .bots give Gunnarae 272256 1 0 6652;12846;13662 7
+  .bots give Gunnarae 272262 1 0 6652;12846;13662;13696 8
+  .bots give Gunnarae 271466 1 0 6652;12846;13691;13697 9
+  .bots give Gunnarae 272150 1 0 6652;12842;13668 10
+  .bots give Gunnarae 272149 1 0 6652;12846;13668 11
+  .bots give Gunnarae 274493 1 0 6652;12846 12
+  .bots give Gunnarae 265657 1 0 6652;12846 13
+  .bots give Gunnarae 272225 1 0 6652;12843;13662 14
+  .bots give Gunnarae 237846 1 0 8791;12214;12497;12715;13751;13836;14004 15
+

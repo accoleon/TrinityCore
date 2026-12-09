@@ -652,6 +652,8 @@ public:
             // console has no selection for `.cast`/`.modify`.
             { "cast", HandleBotsCastCommand, rbac::RBAC_PERM_COMMAND_BOTS_SCALING, Console::Yes },
             { "knows", HandleBotsKnowsCommand, rbac::RBAC_PERM_COMMAND_BOTS_SCALING, Console::Yes },
+            { "traitcheck", HandleBotsTraitCheckCommand, rbac::RBAC_PERM_COMMAND_BOTS_SCALING, Console::Yes },
+            { "dmgmods", HandleBotsDmgModsCommand, rbac::RBAC_PERM_COMMAND_BOTS_SCALING, Console::Yes },
             { "set", HandleBotsSetCommand, rbac::RBAC_PERM_COMMAND_BOTS_SCALING, Console::Yes },
             // The projected-health heal's staging - a damage rate, an enemy cast bar, a melee.
             { "hurt", HandleBotsHurtCommand, rbac::RBAC_PERM_COMMAND_BOTS_SCALING, Console::Yes },
@@ -1425,6 +1427,159 @@ public:
         handler->SendSysMessage(Trinity::StringFormat("cast {} on {}: result {} | before: {} | after: {}",
             spellId, target->GetName(), uint32(result), before, DescribeStagedBot(bot)));
         handler->SendSysMessage(Trinity::StringFormat("auras: {}", auras));
+        return true;
+    }
+
+    static Player* FindOnlineBotForDebug(ChatHandler* handler, std::string_view botName)
+    {
+        Player* bot = ObjectAccessor::FindConnectedPlayerByName(botName);
+        if (!bot)
+        {
+            handler->SendSysMessage(Trinity::StringFormat("Bot '{}' is not online.", botName));
+            handler->SetSentErrorMessage(true);
+        }
+        return bot;
+    }
+
+    // .bots traitcheck <bot>: read-only. Every entry of the active combat trait config: its definition spell, whether
+    // the bot knows it and, for a passive spell, whether its aura is applied. Prints the entries that miss either and a total.
+    static bool HandleBotsTraitCheckCommand(ChatHandler* handler, std::string_view botName)
+    {
+        Player* bot = FindOnlineBotForDebug(handler, botName);
+        if (!bot)
+            return false;
+        int32 const configId = bot->m_activePlayerData->ActiveCombatTraitConfigID;
+        UF::TraitConfig const* config = bot->GetTraitConfig(configId);
+        if (!config)
+        {
+            handler->SendSysMessage(Trinity::StringFormat("Bot '{}' has no active combat trait config ({}).", bot->GetName(), configId));
+            return true;
+        }
+        uint32 entries = 0, withSpell = 0, unknown = 0, passive = 0, noAura = 0;
+        for (UF::TraitEntry const& entry : config->Entries)
+        {
+            ++entries;
+            TraitNodeEntryEntry const* nodeEntry = sTraitNodeEntryStore.LookupEntry(entry.TraitNodeEntryID);
+            TraitDefinitionEntry const* definition = nodeEntry ? sTraitDefinitionStore.LookupEntry(nodeEntry->TraitDefinitionID) : nullptr;
+            if (!definition || !definition->SpellID)
+                continue;
+            ++withSpell;
+            SpellInfo const* info = sSpellMgr->GetSpellInfo(definition->SpellID, DIFFICULTY_NONE);
+            bool const known = bot->HasSpell(definition->SpellID);
+            bool const isPassive = info && info->IsPassive();
+            bool const aura = bot->HasAura(definition->SpellID);
+            if (isPassive)
+                ++passive;
+            if (!known)
+                ++unknown;
+            if (isPassive && !aura)
+                ++noAura;
+            if (!known || (isPassive && !aura))
+                handler->SendSysMessage(Trinity::StringFormat("node {} entry {} rank {}+{} spell {} '{}' known {} passive {} aura {}",
+                    entry.TraitNodeID, entry.TraitNodeEntryID, entry.Rank, entry.GrantedRanks, definition->SpellID,
+                    info ? info->SpellName->Str[sWorld->GetDefaultDbcLocale()] : "?", known ? 1 : 0, isPassive ? 1 : 0, aura ? 1 : 0));
+        }
+        handler->SendSysMessage(Trinity::StringFormat("Bot '{}' spec {} config {} subtree {}: {} entries, {} with a spell, {} not known, {} passive, {} passive without its aura",
+            bot->GetName(), uint32(bot->GetPrimarySpecialization()), configId, int32(bot->m_playerData->CurrentCombatTraitConfigSubTreeID),
+            entries, withSpell, unknown, passive, noAura));
+        return true;
+    }
+
+    // .bots dmgmods <bot> <spellId>: read-only. The damage inputs of one spell against the bot's victim (else the
+    // nearest Raider's Training Dummy, else the bot): attack and spell power, each damage effect's coefficients and SpellDamageBonusDone result,
+    // SpellDamagePctDone, the spell modifier totals and crit chance, then every aura effect whose spell modifier
+    // (class mask or label) reaches the spell.
+    static bool HandleBotsDmgModsCommand(ChatHandler* handler, std::string_view botName, uint32 spellId)
+    {
+        Player* bot = FindOnlineBotForDebug(handler, botName);
+        if (!bot)
+            return false;
+        SpellInfo const* spellInfo = sSpellMgr->GetSpellInfo(spellId, bot->GetMap()->GetDifficultyID());
+        if (!spellInfo)
+        {
+            handler->SendSysMessage(Trinity::StringFormat("spell {}: no such spell", spellId));
+            handler->SetSentErrorMessage(true);
+            return false;
+        }
+        Unit* victim = bot->GetVictim();
+        if (!victim)
+            victim = bot->FindNearestCreature(31146, 40.0f, true);
+        if (!victim)
+            victim = bot;
+        WeaponAttackType const attType = spellInfo->IsRangedWeaponSpell() && spellInfo->DmgClass != SPELL_DAMAGE_CLASS_MELEE ? RANGED_ATTACK : BASE_ATTACK;
+        handler->SendSysMessage(Trinity::StringFormat("{} spell {} '{}' family {} flags {:x}/{:x}/{:x}/{:x} school {} dmgclass {} victim '{}' | ap {:.0f} sp {} crit melee {:.2f} ranged {:.2f} spell {:.2f} vers {:.2f} mastery {:.2f} school_pct_done {:.3f}",
+            bot->GetName(), spellId, spellInfo->SpellName->Str[sWorld->GetDefaultDbcLocale()], spellInfo->SpellFamilyName,
+            spellInfo->SpellFamilyFlags[0], spellInfo->SpellFamilyFlags[1], spellInfo->SpellFamilyFlags[2], spellInfo->SpellFamilyFlags[3],
+            uint32(spellInfo->GetSchoolMask()), uint32(spellInfo->DmgClass), victim->GetName(),
+            bot->GetTotalAttackPowerValue(attType), bot->SpellBaseDamageBonusDone(spellInfo->GetSchoolMask()),
+            *bot->m_activePlayerData->CritPercentage, *bot->m_activePlayerData->RangedCritPercentage, *bot->m_activePlayerData->SpellCritPercentage,
+            bot->GetRatingBonusValue(CR_VERSATILITY_DAMAGE_DONE), *bot->m_activePlayerData->Mastery,
+            bot->GetTotalAuraMultiplierByMiscMask(SPELL_AURA_MOD_DAMAGE_PERCENT_DONE, spellInfo->GetSchoolMask())));
+        Item const* mainHand = bot->GetWeaponForAttack(BASE_ATTACK, true);
+        float mhMin = 0.0f, mhMax = 0.0f;
+        if (mainHand)
+            mainHand->GetTemplate()->GetDamage(mainHand->GetItemLevel(bot), mhMin, mhMax);
+        handler->SendSysMessage(Trinity::StringFormat("  str {:.0f} agi {:.0f} int {:.0f} | ap base {} pos {} neg {} mult {:.3f} weapon_ap mh {} oh {} ranged {} | mh item {} ilvl {} dmg {:.0f}-{:.0f} delay {}",
+            bot->GetStat(STAT_STRENGTH), bot->GetStat(STAT_AGILITY), bot->GetStat(STAT_INTELLECT),
+            int32(bot->m_unitData->AttackPower), int32(bot->m_unitData->AttackPowerModPos), int32(bot->m_unitData->AttackPowerModNeg),
+            float(bot->m_unitData->AttackPowerMultiplier), int32(bot->m_unitData->MainHandWeaponAttackPower),
+            int32(bot->m_unitData->OffHandWeaponAttackPower), int32(bot->m_unitData->RangedWeaponAttackPower),
+            mainHand ? mainHand->GetEntry() : 0, mainHand ? mainHand->GetItemLevel(bot) : 0, mhMin, mhMax,
+            mainHand ? mainHand->GetTemplate()->GetDelay() : 0));
+        for (SpellEffectInfo const& effect : spellInfo->GetEffects())
+        {
+            bool const periodic = effect.IsAura(SPELL_AURA_PERIODIC_DAMAGE) || effect.IsAura(SPELL_AURA_PERIODIC_LEECH);
+            if (!effect.IsEffect(SPELL_EFFECT_SCHOOL_DAMAGE) && !effect.IsEffect(SPELL_EFFECT_WEAPON_PERCENT_DAMAGE)
+                && !effect.IsEffect(SPELL_EFFECT_NORMALIZED_WEAPON_DMG) && !effect.IsEffect(SPELL_EFFECT_WEAPON_DAMAGE) && !periodic)
+                continue;
+            DamageEffectType const type = periodic ? DOT : SPELL_DIRECT_DAMAGE;
+            int32 const base = effect.CalcValue(bot, nullptr, victim);
+            int32 const done = bot->SpellDamageBonusDone(victim, spellInfo, base, type, effect);
+            handler->SendSysMessage(Trinity::StringFormat("  eff {} effect {} aura {} base {} coef_sp {:.4f} coef_ap {:.4f} -> SpellDamageBonusDone {} pct_done {:.3f}",
+                uint32(effect.EffectIndex), uint32(effect.Effect), uint32(effect.ApplyAuraName), base, effect.BonusCoefficient,
+                effect.BonusCoefficientFromAP, done, bot->SpellDamagePctDone(victim, spellInfo, type, effect)));
+        }
+        auto modTotals = [&](SpellModOp op, char const* name)
+        {
+            float flat = 0.0f, pct = 1.0f;
+            bot->GetSpellModValues(spellInfo, op, nullptr, 100.0, &flat, &pct);
+            handler->SendSysMessage(Trinity::StringFormat("  spellmod {}: flat {:.2f} pct {:.4f}", name, flat, pct));
+        };
+        modTotals(SpellModOp::HealingAndDamage, "HealingAndDamage");
+        modTotals(SpellModOp::PeriodicHealingAndDamage, "PeriodicHealingAndDamage");
+        modTotals(SpellModOp::CritChance, "CritChance");
+        modTotals(SpellModOp::CritDamageAndHealing, "CritDamageAndHealing");
+        modTotals(SpellModOp::BonusCoefficient, "BonusCoefficient");
+        for (auto const& [auraId, app] : bot->GetAppliedAuras())
+        {
+            Aura const* aura = app->GetBase();
+            for (AuraEffect const* aurEff : aura->GetAuraEffects())
+            {
+                if (!aurEff)
+                    continue;
+                bool affects = false;
+                switch (aurEff->GetAuraType())
+                {
+                    case SPELL_AURA_ADD_FLAT_MODIFIER:
+                    case SPELL_AURA_ADD_PCT_MODIFIER:
+                        affects = aurEff->IsAffectingSpell(spellInfo);
+                        break;
+                    case SPELL_AURA_ADD_FLAT_MODIFIER_BY_SPELL_LABEL:
+                    case SPELL_AURA_ADD_PCT_MODIFIER_BY_SPELL_LABEL:
+                        affects = spellInfo->HasLabel(aurEff->GetMiscValueB());
+                        break;
+                    case SPELL_AURA_MOD_DAMAGE_PERCENT_DONE:
+                        affects = (aurEff->GetMiscValue() & spellInfo->GetSchoolMask()) != 0;
+                        break;
+                    default:
+                        break;
+                }
+                if (affects)
+                    handler->SendSysMessage(Trinity::StringFormat("  aura {} '{}' eff {} type {} op {} amount {:.2f}", auraId,
+                        aura->GetSpellInfo()->SpellName->Str[sWorld->GetDefaultDbcLocale()], uint32(aurEff->GetEffIndex()),
+                        uint32(aurEff->GetAuraType()), aurEff->GetMiscValue(), aurEff->GetAmount()));
+            }
+        }
         return true;
     }
 

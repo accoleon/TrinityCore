@@ -23941,7 +23941,12 @@ int32 Player::IsAffectedBySpellmod(SpellInfo const* spellInfo, SpellModifier con
                 return 0;
             break;
         case SpellModOp::CritChance: // mod crit to spells that can't crit
-            if (!spellInfo->HasAttribute(SPELL_ATTR0_CU_CAN_CRIT))
+            // A spell whose periodic ticks crit (SPELL_ATTR8_PERIODIC_CAN_CRIT) takes crit chance modifiers for those ticks
+            // even when it has no direct damage or healing effect.
+            if (!spellInfo->HasAttribute(SPELL_ATTR0_CU_CAN_CRIT)
+                && !(spellInfo->HasAttribute(SPELL_ATTR8_PERIODIC_CAN_CRIT) && !spellInfo->HasAttribute(SPELL_ATTR2_CANT_CRIT)
+                    && (spellInfo->HasAura(SPELL_AURA_PERIODIC_DAMAGE) || spellInfo->HasAura(SPELL_AURA_PERIODIC_HEAL)
+                        || spellInfo->HasAura(SPELL_AURA_PERIODIC_LEECH) || spellInfo->HasAura(SPELL_AURA_PERIODIC_HEALTH_FUNNEL))))
                 return 0;
             break;
         case SpellModOp::PointsIndex0: // check if spell has any effect at that index
