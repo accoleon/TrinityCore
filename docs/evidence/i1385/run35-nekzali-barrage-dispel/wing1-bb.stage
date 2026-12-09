@@ -1,0 +1,594 @@
+# Run 35 round 3: run 29's wing 1 roster under fresh names (suffix 'bb'); the round 2 roster (suffix 'az') logs out.
+
+defaults
+  level 90
+  goal raiding
+
+bot Agdembb dwarf male shaman restoration
+  spec restoration
+  .bots logout Agdemaz
+  .bots logout Yvesaz
+  .bots logout Sarsamaz
+  .bots logout Halseyaz
+  .bots logout Fanleyaz
+  .bots logout Kevynaz
+  .bots logout Jaysonaz
+  .bots logout Hrwarraz
+  .bots logout Hrdruidaz
+  .bots logout Zenetaz
+  .bots logout Kozalaz
+  .bots logout Wgwarraz
+  .bots logout Wghuntaz
+  .bots logout Wgdruidaz
+  .bots logout Wgmageaz
+  .bots logout Andersaz
+  .bots logout Argyllaz
+  .bots logout Joelaz
+  .bots logout Gunnaraz
+  .bots logout Korbanaz
+  .bots logout Elrondaz
+  .bots logout Keeloraz
+  .bots logout Maddoxaz
+  .bots logout Benesaz
+  .bots logout Gregoryaz
+  .bots give Agdembb 271483 1 0 6652;12846;13692;13696;13698 0
+  .bots give Agdembb 272228 1 0 6652;12846;13668 1
+  .bots give Agdembb 271481 1 0 6652;12846;13334;13694;13697 2
+  .bots give Agdembb 271486 1 0 6652;12846;13690;13698 4
+  .bots give Agdembb 272253 1 0 6652;12838;13662;13695 5
+  .bots give Agdembb 271482 1 0 6652;12846;13693;13698 6
+  .bots give Agdembb 268233 1 0 6652;12846;13334;13662 7
+  .bots give Agdembb 156029 1 0 7756;8902;12699;12846;13662;13695 8
+  .bots give Agdembb 271484 1 0 6652;12846;13334;13691;13697 9
+  .bots give Agdembb 272150 1 0 6652;12846;13668 10
+  .bots give Agdembb 272149 1 0 6652;12842;13668 11
+  .bots give Agdembb 270175 1 0 6652;12838;13333 12
+  .bots give Agdembb 274493 1 0 6652;12846 13
+  .bots give Agdembb 239656 1 0 8793;8960;12214;12384;12497;13667;13751;13836;14001 14
+  .bots give Agdembb 237850 1 0 8793;8960;12214;12497;13751;13771;13836;14001 15
+  .bots give Agdembb 272269 1 0 43;12846 16
+  .bots give Agdembb 272228 1 0 6652;12846;13668 1
+  .bots give Agdembb 271481 1 0 6652;12846;13334;13694;13697 2
+  .bots give Agdembb 271486 1 0 6652;12846;13690;13698 4
+  .bots give Agdembb 272253 1 0 6652;12838;13662;13695 5
+  .bots give Agdembb 271482 1 0 6652;12846;13693;13698 6
+  .bots give Agdembb 268233 1 0 6652;12846;13334;13662 7
+  .bots give Agdembb 156029 1 0 7756;8902;12699;12846;13662;13695 8
+  .bots give Agdembb 271484 1 0 6652;12846;13334;13691;13697 9
+
+bot Yvesbb human male warlock affliction
+  spec affliction
+  .bots give Yvesbb 271546 1 0 6652;12846;13692;13696;13698 0
+  .bots give Yvesbb 272228 1 0 6652;12845;13668 1
+  .bots give Yvesbb 271544 1 0 1558;6652;12841;13694;13697 2
+  .bots give Yvesbb 271549 1 0 1574;6652;12846;13690;13698 4
+  .bots give Yvesbb 272237 1 0 6652;12842;13662;13696 5
+  .bots give Yvesbb 271545 1 0 1574;6652;12846;13693;13698 6
+  .bots give Yvesbb 272232 1 0 6652;12838;13662 7
+  .bots give Yvesbb 272238 1 0 6652;12842;13662;13696 8
+  .bots give Yvesbb 271547 1 0 6652;12842;13691;13697 9
+  .bots give Yvesbb 272150 1 0 6652;12846;13668 10
+  .bots give Yvesbb 251513 1 0 8960;12214;12497;13667;13751;13836;14001 11
+  .bots give Yvesbb 251792 1 0 6652;12846 12
+  .bots give Yvesbb 274493 1 0 6652;12844 13
+  .bots give Yvesbb 272226 1 0 6652;12846;13662 14
+  .bots give Yvesbb 272266 1 0 6652;12846 15
+  .bots give Yvesbb 272275 1 0 6652;12846 16
+  .bots give Yvesbb 272228 1 0 6652;12845;13668 1
+  .bots give Yvesbb 271544 1 0 1558;6652;12841;13694;13697 2
+  .bots give Yvesbb 271549 1 0 1574;6652;12846;13690;13698 4
+  .bots give Yvesbb 272237 1 0 6652;12842;13662;13696 5
+  .bots give Yvesbb 271545 1 0 1574;6652;12846;13693;13698 6
+  .bots give Yvesbb 272232 1 0 6652;12838;13662 7
+
+bot Sarsambb nightelf male druid balance
+  spec balance
+  .bots give Sarsambb 271528 1 0 6652;12846;13692;13696;13698 0
+  .bots give Sarsambb 272229 1 0 40;12834;13668 1
+  .bots give Sarsambb 271526 1 0 6652;12846;13694;13697 2
+  .bots give Sarsambb 271531 1 0 6652;12846;13690;13698 4
+  .bots give Sarsambb 272245 1 0 6652;12846;13662;13696 5
+  .bots give Sarsambb 271527 1 0 41;12846;13693;13698 6
+  .bots give Sarsambb 272240 1 0 40;12838;13662 7
+  .bots give Sarsambb 272246 1 0 6652;12846;13662;13696 8
+  .bots give Sarsambb 271529 1 0 6652;12846;13691;13697 9
+  .bots give Sarsambb 272147 1 0 6652;12846;13668 10
+  .bots give Sarsambb 272150 1 0 6652;12841;13668 11
+  .bots give Sarsambb 270164 1 0 6652;12838;13333 12
+  .bots give Sarsambb 274493 1 0 6652;12846 13
+  .bots give Sarsambb 272230 1 0 6652;12841;13662 14
+  .bots give Sarsambb 271092 1 0 6652;12853;13334 15
+  .bots give Sarsambb 272275 1 0 6652;12846 16
+  .bots give Sarsambb 272229 1 0 40;12834;13668 1
+  .bots give Sarsambb 271526 1 0 6652;12846;13694;13697 2
+  .bots give Sarsambb 271531 1 0 6652;12846;13690;13698 4
+  .bots give Sarsambb 272245 1 0 6652;12846;13662;13696 5
+  .bots give Sarsambb 271527 1 0 41;12846;13693;13698 6
+  .bots give Sarsambb 272240 1 0 40;12838;13662 7
+  .bots give Sarsambb 272246 1 0 6652;12846;13662;13696 8
+  .bots give Sarsambb 271529 1 0 6652;12846;13691;13697 9
+
+bot Halseybb human male warrior protection
+  spec protection
+  .bots give Halseybb 271456 1 0 6652;12842;13440;13692;13696;13698 0
+  .bots give Halseybb 273781 1 0 40;12699;12846;13440;13668 1
+  .bots give Halseybb 271454 1 0 6652;12849;13440;13694;13697 2
+  .bots give Halseybb 271459 1 0 43;12844;13440;13690;13698 4
+  .bots give Halseybb 268259 1 0 6652;12846;13333;13662;13696 5
+  .bots give Halseybb 273776 1 0 6652;11215;12699;12835;13662 6
+  .bots give Halseybb 193728 1 0 6652;12699;12843;13440;13662 7
+  .bots give Halseybb 237834 1 0 8793;12214;12497;13667;13696;13751;13836;14001 8
+  .bots give Halseybb 271457 1 0 6652;12846;13440;13691;13697 9
+  .bots give Halseybb 272147 1 0 6652;12841;13668 10
+  .bots give Halseybb 158366 1 0 6652;12699;12843;13440;13668 11
+  .bots give Halseybb 250245 1 0 6652;12699;12846;13440 12
+  .bots give Halseybb 250229 1 0 6652;12699;12846;13440 13
+  .bots give Halseybb 156047 1 0 40;7756;8902;12699;12843;13662 14
+  .bots give Halseybb 237839 1 0 8790;8960;12214;12497;12693;13751;13836;14001 15
+  .bots give Halseybb 237831 1 0 8790;8960;12214;12384;12497;13751;13836;14001 16
+
+bot Fanleybb human male paladin holy
+  spec holy
+  .bots give Fanleybb 271465 1 0 6652;12846;13692;13696;13698 0
+  .bots give Fanleybb 272229 1 0 6652;12846;13668 1
+  .bots give Fanleybb 271463 1 0 6652;12846;13694;13697 2
+  .bots give Fanleybb 271468 1 0 6652;12846;13690;13698 4
+  .bots give Fanleybb 272261 1 0 6652;12846;13662;13696 5
+  .bots give Fanleybb 271464 1 0 6652;12846;13693;13698 6
+  .bots give Fanleybb 272256 1 0 6652;12846;13662 7
+  .bots give Fanleybb 272262 1 0 6652;12846;13662;13696 8
+  .bots give Fanleybb 271466 1 0 6652;12846;13691;13697 9
+  .bots give Fanleybb 272150 1 0 6652;12842;13668 10
+  .bots give Fanleybb 272149 1 0 6652;12846;13668 11
+  .bots give Fanleybb 274493 1 0 6652;12846 12
+  .bots give Fanleybb 265657 1 0 6652;12846 13
+  .bots give Fanleybb 272225 1 0 6652;12843;13662 14
+  .bots give Fanleybb 237846 1 0 8791;12214;12497;12715;13751;13836;14004 15
+
+bot Kevynbb human male hunter beastmastery
+  spec beastmastery
+  .bots give Kevynbb 271492 1 0 6652;12846;13440;13692;13696;13698 0
+  .bots give Kevynbb 272229 1 0 6652;12846;13668 1
+  .bots give Kevynbb 271490 1 0 6652;12846;13694;13697 2
+  .bots give Kevynbb 271495 1 0 6652;12846;13690;13698 4
+  .bots give Kevynbb 272253 1 0 6652;12844;13662;13696 5
+  .bots give Kevynbb 271491 1 0 6652;12846;13693;13698 6
+  .bots give Kevynbb 272248 1 0 6652;12846;13662 7
+  .bots give Kevynbb 272254 1 0 6652;12846;13662;13696 8
+  .bots give Kevynbb 271493 1 0 6652;12846;13691;13697 9
+  .bots give Kevynbb 272147 1 0 6652;12846;13668 10
+  .bots give Kevynbb 272148 1 0 6652;12842;13668 11
+  .bots give Kevynbb 274493 1 0 6652;12842 12
+  .bots give Kevynbb 251785 1 0 6652;12842 13
+  .bots give Kevynbb 271487 1 0 1571;6652;12845 14
+  .bots give Kevynbb 272278 1 0 6652;12846 15
+
+bot Jaysonbb human male monk mistweaver
+  spec mistweaver
+  .bots give Jaysonbb 271519 1 0 1571;6652;12849;13692;13696;13698 0
+  .bots give Jaysonbb 272229 1 0 6652;12846;13668 1
+  .bots give Jaysonbb 271517 1 0 1587;6652;12854;13440;13694;13697 2
+  .bots give Jaysonbb 271522 1 0 6652;12846;13690;13698 4
+  .bots give Jaysonbb 271516 1 0 1564;6652;12843;13696 5
+  .bots give Jaysonbb 271518 1 0 1564;6652;12843;13440;13693;13698 6
+  .bots give Jaysonbb 244569 1 0 8793;8960;12214;12384;12497;13667;13751;13836;14001 7
+  .bots give Jaysonbb 244576 1 0 8790;12214;12497;12715;13667;13696;13751;13835;14001 8
+  .bots give Jaysonbb 271520 1 0 6652;12844;13440;13691;13697 9
+  .bots give Jaysonbb 240949 1 0 8792;12214;12497;13667;13751;13836;14001 10
+  .bots give Jaysonbb 159459 1 0 6652;12699;12843;13440;13668 11
+  .bots give Jaysonbb 274495 1 0 6652;12842 12
+  .bots give Jaysonbb 273796 1 0 6652;12699;12843;13440 13
+  .bots give Jaysonbb 251190 1 0 6652;12699;12842;13440;13662 14
+  .bots give Jaysonbb 245770 1 0 8793;8960;12214;12497;13640;13667;13751;13836;14004 15
+  .bots give Jaysonbb 193766 1 0 6652;12699;12849;13440 16
+  .bots give Jaysonbb 193766 1 0 6652;12699;12849;13440 16
+
+bot Hrwarrbb haranir alliance male warrior fury
+  spec fury
+  .bots give Hrwarrbb 271456 1 0 6652;12842;13440;13692;13696;13698 0
+  .bots give Hrwarrbb 273781 1 0 40;12699;12846;13440;13668 1
+  .bots give Hrwarrbb 271454 1 0 6652;12849;13440;13694;13697 2
+  .bots give Hrwarrbb 271459 1 0 43;12844;13440;13690;13698 4
+  .bots give Hrwarrbb 268259 1 0 6652;12846;13333;13662;13696 5
+  .bots give Hrwarrbb 273776 1 0 6652;11215;12699;12835;13662 6
+  .bots give Hrwarrbb 193728 1 0 6652;12699;12843;13440;13662 7
+  .bots give Hrwarrbb 237834 1 0 8793;12214;12497;13667;13696;13751;13836;14001 8
+  .bots give Hrwarrbb 271457 1 0 6652;12846;13440;13691;13697 9
+  .bots give Hrwarrbb 272147 1 0 6652;12841;13668 10
+  .bots give Hrwarrbb 158366 1 0 6652;12699;12843;13440;13668 11
+  .bots give Hrwarrbb 250245 1 0 6652;12699;12846;13440 12
+  .bots give Hrwarrbb 250229 1 0 6652;12699;12846;13440 13
+  .bots give Hrwarrbb 156047 1 0 40;7756;8902;12699;12843;13662 14
+  .bots give Hrwarrbb 237839 1 0 8790;8960;12214;12497;12693;13751;13836;14001 15
+  .bots give Hrwarrbb 237831 1 0 8790;8960;12214;12384;12497;13751;13836;14001 16
+
+bot Hrdruidbb haranir alliance male druid balance
+  spec balance
+  .bots give Hrdruidbb 271528 1 0 6652;12846;13440;13692;13696;13698 0
+  .bots give Hrdruidbb 268265 1 0 6652;12854;13334;13668;13987 1
+  .bots give Hrdruidbb 271526 1 0 6652;12846;13694;13697 2
+  .bots give Hrdruidbb 271531 1 0 6652;12846;13690;13698 4
+  .bots give Hrdruidbb 272245 1 0 6652;12841;13662;13696 5
+  .bots give Hrdruidbb 271527 1 0 6652;12846;13693;13698 6
+  .bots give Hrdruidbb 271530 1 0 43;12846 7
+  .bots give Hrdruidbb 272246 1 0 6652;12843;13662;13696 8
+  .bots give Hrdruidbb 271529 1 0 6652;12846;13691;13697 9
+  .bots give Hrdruidbb 272147 1 0 6652;12846;13668 10
+  .bots give Hrdruidbb 272150 1 0 6652;12846;13668 11
+  .bots give Hrdruidbb 270164 1 0 6652;12846;13333;13696 12
+  .bots give Hrdruidbb 273796 1 0 6652;12699;12838;13439 13
+  .bots give Hrdruidbb 271523 1 0 1574;6652;12850;13334 14
+  .bots give Hrdruidbb 272270 1 0 6652;12846 15
+  .bots give Hrdruidbb 272275 1 0 6652;12846 16
+  .bots give Hrdruidbb 268265 1 0 6652;12854;13334;13668;13987 1
+  .bots give Hrdruidbb 271526 1 0 6652;12846;13694;13697 2
+  .bots give Hrdruidbb 271531 1 0 6652;12846;13690;13698 4
+  .bots give Hrdruidbb 272245 1 0 6652;12841;13662;13696 5
+  .bots give Hrdruidbb 271527 1 0 6652;12846;13693;13698 6
+  .bots give Hrdruidbb 271530 1 0 43;12846 7
+  .bots give Hrdruidbb 272246 1 0 6652;12843;13662;13696 8
+  .bots give Hrdruidbb 271529 1 0 6652;12846;13691;13697 9
+
+bot Zenetbb dracthyr alliance male evoker preservation
+  spec preservation
+  .bots give Zenetbb 271501 1 0 6652;12846;13692;13696;13698 0
+  .bots give Zenetbb 251173 1 0 6652;12699;12846;13440;13668 1
+  .bots give Zenetbb 271499 1 0 6652;12846;13440;13694;13697 2
+  .bots give Zenetbb 271504 1 0 6652;12827;13332;13690;13698 4
+  .bots give Zenetbb 244581 1 0 8790;8960;12214;12384;12497;13667;13696;13751;13836;14001 5
+  .bots give Zenetbb 271500 1 0 6652;12846;13693;13698 6
+  .bots give Zenetbb 159388 1 0 6652;12699;12845;13440;13662 7
+  .bots give Zenetbb 159380 1 0 6652;12699;12846;13440;13662;13696 8
+  .bots give Zenetbb 271502 1 0 6652;12846;13440;13691;13697 9
+  .bots give Zenetbb 162544 1 0 6652;12699;12846;13440;13668 10
+  .bots give Zenetbb 251148 1 0 6652;12699;12846;13440;13668 11
+  .bots give Zenetbb 270162 1 0 40;12838;13333 12
+  .bots give Zenetbb 270164 1 0 6652;12838;13333 13
+  .bots give Zenetbb 268248 1 0 42;12849;13334;13662 14
+  .bots give Zenetbb 158369 1 0 6652;12701;12841;13440 15
+  .bots give Zenetbb 268197 1 0 40;12850;13334 16
+
+bot Kozalbb dracthyr alliance male evoker devastation
+  spec devastation
+  .bots give Kozalbb 244579 1 0 8791;8960;12214;12384;12497;13667;13696;13751;13836;14001 0
+  .bots give Kozalbb 272229 1 0 6652;12838;13668 1
+  .bots give Kozalbb 271499 1 0 6652;12846;13694;13697 2
+  .bots give Kozalbb 271504 1 0 6652;12846;13690;13698 4
+  .bots give Kozalbb 251155 1 0 6652;12699;12846;13440;13662;13696 5
+  .bots give Kozalbb 271500 1 0 6652;12846;13693;13698 6
+  .bots give Kozalbb 159371 1 0 6652;12699;12843;13440;13662 7
+  .bots give Kozalbb 159380 1 0 41;12699;12843;13440;13662;13696 8
+  .bots give Kozalbb 271502 1 0 6652;12846;13691;13697 9
+  .bots give Kozalbb 252258 1 0 6652;12699;12843;13440;13668 10
+  .bots give Kozalbb 273792 1 0 42;12699;12842;13440;13668 11
+  .bots give Kozalbb 273796 1 0 6652;12846 12
+  .bots give Kozalbb 270167 1 0 6652;12846;13334 13
+  .bots give Kozalbb 272225 1 0 6652;12841;13662 14
+  .bots give Kozalbb 273778 1 0 6652;12854 15
+  .bots give Kozalbb 245769 1 0 8790;8960;12214;12497;12693;13667;13751;13835;14001 16
+
+bot Wgwarrbb worgen male warrior arms
+  spec arms
+  .bots give Wgwarrbb 271456 1 0 6652;12838;13333;13692;13696;13698 0
+  .bots give Wgwarrbb 272229 1 0 6652;12846;13668 1
+  .bots give Wgwarrbb 271454 1 0 6652;12845;13694;13697 2
+  .bots give Wgwarrbb 271459 1 0 6652;12846;13440;13690;13698 4
+  .bots give Wgwarrbb 272261 1 0 6652;12841;13662;13696 5
+  .bots give Wgwarrbb 271455 1 0 1561;6652;12838;13333;13693;13698;13708 6
+  .bots give Wgwarrbb 237828 1 0 8790;8960;12214;12384;12497;13667;13751;13836;14001 7
+  .bots give Wgwarrbb 272262 1 0 6652;12843;13662;13696 8
+  .bots give Wgwarrbb 271457 1 0 6652;12846;13691;13697 9
+  .bots give Wgwarrbb 252258 1 0 6652;12699;12846;13440;13668 10
+  .bots give Wgwarrbb 273792 1 0 6652;12699;12849;13440;13668 11
+  .bots give Wgwarrbb 273796 1 0 6652;12699;12846;13440 12
+  .bots give Wgwarrbb 273796 1 0 42;12699;12850;13440 13
+  .bots give Wgwarrbb 275523 1 0 6652;12833;13662 14
+  .bots give Wgwarrbb 237846 1 0 8790;8960;12214;12497;13667;13751;13771;13836;14004 15
+
+bot Wghuntbb worgen male hunter survival
+  spec survival
+  .bots give Wghuntbb 271492 1 0 6652;12838;13439;13692;13696;13698 0
+  .bots give Wghuntbb 251234 1 0 6652;12699;12838;13439;13668 1
+  .bots give Wghuntbb 271490 1 0 6652;12846;13334;13694;13697 2
+  .bots give Wghuntbb 271495 1 0 1574;6652;12846;13334;13690;13698 4
+  .bots give Wghuntbb 272253 1 0 6652;12846;13662;13696 5
+  .bots give Wghuntbb 271491 1 0 6652;12849;13334;13693;13698 6
+  .bots give Wghuntbb 272248 1 0 6652;12846;13662 7
+  .bots give Wghuntbb 276532 1 0 12838;13662;13696 8
+  .bots give Wghuntbb 271493 1 0 41;12846;13691;13697 9
+  .bots give Wghuntbb 272149 1 0 6652;12838;13668 10
+  .bots give Wghuntbb 272148 1 0 12846;13668 11
+  .bots give Wghuntbb 270175 1 0 6652;12846;13333 12
+  .bots give Wghuntbb 251785 1 0 6652;12846 13
+  .bots give Wghuntbb 272225 1 0 6652;12846;13662 14
+  .bots give Wghuntbb 268215 1 0 6652;12846;13333;13846 15
+  .bots give Wghuntbb 251885 1 0 6652;12838 16
+  .bots give Wghuntbb 251885 1 0 6652;12838 16
+  .bots give Wghuntbb 251234 1 0 6652;12699;12838;13439;13668 1
+  .bots give Wghuntbb 271490 1 0 6652;12846;13334;13694;13697 2
+  .bots give Wghuntbb 271495 1 0 1574;6652;12846;13334;13690;13698 4
+  .bots give Wghuntbb 272253 1 0 6652;12846;13662;13696 5
+  .bots give Wghuntbb 271491 1 0 6652;12849;13334;13693;13698 6
+  .bots give Wghuntbb 272248 1 0 6652;12846;13662 7
+  .bots give Wghuntbb 276532 1 0 12838;13662;13696 8
+  .bots give Wghuntbb 271493 1 0 41;12846;13691;13697 9
+
+bot Wgdruidbb worgen male druid balance
+  spec balance
+  .bots give Wgdruidbb 271528 1 0 6652;12846;13692;13696;13698 0
+  .bots give Wgdruidbb 272229 1 0 40;12834;13668 1
+  .bots give Wgdruidbb 271526 1 0 6652;12846;13694;13697 2
+  .bots give Wgdruidbb 271531 1 0 6652;12846;13690;13698 4
+  .bots give Wgdruidbb 272245 1 0 6652;12846;13662;13696 5
+  .bots give Wgdruidbb 271527 1 0 41;12846;13693;13698 6
+  .bots give Wgdruidbb 272240 1 0 40;12838;13662 7
+  .bots give Wgdruidbb 272246 1 0 6652;12846;13662;13696 8
+  .bots give Wgdruidbb 271529 1 0 6652;12846;13691;13697 9
+  .bots give Wgdruidbb 272147 1 0 6652;12846;13668 10
+  .bots give Wgdruidbb 272150 1 0 6652;12841;13668 11
+  .bots give Wgdruidbb 270164 1 0 6652;12838;13333 12
+  .bots give Wgdruidbb 274493 1 0 6652;12846 13
+  .bots give Wgdruidbb 272230 1 0 6652;12841;13662 14
+  .bots give Wgdruidbb 271092 1 0 6652;12853;13334 15
+  .bots give Wgdruidbb 272275 1 0 6652;12846 16
+  .bots give Wgdruidbb 272229 1 0 40;12834;13668 1
+  .bots give Wgdruidbb 271526 1 0 6652;12846;13694;13697 2
+  .bots give Wgdruidbb 271531 1 0 6652;12846;13690;13698 4
+  .bots give Wgdruidbb 272245 1 0 6652;12846;13662;13696 5
+  .bots give Wgdruidbb 271527 1 0 41;12846;13693;13698 6
+  .bots give Wgdruidbb 272240 1 0 40;12838;13662 7
+  .bots give Wgdruidbb 272246 1 0 6652;12846;13662;13696 8
+  .bots give Wgdruidbb 271529 1 0 6652;12846;13691;13697 9
+
+bot Wgmagebb worgen male mage arcane
+  spec arcane
+  .bots give Wgmagebb 271564 1 0 6652;12846;13440;13692;13696;13698 0
+  .bots give Wgmagebb 268265 1 0 6652;12838;13333;13668;13987 1
+  .bots give Wgmagebb 271562 1 0 6652;12846;13694;13697 2
+  .bots give Wgmagebb 271567 1 0 6652;12846;13690;13698 4
+  .bots give Wgmagebb 272237 1 0 6652;12842;13662;13696 5
+  .bots give Wgmagebb 271563 1 0 6652;12846;13334;13693;13698 6
+  .bots give Wgmagebb 272232 1 0 6652;12842;13662 7
+  .bots give Wgmagebb 272238 1 0 6652;12846;13662;13696 8
+  .bots give Wgmagebb 271565 1 0 1574;6652;12846;13691;13697 9
+  .bots give Wgmagebb 251148 1 0 6652;12699;12845;13440;13668 10
+  .bots give Wgmagebb 272150 1 0 6652;12843;13668 11
+  .bots give Wgmagebb 250215 1 0 6652;12699;12846;13440 12
+  .bots give Wgmagebb 270164 1 0 6652;12846;13333 13
+  .bots give Wgmagebb 272225 1 0 6652;12842;13662 14
+  .bots give Wgmagebb 272266 1 0 6652;12846 15
+  .bots give Wgmagebb 272275 1 0 6652;12846 16
+  .bots give Wgmagebb 268265 1 0 6652;12838;13333;13668;13987 1
+  .bots give Wgmagebb 271562 1 0 6652;12846;13694;13697 2
+  .bots give Wgmagebb 271567 1 0 6652;12846;13690;13698 4
+  .bots give Wgmagebb 272237 1 0 6652;12842;13662;13696 5
+  .bots give Wgmagebb 272225 1 0 6652;12842;13662 14
+  .bots give Wgmagebb 272266 1 0 6652;12846 15
+  .bots give Wgmagebb 272275 1 0 6652;12846 16
+
+bot Andersbb human male monk windwalker
+  spec windwalker
+  .bots give Andersbb 271519 1 0 1571;6652;12849;13692;13696;13698 0
+  .bots give Andersbb 272229 1 0 6652;12846;13668 1
+  .bots give Andersbb 271517 1 0 1587;6652;12854;13440;13694;13697 2
+  .bots give Andersbb 271522 1 0 6652;12846;13690;13698 4
+  .bots give Andersbb 271516 1 0 1564;6652;12843;13696 5
+  .bots give Andersbb 271518 1 0 1564;6652;12843;13440;13693;13698 6
+  .bots give Andersbb 244569 1 0 8793;8960;12214;12384;12497;13667;13751;13836;14001 7
+  .bots give Andersbb 244576 1 0 8790;12214;12497;12715;13667;13696;13751;13835;14001 8
+  .bots give Andersbb 271520 1 0 6652;12844;13440;13691;13697 9
+  .bots give Andersbb 240949 1 0 8792;12214;12497;13667;13751;13836;14001 10
+  .bots give Andersbb 159459 1 0 6652;12699;12843;13440;13668 11
+  .bots give Andersbb 274495 1 0 6652;12842 12
+  .bots give Andersbb 273796 1 0 6652;12699;12843;13440 13
+  .bots give Andersbb 251190 1 0 6652;12699;12842;13440;13662 14
+  .bots give Andersbb 245770 1 0 8793;8960;12214;12497;13640;13667;13751;13836;14004 15
+  .bots give Andersbb 193766 1 0 6652;12699;12849;13440 16
+  .bots give Andersbb 193766 1 0 6652;12699;12849;13440 16
+
+bot Argyllbb dwarf male shaman elemental
+  spec elemental
+  .bots give Argyllbb 271483 1 0 1561;6652;12842;13440;13692;13696;13698 0
+  .bots give Argyllbb 272229 1 0 6652;12844;13668 1
+  .bots give Argyllbb 271481 1 0 6652;12846;13694;13697 2
+  .bots give Argyllbb 271486 1 0 6652;12846;13690;13698 4
+  .bots give Argyllbb 272253 1 0 6652;12845;13662;13696 5
+  .bots give Argyllbb 271482 1 0 6652;12843;13334;13693;13698 6
+  .bots give Argyllbb 272248 1 0 6652;12846;13662 7
+  .bots give Argyllbb 272254 1 0 6652;12844;13662;13696 8
+  .bots give Argyllbb 271484 1 0 6652;12844;13691;13697 9
+  .bots give Argyllbb 272147 1 0 6652;12844;13668 10
+  .bots give Argyllbb 272148 1 0 6652;12842;13668 11
+  .bots give Argyllbb 270167 1 0 6652;12844;13333 12
+  .bots give Argyllbb 274495 1 0 6652;12843 13
+  .bots give Argyllbb 251190 1 0 6652;12699;12844;13440;13662 14
+  .bots give Argyllbb 272266 1 0 6652;12846 15
+  .bots give Argyllbb 272276 1 0 6652;12846 16
+  .bots give Argyllbb 271482 1 0 6652;12843;13334;13693;13698 6
+  .bots give Argyllbb 272248 1 0 6652;12846;13662 7
+  .bots give Argyllbb 272254 1 0 6652;12844;13662;13696 8
+  .bots give Argyllbb 271484 1 0 6652;12844;13691;13697 9
+  .bots give Argyllbb 272147 1 0 6652;12844;13668 10
+  .bots give Argyllbb 272148 1 0 6652;12842;13668 11
+  .bots give Argyllbb 270167 1 0 6652;12844;13333 12
+  .bots give Argyllbb 274495 1 0 6652;12843 13
+
+bot Joelbb human male warlock affliction
+  spec affliction
+  .bots give Joelbb 271546 1 0 6652;12846;13692;13696;13698 0
+  .bots give Joelbb 272228 1 0 6652;12845;13668 1
+  .bots give Joelbb 271544 1 0 1558;6652;12841;13694;13697 2
+  .bots give Joelbb 271549 1 0 1574;6652;12846;13690;13698 4
+  .bots give Joelbb 272237 1 0 6652;12842;13662;13696 5
+  .bots give Joelbb 271545 1 0 1574;6652;12846;13693;13698 6
+  .bots give Joelbb 272232 1 0 6652;12838;13662 7
+  .bots give Joelbb 272238 1 0 6652;12842;13662;13696 8
+  .bots give Joelbb 271547 1 0 6652;12842;13691;13697 9
+  .bots give Joelbb 272150 1 0 6652;12846;13668 10
+  .bots give Joelbb 251513 1 0 8960;12214;12497;13667;13751;13836;14001 11
+  .bots give Joelbb 251792 1 0 6652;12846 12
+  .bots give Joelbb 274493 1 0 6652;12844 13
+  .bots give Joelbb 272226 1 0 6652;12846;13662 14
+  .bots give Joelbb 272266 1 0 6652;12846 15
+  .bots give Joelbb 272275 1 0 6652;12846 16
+
+bot Gunnarbb human male paladin retribution
+  spec retribution
+  .bots give Gunnarbb 271465 1 0 6652;12846;13692;13696;13698 0
+  .bots give Gunnarbb 272229 1 0 6652;12846;13668 1
+  .bots give Gunnarbb 271463 1 0 6652;12846;13694;13697 2
+  .bots give Gunnarbb 271468 1 0 6652;12846;13690;13698 4
+  .bots give Gunnarbb 272261 1 0 6652;12846;13662;13696 5
+  .bots give Gunnarbb 271464 1 0 6652;12846;13693;13698 6
+  .bots give Gunnarbb 272256 1 0 6652;12846;13662 7
+  .bots give Gunnarbb 272262 1 0 6652;12846;13662;13696 8
+  .bots give Gunnarbb 271466 1 0 6652;12846;13691;13697 9
+  .bots give Gunnarbb 272150 1 0 6652;12842;13668 10
+  .bots give Gunnarbb 272149 1 0 6652;12846;13668 11
+  .bots give Gunnarbb 274493 1 0 6652;12846 12
+  .bots give Gunnarbb 265657 1 0 6652;12846 13
+  .bots give Gunnarbb 272225 1 0 6652;12843;13662 14
+  .bots give Gunnarbb 237846 1 0 8791;12214;12497;12715;13751;13836;14004 15
+  .bots give Gunnarbb 274493 1 0 6652;12846 12
+  .bots give Gunnarbb 265657 1 0 6652;12846 13
+  .bots give Gunnarbb 272225 1 0 6652;12843;13662 14
+  .bots give Gunnarbb 237846 1 0 8791;12214;12497;12715;13751;13836;14004 15
+
+bot Korbanbb human male priest discipline
+  spec discipline
+  .bots give Korbanbb 271555 1 0 6652;12846;13692;13696;13698 0
+  .bots give Korbanbb 272228 1 0 40;11215;12835;13668 1
+  .bots give Korbanbb 271553 1 0 6652;12849;13334;13694;13697 2
+  .bots give Korbanbb 271558 1 0 6652;12838;13690;13698 4
+  .bots give Korbanbb 268232 1 0 6652;12849;13334;13662;13696 5
+  .bots give Korbanbb 271554 1 0 6652;12846;13334;13693;13698 6
+  .bots give Korbanbb 272232 1 0 6652;12846;13662 7
+  .bots give Korbanbb 272238 1 0 6652;12841;13662;13695 8
+  .bots give Korbanbb 271556 1 0 6652;12846;13691;13697 9
+  .bots give Korbanbb 171699 1 0 7756;8902;12699;12845;13668 10
+  .bots give Korbanbb 272148 1 0 6652;11215;12838;13668 11
+  .bots give Korbanbb 274493 1 0 6652;12844 12
+  .bots give Korbanbb 274493 1 0 6652;12838 13
+  .bots give Korbanbb 259360 1 0 6652;12830;13662 14
+  .bots give Korbanbb 272273 1 0 6652;12846 15
+  .bots give Korbanbb 273779 1 0 6652;12699;12838;13439 16
+  .bots give Korbanbb 273779 1 0 6652;12699;12838;13439 16
+  .bots give Korbanbb 272228 1 0 40;11215;12835;13668 1
+  .bots give Korbanbb 271553 1 0 6652;12849;13334;13694;13697 2
+  .bots give Korbanbb 271558 1 0 6652;12838;13690;13698 4
+  .bots give Korbanbb 268232 1 0 6652;12849;13334;13662;13696 5
+  .bots give Korbanbb 271554 1 0 6652;12846;13334;13693;13698 6
+  .bots give Korbanbb 272232 1 0 6652;12846;13662 7
+  .bots give Korbanbb 272238 1 0 6652;12841;13662;13695 8
+  .bots give Korbanbb 271556 1 0 6652;12846;13691;13697 9
+
+bot Elrondbb nightelf male demonhunter vengeance
+  spec vengeance
+  .bots give Elrondbb 271537 1 0 6652;12850;13334;13692;13696;13698;13847 0
+  .bots give Elrondbb 268265 1 0 6652;12851;13334;13668;13987 1
+  .bots give Elrondbb 271535 1 0 6652;12849;13440;13694;13697 2
+  .bots give Elrondbb 271540 1 0 1558;12841;13690;13698 4
+  .bots give Elrondbb 244573 1 0 8793;8960;12214;12384;12497;13696;13751;14001 5
+  .bots give Elrondbb 271536 1 0 6652;12846;13334;13693;13698 6
+  .bots give Elrondbb 272240 1 0 6652;12841;13662 7
+  .bots give Elrondbb 268240 1 0 6652;12841;13334;13662;13696 8
+  .bots give Elrondbb 271538 1 0 1574;6652;12846;13334;13691;13697 9
+  .bots give Elrondbb 251148 1 0 6652;12699;12838;13439;13668 10
+  .bots give Elrondbb 251136 1 0 6652;12699;12846;13440;13668 11
+  .bots give Elrondbb 270164 1 0 6652;12854;13334 12
+  .bots give Elrondbb 250215 1 0 6652;12846 13
+  .bots give Elrondbb 279217 1 0 6652;12838;13662 14
+  .bots give Elrondbb 237840 1 0 8793;8960;12214;12497;13667;13751;13771;13836;14001 15
+  .bots give Elrondbb 272277 1 0 6652;12846 16
+  .bots give Elrondbb 268265 1 0 6652;12851;13334;13668;13987 1
+  .bots give Elrondbb 271535 1 0 6652;12849;13440;13694;13697 2
+  .bots give Elrondbb 271540 1 0 1558;12841;13690;13698 4
+  .bots give Elrondbb 244573 1 0 8793;8960;12214;12384;12497;13696;13751;14001 5
+  .bots give Elrondbb 271536 1 0 6652;12846;13334;13693;13698 6
+  .bots give Elrondbb 272240 1 0 6652;12841;13662 7
+  .bots give Elrondbb 268240 1 0 6652;12841;13334;13662;13696 8
+  .bots give Elrondbb 271538 1 0 1574;6652;12846;13334;13691;13697 9
+
+bot Keelorbb voidelf male mage frost
+  spec frost
+  .bots give Keelorbb 271564 1 0 6652;12846;13440;13692;13696;13698 0
+  .bots give Keelorbb 268265 1 0 6652;12838;13333;13668;13987 1
+  .bots give Keelorbb 271562 1 0 6652;12846;13694;13697 2
+  .bots give Keelorbb 271567 1 0 6652;12846;13690;13698 4
+  .bots give Keelorbb 272237 1 0 6652;12842;13662;13696 5
+  .bots give Keelorbb 271563 1 0 6652;12846;13334;13693;13698 6
+  .bots give Keelorbb 272232 1 0 6652;12842;13662 7
+  .bots give Keelorbb 272238 1 0 6652;12846;13662;13696 8
+  .bots give Keelorbb 271565 1 0 1574;6652;12846;13691;13697 9
+  .bots give Keelorbb 251148 1 0 6652;12699;12845;13440;13668 10
+  .bots give Keelorbb 272150 1 0 6652;12843;13668 11
+  .bots give Keelorbb 250215 1 0 6652;12699;12846;13440 12
+  .bots give Keelorbb 270164 1 0 6652;12846;13333 13
+  .bots give Keelorbb 272225 1 0 6652;12842;13662 14
+  .bots give Keelorbb 272266 1 0 6652;12846 15
+  .bots give Keelorbb 272275 1 0 6652;12846 16
+
+bot Maddoxbb human male rogue outlaw
+  spec outlaw
+  .bots give Maddoxbb 273791 1 0 42;12699;12846;13440;13662;13696 0
+  .bots give Maddoxbb 272229 1 0 6652;12846;13668 1
+  .bots give Maddoxbb 272244 1 0 6652;12846;13662 2
+  .bots give Maddoxbb 251226 1 0 6652;12699;12846;13440;13662 4
+  .bots give Maddoxbb 275513 1 0 6652;12844;13662;13696 5
+  .bots give Maddoxbb 277783 1 0 41;12838;13662 6
+  .bots give Maddoxbb 251153 1 0 6652;12699;12838;13440;13662 7
+  .bots give Maddoxbb 272246 1 0 6652;12843;13662;13696 8
+  .bots give Maddoxbb 272241 1 0 6652;12842;13662 9
+  .bots give Maddoxbb 279010 1 0 6652;12838;13668 10
+  .bots give Maddoxbb 272150 1 0 6652;12844;13668 11
+  .bots give Maddoxbb 274497 1 0 41;12838 12
+  .bots give Maddoxbb 248583 1 0 6652;12844;13183 13
+  .bots give Maddoxbb 272230 1 0 6652;12842;13662 14
+  .bots give Maddoxbb 275535 1 0 6652;12844 16
+
+bot Benesbb human male paladin retribution
+  spec retribution
+  .bots give Benesbb 271465 1 0 6652;12846;13692;13696;13698 0
+  .bots give Benesbb 272229 1 0 6652;12846;13668 1
+  .bots give Benesbb 271463 1 0 6652;12846;13694;13697 2
+  .bots give Benesbb 271468 1 0 6652;12846;13690;13698 4
+  .bots give Benesbb 272261 1 0 6652;12846;13662;13696 5
+  .bots give Benesbb 271464 1 0 6652;12846;13693;13698 6
+  .bots give Benesbb 272256 1 0 6652;12846;13662 7
+  .bots give Benesbb 272262 1 0 6652;12846;13662;13696 8
+  .bots give Benesbb 271466 1 0 6652;12846;13691;13697 9
+  .bots give Benesbb 272150 1 0 6652;12842;13668 10
+  .bots give Benesbb 272149 1 0 6652;12846;13668 11
+  .bots give Benesbb 274493 1 0 6652;12846 12
+  .bots give Benesbb 265657 1 0 6652;12846 13
+  .bots give Benesbb 272225 1 0 6652;12843;13662 14
+  .bots give Benesbb 237846 1 0 8791;12214;12497;12715;13751;13836;14004 15
+  .bots give Benesbb 272229 1 0 6652;12846;13668 1
+  .bots give Benesbb 271463 1 0 6652;12846;13694;13697 2
+  .bots give Benesbb 271468 1 0 6652;12846;13690;13698 4
+  .bots give Benesbb 272261 1 0 6652;12846;13662;13696 5
+  .bots give Benesbb 272225 1 0 6652;12843;13662 14
+  .bots give Benesbb 237846 1 0 8791;12214;12497;12715;13751;13836;14004 15
+
+bot Gregorybb human male hunter marksmanship
+  spec marksmanship
+  .bots give Gregorybb 271492 1 0 6652;12846;13440;13692;13696;13698 0
+  .bots give Gregorybb 272229 1 0 6652;12846;13668 1
+  .bots give Gregorybb 271490 1 0 6652;12846;13694;13697 2
+  .bots give Gregorybb 271495 1 0 6652;12846;13690;13698 4
+  .bots give Gregorybb 272253 1 0 6652;12844;13662;13696 5
+  .bots give Gregorybb 271491 1 0 6652;12846;13693;13698 6
+  .bots give Gregorybb 272248 1 0 6652;12846;13662 7
+  .bots give Gregorybb 272254 1 0 6652;12846;13662;13696 8
+  .bots give Gregorybb 271493 1 0 6652;12846;13691;13697 9
+  .bots give Gregorybb 272147 1 0 6652;12846;13668 10
+  .bots give Gregorybb 272148 1 0 6652;12842;13668 11
+  .bots give Gregorybb 274493 1 0 6652;12842 12
+  .bots give Gregorybb 251785 1 0 6652;12842 13
+  .bots give Gregorybb 271487 1 0 1571;6652;12845 14
+  .bots give Gregorybb 272278 1 0 6652;12846 15
+  .bots give Gregorybb 272229 1 0 6652;12846;13668 1
+  .bots give Gregorybb 271490 1 0 6652;12846;13694;13697 2
+  .bots give Gregorybb 271495 1 0 6652;12846;13690;13698 4
+  .bots give Gregorybb 272253 1 0 6652;12844;13662;13696 5
+

@@ -9058,6 +9058,18 @@ bool BotAI::UpdateChargeBlock()
 
 bool BotAI::UpdateCarriedAreaAvoidance(BotHazard::CarriedArea const& carried, BotHazard::EscapeQuery const& hazardQuery)
 {
+    // A tank the encounter's boss is on waits for the other tank's taunt (UpdateEncounterTankSwap) before it walks the
+    // encounter's carried aura out, so the boss does not follow it; it walks anyway once 1.5 s of the aura are gone, or
+    // at once when no other tank can taunt.
+    if (sBotLfgMgr->IsPartyTank(me))
+    {
+        Creature* boss = nullptr;
+        if (BotEncounter::Policy const* const policy = BotEncounter::ActivePolicy(me, &boss); policy && boss
+            && policy->Carried.Aura == carried.Row->TriggerSpellId && ThreatVictimOf(boss) == me && OtherTankCanTaunt(boss, 0))
+            if (Aura const* const aura = me->GetAura(policy->Carried.Aura); aura && aura->GetMaxDuration() - aura->GetDuration() < 1500)
+                return false;
+    }
+
     // Past the area's radius plus a member's combat reach, this much more: members move while the aura runs.
     constexpr float CARRIED_CLEARANCE = 3.0f;
     // Kept off the aura's remaining time when sizing how far the bot can still walk (tick and path start).
@@ -12050,9 +12062,9 @@ bool BotAI::UpdateEncounterTankSwap()
             && me->IsWithinLOSInMap(boss))
             return tauntOff(boss, holder, holder->GetAuraCount(policy->TankSwap.Aura), "walk_out");
 
+    // At half the swap's stacks or more this tank takes the boss only off a tank that carries the carried aura, which it
+    // does whatever its own stacks: the boss must not follow the carrier out.
     bool const carrierSwapOnly = ownStacks * 2 >= policy->TankSwap.Stacks;
-    if (carrierSwapOnly && ownStacks >= policy->TankSwap.Stacks)
-        return false;
 
     // A swap waits for a hold cast to resolve: the cast of a boss, then its aura on a member.
     for (uint32 holdCast : policy->TankSwap.HoldCasts)
@@ -12770,7 +12782,12 @@ bool BotAI::UpdateEncounterTankStand(Unit* target)
     // The boss is on this tank: the tank stands BossYd plus its melee reach from the centre on the stand's bearing, so the
     // boss, which comes to melee reach of it, stops about BossYd from the centre.
     float const reach = me->GetMeleeRange(boss);
-    float const standYd = noGo.Rule->Stand.BossYd + std::max(reach - 1.0f, 2.0f);
+    float standYd = noGo.Rule->Stand.BossYd + std::max(reach - 1.0f, 2.0f);
+    // A boss left farther out than its stand (it followed a member out) comes back in only when its tank stands nearer
+    // the centre by as much: it walks no closer than melee reach of the tank.
+    float const bossOut = std::hypot(boss->GetPositionX() - noGo.X, boss->GetPositionY() - noGo.Y) - noGo.Rule->Stand.BossYd;
+    if (victim == me && bossOut > 3.0f)
+        standYd = std::max(standYd - bossOut, noGo.Radius + me->GetCombatReach() + 1.5f);
     float const x = noGo.X + std::cos(noGo.Rule->Stand.Bearing) * standYd;
     float const y = noGo.Y + std::sin(noGo.Rule->Stand.Bearing) * standYd;
     float z = me->GetPositionZ();
