@@ -2990,6 +2990,25 @@ uint32 BotQuestMgr::ResolveStepQuest(State& state, BotGuideStep const& step) con
             return candidate.QuestId;
     }
 
+    // A row whose done rule names one quest (`|complete readyq(N) or completedq(N)`) belongs to that quest.
+    uint32 condQuest = 0;
+    for (BotGuideStepCondition const& cond : step.Conditions)
+    {
+        if (cond.StepRole != BotGuideStepCondition::Role::Complete || cond.Negate || !cond.HasArg1 || cond.Arg1 <= 0)
+            continue;
+        if (cond.KindId != BotGuideCondKind::QuestReady && cond.KindId != BotGuideCondKind::QuestCompleted
+            && cond.KindId != BotGuideCondKind::ObjectiveRemaining)
+            continue;
+        if (condQuest && condQuest != uint32(cond.Arg1))
+        {
+            condQuest = 0;
+            break;
+        }
+        condQuest = uint32(cond.Arg1);
+    }
+    if (condQuest)
+        return condQuest;
+
     return state.CurrentQuest;
 }
 
@@ -6942,7 +6961,20 @@ void BotQuestMgr::DoKill(Player* bot, State& state, BotGuideStep const& step)
     // Initiate##29567`) hunts every one of them, not only the first.
     std::vector<uint32> candidates = step.NpcEntries();
     if (candidates.empty() && questId)
+    {
         candidates = GetQuestKillTargets(bot, questId);
+        // A row naming its creature by name only hunts the quest's kill targets of that name when any carries it.
+        if (!step.NpcName.empty())
+        {
+            std::vector<uint32> named;
+            for (uint32 entry : candidates)
+                if (CreatureTemplate const* info = sObjectMgr->GetCreatureTemplate(entry))
+                    if (info->Name == step.NpcName)
+                        named.push_back(entry);
+            if (!named.empty())
+                candidates = std::move(named);
+        }
+    }
     // A row naming its creatures also fights its open objective's own creature and the creatures its step's other
     // kill rows name for that objective: the bound row a cursor holds on is one of several lines of one objective.
     else if (!candidates.empty())
