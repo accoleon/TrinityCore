@@ -1,0 +1,41 @@
+L9 ok 11 Stpala create 1 2 0 | Created bot 'Stpala' (guid Player-1-00000076) on game account 2#41, mode staged.
+L9 ok 1 Stpala login | Bot 'Stpala' is logging in (roster: enabled).
+L11 ok 14 Stsimc create 1 8 0 | Created bot 'Stsimc' (guid Player-1-00000079) on game account 2#44, mode staged.
+L11 ok 0 Stsimc login | Bot 'Stsimc' is logging in (roster: enabled).
+L9 ok 16 Stpalb create 1 2 0 | Created bot 'Stpalb' (guid Player-1-00000077) on game account 2#42, mode staged.
+L9 ok 0 Stpalb login | Bot 'Stpalb' is logging in (roster: enabled).
+L41 ok 18 Stquest create 1 1 1 | Created bot 'Stquest' (guid Player-1-0000007A) on game account 2#45, mode staged.
+L41 ok 0 Stquest login | Bot 'Stquest' is logging in (roster: enabled).
+L6 ok 16 Stpala level 90 | Bot 'Stpala' level 1 -> 90.
+Llibrary/paladin-holy.p50.stage:3 ok 1 Stpala spec 65 | Bot 'Stpala' specialization: holy.
+L9 ok 28 Stpalc create 1 2 0 | Created bot 'Stpalc' (guid Player-1-00000078) on game account 2#43, mode staged.
+L9 ok 1 Stpalc login | Bot 'Stpalc' is logging in (roster: enabled).
+L6 ok 126 Stpalb level 90 | Bot 'Stpalb' level 1 -> 90.
+Llibrary/paladin-holy.p50.stage:3 ok 1 Stpalb spec 65 | Bot 'Stpalb' specialization: holy.
+L15 ok 129 Stsimc level 90 | Bot 'Stsimc' level 1 -> 90.
+L21 ok 3 Stsimc spec 64 | Bot 'Stsimc' specialization: frost.
+L12 ok 3 Stsimc gear 16 slots | gear 16/16: 0 kept, 16 equipped, 7 emptied, ilvl 316.9
+L7 ok 3 Stsimc goal none | Bot 'Stsimc' goal set to 'none'.
+L6 ok 127 Stquest level 90 | Bot 'Stquest' level 1 -> 90.
+L41 ok 4 Stquest spec 71 | Bot 'Stquest' specialization: arms.
+L42 ok 4 Stquest quest 79437 held | Bot 'Stquest' quest 79437 add: status 3 (incomplete) / Bot 'Stquest' objective 446764 (quest 79437): data 1/3
+L43 ok 4 Stquest teleport Stormwind | Bot 'Stquest' teleported from (-8914.6, -133.9) map 0 to (-8833.1, 622.8, 93.9) map 0 (game_tele 'Stormwind').
+L6 ok 556 Stpalc level 90 | Bot 'Stpalc' level 1 -> 90.
+Llibrary/paladin-holy.p50.stage:3 ok 2 Stpalc spec 65 | Bot 'Stpalc' specialization: holy.
+L7 ok 444 Stquest goal none | Bot 'Stquest' goal set to 'none'.
+Llibrary/paladin-holy.p50.stage:4 timeout 120000 Stpala talents | waited 120 s on the talent loadout (82/83 ranks)
+Llibrary/paladin-holy.p50.stage:5 ok 2 Stpala gear 15 slots | gear 15/15: 0 kept, 15 equipped, 8 emptied, ilvl 320.1
+L7 ok 2 Stpala goal none | Bot 'Stpala' goal set to 'none'.
+Llibrary/paladin-holy.p50.stage:4 timeout 120000 Stpalb talents | waited 120 s on the talent loadout (82/83 ranks)
+Llibrary/paladin-holy.p50.stage:5 ok 2 Stpalb gear 15 slots | gear 15/15: 0 kept, 15 equipped, 8 emptied, ilvl 320.1
+L7 ok 2 Stpalb goal none | Bot 'Stpalb' goal set to 'none'.
+Llibrary/paladin-holy.p50.stage:4 timeout 120000 Stpalc talents | waited 120 s on the talent loadout (82/83 ranks)
+Llibrary/paladin-holy.p50.stage:5 ok 2 Stpalc gear 15 slots | gear 15/15: 0 kept, 15 equipped, 8 emptied, ilvl 320.1
+L7 ok 2 Stpalc goal none | Bot 'Stpalc' goal set to 'none'.
+L45 ok 2 party Stpala,Stpalb,Stpalc,Stsimc,Stquest | party led by 'Stpala': 5 members (4 invited, 0 already in it)
+Stpala: created, level 90, Holy, talents 82/83, gear 15/15 ilvl 320.1, party of 5, goal none
+Stpalb: created, level 90, Holy, talents 82/83, gear 15/15 ilvl 320.1, party of 5, goal none
+Stpalc: created, level 90, Holy, talents 82/83, gear 15/15 ilvl 320.1, party of 5, goal none
+Stsimc: created, level 90, Frost, gear 16/16 ilvl 316.9, party of 5, goal none
+Stquest: created, level 90, Arms, gear 7/7 ilvl 40.7, quests 0 rewarded 1 held, at Stormwind (map 0 -8754.7 636.8 103.7), party of 5, goal none
+Stage 'party5.stage' done: 35 lines, 32 ok, 0 failed, 0 refused, 3 timed out, 120584 ms

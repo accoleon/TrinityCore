@@ -1,0 +1,51 @@
+L5 refused 0 character level Halsey 90 | not a .bots line
+L2 exists 0 .bots create Halsey 1 1 0 | Bot 'Halsey' already exists (guid Player-1-00000046, race 1, class 1), mode staged.
+L6 ok 1 .bots login Halsey | Bot 'Halsey' is logging in (roster: enabled).
+L3 exists 1 .bots create Agdem 3 7 0 | Bot 'Agdem' already exists (guid Player-1-0000000F, race 3, class 7), mode staged.
+L10 exists 1 .bots login Agdem | Bot 'Agdem' is online.
+L11 ok 2 .bots level Agdem 90 | Bot 'Agdem' level 9 -> 90.
+L12 fail 2 .bots spec Agdem 264 | Bot 'Agdem' is in combat; retry out of combat.
+L13 ok 2 .bots goal Agdem none | Bot 'Agdem' goal set to 'none'.
+L4 ok 18 .bots create Stagenew 1 8 1 | Created bot 'Stagenew' (guid Player-1-0000005B) on game account 2#35, mode staged.
+L14 ok 1 .bots login Stagenew | Bot 'Stagenew' is logging in (roster: enabled).
+L7 ok 175 .bots level Halsey 90 | Bot 'Halsey' level 11 -> 90.
+L8 ok 216 .bots spec Halsey 73 | Bot 'Halsey' specialization: protection.
+L9 ok 0 .bots goal Halsey none | Bot 'Halsey' goal set to 'none'.
+L34 ok 0 .bots give Halsey 271456 1 0 6652;12842;13440;13692;13696;13698 0 | Gave 1 x item 271456 (item level 308) to 'Halsey'. / Equipped item 271456 in slot 0 of 'Halsey'.
+L35 ok 0 .bots give Halsey 273781 1 0 40;12699;12846;13440;13668 1 | Gave 1 x item 273781 (item level 321) to 'Halsey'. / Equipped item 273781 in slot 1 of 'Halsey'.
+L36 ok 0 .bots give Halsey 271454 1 0 6652;12849;13440;13694;13697 2 | Gave 1 x item 271454 (item level 318) to 'Halsey'. / Equipped item 271454 in slot 2 of 'Halsey'.
+L37 ok 1 .bots give Halsey 271459 1 0 43;12844;13440;13690;13698 4 | Gave 1 x item 271459 (item level 315) to 'Halsey'. / Equipped item 271459 in slot 4 of 'Halsey'.
+L38 ok 1 .bots give Halsey 268259 1 0 6652;12846;13333;13662;13696 5 | Gave 1 x item 268259 (item level 321) to 'Halsey'. / Equipped item 268259 in slot 5 of 'Halsey'.
+L39 ok 1 .bots give Halsey 273776 1 0 6652;11215;12699;12835;13662 6 | Gave 1 x item 273776 (item level 298) to 'Halsey'. / Equipped item 273776 in slot 6 of 'Halsey'.
+L40 ok 1 .bots give Halsey 193728 1 0 6652;12699;12843;13440;13662 7 | Gave 1 x item 193728 (item level 311) to 'Halsey'. / Equipped item 193728 in slot 7 of 'Halsey'.
+L41 ok 1 .bots give Halsey 237834 1 0 8793;12214;12497;13667;13696;13751;13836;14001 8 | Gave 1 x item 237834 (item level 331) to 'Halsey'. / Equipped item 237834 in slot 8 of 'Halsey'.
+L42 ok 1 .bots give Halsey 271457 1 0 6652;12846;13440;13691;13697 9 | Gave 1 x item 271457 (item level 321) to 'Halsey'. / Equipped item 271457 in slot 9 of 'Halsey'.
+L43 ok 1 .bots give Halsey 272147 1 0 6652;12841;13668 10 | Gave 1 x item 272147 (item level 305) to 'Halsey'. / Equipped item 272147 in slot 10 of 'Halsey'.
+L44 ok 1 .bots give Halsey 158366 1 0 6652;12699;12843;13440;13668 11 | Gave 1 x item 158366 (item level 311) to 'Halsey'. / Equipped item 158366 in slot 11 of 'Halsey'.
+L45 ok 1 .bots give Halsey 250245 1 0 6652;12699;12846;13440 12 | Gave 1 x item 250245 (item level 321) to 'Halsey'. / Equipped item 250245 in slot 12 of 'Halsey'.
+L46 ok 1 .bots give Halsey 250229 1 0 6652;12699;12846;13440 13 | Gave 1 x item 250229 (item level 321) to 'Halsey'. / Equipped item 250229 in slot 13 of 'Halsey'.
+L47 ok 2 .bots give Halsey 156047 1 0 40;7756;8902;12699;12843;13662 14 | Gave 1 x item 156047 (item level 311) to 'Halsey'. / Equipped item 156047 in slot 14 of 'Halsey'.
+L48 ok 2 .bots give Halsey 237839 1 0 8790;8960;12214;12497;12693;13751;13836;14001 15 | Gave 1 x item 237839 (item level 331) to 'Halsey'. / Equipped item 237839 in slot 15 of 'Halsey'.
+L49 ok 2 .bots give Halsey 237831 1 0 8790;8960;12214;12384;12497;13751;13836;14001 16 | Gave 1 x item 237831 (item level 331) to 'Halsey'. / Equipped item 237831 in slot 16 of 'Halsey'.
+L15 ok 375 .bots level Stagenew 90 | Bot 'Stagenew' level 1 -> 90.
+L16 ok 3 .bots spec Stagenew 63 | Bot 'Stagenew' specialization: fire.
+L17 ok 3 .bots goal Stagenew none | Bot 'Stagenew' goal set to 'none'.
+L18 ok 18931 .bots give Agdem 271483 1 0 6652;12846;13692;13696;13698 0 | Gave 1 x item 271483 (item level 321) to 'Agdem'. / Equipped item 271483 in slot 0 of 'Agdem'.
+L19 ok 1 .bots give Agdem 272228 1 0 6652;12846;13668 1 | Gave 1 x item 272228 (item level 321) to 'Agdem'. / Equipped item 272228 in slot 1 of 'Agdem'.
+L20 ok 1 .bots give Agdem 271481 1 0 6652;12846;13334;13694;13697 2 | Gave 1 x item 271481 (item level 321) to 'Agdem'. / Equipped item 271481 in slot 2 of 'Agdem'.
+L21 ok 1 .bots give Agdem 271486 1 0 6652;12846;13690;13698 4 | Gave 1 x item 271486 (item level 321) to 'Agdem'. / Equipped item 271486 in slot 4 of 'Agdem'.
+L22 ok 1 .bots give Agdem 272253 1 0 6652;12838;13662;13695 5 | Gave 1 x item 272253 (item level 308) to 'Agdem'. / Equipped item 272253 in slot 5 of 'Agdem'.
+L23 ok 1 .bots give Agdem 271482 1 0 6652;12846;13693;13698 6 | Gave 1 x item 271482 (item level 321) to 'Agdem'. / Equipped item 271482 in slot 6 of 'Agdem'.
+L24 ok 1 .bots give Agdem 268233 1 0 6652;12846;13334;13662 7 | Gave 1 x item 268233 (item level 321) to 'Agdem'. / Equipped item 268233 in slot 7 of 'Agdem'.
+L25 ok 1 .bots give Agdem 156029 1 0 7756;8902;12699;12846;13662;13695 8 | Gave 1 x item 156029 (item level 321) to 'Agdem'. / Equipped item 156029 in slot 8 of 'Agdem'.
+L26 ok 1 .bots give Agdem 271484 1 0 6652;12846;13334;13691;13697 9 | Gave 1 x item 271484 (item level 321) to 'Agdem'. / Equipped item 271484 in slot 9 of 'Agdem'.
+L27 ok 1 .bots give Agdem 272150 1 0 6652;12846;13668 10 | Gave 1 x item 272150 (item level 321) to 'Agdem'. / Equipped item 272150 in slot 10 of 'Agdem'.
+L28 ok 2 .bots give Agdem 272149 1 0 6652;12842;13668 11 | Gave 1 x item 272149 (item level 308) to 'Agdem'. / Equipped item 272149 in slot 11 of 'Agdem'.
+L29 ok 2 .bots give Agdem 270175 1 0 6652;12838;13333 12 | Gave 1 x item 270175 (item level 308) to 'Agdem'. / Equipped item 270175 in slot 12 of 'Agdem'.
+L30 ok 2 .bots give Agdem 274493 1 0 6652;12846 13 | Gave 1 x item 274493 (item level 321) to 'Agdem'. / Equipped item 274493 in slot 13 of 'Agdem'.
+L31 ok 2 .bots give Agdem 239656 1 0 8793;8960;12214;12384;12497;13667;13751;13836;14001 14 | Gave 1 x item 239656 (item level 331) to 'Agdem'. / Equipped item 239656 in slot 14 of 'Agdem'.
+L32 ok 2 .bots give Agdem 237850 1 0 8793;8960;12214;12497;13751;13771;13836;14001 15 | Gave 1 x item 237850 (item level 331) to 'Agdem'. / Equipped item 237850 in slot 15 of 'Agdem'.
+L33 ok 2 .bots give Agdem 272269 1 0 43;12846 16 | Gave 1 x item 272269 (item level 321) to 'Agdem'. / Equipped item 272269 in slot 16 of 'Agdem'.
+L50 ok 0 .bots list | Bot pool: active, 21 enabled of 38 rostered, 0 online, 0 loading (Bot.AutoLogin.Min = 2, Max = 2). / Logged-in bots (5): / | Agdem          | Player-1-0000000F        | 2#7          | none       | enhancement  | Dun Morogh (1-70)@68/181     | in world | / | Halsey         | Player-1-00000046        | 2#1          | none       | protection   | Midnight Intro & Campaign (F | in world | / | Vpdkrune       | Player-1-00000052        | 2#25         | questing   | unholy       | Death Knight Starter@86/271  | in world | / | Vpdkrunf       | Player-1-00000053        | 2#26         | questing   | blood        | Death Knight Starter@86/271  | in world | / | Stagenew       | Player-1-0000005B        | 2#35         | none       | fire         |                              | in world |
+L51 ok 3 .bots gear Stagenew | Bot 'Stagenew' gear (spec 63): 1 item(s) in the bags, 0 usable, 0 upgrade(s) / hands: dual wield no (advisor no), titan grip no / equipped: 7 slot(s), avg ilvl 0.5, lowest chest 1 (Mage's Robes), bot level 90 / item 6948 (Hearthstone) spec 63: not usable - not equippable [surplus]
+Stage 'small.stage' done: 50 lines, 48 ok, 1 failed, 1 refused, 0 timed out, 18934 ms

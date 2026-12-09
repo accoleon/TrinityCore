@@ -758,7 +758,7 @@ void BotTalentMgr::UpdateBot(Player* bot)
         leftNodes += Trinity::StringFormat("{}{}", leftNodes.empty() ? "" : ",", uint32(key >> 32));
     }
 
-    checked = { bot->GetLevel(), specId, configId, false, buildName, leftRanks, uint32(steps->size()) };
+    checked = { bot->GetLevel(), specId, configId, false, buildName, leftRanks, uint32(steps->size()), leftNodes };
     if (!applied && !replace)
         return;
 
@@ -851,7 +851,7 @@ bool BotTalentMgr::SetExportOverride(ObjectGuid guid, std::string const& text, u
     return true;
 }
 
-bool BotTalentMgr::IsOverrideApplied(Player const* bot, std::string const& text, uint32& have, uint32& want) const
+bool BotTalentMgr::IsOverrideApplied(Player const* bot, std::string const& text, uint32& have, uint32& want, std::string* leftNodes) const
 {
     std::lock_guard<std::mutex> guard(_checkedLock);
     have = 0;
@@ -866,5 +866,7 @@ bool BotTalentMgr::IsOverrideApplied(Player const* bot, std::string const& text,
         || checked.Pending || checked.Left == UINT32_MAX)
         return false;
     have = checked.Want >= checked.Left ? checked.Want - checked.Left : 0;
-    return checked.Left == 0;
+    if (leftNodes)
+        *leftNodes = checked.LeftNodes;
+    return true;
 }

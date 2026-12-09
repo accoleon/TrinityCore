@@ -70,9 +70,10 @@ public:
     /// The per-bot export-string override: the bot's talents become exactly that loadout (kept per character,
     /// like a named build's override). False with `error` when the string does not decode for the spec.
     bool SetExportOverride(ObjectGuid guid, std::string const& text, uint32 specId, std::string& error);
-    /// Whether `UpdateBot` has applied the override `text` at the bot's current level and spec: `have`
-    /// and `want` are its ranks held and named.
-    bool IsOverrideApplied(Player const* bot, std::string const& text, uint32& have, uint32& want) const;
+    /// Whether `UpdateBot` has applied the override `text` at the bot's current level and spec, as far as the
+    /// level's currencies and the tree's gates allow: `have` and `want` are its ranks held and named, `leftNodes`
+    /// the nodes of any rank the pass could not buy.
+    bool IsOverrideApplied(Player const* bot, std::string const& text, uint32& have, uint32& want, std::string* leftNodes = nullptr) const;
 
 private:
     struct Step
@@ -91,6 +92,7 @@ private:
         /// The build's ranks the last pass left unpaid (`UINT32_MAX` = the pass did not apply it).
         uint32 Left = 0;
         uint32 Want = 0;
+        std::string LeftNodes;
     };
 
     struct NamedBuild

@@ -1,0 +1,2 @@
+Llibrary/cycle-b.stage:1: include cycle: library/cycle-a.stage -> library/cycle-b.stage -> library/cycle-a.stage
+Stage 'party5-cycle.stage' refused: 1 error(s), 0 warning(s).

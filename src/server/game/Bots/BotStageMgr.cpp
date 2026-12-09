@@ -466,13 +466,15 @@ bool BotStageMgr::RunLane(Lane& lane, uint32 nowMs)
             WorldSession* session = guid.IsEmpty() ? nullptr : sBotMgr->GetBotSession(guid);
             Player* bot = session ? session->GetPlayer() : nullptr;
             uint32 have = 0, want = 0;
-            if (bot && sBotTalentMgr->IsOverrideApplied(bot, action.Talents, have, want))
+            std::string leftNodes;
+            if (bot && sBotTalentMgr->IsOverrideApplied(bot, action.Talents, have, want, &leftNodes))
             {
                 lane.Talenting = false;
                 lane.WaitSinceMs = 0;
                 lane.WaitingOn.clear();
                 Report(action, Result::Ok, getMSTimeDiff(lane.ReachedMs, getMSTime()),
-                    Trinity::StringFormat("talents {}/{} applied (spec {})", have, want, action.Spec));
+                    Trinity::StringFormat("talents {}/{} applied (spec {}){}", have, want, action.Spec,
+                        have < want ? Trinity::StringFormat("; ranks the level cannot buy, nodes {}", leftNodes) : std::string()));
                 lane.ReachedMs = 0;
                 ++lane.Next;
                 continue;
