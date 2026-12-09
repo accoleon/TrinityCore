@@ -416,9 +416,17 @@ bool MeleeUnreachableInNoGo(Player const* bot, Unit const* target)
     return rim - targetYd > reach || floorDz > 4.0f;
 }
 
+bool IsCarriedAura(uint32 auraId)
+{
+    for (Policy const& policy : Policies())
+        if (policy.Carried.Aura == auraId && policy.Carried.BurstSpell)
+            return true;
+    return false;
+}
+
 void NoteCarriedEnd(Player* bearer, uint32 auraId)
 {
-    if (!bearer || !bearer->IsAlive() || !auraId)
+    if (!bearer || !bearer->IsAlive() || !bearer->IsInWorld() || !auraId)
         return;
     Creature* boss = nullptr;
     Policy const* const policy = ActivePolicy(bearer, &boss);

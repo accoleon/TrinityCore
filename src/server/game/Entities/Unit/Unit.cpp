@@ -27,6 +27,7 @@
 #include "BattlePetMgr.h"
 #include "BotCombatMetrics.h"
 #include "BotEncounterReport.h"
+#include "BotEncounter.h"
 #include "BotHealPredict.h"
 #include "BotTimeline.h"
 #include "BotRotationMgr.h"
@@ -3845,6 +3846,11 @@ void Unit::_UnapplyAura(AuraApplicationMap::iterator& i, AuraRemoveMode removeMo
     ASSERT(m_removedAurasCount < 0xFFFFFFFF);
 
     ++m_removedAurasCount;
+
+    // An encounter's carried aura that expires or is dispelled marks the spot its burst lands on.
+    if ((removeMode == AURA_REMOVE_BY_EXPIRE || removeMode == AURA_REMOVE_BY_ENEMY_SPELL) && GetTypeId() == TYPEID_PLAYER
+        && BotEncounter::IsCarriedAura(aura->GetId()))
+        BotEncounter::NoteCarriedEnd(ToPlayer(), aura->GetId());
 
     Unit* caster = aura->GetCaster();
 
