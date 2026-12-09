@@ -1,0 +1,443 @@
+encounter 1: The Coiled Altar (3429), Raid Finder, map 3004, kill, 4:31 (271.2 s), group 25, started 2026-12-08 18:48:07 PST
+
+Damage done
+player   spec                 role     ilvl  bot    amount     dps  share%  active%  cast/min  deaths  ref_dps  vs_ref  ref_share%  ref_n
+Hrwarr   Warrior-Fury         dps     316.3  bot  45095384  166282    17.0     81.7      60.0       0    64155    2.59         3.4     13
+Fanley   Paladin-Retribution  dps     320.1  bot  24804130   91461     9.4     80.7     114.8       0   125762    0.73         6.0     53
+Benes    Paladin-Retribution  dps     320.1  bot  24610476   90747     9.3     78.1     109.5       0   125762    0.72         6.0     53
+Shal     Hunter-Marksmanship  dps     317.8  bot  17126984   63153     6.5     81.3     145.8       0   128905    0.49         5.8     16
+Wgwarr   Warrior-Arms         dps     301.8  bot  16892991   62290     6.4     77.1      42.3       0   126606    0.49         5.7     29
+Halsey   Warrior-Protection   tank    316.3  bot  16226451   59832     6.1     83.6      53.8       0    59890    1.00         2.7      8
+Hrdruid  Druid-Balance        dps     319.3  bot  15201088   56052     5.7     83.8      54.2       1    69478    0.81         3.3     22
+Keelor   Mage-Frost           dps     316.7  bot  15077097   55594     5.7     85.1      42.7       0    97118    0.57         4.7     30
+Wgdruid  Druid-Balance        dps     316.1  bot  14809700   54608     5.6     83.8      57.1       0    69478    0.79         3.3     22
+Jayson   Monk-Windwalker      dps     301.3  bot   9814029   36188     3.7     65.4      34.1       0    90047    0.40         3.8     14
+Elrond   DemonHunter-Havoc    dps     316.5  bot   9673604   35670     3.7     83.1     129.0       0    89603    0.40         3.7     27
+Kevyn    Hunter-BeastMastery  dps     317.8  bot   8573010   31612     3.2     53.2      41.2       1   111422    0.28         4.7     59
+Korban   Priest-Shadow        dps     298.7  bot   8567283   31591     3.2     80.3      52.2       0   101523    0.31         5.3     20
+Zenet    Evoker-Devastation   dps     316.1  bot   6674199   24610     2.5     79.4      34.1       0   166105    0.15         6.1      5
+Wghunt   Hunter-Survival      dps     317.3  bot   6045255   22291     2.3     83.0      58.0       0   137259    0.16         6.3     10
+Raiford  Rogue-Outlaw         dps     311.1  bot   5324003   19631     2.0     83.6      51.1       0    78294    0.25         4.5      5
+Wgmage   Mage-Arcane          dps     316.7  bot   4790178   17663     1.8     76.8      34.3       0   125025    0.14         5.4     47
+Anders   Monk-Brewmaster      tank    301.3  bot   4746245   17501     1.8     46.7      36.7       0    48804    0.36         2.2      4
+Joel     Warlock-Affliction   dps     316.5  bot   3433988   12662     1.3     86.2      85.4       0    86425    0.15         4.4      8
+Yves     Warlock-Affliction   dps     316.5  bot   3406473   12561     1.3     85.9      78.1       0    86425    0.15         4.4      8
+Argyll   Shaman-Restoration   healer  315.3  bot   2064068    7611     0.8     81.1     109.7       0    14182    0.54         0.7     30
+Agdem    Shaman-Restoration   healer  319.7  bot   1529395    5639     0.6     83.9     108.9       0    14182    0.40         0.7     30
+Sarsam   Druid-Restoration    healer  316.1  bot    234742     866     0.1     65.6      32.7       0     3462    0.25         0.2     20
+Kozal    Evoker-Preservation  healer  317.7  bot    146879     542     0.1     83.6      48.0       0     4787    0.11         0.2      9
+Gunnar   Paladin-Holy         healer  316.7  bot    124614     459     0.0     96.9      45.8       0    10940    0.04         0.5     26
+
+Healing done
+player   spec                 role     ilvl    amount     hps  share%  overheal%  ref_hps  vs_ref  ref_share%  ref_ovh%  ref_n
+Gunnar   Paladin-Holy         healer  316.7  63793284  235228    41.2       22.7   104359    2.25        14.5      46.5     26
+Kozal    Evoker-Preservation  healer  317.7  18841967   69477    12.2        4.9   100315    0.69        13.9      41.2      9
+Argyll   Shaman-Restoration   healer  315.3  14611663   53878     9.4        3.5   114893    0.47        16.0      29.6     34
+Sarsam   Druid-Restoration    healer  316.1  13987902   51578     9.0        8.0    89121    0.58        12.3      38.7     21
+Agdem    Shaman-Restoration   healer  319.7  12729880   46939     8.2        1.7   114893    0.41        16.0      29.6     34
+Benes    Paladin-Retribution  dps     320.1   5962065   21984     3.9       47.3     7348    2.99         1.1      28.8     53
+Fanley   Paladin-Retribution  dps     320.1   5814788   21441     3.8       45.3     7348    2.92         1.1      28.8     53
+Korban   Priest-Shadow        dps     298.7   3129237   11539     2.0       12.8    12582    0.92         1.8      40.5     20
+Hrwarr   Warrior-Fury         dps     316.3   1552611    5725     1.0        0.1     7201    0.80         1.0      37.7     14
+Keelor   Mage-Frost           dps     316.7   1517731    5596     1.0        0.0     5877    0.95         0.9       3.9     29
+Kevyn    Hunter-BeastMastery  dps     317.8   1500539    5533     1.0        0.0     2397    2.31         0.3      40.4     58
+Hrdruid  Druid-Balance        dps     319.3   1474492    5437     1.0        8.3     1568    3.47         0.2      28.4     20
+Wghunt   Hunter-Survival      dps     317.3   1372444    5061     0.9        0.0     8207    0.62         1.2      18.1     10
+Halsey   Warrior-Protection   tank    316.3   1274459    4699     0.8               12523    0.38         1.8      27.0      8
+Anders   Monk-Brewmaster      tank    301.3   1168210    4308     0.8        0.0    15563    0.28         2.2      60.2      4
+Wgdruid  Druid-Balance        dps     316.1   1147971    4233     0.7        7.7     1568    2.70         0.2      28.4     20
+Wgwarr   Warrior-Arms         dps     301.8   1029635    3797     0.7        5.5     8596    0.44         1.3      24.7     29
+Shal     Hunter-Marksmanship  dps     317.8   1020227    3762     0.7        0.0     7219    0.52         1.1      18.3     16
+Wgmage   Mage-Arcane          dps     316.7    672602    2480     0.4        0.0     3846    0.64         0.5       2.4     45
+Jayson   Monk-Windwalker      dps     301.3    651597    2403     0.4        0.0     5971    0.40         0.8      31.8     14
+Elrond   DemonHunter-Havoc    dps     316.5    422147    1557     0.3        1.7    10723    0.15         1.5      64.8     27
+Yves     Warlock-Affliction   dps     316.5    279757    1032     0.2        0.0     9377    0.11         1.3      11.8      8
+Joel     Warlock-Affliction   dps     316.5    279757    1032     0.2        0.0     9377    0.11         1.3      11.8      8
+Zenet    Evoker-Devastation   dps     316.1    228178     841     0.1        0.0     6540    0.13         1.0      38.9      5
+Raiford  Rogue-Outlaw         dps     311.1    210259     775     0.1        0.0     4807    0.16         0.8      21.9      5
+
+Damage taken by player
+player   role     amount  absorbed   dtps  deaths
+Halsey   tank    8784758   1274459  32392       0
+Raiford  dps     8270079     16436  30495       0
+Benes    dps     7524541    871888  27746       0
+Wghunt   dps     7195476     16436  26532       0
+Anders   tank    7044441   3274538  25975       0
+Fanley   dps     6982954    831883  25749       0
+Hrwarr   dps     6897215     24654  25432       0
+Wgwarr   dps     6353672     24654  23428       0
+Gunnar   healer  6202501         0  22871       0
+Yves     dps     6185092     32872  22807       0
+Kozal    healer  6081021         0  22423       0
+Agdem    healer  6012525         0  22170       0
+Jayson   dps     5930036    438593  21866       0
+Kevyn    dps     5909485      8218  21790       1
+Korban   dps     5896787         0  21743       0
+Joel     dps     5801483     16436  21392       0
+Elrond   dps     5744928     64937  21184       0
+Sarsam   healer  5735881         0  21150       0
+Hrdruid  dps     5731213    153249  21133       1
+Argyll   healer  5633960      8218  20774       0
+Shal     dps     5510269     16436  20318       0
+Wgdruid  dps     5487066    193139  20233       0
+Keelor   dps     5229067   1335084  19281       0
+Zenet    dps     5131160     41090  18920       0
+Wgmage   dps     5095162      8218  18788       0
+
+Damage taken by ability
+  spell  ability                    attacker                  amount  share%  absorbed  hits  max_hit  victims
+1288635  Dreadful Presence          Hex Lord Malacrass      57595942    36.8   2815112  1100    65046       25
+1282408  Coalesced Venom            entry 264005            38213323    24.4   2946119  6843     6308       25
+1287722  Spirit Erasure             Hex Lord Malacrass      29793268    19.1   1071398  1149    31382       25
+1299684  Sever                      Zul'jan                  8528016     5.5    147621    26   425403        8
+1299838  Venom Rupture              entry 264005             5564126     3.6    320207   235    26467       25
+1282512  Fangs of the Coiled Altar  Zul'jan                  4920313     3.1    386697   216    30814       25
+1307184  Dread Bolt                 Hex Lord Malacrass       3529773     2.3    478399    64    79524       18
+1285017  Axegrinder                 Axegrinder               2657112     1.7    172936   119    28799       13
+      0  Melee                      Zul'jan                  2359204     1.5    220263    16   307098        1
+      0  Melee                      Manifestation of Dread   1914909     1.2     53600   176    31822       10
+ 124255  Stagger                    player                   1031511     0.7         0   466     8629        1
+  32409  Shadow Word: Death         player                    140976     0.1         0     8    18461        1
+      0  Melee                      Hex Lord Malacrass         89435     0.1     18536    31     5327        1
+      0  Melee                      Zul'jan                    32864     0.0     20550    11     3030        2
+
+Spells
+player   kind    source        spell  name                          amount  share%  hits  crit%     avg  casts  ref_share%  ref_used%
+Korban   damage               335467  Shadow Word: Madness         1741060    20.3   132   23.5   13190     35        16.2       95.0
+Korban   damage                15407  Mind Flay                    1685286    19.7   122   19.7   13814     38         0.0       25.0
+Korban   damage                 8092  Mind Blast                   1393781    16.3    15  100.0   92919     15        14.5       95.0
+Korban   damage                32379  Shadow Word: Death           1302789    15.2     8   25.0  162849      8
+Korban   damage              1231479  Shadeburst                    947430    11.1   156   26.9    6073                0.0       15.0
+Korban   damage               390964  Halo                          720545     8.4    42   19.0   17156
+Korban   damage                34914  Vampiric Touch                294695     3.4    78   20.5    3778     11         0.0       10.0
+Korban   damage               413231  Shadowy Apparition            263934     3.1    49   26.5    5386
+Korban   damage                  589  Shadow Word: Pain             217763     2.5   136   20.6    1601      2         0.0        5.0
+Korban   heal                 390971  Halo                         1852511    59.2   348   17.5    5323
+Korban   heal                 335467  Shadow Word: Madness          732448    23.4   135    0.0    5426     35        16.8       95.0
+Korban   heal                  19236  Desperate Prayer              216826     6.9     1    0.0  216826      1         0.0       10.0
+Korban   heal                   6262  Healthstone                   197115     6.3     1    0.0  197115      1
+Korban   heal                  34914  Vampiric Touch                130288     4.2    80    0.0    1629     11         6.0       70.0
+Korban   heal                    440  Healing Potion                    49     0.0     1    0.0      49      1
+Agdem    damage  pet 2523       3606  Searing Bolt                 1427700    93.4   317    6.0    4504    343
+Agdem    damage               188389  Flame Shock                    70997     4.6    25   12.0    2840               10.0       96.7
+Agdem    damage               188443  Chain Lightning                26878     1.8     1    0.0   26878      1         0.0        3.3
+Agdem    damage                    0  Melee                           3820     0.2     4   50.0     955
+Agdem    heal                  77472  Healing Wave                 7773491    61.1    76   31.6  102283     76
+Agdem    heal                   1064  Chain Heal                   1824182    14.3    69   20.3   26437     14        23.3       97.1
+Agdem    heal                  61295  Riptide                      1813226    14.2   203   22.2    8932     29         7.5       79.4
+Agdem    heal    pet 3527      52042  Healing Stream Totem          884774     7.0   134   10.4    6603
+Agdem    heal                  31616  Nature's Guardian             356896     2.8     1    0.0  356896
+Agdem    heal                 294020  Restorative Mists              77311     0.6    58   19.0    1333
+Yves     damage               445474  Wither                       1562451    45.9   187   21.4    8355
+Yves     damage               445468  Wither                        922866    27.1   169   29.6    5461    169        16.6       75.0
+Yves     damage  pet 254505        0  Melee                         474348    13.9    65    7.7    7298
+Yves     damage                  980  Agony                         446808    13.1   111   18.9    4025     10        14.0      100.0
+Yves     heal                   6262  Healthstone                   279757   100.0     1    0.0  279757      1         0.0       12.5
+Sarsam   damage               164812  Moonfire                      160692    68.5    38   21.1    4229
+Sarsam   damage                    0  Melee                          74050    31.5    39   12.8    1899
+Sarsam   heal                 157982  Tranquility                  3845104    27.5    84   27.4   45775                7.1       61.9
+Sarsam   heal                   8936  Regrowth                     3412078    24.4   458   24.2    7450     59         7.7       52.4
+Sarsam   heal                    774  Rejuvenation                 2444372    17.5   336   23.5    7275     48        21.4      100.0
+Sarsam   heal                  48438  Wild Growth                  1617416    11.6   315   18.1    5135      7        15.1       85.7
+Sarsam   heal                  18562  Swiftmend                    1229229     8.8    16   25.0   76827     16         0.0       19.0
+Sarsam   heal                  33763  Lifebloom                     781371     5.6   157   19.7    4977      8         0.0       14.3
+Sarsam   heal                 474683  Aessina's Renewal             647805     4.6     9    0.0   71978
+Sarsam   heal                  33778  Lifebloom                      10527     0.1     3   66.7    3509
+Elrond   damage                    0  Melee                        1717332    17.8   162   32.7   10601
+Elrond   damage               198030  Eye Beam                     1436440    14.8   233   30.5    6165    156
+Elrond   damage               370969  The Hunt                      951772     9.8    33   21.2   28842
+Elrond   damage               258922  Immolation Aura               836701     8.6   388   36.9    2156
+Elrond   damage               370966  The Hunt                      806377     8.3     5   40.0  161275
+Elrond   damage               258883  Trail of Ruin                 591732     6.1    72   25.0    8218
+Elrond   damage               210155  Death Sweep                   535465     5.5    48   29.2   11156
+Elrond   damage               227518  Annihilation                  469666     4.9    37   27.0   12694
+Elrond   damage               210153  Death Sweep                   445290     4.6   147   29.9    3029
+Elrond   damage               201428  Annihilation                  405396     4.2    37   37.8   10957
+Elrond   damage               162243  Demon's Bite                  348800     3.6    62   27.4    5626     62
+Elrond   damage               200685  Blade Dance                   295876     3.1    24   37.5   12328
+Elrond   damage               199552  Blade Dance                   217972     2.3    72   33.3    3027
+Elrond   damage               222031  Chaos Strike                  194448     2.0    16   31.2   12153
+Elrond   damage               213243  Felblade                      171189     1.8    19   21.1    9010
+Elrond   damage               199547  Chaos Strike                  133713     1.4    16   18.8    8357
+Elrond   damage               391191  Burning Wound                 115435     1.2    67   26.9    1723
+Elrond   heal                   6262  Healthstone                   197833    46.9     1    0.0  197833      1
+Elrond   heal                 213011  Charred Warblades             175813    41.6   201    0.0     875    201         7.9       92.6
+Elrond   absorb               205411  Desperate Instincts            48501    11.5    31    0.0    1565                0.0        7.4
+Keelor   damage              1246949  Shatter                     11691938    77.5  2096   32.9    5578               26.3      100.0
+Keelor   damage               228598  Ice Lance                    2510256    16.6   175   20.0   14344
+Keelor   damage               205021  Ray of Frost                  874903     5.8    19   15.8   46048      4        11.7       83.3
+Keelor   absorb                11426  Ice Barrier                  1326866    87.4   144    0.0    9214      5        91.4       89.7
+Keelor   heal                   6262  Healthstone                   190865    12.6     1    0.0  190865      1         0.0        3.4
+Halsey   damage                 6572  Revenge                      9139250    56.3   273   34.1   33477    113        10.4       62.5
+Halsey   damage                 6343  Thunder Clap                 3609098    22.2   125   37.6   28873     25        20.4      100.0
+Halsey   damage               236282  Devastator                   1170681     7.2   128   35.9    9146                9.7      100.0
+Halsey   damage                    0  Melee                         919138     5.7   128   34.4    7181
+Halsey   damage                23922  Shield Slam                   685116     4.2    18   33.3   38062     18        18.5      100.0
+Halsey   damage               260798  Execute                       476594     2.9     6   66.7   79432
+Halsey   damage               385954  Shield Charge                 217695     1.3     5    0.0   43539
+Halsey   damage                57755  Heroic Throw                    7004     0.0     3   66.7    2335      2
+Halsey   damage               126664  Charge                          1875     0.0     2    0.0     938
+Halsey   absorb               190456  Ignore Pain                  1274459   100.0   120    0.0   10620     12        49.4      100.0
+Fanley   damage               408385  Crusading Strikes            5479610    22.1   340   40.9   16116                9.0       83.0
+Fanley   damage               429826  Hammer of Light              3651216    14.7    45   40.0   81138
+Fanley   damage               383328  Final Verdict                3387394    13.7    84   36.9   40326     84        17.6      100.0
+Fanley   damage               383346  Expurgation                  3235547    13.0   290   42.4   11157    174
+Fanley   damage               427453  Hammer of Light              1739817     7.0    20   35.0   86991     20         0.0       37.7
+Fanley   damage               198137  Divine Hammer                1479478     6.0    84   33.3   17613
+Fanley   damage               184575  Blade of Justice              981261     4.0    49   42.9   20026     49        14.4       98.1
+Fanley   damage                24275  Hammer of Wrath               921709     3.7    19   36.8   48511     14         0.0        3.8
+Fanley   damage               404358  Blade of Justice              650841     2.6   125   28.8    5207
+Fanley   damage                20271  Judgment                      629998     2.5    26   15.4   24231     11         0.0        1.9
+Fanley   damage               406957  Judgment                      494914     2.0    19   36.8   26048
+Fanley   damage                53385  Divine Storm                  468995     1.9    16   31.2   29312      2         0.0       22.6
+Fanley   damage               431398  Empyrean Hammer               468641     1.9    73   39.7    6420                0.0       34.0
+Fanley   damage               255937  Wake of Ashes                 344210     1.4    12   33.3   28684      9
+Fanley   damage               405345  Wake of Ashes                 317667     1.3    12   75.0   26472
+Fanley   damage               403695  Truth's Wake                  310800     1.3    32   56.2    9712
+Fanley   damage               405350  Wake of Ashes                 242032     1.0    12   33.3   20169
+Fanley   heal                1265595  Brought to Light             1374224    23.6   161    0.0    8536                0.0        9.4
+Fanley   heal                 461885  Sacrosanct Crusade           1136737    19.5    20    0.0   56837
+Fanley   heal                 403460  Lightforged Blessing          982929    16.9   194   43.8    5067                0.0       17.0
+Fanley   absorb               461867  Sacrosanct Crusade            831883    14.3    68    0.0   12234
+Fanley   heal                    633  Lay on Hands                  694261    11.9     1    0.0  694261      1         0.0        1.9
+Fanley   heal                  85673  Word of Glory                 513573     8.8     5    0.0  102715      4         0.0       13.2
+Fanley   heal                   6262  Healthstone                   238821     4.1     1    0.0  238821      1         0.0        1.9
+Fanley   heal                 407467  Lightforged Blessing           42224     0.7    10   30.0    4222
+Fanley   heal                    440  Healing Potion                   136     0.0     1  100.0     136      1
+Kevyn    damage                   75  Auto Shot                    3269903    38.1    96   31.2   34061      2         8.4       71.2
+Kevyn    damage               217200  Barbed Shot                  2521516    29.4   165   27.9   15282     18        14.7       96.6
+Kevyn    damage  pet 42717   1264355  Wild Thrash                  1428171    16.7    36    5.6   39671
+Kevyn    damage               193455  Cobra Shot                    647286     7.6    26   30.8   24896     26         9.7       81.4
+Kevyn    damage  pet 42717     83381  Kill Command                  319754     3.7    17    5.9   18809
+Kevyn    damage  pet 42717     17253  Bite                          282165     3.3    27    3.7   10451     30
+Kevyn    damage  pet 42717         0  Melee                          99457     1.2    34    2.9    2925
+Kevyn    damage                    0  Melee                           4758     0.1     2   50.0    2379
+Kevyn    heal                 109304  Exhilaration                  772528    51.5     3    0.0  257509      3         0.0       31.0
+Kevyn    heal                   6262  Healthstone                   418962    27.9     2    0.0  209481      2         0.0        1.7
+Kevyn    heal                 385540  Rejuvenating Wind             309000    20.6    24    0.0   12875      3
+Kevyn    heal                    440  Healing Potion                    49     0.0     1    0.0      49      1
+Jayson   damage               107270  Spinning Crane Kick          4482508    45.7   402   25.4   11151                0.0       28.6
+Jayson   damage                    0  Melee                        1489822    15.2   143   49.0   10418
+Jayson   damage               117418  Fists of Fury                1270249    12.9    62   24.2   20488
+Jayson   damage               185099  Rising Sun Kick              1073586    10.9    28   39.3   38342
+Jayson   damage               100784  Blackout Kick                 652357     6.6    39   33.3   16727     39         8.3       64.3
+Jayson   damage               100780  Tiger Palm                    430023     4.4    57   22.8    7544     57         0.0       21.4
+Jayson   damage               228649  Blackout Kick                 212256     2.2    52   30.8    4082
+Jayson   damage               457917  Courage of the White Tiger    167389     1.7    19   15.8    8810
+Jayson   damage               113656  Fists of Fury                  35839     0.4    10   30.0    3584     10        17.5       92.9
+Jayson   absorb               414143  Yu'lon's Grace                413939    63.5    84    0.0    4928               26.9      100.0
+Jayson   heal                   6262  Healthstone                   195815    30.1     1    0.0  195815      1
+Jayson   heal                 457917  Courage of the White Tiger     41843     6.4    19    0.0    2202
+Hrwarr   damage              1299944  Rampaging Ruin              11864265    26.3   545   47.5   21769
+Hrwarr   damage               335098  Crushing Blow                8111546    18.0    97   60.8   83624
+Hrwarr   damage               335096  Bloodbath                    5117013    11.3    53   47.2   96547     17         0.0       30.8
+Hrwarr   damage               335100  Crushing Blow                3860490     8.6    93   67.7   41511
+Hrwarr   damage                96103  Raging Blow                  3808879     8.4    64   35.9   59514
+Hrwarr   damage                    0  Melee                        2714776     6.0   280   25.7    9696
+Hrwarr   damage                85384  Raging Blow                  1965962     4.4    61   44.3   32229
+Hrwarr   damage               280849  Execute                      1485869     3.3    38   55.3   39102
+Hrwarr   damage               199852  Whirlwind                    1402967     3.1   195   52.3    7195
+Hrwarr   damage                23881  Bloodthirst                  1056822     2.3    14   21.4   75487      8         0.0       23.1
+Hrwarr   damage               199667  Whirlwind                     682394     1.5    96   50.0    7108
+Hrwarr   damage               199851  Whirlwind Off-Hand            666115     1.5   195   51.3    3416
+Hrwarr   damage               163558  Execute Off-Hand              611729     1.4    32   50.0   19117
+Hrwarr   damage               385042  Gushing Wound                 354510     0.8    73   31.5    4856     28
+Hrwarr   damage                44949  Whirlwind Off-Hand            323618     0.7    96   47.9    3371
+Hrwarr   damage               201363  Rampage                       301245     0.7    18   27.8   16736
+Hrwarr   damage               201364  Rampage                       286278     0.6    18   44.4   15904
+Hrwarr   damage               184709  Rampage                       244146     0.5    19   26.3   12850
+Hrwarr   damage               184707  Rampage                       233303     0.5    20   40.0   11665
+Hrwarr   damage                52174  Heroic Leap                     3457     0.0     3   33.3    1152
+Hrwarr   heal                 385042  Gushing Wound                 892022    57.5    73    0.0   12219     28         0.0       42.9
+Hrwarr   heal                 117313  Bloodthirst Heal              432653    27.9    17    0.0   25450
+Hrwarr   heal                   6262  Healthstone                   227936    14.7     1    0.0  227936      1         0.0        7.1
+Hrdruid  damage               194153  Starfire                     5608215    36.9   266   35.3   21084     44        14.2       59.1
+Hrdruid  damage                78674  Starsurge                    3058141    20.1    36   30.6   84948     36        27.1       95.5
+Hrdruid  damage               164815  Sunfire                      2078686    13.7   336   24.7    6187                7.5       54.5
+Hrdruid  damage               190984  Wrath                        1994754    13.1    80   37.5   24934     84         0.0       31.8
+Hrdruid  damage               164812  Moonfire                      734568     4.8   106   20.8    6930
+Hrdruid  damage  pet 103822        0  Melee                         719463     4.7    68    2.9   10580
+Hrdruid  damage              1280212  Sunseeker Mushroom            451456     3.0    13   30.8   34727
+Hrdruid  damage               202497  Shooting Stars                370877     2.4    32   18.8   11590     32         8.4       77.3
+Hrdruid  damage               394047  Goldrinn's Fang               184928     1.2     8   50.0   23116
+Hrdruid  heal                 474683  Aessina's Renewal             617994    41.9     9    0.0   68666                0.0       20.0
+Hrdruid  heal                1231418  Recuperate                    243588    16.5     6    0.0   40598
+Hrdruid  heal                 167152  Refreshment                   234222    15.9     6    0.0   39037      1
+Hrdruid  heal                   6262  Healthstone                   225439    15.3     1    0.0  225439      1
+Hrdruid  absorb               385787  Matted Fur                    153249    10.4     5    0.0   30650                9.6       50.0
+Zenet    damage               362969  Azure Strike                 1649591    24.7   106   21.7   15562     40
+Zenet    damage               356995  Disintegrate                 1641767    24.6    77   20.8   21322     18        44.5      100.0
+Zenet    damage               357212  Pyre                         1330716    19.9    54   22.2   24643
+Zenet    damage               357209  Fire Breath                  1196032    17.9   184   29.9    6500
+Zenet    damage               359077  Eternity Surge                450786     6.8    11    0.0   40981
+Zenet    damage               361500  Living Flame                  405307     6.1    16   37.5   25332
+Zenet    heal                   6262  Healthstone                   228178   100.0     1    0.0  228178      1         0.0       20.0
+Kozal    damage               357209  Fire Breath                   100217    68.2    10   40.0   10022
+Kozal    damage                    0  Melee                          46662    31.8    45   22.2    1037
+Kozal    heal                 361509  Living Flame                 8109801    43.0    53   32.1  153015
+Kozal    heal                 355941  Dream Breath                 5591850    29.7  1057    0.0    5290
+Kozal    heal                 361195  Verdant Embrace              1159260     6.2    17    0.0   68192                0.0       22.2
+Kozal    heal                 355916  Emerald Blossom              1137620     6.0    72   25.0   15800     27
+Kozal    heal                 363534  Rewind                        594624     3.2   140    0.0    4247      1         0.0       11.1
+Kozal    heal                 376788  Dream Breath                  522361     2.8    72   30.6    7255
+Kozal    heal                1256581  Merithra's Blessing           477887     2.5    55    0.0    8689     11         7.9       55.6
+Kozal    heal                 366155  Reversion                     450649     2.4   275    0.0    1639     29         7.5       55.6
+Kozal    heal                 387763  Panacea                       336897     1.8    41    0.0    8217                0.0       11.1
+Kozal    heal                 364343  Echo                          333500     1.8    34    0.0    9809     34
+Kozal    heal                 367364  Reversion                     127518     0.7    57    0.0    2237
+Wgwarr   damage              1269383  Heroic Strike                4106299    24.3    29   41.4  141597     22         0.0       24.1
+Wgwarr   damage                 7384  Overpower                    3669616    21.7    60   43.3   61160     41         0.0       41.4
+Wgwarr   damage                12294  Mortal Strike                3333296    19.7    56   23.2   59523     39        17.9      100.0
+Wgwarr   damage                    0  Melee                        2461783    14.6    88   28.4   27975
+Wgwarr   damage               260798  Execute                      1937959    11.5    28   14.3   69213
+Wgwarr   damage                  845  Cleave                        882740     5.2    42   23.8   21018     18
+Wgwarr   damage               167105  Colossus Smash                472996     2.8    28   25.0   16893     10
+Wgwarr   damage               228920  Ravager                        24118     0.1     5   40.0    4824      5
+Wgwarr   damage               126664  Charge                          4184     0.0     2  100.0    2092
+Wgwarr   heal                 441387  Second Wind                   720998    70.0    15    0.0   48067
+Wgwarr   heal                   6262  Healthstone                   229289    22.3     1    0.0  229289      1         0.0        3.4
+Wgwarr   heal                 382551  Pain and Gain                  79348     7.7     4    0.0   19837               14.3      100.0
+Wghunt   damage               186270  Raptor Strike                1763445    29.2    71   38.0   24837     71        20.1      100.0
+Wghunt   damage                    0  Melee                        1511934    25.0    67   22.4   22566
+Wghunt   damage  pet 42722    259277  Kill Command                 1244937    20.6    49    0.0   25407
+Wghunt   damage              1261215  Boomstick                     796410    13.2    24   20.8   33184                0.0       40.0
+Wghunt   damage  pet 42722         0  Melee                         280216     4.6    78    5.1    3593
+Wghunt   damage  pet 42722     17253  Bite                          252047     4.2    54    1.9    4668     57
+Wghunt   damage              1266081  Moonlight Chakram             196266     3.2    14   28.6   14019
+Wghunt   heal                 109304  Exhilaration                  815736    59.4     3    0.0  271912      3
+Wghunt   heal                 385540  Rejuvenating Wind             326288    23.8    24    0.0   13595      3
+Wghunt   heal                   6262  Healthstone                   230420    16.8     1    0.0  230420      1
+Wgdruid  damage               194153  Starfire                     5513263    37.2   270   36.3   20419     45        14.2       59.1
+Wgdruid  damage                78674  Starsurge                    3092365    20.9    39   33.3   79291     39        27.1       95.5
+Wgdruid  damage               190984  Wrath                        1921617    13.0    81   35.8   23724     83         0.0       31.8
+Wgdruid  damage               164812  Moonfire                     1392782     9.4   206   25.7    6761
+Wgdruid  damage               164815  Sunfire                      1021349     6.9   169   23.7    6043                7.5       54.5
+Wgdruid  damage  pet 103822        0  Melee                         751883     5.1    69    7.2   10897
+Wgdruid  damage               202497  Shooting Stars                529229     3.6    42   35.7   12601     43         8.4       77.3
+Wgdruid  damage              1280212  Sunseeker Mushroom            479160     3.2    17   11.8   28186
+Wgdruid  damage               394047  Goldrinn's Fang               108052     0.7     6   16.7   18009
+Wgdruid  heal                 474683  Aessina's Renewal             755112    65.8    10    0.0   75511                0.0       20.0
+Wgdruid  heal                   6262  Healthstone                   199720    17.4     1    0.0  199720      1
+Wgdruid  absorb               385787  Matted Fur                    193139    16.8    10    0.0   19314                9.6       50.0
+Wgmage   damage                30451  Arcane Blast                 1470883    30.7    50   32.0   29418     50         7.7       63.8
+Wgmage   damage                 7268  Arcane Missiles              1327963    27.7    93   26.9   14279               33.4      100.0
+Wgmage   damage                44425  Arcane Barrage               1238978    25.9    85   17.6   14576     46        21.1      100.0
+Wgmage   damage               210833  Touch of the Magi             575477    12.0    11    0.0   52316                6.4       63.8
+Wgmage   damage               365350  Arcane Surge                  130872     2.7     3  100.0   43624      3
+Wgmage   damage                 1449  Arcane Explosion               46005     1.0    17   11.8    2706     12
+Wgmage   heal                 414658  Ice Cold                      462651    68.8    20    0.0   23133      1
+Wgmage   heal                   6262  Healthstone                   209951    31.2     1    0.0  209951      1         0.0        2.2
+Anders   damage               205523  Blackout Kick                1567454    33.0    97   20.6   16159     49        10.2      100.0
+Anders   damage               100780  Tiger Palm                    824267    17.4    15   13.3   54951     15        22.9      100.0
+Anders   damage               121253  Keg Smash                     707216    14.9    94   17.0    7524     35        16.0      100.0
+Anders   damage               107270  Spinning Crane Kick           570331    12.0   647   23.6     882
+Anders   damage                    0  Melee                         549443    11.6    67   22.4    8201
+Anders   damage               115181  Breath of Fire                222957     4.7    26    7.7    8575     15         0.0       25.0
+Anders   damage               325153  Exploding Keg                 221363     4.7    13   23.1   17028      3
+Anders   damage               388867  Exploding Keg                  83214     1.8    52   32.7    1600
+Anders   absorb               414143  Yu'lon's Grace               1022206    87.5   189    0.0    5408               26.6      100.0
+Anders   heal                1266720  Silent Sanctuary              110765     9.5     8    0.0   13846
+Anders   heal                 322101  Expel Harm                     35239     3.0     5   40.0    7048      5
+Argyll   damage  pet 2523       3606  Searing Bolt                 1765292    85.5   320    4.7    5517    343
+Argyll   damage               188389  Flame Shock                   114256     5.5    28   32.1    4081               10.0       96.7
+Argyll   damage               188443  Chain Lightning               102161     4.9     2   50.0   51080      2         0.0        3.3
+Argyll   damage               285452  Lava Burst                     79125     3.8     1  100.0   79125
+Argyll   damage                    0  Melee                           3234     0.2     8   12.5     404
+Argyll   heal                  77472  Healing Wave                 8502905    58.2    77   28.6  110427     77
+Argyll   heal                   1064  Chain Heal                   2535333    17.4    89   33.7   28487     18        23.3       97.1
+Argyll   heal                  61295  Riptide                      2510481    17.2   254   29.1    9884     32         7.5       79.4
+Argyll   heal    pet 3527      52042  Healing Stream Totem          944298     6.5   121    9.1    7804
+Argyll   heal                 294020  Restorative Mists             118646     0.8    32   28.1    3708
+Joel     damage               445474  Wither                       1543125    44.9   188   19.7    8208
+Joel     damage               445468  Wither                        911576    26.5   166   30.1    5491    166        16.6       75.0
+Joel     damage                  980  Agony                         525072    15.3   141   22.0    3724     14        14.0      100.0
+Joel     damage  pet 254505        0  Melee                         344597    10.0    49    2.0    7033
+Joel     damage  pet 417           0  Melee                         103538     3.0    87    2.3    1190
+Joel     damage  pet 417       54049  Shadow Bite                     6080     0.2    31    9.7     196     35
+Joel     heal                   6262  Healthstone                   279757   100.0     1    0.0  279757      1         0.0       12.5
+Gunnar   damage                    0  Melee                         124614   100.0    42   57.1    2967
+Gunnar   heal                  85222  Light of Dawn               28645893    44.9  1269    0.0   22574     42        15.6       73.1
+Gunnar   heal                  53652  Beacon of Light             16154947    25.3  1458    0.0   11080               15.2       96.2
+Gunnar   heal                  19750  Flash of Light               6324410     9.9    57   28.1  110955     57         0.0       26.9
+Gunnar   heal                  25914  Holy Shock                   5487875     8.6    51   45.1  107605
+Gunnar   heal                1265595  Brought to Light             3022802     4.7   189    0.0   15994
+Gunnar   heal                  82326  Holy Light                   2401250     3.8    11   27.3  218295     11
+Gunnar   heal                 469435  Selfless Healer               924628     1.4    54    0.0   17123
+Gunnar   heal                1244893  Beacon of the Savior          296511     0.5   132    0.0    2246
+Gunnar   absorb              1245369  Beacon of the Savior          262976     0.4    48    0.0    5479                2.0       50.0
+Gunnar   heal                  53563  Beacon of Light               199926     0.3   100    0.0    1999     42
+Gunnar   heal                 448086  Bestow Light                   57650     0.1    62    0.0     930
+Gunnar   heal                    633  Lay on Hands                   14416     0.0     1    0.0   14416      1
+Benes    damage               408385  Crusading Strikes            5398053    21.9   350   35.1   15423                9.0       83.0
+Benes    damage               429826  Hammer of Light              3527318    14.3    45   42.2   78385
+Benes    damage               383328  Final Verdict                3175488    12.9    76   42.1   41783     76        17.6      100.0
+Benes    damage               383346  Expurgation                  2806430    11.4   285   33.3    9847    154
+Benes    damage               427453  Hammer of Light              2050653     8.3    20   55.0  102533     20         0.0       37.7
+Benes    damage               198137  Divine Hammer                1635609     6.6    91   41.8   17974
+Benes    damage                24275  Hammer of Wrath              1056216     4.3    26   38.5   40624     15         0.0        3.8
+Benes    damage                20271  Judgment                     1049848     4.3    35   48.6   29996     15         0.0        1.9
+Benes    damage               184575  Blade of Justice              883607     3.6    45   37.8   19636     45        14.4       98.1
+Benes    damage               404358  Blade of Justice              614454     2.5   109   36.7    5637
+Benes    damage                53385  Divine Storm                  603002     2.5    20   35.0   30150      3         0.0       22.6
+Benes    damage               406957  Judgment                      513648     2.1    19   42.1   27034
+Benes    damage               431398  Empyrean Hammer               435821     1.8    71   39.4    6138                0.0       34.0
+Benes    damage               405350  Wake of Ashes                 301100     1.2    12   66.7   25092
+Benes    damage               405345  Wake of Ashes                 270846     1.1    12   50.0   22570
+Benes    damage               255937  Wake of Ashes                 257303     1.0    11    9.1   23391      9
+Benes    damage               403695  Truth's Wake                   31080     0.1     3   66.7   10360
+Benes    heal                 403460  Lightforged Blessing         1225487    20.6   229   53.3    5351                0.0       17.0
+Benes    heal                 461885  Sacrosanct Crusade           1143696    19.2    20    0.0   57185
+Benes    heal                1265595  Brought to Light             1126110    18.9   163    0.0    6909                0.0        9.4
+Benes    absorb               461867  Sacrosanct Crusade            871888    14.6    75    0.0   11625
+Benes    heal                    633  Lay on Hands                  689682    11.6     1    0.0  689682      1         0.0        1.9
+Benes    heal                  85673  Word of Glory                 587090     9.8     6    0.0   97848      5         0.0       13.2
+Benes    heal                   6262  Healthstone                   238821     4.0     1    0.0  238821      1         0.0        1.9
+Benes    heal                 407467  Lightforged Blessing           79170     1.3    12   50.0    6598
+Benes    heal                    439  Healing Potion                   121     0.0     1    0.0     121      1
+Shal     damage               257620  Multi-Shot                   7127813    41.6   293   39.2   24327    103
+Shal     damage                   75  Auto Shot                    4109147    24.0    93   63.4   44184      2         0.0       37.5
+Shal     damage                19434  Aimed Shot                   1974286    11.5    22   54.5   89740     23        20.1       93.8
+Shal     damage               257045  Rapid Fire                   1501027     8.8   118   42.4   12721    118        13.4      100.0
+Shal     damage               212431  Explosive Shot               1158000     6.8    36   36.1   32167      9        11.7       87.5
+Shal     damage               269576  Master Marksman               658521     3.8   193    0.0    3412    193         2.4       50.0
+Shal     damage                56641  Steady Shot                   598190     3.5    22   13.6   27190     22         0.0        6.2
+Shal     heal                 109304  Exhilaration                  567798    55.7     2    0.0  283899      2         0.0       37.5
+Shal     heal                 385540  Rejuvenating Wind             227112    22.3    16    0.0   14194      2
+Shal     heal                   6262  Healthstone                   225317    22.1     1    0.0  225317      1         0.0        6.2
+Raiford  damage                86392  Main Gauche                  2203396    41.4   177   27.1   12449               14.7       80.0
+Raiford  damage                    0  Melee                        1941394    36.5   230   37.4    8441
+Raiford  damage               193315  Sinister Strike               971100    18.2   169   32.5    5746    169         0.0       20.0
+Raiford  damage                 2098  Dispatch                       94029     1.8    27   25.9    3483     27        12.7      100.0
+Raiford  damage                 8680  Wound Poison                   66262     1.2   150   28.7     442
+Raiford  damage               315341  Between the Eyes               47822     0.9     7   28.6    6832      7        11.4       80.0
+Raiford  heal                   6262  Healthstone                   210259   100.0     1    0.0  210259      1
+
+Deaths
+t     player     spell  ability            killer
+2:14  Kevyn    1288635  Dreadful Presence  Hex Lord Malacrass
+3:40  Hrdruid  1287722  Spirit Erasure     Hex Lord Malacrass
+
+Targets
+ entry  name                    max_health  health_lost  damage_all  damage_players  players%  all/lost  killed
+257911  Zul'jan                   70399272     70394866    90106661        90106661     100.0       1.3       1
+259854  Hex Lord Malacrass        64841432     64841432    81051789        81051789     100.0       1.2       1
+261218  Manifestation of Dread    55578372     15133011    15133011        15133011     100.0       1.0       0
+261218  Manifestation of Dread    55578372     14800188    14800188        14800188     100.0       1.0       0
+261218  Manifestation of Dread    55578372     13910053    13910053        13910053     100.0       1.0       0
+261218  Manifestation of Dread    55578372     13250799    13250799        13250799     100.0       1.0       0
+261218  Manifestation of Dread    55578372     12153118    12153118        12153118     100.0       1.0       0
+261218  Manifestation of Dread    55578372      8377717     8377717         8377717     100.0       1.0       0
+259447  Zul'jan                    7410450      7410450     7410450         7410450     100.0       1.0       1
+261218  Manifestation of Dread    55578372      6245186     6245186         6245186     100.0       1.0       0
+261218  Manifestation of Dread    55578372       818955      818955          818955     100.0       1.0       0
+261218  Manifestation of Dread    55578372       590420      590420          590420     100.0       1.0       0
+261218  Manifestation of Dread    55578372       247198      247198          247198     100.0       1.0       0
+260474  Axegrinder                  185262       185262      185262          185262     100.0       1.0       1
+260474  Axegrinder                  185262       185262      185262          185262     100.0       1.0       1
+260474  Axegrinder                  185262       185262      185262          185262     100.0       1.0       1
+260474  Axegrinder                  185262       185262      185262          155673      84.0       1.0       1
+260474  Axegrinder                  185262       185262      185262          185262     100.0       1.0       1
+
+check: health lost over the targets 229099703, damage_all 265021855, damage_players 264992266; player damage rows (amount only, absorbs and overkill excluded) 264992266
+reference: Warcraft Logs encounter 3429 difficulty 1, 30 kill fights; 2 live queries, 91 cached; 1.0 points
+(times PST (America/Los_Angeles; --utc for UTC); the rows: tools/telemetry/telemetry stacks/evidence-archive-2026-12-08/docs/evidence/i1385/run11-class/bots-events.attempt1.sqlite encounter 1 --json)

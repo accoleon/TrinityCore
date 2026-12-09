@@ -54,6 +54,7 @@
 #include "Util.h"
 #include <unordered_set>
 #include <algorithm>
+#include <limits>
 #include <mutex>
 #include <set>
 #include "BotRotationMgrInternal.h"
@@ -2295,7 +2296,11 @@ namespace BotRotationDsl
                     if (node.Args.empty() || !stepTarget)
                         return Value::Num(0);
 
+                    // A permanent aura (duration -1: Absolute Corruption's Corruption / Wither) never runs out;
+                    // read as 0 it made the refresh rule recast the DoT every global cooldown.
                     Aura* const aura = stepTarget->GetAura(uint32(EvalNumber(*node.Args[0], ctx, element)));
+                    if (aura && aura->GetDuration() < 0)
+                        return Value::Num(int64(std::numeric_limits<int32>::max()));
                     return Value::Num(aura ? int64(std::max<int32>(0, aura->GetDuration())) : 0);
                 }
                 // The same aura read as `G_TargetAuraRemaining`, answering stacks instead of ms

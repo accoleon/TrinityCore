@@ -99,7 +99,6 @@ enum ShamanSpells
     SPELL_SHAMAN_HEALING_RAIN_ACTIVE_AURA       = 1307888,
     SPELL_SHAMAN_HEALING_RAIN_AT                = 1298679,
     SPELL_SHAMAN_HEALING_RAIN_HEAL              = 73921,
-    SPELL_SHAMAN_SURGING_TOTEM_NPC              = 225409,
     SPELL_SHAMAN_ICE_STRIKE_OVERRIDE_AURA       = 466469,
     SPELL_SHAMAN_ICE_STRIKE_PROC                = 466467,
     SPELL_SHAMAN_ICEFURY                        = 210714,
@@ -1382,26 +1381,21 @@ class spell_sha_surging_totem : public SpellScript
         return ValidateSpellInfo({ SPELL_SHAMAN_HEALING_RAIN });
     }
 
-    void HandleAfterCast() const
+    void HandleSummon(SpellEffIndex /*effIndex*/) const
     {
-        Unit* caster = GetCaster();
-        for (SpellLogEffectGenericVictimParams const& summonedObject : GetSpell()->GetExecuteLogEffectTargets(SPELL_EFFECT_SUMMON, &SpellLogEffect::GenericVictimTargets))
-        {
-            Creature* totem = ObjectAccessor::GetCreature(*caster, summonedObject.Victim);
-            if (!totem || totem->GetEntry() != SPELL_SHAMAN_SURGING_TOTEM_NPC)
-                continue;
+        WorldLocation const* dest = GetHitDest();
+        if (!dest)
+            return;
 
-            caster->CastSpell(totem->GetPosition(), SPELL_SHAMAN_HEALING_RAIN, CastSpellExtraArgsInit{
-                .TriggerFlags = TRIGGERED_FULL_MASK,
-                .TriggeringSpell = GetSpell()
-            });
-            break;
-        }
+        GetCaster()->CastSpell(*dest, SPELL_SHAMAN_HEALING_RAIN, CastSpellExtraArgsInit{
+            .TriggerFlags = TRIGGERED_FULL_MASK,
+            .TriggeringSpell = GetSpell()
+        });
     }
 
     void Register() override
     {
-        AfterCast += SpellCastFn(spell_sha_surging_totem::HandleAfterCast);
+        OnEffectHit += SpellEffectFn(spell_sha_surging_totem::HandleSummon, EFFECT_0, SPELL_EFFECT_SUMMON);
     }
 };
 
