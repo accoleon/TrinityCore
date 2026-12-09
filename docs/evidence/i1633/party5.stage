@@ -1,0 +1,45 @@
+# A five-bot party: three Holy Paladins from the library template, one pasted /simc Frost Mage, one Arms Warrior
+# holding quest 79437 (Knot My Problem) at 1/3 in Stormwind.
+include library/paladin-holy.p50.stage
+
+defaults
+  level 90
+  goal none
+
+bot Stpala,Stpalb,Stpalc Human Male Paladin from HolyPaladin
+
+bot Stsimc
+  simc
+    # Stsimc - Frost - 2026-12-08
+    mage="Stsimc"
+    level=90
+    race=human
+    region=us
+    server=local
+    role=spell
+    professions=tailoring=100/enchanting=100
+    spec=frost
+    head=,id=271564,bonus_id=6652/12846/13440/13692/13696/13698
+    neck=,id=268265,bonus_id=6652/12838/13333/13668/13987
+    shoulder=,id=271562,bonus_id=6652/12846/13694/13697
+    chest=,id=271567,bonus_id=6652/12846/13690/13698
+    waist=,id=272237,bonus_id=6652/12842/13662/13696
+    legs=,id=271563,bonus_id=6652/12846/13334/13693/13698
+    feet=,id=272232,bonus_id=6652/12842/13662
+    wrist=,id=272238,bonus_id=6652/12846/13662/13696
+    hands=,id=271565,bonus_id=1574/6652/12846/13691/13697
+    finger1=,id=251148,bonus_id=6652/12699/12845/13440/13668
+    finger2=,id=272150,bonus_id=6652/12843/13668
+    trinket1=,id=250215,bonus_id=6652/12699/12846/13440
+    trinket2=,id=270164,bonus_id=6652/12846/13333
+    back=,id=272225,bonus_id=6652/12842/13662
+    main_hand=,id=272266,bonus_id=6652/12846
+    off_hand=,id=272275,bonus_id=6652/12846
+    # main_hand=,id=237850 (a bag item: ignored)
+    checksum=deadbeef
+
+bot Stquest Human Female Warrior Arms
+  quest 79437 held 1/3
+  at Stormwind
+
+party Stpala,Stpalb,Stpalc,Stsimc,Stquest

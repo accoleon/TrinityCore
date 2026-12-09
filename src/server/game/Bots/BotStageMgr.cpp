@@ -29,7 +29,11 @@ namespace
     /// line starts in that update.
     constexpr uint32 MAX_LINES_PER_TICK = 64;
     constexpr uint32 MAX_MS_PER_TICK = 10;
+    /// Logins started in one world update: each completes as a `HandlePlayerLogin` in a later update, so a burst of
+    /// them lands in one update together.
+    constexpr uint32 MAX_LOGINS_PER_TICK = 2;
 
+    uint32 _tickLogins = 0;
     uint32 _tickLines = 0;
     uint32 _tickStartMs = 0;
 
@@ -212,11 +216,14 @@ BotStagePlan BotStageMgr::ParseBotsLines(std::string const& file, std::vector<st
     return plan;
 }
 
-bool BotStageMgr::ReadFile(std::string const& file, std::vector<std::pair<uint32, std::string>>& lines, std::string& error) const
+bool BotStageMgr::ReadFile(std::string const& file, std::vector<std::pair<uint32, std::string>>& lines, std::string& error, bool subdirs) const
 {
-    if (file.empty() || file.find('/') != std::string::npos || file.find('\\') != std::string::npos || file.find("..") != std::string::npos)
+    // A run names a bare file; an include may name a subdirectory of the stage folder, never a path out of it.
+    if (file.empty() || (!subdirs && file.find('/') != std::string::npos) || (subdirs && file.front() == '/')
+        || file.find('\\') != std::string::npos || file.find("..") != std::string::npos)
     {
-        error = Trinity::StringFormat("Stage file '{}' refused: a bare file name in {} (no '/', '\\' or '..').", file, _dir);
+        error = subdirs ? Trinity::StringFormat("include '{}' refused: a path relative to {} (no leading '/', '\\' or '..').", file, _dir)
+            : Trinity::StringFormat("Stage file '{}' refused: a bare file name in {} (no '/', '\\' or '..').", file, _dir);
         return false;
     }
 
@@ -265,7 +272,11 @@ bool BotStageMgr::Check(std::string const& file, std::vector<std::string>& out)
     }
 
     std::vector<std::string> errors, warnings;
-    BotStagePlan plan = ParseStructured(file, lines, errors, warnings);
+    IncludeReader const includeReader = [this](std::string const& path, std::vector<std::pair<uint32, std::string>>& out, std::string& error)
+    {
+        return ReadFile(path, out, error, true);
+    };
+    BotStagePlan plan = ParseStructured(file, lines, errors, warnings, includeReader);
     out.insert(out.end(), errors.begin(), errors.end());
     out.insert(out.end(), warnings.begin(), warnings.end());
     if (!errors.empty())
@@ -293,7 +304,11 @@ bool BotStageMgr::Start(std::string const& file, std::string& error, std::string
     if (IsStructured(lines))
     {
         std::vector<std::string> errors, warnings;
-        run->Plan = ParseStructured(file, lines, errors, warnings);
+        IncludeReader const includeReader = [this](std::string const& path, std::vector<std::pair<uint32, std::string>>& out, std::string& error)
+        {
+            return ReadFile(path, out, error, true);
+        };
+        run->Plan = ParseStructured(file, lines, errors, warnings, includeReader);
         if (!errors.empty())
         {
             error = Trinity::StringFormat("Stage '{}' refused: {} error(s)", file, errors.size());
@@ -371,6 +386,7 @@ void BotStageMgr::Update(uint32 /*diff*/)
         return;
 
     _tickLines = 0;
+    _tickLogins = 0;
     _tickStartMs = getMSTime();
     uint32 const now = _tickStartMs;
 
@@ -387,15 +403,17 @@ void BotStageMgr::Update(uint32 /*diff*/)
         }
 
         if (!allDone || !TickBudgetLeft())
-            return;
+            break;
 
         // The barrier: a one-line lane of its own, so it waits on its bots like any other line.
         if (segment.Barrier && !RunLane(segment.BarrierLane, now))
-            return;
+            break;
         ++_run->Segment;
     }
 
-    Finish();
+    _run->MaxTickMs = std::max(_run->MaxTickMs, getMSTimeDiff(_tickStartMs, getMSTime()));
+    if (_run->Segment >= _run->Segments.size())
+        Finish();
 }
 
 bool BotStageMgr::RunLane(Lane& lane, uint32 nowMs)
@@ -490,9 +508,27 @@ bool BotStageMgr::RunLane(Lane& lane, uint32 nowMs)
             continue;
         }
 
+        // A login waits for the next update once this one has started its share.
+        if (action.Type == BotStageAction::Kind::Login)
+        {
+            if (_tickLogins >= MAX_LOGINS_PER_TICK)
+            {
+                lane.WaitingOn = "the per-update login budget";
+                return false;
+            }
+            ++_tickLogins;
+        }
+
         lane.WaitSinceMs = 0;
         lane.WaitingOn.clear();
+        uint32 const execStart = getMSTime();
         Execute(action, lane);
+        if (uint32 const execMs = getMSTimeDiff(execStart, getMSTime()); execMs > _run->MaxLineMs)
+        {
+            _run->MaxLineMs = execMs;
+            _run->MaxLine = action.LineNo;
+            _run->MaxLineText = action.Text;
+        }
         ++_tickLines;
         if (!lane.Creating && !lane.Talenting)
         {
@@ -875,11 +911,11 @@ void BotStageMgr::Report(BotStageAction const& action, Result result, uint32 ms,
 
     if (_run->Out)
     {
-        _run->Out << 'L' << action.LineNo << ' ' << ResultName(uint8(result)) << ' ' << ms << ' ' << action.Text << " | " << reply << '\n';
+        _run->Out << 'L' << (action.Loc.empty() ? std::to_string(action.LineNo) : action.Loc) << ' ' << ResultName(uint8(result)) << ' ' << ms << ' ' << action.Text << " | " << reply << '\n';
         _run->Out.flush();
     }
     if (result != Result::Ok && result != Result::Exists)
-        TC_LOG_INFO("bots", "Stage '{}' L{} {}: {} | {}", _run->Plan.File, action.LineNo, ResultName(uint8(result)), action.Text, reply);
+        TC_LOG_INFO("bots", "Stage '{}' L{} {}: {} | {}", _run->Plan.File, action.Loc.empty() ? std::to_string(action.LineNo) : action.Loc, ResultName(uint8(result)), action.Text, reply);
 }
 
 std::string BotStageMgr::Summary(BotStageBot const& planned) const
@@ -925,6 +961,8 @@ void BotStageMgr::Finish()
 
     std::string const done = Trinity::StringFormat("Stage '{}' done: {} lines, {} ok, {} failed, {} refused, {} timed out, {} ms",
         _run->Plan.File, _run->Total, _run->Ok, _run->Failed, _run->Refused, _run->TimedOut, getMSTimeDiff(_run->StartMs, getMSTime()));
+    TC_LOG_INFO("bots", "Stage '{}' world thread: the runner's longest update {} ms, its longest line {} ms (L{} {})", _run->Plan.File,
+        _run->MaxTickMs, _run->MaxLineMs, _run->MaxLine, _run->MaxLineText);
     TC_LOG_INFO("bots", "{}", done);
     if (_run->Out)
     {

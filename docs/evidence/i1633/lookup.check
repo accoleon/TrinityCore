@@ -1,0 +1,2 @@
+db "SELECT export_string FROM bot_talent_named_build WHERE name='holy-herald-mplus'" != ""
+db world "SELECT COUNT(*) FROM game_tele WHERE name='Stormwind'" >= 1

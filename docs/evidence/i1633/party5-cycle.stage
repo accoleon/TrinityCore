@@ -1,0 +1,3 @@
+# include cycle: cycle-a -> cycle-b -> cycle-a
+include library/cycle-a.stage
+bot Stcycle Human Male Paladin Holy

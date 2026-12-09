@@ -6,6 +6,7 @@
 #include "Optional.h"
 #include "ObjectGuid.h"
 #include <fstream>
+#include <functional>
 #include <memory>
 #include <set>
 #include <string>
@@ -44,6 +45,8 @@ struct BotStageAction
     Kind Type = Kind::Command;
     /// The source line number (1-based) and its text, as reported in the `.out`.
     uint32 LineNo = 0;
+    /// An included file's line, `<file>:<line>` (empty for the top file's own lines, reported by `LineNo`).
+    std::string Loc;
     std::string Text;
     /// The command without its leading `.`, as the console reads it.
     std::string Command;
@@ -117,8 +120,10 @@ public:
     static bool IsStructured(std::vector<std::pair<uint32, std::string>> const& lines);
     /// The structured front end (BotStageFile.cpp): validation errors and warnings carry their line; the plan is
     /// complete only without errors.
+    /// `include <path>` lines are read through `readInclude` (a path relative to `Bot.Stage.Dir`).
+    using IncludeReader = std::function<bool(std::string const& path, std::vector<std::pair<uint32, std::string>>& lines, std::string& error)>;
     static BotStagePlan ParseStructured(std::string const& file, std::vector<std::pair<uint32, std::string>> const& lines,
-        std::vector<std::string>& errors, std::vector<std::string>& warnings);
+        std::vector<std::string>& errors, std::vector<std::string>& warnings, IncludeReader const& readInclude);
 
 private:
     struct Lane
@@ -156,6 +161,10 @@ private:
         uint32 StartMs = 0;
         std::ofstream Out;
         std::set<std::string> CreatedBots;
+        uint32 MaxTickMs = 0;           // the runner's longest share of one world update
+        uint32 MaxLineMs = 0;           // its longest single line, and which
+        uint32 MaxLine = 0;
+        std::string MaxLineText;
     };
 
     enum class Result : uint8 { Ok, Fail, Refused, Timeout, Exists };
@@ -166,7 +175,7 @@ private:
     /// Whether the bot of `lane` may run `action` now; `why` names what it waits on.
     bool IsLaneReady(Lane const& lane, BotStageAction const& action, std::string& why) const;
     void Finish();
-    bool ReadFile(std::string const& file, std::vector<std::pair<uint32, std::string>>& lines, std::string& error) const;
+    bool ReadFile(std::string const& file, std::vector<std::pair<uint32, std::string>>& lines, std::string& error, bool subdirs = false) const;
     std::string RunCommand(std::string const& command, bool& ok) const;
     bool ApplyGear(Player* bot, BotStageAction const& action, std::string& reply) const;
     void ApplyGroup(BotStageAction const& action, bool& ok, std::string& reply) const;
