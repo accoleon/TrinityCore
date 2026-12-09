@@ -1,0 +1,287 @@
+-- encounter
+id|name|result|secs
+2|Ula'tek|kill|503.3
+
+-- players
+name|spec|role
+Andersdx|269|dps
+Argylldx|262|dps
+Benesdx|70|dps
+Gregorydx|254|dps
+Gunnardx|70|dps
+Hrwarrdx|72|dps
+Joeldx|265|dps
+Keelordx|64|dps
+Kevyndx|253|dps
+Korbandx|258|dps
+Kozaldx|1467|dps
+Maddoxdx|260|dps
+Sarsamdx|102|dps
+Wgdruiddx|102|dps
+Wghuntdx|255|dps
+Wgmagedx|62|dps
+Wgwarrdx|71|dps
+Yvesdx|265|dps
+Agdemdx|264|healer
+Fanleydx|65|healer
+Hrdruiddx|105|healer
+Jaysondx|270|healer
+Zenetdx|1468|healer
+Elronddx|581|tank
+Halseydx|73|tank
+
+-- heal reach per healer (Combat.heal.reach, last derivation)
+name|spec|range|spell|rules|shortest|longest|fallback
+Fanleydx|65|40|85673|9|40|40|0
+Wgdruiddx|105|40|48438|8|40|40|0
+Hrdruiddx|105|40|48438|8|40|40|0
+Korbandx|256|40|194509|3|40|40|0
+Agdemdx|264|40|1064|4|40|40|0
+Jaysondx|270|40|124682|7|40|40|0
+Zenetdx|1468|30|364343|7|30|30|0
+
+-- healer stand picks (healer_spot / healer_spot_none) and the share that found none
+spot|none|none_pct
+50|12|19.4
+
+-- boss stand samples per player (victim_yd at 0 s and 30 s, band)
+name|posture|at_s|victim_yd|band_min|band_max
+Agdemdx|healer|0|31.0|32.0|40.0
+Agdemdx|healer|0|38.8|32.0|40.0
+Agdemdx|healer|0|4.2|32.0|40.0
+Agdemdx|healer|0|26.6|32.0|40.0
+Agdemdx|healer|0|4.8|32.0|40.0
+Agdemdx|healer|30|4.9|32.0|40.0
+Agdemdx|healer|30|5.3|32.0|40.0
+Fanleydx|healer|0|36.5|32.0|40.0
+Fanleydx|healer|0|20.0|32.0|40.0
+Fanleydx|healer|0|9.8|32.0|40.0
+Fanleydx|healer|0|6.2|32.0|40.0
+Fanleydx|healer|30|5.0|32.0|40.0
+Fanleydx|healer|30|5.5|32.0|40.0
+Hrdruiddx|healer|0|30.9|32.0|40.0
+Hrdruiddx|healer|0|35.5|32.0|40.0
+Hrdruiddx|healer|0|20.1|32.0|40.0
+Hrdruiddx|healer|0|5.7|32.0|40.0
+Hrdruiddx|healer|0|6.2|32.0|40.0
+Hrdruiddx|healer|30|5.0|32.0|40.0
+Hrdruiddx|healer|30|5.8|32.0|40.0
+Jaysondx|healer|0|35.9|32.0|40.0
+Jaysondx|healer|0|20.7|32.0|40.0
+Jaysondx|healer|0|11.0|32.0|40.0
+Jaysondx|healer|0|5.9|32.0|40.0
+Jaysondx|healer|30|4.9|32.0|40.0
+Jaysondx|healer|30|5.8|32.0|40.0
+Zenetdx|healer|0|31.5|24.0|30.0
+Zenetdx|healer|0|35.5|24.0|30.0
+Zenetdx|healer|0|10.5|24.0|30.0
+Zenetdx|healer|0|15.6|24.0|30.0
+Zenetdx|healer|0|4.6|24.0|30.0
+Zenetdx|healer|30|5.0|24.0|30.0
+Zenetdx|healer|30|3.7|24.0|30.0
+Argylldx|ranged|0|31.9|32.0|40.0
+Argylldx|ranged|0|39.3|32.0|40.0
+Argylldx|ranged|0|15.3|32.0|40.0
+Argylldx|ranged|0|26.2|32.0|40.0
+Argylldx|ranged|0|4.9|32.0|40.0
+Argylldx|ranged|30|5.0|32.0|40.0
+Argylldx|ranged|30|2.5|32.0|40.0
+Gregorydx|ranged|0|31.2|36.3|45.3
+Gregorydx|ranged|0|44.8|36.3|45.3
+Gregorydx|ranged|0|15.6|36.3|45.3
+Gregorydx|ranged|0|31.6|36.3|45.3
+Gregorydx|ranged|0|5.9|36.3|45.3
+Gregorydx|ranged|30|5.0|36.3|45.3
+Gregorydx|ranged|30|2.4|36.3|45.3
+Joeldx|ranged|0|31.7|32.0|40.0
+Joeldx|ranged|0|44.5|32.0|40.0
+Joeldx|ranged|0|15.5|32.0|40.0
+Joeldx|ranged|0|26.9|32.0|40.0
+Joeldx|ranged|0|5.7|32.0|40.0
+Joeldx|ranged|30|25.3|32.0|40.0
+Joeldx|ranged|30|2.7|32.0|40.0
+Keelordx|ranged|0|31.6|32.0|40.0
+Keelordx|ranged|0|44.0|32.0|40.0
+Keelordx|ranged|0|15.6|32.0|40.0
+Keelordx|ranged|0|28.6|32.0|40.0
+Keelordx|ranged|0|5.2|32.0|40.0
+Keelordx|ranged|30|7.1|32.0|40.0
+Keelordx|ranged|30|2.5|32.0|40.0
+Kevyndx|ranged|0|31.8|32.0|40.0
+Kevyndx|ranged|0|40.8|32.0|40.0
+Kevyndx|ranged|0|15.1|32.0|40.0
+Kevyndx|ranged|0|27.5|32.0|40.0
+Kevyndx|ranged|0|4.7|32.0|40.0
+Kevyndx|ranged|30|9.1|32.0|40.0
+Kevyndx|ranged|30|2.5|32.0|40.0
+Korbandx|ranged|0|31.2|36.8|46.0
+Korbandx|ranged|0|46.9|36.8|46.0
+Korbandx|ranged|0|15.3|36.8|46.0
+Korbandx|ranged|0|31.7|36.8|46.0
+Korbandx|ranged|0|3.5|36.8|46.0
+Korbandx|ranged|30|19.1|36.8|46.0
+Korbandx|ranged|30|2.5|36.8|46.0
+Kozaldx|ranged|0|31.3|20.0|25.0
+Kozaldx|ranged|0|32.1|20.0|25.0
+Kozaldx|ranged|0|13.2|20.0|25.0
+Kozaldx|ranged|0|18.0|20.0|25.0
+Kozaldx|ranged|0|4.5|20.0|25.0
+Kozaldx|ranged|30|5.0|20.0|25.0
+Kozaldx|ranged|30|2.6|20.0|25.0
+Sarsamdx|ranged|0|30.6|32.0|40.0
+Sarsamdx|ranged|0|38.8|32.0|40.0
+Sarsamdx|ranged|0|13.7|32.0|40.0
+Sarsamdx|ranged|0|28.2|32.0|40.0
+Sarsamdx|ranged|0|6.0|32.0|40.0
+Sarsamdx|ranged|30|5.0|32.0|40.0
+Sarsamdx|ranged|30|2.5|32.0|40.0
+Wgdruiddx|ranged|0|30.9|32.0|40.0
+Wgdruiddx|ranged|0|36.7|32.0|40.0
+Wgdruiddx|ranged|0|13.8|32.0|40.0
+Wgdruiddx|ranged|0|26.7|32.0|40.0
+Wgdruiddx|ranged|0|5.4|32.0|40.0
+Wgdruiddx|ranged|30|4.9|32.0|40.0
+Wgdruiddx|ranged|30|2.2|32.0|40.0
+Wgmagedx|ranged|0|30.6|32.0|40.0
+Wgmagedx|ranged|0|39.4|32.0|40.0
+Wgmagedx|ranged|0|14.8|32.0|40.0
+Wgmagedx|ranged|0|27.8|32.0|40.0
+Wgmagedx|ranged|0|5.4|32.0|40.0
+Wgmagedx|ranged|30|32.5|32.0|40.0
+Wgmagedx|ranged|30|2.7|32.0|40.0
+Yvesdx|ranged|0|30.8|32.0|40.0
+Yvesdx|ranged|0|41.8|32.0|40.0
+Yvesdx|ranged|0|13.8|32.0|40.0
+Yvesdx|ranged|0|26.5|32.0|40.0
+Yvesdx|ranged|0|4.3|32.0|40.0
+Yvesdx|ranged|30|7.9|32.0|40.0
+Yvesdx|ranged|30|2.5|32.0|40.0
+
+-- ranged and healer stand picks: spell_range (the reach the stand holds) and victim_yd of the pick, per player
+name|posture|picks|reach|avg_victim_yd|max_victim_yd
+Agdemdx|healer|8|40.0|34.8|38.6
+Fanleydx|healer|10|40.0|34.5|57.5
+Hrdruiddx|healer|13|40.0|35.2|50.6
+Jaysondx|healer|9|40.0|38.5|58.7
+Zenetdx|healer|10|30.0|25.0|44.5
+Andersdx|melee|1||3.4|3.4
+Benesdx|melee|1||3.4|3.4
+Gunnardx|melee|1||3.4|3.4
+Hrwarrdx|melee|1||3.7|3.7
+Maddoxdx|melee|1||3.4|3.4
+Wghuntdx|melee|1||3.4|3.4
+Wgwarrdx|melee|1||3.7|3.7
+Argylldx|ranged|23|40.0|20.7|42.4
+Gregorydx|ranged|29|45.3|23.1|42.8
+Joeldx|ranged|23|40.0|17.5|42.4
+Keelordx|ranged|21|40.0|18.5|56.1
+Kevyndx|ranged|22|40.0|20.1|42.4
+Korbandx|ranged|23|46.0|19.0|42.1
+Kozaldx|ranged|21|25.0|17.4|46.3
+Sarsamdx|ranged|20|40.0|19.8|42.4
+Wgdruiddx|ranged|20|40.0|19.6|39.7
+Wgmagedx|ranged|19|40.0|22.9|42.4
+Yvesdx|ranged|27|40.0|20.4|42.4
+
+-- SPELL_FAILED_LINE_OF_SIGHT refusals per 20 s: on tanks, on other players, on the boss, on adds
+w|on_tanks|on_players|on_boss|on_adds
+0|6|5|12|0
+20|2|1|0|0
+40|1|1|0|0
+60|0|0|0|16
+80|1|0|0|22
+100|0|0|0|11
+120|0|0|0|59
+140|1|1|0|55
+160|0|0|0|15
+180|0|0|0|13
+200|0|0|0|4
+
+-- line-of-sight refusals on adds by add
+add_name|n|bots
+Blightscale Clutch|72|2
+Doomscale Egg|63|21
+Doomscale Warden|51|16
+Blightscale Viper|5|2
+Weakened Doomscale|4|1
+
+-- sight-blocked victims left (Combat.target.sight_blocked)
+t|name|unit|dz|next
+72.3|Halseydx|Blightscale Clutch|10.9|Ula'tek
+72.4|Elronddx|Blightscale Clutch|11.2|Ula'tek
+84.8|Halseydx|Blightscale Clutch|11.4|Ula'tek
+85.5|Elronddx|Blightscale Clutch|11.2|Ula'tek
+97.2|Halseydx|Blightscale Clutch|10.9|Ula'tek
+97.5|Elronddx|Blightscale Clutch|10.9|Ula'tek
+109.2|Halseydx|Blightscale Clutch|10.9|Ula'tek
+109.5|Elronddx|Blightscale Clutch|10.9|Ula'tek
+182.0|Halseydx|Blightscale Clutch|11.0|Ula'tek
+182.5|Elronddx|Blightscale Clutch|11.0|Ula'tek
+
+-- soak assignments per circle (Combat.encounter.soak): soakers, nearest and farthest at assignment
+t|caster|soakers|min_yd|max_yd|circles
+24.0|Spectral Coil|11|0.7|9.4|1
+28.2|Spectral Coil|11|7.9|27.8|2
+28.7|Spectral Coil|6|5.0|5.0|2
+29.1|Spectral Coil|2|4.9|5.0|2
+30.0|Spectral Coil|12|0.7|5.0|1
+30.6|Spectral Coil|2|4.9|4.9|1
+32.0|Spectral Coil|6|4.9|4.9|1
+32.0|Spectral Coil|2|4.9|4.9|1
+32.6|Spectral Coil|1|4.9|4.9|1
+33.1|Spectral Coil|1|4.9|4.9|1
+33.6|Spectral Coil|5|4.8|4.8|1
+34.2|Spectral Coil|1|4.8|4.8|1
+108.0|Spectral Coil|11|0.0|30.0|1
+112.2|Spectral Coil|11|26.2|29.6|2
+114.0|Spectral Coil|11|0.0|9.6|1
+114.8|Spectral Coil|1|8.4|8.4|1
+115.3|Spectral Coil|2|5.0|5.0|1
+115.6|Spectral Coil|4|4.9|5.0|1
+278.0|Spectral Coil|11|0.0|4.9|1
+282.2|Spectral Coil|13|4.9|34.7|2
+284.0|Spectral Coil|12|0.0|4.9|1
+285.1|Spectral Coil|1|4.8|4.8|1
+286.4|Spectral Coil|12|4.8|10.4|2
+288.2|Spectral Coil|11|0.0|4.8|1
+
+-- healing received by the tanks per 30 s (k)
+w|tank|k
+0|Elronddx|1160
+0|Halseydx|635
+30|Elronddx|2053
+30|Halseydx|674
+60|Elronddx|1316
+60|Halseydx|1356
+90|Elronddx|1306
+90|Halseydx|1845
+120|Elronddx|1390
+120|Halseydx|1561
+150|Elronddx|1198
+150|Halseydx|1014
+180|Elronddx|992
+180|Halseydx|2798
+210|Elronddx|1501
+210|Halseydx|1946
+240|Elronddx|1620
+240|Halseydx|2387
+270|Elronddx|1268
+270|Halseydx|1349
+300|Elronddx|1233
+300|Halseydx|1993
+330|Elronddx|1129
+330|Halseydx|1851
+360|Elronddx|1524
+360|Halseydx|2109
+390|Elronddx|1055
+390|Halseydx|1954
+420|Elronddx|1136
+420|Halseydx|1676
+450|Elronddx|1056
+450|Halseydx|1549
+480|Elronddx|1006
+480|Halseydx|1441
+
+-- deaths by ability
+t|name|role|spell|killer_name
+

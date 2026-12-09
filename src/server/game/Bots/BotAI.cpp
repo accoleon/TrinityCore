@@ -242,7 +242,7 @@ namespace
     // bot leaves it for a fight enemy it sees, and how long it then leaves it alone.
     constexpr uint32 BOT_SIGHT_BLOCKED_MS = 4000;
     constexpr float BOT_SIGHT_BLOCKED_MOVE_YD = 2.0f;
-    constexpr uint32 BOT_SIGHT_BLOCKED_FORGET_MS = 8000;
+    constexpr uint32 BOT_SIGHT_BLOCKED_FORGET_MS = 30000;
 
     // How often the fight's posture re-states itself while it lasts. The line is
     // the evidence for "where does each role stand" (a movement generator's state
