@@ -369,7 +369,8 @@ public:
         bool Bidirectional = false;
         std::string Kind;
         /// Kind `use` - the object the crossing uses near mouth A (`UseType` 1 gameobject, 2 creature, 0 =
-        /// a physical link), with the gossip option to choose when `HasGossip`.
+        /// a physical link), with the gossip option to choose when `HasGossip`. Kind `drop` with a gameobject - the
+        /// object near mouth A whose use grants the slow fall the drop needs (BotSteer's open-world crossing).
         uint8 UseType = 0;
         uint32 UseEntry = 0;
         bool HasGossip = false;

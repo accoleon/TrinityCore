@@ -453,6 +453,13 @@ BotWalkValidator::Result BotWalkValidator::Validate(Unit const* unit, Movement::
                 auto refuse = [&](Reason why, float ground, float detail) { out.Why = why; out.Ground = ground; out.Detail = detail; return Verdict::Fail; };
                 float g = map->GetHeight(phase, jx, jy, probeTop, true, GROUND_SEARCH_YD);
                 ++r.Probes;
+                // A deliberate drop into a pit deeper than the ground search: the floor under it is searched down to the
+                // drop's foot (the leg's last point), so the fall into it is judged like a shallower one.
+                if (!(g > INVALID_HEIGHT) && options.DeliberateDrop && probeTop - path.back().z > GROUND_SEARCH_YD)
+                {
+                    g = map->GetHeight(phase, jx, jy, probeTop, true, probeTop - path.back().z + Z_TOL_BELOW_YD + 1.0f);
+                    ++r.Probes;
+                }
                 // The navmesh line can dip under a tread or a ramp that rises a little (its detail error): the descend
                 // probe then starts under that tread and reads the floor below it as a drop. Where it reads a drop, the
                 // surface within one step-up over the walker is taken instead when it lies closer to the line - a riser
