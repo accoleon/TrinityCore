@@ -4076,8 +4076,11 @@ float BotRotationMgr::LongestRotationSpellRange(Player* bot, float minRange, flo
         if (!info || info->IsPositive())
             continue;
 
+        // The band is tested on the spell's own range (a utility spell's long reach stays out); the answer is the
+        // reach the bot's modifiers give it (a +30% range passive makes a 40 yd shot reach 52 yd).
+        float const baseRange = info->GetMaxRange(false, nullptr);
         float const range = info->GetMaxRange(false, bot);
-        if (range <= minRange || range > maxRange || range <= best)
+        if (baseRange <= minRange || baseRange > maxRange || range <= best)
             continue;
 
         best = range;
