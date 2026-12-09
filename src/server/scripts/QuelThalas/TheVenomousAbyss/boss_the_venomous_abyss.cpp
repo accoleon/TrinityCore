@@ -213,7 +213,7 @@ enum VenomousAbyssSpells : uint32
     SPELL_GUILLOTINE_HIT            = 1283489,
     SPELL_DEFILEMENT                = 1298381, // 8 s channel, Stage Three
     SPELL_BLIGHTED_SEVER            = 1307292, // 3 s cast at the tank, Stage Three
-    SPELL_GHASTLY_REGENERATION      = 1304033, // the Intermission: Zul'jan is raised
+    SPELL_GHASTLY_REGENERATION      = 1304033, // the Intermission: Zul'jan heals 2% of his maximum health every second for 35 s and takes 100% more damage
     SPELL_GHASTLY_REGENERATION_AURA = 1304498,
     // Hex Lord Malacrass
     SPELL_DREADFUL_PRESENCE         = 1288624, // aura: damage every 2 s
@@ -225,7 +225,8 @@ enum VenomousAbyssSpells : uint32
     SPELL_SOUL_SEVER                = 1286620, // 4 s cast at the tank
     SPELL_ETERNAL_NIGHTFALL         = 1286918, // 15 s cast
     SPELL_DEATHGUARD                = 1304028, // the Intermission
-    SPELL_SOULBINDING               = 1304032,
+    SPELL_SOULBINDING               = 1304032, // the Intermission: Malacrass heals 2% of his maximum health every second for 35 s
+    SPELL_SOULBOUND                 = 1313196, // Stage Three: the damage either boss takes is also dealt to the other
     SPELL_SPIRIT_ERASURE            = 1287722, // a fragment of Malacrass is stepped on: raid damage
     SPELL_RECLAIM_ESSENCE           = 1287718, // a fragment of Malacrass reaches Zul'jan: Zul'jan heals
     // Manifestation of Dread
@@ -591,20 +592,30 @@ struct VenomousAbyssBossAI : public BossAI
         Creature* partner = HealthPartner();
         if (!partner || !partner->IsAlive())
             return;
-        VenomousAbyssBossAI* partnerAI = PoolAI(partner);
         uint32 const forwarded = uint32(std::min<uint64>(uint64(damage) * partner->GetMaxHealth() / std::max<uint64>(me->GetMaxHealth(), 1),
             partner->GetHealth()));
+        DealForwardedDamage(attacker, partner, forwarded);
+        TC_LOG_INFO("scripts.venomous_abyss", "The Venomous Abyss: [3492 t={:.1f}s] shared health: {} ({}) takes {} -> {:.1f}% health, {} ({}) {:.1f}% health",
+            instance->GetData(DATA_ENCOUNTER_ELAPSED + DATA_ULATEK) / 1000.0f, me->GetName(), me->GetEntry(), damage,
+            me->GetHealthPct(), partner->GetName(), partner->GetEntry(), partner->GetHealthPct());
+    }
+
+    // True while this creature takes damage another creature of its encounter forwards to it.
+    bool ReceivingSharedDamage() const { return _receivingSharedDamage; }
+
+    // Deals `amount` to `partner` as damage forwarded from this creature: the partner does not forward it back, and the
+    // encounter report does not count it as the attacker's damage a second time.
+    static void DealForwardedDamage(Unit* attacker, Creature* partner, uint32 amount)
+    {
+        VenomousAbyssBossAI* partnerAI = PoolAI(partner);
         if (partnerAI)
             partnerAI->_receivingSharedDamage = true;
         {
             BotEncounterReport::ForwardedDamageScope forwarding;
-            Unit::DealDamage(attacker, partner, forwarded, nullptr, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NORMAL, nullptr, false);
+            Unit::DealDamage(attacker, partner, amount, nullptr, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NORMAL, nullptr, false);
         }
         if (partnerAI)
             partnerAI->_receivingSharedDamage = false;
-        TC_LOG_INFO("scripts.venomous_abyss", "The Venomous Abyss: [3492 t={:.1f}s] shared health: {} ({}) takes {} -> {:.1f}% health, {} ({}) {:.1f}% health",
-            instance->GetData(DATA_ENCOUNTER_ELAPSED + DATA_ULATEK) / 1000.0f, me->GetName(), me->GetEntry(), damage,
-            me->GetHealthPct(), partner->GetName(), partner->GetEntry(), partner->GetHealthPct());
     }
 
     void Cast(uint32 spellId, Unit* target, bool triggered, std::string_view note = {})
@@ -2423,10 +2434,14 @@ private:
     float _bearing = 0.0f;
 };
 
-// 257911 - Zul'jan, 259854 - Hex Lord Malacrass (DungeonEncounter 3429), Normal abilities. Four stages, each driven by
-// health: Stage One is Zul'jan alone (Malacrass waits); when Zul'jan's health runs out he is held at 1 health and Stage Two
-// begins with Malacrass; when Malacrass's health runs out the Intermission begins (Deathguard, then Soulbinding raises
-// Zul'jan again) and Stage Three has both bosses fighting until both are dead. Timed abilities run from the stage's start.
+// 257911 - Zul'jan, 259854 - Hex Lord Malacrass (DungeonEncounter 3429), Normal abilities. Stage One is Zul'jan alone
+// (Malacrass waits); when Zul'jan's health runs out he is held at 1 health and Stage Two begins with Malacrass; when
+// Malacrass's health runs out he is held at 1 health and the Intermission begins. The Intermission is a 38 s timer:
+// Zul'jan's maximum health rises to 230% and Malacrass's to 113%; Malacrass takes no damage (Deathguard) and Soulbinding
+// heals him 2% a second; Zul'jan can be attacked, is held at 1 health and Ghastly Regeneration heals him 2% a second while
+// doubling his damage taken. Stage Three starts both bosses from the health the Intermission left them and Soulbound
+// shares their damage: what one takes is also dealt to the other, until both are dead. Timed abilities run from the
+// stage's start.
 struct boss_coiled_altar : public VenomousAbyssBossAI
 {
     boss_coiled_altar(Creature* creature) : VenomousAbyssBossAI(creature) { }
@@ -2489,9 +2504,53 @@ struct boss_coiled_altar : public VenomousAbyssBossAI
         _gloombombCount = 0;
         _venomfangs = 0;
         for (uint32 spellId : { SPELL_DREADFUL_PRESENCE, SPELL_DEATHGUARD, SPELL_SOULBINDING, SPELL_GHASTLY_REGENERATION, SPELL_GHASTLY_REGENERATION_AURA,
-                 SPELL_FANGS_OF_THE_COILED_ALTAR, SPELL_DEFILEMENT })
+                 SPELL_FANGS_OF_THE_COILED_ALTAR, SPELL_DEFILEMENT, SPELL_SOULBOUND })
             me->RemoveAurasDueToSpell(spellId);
+        RestoreMaxHealth();
+        _vessel = false;
         SetDormant(!IsZuljan());
+    }
+
+    // The Intermission raises both bosses' maximum health; a reset gives back the maximum the pull started with, and the
+    // regeneration the Intermission and Stage Three turn off.
+    void RestoreMaxHealth()
+    {
+        me->SetRegenerateHealth(true);
+        if (!_healthRaised)
+            return;
+        _healthRaised = false;
+        me->SetStatPctModifier(UNIT_MOD_HEALTH, TOTAL_PCT, _healthPctModifier);
+        if (me->IsAlive())
+            me->SetFullHealth();
+    }
+
+    // The Intermission's maximum health: `pct` of the pull's, through the health modifier so a later stat update keeps it;
+    // the current health is kept. Neither boss regenerates from here on: the core heals a raid boss that cannot reach its
+    // victim by a third of its maximum health every 2 s.
+    void RaiseMaxHealth(uint32 pct)
+    {
+        me->SetRegenerateHealth(false);
+        uint64 const health = me->GetHealth();
+        uint64 const before = me->GetMaxHealth();
+        if (!_healthRaised)
+        {
+            _healthRaised = true;
+            _healthPctModifier = me->GetPctModifierValue(UNIT_MOD_HEALTH, TOTAL_PCT);
+        }
+        me->SetStatPctModifier(UNIT_MOD_HEALTH, TOTAL_PCT, _healthPctModifier * pct / 100.0f);
+        me->SetHealth(std::max<uint64>(health, 1));
+        LogEncounter(me, DATA_COILED_ALTAR, Trinity::StringFormat("{} ({}) maximum health {} -> {} ({}%), health {}", me->GetName(),
+            me->GetEntry(), before, me->GetMaxHealth(), pct, me->GetHealth()));
+    }
+
+    // Zul'jan in the Intermission: attackable and holding his threat list, but rooted and not swinging while Ghastly
+    // Regeneration raises him.
+    void SetVessel(bool vessel)
+    {
+        _vessel = vessel;
+        if (vessel)
+            SetDormant(false);
+        me->SetControlled(vessel, UNIT_STATE_ROOT);
     }
 
     // A dormant boss stands passive, cannot be targeted and takes no damage: Malacrass in Stage One, Zul'jan after his
@@ -2541,7 +2600,10 @@ struct boss_coiled_altar : public VenomousAbyssBossAI
 
     void EnterEvadeMode(EvadeReason why) override
     {
+        _vessel = false;
+        me->SetControlled(false, UNIT_STATE_ROOT);
         VenomousAbyssBossAI::EnterEvadeMode(why);
+        RestoreMaxHealth();
         SetDormant(!IsZuljan());
     }
 
@@ -2551,18 +2613,26 @@ struct boss_coiled_altar : public VenomousAbyssBossAI
         SetDormant(!IsZuljan());
     }
 
-    void DamageTaken(Unit* /*attacker*/, uint32& damage, DamageEffectType /*damageType*/, SpellInfo const* /*spellInfo*/) override
+    void DamageTaken(Unit* attacker, uint32& damage, DamageEffectType /*damageType*/, SpellInfo const* /*spellInfo*/) override
     {
         if (_dormant)
         {
             damage = 0;
             return;
         }
+        if (_stage == STAGE_THREE)
+        {
+            ShareSoulboundDamage(attacker, damage);
+            return;
+        }
         if (damage < me->GetHealth())
             return;
 
+        // The Intermission's Zul'jan cannot die: he is held at 1 health while Ghastly Regeneration heals him.
+        if (_stage == STAGE_INTERMISSION && IsZuljan())
+            damage = me->GetHealth() - 1;
         // The first two stages end when the boss's health runs out: it is held at 1 health.
-        if (_stage == STAGE_ONE && IsZuljan())
+        else if (_stage == STAGE_ONE && IsZuljan())
         {
             damage = me->GetHealth() - 1;
             EndStageOne();
@@ -2572,6 +2642,29 @@ struct boss_coiled_altar : public VenomousAbyssBossAI
             damage = me->GetHealth() - 1;
             EndStageTwo();
         }
+    }
+
+    // Soulbound: the damage one boss takes is also dealt, in the same amount, to the other while it lives. The forwarded
+    // part is not the attacker's damage a second time, so the recorded damage of Stage Three is the larger pool.
+    void ShareSoulboundDamage(Unit* attacker, uint32 damage)
+    {
+        if (!damage || ReceivingSharedDamage())
+            return;
+        Creature* partner = Partner();
+        if (!partner || !partner->IsAlive())
+            return;
+        uint32 const forwarded = uint32(std::min<uint64>(damage, partner->GetHealth()));
+        DealForwardedDamage(attacker, partner, forwarded);
+        _sharedForwarded += forwarded;
+        uint32 const now = getMSTime();
+        if (_sharedLogMs && getMSTimeDiff(_sharedLogMs, now) < 2000 && partner->IsAlive())
+            return;
+        _sharedLogMs = now;
+        uint64 const health = me->GetHealth() > damage ? me->GetHealth() - damage : 0;
+        LogEncounter(me, DATA_COILED_ALTAR, Trinity::StringFormat("shared health: {} ({}) takes {} -> {:.1f}% health ({}), {} forwarded to {} ({}) since the last line -> {:.1f}% health ({})",
+            me->GetName(), me->GetEntry(), damage, 100.0f * health / std::max<uint64>(me->GetMaxHealth(), 1), health, _sharedForwarded,
+            partner->GetName(), partner->GetEntry(), partner->GetHealthPct(), partner->GetHealth()));
+        _sharedForwarded = 0;
     }
 
     // Every Coalesced Venom of this boss bursts (Venom Rupture), or only those `filter` accepts.
@@ -2631,7 +2724,8 @@ struct boss_coiled_altar : public VenomousAbyssBossAI
         SetDormant(true);
         me->RemoveAurasDueToSpell(SPELL_DREADFUL_PRESENCE);
         Cast(SPELL_DEATHGUARD, me, true);
-        events.ScheduleEvent(EVENT_SOULBINDING, 3800ms);
+        RaiseMaxHealth(113);
+        events.ScheduleEvent(EVENT_SOULBINDING, 2800ms);
         events.ScheduleEvent(EVENT_STAGE_THREE, 38s);
         events.ScheduleEvent(EVENT_WIPE_CHECK, 1s);
         if (Creature* zuljan = Partner(); zuljan && zuljan->IsAIEnabled())
@@ -2645,8 +2739,11 @@ struct boss_coiled_altar : public VenomousAbyssBossAI
         for (uint32 spellId : { SPELL_DEATHGUARD, SPELL_SOULBINDING, SPELL_GHASTLY_REGENERATION, SPELL_GHASTLY_REGENERATION_AURA })
             me->RemoveAurasDueToSpell(spellId);
         me->InterruptNonMeleeSpells(false);
-        me->SetHealth(me->CountPctFromMaxHealth(IsZuljan() ? 28 : 25));
+        SetVessel(false);
         SetDormant(false);
+        Cast(SPELL_SOULBOUND, me, true);
+        LogEncounter(me, DATA_COILED_ALTAR, Trinity::StringFormat("{} ({}) starts Stage Three at {} health ({:.1f}% of {})", me->GetName(),
+            me->GetEntry(), me->GetHealth(), me->GetHealthPct(), me->GetMaxHealth()));
         DoZoneInCombat(me);
         if (Unit* victim = SelectTarget(SelectTargetMethod::MaxThreat, 0))
             AttackStart(victim);
@@ -2676,7 +2773,8 @@ struct boss_coiled_altar : public VenomousAbyssBossAI
                 events.Reset();
                 summons.DespawnAll();
                 SetDormant(true);
-                events.ScheduleEvent(EVENT_GHASTLY_REGENERATION, 3800ms);
+                RaiseMaxHealth(230);
+                events.ScheduleEvent(EVENT_GHASTLY_REGENERATION, 2900ms);
                 break;
             case ACTION_STAGE_THREE:
                 StartStageThree();
@@ -2804,6 +2902,7 @@ struct boss_coiled_altar : public VenomousAbyssBossAI
                     Cast(SPELL_BLIGHTED_SEVER, TankTarget(), false);
                     break;
                 case EVENT_GHASTLY_REGENERATION:
+                    SetVessel(true);
                     Cast(SPELL_GHASTLY_REGENERATION, me, true);
                     Cast(SPELL_GHASTLY_REGENERATION_AURA, me, true);
                     break;
@@ -2879,7 +2978,7 @@ struct boss_coiled_altar : public VenomousAbyssBossAI
             }
         }
 
-        if (!_dormant)
+        if (!_dormant && !_vessel)
             DoMeleeAttackIfReady();
     }
 
@@ -2889,6 +2988,11 @@ private:
 
     uint8 _stage = STAGE_ONE;
     bool _dormant = false;
+    bool _vessel = false;
+    bool _healthRaised = false;
+    float _healthPctModifier = 1.0f;
+    uint32 _sharedForwarded = 0;
+    uint32 _sharedLogMs = 0;
     std::vector<Position> _delugePoints;
     uint32 _fragmentWaves = 0;
     uint32 _delugeCount = 0;
@@ -3064,6 +3168,9 @@ struct npc_venomous_abyss_timed_add : public ScriptedAI
         {
             LogEncounter(me, BossId(), "Soul Fragment reaches Zul'jan: Reclaim Essence");
             zuljan->CastSpell(zuljan, SPELL_RECLAIM_ESSENCE, Triggered());
+            // Soulbinding duplicates the healing Zul'jan receives to Malacrass.
+            if (malacrass && malacrass->IsAlive())
+                malacrass->CastSpell(malacrass, SPELL_RECLAIM_ESSENCE, Triggered());
             me->DespawnOrUnsummon();
             return true;
         }
