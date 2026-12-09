@@ -3264,7 +3264,9 @@ bool AdvanceCausticWaves(Unit* caster, uint32 bossId, CausticWaveRun& run)
 
 // 268956 - Ula'tek (DungeonEncounter 3492), Normal abilities, on the timeline of the Warcraft Logs kills. Stage One to 130 s;
 // Rage of the Shackled ends it and Ula'tek dives (Stage Two: untargetable, a Doomscale Egg hatches two Doomscale Wardens);
-// Ula'tek rises at 170 s for Stage Three.
+// Ula'tek rises at 170 s for Stage Three. Ula'tek fights from where she lies, rooted like her tail Gore Rattle: a chase takes
+// her onto the raised slab south of her spawn, above a tank she then cannot reach, and a raid creature that cannot reach
+// its victim evades every attack without ever resetting.
 struct boss_ulatek : public VenomousAbyssBossAI
 {
     boss_ulatek(Creature* creature) : VenomousAbyssBossAI(creature) { }
@@ -3312,6 +3314,7 @@ struct boss_ulatek : public VenomousAbyssBossAI
         _stage = STAGE_ONE;
         _callCount = 0;
         SetDormant(false);
+        me->SetControlled(true, UNIT_STATE_ROOT);
     }
 
     // Health that reaches one creature of the pool outside DamageTaken (a heal) leaves the pair apart: the higher creature
@@ -3332,7 +3335,7 @@ struct boss_ulatek : public VenomousAbyssBossAI
         higher->SetHealth(std::max<uint64>(higher->CountPctFromMaxHealth(lower), 1));
     }
 
-    // Diving in Stage Two: passive, rooted, and neither Ula'tek nor Gore Rattle can be targeted or takes damage.
+    // Diving in Stage Two: passive, and neither Ula'tek nor Gore Rattle can be targeted or takes damage.
     void SetDormant(bool dormant)
     {
         for (Creature* creature : { me, instance->GetCreature(DATA_CREATURE_GORE_RATTLE) })
@@ -3353,7 +3356,6 @@ struct boss_ulatek : public VenomousAbyssBossAI
         }
         _dormant = dormant;
         me->SetReactState(dormant ? REACT_PASSIVE : REACT_AGGRESSIVE);
-        me->SetControlled(dormant, UNIT_STATE_ROOT);
         if (dormant)
             me->AttackStop();
     }
