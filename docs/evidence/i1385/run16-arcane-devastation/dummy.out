@@ -1,0 +1,107 @@
+# dummy_mix.sh i1385y <guid> <since>; guid 92 Wgmagedy (Arcane), 91 Kozaldy (Devastation)
+## before the fix (bots tip 9537f72685), Raider's Training Dummy 850240 (two more dummies within 12 yd: cleave rows)
+### Wgmagedy since 1796833647807
+   k        v
+--------  ------
+window_s  1816.5
+ spell   hits    dmg     pct     avg
+-------  ----  --------  ----  --------
+  44425   989  22626988  27.8   22879.0
+  30451   567  16247737  19.9   28656.0
+   7268   833  11145091  13.7   13379.0
+1295939    75   9353651  11.5  124715.0
+1295924    41   7996881   9.8  195046.0
+ 153640   404   6940322   8.5   17179.0
+ 210833    71   6261251   7.7   88187.0
+ 365350    38    791604   1.0   20832.0
+ 449569    24    103191   0.1    4300.0
+ spell   casts
+-------  -----
+  30451   1178
+1295924     82
+ 365350     39
+spell  reason  n
+### Wgmagedy primary-target damage only
+hits|dmg|dps
+268|6009338|33779.0
+
+## after the fix (c25ee515a5, Bombardments proc cooldown 1.5 s), dummy 850240
+### Wgmagedy since 1796834760575
+   k        v
+--------  -----
+window_s  705.6
+ spell   hits    dmg    pct     avg
+-------  ----  -------  ----  --------
+  30451   237  8146495  25.4   34373.0
+  44425   317  7353718  22.9   23198.0
+   7268   308  4132432  12.9   13417.0
+1295924    20  3833528  11.9  191676.0
+1295939    33  3746056  11.7  113517.0
+ 210833    25  2442611   7.6   97704.0
+ 153640   125  2087308   6.5   16698.0
+ 365350    14   274717   0.9   19623.0
+ 449569    24   103191   0.3    4300.0
+ spell   casts
+-------  -----
+  30451    497
+1295924     40
+ 365350     16
+spell  reason  n
+### Wgmagedy primary-target damage only
+hits|dmg|dps
+257|7592636|43465.0
+
+## after the fix, the lone dummy 850249 (dummy-lone.stage), since 1796835240373
+### guid 91
+   k        v
+--------  -----
+window_s  226.0
+spell   hits    dmg    pct     avg
+------  ----  -------  ----  -------
+356995   181  3564709  49.9  19695.0
+361500    73  1633482  22.9  22376.0
+434481    46   981996  13.7  21348.0
+357209   133   622077   8.7   4677.0
+359077     7   305835   4.3  43691.0
+357212     2    33979   0.5  16990.0
+spell   casts
+------  -----
+375087     45
+357208     11
+359073      8
+spell  reason  n
+-----  ------  -
+cast|cast_unverified|361469|51
+cast|cast_verified|356995|27
+cast|cast_verified|364342|10
+cast|cast_unverified|382266|8
+cast|cast_verified|382411|5
+cast|cast_verified|370553|1
+not_cast|strike_hazard|375087|32
+### guid 92
+   k        v
+--------  -----
+window_s  225.9
+ spell   hits    dmg    pct     avg
+-------  ----  -------  ----  --------
+  30451    78  2614272  31.9   33516.0
+   7268   126  1683980  20.6   13365.0
+  44425    43  1371191  16.8   31888.0
+1295924     7  1248566  15.3  178367.0
+1295939     7   769838   9.4  109977.0
+ 210833     5   442764   5.4   88553.0
+ 365350     2    54811   0.7   27406.0
+ spell   casts
+-------  -----
+  30451    163
+1295924     14
+ 365350      4
+spell  reason  n
+-----  ------  -
+cast|cast_unverified|30451|54
+cast|cast_unverified|44425|25
+cast|cast_verified|5143|14
+cast|cast_unverified|153626|8
+cast|cast_unverified|1295924|6
+cast|cast_unverified|321507|4
+cast|cast_unverified|365350|1

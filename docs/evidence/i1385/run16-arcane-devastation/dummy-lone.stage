@@ -1,0 +1,45 @@
+# Single-mechanic check at the lone Raider's Training Dummy (spawn 850249): the raid's Arcane mage and Devastation evoker, wing 4 gear, default talent build.
+
+bot Kozaldy dracthyr alliance male evoker devastation 90
+  gear
+    head=,id=244579,bonus_id=8791/8960/12214/12384/12497/13667/13696/13751/13836/14001
+    neck=,id=272229,bonus_id=6652/12838/13668
+    shoulder=,id=271499,bonus_id=6652/12846/13694/13697
+    chest=,id=271504,bonus_id=6652/12846/13690/13698
+    waist=,id=251155,bonus_id=6652/12699/12846/13440/13662/13696
+    legs=,id=271500,bonus_id=6652/12846/13693/13698
+    feet=,id=159371,bonus_id=6652/12699/12843/13440/13662
+    wrist=,id=159380,bonus_id=41/12699/12843/13440/13662/13696
+    hands=,id=271502,bonus_id=6652/12846/13691/13697
+    finger1=,id=252258,bonus_id=6652/12699/12843/13440/13668
+    finger2=,id=273792,bonus_id=42/12699/12842/13440/13668
+    trinket1=,id=273796,bonus_id=6652/12846
+    trinket2=,id=270167,bonus_id=6652/12846/13334
+    back=,id=272225,bonus_id=6652/12841/13662
+    main_hand=,id=273778,bonus_id=6652/12854
+    off_hand=,id=245769,bonus_id=8790/8960/12214/12497/12693/13667/13751/13835/14001
+  at 0 -8762 357 101.2
+  goal none
+  .bots target Kozaldy victim spawn 850249
+
+bot Wgmagedy worgen male mage arcane 90
+  gear
+    head=,id=271564,bonus_id=6652/12846/13440/13692/13696/13698
+    neck=,id=268265,bonus_id=6652/12838/13333/13668/13987
+    shoulder=,id=271562,bonus_id=6652/12846/13694/13697
+    chest=,id=271567,bonus_id=6652/12846/13690/13698
+    waist=,id=272237,bonus_id=6652/12842/13662/13696
+    legs=,id=271563,bonus_id=6652/12846/13334/13693/13698
+    feet=,id=272232,bonus_id=6652/12842/13662
+    wrist=,id=272238,bonus_id=6652/12846/13662/13696
+    hands=,id=271565,bonus_id=1574/6652/12846/13691/13697
+    finger1=,id=251148,bonus_id=6652/12699/12845/13440/13668
+    finger2=,id=272150,bonus_id=6652/12843/13668
+    trinket1=,id=250215,bonus_id=6652/12699/12846/13440
+    trinket2=,id=270164,bonus_id=6652/12846/13333
+    back=,id=272225,bonus_id=6652/12842/13662
+    main_hand=,id=272266,bonus_id=6652/12846
+    off_hand=,id=272275,bonus_id=6652/12846
+  at 0 -8762 366 101.2
+  goal none
+  .bots target Wgmagedy victim spawn 850249
