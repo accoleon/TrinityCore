@@ -4117,10 +4117,12 @@ class spell_nekzali_gravebound_advance : public AuraScript
     }
 };
 
-// 1287434 - Essence Rend: when it expires or is dispelled a Latent Cultist rises where the player stands: a 6 yd burst
-// (1292899) and a lingering area (1287198, areatrigger 42081).
+// 1287434 - Essence Rend: when it expires or is dispelled a Latent Cultist rises where the player stood: 5.1 s later
+// a 6 yd burst (1292899) strikes whoever stands there then, and a lingering area (1287198, areatrigger 42081) stays.
 class spell_nekzali_essence_rend_debuff : public AuraScript
 {
+    static constexpr Milliseconds LatentCultistRiseDelay = 5100ms;
+
     void HandleRemove(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
     {
         AuraRemoveMode const removeMode = GetTargetApplication()->GetRemoveMode();
@@ -4130,9 +4132,19 @@ class spell_nekzali_essence_rend_debuff : public AuraScript
         if (!caster || !caster->IsAlive())
             return;
         Position const pos = GetTarget()->GetPosition();
-        LogAbility(caster, DATA_NEKZALI, SPELL_LATENT_CULTIST, GetTarget(), removeMode == AURA_REMOVE_BY_EXPIRE ? "Essence Rend expires" : "Essence Rend dispelled");
-        caster->CastSpell(pos, SPELL_LATENT_CULTIST_BURST, Triggered());
-        caster->CastSpell(pos, SPELL_LATENT_CULTIST, Triggered());
+        LogAbility(caster, DATA_NEKZALI, SPELL_LATENT_CULTIST, GetTarget(), Trinity::StringFormat("{}: a Latent Cultist rises at ({:.1f}, {:.1f}) in {} ms",
+            removeMode == AURA_REMOVE_BY_EXPIRE ? "Essence Rend expires" : "Essence Rend dispelled", pos.GetPositionX(), pos.GetPositionY(),
+            LatentCultistRiseDelay.count()));
+        caster->m_Events.AddEventAtOffset([caster, pos]()
+        {
+            InstanceScript const* instance = caster->GetInstanceScript();
+            if (!caster->IsAlive() || !instance || instance->GetBossState(DATA_NEKZALI) != IN_PROGRESS)
+                return;
+            LogEncounter(caster, DATA_NEKZALI, Trinity::StringFormat("Latent Cultist rises at ({:.1f}, {:.1f}): burst {}",
+                pos.GetPositionX(), pos.GetPositionY(), uint32(SPELL_LATENT_CULTIST_BURST)));
+            caster->CastSpell(pos, SPELL_LATENT_CULTIST_BURST, Triggered());
+            caster->CastSpell(pos, SPELL_LATENT_CULTIST, Triggered());
+        }, LatentCultistRiseDelay);
     }
 
     void Register() override
