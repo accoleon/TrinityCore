@@ -1,0 +1,42 @@
+"""Warcraft Logs raid finder per-hit non-crit table: for each spec, rankings on an encounter (difficulty 1) give report/fight/player;
+the player's DamageDone events for one ability give hitType 1 (normal) amounts. amount+absorbed is the landed hit after armor,
+unmitigatedAmount the hit before armor. Prints one row per player and a pooled row per spec."""
+import sys, json, statistics
+sys.path.insert(0, '/home/accoleon/wowmidnight/tools/lib')
+import wcl as wcllib
+from pathlib import Path
+w = wcllib.Wcl(Path(sys.argv[1]))
+eid = int(sys.argv[2]); per_spec = int(sys.argv[3])
+SPECS = [("Hunter", "Marksmanship", 75), ("Hunter", "BeastMastery", 75), ("Hunter", "Survival", 1), ("Warrior", "Fury", 1),
+         ("Warrior", "Arms", 1), ("Paladin", "Retribution", 1), ("Monk", "Windwalker", 1), ("Rogue", "Outlaw", 1)]
+def pct(v, p):
+    v = sorted(v); k = (len(v) - 1) * p; f = int(k); c = min(f + 1, len(v) - 1)
+    return round(v[f] + (v[c] - v[f]) * (k - f))
+print("spec\tability\tilvl\treport\tfight\tplayer\tn_noncrit\tn_crit\tmin\tp10\tp25\tmedian\tmax\tunmit_min\tunmit_median\tarmor_keep_median")
+for cls, spec, ab in SPECS:
+    cr = w.query('{ worldData { encounter(id: %d) { characterRankings(difficulty: 1, metric: dps, className: "%s", specName: "%s", page: 1) } } }' % (eid, cls, spec))["worldData"]["encounter"]["characterRankings"]
+    picked, pooled = 0, []
+    for r in cr.get("rankings", []):
+        if picked >= per_spec: break
+        code, fid, name = r["report"]["code"], r["report"]["fightID"], r["name"]
+        t = w.query('{ reportData { report(code: "%s") { table(dataType: DamageDone, fightIDs: [%d]) } } }' % (code, fid))["reportData"]["report"]["table"]["data"]
+        ent = [e for e in t["entries"] if e.get("name") == name]
+        if not ent: continue
+        sid, ilvl = ent[0]["id"], ent[0].get("itemLevel")
+        evs, start = [], None
+        while True:
+            q = '{ reportData { report(code: "%s") { events(dataType: DamageDone, fightIDs: [%d], sourceID: %d, abilityID: %d, limit: 10000%s) { data nextPageTimestamp } } } }' % (code, fid, sid, ab, (", startTime: %d" % start) if start else "")
+            ev = w.query(q)["reportData"]["report"]["events"]
+            evs += [e for e in ev["data"] if e.get("type") == "damage" and e.get("sourceID") == sid]
+            start = ev.get("nextPageTimestamp")
+            if not start: break
+        nc = [e for e in evs if e.get("hitType") == 1 and not e.get("tick")]
+        if len(nc) < 5: continue
+        amt = [e.get("amount", 0) + e.get("absorbed", 0) for e in nc]
+        un = [e.get("unmitigatedAmount") for e in nc if e.get("unmitigatedAmount")]
+        keep = [(e.get("amount", 0) + e.get("absorbed", 0)) / e["unmitigatedAmount"] for e in nc if e.get("unmitigatedAmount")]
+        crit = sum(1 for e in evs if e.get("hitType") == 2)
+        picked += 1; pooled.append((ilvl, amt, un))
+        print("%s-%s\t%d\t%s\t%s\t%d\t%s\t%d\t%d\t%d\t%d\t%d\t%d\t%d\t%s\t%s\t%s" % (cls, spec, ab, ilvl, code, fid, name, len(nc), crit, min(amt), pct(amt, .1), pct(amt, .25), pct(amt, .5), max(amt),
+              min(un) if un else "-", pct(un, .5) if un else "-", round(statistics.median(keep), 3) if keep else "-"))
+    sys.stdout.flush()
