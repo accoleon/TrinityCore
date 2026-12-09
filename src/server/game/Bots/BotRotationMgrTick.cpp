@@ -4411,6 +4411,24 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
     bool const sittingToRecover = !bot->IsInCombat() && !bot->IsStandState()
         && (sBotQuestMgr->IsDrinking(bot) || sBotQuestMgr->IsEating(bot)) && !IsReadyForCombat(bot);
 
+    // TEMP-TRACE: where an Efflorescence rule is dropped.
+    auto traceDrop = [&](BotRotationDsl::Rule const& r, char const* stage)
+    {
+        if (!debug || r.Action.SpellId != 145205)
+            return;
+        if (!StateFor(bot).RefusalLogged.Due((uint64(145205) << 8) | 0xF0u | (uint64(stage[0]) << 40) | (uint64(stage[1]) << 48)))
+            return;
+        SpellInfo const* const info = sSpellMgr->GetSpellInfo(145205, DIFFICULTY_NONE);
+        SpellHistory* const history = bot->GetSpellHistory();
+        Unit* const tank = ctx.UnitFor(BotRotationDsl::TargetKind::GroupTank);
+        FightSpan(BotEvent("Combat", "rotation", "trace").Bot(bot), bot).Str("stage", stage).UInt("line", r.Line)
+            .Bool("knows", bot->HasSpell(145205)).Bool("is_ready", info && history->IsReady(info))
+            .Bool("gcd", info && history->HasGlobalCooldown(info)).Bool("in_combat", bot->IsInCombat())
+            .Str("tank", tank ? tank->GetName() : std::string()).Bool("at", bot->GetAreaTrigger(145205) != nullptr)
+            .UInt("at_count", uint32(bot->GetAreaTriggers(145205).size()))
+            .UInt("cast_id", info ? static_cast<Unit const*>(bot)->GetCastSpellInfo(info).SpellInfo->Id : 0).Emit();
+    };
+
     for (BotRotationDsl::Rule const& rule : program.Rules())
     {
         // The early match reads the target-side gates on whatever `StepTarget` the previous rule
@@ -4424,7 +4442,12 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
         bool const earlyMatch = BotRotationDsl::Program::Match(rule, ctx);
         if (!earlyMatch && rule.Action.Target != BotRotationDsl::TargetKind::PartyMember
             && rule.Action.Target != BotRotationDsl::TargetKind::GroupTank)
+        {
+            traceDrop(rule, "early_match");
             continue;
+        }
+        if (!earlyMatch)
+            traceDrop(rule, "early_nomatch_kept");
 
         BotRotationDsl::Action const& action = rule.Action;
 
@@ -4505,7 +4528,11 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
         if (!spellInfo || spellInfo->IsPassive())
             continue;
         if (!bot->HasSpell(spellId))
+        {
+            traceDrop(rule, "has_spell");
             continue;
+        }
+        traceDrop(rule, "reached");
 
         // Resolve the engine override (Divine Toll -> Hammer of Light, ...) like the player
         // path. resolved before the default target and the gates, because both must read the
@@ -4589,6 +4616,7 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
         }
         else if (!target)
         {
+            traceDrop(rule, "no_target");
             // A `party_member` rule with nobody to heal is the healer's own "heals nothing" line
             //, logged on *change* rather than once per tick: it is the one
             // place both halves of the anti-overheal gate are visible ("nobody is below the band",
@@ -4618,7 +4646,11 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
         bool const matched = BotRotationDsl::Program::Match(rule, ctx);
         ctx.PartyMemberStep = false;
         if (!matched)
+        {
+            traceDrop(rule, "rematch");
             continue;
+        }
+        traceDrop(rule, "matched");
 
         // A charge or leap is not started while one is already moving the bot (see
         // `SpellMovesCaster`); the walk goes on to the next rule, which is not a refusal.
