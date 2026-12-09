@@ -1,0 +1,27 @@
+== Hrwarr gear: the shield 237831 replaced by an off-hand weapon (BotGearMgr own_spec pass)
+        utc             type                                                                                                                payload
+-------------------  ----------  -----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+2026-12-09 00:23:50  equipped    {"item":277809,"type_key":"TH_SWORD","slot":16,"score":1155.9266357421875,"replaced_score":249.19810485839844,"replaced_item":237831,"spec":72}
+2026-12-09 00:23:50  role_piece  {"role":"own_spec","item":237831,"slot":16,"outcome":"replaced_destroyed","usable":false,"upgrade":false,"best_slot":255,"score":0,"worn_score":0,"reason":"ilvl 331 replaced by 277809"}
+2026-12-09 00:23:50  role_set    {"role":"own_spec","spec":72,"shield_tank":false,"result":"provisioned","picks":1,"scanned":313,"scored":20,"carried":0,"scaled_up":0,"level_scaling":0,"worn_better":0,"conjured":1,"equipped":1,"dropped":0,"below_band":0}
+
+== Hrwarr refusals over the whole slice run (before the gear fix: sword 237839 + shield 237831)
+        utc                spell                     result
+-------------------  -----------------  --------------------------------
+2026-12-09 00:20:24  184367             SPELL_FAILED_EQUIPPED_ITEM_CLASS
+2026-12-09 00:20:25  85288              SPELL_FAILED_EQUIPPED_ITEM_CLASS
+2026-12-09 00:20:50  85288 (-> 335097)  SPELL_FAILED_EQUIPPED_ITEM_CLASS
+
+== Kill Command pet attack power, every boot of the slice (0.22 x ranged attack power before StatSystem.cpp, 1.0 after)
+ name   pet_ap  owner_rap  n        first_utc
+------  ------  ---------  --  -------------------
+Kevyn      702       3275  14  2026-12-09 00:16:00
+Wghunt     682       3184  37  2026-12-09 00:17:05
+Kevyn     3257       3275  27  2026-12-09 00:24:55
+Wghunt    3166       3184  51  2026-12-09 00:24:55
+
+== Kill Command 83381 average hit per pet attack power
+    era      hits  avg_hit
+-----------  ----  -------
+pet_ap 3257    27  23793.0
+pet_ap 702     13   4614.0
