@@ -1,0 +1,17 @@
+# sqlite3 -header -column stacks/active/i1643/logs/worldserver/bots-events.sqlite < fight-revives.sql   (fix, slice i1643)
+id           name            result  lfg_dungeon  fight_s  deaths  entrance_revives_in_fight  other_revives_in_fight  held_encounter_rows
+--  -----------------------  ------  -----------  -------  ------  -------------------------  ----------------------  -------------------
+ 1  Nek'zali the Soulcoiler  kill           3316    308.3       0                          0                       0                    0
+ 2  The Twin Fangs           kill           3316    664.2      10                          0                       1                    8
+
+# baseline: same query on stacks/active/i1631/logs/worldserver/bots-events.sqlite (bots a0c01db9ea3a era, item 1631 run 2 = encounters 5-6)
+id           name            result  lfg_dungeon  fight_s  deaths  entrance_revives_in_fight  other_revives_in_fight  held_encounter_rows
+--  -----------------------  ------  -----------  -------  ------  -------------------------  ----------------------  -------------------
+ 1  Nek'zali the Soulcoiler  kill           3316    293.5       0                          0                       0                    0
+ 2  The Twin Fangs           wipe           3316    181.6       1                          0                       0                    0
+ 3  Nek'zali the Soulcoiler  kill           3316    309.9       0                          0                       0                    0
+ 4  The Twin Fangs           kill           3316    510.3      10                          8                       2                    0
+ 5  Nek'zali the Soulcoiler  kill           3316    369.5       9                          3                       2                    0
+ 6  The Twin Fangs           kill           3316    616.2      10                          8                       2                    0
+ 7  Nek'zali the Soulcoiler  kill           3316    331.0       0                          0                       0                    0
+ 8  Nek'zali the Soulcoiler  kill           3316    457.2       5                          0                       3                    0

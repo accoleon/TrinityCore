@@ -1,0 +1,19 @@
+# The client's release state for Andra (client character, raid member, killed by `.die` at t=03:49:25 UTC
+# during The Twin Fangs, encounter 2). Inside the encounter the client is in chat messaging lockdown
+# (chat_lockdown 1), so `.wth` gets no reply; the state bar (`./client.sh i1643 read`) carries the
+# DEATH popup's Release button pinned with `/wth ui select StaticPopup1Button1` (ui_sel_enabled = IsEnabled()).
+
+## during the encounter, 4 s after the death (./client.sh i1643 read)
+{"ui_sel_x": 523, "ui_sel_y": 161, "ui_sel_w": 113, "ui_sel_h": 20, "ui_sel_enabled": 0, "ui_sel_hover": 0, "chat_lockdown": 1}
+## during the encounter, 19 s after the death
+{'ui_sel_x': 523, 'ui_sel_y': 161, 'ui_sel_enabled': 0, 'chat_lockdown': 1}
+## typed `/run RepopMe()` then: no `HandleRepopRequest ... release refused` and no `RepopAtGraveyard` line in
+## Server.log within 20 s (observe wait timed out) - the client sent no CMSG_REPOP_REQUEST.
+
+## after "closed kill after 664.2 s" (./client.sh i1643 read)
+{'ui_sel_x': 523, 'ui_sel_y': 172, 'ui_sel_w': 113, 'ui_sel_h': 20, 'ui_sel_enabled': 1, 'chat_lockdown': 0}
+## observe i1643 wth eval Andra 'local C=C_InstanceEncounter return {ip=C.IsEncounterInProgress(),sup=C.IsEncounterSuppressingRelease(),dead=UnitIsDead("player"),pop=StaticPopup_Visible("DEATH") or "none",en=StaticPopup1Button1:IsEnabled(),t=StaticPopup1.Text:GetText()}'
+req=11 player=Andra ok=1
+{"results":[{"dead":true,"en":true,"ip":false,"pop":"StaticPopup1","sup":false,"t":"You have died. Release to the nearest graveyard?"}]}
+## real click on the button centre (./client.sh i1643 click 579 182 left) -> Server.log:
+INFO RepopAtGraveyard: Andra Player-1-00000004 released on map 3004 instance 1 to map 3004 (471.9, -1.9, 510.2), the dungeon entrance

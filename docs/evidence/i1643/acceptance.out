@@ -1,0 +1,5 @@
+PASS  4  log  1 >= 1  BotEncounterReport: encounter 2 'The Twin Fangs' .* closed k
+PASS  5  log  1 == 1  RepopAtGraveyard: Andra .* released on map 3004 instance 1 t
+PASS  6  log  0 == 0  RepopAtGraveyard: .* released on map 3004 .*\(-45
+PASS  7  db  3004 471.9 -1.9 510.2 == 3004 471.9 -1.9 510.2  SELECT CONCAT(map, ' ', ROUND(position_x,1), ' ', ROUND(posi
+check: 4 passed, 0 failed

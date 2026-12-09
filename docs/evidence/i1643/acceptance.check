@@ -1,0 +1,7 @@
+# Item 1643 acceptance on slice i1643 (raid finder wing 3316, The Soulcoilers; Andra = the client character).
+# The human release: refused by the client during The Twin Fangs (no CMSG_REPOP_REQUEST reached the server),
+# accepted after the kill, landing at the wing 3316 port-in point.
+log Server.log "BotEncounterReport: encounter 2 'The Twin Fangs' .* closed kill" >= 1
+log Server.log "RepopAtGraveyard: Andra .* released on map 3004 instance 1 to map 3004 \(471\.9, -1\.9, 510\.2\), the dungeon entrance" == 1
+log Server.log "RepopAtGraveyard: .* released on map 3004 .*\(-45" == 0
+db "SELECT CONCAT(map, ' ', ROUND(position_x,1), ' ', ROUND(position_y,1), ' ', ROUND(position_z,1)) FROM characters WHERE guid = 4" == "3004 471.9 -1.9 510.2"
