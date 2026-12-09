@@ -1,0 +1,40 @@
+# lfr-button - the Group Finder's Raid Finder button on a level 90 character (Andra, guid 4), from a stopped
+# client and a freshly restarted worldserver (the assert-log counts read this boot's Server.log).
+# reads: pixels measured on slice i1385ab (1280x720, UI scale 720/768) from each frame's GetCenter()*GetEffectiveScale():
+#   GroupFinderFrame.groupButton2 (Raid Finder) 120,316; groupButton1 (Dungeon Finder) 119,231;
+#   the character list's Andra row 1056,210 (top row);
+#   RaidFinderQueueFrame.SelectionDropdown 441,229; RaidFinderFrameFindRaidButton / LFDQueueFrameFindGroupButton 383,495.
+launch --wait 300
+wait-screen character-list 60
+click 1056 210
+enter-world
+assert-db "SELECT name FROM characters WHERE guid=4 AND online=1" == Andra
+wth-char Andra
+expect 'eval HideUIPanel(PVEFrame) return {h=not PVEFrame:IsShown()}' 'results[0].h' == true
+expect 'eval local a,b=C_LFGInfo.CanPlayerUseLFR() return {a=a,b=b}' 'results[0].a' == true
+expect 'eval PVEFrame_ShowFrame("GroupFinderFrame") return {e=GroupFinderFrame.groupButton2:IsEnabled()}' 'results[0].e' == true
+shot groupfinder-after
+click 120 316
+expect 'eval return {v=RaidFinderFrame:IsVisible()}' 'results[0].v' == true
+expect 'eval local n=0 for i=1,GetNumRFDungeons() do local d={GetRFDungeonInfo(i)} local a,p,h=IsLFGDungeonJoinable(d[1]) if d[20]=="The Venomous Abyss" and (not h or a) then n=n+1 end end return {n=n}' 'results[0].n' == 4
+click 441 229
+shot raidfinder-list
+key Escape
+expect 'eval SetLFGRoles(false,false,false,true) RaidFinderQueueFrame_SetRaid(2824) return {r=RaidFinderQueueFrame.raid}' 'results[0].r' == 2824
+click 383 495
+sleep 5
+assert-log 'joined \(player\), Members: Andra\. Dungeons \(1\): 2824' == 1
+# The slice's bot fill can answer a queue within seconds, so 'proposal' passes as well as 'queued'.
+expect 'eval local m=GetLFGMode(LE_LFG_CATEGORY_RF) return {ok=(m=="queued" or m=="proposal"),m=m}' 'results[0].ok' == true
+expect 'eval local m=GetLFGMode(3) if m=="proposal" then RejectProposal() elseif m=="queued" then RaidFinderFrameFindRaidButton:Click() end return {m=m}' '$ok' == 1
+sleep 5
+expect 'eval return {n=GetLFGMode(LE_LFG_CATEGORY_RF)==nil}' 'results[0].n' == true
+click 119 231
+expect 'eval return {t=LFDQueueFrame.type}' 'results[0].t' == 2746
+click 383 495
+sleep 5
+assert-log 'joined \(player\), Members: Andra\. Dungeons \(1\): 2746' == 1
+expect 'eval local m=GetLFGMode(LE_LFG_CATEGORY_LFD) return {ok=(m=="queued" or m=="proposal"),m=m}' 'results[0].ok' == true
+expect 'eval local m=GetLFGMode(1) if m=="proposal" then RejectProposal() elseif m=="queued" then LFDQueueFrameFindGroupButton:Click() end return {m=m}' '$ok' == 1
+sleep 5
+expect 'eval return {n=GetLFGMode(LE_LFG_CATEGORY_LFD)==nil}' 'results[0].n' == true
