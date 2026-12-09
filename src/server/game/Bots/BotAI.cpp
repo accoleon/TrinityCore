@@ -3684,7 +3684,14 @@ BotAI::AssistPick BotAI::ResolvePartyAssistTarget(Player* anchor, Unit* current)
     if (!pick.Target && !sBotLfgMgr->IsPartyTank(me))
     {
         uint8 markIcon = 0;
-        if (Unit* const marked = PickMarkedTarget(&markIcon); marked && !idleWhileHit(marked))
+        // A walking add under its magic barrier is the spell casters' share (`EncounterSpreadPick`): the melee and the
+        // hunters stay on the boss until the barrier breaks.
+        bool const caster = me->GetClass() != CLASS_HUNTER && ResolveCombatPosture(me) == CombatPosture::Ranged;
+        auto const casterShare = [caster](Unit* unit)
+        {
+            return !caster && BotEncounter::IsWalkingSpreadAdd(unit) && !unit->GetAuraEffectsByType(SPELL_AURA_SCHOOL_ABSORB).empty();
+        };
+        if (Unit* const marked = PickMarkedTarget(&markIcon); marked && !idleWhileHit(marked) && !casterShare(marked))
         {
             pick.Target = marked;
             pick.Aided = anchor ? anchor : me;
