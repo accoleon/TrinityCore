@@ -992,6 +992,8 @@ bool BotHazard::IsCarriedSpotSafe(CarriedQuery const& query, float x, float y)
         return false;
     if (query.HasMinFrom && std::hypot(x - query.MinFromX, y - query.MinFromY) < query.MinFromYd)
         return false;
+    if (query.HasBeyond && (x - query.BeyondX) * query.BeyondDirX + (y - query.BeyondY) * query.BeyondDirY < query.BeyondYd)
+        return false;
     return true;
 }
 

@@ -248,10 +248,26 @@ bool DetourFor(Player const* bot, float& x, float& y, float& z)
     NoGo noGo;
     if (!bot || !ActiveNoGo(bot, noGo))
         return false;
+    float const clearance = bot->GetCombatReach() + 1.0f;
+    bool rewritten = false;
+    // A walk from outside the disk to a point inside it (a chase after a unit in the well) stops at the rim on that
+    // point's bearing.
+    if (InsideNoGo(noGo, x, y, clearance) && !InsideNoGo(noGo, bot->GetPositionX(), bot->GetPositionY(), clearance))
+    {
+        float const dx = x - noGo.X;
+        float const dy = y - noGo.Y;
+        float const angle = std::hypot(dx, dy) > 0.5f ? std::atan2(dy, dx)
+            : std::atan2(bot->GetPositionY() - noGo.Y, bot->GetPositionX() - noGo.X);
+        x = noGo.X + std::cos(angle) * (noGo.Radius + clearance + 0.5f);
+        y = noGo.Y + std::sin(angle) * (noGo.Radius + clearance + 0.5f);
+        z = bot->GetPositionZ();
+        bot->UpdateAllowedPositionZ(x, y, z);
+        rewritten = true;
+    }
     float wx = 0.0f;
     float wy = 0.0f;
-    if (!NoGoDetour(noGo, bot->GetCombatReach() + 1.0f, bot->GetPositionX(), bot->GetPositionY(), x, y, wx, wy))
-        return false;
+    if (!NoGoDetour(noGo, clearance, bot->GetPositionX(), bot->GetPositionY(), x, y, wx, wy))
+        return rewritten;
     x = wx;
     y = wy;
     z = bot->GetPositionZ();

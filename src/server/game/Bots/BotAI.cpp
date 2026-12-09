@@ -9162,6 +9162,14 @@ bool BotAI::UpdateCarriedAreaAvoidance(BotHazard::CarriedArea const& carried, Bo
                 query.AwayX = noGo.X + std::cos(noGo.Rule->Stand.Bearing) * noGo.Rule->Stand.RangedYd;
                 query.AwayY = noGo.Y + std::sin(noGo.Rule->Stand.Bearing) * noGo.Rule->Stand.RangedYd;
                 query.HasAnchor = false;
+                // The drop is on the far side of the disk from the stand, half the rule's yards past its centre: the raid's
+                // arcs and the walking adds' lanes to the disk from either flank stay clear of the lasting area.
+                query.HasBeyond = true;
+                query.BeyondX = noGo.X;
+                query.BeyondY = noGo.Y;
+                query.BeyondDirX = -std::cos(noGo.Rule->Stand.Bearing);
+                query.BeyondDirY = -std::sin(noGo.Rule->Stand.Bearing);
+                query.BeyondYd = noGo.Rule->Carried.MinYd * 0.5f;
             }
         }
     }
@@ -9275,7 +9283,8 @@ bool BotAI::UpdateCarriedAreaAvoidance(BotHazard::CarriedArea const& carried, Bo
                 float spotZ = 0.0f;
                 if (!EscapeSpotUsable(me, hold, spot.X, spot.Y, spotZ))
                     continue;
-                if (anchor && !anchor->IsWithinLOS(spot.X, spot.Y, spotZ + 2.0f))
+                // An encounter's drop far from its no-go disk is not held to the healer's sight either (the dispel waits for it).
+                if (anchor && !query.HasMinFrom && !anchor->IsWithinLOS(spot.X, spot.Y, spotZ + 2.0f))
                     continue;
                 x = spot.X;
                 y = spot.Y;
@@ -9342,7 +9351,7 @@ bool BotAI::UpdateCarriedAreaAvoidance(BotHazard::CarriedArea const& carried, Bo
                 float spotZ = 0.0f;
                 if (!EscapeSpotUsable(me, hold, spot.first, spot.second, spotZ))
                     continue;
-                if (anchor && !anchor->IsWithinLOS(spot.first, spot.second, spotZ + 2.0f))
+                if (anchor && !query.HasMinFrom && !anchor->IsWithinLOS(spot.first, spot.second, spotZ + 2.0f))
                     continue;
                 x = spot.first;
                 y = spot.second;
