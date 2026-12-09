@@ -16,6 +16,7 @@
  */
 
 #include "BotGearMgr.h"
+#include "BotStageMgr.h"
 #include "BotAI.h"
 #include "BotEventLog.h"
 #include "BotLfgMgr.h"
@@ -1546,6 +1547,10 @@ void BotGearMgr::UpdateBot(Player* bot, uint32 /*diff*/)
         return;
 
     if (!sConfigMgr->GetBoolDefault("Bot.AutoGear.Enabled", true))
+        return;
+
+    // A stage file's exact gear set is the bot's equipment until the server stops.
+    if (sBotStageMgr->IsGearPinned(bot->GetGUID()))
         return;
 
     uint32 const now = getMSTime();

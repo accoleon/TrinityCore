@@ -32,6 +32,8 @@ namespace
     /// Logins started in one world update: each completes as a `HandlePlayerLogin` in a later update, so a burst of
     /// them lands in one update together.
     constexpr uint32 MAX_LOGINS_PER_TICK = 2;
+    /// A line that holds the world update this long is logged with its time.
+    constexpr uint32 SLOW_LINE_MS = 50;
 
     uint32 _tickLogins = 0;
     uint32 _tickLines = 0;
@@ -523,7 +525,11 @@ bool BotStageMgr::RunLane(Lane& lane, uint32 nowMs)
         lane.WaitingOn.clear();
         uint32 const execStart = getMSTime();
         Execute(action, lane);
-        if (uint32 const execMs = getMSTimeDiff(execStart, getMSTime()); execMs > _run->MaxLineMs)
+        uint32 const execMs = getMSTimeDiff(execStart, getMSTime());
+        if (execMs >= SLOW_LINE_MS)
+            TC_LOG_INFO("bots", "Stage '{}' L{} took {} ms of one world update: {}", _run->Plan.File,
+                action.Loc.empty() ? std::to_string(action.LineNo) : action.Loc, execMs, action.Text);
+        if (execMs > _run->MaxLineMs)
         {
             _run->MaxLineMs = execMs;
             _run->MaxLine = action.LineNo;
@@ -644,8 +650,19 @@ std::string BotStageMgr::RunCommand(std::string const& command, bool& ok) const
     return OneLine(reply);
 }
 
-bool BotStageMgr::ApplyGear(Player* bot, BotStageAction const& action, std::string& reply) const
+bool BotStageMgr::IsGearPinned(ObjectGuid guid) const
 {
+    std::lock_guard<std::mutex> guard(_pinnedLock);
+    return _gearPinned.contains(guid);
+}
+
+bool BotStageMgr::ApplyGear(Player* bot, BotStageAction const& action, std::string& reply)
+{
+    {
+        std::lock_guard<std::mutex> guard(_pinnedLock);
+        _gearPinned.insert(bot->GetGUID());
+    }
+
     auto matches = [&](Item const* item, BotStageGearSlot const& want)
     {
         if (!item || item->GetEntry() != want.ItemId)
