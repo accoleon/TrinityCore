@@ -1,0 +1,153 @@
+encounter 11: Ula'tek (3492), Raid Finder, map 3004, kill, 5:18 (318.5 s), group 25, started 2026-12-08 21:38:07 PST
+
+Damage done
+player   spec                 role     ilvl  bot    amount    dps  share%  active%  cast/min  deaths  ref_dps  vs_ref  ref_share%  ref_n
+Geros    Paladin-Retribution  dps     320.1  bot  25137844  78924    10.6     85.9      98.3       0    55225    1.43         4.3     51
+Argyll   Shaman-Elemental     dps     315.3  bot  19938964  62602     8.4     85.4      93.4       0    57496    1.09         4.6     20
+Halsey   Warrior-Fury         dps     316.3  bot  18441864  57901     7.8     55.8      37.7       1    46316    1.25         3.7     25
+Hrwarr   Warrior-Fury         dps     316.3  bot  17369135  54533     7.3     53.2      36.4       2    46316    1.18         3.7     25
+Hrdruid  Druid-Balance        dps     319.3  bot  15994305  50217     6.8     93.2      59.2       0    51552    0.97         4.7     23
+Keelor   Mage-Frost           dps     316.7  bot  15237189  47840     6.4     85.0      42.6       0    51078    0.94         4.3     23
+Wgdruid  Druid-Balance        dps     316.1  bot  13633389  42804     5.8     83.7      50.5       0    51552    0.83         4.7     23
+Joel     Warlock-Affliction   dps     316.5  bot  12593503  39539     5.3     74.1      52.9       0    56081    0.71         4.9      4
+Gunnar   Paladin-Protection   tank    316.7  bot  12560005  39434     5.3     89.7     167.7       0    37681    1.05         3.0      9
+Wgwarr   Warrior-Arms         dps     301.8  bot  10668323  33495     4.5     54.5      29.8       1    52366    0.64         4.1     24
+Elrond   DemonHunter-Havoc    dps     316.5  bot  10595226  33265     4.5     88.2     137.9       0    58322    0.57         5.0     17
+Korban   Priest-Shadow        dps     298.7  bot   9785768  30724     4.1     89.1      52.2       0    43206    0.71         3.9     26
+Yves     Warlock-Affliction   dps     316.5  bot   9513923  29870     4.0     76.0      43.1       0    56081    0.53         4.9      4
+Kozal    Evoker-Devastation   dps     317.7  bot   8320579  26124     3.5     85.4      35.0       0    42651    0.61         3.5      9
+Bruce    Hunter-Marksmanship  dps     317.8  bot   7081959  22235     3.0     48.1      70.6       1    52931    0.42         4.6     16
+Wgmage   Mage-Arcane          dps     316.7  bot   6016946  18891     2.5     80.0      35.4       0    52574    0.36         4.5     37
+Wghunt   Hunter-Survival      dps     317.3  bot   5402288  16961     2.3     92.2      44.6       0    58992    0.29         4.9      5
+Marlon   Rogue-Outlaw         dps     313.5  bot   4125478  12953     1.7     55.9      34.9       1    41856    0.31         3.3      8
+Kevyn    Hunter-BeastMastery  dps     317.8  bot   3747568  11766     1.6     31.5      36.0       1    62261    0.19         5.2     65
+Jayson   Monk-Mistweaver      healer  315.2  bot   3508024  11014     1.5     60.8      32.2       0     3990    2.76         0.3      8
+Agdem    Shaman-Restoration   healer  319.7  bot   2760966   8668     1.2     75.9     132.4       0     6699    1.29         0.6     28
+Anders   Monk-Brewmaster      tank    301.3  bot   2506503   7870     1.1     36.6      28.6       1    35376    0.22         2.8      8
+Fanley   Paladin-Holy         healer  316.7  bot   1544993   4851     0.7     96.1      73.5       0     4083    1.19         0.4     24
+Sarsam   Druid-Restoration    healer  316.1  bot    184527    579     0.1     62.1      56.9       0     2653    0.22         0.2     22
+Zenet    Evoker-Preservation  healer  316.1  bot     53444    168     0.0     78.7      42.2       0     3060    0.05         0.3     12
+
+Healing done
+player   spec                 role     ilvl    amount     hps  share%  overheal%  ref_hps  vs_ref  ref_share%  ref_ovh%  ref_n
+Fanley   Paladin-Holy         healer  316.7  68028591  213587    38.9       33.6   126334    1.69        15.8      27.1     24
+Jayson   Monk-Mistweaver      healer  315.2  32522839  102111    18.6       22.0    57698    1.77         7.6      19.4      8
+Zenet    Evoker-Preservation  healer  316.1  17488436   54908    10.0        7.1   100894    0.54        13.6      26.4     13
+Sarsam   Druid-Restoration    healer  316.1  14598544   45834     8.4       18.5    81817    0.56        10.7      22.6     24
+Gunnar   Paladin-Protection   tank    316.7  11449058   35946     6.6       40.0    33183    1.08         4.8      19.7      9
+Agdem    Shaman-Restoration   healer  319.7  11303077   35488     6.5       11.1   114409    0.31        15.0      19.8     34
+Geros    Paladin-Retribution  dps     320.1   6065222   19043     3.5       53.1     9142    2.08         1.2      16.6     51
+Korban   Priest-Shadow        dps     298.7   2395687    7522     1.4       28.0    11294    0.67         1.4      36.9     27
+Keelor   Mage-Frost           dps     316.7   1840129    5777     1.1       54.2     8430    0.69         1.1       0.6     23
+Anders   Monk-Brewmaster      tank    301.3   1156745    3632     0.7        4.3    30418    0.12         3.9      35.4      8
+Hrdruid  Druid-Balance        dps     319.3    972173    3052     0.6       36.0     5240    0.58         0.7      14.3     23
+Wghunt   Hunter-Survival      dps     317.3    948488    2978     0.5        0.0     3987    0.75         0.5      15.0      5
+Wgdruid  Druid-Balance        dps     316.1    889640    2793     0.5       12.3     5240    0.53         0.7      14.3     23
+Argyll   Shaman-Elemental     dps     315.3    816053    2562     0.5        0.0     2670    0.96         0.4       6.3     20
+Yves     Warlock-Affliction   dps     316.5    680365    2136     0.4       37.9    12320    0.17         1.7      21.7      4
+Bruce    Hunter-Marksmanship  dps     317.8    603849    1896     0.3        0.0     3915    0.48         0.5       5.4     16
+Wgwarr   Warrior-Arms         dps     301.8    483311    1517     0.3       41.0     6963    0.22         1.0      14.6     24
+Joel     Warlock-Affliction   dps     316.5    431248    1354     0.2       63.3    12320    0.11         1.7      21.7      4
+Elrond   DemonHunter-Havoc    dps     316.5    418370    1314     0.2       35.8    10881    0.12         1.5      63.2     17
+Halsey   Warrior-Fury         dps     316.3    396254    1244     0.2        5.6     6820    0.18         0.9      23.2     25
+Hrwarr   Warrior-Fury         dps     316.3    381811    1199     0.2       20.0     6820    0.18         0.9      23.2     25
+Kevyn    Hunter-BeastMastery  dps     317.8    360626    1132     0.2        0.0     3713    0.30         0.5      61.9     64
+Wgmage   Mage-Arcane          dps     316.7    285524     896     0.2       56.0     7062    0.13         0.8       0.6     37
+Marlon   Rogue-Outlaw         dps     313.5    257785     809     0.1        0.0     5705    0.14         0.7       9.7      8
+
+Damage taken by player
+player   role      amount  absorbed   dtps  deaths
+Gunnar   tank    23574695   3860762  74016       0
+Joel     dps      8946696    634708  28090       0
+Yves     dps      8587248    450883  26961       0
+Wghunt   dps      8568268    274566  26901       0
+Sarsam   healer   8406495    336680  26394       0
+Zenet    healer   8373542    508427  26290       0
+Kozal    dps      8322533    326262  26130       0
+Wgdruid  dps      8319897    759999  26122       0
+Geros    dps      8315039   1589510  26106       0
+Fanley   healer   8233243    503321  25850       0
+Argyll   dps      8197856    723194  25738       0
+Korban   dps      8035599    486907  25229       0
+Agdem    healer   7983496    522452  25065       0
+Hrdruid  dps      7769424    726448  24393       0
+Wgmage   dps      7612394    334890  23900       0
+Keelor   dps      7568479   1943538  23762       0
+Anders   tank     7022574   4503976  22048       1
+Elrond   dps      6661127    246504  20914       0
+Jayson   healer   6113363   1214037  19194       0
+Marlon   dps      4352147    190942  13664       1
+Hrwarr   dps      4233792     63930  13293       2
+Halsey   dps      4225355    259433  13266       1
+Wgwarr   dps      3495828     63930  10976       1
+Bruce    dps      2624387     63053   8240       1
+Kevyn    dps      2469742    124599   7754       1
+
+Damage taken by ability
+  spell  ability               attacker                 amount  share%  absorbed  hits  max_hit  victims
+1286835  Necrotic Vapors       Ula'tek               113438853    60.3  11944689  6303    27442       25
+1287265  Spectral Coils        Spectral Coil          25642738    13.6    455707   145   251199       25
+      0  Melee                 Ula'tek                19779490    10.5   4870266    60   658852        2
+1307367  Rage of the Shackled  Ula'tek                16405178     8.7   1382473   125   150149       22
+1299206  Rattler Slam          Gore Rattle             6617901     3.5    400456   240    31476       24
+1303951  Savage Bellow         Venomfang Juggernaut    2117109     1.1    677042    36    71540        7
+1292403  Caustic Waves         Ula'tek                 1668968     0.9     43040    66   150149        6
+ 124255  Stagger               player                  1120516     0.6    227804   320    45778        1
+      0  Melee                 Venomfang Juggernaut     935185     0.5    656314    59    11977        4
+      0  Melee                 Weakened Doomscale       132201     0.1     42945    31     8501        2
+  32409  Shadow Word: Death    player                   119713     0.1         0     7    18461        1
+      0  Melee                 Doomscale Warden          23790     0.0      8816     7     3524        1
+      0  Melee                 Blightscale Viper         11577     0.0      3399     3     3536        1
+
+Spells of Sarsam
+player  kind    source   spell  name                amount  share%  hits  crit%    avg  casts  ref_share%  ref_used%
+Sarsam  damage          164812  Moonfire            101773    55.2    24   20.8   4241
+Sarsam  damage               0  Melee                82754    44.8    63   30.2   1314
+Sarsam  heal              8936  Regrowth           4910686    33.6   616   24.2   7972     90         8.0       62.5
+Sarsam  heal             33763  Lifebloom          2145597    14.7   385   24.2   5573     19         0.0       12.5
+Sarsam  heal             48438  Wild Growth        1972951    13.5   405   16.5   4871     11        19.6       87.5
+Sarsam  heal             81269  Efflorescence      1865232    12.8   384   24.0   4857    136         0.0       37.5
+Sarsam  heal             18562  Swiftmend          1295526     8.9    16   18.8  80970     16         0.0       16.7
+Sarsam  heal               774  Rejuvenation       1068687     7.3   154   20.8   6940     22        21.2       87.5
+Sarsam  heal            157982  Tranquility         791112     5.4    18   22.2  43951                8.7       70.8
+Sarsam  heal            474683  Aessina's Renewal   548753     3.8    10    0.0  54875                0.0        4.2
+
+Deaths
+t     player    spell  ability               killer
+0:40  Anders  1286835  Necrotic Vapors       Ula'tek
+1:51  Kevyn   1286835  Necrotic Vapors       Ula'tek
+1:58  Bruce   1287265  Spectral Coils        Spectral Coil
+2:36  Hrwarr  1307367  Rage of the Shackled  Ula'tek
+2:41  Wgwarr  1286835  Necrotic Vapors       Ula'tek
+2:44  Halsey  1286835  Necrotic Vapors       Ula'tek
+2:44  Marlon  1286835  Necrotic Vapors       Ula'tek
+2:45  Hrwarr  1286835  Necrotic Vapors       Ula'tek
+
+Targets
+ entry  name                  max_health  health_lost  damage_all  damage_players  players%  all/lost  killed
+268956  Ula'tek                166735104    166735104   166735104       166159556      99.7       1.0       1
+259555  Gore Rattle            153766832    153763127   153763127          530790       0.3       1.0       0
+269200  Weakened Doomscale      18526124     18526124    18526124        18526124     100.0       1.0       1
+269200  Weakened Doomscale      18526124     18526124    18526124        18526124     100.0       1.0       1
+264045  Doomscale Warden         6113621      6113621     6113621         6113621     100.0       1.0       1
+264045  Doomscale Warden         6113621      6113621     6113621         6113621     100.0       1.0       1
+261477  Venomfang Juggernaut     5557838      5557838     5557838         5557838     100.0       1.0       1
+261477  Venomfang Juggernaut     5557838      5557838     5557838         5557838     100.0       1.0       1
+261477  Venomfang Juggernaut     5557838      2877528     2877528         2877528     100.0       1.0       0
+268164  Doomscale Egg           55578372      1262572     1262572         1262572     100.0       1.0       0
+261477  Venomfang Juggernaut     5557838      1211108     1211108         1211108     100.0       1.0       0
+261915  Blightscale Viper         555784       555784      555784          555784     100.0       1.0       1
+261915  Blightscale Viper         555784       555784      555784          555784     100.0       1.0       1
+261915  Blightscale Viper         555784       555784      555784          555784     100.0       1.0       1
+263535  Blightscale Clutch        370523       370523      370523          370523     100.0       1.0       1
+263535  Blightscale Clutch        370523       370523      370523          370523     100.0       1.0       1
+263535  Blightscale Clutch        370523       370523      370523          370523     100.0       1.0       1
+263535  Blightscale Clutch        370523       370523      370523          370523     100.0       1.0       1
+263535  Blightscale Clutch        370523       344088      344088          344088     100.0       1.0       0
+261477  Venomfang Juggernaut     5557838       321746      321746          321746     100.0       1.0       0
+268164  Doomscale Egg           55578372       285228      285228          285228     100.0       1.0       0
+263535  Blightscale Clutch        370523       185487      185487          185487     100.0       1.0       0
+
+check: health lost over the targets 390530598, damage_all 390530598, damage_players 236722713; player damage rows (amount only, absorbs and overkill excluded) 236722713
+reference: Warcraft Logs encounter 3492 difficulty 1, 30 kill fights; 2 live queries, 94 cached; 1.0 points
+(times PST (America/Los_Angeles; --utc for UTC); the rows: tools/telemetry/telemetry i1385o encounter 11 --json)
