@@ -3878,6 +3878,18 @@ bool EvalRelOp(ByteBuffer& buffer, Map const* map)
     return false;
 }
 
+std::vector<int32> ConditionMgr::GetPassedTimeEvents()
+{
+    std::vector<int32> passed;
+    time_t const now = GameTime::GetGameTime();
+    for (auto const& [timeEventId, startTime] : g_timeEventStartTimes)
+        if (now >= startTime)
+            passed.push_back(int32(timeEventId));
+
+    std::ranges::sort(passed);
+    return passed;
+}
+
 bool ConditionMgr::IsMeetingWorldStateExpression(Map const* map, WorldStateExpressionEntry const* expression) try
 {
     ByteBuffer buffer(HexStrToByteVector(expression->Expression));

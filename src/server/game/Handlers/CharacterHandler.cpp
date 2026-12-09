@@ -32,6 +32,7 @@
 #include "CharacterCache.h"
 #include "CharacterPackets.h"
 #include "Chat.h"
+#include "ConditionMgr.h"
 #include "Common.h"
 #include "DB2Stores.h"
 #include "DatabaseEnv.h"
@@ -1627,6 +1628,14 @@ void WorldSession::HandlePlayerLogin(LoginQueryHolder const& holder)
         seasonInfo.WeeklyRewardChestsEnabled = sWeeklyRewardMgr->IsEnabled();
 
         SendPacket(seasonInfo.Write());
+    }
+
+    // The client evaluates TimeEvent terms of WorldStateExpressions (the raid finder and season gates)
+    // from this list.
+    {
+        WorldPackets::Battleground::PastTimeEvents pastTimeEvents;
+        pastTimeEvents.TimeEventIDs = ConditionMgr::GetPassedTimeEvents();
+        SendPacket(pastTimeEvents.Write());
     }
 
     SendMythicPlusAllMapStats();

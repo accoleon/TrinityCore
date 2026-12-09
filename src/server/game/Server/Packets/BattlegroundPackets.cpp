@@ -20,6 +20,15 @@
 
 namespace WorldPackets::Battleground
 {
+WorldPacket const* PastTimeEvents::Write()
+{
+    _worldPacket << Size<uint32>(TimeEventIDs);
+    for (int32 timeEventId : TimeEventIDs)
+        _worldPacket << int32(timeEventId);
+
+    return &_worldPacket;
+}
+
 WorldPacket const* SeasonInfo::Write()
 {
     _worldPacket << CurrentPvpSeasonEnd;
