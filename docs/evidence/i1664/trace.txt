@@ -1,0 +1,17 @@
+# console reads on the baseline build (bot at map 0 (-9054.81, 884.89, 71.45))
+bots walkprobe Lumenhald -9054.81 884.89 71.45
+walkprobe map 0 (-9054.81,884.89,71.45): grid=126.67 vmap=71.45 go_floor=-inf height=71.45 height_novmap=-200000.00 go_floor_doors_open=-inf height_doors_open=71.45
+bots walkprobe Lumenhald -9055.77 885.18 71.45
+walkprobe map 0 (-9055.77,885.18,71.45): grid=126.81 vmap=68.04 go_floor=-inf height=68.04 height_novmap=-200000.00 go_floor_doors_open=-inf height_doors_open=68.04
+bots navpath Lumenhald -9060.92 886.66 68.44 4096 256 8
+  wide: nodes=4096 maxpolys=256 sp=28,13#202:f1a11@(-9056.3,885.6,69.7) ep=28,13#209:f1a11@(-9060.9,886.7,68.8) status=ok searched=2 npolys=2 ...
+  gen : type=1 points=3 polys=2 end=(-9060.9,886.7,68.4) last=(-9060.9,886.7,68.4) nav=1190 sp=28,13#202:f1a11/2.4 ep=28,13#209:f1a11/0.4 ...
+# vmap height probed from z 85 on a 0.5 yd grid around the bot (rows dx, columns dy -1.5..1.5; -200000 = nothing below):
+-1.5: 78.14 78.76 79.23 79.70 80.17 80.76 81.42
+-1:   71.23 78.05 78.52 78.99 79.46 79.93 80.41
+-0.5: none none 71.40 71.79 78.28 78.77 79.26
+0:    none none none 71.45 71.53 71.61 77.99
+0.5..2.5: none
+# Reading: the bot stands on a thin collision ledge at z 71.4-71.8 at the foot of the room's wall (solid geometry east of it),
+# with no navmesh polygon under it; the nearest polygon point is (-9056.3, 885.6, 69.7), 1.66 yd beside and 1.75 yd below,
+# inside FloorExitApplies' off-mesh box (3 yd x 2.5 yd), so the bot counted as on the navmesh and no floor exit was planned.
