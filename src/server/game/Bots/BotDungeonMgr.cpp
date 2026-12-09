@@ -392,6 +392,10 @@ namespace
     /// tick, and keeps a corpse that is *not* coming back (recovery off, or a member that cannot
     /// be revived) from holding the run for good.
     constexpr uint32 BOT_DUNGEON_RECOVERY_HOLD_MS = 8000;
+
+    /// How long the puller waits between pulls for its healers' `ready` (a Conjured Mana Bun takes a healer
+    /// from a quarter of its mana to full in about 20 s).
+    constexpr uint32 BOT_DUNGEON_HEALER_HOLD_MS = 45000;
     /// How often the runs are checked for a party that is gone (`Update`). A run
     /// ends when no member is still in it; the check is a map lookup per run, so
     /// it does not need to run more often than this.
@@ -2014,6 +2018,96 @@ bool BotDungeonMgr::ConjureHolds(Player* bot, Run& run, uint32 now, bool movemen
         who += (who.empty() ? "" : "; ") + line;
     RunRow("run", "conjure", bot, run.Group, run.InstanceId).Str("result", "waited").UInt("seconds", boundMs / 1000)
         .Str("pending", who).Emit();
+    return false;
+}
+
+float BotDungeonMgr::HealerManaFloor(Player* bot, Run const& run, std::string& outName) const
+{
+    float floor = 100.0f;
+    outName.clear();
+    Group* const group = bot->GetGroup();
+    if (!group)
+        return floor;
+    for (GroupReference const& reference : group->GetMembers())
+    {
+        Player* const member = reference.GetSource();
+        if (!member || !member->IsInWorld() || member->GetMapId() != run.MapId || !member->IsAlive()
+            || !sBotRotationMgr->IsPartyHealer(member) || member->GetMaxPower(POWER_MANA) <= 0)
+            continue;
+        float const pct = member->GetPowerPct(POWER_MANA);
+        if (pct < floor)
+        {
+            floor = pct;
+            outName = member->GetName();
+        }
+    }
+    return floor;
+}
+
+bool BotDungeonMgr::HealerReadyHolds(Player* bot, Run& run, uint32 now, bool movementOverridden)
+{
+    if (run.Wipe || run.Entry || run.Ending || run.HealerHoldSpentPull == run.Pulls)
+        return false;
+
+    Group* const group = bot->GetGroup();
+    if (!group)
+        return false;
+
+    // Only between fights: any member in combat (a pack still on the party, a patrol) ends the question.
+    std::vector<Player*> waiting;
+    for (GroupReference const& reference : group->GetMembers())
+    {
+        Player* const member = reference.GetSource();
+        if (!member || !member->IsInWorld() || member->GetMapId() != run.MapId || !member->IsAlive())
+            continue;
+        if (member->IsInCombat())
+        {
+            run.HealerHoldSinceMs = 0;
+            return false;
+        }
+        if (IsRealPlayer(member) || !sBotRotationMgr->IsPartyHealer(member))
+            continue;
+        if (!sBotRotationMgr->IsReadyForCombat(member))
+            waiting.push_back(member);
+    }
+
+    auto const describe = [&waiting]()
+    {
+        std::string who;
+        for (Player* const member : waiting)
+            who += Trinity::StringFormat("{}{} {:.0f}% mana {:.0f}% health", who.empty() ? "" : ", ", member->GetName(),
+                member->GetPowerPct(POWER_MANA), member->GetHealthPct());
+        return who;
+    };
+
+    if (waiting.empty())
+    {
+        if (run.HealerHoldSinceMs)
+        {
+            RunRow("pull", "healer_hold", bot, run.Group, run.InstanceId).Str("result", "ready").UInt("pull_n", run.Pulls)
+                .Real("seconds", getMSTimeDiff(run.HealerHoldSinceMs, now) / 1000.0).Emit();
+            run.HealerHoldSinceMs = 0;
+        }
+        return false;
+    }
+
+    if (!run.HealerHoldSinceMs)
+    {
+        run.HealerHoldSinceMs = now ? now : 1;
+        RunRow("pull", "healer_hold", bot, run.Group, run.InstanceId).Str("result", "held").UInt("pull_n", run.Pulls)
+            .UInt("healers", waiting.size()).Str("waiting", describe()).Emit();
+    }
+
+    if (getMSTimeDiff(run.HealerHoldSinceMs, now) < BOT_DUNGEON_HEALER_HOLD_MS)
+    {
+        HoldAnchor(bot, movementOverridden);
+        return true;
+    }
+
+    RunRow("pull", "healer_hold", bot, run.Group, run.InstanceId).Str("result", "gave_up").UInt("pull_n", run.Pulls)
+        .UInt("seconds", BOT_DUNGEON_HEALER_HOLD_MS / 1000).Str("waiting", describe()).Emit();
+    run.HealerHoldSinceMs = 0;
+    run.HealerHoldSpentPull = run.Pulls;
     return false;
 }
 
@@ -3995,6 +4089,12 @@ bool BotDungeonMgr::UpdatePuller(Player* bot, Run& run, uint32 now, bool movemen
     if (!run.Pulls && ConjureHolds(bot, run, now, movementOverridden))
         return false;
 
+    // Between pulls (the first, after a kill and after a wipe regroup alike) the party waits, bounded, for
+    // its healers to stand at their rotation row's `ready` line: a raid that pulls the next boss with its
+    // healers at a quarter of their mana loses it.
+    if (HealerReadyHolds(bot, run, now, movementOverridden))
+        return false;
+
     // While the party shelters from an instance hazard the tank opens no pack and does not walk on; the fight it is
     // in goes on from the shelter (`TankHoldsSpot`).
     if (ShelterSeeking(bot, run))
@@ -4438,6 +4538,8 @@ bool BotDungeonMgr::UpdatePuller(Player* bot, Run& run, uint32 now, bool movemen
         if (Creature const* const member = ObjectAccessor::GetCreature(*bot, guid))
             packSpawns += Trinity::StringFormat("{}{}", packSpawns.empty() ? "" : ",", member->GetSpawnId());
 
+    std::string healerManaName;
+    float const healerMana = HealerManaFloor(bot, run, healerManaName);
     RunRow("pull", "pull", bot, run.Group, run.InstanceId).Str("result", "pulling").Str("picker", picker).UInt("entry", target->GetEntry())
         .Str("name", target->GetName()).UInt("pack", run.Pack.size()).UInt("linked", run.PackLinked)
         .UInt("linked_puller_pool", run.PackLinkedPuller).UInt("pull_n", run.Pulls)
@@ -4446,6 +4548,7 @@ bool BotDungeonMgr::UpdatePuller(Player* bot, Run& run, uint32 now, bool movemen
         .Real("gather_worst_yd", gatherWorstYd).Str("gather_worst", gatherWorstName).Bool("gather_all_sight", gatherAllSight)
         .UInt("gather_living", gatherLiving).Real("gather_radius", std::max(0.0f, sConfigMgr->GetFloatDefault("Bot.Dungeon.PartyGatherRadius", BOT_DUNGEON_GATHER_RADIUS)))
         .Bool("gather_timed_out", run.PullGather.TimedOut).Str("pack_spawns", packSpawns)
+        .Real("healer_mana_min", healerMana).Str("healer_mana_min_name", healerManaName)
         .Json("refused", PullRefusalJson(run.PullRefused)).Emit();
     run.PullRefused.clear();
 

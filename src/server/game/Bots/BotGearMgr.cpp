@@ -684,6 +684,14 @@ bool BotGearMgr::WeaponMainStatMismatch(Player* bot, Item* item, uint8 slot, uin
     return true;
 }
 
+bool BotGearMgr::FitsWeaponSlot(ItemTemplate const* proto, Player* bot, uint32 specId, uint8 slot) const
+{
+    if (!proto || proto->GetClass() != ITEM_CLASS_WEAPON)
+        return true;
+    std::array<uint8, 2> const slots = GetCandidateSlots(proto, bot, specId, /*ignoreWornTwoHand=*/true);
+    return slots[0] == slot || slots[1] == slot;
+}
+
 std::vector<uint8> BotGearMgr::MissingWeaponSlots(Player* bot, uint32 specId) const
 {
     std::vector<uint8> slots;
@@ -723,8 +731,11 @@ std::vector<uint8> BotGearMgr::MissingWeaponSlots(Player* bot, uint32 specId) co
         bool const twoHanded = mainhand && mainhand->GetTemplate()->GetInventoryType() == INVTYPE_2HWEAPON;
         // The stat test first: IsRoleLegal refuses a wrong-main-stat weapon too, and the
         // stat_mismatch row is written by this call.
+        // A one-hander the spec only takes in the off hand (an Outlaw rogue's dagger: Dispatch and Between the
+        // Eyes require an axe, mace, sword or fist weapon in the main hand) is missing from the main hand too.
         if (!mainhand || WeaponMainStatMismatch(bot, mainhand, EQUIPMENT_SLOT_MAINHAND, specId)
-            || !IsRoleLegal(mainhand->GetTemplate(), specId, level) || (shieldType && twoHanded))
+            || !IsRoleLegal(mainhand->GetTemplate(), specId, level) || (shieldType && twoHanded)
+            || !FitsWeaponSlot(mainhand->GetTemplate(), bot, specId, EQUIPMENT_SLOT_MAINHAND))
             slots.push_back(EQUIPMENT_SLOT_MAINHAND);
 
         // An off-hand weapon / frill of the wrong main stat counts as missing too.
@@ -2414,8 +2425,10 @@ uint32 BotGearMgr::ProvisionSpecSet(Player* bot, uint32 specId, uint8 lfgRole, s
         // its level: the swap takes the pick.
         ItemTemplate const* wornProto = worn->GetTemplate();
         uint32 const wornLevel = worn->GetItemLevel(bot);
+        bool const wornFits = pickItr->first != EQUIPMENT_SLOT_MAINHAND || !wornProto
+            || FitsWeaponSlot(wornProto, bot, specId, EQUIPMENT_SLOT_MAINHAND);
         if (wornProto && wornLevel >= pickItr->second.ItemLevel && IsRoleLegal(wornProto, specId, level)
-            && !MainStatRefused(wornProto, specId))
+            && !MainStatRefused(wornProto, specId) && wornFits)
         {
             emitPiece(worn->GetEntry(), pickItr->first, "worn_kept", nullptr,
                 Trinity::StringFormat("worn item level {} is at least the generated item {}'s {}", wornLevel,

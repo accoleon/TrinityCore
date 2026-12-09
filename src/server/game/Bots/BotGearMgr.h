@@ -261,6 +261,9 @@ public:
     /// two-hander reports nothing. Empty = the bot is armed for its spec.
     std::vector<uint8> MissingWeaponSlots(Player* bot, uint32 specId) const;
 
+    /// Whether the weapon \a proto may sit in \a slot for \a specId (GetCandidateSlots); a non-weapon always may.
+    bool FitsWeaponSlot(ItemTemplate const* proto, Player* bot, uint32 specId, uint8 slot) const;
+
     /// Whether \a item, equipped in \a slot, carries a single main
     /// stat (strength, agility or intellect) that is not \a specId's, so the slot
     /// counts as missing. A hybrid main-stat item and one with no main stat are
