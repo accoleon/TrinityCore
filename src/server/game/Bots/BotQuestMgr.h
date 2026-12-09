@@ -1152,6 +1152,8 @@ private:
         /// The current route was entered through the route-end transition (Zygor `next` chain or a
         /// step's `|next` jump), not selected; persisted with the cursor (`character_bot_route.chained`).
         bool RouteChained = false;
+        /// The level the current route's band was last checked at (`LeaveRouteOutOfBand`); 0 until the first check.
+        uint8 BandCheckLevel = 0;
         uint32 JumpCount = 0;       // jumps taken since the route was entered (MAX_ROUTE_JUMPS)
         /// The (route, Zygor step) whose jump hold was last logged.
         BotGuideRoute const* JumpHoldRoute = nullptr;
@@ -2711,6 +2713,11 @@ private:
     /// are "this is a different guide now" and their reset lists must not drift
     /// apart.
     void EnterRoute(Player* bot, State& state, BotGuideRoute const* route);
+    /// A bot whose level changed since the last check and whose current route's level band no longer admits it
+    /// (`BotGuideMgr::GuideFitsBot`) leaves the route (exit reason `reselect`) for the selection's level-appropriate
+    /// guide, or parks when none fits. The level-above-band route on a map with no exit is kept, as at login
+    /// (`ResumeRouteCursor`). True when the route was left.
+    bool LeaveRouteOutOfBand(Player* bot, State& state, uint32 now);
 
     /// The step cannot be completed (any give-up trigger). The first failure of
     /// the cursor's step relogs the bot to retry that same step once (`StepAttempts` = 1,

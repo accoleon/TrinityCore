@@ -1917,6 +1917,11 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
         return;
     }
 
+    // A level gained (or set) mid-session can leave the route's band: the bot moves to the next band's guide now,
+    // not at its next login.
+    if (LeaveRouteOutOfBand(bot, state, now))
+        return;
+
     // Persist the cursor the previous ticks left behind (throttled; the guide
     // advances far faster than this on the pre-filter's bulk skips).
     MaybeSaveRouteCursor(bot, state, now);
@@ -4690,6 +4695,62 @@ void BotQuestMgr::ConsumeGoalChange(Player* bot)
         TouchRouteHist(bot, *state, getMSTime());
         WriteRouteExit(bot->GetGUID(), *state, "goal_change", "");
     }
+}
+
+bool BotQuestMgr::LeaveRouteOutOfBand(Player* bot, State& state, uint32 now)
+{
+    uint8 const level = bot->GetLevel();
+    if (!state.Route || state.BandCheckLevel == level)
+        return false;
+    // The route is not left in the middle of a fight; the check runs on the first tick out of combat.
+    if (bot->IsInCombat())
+        return false;
+    // The first check of a session only records the level: the login resume (`ResumeRouteCursor`) or the selection
+    // that put the bot on this route already matched it against the bot's level.
+    uint8 const before = state.BandCheckLevel;
+    state.BandCheckLevel = level;
+    if (!before)
+        return false;
+
+    std::string const leftKey = state.Route->Key;
+    std::string why;
+    bool aboveBandOnly = false;
+    uint16 bandMax = 0;
+    if (sBotGuideMgr->GuideFitsBot(leftKey, bot->GetClass(), level, &why, &aboveBandOnly, &bandMax))
+        return false;
+    if (aboveBandOnly && !sBotRouter->MapHasExit(bot->GetMapId(), bot))
+    {
+        GuideEv("cursor", "kept_over_band", bot, state).Str("guide", leftKey).UInt("level", level).UInt("level_before", before)
+            .UInt("band_max", bandMax).UInt("map", bot->GetMapId()).Str("via", "level_change").Emit();
+        return false;
+    }
+
+    GuideEv("cursor", "dropped", bot, state).Str("guide", leftKey).UInt("step", state.Step).Str("reason", "not_a_route_for_bot")
+        .Str("detail", why).Str("via", "level_change").UInt("level", level).UInt("level_before", before).Emit();
+
+    std::vector<std::string> excluded = state.FinishedRoutes;
+    excluded.insert(excluded.end(), state.RefusedRoutes.begin(), state.RefusedRoutes.end());
+    BotGuideRoute const* replacement = SelectRouteFor(bot, state, excluded);
+    TouchRouteHist(bot, state, now);
+    if (replacement)
+    {
+        ++state.RouteTransitions;
+        std::string const newKey = replacement->Key;
+        uint32 const newSteps = uint32(replacement->Steps.size());
+        WriteRouteExit(bot->GetGUID(), state, "reselect", newKey);
+        EnterRoute(bot, state, replacement);
+        GuideEv("selection", "selected", bot, state).Str("guide", newKey).UInt("steps", newSteps).Str("via", "reselect_level_band")
+            .Str("left", leftKey).UInt("level", level).Bool("travelling", state.RouteTravelActive).Emit();
+        return true;
+    }
+
+    // Nothing fits (or the selection handed a max-level bot to raiding): the route ends here, as a finished one does.
+    WriteRouteExit(bot->GetGUID(), state, "park", "");
+    state.Finished = true;
+    StopCombat(bot, state);
+    GuideEv("cursor", "finished", bot, state).Str("guide", leftKey).Str("result", "parking").Str("why", "level_left_band_none_fits")
+        .UInt("level", level).Emit();
+    return true;
 }
 
 void BotQuestMgr::EnterRoute(Player* bot, State& state, BotGuideRoute const* route)
