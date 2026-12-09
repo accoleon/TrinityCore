@@ -29,6 +29,7 @@
 #include "DB2Stores.h"
 #include "Group.h"
 #include "GridNotifiersImpl.h"
+#include "Item.h"
 #include "Log.h"
 #include "ObjectAccessor.h"
 #include "PathGenerator.h"
@@ -3995,8 +3996,369 @@ class spell_monk_fists_of_fury_damage : public SpellScript
     }
 };
 
+namespace WindwalkerSpells
+{
+    static constexpr uint32 MasteryComboStrikes = 115636;
+    static constexpr uint32 HitComboTalent = 196740;
+    static constexpr uint32 HitComboBuff = 196741;
+    static constexpr uint32 DualThreatOverride = 451835;
+    static constexpr uint32 ComboBreakerTalent = 137384;
+    static constexpr uint32 ComboBreakerBuff = 116768;
+    static constexpr uint32 RushingWindKickTalent = 1250566;
+    static constexpr uint32 RushingWindKickBuff = 1250554;
+    static constexpr uint32 RushingWindKick = 467307;
+    static constexpr uint32 WhirlingDragonPunch = 152175;
+    static constexpr uint32 WhirlingDragonPunchEnabler = 196742;
+    static constexpr uint32 ZenithStomp = 1272696;
+    static constexpr uint32 TouchOfDeath = 322109;
+    static constexpr uint32 StrikeOfTheWindlord = 392983;
+    static constexpr uint32 SlicingWinds = 1217413;
+    static constexpr uint32 CracklingJadeLightning = 117952;
+    static constexpr uint32 ExpelHarm = 322101;
+    static constexpr uint32 FlyingSerpentKick = 101545;
+
+    // The abilities that trigger Combo Strikes (SimulationCraft's may_combo_strike set).
+    static bool IsComboStrikeAbility(uint32 spellId)
+    {
+        switch (spellId)
+        {
+            case SPELL_MONK_TIGER_PALM:
+            case SPELL_MONK_BLACKOUT_KICK:
+            case SPELL_MONK_RISING_SUN_KICK:
+            case SPELL_MONK_FISTS_OF_FURY:
+            case SPELL_MONK_SPINNING_CRANE_KICK:
+            case SPELL_MONK_CELESTIAL_CONDUIT:
+            case RushingWindKick:
+            case WhirlingDragonPunch:
+            case ZenithStomp:
+            case TouchOfDeath:
+            case StrikeOfTheWindlord:
+            case SlicingWinds:
+            case CracklingJadeLightning:
+            case ExpelHarm:
+            case FlyingSerpentKick:
+                return true;
+            default:
+                return false;
+        }
+    }
+}
+
+// 115636 - Mastery: Combo Strikes
+// "Your abilities deal ${$s1}.1% more damage when they are not a repeat of the previous ability." The aura keeps the last
+// combo strike ability; spell_monk_combo_strikes_tracker feeds it every non-triggered cast and the damage hook reads it.
+// Hit Combo 196740 adds a 196741 stack on each combo strike and drops them on a repeat.
+class spell_monk_mastery_combo_strikes : public AuraScript
+{
+public:
+    void OnAbility(uint32 spellId)
+    {
+        Unit* monk = GetTarget();
+        _active = spellId != _lastSpellId;
+        _lastSpellId = spellId;
+        if (!monk->HasAura(WindwalkerSpells::HitComboTalent))
+            return;
+        if (_active)
+            monk->CastSpell(monk, WindwalkerSpells::HitComboBuff, CastSpellExtraArgsInit{ .TriggerFlags = TRIGGERED_FULL_MASK });
+        else
+            monk->RemoveAurasDueToSpell(WindwalkerSpells::HitComboBuff);
+    }
+
+    bool IsComboStrike() const { return _active; }
+
+    float GetBonusPct() const
+    {
+        Player const* player = GetTarget()->ToPlayer();
+        if (!player)
+            return 0.0f;
+        return *player->m_activePlayerData->Mastery * GetSpellInfo()->GetEffect(EFFECT_0).BonusCoefficient;
+    }
+
+    void Register() override { }
+
+private:
+    uint32 _lastSpellId = 0;
+    bool _active = false;
+};
+
+class spell_monk_combo_strikes_tracker : public PlayerScript
+{
+public:
+    spell_monk_combo_strikes_tracker() : PlayerScript("spell_monk_combo_strikes_tracker") { }
+
+    void OnSpellCast(Player* player, Spell* spell, bool /*skipCheck*/) override
+    {
+        if (player->GetClass() != CLASS_MONK || spell->IsTriggered())
+            return;
+        uint32 const spellId = spell->GetSpellInfo()->Id;
+        if (!WindwalkerSpells::IsComboStrikeAbility(spellId))
+            return;
+        if (Aura* mastery = player->GetAura(WindwalkerSpells::MasteryComboStrikes))
+            if (spell_monk_mastery_combo_strikes* script = mastery->GetScript<spell_monk_mastery_combo_strikes>())
+                script->OnAbility(spellId);
+    }
+};
+
+class spell_monk_combo_strikes_damage : public UnitScript
+{
+public:
+    spell_monk_combo_strikes_damage() : UnitScript("spell_monk_combo_strikes_damage") { }
+
+    void ModifySpellDamageTaken(Unit* /*target*/, Unit* attacker, int32& damage, SpellInfo const* spellInfo) override
+    {
+        if (!attacker || !spellInfo || damage <= 0 || spellInfo->SpellFamilyName != SPELLFAMILY_MONK || attacker->GetClass() != CLASS_MONK)
+            return;
+        Aura* mastery = attacker->GetAura(WindwalkerSpells::MasteryComboStrikes);
+        if (!mastery)
+            return;
+        spell_monk_mastery_combo_strikes const* script = mastery->GetScript<spell_monk_mastery_combo_strikes>();
+        if (!script || !script->IsComboStrike())
+            return;
+        damage = int32(damage * (1.0f + script->GetBonusPct() / 100.0f));
+    }
+};
+
+// 451823 - Dual Threat
+// "Your auto attacks have a $s1% chance to instead kick your target dealing $451839s1 Physical damage." A main hand swing
+// that rolls the chance applies 451835, which turns the next main hand swing into the 451839 kick
+// (SPELL_AURA_OVERRIDE_AUTOATTACK_WITH_MELEE_SPELL); the kick removes it, so two kicks never follow each other.
+class spell_monk_dual_threat : public AuraScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ WindwalkerSpells::DualThreatOverride });
+    }
+
+    bool CheckProc(AuraEffect const* aurEff, ProcEventInfo& eventInfo) const
+    {
+        DamageInfo const* damage = eventInfo.GetDamageInfo();
+        if (!damage || damage->GetAttackType() != BASE_ATTACK || eventInfo.GetSpellInfo())
+            return false;
+        if (GetTarget()->HasAura(WindwalkerSpells::DualThreatOverride))
+            return false;
+        return roll_chance(aurEff->GetAmountAsInt());
+    }
+
+    void HandleProc(AuraEffect const* /*aurEff*/, ProcEventInfo& /*eventInfo*/) const
+    {
+        GetTarget()->CastSpell(GetTarget(), WindwalkerSpells::DualThreatOverride, CastSpellExtraArgsInit{ .TriggerFlags = TRIGGERED_FULL_MASK });
+    }
+
+    void Register() override
+    {
+        DoCheckEffectProc += AuraCheckEffectProcFn(spell_monk_dual_threat::CheckProc, EFFECT_0, SPELL_AURA_DUMMY);
+        OnEffectProc += AuraEffectProcFn(spell_monk_dual_threat::HandleProc, EFFECT_0, SPELL_AURA_DUMMY);
+    }
+};
+
+// 451839 - Dual Threat (kick)
+// "Damage increased while using a two-handed weapon": SimulationCraft's two-hand adjustment 3.6 / 2.6 * 2 - 1.
+class spell_monk_dual_threat_damage : public SpellScript
+{
+    void CalculateDamage(SpellEffectInfo const& /*spellEffectInfo*/, Unit* /*victim*/, int32& /*damage*/, int32& /*flatMod*/, float& pctMod) const
+    {
+        if (Player const* player = GetCaster()->ToPlayer())
+            if (Item const* weapon = player->GetWeaponForAttack(BASE_ATTACK, true))
+                if (weapon->GetTemplate()->GetInventoryType() == INVTYPE_2HWEAPON)
+                    pctMod *= 3.6f / 2.6f * 2.0f - 1.0f;
+    }
+
+    void HandleAfterHit() const
+    {
+        GetCaster()->RemoveAurasDueToSpell(WindwalkerSpells::DualThreatOverride);
+    }
+
+    void Register() override
+    {
+        CalcDamage += SpellCalcDamageFn(spell_monk_dual_threat_damage::CalculateDamage);
+        AfterHit += SpellHitFn(spell_monk_dual_threat_damage::HandleAfterHit);
+    }
+};
+
+// 100780 - Tiger Palm
+// Combo Breaker 137384: "You have a $m1% chance when you Tiger Palm to cause your next Blackout Kick to cost no Chi."
+class spell_monk_combo_breaker : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ WindwalkerSpells::ComboBreakerBuff });
+    }
+
+    bool Load() override
+    {
+        return GetCaster()->HasAura(WindwalkerSpells::ComboBreakerTalent);
+    }
+
+    void HandleHit(SpellEffIndex /*effIndex*/) const
+    {
+        if (GetHitUnit() != GetExplTargetUnit())
+            return;
+        AuraEffect const* talent = GetCaster()->GetAuraEffect(WindwalkerSpells::ComboBreakerTalent, EFFECT_0);
+        if (!talent || !roll_chance(talent->GetAmountAsInt()))
+            return;
+        GetCaster()->CastSpell(GetCaster(), WindwalkerSpells::ComboBreakerBuff, CastSpellExtraArgsInit{ .TriggerFlags = TRIGGERED_FULL_MASK });
+    }
+
+    void Register() override
+    {
+        OnEffectHitTarget += SpellEffectFn(spell_monk_combo_breaker::HandleHit, EFFECT_0, SPELL_EFFECT_SCHOOL_DAMAGE);
+    }
+};
+
+// 116768 - Blackout Kick!
+// A stack is spent by the Windwalker Blackout Kick script, not by the proc system.
+class spell_monk_combo_breaker_buff : public AuraScript
+{
+    bool CheckProc(ProcEventInfo& /*eventInfo*/) const
+    {
+        return false;
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_monk_combo_breaker_buff::CheckProc);
+    }
+};
+
+// 100784 - Blackout Kick (Windwalker)
+// EFFECT_2: "reduces the remaining cooldown of Rising Sun Kick and Fists of Fury" by its value in milliseconds (Zenith's
+// spell modifier adds to it). A Blackout Kick! 116768 stack is spent; Rushing Wind Kick 1250566 then gives its EFFECT_0
+// chance to reset Rising Sun Kick and grant 1250554, which turns Rising Sun Kick into Rushing Wind Kick 467307.
+class spell_monk_blackout_kick_windwalker : public SpellScript
+{
+    bool Validate(SpellInfo const* spellInfo) override
+    {
+        return ValidateSpellEffect({ { spellInfo->Id, EFFECT_2 } })
+            && ValidateSpellInfo({ SPELL_MONK_RISING_SUN_KICK, SPELL_MONK_FISTS_OF_FURY, WindwalkerSpells::RushingWindKickBuff });
+    }
+
+    bool Load() override
+    {
+        return GetCaster()->GetTypeId() == TYPEID_PLAYER && GetCaster()->ToPlayer()->GetPrimarySpecialization() == ChrSpecialization::MonkWindwalker;
+    }
+
+    void HandleBeforeCast()
+    {
+        _comboBreaker = GetCaster()->HasAura(WindwalkerSpells::ComboBreakerBuff);
+    }
+
+    void HandleHit(SpellEffIndex /*effIndex*/) const
+    {
+        if (GetHitUnit() != GetExplTargetUnit())
+            return;
+        Unit* caster = GetCaster();
+        Milliseconds const reduction(int64(GetEffectInfo(EFFECT_2).CalcValue(caster)));
+        caster->GetSpellHistory()->ModifyCooldown(SPELL_MONK_RISING_SUN_KICK, -reduction);
+        caster->GetSpellHistory()->ModifyCooldown(SPELL_MONK_FISTS_OF_FURY, -reduction);
+    }
+
+    void HandleAfterCast() const
+    {
+        if (!_comboBreaker)
+            return;
+        Unit* caster = GetCaster();
+        if (Aura* buff = caster->GetAura(WindwalkerSpells::ComboBreakerBuff))
+            buff->ModStackAmount(-1);
+
+        AuraEffect const* rushingWindKick = caster->GetAuraEffect(WindwalkerSpells::RushingWindKickTalent, EFFECT_0);
+        if (!rushingWindKick || !roll_chance(rushingWindKick->GetAmountAsInt()))
+            return;
+        caster->GetSpellHistory()->ResetCooldown(SPELL_MONK_RISING_SUN_KICK, true);
+        caster->CastSpell(caster, WindwalkerSpells::RushingWindKickBuff, CastSpellExtraArgsInit{ .TriggerFlags = TRIGGERED_FULL_MASK });
+        TC_LOG_INFO("spells.cast", "MonkWindwalker: Rushing Wind Kick 1250554 granted to {} (Blackout Kick! spent)", caster->GetName());
+    }
+
+    void Register() override
+    {
+        BeforeCast += SpellCastFn(spell_monk_blackout_kick_windwalker::HandleBeforeCast);
+        OnEffectHitTarget += SpellEffectFn(spell_monk_blackout_kick_windwalker::HandleHit, EFFECT_0, SPELL_EFFECT_SCHOOL_DAMAGE);
+        AfterCast += SpellCastFn(spell_monk_blackout_kick_windwalker::HandleAfterCast);
+    }
+
+    bool _comboBreaker = false;
+};
+
+// 467307 - Rushing Wind Kick
+// The cast spends the 1250554 buff that let it replace Rising Sun Kick.
+class spell_monk_rushing_wind_kick : public SpellScript
+{
+    void HandleAfterCast() const
+    {
+        GetCaster()->RemoveAurasDueToSpell(WindwalkerSpells::RushingWindKickBuff);
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_monk_rushing_wind_kick::HandleAfterCast);
+    }
+};
+
+// 107428 - Rising Sun Kick
+// 113656 - Fists of Fury
+// Whirling Dragon Punch is "only usable while both Fists of Fury and Rising Sun Kick are on cooldown": its cast needs the
+// caster aura 196742, applied here for as long as both cooldowns run.
+class spell_monk_whirling_dragon_punch_enabler : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ WindwalkerSpells::WhirlingDragonPunchEnabler, SPELL_MONK_RISING_SUN_KICK, SPELL_MONK_FISTS_OF_FURY });
+    }
+
+    bool Load() override
+    {
+        return GetCaster()->GetTypeId() == TYPEID_PLAYER && GetCaster()->ToPlayer()->HasSpell(WindwalkerSpells::WhirlingDragonPunch);
+    }
+
+    void HandleAfterCast() const
+    {
+        Unit* caster = GetCaster();
+        SpellHistory const* history = caster->GetSpellHistory();
+        SpellInfo const* rsk = sSpellMgr->AssertSpellInfo(SPELL_MONK_RISING_SUN_KICK, DIFFICULTY_NONE);
+        SpellInfo const* fof = sSpellMgr->AssertSpellInfo(SPELL_MONK_FISTS_OF_FURY, DIFFICULTY_NONE);
+        Milliseconds const window = std::min(duration_cast<Milliseconds>(history->GetRemainingCooldown(rsk)),
+            duration_cast<Milliseconds>(history->GetRemainingCooldown(fof)));
+        if (window <= 0ms)
+            return;
+        CastSpellExtraArgs args(TRIGGERED_FULL_MASK);
+        args.AddSpellMod(SPELLVALUE_DURATION, int32(window.count()));
+        caster->CastSpell(caster, WindwalkerSpells::WhirlingDragonPunchEnabler, args);
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_monk_whirling_dragon_punch_enabler::HandleAfterCast);
+    }
+};
+
+// 1249625 - Zenith
+// "Activating Zenith resets the remaining cooldown on Rising Sun Kick."
+class spell_monk_zenith : public SpellScript
+{
+    void HandleAfterCast() const
+    {
+        GetCaster()->GetSpellHistory()->ResetCooldown(SPELL_MONK_RISING_SUN_KICK, true);
+        GetCaster()->RemoveAurasDueToSpell(WindwalkerSpells::WhirlingDragonPunchEnabler);
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_monk_zenith::HandleAfterCast);
+    }
+};
+
 void AddSC_monk_spell_scripts()
 {
+    RegisterSpellScript(spell_monk_mastery_combo_strikes);
+    new spell_monk_combo_strikes_tracker();
+    new spell_monk_combo_strikes_damage();
+    RegisterSpellScript(spell_monk_dual_threat);
+    RegisterSpellScript(spell_monk_dual_threat_damage);
+    RegisterSpellScript(spell_monk_combo_breaker);
+    RegisterSpellScript(spell_monk_combo_breaker_buff);
+    RegisterSpellScript(spell_monk_blackout_kick_windwalker);
+    RegisterSpellScript(spell_monk_rushing_wind_kick);
+    RegisterSpellScript(spell_monk_whirling_dragon_punch_enabler);
+    RegisterSpellScript(spell_monk_zenith);
     RegisterSpellScript(spell_monk_blackout_kick);
     RegisterSpellScript(spell_monk_burst_of_life);
     RegisterSpellScript(spell_monk_burst_of_life_heal);

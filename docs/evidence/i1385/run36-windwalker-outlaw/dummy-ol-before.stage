@@ -1,0 +1,27 @@
+# Outlaw Rogue alone at the lone Raider's Training Dummy (spawn 850249): the wing 1 Outlaw's gear, default talent build (the talents line is the build `.bots stage save` read back), placed in melee reach.
+defaults
+  level 90
+  goal none
+
+bot Maddoxola human male rogue outlaw
+  spec outlaw
+  talents CQQAAAAAAAAAAAAAAAAAAAAAAAgx2MMzMmZmtZmZmZMmF4BmZbaZw2MAAAAAAbbzMzwMzMziZmZbAAAAYmBAjZxwQGYW0CtwGDwMDGYA
+  .bots give Maddoxola 273791 1 0 42;12699;12846;13440;13662;13696 0
+  .bots give Maddoxola 272229 1 0 6652;12846;13668 1
+  .bots give Maddoxola 272244 1 0 6652;12846;13662 2
+  .bots give Maddoxola 251226 1 0 6652;12699;12846;13440;13662 4
+  .bots give Maddoxola 275513 1 0 6652;12844;13662;13696 5
+  .bots give Maddoxola 277783 1 0 41;12838;13662 6
+  .bots give Maddoxola 251153 1 0 6652;12699;12838;13440;13662 7
+  .bots give Maddoxola 272246 1 0 6652;12843;13662;13696 8
+  .bots give Maddoxola 272241 1 0 6652;12842;13662 9
+  .bots give Maddoxola 279010 1 0 6652;12838;13668 10
+  .bots give Maddoxola 272150 1 0 6652;12844;13668 11
+  .bots give Maddoxola 274497 1 0 41;12838 12
+  .bots give Maddoxola 248583 1 0 6652;12844;13183 13
+  .bots give Maddoxola 272230 1 0 6652;12842;13662 14
+  .bots give Maddoxola 275535 1 0 6652;12844 16
+  at 0 -8749 364 101.4
+  # The bot opens a questing trip at login before the stage's goal none lands and walks it off; this places it again after the goal.
+  .bots teleport Maddoxola -8749 364 101.4 0
+  .bots target Maddoxola victim spawn 850249
