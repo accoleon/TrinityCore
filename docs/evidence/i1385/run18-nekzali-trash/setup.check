@@ -1,0 +1,2 @@
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_09_11_world_soulcoilers_raid_finder_entrance.sql'" == 1
+db world "SELECT ROUND(position_x) FROM lfg_dungeon_template WHERE dungeonId=3316" == -45
