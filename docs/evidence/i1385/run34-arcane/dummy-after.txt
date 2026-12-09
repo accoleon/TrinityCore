@@ -1,31 +1,30 @@
-Wgmagearf (guid 94): 118943 dps over 180 s from the first dummy hit; 115 casts, 38.3/min
+Wgmagearg (guid 95): 114749 dps over 180 s from the first dummy hit; 122 casts, 40.7/min
      spell      damage share%  hits casts
-      7268     5644481   26.4   252     0
-   1295924     4956008   23.1    21    21
-   1295939     2777893   13.0    21     0
-     44425     2556918   11.9    34    32
-    153640     1981494    9.3   104     0
-    210833     1338577    6.3     3     0
-     30451     1022147    4.8    18    18
-    449569      556791    2.6    94     0
-    450499      231426    1.1    20     0
-    450461      193309    0.9    15     0
-    450421       81014    0.4     2     0
-    365350       42248    0.2     2     2
-    453326       27428    0.1     1     0
-  casts without own damage: 5143x36, 321507x3, 235450x2, 153626x1
+      7268     6216237   30.1   259     0
+   1295924     5656599   27.4    24    24
+     44425     3157225   15.3    37    33
+    153640     2042014    9.9   108     0
+     30451     1308939    6.3    19    19
+    210833     1186500    5.7     3     0
+    449569      530784    2.6    89     0
+    450461      199775    1.0    15     0
+    450499      182459    0.9    16     0
+    450421       85976    0.4     2     0
+    365350       41180    0.2     2     2
+    453326       32592    0.2     1     0
+    456139       14511    0.1     1     0
+  casts without own damage: 5143x37, 321507x3, 235450x3, 153626x1
   refused: 
   not_cast gates: 
 
-Wgmagearf: Clearcasting gains over 180 s from the first dummy hit (clearcasting_gain rows)
-  total 18.0/min, new stacks (below 3) 17.0/min
-  prismatic_bolt             7.00/min   new   6.67/min
-  pyrocosm_meteorite         2.67/min   new   2.33/min
-  base_arcane_blast          2.33/min   new   2.33/min
-  base_arcane_barrage        2.00/min   new   2.00/min
-  arcane_soul                1.00/min   new   0.67/min
+Wgmagearg: Clearcasting gains over 180 s from the first dummy hit (clearcasting_gain rows)
+  total 17.0/min, new stacks (below 3) 16.7/min
+  prismatic_bolt             8.00/min   new   7.67/min
+  base_arcane_missiles       2.33/min   new   2.33/min
+  base_arcane_barrage        1.67/min   new   1.67/min
+  pyrocosm_meteorite         1.67/min   new   1.67/min
+  base_arcane_blast          1.00/min   new   1.00/min
   aegwynns_technique         1.00/min   new   1.00/min
-  base_arcane_missiles       1.00/min   new   1.00/min
   arcane_surge               0.67/min   new   0.67/min
-  base_other                 0.33/min   new   0.33/min
-  Arcane Missiles casts 12.0/min, Arcane Barrage 10.7/min, Arcane Blast 6.0/min, Prismatic Bolt 7.0/min
+  arcane_soul                0.67/min   new   0.67/min
+  Arcane Missiles casts 12.3/min, Arcane Barrage 11.0/min, Arcane Blast 6.3/min, Prismatic Bolt 8.0/min
