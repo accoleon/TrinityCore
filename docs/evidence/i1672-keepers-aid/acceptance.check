@@ -1,0 +1,2 @@
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid=r.guid WHERE c.name='Lumenhald' AND r.quest=78573" == 1
+log Bots.log "Lumenhald.*objective_no_credit" == 0
