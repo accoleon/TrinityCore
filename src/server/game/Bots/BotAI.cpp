@@ -9130,7 +9130,9 @@ bool BotAI::UpdateCarriedAreaAvoidance(BotHazard::CarriedArea const& carried, Bo
     float const speed = me->GetSpeed(MOVE_RUN);
     query.MaxTravel = std::max(1.0f, speed * float(std::max(carried.RemainingMs - CARRIED_REACTION_MS, 0)) / 1000.0f);
 
-    // An encounter's carried aura drops far from its no-go disk (the well whose raid stands round it).
+    // An encounter's carried aura drops far from its no-go disk (the well whose raid stands round it), on the side away
+    // from the raid's stand: the area it leaves lasts the encounter, and the raid's arcs stay clear of it. The healer's
+    // reach does not hold the drop there.
     {
         BotEncounter::NoGo noGo;
         if (BotEncounter::ActiveNoGo(me, noGo) && noGo.Rule->Carried.Aura == carried.Row->TriggerSpellId && noGo.Rule->Carried.MinYd > 0.0f)
@@ -9139,6 +9141,13 @@ bool BotAI::UpdateCarriedAreaAvoidance(BotHazard::CarriedArea const& carried, Bo
             query.MinFromX = noGo.X;
             query.MinFromY = noGo.Y;
             query.MinFromYd = noGo.Rule->Carried.MinYd;
+            if (noGo.Rule->Stand.RangedYd > 0.0f)
+            {
+                query.HasAway = true;
+                query.AwayX = noGo.X + std::cos(noGo.Rule->Stand.Bearing) * noGo.Rule->Stand.RangedYd;
+                query.AwayY = noGo.Y + std::sin(noGo.Rule->Stand.Bearing) * noGo.Rule->Stand.RangedYd;
+                query.HasAnchor = false;
+            }
         }
     }
 
@@ -12391,37 +12400,46 @@ bool BotAI::UpdateEncounterWalkOut()
             away = policy->Stand.Bearing;
         std::vector<BotHazard::Hazard> const hazards = BotHazard::CollectShared(me, BotHazard::SEARCH_RANGE);
         VictimHold const noHold;
-        // The candidates the rule's yards from the members' centre, away from it first: the spot farthest from the
-        // nearest member (up to the rule's yards) wins, then the shortest walk.
+        // The candidates: rings round the bot and round the members' centre. A spot the rule's yards from every member
+        // wins, then the shortest walk (a walk round the no-go disk counts its detour); a walk longer than the cast leaves
+        // time for is no candidate.
         struct Candidate
         {
             float X;
             float Y;
+            float Score;
             float Clear;
             float Travel;
         };
         std::vector<Candidate> candidates;
         uint32 tried = 0;
-        for (float const distance : { rule->Yards + 2.0f, rule->Yards + 6.0f, rule->Yards + 10.0f })
+        float const speed = me->GetSpeed(MOVE_RUN);
+        float const maxTravel = std::max(15.0f, speed * 5.0f);
+        auto consider = [&](float x, float y)
+        {
+            ++tried;
+            if (hasNoGo && BotEncounter::InsideNoGo(noGo, x, y, me->GetCombatReach() + 1.0f))
+                return;
+            if (EncounterSpotInHazard(me, hazards, policy, x, y))
+                return;
+            float travel = me->GetExactDist2d(x, y);
+            float wx = 0.0f;
+            float wy = 0.0f;
+            if (hasNoGo && BotEncounter::NoGoDetour(noGo, me->GetCombatReach() + 1.0f, me->GetPositionX(), me->GetPositionY(), x, y, wx, wy))
+                travel = me->GetExactDist2d(wx, wy) + std::hypot(x - wx, y - wy) + noGo.Radius;
+            if (travel > maxTravel)
+                return;
+            float const clear = std::min(nearestMember(x, y), rule->Yards);
+            candidates.push_back({ x, y, travel + 3.0f * (rule->Yards - clear), clear, travel });
+        };
+        for (float const distance : { rule->Yards * 0.6f, rule->Yards, rule->Yards * 1.3f })
             for (uint32 i = 0; i < 24; ++i)
             {
                 float const angle = away + float(2.0 * M_PI) * float(i) / 24.0f;
-                float const x = centreX + std::cos(angle) * distance;
-                float const y = centreY + std::sin(angle) * distance;
-                ++tried;
-                if (hasNoGo && BotEncounter::InsideNoGo(noGo, x, y, me->GetCombatReach() + 1.0f))
-                    continue;
-                if (EncounterSpotInHazard(me, hazards, policy, x, y))
-                    continue;
-                float const travel = me->GetExactDist2d(x, y);
-                candidates.push_back({ x, y, std::min(nearestMember(x, y), rule->Yards), travel });
+                consider(me->GetPositionX() + std::cos(angle) * distance, me->GetPositionY() + std::sin(angle) * distance);
+                consider(centreX + std::cos(angle) * (distance + 2.0f), centreY + std::sin(angle) * (distance + 2.0f));
             }
-        std::sort(candidates.begin(), candidates.end(), [](Candidate const& a, Candidate const& b)
-        {
-            if (std::fabs(a.Clear - b.Clear) > 2.0f)
-                return a.Clear > b.Clear;
-            return a.Travel < b.Travel;
-        });
+        std::sort(candidates.begin(), candidates.end(), [](Candidate const& a, Candidate const& b) { return a.Score < b.Score; });
         bool found = false;
         uint32 queries = 0;
         for (Candidate const& candidate : candidates)
@@ -12490,8 +12508,24 @@ bool BotAI::UpdateEncounterTankStand(Unit* target)
         Player* const holder = victim ? victim->ToPlayer() : nullptr;
         if (holder && IsPartyMate(holder) && sBotLfgMgr->IsPartyTank(holder))
             return UpdateEncounterMeleeRim(target);
-        // The pull, or the boss on somebody else: the ordinary chase and taunt.
-        return false;
+        // The boss inside the disk on nobody's tank (the pull, or a member it turned on): the tank takes it from its
+        // stand with a taunt instead of walking in.
+        if (!BotEncounter::InsideNoGo(noGo, boss->GetPositionX(), boss->GetPositionY(), 0.0f))
+            return false;
+        uint32 const tauntNow = getMSTime();
+        uint32 const taunt = sBotRotationMgr->ResolveDerivedSpellId(me, BotRotationDsl::DerivedSpell::Taunt);
+        if (taunt && !me->GetSpellHistory()->HasCooldown(taunt) && me->IsWithinDistInMap(boss, 30.0f) && me->IsWithinLOSInMap(boss)
+            && (!_encounterSwapMs || getMSTimeDiff(_encounterSwapMs, tauntNow) >= 1500))
+        {
+            _encounterSwapMs = tauntNow ? tauntNow : 1;
+            if (me->IsNonMeleeSpellCast(false))
+                me->InterruptNonMeleeSpells(false);
+            FaceForAction(me, boss);
+            SpellCastResult const result = me->CastSpell(boss, taunt, CastSpellExtraArgs());
+            BotEvent("Combat", "encounter", "stand").Bot(me).Str("kind", "tank_taunt").UInt("encounter", noGo.Rule->DungeonEncounterId)
+                .Str("victim", victim ? victim->GetName() : std::string("none")).UInt("taunt", taunt)
+                .Str("result", result == SPELL_CAST_OK ? "taunted" : "failed").UInt("cast_result", uint32(result)).Emit();
+        }
     }
 
     // The boss is on this tank: the tank stands BossYd plus its melee reach from the centre on the stand's bearing, so the

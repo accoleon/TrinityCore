@@ -1,0 +1,77 @@
+encounter 1: instance 1, wipe, 472.3 s
+  Soulcoil Well 1290390 hits: 125 on 18 members; well deaths: 0
+  Latent Cultist burst 1292899 hits: 22 (bearer itself 16, other members 6)
+  deaths by spell: 1288554:7, 1294846:5, 1287434:5, 1284109:5, 1288772:3, 1292899:1, 0:1
+  healer: median 22.3 yd from the well centre (n=451)
+  melee: median 14.3 yd from the well centre (n=574)
+  ranged: median 26.6 yd from the well centre (n=783)
+  tank: median 25.9 yd from the well centre (n=138)
+  boss tank (t s, tank yd, boss yd): (0,37.7,0.0) (5,2.3,1.6) (10,20.8,12.8) (15,14.2,13.1) (20,21.2,13.1) (25,21.2,13.1) (30,14.4,13.1) (35,4.8,13.1) (40,21.0,13.1) (45,21.0,13.1) (50,21.0,13.1) (55,21.0,13.1) (60,10.0,13.1) (65,33.5,9.4) (70,33.8,9.4) (75,20.7,5.7) (80,13.3,9.1) (86,12.7,9.2) (91,17.4,11.3) (96,10.0,9.5) (101,12.8,9.0) (106,22.0,9.0) (111,11.3,4.3) (116,21.0,12.8) (121,14.4,7.3) (126,14.3,8.1) (131,27.1,8.0) (136,26.5,4.4) (141,25.9,5.5) (146,25.9,6.1) (151,21.6,11.3) (156,16.3,13.8) (326,9.6,0.0) (331,11.5,0.0) (336,9.9,1.4) (341,10.9,1.4) (346,21.1,12.1) (351,21.3,12.1) (356,17.0,12.1) (361,13.3,12.1)
+  boss yd from the centre at 30-60 s: median 13.1
+  Halseyak t=34.0 s walk_out landed: nearest member 14.8 yd
+  Halseyak t=106.0 s walk_out landed: nearest member 30.1 yd
+  Halseyak t=142.0 s walk_out landed: nearest member 14.0 yd
+  Halseyak t=28.0 s walk_out spot: nearest member 30.2 yd, from the raid centre 38.0 yd
+  Halseyak t=64.0 s walk_out no_spot: nearest member -1.0 yd, from the raid centre 41.2 yd
+  Halseyak t=100.0 s walk_out spot: nearest member 31.4 yd, from the raid centre 38.0 yd
+  Halseyak t=136.0 s walk_out no_spot: nearest member -1.0 yd, from the raid centre 27.8 yd
+  Halseyak t=139.4 s walk_out spot: nearest member 30.0 yd, from the raid centre 38.0 yd
+  Benesak t=366.3 s walk_out spot: nearest member 31.0 yd, from the raid centre 38.0 yd
+  Argyllak t=394.3 s walk_out spot: nearest member 30.0 yd, from the raid centre 34.0 yd
+  Wgmageak t=446.3 s walk_out spot: nearest member 32.6 yd, from the raid centre 38.0 yd
+  Essence Rend ends: 16, median 37.2 yd from the well, >= 30 yd: 11
+encounter 3: instance 4, kill, 585.4 s
+  Soulcoil Well 1290390 hits: 45 on 8 members; well deaths: 0
+  Latent Cultist burst 1292899 hits: 35 (bearer itself 23, other members 12)
+  deaths by spell: 1288554:11, 1284109:6, 1292899:4, 1288772:4, 1292034:1, 1287434:1
+  healer: median 22.0 yd from the well centre (n=553)
+  melee: median 20.9 yd from the well centre (n=744)
+  ranged: median 26.9 yd from the well centre (n=1148)
+  tank: median 25.3 yd from the well centre (n=215)
+  boss tank (t s, tank yd, boss yd): (4,11.3,1.1) (9,14.5,9.7) (14,13.5,10.2) (19,20.7,13.9) (24,20.7,13.9) (29,14.8,13.9) (34,20.5,13.9) (39,20.5,13.9) (44,20.5,13.9) (49,20.5,13.9) (54,48.7,18.3) (59,45.5,37.5) (64,42.2,37.5) (69,14.9,37.5) (74,14.0,34.3) (79,14.1,28.2) (84,20.1,18.6) (89,21.5,18.6) (94,13.3,18.6) (99,20.8,18.6) (104,23.4,18.6) (109,30.0,21.1) (114,39.0,32.4) (119,23.2,29.4) (125,25.1,24.7) (130,40.4,26.8) (135,45.8,33.5) (140,41.1,37.0) (145,30.2,35.5) (150,28.5,33.3) (315,25.8,0.0) (320,27.6,0.0) (325,29.2,8.0) (330,22.0,8.0) (335,12.3,8.0) (340,19.9,12.7) (345,19.9,12.7) (350,20.5,12.7) (355,21.2,14.1) (360,51.7,14.1)
+  boss yd from the centre at 30-60 s: median 13.9
+  Halseyal t=70.0 s walk_out landed: nearest member 2.7 yd
+  Elrondal t=106.0 s walk_out landed: nearest member 3.3 yd
+  Elrondal t=361.7 s walk_out landed: nearest member 10.6 yd
+  Elrondal t=441.8 s walk_out landed: nearest member 2.6 yd
+  Elrondal t=469.7 s walk_out landed: nearest member 1.2 yd
+  Elrondal t=28.0 s walk_out spot: nearest member 30.8 yd, from the raid centre 36.0 yd
+  Halseyal t=64.0 s walk_out spot: nearest member 29.9 yd, from the raid centre 36.0 yd
+  Elrondal t=100.0 s walk_out spot: nearest member 29.8 yd, from the raid centre 40.0 yd
+  Elrondal t=136.0 s walk_out spot: nearest member 28.9 yd, from the raid centre 36.0 yd
+  Elrondal t=355.7 s walk_out spot: nearest member 30.0 yd, from the raid centre 36.0 yd
+  Halseyal t=383.7 s walk_out spot: nearest member 27.0 yd, from the raid centre 40.0 yd
+  Elrondal t=435.7 s walk_out spot: nearest member 24.3 yd, from the raid centre 40.0 yd
+  Elrondal t=463.7 s walk_out spot: nearest member 27.5 yd, from the raid centre 40.0 yd
+  Gregoryal t=515.7 s walk_out spot: nearest member 28.7 yd, from the raid centre 40.0 yd
+  Argyllal t=543.7 s walk_out spot: nearest member 29.3 yd, from the raid centre 40.0 yd
+  Essence Rend ends: 23, median 37.8 yd from the well, >= 30 yd: 20
+encounter 4: instance 3, wipe, 619.7 s
+  Soulcoil Well 1290390 hits: 58 on 10 members; well deaths: 0
+  Latent Cultist burst 1292899 hits: 26 (bearer itself 20, other members 6)
+  deaths by spell: 1288554:12, 1284109:5, 1287434:3, 0:3, 1292034:2, 1288772:2, 1307939:1
+  healer: median 23.3 yd from the well centre (n=541)
+  melee: median 27.8 yd from the well centre (n=670)
+  ranged: median 27.6 yd from the well centre (n=1091)
+  tank: median 30.8 yd from the well centre (n=196)
+  boss tank (t s, tank yd, boss yd): (5,7.9,1.3) (10,16.7,9.7) (15,19.2,11.6) (20,21.5,14.0) (25,40.3,25.3) (30,26.2,32.1) (35,23.8,32.1) (40,21.3,26.5) (45,21.3,26.5) (50,21.3,26.5) (55,20.9,26.5) (60,37.4,17.3) (65,29.6,22.5) (70,30.4,22.5) (75,28.5,17.0) (80,17.9,11.2) (85,18.7,12.8) (90,16.4,12.8) (95,13.3,10.8) (100,12.2,8.4) (105,38.2,8.4) (110,38.0,19.0) (115,25.2,30.0) (120,17.2,22.5) (125,17.3,21.5) (130,45.7,17.0) (135,30.6,25.4) (140,49.6,25.9) (145,48.5,27.4) (150,47.1,29.6) (155,34.2,35.2) (160,34.6,34.2) (165,35.3,34.2) (170,32.8,34.2) (175,30.7,34.2) (331,19.9,0.0) (336,19.4,0.0) (341,29.1,8.0) (346,28.9,11.9) (351,29.2,20.5)
+  boss yd from the centre at 30-60 s: median 26.5
+  Elrondak t=34.0 s walk_out landed: nearest member 3.5 yd
+  Elrondak t=70.0 s walk_out landed: nearest member 2.2 yd
+  Halseyak t=106.2 s walk_out landed: nearest member 12.3 yd
+  Elrondak t=142.0 s walk_out landed: nearest member 24.1 yd
+  Elrondak t=376.8 s walk_out landed: nearest member 5.6 yd
+  Elrondak t=404.8 s walk_out landed: nearest member 12.9 yd
+  Halseyak t=456.8 s walk_out landed: nearest member 8.3 yd
+  Elrondak t=28.0 s walk_out spot: nearest member 30.9 yd, from the raid centre 36.0 yd
+  Elrondak t=64.0 s walk_out spot: nearest member 24.7 yd, from the raid centre 40.0 yd
+  Halseyak t=100.0 s walk_out spot: nearest member 26.0 yd, from the raid centre 40.0 yd
+  Elrondak t=136.0 s walk_out spot: nearest member 25.6 yd, from the raid centre 40.0 yd
+  Elrondak t=172.0 s walk_out spot: nearest member 28.2 yd, from the raid centre 32.0 yd
+  Elrondak t=370.8 s walk_out spot: nearest member 29.0 yd, from the raid centre 40.0 yd
+  Elrondak t=398.8 s walk_out spot: nearest member 27.3 yd, from the raid centre 36.0 yd
+  Halseyak t=450.8 s walk_out spot: nearest member 28.1 yd, from the raid centre 40.0 yd
+  Halseyak t=478.8 s walk_out spot: nearest member 37.3 yd, from the raid centre 40.0 yd
+  Kevynak t=530.8 s walk_out spot: nearest member 29.3 yd, from the raid centre 32.0 yd
+  Yvesak t=558.8 s walk_out spot: nearest member 31.6 yd, from the raid centre 32.0 yd
+  Essence Rend ends: 20, median 37.5 yd from the well, >= 30 yd: 16
