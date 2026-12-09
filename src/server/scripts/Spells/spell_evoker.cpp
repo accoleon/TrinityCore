@@ -1252,7 +1252,7 @@ class spell_evo_deep_breath_damage : public SpellScript
         Unit* caster = GetCaster();
         if (caster && caster->HasAura(SPELL_EVOKER_MANEUVERABILITY) && GetHitUnit())
             caster->CastSpell(GetHitUnit(), SPELL_EVOKER_MANEUVERABILITY_BURN, CastSpellExtraArgsInit{
-                .TriggerFlags = TRIGGERED_FULL_MASK,
+                .TriggerFlags = TRIGGERED_FULL_MASK | TRIGGERED_IGNORE_CASTER_AURASTATE,
                 .TriggeringSpell = GetSpell()
             });
     }
