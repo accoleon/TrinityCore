@@ -29,6 +29,7 @@
 #include "GridNotifiersImpl.h"
 #include "ObjectAccessor.h"
 #include "Pet.h"
+#include "Player.h"
 #include "SpellAuraEffects.h"
 #include "SpellHistory.h"
 #include "SpellMgr.h"
@@ -129,6 +130,10 @@ enum HunterSpells
     SPELL_HUNTER_WILDFIRE_BOMB_DOT                  = 269747,
     SPELL_HUNTER_BARBED_SHOT_FOCUS                  = 246152,
     SPELL_HUNTER_BLOODSHED_PET                      = 321538,
+    SPELL_HUNTER_BLOODSHED_TALENT                   = 1272099,
+    SPELL_HUNTER_BESTIAL_WRATH_PET_DAMAGE           = 344572,
+    SPELL_HUNTER_STOMP_TALENT                       = 199530,
+    SPELL_HUNTER_STOMP_DAMAGE                       = 201754,
     SPELL_ROAR_OF_SACRIFICE_TRIGGERED               = 67481
 };
 
@@ -1963,6 +1968,48 @@ private:
     uint32 _petSpellId;
 };
 
+// 19574 - Bestial Wrath
+class spell_hun_bestial_wrath : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_HUNTER_BESTIAL_WRATH_PET_DAMAGE, SPELL_HUNTER_BLOODSHED_PET });
+    }
+
+    void HandleAfterCast() const
+    {
+        Unit* caster = GetCaster();
+        Unit* pet = caster->GetGuardianPet();
+        if (!pet || !pet->IsAlive())
+            return;
+
+        Unit* target = pet->GetVictim();
+        if (!target)
+            target = caster->GetVictim();
+        if (!target)
+            if (Player* player = caster->ToPlayer())
+                target = ObjectAccessor::GetUnit(*player, player->GetTarget());
+        if (!target || !caster->IsValidAttackTarget(target))
+            return;
+
+        // The pet's own Bestial Wrath strike on the hunter's target, and with Bloodshed its bleed.
+        pet->CastSpell(target, SPELL_HUNTER_BESTIAL_WRATH_PET_DAMAGE, CastSpellExtraArgsInit{
+            .TriggerFlags = TRIGGERED_FULL_MASK,
+            .TriggeringSpell = GetSpell()
+        });
+        if (caster->HasAura(SPELL_HUNTER_BLOODSHED_TALENT))
+            pet->CastSpell(target, SPELL_HUNTER_BLOODSHED_PET, CastSpellExtraArgsInit{
+                .TriggerFlags = TRIGGERED_FULL_MASK,
+                .TriggeringSpell = GetSpell()
+            });
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_hun_bestial_wrath::HandleAfterCast);
+    }
+};
+
 // 217200 - Barbed Shot: the hunter regenerates 246152's Focus over its duration (the shot's own Focus effect is DUMMY)
 class spell_hun_barbed_shot : public SpellScript
 {
@@ -1973,10 +2020,20 @@ class spell_hun_barbed_shot : public SpellScript
 
     void HandleFocus(SpellEffIndex /*effIndex*/) const
     {
-        GetCaster()->CastSpell(GetCaster(), SPELL_HUNTER_BARBED_SHOT_FOCUS, CastSpellExtraArgsInit{
+        Unit* caster = GetCaster();
+        caster->CastSpell(caster, SPELL_HUNTER_BARBED_SHOT_FOCUS, CastSpellExtraArgsInit{
             .TriggerFlags = TRIGGERED_FULL_MASK,
             .TriggeringSpell = GetSpell()
         });
+
+        // Stomp: the pet stomps the ground around itself.
+        if (caster->HasAura(SPELL_HUNTER_STOMP_TALENT))
+            if (Unit* pet = caster->GetGuardianPet())
+                if (pet->IsAlive())
+                    pet->CastSpell(pet, SPELL_HUNTER_STOMP_DAMAGE, CastSpellExtraArgsInit{
+                        .TriggerFlags = TRIGGERED_FULL_MASK,
+                        .TriggeringSpell = GetSpell()
+                    });
     }
 
     void Register() override
@@ -2171,6 +2228,7 @@ void AddSC_hunter_spell_scripts()
     RegisterSpellScriptWithArgs(spell_hun_kill_command, "spell_hun_kill_command_survival", SPELL_HUNTER_KILL_COMMAND_SURVIVAL_DAMAGE);
     RegisterSpellScriptWithArgs(spell_hun_kill_command, "spell_hun_bloodshed", SPELL_HUNTER_BLOODSHED_PET);
     RegisterSpellScript(spell_hun_barbed_shot);
+    RegisterSpellScript(spell_hun_bestial_wrath);
     RegisterSpellScript(spell_hun_wildfire_bomb);
     RegisterSpellScript(spell_hun_latent_poison_damage);
     RegisterSpellScript(spell_hun_latent_poison_trigger);
