@@ -1,0 +1,8 @@
+log Bots.log "Stage 'raid26.stage' done: 155 lines, 155 ok, 0 failed, 0 refused, 0 timed out" >= 1
+log Bots.log "Stage 'party5.stage' done: 35 lines, 35 ok, 0 failed, 0 refused, 0 timed out" >= 1
+db "SELECT COUNT(*) FROM characters WHERE level=90 AND FIND_IN_SET(name,'Agdem,Yves,Sarsam,Halsey,Fanley,Kevyn,Jayson,Hrwarr,Hrdruid,Zenet,Kozal,Wgwarr,Wghunt,Wgdruid,Wgmage,Anders,Argyll,Joel,Gunnar,Korban,Elrond,Keelor,Edward,Raiford,Jairund')" == 25
+db "SELECT COUNT(*) FROM characters WHERE level=89 AND name='Phillip'" == 1
+db "SELECT o.data FROM character_queststatus_objectives o JOIN characters c ON c.guid=o.guid WHERE c.name='Stquest' AND o.quest=79437" == 1
+db "SELECT COUNT(*) FROM bot_talent_override o JOIN characters c ON c.guid=o.guid WHERE c.name IN ('Stpala','Stpalb','Stpalc') AND o.build_name LIKE 'CEEAAAA%'" == 3
+db "SELECT COUNT(DISTINCT g.guid) FROM group_member m JOIN `groups` g ON g.guid=m.guid JOIN characters c ON c.guid=m.memberGuid WHERE c.name IN ('Stpala','Stpalb','Stpalc','Stsimc','Stquest')" == 1
+db "SELECT COUNT(*) FROM group_member m JOIN characters c ON c.guid=m.memberGuid WHERE c.name IN ('Stpala','Stpalb','Stpalc','Stsimc','Stquest')" == 5
