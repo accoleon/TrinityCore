@@ -1,0 +1,4 @@
+PASS  2  db  1 == 1  SELECT COUNT(*) FROM spell_script_names WHERE spell_id=12643
+PASS  3  db  RELEASED == RELEASED  SELECT state FROM updates WHERE name='2026_12_08_25_world_wi
+PASS  5  log  0 <= 20  facing_refused.*spell 75 
+check: 3 passed, 0 failed

@@ -1,0 +1,56 @@
+                                  q
+----------------------------------------------------------------------
+== Auto Shot starts (ranged_round_ms is the hasted ranged attack time)
+ name             target             result  queued  weapon_ms  round_ms        wmin        wmax  rap
+------  ---------------------------  ------  ------  ---------  --------  ----------------  ----  ----
+Kevyn   Dungeoneer's Training Dummy       0       1       3000      2380  320.645751953125   434  3275
+Daelin  Training Dummy                    0       1       3000      2380  320.645751953125   434  3275
+Daelin  Dungeoneer's Training Dummy      32       1       3000      2380  320.645751953125   434  3275
+                 q
+-----------------------------------
+== damage per spell, Auto Shot pass
+ name    src    spell   hits  avg_hit   total
+------  -----  -------  ----  -------  -------
+Daelin  self        75    20  51107.0  1022133
+Daelin  self    257620    31  24094.0   746923
+Daelin  self    257045    30  14537.0   436122
+Daelin  self     19434     5  62737.0   313686
+Daelin  self    212431    10  28123.0   281230
+Daelin  self     56641     4  33030.0   132118
+Daelin  self    269576    16   5577.0    89229
+Kevyn   self        75    26  41217.0  1071638
+Kevyn   self    217200    44  15182.0   668026
+Kevyn   Wolf     17253    20  12743.0   254856
+Kevyn   Wolf     83381    11  20830.0   229130
+Kevyn   self    193455     7  31348.0   219437
+Kevyn   Wolf         0    27   3687.0    99559
+Kevyn   Wolf   1264355     5  11889.0    59445
+Wghunt  self    186270    34  28141.0   956790
+Wghunt  Hound   259277    24  31668.0   760035
+Wghunt  self   1261215    13  40284.0   523698
+Wghunt  self   1266081    14  17394.0   243520
+Wghunt  Hound        0    53   4055.0   214931
+Wghunt  self         0     8  22517.0   180134
+Wghunt  Hound    17253    28   5084.0   142349
+                                             q
+-------------------------------------------------------------------------------------------
+== Auto Shot hits: count, first-to-last span, mean interval on one target (ms), min/max hit
+ name   hits  span_s  mean_interval_ms  min_hit  max_hit
+------  ----  ------  ----------------  -------  -------
+Daelin    13   29.85            2488.0    27182    60973
+Daelin     7  14.373            2396.0    27754    75682
+Kevyn     26  59.881            2395.0    27162    67110
+                                  q
+----------------------------------------------------------------------
+== Wild Thrash 1264355: hits per cast and amount per hit (both passes)
+t_s  targets  min_hit  max_hit          targets_hit
+---  -------  -------  -------  ---------------------------
+  4        1    11889    11889  Dungeoneer's Training Dummy
+ 15        1    11889    11889  Dungeoneer's Training Dummy
+ 23        1    11889    11889  Dungeoneer's Training Dummy
+ 45        1    11889    11889  Dungeoneer's Training Dummy
+ 53        1    11889    11889  Dungeoneer's Training Dummy
+141        1       16       16  Eye of Topaz
+152        4    47557    47557  Cleave Training Dummy
+209        2    47557    47557  Cleave Training Dummy
+217        4    47557    47557  Cleave Training Dummy

@@ -1,0 +1,5 @@
+# Wild Thrash damage script bound through the updater
+db world "SELECT COUNT(*) FROM spell_script_names WHERE spell_id=1264355 AND ScriptName='spell_hun_wild_thrash_damage'" == 1
+db world "SELECT state FROM updates WHERE name='2026_12_08_25_world_wild_thrash_damage_i1385.sql'" == RELEASED
+# a stale Auto Shot on an ended fight no longer refuses for facing every update
+log Bots.log "facing_refused.*spell 75 " <= 20
