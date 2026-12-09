@@ -1,0 +1,33 @@
+Run 16 (slice i1385y, code 48a547ebe2): Arcane (62) and Devastation (1467) on Ula'tek (3492), wing 4 raid finder (LFGDungeons 3319).
+Run 15's Ula'tek numbers came from binary 11bca02685, which did not have the raid finder default talent builds, Prismatic Bolt,
+Arcane Orb travel or Deep Breath scripts (10606b5b9e is not its ancestor); its Devastation bot played Chronowarden.
+
+Retail (retail/spec_mix.py, the 12 lowest-ranked of 300 listed Ula'tek raid finder players per spec):
+  Arcane: casts/min 31.7; Missiles 8.9, Barrage 7.8, Blast 6.4, Prismatic Bolt 2.5, Orb 1.2, Touch 0.93, Surge 0.51.
+    Damage: Missiles 33.4, Barrage 19.9, Prismatic Bolt 17.8, Blast 8.7, Meteorite 5.4, Touch 4.3, Orb 3.7, Phoenix 2.5 %.
+  Devastation: Disintegrate 44.7, Eternity Surge 15.9, Deep Breath 8.2, Bombardments 5.5, Fire Breath 6.4, Living Flame 4.3 %.
+    Bombardments 26-99 hits per 315-484 s fight; Deep Breath (433874) 0-12 casts (retail/hits.py).
+
+Causes and fixes:
+ 1. Arcane Barrage at every 4 Arcane Charges (DSL). Arcane Salvo 1242974 (+3 % Barrage per stack, 1 % Prismatic Bolt chance per
+    stack, 20 max) was spent at ~8 stacks. Fix: the SimulationCraft Sunfury list (Barrage at 4 charges with 20 stacks, or
+    Clearcasting and 12+; 9+ when Touch of the Magi is ready; Missiles only below 12 stacks).
+ 2. Glorious Incandescence 449394 unscripted: Meteorite 449569 per 8 Salvo stacks consumed added to spell_mage_arcane_barrage.
+ 3. Mass Disintegrate 436335 unscripted: no 436336 stack from Fire Breath/Eternity Surge, no +10 %/missing target, no
+    Bombardments 434473 mark, no 434481 proc. spell_evo_mass_disintegrate, spell_evo_bombardments_mark, spell_proc 434473
+    (DB2 flags and 30 %, 2 s cooldown).
+Dummy (dummy.out): Arcane primary-target dps 33.8k -> 43.5k (+29 %); lone dummy 39.6k. Devastation lone dummy: Bombardments 34 hits
+(14.2 %), Disintegrate 26 casts.
+
+Ula'tek per pull:
+attempt roster  Altar          Ula'tek   Arcane dps (vs_ref)   Devastation dps (vs_ref)
+1       ax      kill 369.0 s   478.6 s   Wgmageax 43127 (0.82)  Kozalax 27376 (0.64)
+2       bx      kill 377.3 s   493.9 s   Wgmagebx 49356 (0.94)  Kozalbx 23188 (0.54)
+Run 15: Arcane 0.47/0.45, Devastation 0.52/0.54; Ula'tek 487.3/470.5 s.
+
+Devastation is still under 0.7 because the staged raid evokers lack Fire Breath: `bots knows Kozalax 357208` = 0 and
+`bots knows Kozalbx 357208` = 0, both know Chrono Flame 431442 (Chronowarden), and cast Chrono Flames 431443 138 times
+in attempt 1. Kozaldy (same devastation-default build, 81 ranks, hero subtree 36, logged in across restarts) knows 357208
+and not 431442. No Fire Breath means no Fire Breath damage (retail 6.4 %) and half the Mass Disintegrate stacks. Deep Breath is
+never cast (rule needs 16-45 yd; no not_cast line). Dragonrage 4 casts in attempt 1.
+Crit (attempt1-crit.txt): Disintegrate 26.5 %, Living Flame 28.9 %, Arcane Blast 22.4 %, Barrage 28.2 %.

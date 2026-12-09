@@ -1,0 +1,356 @@
+encounter 2: Ula'tek (3492), Raid Finder, map 3004, kill, 7:58 (478.6 s), group 25, started 2026-12-09 09:10:20 PST
+
+Damage done
+player     spec                 role     ilvl  bot    amount    dps  share%  active%  cast/min  deaths  ref_dps  vs_ref  ref_share%  ref_n
+Hrwarrax   Warrior-Fury         dps     316.3  bot  43161797  90180     9.4     92.4      58.5       0    46316    1.95         3.7     25
+Korbanax   Priest-Shadow        dps     298.7  bot  39960926  83492     8.7     91.8      82.4       0    43206    1.93         3.9     26
+Argyllax   Shaman-Elemental     dps     315.3  bot  29666875  61984     6.5     90.0      57.0       0    57496    1.08         4.6     20
+Wgwarrax   Warrior-Arms         dps     301.8  bot  29328988  61278     6.4     90.9      49.6       0    52366    1.17         4.1     24
+Wgdruidax  Druid-Balance        dps     316.1  bot  29255194  61124     6.4     92.9      64.2       0    51552    1.19         4.7     23
+Gregoryax  Hunter-Marksmanship  dps     317.8  bot  28167243  58851     6.2     98.2     186.8       0    52931    1.11         4.6     16
+Benesax    Paladin-Retribution  dps     320.1  bot  26467320  55299     5.8     89.8      96.5       0    55225    1.00         4.3     51
+Keelorax   Mage-Frost           dps     316.7  bot  25404033  53078     5.5     98.8      50.0       0    51078    1.04         4.3     23
+Gunnarax   Paladin-Retribution  dps     320.1  bot  25260562  52778     5.5     86.8      94.4       0    55225    0.96         4.3     51
+Wgmageax   Mage-Arcane          dps     316.7  bot  20641545  43127     4.5     96.7      43.4       0    52574    0.82         4.5     37
+Sarsamax   Druid-Guardian       tank    312.6  bot  17977694  37562     3.9     96.8     115.1       0    30087    1.25         2.5     14
+Joelax     Warlock-Affliction   dps     316.5  bot  17976684  37559     3.9     94.7      44.8       0    56081    0.67         4.9      4
+Yvesax     Warlock-Affliction   dps     316.5  bot  17918675  37438     3.9     95.1      46.5       0    56081    0.67         4.9      4
+Halseyax   Warrior-Protection   tank    316.3  bot  17595059  36762     3.8     96.8      54.9       0    60179    0.61         4.7     10
+Kevynax    Hunter-BeastMastery  dps     317.8  bot  16674070  34838     3.6     65.7      62.1       0    62261    0.56         5.2     65
+Wghuntax   Hunter-Survival      dps     317.3  bot  14220755  29712     3.1     85.8      62.6       0    58992    0.50         4.9      5
+Andersax   Monk-Windwalker      dps     301.3  bot  13472170  28148     2.9     68.0      34.7       0    55873    0.50         4.9     13
+Elrondax   DemonHunter-Havoc    dps     316.5  bot  13167864  27512     2.9     96.7     127.7       0    58322    0.47         5.0     17
+Kozalax    Evoker-Devastation   dps     317.7  bot  13102905  27376     2.9     91.5      35.7       0    42651    0.64         3.5      9
+Maddoxax   Rogue-Outlaw         dps     311.1  bot  10836336  22641     2.4     93.6      56.7       0    41856    0.54         3.3      8
+Agdemax    Shaman-Restoration   healer  319.7  bot   4286926   8957     0.9     84.6     120.5       0     6699    1.34         0.6     28
+Jaysonax   Monk-Mistweaver      healer  318.7  bot   1893925   3957     0.4     74.2      42.0       0     3990    0.99         0.3      8
+Fanleyax   Paladin-Holy         healer  316.7  bot    839382   1754     0.2     95.8      48.0       0     4083    0.43         0.4     24
+Zenetax    Evoker-Preservation  healer  316.1  bot    337443    705     0.1     68.4      30.8       0     3060    0.23         0.3     12
+Hrdruidax  Druid-Restoration    healer  319.3  bot    237137    495     0.1     91.6      98.0       0     2653    0.19         0.2     22
+
+Healing done
+player     spec                 role     ilvl     amount     hps  share%  overheal%  ref_hps  vs_ref  ref_share%  ref_ovh%  ref_n
+Fanleyax   Paladin-Holy         healer  316.7  121888123  254666    42.0       19.8   126334    2.02        15.8      27.1     24
+Jaysonax   Monk-Mistweaver      healer  318.7   49497141  103417    17.1       14.1    57698    1.79         7.6      19.4      8
+Hrdruidax  Druid-Restoration    healer  319.3   42858591   89546    14.8       10.1    81817    1.09        10.7      22.6     24
+Zenetax    Evoker-Preservation  healer  316.1   23849712   49830     8.2        4.3   100894    0.49        13.6      26.4     13
+Agdemax    Shaman-Restoration   healer  319.7   21994112   45953     7.6        2.3   114409    0.40        15.0      19.8     34
+Sarsamax   Druid-Guardian       tank    312.6    7406109   15474     2.6       35.8    30256    0.51         3.8      38.1     14
+Korbanax   Priest-Shadow        dps     298.7    5440396   11367     1.9       13.7    11294    1.01         1.4      36.9     27
+Keelorax   Mage-Frost           dps     316.7    2363534    4938     0.8        0.0     8430    0.59         1.1       0.6     23
+Gunnarax   Paladin-Retribution  dps     320.1    1504428    3143     0.5        0.0     9142    0.34         1.2      16.6     51
+Yvesax     Warlock-Affliction   dps     316.5    1496898    3128     0.5        9.6    12320    0.25         1.7      21.7      4
+Wgdruidax  Druid-Balance        dps     316.1    1437053    3002     0.5       15.4     5240    0.57         0.7      14.3     23
+Benesax    Paladin-Retribution  dps     320.1    1345217    2811     0.5        0.0     9142    0.31         1.2      16.6     51
+Joelax     Warlock-Affliction   dps     316.5    1344983    2810     0.5       23.2    12320    0.23         1.7      21.7      4
+Argyllax   Shaman-Elemental     dps     315.3    1328709    2776     0.5        0.0     2670    1.04         0.4       6.3     20
+Wgwarrax   Warrior-Arms         dps     301.8    1135442    2372     0.4        0.0     6963    0.34         1.0      14.6     24
+Andersax   Monk-Windwalker      dps     301.3     943711    1972     0.3        0.0     4447    0.44         0.6      10.0     13
+Kevynax    Hunter-BeastMastery  dps     317.8     935598    1955     0.3        0.0     3713    0.53         0.5      61.9     64
+Gregoryax  Hunter-Marksmanship  dps     317.8     757064    1582     0.3        0.0     3915    0.40         0.5       5.4     16
+Halseyax   Warrior-Protection   tank    316.3     593914    1241     0.2               24435    0.05         2.9      22.1     10
+Wghuntax   Hunter-Survival      dps     317.3     561384    1173     0.2        0.0     3987    0.29         0.5      15.0      5
+Hrwarrax   Warrior-Fury         dps     316.3     555325    1160     0.2        0.0     6820    0.17         0.9      23.2     25
+Elrondax   DemonHunter-Havoc    dps     316.5     396646     829     0.1        0.6    10881    0.08         1.5      63.2     17
+Maddoxax   Rogue-Outlaw         dps     311.1     191145     399     0.1        0.0     5705    0.07         0.7       9.7      8
+Wgmageax   Mage-Arcane          dps     316.7     190865     399     0.1        0.0     7062    0.06         0.8       0.6     37
+
+Damage taken by player
+player     role      amount  absorbed   dtps  deaths
+Sarsamax   tank    28175683   2840790  58869       0
+Joelax     dps     12504983    342745  26127       0
+Maddoxax   dps     12361390    566330  25827       0
+Yvesax     dps     12303655    272188  25707       0
+Kevynax    dps     12158875    545127  25404       0
+Argyllax   dps     11712827    589705  24472       0
+Benesax    dps     11390110    390369  23798       0
+Korbanax   dps     11385929    350383  23789       0
+Gunnarax   dps     11371623    589218  23759       0
+Hrdruidax  healer  11289436    566050  23588       0
+Kozalax    dps     11272470   1200783  23552       0
+Fanleyax   healer  11256066    581707  23518       0
+Wgdruidax  dps     11048194    510616  23083       0
+Hrwarrax   dps     11011476    436669  23007       0
+Wgwarrax   dps     10799931    850707  22565       0
+Agdemax    healer  10766537    911925  22495       0
+Gregoryax  dps     10763827    253748  22489       0
+Wghuntax   dps     10733009    531673  22425       0
+Jaysonax   healer  10575534   1903803  22096       0
+Zenetax    healer  10525158   1119945  21991       0
+Wgmageax   dps     10053493    327769  21005       0
+Keelorax   dps      9938261   2860572  20764       0
+Andersax   dps      9929206   1043482  20746       0
+Elrondax   dps      8969510    512136  18740       0
+Halseyax   tank     8403992   1067409  17559       0
+
+Damage taken by ability (top 10)
+  spell  ability               attacker               amount  share%  absorbed   hits  max_hit  victims
+1286835  Necrotic Vapors       Ula'tek             210279225    72.3  16353858  11469    27200       25
+1287265  Spectral Coils        entry 267679         26105135     9.0   1352119    166   213717       25
+      0  Melee                 Ula'tek              18620271     6.4   1758026    129   722171        1
+1307367  Rage of the Shackled  Ula'tek              18011003     6.2    454556    141   148215       25
+1299206  Rattler Slam          Gore Rattle          14682226     5.1   1111573    534    31886       25
+1292403  Caustic Waves         Ula'tek               2780636     1.0    108986    101   139933        7
+  32409  Shadow Word: Death    player                 166823     0.1     15776     10    16783        1
+      0  Melee                 Weakened Doomscale      30858     0.0     10955     20     3417        2
+      0  Melee                 Doomscale Warden        24998     0.0         0     13     5415        2
+
+Spells (top 10 per player)
+player     kind    source        spell  name                          amount  share%  hits  crit%     avg  casts  ref_share%  ref_used%
+Agdemax    damage  pet 2523       3606  Searing Bolt                 3027644    70.6   590    5.3    5132    638
+Agdemax    damage               285452  Lava Burst                    761424    17.8    12  100.0   63452
+Agdemax    damage               188389  Flame Shock                   459531    10.7   141   27.0    3259                8.9       78.6
+Agdemax    damage               188196  Lightning Bolt                 38327     0.9     1    0.0   38327      1         0.0       46.4
+Agdemax    heal                  77472  Healing Wave                10894680    49.5   119   24.4   91552    119
+Agdemax    heal                  61295  Riptide                      5422760    24.7   684   21.5    7928     74        12.0       76.5
+Agdemax    heal                   1064  Chain Heal                   2848615    13.0   120   24.2   23738     23        24.8       97.1
+Agdemax    heal                  73921  Healing Rain                 1851527     8.4   344   18.9    5382     53        23.0       97.1
+Agdemax    heal    pet 3527      52042  Healing Stream Totem          762882     3.5   132    8.3    5779
+Agdemax    heal                 294020  Restorative Mists             213648     1.0    50   20.0    4273
+Yvesax     damage               445474  Wither                       3416342    19.1   597   18.9    5723
+Yvesax     damage              1257065  Dark Harvest                 3187274    17.8    68   33.8   46872                3.3       50.0
+Yvesax     damage                  980  Agony                        2368672    13.2   359   13.1    6598     28        12.2      100.0
+Yvesax     damage               198590  Drain Soul                   2314328    12.9   266   19.5    8700     60         0.0       25.0
+Yvesax     damage                48181  Haunt                        2179606    12.2    25    8.0   87184     25        10.5      100.0
+Yvesax     damage              1259790  Unstable Affliction          2120021    11.8   194   23.2   10928     41        16.6       75.0
+Yvesax     damage              1261153  Malefic Grasp                1453305     8.1    89   18.0   16329     24         3.9       50.0
+Yvesax     damage  pet 254505        0  Melee                         615889     3.4    88   11.4    6999
+Yvesax     damage  pet 103673        0  Melee                         159868     0.9    25    4.0    6395
+Yvesax     damage  pet 417           0  Melee                          83961     0.5   121    9.9     694
+Sarsamax   damage                77758  Thrash                       4409470    24.5   138   30.4   31953    111        33.2       92.9
+Sarsamax   damage                33917  Mangle                       3387909    18.8   114   30.7   29718    107         8.8       85.7
+Sarsamax   damage               192090  Thrash                       1764103     9.8   233   23.6    7571
+Sarsamax   damage                    0  Melee                        1761011     9.8   222   29.3    7932
+Sarsamax   damage               414613  Lunar Beam                   1490137     8.3   168   21.4    8870    132
+Sarsamax   damage               400360  Moonless Night               1218082     6.8   123    0.0    9903    123
+Sarsamax   damage               164812  Moonfire                     1216823     6.8   285   26.3    4270
+Sarsamax   damage               213771  Swipe                        1215700     6.8   155   23.2    7843    123
+Sarsamax   damage              1270292  Lunar Beam                   1034542     5.8   101    0.0   10243
+Sarsamax   damage               400254  Raze                          293559     1.6    11   18.2   26687      9
+Halseyax   damage                 6572  Revenge                      9154861    52.0   241   32.4   37987    232         9.3       90.0
+Halseyax   damage               236282  Devastator                   2452911    13.9   239   33.9   10263                9.1       90.0
+Halseyax   damage                23922  Shield Slam                  2438979    13.9    59   42.4   41339     59        25.6      100.0
+Halseyax   damage               260798  Execute                      1308848     7.4    23   26.1   56906
+Halseyax   damage                    0  Melee                        1261660     7.2   239   36.8    5279
+Halseyax   damage               385954  Shield Charge                 691243     3.9    13   15.4   53173
+Halseyax   damage                 6343  Thunder Clap                  255301     1.5     9   66.7   28367      5        20.2      100.0
+Halseyax   damage                57755  Heroic Throw                   24690     0.1    14   21.4    1764     13
+Halseyax   damage               126664  Charge                          6566     0.0     4   50.0    1642
+Halseyax   absorb               190456  Ignore Pain                   593914   100.0    38    0.0   15629      6        49.9       90.0
+Fanleyax   damage              1241413  Hammer of Wrath               437938    52.2     6  100.0   72990      6         6.4       54.2
+Fanleyax   damage                25912  Holy Shock                    257231    30.6    10   60.0   25723
+Fanleyax   damage               275773  Judgment                      144213    17.2     6   33.3   24036      6        31.2       95.8
+Fanleyax   heal                  85222  Light of Dawn               68265883    56.0  2949    0.0   23149    107        16.0       83.3
+Fanleyax   heal                  53652  Beacon of Light             29634824    24.3  2922    0.0   10142               18.3      100.0
+Fanleyax   heal                  19750  Flash of Light               9631703     7.9   129   38.8   74664    129         4.8       54.2
+Fanleyax   heal                  25914  Holy Shock                   9361040     7.7    82   51.2  114159
+Fanleyax   heal                 469435  Selfless Healer              1433520     1.2   125    0.0   11468
+Fanleyax   heal                  82326  Holy Light                   1362338     1.1     6   33.3  227056      6         0.0        8.3
+Fanleyax   heal                    633  Lay on Hands                  798225     0.7     1    0.0  798225      1
+Kevynax    damage               217200  Barbed Shot                  5197545    31.2   350   28.0   14850     36        13.7       96.9
+Kevynax    damage                   75  Auto Shot                    4529714    27.2   203   30.0   22314      2         8.4       78.5
+Kevynax    damage               193455  Cobra Shot                   2101918    12.6    68   52.9   30911     68         8.9       64.6
+Kevynax    damage  pet 42717     83381  Kill Command                 1492784     9.0    74    6.8   20173
+Kevynax    damage  pet 42717     17253  Bite                         1062960     6.4   127    1.6    8370    134
+Kevynax    damage  pet 42717   1264355  Wild Thrash                   880980     5.3    47   10.6   18744
+Kevynax    damage               466930  Black Arrow                   725802     4.4    20   25.0   36290     20         0.0        6.2
+Kevynax    damage               468572  Black Arrow                   341932     2.1   146    0.0    2342     20
+Kevynax    damage  pet 42717         0  Melee                         340435     2.0   177    5.1    1923
+Kevynax    heal                 109304  Exhilaration                  515010    55.0     2    0.0  257505      2        40.0       78.1
+Jaysonax   damage               457917  Courage of the White Tiger   1122268    59.3    35   25.7   32065                5.2       50.0
+Jaysonax   damage               468179  Rushing Wind Kick             771657    40.7     9   22.2   85740                0.0       25.0
+Jaysonax   absorb              1260681  Chi Cocoon                  11921729    24.1   683    0.0   17455
+Jaysonax   heal                 388615  Restoral                     5384331    10.9    58   12.1   92833      2
+Jaysonax   heal                 119611  Renewing Mist                4787352     9.7  1266   19.4    3781                0.0       25.0
+Jaysonax   heal                 443039  Celestial Conduit            4645975     9.4   132    0.0   35197
+Jaysonax   heal                 124682  Enveloping Mist              3846115     7.8   474   21.9    8114     56         0.0       37.5
+Jaysonax   heal                 425804  Invigorating Mists           3812570     7.7   272   20.6   14017
+Jaysonax   heal                 191894  Gust of Mists                3677935     7.4   204   25.0   18029                9.7       75.0
+Jaysonax   heal                 457917  Courage of the White Tiger   2243771     4.5    35    0.0   64108
+Hrwarrax   damage               335098  Crushing Blow                8658291    20.1    85   56.5  101862
+Hrwarrax   damage                96103  Raging Blow                  7655598    17.7   114   42.1   67154
+Hrwarrax   damage               335100  Crushing Blow                3686051     8.5    82   47.6   44952
+Hrwarrax   damage                    0  Melee                        3645487     8.4   581   32.0    6275
+Hrwarrax   damage                85384  Raging Blow                  3509411     8.1   114   37.7   30784
+Hrwarrax   damage              1299944  Rampaging Ruin               3239171     7.5   165   47.9   19631
+Hrwarrax   damage                23881  Bloodthirst                  2011189     4.7    35   22.9   57463     30         8.3       56.0
+Hrwarrax   damage               335096  Bloodbath                    1330459     3.1    19   42.1   70024     14         0.0       20.0
+Hrwarrax   damage               280849  Execute                      1113737     2.6    30   23.3   37125
+Hrwarrax   damage               201363  Rampage                      1082892     2.5    79   31.6   13707
+Hrdruidax  damage               164812  Moonfire                      237137   100.0    58   15.5    4089
+Hrdruidax  heal                  48438  Wild Growth                 14491746    33.8  2241   19.6    6467     40        19.6       87.5
+Hrdruidax  heal                    774  Rejuvenation                12294033    28.7  1279   17.9    9612    193        21.2       87.5
+Hrdruidax  heal                   8936  Regrowth                     4979173    11.6   417   57.1   11940     53         8.0       62.5
+Hrdruidax  heal                  81269  Efflorescence                2883735     6.7   681   20.9    4235    227         0.0       37.5
+Hrdruidax  heal                 157982  Tranquility                  2840608     6.6    61   23.0   46567                8.7       70.8
+Hrdruidax  heal                  33763  Lifebloom                    2727369     6.4   566   18.4    4819     33         0.0       12.5
+Hrdruidax  heal                  18562  Swiftmend                    1636088     3.8    31   19.4   52777     31         0.0       16.7
+Hrdruidax  heal                 474683  Aessina's Renewal             879154     2.1    16    0.0   54947                0.0        4.2
+Hrdruidax  heal                 155777  Rejuvenation (Germination)    123150     0.3    13    7.7    9473
+Zenetax    damage               356995  Disintegrate                  235004    69.6     9   22.2   26112      3        10.6       58.3
+Zenetax    damage               361500  Living Flame                  101120    30.0     1  100.0  101120
+Zenetax    damage                    0  Melee                           1319     0.4     2    0.0     660
+Zenetax    heal                 355941  Dream Breath                12994547    54.5  1708    0.0    7608
+Zenetax    heal                 361509  Living Flame                 4997188    21.0    27   44.4  185081
+Zenetax    heal                 361195  Verdant Embrace              2507300    10.5    24    0.0  104471                0.0        7.7
+Zenetax    heal                 376788  Dream Breath                 1375759     5.8   192   34.4    7165
+Zenetax    heal                 364343  Echo                          823816     3.5    87    0.0    9469     87
+Zenetax    heal                1256581  Merithra's Blessing           590306     2.5    60    0.0    9838     12         7.4       53.8
+Zenetax    heal                 366155  Reversion                     341304     1.4   331    0.0    1031     46         9.5       69.2
+Kozalax    damage               356995  Disintegrate                 7430134    56.7   351   26.5   21168     72        48.5      100.0
+Kozalax    damage               361500  Living Flame                 2973409    22.7   135   28.9   22025
+Kozalax    damage               434481  Bombardments                 1576788    12.0    61   34.4   25849                6.8       88.9
+Kozalax    damage               359077  Eternity Surge                726979     5.5    12   41.7   60582
+Kozalax    damage               362969  Azure Strike                  395595     3.0    24   33.3   16483     21
+Wgwarrax   damage              1269383  Heroic Strike                8490355    28.9    72   43.1  117922     62         0.0        4.2
+Wgwarrax   damage               260798  Execute                      6063372    20.7    96   41.7   63160
+Wgwarrax   damage                 7384  Overpower                    5602708    19.1   116   43.1   48299    102         9.0       54.2
+Wgwarrax   damage                12294  Mortal Strike                3515299    12.0    69   27.5   50946     57        15.7       91.7
+Wgwarrax   damage                    0  Melee                        3029089    10.3   175   29.7   17309
+Wgwarrax   damage               262115  Deep Wounds                  1222257     4.2   314   25.5    3893
+Wgwarrax   damage                50622  Bladestorm                    968364     3.3    45   24.4   21519
+Wgwarrax   damage               167105  Colossus Smash                427257     1.5    21   42.9   20346     17
+Wgwarrax   damage                57755  Heroic Throw                    7499     0.0     4   25.0    1875      4
+Wgwarrax   damage               126664  Charge                          2788     0.0     2   50.0    1394
+Wghuntax   damage               186270  Raptor Strike                3329347    23.4   132   35.6   25222    132        28.5      100.0
+Wghuntax   damage  pet 42722    259277  Kill Command                 2869669    20.2   108    2.8   26571
+Wghuntax   damage                    0  Melee                        2457493    17.3   155   34.2   15855
+Wghuntax   damage              1261215  Boomstick                    1740971    12.2    44   34.1   39568                7.1       60.0
+Wghuntax   damage               265157  Wildfire Bomb                1404915     9.9    39   43.6   36023
+Wghuntax   damage               269747  Wildfire Bomb                 811869     5.7   219   30.6    3707
+Wghuntax   damage              1266081  Moonlight Chakram             654306     4.6    42   31.0   15579
+Wghuntax   damage  pet 42722     17253  Bite                          512614     3.6   107    2.8    4791    116
+Wghuntax   damage  pet 42722         0  Melee                         390206     2.7   175    6.9    2230
+Wghuntax   damage               193265  Hatchet Toss                   49365     0.3     9   33.3    5485      9
+Wgdruidax  damage               194153  Starfire                    12987218    44.4   263   30.8   49381    212         0.0       47.8
+Wgdruidax  damage                78674  Starsurge                    7225655    24.7   100   17.0   72257    101        19.8       95.7
+Wgdruidax  damage               164812  Moonfire                     3585619    12.3   430   25.6    8339
+Wgdruidax  damage               164815  Sunfire                      3171478    10.8   516   20.3    6146                8.6       65.2
+Wgdruidax  damage               202497  Shooting Stars               1445002     4.9   119   31.1   12143    120         9.4       82.6
+Wgdruidax  damage               394047  Goldrinn's Fang               833544     2.8    43   25.6   19385
+Wgdruidax  damage                    0  Melee                           6678     0.0     5   40.0    1336
+Wgdruidax  heal                 474683  Aessina's Renewal            1243914    86.6    16    0.0   77745                0.0        8.7
+Wgdruidax  absorb               385787  Matted Fur                    193139    13.4     8    0.0   24142                6.3       56.5
+Wgmageax   damage                30451  Arcane Blast                 5985330    29.0   152   22.4   39377    152         7.2       67.6
+Wgmageax   damage                 7268  Arcane Missiles              3823489    18.5   273   24.2   14005               33.6      100.0
+Wgmageax   damage                44425  Arcane Barrage               3718211    18.0   109   28.4   34112     88        20.6      100.0
+Wgmageax   damage              1295924  Prismatic Bolt               2255228    10.9    10   30.0  225523     10        13.7      100.0
+Wgmageax   damage              1295939  Prismatic Bolt               2023553     9.8    15   13.3  134904
+Wgmageax   damage               153640  Arcane Orb                   1292751     6.3    68   22.1   19011
+Wgmageax   damage               210833  Touch of the Magi            1226540     5.9    10    0.0  122654                0.0       32.4
+Wgmageax   damage               365350  Arcane Surge                  194276     0.9     8   25.0   24284      6         0.0        2.7
+Wgmageax   damage               449569  Meteorite                     122167     0.6    23   21.7    5312                5.4       70.3
+Wgmageax   heal                   6262  Healthstone                   190865   100.0     1    0.0  190865      1         0.0        8.1
+Andersax   damage               117418  Fists of Fury                3250632    24.1   112   29.5   29024
+Andersax   damage               185099  Rising Sun Kick              3179532    23.6    59   54.2   53890
+Andersax   damage                    0  Melee                        2663779    19.8   406   45.6    6561
+Andersax   damage               100780  Tiger Palm                   2548521    18.9   117   23.9   21782    117         0.0       46.2
+Andersax   damage               100784  Blackout Kick                1236536     9.2    77   18.2   16059     77         0.0       30.8
+Andersax   damage               228649  Blackout Kick                 515479     3.8   117   27.4    4406
+Andersax   damage               113656  Fists of Fury                  77691     0.6    23   17.4    3378     23        18.6      100.0
+Andersax   absorb               414143  Yu'lon's Grace                747651    79.2   159    0.0    4702               28.0      100.0
+Andersax   heal                   6262  Healthstone                   196060    20.8     1    0.0  196060      1         0.0       38.5
+Argyllax   damage               285452  Lava Burst                  11093921    37.4   262   99.2   42343
+Argyllax   damage               117014  Elemental Blast              8805286    29.7    54   42.6  163061     54        11.3       70.0
+Argyllax   damage                77478  Earthquake                   2120974     7.1   228    0.0    9303
+Argyllax   damage               188389  Flame Shock                  2106538     7.1   348   45.4    6053                0.0       45.0
+Argyllax   damage               285466  Lava Burst Overload          2092208     7.1   148   98.6   14137
+Argyllax   damage               120588  Elemental Blast Overload     1423797     4.8    27   37.0   52733
+Argyllax   damage               188196  Lightning Bolt                964637     3.3    19   63.2   50770     20        13.2      100.0
+Argyllax   damage               170379  Earthen Rage                  670684     2.3   200   43.5    3353
+Argyllax   damage                45284  Lightning Bolt Overload       191711     0.6    16   75.0   11982
+Argyllax   damage               188443  Chain Lightning               146213     0.5     6   50.0   24369      3         0.0       10.0
+Joelax     damage               445474  Wither                       3328206    18.5   598   15.9    5566
+Joelax     damage              1257065  Dark Harvest                 3076734    17.1    73   21.9   42147                3.3       50.0
+Joelax     damage                48181  Haunt                        2595808    14.4    25   28.0  103832     25        10.5      100.0
+Joelax     damage                  980  Agony                        2484250    13.8   363   15.7    6844     29        12.2      100.0
+Joelax     damage               198590  Drain Soul                   2475587    13.8   280   18.9    8841     64         0.0       25.0
+Joelax     damage              1259790  Unstable Affliction          1820382    10.1   161   21.1   11307     36        16.6       75.0
+Joelax     damage              1261153  Malefic Grasp                1381680     7.7    82   22.0   16850     21         3.9       50.0
+Joelax     damage  pet 254505        0  Melee                         517319     2.9    75    6.7    6898
+Joelax     damage  pet 103673        0  Melee                         193657     1.1    30    6.7    6455
+Joelax     damage  pet 417           0  Melee                          83758     0.5   123    7.3     681
+Gunnarax   damage               383328  Final Verdict                6525547    25.8   147   34.0   44391    147        15.8       98.0
+Gunnarax   damage               408385  Crusading Strikes            5658408    22.4   321   38.0   17627                9.1       64.7
+Gunnarax   damage                24275  Hammer of Wrath              3011140    11.9    59   54.2   51036     42         0.0       17.6
+Gunnarax   damage                20271  Judgment                     1983669     7.9    55   34.5   36067     47         0.0        5.9
+Gunnarax   damage               383346  Expurgation                  1917067     7.6   240   36.2    7988    101
+Gunnarax   damage               184575  Blade of Justice             1633536     6.5    81   28.4   20167     81        13.4       96.1
+Gunnarax   damage               427453  Hammer of Light              1474178     5.8    16   43.8   92136     16         0.0       45.1
+Gunnarax   damage               255937  Wake of Ashes                 518604     2.1    18   27.8   28811     16         0.0        2.0
+Gunnarax   damage              1260251  Execution Sentence            503148     2.0    10   40.0   50315
+Gunnarax   damage               429826  Hammer of Light               468881     1.9     4   50.0  117220
+Korbanax   damage                 8092  Mind Blast                  24210549    60.6    36  100.0  672515     36        10.7       88.5
+Korbanax   damage               335467  Shadow Word: Madness         3729613     9.3   270   25.2   13813     69        14.4      100.0
+Korbanax   damage                15407  Mind Flay                    2830954     7.1   198   20.2   14298     40         0.0       23.1
+Korbanax   damage                32379  Shadow Word: Death           2754415     6.9    10   40.0  275442     10
+Korbanax   damage                  589  Shadow Word: Pain            2048403     5.1   352   19.9    5819     29         0.0       19.2
+Korbanax   damage               263165  Void Torrent                  990119     2.5    52   23.1   19041     14         0.0       30.8
+Korbanax   damage              1231479  Shadeburst                    918032     2.3   126   25.4    7286                0.0        3.8
+Korbanax   damage                34914  Vampiric Touch                776200     1.9   172   16.3    4513     22         0.0       26.9
+Korbanax   damage               447448  Entropic Rift                 698478     1.7   170   21.8    4109    170
+Korbanax   damage               413231  Shadowy Apparition            544487     1.4   102   18.6    5338
+Elrondax   damage                    0  Melee                        2655932    20.2   342   38.9    7766
+Elrondax   damage               198030  Eye Beam                     1438391    10.9   305   26.9    4716    257
+Elrondax   damage               210155  Death Sweep                  1274565     9.7    43   39.5   29641
+Elrondax   damage               370966  The Hunt                     1140585     8.7     8   62.5  142573
+Elrondax   damage               227518  Annihilation                 1057285     8.0    72   26.4   14685
+Elrondax   damage               162243  Demon's Bite                  889787     6.8   145   38.6    6136    145
+Elrondax   damage               370969  The Hunt                      851895     6.5    30   40.0   28396
+Elrondax   damage               201428  Annihilation                  821340     6.2    72   26.4   11408
+Elrondax   damage               210153  Death Sweep                   661609     5.0   134   29.1    4937
+Elrondax   damage               200685  Blade Dance                   620221     4.7    24   45.8   25843
+Keelorax   damage              1246949  Shatter                     19565881    77.0  1904   35.4   10276               25.7      100.0
+Keelorax   damage               228598  Ice Lance                    5422200    21.3   387   22.0   14011
+Keelorax   damage               205021  Ray of Frost                  415952     1.6     8    0.0   51994      1        13.3       78.3
+Keelorax   absorb                11426  Ice Barrier                  2172669    91.9   126    0.0   17243      7        94.3      100.0
+Keelorax   heal                   6262  Healthstone                   190865     8.1     1    0.0  190865      1         0.0       17.4
+Maddoxax   damage                86392  Main Gauche                  4748419    43.8   373   30.0   12730               14.1      100.0
+Maddoxax   damage                    0  Melee                        3267039    30.1   492   36.2    6640
+Maddoxax   damage               193315  Sinister Strike              2344787    21.6   354   33.3    6624    354         0.0       12.5
+Maddoxax   damage                 2098  Dispatch                      199081     1.8    60   20.0    3318     60        10.3       75.0
+Maddoxax   damage                 8680  Wound Poison                  177036     1.6   403   28.5     439
+Maddoxax   damage               315341  Between the Eyes               99974     0.9    12   41.7    8331     12        11.2       75.0
+Maddoxax   heal                   6262  Healthstone                   191145   100.0     1    0.0  191145      1
+Benesax    damage               383328  Final Verdict                7785076    29.4   166   39.8   46898    166        15.8       98.0
+Benesax    damage               408385  Crusading Strikes            5348554    20.2   322   33.5   16610                9.1       64.7
+Benesax    damage                24275  Hammer of Wrath              2404646     9.1    45   55.6   53437     38         0.0       17.6
+Benesax    damage               383346  Expurgation                  2161512     8.2   244   42.6    8859    102
+Benesax    damage                20271  Judgment                     2120580     8.0    59   35.6   35942     49         0.0        5.9
+Benesax    damage               184575  Blade of Justice             1807099     6.8    80   43.8   22589     80        13.4       96.1
+Benesax    damage               427453  Hammer of Light              1458729     5.5    16   37.5   91171     16         0.0       45.1
+Benesax    damage               255937  Wake of Ashes                 495888     1.9    18   22.2   27549     16         0.0        2.0
+Benesax    damage               403695  Truth's Wake                  447315     1.7    53   28.3    8440
+Benesax    damage               405350  Wake of Ashes                 447204     1.7    19   52.6   23537
+Gregoryax  damage               185358  Arcane Shot                  5937621    21.1   160   41.2   37110    160         0.0       37.5
+Gregoryax  damage                   75  Auto Shot                    5022468    17.8   195   51.8   25756      1         3.6       50.0
+Gregoryax  damage                19434  Aimed Shot                   4948455    17.6    59   42.4   83872     60        17.1       93.8
+Gregoryax  damage               257045  Rapid Fire                   4527922    16.1   358   40.2   12648    361        12.8       93.8
+Gregoryax  damage                56641  Steady Shot                  2284611     8.1    70   32.9   32637     71
+Gregoryax  damage               212431  Explosive Shot               2121078     7.5    80   26.2   26513     16        17.9       93.8
+Gregoryax  damage               269576  Master Marksman              1177046     4.2   133    0.0    8850    288         0.0       12.5
+Gregoryax  damage               466930  Black Arrow                  1079424     3.8    19   47.4   56812     19         0.0       12.5
+Gregoryax  damage               468572  Black Arrow                   653518     2.3   134    0.0    4877     19
+Gregoryax  damage  pet 42717     17253  Bite                          211494     0.8    98    3.1    2158    116
+
+Deaths
+no rows
+
+Targets
+ entry  name                max_health  health_lost  damage_all  damage_players  players%  all/lost  killed
+259555  Gore Rattle          395949568    395947194   395947194         3400608       0.9       1.0       1
+268956  Ula'tek              387875872    387875872   387875872       384544907      99.1       1.0       1
+269200  Weakened Doomscale    46731960     31419419    31419419        31419419     100.0       1.0       0
+264045  Doomscale Warden      15421572     15421572    15421572        15421572     100.0       1.0       1
+264045  Doomscale Warden      15421572     15421572    15421572        15421572     100.0       1.0       1
+268164  Doomscale Egg         55578372      2010304     2010304         2010304     100.0       1.0       0
+261915  Blightscale Viper      1401961      1401961     1401961         1401961     100.0       1.0       1
+263535  Blightscale Clutch     1025974      1025974     1025974         1025974     100.0       1.0       1
+263535  Blightscale Clutch     1025974      1025974     1025974         1025974     100.0       1.0       1
+263535  Blightscale Clutch     1025974      1025974     1025974         1025974     100.0       1.0       1
+263535  Blightscale Clutch     1025974      1025974     1025974         1025974     100.0       1.0       1
+268164  Doomscale Egg         55578372       127269      127269          127269     100.0       1.0       0
+
+check: health lost over the targets 853729059, damage_all 853729059, damage_players 457851508; player damage rows (amount only, absorbs and overkill excluded) 457851508
+reference: Warcraft Logs encounter 3492 difficulty 1, 30 kill fights; 2 live queries, 94 cached; 1.0 points
+(times PST (America/Los_Angeles; --utc for UTC); the rows: tools/telemetry/telemetry i1385y encounter 2 --json)
