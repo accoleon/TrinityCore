@@ -79,6 +79,22 @@ public:
     /// set for a state a spec change may still settle (the active config is another spec's).
     std::string OverrideBlocker(Player const* bot, std::string const& text, bool& transient) const;
 
+    /// One paid (purchased) rank count of a talent config entry: a `UF::TraitEntry`'s `Rank` or a
+    /// `character_trait_entry` row's `rank`.
+    struct PaidRank
+    {
+        int32 Node = 0;
+        int32 Entry = 0;
+        int32 Rank = 0;
+    };
+    /// The client's loadout export string (version 2, tree hash zero) of the paid ranks for \a specId: the inverse of
+    /// the decoder. A node with paid ranks is selected and purchased; a node the spec is granted for free and holds no
+    /// paid rank is selected and not purchased (the DB2 grant conditions, as tools/stage-library's encoder reads them).
+    /// Empty with \a error when a rank is not in the spec's class tree.
+    std::string EncodeExportString(uint32 specId, std::vector<PaidRank> const& ranks, std::string& error) const;
+    /// Decodes \a text for \a specId and compares its ranks with \a ranks: empty when they are the same, else what differs.
+    std::string CompareExportString(std::string const& text, uint32 specId, std::vector<PaidRank> const& ranks) const;
+
 private:
     struct Step
     {
