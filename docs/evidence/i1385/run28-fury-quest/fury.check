@@ -1,0 +1,2 @@
+db "SELECT COUNT(*) FROM character_queststatus_rewarded WHERE quest=96794" >= 20
+db world "SELECT COUNT(*) FROM bot_instance_entry_quest WHERE map_id=3004 AND quest_id=96794 AND giver_entry=265781" == 1

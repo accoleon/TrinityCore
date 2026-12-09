@@ -2173,6 +2173,22 @@ namespace
     }
 }
 
+QuestStatus BotQuestMgr::TakeQuestFromGiver(Player* bot, Creature* giver, uint32 questId)
+{
+    if (bot->GetQuestStatus(questId) == QUEST_STATUS_NONE)
+    {
+        WorldPackets::Quest::QuestGiverAcceptQuest packet((WorldPacket(CMSG_QUEST_GIVER_ACCEPT_QUEST)));
+        packet.QuestGiverGUID = giver->GetGUID();
+        packet.QuestID = int32(questId);
+        bot->GetSession()->HandleQuestgiverAcceptQuestOpcode(packet);
+    }
+
+    if (bot->GetQuestStatus(questId) == QUEST_STATUS_COMPLETE)
+        SendQuestReward(bot, giver->GetGUID(), questId);
+
+    return bot->GetQuestStatus(questId);
+}
+
 void BotQuestMgr::DoAccept(Player* bot, State& state, BotGuideStep const& step)
 {
     if (!step.QuestId)
