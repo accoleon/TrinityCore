@@ -735,9 +735,7 @@ std::vector<uint8> BotGearMgr::MissingWeaponSlots(Player* bot, uint32 specId) co
     }
 
     // A shield spec carries a shield: without one the spec's own kit (Shield
-    // Slam, block) is dead. Every other off hand is a choice - dual wield and
-    // Titan's Grip are how a damage spec fights, never a requirement - so a Fury
-    // warrior holding its two-hander with an empty off hand reports nothing.
+    // Slam, block) is dead.
     if (shieldType)
     {
         Item* offhand = bot->GetItemByPos(INVENTORY_SLOT_BAG_0, EQUIPMENT_SLOT_OFFHAND);
@@ -745,12 +743,20 @@ std::vector<uint8> BotGearMgr::MissingWeaponSlots(Player* bot, uint32 specId) co
             || WeaponMainStatMismatch(bot, offhand, EQUIPMENT_SLOT_OFFHAND, specId))
             slots.push_back(EQUIPMENT_SLOT_OFFHAND);
     }
-    // ... and a special-mode off hand is replaced whatever the spec, as it is
-    // worth nothing (`ScoreItem`).
+    // Every other spec: an off hand it cannot use (a shield on a Fury warrior) or a special-mode piece
+    // (worth nothing, `ScoreItem`) is replaced, and a spec that dual wields fills an empty off hand unless
+    // a two-hander it cannot pair holds both hands. Its core attacks need the second weapon: Raging Blow
+    // and Rampage carry SPELL_ATTR3_REQUIRES_OFF_HAND_WEAPON and are refused SPELL_FAILED_EQUIPPED_ITEM_CLASS
+    // without one.
     else if (weaponType)
     {
         Item* offhand = bot->GetItemByPos(INVENTORY_SLOT_BAG_0, EQUIPMENT_SLOT_OFFHAND);
-        if (offhand && HasSpecialTuning(offhand->GetTemplate()))
+        if (offhand)
+        {
+            if (HasSpecialTuning(offhand->GetTemplate()) || !IsRoleLegal(offhand->GetTemplate(), specId, level))
+                slots.push_back(EQUIPMENT_SLOT_OFFHAND);
+        }
+        else if (CanDualWield(bot, specId) && (!bot->IsTwoHandUsed() || CanTitanGrip(bot, specId)))
             slots.push_back(EQUIPMENT_SLOT_OFFHAND);
     }
 
@@ -2167,6 +2173,23 @@ uint32 BotGearMgr::ProvisionSpecSet(Player* bot, uint32 specId, uint8 lfgRole, s
         if (slot == NO_SLOT || slot == NULL_SLOT)
             continue;
 
+        // A weapon the spec also wields in its off hand (dual wield, Titan's Grip) competes for the off hand
+        // as well; asked for the off hand alone, it competes for that hand only.
+        bool alsoOffHand = false;
+        if (slot == EQUIPMENT_SLOT_MAINHAND && !needsShield
+            && (proto->GetInventoryType() == INVTYPE_WEAPON || proto->GetInventoryType() == INVTYPE_2HWEAPON)
+            && GetCandidateSlots(proto, bot, specId, true)[1] == EQUIPMENT_SLOT_OFFHAND)
+        {
+            bool const wantsMain = slots.empty()
+                || std::find(slots.begin(), slots.end(), uint8(EQUIPMENT_SLOT_MAINHAND)) != slots.end();
+            bool const wantsOff = slots.empty()
+                || std::find(slots.begin(), slots.end(), uint8(EQUIPMENT_SLOT_OFFHAND)) != slots.end();
+            if (!wantsMain && wantsOff)
+                slot = EQUIPMENT_SLOT_OFFHAND;
+            else
+                alsoOffHand = wantsOff;
+        }
+
         // (g) the main hand of a shield spec is a one-hander.
         if (needsShield && slot == EQUIPMENT_SLOT_MAINHAND && proto->GetInventoryType() == INVTYPE_2HWEAPON)
             continue;
@@ -2219,6 +2242,8 @@ uint32 BotGearMgr::ProvisionSpecSet(Player* bot, uint32 specId, uint8 lfgRole, s
         if (isCarried && band == 0)
             ++carried;
 
+        if (alsoOffHand)
+            pool[EQUIPMENT_SLOT_OFFHAND].push_back(Candidate{ proto, band, isCarried, bonusListIDs });
         pool[slot].push_back(Candidate{ proto, band, isCarried, std::move(bonusListIDs) });
     }
 
@@ -2243,11 +2268,19 @@ uint32 BotGearMgr::ProvisionSpecSet(Player* bot, uint32 specId, uint8 lfgRole, s
                 Candidate const& cand = cands[i];
                 if (cand.Carried && !dropParams)
                 {
-                    ++filled;
+                    // The worn main hand's only copy does not fill the off hand.
+                    Item* wornMain = slot == EQUIPMENT_SLOT_OFFHAND ? bot->GetItemByPos(INVENTORY_SLOT_BAG_0, EQUIPMENT_SLOT_MAINHAND) : nullptr;
+                    if (!wornMain || wornMain->GetEntry() != cand.Proto->GetId() || bot->GetItemCount(cand.Proto->GetId(), true) > 1)
+                        ++filled;
                     continue;
                 }
 
                 ItemTemplate const* proto = cand.Proto;
+
+                // The off hand takes another weapon than the main hand's pick.
+                if (slot == EQUIPMENT_SLOT_OFFHAND)
+                    if (auto mainItr = picks.find(EQUIPMENT_SLOT_MAINHAND); mainItr != picks.end() && mainItr->second.Entry == proto->GetId())
+                        continue;
 
                 // Score it exactly as the stored item will score: the same bonus lists (the
                 // default ones, or the drop context's) and the same fixed level
