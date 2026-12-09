@@ -1190,12 +1190,18 @@ class spell_evo_deep_breath : public SpellScript
 
     void HandleFlight(SpellEffIndex /*effIndex*/) const
     {
-        WorldLocation const* dest = GetHitDest();
+        WorldLocation const* hitDest = GetHitDest();
         Unit* caster = GetCaster();
-        if (!dest || caster->HasAura(SPELL_EVOKER_DEEP_BREATH_FLIGHT))
+        if (!hitDest || caster->HasAura(SPELL_EVOKER_DEEP_BREATH_FLIGHT))
             return;
 
-        caster->CastSpell(*dest, SPELL_EVOKER_DEEP_BREATH_FLIGHT, CastSpellExtraArgsInit{
+        // A cast with a unit target and no destination gets the caster's own position as its destination: the flight
+        // then goes to the target instead.
+        WorldLocation dest = *hitDest;
+        if (Unit const* target = GetExplTargetUnit(); target && caster->GetExactDist2d(&dest) < 1.0f)
+            dest.Relocate(target->GetPosition());
+
+        caster->CastSpell(dest, SPELL_EVOKER_DEEP_BREATH_FLIGHT, CastSpellExtraArgsInit{
             .TriggerFlags = TRIGGERED_FULL_MASK,
             .TriggeringSpell = GetSpell()
         });

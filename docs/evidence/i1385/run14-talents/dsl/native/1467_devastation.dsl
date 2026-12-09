@@ -31,7 +31,7 @@ when knows(370553) and ready(370553) and in_combat and not own_aura_up(370553) a
 when knows(359073) and ready(359073) and in_combat and victim and target_enemies_within(12) >= 3 -> cast 359073 victim
 when knows(359073) and ready(359073) and in_combat and victim -> cast 359073 victim empower 1
 # Deep Breath flies to the target's spot (minimum range 15 yards, maximum 50) and burns the enemies on the way.
-when knows(357210) and ready(357210) and in_combat and victim and target_distance >= 16 and target_distance <= 45 -> cast 357210 victim
+when knows(357210) and ready(357210) and in_combat and victim and target_distance >= 16 and target_distance <= 45 -> cast_at 357210 at victim
 when knows(357211) and ready(357211) and in_combat and victim and affordable(357211) and target_enemies_within(10) >= 3 -> cast 357211 victim
 when knows(356995) and ready(356995) and in_combat and affordable(356995) and not is_moving -> cast 356995
 # Azure Strike is the moving filler; standing, Living Flame fills (Azure Strike is only the last resort below).
