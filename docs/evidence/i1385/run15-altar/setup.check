@@ -1,0 +1,7 @@
+db "SELECT COUNT(*) FROM updates WHERE name IN ('2026_12_09_01_characters_bot_rotation_raid_bloodlust.sql')" == 1
+db world "SELECT COUNT(*) FROM updates WHERE name = '2026_12_09_08_world_altar_zuljan_copy_not_attackable.sql'" == 1
+db world "SELECT faction FROM creature_template WHERE entry = 259447" == 35
+db world "SELECT unit_flags & 0x2000002 FROM creature_template WHERE entry = 259447" == 33554434
+db "SELECT COUNT(*) FROM bot_rotation_strategies WHERE name = 'native' AND spec_id IN (62,63,64,262,263,264,1467,1468,1473) AND rotation LIKE 'when knows(%' " == 0
+db "SELECT COUNT(*) FROM bot_rotation_strategies WHERE name = 'native' AND spec_id IN (62,63,64,262,263,264,1467,1468,1473) AND rotation LIKE '# %at a raid boss%'" == 9
+log "Rotation|rotation.*(refus|error|invalid)" == 0
