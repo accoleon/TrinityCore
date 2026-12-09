@@ -11,6 +11,7 @@
 #include "Item.h"
 #include "ItemTemplate.h"
 #include "Log.h"
+#include "MapManager.h"
 #include "ObjectMgr.h"
 #include "Player.h"
 #include "QuestDef.h"
@@ -47,7 +48,8 @@ namespace
     /// One layer of properties (defaults, a template, a simc block, header words, a bot's own lines).
     struct Props
     {
-        Optional<Val<uint8>> Race, Class, Gender, Level;
+        Optional<Val<uint8>> Race, Class, Gender;
+        Optional<Val<uint32>> Level;
         Optional<Val<uint8>> Faction;           // a TeamId: picks the form of a race that has one per faction
         Optional<Val<std::string>> Spec;        // resolved against the final class
         Optional<Val<std::string>> Talents;
@@ -156,6 +158,21 @@ namespace
             hash *= 1099511628211ULL;
         }
         return hash;
+    }
+
+    /// A `bot` header's name list, taken off the front of `words`: `Aria,Bren`, `Aria, Bren` and `Aria ,Bren` are one list.
+    std::vector<std::string> NameList(std::vector<std::string>& words)
+    {
+        std::string list = words.front();
+        size_t used = 1;
+        while (used < words.size() && (list.back() == ',' || words[used].front() == ','))
+            list += words[used++];
+        words.erase(words.begin(), words.begin() + used);
+        std::vector<std::string> names;
+        for (std::string const& n : Words(list, ','))
+            if (!n.empty())
+                names.push_back(n);
+        return names;
     }
 
     bool IsPlayableRace(uint8 race)
@@ -612,8 +629,8 @@ namespace
                 }
                 if (key == "level")
                 {
-                    if (Optional<uint8> level = Trinity::StringTo<uint8>(value))
-                        props.Level = Val<uint8>{ *level, line.No };
+                    if (Optional<uint32> level = Trinity::StringTo<uint32>(value))
+                        props.Level = Val<uint32>{ *level, line.No };
                     else
                         Error(line.No, Trinity::StringFormat("level '{}' is not a number", value));
                 }
@@ -661,11 +678,12 @@ namespace
             }
             if (prop.Key == "level")
             {
-                Optional<uint8> level = args.size() == 1 ? Trinity::StringTo<uint8>(args[0]) : Optional<uint8>();
+                // A number of any size parses here; the range is checked against the bot's maximum level (Validate).
+                Optional<uint32> level = args.size() == 1 ? Trinity::StringTo<uint32>(args[0]) : Optional<uint32>();
                 if (!level)
-                    Error(prop.No, "usage: level <n>");
+                    Error(prop.No, Trinity::StringFormat("level '{}' is not a number (usage: level <n>)", prop.Rest));
                 else
-                    props.Level = Val<uint8>{ *level, prop.No };
+                    props.Level = Val<uint32>{ *level, prop.No };
             }
             else if (prop.Key == "spec")
             {
@@ -685,6 +703,25 @@ namespace
             {
                 if (!args.empty() && Lower(args[0]) == "provision")
                 {
+                    // `HandleBotsGearProvision`'s arguments: a role, and one context (`mplus` takes a keystone level of 2 or more).
+                    bool context = false;
+                    for (size_t i = 1; i < args.size(); ++i)
+                    {
+                        std::string const arg = Lower(args[i]);
+                        if (arg == "tank" || arg == "healer" || arg == "dps")
+                            continue;
+                        if (!context && (arg == "normal" || arg == "heroic" || arg == "mythic" || arg == "raid"))
+                            context = true;
+                        else if (!context && arg == "mplus" && i + 1 < args.size())
+                        {
+                            Optional<int32> keystone = Trinity::StringTo<int32>(args[++i]);
+                            if (!keystone || *keystone < 2)
+                                Error(prop.No, Trinity::StringFormat("gear provision: mplus takes a keystone level of 2 or more, not '{}'", args[i]));
+                            context = true;
+                        }
+                        else
+                            Error(prop.No, Trinity::StringFormat("gear provision: '{}' is not tank|healer|dps or one of normal|heroic|mythic|mplus <n>|raid", args[i]));
+                    }
                     props.Provision = Val<std::string>{ prop.Rest, prop.No };
                     props.Gear.reset();
                 }
@@ -706,6 +743,8 @@ namespace
             {
                 if (args.size() != 1)
                     Error(prop.No, "usage: chromietime <timeline|off>");
+                else if (Lower(args[0]) != "off" && !Player::ResolveChromieTimeExpansion(args[0]))
+                    Error(prop.No, Trinity::StringFormat("chromietime '{}' is not a timeline record id or era keyword of this client's records (`.chromietime list`), nor off", args[0]));
                 else
                     props.ChromieTime = Val<std::string>{ args[0], prop.No };
             }
@@ -760,6 +799,11 @@ namespace
                 if (!numbers || !sMapStore.LookupEntry(*map))
                 {
                     Error(prop.No, Trinity::StringFormat("'{}' is not <map> <x> <y> <z> [<o>]", prop.Rest));
+                    return;
+                }
+                if (!MapManager::IsValidMapCoord(*map, *Trinity::StringTo<float>(args[1]), *Trinity::StringTo<float>(args[2]), *Trinity::StringTo<float>(args[3])))
+                {
+                    Error(prop.No, Trinity::StringFormat("'{}': the coordinates are not valid on map {} (MapManager::IsValidMapCoord)", prop.Rest, *map));
                     return;
                 }
                 if (args.size() == 5)
@@ -865,8 +909,8 @@ namespace
                 }
                 if (Lower(word) == "alliance" || Lower(word) == "horde")
                     props.Faction = Val<uint8>{ uint8(Lower(word) == "alliance" ? TEAM_ALLIANCE : TEAM_HORDE), line };
-                else if (Optional<uint8> level = Trinity::StringTo<uint8>(word))
-                    props.Level = Val<uint8>{ *level, line };
+                else if (Optional<uint32> level = Trinity::StringTo<uint32>(word))
+                    props.Level = Val<uint32>{ *level, line };
                 else if (Optional<uint8> gender = FindGender(word))
                     props.Gender = Val<uint8>{ *gender, line };
                 else if (Optional<uint8> cls = FindClass(word))
@@ -1222,9 +1266,12 @@ BotStagePlan BotStageMgr::ParseStructured(std::string const& file, std::vector<s
     std::set<std::string> explicitNames, generated;
     for (Block const& block : blocks)
         if (block.Kind == "bot" && !block.Words.empty())
-            for (std::string n : Words(block.Words[0], ','))
+        {
+            std::vector<std::string> words = block.Words;
+            for (std::string n : NameList(words))
                 if (normalizePlayerName(n))
                     explicitNames.insert(n);
+        }
     for (Block const& block : blocks)
     {
         if (block.Kind == "party" || block.Kind == "raid")
@@ -1244,12 +1291,13 @@ BotStagePlan BotStageMgr::ParseStructured(std::string const& file, std::vector<s
             continue;
         }
         if (block.Kind == "bot")
-            botNames = Words(headerWords[0], ',');
+            botNames = NameList(headerWords);
         else if (Optional<uint32> n = Trinity::StringTo<uint32>(headerWords[0]); n && *n > 0 && *n <= 1000)
             count = *n;
         else
             c.Error(block.No, "usage: bots <count> [<word>...] [from <TemplateName>]");
-        headerWords.erase(headerWords.begin());
+        if (block.Kind == "bots")
+            headerWords.erase(headerWords.begin());
 
         std::string fromTemplate;
         Props header = c.Header(block.No, headerWords, fromTemplate);
