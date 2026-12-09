@@ -42,6 +42,7 @@
 #include "the_venomous_abyss.h"
 #include <algorithm>
 #include <deque>
+#include <map>
 #include <set>
 #include <vector>
 
@@ -78,6 +79,17 @@ enum VenomousAbyssSpells : uint32
     SPELL_UNCOILING                 = 1290003, // 5 s cast, periodic dummy -> 1292315 every second
     SPELL_UNCOILING_DAMAGE          = 1292315,
     SPELL_INVOKE                    = 1299673, // 5 s cast, Soulcoil Rite when it completes
+    SPELL_SOULCOIL_RITE_PASSIVE     = 1284033, // Nek'zali's passive: her energy bar (PowerDisplay 601, energy)
+    SPELL_SOULCOIL_RITE_ENERGY      = 1288773, // +5% energy, a stack per Rite
+    SPELL_UNCOILED_RAGE             = 1284034, // full energy: +500% damage, +150% attack and movement speed
+    SPELL_SOULCOIL_WELL             = 1284032, // areatrigger 41698 at the well
+    SPELL_UNCOILING_ENERGY          = 1307898, // the Stage Two energy controller aura
+    SPELL_TETHER_BEAM_FIRST         = 1295196, // an Echo of Jawae's tether to Nek'zali
+    SPELL_TETHER_BEAM_SECOND        = 1306178,
+    SPELL_CORPSE_BLIGHT             = 1294729, // a Restless Amani dies: raid damage
+    SPELL_CORPSE_BLIGHT_DOT         = 1307939, // 15 s stacking damage over time on every player
+    SPELL_LATENT_CULTIST            = 1287198, // areatrigger 42081 where Essence Rend ends
+    SPELL_LATENT_CULTIST_BURST      = 1292899, // 6 yd burst at that spot
 
     // Entombed Sentinels
     SPELL_EMPOWERING_SLAM           = 1284458,
@@ -654,9 +666,28 @@ struct boss_the_venomous_abyss : public VenomousAbyssBossAI
     boss_the_venomous_abyss(Creature* creature) : VenomousAbyssBossAI(creature) { }
 };
 
+enum NekzaliActions : int32
+{
+    ACTION_NEKZALI_HUNGERING_PYRE = 1,  // an Echo of Jawae begins its Hungering Pyre
+    ACTION_NEKZALI_RITE_IGNITION,       // a Soulcoil Ignition tick
+    ACTION_NEKZALI_RITE_AMANI,          // a Restless Amani reached the Soulcoil Well
+    ACTION_NEKZALI_RITE_INVOKE,         // an Invoke completed
+    ACTION_ECHO_TETHER = 10             // an Echo of Jawae tethers Nek'zali
+};
+
+// The Restless Amani rise points (x, y offset from the well's axis): each sarcophagus has its mirror across the well.
+Position const NekzaliAmaniRisePoints[] =
+{
+    { 142.0f, 44.0f }, { 149.0f, 49.0f }, { 158.0f, 26.0f }, { 164.0f, 32.0f }, { 179.0f, 45.0f }, { 197.5f, 73.0f },
+    { 214.0f, 73.0f }, { 221.0f, 72.5f }, { 232.5f, 46.0f }, { 239.0f, 41.5f }, { 246.0f, 61.5f }
+};
+
+// The Echoes of Jawae (x, y offset from the well's axis): on the outer floor on both sides of the well.
+Position const NekzaliEchoPoints[] = { { 206.8f, 49.2f }, { 207.0f, -49.3f } };
+
 // 259927 - Nek'zali the Soulcoiler (DungeonEncounter 3470), Normal abilities.
 // Stage One until 50% health; the Intermission (Ritual of Awakening) lasts while an Echo of Jawae lives; Stage Two
-// (Uncoiling) until death.
+// (Uncoiling) until death. Every Soulcoil Rite gives her 5% energy; at full energy she takes Uncoiled Rage.
 struct boss_nekzali_the_soulcoiler : public VenomousAbyssBossAI
 {
     boss_nekzali_the_soulcoiler(Creature* creature) : VenomousAbyssBossAI(creature) { }
@@ -680,10 +711,13 @@ struct boss_nekzali_the_soulcoiler : public VenomousAbyssBossAI
         EVENT_SOUL_TRANSFER,
         EVENT_SECOND_ECHO,
         EVENT_INVOKE,
-        EVENT_ESSENCE_REND_DEBUFF
+        EVENT_ESSENCE_REND_DEBUFF,
+        EVENT_TETHER,
+        EVENT_UNCOILING_ENERGY
     };
 
     static constexpr uint32 EchoCount = 2;
+    static constexpr int32 MaxEnergy = 100;
 
     void Reset() override
     {
@@ -693,16 +727,27 @@ struct boss_nekzali_the_soulcoiler : public VenomousAbyssBossAI
         _amaniWave = 0;
         _invokeCount = 0;
         _barrageCount = 0;
+        _riteCount = 0;
+        _energyStep = 0;
+        _rites.clear();
         _echoes.clear();
         _rended.clear();
         me->SetReactState(REACT_AGGRESSIVE);
         me->SetControlled(false, UNIT_STATE_ROOT);
+        // Her energy is the Soulcoil Rite count: it does not regenerate.
+        me->SetPowerType(POWER_ENERGY);
+        me->SetMaxPower(POWER_ENERGY, MaxEnergy);
+        me->SetPower(POWER_ENERGY, 0);
+        me->RemoveUnitFlag2(UNIT_FLAG2_REGENERATE_POWER);
     }
 
     void JustEngagedWith(Unit* who) override
     {
         VenomousAbyssBossAI::JustEngagedWith(who);
+        me->SetPower(POWER_ENERGY, 0);
         me->CastSpell(me, SPELL_HOLLOWING_STRIKES_PASSIVE, Triggered());
+        me->CastSpell(me, SPELL_SOULCOIL_RITE_PASSIVE, Triggered());
+        CastAt(SPELL_SOULCOIL_WELL, WellPosition(), "the Soulcoil Well opens");
         LogStage(STAGE_ONE, me->GetHealthPct());
 
         events.ScheduleEvent(EVENT_IGNITION_PRECAST, 0ms);
@@ -724,41 +769,82 @@ struct boss_nekzali_the_soulcoiler : public VenomousAbyssBossAI
 
     void LogStage(uint8 stage, float healthPct)
     {
-        TC_LOG_INFO("scripts.venomous_abyss", "The Venomous Abyss: [3470 t={:.1f}s] {} ({}) stage {} -> {} at {:.1f}% health",
+        TC_LOG_INFO("scripts.venomous_abyss", "The Venomous Abyss: [3470 t={:.1f}s] {} ({}) stage {} -> {} at {:.1f}% health, energy {}",
             instance->GetData(DATA_ENCOUNTER_ELAPSED + DATA_NEKZALI) / 1000.0f, me->GetName(), me->GetEntry(),
-            _stage == stage ? "pull" : StageName(_stage), StageName(stage), healthPct);
+            _stage == stage ? "pull" : StageName(_stage), StageName(stage), healthPct, me->GetPower(POWER_ENERGY));
         _stage = stage;
+    }
+
+    // A Soulcoil Rite: raid damage with a stacking damage over time (1288772) and 5% energy (1288773).
+    void Rite(std::string const& source)
+    {
+        if (!me->IsAlive() || !me->IsEngaged())
+            return;
+        int32 const before = me->GetPower(POWER_ENERGY);
+        me->CastSpell(me->GetPosition(), SPELL_SOULCOIL_RITE, Triggered());
+        me->CastSpell(me, SPELL_SOULCOIL_RITE_ENERGY, Triggered());
+        ++_riteCount;
+        uint32 const fromSource = ++_rites[source];
+        LogEncounter(me, DATA_NEKZALI, Trinity::StringFormat("{} ({}) Soulcoil Rite {} from {} ({} from it), energy {} -> {}",
+            me->GetName(), me->GetEntry(), _riteCount, source, fromSource, before, me->GetPower(POWER_ENERGY)));
+        CheckUncoiledRage();
+    }
+
+    void CheckUncoiledRage()
+    {
+        if (me->GetPower(POWER_ENERGY) < MaxEnergy || me->HasAura(SPELL_UNCOILED_RAGE))
+            return;
+        Cast(SPELL_UNCOILED_RAGE, me, true, "full energy");
     }
 
     void DamageTaken(Unit* /*attacker*/, uint32& damage, DamageEffectType /*damageType*/, SpellInfo const* /*spellInfo*/) override
     {
         if (_stage == STAGE_ONE && me->HealthBelowPctDamaged(50, damage))
-        {
-            uint64 const floor = me->CountPctFromMaxHealth(50);
-            damage = me->GetHealth() > floor ? uint32(me->GetHealth() - floor) : 0;
             StartIntermission(me->GetHealth() > damage ? 100.0f * (me->GetHealth() - damage) / me->GetMaxHealth() : 0.0f);
-        }
         else if (_stage == STAGE_INTERMISSION)
-            damage = 0; // Tether of Awakening: the Echoes of Jawae protect her until they die
+        {
+            // Tether of Awakening: the Echoes of Jawae protect her until they die. Until it holds she keeps taking
+            // damage, never below 10% health while the Echoes still have to die.
+            if (me->HasAura(SPELL_TETHER_OF_AWAKENING))
+                damage = 0;
+            else if (me->HealthBelowPctDamaged(10, damage))
+            {
+                uint64 const floor = me->CountPctFromMaxHealth(10);
+                damage = me->GetHealth() > floor ? uint32(me->GetHealth() - floor) : 0;
+            }
+        }
     }
 
     void StartIntermission(float healthPct)
     {
         LogStage(STAGE_INTERMISSION, healthPct);
-        events.Reset();
+        // The Restless Amani already rising keep rising; every other Stage One timer stops.
+        for (uint32 eventId : { EVENT_IGNITION_PRECAST, EVENT_IGNITION, EVENT_ESSENCE_REND, EVENT_POSSESSION_BARRAGE, EVENT_RESTLESS_AMANI,
+            EVENT_ESSENCE_REND_DEBUFF })
+            events.CancelEvent(eventId);
         _rended.clear();
         me->InterruptNonMeleeSpells(false);
         Cast(SPELL_RITUAL_OF_AWAKENING, me, false);
         events.ScheduleEvent(EVENT_RITUAL_CHANNEL, 1500ms);
-        events.ScheduleEvent(EVENT_SOUL_TRANSFER, 11s);
+        events.ScheduleEvent(EVENT_SOUL_TRANSFER, 10500ms);
+        events.ScheduleEvent(EVENT_TETHER, 21500ms);
+        // The Restless Amani awaken 45 s into the Ritual; the pairs rise 12.7 to 15.2 s later.
+        events.ScheduleEvent(EVENT_RESTLESS_AMANI, 45100ms);
+    }
+
+    void RemoveTethers()
+    {
+        me->RemoveAurasDueToSpell(SPELL_RITUAL_OF_AWAKENING_AURA);
+        me->RemoveAurasDueToSpell(SPELL_TETHER_OF_AWAKENING);
+        me->RemoveAurasDueToSpell(SPELL_TETHER_BEAM_FIRST);
+        me->RemoveAurasDueToSpell(SPELL_TETHER_BEAM_SECOND);
     }
 
     void StartStageTwo()
     {
         LogStage(STAGE_TWO, me->GetHealthPct());
         events.Reset();
-        me->RemoveAurasDueToSpell(SPELL_RITUAL_OF_AWAKENING_AURA);
-        me->RemoveAurasDueToSpell(SPELL_TETHER_OF_AWAKENING);
+        RemoveTethers();
         me->SetControlled(false, UNIT_STATE_ROOT);
         me->SetReactState(REACT_AGGRESSIVE);
         Cast(SPELL_UNCOILING_EVENT, me, true);
@@ -766,10 +852,18 @@ struct boss_nekzali_the_soulcoiler : public VenomousAbyssBossAI
         if (Unit* victim = SelectTarget(SelectTargetMethod::MaxThreat, 0))
             AttackStart(victim);
 
+        // Uncoiling empties her energy; it then fills 4 every 9 s.
+        int32 const before = me->GetPower(POWER_ENERGY);
+        me->SetPower(POWER_ENERGY, 0);
+        me->CastSpell(me, SPELL_UNCOILING_ENERGY, Triggered());
+        LogEncounter(me, DATA_NEKZALI, Trinity::StringFormat("{} ({}) Uncoiling: energy {} -> 0", me->GetName(), me->GetEntry(), before));
+        _energyStep = 0;
+
         _barrageCount = 0;
         _invokeCount = 0;
+        events.ScheduleEvent(EVENT_UNCOILING_ENERGY, 8s);
         events.ScheduleEvent(EVENT_INVOKE, 13s);
-        events.ScheduleEvent(EVENT_RESTLESS_AMANI, 25s);
+        events.ScheduleEvent(EVENT_RESTLESS_AMANI, 22500ms);
         events.ScheduleEvent(EVENT_POSSESSION_BARRAGE, 45s);
         events.ScheduleEvent(EVENT_ESSENCE_REND, 54500ms);
     }
@@ -781,13 +875,9 @@ struct boss_nekzali_the_soulcoiler : public VenomousAbyssBossAI
         if (summon->GetEntry() == NPC_ECHO_OF_JAWAE && _stage == STAGE_INTERMISSION)
         {
             _echoes.push_back(summon->GetGUID());
-            if (Aura* tether = me->GetAura(SPELL_TETHER_OF_AWAKENING))
-                tether->ModStackAmount(1);
-            else
-                me->AddAura(SPELL_TETHER_OF_AWAKENING, me);
-            TC_LOG_INFO("scripts.venomous_abyss", "The Venomous Abyss: [3470 t={:.1f}s] {} ({}) Echo of Jawae {} joins, Tether of Awakening stacks {}",
+            TC_LOG_INFO("scripts.venomous_abyss", "The Venomous Abyss: [3470 t={:.1f}s] {} ({}) Echo of Jawae {} joins at ({:.1f}, {:.1f}, {:.1f}), {:.1f} yd from the well",
                 instance->GetData(DATA_ENCOUNTER_ELAPSED + DATA_NEKZALI) / 1000.0f, me->GetName(), me->GetEntry(), summon->GetGUID().ToString(),
-                me->GetAuraCount(SPELL_TETHER_OF_AWAKENING));
+                summon->GetPositionX(), summon->GetPositionY(), summon->GetPositionZ(), summon->GetExactDist2d(WellPosition()));
             // The first Echo begins its Soul Transfer at once, the second 31.5 s later.
             if (_echoes.size() == 1)
                 summon->AI()->DoAction(0);
@@ -796,25 +886,50 @@ struct boss_nekzali_the_soulcoiler : public VenomousAbyssBossAI
 
     void SummonedCreatureDies(Creature* summon, Unit* /*killer*/) override
     {
+        // Corpse Blight: every player takes a stack of the damage over time when a Restless Amani dies.
+        if (summon->GetEntry() == NPC_RESTLESS_AMANI)
+        {
+            for (Player* player : LivingPlayers(me))
+                me->CastSpell(player, SPELL_CORPSE_BLIGHT_DOT, Triggered());
+            return;
+        }
+
         if (summon->GetEntry() != NPC_ECHO_OF_JAWAE || _stage != STAGE_INTERMISSION)
             return;
 
-        me->RemoveAuraFromStack(SPELL_TETHER_OF_AWAKENING);
+        if (me->HasAura(SPELL_TETHER_OF_AWAKENING))
+            me->RemoveAuraFromStack(SPELL_TETHER_OF_AWAKENING);
+        me->RemoveAurasDueToSpell(SPELL_TETHER_BEAM_FIRST, summon->GetGUID());
+        me->RemoveAurasDueToSpell(SPELL_TETHER_BEAM_SECOND, summon->GetGUID());
         uint32 alive = 0;
         for (ObjectGuid const& guid : _echoes)
             if (Creature* echo = ObjectAccessor::GetCreature(*me, guid); echo && echo->IsAlive())
                 ++alive;
-        TC_LOG_INFO("scripts.venomous_abyss", "The Venomous Abyss: [3470 t={:.1f}s] Echo of Jawae dies, {} of {} alive",
-            instance->GetData(DATA_ENCOUNTER_ELAPSED + DATA_NEKZALI) / 1000.0f, alive, _echoes.size());
+        TC_LOG_INFO("scripts.venomous_abyss", "The Venomous Abyss: [3470 t={:.1f}s] Echo of Jawae dies, {} of {} alive, Tether of Awakening stacks {}",
+            instance->GetData(DATA_ENCOUNTER_ELAPSED + DATA_NEKZALI) / 1000.0f, alive, _echoes.size(), me->GetAuraCount(SPELL_TETHER_OF_AWAKENING));
         if (!alive && _echoes.size() >= EchoCount)
             StartStageTwo();
     }
 
     void DoAction(int32 action) override
     {
-        // An Echo of Jawae begins its Hungering Pyre.
-        if (action == 1)
-            Cast(SPELL_HUNGERING_PYRE, me, true);
+        switch (action)
+        {
+            case ACTION_NEKZALI_HUNGERING_PYRE:
+                Cast(SPELL_HUNGERING_PYRE, me, true);
+                break;
+            case ACTION_NEKZALI_RITE_IGNITION:
+                Rite("Soulcoil Ignition");
+                break;
+            case ACTION_NEKZALI_RITE_AMANI:
+                Rite("Restless Amani at the well");
+                break;
+            case ACTION_NEKZALI_RITE_INVOKE:
+                Rite("Invoke");
+                break;
+            default:
+                break;
+        }
     }
 
     // A player Essence Rend hit: its line (1287427) lasts 5 s, then the magic damage over time (1287434) lands.
@@ -828,15 +943,14 @@ struct boss_nekzali_the_soulcoiler : public VenomousAbyssBossAI
 
     void RaiseAmani()
     {
-        // Two Restless Amani rise from the sarcophagi on the outer edge of the room, on opposite sides.
-        float const angle = frand(0.0f, float(M_PI));
-        for (float a : { angle, angle + float(M_PI) })
+        // A pair of Restless Amani rises from a sarcophagus on the outer floor and from its mirror across the well.
+        Position const& point = NekzaliAmaniRisePoints[urand(0, std::size(NekzaliAmaniRisePoints) - 1)];
+        for (float side : { 1.0f, -1.0f })
         {
-            Position pos = WellPosition();
-            pos.m_positionX += 30.0f * std::cos(a);
-            pos.m_positionY += 30.0f * std::sin(a);
+            Position pos(point.GetPositionX(), WellPosition().GetPositionY() + side * point.GetPositionY(), WellPosition().GetPositionZ());
             me->UpdateAllowedPositionZ(pos.GetPositionX(), pos.GetPositionY(), pos.m_positionZ);
-            CastAt(SPELL_RESTLESS_AMANI_SUMMON, pos, Trinity::StringFormat("wave {} rises", _amaniWave));
+            CastAt(SPELL_RESTLESS_AMANI_SUMMON, pos, Trinity::StringFormat("wave {} rises at ({:.1f}, {:.1f}), {:.1f} yd from the well", _amaniWave,
+                pos.GetPositionX(), pos.GetPositionY(), pos.GetExactDist2d(WellPosition())));
         }
     }
 
@@ -859,8 +973,9 @@ struct boss_nekzali_the_soulcoiler : public VenomousAbyssBossAI
                     break;
                 case EVENT_IGNITION:
                 {
+                    // Five Rites: one as the aura lands, one on each of its four ticks.
                     Cast(SPELL_SOULCOIL_IGNITION, me, true);
-                    CastAt(SPELL_SOULCOIL_RITE, me->GetPosition(), "Soulcoil Ignition");
+                    Rite("Soulcoil Ignition");
                     // Soulcoil Ignition to Soulcoil Ignition: 74.5 s, then 70.5 s.
                     Milliseconds const next = ++_ignitionCount == 1 ? 74500ms : 70500ms;
                     events.ScheduleEvent(EVENT_IGNITION_PRECAST, next - 3s);
@@ -880,7 +995,7 @@ struct boss_nekzali_the_soulcoiler : public VenomousAbyssBossAI
                         events.ScheduleEvent(EVENT_POSSESSION_BARRAGE, 36s);
                     break;
                 case EVENT_RESTLESS_AMANI:
-                    Cast(SPELL_RESTLESS_AMANI, me, true);
+                    Cast(SPELL_RESTLESS_AMANI, me, true, StageName(_stage));
                     ++_amaniWave;
                     // Three pairs rise 12.7, 13.9 and 15.2 s after Restless Amani.
                     events.ScheduleEvent(EVENT_AMANI_RISE, 12700ms);
@@ -892,28 +1007,50 @@ struct boss_nekzali_the_soulcoiler : public VenomousAbyssBossAI
                     RaiseAmani();
                     break;
                 case EVENT_RITUAL_CHANNEL:
-                    // She retreats to the Soulcoil Well and channels while the Echoes of Jawae live.
+                    // She retreats to the Soulcoil Well while the Echoes of Jawae are called.
                     me->AttackStop();
                     me->SetReactState(REACT_PASSIVE);
                     me->GetMotionMaster()->Clear();
                     me->GetMotionMaster()->MovePoint(0, WellPosition());
-                    me->CastSpell(me, SPELL_RITUAL_OF_AWAKENING_AURA, Triggered());
-                    CastAt(SPELL_SOULCOIL_RITE, me->GetPosition(), "Ritual of Awakening");
                     break;
                 case EVENT_SOUL_TRANSFER:
                     for (uint32 i = 0; i < EchoCount; ++i)
                     {
-                        // The Echoes stand on the floor at the rim of the well, on the side the raid enters from.
-                        Position pos = WellPosition();
-                        pos.m_positionX -= 14.0f;
-                        pos.m_positionY += i ? -8.0f : 8.0f;
+                        // The Echoes stand on the outer floor on both sides of the well.
+                        Position pos(NekzaliEchoPoints[i].GetPositionX(), WellPosition().GetPositionY() + NekzaliEchoPoints[i].GetPositionY(),
+                            WellPosition().GetPositionZ(), me->GetAbsoluteAngle(WellPosition()));
                         me->UpdateAllowedPositionZ(pos.GetPositionX(), pos.GetPositionY(), pos.m_positionZ);
+                        pos.SetOrientation(pos.GetAbsoluteAngle(WellPosition()));
                         // 1289902 cast at a dest summons no Echo on this server: the Echo is summoned directly.
                         LogAbility(me, DATA_NEKZALI, SPELL_SOUL_TRANSFER_SUMMON, nullptr, "Echo of Jawae");
                         me->SummonCreature(NPC_ECHO_OF_JAWAE, pos, TEMPSUMMON_MANUAL_DESPAWN);
                     }
                     events.ScheduleEvent(EVENT_SECOND_ECHO, 31500ms);
                     break;
+                case EVENT_TETHER:
+                {
+                    // The Ritual of Awakening holds once the Echoes tether her: a Tether of Awakening stack per living Echo.
+                    me->CastSpell(me, SPELL_RITUAL_OF_AWAKENING_AURA, Triggered());
+                    uint8 alive = 0;
+                    for (ObjectGuid const& guid : _echoes)
+                    {
+                        Creature* echo = ObjectAccessor::GetCreature(*me, guid);
+                        if (!echo || !echo->IsAlive())
+                            continue;
+                        ++alive;
+                        echo->AI()->DoAction(ACTION_ECHO_TETHER);
+                    }
+                    if (alive)
+                    {
+                        me->AddAura(SPELL_TETHER_OF_AWAKENING, me);
+                        if (Aura* tether = me->GetAura(SPELL_TETHER_OF_AWAKENING))
+                            tether->SetStackAmount(alive);
+                    }
+                    TC_LOG_INFO("scripts.venomous_abyss", "The Venomous Abyss: [3470 t={:.1f}s] {} ({}) Ritual of Awakening holds: {} Echo(es) of Jawae tether her, Tether of Awakening stacks {}, {:.1f}% health",
+                        instance->GetData(DATA_ENCOUNTER_ELAPSED + DATA_NEKZALI) / 1000.0f, me->GetName(), me->GetEntry(), alive,
+                        me->GetAuraCount(SPELL_TETHER_OF_AWAKENING), me->GetHealthPct());
+                    break;
+                }
                 case EVENT_SECOND_ECHO:
                     if (_echoes.size() >= 2)
                         if (Creature* echo = ObjectAccessor::GetCreature(*me, _echoes[1]); echo && echo->IsAlive())
@@ -931,6 +1068,16 @@ struct boss_nekzali_the_soulcoiler : public VenomousAbyssBossAI
                     Cast(SPELL_INVOKE, me->GetVictim(), false);
                     events.ScheduleEvent(EVENT_INVOKE, (_invokeCount++ % 2) ? 32s : 48s);
                     break;
+                case EVENT_UNCOILING_ENERGY:
+                {
+                    int32 const before = me->GetPower(POWER_ENERGY);
+                    me->ModifyPower(POWER_ENERGY, 1);
+                    LogEncounter(me, DATA_NEKZALI, Trinity::StringFormat("{} ({}) Uncoiling energy {} -> {}", me->GetName(), me->GetEntry(), before,
+                        me->GetPower(POWER_ENERGY)));
+                    CheckUncoiledRage();
+                    events.ScheduleEvent(EVENT_UNCOILING_ENERGY, (_energyStep++ % 4 == 3) ? 3s : 2s);
+                    break;
+                }
                 default:
                     break;
             }
@@ -943,12 +1090,15 @@ private:
     uint32 _amaniWave = 0;
     uint32 _invokeCount = 0;
     uint32 _barrageCount = 0;
+    uint32 _riteCount = 0;
+    uint32 _energyStep = 0;
+    std::map<std::string, uint32> _rites;
     std::vector<ObjectGuid> _echoes;
     std::vector<ObjectGuid> _rended;
 };
 
-// 261509 - Restless Amani: walks to the Soulcoil Well under Gravebound Advance; a spirit that reaches it feeds the
-// Soulcoil Rite.
+// 261509 - Restless Amani: walks to the Soulcoil Well under Gravebound Advance; a spirit that reaches it sacrifices
+// itself to a Soulcoil Rite. Every Restless Amani that dies brings Corpse Blight.
 struct npc_venomous_abyss_restless_amani : public ScriptedAI
 {
     npc_venomous_abyss_restless_amani(Creature* creature) : ScriptedAI(creature) { }
@@ -956,6 +1106,7 @@ struct npc_venomous_abyss_restless_amani : public ScriptedAI
     void IsSummonedBy(WorldObject* summoner) override
     {
         Creature* boss = summoner->ToCreature();
+        _boss = summoner->GetGUID();
         _well = boss ? boss->GetHomePosition() : me->GetPosition();
         me->SetReactState(REACT_PASSIVE);
         LogAbility(me, DATA_NEKZALI, SPELL_GRAVEBOUND_ADVANCE, me);
@@ -970,18 +1121,30 @@ struct npc_venomous_abyss_restless_amani : public ScriptedAI
         if (type != POINT_MOTION_TYPE || id != 1 || !me->IsAlive())
             return;
 
-        LogAbility(me, DATA_NEKZALI, SPELL_SOULCOIL_RITE, nullptr, "reached the Soulcoil Well");
-        me->CastSpell(me->GetPosition(), SPELL_SOULCOIL_RITE, Triggered());
-        me->DespawnOrUnsummon(500ms);
+        LogEncounter(me, DATA_NEKZALI, Trinity::StringFormat("Restless Amani {} reached the Soulcoil Well at {:.1f}% health", me->GetGUID().ToString(),
+            me->GetHealthPct()));
+        if (Creature* boss = ObjectAccessor::GetCreature(*me, _boss); boss && boss->IsAIEnabled())
+            boss->AI()->DoAction(ACTION_NEKZALI_RITE_AMANI);
+        me->KillSelf();
+    }
+
+    void JustDied(Unit* killer) override
+    {
+        LogAbility(me, DATA_NEKZALI, SPELL_CORPSE_BLIGHT, nullptr, Trinity::StringFormat("Restless Amani dies ({}), {:.1f} yd from the well",
+            killer && killer != me ? killer->GetName() : "sacrificed", me->GetExactDist2d(_well)));
+        me->CastSpell(me->GetPosition(), SPELL_CORPSE_BLIGHT, Triggered());
+        me->DespawnOrUnsummon(5s);
     }
 
     void UpdateAI(uint32 /*diff*/) override { }
 
 private:
+    ObjectGuid _boss;
     Position _well;
 };
 
-// 263050 - Echo of Jawae: Soul Transfer (15 s), then Hungering Pyre on a player.
+// 263050 - Echo of Jawae: Soul Transfer (15 s), then Hungering Pyre on a player; it tethers Nek'zali while the Ritual of
+// Awakening holds.
 struct npc_venomous_abyss_echo_of_jawae : public ScriptedAI
 {
     npc_venomous_abyss_echo_of_jawae(Creature* creature) : ScriptedAI(creature) { }
@@ -999,12 +1162,25 @@ struct npc_venomous_abyss_echo_of_jawae : public ScriptedAI
         DoZoneInCombat();
     }
 
-    void DoAction(int32 /*action*/) override
+    void DoAction(int32 action) override
     {
         if (_boss.IsEmpty())
             if (TempSummon const* summon = me->ToTempSummon())
                 _boss = summon->GetSummonerGUID();
         Unit* boss = ObjectAccessor::GetUnit(*me, _boss);
+
+        if (action == ACTION_ECHO_TETHER)
+        {
+            if (!boss)
+                return;
+            // Each Echo draws its own tether to Nek'zali: the first summoned one 1295196, the other 1306178.
+            uint32 const beam = boss->HasAura(SPELL_TETHER_BEAM_FIRST) ? SPELL_TETHER_BEAM_SECOND : SPELL_TETHER_BEAM_FIRST;
+            me->CastSpell(boss, beam, Triggered());
+            LogAbility(me, DATA_NEKZALI, beam, boss, Trinity::StringFormat("tether {} from {:.1f} yd", boss->HasAura(beam, me->GetGUID()) ? "held" : "missing",
+                me->GetExactDist2d(boss)));
+            return;
+        }
+
         LogAbility(me, DATA_NEKZALI, SPELL_SOUL_TRANSFER, boss);
         me->CastSpell(boss ? boss : me, SPELL_SOUL_TRANSFER, CastSpellExtraArgs());
         _events.ScheduleEvent(EVENT_HUNGERING_PYRE, 15s);
@@ -1025,7 +1201,7 @@ struct npc_venomous_abyss_echo_of_jawae : public ScriptedAI
                 target = Trinity::Containers::SelectRandomContainerElement(players);
         }
         if (Creature* boss = ObjectAccessor::GetCreature(*me, _boss))
-            boss->AI()->DoAction(1);
+            boss->AI()->DoAction(ACTION_NEKZALI_HUNGERING_PYRE);
         LogAbility(me, DATA_NEKZALI, SPELL_HUNGERING_PYRE_MARK, target);
         me->CastSpell(target ? target : me, SPELL_HUNGERING_PYRE_MARK, Triggered());
         LogAbility(me, DATA_NEKZALI, SPELL_HUNGERING_PYRE_CAST, target);
@@ -3830,7 +4006,60 @@ class spell_gore_rattle_spectral_coil_impact : public SpellScript
     uint32 _soakers = 0;
 };
 
-// 1285681 - Soulcoil Ignition, 1290003 - Uncoiling: the periodic dummy is the raid damage around the caster.
+// 1285681 - Soulcoil Ignition: each tick of the periodic dummy is a Soulcoil Rite.
+class spell_nekzali_soulcoil_ignition : public AuraScript
+{
+    void HandlePeriodic(AuraEffect const* /*aurEff*/)
+    {
+        if (Creature* caster = Object::ToCreature(GetCaster()); caster && caster->IsAIEnabled())
+            caster->AI()->DoAction(ACTION_NEKZALI_RITE_IGNITION);
+    }
+
+    void Register() override
+    {
+        OnEffectPeriodic += AuraEffectPeriodicFn(spell_nekzali_soulcoil_ignition::HandlePeriodic, EFFECT_0, SPELL_AURA_PERIODIC_DUMMY);
+    }
+};
+
+// 1287533 - Gravebound Advance: the Restless Amani's magic absorb is 25% of its maximum health.
+class spell_nekzali_gravebound_advance : public AuraScript
+{
+    void CalculateAmount(AuraEffect const* /*aurEff*/, SpellEffectValue& amount, bool& /*canBeRecalculated*/)
+    {
+        amount = SpellEffectValue(GetUnitOwner()->CountPctFromMaxHealth(25));
+    }
+
+    void Register() override
+    {
+        DoEffectCalcAmount += AuraEffectCalcAmountFn(spell_nekzali_gravebound_advance::CalculateAmount, EFFECT_0, SPELL_AURA_SCHOOL_ABSORB);
+    }
+};
+
+// 1287434 - Essence Rend: when it expires or is dispelled a Latent Cultist rises where the player stands: a 6 yd burst
+// (1292899) and a lingering area (1287198, areatrigger 42081).
+class spell_nekzali_essence_rend_debuff : public AuraScript
+{
+    void HandleRemove(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        AuraRemoveMode const removeMode = GetTargetApplication()->GetRemoveMode();
+        if (removeMode != AURA_REMOVE_BY_EXPIRE && removeMode != AURA_REMOVE_BY_ENEMY_SPELL)
+            return;
+        Unit* caster = GetCaster();
+        if (!caster || !caster->IsAlive())
+            return;
+        Position const pos = GetTarget()->GetPosition();
+        LogAbility(caster, DATA_NEKZALI, SPELL_LATENT_CULTIST, GetTarget(), removeMode == AURA_REMOVE_BY_EXPIRE ? "Essence Rend expires" : "Essence Rend dispelled");
+        caster->CastSpell(pos, SPELL_LATENT_CULTIST_BURST, Triggered());
+        caster->CastSpell(pos, SPELL_LATENT_CULTIST, Triggered());
+    }
+
+    void Register() override
+    {
+        AfterEffectRemove += AuraEffectRemoveFn(spell_nekzali_essence_rend_debuff::HandleRemove, EFFECT_2, SPELL_AURA_PERIODIC_DAMAGE, AURA_EFFECT_HANDLE_REAL);
+    }
+};
+
+// 1290003 - Uncoiling: the periodic dummy is the raid damage around the caster.
 template <uint32 DamageSpell>
 class spell_venomous_abyss_periodic_raid_damage : public AuraScript
 {
@@ -3935,8 +4164,8 @@ class spell_nekzali_invoke : public SpellScript
 {
     void HandleAfterCast()
     {
-        LogAbility(GetCaster(), DATA_NEKZALI, SPELL_SOULCOIL_RITE, nullptr, "Invoke completes");
-        GetCaster()->CastSpell(GetCaster()->GetPosition(), SPELL_SOULCOIL_RITE, Triggered());
+        if (Creature* caster = Object::ToCreature(GetCaster()); caster && caster->IsAIEnabled())
+            caster->AI()->DoAction(ACTION_NEKZALI_RITE_INVOKE);
     }
 
     void Register() override
@@ -4341,7 +4570,9 @@ void AddSC_boss_the_venomous_abyss()
     RegisterTheVenomousAbyssCreatureAI(boss_ulatek);
     RegisterTheVenomousAbyssCreatureAI(boss_gore_rattle);
 
-    RegisterSpellScriptWithArgs(spell_venomous_abyss_periodic_raid_damage<SPELL_SOULCOIL_IGNITION_DAMAGE>, "spell_nekzali_soulcoil_ignition");
+    RegisterSpellScript(spell_nekzali_soulcoil_ignition);
+    RegisterSpellScript(spell_nekzali_gravebound_advance);
+    RegisterSpellScript(spell_nekzali_essence_rend_debuff);
     RegisterSpellScriptWithArgs(spell_venomous_abyss_periodic_raid_damage<SPELL_UNCOILING_DAMAGE>, "spell_nekzali_uncoiling");
     RegisterSpellScript(spell_nekzali_essence_rend);
     RegisterSpellScript(spell_malacrass_dreadful_presence);
