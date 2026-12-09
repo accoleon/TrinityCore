@@ -1,0 +1,5 @@
+PASS  1  db  1 == 1  SELECT COUNT(*) FROM character_queststatus q JOIN characters
+PASS  2  db  2 == 2  SELECT COUNT(*) FROM character_queststatus_objectives o JOIN
+PASS  3  db  1 == 1  SELECT COUNT(*) FROM updates WHERE name='2026_12_09_09_world
+PASS  4  log  0 == 0  Phase 23676|smart_scripts.*223932|creature.*99816660
+check: 4 passed, 0 failed

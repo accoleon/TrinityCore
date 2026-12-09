@@ -1,0 +1,4 @@
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_09_09_world_basalteous_spawn.sql'" == 1
+db world "SELECT COUNT(*) FROM creature WHERE guid=99816660 AND id=223932 AND PhaseId=23676" == 1
+db world "SELECT COUNT(*) FROM smart_scripts WHERE entryorguid=223932 AND action_param1=224135" == 1
+log "Phase 23676|223932|smart_scripts.*223932" == 0
