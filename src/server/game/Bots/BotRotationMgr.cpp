@@ -108,12 +108,13 @@ namespace
     // alone until it is about to fall off; re-applying it mid-duration burns the
     // cast (live: Vampiric Touch 34914 and Shadow Word: Pain 589 were re-applied
     // on every 200 ms rotation tick).
-    bool ShouldRefreshDot(Unit* victim, uint32 spellId)
+    // The bot's own damage over time effect: another player's copy of the same spell is a separate aura.
+    bool ShouldRefreshDot(Unit* victim, uint32 spellId, ObjectGuid caster)
     {
         if (!victim)
             return true;
 
-        Aura* aura = victim->GetAura(spellId);
+        Aura* aura = victim->GetAura(spellId, caster);
         if (!aura)
             return true;
 
@@ -2285,7 +2286,7 @@ namespace BotRotationDsl
                     if (!info || !dotTarget)
                         return Value::Num(0);
 
-                    return Value::Num(IsPeriodicDamageSpell(info) && !ShouldRefreshDot(dotTarget, spellId) ? 1 : 0);
+                    return Value::Num(IsPeriodicDamageSpell(info) && !ShouldRefreshDot(dotTarget, spellId, bot->GetGUID()) ? 1 : 0);
                 }
                 // --- target-side gates: the rule's own target (`gateTarget` in the row walker) ---
                 case G_TargetAura:
@@ -2297,8 +2298,10 @@ namespace BotRotationDsl
                         return Value::Num(0);
 
                     // A permanent aura (duration -1: Absolute Corruption's Corruption / Wither) never runs out;
-                    // read as 0 it made the refresh rule recast the DoT every global cooldown.
-                    Aura* const aura = stepTarget->GetAura(uint32(EvalNumber(*node.Args[0], ctx, element)));
+                    // read as 0 it made the refresh rule recast the DoT every global cooldown. The aura is the bot's
+                    // own: every rule reads its own damage or healing over time, and another player's copy (a second
+                    // warlock's Corruption) is a separate aura that does not stand in for it.
+                    Aura* const aura = stepTarget->GetAura(uint32(EvalNumber(*node.Args[0], ctx, element)), bot->GetGUID());
                     if (aura && aura->GetDuration() < 0)
                         return Value::Num(int64(std::numeric_limits<int32>::max()));
                     return Value::Num(aura ? int64(std::max<int32>(0, aura->GetDuration())) : 0);
@@ -2310,7 +2313,7 @@ namespace BotRotationDsl
                     if (node.Args.empty() || !stepTarget)
                         return Value::Num(0);
 
-                    Aura* const aura = stepTarget->GetAura(uint32(EvalNumber(*node.Args[0], ctx, element)));
+                    Aura* const aura = stepTarget->GetAura(uint32(EvalNumber(*node.Args[0], ctx, element)), bot->GetGUID());
                     return Value::Num(aura ? int64(aura->GetStackAmount()) : 0);
                 }
                 // A `party_member` rule's band reads the projected health, the number its
