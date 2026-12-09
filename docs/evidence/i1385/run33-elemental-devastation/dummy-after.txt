@@ -1,0 +1,85 @@
+# after (binary 69bb628ddde4): Argyllat window from 1796857117807; Kozalar window from 1796856633193 (binary 0bb21868772f, same evoker code)
+Argyllat (guid 106): 91599 dps over 180 s from the first dummy hit; owner spell power 2978
+   caster    spell      damage share%  hits crits     mean mean/sp casts
+        0   285452     4443074   26.9   108   108    41140   13.81     0
+        0   117014     4137655   25.1    30     9   137922   46.31    29
+   221177   447419     2468592   15.0   166   166    14871    4.99      
+        0   188389      978573    5.9   162    79     6041    2.03     0
+        0   285466      946753    5.7    70    70    13525    4.54     0
+        0   120588      881776    5.3    18     6    48988   16.45     0
+        0   188196      833970    5.1    22    10    37908   12.73    22
+    61029    57984      420016    2.5    12     4    35001   11.75      
+   221177   465717      320097    1.9    25     8    12804    4.30      
+        0   170379      280668    1.7    88    37     3189    1.07     0
+    77942   269005      204326    1.2    14     0    14595    4.90      
+        0    45284      182228    1.1    17    11    10719    3.60     0
+    77942   157331      162490    1.0     9     5    18054    6.06      
+    61029   117588       88348    0.5     1     1    88348   29.67      
+    61029   118297       55014    0.3    16     0     3438    1.15      
+    77942   157348       47103    0.3     3     0    15701    5.27      
+   221177   447425       37132    0.2     3     0    12377    4.16      
+  Warcraft Logs lines (summons summed under their summon spell):
+      285452                            26.9
+      117014                            25.1
+      445624 Call of the Ancestors      17.1
+      188389                             5.9
+      285466                             5.7
+      120588                             5.3
+      188196                             5.1
+      118291 Primal Fire Elemental       3.4
+      157319 Primal Storm Elemental      2.5
+      170379                             1.7
+       45284                             1.1
+
+Counter({('ancestor_final_calling', 465717, 0): 30, ('ancestor_called', 51505, 0): 11, ('ancestor_called', 0, 0): 8, ('ancestor_called', 191634, 0): 5, ('ancestor_called', 188196, 0): 3, ('ancestor_called', 188389, 0): 2, ('ancestor_called', 443454, 0): 1})
+Counter({51505: 109, 117014: 29, 188196: 22, 470411: 8, 191634: 5, 8004: 2, 114050: 2, 108271: 1, 462854: 1, 443454: 1, 192106: 1, 318038: 1})
+
+[exited with code 0]
+Kozalar (guid 103): 38790 dps over 180 s from the first dummy hit; owner spell power 2920
+   caster    spell      damage share%  hits crits     mean mean/sp casts
+        0   356995     2951489   42.3   145    41    20355    6.97    29
+        0   361500     1407222   20.2    63    23    22337    7.65     0
+        0   357209      939829   13.5   200    58     4699    1.61     0
+        0   434481      765624   11.0    36    10    21267    7.28     0
+        0   359077      694422    9.9    24     8    28934    9.91     0
+        0  1265804      223541    3.2    24     8     9314    3.19     0
+  Warcraft Logs lines (summons summed under their summon spell):
+      356995                            42.3
+      361500                            20.2
+      357209                            13.5
+      434481                            11.0
+      359077                             9.9
+     1265804                             3.2
+
+# intermediate (binary 0bb21868772f: the Final Calling missile was lost with its departing Ancestor): Argyllar window from 1796856633193
+Argyllar (guid 104): 89166 dps over 180 s from the first dummy hit; owner spell power 2978
+   caster    spell      damage share%  hits crits     mean mean/sp casts
+        0   117014     5347980   33.3    30    16   178266   59.86    29
+        0   285452     4660814   29.0   114   114    40884   13.73     0
+   221177   447419     1444971    9.0    98    98    14745    4.95      
+        0   188389      942136    5.9   161    74     5852    1.97     0
+        0   120588      848828    5.3    15     7    56589   19.00     0
+        0   285466      824139    5.1    61    61    13510    4.54     0
+        0   188196      643988    4.0    18    10    35777   12.01    18
+    61029    57984      412801    2.6    12     4    34400   11.55      
+        0   170379      244097    1.5    86    28     2838    0.95     0
+    77942   269005      147607    0.9    10     0    14761    4.96      
+    61029   117588      132451    0.8     2     1    66226   22.24      
+    77942   157331      125112    0.8     9     2    13901    4.67      
+        0    45284      105103    0.7    11     6     9555    3.21     0
+    77942   157348       91529    0.6     4     2    22882    7.68      
+    61029   118297       54752    0.3    16     0     3422    1.15      
+   221177   447425       23632    0.1     1     1    23632    7.94      
+  Warcraft Logs lines (summons summed under their summon spell):
+      117014                            33.3
+      285452                            29.0
+      445624 Call of the Ancestors       9.2
+      188389                             5.9
+      120588                             5.3
+      285466                             5.1
+      188196                             4.0
+      118291 Primal Fire Elemental       3.7
+      157319 Primal Storm Elemental      2.3
+      170379                             1.5
+       45284                             0.7
+

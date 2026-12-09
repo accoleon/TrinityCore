@@ -1,0 +1,28 @@
+Run 33 dummy shares (180 s, level 90 Raider's Training Dummy spawn 850249, dummy_mix_summons.py) against the Warcraft Logs
+raid finder Nek'zali low-10 reference (run31-caster-rotations/wcl-nekzali-*-low.txt). A summon's hits are summed under its
+Warcraft Logs summon line.
+
+Elemental (Argyllqd before, Argyllat after)       retail   before   after   after - retail
+  445624 Call of the Ancestors (Ancestor 221177)   16.6      0.0     17.1     +0.5
+  118291 Primal Fire Elemental (61029)              4.9      0.0      3.4     -1.5
+  157319 Primal Storm Elemental (77942)             4.7      0.0      2.5     -2.2
+  dps                                                       60781    91599
+
+Devastation (Kozalaq before, Kozalar after)       retail   before   after   after - retail
+  359077 Eternity Surge                            15.4      5.3     10.1     -5.3
+  1265804 Shattering Star (Shattering Stars)        n/a      0.0      3.2
+  Eternity Surge + Shattering Star                 15.4      5.3     13.3     -2.1
+  dps                                                       36513    32757
+The retail share is a raid finder fight with two to three targets (Nek'zali, Echo of Jawae, Restless Amani): with Eternity's
+Span a rank 1 Eternity Surge hits two of them; the dummy is one target. The after window's Disintegrate count is 30 against
+37 before (Essence Burst variance); Eternity Surge casts are 7 in both.
+
+Damage per hit against the tooltip (mean / owner spell power; coefficient from DB2):
+  447419 Ancestor Lava Burst      4.99   coef 1.74, always critical (x2) and x(1 + crit chance)
+  465717 Ancestor Elemental Blast  4.30  coef 2.9956 (8 of 25 critical)
+  57984  Fire Blast               11.75  coef 4.455 x 1.8 Primal Elementalist (4 of 12 critical)
+  117588 Meteor                   29.67  coef 7.7 x 1.8 (critical)
+  157331 Wind Gust                 6.06  coef 1.5 x 1.8 x 1.3 Call Lightning (5 of 9 critical)
+  269005 Stormfury                 4.90  coef 2.0 x 1.8 x 1.3, +5% per tick
+  359077 Eternity Surge           10.17  coef 10.8847 (13 of 20 hits are Scintillation surges at 40%)
+  1265804 Shattering Star          3.28  coef 1.91 x 1.35 Star Salvo (rank 1: no per-level bonus)
