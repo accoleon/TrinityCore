@@ -1,0 +1,109 @@
+encounter 3: Nek'zali the Soulcoiler (3470), Raid Finder, map 3004, wipe, 0:09 (9.8 s), group 25, started 2026-12-09 12:05:34 PST
+
+Damage done
+player     spec                   role     ilvl  bot  amount  dps  share%  active%  cast/min  deaths  ref_dps  vs_ref  ref_share%  ref_n
+Agdemai    Shaman-Restoration     healer  319.7  bot       0    0             67.2      42.7       0    17050    0.00         0.8     29
+Yvesai     Warlock-Affliction     dps     316.5  bot       0    0             21.7      12.2       0    99834    0.00         4.2     17
+Sarsamai   Druid-Balance          dps     316.1  bot       0    0             22.7      24.4       0    61377    0.00         3.2     18
+Halseyai   Warrior-Protection     tank    316.3  bot       0    0              0.0       0.0       0    69859    0.00         3.1      9
+Fanleyai   Paladin-Holy           healer  316.7  bot       0    0             52.6      36.6       0    11299    0.00         0.6     35
+Kevynai    Hunter-BeastMastery    dps     317.8  bot       0    0             36.4      24.4       0   107545    0.00         5.4     58
+Jaysonai   Monk-Mistweaver        healer  318.7  bot       0    0             63.3      36.6       0    15326    0.00         0.8      7
+Hrwarrai   Warrior-Fury           dps     316.3  bot       0    0              0.0       0.0       0    68831    0.00         3.4     21
+Hrdruidai  Druid-Balance          dps     319.3  bot       0    0             30.6      18.3       0    61377    0.00         3.2     18
+Zenetai    Evoker-Preservation    healer  316.1  bot       0    0             70.4      42.7       0     9335    0.00         0.4     12
+Kozalai    Evoker-Devastation     dps     317.7  bot       0    0             24.7      18.3       0   103898    0.00         4.9      8
+Wgwarrai   Warrior-Arms           dps     301.8  bot       0    0             12.6      12.2       0   109893    0.00         4.9     27
+Wghuntai   Hunter-Survival        dps     317.3  bot       0    0              0.0       6.1       0    71765    0.00         3.4      5
+Wgdruidai  Druid-Balance          dps     316.1  bot       0    0             17.6      18.3       0    61377    0.00         3.2     18
+Wgmageai   Mage-Arcane            dps     316.7  bot       0    0             12.7       6.1       0   141517    0.00         5.4     43
+Andersai   Monk-Windwalker        dps     301.3  bot       0    0              0.0       0.0       0   145307    0.00         6.0     19
+Argyllai   Shaman-Elemental       dps     315.3  bot       0    0              0.0       0.0       0   169454    0.00         7.7     38
+Joelai     Warlock-Affliction     dps     316.5  bot       0    0             22.4      12.2       0    99834    0.00         4.2     17
+Gunnarai   Paladin-Retribution    dps     320.1  bot       0    0             12.7      12.2       0    89894    0.00         3.9     57
+Korbanai   Priest-Discipline      healer  298.7  bot       0    0             25.5      12.2       0    15550    0.00         1.1     12
+Elrondai   DemonHunter-Vengeance  tank    316.5  bot       0    0              0.0       0.0       0    51393    0.00         2.3      7
+Keelorai   Mage-Frost             dps     316.7  bot       0    0             12.5       6.1       0    65500    0.00         3.5     13
+Maddoxai   Rogue-Outlaw           dps     311.1  bot       0    0              0.0       0.0       0    72941    0.00         3.9      6
+Benesai    Paladin-Retribution    dps     320.1  bot       0    0             12.7      12.2       0    89894    0.00         3.9     57
+Gregoryai  Hunter-Marksmanship    dps     317.8  bot       0    0             12.1      12.2       0    89149    0.00         4.8     14
+
+Healing done
+player     spec                 role     ilvl   amount     hps  share%  overheal%  ref_hps  vs_ref  ref_share%  ref_ovh%  ref_n
+Fanleyai   Paladin-Holy         healer  316.7  2490936  253453    58.1       29.8    55600    4.56        16.2      60.9     35
+Jaysonai   Monk-Mistweaver      healer  318.7  1428609  145361    33.3        0.6    52363    2.78        15.2      50.0      7
+Agdemai    Shaman-Restoration   healer  319.7   172847   17587     4.0        0.0    45395    0.39        11.3      57.0     31
+Zenetai    Evoker-Preservation  healer  316.1    77445    7880     1.8        1.7    52592    0.15        13.4      70.2     12
+Korbanai   Priest-Discipline    healer  298.7    62482    6358     1.5               70225    0.09        17.0      57.4     12
+Wgdruidai  Druid-Balance        dps     316.1    24115    2454     0.6       68.3     1655    1.48         0.4      17.5     18
+Hrdruidai  Druid-Balance        dps     319.3    23978    2440     0.6       69.3     1655    1.47         0.4      17.5     18
+Wghuntai   Hunter-Survival      dps     317.3     9497     966     0.2       70.9     3982    0.24         1.0      21.6      5
+
+Damage taken by player
+player     role    amount  absorbed   dtps  deaths
+Hrwarrai   dps     222185      8218  22607       0
+Yvesai     dps     220785         0  22465       0
+Joelai     dps     220785         0  22465       0
+Fanleyai   healer  213350         0  21708       0
+Kozalai    dps     211413         0  21511       0
+Kevynai    dps     210075         0  21375       0
+Gunnarai   dps     208040         0  21168       0
+Benesai    dps     208040         0  21168       0
+Korbanai   healer  207212         0  21084       0
+Hrdruidai  dps     207134     33627  21076       0
+Agdemai    healer  204839         0  20842       0
+Zenetai    healer  203064         0  20662       0
+Gregoryai  dps     199094     62482  20258       0
+Wghuntai   dps     198279     32767  20175       0
+Wgmageai   dps     194270         0  19767       0
+Keelorai   dps     190340     31134  19367       0
+Jaysonai   healer  179503     36111  18264       0
+Elrondai   tank    175431         0  17850       0
+Sarsamai   dps     165159         0  16805       0
+Wgdruidai  dps     165159         0  16805       0
+Halseyai   tank    140250         0  14270       0
+Wgwarrai   dps     129712     24934  13198       0
+
+Damage taken by ability (top 10)
+  spell  ability        attacker       amount  share%  absorbed  hits  max_hit  victims
+1288772  Soulcoil Rite  entry 259927  4274119   100.0    229273   171    39428       22
+
+Spells (top 10 per player)
+player     kind    source      spell  name                   amount  share%  hits  crit%    avg  casts  ref_share%  ref_used%
+Agdemai    heal                61295  Riptide                 85387    49.4     3   33.3  28462      2         0.0       45.2
+Agdemai    heal                73921  Healing Rain            67190    38.9    12   25.0   5599      1        31.1      100.0
+Agdemai    heal    pet 3527    52042  Healing Stream Totem    20270    11.7     4    0.0   5068
+Fanleyai   heal                85222  Light of Dawn         1304496    52.4    48    0.0  27177      2        12.2       62.9
+Fanleyai   heal                53652  Beacon of Light        533209    21.4    45    0.0  11849                9.7       71.4
+Fanleyai   heal                25914  Holy Shock             395509    15.9     5   80.0  79102
+Fanleyai   heal                19750  Flash of Light         189701     7.6     2  100.0  94850      2         0.0        8.6
+Fanleyai   heal               469435  Selfless Healer         52723     2.1     2    0.0  26362
+Fanleyai   absorb            1245369  Beacon of the Savior     8218     0.3     1    0.0   8218               11.0       94.3
+Fanleyai   heal              1244893  Beacon of the Savior     7080     0.3     3    0.0   2360
+Jaysonai   heal               443039  Celestial Conduit     1109642    77.7    25    0.0  44386
+Jaysonai   absorb            1260681  Chi Cocoon             142805    10.0     5    0.0  28561
+Jaysonai   heal               443028  Celestial Conduit       81748     5.7     1    0.0  81748      1         0.0       28.6
+Jaysonai   heal               191894  Gust of Mists           38172     2.7     2    0.0  19086               10.1       71.4
+Jaysonai   heal               119611  Renewing Mist           19753     1.4     4    0.0   4938                9.9       57.1
+Jaysonai   absorb             414143  Yu'lon's Grace          15768     1.1     2    0.0   7884                0.0       42.9
+Jaysonai   heal              1266720  Silent Sanctuary        13012     0.9     1    0.0  13012
+Jaysonai   heal              1277446  Chi Warding              4298     0.3     7    0.0    614
+Jaysonai   heal              1260617  Soothing Mist            3411     0.2    10   20.0    341
+Hrdruidai  heal               474683  Aessina's Renewal       23978   100.0     1    0.0  23978                6.7       50.0
+Zenetai    heal              1256581  Merithra's Blessing     50118    64.7     5    0.0  10024      1         6.3       75.0
+Zenetai    heal               364343  Echo                    19048    24.6     2    0.0   9524      2
+Zenetai    heal               366155  Reversion                8279    10.7     6    0.0   1380      2         8.4       83.3
+Wghuntai   heal                  136  Mend Pet                 9497   100.0     3    0.0   3166
+Wgdruidai  heal               474683  Aessina's Renewal       24115   100.0     1    0.0  24115                6.7       50.0
+Korbanai   absorb                 17  Power Word: Shield      62482   100.0     3    0.0  20827      1         0.0       25.0
+
+Deaths
+no rows
+
+Targets
+ entry  name          max_health  health_lost  damage_all  damage_players  players%  all/lost  killed
+259417  Lady Liadrin     1852613        33508      191002               0       0.0       5.7       0
+
+check: health lost over the targets 33508, damage_all 191002, damage_players 0; player damage rows (amount only, absorbs and overkill excluded) 0
+reference: Warcraft Logs encounter 3470 difficulty 1, 30 kill fights; 2 live queries, 95 cached; 1.0 points
+(times PST (America/Los_Angeles; --utc for UTC); the rows: tools/telemetry/telemetry i1385aj encounter 3 --json)
