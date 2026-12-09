@@ -1,0 +1,13 @@
+Run 13 (slice i1385s, code ca27fbd21d): wing 4 raid finder, retail boss health, two organic attempts.
+Targets: no Ula'tek wipe; SPELL_FAILED_LINE_OF_SIGHT on the tanks <= 10 per 20 s throughout; healer_spot_none a
+minority of healer stand picks. Kill-time targets: The Coiled Altar <= 294 s, Ula'tek <= 486 s.
+
+attempt pull encounter         result time     deaths (ability)                                LOS on tanks max/20s  healer_spot / none
+1       3    The Coiled Altar  kill   404.7 s  0                                               -                     (attempt1-pull-3.out)
+1       4    Ula'tek           kill   547.5 s  2 (Spectral Coils x2 at 118.2 s: Kevyn, Gregory)  4 (0 after 60 s)    48 / 118
+2       5    The Coiled Altar  kill   396.2 s  (attempt2-pull-5.out)                            -                     (attempt2-pull-5.out)
+2       6    Ula'tek           kill   592.4 s  5 (Caustic Waves 2, Necrotic Vapors 2, Spectral Coils 1)  8 (<=1 after 40 s)  32 / 103
+
+Run 12 for comparison: Ula'tek 553.6 s kill / 436.6 s wipe / 642.3 s kill; healer_spot / none 110/715, 81/337, 106/892;
+tank LOS refusals in the wipe 10-24 per 20 s with the tanks' healing down to 38k per 35 s.
+Spectral Coils damage share 9.7% / 8.8% (Warcraft Logs raid finder 8.0-12.0%), melee taken 5.3% / 8.3% (3.0-6.3%).

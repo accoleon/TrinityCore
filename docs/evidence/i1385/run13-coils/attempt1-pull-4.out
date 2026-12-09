@@ -1,0 +1,94 @@
+-- encounter
+id|name|result|secs
+4|Ula'tek|kill|547.5
+
+-- tanks
+name|spec
+Halseybx|73
+Elrondbx|581
+
+-- healer stand outcomes per 30 s (posture healer_spot / healer_spot_none, rule stand and healer spot)
+w|spot|none|relaxed_pick
+0|15|5|0
+30|8|20|2
+60|2|40|0
+90|7|31|5
+120|12|18|4
+180|2|4|1
+270|2|0|0
+
+-- SPELL_FAILED_LINE_OF_SIGHT refusals per 20 s: on tanks, on other players, on creatures
+w|on_tanks|on_players|on_creatures
+0|2|5|19
+20|4|9|2
+40|1|8|8
+60|0|11|7
+80|0|11|4
+100|0|9|9
+120|0|2|18
+140|0|0|21
+160|0|0|25
+180|0|0|9
+200|1|0|13
+220|0|0|16
+240|0|0|8
+260|0|0|14
+280|0|0|4
+300|0|0|7
+320|0|0|3
+340|0|0|10
+360|0|0|10
+380|0|0|1
+400|0|0|3
+420|0|0|8
+440|0|0|2
+460|0|0|2
+500|0|0|1
+520|0|0|2
+
+-- healing received by the tanks per 30 s (k)
+w|tank|k
+0|Elrondbx|782
+0|Halseybx|1046
+30|Elrondbx|1281
+30|Halseybx|686
+60|Elrondbx|1852
+60|Halseybx|514
+90|Elrondbx|1757
+90|Halseybx|857
+120|Elrondbx|1337
+120|Halseybx|1290
+150|Elrondbx|1183
+150|Halseybx|632
+180|Elrondbx|1305
+180|Halseybx|1448
+210|Elrondbx|1102
+210|Halseybx|2543
+240|Elrondbx|1600
+240|Halseybx|1098
+270|Elrondbx|1154
+270|Halseybx|1216
+300|Elrondbx|1213
+300|Halseybx|1390
+330|Elrondbx|1489
+330|Halseybx|1589
+360|Elrondbx|1328
+360|Halseybx|1406
+390|Elrondbx|1304
+390|Halseybx|1737
+420|Elrondbx|1250
+420|Halseybx|1521
+450|Elrondbx|1430
+450|Halseybx|1703
+480|Elrondbx|1358
+480|Halseybx|2212
+510|Elrondbx|1249
+510|Halseybx|1171
+540|Elrondbx|281
+540|Halseybx|328
+
+-- deaths by ability
+t|name|role|spell|killer_name
+118.2|Kevynbx|dps|1287265|Spectral Coil
+118.2|Gregorybx|dps|1287265|Spectral Coil
+
