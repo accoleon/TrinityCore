@@ -1,0 +1,41 @@
+Run 14 (slice i1385w): wing 4 raid finder (LFGDungeons 3319, map 3004), retail boss health, organic attempts, each a fresh
+roster (wing4-<suffix>.stage: run 13's classes, specs and gear under new names). Reads: pull.sh <store> <encounter>
+-> attempt<N>-pull-<enc>.out; telemetry encounter <enc> --wcl --top 0 -> attempt<N>-encounter-<enc>.txt/.json;
+coil-crashes.txt from the rotated Server.log windows (RAW-WINDOWS.md).
+
+Targets: healer_spot_none a minority of healer picks; every coil crash >= 6 soakers; line-of-sight refusals on adds
+<= 10 per 20 s; no wipe. Kill-time targets: The Coiled Altar <= 294 s, Ula'tek <= 486 s.
+
+attempt code        roster enc  encounter         result  time     deaths                         healer_spot/none (none%)  coil soakers (min)        LOS on adds max/20s
+1       3181bb3890  dx     1    The Coiled Altar  kill    384.0 s  0                              22/0 (0.0)                -                         0
+1       3181bb3890  dx     2    Ula'tek           kill    503.3 s  0                              50/12 (19.4)              22 23 11 17 21 24 22 (11) 59 (Doomscale Egg spawn, Blightscale Clutch)
+2       d28ebd8e3b  fx     3    The Coiled Altar  kill    377.9 s  0                              18/0 (0.0)                -                         0
+2       d28ebd8e3b  fx     4    Ula'tek           kill    519.0 s  3 (Necrotic Vapors x3, melee)  67/29 (30.2)              19 18 14 15 13 11 15 (11) 6
+3       d28ebd8e3b  gx     5    The Coiled Altar  kill    385.3 s  0                              25/0 (0.0)                -                         0
+3       d28ebd8e3b  gx     6    Ula'tek           kill    499.0 s  0                              75/24 (24.2)              20 24 11 14 11 12 11 (11) 15 (Doomscale Egg spawn, 8 bots)
+4       f602193b09  hx     7    The Coiled Altar  kill    390.1 s  0                              34/0 (0.0)                -                         0
+4       f602193b09  hx     8    Ula'tek           kill    497.3 s  0                              59/26 (30.6)              12 13 13 13 12 14 13 (12) 1
+5       f602193b09  ix     9    The Coiled Altar  interrupted at 49.1 s: the stack was stopped from outside the run
+6       ba4e2746b7  jx     10   The Coiled Altar  kill    387.6 s  0                              26/0 (0.0)                -                         0
+6       ba4e2746b7  jx     11   Ula'tek           kill    532.2 s  2 (Necrotic Vapors x2, 206 s)  63/97 (60.6)              11 11 11 13 14 23 20 (11) 3
+
+Attempt 6's healer_spot_none: 66 of 97 are reason inside_band (lost band) at 93-204 s, all five healers; 31 are
+lost_sight of a counted member. Not traced further in this run.
+
+Code: 3181bb3890 = derived heal / ranged / resurrect reach, ordered exclusive soak, idle point move ends a stand walk,
+sight-blocked victim left for 8 s. d28ebd8e3b = + no hostile cast at an enemy out of sight (bot-to-target line),
+sight-blocked victim left for 30 s. f602193b09 = + the out-of-sight gate reads the core's line (target to caster;
+a charge with no model ignored). ba4e2746b7 = f602193b09 + evidence commits only (same C++).
+
+Run 13 for comparison (same roster, code ca27fbd21d): Ula'tek 547.5 s (2 deaths, coil 118.2 s: 2 soakers) and 592.4 s
+(5 deaths, coil 114.0 s: 3 soakers); The Coiled Altar 404.7 s / 396.2 s; healer_spot/none 48/118 and 32/103.
+
+Heal reach derived per healer (Combat.heal.reach, range after modifiers; rule = the range more than half of the heal
+rules cast at a party member reach): Holy paladin (65) 40 yd (9 rules), Discipline (256) 40 (3), Restoration shaman
+(264) 40 (3-4), Restoration druid (105) 40 (8), Mistweaver (270) 40 (7), Preservation (1468) 30 (7; Echo 364343,
+Living Flame 361469). No Holy priest in the roster.
+
+Ranged reach (boss_stand_sample band_max = the rotation's longest hostile spell range after modifiers; before: 25 yd
+Bot.Combat.RangedDistance for every ranged spec, 30 yd for healers): Arcane 40, Frost mage 40, Balance 40, Beast
+Mastery 40, Marksmanship 45.3-45.8, Shadow 46, Elemental 40, Affliction 40, Devastation 25. Ranged stand picks at The
+Coiled Altar: run 13 avg victim_yd 21.5 / 22.4 (band 20-25), run 14 33-38 for the 40 yd specs (band 32-40).

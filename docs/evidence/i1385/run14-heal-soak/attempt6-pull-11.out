@@ -1,0 +1,265 @@
+-- encounter
+id|name|result|secs
+11|Ula'tek|kill|532.2
+
+-- players
+name|spec|role
+Andersjx|269|dps
+Argylljx|262|dps
+Benesjx|70|dps
+Elrondjx|577|dps
+Gregoryjx|254|dps
+Gunnarjx|70|dps
+Hrwarrjx|72|dps
+Joeljx|265|dps
+Keelorjx|64|dps
+Kevynjx|253|dps
+Korbanjx|258|dps
+Kozaljx|1467|dps
+Maddoxjx|260|dps
+Wgdruidjx|102|dps
+Wghuntjx|255|dps
+Wgmagejx|62|dps
+Wgwarrjx|71|dps
+Yvesjx|265|dps
+Agdemjx|264|healer
+Fanleyjx|65|healer
+Hrdruidjx|105|healer
+Jaysonjx|270|healer
+Zenetjx|1468|healer
+Halseyjx|73|tank
+Sarsamjx|104|tank
+
+-- heal reach per healer (Combat.heal.reach, last derivation)
+name|spec|range|spell|rules|shortest|longest|fallback
+Fanleyjx|65|40|85673|9|40|40|0
+Hrdruidjx|105|40|48438|8|40|40|0
+Agdemjx|264|40|1064|3|40|40|0
+Jaysonjx|270|40|124682|7|40|40|0
+Zenetjx|1468|30|364343|7|30|30|0
+
+-- healer stand picks (healer_spot / healer_spot_none) and the share that found none
+spot|none|none_pct
+63|97|60.6
+
+-- boss stand samples per player (victim_yd at 0 s and 30 s, band)
+name|posture|at_s|victim_yd|band_min|band_max
+Agdemjx|healer|0|38.0|32.0|40.0
+Agdemjx|healer|0|32.0|32.0|40.0
+Agdemjx|healer|0|8.6|32.0|40.0
+Agdemjx|healer|0|6.3|32.0|40.0
+Agdemjx|healer|0|1.1|32.0|40.0
+Agdemjx|healer|30|32.8|32.0|40.0
+Agdemjx|healer|30|7.4|32.0|40.0
+Fanleyjx|healer|0|31.8|32.0|40.0
+Fanleyjx|healer|0|9.8|32.0|40.0
+Fanleyjx|healer|0|9.1|32.0|40.0
+Fanleyjx|healer|0|1.1|32.0|40.0
+Fanleyjx|healer|30|33.2|32.0|40.0
+Fanleyjx|healer|30|6.2|32.0|40.0
+Hrdruidjx|healer|0|39.3|32.0|40.0
+Hrdruidjx|healer|0|29.8|32.0|40.0
+Hrdruidjx|healer|0|9.2|32.0|40.0
+Hrdruidjx|healer|0|8.6|32.0|40.0
+Hrdruidjx|healer|0|1.1|32.0|40.0
+Hrdruidjx|healer|30|10.8|32.0|40.0
+Hrdruidjx|healer|30|7.2|32.0|40.0
+Jaysonjx|healer|0|32.4|32.0|40.0
+Jaysonjx|healer|0|30.6|32.0|40.0
+Jaysonjx|healer|0|28.8|32.0|40.0
+Jaysonjx|healer|0|1.1|32.0|40.0
+Jaysonjx|healer|30|31.5|32.0|40.0
+Jaysonjx|healer|30|7.3|32.0|40.0
+Zenetjx|healer|0|38.4|24.0|30.0
+Zenetjx|healer|0|18.1|24.0|30.0
+Zenetjx|healer|0|24.7|24.0|30.0
+Zenetjx|healer|0|23.6|24.0|30.0
+Zenetjx|healer|0|1.5|24.0|30.0
+Zenetjx|healer|30|11.9|24.0|30.0
+Zenetjx|healer|30|1.8|24.0|30.0
+Argylljx|ranged|0|38.2|32.0|40.0
+Argylljx|ranged|0|24.9|32.0|40.0
+Argylljx|ranged|0|33.5|32.0|40.0
+Argylljx|ranged|0|31.8|32.0|40.0
+Argylljx|ranged|0|1.1|32.0|40.0
+Argylljx|ranged|30|30.8|32.0|40.0
+Argylljx|ranged|30|3.4|32.0|40.0
+Gregoryjx|ranged|0|40.3|36.3|45.3
+Gregoryjx|ranged|0|26.8|36.3|45.3
+Gregoryjx|ranged|0|1.6|36.3|45.3
+Gregoryjx|ranged|0|36.6|36.3|45.3
+Gregoryjx|ranged|0|0.0|36.3|45.3
+Gregoryjx|ranged|30|32.0|36.3|45.3
+Gregoryjx|ranged|30|9.7|36.3|45.3
+Joeljx|ranged|0|38.7|32.0|40.0
+Joeljx|ranged|0|25.9|32.0|40.0
+Joeljx|ranged|0|36.9|32.0|40.0
+Joeljx|ranged|0|35.3|32.0|40.0
+Joeljx|ranged|0|1.1|32.0|40.0
+Joeljx|ranged|30|30.9|32.0|40.0
+Joeljx|ranged|30|3.4|32.0|40.0
+Keelorjx|ranged|0|38.4|32.0|40.0
+Keelorjx|ranged|0|27.3|32.0|40.0
+Keelorjx|ranged|0|31.1|32.0|40.0
+Keelorjx|ranged|0|29.4|32.0|40.0
+Keelorjx|ranged|0|1.1|32.0|40.0
+Keelorjx|ranged|30|31.4|32.0|40.0
+Keelorjx|ranged|30|3.4|32.0|40.0
+Kevynjx|ranged|0|37.8|32.0|40.0
+Kevynjx|ranged|0|25.3|32.0|40.0
+Kevynjx|ranged|0|33.7|32.0|40.0
+Kevynjx|ranged|0|32.2|32.0|40.0
+Kevynjx|ranged|0|1.7|32.0|40.0
+Kevynjx|ranged|30|31.1|32.0|40.0
+Kevynjx|ranged|30|3.4|32.0|40.0
+Korbanjx|ranged|0|38.1|36.8|46.0
+Korbanjx|ranged|0|31.3|36.8|46.0
+Korbanjx|ranged|0|37.1|36.8|46.0
+Korbanjx|ranged|0|35.3|36.8|46.0
+Korbanjx|ranged|0|0.0|36.8|46.0
+Korbanjx|ranged|30|31.8|36.8|46.0
+Korbanjx|ranged|30|9.7|36.8|46.0
+Kozaljx|ranged|0|38.5|20.0|25.0
+Kozaljx|ranged|0|16.7|20.0|25.0
+Kozaljx|ranged|0|18.2|20.0|25.0
+Kozaljx|ranged|0|19.4|20.0|25.0
+Kozaljx|ranged|0|1.1|20.0|25.0
+Kozaljx|ranged|30|9.6|20.0|25.0
+Kozaljx|ranged|30|21.6|20.0|25.0
+Wgdruidjx|ranged|0|41.1|32.0|40.0
+Wgdruidjx|ranged|0|26.0|32.0|40.0
+Wgdruidjx|ranged|0|35.5|32.0|40.0
+Wgdruidjx|ranged|0|34.2|32.0|40.0
+Wgdruidjx|ranged|0|1.1|32.0|40.0
+Wgdruidjx|ranged|30|30.8|32.0|40.0
+Wgdruidjx|ranged|30|3.4|32.0|40.0
+Wgmagejx|ranged|0|38.2|32.0|40.0
+Wgmagejx|ranged|0|28.5|32.0|40.0
+Wgmagejx|ranged|0|31.4|32.0|40.0
+Wgmagejx|ranged|0|29.6|32.0|40.0
+Wgmagejx|ranged|0|1.1|32.0|40.0
+Wgmagejx|ranged|30|32.1|32.0|40.0
+Wgmagejx|ranged|30|3.4|32.0|40.0
+Yvesjx|ranged|0|39.2|32.0|40.0
+Yvesjx|ranged|0|26.8|32.0|40.0
+Yvesjx|ranged|0|34.4|32.0|40.0
+Yvesjx|ranged|0|33.3|32.0|40.0
+Yvesjx|ranged|0|1.1|32.0|40.0
+Yvesjx|ranged|30|32.1|32.0|40.0
+Yvesjx|ranged|30|3.4|32.0|40.0
+
+-- ranged and healer stand picks: spell_range (the reach the stand holds) and victim_yd of the pick, per player
+name|posture|picks|reach|avg_victim_yd|max_victim_yd
+Agdemjx|healer|10|40.0|34.0|49.5
+Fanleyjx|healer|11|40.0|35.8|54.2
+Hrdruidjx|healer|10|40.0|34.4|49.6
+Jaysonjx|healer|11|40.0|34.6|55.4
+Zenetjx|healer|21|30.0|28.3|48.3
+Andersjx|melee|3||2.5|2.6
+Benesjx|melee|5||2.5|2.6
+Elrondjx|melee|3||2.5|2.6
+Gunnarjx|melee|4||2.5|2.6
+Hrwarrjx|melee|6||2.6|2.9
+Maddoxjx|melee|4||2.5|2.6
+Wghuntjx|melee|4||2.5|2.6
+Wgwarrjx|melee|3||2.7|2.9
+Argylljx|ranged|19|40.0|24.5|50.1
+Gregoryjx|ranged|22|45.3|28.6|42.6
+Joeljx|ranged|22|40.0|22.5|47.1
+Keelorjx|ranged|20|40.0|25.9|49.6
+Kevynjx|ranged|17|40.0|24.9|50.0
+Korbanjx|ranged|15|46.0|26.3|53.8
+Kozaljx|ranged|14|25.0|24.5|49.5
+Wgdruidjx|ranged|21|40.0|26.6|48.2
+Wgmagejx|ranged|18|40.0|25.2|49.7
+Yvesjx|ranged|17|40.0|26.6|46.8
+
+-- SPELL_FAILED_LINE_OF_SIGHT refusals per 20 s: on tanks, on other players, on the boss, on adds
+w|on_tanks|on_players|on_boss|on_adds
+0|2|6|3|0
+20|5|7|0|0
+40|1|1|0|0
+60|0|1|0|3
+80|0|6|0|0
+100|0|8|0|0
+120|0|4|0|2
+160|8|3|0|1
+180|0|4|0|0
+200|0|2|0|3
+
+-- line-of-sight refusals on adds by add
+add_name|n|bots
+Blightscale Clutch|4|2
+Weakened Doomscale|3|2
+Doomscale Egg|2|2
+
+-- sight-blocked victims left (Combat.target.sight_blocked)
+t|name|unit|dz|next
+
+-- soak assignments per circle (Combat.encounter.soak): soakers, nearest and farthest at assignment
+t|caster|soakers|min_yd|max_yd|circles
+24.0|Spectral Coil|11|1.2|14.5|1
+28.2|Spectral Coil|11|30.6|35.1|2
+30.0|Spectral Coil|11|0.0|8.6|1
+108.0|Spectral Coil|11|0.9|23.4|1
+112.2|Spectral Coil|11|18.5|35.8|2
+114.0|Spectral Coil|11|0.0|9.3|1
+114.5|Spectral Coil|1|6.7|6.7|1
+115.9|Spectral Coil|4|4.9|4.9|1
+278.0|Spectral Coil|11|0.0|6.0|1
+282.2|Spectral Coil|10|20.5|33.4|2
+284.0|Spectral Coil|12|0.0|6.3|1
+285.1|Spectral Coil|3|4.9|4.9|1
+285.9|Spectral Coil|3|4.8|4.9|1
+286.4|Spectral Coil|22|3.6|15.5|2
+286.5|Spectral Coil|44|4.5|10.3|2
+287.4|Spectral Coil|12|4.4|10.1|2
+287.9|Spectral Coil|2|4.5|7.4|2
+288.2|Spectral Coil|5|5.3|5.7|1
+288.9|Spectral Coil|1|4.9|4.9|1
+289.6|Spectral Coil|2|4.9|4.9|1
+
+-- healing received by the tanks per 30 s (k)
+w|tank|k
+0|Halseyjx|835
+0|Sarsamjx|976
+30|Halseyjx|933
+30|Sarsamjx|2066
+60|Halseyjx|802
+60|Sarsamjx|1880
+90|Halseyjx|1394
+90|Sarsamjx|2579
+120|Halseyjx|1268
+120|Sarsamjx|2518
+150|Halseyjx|610
+150|Sarsamjx|1539
+180|Halseyjx|1937
+180|Sarsamjx|1620
+210|Halseyjx|3399
+210|Sarsamjx|766
+240|Halseyjx|3416
+240|Sarsamjx|783
+270|Halseyjx|2235
+270|Sarsamjx|888
+300|Halseyjx|1543
+300|Sarsamjx|832
+330|Halseyjx|2314
+330|Sarsamjx|768
+360|Halseyjx|1152
+360|Sarsamjx|806
+390|Halseyjx|1417
+390|Sarsamjx|736
+420|Halseyjx|1395
+420|Sarsamjx|886
+450|Halseyjx|2623
+450|Sarsamjx|890
+480|Halseyjx|2406
+480|Sarsamjx|925
+510|Halseyjx|1376
+510|Sarsamjx|465
+
+-- deaths by ability
+t|name|role|spell|killer_name
+206.0|Gregoryjx|dps|1286835|Ula'tek
+206.0|Korbanjx|dps|1286835|Ula'tek
+

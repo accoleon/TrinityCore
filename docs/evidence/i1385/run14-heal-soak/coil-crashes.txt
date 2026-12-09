@@ -1,3 +1,16 @@
+== Server.log.2026-12-09_08-15-36
+INFO BotEncounterReport: encounter 1 'The Coiled Altar' (DungeonEncounter 3429) map 3004 instance 2 difficulty 17 opened: 25 players, lfg dungeon 3319
+INFO BotEncounterReport: encounter 1 'The Coiled Altar' (DungeonEncounter 3429) map 3004 instance 2 difficulty 17 closed kill after 384.0 s: 25 players, 855 spell rows, 8 targets, 0 deaths; hooks 66118 calls, mean 828 ns
+INFO BotEncounterReport: encounter 2 'Ula'tek' (DungeonEncounter 3492) map 3004 instance 2 difficulty 17 opened: 25 players, lfg dungeon 3319
+INFO The Venomous Abyss: [3492 t=30.0s] Spectral Coil crashes down, 22 player(s) within 10 yd
+INFO The Venomous Abyss: [3492 t=34.3s] Spectral Coil crashes down, 23 player(s) within 10 yd
+INFO The Venomous Abyss: [3492 t=114.0s] Spectral Coil crashes down, 11 player(s) within 10 yd
+INFO The Venomous Abyss: [3492 t=118.2s] Spectral Coil crashes down, 17 player(s) within 10 yd
+INFO The Venomous Abyss: [3492 t=284.0s] Spectral Coil crashes down, 21 player(s) within 10 yd
+INFO The Venomous Abyss: [3492 t=288.2s] Spectral Coil crashes down, 24 player(s) within 10 yd
+INFO The Venomous Abyss: [3492 t=292.4s] Spectral Coil crashes down, 22 player(s) within 10 yd
+INFO BotEncounterReport: encounter 2 'Ula'tek' (DungeonEncounter 3492) map 3004 instance 2 difficulty 17 closed kill after 503.3 s: 25 players, 808 spell rows, 15 targets, 0 deaths; hooks 100251 calls, mean 728 ns
+== Server.log.2026-12-09_08-52-49
 INFO BotEncounterReport: encounter 3 'The Coiled Altar' (DungeonEncounter 3429) map 3004 instance 3 difficulty 17 opened: 25 players, lfg dungeon 3319
 INFO BotEncounterReport: encounter 3 'The Coiled Altar' (DungeonEncounter 3429) map 3004 instance 3 difficulty 17 closed kill after 377.9 s: 25 players, 841 spell rows, 8 targets, 0 deaths; hooks 60657 calls, mean 763 ns
 INFO BotEncounterReport: encounter 4 'Ula'tek' (DungeonEncounter 3492) map 3004 instance 3 difficulty 17 opened: 25 players, lfg dungeon 3319
@@ -20,3 +33,29 @@ INFO The Venomous Abyss: [3492 t=284.0s] Spectral Coil crashes down, 11 player(s
 INFO The Venomous Abyss: [3492 t=288.2s] Spectral Coil crashes down, 12 player(s) within 10 yd
 INFO The Venomous Abyss: [3492 t=292.4s] Spectral Coil crashes down, 11 player(s) within 10 yd
 INFO BotEncounterReport: encounter 6 'Ula'tek' (DungeonEncounter 3492) map 3004 instance 4 difficulty 17 closed kill after 499.0 s: 25 players, 803 spell rows, 17 targets, 0 deaths; hooks 100465 calls, mean 597 ns
+== Server.log.2026-12-09_09-14-03
+INFO BotEncounterReport: encounter 7 'The Coiled Altar' (DungeonEncounter 3429) map 3004 instance 5 difficulty 17 opened: 25 players, lfg dungeon 3319
+INFO BotEncounterReport: encounter 7 'The Coiled Altar' (DungeonEncounter 3429) map 3004 instance 5 difficulty 17 closed kill after 390.1 s: 25 players, 862 spell rows, 8 targets, 0 deaths; hooks 64756 calls, mean 751 ns
+INFO BotEncounterReport: encounter 8 'Ula'tek' (DungeonEncounter 3492) map 3004 instance 5 difficulty 17 opened: 25 players, lfg dungeon 3319
+INFO The Venomous Abyss: [3492 t=30.0s] Spectral Coil crashes down, 12 player(s) within 10 yd
+INFO The Venomous Abyss: [3492 t=34.2s] Spectral Coil crashes down, 13 player(s) within 10 yd
+INFO The Venomous Abyss: [3492 t=114.0s] Spectral Coil crashes down, 13 player(s) within 10 yd
+INFO The Venomous Abyss: [3492 t=118.2s] Spectral Coil crashes down, 13 player(s) within 10 yd
+INFO The Venomous Abyss: [3492 t=284.0s] Spectral Coil crashes down, 12 player(s) within 10 yd
+INFO The Venomous Abyss: [3492 t=288.2s] Spectral Coil crashes down, 14 player(s) within 10 yd
+INFO The Venomous Abyss: [3492 t=292.4s] Spectral Coil crashes down, 13 player(s) within 10 yd
+INFO BotEncounterReport: encounter 8 'Ula'tek' (DungeonEncounter 3492) map 3004 instance 5 difficulty 17 closed kill after 497.3 s: 25 players, 788 spell rows, 17 targets, 0 deaths; hooks 103084 calls, mean 632 ns
+INFO BotEncounterReport: encounter 9 'The Coiled Altar' (DungeonEncounter 3429) map 3004 instance 6 difficulty 17 opened: 25 players, lfg dungeon 3319
+INFO BotEncounterReport: encounter 9 'The Coiled Altar' (DungeonEncounter 3429) map 3004 instance 6 difficulty 17 closed interrupted after 49.1 s: 25 players, 632 spell rows, 7 targets, 0 deaths; hooks 9641 calls, mean 590 ns
+== Server.log (boot of ba4e2746b7)
+INFO BotEncounterReport: encounter 10 'The Coiled Altar' (DungeonEncounter 3429) map 3004 instance 6 difficulty 17 opened: 25 players, lfg dungeon 3319
+INFO BotEncounterReport: encounter 10 'The Coiled Altar' (DungeonEncounter 3429) map 3004 instance 6 difficulty 17 closed kill after 387.6 s: 25 players, 867 spell rows, 8 targets, 0 deaths; hooks 67235 calls, mean 627 ns
+INFO BotEncounterReport: encounter 11 'Ula'tek' (DungeonEncounter 3492) map 3004 instance 6 difficulty 17 opened: 25 players, lfg dungeon 3319
+INFO The Venomous Abyss: [3492 t=30.0s] Spectral Coil crashes down, 11 player(s) within 10 yd
+INFO The Venomous Abyss: [3492 t=34.2s] Spectral Coil crashes down, 11 player(s) within 10 yd
+INFO The Venomous Abyss: [3492 t=114.0s] Spectral Coil crashes down, 11 player(s) within 10 yd
+INFO The Venomous Abyss: [3492 t=118.2s] Spectral Coil crashes down, 13 player(s) within 10 yd
+INFO The Venomous Abyss: [3492 t=284.0s] Spectral Coil crashes down, 14 player(s) within 10 yd
+INFO The Venomous Abyss: [3492 t=288.2s] Spectral Coil crashes down, 23 player(s) within 10 yd
+INFO The Venomous Abyss: [3492 t=292.4s] Spectral Coil crashes down, 20 player(s) within 10 yd
+INFO BotEncounterReport: encounter 11 'Ula'tek' (DungeonEncounter 3492) map 3004 instance 6 difficulty 17 closed kill after 532.2 s: 25 players, 796 spell rows, 17 targets, 2 deaths; hooks 101040 calls, mean 597 ns
