@@ -1,0 +1,149 @@
+encounter 7: The Coiled Altar (3429), Raid Finder, map 3004, kill, 4:19 (259.1 s), group 25, started 2026-12-08 21:02:41 PST
+
+Damage done
+player   spec                 role     ilvl  bot    amount     dps  share%  active%  cast/min  deaths  ref_dps  vs_ref  ref_share%  ref_n
+Hrwarr   Warrior-Fury         dps     316.3  bot  42940587  165756    16.3     81.6      58.6       0    64155    2.58         3.4     13
+Halsey   Warrior-Fury         dps     316.3  bot  42799512  165211    16.2     81.9      60.2       0    64155    2.58         3.4     13
+Geros    Paladin-Retribution  dps     320.1  bot  21935211   84673     8.3     76.0     106.1       0   125762    0.67         6.0     53
+Wgwarr   Warrior-Arms         dps     301.8  bot  14401928   55593     5.5     76.2      40.8       0   126606    0.44         5.7     29
+Keelor   Mage-Frost           dps     316.7  bot  14354068   55408     5.4     84.9      42.4       0    97118    0.57         4.7     30
+Hrdruid  Druid-Balance        dps     319.3  bot  13863924   53516     5.3     82.6      53.3       0    69478    0.77         3.3     22
+Wgdruid  Druid-Balance        dps     316.1  bot  13528313   52221     5.1     84.5      55.1       0    69478    0.75         3.3     22
+Gunnar   Paladin-Protection   tank    316.7  bot  10890350   42038     4.1     83.2     165.6       0    73472    0.57         3.6     14
+Elrond   DemonHunter-Havoc    dps     316.5  bot   8827848   34077     3.4     83.4     132.2       0    89603    0.38         3.7     27
+Bruce    Hunter-Marksmanship  dps     317.8  bot   8705756   33605     3.3     61.4     102.8       1   128905    0.26         5.8     16
+Korban   Priest-Shadow        dps     298.7  bot   8328150   32148     3.2     82.2      53.7       0   101523    0.32         5.3     20
+Joel     Warlock-Affliction   dps     316.5  bot   8145145   31441     3.1     59.4      34.0       0    86425    0.36         4.4      8
+Yves     Warlock-Affliction   dps     316.5  bot   7625584   29436     2.9     62.0      37.8       0    86425    0.34         4.4      8
+Zenet    Evoker-Devastation   dps     316.1  bot   5636785   21759     2.1     77.2      31.5       0   166105    0.13         6.1      5
+Wghunt   Hunter-Survival      dps     317.3  bot   5626426   21719     2.1     81.9      39.6       0   137259    0.16         6.3     10
+Kozal    Evoker-Devastation   dps     317.7  bot   5505838   21253     2.1     75.5      31.0       0   166105    0.13         6.1      5
+Wgmage   Mage-Arcane          dps     316.7  bot   4997174   19290     1.9     74.9      32.7       0   125025    0.15         5.4     47
+Jayson   Monk-Mistweaver      healer  315.2  bot   4974396   19202     1.9     75.1      39.4       0    20649    0.93         1.1     12
+Marlon   Rogue-Outlaw         dps     313.5  bot   4516991   17436     1.7     83.0      50.7       0    78294    0.22         4.5      5
+Anders   Monk-Brewmaster      tank    301.3  bot   3951762   15254     1.5     45.6      35.4       0    48804    0.31         2.2      4
+Kevyn    Hunter-BeastMastery  dps     317.8  bot   3947106   15236     1.5     37.8      26.6       1   111422    0.14         4.7     59
+Argyll   Shaman-Restoration   healer  315.3  bot   3423851   13216     1.3     77.7     155.4       0    14182    0.93         0.7     30
+Agdem    Shaman-Restoration   healer  319.7  bot   2247273    8675     0.9     78.9     145.9       0    14182    0.61         0.7     30
+Fanley   Paladin-Holy         healer  316.7  bot   1980972    7647     0.8     95.1      94.7       0    10940    0.70         0.5     26
+Sarsam   Druid-Restoration    healer  316.1  bot    358448    1384     0.1     66.1      38.0       0     3462    0.40         0.2     20
+
+Healing done
+player   spec                 role     ilvl    amount     hps  share%  overheal%  ref_hps  vs_ref  ref_share%  ref_ovh%  ref_n
+Fanley   Paladin-Holy         healer  316.7  59291647  228873    40.1       26.8   104359    2.19        14.5      46.5     26
+Jayson   Monk-Mistweaver      healer  315.2  27825120  107408    18.8       17.8    89063    1.21        12.8      33.2     12
+Argyll   Shaman-Restoration   healer  315.3  12743343   49191     8.6        3.3   114893    0.43        16.0      29.6     34
+Sarsam   Druid-Restoration    healer  316.1  11251446   43432     7.6        8.8    89121    0.49        12.3      38.7     21
+Agdem    Shaman-Restoration   healer  319.7  10730637   41422     7.2        4.3   114893    0.36        16.0      29.6     34
+Gunnar   Paladin-Protection   tank    316.7   8343571   32207     5.6       41.5    27814    1.16         3.9      27.9     14
+Geros    Paladin-Retribution  dps     320.1   3307083   12766     2.2       47.8     7348    1.74         1.1      28.8     53
+Korban   Priest-Shadow        dps     298.7   2787030   10758     1.9       26.8    12582    0.86         1.8      40.5     20
+Halsey   Warrior-Fury         dps     316.3   1174103    4532     0.8       10.4     7201    0.63         1.0      37.7     14
+Anders   Monk-Brewmaster      tank    301.3   1023931    3953     0.7        0.0    15563    0.25         2.2      60.2      4
+Wgdruid  Druid-Balance        dps     316.1    977211    3772     0.7       11.9     1568    2.41         0.2      28.4     20
+Keelor   Mage-Frost           dps     316.7    977089    3772     0.7                5877    0.64         0.9       3.9     29
+Hrwarr   Warrior-Fury         dps     316.3    973661    3758     0.7       10.4     7201    0.52         1.0      37.7     14
+Bruce    Hunter-Marksmanship  dps     317.8    964360    3723     0.7        0.0     7219    0.52         1.1      18.3     16
+Hrdruid  Druid-Balance        dps     319.3    902009    3482     0.6       24.4     1568    2.22         0.2      28.4     20
+Wgwarr   Warrior-Arms         dps     301.8    827379    3194     0.6       17.2     8596    0.37         1.3      24.7     29
+Kevyn    Hunter-BeastMastery  dps     317.8    800146    3089     0.5        0.0     2397    1.29         0.3      40.4     58
+Wgmage   Mage-Arcane          dps     316.7    653516    2523     0.4        0.0     3846    0.66         0.5       2.4     45
+Joel     Warlock-Affliction   dps     316.5    650317    2510     0.4       45.6     9377    0.27         1.3      11.8      8
+Yves     Warlock-Affliction   dps     316.5    437446    1689     0.3       52.2     9377    0.18         1.3      11.8      8
+Wghunt   Hunter-Survival      dps     317.3    387104    1494     0.3        0.0     8207    0.18         1.2      18.1     10
+Elrond   DemonHunter-Havoc    dps     316.5    370533    1430     0.3        3.2    10723    0.13         1.5      64.8     27
+Marlon   Rogue-Outlaw         dps     313.5    213543     824     0.1        0.0     4807    0.17         0.8      21.9      5
+Kozal    Evoker-Devastation   dps     317.7    209455     809     0.1        0.0     6540    0.12         1.0      38.9      5
+Zenet    Evoker-Devastation   dps     316.1    207435     801     0.1        0.0     6540    0.12         1.0      38.9      5
+
+Damage taken by player
+player   role      amount  absorbed   dtps  deaths
+Gunnar   tank    14702111   2204852  56752       0
+Anders   tank     6899913   3522469  26635       0
+Marlon   dps      6661363    434419  25714       0
+Yves     dps      6362648    323810  24561       0
+Geros    dps      6327448    818439  24425       0
+Wghunt   dps      6236729    410783  24075       0
+Hrwarr   dps      6052250    381031  23362       0
+Sarsam   healer   5975543    232795  23066       0
+Fanley   healer   5849678    391735  22580       0
+Hrdruid  dps      5835461    569565  22526       0
+Kozal    dps      5804560    381724  22406       0
+Joel     dps      5741244    345176  22162       0
+Halsey   dps      5702917    134476  22014       0
+Agdem    healer   5700319    523449  22004       0
+Zenet    dps      5665434    283488  21869       0
+Korban   dps      5613052    414388  21667       0
+Wgdruid  dps      5596249    596854  21602       0
+Wgwarr   dps      5569742    140954  21500       0
+Elrond   dps      5447652    345271  21029       0
+Wgmage   dps      5354922    116982  20671       0
+Argyll   healer   5334790    141913  20593       0
+Keelor   dps      5197828   1496114  20064       0
+Jayson   healer   4356590   1011719  16817       0
+Bruce    dps      4293224    186834  16572       1
+Kevyn    dps      3241298    155298  12512       1
+
+Damage taken by ability
+  spell  ability                    attacker                  amount  share%  absorbed  hits  max_hit  victims
+1288635  Dreadful Presence          Hex Lord Malacrass      55577390    37.2   5840882  1008    65356       25
+1282408  Coalesced Venom            entry 264005            38256474    25.6   4862362  6904     6308       25
+1287722  Spirit Erasure             Hex Lord Malacrass      28099524    18.8   1669663  1060    31506       24
+      0  Melee                      Zul'jan                  6610062     4.4    546819    25   382165        1
+1299838  Venom Rupture              entry 264005             5738377     3.8    211021   240    26804       25
+1282512  Fangs of the Coiled Altar  Zul'jan                  4993534     3.3    811678   189    31284       25
+1307184  Dread Bolt                 Hex Lord Malacrass       3799835     2.5    899322    58    76837       14
+1299684  Sever                      Zul'jan                  2152607     1.4     14114     6   433973        6
+      0  Melee                      Manifestation of Dread   1884629     1.3    178475   167    30420       11
+ 124255  Stagger                    player                   1068714     0.7    102476   435    13164        1
+1285017  Axegrinder                 Axegrinder                805792     0.5    262657    40    27968        9
+1300137  Toxic Deluge               Zul'jan                   189852     0.1    105011     1    84841        1
+      0  Melee                      Hex Lord Malacrass        165849     0.1     26460    38     8351        1
+  32409  Shadow Word: Death         player                    135993     0.1     16783     8    18461        1
+      0  Melee                      Zul'jan                    44333     0.0     16815     9     6016        1
+
+Spells of Sarsam
+player  kind    source   spell  name                amount  share%  hits  crit%    avg  casts  ref_share%  ref_used%
+Sarsam  damage          164812  Moonfire            301625    84.1    68   26.5   4436
+Sarsam  damage               0  Melee                31007     8.7    28   14.3   1107
+Sarsam  damage          155722  Rake                 17076     4.8     3    0.0   5692
+Sarsam  damage            1822  Rake                  8740     2.4     1  100.0   8740      1         0.0       40.0
+Sarsam  heal              8936  Regrowth           3619365    32.2   436   25.5   8301     60         7.7       52.4
+Sarsam  heal               774  Rejuvenation       2179802    19.4   266   18.4   8195     38        21.4      100.0
+Sarsam  heal             48438  Wild Growth        2159025    19.2   405   22.7   5331      9        15.1       85.7
+Sarsam  heal            157982  Tranquility        1296021    11.5    24   29.2  54001                7.1       61.9
+Sarsam  heal             18562  Swiftmend          1105794     9.8    16   12.5  69112     16         0.0       19.0
+Sarsam  heal            474683  Aessina's Renewal   416433     3.7     9    0.0  46270
+Sarsam  heal             81269  Efflorescence       304632     2.7    58   25.9   5252     22         7.0       57.1
+Sarsam  heal             33763  Lifebloom           170374     1.5    38   15.8   4484      2         0.0       14.3
+Sarsam  heal             33778  Lifebloom                0     0.0     1    0.0      0
+
+Deaths
+t     player    spell  ability            killer
+2:01  Kevyn   1288635  Dreadful Presence  Hex Lord Malacrass
+2:51  Bruce   1288635  Dreadful Presence  Hex Lord Malacrass
+
+Targets
+ entry  name                    max_health  health_lost  damage_all  damage_players  players%  all/lost  killed
+257911  Zul'jan                   70399272     70393164    90104959        90104959     100.0       1.3       1
+259854  Hex Lord Malacrass        64841432     64841432    81051789        81051789     100.0       1.2       1
+261218  Manifestation of Dread    55578372     17144798    17144798        17144798     100.0       1.0       0
+261218  Manifestation of Dread    55578372     15898539    15898539        15898539     100.0       1.0       0
+261218  Manifestation of Dread    55578372     10890722    10890722        10890722     100.0       1.0       0
+261218  Manifestation of Dread    55578372      9987097     9987097         9987097     100.0       1.0       0
+261218  Manifestation of Dread    55578372      8707826     8707826         8707826     100.0       1.0       0
+261218  Manifestation of Dread    55578372      8180638     8180638         8180638     100.0       1.0       0
+261218  Manifestation of Dread    55578372      7477898     7477898         7477898     100.0       1.0       0
+259447  Zul'jan                    7410450      7410450     7410450         7410450     100.0       1.0       1
+261218  Manifestation of Dread    55578372      3001804     3001804         3001804     100.0       1.0       0
+261218  Manifestation of Dread    55578372      1551604     1551604         1551604     100.0       1.0       0
+261218  Manifestation of Dread    55578372      1219482     1219482         1219482     100.0       1.0       0
+260474  Axegrinder                  185262       185262      185262          166141      89.7       1.0       1
+260474  Axegrinder                  185262       185262      185262          163865      88.5       1.0       1
+260474  Axegrinder                  185262       185262      185262          185262     100.0       1.0       1
+260474  Axegrinder                  185262       185262      185262          185262     100.0       1.0       1
+260474  Axegrinder                  185262       185262      185262          185262     100.0       1.0       1
+
+check: health lost over the targets 227631764, damage_all 263553916, damage_players 263513398; player damage rows (amount only, absorbs and overkill excluded) 263513398
+reference: Warcraft Logs encounter 3429 difficulty 1, 30 kill fights; 2 live queries, 91 cached; 1.0 points
+(times PST (America/Los_Angeles; --utc for UTC); the rows: tools/telemetry/telemetry i1385o encounter 7 --json)
