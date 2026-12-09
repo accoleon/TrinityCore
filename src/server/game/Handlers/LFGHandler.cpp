@@ -144,14 +144,8 @@ void WorldSession::SendLfgPlayerLockInfo()
     // Get Random dungeons that can be done at a certain level and expansion
     uint8 level = GetPlayer()->GetLevel();
     std::span<uint32 const> contentTuningReplacementConditionMask = GetPlayer()->m_playerData->CtrOptions->ConditionalFlags;
-    uint32 const chromieTimeExpansionMask = uint32(GetPlayer()->m_playerData->CtrOptions->ChromieTimeExpansionMask);
-    lfg::LfgDungeonSet playerInfoDungeons = sLFGMgr->GetRandomAndSeasonalDungeons(level, GetExpansion(), contentTuningReplacementConditionMask,
-        chromieTimeExpansionMask, GetPlayer());
-
-    // The client's C_LFGInfo.CanPlayerUseLFR() is false ("This feature is not yet available.") and its Raid Finder
-    // button disabled unless the Dungeon list carries at least one raid finder wing.
-    playerInfoDungeons.merge(sLFGMgr->GetRaidFinderDungeons(level, GetExpansion(), contentTuningReplacementConditionMask,
-        chromieTimeExpansionMask, GetPlayer()));
+    lfg::LfgDungeonSet const& randomDungeons = sLFGMgr->GetRandomAndSeasonalDungeons(level, GetExpansion(), contentTuningReplacementConditionMask,
+        uint32(GetPlayer()->m_playerData->CtrOptions->ChromieTimeExpansionMask), GetPlayer());
 
     WorldPackets::LFG::LfgPlayerInfo lfgPlayerInfo;
 
@@ -198,7 +192,7 @@ void WorldSession::SendLfgPlayerLockInfo()
         }
     }
 
-    for (uint32 slot : playerInfoDungeons)
+    for (uint32 slot : randomDungeons)
     {
         lfgPlayerInfo.Dungeon.emplace_back();
         WorldPackets::LFG::LfgPlayerDungeonInfo& playerDungeonInfo = lfgPlayerInfo.Dungeon.back();
