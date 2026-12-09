@@ -1,3 +1,3 @@
 log "\[3492 t=0\.0s\] Ula'tek \(268956\) stage pull" >= 2
-log "\[3492 t=[0-9.]+s\] Gore Rattle \(259555\) despawns with Ula'tek" >= 2
-log Bots.log "unreachable.*Ula'tek" == 0
+log "encounter [0-9]+ 'Ula'tek' \(DungeonEncounter 3492\) .* closed (kill|wipe) after" >= 2
+log "\[3492 t=[0-9.]+s\] shared health: Ula'tek \(268956\) takes [0-9]+ -> [0-5][0-9]?\.[0-9]% health" >= 2
