@@ -1,0 +1,343 @@
+encounter 1: The Coiled Altar (3429), Raid Finder, map 3004, kill, 7:51 (471.7 s), group 25, started 2026-12-09 08:35:02 PST
+
+Damage done
+player     spec                 role     ilvl  bot    amount     dps  share%  active%  cast/min  deaths  ref_dps  vs_ref  ref_share%  ref_n
+Hrwarrez   Warrior-Fury         dps     316.3  bot  51299671  108750    11.3     97.1      61.8       0    64155    1.70         3.4     13
+Argyllez   Shaman-Elemental     dps     315.3  bot  31452418   66676     6.9     92.3      62.2       0    97090    0.69         4.5     19
+Hrdruidez  Druid-Balance        dps     319.3  bot  29944857   63480     6.6     99.0      60.7       0    69478    0.91         3.3     22
+Wgdruidez  Druid-Balance        dps     316.1  bot  29760837   63090     6.5     98.8      63.2       0    69478    0.91         3.3     22
+Gregoryez  Hunter-Marksmanship  dps     317.8  bot  29026597   61534     6.4     92.7     162.7       0   128905    0.48         5.8     16
+Wgwarrez   Warrior-Arms         dps     301.8  bot  26586173   56360     5.8     85.6      46.3       0   126606    0.45         5.7     29
+Gunnarez   Paladin-Retribution  dps     320.1  bot  26461295   56095     5.8     89.2      97.9       0   125762    0.45         6.0     53
+Benesez    Paladin-Retribution  dps     320.1  bot  26434936   56040     5.8     88.3      98.2       0   125762    0.45         6.0     53
+Keelorez   Mage-Frost           dps     316.7  bot  26247303   55642     5.8     99.4      50.5       0    97118    0.57         4.7     30
+Sarsamez   Druid-Guardian       tank    312.6  bot  19141475   40578     4.2     98.5     113.2       0    65549    0.62         2.8     11
+Halseyez   Warrior-Protection   tank    316.3  bot  19097299   40484     4.2     95.9      60.5       0    59890    0.68         2.7      8
+Wgmageez   Mage-Arcane          dps     316.7  bot  16426389   34822     3.6     85.6      37.0       0   125025    0.28         5.4     47
+Yvesez     Warlock-Affliction   dps     316.5  bot  16287178   34527     3.6     98.8      45.8       0    86425    0.40         4.4      8
+Joelez     Warlock-Affliction   dps     316.5  bot  16262704   34475     3.6     98.6      57.1       0    86425    0.40         4.4      8
+Andersez   Monk-Windwalker      dps     301.3  bot  14628463   31011     3.2     71.2      36.6       0    90047    0.34         3.8     14
+Wghuntez   Hunter-Survival      dps     317.3  bot  14351278   30423     3.2     86.2      63.6       0   137259    0.22         6.3     10
+Kevynez    Hunter-BeastMastery  dps     317.8  bot  13948670   29570     3.1     65.9      40.4       0   111422    0.27         4.7     59
+Elrondez   DemonHunter-Havoc    dps     316.5  bot  12588321   26686     2.8     97.7     133.4       0    89603    0.30         3.7     27
+Maddoxez   Rogue-Outlaw         dps     311.1  bot  11901697   25230     2.6     97.8      59.4       0    78294    0.32         4.5      5
+Kozalez    Evoker-Devastation   dps     317.7  bot  11802798   25021     2.6     89.7      35.7       0   166105    0.15         6.1      5
+Korbanez   Priest-Discipline    healer  298.7  bot   3884645    8235     0.9     85.5     131.0       0    21887    0.38         1.0      8
+Jaysonez   Monk-Mistweaver      healer  318.7  bot   3029449    6422     0.7     67.7      39.8       0    20649    0.31         1.1     12
+Agdemez    Shaman-Restoration   healer  319.7  bot   2676669    5674     0.6     80.5      82.8       0    14182    0.40         0.7     30
+Zenetez    Evoker-Preservation  healer  316.1  bot   1084439    2299     0.2     71.7      33.5       0     4787    0.48         0.2      9
+Fanleyez   Paladin-Holy         healer  316.7  bot    993234    2106     0.2     96.5      57.4       0    10940    0.19         0.5     26
+
+Healing done
+player     spec                 role     ilvl     amount     hps  share%  overheal%  ref_hps  vs_ref  ref_share%  ref_ovh%  ref_n
+Fanleyez   Paladin-Holy         healer  316.7  126236602  267610    45.3       21.4   104359    2.56        14.5      46.5     26
+Jaysonez   Monk-Mistweaver      healer  318.7   48951840  103773    17.6       16.5    89063    1.17        12.8      33.2     12
+Korbanez   Priest-Discipline    healer  298.7   37066047   78577    13.3        7.6   110226    0.71        15.9      43.3      8
+Zenetez    Evoker-Preservation  healer  316.1   21530316   45642     7.7        7.5   100315    0.45        13.9      41.2      9
+Agdemez    Shaman-Restoration   healer  319.7   20585443   43639     7.4        4.9   114893    0.38        16.0      29.6     34
+Sarsamez   Druid-Guardian       tank    312.6    3953225    8380     1.4       46.3    19654    0.43         2.7      44.3     11
+Gunnarez   Paladin-Retribution  dps     320.1    3139137    6655     1.1        0.5     7348    0.91         1.1      28.8     53
+Halseyez   Warrior-Protection   tank    316.3    2007518    4256     0.7               12523    0.34         1.8      27.0      8
+Keelorez   Mage-Frost           dps     316.7    1831678    3883     0.7                5877    0.66         0.9       3.9     29
+Benesez    Paladin-Retribution  dps     320.1    1596326    3384     0.6        0.3     7348    0.46         1.1      28.8     53
+Wgdruidez  Druid-Balance        dps     316.1    1544968    3275     0.6       10.5     1568    2.09         0.2      28.4     20
+Argyllez   Shaman-Elemental     dps     315.3    1470279    3117     0.5        0.0     3530    0.88         0.5      20.8     20
+Hrdruidez  Druid-Balance        dps     319.3    1318023    2794     0.5       11.7     1568    1.78         0.2      28.4     20
+Wgwarrez   Warrior-Arms         dps     301.8    1247088    2644     0.4        1.1     8596    0.31         1.3      24.7     29
+Gregoryez  Hunter-Marksmanship  dps     317.8    1135596    2407     0.4        0.0     7219    0.33         1.1      18.3     16
+Kevynez    Hunter-BeastMastery  dps     317.8    1081515    2293     0.4        0.0     2397    0.96         0.3      40.4     58
+Wghuntez   Hunter-Survival      dps     317.3    1055733    2238     0.4        0.0     8207    0.27         1.2      18.1     10
+Andersez   Monk-Windwalker      dps     301.3     737915    1564     0.3                5971    0.26         0.8      31.8     14
+Yvesez     Warlock-Affliction   dps     316.5     478633    1015     0.2        4.3     9377    0.11         1.3      11.8      8
+Joelez     Warlock-Affliction   dps     316.5     438381     929     0.2        8.4     9377    0.10         1.3      11.8      8
+Hrwarrez   Warrior-Fury         dps     316.3     404378     857     0.1       11.3     7201    0.12         1.0      37.7     14
+Elrondez   DemonHunter-Havoc    dps     316.5     402607     853     0.1        3.0    10723    0.08         1.5      64.8     27
+Kozalez    Evoker-Devastation   dps     317.7     209455     444     0.1        0.0     6540    0.07         1.0      38.9      5
+Maddoxez   Rogue-Outlaw         dps     311.1     191145     405     0.1        0.0     4807    0.08         0.8      21.9      5
+
+Damage taken by player
+player     role      amount  absorbed   dtps  deaths
+Halseyez   tank    18970344   4176250  40215       0
+Maddoxez   dps     13098072   2516173  27767       0
+Gunnarez   dps     12112315   1579848  25677       0
+Joelez     dps     12065352   1051715  25577       0
+Benesez    dps     11861758   1411252  25146       0
+Sarsamez   tank    11684491   2600179  24770       0
+Yvesez     dps     11339097   1219625  24038       0
+Wgwarrez   dps     11264146   1498678  23879       0
+Fanleyez   healer  11254004   1141064  23857       0
+Kevynez    dps     11252371    906448  23854       0
+Wgdruidez  dps     11052631    627186  23431       0
+Korbanez   healer  11052344   1266713  23430       0
+Argyllez   dps     11014853   1147867  23350       0
+Hrdruidez  dps     10983811    630018  23285       0
+Agdemez    healer  10980894   1060364  23278       0
+Hrwarrez   dps     10801748   1390838  22899       0
+Zenetez    healer  10733317   1446462  22754       0
+Gregoryez  dps     10639645    641680  22555       0
+Keelorez   dps     10589133   2925138  22448       0
+Wghuntez   dps     10587666   1687130  22445       0
+Kozalez    dps     10569803   1208487  22407       0
+Jaysonez   healer  10380389   2435993  22005       0
+Elrondez   dps     10147501   1803429  21512       0
+Andersez   dps      9878375   2576939  20941       0
+Wgmageez   dps      9748575   1124149  20666       0
+
+Damage taken by ability (top 10)
+  spell  ability                    attacker               amount  share%  absorbed   hits  max_hit  victims
+1282408  Coalesced Venom            entry 264005        140975709    49.6  24922097  25780     6349       25
+1288635  Dreadful Presence          Hex Lord Malacrass   75669317    26.6   9306140   1544    64226       25
+1287722  Spirit Erasure             Hex Lord Malacrass   29808912    10.5   1359442   1160    30875       25
+      0  Melee                      Zul'jan               9599091     3.4   1289713     88   706589        2
+1282512  Fangs of the Coiled Altar  Zul'jan               6753165     2.4    213603    264    30934       25
+1299684  Sever                      Zul'jan               6661672     2.3    605758     24   403480        7
+1299838  Venom Rupture              entry 264005          5605805     2.0    545409    240    25937       25
+1307184  Dread Bolt                 Hex Lord Malacrass    4987578     1.8    866734     96    76534       22
+      0  Melee                      entry 261218          3099836     1.1    422549    264    27506       10
+1285017  Axegrinder                 Axegrinder             586621     0.2    519708     45    15691       11
+
+Spells (top 10 per player)
+player     kind    source        spell  name                          amount  share%  hits  crit%     avg  casts  ref_share%  ref_used%
+Agdemez    damage  pet 2523       3606  Searing Bolt                 1434668    53.6   311    8.4    4613    334
+Agdemez    damage               285452  Lava Burst                    567427    21.2     7  100.0   81061
+Agdemez    damage               188389  Flame Shock                   364167    13.6   107   23.4    3403               10.0       96.7
+Agdemez    damage               188196  Lightning Bolt                310407    11.6     4   50.0   77602      4        10.8       66.7
+Agdemez    heal                  77472  Healing Wave                 9611229    46.7   112   25.9   85815    112
+Agdemez    heal                  61295  Riptide                      4623010    22.5   624   20.2    7409     67         7.5       79.4
+Agdemez    heal                   1064  Chain Heal                   3141669    15.3   146   20.5   21518     29        23.3       97.1
+Agdemez    heal                  73921  Healing Rain                 2379941    11.6   438   18.9    5434     67        29.0       97.1
+Agdemez    heal    pet 3527      52042  Healing Stream Totem          654456     3.2   110   12.7    5950
+Agdemez    heal                 294020  Restorative Mists             175138     0.9    43   20.9    4073
+Yvesez     damage               445474  Wither                       3770436    23.1   630   17.6    5985
+Yvesez     damage                48181  Haunt                        2826074    17.4    26   23.1  108695     27        11.2      100.0
+Yvesez     damage               198590  Drain Soul                   2345605    14.4   254   15.7    9235    109         0.0       25.0
+Yvesez     damage                  980  Agony                        2253920    13.8   355   18.6    6349     26        14.0      100.0
+Yvesez     damage              1259790  Unstable Affliction          1756620    10.8   162   14.2   10843     35        17.7       87.5
+Yvesez     damage              1261153  Malefic Grasp                1400168     8.6    86   11.6   16281     34         0.0       12.5
+Yvesez     damage              1257065  Dark Harvest                  970305     6.0    22   13.6   44105
+Yvesez     damage  pet 254505        0  Melee                         730267     4.5   101    6.9    7230
+Yvesez     damage  pet 103673        0  Melee                         228947     1.4    34    5.9    6734
+Yvesez     damage               445468  Wither                          4836     0.0     2    0.0    2418      2        16.6       75.0
+Sarsamez   damage                77758  Thrash                       3834645    20.0   133   27.1   28832    114        29.3      100.0
+Sarsamez   damage                33917  Mangle                       3130690    16.4   116   31.0   26989    110        10.0      100.0
+Sarsamez   damage               400254  Raze                         2898221    15.1    91   23.1   31849     77
+Sarsamez   damage               400360  Moonless Night               1890636     9.9   189    0.0   10003    189
+Sarsamez   damage               192090  Thrash                       1771406     9.3   220   32.7    8052
+Sarsamez   damage                    0  Melee                        1731109     9.0   230   33.9    7527
+Sarsamez   damage               414613  Lunar Beam                   1413887     7.4   154   29.2    9181    132
+Sarsamez   damage              1270292  Lunar Beam                   1212256     6.3   132    0.0    9184
+Sarsamez   damage               213771  Swipe                         662459     3.5    81   28.4    8179     66
+Sarsamez   damage               164812  Moonfire                      579988     3.0   129   19.4    4496
+Halseyez   damage                 6572  Revenge                      8788297    46.0   221   41.2   39766    191        10.4       62.5
+Halseyez   damage                23922  Shield Slam                  2940812    15.4    67   43.3   43893     67        18.5      100.0
+Halseyez   damage               236282  Devastator                   2338711    12.2   252   27.0    9281                9.7      100.0
+Halseyez   damage               260798  Execute                      1954405    10.2    33   42.4   59224
+Halseyez   damage                    0  Melee                        1213145     6.4   252   31.7    4814
+Halseyez   damage               385954  Shield Charge                 929730     4.9    11   54.5   84521
+Halseyez   damage                 6343  Thunder Clap                  914759     4.8    37   16.2   24723     26        20.4      100.0
+Halseyez   damage                57755  Heroic Throw                   14154     0.1     8   25.0    1769      7
+Halseyez   damage               126664  Charge                          3286     0.0     2   50.0    1643
+Halseyez   absorb               190456  Ignore Pain                  2007518   100.0   175    0.0   11472     24        49.4      100.0
+Fanleyez   damage                25912  Holy Shock                    299178    30.1    11   54.5   27198
+Fanleyez   damage               275773  Judgment                      269293    27.1    10   50.0   26929     10        23.0       96.2
+Fanleyez   damage              1241413  Hammer of Wrath               216316    21.8     3  100.0   72105      3         4.5       53.8
+Fanleyez   damage                    0  Melee                         143791    14.5    80   36.2    1797
+Fanleyez   damage                81297  Consecration                   64656     6.5   110   32.7     588     60
+Fanleyez   heal                  85222  Light of Dawn               70326523    55.7  3126    0.0   22497    106        15.6       73.1
+Fanleyez   heal                  53652  Beacon of Light             31424974    24.9  3118    0.0   10079               15.2       96.2
+Fanleyez   heal                  19750  Flash of Light              10818014     8.6   124   36.3   87242    124         0.0       26.9
+Fanleyez   heal                  25914  Holy Shock                   9004047     7.1    82   52.4  109805
+Fanleyez   heal                 469435  Selfless Healer              1449348     1.1   118    0.0   12283
+Kevynez    damage               217200  Barbed Shot                  5672207    40.7   350   30.3   16206     35        14.7       96.6
+Kevynez    damage                   75  Auto Shot                    4793007    34.4   200   28.5   23965      3         8.4       71.2
+Kevynez    damage               193455  Cobra Shot                   2321942    16.6    66   59.1   35181     66         9.7       81.4
+Kevynez    damage               466930  Black Arrow                   796162     5.7    20   30.0   39808     20         0.0        6.8
+Kevynez    damage               468572  Black Arrow                   365352     2.6   148    0.0    2469     20
+Kevynez    heal                 109304  Exhilaration                  772515    71.4     3    0.0  257505      3         0.0       31.0
+Kevynez    heal                 385540  Rejuvenating Wind             309000    28.6    24    0.0   12875      3
+Jaysonez   damage               457917  Courage of the White Tiger   1325578    43.8    41   17.1   32331                7.0       66.7
+Jaysonez   damage               468179  Rushing Wind Kick            1214967    40.1    21   33.3   57856                0.0       16.7
+Jaysonez   damage               443038  Celestial Conduit             488904    16.1    15   13.3   32594
+Jaysonez   absorb              1260681  Chi Cocoon                  13524693    27.6  1738    0.0    7782
+Jaysonez   heal                 443039  Celestial Conduit            5056950    10.3   124    0.0   40782
+Jaysonez   heal                 388615  Restoral                     5024985    10.3    59   27.1   85169      2
+Jaysonez   heal                 425804  Invigorating Mists           4917737    10.0   378   20.6   13010
+Jaysonez   heal                 119611  Renewing Mist                4028211     8.2  1150   16.3    3503                0.0        8.3
+Jaysonez   heal                 191894  Gust of Mists                3653456     7.5   219   17.4   16682                9.6       83.3
+Jaysonez   heal                 116670  Vivify                       2608661     5.3   111   25.2   23501    111         0.0       16.7
+Hrwarrez   damage                96103  Raging Blow                 10637042    20.7   135   47.4   78793
+Hrwarrez   damage               335098  Crushing Blow                9439037    18.4    90   60.0  104878
+Hrwarrez   damage                85384  Raging Blow                  4529578     8.8   135   36.3   33552
+Hrwarrez   damage               335100  Crushing Blow                4374365     8.5    88   56.8   49709
+Hrwarrez   damage                    0  Melee                        4309070     8.4   625   29.9    6895
+Hrwarrez   damage              1299944  Rampaging Ruin               3205685     6.2   179   43.6   17909
+Hrwarrez   damage                23881  Bloodthirst                  1931688     3.8    26   53.8   74296     21         0.0       23.1
+Hrwarrez   damage               201363  Rampage                      1715396     3.3   102   48.0   16818
+Hrwarrez   damage               280849  Execute                      1660312     3.2    34   47.1   48833
+Hrwarrez   damage               201364  Rampage                      1364180     2.7   102   42.2   13374
+Hrdruidez  damage               194153  Starfire                    13809041    46.1   273   31.9   50583    234        14.2       59.1
+Hrdruidez  damage                78674  Starsurge                    9253504    30.9   105   22.9   88129    105        27.1       95.5
+Hrdruidez  damage               164812  Moonfire                     3582600    12.0   407   20.1    8802
+Hrdruidez  damage               164815  Sunfire                      1788348     6.0   270   25.2    6624                7.5       54.5
+Hrdruidez  damage               202497  Shooting Stars                816847     2.7    71   11.3   11505     71         8.4       77.3
+Hrdruidez  damage               394047  Goldrinn's Fang               694517     2.3    35   20.0   19843
+Hrdruidez  heal                 474683  Aessina's Renewal            1318023   100.0    16    0.0   82376                0.0       20.0
+Zenetez    damage               361500  Living Flame                  976062    90.0    13   46.2   75082
+Zenetez    damage               356995  Disintegrate                  106820     9.9     4   25.0   26705      1        10.0       66.7
+Zenetez    damage                    0  Melee                           1557     0.1     2    0.0     778
+Zenetez    heal                 355941  Dream Breath                11912767    55.3  1636    0.0    7282
+Zenetez    heal                 361509  Living Flame                 3544031    16.5    25   12.0  141761
+Zenetez    heal                 361195  Verdant Embrace              2483517    11.5    27    0.0   91982                0.0       22.2
+Zenetez    heal                 376788  Dream Breath                 1148942     5.3   147   36.7    7816
+Zenetez    heal                 364343  Echo                          846164     3.9    90    0.0    9402     90
+Zenetez    heal                1256581  Merithra's Blessing           514965     2.4    55    0.0    9363     11         7.9       55.6
+Zenetez    heal                 363534  Rewind                        446856     2.1   135    0.0    3310      1         0.0       11.1
+Kozalez    damage               356995  Disintegrate                 7516604    63.7   345   24.1   21787     72        44.5      100.0
+Kozalez    damage               361500  Living Flame                 2767294    23.4   121   30.6   22870
+Kozalez    damage               362969  Azure Strike                  788265     6.7    30   33.3   26276     28
+Kozalez    damage               359077  Eternity Surge                712510     6.0    13   30.8   54808
+Kozalez    damage               357212  Pyre                           18125     0.2     1    0.0   18125
+Kozalez    heal                   6262  Healthstone                   209455   100.0     1    0.0  209455      1         0.0       20.0
+Wgwarrez   damage               260798  Execute                      7106635    26.7   109   36.7   65198
+Wgwarrez   damage              1269383  Heroic Strike                6222625    23.4    65   30.8   95733     54         0.0       24.1
+Wgwarrez   damage                 7384  Overpower                    4702356    17.7   101   37.6   46558     88         0.0       41.4
+Wgwarrez   damage                    0  Melee                        3239672    12.2   179   27.4   18099
+Wgwarrez   damage                12294  Mortal Strike                2550490     9.6    57   29.8   44745     47        17.9      100.0
+Wgwarrez   damage               262115  Deep Wounds                  1428573     5.4   280   21.4    5102                0.0       10.3
+Wgwarrez   damage                50622  Bladestorm                    950422     3.6    38   31.6   25011
+Wgwarrez   damage               167105  Colossus Smash                365928     1.4    20   30.0   18296     18
+Wgwarrez   damage                57755  Heroic Throw                   16834     0.1     4   25.0    4208      4
+Wgwarrez   damage               126664  Charge                          2638     0.0     1    0.0    2638
+Wghuntez   damage               186270  Raptor Strike                3424692    23.9   137   30.7   24998    137        20.1      100.0
+Wghuntez   damage  pet 42722    259277  Kill Command                 3125406    21.8   102    8.8   30641
+Wghuntez   damage                    0  Melee                        2533297    17.7   160   26.9   15833
+Wghuntez   damage              1261215  Boomstick                    1551334    10.8    39   33.3   39778                0.0       40.0
+Wghuntez   damage               265157  Wildfire Bomb                1251056     8.7    37   43.2   33812
+Wghuntez   damage               269747  Wildfire Bomb                 759738     5.3   216   29.2    3517
+Wghuntez   damage              1266081  Moonlight Chakram             656539     4.6    42   21.4   15632
+Wghuntez   damage  pet 42722     17253  Bite                          592383     4.1   109    8.3    5435    116
+Wghuntez   damage  pet 42722         0  Melee                         418154     2.9   177    6.2    2362
+Wghuntez   damage               193265  Hatchet Toss                   38679     0.3     5    0.0    7736      5
+Wgdruidez  damage               194153  Starfire                    14462219    48.6   282   37.2   51284    239        14.2       59.1
+Wgdruidez  damage                78674  Starsurge                    8711702    29.3   105   22.9   82969    106        27.1       95.5
+Wgdruidez  damage               164812  Moonfire                     3634754    12.2   420   21.9    8654
+Wgdruidez  damage               164815  Sunfire                      1246328     4.2   205   22.4    6080                7.5       54.5
+Wgdruidez  damage               202497  Shooting Stars                980342     3.3    82   24.4   11955     82         8.4       77.3
+Wgdruidez  damage               394047  Goldrinn's Fang               725492     2.4    37   18.9   19608
+Wgdruidez  heal                 474683  Aessina's Renewal            1278114    82.7    16    0.0   79882                0.0       20.0
+Wgdruidez  heal                   6262  Healthstone                   229678    14.9     1    0.0  229678      1
+Wgdruidez  absorb               385787  Matted Fur                     37176     2.4     2    0.0   18588                9.6       50.0
+Wgmageez   damage                30451  Arcane Blast                 3511235    21.4   118   19.5   29756    118         7.7       63.8
+Wgmageez   damage                44425  Arcane Barrage               3303953    20.1    93   22.6   35526     80        21.1      100.0
+Wgmageez   damage                 7268  Arcane Missiles              3101273    18.9   200   24.0   15506               33.4      100.0
+Wgmageez   damage              1295924  Prismatic Bolt               1770499    10.8     9   11.1  196722      9        15.4      100.0
+Wgmageez   damage               153640  Arcane Orb                   1667804    10.2    88   21.6   18952
+Wgmageez   damage               210833  Touch of the Magi            1514265     9.2    12    0.0  126189                6.4       63.8
+Wgmageez   damage              1295939  Prismatic Bolt               1402204     8.5    10   30.0  140220
+Wgmageez   damage               365350  Arcane Surge                  155156     0.9     6   16.7   25859      5
+Andersez   damage               117418  Fists of Fury                3662906    25.0   129   20.9   28395
+Andersez   damage               185099  Rising Sun Kick              3176844    21.7    60   45.0   52947
+Andersez   damage               100780  Tiger Palm                   2907714    19.9   122   27.9   23834    122         0.0       21.4
+Andersez   damage                    0  Melee                        2784159    19.0   402   47.0    6926
+Andersez   damage               100784  Blackout Kick                1472078    10.1    81   25.9   18174     81         8.3       64.3
+Andersez   damage               228649  Blackout Kick                 529942     3.6   120   21.7    4416
+Andersez   damage               113656  Fists of Fury                  94820     0.6    23   30.4    4123     23        17.5       92.9
+Andersez   absorb               414143  Yu'lon's Grace                737915   100.0   153    0.0    4823               26.9      100.0
+Argyllez   damage               285452  Lava Burst                  11492315    36.5   256  100.0   44892
+Argyllez   damage               117014  Elemental Blast              9826064    31.2    60   36.7  163768     60        17.9       89.5
+Argyllez   damage               188389  Flame Shock                  2212822     7.0   345   44.1    6414                0.0       42.1
+Argyllez   damage               120588  Elemental Blast Overload     2092335     6.7    33   45.5   63404
+Argyllez   damage               285466  Lava Burst Overload          1928361     6.1   128  100.0   15065
+Argyllez   damage               188196  Lightning Bolt               1675133     5.3    31   74.2   54037     31        17.4      100.0
+Argyllez   damage                77478  Earthquake                   1181958     3.8   164    0.0    7207
+Argyllez   damage               170379  Earthen Rage                  609175     1.9   190   34.2    3206
+Argyllez   damage               188443  Chain Lightning               207205     0.7    12   41.7   17267      6
+Argyllez   damage                45284  Lightning Bolt Overload       181808     0.6    22   36.4    8264
+Joelez     damage               445474  Wither                       3655143    22.5   631   14.3    5793
+Joelez     damage                48181  Haunt                        2886000    17.7    26   23.1  111000     26        11.2      100.0
+Joelez     damage               198590  Drain Soul                   2392518    14.7   251   19.1    9532    114         0.0       25.0
+Joelez     damage                  980  Agony                        2253415    13.9   355   18.3    6348     27        14.0      100.0
+Joelez     damage              1259790  Unstable Affliction          1778488    10.9   156   16.7   11401     35        17.7       87.5
+Joelez     damage              1261153  Malefic Grasp                1434825     8.8    83   26.5   17287     36         0.0       12.5
+Joelez     damage              1257065  Dark Harvest                  921176     5.7    21   14.3   43866
+Joelez     damage  pet 254505        0  Melee                         522445     3.2    70    1.4    7464
+Joelez     damage  pet 103673        0  Melee                         242079     1.5    37    5.4    6543
+Joelez     damage  pet 417           0  Melee                         158306     1.0   219    5.9     723
+Gunnarez   damage               383328  Final Verdict                7134122    27.0   155   31.6   46027    156        17.6      100.0
+Gunnarez   damage               408385  Crusading Strikes            5480371    20.7   328   38.4   16708                9.0       83.0
+Gunnarez   damage                24275  Hammer of Wrath              2853998    10.8    48   66.7   59458     43         0.0        3.8
+Gunnarez   damage                20271  Judgment                     2236876     8.5    55   43.6   40670     47         0.0        1.9
+Gunnarez   damage               383346  Expurgation                  2004571     7.6   239   33.9    8387     96
+Gunnarez   damage               184575  Blade of Justice             1828413     6.9    80   38.8   22855     80        14.4       98.1
+Gunnarez   damage               427453  Hammer of Light              1574378     5.9    16   43.8   98399     16         0.0       37.7
+Gunnarez   damage               255937  Wake of Ashes                 583694     2.2    18   55.6   32427     16
+Gunnarez   damage               403695  Truth's Wake                  543730     2.1    62   43.5    8770
+Gunnarez   damage              1260251  Execution Sentence            435848     1.6     9   33.3   48428
+Korbanez   damage                  585  Smite                        1139644    29.3    87   14.9   13099     87        13.0       75.0
+Korbanez   damage                47666  Penance                       860045    22.1    99   20.2    8687
+Korbanez   damage                 8092  Mind Blast                    662197    17.0    14   21.4   47300     14         1.4       50.0
+Korbanez   damage               447448  Entropic Rift                 660881    17.0   236   22.0    2800    236
+Korbanez   damage                  589  Shadow Word: Pain             561878    14.5   226   19.9    2486     16         9.9       87.5
+Korbanez   absorb              1253593  Void Shield                 15662195    42.3  2435    0.0    6432     13        21.8      100.0
+Korbanez   heal                   2061  Flash Heal                   7902250    21.3    78   38.5  101311     78         0.0       12.5
+Korbanez   heal                 194509  Power Word: Radiance         3631631     9.8   130   38.5   27936     26         8.1      100.0
+Korbanez   heal                  47750  Penance                      3623688     9.8   110   40.0   32943
+Korbanez   absorb                   17  Power Word: Shield           3503238     9.5   410    0.0    8544     45         0.0       25.0
+Elrondez   damage                    0  Melee                        2374176    18.9   329   30.7    7216
+Elrondez   damage               198030  Eye Beam                     1406223    11.2   293   30.7    4799    253
+Elrondez   damage               227518  Annihilation                 1268809    10.1    77   36.4   16478
+Elrondez   damage               370966  The Hunt                     1119941     8.9     8   62.5  139993
+Elrondez   damage               201428  Annihilation                  963003     7.6    77   33.8   12507
+Elrondez   damage               162243  Demon's Bite                  860448     6.8   148   29.1    5814    148
+Elrondez   damage               210155  Death Sweep                   846303     6.7    32   25.0   26447
+Elrondez   damage               370969  The Hunt                      652579     5.2    31   22.6   21051
+Elrondez   damage               200685  Blade Dance                   648266     5.1    28   42.9   23152
+Elrondez   damage               210153  Death Sweep                   549237     4.4   102   34.3    5385
+Keelorez   damage              1246949  Shatter                     19866049    75.7  1772   35.3   11211               26.3      100.0
+Keelorez   damage               228598  Ice Lance                    5965302    22.7   382   28.5   15616
+Keelorez   damage               205021  Ray of Frost                  415952     1.6     8    0.0   51994      1        11.7       83.3
+Keelorez   absorb                11426  Ice Barrier                  1831678   100.0   200    0.0    9158      6        91.4       89.7
+Maddoxez   damage                86392  Main Gauche                  5024801    42.2   371   28.3   13544               14.7       80.0
+Maddoxez   damage                    0  Melee                        3685114    31.0   508   37.4    7254
+Maddoxez   damage               193315  Sinister Strike              2615732    22.0   364   36.0    7186    365         0.0       20.0
+Maddoxez   damage                 2098  Dispatch                      248809     2.1    62   32.3    4013     62        12.7      100.0
+Maddoxez   damage                 8680  Wound Poison                  184241     1.5   392   31.4     470
+Maddoxez   damage               315341  Between the Eyes              143000     1.2    11   81.8   13000     11        11.4       80.0
+Maddoxez   heal                   6262  Healthstone                   191145   100.0     1    0.0  191145      1
+Benesez    damage               383328  Final Verdict                7979889    30.2   159   40.9   50188    159        17.6      100.0
+Benesez    damage               408385  Crusading Strikes            5533104    20.9   327   41.0   16921                9.0       83.0
+Benesez    damage                24275  Hammer of Wrath              2596867     9.8    50   52.0   51937     41         0.0        3.8
+Benesez    damage               383346  Expurgation                  1972217     7.5   231   40.3    8538    103
+Benesez    damage               184575  Blade of Justice             1912118     7.2    83   36.1   23038     84        14.4       98.1
+Benesez    damage                20271  Judgment                     1853965     7.0    46   34.8   40304     42         0.0        1.9
+Benesez    damage               427453  Hammer of Light              1711526     6.5    16   56.2  106970     16         0.0       37.7
+Benesez    damage               255937  Wake of Ashes                 582332     2.2    18   55.6   32352     16
+Benesez    damage              1260251  Execution Sentence            501546     1.9     9   44.4   55727
+Benesez    damage               405345  Wake of Ashes                 368186     1.4    18   38.9   20455
+Gregoryez  damage               185358  Arcane Shot                  6840732    23.6   159   45.3   43023    159         0.0       43.8
+Gregoryez  damage                   75  Auto Shot                    5857435    20.2   198   61.6   29583      2         0.0       37.5
+Gregoryez  damage                19434  Aimed Shot                   4698988    16.2    54   37.0   87018     54        20.1       93.8
+Gregoryez  damage               257045  Rapid Fire                   2949127    10.2   220   35.9   13405    222        13.4      100.0
+Gregoryez  damage                56641  Steady Shot                  2678442     9.2    69   46.4   38818     69         0.0        6.2
+Gregoryez  damage               212431  Explosive Shot               2539216     8.7    79   35.4   32142     16        11.7       87.5
+Gregoryez  damage               269576  Master Marksman              1391288     4.8   128    0.0   10869    240         2.4       50.0
+Gregoryez  damage               466930  Black Arrow                   894238     3.1    18   44.4   49680     19         0.0       18.8
+Gregoryez  damage               468572  Black Arrow                   799828     2.8   148    0.0    5404     19
+Gregoryez  damage  pet 42717     17253  Bite                          222802     0.8    95    3.2    2345    102
+
+Deaths
+no rows
+
+Targets
+ entry  name                max_health  health_lost  damage_all  damage_players  players%  all/lost  killed
+257911  Zul'jan              132120536    132118188   344832228       320749790      93.0       2.6       1
+259854  Hex Lord Malacrass   109720784    109720784   196509899       133803221      68.1       1.8       1
+260474  Axegrinder              185262       185262      185262          114589      61.9       1.0       1
+260474  Axegrinder              185262       185262      185262          185262     100.0       1.0       1
+260474  Axegrinder              185262       185262      185262           95409      51.5       1.0       1
+260474  Axegrinder              185262       185262      185262          185262     100.0       1.0       1
+260474  Axegrinder              185262       185262      185262          185262     100.0       1.0       1
+
+check: health lost over the targets 242765282, damage_all 542268437, damage_players 455318795; player damage rows (amount only, absorbs and overkill excluded) 455318795
+reference: Warcraft Logs encounter 3429 difficulty 1, 30 kill fights; 2 live queries, 91 cached; 1.0 points
+(times PST (America/Los_Angeles; --utc for UTC); the rows: tools/telemetry/telemetry i1385z encounter 1 --json)
