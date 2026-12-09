@@ -155,6 +155,8 @@ enum MonkSpells
     SPELL_MONK_HEART_OF_THE_JADE_SERPENT                = 443294,
     SPELL_MONK_HEART_OF_THE_JADE_SERPENT_BUFF           = 443421,
     SPELL_MONK_YULONS_AVATAR                            = 1262667,
+    SPELL_MONK_FISTS_OF_FURY                            = 113656,
+    SPELL_MONK_FISTS_OF_FURY_DAMAGE                     = 117418,
     SPELL_MONK_FLOWING_WISDOM                           = 1262672,
     SPELL_MONK_COURAGE_OF_THE_WHITE_TIGER               = 443087,
     SPELL_MONK_COURAGE_OF_THE_WHITE_TIGER_CLAW          = 457917,
@@ -3926,6 +3928,73 @@ class spell_monk_rising_sun_kick_modifiers : public SpellScript
     }
 };
 
+// 113656 - Fists of Fury
+// EFFECT_2 is a PERIODIC_DUMMY that drives the channel: the tooltip's five 117418 hits are spread evenly over the
+// channel's ticks, so a channel cut short deals its share. EFFECT_1's 120086 stun is not cast: the spell's
+// description has no stun.
+class spell_monk_fists_of_fury : public AuraScript
+{
+    static constexpr uint32 Hits = 5;
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_MONK_FISTS_OF_FURY_DAMAGE });
+    }
+
+    void HandlePeriodic(AuraEffect const* aurEff) const
+    {
+        Unit* caster = GetCaster();
+        if (!caster)
+            return;
+
+        uint32 const total = std::max<uint32>(1, aurEff->GetTotalTicks());
+        uint32 const tick = aurEff->GetTickNumber();
+        if (tick * Hits / total == (tick - 1) * Hits / total)
+            return;
+
+        Unit* primary = nullptr;
+        if (!caster->m_unitData->ChannelObjects.empty())
+            primary = ObjectAccessor::GetUnit(*caster, caster->m_unitData->ChannelObjects[0]);
+        if (!primary || primary == caster)
+            primary = caster->GetVictim();
+
+        caster->CastSpell(primary, SPELL_MONK_FISTS_OF_FURY_DAMAGE, CastSpellExtraArgsInit{
+            .TriggerFlags = TRIGGERED_FULL_MASK,
+            .TriggeringAura = aurEff
+        });
+    }
+
+    void Register() override
+    {
+        OnEffectPeriodic += AuraEffectPeriodicFn(spell_monk_fists_of_fury::HandlePeriodic, EFFECT_2, SPELL_AURA_PERIODIC_DUMMY);
+    }
+};
+
+// 117418 - Fists of Fury (damage)
+// The channel's target takes the full hit; every other enemy in the cone takes 113656 EFFECT_5 percent of it.
+class spell_monk_fists_of_fury_damage : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellEffect({ { SPELL_MONK_FISTS_OF_FURY, EFFECT_5 } });
+    }
+
+    void HandleHit(SpellEffIndex /*effIndex*/)
+    {
+        Unit* primary = GetExplTargetUnit();
+        if (!primary || GetHitUnit() == primary)
+            return;
+
+        SpellInfo const* channel = sSpellMgr->AssertSpellInfo(SPELL_MONK_FISTS_OF_FURY, GetCastDifficulty());
+        SetHitDamage(CalculatePct(GetHitDamage(), channel->GetEffect(EFFECT_5).CalcValue(GetCaster())));
+    }
+
+    void Register() override
+    {
+        OnEffectHitTarget += SpellEffectFn(spell_monk_fists_of_fury_damage::HandleHit, EFFECT_0, SPELL_EFFECT_SCHOOL_DAMAGE);
+    }
+};
+
 void AddSC_monk_spell_scripts()
 {
     RegisterSpellScript(spell_monk_blackout_kick);
@@ -3934,6 +4003,8 @@ void AddSC_monk_spell_scripts()
     RegisterSpellScript(spell_monk_crackling_jade_lightning_knockback_proc_aura);
     RegisterSpellScript(spell_monk_elusive_brawler);
     RegisterSpellScript(spell_monk_enveloping_mist);
+    RegisterSpellScript(spell_monk_fists_of_fury);
+    RegisterSpellScript(spell_monk_fists_of_fury_damage);
     RegisterSpellScript(spell_monk_enveloping_mist_area);
     RegisterSpellScript(spell_monk_invigorating_mists);
     RegisterSpellScript(spell_monk_invigorating_mists_heal);
