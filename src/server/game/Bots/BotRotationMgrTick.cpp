@@ -6093,7 +6093,10 @@ namespace
         FightSpan(BotEvent("Combat", "rotation", "cast").Bot(bot), bot).Str("what", "starts_auto_shot")
             .Str("target", victim->GetName()).UInt("entry", victim->GetEntry()).Int("result", int32(result))
             .Bool("queued", queued && queued->m_spellInfo->Id == SPELL_AUTO_SHOT)
-            .Real("distance", bot->GetDistance(victim)).Emit();
+            .Real("distance", bot->GetDistance(victim)).UInt("ranged_attack_ms", bot->GetBaseAttackTime(RANGED_ATTACK))
+            .Real("weapon_min", bot->GetWeaponDamageRange(RANGED_ATTACK, MINDAMAGE))
+            .Real("weapon_max", bot->GetWeaponDamageRange(RANGED_ATTACK, MAXDAMAGE))
+            .Real("ranged_ap", bot->GetTotalAttackPowerValue(RANGED_ATTACK)).Emit();
     }
 }
 
