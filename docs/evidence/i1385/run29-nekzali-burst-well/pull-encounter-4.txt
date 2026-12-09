@@ -1,0 +1,419 @@
+encounter 4: Nek'zali the Soulcoiler (3470), Raid Finder, map 3004, wipe, 7:58 (478.4 s), group 25, started 2026-12-09 13:08:27 PST
+
+Damage done
+player     spec                   role     ilvl  bot    amount    dps  share%  active%  cast/min  deaths  ref_dps  vs_ref  ref_share%  ref_n
+Hrwarrap   Warrior-Fury           dps     316.3  bot  35552308  74317    12.0     78.3      49.9       1    68831    1.08         3.4     21
+Gregoryap  Hunter-Marksmanship    dps     317.8  bot  25314024  52915     8.6     86.9     144.0       1    89149    0.59         4.8     14
+Wgwarrap   Warrior-Arms           dps     301.8  bot  22449554  46928     7.6     70.4      40.4       1   109893    0.43         4.9     27
+Benesap    Paladin-Retribution    dps     320.1  bot  21657736  45272     7.3     79.5      81.0       1    89894    0.50         3.9     57
+Gunnarap   Paladin-Retribution    dps     320.1  bot  21474224  44889     7.3     77.1      79.6       1    89894    0.50         3.9     57
+Keelorap   Mage-Frost             dps     316.7  bot  16226955  33920     5.5     59.2      30.7       1    65500    0.52         3.5     13
+Kevynap    Hunter-BeastMastery    dps     317.8  bot  14664305  30654     5.0     54.7      42.1       1   107545    0.29         5.4     58
+Wgdruidap  Druid-Balance          dps     316.1  bot  13550807  28326     4.6     43.7      32.2       1    61377    0.46         3.2     18
+Wghuntap   Hunter-Survival        dps     317.3  bot  11871899  24817     4.0     74.6      47.0       1    71765    0.35         3.4      5
+Hrdruidap  Druid-Balance          dps     319.3  bot  11510533  24061     3.9     40.2      29.1       1    61377    0.39         3.2     18
+Sarsamap   Druid-Balance          dps     316.1  bot  11375368  23779     3.8     41.4      28.3       1    61377    0.39         3.2     18
+Andersap   Monk-Windwalker        dps     301.3  bot  10934784  22858     3.7     56.3      29.1       2   145307    0.16         6.0     19
+Argyllap   Shaman-Elemental       dps     315.3  bot  10930239  22848     3.7     41.9      36.7       1   169454    0.13         7.7     38
+Joelap     Warlock-Affliction     dps     316.5  bot   9815096  20517     3.3     44.7      19.1       1    99834    0.21         4.2     17
+Yvesap     Warlock-Affliction     dps     316.5  bot   8888198  18580     3.0     50.2      23.0       1    99834    0.19         4.2     17
+Wgmageap   Mage-Arcane            dps     316.7  bot   8470073  17705     2.9     66.3      32.9       1   141517    0.13         5.4     43
+Halseyap   Warrior-Protection     tank    316.3  bot   7287059  15233     2.5     51.0      32.6       2    69859    0.22         3.1      9
+Maddoxap   Rogue-Outlaw           dps     311.1  bot   7239657  15133     2.4     61.5      37.9       1    72941    0.21         3.9      6
+Agdemap    Shaman-Restoration     healer  319.7  bot   6699228  14004     2.3     76.9     191.5       1    17050    0.82         0.8     29
+Kozalap    Evoker-Devastation     dps     317.7  bot   6501917  13591     2.2     42.0      19.9       1   103898    0.13         4.9      8
+Elrondap   DemonHunter-Vengeance  tank    316.5  bot   4318194   9027     1.5     54.0      95.8       1    51393    0.18         2.3      7
+Korbanap   Priest-Discipline      healer  298.7  bot   3463517   7240     1.2     66.9      88.7       1    15550    0.47         1.1     12
+Jaysonap   Monk-Mistweaver        healer  318.7  bot   2253618   4711     0.8     52.7      29.7       1    15326    0.31         0.8      7
+Fanleyap   Paladin-Holy           healer  316.7  bot   1866324   3901     0.6     76.8      55.1       1    11299    0.35         0.6     35
+Zenetap    Evoker-Preservation    healer  316.1  bot   1581090   3305     0.5     65.1      32.2       1     9335    0.35         0.4     12
+
+Healing done
+player     spec                   role     ilvl    amount     hps  share%  overheal%  ref_hps  vs_ref  ref_share%  ref_ovh%  ref_n
+Fanleyap   Paladin-Holy           healer  316.7  73436746  153509    38.7       26.4    55600    2.76        16.2      60.9     35
+Jaysonap   Monk-Mistweaver        healer  318.7  30086841   62892    15.9       23.0    52363    1.20        15.2      50.0      7
+Korbanap   Priest-Discipline      healer  298.7  22902725   47875    12.1       14.2    70225    0.68        17.0      57.4     12
+Zenetap    Evoker-Preservation    healer  316.1  21280064   44483    11.2        8.9    52592    0.85        13.4      70.2     12
+Agdemap    Shaman-Restoration     healer  319.7  19318798   40383    10.2       10.1    45395    0.89        11.3      57.0     31
+Argyllap   Shaman-Elemental       dps     315.3   3762991    7866     2.0        0.0     1211    6.50         0.3      56.3     36
+Benesap    Paladin-Retribution    dps     320.1   3193037    6675     1.7       21.9     5163    1.29         1.2      47.3     57
+Gunnarap   Paladin-Retribution    dps     320.1   1966546    4111     1.0        1.1     5163    0.80         1.2      47.3     57
+Keelorap   Mage-Frost             dps     316.7   1861207    3891     1.0        0.0     2358    1.65         0.7       0.8     10
+Elrondap   DemonHunter-Vengeance  tank    316.5   1768799    3697     0.9       57.4    18465    0.20         4.5      63.6      7
+Hrdruidap  Druid-Balance          dps     319.3   1276233    2668     0.7       32.8     1655    1.61         0.4      17.5     18
+Wgdruidap  Druid-Balance          dps     316.1   1185332    2478     0.6       41.1     1655    1.50         0.4      17.5     18
+Sarsamap   Druid-Balance          dps     316.1   1099136    2298     0.6       42.7     1655    1.39         0.4      17.5     18
+Gregoryap  Hunter-Marksmanship    dps     317.8   1007278    2106     0.5        0.0     4490    0.47         1.4      40.1     12
+Andersap   Monk-Windwalker        dps     301.3    848903    1775     0.4        0.0     5297    0.34         1.3      45.3     19
+Wgwarrap   Warrior-Arms           dps     301.8    692015    1447     0.4       13.3     4165    0.35         1.2      38.8     27
+Wgmageap   Mage-Arcane            dps     316.7    648935    1357     0.3        0.0     3447    0.39         0.9       8.4     33
+Kevynap    Hunter-BeastMastery    dps     317.8    575093    1202     0.3        0.0     1707    0.70         0.4      46.0     55
+Wghuntap   Hunter-Survival        dps     317.3    561384    1173     0.3        0.0     3982    0.29         1.0      21.6      5
+Halseyap   Warrior-Protection     tank    316.3    538800    1126     0.3        0.0     6944    0.16         1.9      50.9      9
+Joelap     Warlock-Affliction     dps     316.5    533818    1116     0.3       41.0     6549    0.17         1.7      22.4     17
+Maddoxap   Rogue-Outlaw           dps     311.1    427919     895     0.2        0.0     3162    0.28         0.7      37.4      6
+Hrwarrap   Warrior-Fury           dps     316.3    358835     750     0.2        5.9     4515    0.17         1.1      52.8     21
+Yvesap     Warlock-Affliction     dps     316.5    279757     585     0.1        0.0     6549    0.09         1.7      22.4     17
+Kozalap    Evoker-Devastation     dps     317.7    209455     438     0.1        0.0     3029    0.14         0.8      48.1      8
+
+Damage taken by player
+player     role      amount  absorbed   dtps  deaths
+Fanleyap   healer  10896239    397946  22777       1
+Agdemap    healer  10885967    329521  22756       1
+Argyllap   dps     10740440    591747  22451       1
+Benesap    dps      9955653    650656  20811       1
+Halseyap   tank     9838625   1398224  20566       2
+Wgdruidap  dps      9826195    981218  20540       1
+Zenetap    healer   9161676    691453  19151       1
+Elrondap   tank     9085699   1214346  18992       1
+Maddoxap   dps      8721901   1166686  18232       1
+Kozalap    dps      8527002    668747  17824       1
+Yvesap     dps      8435370   1112649  17633       1
+Jaysonap   healer   8329933   1624596  17413       1
+Wgwarrap   dps      8196326    483382  17133       1
+Keelorap   dps      7853596   2766664  16417       1
+Korbanap   healer   7777733    386810  16258       1
+Gunnarap   dps      7661938    667817  16016       1
+Gregoryap  dps      7660978   1301990  16014       1
+Hrdruidap  dps      7602479   1594657  15892       1
+Sarsamap   dps      7581944    848924  15849       1
+Wghuntap   dps      7559446    791419  15802       1
+Andersap   dps      7052576   1258168  14742       2
+Hrwarrap   dps      6947325    863855  14522       1
+Joelap     dps      6873125    673008  14367       1
+Wgmageap   dps      6765356    720500  14142       1
+Kevynap    dps      6742072    410424  14093       1
+
+Damage taken by ability (top 10)
+  spell  ability             attacker                    amount  share%  absorbed  hits  max_hit  victims
+1288772  Soulcoil Rite       Nek'zali the Soulcoiler  155296495    73.7  17333584  3937   149356       25
+1288554  Latent Cultist      Nek'zali the Soulcoiler   18688964     8.9   2461447   200   329311       21
+1307939  Corpse Blight       Nek'zali the Soulcoiler    7602844     3.6    996225  4192     8886       25
+1287434  Essence Rend        Nek'zali the Soulcoiler    6905204     3.3   1249517   249   329619       13
+1284109  Hollowing Strikes   Nek'zali the Soulcoiler    4975661     2.4    315418   104   309166        7
+1294729  Corpse Blight       Restless Amani             4390998     2.1    585253   643     7784       25
+1292034  Possession Barrage  Nek'zali the Soulcoiler    3539845     1.7     52109    34   242295        7
+1294846  Anguished Echoes    Nek'zali the Soulcoiler    1986569     0.9     10030    13   181349       13
+      0  Melee               Nek'zali the Soulcoiler    1955897     0.9     30310    80    99434        8
+1289855  Hungering Pyre      Echo of Jawae              1635566     0.8     98969    23    93413       20
+
+Spells (top 10 per player)
+player     kind    source        spell  name                          amount  share%  hits  crit%     avg  casts  ref_share%  ref_used%
+Agdemap    damage  pet 2523       3606  Searing Bolt                 3745515    55.9   812    5.4    4613   1143
+Agdemap    damage               285452  Lava Burst                   1552265    23.2    24  100.0   64678
+Agdemap    damage               188196  Lightning Bolt                999104    14.9    20   25.0   49955     21        22.6       72.4
+Agdemap    damage               188389  Flame Shock                   400369     6.0   124   21.8    3229               10.8       96.6
+Agdemap    damage                    0  Melee                           1975     0.0     3   33.3     658
+Agdemap    heal                  77472  Healing Wave                 6003577    31.1    60   26.7  100060     60         0.0        6.5
+Agdemap    heal                   1064  Chain Heal                   4437965    23.0   209   19.1   21234     40        17.5       93.5
+Agdemap    heal                  61295  Riptide                      3481851    18.0   465   21.7    7488     52         0.0       45.2
+Agdemap    heal                  73921  Healing Rain                 1911741     9.9   503   22.7    3801    125        31.1      100.0
+Agdemap    heal                  31616  Nature's Guardian            1907713     9.9     6    0.0  317952
+Yvesap     damage               146739  Corruption                   4001423    45.0   706   21.1    5668
+Yvesap     damage                48181  Haunt                        1265441    14.2    16    6.2   79090     16         9.8       82.4
+Yvesap     damage              1259790  Unstable Affliction          1086245    12.2    79   22.8   13750     19        20.7       88.2
+Yvesap     damage               198590  Drain Soul                    828671     9.3   110   15.5    7533     25         0.0       17.6
+Yvesap     damage                  980  Agony                         627135     7.1   319   23.8    1966     31         9.9      100.0
+Yvesap     damage  pet 254505        0  Melee                         409497     4.6    60    6.7    6825
+Yvesap     damage              1261153  Malefic Grasp                 386969     4.4    23   17.4   16825      6         0.0       29.4
+Yvesap     damage  pet 103673        0  Melee                         183157     2.1    24   16.7    7632
+Yvesap     damage                  172  Corruption                     73011     0.8    15    6.7    4867     15         0.0       35.3
+Yvesap     damage               453176  Shadowbolt Volley              24997     0.3     4    0.0    6249     35
+Sarsamap   damage               164812  Moonfire                     3390104    29.8   400   22.2    8475
+Sarsamap   damage                78674  Starsurge                    3242097    28.5    39   23.1   83131     39        24.8       94.4
+Sarsamap   damage               194153  Starfire                     2932424    25.8    65   26.2   45114     58        17.5       66.7
+Sarsamap   damage               164815  Sunfire                      1084157     9.5   169   30.2    6415                0.0       44.4
+Sarsamap   damage               202497  Shooting Stars                506573     4.5    41   26.8   12355     45         9.7       77.8
+Sarsamap   damage               394047  Goldrinn's Fang               212927     1.9    12    8.3   17744
+Sarsamap   damage                    0  Melee                           7086     0.1     6   16.7    1181
+Sarsamap   heal                 474683  Aessina's Renewal             664558    60.5    15    0.0   44304                6.7       50.0
+Sarsamap   heal                   6262  Healthstone                   229678    20.9     1    0.0  229678      1
+Sarsamap   absorb               385787  Matted Fur                    204900    18.6     9    0.0   22767               26.7       61.1
+Halseyap   damage                 6572  Revenge                      3738601    51.3   103   33.0   36297    111         7.7       66.7
+Halseyap   damage               236282  Devastator                    978798    13.4    99   39.4    9887                9.3      100.0
+Halseyap   damage                23922  Shield Slam                   609861     8.4    20   30.0   30493     20        27.0      100.0
+Halseyap   damage               385954  Shield Charge                 588381     8.1     7   57.1   84054
+Halseyap   damage                    0  Melee                         477719     6.6    99   35.4    4825
+Halseyap   damage                 6343  Thunder Clap                  430237     5.9    16   18.8   26890     13        21.6      100.0
+Halseyap   damage               260798  Execute                       407992     5.6     6   50.0   67999
+Halseyap   damage                57755  Heroic Throw                   41669     0.6    19   31.6    2193     19
+Halseyap   damage               126664  Charge                         13801     0.2    11   27.3    1255
+Halseyap   heal                   6262  Healthstone                   288360    53.5     1    0.0  288360      1
+Fanleyap   damage                25912  Holy Shock                   1056486    56.6    45   42.2   23477
+Fanleyap   damage               275773  Judgment                      285813    15.3    11   36.4   25983     11        27.0      100.0
+Fanleyap   damage               415091  Shield of the Righteous       206106    11.0     9   44.4   22901      5         1.4       51.4
+Fanleyap   damage              1241413  Hammer of Wrath               194881    10.4     3   66.7   64960      3         0.0       37.1
+Fanleyap   damage                81297  Consecration                   67676     3.6   107   34.6     632    110
+Fanleyap   damage                    0  Melee                          55362     3.0    33   39.4    1678
+Fanleyap   heal                  85222  Light of Dawn               36129709    49.2  1634    0.0   22111     77        12.2       62.9
+Fanleyap   heal                  53652  Beacon of Light             16404887    22.3  1686    0.0    9730                9.7       71.4
+Fanleyap   heal                  25914  Holy Shock                   8630411    11.8    76   51.3  113558
+Fanleyap   heal                  19750  Flash of Light               8449457    11.5    99   40.4   85348     99         0.0        8.6
+Kevynap    damage               217200  Barbed Shot                  5442231    37.1   318   45.0   17114     31        16.2       96.6
+Kevynap    damage                   75  Auto Shot                    4125978    28.1   179   26.8   23050      1         8.8       91.4
+Kevynap    damage               193455  Cobra Shot                   2316680    15.8    64   65.6   36198     64        11.6       86.2
+Kevynap    damage  pet 42717     83381  Kill Command                 1422130     9.7    70    1.4   20316
+Kevynap    damage  pet 42717   1264355  Wild Thrash                   678442     4.6    28    0.0   24230
+Kevynap    damage  pet 42717     17253  Bite                          515306     3.5    56    5.4    9202     64
+Kevynap    damage  pet 42717         0  Melee                         157178     1.1    76    6.6    2068
+Kevynap    damage                    0  Melee                           6360     0.0     6    0.0    1060
+Kevynap    heal                 109304  Exhilaration                  257505    44.8     1    0.0  257505      1         0.0        7.3
+Kevynap    heal                   6262  Healthstone                   214588    37.3     1    0.0  214588      1
+Jaysonap   damage               468179  Rushing Wind Kick            1047276    46.5    20   10.0   52364                0.0       28.6
+Jaysonap   damage               457917  Courage of the White Tiger    665778    29.5    21   19.0   31704                0.0       42.9
+Jaysonap   damage               443038  Celestial Conduit             383973    17.0    15   33.3   25598
+Jaysonap   damage               228649  Blackout Kick                  55679     2.5     6    0.0    9280
+Jaysonap   damage               100780  Tiger Palm                     41653     1.8     8    0.0    5207      8         0.0       42.9
+Jaysonap   damage                    0  Melee                          40739     1.8     8   25.0    5092
+Jaysonap   damage               100784  Blackout Kick                  18520     0.8     2    0.0    9260      2        11.2       71.4
+Jaysonap   absorb              1260681  Chi Cocoon                   7478581    24.9   415    0.0   18021
+Jaysonap   heal                 119611  Renewing Mist                3612884    12.0   922   17.2    3919                9.9       57.1
+Jaysonap   heal                 425804  Invigorating Mists           2841180     9.4   192   17.7   14798
+Hrwarrap   damage               335098  Crushing Blow                7665578    21.6    67   64.2  114412
+Hrwarrap   damage                96103  Raging Blow                  6730971    18.9   103   35.0   65349
+Hrwarrap   damage                85384  Raging Blow                  3537663    10.0   103   42.7   34346
+Hrwarrap   damage               335100  Crushing Blow                3432515     9.7    66   56.1   52008
+Hrwarrap   damage                    0  Melee                        3137896     8.8   459   32.9    6836
+Hrwarrap   damage              1299944  Rampaging Ruin               2282013     6.4   129   43.4   17690
+Hrwarrap   damage                23881  Bloodthirst                  1339236     3.8    24   25.0   55802     21         0.0       28.6
+Hrwarrap   damage               201363  Rampage                       935030     2.6    62   41.9   15081
+Hrwarrap   damage               335096  Bloodbath                     757241     2.1     9   55.6   84138      8         0.0       28.6
+Hrwarrap   damage               201364  Rampage                       753680     2.1    62   35.5   12156
+Hrdruidap  damage                78674  Starsurge                    3237969    28.1    37   16.2   87513     37        24.8       94.4
+Hrdruidap  damage               164812  Moonfire                     3198150    27.8   368   18.5    8691
+Hrdruidap  damage               194153  Starfire                     3064410    26.6    58   27.6   52835     55        17.5       66.7
+Hrdruidap  damage               164815  Sunfire                      1011001     8.8   159   20.1    6358                0.0       44.4
+Hrdruidap  damage               202497  Shooting Stars                741449     6.4    58   20.7   12784     59         9.7       77.8
+Hrdruidap  damage               394047  Goldrinn's Fang               245646     2.1    15    0.0   16376
+Hrdruidap  damage                    0  Melee                          11908     0.1     8    0.0    1488
+Hrdruidap  heal                 474683  Aessina's Renewal             840453    65.9    15    0.0   56030                6.7       50.0
+Hrdruidap  heal                   6262  Healthstone                   235686    18.5     1    0.0  235686      1
+Hrdruidap  absorb               385787  Matted Fur                    200094    15.7    15    0.0   13340               26.7       61.1
+Zenetap    damage               361500  Living Flame                  930780    58.9    12   41.7   77565
+Zenetap    damage               357209  Fire Breath                   413099    26.1    41   29.3   10076
+Zenetap    damage               356995  Disintegrate                  203814    12.9     8   12.5   25477      2        24.8       58.3
+Zenetap    damage               362969  Azure Strike                   32581     2.1     2   50.0   16290      2
+Zenetap    damage                    0  Melee                            816     0.1     1    0.0     816
+Zenetap    heal                 355941  Dream Breath                 9777339    45.9  1387    0.0    7049
+Zenetap    heal                 361509  Living Flame                 5979930    28.1    34   29.4  175880
+Zenetap    heal                 355916  Emerald Blossom              1901616     8.9   103   29.1   18462     22
+Zenetap    heal                 361195  Verdant Embrace              1471286     6.9    14    0.0  105092
+Zenetap    heal                 363534  Rewind                        406325     1.9   106    0.0    3833      1         0.0       16.7
+Kozalap    damage               356995  Disintegrate                 2501375    38.5   108   28.7   23161     23        52.2      100.0
+Kozalap    damage               434481  Bombardments                  754116    11.6    36   22.2   20948                8.0       87.5
+Kozalap    damage               441172  Melt Armor                    669172    10.3    42   33.3   15933
+Kozalap    damage               353759  Deep Breath                   582272     9.0    23   17.4   25316
+Kozalap    damage               361500  Living Flame                  524585     8.1    23   26.1   22808
+Kozalap    damage               362969  Azure Strike                  506982     7.8    31   25.8   16354     30         0.0       12.5
+Kozalap    damage               357209  Fire Breath                   446993     6.9    80   28.8    5587
+Kozalap    damage               359077  Eternity Surge                394305     6.1     7   28.6   56329
+Kozalap    damage               357212  Pyre                          115869     1.8     3   66.7   38623
+Kozalap    damage                    0  Melee                           6248     0.1    10   10.0     625
+Wgwarrap   damage              1269383  Heroic Strike                6948810    31.0    68   33.8  102188     65         0.0       18.5
+Wgwarrap   damage               260798  Execute                      4304388    19.2    64   39.1   67256
+Wgwarrap   damage                 7384  Overpower                    3710162    16.5    78   41.0   47566     72        10.1       66.7
+Wgwarrap   damage                12294  Mortal Strike                2710779    12.1    53   37.7   51147     51        16.5      100.0
+Wgwarrap   damage                    0  Melee                        2598143    11.6   145   26.2   17918
+Wgwarrap   damage                50622  Bladestorm                    918381     4.1    36   25.0   25511
+Wgwarrap   damage               262115  Deep Wounds                   731394     3.3   171   22.8    4277
+Wgwarrap   damage               167105  Colossus Smash                308365     1.4    16   31.2   19273     14
+Wgwarrap   damage                  845  Cleave                        186161     0.8    11    9.1   16924     12
+Wgwarrap   damage                57755  Heroic Throw                   21987     0.1    11   18.2    1999     11
+Wghuntap   damage  pet 42722    259277  Kill Command                 2903398    24.5    91    9.9   31905
+Wghuntap   damage               186270  Raptor Strike                2737065    23.1    99   34.3   27647     99        19.2      100.0
+Wghuntap   damage                    0  Melee                        1893928    16.0   112   28.6   16910
+Wghuntap   damage               265157  Wildfire Bomb                1116555     9.4    36   27.8   31015
+Wghuntap   damage              1261215  Boomstick                    1037009     8.7    28   25.0   37036                0.0       40.0
+Wghuntap   damage               269747  Wildfire Bomb                 896029     7.5   218   40.8    4110
+Wghuntap   damage              1266081  Moonlight Chakram             642236     5.4    35   45.7   18350
+Wghuntap   damage  pet 42722     17253  Bite                          294854     2.5    54    3.7    5460     57
+Wghuntap   damage  pet 42722         0  Melee                         195029     1.6    77    7.8    2533
+Wghuntap   damage               193265  Hatchet Toss                  155796     1.3    26   30.8    5992     26
+Wgdruidap  damage               194153  Starfire                     4194547    31.0    78   37.2   53776     73        17.5       66.7
+Wgdruidap  damage                78674  Starsurge                    3283070    24.2    42   16.7   78168     43        24.8       94.4
+Wgdruidap  damage               164812  Moonfire                     3105578    22.9   372   19.9    8348
+Wgdruidap  damage               164815  Sunfire                      1877109    13.9   306   25.5    6134                0.0       44.4
+Wgdruidap  damage               202497  Shooting Stars                754149     5.6    61   27.9   12363     62         9.7       77.8
+Wgdruidap  damage               394047  Goldrinn's Fang               327240     2.4    15   33.3   21816
+Wgdruidap  damage                    0  Melee                           9114     0.1     7   28.6    1302
+Wgdruidap  heal                 474683  Aessina's Renewal             750926    63.4    16    0.0   46933                6.7       50.0
+Wgdruidap  heal                   6262  Healthstone                   229678    19.4     1    0.0  229678      1
+Wgdruidap  absorb               385787  Matted Fur                    204728    17.3     9    0.0   22748               26.7       61.1
+Wgmageap   damage                30451  Arcane Blast                 2348971    27.7    49   26.5   47938     49         7.9       74.4
+Wgmageap   damage                44425  Arcane Barrage               1845882    21.8    69   21.7   26752     64        21.3       97.7
+Wgmageap   damage                 7268  Arcane Missiles              1086518    12.8    70   25.7   15522               31.9      100.0
+Wgmageap   damage               153640  Arcane Orb                    881864    10.4    46   21.7   19171
+Wgmageap   damage               210833  Touch of the Magi             668360     7.9     7    0.0   95480                4.6       53.5
+Wgmageap   damage              1295924  Prismatic Bolt                554762     6.5     3    0.0  184921      3        16.9       90.7
+Wgmageap   damage              1295939  Prismatic Bolt                478413     5.6     3   33.3  159471
+Wgmageap   damage                 1449  Arcane Explosion              445471     5.3   129   31.0    3453     89
+Wgmageap   damage               365350  Arcane Surge                  125045     1.5     4   50.0   31261      4
+Wgmageap   damage               449569  Meteorite                      34561     0.4     8    0.0    4320                5.4       65.1
+Andersap   damage               100780  Tiger Palm                   2429426    22.2    96   35.4   25307     96         0.0        5.3
+Andersap   damage               117418  Fists of Fury                2369679    21.7    93   14.0   25480
+Andersap   damage               185099  Rising Sun Kick              2316465    21.2    48   33.3   48260
+Andersap   damage                    0  Melee                        2006892    18.4   292   44.2    6873
+Andersap   damage               100784  Blackout Kick                1125189    10.3    65   20.0   17311     65         0.0       21.1
+Andersap   damage               228649  Blackout Kick                 441667     4.0    93   29.0    4749
+Andersap   damage               107270  Spinning Crane Kick           175195     1.6    18   22.2    9733                8.3       63.2
+Andersap   damage               113656  Fists of Fury                  70271     0.6    19   21.1    3698     19        25.9      100.0
+Andersap   absorb               414143  Yu'lon's Grace                653088    76.9   172    0.0    3797               40.9      100.0
+Andersap   heal                   6262  Healthstone                   195815    23.1     1    0.0  195815      1
+Argyllap   damage               117014  Elemental Blast              2805295    25.7    24   16.7  116887     24        27.0       92.1
+Argyllap   damage               285452  Lava Burst                   2191324    20.0    51   98.0   42967
+Argyllap   damage               188196  Lightning Bolt               2151501    19.7    43   58.1   50035     43        16.8      100.0
+Argyllap   damage               188389  Flame Shock                  1249083    11.4   220   36.8    5678                0.0       36.8
+Argyllap   damage               120588  Elemental Blast Overload      919826     8.4    14   57.1   65702
+Argyllap   damage                77478  Earthquake                    448789     4.1    62    0.0    7239
+Argyllap   damage                45284  Lightning Bolt Overload       342845     3.1    34   52.9   10084
+Argyllap   damage               170379  Earthen Rage                  330787     3.0   101   39.6    3275
+Argyllap   damage               285466  Lava Burst Overload           321940     2.9    22  100.0   14634
+Argyllap   damage               188443  Chain Lightning                96624     0.9     6   33.3   16104      2         0.0        5.3
+Joelap     damage               146739  Corruption                   2654730    27.0   451   23.5    5886
+Joelap     damage              1257065  Dark Harvest                 2083069    21.2    54   16.7   38575                0.0        5.9
+Joelap     damage                48181  Haunt                        1374024    14.0    12   41.7  114502     12         9.8       82.4
+Joelap     damage              1259790  Unstable Affliction           911621     9.3    72   26.4   12661     14        20.7       88.2
+Joelap     damage                  980  Agony                         893361     9.1   232   21.6    3851     25         9.9      100.0
+Joelap     damage               198590  Drain Soul                    744892     7.6   100   16.0    7449     27         0.0       17.6
+Joelap     damage  pet 254505        0  Melee                         538036     5.5    78    5.1    6898
+Joelap     damage              1261153  Malefic Grasp                 308597     3.1    20   15.0   15430      5         0.0       29.4
+Joelap     damage  pet 103673        0  Melee                         223406     2.3    34    2.9    6571
+Joelap     damage                  172  Corruption                     57242     0.6     8   50.0    7155      8         0.0       35.3
+Gunnarap   damage               383328  Final Verdict                7333627    34.2   157   31.8   46711    157        21.7      100.0
+Gunnarap   damage               408385  Crusading Strikes            3668603    17.1   224   37.5   16378                8.3       80.7
+Gunnarap   damage                24275  Hammer of Wrath              2608327    12.1    54   46.3   48302     38         0.0       19.3
+Gunnarap   damage                20271  Judgment                     1876290     8.7    54   37.0   34746     39         0.0        7.0
+Gunnarap   damage               383346  Expurgation                  1653998     7.7   219   37.0    7553     82
+Gunnarap   damage               184575  Blade of Justice             1597863     7.4    66   45.5   24210     66        14.9       96.5
+Gunnarap   damage               255937  Wake of Ashes                 616984     2.9    18   61.1   34277     14         0.0        1.8
+Gunnarap   damage               403695  Truth's Wake                  459516     2.1    56   33.9    8206
+Gunnarap   damage              1260251  Execution Sentence            392359     1.8     8   37.5   49045
+Gunnarap   damage               405345  Wake of Ashes                 375011     1.7    18   38.9   20834
+Korbanap   damage                  585  Smite                        1091868    31.5    78   17.9   13998     78        12.4      100.0
+Korbanap   damage                47666  Penance                       833126    24.1   100   14.0    8331
+Korbanap   damage                 8092  Mind Blast                    546275    15.8    12   16.7   45523     12         4.5       58.3
+Korbanap   damage               447448  Entropic Rift                 528040    15.2   188   21.8    2809    188
+Korbanap   damage                  589  Shadow Word: Pain             396757    11.5   154   24.7    2576     14         9.8      100.0
+Korbanap   damage                32379  Shadow Word: Death             47044     1.4     2    0.0   23522      2         0.0       25.0
+Korbanap   damage               132157  Holy Nova                      20407     0.6     2    0.0   10204      5
+Korbanap   absorb              1253593  Void Shield                  6812047    29.7   483    0.0   14104      8        26.9      100.0
+Korbanap   heal                   2061  Flash Heal                   4966073    21.7    47   36.2  105661     47
+Korbanap   heal                  47750  Penance                      3460415    15.1   100   36.0   34604
+Elrondap   damage                    0  Melee                         967973    22.4   152   32.2    6368
+Elrondap   damage               228478  Soul Cleave                   571696    13.2    45   31.1   12704
+Elrondap   damage               258922  Immolation Aura               532859    12.3   333   42.3    1600
+Elrondap   damage               225919  Fracture                      413079     9.6    45   48.9    9180
+Elrondap   damage               204598  Sigil of Flame                369303     8.6    59   35.6    6259     11
+Elrondap   damage               225921  Fracture                      361165     8.4    45   33.3    8026
+Elrondap   damage               212105  Fel Devastation               301495     7.0    75   33.3    4020
+Elrondap   damage               389860  Sigil of Spite                283979     6.6     5   40.0   56796      5
+Elrondap   damage               204021  Fiery Brand                   150812     3.5     5   20.0   30162      5         0.0       14.3
+Elrondap   damage               207771  Fiery Brand                   147416     3.4    49   24.5    3008
+Keelorap   damage              1246949  Shatter                     12096755    74.5  1028   32.8   11767               25.8      100.0
+Keelorap   damage               228598  Ice Lance                    3282231    20.2   212   21.7   15482
+Keelorap   damage               205021  Ray of Frost                  652919     4.0     8   37.5   81615      1        10.9       53.8
+Keelorap   damage               228354  Flurry                        190386     1.2    14   28.6   13599
+Keelorap   damage                  122  Frost Nova                      4357     0.0    16   12.5     272      9
+Keelorap   damage                    0  Melee                            307     0.0     4    0.0      77
+Keelorap   absorb                11426  Ice Barrier                  1528345    82.1   102    0.0   14984      5        95.9       90.0
+Keelorap   heal                   6262  Healthstone                   190865    10.3     1    0.0  190865      1
+Keelorap   heal                 414658  Ice Cold                      141997     7.6    18    0.0    7889      1
+Maddoxap   damage                86392  Main Gauche                  3156637    43.6   240   27.1   13153               10.8       66.7
+Maddoxap   damage                    0  Melee                        2096591    29.0   308   39.0    6807
+Maddoxap   damage               193315  Sinister Strike              1637295    22.6   226   37.2    7245    226         0.0       16.7
+Maddoxap   damage                 2098  Dispatch                      138927     1.9    35   34.3    3969     35        11.8      100.0
+Maddoxap   damage                 8680  Wound Poison                  121548     1.7   241   38.6     504
+Maddoxap   damage               315341  Between the Eyes               88659     1.2    10   50.0    8866     10        14.7       83.3
+Maddoxap   absorb                31230  Cheat Death                   236774    55.3     1    0.0  236774
+Maddoxap   heal                   6262  Healthstone                   191145    44.7     1    0.0  191145      1
+Benesap    damage               383328  Final Verdict                7153847    33.0   147   38.1   48666    147        21.7      100.0
+Benesap    damage               408385  Crusading Strikes            3603795    16.6   213   41.8   16919                8.3       80.7
+Benesap    damage                24275  Hammer of Wrath              2883106    13.3    52   61.5   55444     40         0.0       19.3
+Benesap    damage                20271  Judgment                     2102558     9.7    65   29.2   32347     48         0.0        7.0
+Benesap    damage               383346  Expurgation                  1741058     8.0   233   37.8    7472     92
+Benesap    damage               184575  Blade of Justice             1659600     7.7    70   42.9   23709     70        14.9       96.5
+Benesap    damage               255937  Wake of Ashes                 536852     2.5    17   47.1   31580     15         0.0        1.8
+Benesap    damage              1260251  Execution Sentence            428028     2.0     8   50.0   53504
+Benesap    damage               405345  Wake of Ashes                 383476     1.8    17   47.1   22557
+Benesap    damage               405350  Wake of Ashes                 362617     1.7    19   26.3   19085
+Gregoryap  damage               185358  Arcane Shot                  5035008    19.9   134   34.3   37575    134         8.7       92.9
+Gregoryap  damage                   75  Auto Shot                    4807270    19.0   175   53.1   27470      2         0.0       14.3
+Gregoryap  damage                19434  Aimed Shot                   4415764    17.4    52   38.5   84919     52        19.9      100.0
+Gregoryap  damage               257045  Rapid Fire                   3861573    15.3   306   34.0   12620    306        12.7       92.9
+Gregoryap  damage               212431  Explosive Shot               2387851     9.4    66   42.4   36180     14        12.9      100.0
+Gregoryap  damage                56641  Steady Shot                  2220562     8.8    65   30.8   34162     65
+Gregoryap  damage               257620  Multi-Shot                   1395800     5.5    61   37.7   22882     25
+Gregoryap  damage               269576  Master Marksman              1065376     4.2   139    0.0    7665    240         0.0       35.7
+Gregoryap  damage                53351  Kill Shot                     114014     0.5     2    0.0   57007      3
+Gregoryap  damage                    0  Melee                          10806     0.0     7   57.1    1544
+
+Deaths
+t     player       spell  ability             killer
+6:52  Andersap   1288772  Soulcoil Rite       Nek'zali the Soulcoiler
+6:55  Halseyap   1288554  Latent Cultist      Nek'zali the Soulcoiler
+6:56  Hrwarrap   1288772  Soulcoil Rite       Nek'zali the Soulcoiler
+6:56  Wghuntap   1288772  Soulcoil Rite       Nek'zali the Soulcoiler
+6:57  Maddoxap   1288554  Latent Cultist      Nek'zali the Soulcoiler
+6:59  Wgwarrap   1288554  Latent Cultist      Nek'zali the Soulcoiler
+7:00  Gunnarap   1288554  Latent Cultist      Nek'zali the Soulcoiler
+7:00  Andersap   1288554  Latent Cultist      Nek'zali the Soulcoiler
+7:00  Halseyap   1292034  Possession Barrage  Nek'zali the Soulcoiler
+7:00  Kevynap    1288772  Soulcoil Rite       Nek'zali the Soulcoiler
+7:04  Yvesap     1288772  Soulcoil Rite       Nek'zali the Soulcoiler
+7:04  Gregoryap  1288772  Soulcoil Rite       Nek'zali the Soulcoiler
+7:10  Jaysonap   1287434  Essence Rend        Nek'zali the Soulcoiler
+7:10  Wgmageap   1288772  Soulcoil Rite       Nek'zali the Soulcoiler
+7:10  Sarsamap   1288772  Soulcoil Rite       Nek'zali the Soulcoiler
+7:10  Elrondap   1284109  Hollowing Strikes   Nek'zali the Soulcoiler
+7:13  Korbanap   1287434  Essence Rend        Nek'zali the Soulcoiler
+7:14  Kozalap    1288772  Soulcoil Rite       Nek'zali the Soulcoiler
+7:15  Hrdruidap  1288772  Soulcoil Rite       Nek'zali the Soulcoiler
+7:16  Joelap     1288772  Soulcoil Rite       Nek'zali the Soulcoiler
+7:23  Benesap    1284109  Hollowing Strikes   Nek'zali the Soulcoiler
+7:39  Keelorap   1284109  Hollowing Strikes   Nek'zali the Soulcoiler
+7:46  Fanleyap   1284109  Hollowing Strikes   Nek'zali the Soulcoiler
+7:48  Wgdruidap        0  Melee               Nek'zali the Soulcoiler
+7:52  Zenetap    1288772  Soulcoil Rite       Nek'zali the Soulcoiler
+7:54  Argyllap         0  Melee               Nek'zali the Soulcoiler
+7:58  Agdemap    1284109  Hollowing Strikes   Nek'zali the Soulcoiler
+
+Targets
+ entry  name                     max_health  health_lost  damage_all  damage_players  players%  all/lost  killed
+259927  Nek'zali the Soulcoiler   223019344    171777362   171777362       171777362     100.0       1.0       0
+263050  Echo of Jawae              42934292     42934292    42934292        42934292     100.0       1.0       1
+263050  Echo of Jawae              42934292     42934292    42934292        42934292     100.0       1.0       1
+259417  Lady Liadrin                1852613       909775     2317127               0       0.0       2.5       0
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1256346     1256346         1256346     100.0       1.0       0
+261509  Restless Amani              1908191       904706      904706          904706     100.0       1.0       0
+261509  Restless Amani              1908191       532135      532135          532135     100.0       1.0       0
+261509  Restless Amani              1908191       461269      461269          461269     100.0       1.0       0
+261509  Restless Amani              1908191         5055        5055            5055     100.0       1.0       0
+261509  Restless Amani              1908191            0           0               0                           0
+261509  Restless Amani              1908191            0           0               0                           0
+261509  Restless Amani              1908191            0           0               0                           0
+261509  Restless Amani              1908191            0           0               0                           0
+261509  Restless Amani              1908191            0           0               0                           0
+261509  Restless Amani              1908191            0           0               0                           0
+261509  Restless Amani              1908191            0           0               0                           0
+261509  Restless Amani              1908191            0           0               0                           0
+261509  Restless Amani              1908191            0           0               0                           0
+261509  Restless Amani              1908191            0           0               0                           0
+261509  Restless Amani              1908191            0           0               0                           0
+
+check: health lost over the targets 288429906, damage_all 289837258, damage_players 287520131; player damage rows (amount only, absorbs and overkill excluded) 287520131
+reference: Warcraft Logs encounter 3470 difficulty 1, 30 kill fights; 2 live queries, 95 cached; 1.0 points
+(times PST (America/Los_Angeles; --utc for UTC); the rows: tools/telemetry/telemetry i1385am encounter 4 --json)
