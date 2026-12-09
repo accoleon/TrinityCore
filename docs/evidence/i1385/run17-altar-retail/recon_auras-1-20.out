@@ -1,0 +1,96 @@
+== 47Lfxck9YgDMQVCZ 4 size 25 P2 87.7 P3 187.8 P4 225.6 end 285.8
+  aura Zul'jan   t=  190.8 applybuff       1304032 Soulbinding
+  aura Zul'jan   t=  190.8 applybuff       1304033 Ghastly Regeneration
+  aura Zul'jan   t=  190.8 applybuff       1304498 Ghastly Regeneration
+  aura Zul'jan   t=  213.8 removebuff      1304498 Ghastly Regeneration
+  aura Zul'jan   t=  225.6 removebuff      1304032 Soulbinding
+  aura Zul'jan   t=  225.6 applybuff       1313196 Soulbound
+  aura Zul'jan   t=  225.7 removebuff      1304033 Ghastly Regeneration
+  aura Zul'jan   t=  228.3 applybuff       1298381 Defilement of the Coiled Altar
+  aura Zul'jan   t=  229.3 applybuff       1298395 Corrupted Toxin
+  aura Zul'jan   t=  230.3 applybuffstack  1298395 Corrupted Toxin
+  cast Zul'jan   t=  190.8 cast      1304033 Ghastly Regeneration
+  cast Zul'jan   t=  190.8 cast      1304498 Ghastly Regeneration
+  cast Zul'jan   t=  228.3 cast      1298381 Defilement of the Coiled Altar
+  cast Zul'jan   t=  230.3 cast      1299960 Toxic Deluge
+  heal Zul'jan   1304033 Ghastly Regeneration ticks 35 total 212.7M first t=191.6 amt 6077546 hp 6077548/303877319 last t=225.7 hp 111487066/303877319
+  heal Zul'jan   1287718 Reclaim Essence ticks 5 total 15.2M first t=205.0 amt 3038773 hp 57974195/303877319 last t=211.9 hp 82325755/303877319
+  hp   Zul'jan   t=  192.0 6074272/303877319 (damage 204301)
+  hp   Zul'jan   t=  193.1 11991558/303877319 (damage 193455)
+  aura Malacrass t=  187.7 removebuff      1286912 Veil of Twilight
+  aura Malacrass t=  187.8 removebuff      1288624 Dreadful Presence
+  aura Malacrass t=  187.8 applybuff       1304028 Deathguard
+  aura Malacrass t=  187.8 removebuff      1310752 Eternal Nightfall
+  aura Malacrass t=  190.6 applybuff       1307130 Soulbinding
+  aura Malacrass t=  190.6 applybuff       1304032 Soulbinding
+  aura Malacrass t=  225.6 removebuff      1304028 Deathguard
+  aura Malacrass t=  225.6 removebuff      1307130 Soulbinding
+  aura Malacrass t=  225.6 removebuff      1304032 Soulbinding
+  aura Malacrass t=  225.6 applybuff       1313196 Soulbound
+  cast Malacrass t=  187.8 cast      1304028 Deathguard
+  cast Malacrass t=  190.6 cast      1304032 Soulbinding
+  cast Malacrass t=  230.7 cast      1307184 Dread Bolt
+  cast Malacrass t=  232.7 cast      1307184 Dread Bolt
+  cast Malacrass t=  234.7 cast      1307184 Dread Bolt
+  heal Malacrass 1304032 Soulbinding ticks 35 total 86.8M first t=191.6 amt 2479690 hp 2479691/123984515 last t=225.6 hp 92870366/123984515
+  heal Malacrass 1287718 Reclaim Essence ticks 5 total 6.2M first t=205.0 amt 1239845 hp 35866577/123984515 last t=211.9 hp 58169708/123984515
+  hp   Malacrass t=  181.8 None/None (damage 327093)
+  hp   Malacrass t=  186.8 None/None (damage 443722)
+  hp   Malacrass t=  187.8 1/109720810 (damage 1)
+  hp   Malacrass t=  187.8 1/109720810 (damage 445468)
+  hp   Malacrass t=  188.9 1/123984515 (damage 589)
+  hp   Malacrass t=  188.9 1/123984515 (damage 204301)
+  hp   Malacrass t=  190.9 1/123984515 (damage 7268)
+  hp   Malacrass t=  192.8 4952662/123984515 (damage 104318)
+  hp   Malacrass t=  192.8 4952646/123984515 (damage 104318)
+  hp   Malacrass t=  192.8 4952630/123984515 (damage 104318)
+  hp   Malacrass t=  192.8 4952598/123984515 (damage 104318)
+== qJ8mfG3jVw6yMnB7 8 size 25 P2 47.9 P3 111.9 P4 149.9 end 184.6
+  aura Zul'jan   t=  111.9 removebuff      1282520 Twinfang Toxin
+  aura Zul'jan   t=  115.0 applybuff       1304032 Soulbinding
+  aura Zul'jan   t=  115.0 applybuff       1304033 Ghastly Regeneration
+  aura Zul'jan   t=  115.0 applybuff       1304498 Ghastly Regeneration
+  aura Zul'jan   t=  138.0 removebuff      1304498 Ghastly Regeneration
+  aura Zul'jan   t=  149.9 removebuff      1304032 Soulbinding
+  aura Zul'jan   t=  149.9 applybuff       1313196 Soulbound
+  aura Zul'jan   t=  149.9 removebuff      1304033 Ghastly Regeneration
+  aura Zul'jan   t=  153.0 applybuff       1298381 Defilement of the Coiled Altar
+  aura Zul'jan   t=  153.0 removebuff      1298381 Defilement of the Coiled Altar
+  aura Zul'jan   t=  153.0 removebuff      1313196 Soulbound
+  cast Zul'jan   t=  115.0 cast      1304033 Ghastly Regeneration
+  cast Zul'jan   t=  115.0 cast      1304498 Ghastly Regeneration
+  cast Zul'jan   t=  153.0 cast      1298381 Defilement of the Coiled Altar
+  cast Zul'jan   t=  154.9 cast      1299960 Toxic Deluge
+  heal Zul'jan   1304033 Ghastly Regeneration ticks 35 total 212.7M first t=115.9 amt 6077546 hp 6077547/303877319 last t=149.9 hp 6077547/303877319
+  heal Zul'jan   1287718 Reclaim Essence ticks 1 total 3.0M first t=134.3 amt 3038773 hp 6122060/303877319 last t=134.3 hp 6122060/303877319
+  hp   Zul'jan   t=  115.0 1/303877319 (damage 429826)
+  hp   Zul'jan   t=  116.9 10981597/303877319 (damage 81297)
+  aura Malacrass t=  111.9 removebuff      1288624 Dreadful Presence
+  aura Malacrass t=  111.9 applybuff       1304028 Deathguard
+  aura Malacrass t=  114.8 applybuff       1307130 Soulbinding
+  aura Malacrass t=  114.8 applybuff       1304032 Soulbinding
+  aura Malacrass t=  149.9 removebuff      1304032 Soulbinding
+  aura Malacrass t=  149.9 removebuff      1307130 Soulbinding
+  aura Malacrass t=  149.9 removebuff      1304028 Deathguard
+  aura Malacrass t=  149.9 applybuff       1313196 Soulbound
+  cast Malacrass t=  110.4 cast      1307184 Dread Bolt
+  cast Malacrass t=  111.9 cast      1304028 Deathguard
+  cast Malacrass t=  114.8 cast      1304032 Soulbinding
+  cast Malacrass t=  153.0 cast      1307184 Dread Bolt
+  cast Malacrass t=  154.9 cast      1307184 Dread Bolt
+  cast Malacrass t=  156.9 cast      1307184 Dread Bolt
+  cast Malacrass t=  159.0 cast      1307184 Dread Bolt
+  heal Malacrass 1304032 Soulbinding ticks 35 total 86.8M first t=115.9 amt 2479690 hp 2479691/123984515 last t=149.9 hp 86729774/123984515
+  heal Malacrass 1287718 Reclaim Essence ticks 1 total 1.2M first t=134.3 amt 1239845 hp 47544499/123984515 last t=134.3 hp 47544499/123984515
+  hp   Malacrass t=  105.9 14010005/109720810 (damage 589)
+  hp   Malacrass t=  105.9 13989448/109720810 (damage 321538)
+  hp   Malacrass t=  105.9 13968890/109720810 (damage 321538)
+  hp   Malacrass t=  111.0 2258400/109720810 (damage 1287663)
+  hp   Malacrass t=  111.9 1/109720810 (damage 1)
+  hp   Malacrass t=  111.9 1/109720810 (damage 155722)
+  hp   Malacrass t=  112.9 1/123984515 (damage 44425)
+  hp   Malacrass t=  112.9 1/123984515 (damage 1300662)
+  hp   Malacrass t=  115.0 1/123984515 (damage 81297)
+  hp   Malacrass t=  116.9 4929194/123984515 (damage 431380)
+  hp   Malacrass t=  116.9 4929181/123984515 (damage 81297)
+live 54
