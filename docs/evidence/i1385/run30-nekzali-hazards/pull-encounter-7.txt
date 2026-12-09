@@ -1,0 +1,411 @@
+encounter 7: Nek'zali the Soulcoiler (3470), Raid Finder, map 3004, wipe, 7:32 (452.7 s), group 25, started 2026-12-09 13:47:12 PST
+
+Damage done
+player     spec                   role     ilvl  bot    amount    dps  share%  active%  cast/min  deaths  ref_dps  vs_ref  ref_share%  ref_n
+Hrwarras   Warrior-Fury           dps     316.3  bot  32739211  72313    10.3     77.9      48.5       1    68831    1.05         3.4     21
+Gregoryas  Hunter-Marksmanship    dps     317.8  bot  25008146  55237     7.9     87.7     148.4       2    89149    0.62         4.8     14
+Benesas    Paladin-Retribution    dps     320.1  bot  22906920  50596     7.2     83.8      90.2       1    89894    0.56         3.9     57
+Gunnaras   Paladin-Retribution    dps     320.1  bot  21835343  48229     6.9     81.5      86.9       1    89894    0.54         3.9     57
+Wgwarras   Warrior-Arms           dps     301.8  bot  20901329  46166     6.6     71.4      40.2       1   109893    0.42         4.9     27
+Wgdruidas  Druid-Balance          dps     316.1  bot  15631132  34525     4.9     52.4      35.9       1    61377    0.56         3.2     18
+Hrdruidas  Druid-Balance          dps     319.3  bot  15141612  33444     4.8     50.1      33.3       1    61377    0.54         3.2     18
+Kevynas    Hunter-BeastMastery    dps     317.8  bot  14762856  32608     4.6     56.9      50.8       1   107545    0.30         5.4     58
+Argyllas   Shaman-Elemental       dps     315.3  bot  13502592  29824     4.2     45.6      34.5       1   169454    0.18         7.7     38
+Halseyas   Warrior-Protection     tank    316.3  bot  13356003  29500     4.2     82.4      53.8       1    69859    0.42         3.1      9
+Sarsamas   Druid-Balance          dps     316.1  bot  13121434  28982     4.1     45.2      31.4       1    61377    0.47         3.2     18
+Keeloras   Mage-Frost             dps     316.7  bot  12625177  27886     4.0     50.8      26.9       1    65500    0.43         3.5     13
+Andersas   Monk-Windwalker        dps     301.3  bot  12436589  27469     3.9     62.0      32.1       1   145307    0.19         6.0     19
+Wghuntas   Hunter-Survival        dps     317.3  bot  12239241  27033     3.8     78.2      55.7       1    71765    0.38         3.4      5
+Kozalas    Evoker-Devastation     dps     317.7  bot  10205288  22541     3.2     54.3      25.4       1   103898    0.22         4.9      8
+Joelas     Warlock-Affliction     dps     316.5  bot  10060058  22220     3.2     47.5      22.7       1    99834    0.22         4.2     17
+Yvesas     Warlock-Affliction     dps     316.5  bot   9843411  21742     3.1     50.2      24.9       1    99834    0.22         4.2     17
+Wgmageas   Mage-Arcane            dps     316.7  bot   9190593  20300     2.9     66.7      32.1       2   141517    0.14         5.4     43
+Maddoxas   Rogue-Outlaw           dps     311.1  bot   8690455  19195     2.7     73.6      45.2       1    72941    0.26         3.9      6
+Agdemas    Shaman-Restoration     healer  319.7  bot   7622433  16836     2.4     67.5     186.3       1    17050    0.99         0.8     29
+Elrondas   DemonHunter-Vengeance  tank    316.5  bot   5243680  11582     1.6     69.9     104.0       1    51393    0.23         2.3      7
+Korbanas   Priest-Discipline      healer  298.7  bot   3774972   8338     1.2     68.1      90.1       1    15550    0.54         1.1     12
+Zenetas    Evoker-Preservation    healer  316.1  bot   2985825   6595     0.9     59.3      30.0       1     9335    0.71         0.4     12
+Jaysonas   Monk-Mistweaver        healer  318.7  bot   2904542   6415     0.9     42.7      24.9       1    15326    0.42         0.8      7
+Fanleyas   Paladin-Holy           healer  316.7  bot   1736764   3836     0.5     56.6      40.8       1    11299    0.34         0.6     35
+
+Healing done
+player     spec                   role     ilvl    amount     hps  share%  overheal%  ref_hps  vs_ref  ref_share%  ref_ovh%  ref_n
+Fanleyas   Paladin-Holy           healer  316.7  46434025  102561    35.7       37.4    55600    1.84        16.2      60.9     35
+Korbanas   Priest-Discipline      healer  298.7  21100216   46605    16.2       15.8    70225    0.66        17.0      57.4     12
+Jaysonas   Monk-Mistweaver        healer  318.7  19924743   44009    15.3       35.0    52363    0.84        15.2      50.0      7
+Zenetas    Evoker-Preservation    healer  316.1  12910452   28516     9.9       16.6    52592    0.54        13.4      70.2     12
+Agdemas    Shaman-Restoration     healer  319.7  12097872   26721     9.3       12.9    45395    0.59        11.3      57.0     31
+Benesas    Paladin-Retribution    dps     320.1   3692534    8156     2.8       18.0     5163    1.58         1.2      47.3     57
+Gunnaras   Paladin-Retribution    dps     320.1   2595575    5733     2.0       29.4     5163    1.11         1.2      47.3     57
+Halseyas   Warrior-Protection     tank    316.3   1557957    3441     1.2        0.0     6944    0.50         1.9      50.9      9
+Argyllas   Shaman-Elemental       dps     315.3   1512566    3341     1.2        0.0     1211    2.76         0.3      56.3     36
+Keeloras   Mage-Frost             dps     316.7   1428839    3156     1.1        0.0     2358    1.34         0.7       0.8     10
+Elrondas   DemonHunter-Vengeance  tank    316.5   1045174    2309     0.8       72.4    18465    0.13         4.5      63.6      7
+Wgdruidas  Druid-Balance          dps     316.1    809450    1788     0.6       51.6     1655    1.08         0.4      17.5     18
+Gregoryas  Hunter-Marksmanship    dps     317.8    739043    1632     0.6        0.0     4490    0.36         1.4      40.1     12
+Sarsamas   Druid-Balance          dps     316.1    738727    1632     0.6       57.3     1655    0.99         0.4      17.5     18
+Hrdruidas  Druid-Balance          dps     319.3    672911    1486     0.5       60.6     1655    0.90         0.4      17.5     18
+Wgwarras   Warrior-Arms           dps     301.8    644361    1423     0.5       23.3     4165    0.34         1.2      38.8     27
+Andersas   Monk-Windwalker        dps     301.3    612808    1354     0.5                5297    0.26         1.3      45.3     19
+Wgmageas   Mage-Arcane            dps     316.7    458070    1012     0.4        0.0     3447    0.29         0.9       8.4     33
+Kevynas    Hunter-BeastMastery    dps     317.8    360505     796     0.3        0.0     1707    0.47         0.4      46.0     55
+Wghuntas   Hunter-Survival        dps     317.3    351911     777     0.3        0.0     3982    0.20         1.0      21.6      5
+Maddoxas   Rogue-Outlaw           dps     311.1    137390     303     0.1                3162    0.10         0.7      37.4      6
+Hrwarras   Warrior-Fury           dps     316.3    132803     293     0.1       11.0     4515    0.06         1.1      52.8     21
+Yvesas     Warlock-Affliction     dps     316.5    101959     225     0.1       36.5     6549    0.03         1.7      22.4     17
+Joelas     Warlock-Affliction     dps     316.5     26458      58     0.0       92.2     6549    0.01         1.7      22.4     17
+
+Damage taken by player
+player     role     amount  absorbed   dtps  deaths
+Halseyas   tank    9422984   2293449  20813       1
+Benesas    dps     8882037    901898  19618       1
+Gunnaras   dps     7203503    933777  15911       1
+Maddoxas   dps     6831028   1523265  15088       1
+Elrondas   tank    6804723    762043  15030       1
+Jaysonas   healer  6697826   1649840  14794       1
+Wghuntas   dps     6605563    575783  14590       1
+Korbanas   healer  6476056    557022  14304       1
+Agdemas    healer  6454247    697517  14256       1
+Kevynas    dps     5891679    716798  13013       1
+Yvesas     dps     5888921    395820  13007       1
+Argyllas   dps     5830999    627503  12879       1
+Kozalas    dps     5806328    656860  12825       1
+Hrwarras   dps     5754140    756766  12709       1
+Zenetas    healer  5588874    489949  12344       1
+Keeloras   dps     5483553   1803317  12112       1
+Joelas     dps     5338446    512694  11791       1
+Sarsamas   dps     5267666    748908  11635       1
+Wgdruidas  dps     5120488    956823  11310       1
+Wgwarras   dps     5093961    620902  11251       1
+Gregoryas  dps     5041119    324004  11135       2
+Andersas   dps     4954351   1070141  10943       1
+Fanleyas   healer  4879045    401164  10777       1
+Wgmageas   dps     4691558    245183  10362       2
+Hrdruidas  dps     4410225    832634   9741       1
+
+Damage taken by ability (top 10)
+  spell  ability             attacker                    amount  share%  absorbed  hits  max_hit  victims
+1288772  Soulcoil Rite       Nek'zali the Soulcoiler  112839399    75.0  16776241  3447   110191       25
+1292034  Possession Barrage  Nek'zali the Soulcoiler    8506680     5.7    711920    55   616502       12
+1287434  Essence Rend        Nek'zali the Soulcoiler    7676330     5.1    949800   266   351654       12
+1307939  Corpse Blight       Nek'zali the Soulcoiler    6334584     4.2   1087028  4130     3776       25
+1284109  Hollowing Strikes   Nek'zali the Soulcoiler    4382716     2.9    512353   115   362669        4
+1294729  Corpse Blight       Restless Amani             3864945     2.6    655082   566     7784       25
+1288554  Latent Cultist      Nek'zali the Soulcoiler    2567316     1.7     61082    37   272954        7
+1294846  Anguished Echoes    Nek'zali the Soulcoiler    1123357     0.7     28874     9   166972        9
+      0  Melee               Nek'zali the Soulcoiler     954550     0.6     44808    60   143514        5
+1289855  Hungering Pyre      Echo of Jawae               849386     0.6     87552    10    91200       10
+
+Spells (top 10 per player)
+player     kind    source        spell  name                          amount  share%  hits  crit%     avg  casts  ref_share%  ref_used%
+Agdemas    damage  pet 2523       3606  Searing Bolt                 3771248    49.5   827    4.2    4560   1076
+Agdemas    damage               285452  Lava Burst                   1847116    24.2    29   96.6   63694
+Agdemas    damage               188196  Lightning Bolt               1486428    19.5    30   23.3   49548     30        22.6       72.4
+Agdemas    damage               188389  Flame Shock                   517217     6.8   158   23.4    3274               10.8       96.6
+Agdemas    damage                    0  Melee                            424     0.0     1    0.0     424
+Agdemas    heal                   1064  Chain Heal                   3310661    27.4   137   19.7   24165     30        17.5       93.5
+Agdemas    heal                  77472  Healing Wave                 2654511    21.9    32    9.4   82953     32         0.0        6.5
+Agdemas    heal                  61295  Riptide                      2097641    17.3   288   24.3    7283     31         0.0       45.2
+Agdemas    heal                  73921  Healing Rain                 2030457    16.8   557   24.2    3645    114        31.1      100.0
+Agdemas    heal    pet 3527      52042  Healing Stream Totem         1203523     9.9   229    6.6    5256
+Yvesas     damage               146739  Corruption                   4195396    42.6   741   20.1    5662
+Yvesas     damage                48181  Haunt                        1225734    12.5    14   14.3   87552     14         9.8       82.4
+Yvesas     damage              1259790  Unstable Affliction          1075617    10.9    75   26.7   14342     17        20.7       88.2
+Yvesas     damage               198590  Drain Soul                    785290     8.0   112   18.8    7012     26         0.0       17.6
+Yvesas     damage  pet 254505        0  Melee                         692572     7.0    99   10.1    6996
+Yvesas     damage                  980  Agony                         581934     5.9   295   20.0    1973     27         9.9      100.0
+Yvesas     damage              1261153  Malefic Grasp                 531470     5.4    32   15.6   16608      8         0.0       29.4
+Yvesas     damage              1257065  Dark Harvest                  520768     5.3    16    0.0   32548                0.0        5.9
+Yvesas     damage  pet 103673        0  Melee                         101220     1.0    15    0.0    6748
+Yvesas     damage                  172  Corruption                     81324     0.8    12   41.7    6777     12         0.0       35.3
+Sarsamas   damage               194153  Starfire                     4118645    31.4    88   34.1   46803     76        17.5       66.7
+Sarsamas   damage                78674  Starsurge                    3675473    28.0    44   27.3   83533     46        24.8       94.4
+Sarsamas   damage               164812  Moonfire                     3568286    27.2   403   23.6    8854
+Sarsamas   damage               164815  Sunfire                       829430     6.3   130   23.8    6380                0.0       44.4
+Sarsamas   damage               202497  Shooting Stars                573490     4.4    45   31.1   12744     46         9.7       77.8
+Sarsamas   damage               394047  Goldrinn's Fang               343959     2.6    16   31.2   21497
+Sarsamas   damage                    0  Melee                          12151     0.1     9   33.3    1350
+Sarsamas   heal                 474683  Aessina's Renewal             533827    72.3    14    0.0   38130                6.7       50.0
+Sarsamas   absorb               385787  Matted Fur                    204900    27.7    12    0.0   17075               26.7       61.1
+Halseyas   damage                 6572  Revenge                      5991402    44.9   172   30.8   34834    160         7.7       66.7
+Halseyas   damage                 6343  Thunder Clap                 2326259    17.4    64   34.4   36348     20        21.6      100.0
+Halseyas   damage               236282  Devastator                   1462862    11.0   155   30.3    9438                9.3      100.0
+Halseyas   damage                23922  Shield Slam                  1422977    10.7    36   50.0   39527     36        27.0      100.0
+Halseyas   damage               385954  Shield Charge                1051343     7.9    15   53.3   70090
+Halseyas   damage                    0  Melee                         717483     5.4   155   29.0    4629
+Halseyas   damage               260798  Execute                       263262     2.0     5   20.0   52652
+Halseyas   damage                57755  Heroic Throw                   95806     0.7    42   33.3    2281     43
+Halseyas   damage               126664  Charge                         19143     0.1    15   26.7    1276
+Halseyas   damage               202168  Impending Victory               5466     0.0     1  100.0    5466      1
+Fanleyas   damage                25912  Holy Shock                    854882    49.2    32   59.4   26715
+Fanleyas   damage              1241413  Hammer of Wrath               344397    19.8     5   80.0   68879      5         0.0       37.1
+Fanleyas   damage               275773  Judgment                      323797    18.6    14   21.4   23128     14        27.0      100.0
+Fanleyas   damage               415091  Shield of the Righteous       159845     9.2     8   25.0   19981      7         1.4       51.4
+Fanleyas   damage                81297  Consecration                   50207     2.9    78   41.0     644     80
+Fanleyas   damage                    0  Melee                           3636     0.2     2   50.0    1818
+Fanleyas   heal                  85222  Light of Dawn               25620338    55.2  1384    0.0   18512     53        12.2       62.9
+Fanleyas   heal                  53652  Beacon of Light             11017612    23.7  1408    0.0    7825                9.7       71.4
+Fanleyas   heal                  25914  Holy Shock                   3918816     8.4    38   47.4  103127
+Fanleyas   heal                  19750  Flash of Light               3373343     7.3    64   32.8   52708     64         0.0        8.6
+Kevynas    damage               217200  Barbed Shot                  5286982    35.8   301   39.5   17565     31        16.2       96.6
+Kevynas    damage                   75  Auto Shot                    3917929    26.5   175   22.9   22388      1         8.8       91.4
+Kevynas    damage               193455  Cobra Shot                   2281853    15.5    63   65.1   36220     63        11.6       86.2
+Kevynas    damage  pet 42717     83381  Kill Command                 1301950     8.8    63    3.2   20666
+Kevynas    damage  pet 42717     17253  Bite                          882134     6.0    96    5.2    9189    102
+Kevynas    damage  pet 42717   1264355  Wild Thrash                   845272     5.7    40    7.5   21132
+Kevynas    damage  pet 42717         0  Melee                         244616     1.7   118    6.8    2073
+Kevynas    damage                    0  Melee                           2120     0.0     1  100.0    2120
+Kevynas    heal                 109304  Exhilaration                  257505    71.4     1    0.0  257505      1         0.0        7.3
+Kevynas    heal                 385540  Rejuvenating Wind             103000    28.6     8    0.0   12875      1
+Jaysonas   damage               468179  Rushing Wind Kick            1789339    61.6    33   15.2   54222                0.0       28.6
+Jaysonas   damage               457917  Courage of the White Tiger    402524    13.9    12   16.7   33544                0.0       42.9
+Jaysonas   damage               443038  Celestial Conduit             379513    13.1    14   14.3   27108
+Jaysonas   damage               107270  Spinning Crane Kick           192753     6.6    59   11.9    3267                0.0       14.3
+Jaysonas   damage               100780  Tiger Palm                     52072     1.8     8   25.0    6509      8         0.0       42.9
+Jaysonas   damage                    0  Melee                          41939     1.4     9   11.1    4660
+Jaysonas   damage               228649  Blackout Kick                  27764     1.0     3    0.0    9255
+Jaysonas   damage               100784  Blackout Kick                  18638     0.6     1  100.0   18638      1        11.2       71.4
+Jaysonas   absorb              1260681  Chi Cocoon                   4979505    25.0   302    0.0   16488
+Jaysonas   heal                 119611  Renewing Mist                2920219    14.7   742   20.2    3936                9.9       57.1
+Hrwarras   damage                96103  Raging Blow                  6387273    19.5   103   35.0   62012
+Hrwarras   damage               335098  Crushing Blow                5709213    17.4    57   54.4  100162
+Hrwarras   damage                85384  Raging Blow                  3382489    10.3   102   45.1   33162
+Hrwarras   damage                    0  Melee                        2879296     8.8   436   31.7    6604
+Hrwarras   damage               335100  Crushing Blow                2862238     8.7    57   57.9   50215
+Hrwarras   damage              1299944  Rampaging Ruin               2303315     7.0   133   42.1   17318
+Hrwarras   damage               385060  Odyn's Fury                  1152497     3.5    67   47.8   17201
+Hrwarras   damage                23881  Bloodthirst                  1048276     3.2    21   14.3   49918     19         0.0       28.6
+Hrwarras   damage                50622  Bladestorm                    912731     2.8    34   55.9   26845
+Hrwarras   damage               201363  Rampage                       803310     2.5    56   33.9   14345
+Hrdruidas  damage               194153  Starfire                     4989181    33.0   108   28.7   46196     88        17.5       66.7
+Hrdruidas  damage                78674  Starsurge                    4541467    30.0    50   30.0   90829     50        24.8       94.4
+Hrdruidas  damage               164812  Moonfire                     3262100    21.5   360   25.0    9061
+Hrdruidas  damage               164815  Sunfire                      1293952     8.5   203   21.7    6374                0.0       44.4
+Hrdruidas  damage               202497  Shooting Stars                662735     4.4    46   32.6   14407     46         9.7       77.8
+Hrdruidas  damage               394047  Goldrinn's Fang               378875     2.5    21    9.5   18042
+Hrdruidas  damage                    0  Melee                          13302     0.1     7   28.6    1900
+Hrdruidas  heal                 474683  Aessina's Renewal             472817    70.3    13    0.0   36371                6.7       50.0
+Hrdruidas  absorb               385787  Matted Fur                    200094    29.7    12    0.0   16674               26.7       61.1
+Zenetas    damage               361500  Living Flame                 1797156    60.2    25   32.0   71886
+Zenetas    damage               356995  Disintegrate                  656734    22.0    24   20.8   27364      6        24.8       58.3
+Zenetas    damage               357209  Fire Breath                   493191    16.5    46   21.7   10722
+Zenetas    damage               362969  Azure Strike                   32963     1.1     2   50.0   16482      2
+Zenetas    damage                    0  Melee                           5781     0.2     4   75.0    1445
+Zenetas    heal                 355941  Dream Breath                 5554762    43.0   912    0.0    6091
+Zenetas    heal                 361509  Living Flame                 3345002    25.9    20   25.0  167250
+Zenetas    heal                 355916  Emerald Blossom              1203271     9.3    79   29.1   15231     18
+Zenetas    heal                 361195  Verdant Embrace              1046883     8.1     9    0.0  116320
+Zenetas    heal                1256581  Merithra's Blessing           470951     3.6    51    0.0    9234     11         6.3       75.0
+Kozalas    damage               356995  Disintegrate                 4151783    40.7   169   34.3   24567     31        52.2      100.0
+Kozalas    damage               361500  Living Flame                 1055807    10.3    49   20.4   21547
+Kozalas    damage               434481  Bombardments                 1045479    10.2    49   24.5   21336                8.0       87.5
+Kozalas    damage               441172  Melt Armor                    830660     8.1    53   32.1   15673
+Kozalas    damage               353759  Deep Breath                   807334     7.9    30   23.3   26911
+Kozalas    damage               359077  Eternity Surge                797982     7.8    13   38.5   61383
+Kozalas    damage               357209  Fire Breath                   668469     6.6   130   23.8    5142
+Kozalas    damage               362969  Azure Strike                  487589     4.8    27   37.0   18059     23         0.0       12.5
+Kozalas    damage               357212  Pyre                          356255     3.5    14   21.4   25447
+Kozalas    damage                    0  Melee                           3930     0.0     6   16.7     655
+Wgwarras   damage              1269383  Heroic Strike                4979673    23.8    51   25.5   97641     46         0.0       18.5
+Wgwarras   damage               260798  Execute                      4764414    22.8    83   24.1   57403
+Wgwarras   damage                 7384  Overpower                    3560916    17.0    80   33.8   44511     69        10.1       66.7
+Wgwarras   damage                    0  Melee                        2802261    13.4   153   27.5   18315
+Wgwarras   damage                12294  Mortal Strike                2435401    11.7    53   28.3   45951     46        16.5      100.0
+Wgwarras   damage               262115  Deep Wounds                  1013782     4.9   222   24.8    4567
+Wgwarras   damage                50622  Bladestorm                    856275     4.1    41   14.6   20885
+Wgwarras   damage               167105  Colossus Smash                362137     1.7    18   38.9   20119     15
+Wgwarras   damage                  845  Cleave                        106823     0.5     5   40.0   21365      4
+Wgwarras   damage                57755  Heroic Throw                   15851     0.1     8   25.0    1981      8
+Wghuntas   damage  pet 42722    259277  Kill Command                 2689260    22.0    87    6.9   30911
+Wghuntas   damage               186270  Raptor Strike                2415297    19.7    84   39.3   28754     84        19.2      100.0
+Wghuntas   damage                    0  Melee                        1773790    14.5    96   38.5   18477
+Wghuntas   damage              1261215  Boomstick                    1489965    12.2    32   50.0   46561                0.0       40.0
+Wghuntas   damage               265157  Wildfire Bomb                1417855    11.6    40   42.5   35446
+Wghuntas   damage               269747  Wildfire Bomb                 822752     6.7   216   36.1    3809
+Wghuntas   damage              1266081  Moonlight Chakram             624427     5.1    35   42.9   17841
+Wghuntas   damage  pet 42722     17253  Bite                          462983     3.8    85    3.5    5447     92
+Wghuntas   damage  pet 42722         0  Melee                         303962     2.5   126    3.2    2412
+Wghuntas   damage               193265  Hatchet Toss                  238950     2.0    39   35.9    6127     40
+Wgdruidas  damage               194153  Starfire                     5620882    36.0   118   35.6   47635     94        17.5       66.7
+Wgdruidas  damage                78674  Starsurge                    4198396    26.9    52   25.0   80738     52        24.8       94.4
+Wgdruidas  damage               164812  Moonfire                     3071101    19.6   358   24.0    8578
+Wgdruidas  damage               164815  Sunfire                      1777515    11.4   294   24.5    6046                0.0       44.4
+Wgdruidas  damage               202497  Shooting Stars                606465     3.9    52   21.2   11663     53         9.7       77.8
+Wgdruidas  damage               394047  Goldrinn's Fang               343602     2.2    19   10.5   18084
+Wgdruidas  damage                    0  Melee                          13171     0.1    10   30.0    1317
+Wgdruidas  heal                 474683  Aessina's Renewal             604722    74.7    14    0.0   43194                6.7       50.0
+Wgdruidas  absorb               385787  Matted Fur                    204728    25.3    10    0.0   20473               26.7       61.1
+Wgmageas   damage                30451  Arcane Blast                 2645300    28.8    64   15.6   41333     64         7.9       74.4
+Wgmageas   damage                44425  Arcane Barrage               1967883    21.4    63   28.6   31236     49        21.3       97.7
+Wgmageas   damage                 7268  Arcane Missiles              1670014    18.2   119   16.0   14034               31.9      100.0
+Wgmageas   damage               210833  Touch of the Magi             949135    10.3     9    0.0  105459                4.6       53.5
+Wgmageas   damage               153640  Arcane Orb                    769426     8.4    37   27.0   20795
+Wgmageas   damage              1295924  Prismatic Bolt                504829     5.5     2   50.0  252414      2        16.9       90.7
+Wgmageas   damage                 1449  Arcane Explosion              347810     3.8   108   23.1    3220     74
+Wgmageas   damage              1295939  Prismatic Bolt                206702     2.2     2    0.0  103351
+Wgmageas   damage               365350  Arcane Surge                   85907     0.9     3   33.3   28636      3
+Wgmageas   damage               449569  Meteorite                      43429     0.5     9   11.1    4825                5.4       65.1
+Andersas   damage               117418  Fists of Fury                2883457    23.2   104   23.1   27726
+Andersas   damage               185099  Rising Sun Kick              2723886    21.9    50   50.0   54478
+Andersas   damage               100780  Tiger Palm                   2441096    19.6    99   32.3   24658     99         0.0        5.3
+Andersas   damage                    0  Melee                        2176822    17.5   326   42.9    6677
+Andersas   damage               100784  Blackout Kick                1274471    10.2    69   26.1   18471     69         0.0       21.1
+Andersas   damage               228649  Blackout Kick                 451435     3.6    96   28.1    4702
+Andersas   damage               107270  Spinning Crane Kick           411875     3.3    42   23.8    9807                8.3       63.2
+Andersas   damage               113656  Fists of Fury                  73547     0.6    19   26.3    3871     19        25.9      100.0
+Andersas   absorb               414143  Yu'lon's Grace                612808   100.0   173    0.0    3542               40.9      100.0
+Argyllas   damage               117014  Elemental Blast              4428812    32.8    25   48.0  177152     25        27.0       92.1
+Argyllas   damage               285452  Lava Burst                   4146137    30.7    95   98.9   43644
+Argyllas   damage               188389  Flame Shock                  1326609     9.8   221   42.1    6003                0.0       36.8
+Argyllas   damage               120588  Elemental Blast Overload      821879     6.1    14   42.9   58706
+Argyllas   damage               285466  Lava Burst Overload           724895     5.4    49  100.0   14794
+Argyllas   damage                77478  Earthquake                    702922     5.2    94    0.0    7478
+Argyllas   damage               188196  Lightning Bolt                685274     5.1    23   47.8   29795     23        16.8      100.0
+Argyllas   damage               170379  Earthen Rage                  342223     2.5   102   41.2    3355
+Argyllas   damage               188443  Chain Lightning               177045     1.3    10   40.0   17704      5         0.0        5.3
+Argyllas   damage                45284  Lightning Bolt Overload       120389     0.9    11   63.6   10944
+Joelas     damage               146739  Corruption                   2994026    29.8   507   23.5    5905
+Joelas     damage              1257065  Dark Harvest                 1959386    19.5    48   22.9   40821                0.0        5.9
+Joelas     damage              1259790  Unstable Affliction          1010012    10.0    83   22.9   12169     16        20.7       88.2
+Joelas     damage               198590  Drain Soul                    964516     9.6   136   19.9    7092     30         0.0       17.6
+Joelas     damage                48181  Haunt                         910716     9.1    12    0.0   75893     12         9.8       82.4
+Joelas     damage                  980  Agony                         820569     8.2   223   23.3    3680     19         9.9      100.0
+Joelas     damage  pet 254505        0  Melee                         558658     5.6    84    2.4    6651
+Joelas     damage              1261153  Malefic Grasp                 521676     5.2    32   21.9   16302      8         0.0       29.4
+Joelas     damage  pet 103673        0  Melee                         168006     1.7    24    4.2    7000
+Joelas     damage               453176  Shadowbolt Volley             107139     1.1    17   17.6    6302     40
+Gunnaras   damage               383328  Final Verdict                7680761    35.2   155   39.4   49553    155        21.7      100.0
+Gunnaras   damage               408385  Crusading Strikes            4201858    19.2   246   41.9   17081                8.3       80.7
+Gunnaras   damage                24275  Hammer of Wrath              2287770    10.5    40   65.0   57194     31         0.0       19.3
+Gunnaras   damage                20271  Judgment                     1856635     8.5    61   26.2   30437     40         0.0        7.0
+Gunnaras   damage               383346  Expurgation                  1722360     7.9   232   42.2    7424     91
+Gunnaras   damage               184575  Blade of Justice             1696479     7.8    71   43.7   23894     71        14.9       96.5
+Gunnaras   damage               255937  Wake of Ashes                 465624     2.1    15   46.7   31042     15         0.0        1.8
+Gunnaras   damage              1260251  Execution Sentence            429650     2.0     8   62.5   53706
+Gunnaras   damage               405350  Wake of Ashes                 352134     1.6    16   50.0   22008
+Gunnaras   damage               405345  Wake of Ashes                 339517     1.6    14   64.3   24251
+Korbanas   damage                  585  Smite                        1193888    31.6    82   20.7   14560     82        12.4      100.0
+Korbanas   damage                47666  Penance                      1184635    31.4   138   17.4    8584
+Korbanas   damage                 8092  Mind Blast                    504327    13.4    11   18.2   45848     11         4.5       58.3
+Korbanas   damage               447448  Entropic Rift                 499328    13.2   179   21.8    2790    179
+Korbanas   damage                  589  Shadow Word: Pain             259256     6.9   108   15.7    2401     11         9.8      100.0
+Korbanas   damage                32379  Shadow Word: Death             93337     2.5     3   33.3   31112      3         0.0       25.0
+Korbanas   damage               132157  Holy Nova                      40201     1.1     3   33.3   13400      4
+Korbanas   absorb              1253593  Void Shield                  8669093    41.1   794    0.0   10918      8        26.9      100.0
+Korbanas   heal                   2061  Flash Heal                   4810778    22.8    43   48.8  111879     43
+Korbanas   heal                 194509  Power Word: Radiance         2190266    10.4   105   35.2   20860     21         4.8       66.7
+Elrondas   damage                    0  Melee                        1237272    23.6   201   36.3    6156
+Elrondas   damage               228478  Soul Cleave                   755485    14.4    62   32.3   12185
+Elrondas   damage               225921  Fracture                      589364    11.2    69   42.0    8542
+Elrondas   damage               225919  Fracture                      547370    10.4    69   30.4    7933
+Elrondas   damage               258922  Immolation Aura               444520     8.5   289   43.6    1538
+Elrondas   damage               389860  Sigil of Spite                396927     7.6    10    0.0   39693      6
+Elrondas   damage               204598  Sigil of Flame                395601     7.5    68   26.5    5818     11
+Elrondas   damage               212105  Fel Devastation               308800     5.9    77   36.4    4010
+Elrondas   damage               204021  Fiery Brand                   250295     4.8     7   42.9   35756      7         0.0       14.3
+Elrondas   damage               207771  Fiery Brand                   141821     2.7    51   21.6    2781
+Keeloras   damage              1246949  Shatter                      9757222    77.3   820   32.8   11899               25.8      100.0
+Keeloras   damage               228598  Ice Lance                    2763059    21.9   178   21.3   15523
+Keeloras   damage               228354  Flurry                        101667     0.8     9   11.1   11296
+Keeloras   damage                  122  Frost Nova                      2829     0.0    11    9.1     257      7
+Keeloras   damage                    0  Melee                            400     0.0     4   50.0     100
+Keeloras   absorb                11426  Ice Barrier                   946762    66.3    50    0.0   18935      4        95.9       90.0
+Keeloras   heal                 414658  Ice Cold                      482077    33.7    22    0.0   21913      2
+Maddoxas   damage                86392  Main Gauche                  3914180    45.0   285   32.3   13734               10.8       66.7
+Maddoxas   damage                    0  Melee                        2528093    29.1   356   36.0    7101
+Maddoxas   damage               193315  Sinister Strike              1836009    21.1   260   32.7    7062    260         0.0       16.7
+Maddoxas   damage                 2098  Dispatch                      163380     1.9    43   27.9    3800     43        11.8      100.0
+Maddoxas   damage                 8680  Wound Poison                  139013     1.6   294   30.6     473
+Maddoxas   damage               315341  Between the Eyes              109780     1.3    10   70.0   10978     10        14.7       83.3
+Maddoxas   absorb                31230  Cheat Death                   137390   100.0     1    0.0  137390
+Benesas    damage               383328  Final Verdict                7521082    32.8   151   41.1   49808    151        21.7      100.0
+Benesas    damage               408385  Crusading Strikes            4394873    19.2   261   39.5   16839                8.3       80.7
+Benesas    damage                24275  Hammer of Wrath              2520901    11.0    46   58.7   54802     36         0.0       19.3
+Benesas    damage                20271  Judgment                     2052507     9.0    62   38.7   33105     41         0.0        7.0
+Benesas    damage               383346  Expurgation                  1938334     8.5   221   42.5    8771    103
+Benesas    damage               184575  Blade of Justice             1761116     7.7    74   41.9   23799     74        14.9       96.5
+Benesas    damage              1260251  Execution Sentence            583108     2.5    12   41.7   48592
+Benesas    damage               255937  Wake of Ashes                 456893     2.0    17   29.4   26876     15         0.0        1.8
+Benesas    damage               403695  Truth's Wake                  397008     1.7    51   25.5    7784
+Benesas    damage               405350  Wake of Ashes                 294270     1.3    15   33.3   19618
+Gregoryas  damage               185358  Arcane Shot                  4713810    18.8   125   32.8   37710    125         8.7       92.9
+Gregoryas  damage                   75  Auto Shot                    4656386    18.6   167   55.7   27883      3         0.0       14.3
+Gregoryas  damage                19434  Aimed Shot                   4514353    18.1    51   43.1   88517     51        19.9      100.0
+Gregoryas  damage               257045  Rapid Fire                   3802072    15.2   297   37.4   12802    297        12.7       92.9
+Gregoryas  damage               212431  Explosive Shot               2572992    10.3    68   45.6   37838     15        12.9      100.0
+Gregoryas  damage                56641  Steady Shot                  1821493     7.3    54   31.5   33731     55
+Gregoryas  damage               257620  Multi-Shot                   1382286     5.5    63   39.7   21941     29
+Gregoryas  damage               269576  Master Marksman              1080832     4.3   126    0.0    8578    249         0.0       35.7
+Gregoryas  damage                53351  Kill Shot                     460375     1.8     5   40.0   92075      7
+Gregoryas  damage                    0  Melee                           3547     0.0     3   33.3    1182
+
+Deaths
+t     player       spell  ability             killer
+5:55  Gregoryas  1288554  Latent Cultist      Nek'zali the Soulcoiler
+6:05  Wgmageas   1288554  Latent Cultist      Nek'zali the Soulcoiler
+6:51  Zenetas    1292034  Possession Barrage  Nek'zali the Soulcoiler
+6:51  Jaysonas   1292034  Possession Barrage  Nek'zali the Soulcoiler
+6:51  Hrdruidas  1292034  Possession Barrage  Nek'zali the Soulcoiler
+6:51  Wgmageas   1292034  Possession Barrage  Nek'zali the Soulcoiler
+6:51  Joelas     1292034  Possession Barrage  Nek'zali the Soulcoiler
+6:51  Kozalas    1292034  Possession Barrage  Nek'zali the Soulcoiler
+6:51  Wgdruidas  1292034  Possession Barrage  Nek'zali the Soulcoiler
+6:51  Argyllas   1292034  Possession Barrage  Nek'zali the Soulcoiler
+6:51  Fanleyas   1292034  Possession Barrage  Nek'zali the Soulcoiler
+6:51  Elrondas   1292034  Possession Barrage  Nek'zali the Soulcoiler
+6:51  Keeloras   1292034  Possession Barrage  Nek'zali the Soulcoiler
+6:56  Hrwarras   1288772  Soulcoil Rite       Nek'zali the Soulcoiler
+6:58  Kevynas    1288772  Soulcoil Rite       Nek'zali the Soulcoiler
+6:58  Wghuntas   1288772  Soulcoil Rite       Nek'zali the Soulcoiler
+7:00  Andersas   1288772  Soulcoil Rite       Nek'zali the Soulcoiler
+7:04  Maddoxas   1288554  Latent Cultist      Nek'zali the Soulcoiler
+7:04  Wgwarras   1288772  Soulcoil Rite       Nek'zali the Soulcoiler
+7:04  Agdemas    1288772  Soulcoil Rite       Nek'zali the Soulcoiler
+7:04  Yvesas     1288772  Soulcoil Rite       Nek'zali the Soulcoiler
+7:04  Sarsamas   1288772  Soulcoil Rite       Nek'zali the Soulcoiler
+7:17  Halseyas   1292034  Possession Barrage  Nek'zali the Soulcoiler
+7:18  Korbanas   1288772  Soulcoil Rite       Nek'zali the Soulcoiler
+7:22  Gunnaras   1284109  Hollowing Strikes   Nek'zali the Soulcoiler
+7:30  Benesas    1288772  Soulcoil Rite       Nek'zali the Soulcoiler
+7:32  Gregoryas        0  Melee               Restless Amani
+
+Targets
+ entry  name                     max_health  health_lost  damage_all  damage_players  players%  all/lost  killed
+259927  Nek'zali the Soulcoiler   223019344    193287369   193287369       193287369     100.0       1.0       0
+263050  Echo of Jawae              42934292     42934292    42934292        42934292     100.0       1.0       1
+263050  Echo of Jawae              42934292     42934292    42934292        42934292     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1648460     1648460         1648460     100.0       1.0       0
+261509  Restless Amani              1908191      1566140     1566140         1566140     100.0       1.0       0
+261509  Restless Amani              1908191      1559866     1559866         1559866     100.0       1.0       0
+259417  Lady Liadrin                1852613       536150      996893               0       0.0       1.9       0
+261509  Restless Amani              1908191       688383      688383          688383     100.0       1.0       0
+261509  Restless Amani              1908191       397612      397612          397612     100.0       1.0       0
+261509  Restless Amani              1908191       151368      151368          151368     100.0       1.0       0
+261509  Restless Amani              1908191        44488       44488           44488     100.0       1.0       0
+261509  Restless Amani              1908191        44488       44488           44488     100.0       1.0       0
+261509  Restless Amani              1908191        27618       27618           27618     100.0       1.0       0
+261509  Restless Amani              1908191        11858       11858           11858     100.0       1.0       0
+261509  Restless Amani              1908191         8734        8734            8734     100.0       1.0       0
+261509  Restless Amani              1908191         6154        6154            6154     100.0       1.0       0
+261509  Restless Amani              1908191            0           0               0                           0
+261509  Restless Amani              1908191            0           0               0                           0
+261509  Restless Amani              1908191            0           0               0                           0
+261509  Restless Amani              1908191            0           0               0                           0
+261509  Restless Amani              1908191            0           0               0                           0
+
+check: health lost over the targets 310653755, damage_all 311114498, damage_players 310117605; player damage rows (amount only, absorbs and overkill excluded) 310117605
+reference: Warcraft Logs encounter 3470 difficulty 1, 30 kill fights; 2 live queries, 95 cached; 1.0 points
+(times PST (America/Los_Angeles; --utc for UTC); the rows: tools/telemetry/telemetry i1385an encounter 7 --json)

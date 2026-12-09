@@ -1,0 +1,421 @@
+encounter 5: Nek'zali the Soulcoiler (3470), Raid Finder, map 3004, wipe, 9:08 (548.6 s), group 25, started 2026-12-09 13:46:49 PST
+
+Damage done
+player     spec                   role     ilvl  bot    amount    dps  share%  active%  cast/min  deaths  ref_dps  vs_ref  ref_share%  ref_n
+Hrwarrar   Warrior-Fury           dps     316.3  bot  39359165  71751    11.1     80.6      51.5       2    68831    1.04         3.4     21
+Gregoryar  Hunter-Marksmanship    dps     317.8  bot  29134400  53111     8.2     82.6     135.0       1    89149    0.60         4.8     14
+Wgwarrar   Warrior-Arms           dps     301.8  bot  23560138  42950     6.7     64.7      36.6       1   109893    0.39         4.9     27
+Gunnarar   Paladin-Retribution    dps     320.1  bot  23167538  42234     6.5     73.0      77.4       1    89894    0.47         3.9     57
+Benesar    Paladin-Retribution    dps     320.1  bot  21755421  39660     6.1     70.1      72.3       1    89894    0.44         3.9     57
+Hrdruidar  Druid-Balance          dps     319.3  bot  20184735  36796     5.7     47.2      34.5       1    61377    0.60         3.2     18
+Kevynar    Hunter-BeastMastery    dps     317.8  bot  18061922  32926     5.1     58.2      49.0       2   107545    0.31         5.4     58
+Argyllar   Shaman-Elemental       dps     315.3  bot  16212452  29555     4.6     45.2      43.5       1   169454    0.17         7.7     38
+Wgdruidar  Druid-Balance          dps     316.1  bot  16012764  29191     4.5     43.7      31.9       1    61377    0.48         3.2     18
+Keelorar   Mage-Frost             dps     316.7  bot  15814368  28829     4.5     49.2      26.1       1    65500    0.44         3.5     13
+Halseyar   Warrior-Protection     tank    316.3  bot  14441724  26327     4.1     70.4      44.1       2    69859    0.38         3.1      9
+Wghuntar   Hunter-Survival        dps     317.3  bot  14239197  25958     4.0     73.6      49.9       1    71765    0.36         3.4      5
+Andersar   Monk-Windwalker        dps     301.3  bot  13181186  24029     3.7     53.1      27.6       1   145307    0.17         6.0     19
+Sarsamar   Druid-Balance          dps     316.1  bot  12884166  23488     3.6     37.4      26.0       1    61377    0.38         3.2     18
+Joelar     Warlock-Affliction     dps     316.5  bot  12318236  22456     3.5     45.8      20.3       1    99834    0.22         4.2     17
+Maddoxar   Rogue-Outlaw           dps     311.1  bot  10992420  20039     3.1     73.2      44.7       1    72941    0.27         3.9      6
+Kozalar    Evoker-Devastation     dps     317.7  bot  10151514  18506     2.9     48.6      23.1       1   103898    0.18         4.9      8
+Wgmagear   Mage-Arcane            dps     316.7  bot   9174290  16724     2.6     73.2      35.4       1   141517    0.12         5.4     43
+Yvesar     Warlock-Affliction     dps     316.5  bot   8767250  15982     2.5     38.6      17.2       1    99834    0.16         4.2     17
+Agdemar    Shaman-Restoration     healer  319.7  bot   6905632  12589     1.9     62.5     167.8       1    17050    0.74         0.8     29
+Elrondar   DemonHunter-Vengeance  tank    316.5  bot   6247106  11388     1.8     65.4     100.4       1    51393    0.22         2.3      7
+Jaysonar   Monk-Mistweaver        healer  318.7  bot   4262625   7771     1.2     56.9      31.2       1    15326    0.51         0.8      7
+Korbanar   Priest-Discipline      healer  298.7  bot   4019612   7328     1.1     73.1      98.4       1    15550    0.47         1.1     12
+Fanleyar   Paladin-Holy           healer  316.7  bot   1779602   3244     0.5     69.5      51.8       1    11299    0.29         0.6     35
+Zenetar    Evoker-Preservation    healer  316.1  bot   1583792   2887     0.4     67.8      34.2       1     9335    0.31         0.4     12
+
+Healing done
+player     spec                   role     ilvl    amount     hps  share%  overheal%  ref_hps  vs_ref  ref_share%  ref_ovh%  ref_n
+Fanleyar   Paladin-Holy           healer  316.7  84938364  154840    37.4       23.8    55600    2.78        16.2      60.9     35
+Korbanar   Priest-Discipline      healer  298.7  39230807   71517    17.3        9.4    70225    1.02        17.0      57.4     12
+Jaysonar   Monk-Mistweaver        healer  318.7  34772752   63390    15.3       20.0    52363    1.21        15.2      50.0      7
+Zenetar    Evoker-Preservation    healer  316.1  28103822   51233    12.4        7.0    52592    0.97        13.4      70.2     12
+Agdemar    Shaman-Restoration     healer  319.7  15515713   28285     6.8       12.9    45395    0.62        11.3      57.0     31
+Argyllar   Shaman-Elemental       dps     315.3   3255894    5935     1.4        0.0     1211    4.90         0.3      56.3     36
+Benesar    Paladin-Retribution    dps     320.1   2703168    4928     1.2       24.5     5163    0.95         1.2      47.3     57
+Keelorar   Mage-Frost             dps     316.7   2626590    4788     1.2        0.0     2358    2.03         0.7       0.8     10
+Elrondar   DemonHunter-Vengeance  tank    316.5   1944784    3545     0.9       59.9    18465    0.19         4.5      63.6      7
+Wgdruidar  Druid-Balance          dps     316.1   1593630    2905     0.7       31.6     1655    1.75         0.4      17.5     18
+Gunnarar   Paladin-Retribution    dps     320.1   1516587    2765     0.7        1.0     5163    0.54         1.2      47.3     57
+Sarsamar   Druid-Balance          dps     316.1   1429755    2606     0.6       28.1     1655    1.57         0.4      17.5     18
+Halseyar   Warrior-Protection     tank    316.3   1400582    2553     0.6        0.0     6944    0.37         1.9      50.9      9
+Hrdruidar  Druid-Balance          dps     319.3   1169382    2132     0.5       42.1     1655    1.29         0.4      17.5     18
+Wgwarrar   Warrior-Arms           dps     301.8   1065147    1942     0.5       10.9     4165    0.47         1.2      38.8     27
+Kevynar    Hunter-BeastMastery    dps     317.8   1031866    1881     0.5        0.0     1707    1.10         0.4      46.0     55
+Gregoryar  Hunter-Marksmanship    dps     317.8    982381    1791     0.4        0.0     4490    0.40         1.4      40.1     12
+Wghuntar   Hunter-Survival        dps     317.3    913295    1665     0.4        0.0     3982    0.42         1.0      21.6      5
+Andersar   Monk-Windwalker        dps     301.3    902922    1646     0.4        0.0     5297    0.31         1.3      45.3     19
+Joelar     Warlock-Affliction     dps     316.5    769389    1403     0.3       41.9     6549    0.21         1.7      22.4     17
+Hrwarrar   Warrior-Fury           dps     316.3    478764     873     0.2        0.0     4515    0.19         1.1      52.8     21
+Maddoxar   Rogue-Outlaw           dps     311.1    307906     561     0.1        0.0     3162    0.18         0.7      37.4      6
+Yvesar     Warlock-Affliction     dps     316.5    279757     510     0.1       54.6     6549    0.08         1.7      22.4     17
+Kozalar    Evoker-Devastation     dps     317.7    209455     382     0.1        0.0     3029    0.13         0.8      48.1      8
+Wgmagear   Mage-Arcane            dps     316.7    190865     348     0.1        0.0     3447    0.10         0.9       8.4     33
+
+Damage taken by player
+player     role      amount  absorbed   dtps  deaths
+Sarsamar   dps     11721865   1579175  21369       1
+Wghuntar   dps     11594242   1296966  21136       1
+Zenetar    healer  11493717   1677954  20953       1
+Fanleyar   healer  11434953   1364754  20846       1
+Jaysonar   healer  11296974   2192841  20594       1
+Maddoxar   dps     11002323   1097782  20057       1
+Halseyar   tank    10776934   2160300  19646       2
+Argyllar   dps     10767909   1099267  19630       1
+Benesar    dps     10667728   1455533  19447       1
+Korbanar   healer  10609167   1163671  19340       1
+Elrondar   tank    10483992   1208448  19112       1
+Joelar     dps     10400786   1273097  18960       1
+Hrwarrar   dps     10368596   1022624  18902       2
+Wgwarrar   dps     10292316   1217403  18763       1
+Hrdruidar  dps     10247510   1316260  18681       1
+Keelorar   dps     10115921   3247679  18441       1
+Wgdruidar  dps      9793882   1738604  17854       1
+Gunnarar   dps      9608852   1176408  17517       1
+Yvesar     dps      9464039    929707  17253       1
+Kevynar    dps      8572303   1086973  15627       2
+Gregoryar  dps      8234457   1451663  15011       1
+Agdemar    healer   7860794    751580  14330       1
+Andersar   dps      7571505   1800605  13803       1
+Wgmagear   dps      7185336   1196088  13099       1
+Kozalar    dps      6399299    983541  11666       1
+
+Damage taken by ability (top 10)
+  spell  ability             attacker                    amount  share%  absorbed  hits  max_hit  victims
+1288772  Soulcoil Rite       Nek'zali the Soulcoiler  180911089    73.0  27528539  5176   116448       25
+1288554  Latent Cultist      Nek'zali the Soulcoiler   12254080     4.9   1083959   130   496441       21
+1287434  Essence Rend        Nek'zali the Soulcoiler   11263649     4.5    986520   316   319455       17
+1284109  Hollowing Strikes   Nek'zali the Soulcoiler    9512469     3.8   1171373   151   370626       11
+1307939  Corpse Blight       Nek'zali the Soulcoiler    7664465     3.1   1524526  4893     5535       25
+1294846  Anguished Echoes    Nek'zali the Soulcoiler    7109446     2.9    839200    46   184693       22
+1292034  Possession Barrage  Nek'zali the Soulcoiler    6965623     2.8    585538    66   546068       11
+1294729  Corpse Blight       Restless Amani             4728054     1.9   1037833   689     8058       25
+      0  Melee               Nek'zali the Soulcoiler    3389822     1.4    203067   127   105618       13
+1289855  Hungering Pyre      Echo of Jawae              1674232     0.7    107285    26    82909       21
+
+Spells (top 10 per player)
+player     kind    source        spell  name                          amount  share%  hits  crit%     avg  casts  ref_share%  ref_used%
+Agdemar    damage  pet 2523       3606  Searing Bolt                 3794492    54.9   829    4.7    4577   1163
+Agdemar    damage               285452  Lava Burst                   1690492    24.5    26  100.0   65019
+Agdemar    damage               188196  Lightning Bolt                916239    13.3    20   15.0   45812     20        22.6       72.4
+Agdemar    damage               188389  Flame Shock                   504409     7.3   153   24.8    3297               10.8       96.6
+Agdemar    heal                  77472  Healing Wave                 4672693    30.1    56   25.0   83441     56         0.0        6.5
+Agdemar    heal                   1064  Chain Heal                   3377123    21.8   154   21.4   21929     31        17.5       93.5
+Agdemar    heal                  61295  Riptide                      3013419    19.4   407   25.3    7404     42         0.0       45.2
+Agdemar    heal                  73921  Healing Rain                 2413603    15.6   694   20.7    3478    135        31.1      100.0
+Agdemar    heal    pet 3527      52042  Healing Stream Totem         1315357     8.5   241    9.5    5458
+Agdemar    heal                  31616  Nature's Guardian             618897     4.0     2    0.0  309448
+Yvesar     damage               146739  Corruption                   3719269    42.4   647   21.9    5748
+Yvesar     damage                48181  Haunt                        1387553    15.8    14   28.6   99111     15         9.8       82.4
+Yvesar     damage              1259790  Unstable Affliction           861674     9.8    68   17.6   12672     14        20.7       88.2
+Yvesar     damage               198590  Drain Soul                    657870     7.5    91    9.9    7229     25         0.0       17.6
+Yvesar     damage              1257065  Dark Harvest                  657466     7.5    16   18.8   41092                0.0        5.9
+Yvesar     damage                  980  Agony                         585181     6.7   306   22.5    1912     28         9.9      100.0
+Yvesar     damage  pet 254505        0  Melee                         476946     5.4    69    4.3    6912
+Yvesar     damage              1261153  Malefic Grasp                 257163     2.9    16   12.5   16073      4         0.0       29.4
+Yvesar     damage                  172  Corruption                     80023     0.9    12   41.7    6669     12         0.0       35.3
+Yvesar     damage  pet 103673        0  Melee                          76758     0.9    11    9.1    6978
+Sarsamar   damage               164812  Moonfire                     4171681    32.4   485   22.1    8601
+Sarsamar   damage               194153  Starfire                     3455176    26.8    72   29.2   47989     59        17.5       66.7
+Sarsamar   damage                78674  Starsurge                    3321600    25.8    43   18.6   77247     44        24.8       94.4
+Sarsamar   damage               164815  Sunfire                      1125267     8.7   182   23.1    6183                0.0       44.4
+Sarsamar   damage               202497  Shooting Stars                559228     4.3    50   16.0   11185     51         9.7       77.8
+Sarsamar   damage               394047  Goldrinn's Fang               229306     1.8    11   27.3   20846
+Sarsamar   damage                    0  Melee                          21908     0.2    19   15.8    1153
+Sarsamar   heal                 474683  Aessina's Renewal             949815    66.4    16    0.0   59363                6.7       50.0
+Sarsamar   absorb               385787  Matted Fur                    250262    17.5     7    0.0   35752               26.7       61.1
+Sarsamar   heal                   6262  Healthstone                   229678    16.1     1    0.0  229678      1
+Halseyar   damage                 6572  Revenge                      6944294    48.1   198   31.3   35072    186         7.7       66.7
+Halseyar   damage                 6343  Thunder Clap                 2744757    19.0    82   31.7   33473     33        21.6      100.0
+Halseyar   damage               236282  Devastator                   1665480    11.5   178   30.9    9357                9.3      100.0
+Halseyar   damage                23922  Shield Slam                  1309239     9.1    31   51.6   42234     31        27.0      100.0
+Halseyar   damage                    0  Melee                         807806     5.6   178   27.5    4538
+Halseyar   damage               385954  Shield Charge                 662335     4.6    10   30.0   66234
+Halseyar   damage               260798  Execute                       250912     1.7     6    0.0   41819
+Halseyar   damage                57755  Heroic Throw                   39507     0.3    18   33.3    2195     18
+Halseyar   damage               202168  Impending Victory               8744     0.1     2   50.0    4372      2
+Halseyar   damage               126664  Charge                          8650     0.1     8   12.5    1081
+Fanleyar   damage                25912  Holy Shock                   1068741    60.1    46   39.1   23234
+Fanleyar   damage               275773  Judgment                      420133    23.6    14   57.1   30010     14        27.0      100.0
+Fanleyar   damage              1241413  Hammer of Wrath               154496     8.7     2  100.0   77248      3         0.0       37.1
+Fanleyar   damage                81297  Consecration                   81414     4.6   115   45.2     708    135
+Fanleyar   damage                    0  Melee                          39379     2.2    22   50.0    1790
+Fanleyar   damage               415091  Shield of the Righteous        15439     0.9     1    0.0   15439      1         1.4       51.4
+Fanleyar   heal                  85222  Light of Dawn               45300890    53.3  1999    0.0   22662     84        12.2       62.9
+Fanleyar   heal                  53652  Beacon of Light             18871720    22.2  2015    0.0    9366                9.7       71.4
+Fanleyar   heal                  19750  Flash of Light               8508434    10.0    98   33.7   86821     98         0.0        8.6
+Fanleyar   heal                  25914  Holy Shock                   8192519     9.6    76   51.3  107796
+Kevynar    damage               217200  Barbed Shot                  6015977    33.3   358   42.5   16804     37        16.2       96.6
+Kevynar    damage                   75  Auto Shot                    5127122    28.4   215   31.2   23847      3         8.8       91.4
+Kevynar    damage               193455  Cobra Shot                   2606909    14.4    76   60.5   34301     76        11.6       86.2
+Kevynar    damage  pet 42717     83381  Kill Command                 1745053     9.7    84    4.8   20774
+Kevynar    damage  pet 42717   1264355  Wild Thrash                  1387026     7.7    49   10.2   28307
+Kevynar    damage  pet 42717     17253  Bite                          916859     5.1   100    7.0    9169    103
+Kevynar    damage  pet 42717         0  Melee                         255806     1.4   128    3.9    1998
+Kevynar    damage                    0  Melee                           7170     0.0     6   16.7    1195
+Kevynar    heal                 109304  Exhilaration                  502754    48.7     2    0.0  251377      2         0.0        7.3
+Kevynar    heal                   6262  Healthstone                   398524    38.6     2    0.0  199262      2
+Jaysonar   damage               468179  Rushing Wind Kick            1782905    41.8    32   15.6   55716                0.0       28.6
+Jaysonar   damage               457917  Courage of the White Tiger    998720    23.4    34   14.7   29374                0.0       42.9
+Jaysonar   damage               443038  Celestial Conduit             911012    21.4    50   20.0   18220
+Jaysonar   damage               228649  Blackout Kick                 156503     3.7    15   13.3   10434
+Jaysonar   damage               107270  Spinning Crane Kick           143732     3.4    44   11.4    3267                0.0       14.3
+Jaysonar   damage                    0  Melee                         108647     2.5    23   13.0    4724
+Jaysonar   damage               100780  Tiger Palm                    105254     2.5    18   11.1    5847     18         0.0       42.9
+Jaysonar   damage               100784  Blackout Kick                  55852     1.3     5   20.0   11170      5        11.2       71.4
+Jaysonar   absorb              1260681  Chi Cocoon                   8210361    23.6   546    0.0   15037
+Jaysonar   heal                 119611  Renewing Mist                4047514    11.6  1006   18.7    4023                9.9       57.1
+Hrwarrar   damage                96103  Raging Blow                  8196465    20.8   123   43.1   66638
+Hrwarrar   damage               335098  Crushing Blow                7052259    17.9    69   59.4  102207
+Hrwarrar   damage                85384  Raging Blow                  3723340     9.5   120   39.2   31028
+Hrwarrar   damage                    0  Melee                        3654553     9.3   528   36.2    6922
+Hrwarrar   damage               335100  Crushing Blow                3062403     7.8    68   50.0   45035
+Hrwarrar   damage              1299944  Rampaging Ruin               2706170     6.9   162   36.4   16705
+Hrwarrar   damage               280849  Execute                      1263751     3.2    32   34.4   39492
+Hrwarrar   damage               385060  Odyn's Fury                  1209477     3.1    82   35.4   14750
+Hrwarrar   damage               201363  Rampage                      1079508     2.7    70   44.3   15422
+Hrwarrar   damage                23881  Bloodthirst                   985996     2.5    18   11.1   54778     16         0.0       28.6
+Hrdruidar  damage               194153  Starfire                     7745857    38.4   125   32.0   61967     89        17.5       66.7
+Hrdruidar  damage                78674  Starsurge                    4723285    23.4    52   25.0   90832     53        24.8       94.4
+Hrdruidar  damage               164812  Moonfire                     3951693    19.6   450   21.1    8782
+Hrdruidar  damage               164815  Sunfire                      2435461    12.1   365   24.7    6672                0.0       44.4
+Hrdruidar  damage               202497  Shooting Stars               1061280     5.3    78   28.2   13606     79         9.7       77.8
+Hrdruidar  damage               394047  Goldrinn's Fang               246427     1.2    12   25.0   20536
+Hrdruidar  damage                    0  Melee                          20732     0.1    11   27.3    1885
+Hrdruidar  heal                 474683  Aessina's Renewal             817199    69.9    17    0.0   48071                6.7       50.0
+Hrdruidar  heal                   6262  Healthstone                   212117    18.1     1    0.0  212117      1
+Hrdruidar  absorb               385787  Matted Fur                    140066    12.0     3    0.0   46689               26.7       61.1
+Zenetar    damage               361500  Living Flame                  657279    41.5    10   20.0   65728
+Zenetar    damage               356995  Disintegrate                  452920    28.6    12   66.7   37743      3        24.8       58.3
+Zenetar    damage               357209  Fire Breath                   435232    27.5    43   25.6   10122
+Zenetar    damage               362969  Azure Strike                   22177     1.4     2    0.0   11088      2
+Zenetar    damage                    0  Melee                          16184     1.0    15   33.3    1079
+Zenetar    heal                 355941  Dream Breath                13363754    47.6  1851    0.0    7220
+Zenetar    heal                 361509  Living Flame                 7947124    28.3    47   27.7  169088
+Zenetar    heal                 355916  Emerald Blossom              2742837     9.8   154   35.1   17811     35
+Zenetar    heal                 361195  Verdant Embrace              1688020     6.0    16    0.0  105501
+Zenetar    heal                 363534  Rewind                        407719     1.5   107    0.0    3810      1         0.0       16.7
+Kozalar    damage               356995  Disintegrate                 3612580    35.6   164   24.4   22028     36        52.2      100.0
+Kozalar    damage               353759  Deep Breath                  1133570    11.2    38   34.2   29831
+Kozalar    damage               361500  Living Flame                 1063015    10.5    48   22.9   22146
+Kozalar    damage               434481  Bombardments                  959784     9.5    48   16.7   19996                8.0       87.5
+Kozalar    damage               441172  Melt Armor                    933728     9.2    58   34.5   16099
+Kozalar    damage               357209  Fire Breath                   692343     6.8   131   29.8    5285
+Kozalar    damage               357212  Pyre                          653318     6.4    23   26.1   28405
+Kozalar    damage               362969  Azure Strike                  564533     5.6    32   34.4   17642     25         0.0       12.5
+Kozalar    damage               359077  Eternity Surge                535228     5.3     9   33.3   59470
+Kozalar    damage                    0  Melee                           3415     0.0     6    0.0     569
+Wgwarrar   damage               260798  Execute                      6377899    27.1    93   43.0   68580
+Wgwarrar   damage              1269383  Heroic Strike                4863850    20.6    48   37.5  101330     44         0.0       18.5
+Wgwarrar   damage                 7384  Overpower                    4170571    17.7    85   48.2   49066     78        10.1       66.7
+Wgwarrar   damage                    0  Melee                        2930232    12.4   163   26.4   17977
+Wgwarrar   damage                12294  Mortal Strike                2167017     9.2    47   25.5   46107     42        16.5      100.0
+Wgwarrar   damage               262115  Deep Wounds                  1320045     5.6   274   32.1    4818
+Wgwarrar   damage                50622  Bladestorm                   1146141     4.9    55   36.4   20839
+Wgwarrar   damage               167105  Colossus Smash                391501     1.7    19   47.4   20605     17
+Wgwarrar   damage                  845  Cleave                        159418     0.7    10   20.0   15942      6
+Wgwarrar   damage                57755  Heroic Throw                   26337     0.1    11   45.5    2394     11
+Wghuntar   damage               186270  Raptor Strike                3238150    22.7   121   28.9   26762    121        19.2      100.0
+Wghuntar   damage  pet 42722    259277  Kill Command                 2787887    19.6    93    4.3   29977
+Wghuntar   damage                    0  Melee                        2637717    18.5   142   41.5   18575
+Wghuntar   damage              1261215  Boomstick                    1788466    12.6    43   37.2   41592                0.0       40.0
+Wghuntar   damage               265157  Wildfire Bomb                1493449    10.5    45   35.6   33188
+Wghuntar   damage               269747  Wildfire Bomb                 924764     6.5   247   32.4    3744
+Wghuntar   damage              1266081  Moonlight Chakram             510590     3.6    33   24.2   15472
+Wghuntar   damage  pet 42722     17253  Bite                          441258     3.1    77    9.1    5731     87
+Wghuntar   damage  pet 42722         0  Melee                         300132     2.1   119    7.6    2522
+Wghuntar   damage               193265  Hatchet Toss                  116784     0.8    19   36.8    6147     19
+Wgdruidar  damage               194153  Starfire                     6244856    39.0   115   31.3   54303     89        17.5       66.7
+Wgdruidar  damage               164812  Moonfire                     3623781    22.6   430   21.9    8427
+Wgdruidar  damage                78674  Starsurge                    3426064    21.4    48   10.4   71376     48        24.8       94.4
+Wgdruidar  damage               164815  Sunfire                      1742792    10.9   289   21.5    6030                0.0       44.4
+Wgdruidar  damage               202497  Shooting Stars                755720     4.7    66   22.7   11450     68         9.7       77.8
+Wgdruidar  damage               394047  Goldrinn's Fang               212706     1.3    11   18.2   19337
+Wgdruidar  damage                    0  Melee                           6845     0.0     6   16.7    1141
+Wgdruidar  heal                 474683  Aessina's Renewal             954496    59.9    17    0.0   56147                6.7       50.0
+Wgdruidar  absorb               385787  Matted Fur                    409456    25.7    17    0.0   24086               26.7       61.1
+Wgdruidar  heal                   6262  Healthstone                   229678    14.4     1    0.0  229678      1
+Wgmagear   damage                 7268  Arcane Missiles              2281308    24.9   155   22.6   14718               31.9      100.0
+Wgmagear   damage                44425  Arcane Barrage               2201815    24.0   104   17.3   21171     77        21.3       97.7
+Wgmagear   damage                30451  Arcane Blast                 2041768    22.3    50   22.0   40835     50         7.9       74.4
+Wgmagear   damage               153640  Arcane Orb                    933349    10.2    45   31.1   20741
+Wgmagear   damage               210833  Touch of the Magi             703322     7.7    10    0.0   70332                4.6       53.5
+Wgmagear   damage                 1449  Arcane Explosion              532914     5.8   169   20.1    3153    127
+Wgmagear   damage              1295924  Prismatic Bolt                207877     2.3     1    0.0  207877      1        16.9       90.7
+Wgmagear   damage              1295939  Prismatic Bolt                125167     1.4     1    0.0  125167
+Wgmagear   damage               365350  Arcane Surge                  121442     1.3     4   25.0   30360      4
+Wgmagear   damage               449569  Meteorite                      25328     0.3     6    0.0    4221                5.4       65.1
+Andersar   damage               117418  Fists of Fury                3237551    24.6   106   30.2   30543
+Andersar   damage               100780  Tiger Palm                   2501923    19.0   102   32.4   24529    102         0.0        5.3
+Andersar   damage               185099  Rising Sun Kick              2371929    18.0    47   38.3   50467
+Andersar   damage                    0  Melee                        2361310    17.9   336   50.0    7028
+Andersar   damage               100784  Blackout Kick                1165556     8.8    72   13.9   16188     72         0.0       21.1
+Andersar   damage               107270  Spinning Crane Kick          1059859     8.0   102   29.4   10391                8.3       63.2
+Andersar   damage               228649  Blackout Kick                 425676     3.2    96   22.9    4434
+Andersar   damage               113656  Fists of Fury                  57382     0.4    19    0.0    3020     19        25.9      100.0
+Andersar   absorb               414143  Yu'lon's Grace                706862    78.3   181    0.0    3905               40.9      100.0
+Andersar   heal                   6262  Healthstone                   196060    21.7     1    0.0  196060      1
+Argyllar   damage               117014  Elemental Blast              5301147    32.7    29   51.7  182798     30        27.0       92.1
+Argyllar   damage               188196  Lightning Bolt               2839632    17.5    67   55.2   42383     67        16.8      100.0
+Argyllar   damage               285452  Lava Burst                   2617129    16.1    60  100.0   43619
+Argyllar   damage               188389  Flame Shock                  1629555    10.1   270   44.1    6035                0.0       36.8
+Argyllar   damage                77478  Earthquake                    876576     5.4   119    0.0    7366
+Argyllar   damage               120588  Elemental Blast Overload      868996     5.4    16   37.5   54312
+Argyllar   damage                45284  Lightning Bolt Overload       564673     3.5    51   62.7   11072
+Argyllar   damage               188443  Chain Lightning               452950     2.8    25   44.0   18118      9         0.0        5.3
+Argyllar   damage               170379  Earthen Rage                  422580     2.6   124   42.7    3408
+Argyllar   damage               285466  Lava Burst Overload           411162     2.5    28  100.0   14684
+Joelar     damage               146739  Corruption                   4334991    35.2   735   23.5    5898
+Joelar     damage              1257065  Dark Harvest                 2323917    18.9    61   11.5   38097                0.0        5.9
+Joelar     damage                48181  Haunt                        1398392    11.4    15   20.0   93226     16         9.8       82.4
+Joelar     damage                  980  Agony                        1013553     8.2   294   25.2    3447     25         9.9      100.0
+Joelar     damage               198590  Drain Soul                   1008031     8.2   141   14.9    7149     36         0.0       17.6
+Joelar     damage              1259790  Unstable Affliction           977640     7.9    73   23.3   13392     14        20.7       88.2
+Joelar     damage  pet 254505        0  Melee                         550655     4.5    78    6.4    7060
+Joelar     damage              1261153  Malefic Grasp                 335537     2.7    20   20.0   16777      5         0.0       29.4
+Joelar     damage  pet 103673        0  Melee                         220955     1.8    33    3.0    6696
+Joelar     damage               453176  Shadowbolt Volley              91731     0.7    17    5.9    5396     49
+Gunnarar   damage               383328  Final Verdict                7661084    33.1   160   36.2   47882    160        21.7      100.0
+Gunnarar   damage               408385  Crusading Strikes            4409941    19.0   262   39.7   16832                8.3       80.7
+Gunnarar   damage                24275  Hammer of Wrath              2866827    12.4    50   58.0   57337     43         0.0       19.3
+Gunnarar   damage                20271  Judgment                     2272701     9.8    59   45.8   38520     45         0.0        7.0
+Gunnarar   damage               184575  Blade of Justice             1783707     7.7    77   39.0   23165     77        14.9       96.5
+Gunnarar   damage               383346  Expurgation                  1717996     7.4   221   36.7    7774     95
+Gunnarar   damage               406957  Judgment                      461902     2.0    17   41.2   27171
+Gunnarar   damage               255937  Wake of Ashes                 446643     1.9    15   40.0   29776     16         0.0        1.8
+Gunnarar   damage              1260251  Execution Sentence            356690     1.5     8   25.0   44586
+Gunnarar   damage               405345  Wake of Ashes                 345030     1.5    14   64.3   24645
+Korbanar   damage                  585  Smite                        1317375    32.8    87   24.1   15142     87        12.4      100.0
+Korbanar   damage                47666  Penance                      1089142    27.1   135   14.8    8068
+Korbanar   damage               447448  Entropic Rift                 546225    13.6   194   22.2    2816    194
+Korbanar   damage                 8092  Mind Blast                    508452    12.6    11   18.2   46223     11         4.5       58.3
+Korbanar   damage                  589  Shadow Word: Pain             397364     9.9   157   22.9    2531     15         9.8      100.0
+Korbanar   damage                32379  Shadow Word: Death            120165     3.0     3   33.3   40055      3         0.0       25.0
+Korbanar   damage               132157  Holy Nova                      40889     1.0     3   33.3   13630      6
+Korbanar   absorb              1253593  Void Shield                 17545296    44.7  1422    0.0   12338     15        26.9      100.0
+Korbanar   heal                   2061  Flash Heal                   8307885    21.2    74   39.2  112269     74
+Korbanar   heal                  47750  Penance                      4715690    12.0   134   36.6   35192
+Elrondar   damage                    0  Melee                        1543657    24.7   238   35.7    6486
+Elrondar   damage               228478  Soul Cleave                   876009    14.0    65   36.9   13477
+Elrondar   damage               225919  Fracture                      647030    10.4    81   27.2    7988
+Elrondar   damage               225921  Fracture                      642112    10.3    81   28.4    7927
+Elrondar   damage               258922  Immolation Aura               534829     8.6   347   38.3    1541
+Elrondar   damage               389860  Sigil of Spite                534043     8.5    10   30.0   53404      7
+Elrondar   damage               204598  Sigil of Flame                486053     7.8    84   28.6    5786     13
+Elrondar   damage               212105  Fel Devastation               380377     6.1   105   21.9    3623
+Elrondar   damage               204021  Fiery Brand                   211110     3.4     6   33.3   35185      6         0.0       14.3
+Elrondar   damage               207771  Fiery Brand                   140487     2.2    49   22.4    2867
+Keelorar   damage              1246949  Shatter                     11743473    74.3   972   35.9   12082               25.8      100.0
+Keelorar   damage               228598  Ice Lance                    3188303    20.2   209   25.4   15255
+Keelorar   damage               205021  Ray of Frost                  774305     4.9    12    8.3   64525      2        10.9       53.8
+Keelorar   damage               228354  Flurry                        104057     0.7     7   42.9   14865
+Keelorar   damage                  122  Frost Nova                      4077     0.0    14   21.4     291      9
+Keelorar   damage                    0  Melee                            153     0.0     2    0.0      76
+Keelorar   absorb                11426  Ice Barrier                  1519585    57.9    64    0.0   23744      5        95.9       90.0
+Keelorar   heal                 414658  Ice Cold                      916140    34.9    40    0.0   22904      2
+Keelorar   heal                   6262  Healthstone                   190865     7.3     1    0.0  190865      1
+Maddoxar   damage                86392  Main Gauche                  4847095    44.1   361   29.6   13427               10.8       66.7
+Maddoxar   damage                    0  Melee                        3451484    31.4   468   40.6    7375
+Maddoxar   damage               193315  Sinister Strike              2204720    20.1   313   32.6    7044    313         0.0       16.7
+Maddoxar   damage                 2098  Dispatch                      208644     1.9    52   34.6    4012     52        11.8      100.0
+Maddoxar   damage                 8680  Wound Poison                  160762     1.5   345   28.7     466
+Maddoxar   damage               315341  Between the Eyes              119715     1.1    11   63.6   10883     11        14.7       83.3
+Maddoxar   heal                   6262  Healthstone                   191145    62.1     1    0.0  191145      1
+Maddoxar   absorb                31230  Cheat Death                   116761    37.9     1    0.0  116761
+Benesar    damage               383328  Final Verdict                7302557    33.6   154   35.1   47419    154        21.7      100.0
+Benesar    damage               408385  Crusading Strikes            3913832    18.0   234   39.7   16726                8.3       80.7
+Benesar    damage                24275  Hammer of Wrath              3009226    13.8    49   67.3   61413     43         0.0       19.3
+Benesar    damage                20271  Judgment                     1662996     7.6    53   24.5   31377     40         0.0        7.0
+Benesar    damage               184575  Blade of Justice             1582707     7.3    68   41.2   23275     68        14.9       96.5
+Benesar    damage               383346  Expurgation                  1503734     6.9   213   36.2    7060     81
+Benesar    damage               255937  Wake of Ashes                 543495     2.5    17   52.9   31970     17         0.0        1.8
+Benesar    damage              1260251  Execution Sentence            428028     2.0     8   50.0   53504
+Benesar    damage               403695  Truth's Wake                  375039     1.7    44   45.5    8524
+Benesar    damage               405350  Wake of Ashes                 371490     1.7    16   56.2   23218
+Gregoryar  damage               185358  Arcane Shot                  5828778    20.0   146   41.1   39923    146         8.7       92.9
+Gregoryar  damage                   75  Auto Shot                    5317676    18.3   189   56.1   28136      1         0.0       14.3
+Gregoryar  damage                19434  Aimed Shot                   4914308    16.9    55   43.6   89351     55        19.9      100.0
+Gregoryar  damage               257045  Rapid Fire                   3890999    13.4   285   42.8   13653    290        12.7       92.9
+Gregoryar  damage               212431  Explosive Shot               2856234     9.8    80   42.5   35703     16        12.9      100.0
+Gregoryar  damage                56641  Steady Shot                  2721193     9.3    72   40.3   37794     73
+Gregoryar  damage               257620  Multi-Shot                   1544564     5.3    72   29.2   21452     27
+Gregoryar  damage               269576  Master Marksman              1332490     4.6   145    0.0    9190    291         0.0       35.7
+Gregoryar  damage                53351  Kill Shot                     723407     2.5     8   37.5   90426      9
+Gregoryar  damage                    0  Melee                           4751     0.0     4   25.0    1188
+
+Deaths
+t     player       spell  ability             killer
+7:08  Hrwarrar   1288772  Soulcoil Rite       Nek'zali the Soulcoiler
+7:10  Kevynar    1288554  Latent Cultist      Nek'zali the Soulcoiler
+7:18  Andersar   1288772  Soulcoil Rite       Nek'zali the Soulcoiler
+7:19  Kozalar    1288554  Latent Cultist      Nek'zali the Soulcoiler
+7:19  Halseyar   1284109  Hollowing Strikes   Nek'zali the Soulcoiler
+7:24  Agdemar    1292034  Possession Barrage  Nek'zali the Soulcoiler
+7:24  Yvesar     1292034  Possession Barrage  Nek'zali the Soulcoiler
+7:25  Halseyar   1292034  Possession Barrage  Nek'zali the Soulcoiler
+7:46  Elrondar   1284109  Hollowing Strikes   Nek'zali the Soulcoiler
+7:52  Gregoryar  1288772  Soulcoil Rite       Nek'zali the Soulcoiler
+7:59  Gunnarar   1284109  Hollowing Strikes   Nek'zali the Soulcoiler
+8:06  Wgwarrar   1284109  Hollowing Strikes   Nek'zali the Soulcoiler
+8:16  Benesar    1292034  Possession Barrage  Nek'zali the Soulcoiler
+8:25  Wgmagear   1287434  Essence Rend        Nek'zali the Soulcoiler
+8:25  Sarsamar   1287434  Essence Rend        Nek'zali the Soulcoiler
+8:27  Fanleyar   1284109  Hollowing Strikes   Nek'zali the Soulcoiler
+8:30  Jaysonar   1288772  Soulcoil Rite       Nek'zali the Soulcoiler
+8:32  Joelar     1288772  Soulcoil Rite       Nek'zali the Soulcoiler
+8:34  Wgdruidar  1288772  Soulcoil Rite       Nek'zali the Soulcoiler
+8:36  Keelorar   1287434  Essence Rend        Nek'zali the Soulcoiler
+8:38  Maddoxar   1288772  Soulcoil Rite       Nek'zali the Soulcoiler
+8:38  Argyllar   1284109  Hollowing Strikes   Nek'zali the Soulcoiler
+8:54  Hrdruidar  1284109  Hollowing Strikes   Nek'zali the Soulcoiler
+8:56  Wghuntar   1288772  Soulcoil Rite       Nek'zali the Soulcoiler
+9:03  Hrwarrar   1284109  Hollowing Strikes   Nek'zali the Soulcoiler
+9:04  Korbanar   1288772  Soulcoil Rite       Nek'zali the Soulcoiler
+9:04  Zenetar    1288772  Soulcoil Rite       Nek'zali the Soulcoiler
+9:08  Kevynar    1284109  Hollowing Strikes   Nek'zali the Soulcoiler
+
+Targets
+ entry  name                     max_health  health_lost  damage_all  damage_players  players%  all/lost  killed
+259927  Nek'zali the Soulcoiler   223019344    215405733   215405733       215405733     100.0       1.0       0
+263050  Echo of Jawae              42934292     42934292    42934292        42934292     100.0       1.0       1
+263050  Echo of Jawae              42934292     42934292    42934292        42934292     100.0       1.0       1
+259417  Lady Liadrin                1852613            0     8098934               0       0.0                 0
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1276178     1276178         1276178     100.0       1.0       0
+261509  Restless Amani              1908191       124560      124560          124560     100.0       1.0       0
+261509  Restless Amani              1908191        88976       88976           88976     100.0       1.0       0
+261509  Restless Amani              1908191        41886       41886           41886     100.0       1.0       0
+261509  Restless Amani              1908191        37183       37183           37183     100.0       1.0       0
+261509  Restless Amani              1908191            0           0               0                           0
+261509  Restless Amani              1908191            0           0               0                           0
+261509  Restless Amani              1908191            0           0               0                           0
+261509  Restless Amani              1908191            0           0               0                           0
+261509  Restless Amani              1908191            0           0               0                           0
+
+check: health lost over the targets 342915111, damage_all 351014045, damage_players 342915111; player damage rows (amount only, absorbs and overkill excluded) 342915111
+reference: Warcraft Logs encounter 3470 difficulty 1, 30 kill fights; 2 live queries, 95 cached; 1.0 points
+(times PST (America/Los_Angeles; --utc for UTC); the rows: tools/telemetry/telemetry i1385an encounter 5 --json)
