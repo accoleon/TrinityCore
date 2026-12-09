@@ -141,15 +141,22 @@ namespace
         return false;
     }
 
-    // The target's copy of the aura that stands for the bot's own: the bot's aura, or, for an aura two casters cannot
-    // hold side by side on one target, whichever caster's copy the target holds (the bot's cast would only replace it).
+    // The target's copy of the aura that stands for the bot's own: the bot's aura; a creature's copy; or, for an aura two
+    // casters cannot hold side by side on one target, whichever caster's copy the target holds (the bot's cast would only
+    // replace it).
     Aura* OwnTargetAura(Unit* target, uint32 spellId, ObjectGuid caster)
     {
         if (Aura* own = target->GetAura(spellId, caster))
             return own;
 
         Aura* other = target->GetAura(spellId);
-        return other && !StacksAcrossCasters(other->GetSpellInfo()) ? other : nullptr;
+        if (!other)
+            return nullptr;
+        // A creature's copy (a boss's damage over time on a member) is not another player's cast of the bot's spell.
+        ObjectGuid const otherCaster = other->GetCasterGUID();
+        if (!otherCaster.IsPlayer() && !otherCaster.IsPet())
+            return other;
+        return !StacksAcrossCasters(other->GetSpellInfo()) ? other : nullptr;
     }
 
     // The bot's own damage over time effect: another player's copy of the same spell is a separate aura.
