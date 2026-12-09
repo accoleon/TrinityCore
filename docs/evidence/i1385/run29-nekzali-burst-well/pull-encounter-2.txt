@@ -1,0 +1,417 @@
+encounter 2: Nek'zali the Soulcoiler (3470), Raid Finder, map 3004, wipe, 9:54 (594.6 s), group 25, started 2026-12-09 12:52:58 PST
+
+Damage done
+player     spec                   role     ilvl  bot    amount    dps  share%  active%  cast/min  deaths  ref_dps  vs_ref  ref_share%  ref_n
+Hrwarraq   Warrior-Fury           dps     316.3  bot  44213835  74361    12.5     73.9      46.2       1    68831    1.08         3.4     21
+Gregoryaq  Hunter-Marksmanship    dps     317.8  bot  32933470  55389     9.3     82.2     164.9       1    89149    0.62         4.8     14
+Wgwarraq   Warrior-Arms           dps     301.8  bot  30254283  50883     8.6     71.1      39.9       1   109893    0.46         4.9     27
+Gunnaraq   Paladin-Retribution    dps     320.1  bot  30181839  50761     8.5     78.8      84.7       1    89894    0.56         3.9     57
+Benesaq    Paladin-Retribution    dps     320.1  bot  27569675  46368     7.8     75.2      81.0       1    89894    0.52         3.9     57
+Kevynar    Hunter-BeastMastery    dps     317.8  bot  18903230  31792     5.3     53.4      48.2       1   107545    0.30         5.4     58
+Argyllaq   Shaman-Elemental       dps     315.3  bot  17373985  29221     4.9     39.9      30.0       1   169454    0.17         7.7     38
+Keeloraq   Mage-Frost             dps     316.7  bot  16043676  26983     4.5     46.0      24.0       1    65500    0.41         3.5     13
+Wghuntaq   Hunter-Survival        dps     317.3  bot  15779541  26539     4.5     75.8      56.7       1    71765    0.37         3.4      5
+Andersaq   Monk-Windwalker        dps     301.3  bot  15446985  25980     4.4     59.2      30.8       2   145307    0.18         6.0     19
+Maddoxaq   Rogue-Outlaw           dps     311.1  bot  11225021  18879     3.2     74.1      45.3       1    72941    0.26         3.9      6
+Halseyaq   Warrior-Protection     tank    316.3  bot   9922152  16688     2.8     48.3      33.6       2    69859    0.24         3.1      9
+Sarsamaq   Druid-Balance          dps     316.1  bot   9883555  16623     2.8     26.5      20.0       1    61377    0.27         3.2     18
+Hrdruidaq  Druid-Balance          dps     319.3  bot   9653103  16235     2.7     22.4      17.6       1    61377    0.26         3.2     18
+Joelaq     Warlock-Affliction     dps     316.5  bot   9355570  15735     2.6     26.5      12.6       1    99834    0.16         4.2     17
+Agdemaq    Shaman-Restoration     healer  319.7  bot   9036551  15198     2.6     75.4     185.5       1    17050    0.89         0.8     29
+Wgdruidaq  Druid-Balance          dps     316.1  bot   8014960  13480     2.3     22.6      17.5       1    61377    0.22         3.2     18
+Yvesaq     Warlock-Affliction     dps     316.5  bot   7794494  13109     2.2     21.9      10.9       1    99834    0.13         4.2     17
+Kozalaq    Evoker-Devastation     dps     317.7  bot   6073691  10215     1.7     26.2      12.8       2   103898    0.10         4.9      8
+Jaysonaq   Monk-Mistweaver        healer  318.7  bot   4922606   8279     1.4     64.8      36.9       1    15326    0.54         0.8      7
+Elrondaq   DemonHunter-Vengeance  tank    316.5  bot   4854821   8165     1.4     48.6      91.1       1    51393    0.16         2.3      7
+Korbanaq   Priest-Discipline      healer  298.7  bot   4731572   7958     1.3     62.5      85.2       1    15550    0.51         1.1     12
+Wgmageaq   Mage-Arcane            dps     316.7  bot   4582271   7707     1.3     35.2      17.8       1   141517    0.05         5.4     43
+Fanleyaq   Paladin-Holy           healer  316.7  bot   2847777   4790     0.8     75.7      59.4       1    11299    0.42         0.6     35
+Zenetaq    Evoker-Preservation    healer  316.1  bot   1834874   3086     0.5     63.2      30.9       1     9335    0.33         0.4     12
+
+Healing done
+player     spec                   role     ilvl    amount     hps  share%  overheal%  ref_hps  vs_ref  ref_share%  ref_ovh%  ref_n
+Fanleyaq   Paladin-Holy           healer  316.7  69674728  117183    34.5       39.7    55600    2.11        16.2      60.9     35
+Jaysonaq   Monk-Mistweaver        healer  318.7  45997402   77361    22.7       28.9    52363    1.48        15.2      50.0      7
+Korbanaq   Priest-Discipline      healer  298.7  29018206   48804    14.4       19.4    70225    0.69        17.0      57.4     12
+Zenetaq    Evoker-Preservation    healer  316.1  21111145   35506    10.4       18.1    52592    0.68        13.4      70.2     12
+Agdemaq    Shaman-Restoration     healer  319.7  19000297   31956     9.4       14.6    45395    0.70        11.3      57.0     31
+Benesaq    Paladin-Retribution    dps     320.1   2414705    4061     1.2       31.1     5163    0.79         1.2      47.3     57
+Gunnaraq   Paladin-Retribution    dps     320.1   2207493    3713     1.1       23.9     5163    0.72         1.2      47.3     57
+Keeloraq   Mage-Frost             dps     316.7   2000200    3364     1.0        0.0     2358    1.43         0.7       0.8     10
+Elrondaq   DemonHunter-Vengeance  tank    316.5   1686997    2837     0.8       59.6    18465    0.15         4.5      63.6      7
+Argyllaq   Shaman-Elemental       dps     315.3   1318223    2217     0.7        0.0     1211    1.83         0.3      56.3     36
+Halseyaq   Warrior-Protection     tank    316.3   1147590    1930     0.6        0.0     6944    0.28         1.9      50.9      9
+Wghuntaq   Hunter-Survival        dps     317.3    950727    1599     0.5        0.0     3982    0.40         1.0      21.6      5
+Wgwarraq   Warrior-Arms           dps     301.8    889785    1496     0.4       28.8     4165    0.36         1.2      38.8     27
+Andersaq   Monk-Windwalker        dps     301.3    829377    1395     0.4                5297    0.26         1.3      45.3     19
+Hrdruidaq  Druid-Balance          dps     319.3    777951    1308     0.4       37.1     1655    0.79         0.4      17.5     18
+Wgdruidaq  Druid-Balance          dps     316.1    645351    1085     0.3       48.7     1655    0.66         0.4      17.5     18
+Kevynar    Hunter-BeastMastery    dps     317.8    630885    1061     0.3        0.0     1707    0.62         0.4      46.0     55
+Sarsamaq   Druid-Balance          dps     316.1    529688     891     0.3       64.2     1655    0.54         0.4      17.5     18
+Wgmageaq   Mage-Arcane            dps     316.7    458070     770     0.2        0.0     3447    0.22         0.9       8.4     33
+Maddoxaq   Rogue-Outlaw           dps     311.1    284578     479     0.1                3162    0.15         0.7      37.4      6
+Hrwarraq   Warrior-Fury           dps     316.3    274728     462     0.1       36.0     4515    0.10         1.1      52.8     21
+Gregoryaq  Hunter-Marksmanship    dps     317.8    202783     341     0.1        0.0     4490    0.08         1.4      40.1     12
+Joelaq     Warlock-Affliction     dps     316.5     92307     155     0.0       84.6     6549    0.02         1.7      22.4     17
+Yvesaq     Warlock-Affliction     dps     316.5     60201     101     0.0       62.5     6549    0.02         1.7      22.4     17
+
+Damage taken by player
+player     role      amount  absorbed   dtps  deaths
+Halseyaq   tank    13826672   1967756  23254       2
+Zenetaq    healer  12228751   1332514  20567       1
+Wghuntaq   dps     12225693   1392891  20562       1
+Maddoxaq   dps     11857091   1606552  19942       1
+Argyllaq   dps     11690265   1711911  19661       1
+Benesaq    dps     11354692   2498428  19097       1
+Agdemaq    healer  11249912   1344450  18921       1
+Fanleyaq   healer   9960230   1161712  16752       1
+Gunnaraq   dps      9852471   1087667  16570       1
+Keeloraq   dps      9603640   2277388  16152       1
+Andersaq   dps      9416511   1787817  15837       2
+Elrondaq   tank     9236296   1985186  15534       1
+Jaysonaq   healer   9214737   2538939  15498       1
+Wgwarraq   dps      8818720   1105977  14832       1
+Gregoryaq  dps      7923997   1808767  13327       1
+Hrwarraq   dps      7474002   1306362  12570       1
+Joelaq     dps      7403151   1256337  12451       1
+Kevynar    dps      7083964    620766  11914       1
+Korbanaq   healer   6894657   1022913  11596       1
+Hrdruidaq  dps      6747441   1308341  11348       1
+Yvesaq     dps      6331873    841282  10649       1
+Wgdruidaq  dps      6234209    912776  10485       1
+Wgmageaq   dps      5896436    725469   9917       1
+Sarsamaq   dps      5129057    629479   8626       1
+Kozalaq    dps      4781751    510205   8042       2
+
+Damage taken by ability (top 10)
+  spell  ability             attacker                    amount  share%  absorbed  hits  max_hit  victims
+1288772  Soulcoil Rite       Nek'zali the Soulcoiler  123129852    55.4  22254835  4297   124545       25
+1288554  Latent Cultist      Nek'zali the Soulcoiler   39168194    17.6   4710020   391   546440       23
+1287434  Essence Rend        Nek'zali the Soulcoiler   11730608     5.3   1588984   349   362663       17
+1284109  Hollowing Strikes   Nek'zali the Soulcoiler   10888346     4.9    887018   133   402190       14
+1307939  Corpse Blight       Nek'zali the Soulcoiler   10869707     4.9   2276660  4898     7616       25
+1294846  Anguished Echoes    Nek'zali the Soulcoiler    8062196     3.6    713215    53   188045       22
+1294729  Corpse Blight       Restless Amani             5009586     2.3   1180985   746     7936       25
+      0  Melee               Nek'zali the Soulcoiler    4636925     2.1    228537   143   129064       14
+1292034  Possession Barrage  Nek'zali the Soulcoiler    3026108     1.4    260396    31   375299        3
+1292899  Latent Cultist      Nek'zali the Soulcoiler    2222230     1.0    237201    16   175190       10
+
+Spells (top 10 per player)
+player     kind    source        spell  name                          amount  share%  hits  crit%     avg  casts  ref_share%  ref_used%
+Agdemaq    damage  pet 2523       3606  Searing Bolt                 5023912    55.6  1066    4.6    4713   1378
+Agdemaq    damage               285452  Lava Burst                   2428059    26.9    37   97.3   65623
+Agdemaq    damage               188196  Lightning Bolt                852963     9.4    18   16.7   47387     18        22.6       72.4
+Agdemaq    damage               188389  Flame Shock                   730045     8.1   228   19.3    3202               10.8       96.6
+Agdemaq    damage                    0  Melee                           1572     0.0     3    0.0     524
+Agdemaq    heal                   1064  Chain Heal                   6301443    33.2   271   23.2   23253     60        17.5       93.5
+Agdemaq    heal                  61295  Riptide                      4603652    24.2   660   22.6    6975     72         0.0       45.2
+Agdemaq    heal                  77472  Healing Wave                 3586679    18.9    45   17.8   79704     50         0.0        6.5
+Agdemaq    heal                  73921  Healing Rain                 2111037    11.1   648   23.8    3258    148        31.1      100.0
+Agdemaq    heal    pet 3527      52042  Healing Stream Totem         1469819     7.7   263   11.8    5589
+Yvesaq     damage               146739  Corruption                   4571029    58.6   807   25.5    5664
+Yvesaq     damage                48181  Haunt                         827495    10.6     8   37.5  103437      8         9.8       82.4
+Yvesaq     damage               198590  Drain Soul                    412332     5.3    59   13.6    6989     14         0.0       17.6
+Yvesaq     damage              1259790  Unstable Affliction           398923     5.1    32   28.1   12466      6        20.7       88.2
+Yvesaq     damage                  980  Agony                         372175     4.8   226   26.5    1647     18         9.9      100.0
+Yvesaq     damage  pet 254505        0  Melee                         361252     4.6    53    5.7    6816
+Yvesaq     damage              1257065  Dark Harvest                  292932     3.8     8   12.5   36616                0.0        5.9
+Yvesaq     damage              1261153  Malefic Grasp                 281655     3.6    17   17.6   16568      5         0.0       29.4
+Yvesaq     damage  pet 103673        0  Melee                         165786     2.1    24    4.2    6908
+Yvesaq     damage                  172  Corruption                     47002     0.6     8   25.0    5875      8         0.0       35.3
+Sarsamaq   damage               194153  Starfire                     2954950    29.9    66   24.2   44772     59        17.5       66.7
+Sarsamaq   damage               164812  Moonfire                     2777149    28.1   334   21.6    8315
+Sarsamaq   damage                78674  Starsurge                    2732811    27.7    35   22.9   78080     35        24.8       94.4
+Sarsamaq   damage               164815  Sunfire                       579520     5.9   102   13.7    5682                0.0       44.4
+Sarsamaq   damage               202497  Shooting Stars                570235     5.8    50   20.0   11405     51         9.7       77.8
+Sarsamaq   damage               394047  Goldrinn's Fang               262064     2.7    11   45.5   23824
+Sarsamaq   damage                    0  Melee                           6826     0.1     7    0.0     975
+Sarsamaq   heal                 474683  Aessina's Renewal             324788    61.3    10    0.0   32479                6.7       50.0
+Sarsamaq   absorb               385787  Matted Fur                    204900    38.7    12    0.0   17075               26.7       61.1
+Halseyaq   damage                 6572  Revenge                      4616298    46.5   130   30.8   35510    114         7.7       66.7
+Halseyaq   damage               236282  Devastator                   1166581    11.8   129   26.4    9043                9.3      100.0
+Halseyaq   damage                23922  Shield Slam                  1065193    10.7    30   36.7   35506     30        27.0      100.0
+Halseyaq   damage                 6343  Thunder Clap                 1058521    10.7    46   28.3   23011     22        21.6      100.0
+Halseyaq   damage               260798  Execute                       694517     7.0    11   36.4   63138
+Halseyaq   damage               385954  Shield Charge                 638111     6.4    14   42.9   45579
+Halseyaq   damage                    0  Melee                         604677     6.1   129   30.2    4687
+Halseyaq   damage                57755  Heroic Throw                   56594     0.6    25   40.0    2264     25
+Halseyaq   damage               126664  Charge                         16527     0.2    12   33.3    1377
+Halseyaq   damage               202168  Impending Victory               5133     0.1     2    0.0    2566      2
+Fanleyaq   damage                25912  Holy Shock                   1321437    46.4    58   36.2   22783
+Fanleyaq   damage               275773  Judgment                      588996    20.7    21   52.4   28047     21        27.0      100.0
+Fanleyaq   damage              1241413  Hammer of Wrath               572930    20.1     8   87.5   71616      8         0.0       37.1
+Fanleyaq   damage               415091  Shield of the Righteous       206641     7.3     8   50.0   25830      4         1.4       51.4
+Fanleyaq   damage                81297  Consecration                  131163     4.6   219   29.7     599    181
+Fanleyaq   damage                    0  Melee                          26610     0.9    13   69.2    2047
+Fanleyaq   heal                  85222  Light of Dawn               34992460    50.2  2071    0.0   16896    100        12.2       62.9
+Fanleyaq   heal                  53652  Beacon of Light             15989482    22.9  2007    0.0    7967                9.7       71.4
+Fanleyaq   heal                  25914  Holy Shock                   8981750    12.9    88   40.9  102065
+Fanleyaq   heal                  19750  Flash of Light               6004656     8.6    99   31.3   60653     99         0.0        8.6
+Jaysonaq   damage               468179  Rushing Wind Kick            2933698    59.6    51   19.6   57523                0.0       28.6
+Jaysonaq   damage               457917  Courage of the White Tiger   1162469    23.6    33   27.3   35226                0.0       42.9
+Jaysonaq   damage               443038  Celestial Conduit             555836    11.3    21   19.0   26468
+Jaysonaq   damage               107270  Spinning Crane Kick            71772     1.5    21   14.3    3418                0.0       14.3
+Jaysonaq   damage               228649  Blackout Kick                  65515     1.3     6   16.7   10919
+Jaysonaq   damage                    0  Melee                          53065     1.1    12    8.3    4422
+Jaysonaq   damage               100780  Tiger Palm                     52206     1.1     9   11.1    5801      9         0.0       42.9
+Jaysonaq   damage               100784  Blackout Kick                  28045     0.6     2   50.0   14022      2        11.2       71.4
+Jaysonaq   absorb              1260681  Chi Cocoon                  11057982    24.0   823    0.0   13436
+Jaysonaq   heal                 119611  Renewing Mist                4970128    10.8  1292   19.2    3847                9.9       57.1
+Hrwarraq   damage                96103  Raging Blow                  8399107    19.0   127   39.4   66135
+Hrwarraq   damage               335098  Crushing Blow                8066351    18.2    82   56.1   98370
+Hrwarraq   damage                85384  Raging Blow                  4333179     9.8   126   44.4   34390
+Hrwarraq   damage                    0  Melee                        3787588     8.6   568   32.4    6668
+Hrwarraq   damage              1299944  Rampaging Ruin               3755450     8.5   220   38.6   17070
+Hrwarraq   damage               335100  Crushing Blow                3699769     8.4    75   56.0   49330
+Hrwarraq   damage                23881  Bloodthirst                  1820868     4.1    32   21.9   56902     25         0.0       28.6
+Hrwarraq   damage               335096  Bloodbath                    1538897     3.5    20   50.0   76945     17         0.0       28.6
+Hrwarraq   damage               280849  Execute                      1127149     2.5    26   42.3   43352
+Hrwarraq   damage               385060  Odyn's Fury                   963539     2.2    58   37.9   16613
+Hrdruidaq  damage               194153  Starfire                     2806610    29.1    44   54.5   63787     40        17.5       66.7
+Hrdruidaq  damage                78674  Starsurge                    2609651    27.0    30   23.3   86988     30        24.8       94.4
+Hrdruidaq  damage               164812  Moonfire                     2424569    25.1   285   18.2    8507
+Hrdruidaq  damage               164815  Sunfire                       959499     9.9   148   23.6    6483                0.0       44.4
+Hrdruidaq  damage               202497  Shooting Stars                666451     6.9    50   26.0   13329     52         9.7       77.8
+Hrdruidaq  damage               394047  Goldrinn's Fang               179085     1.9     9   22.2   19898
+Hrdruidaq  damage                    0  Melee                           7238     0.1     5    0.0    1448
+Hrdruidaq  heal                 474683  Aessina's Renewal             577857    74.3    10    0.0   57786                6.7       50.0
+Hrdruidaq  absorb               385787  Matted Fur                    200094    25.7     6    0.0   33349               26.7       61.1
+Zenetaq    damage               356995  Disintegrate                  724672    39.5    24   33.3   30195      6        24.8       58.3
+Zenetaq    damage               357209  Fire Breath                   695019    37.9    72   29.2    9653
+Zenetaq    damage               361500  Living Flame                  384374    20.9     6   16.7   64062
+Zenetaq    damage               362969  Azure Strike                   21753     1.2     2    0.0   10876      2
+Zenetaq    damage                    0  Melee                           9056     0.5    11    0.0     823
+Zenetaq    heal                 355941  Dream Breath                11034905    52.3  1895    0.0    5823
+Zenetaq    heal                 361509  Living Flame                 4726918    22.4    31   35.5  152481
+Zenetaq    heal                 355916  Emerald Blossom              1865045     8.8   106   31.1   17595     27
+Zenetaq    heal                 361195  Verdant Embrace              1471026     7.0    16    0.0   91939
+Zenetaq    heal                1256581  Merithra's Blessing           486942     2.3    57    0.0    8543     12         6.3       75.0
+Kozalaq    damage               356995  Disintegrate                 1945107    32.0    89   23.6   21855     17        52.2      100.0
+Kozalaq    damage               353759  Deep Breath                   852758    14.0    27   40.7   31584
+Kozalaq    damage               441172  Melt Armor                    691404    11.4    44   31.8   15714
+Kozalaq    damage               434481  Bombardments                  634143    10.4    31   19.4   20456                8.0       87.5
+Kozalaq    damage               362969  Azure Strike                  632688    10.4    39   25.6   16223     37         0.0       12.5
+Kozalaq    damage               359077  Eternity Surge                575698     9.5    10   30.0   57570
+Kozalaq    damage               357209  Fire Breath                   343926     5.7    72   20.8    4777
+Kozalaq    damage               361500  Living Flame                  276158     4.5    11   36.4   25105
+Kozalaq    damage               357212  Pyre                          117330     1.9     3   66.7   39110
+Kozalaq    damage                    0  Melee                           4479     0.1     7   14.3     640
+Wgwarraq   damage              1269383  Heroic Strike                7473576    24.7    65   41.5  114978     60         0.0       18.5
+Wgwarraq   damage               260798  Execute                      7441255    24.6   120   33.3   62010
+Wgwarraq   damage                 7384  Overpower                    5148809    17.0   108   38.0   47674     95        10.1       66.7
+Wgwarraq   damage                    0  Melee                        3270560    10.8   186   22.6   17584
+Wgwarraq   damage                12294  Mortal Strike                3050181    10.1    56   39.3   54468     51        16.5      100.0
+Wgwarraq   damage               262115  Deep Wounds                  1613151     5.3   338   29.6    4773
+Wgwarraq   damage                50622  Bladestorm                   1590343     5.3    68   36.8   23387
+Wgwarraq   damage               167105  Colossus Smash                442891     1.5    28   14.3   15818     19
+Wgwarraq   damage                  845  Cleave                        190930     0.6     9   44.4   21214      6
+Wgwarraq   damage                57755  Heroic Throw                   27508     0.1    11   45.5    2501     11
+Wghuntaq   damage               186270  Raptor Strike                3580943    22.7   127   37.0   28196    127        19.2      100.0
+Wghuntaq   damage  pet 42722    259277  Kill Command                 3368081    21.3   104   10.6   32385
+Wghuntaq   damage                    0  Melee                        2519395    16.0   144   29.9   17496
+Wghuntaq   damage               265157  Wildfire Bomb                1665427    10.6    55   27.3   30280
+Wghuntaq   damage              1261215  Boomstick                    1546463     9.8    40   32.5   38662                0.0       40.0
+Wghuntaq   damage               269747  Wildfire Bomb                1196693     7.6   312   36.2    3836
+Wghuntaq   damage  pet 42722     17253  Bite                          679647     4.3   124    4.8    5481    134
+Wghuntaq   damage              1266081  Moonlight Chakram             590448     3.7    35   34.3   16870
+Wghuntaq   damage  pet 42722         0  Melee                         449523     2.8   186    3.2    2417
+Wghuntaq   damage               193265  Hatchet Toss                  182921     1.2    31   32.3    5901     31
+Wgdruidaq  damage               194153  Starfire                     2410133    30.1    50   26.0   48203     48        17.5       66.7
+Wgdruidaq  damage               164812  Moonfire                     2091882    26.1   245   24.1    8538
+Wgdruidaq  damage                78674  Starsurge                    1948205    24.3    27   11.1   72156     28        24.8       94.4
+Wgdruidaq  damage               164815  Sunfire                       897657    11.2   154   18.2    5829                0.0       44.4
+Wgdruidaq  damage               202497  Shooting Stars                490293     6.1    45   15.6   10895     45         9.7       77.8
+Wgdruidaq  damage               394047  Goldrinn's Fang               163620     2.0     9   11.1   18180
+Wgdruidaq  damage                    0  Melee                          13170     0.2     9   44.4    1463
+Wgdruidaq  heal                 474683  Aessina's Renewal             440623    68.3    10    0.0   44062                6.7       50.0
+Wgdruidaq  absorb               385787  Matted Fur                    204728    31.7    13    0.0   15748               26.7       61.1
+Wgmageaq   damage                 7268  Arcane Missiles              1028133    22.4    76   15.8   13528               31.9      100.0
+Wgmageaq   damage                44425  Arcane Barrage                975952    21.3    42   14.3   23237     38        21.3       97.7
+Wgmageaq   damage                30451  Arcane Blast                  786271    17.2    23    4.3   34186     23         7.9       74.4
+Wgmageaq   damage               153640  Arcane Orb                    561157    12.2    27   25.9   20784
+Wgmageaq   damage              1295924  Prismatic Bolt                349539     7.6     2    0.0  174770      2        16.9       90.7
+Wgmageaq   damage                 1449  Arcane Explosion              340716     7.4   110   19.1    3097     70
+Wgmageaq   damage               210833  Touch of the Magi             250545     5.5     4    0.0   62636                4.6       53.5
+Wgmageaq   damage              1295939  Prismatic Bolt                211101     4.6     2    0.0  105550
+Wgmageaq   damage               365350  Arcane Surge                   64767     1.4     3    0.0   21589      3
+Wgmageaq   damage               449569  Meteorite                      13326     0.3     2   50.0    6663                5.4       65.1
+Andersaq   damage               185099  Rising Sun Kick              3061330    19.8    59   45.8   51887
+Andersaq   damage               117418  Fists of Fury                2925637    18.9   105   22.9   27863
+Andersaq   damage               100780  Tiger Palm                   2762639    17.9   122   25.4   22645    122         0.0        5.3
+Andersaq   damage                    0  Melee                        2609209    16.9   382   48.2    6830
+Andersaq   damage               107270  Spinning Crane Kick          1956915    12.7   197   27.4    9934                8.3       63.2
+Andersaq   damage               100784  Blackout Kick                1514165     9.8    80   31.2   18927     80         0.0       21.1
+Andersaq   damage               228649  Blackout Kick                 543824     3.5   118   28.8    4609
+Andersaq   damage               113656  Fists of Fury                  73266     0.5    23    8.7    3185     23        25.9      100.0
+Andersaq   absorb               414143  Yu'lon's Grace                829377   100.0   225    0.0    3686               40.9      100.0
+Argyllaq   damage               117014  Elemental Blast              5494666    31.6    31   45.2  177247     31        27.0       92.1
+Argyllaq   damage               285452  Lava Burst                   4852086    27.9   108   99.1   44927
+Argyllaq   damage               188389  Flame Shock                  1982860    11.4   335   38.8    5919                0.0       36.8
+Argyllaq   damage                77478  Earthquake                   1513207     8.7   203    0.0    7454
+Argyllaq   damage               120588  Elemental Blast Overload     1336871     7.7    17   70.6   78639
+Argyllaq   damage               285466  Lava Burst Overload           847924     4.9    57   98.2   14876
+Argyllaq   damage               188443  Chain Lightning               497265     2.9    28   42.9   17759      9         0.0        5.3
+Argyllaq   damage               170379  Earthen Rage                  477846     2.8   137   42.3    3488
+Argyllaq   damage               188196  Lightning Bolt                285769     1.6    10   40.0   28577     10        16.8      100.0
+Argyllaq   damage                45284  Lightning Bolt Overload        40991     0.2     4   50.0   10248
+Joelaq     damage               146739  Corruption                   3947217    42.2   709   23.0    5567
+Joelaq     damage              1257065  Dark Harvest                 1143638    12.2    29   17.2   39436                0.0        5.9
+Joelaq     damage                48181  Haunt                         938953    10.0     9   33.3  104328      9         9.8       82.4
+Joelaq     damage                  980  Agony                         762852     8.2   214   21.0    3565     17         9.9      100.0
+Joelaq     damage              1259790  Unstable Affliction           667457     7.1    56   23.2   11919     10        20.7       88.2
+Joelaq     damage               198590  Drain Soul                    571872     6.1    81   18.5    7060     17         0.0       17.6
+Joelaq     damage              1261153  Malefic Grasp                 506980     5.4    32   15.6   15843      8         0.0       29.4
+Joelaq     damage  pet 254505        0  Melee                         490884     5.2    70    8.6    7013
+Joelaq     damage  pet 103673        0  Melee                         213605     2.3    31    6.5    6890
+Joelaq     damage               453176  Shadowbolt Volley              67696     0.7    10   30.0    6770     25
+Gunnaraq   damage               383328  Final Verdict                9993842    33.1   196   44.4   50989    196        21.7      100.0
+Gunnaraq   damage               408385  Crusading Strikes            5617872    18.6   337   38.0   16670                8.3       80.7
+Gunnaraq   damage                24275  Hammer of Wrath              3509475    11.6    65   56.9   53992     49         0.0       19.3
+Gunnaraq   damage               383346  Expurgation                  2540530     8.4   292   43.5    8700    126
+Gunnaraq   damage                20271  Judgment                     2325988     7.7    63   41.3   36920     47         0.0        7.0
+Gunnaraq   damage               184575  Blade of Justice             2168056     7.2    90   43.3   24090     90        14.9       96.5
+Gunnaraq   damage                53385  Divine Storm                  738185     2.4    19   73.7   38852      3         0.0        1.8
+Gunnaraq   damage               403695  Truth's Wake                  568864     1.9    63   44.4    9030
+Gunnaraq   damage              1260251  Execution Sentence            535035     1.8    11   36.4   48640
+Gunnaraq   damage               255937  Wake of Ashes                 531692     1.8    22   13.6   24168     17         0.0        1.8
+Korbanaq   damage                  585  Smite                        1566534    33.1   106   19.8   14779    106        12.4      100.0
+Korbanaq   damage                47666  Penance                      1410383    29.8   161   21.1    8760
+Korbanaq   damage               447448  Entropic Rift                 663879    14.0   234   23.1    2837    234
+Korbanaq   damage                 8092  Mind Blast                    623639    13.2    14   14.3   44546     14         4.5       58.3
+Korbanaq   damage                  589  Shadow Word: Pain             322708     6.8   136   14.7    2373     13         9.8      100.0
+Korbanaq   damage                32379  Shadow Word: Death             93528     2.0     3   33.3   31176      3         0.0       25.0
+Korbanaq   damage               132157  Holy Nova                      50901     1.1     3   66.7   16967      4
+Korbanaq   absorb              1253593  Void Shield                 12939411    44.6  1274    0.0   10157     12        26.9      100.0
+Korbanaq   heal                   2061  Flash Heal                   4510574    15.5    38   39.5  118699     38
+Korbanaq   absorb                   17  Power Word: Shield           4023707    13.9   335    0.0   12011     50         0.0       25.0
+Elrondaq   damage                    0  Melee                         932974    19.2   165   28.5    5654
+Elrondaq   damage               258922  Immolation Aura               599888    12.4   411   39.7    1460
+Elrondaq   damage               228478  Soul Cleave                   565287    11.6    47   31.9   12027
+Elrondaq   damage               389860  Sigil of Spite                491327    10.1    10   30.0   49133      6
+Elrondaq   damage               225919  Fracture                      437690     9.0    53   39.6    8258
+Elrondaq   damage               204598  Sigil of Flame                427969     8.8    75   29.3    5706     12
+Elrondaq   damage               225921  Fracture                      422617     8.7    53   37.7    7974
+Elrondaq   damage               212105  Fel Devastation               336739     6.9    92   30.4    3660
+Elrondaq   damage               204021  Fiery Brand                   201778     4.2     7   28.6   28825      7         0.0       14.3
+Elrondaq   damage               207771  Fiery Brand                   160346     3.3    57   28.1    2813
+Keeloraq   damage              1246949  Shatter                     12603872    78.6  1212   32.8   10399               25.8      100.0
+Keeloraq   damage               228598  Ice Lance                    3235117    20.2   215   19.1   15047
+Keeloraq   damage               228354  Flurry                        201678     1.3    14   35.7   14406
+Keeloraq   damage                  122  Frost Nova                      2706     0.0    10   10.0     271      9
+Keeloraq   damage                    0  Melee                            303     0.0     3   33.3     101
+Keeloraq   absorb                11426  Ice Barrier                  1084060    54.2    55    0.0   19710      4        95.9       90.0
+Keeloraq   heal                 414658  Ice Cold                      916140    45.8    40    0.0   22904      2
+Maddoxaq   damage                86392  Main Gauche                  4925613    43.9   364   30.8   13532               10.8       66.7
+Maddoxaq   damage                    0  Melee                        3352694    29.9   486   33.5    6899
+Maddoxaq   damage               193315  Sinister Strike              2422402    21.6   343   34.7    7062    343         0.0       16.7
+Maddoxaq   damage                 2098  Dispatch                      197914     1.8    55   21.8    3598     55        11.8      100.0
+Maddoxaq   damage                 8680  Wound Poison                  181656     1.6   382   31.7     476
+Maddoxaq   damage               315341  Between the Eyes              144742     1.3    13   76.9   11134     13        14.7       83.3
+Maddoxaq   absorb                31230  Cheat Death                   284578   100.0     1    0.0  284578
+Benesaq    damage               383328  Final Verdict                9194478    33.3   184   40.2   49970    184        21.7      100.0
+Benesaq    damage               408385  Crusading Strikes            5237225    19.0   327   32.4   16016                8.3       80.7
+Benesaq    damage                24275  Hammer of Wrath              2976601    10.8    55   54.5   54120     43         0.0       19.3
+Benesaq    damage                20271  Judgment                     2473778     9.0    80   35.0   30922     49         0.0        7.0
+Benesaq    damage               383346  Expurgation                  2232895     8.1   291   39.5    7673    115
+Benesaq    damage               184575  Blade of Justice             2063821     7.5    85   45.9   24280     85        14.9       96.5
+Benesaq    damage               255937  Wake of Ashes                 664844     2.4    21   52.4   31659     18         0.0        1.8
+Benesaq    damage              1260251  Execution Sentence            569006     2.1    11   45.5   51728
+Benesaq    damage                53385  Divine Storm                  520552     1.9    16   43.8   32534      6         0.0        1.8
+Benesaq    damage               405350  Wake of Ashes                 444826     1.6    22   36.4   20219
+Gregoryaq  damage                   75  Auto Shot                    6378756    19.4   231   55.8   27614      2         0.0       14.3
+Gregoryaq  damage               257045  Rapid Fire                   5319572    16.2   397   40.1   13399    397        12.7       92.9
+Gregoryaq  damage               185358  Arcane Shot                  5210828    15.8   139   33.8   37488    140         8.7       92.9
+Gregoryaq  damage                19434  Aimed Shot                   5187509    15.8    62   37.1   83670     62        19.9      100.0
+Gregoryaq  damage               257620  Multi-Shot                   2917596     8.9   126   40.5   23156     51
+Gregoryaq  damage               212431  Explosive Shot               2635407     8.0    75   40.0   35139     16        12.9      100.0
+Gregoryaq  damage                56641  Steady Shot                  2498282     7.6    66   40.9   37853     66
+Gregoryaq  damage               269576  Master Marksman              1374100     4.2   185    0.0    7428    342         0.0       35.7
+Gregoryaq  damage                53351  Kill Shot                     945241     2.9     9   77.8  105027      9
+Gregoryaq  damage  pet 42717     17253  Bite                          261960     0.8   111    6.3    2360    122
+Kevynar    damage               217200  Barbed Shot                  6348471    33.6   375   40.0   16929     37        16.2       96.6
+Kevynar    damage                   75  Auto Shot                    5086260    26.9   216   29.6   23548      1         8.8       91.4
+Kevynar    damage               193455  Cobra Shot                   2675851    14.2    78   60.3   34306     79        11.6       86.2
+Kevynar    damage  pet 42717   1264355  Wild Thrash                  1764752     9.3    66    7.6   26739
+Kevynar    damage  pet 42717     83381  Kill Command                 1502250     7.9    74    1.4   20301
+Kevynar    damage  pet 42717     17253  Bite                         1179090     6.2   128    5.5    9212    136
+Kevynar    damage  pet 42717         0  Melee                         346556     1.8   172    4.1    2015
+Kevynar    heal                 109304  Exhilaration                  515010    81.6     2    0.0  257505      2         0.0        7.3
+Kevynar    heal                 385540  Rejuvenating Wind             115875    18.4     9    0.0   12875      2
+
+Deaths
+t     player       spell  ability             killer
+4:56  Andersaq   1288554  Latent Cultist      Nek'zali the Soulcoiler
+4:57  Kozalaq    1288554  Latent Cultist      Nek'zali the Soulcoiler
+4:59  Sarsamaq   1288554  Latent Cultist      Nek'zali the Soulcoiler
+5:03  Wgmageaq   1288554  Latent Cultist      Nek'zali the Soulcoiler
+5:03  Hrdruidaq  1288772  Soulcoil Rite       Nek'zali the Soulcoiler
+5:03  Yvesaq     1294846  Anguished Echoes    Nek'zali the Soulcoiler
+5:03  Kozalaq    1294846  Anguished Echoes    Nek'zali the Soulcoiler
+5:06  Wgdruidaq  1294846  Anguished Echoes    Nek'zali the Soulcoiler
+5:06  Joelaq     1294846  Anguished Echoes    Nek'zali the Soulcoiler
+7:47  Halseyaq   1284109  Hollowing Strikes   Nek'zali the Soulcoiler
+8:00  Keeloraq   1288554  Latent Cultist      Nek'zali the Soulcoiler
+8:09  Elrondaq   1284109  Hollowing Strikes   Nek'zali the Soulcoiler
+8:15  Hrwarraq   1284109  Hollowing Strikes   Nek'zali the Soulcoiler
+8:25  Gregoryaq  1292034  Possession Barrage  Nek'zali the Soulcoiler
+8:36  Kevynar    1288554  Latent Cultist      Nek'zali the Soulcoiler
+8:37  Korbanaq   1287434  Essence Rend        Nek'zali the Soulcoiler
+8:41  Gunnaraq   1284109  Hollowing Strikes   Nek'zali the Soulcoiler
+8:41  Andersaq   1287434  Essence Rend        Nek'zali the Soulcoiler
+8:47  Benesaq    1287434  Essence Rend        Nek'zali the Soulcoiler
+8:57  Wgwarraq         0  Melee               Nek'zali the Soulcoiler
+9:05  Argyllaq   1284109  Hollowing Strikes   Nek'zali the Soulcoiler
+9:15  Halseyaq   1288554  Latent Cultist      Nek'zali the Soulcoiler
+9:15  Fanleyaq   1284109  Hollowing Strikes   Nek'zali the Soulcoiler
+9:23  Maddoxaq         0  Melee               Nek'zali the Soulcoiler
+9:28  Wghuntaq   1288772  Soulcoil Rite       Nek'zali the Soulcoiler
+9:34  Jaysonaq   1284109  Hollowing Strikes   Nek'zali the Soulcoiler
+9:44  Agdemaq    1284109  Hollowing Strikes   Nek'zali the Soulcoiler
+9:54  Zenetaq    1287434  Essence Rend        Nek'zali the Soulcoiler
+
+Targets
+ entry  name                     max_health  health_lost  damage_all  damage_players  players%  all/lost  killed
+259927  Nek'zali the Soulcoiler   223019344    212968892   212968892       212968892     100.0       1.0       0
+263050  Echo of Jawae              42934292     42934292    42934292        42934292     100.0       1.0       1
+263050  Echo of Jawae              42934292     42934292    42934292        42934292     100.0       1.0       1
+259417  Lady Liadrin                1852613            0    17697312               0       0.0                 0
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191       594627      594627          594627     100.0       1.0       0
+261509  Restless Amani              1908191       135837      135837          135837     100.0       1.0       0
+261509  Restless Amani              1908191        78686       78686           78686     100.0       1.0       0
+261509  Restless Amani              1908191        60239       60239           60239     100.0       1.0       0
+261509  Restless Amani              1908191        56057       56057           56057     100.0       1.0       0
+261509  Restless Amani              1908191        47304       47304           47304     100.0       1.0       0
+261509  Restless Amani              1908191        44488       44488           44488     100.0       1.0       0
+261509  Restless Amani              1908191        12738       12738           12738     100.0       1.0       0
+261509  Restless Amani              1908191         4290        4290            4290     100.0       1.0       0
+261509  Restless Amani              1908191            0           0               0                           0
+261509  Restless Amani              1908191            0           0               0                           0
+261509  Restless Amani              1908191            0           0               0                           0
+261509  Restless Amani              1908191            0           0               0                           0
+261509  Restless Amani              1908191            0           0               0                           0
+
+check: health lost over the targets 341851944, damage_all 359549256, damage_players 341851944; player damage rows (amount only, absorbs and overkill excluded) 341851944
+reference: Warcraft Logs encounter 3470 difficulty 1, 30 kill fights; 2 live queries, 95 cached; 1.0 points
+(times PST (America/Los_Angeles; --utc for UTC); the rows: tools/telemetry/telemetry i1385am encounter 2 --json)
