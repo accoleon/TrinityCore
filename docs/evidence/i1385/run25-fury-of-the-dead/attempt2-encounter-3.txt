@@ -1,0 +1,347 @@
+encounter 3: The Coiled Altar (3429), Raid Finder, map 3004, kill, 6:55 (415.3 s), group 25, started 2026-12-09 11:20:38 PST
+
+Damage done
+player     spec                   role     ilvl  bot    amount     dps  share%  active%  cast/min  deaths  ref_dps  vs_ref  ref_share%  ref_n
+Hrwarrgi   Warrior-Fury           dps     316.3  bot  46212925  111283    10.1     97.3      61.4       0    64155    1.73         3.4     13
+Argyllgi   Shaman-Elemental       dps     315.3  bot  29812789   71791     6.5     90.7      66.0       0    97090    0.74         4.5     19
+Sarsamgi   Druid-Balance          dps     316.1  bot  29022332   69887     6.4     98.7      64.9       0    69478    1.01         3.3     22
+Wgdruidgi  Druid-Balance          dps     316.1  bot  28253040   68035     6.2     98.2      62.9       0    69478    0.98         3.3     22
+Gregorygi  Hunter-Marksmanship    dps     317.8  bot  27970911   67355     6.1     91.7     159.2       0   128905    0.52         5.8     16
+Benesgi    Paladin-Retribution    dps     320.1  bot  27836145   67031     6.1     90.9      99.4       0   125762    0.53         6.0     53
+Hrdruidgi  Druid-Balance          dps     319.3  bot  27387933   65952     6.0     98.0      58.7       0    69478    0.95         3.3     22
+Keelorgi   Mage-Frost             dps     316.7  bot  26268227   63255     5.8     99.4      50.7       0    97118    0.65         4.7     30
+Gunnargi   Paladin-Retribution    dps     320.1  bot  24924519   60020     5.5     85.8      96.5       0   125762    0.48         6.0     53
+Wgwarrgi   Warrior-Arms           dps     316.5  bot  24511280   59024     5.4     83.9      45.8       0   126606    0.47         5.7     29
+Wgmagegi   Mage-Arcane            dps     316.7  bot  18545486   44659     4.1     84.8      38.6       0   125025    0.36         5.4     47
+Kevyngi    Hunter-BeastMastery    dps     317.8  bot  18084332   43548     4.0     65.7      62.7       0   111422    0.39         4.7     59
+Andersgi   Monk-Windwalker        dps     318.2  bot  17463431   42053     3.8     71.0      36.4       0    90047    0.47         3.8     14
+Halseygi   Warrior-Protection     tank    316.3  bot  16551387   39857     3.6     95.5      61.4       0    59890    0.67         2.7      8
+Yvesgi     Warlock-Affliction     dps     316.5  bot  16065681   38687     3.5     98.4      57.5       0    86425    0.45         4.4      8
+Wghuntgi   Hunter-Survival        dps     317.3  bot  14900863   35882     3.3     85.6      63.4       0   137259    0.26         6.3     10
+Joelgi     Warlock-Affliction     dps     316.5  bot  13664664   32905     3.0     96.5      56.6       0    86425    0.38         4.4      8
+Kozalgi    Evoker-Devastation     dps     317.7  bot  12722645   30637     2.8     88.6      35.3       0   166105    0.18         6.1      5
+Maddoxgi   Rogue-Outlaw           dps     311.1  bot  11449852   27572     2.5     96.4      58.5       0    78294    0.35         4.5      5
+Elrondgi   DemonHunter-Vengeance  tank    316.5  bot   7574278   18239     1.7     98.9     126.1       0    41673    0.44         2.2     10
+Agdemgi    Shaman-Restoration     healer  316.7  bot   5280326   12715     1.2     81.1      94.5       0    14182    0.90         0.7     30
+Korbangi   Priest-Discipline      healer  313.3  bot   5131892   12358     1.1     82.9     182.5       0    21887    0.56         1.0      8
+Jaysongi   Monk-Mistweaver        healer  318.7  bot   2552645    6147     0.6     68.3      40.3       0    20649    0.30         1.1     12
+Zenetgi    Evoker-Preservation    healer  316.1  bot   1792406    4316     0.4     71.6      33.1       0     4787    0.90         0.2      9
+Fanleygi   Paladin-Holy           healer  319.7  bot   1467587    3534     0.3     95.4      54.2       0    10940    0.32         0.5     26
+
+Healing done
+player     spec                   role     ilvl     amount     hps  share%  overheal%  ref_hps  vs_ref  ref_share%  ref_ovh%  ref_n
+Fanleygi   Paladin-Holy           healer  319.7  105750256  254652    43.7       29.2   104359    2.44        14.5      46.5     26
+Jaysongi   Monk-Mistweaver        healer  318.7   44217128  106477    18.3       15.8    89063    1.20        12.8      33.2     12
+Korbangi   Priest-Discipline      healer  313.3   31241077   75230    12.9       16.4   110226    0.68        15.9      43.3      8
+Agdemgi    Shaman-Restoration     healer  316.7   26753792   64425    11.1        8.2   114893    0.56        16.0      29.6     34
+Zenetgi    Evoker-Preservation    healer  316.1   16285688   39217     6.7       10.2   100315    0.39        13.9      41.2      9
+Halseygi   Warrior-Protection     tank    316.3    2831955    6820     1.2        0.0    12523    0.54         1.8      27.0      8
+Elrondgi   DemonHunter-Vengeance  tank    316.5    2051455    4940     0.8       60.8    26968    0.18         3.9      49.5     10
+Keelorgi   Mage-Frost             dps     316.7    1587486    3823     0.7        0.0     5877    0.65         0.9       3.9     29
+Wgdruidgi  Druid-Balance          dps     316.1    1330829    3205     0.5       12.2     1568    2.04         0.2      28.4     20
+Sarsamgi   Druid-Balance          dps     316.1    1312694    3161     0.5       26.9     1568    2.02         0.2      28.4     20
+Wgwarrgi   Warrior-Arms           dps     316.5    1269233    3056     0.5        5.6     8596    0.36         1.3      24.7     29
+Hrdruidgi  Druid-Balance          dps     319.3    1073899    2586     0.4       18.6     1568    1.65         0.2      28.4     20
+Andersgi   Monk-Windwalker        dps     318.2     844796    2034     0.3        0.0     5971    0.34         0.8      31.8     14
+Yvesgi     Warlock-Affliction     dps     316.5     759605    1829     0.3        8.9     9377    0.20         1.3      11.8      8
+Gunnargi   Paladin-Retribution    dps     320.1     712283    1715     0.3        0.0     7348    0.23         1.1      28.8     53
+Joelgi     Warlock-Affliction     dps     316.5     624951    1505     0.3       14.4     9377    0.16         1.3      11.8      8
+Gregorygi  Hunter-Marksmanship    dps     317.8     603849    1454     0.2        0.0     7219    0.20         1.1      18.3     16
+Argyllgi   Shaman-Elemental       dps     315.3     579318    1395     0.2        0.0     3530    0.40         0.5      20.8     20
+Kevyngi    Hunter-BeastMastery    dps     317.8     575093    1385     0.2        0.0     2397    0.58         0.3      40.4     58
+Wghuntgi   Hunter-Survival        dps     317.3     534662    1287     0.2        0.0     8207    0.16         1.2      18.1     10
+Benesgi    Paladin-Retribution    dps     320.1     438131    1055     0.2        2.2     7348    0.14         1.1      28.8     53
+Hrwarrgi   Warrior-Fury           dps     316.3     339442     817     0.1        0.0     7201    0.11         1.0      37.7     14
+Kozalgi    Evoker-Devastation     dps     317.7     209455     504     0.1        0.0     6540    0.08         1.0      38.9      5
+Maddoxgi   Rogue-Outlaw           dps     311.1     182040     438     0.1        0.0     4807    0.09         0.8      21.9      5
+
+Damage taken by player
+player     role      amount  absorbed   dtps  deaths
+Halseygi   tank    16509863   4705385  39757       0
+Maddoxgi   dps     10892626   1901414  26230       0
+Yvesgi     dps     10372215   1073196  24977       0
+Fanleygi   healer  10119613   1418617  24369       0
+Kozalgi    dps      9974354   1432433  24019       0
+Sarsamgi   dps      9936970    873832  23929       0
+Joelgi     dps      9928273   1144177  23908       0
+Zenetgi    healer   9846168   1537114  23710       0
+Gunnargi   dps      9762469   1599284  23509       0
+Korbangi   healer   9736075   1140538  23445       0
+Kevyngi    dps      9632477    973582  23196       0
+Agdemgi    healer   9616112   1089721  23156       0
+Hrdruidgi  dps      9562134    734035  23026       0
+Gregorygi  dps      9463192    424064  22788       0
+Benesgi    dps      9417441   1761913  22678       0
+Wghuntgi   dps      9375617   1108809  22577       0
+Jaysongi   healer   9367866   2619422  22558       0
+Wgdruidgi  dps      9351469    992920  22519       0
+Wgwarrgi   dps      9345389   1318255  22504       0
+Argyllgi   dps      9303172    806867  22403       0
+Hrwarrgi   dps      9240828   1396643  22252       0
+Andersgi   dps      8860770   1942326  21337       0
+Keelorgi   dps      8674025   3672445  20888       0
+Wgmagegi   dps      8634802    663314  20793       0
+Elrondgi   tank     8226781   1529738  19811       0
+
+Damage taken by ability (top 10)
+  spell  ability                    attacker               amount  share%  absorbed   hits  max_hit  victims
+1282408  Coalesced Venom            entry 264005        119516517    48.8  20972295  21926     6349       25
+1288635  Dreadful Presence          Hex Lord Malacrass   68179318    27.8  11153210   1356    64295       25
+1287722  Spirit Erasure             Hex Lord Malacrass   29785551    12.1   1517266   1154    30495       25
+      0  Melee                      Zul'jan               7466597     3.0   1332650     64   300887        1
+1299838  Venom Rupture              entry 264005          5680754     2.3    923067    244    25937       25
+1282512  Fangs of the Coiled Altar  Zul'jan               5450269     2.2    446555    240    31428       25
+1307184  Dread Bolt                 Hex Lord Malacrass    5014569     2.0   1114943     91    79372       21
+      0  Melee                      entry 261218          2310307     0.9    330103    239    24030       10
+1300137  Toxic Deluge               Zul'jan                715761     0.3         0      4   197049        4
+1285017  Axegrinder                 Axegrinder             500039     0.2     47332     27    28045        9
+
+Spells (top 10 per player)
+player     kind    source        spell  name                          amount  share%  hits  crit%     avg  casts  ref_share%  ref_used%
+Agdemgi    damage  pet 2523       3606  Searing Bolt                 1968238    37.3   315    6.0    6248    340
+Agdemgi    damage               285452  Lava Burst                   1912957    36.2    20  100.0   95648
+Agdemgi    damage               188389  Flame Shock                   806998    15.3   153   43.1    5274               10.0       96.7
+Agdemgi    damage               188196  Lightning Bolt                592133    11.2     7   42.9   84590      7        10.8       66.7
+Agdemgi    heal                  61295  Riptide                      7913935    29.6   743   39.8   10651     74         7.5       79.4
+Agdemgi    heal                   1064  Chain Heal                   7225202    27.0   212   39.2   34081     42        23.3       97.1
+Agdemgi    heal                  77472  Healing Wave                 5776540    21.6    52   40.4  111087     52
+Agdemgi    heal                  73921  Healing Rain                 4570351    17.1   510   42.9    8961     78        29.0       97.1
+Agdemgi    heal    pet 3527      52042  Healing Stream Totem         1013913     3.8   132   12.1    7681
+Agdemgi    heal                 294020  Restorative Mists             253851     0.9    25   48.0   10154
+Yvesgi     damage               445474  Wither                       3587730    22.3   563   18.8    6373
+Yvesgi     damage              1259790  Unstable Affliction          2645091    16.5   159   32.7   16636     35        17.7       87.5
+Yvesgi     damage               198590  Drain Soul                   2464742    15.3   232   19.0   10624     93         0.0       25.0
+Yvesgi     damage                48181  Haunt                        2189767    13.6    22   13.6   99535     23        11.2      100.0
+Yvesgi     damage                  980  Agony                        2005310    12.5   314   23.6    6386     24        14.0      100.0
+Yvesgi     damage              1257065  Dark Harvest                 1165204     7.3    24   29.2   48550
+Yvesgi     damage              1261153  Malefic Grasp                1028650     6.4    61   14.8   16863     30         0.0       12.5
+Yvesgi     damage  pet 254505        0  Melee                         638079     4.0    82    3.7    7781
+Yvesgi     damage  pet 103673        0  Melee                         179862     1.1    28    3.6    6424
+Yvesgi     damage  pet 417           0  Melee                         143950     0.9   186    3.8     774
+Sarsamgi   damage               194153  Starfire                    13810498    47.6   250   38.0   55242    209        14.2       59.1
+Sarsamgi   damage                78674  Starsurge                    8550214    29.5    94   22.3   90960     94        27.1       95.5
+Sarsamgi   damage               164812  Moonfire                     3494625    12.0   370   23.5    9445
+Sarsamgi   damage               164815  Sunfire                      1533398     5.3   237   23.6    6470                7.5       54.5
+Sarsamgi   damage               202497  Shooting Stars               1076711     3.7    81   27.2   13293     83         8.4       77.3
+Sarsamgi   damage               394047  Goldrinn's Fang               556886     1.9    26   23.1   21419
+Sarsamgi   heal                 474683  Aessina's Renewal             878116    66.9    14    0.0   62723                0.0       20.0
+Sarsamgi   heal                   6262  Healthstone                   229678    17.5     1    0.0  229678      1
+Sarsamgi   absorb               385787  Matted Fur                    204900    15.6    11    0.0   18627                9.6       50.0
+Halseygi   damage                 6572  Revenge                      8027154    48.5   203   33.5   39543    189        10.4       62.5
+Halseygi   damage                23922  Shield Slam                  2399508    14.5    56   32.1   42848     56        18.5      100.0
+Halseygi   damage               236282  Devastator                   2383509    14.4   229   32.8   10408                9.7      100.0
+Halseygi   damage                    0  Melee                        1113626     6.7   229   24.9    4863
+Halseygi   damage               260798  Execute                      1104797     6.7    21   19.0   52609
+Halseygi   damage               385954  Shield Charge                 891608     5.4    11   54.5   81055
+Halseygi   damage                 6343  Thunder Clap                  613108     3.7    21   23.8   29196     16        20.4      100.0
+Halseygi   damage               202168  Impending Victory              10884     0.1     1  100.0   10884      1
+Halseygi   damage                57755  Heroic Throw                    6086     0.0     3   33.3    2029      3
+Halseygi   damage               126664  Charge                          1107     0.0     1    0.0    1107
+Fanleygi   damage                25912  Holy Shock                    556143    37.9    18   44.4   30897
+Fanleygi   damage               275773  Judgment                      534651    36.4    20   20.0   26733     20        23.0       96.2
+Fanleygi   damage              1241413  Hammer of Wrath               323341    22.0     4   50.0   80835      4         4.5       53.8
+Fanleygi   damage                81297  Consecration                   53452     3.6    45   46.7    1188     30
+Fanleygi   heal                  85222  Light of Dawn               61146819    57.8  2560    0.0   23885     82        15.6       73.1
+Fanleygi   heal                  53652  Beacon of Light             28553067    27.0  2563    0.0   11140               15.2       96.2
+Fanleygi   heal                  25914  Holy Shock                   5954053     5.6    58   39.7  102656
+Fanleygi   heal                  19750  Flash of Light               5478072     5.2   107   22.4   51197    107         0.0       26.9
+Fanleygi   heal                 469435  Selfless Healer              1129987     1.1   107    0.0   10561
+Fanleygi   heal                  82326  Holy Light                    964012     0.9     3   33.3  321337      3
+Kevyngi    damage               217200  Barbed Shot                  6060635    33.5   303   48.2   20002     31        14.7       96.6
+Kevyngi    damage                   75  Auto Shot                    4826873    26.7   177   37.9   27270      2         8.4       71.2
+Kevyngi    damage               193455  Cobra Shot                   2028881    11.2    58   51.7   34981     58         9.7       81.4
+Kevyngi    damage  pet 42717     83381  Kill Command                 1562340     8.6    66    6.1   23672
+Kevyngi    damage  pet 42717     17253  Bite                         1039354     5.7   109    1.8    9535    119
+Kevyngi    damage  pet 42717   1264355  Wild Thrash                  1012102     5.6    44    4.5   23002
+Kevyngi    damage               466930  Black Arrow                   846738     4.7    18   38.9   47041     18         0.0        6.8
+Kevyngi    damage               468572  Black Arrow                   369967     2.0   133    0.0    2782     18
+Kevyngi    damage  pet 42717         0  Melee                         337442     1.9   152    5.3    2220
+Kevyngi    heal                 109304  Exhilaration                  257505    44.8     1    0.0  257505      1         0.0       31.0
+Jaysongi   damage               457917  Courage of the White Tiger   1115165    43.7    32   18.8   34849                7.0       66.7
+Jaysongi   damage               468179  Rushing Wind Kick             969033    38.0    19    5.3   51002                0.0       16.7
+Jaysongi   damage               443038  Celestial Conduit             468447    18.4    11   27.3   42586
+Jaysongi   absorb              1260681  Chi Cocoon                   9900185    22.4  1176    0.0    8419
+Jaysongi   heal                 443039  Celestial Conduit            5959053    13.5   125    0.0   47672
+Jaysongi   heal                 388615  Restoral                     5514956    12.5    61   13.1   90409      2
+Jaysongi   heal                 119611  Renewing Mist                4941721    11.2  1141   18.5    4331                0.0        8.3
+Jaysongi   heal                 425804  Invigorating Mists           3401517     7.7   213   19.2   15970
+Jaysongi   heal                 124682  Enveloping Mist              3186538     7.2   393   16.8    8108     45         0.0       16.7
+Jaysongi   heal                 191894  Gust of Mists                2857058     6.5   164   17.1   17421                9.6       83.3
+Hrwarrgi   damage               335098  Crushing Blow                9122098    19.7    78   56.4  116950
+Hrwarrgi   damage                96103  Raging Blow                  8574562    18.6   119   40.3   72055
+Hrwarrgi   damage               335100  Crushing Blow                4753164    10.3    76   63.2   62542
+Hrwarrgi   damage                85384  Raging Blow                  4157515     9.0   119   44.5   34937
+Hrwarrgi   damage                    0  Melee                        4045437     8.8   549   33.0    7369
+Hrwarrgi   damage              1299944  Rampaging Ruin               2589810     5.6   130   46.2   19922
+Hrwarrgi   damage                23881  Bloodthirst                  1505014     3.3    23   30.4   65435     23         0.0       23.1
+Hrwarrgi   damage               280849  Execute                      1478065     3.2    32   28.1   46190
+Hrwarrgi   damage               201363  Rampage                      1453600     3.1    87   36.8   16708
+Hrwarrgi   damage               201364  Rampage                      1299586     2.8    87   47.1   14938
+Hrdruidgi  damage               194153  Starfire                    14166100    51.7   264   33.0   53659    221        14.2       59.1
+Hrdruidgi  damage                78674  Starsurge                    8232722    30.1    92   13.0   89486     92        27.1       95.5
+Hrdruidgi  damage               164812  Moonfire                     3543659    12.9   369   21.4    9603
+Hrdruidgi  damage               394047  Goldrinn's Fang               649294     2.4    30   26.7   21643
+Hrdruidgi  damage               202497  Shooting Stars                648488     2.4    45   17.8   14411     46         8.4       77.3
+Hrdruidgi  damage               164815  Sunfire                       147670     0.5    23   17.4    6420                7.5       54.5
+Hrdruidgi  heal                 474683  Aessina's Renewal            1073899   100.0    14    0.0   76707                0.0       20.0
+Zenetgi    damage               356995  Disintegrate                  951132    53.1    29   31.0   32798      8        10.0       66.7
+Zenetgi    damage               361500  Living Flame                  820203    45.8    10   50.0   82020
+Zenetgi    damage               362969  Azure Strike                   11212     0.6     1    0.0   11212      1         0.0       11.1
+Zenetgi    damage                    0  Melee                           9859     0.6     9   22.2    1095
+Zenetgi    heal                 355941  Dream Breath                10187665    62.6  1352    0.0    7535
+Zenetgi    heal                 361195  Verdant Embrace              2043259    12.5    21    0.0   97298                0.0       22.2
+Zenetgi    heal                 361509  Living Flame                 1566733     9.6    10   30.0  156673
+Zenetgi    heal                1256581  Merithra's Blessing           845783     5.2    88    0.0    9611     18         7.9       55.6
+Zenetgi    heal                 364343  Echo                          669471     4.1    69    0.0    9702     69
+Zenetgi    heal                 376788  Dream Breath                  405603     2.5    55   30.9    7375
+Kozalgi    damage               356995  Disintegrate                 7757007    61.0   314   28.3   24704     66        44.5      100.0
+Kozalgi    damage               361500  Living Flame                 2351640    18.5   102   24.5   23055
+Kozalgi    damage               434481  Bombardments                 1216869     9.6    54   24.1   22535                7.4       80.0
+Kozalgi    damage               359077  Eternity Surge                807311     6.3    12   33.3   67276
+Kozalgi    damage               362969  Azure Strike                  589818     4.6    28   21.4   21065     25
+Kozalgi    heal                   6262  Healthstone                   209455   100.0     1    0.0  209455      1         0.0       20.0
+Wgwarrgi   damage               260798  Execute                      8017179    32.7   117   36.8   68523
+Wgwarrgi   damage                 7384  Overpower                    4125947    16.8    74   41.9   55756     68         0.0       41.4
+Wgwarrgi   damage              1269383  Heroic Strike                4011122    16.4    37   32.4  108409     37         0.0       24.1
+Wgwarrgi   damage                    0  Melee                        3090649    12.6   159   20.8   19438
+Wgwarrgi   damage                12294  Mortal Strike                2050431     8.4    38   31.6   53959     38        17.9      100.0
+Wgwarrgi   damage               262115  Deep Wounds                  1752446     7.1   284   31.0    6171                0.0       10.3
+Wgwarrgi   damage                50622  Bladestorm                   1048228     4.3    46   23.9   22788
+Wgwarrgi   damage               167105  Colossus Smash                358870     1.5    17   35.3   21110     15
+Wgwarrgi   damage                  845  Cleave                         45518     0.2     3    0.0   15173      1
+Wgwarrgi   damage                57755  Heroic Throw                    5896     0.0     2    0.0    2948      2
+Wghuntgi   damage               186270  Raptor Strike                3289162    22.1   121   25.6   27183    121        20.1      100.0
+Wghuntgi   damage  pet 42722    259277  Kill Command                 3080738    20.7    91    5.5   33854
+Wghuntgi   damage                    0  Melee                        2864272    19.2   142   38.7   20171
+Wghuntgi   damage              1261215  Boomstick                    1904355    12.8    36   55.6   52899                0.0       40.0
+Wghuntgi   damage               265157  Wildfire Bomb                1331235     8.9    33   42.4   40340
+Wghuntgi   damage               269747  Wildfire Bomb                 827291     5.6   188   40.4    4400
+Wghuntgi   damage              1266081  Moonlight Chakram             619485     4.2    35   40.0   17700
+Wghuntgi   damage  pet 42722     17253  Bite                          523488     3.5    92    1.1    5690    102
+Wghuntgi   damage  pet 42722         0  Melee                         421316     2.8   152    7.9    2772
+Wghuntgi   damage               193265  Hatchet Toss                   39521     0.3     4   25.0    9880      5
+Wgdruidgi  damage               194153  Starfire                    13289621    47.0   253   32.0   52528    212        14.2       59.1
+Wgdruidgi  damage                78674  Starsurge                    8499443    30.1    94   22.3   90420     94        27.1       95.5
+Wgdruidgi  damage               164812  Moonfire                     3471166    12.3   371   21.8    9356
+Wgdruidgi  damage               164815  Sunfire                      1245382     4.4   176   25.6    7076                7.5       54.5
+Wgdruidgi  damage               202497  Shooting Stars               1158396     4.1    72   34.7   16089     72         8.4       77.3
+Wgdruidgi  damage               394047  Goldrinn's Fang               589032     2.1    28   17.9   21037
+Wgdruidgi  heal                 474683  Aessina's Renewal            1101151    82.7    14    0.0   78654                0.0       20.0
+Wgdruidgi  heal                   6262  Healthstone                   229678    17.3     1    0.0  229678      1
+Wgmagegi   damage                30451  Arcane Blast                 5807595    31.3   118   23.7   49217    118         7.7       63.8
+Wgmagegi   damage                 7268  Arcane Missiles              3349365    18.1   205   28.8   16338               33.4      100.0
+Wgmagegi   damage                44425  Arcane Barrage               2618491    14.1    71   19.7   36880     61        21.1      100.0
+Wgmagegi   damage              1295924  Prismatic Bolt               2565730    13.8     9   33.3  285081      9        15.4      100.0
+Wgmagegi   damage               153640  Arcane Orb                   1398660     7.5    69   23.2   20270
+Wgmagegi   damage               210833  Touch of the Magi            1287375     6.9    10    0.0  128738                6.4       63.8
+Wgmagegi   damage              1295939  Prismatic Bolt               1199187     6.5     9    0.0  133243
+Wgmagegi   damage               365350  Arcane Surge                  189198     1.0     6   50.0   31533      5
+Wgmagegi   damage               449569  Meteorite                     129885     0.7    23   21.7    5647                5.7       61.7
+Andersgi   damage               117418  Fists of Fury                4551159    26.1   120   36.7   37926
+Andersgi   damage                    0  Melee                        3576365    20.5   377   61.0    9486
+Andersgi   damage               185099  Rising Sun Kick              3532396    20.2    54   46.3   65415
+Andersgi   damage               100780  Tiger Palm                   3178203    18.2   107   30.8   29703    107         0.0       21.4
+Andersgi   damage               100784  Blackout Kick                1822747    10.4    69   40.6   26417     69         8.3       64.3
+Andersgi   damage               228649  Blackout Kick                 698994     4.0   107   41.1    6533
+Andersgi   damage               113656  Fists of Fury                 103567     0.6    20   40.0    5178     21        17.5       92.9
+Andersgi   absorb               414143  Yu'lon's Grace                648876    76.8   137    0.0    4736               26.9      100.0
+Andersgi   heal                   6262  Healthstone                   195920    23.2     1    0.0  195920      1
+Argyllgi   damage               285452  Lava Burst                  10086994    33.8   209  100.0   48263
+Argyllgi   damage               117014  Elemental Blast              9749583    32.7    50   46.0  194992     50        17.9       89.5
+Argyllgi   damage               188196  Lightning Bolt               2246280     7.5    47   66.0   47793     47        17.4      100.0
+Argyllgi   damage               188389  Flame Shock                  1997724     6.7   304   42.4    6571                0.0       42.1
+Argyllgi   damage               120588  Elemental Blast Overload     1587092     5.3    23   56.5   69004
+Argyllgi   damage               285466  Lava Burst Overload          1584109     5.3    97  100.0   16331
+Argyllgi   damage                77478  Earthquake                   1409659     4.7   184    0.0    7661
+Argyllgi   damage               170379  Earthen Rage                  576402     1.9   168   33.9    3431
+Argyllgi   damage                45284  Lightning Bolt Overload       313139     1.1    32   46.9    9786
+Argyllgi   damage               188443  Chain Lightning               215940     0.7    10   60.0   21594      5
+Joelgi     damage               445474  Wither                       2887036    21.1   449   24.7    6430
+Joelgi     damage                48181  Haunt                        2449232    17.9    23   21.7  106488     23        11.2      100.0
+Joelgi     damage               198590  Drain Soul                   2279150    16.7   226   15.9   10085     93         0.0       25.0
+Joelgi     damage              1259790  Unstable Affliction          1963649    14.4   133   19.5   14764     36        17.7       87.5
+Joelgi     damage                  980  Agony                        1471207    10.8   248   21.0    5932     24        14.0      100.0
+Joelgi     damage              1261153  Malefic Grasp                 970410     7.1    57   22.8   17025     26         0.0       12.5
+Joelgi     damage              1257065  Dark Harvest                  915035     6.7    22   18.2   41592
+Joelgi     damage  pet 254505        0  Melee                         390850     2.9    55    1.8    7106
+Joelgi     damage  pet 103673        0  Melee                         183979     1.3    28    7.1    6571
+Joelgi     damage  pet 417           0  Melee                         137642     1.0   187    6.4     736
+Gunnargi   damage               383328  Final Verdict                6704756    26.9   130   37.7   51575    130        17.6      100.0
+Gunnargi   damage               408385  Crusading Strikes            5159509    20.7   286   42.3   18040                9.0       83.0
+Gunnargi   damage                24275  Hammer of Wrath              2355846     9.5    39   53.8   60406     31         0.0        3.8
+Gunnargi   damage                20271  Judgment                     2085377     8.4    50   42.0   41708     41         0.0        1.9
+Gunnargi   damage               383346  Expurgation                  2051549     8.2   215   36.7    9542     94
+Gunnargi   damage               427453  Hammer of Light              2042258     8.2    14   21.4  145876     14         0.0       37.7
+Gunnargi   damage               184575  Blade of Justice             2004624     8.0    79   40.5   25375     79        14.4       98.1
+Gunnargi   damage              1260251  Execution Sentence            453509     1.8     8   37.5   56689
+Gunnargi   damage                53385  Divine Storm                  395297     1.6     8   75.0   49412                0.0       22.6
+Gunnargi   damage               255937  Wake of Ashes                 380762     1.5    14   21.4   27197     14
+Korbangi   damage                  585  Smite                        1802948    35.1   115   25.2   15678    115        13.0       75.0
+Korbangi   damage                47666  Penance                      1187403    23.1   120   21.7    9895
+Korbangi   damage                 8092  Mind Blast                    814819    15.9    15   33.3   54321     15         1.4       50.0
+Korbangi   damage               447448  Entropic Rift                 692998    13.5   231   21.2    3000    232
+Korbangi   damage                  589  Shadow Word: Pain             535752    10.4   195   19.5    2747     15         9.9       87.5
+Korbangi   damage                32379  Shadow Word: Death             97972     1.9     3   33.3   32657      3
+Korbangi   absorb              1253593  Void Shield                 17410772    55.7  2270    0.0    7670     15        21.8      100.0
+Korbangi   heal                 194509  Power Word: Radiance         3675750    11.8   120   38.3   30631     24         8.1      100.0
+Korbangi   absorb                   17  Power Word: Shield           2966874     9.5   345    0.0    8600     35         0.0       25.0
+Korbangi   heal                  81751  Atonement                    2548094     8.2   614    0.0    4150    678        42.6      100.0
+Elrondgi   damage                    0  Melee                        2093191    27.6   297   35.7    7048
+Elrondgi   damage               228478  Soul Cleave                  1380207    18.2   103   28.2   13400
+Elrondgi   damage               225921  Fracture                      892780    11.8   102   35.3    8753
+Elrondgi   damage               225919  Fracture                      877798    11.6   102   29.4    8606
+Elrondgi   damage               212105  Fel Devastation               544704     7.2   130   26.2    4190
+Elrondgi   damage               258922  Immolation Aura               534120     7.1   324   40.7    1649
+Elrondgi   damage               204598  Sigil of Flame                455657     6.0    77   22.1    5918     14
+Elrondgi   damage               389860  Sigil of Spite                427516     5.6     8   12.5   53440      7
+Elrondgi   damage               213243  Felblade                      195986     2.6    21   23.8    9333
+Elrondgi   damage               207771  Fiery Brand                    79910     1.1    12   41.7    6659
+Keelorgi   damage              1246949  Shatter                     20176373    76.8  1616   33.2   12485               26.3      100.0
+Keelorgi   damage               228598  Ice Lance                    5530381    21.1   338   22.5   16362
+Keelorgi   damage               205021  Ray of Frost                  561473     2.1     8   12.5   70184      1        11.7       83.3
+Keelorgi   absorb                11426  Ice Barrier                  1396621    88.0   168    0.0    8313      5        91.4       89.7
+Keelorgi   heal                   6262  Healthstone                   190865    12.0     1    0.0  190865      1         0.0        3.4
+Maddoxgi   damage                86392  Main Gauche                  4956912    43.3   356   27.0   13924               14.7       80.0
+Maddoxgi   damage                    0  Melee                        3530407    30.8   454   40.1    7776
+Maddoxgi   damage               193315  Sinister Strike              2430109    21.2   317   36.3    7666    318         0.0       20.0
+Maddoxgi   damage                 2098  Dispatch                      223716     2.0    53   34.0    4221     53        12.7      100.0
+Maddoxgi   damage                 8680  Wound Poison                  187767     1.6   372   31.2     505
+Maddoxgi   damage               315341  Between the Eyes              120941     1.1    11   45.5   10995     11        11.4       80.0
+Maddoxgi   heal                   6262  Healthstone                   182040   100.0     1    0.0  182040      1
+Benesgi    damage               383328  Final Verdict                8805415    31.6   151   50.3   58314    152        17.6      100.0
+Benesgi    damage               408385  Crusading Strikes            5292321    19.0   291   41.2   18187                9.0       83.0
+Benesgi    damage               427453  Hammer of Light              2589267     9.3    14   57.1  184948     14         0.0       37.7
+Benesgi    damage                24275  Hammer of Wrath              2444529     8.8    39   59.0   62680     35         0.0        3.8
+Benesgi    damage                20271  Judgment                     2216705     8.0    51   49.0   43465     45         0.0        1.9
+Benesgi    damage               383346  Expurgation                  1896954     6.8   212   34.0    8948     89
+Benesgi    damage               184575  Blade of Justice             1741270     6.3    71   40.8   24525     71        14.4       98.1
+Benesgi    damage               403695  Truth's Wake                  472630     1.7    49   42.9    9646
+Benesgi    damage               255937  Wake of Ashes                 394991     1.4    15   13.3   26333     14
+Benesgi    damage              1260251  Execution Sentence            392359     1.4     6   83.3   65393
+Gregorygi  damage               185358  Arcane Shot                  6034252    21.6   134   38.1   45032    134         0.0       43.8
+Gregorygi  damage                   75  Auto Shot                    5203998    18.6   172   52.3   30256      2         0.0       37.5
+Gregorygi  damage                19434  Aimed Shot                   4653696    16.6    46   43.5  101167     48        20.1       93.8
+Gregorygi  damage               212431  Explosive Shot               2833993    10.1    66   47.0   42939     14        11.7       87.5
+Gregorygi  damage                56641  Steady Shot                  2596248     9.3    61   50.8   42561     62         0.0        6.2
+Gregorygi  damage               257045  Rapid Fire                   2577862     9.2   168   45.2   15344    172        13.4      100.0
+Gregorygi  damage               269576  Master Marksman              1595485     5.7   119    0.0   13407    222         2.4       50.0
+Gregorygi  damage               466930  Black Arrow                  1218346     4.4    17   58.8   71667     17         0.0       18.8
+Gregorygi  damage               468572  Black Arrow                   656463     2.3   119    0.0    5516     17
+Gregorygi  damage               257620  Multi-Shot                    232157     0.8     6   66.7   38693      2
+
+Deaths
+no rows
+
+Targets
+ entry  name                max_health  health_lost  damage_all  damage_players  players%  all/lost  killed
+257911  Zul'jan              132120536    132120536   344834576       324441661      94.1       2.6       1
+259854  Hex Lord Malacrass   109720784    109720784   196509899       130079605      66.2       1.8       1
+260474  Axegrinder              185262       185262      185262          185262     100.0       1.0       1
+260474  Axegrinder              185262       185262      185262          185262     100.0       1.0       1
+260474  Axegrinder              185262       185262      185262          185262     100.0       1.0       1
+260474  Axegrinder              185262       185262      185262          185262     100.0       1.0       1
+260474  Axegrinder              185262       185262      185262          185262     100.0       1.0       1
+
+check: health lost over the targets 242767630, damage_all 542270785, damage_players 455447576; player damage rows (amount only, absorbs and overkill excluded) 455447576
+reference: Warcraft Logs encounter 3429 difficulty 1, 30 kill fights; 2 live queries, 91 cached; 1.0 points
+(times PST (America/Los_Angeles; --utc for UTC); the rows: tools/telemetry/telemetry i1385ah encounter 3 --json)

@@ -1,0 +1,43 @@
+# Wgwarrgi after staging, before the raid finder teleport (quest 96794 rewarded, outside the raid zone)
+$ .bots dmgmods Wgwarrgi 12294
+Wgwarrgi spell 12294 'Mortal Strike' family 4 flags 2040300/100000/0/0 school 1 dmgclass 2 victim 'Wgwarrgi' | ap 3176 sp 0 crit melee 23.65 ranged 23.65 spell 23.65 vers 3.78 mastery 17.74 school_pct_done 1.000
+  str 2348 agi 429 int 419 | ap base 2348 pos 0 neg 0 mult 0.000 weapon_ap mh 828 oh 3 ranged 0 | mh item 237846 ilvl 331 dmg 373-621 delay 3600
+  eff 0 effect 2 aura 0 base 0 coef_sp 0.0000 coef_ap 5.2012 -> SpellDamageBonusDone 30219 pct_done 1.038
+Bot 'Wgwarrgi' is online at (-1451.5, 1403.3, 35.6) map 654, orientation 0.33.
+  area: terrain area 4756 zone 4755 (terrain map 638); bot area 4756 zone 4755
+
+# Joelgi (control: quest 96794 removed before the raid) and Yvesgi (quest rewarded), same spec and gear, before the raid finder teleport
+$ .bots quest Joelgi remove 96794
+Bot 'Joelgi' quest 96794 remove: status 0 (none)
+$ .bots dmgmods Joelgi 1259790
+Joelgi spell 1259790 'Unstable Affliction' family 5 flags 0/20100/0/0 school 32 dmgclass 1 victim 'Joelgi' | ap 284 sp 3053 crit melee 17.67 ranged 17.67 spell 17.67 vers 9.94 mastery 33.80 school_pct_done 1.000
+  str 236 agi 478 int 3053 | ap base 0 pos 0 neg 0 mult 0.000 weapon_ap mh 284 oh 0 ranged 0 | mh item 272266 ilvl 321 dmg 64-107 delay 1800
+  eff 1 effect 6 aura 3 base 0 coef_sp 1.0431 coef_ap 0.0000 -> SpellDamageBonusDone 7318 pct_done 1.099
+$ .bots dmgmods Yvesgi 1259790
+Yvesgi spell 1259790 'Unstable Affliction' family 5 flags 0/20100/0/0 school 32 dmgclass 1 victim 'Yvesgi' | ap 284 sp 3053 crit melee 17.67 ranged 17.67 spell 17.67 vers 9.94 mastery 33.80 school_pct_done 1.000
+  str 236 agi 478 int 3053 | ap base 0 pos 0 neg 0 mult 0.000 weapon_ap mh 284 oh 0 ranged 0 | mh item 272266 ilvl 321 dmg 64-107 delay 1800
+  eff 1 effect 6 aura 3 base 0 coef_sp 1.0431 coef_ap 0.0000 -> SpellDamageBonusDone 7318 pct_done 1.099
+
+# Wgwarrgh and Gunnargh inside the raid (wing 4 attempt gh, quest 96794 rewarded, Fury of the Dead at 6)
+$ .bots dmgmods Wgwarrgh 12294
+Wgwarrgh spell 12294 'Mortal Strike' family 4 flags 2040300/100000/0/0 school 1 dmgclass 2 victim 'Wgwarrgh' | ap 3335 sp 0 crit melee 23.65 ranged 23.65 spell 23.65 vers 3.78 mastery 19.74 school_pct_done 1.060
+  str 2348 agi 429 int 431 | ap base 2348 pos 0 neg 0 mult 0.050 weapon_ap mh 828 oh 3 ranged 0 | mh item 237846 ilvl 331 dmg 373-621 delay 3600
+  eff 0 effect 2 aura 0 base 0 coef_sp 0.0000 coef_ap 5.2012 -> SpellDamageBonusDone 59911 pct_done 1.132
+$ .bots dmgmods Gunnargh 383328
+Gunnargh spell 383328 'Final Verdict' family 10 flags 8000000/1000/2002/0 school 2 dmgclass 2 victim 'Gunnargh' | ap 3508 sp 3368 crit melee 28.85 ranged 28.85 spell 28.85 vers 1.67 mastery 31.89 school_pct_done 1.060
+  str 2513 agi 217 int 664 | ap base 2513 pos 0 neg 0 mult 0.050 weapon_ap mh 828 oh 3 ranged 0 | mh item 237846 ilvl 331 dmg 373-621 delay 3600
+  eff 0 effect 2 aura 0 base 0 coef_sp 0.0000 coef_ap 4.6507 -> SpellDamageBonusDone 30802 pct_done 1.109
+Bot 'Wgwarrgh' is online at (1197.2, 0.1, 447.5) map 3004, orientation 6.02.
+  area: terrain area 17701 zone 16915 (terrain map 3004); bot area 17701 zone 16915
+
+# Joelgi (no quest) and Yvesgi (quest rewarded) inside the raid, attempt gi
+$ .bots dmgmods Joelgi 1259790
+Joelgi spell 1259790 'Unstable Affliction' family 5 flags 0/20100/0/0 school 32 dmgclass 1 victim 'Venomfang Acolyte' | ap 298 sp 3144 crit melee 17.67 ranged 17.67 spell 17.67 vers 9.94 mastery 35.80 school_pct_done 1.000
+  str 236 agi 478 int 3144 | ap base 0 pos 0 neg 0 mult 0.050 weapon_ap mh 284 oh 0 ranged 0 | mh item 272266 ilvl 321 dmg 64-107 delay 1800
+  eff 1 effect 6 aura 3 base 0 coef_sp 1.0431 coef_ap 0.0000 -> SpellDamageBonusDone 7951 pct_done 1.129
+$ .bots dmgmods Yvesgi 1259790
+Yvesgi spell 1259790 'Unstable Affliction' family 5 flags 0/20100/0/0 school 32 dmgclass 1 victim 'Venomfang Acolyte' | ap 298 sp 3144 crit melee 17.67 ranged 17.67 spell 17.67 vers 9.94 mastery 35.80 school_pct_done 1.060
+  str 236 agi 478 int 3144 | ap base 0 pos 0 neg 0 mult 0.050 weapon_ap mh 284 oh 0 ranged 0 | mh item 272266 ilvl 321 dmg 64-107 delay 1800
+  eff 1 effect 6 aura 3 base 0 coef_sp 1.0431 coef_ap 0.0000 -> SpellDamageBonusDone 8429 pct_done 1.197
+Bot 'Joelgi' is online at (835.2, 11.0, 470.9) map 3004, orientation 6.13.
+  area: terrain area 16915 zone 16915 (terrain map 3004); bot area 16915 zone 16915

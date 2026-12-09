@@ -1,0 +1,36 @@
+# After attempt gi's kills: Joelgi (no quest 96794) is moved to Strongblood Jak'mo in the same raid instance and hands the quest in at him
+$ bots position Joelgi
+Bot 'Joelgi' is online at (1356.6, -21.0, 447.8) map 3004, orientation 3.10.
+  area: terrain area 17702 zone 16915 (terrain map 3004); bot area 17702 zone 16915
+$ .bots aura Joelgi 1296934
+aura 1296934: absent
+$ .bots teleport Joelgi -30.5 8.0 557.9 3004
+Bot 'Joelgi' teleported from (1356.6, -21.0) map 3004 to (-30.5, 8.0, 557.9) map 3004 (the given coordinates).
+$ bots position Joelgi
+Bot 'Joelgi' is online at (-3.8, 15.1, 557.8) map 3004, orientation 6.04.
+  area: terrain area 16915 zone 16915 (terrain map 3004); bot area 16915 zone 16915
+$ .bots turnin Joelgi 96794
+### USAGE: .bots ...
+Possible subcommands:
+$ .bots aura Joelgi 1296934
+aura 1296934: absent
+$ .bots dmgmods Joelgi 1259790
+Joelgi spell 1259790 'Unstable Affliction' family 5 flags 0/20100/0/0 school 32 dmgclass 1 victim 'Joelgi' | ap 298 sp 3144 crit melee 17.67 ranged 17.67 spell 17.67 vers 9.94 mastery 35.80 school_pct_done 1.000
+  str 236 agi 478 int 3144 | ap base 0 pos 0 neg 0 mult 0.050 weapon_ap mh 284 oh 0 ranged 0 | mh item 272266 ilvl 321 dmg 64-107 delay 1800
+$ .bots sim turnin Joelgi 96794
+Bot 'Joelgi' turn-in of quest 96794: no quest ender within 60 yd (bot at 59.888355,0.450459 map 3004); enders: creature 265781 (nearest 91.189323 yd)
+$ .bots aura Joelgi 1296934
+aura 1296934: absent
+$ .bots dmgmods Joelgi 1259790
+Joelgi spell 1259790 'Unstable Affliction' family 5 flags 0/20100/0/0 school 32 dmgclass 1 victim 'Venomfang Juggernaut' | ap 298 sp 3144 crit melee 17.67 ranged 17.67 spell 17.67 vers 9.94 mastery 35.80 school_pct_done 1.000
+  str 236 agi 478 int 3144 | ap base 0 pos 0 neg 0 mult 0.050 weapon_ap mh 284 oh 0 ranged 0 | mh item 272266 ilvl 321 dmg 64-107 delay 1800
+# the bot walked back toward its raid after the first teleport; the teleport and the hand-in are sent back to back
+$ .bots teleport Joelgi -30.5 8.0 557.9 3004
+Bot 'Joelgi' teleported from (62.7, -1.1) map 3004 to (-30.5, 8.0, 557.9) map 3004 (the given coordinates).
+$ .bots sim turnin Joelgi 96794
+Bot 'Joelgi' turn-in of quest 96794: rewarded (choice item 0)
+$ .bots aura Joelgi 1296934
+aura 1296934 Fury of the Dead: present stacks 1 remaining -1ms caster Joelgi
+aura 1296934 effects 0=6 1=6 2=6 3=6 4=6 5=15
+$ .bots dmgmods Joelgi 1259790
+Joelgi spell 1259790 'Unstable Affliction' family 5 flags 0/20100/0/0 school 32 dmgclass 1 victim 'Joelgi' | ap 298 sp 3144 crit melee 17.67 ranged 17.67 spell 17.67 vers 9.94 mastery 35.80 school_pct_done 1.060

@@ -1,0 +1,10 @@
+db hotfixes "SELECT COUNT(*) FROM updates WHERE name='2026_12_09_02_hotfixes_stale_build_69497_hotfixes.sql'" == 1
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_09_15_world_venomous_abyss_fury_of_the_dead.sql'" == 1
+db hotfixes "SELECT COUNT(*) FROM spell_effect WHERE VerifiedBuild=69497 AND ID IN (1318019,1332053,1324233,1326827,1351635,1347525,1347526)" == 0
+db hotfixes "SELECT COUNT(*) FROM hotfix_data WHERE TableHash=4030871717 AND RecordId IN (1318019,1332053,1324233,1326827,1351635,1347525,1347526)" == 0
+db hotfixes "SELECT COUNT(*) FROM spell_item_enchantment WHERE VerifiedBuild=69497" == 0
+db world "SELECT COUNT(*) FROM spell_area WHERE spell=1296934 AND area=16915 AND quest_start=96794 AND flags=3" == 1
+db world "SELECT DefaultValue FROM world_state WHERE ID=31740" == 6
+db world "SELECT COUNT(*) FROM creature_queststarter WHERE id=265781 AND quest=96794" == 1
+db world "SELECT npcflag & 2 FROM creature_template WHERE entry=265781" == 2
+log "spell_gen_fury_of_the_dead" == 0

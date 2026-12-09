@@ -1,0 +1,14 @@
+PASS  4  db  1 == 1  SELECT COUNT(*) FROM updates WHERE name='2026_12_09_02_hotfi
+PASS  5  db  1 == 1  SELECT COUNT(*) FROM updates WHERE name='2026_12_09_15_world
+PASS  6  db  0 == 0  SELECT COUNT(*) FROM spell_effect WHERE VerifiedBuild=69497 
+PASS  7  db  0 == 0  SELECT COUNT(*) FROM hotfix_data WHERE TableHash=4030871717 
+PASS  8  db  0 == 0  SELECT COUNT(*) FROM spell_item_enchantment WHERE VerifiedBu
+PASS  9  db  0 == 0  SELECT COUNT(*) FROM scene_script WHERE VerifiedBuild=69497
+PASS  10  db  1 == 1  SELECT COUNT(*) FROM spell_area WHERE spell=1296934 AND area
+PASS  11  db  6 == 6  SELECT DefaultValue FROM world_state WHERE ID=31740
+PASS  12  db  1 == 1  SELECT COUNT(*) FROM creature_queststarter WHERE id=265781 A
+PASS  13  db  1 == 1  SELECT COUNT(*) FROM creature_questender WHERE id=265781 AND
+PASS  14  db  1 == 1  SELECT COUNT(*) FROM spell_script_names WHERE spell_id=12969
+PASS  15  log  2 >= 2  encounter [0-9]+ 'The Coiled Altar' .* closed kill
+PASS  16  log  2 >= 2  encounter [0-9]+ 'Ula'tek' .* closed kill
+check: 13 passed, 0 failed

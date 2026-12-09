@@ -1,0 +1,40 @@
+== The Coiled Altar
+kill s: run22 [457.7, 454.6]  run25 [428.5, 415.3]
+raid dps: run22 [995018, 1001904]  run25 [1063065, 1096743]
+spec (dps role)             run22    run25   ratio
+DemonHunter-Havoc               -     0.35
+Druid-Balance                0.87     0.97   1.123
+Evoker-Devastation           0.15     0.18   1.215
+Hunter-BeastMastery          0.29     0.38   1.313
+Hunter-Marksmanship          0.47     0.53   1.114
+Hunter-Survival              0.24     0.26   1.114
+Mage-Arcane                  0.29     0.33   1.107
+Mage-Frost                   0.62     0.66   1.070
+Monk-Windwalker              0.43     0.45   1.052
+Paladin-Retribution          0.46     0.50   1.068
+Priest-Shadow                   -     0.46
+Rogue-Outlaw                 0.33     0.36   1.117
+Shaman-Elemental             0.71     0.75   1.065
+Warlock-Affliction           0.42     0.43   1.037
+Warrior-Arms                 0.50     0.49   0.979
+Warrior-Fury                 1.65     1.76   1.065
+== Ula'tek
+kill s: run22 [488.1, 475.6]  run25 [457.0, 444.1]
+raid dps: run22 [971364, 1048882]  run25 [1057504, 1158085]
+spec (dps role)             run22    run25   ratio
+DemonHunter-Havoc               -     0.53
+Druid-Balance                1.26     1.46   1.161
+Evoker-Devastation           0.55     0.67   1.218
+Hunter-BeastMastery          0.58     0.63   1.082
+Hunter-Marksmanship          1.20     1.27   1.058
+Hunter-Survival              0.52     0.57   1.099
+Mage-Arcane                  0.67     0.87   1.307
+Mage-Frost                   1.11     1.22   1.105
+Monk-Windwalker              0.70     0.73   1.038
+Paladin-Retribution          1.14     1.23   1.081
+Priest-Shadow                   -     0.94
+Rogue-Outlaw                 0.56     0.57   1.004
+Shaman-Elemental             1.10     1.13   1.034
+Warlock-Affliction           0.67     0.67   0.988
+Warrior-Arms                 1.15     1.20   1.045
+Warrior-Fury                 2.24     2.62   1.173
