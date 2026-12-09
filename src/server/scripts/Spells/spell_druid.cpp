@@ -1531,8 +1531,9 @@ class spell_dru_lifebloom : public AuraScript
     }
 
     // Lifetreading (1217941) replaces the Efflorescence button with a passive: Efflorescence grows beneath the Lifebloom
-    // target's feet - a new one when the druid has none, and again under the target once it stands outside the one it has.
-    void GrowEfflorescence(AuraEffect const* aurEff) const
+    // target's feet - when Lifebloom lands on a target standing outside the druid's Efflorescence, and whenever the druid
+    // has none (it lasts 30 s, so a Lifebloom kept up grows one every 30 s).
+    void GrowEfflorescence(AuraEffect const* aurEff, bool landed) const
     {
         Unit* caster = GetCaster();
         Unit* target = GetTarget();
@@ -1540,7 +1541,7 @@ class spell_dru_lifebloom : public AuraScript
             return;
 
         if (AreaTrigger const* efflorescence = caster->GetAreaTrigger(SPELL_DRUID_LIFETREADING_EFFLORESCENCE))
-            if (efflorescence->GetTimeSinceCreated() < 3000 || target->GetExactDist2d(efflorescence) <= efflorescence->GetMaxSearchRadius())
+            if (!landed || target->GetExactDist2d(efflorescence) <= efflorescence->GetMaxSearchRadius())
                 return;
 
         caster->CastSpell(target->GetPosition(), SPELL_DRUID_LIFETREADING_EFFLORESCENCE, CastSpellExtraArgs(aurEff));
@@ -1548,13 +1549,18 @@ class spell_dru_lifebloom : public AuraScript
 
     void AfterApply(AuraEffect const* aurEff, AuraEffectHandleModes /*mode*/) const
     {
-        GrowEfflorescence(aurEff);
+        GrowEfflorescence(aurEff, true);
+    }
+
+    void OnPeriodic(AuraEffect const* aurEff) const
+    {
+        GrowEfflorescence(aurEff, false);
     }
 
     void Register() override
     {
         AfterEffectApply += AuraEffectApplyFn(spell_dru_lifebloom::AfterApply, EFFECT_0, SPELL_AURA_PERIODIC_HEAL, AURA_EFFECT_HANDLE_REAL);
-        OnEffectPeriodic += AuraEffectPeriodicFn(spell_dru_lifebloom::GrowEfflorescence, EFFECT_0, SPELL_AURA_PERIODIC_HEAL);
+        OnEffectPeriodic += AuraEffectPeriodicFn(spell_dru_lifebloom::OnPeriodic, EFFECT_0, SPELL_AURA_PERIODIC_HEAL);
         AfterEffectRemove += AuraEffectRemoveFn(spell_dru_lifebloom::AfterRemove, EFFECT_0, SPELL_AURA_PERIODIC_HEAL, AURA_EFFECT_HANDLE_REAL);
     }
 };
