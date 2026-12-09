@@ -392,6 +392,10 @@ bool BotStageMgr::Start(std::string const& file, std::string& error, std::string
 
 void BotStageMgr::Update(uint32 /*diff*/)
 {
+    _tickStartMs = getMSTime();
+    // The stage creates' account allocations (their database callbacks run here, inside the runner's timed share).
+    sBotMgr->ProcessBotAccounts();
+
     if (!_startupFile.empty())
     {
         std::string const file = std::move(_startupFile);
@@ -406,8 +410,7 @@ void BotStageMgr::Update(uint32 /*diff*/)
 
     _tickLines = 0;
     _tickLogins = 0;
-    _tickStartMs = getMSTime();
-    uint32 const now = _tickStartMs;
+    uint32 const now = getMSTime();
 
     while (_run->Segment < _run->Segments.size())
     {
@@ -453,6 +456,53 @@ bool BotStageMgr::RunLane(Lane& lane, uint32 nowMs)
             lane.ReachedMs = 0;
             ++lane.Next;
             continue;
+        }
+
+        if (lane.Creating && lane.Account)
+        {
+            if (!lane.Account->Done)
+            {
+                lane.WaitingOn = "the bot game account";
+                return false;
+            }
+            std::shared_ptr<BotAccountTicket> const account = std::move(lane.Account);
+            if (!account->Error.empty())
+            {
+                lane.Creating = false;
+                lane.Aborted = true;
+                lane.WaitingOn.clear();
+                Report(action, Result::Fail, getMSTimeDiff(lane.ReachedMs, getMSTime()), account->Error);
+                lane.ReachedMs = 0;
+                ++lane.Next;
+                continue;
+            }
+            lane.Creation = sBotMgr->BeginBotCreationOnAccount(*account, action.Lane, action.Race.value_or(uint8(sConfigMgr->GetIntDefault("Bot.Test.Race", RACE_HUMAN))),
+                action.Class.value_or(uint8(sConfigMgr->GetIntDefault("Bot.Test.Class", CLASS_WARRIOR))),
+                action.Gender.value_or(uint8(sConfigMgr->GetIntDefault("Bot.Test.Gender", GENDER_MALE))), sConfigMgr->GetBoolDefault("Bot.Test.UseNPE", false));
+            if (!lane.Creation.Error.empty() || lane.Creation.Ready)
+            {
+                // A failure, or a character of that name that appeared meanwhile on the same account.
+                lane.Creating = false;
+                lane.WaitingOn.clear();
+                if (lane.Creation.Ready)
+                {
+                    sBotPoolMgr->RegisterBot(lane.Creation.Guid, lane.Creation.GameAccountId);
+                    sBotPoolMgr->SetBotStaged(lane.Creation.Guid, true);
+                    Report(action, Result::Exists, getMSTimeDiff(lane.ReachedMs, getMSTime()),
+                        Trinity::StringFormat("Bot '{}' already exists (guid {}), mode staged.", lane.Creation.Name, lane.Creation.Guid.ToString()));
+                }
+                else
+                {
+                    lane.Aborted = true;
+                    Report(action, Result::Fail, getMSTimeDiff(lane.ReachedMs, getMSTime()), lane.Creation.Error);
+                }
+                lane.Creation = BotCharacterCreation();
+                lane.ReachedMs = 0;
+                ++lane.Next;
+                continue;
+            }
+            lane.WaitingOn = "the character commit";
+            return false;
         }
 
         if (lane.Creating)
@@ -875,7 +925,6 @@ void BotStageMgr::Execute(BotStageAction const& action, Lane& lane)
         {
             uint8 const race = action.Race.value_or(uint8(sConfigMgr->GetIntDefault("Bot.Test.Race", RACE_HUMAN)));
             uint8 const charClass = action.Class.value_or(uint8(sConfigMgr->GetIntDefault("Bot.Test.Class", CLASS_WARRIOR)));
-            uint8 const gender = action.Gender.value_or(uint8(sConfigMgr->GetIntDefault("Bot.Test.Gender", GENDER_MALE)));
 
             // An existing character of that name is reused only when it is a roster bot of the race and class asked
             // for; any other character is left exactly as it is, and the lane's other lines are skipped.
@@ -904,26 +953,11 @@ void BotStageMgr::Execute(BotStageAction const& action, Lane& lane)
                 return;
             }
 
-            lane.Creation = sBotMgr->BeginBotCreation(action.Lane, race, charClass, gender,
-                sConfigMgr->GetBoolDefault("Bot.Test.UseNPE", false), "gm");
-            if (!lane.Creation.Error.empty())
-            {
-                lane.Aborted = true;
-                Report(action, Result::Fail, getMSTimeDiff(reached, getMSTime()), lane.Creation.Error);
-                lane.Creation = BotCharacterCreation();
-                return;
-            }
-            if (lane.Creation.Ready)
-            {
-                sBotPoolMgr->RegisterBot(lane.Creation.Guid, lane.Creation.GameAccountId);
-                sBotPoolMgr->SetBotStaged(lane.Creation.Guid, true);
-                Report(action, Result::Exists, getMSTimeDiff(reached, getMSTime()),
-                    Trinity::StringFormat("Bot '{}' already exists (guid {}), mode staged.", lane.Creation.Name, lane.Creation.Guid.ToString()));
-                lane.Creation = BotCharacterCreation();
-                return;
-            }
+            // The game account is found or made off the world thread (`BotMgr::RequestBotAccount`, one allocation in flight
+            // at a time across every creation path); the character row follows once it resolves (`RunLane`).
+            lane.Account = sBotMgr->RequestBotAccount("gm");
             lane.Creating = true;
-            lane.WaitingOn = "the character commit";
+            lane.WaitingOn = "the bot game account";
             return;
         }
         case BotStageAction::Kind::Login:

@@ -80,6 +80,7 @@
 #include "StringConvert.h"
 #include "StringFormat.h"
 #include "Timer.h"
+#include "SRP6.h"
 #include "Util.h"
 #include "World.h"
 #include "WorldSession.h"
@@ -1988,6 +1989,204 @@ BotCharacterCreation BotMgr::BeginBotCreation(std::string const& name, uint8 rac
     return creation;
 }
 
+std::shared_ptr<BotAccountTicket> BotMgr::RequestBotAccount(char const* by)
+{
+    std::shared_ptr<BotAccountTicket> ticket = std::make_shared<BotAccountTicket>();
+    ticket->By = by;
+    ticket->Email = sConfigMgr->GetStringDefault("Bot.Test.Email", "bot@bot");
+    _accountQueue.push_back(ticket);
+    return ticket;
+}
+
+void BotMgr::ProcessBotAccounts()
+{
+    _accountQueries.ProcessReadyCallbacks();
+    _accountCommits.ProcessReadyCallbacks();
+    if (_accountInFlight || _accountQueue.empty())
+        return;
+    _accountInFlight = std::move(_accountQueue.front());
+    _accountQueue.pop_front();
+    AllocateBotAccount();
+}
+
+void BotMgr::FinishBotAccount(std::string error, uint32 gameAccountId, std::string const& gameAccountName)
+{
+    std::shared_ptr<BotAccountTicket> ticket = std::move(_accountInFlight);
+    _allocatingIndex = { 0, 0 };
+    if (!ticket)
+        return;
+    ticket->Error = std::move(error);
+    if (ticket->Error.empty())
+    {
+        ticket->GameAccountId = gameAccountId;
+        ticket->GameAccountName = gameAccountName;
+        // Reserved before the ticket says done: no other creation path hands the account out from here.
+        _reservedAccounts.insert(gameAccountId);
+    }
+    else
+        BotEvent("Pool", "roster", "create_failed").By(ticket->By).Str("reason", "async_account").Str("error", ticket->Error).Emit();
+    ticket->Done = true;
+}
+
+void BotMgr::AllocateBotAccount()
+{
+    std::string email = _accountInFlight->Email;
+    std::string const password = sConfigMgr->GetStringDefault("Bot.Test.Password", "bot");
+    Utf8ToUpperOnlyLatin(email);
+    std::string escaped = email;
+    LoginDatabase.EscapeString(escaped);
+
+    // The shared Battle.net account with its game accounts (id, name, index).
+    _accountQueries.AddCallback(LoginDatabase.AsyncQuery(Trinity::StringFormat(
+        "SELECT b.id, a.id, a.username, a.battlenet_index FROM battlenet_accounts b LEFT JOIN account a ON a.battlenet_account = b.id WHERE b.email = '{}'",
+        escaped).c_str()).WithCallback([this, email, password](QueryResult result)
+    {
+        if (!_accountInFlight)
+            return;
+        if (!result)
+        {
+            // The shared Battle.net account is made once per login database: that first creation stays the synchronous
+            // `EnsureBattlenetAccount` (its SRP registration and id read); every later allocation finds it above.
+            if (!EnsureBattlenetAccount(_accountInFlight->Email, password, _accountInFlight->By))
+            {
+                FinishBotAccount("Could not create or find the shared bot Battle.net account.");
+                return;
+            }
+            AllocateBotAccount();
+            return;
+        }
+
+        struct Candidate { uint32 Id; std::string Name; };
+        uint32 bnetId = 0;
+        uint8 maxIndex = 0;
+        std::vector<Candidate> accounts;
+        do
+        {
+            Field* fields = result->Fetch();
+            bnetId = fields[0].GetUInt32();
+            if (fields[1].IsNull())
+                continue;
+            accounts.push_back({ fields[1].GetUInt32(), fields[2].GetString() });
+            maxIndex = std::max<uint8>(maxIndex, fields[3].GetUInt8());
+        } while (result->NextRow());
+        _accountInFlight->BnetAccountId = bnetId;
+
+        auto create = [this, bnetId, maxIndex, email, password]()
+        {
+            // A new game account at the Battle.net account's next index, committed asynchronously, its id read back. The
+            // index is held in `_allocatingIndex` until then, so `EnsureBotGameAccount` never takes it.
+            if (maxIndex >= 255)
+            {
+                FinishBotAccount("the shared bot Battle.net account has no free game account index");
+                return;
+            }
+            uint8 const index = maxIndex + 1;
+            _allocatingIndex = { bnetId, index };
+            std::string name = MakeGameAccountName(bnetId, index);
+            std::string pass = password.substr(0, MAX_PASS_STR);
+            Utf8ToUpperOnlyLatin(name);
+            Utf8ToUpperOnlyLatin(pass);
+            auto [salt, verifier] = Trinity::Crypto::SRP6::MakeRegistrationData<Trinity::Crypto::SRP::GruntSRP6>(name, pass);
+            std::string escapedName = name, escapedEmail = email;
+            LoginDatabase.EscapeString(escapedName);
+            LoginDatabase.EscapeString(escapedEmail);
+            LoginDatabaseTransaction trans = LoginDatabase.BeginTransaction();
+            trans->Append(Trinity::StringFormat("INSERT INTO account (username, salt, verifier, reg_mail, email, joindate, battlenet_account, battlenet_index) "
+                "VALUES ('{}', X'{}', X'{}', '{}', '{}', NOW(), {}, {})", escapedName, ByteArrayToHexStr(salt), ByteArrayToHexStr(verifier),
+                escapedEmail, escapedEmail, bnetId, uint32(index)).c_str());
+            trans->Append(LoginDatabase.GetPreparedStatement(LOGIN_INS_REALM_CHARACTERS_INIT));
+            _accountCommits.AddCallback(LoginDatabase.AsyncCommitTransaction(trans)).AfterComplete([this, name, escapedName, bnetId](bool success)
+            {
+                if (!success)
+                {
+                    FinishBotAccount(Trinity::StringFormat("the game account '{}' could not be created", name));
+                    return;
+                }
+                _accountQueries.AddCallback(LoginDatabase.AsyncQuery(Trinity::StringFormat("SELECT id FROM account WHERE username = '{}'", escapedName).c_str())
+                    .WithCallback([this, name, bnetId](QueryResult idResult)
+                {
+                    if (!idResult)
+                    {
+                        FinishBotAccount(Trinity::StringFormat("the game account '{}' was committed but is not found", name));
+                        return;
+                    }
+                    uint32 const id = (*idResult)[0].GetUInt32();
+                    BotEvent("Pool", "roster", "account_created").By(_accountInFlight ? _accountInFlight->By : "framework").Str("kind", "game")
+                        .Str("mode", "async").Str("name", name).UInt("account", id).UInt("bnet_account", bnetId).Emit();
+                    FinishBotAccount({}, id, name);
+                }));
+            });
+        };
+
+        if (accounts.empty())
+        {
+            create();
+            return;
+        }
+
+        // The game accounts that hold no character are reused, as `EnsureBotGameAccount` reuses them.
+        std::string ids;
+        for (Candidate const& candidate : accounts)
+            ids += (ids.empty() ? "" : ",") + std::to_string(candidate.Id);
+        _accountQueries.AddCallback(CharacterDatabase.AsyncQuery(Trinity::StringFormat("SELECT DISTINCT account FROM characters WHERE account IN ({})", ids).c_str())
+            .WithCallback([this, accounts, create](QueryResult used)
+        {
+            if (!_accountInFlight)
+                return;
+            std::set<uint32> holding;
+            if (used)
+                do
+                    holding.insert((*used)[0].GetUInt32());
+                while (used->NextRow());
+            for (Candidate const& candidate : accounts)
+            {
+                if (holding.contains(candidate.Id) || _reservedAccounts.contains(candidate.Id))
+                    continue;
+                if (auto pending = _pendingCreationAccounts.find(candidate.Id); pending != _pendingCreationAccounts.end())
+                {
+                    if (!pending->second.expired())
+                        continue;
+                    _pendingCreationAccounts.erase(pending);
+                }
+                ObjectGuid holder;
+                if (IsAccountInUse(candidate.Id, ObjectGuid::Empty, holder))
+                    continue;
+                FinishBotAccount({}, candidate.Id, candidate.Name);
+                return;
+            }
+            create();
+        }));
+    }));
+}
+
+BotCharacterCreation BotMgr::BeginBotCreationOnAccount(BotAccountTicket const& ticket, std::string const& name, uint8 race, uint8 charClass,
+    uint8 gender, bool useNPE)
+{
+    BotCharacterCreation creation;
+    creation.By = ticket.By;
+    creation.BnetAccountId = ticket.BnetAccountId;
+    creation.GameAccountId = ticket.GameAccountId;
+    creation.GameAccountName = ticket.GameAccountName;
+    std::string normalizedName = name;
+    if (!normalizePlayerName(normalizedName))
+    {
+        ReleaseBotAccount(ticket);
+        creation.Error = "Invalid character name.";
+        return creation;
+    }
+    creation.Name = normalizedName;
+    BeginCharacterCreation(creation, ticket.GameAccountId, ticket.BnetAccountId, ticket.Email, normalizedName, race, charClass, gender, useNPE,
+        &ticket.GameAccountName);
+    // From here the pending row holds the account (`_pendingCreationAccounts`), or the creation failed and it is free again.
+    ReleaseBotAccount(ticket);
+    return creation;
+}
+
+void BotMgr::ReleaseBotAccount(BotAccountTicket const& ticket)
+{
+    _reservedAccounts.erase(ticket.GameAccountId);
+}
+
 bool BotMgr::CharacterCreationCommitted(BotCharacterCreation const& creation)
 {
     if (!creation.Pending)
@@ -2036,7 +2235,8 @@ void BotMgr::FinishCharacterCreation(BotCharacterCreation& creation)
 }
 
 void BotMgr::BeginCharacterCreation(BotCharacterCreation& creation, uint32 gameAccountId, uint32 bnetAccountId,
-    std::string const& bnetEmail, std::string const& name, uint8 race, uint8 charClass, uint8 gender, bool useNPE)
+    std::string const& bnetEmail, std::string const& name, uint8 race, uint8 charClass, uint8 gender, bool useNPE,
+    std::string const* knownAccountName)
 {
     if (CharacterCacheEntry const* entry = sCharacterCache->GetCharacterCacheByName(name))
     {
@@ -2074,8 +2274,8 @@ void BotMgr::BeginCharacterCreation(BotCharacterCreation& creation, uint32 gameA
         return;
     }
 
-    std::string gameAccountName;
-    if (!AccountMgr::GetName(gameAccountId, gameAccountName))
+    std::string gameAccountName = knownAccountName ? *knownAccountName : std::string();
+    if (!knownAccountName && !AccountMgr::GetName(gameAccountId, gameAccountName))
     {
         BotEvent("Pool", "roster", "create_failed").By(creation.By).Str("reason", "no_account_name").Str("name", name)
             .UInt("account", gameAccountId).Emit();
