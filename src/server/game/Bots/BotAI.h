@@ -874,6 +874,9 @@ private:
     Position _meleeGateFailed;
     /// The pet gate's next test (`BotDungeonMgr::OpenAllowed`, kind `pet`).
     uint32 _petGateNextMs = 0;
+    /// Where the pet stood when its catch-up watch last saw it move, and since when it has not (`UpdatePetCatchUp`).
+    Position _petStallPos;
+    uint32 _petStallSinceMs = 0;
     // Next test of the starter-pet grant for a hunter bot with no pet
     uint32 _petGrantNextMs = 0;
     void TryGrantStarterPet();
