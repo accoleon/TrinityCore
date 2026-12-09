@@ -1,0 +1,53 @@
+include library/the-venomous-abyss/heroic/evoker-augmentation.p25.stage
+include library/the-venomous-abyss/heroic/evoker-devastation.p50.stage
+include library/the-venomous-abyss/heroic/evoker-devastation.top.stage
+include library/the-venomous-abyss/heroic/hunter-marksmanship.top.stage
+include library/the-venomous-abyss/heroic/hunter-survival.p50.stage
+include library/the-venomous-abyss/heroic/monk-windwalker.p90.stage
+include library/the-venomous-abyss/heroic/shaman-restoration.p50.stage
+include library/the-venomous-abyss/heroic/warrior-fury.p25.stage
+include library/the-venomous-abyss/heroic/warrior-fury.p50.stage
+include library/the-venomous-abyss/heroic/warrior-protection.p50.stage
+include library/the-venomous-abyss/lfr/druid-restoration.p25.stage
+include library/the-venomous-abyss/lfr/hunter-survival.p25.stage
+include library/the-venomous-abyss/lfr/monk-mistweaver.p25.stage
+include library/the-venomous-abyss/lfr/paladin-holy.p50.stage
+include library/the-venomous-abyss/lfr/paladin-retribution.p25.stage
+include library/the-venomous-abyss/lfr/priest-holy.p50.stage
+include library/the-venomous-abyss/lfr/rogue-outlaw.top.stage
+include library/the-venomous-abyss/lfr/warrior-arms.p50.stage
+include library/the-venomous-abyss/mythic/monk-mistweaver.top.stage
+include library/the-venomous-abyss/mythic/paladin-holy.p25.stage
+include library/the-venomous-abyss/mythic/rogue-assassination.p50.stage
+include library/the-venomous-abyss/normal/druid-guardian.p25.stage
+include library/the-venomous-abyss/normal/evoker-preservation.p25.stage
+include library/the-venomous-abyss/normal/shaman-enhancement.top.stage
+include library/the-venomous-abyss/normal/warlock-affliction.p25.stage
+include library/the-venomous-abyss/normal/warrior-arms.p25.stage
+
+bot Fxaba Dracthyr alliance Male evoker 90 from evoker_augmentation_p25
+bot Fxaab Dracthyr alliance Male evoker 90 from evoker_devastation_p50
+bot Fxaac Dracthyr alliance Male evoker 90 from evoker_devastation_top
+bot Fxaad Human Male hunter 90 from hunter_marksmanship_top
+bot Fxaae Human Male hunter 90 from hunter_survival_p50
+bot Fxaaf Human Male monk 90 from monk_windwalker_p90
+bot Fxaag Dwarf Male shaman 90 from shaman_restoration_p50
+bot Fxaah Human Male warrior 90 from warrior_fury_p25
+bot Fxaai Human Male warrior 90 from warrior_fury_p50
+bot Fxaaj Human Male warrior 90 from warrior_protection_p50
+bot Fxaba NightElf Male druid 90 from druid_restoration_p25
+bot Fxabb Human Male hunter 90 from hunter_survival_p25
+bot Fxabc Human Male monk 90 from monk_mistweaver_p25
+bot Fxabd Human Male paladin 90 from paladin_holy_p50
+bot Fxabe Human Male paladin 90 from paladin_retribution_p25
+bot Fxabf Human Male priest 90 from priest_holy_p50
+bot Fxabg Human Male rogue 90 from rogue_outlaw_top
+bot Fxabh Human Male warrior 90 from warrior_arms_p50
+bot Fxabi Human Male monk 90 from monk_mistweaver_top
+bot Fxabj Human Male paladin 90 from paladin_holy_p25
+bot Fxaca Human Male rogue 90 from rogue_assassination_p50
+bot Fxacb NightElf Male druid 90 from druid_guardian_p25
+bot Fxacc Dracthyr alliance Male evoker 90 from evoker_preservation_p25
+bot Fxacd Dwarf Male shaman 90 from shaman_enhancement_top
+bot Fxace Human Male warlock 90 from warlock_affliction_p25
+bot Fxacf Human Male warrior 90 from warrior_arms_p25

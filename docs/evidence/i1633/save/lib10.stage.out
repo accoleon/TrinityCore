@@ -1,0 +1,71 @@
+L13 ok 239 Tenwar create 1 1 0 | Created bot 'Tenwar' (guid Player-1-000000ED) on game account 2#106, mode staged.
+L13 ok 2 Tenwar login | Bot 'Tenwar' is logging in (roster: enabled).
+L14 ok 316 Tenpal create 1 2 0 | Created bot 'Tenpal' (guid Player-1-000000EE) on game account 2#107, mode staged.
+L14 ok 2 Tenpal login | Bot 'Tenpal' is logging in (roster: enabled).
+L13 ok 178 Tenwar level 90 | Bot 'Tenwar' level 1 -> 90.
+Llibrary/the-venomous-abyss/lfr/warrior-arms.p25.stage:7 ok 3 Tenwar spec 71 | Bot 'Tenwar' specialization: arms.
+L15 ok 420 Tenhun create 1 3 0 | Created bot 'Tenhun' (guid Player-1-000000EF) on game account 2#108, mode staged.
+L15 ok 6 Tenhun login | Bot 'Tenhun' is logging in (roster: enabled).
+L16 ok 421 Tenrog create 1 4 0 | Created bot 'Tenrog' (guid Player-1-000000F0) on game account 2#109, mode staged.
+L16 ok 7 Tenrog login | Bot 'Tenrog' is logging in (roster: enabled).
+L17 ok 422 Tenpri create 1 5 0 | Created bot 'Tenpri' (guid Player-1-000000F1) on game account 2#110, mode staged.
+L18 ok 422 Tendek create 1 6 0 | Created bot 'Tendek' (guid Player-1-000000F2) on game account 2#111, mode staged.
+L14 ok 860 Tenpal level 90 | Bot 'Tenpal' level 1 -> 90.
+Llibrary/the-venomous-abyss/normal/paladin-holy.p50.stage:7 ok 6 Tenpal spec 65 | Bot 'Tenpal' specialization: holy.
+L17 ok 767 Tenpri login | Bot 'Tenpri' is logging in (roster: enabled).
+Llibrary/the-venomous-abyss/lfr/warrior-arms.p25.stage:8 ok 1130 Tenwar talents | talents 82/82 applied (spec 71)
+L15 ok 1138 Tenhun level 90 | Bot 'Tenhun' level 1 -> 90.
+Llibrary/the-venomous-abyss/heroic/hunter-beastmastery.p90.stage:7 ok 10 Tenhun spec 253 | Bot 'Tenhun' specialization: beast mastery.
+Llibrary/the-venomous-abyss/normal/paladin-holy.p50.stage:8 ok 875 Tenpal talents | talents 82/82 applied (spec 65)
+Llibrary/the-venomous-abyss/normal/paladin-holy.p50.stage:9 ok 9 Tenpal gear 16 slots | gear 16/16: 0 kept, 16 equipped, 8 emptied, ilvl 326.8
+Llibrary/the-venomous-abyss/heroic/hunter-beastmastery.p90.stage:8 ok 77 Tenhun talents | talents 82/82 applied (spec 253)
+Llibrary/the-venomous-abyss/heroic/hunter-beastmastery.p90.stage:9 ok 6 Tenhun gear 16 slots | gear 16/16: 0 kept, 16 equipped, 7 emptied, ilvl 314.6
+L16 ok 1718 Tenrog level 90 | Bot 'Tenrog' level 1 -> 90.
+Llibrary/the-venomous-abyss/lfr/warrior-arms.p25.stage:9 ok 654 Tenwar gear 15 slots | gear 15/15: 0 kept, 15 equipped, 7 emptied, ilvl 291.0
+Llibrary/the-venomous-abyss/mythic/rogue-assassination.p50.stage:7 ok 6 Tenrog spec 259 | Bot 'Tenrog' specialization: assassination.
+L17 ok 11 Tenpri level 90 | Bot 'Tenpri' level 1 -> 90.
+Llibrary/the-venomous-abyss/lfr/priest-shadow.top.stage:7 ok 2 Tenpri spec 258 | Bot 'Tenpri' specialization: shadow.
+L18 ok 1810 Tendek login | Bot 'Tendek' is logging in (roster: enabled).
+Llibrary/the-venomous-abyss/mythic/rogue-assassination.p50.stage:8 ok 56 Tenrog talents | talents 82/82 applied (spec 259)
+Llibrary/the-venomous-abyss/mythic/rogue-assassination.p50.stage:9 fail 6 Tenrog gear 17 slots | gear 16/17: 0 kept, 16 equipped, 7 emptied, ilvl 334.2 - failed: slot 18 item 178120: inventory result 10;
+Llibrary/the-venomous-abyss/lfr/priest-shadow.top.stage:8 ok 97 Tenpri talents | talents 82/82 applied (spec 258)
+Llibrary/the-venomous-abyss/lfr/priest-shadow.top.stage:9 ok 6 Tenpri gear 18 slots | gear 18/18: 0 kept, 18 equipped, 7 emptied, ilvl 298.4
+L18 ok 105 Tendek level 90 | Bot 'Tendek' level 8 -> 90.
+Llibrary/the-venomous-abyss/normal/deathknight-frost.p90.stage:7 ok 9 Tendek spec 251 | Bot 'Tendek' specialization: frost.
+L19 ok 2431 Tensha create 3 7 0 | Created bot 'Tensha' (guid Player-1-000000F3) on game account 2#112, mode staged.
+L19 ok 3 Tensha login | Bot 'Tensha' is logging in (roster: enabled).
+L20 ok 2434 Tenmag create 1 8 0 | Created bot 'Tenmag' (guid Player-1-000000F4) on game account 2#113, mode staged.
+L20 ok 4 Tenmag login | Bot 'Tenmag' is logging in (roster: enabled).
+L21 ok 2435 Tendru create 4 11 0 | Created bot 'Tendru' (guid Player-1-000000F5) on game account 2#114, mode staged.
+Llibrary/the-venomous-abyss/normal/deathknight-frost.p90.stage:8 ok 154 Tendek talents | talents 82/82 applied (spec 251)
+L21 ok 42 Tendru login | Bot 'Tendru' is logging in (roster: enabled).
+L19 ok 157 Tensha level 90 | Bot 'Tensha' level 1 -> 90.
+Llibrary/the-venomous-abyss/heroic/shaman-restoration.p25.stage:7 ok 5 Tensha spec 264 | Bot 'Tensha' specialization: restoration.
+L20 ok 447 Tenmag level 90 | Bot 'Tenmag' level 1 -> 90.
+Llibrary/the-venomous-abyss/mythic/mage-fire.p90.stage:7 ok 4 Tenmag spec 63 | Bot 'Tenmag' specialization: fire.
+L21 ok 411 Tendru level 90 | Bot 'Tendru' level 1 -> 90.
+Llibrary/the-venomous-abyss/lfr/druid-balance.p50.stage:7 ok 9 Tendru spec 102 | Bot 'Tendru' specialization: balance.
+Llibrary/the-venomous-abyss/heroic/shaman-restoration.p25.stage:8 ok 395 Tensha talents | talents 82/82 applied (spec 264)
+Llibrary/the-venomous-abyss/heroic/shaman-restoration.p25.stage:9 ok 9 Tensha gear 16 slots | gear 16/16: 0 kept, 16 equipped, 8 emptied, ilvl 325.1
+L22 ok 2989 Tenevo create 52 13 0 | Created bot 'Tenevo' (guid Player-1-000000F6) on game account 2#115, mode staged.
+L22 ok 11 Tenevo login | Bot 'Tenevo' is logging in (roster: enabled).
+Llibrary/the-venomous-abyss/mythic/mage-fire.p90.stage:8 ok 731 Tenmag talents | talents 82/82 applied (spec 63)
+Llibrary/the-venomous-abyss/mythic/mage-fire.p90.stage:9 ok 9 Tenmag gear 18 slots | gear 18/18: 0 kept, 18 equipped, 7 emptied, ilvl 298.2
+Llibrary/the-venomous-abyss/lfr/druid-balance.p50.stage:8 ok 740 Tendru talents | talents 82/82 applied (spec 102)
+Llibrary/the-venomous-abyss/lfr/druid-balance.p50.stage:9 ok 11 Tendru gear 15 slots | gear 15/15: 0 kept, 15 equipped, 6 emptied, ilvl 313.5
+L22 ok 76 Tenevo level 90 | Bot 'Tenevo' level 10 -> 90.
+Llibrary/the-venomous-abyss/heroic/evoker-devastation.top.stage:7 ok 2 Tenevo spec 1467 | Bot 'Tenevo' specialization: devastation.
+Llibrary/the-venomous-abyss/heroic/evoker-devastation.top.stage:8 ok 52 Tenevo talents | talents 82/82 applied (spec 1467)
+Llibrary/the-venomous-abyss/heroic/evoker-devastation.top.stage:9 fail 420 Tenevo gear 18 slots | gear 17/18: 0 kept, 17 equipped, 12 emptied, ilvl 317.4 - failed: slot 18 item 202197: inventory result 10;
+Llibrary/the-venomous-abyss/normal/deathknight-frost.p90.stage:9 ok 10012 Tendek gear 18 slots | gear 18/18: 0 kept, 18 equipped, 14 emptied, ilvl 299.3
+Tenwar: created, Alliance, level 90, Arms, talents 82/82, gear 15/15 ilvl 291.0, goal questing
+Tenpal: created, Alliance, level 90, Holy, talents 82/82, gear 16/16 ilvl 326.8, goal questing
+Tenhun: created, Alliance, level 90, Beast Mastery, talents 82/82, gear 15/16 ilvl 335.5, goal questing
+Tenrog: created, Alliance, level 90, Assassination, talents 82/82, gear 16/17 ilvl 334.2, goal questing
+Tenpri: created, Alliance, level 90, Shadow, talents 82/82, gear 16/18 ilvl 335.6, goal questing
+Tendek: created, Alliance, level 90, Frost, talents 82/82, gear 16/18 ilvl 335.8, goal questing
+Tensha: created, Alliance, level 90, Restoration, talents 82/82, gear 16/16 ilvl 325.1, goal questing
+Tenmag: created, Alliance, level 90, Fire, talents 82/82, gear 16/18 ilvl 335.3, goal questing
+Tendru: created, Alliance, level 90, Balance, talents 82/82, gear 15/15 ilvl 313.5, goal questing
+Tenevo: created, Alliance, level 90, Devastation, talents 82/82, gear 16/18 ilvl 337.2, goal questing
+Stage 'lib10.stage' done: 60 lines, 58 ok, 2 failed, 0 refused, 0 timed out, 12496 ms

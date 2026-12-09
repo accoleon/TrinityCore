@@ -1,0 +1,22 @@
+# ten library templates, one per class, across difficulties and tiers
+include library/the-venomous-abyss/lfr/warrior-arms.p25.stage
+include library/the-venomous-abyss/normal/paladin-holy.p50.stage
+include library/the-venomous-abyss/heroic/hunter-beastmastery.p90.stage
+include library/the-venomous-abyss/mythic/rogue-assassination.p50.stage
+include library/the-venomous-abyss/lfr/priest-shadow.top.stage
+include library/the-venomous-abyss/normal/deathknight-frost.p90.stage
+include library/the-venomous-abyss/heroic/shaman-restoration.p25.stage
+include library/the-venomous-abyss/mythic/mage-fire.p90.stage
+include library/the-venomous-abyss/lfr/druid-balance.p50.stage
+include library/the-venomous-abyss/heroic/evoker-devastation.top.stage
+
+bot Tenwar Human Male warrior 90 from warrior_arms_p25
+bot Tenpal Human Male paladin 90 from paladin_holy_p50
+bot Tenhun Human Male hunter 90 from hunter_beastmastery_p90
+bot Tenrog Human Male rogue 90 from rogue_assassination_p50
+bot Tenpri Human Male priest 90 from priest_shadow_top
+bot Tendek Human Male deathknight 90 from deathknight_frost_p90
+bot Tensha Dwarf Male shaman 90 from shaman_restoration_p25
+bot Tenmag Human Male mage 90 from mage_fire_p90
+bot Tendru NightElf Male druid 90 from druid_balance_p50
+bot Tenevo Dracthyr alliance Male evoker 90 from evoker_devastation_top

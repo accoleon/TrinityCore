@@ -16,3 +16,16 @@ db "SELECT r.gear_pinned FROM character_bot_roster r JOIN characters c ON c.guid
 db "SELECT COUNT(*) FROM character_bot_roster WHERE gear_pinned = 1" >= 26
 db "SELECT c.race FROM characters c WHERE c.name='Fixpanda'" == 26
 log Bots.log "create_failed" == 0
+# Save round: the read-backs' talent round trip, the fight's raid of 25, the round-trip copy's rows against the original's, the stuck copy's route step.
+log Bots.log "Stage save 'lib10back.stage' talents: 10 loadouts encoded, 10 decode back to the same ranks" >= 1
+log Bots.log "Stage save 'fight5back.stage' talents: 25 loadouts encoded, 25 decode back to the same ranks" >= 1
+log Bots.log "Stage save '[^']+' failed" == 0
+db "SELECT COUNT(*) FROM group_member m JOIN characters c ON c.guid=m.memberGuid WHERE FIND_IN_SET(c.name,'Krarasia,Zokates,Traethei,Niakrasith,Ranok,Retiashel,Thuteth,Vouziadraeth,Deltax,Mudraeflen,Kraelu,Delli,Checho,Bialael,Biavorsei,Drousaetheit,Bitrun,Thoubuth,Shigarnos,Vargelmiam,Glaeshorn,Feidrem,Druchelm,Sharkufein,Tukrars')" == 25
+db "SELECT COUNT(DISTINCT m.guid) FROM group_member m JOIN characters c ON c.guid=m.memberGuid WHERE FIND_IN_SET(c.name,'Krarasia,Zokates,Traethei,Niakrasith,Ranok,Retiashel,Thuteth,Vouziadraeth,Deltax,Mudraeflen,Kraelu,Delli,Checho,Bialael,Biavorsei,Drousaetheit,Bitrun,Thoubuth,Shigarnos,Vargelmiam,Glaeshorn,Feidrem,Druchelm,Sharkufein,Tukrars')" == 1
+db "SELECT COUNT(*) FROM characters WHERE level=90 AND FIND_IN_SET(name,'Krarasia,Zokates,Traethei,Niakrasith,Ranok,Retiashel,Thuteth,Vouziadraeth,Deltax,Mudraeflen,Kraelu,Delli,Checho,Bialael,Biavorsei,Drousaetheit,Bitrun,Thoubuth,Shigarnos,Vargelmiam,Glaeshorn,Feidrem,Druchelm,Sharkufein,Tukrars')" == 25
+db "SELECT (SELECT GROUP_CONCAT(r.faction,':',r.standing ORDER BY r.faction) FROM character_reputation r JOIN characters c ON c.guid=r.guid WHERE c.name='Graham') = (SELECT GROUP_CONCAT(r.faction,':',r.standing ORDER BY r.faction) FROM character_reputation r JOIN characters c ON c.guid=r.guid WHERE c.name='Grahamrt')" == 1
+db "SELECT (SELECT GROUP_CONCAT(q.quest,':',q.status ORDER BY q.quest) FROM character_queststatus q JOIN characters c ON c.guid=q.guid WHERE c.name='Graham') = (SELECT GROUP_CONCAT(q.quest,':',q.status ORDER BY q.quest) FROM character_queststatus q JOIN characters c ON c.guid=q.guid WHERE c.name='Grahamrt')" == 1
+db "SELECT (SELECT GROUP_CONCAT(s.skill,':',s.value,':',s.max ORDER BY s.skill) FROM character_skills s JOIN characters c ON c.guid=s.guid WHERE c.name='Graham') = (SELECT GROUP_CONCAT(s.skill,':',s.value,':',s.max ORDER BY s.skill) FROM character_skills s JOIN characters c ON c.guid=s.guid WHERE c.name='Grahamrt')" == 1
+db "SELECT (SELECT GROUP_CONCAT(x.currency,':',x.Quantity ORDER BY x.currency) FROM character_currency x JOIN characters c ON c.guid=x.CharacterGuid WHERE c.name='Graham') = (SELECT GROUP_CONCAT(x.currency,':',x.Quantity ORDER BY x.currency) FROM character_currency x JOIN characters c ON c.guid=x.CharacterGuid WHERE c.name='Grahamrt')" == 1
+db "SELECT (SELECT money FROM characters WHERE name='Graham') = (SELECT money FROM characters WHERE name='Grahamrt')" == 1
+db "SELECT COUNT(*) FROM characters WHERE name IN ('Andrabot','Grahamrt','Ecthiscp')" == 2
