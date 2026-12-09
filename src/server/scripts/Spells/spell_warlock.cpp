@@ -41,6 +41,9 @@
 #include "SpellMgr.h"
 #include "SpellScript.h"
 #include "TemporarySummon.h"
+#include <cmath>
+#include <mutex>
+#include <unordered_map>
 
 enum WarlockSpells
 {
@@ -115,6 +118,19 @@ enum WarlockSpells
     SPELL_WARLOCK_VOLATILE_AGONY_TALENT             = 453034,
     SPELL_WARLOCK_WITHER_PERIODIC                   = 445474,
     SPELL_WARLOCK_WITHER_TALENT                     = 445465,
+    SPELL_WARLOCK_AGONY_SOUL_SHARD_GAIN             = 210067,
+    SPELL_WARLOCK_CREEPING_DEATH                    = 264000,
+    SPELL_WARLOCK_NIGHTFALL_TALENT                  = 108558,
+    SPELL_WARLOCK_NIGHTFALL_BUFF                    = 264571,
+    SPELL_WARLOCK_SATAIELS_VOLITION                 = 449637,
+    SPELL_WARLOCK_WICKED_REAPING_TALENT             = 449631,
+    SPELL_WARLOCK_WICKED_REAPING_DAMAGE             = 449826,
+    SPELL_WARLOCK_DEMONIC_SOUL_TALENT               = 449614,
+    SPELL_WARLOCK_DEMONIC_SOUL_DAMAGE               = 449801,
+    SPELL_WARLOCK_SUCCULENT_SOUL                    = 449793,
+    SPELL_WARLOCK_SOUL_ANATHEMA_TALENT              = 449624,
+    SPELL_WARLOCK_SOUL_ANATHEMA_DOT                 = 450538,
+    SPELL_WARLOCK_WRATH_OF_NATHREZA                 = 1278047,
 };
 
 enum MiscSpells
@@ -1870,15 +1886,262 @@ class spell_warl_shadow_bolt : public SpellScript
         return ValidateSpellInfo ({ SPELL_WARLOCK_SHADOW_BOLT_ENERGIZE });
     }
 
+    void HandleBeforeCast()
+    {
+        _nightfall = GetCaster()->HasAura(SPELL_WARLOCK_NIGHTFALL_BUFF);
+    }
+
     void HandleAfterCast()
     {
-        GetCaster()->CastSpell(GetCaster(), SPELL_WARLOCK_SHADOW_BOLT_ENERGIZE, true);
+        Unit* caster = GetCaster();
+        Player const* player = caster->ToPlayer();
+        // Only Demonology's Shadow Bolt generates a Soul Shard (the tooltip's $?c2 line); Affliction's shards come from Agony.
+        if (!player || player->GetPrimarySpecialization() == ChrSpecialization::WarlockDemonology)
+            caster->CastSpell(caster, SPELL_WARLOCK_SHADOW_BOLT_ENERGIZE, true);
+
+        // Wicked Reaping: a Shadow Bolt made instant by Nightfall makes the demonic soul strike the target.
+        if (_nightfall && caster->HasAura(SPELL_WARLOCK_WICKED_REAPING_TALENT))
+            if (Unit* target = GetExplTargetUnit())
+                caster->CastSpell(target, SPELL_WARLOCK_WICKED_REAPING_DAMAGE, CastSpellExtraArgs(TRIGGERED_FULL_MASK).SetTriggeringSpell(GetSpell()));
     }
 
     void Register() override
     {
+        BeforeCast += SpellCastFn(spell_warl_shadow_bolt::HandleBeforeCast);
         AfterCast += SpellCastFn(spell_warl_shadow_bolt::HandleAfterCast);
     }
+
+    bool _nightfall = false;
+};
+
+namespace spell_warl_affliction_rng
+{
+// Agony's Soul Shards and Corruption's Nightfall follow a threshold accumulator per warlock: each tick adds a uniform
+// draw in [0, max * n^(-2/3)] (n = the warlock's active copies of that periodic effect), and the effect fires when the
+// sum reaches 1 (SimulationCraft's warlock module: increment max 0.370 for Agony, 0.130 for Nightfall).
+struct Accumulator
+{
+    float Sum = 0.0f;
+    uint32 Active = 0;
+};
+
+std::mutex Lock;
+std::unordered_map<ObjectGuid, Accumulator> AgonyShards;
+std::unordered_map<ObjectGuid, Accumulator> Nightfall;
+
+void Track(std::unordered_map<ObjectGuid, Accumulator>& table, ObjectGuid caster, bool applied)
+{
+    std::scoped_lock guard(Lock);
+    Accumulator& acc = table[caster];
+    if (applied)
+        ++acc.Active;
+    else if (acc.Active > 0 && --acc.Active == 0)
+        table.erase(caster);
+}
+
+bool Advance(std::unordered_map<ObjectGuid, Accumulator>& table, ObjectGuid caster, float incrementMax)
+{
+    std::scoped_lock guard(Lock);
+    Accumulator& acc = table[caster];
+    float const active = float(std::max<uint32>(acc.Active, 1));
+    acc.Sum += frand(0.0f, incrementMax * std::pow(active, -2.0f / 3.0f));
+    if (acc.Sum < 1.0f)
+        return false;
+    acc.Sum = 0.0f;
+    return true;
+}
+
+float CreepingDeathFactor(Unit const* caster)
+{
+    // Creeping Death renormalizes the accumulators by its own tick-rate change.
+    if (AuraEffect const* creepingDeath = caster->GetAuraEffect(SPELL_WARLOCK_CREEPING_DEATH, EFFECT_0))
+        return 1.0f + creepingDeath->GetAmount() / 100.0f;
+    return 1.0f;
+}
+
+void GainSoulShard(Unit* caster, AuraEffect const* aurEff)
+{
+    caster->CastSpell(caster, SPELL_WARLOCK_AGONY_SOUL_SHARD_GAIN, CastSpellExtraArgs(aurEff));
+    // Demonic Soul: a generated Soul Shard has a chance to carry a Succulent Soul (SimulationCraft: 22.5% for Affliction).
+    if (caster->HasAura(SPELL_WARLOCK_DEMONIC_SOUL_TALENT) && roll_chance(22.5f))
+        caster->CastSpell(caster, SPELL_WARLOCK_SUCCULENT_SOUL, CastSpellExtraArgs(aurEff));
+}
+}
+
+// 980 - Agony
+class spell_warl_agony_soul_shard : public AuraScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_WARLOCK_AGONY_SOUL_SHARD_GAIN, SPELL_WARLOCK_SUCCULENT_SOUL });
+    }
+
+    void HandleApply(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/) const
+    {
+        spell_warl_affliction_rng::Track(spell_warl_affliction_rng::AgonyShards, GetCasterGUID(), true);
+    }
+
+    void HandleRemove(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/) const
+    {
+        spell_warl_affliction_rng::Track(spell_warl_affliction_rng::AgonyShards, GetCasterGUID(), false);
+    }
+
+    void HandlePeriodic(AuraEffect const* aurEff) const
+    {
+        Unit* caster = GetCaster();
+        if (!caster || !caster->IsPlayer())
+            return;
+
+        if (spell_warl_affliction_rng::Advance(spell_warl_affliction_rng::AgonyShards, caster->GetGUID(),
+                0.370f * spell_warl_affliction_rng::CreepingDeathFactor(caster)))
+            spell_warl_affliction_rng::GainSoulShard(caster, aurEff);
+    }
+
+    void Register() override
+    {
+        AfterEffectApply += AuraEffectApplyFn(spell_warl_agony_soul_shard::HandleApply, EFFECT_0, SPELL_AURA_PERIODIC_DAMAGE, AURA_EFFECT_HANDLE_REAL);
+        AfterEffectRemove += AuraEffectRemoveFn(spell_warl_agony_soul_shard::HandleRemove, EFFECT_0, SPELL_AURA_PERIODIC_DAMAGE, AURA_EFFECT_HANDLE_REAL);
+        OnEffectPeriodic += AuraEffectPeriodicFn(spell_warl_agony_soul_shard::HandlePeriodic, EFFECT_0, SPELL_AURA_PERIODIC_DAMAGE);
+    }
+};
+
+// 146739 - Corruption
+class spell_warl_corruption_nightfall : public AuraScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_WARLOCK_NIGHTFALL_BUFF });
+    }
+
+    void HandleApply(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/) const
+    {
+        spell_warl_affliction_rng::Track(spell_warl_affliction_rng::Nightfall, GetCasterGUID(), true);
+    }
+
+    void HandleRemove(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/) const
+    {
+        spell_warl_affliction_rng::Track(spell_warl_affliction_rng::Nightfall, GetCasterGUID(), false);
+    }
+
+    void HandlePeriodic(AuraEffect const* aurEff) const
+    {
+        Unit* caster = GetCaster();
+        if (!caster || !caster->HasAura(SPELL_WARLOCK_NIGHTFALL_TALENT))
+            return;
+
+        float incrementMax = 0.130f * spell_warl_affliction_rng::CreepingDeathFactor(caster);
+        // Sataiel's Volition makes Corruption tick faster and renormalizes the chance by the same amount.
+        if (AuraEffect const* volition = caster->GetAuraEffect(SPELL_WARLOCK_SATAIELS_VOLITION, EFFECT_0))
+            incrementMax *= 1.0f + volition->GetAmount() / 100.0f;
+
+        if (spell_warl_affliction_rng::Advance(spell_warl_affliction_rng::Nightfall, caster->GetGUID(), incrementMax))
+            caster->CastSpell(caster, SPELL_WARLOCK_NIGHTFALL_BUFF, CastSpellExtraArgs(aurEff));
+    }
+
+    void Register() override
+    {
+        AfterEffectApply += AuraEffectApplyFn(spell_warl_corruption_nightfall::HandleApply, EFFECT_0, SPELL_AURA_PERIODIC_DAMAGE, AURA_EFFECT_HANDLE_REAL);
+        AfterEffectRemove += AuraEffectRemoveFn(spell_warl_corruption_nightfall::HandleRemove, EFFECT_0, SPELL_AURA_PERIODIC_DAMAGE, AURA_EFFECT_HANDLE_REAL);
+        OnEffectPeriodic += AuraEffectPeriodicFn(spell_warl_corruption_nightfall::HandlePeriodic, EFFECT_0, SPELL_AURA_PERIODIC_DAMAGE);
+    }
+};
+
+// 48181 - Haunt
+class spell_warl_haunt_sataiels_volition : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_WARLOCK_NIGHTFALL_BUFF });
+    }
+
+    void HandleAfterCast() const
+    {
+        // Sataiel's Volition: Haunt grants Nightfall.
+        Unit* caster = GetCaster();
+        if (caster->HasAura(SPELL_WARLOCK_SATAIELS_VOLITION))
+            caster->CastSpell(caster, SPELL_WARLOCK_NIGHTFALL_BUFF, CastSpellExtraArgs(TRIGGERED_FULL_MASK).SetTriggeringSpell(GetSpell()));
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_warl_haunt_sataiels_volition::HandleAfterCast);
+    }
+};
+
+// 1259790 - Unstable Affliction
+class spell_warl_unstable_affliction_succulent_soul : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_WARLOCK_SUCCULENT_SOUL, SPELL_WARLOCK_DEMONIC_SOUL_DAMAGE });
+    }
+
+    void HandleAfterCast() const
+    {
+        // Unstable Affliction consumes a Succulent Soul: the demonic soul is unleashed on the target.
+        Unit* caster = GetCaster();
+        Aura* succulentSoul = caster->GetAura(SPELL_WARLOCK_SUCCULENT_SOUL);
+        Unit* target = GetExplTargetUnit();
+        if (!succulentSoul || !target)
+            return;
+
+        caster->CastSpell(target, SPELL_WARLOCK_DEMONIC_SOUL_DAMAGE, CastSpellExtraArgs(TRIGGERED_FULL_MASK).SetTriggeringSpell(GetSpell()));
+        succulentSoul->ModStackAmount(-1);
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_warl_unstable_affliction_succulent_soul::HandleAfterCast);
+    }
+};
+
+// 449801 - Demonic Soul
+// 449826 - Wicked Reaping
+class spell_warl_soul_anathema : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_WARLOCK_SOUL_ANATHEMA_DOT });
+    }
+
+    void HandleHit(SpellEffIndex /*effIndex*/) const
+    {
+        Unit* caster = GetCaster();
+        // Soul Anathema: the demonic soul's strike leaves its Shadow damage over time on the target.
+        if (caster->HasAura(SPELL_WARLOCK_SOUL_ANATHEMA_TALENT))
+            if (Unit* target = GetHitUnit())
+                caster->CastSpell(target, SPELL_WARLOCK_SOUL_ANATHEMA_DOT, CastSpellExtraArgs(TRIGGERED_FULL_MASK).SetTriggeringSpell(GetSpell()));
+    }
+
+    void Register() override
+    {
+        OnEffectHitTarget += SpellEffectFn(spell_warl_soul_anathema::HandleHit, EFFECT_0, SPELL_EFFECT_SCHOOL_DAMAGE);
+    }
+};
+
+// 254505 - Desperate Soul (Shadow of Nathreza's summon): one Wrath of Nathreza at its owner's target, then gone. The
+// warlock casts it, so it carries the warlock's spell power (the summon has none of its own).
+struct npc_warl_desperate_soul : public ScriptedAI
+{
+    npc_warl_desperate_soul(Creature* creature) : ScriptedAI(creature) { }
+
+    void IsSummonedBy(WorldObject* summoner) override
+    {
+        me->SetReactState(REACT_PASSIVE);
+        Unit* owner = summoner->ToUnit();
+        if (!owner)
+            return;
+
+        Unit* target = owner->GetVictim();
+        if (!target)
+            if (Player* player = owner->ToPlayer())
+                target = ObjectAccessor::GetUnit(*player, player->GetTarget());
+        if (target && owner->IsValidAttackTarget(target))
+            owner->CastSpell(target, SPELL_WARLOCK_WRATH_OF_NATHREZA, TRIGGERED_FULL_MASK);
+        me->DespawnOrUnsummon(1s);
+    }
+
+    void UpdateAI(uint32 /*diff*/) override { }
 };
 
 // 422054 - Shadow Invocation
@@ -2424,4 +2687,10 @@ void AddSC_warlock_spell_scripts()
     RegisterSpellScript(spell_warl_summon_darkglare_malefic_grasp);
     RegisterSpellScript(spell_warl_vile_taint);
     RegisterSpellScript(spell_warl_volatile_agony);
+    RegisterSpellScript(spell_warl_agony_soul_shard);
+    RegisterSpellScript(spell_warl_corruption_nightfall);
+    RegisterSpellScript(spell_warl_haunt_sataiels_volition);
+    RegisterSpellScript(spell_warl_unstable_affliction_succulent_soul);
+    RegisterSpellScript(spell_warl_soul_anathema);
+    RegisterCreatureAI(npc_warl_desperate_soul);
 }
