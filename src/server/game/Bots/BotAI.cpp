@@ -238,6 +238,12 @@ namespace
     // the mage is kept at arm's length instead of being hugged into melee range.
     constexpr float BOT_COMBAT_BAND_MIN = 0.8f;
 
+    // How long a victim stays out of the bot's sight while the bot stands (moves less than the yards below) before the
+    // bot leaves it for a fight enemy it sees, and how long it then leaves it alone.
+    constexpr uint32 BOT_SIGHT_BLOCKED_MS = 4000;
+    constexpr float BOT_SIGHT_BLOCKED_MOVE_YD = 2.0f;
+    constexpr uint32 BOT_SIGHT_BLOCKED_FORGET_MS = 8000;
+
     // How often the fight's posture re-states itself while it lasts. The line is
     // the evidence for "where does each role stand" (a movement generator's state
     // cannot be read from outside a running server), so a lasting posture keeps
@@ -679,6 +685,8 @@ void BotAI::UpdateAI(uint32 diff)
     TrackPartySight(getMSTime());
     // A creature the bot opened on that never engaged and that it can neither see nor reach is let go.
     DropUnreachableUnengaged(getMSTime());
+    // A victim behind a wall the bot stands at is left for an enemy it sees.
+    DropSightBlockedVictim(getMSTime());
     // A damage dealer's spot belongs to one fight; the next one starts with a new pick.
     if (_dpsSpot.Has && !me->IsInCombat())
         _dpsSpot = DpsSpot();
@@ -3379,6 +3387,11 @@ bool BotAI::IsAssistTargetInReach(Unit* target)
     if (HoldsUnreachable(me, target->GetGUID()))
         return false;
 
+    // So is a victim it left out of sight for another enemy, for a while.
+    if (auto const blocked = _sightBlocked.find(target->GetGUID());
+        blocked != _sightBlocked.end() && getMSTimeDiff(blocked->second, getMSTime()) < BOT_SIGHT_BLOCKED_FORGET_MS)
+        return false;
+
     Group* const group = me->GetGroup();
     if (!group || target->GetMap() != me->GetMap())
         return false;
@@ -4878,6 +4891,59 @@ namespace
     constexpr float BOT_UNREACHABLE_MOVED_YD = 5.0f;
 }
 
+
+void BotAI::DropSightBlockedVictim(uint32 now)
+{
+    for (auto itr = _sightBlocked.begin(); itr != _sightBlocked.end();)
+        itr = getMSTimeDiff(itr->second, now) >= BOT_SIGHT_BLOCKED_FORGET_MS ? _sightBlocked.erase(itr) : std::next(itr);
+
+    // A boss is never left: the stand and the chase bring it back into sight.
+    Unit* const victim = me->GetVictim();
+    Creature const* const victimCreature = victim ? victim->ToCreature() : nullptr;
+    if (!victim || !victim->IsAlive() || !me->IsAlive() || !me->GetGroup() || !me->GetMap()->IsDungeon()
+        || (victimCreature && (victimCreature->isWorldBoss() || victimCreature->IsDungeonBoss())) || me->IsWithinLOSInMap(victim))
+    {
+        _sightWatch = SightWatch();
+        return;
+    }
+    if (_sightWatch.Victim != victim->GetGUID()
+        || me->GetExactDist(_sightWatch.X, _sightWatch.Y, _sightWatch.Z) > BOT_SIGHT_BLOCKED_MOVE_YD)
+    {
+        _sightWatch.Victim = victim->GetGUID();
+        _sightWatch.SinceMs = now ? now : 1;
+        _sightWatch.X = me->GetPositionX();
+        _sightWatch.Y = me->GetPositionY();
+        _sightWatch.Z = me->GetPositionZ();
+        return;
+    }
+    uint32 const stallMs = getMSTimeDiff(_sightWatch.SinceMs, now);
+    if (stallMs < BOT_SIGHT_BLOCKED_MS)
+        return;
+
+    // Only for another enemy of the fight that the bot sees: a lone enemy out of sight is the stand's and the chase's.
+    Unit* other = nullptr;
+    for (Unit* const enemy : PartyFightEnemies(me))
+        if (enemy != victim && enemy->IsAlive() && me->IsWithinLOSInMap(enemy) && IsAssistTargetInReach(enemy))
+        {
+            other = enemy;
+            break;
+        }
+    if (!other)
+        return;
+
+    _sightBlocked[victim->GetGUID()] = now ? now : 1;
+    _sightWatch = SightWatch();
+    BotEvent("Combat", "target", "sight_blocked").Bot(me).Str("unit", victim->GetName()).UInt("entry", victim->GetEntry())
+        .Real("distance", me->GetExactDist(victim)).Real("dz", me->GetPositionZ() - victim->GetPositionZ())
+        .UInt("stall_ms", stallMs).Str("next", other->GetName()).UInt("next_entry", other->GetEntry()).Emit();
+    if (_assistTarget == victim->GetGUID())
+        StopPartyAssist("the bot stands out of its sight and sees another enemy of the fight");
+    me->AttackStop();
+    if (MotionMaster* const motion = me->GetMotionMaster();
+        motion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == CHASE_MOTION_TYPE)
+        motion->Remove(CHASE_MOTION_TYPE);
+}
+
 bool BotAI::HoldsUnreachable(Player* bot, ObjectGuid const& guid)
 {
     if (!bot)
@@ -5672,7 +5738,7 @@ bool BotAI::UpdateHealerSpot(Unit* target)
     // another path installed (the engage's stand-off) is replaced, and none starts during a cast.
     MovementGenerator const* const active = motion->GetCurrentMovementGenerator(MOTION_SLOT_ACTIVE);
     bool const ownMove = active && static_cast<void const*>(active) == _healerSpotMove
-        && motion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == POINT_MOTION_TYPE;
+        && motion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == POINT_MOTION_TYPE && !me->movespline->Finalized();
     float const off = me->GetExactDist(_healerSpot);
     if (casting || ownMove)
         return true;
@@ -5752,8 +5818,9 @@ bool BotAI::UpdateStandSpot(Unit* target, CombatPosture posture)
 
     // A walk this rule installed runs to its end (compared by identity, like the healer spot's).
     MovementGenerator const* const active = motion->GetCurrentMovementGenerator(MOTION_SLOT_ACTIVE);
+    // A point move left idle (a cast stopped it, another layer re-launched its spline and it ended) is not a walk.
     if (_stand.Move && active && static_cast<void const*>(active) == _stand.Move
-        && motion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == POINT_MOTION_TYPE)
+        && motion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == POINT_MOTION_TYPE && !me->movespline->Finalized())
         return true;
     _stand.Move = nullptr;
 
@@ -11729,23 +11796,37 @@ bool BotAI::UpdateEncounterSoak()
 
     for (BotEncounter::SoakRule const& rule : policy->Soaks)
     {
-        std::list<Creature*> casters;
-        me->GetCreatureListWithEntryInGrid(casters, rule.CasterEntry, EncounterSearchYards);
-        for (Creature* caster : casters)
+        std::list<Creature*> found;
+        me->GetCreatureListWithEntryInGrid(found, rule.CasterEntry, EncounterSearchYards);
+        std::vector<std::pair<Creature*, int32>> casters;
+        for (Creature* caster : found)
         {
             if (!caster->IsAlive())
                 continue;
             Spell const* const spell = caster->GetCurrentSpell(CURRENT_GENERIC_SPELL);
-            if (!spell || spell->GetSpellInfo()->Id != rule.CastSpell)
-                continue;
+            if (spell && spell->GetSpellInfo()->Id == rule.CastSpell)
+                casters.emplace_back(caster, spell->GetRemainingCastTime());
+        }
+        // Circles that overlap in time are soaked in the order they land: a member taken by an earlier circle is not
+        // a candidate of a later one, so a second circle rising next to the first does not pull its soakers off it.
+        std::sort(casters.begin(), casters.end(), [](auto const& a, auto const& b)
+        {
+            return a.second != b.second ? a.second < b.second : a.first->GetGUID() < b.first->GetGUID();
+        });
+        std::vector<Player*> taken;
+        for (auto const& [caster, remainingMs] : casters)
+        {
+            Spell const* const spell = caster->GetCurrentSpell(CURRENT_GENERIC_SPELL);
             if (rule.AtCaster)
             {
-                // The circle is around the caster: the soakers are the alive non-tank members nearest it.
+                // The circle is around the caster: the soakers are the alive non-tank members nearest it that no
+                // earlier circle took.
                 std::vector<std::pair<float, Player*>> candidates;
                 for (GroupReference const& reference : group->GetMembers())
                 {
                     Player* const member = reference.GetSource();
-                    if (!member || !member->IsAlive() || member->GetMap() != me->GetMap() || sBotLfgMgr->IsPartyTank(member))
+                    if (!member || !member->IsAlive() || member->GetMap() != me->GetMap() || sBotLfgMgr->IsPartyTank(member)
+                        || std::find(taken.begin(), taken.end(), member) != taken.end())
                         continue;
                     candidates.emplace_back(member->GetExactDist2d(caster), member);
                 }
@@ -11755,6 +11836,8 @@ bool BotAI::UpdateEncounterSoak()
                 });
                 if (candidates.size() > rule.Soakers)
                     candidates.resize(rule.Soakers);
+                for (auto const& candidate : candidates)
+                    taken.push_back(candidate.second);
                 auto const it = std::find_if(candidates.begin(), candidates.end(), [this](auto const& c) { return c.second == me; });
                 if (it == candidates.end())
                     continue;
@@ -11768,7 +11851,8 @@ bool BotAI::UpdateEncounterSoak()
                     BotEvent("Combat", "encounter", "soak").Bot(me).UInt("encounter", policy->DungeonEncounterId)
                         .UInt("spell", rule.CastSpell).Str("caster", caster->GetName()).Str("marked", "")
                         .Str("role", "soaker").UInt("soaker_rank", uint32(it - candidates.begin()) + 1)
-                        .Real("distance", distance).Real("radius", rule.Radius).Emit();
+                        .Real("distance", distance).Real("radius", rule.Radius).UInt("remaining_ms", uint32(std::max(remainingMs, 0)))
+                        .UInt("circles", uint32(casters.size())).Emit();
                 }
 
                 uint32 const now = getMSTime();
