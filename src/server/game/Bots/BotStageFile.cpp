@@ -494,6 +494,14 @@ namespace
                     props.Class = Val<uint8>{ *cls, line.No };
                 // region, server, role, professions, checksum and the rest are not end state.
             }
+            // A simc profile without slot lines (a talents-only export) leaves the gear alone; an explicit `gear` block
+            // with none would empty every slot, which is never what a file means.
+            if (gear.empty() && slots.empty())
+            {
+                if (gearOnly)
+                    Error(prop.No, "a gear block lists no slot lines (use `gear provision ...`, or list the slots)");
+                return;
+            }
             props.Gear = Val<std::vector<BotStageGearSlot>>{ std::move(gear), prop.No };
             props.Provision.reset();
         }
