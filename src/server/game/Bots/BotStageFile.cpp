@@ -8,14 +8,19 @@
 #include "DB2Stores.h"
 #include "Group.h"
 #include "ItemBonusMgr.h"
+#include "Item.h"
 #include "ItemTemplate.h"
+#include "Log.h"
 #include "ObjectMgr.h"
 #include "Player.h"
 #include "QuestDef.h"
 #include "SharedDefines.h"
+#include "SpellInfo.h"
+#include "SpellMgr.h"
 #include "StringConvert.h"
 #include "StringFormat.h"
 #include "Util.h"
+#include "Timer.h"
 #include "World.h"
 #include <algorithm>
 #include <cctype>
@@ -265,6 +270,126 @@ namespace
             case INVTYPE_WEAPONOFFHAND: case INVTYPE_SHIELD: case INVTYPE_HOLDABLE: return slot == EQUIPMENT_SLOT_OFFHAND;
             default: return false;
         }
+    }
+
+    /// Whether the spell has `effect`, or learns (one step) a spell that has it.
+    bool SpellGrants(uint32 spellId, SpellEffects effect, SpellInfo const** granting = nullptr)
+    {
+        SpellInfo const* info = sSpellMgr->GetSpellInfo(spellId, DIFFICULTY_NONE);
+        if (!info)
+            return false;
+        if (info->HasEffect(effect))
+        {
+            if (granting)
+                *granting = info;
+            return true;
+        }
+        for (SpellEffectInfo const& eff : info->GetEffects())
+            if (eff.IsEffect(SPELL_EFFECT_LEARN_SPELL) && eff.TriggerSpell && eff.TriggerSpell != spellId)
+                if (SpellInfo const* learned = sSpellMgr->GetSpellInfo(eff.TriggerSpell, DIFFICULTY_NONE); learned && learned->HasEffect(effect))
+                {
+                    if (granting)
+                        *granting = learned;
+                    return true;
+                }
+        return false;
+    }
+
+    /// The specs a bot of the class may end in: the named one, or every spec of the class when the file names none.
+    std::vector<uint32> SpecsOf(uint8 cls, Optional<uint32> spec)
+    {
+        if (spec)
+            return { *spec };
+        std::vector<uint32> specs;
+        for (ChrSpecializationEntry const* entry : sChrSpecializationStore)
+            if (entry->ClassID == cls)
+                specs.push_back(entry->ID);
+        return specs;
+    }
+
+    /// `Player::CanDualWield` without a player: the class's Dual Wield skill (SkillRaceClassInfo, learned at creation),
+    /// or a spec spell that grants it (SPELL_EFFECT_DUAL_WIELD, `Spell::EffectDualWield`).
+    bool CanDualWield(uint8 race, uint8 cls, Optional<uint32> spec)
+    {
+        if (SkillRaceClassInfoEntry const* info = sDB2Manager.GetSkillRaceClassInfo(SKILL_DUAL_WIELD, race, cls); info && info->Availability == 1)
+            return true;
+        for (uint32 s : SpecsOf(cls, spec))
+            if (std::vector<SpecializationSpellsEntry const*> const* spells = sDB2Manager.GetSpecializationSpells(s))
+                for (SpecializationSpellsEntry const* entry : *spells)
+                    if (SpellGrants(entry->SpellID, SPELL_EFFECT_DUAL_WIELD))
+                        return true;
+        return false;
+    }
+
+    /// `Player::CanTitanGrip(item)` without a player: a spec spell with SPELL_EFFECT_TITAN_GRIP (`Spell::EffectTitanGrip`)
+    /// whose equipped item class and subclass mask take the two-hander.
+    bool CanTitanGrip(uint8 cls, Optional<uint32> spec, ItemTemplate const* proto)
+    {
+        for (uint32 s : SpecsOf(cls, spec))
+            if (std::vector<SpecializationSpellsEntry const*> const* spells = sDB2Manager.GetSpecializationSpells(s))
+                for (SpecializationSpellsEntry const* entry : *spells)
+                {
+                    SpellInfo const* grip = nullptr;
+                    if (!SpellGrants(entry->SpellID, SPELL_EFFECT_TITAN_GRIP, &grip))
+                        continue;
+                    if (grip->EquippedItemClass >= 0 && grip->EquippedItemClass != int32(proto->GetClass()))
+                        continue;
+                    if (grip->EquippedItemSubClassMask && !(grip->EquippedItemSubClassMask & (1 << proto->GetSubClass())))
+                        continue;
+                    return true;
+                }
+        return false;
+    }
+
+    /// The spells that write each permanent enchant (SPELL_EFFECT_ENCHANT_ITEM's misc value), built on first use.
+    std::multimap<uint32, SpellInfo const*> const& EnchantSources()
+    {
+        static std::multimap<uint32, SpellInfo const*> sources;
+        static bool built = false;
+        if (!built)
+        {
+            built = true;
+            uint32 const start = getMSTime();
+            sSpellMgr->ForEachSpellInfo([&](SpellInfo const* info)
+            {
+                if (info->Difficulty != DIFFICULTY_NONE)
+                    return;
+                for (SpellEffectInfo const& eff : info->GetEffects())
+                    if (eff.IsEffect(SPELL_EFFECT_ENCHANT_ITEM) && eff.MiscValue > 0)
+                        sources.emplace(uint32(eff.MiscValue), info);
+            });
+            TC_LOG_INFO("bots", "Stage: {} enchanting spells indexed in {} ms", sources.size(), getMSTimeDiff(start, getMSTime()));
+        }
+        return sources;
+    }
+
+    /// `Item::IsFitToSpellRequirements` for an enchanting spell, on the item's template.
+    bool EnchantFits(SpellInfo const* spell, ItemTemplate const* proto)
+    {
+        if (spell->EquippedItemClass != -1)
+        {
+            if (proto->HasFlag(ITEM_FLAG3_CAN_STORE_ENCHANTS))
+                return true;
+            if (spell->EquippedItemClass != int32(proto->GetClass()))
+                return false;
+            if (spell->EquippedItemSubClassMask && !(spell->EquippedItemSubClassMask & (1 << proto->GetSubClass())))
+                return false;
+        }
+        if (spell->EquippedItemInventoryTypeMask)
+        {
+            if (proto->GetInventoryType() == INVTYPE_WEAPON && (spell->EquippedItemInventoryTypeMask & ((1 << INVTYPE_WEAPONMAINHAND) | (1 << INVTYPE_WEAPONOFFHAND))))
+                return true;
+            if (!(spell->EquippedItemInventoryTypeMask & (1 << proto->GetInventoryType())))
+                return false;
+        }
+        return true;
+    }
+
+    char const* SlotName(uint8 slot)
+    {
+        static char const* const NAMES[] = { "head", "neck", "shoulder", "shirt", "chest", "waist", "legs", "feet", "wrist", "hands",
+            "finger1", "finger2", "trinket1", "trinket2", "back", "main_hand", "off_hand", "ranged", "tabard" };
+        return slot < std::size(NAMES) ? NAMES[slot] : "?";
     }
 
     class Compiler
@@ -918,38 +1043,119 @@ namespace
                     Error(final.Talents->Line, Trinity::StringFormat("bot '{}': the talent string does not decode for spec {}: {}", name, *spec, why));
             }
             if (final.Gear)
-            {
-                // The pairs the core refuses to wear together: a two-handed main hand beside an off hand (a warrior's
-                // Titan's Grip aside), and one unique-equipped item twice.
-                std::map<uint8, ItemTemplate const*> bySlot;
-                std::map<uint32, uint32> copies;
-                for (BotStageGearSlot const& slot : final.Gear->Value)
-                    if (ItemTemplate const* proto = sObjectMgr->GetItemTemplate(slot.ItemId))
-                    {
-                        bySlot[slot.Slot] = proto;
-                        if (proto->HasFlag(ITEM_FLAG_UNIQUE_EQUIPPABLE) && ++copies[slot.ItemId] == 2)
-                            Error(final.Gear->Line, Trinity::StringFormat("bot '{}': item {} is unique-equipped and listed twice", name, slot.ItemId));
-                    }
-                if (bySlot.contains(EQUIPMENT_SLOT_MAINHAND) && bySlot.contains(EQUIPMENT_SLOT_OFFHAND)
-                    && bySlot[EQUIPMENT_SLOT_MAINHAND]->GetInventoryType() == INVTYPE_2HWEAPON && final.Class->Value != CLASS_WARRIOR)
-                    Error(final.Gear->Line, Trinity::StringFormat("bot '{}': main hand {} is two-handed and an off hand ({}) is listed", name,
-                        bySlot[EQUIPMENT_SLOT_MAINHAND]->GetId(), bySlot[EQUIPMENT_SLOT_OFFHAND]->GetId()));
+                ValidateGear(name, final, spec);
+        }
 
-                ChrClassesEntry const* classEntry = sChrClassesStore.LookupEntry(final.Class->Value);
-                for (BotStageGearSlot const& slot : final.Gear->Value)
+        /// The equipped set as `Player::CanEquipItem` and `Player::CanUseItem` would take it, slot by slot and as a set.
+        void ValidateGear(std::string const& name, Props const& final, Optional<uint32> spec)
+        {
+            uint8 const race = final.Race->Value, cls = final.Class->Value;
+            uint32 const line = final.Gear->Line;
+            auto fail = [&](BotStageGearSlot const& slot, std::string const& why)
+            {
+                Error(line, Trinity::StringFormat("bot '{}': slot {} item {}: {}", name, SlotName(slot.Slot), slot.ItemId, why));
+            };
+
+            std::map<uint8, BotStageGearSlot const*> bySlot;
+            std::map<uint8, ItemTemplate const*> protos;
+            for (BotStageGearSlot const& slot : final.Gear->Value)
+                if (ItemTemplate const* proto = sObjectMgr->GetItemTemplate(slot.ItemId))
                 {
-                    ItemTemplate const* proto = sObjectMgr->GetItemTemplate(slot.ItemId);
-                    if (!proto)
-                        continue;
-                    int32 const allowed = proto->GetAllowableClass();
-                    bool fits = allowed == 0 || allowed == -1 || (allowed & (1 << (final.Class->Value - 1)));
-                    if (fits && classEntry && proto->GetClass() == ITEM_CLASS_ARMOR && proto->GetInventoryType() != INVTYPE_CLOAK
-                        && proto->GetSubClass() != ITEM_SUBCLASS_ARMOR_MISCELLANEOUS)
-                        fits = (classEntry->ArmorTypeMask & (1 << proto->GetSubClass())) != 0;
-                    if (!fits)
-                        Error(final.Gear->Line, Trinity::StringFormat("bot '{}': class {} cannot equip item {}", name, uint32(final.Class->Value), slot.ItemId));
+                    bySlot[slot.Slot] = &slot;
+                    protos[slot.Slot] = proto;
                 }
+
+            ChrClassesEntry const* classEntry = sChrClassesStore.LookupEntry(cls);
+            bool const dualWield = CanDualWield(race, cls, spec);
+            std::map<uint32, std::pair<uint32, std::string>> limitCounts;   // equip limit category -> (count, items)
+            auto countLimit = [&](uint32 category, uint32 itemId)
+            {
+                if (!category)
+                    return;
+                ItemLimitCategoryEntry const* limit = sItemLimitCategoryStore.LookupEntry(category);
+                if (!limit || limit->Flags != ITEM_LIMIT_CATEGORY_MODE_EQUIP)
+                    return;
+                auto& [count, items] = limitCounts[category];
+                ++count;
+                items += (items.empty() ? "" : ",") + std::to_string(itemId);
+            };
+
+            for (auto const& [slotId, proto] : protos)
+            {
+                BotStageGearSlot const& slot = *bySlot[slotId];
+                InventoryType const type = InventoryType(proto->GetInventoryType());
+
+                int32 const allowed = proto->GetAllowableClass();
+                if (allowed != 0 && allowed != -1 && !(allowed & (1 << (cls - 1))))
+                    fail(slot, Trinity::StringFormat("class {} is not among the item's allowable classes", uint32(cls)));
+                else if (classEntry && proto->GetClass() == ITEM_CLASS_ARMOR && type != INVTYPE_CLOAK && proto->GetSubClass() != ITEM_SUBCLASS_ARMOR_MISCELLANEOUS
+                    && !(classEntry->ArmorTypeMask & (1 << proto->GetSubClass())))
+                    fail(slot, Trinity::StringFormat("class {} cannot wear armor subclass {}", uint32(cls), proto->GetSubClass()));
+
+                // `Player::CanUseItem`: a weapon's skill (`ItemTemplate::GetSkill`) the class never has is EQUIP_ERR_PROFICIENCY_NEEDED.
+                if (proto->GetClass() == ITEM_CLASS_WEAPON)
+                    if (uint32 const skill = proto->GetSkill(); skill && !sDB2Manager.GetSkillRaceClassInfo(skill, race, cls))
+                        fail(slot, Trinity::StringFormat("weapon subclass {} needs skill {}, which race {} class {} never has", proto->GetSubClass(), skill,
+                            uint32(race), uint32(cls)));
+
+                if (slotId == EQUIPMENT_SLOT_OFFHAND)
+                {
+                    if (type == INVTYPE_2HWEAPON && (!dualWield || !CanTitanGrip(cls, spec, proto)))
+                        fail(slot, "a two-handed weapon (INVTYPE_2HWEAPON) in the off hand needs Titan's Grip (a Fury warrior)");
+                    else if ((type == INVTYPE_WEAPON || (type == INVTYPE_WEAPONOFFHAND && !proto->HasFlag(ITEM_FLAG3_ALWAYS_ALLOW_DUAL_WIELD))) && !dualWield)
+                        fail(slot, Trinity::StringFormat("an off-hand weapon, and class {}{} cannot dual wield", uint32(cls),
+                            spec ? Trinity::StringFormat(" spec {}", *spec) : std::string()));
+                }
+
+                // Sockets: the template's and the ones its bonus lists add (`BonusData`, ITEM_BONUS_SOCKET).
+                BonusData bonus;
+                bonus.Initialize(proto);
+                for (int32 id : slot.BonusListIDs)
+                    bonus.AddBonusList(uint32(id));
+                uint32 sockets = 0;
+                for (uint32 i = 0; i < MAX_ITEM_PROTO_SOCKETS; ++i)
+                    if (bonus.SocketColor[i])
+                        ++sockets;
+                if (slot.Gems.size() > sockets)
+                    fail(slot, Trinity::StringFormat("gem_id lists {} gem(s) and the item has {} socket(s) with its bonus lists", slot.Gems.size(), sockets));
+
+                // The enchant's own restriction: the item class, subclass and inventory type of the spells that write it.
+                if (slot.Enchant)
+                {
+                    auto [first, last] = EnchantSources().equal_range(slot.Enchant);
+                    if (first == last)
+                        Warn(line, Trinity::StringFormat("bot '{}': slot {} enchant {}: no enchanting spell writes it, so its item restriction is not checked",
+                            name, SlotName(slotId), slot.Enchant));
+                    else if (std::none_of(first, last, [&](auto const& source) { return EnchantFits(source.second, proto); }))
+                        fail(slot, Trinity::StringFormat("enchant {} does not fit the item (item class {} subclass {} inventory type {}; spell {} wants class {} subclass mask 0x{:X} inventory type mask 0x{:X})",
+                            slot.Enchant, proto->GetClass(), proto->GetSubClass(), uint32(type), first->second->Id, first->second->EquippedItemClass,
+                            uint32(first->second->EquippedItemSubClassMask), uint32(first->second->EquippedItemInventoryTypeMask)));
+                }
+
+                countLimit(bonus.LimitCategory, slot.ItemId);
+                for (uint32 gem : slot.Gems)
+                    if (ItemTemplate const* gemProto = sObjectMgr->GetItemTemplate(gem))
+                        countLimit(gemProto->GetItemLimitCategory(), gem);
             }
+
+            // A two-hander in the main hand leaves the off hand empty unless Titan's Grip takes it.
+            if (protos.contains(EQUIPMENT_SLOT_MAINHAND) && protos.contains(EQUIPMENT_SLOT_OFFHAND)
+                && protos[EQUIPMENT_SLOT_MAINHAND]->GetInventoryType() == INVTYPE_2HWEAPON
+                && (!dualWield || !CanTitanGrip(cls, spec, protos[EQUIPMENT_SLOT_MAINHAND])))
+                fail(*bySlot[EQUIPMENT_SLOT_OFFHAND], Trinity::StringFormat("the main hand {} is two-handed and only Titan's Grip (a Fury warrior) wears an off hand beside it",
+                    protos[EQUIPMENT_SLOT_MAINHAND]->GetId()));
+
+            // The paired slots: one unique item (unique-equipped, or a max count of 1) cannot be worn twice.
+            for (auto [a, b] : { std::pair<uint8, uint8>(EQUIPMENT_SLOT_FINGER1, EQUIPMENT_SLOT_FINGER2),
+                std::pair<uint8, uint8>(EQUIPMENT_SLOT_TRINKET1, EQUIPMENT_SLOT_TRINKET2), std::pair<uint8, uint8>(EQUIPMENT_SLOT_MAINHAND, EQUIPMENT_SLOT_OFFHAND) })
+                if (protos.contains(a) && protos.contains(b) && protos[a]->GetId() == protos[b]->GetId()
+                    && (protos[a]->HasFlag(ITEM_FLAG_UNIQUE_EQUIPPABLE) || protos[a]->GetMaxCount() == 1))
+                    fail(*bySlot[b], Trinity::StringFormat("item {} is unique (unique-equipped or max count 1) and is in {} too", protos[a]->GetId(), SlotName(a)));
+
+            for (auto const& [category, counted] : limitCounts)
+                if (ItemLimitCategoryEntry const* limit = sItemLimitCategoryStore.LookupEntry(category); limit && counted.first > limit->Quantity)
+                    Error(line, Trinity::StringFormat("bot '{}': items {} share the equip limit category {} ({}), at most {} equipped, {} listed", name,
+                        counted.second, category, limit->Name[LOCALE_enUS], uint32(limit->Quantity), counted.first));
         }
 
         /// Each emitted bot's TeamId, for the group blocks' faction check.

@@ -1,0 +1,30 @@
+# Gear validation errors, each naming the bot, slot and item; refused at `stage check`.
+defaults
+  level 90
+
+# A one-hand weapon in the off hand: a Holy Paladin cannot dual wield.
+bot Fixwa Human Male Paladin Holy
+  gear
+    main_hand=,id=237839
+    off_hand=,id=251885
+
+# A two-hander (Abyssal Broodfiend's Bardiche, INVTYPE_2HWEAPON) in the off hand of a Retribution Paladin.
+bot Fixwb Human Male Paladin Retribution
+  gear
+    main_hand=,id=237846
+    off_hand=,id=268215
+
+# A two-handed sword (skill 55) for a Mage: no weapon proficiency.
+bot Fixwc Human Male Mage Frost
+  gear
+    main_hand=,id=237846
+
+# A gem on a socketless trinket; a weapon enchant (Authority of Air) on a ring; one unique ring in both finger slots;
+# two Void-Touched weapons (equip limit category 680, one equipped).
+bot Fixwd Human Male Rogue Outlaw
+  gear
+    trinket1=,id=274493,gem_id=240966
+    finger1=,id=272150,enchant_id=7449
+    finger2=,id=272150
+    main_hand=,id=236881
+    off_hand=,id=236882
