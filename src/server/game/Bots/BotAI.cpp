@@ -8195,7 +8195,6 @@ bool BotAI::UpdateCombatHazardAvoidance()
         BotEvent("Combat", "avoid", "hazard").Bot(me).Str("what", "carried_end").UInt("spell_id", _carriedSpellId)
             .UInt("area_spell_id", _carriedAreaSpellId).Real("nearest_member_yd", nearest).Bool("had_spot", _carriedHasSpot)
             .Real("no_go_yd", hasNoGo ? std::hypot(me->GetPositionX() - noGo.X, me->GetPositionY() - noGo.Y) : -1.0f).Emit();
-        BotEncounter::NoteCarriedEnd(me, _carriedSpellId);
         _carriedActive = false;
         _carriedHasSpot = false;
         _carriedMoving = false;
@@ -9202,6 +9201,10 @@ bool BotAI::UpdateCarriedAreaAvoidance(BotHazard::CarriedArea const& carried, Bo
                 // Past the rule's yards beyond the disk a spot is no better for its distance from the stand: the nearer
                 // walk wins, and the spots past the room's outer wall do not use up the walkability checks.
                 query.AwayCapYd = noGo.Rule->Stand.RangedYd + noGo.Rule->Carried.MinYd + 10.0f;
+                // A ranged bearer does not keep its victim in reach for the walk: the drop's side of the disk is out of a
+                // short-reach caster's range of the boss at its stand.
+                query.Base.HasVictim = false;
+                hold.Has = false;
             }
         }
     }
@@ -11986,7 +11989,12 @@ bool BotAI::UpdateEncounterTankSwap()
         return false;
 
     uint32 const ownStacks = me->GetAuraCount(policy->TankSwap.Aura);
-    if (ownStacks * 2 >= policy->TankSwap.Stacks)
+    // A tank that carries the policy's carried aura walks it to its drop: it takes no boss, and the other tank takes the
+    // boss off it at once (below) while its own stacks are below the swap's, so the boss stays at the stand.
+    if (policy->Carried.Aura && me->HasAura(policy->Carried.Aura))
+        return false;
+    bool const carrierSwapOnly = ownStacks * 2 >= policy->TankSwap.Stacks;
+    if (carrierSwapOnly && ownStacks >= policy->TankSwap.Stacks)
         return false;
 
     // A swap waits for a hold cast to resolve: the cast of a boss, then its aura on a member.
@@ -12013,7 +12021,8 @@ bool BotAI::UpdateEncounterTankSwap()
         if (!tank || tank == me || !IsPartyMate(tank) || !sBotLfgMgr->IsPartyTank(tank))
             continue;
         uint32 const stacks = tank->GetAuraCount(policy->TankSwap.Aura);
-        if (stacks >= policy->TankSwap.Stacks && stacks > holderStacks)
+        bool const carrying = policy->Carried.Aura && tank->HasAura(policy->Carried.Aura);
+        if (((stacks >= policy->TankSwap.Stacks && !carrierSwapOnly) || carrying) && stacks >= holderStacks)
         {
             boss = candidate;
             holder = tank;
@@ -12615,10 +12624,12 @@ bool BotAI::UpdateEncounterTankStand(Unit* target)
         Player* const holder = victim ? victim->ToPlayer() : nullptr;
         if (holder && IsPartyMate(holder) && sBotLfgMgr->IsPartyTank(holder))
             return UpdateEncounterMeleeRim(target);
+        // The boss outside the disk on nobody's tank (walking back to its home, or on a member): the tank fights it from
+        // a spot outside the disk, never following it in.
         // The boss inside the disk on nobody's tank (the pull, or a member it turned on): the tank takes it from its
         // stand with a taunt instead of walking in.
         if (!BotEncounter::InsideNoGo(noGo, boss->GetPositionX(), boss->GetPositionY(), 0.0f))
-            return false;
+            return UpdateEncounterMeleeRim(target);
         uint32 const tauntNow = getMSTime();
         uint32 const taunt = sBotRotationMgr->ResolveDerivedSpellId(me, BotRotationDsl::DerivedSpell::Taunt);
         SpellInfo const* const tauntInfo = taunt ? sSpellMgr->GetSpellInfo(taunt, me->GetMap()->GetDifficultyID()) : nullptr;

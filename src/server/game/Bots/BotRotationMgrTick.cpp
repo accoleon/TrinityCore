@@ -243,7 +243,8 @@ namespace
     // Deep Breath 357210, whose flight to its destination is scripted.
     bool SpellLandsCaster(SpellInfo const* info)
     {
-        if (info->Id == 357210)
+        // Deep Breath; Felblade, whose dummy's script casts the charge (213243) at the target.
+        if (info->Id == 357210 || info->Id == 232893)
             return true;
         if (!SpellMovesCaster(info))
             return false;

@@ -143,7 +143,10 @@ namespace BotEncounter
     /// (too deep in it, or on another floor: the well's pit). The encounter's bosses never count (the tank's stand
     /// takes them out of the disk).
     bool MeleeUnreachableInNoGo(Player const* bot, Unit const* target);
-    /// The policy's carried aura ended on a living `bearer`: its burst spot is a ground hazard until the burst lands.
+    /// Whether `auraId` is a policy's carried aura with a burst.
+    bool IsCarriedAura(uint32 auraId);
+    /// The policy's carried aura expired or was dispelled on a living `bearer` (`Unit::_UnapplyAura`): its burst spot is a
+    /// ground hazard until the burst lands.
     void NoteCarriedEnd(Player* bearer, uint32 auraId);
     /// Whether a dispel of `auraId` on `unit` waits (the policy's carried aura while the bearer is too near the disk
     /// or another member).
