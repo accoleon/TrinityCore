@@ -1,0 +1,424 @@
+encounter 3: Nek'zali the Soulcoiler (3470), Raid Finder, map 3004, wipe, 8:19 (499.8 s), group 25, started 2026-12-09 14:05:40 PST
+
+Damage done
+player     spec                   role     ilvl  bot    amount    dps  share%  active%  cast/min  deaths  ref_dps  vs_ref  ref_share%  ref_n
+Gregoryao  Hunter-Marksmanship    dps     317.8  bot  23844216  47707     7.7     77.5     109.8       1    89149    0.54         4.8     14
+Wgwarrao   Warrior-Arms           dps     295.1  bot  23363667  46746     7.6     66.7      38.1       1   109893    0.43         4.9     27
+Gunnarao   Paladin-Retribution    dps     320.1  bot  21750311  43518     7.0     72.2      77.7       1    89894    0.48         3.9     57
+Keelorao   Mage-Frost             dps     316.7  bot  21496376  43010     7.0     74.7      38.9       2    65500    0.66         3.5     13
+Hrdruidao  Druid-Balance          dps     319.3  bot  21494484  43006     7.0     64.6      40.5       1    61377    0.70         3.2     18
+Argyllao   Shaman-Elemental       dps     315.3  bot  19992368  40001     6.5     59.7      46.7       1   169454    0.24         7.7     38
+Benesao    Paladin-Retribution    dps     320.1  bot  18679229  37373     6.0     66.5      69.0       2    89894    0.42         3.9     57
+Wgmageao   Mage-Arcane            dps     316.7  bot  16914413  33842     5.5     72.3      34.2       1   141517    0.24         5.4     43
+Kevynao    Hunter-BeastMastery    dps     317.8  bot  15116190  30244     4.9     51.6      51.1       1   107545    0.28         5.4     58
+Joelao     Warlock-Affliction     dps     316.5  bot  14058877  28129     4.6     80.9      35.4       1    99834    0.28         4.2     17
+Yvesao     Warlock-Affliction     dps     316.5  bot  13560332  27131     4.4     74.4      32.4       1    99834    0.27         4.2     17
+Wgdruidao  Druid-Balance          dps     273.7  bot  13545244  27101     4.4     64.9      40.5       1    61377    0.44         3.2     18
+Sarsamao   Druid-Balance          dps     273.7  bot  12784940  25580     4.1     63.6      39.3       1    61377    0.42         3.2     18
+Halseyao   Warrior-Protection     tank    316.3  bot  11793374  23596     3.8     71.3      45.6       1    69859    0.34         3.1      9
+Kozalao    Evoker-Devastation     dps     317.7  bot  10351159  20711     3.4     54.9      23.8       1   103898    0.20         4.9      8
+Wghuntao   Hunter-Survival        dps     317.3  bot   7736879  15480     2.5     47.4      33.4       1    71765    0.22         3.4      5
+Hrwarrao   Warrior-Fury           dps     316.3  bot   7656284  15319     2.5     39.6      23.4       2    68831    0.22         3.4     21
+Andersao   Monk-Windwalker        dps     299.4  bot   7513569  15033     2.4     34.9      17.3       1   145307    0.10         6.0     19
+Agdemao    Shaman-Restoration     healer  319.7  bot   7064940  14136     2.3     73.9     179.8       1    17050    0.83         0.8     29
+Maddoxao   Rogue-Outlaw           dps     290.6  bot   5914658  11834     1.9     63.5      38.9       1    72941    0.16         3.9      6
+Elrondao   DemonHunter-Vengeance  tank    316.5  bot   5443224  10891     1.8     65.7      87.2       1    51393    0.21         2.3      7
+Korbanao   Priest-Discipline      healer  298.7  bot   3936471   7876     1.3     67.5      92.3       1    15550    0.51         1.1     12
+Jaysonao   Monk-Mistweaver        healer  318.7  bot   2532385   5067     0.8     38.7      23.8       1    15326    0.33         0.8      7
+Fanleyao   Paladin-Holy           healer  320.1  bot   1842226   3686     0.6     64.0      59.9       1    11299    0.33         0.6     35
+Zenetao    Evoker-Preservation    healer  316.1  bot    523315   1047     0.2     59.8      29.9       1     9335    0.11         0.4     12
+
+Healing done
+player     spec                   role     ilvl    amount     hps  share%  overheal%  ref_hps  vs_ref  ref_share%  ref_ovh%  ref_n
+Fanleyao   Paladin-Holy           healer  320.1  53928327  107900    32.7       28.3    55600    1.94        16.2      60.9     35
+Korbanao   Priest-Discipline      healer  298.7  26029461   52080    15.8       21.3    70225    0.74        17.0      57.4     12
+Jaysonao   Monk-Mistweaver        healer  318.7  24819761   49659    15.1       27.1    52363    0.95        15.2      50.0      7
+Zenetao    Evoker-Preservation    healer  316.1  20445889   40908    12.4       16.0    52592    0.78        13.4      70.2     12
+Agdemao    Shaman-Restoration     healer  319.7  19318108   38652    11.7        6.9    45395    0.85        11.3      57.0     31
+Benesao    Paladin-Retribution    dps     320.1   2673957    5350     1.6       27.8     5163    1.04         1.2      47.3     57
+Halseyao   Warrior-Protection     tank    316.3   2078909    4159     1.3        0.0     6944    0.60         1.9      50.9      9
+Elrondao   DemonHunter-Vengeance  tank    316.5   1982310    3966     1.2       53.1    18465    0.21         4.5      63.6      7
+Keelorao   Mage-Frost             dps     316.7   1980922    3963     1.2        0.0     2358    1.68         0.7       0.8     10
+Gunnarao   Paladin-Retribution    dps     320.1   1412143    2825     0.9       32.7     5163    0.55         1.2      47.3     57
+Hrdruidao  Druid-Balance          dps     319.3   1152213    2305     0.7       49.8     1655    1.39         0.4      17.5     18
+Argyllao   Shaman-Elemental       dps     315.3   1136761    2274     0.7        0.0     1211    1.88         0.3      56.3     36
+Sarsamao   Druid-Balance          dps     273.7    894696    1790     0.5       45.6     1655    1.08         0.4      17.5     18
+Wghuntao   Hunter-Survival        dps     317.3    812751    1626     0.5        0.0     3982    0.41         1.0      21.6      5
+Kevynao    Hunter-BeastMastery    dps     317.8    773799    1548     0.5        1.6     1707    0.91         0.4      46.0     55
+Maddoxao   Rogue-Outlaw           dps     290.6    753040    1507     0.5        0.0     3162    0.48         0.7      37.4      6
+Yvesao     Warlock-Affliction     dps     316.5    732258    1465     0.4       51.5     6549    0.22         1.7      22.4     17
+Wgwarrao   Warrior-Arms           dps     295.1    726282    1453     0.4        8.1     4165    0.35         1.2      38.8     27
+Wgdruidao  Druid-Balance          dps     273.7    717968    1437     0.4       54.4     1655    0.87         0.4      17.5     18
+Joelao     Warlock-Affliction     dps     316.5    574679    1150     0.3       36.1     6549    0.18         1.7      22.4     17
+Gregoryao  Hunter-Marksmanship    dps     317.8    563292    1127     0.3        0.0     4490    0.25         1.4      40.1     12
+Hrwarrao   Warrior-Fury           dps     316.3    514314    1029     0.3        0.5     4515    0.23         1.1      52.8     21
+Andersao   Monk-Windwalker        dps     299.4    470109     941     0.3                5297    0.18         1.3      45.3     19
+Wgmageao   Mage-Arcane            dps     316.7    190865     382     0.1        0.0     3447    0.11         0.9       8.4     33
+
+Damage taken by player
+player     role      amount  absorbed   dtps  deaths
+Halseyao   tank    11761756   2591158  23533       1
+Gunnarao   dps      9207819   1869863  18423       1
+Elrondao   tank     8885594    764486  17778       1
+Korbanao   healer   8732614    756596  17472       1
+Argyllao   dps      8434005    799674  16875       1
+Zenetao    healer   8063407    699073  16133       1
+Benesao    dps      7904433    653022  15815       2
+Yvesao     dps      7862753    818336  15732       1
+Agdemao    healer   7756120    506820  15518       1
+Kevynao    dps      7536337    699316  15079       1
+Sarsamao   dps      7481965   1153586  14970       1
+Wgwarrao   dps      7368826    898615  14744       1
+Joelao     dps      7328525   1353404  14663       1
+Hrdruidao  dps      7204843   1040127  14415       1
+Keelorao   dps      7120245   2559936  14246       2
+Wgdruidao  dps      7110237    994922  14226       1
+Kozalao    dps      7028278   1353059  14062       1
+Fanleyao   healer   6324914    871892  12655       1
+Maddoxao   dps      6239699   1374727  12484       1
+Gregoryao  dps      6235708   1487324  12476       1
+Wgmageao   dps      5996082    657715  11997       1
+Wghuntao   dps      5883291    669908  11771       1
+Hrwarrao   dps      5441181    800226  10887       2
+Jaysonao   healer   5367945   1503326  10740       1
+Andersao   dps      4686396    872574   9377       1
+
+Damage taken by ability (top 10)
+  spell  ability             attacker                    amount  share%  absorbed  hits  max_hit  victims
+1288772  Soulcoil Rite       Nek'zali the Soulcoiler  111547813    61.0  19972312  4573    99571       25
+1287434  Essence Rend        Nek'zali the Soulcoiler   14994698     8.2   1243566   308   386800       19
+1288554  Latent Cultist      Nek'zali the Soulcoiler   14428407     7.9    988526    87   636771       20
+1284109  Hollowing Strikes   Nek'zali the Soulcoiler    8414102     4.6    410104    91   580270       12
+1307939  Corpse Blight       Nek'zali the Soulcoiler    7811706     4.3   1810179  4549     4254       25
+1294729  Corpse Blight       Restless Amani             4875862     2.7    909430   701     7936       25
+      0  Melee               Nek'zali the Soulcoiler    4060029     2.2    333133   110   146496       14
+1290390  Soulcoil Well       Nek'zali the Soulcoiler    3596111     2.0   1160560    46   259631        6
+1292034  Possession Barrage  Nek'zali the Soulcoiler    3296678     1.8    238904    24   528447        4
+1294846  Anguished Echoes    Nek'zali the Soulcoiler    3280227     1.8    143844    13   788400        9
+
+Spells (top 10 per player)
+player     kind    source        spell  name                          amount  share%  hits  crit%     avg  casts  ref_share%  ref_used%
+Kozalao    damage               356995  Disintegrate                 4076191    39.4   177   28.2   23029     37        52.2      100.0
+Kozalao    damage               434481  Bombardments                 1285425    12.4    58   29.3   22162                8.0       87.5
+Kozalao    damage               361500  Living Flame                 1041899    10.1    47   23.4   22168
+Kozalao    damage               362969  Azure Strike                  896782     8.7    53   30.2   16920     42         0.0       12.5
+Kozalao    damage               353759  Deep Breath                   875472     8.5    32   25.0   27358
+Kozalao    damage               441172  Melt Armor                    777647     7.5    51   29.4   15248
+Kozalao    damage               359077  Eternity Surge                532864     5.1     9   33.3   59207
+Kozalao    damage               357209  Fire Breath                   464646     4.5    68   44.1    6833
+Kozalao    damage               357212  Pyre                          396321     3.8    15   20.0   26421
+Kozalao    damage                    0  Melee                           3912     0.0     6   16.7     652
+Wgmageao   damage                30451  Arcane Blast                 5905849    34.9   102   22.5   57900    102         7.9       74.4
+Wgmageao   damage                 7268  Arcane Missiles              3985874    23.6   252   22.6   15817               31.9      100.0
+Wgmageao   damage                44425  Arcane Barrage               2446060    14.5    82   29.3   29830     68        21.3       97.7
+Wgmageao   damage              1295924  Prismatic Bolt               1302948     7.7     6   16.7  217158      6        16.9       90.7
+Wgmageao   damage               153640  Arcane Orb                   1230133     7.3    59   28.8   20850
+Wgmageao   damage              1295939  Prismatic Bolt               1016568     6.0     6   50.0  169428
+Wgmageao   damage               210833  Touch of the Magi             675499     4.0     5    0.0  135100                4.6       53.5
+Wgmageao   damage               449569  Meteorite                     122657     0.7    22   22.7    5575                5.4       65.1
+Wgmageao   damage               365350  Arcane Surge                  121311     0.7     5   20.0   24262      4
+Wgmageao   damage                 1449  Arcane Explosion              107386     0.6    35   14.3    3068     27
+Argyllao   damage               117014  Elemental Blast              6146695    30.7    37   43.2  166127     37        27.0       92.1
+Argyllao   damage               285452  Lava Burst                   5002083    25.0   120   93.3   41684
+Argyllao   damage               188389  Flame Shock                  2126020    10.6   346   43.1    6145                0.0       36.8
+Argyllao   damage               188196  Lightning Bolt               1624260     8.1    59   47.5   27530     59        16.8      100.0
+Argyllao   damage                77478  Earthquake                   1617926     8.1   219    0.0    7388
+Argyllao   damage               120588  Elemental Blast Overload     1253605     6.3    20   50.0   62680
+Argyllao   damage               285466  Lava Burst Overload           936894     4.7    66   95.5   14195
+Argyllao   damage               170379  Earthen Rage                  507814     2.5   146   44.5    3478
+Argyllao   damage               188443  Chain Lightning               380785     1.9    20   50.0   19039      7         0.0        5.3
+Argyllao   damage                45284  Lightning Bolt Overload       323099     1.6    28   67.9   11539
+Agdemao    damage  pet 2523       3606  Searing Bolt                 4590629    65.0   996    5.4    4609   1137
+Agdemao    damage               285452  Lava Burst                   1481988    21.0    23  100.0   64434
+Agdemao    damage               188389  Flame Shock                   512681     7.3   159   22.0    3224               10.8       96.6
+Agdemao    damage               188196  Lightning Bolt                477906     6.8    11    9.1   43446     11        22.6       72.4
+Agdemao    damage                    0  Melee                           1736     0.0     2   50.0     868
+Agdemao    heal                   1064  Chain Heal                   5633040    29.2   230   23.0   24491     46        17.5       93.5
+Agdemao    heal                  61295  Riptide                      4547148    23.5   561   22.1    8105     67         0.0       45.2
+Agdemao    heal                  77472  Healing Wave                 4369690    22.6    46   19.6   94993     54         0.0        6.5
+Agdemao    heal                  73921  Healing Rain                 2508712    13.0   537   21.4    4672    105        31.1      100.0
+Agdemao    heal    pet 3527      52042  Healing Stream Totem          995300     5.2   186   12.9    5351
+Yvesao     damage              1257065  Dark Harvest                 3209225    23.7    82   17.1   39137                0.0        5.9
+Yvesao     damage               146739  Corruption                   3205630    23.6   534   23.0    6003
+Yvesao     damage                48181  Haunt                        1712107    12.6    21    4.8   81529     21         9.8       82.4
+Yvesao     damage               198590  Drain Soul                   1653480    12.2   207   20.8    7988     51         0.0       17.6
+Yvesao     damage              1259790  Unstable Affliction          1194435     8.8    95   20.0   12573     26        20.7       88.2
+Yvesao     damage  pet 254505        0  Melee                         853306     6.3   126    4.0    6772
+Yvesao     damage                  980  Agony                         750192     5.5   311   25.1    2412     38         9.9      100.0
+Yvesao     damage              1261153  Malefic Grasp                 457996     3.4    27   22.2   16963      8         0.0       29.4
+Yvesao     damage  pet 103673        0  Melee                         282055     2.1    42    7.1    6716
+Yvesao     damage               453176  Shadowbolt Volley             146150     1.1    23   26.1    6354     64
+Sarsamao   damage               194153  Starfire                     5570819    43.6   172   30.8   32388    142        17.5       66.7
+Sarsamao   damage                78674  Starsurge                    3204301    25.1    58   25.9   55247     60        24.8       94.4
+Sarsamao   damage               164812  Moonfire                     2656185    20.8   451   22.2    5890
+Sarsamao   damage               164815  Sunfire                       730352     5.7   179   20.1    4080                0.0       44.4
+Sarsamao   damage               202497  Shooting Stars                375756     2.9    48   20.8    7828     50         9.7       77.8
+Sarsamao   damage               394047  Goldrinn's Fang               245586     1.9    19   15.8   12926
+Sarsamao   damage                    0  Melee                           1941     0.0     3    0.0     647
+Sarsamao   heal                 474683  Aessina's Renewal             571023    63.8    16    0.0   35689                6.7       50.0
+Sarsamao   heal                   6262  Healthstone                   196052    21.9     1    0.0  196052      1
+Sarsamao   absorb               385787  Matted Fur                    127621    14.3     4    0.0   31905               26.7       61.1
+Halseyao   damage                 6572  Revenge                      6156412    52.2   175   34.3   35179    177         7.7       66.7
+Halseyao   damage               236282  Devastator                   1439418    12.2   154   31.2    9347                9.3      100.0
+Halseyao   damage                 6343  Thunder Clap                 1339685    11.4    52   30.8   25763     21        21.6      100.0
+Halseyao   damage                23922  Shield Slam                  1126327     9.6    31   38.7   36333     31        27.0      100.0
+Halseyao   damage                    0  Melee                         770931     6.5   154   39.6    5006
+Halseyao   damage               385954  Shield Charge                 623738     5.3    10   50.0   62374
+Halseyao   damage               260798  Execute                       258001     2.2     5   20.0   51600
+Halseyao   damage                57755  Heroic Throw                   52658     0.4    24   37.5    2194     25
+Halseyao   damage               126664  Charge                         14261     0.1    11   27.3    1296
+Halseyao   damage               202168  Impending Victory              11943     0.1     3   33.3    3981      3
+Fanleyao   damage                25912  Holy Shock                    717398    38.9    37   45.9   19389
+Fanleyao   damage               275773  Judgment                      540213    29.3    23   56.5   23488     24        27.0      100.0
+Fanleyao   damage              1241413  Hammer of Wrath               466300    25.3     7   71.4   66614      8         0.0       37.1
+Fanleyao   damage                81297  Consecration                  100068     5.4   165   30.9     606    212
+Fanleyao   damage                    0  Melee                          18247     1.0     7   57.1    2607
+Fanleyao   heal                  85222  Light of Dawn               28493925    52.8  1674    0.0   17021     68        12.2       62.9
+Fanleyao   heal                  53652  Beacon of Light             13109340    24.3  1729    0.0    7582                9.7       71.4
+Fanleyao   heal                  25914  Holy Shock                   5058288     9.4    63   54.0   80290
+Fanleyao   heal                  19750  Flash of Light               3544429     6.6    68   36.8   52124     70         0.0        8.6
+Fanleyao   heal                 156322  Eternal Flame                1117928     2.1    80   32.5   13974     12         0.0       14.3
+Kevynao    damage               217200  Barbed Shot                  5103407    33.8   300   45.7   17011     30        16.2       96.6
+Kevynao    damage                   75  Auto Shot                    3978274    26.3   170   29.4   23402      5         8.8       91.4
+Kevynao    damage               193455  Cobra Shot                   1975819    13.1    60   53.3   32930     61        11.6       86.2
+Kevynao    damage  pet 42717     83381  Kill Command                 1376061     9.1    66    4.5   20849
+Kevynao    damage  pet 42717   1264355  Wild Thrash                  1212298     8.0    48    8.3   25256
+Kevynao    damage  pet 42717     17253  Bite                         1117952     7.4   119    7.6    9395    128
+Kevynao    damage  pet 42717         0  Melee                         326515     2.2   156    7.7    2093
+Kevynao    damage                    0  Melee                          25864     0.2    19   31.6    1361
+Kevynao    heal                 109304  Exhilaration                  463509    59.9     2    0.0  231754      2         0.0        7.3
+Kevynao    heal                   6262  Healthstone                   193129    25.0     1    0.0  193129      1
+Jaysonao   damage               468179  Rushing Wind Kick            1462937    57.8    24   25.0   60956                0.0       28.6
+Jaysonao   damage               443038  Celestial Conduit             578531    22.8    24   16.7   24105
+Jaysonao   damage               457917  Courage of the White Tiger    490917    19.4    16   12.5   30682                0.0       42.9
+Jaysonao   absorb              1260681  Chi Cocoon                   6664370    26.9   535    0.0   12457
+Jaysonao   heal                 119611  Renewing Mist                3229131    13.0   835   16.5    3867                9.9       57.1
+Jaysonao   heal                 443039  Celestial Conduit            2729357    11.0    77    0.0   35446
+Jaysonao   heal                 124682  Enveloping Mist              1763677     7.1   247   18.2    7140     27         0.0       42.9
+Jaysonao   heal                 191894  Gust of Mists                1758713     7.1   101   19.8   17413               10.1       71.4
+Jaysonao   heal                 425804  Invigorating Mists           1518445     6.1   106   11.3   14325
+Jaysonao   heal                 388615  Restoral                     1513498     6.1    25   20.0   60540      1
+Hrwarrao   damage                23881  Bloodthirst                  2789024    36.4    65   38.5   42908     58         0.0       28.6
+Hrwarrao   damage               335096  Bloodbath                     961154    12.6    22   45.5   43689     17         0.0       28.6
+Hrwarrao   damage                    0  Melee                         834139    10.9   168   36.3    4965
+Hrwarrao   damage               199852  Whirlwind                     786651    10.3   167   41.9    4710
+Hrwarrao   damage               385060  Odyn's Fury                   685407     9.0    61   26.2   11236
+Hrwarrao   damage                50622  Bladestorm                    515955     6.7    26   46.2   19844
+Hrwarrao   damage               280849  Execute                       451452     5.9    14   42.9   32247
+Hrwarrao   damage               199667  Whirlwind                     368211     4.8    85   32.9    4332
+Hrwarrao   damage               385062  Odyn's Fury                   145575     1.9    13   46.2   11198
+Hrwarrao   damage               262115  Deep Wounds                   101149     1.3    45   28.9    2248
+Hrdruidao  damage               194153  Starfire                     9304600    43.3   192   30.7   48461    145        17.5       66.7
+Hrdruidao  damage                78674  Starsurge                    5684104    26.4    63   28.6   90224     63        24.8       94.4
+Hrdruidao  damage               164812  Moonfire                     3980477    18.5   443   21.9    8985
+Hrdruidao  damage               164815  Sunfire                      1456949     6.8   224   22.8    6504                0.0       44.4
+Hrdruidao  damage               202497  Shooting Stars                665300     3.1    51   21.6   13045     54         9.7       77.8
+Hrdruidao  damage               394047  Goldrinn's Fang               395680     1.8    21   19.0   18842
+Hrdruidao  damage                    0  Melee                           7374     0.0     4   25.0    1844
+Hrdruidao  heal                 474683  Aessina's Renewal             574034    49.8    15    0.0   38269                6.7       50.0
+Hrdruidao  absorb               385787  Matted Fur                    342493    29.7    20    0.0   17125               26.7       61.1
+Hrdruidao  heal                   6262  Healthstone                   235686    20.5     1    0.0  235686      1
+Zenetao    damage               356995  Disintegrate                  271752    51.9     8   50.0   33969      2        24.8       58.3
+Zenetao    damage               357209  Fire Breath                   226014    43.2    19   42.1   11895
+Zenetao    damage                    0  Melee                          14569     2.8    15   20.0     971
+Zenetao    damage               362969  Azure Strike                   10980     2.1     1    0.0   10980      1
+Zenetao    heal                 355941  Dream Breath                11021928    53.9  1733    0.0    6360
+Zenetao    heal                 361509  Living Flame                 4314003    21.1    30   30.0  143800
+Zenetao    heal                 355916  Emerald Blossom              1906393     9.3   102   34.3   18690     25
+Zenetao    heal                 361195  Verdant Embrace              1671951     8.2    18    0.0   92886
+Zenetao    heal                 387763  Panacea                       334164     1.6    40    0.0    8354
+Zenetao    heal                 364343  Echo                          325944     1.6    37    0.0    8809     39
+Wgwarrao   damage              1269383  Heroic Strike                6881869    29.5    66   37.9  104271     56         0.0       18.5
+Wgwarrao   damage                 7384  Overpower                    4224635    18.1    85   51.8   49702     72        10.1       66.7
+Wgwarrao   damage               260798  Execute                      4016247    17.2    74   31.1   54274
+Wgwarrao   damage                12294  Mortal Strike                3100384    13.3    66   31.8   46976     55        16.5      100.0
+Wgwarrao   damage                    0  Melee                        2582868    11.1   147   29.9   17571
+Wgwarrao   damage                50622  Bladestorm                   1410489     6.0    58   29.3   24319
+Wgwarrao   damage               262115  Deep Wounds                   731832     3.1   187   29.9    3914
+Wgwarrao   damage               167105  Colossus Smash                206664     0.9    11   45.5   18788      9
+Wgwarrao   damage                  845  Cleave                        179337     0.8    11    9.1   16303      7
+Wgwarrao   damage                57755  Heroic Throw                   15918     0.1    10   10.0    1592     10
+Wghuntao   damage               186270  Raptor Strike                1866236    24.1    67   35.8   27854     67        19.2      100.0
+Wghuntao   damage  pet 42722    259277  Kill Command                 1596225    20.6    51    7.8   31299
+Wghuntao   damage                    0  Melee                        1276095    16.5    77   24.7   16573
+Wghuntao   damage               265157  Wildfire Bomb                 893742    11.6    27   33.3   33102
+Wghuntao   damage               269747  Wildfire Bomb                 637978     8.2   155   44.5    4116
+Wghuntao   damage              1261215  Boomstick                     499412     6.5    13   30.8   38416                0.0       40.0
+Wghuntao   damage              1266081  Moonlight Chakram             374751     4.8    21   42.9   17845
+Wghuntao   damage  pet 42722     17253  Bite                          299153     3.9    53    7.5    5644     60
+Wghuntao   damage  pet 42722         0  Melee                         213190     2.8    86    5.8    2479
+Wghuntao   damage               193265  Hatchet Toss                   80097     1.0    15   20.0    5340     16
+Wgdruidao  damage               194153  Starfire                     6057151    44.7   181   33.7   33465    143        17.5       66.7
+Wgdruidao  damage                78674  Starsurge                    3215206    23.7    62   17.7   51858     63        24.8       94.4
+Wgdruidao  damage               164812  Moonfire                     2388374    17.6   414   21.5    5769
+Wgdruidao  damage               164815  Sunfire                      1128646     8.3   271   22.1    4165                0.0       44.4
+Wgdruidao  damage               202497  Shooting Stars                438078     3.2    52   30.8    8425     54         9.7       77.8
+Wgdruidao  damage               394047  Goldrinn's Fang               311976     2.3    23   21.7   13564
+Wgdruidao  damage                    0  Melee                           5813     0.0     7   28.6     830
+Wgdruidao  heal                 474683  Aessina's Renewal             452346    63.0    16    0.0   28272                6.7       50.0
+Wgdruidao  heal                   6262  Healthstone                   176446    24.6     1    0.0  176446      1
+Wgdruidao  absorb               385787  Matted Fur                     89176    12.4     2    0.0   44588               26.7       61.1
+Andersao   damage               117418  Fists of Fury                1585395    21.1    60   18.3   26423
+Andersao   damage               185099  Rising Sun Kick              1531914    20.4    29   48.3   52825
+Andersao   damage               100780  Tiger Palm                   1392449    18.5    63   23.8   22102     63         0.0        5.3
+Andersao   damage                    0  Melee                        1307447    17.4   188   47.9    6955
+Andersao   damage               107270  Spinning Crane Kick           814887    10.8    87   21.8    9367                8.3       63.2
+Andersao   damage               100784  Blackout Kick                 613951     8.2    32   34.4   19186     32         0.0       21.1
+Andersao   damage               228649  Blackout Kick                 226653     3.0    53   22.6    4276
+Andersao   damage               113656  Fists of Fury                  40873     0.5    13    7.7    3144     13        25.9      100.0
+Andersao   absorb               414143  Yu'lon's Grace                470109   100.0   109    0.0    4313               40.9      100.0
+Joelao     damage               146739  Corruption                   2736968    19.5   429   25.4    6380
+Joelao     damage              1257065  Dark Harvest                 2629873    18.7    71   11.3   37040                0.0        5.9
+Joelao     damage                48181  Haunt                        2329750    16.6    24   25.0   97073     24         9.8       82.4
+Joelao     damage               198590  Drain Soul                   1926990    13.7   247   15.8    7802     57         0.0       17.6
+Joelao     damage              1259790  Unstable Affliction          1710292    12.2   129   20.9   13258     35        20.7       88.2
+Joelao     damage                  980  Agony                         798335     5.7   268   19.8    2979     35         9.9      100.0
+Joelao     damage              1261153  Malefic Grasp                 749445     5.3    41   24.4   18279     13         0.0       29.4
+Joelao     damage  pet 254505        0  Melee                         658666     4.7    93    7.5    7082
+Joelao     damage               453176  Shadowbolt Volley             264476     1.9    43   18.6    6151     73
+Joelao     damage  pet 103673        0  Melee                         201175     1.4    28   10.7    7185
+Gunnarao   damage               383328  Final Verdict                7261991    33.4   148   40.5   49068    148        21.7      100.0
+Gunnarao   damage               408385  Crusading Strikes            4266253    19.6   256   39.1   16665                8.3       80.7
+Gunnarao   damage                24275  Hammer of Wrath              2163580     9.9    43   55.8   50316     30         0.0       19.3
+Gunnarao   damage                20271  Judgment                     2058237     9.5    59   39.0   34885     43         0.0        7.0
+Gunnarao   damage               383346  Expurgation                  1684404     7.7   222   41.4    7587     93
+Gunnarao   damage               184575  Blade of Justice             1582046     7.3    71   35.2   22282     71        14.9       96.5
+Gunnarao   damage              1260251  Execution Sentence            782245     3.6    14   71.4   55875
+Gunnarao   damage                53385  Divine Storm                  616553     2.8    16   62.5   38535      3         0.0        1.8
+Gunnarao   damage               255937  Wake of Ashes                 422115     1.9    14   42.9   30151     15         0.0        1.8
+Gunnarao   damage               406957  Judgment                      239556     1.1     9   44.4   26617
+Korbanao   damage                  585  Smite                        1250833    31.8    88   18.2   14214     88        12.4      100.0
+Korbanao   damage                47666  Penance                      1097037    27.9   126   19.0    8707
+Korbanao   damage                  589  Shadow Word: Pain             471026    12.0   189   20.6    2492     20         9.8      100.0
+Korbanao   damage                 8092  Mind Blast                    463216    11.8    10   20.0   46322     10         4.5       58.3
+Korbanao   damage               447448  Entropic Rift                 417106    10.6   149   21.5    2799    149
+Korbanao   damage                32379  Shadow Word: Death            185774     4.7     5   60.0   37155      5         0.0       25.0
+Korbanao   damage               132157  Holy Nova                      51479     1.3     4   25.0   12870      8
+Korbanao   absorb              1253593  Void Shield                 12548087    48.2  1480    0.0    8478     13        26.9      100.0
+Korbanao   absorb                   17  Power Word: Shield           3169189    12.2   269    0.0   11781     43         0.0       25.0
+Korbanao   heal                   2061  Flash Heal                   3067177    11.8    31   38.7   98941     31
+Elrondao   damage                    0  Melee                        1422807    26.1   214   39.7    6649
+Elrondao   damage               228478  Soul Cleave                   877552    16.1    68   33.8   12905
+Elrondao   damage               225919  Fracture                      690501    12.7    78   38.5    8853
+Elrondao   damage               225921  Fracture                      606284    11.1    78   25.6    7773
+Elrondao   damage               389860  Sigil of Spite                460188     8.5     8   37.5   57524      6
+Elrondao   damage               258922  Immolation Aura               326231     6.0   211   40.3    1546
+Elrondao   damage               204598  Sigil of Flame                321845     5.9    57   26.3    5646     12
+Elrondao   damage               212105  Fel Devastation               298909     5.5    77   27.3    3882
+Elrondao   damage               204021  Fiery Brand                   200616     3.7     7   14.3   28659      7         0.0       14.3
+Elrondao   damage               207771  Fiery Brand                   144126     2.6    53   17.0    2719
+Keelorao   damage              1246949  Shatter                     17026753    79.2  1485   35.2   11466               25.8      100.0
+Keelorao   damage               228598  Ice Lance                    4468104    20.8   301   20.3   14844
+Keelorao   damage                  122  Frost Nova                      1447     0.0     4   50.0     362      2
+Keelorao   damage                    0  Melee                             72     0.0     1    0.0      72
+Keelorao   absorb                11426  Ice Barrier                  1200019    60.6    78    0.0   15385      4        95.9       90.0
+Keelorao   heal                 414658  Ice Cold                      480970    24.3    26    0.0   18499      2
+Keelorao   heal                   6262  Healthstone                   190865     9.6     1    0.0  190865      1
+Keelorao   heal                1231418  Recuperate                    109068     5.5     3    0.0   36356
+Maddoxao   damage                86392  Main Gauche                  2538896    42.9   214   29.4   11864               10.8       66.7
+Maddoxao   damage               193315  Sinister Strike              1541842    26.1   248   33.5    6217    248         0.0       16.7
+Maddoxao   damage                    0  Melee                        1530053    25.9   205   28.8    7464
+Maddoxao   damage                 2098  Dispatch                      142590     2.4    43   27.9    3316     43        11.8      100.0
+Maddoxao   damage                 8680  Wound Poison                   91812     1.6   212   28.3     433
+Maddoxao   damage               315341  Between the Eyes               69465     1.2     9   55.6    7718      9        14.7       83.3
+Maddoxao   absorb                31230  Cheat Death                   579540    77.0     1    0.0  579540
+Maddoxao   heal                   6262  Healthstone                   173500    23.0     1    0.0  173500      1
+Benesao    damage               383328  Final Verdict                5966303    31.9   128   35.9   46612    128        21.7      100.0
+Benesao    damage               408385  Crusading Strikes            3292183    17.6   207   35.3   15904                8.3       80.7
+Benesao    damage                24275  Hammer of Wrath              2140525    11.5    41   65.9   52208     27         0.0       19.3
+Benesao    damage                20271  Judgment                     1922760    10.3    61   27.9   31521     45         0.0        7.0
+Benesao    damage               383346  Expurgation                  1365715     7.3   187   35.8    7303     74
+Benesao    damage               184575  Blade of Justice             1329152     7.1    61   34.4   21789     61        14.9       96.5
+Benesao    damage              1260251  Execution Sentence            691651     3.7    13   53.8   53204
+Benesao    damage               406957  Judgment                      456872     2.4    19   47.4   24046
+Benesao    damage                53385  Divine Storm                  423723     2.3    12   50.0   35310      5         0.0        1.8
+Benesao    damage               255937  Wake of Ashes                 341226     1.8    11   63.6   31021     14         0.0        1.8
+Gregoryao  damage                   75  Auto Shot                    4610824    19.3   166   53.6   27776      2         0.0       14.3
+Gregoryao  damage               185358  Arcane Shot                  4588474    19.2   108   41.7   42486    109         8.7       92.9
+Gregoryao  damage                19434  Aimed Shot                   4190131    17.6    45   48.9   93114     46        19.9      100.0
+Gregoryao  damage               257045  Rapid Fire                   3397401    14.2   266   35.0   12772    276        12.7       92.9
+Gregoryao  damage                56641  Steady Shot                  2366145     9.9    67   34.3   35316     68
+Gregoryao  damage               212431  Explosive Shot               2293206     9.6    70   32.9   32760     14        12.9      100.0
+Gregoryao  damage               269576  Master Marksman              1038616     4.4   117    0.0    8877    221         0.0       35.7
+Gregoryao  damage               257620  Multi-Shot                   1024272     4.3    48   31.2   21339     19
+Gregoryao  damage                53351  Kill Shot                     333303     1.4     5   20.0   66661      7
+Gregoryao  damage                    0  Melee                           1844     0.0     2    0.0     922
+
+Deaths
+t     player       spell  ability             killer
+4:34  Benesao    1288554  Latent Cultist      Nek'zali the Soulcoiler
+4:34  Hrwarrao   1288554  Latent Cultist      Nek'zali the Soulcoiler
+4:35  Andersao   1288554  Latent Cultist      Nek'zali the Soulcoiler
+4:35  Wghuntao   1288554  Latent Cultist      Nek'zali the Soulcoiler
+5:42  Hrwarrao   1288554  Latent Cultist      Nek'zali the Soulcoiler
+5:43  Kozalao    1288554  Latent Cultist      Nek'zali the Soulcoiler
+5:51  Jaysonao   1294846  Anguished Echoes    Nek'zali the Soulcoiler
+6:15  Halseyao   1284109  Hollowing Strikes   Nek'zali the Soulcoiler
+6:29  Elrondao   1284109  Hollowing Strikes   Nek'zali the Soulcoiler
+6:42  Fanleyao   1284109  Hollowing Strikes   Nek'zali the Soulcoiler
+6:46  Maddoxao   1287434  Essence Rend        Nek'zali the Soulcoiler
+6:49  Gregoryao        0  Melee               Nek'zali the Soulcoiler
+6:55  Keelorao   1292899  Latent Cultist      Nek'zali the Soulcoiler
+6:55  Argyllao   1292899  Latent Cultist      Nek'zali the Soulcoiler
+7:09  Wgwarrao   1284109  Hollowing Strikes   Nek'zali the Soulcoiler
+7:26  Gunnarao   1288772  Soulcoil Rite       Nek'zali the Soulcoiler
+7:32  Hrdruidao  1284109  Hollowing Strikes   Nek'zali the Soulcoiler
+7:35  Wgmageao         0  Melee               Nek'zali the Soulcoiler
+7:42  Kevynao    1284109  Hollowing Strikes   Nek'zali the Soulcoiler
+7:51  Wgdruidao  1292034  Possession Barrage  Nek'zali the Soulcoiler
+7:51  Keelorao   1292034  Possession Barrage  Nek'zali the Soulcoiler
+7:59  Joelao           0  Melee               Nek'zali the Soulcoiler
+8:02  Yvesao     1287434  Essence Rend        Nek'zali the Soulcoiler
+8:03  Sarsamao   1284109  Hollowing Strikes   Nek'zali the Soulcoiler
+8:05  Benesao    1287434  Essence Rend        Nek'zali the Soulcoiler
+8:05  Korbanao   1288772  Soulcoil Rite       Nek'zali the Soulcoiler
+8:12  Agdemao    1284109  Hollowing Strikes   Nek'zali the Soulcoiler
+8:19  Zenetao    1292034  Possession Barrage  Nek'zali the Soulcoiler
+
+Targets
+ entry  name                     max_health  health_lost  damage_all  damage_players  players%  all/lost  killed
+259927  Nek'zali the Soulcoiler   223019344    165014344   165014344       165014344     100.0       1.0       0
+263050  Echo of Jawae              42934292     42934292    42934292        42934292     100.0       1.0       1
+263050  Echo of Jawae              42934292     42934292    42934292        42934292     100.0       1.0       1
+259417  Lady Liadrin                1852613            0    12152317               0       0.0                 0
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1144001     1144001         1144001     100.0       1.0       0
+261509  Restless Amani              1908191       184353      184353          184353     100.0       1.0       0
+261509  Restless Amani              1908191        28782       28782           28782     100.0       1.0       0
+261509  Restless Amani              1908191        22540       22540           22540     100.0       1.0       0
+261509  Restless Amani              1908191        20835       20835           20835     100.0       1.0       0
+261509  Restless Amani              1908191         1451        1451            1451     100.0       1.0       0
+261509  Restless Amani              1908191            0           0               0                           0
+261509  Restless Amani              1908191            0           0               0                           0
+261509  Restless Amani              1908191            0           0               0                           0
+261509  Restless Amani              1908191            0           0               0                           0
+261509  Restless Amani              1908191            0           0               0                           0
+261509  Restless Amani              1908191            0           0               0                           0
+261509  Restless Amani              1908191            0           0               0                           0
+261509  Restless Amani              1908191            0           0               0                           0
+
+check: health lost over the targets 296173283, damage_all 308325600, damage_players 296173283; player damage rows (amount only, absorbs and overkill excluded) 296173283
+reference: Warcraft Logs encounter 3470 difficulty 1, 30 kill fights; 2 live queries, 95 cached; 1.0 points
+(times PST (America/Los_Angeles; --utc for UTC); the rows: tools/telemetry/telemetry i1385ao encounter 3 --json)
