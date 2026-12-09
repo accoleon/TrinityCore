@@ -1,0 +1,28 @@
+# bots knows on the final binary (723dd3a317), fresh roster fe, after the finder teleport into wing 1
+Bot 'Kozalfe' (class 13, level 90) HasSpell(357208) = 1
+Bot 'Kozalfe' (class 13, level 90) HasSpell(431442) = 0
+Bot 'Zenetfe' (class 13, level 90) HasSpell(357208) = 1
+Bot 'Zenetfe' (class 13, level 90) HasSpell(431442) = 0
+
+# two bought talents per spec (talent_sample.py: the active spec's config, the two highest-node spell talents outside a hero subtree)
+Sarsamfe: spec 102, config 1796843050, bought ranks 82
+  Ascendant Eclipses (1261564): Bot 'Sarsamfe' (class 11, level 90) HasSpell(1261564) = 1
+  Ascendant Eclipses (1261565): Bot 'Sarsamfe' (class 11, level 90) HasSpell(1261565) = 1
+Elrondfe: spec 581, config 1796843127, bought ranks 82
+  Untethered Rage (1270444): Bot 'Elrondfe' (class 12, level 90) HasSpell(1270444) = 1
+  Untethered Rage (1270448): Bot 'Elrondfe' (class 12, level 90) HasSpell(1270448) = 1
+Fanleyfe: spec 65, config 1796843060, bought ranks 82
+  Beacon of the Savior (1244878): Bot 'Fanleyfe' (class 2, level 90) HasSpell(1244878) = 1
+  Beacon of the Savior (1245367): Bot 'Fanleyfe' (class 2, level 90) HasSpell(1245367) = 1
+Halseyfe: spec 73, config 1796843058, bought ranks 82
+  Blood and Thunder (384277): Bot 'Halseyfe' (class 1, level 90) HasSpell(384277) = 1
+  Phalanx (1269311): Bot 'Halseyfe' (class 1, level 90) HasSpell(1269311) = 1
+Jaysonfe: spec 270, config 1796843069, bought ranks 82
+  Chi Warding (1277444): Bot 'Jaysonfe' (class 10, level 90) HasSpell(1277444) = 1
+  Vivacious Vivification (388812): Bot 'Jaysonfe' (class 10, level 90) HasSpell(388812) = 1
+Kozalfe: spec 1467, config 1796843085, bought ranks 82
+  Rising Fury (1271687): Bot 'Kozalfe' (class 13, level 90) HasSpell(1271687) = 1
+  Strike from Above (1267206): Bot 'Kozalfe' (class 13, level 90) HasSpell(1267206) = 1
+Zenetfe: spec 1468, config 1796843082, bought ranks 82
+  Merithra's Blessing (1256577): Bot 'Zenetfe' (class 13, level 90) HasSpell(1256577) = 1
+  Merithra's Blessing (1256682): Bot 'Zenetfe' (class 13, level 90) HasSpell(1256682) = 1

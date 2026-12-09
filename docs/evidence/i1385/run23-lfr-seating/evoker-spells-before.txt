@@ -1,0 +1,19 @@
+# bots knows on the first slice binary (seating fix only, 33ac8b5213), fresh roster fa/fb in wing 1 - the defect:
+Bot 'Kozalfa' (class 13, level 90) HasSpell(357208) = 0
+Bot 'Kozalfa' (class 13, level 90) HasSpell(431442) = 1
+Bot 'Kozalfb' (class 13, level 90) HasSpell(357208) = 0
+Bot 'Kozalfb' (class 13, level 90) HasSpell(431442) = 1
+Bot 'Zenetfa' (class 13, level 90) HasSpell(431442) = 1
+Bot 'Zenetfa' (class 13, level 90) HasSpell(357208) = 0
+# the template evoker that has logged in across restarts (level 15):
+Bot 'Kozal' (class 13, level 15) HasSpell(357208) = 1
+Bot 'Kozal' (class 13, level 15) HasSpell(431442) = 0
+# characters DB after saveall: Kozalfa holds no character_spell row for 357208; its Devastation config
+# 1796840602 holds node 94954 entry 117551 (Chrono Flame, TraitSubTreeID 38 Chronowarden) at rank 0 (granted),
+# while its active hero subtree is 36 (Scalecommander).
+# after the trait and zone fixes (a4c8ccd934), fresh rosters fc/fd:
+Bot 'Kozalfc' (class 13, level 90) HasSpell(357208) = 1
+Bot 'Kozalfc' (class 13, level 90) HasSpell(431442) = 0
+Bot 'Kozalfd' (class 13, level 90) HasSpell(357208) = 1
+Bot 'Kozalfd' (class 13, level 90) HasSpell(431442) = 0
+Bot 'Zenetfc' (class 13, level 90) HasSpell(431442) = 0
