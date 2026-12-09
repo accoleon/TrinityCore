@@ -296,39 +296,92 @@ namespace
                 rewritten = true;
             }
         }
-        // The first hazard along the line is gone round.
-        float firstT = 2.0f;
-        float wx = 0.0f;
-        float wy = 0.0f;
-        float const dx = x - fromX;
-        float const dy = y - fromY;
-        float const lengthSq = dx * dx + dy * dy;
-        if (lengthSq < 0.25f)
-            return rewritten;
+        // The first hazard along the line is gone round, by the rim point on either side that the bot walks to without
+        // entering any hazard and that is no hazard's inside itself, the shorter way to the end first.
+        struct Disk
+        {
+            float X;
+            float Y;
+            float R;
+        };
+        std::vector<Disk> disks;
         for (BotHazard::Hazard const& hazard : hazards)
         {
             if (!RoutedHazard(hazard, policy))
                 continue;
-            float cx = 0.0f;
-            float cy = 0.0f;
-            BotHazard::GetCentre(hazard, cx, cy);
-            float const radius = grown(hazard);
-            float px = 0.0f;
-            float py = 0.0f;
-            if (!CircleDetour(cx, cy, radius, fromX, fromY, x, y, px, py))
-                continue;
-            float const t = std::clamp(((cx - fromX) * dx + (cy - fromY) * dy) / lengthSq, 0.0f, 1.0f);
-            if (t < firstT)
+            Disk disk{ 0.0f, 0.0f, grown(hazard) };
+            BotHazard::GetCentre(hazard, disk.X, disk.Y);
+            // A hazard the bot stands in is the escape's.
+            if (std::hypot(fromX - disk.X, fromY - disk.Y) >= disk.R)
+                disks.push_back(disk);
+        }
+        auto crosses = [&](float ax, float ay, float bx, float by, Disk const& disk, float* along)
+        {
+            float const sx = bx - ax;
+            float const sy = by - ay;
+            float const lsq = sx * sx + sy * sy;
+            float t = lsq > 0.0f ? ((disk.X - ax) * sx + (disk.Y - ay) * sy) / lsq : 0.0f;
+            t = std::clamp(t, 0.0f, 1.0f);
+            if (along)
+                *along = t;
+            return std::hypot(ax + t * sx - disk.X, ay + t * sy - disk.Y) < disk.R;
+        };
+        auto clearWalk = [&](float px, float py)
+        {
+            for (Disk const& disk : disks)
+                if (std::hypot(px - disk.X, py - disk.Y) < disk.R || crosses(fromX, fromY, px, py, disk, nullptr))
+                    return false;
+            return true;
+        };
+        Disk const* first = nullptr;
+        float firstT = 2.0f;
+        for (Disk const& disk : disks)
+        {
+            float t = 0.0f;
+            if (crosses(fromX, fromY, x, y, disk, &t) && t < firstT)
             {
                 firstT = t;
-                wx = px;
-                wy = py;
+                first = &disk;
             }
         }
-        if (firstT > 1.0f)
+        if (!first)
             return rewritten;
-        x = wx;
-        y = wy;
+        constexpr float RimStep = float(M_PI) / 6.0f;
+        float const ring = first->R / std::cos(RimStep / 2.0f) + 1.0f;
+        float const fromAngle = std::atan2(fromY - first->Y, fromX - first->X);
+        float bestCost = -1.0f;
+        float bestX = 0.0f;
+        float bestY = 0.0f;
+        for (float const sign : { 1.0f, -1.0f })
+            for (uint32 step = 1; step <= 6; ++step)
+            {
+                float const angle = (sign > 0.0f ? std::ceil(fromAngle / RimStep) : std::floor(fromAngle / RimStep)) * RimStep
+                    + sign * float(step - 1) * RimStep;
+                float const px = first->X + std::cos(angle) * ring;
+                float const py = first->Y + std::sin(angle) * ring;
+                if (!clearWalk(px, py))
+                    continue;
+                float const cost = std::hypot(px - fromX, py - fromY) + std::hypot(x - px, y - py);
+                if (bestCost < 0.0f || cost < bestCost)
+                {
+                    bestCost = cost;
+                    bestX = px;
+                    bestY = py;
+                }
+                break;
+            }
+        if (bestCost < 0.0f)
+        {
+            // No clear rim point: the plain way round the first hazard.
+            float px = 0.0f;
+            float py = 0.0f;
+            if (!CircleDetour(first->X, first->Y, first->R, fromX, fromY, x, y, px, py))
+                return rewritten;
+            bestX = px;
+            bestY = py;
+        }
+        x = bestX;
+        y = bestY;
         return true;
     }
 }
