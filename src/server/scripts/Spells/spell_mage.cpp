@@ -149,6 +149,9 @@ enum MageSpells
     SPELL_MAGE_CHAIN_REACTION                    = 278310,
     SPELL_MAGE_TOUCH_OF_THE_MAGI                 = 321507,
     SPELL_MAGE_TOUCH_OF_THE_MAGI_EXPLODE         = 210833,
+    SPELL_MAGE_ARCANE_SURGE                      = 365350,
+    SPELL_MAGE_ARCANE_SURGE_BUFF                 = 365362,
+    SPELL_MAGE_AEGWYNNS_TECHNIQUE                = 1243507,
     SPELL_MAGE_WILDFIRE_TALENT                   = 383489,
     SPELL_MAGE_WINTERS_CHILL                     = 228358,
 
@@ -2807,6 +2810,63 @@ class spell_mage_touch_of_the_magi_aura : public AuraScript
     }
 };
 
+// 365350 - Arcane Surge
+// "For the next 15 sec, your Mana regeneration is increased and spell damage is increased. Generates Clearcasting."
+// Effects 1 and 2 are plain dummies: the buff 365362 and the Clearcasting 263725 are cast here.
+class spell_mage_arcane_surge : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_MAGE_ARCANE_SURGE_BUFF, SPELL_MAGE_CLEARCASTING_BUFF });
+    }
+
+    void HandleAfterCast() const
+    {
+        Unit* caster = GetCaster();
+        caster->CastSpell(caster, SPELL_MAGE_ARCANE_SURGE_BUFF, CastSpellExtraArgsInit{
+            .TriggerFlags = TRIGGERED_FULL_MASK,
+            .TriggeringSpell = GetSpell()
+        });
+        caster->CastSpell(caster, SPELL_MAGE_CLEARCASTING_BUFF, CastSpellExtraArgsInit{
+            .TriggerFlags = TRIGGERED_FULL_MASK,
+            .TriggeringSpell = GetSpell()
+        });
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_mage_arcane_surge::HandleAfterCast);
+    }
+};
+
+// 321507 - Touch of the Magi
+// Aegwynn's Technique 1243507: "Casting Touch of the Magi grants Clearcasting." The talent is a plain dummy aura.
+class spell_mage_touch_of_the_magi_aegwynns_technique : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_MAGE_AEGWYNNS_TECHNIQUE, SPELL_MAGE_CLEARCASTING_BUFF });
+    }
+
+    bool Load() override
+    {
+        return GetCaster()->HasAura(SPELL_MAGE_AEGWYNNS_TECHNIQUE);
+    }
+
+    void HandleAfterCast() const
+    {
+        GetCaster()->CastSpell(GetCaster(), SPELL_MAGE_CLEARCASTING_BUFF, CastSpellExtraArgsInit{
+            .TriggerFlags = TRIGGERED_FULL_MASK,
+            .TriggeringSpell = GetSpell()
+        });
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_mage_touch_of_the_magi_aegwynns_technique::HandleAfterCast);
+    }
+};
+
 // 33395 Water Elemental's Freeze
 class spell_mage_water_elemental_freeze : public SpellScript
 {
@@ -2944,6 +3004,8 @@ void AddSC_mage_spell_scripts()
     RegisterSpellScript(spell_mage_prismatic_bolt_override);
     RegisterAreaTriggerAI(at_mage_arcane_orb);
     RegisterSpellScript(spell_mage_touch_of_the_magi_aura);
+    RegisterSpellScript(spell_mage_arcane_surge);
+    RegisterSpellScript(spell_mage_touch_of_the_magi_aegwynns_technique);
     RegisterSpellScript(spell_mage_water_elemental_freeze);
     RegisterSpellScriptWithArgs(spell_mage_wildfire_crit, "spell_mage_wildfire_area_crit", SPELL_AURA_MOD_CRIT_PCT, EFFECT_3);
     RegisterSpellScriptWithArgs(spell_mage_wildfire_crit, "spell_mage_wildfire_caster_crit", SPELL_AURA_ADD_PCT_MODIFIER, EFFECT_2);
