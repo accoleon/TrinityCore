@@ -1,0 +1,475 @@
+encounter 7: The Coiled Altar (3429), Raid Finder, map 3004, kill, 6:30 (390.1 s), group 25, started 2026-12-09 00:55:09 PST
+
+Damage done
+player     spec                 role     ilvl  bot    amount     dps  share%  active%  cast/min  deaths  ref_dps  vs_ref  ref_share%  ref_n
+Hrwarrhx   Warrior-Fury         dps     316.3  bot  40261772  103211    12.8     88.1      58.1       0    64155    1.61         3.4     13
+Beneshx    Paladin-Retribution  dps     320.1  bot  21520249   55167     6.8     80.3      88.9       0   125762    0.44         6.0     53
+Gunnarhx   Paladin-Retribution  dps     320.1  bot  21189312   54319     6.7     81.6      90.9       0   125762    0.43         6.0     53
+Wgwarrhx   Warrior-Arms         dps     301.8  bot  21006387   53850     6.7     80.1      42.3       0   126606    0.43         5.7     29
+Argyllhx   Shaman-Elemental     dps     315.3  bot  19836883   50852     6.3     85.2      66.4       0    97090    0.52         4.5     19
+Gregoryhx  Hunter-Marksmanship  dps     317.8  bot  19224992   49283     6.1     82.8     150.0       0   128905    0.38         5.8     16
+Keelorhx   Mage-Frost           dps     316.7  bot  18007991   46163     5.7     89.0      44.6       0    97118    0.48         4.7     30
+Wgdruidhx  Druid-Balance        dps     316.1  bot  17009047   43603     5.4     86.8      58.9       0    69478    0.63         3.3     22
+Joelhx     Warlock-Affliction   dps     316.5  bot  13881104   35584     4.4     66.3      47.4       0    86425    0.41         4.4      8
+Sarsamhx   Druid-Guardian       tank    312.6  bot  12948844   33194     4.1     88.8     102.4       0    65549    0.51         2.8     11
+Yveshx     Warlock-Affliction   dps     316.5  bot  12162736   31179     3.9     67.5      42.9       0    86425    0.36         4.4      8
+Kevynhx    Hunter-BeastMastery  dps     317.8  bot  12133860   31105     3.9     61.6      56.0       0   111422    0.28         4.7     59
+Halseyhx   Warrior-Protection   tank    316.3  bot  11830173   30327     3.8     87.5      53.2       0    59890    0.51         2.7      8
+Korbanhx   Priest-Shadow        dps     298.7  bot  11468545   29400     3.6     82.0      74.4       0   101523    0.29         5.3     20
+Wghunthx   Hunter-Survival      dps     317.3  bot  11351077   29098     3.6     86.3      60.9       0   137259    0.21         6.3     10
+Elrondhx   DemonHunter-Havoc    dps     316.5  bot  10427178   26730     3.3     89.0     138.9       0    89603    0.30         3.7     27
+Kozalhx    Evoker-Devastation   dps     317.7  bot   7962994   20413     2.5     81.4      31.2       0   166105    0.12         6.1      5
+Maddoxhx   Rogue-Outlaw         dps     311.1  bot   7733445   19825     2.5     88.9      54.1       0    78294    0.25         4.5      5
+Andershx   Monk-Windwalker      dps     301.3  bot   7586083   19447     2.4     67.5      34.8       0    90047    0.22         3.8     14
+Wgmagehx   Mage-Arcane          dps     316.7  bot   6888225   17658     2.2     76.6      32.9       0   125025    0.14         5.4     47
+Agdemhx    Shaman-Restoration   healer  319.7  bot   3330072    8537     1.1     84.7     117.2       0    14182    0.60         0.7     30
+Fanleyhx   Paladin-Holy         healer  316.7  bot   2474108    6342     0.8     93.3      80.4       0    10940    0.58         0.5     26
+Zenethx    Evoker-Preservation  healer  316.1  bot   1743985    4471     0.6     81.5      36.0       0     4787    0.93         0.2      9
+Jaysonhx   Monk-Mistweaver      healer  318.7  bot   1478274    3790     0.5     60.9      33.1       0    20649    0.18         1.1     12
+Hrdruidhx  Druid-Restoration    healer  319.3  bot   1085306    2782     0.3     65.9      65.7       0     3462    0.80         0.2     20
+
+Healing done
+player     spec                 role     ilvl    amount     hps  share%  overheal%  ref_hps  vs_ref  ref_share%  ref_ovh%  ref_n
+Fanleyhx   Paladin-Holy         healer  316.7  86789535  222485    43.6       29.3   104359    2.13        14.5      46.5     26
+Jaysonhx   Monk-Mistweaver      healer  318.7  34707921   88974    17.5       18.7    89063    1.00        12.8      33.2     12
+Zenethx    Evoker-Preservation  healer  316.1  19502775   49995     9.8        9.7   100315    0.50        13.9      41.2      9
+Hrdruidhx  Druid-Restoration    healer  319.3  18960151   48604     9.5       21.1    89121    0.55        12.3      38.7     21
+Agdemhx    Shaman-Restoration   healer  319.7  15879925   40708     8.0        5.4   114893    0.35        16.0      29.6     34
+Korbanhx   Priest-Shadow        dps     298.7   3880223    9947     2.0       23.9    12582    0.79         1.8      40.5     20
+Sarsamhx   Druid-Guardian       tank    312.6   3237563    8299     1.6       46.6    19654    0.42         2.7      44.3     11
+Beneshx    Paladin-Retribution  dps     320.1   2496827    6401     1.3       22.8     7348    0.87         1.1      28.8     53
+Gunnarhx   Paladin-Retribution  dps     320.1   2399746    6152     1.2       24.6     7348    0.84         1.1      28.8     53
+Keelorhx   Mage-Frost           dps     316.7   1655050    4243     0.8        0.0     5877    0.72         0.9       3.9     29
+Halseyhx   Warrior-Protection   tank    316.3   1288863    3304     0.6               12523    0.26         1.8      27.0      8
+Wgdruidhx  Druid-Balance        dps     316.1   1095047    2807     0.6       13.2     1568    1.79         0.2      28.4     20
+Wgwarrhx   Warrior-Arms         dps     301.8   1073371    2752     0.5       17.1     8596    0.32         1.3      24.7     29
+Andershx   Monk-Windwalker      dps     301.3    869269    2228     0.4        0.0     5971    0.37         0.8      31.8     14
+Argyllhx   Shaman-Elemental     dps     315.3    754857    1935     0.4        0.0     3530    0.55         0.5      20.8     20
+Hrwarrhx   Warrior-Fury         dps     316.3    721237    1849     0.4        6.9     7201    0.26         1.0      37.7     14
+Kevynhx    Hunter-BeastMastery  dps     317.8    575093    1474     0.3        0.0     2397    0.61         0.3      40.4     58
+Wghunthx   Hunter-Survival      dps     317.3    561384    1439     0.3        0.0     8207    0.18         1.2      18.1     10
+Yveshx     Warlock-Affliction   dps     316.5    541495    1388     0.3       25.9     9377    0.15         1.3      11.8      8
+Joelhx     Warlock-Affliction   dps     316.5    499056    1279     0.3       42.1     9377    0.14         1.3      11.8      8
+Gregoryhx  Hunter-Marksmanship  dps     317.8    416378    1067     0.2        0.0     7219    0.15         1.1      18.3     16
+Elrondhx   DemonHunter-Havoc    dps     316.5    377475     968     0.2        6.2    10723    0.09         1.5      64.8     27
+Wgmagehx   Mage-Arcane          dps     316.7    209951     538     0.1        0.0     3846    0.14         0.5       2.4     45
+Kozalhx    Evoker-Devastation   dps     317.7    209455     537     0.1        0.0     6540    0.08         1.0      38.9      5
+Maddoxhx   Rogue-Outlaw         dps     311.1    191145     490     0.1        0.0     4807    0.10         0.8      21.9      5
+
+Damage taken by player
+player     role      amount  absorbed   dtps  deaths
+Sarsamhx   tank    12577220    618014  32242       0
+Halseyhx   tank     9263893   1752005  23748       0
+Maddoxhx   dps      8686365    894858  22267       0
+Kozalhx    dps      8468569    419910  21709       0
+Yveshx     dps      8371435    576069  21460       0
+Joelhx     dps      8282171    314461  21231       0
+Gunnarhx   dps      8183696   1602336  20979       0
+Fanleyhx   healer   8181323    290966  20973       0
+Beneshx    dps      7981306   1615015  20460       0
+Kevynhx    dps      7924467    582645  20314       0
+Wghunthx   dps      7855631    510176  20138       0
+Hrdruidhx  healer   7691599    258617  19717       0
+Hrwarrhx   dps      7682172    200032  19693       0
+Gregoryhx  dps      7599459    541749  19481       0
+Argyllhx   dps      7564575    739776  19392       0
+Wgdruidhx  dps      7469228    380434  19147       0
+Agdemhx    healer   7419246    356826  19019       0
+Wgwarrhx   dps      7396546    415259  18961       0
+Korbanhx   dps      7371204    423851  18896       0
+Zenethx    healer   7345070    151630  18829       0
+Andershx   dps      7073559    949167  18133       0
+Elrondhx   dps      6959364    453162  17840       0
+Wgmagehx   dps      6823757    469675  17493       0
+Keelorhx   dps      6762494   1910638  17336       0
+Jaysonhx   healer   5826885   1406704  14937       0
+
+Damage taken by ability
+  spell  ability                    attacker              amount  share%  absorbed   hits  max_hit  victims
+1288635  Dreadful Presence          Hex Lord Malacrass  77911201    39.6   6444413   1550    64163       25
+1282408  Coalesced Venom            entry 264005        59576719    30.3   7560386  10765     6349       25
+1287722  Spirit Erasure             Hex Lord Malacrass  30354946    15.4   1492463   1156    31751       25
+1282512  Fangs of the Coiled Altar  Zul'jan              6835144     3.5    672514    257    32171       25
+1307184  Dread Bolt                 Hex Lord Malacrass   5841724     3.0    181965     94    76214       20
+1299838  Venom Rupture              entry 264005         5576219     2.8    299541    237    26467       25
+      0  Melee                      Zul'jan              4293869     2.2    702445     38   274834        2
+      0  Melee                      entry 261218         3046746     1.5    164194    260    28284       11
+1285017  Axegrinder                 Axegrinder           1206485     0.6     49685     66    28407       10
+1307292  Blighted Sever             Zul'jan              1030116     0.5    210172      6   186437        6
+1299684  Sever                      Zul'jan               694658     0.4         0      2   360291        1
+      0  Melee                      Hex Lord Malacrass    177982     0.1     31524     54     6150        1
+  32409  Shadow Word: Death         player                170468     0.1     22377     10    18273        1
+      0  Melee                      Zul'jan                44957     0.0      2296     10    13031        3
+
+Spells
+player     kind    source        spell  name                          amount  share%  hits  crit%     avg  casts  ref_share%  ref_used%
+Agdemhx    damage  pet 2523       3606  Searing Bolt                 1826742    54.9   422    1.9    4329    457
+Agdemhx    damage               188443  Chain Lightning              1366402    41.0    39   28.2   35036     36         0.0        3.3
+Agdemhx    damage               188389  Flame Shock                   136928     4.1    43   27.9    3184               10.0       96.7
+Agdemhx    heal                   1064  Chain Heal                   4020867    25.3   187   17.6   21502     37        23.3       97.1
+Agdemhx    heal                  77472  Healing Wave                 3881710    24.4    52   17.3   74648     52
+Agdemhx    heal                  73921  Healing Rain                 3245924    20.4   574   21.1    5655     90        29.0       97.1
+Agdemhx    heal                  61295  Riptide                      3111145    19.6   385   23.6    8081     55         7.5       79.4
+Agdemhx    heal    pet 3527      52042  Healing Stream Totem         1087523     6.8   176   14.2    6179
+Agdemhx    heal                  31616  Nature's Guardian             392585     2.5     1    0.0  392585
+Agdemhx    heal                 294020  Restorative Mists             140171     0.9    72   15.3    1947
+Yveshx     damage              1259790  Unstable Affliction          5182528    42.6   244   14.8   21240     86        17.7       87.5
+Yveshx     damage                48181  Haunt                        2147228    17.7    19   31.6  113012     19        11.2      100.0
+Yveshx     damage                  980  Agony                        1872784    15.4   232   16.4    8072     20        14.0      100.0
+Yveshx     damage                  686  Shadow Bolt                  1386711    11.4    70   22.9   19810     72         0.0       12.5
+Yveshx     damage              1257065  Dark Harvest                  931523     7.7    17   35.3   54795
+Yveshx     damage  pet 254505        0  Melee                         396056     3.3    55    3.6    7201
+Yveshx     damage  pet 103673        0  Melee                         218233     1.8    29   10.3    7525
+Yveshx     damage  pet 417           0  Melee                          24864     0.2    35    0.0     710
+Yveshx     damage  pet 417       54049  Shadow Bite                     2687     0.0    13   15.4     207     15
+Yveshx     damage                    0  Melee                            122     0.0     1  100.0     122
+Yveshx     heal                   6262  Healthstone                   279757    51.7     1    0.0  279757      1         0.0       12.5
+Yveshx     heal                1257065  Dark Harvest                  261738    48.3    17    0.0   15396                5.4       87.5
+Sarsamhx   damage                77758  Thrash                       2912416    22.5   106   20.8   27476     85        29.3      100.0
+Sarsamhx   damage                33917  Mangle                       2430466    18.8    94   26.6   25856     83        10.0      100.0
+Sarsamhx   damage               192090  Thrash                       1182540     9.1   164   25.6    7211
+Sarsamhx   damage                    0  Melee                        1176351     9.1   168   28.0    7002
+Sarsamhx   damage               414613  Lunar Beam                   1145003     8.8   126   32.5    9087     99
+Sarsamhx   damage               400360  Moonless Night               1087723     8.4   115    0.0    9458    115
+Sarsamhx   damage               400254  Raze                          824293     6.4    27   11.1   30529     27
+Sarsamhx   damage              1270292  Lunar Beam                    805790     6.2    93    0.0    8664
+Sarsamhx   damage               164812  Moonfire                      690423     5.3   158   24.1    4370
+Sarsamhx   damage               213771  Swipe                         666112     5.1    86   27.9    7745     68
+Sarsamhx   damage               213709  Brambles                       27727     0.2    33   18.2     840
+Sarsamhx   heal                 204069  Lunar Beam                   1749387    54.0    99   35.4   17671     99         6.9       54.5
+Sarsamhx   heal                 474683  Aessina's Renewal             620196    19.2    13    0.0   47707                0.0        9.1
+Sarsamhx   absorb               203953  Brambles                      594448    18.4   701    0.0     848                0.0       18.2
+Sarsamhx   absorb               385787  Matted Fur                    273532     8.4    20    0.0   13677                7.4       54.5
+Halseyhx   damage                 6572  Revenge                      5153581    43.6   155   29.0   33249    149        10.4       62.5
+Halseyhx   damage                23922  Shield Slam                  1672685    14.1    46   37.0   36363     46        18.5      100.0
+Halseyhx   damage               236282  Devastator                   1618074    13.7   178   34.3    9090                9.7      100.0
+Halseyhx   damage               260798  Execute                      1223954    10.3    22   22.7   55634
+Halseyhx   damage                 6343  Thunder Clap                  841884     7.1    23   56.5   36604     14        20.4      100.0
+Halseyhx   damage                    0  Melee                         795784     6.7   178   33.1    4471
+Halseyhx   damage               385954  Shield Charge                 505710     4.3    10   10.0   50571
+Halseyhx   damage                57755  Heroic Throw                   17237     0.1     8   50.0    2155      7
+Halseyhx   damage               126664  Charge                          1264     0.0     1    0.0    1264
+Halseyhx   absorb               190456  Ignore Pain                  1288863   100.0   141    0.0    9141     16        49.4      100.0
+Fanleyhx   damage               433808  Divine Guidance              1000326    40.4    23   30.4   43492
+Fanleyhx   damage               275773  Judgment                      464766    18.8    19   36.8   24461     19        23.0       96.2
+Fanleyhx   damage              1241413  Hammer of Wrath               432556    17.5     7   71.4   61794      7         4.5       53.8
+Fanleyhx   damage                25912  Holy Shock                    407998    16.5    19   47.4   21474
+Fanleyhx   damage                81297  Consecration                  149095     6.0   244   38.1     611    213
+Fanleyhx   damage                    0  Melee                          19367     0.8    13   30.8    1490
+Fanleyhx   heal                  85222  Light of Dawn               48822902    56.3  2443    0.0   19985     79        15.6       73.1
+Fanleyhx   heal                  53652  Beacon of Light             22980799    26.5  2422    0.0    9488               15.2       96.2
+Fanleyhx   heal                  19750  Flash of Light               5368344     6.2    82   37.8   65468     82         0.0       26.9
+Fanleyhx   heal                  25914  Holy Shock                   4716534     5.4    47   40.4  100352
+Fanleyhx   heal                1310389  Divine Guidance              1232759     1.4    57    0.0   21627
+Fanleyhx   heal                 469435  Selfless Healer              1065624     1.2    79    0.0   13489
+Fanleyhx   heal                  82326  Holy Light                    688653     0.8     4   25.0  172163      4
+Fanleyhx   heal                    633  Lay on Hands                  473130     0.5     1    0.0  473130      1
+Fanleyhx   absorb              1245369  Beacon of the Savior          369810     0.4    70    0.0    5283                2.0       50.0
+Fanleyhx   heal                1244893  Beacon of the Savior          368574     0.4   165    0.0    2234
+Fanleyhx   absorb               414019  Greater Judgment              237793     0.3    18    0.0   13211
+Fanleyhx   heal                1265595  Brought to Light              186492     0.2    42    0.0    4440
+Fanleyhx   heal                  85673  Word of Glory                 142795     0.2     9    0.0   15866      9         0.0        7.7
+Fanleyhx   heal                  53563  Beacon of Light               117026     0.1    66    0.0    1773
+Fanleyhx   heal                 448086  Bestow Light                   18300     0.0    20    0.0     915
+Kevynhx    damage               217200  Barbed Shot                  3726983    30.7   250   26.4   14908     27        14.7       96.6
+Kevynhx    damage                   75  Auto Shot                    3154509    26.0   145   28.3   21755      2         8.4       71.2
+Kevynhx    damage               193455  Cobra Shot                   1130751     9.3    47   23.4   24059     47         9.7       81.4
+Kevynhx    damage  pet 42717     83381  Kill Command                 1030638     8.5    52    1.9   19820
+Kevynhx    damage  pet 42717     17253  Bite                          970112     8.0    83    6.0   11688     89
+Kevynhx    damage  pet 42717   1264355  Wild Thrash                   907032     7.5    35   20.0   25915
+Kevynhx    damage               466930  Black Arrow                   693006     5.7    18   27.8   38500     18         0.0        6.8
+Kevynhx    damage               468572  Black Arrow                   292750     2.4   125    0.0    2342     18
+Kevynhx    damage  pet 42717         0  Melee                         226133     1.9   119    0.8    1900
+Kevynhx    damage                    0  Melee                           1946     0.0     2    0.0     973
+Kevynhx    heal                 109304  Exhilaration                  257505    44.8     1    0.0  257505      1         0.0       31.0
+Kevynhx    heal                   6262  Healthstone                   214588    37.3     1    0.0  214588      1         0.0        1.7
+Kevynhx    heal                 385540  Rejuvenating Wind             103000    17.9     8    0.0   12875      1
+Jaysonhx   damage               457917  Courage of the White Tiger    830550    56.2    25   20.0   33222                7.0       66.7
+Jaysonhx   damage               185099  Rising Sun Kick               196567    13.3     4    0.0   49142
+Jaysonhx   damage               443038  Celestial Conduit             186336    12.6     8   12.5   23292
+Jaysonhx   damage  pet 166949        0  Melee                          93133     6.3    12    8.3    7761
+Jaysonhx   damage               228649  Blackout Kick                  60783     4.1     6   16.7   10130
+Jaysonhx   damage               100780  Tiger Palm                     49453     3.3     7   28.6    7065      7         0.0       41.7
+Jaysonhx   damage                    0  Melee                          35583     2.4     8   12.5    4448
+Jaysonhx   damage               100784  Blackout Kick                  25869     1.7     2   50.0   12934      2         9.1       66.7
+Jaysonhx   absorb              1260681  Chi Cocoon                   6188016    17.8   622    0.0    9949
+Jaysonhx   heal                 443039  Celestial Conduit            4899709    14.1   121    0.0   40493
+Jaysonhx   absorb               406139  Chi Cocoon                   3105959     8.9   334    0.0    9299
+Jaysonhx   heal                 388615  Restoral                     2822299     8.1    29   27.6   97321      1
+Jaysonhx   heal                 119611  Renewing Mist                2774972     8.0  1055   18.4    2630                0.0        8.3
+Jaysonhx   heal                 425804  Invigorating Mists           2487311     7.2   175   20.6   14213
+Jaysonhx   heal                 124682  Enveloping Mist              2449937     7.1   415   21.0    5903     39         0.0       16.7
+Jaysonhx   heal                 191894  Gust of Mists                2215337     6.4   153   14.4   14479                9.6       83.3
+Jaysonhx   heal                 457917  Courage of the White Tiger   1608524     4.6    25    0.0   64341
+Jaysonhx   absorb               414143  Yu'lon's Grace               1088946     3.1   170    0.0    6406                0.0        8.3
+Jaysonhx   heal                 116670  Vivify                        966810     2.8    46   15.2   21018     46         0.0       16.7
+Jaysonhx   heal                 115175  Soothing Mist                 773947     2.2    94   27.7    8233                0.0       16.7
+Jaysonhx   heal                 428439  Healing Elixir                564324     1.6    13    0.0   43410
+Jaysonhx   heal                 274062  Enveloping Mist               545402     1.6    13   46.2   41954
+Jaysonhx   absorb               443113  Strength of the Black Ox      443828     1.3    96    0.0    4623
+Jaysonhx   heal                 388024  Ancient Teachings             399356     1.2    23    0.0   17363               37.9       66.7
+Jaysonhx   absorb               116849  Life Cocoon                   366149     1.1    43    0.0    8515      2
+Jaysonhx   heal                1260617  Soothing Mist                 304830     0.9   964   18.9     316
+Jaysonhx   heal                1266720  Silent Sanctuary              301093     0.9    29    0.0   10383
+Jaysonhx   heal                 443028  Celestial Conduit             268747     0.8     5    0.0   53749      5         2.1       50.0
+Jaysonhx   heal                1277446  Chi Warding                   132425     0.4   331    0.0     400
+Hrwarrhx   damage               335098  Crushing Blow                8152725    20.2    82   43.9   99423
+Hrwarrhx   damage                96103  Raging Blow                  7483333    18.6    98   40.8   76361
+Hrwarrhx   damage               335100  Crushing Blow                4797876    11.9    81   65.4   59233
+Hrwarrhx   damage                85384  Raging Blow                  3694924     9.2    97   43.3   38092
+Hrwarrhx   damage                    0  Melee                        3306530     8.2   471   32.9    7020
+Hrwarrhx   damage              1299944  Rampaging Ruin               2697170     6.7   124   40.3   21751
+Hrwarrhx   damage                23881  Bloodthirst                  2063421     5.1    17   35.3  121378     15         0.0       23.1
+Hrwarrhx   damage               335096  Bloodbath                    1375054     3.4    11   36.4  125005      9         0.0       30.8
+Hrwarrhx   damage               201363  Rampage                      1295983     3.2    71   39.4   18253
+Hrwarrhx   damage               280849  Execute                      1131793     2.8    27   33.3   41918
+Hrwarrhx   damage               201364  Rampage                      1096436     2.7    71   40.8   15443
+Hrwarrhx   damage               184709  Rampage                      1037963     2.6    71   43.7   14619
+Hrwarrhx   damage               184707  Rampage                       837035     2.1    72   37.5   11625
+Hrwarrhx   damage               163558  Execute Off-Hand              535288     1.3    27   29.6   19825
+Hrwarrhx   damage               199852  Whirlwind                     279204     0.7    50   50.0    5584
+Hrwarrhx   damage               199667  Whirlwind                     151872     0.4    27   37.0    5625
+Hrwarrhx   damage               199851  Whirlwind Off-Hand            126028     0.3    49   42.9    2572
+Hrwarrhx   damage               385042  Gushing Wound                 117655     0.3    25   20.0    4706     10
+Hrwarrhx   damage                44949  Whirlwind Off-Hand             78792     0.2    27   44.4    2918
+Hrwarrhx   damage                52174  Heroic Leap                     2690     0.0     2   50.0    1345
+Hrwarrhx   heal                 385042  Gushing Wound                 261225    36.2    25    0.0   10449     10         0.0       42.9
+Hrwarrhx   heal                 117313  Bloodthirst Heal              236220    32.8     9    0.0   26247
+Hrwarrhx   heal                   6262  Healthstone                   207215    28.7     1    0.0  207215      1         0.0        7.1
+Hrwarrhx   heal                 382551  Pain and Gain                  16577     2.3     1    0.0   16577               18.3      100.0
+Hrdruidhx  damage               164815  Sunfire                       770045    71.0   190   18.9    4053                0.0       25.0
+Hrdruidhx  damage               164812  Moonfire                      197133    18.2    27   18.5    7301
+Hrdruidhx  damage              1280212  Sunseeker Mushroom             75460     7.0     5   20.0   15092
+Hrdruidhx  damage               202497  Shooting Stars                 42668     3.9    11    9.1    3879     12
+Hrdruidhx  heal                   8936  Regrowth                     5779459    30.5   665   24.7    8691     81         7.7       52.4
+Hrdruidhx  heal                  81269  Efflorescence                2774107    14.6   576   22.7    4816    192         7.0       57.1
+Hrdruidhx  heal                  48438  Wild Growth                  2488616    13.1   420   23.1    5925      9        15.1       85.7
+Hrdruidhx  heal                  33763  Lifebloom                    2465555    13.0   529   20.0    4661     26         0.0       14.3
+Hrdruidhx  heal                    774  Rejuvenation                 1955193    10.3   252   15.1    7759     36        21.4      100.0
+Hrdruidhx  heal                  18562  Swiftmend                    1612363     8.5    18    5.6   89576     18         0.0       19.0
+Hrdruidhx  heal                 157982  Tranquility                  1139180     6.0    30   10.0   37973                7.1       61.9
+Hrdruidhx  heal                 474683  Aessina's Renewal             631855     3.3    13    0.0   48604
+Hrdruidhx  heal                 155777  Rejuvenation (Germination)    113823     0.6    14   14.3    8130
+Zenethx    damage               356995  Disintegrate                  933198    53.5    33   27.3   28279      9        10.0       66.7
+Zenethx    damage               361500  Living Flame                  796916    45.7    12   25.0   66410
+Zenethx    damage               362969  Azure Strike                   10756     0.6     1    0.0   10756      1         0.0       11.1
+Zenethx    damage                    0  Melee                           3115     0.2     4    0.0     779
+Zenethx    heal                 355941  Dream Breath                 7693894    39.5  1397    0.0    5507
+Zenethx    heal                 361509  Living Flame                 7533796    38.6    47   27.7  160294
+Zenethx    heal                 361195  Verdant Embrace               947477     4.9    13    0.0   72883                0.0       22.2
+Zenethx    heal                1256581  Merithra's Blessing           765272     3.9    80    0.0    9566     16         7.9       55.6
+Zenethx    heal                 364343  Echo                          666023     3.4    61    0.0   10918     61
+Zenethx    heal                 363534  Rewind                        605257     3.1   170    0.0    3560      1         0.0       11.1
+Zenethx    heal                 376788  Dream Breath                  601841     3.1    88   38.6    6839
+Zenethx    heal                 366155  Reversion                     498351     2.6   398    0.0    1252     47         7.5       55.6
+Zenethx    heal                 387763  Panacea                       104892     0.5    13    0.0    8069                0.0       11.1
+Zenethx    heal                 367364  Reversion                      85972     0.4    82    0.0    1048
+Kozalhx    damage               356995  Disintegrate                 5208295    65.4   256   22.3   20345     52        44.5      100.0
+Kozalhx    damage               361500  Living Flame                 1872077    23.5    85   29.4   22024
+Kozalhx    damage               359077  Eternity Surge                619112     7.8    12   25.0   51593
+Kozalhx    damage               362969  Azure Strike                  261971     3.3    15   40.0   17465     12
+Kozalhx    damage                    0  Melee                           1539     0.0     2   50.0     770
+Kozalhx    heal                   6262  Healthstone                   209455   100.0     1    0.0  209455      1         0.0       20.0
+Wgwarrhx   damage              1269383  Heroic Strike                7233799    34.4    56   32.1  129175     52         0.0       24.1
+Wgwarrhx   damage                 7384  Overpower                    4710443    22.4    78   42.3   60390     73         0.0       41.4
+Wgwarrhx   damage                12294  Mortal Strike                3934556    18.7    65   26.2   60532     61        17.9      100.0
+Wgwarrhx   damage                    0  Melee                        2449899    11.7   134   29.9   18283
+Wgwarrhx   damage               260798  Execute                      2370509    11.3    31   25.8   76468
+Wgwarrhx   damage               167105  Colossus Smash                265461     1.3    15   26.7   17697     13
+Wgwarrhx   damage               228920  Ravager                        24321     0.1     7    0.0    3474      7
+Wgwarrhx   damage                  845  Cleave                         16413     0.1     1    0.0   16413      1
+Wgwarrhx   damage               126664  Charge                           986     0.0     1    0.0     986
+Wgwarrhx   heal                 441387  Second Wind                   844082    78.6    21    0.0   40194
+Wgwarrhx   heal                   6262  Healthstone                   229289    21.4     1    0.0  229289      1         0.0        3.4
+Wghunthx   damage               186270  Raptor Strike                2620236    23.1   110   30.0   23820    110        20.1      100.0
+Wghunthx   damage  pet 42722    259277  Kill Command                 2086178    18.4    75    8.0   27816
+Wghunthx   damage               265157  Wildfire Bomb                1753108    15.4    46   47.8   38111
+Wghunthx   damage                    0  Melee                        1513977    13.3   105   26.7   14419
+Wghunthx   damage              1261215  Boomstick                    1310046    11.5    35   40.0   37430                0.0       40.0
+Wghunthx   damage               269747  Wildfire Bomb                 959728     8.5   250   27.2    3839
+Wghunthx   damage              1266081  Moonlight Chakram             428831     3.8    28   39.3   15315
+Wghunthx   damage  pet 42722     17253  Bite                          382228     3.4    79    3.8    4838     90
+Wghunthx   damage  pet 42722         0  Melee                         287537     2.5   130    6.2    2212
+Wghunthx   damage               193265  Hatchet Toss                    9208     0.1     1  100.0    9208      1
+Wghunthx   heal                 109304  Exhilaration                  251367    44.8     1    0.0  251367      1
+Wghunthx   heal                   6262  Healthstone                   209473    37.3     1    0.0  209473      1
+Wghunthx   heal                 385540  Rejuvenating Wind             100544    17.9     8    0.0   12568      1
+Wgdruidhx  damage                78674  Starsurge                    8084527    47.5   114   23.7   70917    117        27.1       95.5
+Wgdruidhx  damage               190984  Wrath                        2458152    14.5   101   36.6   24338    102         0.0       31.8
+Wgdruidhx  damage               164812  Moonfire                     1970105    11.6   287   26.8    6864
+Wgdruidhx  damage               164815  Sunfire                      1487727     8.7   265   18.5    5614                7.5       54.5
+Wgdruidhx  damage  pet 103822        0  Melee                         973545     5.7    88    6.8   11063
+Wgdruidhx  damage               394047  Goldrinn's Fang               848980     5.0    46   19.6   18456
+Wgdruidhx  damage               202497  Shooting Stars                695944     4.1    65   29.2   10707     66         8.4       77.3
+Wgdruidhx  damage              1280212  Sunseeker Mushroom            487051     2.9    15   26.7   32470
+Wgdruidhx  damage                    0  Melee                           3016     0.0     3    0.0    1005
+Wgdruidhx  heal                 474683  Aessina's Renewal             895327    81.8    13    0.0   68871                0.0       20.0
+Wgdruidhx  heal                   6262  Healthstone                   199720    18.2     1    0.0  199720      1
+Wgmagehx   damage                 7268  Arcane Missiles              2578242    37.4   179   24.6   14404               33.4      100.0
+Wgmagehx   damage                30451  Arcane Blast                 2297273    33.4    85   27.1   27027     85         7.7       63.8
+Wgmagehx   damage                44425  Arcane Barrage               1300504    18.9    69   21.7   18848     58        21.1      100.0
+Wgmagehx   damage               210833  Touch of the Magi             550128     8.0     9    0.0   61125                6.4       63.8
+Wgmagehx   damage               365350  Arcane Surge                  162005     2.4     6   33.3   27001      4
+Wgmagehx   damage                    0  Melee                             73     0.0     1    0.0      73
+Wgmagehx   heal                   6262  Healthstone                   209951   100.0     1    0.0  209951      1         0.0        2.2
+Andershx   damage               117418  Fists of Fury                1763967    23.3    87   25.3   20275
+Andershx   damage               185099  Rising Sun Kick              1748456    23.0    42   50.0   41630
+Andershx   damage                    0  Melee                        1343418    17.7   220   45.0    6106
+Andershx   damage               100784  Blackout Kick                1198673    15.8    78   24.4   15368     78         8.3       64.3
+Andershx   damage               100780  Tiger Palm                    641787     8.5    86   22.1    7463     86         0.0       21.4
+Andershx   damage               457917  Courage of the White Tiger    336354     4.4    34   29.4    9893
+Andershx   damage               228649  Blackout Kick                 325977     4.3    85   24.7    3835
+Andershx   damage               107270  Spinning Crane Kick           164161     2.2    12   50.0   13680                0.0       28.6
+Andershx   damage               113656  Fists of Fury                  63290     0.8    17   35.3    3723     17        17.5       92.9
+Andershx   absorb               414143  Yu'lon's Grace                589129    67.8   121    0.0    4869               26.9      100.0
+Andershx   heal                   6262  Healthstone                   196060    22.6     1    0.0  196060      1
+Andershx   heal                 457917  Courage of the White Tiger     84080     9.7    34    0.0    2473
+Argyllhx   damage                 8042  Earth Shock                  7331329    37.0    55   38.2  133297     55         0.0       10.5
+Argyllhx   damage               285452  Lava Burst                   6929508    34.9   140   97.9   49496
+Argyllhx   damage               188196  Lightning Bolt               1760597     8.9    39   46.2   45144     39        17.4      100.0
+Argyllhx   damage                77478  Earthquake                   1703302     8.6   217    0.0    7849
+Argyllhx   damage               285466  Lava Burst Overload           995907     5.0    60   98.3   16598
+Argyllhx   damage               188389  Flame Shock                   761198     3.8   273   40.7    2788                0.0       42.1
+Argyllhx   damage                45284  Lightning Bolt Overload       254748     1.3    27   51.9    9435
+Argyllhx   damage               188443  Chain Lightning                98906     0.5     4   75.0   24726      2
+Argyllhx   damage                    0  Melee                            961     0.0     4    0.0     240
+Argyllhx   damage                10444  Flametongue Attack               427     0.0     4   25.0     107      4
+Argyllhx   heal                   8004  Healing Surge                 754857   100.0    10    0.0   75486     10
+Joelhx     damage              1259790  Unstable Affliction          4926424    35.5   229   17.5   21513     82        17.7       87.5
+Joelhx     damage               445474  Wither                       2619657    18.9   289   15.2    9065
+Joelhx     damage                48181  Haunt                        1718772    12.4    19   10.5   90462     19        11.2      100.0
+Joelhx     damage                  980  Agony                        1456950    10.5   232   20.7    6280     21        14.0      100.0
+Joelhx     damage                  686  Shadow Bolt                  1289328     9.3    65   23.1   19836     67         0.0       12.5
+Joelhx     damage              1257065  Dark Harvest                 1014325     7.3    21   19.0   48301
+Joelhx     damage  pet 254505        0  Melee                         510793     3.7    71    5.6    7194
+Joelhx     damage  pet 103673        0  Melee                         222290     1.6    32    0.0    6947
+Joelhx     damage  pet 417           0  Melee                         105466     0.8   140    5.7     753
+Joelhx     damage  pet 417       54049  Shadow Bite                     9295     0.1    51    2.0     182     54
+Joelhx     damage               445468  Wither                          7711     0.1     2    0.0    3856      2        16.6       75.0
+Joelhx     damage                    0  Melee                             93     0.0     1    0.0      93
+Joelhx     heal                   6262  Healthstone                   307733    61.7     1    0.0  307733      1         0.0       12.5
+Joelhx     heal                1257065  Dark Harvest                  191323    38.3    21    0.0    9111                5.4       87.5
+Gunnarhx   damage               383328  Final Verdict                5117107    24.1   128   36.7   39977    128        17.6      100.0
+Gunnarhx   damage               408385  Crusading Strikes            3853082    18.2   239   41.0   16122                9.0       83.0
+Gunnarhx   damage               427453  Hammer of Light              2304821    10.9    22   54.5  104765     22         0.0       37.7
+Gunnarhx   damage                24275  Hammer of Wrath              1597642     7.5    30   46.7   53255     24         0.0        3.8
+Gunnarhx   damage               383346  Expurgation                  1567295     7.4   185   38.9    8472     84
+Gunnarhx   damage               184575  Blade of Justice             1455331     6.9    68   48.5   21402     68        14.4       98.1
+Gunnarhx   damage               198137  Divine Hammer                1070509     5.1    55   41.8   19464
+Gunnarhx   damage                20271  Judgment                     1048705     4.9    30   23.3   34957     25         0.0        1.9
+Gunnarhx   damage               431398  Empyrean Hammer               590651     2.8    90   48.9    6563                0.0       34.0
+Gunnarhx   damage               429826  Hammer of Light               537797     2.5     5   80.0  107559
+Gunnarhx   damage                53385  Divine Storm                  497122     2.3    16   37.5   31070      1         0.0       22.6
+Gunnarhx   damage               255937  Wake of Ashes                 424313     2.0    14   42.9   30308     13
+Gunnarhx   damage               405345  Wake of Ashes                 359448     1.7    14   71.4   25675
+Gunnarhx   damage               406957  Judgment                      289298     1.4    12   25.0   24108
+Gunnarhx   damage               405350  Wake of Ashes                 270126     1.3    13   38.5   20779
+Gunnarhx   damage               403695  Truth's Wake                  111888     0.5    11   63.6   10172
+Gunnarhx   damage               404358  Blade of Justice               94177     0.4    16   37.5    5886
+Gunnarhx   absorb               461867  Sacrosanct Crusade           1209996    50.4   118    0.0   10254
+Gunnarhx   heal                 461885  Sacrosanct Crusade            682968    28.5    22    0.0   31044
+Gunnarhx   heal                   6262  Healthstone                   238821    10.0     1    0.0  238821      1         0.0        1.9
+Gunnarhx   heal                1265595  Brought to Light              139501     5.8    42    0.0    3321                0.0        9.4
+Gunnarhx   heal                 407467  Lightforged Blessing           64748     2.7    14   42.9    4625
+Gunnarhx   heal                  85673  Word of Glory                  63712     2.7     1    0.0   63712                0.0       13.2
+Korbanhx   damage               335467  Shadow Word: Madness         2678901    23.4   211   18.0   12696     57        16.2       95.0
+Korbanhx   damage                 8092  Mind Blast                   2675552    23.3    29  100.0   92260     29        14.5       95.0
+Korbanhx   damage                15407  Mind Flay                    1803728    15.7   136   17.6   13263     40         0.0       25.0
+Korbanhx   damage                32379  Shadow Word: Death           1521648    13.3    11   18.2  138332     11
+Korbanhx   damage              1231479  Shadeburst                    559845     4.9   102   14.7    5489                0.0       15.0
+Korbanhx   damage                34914  Vampiric Touch                454599     4.0   120   24.2    3788     14         0.0       10.0
+Korbanhx   damage               413231  Shadowy Apparition            425932     3.7    81   23.5    5258
+Korbanhx   damage               263165  Void Torrent                  380788     3.3    27   25.9   14103     10         0.0       40.0
+Korbanhx   damage               447448  Entropic Rift                 372686     3.2   105   22.9    3549    105
+Korbanhx   damage                  589  Shadow Word: Pain             333877     2.9   214   17.8    1560      5         0.0        5.0
+Korbanhx   damage               390964  Halo                          260989     2.3    17    5.9   15352
+Korbanhx   heal                 390971  Halo                         2272009    58.6   504   19.2    4508
+Korbanhx   heal                 335467  Shadow Word: Madness         1031294    26.6   216    0.0    4775     57        16.8       95.0
+Korbanhx   heal                   6262  Healthstone                   197115     5.1     1    0.0  197115      1
+Korbanhx   heal                  19236  Desperate Prayer              197115     5.1     1    0.0  197115      1         0.0       10.0
+Korbanhx   heal                  34914  Vampiric Touch                182690     4.7   120    0.0    1522     14         6.0       70.0
+Elrondhx   damage               198030  Eye Beam                     1722107    16.5   286   28.3    6021    247
+Elrondhx   damage                    0  Melee                        1717909    16.5   238   38.2    7218
+Elrondhx   damage               370966  The Hunt                      888665     8.5     7   14.3  126952
+Elrondhx   damage               370969  The Hunt                      828206     7.9    25   32.0   33128
+Elrondhx   damage               227518  Annihilation                  701041     6.7    49   36.7   14307
+Elrondhx   damage               258922  Immolation Aura               629591     6.0   264   34.1    2385
+Elrondhx   damage               162243  Demon's Bite                  567568     5.4    96   32.3    5912     96
+Elrondhx   damage               201428  Annihilation                  472198     4.5    49   24.5    9637
+Elrondhx   damage               222031  Chaos Strike                  427378     4.1    34   35.3   12570
+Elrondhx   damage               210155  Death Sweep                   413209     4.0    28   25.0   14757
+Elrondhx   damage               258883  Trail of Ruin                 394668     3.8    44   31.8    8970
+Elrondhx   damage               210153  Death Sweep                   381458     3.7    90   28.9    4238
+Elrondhx   damage               199547  Chaos Strike                  321035     3.1    34   32.4    9442
+Elrondhx   damage               213243  Felblade                      297336     2.9    31   25.8    9591
+Elrondhx   damage               200685  Blade Dance                   271308     2.6    16   31.2   16957
+Elrondhx   damage               199552  Blade Dance                   199033     1.9    48   31.2    4147
+Elrondhx   damage               391191  Burning Wound                 194468     1.9   108   30.6    1801
+Elrondhx   heal                   6262  Healthstone                   197833    52.4     1    0.0  197833      1
+Elrondhx   heal                 213011  Charred Warblades             179642    47.6   305    0.0     589    305         7.9       92.6
+Keelorhx   damage              1246949  Shatter                     13447979    74.7  1316   33.9   10219               26.3      100.0
+Keelorhx   damage               228598  Ice Lance                    3773928    21.0   275   20.0   13723
+Keelorhx   damage               205021  Ray of Frost                  786084     4.4    15   26.7   52406      3        11.7       83.3
+Keelorhx   absorb                11426  Ice Barrier                  1464185    88.5   116    0.0   12622      5        91.4       89.7
+Keelorhx   heal                   6262  Healthstone                   190865    11.5     1    0.0  190865      1         0.0        3.4
+Maddoxhx   damage                86392  Main Gauche                  3851142    49.8   297   33.0   12967               14.7       80.0
+Maddoxhx   damage                    0  Melee                        1891199    24.5   365   37.8    5181
+Maddoxhx   damage               193315  Sinister Strike              1599126    20.7   267   37.1    5989    267         0.0       20.0
+Maddoxhx   damage                 2098  Dispatch                      168982     2.2    44   38.6    3840     44        12.7      100.0
+Maddoxhx   damage                 8680  Wound Poison                  122489     1.6   265   35.5     462
+Maddoxhx   damage               315341  Between the Eyes              100507     1.3     9   77.8   11167      9        11.4       80.0
+Maddoxhx   heal                   6262  Healthstone                   191145   100.0     1    0.0  191145      1
+Beneshx    damage               383328  Final Verdict                5060471    23.5   123   39.8   41142    123        17.6      100.0
+Beneshx    damage               408385  Crusading Strikes            3878831    18.0   240   40.8   16162                9.0       83.0
+Beneshx    damage               427453  Hammer of Light              2310164    10.7    22   54.5  105007     22         0.0       37.7
+Beneshx    damage                24275  Hammer of Wrath              1842783     8.6    33   54.5   55842     27         0.0        3.8
+Beneshx    damage               383346  Expurgation                  1460925     6.8   177   40.1    8254     75
+Beneshx    damage                20271  Judgment                     1288036     6.0    33   33.3   39031     28         0.0        1.9
+Beneshx    damage               198137  Divine Hammer                1236285     5.7    68   29.4   18181
+Beneshx    damage               184575  Blade of Justice             1121201     5.2    61   27.9   18380     61        14.4       98.1
+Beneshx    damage                53385  Divine Storm                  590358     2.7    16   68.8   36897      1         0.0       22.6
+Beneshx    damage               431398  Empyrean Hammer               586098     2.7    86   43.0    6815                0.0       34.0
+Beneshx    damage               255937  Wake of Ashes                 488967     2.3    14   64.3   34926     13
+Beneshx    damage               406957  Judgment                      433083     2.0    14   57.1   30934
+Beneshx    damage               405350  Wake of Ashes                 298220     1.4    13   53.8   22940
+Beneshx    damage               429826  Hammer of Light               288499     1.3     4   25.0   72125
+Beneshx    damage               405345  Wake of Ashes                 283093     1.3    13   46.2   21776
+Beneshx    damage               403695  Truth's Wake                  253672     1.2    31   32.3    8183
+Beneshx    damage               404358  Blade of Justice               99563     0.5    15   60.0    6638
+Beneshx    absorb               461867  Sacrosanct Crusade           1207769    48.4   114    0.0   10594
+Beneshx    heal                 461885  Sacrosanct Crusade            721119    28.9    22    0.0   32778
+Beneshx    heal                   6262  Healthstone                   217110     8.7     1    0.0  217110      1         0.0        1.9
+Beneshx    heal                  85673  Word of Glory                 166020     6.6     2    0.0   83010      1         0.0       13.2
+Beneshx    heal                1265595  Brought to Light              137307     5.5    42    0.0    3269                0.0        9.4
+Beneshx    heal                 407467  Lightforged Blessing           47502     1.9    14   28.6    3393
+Gregoryhx  damage               185358  Arcane Shot                  4327326    22.5   119   37.8   36364    119         0.0       43.8
+Gregoryhx  damage                   75  Auto Shot                    4029010    21.0   144   61.1   27979      2         0.0       37.5
+Gregoryhx  damage                19434  Aimed Shot                   3327662    17.3    40   45.0   83192     40        20.1       93.8
+Gregoryhx  damage               257045  Rapid Fire                   2596876    13.5   185   50.3   14037    185        13.4      100.0
+Gregoryhx  damage               212431  Explosive Shot               1899210     9.9    62   33.9   30632     13        11.7       87.5
+Gregoryhx  damage                56641  Steady Shot                  1813971     9.4    51   41.2   35568     51         0.0        6.2
+Gregoryhx  damage               269576  Master Marksman               722109     3.8   103    0.0    7011    201         2.4       50.0
+Gregoryhx  damage  pet 42717     17253  Bite                          195048     1.0    78    3.8    2501     82
+Gregoryhx  damage               257620  Multi-Shot                    160820     0.8     6   66.7   26803      1
+Gregoryhx  damage  pet 42717         0  Melee                         145849     0.8   129    5.4    1131
+Gregoryhx  damage                    0  Melee                           7111     0.0     6   33.3    1185
+Gregoryhx  heal                 109304  Exhilaration                  297418    71.4     1    0.0  297418      1         0.0       37.5
+Gregoryhx  heal                 385540  Rejuvenating Wind             118960    28.6     8    0.0   14870      1
+
+Deaths
+no rows
+
+Targets
+ entry  name                max_health  health_lost  damage_all  damage_players  players%  all/lost  killed
+257911  Zul'jan              132120896    132118554   169112405       169112405     100.0       1.3       1
+259854  Hex Lord Malacrass   109720968    109720968   137151209       137151209     100.0       1.2       1
+259447  Zul'jan                7410450      7410450     7410450         7410450     100.0       1.0       1
+260474  Axegrinder              185262       185262      185262          185262     100.0       1.0       1
+260474  Axegrinder              185262       185262      185262          185262     100.0       1.0       1
+260474  Axegrinder              185262       185262      185262          127530      68.8       1.0       1
+260474  Axegrinder              185262       185262      185262          185262     100.0       1.0       1
+260474  Axegrinder              185262       185262      185262          185262     100.0       1.0       1
+
+check: health lost over the targets 250176282, damage_all 314600374, damage_players 314542642; player damage rows (amount only, absorbs and overkill excluded) 314542642
+reference: Warcraft Logs encounter 3429 difficulty 1, 30 kill fights; 2 live queries, 91 cached; 1.0 points
+(times PST (America/Los_Angeles; --utc for UTC); the rows: tools/telemetry/telemetry i1385w encounter 7 --json)
