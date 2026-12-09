@@ -5571,7 +5571,7 @@ bool BotAI::UpdateHealerSpot(Unit* target)
     uint32 const now = getMSTime();
     // A cast or channel in progress is never moved (a player's own movement breaks it,
     // SPELL_FAILED_INTERRUPTED): neither a re-pick nor a walk starts until it ends.
-    bool const casting = _faceHold.Active || me->HasUnitState(UNIT_STATE_CASTING) || me->IsNonMeleeSpellCast(false);
+    bool const casting = _faceHold.Active || me->HasUnitState(UNIT_STATE_CASTING) || me->IsNonMeleeSpellCast(false, false, true);
 
     if (!casting && now >= _nextHealerSpotMs)
     {
@@ -5833,12 +5833,13 @@ bool BotAI::UpdateStandSpot(Unit* target, CombatPosture posture)
     if (!_stand.MissSinceMs)
         _stand.MissSinceMs = now;
     // The miss has to last (a mob running in, a member passing a pillar), and no walk starts during a cast or a
-    // facing hold (a player's own movement breaks the cast).
+    // facing hold (a player's own movement breaks the cast). Auto Shot is not such a cast: it stays the current
+    // autorepeat spell for the whole fight, out of range too, and a walk does not cancel it.
     // A boss encounter's band or spread miss is a mechanic to meet - it does not wait for a cast.
     bool const bossMiss = bossFight && (reason == std::string_view("inside_band") || reason == std::string_view("crowded")
         || reason == std::string_view("outside_arena"));
     if (getMSTimeDiff(_stand.MissSinceMs, now) < BOT_STAND_MISS_GRACE_MS || now < _stand.NextPickMs
-        || (!bossMiss && (_faceHold.Active || me->HasUnitState(UNIT_STATE_CASTING) || me->IsNonMeleeSpellCast(false))))
+        || (!bossMiss && (_faceHold.Active || me->HasUnitState(UNIT_STATE_CASTING) || me->IsNonMeleeSpellCast(false, false, true))))
         return true;
     Unit* const lostNow = lostUnit;
     char const* const lostName = lost;

@@ -125,6 +125,10 @@ enum HunterSpells
     SPELL_HUNTER_WILDERNESS_MEDICINE_DISPEL         = 384784,
     SPELL_HUNTER_WILD_THRASH                        = 1264359,
     SPELL_HUNTER_WILD_THRASH_DAMAGE                 = 1264355,
+    SPELL_HUNTER_WILDFIRE_BOMB_DAMAGE               = 265157,
+    SPELL_HUNTER_WILDFIRE_BOMB_DOT                  = 269747,
+    SPELL_HUNTER_BARBED_SHOT_FOCUS                  = 246152,
+    SPELL_HUNTER_BLOODSHED_PET                      = 321538,
     SPELL_ROAR_OF_SACRIFICE_TRIGGERED               = 67481
 };
 
@@ -1902,6 +1906,7 @@ class spell_hun_windrunner_quiver : public AuraScript
 
 // 34026 - Kill Command (Beast Mastery): the pet casts 83381 on the hunter's target
 // 259489 - Kill Command (Survival): the pet casts 259277 on the hunter's target
+// 321530 - Bloodshed: the pet casts 321538 on the hunter's target
 // The command's own effects are DUMMY; the damage is the pet's spell, cast from the pet's attack power.
 class spell_hun_kill_command : public SpellScript
 {
@@ -1930,7 +1935,7 @@ private:
         if (!pet || !pet->IsAlive() || !target)
             return;
 
-        pet->CastSpell(target, _petSpellId, CastSpellExtraArgsInit{
+        SpellCastResult const result = pet->CastSpell(target, _petSpellId, CastSpellExtraArgsInit{
             .TriggerFlags = TRIGGERED_FULL_MASK,
             .TriggeringSpell = GetSpell()
         });
@@ -1942,6 +1947,8 @@ private:
         if (Player* bot = caster->ToPlayer())
             if (bot->GetSession() && bot->GetSession()->IsBotSession())
                 BotEvent("Combat", "pet", "command").Bot(bot).UInt("spell", GetSpellInfo()->Id).UInt("pet_spell", _petSpellId)
+                    .UInt("result", uint32(result)).Real("pet_yd", pet->GetExactDist(target)).Bool("pet_los", pet->IsWithinLOSInMap(target))
+                    .Bool("pet_in_map", pet->IsInMap(target)).Str("pet_victim", pet->GetVictim() ? pet->GetVictim()->GetName() : std::string("none"))
                     .UInt("pet_entry", pet->GetEntry()).Real("pet_ap", pet->GetTotalAttackPowerValue(BASE_ATTACK))
                     .Real("owner_rap", caster->GetTotalAttackPowerValue(RANGED_ATTACK))
                     .Real("owner_ap", caster->GetTotalAttackPowerValue(BASE_ATTACK)).Emit();
@@ -1954,6 +1961,72 @@ private:
     }
 
     uint32 _petSpellId;
+};
+
+// 217200 - Barbed Shot: the hunter regenerates 246152's Focus over its duration (the shot's own Focus effect is DUMMY)
+class spell_hun_barbed_shot : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_HUNTER_BARBED_SHOT_FOCUS });
+    }
+
+    void HandleFocus(SpellEffIndex /*effIndex*/) const
+    {
+        GetCaster()->CastSpell(GetCaster(), SPELL_HUNTER_BARBED_SHOT_FOCUS, CastSpellExtraArgsInit{
+            .TriggerFlags = TRIGGERED_FULL_MASK,
+            .TriggeringSpell = GetSpell()
+        });
+    }
+
+    void Register() override
+    {
+        OnEffectHit += SpellEffectFn(spell_hun_barbed_shot::HandleFocus, EFFECT_1, SPELL_EFFECT_DUMMY);
+    }
+};
+
+// 259495 - Wildfire Bomb: the missile's area trigger (265163, create properties 12863) has no server row; the bomb
+// explodes where it lands: 265157 and the 269747 burn on every enemy within the bomb's radius (effect 1) of the target.
+class spell_hun_wildfire_bomb : public SpellScript
+{
+    bool Validate(SpellInfo const* spellInfo) override
+    {
+        return ValidateSpellInfo({ SPELL_HUNTER_WILDFIRE_BOMB_DAMAGE, SPELL_HUNTER_WILDFIRE_BOMB_DOT })
+            && ValidateSpellEffect({ { spellInfo->Id, EFFECT_1 } });
+    }
+
+    void HandleExplosion(SpellEffIndex effIndex)
+    {
+        PreventHitDefaultEffect(effIndex);
+        Unit* caster = GetCaster();
+        Unit* target = GetHitUnit();
+        if (!target)
+            return;
+
+        float const radius = float(GetEffectInfo(EFFECT_1).CalcValue(caster));
+        std::list<Unit*> targets;
+        Trinity::AnyUnfriendlyUnitInObjectRangeCheck check(target, caster, radius);
+        Trinity::UnitListSearcher searcher(target, targets, check);
+        Cell::VisitAllObjects(target, searcher, radius);
+        if (std::find(targets.begin(), targets.end(), target) == targets.end())
+            targets.push_back(target);
+
+        for (Unit* victim : targets)
+        {
+            if (!caster->IsValidAttackTarget(victim))
+                continue;
+            for (uint32 spellId : { uint32(SPELL_HUNTER_WILDFIRE_BOMB_DAMAGE), uint32(SPELL_HUNTER_WILDFIRE_BOMB_DOT) })
+                caster->CastSpell(victim, spellId, CastSpellExtraArgsInit{
+                    .TriggerFlags = TRIGGERED_FULL_MASK,
+                    .TriggeringSpell = GetSpell()
+                });
+        }
+    }
+
+    void Register() override
+    {
+        OnEffectHitTarget += SpellEffectFn(spell_hun_wildfire_bomb::HandleExplosion, EFFECT_0, SPELL_EFFECT_TRIGGER_MISSILE);
+    }
 };
 
 // 1264359 - Wild Thrash: the pet thrashes every enemy around it (1264355)
@@ -2096,6 +2169,9 @@ void AddSC_hunter_spell_scripts()
     RegisterSpellScript(spell_hun_kindling_flare);
     RegisterSpellScriptWithArgs(spell_hun_kill_command, "spell_hun_kill_command", SPELL_HUNTER_KILL_COMMAND_DAMAGE);
     RegisterSpellScriptWithArgs(spell_hun_kill_command, "spell_hun_kill_command_survival", SPELL_HUNTER_KILL_COMMAND_SURVIVAL_DAMAGE);
+    RegisterSpellScriptWithArgs(spell_hun_kill_command, "spell_hun_bloodshed", SPELL_HUNTER_BLOODSHED_PET);
+    RegisterSpellScript(spell_hun_barbed_shot);
+    RegisterSpellScript(spell_hun_wildfire_bomb);
     RegisterSpellScript(spell_hun_latent_poison_damage);
     RegisterSpellScript(spell_hun_latent_poison_trigger);
     RegisterSpellScript(spell_hun_latent_poison_injectors_damage);
