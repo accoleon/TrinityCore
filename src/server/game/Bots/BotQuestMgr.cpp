@@ -5794,7 +5794,17 @@ void BotQuestMgr::DoBoundTalk(Player* bot, State& state, BotGuideStep const& ste
 
     // The row's own objective nothing in the world data credits (a client-side mechanic: a skill track window, a dragon
     // glyph, a trait learned in the client's UI) is credited at the row's point.
-    if (MechanicSkipRowObjective(bot, state, step))
+    // An objective the row's NPC spell click credits is left to that click until BOUND_TALK_MAX_UNCREDITED clicks in
+    // a row credited nothing; then the skip takes it.
+    bool clickCredits = false;
+    if (step.NpcId && step.QuestId && step.ObjectiveIndex >= 1
+        && sObjectMgr->GetSpellClickInfoMapBounds(step.NpcId).begin() != sObjectMgr->GetSpellClickInfoMapBounds(step.NpcId).end())
+        if (QuestObjective const* own = GetGuideQuestObjective(sObjectMgr->GetQuestTemplate(step.QuestId), step.ObjectiveIndex))
+            clickCredits = own->Type == QUEST_OBJECTIVE_MONSTER && uint32(own->ObjectID) != step.NpcId
+                && ((GetCreatureSpawnPoints(uint32(own->ObjectID)).empty() && SpellClickCanCreditEntry(step.NpcId, uint32(own->ObjectID)))
+                    || SpellClickCreditsEntry(step.NpcId, uint32(own->ObjectID)));
+    bool const clickTriesLeft = state.BoundTalkTryStep != state.Step || state.BoundTalkTries < BOUND_TALK_MAX_UNCREDITED;
+    if ((!clickCredits || !clickTriesLeft) && MechanicSkipRowObjective(bot, state, step))
         return;
 
     // An interaction that leaves the quest's objective total unchanged is counted; past BOUND_TALK_MAX_UNCREDITED of
