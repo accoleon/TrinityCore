@@ -736,8 +736,11 @@ class spell_dru_efflorescence : public SpellScript
     {
         // if caster has any Efflorescence areatrigger, we remove it.
         GetCaster()->RemoveAreaTrigger(GetSpellInfo()->Id);
+    }
 
-        // and the summon that heals from it (Limit 1).
+    // The summon that heals from the previous Efflorescence goes before effect 1 makes the new one (Limit 1).
+    void RemoveOldSummon(SpellEffIndex /*effIndex*/) const
+    {
         GetCaster()->RemoveAllMinionsByEntry(NPC_DRUID_EFFLORESCENCE);
     }
 
@@ -754,6 +757,7 @@ class spell_dru_efflorescence : public SpellScript
 
     void Register() override
     {
+        OnEffectLaunch += SpellEffectFn(spell_dru_efflorescence::RemoveOldSummon, EFFECT_1, SPELL_EFFECT_SUMMON);
         OnEffectLaunch += SpellEffectFn(spell_dru_efflorescence::RemoveOldAreaTrigger, EFFECT_2, SPELL_EFFECT_CREATE_AREATRIGGER);
         OnEffectLaunch += SpellEffectFn(spell_dru_efflorescence::InitSummon, EFFECT_2, SPELL_EFFECT_CREATE_AREATRIGGER);
     }
