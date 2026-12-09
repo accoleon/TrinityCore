@@ -1,0 +1,6 @@
+PASS  4  db  0 == 0  SELECT COUNT(*) FROM spell_effect WHERE ID IN (1269008,12936
+PASS  5  db  0 == 0  SELECT COUNT(*) FROM hotfix_data WHERE TableHash=4030871717 
+PASS  6  db  1 == 1  SELECT COUNT(*) FROM updates WHERE name='2026_12_09_01_hotfi
+PASS  7  log  2 >= 2  encounter [0-9]+ 'The Coiled Altar' .* closed kill
+PASS  8  log  2 >= 2  encounter [0-9]+ 'Ula'tek' .* closed kill
+check: 5 passed, 0 failed
