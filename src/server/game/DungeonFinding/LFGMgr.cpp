@@ -3094,6 +3094,27 @@ Optional<uint8> LFGMgr::GetLFGDungeonExpansion(uint32 id)
     return {};
 }
 
+bool LFGMgr::IsOfferedInPlayerInfo(LFGDungeonData const& dungeon, uint8 level, uint8 expansion, std::span<uint32 const> contentTuningReplacementConditionMask, uint32 chromieTimeExpansionMask, Player const* player)
+{
+    if (dungeon.expansion > expansion)
+        return false;
+
+    // With a Chromie Time timeline active only the eras it covers are offered. The mask
+    // bits are Expansions enum values (e.g. the Cataclysm timeline covers Classic + Cata).
+    if (chromieTimeExpansionMask && !(chromieTimeExpansionMask & (1u << dungeon.expansion)))
+        return false;
+
+    if (Optional<ContentTuningLevels> levels = sDB2Manager.GetContentTuningData(dungeon.contentTuningId, contentTuningReplacementConditionMask))
+        if (std::max<int32>(levels->MinLevel, LFG_MIN_PLAYER_LEVEL) > int32(level) || level > levels->MaxLevel)
+            return false;
+
+    // An entry of another season (its RequiredPlayerConditionId) is not offered.
+    if (player && dungeon.requiredPlayerConditionId && !ConditionMgr::IsPlayerMeetingCondition(player, dungeon.requiredPlayerConditionId))
+        return false;
+
+    return true;
+}
+
 LfgDungeonSet LFGMgr::GetRandomAndSeasonalDungeons(uint8 level, uint8 expansion, std::span<uint32 const> contentTuningReplacementConditionMask, uint32 chromieTimeExpansionMask /*= 0*/, Player const* player /*= nullptr*/)
 {
     LfgDungeonSet randomDungeons;
@@ -3103,25 +3124,28 @@ LfgDungeonSet LFGMgr::GetRandomAndSeasonalDungeons(uint8 level, uint8 expansion,
         if (!(dungeon.type == lfg::LFG_TYPE_RANDOM || (dungeon.seasonal && sLFGMgr->IsSeasonActive(dungeon.id))))
             continue;
 
-        if (dungeon.expansion > expansion)
-            continue;
-
-        // With a Chromie Time timeline active only the eras it covers are offered. The mask
-        // bits are Expansions enum values (e.g. the Cataclysm timeline covers Classic + Cata).
-        if (chromieTimeExpansionMask && !(chromieTimeExpansionMask & (1u << dungeon.expansion)))
-            continue;
-
-        if (Optional<ContentTuningLevels> levels = sDB2Manager.GetContentTuningData(dungeon.contentTuningId, contentTuningReplacementConditionMask))
-            if (std::max<int32>(levels->MinLevel, LFG_MIN_PLAYER_LEVEL) > int32(level) || level > levels->MaxLevel)
-                continue;
-
-        // A random entry of another season (its RequiredPlayerConditionId) is not offered.
-        if (player && dungeon.requiredPlayerConditionId && !ConditionMgr::IsPlayerMeetingCondition(player, dungeon.requiredPlayerConditionId))
+        if (!IsOfferedInPlayerInfo(dungeon, level, expansion, contentTuningReplacementConditionMask, chromieTimeExpansionMask, player))
             continue;
 
         randomDungeons.insert(dungeon.Entry());
     }
     return randomDungeons;
+}
+
+LfgDungeonSet LFGMgr::GetRaidFinderDungeons(uint8 level, uint8 expansion, std::span<uint32 const> contentTuningReplacementConditionMask, uint32 chromieTimeExpansionMask /*= 0*/, Player const* player /*= nullptr*/)
+{
+    LfgDungeonSet raidFinderDungeons;
+    for (auto const& [_, dungeon] : LfgDungeonStore)
+    {
+        if (!dungeon.IsRaidFinder())
+            continue;
+
+        if (!IsOfferedInPlayerInfo(dungeon, level, expansion, contentTuningReplacementConditionMask, chromieTimeExpansionMask, player))
+            continue;
+
+        raidFinderDungeons.insert(dungeon.Entry());
+    }
+    return raidFinderDungeons;
 }
 
 } // namespace lfg
