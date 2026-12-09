@@ -139,6 +139,7 @@ namespace
     // spell's effect delivers (a summoned NPC walking to its stalker, Gilneas' Knocking
     // 67869) before it clicks the next instance.
     constexpr uint32 BOT_CLICK_CREDIT_WAIT_MS = 12000;
+    constexpr uint32 BOT_CLICK_REUSE_MS = 5000;     // a quest-bound plain use of one object repeats no sooner
     /// Uses a quest-less click on a teleporting spellcaster object gets while its cast keeps being interrupted.
     constexpr uint8 BOT_CLICK_TELEPORT_USES = 3;
 
@@ -8997,6 +8998,38 @@ void BotQuestMgr::DoClick(Player* bot, State& state, BotGuideStep const& step)
         }
     }
 
+    // A click line names one tablet-like object of a quest whose objectives are several gameobjects (one objective per
+    // object, the line repeated per spot): once this entry's objective is full, the click goes to the quest's other
+    // unfinished gameobject objective, whose object is the one that credits.
+    if (step.QuestId && bot->GetQuestStatus(step.QuestId) == QUEST_STATUS_INCOMPLETE)
+        if (Quest const* quest = sObjectMgr->GetQuestTemplate(step.QuestId))
+        {
+            bool ownFull = false;
+            uint32 sibling = 0;
+            for (QuestObjective const& objective : quest->Objectives)
+            {
+                if (objective.Type != QUEST_OBJECTIVE_GAMEOBJECT)
+                    continue;
+                bool const full = bot->GetQuestObjectiveData(objective) >= objective.Amount;
+                if (uint32(objective.ObjectID) == step.GameObjectId)
+                    ownFull = ownFull || full;
+                else if (!full && !sibling && sObjectMgr->GetGameObjectTemplate(uint32(objective.ObjectID)))
+                    sibling = uint32(objective.ObjectID);
+            }
+            if (ownFull && sibling)
+            {
+                if (state.GameObjectTarget.IsEmpty() || ObjectAccessor::GetGameObject(*bot, state.GameObjectTarget) == nullptr
+                    || ObjectAccessor::GetGameObject(*bot, state.GameObjectTarget)->GetEntry() != sibling)
+                    InteractEv("click", bot, state, sibling, ObjectGuid::Empty, step.QuestId, "substituted_objective")
+                        .UInt("wanted_entry", step.GameObjectId).Emit();
+                BotGuideStep aliased = step;
+                aliased.GameObjectId = sibling;
+                aliased.TargetIds.clear();
+                DoClick(bot, state, aliased);
+                return;
+            }
+        }
+
     if (step.QuestId)
         state.CurrentQuest = step.QuestId;
 
@@ -9360,6 +9393,19 @@ void BotQuestMgr::DoClick(Player* bot, State& state, BotGuideStep const& step)
     }
 
     int32 const totalBeforeUse = step.QuestId ? GetQuestObjectiveTotal(bot, step.QuestId) : 0;
+    // A quest-bound use that credited nothing is not repeated on the same object every tick: the bound row's loop
+    // comes back to this click until the quest's objective moves.
+    if (step.QuestId)
+    {
+        if (state.PlainUseGuid == go->GetGUID() && getMSTimeDiff(state.PlainUseMs, nowMs) < BOT_CLICK_REUSE_MS)
+        {
+            DiagStep(bot, state, "gameobject '" + go->GetName() + "' was used " + std::to_string(getMSTimeDiff(state.PlainUseMs, nowMs))
+                + " ms ago for quest " + std::to_string(step.QuestId) + " and credited nothing; holding before the next use");
+            return;
+        }
+        state.PlainUseGuid = go->GetGUID();
+        state.PlainUseMs = nowMs;
+    }
     InteractEv("click", bot, state, go->GetEntry(), go->GetGUID(), step.QuestId, step.QuestId ? "used_no_credit" : "used").Str("kind", "plain_use").Emit();
     go->Use(bot);
     BotReportGameObjectUse(bot, go);
