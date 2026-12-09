@@ -3249,6 +3249,11 @@ uint32 Creature::GetGroupSizeHealthPlayersOnMap() const
     if (IsPet() || IsCritter() || GetCharmerOrOwnerGUID().IsPlayer() || !FindMap())
         return 0;
 
+    // a player's summon (a totem, a guardian) has its owner set only after its stats: its summoner is known from creation
+    if (TempSummon const* summon = ToTempSummon())
+        if (summon->GetSummonerGUID().IsPlayer())
+            return 0;
+
     InstanceMap const* instance = GetMap()->ToInstanceMap();
     return instance ? instance->GetGroupSizeHealthPlayers() : 0;
 }
