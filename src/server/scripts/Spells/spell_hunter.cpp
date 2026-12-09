@@ -2000,10 +2000,11 @@ class spell_hun_moonlight_chakram : public SpellScript
         return ValidateSpellInfo({ SPELL_HUNTER_MOONLIGHT_CHAKRAM_DAMAGE, SPELL_HUNTER_MOONLIGHT_CHAKRAM_OVERRIDE });
     }
 
-    // The missile reaches each bounce target at its own time, so the target count is taken at selection.
+    // The missile reaches each bounce target at its own time, so the target count is taken at selection: the
+    // bounce targets the chain search found, plus the primary target it was added beside.
     void CountTargets(std::list<WorldObject*>& targets)
     {
-        _targetCount = uint32(targets.size());
+        _targetCount = uint32(targets.size()) + 1;
     }
 
     void HandleHit(SpellEffIndex /*effIndex*/)
