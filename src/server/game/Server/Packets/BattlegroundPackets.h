@@ -30,6 +30,16 @@ namespace WorldPackets
 {
     namespace Battleground
     {
+        class PastTimeEvents final : public ServerPacket
+        {
+        public:
+            explicit PastTimeEvents() : ServerPacket(SMSG_PAST_TIME_EVENTS, 4) { }
+
+            WorldPacket const* Write() override;
+
+            std::vector<int32> TimeEventIDs;
+        };
+
         class SeasonInfo final : public ServerPacket
         {
         public:
