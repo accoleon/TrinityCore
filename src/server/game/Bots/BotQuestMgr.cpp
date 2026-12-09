@@ -5272,6 +5272,11 @@ bool BotQuestMgr::IsJumpHeldStep(State const& state) const
 
 bool BotQuestMgr::IsBoundStepDone(Player* bot, BotGuideStep const& step) const
 {
+    // A `click` row on a chest that sources a short item objective of its quest is done by the chest's item, not
+    // by the objective count a kill's credit of the same objective can reach first.
+    if (step.Action == BotGuideAction::Click && step.GameObjectId && step.QuestId
+        && ChestSourcesShortItemObjective(bot, step.QuestId, step.GameObjectId))
+        return false;
     // Every `|q` pair of the step is full, or its quest is not INCOMPLETE in this bot's log.
     return EvaluateBotGuideBoundDone(bot, step);
 }
