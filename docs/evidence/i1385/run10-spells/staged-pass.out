@@ -1,0 +1,135 @@
+                          q
+------------------------------------------------------
+== damage per spell (pet rows carry the pet as source)
+ name    src    spell   hits  avg_hit    total
+------  -----  -------  ----  --------  -------
+Anders  self    117418    25   23304.0   582590
+Hrwarr  self     85384    12   49911.0   598933
+Hrwarr  self     96103    12   87640.0  1051682
+Hrwarr  self    184707    16   12949.0   207181
+Hrwarr  self    184709    16   15539.0   248630
+Hrwarr  self    201363    16   21684.0   346938
+Hrwarr  self    201364    16   20276.0   324408
+Hrwarr  self    335098    13  124232.0  1615022
+Hrwarr  self    335100    13   63407.0   824291
+Hrwarr  self   1299944    16   28262.0   452196
+Kevyn   Wolf     83381    11   23361.0   256968
+Kevyn   self    193455     6   38593.0   231558
+Kevyn   Wolf   1264355     5   11889.0    59445
+Wghunt  Hound   259277    23   29102.0   669350
+Wghunt  self   1266081     7   17076.0   119533
+             q
+----------------------------
+== casts of the fixed spells
+ name        type         spell   n
+------  ---------------  -------  --
+Anders  cast_verified     113656   5
+Daelin  cast_verified     288613   1
+Hrwarr  cast               85288  13
+Hrwarr  cast_verified      85288  12
+Hrwarr  cast_verified     184367  16
+Hrwarr  cast_verified     335097  13
+Kevyn   cast_verified      34026  11
+Kevyn   cast_verified    1264359   5
+Wghunt  cast_unverified   259489   4
+Wghunt  cast_verified     259489  23
+Wghunt  cast             1250646   1
+Wghunt  cast_unverified  1250646   1
+Wghunt  cast_unverified  1264949   1
+Zenet   cast              360995   3
+Zenet   cast_verified     360995   3
+Zenet   cast_verified     364343  12
+                          q
+------------------------------------------------------
+== refusals SPELL_FAILED_EQUIPPED_ITEM_CLASS this pass
+n
+-
+0
+                                  q
+---------------------------------------------------------------------
+== Moonlight Chakram: Takedown/Trueshot, 1264949 and each 1266081 hit
+ name    t_s         type         spell                  target                  amount
+------  ------  ---------------  -------  -------------------------------------  ------
+Daelin  52.268  cast_verified     288613
+Wghunt  76.385  cast_unverified  1250646
+Wghunt  86.563  cast             1250646
+Wghunt  86.563  cast_unverified  1264949
+Wghunt  86.663  done             1266081  Creature-0-1-2552-0-225977-00000002A5   11712
+Wghunt  86.663  done             1266081  Creature-0-1-2552-0-225977-00000002A5   11976
+Wghunt  86.663  done             1266081  Creature-0-1-2552-0-225977-00000002A5   11975
+Wghunt  86.743  done             1266081  Creature-0-1-2552-0-225976-0000000015   11746
+Wghunt  86.743  done             1266081  Creature-0-1-2552-0-225976-0000000015   24178
+Wghunt  86.825  done             1266081  Creature-0-1-2552-0-225976-00000002A6   24192
+Wghunt  86.825  done             1266081  Creature-0-1-2552-0-225976-00000002A6   23754
+                        q
+--------------------------------------------------
+== Fists of Fury: each channel and its 117418 hits
+  t_s        type       spell   amount
+-------  -------------  ------  ------
+ 40.671  done           113656    3471
+ 40.961  cast_verified  113656
+ 41.242  done           117418   16615
+ 41.962  done           117418   17653
+ 42.685  done           117418   18692
+ 43.401  done           117418   19730
+ 44.125  done           117418   43614
+ 62.053  done           113656    7337
+ 62.346  cast_verified  113656
+ 62.636  done           117418   20769
+ 63.358  done           117418   14539
+ 64.089  done           117418   20769
+ 64.821  done           117418   20769
+ 65.556  done           117418   20769
+ 88.349  done           113656    3491
+ 88.643  cast_verified  113656
+ 88.923  done           117418   21111
+ 89.656  done           117418   20769
+ 90.387  done           117418   20769
+ 91.122  done           117418   20769
+ 91.845  done           117418   20769
+ 110.42  done           113656    3467
+110.712  cast_verified  113656
+111.002  done           117418   20769
+111.726  done           117418   20769
+112.459  done           117418   43614
+113.192  done           117418   14539
+113.913  done           117418   44333
+132.514  done           113656    7282
+132.805  cast_verified  113656
+133.087  done           117418   20769
+  133.8  done           117418   43614
+134.528  done           117418   14539
+135.241  done           117418   20769
+135.969  done           117418   20769
+                                 q
+-------------------------------------------------------------------
+== pet attack power read at each Kill Command (pet_ap vs owner_rap)
+ name   spell   pet_spell  pet_ap  owner_rap  n
+------  ------  ---------  ------  ---------  --
+Kevyn    34026      83381    3257       3275  11
+Wghunt  259489     259277    3166       3184  27
+                                                     q
+------------------------------------------------------------------------------------------------------------
+== Zenet Essence Burst 369299: gained (Living Flame / Reversion trigger), Verdant Embrace (4pc) and consumed
+ t_s        type       spell     what     aura
+------  -------------  ------  --------  ------
+50.881  cast_verified  364343
+52.187  cast_verified  364343
+53.497  cast_verified  360995            369299
+54.511  essence_burst          consumed
+54.812  cast_verified  364343
+56.122  cast_verified  364343
+62.063  essence_burst  361469  gained
+63.378  essence_burst          consumed
+ 64.37  cast_verified  364343
+64.993  cast_verified  364343
+71.037  cast_verified  364343
+72.345  cast_verified  360995            369299
+73.349  essence_burst          consumed
+73.652  cast_verified  364343
+79.642  cast_verified  364343
+90.597  cast_verified  364343
+91.904  cast_verified  360995            369299
+92.911  essence_burst          consumed
+93.211  cast_verified  364343
+94.524  cast_verified  364343
