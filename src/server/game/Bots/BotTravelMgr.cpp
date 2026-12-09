@@ -1328,15 +1328,18 @@ bool BotTravelMgr::CutBackToOpenSky(Player* bot, G3D::Vector3 const& from, float
     };
     // A target whose piece of navmesh has no open sky over it (a pit's floor inside the pit's model, the Opalcreg under the
     // Third Mine Blind) is entered by a verified one-way open-world link (`bot_nav_link` kind `drop`) whose far mouth lies on
-    // that piece: the far mouth within FLOOD_YD of the target and a NORMAL walk from it to the target. The landing is the
-    // link's near mouth when it has open sky over it and is no building's interior; the walk takes the link from there
-    // (BotSteer PlanNavLink). Kept only when walkRequired; appended to \a why either way.
+    // that piece: the far mouth within FLOOD_YD of the target and a NORMAL walk from it to the target. The landing is this
+    // search's own answer for the link's near mouth (an open-sky point the near mouth is walked to from; the Opalcreg rim lies
+    // on top of the pit's model), and the walk takes the link from there (BotSteer PlanNavLink). One level deep; only when
+    // walkRequired. Appended to \a why either way.
     auto linkMouth = [&]() -> bool
     {
-        if (!walkRequired || map->Instanceable())
+        static thread_local bool inLink = false;
+        if (!walkRequired || inLink || map->Instanceable())
             return false;
         std::string tried;
         float best = std::numeric_limits<float>::max();
+        float bx = 0.0f, by = 0.0f, bz = 0.0f;
         for (BotDungeonMgr::NavLink const& link : sBotDungeonMgr->CopyNavLinks(map->GetId()))
         {
             if (link.Kind != "drop")
@@ -1344,33 +1347,31 @@ bool BotTravelMgr::CutBackToOpenSky(Player* bot, G3D::Vector3 const& from, float
             G3D::Vector3 const foot(link.Bx, link.By, link.Bz), mouth(link.Ax, link.Ay, link.Az);
             if ((foot - G3D::Vector3(x, y, z)).length() > FLOOD_YD)
                 continue;
-            auto note = [&](std::string_view r) { tried += fmt::format("{}link{}:{}", tried.empty() ? "" : " ", link.Id, r); };
-            if (BotSteer::IndoorColumn(map, ps, mouth.x, mouth.y, mouth.z))
-            {
-                note("mouth_indoors");
-                continue;
-            }
-            if (!map->isInLineOfSight(ps, mouth.x, mouth.y, mouth.z + 1.0f, mouth.x, mouth.y, mouth.z + OPEN_SKY_YD,
-                    LINEOFSIGHT_ALL_CHECKS, VMAP::ModelIgnoreFlags::Nothing))
-            {
-                note("mouth_roofed");
-                continue;
-            }
             PathGenerator walk(bot);
             walk.CalculatePath(foot.x, foot.y, foot.z, x, y, z, false);
             if (walk.GetPathType() != PATHFIND_NORMAL)
             {
-                note(fmt::format("foot_walk:{}", uint32(walk.GetPathType())));
+                tried += fmt::format("{}link{}:foot_walk:{}", tried.empty() ? "" : " ", link.Id, uint32(walk.GetPathType()));
                 continue;
             }
-            float const yd = (mouth - from).length();
+            float mx = 0.0f, my = 0.0f, mz = 0.0f;
+            std::string sub;
+            inLink = true;
+            bool const ok = CutBackToOpenSky(bot, from, mouth.x, mouth.y, mouth.z, mx, my, mz, sub, reject, true);
+            inLink = false;
+            if (!ok)
+            {
+                tried += fmt::format("{}link{}:mouth:{}", tried.empty() ? "" : " ", link.Id, sub);
+                continue;
+            }
+            float const yd = (G3D::Vector3(mx, my, mz) - from).length();
+            tried += fmt::format("{}link{}:ok:({:.1f}, {:.1f}, {:.1f}) {}", tried.empty() ? "" : " ", link.Id, mx, my, mz, sub);
             if (yd >= best)
                 continue;
             best = yd;
-            ex = mouth.x;
-            ey = mouth.y;
-            ez = mouth.z;
-            tried += fmt::format("{}link{}:ok", tried.empty() ? "" : " ", link.Id);
+            bx = mx;
+            by = my;
+            bz = mz;
         }
         if (best == std::numeric_limits<float>::max())
         {
@@ -1378,8 +1379,10 @@ bool BotTravelMgr::CutBackToOpenSky(Player* bot, G3D::Vector3 const& from, float
                 why += fmt::format("; drop links: {}", tried);
             return false;
         }
-        why = fmt::format("the near mouth ({:.1f}, {:.1f}, {:.1f}) of a drop link onto the target's navmesh ({}); {}", ex, ey, ez,
-            tried, why);
+        ex = bx;
+        ey = by;
+        ez = bz;
+        why = fmt::format("the open-sky point of a drop link's near mouth onto the target's navmesh ({}); {}", tried, why);
         return true;
     };
     // Whether (px, py) qualifies; \a top receives its ground. \a k: the heading's index (0 the approach line).
