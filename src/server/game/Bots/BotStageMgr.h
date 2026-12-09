@@ -8,6 +8,7 @@
 #include <fstream>
 #include <functional>
 #include <memory>
+#include <mutex>
 #include <set>
 #include <string>
 #include <vector>
@@ -110,6 +111,8 @@ public:
     /// `.bots stage check <file>`: the parse and validation pass alone; `lines` is the report.
     bool Check(std::string const& file, std::vector<std::string>& lines);
     bool IsRunning() const { return _run != nullptr; }
+    /// A bot a stage file gave an exact `gear` set: the automatic gear pass leaves its equipment alone (any thread).
+    bool IsGearPinned(ObjectGuid guid) const;
     /// `.bots stage status`: one line per entry.
     std::vector<std::string> Status() const;
 
@@ -177,7 +180,7 @@ private:
     void Finish();
     bool ReadFile(std::string const& file, std::vector<std::pair<uint32, std::string>>& lines, std::string& error, bool subdirs = false) const;
     std::string RunCommand(std::string const& command, bool& ok) const;
-    bool ApplyGear(Player* bot, BotStageAction const& action, std::string& reply) const;
+    bool ApplyGear(Player* bot, BotStageAction const& action, std::string& reply);
     void ApplyGroup(BotStageAction const& action, bool& ok, std::string& reply) const;
     std::string Summary(BotStageBot const& bot) const;
 
@@ -185,6 +188,8 @@ private:
     std::string _startupFile;
     uint32 _waitTimeoutMs = 120000;
     std::unique_ptr<Run> _run;
+    mutable std::mutex _pinnedLock;
+    std::set<ObjectGuid> _gearPinned;   // bot-state: kept _pinnedLock the bots a stage `gear` set pins, for the server's run
 };
 
 #define sBotStageMgr BotStageMgr::instance()
