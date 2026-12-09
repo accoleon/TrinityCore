@@ -1,0 +1,6 @@
+PASS  5  log  19 >= 2  casts 1284103 Possession Barrage on
+PASS  6  log  45 >= 8  Essence Rend expires|Essence Rend dispelled
+PASS  8  log  3 >= 2  'Nek'zali the Soulcoiler' \(DungeonEncounter 3470\).* opened
+PASS  9  log  2 >= 2  'Nek'zali the Soulcoiler' \(DungeonEncounter 3470\).* closed
+FAIL  10  log  0 >= 1  'Nek'zali the Soulcoiler' \(DungeonEncounter 3470\).* closed
+check: 4 passed, 1 failed
