@@ -79,6 +79,17 @@ void WorldSession::HandleRepopRequest(WorldPackets::Misc::RepopRequest& /*packet
         GetPlayer()->KillPlayer();
     }
 
+    // A raid death waits out a boss encounter in progress: the release would put the player back at the
+    // entrance, inside the instance, where a player from outside cannot zone in during the encounter
+    // (`InstanceMap::CannotEnter`). The corpse waits for a battle resurrection or the encounter's end; the client's
+    // release button follows `C_InstanceEncounter.IsEncounterSuppressingRelease`.
+    if (GetPlayer()->IsDungeonReleaseHeldByEncounter())
+    {
+        TC_LOG_INFO("server.death", "HandleRepopRequest: {} {} release refused on map {} instance {}: a boss encounter is in progress",
+            GetPlayer()->GetName(), GetPlayer()->GetGUID().ToString(), GetPlayer()->GetMapId(), GetPlayer()->GetInstanceId());
+        return;
+    }
+
     //this is spirit release confirm?
     GetPlayer()->RemovePet(nullptr, PET_SAVE_NOT_IN_SLOT, true);
     GetPlayer()->BuildPlayerRepop();

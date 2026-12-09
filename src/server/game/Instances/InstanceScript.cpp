@@ -497,6 +497,18 @@ bool InstanceScript::SetBossState(uint32 id, EncounterState state)
                 case NOT_STARTED:
                     // a boss script that resets to NOT_STARTED instead of FAIL ends the pull as a wipe too
                     BotEncounterReport::Close(instance, id, "wipe");
+                    // and the client is told the encounter ended, as for FAIL: its encounter state (the release
+                    // button, `C_InstanceEncounter.IsEncounterSuppressingRelease`) otherwise stays on after the reset
+                    if (bossInfo->state == IN_PROGRESS)
+                    {
+                        ResetCombatResurrections();
+                        SendEncounterEnd();
+                        sendClientEncounterEnd(false);
+                        instance->DoOnPlayers([](Player* player)
+                        {
+                            player->AtEndOfEncounter(EncounterType::DungeonEncounter);
+                        });
+                    }
                     break;
                 default:
                     break;
