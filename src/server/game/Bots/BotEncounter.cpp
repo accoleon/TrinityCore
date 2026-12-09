@@ -19,8 +19,10 @@
 #include "Creature.h"
 #include "Map.h"
 #include "MoveSpline.h"
+#include "Group.h"
 #include "Player.h"
 #include <algorithm>
+#include <cmath>
 
 namespace BotEncounter
 {
@@ -36,15 +38,23 @@ namespace
             // Nek'zali the Soulcoiler (The Venomous Abyss): the Echoes of Jawae (Tether of Awakening shields her
             // until both die) before the Restless Amani walking to the Soulcoil Well; the Echo's Hungering Pyre is
             // split between the players within 10 yd (ten soak it); Hollowing Strikes stacks on her tank (the other tank takes her
-            // at six). The spell casters break the walking Restless Amani's barriers while she is not tethered.
+            // at six, once Possession Barrage has resolved). The spell casters break the walking Restless Amani's barriers
+            // while she is not tethered. The Soulcoil Well at her home hurts within 10 yd: she is tanked 13 yd from its
+            // centre on the entrance side (west), the ranged stand 28 yd and the healers 23 yd from it on her side. An
+            // Essence Rend bearer drops its Latent Cultist 30 yd or more from the well, and is dispelled only there and
+            // clear of the raid. The target of Possession Barrage walks 30 yd from the raid for the cast.
             {
                 3004, 3470, { 259927 },
                 { 263050, 261509 },
                 1289696,
                 { { 263050, 1289855, 10.0f, 10 } },
-                { 1284109, 6 },
+                { 1284109, 6, { 1284103 } },
                 { },
-                { 261509 }
+                { 261509 },
+                10.0f,
+                { 13.0f, float(M_PI), 28.0f, 23.0f, 1.22f, 0.87f },
+                { 1287434, 30.0f, 30.0f, 8.0f },
+                { { 259927, 1284103, 30.0f } }
             },
             // The Twin Fangs (The Venomous Abyss): Vexhul and Ithraz. The three Spawn of Vexhul that Venomous Emergence
             // calls spit Corrosive Spit lines at players until they die. Ithraz's Stone Breaker slams its tank three
@@ -146,5 +156,83 @@ bool IsPriorityAddInCombat(Unit const* unit)
     Creature const* const creature = unit ? unit->ToCreature() : nullptr;
     return creature && creature->IsAlive() && creature->IsInCombat() && creature->GetMap()
         && PriorityRank(creature->GetMapId(), creature->GetEntry()) >= 0;
+}
+
+bool ActiveNoGo(Player const* bot, NoGo& noGo)
+{
+    noGo = NoGo();
+    Creature* boss = nullptr;
+    Policy const* const policy = ActivePolicy(bot, &boss);
+    if (!policy || policy->NoGoRadius <= 0.0f || !boss)
+        return false;
+    noGo.Rule = policy;
+    noGo.Boss = boss;
+    noGo.X = boss->GetHomePosition().GetPositionX();
+    noGo.Y = boss->GetHomePosition().GetPositionY();
+    noGo.Radius = policy->NoGoRadius;
+    return true;
+}
+
+bool InsideNoGo(NoGo const& noGo, float x, float y, float clearance)
+{
+    return noGo.Rule && std::hypot(x - noGo.X, y - noGo.Y) < noGo.Radius + clearance;
+}
+
+bool NoGoDetour(NoGo const& noGo, float clearance, float fromX, float fromY, float toX, float toY, float& wx, float& wy)
+{
+    if (!noGo.Rule)
+        return false;
+    float const radius = noGo.Radius + clearance;
+    // A walker already inside leaves by the straight line.
+    if (std::hypot(fromX - noGo.X, fromY - noGo.Y) < radius)
+        return false;
+    // The segment's nearest point to the centre.
+    float const dx = toX - fromX;
+    float const dy = toY - fromY;
+    float const lengthSq = dx * dx + dy * dy;
+    float t = lengthSq > 0.0f ? ((noGo.X - fromX) * dx + (noGo.Y - fromY) * dy) / lengthSq : 0.0f;
+    t = std::clamp(t, 0.0f, 1.0f);
+    float const nearX = fromX + t * dx;
+    float const nearY = fromY + t * dy;
+    if (std::hypot(nearX - noGo.X, nearY - noGo.Y) >= radius)
+        return false;
+
+    // Round the rim on the shorter side, a step of at most 50 degrees at a time from the walker's own bearing.
+    float const fromAngle = std::atan2(fromY - noGo.Y, fromX - noGo.X);
+    float const toAngle = std::atan2(toY - noGo.Y, toX - noGo.X);
+    float diff = std::remainder(toAngle - fromAngle, float(2.0 * M_PI));
+    float const step = std::copysign(std::min(std::fabs(diff), 0.87f), diff == 0.0f ? 1.0f : diff);
+    float const ring = std::max(radius + 1.5f, std::min(std::hypot(fromX - noGo.X, fromY - noGo.Y), radius + 4.0f));
+    wx = noGo.X + std::cos(fromAngle + step) * ring;
+    wy = noGo.Y + std::sin(fromAngle + step) * ring;
+    return true;
+}
+
+bool DispelHeld(Unit const* unit, uint32 auraId)
+{
+    Player const* const bearer = unit ? unit->ToPlayer() : nullptr;
+    if (!bearer || !auraId || !bearer->IsInWorld())
+        return false;
+    bool listed = false;
+    for (Policy const& policy : Policies())
+        if (policy.Carried.Aura == auraId && policy.MapId == bearer->GetMapId())
+            listed = true;
+    if (!listed)
+        return false;
+
+    NoGo noGo;
+    if (!ActiveNoGo(bearer, noGo) || noGo.Rule->Carried.Aura != auraId)
+        return false;
+    if (std::hypot(bearer->GetPositionX() - noGo.X, bearer->GetPositionY() - noGo.Y) < noGo.Rule->Carried.DispelMinYd)
+        return true;
+    if (Group const* const group = bearer->GetGroup())
+        for (GroupReference const& reference : group->GetMembers())
+        {
+            Player const* const member = reference.GetSource();
+            if (member && member != bearer && member->IsAlive() && member->IsInMap(bearer)
+                && bearer->GetExactDist2d(member) < noGo.Rule->Carried.DispelClearYd)
+                return true;
+        }
+    return false;
 }
 }

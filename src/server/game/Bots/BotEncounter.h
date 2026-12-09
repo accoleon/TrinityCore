@@ -40,7 +40,18 @@ class Unit;
 ///   * spread adds: while the boss carries no shield aura, the damage dealers split over the living adds of these
 ///     entries, the add nearest the boss's home first (walking adds that must not reach it).
 ///   * tank swap: a party tank taunts a boss off another party tank that carries `Stacks` or more of `Aura`
-///     while its own stacks are below half of that (each engaged boss of the encounter is looked at).
+///     while its own stacks are below half of that (each engaged boss of the encounter is looked at), never while a
+///     boss casts one of `HoldCasts` or a member carries its aura (the swap waits until that cast resolves).
+///   * no-go disk: a disk of `NoGoRadius` around the boss's home (a well that hurts whoever stands in it) that no
+///     stand, chase, spread, soak or escape spot is inside and no walk the encounter orders crosses;
+///   * stand: the boss's tank holds it `BossYd` from the disk's centre on the `Bearing` side; the melee stand round
+///     it outside the disk; the ranged damage dealers and the healers stand `RangedYd` / `HealerYd` from the centre
+///     on the boss's side, spread over an arc;
+///   * carried aura: a member carrying `Aura` (an aura that ends in an area at the bearer) drops it at least
+///     `MinYd` from the disk's centre; a dispel of it waits until the bearer is `DispelMinYd` from the centre and no
+///     other member stands within `DispelClearYd` of it;
+///   * walk out: the target of a creature's `CastSpell` (and the carrier of its aura) walks `Yards` from the other
+///     members for the cast and its aura; the others do not follow.
 namespace BotEncounter
 {
     struct SoakRule
@@ -56,6 +67,32 @@ namespace BotEncounter
     {
         uint32 Aura = 0;
         uint8 Stacks = 0;
+        std::vector<uint32> HoldCasts;
+    };
+
+    struct StandRule
+    {
+        float BossYd = 0.0f;
+        float Bearing = 0.0f;
+        float RangedYd = 0.0f;
+        float HealerYd = 0.0f;
+        float RangedArc = 0.0f;     // half arc, radians
+        float HealerArc = 0.0f;
+    };
+
+    struct CarriedRule
+    {
+        uint32 Aura = 0;
+        float MinYd = 0.0f;
+        float DispelMinYd = 0.0f;
+        float DispelClearYd = 0.0f;
+    };
+
+    struct WalkOutRule
+    {
+        uint32 CasterEntry = 0;
+        uint32 CastSpell = 0;
+        float Yards = 0.0f;
     };
 
     struct Policy
@@ -69,7 +106,30 @@ namespace BotEncounter
         TankSwapRule TankSwap;
         std::vector<uint32> InterceptAdds;
         std::vector<uint32> SpreadAdds;
+        float NoGoRadius = 0.0f;
+        StandRule Stand;
+        CarriedRule Carried;
+        std::vector<WalkOutRule> WalkOuts;
     };
+
+    /// The no-go disk of the encounter engaged near `bot`: its centre (the boss's home) and radius. False when none.
+    struct NoGo
+    {
+        Policy const* Rule = nullptr;
+        Creature* Boss = nullptr;
+        float X = 0.0f;
+        float Y = 0.0f;
+        float Radius = 0.0f;
+    };
+    bool ActiveNoGo(Player const* bot, NoGo& noGo);
+    /// Whether (x, y) is inside the disk grown by `clearance`.
+    bool InsideNoGo(NoGo const& noGo, float x, float y, float clearance);
+    /// A walk from (fromX, fromY) to (toX, toY) whose straight line crosses the disk grown by `clearance` goes round
+    /// it: true and the next waypoint on the disk's rim, on the shorter side. False when the line stays outside.
+    bool NoGoDetour(NoGo const& noGo, float clearance, float fromX, float fromY, float toX, float toY, float& wx, float& wy);
+    /// Whether a dispel of `auraId` on `unit` waits (the policy's carried aura while the bearer is too near the disk
+    /// or another member).
+    bool DispelHeld(Unit const* unit, uint32 auraId);
 
     /// The policy whose boss is engaged (alive and in combat) near `bot` on its map, and the nearest such boss;
     /// nullptr when none.

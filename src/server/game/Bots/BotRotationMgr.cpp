@@ -2675,7 +2675,8 @@ namespace BotRotationDsl
                     if (element && element->Aura)
                     {
                         SpellInfo const* const info = element->Aura->GetSpellInfo();
-                        return Value::Num(info && !info->IsPositive() && uint32(info->Dispel) == type && !DoNotDispelAuras.count(info->Id) ? 1 : 0);
+                        return Value::Num(info && !info->IsPositive() && uint32(info->Dispel) == type && !DoNotDispelAuras.count(info->Id)
+                            && !BotEncounter::DispelHeld(element->Aura->GetOwner()->ToUnit(), info->Id) ? 1 : 0);
                     }
                     Unit* const holder = (element && element->Unit) ? element->Unit : bot;
                     return Value::Num(HasDebuffOfType(holder, DispelType(type)) ? 1 : 0);
@@ -2842,15 +2843,16 @@ namespace BotRotationDsl
 
         /// The one gate filter every dispel gate shares: the first listed aura \a unit carries whose dispel
         /// type is \a type (`DISPEL_NONE` = any type), or 0. A cure removes every aura of its type, so a
-        /// unit carrying a listed aura of type T is not a type-T dispel target at all.
+        /// unit carrying a listed aura of type T is not a type-T dispel target at all. An encounter's carried
+        /// aura counts as listed while its dispel waits (`BotEncounter::DispelHeld`).
         uint32 DoNotDispelAuraOn(Unit const* unit, DispelType type)
         {
-            if (!unit || DoNotDispelAuras.empty())
+            if (!unit)
                 return 0;
 
             for (auto const& entry : unit->GetAppliedAuras())
             {
-                if (!DoNotDispelAuras.count(entry.first))
+                if (!DoNotDispelAuras.count(entry.first) && !BotEncounter::DispelHeld(unit, entry.first))
                     continue;
                 SpellInfo const* const info = sSpellMgr->GetSpellInfo(entry.first, DIFFICULTY_NONE);
                 if (info && info->Dispel != DISPEL_NONE && (type == DISPEL_NONE || info->Dispel == type))

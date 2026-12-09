@@ -433,6 +433,11 @@ namespace BotHazard
         float SideX = 0.0f;
         float SideY = 0.0f;
         uint32 SideCount = 0;
+        // An encounter's carried aura drops no nearer than MinFromYd to this point (the no-go disk's centre).
+        bool HasMinFrom = false;
+        float MinFromX = 0.0f;
+        float MinFromY = 0.0f;
+        float MinFromYd = 0.0f;
     };
 
     /// Whether a spot satisfies every constraint of \a query (geometry only).

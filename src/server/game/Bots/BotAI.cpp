@@ -3211,6 +3211,11 @@ void BotAI::UpdateInstanceParty()
     if (UpdateEncounterIntercept())
         return;
 
+    SampleEncounterStand();
+    // The target of an encounter's walk-out cast leaves the raid before any other layer moves it.
+    if (UpdateEncounterWalkOut())
+        return;
+
     if (UpdateCombatHazardAvoidance())
         return;
 
@@ -5841,6 +5846,15 @@ bool BotAI::UpdateStandSpot(Unit* target, CombatPosture posture)
     // (`ResolveDpsSight`), and the spot would otherwise be re-taken the tick this rule lets go.
     _healerSpotValid = false;
 
+    // An encounter's arc round its no-go disk is the stand while it reaches the target.
+    if (UpdateEncounterRoleStand(target, posture))
+    {
+        _stand = StandSpot();
+        return true;
+    }
+    BotEncounter::NoGo noGo;
+    bool const noGoOn = BotEncounter::ActiveNoGo(me, noGo);
+
     MotionMaster* const motion = me->GetMotionMaster();
     uint32 const now = getMSTime();
 
@@ -5961,6 +5975,12 @@ bool BotAI::UpdateStandSpot(Unit* target, CombatPosture posture)
     bool bandOn = true;
     auto misses = [&](float x, float y, float z, float margin) -> char const*
     {
+        if (noGoOn && BotEncounter::InsideNoGo(noGo, x, y, me->GetCombatReach() + 1.0f))
+        {
+            lostUnit = target;
+            lost = "no_go";
+            return "inside_no_go";
+        }
         if (bandOn && bandMin > 0.0f && target->GetExactDist2d(x, y) < bandMin - (margin > 0.0f ? 0.0f : 1.0f))
         {
             lostUnit = target;
@@ -7008,6 +7028,13 @@ void BotAI::UpdateCombatPosture(Unit* target, Player* anchor)
         // does not chase a target standing where an un-engaged creature's aggro radius reaches.
         // A target whose point the hold refuses for an encounter boss's aggro radius is chased through the
         // melee gate (`tankGated`) once the spot's wait is over, the way a melee member's chase is.
+        // An encounter with a stand: the boss's tank holds it there, the other tank stands with the melee.
+        if (!stepping && isTank && UpdateEncounterTankStand(target))
+            return;
+        // A melee member's target near an encounter's no-go disk: a spot round it outside the disk.
+        if (!stepping && !isTank && UpdateEncounterMeleeRim(target))
+            return;
+
         bool tankGated = false;
         if (!stepping && isTank && sBotDungeonMgr->TankHoldsSpot(me, target, &tankGated))
             return;
@@ -8067,6 +8094,19 @@ bool BotAI::UpdateCombatHazardAvoidance()
         query.Shapes.push_back(shape);
     }
 
+    // An encounter's no-go disk is a shape every spot stays out of.
+    {
+        BotEncounter::NoGo noGo;
+        if (BotEncounter::ActiveNoGo(me, noGo))
+        {
+            BotHazard::EscapeShape shape;
+            shape.X = noGo.X;
+            shape.Y = noGo.Y;
+            shape.Radius = noGo.Radius + me->GetCombatReach();
+            query.Shapes.push_back(shape);
+        }
+    }
+
     // An aura on the bot that ends in an area spell at the bot (a `bot_hazard_spell_area` aura row) is
     // taken away from every other member before it expires; the effect shapes above are the spot's other bounds.
     BotHazard::CarriedArea carried;
@@ -8087,8 +8127,11 @@ bool BotAI::UpdateCombatHazardAvoidance()
                         if (nearest < 0.0f || yd < nearest)
                             nearest = yd;
                     }
+        BotEncounter::NoGo noGo;
+        bool const hasNoGo = BotEncounter::ActiveNoGo(me, noGo);
         BotEvent("Combat", "avoid", "hazard").Bot(me).Str("what", "carried_end").UInt("spell_id", _carriedSpellId)
-            .UInt("area_spell_id", _carriedAreaSpellId).Real("nearest_member_yd", nearest).Bool("had_spot", _carriedHasSpot).Emit();
+            .UInt("area_spell_id", _carriedAreaSpellId).Real("nearest_member_yd", nearest).Bool("had_spot", _carriedHasSpot)
+            .Real("no_go_yd", hasNoGo ? std::hypot(me->GetPositionX() - noGo.X, me->GetPositionY() - noGo.Y) : -1.0f).Emit();
         _carriedActive = false;
         _carriedHasSpot = false;
         _carriedMoving = false;
@@ -9067,6 +9110,18 @@ bool BotAI::UpdateCarriedAreaAvoidance(BotHazard::CarriedArea const& carried, Bo
     float const speed = me->GetSpeed(MOVE_RUN);
     query.MaxTravel = std::max(1.0f, speed * float(std::max(carried.RemainingMs - CARRIED_REACTION_MS, 0)) / 1000.0f);
 
+    // An encounter's carried aura drops far from its no-go disk (the well whose raid stands round it).
+    {
+        BotEncounter::NoGo noGo;
+        if (BotEncounter::ActiveNoGo(me, noGo) && noGo.Rule->Carried.Aura == carried.Row->TriggerSpellId && noGo.Rule->Carried.MinYd > 0.0f)
+        {
+            query.HasMinFrom = true;
+            query.MinFromX = noGo.X;
+            query.MinFromY = noGo.Y;
+            query.MinFromYd = noGo.Rule->Carried.MinYd;
+        }
+    }
+
     std::vector<BotHazard::EscapeShape> memberShapes(query.Base.Shapes.begin() + baseShapes, query.Base.Shapes.end());
     if (carried.Row->GatherEntry)
     {
@@ -9284,7 +9339,8 @@ bool BotAI::UpdateCarriedAreaAvoidance(BotHazard::CarriedArea const& carried, Bo
             .Bool("anchor", anchor != nullptr).UInt("gather", uint32(query.Gather.size())).Bool("away", query.HasAway)
             .Real("away_yd", query.HasAway ? std::hypot(x - query.AwayX, y - query.AwayY) : 0.0f)
             .Bool("side", query.HasSide).Real("side_yd", query.HasSide ? std::hypot(x - query.SideX, y - query.SideY) : 0.0f)
-            .UInt("kept_out", uint32(query.Base.Shapes.size() - baseShapes - memberShapes.size())).Emit();
+            .UInt("kept_out", uint32(query.Base.Shapes.size() - baseShapes - memberShapes.size()))
+            .Real("min_from_yd", query.HasMinFrom ? std::hypot(x - query.MinFromX, y - query.MinFromY) : -1.0f).Emit();
     }
 
     float z = me->GetPositionZ();
@@ -11794,6 +11850,19 @@ bool BotAI::UpdateEncounterTankSwap()
     if (ownStacks * 2 >= policy->TankSwap.Stacks)
         return false;
 
+    // A swap waits for a hold cast to resolve: the cast of a boss, then its aura on a member.
+    for (uint32 holdCast : policy->TankSwap.HoldCasts)
+    {
+        for (Creature* candidate : BotEncounter::EngagedBosses(me, *policy))
+            for (CurrentSpellTypes const slot : { CURRENT_GENERIC_SPELL, CURRENT_CHANNELED_SPELL })
+                if (Spell const* const spell = candidate->GetCurrentSpell(slot); spell && spell->GetSpellInfo()->Id == holdCast)
+                    return false;
+        if (Group* const group = me->GetGroup())
+            for (GroupReference const& reference : group->GetMembers())
+                if (Player* const member = reference.GetSource(); member && member->IsInMap(me) && member->HasAura(holdCast))
+                    return false;
+    }
+
     // The boss whose tank carries the stacks (an encounter of several bosses: any of them).
     Creature* boss = nullptr;
     Player* holder = nullptr;
@@ -12095,4 +12164,500 @@ bool BotAI::UpdateEncounterSoak()
     }
 
     return release();
+}
+
+namespace
+{
+    /// Whether (x, y) stands in a ground hazard of \a hazards for \a bot (front arcs and the encounter's own bosses
+    /// are not counted: a boss's periodic aura is round the target every melee spot keeps).
+    bool EncounterSpotInHazard(Player* bot, std::vector<BotHazard::Hazard> const& hazards, BotEncounter::Policy const* policy,
+        float x, float y)
+    {
+        for (BotHazard::Hazard const& hazard : hazards)
+        {
+            if (!hazard.Source || hazard.Frontal)
+                continue;
+            if (Creature const* const creature = hazard.Source->ToCreature(); creature && !hazard.HasPoint && policy
+                && std::find(policy->BossEntries.begin(), policy->BossEntries.end(), creature->GetEntry()) != policy->BossEntries.end())
+                continue;
+            float cx = 0.0f;
+            float cy = 0.0f;
+            BotHazard::GetCentre(hazard, cx, cy);
+            float const radius = hazard.Radius + bot->GetCombatReach() + (hazard.HasPoint ? 0.0f : hazard.Source->GetCombatReach());
+            if (std::hypot(x - cx, y - cy) < radius + 1.0f)
+                return true;
+        }
+        return false;
+    }
+
+    /// A member's role word for the encounter's lines.
+    char const* EncounterRole(Player* bot)
+    {
+        if (sBotLfgMgr->IsPartyTank(bot))
+            return "tank";
+        if (sBotRotationMgr->IsPartyHealer(bot))
+            return "healer";
+        return BotAI::ResolveCombatPosture(bot) == BotAI::CombatPosture::Melee ? "melee" : "ranged";
+    }
+}
+
+void BotAI::EncounterMoveTo(float x, float y, float z, char const* why)
+{
+    uint32 const now = getMSTime();
+    float tx = x;
+    float ty = y;
+    BotEncounter::NoGo noGo;
+    if (BotEncounter::ActiveNoGo(me, noGo))
+    {
+        float wx = 0.0f;
+        float wy = 0.0f;
+        if (BotEncounter::NoGoDetour(noGo, me->GetCombatReach() + 1.0f, me->GetPositionX(), me->GetPositionY(), x, y, wx, wy))
+        {
+            tx = wx;
+            ty = wy;
+            z = me->GetPositionZ();
+            me->UpdateAllowedPositionZ(tx, ty, z);
+        }
+    }
+    bool const samePoint = std::hypot(tx - _encounterMoveX, ty - _encounterMoveY) < 1.0f;
+    if (me->isMoving() && _encounterMoveMs)
+    {
+        uint32 const since = getMSTimeDiff(_encounterMoveMs, now);
+        if (since < (samePoint ? 1500u : 400u))
+            return;
+    }
+
+    // A cast that holds the bot in place gives way to the move.
+    if (me->IsMovementPreventedByCasting())
+        me->InterruptNonMeleeSpells(false);
+    _encounterMoveMs = now ? now : 1;
+    _encounterMoveX = tx;
+    _encounterMoveY = ty;
+    _meleeChaseGenerator = nullptr;
+    me->GetMotionMaster()->MovePoint(0, tx, ty, z, true);
+    (void)why;
+}
+
+void BotAI::SampleEncounterStand()
+{
+    if (!me->IsAlive() || !me->IsInCombat())
+        return;
+    uint32 const now = getMSTime();
+    if (_encounterSampleMs && getMSTimeDiff(_encounterSampleMs, now) < 5000)
+        return;
+    BotEncounter::NoGo noGo;
+    if (!BotEncounter::ActiveNoGo(me, noGo))
+        return;
+    _encounterSampleMs = now ? now : 1;
+    Unit* const bossVictim = noGo.Boss->GetVictim();
+    BotEvent("Combat", "encounter", "stand_sample").Bot(me).UInt("encounter", noGo.Rule->DungeonEncounterId)
+        .Str("role", EncounterRole(me)).Real("no_go_yd", std::hypot(me->GetPositionX() - noGo.X, me->GetPositionY() - noGo.Y))
+        .Real("boss_no_go_yd", std::hypot(noGo.Boss->GetPositionX() - noGo.X, noGo.Boss->GetPositionY() - noGo.Y))
+        .Real("boss_yd", me->GetExactDist2d(noGo.Boss)).Bool("boss_on_me", bossVictim == me)
+        .Real("x", me->GetPositionX()).Real("y", me->GetPositionY()).Emit();
+}
+
+bool BotAI::UpdateEncounterWalkOut()
+{
+    auto release = [this](char const* why)
+    {
+        if (_encounterWalkOut)
+        {
+            float nearest = -1.0f;
+            if (Group* const group = me->GetGroup())
+                for (GroupReference const& reference : group->GetMembers())
+                    if (Player* const member = reference.GetSource(); member && member != me && member->IsAlive() && member->IsInMap(me))
+                        if (float const yd = me->GetExactDist2d(member); nearest < 0.0f || yd < nearest)
+                            nearest = yd;
+            BotEvent("Combat", "encounter", "walk_out_end").Bot(me).UInt("spell", _encounterWalkOutSpell).Str("why", why)
+                .Real("nearest_member_yd", nearest).Real("spot_yd", std::hypot(me->GetPositionX() - _encounterWalkOutX, me->GetPositionY() - _encounterWalkOutY))
+                .Bool("landed", _encounterWalkOutLanded).Emit();
+        }
+        _encounterWalkOut = false;
+        _encounterWalkOutSpell = 0;
+        _encounterWalkOutLanded = false;
+        _encounterWalkOutRefusedLogged = false;
+        return false;
+    };
+
+    if (!me->IsAlive() || !me->IsInCombat() || !me->GetGroup())
+        return release("not_fighting");
+    Creature* boss = nullptr;
+    BotEncounter::Policy const* const policy = BotEncounter::ActivePolicy(me, &boss);
+    if (!policy || policy->WalkOuts.empty())
+        return release("no_rule");
+
+    BotEncounter::WalkOutRule const* rule = nullptr;
+    Unit* caster = nullptr;
+    bool casting = false;
+    for (BotEncounter::WalkOutRule const& candidate : policy->WalkOuts)
+    {
+        std::list<Creature*> found;
+        me->GetCreatureListWithEntryInGrid(found, candidate.CasterEntry, EncounterSearchYards);
+        for (Creature* creature : found)
+        {
+            if (!creature->IsAlive())
+                continue;
+            Spell const* const spell = creature->GetCurrentSpell(CURRENT_GENERIC_SPELL);
+            if (spell && spell->GetSpellInfo()->Id == candidate.CastSpell && spell->m_targets.GetUnitTarget() == me)
+            {
+                rule = &candidate;
+                caster = creature;
+                casting = true;
+                break;
+            }
+        }
+        if (!rule && me->HasAura(candidate.CastSpell))
+        {
+            rule = &candidate;
+            caster = boss;
+        }
+        if (rule)
+            break;
+    }
+    if (!rule)
+        return release("resolved");
+
+    bool const landed = me->HasAura(rule->CastSpell);
+    // The other members' centre, and the nearest of them.
+    auto nearestMember = [this](float x, float y)
+    {
+        float nearest = -1.0f;
+        if (Group* const group = me->GetGroup())
+            for (GroupReference const& reference : group->GetMembers())
+                if (Player* const member = reference.GetSource(); member && member != me && member->IsAlive() && member->IsInMap(me))
+                    if (float const yd = member->GetExactDist2d(x, y); nearest < 0.0f || yd < nearest)
+                        nearest = yd;
+        return nearest;
+    };
+    if (landed && !_encounterWalkOutLanded && _encounterWalkOut)
+    {
+        _encounterWalkOutLanded = true;
+        BotEvent("Combat", "encounter", "walk_out_landed").Bot(me).UInt("spell", rule->CastSpell)
+            .Real("nearest_member_yd", nearestMember(me->GetPositionX(), me->GetPositionY()))
+            .Real("spot_yd", std::hypot(me->GetPositionX() - _encounterWalkOutX, me->GetPositionY() - _encounterWalkOutY)).Emit();
+    }
+
+    BotEncounter::NoGo noGo;
+    bool const hasNoGo = BotEncounter::ActiveNoGo(me, noGo);
+    if (!_encounterWalkOut || _encounterWalkOutSpell != rule->CastSpell)
+    {
+        float sumX = 0.0f;
+        float sumY = 0.0f;
+        uint32 members = 0;
+        if (Group* const group = me->GetGroup())
+            for (GroupReference const& reference : group->GetMembers())
+                if (Player* const member = reference.GetSource(); member && member != me && member->IsAlive() && member->IsInMap(me)
+                    && me->GetExactDist2d(member) < 80.0f)
+                {
+                    sumX += member->GetPositionX();
+                    sumY += member->GetPositionY();
+                    ++members;
+                }
+        if (!members)
+            return release("alone");
+        float const centreX = sumX / float(members);
+        float const centreY = sumY / float(members);
+        float away = std::atan2(me->GetPositionY() - centreY, me->GetPositionX() - centreX);
+        if (me->GetExactDist2d(centreX, centreY) < 2.0f)
+            away = policy->Stand.Bearing;
+        std::vector<BotHazard::Hazard> const hazards = BotHazard::CollectShared(me, BotHazard::SEARCH_RANGE);
+        VictimHold const noHold;
+        bool found = false;
+        uint32 tried = 0;
+        for (float const distance : { rule->Yards + 4.0f, rule->Yards + 8.0f, rule->Yards + 1.0f })
+        {
+            for (float const offset : { 0.0f, 0.35f, -0.35f, 0.7f, -0.7f, 1.05f, -1.05f, 1.4f, -1.4f, 1.75f, -1.75f })
+            {
+                float const angle = away + offset;
+                float const x = centreX + std::cos(angle) * distance;
+                float const y = centreY + std::sin(angle) * distance;
+                ++tried;
+                if (hasNoGo && BotEncounter::InsideNoGo(noGo, x, y, me->GetCombatReach() + 1.0f))
+                    continue;
+                if (nearestMember(x, y) < rule->Yards || EncounterSpotInHazard(me, hazards, policy, x, y))
+                    continue;
+                float z = 0.0f;
+                if (!EscapeSpotUsable(me, noHold, x, y, z))
+                    continue;
+                _encounterWalkOutX = x;
+                _encounterWalkOutY = y;
+                found = true;
+                break;
+            }
+            if (found)
+                break;
+        }
+        if (!found)
+        {
+            if (!_encounterWalkOutRefusedLogged)
+            {
+                _encounterWalkOutRefusedLogged = true;
+                BotEvent("Combat", "encounter", "walk_out").Bot(me).UInt("spell", rule->CastSpell).Str("result", "no_spot").UInt("tried", tried)
+                    .Real("centre_yd", me->GetExactDist2d(centreX, centreY)).Emit();
+            }
+            return false;
+        }
+        _encounterWalkOut = true;
+        _encounterWalkOutSpell = rule->CastSpell;
+        _encounterWalkOutLanded = landed;
+        BotEvent("Combat", "encounter", "walk_out").Bot(me).UInt("encounter", policy->DungeonEncounterId).UInt("spell", rule->CastSpell)
+            .Str("result", "spot").Str("caster", caster ? caster->GetName() : std::string()).Bool("casting", casting)
+            .Real("spot_x", _encounterWalkOutX).Real("spot_y", _encounterWalkOutY)
+            .Real("travel_yd", std::hypot(_encounterWalkOutX - me->GetPositionX(), _encounterWalkOutY - me->GetPositionY()))
+            .Real("centre_yd", std::hypot(_encounterWalkOutX - centreX, _encounterWalkOutY - centreY))
+            .Real("nearest_member_yd", nearestMember(_encounterWalkOutX, _encounterWalkOutY))
+            .Real("nearest_member_now_yd", nearestMember(me->GetPositionX(), me->GetPositionY())).UInt("tried", tried).Emit();
+    }
+
+    float z = me->GetPositionZ();
+    me->UpdateAllowedPositionZ(_encounterWalkOutX, _encounterWalkOutY, z);
+    if (me->GetExactDist2d(_encounterWalkOutX, _encounterWalkOutY) > 1.5f)
+        EncounterMoveTo(_encounterWalkOutX, _encounterWalkOutY, z, "walk_out");
+    else
+    {
+        if (me->isMoving())
+            me->StopMoving();
+        if (caster)
+            FaceForAction(me, caster);
+    }
+    return true;
+}
+
+bool BotAI::UpdateEncounterTankStand(Unit* target)
+{
+    if (!target || !sBotLfgMgr->IsPartyTank(me))
+        return false;
+    BotEncounter::NoGo noGo;
+    if (!BotEncounter::ActiveNoGo(me, noGo) || noGo.Rule->Stand.BossYd <= 0.0f)
+        return false;
+    Creature* const boss = target->ToCreature();
+    if (!boss || std::find(noGo.Rule->BossEntries.begin(), noGo.Rule->BossEntries.end(), boss->GetEntry()) == noGo.Rule->BossEntries.end())
+        return false;
+
+    Unit* const victim = boss->GetVictim();
+    if (victim != me)
+    {
+        // The boss is on the other tank: this one stands with the melee.
+        Player* const holder = victim ? victim->ToPlayer() : nullptr;
+        if (holder && IsPartyMate(holder) && sBotLfgMgr->IsPartyTank(holder))
+            return UpdateEncounterMeleeRim(target);
+        // The pull, or the boss on somebody else: the ordinary chase and taunt.
+        return false;
+    }
+
+    // The boss is on this tank: the tank stands BossYd plus its melee reach from the centre on the stand's bearing, so the
+    // boss, which comes to melee reach of it, stops about BossYd from the centre.
+    float const reach = me->GetMeleeRange(boss);
+    float const standYd = noGo.Rule->Stand.BossYd + std::max(reach - 1.0f, 2.0f);
+    float const x = noGo.X + std::cos(noGo.Rule->Stand.Bearing) * standYd;
+    float const y = noGo.Y + std::sin(noGo.Rule->Stand.Bearing) * standYd;
+    float z = me->GetPositionZ();
+    me->UpdateAllowedPositionZ(x, y, z);
+
+    uint32 const now = getMSTime();
+    float const away = me->GetExactDist2d(x, y);
+    if (_encounterStandKind != 1 || getMSTimeDiff(_encounterStandLogMs, now) >= 5000)
+    {
+        _encounterStandKind = 1;
+        _encounterStandLogMs = now;
+        BotEvent("Combat", "encounter", "stand").Bot(me).Str("kind", "tank").UInt("encounter", noGo.Rule->DungeonEncounterId)
+            .Real("spot_x", x).Real("spot_y", y).Real("spot_yd", away).Real("reach", reach)
+            .Real("no_go_yd", std::hypot(me->GetPositionX() - noGo.X, me->GetPositionY() - noGo.Y))
+            .Real("boss_no_go_yd", std::hypot(boss->GetPositionX() - noGo.X, boss->GetPositionY() - noGo.Y))
+            .Bool("in_reach", me->IsWithinMeleeRange(boss)).Emit();
+    }
+    MotionMaster* const motion = me->GetMotionMaster();
+    if (away > 1.5f)
+    {
+        if (motion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == CHASE_MOTION_TYPE)
+            motion->Remove(CHASE_MOTION_TYPE);
+        EncounterMoveTo(x, y, z, "tank_stand");
+        return true;
+    }
+    MovementGeneratorType const active = motion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE);
+    if (active == CHASE_MOTION_TYPE || active == POINT_MOTION_TYPE || active == FOLLOW_MOTION_TYPE)
+    {
+        motion->MoveIdle();
+        me->StopMoving();
+    }
+    FaceForAction(me, boss);
+    return true;
+}
+
+bool BotAI::UpdateEncounterMeleeRim(Unit* target)
+{
+    if (!target)
+        return false;
+    BotEncounter::NoGo noGo;
+    if (!BotEncounter::ActiveNoGo(me, noGo))
+        return false;
+
+    float const clearance = me->GetCombatReach() + 1.0f;
+    float const rim = noGo.Radius + clearance;
+    float const targetYd = std::hypot(target->GetPositionX() - noGo.X, target->GetPositionY() - noGo.Y);
+    float const reach = std::max(me->GetMeleeRange(target) - 1.0f, 1.5f);
+    // A target well clear of the disk: the ordinary chase.
+    if (targetYd > rim + reach + 3.0f && !BotEncounter::InsideNoGo(noGo, me->GetPositionX(), me->GetPositionY(), clearance))
+        return false;
+
+    std::vector<BotHazard::Hazard> const hazards = BotHazard::CollectShared(me, BotHazard::SEARCH_RANGE);
+
+    // The spot: behind the target when it fights someone else (its flank next), else on the side the bot comes from,
+    // turned until it is outside the disk; each member a little apart from the others.
+    Unit* const targetVictim = target->GetVictim();
+    float base = (targetVictim && targetVictim != me) ? target->GetOrientation() + float(M_PI) : target->GetAbsoluteAngle(me);
+    base += (float(me->GetGUID().GetCounter() % 5) - 2.0f) * 0.2f;
+    float const standYd = reach * 0.8f;
+    bool found = false;
+    float x = 0.0f;
+    float y = 0.0f;
+    for (uint32 step = 0; step <= 12 && !found; ++step)
+        for (float const sign : { 1.0f, -1.0f })
+        {
+            if (step == 0 && sign < 0.0f)
+                continue;
+            float const angle = base + sign * float(step) * float(M_PI) / 12.0f;
+            float const px = target->GetPositionX() + std::cos(angle) * standYd;
+            float const py = target->GetPositionY() + std::sin(angle) * standYd;
+            if (BotEncounter::InsideNoGo(noGo, px, py, clearance) || EncounterSpotInHazard(me, hazards, noGo.Rule, px, py))
+                continue;
+            x = px;
+            y = py;
+            found = true;
+            break;
+        }
+    char const* kind = "melee";
+    if (!found)
+    {
+        // Every melee spot is inside the disk: the rim nearest the target.
+        float angle = targetYd > 0.5f ? std::atan2(target->GetPositionY() - noGo.Y, target->GetPositionX() - noGo.X)
+            : std::atan2(me->GetPositionY() - noGo.Y, me->GetPositionX() - noGo.X);
+        x = noGo.X + std::cos(angle) * (rim + 0.5f);
+        y = noGo.Y + std::sin(angle) * (rim + 0.5f);
+        kind = "rim";
+    }
+    float z = me->GetPositionZ();
+    me->UpdateAllowedPositionZ(x, y, z);
+
+    uint32 const now = getMSTime();
+    uint8 const kindKey = found ? 2 : 3;
+    if (_encounterStandKind != kindKey || getMSTimeDiff(_encounterStandLogMs, now) >= 5000)
+    {
+        _encounterStandKind = kindKey;
+        _encounterStandLogMs = now;
+        BotEvent("Combat", "encounter", "stand").Bot(me).Str("kind", kind).UInt("encounter", noGo.Rule->DungeonEncounterId)
+            .Str("target", target->GetName()).UInt("entry", target->GetEntry()).Real("spot_x", x).Real("spot_y", y)
+            .Real("spot_yd", me->GetExactDist2d(x, y)).Real("spot_no_go_yd", std::hypot(x - noGo.X, y - noGo.Y))
+            .Real("no_go_yd", std::hypot(me->GetPositionX() - noGo.X, me->GetPositionY() - noGo.Y)).Real("target_no_go_yd", targetYd)
+            .Bool("in_reach", me->IsWithinMeleeRange(target)).Emit();
+    }
+
+    MotionMaster* const motion = me->GetMotionMaster();
+    if (me->GetExactDist2d(x, y) > 1.0f)
+    {
+        if (motion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == CHASE_MOTION_TYPE)
+            motion->Remove(CHASE_MOTION_TYPE);
+        EncounterMoveTo(x, y, z, kind);
+        return true;
+    }
+    MovementGeneratorType const active = motion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE);
+    if (active == CHASE_MOTION_TYPE || active == POINT_MOTION_TYPE || active == FOLLOW_MOTION_TYPE)
+    {
+        motion->MoveIdle();
+        me->StopMoving();
+    }
+    FaceForAction(me, target);
+    return true;
+}
+
+bool BotAI::UpdateEncounterRoleStand(Unit* target, CombatPosture posture)
+{
+    if (!target || posture == CombatPosture::Melee || sBotLfgMgr->IsPartyTank(me))
+        return false;
+    BotEncounter::NoGo noGo;
+    if (!BotEncounter::ActiveNoGo(me, noGo) || noGo.Rule->Stand.RangedYd <= 0.0f)
+        return false;
+    Group* const group = me->GetGroup();
+    if (!group)
+        return false;
+
+    bool const healer = posture == CombatPosture::Healer;
+    float const radius = healer ? noGo.Rule->Stand.HealerYd : noGo.Rule->Stand.RangedYd;
+    float const arc = healer ? noGo.Rule->Stand.HealerArc : noGo.Rule->Stand.RangedArc;
+
+    // The slot: the members of this posture in guid order over the arc centred on the stand's bearing.
+    std::vector<ObjectGuid> same;
+    for (GroupReference const& reference : group->GetMembers())
+        if (Player* const member = reference.GetSource(); member && member->IsAlive() && member->IsInMap(me)
+            && !sBotLfgMgr->IsPartyTank(member) && ResolveCombatPosture(member) == posture)
+            same.push_back(member->GetGUID());
+    std::sort(same.begin(), same.end());
+    auto const self = std::find(same.begin(), same.end(), me->GetGUID());
+    if (self == same.end())
+        return false;
+    std::size_t const rank = std::size_t(self - same.begin());
+    float const offset = same.size() > 1 ? -arc + 2.0f * arc * float(rank) / float(same.size() - 1) : 0.0f;
+    float const bearing = noGo.Rule->Stand.Bearing + offset;
+
+    // A slot in a ground hazard (a Latent Cultist left on the floor) moves along the arc or out from it.
+    std::vector<BotHazard::Hazard> const hazards = BotHazard::CollectShared(me, BotHazard::SEARCH_RANGE);
+    float const reach = healer ? sBotRotationMgr->HealRange(me) : PostureReach(me, CombatPosture::Ranged);
+    bool found = false;
+    float x = 0.0f;
+    float y = 0.0f;
+    float z = me->GetPositionZ();
+    for (float const radial : { 0.0f, 3.0f, -3.0f, 6.0f })
+    {
+        for (float const turn : { 0.0f, 0.12f, -0.12f, 0.24f, -0.24f })
+        {
+            float const px = noGo.X + std::cos(bearing + turn) * (radius + radial);
+            float const py = noGo.Y + std::sin(bearing + turn) * (radius + radial);
+            if (BotEncounter::InsideNoGo(noGo, px, py, me->GetCombatReach() + 1.0f) || EncounterSpotInHazard(me, hazards, noGo.Rule, px, py))
+                continue;
+            // A damage dealer's slot reaches its target; a healer's is on the raid's side whatever its target.
+            if (!healer && target->GetExactDist2d(px, py) - target->GetCombatReach() > reach - 1.0f)
+                continue;
+            x = px;
+            y = py;
+            found = true;
+            break;
+        }
+        if (found)
+            break;
+    }
+    if (!found)
+        return false;
+    me->UpdateAllowedPositionZ(x, y, z);
+    if (!healer && !target->IsWithinLOS(x, y, z + 2.0f))
+        return false;
+
+    uint32 const now = getMSTime();
+    uint8 const kindKey = healer ? 5 : 4;
+    if (_encounterStandKind != kindKey || getMSTimeDiff(_encounterStandLogMs, now) >= 5000)
+    {
+        _encounterStandKind = kindKey;
+        _encounterStandLogMs = now;
+        BotEvent("Combat", "encounter", "stand").Bot(me).Str("kind", healer ? "healer" : "ranged").UInt("encounter", noGo.Rule->DungeonEncounterId)
+            .Str("target", target->GetName()).UInt("rank", uint32(rank)).UInt("of", uint32(same.size())).Real("spot_x", x).Real("spot_y", y)
+            .Real("spot_yd", me->GetExactDist2d(x, y)).Real("spot_no_go_yd", std::hypot(x - noGo.X, y - noGo.Y))
+            .Real("no_go_yd", std::hypot(me->GetPositionX() - noGo.X, me->GetPositionY() - noGo.Y)).Real("target_yd", target->GetExactDist2d(x, y)).Emit();
+    }
+
+    MotionMaster* const motion = me->GetMotionMaster();
+    if (me->GetExactDist2d(x, y) > 2.0f)
+    {
+        if (motion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == CHASE_MOTION_TYPE)
+            motion->Remove(CHASE_MOTION_TYPE);
+        StopFollow();
+        EncounterMoveTo(x, y, z, healer ? "healer_stand" : "ranged_stand");
+        return true;
+    }
+    MovementGeneratorType const active = motion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE);
+    if (active == CHASE_MOTION_TYPE || active == POINT_MOTION_TYPE || active == FOLLOW_MOTION_TYPE)
+    {
+        motion->MoveIdle();
+        me->StopMoving();
+    }
+    return true;
 }
