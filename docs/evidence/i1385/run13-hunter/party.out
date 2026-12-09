@@ -1,0 +1,18 @@
+exit=1
+  78         Wgwarr       Warrior      TD     surplus (party full)
+  79         Wghunt       Hunter       D      surplus (party full)
+  80         Wgdruid      Druid        THD    surplus (party full)
+  81         Wgmage       Mage         D      surplus (party full)
+  84         Anders       Monk         THD    surplus (party full)
+  87         Argyll       Shaman       HD     surplus (party full)
+  88         Joel         Warlock      D      surplus (party full)
+  90         Gunnar       Paladin      THD    surplus (party full)
+  91         Maddox       Paladin      THD    surplus (party full)
+  92         Layton       Hunter       D      surplus (party full)
+  93         Elroy        Rogue        D      surplus (party full)
+  a bot that is dead, in a battleground or locked out of the dungeon (level, Chromie Time era) is not a candidate and its seat moves down the list
+
+=== waiting for exactly that set online, in world, twice 40 s apart (timeout 300 s) ===
+error: timeout after 300 s: online in world = [Agdem Anders Argyll Elrond Elroy Fanley Gunnar Halsey Hrdruid Hrwarr Jayson Joel Keelor Kevyn Korban Kozal Layton Maddox Phillip Sarsam Vpdkrune Vpdkrunf Wgdruid Wghunt Wgmage Wgwarr Yves Zenet], wanted [Agdem Anders Argyll Elrond Elroy Fanley Gunnar Halsey Hrdruid Hrwarr Jayson Joel Keelor Kevyn Korban Kozal Layton Maddox Phillip Sarsam Wgdruid Wghunt Wgmage Wgwarr Yves Zenet]
+
+[exited with code 0]

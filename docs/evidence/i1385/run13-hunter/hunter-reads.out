@@ -1,0 +1,40 @@
+== pet Kill Command/Bloodshed casts per boot (Combat.pet.command): bot, result (0 ok, 71 SPELL_FAILED_LINE_OF_SIGHT), n, mean pet_yd
+-- run 6 (code 9a3d7e3a1c, before the pet catch-up; interrupted Coiled Altar pull 1)
+Kevyn|0|24|55.6
+Kevyn|71|21|60.3
+Wghunt|71|62|55.0
+-- run 8 (code 6892309d6c, the attempt)
+Kevyn|0|95|3.5
+Kevyn|71|3|53.4
+Wghunt|0|126|3.0
+Wghunt|71|9|23.7
+== Combat.pet.catch_up (run 8)
+Wghunt|57.9|1098.1|1.7|438.3|8|3015|Zul'jan
+Kevyn|62.2|1096.6|0.1|439.4|8|3019|Zul'jan
+Yves|54.8|1094.6|3.1|446.2|8|3014|Zul'jan
+Joel|63.1|1097.8|1.8|438.1|8|3011|Zul'jan
+Kevyn|54.8|1210.5|0.1|447.4|8|3020|none
+Wghunt|57.4|1210.6|0.1|447.4|8|3011|none
+Joel|56.4|1210.5|0.0|447.4|8|3011|none
+Yves|55.6|1210.5|0.2|447.3|8|3029|none
+== dps_spot spell_range per hunter (run 8 vs run 12)
+Kevyn|40.0|322
+Layton|45.3|319
+Wghunt||5
+== Ula'tek pull (run 8), first 244 s from the first hunter/mage hit on Ula'tek (the boss froze at 60.5% after t=244 s, see Blockers): damage to Ula'tek / 244 s
+Kevyn|448|6304392|25838.0
+Layton|451|9003473|36899.0
+Wghunt|419|5638796|23110.0
+== Ula'tek cast refusals in the first 114 s (run 8)
+Kevyn|SPELL_FAILED_NO_POWER|40
+Kevyn|SPELL_FAILED_OUT_OF_RANGE|6
+Layton|SPELL_FAILED_MOVING|1
+Layton|SPELL_FAILED_NO_POWER|38
+Wghunt|SPELL_FAILED_NO_POWER|21
+Wghunt|SPELL_FAILED_OUT_OF_RANGE|5
+== the same window of run 12 pull 5 (archive bots-events.attempt2.sqlite)
+Gregory|SPELL_FAILED_OUT_OF_RANGE|132
+Kevyn|SPELL_FAILED_LINE_OF_SIGHT|4
+Kevyn|SPELL_FAILED_OUT_OF_RANGE|44
+Wghunt|SPELL_FAILED_NO_POWER|18
+Wghunt|SPELL_FAILED_OUT_OF_RANGE|4
