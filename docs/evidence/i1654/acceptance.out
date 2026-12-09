@@ -1,0 +1,7 @@
+PASS  1  db  3 == 3  SELECT q.data FROM character_queststatus_objectives q JOIN c
+PASS  2  db  2 >= 1  SELECT COUNT(*) FROM creature WHERE id=219019
+PASS  3  db  218687 == 218687  SELECT KillCredit1 FROM creature_template WHERE entry=219019
+PASS  4  db  1 == 1  SELECT COUNT(*) FROM creature_template WHERE entry=218687
+PASS  5  log  0 == 0  lists non-existing creature entry 218687
+PASS  6  log  0 == 0  Lumenhald.*spawnless
+check: 6 passed, 0 failed
