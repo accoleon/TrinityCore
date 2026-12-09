@@ -82,10 +82,10 @@ static constexpr VenomousAbyssRaidFinderWing RaidFinderWings[] =
     { 3319, DATA_COILED_ALTAR,       DATA_ULATEK,     "The Tomb of Ula'tek" }
 };
 
-// The Pit of Fangs trash between Gorefang's room and The Twin Fangs (creature spawns 99401752-99401770). Raid finder
+// The Pit of Fangs trash between Gorefang's room and The Twin Fangs (creature spawns 99401752-99401776). Raid finder
 // wings 2 and 3 enter at the Pit's far side and do not fight it; wing 1 and the full-raid difficulties do.
 static constexpr ObjectGuid::LowType PitTrashFirstSpawn = 99401752;
-static constexpr ObjectGuid::LowType PitTrashLastSpawn = 99401770;
+static constexpr ObjectGuid::LowType PitTrashLastSpawn = 99401776;
 
 VenomousAbyssRaidFinderWing const* FindRaidFinderWing(uint32 lfgDungeonsId)
 {
