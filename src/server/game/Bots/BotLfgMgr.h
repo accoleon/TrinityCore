@@ -615,8 +615,10 @@ private:
     /// instead of going to whichever one is asked first.
     /// \a pool picks the candidates: `AnyBot` (the `Bot.Dungeon.DungeonId` queue: every online bot, a raiding
     /// bot excluded while `Bot.Raid.Enabled` is on) or `Raiding` (the `Bot.Raid.DungeonId` queue: only the
-    /// bots whose goal is `Raiding` at the maximum level, one group of the wing's own composition, the
-    /// `Bot.Dungeon.PartiesPerDungeon`/`PartySize` overrides not applied).
+    /// bots whose goal is `Raiding` at the maximum level, `Bot.Raid.PartiesPerWing` groups of the wing's own
+    /// composition, the `Bot.Dungeon.PartiesPerDungeon`/`PartySize` overrides not applied).
+    /// A candidate is seated in the role its current spec fills; a slot that stays open for
+    /// `BOT_LFG_OFF_SPEC_WAIT_MS` takes a candidate of another spec its class can play.
     enum class QueuePool : uint8 { AnyBot, Raiding };
     void QueuePartyFor(uint32 dungeonId, uint32 now, bool oneGroupPerAttempt, QueuePool pool = QueuePool::AnyBot);
     /// Queue the max-level raiding bots for every `Bot.Raid.DungeonId` wing (`Bot.Raid.Enabled`), through
@@ -971,6 +973,8 @@ private:
     /// dungeon, and the last LFG state a `finder.queue result=kept` row was written for per bot.
     std::map<std::pair<ObjectGuid, uint32>, std::string> _candidateLogged;   // bot-state: teardown BotLfgMgr::StopBot
     std::map<uint32, std::string> _shortLogged;
+    /// Since when a self-queue role slot of a dungeon (role bit) has been open: the off-spec seating wait.
+    std::map<std::pair<uint32, uint8>, uint32> _roleOpenSinceMs;
     std::map<ObjectGuid, uint8> _queueKeptLogged;   // bot-state: teardown BotLfgMgr::StopBot
     /// The bots this manager is creating for waits, oldest first.
     /// One entry per in-flight request, so a sweep that re-plans a wait while its bot
