@@ -1,0 +1,596 @@
+{
+ "encounter": 7,
+ "instance": 3,
+ "result": "kill",
+ "duration_s": 462.2,
+ "stages": [
+  [
+   0.0,
+   "pull -> Stage One at 100.0% health, energy 0"
+  ],
+  [
+   126.6,
+   "Stage One -> Intermission at 50.0% health, energy 50"
+  ],
+  [
+   278.0,
+   "Intermission -> Stage Two at 46.9% health, energy 50"
+  ]
+ ],
+ "stage_lengths_s": {
+  "Stage One": 126.6,
+  "Intermission": 151.4,
+  "Stage Two": 184.2
+ },
+ "rite_by_source": {
+  "Soulcoil Ignition": 10,
+  "Invoke": 5
+ },
+ "rite_by_source_and_stage": {
+  "Soulcoil Ignition in Stage One": 10,
+  "Invoke in Stage Two": 5
+ },
+ "amani_at_well": {},
+ "amani_at_well_times": [],
+ "uncoiled_rage": [
+  [
+   456.1,
+   "Stage Two"
+  ]
+ ],
+ "hungering_pyre": [
+  [
+   191.2,
+   "12 soaker(s), Slithering Flame on 13 player(s)"
+  ]
+ ],
+ "essence_rend": {
+  "dispelled": 9,
+  "expired": 11
+ },
+ "raid_cooldowns": [
+  [
+   0.1,
+   "Stage One",
+   "Time Warp",
+   "Wgmagebc (dps) Time Warp"
+  ],
+  [
+   31.4,
+   "Stage One",
+   "Restoral",
+   "Jaysonbc (healer) Restoral"
+  ],
+  [
+   37.6,
+   "Stage One",
+   "Aura Mastery",
+   "Fanleybc (healer) Aura Mastery"
+  ],
+  [
+   70.8,
+   "Stage One",
+   "Celestial Conduit",
+   "Jaysonbc (healer) Celestial Conduit"
+  ],
+  [
+   104.2,
+   "Stage One",
+   "Spirit Link Totem",
+   "Agdembc (healer) Spirit Link Totem"
+  ],
+  [
+   111.0,
+   "Stage One",
+   "Rewind",
+   "Zenetbc (healer) Rewind"
+  ],
+  [
+   191.3,
+   "Intermission",
+   "Celestial Conduit",
+   "Jaysonbc (healer) Celestial Conduit"
+  ],
+  [
+   288.1,
+   "Stage Two",
+   "Celestial Conduit",
+   "Jaysonbc (healer) Celestial Conduit"
+  ],
+  [
+   324.5,
+   "Stage Two",
+   "Restoral",
+   "Jaysonbc (healer) Restoral"
+  ],
+  [
+   330.6,
+   "Stage Two",
+   "Spirit Link Totem",
+   "Agdembc (healer) Spirit Link Totem"
+  ],
+  [
+   372.0,
+   "Stage Two",
+   "Rewind",
+   "Zenetbc (healer) Rewind"
+  ],
+  [
+   383.1,
+   "Stage Two",
+   "Aura Mastery",
+   "Fanleybc (healer) Aura Mastery"
+  ],
+  [
+   384.7,
+   "Stage Two",
+   "Celestial Conduit",
+   "Jaysonbc (healer) Celestial Conduit"
+  ]
+ ],
+ "raid_cooldown_spells": {
+  "Time Warp": 1,
+  "Restoral": 2,
+  "Aura Mastery": 2,
+  "Celestial Conduit": 4,
+  "Spirit Link Totem": 2,
+  "Rewind": 2
+ },
+ "group_cooldown_claims": [
+  [
+   31.4,
+   "Jaysonbc",
+   "Restoral",
+   0
+  ],
+  [
+   37.6,
+   "Fanleybc",
+   "Aura Mastery",
+   0
+  ],
+  [
+   104.2,
+   "Agdembc",
+   "Spirit Link Totem",
+   0
+  ],
+  [
+   111.0,
+   "Zenetbc",
+   "Rewind",
+   0
+  ],
+  [
+   324.5,
+   "Jaysonbc",
+   "Restoral",
+   0
+  ],
+  [
+   330.6,
+   "Agdembc",
+   "Spirit Link Totem",
+   0
+  ],
+  [
+   372.0,
+   "Zenetbc",
+   "Rewind",
+   0
+  ],
+  [
+   383.1,
+   "Fanleybc",
+   "Aura Mastery",
+   0
+  ]
+ ],
+ "slithering_flame": {
+  "hits": 273,
+  "amount": 4068884,
+  "victims": 13
+ },
+ "deaths": 1,
+ "deaths_by_spell": {
+  "1288554": 1
+ },
+ "stand": {
+  "healer/later": {
+   "n": 450,
+   "boss_yd_median": 21.9,
+   "well_yd_median": 21.6,
+   "boss_well_yd_median": 8.0,
+   "in_reach_pct": 6.0,
+   "on_boss_pct": 43.3,
+   "in_reach_when_on_boss_pct": 8.7
+  },
+  "healer/s1": {
+   "n": 130,
+   "boss_yd_median": 15.9,
+   "well_yd_median": 22.8,
+   "boss_well_yd_median": 12.4,
+   "in_reach_pct": 13.1,
+   "on_boss_pct": 86.2,
+   "in_reach_when_on_boss_pct": 11.6
+  },
+  "melee/later": {
+   "n": 623,
+   "boss_yd_median": 7.4,
+   "well_yd_median": 14.1,
+   "boss_well_yd_median": 8.1,
+   "in_reach_pct": 53.1,
+   "on_boss_pct": 66.0,
+   "in_reach_when_on_boss_pct": 78.6
+  },
+  "melee/s1": {
+   "n": 182,
+   "boss_yd_median": 4.7,
+   "well_yd_median": 11.9,
+   "boss_well_yd_median": 12.4,
+   "in_reach_pct": 87.4,
+   "on_boss_pct": 100.0,
+   "in_reach_when_on_boss_pct": 87.4
+  },
+  "ranged/later": {
+   "n": 987,
+   "boss_yd_median": 24.3,
+   "well_yd_median": 26.2,
+   "boss_well_yd_median": 8.1,
+   "in_reach_pct": 4.6,
+   "on_boss_pct": 45.1,
+   "in_reach_when_on_boss_pct": 7.2
+  },
+  "ranged/s1": {
+   "n": 286,
+   "boss_yd_median": 20.9,
+   "well_yd_median": 26.9,
+   "boss_well_yd_median": 12.4,
+   "in_reach_pct": 6.6,
+   "on_boss_pct": 81.1,
+   "in_reach_when_on_boss_pct": 3.9
+  },
+  "tank/later": {
+   "n": 179,
+   "boss_yd_median": 23.0,
+   "well_yd_median": 24.3,
+   "boss_well_yd_median": 8.1,
+   "in_reach_pct": 34.6,
+   "on_boss_pct": 47.5,
+   "in_reach_when_on_boss_pct": 72.9
+  },
+  "tank/s1": {
+   "n": 52,
+   "boss_yd_median": 8.4,
+   "well_yd_median": 18.3,
+   "boss_well_yd_median": 12.4,
+   "in_reach_pct": 61.5,
+   "on_boss_pct": 73.1,
+   "in_reach_when_on_boss_pct": 78.9
+  }
+ },
+ "barrages": [
+  {
+   "t": 28.0,
+   "target": "Halseybc",
+   "boss_well_yd_max": 10.8,
+   "boss_well_yd_median": 10.8,
+   "samples": 50,
+   "events": [
+    "-0.0 Halseybc walk_out spot",
+    "6.0 Elrondbc tank_swap walk_out taunted",
+    "8.0 Halseybc tank_swap stacks taunted"
+   ]
+  },
+  {
+   "t": 64.0,
+   "target": "Elrondbc",
+   "boss_well_yd_max": 12.4,
+   "boss_well_yd_median": 12.4,
+   "samples": 50,
+   "events": [
+    "-0.0 Elrondbc walk_out spot"
+   ]
+  },
+  {
+   "t": 100.0,
+   "target": "Elrondbc",
+   "boss_well_yd_max": 15.8,
+   "boss_well_yd_median": 15.8,
+   "samples": 50,
+   "events": [
+    "0.0 Elrondbc walk_out spot",
+    "6.0 Halseybc tank_swap walk_out taunted"
+   ]
+  },
+  {
+   "t": 323.0,
+   "target": "Elrondbc",
+   "boss_well_yd_max": 8.2,
+   "boss_well_yd_median": 8.1,
+   "samples": 50,
+   "events": [
+    "1.6 Halseybc tank_swap stacks taunted"
+   ]
+  },
+  {
+   "t": 351.0,
+   "target": "Elrondbc",
+   "boss_well_yd_max": 12.2,
+   "boss_well_yd_median": 7.9,
+   "samples": 100,
+   "events": [
+    "0.0 Elrondbc walk_out no_spot",
+    "0.1 Elrondbc walk_out spot"
+   ]
+  },
+  {
+   "t": 403.0,
+   "target": "Halseybc",
+   "boss_well_yd_max": 10.6,
+   "boss_well_yd_median": 10.6,
+   "samples": 100,
+   "events": [
+    "0.0 Halseybc walk_out short_step"
+   ]
+  },
+  {
+   "t": 431.0,
+   "target": "Halseybc",
+   "boss_well_yd_max": 18.7,
+   "boss_well_yd_median": 10.9,
+   "samples": 100,
+   "events": [
+    "0.0 Halseybc walk_out short_step"
+   ]
+  }
+ ],
+ "boss_events": [
+  [
+   3.0,
+   "Soulcoil Ignition"
+  ],
+  [
+   75.9,
+   "Soulcoil Ignition"
+  ],
+  [
+   126.6,
+   "Ritual of Awakening"
+  ],
+  [
+   291.0,
+   "Invoke"
+  ],
+  [
+   339.0,
+   "Invoke"
+  ],
+  [
+   371.0,
+   "Invoke"
+  ],
+  [
+   419.1,
+   "Invoke"
+  ],
+  [
+   451.1,
+   "Invoke"
+  ]
+ ],
+ "raid_cooldowns_after_event": [
+  [
+   31.4,
+   "Restoral",
+   "Jaysonbc",
+   "Soulcoil Ignition",
+   28.4
+  ],
+  [
+   37.6,
+   "Aura Mastery",
+   "Fanleybc",
+   "Soulcoil Ignition",
+   34.6
+  ],
+  [
+   70.8,
+   "Celestial Conduit",
+   "Jaysonbc",
+   "Soulcoil Ignition",
+   67.8
+  ],
+  [
+   104.2,
+   "Spirit Link Totem",
+   "Agdembc",
+   "Soulcoil Ignition",
+   28.3
+  ],
+  [
+   111.0,
+   "Rewind",
+   "Zenetbc",
+   "Soulcoil Ignition",
+   35.1
+  ],
+  [
+   191.3,
+   "Celestial Conduit",
+   "Jaysonbc",
+   "Ritual of Awakening",
+   64.7
+  ],
+  [
+   288.1,
+   "Celestial Conduit",
+   "Jaysonbc",
+   "Ritual of Awakening",
+   161.5
+  ],
+  [
+   324.5,
+   "Restoral",
+   "Jaysonbc",
+   "Invoke",
+   33.5
+  ],
+  [
+   330.6,
+   "Spirit Link Totem",
+   "Agdembc",
+   "Invoke",
+   39.6
+  ],
+  [
+   372.0,
+   "Rewind",
+   "Zenetbc",
+   "Invoke",
+   1.0
+  ],
+  [
+   383.1,
+   "Aura Mastery",
+   "Fanleybc",
+   "Invoke",
+   12.1
+  ],
+  [
+   384.7,
+   "Celestial Conduit",
+   "Jaysonbc",
+   "Invoke",
+   13.7
+  ]
+ ],
+ "essence_rend_detail": [
+  [
+   21.5,
+   "Wgdruidbc",
+   "dispelled",
+   1.5
+  ],
+  [
+   22.5,
+   "Korbanbc",
+   "dispelled",
+   2.5
+  ],
+  [
+   22.6,
+   "Zenetbc",
+   "dispelled",
+   2.6
+  ],
+  [
+   22.7,
+   "Agdembc",
+   "dispelled",
+   2.7
+  ],
+  [
+   64.0,
+   "Hrdruidbc",
+   "dispelled",
+   4.0
+  ],
+  [
+   69.6,
+   "Joelbc",
+   "dispelled",
+   9.6
+  ],
+  [
+   75.5,
+   "Wgwarrbc",
+   "expires",
+   15.5
+  ],
+  [
+   75.5,
+   "Zenetbc",
+   "expires",
+   15.5
+  ],
+  [
+   101.6,
+   "Hrdruidbc",
+   "dispelled",
+   1.6
+  ],
+  [
+   103.2,
+   "Keelorbc",
+   "dispelled",
+   3.2
+  ],
+  [
+   115.5,
+   "Korbanbc",
+   "expires",
+   15.5
+  ],
+  [
+   115.5,
+   "Argyllbc",
+   "expires",
+   15.5
+  ],
+  [
+   353.0,
+   "Keelorbc",
+   "expires",
+   15.5
+  ],
+  [
+   353.0,
+   "Joelbc",
+   "expires",
+   15.5
+  ],
+  [
+   353.0,
+   "Wghuntbc",
+   "expires",
+   15.5
+  ],
+  [
+   353.0,
+   "Kevynbc",
+   "expires",
+   15.5
+  ],
+  [
+   419.1,
+   "Wgdruidbc",
+   "dispelled",
+   1.6
+  ],
+  [
+   433.0,
+   "Benesbc",
+   "expires",
+   15.5
+  ],
+  [
+   433.0,
+   "Hrwarrbc",
+   "expires",
+   15.5
+  ],
+  [
+   433.0,
+   "Sarsambc",
+   "expires",
+   15.5
+  ]
+ ],
+ "essence_rend_dispel_s": {
+  "n": 9,
+  "median": 2.6,
+  "dispelled_share": 0.45
+ },
+ "essence_rend_dispel_well_yd_median": 35.8
+}
