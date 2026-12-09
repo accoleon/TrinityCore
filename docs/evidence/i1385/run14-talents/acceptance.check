@@ -1,0 +1,6 @@
+db "SELECT COUNT(*) FROM updates WHERE name IN ('2026_12_08_15_characters_bot_talent_retail_lfr_builds.sql','2026_12_08_17_characters_bot_rotation_retail_builds.sql')" == 2
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_08_32_world_mage_arcane_salvo_orb.sql'" == 1
+db "SELECT COUNT(*) FROM bot_talent_named_build WHERE name LIKE '%-default'" == 34
+db world "SELECT COUNT(*) FROM spell_script_names WHERE ScriptName IN ('spell_mage_arcane_salvo_grant','spell_mage_prismatic_bolt','spell_mage_prismatic_bolt_override','spell_warl_summon_darkglare_malefic_grasp','spell_evo_deep_breath','spell_evo_deep_breath_damage')" == 8
+db world "SELECT COUNT(*) FROM areatrigger_create_properties WHERE Id=1612 AND ScriptName='at_mage_arcane_orb'" == 1
+log Server.log "talent_named_build.*problem" == 0
