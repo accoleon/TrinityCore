@@ -1153,6 +1153,8 @@ void Player::setDeathState(DeathState s)
         SetPower(POWER_COMBO_POINTS, 0);
 
         ClearResurrectRequestData();
+        // A resurrection accepted before this death does not run when its teleport lands.
+        m_DelayedOperations &= ~DELAYED_RESURRECT_PLAYER;
 
         //FIXME: is pet dismissed at dying or releasing spirit? if second, add setDeathState(DEAD) to HandleRepopRequest and define pet unsummon here with (s == DEAD)
         RemovePet(nullptr, PET_SAVE_NOT_IN_SLOT, true);
@@ -27833,6 +27835,12 @@ void Player::ResurrectUsingRequestData()
 
 void Player::ResurrectUsingRequestDataImpl()
 {
+    // The request can be gone by the time a delayed resurrection runs (a decline, a death, or a
+    // bot's answer cleared it while the teleport waited for its acknowledgement), and a player
+    // revived another way meanwhile is not resurrected again: the player is left as it is.
+    if (!_resurrectionData || IsAlive())
+        return;
+
     // save health and mana before resurrecting, _resurrectionData can be erased
     uint32 resurrectHealth = _resurrectionData->Health;
     uint32 resurrectMana = _resurrectionData->Mana;
