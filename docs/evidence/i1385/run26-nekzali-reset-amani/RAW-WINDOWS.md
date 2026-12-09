@@ -13,3 +13,9 @@ The raw logs are archived outside the tree under
 | boot3-Server.log | 8c1dc00f9f0707d52783cf6ac587946e | boot 3: encounters 6-9 (revive after the teleport lands) |
 | boot3-Bots.log | 61a1cc02a17f216e8515c9c022e2f859 | boot 3 bot lines |
 | boot3-bots-events.sqlite | dd505642a740e7404135aada5d77274e | events DB, encounters 1-9 |
+| boot4-Server.log | 9886ca64f9c8eb7cd5249d52cabf3b91 | boot 4: encounters 10-11 (pack re-opened only within the pull range) |
+| boot4-Bots.log | b6401974997900a62dfb814162e0f77c | boot 4 bot lines, rotated files concatenated |
+| boot4-bots-events.sqlite | 2746bcc811414006836be9b61fcef65f | events DB, encounters 1-11 |
+| boot5-Server.log | 6bb914790fd912eef70fdfdf91e37efd | boot 5: encounters 14-17 (left-over casters join the walking adds) |
+| boot5-Bots.log | 682572a7c59b338df0833ef4e60bfa67 | boot 5 bot lines, rotated files concatenated |
+| boot5-bots-events.sqlite | ad73cba9443317c0e86fd90b58799e26 | events DB, encounters 1-17 |
