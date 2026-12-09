@@ -1675,8 +1675,6 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
 
     // A walk across an engaged encounter's no-go disk goes round it.
     BotEncounter::DetourFor(bot, x, y, z);
-    // A far walk to a drop link's foot aims at the link's near mouth.
-    AimAtDropMouth(bot, x, y, z);
 
     ObjectGuid const guid = bot->GetGUID();
     SteerState st;
@@ -1684,6 +1682,10 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
         std::lock_guard<std::mutex> lock(StateLock);
         st = States[guid];
     }
+    // A far walk to a drop link's foot aims at the link's near mouth; a flight to the foot (an air leg, a flying bot) keeps
+    // its own target.
+    if (!st.AirLeg && !bot->IsFlying())
+        AimAtDropMouth(bot, x, y, z);
 
     uint32 const now = getMSTime();
     bool const events = sBotEventLog->Enabled();
