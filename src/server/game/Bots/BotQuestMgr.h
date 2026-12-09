@@ -968,6 +968,9 @@ private:
         // of being taken for the teleport.
         Position ClickCastFrom;
         uint32 ClickCastUseStep = UINT32_MAX;
+        // The object a quest-bound plain use last touched and when: a repeat on it within BOT_CLICK_REUSE_MS is held.
+        ObjectGuid PlainUseGuid;
+        uint32 PlainUseMs = 0;
         uint8 ClickCastUses = 0;
         // A `click` step whose object's use credited nothing on the spot: the step index whose use already had
         // BOT_CLICK_CREDIT_WAIT_MS for a credit its spell, scene or script delivers later (the Nether Crucible's
