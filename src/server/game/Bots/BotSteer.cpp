@@ -936,6 +936,31 @@ namespace
         return false;
     }
 
+    // A target at the foot of a one-way `drop` link (within NAV_LINK_FOOT_YD of its far mouth, 3D) is reached only
+    // through the drop when the foot is a navmesh island (the Opalcreg pit floor). Past NAV_LINK_CONSIDER_YD of the near
+    // mouth PlanNavLink does not see the link, and the walk toward the foot follows the production query's partial
+    // corridor to the explored polygon nearest it: from Dornogal a dead end in its west hall (2271.2, -2492.3, 195.7),
+    // 650 yd from the pit. There the walk aims at the near mouth instead; within NAV_LINK_CONSIDER_YD of it the target
+    // is the foot again and PlanNavLink takes the drop. A bot within NAV_LINK_CONSIDER_YD of the foot walks to it.
+    constexpr float NAV_LINK_FOOT_YD = 8.0f;
+
+    bool AimAtDropMouth(Player* bot, float& x, float& y, float& z)
+    {
+        if (bot->GetMap()->Instanceable() || bot->GetExactDist(x, y, z) <= NAV_LINK_CONSIDER_YD)
+            return false;
+        for (BotDungeonMgr::NavLink const& link : sBotDungeonMgr->CopyNavLinks(bot->GetMapId()))
+        {
+            if (link.Kind != "drop" || G3D::Vector3(link.Bx - x, link.By - y, link.Bz - z).length() > NAV_LINK_FOOT_YD
+                || bot->GetExactDist(link.Ax, link.Ay, link.Az) <= NAV_LINK_CONSIDER_YD)
+                continue;
+            x = link.Ax;
+            y = link.Ay;
+            z = link.Az;
+            return true;
+        }
+        return false;
+    }
+
     bool PrepareSlowFall(Player* bot, uint32 objectEntry, std::string& how)
     {
         if (bot->HasAuraType(SPELL_AURA_FEATHER_FALL))
@@ -1650,6 +1675,8 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
 
     // A walk across an engaged encounter's no-go disk goes round it.
     BotEncounter::DetourFor(bot, x, y, z);
+    // A far walk to a drop link's foot aims at the link's near mouth.
+    AimAtDropMouth(bot, x, y, z);
 
     ObjectGuid const guid = bot->GetGUID();
     SteerState st;
