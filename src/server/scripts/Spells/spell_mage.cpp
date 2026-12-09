@@ -152,6 +152,33 @@ enum MageSpells
     SPELL_MAGE_ARCANE_SURGE                      = 365350,
     SPELL_MAGE_ARCANE_SURGE_BUFF                 = 365362,
     SPELL_MAGE_AEGWYNNS_TECHNIQUE                = 1243507,
+    SPELL_MAGE_ARCANE_SALVO_TALENT               = 384452,
+    SPELL_MAGE_FOCUSING_CRYSTAL                  = 461257,
+    SPELL_MAGE_HIGH_VOLTAGE                      = 461248,
+    SPELL_MAGE_HIGH_VOLTAGE_ENERGIZE             = 461524,
+    SPELL_MAGE_OVERPOWERED_MISSILES_TALENT       = 1244329,
+    SPELL_MAGE_SPELLFIRE_SALVO                   = 1260616,
+    SPELL_MAGE_PYROCOSM                          = 1260673,
+    SPELL_MAGE_METEORITE_MISSILE                 = 449560,
+    SPELL_MAGE_PRISMATIC_BOLT_CLEARCASTING       = 1295944,
+    SPELL_MAGE_BRAINSTORM                        = 461261,
+    SPELL_MAGE_BRAINSTORM_BUFF                   = 461531,
+    SPELL_MAGE_ARCANE_SOUL_ENERGIZE              = 453413,
+    SPELL_MAGE_MEMORY_OF_ALAR                    = 449619,
+    SPELL_MAGE_INVOCATION_ARCANE_PHOENIX         = 448658,
+    SPELL_MAGE_ARCANE_PHOENIX                    = 448659,
+    SPELL_MAGE_PHOENIX_ARCANE_BARRAGE            = 450499,
+    SPELL_MAGE_PHOENIX_PYROBLAST                 = 450461,
+    SPELL_MAGE_PHOENIX_ARCANE_SURGE              = 453326,
+    SPELL_MAGE_PHOENIX_GREATER_PYROBLAST         = 450421,
+    SPELL_MAGE_PHOENIX_METEORITE_MISSILE         = 456137,
+    SPELL_MAGE_SPELLFIRE_SPHERES                 = 448601,
+    SPELL_MAGE_SPELLFIRE_SPHERE                  = 448604,
+    SPELL_MAGE_CODEX_OF_THE_SUNSTRIDERS          = 449382,
+    SPELL_MAGE_SAVOR_THE_MOMENT                  = 449412,
+    SPELL_MAGE_MANA_CASCADE                      = 449293,
+    SPELL_MAGE_MANA_CASCADE_BUFF                 = 449322,
+    SPELL_MAGE_ASHES_OF_INSPIRATION              = 1260272,
     SPELL_MAGE_WILDFIRE_TALENT                   = 383489,
     SPELL_MAGE_WINTERS_CHILL                     = 228358,
 
@@ -171,6 +198,11 @@ enum MageSpells
     SPELL_MAGE_MASTERY_FREEZE_SHATTER            = 1246752,
     SPELL_MAGE_SHATTER                           = 1246769,
     SPELL_MAGE_SHATTER_DAMAGE                    = 1246949
+};
+
+enum MageCreatures
+{
+    NPC_MAGE_ARCANE_PHOENIX                      = 223453
 };
 
 // --- Frost: the mastery's two bonuses -------------
@@ -312,6 +344,102 @@ struct ArcaneChargeRead
     }
 };
 
+namespace ArcaneProcs
+{
+// Overpowered Missiles 1277009 gained while Arcane Missiles channels waits for the channel to end, so it empowers the
+// next channel rather than the rest of the current one.
+static void ApplyOverpoweredMissiles(Unit* caster)
+{
+    Spell const* channel = caster->GetCurrentSpell(CURRENT_CHANNELED_SPELL);
+    if (channel && channel->GetSpellInfo()->Id == SPELL_MAGE_ARCANE_MISSILES)
+    {
+        caster->m_Events.AddEventAtOffset([caster]() { ApplyOverpoweredMissiles(caster); }, 100ms);
+        return;
+    }
+    caster->CastSpell(caster, SPELL_MAGE_OVERPOWERED_MISSILES, TRIGGERED_FULL_MASK);
+}
+
+// Every Clearcasting 263725 gain of an Arcane mage goes through here: the buff, Brainstorm 461261's Intellect buff, and
+// Overpowered Missiles 1244329's effect 0 chance. `source` names the gain in the `Bot.Debug.SpellHits`
+// `Combat.metrics.clearcasting_gain` row.
+static void GrantClearcasting(Unit* caster, std::string_view source, Spell const* triggeringSpell = nullptr)
+{
+    Aura const* before = caster->GetAura(SPELL_MAGE_CLEARCASTING_BUFF);
+    int32 const stacksBefore = before ? before->GetStackAmount() : 0;
+
+    caster->CastSpell(caster, SPELL_MAGE_CLEARCASTING_BUFF, CastSpellExtraArgsInit{
+        .TriggerFlags = TRIGGERED_FULL_MASK,
+        .TriggeringSpell = triggeringSpell
+    });
+
+    if (caster->HasAura(SPELL_MAGE_BRAINSTORM))
+        caster->CastSpell(caster, SPELL_MAGE_BRAINSTORM_BUFF, TRIGGERED_FULL_MASK);
+
+    if (AuraEffect const* overpowered = caster->GetAuraEffect(SPELL_MAGE_OVERPOWERED_MISSILES_TALENT, EFFECT_0))
+        if (roll_chance(overpowered->GetAmount()))
+            ApplyOverpoweredMissiles(caster);
+
+    if (ArcaneChargeRead::Wanted(caster))
+        BotEvent("Combat", "metrics", "clearcasting_gain").Bot(caster->ToPlayer()).Str("source", std::string(source))
+            .Int("stacks_before", stacksBefore).Emit();
+}
+
+// Adds `stacks` of Arcane Salvo 1242974, creating the aura first when it is not up.
+static void AddArcaneSalvo(Unit* caster, int32 stacks, Spell const* triggeringSpell = nullptr)
+{
+    if (stacks <= 0)
+        return;
+
+    Aura* salvo = caster->GetAura(SPELL_MAGE_ARCANE_SALVO);
+    if (!salvo)
+    {
+        caster->CastSpell(caster, SPELL_MAGE_ARCANE_SALVO, CastSpellExtraArgsInit{
+            .TriggerFlags = TRIGGERED_FULL_MASK,
+            .TriggeringSpell = triggeringSpell
+        });
+        salvo = caster->GetAura(SPELL_MAGE_ARCANE_SALVO);
+        --stacks;
+    }
+    if (salvo && stacks > 0)
+        salvo->ModStackAmount(stacks);
+}
+
+// Mana Cascade 449293: each application of the haste buff 449322 lasts its own duration ("Multiple applications may
+// overlap"), so every stack added here is taken off again when that duration ends.
+static void AddManaCascade(Unit* caster, int32 stacks)
+{
+    if (stacks <= 0 || !caster->HasAura(SPELL_MAGE_MANA_CASCADE))
+        return;
+
+    SpellInfo const* buffInfo = sSpellMgr->GetSpellInfo(SPELL_MAGE_MANA_CASCADE_BUFF, DIFFICULTY_NONE);
+    if (!buffInfo)
+        return;
+
+    for (int32 i = 0; i < stacks; ++i)
+    {
+        if (Aura* buff = caster->GetAura(SPELL_MAGE_MANA_CASCADE_BUFF))
+            buff->ModStackAmount(1);
+        else
+            caster->CastSpell(caster, SPELL_MAGE_MANA_CASCADE_BUFF, TRIGGERED_FULL_MASK);
+    }
+
+    caster->m_Events.AddEventAtOffset([caster, stacks]()
+    {
+        if (Aura* buff = caster->GetAura(SPELL_MAGE_MANA_CASCADE_BUFF))
+            buff->ModStackAmount(-stacks, AURA_REMOVE_BY_EXPIRE, false);
+    }, Milliseconds(buffInfo->GetMaxDuration()));
+}
+
+// A Meteorite 449559: the missile 449560 at the target's position, whose effect 2 lands Meteorite 449569 there.
+static void CastMeteorite(Unit* caster, Unit* target, Spell const* triggeringSpell)
+{
+    caster->CastSpell(target->GetPosition(), SPELL_MAGE_METEORITE_MISSILE, CastSpellExtraArgsInit{
+        .TriggerFlags = TRIGGERED_FULL_MASK,
+        .TriggeringSpell = triggeringSpell
+    });
+}
+}
+
 // 44425 - Arcane Barrage
 class spell_mage_arcane_barrage : public SpellScript
 {
@@ -388,7 +516,7 @@ class spell_mage_arcane_barrage : public SpellScript
                 });
 
         // Glorious Incandescence 449394: effect 5's count of Meteorites per effect 4's Arcane Salvo stacks consumed, each
-        // landing on the Barrage's target (Meteorite 449569 hits the enemies around that point).
+        // falling on the Barrage's target (Meteorite 449569 hits the enemies around the point it lands on).
         if (Aura const* incandescence = caster->GetAura(SPELL_MAGE_GLORIOUS_INCANDESCENCE))
         {
             SpellInfo const* talent = incandescence->GetSpellInfo();
@@ -398,15 +526,35 @@ class spell_mage_arcane_barrage : public SpellScript
                 int32 const stacksPer = std::max<int32>(1, int32(talent->GetEffect(EFFECT_4).CalcValue(caster)));
                 int32 const meteorites = (_salvo / stacksPer) * std::max<int32>(1, int32(talent->GetEffect(EFFECT_5).CalcValue(caster)));
                 for (int32 i = 0; i < meteorites; ++i)
-                    caster->CastSpell(target->GetPosition(), SPELL_MAGE_METEORITE_DAMAGE, CastSpellExtraArgsInit{
-                        .TriggerFlags = TRIGGERED_FULL_MASK,
-                        .TriggeringSpell = GetSpell()
-                    });
+                    ArcaneProcs::CastMeteorite(caster, target, GetSpell());
             }
         }
 
         if (!caster->HasAura(SPELL_MAGE_ARCANE_SOUL))
             caster->RemoveAurasDueToSpell(SPELL_MAGE_ARCANE_SALVO);
+    }
+
+    // Arcane Soul 451038 (Memory of Al'ar): "Arcane Barrage grants Clearcasting and generates $s1 Arcane Charges. Each
+    // cast of Arcane Barrage grants $s2 stacks of Arcane Salvo". The charges come after the cast spent its own.
+    void HandleArcaneSoul()
+    {
+        Unit* caster = GetCaster();
+        if (GetSpell()->IsTriggered())
+            return;
+
+        ArcaneProcs::AddManaCascade(caster, 1);
+
+        Aura const* soul = caster->GetAura(SPELL_MAGE_ARCANE_SOUL);
+        if (!soul)
+            return;
+
+        ArcaneProcs::GrantClearcasting(caster, "arcane_soul", GetSpell());
+        caster->CastSpell(caster, SPELL_MAGE_ARCANE_SOUL_ENERGIZE, CastSpellExtraArgsInit{
+            .TriggerFlags = TRIGGERED_FULL_MASK,
+            .TriggeringSpell = GetSpell()
+        });
+        if (AuraEffect const* salvo = soul->GetEffect(EFFECT_1))
+            ArcaneProcs::AddArcaneSalvo(caster, salvo->GetAmount(), GetSpell());
     }
 
     void Register() override
@@ -417,6 +565,7 @@ class spell_mage_arcane_barrage : public SpellScript
         OnEffectLaunchTarget += SpellEffectFn(spell_mage_arcane_barrage::MarkPrimaryTarget, EFFECT_1, SPELL_EFFECT_DUMMY);
         AfterCast += SpellCastFn(spell_mage_arcane_barrage::ConsumeArcaneCharges);
         AfterCast += SpellCastFn(spell_mage_arcane_barrage::ConsumeArcaneSalvo);
+        AfterCast += SpellCastFn(spell_mage_arcane_barrage::HandleArcaneSoul);
     }
 
     ObjectGuid _primaryTarget;
@@ -425,7 +574,7 @@ class spell_mage_arcane_barrage : public SpellScript
 };
 
 // 30451 - Arcane Blast
-// Only the `Bot.Debug.SpellHits` Arcane Charge read (the charge it builds is its own effect 1).
+// The `Bot.Debug.SpellHits` Arcane Charge read (the charge it builds is its own effect 1) and Mana Cascade.
 class spell_mage_arcane_blast : public SpellScript
 {
     void ReadArcaneCharges()
@@ -440,10 +589,18 @@ class spell_mage_arcane_blast : public SpellScript
             _read.Emit(GetCaster(), GetSpellInfo()->Id, GetHitUnit(), GetHitDamage(), true);
     }
 
+    // Mana Cascade 449293: casting Arcane Blast grants a stack of its haste buff.
+    void HandleManaCascade()
+    {
+        if (!GetSpell()->IsTriggered())
+            ArcaneProcs::AddManaCascade(GetCaster(), 1);
+    }
+
     void Register() override
     {
         OnCast += SpellCastFn(spell_mage_arcane_blast::ReadArcaneCharges);
         OnEffectHitTarget += SpellEffectFn(spell_mage_arcane_blast::EmitRead, EFFECT_0, SPELL_EFFECT_SCHOOL_DAMAGE);
+        AfterCast += SpellCastFn(spell_mage_arcane_blast::HandleManaCascade);
     }
 
     ArcaneChargeRead _read;
@@ -472,22 +629,7 @@ class spell_mage_arcane_salvo_grant : public SpellScript
         SpellEffIndex const index = GetSpellInfo()->Id == SPELL_MAGE_ARCANE_ORB ? EFFECT_1
             : GetSpellInfo()->Id == SPELL_MAGE_PRISMATIC_BOLT ? EFFECT_2 : EFFECT_0;
         AuraEffect const* grants = caster->GetAuraEffect(SPELL_MAGE_ARCANE_SALVO_GRANTS, index);
-        int32 stacks = grants ? grants->GetAmount() : 0;
-        if (stacks <= 0)
-            return;
-
-        Aura* salvo = caster->GetAura(SPELL_MAGE_ARCANE_SALVO);
-        if (!salvo)
-        {
-            caster->CastSpell(caster, SPELL_MAGE_ARCANE_SALVO, CastSpellExtraArgsInit{
-                .TriggerFlags = TRIGGERED_FULL_MASK,
-                .TriggeringSpell = GetSpell()
-            });
-            salvo = caster->GetAura(SPELL_MAGE_ARCANE_SALVO);
-            --stacks;
-        }
-        if (salvo && stacks > 0)
-            salvo->ModStackAmount(stacks);
+        ArcaneProcs::AddArcaneSalvo(caster, grants ? grants->GetAmount() : 0, GetSpell());
     }
 
     void Register() override
@@ -497,7 +639,9 @@ class spell_mage_arcane_salvo_grant : public SpellScript
 };
 
 // 1295924 - Prismatic Bolt
-// Casting it spends the override 1295942 that put it on the Arcane Blast button.
+// Casting it spends the override 1295942 that put it on the Arcane Blast button, grants a Mana Cascade 449293 stack and,
+// with the second Prismatic Bolt talent 1295944, Clearcasting. Live grants that Clearcasting on every cast: effect 0's
+// 50% is the tooltip only (retail combat logs show a gain with nearly every Prismatic Bolt cast).
 class spell_mage_prismatic_bolt : public SpellScript
 {
     bool Validate(SpellInfo const* /*spellInfo*/) override
@@ -507,7 +651,14 @@ class spell_mage_prismatic_bolt : public SpellScript
 
     void Spend() const
     {
-        GetCaster()->RemoveAurasDueToSpell(SPELL_MAGE_PRISMATIC_BOLT_OVERRIDE);
+        Unit* caster = GetCaster();
+        caster->RemoveAurasDueToSpell(SPELL_MAGE_PRISMATIC_BOLT_OVERRIDE);
+        if (GetSpell()->IsTriggered())
+            return;
+
+        ArcaneProcs::AddManaCascade(caster, 1);
+        if (caster->HasAura(SPELL_MAGE_PRISMATIC_BOLT_CLEARCASTING))
+            ArcaneProcs::GrantClearcasting(caster, "prismatic_bolt", GetSpell());
     }
 
     void Register() override
@@ -584,9 +735,34 @@ class spell_mage_arcane_missiles : public AuraScript
 
     void HandleWave(AuraEffect const* aurEff)
     {
-        if (Unit* caster = GetCaster())
-            caster->CastSpell(GetTarget(), SPELL_MAGE_ARCANE_MISSILES_DAMAGE, CastSpellExtraArgs(aurEff)
-                .SetTriggerFlags(TRIGGERED_FULL_MASK));
+        Unit* caster = GetCaster();
+        if (!caster)
+            return;
+
+        caster->CastSpell(GetTarget(), SPELL_MAGE_ARCANE_MISSILES_DAMAGE, CastSpellExtraArgs(aurEff)
+            .SetTriggerFlags(TRIGGERED_FULL_MASK));
+
+        // Arcane Salvo 384452: each wave grants a stack; Focusing Crystal 461257: effect 0's chance of effect 1's more;
+        // an Overpowered Missiles 1277009 channel: 1244329's effect 1 more per wave, one more with Spellfire Salvo 1260616.
+        int32 salvo = caster->HasAura(SPELL_MAGE_ARCANE_SALVO_TALENT) ? 1 : 0;
+        if (AuraEffect const* crystal = caster->GetAuraEffect(SPELL_MAGE_FOCUSING_CRYSTAL, EFFECT_0))
+            if (roll_chance(crystal->GetAmount()))
+                if (AuraEffect const* more = caster->GetAuraEffect(SPELL_MAGE_FOCUSING_CRYSTAL, EFFECT_1))
+                    salvo += more->GetAmount();
+        if (_overpowered)
+            if (AuraEffect const* more = caster->GetAuraEffect(SPELL_MAGE_OVERPOWERED_MISSILES_TALENT, EFFECT_1))
+                salvo += more->GetAmount() + (caster->HasAura(SPELL_MAGE_SPELLFIRE_SALVO) ? 1 : 0);
+        ArcaneProcs::AddArcaneSalvo(caster, salvo);
+
+        // High Voltage 461248: effect 0's chance per wave of an Arcane Charge (461524).
+        if (AuraEffect const* voltage = caster->GetAuraEffect(SPELL_MAGE_HIGH_VOLTAGE, EFFECT_0))
+            if (roll_chance(voltage->GetAmount()))
+                caster->CastSpell(caster, SPELL_MAGE_HIGH_VOLTAGE_ENERGIZE, TRIGGERED_FULL_MASK);
+
+        // Pyrocosm 1260673: effect 0's chance per wave of a Meteorite on the target.
+        if (AuraEffect const* pyrocosm = caster->GetAuraEffect(SPELL_MAGE_PYROCOSM, EFFECT_0))
+            if (roll_chance(pyrocosm->GetAmount()))
+                ArcaneProcs::CastMeteorite(caster, GetTarget(), nullptr);
     }
 
     void PreventEmptyTrigger(AuraEffect const* /*aurEff*/)
@@ -594,11 +770,29 @@ class spell_mage_arcane_missiles : public AuraScript
         PreventDefaultAction();
     }
 
+    // Overpowered Missiles 1277009 empowers the channel that starts with it up and ends with that channel.
+    void AfterApply(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        if (Unit* caster = GetCaster())
+            _overpowered = caster->HasAura(SPELL_MAGE_OVERPOWERED_MISSILES);
+    }
+
+    void AfterRemove(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        if (_overpowered)
+            if (Unit* caster = GetCaster())
+                caster->RemoveAurasDueToSpell(SPELL_MAGE_OVERPOWERED_MISSILES);
+    }
+
     void Register() override
     {
         OnEffectPeriodic += AuraEffectPeriodicFn(spell_mage_arcane_missiles::HandleWave, EFFECT_0, SPELL_AURA_PERIODIC_DUMMY);
         OnEffectPeriodic += AuraEffectPeriodicFn(spell_mage_arcane_missiles::PreventEmptyTrigger, EFFECT_1, SPELL_AURA_PERIODIC_TRIGGER_SPELL);
+        AfterEffectApply += AuraEffectApplyFn(spell_mage_arcane_missiles::AfterApply, EFFECT_0, SPELL_AURA_PERIODIC_DUMMY, AURA_EFFECT_HANDLE_REAL);
+        AfterEffectRemove += AuraEffectRemoveFn(spell_mage_arcane_missiles::AfterRemove, EFFECT_0, SPELL_AURA_PERIODIC_DUMMY, AURA_EFFECT_HANDLE_REAL);
     }
+
+    bool _overpowered = false;
 };
 
 // 7268 - Arcane Missiles (the wave)
@@ -1053,7 +1247,7 @@ class spell_mage_clearcasting : public AuraScript
         return procced;
     }
 
-    void HandleProc(AuraEffect* aurEff, ProcEventInfo& eventInfo)
+    void HandleProc(AuraEffect* /*aurEff*/, ProcEventInfo& eventInfo)
     {
         // The default SPELL_AURA_DUMMY proc is the trigger-spell one, which only warns on TriggerSpell 0.
         PreventDefaultAction();
@@ -1068,12 +1262,14 @@ class spell_mage_clearcasting : public AuraScript
         {
             target->m_Events.AddEventAtOffset([target]()
             {
-                target->CastSpell(target, SPELL_MAGE_CLEARCASTING_BUFF, TRIGGERED_FULL_MASK);
+                ArcaneProcs::GrantClearcasting(target, "base_arcane_missiles");
             }, 1ms);
             return;
         }
 
-        target->CastSpell(target, SPELL_MAGE_CLEARCASTING_BUFF, aurEff);
+        ArcaneProcs::GrantClearcasting(target, spell ? (spell->GetSpellInfo()->Id == SPELL_MAGE_ARCANE_BARRAGE ? "base_arcane_barrage"
+            : spell->GetSpellInfo()->Id == SPELL_MAGE_ARCANE_BLAST ? "base_arcane_blast" : spell->GetSpellInfo()->Id == SPELL_MAGE_ARCANE_MISSILES
+            ? "base_arcane_missiles" : "base_other") : "base_other", spell);
     }
 
     void Register() override
@@ -2827,10 +3023,26 @@ class spell_mage_arcane_surge : public SpellScript
             .TriggerFlags = TRIGGERED_FULL_MASK,
             .TriggeringSpell = GetSpell()
         });
-        caster->CastSpell(caster, SPELL_MAGE_CLEARCASTING_BUFF, CastSpellExtraArgsInit{
-            .TriggerFlags = TRIGGERED_FULL_MASK,
-            .TriggeringSpell = GetSpell()
-        });
+
+        // Savor the Moment 449412: the buff lasts effect 0's milliseconds longer per Spellfire Sphere, up to effect 1's.
+        if (Aura* surge = caster->GetAura(SPELL_MAGE_ARCANE_SURGE_BUFF))
+            if (Aura const* spheres = caster->GetAura(SPELL_MAGE_SPELLFIRE_SPHERE))
+                if (AuraEffect const* perSphere = caster->GetAuraEffect(SPELL_MAGE_SAVOR_THE_MOMENT, EFFECT_0))
+                {
+                    int32 const cap = sSpellMgr->AssertSpellInfo(SPELL_MAGE_SAVOR_THE_MOMENT, DIFFICULTY_NONE)->GetEffect(EFFECT_1).CalcValue(caster);
+                    int32 const extra = std::min<int32>(spheres->GetStackAmount() * perSphere->GetAmount(), cap);
+                    surge->SetMaxDuration(surge->GetMaxDuration() + extra);
+                    surge->SetDuration(surge->GetDuration() + extra);
+                }
+
+        ArcaneProcs::GrantClearcasting(caster, "arcane_surge", GetSpell());
+
+        // Invocation: Arcane Phoenix 448658: the phoenix 448659 aids the mage for the duration of the Arcane Surge buff.
+        if (caster->HasAura(SPELL_MAGE_INVOCATION_ARCANE_PHOENIX))
+            caster->CastSpell(caster, SPELL_MAGE_ARCANE_PHOENIX, CastSpellExtraArgsInit{
+                .TriggerFlags = TRIGGERED_FULL_MASK,
+                .TriggeringSpell = GetSpell()
+            });
     }
 
     void Register() override
@@ -2855,16 +3067,172 @@ class spell_mage_touch_of_the_magi_aegwynns_technique : public SpellScript
 
     void HandleAfterCast() const
     {
-        GetCaster()->CastSpell(GetCaster(), SPELL_MAGE_CLEARCASTING_BUFF, CastSpellExtraArgsInit{
-            .TriggerFlags = TRIGGERED_FULL_MASK,
-            .TriggeringSpell = GetSpell()
-        });
+        ArcaneProcs::GrantClearcasting(GetCaster(), "aegwynns_technique", GetSpell());
     }
 
     void Register() override
     {
         AfterCast += SpellCastFn(spell_mage_touch_of_the_magi_aegwynns_technique::HandleAfterCast);
     }
+};
+
+// 449569 - Meteorite
+// Pyrocosm 1260673: "When a Meteorite lands, you have a $s5% chance to gain Clearcasting." Once per landing.
+class spell_mage_meteorite_pyrocosm : public SpellScript
+{
+    bool Load() override
+    {
+        return GetCaster()->HasAura(SPELL_MAGE_PYROCOSM);
+    }
+
+    void HandleLanding() const
+    {
+        Unit* caster = GetCaster();
+        if (AuraEffect const* chance = caster->GetAuraEffect(SPELL_MAGE_PYROCOSM, EFFECT_4))
+            if (roll_chance(chance->GetAmount()))
+                ArcaneProcs::GrantClearcasting(caster, "pyrocosm_meteorite", GetSpell());
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_mage_meteorite_pyrocosm::HandleLanding);
+    }
+};
+
+// 448601 - Spellfire Spheres
+// "Casting a damaging spell has a $s1% chance to conjure a Spellfire Sphere" (448604, its own stack cap). The talent's
+// proc is the harmful-spell one: the roll is made once per cast of the mage's own (not triggered) spell, on its first hit.
+class spell_mage_spellfire_spheres : public AuraScript
+{
+    bool CheckProc(AuraEffect const* aurEff, ProcEventInfo& eventInfo)
+    {
+        Spell const* spell = eventInfo.GetProcSpell();
+        if (!spell || spell->IsTriggered() || spell == _lastSpell)
+            return false;
+        _lastSpell = spell;
+        return roll_chance(aurEff->GetAmount());
+    }
+
+    void HandleProc(AuraEffect* /*aurEff*/, ProcEventInfo& /*eventInfo*/)
+    {
+        PreventDefaultAction();
+        GetTarget()->CastSpell(GetTarget(), SPELL_MAGE_SPELLFIRE_SPHERE, TRIGGERED_FULL_MASK);
+    }
+
+    void Register() override
+    {
+        DoCheckEffectProc += AuraCheckEffectProcFn(spell_mage_spellfire_spheres::CheckProc, EFFECT_0, SPELL_AURA_DUMMY);
+        OnEffectProc += AuraEffectProcFn(spell_mage_spellfire_spheres::HandleProc, EFFECT_0, SPELL_AURA_DUMMY);
+    }
+
+    Spell const* _lastSpell = nullptr;
+};
+
+// 448659 - Arcane Phoenix (Invocation: Arcane Phoenix 448658)
+// Effect 0 summons the phoenix 223453; effect 1 ticks once a second (its cast period) on the mage. The phoenix "aids you
+// for the duration of your Arcane Surge, casting random Arcane and Fire spells": the aura is stretched to the Arcane
+// Surge buff 365362, and each tick casts Arcane Barrage 450499 or Pyroblast 450461 at the mage's target. With Codex of
+// the Sunstriders 449382 it consumes the Spellfire Spheres 448604 when summoned and every other spell is an exceptional
+// one per sphere (Arcane Surge 453326, Greater Pyroblast 450421 or Meteorite 456137). Ashes of Inspiration 1260272 adds
+// Mana Cascade stacks per spell; Memory of Al'ar 449619 grants Arcane Soul 451038 when the phoenix expires. The spells
+// are cast from the mage, whose spell power the phoenix's spells use.
+class spell_mage_arcane_phoenix : public AuraScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_MAGE_PHOENIX_ARCANE_BARRAGE, SPELL_MAGE_PHOENIX_PYROBLAST, SPELL_MAGE_PHOENIX_ARCANE_SURGE,
+            SPELL_MAGE_PHOENIX_GREATER_PYROBLAST, SPELL_MAGE_PHOENIX_METEORITE_MISSILE, SPELL_MAGE_ARCANE_SOUL });
+    }
+
+    void AfterApply(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        Unit* caster = GetCaster();
+        if (!caster)
+            return;
+
+        if (Aura const* surge = caster->GetAura(SPELL_MAGE_ARCANE_SURGE_BUFF))
+        {
+            GetAura()->SetMaxDuration(surge->GetDuration());
+            GetAura()->SetDuration(surge->GetDuration());
+        }
+
+        if (caster->HasAura(SPELL_MAGE_CODEX_OF_THE_SUNSTRIDERS))
+            if (Aura const* spheres = caster->GetAura(SPELL_MAGE_SPELLFIRE_SPHERE))
+            {
+                _exceptional = spheres->GetStackAmount();
+                caster->RemoveAurasDueToSpell(SPELL_MAGE_SPELLFIRE_SPHERE);
+            }
+    }
+
+    void HandleTick(AuraEffect const* /*aurEff*/)
+    {
+        Unit* caster = GetCaster();
+        if (!caster)
+            return;
+
+        Unit* target = caster->GetVictim();
+        if (Player* player = caster->ToPlayer(); !target && player)
+            target = player->GetSelectedUnit();
+        if (!target || !caster->IsValidAttackTarget(target))
+            return;
+
+        bool const exceptional = (_spellsUsed++ % 2 == 1) && _exceptional > 0;
+        if (exceptional)
+        {
+            --_exceptional;
+            switch (urand(0, 2))
+            {
+                case 0:
+                    caster->CastSpell(target, SPELL_MAGE_PHOENIX_ARCANE_SURGE, TRIGGERED_FULL_MASK);
+                    break;
+                case 1:
+                    caster->CastSpell(target, SPELL_MAGE_PHOENIX_GREATER_PYROBLAST, TRIGGERED_FULL_MASK);
+                    break;
+                default:
+                    caster->CastSpell(target->GetPosition(), SPELL_MAGE_PHOENIX_METEORITE_MISSILE, TRIGGERED_FULL_MASK);
+                    break;
+            }
+        }
+        else
+            caster->CastSpell(target, urand(0, 1) ? SPELL_MAGE_PHOENIX_ARCANE_BARRAGE : SPELL_MAGE_PHOENIX_PYROBLAST, TRIGGERED_FULL_MASK);
+
+        if (Aura const* ashes = caster->GetAura(SPELL_MAGE_ASHES_OF_INSPIRATION))
+        {
+            int32 stacks = ashes->GetEffect(EFFECT_0) ? ashes->GetEffect(EFFECT_0)->GetAmount() : 0;
+            if (exceptional && ashes->GetEffect(EFFECT_1))
+                stacks += ashes->GetEffect(EFFECT_1)->GetAmount();
+            ArcaneProcs::AddManaCascade(caster, stacks);
+        }
+    }
+
+    void AfterRemove(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        Unit* caster = GetCaster();
+        if (!caster)
+            return;
+
+        std::list<Creature*> phoenixes;
+        caster->GetCreatureListWithEntryInGrid(phoenixes, NPC_MAGE_ARCANE_PHOENIX, 100.0f);
+        for (Creature* phoenix : phoenixes)
+            if (phoenix->GetOwnerGUID() == caster->GetGUID() || phoenix->GetCreatorGUID() == caster->GetGUID())
+                phoenix->DespawnOrUnsummon();
+
+        if (AuraEffect const* memory = caster->GetAuraEffect(SPELL_MAGE_MEMORY_OF_ALAR, EFFECT_0))
+            caster->CastSpell(caster, SPELL_MAGE_ARCANE_SOUL, CastSpellExtraArgsInit{
+                .TriggerFlags = TRIGGERED_FULL_MASK,
+                .SpellValueOverrides = { { SPELLVALUE_DURATION, memory->GetAmount() } }
+            });
+    }
+
+    void Register() override
+    {
+        AfterEffectApply += AuraEffectApplyFn(spell_mage_arcane_phoenix::AfterApply, EFFECT_1, SPELL_AURA_PERIODIC_DUMMY, AURA_EFFECT_HANDLE_REAL);
+        OnEffectPeriodic += AuraEffectPeriodicFn(spell_mage_arcane_phoenix::HandleTick, EFFECT_1, SPELL_AURA_PERIODIC_DUMMY);
+        AfterEffectRemove += AuraEffectRemoveFn(spell_mage_arcane_phoenix::AfterRemove, EFFECT_1, SPELL_AURA_PERIODIC_DUMMY, AURA_EFFECT_HANDLE_REAL);
+    }
+
+    int32 _spellsUsed = 0;
+    int32 _exceptional = 0;
 };
 
 // 33395 Water Elemental's Freeze
@@ -2942,6 +3310,9 @@ void AddSC_mage_spell_scripts()
     RegisterSpellScript(spell_mage_burning_determination);
     RegisterSpellAndAuraScriptPair(spell_mage_cauterize, spell_mage_cauterize_AuraScript);
     RegisterSpellScript(spell_mage_clearcasting);
+    RegisterSpellScript(spell_mage_meteorite_pyrocosm);
+    RegisterSpellScript(spell_mage_spellfire_spheres);
+    RegisterSpellScript(spell_mage_arcane_phoenix);
     RegisterSpellScript(spell_mage_cold_snap);
     RegisterSpellScript(spell_mage_comet_storm);
     RegisterSpellScript(spell_mage_comet_storm_damage);
