@@ -1,0 +1,19 @@
+Run 10 (slice i1385h) against run 9. Wing = finder proposal -> Ula'tek kill; pull span = Coiled Altar engage -> Ula'tek kill.
+Targets: The Coiled Altar <= 294 s, Ula'tek <= 486 s, wing <= 21.25 min.
+
+attempt code        pulls  Coiled Altar           Ula'tek               wing (proposal->kill)  pull span  raid dps Altar / Ula'tek
+2       106009bc6b  1,2    402.4 s (3 deaths)     399.7 s (0 deaths)    16.1 min               14.9 min   610.6k / 550.9k
+3       106009bc6b  3      403.1 s                - (stalled: Korban released to the entrance, his fight held the pull)
+4       8b8e16872f  4,5    418.7 s (7 deaths)     409.5 s (1 death)     16.7 min               15.4 min   614.9k / 545.3k
+5       8b8e16872f  6-8    791.5 s (12 Spirit Erasure deaths, wipe recovery stood down; new group, instance 4)
+                           398.7 s (pull 7)       680.7 s (pull 8; Ula'tek reset to 100% at t=220 s)  37.8 min  36.4 min  335.0k,669.9k / 417.9k
+6       8b8e16872f  9,10   423.1 s (5 deaths)     427.6 s (4 deaths)    17.0 min               15.6 min   558.9k / 518.1k
+run 9   -           1-6    394.4 / 417.2 / 414.2  613.1 / 889.4 / wipe  -
+
+Ula'tek observables (observables.*.out; run 9 pull 4 in observables.run9-pulls3-4.out):
+                        run 9 pull 4   r10 pull 2   r10 pull 5   r10 pull 8   r10 pull 10
+hazard open median/max  48.3/97.3%     1.3/1.7%     8.3/16.7%    8.0/14.4%    6.0/13.1%
+bots over 15%           23             0            1            0            0
+Ula'tek victim_height   -20000000      21.80        21.80        21.80        21.80
+Gore Rattle spell 0     forwarded rows none         none         none         none
+melee on Ula'tek        none           Hrwarr 29.3/min ... (spell 0 hits per melee player)
