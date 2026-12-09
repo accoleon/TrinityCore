@@ -1,0 +1,88 @@
+ name    hand   spell   arm    unbuffed_noncrit  min_hit  median_hit  max_hit   mult                                   auras
+------  ------  -----  ------  ----------------  -------  ----------  -------  ------  ---------------------------------------------------------------------
+Anders  main        0  AP/3.5                35     9683        9939    10262  6.5629  137025:461.000000,450427:4.000000,388674:4.000000
+Anders  main        0  AP/6                  24     6171        6373     6626  6.5629  137025:461.000000,450427:4.000000,388674:4.000000
+Anders  off         0  AP/6                  24     2946        3106     3261  3.2815  137025:461.000000,450427:4.000000,388674:4.000000
+Daelin  main        0  AP/3.5                13     1682        1683     1683    1.25  1267003:25.000000
+Daelin  main        0  AP/6                   9      981         981      982    1.25  1267003:25.000000
+Daelin  ranged     75  AP/3.5                22    27089       27723    28129    1.25  1267003:25.000000
+Daelin  ranged     75  AP/6                  37    17235       17847    18388    1.25  1267003:25.000000
+Hrwarr  main        0  AP/3.5                26     5041        5684     5915  2.5864  382900:6.000000,137050:144.000000
+Hrwarr  main        0  AP/6                  32     3066        3535     3735  2.5864  382900:6.000000,137050:144.000000
+Hrwarr  off         0  AP/3.5                22     3561        3876     3991  1.2932  382900:6.000000,137050:144.000000
+Hrwarr  off         0  AP/6                  18     2033        2379     2468  1.2932  382900:6.000000,137050:144.000000
+Kevyn   main        0  AP/6                  23     1128        1130     1130  1.4375  1264781:15.000000,1267003:25.000000
+Kevyn   ranged     75  AP/3.5                55    27110       32657    33855  1.4375  1264781:15.000000,1267003:25.000000
+Kevyn   ranged     75  AP/6                  53    17265       18450    22103  1.4375  1264781:15.000000,1267003:25.000000
+Wghunt  main        0  AP/3.5                25    18911       19837    20769  7.0927  263135:29.694567,1267003:25.000000,378934:25.000000,137017:250.000000
+Wghunt  main        0  AP/6                  26    12070       12922    13808  7.0927  263135:29.694567,1267003:25.000000,378934:25.000000,137017:250.000000
+Wgwarr  main        0  AP/3.5                15    20269       26031    27496  7.5791  1258398:18.221741,382896:6.000000,429642:5.000000,137049:476.000000
+Wgwarr  main        0  AP/6                   8    12658       16719    18120  7.5791  1258398:18.221741,382896:6.000000,429642:5.000000,137049:476.000000
+                           q
+-------------------------------------------------------
+== all white rows per arm (any multiplier, any outcome)
+ arm     name    hand   outcome   n   min_hit  max_hit
+------  ------  ------  -------  ---  -------  -------
+AP/3.5  Anders  main    block      6     9683    10088
+AP/3.5  Anders  main    crit      35    19408    20656
+AP/3.5  Anders  main    normal    35     9683    10262
+AP/6    Anders  main    block      2     6388     6430
+AP/6    Anders  main    crit      30    12342    13282
+AP/6    Anders  main    normal    24     6171     6626
+AP/6    Anders  off     block      1     2956     2956
+AP/6    Anders  off     crit      26     5892     6532
+AP/6    Anders  off     normal    24     2946     3261
+AP/3.5  Daelin  main    crit       3     3629     3798
+AP/3.5  Daelin  main    normal    13     1682     1683
+AP/6    Daelin  main    crit      12     2117     2217
+AP/6    Daelin  main    normal     9      981      982
+AP/3.5  Daelin  ranged  block      3    19479    19756
+AP/3.5  Daelin  ranged  crit      51    58416    76102
+AP/3.5  Daelin  ranged  normal    22    27089    28129
+AP/6    Daelin  ranged  crit      42    37239    49937
+AP/6    Daelin  ranged  normal    37    17235    18388
+AP/3.5  Gunnar  main    normal   124        0        0
+AP/6    Gunnar  main    normal   123        0        0
+AP/3.5  Hrwarr  main    block      1     5516     5516
+AP/3.5  Hrwarr  main    crit      47    10200    19585
+AP/3.5  Hrwarr  main    normal    46     5041     8368
+AP/6    Hrwarr  main    block      4     3720     4626
+AP/6    Hrwarr  main    crit      26     6035    11235
+AP/6    Hrwarr  main    normal    60     3066     7184
+AP/3.5  Hrwarr  off     block      2     3770     3814
+AP/3.5  Hrwarr  off     crit      25     6843    13059
+AP/3.5  Hrwarr  off     normal    39     3561     5908
+AP/6    Hrwarr  off     block      2     2403     2979
+AP/6    Hrwarr  off     crit      28     4621     6393
+AP/6    Hrwarr  off     normal    36     2033     4712
+AP/6    Kevyn   main    block      3     1128     1130
+AP/6    Kevyn   main    crit      13     2256     2260
+AP/6    Kevyn   main    normal    23     1128     1130
+AP/3.5  Kevyn   ranged  crit      23    54406    67460
+AP/3.5  Kevyn   ranged  normal    55    27110    33855
+AP/6    Kevyn   ranged  crit      25    34656    43830
+AP/6    Kevyn   ranged  normal    53    17265    22103
+AP/3.5  Wghunt  main    crit      15    39170    43098
+AP/3.5  Wghunt  main    normal    40    18911    21708
+AP/6    Wghunt  main    block      1    13933    13933
+AP/6    Wghunt  main    crit      13    24192    28908
+AP/6    Wghunt  main    normal    41    12070    14190
+AP/3.5  Wgwarr  main    block      4    20101    30701
+AP/3.5  Wgwarr  main    crit      25    39516    66560
+AP/3.5  Wgwarr  main    normal    45    20269    33051
+AP/6    Wgwarr  main    block      1    19714    19714
+AP/6    Wgwarr  main    crit      17    27008    45422
+AP/6    Wgwarr  main    normal    57    12658    22139
+                                                                   q
+----------------------------------------------------------------------------------------------------------------------------------------
+== Retribution: Crusading Strikes 408385 (it replaces the white swing: Combat.damage.white rows are 0) and pet melee, Combat.damage.done
+ arm     name    src   spell    n   min_hit  max_hit
+------  ------  -----  ------  ---  -------  -------
+AP/3.5  Daelin  Wolf        0   70     1442     4188
+AP/6    Daelin  Wolf        0   43      885     2508
+AP/3.5  Gunnar  self   408385  535     7973    27330
+AP/6    Gunnar  self   408385  428     8027    27336
+AP/3.5  Kevyn   Wolf        0   76     2469     7114
+AP/6    Kevyn   Wolf        0   72     1480     4348
+AP/3.5  Wghunt  Hound       0   69     2742     7786
+AP/6    Wghunt  Hound       0   66     2201     5694

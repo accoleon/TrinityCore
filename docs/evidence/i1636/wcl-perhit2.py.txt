@@ -1,0 +1,51 @@
+"""Warcraft Logs raid finder per-hit non-crit table, item-level window: characterRankings pages give report/fight/player for a
+spec on an encounter (difficulty 1); players inside [lo, hi] item level are kept. Per player: the DamageDone events of one ability,
+hitType 1 (normal) amounts (amount+absorbed = landed after armor; unmitigatedAmount = before armor) and the fight's CombatantInfo
+primary stat (strength or agility) and versatility rating."""
+import sys, statistics
+sys.path.insert(0, '/home/accoleon/wowmidnight/tools/lib')
+import wcl as wcllib
+from pathlib import Path
+w = wcllib.Wcl(Path(sys.argv[1]))
+eid, per_spec, lo, hi = int(sys.argv[2]), int(sys.argv[3]), int(sys.argv[4]), int(sys.argv[5])
+pages = [int(p) for p in sys.argv[6].split(',')]
+SPECS = [("Hunter", "Marksmanship", 75), ("Hunter", "BeastMastery", 75), ("Hunter", "Survival", 1), ("Warrior", "Fury", 1),
+         ("Warrior", "Arms", 1), ("Monk", "Windwalker", 1), ("Paladin", "Retribution", 408385)]
+if len(sys.argv) > 7:
+    SPECS = [s for s in SPECS if s[1] in sys.argv[7].split(',')]
+def pct(v, p):
+    v = sorted(v); k = (len(v) - 1) * p; f = int(k); c = min(f + 1, len(v) - 1)
+    return round(v[f] + (v[c] - v[f]) * (k - f))
+print("spec\tability\tilvl\tmain_stat\treport\tfight\tplayer\tn_noncrit\tn_crit\tmin\tp10\tmedian\tmax\tunmit_min\tunmit_p10\tunmit_median\tarmor_keep")
+for cls, spec, ab in SPECS:
+    picked = 0
+    for page in pages:
+        if picked >= per_spec: break
+        cr = w.query('{ worldData { encounter(id: %d) { characterRankings(difficulty: 1, metric: dps, className: "%s", specName: "%s", page: %d) } } }' % (eid, cls, spec, page))["worldData"]["encounter"]["characterRankings"]
+        for r in cr.get("rankings", []):
+            if picked >= per_spec: break
+            code, fid, name = r["report"]["code"], r["report"]["fightID"], r["name"]
+            t = w.query('{ reportData { report(code: "%s") { table(dataType: DamageDone, fightIDs: [%d]) } } }' % (code, fid))["reportData"]["report"]["table"]["data"]
+            ent = [e for e in t["entries"] if e.get("name") == name]
+            if not ent or not (lo <= (ent[0].get("itemLevel") or 0) <= hi): continue
+            sid, ilvl = ent[0]["id"], ent[0].get("itemLevel")
+            evs, start = [], None
+            while True:
+                q = '{ reportData { report(code: "%s") { events(dataType: DamageDone, fightIDs: [%d], sourceID: %d, abilityID: %d, limit: 10000%s) { data nextPageTimestamp } } } }' % (code, fid, sid, ab, (", startTime: %d" % start) if start else "")
+                ev = w.query(q)["reportData"]["report"]["events"]
+                evs += [e for e in ev["data"] if e.get("type") == "damage" and e.get("sourceID") == sid]
+                start = ev.get("nextPageTimestamp")
+                if not start: break
+            ci = w.query('{ reportData { report(code: "%s") { events(dataType: CombatantInfo, fightIDs: [%d], limit: 100) { data } } } }' % (code, fid))["reportData"]["report"]["events"]["data"]
+            me = [c for c in ci if c.get("sourceID") == sid]
+            stat = max(me[0].get("strength", 0), me[0].get("agility", 0)) if me else "-"
+            nc = [e for e in evs if e.get("hitType") == 1 and not e.get("tick")]
+            if len(nc) < 5: continue
+            amt = [e.get("amount", 0) + e.get("absorbed", 0) for e in nc]
+            un = [e["unmitigatedAmount"] for e in nc if e.get("unmitigatedAmount")]
+            keep = [(e.get("amount", 0) + e.get("absorbed", 0)) / e["unmitigatedAmount"] for e in nc if e.get("unmitigatedAmount")]
+            crit = sum(1 for e in evs if e.get("hitType") == 2)
+            picked += 1
+            print("%s-%s\t%d\t%s\t%s\t%s\t%d\t%s\t%d\t%d\t%d\t%d\t%d\t%d\t%s\t%s\t%s\t%s" % (cls, spec, ab, ilvl, stat, code, fid, name, len(nc), crit, min(amt), pct(amt, .1), pct(amt, .5), max(amt),
+                  min(un) if un else "-", pct(un, .1) if un else "-", pct(un, .5) if un else "-", round(statistics.median(keep), 3) if keep else "-"))
+            sys.stdout.flush()
