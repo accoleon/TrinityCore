@@ -1,0 +1,29 @@
+== stacks/evidence-archive-2026-12-08/docs/evidence/i1385/run12-health/Server.attempt1.log (md5 52cd78f2b8efd67f6d02eec4ed444a3e)
+  encounter 2 'Ula'tek' (DungeonEncounter 3492) map 3004 instance 1 difficulty 17 opened: 25 players, lfg dungeon 3319
+[3492 t=30.0s] Spectral Coil crashes down, 17 player(s) within 10 yd
+[3492 t=34.2s] Spectral Coil crashes down, 18 player(s) within 10 yd
+[3492 t=114.0s] Spectral Coil crashes down, 11 player(s) within 10 yd
+[3492 t=118.2s] Spectral Coil crashes down, 11 player(s) within 10 yd
+[3492 t=284.0s] Spectral Coil crashes down, 11 player(s) within 10 yd
+[3492 t=288.2s] Spectral Coil crashes down, 9 player(s) within 10 yd
+[3492 t=292.4s] Spectral Coil crashes down, 15 player(s) within 10 yd
+  encounter 2 'Ula'tek' (DungeonEncounter 3492) map 3004 instance 1 difficulty 17 closed kill after 553.6 s: 25 players, 764 spell rows, 17 targets, 2 deaths; hooks 109508 calls, mean 614 ns
+== stacks/evidence-archive-2026-12-08/docs/evidence/i1385/run12-health/Server.attempt2.log (md5 eacc822c32ed62cb87ae1241de403237)
+  encounter 4 'Ula'tek' (DungeonEncounter 3492) map 3004 instance 2 difficulty 17 opened: 25 players, lfg dungeon 3319
+[3492 t=30.0s] Spectral Coil crashes down, 15 player(s) within 10 yd
+[3492 t=34.2s] Spectral Coil crashes down, 17 player(s) within 10 yd
+[3492 t=114.0s] Spectral Coil crashes down, 20 player(s) within 10 yd
+[3492 t=118.2s] Spectral Coil crashes down, 20 player(s) within 10 yd
+[3492 t=284.0s] Spectral Coil crashes down, 12 player(s) within 10 yd
+[3492 t=288.2s] Spectral Coil crashes down, 11 player(s) within 10 yd
+[3492 t=292.4s] Spectral Coil crashes down, 12 player(s) within 10 yd
+  encounter 4 'Ula'tek' (DungeonEncounter 3492) map 3004 instance 2 difficulty 17 closed wipe after 436.6 s: 25 players, 847 spell rows, 15 targets, 27 deaths; hooks 58538 calls, mean 558 ns
+  encounter 5 'Ula'tek' (DungeonEncounter 3492) map 3004 instance 2 difficulty 17 opened: 25 players, lfg dungeon 3319
+[3492 t=30.0s] Spectral Coil crashes down, 11 player(s) within 10 yd
+[3492 t=34.2s] Spectral Coil crashes down, 11 player(s) within 10 yd
+[3492 t=114.0s] Spectral Coil crashes down, 2 player(s) within 10 yd
+[3492 t=118.2s] Spectral Coil crashes down, 11 player(s) within 10 yd
+[3492 t=284.0s] Spectral Coil crashes down, 9 player(s) within 10 yd
+[3492 t=288.2s] Spectral Coil crashes down, 14 player(s) within 10 yd
+[3492 t=292.4s] Spectral Coil crashes down, 14 player(s) within 10 yd
+  encounter 5 'Ula'tek' (DungeonEncounter 3492) map 3004 instance 2 difficulty 17 closed kill after 642.3 s: 25 players, 735 spell rows, 16 targets, 3 deaths; hooks 108772 calls, mean 542 ns
