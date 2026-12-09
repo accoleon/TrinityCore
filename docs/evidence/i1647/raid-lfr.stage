@@ -1,0 +1,56 @@
+# 25 raid finder bots for The Soulcoilers (3316): 2 Protection paladins (one with the Lightforged Blessing and Brought to Light
+# talents), 5 healers, 18 damage dealers, all goal raiding (Bot.Raid.Enabled = 1, Bot.Raid.DungeonId = 3316 in the slice config).
+include library/the-venomous-abyss/lfr/deathknight-unholy.p50.stage
+include library/the-venomous-abyss/lfr/demonhunter-havoc.p50.stage
+include library/the-venomous-abyss/lfr/druid-balance.p50.stage
+include library/the-venomous-abyss/lfr/druid-restoration.p50.stage
+include library/the-venomous-abyss/lfr/hunter-beastmastery.p50.stage
+include library/the-venomous-abyss/lfr/hunter-marksmanship.p50.stage
+include library/the-venomous-abyss/lfr/mage-arcane.p50.stage
+include library/the-venomous-abyss/lfr/mage-fire.p50.stage
+include library/the-venomous-abyss/lfr/mage-frost.p50.stage
+include library/the-venomous-abyss/lfr/paladin-holy.p50.stage
+include library/the-venomous-abyss/lfr/paladin-protection.p50.stage
+include library/the-venomous-abyss/lfr/paladin-protection.top.stage
+include library/the-venomous-abyss/lfr/paladin-retribution.p50.stage
+include library/the-venomous-abyss/lfr/paladin-retribution.top.stage
+include library/the-venomous-abyss/lfr/priest-discipline.p50.stage
+include library/the-venomous-abyss/lfr/priest-holy.p50.stage
+include library/the-venomous-abyss/lfr/rogue-assassination.p50.stage
+include library/the-venomous-abyss/lfr/rogue-outlaw.p50.stage
+include library/the-venomous-abyss/lfr/shaman-elemental.p50.stage
+include library/the-venomous-abyss/lfr/shaman-enhancement.p50.stage
+include library/the-venomous-abyss/lfr/shaman-restoration.p50.stage
+include library/the-venomous-abyss/lfr/warlock-affliction.p50.stage
+include library/the-venomous-abyss/lfr/warlock-destruction.p50.stage
+include library/the-venomous-abyss/lfr/warrior-arms.p50.stage
+include library/the-venomous-abyss/lfr/warrior-fury.p50.stage
+
+defaults
+  goal raiding
+
+bot Lfrtanka human male paladin protection 90 from paladin_protection_top
+bot Lfrtankb human male paladin protection 90 from paladin_protection_p50
+bot Lfrhealpal human female paladin holy 90 from paladin_holy_p50
+bot Lfrhealpri human female priest holy 90 from priest_holy_p50
+bot Lfrhealdis human female priest discipline 90 from priest_discipline_p50
+bot Lfrhealsha dwarf male shaman restoration 90 from shaman_restoration_p50
+bot Lfrhealdru nightelf female druid restoration 90 from druid_restoration_p50
+bot Lfrdpsretb human male paladin retribution 90 from paladin_retribution_top
+bot Lfrdpsreta human male paladin retribution 90 from paladin_retribution_p50
+bot Lfrdpsfury human male warrior fury 90 from warrior_fury_p50
+bot Lfrdpsarms human male warrior arms 90 from warrior_arms_p50
+bot Lfrdpsfire human female mage fire 90 from mage_fire_p50
+bot Lfrdpsfrost human female mage frost 90 from mage_frost_p50
+bot Lfrdpsarcn human female mage arcane 90 from mage_arcane_p50
+bot Lfrdpshunt human male hunter marksmanship 90 from hunter_marksmanship_p50
+bot Lfrdpsbm human male hunter beastmastery 90 from hunter_beastmastery_p50
+bot Lfrdpsrogu human male rogue assassination 90 from rogue_assassination_p50
+bot Lfrdpsoutl human male rogue outlaw 90 from rogue_outlaw_p50
+bot Lfrdpsaffl human female warlock affliction 90 from warlock_affliction_p50
+bot Lfrdpsdest human female warlock destruction 90 from warlock_destruction_p50
+bot Lfrdpsunho human male deathknight unholy 90 from deathknight_unholy_p50
+bot Lfrdpsele dwarf male shaman elemental 90 from shaman_elemental_p50
+bot Lfrdpsenh dwarf male shaman enhancement 90 from shaman_enhancement_p50
+bot Lfrdpsbal nightelf female druid balance 90 from druid_balance_p50
+bot Lfrdpshavo nightelf male demonhunter havoc 90 from demonhunter_havoc_p50
