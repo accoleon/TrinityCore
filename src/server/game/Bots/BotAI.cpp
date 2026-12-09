@@ -3405,6 +3405,11 @@ bool BotAI::IsAssistTargetInReach(Unit* target)
     if (leash <= 0.0f)
         return true;
 
+    // An encounter's priority add is the party's fight wherever it walks (a Restless Amani crossing the room to the
+    // Soulcoil Well is met before it gets there).
+    if (BotEncounter::IsPriorityAddInCombat(target))
+        return true;
+
     bool const instance = me->GetMap()->Instanceable();
     for (GroupReference const& reference : group->GetMembers())
     {

@@ -1,0 +1,21 @@
+# Nek'zali the Soulcoiler (DungeonEncounter 3470) mechanics, run with: observe i1385ac check --since-boot <this file>
+# Energy: one Soulcoil Ignition is five Rites, 5 energy each, as the retail raid finder kills read (0 -> 25 at 3-7 s).
+log "Soulcoil Rite 5 from Soulcoil Ignition \(5 from it\), energy 20 -> 25" >= 1
+log "t=[0-9]\.[0-9]s\] .*Soulcoil Rite 6 from Soulcoil Ignition" == 0
+log "Soulcoil Rite [0-9]+ from Restless Amani at the well" >= 0
+log "Soulcoil Rite [0-9]+ from Invoke" >= 1
+log "Uncoiling: energy [0-9]+ -> 0" >= 1
+# The Soulcoil Well opens at the pull and ticks 1290390 on the players inside.
+log "areatrigger 41698 created" >= 1
+log "casts 1290390 Soulcoil Well on" >= 1
+# The Intermission: Amani keep coming, the Echoes stand 49 yd out and each tethers her.
+log "casts 1295397 Restless Amani on Nek'zali the Soulcoiler - Intermission" >= 1
+log "Echo of Jawae .* joins at .*, 49\.[0-9] yd from the well" >= 2
+log "casts 1295196 Tether of Awakening on Nek'zali the Soulcoiler - tether held" >= 1
+log "casts 1306178 Tether of Awakening on Nek'zali the Soulcoiler - tether held" >= 1
+log "Ritual of Awakening holds: 2 Echo\(es\) of Jawae tether her" >= 1
+# Corpse Blight on every Restless Amani death; Stage Two.
+log "casts 1294729 Corpse Blight" >= 1
+log "stage Intermission -> Stage Two" >= 1
+# Kills.
+log "encounter [0-9]+ 'Nek'zali the Soulcoiler' \(DungeonEncounter 3470\).* closed kill" >= 1
