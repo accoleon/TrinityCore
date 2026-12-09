@@ -1,0 +1,595 @@
+# Run 24: run 20's wing 1 roster (wing1-tc.stage) under fresh names (suffix 'ai'); both run-24 rosters queue for the raid finder
+# at once (Bot.Raid.Enabled = 1, Bot.Raid.DungeonId = "3316"), each a full 2-tank, 5-healer, 18-damage raid.
+
+defaults
+  level 90
+  goal raiding
+
+bot Agdemai dwarf male shaman restoration
+  spec restoration
+  .bots logout Agdem
+  .bots logout Yves
+  .bots logout Sarsam
+  .bots logout Halsey
+  .bots logout Fanley
+  .bots logout Kevyn
+  .bots logout Jayson
+  .bots logout Hrwarr
+  .bots logout Hrdruid
+  .bots logout Zenet
+  .bots logout Kozal
+  .bots logout Wgwarr
+  .bots logout Wghunt
+  .bots logout Wgdruid
+  .bots logout Wgmage
+  .bots logout Anders
+  .bots logout Argyll
+  .bots logout Joel
+  .bots logout Gunnar
+  .bots logout Korban
+  .bots logout Elrond
+  .bots logout Keelor
+  .bots logout Maddox
+  .bots logout Benes
+  .bots logout Gregory
+  .bots give Agdemai 271483 1 0 6652;12846;13692;13696;13698 0
+  .bots give Agdemai 272228 1 0 6652;12846;13668 1
+  .bots give Agdemai 271481 1 0 6652;12846;13334;13694;13697 2
+  .bots give Agdemai 271486 1 0 6652;12846;13690;13698 4
+  .bots give Agdemai 272253 1 0 6652;12838;13662;13695 5
+  .bots give Agdemai 271482 1 0 6652;12846;13693;13698 6
+  .bots give Agdemai 268233 1 0 6652;12846;13334;13662 7
+  .bots give Agdemai 156029 1 0 7756;8902;12699;12846;13662;13695 8
+  .bots give Agdemai 271484 1 0 6652;12846;13334;13691;13697 9
+  .bots give Agdemai 272150 1 0 6652;12846;13668 10
+  .bots give Agdemai 272149 1 0 6652;12842;13668 11
+  .bots give Agdemai 270175 1 0 6652;12838;13333 12
+  .bots give Agdemai 274493 1 0 6652;12846 13
+  .bots give Agdemai 239656 1 0 8793;8960;12214;12384;12497;13667;13751;13836;14001 14
+  .bots give Agdemai 237850 1 0 8793;8960;12214;12497;13751;13771;13836;14001 15
+  .bots give Agdemai 272269 1 0 43;12846 16
+  .bots give Agdemai 272228 1 0 6652;12846;13668 1
+  .bots give Agdemai 271481 1 0 6652;12846;13334;13694;13697 2
+  .bots give Agdemai 271486 1 0 6652;12846;13690;13698 4
+  .bots give Agdemai 272253 1 0 6652;12838;13662;13695 5
+  .bots give Agdemai 271482 1 0 6652;12846;13693;13698 6
+  .bots give Agdemai 268233 1 0 6652;12846;13334;13662 7
+  .bots give Agdemai 156029 1 0 7756;8902;12699;12846;13662;13695 8
+  .bots give Agdemai 271484 1 0 6652;12846;13334;13691;13697 9
+
+bot Yvesai human male warlock affliction
+  spec affliction
+  .bots give Yvesai 271546 1 0 6652;12846;13692;13696;13698 0
+  .bots give Yvesai 272228 1 0 6652;12845;13668 1
+  .bots give Yvesai 271544 1 0 1558;6652;12841;13694;13697 2
+  .bots give Yvesai 271549 1 0 1574;6652;12846;13690;13698 4
+  .bots give Yvesai 272237 1 0 6652;12842;13662;13696 5
+  .bots give Yvesai 271545 1 0 1574;6652;12846;13693;13698 6
+  .bots give Yvesai 272232 1 0 6652;12838;13662 7
+  .bots give Yvesai 272238 1 0 6652;12842;13662;13696 8
+  .bots give Yvesai 271547 1 0 6652;12842;13691;13697 9
+  .bots give Yvesai 272150 1 0 6652;12846;13668 10
+  .bots give Yvesai 251513 1 0 8960;12214;12497;13667;13751;13836;14001 11
+  .bots give Yvesai 251792 1 0 6652;12846 12
+  .bots give Yvesai 274493 1 0 6652;12844 13
+  .bots give Yvesai 272226 1 0 6652;12846;13662 14
+  .bots give Yvesai 272266 1 0 6652;12846 15
+  .bots give Yvesai 272275 1 0 6652;12846 16
+  .bots give Yvesai 272228 1 0 6652;12845;13668 1
+  .bots give Yvesai 271544 1 0 1558;6652;12841;13694;13697 2
+  .bots give Yvesai 271549 1 0 1574;6652;12846;13690;13698 4
+  .bots give Yvesai 272237 1 0 6652;12842;13662;13696 5
+  .bots give Yvesai 271545 1 0 1574;6652;12846;13693;13698 6
+  .bots give Yvesai 272232 1 0 6652;12838;13662 7
+
+bot Sarsamai nightelf male druid balance
+  spec balance
+  .bots give Sarsamai 271528 1 0 6652;12846;13692;13696;13698 0
+  .bots give Sarsamai 272229 1 0 40;12834;13668 1
+  .bots give Sarsamai 271526 1 0 6652;12846;13694;13697 2
+  .bots give Sarsamai 271531 1 0 6652;12846;13690;13698 4
+  .bots give Sarsamai 272245 1 0 6652;12846;13662;13696 5
+  .bots give Sarsamai 271527 1 0 41;12846;13693;13698 6
+  .bots give Sarsamai 272240 1 0 40;12838;13662 7
+  .bots give Sarsamai 272246 1 0 6652;12846;13662;13696 8
+  .bots give Sarsamai 271529 1 0 6652;12846;13691;13697 9
+  .bots give Sarsamai 272147 1 0 6652;12846;13668 10
+  .bots give Sarsamai 272150 1 0 6652;12841;13668 11
+  .bots give Sarsamai 270164 1 0 6652;12838;13333 12
+  .bots give Sarsamai 274493 1 0 6652;12846 13
+  .bots give Sarsamai 272230 1 0 6652;12841;13662 14
+  .bots give Sarsamai 271092 1 0 6652;12853;13334 15
+  .bots give Sarsamai 272275 1 0 6652;12846 16
+  .bots give Sarsamai 272229 1 0 40;12834;13668 1
+  .bots give Sarsamai 271526 1 0 6652;12846;13694;13697 2
+  .bots give Sarsamai 271531 1 0 6652;12846;13690;13698 4
+  .bots give Sarsamai 272245 1 0 6652;12846;13662;13696 5
+  .bots give Sarsamai 271527 1 0 41;12846;13693;13698 6
+  .bots give Sarsamai 272240 1 0 40;12838;13662 7
+  .bots give Sarsamai 272246 1 0 6652;12846;13662;13696 8
+  .bots give Sarsamai 271529 1 0 6652;12846;13691;13697 9
+
+bot Halseyai human male warrior protection
+  spec protection
+  .bots give Halseyai 271456 1 0 6652;12842;13440;13692;13696;13698 0
+  .bots give Halseyai 273781 1 0 40;12699;12846;13440;13668 1
+  .bots give Halseyai 271454 1 0 6652;12849;13440;13694;13697 2
+  .bots give Halseyai 271459 1 0 43;12844;13440;13690;13698 4
+  .bots give Halseyai 268259 1 0 6652;12846;13333;13662;13696 5
+  .bots give Halseyai 273776 1 0 6652;11215;12699;12835;13662 6
+  .bots give Halseyai 193728 1 0 6652;12699;12843;13440;13662 7
+  .bots give Halseyai 237834 1 0 8793;12214;12497;13667;13696;13751;13836;14001 8
+  .bots give Halseyai 271457 1 0 6652;12846;13440;13691;13697 9
+  .bots give Halseyai 272147 1 0 6652;12841;13668 10
+  .bots give Halseyai 158366 1 0 6652;12699;12843;13440;13668 11
+  .bots give Halseyai 250245 1 0 6652;12699;12846;13440 12
+  .bots give Halseyai 250229 1 0 6652;12699;12846;13440 13
+  .bots give Halseyai 156047 1 0 40;7756;8902;12699;12843;13662 14
+  .bots give Halseyai 237839 1 0 8790;8960;12214;12497;12693;13751;13836;14001 15
+  .bots give Halseyai 237831 1 0 8790;8960;12214;12384;12497;13751;13836;14001 16
+
+bot Fanleyai human male paladin holy
+  spec holy
+  .bots give Fanleyai 271465 1 0 6652;12846;13692;13696;13698 0
+  .bots give Fanleyai 272229 1 0 6652;12846;13668 1
+  .bots give Fanleyai 271463 1 0 6652;12846;13694;13697 2
+  .bots give Fanleyai 271468 1 0 6652;12846;13690;13698 4
+  .bots give Fanleyai 272261 1 0 6652;12846;13662;13696 5
+  .bots give Fanleyai 271464 1 0 6652;12846;13693;13698 6
+  .bots give Fanleyai 272256 1 0 6652;12846;13662 7
+  .bots give Fanleyai 272262 1 0 6652;12846;13662;13696 8
+  .bots give Fanleyai 271466 1 0 6652;12846;13691;13697 9
+  .bots give Fanleyai 272150 1 0 6652;12842;13668 10
+  .bots give Fanleyai 272149 1 0 6652;12846;13668 11
+  .bots give Fanleyai 274493 1 0 6652;12846 12
+  .bots give Fanleyai 265657 1 0 6652;12846 13
+  .bots give Fanleyai 272225 1 0 6652;12843;13662 14
+  .bots give Fanleyai 237846 1 0 8791;12214;12497;12715;13751;13836;14004 15
+
+bot Kevynai human male hunter beastmastery
+  spec beastmastery
+  .bots give Kevynai 271492 1 0 6652;12846;13440;13692;13696;13698 0
+  .bots give Kevynai 272229 1 0 6652;12846;13668 1
+  .bots give Kevynai 271490 1 0 6652;12846;13694;13697 2
+  .bots give Kevynai 271495 1 0 6652;12846;13690;13698 4
+  .bots give Kevynai 272253 1 0 6652;12844;13662;13696 5
+  .bots give Kevynai 271491 1 0 6652;12846;13693;13698 6
+  .bots give Kevynai 272248 1 0 6652;12846;13662 7
+  .bots give Kevynai 272254 1 0 6652;12846;13662;13696 8
+  .bots give Kevynai 271493 1 0 6652;12846;13691;13697 9
+  .bots give Kevynai 272147 1 0 6652;12846;13668 10
+  .bots give Kevynai 272148 1 0 6652;12842;13668 11
+  .bots give Kevynai 274493 1 0 6652;12842 12
+  .bots give Kevynai 251785 1 0 6652;12842 13
+  .bots give Kevynai 271487 1 0 1571;6652;12845 14
+  .bots give Kevynai 272278 1 0 6652;12846 15
+
+bot Jaysonai human male monk mistweaver
+  spec mistweaver
+  .bots give Jaysonai 271519 1 0 1571;6652;12849;13692;13696;13698 0
+  .bots give Jaysonai 272229 1 0 6652;12846;13668 1
+  .bots give Jaysonai 271517 1 0 1587;6652;12854;13440;13694;13697 2
+  .bots give Jaysonai 271522 1 0 6652;12846;13690;13698 4
+  .bots give Jaysonai 271516 1 0 1564;6652;12843;13696 5
+  .bots give Jaysonai 271518 1 0 1564;6652;12843;13440;13693;13698 6
+  .bots give Jaysonai 244569 1 0 8793;8960;12214;12384;12497;13667;13751;13836;14001 7
+  .bots give Jaysonai 244576 1 0 8790;12214;12497;12715;13667;13696;13751;13835;14001 8
+  .bots give Jaysonai 271520 1 0 6652;12844;13440;13691;13697 9
+  .bots give Jaysonai 240949 1 0 8792;12214;12497;13667;13751;13836;14001 10
+  .bots give Jaysonai 159459 1 0 6652;12699;12843;13440;13668 11
+  .bots give Jaysonai 274495 1 0 6652;12842 12
+  .bots give Jaysonai 273796 1 0 6652;12699;12843;13440 13
+  .bots give Jaysonai 251190 1 0 6652;12699;12842;13440;13662 14
+  .bots give Jaysonai 245770 1 0 8793;8960;12214;12497;13640;13667;13751;13836;14004 15
+  .bots give Jaysonai 193766 1 0 6652;12699;12849;13440 16
+  .bots give Jaysonai 193766 1 0 6652;12699;12849;13440 16
+
+bot Hrwarrai haranir alliance male warrior fury
+  spec fury
+  .bots give Hrwarrai 271456 1 0 6652;12842;13440;13692;13696;13698 0
+  .bots give Hrwarrai 273781 1 0 40;12699;12846;13440;13668 1
+  .bots give Hrwarrai 271454 1 0 6652;12849;13440;13694;13697 2
+  .bots give Hrwarrai 271459 1 0 43;12844;13440;13690;13698 4
+  .bots give Hrwarrai 268259 1 0 6652;12846;13333;13662;13696 5
+  .bots give Hrwarrai 273776 1 0 6652;11215;12699;12835;13662 6
+  .bots give Hrwarrai 193728 1 0 6652;12699;12843;13440;13662 7
+  .bots give Hrwarrai 237834 1 0 8793;12214;12497;13667;13696;13751;13836;14001 8
+  .bots give Hrwarrai 271457 1 0 6652;12846;13440;13691;13697 9
+  .bots give Hrwarrai 272147 1 0 6652;12841;13668 10
+  .bots give Hrwarrai 158366 1 0 6652;12699;12843;13440;13668 11
+  .bots give Hrwarrai 250245 1 0 6652;12699;12846;13440 12
+  .bots give Hrwarrai 250229 1 0 6652;12699;12846;13440 13
+  .bots give Hrwarrai 156047 1 0 40;7756;8902;12699;12843;13662 14
+  .bots give Hrwarrai 237839 1 0 8790;8960;12214;12497;12693;13751;13836;14001 15
+  .bots give Hrwarrai 237831 1 0 8790;8960;12214;12384;12497;13751;13836;14001 16
+
+bot Hrdruidai haranir alliance male druid balance
+  spec balance
+  .bots give Hrdruidai 271528 1 0 6652;12846;13440;13692;13696;13698 0
+  .bots give Hrdruidai 268265 1 0 6652;12854;13334;13668;13987 1
+  .bots give Hrdruidai 271526 1 0 6652;12846;13694;13697 2
+  .bots give Hrdruidai 271531 1 0 6652;12846;13690;13698 4
+  .bots give Hrdruidai 272245 1 0 6652;12841;13662;13696 5
+  .bots give Hrdruidai 271527 1 0 6652;12846;13693;13698 6
+  .bots give Hrdruidai 271530 1 0 43;12846 7
+  .bots give Hrdruidai 272246 1 0 6652;12843;13662;13696 8
+  .bots give Hrdruidai 271529 1 0 6652;12846;13691;13697 9
+  .bots give Hrdruidai 272147 1 0 6652;12846;13668 10
+  .bots give Hrdruidai 272150 1 0 6652;12846;13668 11
+  .bots give Hrdruidai 270164 1 0 6652;12846;13333;13696 12
+  .bots give Hrdruidai 273796 1 0 6652;12699;12838;13439 13
+  .bots give Hrdruidai 271523 1 0 1574;6652;12850;13334 14
+  .bots give Hrdruidai 272270 1 0 6652;12846 15
+  .bots give Hrdruidai 272275 1 0 6652;12846 16
+  .bots give Hrdruidai 268265 1 0 6652;12854;13334;13668;13987 1
+  .bots give Hrdruidai 271526 1 0 6652;12846;13694;13697 2
+  .bots give Hrdruidai 271531 1 0 6652;12846;13690;13698 4
+  .bots give Hrdruidai 272245 1 0 6652;12841;13662;13696 5
+  .bots give Hrdruidai 271527 1 0 6652;12846;13693;13698 6
+  .bots give Hrdruidai 271530 1 0 43;12846 7
+  .bots give Hrdruidai 272246 1 0 6652;12843;13662;13696 8
+  .bots give Hrdruidai 271529 1 0 6652;12846;13691;13697 9
+
+bot Zenetai dracthyr alliance male evoker preservation
+  spec preservation
+  .bots give Zenetai 271501 1 0 6652;12846;13692;13696;13698 0
+  .bots give Zenetai 251173 1 0 6652;12699;12846;13440;13668 1
+  .bots give Zenetai 271499 1 0 6652;12846;13440;13694;13697 2
+  .bots give Zenetai 271504 1 0 6652;12827;13332;13690;13698 4
+  .bots give Zenetai 244581 1 0 8790;8960;12214;12384;12497;13667;13696;13751;13836;14001 5
+  .bots give Zenetai 271500 1 0 6652;12846;13693;13698 6
+  .bots give Zenetai 159388 1 0 6652;12699;12845;13440;13662 7
+  .bots give Zenetai 159380 1 0 6652;12699;12846;13440;13662;13696 8
+  .bots give Zenetai 271502 1 0 6652;12846;13440;13691;13697 9
+  .bots give Zenetai 162544 1 0 6652;12699;12846;13440;13668 10
+  .bots give Zenetai 251148 1 0 6652;12699;12846;13440;13668 11
+  .bots give Zenetai 270162 1 0 40;12838;13333 12
+  .bots give Zenetai 270164 1 0 6652;12838;13333 13
+  .bots give Zenetai 268248 1 0 42;12849;13334;13662 14
+  .bots give Zenetai 158369 1 0 6652;12701;12841;13440 15
+  .bots give Zenetai 268197 1 0 40;12850;13334 16
+
+bot Kozalai dracthyr alliance male evoker devastation
+  spec devastation
+  .bots give Kozalai 244579 1 0 8791;8960;12214;12384;12497;13667;13696;13751;13836;14001 0
+  .bots give Kozalai 272229 1 0 6652;12838;13668 1
+  .bots give Kozalai 271499 1 0 6652;12846;13694;13697 2
+  .bots give Kozalai 271504 1 0 6652;12846;13690;13698 4
+  .bots give Kozalai 251155 1 0 6652;12699;12846;13440;13662;13696 5
+  .bots give Kozalai 271500 1 0 6652;12846;13693;13698 6
+  .bots give Kozalai 159371 1 0 6652;12699;12843;13440;13662 7
+  .bots give Kozalai 159380 1 0 41;12699;12843;13440;13662;13696 8
+  .bots give Kozalai 271502 1 0 6652;12846;13691;13697 9
+  .bots give Kozalai 252258 1 0 6652;12699;12843;13440;13668 10
+  .bots give Kozalai 273792 1 0 42;12699;12842;13440;13668 11
+  .bots give Kozalai 273796 1 0 6652;12846 12
+  .bots give Kozalai 270167 1 0 6652;12846;13334 13
+  .bots give Kozalai 272225 1 0 6652;12841;13662 14
+  .bots give Kozalai 273778 1 0 6652;12854 15
+  .bots give Kozalai 245769 1 0 8790;8960;12214;12497;12693;13667;13751;13835;14001 16
+
+bot Wgwarrai worgen male warrior arms
+  spec arms
+  .bots give Wgwarrai 271456 1 0 6652;12838;13333;13692;13696;13698 0
+  .bots give Wgwarrai 272229 1 0 6652;12846;13668 1
+  .bots give Wgwarrai 271454 1 0 6652;12845;13694;13697 2
+  .bots give Wgwarrai 271459 1 0 6652;12846;13440;13690;13698 4
+  .bots give Wgwarrai 272261 1 0 6652;12841;13662;13696 5
+  .bots give Wgwarrai 271455 1 0 1561;6652;12838;13333;13693;13698;13708 6
+  .bots give Wgwarrai 237828 1 0 8790;8960;12214;12384;12497;13667;13751;13836;14001 7
+  .bots give Wgwarrai 272262 1 0 6652;12843;13662;13696 8
+  .bots give Wgwarrai 271457 1 0 6652;12846;13691;13697 9
+  .bots give Wgwarrai 252258 1 0 6652;12699;12846;13440;13668 10
+  .bots give Wgwarrai 273792 1 0 6652;12699;12849;13440;13668 11
+  .bots give Wgwarrai 273796 1 0 6652;12699;12846;13440 12
+  .bots give Wgwarrai 273796 1 0 42;12699;12850;13440 13
+  .bots give Wgwarrai 275523 1 0 6652;12833;13662 14
+  .bots give Wgwarrai 237846 1 0 8790;8960;12214;12497;13667;13751;13771;13836;14004 15
+
+bot Wghuntai worgen male hunter survival
+  spec survival
+  .bots give Wghuntai 271492 1 0 6652;12838;13439;13692;13696;13698 0
+  .bots give Wghuntai 251234 1 0 6652;12699;12838;13439;13668 1
+  .bots give Wghuntai 271490 1 0 6652;12846;13334;13694;13697 2
+  .bots give Wghuntai 271495 1 0 1574;6652;12846;13334;13690;13698 4
+  .bots give Wghuntai 272253 1 0 6652;12846;13662;13696 5
+  .bots give Wghuntai 271491 1 0 6652;12849;13334;13693;13698 6
+  .bots give Wghuntai 272248 1 0 6652;12846;13662 7
+  .bots give Wghuntai 276532 1 0 12838;13662;13696 8
+  .bots give Wghuntai 271493 1 0 41;12846;13691;13697 9
+  .bots give Wghuntai 272149 1 0 6652;12838;13668 10
+  .bots give Wghuntai 272148 1 0 12846;13668 11
+  .bots give Wghuntai 270175 1 0 6652;12846;13333 12
+  .bots give Wghuntai 251785 1 0 6652;12846 13
+  .bots give Wghuntai 272225 1 0 6652;12846;13662 14
+  .bots give Wghuntai 268215 1 0 6652;12846;13333;13846 15
+  .bots give Wghuntai 251885 1 0 6652;12838 16
+  .bots give Wghuntai 251885 1 0 6652;12838 16
+  .bots give Wghuntai 251234 1 0 6652;12699;12838;13439;13668 1
+  .bots give Wghuntai 271490 1 0 6652;12846;13334;13694;13697 2
+  .bots give Wghuntai 271495 1 0 1574;6652;12846;13334;13690;13698 4
+  .bots give Wghuntai 272253 1 0 6652;12846;13662;13696 5
+  .bots give Wghuntai 271491 1 0 6652;12849;13334;13693;13698 6
+  .bots give Wghuntai 272248 1 0 6652;12846;13662 7
+  .bots give Wghuntai 276532 1 0 12838;13662;13696 8
+  .bots give Wghuntai 271493 1 0 41;12846;13691;13697 9
+
+bot Wgdruidai worgen male druid balance
+  spec balance
+  .bots give Wgdruidai 271528 1 0 6652;12846;13692;13696;13698 0
+  .bots give Wgdruidai 272229 1 0 40;12834;13668 1
+  .bots give Wgdruidai 271526 1 0 6652;12846;13694;13697 2
+  .bots give Wgdruidai 271531 1 0 6652;12846;13690;13698 4
+  .bots give Wgdruidai 272245 1 0 6652;12846;13662;13696 5
+  .bots give Wgdruidai 271527 1 0 41;12846;13693;13698 6
+  .bots give Wgdruidai 272240 1 0 40;12838;13662 7
+  .bots give Wgdruidai 272246 1 0 6652;12846;13662;13696 8
+  .bots give Wgdruidai 271529 1 0 6652;12846;13691;13697 9
+  .bots give Wgdruidai 272147 1 0 6652;12846;13668 10
+  .bots give Wgdruidai 272150 1 0 6652;12841;13668 11
+  .bots give Wgdruidai 270164 1 0 6652;12838;13333 12
+  .bots give Wgdruidai 274493 1 0 6652;12846 13
+  .bots give Wgdruidai 272230 1 0 6652;12841;13662 14
+  .bots give Wgdruidai 271092 1 0 6652;12853;13334 15
+  .bots give Wgdruidai 272275 1 0 6652;12846 16
+  .bots give Wgdruidai 272229 1 0 40;12834;13668 1
+  .bots give Wgdruidai 271526 1 0 6652;12846;13694;13697 2
+  .bots give Wgdruidai 271531 1 0 6652;12846;13690;13698 4
+  .bots give Wgdruidai 272245 1 0 6652;12846;13662;13696 5
+  .bots give Wgdruidai 271527 1 0 41;12846;13693;13698 6
+  .bots give Wgdruidai 272240 1 0 40;12838;13662 7
+  .bots give Wgdruidai 272246 1 0 6652;12846;13662;13696 8
+  .bots give Wgdruidai 271529 1 0 6652;12846;13691;13697 9
+
+bot Wgmageai worgen male mage arcane
+  spec arcane
+  .bots give Wgmageai 271564 1 0 6652;12846;13440;13692;13696;13698 0
+  .bots give Wgmageai 268265 1 0 6652;12838;13333;13668;13987 1
+  .bots give Wgmageai 271562 1 0 6652;12846;13694;13697 2
+  .bots give Wgmageai 271567 1 0 6652;12846;13690;13698 4
+  .bots give Wgmageai 272237 1 0 6652;12842;13662;13696 5
+  .bots give Wgmageai 271563 1 0 6652;12846;13334;13693;13698 6
+  .bots give Wgmageai 272232 1 0 6652;12842;13662 7
+  .bots give Wgmageai 272238 1 0 6652;12846;13662;13696 8
+  .bots give Wgmageai 271565 1 0 1574;6652;12846;13691;13697 9
+  .bots give Wgmageai 251148 1 0 6652;12699;12845;13440;13668 10
+  .bots give Wgmageai 272150 1 0 6652;12843;13668 11
+  .bots give Wgmageai 250215 1 0 6652;12699;12846;13440 12
+  .bots give Wgmageai 270164 1 0 6652;12846;13333 13
+  .bots give Wgmageai 272225 1 0 6652;12842;13662 14
+  .bots give Wgmageai 272266 1 0 6652;12846 15
+  .bots give Wgmageai 272275 1 0 6652;12846 16
+  .bots give Wgmageai 268265 1 0 6652;12838;13333;13668;13987 1
+  .bots give Wgmageai 271562 1 0 6652;12846;13694;13697 2
+  .bots give Wgmageai 271567 1 0 6652;12846;13690;13698 4
+  .bots give Wgmageai 272237 1 0 6652;12842;13662;13696 5
+  .bots give Wgmageai 272225 1 0 6652;12842;13662 14
+  .bots give Wgmageai 272266 1 0 6652;12846 15
+  .bots give Wgmageai 272275 1 0 6652;12846 16
+
+bot Andersai human male monk windwalker
+  spec windwalker
+  .bots give Andersai 271519 1 0 1571;6652;12849;13692;13696;13698 0
+  .bots give Andersai 272229 1 0 6652;12846;13668 1
+  .bots give Andersai 271517 1 0 1587;6652;12854;13440;13694;13697 2
+  .bots give Andersai 271522 1 0 6652;12846;13690;13698 4
+  .bots give Andersai 271516 1 0 1564;6652;12843;13696 5
+  .bots give Andersai 271518 1 0 1564;6652;12843;13440;13693;13698 6
+  .bots give Andersai 244569 1 0 8793;8960;12214;12384;12497;13667;13751;13836;14001 7
+  .bots give Andersai 244576 1 0 8790;12214;12497;12715;13667;13696;13751;13835;14001 8
+  .bots give Andersai 271520 1 0 6652;12844;13440;13691;13697 9
+  .bots give Andersai 240949 1 0 8792;12214;12497;13667;13751;13836;14001 10
+  .bots give Andersai 159459 1 0 6652;12699;12843;13440;13668 11
+  .bots give Andersai 274495 1 0 6652;12842 12
+  .bots give Andersai 273796 1 0 6652;12699;12843;13440 13
+  .bots give Andersai 251190 1 0 6652;12699;12842;13440;13662 14
+  .bots give Andersai 245770 1 0 8793;8960;12214;12497;13640;13667;13751;13836;14004 15
+  .bots give Andersai 193766 1 0 6652;12699;12849;13440 16
+  .bots give Andersai 193766 1 0 6652;12699;12849;13440 16
+
+bot Argyllai dwarf male shaman elemental
+  spec elemental
+  .bots give Argyllai 271483 1 0 1561;6652;12842;13440;13692;13696;13698 0
+  .bots give Argyllai 272229 1 0 6652;12844;13668 1
+  .bots give Argyllai 271481 1 0 6652;12846;13694;13697 2
+  .bots give Argyllai 271486 1 0 6652;12846;13690;13698 4
+  .bots give Argyllai 272253 1 0 6652;12845;13662;13696 5
+  .bots give Argyllai 271482 1 0 6652;12843;13334;13693;13698 6
+  .bots give Argyllai 272248 1 0 6652;12846;13662 7
+  .bots give Argyllai 272254 1 0 6652;12844;13662;13696 8
+  .bots give Argyllai 271484 1 0 6652;12844;13691;13697 9
+  .bots give Argyllai 272147 1 0 6652;12844;13668 10
+  .bots give Argyllai 272148 1 0 6652;12842;13668 11
+  .bots give Argyllai 270167 1 0 6652;12844;13333 12
+  .bots give Argyllai 274495 1 0 6652;12843 13
+  .bots give Argyllai 251190 1 0 6652;12699;12844;13440;13662 14
+  .bots give Argyllai 272266 1 0 6652;12846 15
+  .bots give Argyllai 272276 1 0 6652;12846 16
+  .bots give Argyllai 271482 1 0 6652;12843;13334;13693;13698 6
+  .bots give Argyllai 272248 1 0 6652;12846;13662 7
+  .bots give Argyllai 272254 1 0 6652;12844;13662;13696 8
+  .bots give Argyllai 271484 1 0 6652;12844;13691;13697 9
+  .bots give Argyllai 272147 1 0 6652;12844;13668 10
+  .bots give Argyllai 272148 1 0 6652;12842;13668 11
+  .bots give Argyllai 270167 1 0 6652;12844;13333 12
+  .bots give Argyllai 274495 1 0 6652;12843 13
+
+bot Joelai human male warlock affliction
+  spec affliction
+  .bots give Joelai 271546 1 0 6652;12846;13692;13696;13698 0
+  .bots give Joelai 272228 1 0 6652;12845;13668 1
+  .bots give Joelai 271544 1 0 1558;6652;12841;13694;13697 2
+  .bots give Joelai 271549 1 0 1574;6652;12846;13690;13698 4
+  .bots give Joelai 272237 1 0 6652;12842;13662;13696 5
+  .bots give Joelai 271545 1 0 1574;6652;12846;13693;13698 6
+  .bots give Joelai 272232 1 0 6652;12838;13662 7
+  .bots give Joelai 272238 1 0 6652;12842;13662;13696 8
+  .bots give Joelai 271547 1 0 6652;12842;13691;13697 9
+  .bots give Joelai 272150 1 0 6652;12846;13668 10
+  .bots give Joelai 251513 1 0 8960;12214;12497;13667;13751;13836;14001 11
+  .bots give Joelai 251792 1 0 6652;12846 12
+  .bots give Joelai 274493 1 0 6652;12844 13
+  .bots give Joelai 272226 1 0 6652;12846;13662 14
+  .bots give Joelai 272266 1 0 6652;12846 15
+  .bots give Joelai 272275 1 0 6652;12846 16
+
+bot Gunnarai human male paladin retribution
+  spec retribution
+  .bots give Gunnarai 271465 1 0 6652;12846;13692;13696;13698 0
+  .bots give Gunnarai 272229 1 0 6652;12846;13668 1
+  .bots give Gunnarai 271463 1 0 6652;12846;13694;13697 2
+  .bots give Gunnarai 271468 1 0 6652;12846;13690;13698 4
+  .bots give Gunnarai 272261 1 0 6652;12846;13662;13696 5
+  .bots give Gunnarai 271464 1 0 6652;12846;13693;13698 6
+  .bots give Gunnarai 272256 1 0 6652;12846;13662 7
+  .bots give Gunnarai 272262 1 0 6652;12846;13662;13696 8
+  .bots give Gunnarai 271466 1 0 6652;12846;13691;13697 9
+  .bots give Gunnarai 272150 1 0 6652;12842;13668 10
+  .bots give Gunnarai 272149 1 0 6652;12846;13668 11
+  .bots give Gunnarai 274493 1 0 6652;12846 12
+  .bots give Gunnarai 265657 1 0 6652;12846 13
+  .bots give Gunnarai 272225 1 0 6652;12843;13662 14
+  .bots give Gunnarai 237846 1 0 8791;12214;12497;12715;13751;13836;14004 15
+  .bots give Gunnarai 274493 1 0 6652;12846 12
+  .bots give Gunnarai 265657 1 0 6652;12846 13
+  .bots give Gunnarai 272225 1 0 6652;12843;13662 14
+  .bots give Gunnarai 237846 1 0 8791;12214;12497;12715;13751;13836;14004 15
+
+bot Korbanai human male priest discipline
+  spec discipline
+  .bots give Korbanai 271555 1 0 6652;12846;13692;13696;13698 0
+  .bots give Korbanai 272228 1 0 40;11215;12835;13668 1
+  .bots give Korbanai 271553 1 0 6652;12849;13334;13694;13697 2
+  .bots give Korbanai 271558 1 0 6652;12838;13690;13698 4
+  .bots give Korbanai 268232 1 0 6652;12849;13334;13662;13696 5
+  .bots give Korbanai 271554 1 0 6652;12846;13334;13693;13698 6
+  .bots give Korbanai 272232 1 0 6652;12846;13662 7
+  .bots give Korbanai 272238 1 0 6652;12841;13662;13695 8
+  .bots give Korbanai 271556 1 0 6652;12846;13691;13697 9
+  .bots give Korbanai 171699 1 0 7756;8902;12699;12845;13668 10
+  .bots give Korbanai 272148 1 0 6652;11215;12838;13668 11
+  .bots give Korbanai 274493 1 0 6652;12844 12
+  .bots give Korbanai 274493 1 0 6652;12838 13
+  .bots give Korbanai 259360 1 0 6652;12830;13662 14
+  .bots give Korbanai 272273 1 0 6652;12846 15
+  .bots give Korbanai 273779 1 0 6652;12699;12838;13439 16
+  .bots give Korbanai 273779 1 0 6652;12699;12838;13439 16
+  .bots give Korbanai 272228 1 0 40;11215;12835;13668 1
+  .bots give Korbanai 271553 1 0 6652;12849;13334;13694;13697 2
+  .bots give Korbanai 271558 1 0 6652;12838;13690;13698 4
+  .bots give Korbanai 268232 1 0 6652;12849;13334;13662;13696 5
+  .bots give Korbanai 271554 1 0 6652;12846;13334;13693;13698 6
+  .bots give Korbanai 272232 1 0 6652;12846;13662 7
+  .bots give Korbanai 272238 1 0 6652;12841;13662;13695 8
+  .bots give Korbanai 271556 1 0 6652;12846;13691;13697 9
+
+bot Elrondai nightelf male demonhunter vengeance
+  spec vengeance
+  .bots give Elrondai 271537 1 0 6652;12850;13334;13692;13696;13698;13847 0
+  .bots give Elrondai 268265 1 0 6652;12851;13334;13668;13987 1
+  .bots give Elrondai 271535 1 0 6652;12849;13440;13694;13697 2
+  .bots give Elrondai 271540 1 0 1558;12841;13690;13698 4
+  .bots give Elrondai 244573 1 0 8793;8960;12214;12384;12497;13696;13751;14001 5
+  .bots give Elrondai 271536 1 0 6652;12846;13334;13693;13698 6
+  .bots give Elrondai 272240 1 0 6652;12841;13662 7
+  .bots give Elrondai 268240 1 0 6652;12841;13334;13662;13696 8
+  .bots give Elrondai 271538 1 0 1574;6652;12846;13334;13691;13697 9
+  .bots give Elrondai 251148 1 0 6652;12699;12838;13439;13668 10
+  .bots give Elrondai 251136 1 0 6652;12699;12846;13440;13668 11
+  .bots give Elrondai 270164 1 0 6652;12854;13334 12
+  .bots give Elrondai 250215 1 0 6652;12846 13
+  .bots give Elrondai 279217 1 0 6652;12838;13662 14
+  .bots give Elrondai 237840 1 0 8793;8960;12214;12497;13667;13751;13771;13836;14001 15
+  .bots give Elrondai 272277 1 0 6652;12846 16
+  .bots give Elrondai 268265 1 0 6652;12851;13334;13668;13987 1
+  .bots give Elrondai 271535 1 0 6652;12849;13440;13694;13697 2
+  .bots give Elrondai 271540 1 0 1558;12841;13690;13698 4
+  .bots give Elrondai 244573 1 0 8793;8960;12214;12384;12497;13696;13751;14001 5
+  .bots give Elrondai 271536 1 0 6652;12846;13334;13693;13698 6
+  .bots give Elrondai 272240 1 0 6652;12841;13662 7
+  .bots give Elrondai 268240 1 0 6652;12841;13334;13662;13696 8
+  .bots give Elrondai 271538 1 0 1574;6652;12846;13334;13691;13697 9
+
+bot Keelorai voidelf male mage frost
+  spec frost
+  .bots give Keelorai 271564 1 0 6652;12846;13440;13692;13696;13698 0
+  .bots give Keelorai 268265 1 0 6652;12838;13333;13668;13987 1
+  .bots give Keelorai 271562 1 0 6652;12846;13694;13697 2
+  .bots give Keelorai 271567 1 0 6652;12846;13690;13698 4
+  .bots give Keelorai 272237 1 0 6652;12842;13662;13696 5
+  .bots give Keelorai 271563 1 0 6652;12846;13334;13693;13698 6
+  .bots give Keelorai 272232 1 0 6652;12842;13662 7
+  .bots give Keelorai 272238 1 0 6652;12846;13662;13696 8
+  .bots give Keelorai 271565 1 0 1574;6652;12846;13691;13697 9
+  .bots give Keelorai 251148 1 0 6652;12699;12845;13440;13668 10
+  .bots give Keelorai 272150 1 0 6652;12843;13668 11
+  .bots give Keelorai 250215 1 0 6652;12699;12846;13440 12
+  .bots give Keelorai 270164 1 0 6652;12846;13333 13
+  .bots give Keelorai 272225 1 0 6652;12842;13662 14
+  .bots give Keelorai 272266 1 0 6652;12846 15
+  .bots give Keelorai 272275 1 0 6652;12846 16
+
+bot Maddoxai human male rogue outlaw
+  spec outlaw
+  .bots give Maddoxai 273791 1 0 42;12699;12846;13440;13662;13696 0
+  .bots give Maddoxai 272229 1 0 6652;12846;13668 1
+  .bots give Maddoxai 272244 1 0 6652;12846;13662 2
+  .bots give Maddoxai 251226 1 0 6652;12699;12846;13440;13662 4
+  .bots give Maddoxai 275513 1 0 6652;12844;13662;13696 5
+  .bots give Maddoxai 277783 1 0 41;12838;13662 6
+  .bots give Maddoxai 251153 1 0 6652;12699;12838;13440;13662 7
+  .bots give Maddoxai 272246 1 0 6652;12843;13662;13696 8
+  .bots give Maddoxai 272241 1 0 6652;12842;13662 9
+  .bots give Maddoxai 279010 1 0 6652;12838;13668 10
+  .bots give Maddoxai 272150 1 0 6652;12844;13668 11
+  .bots give Maddoxai 274497 1 0 41;12838 12
+  .bots give Maddoxai 248583 1 0 6652;12844;13183 13
+  .bots give Maddoxai 272230 1 0 6652;12842;13662 14
+  .bots give Maddoxai 275535 1 0 6652;12844 16
+
+bot Benesai human male paladin retribution
+  spec retribution
+  .bots give Benesai 271465 1 0 6652;12846;13692;13696;13698 0
+  .bots give Benesai 272229 1 0 6652;12846;13668 1
+  .bots give Benesai 271463 1 0 6652;12846;13694;13697 2
+  .bots give Benesai 271468 1 0 6652;12846;13690;13698 4
+  .bots give Benesai 272261 1 0 6652;12846;13662;13696 5
+  .bots give Benesai 271464 1 0 6652;12846;13693;13698 6
+  .bots give Benesai 272256 1 0 6652;12846;13662 7
+  .bots give Benesai 272262 1 0 6652;12846;13662;13696 8
+  .bots give Benesai 271466 1 0 6652;12846;13691;13697 9
+  .bots give Benesai 272150 1 0 6652;12842;13668 10
+  .bots give Benesai 272149 1 0 6652;12846;13668 11
+  .bots give Benesai 274493 1 0 6652;12846 12
+  .bots give Benesai 265657 1 0 6652;12846 13
+  .bots give Benesai 272225 1 0 6652;12843;13662 14
+  .bots give Benesai 237846 1 0 8791;12214;12497;12715;13751;13836;14004 15
+  .bots give Benesai 272229 1 0 6652;12846;13668 1
+  .bots give Benesai 271463 1 0 6652;12846;13694;13697 2
+  .bots give Benesai 271468 1 0 6652;12846;13690;13698 4
+  .bots give Benesai 272261 1 0 6652;12846;13662;13696 5
+  .bots give Benesai 272225 1 0 6652;12843;13662 14
+  .bots give Benesai 237846 1 0 8791;12214;12497;12715;13751;13836;14004 15
+
+bot Gregoryai human male hunter marksmanship
+  spec marksmanship
+  .bots give Gregoryai 271492 1 0 6652;12846;13440;13692;13696;13698 0
+  .bots give Gregoryai 272229 1 0 6652;12846;13668 1
+  .bots give Gregoryai 271490 1 0 6652;12846;13694;13697 2
+  .bots give Gregoryai 271495 1 0 6652;12846;13690;13698 4
+  .bots give Gregoryai 272253 1 0 6652;12844;13662;13696 5
+  .bots give Gregoryai 271491 1 0 6652;12846;13693;13698 6
+  .bots give Gregoryai 272248 1 0 6652;12846;13662 7
+  .bots give Gregoryai 272254 1 0 6652;12846;13662;13696 8
+  .bots give Gregoryai 271493 1 0 6652;12846;13691;13697 9
+  .bots give Gregoryai 272147 1 0 6652;12846;13668 10
+  .bots give Gregoryai 272148 1 0 6652;12842;13668 11
+  .bots give Gregoryai 274493 1 0 6652;12842 12
+  .bots give Gregoryai 251785 1 0 6652;12842 13
+  .bots give Gregoryai 271487 1 0 1571;6652;12845 14
+  .bots give Gregoryai 272278 1 0 6652;12846 15
+  .bots give Gregoryai 272229 1 0 6652;12846;13668 1
+  .bots give Gregoryai 271490 1 0 6652;12846;13694;13697 2
+  .bots give Gregoryai 271495 1 0 6652;12846;13690;13698 4
+  .bots give Gregoryai 272253 1 0 6652;12844;13662;13696 5
+
