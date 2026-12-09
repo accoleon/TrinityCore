@@ -6797,6 +6797,20 @@ BotGuideStep const& BotDungeonMgr::SpawnAnchoredStep(Player* bot, Run& run, BotG
     // A live fightable spawn of the named creature within the pull range of the guide's point keeps the point:
     // the guide's own target search finds it there.
     float const range = std::max(0.0f, sConfigMgr->GetFloatDefault("Bot.Dungeon.PullRange", BOT_DUNGEON_PULL_RANGE));
+    InstanceMap* const anchorInstanceMap = map->ToInstanceMap();
+    InstanceScript* const anchorInstance = anchorInstanceMap ? anchorInstanceMap->GetInstanceScript() : nullptr;
+    // A boss of an encounter in progress anchors the step while it stands untargetable between its phases (The
+    // Coiled Altar's Intermission): the encounter is still fought where the boss stands, so the walk holds the party
+    // there instead of heading for the guide's own point.
+    auto const anchorable = [bot, anchorInstance](Creature* creature)
+    {
+        if (IsFightableHostile(bot, creature))
+            return true;
+        if (!creature || !creature->IsAlive() || !creature->IsInCombat() || !anchorInstance || !bot->IsHostileTo(creature))
+            return false;
+        Optional<uint32> const boss = anchorInstance->GetBossIdOfCreatureEntry(creature->GetEntry());
+        return boss && anchorInstance->GetBossState(*boss) == IN_PROGRESS;
+    };
     Creature* nearest = nullptr;
     float nearestSq = 0.0f;
     for (BotMapSpawnPoint const& spawn : GetMapSpawnPoints(run.MapId))
@@ -6805,7 +6819,7 @@ BotGuideStep const& BotDungeonMgr::SpawnAnchoredStep(Player* bot, Run& run, BotG
             continue;
 
         Creature* const creature = map->GetCreatureBySpawnId(spawn.SpawnId);
-        if (!IsFightableHostile(bot, creature))
+        if (!anchorable(creature))
             continue;
 
         float const dx = creature->GetPositionX() - step.WorldX;
@@ -6826,8 +6840,7 @@ BotGuideStep const& BotDungeonMgr::SpawnAnchoredStep(Player* bot, Run& run, BotG
     uint32 standInEntry = 0;
     if (!nearest)
     {
-        InstanceMap* const instanceMap = map->ToInstanceMap();
-        InstanceScript* const instance = instanceMap ? instanceMap->GetInstanceScript() : nullptr;
+        InstanceScript* const instance = anchorInstance;
         Optional<uint32> const boss = instance ? instance->GetBossIdOfCreatureEntry(step.NpcId) : Optional<uint32>();
         if (boss)
         {
@@ -6836,7 +6849,7 @@ BotGuideStep const& BotDungeonMgr::SpawnAnchoredStep(Player* bot, Run& run, BotG
                 if (spawn.Entry == step.NpcId || instance->GetBossIdOfCreatureEntry(spawn.Entry) != boss)
                     continue;
                 Creature* const creature = map->GetCreatureBySpawnId(spawn.SpawnId);
-                if (!IsFightableHostile(bot, creature))
+                if (!anchorable(creature))
                     continue;
                 float const dx = creature->GetPositionX() - step.WorldX;
                 float const dy = creature->GetPositionY() - step.WorldY;
