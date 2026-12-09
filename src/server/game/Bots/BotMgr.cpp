@@ -2767,6 +2767,8 @@ bool BotMgr::DeleteBotByName(std::string const& name, bool& deferred, std::strin
     // Off the roster at once, in memory and in the DB, so neither the pool's reconcile nor its
     // periodic roster reload logs the bot back in before it is erased.
     sBotPoolMgr->ForgetBot(guid);
+    // The roster row (and its gear_pinned) goes below; the in-memory pin goes with it.
+    sBotStageMgr->SetGearPinned(guid, false);
     CharacterDatabasePreparedStatement* stmt = CharacterDatabase.GetPreparedStatement(CHAR_DEL_BOT_ROSTER);
     stmt->setUInt64(0, guid.GetCounter());
     CharacterDatabase.Execute(stmt);

@@ -4,6 +4,7 @@
 #include "CharacterCache.h"
 #include "Chat.h"
 #include "Config.h"
+#include "DatabaseEnv.h"
 #include "DB2Stores.h"
 #include "Group.h"
 #include "Item.h"
@@ -128,7 +129,17 @@ void BotStageMgr::Load()
     _dir = sConfigMgr->GetStringDefault("Bot.Stage.Dir", "/stage");
     _startupFile = sConfigMgr->GetStringDefault("Bot.Stage.File", "");
     _waitTimeoutMs = uint32(std::max<int32>(1, sConfigMgr->GetIntDefault("Bot.Stage.WaitTimeout", 120))) * IN_MILLISECONDS;
-    TC_LOG_INFO("bots", "Stage: files from '{}', startup file '{}', lane wait timeout {} s", _dir, _startupFile, _waitTimeoutMs / IN_MILLISECONDS);
+    // The pins of earlier runs (startup, before the world updates: a synchronous read).
+    {
+        std::lock_guard<std::mutex> guard(_pinnedLock);
+        _gearPinned.clear();
+        if (QueryResult result = CharacterDatabase.Query("SELECT guid FROM character_bot_roster WHERE gear_pinned = 1"))
+            do
+                _gearPinned.insert(ObjectGuid::Create<HighGuid::Player>((*result)[0].GetUInt64()));
+            while (result->NextRow());
+    }
+    TC_LOG_INFO("bots", "Stage: files from '{}', startup file '{}', lane wait timeout {} s, {} gear pin(s) loaded", _dir, _startupFile,
+        _waitTimeoutMs / IN_MILLISECONDS, _gearPinned.size());
 }
 
 BotStagePlan BotStageMgr::ParseBotsLines(std::string const& file, std::vector<std::pair<uint32, std::string>> const& lines)
@@ -685,7 +696,9 @@ std::string BotStageMgr::RunCommand(std::string const& command, bool& ok) const
 {
     std::string reply;
     CliHandler handler(&reply, &AppendReply);
+    _inStageCommand = true;
     handler.ParseCommands(command);
+    _inStageCommand = false;
     ok = !handler.HasSentErrorMessage();
     return OneLine(reply);
 }
@@ -696,12 +709,19 @@ bool BotStageMgr::IsGearPinned(ObjectGuid guid) const
     return _gearPinned.contains(guid);
 }
 
-bool BotStageMgr::ApplyGear(Player* bot, BotStageAction const& action, std::string& reply)
+void BotStageMgr::SetGearPinned(ObjectGuid guid, bool pinned)
 {
     {
         std::lock_guard<std::mutex> guard(_pinnedLock);
-        _gearPinned.insert(bot->GetGUID());
+        if (pinned ? !_gearPinned.insert(guid).second : !_gearPinned.erase(guid))
+            return;
     }
+    CharacterDatabase.PExecute("UPDATE character_bot_roster SET gear_pinned = {} WHERE guid = {}", pinned ? 1 : 0, guid.GetCounter());
+}
+
+bool BotStageMgr::ApplyGear(Player* bot, BotStageAction const& action, std::string& reply)
+{
+    SetGearPinned(bot->GetGUID(), true);
 
     auto matches = [&](Item const* item, BotStageGearSlot const& want)
     {

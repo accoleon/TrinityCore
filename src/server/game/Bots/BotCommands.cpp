@@ -2245,6 +2245,10 @@ public:
 
         for (Player* bot : bots)
         {
+            // The operator replaces the gear: a stage file's pin on its exact set no longer holds (a stage line's own
+            // provision keeps it).
+            if (!sBotStageMgr->IsRunningStageCommand())
+                sBotStageMgr->SetGearPinned(bot->GetGUID(), false);
             std::string error;
             uint32 const equipped = sBotGearMgr->ProvisionOnCommand(bot, role, drop ? &*drop : nullptr, error);
             if (!error.empty())
