@@ -1,0 +1,9 @@
+# A pasted simc profile with no slot lines (level, race, spec only): the plan has no gear action, so the bot's
+# equipment is left as it is (the run's .out has no `gear` line).
+bot Fixsimc Human Male Mage
+  goal none
+  simc
+    mage="Fixsimc"
+    level=12
+    race=human
+    spec=frost
