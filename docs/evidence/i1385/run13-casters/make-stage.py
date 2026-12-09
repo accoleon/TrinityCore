@@ -11,12 +11,12 @@ ROSTER = [  # name, race words, class, spec
     ("Halsey", "human male", "warrior", "protection"), ("Elrond", "nightelf male", "demonhunter", "vengeance"),
     ("Fanley", "human male", "paladin", "holy"), ("Jayson", "human male", "monk", "mistweaver"),
     ("Korban", "human male", "priest", "discipline"), ("Zenet", "dracthyr alliance male", "evoker", "preservation"),
-    ("Agdem", "dwarf male", "shaman", "restoration"), ("Hrwarr", "earthen alliance male", "warrior", "fury"),
+    ("Agdem", "dwarf male", "shaman", "restoration"), ("Hrwarr", "haranir male", "warrior", "fury"),
     ("Wgwarr", "worgen male", "warrior", "arms"), ("Gunnar", "human male", "paladin", "retribution"),
     ("Benes", "human male", "paladin", "retribution"), ("Argyll", "dwarf male", "shaman", "elemental"),
     ("Keelor", "voidelf male", "mage", "frost"), ("Gregory", "human male", "hunter", "marksmanship"),
     ("Wgdruid", "worgen male", "druid", "balance"), ("Sarsam", "nightelf male", "druid", "balance"),
-    ("Hrdruid", "earthen alliance male", "druid", "balance"), ("Yves", "human male", "warlock", "affliction"),
+    ("Hrdruid", "haranir male", "druid", "balance"), ("Yves", "human male", "warlock", "affliction"),
     ("Joel", "human male", "warlock", "affliction"), ("Kevyn", "human male", "hunter", "beastmastery"),
     ("Maddox", "human male", "rogue", "outlaw"), ("Anders", "human male", "monk", "windwalker"),
     ("Kozal", "dracthyr alliance male", "evoker", "devastation"), ("Wgmage", "worgen male", "mage", "arcane"),
@@ -31,6 +31,12 @@ for f in ("gear-staging.lines", "gear-retry.lines", "gear-maddox.lines", "gear-m
         bot, item, bonus, slot = p[2], p[3], p[6], int(p[7])
         bonus = "" if bonus == "-" else ",bonus_id=" + bonus.replace(";", "/")
         gear.setdefault(bot, {})[slot] = f"{SLOTS[slot]}=,id={item}{bonus}"
+
+# The slots run 12 left empty (the core refused them: an off hand beside a two-hander, a second copy of a unique
+# trinket); the stage file's validation refuses the whole file over them.
+REFUSED = {("Jayson", 16), ("Korban", 16), ("Korban", 13), ("Agdem", 16), ("Wgwarr", 13), ("Anders", 16), ("Wghunt", 16)}
+for bot, slot in REFUSED:
+    gear.get(bot, {}).pop(slot, None)
 
 def block(name, race, cls, spec, extra):
     out = [f"bot {name} {race} {cls} {spec} 90", "  gear"]
