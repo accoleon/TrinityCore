@@ -120,6 +120,10 @@ public:
     /// `Unit::SendPeriodicAuraLog` (a periodic damage tick) and `Player::EnvironmentalDamage`.
     static void NoteMeleeTaken(CalcDamageInfo const* info);
     static void NoteSpellTaken(SpellNonMeleeDamage const* log);
+    /// `Combat.damage.white`, one row per white swing or Auto Shot a bot itself lands (`Bot.EventLog.HealAmounts`): the
+    /// hand, the outcome, the packet's original damage, the hand's attack power and the damage multipliers the hit carried
+    /// (physical percent done, auto attack, the hand's TOTAL_PCT), with the auras behind them, so unbuffed non-crits can be selected.
+    static void NoteWhiteHitDone(Unit* attacker, Unit* victim, WeaponAttackType attType, uint32 spell, char const* outcome, uint32 original, uint32 absorbed);
     static void NotePeriodicTaken(Unit* victim, SpellPeriodicAuraLogInfo const* info);
     /// A melee attacker's hit back from the victim's damage shield (`Unit::DealMeleeDamage`'s `SpellDamageShield` packet), sent
     /// after the hit, so the row is written before `DealDamage` with the pre-hit health.

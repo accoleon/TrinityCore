@@ -2345,8 +2345,47 @@ void BotAI::NoteAbsorbPart(Unit const* victim, uint32 spellId, uint32 amount)
     t_absorbParts.push_back({ victim->GetGUID(), spellId, amount, getMSTime() });
 }
 
+void BotAI::NoteWhiteHitDone(Unit* attacker, Unit* victim, WeaponAttackType attType, uint32 spell, char const* outcome, uint32 original, uint32 absorbed)
+{
+    if (!sBotEventLog->HealAmountsEnabled() || !attacker || !victim)
+        return;
+    Player* const bot = attacker->ToPlayer();
+    if (!bot || !bot->GetSession() || !bot->GetSession()->IsBotSession())
+        return;
+    UnitMods const unitMod = attType == OFF_ATTACK ? UNIT_MOD_DAMAGE_OFFHAND : attType == RANGED_ATTACK ? UNIT_MOD_DAMAGE_RANGED : UNIT_MOD_DAMAGE_MAINHAND;
+    float autoPct = 1.0f;
+    std::string auras;
+    auto note = [&auras](AuraEffect const* eff)
+    {
+        if (!auras.empty())
+            auras += ',';
+        auras += std::to_string(eff->GetId()) + ':' + std::to_string(eff->GetAmount());
+    };
+    for (AuraEffect const* eff : bot->GetAuraEffectsByType(SPELL_AURA_MOD_AUTOATTACK_DAMAGE))
+    {
+        AddPct(autoPct, eff->GetAmount());
+        note(eff);
+    }
+    for (AuraEffect const* eff : bot->GetAuraEffectsByType(SPELL_AURA_MOD_DAMAGE_PERCENT_DONE))
+        if (eff->GetMiscValue() & SPELL_SCHOOL_MASK_NORMAL)
+            note(eff);
+    char const* hand = attType == OFF_ATTACK ? "off" : attType == RANGED_ATTACK ? "ranged" : "main";
+    BotEvent("Combat", "damage", "white").Bot(bot).UInt("spell", spell).Str("hand", hand).Str("outcome", outcome)
+        .UInt("original", original).UInt("absorbed", absorbed).UInt("target_entry", victim->GetEntry())
+        .Real("ap", bot->GetTotalAttackPowerValue(attType))
+        .Real("phys_pct", bot->m_activePlayerData->ModDamageDonePercent[SPELL_SCHOOL_NORMAL])
+        .Real("auto_pct", autoPct).Real("total_pct", bot->GetPctModifierValue(unitMod, TOTAL_PCT))
+        .Real("vers_pct", bot->GetRatingBonusValue(CR_VERSATILITY_DAMAGE_DONE) + bot->GetTotalAuraModifier(SPELL_AURA_MOD_VERSATILITY))
+        .Str("auras", auras).Emit();
+}
+
 void BotAI::NoteMeleeTaken(CalcDamageInfo const* info)
 {
+    if (info->TargetState != VICTIMSTATE_IS_IMMUNE && info->TargetState != VICTIMSTATE_EVADES && info->TargetState != VICTIMSTATE_DODGE
+        && info->TargetState != VICTIMSTATE_PARRY && !(info->HitInfo & HITINFO_MISS))
+        NoteWhiteHitDone(info->Attacker, info->Target, info->AttackType, 0,
+            (info->HitInfo & HITINFO_CRITICALHIT) ? "crit" : (info->HitInfo & HITINFO_GLANCING) ? "glancing" : (info->HitInfo & HITINFO_BLOCK) ? "block" : "normal",
+            info->OriginalDamage, info->Absorb);
     Unit* const victim = info->Target;
     if (!IsBotVictim(victim))
         return;
@@ -2382,6 +2421,9 @@ void BotAI::NoteMeleeTaken(CalcDamageInfo const* info)
 
 void BotAI::NoteSpellTaken(SpellNonMeleeDamage const* log)
 {
+    if (log->Spell && log->Spell->IsAutoRepeatRangedSpell() && !log->periodicLog)
+        NoteWhiteHitDone(log->attacker, log->target, RANGED_ATTACK, log->Spell->Id,
+            log->blocked ? "block" : (log->HitInfo & SPELL_HIT_TYPE_CRIT) ? "crit" : "normal", log->originalDamage, log->absorb);
     Unit* const victim = log->target;
     if (!IsBotVictim(victim))
         return;
