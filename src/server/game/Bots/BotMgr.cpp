@@ -1332,6 +1332,13 @@ void BotMgr::AcceptResurrectRequest(Player* bot, WorldSession* session)
         return;
     }
 
+    // An accepted request whose teleport is still waiting for its acknowledgement: `ResurrectUsingRequestData`
+    // scheduled DELAYED_RESURRECT_PLAYER, which reads the request data when the teleport lands. A self-bot's
+    // client acknowledges a few ticks later, so the request is still pending here; answering it again would
+    // spend a second charge or, with the charge just spent, clear the data that delayed resurrection reads.
+    if (bot->IsBeingTeleported())
+        return;
+
     ObjectGuid const casterGuid = bot->GetResurrectRequestCasterGUID();
     if (casterGuid.IsEmpty())
         return;
