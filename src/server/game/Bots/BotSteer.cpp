@@ -907,12 +907,10 @@ namespace
 
 namespace
 {
-    // A `drop` link whose fall a body does not survive names the gameobject at its near mouth that gives the slow fall
-    // (the Parachute 453062 at the Third Mine Blind over the Opalcreg pit, Isle of Dorn: its spell 454504 puts the
-    // Parachute 456509 on the override bar, and that spell's aura is the feather fall). The hop is taken only with a
-    // feather fall aura on the bot: one already up; else the bot casts the slow fall spell of an override bar it already
-    // has; else it uses the object in reach, then casts the spell that object's override bar gives. False, with the
-    // reason, when no feather fall aura is up after that.
+    // A `drop` link that names a gameobject (use_type gameobject) needs the slow fall that object's use gives. The hop is
+    // taken only with a feather fall aura on the bot: one already up; else the bot casts the feather fall spell of an
+    // override bar it has; else it uses the object in reach, then casts the feather fall spell of the override bar that
+    // use gives. False, with the reason, when no feather fall aura is up after that.
     constexpr float NAV_LINK_SLOW_FALL_OBJECT_YD = 10.0f;
 
     bool SlowFallSpellOnBar(Player* bot, uint32& spellId, uint32& overrideId)
@@ -936,12 +934,10 @@ namespace
         return false;
     }
 
-    // A target at the foot of a one-way `drop` link (within NAV_LINK_FOOT_YD of its far mouth, 3D) is reached only
-    // through the drop when the foot is a navmesh island (the Opalcreg pit floor). Past NAV_LINK_CONSIDER_YD of the near
-    // mouth PlanNavLink does not see the link, and the walk toward the foot follows the production query's partial
-    // corridor to the explored polygon nearest it: from Dornogal a dead end in its west hall (2271.2, -2492.3, 195.7),
-    // 650 yd from the pit. There the walk aims at the near mouth instead; within NAV_LINK_CONSIDER_YD of it the target
-    // is the foot again and PlanNavLink takes the drop. A bot within NAV_LINK_CONSIDER_YD of the foot walks to it.
+    // A target within NAV_LINK_FOOT_YD (3D) of a one-way `drop` link's far mouth, with the bot past NAV_LINK_CONSIDER_YD
+    // of both the target and the link's near mouth, and no walk to the target on the bot's navmesh (the path is neither
+    // NORMAL nor cut at the polygon cap): the walk aims at the link's near mouth, where PlanNavLink takes the drop. A
+    // target the bot walks to keeps its own walk. The path is asked only once a link matched.
     constexpr float NAV_LINK_FOOT_YD = 8.0f;
 
     bool AimAtDropMouth(Player* bot, float& x, float& y, float& z)
@@ -953,6 +949,11 @@ namespace
             if (link.Kind != "drop" || G3D::Vector3(link.Bx - x, link.By - y, link.Bz - z).length() > NAV_LINK_FOOT_YD
                 || bot->GetExactDist(link.Ax, link.Ay, link.Az) <= NAV_LINK_CONSIDER_YD)
                 continue;
+            PathGenerator walk(bot);
+            walk.CalculatePath(x, y, z, false);
+            PathType const type = walk.GetPathType();
+            if (type == PATHFIND_NORMAL || (type == PATHFIND_INCOMPLETE && walk.GetPolyLength() >= MAX_PATH_LENGTH))
+                return false;
             x = link.Ax;
             y = link.Ay;
             z = link.Az;
@@ -3415,8 +3416,8 @@ bool BotSteer::RecoverUnderworld(Player* bot, char const* trigger, UnderworldPro
 WorldLocation BotSteer::SafeSpot(Player* bot, char const*& method)
 {
     // The nearest graveyard for the bot's team (TrinityCore's own graveyard choice). A zone without a graveyard_zone
-    // row for the team gets the team's default graveyard on another continent (the Isle of Dorn, map 2552, has none and
-    // answers Elwynn Forest on map 0), so a graveyard off the bot's map is kept only when no spot on its map is found.
+    // row for the team gets the team's default graveyard, which can lie on another map: a graveyard off the bot's map is
+    // kept only when no spot on its map is found.
     WorldSafeLocsEntry const* graveyard = sObjectMgr->GetClosestGraveyard(WorldLocation(bot->GetMapId(), bot->GetPositionX(),
         bot->GetPositionY(), bot->GetPositionZ()), bot->GetTeam(), bot);
     if (graveyard && graveyard->Loc.GetMapId() == bot->GetMapId())

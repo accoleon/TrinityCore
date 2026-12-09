@@ -1326,12 +1326,12 @@ bool BotTravelMgr::CutBackToOpenSky(Player* bot, G3D::Vector3 const& from, float
         return fmt::format("indoor {}, roofed {}, no poly {}, raised {}, rejected {}, no walk {}, walks {}", indoor, roofed, nopoly,
             raised, rejected, nowalk, walkCalls + aroundWalkCalls);
     };
-    // A target whose piece of navmesh has no open sky over it (a pit's floor inside the pit's model, the Opalcreg under the
-    // Third Mine Blind) is entered by a verified one-way open-world link (`bot_nav_link` kind `drop`) whose far mouth lies on
-    // that piece: the far mouth within FLOOD_YD of the target and a walk from it to the target (NORMAL, or cut at the polygon cap). The landing is this
-    // search's own answer for the link's near mouth (an open-sky point the near mouth is walked to from; the Opalcreg rim lies
-    // on top of the pit's model), and the walk takes the link from there (BotSteer PlanNavLink). One level deep; only when
-    // walkRequired. Appended to \a why either way.
+    // A target whose piece of navmesh has no open sky over it is entered by a verified one-way open-world link
+    // (`bot_nav_link` kind `drop`) whose far mouth lies on that piece: the far mouth within FLOOD_YD of the target and a
+    // walk from it to the target (NORMAL, or cut at the polygon cap). The landing is this search's own answer for the
+    // link's near mouth (an open-sky point the near mouth is walked to from, since the near mouth may itself lie on top of
+    // a model), and the walk takes the link from there (BotSteer PlanNavLink). One level deep; only when walkRequired.
+    // The links tried are appended to \a why either way.
     auto linkMouth = [&]() -> bool
     {
         static thread_local bool inLink = false;
@@ -1349,8 +1349,7 @@ bool BotTravelMgr::CutBackToOpenSky(Player* bot, G3D::Vector3 const& from, float
                 continue;
             PathGenerator walk(bot);
             walk.CalculatePath(foot.x, foot.y, foot.z, x, y, z, false);
-            // NORMAL, or a corridor cut at PathGenerator's polygon cap (the walk on from the Opalcreg pit floor to
-            // Cenderragg 224708 runs past it).
+            // NORMAL, or a corridor cut at PathGenerator's polygon cap.
             bool const capped = walk.GetPathType() == PATHFIND_INCOMPLETE && walk.GetPolyLength() >= MAX_PATH_LENGTH;
             if (walk.GetPathType() != PATHFIND_NORMAL && !capped)
             {
