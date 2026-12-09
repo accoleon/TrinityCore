@@ -22,6 +22,7 @@
 #include "BotAI.h"
 #include "BotCombatMetrics.h"
 #include "BotDungeonMgr.h"
+#include "BotEncounter.h"
 #include "BotHealPredict.h"
 #include "BotConsumables.h"
 #include "BotLfgMgr.h"
@@ -236,6 +237,20 @@ namespace
         }
 
         return false;
+    }
+
+    // Whether a spell carries its caster to its target or destination: a charge or a jump forward (not a leap back), or
+    // Deep Breath 357210, whose flight to its destination is scripted.
+    bool SpellLandsCaster(SpellInfo const* info)
+    {
+        if (info->Id == 357210)
+            return true;
+        if (!SpellMovesCaster(info))
+            return false;
+        for (SpellEffectInfo const& effect : info->GetEffects())
+            if (effect.IsEffect(SPELL_EFFECT_LEAP_BACK))
+                return false;
+        return true;
     }
 
     // A cast whose effects are scripted dummies or triggers aimed at an ally (Renewing Mist 115151: two dummies on
@@ -2791,6 +2806,9 @@ Unit* BotRotationMgr::ResolvePeelTarget(Player* bot, float range) const
             continue;
         if (mob->HasAuraTypeWithCaster(SPELL_AURA_MOD_TAUNT, bot->GetGUID()))
             continue;
+        // An encounter's walking add goes to its goal whatever its threat: a taunt on it is spent for nothing.
+        if (BotEncounter::IsWalkingSpreadAdd(mob))
+            continue;
 
         Player* const on = BotAI::LooseVictim(bot, mob);
         if (!on)
@@ -4702,6 +4720,24 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
             && !sBotDungeonMgr->MemberMoveAllowed(bot, castTarget->GetPositionX(), castTarget->GetPositionY(),
                 castTarget->GetPositionZ(), "gap_closer"))
             continue;
+
+        // A charge or leap that lands inside an engaged encounter's no-go disk (a well that hurts whoever stands in it)
+        // is not started: the core lands it at the target's point, and the walk goes on to the next rule.
+        if (SpellLandsCaster(castInfo) && castTarget && castTarget != bot)
+        {
+            BotEncounter::NoGo noGo;
+            if (BotEncounter::ActiveNoGo(bot, noGo)
+                && BotEncounter::InsideNoGo(noGo, castTarget->GetPositionX(), castTarget->GetPositionY(), bot->GetCombatReach() + 1.0f))
+            {
+                if (StateFor(bot).RefusalLogged.Due((uint64(castId) << 8) | 15u))
+                    FightSpan(BotEvent("Combat", "rotation", "cast").Bot(bot), bot).Str("what", "not_cast").Str("gate", "lands_in_no_go")
+                        .Str("strategy", strategyName).Str("spell", gateSpell).Str("site", BOT_ROTATION_SITE).UInt("line", rule.Line)
+                        .Str("target", castTarget->GetName())
+                        .Real("target_no_go_yd", std::hypot(castTarget->GetPositionX() - noGo.X, castTarget->GetPositionY() - noGo.Y)).Emit();
+                noteBlocked("lands_in_no_go", castId, rule.Line);
+                continue;
+            }
+        }
 
         if (action.Kind == BotRotationDsl::ActionKind::PetCast)
         {

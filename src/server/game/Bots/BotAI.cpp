@@ -5838,6 +5838,12 @@ void BotAI::NoteDpsSpotContext(Unit* target, Player* tank, Position const& heale
     _dpsSpot.NextMs = getMSTime() + BOT_HEALER_SPOT_REPICK_MS;
 }
 
+namespace
+{
+    bool EncounterSpotInHazard(Player* bot, std::vector<BotHazard::Hazard> const& hazards, BotEncounter::Policy const* policy,
+        float x, float y);
+}
+
 bool BotAI::UpdateStandSpot(Unit* target, CombatPosture posture)
 {
     // In an instance, in a group, on a living target; elsewhere the healer's tank-anchored spot and the band run.
@@ -5974,6 +5980,9 @@ bool BotAI::UpdateStandSpot(Unit* target, CombatPosture posture)
     BotSpotPicker picker(me);
     Unit* lostUnit = nullptr;
     char const* lost = "";
+    // In an encounter with a no-go disk the floor fills with lasting areas (a Latent Cultist's): a stand in one is a miss.
+    std::vector<BotHazard::Hazard> const standHazards = noGoOn ? BotHazard::CollectShared(me, BotHazard::SEARCH_RANGE)
+        : std::vector<BotHazard::Hazard>();
     // What a stand at (x, y, z) misses - "out_of_range" or "lost_sight" of the unit it names in `lost` - or nullptr.
     // \a margin is taken off every range (a candidate point keeps it, so a step of the unit does not undo the move).
     bool bandOn = true;
@@ -5984,6 +5993,12 @@ bool BotAI::UpdateStandSpot(Unit* target, CombatPosture posture)
             lostUnit = target;
             lost = "no_go";
             return "inside_no_go";
+        }
+        if (noGoOn && EncounterSpotInHazard(me, standHazards, noGo.Rule, x, y))
+        {
+            lostUnit = target;
+            lost = "hazard";
+            return "in_hazard";
         }
         if (bandOn && bandMin > 0.0f && target->GetExactDist2d(x, y) < bandMin - (margin > 0.0f ? 0.0f : 1.0f))
         {
@@ -11914,7 +11929,9 @@ bool BotAI::UpdateEncounterTankSwap()
         return false;
 
     uint32 const taunt = sBotRotationMgr->ResolveDerivedSpellId(me, BotRotationDsl::DerivedSpell::Taunt);
-    if (!taunt || me->GetSpellHistory()->HasCooldown(taunt) || !me->IsWithinDistInMap(boss, 30.0f))
+    SpellInfo const* const tauntInfo = taunt ? sSpellMgr->GetSpellInfo(taunt, me->GetMap()->GetDifficultyID()) : nullptr;
+    // A taunt on charges (Torment) is ready only with a charge left: HasCooldown does not see a spent charge.
+    if (!tauntInfo || !me->GetSpellHistory()->IsReady(tauntInfo) || !me->IsWithinDistInMap(boss, 30.0f))
         return false;
 
     _encounterSwapMs = now ? now : 1;
@@ -12420,6 +12437,11 @@ bool BotAI::UpdateEncounterWalkOut()
             ++tried;
             if (hasNoGo && BotEncounter::InsideNoGo(noGo, x, y, me->GetCombatReach() + 1.0f))
                 return;
+            // With a stand, the spot is on the stand's side of the disk: the boss that follows its tank out and back
+            // never crosses the disk.
+            if (hasNoGo && policy->Stand.BossYd > 0.0f
+                && (x - noGo.X) * std::cos(policy->Stand.Bearing) + (y - noGo.Y) * std::sin(policy->Stand.Bearing) < noGo.Radius)
+                return;
             if (EncounterSpotInHazard(me, hazards, policy, x, y))
                 return;
             float travel = me->GetExactDist2d(x, y);
@@ -12514,7 +12536,8 @@ bool BotAI::UpdateEncounterTankStand(Unit* target)
             return false;
         uint32 const tauntNow = getMSTime();
         uint32 const taunt = sBotRotationMgr->ResolveDerivedSpellId(me, BotRotationDsl::DerivedSpell::Taunt);
-        if (taunt && !me->GetSpellHistory()->HasCooldown(taunt) && me->IsWithinDistInMap(boss, 30.0f) && me->IsWithinLOSInMap(boss)
+        SpellInfo const* const tauntInfo = taunt ? sSpellMgr->GetSpellInfo(taunt, me->GetMap()->GetDifficultyID()) : nullptr;
+        if (tauntInfo && me->GetSpellHistory()->IsReady(tauntInfo) && me->IsWithinDistInMap(boss, 30.0f) && me->IsWithinLOSInMap(boss)
             && (!_encounterSwapMs || getMSTimeDiff(_encounterSwapMs, tauntNow) >= 1500))
         {
             _encounterSwapMs = tauntNow ? tauntNow : 1;
