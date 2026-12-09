@@ -20,6 +20,7 @@
 
 #include "Define.h"
 #include "ObjectGuid.h"
+#include <string_view>
 
 class InstanceScript;
 class Map;
@@ -33,7 +34,7 @@ struct DungeonEncounterEntry;
 /**
  * BotEncounterReport: per boss encounter pull, every player's damage done, healing done, shield absorbs, damage
  * taken, casts, active time and deaths, per spell, written once at the encounter's end as aggregate rows of the bot
- * event log (`encounter`, `encounter_player`, `encounter_spell`, `encounter_target`, `encounter_death`).
+ * event log (`encounter`, `encounter_player`, `encounter_spell`, `encounter_target`, `encounter_death`, `encounter_note`).
  *
  * An encounter opens at InstanceScript::SetBossState(IN_PROGRESS) and closes at FAIL ('wipe'), DONE ('kill'), or
  * when its instance unloads or the server shuts down first ('interrupted'). Its book hangs off the Map
@@ -99,6 +100,12 @@ public:
     static void OnCast(BotEncounterBook* book, Unit* caster, Spell const* spell);
     /// Unit::Kill of a player.
     static void OnPlayerDeath(BotEncounterBook* book, Player* victim, Unit* attacker);
+
+    /// A line of the encounter's own (a stage change and its energy, the source of a boss mechanic, an add that reached
+    /// its goal, a dispel against an expiry): an `encounter_note` row (time since the pull, \a key, \a value, \a text)
+    /// of the encounter open on \a map, written at its close. A boss script calls it beside its own log line; no open
+    /// encounter on the map: nothing.
+    static void Note(Map* map, std::string_view key, double value, std::string_view text = {});
 };
 
 #endif

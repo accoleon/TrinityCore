@@ -31,6 +31,7 @@
 #include "Spell.h"
 #include "SpellHistory.h"
 #include "SpellInfo.h"
+#include "StringFormat.h"
 #include "World.h"
 #include "WorldSession.h"
 #include <algorithm>
@@ -117,6 +118,18 @@ namespace
         bool Killed = false;
     };
 
+    struct NoteRow
+    {
+        int64 T;
+        std::string Key;
+        double Value;
+        std::string Text;
+    };
+
+    /// A player's cast that the encounter's `cooldown` notes carry: a spell whose own or category cooldown is this long
+    /// or longer (Bloodlust and its kind, the healers' raid cooldowns, the defensives and the damage cooldowns).
+    constexpr uint32 NoteCooldownMinMs = 90000;
+
     struct DeathRow
     {
         uint64 Guid;
@@ -175,6 +188,7 @@ struct BotEncounterBook
     std::unordered_map<SpellKey, SpellRow, SpellKeyHash> Spells;
     std::unordered_map<ObjectGuid, TargetRow> Targets;
     std::vector<DeathRow> Deaths;
+    std::vector<NoteRow> Notes;
     // the hooks' own cost
     uint64 HookCalls = 0;
     uint64 HookNs = 0;
@@ -258,9 +272,9 @@ namespace
         }
 
         TC_LOG_INFO("server.encounter", "BotEncounterReport: encounter {} '{}' (DungeonEncounter {}) map {} instance {} difficulty {} closed {} after {:.1f} s: "
-            "{} players, {} spell rows, {} targets, {} deaths; hooks {} calls, mean {:.0f} ns",
+            "{} players, {} spell rows, {} targets, {} deaths, {} notes; hooks {} calls, mean {:.0f} ns",
             book.Id, book.Name, book.EncounterId, book.MapId, book.InstanceId, book.Difficulty, result, double(end - book.OpenedMs) / 1000.0,
-            book.Players.size(), book.Spells.size(), book.Targets.size(), book.Deaths.size(), book.HookCalls,
+            book.Players.size(), book.Spells.size(), book.Targets.size(), book.Deaths.size(), book.Notes.size(), book.HookCalls,
             book.HookCalls ? double(book.HookNs) / double(book.HookCalls) : 0.0);
 
         if (!book.Id || !sBotEventLog->Enabled())
@@ -295,6 +309,9 @@ namespace
             sBotEventLog->PushSql("INSERT INTO encounter_death (encounter, guid, t_ms, spell, killer_entry, killer_name) VALUES (?, ?, ?, ?, ?, ?)",
                 { SV::Integer(id), SV::Integer(int64(d.Guid)), SV::Integer(d.T), SV::Integer(d.Spell), SV::Integer(d.KillerEntry),
                   SV::Str(d.KillerName) });
+        for (NoteRow const& n : book.Notes)
+            sBotEventLog->PushSql("INSERT INTO encounter_note (encounter, t_ms, key, value, text) VALUES (?, ?, ?, ?, ?)",
+                { SV::Integer(id), SV::Integer(n.T), SV::Str(n.Key), SV::Number(n.Value), SV::Str(n.Text) });
     }
 
     /// Writes \a book, detaches it from its map and frees it.
@@ -546,6 +563,11 @@ void BotEncounterReport::OnCast(BotEncounterBook* book, Unit* caster, Spell cons
     if (caster != owner)
         return;
 
+    SpellInfo const* const info = spell->GetSpellInfo();
+    if (std::max(info->RecoveryTime, info->CategoryRecoveryTime) >= NoteCooldownMinMs)
+        book->Notes.push_back({ now - book->OpenedMs, "cooldown", double(info->Id),
+            Trinity::StringFormat("{} ({}) {}", owner->GetName(), RoleOf(owner), info->SpellName ? (*info->SpellName)[LOCALE_enUS] : "?") });
+
     // active time: [start, start + max(cast or channel time, GCD)], overlaps counted once
     int64 const castMs = std::max<int64>(spell->GetCastTime(), 0);
     int64 const channelMs = std::max<int64>(spell->GetChannelDuration(), 0);
@@ -584,4 +606,12 @@ void BotEncounterReport::OnPlayerDeath(BotEncounterBook* book, Player* victim, U
         d.KillerName = p.LastName;
     }
     book->Deaths.push_back(std::move(d));
+}
+
+void BotEncounterReport::Note(Map* map, std::string_view key, double value, std::string_view text)
+{
+    BotEncounterBook* const book = map ? map->GetEncounterBook() : nullptr;
+    if (!book)
+        return;
+    book->Notes.push_back({ NowMs() - book->OpenedMs, std::string(key), value, std::string(text) });
 }

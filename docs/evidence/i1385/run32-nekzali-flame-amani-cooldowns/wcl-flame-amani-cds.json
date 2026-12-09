@@ -1,0 +1,2014 @@
+[
+ {
+  "code": "4FPYv9xTKHgcLfrM#2",
+  "length": 137.0,
+  "raid": 25,
+  "intermission": [
+   61.5,
+   106.7
+  ],
+  "flame_hits": 252,
+  "flame_ticks": 240,
+  "flame_sources": {
+   "Echo of Jawae": 252
+  },
+  "flame_debuff_events": {
+   "applydebuff": 12,
+   "removedebuff": 12
+  },
+  "flame_debuff_sources": {
+   "Echo of Jawae": 24
+  },
+  "flame_debuff_duration": {
+   "median": 20.0,
+   "min": 20.0,
+   "max": 20.1,
+   "n": 12
+  },
+  "pyre_begincast": [
+   68.5,
+   99.1
+  ],
+  "per_pyre": [
+   {
+    "pyre_t": 76,
+    "soakers": 14,
+    "flame_applied": 11,
+    "flame_on_soakers": 0,
+    "flame_on_non_soakers": 11,
+    "raid_not_soaking": 11,
+    "flame_hits_12s": 129,
+    "first_apply_dt": 0.1,
+    "roles_applied": {
+     "ranged": 9,
+     "healer": 2
+    }
+   },
+   {
+    "pyre_t": 107,
+    "soakers": 12,
+    "flame_applied": 1,
+    "flame_on_soakers": 0,
+    "flame_on_non_soakers": 1,
+    "raid_not_soaking": 13,
+    "flame_hits_12s": 13,
+    "first_apply_dt": -0.4,
+    "roles_applied": {
+     "ranged": 1
+    }
+   }
+  ],
+  "flame_hits_outside_pyre": 110,
+  "flame_hit_amount_median": 13970.0,
+  "int_damage": {
+   "Nek'zali the Soulcoiler": {
+    "total": 27825,
+    "share": 0.0,
+    "by_role": {
+     "ranged": 17475,
+     "melee": 10350,
+     "healer": 0
+    }
+   },
+   "Echo of Jawae": {
+    "total": 84382771,
+    "share": 1.0,
+    "by_role": {
+     "melee": 30452433,
+     "pet/other": 14793653,
+     "healer": 2011507,
+     "ranged": 33276406,
+     "tank": 3848772
+    }
+   }
+  },
+  "int_amani_damaged": 0,
+  "int_role_share_on_amani": {
+   "ranged": 0.0,
+   "melee": 0.0,
+   "healer": 0.0,
+   "pet/other": 0.0,
+   "tank": 0.0
+  },
+  "amani_rise_casts": [],
+  "rite_hits_by_source_int": {},
+  "raid_cds": [
+   {
+    "t": 30.8,
+    "spell": "Spirit Link Totem",
+    "role": "healer",
+    "after": "Soulcoil Ignition precast",
+    "dt": 27.8,
+    "since_rite": 23.8,
+    "phase": "s1"
+   },
+   {
+    "t": 37.8,
+    "spell": "Divine Hymn",
+    "role": "healer",
+    "after": "Soulcoil Ignition precast",
+    "dt": 34.8,
+    "since_rite": 30.8,
+    "phase": "s1"
+   },
+   {
+    "t": 90.4,
+    "spell": "Healing Tide Totem",
+    "role": "healer",
+    "after": "Ritual of Awakening",
+    "dt": 50.4,
+    "since_rite": 83.4,
+    "phase": "int"
+   }
+  ],
+  "boss_timeline": [
+   [
+    0.0,
+    "Soulcoil Ignition precast"
+   ],
+   [
+    3.0,
+    "Soulcoil Ignition"
+   ],
+   [
+    3.0,
+    "Soulcoil Ignition precast"
+   ],
+   [
+    38.5,
+    "Ritual of Awakening"
+   ],
+   [
+    40.0,
+    "Ritual of Awakening"
+   ],
+   [
+    119.7,
+    "Invoke"
+   ],
+   [
+    124.7,
+    "Invoke"
+   ]
+  ],
+  "rite_direct_hits": [
+   3,
+   4,
+   5,
+   6,
+   7,
+   125
+  ]
+ },
+ {
+  "code": "vNkXcCVTYx2p8BZD#3",
+  "length": 141.2,
+  "raid": 25,
+  "intermission": [
+   60.7,
+   108.1
+  ],
+  "flame_hits": 504,
+  "flame_ticks": 480,
+  "flame_sources": {
+   "Echo of Jawae": 504
+  },
+  "flame_debuff_events": {
+   "applydebuff": 24,
+   "removedebuff": 24
+  },
+  "flame_debuff_sources": {
+   "Echo of Jawae": 48
+  },
+  "flame_debuff_duration": {
+   "median": 20.0,
+   "min": 19.9,
+   "max": 20.1,
+   "n": 24
+  },
+  "pyre_begincast": [
+   67.7,
+   98.0
+  ],
+  "per_pyre": [
+   {
+    "pyre_t": 75,
+    "soakers": 13,
+    "flame_applied": 12,
+    "flame_on_soakers": 0,
+    "flame_on_non_soakers": 12,
+    "raid_not_soaking": 12,
+    "flame_hits_12s": 139,
+    "first_apply_dt": 0.2,
+    "roles_applied": {
+     "ranged": 9,
+     "healer": 2,
+     "melee": 1
+    }
+   },
+   {
+    "pyre_t": 106,
+    "soakers": 13,
+    "flame_applied": 12,
+    "flame_on_soakers": 0,
+    "flame_on_non_soakers": 12,
+    "raid_not_soaking": 12,
+    "flame_hits_12s": 148,
+    "first_apply_dt": -0.5,
+    "roles_applied": {
+     "ranged": 8,
+     "healer": 3,
+     "melee": 1
+    }
+   }
+  ],
+  "flame_hits_outside_pyre": 217,
+  "flame_hit_amount_median": 14314.0,
+  "int_damage": {
+   "Echo of Jawae": {
+    "total": 82078428,
+    "share": 1.0,
+    "by_role": {
+     "melee": 33305173,
+     "pet/other": 16482867,
+     "ranged": 20706866,
+     "healer": 5177897,
+     "tank": 6405625
+    }
+   },
+   "Nek'zali the Soulcoiler": {
+    "total": 30421,
+    "share": 0.0,
+    "by_role": {
+     "ranged": 382,
+     "melee": 30039,
+     "pet/other": 0,
+     "tank": 0,
+     "healer": 0
+    }
+   }
+  },
+  "int_amani_damaged": 0,
+  "int_role_share_on_amani": {
+   "melee": 0.0,
+   "pet/other": 0.0,
+   "ranged": 0.0,
+   "healer": 0.0,
+   "tank": 0.0
+  },
+  "amani_rise_casts": [],
+  "rite_hits_by_source_int": {},
+  "raid_cds": [
+   {
+    "t": 36.1,
+    "spell": "Rewind",
+    "role": "healer",
+    "after": "Soulcoil Ignition precast",
+    "dt": 33.1,
+    "since_rite": 29.0,
+    "phase": "s1"
+   },
+   {
+    "t": 71.2,
+    "spell": "Rallying Cry",
+    "role": "tank",
+    "after": "Ritual of Awakening",
+    "dt": 32.1,
+    "since_rite": 64.1,
+    "phase": "int"
+   }
+  ],
+  "boss_timeline": [
+   [
+    0.0,
+    "Soulcoil Ignition precast"
+   ],
+   [
+    3.0,
+    "Soulcoil Ignition"
+   ],
+   [
+    3.0,
+    "Soulcoil Ignition precast"
+   ],
+   [
+    37.6,
+    "Ritual of Awakening"
+   ],
+   [
+    39.1,
+    "Ritual of Awakening"
+   ],
+   [
+    121.1,
+    "Invoke"
+   ],
+   [
+    126.1,
+    "Invoke"
+   ]
+  ],
+  "rite_direct_hits": [
+   3,
+   4,
+   5,
+   6,
+   7,
+   126
+  ]
+ },
+ {
+  "code": "YrXcwT3CxzbGtPQg#1",
+  "length": 156.1,
+  "raid": 25,
+  "intermission": [
+   64.0,
+   121.2
+  ],
+  "flame_hits": 735,
+  "flame_ticks": 700,
+  "flame_sources": {
+   "Echo of Jawae": 735
+  },
+  "flame_debuff_events": {
+   "applydebuff": 35,
+   "removedebuff": 35
+  },
+  "flame_debuff_sources": {
+   "Echo of Jawae": 70
+  },
+  "flame_debuff_duration": {
+   "median": 20.0,
+   "min": 20.0,
+   "max": 20.1,
+   "n": 35
+  },
+  "pyre_begincast": [
+   71.1,
+   108.8
+  ],
+  "per_pyre": [
+   {
+    "pyre_t": 79,
+    "soakers": 6,
+    "flame_applied": 19,
+    "flame_on_soakers": 0,
+    "flame_on_non_soakers": 19,
+    "raid_not_soaking": 19,
+    "flame_hits_12s": 227,
+    "first_apply_dt": -0.4,
+    "roles_applied": {
+     "ranged": 10,
+     "melee": 2,
+     "healer": 7
+    }
+   },
+   {
+    "pyre_t": 116,
+    "soakers": 9,
+    "flame_applied": 16,
+    "flame_on_soakers": 0,
+    "flame_on_non_soakers": 16,
+    "raid_not_soaking": 16,
+    "flame_hits_12s": 181,
+    "first_apply_dt": 0.3,
+    "roles_applied": {
+     "ranged": 10,
+     "healer": 6
+    }
+   }
+  ],
+  "flame_hits_outside_pyre": 327,
+  "flame_hit_amount_median": 13713,
+  "int_damage": {
+   "Restless Amani": {
+    "total": 7371992,
+    "share": 0.083,
+    "by_role": {
+     "ranged": 5918210,
+     "tank": 88752,
+     "melee": 759986,
+     "healer": 359305,
+     "pet/other": 245739
+    }
+   },
+   "Echo of Jawae": {
+    "total": 81493628,
+    "share": 0.917,
+    "by_role": {
+     "melee": 26325375,
+     "ranged": 43236891,
+     "healer": 2460238,
+     "tank": 3823244,
+     "pet/other": 5647880
+    }
+   },
+   "Nek'zali the Soulcoiler": {
+    "total": 0,
+    "share": 0.0,
+    "by_role": {
+     "ranged": 0,
+     "tank": 0,
+     "melee": 0,
+     "healer": 0
+    }
+   }
+  },
+  "int_amani_damaged": 6,
+  "int_role_share_on_amani": {
+   "ranged": 0.12,
+   "tank": 0.023,
+   "melee": 0.028,
+   "healer": 0.127,
+   "pet/other": 0.042
+  },
+  "amani_rise_casts": [],
+  "rite_hits_by_source_int": {},
+  "raid_cds": [
+   {
+    "t": 39.5,
+    "spell": "Tranquility",
+    "role": "healer",
+    "after": "Soulcoil Ignition precast",
+    "dt": 36.5,
+    "since_rite": 32.5,
+    "phase": "s1"
+   }
+  ],
+  "boss_timeline": [
+   [
+    0.1,
+    "Soulcoil Ignition precast"
+   ],
+   [
+    3.0,
+    "Soulcoil Ignition"
+   ],
+   [
+    3.0,
+    "Soulcoil Ignition precast"
+   ],
+   [
+    41.0,
+    "Ritual of Awakening"
+   ],
+   [
+    42.5,
+    "Ritual of Awakening"
+   ],
+   [
+    134.3,
+    "Invoke"
+   ],
+   [
+    139.3,
+    "Invoke"
+   ]
+  ],
+  "rite_direct_hits": [
+   3,
+   4,
+   5,
+   6,
+   7,
+   139
+  ]
+ },
+ {
+  "code": "w68y9BRMdG3mPXj2#16",
+  "length": 171.0,
+  "raid": 24,
+  "intermission": [
+   72.8,
+   126.9
+  ],
+  "flame_hits": 609,
+  "flame_ticks": 580,
+  "flame_sources": {
+   "Echo of Jawae": 609
+  },
+  "flame_debuff_events": {
+   "applydebuff": 29,
+   "removedebuff": 29
+  },
+  "flame_debuff_sources": {
+   "Echo of Jawae": 58
+  },
+  "flame_debuff_duration": {
+   "median": 20.0,
+   "min": 20.0,
+   "max": 20.1,
+   "n": 29
+  },
+  "pyre_begincast": [
+   79.8,
+   116.8
+  ],
+  "per_pyre": [
+   {
+    "pyre_t": 87,
+    "soakers": 9,
+    "flame_applied": 15,
+    "flame_on_soakers": 0,
+    "flame_on_non_soakers": 15,
+    "raid_not_soaking": 15,
+    "flame_hits_12s": 170,
+    "first_apply_dt": 0.4,
+    "roles_applied": {
+     "ranged": 10,
+     "healer": 4,
+     "melee": 1
+    }
+   },
+   {
+    "pyre_t": 124,
+    "soakers": 10,
+    "flame_applied": 14,
+    "flame_on_soakers": 0,
+    "flame_on_non_soakers": 14,
+    "raid_not_soaking": 14,
+    "flame_hits_12s": 159,
+    "first_apply_dt": 0.4,
+    "roles_applied": {
+     "ranged": 9,
+     "healer": 4,
+     "melee": 1
+    }
+   }
+  ],
+  "flame_hits_outside_pyre": 280,
+  "flame_hit_amount_median": 13942,
+  "int_damage": {
+   "Restless Amani": {
+    "total": 2635778,
+    "share": 0.032,
+    "by_role": {
+     "healer": 148079,
+     "tank": 35090,
+     "pet/other": 466160,
+     "ranged": 1540092,
+     "melee": 446357
+    }
+   },
+   "Nek'zali the Soulcoiler": {
+    "total": 7982,
+    "share": 0.0,
+    "by_role": {
+     "melee": 2733,
+     "ranged": 5249,
+     "pet/other": 0,
+     "tank": 0
+    }
+   },
+   "Echo of Jawae": {
+    "total": 79637519,
+    "share": 0.968,
+    "by_role": {
+     "melee": 30084521,
+     "ranged": 33466665,
+     "tank": 3076920,
+     "pet/other": 9882490,
+     "healer": 3126923
+    }
+   }
+  },
+  "int_amani_damaged": 3,
+  "int_role_share_on_amani": {
+   "healer": 0.045,
+   "tank": 0.011,
+   "pet/other": 0.045,
+   "ranged": 0.044,
+   "melee": 0.015
+  },
+  "amani_rise_casts": [],
+  "rite_hits_by_source_int": {},
+  "raid_cds": [
+   {
+    "t": 86.1,
+    "spell": "Aura Mastery",
+    "role": "healer",
+    "after": "Ritual of Awakening",
+    "dt": 34.4,
+    "since_rite": 79.1,
+    "phase": "int"
+   },
+   {
+    "t": 138.7,
+    "spell": "Divine Hymn",
+    "role": "healer",
+    "after": "Ritual of Awakening",
+    "dt": 87.0,
+    "since_rite": 131.7,
+    "phase": "s2"
+   }
+  ],
+  "boss_timeline": [
+   [
+    0.0,
+    "Soulcoil Ignition precast"
+   ],
+   [
+    3.0,
+    "Soulcoil Ignition"
+   ],
+   [
+    3.0,
+    "Soulcoil Ignition precast"
+   ],
+   [
+    50.2,
+    "Ritual of Awakening"
+   ],
+   [
+    51.7,
+    "Ritual of Awakening"
+   ],
+   [
+    139.9,
+    "Invoke"
+   ],
+   [
+    144.9,
+    "Invoke"
+   ]
+  ],
+  "rite_direct_hits": [
+   3,
+   4,
+   5,
+   6,
+   7,
+   145
+  ]
+ },
+ {
+  "code": "RTPdH9cFtjm32CNX#2",
+  "length": 180.4,
+  "raid": 24,
+  "intermission": [
+   71.5,
+   126.3
+  ],
+  "flame_hits": 273,
+  "flame_ticks": 260,
+  "flame_sources": {
+   "Echo of Jawae": 273
+  },
+  "flame_debuff_events": {
+   "applydebuff": 13,
+   "removedebuff": 13
+  },
+  "flame_debuff_sources": {
+   "Echo of Jawae": 26
+  },
+  "flame_debuff_duration": {
+   "median": 20.0,
+   "min": 19.9,
+   "max": 20.0,
+   "n": 13
+  },
+  "pyre_begincast": [
+   78.5,
+   122.1
+  ],
+  "per_pyre": [
+   {
+    "pyre_t": 86,
+    "soakers": 11,
+    "flame_applied": 13,
+    "flame_on_soakers": 0,
+    "flame_on_non_soakers": 13,
+    "raid_not_soaking": 13,
+    "flame_hits_12s": 153,
+    "first_apply_dt": 0.0,
+    "roles_applied": {
+     "ranged": 9,
+     "healer": 4
+    }
+   }
+  ],
+  "flame_hits_outside_pyre": 120,
+  "flame_hit_amount_median": 13616,
+  "int_damage": {
+   "Restless Amani": {
+    "total": 2647074,
+    "share": 0.031,
+    "by_role": {
+     "pet/other": 223306,
+     "ranged": 1178376,
+     "tank": 9678,
+     "melee": 967555,
+     "healer": 268159
+    }
+   },
+   "Echo of Jawae": {
+    "total": 81528307,
+    "share": 0.969,
+    "by_role": {
+     "melee": 49949160,
+     "pet/other": 5838572,
+     "ranged": 20648026,
+     "tank": 3421785,
+     "healer": 1670764
+    }
+   },
+   "Nek'zali the Soulcoiler": {
+    "total": 0,
+    "share": 0.0,
+    "by_role": {
+     "melee": 0,
+     "healer": 0,
+     "ranged": 0
+    }
+   }
+  },
+  "int_amani_damaged": 7,
+  "int_role_share_on_amani": {
+   "pet/other": 0.037,
+   "ranged": 0.054,
+   "tank": 0.003,
+   "melee": 0.019,
+   "healer": 0.138
+  },
+  "amani_rise_casts": [],
+  "rite_hits_by_source_int": {},
+  "raid_cds": [
+   {
+    "t": 36.7,
+    "spell": "Tranquility",
+    "role": "healer",
+    "after": "Soulcoil Ignition precast",
+    "dt": 33.7,
+    "since_rite": 29.7,
+    "phase": "s1"
+   },
+   {
+    "t": 86.7,
+    "spell": "Divine Hymn",
+    "role": "healer",
+    "after": "Ritual of Awakening",
+    "dt": 36.7,
+    "since_rite": 79.7,
+    "phase": "int"
+   },
+   {
+    "t": 130.8,
+    "spell": "Apotheosis",
+    "role": "healer",
+    "after": "Ritual of Awakening",
+    "dt": 80.8,
+    "since_rite": 0.5,
+    "phase": "s2"
+   },
+   {
+    "t": 179.8,
+    "spell": "Tranquility",
+    "role": "healer",
+    "after": "Invoke",
+    "dt": 35.5,
+    "since_rite": 35.5,
+    "phase": "s2"
+   },
+   {
+    "t": 179.9,
+    "spell": "Rallying Cry",
+    "role": "melee",
+    "after": "Invoke",
+    "dt": 35.6,
+    "since_rite": 35.6,
+    "phase": "s2"
+   }
+  ],
+  "boss_timeline": [
+   [
+    0.0,
+    "Soulcoil Ignition precast"
+   ],
+   [
+    3.0,
+    "Soulcoil Ignition"
+   ],
+   [
+    3.0,
+    "Soulcoil Ignition precast"
+   ],
+   [
+    48.5,
+    "Ritual of Awakening"
+   ],
+   [
+    50.0,
+    "Ritual of Awakening"
+   ],
+   [
+    139.3,
+    "Invoke"
+   ],
+   [
+    144.3,
+    "Invoke"
+   ]
+  ],
+  "rite_direct_hits": [
+   3,
+   4,
+   5,
+   6,
+   7,
+   128,
+   130,
+   144
+  ]
+ },
+ {
+  "code": "qpVbc7Xv6MJgtBL2#21",
+  "length": 188.3,
+  "raid": 24,
+  "intermission": [
+   77.9,
+   140.0
+  ],
+  "flame_hits": 609,
+  "flame_ticks": 580,
+  "flame_sources": {
+   "Echo of Jawae": 609
+  },
+  "flame_debuff_events": {
+   "applydebuff": 29,
+   "removedebuff": 29
+  },
+  "flame_debuff_sources": {
+   "Echo of Jawae": 58
+  },
+  "flame_debuff_duration": {
+   "median": 20.0,
+   "min": 19.9,
+   "max": 20.1,
+   "n": 29
+  },
+  "pyre_begincast": [
+   85.0,
+   122.8
+  ],
+  "per_pyre": [
+   {
+    "pyre_t": 93,
+    "soakers": 10,
+    "flame_applied": 14,
+    "flame_on_soakers": 0,
+    "flame_on_non_soakers": 14,
+    "raid_not_soaking": 14,
+    "flame_hits_12s": 172,
+    "first_apply_dt": -0.5,
+    "roles_applied": {
+     "healer": 5,
+     "ranged": 8,
+     "tank": 1
+    }
+   },
+   {
+    "pyre_t": 130,
+    "soakers": 9,
+    "flame_applied": 15,
+    "flame_on_soakers": 0,
+    "flame_on_non_soakers": 15,
+    "raid_not_soaking": 15,
+    "flame_hits_12s": 171,
+    "first_apply_dt": 0.3,
+    "roles_applied": {
+     "healer": 5,
+     "ranged": 8,
+     "melee": 2
+    }
+   }
+  ],
+  "flame_hits_outside_pyre": 266,
+  "flame_hit_amount_median": 14786,
+  "int_damage": {
+   "Nek'zali the Soulcoiler": {
+    "total": 10222,
+    "share": 0.0,
+    "by_role": {
+     "ranged": 10222,
+     "melee": 0
+    }
+   },
+   "Restless Amani": {
+    "total": 304921,
+    "share": 0.004,
+    "by_role": {
+     "pet/other": 61285,
+     "melee": 215505,
+     "healer": 1650,
+     "ranged": 20182,
+     "tank": 6299
+    }
+   },
+   "Echo of Jawae": {
+    "total": 80624999,
+    "share": 0.996,
+    "by_role": {
+     "melee": 38607240,
+     "healer": 2369307,
+     "ranged": 25852687,
+     "tank": 5789725,
+     "pet/other": 8006040
+    }
+   }
+  },
+  "int_amani_damaged": 1,
+  "int_role_share_on_amani": {
+   "ranged": 0.001,
+   "melee": 0.006,
+   "pet/other": 0.008,
+   "healer": 0.001,
+   "tank": 0.001
+  },
+  "amani_rise_casts": [],
+  "rite_hits_by_source_int": {},
+  "raid_cds": [
+   {
+    "t": 32.4,
+    "spell": "Aura Mastery",
+    "role": "healer",
+    "after": "Soulcoil Ignition precast",
+    "dt": 29.4,
+    "since_rite": 25.3,
+    "phase": "s1"
+   },
+   {
+    "t": 37.7,
+    "spell": "Divine Hymn",
+    "role": "healer",
+    "after": "Soulcoil Ignition precast",
+    "dt": 34.7,
+    "since_rite": 30.6,
+    "phase": "s1"
+   },
+   {
+    "t": 51.9,
+    "spell": "Apotheosis",
+    "role": "healer",
+    "after": "Soulcoil Ignition precast",
+    "dt": 48.9,
+    "since_rite": 44.8,
+    "phase": "s1"
+   }
+  ],
+  "boss_timeline": [
+   [
+    0.0,
+    "Soulcoil Ignition precast"
+   ],
+   [
+    3.0,
+    "Soulcoil Ignition"
+   ],
+   [
+    3.0,
+    "Soulcoil Ignition precast"
+   ],
+   [
+    54.9,
+    "Ritual of Awakening"
+   ],
+   [
+    56.4,
+    "Ritual of Awakening"
+   ],
+   [
+    153.0,
+    "Invoke"
+   ],
+   [
+    158.0,
+    "Invoke"
+   ]
+  ],
+  "rite_direct_hits": [
+   3,
+   4,
+   5,
+   6,
+   7,
+   158
+  ]
+ },
+ {
+  "code": "c8N64RMyFKbCwGJD#2",
+  "length": 194.0,
+  "raid": 25,
+  "intermission": [
+   83.7,
+   141.1
+  ],
+  "flame_hits": 462,
+  "flame_ticks": 440,
+  "flame_sources": {
+   "Echo of Jawae": 462
+  },
+  "flame_debuff_events": {
+   "applydebuff": 22,
+   "removedebuff": 22
+  },
+  "flame_debuff_sources": {
+   "Echo of Jawae": 44
+  },
+  "flame_debuff_duration": {
+   "median": 20.0,
+   "min": 20.0,
+   "max": 20.1,
+   "n": 22
+  },
+  "pyre_begincast": [
+   90.7,
+   126.1
+  ],
+  "per_pyre": [
+   {
+    "pyre_t": 98,
+    "soakers": 14,
+    "flame_applied": 11,
+    "flame_on_soakers": 0,
+    "flame_on_non_soakers": 11,
+    "raid_not_soaking": 11,
+    "flame_hits_12s": 128,
+    "first_apply_dt": 0.2,
+    "roles_applied": {
+     "ranged": 9,
+     "tank": 1,
+     "healer": 1
+    }
+   },
+   {
+    "pyre_t": 134,
+    "soakers": 14,
+    "flame_applied": 11,
+    "flame_on_soakers": 0,
+    "flame_on_non_soakers": 11,
+    "raid_not_soaking": 11,
+    "flame_hits_12s": 135,
+    "first_apply_dt": -0.4,
+    "roles_applied": {
+     "ranged": 9,
+     "healer": 1,
+     "melee": 1
+    }
+   }
+  ],
+  "flame_hits_outside_pyre": 199,
+  "flame_hit_amount_median": 12857.0,
+  "int_damage": {
+   "Echo of Jawae": {
+    "total": 81258613,
+    "share": 0.986,
+    "by_role": {
+     "melee": 32954875,
+     "pet/other": 9536037,
+     "healer": 1826544,
+     "ranged": 34269246,
+     "tank": 2671911
+    }
+   },
+   "Restless Amani": {
+    "total": 1163283,
+    "share": 0.014,
+    "by_role": {
+     "pet/other": 267592,
+     "healer": 64128,
+     "ranged": 738181,
+     "tank": 93382
+    }
+   },
+   "Nek'zali the Soulcoiler": {
+    "total": 0,
+    "share": 0.0,
+    "by_role": {
+     "ranged": 0,
+     "melee": 0,
+     "tank": 0
+    }
+   }
+  },
+  "int_amani_damaged": 1,
+  "int_role_share_on_amani": {
+   "melee": 0.0,
+   "pet/other": 0.027,
+   "healer": 0.034,
+   "ranged": 0.021,
+   "tank": 0.034
+  },
+  "amani_rise_casts": [],
+  "rite_hits_by_source_int": {},
+  "raid_cds": [
+   {
+    "t": 5.9,
+    "spell": "Spirit Link Totem",
+    "role": "healer",
+    "after": "Soulcoil Ignition precast",
+    "dt": 2.9,
+    "since_rite": 0.8,
+    "phase": "s1"
+   },
+   {
+    "t": 8.8,
+    "spell": "Ascendance",
+    "role": "healer",
+    "after": "Soulcoil Ignition precast",
+    "dt": 5.8,
+    "since_rite": 1.7,
+    "phase": "s1"
+   },
+   {
+    "t": 41.0,
+    "spell": "Dream Flight",
+    "role": "healer",
+    "after": "Soulcoil Ignition precast",
+    "dt": 38.0,
+    "since_rite": 33.9,
+    "phase": "s1"
+   },
+   {
+    "t": 56.1,
+    "spell": "Celestial Conduit",
+    "role": "melee",
+    "after": "Soulcoil Ignition precast",
+    "dt": 53.1,
+    "since_rite": 49.0,
+    "phase": "s1"
+   },
+   {
+    "t": 79.2,
+    "spell": "Aura Mastery",
+    "role": "healer",
+    "after": "Ritual of Awakening",
+    "dt": 17.1,
+    "since_rite": 72.1,
+    "phase": "s1"
+   },
+   {
+    "t": 85.1,
+    "spell": "Healing Tide Totem",
+    "role": "healer",
+    "after": "Ritual of Awakening",
+    "dt": 23.0,
+    "since_rite": 78.0,
+    "phase": "int"
+   },
+   {
+    "t": 132.6,
+    "spell": "Rallying Cry",
+    "role": "tank",
+    "after": "Ritual of Awakening",
+    "dt": 70.5,
+    "since_rite": 125.5,
+    "phase": "int"
+   },
+   {
+    "t": 187.6,
+    "spell": "Healing Tide Totem",
+    "role": "healer",
+    "after": "Invoke",
+    "dt": 28.5,
+    "since_rite": 28.5,
+    "phase": "s2"
+   },
+   {
+    "t": 188.5,
+    "spell": "Spirit Link Totem",
+    "role": "healer",
+    "after": "Invoke",
+    "dt": 29.4,
+    "since_rite": 29.4,
+    "phase": "s2"
+   },
+   {
+    "t": 189.4,
+    "spell": "Spirit Link Totem",
+    "role": "healer",
+    "after": "Invoke",
+    "dt": 30.3,
+    "since_rite": 30.3,
+    "phase": "s2"
+   },
+   {
+    "t": 189.7,
+    "spell": "Celestial Conduit",
+    "role": "melee",
+    "after": "Invoke",
+    "dt": 30.6,
+    "since_rite": 30.6,
+    "phase": "s2"
+   },
+   {
+    "t": 192.9,
+    "spell": "Ascendance",
+    "role": "healer",
+    "after": "Invoke",
+    "dt": 33.8,
+    "since_rite": 33.8,
+    "phase": "s2"
+   }
+  ],
+  "boss_timeline": [
+   [
+    0.0,
+    "Soulcoil Ignition precast"
+   ],
+   [
+    3.0,
+    "Soulcoil Ignition"
+   ],
+   [
+    3.0,
+    "Soulcoil Ignition precast"
+   ],
+   [
+    60.7,
+    "Ritual of Awakening"
+   ],
+   [
+    62.1,
+    "Ritual of Awakening"
+   ],
+   [
+    154.1,
+    "Invoke"
+   ],
+   [
+    159.1,
+    "Invoke"
+   ]
+  ],
+  "rite_direct_hits": [
+   3,
+   4,
+   5,
+   6,
+   7,
+   159
+  ]
+ },
+ {
+  "code": "vA1kCT6mPNJVq8yc#4",
+  "length": 200.9,
+  "raid": 25,
+  "intermission": [
+   83.5,
+   143.9
+  ],
+  "flame_hits": 609,
+  "flame_ticks": 580,
+  "flame_sources": {
+   "Echo of Jawae": 609
+  },
+  "flame_debuff_events": {
+   "applydebuff": 29,
+   "removedebuff": 29
+  },
+  "flame_debuff_sources": {
+   "Echo of Jawae": 58
+  },
+  "flame_debuff_duration": {
+   "median": 20.0,
+   "min": 20.0,
+   "max": 20.1,
+   "n": 29
+  },
+  "pyre_begincast": [
+   90.5,
+   128.2
+  ],
+  "per_pyre": [
+   {
+    "pyre_t": 98,
+    "soakers": 11,
+    "flame_applied": 14,
+    "flame_on_soakers": 0,
+    "flame_on_non_soakers": 14,
+    "raid_not_soaking": 14,
+    "flame_hits_12s": 164,
+    "first_apply_dt": 0.0,
+    "roles_applied": {
+     "healer": 4,
+     "ranged": 8,
+     "melee": 2
+    }
+   },
+   {
+    "pyre_t": 136,
+    "soakers": 10,
+    "flame_applied": 15,
+    "flame_on_soakers": 0,
+    "flame_on_non_soakers": 15,
+    "raid_not_soaking": 15,
+    "flame_hits_12s": 179,
+    "first_apply_dt": -0.2,
+    "roles_applied": {
+     "healer": 4,
+     "ranged": 9,
+     "melee": 2
+    }
+   }
+  ],
+  "flame_hits_outside_pyre": 266,
+  "flame_hit_amount_median": 13969,
+  "int_damage": {
+   "Echo of Jawae": {
+    "total": 81369429,
+    "share": 1.0,
+    "by_role": {
+     "melee": 28788435,
+     "tank": 4835376,
+     "ranged": 27150923,
+     "pet/other": 17925097,
+     "healer": 2669598
+    }
+   },
+   "Nek'zali the Soulcoiler": {
+    "total": 0,
+    "share": 0.0,
+    "by_role": {
+     "ranged": 0,
+     "melee": 0,
+     "tank": 0,
+     "pet/other": 0
+    }
+   }
+  },
+  "int_amani_damaged": 0,
+  "int_role_share_on_amani": {
+   "melee": 0.0,
+   "tank": 0.0,
+   "ranged": 0.0,
+   "pet/other": 0.0,
+   "healer": 0.0
+  },
+  "amani_rise_casts": [],
+  "rite_hits_by_source_int": {},
+  "raid_cds": [
+   {
+    "t": 42.2,
+    "spell": "Healing Tide Totem",
+    "role": "healer",
+    "after": "Soulcoil Ignition precast",
+    "dt": 39.2,
+    "since_rite": 35.2,
+    "phase": "s1"
+   },
+   {
+    "t": 199.6,
+    "spell": "Healing Tide Totem",
+    "role": "healer",
+    "after": "Invoke",
+    "dt": 37.7,
+    "since_rite": 37.7,
+    "phase": "s2"
+   },
+   {
+    "t": 200.7,
+    "spell": "Healing Tide Totem",
+    "role": "healer",
+    "after": "Invoke",
+    "dt": 38.8,
+    "since_rite": 38.8,
+    "phase": "s2"
+   }
+  ],
+  "boss_timeline": [
+   [
+    0.0,
+    "Soulcoil Ignition precast"
+   ],
+   [
+    3.0,
+    "Soulcoil Ignition"
+   ],
+   [
+    3.0,
+    "Soulcoil Ignition precast"
+   ],
+   [
+    60.5,
+    "Ritual of Awakening"
+   ],
+   [
+    62.0,
+    "Ritual of Awakening"
+   ],
+   [
+    156.9,
+    "Invoke"
+   ],
+   [
+    161.9,
+    "Invoke"
+   ]
+  ],
+  "rite_direct_hits": [
+   3,
+   4,
+   5,
+   6,
+   7,
+   162
+  ]
+ },
+ {
+  "code": "4XywCMHbAdz9fcKr#15",
+  "length": 204.3,
+  "raid": 25,
+  "intermission": [
+   94.3,
+   152.1
+  ],
+  "flame_hits": 483,
+  "flame_ticks": 460,
+  "flame_sources": {
+   "Echo of Jawae": 483
+  },
+  "flame_debuff_events": {
+   "applydebuff": 23,
+   "removedebuff": 23
+  },
+  "flame_debuff_sources": {
+   "Echo of Jawae": 46
+  },
+  "flame_debuff_duration": {
+   "median": 20.0,
+   "min": 20.0,
+   "max": 20.1,
+   "n": 23
+  },
+  "pyre_begincast": [
+   101.4,
+   137.5
+  ],
+  "per_pyre": [
+   {
+    "pyre_t": 109,
+    "soakers": 12,
+    "flame_applied": 13,
+    "flame_on_soakers": 0,
+    "flame_on_non_soakers": 13,
+    "raid_not_soaking": 13,
+    "flame_hits_12s": 154,
+    "first_apply_dt": -0.1,
+    "roles_applied": {
+     "melee": 4,
+     "ranged": 7,
+     "healer": 2
+    }
+   },
+   {
+    "pyre_t": 145,
+    "soakers": 15,
+    "flame_applied": 10,
+    "flame_on_soakers": 0,
+    "flame_on_non_soakers": 10,
+    "raid_not_soaking": 10,
+    "flame_hits_12s": 119,
+    "first_apply_dt": 0.0,
+    "roles_applied": {
+     "healer": 3,
+     "ranged": 7
+    }
+   }
+  ],
+  "flame_hits_outside_pyre": 210,
+  "flame_hit_amount_median": 13817,
+  "int_damage": {
+   "Nek'zali the Soulcoiler": {
+    "total": 3240,
+    "share": 0.0,
+    "by_role": {
+     "healer": 1929,
+     "ranged": 911,
+     "melee": 400
+    }
+   },
+   "Echo of Jawae": {
+    "total": 82214351,
+    "share": 1.0,
+    "by_role": {
+     "pet/other": 13458589,
+     "ranged": 22197976,
+     "melee": 41454339,
+     "tank": 3481403,
+     "healer": 1622044
+    }
+   }
+  },
+  "int_amani_damaged": 0,
+  "int_role_share_on_amani": {
+   "healer": 0.0,
+   "ranged": 0.0,
+   "melee": 0.0,
+   "pet/other": 0.0,
+   "tank": 0.0
+  },
+  "amani_rise_casts": [],
+  "rite_hits_by_source_int": {},
+  "raid_cds": [
+   {
+    "t": 4.9,
+    "spell": "Evangelism",
+    "role": "healer",
+    "after": "Soulcoil Ignition precast",
+    "dt": 1.9,
+    "since_rite": 0.9,
+    "phase": "s1"
+   },
+   {
+    "t": 23.1,
+    "spell": "Celestial Conduit",
+    "role": "melee",
+    "after": "Soulcoil Ignition precast",
+    "dt": 20.1,
+    "since_rite": 16.1,
+    "phase": "s1"
+   },
+   {
+    "t": 35.5,
+    "spell": "Darkness",
+    "role": "melee",
+    "after": "Soulcoil Ignition precast",
+    "dt": 32.5,
+    "since_rite": 28.5,
+    "phase": "s1"
+   },
+   {
+    "t": 36.7,
+    "spell": "Healing Tide Totem",
+    "role": "healer",
+    "after": "Soulcoil Ignition precast",
+    "dt": 33.7,
+    "since_rite": 29.7,
+    "phase": "s1"
+   },
+   {
+    "t": 38.3,
+    "spell": "Invoke Chi-Ji",
+    "role": "healer",
+    "after": "Soulcoil Ignition precast",
+    "dt": 35.3,
+    "since_rite": 31.3,
+    "phase": "s1"
+   },
+   {
+    "t": 41.0,
+    "spell": "Celestial Conduit",
+    "role": "healer",
+    "after": "Soulcoil Ignition precast",
+    "dt": 38.0,
+    "since_rite": 34.0,
+    "phase": "s1"
+   },
+   {
+    "t": 103.3,
+    "spell": "Invoke Chi-Ji",
+    "role": "healer",
+    "after": "Ritual of Awakening",
+    "dt": 30.5,
+    "since_rite": 96.3,
+    "phase": "int"
+   },
+   {
+    "t": 104.5,
+    "spell": "Revival",
+    "role": "healer",
+    "after": "Ritual of Awakening",
+    "dt": 31.7,
+    "since_rite": 97.5,
+    "phase": "int"
+   },
+   {
+    "t": 117.8,
+    "spell": "Celestial Conduit",
+    "role": "melee",
+    "after": "Ritual of Awakening",
+    "dt": 45.0,
+    "since_rite": 110.8,
+    "phase": "int"
+   },
+   {
+    "t": 128.5,
+    "spell": "Evangelism",
+    "role": "healer",
+    "after": "Ritual of Awakening",
+    "dt": 55.7,
+    "since_rite": 121.5,
+    "phase": "int"
+   },
+   {
+    "t": 131.1,
+    "spell": "Celestial Conduit",
+    "role": "healer",
+    "after": "Ritual of Awakening",
+    "dt": 58.3,
+    "since_rite": 124.1,
+    "phase": "int"
+   },
+   {
+    "t": 166.9,
+    "spell": "Invoke Chi-Ji",
+    "role": "healer",
+    "after": "Invoke",
+    "dt": 1.7,
+    "since_rite": 159.9,
+    "phase": "s2"
+   }
+  ],
+  "boss_timeline": [
+   [
+    0.0,
+    "Soulcoil Ignition precast"
+   ],
+   [
+    3.0,
+    "Soulcoil Ignition"
+   ],
+   [
+    3.0,
+    "Soulcoil Ignition precast"
+   ],
+   [
+    71.3,
+    "Ritual of Awakening"
+   ],
+   [
+    72.8,
+    "Ritual of Awakening"
+   ],
+   [
+    165.2,
+    "Invoke"
+   ],
+   [
+    170.2,
+    "Invoke"
+   ]
+  ],
+  "rite_direct_hits": [
+   3,
+   4,
+   5,
+   6,
+   7,
+   170
+  ]
+ },
+ {
+  "code": "T39wyHdYvPLpJMRG#43",
+  "length": 204.9,
+  "raid": 25,
+  "intermission": [
+   84.8,
+   150.3
+  ],
+  "flame_hits": 567,
+  "flame_ticks": 540,
+  "flame_sources": {
+   "Echo of Jawae": 567
+  },
+  "flame_debuff_events": {
+   "applydebuff": 27,
+   "removedebuff": 27
+  },
+  "flame_debuff_sources": {
+   "Echo of Jawae": 54
+  },
+  "flame_debuff_duration": {
+   "median": 20.0,
+   "min": 20.0,
+   "max": 20.1,
+   "n": 27
+  },
+  "pyre_begincast": [
+   91.9,
+   132.7
+  ],
+  "per_pyre": [
+   {
+    "pyre_t": 100,
+    "soakers": 12,
+    "flame_applied": 13,
+    "flame_on_soakers": 0,
+    "flame_on_non_soakers": 13,
+    "raid_not_soaking": 13,
+    "flame_hits_12s": 161,
+    "first_apply_dt": -0.6,
+    "roles_applied": {
+     "ranged": 8,
+     "healer": 4,
+     "melee": 1
+    }
+   },
+   {
+    "pyre_t": 140,
+    "soakers": 11,
+    "flame_applied": 14,
+    "flame_on_soakers": 0,
+    "flame_on_non_soakers": 14,
+    "raid_not_soaking": 14,
+    "flame_hits_12s": 162,
+    "first_apply_dt": 0.1,
+    "roles_applied": {
+     "ranged": 8,
+     "healer": 3,
+     "melee": 2,
+     "tank": 1
+    }
+   }
+  ],
+  "flame_hits_outside_pyre": 244,
+  "flame_hit_amount_median": 13299,
+  "int_damage": {
+   "Echo of Jawae": {
+    "total": 84820540,
+    "share": 0.943,
+    "by_role": {
+     "pet/other": 12590917,
+     "melee": 46210478,
+     "ranged": 21343388,
+     "tank": 2723293,
+     "healer": 1952464
+    }
+   },
+   "Nek'zali the Soulcoiler": {
+    "total": 9057,
+    "share": 0.0,
+    "by_role": {
+     "melee": 1093,
+     "ranged": 7964,
+     "tank": 0,
+     "healer": 0
+    }
+   },
+   "Restless Amani": {
+    "total": 5083502,
+    "share": 0.057,
+    "by_role": {
+     "ranged": 3091151,
+     "pet/other": 1436248,
+     "tank": 93666,
+     "melee": 251232,
+     "healer": 211205
+    }
+   }
+  },
+  "int_amani_damaged": 7,
+  "int_role_share_on_amani": {
+   "pet/other": 0.102,
+   "melee": 0.005,
+   "ranged": 0.126,
+   "tank": 0.033,
+   "healer": 0.098
+  },
+  "amani_rise_casts": [],
+  "rite_hits_by_source_int": {},
+  "raid_cds": [
+   {
+    "t": 39.7,
+    "spell": "Healing Tide Totem",
+    "role": "healer",
+    "after": "Soulcoil Ignition precast",
+    "dt": 36.7,
+    "since_rite": 32.7,
+    "phase": "s1"
+   },
+   {
+    "t": 40.8,
+    "spell": "Healing Tide Totem",
+    "role": "healer",
+    "after": "Soulcoil Ignition precast",
+    "dt": 37.8,
+    "since_rite": 33.8,
+    "phase": "s1"
+   },
+   {
+    "t": 94.5,
+    "spell": "Tranquility",
+    "role": "healer",
+    "after": "Ritual of Awakening",
+    "dt": 31.2,
+    "since_rite": 17.1,
+    "phase": "int"
+   },
+   {
+    "t": 154.6,
+    "spell": "Vampiric Embrace",
+    "role": "ranged",
+    "after": "Ritual of Awakening",
+    "dt": 91.3,
+    "since_rite": 77.2,
+    "phase": "s2"
+   }
+  ],
+  "boss_timeline": [
+   [
+    0.0,
+    "Soulcoil Ignition precast"
+   ],
+   [
+    3.0,
+    "Soulcoil Ignition"
+   ],
+   [
+    3.0,
+    "Soulcoil Ignition precast"
+   ],
+   [
+    61.8,
+    "Ritual of Awakening"
+   ],
+   [
+    63.3,
+    "Ritual of Awakening"
+   ],
+   [
+    163.4,
+    "Invoke"
+   ],
+   [
+    168.4,
+    "Invoke"
+   ]
+  ],
+  "rite_direct_hits": [
+   3,
+   4,
+   5,
+   6,
+   7,
+   77,
+   168
+  ]
+ },
+ {
+  "code": "4MAwrvqaP6b1fmpN#7",
+  "length": 206.1,
+  "raid": 25,
+  "intermission": [
+   89.8,
+   152.0
+  ],
+  "flame_hits": 525,
+  "flame_ticks": 500,
+  "flame_sources": {
+   "Echo of Jawae": 525
+  },
+  "flame_debuff_events": {
+   "applydebuff": 25,
+   "removedebuff": 25
+  },
+  "flame_debuff_sources": {
+   "Echo of Jawae": 50
+  },
+  "flame_debuff_duration": {
+   "median": 20.0,
+   "min": 19.9,
+   "max": 20.1,
+   "n": 25
+  },
+  "pyre_begincast": [
+   96.8,
+   135.4
+  ],
+  "per_pyre": [
+   {
+    "pyre_t": 104,
+    "soakers": 10,
+    "flame_applied": 13,
+    "flame_on_soakers": 0,
+    "flame_on_non_soakers": 13,
+    "raid_not_soaking": 15,
+    "flame_hits_12s": 149,
+    "first_apply_dt": 0.3,
+    "roles_applied": {
+     "ranged": 8,
+     "tank": 1,
+     "healer": 2,
+     "melee": 2
+    }
+   },
+   {
+    "pyre_t": 143,
+    "soakers": 13,
+    "flame_applied": 12,
+    "flame_on_soakers": 0,
+    "flame_on_non_soakers": 12,
+    "raid_not_soaking": 12,
+    "flame_hits_12s": 142,
+    "first_apply_dt": -0.1,
+    "roles_applied": {
+     "healer": 1,
+     "ranged": 8,
+     "tank": 1,
+     "melee": 2
+    }
+   }
+  ],
+  "flame_hits_outside_pyre": 234,
+  "flame_hit_amount_median": 13764,
+  "int_damage": {
+   "Echo of Jawae": {
+    "total": 84623746,
+    "share": 0.995,
+    "by_role": {
+     "melee": 41778758,
+     "healer": 1921331,
+     "pet/other": 6960223,
+     "tank": 2530839,
+     "ranged": 31432595
+    }
+   },
+   "Nek'zali the Soulcoiler": {
+    "total": 14134,
+    "share": 0.0,
+    "by_role": {
+     "ranged": 14134,
+     "melee": 0,
+     "tank": 0
+    }
+   },
+   "Restless Amani": {
+    "total": 390305,
+    "share": 0.005,
+    "by_role": {
+     "ranged": 213349,
+     "tank": 160238,
+     "melee": 16718
+    }
+   }
+  },
+  "int_amani_damaged": 4,
+  "int_role_share_on_amani": {
+   "melee": 0.0,
+   "healer": 0.0,
+   "pet/other": 0.0,
+   "tank": 0.06,
+   "ranged": 0.007
+  },
+  "amani_rise_casts": [],
+  "rite_hits_by_source_int": {},
+  "raid_cds": [
+   {
+    "t": 37.4,
+    "spell": "Rewind",
+    "role": "healer",
+    "after": "Soulcoil Ignition precast",
+    "dt": 34.4,
+    "since_rite": 30.4,
+    "phase": "s1"
+   },
+   {
+    "t": 39.1,
+    "spell": "Darkness",
+    "role": "melee",
+    "after": "Soulcoil Ignition precast",
+    "dt": 36.1,
+    "since_rite": 32.1,
+    "phase": "s1"
+   }
+  ],
+  "boss_timeline": [
+   [
+    0.0,
+    "Soulcoil Ignition precast"
+   ],
+   [
+    3.0,
+    "Soulcoil Ignition"
+   ],
+   [
+    3.0,
+    "Soulcoil Ignition precast"
+   ],
+   [
+    66.8,
+    "Ritual of Awakening"
+   ],
+   [
+    68.3,
+    "Ritual of Awakening"
+   ],
+   [
+    165.0,
+    "Invoke"
+   ],
+   [
+    170.0,
+    "Invoke"
+   ]
+  ],
+  "rite_direct_hits": [
+   3,
+   4,
+   5,
+   6,
+   7,
+   170
+  ]
+ }
+]

@@ -124,7 +124,11 @@ namespace
         "CREATE TABLE IF NOT EXISTS encounter_death ("
         "  encounter INTEGER NOT NULL, guid INTEGER NOT NULL, t_ms INTEGER NOT NULL, spell INTEGER NOT NULL,"
         "  killer_entry INTEGER NOT NULL, killer_name TEXT NOT NULL);"
-        "CREATE INDEX IF NOT EXISTS encounter_death_enc ON encounter_death (encounter);";
+        "CREATE INDEX IF NOT EXISTS encounter_death_enc ON encounter_death (encounter);"
+        // An encounter's own lines (BotEncounterReport::Note): t_ms since the pull, a key, a number and a text.
+        "CREATE TABLE IF NOT EXISTS encounter_note ("
+        "  encounter INTEGER NOT NULL, t_ms INTEGER NOT NULL, key TEXT NOT NULL, value REAL NOT NULL, text TEXT NOT NULL);"
+        "CREATE INDEX IF NOT EXISTS encounter_note_enc ON encounter_note (encounter);";
 
     bool Exec(sqlite3* db, char const* sql)
     {

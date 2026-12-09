@@ -40,11 +40,11 @@ namespace
             // until both die) before the Restless Amani walking to the Soulcoil Well; the Echo's Hungering Pyre is
             // split between the players within 10 yd (ten soak it); Hollowing Strikes stacks on her tank (the other tank takes her
             // at six, once Possession Barrage has resolved). The spell casters break the walking Restless Amani's barriers
-            // while she is not tethered. The Soulcoil Well at her home hurts within 10 yd: she is tanked 13 yd from its
-            // centre on the entrance side (west), the ranged stand 28 yd and the healers 23 yd from it on her side. An
-            // Essence Rend bearer drops its Latent Cultist 30 yd or more from the well, and is dispelled only there and
-            // clear of the raid; its Latent Cultist bursts (1292899) at the spot 5.1 s after Essence Rend ends. The target of
-            // Possession Barrage walks 30 yd from the raid for the cast.
+            // (while she is tethered only the casters each barrier needs; the others stay on the Echo). The Soulcoil Well
+            // (areatrigger 41698, an 8 yd sphere) hurts at her home: she is tanked 10 yd from its centre on the entrance
+            // side (west), the ranged stand 28 yd and the healers 23 yd from it on her side. An Essence Rend bearer drops
+            // its Latent Cultist 30 yd or more from the well, and is dispelled only there and clear of the raid; its Latent Cultist bursts (1292899) at the
+            // spot 5.1 s after Essence Rend ends. The target of Possession Barrage walks 30 yd from the raid for the cast.
             {
                 3004, 3470, { 259927 },
                 { 263050, 261509 },
@@ -53,8 +53,8 @@ namespace
                 { 1284109, 6, { 1284103 } },
                 { },
                 { 261509 },
-                10.0f,
-                { 13.0f, float(M_PI), 28.0f, 23.0f, 1.22f, 0.87f },
+                8.0f,
+                { 10.0f, float(M_PI), 28.0f, 23.0f, 1.22f, 0.87f },
                 { 1287434, 30.0f, 30.0f, 8.0f, 1292899, 5100 },
                 { { 259927, 1284103, 30.0f } }
             },
