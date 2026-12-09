@@ -975,6 +975,13 @@ private:
     std::map<uint32, std::string> _shortLogged;
     /// Since when a self-queue role slot of a dungeon (role bit) has been open: the off-spec seating wait.
     std::map<std::pair<uint32, uint8>, uint32> _roleOpenSinceMs;
+    /// The raiding pool's candidate set per wing (a signature of its guids) and since when it has not changed.
+    struct PoolSettle
+    {
+        uint64 Signature = 0;
+        uint32 SinceMs = 0;
+    };
+    std::map<uint32, PoolSettle> _poolSettle;
     std::map<ObjectGuid, uint8> _queueKeptLogged;   // bot-state: teardown BotLfgMgr::StopBot
     /// The bots this manager is creating for waits, oldest first.
     /// One entry per in-flight request, so a sweep that re-plans a wait while its bot

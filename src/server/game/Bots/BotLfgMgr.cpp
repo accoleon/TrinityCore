@@ -2798,7 +2798,8 @@ void BotLfgMgr::QueuePartyFor(uint32 dungeonId, uint32 now, bool oneGroupPerAtte
     // The new seats. First pass: each candidate takes a slot of the role its spec fills, in candidate
     // (guid) order; a candidate with no spec role (below the specialization level, the Initial spec)
     // takes any slot its class can fill. Second pass: a slot still open after `BOT_LFG_OFF_SPEC_WAIT_MS`
-    // of attempts takes a candidate whose spec role is full, which `ApplyQueuedRoleSpec` respecs.
+    // of attempts (and, for the raiding pool, with no candidate arriving or leaving for as long) takes a
+    // candidate whose spec role is full, which `ApplyQueuedRoleSpec` respecs.
     std::vector<Candidate const*> fresh;
     std::vector<SpecSeat> seats;
     uint32 seatedNow = uint32(party.size());
@@ -2825,6 +2826,20 @@ void BotLfgMgr::QueuePartyFor(uint32 dungeonId, uint32 now, bool oneGroupPerAtte
     uint32 const wantedHealers = attemptComposition.Healers * attemptParties;
     uint32 const wantedDamage = attemptSize > (attemptComposition.Tanks + attemptComposition.Healers) * attemptParties
         ? attemptSize - (attemptComposition.Tanks + attemptComposition.Healers) * attemptParties : 0;
+    // The raiding pool also waits for its candidates to settle: a roster that leaves a wing comes back over
+    // several attempts, and a slot is not given off spec while bots of the pool are still arriving.
+    bool poolSettled = true;
+    if (raidPool)
+    {
+        uint64 signature = candidates.size();
+        for (Candidate const& candidate : candidates)
+            signature = signature * 1000003u ^ candidate.Bot->GetGUID().GetCounter();
+        PoolSettle& settle = _poolSettle[dungeonId];
+        if (settle.Signature != signature || !settle.SinceMs)
+            settle = { signature, now };
+        poolSettled = getMSTimeDiff(settle.SinceMs, now) >= BOT_LFG_OFF_SPEC_WAIT_MS;
+    }
+
     uint8 offSpecRoles = 0;
     for (auto const& [roleBit, open] : { std::pair<uint8, bool>{ uint8(lfg::PLAYER_ROLE_TANK), tanks < wantedTanks },
         { uint8(lfg::PLAYER_ROLE_HEALER), healers < wantedHealers }, { uint8(lfg::PLAYER_ROLE_DAMAGE), damage < wantedDamage } })
@@ -2837,7 +2852,7 @@ void BotLfgMgr::QueuePartyFor(uint32 dungeonId, uint32 now, bool oneGroupPerAtte
         }
 
         uint32& since = _roleOpenSinceMs.try_emplace(key, now).first->second;
-        if (getMSTimeDiff(since, now) >= BOT_LFG_OFF_SPEC_WAIT_MS)
+        if (poolSettled && getMSTimeDiff(since, now) >= BOT_LFG_OFF_SPEC_WAIT_MS)
             offSpecRoles |= roleBit;
     }
 
