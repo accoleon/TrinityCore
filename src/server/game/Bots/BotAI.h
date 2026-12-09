@@ -786,6 +786,8 @@ private:
     /// framework revive uses. Returns false when no entrance resolves for this map
     /// (the caller then keeps the old behaviour).
     bool ReviveAtDungeonEntrance(uint32 now);
+    /// The alive group member casting a resurrection at \a corpse right now, or nullptr.
+    static Player* ResurrectionCastAt(Player* corpse);
 
     /// Clear the dungeon death rule's clocks: the bot is
     /// alive again, so its next death decides from scratch.
@@ -1451,6 +1453,7 @@ private:
     /// wipe's own cascade is going to the entrance anyway.
     uint32 _dungeonDeathWipeMs = 0;
     uint32 _dungeonDeathWipeHoldMs = 0;
+    ObjectGuid _dungeonDeathRezCastLogged;   // the caster the RezCasting hold line last named
     /// Next scheduled equipment repair check.
     uint32 _nextRepairCheckMs = 0;
     /// Next scheduled "sell what we do not wear" sweep (`Bot.AutoSell.Interval`).
