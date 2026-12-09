@@ -19,3 +19,6 @@ The raw logs are archived outside the tree under
 | boot5-Server.log | 6bb914790fd912eef70fdfdf91e37efd | boot 5: encounters 14-17 (left-over casters join the walking adds) |
 | boot5-Bots.log | 682572a7c59b338df0833ef4e60bfa67 | boot 5 bot lines, rotated files concatenated |
 | boot5-bots-events.sqlite | ad73cba9443317c0e86fd90b58799e26 | events DB, encounters 1-17 |
+| boot6-Server.log | dc60378c19188f0177f31c5fb2ff2dda | boot 6: encounters 20-22 (a walking add's dealer stands without the healer need) |
+| boot6-Bots.log | 70b6d838851b89aa89139152ac3e6503 | boot 6 bot lines, rotated files concatenated |
+| boot6-bots-events.sqlite | cf60516b8323547f88a3f30dc4f88a6b | events DB, encounters 1-21 |
