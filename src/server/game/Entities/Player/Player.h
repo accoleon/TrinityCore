@@ -2990,15 +2990,27 @@ class TC_GAME_API Player final : public Unit, public GridObject<Player>
         bool CheckInstanceValidity(bool /*isLogin*/);
         WorldSafeLocsEntry const* GetInstanceEntrance(uint32 targetMapId);
 
-        /// The *dungeon entrance* of the map this player stands on,
-        /// or nullptr when it cannot be resolved. The point a party comes in through,
-        /// not the map's graveyard: first the areatrigger that teleports into the map
-        /// (`areatrigger_teleport`'s port location, which `LFGMgr::TeleportPlayer`
-        /// sends a party to), then the instance lock's own entrance
-        /// (`GetInstanceEntrance`). The instance script's `GetEntranceLocation()` is
-        /// deliberately not consulted: it is a `world_safe_locs` id that nothing in
-        /// this tree's scripts sets. nullptr on a non-dungeon map.
-        WorldSafeLocsEntry const* GetDungeonEntrance() const;
+        /// The *dungeon entrance* of the map this player stands on, or nothing when it
+        /// cannot be resolved. The point a party comes in through, not the map's graveyard:
+        /// first, for a member of a dungeon finder group whose run is on this map, the run's
+        /// own port-in point (`LFGDungeonData` x/y/z/o, the target `LFGMgr::TeleportPlayer`
+        /// sends the group to: `lfg_dungeon_template`, else the map's entrance areatrigger),
+        /// so a raid finder wing revives at the wing's start and not at the raid's front door;
+        /// then the areatrigger that teleports into the map (`areatrigger_teleport`'s port
+        /// location); then the instance lock's own entrance (`GetInstanceEntrance`). The
+        /// instance script's `GetEntranceLocation()` is not consulted: it is a
+        /// `world_safe_locs` id that nothing in this tree's scripts sets. Nothing on a
+        /// non-dungeon map.
+        Optional<TeleportLocation> GetDungeonEntrance() const;
+
+        /// True while a boss encounter of this player's raid instance is in progress and
+        /// `Death.DungeonReviveAtEntrance` is on: a dead raider may not release to the
+        /// entrance then (a player cannot zone in during an encounter either,
+        /// `InstanceMap::CannotEnter`), and waits for a battle resurrection or the
+        /// encounter's end (DONE, or the wipe's FAIL/reset), as the client's own release
+        /// button does (`C_InstanceEncounter.IsEncounterSuppressingRelease`, cleared by
+        /// SMSG_INSTANCE_ENCOUNTER_END). A 5-player dungeon releases as before.
+        bool IsDungeonReleaseHeldByEncounter() const;
 
         // last used pet number (for BG's)
         uint32 GetLastPetNumber() const { return m_lastpetnumber; }

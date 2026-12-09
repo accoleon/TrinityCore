@@ -1390,7 +1390,7 @@ private:
     uint32 _evBotEngageMs = 0;
     ObjectGuid _evLethalGuid;
     ObjectGuid _evBotEngageGuid;
-    void WriteRevived(char const* how, float offsetYd, uint32 now);
+    void WriteRevived(char const* how, float offsetYd, uint32 now, WorldLocation const* at = nullptr);
     void EndStepAsideStint(uint32 now);
     bool _evInCombat = false;
     bool _evEngageOpen = false;
@@ -1454,6 +1454,7 @@ private:
     uint32 _dungeonDeathWipeMs = 0;
     uint32 _dungeonDeathWipeHoldMs = 0;
     ObjectGuid _dungeonDeathRezCastLogged;   // the caster the RezCasting hold line last named
+    bool _dungeonDeathEncounterLogged = false;   // the EncounterInProgress hold row is written for this death
     /// Next scheduled equipment repair check.
     uint32 _nextRepairCheckMs = 0;
     /// Next scheduled "sell what we do not wear" sweep (`Bot.AutoSell.Interval`).

@@ -2559,14 +2559,18 @@ void BotAI::NoteEnvironmental(Player* bot, uint32 type, uint32 damage)
 
 /// The corpse-recovery revives write `Combat.death.revived` themselves, after `OnBotResurrected`
 /// has counted this death, so the row exists before a step failure on the third death logs the bot out.
-void BotAI::WriteRevived(char const* how, float offsetYd, uint32 now)
+void BotAI::WriteRevived(char const* how, float offsetYd, uint32 now, WorldLocation const* at)
 {
     auto const ctx = sBotQuestMgr->GetCombatContext(me);
-    BotEvent("Combat", "death", "revived").Bot(me).Span(ctx.Attempt, ctx.Trip)
+    BotEvent row("Combat", "death", "revived");
+    row.Bot(me).Span(ctx.Attempt, ctx.Trip)
         .Str("how", how).UInt("dead_ms", _evDeadSinceMs ? now - _evDeadSinceMs : 0)
         .Real("offset_yd", offsetYd).Int("step", ctx.Step).UInt("deaths_at_step", ctx.DeathsAtStep)
         .UInt("offset_tried", _evOffsetTried).UInt("offset_not_clear", _evOffsetNotClear)
-        .UInt("offset_no_floor", _evOffsetNoFloor).UInt("offset_no_walk", _evOffsetNoWalk).Emit();
+        .UInt("offset_no_floor", _evOffsetNoFloor).UInt("offset_no_walk", _evOffsetNoWalk);
+    if (at)
+        row.UInt("at_map", at->GetMapId()).Real("at_x", at->GetPositionX()).Real("at_y", at->GetPositionY()).Real("at_z", at->GetPositionZ());
+    row.Emit();
     _evOffsetTried = _evOffsetNotClear = _evOffsetNoFloor = _evOffsetNoWalk = 0;
     _evWasDead = false;
     _evKill = EvKill();
@@ -9475,6 +9479,24 @@ bool BotAI::HandleDungeonDeath(uint32 now)
     if (now - sinceMs < holdMs)
         return true;
 
+    // A boss encounter in progress in a raid holds the release until the encounter ends (the boss dies, or the raid wipes and
+    // the boss resets): a player cannot zone in during an encounter, and the release puts the player back at the
+    // entrance inside the instance - the same rule `WorldSession::HandleRepopRequest` applies to a human. A battle
+    // resurrection still lands (the request is answered before this hold); a wipe latched meanwhile releases with
+    // its short jitter once the encounter has ended.
+    if (me->IsDungeonReleaseHeldByEncounter())
+    {
+        if (!_dungeonDeathEncounterLogged)
+        {
+            _dungeonDeathEncounterLogged = true;
+            auto const ctx = sBotQuestMgr->GetCombatContext(me);
+            BotEvent("Combat", "death", "held").Bot(me).Span(ctx.Attempt, ctx.Trip)
+                .Str("rule", "EncounterInProgress").Str("reason", "a boss encounter of this instance is in progress: the corpse waits for a battle resurrection or the encounter's end")
+                .UInt("held_ms", now - _dungeonDeathSinceMs).UInt("hold_ms", holdMs).Emit();
+        }
+        return true;
+    }
+
     // A resurrection already being cast at this corpse outlasts the hold: releasing now would put the bot at the
     // entrance a moment before the cast lands (a carrier's out-of-combat resurrection starts only when the fight ends,
     // which can be seconds before the hold runs out).
@@ -9520,6 +9542,7 @@ Player* BotAI::ResurrectionCastAt(Player* corpse)
 void BotAI::ResetDungeonDeath()
 {
     _dungeonDeathRezCastLogged.Clear();
+    _dungeonDeathEncounterLogged = false;
     _dungeonDeathSinceMs = 0;
     _dungeonDeathHoldMs = 0;
     _dungeonDeathWipeMs = 0;
@@ -9530,10 +9553,11 @@ bool BotAI::ReviveAtDungeonEntrance(uint32 now)
 {
     // Where the dungeon death puts the bot back: the dungeon's own entrance, the
     // same resolve a human's release uses (`Player::GetDungeonEntrance`: the
-    // areatrigger that teleports into the map, else the instance lock's entrance).
+    // dungeon finder run's port-in point, else the areatrigger that teleports into the map, else the instance
+    // lock's entrance).
     // No entrance - the map is not one this tree can resolve - means the rule does
     // not apply and the caller keeps the old behaviour.
-    WorldSafeLocsEntry const* const entrance = me->GetDungeonEntrance();
+    Optional<TeleportLocation> const entrance = me->GetDungeonEntrance();
     if (!entrance)
     {
         auto const ctx = sBotQuestMgr->GetCombatContext(me);
@@ -9546,15 +9570,15 @@ bool BotAI::ReviveAtDungeonEntrance(uint32 now)
 
     me->CombatStop(true);
 
-    float const x = entrance->Loc.GetPositionX();
-    float const y = entrance->Loc.GetPositionY();
-    float const z = entrance->Loc.GetPositionZ();
+    float const x = entrance->Location.GetPositionX();
+    float const y = entrance->Location.GetPositionY();
+    float const z = entrance->Location.GetPositionZ();
 
     // The bot is dead or a ghost here, so the move is a teleport and the revive
     // follows it - the same order `ReviveAwayFromCamp` uses (the corpse is moved,
     // then it stands up), and the same near teleport, finished by
     // `BotMgr::AcknowledgeTeleport` on the bot's own session tick.
-    me->NearTeleportTo(x, y, z, entrance->Loc.GetOrientation());
+    me->NearTeleportTo(x, y, z, entrance->Location.GetOrientation());
     me->ResurrectPlayer(1.0f);
     me->SpawnCorpseBones();
     me->RemovePlayerFlag(PLAYER_FLAGS_GHOST);
@@ -9564,7 +9588,7 @@ bool BotAI::ReviveAtDungeonEntrance(uint32 now)
     ResetDungeonDeath();
     sBotLootMgr->RepairEquipment(me);
     sBotQuestMgr->OnBotResurrected(me);
-    WriteRevived("dungeon_entrance", 0.0f, now);
+    WriteRevived("dungeon_entrance", 0.0f, now, &entrance->Location);
     return true;
 }
 

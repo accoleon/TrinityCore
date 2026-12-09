@@ -4861,26 +4861,35 @@ void Player::RepopAtGraveyard()
     // player stayed in the instance, the timer stayed expired and the next update teleported it to
     // the entrance again - a party frozen there for good (every guide step of the run given up).
     // Such a player leaves through the graveyard, as the core always sent it.
+    Optional<TeleportLocation> releaseTo;
     if (sConfigMgr->GetBoolDefault("Death.DungeonReviveAtEntrance", true) && GetMap()->IsDungeon() && m_InstanceValid)
-        if (WorldSafeLocsEntry const* entrance = GetDungeonEntrance())
-            closestGrave = entrance;
+        releaseTo = GetDungeonEntrance();
 
-    if (!closestGrave)
+    if (!releaseTo && !closestGrave)
         closestGrave = sObjectMgr->GetClosestGraveyard(*this, GetTeam(), this);
+
+    if (!releaseTo && closestGrave)
+        releaseTo = TeleportLocation{ .Location = closestGrave->Loc, .TransportGuid = closestGrave->TransportSpawnId
+            ? ObjectGuid::Create<HighGuid::Transport>(*closestGrave->TransportSpawnId) : ObjectGuid::Empty };
 
     // stop countdown until repop
     m_deathTimer = 0;
 
     // if no grave found, stay at the current location
     // and don't show spirit healer location
-    if (closestGrave)
+    if (releaseTo)
     {
-        TeleportTo({ .Location = closestGrave->Loc, .TransportGuid = closestGrave->TransportSpawnId ? ObjectGuid::Create<HighGuid::Transport>(*closestGrave->TransportSpawnId) : ObjectGuid::Empty }, shouldResurrect ? TELE_REVIVE_AT_TELEPORT : TELE_TO_NONE);
+        if (GetMap()->IsDungeon())
+            TC_LOG_INFO("server.death", "RepopAtGraveyard: {} {} released on map {} instance {} to map {} ({:.1f}, {:.1f}, {:.1f}), {}",
+                GetName(), GetGUID().ToString(), GetMapId(), GetInstanceId(), releaseTo->Location.GetMapId(),
+                releaseTo->Location.GetPositionX(), releaseTo->Location.GetPositionY(), releaseTo->Location.GetPositionZ(),
+                closestGrave ? "the graveyard" : "the dungeon entrance");
+        TeleportTo(*releaseTo, shouldResurrect ? TELE_REVIVE_AT_TELEPORT : TELE_TO_NONE);
         if (isDead())                                        // not send if alive, because it used in TeleportTo()
         {
             WorldPackets::Misc::DeathReleaseLoc packet;
-            packet.MapID = closestGrave->Loc.GetMapId();
-            packet.Loc = closestGrave->Loc;
+            packet.MapID = releaseTo->Location.GetMapId();
+            packet.Loc = releaseTo->Location;
             SendDirectMessage(packet.Write());
         }
     }
@@ -21112,24 +21121,48 @@ WorldSafeLocsEntry const* Player::GetInstanceEntrance(uint32 targetMapId)
     return entranceLocation;
 }
 
-WorldSafeLocsEntry const* Player::GetDungeonEntrance() const
+Optional<TeleportLocation> Player::GetDungeonEntrance() const
 {
     Map const* const map = GetMap();
     if (!map || !map->IsDungeon())
-        return nullptr;
+        return {};
 
-    // 1. The areatrigger that teleports into this map: its port location is the
-    //    point a party lands at when it enters - `LFGMgr::TeleportPlayer` uses this
-    //    very trigger for a finder run, so it is the dungeon's own front door. For
-    //    map 34 (The Stockade) it resolves to `world_safe_locs` 3599, "Stormwind
-    //    Jail Entrance Target" (56.7, 0.6, -19.3).
+    // 1. A dungeon finder run on this map: the point `LFGMgr::TeleportPlayer` put the group at. A raid finder
+    //    wing starts deep inside its raid (wing 3316 of map 3004 at lfg_dungeon_template (471.9, -1.9, 510.2),
+    //    while the map's entrance areatrigger lands at the raid's front door ~520 yd away).
+    if (Group const* const group = GetGroup(); group && group->isLFGGroup())
+        if (lfg::LFGDungeonData const* const dungeon = sLFGMgr->GetLFGDungeonData(sLFGMgr->GetDungeon(group->GetGUID())))
+            if (dungeon->map == map->GetId() && (dungeon->x != 0.0f || dungeon->y != 0.0f || dungeon->z != 0.0f))
+                return TeleportLocation{ .Location = WorldLocation(dungeon->map, dungeon->x, dungeon->y, dungeon->z, dungeon->o) };
+
+    auto const fromSafeLoc = [](WorldSafeLocsEntry const* entrance) -> TeleportLocation
+    {
+        return { .Location = entrance->Loc, .TransportGuid = entrance->TransportSpawnId
+            ? ObjectGuid::Create<HighGuid::Transport>(*entrance->TransportSpawnId) : ObjectGuid::Empty };
+    };
+
+    // 2. The areatrigger that teleports into this map: its port location is the
+    //    point a party lands at when it enters. For map 34 (The Stockade) it resolves
+    //    to `world_safe_locs` 3599, "Stormwind Jail Entrance Target" (56.7, 0.6, -19.3).
     if (WorldSafeLocsEntry const* const entrance = sObjectMgr->GetMapEntranceTrigger(map->GetId()))
         if (entrance->Loc.GetMapId() == map->GetId())
-            return entrance;
+            return fromSafeLoc(entrance);
 
-    // 2. The instance lock's own entrance (`EntranceWorldSafeLocId`), which the
+    // 3. The instance lock's own entrance (`EntranceWorldSafeLocId`), which the
     //    core's release path already prefers when a script sets one.
-    return const_cast<Player*>(this)->GetInstanceEntrance(map->GetId());
+    if (WorldSafeLocsEntry const* const entrance = const_cast<Player*>(this)->GetInstanceEntrance(map->GetId()))
+        return fromSafeLoc(entrance);
+
+    return {};
+}
+
+bool Player::IsDungeonReleaseHeldByEncounter() const
+{
+    if (!IsInWorld() || !GetMap()->IsRaid() || !sConfigMgr->GetBoolDefault("Death.DungeonReviveAtEntrance", true))
+        return false;
+
+    InstanceScript const* const script = GetInstanceScript();
+    return script && script->IsEncounterInProgress();
 }
 
 bool Player::_LoadHomeBind(PreparedQueryResult result)
