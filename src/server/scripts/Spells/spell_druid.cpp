@@ -120,6 +120,8 @@ enum DruidSpells
     SPELL_DRUID_INFUSION                       = 37238,
     SPELL_DRUID_LANGUISH                       = 71023,
     SPELL_DRUID_LIFEBLOOM_FINAL_HEAL           = 33778,
+    SPELL_DRUID_LIFETREADING                   = 1217941,
+    SPELL_DRUID_LIFETREADING_EFFLORESCENCE     = 1232285,
     SPELL_DRUID_LUNAR_BEAM_HEAL                = 204069,
     SPELL_DRUID_LUNAR_BEAM_DAMAGE              = 414613,
     SPELL_DRUID_LUNAR_INSPIRATION_OVERRIDE     = 155627,
@@ -722,6 +724,7 @@ class spell_dru_eclipse_ooc : public AuraScript
 };
 
 // 145205 - Efflorescence
+// 1232285 - Efflorescence (Lifetreading)
 class spell_dru_efflorescence : public SpellScript
 {
     void RemoveOldAreaTrigger(SpellEffIndex /*effIndex*/) const
@@ -1502,7 +1505,7 @@ class spell_dru_lifebloom : public AuraScript
 {
     bool Validate(SpellInfo const* /*spell*/) override
     {
-        return ValidateSpellInfo({ SPELL_DRUID_LIFEBLOOM_FINAL_HEAL });
+        return ValidateSpellInfo({ SPELL_DRUID_LIFEBLOOM_FINAL_HEAL, SPELL_DRUID_LIFETREADING, SPELL_DRUID_LIFETREADING_EFFLORESCENCE });
     }
 
     void AfterRemove(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
@@ -1512,8 +1515,31 @@ class spell_dru_lifebloom : public AuraScript
             GetCaster()->CastSpell(GetUnitOwner(), SPELL_DRUID_LIFEBLOOM_FINAL_HEAL, true);
     }
 
+    // Lifetreading (1217941) replaces the Efflorescence button with a passive: Efflorescence grows beneath the Lifebloom
+    // target's feet - a new one when the druid has none, and again under the target once it stands outside the one it has.
+    void GrowEfflorescence(AuraEffect const* aurEff) const
+    {
+        Unit* caster = GetCaster();
+        Unit* target = GetTarget();
+        if (!caster || !target->IsAlive() || !caster->HasAura(SPELL_DRUID_LIFETREADING))
+            return;
+
+        if (AreaTrigger const* efflorescence = caster->GetAreaTrigger(SPELL_DRUID_LIFETREADING_EFFLORESCENCE))
+            if (efflorescence->GetTimeSinceCreated() < 3000 || target->GetExactDist2d(efflorescence) <= efflorescence->GetMaxSearchRadius())
+                return;
+
+        caster->CastSpell(target->GetPosition(), SPELL_DRUID_LIFETREADING_EFFLORESCENCE, CastSpellExtraArgs(aurEff));
+    }
+
+    void AfterApply(AuraEffect const* aurEff, AuraEffectHandleModes /*mode*/) const
+    {
+        GrowEfflorescence(aurEff);
+    }
+
     void Register() override
     {
+        AfterEffectApply += AuraEffectApplyFn(spell_dru_lifebloom::AfterApply, EFFECT_0, SPELL_AURA_PERIODIC_HEAL, AURA_EFFECT_HANDLE_REAL);
+        OnEffectPeriodic += AuraEffectPeriodicFn(spell_dru_lifebloom::GrowEfflorescence, EFFECT_0, SPELL_AURA_PERIODIC_HEAL);
         AfterEffectRemove += AuraEffectRemoveFn(spell_dru_lifebloom::AfterRemove, EFFECT_0, SPELL_AURA_PERIODIC_HEAL, AURA_EFFECT_HANDLE_REAL);
     }
 };
