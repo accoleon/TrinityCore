@@ -74,7 +74,7 @@ enum VenomousAbyssSpells : uint32
     SPELL_HUNGERING_PYRE            = 1305421, // Nek'zali's Hungering Pyre event
     SPELL_HUNGERING_PYRE_CAST       = 1289855, // the Echo's 7.5 s cast: split damage within 10 yd of a player
     SPELL_HUNGERING_PYRE_MARK       = 1294742, // the Echo's instant mark when the cast begins
-    SPELL_SLITHERING_FLAME          = 1294933, // a Hungering Pyre soaked by too few players
+    SPELL_SLITHERING_FLAME          = 1294933, // on every player outside a Hungering Pyre as it lands
     SPELL_UNCOILING_EVENT           = 1290001, // the stage two event
     SPELL_UNCOILING                 = 1290003, // 5 s cast, periodic dummy -> 1292315 every second
     SPELL_UNCOILING_DAMAGE          = 1292315,
@@ -809,6 +809,8 @@ struct boss_nekzali_the_soulcoiler : public VenomousAbyssBossAI
         TC_LOG_INFO("scripts.venomous_abyss", "The Venomous Abyss: [3470 t={:.1f}s i{}] {} ({}) stage {} -> {} at {:.1f}% health, energy {}",
             instance->GetData(DATA_ENCOUNTER_ELAPSED + DATA_NEKZALI) / 1000.0f, me->GetInstanceId(), me->GetName(), me->GetEntry(),
             _stage == stage ? "pull" : StageName(_stage), StageName(stage), healthPct, me->GetPower(POWER_ENERGY));
+        BotEncounterReport::Note(me->GetMap(), "stage", double(me->GetPower(POWER_ENERGY)), Trinity::StringFormat("{} -> {} at {:.1f}% health, energy {}",
+            _stage == stage ? "pull" : StageName(_stage), StageName(stage), healthPct, me->GetPower(POWER_ENERGY)));
         _stage = stage;
     }
 
@@ -824,6 +826,8 @@ struct boss_nekzali_the_soulcoiler : public VenomousAbyssBossAI
         uint32 const fromSource = ++_rites[source];
         LogEncounter(me, DATA_NEKZALI, Trinity::StringFormat("{} ({}) Soulcoil Rite {} from {} ({} from it), energy {} -> {}",
             me->GetName(), me->GetEntry(), _riteCount, source, fromSource, before, me->GetPower(POWER_ENERGY)));
+        BotEncounterReport::Note(me->GetMap(), "rite", double(me->GetPower(POWER_ENERGY)), Trinity::StringFormat("{} in {}, energy {} -> {}",
+            source, StageName(_stage), before, me->GetPower(POWER_ENERGY)));
         CheckUncoiledRage();
     }
 
@@ -831,6 +835,7 @@ struct boss_nekzali_the_soulcoiler : public VenomousAbyssBossAI
     {
         if (me->GetPower(POWER_ENERGY) < MaxEnergy || me->HasAura(SPELL_UNCOILED_RAGE))
             return;
+        BotEncounterReport::Note(me->GetMap(), "uncoiled_rage", double(me->GetPower(POWER_ENERGY)), StageName(_stage));
         Cast(SPELL_UNCOILED_RAGE, me, true, "full energy");
     }
 
@@ -964,6 +969,7 @@ struct boss_nekzali_the_soulcoiler : public VenomousAbyssBossAI
                 LaunchAnguishedEchoes("Uncoiling");
                 break;
             case ACTION_NEKZALI_RITE_AMANI:
+                BotEncounterReport::Note(me->GetMap(), "amani_at_well", double(_stage), StageName(_stage));
                 Rite("Restless Amani at the well");
                 break;
             case ACTION_NEKZALI_RITE_INVOKE:
@@ -4183,6 +4189,9 @@ class spell_nekzali_essence_rend_debuff : public AuraScript
         LogAbility(caster, DATA_NEKZALI, SPELL_LATENT_CULTIST, GetTarget(), Trinity::StringFormat("{}: a Latent Cultist rises at ({:.1f}, {:.1f}) in {} ms",
             removeMode == AURA_REMOVE_BY_EXPIRE ? "Essence Rend expires" : "Essence Rend dispelled", pos.GetPositionX(), pos.GetPositionY(),
             LatentCultistRiseDelay.count()));
+        BotEncounterReport::Note(caster->GetMap(), "essence_rend", removeMode == AURA_REMOVE_BY_EXPIRE ? 0.0 : 1.0,
+            Trinity::StringFormat("{} on {}, {:.1f} yd from the well", removeMode == AURA_REMOVE_BY_EXPIRE ? "expired" : "dispelled",
+                GetTarget()->GetName(), caster->IsCreature() ? caster->ToCreature()->GetHomePosition().GetExactDist2d(pos) : 0.0f));
         caster->m_Events.AddEventAtOffset([caster, pos]()
         {
             InstanceScript const* instance = caster->GetInstanceScript();
@@ -4360,29 +4369,60 @@ class spell_nekzali_invoke : public SpellScript
     }
 };
 
-// 1289855 - Hungering Pyre: the damage is split among the players within 10 yd; fewer than three soakers each take
-// Slithering Flame.
+// 1289855 - Hungering Pyre: the damage is split among the players within 10 yd; as it lands, every other living player
+// takes Slithering Flame (1294933, 20 s of fire damage every second) from the Echo of Jawae.
 class spell_nekzali_hungering_pyre : public SpellScript
 {
     void CountTargets(std::list<WorldObject*>& targets)
     {
-        _soakers = targets.size();
-        TC_LOG_INFO("scripts.venomous_abyss", "The Venomous Abyss: Hungering Pyre soaked by {} player(s)", _soakers);
+        for (WorldObject const* target : targets)
+            _soakers.insert(target->GetGUID());
+        TC_LOG_INFO("scripts.venomous_abyss", "The Venomous Abyss: Hungering Pyre soaked by {} player(s)", _soakers.size());
     }
 
     void HandleHit(SpellEffIndex /*effIndex*/)
     {
-        if (_soakers < 3)
-            GetCaster()->CastSpell(GetHitUnit(), SPELL_SLITHERING_FLAME, Triggered());
+        Ignite();
+    }
+
+    void HandleAfterCast()
+    {
+        // No soaker: no hit lands, and every player takes Slithering Flame at once.
+        if (_soakers.empty())
+            Ignite();
+    }
+
+    void Ignite()
+    {
+        if (_ignited)
+            return;
+        _ignited = true;
+        Unit* caster = GetCaster();
+        if (!caster || !caster->GetMap())
+            return;
+        uint32 flames = 0;
+        caster->GetMap()->DoOnPlayers([&](Player* player)
+        {
+            if (!player->IsAlive() || player->IsGameMaster() || _soakers.contains(player->GetGUID()) || !caster->IsValidAttackTarget(player))
+                return;
+            caster->CastSpell(player, SPELL_SLITHERING_FLAME, Triggered());
+            ++flames;
+        });
+        LogAbility(caster, DATA_NEKZALI, SPELL_SLITHERING_FLAME, nullptr, Trinity::StringFormat("Hungering Pyre: {} soaker(s), Slithering Flame on {} player(s)",
+            _soakers.size(), flames));
+        BotEncounterReport::Note(caster->GetMap(), "hungering_pyre", double(_soakers.size()),
+            Trinity::StringFormat("{} soaker(s), Slithering Flame on {} player(s)", _soakers.size(), flames));
     }
 
     void Register() override
     {
         OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(spell_nekzali_hungering_pyre::CountTargets, EFFECT_0, TARGET_UNIT_DEST_AREA_ENEMY);
         OnEffectHitTarget += SpellEffectFn(spell_nekzali_hungering_pyre::HandleHit, EFFECT_0, SPELL_EFFECT_SCHOOL_DAMAGE);
+        AfterCast += SpellCastFn(spell_nekzali_hungering_pyre::HandleAfterCast);
     }
 
-    std::size_t _soakers = 0;
+    std::set<ObjectGuid> _soakers;
+    bool _ignited = false;
 };
 
 // 1284251 - Venom Coagulation: a Venom Coagulation forms at the player hit.

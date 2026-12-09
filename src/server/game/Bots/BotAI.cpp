@@ -11715,13 +11715,20 @@ void BotAI::UpdateEncounterMarks()
         float HomeYd;
         Creature* Add;
     };
+    // A walking add whose barrier is gone (a broken Restless Amani) stops and fights the players around it: it comes to
+    // the raid, where the melee and the area spells hit it beside the boss, and is no mark to chase.
+    auto const broken = [policy](Creature const* add)
+    {
+        return std::find(policy->SpreadAdds.begin(), policy->SpreadAdds.end(), add->GetEntry()) != policy->SpreadAdds.end()
+            && add->GetAuraEffectsByType(SPELL_AURA_SCHOOL_ABSORB).empty();
+    };
     std::vector<Candidate> adds;
     for (std::size_t rank = 0; rank < policy->PriorityAdds.size(); ++rank)
     {
         std::list<Creature*> found;
         me->GetCreatureListWithEntryInGrid(found, policy->PriorityAdds[rank], EncounterSearchYards);
         for (Creature* add : found)
-            if (add->IsAlive() && add->IsInCombat() && me->IsValidAttackTarget(add))
+            if (add->IsAlive() && add->IsInCombat() && me->IsValidAttackTarget(add) && !broken(add))
                 adds.push_back({ int(rank), add->GetExactDist(home), add });
     }
     std::sort(adds.begin(), adds.end(), [](Candidate const& a, Candidate const& b)
@@ -11761,9 +11768,12 @@ void BotAI::UpdateEncounterMarks()
         if (!crossHolder.IsEmpty())
         {
             Unit* const holder = ObjectAccessor::GetUnit(*me, crossHolder);
-            if (!holder || !holder->IsAlive())
+            if (!holder || !holder->IsAlive() || (holder->IsCreature() && broken(holder->ToCreature())))
                 group->SetTargetIcon(EncounterCross, ObjectGuid::Empty, me->GetGUID());
         }
+        if (!skullHolder.IsEmpty())
+            if (Unit* const holder = ObjectAccessor::GetUnit(*me, skullHolder); holder && holder->IsCreature() && broken(holder->ToCreature()))
+                group->SetTargetIcon(EncounterSkull, ObjectGuid::Empty, me->GetGUID());
         return;
     }
 
@@ -11967,9 +11977,29 @@ Unit* BotAI::EncounterSpreadPick()
 
     // The casters left over join the adds in turn too: an add whose own dealers are dead, out of reach or busy with a
     // mechanic still has its barrier broken before it gets home. A barrier is a few seconds of the casters' damage, and
-    // they go back to the boss as soon as no barrier walks.
-    if (Unit* const add = reachable((rank - next) % adds.size()))
-        return add;
+    // they go back to the boss as soon as no barrier walks. While the boss is shielded the shield's adds are the kill
+    // that ends it: the casters left over stay on them, and join only an add that gets home within
+    // SpreadUrgentSeconds with its barrier still up.
+    if (!shielded)
+    {
+        if (Unit* const add = reachable((rank - next) % adds.size()))
+            return add;
+    }
+    else
+    {
+        constexpr float SpreadUrgentSeconds = 10.0f;
+        std::vector<std::size_t> urgent;
+        for (std::size_t i = 0; i < adds.size(); ++i)
+        {
+            Creature* const add = adds[i].second;
+            float const speed = add->GetSpeed(add->IsWalking() ? MOVE_WALK : MOVE_RUN);
+            if (!add->movespline->Finalized() && speed > 0.0f && adds[i].first / speed <= SpreadUrgentSeconds)
+                urgent.push_back(i);
+        }
+        if (!urgent.empty())
+            if (Creature* const add = adds[urgent[(rank - next) % urgent.size()]].second; IsAssistTargetInReach(add))
+                return add;
+    }
 
     // No add in reach: the boss (the marked adds while it is shielded).
     return rest && IsAssistTargetInReach(rest) ? rest : nullptr;
@@ -12401,6 +12431,8 @@ void BotAI::SampleEncounterStand()
         .Str("role", EncounterRole(me)).Real("no_go_yd", std::hypot(me->GetPositionX() - noGo.X, me->GetPositionY() - noGo.Y))
         .Real("boss_no_go_yd", std::hypot(noGo.Boss->GetPositionX() - noGo.X, noGo.Boss->GetPositionY() - noGo.Y))
         .Real("boss_yd", me->GetExactDist2d(noGo.Boss)).Bool("boss_on_me", bossVictim == me)
+        .Bool("boss_in_reach", me->IsWithinMeleeRange(noGo.Boss)).Real("boss_reach", me->GetMeleeRange(noGo.Boss))
+        .Bool("on_boss", me->GetVictim() == noGo.Boss)
         .Real("x", me->GetPositionX()).Real("y", me->GetPositionY()).Emit();
 }
 
@@ -12731,7 +12763,10 @@ bool BotAI::UpdateEncounterMeleeRim(Unit* target)
     Unit* const targetVictim = target->GetVictim();
     float base = (targetVictim && targetVictim != me) ? target->GetOrientation() + float(M_PI) : target->GetAbsoluteAngle(me);
     base += (float(me->GetGUID().GetCounter() % 5) - 2.0f) * 0.2f;
-    float const standYd = reach * 0.8f;
+    // Close in at the target, as players stand at a large boss (its own reach puts the rim of a melee swing yards out):
+    // a stand at the rim of the reach falls out of it at the target's first step.
+    constexpr float MeleeRimStandYd = 5.0f;
+    float const standYd = std::min(reach * 0.8f, MeleeRimStandYd);
     bool found = false;
     float x = 0.0f;
     float y = 0.0f;
