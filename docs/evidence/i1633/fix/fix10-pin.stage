@@ -1,0 +1,7 @@
+# An exact gear set pins the bot's equipment (character_bot_roster.gear_pinned = 1). After a restart the pin is loaded
+# again, so two automatic gear intervals later `.bots gear Fixpin` still lists this set.
+include library/paladin-holy.p50.stage
+
+bot Fixpin Human Male Paladin from HolyPaladin
+  level 90
+  goal none

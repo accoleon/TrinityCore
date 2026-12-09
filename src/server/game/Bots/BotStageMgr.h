@@ -114,6 +114,10 @@ public:
     bool IsRunning() const { return _run != nullptr; }
     /// A bot a stage file gave an exact `gear` set: the automatic gear pass leaves its equipment alone (any thread).
     bool IsGearPinned(ObjectGuid guid) const;
+    /// Pins (or releases) the bot's equipment, in memory and in `character_bot_roster.gear_pinned` (world thread).
+    void SetGearPinned(ObjectGuid guid, bool pinned);
+    /// Whether the console command running now is a stage line (the runner's own `RunCommand`).
+    bool IsRunningStageCommand() const { return _inStageCommand; }
     /// `.bots stage status`: one line per entry.
     std::vector<std::string> Status() const;
 
@@ -191,7 +195,8 @@ private:
     uint32 _waitTimeoutMs = 120000;
     std::unique_ptr<Run> _run;
     mutable std::mutex _pinnedLock;
-    std::set<ObjectGuid> _gearPinned;   // bot-state: kept _pinnedLock the bots a stage `gear` set pins, for the server's run
+    std::set<ObjectGuid> _gearPinned;   // bot-state: kept _pinnedLock the bots a stage `gear` set pins, loaded from character_bot_roster.gear_pinned at Load
+    mutable bool _inStageCommand = false;
 };
 
 #define sBotStageMgr BotStageMgr::instance()
