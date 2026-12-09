@@ -11903,13 +11903,23 @@ Unit* BotAI::EncounterSpreadPick()
             dealerRate = std::max(dealerRate * 0.25f, float(it->second.FirstHealth - boss->GetHealth()) / (sampleMs / 1000.0f) / dealers.size());
     }
 
-    // Each add in turn, the nearest to the home first, takes the casters it needs to break its barrier before it gets
-    // there: the absorb left over the time it has left at its own speed. The casters left over stay on the boss.
+    // A dealer that cannot reach its add takes the first add it reaches instead.
+    auto const reachable = [&](std::size_t from) -> Unit*
+    {
+        for (std::size_t i = 0; i < adds.size(); ++i)
+            if (Creature* const add = adds[(from + i) % adds.size()].second; IsAssistTargetInReach(add))
+                return add;
+        return nullptr;
+    };
+
+    // Each add in turn, the first expected at the home first, takes the casters it needs to break its barrier before it
+    // gets there: the absorb left over the time it has left at its own speed.
     std::size_t next = 0;
-    for (auto const& [distance, add] : adds)
+    for (std::size_t i = 0; i < adds.size(); ++i)
     {
         if (next >= dealers.size())
             break;
+        auto const& [distance, add] = adds[i];
         float effective = 0.0f;
         for (AuraEffect const* absorb : add->GetAuraEffectsByType(SPELL_AURA_SCHOOL_ABSORB))
             effective += float(std::max<int64>(0, int64(absorb->GetAmount())));
@@ -11919,11 +11929,17 @@ Unit* BotAI::EncounterSpreadPick()
             ? std::max(SpreadMinSeconds, distance / speed - SpreadReactionSeconds) : 30.0f;
         uint32 const need = std::clamp<uint32>(uint32(std::ceil(effective * SpreadRateMargin / (dealerRate * seconds))), 1, SpreadMaxDealersPerAdd);
         if (rank >= next && rank < next + need)
-            return IsAssistTargetInReach(add) ? add : nullptr;
+            return reachable(i);
         next += need;
     }
 
-    // Not needed on an add: the boss (the marked adds while it is shielded).
+    // The casters left over join the adds in turn too: an add whose own dealers are dead, out of reach or busy with a
+    // mechanic still has its barrier broken before it gets home. A barrier is a few seconds of the casters' damage, and
+    // they go back to the boss as soon as no barrier walks.
+    if (Unit* const add = reachable((rank - next) % adds.size()))
+        return add;
+
+    // No add in reach: the boss (the marked adds while it is shielded).
     return rest && IsAssistTargetInReach(rest) ? rest : nullptr;
 }
 
