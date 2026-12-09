@@ -1265,9 +1265,6 @@ namespace
     constexpr float BOT_STOP_JITTER_MAX_YD = 1.0f;
     /// A candidate this close (2D) to another member or another member's claimed spot is drawn again.
     constexpr float BOT_STOP_SPREAD_YD = 0.3f;
-    // A boss encounter's ranged members and healer stand at least this far apart when no spell-area row
-    // names a wider area.
-    constexpr float BOT_BOSS_SPREAD_MIN_YD = 5.0f;
     /// The follower is at its stop within this (2D).
     constexpr float BOT_STOP_ARRIVED_YD = 0.8f;
     /// Walks that ended short of a stop without moving the bot before the stop is dropped, and dropped stops in a row
@@ -5515,8 +5512,12 @@ bool BotAI::PickHealerSpot(Player* anchor, char const* role, Unit* target, char 
     {
         if (anchor->GetExactDist(x, y, z) > healRange || !sees(anchor, x, y, z) || picker.InTeleportTrigger(x, y, z))
             return;
-        // A spot on or beside another member, or on the spot another member picked, is as good as any other: players
-        // have no collision and stand together.
+        // Not on another member nor on the spot another member picked.
+        if (SpotCrowded(me, x, y, BOT_STOP_SPREAD_YD, current))
+        {
+            ++crowded;
+            return;
+        }
         Candidate c{ x, y, z, false, 0, 0, false, 0, me->GetExactDist(x, y, z), current ? 0.0f : -1.0f, current };
         Position const at(x, y, z);
         c.Frontal = enemy && enemy != anchor && enemy->HasInArc(float(2.0 * M_PI / 3.0), &at);
@@ -5809,17 +5810,16 @@ bool BotAI::UpdateStandSpot(Unit* target, CombatPosture posture)
     }
 
     // In a boss encounter the stand is a spot in the bot's own band of the target - Bot.Heal.Range for the
-    // healer, its casting reach for a damage dealer, no nearer than BOT_COMBAT_BAND_MIN of it - and apart from every
-    // other member by more than the largest spell-area row radius (else BOT_BOSS_SPREAD_MIN_YD): the pre-pull gather
-    // (within Bot.Dungeon.PartyGatherRadius of the tank) stands every member inside the fight's areas. Trash keeps
-    // the ordinary stand.
+    // healer, its casting reach for a damage dealer, no nearer than BOT_COMBAT_BAND_MIN of it. Members stand together
+    // (players have no collision; soaks and stacked healing need it): only the exact point of another member or its
+    // claimed spot (BOT_STOP_SPREAD_YD) is refused. Trash keeps the ordinary stand.
     bool const bossFight = InBossEncounter(me, target);
     // ... and inside the boss's `bot_boss_arena` row when it has one.
     float arenaX = 0.0f, arenaY = 0.0f, arenaRadius = 0.0f;
     bool const hasArena = bossFight && ResolveBossArena(me, target, arenaX, arenaY, arenaRadius);
     float const bandMax = healerPosture ? healRange : sConfigMgr->GetFloatDefault("Bot.Combat.RangedDistance", BOT_COMBAT_RANGED_DISTANCE);
     float const bandMin = bossFight ? bandMax * BOT_COMBAT_BAND_MIN : 0.0f;
-    float const spread = bossFight ? std::max(BotHazard::GetLargestAreaRadius() + 1.0f, BOT_BOSS_SPREAD_MIN_YD) : BOT_STOP_SPREAD_YD;
+    float const spread = BOT_STOP_SPREAD_YD;
     // The stand's distance to a boss at its first tick on it and 30 s later (the run's tally reads both).
     if (bossFight)
     {
@@ -5898,9 +5898,15 @@ bool BotAI::UpdateStandSpot(Unit* target, CombatPosture posture)
 
     float const meX = me->GetPositionX(), meY = me->GetPositionY(), meZ = me->GetPositionZ();
     char const* reason = misses(meX, meY, meZ, 0.0f);
-    // Players have no collision and stand together (a soak, stacked healing): another member on or near the stand is no
-    // miss. The raid healer's own stand: what it misses with the band off (the score a new spot has to beat), and a
-    // miss of a counted member is a miss too.
+    // A stand on another member's exact point (the higher guid of two moves) or on another member's picked spot is a miss.
+    if (!reason && SpotCrowded(me, meX, meY, spread, true))
+    {
+        reason = "crowded";
+        lost = "crowded";
+        lostUnit = nullptr;
+    }
+    // The raid healer's own stand: what it misses with the band off (the score a new spot has to beat), and a miss of a
+    // counted member is a miss too.
     uint32 currentSoft = 0;
     bool currentRelaxedHolds = false;
     if (raidHealer)
@@ -5910,7 +5916,7 @@ bool BotAI::UpdateStandSpot(Unit* target, CombatPosture posture)
         char const* const savedLost = lost;
         Unit* const savedUnit = lostUnit;
         bandOn = false;
-        currentRelaxedHolds = !misses(meX, meY, meZ, 0.0f);
+        currentRelaxedHolds = !misses(meX, meY, meZ, 0.0f) && !SpotCrowded(me, meX, meY, spread, true);
         bandOn = true;
         lost = savedLost;
         lostUnit = savedUnit;
@@ -6005,10 +6011,13 @@ bool BotAI::UpdateStandSpot(Unit* target, CombatPosture posture)
     auto consider = [&](float x, float y, float z, char const* from)
     {
         ++considered;
-        // A spot on or beside another member, or on the spot another member picked, is as good as any other.
-        bool const strict = !misses(x, y, z, BOT_ENGAGE_RANGE_MARGIN);
+        // Not on another member's exact point nor on the spot another member picked.
+        bool const crowded = SpotCrowded(me, x, y, spread);
+        if (crowded)
+            ++crowdedRejected;
+        bool const strict = !crowded && !misses(x, y, z, BOT_ENGAGE_RANGE_MARGIN);
         bool loose = false;
-        if (raidHealer && !strict)
+        if (raidHealer && !strict && !crowded)
         {
             bandOn = false;
             loose = !misses(x, y, z, BOT_ENGAGE_RANGE_MARGIN);
@@ -8266,25 +8275,9 @@ bool BotAI::UpdateCombatHazardAvoidance()
             // when that is clearly better than where the bot stands. Trash keeps the refusal below.
             if (bossFight)
             {
-                // The other members (where they stand, or the escape / drop spot they walk to) are shapes too: the
-                // largest spell-area radius plus a yard, so the least-bad spots do not stack the party on one spot.
-                BotHazard::EscapeQuery spread = relaxed;
-                float const spreadYd = std::max(BotHazard::GetLargestAreaRadius() + 1.0f, BOT_BOSS_SPREAD_MIN_YD) - spread.Clearance;
-                if (Group const* const group = me->GetGroup())
-                    for (GroupReference const& reference : group->GetMembers())
-                    {
-                        Player* const member = reference.GetSource();
-                        if (!member || member == me || !member->IsAlive() || !member->IsInMap(me) || me->GetExactDist2d(member) > 60.0f)
-                            continue;
-                        BotHazard::EscapeShape shape;
-                        shape.X = member->GetPositionX();
-                        shape.Y = member->GetPositionY();
-                        if (BotAI const* const ai = dynamic_cast<BotAI const*>(member->GetAI()))
-                            if (!ai->GetCarriedSpot(shape.X, shape.Y))
-                                ai->GetHazardSpot(shape.X, shape.Y);
-                        shape.Radius = spreadYd;
-                        spread.Shapes.push_back(shape);
-                    }
+                // The other members are no shapes: players have no collision, and members may share the least-bad
+                // spot (a soak, stacked healing).
+                BotHazard::EscapeQuery const& spread = relaxed;
                 float const currentScore = BotHazard::ScoreSpotDepth(spread, query.BotX, query.BotY);
                 uint32 leastCandidates = 0;
                 std::vector<float> scores;
