@@ -59,7 +59,11 @@ enum EvokerSpells
     SPELL_EVOKER_CALL_OF_YSERA_TALENT           = 373834,
     SPELL_EVOKER_CALL_OF_YSERA                  = 373835,
     SPELL_EVOKER_CAUSALITY                      = 375777,
+    SPELL_EVOKER_DEEP_BREATH_DAMAGE             = 353759,
+    SPELL_EVOKER_DEEP_BREATH_FLIGHT             = 362010,
     SPELL_EVOKER_DISINTEGRATE                   = 356995,
+    SPELL_EVOKER_MANEUVERABILITY                = 433871,
+    SPELL_EVOKER_MANEUVERABILITY_BURN           = 441172,
     SPELL_EVOKER_EMERALD_BLOSSOM_HEAL           = 355916,
     SPELL_EVOKER_ENERGIZING_FLAME               = 400006,
     SPELL_EVOKER_ESSENCE_BURST                  = 359618,
@@ -1174,6 +1178,60 @@ private:
     TaskScheduler _scheduler;
 };
 
+// 357210 - Deep Breath
+// The cast's dummy effect at the destination starts the flight 362010: its jump carries the evoker to the destination
+// and its periodic effect breathes Deep Breath 353759 on the enemies along the way.
+class spell_evo_deep_breath : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_EVOKER_DEEP_BREATH_FLIGHT });
+    }
+
+    void HandleFlight(SpellEffIndex /*effIndex*/) const
+    {
+        WorldLocation const* dest = GetHitDest();
+        Unit* caster = GetCaster();
+        if (!dest || caster->HasAura(SPELL_EVOKER_DEEP_BREATH_FLIGHT))
+            return;
+
+        caster->CastSpell(*dest, SPELL_EVOKER_DEEP_BREATH_FLIGHT, CastSpellExtraArgsInit{
+            .TriggerFlags = TRIGGERED_FULL_MASK,
+            .TriggeringSpell = GetSpell()
+        });
+    }
+
+    void Register() override
+    {
+        OnEffectHit += SpellEffectFn(spell_evo_deep_breath::HandleFlight, EFFECT_0, SPELL_EFFECT_DUMMY);
+    }
+};
+
+// 353759 - Deep Breath (damage)
+// Maneuverability 433871: the enemies Deep Breath burns also take 441172.
+class spell_evo_deep_breath_damage : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_EVOKER_MANEUVERABILITY, SPELL_EVOKER_MANEUVERABILITY_BURN });
+    }
+
+    void HandleBurn(SpellEffIndex /*effIndex*/) const
+    {
+        Unit* caster = GetCaster();
+        if (caster && caster->HasAura(SPELL_EVOKER_MANEUVERABILITY) && GetHitUnit())
+            caster->CastSpell(GetHitUnit(), SPELL_EVOKER_MANEUVERABILITY_BURN, CastSpellExtraArgsInit{
+                .TriggerFlags = TRIGGERED_FULL_MASK,
+                .TriggeringSpell = GetSpell()
+            });
+    }
+
+    void Register() override
+    {
+        OnEffectHitTarget += SpellEffectFn(spell_evo_deep_breath_damage::HandleBurn, EFFECT_0, SPELL_EFFECT_APPLY_AURA);
+    }
+};
+
 // 361469 - Living Flame (Red), 431443 - Chrono Flames
 class spell_evo_living_flame : public SpellScript
 {
@@ -1498,6 +1556,8 @@ void AddSC_evoker_spell_scripts()
     RegisterSpellScript(spell_evo_scouring_flame);
     RegisterSpellScript(spell_evo_snapfire);
     RegisterSpellScript(spell_evo_snapfire_bonus_damage);
+    RegisterSpellScript(spell_evo_deep_breath);
+    RegisterSpellScript(spell_evo_deep_breath_damage);
     RegisterSpellScript(spell_evo_verdant_embrace);
     RegisterSpellScript(spell_evo_verdant_embrace_trigger_heal);
 }
