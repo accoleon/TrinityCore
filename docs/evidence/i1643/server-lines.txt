@@ -1,0 +1,6 @@
+INFO BotEncounterReport: encounter 1 'Nek'zali the Soulcoiler' (DungeonEncounter 3470) map 3004 instance 1 difficulty 17 opened: 24 players, lfg dungeon 3316
+INFO BotEncounterReport: encounter 1 'Nek'zali the Soulcoiler' (DungeonEncounter 3470) map 3004 instance 1 difficulty 17 closed kill after 308.3 s: 24 players, 760 spell rows, 32 targets, 0 deaths; hooks 44174 calls, mean 1676 ns
+INFO BotEncounterReport: encounter 2 'The Twin Fangs' (DungeonEncounter 3421) map 3004 instance 1 difficulty 17 opened: 24 players, lfg dungeon 3316
+INFO BotEncounterReport: encounter 2 'The Twin Fangs' (DungeonEncounter 3421) map 3004 instance 1 difficulty 17 closed kill after 664.2 s: 24 players, 869 spell rows, 27 targets, 10 deaths; hooks 77724 calls, mean 1054 ns
+INFO RepopAtGraveyard: Andra Player-1-00000004 released on map 3004 instance 1 to map 3004 (471.9, -1.9, 510.2), the dungeon entrance
+INFO WTH reply req=11 player=Andra ok=1 json={"results":[{"dead":true,"en":true,"ip":false,"pop":"StaticPopup1","sup":false,"t":"You have died. Release to the nearest graveyard?"}]}

@@ -1,0 +1,28 @@
+# sqlite3 -header -column stacks/active/i1643/logs/worldserver/bots-events.sqlite < after-kill-revives.sql
+enc       name       guid        how         s_after_end  dead_ms  at_x   at_y  at_z   yd_from_port_in
+---  --------------  ----  ----------------  -----------  -------  -----  ----  -----  ---------------
+  2  The Twin Fangs   112  dungeon_entrance          0.0   483429  471.9  -1.9  510.2              0.0
+  2  The Twin Fangs   109  dungeon_entrance          0.0   486606  471.9  -1.9  510.2              0.0
+  2  The Twin Fangs   108  dungeon_entrance          0.0   653520  471.9  -1.9  510.2              0.0
+  2  The Twin Fangs   106  dungeon_entrance          0.0   483438  471.9  -1.9  510.2              0.0
+  2  The Twin Fangs   103  dungeon_entrance          0.0   486432  471.9  -1.9  510.2              0.0
+  2  The Twin Fangs    84  dungeon_entrance          0.0   486528  471.9  -1.9  510.2              0.0
+  2  The Twin Fangs   118  dungeon_entrance          8.0   488916  471.9  -1.9  510.2              0.0
+  2  The Twin Fangs   117  dungeon_entrance          9.3   496301  471.9  -1.9  510.2              0.0
+
+# EncounterInProgress hold rows
+guid  held_ms  hold_ms        t
+----  -------  -------  -------------
+ 108    95346    95336  1796788260092
+ 117    94205    94197  1796788425423
+ 103    93751    93746  1796788425593
+ 109    95659    95654  1796788427320
+  84    95711    95706  1796788427462
+ 106    94704    94700  1796788429538
+ 112    96608    96608  1796788431442
+ 118    94516    94515  1796788431844
+
+# battle resurrection during The Twin Fangs
+      t        guid  map            how           dead_ms
+-------------  ----  ----  ---------------------  -------
+1796788163892   103  3004  resurrected_by_player     1674
