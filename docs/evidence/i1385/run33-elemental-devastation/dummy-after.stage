@@ -1,0 +1,48 @@
+# Run 33 after the fix: the dummy.stage Devastation evoker and Elemental shaman under fresh names (talents line so Stormkeeper and Ascendance are applied before the fight).
+# Elemental shaman under fresh names (the Arcane mage is i1385ar's), one bot per spec, no party.
+defaults
+  level 90
+  goal none
+
+bot Kozalar dracthyr alliance male evoker devastation
+  spec devastation
+  .bots give Kozalar 244579 1 0 8791;8960;12214;12384;12497;13667;13696;13751;13836;14001 0
+  .bots give Kozalar 272229 1 0 6652;12838;13668 1
+  .bots give Kozalar 271499 1 0 6652;12846;13694;13697 2
+  .bots give Kozalar 271504 1 0 6652;12846;13690;13698 4
+  .bots give Kozalar 251155 1 0 6652;12699;12846;13440;13662;13696 5
+  .bots give Kozalar 271500 1 0 6652;12846;13693;13698 6
+  .bots give Kozalar 159371 1 0 6652;12699;12843;13440;13662 7
+  .bots give Kozalar 159380 1 0 41;12699;12843;13440;13662;13696 8
+  .bots give Kozalar 271502 1 0 6652;12846;13691;13697 9
+  .bots give Kozalar 252258 1 0 6652;12699;12843;13440;13668 10
+  .bots give Kozalar 273792 1 0 42;12699;12842;13440;13668 11
+  .bots give Kozalar 273796 1 0 6652;12846 12
+  .bots give Kozalar 270167 1 0 6652;12846;13334 13
+  .bots give Kozalar 272225 1 0 6652;12841;13662 14
+  .bots give Kozalar 273778 1 0 6652;12854 15
+  .bots give Kozalar 245769 1 0 8790;8960;12214;12497;12693;13667;13751;13835;14001 16
+  at 0 -8757 356 101.2
+  .bots target Kozalar victim spawn 850249
+
+bot Argyllar dwarf male shaman elemental
+  spec elemental
+  talents CYQAAAAAAAAAAAAAAAAAAAAAAAAAAAzMbLzMmZmZZbZMMjBAAAAsYmNYADY2YCMLAwsMzMjx2iJMzsMWmZmZMsMLzYxMDzsMAgBAmZMMMA
+  .bots give Argyllar 271483 1 0 1561;6652;12842;13440;13692;13696;13698 0
+  .bots give Argyllar 272229 1 0 6652;12844;13668 1
+  .bots give Argyllar 271481 1 0 6652;12846;13694;13697 2
+  .bots give Argyllar 271486 1 0 6652;12846;13690;13698 4
+  .bots give Argyllar 272253 1 0 6652;12845;13662;13696 5
+  .bots give Argyllar 271482 1 0 6652;12843;13334;13693;13698 6
+  .bots give Argyllar 272248 1 0 6652;12846;13662 7
+  .bots give Argyllar 272254 1 0 6652;12844;13662;13696 8
+  .bots give Argyllar 271484 1 0 6652;12844;13691;13697 9
+  .bots give Argyllar 272147 1 0 6652;12844;13668 10
+  .bots give Argyllar 272148 1 0 6652;12842;13668 11
+  .bots give Argyllar 270167 1 0 6652;12844;13333 12
+  .bots give Argyllar 274495 1 0 6652;12843 13
+  .bots give Argyllar 251190 1 0 6652;12699;12844;13440;13662 14
+  .bots give Argyllar 272266 1 0 6652;12846 15
+  .bots give Argyllar 272276 1 0 6652;12846 16
+  at 0 -8757 352 101.2
+  .bots target Argyllar victim spawn 850249

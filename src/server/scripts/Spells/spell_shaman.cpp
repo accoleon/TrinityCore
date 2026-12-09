@@ -23,6 +23,8 @@
 
 #include "ScriptMgr.h"
 #include "AreaTriggerAI.h"
+#include "BotCombatMetrics.h"
+#include "BotEventLog.h"
 #include "CellImpl.h"
 #include "Containers.h"
 #include "GridNotifiersImpl.h"
@@ -3568,11 +3570,21 @@ Unit* SummonerTarget(Creature* summon, Unit* owner, ObjectGuid given)
     return nullptr;
 }
 
+// One `Combat summon <what>` event for a bot shaman's summon while `Bot.Debug.SpellHits` is on.
+void SummonEvent(Unit* shaman, char const* what, uint32 spellId, int32 result)
+{
+    if (!sBotCombatMetrics->IsSpellHitsEnabled() || !shaman || !shaman->IsPlayer() || !shaman->ToPlayer()->GetSession()->IsBotSession())
+        return;
+    BotEvent("Combat", "summon", what).Bot(shaman->ToPlayer()).UInt("spell", spellId).Int("result", result).Emit();
+}
+
 // Calls an Ancestor (Call of the Ancestors) to the shaman; Offering from Beyond shortens Stormkeeper's cooldown.
 void SummonAncestor(Unit* shaman, Spell* triggeringSpell)
 {
     if (!shaman->HasAura(SPELL_SHAMAN_CALL_OF_THE_ANCESTORS))
         return;
+
+    SummonEvent(shaman, "ancestor_called", triggeringSpell ? triggeringSpell->GetSpellInfo()->Id : 0, 0);
 
     shaman->CastSpell(shaman, SPELL_SHAMAN_CALL_OF_THE_ANCESTORS_SUMMON, CastSpellExtraArgsInit{
         .TriggerFlags = TRIGGERED_FULL_MASK,
@@ -3797,12 +3809,16 @@ struct npc_sha_ancestor : public ScriptedAI
             return;
 
         if (owner->HasAura(SPELL_SHAMAN_FINAL_CALLING))
+        {
+            int32 result = -1;
             if (Unit* target = ShamanSummons::SummonerTarget(me, owner, _target))
             {
                 ShamanSummons::SyncSpellPower(me, owner, 100.0f);
-                me->CastSpell(target, SPELL_SHAMAN_ANCESTOR_ELEMENTAL_BLAST, CastSpellExtraArgs(TRIGGERED_FULL_MASK)
-                    .AddSpellMod(SPELLVALUE_CRIT_CHANCE, double(ShamanSummons::OwnerSpellCrit(owner))));
+                result = int32(me->CastSpell(target, SPELL_SHAMAN_ANCESTOR_ELEMENTAL_BLAST, CastSpellExtraArgs(TRIGGERED_FULL_MASK)
+                    .AddSpellMod(SPELLVALUE_CRIT_CHANCE, double(ShamanSummons::OwnerSpellCrit(owner)))));
             }
+            ShamanSummons::SummonEvent(owner, "ancestor_final_calling", SPELL_SHAMAN_ANCESTOR_ELEMENTAL_BLAST, result);
+        }
 
         if (AuraEffect const* fellowship = owner->GetAuraEffect(SPELL_SHAMAN_ANCIENT_FELLOWSHIP, EFFECT_0))
             if (roll_chance(fellowship->GetAmount()))
