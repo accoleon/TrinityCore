@@ -286,6 +286,10 @@ bool BotStageMgr::Check(std::string const& file, std::vector<std::string>& out)
         out.push_back(Trinity::StringFormat("Stage '{}' refused: {} error(s), {} warning(s).", file, errors.size(), warnings.size()));
         return false;
     }
+    std::string names;
+    for (BotStageBot const& bot : plan.Bots)
+        names += (names.empty() ? "" : ",") + bot.Name;
+    out.push_back(Trinity::StringFormat("Bots: {}", names));
     out.push_back(Trinity::StringFormat("Stage '{}' passes: {} bots, {} actions, {} warning(s).", file, plan.Bots.size(), plan.Actions.size(), warnings.size()));
     return true;
 }

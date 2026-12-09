@@ -3030,6 +3030,16 @@ std::string_view DB2Manager::GetNameGenEntry(uint8 race, uint8 gender, NameType 
     return Trinity::Containers::SelectRandomContainerElement(ritr->second[gender][AsUnderlyingType(type)])->Name;
 }
 
+std::vector<NameGenEntry const*> const* DB2Manager::GetNameGenEntries(uint8 race, uint8 gender, NameType type) const
+{
+    if (gender >= GENDER_NONE || type >= NameType::Max)
+        return nullptr;
+    auto ritr = _nameGenData.find(race);
+    if (ritr == _nameGenData.end() || ritr->second[gender][AsUnderlyingType(type)].empty())
+        return nullptr;
+    return &ritr->second[gender][AsUnderlyingType(type)];
+}
+
 ResponseCodes DB2Manager::ValidateName(std::wstring const& name, LocaleConstant locale) const
 {
     for (Trinity::wregex const& regex : _nameValidators[locale])
