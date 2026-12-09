@@ -1,0 +1,35 @@
+import sys, json, random
+sys.path.insert(0, '/home/accoleon/wowmidnight/tools/lib')
+import wcl as wcllib
+from pathlib import Path
+CACHE = Path(sys.argv[1])
+w = wcllib.Wcl(CACHE)
+eid, wdiff = int(sys.argv[2]), 1
+codes = set()
+for page in (1, 2):
+    cr = w.query("{ worldData { encounter(id: %d) { characterRankings(difficulty: %d, metric: dps, page: %d) } } }" % (eid, wdiff, page))["worldData"]["encounter"]["characterRankings"]
+    codes.update(x["report"]["code"] for x in cr.get("rankings", []))
+    if not cr.get("hasMorePages"): break
+fights = []
+for code in sorted(codes):
+    if len(fights) >= int(sys.argv[3]): break
+    rep = w.query('{ reportData { report(code: "%s") { code title startTime endTime zone { id } fights { id encounterID name difficulty kill startTime endTime size fightPercentage bossPercentage gameZone { id } } } } }' % code)["reportData"]["report"]
+    for f in rep["fights"]:
+        if f["encounterID"] == eid and f["kill"] and f["difficulty"] == wdiff:
+            fights.append((code, f["id"])); break
+want = {"Hunter-Marksmanship": [75, 19434, 257045], "Hunter-BeastMastery": [75, 193455], "Warrior-Arms": [1], "Warrior-Fury": [1], "Paladin-Retribution": [1], "DeathKnight-Frost": [1]}
+out = []
+for code, fid in fights:
+    t = w.query('{ reportData { report(code: "%s") { table(dataType: %s, fightIDs: [%d]) } } }' % (code, "DamageDone", fid))["reportData"]["report"]["table"]["data"]
+    secs = t.get("totalTime", 0) / 1000
+    for e in t["entries"]:
+        spec = e.get("icon")
+        if spec not in want: continue
+        st = w.query('{ reportData { report(code: "%s") { table(dataType: DamageDone, fightIDs: [%d], sourceID: %d) } } }' % (code, fid, e["id"]))["reportData"]["report"]["table"]["data"]
+        for a in st.get("entries", []):
+            if a.get("guid") in want[spec]:
+                hits = a.get("hitCount", 0) + (a.get("tickCount", 0) or 0)
+                crit = a.get("critHitCount", 0)
+                out.append(dict(code=code, fid=fid, spec=spec, ilvl=e.get("itemLevel"), guid=a["guid"], name=a.get("name"), total=a["total"], hits=hits, crits=crit, uses=a.get("uses"), secs=secs, dps=a["total"]/secs if secs else 0))
+        break_after = False
+json.dump(out, sys.stdout)
