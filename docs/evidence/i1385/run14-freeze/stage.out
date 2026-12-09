@@ -1,0 +1,36 @@
+INFO Stage 'run14.stage' done: 595 lines, 587 ok, 8 failed, 0 refused, 0 timed out, 6441 ms
+L24 fail 2 Agdem .bots give Agdem 272269 1 0 43;12846 16 | Gave 1 x item 272269 (item level 321) to 'Agdem'. / Bot 'Agdem' cannot equip item 272269 in slot 16: inventory result 20.
+L163 fail 3 Jayson .bots give Jayson 245770 1 0 8793;8960;12214;12497;13640;13667;13751;13836;14004 15 | Bot 'Jayson' has no room for item 245770 and cannot equip it in slot 15: inventory result 51.
+L292 fail 6 Wghunt .bots give Wghunt 251885 1 0 6652;12838 16 | Gave 1 x item 251885 (item level 308) to 'Wghunt'. / Bot 'Wghunt' cannot equip item 251885 in slot 16: inventory result 13.
+L293 fail 6 Wghunt .bots give Wghunt 251885 1 0 6652;12838 16 | Bot 'Wghunt' carries item 251885 (item level 308) in its bags already. / Bot 'Wghunt' cannot equip item 251885 in slot 16: inventory result 13.
+L376 fail 4 Anders .bots give Anders 193766 1 0 6652;12699;12849;13440 16 | Gave 1 x item 193766 (item level 318) to 'Anders'. / Bot 'Anders' cannot equip item 193766 in slot 16: inventory result 13.
+L377 fail 4 Anders .bots give Anders 193766 1 0 6652;12699;12849;13440 16 | Bot 'Anders' carries item 193766 (item level 318) in its bags already. / Bot 'Anders' cannot equip item 193766 in slot 16: inventory result 13.
+L469 fail 3 Korban .bots give Korban 273779 1 0 6652;12699;12838;13439 16 | Gave 1 x item 273779 (item level 308) to 'Korban'. / Bot 'Korban' cannot equip item 273779 in slot 16: inventory result 13.
+L470 fail 3 Korban .bots give Korban 273779 1 0 6652;12699;12838;13439 16 | Bot 'Korban' carries item 273779 (item level 308) in its bags already. / Bot 'Korban' cannot equip item 273779 in slot 16: inventory result 13.
+Agdem: reused, Alliance, level 90, Restoration, gear 16/16 ilvl 317.2, goal raiding
+Yves: reused, Alliance, level 90, Affliction, gear 16/16 ilvl 316.8, goal raiding
+Sarsam: reused, Alliance, level 90, Balance, gear 16/16 ilvl 316.4, goal raiding
+Halsey: reused, Alliance, level 90, Protection, gear 16/16 ilvl 317.2, goal raiding
+Fanley: reused, Alliance, level 90, Retribution, gear 15/15 ilvl 320.1, goal raiding
+Kevyn: reused, Alliance, level 90, Beast Mastery, gear 15/15 ilvl 317.8, goal raiding
+Jayson: reused, Alliance, level 90, Windwalker, gear 15/15 ilvl 317.8, goal raiding
+Hrwarr: reused, Alliance, level 90, Fury, gear 16/16 ilvl 313.9, goal raiding
+Hrdruid: reused, Alliance, level 90, Restoration, gear 16/16 ilvl 319.4, goal raiding
+Zenet: reused, Alliance, level 90, Preservation, gear 16/16 ilvl 316.4, goal raiding
+Kozal: reused, Alliance, level 90, Devastation, gear 16/16 ilvl 317.8, goal raiding
+Wgwarr: reused, Alliance, level 90, Arms, gear 14/14 ilvl 316.2, goal raiding
+Wghunt: reused, Alliance, level 90, Survival, gear 15/15 ilvl 317.3, goal raiding
+Wgdruid: reused, Alliance, level 90, Restoration, gear 16/16 ilvl 316.4, goal raiding
+Wgmage: reused, Alliance, level 90, Arcane, gear 16/16 ilvl 316.9, goal raiding
+Anders: reused, Alliance, level 90, Windwalker, gear 16/16 ilvl 298.1, goal raiding
+Argyll: reused, Alliance, level 90, Elemental, gear 16/16 ilvl 315.7, goal raiding
+Joel: reused, Alliance, level 90, Affliction, gear 16/16 ilvl 316.8, goal raiding
+Gunnar: reused, Alliance, level 90, Retribution, gear 15/15 ilvl 320.1, goal raiding
+Korban: reused, Alliance, level 90, Discipline, gear 14/14 ilvl 312.9, goal raiding
+Elrond: reused, Alliance, level 90, Vengeance, gear 16/16 ilvl 316.8, goal raiding
+Keelor: reused, Alliance, level 90, Frost, gear 16/16 ilvl 316.9, goal raiding
+Elroy: created, Alliance, level 90, Outlaw, gear 16/16 ilvl 311.4, goal raiding
+Maddox: created, Alliance, level 90, Retribution, gear 15/15 ilvl 320.1, goal raiding
+Layton: created, Alliance, level 90, Marksmanship, gear 15/15 ilvl 317.8, goal raiding
+Phillip: reused, Alliance, level 89, Assassination, gear 9/9 ilvl 71.7, goal none
+Stage 'run14.stage' done: 595 lines, 587 ok, 8 failed, 0 refused, 0 timed out, 6441 ms
