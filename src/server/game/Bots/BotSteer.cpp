@@ -442,6 +442,32 @@ namespace
     constexpr float NAV_LINK_FLOOR_YD = 3.0f;       // a target this far above/below the bot is on another floor
     constexpr float NAV_LINK_GAIN_YD = 2.0f;        // the far side's path must end this much closer to the target
     constexpr uint32 NAV_LINK_COOLDOWN_MS = 10000;  // a crossed link is not crossed back within this
+    // A `teleport` link's mouth A is a walk-on teleport pad (a static areatrigger spawn whose action teleports),
+    // mouth B where it puts the bot. The approach stops this far short of the pad, outside its shape, so the
+    // hop's own walk onto the pad is what steps on it.
+    constexpr float NAV_LINK_PAD_STOP_YD = 4.5f;
+
+    // One-way links: a drop, and a teleport pad.
+    bool OneWayNavLink(BotDungeonMgr::NavLink const& link)
+    {
+        return link.Kind == "drop" || link.Kind == "teleport";
+    }
+
+    // The point stopYd (along the path) before a path's end; its start when the path is shorter.
+    G3D::Vector3 PathPointShortOfEnd(Movement::PointsArray const& pts, float stopYd)
+    {
+        if (pts.empty())
+            return G3D::Vector3();
+        float left = stopYd;
+        for (size_t i = pts.size() - 1; i > 0; --i)
+        {
+            float const seg = (pts[i] - pts[i - 1]).length();
+            if (seg >= left && seg > 0.0f)
+                return pts[i] + (pts[i - 1] - pts[i]) * (left / seg);
+            left -= seg;
+        }
+        return pts.front();
+    }
 
     struct NavLinkCrossed
     {
@@ -634,16 +660,19 @@ namespace
     // progress, NORMAL or not, and for a target on another floor the path also has to end nearer the target's height.
     bool PlanNavLink(Player* bot, float x, float y, float z, uint32 now, NavLinkPlan& plan, std::string& refused, bool stalled)
     {
-        // The open world only, and only `walk` links. An instance's links (climb/jump/drop) are crossed by
+        // The open world only, and only `walk`, `drop` and `teleport` links. An instance's links (climb/jump/drop) are crossed by
         // BotDungeonMgr::TryNavLinkCross alone, whose validator knows the jump; this straight hop does not.
         // And `drop` links, one way (from -> to): a hole in a floor the guide says to jump down ('Jump down
         // here' in the Defias Hideout cellar), which the navmesh has no polygon across. The hop steps over the edge at
         // the near mouth's height and drops to the far mouth (DropPath), judged as a deliberate drop.
+        // And `teleport` links, one way (from -> to): a walk-on teleport pad at the near mouth that puts the bot at the
+        // far mouth. The approach stops short of the pad, the hop walks the navmesh onto it, and the teleport crosses.
         if (bot->GetMap()->Instanceable())
             return false;
         std::vector<BotDungeonMgr::NavLink> links = sBotDungeonMgr->CopyNavLinks(bot->GetMapId());
         links.erase(std::remove_if(links.begin(), links.end(),
-            [](BotDungeonMgr::NavLink const& link) { return link.Kind != "walk" && link.Kind != "drop"; }), links.end());
+            [](BotDungeonMgr::NavLink const& link) { return link.Kind != "walk" && link.Kind != "drop" && link.Kind != "teleport"; }),
+            links.end());
         if (links.empty())
             return false;
 
@@ -661,7 +690,7 @@ namespace
         {
             if (bot->GetExactDist(link.Ax, link.Ay, link.Az) <= NAV_LINK_CONSIDER_YD)
                 mouths.push_back({ &link, link.Ax, link.Ay, link.Az, link.Bx, link.By, link.Bz });
-            if (link.Bidirectional && link.Kind != "drop" && bot->GetExactDist(link.Bx, link.By, link.Bz) <= NAV_LINK_CONSIDER_YD)
+            if (link.Bidirectional && !OneWayNavLink(link) && bot->GetExactDist(link.Bx, link.By, link.Bz) <= NAV_LINK_CONSIDER_YD)
                 mouths.push_back({ &link, link.Bx, link.By, link.Bz, link.Ax, link.Ay, link.Az });
         }
         if (mouths.empty())
@@ -734,7 +763,7 @@ namespace
             // A drop is one way: taken only when its foot reaches the target (a NORMAL path). An INCOMPLETE far
             // side ending nearer in a straight line put a bot walking back up from the Deadmines portal cave down the ledge
             // again, over and over.
-            if (m.Link->Kind == "drop" && farSide.GetPathType() != PATHFIND_NORMAL)
+            if (OneWayNavLink(*m.Link) && farSide.GetPathType() != PATHFIND_NORMAL)
             {
                 refused += Trinity::StringFormat("{}link{}:far_incomplete:{}", refused.empty() ? "" : " ", m.Link->Id, uint32(farSide.GetPathType()));
                 continue;
@@ -755,7 +784,25 @@ namespace
             candidate.FarZ = m.Fz;
             candidate.BotGap = botGap;
             candidate.FarGap = farGap;
-            if (bot->GetExactDist(m.Nx, m.Ny, m.Nz) <= m.Link->Radius)
+            bool const pad = m.Link->Kind == "teleport";
+            if (pad && bot->GetExactDist(m.Nx, m.Ny, m.Nz) <= m.Link->Radius)
+            {
+                // At the pad: the hop is the navmesh walk onto it; the pad's teleport is the crossing.
+                PathGenerator toPad(bot);
+                toPad.CalculatePath(m.Nx, m.Ny, m.Nz, false);
+                if (toPad.GetPathType() != PATHFIND_NORMAL)
+                {
+                    refused += Trinity::StringFormat("{}link{}:pad:{}", refused.empty() ? "" : " ", m.Link->Id, uint32(toPad.GetPathType()));
+                    continue;
+                }
+                candidate.Hop = true;
+                candidate.X = m.Nx;
+                candidate.Y = m.Ny;
+                candidate.Z = m.Nz;
+                candidate.Points = uint32(toPad.GetPath().size());
+                candidate.PathLen = PathLength(toPad.GetPath());
+            }
+            else if (bot->GetExactDist(m.Nx, m.Ny, m.Nz) <= m.Link->Radius)
             {
                 // In the mouth: the straight crossing, judged by the client's ground rules like any walked leg. A drop
                 // runs level to over the far mouth, then down to it: a deliberate drop (no ground under the line).
@@ -819,6 +866,13 @@ namespace
                 candidate.X = capped ? toMouthEnd.x : m.Nx;
                 candidate.Y = capped ? toMouthEnd.y : m.Ny;
                 candidate.Z = capped ? toMouthEnd.z : m.Nz;
+                if (pad && !capped)
+                {
+                    G3D::Vector3 const stop = PathPointShortOfEnd(toMouth.GetPath(), NAV_LINK_PAD_STOP_YD);
+                    candidate.X = stop.x;
+                    candidate.Y = stop.y;
+                    candidate.Z = stop.z;
+                }
                 candidate.Capped = capped;
                 candidate.Points = uint32(toMouth.GetPath().size());
                 candidate.PathLen = PathLength(toMouth.GetPath());
@@ -2216,6 +2270,8 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
                 }, 0, MOTION_PRIORITY_NORMAL, POINT_MOTION_TYPE);
             }
         }
+        else if (plan.Hop && plan.Kind == "teleport")
+            motion->MovePoint(0, plan.X, plan.Y, plan.Z, true);
         else if (plan.Hop)
         {
             float hx = plan.X, hy = plan.Y, hz = plan.Z;
