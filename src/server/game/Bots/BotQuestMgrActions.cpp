@@ -9403,11 +9403,17 @@ void BotQuestMgr::DoClick(Player* bot, State& state, BotGuideStep const& step)
                 bool const inReach = bot->GetDistance(source) <= BOT_GAMEOBJECT_RANGE;
                 if (LootQuestGameObject(bot, state, source, step.QuestId, lootItem))
                 {
-                    // The chest was opened in reach (its item goes to the bags with the loot view): the open spawnless MONSTER objective the chest stands in for is
-                    // credited once, by entry with the chest's guid, as the bare-use fallback does for an unscripted object.
-                    if (inReach && !GameObjectIsScripted(source))
+                    // The chest was opened in reach (its item goes to the bags with the loot view): the open spawnless
+                    // MONSTER objective the row names (`|q Q/N`) is credited once, by entry with the chest's guid, as the
+                    // bare-use fallback does for an unscripted object. Another spawnless objective of the quest is a
+                    // later row's.
+                    QuestObjective const* own = step.ObjectiveIndex >= 1
+                        ? GetGuideQuestObjective(sObjectMgr->GetQuestTemplate(step.QuestId), step.ObjectiveIndex) : nullptr;
+                    if (inReach && own && own->Type == QUEST_OBJECTIVE_MONSTER && !GameObjectIsScripted(source))
                         for (uint32 const entry : GetSpawnlessMonsterObjectives(bot, step.QuestId))
                         {
+                            if (entry != uint32(own->ObjectID))
+                                continue;
                             InteractEv("use", bot, state, source->GetEntry(), source->GetGUID(), step.QuestId, "credited")
                                 .Str("kind", "spawnless_objective").UInt("gameobject", source->GetEntry())
                                 .UInt("objective_entry", entry).Emit();
