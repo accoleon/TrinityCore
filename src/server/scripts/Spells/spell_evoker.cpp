@@ -29,6 +29,7 @@
 #include "DB2Stores.h"
 #include "G3DPosition.hpp"
 #include "Group.h"
+#include "ObjectAccessor.h"
 #include "Player.h"
 #include "ScriptMgr.h"
 #include "Spell.h"
@@ -61,6 +62,11 @@ enum EvokerSpells
     SPELL_EVOKER_CAUSALITY                      = 375777,
     SPELL_EVOKER_DEEP_BREATH_DAMAGE             = 353759,
     SPELL_EVOKER_DISINTEGRATE                   = 356995,
+    SPELL_EVOKER_MASS_DISINTEGRATE              = 436335,
+    SPELL_EVOKER_MASS_DISINTEGRATE_STACKS       = 436336,
+    SPELL_EVOKER_BOMBARDMENTS                   = 434300,
+    SPELL_EVOKER_BOMBARDMENTS_MARK              = 434473,
+    SPELL_EVOKER_BOMBARDMENT                    = 434481,
     SPELL_EVOKER_MANEUVERABILITY                = 433871,
     SPELL_EVOKER_MANEUVERABILITY_BURN           = 441172,
     SPELL_EVOKER_EMERALD_BLOSSOM_HEAL           = 355916,
@@ -883,6 +889,18 @@ public:
 
 // 359073 Eternity Surge (Blue)
 // 382411 Eternity Surge (Blue)
+// Mass Disintegrate 436335: an empowered spell grants a stack of 436336, whose spell modifier lets the next Disintegrate
+// strike extra targets.
+static void GrantMassDisintegrate(Unit* caster, Spell* triggeringSpell)
+{
+    if (!caster->HasAura(SPELL_EVOKER_MASS_DISINTEGRATE))
+        return;
+    caster->CastSpell(caster, SPELL_EVOKER_MASS_DISINTEGRATE_STACKS, CastSpellExtraArgsInit{
+        .TriggerFlags = TRIGGERED_FULL_MASK,
+        .TriggeringSpell = triggeringSpell
+    });
+}
+
 class spell_evo_eternity_surge : public SpellScript
 {
 public:
@@ -899,6 +917,8 @@ public:
 
     void OnComplete(int32 completedStageCount) const
     {
+        GrantMassDisintegrate(GetCaster(), GetSpell());
+
         Unit* target = GetExplTargetUnit();
         if (!target || !GetCaster()->IsValidAttackTarget(target))
             return;
@@ -962,6 +982,8 @@ public:
 
     void OnComplete(int32 completedStageCount) const
     {
+        GrantMassDisintegrate(GetCaster(), GetSpell());
+
         SpellEffectValue dotTicks = 10 - (completedStageCount - 1) * 3;
         if (AuraEffect const* blastFurnace = GetCaster()->GetAuraEffect(SPELL_EVOKER_BLAST_FURNACE, EFFECT_0))
             dotTicks += blastFurnace->GetAmount() / 2;
@@ -1175,6 +1197,99 @@ struct at_evo_landslide : AreaTriggerAI
 
 private:
     TaskScheduler _scheduler;
+};
+
+// 356995 - Disintegrate
+// A cast made under Mass Disintegrate 436336 spends one stack after its targets are chosen (the stack's spell modifier
+// adds the extra chain targets); striking fewer than 436335's effect 0 targets, each channel deals effect 1's percent more
+// per missing target. With Bombardments 434300 it marks its primary target (434473).
+class spell_evo_mass_disintegrate : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellEffect({ { SPELL_EVOKER_MASS_DISINTEGRATE, EFFECT_1 } })
+            && ValidateSpellInfo({ SPELL_EVOKER_MASS_DISINTEGRATE_STACKS, SPELL_EVOKER_BOMBARDMENTS_MARK });
+    }
+
+    bool Load() override
+    {
+        return GetCaster()->HasAura(SPELL_EVOKER_MASS_DISINTEGRATE);
+    }
+
+    void ReadStacks()
+    {
+        _mass = GetCaster()->HasAura(SPELL_EVOKER_MASS_DISINTEGRATE_STACKS);
+    }
+
+    void CountTarget(SpellEffIndex /*effIndex*/)
+    {
+        if (_mass && GetHitUnit())
+            _hit.push_back(GetHitUnit()->GetGUID());
+    }
+
+    void Spend()
+    {
+        if (!_mass)
+            return;
+
+        Unit* caster = GetCaster();
+        if (Aura* stacks = caster->GetAura(SPELL_EVOKER_MASS_DISINTEGRATE_STACKS))
+            stacks->ModStackAmount(-1, AURA_REMOVE_BY_EXPIRE);
+
+        SpellInfo const* talent = sSpellMgr->AssertSpellInfo(SPELL_EVOKER_MASS_DISINTEGRATE, DIFFICULTY_NONE);
+        int32 const maxTargets = int32(talent->GetEffect(EFFECT_0).CalcValue(caster));
+        int32 const missing = maxTargets - int32(_hit.size());
+        if (missing > 0)
+        {
+            int32 const bonusPct = missing * int32(talent->GetEffect(EFFECT_1).CalcValue(caster));
+            for (ObjectGuid const& guid : _hit)
+                if (Unit* unit = ObjectAccessor::GetUnit(*caster, guid))
+                    if (AuraEffect* dot = unit->GetAuraEffect(GetSpellInfo()->Id, EFFECT_0, caster->GetGUID()))
+                        dot->ChangeAmount(CalculatePct(dot->GetAmount(), 100 + bonusPct));
+        }
+
+        if (caster->HasAura(SPELL_EVOKER_BOMBARDMENTS))
+            if (Unit* target = GetExplTargetUnit())
+                caster->CastSpell(target, SPELL_EVOKER_BOMBARDMENTS_MARK, CastSpellExtraArgsInit{
+                    .TriggerFlags = TRIGGERED_FULL_MASK,
+                    .TriggeringSpell = GetSpell()
+                });
+    }
+
+    void Register() override
+    {
+        BeforeCast += SpellCastFn(spell_evo_mass_disintegrate::ReadStacks);
+        OnEffectHitTarget += SpellEffectFn(spell_evo_mass_disintegrate::CountTarget, EFFECT_0, SPELL_EFFECT_APPLY_AURA);
+        AfterCast += SpellCastFn(spell_evo_mass_disintegrate::Spend);
+    }
+
+    bool _mass = false;
+    std::vector<ObjectGuid> _hit;
+};
+
+// 434473 - Bombardments (the mark)
+// A hit on the marked target (any attacker; DB2 proc chance and flags) launches Bombardment 434481 from the evoker
+// who marked it.
+class spell_evo_bombardments_mark : public AuraScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_EVOKER_BOMBARDMENT });
+    }
+
+    void HandleProc(AuraEffect const* aurEff, ProcEventInfo& /*eventInfo*/)
+    {
+        if (Unit* caster = GetCaster())
+            caster->CastSpell(GetTarget(), SPELL_EVOKER_BOMBARDMENT, CastSpellExtraArgsInit{
+                .TriggerFlags = TRIGGERED_FULL_MASK,
+                .TriggeringAura = aurEff
+            });
+    }
+
+    void Register() override
+    {
+        OnEffectProc += AuraEffectProcFn(spell_evo_bombardments_mark::HandleProc, EFFECT_0, SPELL_AURA_DUMMY);
+    }
 };
 
 // 357210 - Deep Breath
@@ -1587,6 +1702,8 @@ void AddSC_evoker_spell_scripts()
     RegisterSpellScript(spell_evo_scouring_flame);
     RegisterSpellScript(spell_evo_snapfire);
     RegisterSpellScript(spell_evo_snapfire_bonus_damage);
+    RegisterSpellScript(spell_evo_mass_disintegrate);
+    RegisterSpellScript(spell_evo_bombardments_mark);
     RegisterSpellScript(spell_evo_deep_breath);
     RegisterSpellScript(spell_evo_deep_breath_damage);
     RegisterSpellScript(spell_evo_verdant_embrace);
