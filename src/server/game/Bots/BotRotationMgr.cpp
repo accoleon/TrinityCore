@@ -724,6 +724,7 @@ namespace BotRotationDsl
         { "group_cooldown_claimed",  G_GroupCooldownClaimed, false },
         { "deadly_count",            G_DeadlyCount,          false },
         { "group_cooldown_members",  G_GroupCooldownMembers, false },
+        { "raid_cooldown_window",    G_RaidCooldownWindow,   false },
         { "deadly",                  G_ElemDeadly,           true  },
         { "deadly_by_ability",       G_ElemDeadlyByAbility,  true  },
         { "external_claimed",        G_ElemExternalClaimed,  true  }
@@ -2430,6 +2431,8 @@ namespace BotRotationDsl
                 }
                 case G_GroupCooldownMembers:
                     return Value::Num(sBotTimeline->GroupCooldown() ? int64(sBotTimeline->GroupCooldownMembers()) : 99);
+                case G_RaidCooldownWindow:
+                    return Value::Num(BotEncounter::RaidCooldownWindow(bot) ? 1 : 0);
                 case G_ElemIncomingPct:
                     return Value::Num(element && element->Unit ? IncomingPctGate(bot, element->Unit, node, ctx, element) : 0);
                 // Yards to the rule's own target, 0 when it has none (`min_range`).

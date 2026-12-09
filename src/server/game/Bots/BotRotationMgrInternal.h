@@ -139,7 +139,9 @@ namespace BotRotationDsl
         G_ElemIncomingPct,
         // The survival projection's consumers
         G_SelfDeadly, G_TargetDeadly, G_TargetDeadlyByAbility, G_TargetExternalClaimed, G_GroupCooldownClaimed, G_DeadlyCount,
-        G_GroupCooldownMembers, G_ElemDeadly, G_ElemDeadlyByAbility, G_ElemExternalClaimed
+        G_GroupCooldownMembers, G_ElemDeadly, G_ElemDeadlyByAbility, G_ElemExternalClaimed,
+        // An encounter's raid damage event the healers' raid cooldowns answer (BotEncounter::RaidCooldownWindow)
+        G_RaidCooldownWindow
     };
 
     // The **derived-spell** vocabulary: a name in spell-id / expression position whose value is not

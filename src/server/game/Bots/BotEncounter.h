@@ -52,7 +52,10 @@ class Unit;
 ///     other member stands within `DispelClearYd` of it; when it ends, its `BurstSpell` lands at the bearer's spot
 ///     `BurstDelayMs` later, and the spot is a ground hazard until then;
 ///   * walk out: the target of a creature's `CastSpell` (and the carrier of its aura) walks `Yards` from the other
-///     members for the cast and its aura; the others do not follow.
+///     members for the cast and its aura; the others do not follow. A target that holds the casting boss waits at its
+///     stand for the other tank's taunt, so the boss stays at its stand while the target walks out alone;
+///   * raid cooldowns: the healers' raid cooldowns (`raid_cooldown_window`) answer a boss's raid damage event
+///     `FromMs` to `ToMs` after the boss completes its `CastSpell`.
 namespace BotEncounter
 {
     struct SoakRule
@@ -100,6 +103,13 @@ namespace BotEncounter
         float Yards = 0.0f;
     };
 
+    struct RaidCooldownRule
+    {
+        uint32 CastSpell = 0;
+        uint32 FromMs = 0;
+        uint32 ToMs = 0;
+    };
+
     struct Policy
     {
         uint32 MapId = 0;
@@ -115,6 +125,7 @@ namespace BotEncounter
         StandRule Stand;
         CarriedRule Carried;
         std::vector<WalkOutRule> WalkOuts;
+        std::vector<RaidCooldownRule> RaidCooldowns;
     };
 
     /// The no-go disk of the encounter engaged near `bot`: its centre (the boss's home) and radius. False when none.
@@ -151,6 +162,12 @@ namespace BotEncounter
     /// Whether a dispel of `auraId` on `unit` waits (the policy's carried aura while the bearer is too near the disk
     /// or another member).
     bool DispelHeld(Unit const* unit, uint32 auraId);
+
+    /// Whether `creature` casting `spellId` is a walk-out cast of `policy`.
+    bool IsWalkOutCast(Policy const& policy, uint32 creatureEntry, uint32 spellId);
+    /// Whether an engaged boss of the policy active near `bot` completed one of its raid cooldown casts within that
+    /// rule's window.
+    bool RaidCooldownWindow(Player const* bot);
 
     /// The policy whose boss is engaged (alive and in combat) near `bot` on its map, and the nearest such boss;
     /// nullptr when none.

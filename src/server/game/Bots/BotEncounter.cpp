@@ -17,6 +17,8 @@
 
 #include "BotEncounter.h"
 #include "BotHazardMgr.h"
+#include "BotHealPredict.h"
+#include "GameTime.h"
 #include "Creature.h"
 #include "Map.h"
 #include "MoveSpline.h"
@@ -43,9 +45,11 @@ namespace
             // (while she is tethered only the casters each barrier needs; the others stay on the Echo). The Soulcoil Well
             // (areatrigger 41698, an 8 yd sphere) hurts at her home: she is tanked 10 yd from its centre on the entrance
             // side (west), the ranged stand 28 yd and the healers 23 yd from it on her side. An Essence Rend bearer drops
-            // its Latent Cultist 30 yd or more from the well, and is dispelled only there and clear of the raid; the Latent
+            // its Latent Cultist 30 yd or more from the well on the raid's side, in a healer's reach, and is dispelled only
+            // there and clear of the other members; the Latent
             // Cultist bursts (1292899) at the spot 5.1 s after Essence Rend ends. The target of Possession Barrage walks
-            // 30 yd from the raid for the cast.
+            // 30 yd from the raid for the cast; the other tank taunts her at the cast's start, so she stays at her stand. The
+            // healers' raid cooldowns answer Soulcoil Ignition, Ritual of Awakening and Invoke 28 to 40 s after each.
             {
                 3004, 3470, { 259927 },
                 { 263050, 261509 },
@@ -57,7 +61,8 @@ namespace
                 8.0f,
                 { 10.0f, float(M_PI), 28.0f, 23.0f, 1.22f, 0.87f },
                 { 1287434, 30.0f, 30.0f, 8.0f, 1292899, 5100 },
-                { { 259927, 1284103, 30.0f } }
+                { { 259927, 1284103, 30.0f } },
+                { { 1285681, 28000, 40000 }, { 1295124, 28000, 40000 }, { 1299673, 28000, 40000 } }
             },
             // The Twin Fangs (The Venomous Abyss): Vexhul and Ithraz. The three Spawn of Vexhul that Venomous Emergence
             // calls spit Corrosive Spit lines at players until they die. Ithraz's Stone Breaker slams its tank three
@@ -222,6 +227,28 @@ bool CircleDetour(float cx, float cy, float radius, float fromX, float fromY, fl
     return true;
 }
 
+bool IsWalkOutCast(Policy const& policy, uint32 creatureEntry, uint32 spellId)
+{
+    return std::any_of(policy.WalkOuts.begin(), policy.WalkOuts.end(), [creatureEntry, spellId](WalkOutRule const& rule)
+    {
+        return rule.CasterEntry == creatureEntry && rule.CastSpell == spellId;
+    });
+}
+
+bool RaidCooldownWindow(Player const* bot)
+{
+    Policy const* const policy = ActivePolicy(bot);
+    if (!policy || policy->RaidCooldowns.empty())
+        return false;
+    uint32 const now = GameTime::GetGameTimeMS();
+    for (Creature const* boss : EngagedBosses(bot, *policy))
+        for (RaidCooldownRule const& rule : policy->RaidCooldowns)
+            if (uint32 const last = sBotHealPredict->LastCastMs(boss->GetGUID(), rule.CastSpell))
+                if (now - last >= rule.FromMs && now - last <= rule.ToMs)
+                    return true;
+    return false;
+}
+
 bool DispelHeld(Unit const* unit, uint32 auraId)
 {
     Player const* const bearer = unit ? unit->ToPlayer() : nullptr;
@@ -243,7 +270,8 @@ bool DispelHeld(Unit const* unit, uint32 auraId)
         for (GroupReference const& reference : group->GetMembers())
         {
             Player const* const member = reference.GetSource();
-            if (member && member != bearer && member->IsAlive() && member->IsInMap(bearer)
+            // Another bearer of the aura is no reason to wait: its own area lands beside this one either way.
+            if (member && member != bearer && member->IsAlive() && member->IsInMap(bearer) && !member->HasAura(auraId)
                 && bearer->GetExactDist2d(member) < noGo.Rule->Carried.DispelClearYd)
                 return true;
         }
