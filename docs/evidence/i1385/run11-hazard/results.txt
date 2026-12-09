@@ -1,0 +1,16 @@
+Run 11 (slice i1385n) on refs/promoted/bots ab24077aa5 + c4f749f6d5. Wing = finder proposal -> Ula'tek kill.
+Targets: The Coiled Altar <= 294 s, Ula'tek <= 486 s, wing <= 21.25 min.
+
+attempt  pulls  The Coiled Altar  Ula'tek   wing (proposal->kill)  deaths (encounter_death)
+1        1,2    290.3 s           283.5 s   11.9 min (715.2 s)     Altar 2, Ula'tek 2
+2        3,4    289.7 s           288.4 s   12.3 min (736.4 s)     Altar 1, Ula'tek 3
+run 10   9,10   423.1 s           427.6 s   17.0 min
+
+Hazard (hazard-before-after.txt, observables.attempt*.out): creature-aura episodes with spell 0 per pull, run 10
+76-589, run 11 0 in all four pulls; Ula'tek hazard open share median 1.2% / 1.5% (run 10: 6.0-8.3%).
+Shared health (acceptance.attempt*.out lines 10-11): no shared-health line with one partner at 100% and the other below
+90%; the out-of-sync guard never fired ("shared health out of sync" 0 in both boots).
+Walks (walks-import.txt): the guide import writes the 19 points (4 kill steps); the tank walked step 260949's two points
+(steer.path_waypoint idx 0 (1071,0) and idx 1 (1112,0)).
+Survey (survey-entrance-walk.out, item 1353 area): 3 dungeon-entrance revives in 4 pulls, all Kevyn (Beast Mastery);
+each first fought a Venomfang Juggernaut at (52-54, -5..1) 12-13 s after the revive; once he reached a boss (225 s later).

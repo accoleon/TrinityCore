@@ -1,0 +1,26 @@
+== pull 3 The Coiled Altar (3429) kill 289.7 s
+   hazard open share: median 0.8%  max 4.6%  bots >15%: 0
+   hazard episodes by source: Axegrinder/Axegrinder 46; Zul'jan/Sever 37; Zul'jan/Toxic Deluge 12; Zul'jan/Blighted Sever 9
+   creature-aura hazard episodes (spell 0): none
+   not_cast lines by gate: hazard_escape 26
+   cast-time casts verified: Shadow Bolt 79, Lightning Bolt 37, Healing Wave 69, Holy Light 4, Frostbolt 0, Chain Heal 15
+   spell 0 hits/min on Zul'jan: Hrwarr 30.7, Elrond 15.5, Anders 15.3, Halsey 12.2, Wgwarr 10.1, Wghunt 7.7, Fanley 6.0, Hrdruid 4.8, Jayson 4.6, Agdem 0.8, Argyll 0.4, Sarsam 0.2, Korban 0.2
+   spell 0 hits/min on Ula'tek: none
+   spell 0 hits/min on Gore Rattle: none
+   dps posture lines: dps_spot/crowded 81, dps_spot/inside_band 31, dps_spot/out_of_range 38, dps_spot_none/inside_band 6, dps_spot_none/out_of_range 20
+   posture victim Hex Lord Malacrass: victim_height 4.27..4.27, lines with passed>0 54/269
+   posture victim Zul'jan: victim_height 4.47..4.47, lines with passed>0 75/283
+== pull 4 Ula'tek (3492) kill 288.4 s
+   hazard open share: median 1.5%  max 6.0%  bots >15%: 0
+   hazard episodes by source: Ula'tek/Caustic Waves 242; Weakened Doomscale/Desperate Thrash 44; Venomfang Juggernaut/Rending Slash 8; Gore Rattle/Caustic Waves 3
+   creature-aura hazard episodes (spell 0): none
+   not_cast lines by gate: hazard_escape 27
+   cast-time casts verified: Shadow Bolt 95, Lightning Bolt 48, Healing Wave 30, Holy Light 1, Frostbolt 0, Chain Heal 34
+   spell 0 hits/min on Zul'jan: none
+   spell 0 hits/min on Ula'tek: Hrwarr 52.6, Anders 29.1, Elrond 23.5, Wgwarr 18.3, Halsey 16.6, Wghunt 14.1, Fanley 11.4, Jayson 7.3, Hrdruid 5.4, Argyll 5.4, Agdem 3.3, Joel 1.9, Sarsam 1.7, Kozal 0.8, Zenet 0.6, Yves 0.6, Wgdruid 0.6, Wgmage 0.4, Korban 0.4
+   spell 0 hits/min on Gore Rattle: none
+   dps posture lines: dps_spot/crowded 57, dps_spot/inside_band 63, dps_spot/lost_sight 38, dps_spot/out_of_range 82, dps_spot_none/inside_band 212, dps_spot_none/lost_sight 12, dps_spot_none/out_of_range 14
+   posture victim Doomscale Egg: victim_height 2.36..2.36, lines with passed>0 3/18
+   posture victim Doomscale Warden: victim_height 2.03..2.03, lines with passed>0 3/48
+   posture victim Ula'tek: victim_height 21.80..21.80, lines with passed>0 68/781
+   posture victim Venomfang Juggernaut: victim_height 2.03..2.64, lines with passed>0 0/11

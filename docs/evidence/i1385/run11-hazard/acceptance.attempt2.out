@@ -1,0 +1,10 @@
+PASS  2  log  4 >= 1  LFG group .* made for dungeon 3319 \(The Tomb of Ula'tek\): 
+PASS  3  log  1 >= 1  The Venomous Abyss: instance [0-9]+ difficulty 17 created fo
+PASS  4  log  1 == 1  The Venomous Abyss: encounter 6 \(DungeonEncounter 3429\) IN
+PASS  5  log  1 == 1  The Venomous Abyss: encounter 7 \(DungeonEncounter 3492\) IN
+PASS  6  log  0 == 0  The Venomous Abyss: encounter [0-5] \(DungeonEncounter [0-9]
+PASS  7  log  0 == 0  pull refused, encounter [0-9] is gated
+PASS  8  log  25 >= 1  Group: Party-[^,]*, Player: Player-[^ ]* done dungeon 3319
+PASS  10  log  0 == 0  shared health: .* -> 100\.0% health, [^(]+\([0-9]+\) [0-8]?[
+PASS  11  log  0 == 0  shared health: .* -> [0-8]?[0-9]\.[0-9]% health, [^(]+\([0-9
+check: 9 passed, 0 failed
