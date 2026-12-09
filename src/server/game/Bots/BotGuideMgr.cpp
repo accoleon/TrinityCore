@@ -232,11 +232,7 @@ namespace
             return false;
         if (candidate.Faction && candidate.Faction != faction)
             return false;
-        if (candidate.MinLevel && level < candidate.MinLevel)
-            return false;
-        if (candidate.MaxLevel && level > candidate.MaxLevel)
-            return false;
-        return true;
+        return BotGuideMgr::LevelInBand(level, candidate.MinLevel, candidate.MaxLevel);
     }
 }
 
@@ -2267,6 +2263,27 @@ uint16 BotGuideMgr::GetGuideContentMinLevel(std::string const& key) const
     return itr == _guideContentLevels.end() ? 0 : itr->second.first;
 }
 
+bool BotGuideMgr::LevelInBand(uint16 level, uint16 minLevel, uint16 maxLevel)
+{
+    if (minLevel && level < minLevel)
+        return false;
+    if (!maxLevel)
+        return true;
+    if (maxLevel != minLevel && IsExpansionBoundaryLevel(maxLevel))
+        return level < maxLevel;
+    return level <= maxLevel;
+}
+
+bool BotGuideMgr::IsExpansionBoundaryLevel(uint16 level)
+{
+    if (level >= sWorld->getIntConfig(CONFIG_MAX_PLAYER_LEVEL))
+        return false;
+    for (uint32 expansion = EXPANSION_CLASSIC; expansion < MAX_EXPANSIONS; ++expansion)
+        if (GetMaxLevelForExpansion(expansion) == level)
+            return true;
+    return false;
+}
+
 uint8 BotGuideMgr::GuideClass(std::string const& key) const
 {
     auto itr = _guideClasses.find(key);
@@ -2299,7 +2316,7 @@ bool BotGuideMgr::GuideFitsBot(std::string const& key, uint8 botClass, uint16 bo
         return false;
     }
 
-    if ((minLevel && botLevel < minLevel) || (maxLevel && botLevel > maxLevel))
+    if (!LevelInBand(botLevel, minLevel, maxLevel))
     {
         if (aboveBandOnly)
             *aboveBandOnly = !(minLevel && botLevel < minLevel);

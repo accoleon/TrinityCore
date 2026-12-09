@@ -621,6 +621,17 @@ public:
     bool GuideFitsBot(std::string const& key, uint8 botClass, uint16 botLevel, std::string* reason = nullptr,
         bool* aboveBandOnly = nullptr, uint16* bandMax = nullptr) const;
 
+    /// True when \a level is inside the level band \a minLevel - \a maxLevel (`bot_guide_map`; `0` on either side
+    /// is open). A maximum on an expansion boundary (`IsExpansionBoundaryLevel`: `70-80` is The War Within, `10-70`
+    /// the legacy content) is exclusive: it is the level the next expansion's band starts at, so a bot that reached it
+    /// is outlevelled and belongs to the next band. Every other maximum is inclusive: a starter guide (`1-10`,
+    /// `10-11`, `70-76`) carries its breadcrumbs into the next zone and is finished at its maximum. A single-level
+    /// band (`min == max`) is inclusive. Every band check (`CandidateMatchesBot`, `GuideFitsBot`) uses it.
+    static bool LevelInBand(uint16 level, uint16 minLevel, uint16 maxLevel);
+    /// True when \a level is the maximum level of an expansion (`GetMaxLevelForExpansion`) below the server's
+    /// maximum player level (`CONFIG_MAX_PLAYER_LEVEL`).
+    static bool IsExpansionBoundaryLevel(uint16 level);
+
     /// False when the guide has a compiled `condition_valid` (`bot_guide_valid`) the bot fails (a
     /// `chromie_time` or unparsed row counts as true). \a why receives the failing row text. Every path that hands
     /// a bot a guide asks; a guide with no row is valid.
