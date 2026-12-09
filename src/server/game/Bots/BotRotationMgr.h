@@ -310,6 +310,16 @@ struct BotRotationState
         uint32 StartMs = 0;
     };
     PoolWait Pool;
+    /// The bot's heal reach (`BotRotationMgr::HealRange`), the rotation spec and level it was derived at, and when it
+    /// is derived again (a talent change alters which heals the bot knows and their range modifiers).
+    struct HealReach
+    {
+        float Range = 0.0f;
+        uint32 SpellId = 0;
+        uint64 Key = 0;
+        uint32 NextMs = 0;
+    };
+    HealReach Heal;
     /// Why the last in-combat rotation walk cast nothing - the first rule that wanted to cast
     /// and the gate or core result that stopped it (empty: no rule matched) - and the throttle of the
     /// `Combat.rotation.idle` event that reports it (Bot.Rotation.Debug).
@@ -354,6 +364,7 @@ struct BotRotationState
         RefusalLogged.clear();
         NoPowerLogBucket.clear();
         Pool = PoolWait{};
+        Heal = HealReach{};
         IdleWhy.clear();
         IdleSpell = 0;
         IdleLine = 0;
@@ -748,6 +759,19 @@ public:
     /// ranges in (\a minRange, \a maxRange]. 0 with \a spellId 0 when none qualifies.
     float LongestRotationSpellRange(Player* bot, float minRange, float maxRange, uint32& spellId);
 
+    /// How far \a bot heals from: among the rules of its rotation that cast a known heal (`IsHealSpell`) at a party
+    /// member (`party_member`, the lowest ally, the tank, a pointer gate), the range more than half of those rules
+    /// reach (`SpellInfo::GetMaxRange(true, bot)`, so after the bot's range modifiers). The rule-weighted majority
+    /// keeps one long or short outlier from setting the reach of the heals the bot casts most. Damage, absorb-only and
+    /// dispel spells do not count. Derived again on a level or spec change and every `BOT_HEAL_REACH_REFRESH_MS`
+    /// (talents); `Bot.Heal.Range` for a bot with no such heal. \a spellId is a heal the answer comes from.
+    float HealRange(Player* bot, uint32* spellId = nullptr) const;
+
+    /// How far \a bot resurrects from: the longest range after modifiers of the resurrections it would cast now
+    /// (\a inCombat: the battle res; out of combat: the class resurrection and the battle res);
+    /// `Bot.Resurrect.Range` when it knows none.
+    float ResurrectRange(Player* bot, bool inCombat);
+
     /// (re)assign the interrupt ranks of \a bot's party when it
     /// is inside a `BotDungeonMgr`-driven run, and clear them when it is not.
     /// Called at the top of `UpdateBot`, so every member's rank is known before
@@ -1029,7 +1053,7 @@ private:
     /// `target_hp_pct <= N` gate - a heal on a unit that is not hurt is the
     /// overheal the band exists to prevent), anyone already the target of a heal
     /// in flight (the reference's anti-overheal gate), and anyone out of
-    /// `Bot.Heal.Range`. Among what is left the highest urgency score wins:
+    /// the bot's heal reach (`HealRange`). Among what is left the highest urgency score wins:
     /// `rolePriority + (100 - health%)`, where the role
     /// priority is 100 for the tank (`BotLfgMgr::IsPartyTank`), 90 for a real
     /// player, 80 for a healer and 50 otherwise; ties keep the first member the
@@ -1143,7 +1167,7 @@ private:
     /// Only inside an instance party, like the healer and peel kinds : outside one, a dead groupmate is the corpse recovery's business.
     /// The bot is alive by construction (`UpdateBot` returns for a dead one), never
     /// its own target, and the member picked is on the bot's map, inside
-    /// `Bot.Resurrect.Range` and not already carrying a request the core would
+    /// its resurrect reach (`ResurrectRange`) and not already carrying a request the core would
     /// refuse (`Player::IsResurrectRequested` - one pending request at a time).
     /// \a inCombat is the bot's own combat state: in combat only a spell the game
     /// allows there is considered (the battle res), while out of combat the class's

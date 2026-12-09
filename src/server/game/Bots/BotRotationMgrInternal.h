@@ -29,17 +29,15 @@ namespace BotRotationDetail
     // Radius around the target used to count nearby enemies for the AoE gates.
     constexpr float AOE_COUNT_RANGE = 10.0f;
 
-    // How far from the healer a party member may stand and still
-    // be picked as a heal target. Conservative under every heal's own range
-    // (Renew and Power Word: Shield reach 40 yd), so it never refuses a cast the
-    // spell itself would allow - the cast re-checks the real range. A healer does
-    // not walk to a target that is out of range (it follows the party instead).
+    // The heal reach of a bot whose rotation resolves no heal, when `Bot.Heal.Range` is unset; a dispel candidate's
+    // reach. A healer's own reach is `BotRotationMgr::HealRange`, from its heals' ranges.
     constexpr float BOT_HEAL_RANGE = 30.0f;
+    // How often a healer's heal reach is derived again (talents change which heals it knows and their range).
+    constexpr uint32 BOT_HEAL_REACH_REFRESH_MS = 10000;
 
-    // How far from the bot a dead party member may be and still
-    // be picked as a resurrection target. Conservative under every resurrection's
-    // own range, like BOT_HEAL_RANGE is under the heals - the cast re-checks the
-    // real range and reports the refusal. A bot does not walk to a corpse.
+    // The resurrect reach of a bot that knows no resurrection, when `Bot.Resurrect.Range` is unset. A bot's own reach is
+    // `BotRotationMgr::ResurrectRange`, from its resurrections' ranges; the cast re-checks the real range and reports
+    // the refusal. A bot does not walk to a corpse.
     constexpr float BOT_RESURRECT_RANGE = 30.0f;
 
     // The two radii the grammar's own gate vocabulary names - the
