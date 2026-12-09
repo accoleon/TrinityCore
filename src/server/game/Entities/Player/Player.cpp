@@ -31409,8 +31409,10 @@ void Player::ApplyTraitEntryChanges(int32 editedConfigId, WorldPackets::Traits::
             newUfEntry.Rank = newEntry.Rank;
             newUfEntry.GrantedRanks = newEntry.GrantedRanks;
 
-            if (applyTraits)
-                ApplyTraitEntry(newUfEntry.TraitNodeEntryID, newUfEntry.Rank, 0, true);
+            // An entry of a hero subtree that is not active (its granted keystone included) is stored but not
+            // learned, as `ApplyTraitConfig` skips it at login; the subtree loop below applies it on activation.
+            if (applyTraits && TraitMgr::CanApplyTraitNode(newConfig, newEntry.TraitNodeID))
+                ApplyTraitEntry(newUfEntry.TraitNodeEntryID, newUfEntry.Rank, newUfEntry.GrantedRanks, true);
         }
         else if (newEntry.Rank != editedConfig->Entries[oldEntryIndex].Rank || newEntry.GrantedRanks != editedConfig->Entries[oldEntryIndex].GrantedRanks)
         {
@@ -31431,7 +31433,8 @@ void Player::ApplyTraitEntryChanges(int32 editedConfigId, WorldPackets::Traits::
             if (applyTraits)
             {
                 ApplyTraitEntry(newEntry.TraitNodeEntryID, 0, 0, false);
-                ApplyTraitEntry(newEntry.TraitNodeEntryID, newEntry.Rank, newEntry.GrantedRanks, true);
+                if (TraitMgr::CanApplyTraitNode(newConfig, newEntry.TraitNodeID))
+                    ApplyTraitEntry(newEntry.TraitNodeEntryID, newEntry.Rank, newEntry.GrantedRanks, true);
             }
         }
     }

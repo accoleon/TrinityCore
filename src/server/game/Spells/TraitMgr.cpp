@@ -1034,6 +1034,22 @@ bool CanApplyTraitNode(UF::TraitConfig const& traitConfig, UF::TraitEntry const&
     return true;
 }
 
+bool CanApplyTraitNode(WorldPackets::Traits::TraitConfig const& traitConfig, int32 traitNodeId)
+{
+    Node const* node = Trinity::Containers::MapGetValuePtr(_traitNodes, traitNodeId);
+    if (!node)
+        return false;
+
+    if (node->Data->TraitSubTreeID)
+    {
+        auto subTreeItr = std::ranges::find(traitConfig.SubTrees, node->Data->TraitSubTreeID, &WorldPackets::Traits::TraitSubTreeCache::TraitSubTreeID);
+        if (subTreeItr == std::ranges::end(traitConfig.SubTrees) || !subTreeItr->Active)
+            return false;
+    }
+
+    return true;
+}
+
 std::vector<TraitDefinitionEffectPointsEntry const*> const* GetTraitDefinitionEffectPointModifiers(int32 traitDefinitionId)
 {
     return Trinity::Containers::MapGetValuePtr(_traitDefinitionEffectPointModifiers, traitDefinitionId);

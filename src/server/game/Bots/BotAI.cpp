@@ -714,6 +714,16 @@ void BotAI::UpdateAI(uint32 diff)
     // the combat posture all see the new spec on their next decision.
     sBotSpecMgr->UpdateBot(me, diff);
 
+    // The level-dependent skill spells are learned at a level-up and at login only. A spell whose learn
+    // condition names a zone (an evoker's Fire Breath is learned automatically outside the Forbidden Reach)
+    // stays unlearned for a bot levelled inside that zone until it next logs in, so a zone change learns them.
+    if (uint32 const zone = me->GetZoneId(); zone && zone != _skillSpellsZone)
+    {
+        if (_skillSpellsZone)
+            me->UpdateSkillsForLevel();
+        _skillSpellsZone = zone;
+    }
+
     // Re-evaluate only when level, real specialization or active config changes.
     // The manager owns the bot-only guard and never queries the DB per tick.
     sBotTalentMgr->UpdateBot(me);
