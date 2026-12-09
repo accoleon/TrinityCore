@@ -135,7 +135,7 @@ bot Jayson Human Male Monk Windwalker
     trinket2=,id=273796,bonus_id=6652/12699/12843/13440
     back=,id=251190,bonus_id=6652/12699/12842/13440/13662
     main_hand=,id=245770,bonus_id=8793/8960/12214/12497/13640/13667/13751/13836/14004
-    off_hand=,id=193766,bonus_id=6652/12699/12849/13440
+    # left out: off_hand=,id=193766,bonus_id=6652/12699/12849/13440 (two-handed main hand 245770)
 
 bot Hrwarr Haranir Male Warrior Fury
   gear
@@ -227,7 +227,7 @@ bot Wgwarr Worgen Male Warrior Arms
     finger1=,id=252258,bonus_id=6652/12699/12846/13440/13668
     finger2=,id=273792,bonus_id=6652/12699/12849/13440/13668
     trinket1=,id=273796,bonus_id=6652/12699/12846/13440
-    trinket2=,id=273796,bonus_id=42/12699/12850/13440
+    # left out: trinket2=,id=273796,bonus_id=42/12699/12850/13440 (unique-equipped, listed twice)
     back=,id=275523,bonus_id=6652/12833/13662
     main_hand=,id=237846,bonus_id=8790/8960/12214/12497/13667/13751/13771/13836/14004
 
@@ -248,7 +248,7 @@ bot Wghunt Worgen Male Hunter Survival
     trinket2=,id=251785,bonus_id=6652/12846
     back=,id=272225,bonus_id=6652/12846/13662
     main_hand=,id=268215,bonus_id=6652/12846/13333/13846
-    off_hand=,id=251885,bonus_id=6652/12838
+    # left out: off_hand=,id=251885,bonus_id=6652/12838 (two-handed main hand 268215)
 
 bot Wgdruid Worgen Male Druid Balance
   gear
@@ -305,7 +305,7 @@ bot Anders Human Male Monk Brewmaster
     trinket2=,id=273796,bonus_id=6652/12699/12843/13440
     back=,id=251190,bonus_id=6652/12699/12842/13440/13662
     main_hand=,id=245770,bonus_id=8793/8960/12214/12497/13640/13667/13751/13836/14004
-    off_hand=,id=193766,bonus_id=6652/12699/12849/13440
+    # left out: off_hand=,id=193766,bonus_id=6652/12699/12849/13440 (two-handed main hand 245770)
 
 bot Argyll Dwarf Male Shaman Restoration
   gear
@@ -377,10 +377,10 @@ bot Korban Human Male Priest Discipline
     finger1=,id=171699,bonus_id=7756/8902/12699/12845/13668
     finger2=,id=272148,bonus_id=6652/11215/12838/13668
     trinket1=,id=274493,bonus_id=6652/12844
-    trinket2=,id=274493,bonus_id=6652/12838
+    # left out: trinket2=,id=274493,bonus_id=6652/12838 (unique-equipped, listed twice)
     back=,id=259360,bonus_id=6652/12830/13662
     main_hand=,id=272273,bonus_id=6652/12846
-    off_hand=,id=273779,bonus_id=6652/12699/12838/13439
+    # left out: off_hand=,id=273779,bonus_id=6652/12699/12838/13439 (two-handed main hand 272273)
 
 bot Elrond NightElf Male DemonHunter Havoc
   gear

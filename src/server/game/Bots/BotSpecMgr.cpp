@@ -16,6 +16,7 @@
  */
 
 #include "BotSpecMgr.h"
+#include "BotPoolMgr.h"
 #include "BotAI.h"
 #include "BotMgr.h"
 #include "BotEventLog.h"
@@ -827,8 +828,9 @@ void BotSpecMgr::LeaveSoloHealerSpec(Player* bot)
     // A pinned rotation is the operator's choice; a group (a premade party, a
     // finder run) and anything the finder holds (a queue entry, a seat, a parked
     // restore) keep the heal spec the seat or the party gave it.
+    // A staged bot (`.bots mode staged`, a stage file's bots) keeps the spec its staging set.
     if (sBotRotationMgr->GetStoredBotRotation(bot->GetGUID()) || bot->GetGroup()
-        || sBotLfgMgr->IsFinderOwned(bot->GetGUID()))
+        || sBotLfgMgr->IsFinderOwned(bot->GetGUID()) || sBotPoolMgr->IsBotStaged(bot->GetGUID()))
         return;
 
     uint8 const charClass = bot->GetClass();

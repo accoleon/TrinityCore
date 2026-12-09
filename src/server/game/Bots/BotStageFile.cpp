@@ -240,8 +240,57 @@ namespace
     public:
         Compiler(std::vector<std::string>& errors, std::vector<std::string>& warnings) : _errors(errors), _warnings(warnings) { }
 
-        void Error(uint32 line, std::string const& text) { _errors.push_back(Trinity::StringFormat("L{}: {}", line, text)); }
-        void Warn(uint32 line, std::string const& text) { _warnings.push_back(Trinity::StringFormat("L{}: warning: {}", line, text)); }
+        /// The place of an expanded line: `<line>` in the top file, `<file>:<line>` in an included one.
+        std::vector<std::string> Locs;
+        std::string Where(uint32 line) const { return line >= 1 && line <= Locs.size() ? Locs[line - 1] : std::to_string(line); }
+
+        void Error(uint32 line, std::string const& text) { _errors.push_back(Trinity::StringFormat("L{}: {}", Where(line), text)); }
+        void Warn(uint32 line, std::string const& text) { _warnings.push_back(Trinity::StringFormat("L{}: warning: {}", Where(line), text)); }
+
+        /// `include <path>` lines replaced by the included file's lines, recursively; every line gets an index into `Locs`.
+        void Expand(std::string const& file, bool top, std::vector<std::pair<uint32, std::string>> const& lines,
+            BotStageMgr::IncludeReader const& read, std::vector<std::string>& stack, std::vector<std::pair<uint32, std::string>>& out)
+        {
+            stack.push_back(file);
+            for (auto const& [no, text] : lines)
+            {
+                std::string const loc = top ? std::to_string(no) : Trinity::StringFormat("{}:{}", file, no);
+                std::string t = text;
+                if (size_t hash = t.find('#'); hash != std::string::npos)
+                    t.erase(hash);
+                std::vector<std::string> words = Words(t);
+                if (!t.empty() && !std::isspace(static_cast<unsigned char>(t[0])) && !words.empty() && Lower(words[0]) == "include")
+                {
+                    Locs.push_back(loc);
+                    uint32 const here = uint32(Locs.size());
+                    if (words.size() != 2)
+                    {
+                        Error(here, "usage: include <path>");
+                        continue;
+                    }
+                    if (auto cycle = std::ranges::find(stack, words[1]); cycle != stack.end())
+                    {
+                        std::string chain;
+                        for (auto itr = cycle; itr != stack.end(); ++itr)
+                            chain += *itr + " -> ";
+                        Error(here, Trinity::StringFormat("include cycle: {}{}", chain, words[1]));
+                        continue;
+                    }
+                    std::vector<std::pair<uint32, std::string>> included;
+                    std::string error;
+                    if (!read(words[1], included, error))
+                    {
+                        Error(here, error);
+                        continue;
+                    }
+                    Expand(words[1], false, included, read, stack, out);
+                    continue;
+                }
+                Locs.push_back(loc);
+                out.emplace_back(uint32(Locs.size()), text);
+            }
+            stack.pop_back();
+        }
 
         std::vector<Block> Lex(std::vector<std::pair<uint32, std::string>> const& raw)
         {
@@ -805,6 +854,22 @@ namespace
             }
             if (final.Gear)
             {
+                // The pairs the core refuses to wear together: a two-handed main hand beside an off hand (a warrior's
+                // Titan's Grip aside), and one unique-equipped item twice.
+                std::map<uint8, ItemTemplate const*> bySlot;
+                std::map<uint32, uint32> copies;
+                for (BotStageGearSlot const& slot : final.Gear->Value)
+                    if (ItemTemplate const* proto = sObjectMgr->GetItemTemplate(slot.ItemId))
+                    {
+                        bySlot[slot.Slot] = proto;
+                        if (proto->HasFlag(ITEM_FLAG_UNIQUE_EQUIPPABLE) && ++copies[slot.ItemId] == 2)
+                            Error(final.Gear->Line, Trinity::StringFormat("bot '{}': item {} is unique-equipped and listed twice", name, slot.ItemId));
+                    }
+                if (bySlot.contains(EQUIPMENT_SLOT_MAINHAND) && bySlot.contains(EQUIPMENT_SLOT_OFFHAND)
+                    && bySlot[EQUIPMENT_SLOT_MAINHAND]->GetInventoryType() == INVTYPE_2HWEAPON && final.Class->Value != CLASS_WARRIOR)
+                    Error(final.Gear->Line, Trinity::StringFormat("bot '{}': main hand {} is two-handed and an off hand ({}) is listed", name,
+                        bySlot[EQUIPMENT_SLOT_MAINHAND]->GetId(), bySlot[EQUIPMENT_SLOT_OFFHAND]->GetId()));
+
                 ChrClassesEntry const* classEntry = sChrClassesStore.LookupEntry(final.Class->Value);
                 for (BotStageGearSlot const& slot : final.Gear->Value)
                 {
@@ -839,23 +904,27 @@ bool BotStageMgr::IsStructured(std::vector<std::pair<uint32, std::string>> const
         if (words.empty())
             continue;
         std::string const first = Lower(words[0]);
-        if (first == "defaults" || first == "template" || first == "bot" || first == "party" || first == "raid")
+        if (first == "defaults" || first == "template" || first == "bot" || first == "party" || first == "raid" || first == "include")
             return true;
         return first == "bots" && words.size() > 1 && Trinity::StringTo<uint32>(words[1]).has_value();
     }
     return false;
 }
 
-BotStagePlan BotStageMgr::ParseStructured(std::string const& file, std::vector<std::pair<uint32, std::string>> const& lines,
-    std::vector<std::string>& errors, std::vector<std::string>& warnings)
+BotStagePlan BotStageMgr::ParseStructured(std::string const& file, std::vector<std::pair<uint32, std::string>> const& topLines,
+    std::vector<std::string>& errors, std::vector<std::string>& warnings, IncludeReader const& readInclude)
 {
     BotStagePlan plan;
     plan.File = file;
     Compiler c(errors, warnings);
+    std::vector<std::pair<uint32, std::string>> lines;
+    std::vector<std::string> stack;
+    c.Expand(file, true, topLines, readInclude, stack, lines);
     std::vector<Block> blocks = c.Lex(lines);
 
     Props defaults;
     std::map<std::string, Props> templates;
+    std::map<std::string, uint32> templateLines;
     for (Block const& block : blocks)
     {
         if (block.Kind == "defaults")
@@ -864,12 +933,15 @@ BotStagePlan BotStageMgr::ParseStructured(std::string const& file, std::vector<s
         {
             if (block.Words.size() != 1)
                 c.Error(block.No, "usage: template <TemplateName>");
-            else if (!templates.emplace(Lower(block.Words[0]), c.Layer(block.Props, nullptr)).second)
-                c.Error(block.No, Trinity::StringFormat("template '{}' defined twice", block.Words[0]));
+            else if (auto [itr, added] = templateLines.emplace(Lower(block.Words[0]), block.No); !added)
+                c.Error(block.No, Trinity::StringFormat("template '{}' defined twice (L{} and L{})", block.Words[0], c.Where(itr->second), c.Where(block.No)));
+            else
+                templates.emplace(Lower(block.Words[0]), c.Layer(block.Props, nullptr));
         }
     }
 
     std::set<std::string> names;
+    std::map<std::string, uint32> nameLines;
     std::vector<Block const*> groups;
     for (Block const& block : blocks)
     {
@@ -938,9 +1010,10 @@ BotStagePlan BotStageMgr::ParseStructured(std::string const& file, std::vector<s
             }
             if (!names.insert(name).second)
             {
-                c.Error(block.No, Trinity::StringFormat("bot '{}' is defined twice", name));
+                c.Error(block.No, Trinity::StringFormat("bot '{}' is defined twice (L{} and L{})", name, c.Where(nameLines[name]), c.Where(block.No)));
                 continue;
             }
+            nameLines[name] = block.No;
             size_t const errorsBefore = errors.size();
             c.Validate(name, block.No, final);
             if (errors.size() == errorsBefore)
@@ -982,5 +1055,15 @@ BotStagePlan BotStageMgr::ParseStructured(std::string const& file, std::vector<s
 
     if (plan.Bots.empty() && errors.empty())
         c.Error(1, "the file defines no bot");
+
+    // Back from expanded indexes to the file's own places.
+    for (BotStageAction& action : plan.Actions)
+    {
+        std::string const where = c.Where(action.LineNo);
+        if (where.find(':') != std::string::npos)
+            action.Loc = where;
+        else
+            action.LineNo = Trinity::StringTo<uint32>(where).value_or(action.LineNo);
+    }
     return plan;
 }
