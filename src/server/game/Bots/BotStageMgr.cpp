@@ -675,7 +675,9 @@ bool BotStageMgr::IsLaneReady(Lane const& lane, BotStageAction const& action, st
         default:
             if (lane.Name.empty())
                 return true;
-            return IsBotReady(lane.Name, action.Verb, action.Verb == "give", true, why);
+            // `give` and `gear` (the `gear provision` property and a `.bots gear` escape line) equip items: they wait out
+            // what `Player::CanEquipItem` refuses in game, as the exact `gear` set does.
+            return IsBotReady(lane.Name, action.Verb, action.Verb == "give" || action.Verb == "gear", true, why);
     }
 }
 
