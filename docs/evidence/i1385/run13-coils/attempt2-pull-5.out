@@ -1,0 +1,78 @@
+-- encounter
+id|name|result|secs
+5|The Coiled Altar|kill|396.2
+
+-- tanks
+name|spec
+Halseycx|73
+Elrondcx|581
+
+-- healer stand outcomes per 30 s (posture healer_spot / healer_spot_none, rule stand and healer spot)
+w|spot|none|relaxed_pick
+0|5|0|0
+30|3|0|0
+60|1|0|1
+90|2|0|1
+120|1|0|0
+150|2|0|0
+180|1|0|1
+210|1|0|1
+240|3|0|1
+270|2|0|2
+
+-- SPELL_FAILED_LINE_OF_SIGHT refusals per 20 s: on tanks, on other players, on creatures
+w|on_tanks|on_players|on_creatures
+20|0|0|4
+40|0|0|6
+60|0|0|13
+80|0|0|14
+100|0|0|9
+120|0|0|11
+140|0|0|10
+160|0|0|7
+180|0|0|11
+200|0|0|14
+220|0|0|15
+240|0|0|7
+260|0|0|7
+280|0|0|10
+300|0|0|18
+320|0|0|5
+340|0|0|10
+360|0|0|10
+380|0|0|15
+
+-- healing received by the tanks per 30 s (k)
+w|tank|k
+0|Elrondcx|1351
+0|Halseycx|1534
+30|Elrondcx|923
+30|Halseycx|2127
+60|Elrondcx|844
+60|Halseycx|1318
+90|Elrondcx|667
+90|Halseycx|2579
+120|Elrondcx|1542
+120|Halseycx|1943
+150|Elrondcx|1124
+150|Halseycx|1390
+180|Elrondcx|848
+180|Halseycx|1313
+210|Elrondcx|1259
+210|Halseycx|999
+240|Elrondcx|1254
+240|Halseycx|1099
+270|Elrondcx|527
+270|Halseycx|815
+300|Elrondcx|600
+300|Halseycx|658
+330|Elrondcx|1042
+330|Halseycx|1419
+360|Elrondcx|912
+360|Halseycx|1312
+390|Elrondcx|120
+390|Halseycx|156
+
+-- deaths by ability
+t|name|role|spell|killer_name
+
