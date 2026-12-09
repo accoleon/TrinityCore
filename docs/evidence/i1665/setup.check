@@ -1,0 +1,2 @@
+db characters "SELECT COUNT(*) FROM updates WHERE name='2026_12_09_11_characters_bot_nav_link_opalcreg_parachute_drop.sql'" == 1
+db characters "SELECT COUNT(*) FROM bot_nav_link WHERE map_id=2552 AND kind='drop' AND use_type='gameobject' AND use_entry=453062 AND verified=1" == 1
