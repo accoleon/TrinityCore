@@ -1,0 +1,6 @@
+# A stage file naming Rayna, a player character of the slice (account 1, not on character_bot_roster):
+# `stage check` warns, the run reports the create `fail` ("is a player character, not a bot"), skips the lane's
+# other lines, and character_bot_roster holds no row for her before or after.
+bot Rayna Human Female Warrior Arms
+  level 90
+  goal none

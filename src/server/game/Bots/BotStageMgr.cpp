@@ -429,6 +429,15 @@ bool BotStageMgr::RunLane(Lane& lane, uint32 nowMs)
         if (!lane.ReachedMs)
             lane.ReachedMs = nowMs;
 
+        // A lane whose create failed runs nothing else on that character.
+        if (lane.Aborted)
+        {
+            Report(action, Result::Fail, 0, Trinity::StringFormat("skipped: the create of '{}' failed", lane.Name));
+            lane.ReachedMs = 0;
+            ++lane.Next;
+            continue;
+        }
+
         if (lane.Creating)
         {
             if (!BotMgr::CharacterCreationCommitted(lane.Creation))
@@ -441,8 +450,11 @@ bool BotStageMgr::RunLane(Lane& lane, uint32 nowMs)
             lane.Creating = false;
             lane.WaitingOn.clear();
             if (!lane.Creation.Ready)
+            {
+                lane.Aborted = true;
                 Report(action, Result::Fail, getMSTimeDiff(lane.ReachedMs, getMSTime()),
                     lane.Creation.Error.empty() ? "the character was not committed" : lane.Creation.Error);
+            }
             else
             {
                 sBotPoolMgr->RegisterBot(lane.Creation.Guid, lane.Creation.GameAccountId);
@@ -629,6 +641,10 @@ bool BotStageMgr::IsLaneReady(Lane const& lane, BotStageAction const& action, st
         case BotStageAction::Kind::Refused:
             return true;
         case BotStageAction::Kind::Group:
+            // A member that is not a roster bot fails the line at once (`Execute`), it is never waited on.
+            for (std::string const& member : action.Members)
+                if (CharacterCacheEntry const* entry = sCharacterCache->GetCharacterCacheByName(member); entry && !sBotPoolMgr->IsInRoster(entry->Guid))
+                    return true;
             for (std::string const& member : action.Members)
                 if (!IsBotReady(member, action.Verb, false, false, why))
                     return false;
@@ -819,15 +835,30 @@ void BotStageMgr::Execute(BotStageAction const& action, Lane& lane)
             uint8 const charClass = action.Class.value_or(uint8(sConfigMgr->GetIntDefault("Bot.Test.Class", CLASS_WARRIOR)));
             uint8 const gender = action.Gender.value_or(uint8(sConfigMgr->GetIntDefault("Bot.Test.Gender", GENDER_MALE)));
 
-            // An existing character of that name is reused before any account is touched (`BotMgr::CreateBot`'s order).
+            // An existing character of that name is reused only when it is a roster bot of the race and class asked
+            // for; any other character is left exactly as it is, and the lane's other lines are skipped.
             if (CharacterCacheEntry const* entry = sCharacterCache->GetCharacterCacheByName(action.Lane))
             {
-                sBotPoolMgr->RegisterBot(entry->Guid, entry->AccountId);
+                if (!sBotPoolMgr->IsInRoster(entry->Guid))
+                {
+                    lane.Aborted = true;
+                    Report(action, Result::Fail, getMSTimeDiff(reached, getMSTime()),
+                        Trinity::StringFormat("'{}' (guid {}, account {}) is a player character, not a bot; it is not touched.", entry->Name,
+                            entry->Guid.ToString(), entry->AccountId));
+                    return;
+                }
+                if (entry->Race != race || entry->Class != charClass)
+                {
+                    lane.Aborted = true;
+                    Report(action, Result::Fail, getMSTimeDiff(reached, getMSTime()),
+                        Trinity::StringFormat("Bot '{}' already exists (guid {}) as race {} class {}, not the race {} class {} asked for; it is not touched.",
+                            entry->Name, entry->Guid.ToString(), uint32(entry->Race), uint32(entry->Class), uint32(race), uint32(charClass)));
+                    return;
+                }
                 sBotPoolMgr->SetBotStaged(entry->Guid, true);
-                bool const mismatch = entry->Race != race || entry->Class != charClass;
-                Report(action, mismatch ? Result::Fail : Result::Exists, getMSTimeDiff(reached, getMSTime()),
-                    Trinity::StringFormat("Bot '{}' already exists (guid {}, race {}, class {}){}, mode staged.", entry->Name,
-                        entry->Guid.ToString(), uint32(entry->Race), uint32(entry->Class), mismatch ? " - not the race and class asked for" : ""));
+                Report(action, Result::Exists, getMSTimeDiff(reached, getMSTime()),
+                    Trinity::StringFormat("Bot '{}' already exists (guid {}, race {}, class {}), mode staged.", entry->Name,
+                        entry->Guid.ToString(), uint32(entry->Race), uint32(entry->Class)));
                 return;
             }
 
@@ -835,6 +866,7 @@ void BotStageMgr::Execute(BotStageAction const& action, Lane& lane)
                 sConfigMgr->GetBoolDefault("Bot.Test.UseNPE", false), "gm");
             if (!lane.Creation.Error.empty())
             {
+                lane.Aborted = true;
                 Report(action, Result::Fail, getMSTimeDiff(reached, getMSTime()), lane.Creation.Error);
                 lane.Creation = BotCharacterCreation();
                 return;
@@ -901,6 +933,13 @@ void BotStageMgr::Execute(BotStageAction const& action, Lane& lane)
         }
         case BotStageAction::Kind::Group:
         {
+            // Only roster bots are invited: a member whose create refused a player character is not one.
+            for (std::string const& member : action.Members)
+                if (CharacterCacheEntry const* entry = sCharacterCache->GetCharacterCacheByName(member); !entry || !sBotPoolMgr->IsInRoster(entry->Guid))
+                {
+                    Report(action, Result::Fail, getMSTimeDiff(reached, getMSTime()), Trinity::StringFormat("'{}' is not a bot; no member is invited", member));
+                    return;
+                }
             bool ok = false;
             std::string reply;
             ApplyGroup(action, ok, reply);

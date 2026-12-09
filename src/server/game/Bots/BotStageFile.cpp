@@ -2,6 +2,7 @@
 // `BotStageMgr` runs. Every name and id is resolved here; any error refuses the whole file.
 
 #include "BotStageMgr.h"
+#include "BotPoolMgr.h"
 #include "BotTalentMgr.h"
 #include "CharacterCache.h"
 #include "DB2Stores.h"
@@ -1014,6 +1015,9 @@ BotStagePlan BotStageMgr::ParseStructured(std::string const& file, std::vector<s
                 continue;
             }
             nameLines[name] = block.No;
+            if (CharacterCacheEntry const* entry = sCharacterCache->GetCharacterCacheByName(name); entry && !sBotPoolMgr->IsInRoster(entry->Guid))
+                c.Warn(block.No, Trinity::StringFormat("bot '{}' is an existing player character (guid {}, account {}), not a bot: its create "
+                    "fails and its other lines are skipped", name, entry->Guid.ToString(), entry->AccountId));
             size_t const errorsBefore = errors.size();
             c.Validate(name, block.No, final);
             if (errors.size() == errorsBefore)
