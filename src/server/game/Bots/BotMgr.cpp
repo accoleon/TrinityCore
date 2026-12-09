@@ -1727,6 +1727,9 @@ uint32 BotMgr::EnsureBotGameAccount(uint32 bnetAccountId, std::string const& ema
         {
             Field* fields = result->Fetch();
             uint32 accountId = fields[0].GetUInt32();
+            // An account an asynchronous allocation holds is not free (`RequestBotAccount`).
+            if (_reservedAccounts.contains(accountId))
+                continue;
             if (AccountMgr::GetCharactersCount(accountId) == 0)
             {
                 auto pendingIt = _pendingCreationAccounts.find(accountId);
@@ -1747,6 +1750,9 @@ uint32 BotMgr::EnsureBotGameAccount(uint32 bnetAccountId, std::string const& ema
 
     // 3) Otherwise create a fresh game account for this bot.
     uint8 index = Battlenet::AccountMgr::GetMaxIndex(bnetAccountId) + 1;
+    // The index an asynchronous allocation is committing is taken, though the row is not readable yet.
+    if (_allocatingIndex.first == bnetAccountId && index <= _allocatingIndex.second)
+        index = _allocatingIndex.second + 1;
     gameAccountName = MakeGameAccountName(bnetAccountId, index);
     std::string gameAccountPassword = password.substr(0, MAX_PASS_STR);
     AccountOpResult createResult = sAccountMgr->CreateAccount(gameAccountName, gameAccountPassword, email, bnetAccountId, index);
