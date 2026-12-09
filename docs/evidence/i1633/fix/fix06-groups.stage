@@ -1,0 +1,8 @@
+# Group block errors, refused at `stage check`: a member listed twice in one party, a bot in two groups, and a
+# party of an Alliance and a Horde bot.
+bot Fixga,Fixgb,Fixgc,Fixgd Human Male Warrior Arms
+bot Fixgo Orc Male Warrior Arms
+
+party Fixga,Fixgb,Fixga
+party Fixgc,Fixgb
+party Fixgd,Fixgo

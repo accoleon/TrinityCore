@@ -1,0 +1,10 @@
+# Header words alliance/horde pick a race's form: Fixpanda is the Horde Pandaren, Fixpandb (no word) the default form,
+# which `stage check` warns about and the run's summary line names.
+bot Fixpanda Pandaren Male Monk horde
+  goal none
+
+bot Fixpandb Pandaren Male Monk
+  goal none
+
+bot Fixdrac Dracthyr Female Evoker horde
+  goal none
