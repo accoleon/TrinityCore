@@ -1,8 +1,9 @@
 -- Affliction: Agony's Soul Shards 980, Corruption's Nightfall 146739, Haunt's Nightfall with Sataiel's Volition 48181,
 -- Unstable Affliction's Succulent Soul 1259790, Soul Anathema on Demonic Soul 449801 and Wicked Reaping 449826,
+-- Demoniac's Fervor on Demonic Soul 449801,
 -- the Desperate Soul summon 254505. Beast Mastery: Bestial Wrath 19574 (the pet's strike and Bloodshed).
 DELETE FROM `spell_script_names` WHERE `ScriptName` IN ('spell_warl_agony_soul_shard','spell_warl_corruption_nightfall',
-    'spell_warl_haunt_sataiels_volition','spell_warl_unstable_affliction_succulent_soul','spell_warl_soul_anathema',
+    'spell_warl_haunt_sataiels_volition','spell_warl_unstable_affliction_succulent_soul','spell_warl_soul_anathema','spell_warl_demoniacs_fervor',
     'spell_hun_bestial_wrath');
 INSERT INTO `spell_script_names` (`spell_id`,`ScriptName`) VALUES
 (980,'spell_warl_agony_soul_shard'),
@@ -11,6 +12,7 @@ INSERT INTO `spell_script_names` (`spell_id`,`ScriptName`) VALUES
 (1259790,'spell_warl_unstable_affliction_succulent_soul'),
 (449801,'spell_warl_soul_anathema'),
 (449826,'spell_warl_soul_anathema'),
+(449801,'spell_warl_demoniacs_fervor'),
 (19574,'spell_hun_bestial_wrath');
 
 UPDATE `creature_template` SET `ScriptName`='npc_warl_desperate_soul' WHERE `entry`=254505;
