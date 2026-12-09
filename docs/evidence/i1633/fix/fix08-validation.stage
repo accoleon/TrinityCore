@@ -1,0 +1,19 @@
+# Validation errors, refused at `stage check`: an unknown Chromie Time timeline, gear provision arguments the command
+# refuses, coordinates off the map, a level out of range and a level that is not a number.
+bot Fixva Human Male Warrior Arms
+  chromietime nosuchera
+
+bot Fixvb Human Male Warrior Arms
+  gear provision dps legendary
+
+bot Fixvc Human Male Warrior Arms
+  gear provision tank mplus 1
+
+bot Fixvd Human Male Warrior Arms
+  at 0 99999 99999 0
+
+bot Fixve Human Male Warrior Arms
+  level 300
+
+bot Fixvf Human Male Warrior Arms
+  level ninety
