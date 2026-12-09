@@ -108,13 +108,57 @@ namespace
     // alone until it is about to fall off; re-applying it mid-duration burns the
     // cast (live: Vampiric Touch 34914 and Shadow Word: Pain 589 were re-applied
     // on every 200 ms rotation tick).
+    // Whether two casters' copies of the spell's aura coexist on one target, as Aura::CanStackWith decides for
+    // different casters: a channel, SPELL_ATTR3_DOT_STACKING_RULE, or a periodic effect that does not target an area.
+    // Otherwise the target holds one copy and a second caster's cast replaces it (Sunfire's area damage over time).
+    bool StacksAcrossCasters(SpellInfo const* info)
+    {
+        if (info->IsChanneled() || info->HasAttribute(SPELL_ATTR3_DOT_STACKING_RULE))
+            return true;
+
+        for (SpellEffectInfo const& effect : info->GetEffects())
+        {
+            switch (effect.ApplyAuraName)
+            {
+                case SPELL_AURA_PERIODIC_DAMAGE:
+                case SPELL_AURA_PERIODIC_WEAPON_PERCENT_DAMAGE:
+                case SPELL_AURA_PERIODIC_DUMMY:
+                case SPELL_AURA_PERIODIC_HEAL:
+                case SPELL_AURA_PERIODIC_TRIGGER_SPELL:
+                case SPELL_AURA_PERIODIC_ENERGIZE:
+                case SPELL_AURA_PERIODIC_MANA_LEECH:
+                case SPELL_AURA_PERIODIC_LEECH:
+                case SPELL_AURA_POWER_BURN:
+                case SPELL_AURA_OBS_MOD_POWER:
+                case SPELL_AURA_OBS_MOD_HEALTH:
+                case SPELL_AURA_PERIODIC_TRIGGER_SPELL_WITH_VALUE:
+                case SPELL_AURA_PERIODIC_DAMAGE_PERCENT:
+                    return !effect.IsTargetingArea();
+                default:
+                    break;
+            }
+        }
+        return false;
+    }
+
+    // The target's copy of the aura that stands for the bot's own: the bot's aura, or, for an aura two casters cannot
+    // hold side by side on one target, whichever caster's copy the target holds (the bot's cast would only replace it).
+    Aura* OwnTargetAura(Unit* target, uint32 spellId, ObjectGuid caster)
+    {
+        if (Aura* own = target->GetAura(spellId, caster))
+            return own;
+
+        Aura* other = target->GetAura(spellId);
+        return other && !StacksAcrossCasters(other->GetSpellInfo()) ? other : nullptr;
+    }
+
     // The bot's own damage over time effect: another player's copy of the same spell is a separate aura.
     bool ShouldRefreshDot(Unit* victim, uint32 spellId, ObjectGuid caster)
     {
         if (!victim)
             return true;
 
-        Aura* aura = victim->GetAura(spellId, caster);
+        Aura* aura = OwnTargetAura(victim, spellId, caster);
         if (!aura)
             return true;
 
@@ -2299,9 +2343,9 @@ namespace BotRotationDsl
 
                     // A permanent aura (duration -1: Absolute Corruption's Corruption / Wither) never runs out;
                     // read as 0 it made the refresh rule recast the DoT every global cooldown. The aura is the bot's
-                    // own: every rule reads its own damage or healing over time, and another player's copy (a second
-                    // warlock's Corruption) is a separate aura that does not stand in for it.
-                    Aura* const aura = stepTarget->GetAura(uint32(EvalNumber(*node.Args[0], ctx, element)), bot->GetGUID());
+                    // own (OwnTargetAura): every rule reads its own damage or healing over time, and another player's copy
+                    // (a second warlock's Corruption) is a separate aura that does not stand in for it.
+                    Aura* const aura = OwnTargetAura(stepTarget, uint32(EvalNumber(*node.Args[0], ctx, element)), bot->GetGUID());
                     if (aura && aura->GetDuration() < 0)
                         return Value::Num(int64(std::numeric_limits<int32>::max()));
                     return Value::Num(aura ? int64(std::max<int32>(0, aura->GetDuration())) : 0);
@@ -2313,7 +2357,7 @@ namespace BotRotationDsl
                     if (node.Args.empty() || !stepTarget)
                         return Value::Num(0);
 
-                    Aura* const aura = stepTarget->GetAura(uint32(EvalNumber(*node.Args[0], ctx, element)), bot->GetGUID());
+                    Aura* const aura = OwnTargetAura(stepTarget, uint32(EvalNumber(*node.Args[0], ctx, element)), bot->GetGUID());
                     return Value::Num(aura ? int64(aura->GetStackAmount()) : 0);
                 }
                 // A `party_member` rule's band reads the projected health, the number its
