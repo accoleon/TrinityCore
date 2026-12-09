@@ -710,6 +710,9 @@ private:
         /// pull count it was spent for (a spent hold does not hold again until the next pull opens).
         uint32 HealerHoldSinceMs = 0;
         uint32 HealerHoldSpentPull = std::numeric_limits<uint32>::max();
+        /// A wipe closed with the pulled pack still committed: the puller's re-open on it waits (bounded) for the
+        /// healers like a fresh pull does, once.
+        bool HealerHoldReopen = false;
         /// The *human leash* - the hold the team owes a person
         /// rather than a bot. `LeashHoldSinceMs` is when the current hold began
         /// (0 = the leash is not holding: no real player in the run on its map,

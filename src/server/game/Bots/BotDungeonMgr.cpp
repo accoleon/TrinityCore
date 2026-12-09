@@ -3883,6 +3883,18 @@ bool BotDungeonMgr::UpdatePuller(Player* bot, Run& run, uint32 now, bool movemen
         if (!anyAlive)
             return false;
 
+        // After a wipe regroup the committed pack is re-opened, not picked: the healers' hold runs here first, once
+        // (it ends at once when a member is in combat). The hold is not time the party spent not fighting the pack.
+        if (run.HealerHoldReopen)
+        {
+            if (HealerReadyHolds(bot, run, now, movementOverridden))
+            {
+                run.PackLastTickMs = 0;
+                return false;
+            }
+            run.HealerHoldReopen = false;
+        }
+
         // Every member left standing is one the puller dropped as unreachable and never engaged
         // (`BotAI::DropUnreachableUnengaged`): the pack is given up on now, not after the close-in timeout.
         if (std::all_of(run.PackAlive.begin(), run.PackAlive.end(), [bot](std::pair<ObjectGuid const, bool> const& entry)
@@ -4540,6 +4552,22 @@ bool BotDungeonMgr::UpdatePuller(Player* bot, Run& run, uint32 now, bool movemen
 
     std::string healerManaName;
     float const healerMana = HealerManaFloor(bot, run, healerManaName);
+    // How the healers' hold gated this pull: `in_combat` (a member was fighting when it was picked: the fight is
+    // already on and no hold applies), `gave_up` (the hold ran out for this pull), else `ready`; and the healers
+    // below their `ready` line as it opens.
+    bool partyInCombat = false;
+    uint32 healersNotReady = 0;
+    if (Group* const group = bot->GetGroup())
+        for (GroupReference const& reference : group->GetMembers())
+        {
+            Player* const member = reference.GetSource();
+            if (!member || !member->IsInWorld() || member->GetMapId() != run.MapId || !member->IsAlive())
+                continue;
+            partyInCombat = partyInCombat || member->IsInCombat();
+            if (!IsRealPlayer(member) && sBotRotationMgr->IsPartyHealer(member) && !sBotRotationMgr->IsReadyForCombat(member))
+                ++healersNotReady;
+        }
+    char const* const healerGate = partyInCombat ? "in_combat" : run.HealerHoldSpentPull + 1 == run.Pulls ? "gave_up" : "ready";
     RunRow("pull", "pull", bot, run.Group, run.InstanceId).Str("result", "pulling").Str("picker", picker).UInt("entry", target->GetEntry())
         .Str("name", target->GetName()).UInt("pack", run.Pack.size()).UInt("linked", run.PackLinked)
         .UInt("linked_puller_pool", run.PackLinkedPuller).UInt("pull_n", run.Pulls)
@@ -4549,6 +4577,7 @@ bool BotDungeonMgr::UpdatePuller(Player* bot, Run& run, uint32 now, bool movemen
         .UInt("gather_living", gatherLiving).Real("gather_radius", std::max(0.0f, sConfigMgr->GetFloatDefault("Bot.Dungeon.PartyGatherRadius", BOT_DUNGEON_GATHER_RADIUS)))
         .Bool("gather_timed_out", run.PullGather.TimedOut).Str("pack_spawns", packSpawns)
         .Real("healer_mana_min", healerMana).Str("healer_mana_min_name", healerManaName)
+        .Str("healer_gate", healerGate).UInt("healers_not_ready", healersNotReady)
         .Json("refused", PullRefusalJson(run.PullRefused)).Emit();
     run.PullRefused.clear();
 
@@ -4694,6 +4723,11 @@ bool BotDungeonMgr::UpdateWipe(Player* bot, Run& run, uint32 now, bool movementO
         run.WipeShape = -1;
         run.WipeLogMs = 0;
         run.WipeStrand.clear();
+        // The regroup is a new between-fights moment: the healers' hold runs again (a hold spent before the pull
+        // that wiped does not carry over), on the next pick or, with the wiped pack still committed, on its re-open.
+        run.HealerHoldSinceMs = 0;
+        run.HealerHoldSpentPull = std::numeric_limits<uint32>::max();
+        run.HealerHoldReopen = !run.Pack.empty();
         // The deaths that opened this latch are consumed by it. Left on the book,
         // the window that triggered the wipe still holds them the tick the latch
         // closes - and since the close fires the moment nobody is down, the same
