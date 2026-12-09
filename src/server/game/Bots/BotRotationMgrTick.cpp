@@ -6053,6 +6053,38 @@ void BotRotationMgr::UpdateKickAssignments(Player* bot, BotTimeline::ListPtr con
     }
 }
 
+namespace
+{
+    constexpr uint32 SPELL_AUTO_SHOT = 75;
+
+    /// Auto Shot is the auto-repeat spell a player's client casts (CMSG_CAST_SPELL 75) once it attacks with
+    /// a ranged weapon; `Unit::Attack` starts the melee swing only, which a bow in the main hand never lands
+    /// from range. Started here on the bot's victim, and again whenever the victim changes or the
+    /// auto-repeat slot was emptied; the core keeps it firing at the ranged attack timer
+    /// (`Unit::_UpdateAutoRepeatSpell`) and a refused start still queues it there (`Spell::prepare`).
+    void KeepAutoShot(Player* bot, Unit* victim, BotRotationState& state, uint32 now)
+    {
+        if (!victim || !victim->IsAlive() || !bot->IsInCombat() || bot->IsMounted() || bot->HasAuraType(SPELL_AURA_MOUNTED))
+            return;
+        if (!bot->HasSpell(SPELL_AUTO_SHOT) || !bot->GetWeaponForAttack(RANGED_ATTACK, true))
+            return;
+        if (Spell const* current = bot->GetCurrentSpell(CURRENT_AUTOREPEAT_SPELL))
+            if (current->m_targets.GetUnitTargetGUID() == victim->GetGUID())
+                return;
+        if (state.AutoShotStartMs && getMSTimeDiff(state.AutoShotStartMs, now) < 1000)
+            return;
+        if (!bot->IsValidAttackTarget(victim))
+            return;
+        state.AutoShotStartMs = now;
+        SpellCastResult const result = bot->CastSpell(victim, SPELL_AUTO_SHOT, CastSpellExtraArgs(TRIGGERED_NONE));
+        Spell const* const queued = bot->GetCurrentSpell(CURRENT_AUTOREPEAT_SPELL);
+        FightSpan(BotEvent("Combat", "rotation", "cast").Bot(bot), bot).Str("what", "starts_auto_shot")
+            .Str("target", victim->GetName()).UInt("entry", victim->GetEntry()).Int("result", int32(result))
+            .Bool("queued", queued && queued->m_spellInfo->Id == SPELL_AUTO_SHOT)
+            .Real("distance", bot->GetDistance(victim)).Emit();
+    }
+}
+
 void BotRotationMgr::UpdateBot(Player* bot, uint32 /*diff*/)
 {
     // Say *why* the rotation is not running for a bot, once per bot + reason per
@@ -6266,6 +6298,8 @@ void BotRotationMgr::UpdateBot(Player* bot, uint32 /*diff*/)
             BotAI::EngageTarget(bot, victim);
         }
     }
+
+    KeepAutoShot(bot, bot->GetVictim(), StateFor(bot), now);
 
     bool const debug = sConfigMgr->GetBoolDefault("Bot.Rotation.Debug", false);
 

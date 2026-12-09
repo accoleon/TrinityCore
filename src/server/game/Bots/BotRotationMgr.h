@@ -301,6 +301,10 @@ struct BotRotationState
     std::string IdleEmittedWhy;
     uint32 IdleEmittedMs = 0;
 
+    /// getMSTime of the last Auto Shot start (`KeepAutoShot`), which bounds a start the core refuses
+    /// to one per second.
+    uint32 AutoShotStartMs = 0;
+
     /// Was `_observedMisses`; guarded by `ObservedMissLock` (see the struct comment).
     std::deque<ObservedMiss> ObservedMisses;
     /// The core's cancels of the bot's casts; guarded by `ObservedMissLock` too.
@@ -337,6 +341,7 @@ struct BotRotationState
         IdleLine = 0;
         IdleEmittedWhy.clear();
         IdleEmittedMs = 0;
+        AutoShotStartMs = 0;
         std::lock_guard<std::mutex> lock(ObservedMissLock);
         ObservedMisses.clear();
         ObservedCancels.clear();
