@@ -1004,7 +1004,7 @@ std::string BotStageMgr::Summary(BotStageBot const& planned) const
         return Trinity::StringFormat("{}: {}, offline", planned.Name, origin);
 
     ChrSpecializationEntry const* spec = sChrSpecializationStore.LookupEntry(uint32(bot->GetPrimarySpecialization()));
-    std::string text = Trinity::StringFormat("{}: {}, level {}, {}", planned.Name, origin, uint32(bot->GetLevel()),
+    std::string text = Trinity::StringFormat("{}: {}, {}, level {}, {}", planned.Name, origin, planned.Faction, uint32(bot->GetLevel()),
         spec ? std::string(spec->Name[LOCALE_enUS]) : std::string("no spec"));
     if (!planned.Talents.empty())
     {

@@ -10,6 +10,7 @@
 #include "ItemBonusMgr.h"
 #include "ItemTemplate.h"
 #include "ObjectMgr.h"
+#include "Player.h"
 #include "QuestDef.h"
 #include "SharedDefines.h"
 #include "StringConvert.h"
@@ -42,6 +43,7 @@ namespace
     struct Props
     {
         Optional<Val<uint8>> Race, Class, Gender, Level;
+        Optional<Val<uint8>> Faction;           // a TeamId: picks the form of a race that has one per faction
         Optional<Val<std::string>> Spec;        // resolved against the final class
         Optional<Val<std::string>> Talents;
         Optional<Val<std::vector<BotStageGearSlot>>> Gear;
@@ -56,7 +58,7 @@ namespace
             auto take = [](auto& dst, auto const& src) { if (src) dst = src; };
             take(Race, over.Race); take(Class, over.Class); take(Gender, over.Gender); take(Level, over.Level);
             take(Spec, over.Spec); take(Talents, over.Talents); take(Goal, over.Goal); take(ChromieTime, over.ChromieTime);
-            take(At, over.At);
+            take(At, over.At); take(Faction, over.Faction);
             if (over.Gear) { Gear = over.Gear; Provision.reset(); }
             if (over.Provision) { Provision = over.Provision; Gear.reset(); }
             // Per quest id the higher layer's state replaces the lower one's.
@@ -167,6 +169,18 @@ namespace
             if (race->ID < 256 && IsPlayableRace(uint8(race->ID)) && Key(race->Name[LOCALE_enUS]) == k)
                 races.push_back(uint8(race->ID));
         return races;
+    }
+
+    /// The playable races of the same name as `race` (Pandaren, Dracthyr, Earthen, ...: one per faction), `race` included.
+    std::vector<uint8> RaceForms(uint8 race)
+    {
+        ChrRacesEntry const* entry = sChrRacesStore.LookupEntry(race);
+        return entry ? FindRaces(entry->Name[LOCALE_enUS]) : std::vector<uint8>{ race };
+    }
+
+    char const* TeamName(uint8 team)
+    {
+        return team == TEAM_ALLIANCE ? "Alliance" : team == TEAM_HORDE ? "Horde" : "Neutral";
     }
 
     Optional<uint8> FindClass(std::string const& word)
@@ -724,7 +738,9 @@ namespace
                         fromTemplate = words[++i];
                     continue;
                 }
-                if (Optional<uint8> level = Trinity::StringTo<uint8>(word))
+                if (Lower(word) == "alliance" || Lower(word) == "horde")
+                    props.Faction = Val<uint8>{ uint8(Lower(word) == "alliance" ? TEAM_ALLIANCE : TEAM_HORDE), line };
+                else if (Optional<uint8> level = Trinity::StringTo<uint8>(word))
                     props.Level = Val<uint8>{ *level, line };
                 else if (Optional<uint8> gender = FindGender(word))
                     props.Gender = Val<uint8>{ *gender, line };
@@ -768,6 +784,9 @@ namespace
 
             uint8 const race = final.Race->Value, cls = final.Class->Value;
             uint8 const gender = final.Gender ? final.Gender->Value : uint8(GENDER_MALE);
+            bot.Faction = Trinity::StringFormat("{}{}", TeamName(Player::TeamIdForRace(race)),
+                !final.Faction && RaceForms(race).size() > 1 ? Trinity::StringFormat(" (race {}, the default form; alliance or horde picks one)", uint32(race)) : std::string());
+            Teams[name] = uint8(Player::TeamIdForRace(race));
             BotStageAction& create = action(BotStageAction::Kind::Create, blockLine, Trinity::StringFormat("create {} {} {}", uint32(race), uint32(cls), uint32(gender)));
             create.Verb = "create";
             create.Race = race;
@@ -857,13 +876,28 @@ namespace
             plan.Bots.push_back(std::move(bot));
         }
 
-        void Validate(std::string const& name, uint32 line, Props const& final)
+        void Validate(std::string const& name, uint32 line, Props& final)
         {
             if (!final.Race || !final.Class)
             {
                 Error(line, Trinity::StringFormat("bot '{}' has no {}", name, !final.Race ? "race" : "class"));
                 return;
             }
+            // `alliance`/`horde` picks the race's form of that faction; without it the first form stands (named in the summary).
+            if (final.Faction && Player::TeamIdForRace(final.Race->Value) != final.Faction->Value)
+            {
+                std::vector<uint8> forms = RaceForms(final.Race->Value);
+                auto form = std::ranges::find_if(forms, [&](uint8 r) { return Player::TeamIdForRace(r) == final.Faction->Value; });
+                if (form == forms.end())
+                {
+                    Error(final.Faction->Line, Trinity::StringFormat("bot '{}': race {} has no {} form", name, uint32(final.Race->Value), TeamName(final.Faction->Value)));
+                    return;
+                }
+                final.Race->Value = *form;
+            }
+            if (!final.Faction && RaceForms(final.Race->Value).size() > 1)
+                Warn(final.Race->Line, Trinity::StringFormat("bot '{}': race {} has a form per faction; {} (race {}) is taken - write alliance or horde to pick",
+                    name, uint32(final.Race->Value), TeamName(Player::TeamIdForRace(final.Race->Value)), uint32(final.Race->Value)));
             if (!sObjectMgr->GetPlayerInfo(final.Race->Value, final.Class->Value))
                 Error(final.Class->Line, Trinity::StringFormat("bot '{}': race {} cannot be class {}", name, uint32(final.Race->Value), uint32(final.Class->Value)));
             if (final.Level && (final.Level->Value < 1 || final.Level->Value > sWorld->getIntConfig(CONFIG_MAX_PLAYER_LEVEL)))
@@ -917,6 +951,9 @@ namespace
                 }
             }
         }
+
+        /// Each emitted bot's TeamId, for the group blocks' faction check.
+        std::map<std::string, uint8> Teams;
 
     private:
         std::vector<std::string>& _errors;
@@ -1083,25 +1120,44 @@ BotStagePlan BotStageMgr::ParseStructured(std::string const& file, std::vector<s
                 c.Warn(block.No, Trinity::StringFormat("bot '{}' is an existing player character (guid {}, account {}), not a bot: its create "
                     "fails and its other lines are skipped", name, entry->Guid.ToString(), entry->AccountId));
             size_t const errorsBefore = errors.size();
-            c.Validate(name, block.No, final);
+            Props resolved = final;
+            c.Validate(name, block.No, resolved);
             if (errors.size() == errorsBefore)
-                c.Emit(plan, name, block.No, final);
+                c.Emit(plan, name, block.No, resolved);
         }
     }
 
+    std::map<std::string, uint32> groupLines;   // member -> the group block holding it
     for (Block const* block : groups)
     {
         std::vector<std::string> members;
         for (std::string const& word : block->Words)
             for (std::string n : Words(word, ','))
             {
+                n = TrimCopy(n);
                 if (n.empty())
                     continue;
                 if (!normalizePlayerName(n) || !names.contains(n))
                     c.Error(block->No, Trinity::StringFormat("'{}' is not a bot of this file", n));
+                else if (std::ranges::find(members, n) != members.end())
+                    c.Error(block->No, Trinity::StringFormat("'{}' is listed twice in this {}", n, block->Kind));
+                else if (auto [itr, added] = groupLines.emplace(n, block->No); !added)
+                    c.Error(block->No, Trinity::StringFormat("bot '{}' is in two groups (L{} and L{})", n, c.Where(itr->second), c.Where(block->No)));
                 else
                     members.push_back(n);
             }
+        // A group is one faction: the core refuses an invite across factions.
+        std::map<uint8, std::string> byTeam;
+        for (std::string const& m : members)
+            if (auto team = c.Teams.find(m); team != c.Teams.end())
+                byTeam.emplace(team->second, m);
+        if (byTeam.size() > 1)
+        {
+            std::string list;
+            for (auto const& [team, m] : byTeam)
+                list += (list.empty() ? "" : ", ") + Trinity::StringFormat("{} ({})", m, TeamName(team));
+            c.Error(block->No, Trinity::StringFormat("the {} mixes factions: {}", block->Kind, list));
+        }
         bool const raid = block->Kind == "raid";
         size_t const max = raid ? MAX_RAID_SIZE : MAX_GROUP_SIZE;
         if (members.size() < 2 || members.size() > max)

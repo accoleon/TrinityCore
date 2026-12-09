@@ -78,6 +78,7 @@ struct BotStageBot
 {
     std::string Name;
     std::string Talents;
+    std::string Faction;                // its race's faction, and whether the race's default form was taken
     uint32 GearSlots = 0;
     uint32 QuestsRewarded = 0;
     uint32 QuestsHeld = 0;
