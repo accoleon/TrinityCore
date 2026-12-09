@@ -16,6 +16,7 @@
 #include "ObjectMgr.h"
 #include "Player.h"
 #include "QuestDef.h"
+#include "ReputationMgr.h"
 #include "SharedDefines.h"
 #include "SpellInfo.h"
 #include "SpellMgr.h"
@@ -1435,6 +1436,38 @@ namespace
                 int32 const allowed = proto->GetAllowableClass();
                 if (allowed != 0 && allowed != -1 && !(allowed & (1 << (cls - 1))))
                     fail(slot, Trinity::StringFormat("class {} is not among the item's allowable classes", uint32(cls)));
+                // `Player::CanUseItem`'s other refusals: an internal item, an item of the other faction, a level or a reputation the
+                // bot will not have (its file's level and reputation lines, over the race and class's base reputation).
+                TeamId const team = Player::TeamIdForRace(race);
+                bool const otherFaction = (proto->HasFlag(ITEM_FLAG2_FACTION_HORDE) && team != TEAM_HORDE) || (proto->HasFlag(ITEM_FLAG2_FACTION_ALLIANCE) && team != TEAM_ALLIANCE);
+                if (proto->HasFlag(ITEM_FLAG2_INTERNAL_ITEM))
+                    fail(slot, "an internal item (EQUIP_ERR_CANT_EQUIP_EVER)");
+                else if (otherFaction)
+                    fail(slot, Trinity::StringFormat("a {} item and race {} is {} (EQUIP_ERR_CANT_EQUIP_EVER)",
+                        proto->HasFlag(ITEM_FLAG2_FACTION_HORDE) ? "Horde" : "Alliance", uint32(race), TeamName(team)));
+                if (proto->GetBaseRequiredLevel() > int32(final.Level ? final.Level->Value : 1))
+                    fail(slot, Trinity::StringFormat("required level {} and the bot is level {} (EQUIP_ERR_CANT_EQUIP_LEVEL_I)", proto->GetBaseRequiredLevel(),
+                        final.Level ? final.Level->Value : 1));
+                if (uint32 const factionId = proto->GetRequiredReputationFaction())
+                    if (FactionEntry const* faction = sFactionStore.LookupEntry(factionId))
+                    {
+                        auto listed = final.Reputations.find(factionId);
+                        int32 const standing = ReputationMgr::GetBaseReputation(faction, race, cls) + (listed != final.Reputations.end() ? int32(listed->second.Value) : 0);
+                        if (uint32(ReputationMgr::ReputationToRank(faction, standing)) < proto->GetRequiredReputationRank())
+                            fail(slot, Trinity::StringFormat("needs reputation rank {} with faction {} and the bot's is {} (EQUIP_ERR_CANT_EQUIP_REPUTATION; a `reputation {} <standing>` line gives it)",
+                                proto->GetRequiredReputationRank(), factionId, uint32(ReputationMgr::ReputationToRank(faction, standing)), factionId));
+                    }
+
+                // `Player::CanUseItem`'s EQUIP_ERR_CANT_EQUIP_EVER: a race the item's race mask leaves out (a faction tabard).
+                if (!otherFaction && !proto->GetAllowableRace().HasRace(race))
+                {
+                    std::string races;
+                    for (ChrRacesEntry const* entry : sChrRacesStore)
+                        if (entry->ID < 256 && sObjectMgr->GetPlayerInfo(uint8(entry->ID), cls) && proto->GetAllowableRace().HasRace(uint8(entry->ID)))
+                            races += Trinity::StringFormat("{}{} ({})", races.empty() ? "" : ", ", entry->ID, Key(entry->Name[LOCALE_enUS]));
+                    fail(slot, Trinity::StringFormat("race {} is not among the item's allowable races (EQUIP_ERR_CANT_EQUIP_EVER); class {} races it allows: {}",
+                        uint32(race), uint32(cls), races.empty() ? std::string("none") : races));
+                }
 
                 // `Player::CanUseItem`: an armor or weapon skill (`ItemTemplate::GetSkill`: cloth, leather, mail, plate, a weapon
                 // type) the race and class never have is EQUIP_ERR_PROFICIENCY_NEEDED. A lighter armor type than the class's own is
