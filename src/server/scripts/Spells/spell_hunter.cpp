@@ -2000,14 +2000,20 @@ class spell_hun_moonlight_chakram : public SpellScript
         return ValidateSpellInfo({ SPELL_HUNTER_MOONLIGHT_CHAKRAM_DAMAGE, SPELL_HUNTER_MOONLIGHT_CHAKRAM_OVERRIDE });
     }
 
-    void HandleHit(SpellEffIndex effIndex)
+    // The missile reaches each bounce target at its own time, so the target count is taken at selection.
+    void CountTargets(std::list<WorldObject*>& targets)
+    {
+        _targetCount = uint32(targets.size());
+    }
+
+    void HandleHit(SpellEffIndex /*effIndex*/)
     {
         Unit* target = GetHitUnit();
         if (!target)
             return;
 
         uint32 const total = std::max<uint32>(1, GetEffectInfo().ChainTargets);
-        uint32 const targets = uint32(std::max<int64>(1, GetUnitTargetCountForEffect(effIndex)));
+        uint32 const targets = std::max<uint32>(1, _targetCount);
         uint32 const hits = total / targets + (_hitIndex < total % targets ? 1 : 0);
         ++_hitIndex;
 
@@ -2025,10 +2031,12 @@ class spell_hun_moonlight_chakram : public SpellScript
 
     void Register() override
     {
+        OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(spell_hun_moonlight_chakram::CountTargets, EFFECT_0, TARGET_UNIT_TARGET_ENEMY);
         OnEffectHitTarget += SpellEffectFn(spell_hun_moonlight_chakram::HandleHit, EFFECT_0, SPELL_EFFECT_SCRIPT_EFFECT);
         AfterCast += SpellCastFn(spell_hun_moonlight_chakram::ConsumeOverride);
     }
 
+    uint32 _targetCount = 1;
     uint32 _hitIndex = 0;
 };
 

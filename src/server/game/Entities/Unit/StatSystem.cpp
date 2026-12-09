@@ -1386,8 +1386,10 @@ void Guardian::UpdateAttackPowerAndDamage(bool ranged)
     {
         if (IsHunterPet())                      //hunter pets benefit from owner's attack power
         {
+            // The pet fights with its owner's full ranged attack power: Kill Command (83381, 2.472 x the pet's
+            // attack power) out-damages Cobra Shot per cast, as the retail combat logs show.
             float mod = 1.0f;                                                 //Hunter contribution modifier
-            bonusAP = owner->GetTotalAttackPowerValue(RANGED_ATTACK) * 0.22f * mod;
+            bonusAP = owner->GetTotalAttackPowerValue(RANGED_ATTACK) * mod;
             SetBonusDamage(int32(owner->GetTotalAttackPowerValue(RANGED_ATTACK) * 0.1287f * mod));
         }
         else if (IsPetGhoul()) //ghouls benefit from deathknight's attack power (may be summon pet or not)
