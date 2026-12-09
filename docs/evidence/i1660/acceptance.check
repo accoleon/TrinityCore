@@ -1,4 +1,4 @@
 db "SELECT COUNT(*) FROM character_queststatus q JOIN characters c ON c.guid=q.guid WHERE c.name='Lumenhald' AND q.quest=82467 AND q.status=1" == 1
 db "SELECT COUNT(*) FROM character_queststatus_objectives o JOIN characters c ON c.guid=o.guid WHERE c.name='Lumenhald' AND o.quest=82467 AND o.objective IN (4,5) AND o.data=1" == 2
-db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_09_09_world_basalteous_spawn.sql'" == 1
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_09_10_world_basalteous_spawn.sql'" == 1
 log "Phase 23676|smart_scripts.*223932|creature.*99816660" == 0
