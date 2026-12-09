@@ -1,0 +1,513 @@
+# Run 14 raid, attempt 4 (own-aura damage over time reads with the shared-slot fallback): raid.stage under new names (suffix dx) - a roster with no
+# raid finder group, lockout or instance; each new bot logs its attempt 3 namesake out. Goal raiding: the bots queue wing 4 themselves.
+
+bot Halseydx human male warrior protection 90
+  gear
+    head=,id=271456,bonus_id=6652/12842/13440/13692/13696/13698
+    neck=,id=273781,bonus_id=40/12699/12846/13440/13668
+    shoulder=,id=271454,bonus_id=6652/12849/13440/13694/13697
+    chest=,id=271459,bonus_id=43/12844/13440/13690/13698
+    waist=,id=268259,bonus_id=6652/12846/13333/13662/13696
+    legs=,id=273776,bonus_id=6652/11215/12699/12835/13662
+    feet=,id=193728,bonus_id=6652/12699/12843/13440/13662
+    wrist=,id=237834,bonus_id=8793/12214/12497/13667/13696/13751/13836/14001
+    hands=,id=271457,bonus_id=6652/12846/13440/13691/13697
+    finger1=,id=272147,bonus_id=6652/12841/13668
+    finger2=,id=158366,bonus_id=6652/12699/12843/13440/13668
+    trinket1=,id=250245,bonus_id=6652/12699/12846/13440
+    trinket2=,id=250229,bonus_id=6652/12699/12846/13440
+    back=,id=156047,bonus_id=40/7756/8902/12699/12843/13662
+    main_hand=,id=237839,bonus_id=8790/8960/12214/12497/12693/13751/13836/14001
+    off_hand=,id=237831,bonus_id=8790/8960/12214/12384/12497/13751/13836/14001
+  goal raiding
+  .bots logout Halseycx
+
+bot Elronddx nightelf male demonhunter vengeance 90
+  gear
+    head=,id=271537,bonus_id=6652/12850/13334/13692/13696/13698/13847
+    neck=,id=268265,bonus_id=6652/12851/13334/13668/13987
+    shoulder=,id=271535,bonus_id=6652/12849/13440/13694/13697
+    chest=,id=271540,bonus_id=1558/12841/13690/13698
+    waist=,id=244573,bonus_id=8793/8960/12214/12384/12497/13696/13751/14001
+    legs=,id=271536,bonus_id=6652/12846/13334/13693/13698
+    feet=,id=272240,bonus_id=6652/12841/13662
+    wrist=,id=268240,bonus_id=6652/12841/13334/13662/13696
+    hands=,id=271538,bonus_id=1574/6652/12846/13334/13691/13697
+    finger1=,id=251148,bonus_id=6652/12699/12838/13439/13668
+    finger2=,id=251136,bonus_id=6652/12699/12846/13440/13668
+    trinket1=,id=270164,bonus_id=6652/12854/13334
+    trinket2=,id=250215,bonus_id=6652/12846
+    back=,id=279217,bonus_id=6652/12838/13662
+    main_hand=,id=237840,bonus_id=8793/8960/12214/12497/13667/13751/13771/13836/14001
+    off_hand=,id=272277,bonus_id=6652/12846
+  goal raiding
+  .bots logout Elrondcx
+
+bot Fanleydx human male paladin holy 90
+  gear
+    head=,id=271465,bonus_id=6652/12846/13692/13696/13698
+    neck=,id=272229,bonus_id=6652/12846/13668
+    shoulder=,id=271463,bonus_id=6652/12846/13694/13697
+    chest=,id=271468,bonus_id=6652/12846/13690/13698
+    waist=,id=272261,bonus_id=6652/12846/13662/13696
+    legs=,id=271464,bonus_id=6652/12846/13693/13698
+    feet=,id=272256,bonus_id=6652/12846/13662
+    wrist=,id=272262,bonus_id=6652/12846/13662/13696
+    hands=,id=271466,bonus_id=6652/12846/13691/13697
+    finger1=,id=272150,bonus_id=6652/12842/13668
+    finger2=,id=272149,bonus_id=6652/12846/13668
+    trinket1=,id=274493,bonus_id=6652/12846
+    trinket2=,id=265657,bonus_id=6652/12846
+    back=,id=272225,bonus_id=6652/12843/13662
+    main_hand=,id=237846,bonus_id=8791/12214/12497/12715/13751/13836/14004
+  goal raiding
+  .bots logout Fanleycx
+
+bot Jaysondx human male monk mistweaver 90
+  gear
+    head=,id=271519,bonus_id=1571/6652/12849/13692/13696/13698
+    neck=,id=272229,bonus_id=6652/12846/13668
+    shoulder=,id=271517,bonus_id=1587/6652/12854/13440/13694/13697
+    chest=,id=271522,bonus_id=6652/12846/13690/13698
+    waist=,id=271516,bonus_id=1564/6652/12843/13696
+    legs=,id=271518,bonus_id=1564/6652/12843/13440/13693/13698
+    feet=,id=244569,bonus_id=8793/8960/12214/12384/12497/13667/13751/13836/14001
+    wrist=,id=244576,bonus_id=8790/12214/12497/12715/13667/13696/13751/13835/14001
+    hands=,id=271520,bonus_id=6652/12844/13440/13691/13697
+    finger1=,id=240949,bonus_id=8792/12214/12497/13667/13751/13836/14001
+    finger2=,id=159459,bonus_id=6652/12699/12843/13440/13668
+    trinket1=,id=274495,bonus_id=6652/12842
+    trinket2=,id=273796,bonus_id=6652/12699/12843/13440
+    back=,id=251190,bonus_id=6652/12699/12842/13440/13662
+    main_hand=,id=245770,bonus_id=8793/8960/12214/12497/13640/13667/13751/13836/14004
+  goal raiding
+  .bots logout Jaysoncx
+
+bot Korbandx human male priest discipline 90
+  gear
+    head=,id=271555,bonus_id=6652/12846/13692/13696/13698
+    neck=,id=272228,bonus_id=40/11215/12835/13668
+    shoulder=,id=271553,bonus_id=6652/12849/13334/13694/13697
+    chest=,id=271558,bonus_id=6652/12838/13690/13698
+    waist=,id=268232,bonus_id=6652/12849/13334/13662/13696
+    legs=,id=271554,bonus_id=6652/12846/13334/13693/13698
+    feet=,id=272232,bonus_id=6652/12846/13662
+    wrist=,id=272238,bonus_id=6652/12841/13662/13695
+    hands=,id=271556,bonus_id=6652/12846/13691/13697
+    finger1=,id=171699,bonus_id=7756/8902/12699/12845/13668
+    finger2=,id=272148,bonus_id=6652/11215/12838/13668
+    trinket1=,id=274493,bonus_id=6652/12844
+    back=,id=259360,bonus_id=6652/12830/13662
+    main_hand=,id=272273,bonus_id=6652/12846
+  goal raiding
+  .bots logout Korbancx
+
+bot Zenetdx dracthyr alliance male evoker preservation 90
+  gear
+    head=,id=271501,bonus_id=6652/12846/13692/13696/13698
+    neck=,id=251173,bonus_id=6652/12699/12846/13440/13668
+    shoulder=,id=271499,bonus_id=6652/12846/13440/13694/13697
+    chest=,id=271504,bonus_id=6652/12827/13332/13690/13698
+    waist=,id=244581,bonus_id=8790/8960/12214/12384/12497/13667/13696/13751/13836/14001
+    legs=,id=271500,bonus_id=6652/12846/13693/13698
+    feet=,id=159388,bonus_id=6652/12699/12845/13440/13662
+    wrist=,id=159380,bonus_id=6652/12699/12846/13440/13662/13696
+    hands=,id=271502,bonus_id=6652/12846/13440/13691/13697
+    finger1=,id=162544,bonus_id=6652/12699/12846/13440/13668
+    finger2=,id=251148,bonus_id=6652/12699/12846/13440/13668
+    trinket1=,id=270162,bonus_id=40/12838/13333
+    trinket2=,id=270164,bonus_id=6652/12838/13333
+    back=,id=268248,bonus_id=42/12849/13334/13662
+    main_hand=,id=158369,bonus_id=6652/12701/12841/13440
+    off_hand=,id=268197,bonus_id=40/12850/13334
+  goal raiding
+  .bots logout Zenetcx
+
+bot Agdemdx dwarf male shaman restoration 90
+  gear
+    head=,id=271483,bonus_id=6652/12846/13692/13696/13698
+    neck=,id=272228,bonus_id=6652/12846/13668
+    shoulder=,id=271481,bonus_id=6652/12846/13334/13694/13697
+    chest=,id=271486,bonus_id=6652/12846/13690/13698
+    waist=,id=272253,bonus_id=6652/12838/13662/13695
+    legs=,id=271482,bonus_id=6652/12846/13693/13698
+    feet=,id=268233,bonus_id=6652/12846/13334/13662
+    wrist=,id=156029,bonus_id=7756/8902/12699/12846/13662/13695
+    hands=,id=271484,bonus_id=6652/12846/13334/13691/13697
+    finger1=,id=272150,bonus_id=6652/12846/13668
+    finger2=,id=272149,bonus_id=6652/12842/13668
+    trinket1=,id=270175,bonus_id=6652/12838/13333
+    trinket2=,id=274493,bonus_id=6652/12846
+    back=,id=239656,bonus_id=8793/8960/12214/12384/12497/13667/13751/13836/14001
+    main_hand=,id=237850,bonus_id=8793/8960/12214/12497/13751/13771/13836/14001
+  goal raiding
+  .bots logout Agdemcx
+
+bot Hrwarrdx haranir male warrior fury 90
+  gear
+    head=,id=271456,bonus_id=6652/12842/13440/13692/13696/13698
+    neck=,id=273781,bonus_id=40/12699/12846/13440/13668
+    shoulder=,id=271454,bonus_id=6652/12849/13440/13694/13697
+    chest=,id=271459,bonus_id=43/12844/13440/13690/13698
+    waist=,id=268259,bonus_id=6652/12846/13333/13662/13696
+    legs=,id=273776,bonus_id=6652/11215/12699/12835/13662
+    feet=,id=193728,bonus_id=6652/12699/12843/13440/13662
+    wrist=,id=237834,bonus_id=8793/12214/12497/13667/13696/13751/13836/14001
+    hands=,id=271457,bonus_id=6652/12846/13440/13691/13697
+    finger1=,id=272147,bonus_id=6652/12841/13668
+    finger2=,id=158366,bonus_id=6652/12699/12843/13440/13668
+    trinket1=,id=250245,bonus_id=6652/12699/12846/13440
+    trinket2=,id=250229,bonus_id=6652/12699/12846/13440
+    back=,id=156047,bonus_id=40/7756/8902/12699/12843/13662
+    main_hand=,id=237839,bonus_id=8790/8960/12214/12497/12693/13751/13836/14001
+    off_hand=,id=237831,bonus_id=8790/8960/12214/12384/12497/13751/13836/14001
+  goal raiding
+  .bots logout Hrwarrcx
+
+bot Wgwarrdx worgen male warrior arms 90
+  gear
+    head=,id=271456,bonus_id=6652/12838/13333/13692/13696/13698
+    neck=,id=272229,bonus_id=6652/12846/13668
+    shoulder=,id=271454,bonus_id=6652/12845/13694/13697
+    chest=,id=271459,bonus_id=6652/12846/13440/13690/13698
+    waist=,id=272261,bonus_id=6652/12841/13662/13696
+    legs=,id=271455,bonus_id=1561/6652/12838/13333/13693/13698/13708
+    feet=,id=237828,bonus_id=8790/8960/12214/12384/12497/13667/13751/13836/14001
+    wrist=,id=272262,bonus_id=6652/12843/13662/13696
+    hands=,id=271457,bonus_id=6652/12846/13691/13697
+    finger1=,id=252258,bonus_id=6652/12699/12846/13440/13668
+    finger2=,id=273792,bonus_id=6652/12699/12849/13440/13668
+    trinket1=,id=273796,bonus_id=6652/12699/12846/13440
+    back=,id=275523,bonus_id=6652/12833/13662
+    main_hand=,id=237846,bonus_id=8790/8960/12214/12497/13667/13751/13771/13836/14004
+  goal raiding
+  .bots logout Wgwarrcx
+
+bot Gunnardx human male paladin retribution 90
+  gear
+    head=,id=271465,bonus_id=6652/12846/13692/13696/13698
+    neck=,id=272229,bonus_id=6652/12846/13668
+    shoulder=,id=271463,bonus_id=6652/12846/13694/13697
+    chest=,id=271468,bonus_id=6652/12846/13690/13698
+    waist=,id=272261,bonus_id=6652/12846/13662/13696
+    legs=,id=271464,bonus_id=6652/12846/13693/13698
+    feet=,id=272256,bonus_id=6652/12846/13662
+    wrist=,id=272262,bonus_id=6652/12846/13662/13696
+    hands=,id=271466,bonus_id=6652/12846/13691/13697
+    finger1=,id=272150,bonus_id=6652/12842/13668
+    finger2=,id=272149,bonus_id=6652/12846/13668
+    trinket1=,id=274493,bonus_id=6652/12846
+    trinket2=,id=265657,bonus_id=6652/12846
+    back=,id=272225,bonus_id=6652/12843/13662
+    main_hand=,id=237846,bonus_id=8791/12214/12497/12715/13751/13836/14004
+  goal raiding
+  .bots logout Gunnarcx
+
+bot Benesdx human male paladin retribution 90
+  gear
+    head=,id=271465,bonus_id=6652/12846/13692/13696/13698
+    neck=,id=272229,bonus_id=6652/12846/13668
+    shoulder=,id=271463,bonus_id=6652/12846/13694/13697
+    chest=,id=271468,bonus_id=6652/12846/13690/13698
+    waist=,id=272261,bonus_id=6652/12846/13662/13696
+    legs=,id=271464,bonus_id=6652/12846/13693/13698
+    feet=,id=272256,bonus_id=6652/12846/13662
+    wrist=,id=272262,bonus_id=6652/12846/13662/13696
+    hands=,id=271466,bonus_id=6652/12846/13691/13697
+    finger1=,id=272150,bonus_id=6652/12842/13668
+    finger2=,id=272149,bonus_id=6652/12846/13668
+    trinket1=,id=274493,bonus_id=6652/12846
+    trinket2=,id=265657,bonus_id=6652/12846
+    back=,id=272225,bonus_id=6652/12843/13662
+    main_hand=,id=237846,bonus_id=8791/12214/12497/12715/13751/13836/14004
+  goal raiding
+  .bots logout Benescx
+
+bot Argylldx dwarf male shaman elemental 90
+  gear
+    head=,id=271483,bonus_id=1561/6652/12842/13440/13692/13696/13698
+    neck=,id=272229,bonus_id=6652/12844/13668
+    shoulder=,id=271481,bonus_id=6652/12846/13694/13697
+    chest=,id=271486,bonus_id=6652/12846/13690/13698
+    waist=,id=272253,bonus_id=6652/12845/13662/13696
+    legs=,id=271482,bonus_id=6652/12843/13334/13693/13698
+    feet=,id=272248,bonus_id=6652/12846/13662
+    wrist=,id=272254,bonus_id=6652/12844/13662/13696
+    hands=,id=271484,bonus_id=6652/12844/13691/13697
+    finger1=,id=272147,bonus_id=6652/12844/13668
+    finger2=,id=272148,bonus_id=6652/12842/13668
+    trinket1=,id=270167,bonus_id=6652/12844/13333
+    trinket2=,id=274495,bonus_id=6652/12843
+    back=,id=251190,bonus_id=6652/12699/12844/13440/13662
+    main_hand=,id=272266,bonus_id=6652/12846
+    off_hand=,id=272276,bonus_id=6652/12846
+  goal raiding
+  .bots logout Argyllcx
+
+bot Keelordx voidelf male mage frost 90
+  gear
+    head=,id=271564,bonus_id=6652/12846/13440/13692/13696/13698
+    neck=,id=268265,bonus_id=6652/12838/13333/13668/13987
+    shoulder=,id=271562,bonus_id=6652/12846/13694/13697
+    chest=,id=271567,bonus_id=6652/12846/13690/13698
+    waist=,id=272237,bonus_id=6652/12842/13662/13696
+    legs=,id=271563,bonus_id=6652/12846/13334/13693/13698
+    feet=,id=272232,bonus_id=6652/12842/13662
+    wrist=,id=272238,bonus_id=6652/12846/13662/13696
+    hands=,id=271565,bonus_id=1574/6652/12846/13691/13697
+    finger1=,id=251148,bonus_id=6652/12699/12845/13440/13668
+    finger2=,id=272150,bonus_id=6652/12843/13668
+    trinket1=,id=250215,bonus_id=6652/12699/12846/13440
+    trinket2=,id=270164,bonus_id=6652/12846/13333
+    back=,id=272225,bonus_id=6652/12842/13662
+    main_hand=,id=272266,bonus_id=6652/12846
+    off_hand=,id=272275,bonus_id=6652/12846
+  goal raiding
+  .bots logout Keelorcx
+
+bot Gregorydx human male hunter marksmanship 90
+  gear
+    head=,id=271492,bonus_id=6652/12846/13440/13692/13696/13698
+    neck=,id=272229,bonus_id=6652/12846/13668
+    shoulder=,id=271490,bonus_id=6652/12846/13694/13697
+    chest=,id=271495,bonus_id=6652/12846/13690/13698
+    waist=,id=272253,bonus_id=6652/12844/13662/13696
+    legs=,id=271491,bonus_id=6652/12846/13693/13698
+    feet=,id=272248,bonus_id=6652/12846/13662
+    wrist=,id=272254,bonus_id=6652/12846/13662/13696
+    hands=,id=271493,bonus_id=6652/12846/13691/13697
+    finger1=,id=272147,bonus_id=6652/12846/13668
+    finger2=,id=272148,bonus_id=6652/12842/13668
+    trinket1=,id=274493,bonus_id=6652/12842
+    trinket2=,id=251785,bonus_id=6652/12842
+    back=,id=271487,bonus_id=1571/6652/12845
+    main_hand=,id=272278,bonus_id=6652/12846
+  goal raiding
+  .bots logout Gregorycx
+
+bot Wgdruiddx worgen male druid balance 90
+  gear
+    head=,id=271528,bonus_id=6652/12846/13692/13696/13698
+    neck=,id=272229,bonus_id=40/12834/13668
+    shoulder=,id=271526,bonus_id=6652/12846/13694/13697
+    chest=,id=271531,bonus_id=6652/12846/13690/13698
+    waist=,id=272245,bonus_id=6652/12846/13662/13696
+    legs=,id=271527,bonus_id=41/12846/13693/13698
+    feet=,id=272240,bonus_id=40/12838/13662
+    wrist=,id=272246,bonus_id=6652/12846/13662/13696
+    hands=,id=271529,bonus_id=6652/12846/13691/13697
+    finger1=,id=272147,bonus_id=6652/12846/13668
+    finger2=,id=272150,bonus_id=6652/12841/13668
+    trinket1=,id=270164,bonus_id=6652/12838/13333
+    trinket2=,id=274493,bonus_id=6652/12846
+    back=,id=272230,bonus_id=6652/12841/13662
+    main_hand=,id=271092,bonus_id=6652/12853/13334
+    off_hand=,id=272275,bonus_id=6652/12846
+  goal raiding
+  .bots logout Wgdruidcx
+
+bot Sarsamdx nightelf male druid balance 90
+  gear
+    head=,id=271528,bonus_id=6652/12846/13692/13696/13698
+    neck=,id=272229,bonus_id=40/12834/13668
+    shoulder=,id=271526,bonus_id=6652/12846/13694/13697
+    chest=,id=271531,bonus_id=6652/12846/13690/13698
+    waist=,id=272245,bonus_id=6652/12846/13662/13696
+    legs=,id=271527,bonus_id=41/12846/13693/13698
+    feet=,id=272240,bonus_id=40/12838/13662
+    wrist=,id=272246,bonus_id=6652/12846/13662/13696
+    hands=,id=271529,bonus_id=6652/12846/13691/13697
+    finger1=,id=272147,bonus_id=6652/12846/13668
+    finger2=,id=272150,bonus_id=6652/12841/13668
+    trinket1=,id=270164,bonus_id=6652/12838/13333
+    trinket2=,id=274493,bonus_id=6652/12846
+    back=,id=272230,bonus_id=6652/12841/13662
+    main_hand=,id=271092,bonus_id=6652/12853/13334
+    off_hand=,id=272275,bonus_id=6652/12846
+  goal raiding
+  .bots logout Sarsamcx
+
+bot Hrdruiddx haranir male druid balance 90
+  gear
+    head=,id=271528,bonus_id=6652/12846/13440/13692/13696/13698
+    neck=,id=268265,bonus_id=6652/12854/13334/13668/13987
+    shoulder=,id=271526,bonus_id=6652/12846/13694/13697
+    chest=,id=271531,bonus_id=6652/12846/13690/13698
+    waist=,id=272245,bonus_id=6652/12841/13662/13696
+    legs=,id=271527,bonus_id=6652/12846/13693/13698
+    feet=,id=271530,bonus_id=43/12846
+    wrist=,id=272246,bonus_id=6652/12843/13662/13696
+    hands=,id=271529,bonus_id=6652/12846/13691/13697
+    finger1=,id=272147,bonus_id=6652/12846/13668
+    finger2=,id=272150,bonus_id=6652/12846/13668
+    trinket1=,id=270164,bonus_id=6652/12846/13333/13696
+    trinket2=,id=273796,bonus_id=6652/12699/12838/13439
+    back=,id=271523,bonus_id=1574/6652/12850/13334
+    main_hand=,id=272270,bonus_id=6652/12846
+    off_hand=,id=272275,bonus_id=6652/12846
+  goal raiding
+  .bots logout Hrdruidcx
+
+bot Yvesdx human male warlock affliction 90
+  gear
+    head=,id=271546,bonus_id=6652/12846/13692/13696/13698
+    neck=,id=272228,bonus_id=6652/12845/13668
+    shoulder=,id=271544,bonus_id=1558/6652/12841/13694/13697
+    chest=,id=271549,bonus_id=1574/6652/12846/13690/13698
+    waist=,id=272237,bonus_id=6652/12842/13662/13696
+    legs=,id=271545,bonus_id=1574/6652/12846/13693/13698
+    feet=,id=272232,bonus_id=6652/12838/13662
+    wrist=,id=272238,bonus_id=6652/12842/13662/13696
+    hands=,id=271547,bonus_id=6652/12842/13691/13697
+    finger1=,id=272150,bonus_id=6652/12846/13668
+    finger2=,id=251513,bonus_id=8960/12214/12497/13667/13751/13836/14001
+    trinket1=,id=251792,bonus_id=6652/12846
+    trinket2=,id=274493,bonus_id=6652/12844
+    back=,id=272226,bonus_id=6652/12846/13662
+    main_hand=,id=272266,bonus_id=6652/12846
+    off_hand=,id=272275,bonus_id=6652/12846
+  goal raiding
+  .bots logout Yvescx
+
+bot Joeldx human male warlock affliction 90
+  gear
+    head=,id=271546,bonus_id=6652/12846/13692/13696/13698
+    neck=,id=272228,bonus_id=6652/12845/13668
+    shoulder=,id=271544,bonus_id=1558/6652/12841/13694/13697
+    chest=,id=271549,bonus_id=1574/6652/12846/13690/13698
+    waist=,id=272237,bonus_id=6652/12842/13662/13696
+    legs=,id=271545,bonus_id=1574/6652/12846/13693/13698
+    feet=,id=272232,bonus_id=6652/12838/13662
+    wrist=,id=272238,bonus_id=6652/12842/13662/13696
+    hands=,id=271547,bonus_id=6652/12842/13691/13697
+    finger1=,id=272150,bonus_id=6652/12846/13668
+    finger2=,id=251513,bonus_id=8960/12214/12497/13667/13751/13836/14001
+    trinket1=,id=251792,bonus_id=6652/12846
+    trinket2=,id=274493,bonus_id=6652/12844
+    back=,id=272226,bonus_id=6652/12846/13662
+    main_hand=,id=272266,bonus_id=6652/12846
+    off_hand=,id=272275,bonus_id=6652/12846
+  goal raiding
+  .bots logout Joelcx
+
+bot Kevyndx human male hunter beastmastery 90
+  gear
+    head=,id=271492,bonus_id=6652/12846/13440/13692/13696/13698
+    neck=,id=272229,bonus_id=6652/12846/13668
+    shoulder=,id=271490,bonus_id=6652/12846/13694/13697
+    chest=,id=271495,bonus_id=6652/12846/13690/13698
+    waist=,id=272253,bonus_id=6652/12844/13662/13696
+    legs=,id=271491,bonus_id=6652/12846/13693/13698
+    feet=,id=272248,bonus_id=6652/12846/13662
+    wrist=,id=272254,bonus_id=6652/12846/13662/13696
+    hands=,id=271493,bonus_id=6652/12846/13691/13697
+    finger1=,id=272147,bonus_id=6652/12846/13668
+    finger2=,id=272148,bonus_id=6652/12842/13668
+    trinket1=,id=274493,bonus_id=6652/12842
+    trinket2=,id=251785,bonus_id=6652/12842
+    back=,id=271487,bonus_id=1571/6652/12845
+    main_hand=,id=272278,bonus_id=6652/12846
+  goal raiding
+  .bots logout Kevyncx
+
+bot Maddoxdx human male rogue outlaw 90
+  gear
+    head=,id=273791,bonus_id=42/12699/12846/13440/13662/13696
+    neck=,id=272229,bonus_id=6652/12846/13668
+    shoulder=,id=272244,bonus_id=6652/12846/13662
+    chest=,id=251226,bonus_id=6652/12699/12846/13440/13662
+    waist=,id=275513,bonus_id=6652/12844/13662/13696
+    legs=,id=277783,bonus_id=41/12838/13662
+    feet=,id=251153,bonus_id=6652/12699/12838/13440/13662
+    wrist=,id=272246,bonus_id=6652/12843/13662/13696
+    hands=,id=272241,bonus_id=6652/12842/13662
+    finger1=,id=279010,bonus_id=6652/12838/13668
+    finger2=,id=272150,bonus_id=6652/12844/13668
+    trinket1=,id=274497,bonus_id=41/12838
+    trinket2=,id=248583,bonus_id=6652/12844/13183
+    back=,id=272230,bonus_id=6652/12842/13662
+    off_hand=,id=275535,bonus_id=6652/12844
+  goal raiding
+  .bots logout Maddoxcx
+
+bot Andersdx human male monk windwalker 90
+  gear
+    head=,id=271519,bonus_id=1571/6652/12849/13692/13696/13698
+    neck=,id=272229,bonus_id=6652/12846/13668
+    shoulder=,id=271517,bonus_id=1587/6652/12854/13440/13694/13697
+    chest=,id=271522,bonus_id=6652/12846/13690/13698
+    waist=,id=271516,bonus_id=1564/6652/12843/13696
+    legs=,id=271518,bonus_id=1564/6652/12843/13440/13693/13698
+    feet=,id=244569,bonus_id=8793/8960/12214/12384/12497/13667/13751/13836/14001
+    wrist=,id=244576,bonus_id=8790/12214/12497/12715/13667/13696/13751/13835/14001
+    hands=,id=271520,bonus_id=6652/12844/13440/13691/13697
+    finger1=,id=240949,bonus_id=8792/12214/12497/13667/13751/13836/14001
+    finger2=,id=159459,bonus_id=6652/12699/12843/13440/13668
+    trinket1=,id=274495,bonus_id=6652/12842
+    trinket2=,id=273796,bonus_id=6652/12699/12843/13440
+    back=,id=251190,bonus_id=6652/12699/12842/13440/13662
+    main_hand=,id=245770,bonus_id=8793/8960/12214/12497/13640/13667/13751/13836/14004
+  goal raiding
+  .bots logout Anderscx
+
+bot Kozaldx dracthyr alliance male evoker devastation 90
+  gear
+    head=,id=244579,bonus_id=8791/8960/12214/12384/12497/13667/13696/13751/13836/14001
+    neck=,id=272229,bonus_id=6652/12838/13668
+    shoulder=,id=271499,bonus_id=6652/12846/13694/13697
+    chest=,id=271504,bonus_id=6652/12846/13690/13698
+    waist=,id=251155,bonus_id=6652/12699/12846/13440/13662/13696
+    legs=,id=271500,bonus_id=6652/12846/13693/13698
+    feet=,id=159371,bonus_id=6652/12699/12843/13440/13662
+    wrist=,id=159380,bonus_id=41/12699/12843/13440/13662/13696
+    hands=,id=271502,bonus_id=6652/12846/13691/13697
+    finger1=,id=252258,bonus_id=6652/12699/12843/13440/13668
+    finger2=,id=273792,bonus_id=42/12699/12842/13440/13668
+    trinket1=,id=273796,bonus_id=6652/12846
+    trinket2=,id=270167,bonus_id=6652/12846/13334
+    back=,id=272225,bonus_id=6652/12841/13662
+    main_hand=,id=273778,bonus_id=6652/12854
+    off_hand=,id=245769,bonus_id=8790/8960/12214/12497/12693/13667/13751/13835/14001
+  goal raiding
+  .bots logout Kozalcx
+
+bot Wgmagedx worgen male mage arcane 90
+  gear
+    head=,id=271564,bonus_id=6652/12846/13440/13692/13696/13698
+    neck=,id=268265,bonus_id=6652/12838/13333/13668/13987
+    shoulder=,id=271562,bonus_id=6652/12846/13694/13697
+    chest=,id=271567,bonus_id=6652/12846/13690/13698
+    waist=,id=272237,bonus_id=6652/12842/13662/13696
+    legs=,id=271563,bonus_id=6652/12846/13334/13693/13698
+    feet=,id=272232,bonus_id=6652/12842/13662
+    wrist=,id=272238,bonus_id=6652/12846/13662/13696
+    hands=,id=271565,bonus_id=1574/6652/12846/13691/13697
+    finger1=,id=251148,bonus_id=6652/12699/12845/13440/13668
+    finger2=,id=272150,bonus_id=6652/12843/13668
+    trinket1=,id=250215,bonus_id=6652/12699/12846/13440
+    trinket2=,id=270164,bonus_id=6652/12846/13333
+    back=,id=272225,bonus_id=6652/12842/13662
+    main_hand=,id=272266,bonus_id=6652/12846
+    off_hand=,id=272275,bonus_id=6652/12846
+  goal raiding
+  .bots logout Wgmagecx
+
+bot Wghuntdx worgen male hunter survival 90
+  gear
+    head=,id=271492,bonus_id=6652/12838/13439/13692/13696/13698
+    neck=,id=251234,bonus_id=6652/12699/12838/13439/13668
+    shoulder=,id=271490,bonus_id=6652/12846/13334/13694/13697
+    chest=,id=271495,bonus_id=1574/6652/12846/13334/13690/13698
+    waist=,id=272253,bonus_id=6652/12846/13662/13696
+    legs=,id=271491,bonus_id=6652/12849/13334/13693/13698
+    feet=,id=272248,bonus_id=6652/12846/13662
+    wrist=,id=276532,bonus_id=12838/13662/13696
+    hands=,id=271493,bonus_id=41/12846/13691/13697
+    finger1=,id=272149,bonus_id=6652/12838/13668
+    finger2=,id=272148,bonus_id=12846/13668
+    trinket1=,id=270175,bonus_id=6652/12846/13333
+    trinket2=,id=251785,bonus_id=6652/12846
+    back=,id=272225,bonus_id=6652/12846/13662
+    main_hand=,id=268215,bonus_id=6652/12846/13333/13846
+  goal raiding
+  .bots logout Wghuntcx
