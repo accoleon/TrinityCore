@@ -1,6 +1,25 @@
 # A five-bot party: three Holy Paladins from the library template, one pasted /simc Frost Mage, one Arms Warrior
 # holding quest 79437 (Knot My Problem) at 1/3 in Stormwind.
-include library/paladin-holy.p50.stage
+# Holy Paladin, level 90: the holy-herald-mplus loadout (bot_talent_named_build) and run 4 Raiford's gear.
+template HolyPaladin
+  spec Holy
+  talents CEEAAAAAAAAAAAAAAAAAAAAAAAAAALAwMAADWGzMzMjZmZBGDLjNzsY0EDjZmhxslBgBgNwGLzMzsMbzMzWDAAAwCLMzwmHAmxgZAAMzwMGjGA
+  gear
+    head=,id=271465,bonus_id=6652/12846/13692/13696/13698
+    neck=,id=272229,bonus_id=6652/12846/13668
+    shoulder=,id=271463,bonus_id=6652/12846/13694/13697
+    chest=,id=271468,bonus_id=6652/12846/13690/13698
+    waist=,id=272261,bonus_id=6652/12846/13662/13696
+    legs=,id=271464,bonus_id=6652/12846/13693/13698
+    feet=,id=272256,bonus_id=6652/12846/13662
+    wrist=,id=272262,bonus_id=6652/12846/13662/13696
+    hands=,id=271466,bonus_id=6652/12846/13691/13697
+    finger1=,id=272150,bonus_id=6652/12842/13668
+    finger2=,id=272149,bonus_id=6652/12846/13668
+    trinket1=,id=274493,bonus_id=6652/12846
+    trinket2=,id=265657,bonus_id=6652/12846
+    back=,id=272225,bonus_id=6652/12843/13662
+    main_hand=,id=237846,bonus_id=8791/12214/12497/12715/13751/13836/14004
 
 defaults
   level 90
