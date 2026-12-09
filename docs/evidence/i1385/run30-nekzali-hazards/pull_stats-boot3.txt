@@ -1,0 +1,45 @@
+encounter 9: instance 3, wipe, 569.8 s
+  Soulcoil Well 1290390 hits: 12 on 4 members; bands 0-60 s 0, 60-300 s 5, 300+ s 7
+    t= 145.0 Halseyar at 8.5 yd (196.6, 1.7)
+    t= 149.0 Halseyar at 8.5 yd (196.7, 2.3)
+    t= 151.0 Halseyar at 9.1 yd (196.1, 2.1)
+    t= 153.0 Halseyar at 8.8 yd (196.6, 3.1)
+    t= 157.0 Halseyar at 8.9 yd (196.0, 0.7)
+    t= 300.0 Halseyar at 9.7 yd (206.0, -9.6)
+    t= 302.0 Halseyar at 10.3 yd (207.4, -9.9)
+    t= 344.0 Kozalar at 7.1 yd (211.0, -3.6)
+    t= 374.0 Yvesar at 9.8 yd (213.7, 4.5)
+    t= 375.0 Yvesar at 9.8 yd (213.7, 4.5)
+    t= 401.0 Halseyar at 8.9 yd (203.7, -8.7)
+    t= 524.0 Joelar at 8.3 yd (196.9, -2.1)
+  Essence Rend removals: 17; Latent Cultist burst 1292899 hits: 3 (bearer itself 1, other members 2); burst-spot escapes (avoid ground 1292899): 28
+    burst t=  80.6 Kozalar at (209.8, 13.8) other
+    burst t=  80.6 Hrdruidar at (210.6, 16.8) other
+    burst t= 373.7 Elrondar at (201.0, 19.8) own
+  Latent Cultist area 1288554 deaths: 2
+    t= 425.9 Yvesar at (211.9, 19.0), 20.1 yd from the well
+    t= 515.5 Andersar at (200.7, 11.7), 12.3 yd from the well
+  carried_no_spot: 5
+  deaths by spell: 1292034:8, 1284109:8, 1288772:4, 1287434:3, 1288554:2, 0:2, 1294729:1
+encounter 10: instance 4, kill, 471.0 s
+  Soulcoil Well 1290390 hits: 8 on 3 members; bands 0-60 s 0, 60-300 s 7, 300+ s 1
+    t=  78.0 Hrwarras at 6.7 yd (198.8, 3.0)
+    t= 157.0 Halseyas at 8.5 yd (196.4, -1.1)
+    t= 159.0 Halseyas at 8.4 yd (196.5, 0.1)
+    t= 161.0 Halseyas at 8.6 yd (196.4, 1.1)
+    t= 235.0 Halseyas at 9.6 yd (209.4, 8.6)
+    t= 246.0 Elrondas at 9.8 yd (211.5, 7.3)
+    t= 249.0 Elrondas at 10.3 yd (215.2, -0.9)
+    t= 312.0 Halseyas at 9.5 yd (203.8, -9.4)
+  Essence Rend removals: 23; Latent Cultist burst 1292899 hits: 6 (bearer itself 6, other members 0); burst-spot escapes (avoid ground 1292899): 28
+    burst t= 120.6 Sarsamas at (228.4, 4.8) own
+    burst t= 387.6 Wgwarras at (226.0, -18.2) own
+    burst t= 387.6 Wgwarras at (226.0, -18.2) own
+    burst t= 387.6 Zenetas at (222.5, -21.8) own
+    burst t= 467.6 Wghuntas at (200.4, -23.8) own
+    burst t= 467.6 Gregoryas at (204.7, -34.6) own
+  Latent Cultist area 1288554 deaths: 2
+    t= 391.6 Wgwarras at (226.0, -18.2), 28.0 yd from the well
+    t= 455.9 Joelas at (209.9, 22.6), 23.0 yd from the well
+  carried_no_spot: 2
+  deaths by spell: 1292899:2, 1292034:2, 1288554:2
