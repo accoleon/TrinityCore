@@ -2108,7 +2108,7 @@ private:
     /// soon as the bot is in range of it. This covers the gameobjects whose objective no creature can deliver and whose click Zygor's line
     /// names but the route does not carry.
     /// A chest that is the loot source of an open, short ITEM objective of the quest: the click path loots it.
-    bool ChestSourcesShortItemObjective(Player* bot, uint32 questId, GameObject* go);
+    static bool ChestSourcesShortItemObjective(Player* bot, uint32 questId, uint32 goEntry);
     bool CreditGameObjectDeliveredObjective(Player* bot, State& state, BotGuideStep const& step);
 
     /// The spawn-less MONSTER objective delivered by a *text emote* at a creature
