@@ -1,0 +1,27 @@
+# After the fix: Windwalker Monk alone at the lone Raider's Training Dummy (spawn 850249): the wing 1 Windwalker's gear, default talent build (no talents line: the saved export string drops Whirling Dragon Punch and Killing Spree), placed in melee reach.
+defaults
+  level 90
+  goal none
+
+bot Anderswwb human male monk windwalker
+  spec windwalker
+  .bots give Anderswwb 271519 1 0 1571;6652;12849;13692;13696;13698 0
+  .bots give Anderswwb 272229 1 0 6652;12846;13668 1
+  .bots give Anderswwb 271517 1 0 1587;6652;12854;13440;13694;13697 2
+  .bots give Anderswwb 271522 1 0 6652;12846;13690;13698 4
+  .bots give Anderswwb 271516 1 0 1564;6652;12843;13696 5
+  .bots give Anderswwb 271518 1 0 1564;6652;12843;13440;13693;13698 6
+  .bots give Anderswwb 244569 1 0 8793;8960;12214;12384;12497;13667;13751;13836;14001 7
+  .bots give Anderswwb 244576 1 0 8790;12214;12497;12715;13667;13696;13751;13835;14001 8
+  .bots give Anderswwb 271520 1 0 6652;12844;13440;13691;13697 9
+  .bots give Anderswwb 240949 1 0 8792;12214;12497;13667;13751;13836;14001 10
+  .bots give Anderswwb 159459 1 0 6652;12699;12843;13440;13668 11
+  .bots give Anderswwb 274495 1 0 6652;12842 12
+  .bots give Anderswwb 273796 1 0 6652;12699;12843;13440 13
+  .bots give Anderswwb 251190 1 0 6652;12699;12842;13440;13662 14
+  .bots give Anderswwb 245770 1 0 8793;8960;12214;12497;13640;13667;13751;13836;14004 15
+  .bots give Anderswwb 193766 1 0 6652;12699;12849;13440 16
+  at 0 -8749 358.5 101.4
+  # The bot opens a questing trip at login before the stage's goal none lands and walks it off; this places it again after the goal.
+  .bots teleport Anderswwb -8749 358.5 101.4 0
+  .bots target Anderswwb victim spawn 850249

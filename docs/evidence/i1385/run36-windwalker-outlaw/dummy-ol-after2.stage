@@ -1,0 +1,26 @@
+# After the fix: Outlaw Rogue alone at the lone Raider's Training Dummy (spawn 850249): the wing 1 Outlaw's gear, default talent build (no talents line: the saved export string drops Whirling Dragon Punch and Killing Spree), placed in melee reach.
+defaults
+  level 90
+  goal none
+
+bot Maddoxolb human male rogue outlaw
+  spec outlaw
+  .bots give Maddoxolb 273791 1 0 42;12699;12846;13440;13662;13696 0
+  .bots give Maddoxolb 272229 1 0 6652;12846;13668 1
+  .bots give Maddoxolb 272244 1 0 6652;12846;13662 2
+  .bots give Maddoxolb 251226 1 0 6652;12699;12846;13440;13662 4
+  .bots give Maddoxolb 275513 1 0 6652;12844;13662;13696 5
+  .bots give Maddoxolb 277783 1 0 41;12838;13662 6
+  .bots give Maddoxolb 251153 1 0 6652;12699;12838;13440;13662 7
+  .bots give Maddoxolb 272246 1 0 6652;12843;13662;13696 8
+  .bots give Maddoxolb 272241 1 0 6652;12842;13662 9
+  .bots give Maddoxolb 279010 1 0 6652;12838;13668 10
+  .bots give Maddoxolb 272150 1 0 6652;12844;13668 11
+  .bots give Maddoxolb 274497 1 0 41;12838 12
+  .bots give Maddoxolb 248583 1 0 6652;12844;13183 13
+  .bots give Maddoxolb 272230 1 0 6652;12842;13662 14
+  .bots give Maddoxolb 275535 1 0 6652;12844 16
+  at 0 -8749 364 101.4
+  # The bot opens a questing trip at login before the stage's goal none lands and walks it off; this places it again after the goal.
+  .bots teleport Maddoxolb -8749 364 101.4 0
+  .bots target Maddoxolb victim spawn 850249

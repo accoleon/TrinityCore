@@ -25,9 +25,8 @@ when knows(115203) and self_level >= 28 and ready(115203) and in_combat and self
 # Single-target priority after SimulationCraft's midnight Windwalker list (default_st). Chi is power(12); energy is power(3).
 # Mastery: Combo Strikes rewards an ability that is not a repeat of the previous one, so each generator and spender skips a
 # repeat of last_cast_spell_id. Tiger Palm costs 50 energy and gives 2 chi.
-# Zenith (charges): on cooldown in combat; Zenith Stomp 1272696 replaces it while the Zenith buff is up.
+# Zenith (charges): on cooldown in combat; the Zenith Stomp talent stomps on activation.
 when knows(1249625) and ready(1249625) and in_combat and victim and not has_aura(1249625) -> cast 1249625
-when has_aura(1249625) and ready(1272696) and in_combat and victim and power(12) < 4 and last_cast_spell_id != 1272696 -> cast 1272696
 # Touch of Death
 when knows(322109) and ready(322109) and in_combat -> cast 322109
 # Whirling Dragon Punch: usable while Rising Sun Kick and Fists of Fury are both on cooldown (the 196742 aura)
