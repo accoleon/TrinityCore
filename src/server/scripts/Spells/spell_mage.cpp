@@ -368,7 +368,7 @@ class spell_mage_arcane_barrage : public SpellScript
             int32 perStack = prismatic->GetAmount();
             if (AuraEffect const* more = caster->GetAuraEffect(SPELL_MAGE_PRISMATIC_BOLT_CHANCE, EFFECT_1))
                 perStack += more->GetAmount();
-            if (roll_chance_i(perStack * _salvo))
+            if (roll_chance(perStack * _salvo))
                 caster->CastSpell(caster, SPELL_MAGE_PRISMATIC_BOLT_OVERRIDE, CastSpellExtraArgsInit{
                     .TriggerFlags = TRIGGERED_FULL_MASK,
                     .TriggeringSpell = GetSpell()
@@ -376,7 +376,7 @@ class spell_mage_arcane_barrage : public SpellScript
         }
 
         if (AuraEffect const* orbBarrage = caster->GetAuraEffect(SPELL_MAGE_ORB_BARRAGE, EFFECT_0))
-            if (roll_chance_i(orbBarrage->GetAmount() * _salvo))
+            if (roll_chance(orbBarrage->GetAmount() * _salvo))
                 caster->CastSpell(caster, SPELL_MAGE_ARCANE_ORB, CastSpellExtraArgsInit{
                     .TriggerFlags = TRIGGERED_FULL_MASK,
                     .TriggeringSpell = GetSpell()
