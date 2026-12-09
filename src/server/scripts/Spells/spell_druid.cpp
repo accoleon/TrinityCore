@@ -355,6 +355,44 @@ protected:
     bool ToCatForm() const override { return false; }
 };
 
+// 78674 - Starsurge
+// 191034 - Starfall
+class spell_dru_starweaver : public SpellScript
+{
+    static constexpr uint32 SPELL_DRUID_STARWEAVER = 393940;
+    static constexpr uint32 SPELL_DRUID_STARWEAVERS_WARP = 393942;
+    static constexpr uint32 SPELL_DRUID_STARWEAVERS_WEFT = 393944;
+    static constexpr uint32 SPELL_DRUID_STARSURGE_BALANCE = 78674;
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellEffect({ { SPELL_DRUID_STARWEAVER, EFFECT_1 } })
+            && ValidateSpellInfo({ SPELL_DRUID_STARWEAVERS_WARP, SPELL_DRUID_STARWEAVERS_WEFT });
+    }
+
+    bool Load() override
+    {
+        return GetCaster()->HasAura(SPELL_DRUID_STARWEAVER);
+    }
+
+    void HandleProc()
+    {
+        Unit* caster = GetCaster();
+        AuraEffect const* chance = caster->GetAuraEffect(SPELL_DRUID_STARWEAVER,
+            GetSpellInfo()->Id == SPELL_DRUID_STARSURGE_BALANCE ? EFFECT_0 : EFFECT_1);
+        if (!chance || !roll_chance(chance->GetAmount()))
+            return;
+
+        caster->CastSpell(caster, GetSpellInfo()->Id == SPELL_DRUID_STARSURGE_BALANCE ? SPELL_DRUID_STARWEAVERS_WARP : SPELL_DRUID_STARWEAVERS_WEFT,
+            CastSpellExtraArgsInit{ .TriggerFlags = TRIGGERED_IGNORE_CAST_IN_PROGRESS | TRIGGERED_DONT_REPORT_CAST_ERROR, .TriggeringSpell = GetSpell() });
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_dru_starweaver::HandleProc);
+    }
+};
+
 // 203953 - Brambles - SPELL_DRUID_BRAMBLES_PASSIVE
 class spell_dru_brambles : public AuraScript
 {
@@ -3379,6 +3417,7 @@ void AddSC_druid_spell_scripts()
     RegisterSpellScript(spell_dru_spring_blossoms);
     RegisterSpellScript(spell_dru_stampeding_roar);
     RegisterSpellScript(spell_dru_starfall_dummy);
+    RegisterSpellScript(spell_dru_starweaver);
     RegisterSpellScript(spell_dru_stellar_flare);
     RegisterSpellScript(spell_dru_sudden_ambush);
     RegisterSpellScript(spell_dru_sunfire);
