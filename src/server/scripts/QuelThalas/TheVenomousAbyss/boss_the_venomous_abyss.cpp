@@ -2979,7 +2979,8 @@ struct npc_venomous_abyss_timed_add : public ScriptedAI
         }
     }
 
-    // The adds players stand on or beside but never attack.
+    // The adds players stand on or beside, or kite, but never attack: a Manifestation of Dread chases the player it
+    // fixates and takes no damage.
     bool Untargetable() const
     {
         switch (me->GetEntry())
@@ -2987,6 +2988,7 @@ struct npc_venomous_abyss_timed_add : public ScriptedAI
             case NPC_SPECTRAL_COIL:
             case NPC_COALESCED_VENOM:
             case NPC_SOUL_FRAGMENT:
+            case NPC_MANIFESTATION_OF_DREAD:
                 return true;
             default:
                 return false;
