@@ -49,7 +49,8 @@ class Unit;
 ///     on the boss's side, spread over an arc;
 ///   * carried aura: a member carrying `Aura` (an aura that ends in an area at the bearer) drops it at least
 ///     `MinYd` from the disk's centre; a dispel of it waits until the bearer is `DispelMinYd` from the centre and no
-///     other member stands within `DispelClearYd` of it;
+///     other member stands within `DispelClearYd` of it; when it ends, its `BurstSpell` lands at the bearer's spot
+///     `BurstDelayMs` later, and the spot is a ground hazard until then;
 ///   * walk out: the target of a creature's `CastSpell` (and the carrier of its aura) walks `Yards` from the other
 ///     members for the cast and its aura; the others do not follow.
 namespace BotEncounter
@@ -86,6 +87,10 @@ namespace BotEncounter
         float MinYd = 0.0f;
         float DispelMinYd = 0.0f;
         float DispelClearYd = 0.0f;
+        // The burst the aura's end leaves at the bearer's spot and the time it takes to land: a ground hazard there
+        // from the aura's end until it lands (0: none).
+        uint32 BurstSpell = 0;
+        uint32 BurstDelayMs = 0;
     };
 
     struct WalkOutRule
@@ -127,9 +132,19 @@ namespace BotEncounter
     /// A walk from (fromX, fromY) to (toX, toY) whose straight line crosses the disk grown by `clearance` goes round
     /// it: true and the next waypoint on the disk's rim, on the shorter side. False when the line stays outside.
     bool NoGoDetour(NoGo const& noGo, float clearance, float fromX, float fromY, float toX, float toY, float& wx, float& wy);
+    /// The same round a disk of `radius` at (cx, cy).
+    bool CircleDetour(float cx, float cy, float radius, float fromX, float fromY, float toX, float toY, float& wx, float& wy);
     /// A walk of `bot` to (x, y, z) that crosses the no-go disk of its engaged encounter is rewritten to the next waypoint
-    /// round it, and a walk from outside to a point inside it stops at the rim; true when it was.
-    bool DetourFor(Player const* bot, float& x, float& y, float& z);
+    /// round it, a walk from outside to a point inside it stops at the rim, and a walk that starts inside the disk grown
+    /// by the bot's clearance and would go deeper leaves by the nearest rim point. A walk that crosses a ground hazard
+    /// of the fight goes round it, and one that ends inside it stops at its edge on the bot's side. True when rewritten.
+    bool DetourFor(Player* bot, float& x, float& y, float& z);
+    /// Whether `target` stands inside the engaged no-go disk where `bot` cannot hit it in melee from outside the disk
+    /// (too deep in it, or on another floor: the well's pit). The encounter's bosses never count (the tank's stand
+    /// takes them out of the disk).
+    bool MeleeUnreachableInNoGo(Player const* bot, Unit const* target);
+    /// The policy's carried aura ended on a living `bearer`: its burst spot is a ground hazard until the burst lands.
+    void NoteCarriedEnd(Player* bearer, uint32 auraId);
     /// Whether a dispel of `auraId` on `unit` waits (the policy's carried aura while the bearer is too near the disk
     /// or another member).
     bool DispelHeld(Unit const* unit, uint32 auraId);
