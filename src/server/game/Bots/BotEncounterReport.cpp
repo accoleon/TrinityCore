@@ -564,7 +564,11 @@ void BotEncounterReport::OnCast(BotEncounterBook* book, Unit* caster, Spell cons
         return;
 
     SpellInfo const* const info = spell->GetSpellInfo();
-    if (std::max(info->RecoveryTime, info->CategoryRecoveryTime) >= NoteCooldownMinMs)
+    uint32 recovery = std::max(info->RecoveryTime, info->CategoryRecoveryTime);
+    if (info->ChargeCategoryId)
+        if (SpellCategoryEntry const* charge = sSpellCategoryStore.LookupEntry(info->ChargeCategoryId))
+            recovery = std::max(recovery, uint32(std::max(charge->ChargeRecoveryTime, 0)));
+    if (recovery >= NoteCooldownMinMs)
         book->Notes.push_back({ now - book->OpenedMs, "cooldown", double(info->Id),
             Trinity::StringFormat("{} ({}) {}", owner->GetName(), RoleOf(owner), info->SpellName ? (*info->SpellName)[LOCALE_enUS] : "?") });
 

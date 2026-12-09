@@ -1,0 +1,619 @@
+# Run 32 round 2: run 29's wing 1 roster under fresh names (suffix 'at'); the round 1 roster (suffix 'ar') logs out.
+
+defaults
+  level 90
+  goal raiding
+
+bot Agdemat dwarf male shaman restoration
+  spec restoration
+  .bots logout Agdemar
+  .bots logout Yvesar
+  .bots logout Sarsamar
+  .bots logout Halseyar
+  .bots logout Fanleyar
+  .bots logout Kevynar
+  .bots logout Jaysonar
+  .bots logout Hrwarrar
+  .bots logout Hrdruidar
+  .bots logout Zenetar
+  .bots logout Kozalar
+  .bots logout Wgwarrar
+  .bots logout Wghuntar
+  .bots logout Wgdruidar
+  .bots logout Wgmagear
+  .bots logout Andersar
+  .bots logout Argyllar
+  .bots logout Joelar
+  .bots logout Gunnarar
+  .bots logout Korbanar
+  .bots logout Elrondar
+  .bots logout Keelorar
+  .bots logout Maddoxar
+  .bots logout Benesar
+  .bots logout Gregoryar
+  .bots logout Agdem
+  .bots logout Yves
+  .bots logout Sarsam
+  .bots logout Halsey
+  .bots logout Fanley
+  .bots logout Kevyn
+  .bots logout Jayson
+  .bots logout Hrwarr
+  .bots logout Hrdruid
+  .bots logout Zenet
+  .bots logout Kozal
+  .bots logout Wgwarr
+  .bots logout Wghunt
+  .bots logout Wgdruid
+  .bots logout Wgmage
+  .bots logout Anders
+  .bots logout Argyll
+  .bots logout Joel
+  .bots logout Gunnar
+  .bots logout Korban
+  .bots logout Elrond
+  .bots logout Keelor
+  .bots logout Maddox
+  .bots logout Benes
+  .bots logout Gregory
+  .bots give Agdemat 271483 1 0 6652;12846;13692;13696;13698 0
+  .bots give Agdemat 272228 1 0 6652;12846;13668 1
+  .bots give Agdemat 271481 1 0 6652;12846;13334;13694;13697 2
+  .bots give Agdemat 271486 1 0 6652;12846;13690;13698 4
+  .bots give Agdemat 272253 1 0 6652;12838;13662;13695 5
+  .bots give Agdemat 271482 1 0 6652;12846;13693;13698 6
+  .bots give Agdemat 268233 1 0 6652;12846;13334;13662 7
+  .bots give Agdemat 156029 1 0 7756;8902;12699;12846;13662;13695 8
+  .bots give Agdemat 271484 1 0 6652;12846;13334;13691;13697 9
+  .bots give Agdemat 272150 1 0 6652;12846;13668 10
+  .bots give Agdemat 272149 1 0 6652;12842;13668 11
+  .bots give Agdemat 270175 1 0 6652;12838;13333 12
+  .bots give Agdemat 274493 1 0 6652;12846 13
+  .bots give Agdemat 239656 1 0 8793;8960;12214;12384;12497;13667;13751;13836;14001 14
+  .bots give Agdemat 237850 1 0 8793;8960;12214;12497;13751;13771;13836;14001 15
+  .bots give Agdemat 272269 1 0 43;12846 16
+  .bots give Agdemat 272228 1 0 6652;12846;13668 1
+  .bots give Agdemat 271481 1 0 6652;12846;13334;13694;13697 2
+  .bots give Agdemat 271486 1 0 6652;12846;13690;13698 4
+  .bots give Agdemat 272253 1 0 6652;12838;13662;13695 5
+  .bots give Agdemat 271482 1 0 6652;12846;13693;13698 6
+  .bots give Agdemat 268233 1 0 6652;12846;13334;13662 7
+  .bots give Agdemat 156029 1 0 7756;8902;12699;12846;13662;13695 8
+  .bots give Agdemat 271484 1 0 6652;12846;13334;13691;13697 9
+
+bot Yvesat human male warlock affliction
+  spec affliction
+  .bots give Yvesat 271546 1 0 6652;12846;13692;13696;13698 0
+  .bots give Yvesat 272228 1 0 6652;12845;13668 1
+  .bots give Yvesat 271544 1 0 1558;6652;12841;13694;13697 2
+  .bots give Yvesat 271549 1 0 1574;6652;12846;13690;13698 4
+  .bots give Yvesat 272237 1 0 6652;12842;13662;13696 5
+  .bots give Yvesat 271545 1 0 1574;6652;12846;13693;13698 6
+  .bots give Yvesat 272232 1 0 6652;12838;13662 7
+  .bots give Yvesat 272238 1 0 6652;12842;13662;13696 8
+  .bots give Yvesat 271547 1 0 6652;12842;13691;13697 9
+  .bots give Yvesat 272150 1 0 6652;12846;13668 10
+  .bots give Yvesat 251513 1 0 8960;12214;12497;13667;13751;13836;14001 11
+  .bots give Yvesat 251792 1 0 6652;12846 12
+  .bots give Yvesat 274493 1 0 6652;12844 13
+  .bots give Yvesat 272226 1 0 6652;12846;13662 14
+  .bots give Yvesat 272266 1 0 6652;12846 15
+  .bots give Yvesat 272275 1 0 6652;12846 16
+  .bots give Yvesat 272228 1 0 6652;12845;13668 1
+  .bots give Yvesat 271544 1 0 1558;6652;12841;13694;13697 2
+  .bots give Yvesat 271549 1 0 1574;6652;12846;13690;13698 4
+  .bots give Yvesat 272237 1 0 6652;12842;13662;13696 5
+  .bots give Yvesat 271545 1 0 1574;6652;12846;13693;13698 6
+  .bots give Yvesat 272232 1 0 6652;12838;13662 7
+
+bot Sarsamat nightelf male druid balance
+  spec balance
+  .bots give Sarsamat 271528 1 0 6652;12846;13692;13696;13698 0
+  .bots give Sarsamat 272229 1 0 40;12834;13668 1
+  .bots give Sarsamat 271526 1 0 6652;12846;13694;13697 2
+  .bots give Sarsamat 271531 1 0 6652;12846;13690;13698 4
+  .bots give Sarsamat 272245 1 0 6652;12846;13662;13696 5
+  .bots give Sarsamat 271527 1 0 41;12846;13693;13698 6
+  .bots give Sarsamat 272240 1 0 40;12838;13662 7
+  .bots give Sarsamat 272246 1 0 6652;12846;13662;13696 8
+  .bots give Sarsamat 271529 1 0 6652;12846;13691;13697 9
+  .bots give Sarsamat 272147 1 0 6652;12846;13668 10
+  .bots give Sarsamat 272150 1 0 6652;12841;13668 11
+  .bots give Sarsamat 270164 1 0 6652;12838;13333 12
+  .bots give Sarsamat 274493 1 0 6652;12846 13
+  .bots give Sarsamat 272230 1 0 6652;12841;13662 14
+  .bots give Sarsamat 271092 1 0 6652;12853;13334 15
+  .bots give Sarsamat 272275 1 0 6652;12846 16
+  .bots give Sarsamat 272229 1 0 40;12834;13668 1
+  .bots give Sarsamat 271526 1 0 6652;12846;13694;13697 2
+  .bots give Sarsamat 271531 1 0 6652;12846;13690;13698 4
+  .bots give Sarsamat 272245 1 0 6652;12846;13662;13696 5
+  .bots give Sarsamat 271527 1 0 41;12846;13693;13698 6
+  .bots give Sarsamat 272240 1 0 40;12838;13662 7
+  .bots give Sarsamat 272246 1 0 6652;12846;13662;13696 8
+  .bots give Sarsamat 271529 1 0 6652;12846;13691;13697 9
+
+bot Halseyat human male warrior protection
+  spec protection
+  .bots give Halseyat 271456 1 0 6652;12842;13440;13692;13696;13698 0
+  .bots give Halseyat 273781 1 0 40;12699;12846;13440;13668 1
+  .bots give Halseyat 271454 1 0 6652;12849;13440;13694;13697 2
+  .bots give Halseyat 271459 1 0 43;12844;13440;13690;13698 4
+  .bots give Halseyat 268259 1 0 6652;12846;13333;13662;13696 5
+  .bots give Halseyat 273776 1 0 6652;11215;12699;12835;13662 6
+  .bots give Halseyat 193728 1 0 6652;12699;12843;13440;13662 7
+  .bots give Halseyat 237834 1 0 8793;12214;12497;13667;13696;13751;13836;14001 8
+  .bots give Halseyat 271457 1 0 6652;12846;13440;13691;13697 9
+  .bots give Halseyat 272147 1 0 6652;12841;13668 10
+  .bots give Halseyat 158366 1 0 6652;12699;12843;13440;13668 11
+  .bots give Halseyat 250245 1 0 6652;12699;12846;13440 12
+  .bots give Halseyat 250229 1 0 6652;12699;12846;13440 13
+  .bots give Halseyat 156047 1 0 40;7756;8902;12699;12843;13662 14
+  .bots give Halseyat 237839 1 0 8790;8960;12214;12497;12693;13751;13836;14001 15
+  .bots give Halseyat 237831 1 0 8790;8960;12214;12384;12497;13751;13836;14001 16
+
+bot Fanleyat human male paladin holy
+  spec holy
+  .bots give Fanleyat 271465 1 0 6652;12846;13692;13696;13698 0
+  .bots give Fanleyat 272229 1 0 6652;12846;13668 1
+  .bots give Fanleyat 271463 1 0 6652;12846;13694;13697 2
+  .bots give Fanleyat 271468 1 0 6652;12846;13690;13698 4
+  .bots give Fanleyat 272261 1 0 6652;12846;13662;13696 5
+  .bots give Fanleyat 271464 1 0 6652;12846;13693;13698 6
+  .bots give Fanleyat 272256 1 0 6652;12846;13662 7
+  .bots give Fanleyat 272262 1 0 6652;12846;13662;13696 8
+  .bots give Fanleyat 271466 1 0 6652;12846;13691;13697 9
+  .bots give Fanleyat 272150 1 0 6652;12842;13668 10
+  .bots give Fanleyat 272149 1 0 6652;12846;13668 11
+  .bots give Fanleyat 274493 1 0 6652;12846 12
+  .bots give Fanleyat 265657 1 0 6652;12846 13
+  .bots give Fanleyat 272225 1 0 6652;12843;13662 14
+  .bots give Fanleyat 237846 1 0 8791;12214;12497;12715;13751;13836;14004 15
+
+bot Kevynat human male hunter beastmastery
+  spec beastmastery
+  .bots give Kevynat 271492 1 0 6652;12846;13440;13692;13696;13698 0
+  .bots give Kevynat 272229 1 0 6652;12846;13668 1
+  .bots give Kevynat 271490 1 0 6652;12846;13694;13697 2
+  .bots give Kevynat 271495 1 0 6652;12846;13690;13698 4
+  .bots give Kevynat 272253 1 0 6652;12844;13662;13696 5
+  .bots give Kevynat 271491 1 0 6652;12846;13693;13698 6
+  .bots give Kevynat 272248 1 0 6652;12846;13662 7
+  .bots give Kevynat 272254 1 0 6652;12846;13662;13696 8
+  .bots give Kevynat 271493 1 0 6652;12846;13691;13697 9
+  .bots give Kevynat 272147 1 0 6652;12846;13668 10
+  .bots give Kevynat 272148 1 0 6652;12842;13668 11
+  .bots give Kevynat 274493 1 0 6652;12842 12
+  .bots give Kevynat 251785 1 0 6652;12842 13
+  .bots give Kevynat 271487 1 0 1571;6652;12845 14
+  .bots give Kevynat 272278 1 0 6652;12846 15
+
+bot Jaysonat human male monk mistweaver
+  spec mistweaver
+  .bots give Jaysonat 271519 1 0 1571;6652;12849;13692;13696;13698 0
+  .bots give Jaysonat 272229 1 0 6652;12846;13668 1
+  .bots give Jaysonat 271517 1 0 1587;6652;12854;13440;13694;13697 2
+  .bots give Jaysonat 271522 1 0 6652;12846;13690;13698 4
+  .bots give Jaysonat 271516 1 0 1564;6652;12843;13696 5
+  .bots give Jaysonat 271518 1 0 1564;6652;12843;13440;13693;13698 6
+  .bots give Jaysonat 244569 1 0 8793;8960;12214;12384;12497;13667;13751;13836;14001 7
+  .bots give Jaysonat 244576 1 0 8790;12214;12497;12715;13667;13696;13751;13835;14001 8
+  .bots give Jaysonat 271520 1 0 6652;12844;13440;13691;13697 9
+  .bots give Jaysonat 240949 1 0 8792;12214;12497;13667;13751;13836;14001 10
+  .bots give Jaysonat 159459 1 0 6652;12699;12843;13440;13668 11
+  .bots give Jaysonat 274495 1 0 6652;12842 12
+  .bots give Jaysonat 273796 1 0 6652;12699;12843;13440 13
+  .bots give Jaysonat 251190 1 0 6652;12699;12842;13440;13662 14
+  .bots give Jaysonat 245770 1 0 8793;8960;12214;12497;13640;13667;13751;13836;14004 15
+  .bots give Jaysonat 193766 1 0 6652;12699;12849;13440 16
+  .bots give Jaysonat 193766 1 0 6652;12699;12849;13440 16
+
+bot Hrwarrat haranir alliance male warrior fury
+  spec fury
+  .bots give Hrwarrat 271456 1 0 6652;12842;13440;13692;13696;13698 0
+  .bots give Hrwarrat 273781 1 0 40;12699;12846;13440;13668 1
+  .bots give Hrwarrat 271454 1 0 6652;12849;13440;13694;13697 2
+  .bots give Hrwarrat 271459 1 0 43;12844;13440;13690;13698 4
+  .bots give Hrwarrat 268259 1 0 6652;12846;13333;13662;13696 5
+  .bots give Hrwarrat 273776 1 0 6652;11215;12699;12835;13662 6
+  .bots give Hrwarrat 193728 1 0 6652;12699;12843;13440;13662 7
+  .bots give Hrwarrat 237834 1 0 8793;12214;12497;13667;13696;13751;13836;14001 8
+  .bots give Hrwarrat 271457 1 0 6652;12846;13440;13691;13697 9
+  .bots give Hrwarrat 272147 1 0 6652;12841;13668 10
+  .bots give Hrwarrat 158366 1 0 6652;12699;12843;13440;13668 11
+  .bots give Hrwarrat 250245 1 0 6652;12699;12846;13440 12
+  .bots give Hrwarrat 250229 1 0 6652;12699;12846;13440 13
+  .bots give Hrwarrat 156047 1 0 40;7756;8902;12699;12843;13662 14
+  .bots give Hrwarrat 237839 1 0 8790;8960;12214;12497;12693;13751;13836;14001 15
+  .bots give Hrwarrat 237831 1 0 8790;8960;12214;12384;12497;13751;13836;14001 16
+
+bot Hrdruidat haranir alliance male druid balance
+  spec balance
+  .bots give Hrdruidat 271528 1 0 6652;12846;13440;13692;13696;13698 0
+  .bots give Hrdruidat 268265 1 0 6652;12854;13334;13668;13987 1
+  .bots give Hrdruidat 271526 1 0 6652;12846;13694;13697 2
+  .bots give Hrdruidat 271531 1 0 6652;12846;13690;13698 4
+  .bots give Hrdruidat 272245 1 0 6652;12841;13662;13696 5
+  .bots give Hrdruidat 271527 1 0 6652;12846;13693;13698 6
+  .bots give Hrdruidat 271530 1 0 43;12846 7
+  .bots give Hrdruidat 272246 1 0 6652;12843;13662;13696 8
+  .bots give Hrdruidat 271529 1 0 6652;12846;13691;13697 9
+  .bots give Hrdruidat 272147 1 0 6652;12846;13668 10
+  .bots give Hrdruidat 272150 1 0 6652;12846;13668 11
+  .bots give Hrdruidat 270164 1 0 6652;12846;13333;13696 12
+  .bots give Hrdruidat 273796 1 0 6652;12699;12838;13439 13
+  .bots give Hrdruidat 271523 1 0 1574;6652;12850;13334 14
+  .bots give Hrdruidat 272270 1 0 6652;12846 15
+  .bots give Hrdruidat 272275 1 0 6652;12846 16
+  .bots give Hrdruidat 268265 1 0 6652;12854;13334;13668;13987 1
+  .bots give Hrdruidat 271526 1 0 6652;12846;13694;13697 2
+  .bots give Hrdruidat 271531 1 0 6652;12846;13690;13698 4
+  .bots give Hrdruidat 272245 1 0 6652;12841;13662;13696 5
+  .bots give Hrdruidat 271527 1 0 6652;12846;13693;13698 6
+  .bots give Hrdruidat 271530 1 0 43;12846 7
+  .bots give Hrdruidat 272246 1 0 6652;12843;13662;13696 8
+  .bots give Hrdruidat 271529 1 0 6652;12846;13691;13697 9
+
+bot Zenetat dracthyr alliance male evoker preservation
+  spec preservation
+  .bots give Zenetat 271501 1 0 6652;12846;13692;13696;13698 0
+  .bots give Zenetat 251173 1 0 6652;12699;12846;13440;13668 1
+  .bots give Zenetat 271499 1 0 6652;12846;13440;13694;13697 2
+  .bots give Zenetat 271504 1 0 6652;12827;13332;13690;13698 4
+  .bots give Zenetat 244581 1 0 8790;8960;12214;12384;12497;13667;13696;13751;13836;14001 5
+  .bots give Zenetat 271500 1 0 6652;12846;13693;13698 6
+  .bots give Zenetat 159388 1 0 6652;12699;12845;13440;13662 7
+  .bots give Zenetat 159380 1 0 6652;12699;12846;13440;13662;13696 8
+  .bots give Zenetat 271502 1 0 6652;12846;13440;13691;13697 9
+  .bots give Zenetat 162544 1 0 6652;12699;12846;13440;13668 10
+  .bots give Zenetat 251148 1 0 6652;12699;12846;13440;13668 11
+  .bots give Zenetat 270162 1 0 40;12838;13333 12
+  .bots give Zenetat 270164 1 0 6652;12838;13333 13
+  .bots give Zenetat 268248 1 0 42;12849;13334;13662 14
+  .bots give Zenetat 158369 1 0 6652;12701;12841;13440 15
+  .bots give Zenetat 268197 1 0 40;12850;13334 16
+
+bot Kozalat dracthyr alliance male evoker devastation
+  spec devastation
+  .bots give Kozalat 244579 1 0 8791;8960;12214;12384;12497;13667;13696;13751;13836;14001 0
+  .bots give Kozalat 272229 1 0 6652;12838;13668 1
+  .bots give Kozalat 271499 1 0 6652;12846;13694;13697 2
+  .bots give Kozalat 271504 1 0 6652;12846;13690;13698 4
+  .bots give Kozalat 251155 1 0 6652;12699;12846;13440;13662;13696 5
+  .bots give Kozalat 271500 1 0 6652;12846;13693;13698 6
+  .bots give Kozalat 159371 1 0 6652;12699;12843;13440;13662 7
+  .bots give Kozalat 159380 1 0 41;12699;12843;13440;13662;13696 8
+  .bots give Kozalat 271502 1 0 6652;12846;13691;13697 9
+  .bots give Kozalat 252258 1 0 6652;12699;12843;13440;13668 10
+  .bots give Kozalat 273792 1 0 42;12699;12842;13440;13668 11
+  .bots give Kozalat 273796 1 0 6652;12846 12
+  .bots give Kozalat 270167 1 0 6652;12846;13334 13
+  .bots give Kozalat 272225 1 0 6652;12841;13662 14
+  .bots give Kozalat 273778 1 0 6652;12854 15
+  .bots give Kozalat 245769 1 0 8790;8960;12214;12497;12693;13667;13751;13835;14001 16
+
+bot Wgwarrat worgen male warrior arms
+  spec arms
+  .bots give Wgwarrat 271456 1 0 6652;12838;13333;13692;13696;13698 0
+  .bots give Wgwarrat 272229 1 0 6652;12846;13668 1
+  .bots give Wgwarrat 271454 1 0 6652;12845;13694;13697 2
+  .bots give Wgwarrat 271459 1 0 6652;12846;13440;13690;13698 4
+  .bots give Wgwarrat 272261 1 0 6652;12841;13662;13696 5
+  .bots give Wgwarrat 271455 1 0 1561;6652;12838;13333;13693;13698;13708 6
+  .bots give Wgwarrat 237828 1 0 8790;8960;12214;12384;12497;13667;13751;13836;14001 7
+  .bots give Wgwarrat 272262 1 0 6652;12843;13662;13696 8
+  .bots give Wgwarrat 271457 1 0 6652;12846;13691;13697 9
+  .bots give Wgwarrat 252258 1 0 6652;12699;12846;13440;13668 10
+  .bots give Wgwarrat 273792 1 0 6652;12699;12849;13440;13668 11
+  .bots give Wgwarrat 273796 1 0 6652;12699;12846;13440 12
+  .bots give Wgwarrat 273796 1 0 42;12699;12850;13440 13
+  .bots give Wgwarrat 275523 1 0 6652;12833;13662 14
+  .bots give Wgwarrat 237846 1 0 8790;8960;12214;12497;13667;13751;13771;13836;14004 15
+
+bot Wghuntat worgen male hunter survival
+  spec survival
+  .bots give Wghuntat 271492 1 0 6652;12838;13439;13692;13696;13698 0
+  .bots give Wghuntat 251234 1 0 6652;12699;12838;13439;13668 1
+  .bots give Wghuntat 271490 1 0 6652;12846;13334;13694;13697 2
+  .bots give Wghuntat 271495 1 0 1574;6652;12846;13334;13690;13698 4
+  .bots give Wghuntat 272253 1 0 6652;12846;13662;13696 5
+  .bots give Wghuntat 271491 1 0 6652;12849;13334;13693;13698 6
+  .bots give Wghuntat 272248 1 0 6652;12846;13662 7
+  .bots give Wghuntat 276532 1 0 12838;13662;13696 8
+  .bots give Wghuntat 271493 1 0 41;12846;13691;13697 9
+  .bots give Wghuntat 272149 1 0 6652;12838;13668 10
+  .bots give Wghuntat 272148 1 0 12846;13668 11
+  .bots give Wghuntat 270175 1 0 6652;12846;13333 12
+  .bots give Wghuntat 251785 1 0 6652;12846 13
+  .bots give Wghuntat 272225 1 0 6652;12846;13662 14
+  .bots give Wghuntat 268215 1 0 6652;12846;13333;13846 15
+  .bots give Wghuntat 251885 1 0 6652;12838 16
+  .bots give Wghuntat 251885 1 0 6652;12838 16
+  .bots give Wghuntat 251234 1 0 6652;12699;12838;13439;13668 1
+  .bots give Wghuntat 271490 1 0 6652;12846;13334;13694;13697 2
+  .bots give Wghuntat 271495 1 0 1574;6652;12846;13334;13690;13698 4
+  .bots give Wghuntat 272253 1 0 6652;12846;13662;13696 5
+  .bots give Wghuntat 271491 1 0 6652;12849;13334;13693;13698 6
+  .bots give Wghuntat 272248 1 0 6652;12846;13662 7
+  .bots give Wghuntat 276532 1 0 12838;13662;13696 8
+  .bots give Wghuntat 271493 1 0 41;12846;13691;13697 9
+
+bot Wgdruidat worgen male druid balance
+  spec balance
+  .bots give Wgdruidat 271528 1 0 6652;12846;13692;13696;13698 0
+  .bots give Wgdruidat 272229 1 0 40;12834;13668 1
+  .bots give Wgdruidat 271526 1 0 6652;12846;13694;13697 2
+  .bots give Wgdruidat 271531 1 0 6652;12846;13690;13698 4
+  .bots give Wgdruidat 272245 1 0 6652;12846;13662;13696 5
+  .bots give Wgdruidat 271527 1 0 41;12846;13693;13698 6
+  .bots give Wgdruidat 272240 1 0 40;12838;13662 7
+  .bots give Wgdruidat 272246 1 0 6652;12846;13662;13696 8
+  .bots give Wgdruidat 271529 1 0 6652;12846;13691;13697 9
+  .bots give Wgdruidat 272147 1 0 6652;12846;13668 10
+  .bots give Wgdruidat 272150 1 0 6652;12841;13668 11
+  .bots give Wgdruidat 270164 1 0 6652;12838;13333 12
+  .bots give Wgdruidat 274493 1 0 6652;12846 13
+  .bots give Wgdruidat 272230 1 0 6652;12841;13662 14
+  .bots give Wgdruidat 271092 1 0 6652;12853;13334 15
+  .bots give Wgdruidat 272275 1 0 6652;12846 16
+  .bots give Wgdruidat 272229 1 0 40;12834;13668 1
+  .bots give Wgdruidat 271526 1 0 6652;12846;13694;13697 2
+  .bots give Wgdruidat 271531 1 0 6652;12846;13690;13698 4
+  .bots give Wgdruidat 272245 1 0 6652;12846;13662;13696 5
+  .bots give Wgdruidat 271527 1 0 41;12846;13693;13698 6
+  .bots give Wgdruidat 272240 1 0 40;12838;13662 7
+  .bots give Wgdruidat 272246 1 0 6652;12846;13662;13696 8
+  .bots give Wgdruidat 271529 1 0 6652;12846;13691;13697 9
+
+bot Wgmageat worgen male mage arcane
+  spec arcane
+  .bots give Wgmageat 271564 1 0 6652;12846;13440;13692;13696;13698 0
+  .bots give Wgmageat 268265 1 0 6652;12838;13333;13668;13987 1
+  .bots give Wgmageat 271562 1 0 6652;12846;13694;13697 2
+  .bots give Wgmageat 271567 1 0 6652;12846;13690;13698 4
+  .bots give Wgmageat 272237 1 0 6652;12842;13662;13696 5
+  .bots give Wgmageat 271563 1 0 6652;12846;13334;13693;13698 6
+  .bots give Wgmageat 272232 1 0 6652;12842;13662 7
+  .bots give Wgmageat 272238 1 0 6652;12846;13662;13696 8
+  .bots give Wgmageat 271565 1 0 1574;6652;12846;13691;13697 9
+  .bots give Wgmageat 251148 1 0 6652;12699;12845;13440;13668 10
+  .bots give Wgmageat 272150 1 0 6652;12843;13668 11
+  .bots give Wgmageat 250215 1 0 6652;12699;12846;13440 12
+  .bots give Wgmageat 270164 1 0 6652;12846;13333 13
+  .bots give Wgmageat 272225 1 0 6652;12842;13662 14
+  .bots give Wgmageat 272266 1 0 6652;12846 15
+  .bots give Wgmageat 272275 1 0 6652;12846 16
+  .bots give Wgmageat 268265 1 0 6652;12838;13333;13668;13987 1
+  .bots give Wgmageat 271562 1 0 6652;12846;13694;13697 2
+  .bots give Wgmageat 271567 1 0 6652;12846;13690;13698 4
+  .bots give Wgmageat 272237 1 0 6652;12842;13662;13696 5
+  .bots give Wgmageat 272225 1 0 6652;12842;13662 14
+  .bots give Wgmageat 272266 1 0 6652;12846 15
+  .bots give Wgmageat 272275 1 0 6652;12846 16
+
+bot Andersat human male monk windwalker
+  spec windwalker
+  .bots give Andersat 271519 1 0 1571;6652;12849;13692;13696;13698 0
+  .bots give Andersat 272229 1 0 6652;12846;13668 1
+  .bots give Andersat 271517 1 0 1587;6652;12854;13440;13694;13697 2
+  .bots give Andersat 271522 1 0 6652;12846;13690;13698 4
+  .bots give Andersat 271516 1 0 1564;6652;12843;13696 5
+  .bots give Andersat 271518 1 0 1564;6652;12843;13440;13693;13698 6
+  .bots give Andersat 244569 1 0 8793;8960;12214;12384;12497;13667;13751;13836;14001 7
+  .bots give Andersat 244576 1 0 8790;12214;12497;12715;13667;13696;13751;13835;14001 8
+  .bots give Andersat 271520 1 0 6652;12844;13440;13691;13697 9
+  .bots give Andersat 240949 1 0 8792;12214;12497;13667;13751;13836;14001 10
+  .bots give Andersat 159459 1 0 6652;12699;12843;13440;13668 11
+  .bots give Andersat 274495 1 0 6652;12842 12
+  .bots give Andersat 273796 1 0 6652;12699;12843;13440 13
+  .bots give Andersat 251190 1 0 6652;12699;12842;13440;13662 14
+  .bots give Andersat 245770 1 0 8793;8960;12214;12497;13640;13667;13751;13836;14004 15
+  .bots give Andersat 193766 1 0 6652;12699;12849;13440 16
+  .bots give Andersat 193766 1 0 6652;12699;12849;13440 16
+
+bot Argyllat dwarf male shaman elemental
+  spec elemental
+  .bots give Argyllat 271483 1 0 1561;6652;12842;13440;13692;13696;13698 0
+  .bots give Argyllat 272229 1 0 6652;12844;13668 1
+  .bots give Argyllat 271481 1 0 6652;12846;13694;13697 2
+  .bots give Argyllat 271486 1 0 6652;12846;13690;13698 4
+  .bots give Argyllat 272253 1 0 6652;12845;13662;13696 5
+  .bots give Argyllat 271482 1 0 6652;12843;13334;13693;13698 6
+  .bots give Argyllat 272248 1 0 6652;12846;13662 7
+  .bots give Argyllat 272254 1 0 6652;12844;13662;13696 8
+  .bots give Argyllat 271484 1 0 6652;12844;13691;13697 9
+  .bots give Argyllat 272147 1 0 6652;12844;13668 10
+  .bots give Argyllat 272148 1 0 6652;12842;13668 11
+  .bots give Argyllat 270167 1 0 6652;12844;13333 12
+  .bots give Argyllat 274495 1 0 6652;12843 13
+  .bots give Argyllat 251190 1 0 6652;12699;12844;13440;13662 14
+  .bots give Argyllat 272266 1 0 6652;12846 15
+  .bots give Argyllat 272276 1 0 6652;12846 16
+  .bots give Argyllat 271482 1 0 6652;12843;13334;13693;13698 6
+  .bots give Argyllat 272248 1 0 6652;12846;13662 7
+  .bots give Argyllat 272254 1 0 6652;12844;13662;13696 8
+  .bots give Argyllat 271484 1 0 6652;12844;13691;13697 9
+  .bots give Argyllat 272147 1 0 6652;12844;13668 10
+  .bots give Argyllat 272148 1 0 6652;12842;13668 11
+  .bots give Argyllat 270167 1 0 6652;12844;13333 12
+  .bots give Argyllat 274495 1 0 6652;12843 13
+
+bot Joelat human male warlock affliction
+  spec affliction
+  .bots give Joelat 271546 1 0 6652;12846;13692;13696;13698 0
+  .bots give Joelat 272228 1 0 6652;12845;13668 1
+  .bots give Joelat 271544 1 0 1558;6652;12841;13694;13697 2
+  .bots give Joelat 271549 1 0 1574;6652;12846;13690;13698 4
+  .bots give Joelat 272237 1 0 6652;12842;13662;13696 5
+  .bots give Joelat 271545 1 0 1574;6652;12846;13693;13698 6
+  .bots give Joelat 272232 1 0 6652;12838;13662 7
+  .bots give Joelat 272238 1 0 6652;12842;13662;13696 8
+  .bots give Joelat 271547 1 0 6652;12842;13691;13697 9
+  .bots give Joelat 272150 1 0 6652;12846;13668 10
+  .bots give Joelat 251513 1 0 8960;12214;12497;13667;13751;13836;14001 11
+  .bots give Joelat 251792 1 0 6652;12846 12
+  .bots give Joelat 274493 1 0 6652;12844 13
+  .bots give Joelat 272226 1 0 6652;12846;13662 14
+  .bots give Joelat 272266 1 0 6652;12846 15
+  .bots give Joelat 272275 1 0 6652;12846 16
+
+bot Gunnarat human male paladin retribution
+  spec retribution
+  .bots give Gunnarat 271465 1 0 6652;12846;13692;13696;13698 0
+  .bots give Gunnarat 272229 1 0 6652;12846;13668 1
+  .bots give Gunnarat 271463 1 0 6652;12846;13694;13697 2
+  .bots give Gunnarat 271468 1 0 6652;12846;13690;13698 4
+  .bots give Gunnarat 272261 1 0 6652;12846;13662;13696 5
+  .bots give Gunnarat 271464 1 0 6652;12846;13693;13698 6
+  .bots give Gunnarat 272256 1 0 6652;12846;13662 7
+  .bots give Gunnarat 272262 1 0 6652;12846;13662;13696 8
+  .bots give Gunnarat 271466 1 0 6652;12846;13691;13697 9
+  .bots give Gunnarat 272150 1 0 6652;12842;13668 10
+  .bots give Gunnarat 272149 1 0 6652;12846;13668 11
+  .bots give Gunnarat 274493 1 0 6652;12846 12
+  .bots give Gunnarat 265657 1 0 6652;12846 13
+  .bots give Gunnarat 272225 1 0 6652;12843;13662 14
+  .bots give Gunnarat 237846 1 0 8791;12214;12497;12715;13751;13836;14004 15
+  .bots give Gunnarat 274493 1 0 6652;12846 12
+  .bots give Gunnarat 265657 1 0 6652;12846 13
+  .bots give Gunnarat 272225 1 0 6652;12843;13662 14
+  .bots give Gunnarat 237846 1 0 8791;12214;12497;12715;13751;13836;14004 15
+
+bot Korbanat human male priest discipline
+  spec discipline
+  .bots give Korbanat 271555 1 0 6652;12846;13692;13696;13698 0
+  .bots give Korbanat 272228 1 0 40;11215;12835;13668 1
+  .bots give Korbanat 271553 1 0 6652;12849;13334;13694;13697 2
+  .bots give Korbanat 271558 1 0 6652;12838;13690;13698 4
+  .bots give Korbanat 268232 1 0 6652;12849;13334;13662;13696 5
+  .bots give Korbanat 271554 1 0 6652;12846;13334;13693;13698 6
+  .bots give Korbanat 272232 1 0 6652;12846;13662 7
+  .bots give Korbanat 272238 1 0 6652;12841;13662;13695 8
+  .bots give Korbanat 271556 1 0 6652;12846;13691;13697 9
+  .bots give Korbanat 171699 1 0 7756;8902;12699;12845;13668 10
+  .bots give Korbanat 272148 1 0 6652;11215;12838;13668 11
+  .bots give Korbanat 274493 1 0 6652;12844 12
+  .bots give Korbanat 274493 1 0 6652;12838 13
+  .bots give Korbanat 259360 1 0 6652;12830;13662 14
+  .bots give Korbanat 272273 1 0 6652;12846 15
+  .bots give Korbanat 273779 1 0 6652;12699;12838;13439 16
+  .bots give Korbanat 273779 1 0 6652;12699;12838;13439 16
+  .bots give Korbanat 272228 1 0 40;11215;12835;13668 1
+  .bots give Korbanat 271553 1 0 6652;12849;13334;13694;13697 2
+  .bots give Korbanat 271558 1 0 6652;12838;13690;13698 4
+  .bots give Korbanat 268232 1 0 6652;12849;13334;13662;13696 5
+  .bots give Korbanat 271554 1 0 6652;12846;13334;13693;13698 6
+  .bots give Korbanat 272232 1 0 6652;12846;13662 7
+  .bots give Korbanat 272238 1 0 6652;12841;13662;13695 8
+  .bots give Korbanat 271556 1 0 6652;12846;13691;13697 9
+
+bot Elrondat nightelf male demonhunter vengeance
+  spec vengeance
+  .bots give Elrondat 271537 1 0 6652;12850;13334;13692;13696;13698;13847 0
+  .bots give Elrondat 268265 1 0 6652;12851;13334;13668;13987 1
+  .bots give Elrondat 271535 1 0 6652;12849;13440;13694;13697 2
+  .bots give Elrondat 271540 1 0 1558;12841;13690;13698 4
+  .bots give Elrondat 244573 1 0 8793;8960;12214;12384;12497;13696;13751;14001 5
+  .bots give Elrondat 271536 1 0 6652;12846;13334;13693;13698 6
+  .bots give Elrondat 272240 1 0 6652;12841;13662 7
+  .bots give Elrondat 268240 1 0 6652;12841;13334;13662;13696 8
+  .bots give Elrondat 271538 1 0 1574;6652;12846;13334;13691;13697 9
+  .bots give Elrondat 251148 1 0 6652;12699;12838;13439;13668 10
+  .bots give Elrondat 251136 1 0 6652;12699;12846;13440;13668 11
+  .bots give Elrondat 270164 1 0 6652;12854;13334 12
+  .bots give Elrondat 250215 1 0 6652;12846 13
+  .bots give Elrondat 279217 1 0 6652;12838;13662 14
+  .bots give Elrondat 237840 1 0 8793;8960;12214;12497;13667;13751;13771;13836;14001 15
+  .bots give Elrondat 272277 1 0 6652;12846 16
+  .bots give Elrondat 268265 1 0 6652;12851;13334;13668;13987 1
+  .bots give Elrondat 271535 1 0 6652;12849;13440;13694;13697 2
+  .bots give Elrondat 271540 1 0 1558;12841;13690;13698 4
+  .bots give Elrondat 244573 1 0 8793;8960;12214;12384;12497;13696;13751;14001 5
+  .bots give Elrondat 271536 1 0 6652;12846;13334;13693;13698 6
+  .bots give Elrondat 272240 1 0 6652;12841;13662 7
+  .bots give Elrondat 268240 1 0 6652;12841;13334;13662;13696 8
+  .bots give Elrondat 271538 1 0 1574;6652;12846;13334;13691;13697 9
+
+bot Keelorat voidelf male mage frost
+  spec frost
+  .bots give Keelorat 271564 1 0 6652;12846;13440;13692;13696;13698 0
+  .bots give Keelorat 268265 1 0 6652;12838;13333;13668;13987 1
+  .bots give Keelorat 271562 1 0 6652;12846;13694;13697 2
+  .bots give Keelorat 271567 1 0 6652;12846;13690;13698 4
+  .bots give Keelorat 272237 1 0 6652;12842;13662;13696 5
+  .bots give Keelorat 271563 1 0 6652;12846;13334;13693;13698 6
+  .bots give Keelorat 272232 1 0 6652;12842;13662 7
+  .bots give Keelorat 272238 1 0 6652;12846;13662;13696 8
+  .bots give Keelorat 271565 1 0 1574;6652;12846;13691;13697 9
+  .bots give Keelorat 251148 1 0 6652;12699;12845;13440;13668 10
+  .bots give Keelorat 272150 1 0 6652;12843;13668 11
+  .bots give Keelorat 250215 1 0 6652;12699;12846;13440 12
+  .bots give Keelorat 270164 1 0 6652;12846;13333 13
+  .bots give Keelorat 272225 1 0 6652;12842;13662 14
+  .bots give Keelorat 272266 1 0 6652;12846 15
+  .bots give Keelorat 272275 1 0 6652;12846 16
+
+bot Maddoxat human male rogue outlaw
+  spec outlaw
+  .bots give Maddoxat 273791 1 0 42;12699;12846;13440;13662;13696 0
+  .bots give Maddoxat 272229 1 0 6652;12846;13668 1
+  .bots give Maddoxat 272244 1 0 6652;12846;13662 2
+  .bots give Maddoxat 251226 1 0 6652;12699;12846;13440;13662 4
+  .bots give Maddoxat 275513 1 0 6652;12844;13662;13696 5
+  .bots give Maddoxat 277783 1 0 41;12838;13662 6
+  .bots give Maddoxat 251153 1 0 6652;12699;12838;13440;13662 7
+  .bots give Maddoxat 272246 1 0 6652;12843;13662;13696 8
+  .bots give Maddoxat 272241 1 0 6652;12842;13662 9
+  .bots give Maddoxat 279010 1 0 6652;12838;13668 10
+  .bots give Maddoxat 272150 1 0 6652;12844;13668 11
+  .bots give Maddoxat 274497 1 0 41;12838 12
+  .bots give Maddoxat 248583 1 0 6652;12844;13183 13
+  .bots give Maddoxat 272230 1 0 6652;12842;13662 14
+  .bots give Maddoxat 275535 1 0 6652;12844 16
+
+bot Benesat human male paladin retribution
+  spec retribution
+  .bots give Benesat 271465 1 0 6652;12846;13692;13696;13698 0
+  .bots give Benesat 272229 1 0 6652;12846;13668 1
+  .bots give Benesat 271463 1 0 6652;12846;13694;13697 2
+  .bots give Benesat 271468 1 0 6652;12846;13690;13698 4
+  .bots give Benesat 272261 1 0 6652;12846;13662;13696 5
+  .bots give Benesat 271464 1 0 6652;12846;13693;13698 6
+  .bots give Benesat 272256 1 0 6652;12846;13662 7
+  .bots give Benesat 272262 1 0 6652;12846;13662;13696 8
+  .bots give Benesat 271466 1 0 6652;12846;13691;13697 9
+  .bots give Benesat 272150 1 0 6652;12842;13668 10
+  .bots give Benesat 272149 1 0 6652;12846;13668 11
+  .bots give Benesat 274493 1 0 6652;12846 12
+  .bots give Benesat 265657 1 0 6652;12846 13
+  .bots give Benesat 272225 1 0 6652;12843;13662 14
+  .bots give Benesat 237846 1 0 8791;12214;12497;12715;13751;13836;14004 15
+  .bots give Benesat 272229 1 0 6652;12846;13668 1
+  .bots give Benesat 271463 1 0 6652;12846;13694;13697 2
+  .bots give Benesat 271468 1 0 6652;12846;13690;13698 4
+  .bots give Benesat 272261 1 0 6652;12846;13662;13696 5
+  .bots give Benesat 272225 1 0 6652;12843;13662 14
+  .bots give Benesat 237846 1 0 8791;12214;12497;12715;13751;13836;14004 15
+
+bot Gregoryat human male hunter marksmanship
+  spec marksmanship
+  .bots give Gregoryat 271492 1 0 6652;12846;13440;13692;13696;13698 0
+  .bots give Gregoryat 272229 1 0 6652;12846;13668 1
+  .bots give Gregoryat 271490 1 0 6652;12846;13694;13697 2
+  .bots give Gregoryat 271495 1 0 6652;12846;13690;13698 4
+  .bots give Gregoryat 272253 1 0 6652;12844;13662;13696 5
+  .bots give Gregoryat 271491 1 0 6652;12846;13693;13698 6
+  .bots give Gregoryat 272248 1 0 6652;12846;13662 7
+  .bots give Gregoryat 272254 1 0 6652;12846;13662;13696 8
+  .bots give Gregoryat 271493 1 0 6652;12846;13691;13697 9
+  .bots give Gregoryat 272147 1 0 6652;12846;13668 10
+  .bots give Gregoryat 272148 1 0 6652;12842;13668 11
+  .bots give Gregoryat 274493 1 0 6652;12842 12
+  .bots give Gregoryat 251785 1 0 6652;12842 13
+  .bots give Gregoryat 271487 1 0 1571;6652;12845 14
+  .bots give Gregoryat 272278 1 0 6652;12846 15
+  .bots give Gregoryat 272229 1 0 6652;12846;13668 1
+  .bots give Gregoryat 271490 1 0 6652;12846;13694;13697 2
+  .bots give Gregoryat 271495 1 0 6652;12846;13690;13698 4
+  .bots give Gregoryat 272253 1 0 6652;12844;13662;13696 5
+
