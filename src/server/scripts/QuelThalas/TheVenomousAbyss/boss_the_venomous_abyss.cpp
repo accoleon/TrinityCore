@@ -299,8 +299,8 @@ void LogAbility(Unit const* caster, uint32 bossId, uint32 spellId, Unit const* t
     InstanceScript const* instance = caster->GetInstanceScript();
     uint32 const elapsed = instance ? instance->GetData(DATA_ENCOUNTER_ELAPSED + bossId) : 0;
     SpellInfo const* info = sSpellMgr->GetSpellInfo(spellId, DIFFICULTY_NONE);
-    TC_LOG_INFO("scripts.venomous_abyss", "The Venomous Abyss: [{} t={:.1f}s] {} ({}) casts {} {} on {}{}{}", DungeonEncounterOf(bossId),
-        elapsed / 1000.0f, caster->GetName(), caster->GetEntry(), spellId, info ? info->SpellName->Str[LOCALE_enUS] : "?",
+    TC_LOG_INFO("scripts.venomous_abyss", "The Venomous Abyss: [{} t={:.1f}s i{}] {} ({}) casts {} {} on {}{}{}", DungeonEncounterOf(bossId),
+        elapsed / 1000.0f, caster->GetInstanceId(), caster->GetName(), caster->GetEntry(), spellId, info ? info->SpellName->Str[LOCALE_enUS] : "?",
         target ? target->GetName() : "none", note.empty() ? "" : " - ", note);
 }
 
@@ -356,7 +356,8 @@ void LogEncounter(WorldObject const* source, uint32 bossId, std::string_view tex
 {
     InstanceScript const* instance = source->GetInstanceScript();
     uint32 const elapsed = instance ? instance->GetData(DATA_ENCOUNTER_ELAPSED + bossId) : 0;
-    TC_LOG_INFO("scripts.venomous_abyss", "The Venomous Abyss: [{} t={:.1f}s] {}", DungeonEncounterOf(bossId), elapsed / 1000.0f, text);
+    TC_LOG_INFO("scripts.venomous_abyss", "The Venomous Abyss: [{} t={:.1f}s i{}] {}", DungeonEncounterOf(bossId), elapsed / 1000.0f,
+        source->GetInstanceId(), text);
 }
 
 // A random living player within range, for the adds that keep no threat list.
@@ -518,8 +519,8 @@ struct VenomousAbyssBossAI : public BossAI
             for (Unit* controlled : player->m_Controlled)
                 controlled->RemoveAppliedAuras(fromEncounter);
         }
-        TC_LOG_INFO("scripts.venomous_abyss", "The Venomous Abyss: {} ({}) evades at {:.1f}% health: {} aura(s) of it and its {} summon(s) removed from the players",
-            me->GetName(), me->GetEntry(), me->GetHealthPct(), removed, casters.size() - 1);
+        TC_LOG_INFO("scripts.venomous_abyss", "The Venomous Abyss: [i{}] {} ({}) evades, reset to {:.1f}% health: {} aura(s) of it and its {} summon(s) removed from the players",
+            me->GetInstanceId(), me->GetName(), me->GetEntry(), me->GetHealthPct(), removed, casters.size() - 1);
     }
 
     // The corpse loot each player of the map holds for this creature (generated before JustDied runs).
@@ -805,8 +806,8 @@ struct boss_nekzali_the_soulcoiler : public VenomousAbyssBossAI
 
     void LogStage(uint8 stage, float healthPct)
     {
-        TC_LOG_INFO("scripts.venomous_abyss", "The Venomous Abyss: [3470 t={:.1f}s] {} ({}) stage {} -> {} at {:.1f}% health, energy {}",
-            instance->GetData(DATA_ENCOUNTER_ELAPSED + DATA_NEKZALI) / 1000.0f, me->GetName(), me->GetEntry(),
+        TC_LOG_INFO("scripts.venomous_abyss", "The Venomous Abyss: [3470 t={:.1f}s i{}] {} ({}) stage {} -> {} at {:.1f}% health, energy {}",
+            instance->GetData(DATA_ENCOUNTER_ELAPSED + DATA_NEKZALI) / 1000.0f, me->GetInstanceId(), me->GetName(), me->GetEntry(),
             _stage == stage ? "pull" : StageName(_stage), StageName(stage), healthPct, me->GetPower(POWER_ENERGY));
         _stage = stage;
     }

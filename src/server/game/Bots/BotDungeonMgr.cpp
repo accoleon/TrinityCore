@@ -10417,18 +10417,18 @@ void BotDungeonMgr::OpenOn(Player* bot, Unit* target, bool movementOverridden)
     if (bot->IsMounted() || bot->HasAuraType(SPELL_AURA_MOUNTED))
         BotTravelMgr::Dismount(bot);
 
-    if (bot->GetVictim() != target)
-    {
-        if (!bot->Attack(target, !BotAI::StealthHoldsMelee(bot, target)))
-            return;
+    if (bot->GetVictim() != target && !bot->Attack(target, !BotAI::StealthHoldsMelee(bot, target)))
+        return;
 
-        // As in the assist: `Attack` alone does not put the attacker *in combat*
-        // with its victim, and the rotation's steps are gated on combat - a
-        // puller that only auto-attacked would close in silently and cast
-        // nothing on the way.
-        if (!bot->IsInCombatWith(target))
-            bot->SetInCombatWith(target);
-    }
+    // As in the assist: `Attack` alone does not put the attacker *in combat*
+    // with its victim, and the rotation's steps are gated on combat - a
+    // puller that only auto-attacked would close in silently and cast
+    // nothing on the way. Only within the pull range: a pack re-opened from
+    // the entrance after a wipe would otherwise be pulled from across the
+    // instance, and a boss puts the whole party in its fight at once.
+    float const pullRange = std::max(0.0f, sConfigMgr->GetFloatDefault("Bot.Dungeon.PullRange", BOT_DUNGEON_PULL_RANGE));
+    if (!bot->IsInCombatWith(target) && bot->IsWithinDistInMap(target, pullRange))
+        bot->SetInCombatWith(target);
 
     BotAI::FaceForAction(bot, target);
 
