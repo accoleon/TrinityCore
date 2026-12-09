@@ -10,8 +10,9 @@ INSERT INTO `spell_script_names` (`spell_id`,`ScriptName`) VALUES
 
 UPDATE `areatrigger_create_properties` SET `ScriptName`='at_mage_arcane_orb' WHERE `Id`=1612 AND `IsCustom`=0;
 
--- Deep Breath (spell_evoker.cpp): the flight 362010 and Maneuverability's burn.
+-- Deep Breath (spell_evoker.cpp): the glide and its breath, Maneuverability's burn.
 DELETE FROM `spell_script_names` WHERE `ScriptName` IN ('spell_evo_deep_breath','spell_evo_deep_breath_damage');
 INSERT INTO `spell_script_names` (`spell_id`,`ScriptName`) VALUES
 (357210,'spell_evo_deep_breath'),
 (353759,'spell_evo_deep_breath_damage');
+

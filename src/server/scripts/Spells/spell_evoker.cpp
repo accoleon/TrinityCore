@@ -60,7 +60,6 @@ enum EvokerSpells
     SPELL_EVOKER_CALL_OF_YSERA                  = 373835,
     SPELL_EVOKER_CAUSALITY                      = 375777,
     SPELL_EVOKER_DEEP_BREATH_DAMAGE             = 353759,
-    SPELL_EVOKER_DEEP_BREATH_FLIGHT             = 362010,
     SPELL_EVOKER_DISINTEGRATE                   = 356995,
     SPELL_EVOKER_MANEUVERABILITY                = 433871,
     SPELL_EVOKER_MANEUVERABILITY_BURN           = 441172,
@@ -1179,32 +1178,58 @@ private:
 };
 
 // 357210 - Deep Breath
-// The cast's dummy effect at the destination starts the flight 362010: its jump carries the evoker to the destination
-// and its periodic effect breathes Deep Breath 353759 on the enemies along the way.
+// The evoker glides to the destination; every 200 ms of the glide it breathes Deep Breath 353759 at its point on the
+// path, burning the enemies there. The flight aura 362010 neither moves the caster here (no jump parameters) nor
+// outlasts its first tick, so the script carries both.
 class spell_evo_deep_breath : public SpellScript
 {
+    static constexpr float FlightSpeed = 20.0f;
+    static constexpr int32 BreathPeriodMs = 200;
+
     bool Validate(SpellInfo const* /*spellInfo*/) override
     {
-        return ValidateSpellInfo({ SPELL_EVOKER_DEEP_BREATH_FLIGHT });
+        return ValidateSpellInfo({ SPELL_EVOKER_DEEP_BREATH_DAMAGE });
     }
 
     void HandleFlight(SpellEffIndex /*effIndex*/) const
     {
         WorldLocation const* hitDest = GetHitDest();
         Unit* caster = GetCaster();
-        if (!hitDest || caster->HasAura(SPELL_EVOKER_DEEP_BREATH_FLIGHT))
+        if (!hitDest)
             return;
 
         // A cast with a unit target and no destination gets the caster's own position as its destination: the flight
         // then goes to the target instead.
-        WorldLocation dest = *hitDest;
-        if (Unit const* target = GetExplTargetUnit(); target && caster->GetExactDist2d(&dest) < 1.0f)
-            dest.Relocate(target->GetPosition());
+        Position dest = hitDest->GetPosition();
+        if (Unit const* target = GetExplTargetUnit(); target && caster->GetExactDist2d(dest) < 1.0f)
+            dest = target->GetPosition();
 
-        caster->CastSpell(dest, SPELL_EVOKER_DEEP_BREATH_FLIGHT, CastSpellExtraArgsInit{
-            .TriggerFlags = TRIGGERED_FULL_MASK,
-            .TriggeringSpell = GetSpell()
-        });
+        Position const start = caster->GetPosition();
+        float const distance = start.GetExactDist(dest);
+        if (distance < 1.0f)
+            return;
+
+        int32 const travelMs = int32(distance / FlightSpeed * 1000.0f);
+        caster->GetMotionMaster()->MoveCharge(dest.GetPositionX(), dest.GetPositionY(), dest.GetPositionZ(), FlightSpeed, EVENT_CHARGE);
+
+        ObjectGuid const casterGuid = caster->GetGUID();
+        for (int32 t = 0; t <= travelMs; t += BreathPeriodMs)
+        {
+            float const progress = travelMs > 0 ? float(t) / float(travelMs) : 1.0f;
+            Position point(start.GetPositionX() + (dest.GetPositionX() - start.GetPositionX()) * progress,
+                start.GetPositionY() + (dest.GetPositionY() - start.GetPositionY()) * progress,
+                start.GetPositionZ() + (dest.GetPositionZ() - start.GetPositionZ()) * progress,
+                start.GetAbsoluteAngle(dest));
+            caster->m_Events.AddEventAtOffset([caster, casterGuid, point]()
+            {
+                if (!caster->IsAlive() || caster->GetGUID() != casterGuid)
+                    return;
+                // Deep Breath's own aura disables casting (SPELL_AURA_DISABLE_CASTING_EXCEPT_ABILITIES): the breath ignores it.
+                caster->CastSpell(point, SPELL_EVOKER_DEEP_BREATH_DAMAGE, CastSpellExtraArgsInit{
+                    .TriggerFlags = TRIGGERED_FULL_MASK | TRIGGERED_IGNORE_CASTER_AURASTATE
+                });
+            }, Milliseconds(t));
+        }
     }
 
     void Register() override
