@@ -1,0 +1,6 @@
+db "SELECT q.data FROM character_queststatus_objectives q JOIN characters c ON c.guid=q.guid WHERE c.name='Lumenhald' AND q.quest=79686 AND q.objective=0" == 3
+db world "SELECT COUNT(*) FROM creature WHERE id=219019" >= 1
+db world "SELECT KillCredit1 FROM creature_template WHERE entry=219019" == 218687
+db world "SELECT COUNT(*) FROM creature_template WHERE entry=218687" == 1
+log DBErrors.log "lists non-existing creature entry 218687" == 0
+log Bots.log "Lumenhald.*spawnless" == 0
