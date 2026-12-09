@@ -2044,7 +2044,7 @@ void BotMgr::AllocateBotAccount()
 
     // The shared Battle.net account with its game accounts (id, name, index).
     _accountQueries.AddCallback(LoginDatabase.AsyncQuery(Trinity::StringFormat(
-        "SELECT b.id, a.id, a.username, a.battlenet_index FROM battlenet_accounts b LEFT JOIN account a ON a.battlenet_account = b.id WHERE b.email = '{}'",
+        "SELECT b.id AS bnet_id, a.id AS account_id, a.username, a.battlenet_index FROM battlenet_accounts b LEFT JOIN account a ON a.battlenet_account = b.id WHERE b.email = '{}'",
         escaped).c_str()).WithCallback([this, email, password](QueryResult result)
     {
         if (!_accountInFlight)

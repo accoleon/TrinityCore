@@ -395,14 +395,19 @@ void BotStageMgr::Update(uint32 /*diff*/)
     _tickStartMs = getMSTime();
     // The stage creates' account allocations (their database callbacks run here, inside the runner's timed share).
     sBotMgr->ProcessBotAccounts();
+    uint32 const accountsMs = getMSTimeDiff(_tickStartMs, getMSTime());
 
     if (!_startupFile.empty())
     {
         std::string const file = std::move(_startupFile);
         _startupFile.clear();
         std::string error, started;
+        uint32 const parseStart = getMSTime();
         if (!Start(file, error, started))
             TC_LOG_ERROR("bots", "Stage '{}' (Bot.Stage.File) not started: {}", file, error);
+        // The parse and validation of the startup file is its own update, as `.bots stage` is a command's.
+        TC_LOG_INFO("bots", "Stage '{}' (Bot.Stage.File) parsed and validated in {} ms", file, getMSTimeDiff(parseStart, getMSTime()));
+        return;
     }
 
     if (!_run)
@@ -433,7 +438,11 @@ void BotStageMgr::Update(uint32 /*diff*/)
         ++_run->Segment;
     }
 
-    _run->MaxTickMs = std::max(_run->MaxTickMs, getMSTimeDiff(_tickStartMs, getMSTime()));
+    uint32 const tickMs = getMSTimeDiff(_tickStartMs, getMSTime());
+    if (tickMs >= SLOW_LINE_MS)
+        TC_LOG_INFO("bots", "Stage '{}' update took {} ms: {} line(s), {} login(s), account callbacks {} ms", _run->Plan.File, tickMs, _tickLines,
+            _tickLogins, accountsMs);
+    _run->MaxTickMs = std::max(_run->MaxTickMs, tickMs);
     if (_run->Segment >= _run->Segments.size())
         Finish();
 }
