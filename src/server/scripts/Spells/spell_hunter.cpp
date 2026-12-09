@@ -22,6 +22,7 @@
  */
 
 #include "ScriptMgr.h"
+#include "BotEventLog.h"
 #include "AreaTriggerAI.h"
 #include "CellImpl.h"
 #include "DB2Stores.h"
@@ -76,6 +77,8 @@ enum HunterSpells
     SPELL_HUNTER_IMPLOSIVE_TRAP_DAMAGE              = 462033,
     SPELL_HUNTER_INTIMIDATION                       = 19577,
     SPELL_HUNTER_INTIMIDATION_MARKSMANSHIP          = 474421,
+    SPELL_HUNTER_KILL_COMMAND_DAMAGE                = 83381,
+    SPELL_HUNTER_KILL_COMMAND_SURVIVAL_DAMAGE       = 259277,
     SPELL_HUNTER_KINDLING_FLARE                     = 459506,
     SPELL_HUNTER_LATENT_POISON_STACK                = 378015,
     SPELL_HUNTER_LATENT_POISON_DAMAGE               = 378016,
@@ -87,6 +90,8 @@ enum HunterSpells
     SPELL_HUNTER_MASTER_MARKSMAN                    = 269576,
     SPELL_HUNTER_MASTERS_CALL_TRIGGERED             = 62305,
     SPELL_HUNTER_MISDIRECTION                       = 34477,
+    SPELL_HUNTER_MOONLIGHT_CHAKRAM_DAMAGE           = 1266081,
+    SPELL_HUNTER_MOONLIGHT_CHAKRAM_OVERRIDE         = 1264946,
     SPELL_HUNTER_MISDIRECTION_PROC                  = 35079,
     SPELL_HUNTER_NO_HARD_FEELINGS_TALENT            = 459546,
     SPELL_HUNTER_NO_HARD_FEELINGS_AURA              = 459547,
@@ -118,6 +123,7 @@ enum HunterSpells
     SPELL_HUNTER_TRAILBLAZER                        = 231390,
     SPELL_HUNTER_WILDERNESS_MEDICINE_TALENT         = 343242,
     SPELL_HUNTER_WILDERNESS_MEDICINE_DISPEL         = 384784,
+    SPELL_HUNTER_WILD_THRASH_DAMAGE                 = 1264355,
     SPELL_ROAR_OF_SACRIFICE_TRIGGERED               = 67481
 };
 
@@ -1893,6 +1899,139 @@ class spell_hun_windrunner_quiver : public AuraScript
     }
 };
 
+// 34026 - Kill Command (Beast Mastery): the pet casts 83381 on the hunter's target
+// 259489 - Kill Command (Survival): the pet casts 259277 on the hunter's target
+// The command's own effects are DUMMY; the damage is the pet's spell, cast from the pet's attack power.
+class spell_hun_kill_command : public SpellScript
+{
+public:
+    explicit spell_hun_kill_command(uint32 petSpellId) : _petSpellId(petSpellId) { }
+
+private:
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ _petSpellId });
+    }
+
+    SpellCastResult CheckPet() const
+    {
+        Unit* pet = GetCaster()->GetGuardianPet();
+        if (!pet || !pet->IsAlive())
+            return SPELL_FAILED_NO_PET;
+        return SPELL_CAST_OK;
+    }
+
+    void HandleDummy(SpellEffIndex /*effIndex*/) const
+    {
+        Unit* caster = GetCaster();
+        Unit* target = GetHitUnit();
+        Unit* pet = caster->GetGuardianPet();
+        if (!pet || !pet->IsAlive() || !target)
+            return;
+
+        pet->CastSpell(target, _petSpellId, CastSpellExtraArgsInit{
+            .TriggerFlags = TRIGGERED_FULL_MASK,
+            .TriggeringSpell = GetSpell()
+        });
+
+        if (Creature* petCreature = pet->ToCreature())
+            if (!pet->GetVictim() && petCreature->IsAIEnabled())
+                petCreature->AI()->AttackStart(target);
+
+        if (Player* bot = caster->ToPlayer())
+            if (bot->GetSession() && bot->GetSession()->IsBotSession())
+                BotEvent("Combat", "pet", "command").Bot(bot).UInt("spell", GetSpellInfo()->Id).UInt("pet_spell", _petSpellId)
+                    .UInt("pet_entry", pet->GetEntry()).Real("pet_ap", pet->GetTotalAttackPowerValue(BASE_ATTACK))
+                    .Real("owner_rap", caster->GetTotalAttackPowerValue(RANGED_ATTACK))
+                    .Real("owner_ap", caster->GetTotalAttackPowerValue(BASE_ATTACK)).Emit();
+    }
+
+    void Register() override
+    {
+        OnCheckCast += SpellCheckCastFn(spell_hun_kill_command::CheckPet);
+        OnEffectHitTarget += SpellEffectFn(spell_hun_kill_command::HandleDummy, EFFECT_0, SPELL_EFFECT_DUMMY);
+    }
+
+    uint32 _petSpellId;
+};
+
+// 1264359 - Wild Thrash: the pet thrashes every enemy around it (1264355)
+class spell_hun_wild_thrash : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_HUNTER_WILD_THRASH_DAMAGE });
+    }
+
+    SpellCastResult CheckPet() const
+    {
+        Unit* pet = GetCaster()->GetGuardianPet();
+        if (!pet || !pet->IsAlive())
+            return SPELL_FAILED_NO_PET;
+        return SPELL_CAST_OK;
+    }
+
+    void HandleDummy(SpellEffIndex /*effIndex*/) const
+    {
+        Unit* pet = GetCaster()->GetGuardianPet();
+        if (!pet || !pet->IsAlive())
+            return;
+
+        pet->CastSpell(pet, SPELL_HUNTER_WILD_THRASH_DAMAGE, CastSpellExtraArgsInit{
+            .TriggerFlags = TRIGGERED_FULL_MASK,
+            .TriggeringSpell = GetSpell()
+        });
+    }
+
+    void Register() override
+    {
+        OnCheckCast += SpellCheckCastFn(spell_hun_wild_thrash::CheckPet);
+        OnEffectHitTarget += SpellEffectFn(spell_hun_wild_thrash::HandleDummy, EFFECT_0, SPELL_EFFECT_DUMMY);
+    }
+};
+
+// 1264949 - Moonlight Chakram
+// The chakram deals 1266081 EFFECT_0's chain-target count of times ($x), shared out over the targets it bounces
+// to; the cast ends the 1264946 window that replaced Trueshot / Takedown with it.
+class spell_hun_moonlight_chakram : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_HUNTER_MOONLIGHT_CHAKRAM_DAMAGE, SPELL_HUNTER_MOONLIGHT_CHAKRAM_OVERRIDE });
+    }
+
+    void HandleHit(SpellEffIndex effIndex)
+    {
+        Unit* target = GetHitUnit();
+        if (!target)
+            return;
+
+        uint32 const total = std::max<uint32>(1, GetEffectInfo().ChainTargets);
+        uint32 const targets = uint32(std::max<int64>(1, GetUnitTargetCountForEffect(effIndex)));
+        uint32 const hits = total / targets + (_hitIndex < total % targets ? 1 : 0);
+        ++_hitIndex;
+
+        for (uint32 i = 0; i < hits; ++i)
+            GetCaster()->CastSpell(target, SPELL_HUNTER_MOONLIGHT_CHAKRAM_DAMAGE, CastSpellExtraArgsInit{
+                .TriggerFlags = TRIGGERED_FULL_MASK,
+                .TriggeringSpell = GetSpell()
+            });
+    }
+
+    void ConsumeOverride() const
+    {
+        GetCaster()->RemoveAurasDueToSpell(SPELL_HUNTER_MOONLIGHT_CHAKRAM_OVERRIDE);
+    }
+
+    void Register() override
+    {
+        OnEffectHitTarget += SpellEffectFn(spell_hun_moonlight_chakram::HandleHit, EFFECT_0, SPELL_EFFECT_SCRIPT_EFFECT);
+        AfterCast += SpellCastFn(spell_hun_moonlight_chakram::ConsumeOverride);
+    }
+
+    uint32 _hitIndex = 0;
+};
+
 void AddSC_hunter_spell_scripts()
 {
     RegisterSpellScript(spell_hun_a_murder_of_crows);
@@ -1921,6 +2060,8 @@ void AddSC_hunter_spell_scripts()
     RegisterSpellScript(spell_hun_hunting_party);
     RegisterAreaTriggerAI(areatrigger_hun_implosive_trap);
     RegisterSpellScript(spell_hun_kindling_flare);
+    RegisterSpellScriptWithArgs(spell_hun_kill_command, "spell_hun_kill_command", SPELL_HUNTER_KILL_COMMAND_DAMAGE);
+    RegisterSpellScriptWithArgs(spell_hun_kill_command, "spell_hun_kill_command_survival", SPELL_HUNTER_KILL_COMMAND_SURVIVAL_DAMAGE);
     RegisterSpellScript(spell_hun_latent_poison_damage);
     RegisterSpellScript(spell_hun_latent_poison_trigger);
     RegisterSpellScript(spell_hun_latent_poison_injectors_damage);
@@ -1929,6 +2070,7 @@ void AddSC_hunter_spell_scripts()
     RegisterSpellScript(spell_hun_manhunter);
     RegisterSpellScript(spell_hun_master_marksman);
     RegisterSpellScript(spell_hun_masters_call);
+    RegisterSpellScript(spell_hun_moonlight_chakram);
     RegisterSpellScript(spell_hun_misdirection);
     RegisterSpellScript(spell_hun_misdirection_proc);
     RegisterSpellScript(spell_hun_no_hard_feelings);
@@ -1958,6 +2100,7 @@ void AddSC_hunter_spell_scripts()
     RegisterSpellScript(spell_hun_trailblazer);
     RegisterSpellScript(spell_hun_t9_4p_bonus);
     RegisterSpellScript(spell_hun_t29_2p_marksmanship_bonus);
+    RegisterSpellScript(spell_hun_wild_thrash);
     RegisterSpellScript(spell_hun_wilderness_medicine);
     RegisterSpellScript(spell_hun_windrunner_quiver);
 }
