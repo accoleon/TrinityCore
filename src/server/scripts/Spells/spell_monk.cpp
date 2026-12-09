@@ -4051,9 +4051,9 @@ namespace WindwalkerSpells
 class spell_monk_mastery_combo_strikes : public AuraScript
 {
 public:
-    void OnAbility(uint32 spellId)
+    // Called from outside the aura's hooks: the monk is passed in, the script's hook accessors are not used.
+    void OnAbility(Unit* monk, uint32 spellId)
     {
-        Unit* monk = GetTarget();
         _active = spellId != _lastSpellId;
         _lastSpellId = spellId;
         if (!monk->HasAura(WindwalkerSpells::HitComboTalent))
@@ -4065,14 +4065,6 @@ public:
     }
 
     bool IsComboStrike() const { return _active; }
-
-    float GetBonusPct() const
-    {
-        Player const* player = GetTarget()->ToPlayer();
-        if (!player)
-            return 0.0f;
-        return *player->m_activePlayerData->Mastery * GetSpellInfo()->GetEffect(EFFECT_0).BonusCoefficient;
-    }
 
     void Register() override { }
 
@@ -4095,7 +4087,7 @@ public:
             return;
         if (Aura* mastery = player->GetAura(WindwalkerSpells::MasteryComboStrikes))
             if (spell_monk_mastery_combo_strikes* script = mastery->GetScript<spell_monk_mastery_combo_strikes>())
-                script->OnAbility(spellId);
+                script->OnAbility(player, spellId);
     }
 };
 
@@ -4114,7 +4106,11 @@ public:
         spell_monk_mastery_combo_strikes const* script = mastery->GetScript<spell_monk_mastery_combo_strikes>();
         if (!script || !script->IsComboStrike())
             return;
-        damage = int32(damage * (1.0f + script->GetBonusPct() / 100.0f));
+        Player const* player = attacker->ToPlayer();
+        if (!player)
+            return;
+        float const bonusPct = *player->m_activePlayerData->Mastery * mastery->GetSpellInfo()->GetEffect(EFFECT_0).BonusCoefficient;
+        damage = int32(damage * (1.0f + bonusPct / 100.0f));
     }
 };
 
