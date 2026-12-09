@@ -1,0 +1,59 @@
+bot          staged         queued_spec    role    in_spec group
+Agdemfa      restoration    restoration    Healer  1       Party-0-000000000001
+Yvesfa       affliction     affliction     Dps     1       Party-0-000000000001
+Sarsamfa     balance        balance        Dps     1       Party-0-000000000001
+Halseyfa     protection     protection     Tank    1       Party-0-000000000001
+Fanleyfa     holy           holy           Healer  1       Party-0-000000000001
+Kevynfa      beastmastery   beast mastery  Dps     1       Party-0-000000000001
+Jaysonfa     mistweaver     mistweaver     Healer  1       Party-0-000000000001
+Hrwarrfa     fury           fury           Dps     1       Party-0-000000000001
+Hrdruidfa    balance        balance        Dps     1       Party-0-000000000001
+Zenetfa      preservation   preservation   Healer  1       Party-0-000000000001
+Kozalfa      devastation    devastation    Dps     1       Party-0-000000000001
+Wgwarrfa     arms           arms           Dps     1       Party-0-000000000001
+Wghuntfa     survival       survival       Dps     1       Party-0-000000000001
+Wgdruidfa    balance        balance        Dps     1       Party-0-000000000001
+Wgmagefa     arcane         arcane         Dps     1       Party-0-000000000001
+Andersfa     windwalker     windwalker     Dps     1       Party-0-000000000001
+Argyllfa     elemental      elemental      Dps     1       Party-0-000000000001
+Joelfa       affliction     affliction     Dps     1       Party-0-000000000001
+Gunnarfa     retribution    retribution    Dps     1       Party-0-000000000001
+Korbanfa     discipline     discipline     Healer  1       Party-0-000000000001
+Elrondfa     vengeance      vengeance      Tank    1       Party-0-000000000001
+Keelorfa     frost          frost          Dps     1       Party-0-000000000001
+Maddoxfa     outlaw         outlaw         Dps     1       Party-0-000000000001
+Benesfa      retribution    retribution    Dps     1       Party-0-000000000001
+Gregoryfa    marksmanship   marksmanship   Dps     1       Party-0-000000000001
+Agdemfb      restoration    restoration    Healer  1       Party-0-000000000002
+Yvesfb       affliction     affliction     Dps     1       Party-0-000000000002
+Sarsamfb     balance        balance        Dps     1       Party-0-000000000002
+Halseyfb     protection     protection     Tank    1       Party-0-000000000002
+Fanleyfb     holy           holy           Healer  1       Party-0-000000000002
+Kevynfb      beastmastery   beast mastery  Dps     1       Party-0-000000000002
+Jaysonfb     mistweaver     mistweaver     Healer  1       Party-0-000000000002
+Hrwarrfb     fury           fury           Dps     1       Party-0-000000000002
+Hrdruidfb    balance        balance        Dps     1       Party-0-000000000002
+Zenetfb      preservation   preservation   Healer  1       Party-0-000000000002
+Kozalfb      devastation    devastation    Dps     1       Party-0-000000000002
+Wgwarrfb     arms           arms           Dps     1       Party-0-000000000002
+Wghuntfb     survival       survival       Dps     1       Party-0-000000000002
+Wgdruidfb    balance        balance        Dps     1       Party-0-000000000002
+Wgmagefb     arcane         arcane         Dps     1       Party-0-000000000002
+Andersfb     windwalker     windwalker     Dps     1       Party-0-000000000002
+Argyllfb     elemental      elemental      Dps     1       Party-0-000000000002
+Joelfb       affliction     affliction     Dps     1       Party-0-000000000002
+Gunnarfb     retribution    retribution    Dps     1       Party-0-000000000002
+Korbanfb     discipline     discipline     Healer  1       Party-0-000000000002
+Elrondfb     vengeance      vengeance      Tank    1       Party-0-000000000002
+Keelorfb     frost          frost          Dps     1       Party-0-000000000002
+Maddoxfb     outlaw         outlaw         Dps     1       Party-0-000000000002
+Benesfb      retribution    retribution    Dps     1       Party-0-000000000002
+Gregoryfb    marksmanship   marksmanship   Dps     1       Party-0-000000000002
+
+queued 50; seated outside staged spec: 0
+('Party-0-000000000001', 'Dps') 18
+('Party-0-000000000001', 'Healer') 5
+('Party-0-000000000001', 'Tank') 2
+('Party-0-000000000002', 'Dps') 18
+('Party-0-000000000002', 'Healer') 5
+('Party-0-000000000002', 'Tank') 2
