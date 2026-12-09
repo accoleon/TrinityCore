@@ -25,6 +25,7 @@
 #include "BotWalkValidator.h"
 #include "DetourCommon.h"
 #include "DetourNavMeshQuery.h"
+#include "GameObject.h"
 #include "GridDefines.h"
 #include "Log.h"
 #include "MMapManager.h"
@@ -40,6 +41,9 @@
 #include "MovementGenerator.h"
 #include "PathGenerator.h"
 #include "Player.h"
+#include "SpellAuraEffects.h"
+#include "SpellInfo.h"
+#include "SpellMgr.h"
 #include "StringFormat.h"
 #include "Timer.h"
 #include "VehicleDefines.h"
@@ -653,6 +657,7 @@ namespace
         bool Approaching = false;       // an earlier approach to this target held: the direct check was not asked
         std::string Kind;
         Movement::PointsArray DropPath; // a `drop` hop's spline - over the edge at the bot's height, then down
+        uint32 SlowFallObject = 0;      // a `drop` link's gameobject whose use grants the slow fall it needs
     };
 
     // `stalled`: the caller's walked candidates were all refused. Without it the mesh's own path to the target is
@@ -828,7 +833,10 @@ namespace
                 candidate.Y = m.Fy;
                 candidate.Z = m.Fz;
                 if (drop)
+                {
                     candidate.DropPath = line;
+                    candidate.SlowFallObject = m.Link->UseType == 1 ? m.Link->UseEntry : 0;
+                }
                 candidate.Points = uint32(line.size());
                 candidate.PathLen = bot->GetExactDist(m.Fx, m.Fy, m.Fz);
             }
@@ -894,6 +902,71 @@ namespace
         }
         plan.Approaching = approaching;
         return found;
+    }
+}
+
+namespace
+{
+    // A `drop` link whose fall a body does not survive names the gameobject at its near mouth that gives the slow fall
+    // (the Parachute 453062 at the Third Mine Blind over the Opalcreg pit, Isle of Dorn: its spell 454504 puts the
+    // Parachute 456509 on the override bar, and that spell's aura is the feather fall). The hop is taken only with a
+    // feather fall aura on the bot: one already up; else the bot casts the slow fall spell of an override bar it already
+    // has; else it uses the object in reach, then casts the spell that object's override bar gives. False, with the
+    // reason, when no feather fall aura is up after that.
+    constexpr float NAV_LINK_SLOW_FALL_OBJECT_YD = 10.0f;
+
+    bool SlowFallSpellOnBar(Player* bot, uint32& spellId, uint32& overrideId)
+    {
+        for (AuraEffect const* aurEff : bot->GetAuraEffectsByType(SPELL_AURA_OVERRIDE_SPELLS))
+        {
+            OverrideSpellDataEntry const* data = sOverrideSpellDataStore.LookupEntry(uint32(aurEff->GetMiscValue()));
+            if (!data)
+                continue;
+            for (int32 id : data->Spells)
+            {
+                SpellInfo const* info = id > 0 ? sSpellMgr->GetSpellInfo(uint32(id), bot->GetMap()->GetDifficultyID()) : nullptr;
+                if (info && info->HasAura(SPELL_AURA_FEATHER_FALL))
+                {
+                    spellId = uint32(id);
+                    overrideId = uint32(aurEff->GetMiscValue());
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    bool PrepareSlowFall(Player* bot, uint32 objectEntry, std::string& how)
+    {
+        if (bot->HasAuraType(SPELL_AURA_FEATHER_FALL))
+        {
+            how = "aura_up";
+            return true;
+        }
+        uint32 spellId = 0, overrideId = 0;
+        if (!SlowFallSpellOnBar(bot, spellId, overrideId))
+        {
+            GameObject* go = bot->FindNearestGameObject(objectEntry, NAV_LINK_SLOW_FALL_OBJECT_YD);
+            if (!go)
+            {
+                how = Trinity::StringFormat("no_object:{}", objectEntry);
+                return false;
+            }
+            if (bot->IsMounted() || bot->HasAuraType(SPELL_AURA_MOUNTED))
+                BotTravelMgr::Dismount(bot);
+            go->Use(bot);
+            if (!SlowFallSpellOnBar(bot, spellId, overrideId))
+            {
+                how = Trinity::StringFormat("used:{}:no_override", objectEntry);
+                return false;
+            }
+            how = Trinity::StringFormat("used:{}+", objectEntry);
+        }
+        if (bot->IsMounted() || bot->HasAuraType(SPELL_AURA_MOUNTED))
+            BotTravelMgr::Dismount(bot);
+        SpellCastResult const result = bot->CastSpell(bot, spellId, CastSpellExtraArgs(TRIGGERED_NONE));
+        how += Trinity::StringFormat("cast:{}:override:{}:result:{}", spellId, overrideId, uint32(result));
+        return bot->HasAuraType(SPELL_AURA_FEATHER_FALL);
     }
 }
 
@@ -2241,6 +2314,15 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
                     .Real("dst_x", x).Real("dst_y", y).Real("dst_z", z).Str("refused", refused).Emit();
             return false;
         }
+        std::string slowFall;
+        if (plan.Hop && plan.SlowFallObject && !PrepareSlowFall(bot, plan.SlowFallObject, slowFall))
+        {
+            if (events)
+                BotEvent("Travel", "steer", "nav_link_refused").Bot(bot).Str("caller", caller).Bool("stalled", stalled)
+                    .Real("dst_x", x).Real("dst_y", y).Real("dst_z", z)
+                    .Str("refused", Trinity::StringFormat("link{}:slow_fall:{}", plan.LinkId, slowFall)).Emit();
+            return false;
+        }
         NavLinkPending hop;
         if (plan.Hop)
         {
@@ -2310,7 +2392,7 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
                 .Real("leg_x", plan.X).Real("leg_y", plan.Y).Real("leg_z", plan.Z)
                 .Real("far_x", plan.FarX).Real("far_y", plan.FarY).Real("far_z", plan.FarZ)
                 .Real("bot_gap", plan.BotGap).Real("far_gap", plan.FarGap).Bool("capped", plan.Capped)
-                .Bool("approaching", plan.Approaching)
+                .Bool("approaching", plan.Approaching).Str("slow_fall", slowFall)
                 .Str("tries", triesSoFar).Str("refused", refused).Emit();
             BotEvent("Travel", "steer", "leg").Bot(bot).Str("caller", caller)
                 .Real("dst_x", x).Real("dst_y", y).Real("dst_z", z)
@@ -3303,14 +3385,36 @@ bool BotSteer::RecoverUnderworld(Player* bot, char const* trigger, UnderworldPro
 
 WorldLocation BotSteer::SafeSpot(Player* bot, char const*& method)
 {
-    // the nearest graveyard for the bot's team (TrinityCore's own graveyard choice)
-    if (WorldSafeLocsEntry const* graveyard = sObjectMgr->GetClosestGraveyard(WorldLocation(bot->GetMapId(), bot->GetPositionX(),
-        bot->GetPositionY(), bot->GetPositionZ()), bot->GetTeam(), bot))
+    // The nearest graveyard for the bot's team (TrinityCore's own graveyard choice). A zone without a graveyard_zone
+    // row for the team gets the team's default graveyard on another continent (the Isle of Dorn, map 2552, has none and
+    // answers Elwynn Forest on map 0), so a graveyard off the bot's map is kept only when no spot on its map is found.
+    WorldSafeLocsEntry const* graveyard = sObjectMgr->GetClosestGraveyard(WorldLocation(bot->GetMapId(), bot->GetPositionX(),
+        bot->GetPositionY(), bot->GetPositionZ()), bot->GetTeam(), bot);
+    if (graveyard && graveyard->Loc.GetMapId() == bot->GetMapId())
     {
         method = "graveyard";
         return graveyard->Loc;
     }
-    // else the homebind
+    // else the homebind on the bot's map
+    if (bot->m_homebind.GetMapId() == bot->GetMapId())
+    {
+        method = "homebind";
+        return bot->m_homebind;
+    }
+    // else the nearest flight master of the bot's team on its map
+    if (uint32 const nodeId = sObjectMgr->GetNearestTaxiNode(bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ(),
+        bot->GetMapId(), bot->GetTeam()))
+        if (TaxiNodesEntry const* node = sTaxiNodesStore.LookupEntry(nodeId))
+        {
+            method = "flight_master";
+            return WorldLocation(bot->GetMapId(), node->Pos.X, node->Pos.Y, node->Pos.Z, bot->GetOrientation());
+        }
+    // else the graveyard on another map, else the homebind
+    if (graveyard)
+    {
+        method = "graveyard";
+        return graveyard->Loc;
+    }
     method = "homebind";
     return bot->m_homebind;
 }
