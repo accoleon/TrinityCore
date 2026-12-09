@@ -62,6 +62,8 @@ enum MageSpells
     SPELL_MAGE_ARCANE_SALVO                      = 1242974,
     SPELL_MAGE_ARCANE_SALVO_GRANTS               = 1243557,
     SPELL_MAGE_ARCANE_SOUL                       = 451038,
+    SPELL_MAGE_GLORIOUS_INCANDESCENCE            = 449394,
+    SPELL_MAGE_METEORITE_DAMAGE                  = 449569,
     SPELL_MAGE_ORB_BARRAGE                       = 384858,
     SPELL_MAGE_PRISMATIC_BOLT                    = 1295924,
     SPELL_MAGE_PRISMATIC_BOLT_CHANCE             = 1295946,
@@ -381,6 +383,24 @@ class spell_mage_arcane_barrage : public SpellScript
                     .TriggerFlags = TRIGGERED_FULL_MASK,
                     .TriggeringSpell = GetSpell()
                 });
+
+        // Glorious Incandescence 449394: effect 5's count of Meteorites per effect 4's Arcane Salvo stacks consumed, each
+        // landing on the Barrage's target (Meteorite 449569 hits the enemies around that point).
+        if (Aura const* incandescence = caster->GetAura(SPELL_MAGE_GLORIOUS_INCANDESCENCE))
+        {
+            SpellInfo const* talent = incandescence->GetSpellInfo();
+            Unit* target = GetExplTargetUnit();
+            if (target && talent->GetEffects().size() > EFFECT_5)
+            {
+                int32 const stacksPer = std::max<int32>(1, int32(talent->GetEffect(EFFECT_4).CalcValue(caster)));
+                int32 const meteorites = (_salvo / stacksPer) * std::max<int32>(1, int32(talent->GetEffect(EFFECT_5).CalcValue(caster)));
+                for (int32 i = 0; i < meteorites; ++i)
+                    caster->CastSpell(target->GetPosition(), SPELL_MAGE_METEORITE_DAMAGE, CastSpellExtraArgsInit{
+                        .TriggerFlags = TRIGGERED_FULL_MASK,
+                        .TriggeringSpell = GetSpell()
+                    });
+            }
+        }
 
         if (!caster->HasAura(SPELL_MAGE_ARCANE_SOUL))
             caster->RemoveAurasDueToSpell(SPELL_MAGE_ARCANE_SALVO);
