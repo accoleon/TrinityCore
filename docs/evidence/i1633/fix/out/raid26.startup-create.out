@@ -1,0 +1,182 @@
+L6 ok 3235 Phillip create 1 4 0 | Created bot 'Phillip' (guid Player-1-000000CE) on game account 2#1, mode staged.
+L6 ok 0 Phillip login | Bot 'Phillip' is logging in (roster: enabled).
+L9 ok 3239 Agdem create 3 7 0 | Created bot 'Agdem' (guid Player-1-000000CF) on game account 2#2, mode staged.
+L9 ok 1 Agdem login | Bot 'Agdem' is logging in (roster: enabled).
+L7 ok 14 Phillip level 89 | Bot 'Phillip' level 1 -> 89.
+L6 ok 1 Phillip spec 259 | Bot 'Phillip' specialization: assassination.
+L4 ok 1 Phillip goal none | Bot 'Phillip' goal set to 'none'.
+L28 ok 3249 Yves create 1 9 0 | Created bot 'Yves' (guid Player-1-000000D0) on game account 2#3, mode staged.
+L28 ok 1 Yves login | Bot 'Yves' is logging in (roster: enabled).
+L47 ok 3249 Sarsam create 4 11 0 | Created bot 'Sarsam' (guid Player-1-000000D1) on game account 2#4, mode staged.
+L47 ok 2 Sarsam login | Bot 'Sarsam' is logging in (roster: enabled).
+L3 ok 78 Agdem level 90 | Bot 'Agdem' level 1 -> 90.
+L9 ok 2 Agdem spec 263 | Bot 'Agdem' specialization: enhancement.
+L10 ok 2 Agdem gear 16 slots | gear 16/16: 0 kept, 16 equipped, 8 emptied, ilvl 319.8
+L4 ok 2 Agdem goal none | Bot 'Agdem' goal set to 'none'.
+L66 ok 3318 Halsey create 1 1 0 | Created bot 'Halsey' (guid Player-1-000000D2) on game account 2#5, mode staged.
+L66 ok 3 Halsey login | Bot 'Halsey' is logging in (roster: enabled).
+L3 ok 108 Yves level 90 | Bot 'Yves' level 1 -> 90.
+L28 ok 1 Yves spec 265 | Bot 'Yves' specialization: affliction.
+L29 ok 2 Yves gear 16 slots | gear 16/16: 0 kept, 16 equipped, 7 emptied, ilvl 316.8
+L4 ok 2 Yves goal none | Bot 'Yves' goal set to 'none'.
+L3 ok 109 Sarsam level 90 | Bot 'Sarsam' level 1 -> 90.
+L47 ok 3 Sarsam spec 102 | Bot 'Sarsam' specialization: balance.
+L48 ok 3 Sarsam gear 16 slots | gear 16/16: 0 kept, 16 equipped, 6 emptied, ilvl 316.4
+L4 ok 3 Sarsam goal none | Bot 'Sarsam' goal set to 'none'.
+L3 ok 56 Halsey level 90 | Bot 'Halsey' level 1 -> 90.
+L66 ok 1 Halsey spec 72 | Bot 'Halsey' specialization: fury.
+L67 ok 2 Halsey gear 16 slots | gear 16/16: 0 kept, 16 equipped, 8 emptied, ilvl 317.2
+L4 ok 2 Halsey goal none | Bot 'Halsey' goal set to 'none'.
+L85 ok 3373 Fanley create 1 2 0 | Created bot 'Fanley' (guid Player-1-000000D3) on game account 2#7, mode staged.
+L85 ok 2 Fanley login | Bot 'Fanley' is logging in (roster: enabled).
+L3 ok 22 Fanley level 90 | Bot 'Fanley' level 1 -> 90.
+L85 ok 1 Fanley spec 66 | Bot 'Fanley' specialization: protection.
+L86 ok 2 Fanley gear 15 slots | gear 15/15: 0 kept, 15 equipped, 8 emptied, ilvl 320.1
+L4 ok 2 Fanley goal none | Bot 'Fanley' goal set to 'none'.
+L103 ok 3394 Kevyn create 1 3 0 | Created bot 'Kevyn' (guid Player-1-000000D4) on game account 2#9, mode staged.
+L103 ok 2 Kevyn login | Bot 'Kevyn' is logging in (roster: enabled).
+L3 ok 13 Kevyn level 90 | Bot 'Kevyn' level 1 -> 90.
+L103 ok 0 Kevyn spec 253 | Bot 'Kevyn' specialization: beast mastery.
+L104 ok 1 Kevyn gear 15 slots | gear 15/15: 0 kept, 15 equipped, 7 emptied, ilvl 317.8
+L4 ok 1 Kevyn goal none | Bot 'Kevyn' goal set to 'none'.
+L121 ok 3406 Jayson create 1 10 0 | Created bot 'Jayson' (guid Player-1-000000D5) on game account 2#10, mode staged.
+L121 ok 1 Jayson login | Bot 'Jayson' is logging in (roster: enabled).
+L3 ok 12 Jayson level 90 | Bot 'Jayson' level 1 -> 90.
+L121 ok 1 Jayson spec 269 | Bot 'Jayson' specialization: windwalker.
+L122 ok 1 Jayson gear 15 slots | gear 15/15: 0 kept, 15 equipped, 5 emptied, ilvl 318.7
+L4 ok 1 Jayson goal none | Bot 'Jayson' goal set to 'none'.
+L140 ok 3419 Hrwarr create 86 1 0 | Created bot 'Hrwarr' (guid Player-1-000000D6) on game account 2#11, mode staged.
+L140 ok 2 Hrwarr login | Bot 'Hrwarr' is logging in (roster: enabled).
+L3 ok 39 Hrwarr level 90 | Bot 'Hrwarr' level 10 -> 90.
+L140 ok 1 Hrwarr spec 72 | Bot 'Hrwarr' specialization: fury.
+L141 ok 2 Hrwarr gear 16 slots | gear 16/16: 0 kept, 16 equipped, 7 emptied, ilvl 317.2
+L4 ok 2 Hrwarr goal none | Bot 'Hrwarr' goal set to 'none'.
+L159 ok 3457 Hrdruid create 86 11 0 | Created bot 'Hrdruid' (guid Player-1-000000D7) on game account 2#12, mode staged.
+L159 ok 2 Hrdruid login | Bot 'Hrdruid' is logging in (roster: enabled).
+L3 ok 14 Hrdruid level 90 | Bot 'Hrdruid' level 10 -> 90.
+L159 ok 0 Hrdruid spec 105 | Bot 'Hrdruid' specialization: restoration.
+L160 ok 1 Hrdruid gear 16 slots | gear 16/16: 0 kept, 16 equipped, 7 emptied, ilvl 319.4
+L4 ok 1 Hrdruid goal none | Bot 'Hrdruid' goal set to 'none'.
+L178 ok 3470 Zenet create 52 13 0 | Created bot 'Zenet' (guid Player-1-000000D8) on game account 2#13, mode staged.
+L178 ok 1 Zenet login | Bot 'Zenet' is logging in (roster: enabled).
+L197 ok 3506 Kozal create 52 13 0 | Created bot 'Kozal' (guid Player-1-000000D9) on game account 2#21, mode staged.
+L197 ok 0 Kozal login | Bot 'Kozal' is logging in (roster: enabled).
+L3 ok 50 Zenet level 90 | Bot 'Zenet' level 10 -> 90.
+L178 ok 1 Zenet spec 1467 | Bot 'Zenet' specialization: devastation.
+L216 ok 3535 Wgwarr create 22 1 0 | Created bot 'Wgwarr' (guid Player-1-000000DA) on game account 2#22, mode staged.
+L216 ok 0 Wgwarr login | Bot 'Wgwarr' is logging in (roster: enabled).
+L3 ok 31 Kozal level 90 | Bot 'Kozal' level 10 -> 90.
+L197 ok 0 Kozal spec 1467 | Bot 'Kozal' specialization: devastation.
+L3 ok 19 Wgwarr level 90 | Bot 'Wgwarr' level 1 -> 90.
+L216 ok 1 Wgwarr spec 71 | Bot 'Wgwarr' specialization: arms.
+L217 ok 1 Wgwarr gear 14 slots | gear 14/14: 0 kept, 14 equipped, 7 emptied, ilvl 316.2
+L4 ok 1 Wgwarr goal none | Bot 'Wgwarr' goal set to 'none'.
+L234 ok 3555 Wghunt create 22 3 0 | Created bot 'Wghunt' (guid Player-1-000000DB) on game account 2#23, mode staged.
+L234 ok 2 Wghunt login | Bot 'Wghunt' is logging in (roster: enabled).
+L3 ok 12 Wghunt level 90 | Bot 'Wghunt' level 1 -> 90.
+L234 ok 1 Wghunt spec 255 | Bot 'Wghunt' specialization: survival.
+L235 ok 1 Wghunt gear 15 slots | gear 15/15: 0 kept, 15 equipped, 6 emptied, ilvl 317.3
+L4 ok 1 Wghunt goal none | Bot 'Wghunt' goal set to 'none'.
+L253 ok 3566 Wgdruid create 22 11 0 | Created bot 'Wgdruid' (guid Player-1-000000DC) on game account 2#24, mode staged.
+L253 ok 2 Wgdruid login | Bot 'Wgdruid' is logging in (roster: enabled).
+L3 ok 12 Wgdruid level 90 | Bot 'Wgdruid' level 1 -> 90.
+L253 ok 0 Wgdruid spec 102 | Bot 'Wgdruid' specialization: balance.
+L254 ok 1 Wgdruid gear 16 slots | gear 16/16: 0 kept, 16 equipped, 5 emptied, ilvl 316.4
+L4 ok 1 Wgdruid goal none | Bot 'Wgdruid' goal set to 'none'.
+L272 ok 3578 Wgmage create 22 8 0 | Created bot 'Wgmage' (guid Player-1-000000DD) on game account 2#27, mode staged.
+L272 ok 1 Wgmage login | Bot 'Wgmage' is logging in (roster: enabled).
+L3 ok 11 Wgmage level 90 | Bot 'Wgmage' level 1 -> 90.
+L272 ok 0 Wgmage spec 62 | Bot 'Wgmage' specialization: arcane.
+L273 ok 1 Wgmage gear 16 slots | gear 16/16: 0 kept, 16 equipped, 4 emptied, ilvl 316.9
+L4 ok 1 Wgmage goal none | Bot 'Wgmage' goal set to 'none'.
+L291 ok 3589 Anders create 1 10 0 | Created bot 'Anders' (guid Player-1-000000DE) on game account 2#28, mode staged.
+L291 ok 1 Anders login | Bot 'Anders' is logging in (roster: enabled).
+L3 ok 12 Anders level 90 | Bot 'Anders' level 1 -> 90.
+L291 ok 1 Anders spec 268 | Bot 'Anders' specialization: brewmaster.
+L292 ok 1 Anders gear 15 slots | gear 15/15: 0 kept, 15 equipped, 5 emptied, ilvl 318.7
+L4 ok 1 Anders goal none | Bot 'Anders' goal set to 'none'.
+L310 ok 3602 Argyll create 3 7 0 | Created bot 'Argyll' (guid Player-1-000000DF) on game account 2#29, mode staged.
+L310 ok 2 Argyll login | Bot 'Argyll' is logging in (roster: enabled).
+L3 ok 12 Argyll level 90 | Bot 'Argyll' level 1 -> 90.
+L310 ok 0 Argyll spec 264 | Bot 'Argyll' specialization: restoration.
+L311 ok 1 Argyll gear 16 slots | gear 16/16: 0 kept, 16 equipped, 8 emptied, ilvl 315.7
+L4 ok 1 Argyll goal none | Bot 'Argyll' goal set to 'none'.
+L329 ok 3613 Joel create 1 9 0 | Created bot 'Joel' (guid Player-1-000000E0) on game account 2#30, mode staged.
+L329 ok 1 Joel login | Bot 'Joel' is logging in (roster: enabled).
+L3 ok 13 Joel level 90 | Bot 'Joel' level 1 -> 90.
+L329 ok 0 Joel spec 265 | Bot 'Joel' specialization: affliction.
+L330 ok 1 Joel gear 16 slots | gear 16/16: 0 kept, 16 equipped, 7 emptied, ilvl 316.8
+L4 ok 1 Joel goal none | Bot 'Joel' goal set to 'none'.
+L348 ok 3626 Gunnar create 1 2 0 | Created bot 'Gunnar' (guid Player-1-000000E1) on game account 2#32, mode staged.
+L348 ok 1 Gunnar login | Bot 'Gunnar' is logging in (roster: enabled).
+L3 ok 12 Gunnar level 90 | Bot 'Gunnar' level 1 -> 90.
+L348 ok 1 Gunnar spec 65 | Bot 'Gunnar' specialization: holy.
+L349 ok 2 Gunnar gear 15 slots | gear 15/15: 0 kept, 15 equipped, 8 emptied, ilvl 320.1
+L4 ok 2 Gunnar goal none | Bot 'Gunnar' goal set to 'none'.
+L366 ok 3639 Korban create 1 5 0 | Created bot 'Korban' (guid Player-1-000000E2) on game account 2#34, mode staged.
+L366 ok 2 Korban login | Bot 'Korban' is logging in (roster: enabled).
+L3 ok 15 Korban level 90 | Bot 'Korban' level 1 -> 90.
+L366 ok 1 Korban spec 256 | Bot 'Korban' specialization: discipline.
+L367 ok 1 Korban gear 14 slots | gear 14/14: 0 kept, 14 equipped, 7 emptied, ilvl 313.4
+L4 ok 1 Korban goal none | Bot 'Korban' goal set to 'none'.
+L385 ok 3653 Elrond create 4 12 0 | Created bot 'Elrond' (guid Player-1-000000E3) on game account 2#36, mode staged.
+L385 ok 2 Elrond login | Bot 'Elrond' is logging in (roster: enabled).
+L3 ok 20 Elrond level 90 | Bot 'Elrond' level 8 -> 90.
+L385 ok 1 Elrond spec 577 | Bot 'Elrond' specialization: havoc.
+L386 ok 2 Elrond gear 16 slots | gear 16/16: 0 kept, 16 equipped, 16 emptied, ilvl 316.8
+L4 ok 2 Elrond goal none | Bot 'Elrond' goal set to 'none'.
+L404 ok 3673 Keelor create 29 8 0 | Created bot 'Keelor' (guid Player-1-000000E4) on game account 2#37, mode staged.
+L404 ok 2 Keelor login | Bot 'Keelor' is logging in (roster: enabled).
+L3 ok 19 Keelor level 90 | Bot 'Keelor' level 10 -> 90.
+L404 ok 1 Keelor spec 64 | Bot 'Keelor' specialization: frost.
+L405 ok 2 Keelor gear 16 slots | gear 16/16: 0 kept, 16 equipped, 7 emptied, ilvl 316.9
+L4 ok 2 Keelor goal none | Bot 'Keelor' goal set to 'none'.
+L423 ok 3691 Edward create 1 4 0 | Created bot 'Edward' (guid Player-1-000000E5) on game account 2#38, mode staged.
+L423 ok 2 Edward login | Bot 'Edward' is logging in (roster: enabled).
+L3 ok 306 Edward level 90 | Bot 'Edward' level 1 -> 90.
+L423 ok 2 Edward spec 261 | Bot 'Edward' specialization: subtlety.
+L424 ok 31 Edward gear provision dps raid | Edward provisioned 16 item(s); equipped: 16 slot(s), avg ilvl 292.0, lowest head 292 (Helm of Cheated Fate), bot level 90
+L4 ok 0 Edward goal none | Bot 'Edward' goal set to 'none'.
+L426 ok 4136 Raiford create 1 2 0 | Created bot 'Raiford' (guid Player-1-000000E6) on game account 2#39, mode staged.
+L426 ok 0 Raiford login | Bot 'Raiford' is logging in (roster: enabled).
+L444 ok 4386 Jairund create 1 3 0 | Created bot 'Jairund' (guid Player-1-000000E7) on game account 2#40, mode staged.
+L444 ok 0 Jairund login | Bot 'Jairund' is logging in (roster: enabled).
+L3 ok 342 Raiford level 90 | Bot 'Raiford' level 1 -> 90.
+L426 ok 1 Raiford spec 65 | Bot 'Raiford' specialization: holy.
+L427 ok 2 Raiford gear 15 slots | gear 15/15: 0 kept, 15 equipped, 8 emptied, ilvl 320.1
+L4 ok 2 Raiford goal none | Bot 'Raiford' goal set to 'none'.
+L3 ok 107 Jairund level 90 | Bot 'Jairund' level 1 -> 90.
+L444 ok 1 Jairund spec 254 | Bot 'Jairund' specialization: marksmanship.
+L445 ok 2 Jairund gear 15 slots | gear 15/15: 0 kept, 15 equipped, 7 emptied, ilvl 317.8
+L4 ok 2 Jairund goal none | Bot 'Jairund' goal set to 'none'.
+L179 ok 2462 Zenet gear 16 slots | gear 16/16: 0 kept, 16 equipped, 12 emptied, ilvl 316.4
+L4 ok 1 Zenet goal none | Bot 'Zenet' goal set to 'none'.
+L198 ok 2483 Kozal gear 16 slots | gear 16/16: 0 kept, 16 equipped, 12 emptied, ilvl 317.8
+L4 ok 1 Kozal goal none | Bot 'Kozal' goal set to 'none'.
+Phillip: created, Alliance, level 89, Assassination, gear 7/7 ilvl 1.0, goal none
+Agdem: created, Alliance, level 90, Enhancement, gear 16/16 ilvl 319.8, goal none
+Yves: created, Alliance, level 90, Affliction, gear 16/16 ilvl 316.8, goal none
+Sarsam: created, Alliance, level 90, Balance, gear 16/16 ilvl 316.4, goal none
+Halsey: created, Alliance, level 90, Fury, gear 16/16 ilvl 317.2, goal none
+Fanley: created, Alliance, level 90, Protection, gear 15/15 ilvl 320.1, goal none
+Kevyn: created, Alliance, level 90, Beast Mastery, gear 15/15 ilvl 317.8, goal none
+Jayson: created, Alliance, level 90, Windwalker, gear 15/15 ilvl 318.7, goal none
+Hrwarr: created, Alliance (race 86, the default form; alliance or horde picks one), level 90, Fury, gear 16/16 ilvl 317.2, goal none
+Hrdruid: created, Alliance (race 86, the default form; alliance or horde picks one), level 90, Restoration, gear 16/16 ilvl 319.4, goal none
+Zenet: created, Alliance (race 52, the default form; alliance or horde picks one), level 90, Devastation, gear 16/16 ilvl 316.4, goal none
+Kozal: created, Alliance (race 52, the default form; alliance or horde picks one), level 90, Devastation, gear 16/16 ilvl 317.8, goal none
+Wgwarr: created, Alliance, level 90, Arms, gear 14/14 ilvl 316.2, goal none
+Wghunt: created, Alliance, level 90, Survival, gear 15/15 ilvl 317.3, goal none
+Wgdruid: created, Alliance, level 90, Balance, gear 16/16 ilvl 316.4, goal none
+Wgmage: created, Alliance, level 90, Arcane, gear 16/16 ilvl 316.9, goal none
+Anders: created, Alliance, level 90, Brewmaster, gear 15/15 ilvl 318.7, goal none
+Argyll: created, Alliance, level 90, Restoration, gear 16/16 ilvl 315.7, goal none
+Joel: created, Alliance, level 90, Affliction, gear 16/16 ilvl 316.8, goal none
+Gunnar: created, Alliance, level 90, Holy, gear 15/15 ilvl 320.1, goal none
+Korban: created, Alliance, level 90, Discipline, gear 14/14 ilvl 313.4, goal none
+Elrond: created, Alliance, level 90, Havoc, gear 16/16 ilvl 316.8, goal none
+Keelor: created, Alliance, level 90, Frost, gear 16/16 ilvl 316.9, goal none
+Edward: created, Alliance, level 90, Subtlety, gear 16/16 ilvl 292.0, goal none
+Raiford: created, Alliance, level 90, Holy, gear 15/15 ilvl 320.1, goal none
+Jairund: created, Alliance, level 90, Marksmanship, gear 15/15 ilvl 317.8, goal none
+Stage 'raid26.stage' done: 155 lines, 155 ok, 0 failed, 0 refused, 0 timed out, 7243 ms

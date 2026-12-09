@@ -6,3 +6,13 @@ db "SELECT o.data FROM character_queststatus_objectives o JOIN characters c ON c
 db "SELECT COUNT(*) FROM bot_talent_override o JOIN characters c ON c.guid=o.guid WHERE c.name IN ('Stpala','Stpalb','Stpalc') AND o.build_name LIKE 'CEEAAAA%'" == 3
 db "SELECT COUNT(DISTINCT g.guid) FROM group_member m JOIN `groups` g ON g.guid=m.guid JOIN characters c ON c.guid=m.memberGuid WHERE c.name IN ('Stpala','Stpalb','Stpalc','Stsimc','Stquest')" == 1
 db "SELECT COUNT(*) FROM group_member m JOIN characters c ON c.guid=m.memberGuid WHERE c.name IN ('Stpala','Stpalb','Stpalc','Stsimc','Stquest')" == 5
+# Fix round: the startup creation run, the reuse run, the timing line under 50 ms, and each finding's observable.
+log Bots.log "Stage 'raid26.stage' world thread: the runner's longest update ([0-9]|[1-4][0-9]) ms" >= 1
+db "SELECT COUNT(*) FROM character_bot_roster r JOIN characters c ON c.guid=r.guid WHERE c.name='Rayna'" == 0
+db "SELECT COUNT(DISTINCT account) FROM characters WHERE FIND_IN_SET(name,'Tock,Grommet,Spheed,Hammer,Lem,Airor,Lopper,Trowel,Basillus,Mickle,Fixmid')" == 11
+db "SELECT COUNT(*) FROM characters WHERE FIND_IN_SET(name,'Leroy,Warin,Clement,Hadrian,Sage,Alonso,Dalar,Shal,Symon,Fordred,Holden,Ethon,Lashan,Kalvin,Wymon,Reese,Curtis,Ashton,Apollo,Peril,Zann,Carl,Geoff,Jessie,Yani,Conjurus,Geros,Morlune,Galan,Jesse,Halsey,Elroy,Corey,Artim,Wayne,Paul,Harold,Daniel,Aran,Malak')" == 40
+db "SELECT COUNT(*) FROM character_queststatus_rewarded q JOIN characters c ON c.guid=q.guid WHERE c.name='Fixquest' AND q.quest=79437" == 0
+db "SELECT r.gear_pinned FROM character_bot_roster r JOIN characters c ON c.guid=r.guid WHERE c.name='Fixpin'" == 0
+db "SELECT COUNT(*) FROM character_bot_roster WHERE gear_pinned = 1" >= 26
+db "SELECT c.race FROM characters c WHERE c.name='Fixpanda'" == 26
+log Bots.log "create_failed" == 0
