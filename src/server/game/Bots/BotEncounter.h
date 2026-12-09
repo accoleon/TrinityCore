@@ -38,7 +38,7 @@ class Unit;
 ///   * intercept adds: each living creature of the listed entries is stepped on by the nearest alive member that is
 ///     neither a tank nor a healer and is not already sent to another one (a fragment that must not reach its boss);
 ///   * spread adds: while the boss carries no shield aura, the damage dealers split over the living adds of these
-///     entries, the add nearest the boss's home first (walking adds that must not reach it).
+///     entries, the add first expected at the boss's home first (walking adds that must not reach it).
 ///   * tank swap: a party tank taunts a boss off another party tank that carries `Stacks` or more of `Aura`
 ///     while its own stacks are below half of that (each engaged boss of the encounter is looked at), never while a
 ///     boss casts one of `HoldCasts` or a member carries its aura (the swap waits until that cast resolves).
