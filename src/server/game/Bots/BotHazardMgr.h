@@ -438,6 +438,14 @@ namespace BotHazard
         float MinFromX = 0.0f;
         float MinFromY = 0.0f;
         float MinFromYd = 0.0f;
+        // The spot lies at least BeyondYd past the line through (BeyondX, BeyondY) along the unit direction (BeyondDirX,
+        // BeyondDirY): a drop kept to one side of a point.
+        bool HasBeyond = false;
+        float BeyondX = 0.0f;
+        float BeyondY = 0.0f;
+        float BeyondDirX = 0.0f;
+        float BeyondDirY = 0.0f;
+        float BeyondYd = 0.0f;
     };
 
     /// Whether a spot satisfies every constraint of \a query (geometry only).
