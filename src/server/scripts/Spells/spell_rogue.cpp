@@ -993,8 +993,11 @@ class spell_rog_prey_on_the_weak : public AuraScript
 // 79096 - Restless Blades
 class spell_rog_restless_blades : public AuraScript
 {
+    // 315341 Between the Eyes, 271877 Blade Rush, 381989 Keep It Rolling and 1214909 Roll the Bones are the current spell ids of
+    // the tooltip's list beside the older ids.
     static uint32 constexpr Spells[] = { SPELL_ROGUE_ADRENALINE_RUSH, SPELL_ROGUE_BETWEEN_THE_EYES, SPELL_ROGUE_SPRINT,
-        SPELL_ROGUE_GRAPPLING_HOOK, SPELL_ROGUE_VANISH, SPELL_ROGUE_KILLING_SPREE, SPELL_ROGUE_MARKED_FOR_DEATH };
+        SPELL_ROGUE_GRAPPLING_HOOK, SPELL_ROGUE_VANISH, SPELL_ROGUE_KILLING_SPREE, SPELL_ROGUE_MARKED_FOR_DEATH,
+        315341, SPELL_ROGUE_BLADE_FLURRY, 271877, 381989, 1214909 };
 
     bool Validate(SpellInfo const* /*spellInfo*/) override
     {
@@ -1619,8 +1622,242 @@ class spell_rog_venomous_wounds : public AuraScript
     }
 };
 
+// 2098 - Dispatch
+// 315341 - Between the Eyes
+// The damage effect's value is the per combo point amount: the finisher multiplies it by the combo points it spends.
+class spell_rog_finisher_combo_point_damage : public SpellScript
+{
+    void CalculateDamage(SpellEffectInfo const& /*spellEffectInfo*/, Unit* /*victim*/, int32& /*damage*/, int32& /*flatMod*/, float& pctMod) const
+    {
+        pctMod *= std::max(1, GetSpell()->GetPowerTypeCostAmount(POWER_COMBO_POINTS).value_or(1));
+    }
+
+    void Register() override
+    {
+        CalcDamage += SpellCalcDamageFn(spell_rog_finisher_combo_point_damage::CalculateDamage);
+    }
+};
+
+namespace RollTheBonesSets
+{
+    // One of a Kind, Double Trouble, Triple Threat, Jackpot: the set auras of the 1214909 roll, lowest first.
+    static constexpr std::array<uint32, 4> Sets = { 1214933, 1214934, 1214935, 1214937 };
+    static constexpr uint32 SleightOfHand = 381839;
+    static constexpr uint32 LoadedDiceBuff = 256171;
+}
+
+// 1214909 - Roll the Bones
+// "Roll the dice of fate, providing a combat enhancement of random power": the roll lands on one of four set auras with
+// 55/30/10/5 percent odds. Sleight of Hand raises a One of a Kind or Double Trouble result by one level at its EFFECT_0
+// chance; the Loaded Dice buff from Adrenaline Rush raises the result by one level and is consumed. A new roll replaces the
+// current set and keeps its remaining time on top of the new duration.
+class spell_rog_roll_the_bones_sets : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ RollTheBonesSets::Sets[0], RollTheBonesSets::Sets[1], RollTheBonesSets::Sets[2], RollTheBonesSets::Sets[3] });
+    }
+
+    void HandleRoll(SpellEffIndex /*effIndex*/) const
+    {
+        Unit* caster = GetCaster();
+        int32 remaining = 0;
+        for (uint32 setId : RollTheBonesSets::Sets)
+        {
+            if (Aura* set = caster->GetAura(setId))
+            {
+                remaining = std::max(remaining, set->GetDuration());
+                caster->RemoveAura(set);
+            }
+        }
+
+        int32 const roll = irand(1, 100);
+        uint32 level = roll <= 55 ? 1 : roll <= 85 ? 2 : roll <= 95 ? 3 : 4;
+        if (level < 3)
+            if (AuraEffect const* sleight = caster->GetAuraEffect(RollTheBonesSets::SleightOfHand, EFFECT_0))
+                if (roll_chance(sleight->GetAmountAsInt()))
+                    ++level;
+        if (caster->HasAura(RollTheBonesSets::LoadedDiceBuff))
+        {
+            ++level;
+            caster->RemoveAurasDueToSpell(RollTheBonesSets::LoadedDiceBuff);
+        }
+        level = std::min<uint32>(level, RollTheBonesSets::Sets.size());
+
+        CastSpellExtraArgs args(TRIGGERED_FULL_MASK);
+        args.AddSpellMod(SPELLVALUE_DURATION, GetSpellInfo()->GetMaxDuration() + remaining);
+        caster->CastSpell(caster, RollTheBonesSets::Sets[level - 1], args);
+        TC_LOG_INFO("spells.cast", "RogueOutlaw: Roll the Bones 1214909 of {} rolled set {} ({})", caster->GetName(), level,
+            RollTheBonesSets::Sets[level - 1]);
+    }
+
+    void Register() override
+    {
+        OnEffectHitTarget += SpellEffectFn(spell_rog_roll_the_bones_sets::HandleRoll, EFFECT_0, SPELL_EFFECT_APPLY_AURA);
+    }
+};
+
+namespace OutlawOpportunity
+{
+    static constexpr uint32 OpportunityTalent = 279876;
+    static constexpr uint32 OpportunityBuff = 195627;
+    static constexpr uint32 SinisterStrikeExtra = 197834;
+    static constexpr uint32 PistolShot = 185763;
+    static constexpr uint32 FanTheHammer = 381846;
+    static constexpr uint32 QuickDraw = 196938;
+    static constexpr uint32 QuickDrawEnergize = 1254567;
+}
+
+// 193315 - Sinister Strike
+// Opportunity 279876: "Sinister Strike has a $s1% chance to hit an additional time and grant Opportunity." A Roll the Bones set
+// adds its EFFECT_0 to the chance. The extra strike is 197834; Opportunity 195627 gains one charge plus Fan the Hammer's
+// EFFECT_0 additional charges, capped at Fan the Hammer's EFFECT_1 + 1.
+class spell_rog_sinister_strike_opportunity : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ OutlawOpportunity::OpportunityBuff, OutlawOpportunity::SinisterStrikeExtra });
+    }
+
+    bool Load() override
+    {
+        return GetCaster()->HasAura(OutlawOpportunity::OpportunityTalent);
+    }
+
+    void HandleHit(SpellEffIndex /*effIndex*/) const
+    {
+        Unit* caster = GetCaster();
+        Unit* target = GetHitUnit();
+        if (!target || GetHitUnit() != GetExplTargetUnit())
+            return;
+
+        AuraEffect const* talent = caster->GetAuraEffect(OutlawOpportunity::OpportunityTalent, EFFECT_0);
+        if (!talent)
+            return;
+        int32 chance = talent->GetAmountAsInt();
+        for (uint32 setId : RollTheBonesSets::Sets)
+            if (AuraEffect const* set = caster->GetAuraEffect(setId, EFFECT_0))
+                chance += set->GetAmountAsInt();
+        if (!roll_chance(chance))
+            return;
+
+        caster->CastSpell(target, OutlawOpportunity::SinisterStrikeExtra, CastSpellExtraArgsInit{
+            .TriggerFlags = TRIGGERED_FULL_MASK,
+            .TriggeringSpell = GetSpell()
+        });
+
+        uint8 gain = 1;
+        uint8 maxCharges = 1;
+        if (AuraEffect const* fan = caster->GetAuraEffect(OutlawOpportunity::FanTheHammer, EFFECT_0))
+        {
+            gain += uint8(std::max(0, fan->GetAmountAsInt()));
+            if (AuraEffect const* fanCap = caster->GetAuraEffect(OutlawOpportunity::FanTheHammer, EFFECT_1))
+                maxCharges = uint8(std::max(1, fanCap->GetAmountAsInt() + 1));
+        }
+
+        uint8 current = 0;
+        if (Aura const* existing = caster->GetAura(OutlawOpportunity::OpportunityBuff))
+            current = existing->GetCharges();
+        else
+            caster->CastSpell(caster, OutlawOpportunity::OpportunityBuff, CastSpellExtraArgsInit{ .TriggerFlags = TRIGGERED_FULL_MASK });
+
+        if (Aura* buff = caster->GetAura(OutlawOpportunity::OpportunityBuff))
+        {
+            buff->SetCharges(std::min<uint8>(maxCharges, current + gain));
+            buff->RefreshDuration();
+            TC_LOG_INFO("spells.cast", "RogueOutlaw: Opportunity 195627 of {} now {} charges (Sinister Strike)", caster->GetName(), buff->GetCharges());
+        }
+    }
+
+    void Register() override
+    {
+        OnEffectHitTarget += SpellEffectFn(spell_rog_sinister_strike_opportunity::HandleHit, EFFECT_0, SPELL_EFFECT_SCHOOL_DAMAGE);
+    }
+};
+
+// 195627 - Opportunity
+// The charges are spent by the Pistol Shot script, not by the proc system.
+class spell_rog_opportunity_buff : public AuraScript
+{
+    bool CheckProc(ProcEventInfo& /*eventInfo*/) const
+    {
+        return false;
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_rog_opportunity_buff::CheckProc);
+    }
+};
+
+// 185763 - Pistol Shot
+// With Opportunity up, the cast spends one charge plus up to Fan the Hammer's EFFECT_0 more, each extra charge firing one
+// more triggered Pistol Shot that deals Fan the Hammer's EFFECT_2 percent less damage. Quick Draw gives 1254567's combo
+// point per charge spent.
+class spell_rog_pistol_shot_opportunity : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ OutlawOpportunity::OpportunityBuff, OutlawOpportunity::QuickDrawEnergize });
+    }
+
+    void CalculateDamage(SpellEffectInfo const& /*spellEffectInfo*/, Unit* /*victim*/, int32& /*damage*/, int32& /*flatMod*/, float& pctMod) const
+    {
+        if (!GetSpell()->IsTriggered())
+            return;
+        if (AuraEffect const* fan = GetCaster()->GetAuraEffect(OutlawOpportunity::FanTheHammer, EFFECT_2))
+            pctMod *= std::max(0.0f, 1.0f - fan->GetAmountAsInt() / 100.0f);
+    }
+
+    void HandleAfterCast() const
+    {
+        if (GetSpell()->IsTriggered())
+            return;
+
+        Unit* caster = GetCaster();
+        Aura* buff = caster->GetAura(OutlawOpportunity::OpportunityBuff);
+        if (!buff)
+            return;
+
+        uint8 const available = std::max<uint8>(uint8(1), buff->GetCharges());
+        uint8 extra = 0;
+        if (AuraEffect const* fan = caster->GetAuraEffect(OutlawOpportunity::FanTheHammer, EFFECT_0))
+            extra = uint8(std::min<int32>(std::max(0, fan->GetAmountAsInt()), available - 1));
+
+        Unit* target = GetExplTargetUnit();
+        for (uint8 i = 0; i < extra && target; ++i)
+            caster->CastSpell(target, OutlawOpportunity::PistolShot, CastSpellExtraArgsInit{
+                .TriggerFlags = TRIGGERED_FULL_MASK,
+                .TriggeringSpell = GetSpell()
+            });
+
+        uint8 const spent = 1 + extra;
+        if (caster->HasAura(OutlawOpportunity::QuickDraw))
+            for (uint8 i = 0; i < spent; ++i)
+                caster->CastSpell(caster, OutlawOpportunity::QuickDrawEnergize, CastSpellExtraArgsInit{ .TriggerFlags = TRIGGERED_FULL_MASK });
+
+        TC_LOG_INFO("spells.cast", "RogueOutlaw: Pistol Shot of {} spent {} of {} Opportunity charges ({} extra shots)", caster->GetName(), spent,
+            available, extra);
+        if (spent >= buff->GetCharges())
+            buff->Remove();
+        else
+            buff->SetCharges(buff->GetCharges() - spent);
+    }
+
+    void Register() override
+    {
+        CalcDamage += SpellCalcDamageFn(spell_rog_pistol_shot_opportunity::CalculateDamage);
+        AfterCast += SpellCastFn(spell_rog_pistol_shot_opportunity::HandleAfterCast);
+    }
+};
+
 void AddSC_rogue_spell_scripts()
 {
+    RegisterSpellScript(spell_rog_finisher_combo_point_damage);
+    RegisterSpellScript(spell_rog_roll_the_bones_sets);
+    RegisterSpellScript(spell_rog_sinister_strike_opportunity);
+    RegisterSpellScript(spell_rog_opportunity_buff);
+    RegisterSpellScript(spell_rog_pistol_shot_opportunity);
     RegisterSpellScript(spell_rog_airborne_irritant);
     RegisterSpellScript(spell_rog_airborne_irritant_target_selection);
     RegisterSpellScript(spell_rog_backstab);
