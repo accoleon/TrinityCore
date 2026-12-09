@@ -2290,6 +2290,20 @@ public:
             sBotGearMgr->CanDualWield(bot, sBotGearMgr->GetGearSpec(bot)) ? "yes" : "no",
             bot->CanTitanGrip() ? "yes" : "no");
 
+        handler->PSendSysMessage("attack: item level %.1f, melee AP %.0f, ranged AP %.0f; main hand %.0f-%.0f %ums (sheet %.0f-%.0f), off hand %.0f-%.0f %ums (sheet %.0f-%.0f), ranged %.0f-%.0f %ums (sheet %.0f-%.0f)",
+            bot->GetAverageItemLevel(), bot->GetTotalAttackPowerValue(BASE_ATTACK), bot->GetTotalAttackPowerValue(RANGED_ATTACK),
+            bot->GetWeaponDamageRange(BASE_ATTACK, MINDAMAGE), bot->GetWeaponDamageRange(BASE_ATTACK, MAXDAMAGE), bot->GetBaseAttackTime(BASE_ATTACK),
+            float(bot->m_unitData->MinDamage), float(bot->m_unitData->MaxDamage),
+            bot->GetWeaponDamageRange(OFF_ATTACK, MINDAMAGE), bot->GetWeaponDamageRange(OFF_ATTACK, MAXDAMAGE), bot->GetBaseAttackTime(OFF_ATTACK),
+            float(bot->m_unitData->MinOffHandDamage), float(bot->m_unitData->MaxOffHandDamage),
+            bot->GetWeaponDamageRange(RANGED_ATTACK, MINDAMAGE), bot->GetWeaponDamageRange(RANGED_ATTACK, MAXDAMAGE), bot->GetBaseAttackTime(RANGED_ATTACK),
+            float(bot->m_unitData->MinRangedDamage), float(bot->m_unitData->MaxRangedDamage));
+
+        if (Unit* victim = bot->GetVictim())
+            handler->PSendSysMessage("attack target: %s (entry %u, level %u, armor %u): a physical hit keeps %.1f%% after armor",
+                victim->GetName().c_str(), victim->GetEntry(), uint32(victim->GetLevel()), victim->GetArmor(),
+                Unit::CalcArmorReducedDamage(bot, victim, 100000, nullptr, BASE_ATTACK) / 1000.0f);
+
         std::string const handsPlan = sBotGearMgr->DescribeHands(bot);
         if (!handsPlan.empty())
             handler->SendSysMessage(handsPlan);
