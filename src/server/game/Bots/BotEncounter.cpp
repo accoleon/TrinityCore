@@ -43,8 +43,9 @@ namespace
             // (while she is tethered only the casters each barrier needs; the others stay on the Echo). The Soulcoil Well
             // (areatrigger 41698, an 8 yd sphere) hurts at her home: she is tanked 10 yd from its centre on the entrance
             // side (west), the ranged stand 28 yd and the healers 23 yd from it on her side. An Essence Rend bearer drops
-            // its Latent Cultist 30 yd or more from the well, and is dispelled only there and clear of the raid; its Latent Cultist bursts (1292899) at the
-            // spot 5.1 s after Essence Rend ends. The target of Possession Barrage walks 30 yd from the raid for the cast.
+            // its Latent Cultist 30 yd or more from the well, and is dispelled only there and clear of the raid; the Latent
+            // Cultist bursts (1292899) at the spot 5.1 s after Essence Rend ends. The target of Possession Barrage walks
+            // 30 yd from the raid for the cast.
             {
                 3004, 3470, { 259927 },
                 { 263050, 261509 },
