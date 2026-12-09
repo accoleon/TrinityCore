@@ -39,6 +39,7 @@
 #include "SpellScript.h"
 #include "TemporarySummon.h"
 #include "Vehicle.h"
+#include <array>
 #include <mutex>
 #include <unordered_map>
 
@@ -1174,6 +1175,86 @@ class spell_azure_span_disc_leave_vehicle : public SpellScript
     }
 };
 
+enum FriendshipForGranted
+{
+    NPC_RANNAN_KORREN                   = 189791,
+    NPC_LATHOS_SUNBAND                  = 189792,
+    NPC_MAIN_DRAGON_CONSOLE             = 189911,
+
+    TEXT_RANNAN_EXPLODED                = 218467,
+    TEXT_LATHOS_NOT_ENOUGH_TIME         = 218469,
+    TEXT_RANNAN_OUT_OF_YOUR_MIND        = 218474,
+    TEXT_LATHOS_FAILED_MY_PEOPLE        = 218476,
+    TEXT_RANNAN_DISOWNED                = 218479,
+    TEXT_LATHOS_FUTURE_OF_EXPEDITION    = 218480,
+    TEXT_LATHOS_GOODBYE                 = 218678,
+};
+
+// 373061 - R.A.D.D.E.R.E.R (item 192475)
+// The aura lands on the Main Dragon Console and its tick sends event 80688, which nothing on this server handles. The
+// tick credits the user with the console; then Rannan and Lathos speak the conversation lines that follow the device
+// exploding, Lathos dispels the barrier himself and the user is credited with him.
+class spell_azure_span_radderer : public AuraScript
+{
+    struct Line
+    {
+        uint32 Speaker;
+        uint32 TextId;
+        Milliseconds Delay;
+    };
+
+    static constexpr std::array<Line, 7> Dialogue =
+    { {
+        { NPC_RANNAN_KORREN, TEXT_RANNAN_EXPLODED,              0ms    },
+        { NPC_LATHOS_SUNBAND, TEXT_LATHOS_NOT_ENOUGH_TIME,      4s     },
+        { NPC_RANNAN_KORREN, TEXT_RANNAN_OUT_OF_YOUR_MIND,      7s     },
+        { NPC_LATHOS_SUNBAND, TEXT_LATHOS_FAILED_MY_PEOPLE,     11s    },
+        { NPC_RANNAN_KORREN, TEXT_RANNAN_DISOWNED,              16s    },
+        { NPC_LATHOS_SUNBAND, TEXT_LATHOS_FUTURE_OF_EXPEDITION, 21s    },
+        { NPC_LATHOS_SUNBAND, TEXT_LATHOS_GOODBYE,              26s    },
+    } };
+
+    static constexpr Milliseconds BarrierDispelled = 30s;
+    static constexpr float SpeakerSearchRange = 40.0f;
+
+    void HandlePeriodic(AuraEffect const* /*aurEff*/)
+    {
+        Player* player = Object::ToPlayer(GetCaster());
+        Creature* console = GetTarget()->ToCreature();
+        if (!player || !console || console->GetEntry() != NPC_MAIN_DRAGON_CONSOLE)
+            return;
+
+        player->KilledMonsterCredit(NPC_MAIN_DRAGON_CONSOLE, console->GetGUID());
+
+        Creature* rannan = console->FindNearestCreature(NPC_RANNAN_KORREN, SpeakerSearchRange);
+        Creature* lathos = console->FindNearestCreature(NPC_LATHOS_SUNBAND, SpeakerSearchRange);
+        ObjectGuid const playerGuid = player->GetGUID();
+        ObjectGuid const rannanGuid = rannan ? rannan->GetGUID() : ObjectGuid::Empty;
+        ObjectGuid const lathosGuid = lathos ? lathos->GetGUID() : ObjectGuid::Empty;
+
+        for (Line const& line : Dialogue)
+        {
+            console->m_Events.AddEventAtOffset([console, line, playerGuid, rannanGuid, lathosGuid]()
+            {
+                ObjectGuid const speakerGuid = line.Speaker == NPC_RANNAN_KORREN ? rannanGuid : lathosGuid;
+                if (Creature* speaker = ObjectAccessor::GetCreature(*console, speakerGuid))
+                    speaker->Say(line.TextId, ObjectAccessor::GetPlayer(*console, playerGuid));
+            }, line.Delay);
+        }
+
+        console->m_Events.AddEventAtOffset([console, playerGuid, lathosGuid]()
+        {
+            if (Player* user = ObjectAccessor::GetPlayer(*console, playerGuid))
+                user->KilledMonsterCredit(NPC_LATHOS_SUNBAND, lathosGuid);
+        }, BarrierDispelled);
+    }
+
+    void Register() override
+    {
+        OnEffectPeriodic += AuraEffectPeriodicFn(spell_azure_span_radderer::HandlePeriodic, EFFECT_0, SPELL_AURA_PERIODIC_TRIGGER_SPELL);
+    }
+};
+
 void AddSC_zone_the_azure_span()
 {
     RegisterCreatureAI(npc_azure_span_storm_eaters_fury_disc);
@@ -1197,4 +1278,5 @@ void AddSC_zone_the_azure_span()
     RegisterCreatureAI(npc_azure_span_riding_slime);
     RegisterSpellScript(spell_azure_span_absorb_elements);
     RegisterSpellScript(spell_azure_span_elemental_absorb);
+    RegisterSpellScript(spell_azure_span_radderer);
 }
