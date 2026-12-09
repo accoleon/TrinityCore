@@ -2200,6 +2200,7 @@ class TC_GAME_API Player final : public Unit, public GridObject<Player>
         }
         void ResurrectUsingRequestData();
         void ResurrectUsingRequestDataImpl();
+        bool HasDelayedOperation(uint32 operation) const { return (m_DelayedOperations & operation) != 0; }
 
         PlayerCreateMode GetCreateMode() const { return m_createMode;  }
 

@@ -449,6 +449,11 @@ void WorldSession::HandleResurrectResponse(WorldPackets::Misc::ResurrectResponse
     if (GetPlayer()->IsAlive())
         return;
 
+    // An accepted request whose resurrection waits for its teleport to land keeps its request data
+    // until then: a later answer (a decline, a timeout or a second accept) is ignored.
+    if (GetPlayer()->HasDelayedOperation(DELAYED_RESURRECT_PLAYER))
+        return;
+
     if (packet.Response != 0) // Accept = 0 Decline = 1 Timeout = 2
     {
         GetPlayer()->ClearResurrectRequestData();           // reject
