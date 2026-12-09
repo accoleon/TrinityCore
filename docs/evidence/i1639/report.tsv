@@ -1,0 +1,360 @@
+action	entry	name	detail
+skip	339769	Campfire	our gameobject_loot_template already loots the item
+skip	415584	Sizzling Magma Core	we already spawn the entry on the map
+skip	416950	Unsorted Ore Pile	we already spawn the entry on the map
+skip	424343	Medical Supplies	LoreWalker loot id 424343 has no rows
+skip	433084	Dead Earthen	we already spawn the entry on the map
+skip	433369	War Supply Chest	loot references another table or is not a plain item
+skip	451327	Dead Kobyss	LoreWalker loot id 451327 has no rows
+skip	454189	Opal Ore	we already spawn the entry on the map
+skip	414919	Tower Fragment	we already spawn the entry on the map
+skip	414927	Rittsyn's Soulstone	we already spawn the entry on the map
+skip	415587	Coreway Rubble	we already spawn the entry on the map
+skip	415760	Earthen Teleporter	we already spawn the entry on the map
+skip	420130	Telescope	we already spawn the entry on the map
+skip	423370	Earthen Mortar	we already spawn the entry on the map
+skip	423415	Pot of Fire Honey	we already spawn the entry on the map
+skip	423581	Broodmother's Egg	we already spawn the entry on the map
+skip	423582	Cinderbrew Keg	we already spawn the entry on the map
+skip	423987	Dropped Package	we already spawn the entry on the map
+skip	428728	Portal to Stormwind	we already spawn the entry on the map
+skip	428729	Portal to Orgrimmar	we already spawn the entry on the map
+skip	429303	Angrily-Scrawled Poster	we already spawn the entry on the map
+skip	432948	Archival Repository	we already spawn the entry on the map
+skip	433720	Auditor's Manifest	we already spawn the entry on the map
+skip	433914	Klaskin's Chest	we already spawn the entry on the map
+skip	439316	Trading Post Post	we already spawn the entry on the map
+skip	439890	Grave Offering Location	we already spawn the entry on the map
+skip	441897	Earthen Teleporter	we already spawn the entry on the map
+skip	453747	Central Archives Console	we already spawn the entry on the map
+skip	454463	Wanted: The Boroughbreaker	we already spawn the entry on the map
+add	195203	Theramore Ammunition Stockpile	type 10, objective+goober_quest: 2 spawns
+add	201735	Defective Generator	type 10, objective+goober_quest: 6 spawns
+skip	293886	Portal to Stormwind	no LoreWalker spawn left (0 malformed, 0 duplicate, 1 on ours)
+add	404686	Hillhelm Keyflame	type 22, zygor: 1 spawns
+add	409464	Hillhelm Remnant Supply	chest: loot 409464 (entry), 6 spawns, 1 loot rows, Data2 1
+add	410287	Shadecaster	type 10, goober_credit+zygor: 1 spawns
+add	410395	Siegehold Records	chest: loot 410395 (entry), 2 spawns, 1 loot rows, Data2 1
+add	410459	Highlands Lodestone	chest: loot 410459 (entry), 4 spawns, 1 loot rows, Data2 1
+add	411102	Airship Rubble	chest: loot 411102 (entry), 2 spawns, 1 loot rows, Data2 1
+add	411104	Well-Bleached Bones	chest: loot 411104 (entry), 2 spawns, 1 loot rows, Data2 1
+add	411106	Weathered Cloth	chest: loot 411106 (entry), 2 spawns, 1 loot rows, Data2 1
+add	411479	Nerubian Webbing	type 10, objective+zygor: 4 spawns (4 spawns to phase 0)
+add	411571	Freydrin's Shillelagh	chest: loot 411571 (entry), 2 spawns, 1 loot rows, Data2 1
+add	411622	Machinist Plinth	chest: loot 411622 (entry), 2 spawns, 1 loot rows, Data2 1
+add	411623	Machinist Plinth	chest: loot 411623 (entry), 2 spawns, 1 loot rows, Data2 1
+add	411624	Machinist Plinth	chest: loot 411624 (entry), 2 spawns, 1 loot rows, Data2 1
+add	411747	Harvested Mosswool	type 10, objective+zygor: 1 spawns (1 spawns to phase 0)
+add	411755	Flickerflame Candles	chest: loot 411755 (entry), 10 spawns, 1 loot rows, Data2 0 (creature-drop)
+add	411756	Fallen Earthen	chest: loot 411756 (entry), 1 spawns, 3 loot rows, Data2 0
+add	411878	Intriguing Scrap	chest: loot 411878 (entry), 5 spawns, 2 loot rows, Data2 0 (creature-drop; item_sparse clone 223896)
+add	411930	Blackpowder Barrel	chest: loot 411930 (entry), 10 spawns, 1 loot rows, Data2 1
+add	411984	Nerubian Burrow	type 10, objective+goober_quest+zygor: 11 spawns (11 spawns to phase 0; template differs (kept ours): Data0 ours 2668 LoreWalker 0, Data1 ours 78665 LoreWalker 0, Data3 ours 1 LoreWalker 30, Data5 ours 0 LoreWalker 1, Data10 ours 434658 LoreWalker 0, Data14 ours 24585 LoreWalker 0, Data16 ours 1 LoreWalker 0, Data20 ours 1 LoreWalker 0, Data23 ours 1 LoreWalker 0)
+add	412078	Fine Earthen Urn	type 10, objective+goober_quest+zygor: 1 spawns
+add	413246	Elemental Silt Mound	chest: loot 413246 (entry), 32 spawns, 1 loot rows, Data2 1
+add	413777	Memory Gem	type 10, goober_credit+zygor: 1 spawns
+add	413812	Dusty Memory Gem	type 10, objective+goober_quest+zygor: 1 spawns
+add	413918	Deck of Cards	type 10, objective+zygor: 1 spawns
+add	413924	Precious Gem	type 10, objective+zygor: 1 spawns
+add	413925	Earthen Figurine	type 10, objective+zygor: 1 spawns
+add	413952	Oathbinder's Pledge	type 10, objective+goober_quest+zygor: 1 spawns
+add	414113	Sivstone Deposit	chest: loot 414113 (entry), 40 spawns, 1 loot rows, Data2 1
+add	414199	Pile of Earthen Belongings	chest: loot 414199 (entry), 3 spawns, 1 loot rows, Data2 1
+add	414641	Memorial Plant	type 10, goober_credit+zygor: 16 spawns (16 spawns to phase 0)
+add	415754	Sealed Gate	type 10, goober_credit+zygor: 1 spawns (1 spawns to phase 0)
+add	416310	Kobyss Chest	chest: loot 416310 (entry), 1 spawns, 1 loot rows, Data2 1
+add	416319	Parents Personal Effects	type 10, goober_credit+zygor: 1 spawns
+add	416392	Weapons Crate	type 10, goober_credit+zygor: 1 spawns
+add	416401	Kobyss Spear	chest: loot 416401 (entry), 5 spawns, 1 loot rows, Data2 1 (creature-drop)
+add	416954	Ore Fragment	type 10, goober_credit+zygor: 1 spawns
+add	417047	Nerubian Explosive Cache	type 10, goober_credit+zygor: 5 spawns
+add	417084	Cracked Table	type 10, objective+goober_credit: 2 spawns (2 spawns to phase 0)
+add	417085	Destroyed Cage	type 10, objective+goober_credit: 1 spawns (1 spawns to phase 0)
+add	417086	Ruined Crate	type 10, objective+goober_credit: 3 spawns (3 spawns to phase 0)
+add	417087	Wrecked Chair	type 10, objective+goober_credit: 1 spawns (1 spawns to phase 0)
+add	417136	Intriguing Scrap	chest: loot 417136 (entry), 6 spawns, 1 loot rows, Data2 0 (creature-drop)
+add	417137	Intriguing Scrap	chest: loot 417137 (entry), 4 spawns, 2 loot rows, Data2 0 (creature-drop; item_sparse clone 223896)
+add	417138	Intriguing Scrap	chest: loot 417138 (entry), 3 spawns, 1 loot rows, Data2 0 (creature-drop)
+add	417149	Tomothy's Hoe	type 10, goober_credit+zygor: 1 spawns
+add	417280	Tomothy's Lamp	type 10, goober_credit+zygor: 1 spawns
+add	417289	Tomothy's Bag	type 10, goober_credit+zygor: 1 spawns
+add	417350	Arathi Torch	type 10, objective+goober_quest+zygor: 11 spawns (11 spawns to phase 0)
+add	418844	Activation Lever	type 10, goober_credit+zygor: 1 spawns
+add	418863	Training Cage	type 10, goober_quest: 1 spawns
+add	419657	Abandoned Tools	type 3, zygor: 1 spawns (template differs (kept ours): Data20 ours 0 LoreWalker 2048, Data31 ours 0 LoreWalker 1)
+add	419693	Seismic Contusion	type 10, objective+goober_quest+zygor: 1 spawns
+add	420053	Webbed Knapsack	type 3, zygor: 1 spawns (template differs (kept ours): Data20 ours 0 LoreWalker 2048, Data31 ours 0 LoreWalker 1)
+add	420076	Foulnectar Frond	type 10, objective+zygor: 13 spawns (template differs (kept ours): Data5 ours 0 LoreWalker 1)
+add	420132	Kobyss Spear	type 10, goober_credit+zygor: 22 spawns (22 spawns to phase 0)
+add	420722	Lost Page	chest: loot 420722 (entry), 14 spawns, 1 loot rows, Data2 1 (creature-drop)
+add	420730	Vein of Ore	chest: loot 420730 (entry), 12 spawns, 1 loot rows, Data2 1 (item_sparse clone 213001)
+add	420734	Ashenfold	type 3, zygor: 9 spawns
+add	420761	Incense	type 10, objective+zygor: 1 spawns
+skip	420995	Web Blockade	no LoreWalker spawn left (1 malformed, 0 duplicate, 0 on ours)
+add	421355	Order of Night Poster	type 10, objective+goober_credit+zygor: 1 spawns
+add	421358	Order of Night Journal	type 10, objective+goober_credit+zygor: 1 spawns
+add	421361	Order of Night Polearm	type 10, objective+goober_credit+zygor: 1 spawns
+add	421525	Shinies	chest: loot 421525 (entry), 7 spawns, 2 loot rows, Data2 5 (creature-drop; item_sparse clone 217997)
+add	421592	Life Savings	chest: loot 421592 (entry), 12 spawns, 1 loot rows, Data2 0 (item_sparse clone 224400)
+add	421594	Gainful Employment	chest: loot 421594 (entry), 3 spawns, 1 loot rows, Data2 0 (item_sparse clone 224401)
+add	421597	Village Center	chest: loot 421597 (entry), 2 spawns, 1 loot rows, Data2 0 (1 spawns to phase 0; item_sparse clone 224403)
+add	421599	Local Industry	chest: loot 421599 (entry), 3 spawns, 1 loot rows, Data2 0 (item_sparse clone 224402)
+add	421629	Smellsage Shrub	chest: loot 421629 (entry), 28 spawns, 1 loot rows, Data2 1
+add	421719	Ore Barrel	type 10, zygor: 1 spawns (template differs (kept ours): Data3 ours 0 LoreWalker 5)
+add	421720	Charged Core	type 10, zygor: 1 spawns (template differs (kept ours): Data3 ours 0 LoreWalker 5)
+add	421735	Prooftelling Flower	chest: loot 421735 (entry), 1 spawns, 1 loot rows, Data2 0 (item_sparse clone 219224)
+add	421784	Niffen Protection Incense	type 10, objective+goober_quest+zygor: 1 spawns
+add	421785	Pillar-nest Heart	type 10, goober_quest+goober_credit+zygor: 4 spawns (template differs (kept ours): Data5 ours 0 LoreWalker 1)
+add	421820	Grub Eggs	chest: loot 421820 (entry), 8 spawns, 1 loot rows, Data2 1 (creature-drop)
+add	421909	Fallen Defender	chest: loot 421909 (entry), 12 spawns, 1 loot rows, Data2 1 (creature-drop)
+add	422146	Dingy Shadecaster	chest: loot 422146 (entry), 1 spawns, 1 loot rows, Data2 1
+add	422274	Worn Scroll-Reader	chest: loot 422274 (entry), 1 spawns, 1 loot rows, Data2 1
+add	422275	Dishevelled Cabinet	chest: loot 422275 (entry), 1 spawns, 1 loot rows, Data2 1
+add	422477	Shadecaster	type 10, goober_credit+zygor: 1 spawns
+add	422478	Shadecaster	type 10, goober_credit+zygor: 1 spawns
+add	422491	Waterworks Primary Activation	type 10, goober_credit+zygor: 1 spawns
+add	422559	Grub Eggs	chest: loot 422559 (entry), 10 spawns, 1 loot rows, Data2 0 (creature-drop)
+add	422560	Maevest's Compass	chest: loot 422560 (entry), 1 spawns, 1 loot rows, Data2 1
+add	422870	Tremor Stone	type 10, objective+zygor: 4 spawns
+add	423109	Seismic Contusion	type 10, objective+goober_quest+zygor: 2 spawns
+add	423110	Seismic Contusion	type 10, objective+goober_quest+zygor: 1 spawns
+add	423350	Right Waterwheel Control Console	type 10, goober_credit+zygor: 1 spawns
+add	423436	Fearbreaker	type 10, objective+goober_quest+goober_credit+zygor: 3 spawns (1 spawns to phase 0)
+add	423570	Pillaged Riches	chest: loot 423570 (entry), 12 spawns, 1 loot rows, Data2 1
+add	423577	Fearbreaker	type 10, objective+goober_quest+goober_credit+zygor: 1 spawns
+add	423583	Fearbreaker	type 10, objective+goober_quest+goober_credit+zygor: 2 spawns
+add	423584	Fearbreaker	type 10, objective+goober_quest+goober_credit+zygor: 1 spawns
+add	423596	Sand Pile	chest: loot 423596 (entry), 1 spawns, 1 loot rows, Data2 1
+add	423602	Sand Pile	chest: loot 423602 (entry), 1 spawns, 2 loot rows, Data2 1
+add	423603	Sand Pile	chest: loot 423603 (entry), 1 spawns, 2 loot rows, Data2 1
+add	423612	Titan Artifacts	chest: loot 423612 (entry), 9 spawns, 1 loot rows, Data2 1 (item_sparse clone 215233)
+add	423649	Ancient Stone Ward	type 10, objective+zygor: 4 spawns
+add	423688	Titan Device	chest: loot 423688 (entry), 2 spawns, 2 loot rows, Data2 1 (2 spawns to phase 0)
+add	423845	Excavated Console	type 10, objective+zygor: 1 spawns
+add	423909	Missing Key	chest: loot 423909 (entry), 1 spawns, 1 loot rows, Data2 1
+add	423958	Arathi Chest	chest: loot 423958 (entry), 1 spawns, 1 loot rows, Data2 1
+add	423977	Kobyss Chest	chest: loot 423977 (entry), 1 spawns, 1 loot rows, Data2 1
+add	423978	Kobyss Chest	chest: loot 423978 (entry), 1 spawns, 1 loot rows, Data2 1
+add	423979	Kobyss Chest	chest: loot 423979 (entry), 1 spawns, 1 loot rows, Data2 1
+add	424246	Aegis Keyflame	type 22, zygor: 1 spawns
+add	424253	Korgran's Lantern	chest: loot 424253 (entry), 1 spawns, 1 loot rows, Data2 1 (1 spawns to phase 0; item_sparse clone 216677)
+add	424429	Main Release Valve	type 10, goober_credit+zygor: 1 spawns
+add	424436	Order of Night Propaganda	chest: loot 424436 (entry), 3 spawns, 2 loot rows, Data2 1 (item_sparse clone 217988,217993)
+add	424451	Kobold Candle	type 10, goober_credit+zygor: 4 spawns
+add	425875	Priority Transport Crate	chest: loot 425875 (entry), 7 spawns, 1 loot rows, Data2 1 (item_sparse clone 216720)
+add	428135	Discarded Botanist Notes	type 2, zygor: 1 spawns
+add	428139	Rubble	type 10, goober_credit+zygor: 6 spawns (6 spawns to phase 0)
+add	428167	Discarded Research Notes	chest: loot 428167 (entry), 1 spawns, 1 loot rows, Data2 1
+add	428199	Discarded Research Notes	chest: loot 428199 (entry), 1 spawns, 1 loot rows, Data2 1
+add	428397	Rubble	type 10, goober_quest+goober_credit+zygor: 1 spawns (1 spawns to phase 0)
+add	428699	Sizzling Barrel	chest: loot 428699 (entry), 6 spawns, 1 loot rows, Data2 0 (item_sparse clone 217015)
+add	428801	Burnt Research	type 10, objective+zygor: 2 spawns (1 spawns to phase 0)
+add	428814	Inconspicuous Box	chest: loot 428814 (entry), 2 spawns, 1 loot rows, Data2 1 (1 spawns to phase 0)
+add	429003	Crate of Candles	chest: loot 429003 (entry), 1 spawns, 1 loot rows, Data2 1
+add	429100	Inconspicuous Box	type 10, objective+zygor: 1 spawns
+add	429301	Shipment Crate	chest: loot 429301 (entry), 2 spawns, 1 loot rows, Data2 1
+add	429345	Seditious Poster	type 10, objective+zygor: 20 spawns
+add	429347	Earthen Slate	type 10, objective+zygor: 1 spawns
+add	429348	Earthen Slate	type 10, objective+zygor: 1 spawns
+add	429349	Earthen Slate	type 10, objective+zygor: 1 spawns
+add	429559	Bundled Cloak	type 10, zygor: 1 spawns
+add	429560	Accessory Chest	type 10, zygor: 1 spawns
+add	429561	Titan Device	type 10, zygor: 1 spawns
+add	430152	Arathi Journal	type 10, zygor: 1 spawns
+add	430215	Molten Wax	chest: loot 430215 (entry), 5 spawns, 1 loot rows, Data2 5 (creature-drop)
+add	430551	Coal Shipment	chest: loot 430551 (entry), 6 spawns, 1 loot rows, Data2 5 (creature-drop; 1 duplicate spawns within 3 yd dropped)
+add	430559	Kobold Cauldron	type 10, goober_credit+zygor: 6 spawns (template differs (kept ours): Data0 ours 3756 LoreWalker 0, Data20 ours 1 LoreWalker 0, Data22 ours 119679 LoreWalker 0)
+add	430581	Egg Basket	type 2, zygor: 1 spawns
+add	430601	Hillhelm Egg	chest: loot 430601 (entry), 8 spawns, 1 loot rows, Data2 3 (7 duplicate spawns within 3 yd dropped)
+add	432826	Flare Box	type 10, objective+zygor: 1 spawns
+add	432893	Shipment Crate	chest: loot 432893 (entry), 5 spawns, 1 loot rows, Data2 1 (3 spawns to phase 0)
+add	432894	Shipment Crate	chest: loot 432894 (entry), 3 spawns, 1 loot rows, Data2 1
+add	432955	False-Bottomed Crate	type 10, objective+goober_quest+goober_credit+zygor: 3 spawns (3 spawns to phase 0)
+add	433090	Infused Underclay	chest: loot 433090 (entry), 2 spawns, 1 loot rows, Data2 1 (1 duplicate spawns within 3 yd dropped)
+add	433101	Bag of Glowing Shards	chest: loot 433101 (entry), 2 spawns, 1 loot rows, Data2 1 (1 duplicate spawns within 3 yd dropped)
+add	433102	Bundle of Receipts	chest: loot 433102 (entry), 4 spawns, 1 loot rows, Data2 1
+add	433109	Nerubian Silk Ropes	chest: loot 433109 (entry), 1 spawns, 1 loot rows, Data2 1 (1 duplicate spawns within 3 yd dropped)
+add	433308	Arathi Rations	type 10, objective+goober_credit+zygor: 1 spawns
+add	433333	Fallen Earthen	chest: loot 433333 (entry), 1 spawns, 3 loot rows, Data2 1
+add	433334	Fallen Earthen	chest: loot 433334 (entry), 1 spawns, 3 loot rows, Data2 0
+add	433335	Fallen Earthen	chest: loot 433335 (entry), 1 spawns, 2 loot rows, Data2 0
+add	433395	Arathi Rations	type 10, objective+goober_credit+zygor: 1 spawns
+add	433396	Arathi Rations	type 10, objective+goober_credit+zygor: 1 spawns
+add	433465	Nerubian Extractor	type 10, objective+zygor: 8 spawns (template differs (kept ours): Data3 ours 3000 LoreWalker 300, Data5 ours 0 LoreWalker 1)
+add	433499	Earthen Slate	type 10, objective+zygor: 1 spawns
+add	433533	Portal to Somewhere	type 22, zygor: 1 spawns (1 spawns to phase 0)
+add	433733	Forgotten Treasure	type 3, zygor: 1 spawns
+add	433767	Drink	type 10, objective+zygor: 2 spawns (2 same-spot duplicates dropped; 2 spawns to phase 0)
+add	433778	Buried Treasure	type 3, zygor: 1 spawns
+add	433902	Sturdy Bits	type 10, objective: 1 spawns
+add	433903	Pokey Bits	type 10, objective: 1 spawns
+add	433905	Flappy Bits	type 10, objective+zygor: 1 spawns
+add	433907	Order of Night Propaganda	chest: loot 433907 (entry), 12 spawns, 3 loot rows, Data2 1 (item_sparse clone 217988,217990,217995)
+add	433911	Left Waterwheel Control Console	type 10, goober_quest+goober_credit+zygor: 1 spawns
+add	433929	Pottery Jar	type 10, zygor: 5 spawns (1 same-spot duplicates dropped)
+add	433996	Pilfered Supplies	type 10, objective+goober_credit+zygor: 2 spawns
+add	434001	Pilfered Supplies	type 10, objective+goober_credit+zygor: 1 spawns
+add	434009	Hitching Post	type 10, objective+goober_credit+zygor: 2 spawns
+add	434033	Purloined Goods	type 10, objective+goober_credit+zygor: 1 spawns
+add	434387	Forge Vessel	type 10, goober_credit+zygor: 1 spawns
+add	434394	Ball of Clay	type 10, goober_credit+zygor: 1 spawns
+add	434397	Unfired Pot	type 10, goober_credit+zygor: 1 spawns
+add	434398	Unfired Pot	type 10, goober_credit+zygor: 1 spawns
+add	434402	Memory	type 10, zygor: 3 spawns
+add	434403	Funerary Platform	type 10, objective+zygor: 6 spawns
+add	434528	Stormrider Storage	type 10, objective+goober_credit: 1 spawns
+add	434813	Blackpowder Barrel	type 10, objective+goober_quest+zygor: 7 spawns
+add	434873	Caustic Bloom	chest: loot 434873 (entry), 13 spawns, 1 loot rows, Data2 1
+add	434914	Pipe Grate	type 10, goober_quest+goober_credit+zygor: 1 spawns
+add	434918	Harmonizing Instrument	type 10, objective+zygor: 1 spawns (1 spawns to phase 0)
+add	434921	Extractor Bulb	type 10, objective+zygor: 1 spawns
+add	436933	Softsnout's Favorite Shovel	chest: loot 436933 (entry), 2 spawns, 1 loot rows, Data2 0 (item_sparse clone 218249)
+add	437550	Horde Banner	type 10, objective+zygor: 2 spawns (2 spawns to phase 0; template differs (kept ours): Data0 ours 3597 LoreWalker 0, Data3 ours 3000 LoreWalker 0, Data13 ours 0 LoreWalker 1, Data14 ours 35196 LoreWalker 0, Data23 ours 0 LoreWalker 1)
+add	437574	Darkwater Staff	type 10, goober_credit+zygor: 9 spawns
+add	437628	Nearly-empty Cask	chest: loot 437628 (entry), 23 spawns, 1 loot rows, Data2 0 (creature-drop)
+add	437743	Large Horde Banner	type 10, objective+zygor: 1 spawns (1 spawns to phase 0; template differs (kept ours): Data0 ours 3597 LoreWalker 0, Data3 ours 3000 LoreWalker 0, Data13 ours 0 LoreWalker 1, Data14 ours 35196 LoreWalker 0, Data23 ours 0 LoreWalker 1)
+add	437746	Small Horde Banner	type 10, objective+zygor: 1 spawns (1 spawns to phase 0; template differs (kept ours): Data0 ours 3597 LoreWalker 0, Data3 ours 3000 LoreWalker 0, Data13 ours 0 LoreWalker 1, Data14 ours 35196 LoreWalker 0, Data23 ours 0 LoreWalker 1)
+add	437749	Weapon Rack	type 10, objective+zygor: 1 spawns (1 spawns to phase 0)
+add	437751	Strongbox	type 10, objective+zygor: 1 spawns (1 spawns to phase 0; template differs (kept ours): Data0 ours 3675 LoreWalker 0, Data3 ours 3000 LoreWalker 0, Data13 ours 0 LoreWalker 1, Data14 ours 35196 LoreWalker 0, Data23 ours 0 LoreWalker 1)
+add	439251	Cooling Wax Puddle	type 10, objective+goober_quest+zygor: 1 spawns
+add	439252	Large Horde Banner	type 10, objective+zygor: 1 spawns (1 spawns to phase 0; template differs (kept ours): Data0 ours 3597 LoreWalker 0, Data3 ours 3000 LoreWalker 0, Data13 ours 0 LoreWalker 1, Data14 ours 35196 LoreWalker 0, Data23 ours 0 LoreWalker 1)
+add	439270	Torch	type 10, objective+zygor: 1 spawns
+add	439311	Cooling Wax Puddle	type 10, objective+goober_quest+zygor: 1 spawns
+add	439466	Antiparalytic Serum	chest: loot 439466 (entry), 1 spawns, 1 loot rows, Data2 1
+add	439468	Web Spool	type 10, objective+zygor: 1 spawns
+add	439555	Suspicious Syringe	type 10, objective+zygor: 1 spawns
+add	439556	Sewing Shear	type 10, objective+zygor: 1 spawns
+add	439569	Web Scraps	type 10, goober_credit+zygor: 4 spawns (4 spawns to phase 0)
+add	439611	Paralytic Draught	chest: loot 439611 (entry), 1 spawns, 1 loot rows, Data2 1
+add	439784	Deepsflayer Nest	type 10, objective+goober_quest+zygor: 11 spawns
+add	439789	Dalian Ironlink's Tinderbox	chest: loot 439789 (entry), 2 spawns, 1 loot rows, Data2 1
+add	439800	Meaty Bait	type 10, objective+goober_quest+zygor: 1 spawns
+add	439989	Candles Prop	type 10, goober_credit+zygor: 3 spawns (3 spawns to phase 0)
+add	441183	Galan's Edict	type 10, zygor: 1 spawns
+add	441257	Crate of Alchemical Potions	chest: loot 441257 (entry), 15 spawns, 1 loot rows, Data2 1
+add	441527	Luminous Shore-Strangler	chest: loot 441527 (entry), 12 spawns, 1 loot rows, Data2 1
+add	441529	Eyeless Violet	chest: loot 441529 (entry), 11 spawns, 1 loot rows, Data2 1
+add	441563	Submerged Sign	type 10, zygor: 3 spawns
+add	441577	Warning: Collapsed Tunnel	type 10, zygor: 3 spawns
+add	441578	Kobold Warning Sign	type 10, zygor: 1 spawns
+add	441585	Burning Venom Flask	chest: loot 441585 (entry), 2 spawns, 2 loot rows, Data2 1
+add	441586	Military Correspondence	chest: loot 441586 (entry), 2 spawns, 2 loot rows, Data2 1
+add	441587	Crate of Emptied Vials	chest: loot 441587 (entry), 3 spawns, 2 loot rows, Data2 1
+add	441588	Confiscated Weapons	chest: loot 441588 (entry), 2 spawns, 1 loot rows, Data2 1
+add	441606	Jewel of the Cliffs	type 3, zygor: 1 spawns (template differs (kept ours): Data20 ours 1024 LoreWalker 3072, Data31 ours 0 LoreWalker 1)
+add	441625	Nerubian Burrow	type 10, objective+zygor: 5 spawns
+add	441637	A Weathered Tome	type 10, zygor: 1 spawns
+add	441638	Lost Memento	type 3, zygor: 1 spawns (template differs (kept ours): Data20 ours 16 LoreWalker 2064, Data31 ours 0 LoreWalker 1)
+add	441688	A Tattered Note	type 10, zygor: 1 spawns
+add	441720	A Scout's Journal	type 10, zygor: 1 spawns
+add	441888	Smashed Accoutrements	type 10, objective+zygor: 2 spawns (1 spawns to phase 0)
+add	441949	Kobold Skeleton	type 10, objective+goober_credit: 1 spawns
+add	441950	Waxed Wooden Plank	type 10, objective+goober_credit: 1 spawns
+add	441952	Earthen Axe	type 10, objective+goober_credit: 2 spawns
+add	441954	Earthen Spear	type 10, objective+goober_credit: 1 spawns
+add	441955	Earthen Shield	type 10, objective+goober_credit: 1 spawns
+add	441956	Earthen Bottle	type 10, objective+goober_credit: 1 spawns
+add	442376	Stubborn Moss	type 10, objective+zygor: 3 spawns (3 spawns to phase 0)
+add	442658	Spare Miner's Clothes	chest: loot 442658 (entry), 2 spawns, 1 loot rows, Data2 0 (3 duplicate spawns within 3 yd dropped)
+add	442692	Propaganda Hologram	type 10, objective+zygor: 13 spawns (template differs (kept ours): Data0 ours 3601 LoreWalker 0)
+add	442718	Elemental Pearl	type 3, zygor: 1 spawns
+add	442814	Boskroot Cap	type 3, zygor: 8 spawns
+add	443309	Storage Rack	type 10, objective+zygor: 1 spawns
+add	443311	Functional Extractor	type 10, objective+zygor: 1 spawns
+add	443312	Harmonizing Instrument	type 10, objective+zygor: 1 spawns
+add	443523	Elevator Lever	type 10, objective: 1 spawns
+add	443532	Rusted Lever	type 2, zygor: 1 spawns
+add	444005	Tough Ivy	type 3, zygor: 3 spawns (template differs (kept ours): Data20 ours 0 LoreWalker 2048, Data31 ours 0 LoreWalker 1)
+add	444006	Tough Ivy	type 3, zygor: 3 spawns (template differs (kept ours): Data20 ours 0 LoreWalker 2048, Data31 ours 0 LoreWalker 1)
+add	444010	Tough Ivy	chest: loot 444010 (entry), 23 spawns, 1 loot rows, Data2 0
+add	444016	Bag of Betelsnax	type 10, goober_credit+zygor: 1 spawns
+add	444071	Cursed Pickaxe	type 3, zygor: 1 spawns (template differs (kept ours): Data20 ours 16 LoreWalker 2064, Data31 ours 0 LoreWalker 1)
+add	444087	Munderut's Forgotten Stash	type 3, zygor: 1 spawns (template differs (kept ours): Data20 ours 16 LoreWalker 2064, Data31 ours 0 LoreWalker 1)
+add	444115	Discarded Toolbox	type 3, zygor: 1 spawns (template differs (kept ours): Data20 ours 16 LoreWalker 2064, Data31 ours 0 LoreWalker 1)
+add	444136	Lamplighter Banner	type 10, objective+zygor: 2 spawns (template differs (kept ours): Data0 ours 3898 LoreWalker 0)
+add	444342	Pilfered Supplies	type 10, objective+goober_credit+zygor: 2 spawns
+add	444345	Hitching Post	type 10, objective+goober_credit+zygor: 1 spawns
+add	444352	Hitching Post	type 10, objective+goober_credit+zygor: 1 spawns
+add	444773	Jade Pearl	type 3, zygor: 2 spawns
+add	444894	Shimmering Opal Lily	type 3, zygor: 1 spawns (template differs (kept ours): Data0 ours 3585 LoreWalker 93, Data1 ours 0 LoreWalker 444894)
+add	444899	Kobold Pickaxe	type 3, zygor: 1 spawns (template differs (kept ours): Data0 ours 3585 LoreWalker 93, Data1 ours 0 LoreWalker 444899, Data20 ours 0 LoreWalker 2048, Data31 ours 0 LoreWalker 1)
+add	445034	Black Blood Extractor	type 10, zygor: 11 spawns
+add	445403	Scary Dark Chest	type 3, zygor: 1 spawns (template differs (kept ours): Data20 ours 0 LoreWalker 2048, Data31 ours 0 LoreWalker 1)
+add	445550	Broken Extractor	type 10, objective+zygor: 1 spawns
+add	445587	Arathi Crate Stacked	type 3, zygor: 1 spawns (template differs (kept ours): Data20 ours 0 LoreWalker 2048, Data31 ours 0 LoreWalker 1)
+add	445592	Tough Ivy Fiber Rope	type 10, goober_credit+zygor: 1 spawns
+add	445620	Spices	type 10, goober_credit+zygor: 1 spawns
+add	446343	Loose Crystal Shard	type 3, zygor: 1 spawns (template differs (kept ours): Data20 ours 0 LoreWalker 2048, Data31 ours 0 LoreWalker 1)
+add	446347	Loose Crystal Shard	type 3, zygor: 2 spawns (template differs (kept ours): Data20 ours 0 LoreWalker 2048, Data31 ours 0 LoreWalker 1)
+add	446349	Loose Crystal Shard	type 3, zygor: 2 spawns (template differs (kept ours): Data20 ours 0 LoreWalker 2048, Data31 ours 0 LoreWalker 1)
+add	446351	Loose Crystal Shard	type 3, zygor: 2 spawns (template differs (kept ours): Data20 ours 0 LoreWalker 2048, Data31 ours 0 LoreWalker 1)
+add	446362	Crimson Charmer	chest: loot 446362 (entry), 12 spawns, 1 loot rows, Data2 1 (item_sparse clone 224098)
+add	446363	Amber Bloom	chest: loot 446363 (entry), 12 spawns, 1 loot rows, Data2 1 (item_sparse clone 224099)
+add	446365	Arathi Chest	chest: loot 446365 (entry), 4 spawns, 1 loot rows, Data2 1 (1 duplicate spawns within 3 yd dropped)
+add	446404	Memory Cache	type 3, zygor: 1 spawns (template differs (kept ours): Data20 ours 16 LoreWalker 2064, Data31 ours 0 LoreWalker 1)
+add	446419	Concealed Contraband	type 3, zygor: 1 spawns (template differs (kept ours): Data20 ours 17 LoreWalker 2065, Data31 ours 0 LoreWalker 1)
+add	446423	Nest Egg	type 3, zygor: 1 spawns (template differs (kept ours): Data20 ours 17 LoreWalker 2065, Data31 ours 0 LoreWalker 1)
+add	446473	Infused Cinderbrew	type 3, zygor: 2 spawns (template differs (kept ours): Data0 ours 3585 LoreWalker 0, Data1 ours 0 LoreWalker 446473, Data2 ours 1 LoreWalker 0, Data4 ours 0 LoreWalker 1, Data9 ours 0 LoreWalker 169355, Data13 ours 1 LoreWalker 0, Data20 ours 2064 LoreWalker 2048, Data25 ours 0 LoreWalker 1, Data26 ours 469338 LoreWalker 0, Data29 ours 6292 LoreWalker 0)
+add	446554	Tinderbox	type 10, objective+zygor: 2 spawns (1 spawns to phase 0; template differs (kept ours): Data0 ours 3675 LoreWalker 0)
+add	446617	Military Banner	type 10, objective+zygor: 1 spawns
+add	446618	Magnifying Glass	type 10, objective+zygor: 1 spawns (template differs (kept ours): Data0 ours 3675 LoreWalker 0)
+add	446622	Incense	type 10, objective+zygor: 1 spawns (template differs (kept ours): Data0 ours 3675 LoreWalker 0)
+add	446631	Rope Fuse	type 10, goober_quest+zygor: 4 spawns
+add	447484	Igneous Core	type 10, objective+zygor: 1 spawns
+add	447825	Igneous Core	type 10, objective+zygor: 1 spawns
+add	447826	Igneous Core	type 10, objective+zygor: 1 spawns
+add	447828	Igneous Core	type 10, objective+zygor: 1 spawns
+add	449135	Mislaid Tool	chest: loot 449135 (entry), 2 spawns, 1 loot rows, Data2 1 (2 spawns to phase 0)
+add	449140	Mislaid Tool	type 3, zygor: 2 spawns
+add	449152	Stalagmite Prop	type 10, goober_credit+zygor: 5 spawns (5 spawns to phase 0; template differs (kept ours): Data22 ours 121152 LoreWalker 0)
+add	449449	Conspicuous Arathi Candle	type 10, zygor: 1 spawns
+add	449606	Threat Reduction Potion	type 10, objective: 1 spawns
+add	451261	Valve	type 10, zygor: 1 spawns
+add	451442	Secret Garlic	type 10, objective+goober_credit+zygor: 11 spawns
+add	451572	Lumberjack Restraints	type 10, goober_credit+zygor: 18 spawns
+add	451579	Used Fuel Drum	type 10, objective+zygor: 7 spawns (template differs (kept ours): Data0 ours 43 LoreWalker 0)
+add	451638	New Placard	type 10, goober_credit+zygor: 1 spawns
+add	451642	Tempered Placard	type 10, zygor: 1 spawns
+add	451647	Forge Tongs	type 10, goober_credit+zygor: 1 spawns
+add	451937	Backup Substation Terminal	type 10, objective+zygor: 1 spawns
+add	452680	Cinderbrew Reserve	type 10, goober_quest+zygor: 1 spawns
+add	452690	Alhainr's Skull	type 10, objective+zygor: 1 spawns
+add	452842	Silkwood Explosive Barrel	type 10, goober_credit+zygor: 3 spawns
+add	453286	Cage	type 10, objective+zygor: 1 spawns (1 spawns to phase 0)
+add	453348	Arathi Wine	chest: loot 453348 (entry), 11 spawns, 1 loot rows, Data2 1
+add	453749	Palawltar's Codex of Dimensional Structure	type 3, zygor: 1 spawns (template differs (kept ours): Data20 ours 16 LoreWalker 2064, Data31 ours 0 LoreWalker 1)
+add	453751	Care and Feeding of the Imperial Lynx	type 3, zygor: 1 spawns (template differs (kept ours): Data20 ours 16 LoreWalker 2064, Data31 ours 0 LoreWalker 1)
+add	453753	Beledar- The Emperor's Vision	type 3, zygor: 1 spawns (template differs (kept ours): Data20 ours 16 LoreWalker 2064, Data31 ours 0 LoreWalker 1)
+add	453754	The Song of Renilash	type 3, zygor: 1 spawns (template differs (kept ours): Data20 ours 16 LoreWalker 2064, Data31 ours 0 LoreWalker 1)
+add	453755	The Big Book of Arathi Idioms	type 3, zygor: 1 spawns (template differs (kept ours): Data20 ours 16 LoreWalker 2064, Data31 ours 0 LoreWalker 1)
+add	453878	Vase Prop	type 10, goober_credit+zygor: 7 spawns (2 same-spot duplicates dropped; 7 spawns to phase 0; template differs (kept ours): Data0 ours 3701 LoreWalker 0, Data22 ours 124469 LoreWalker 0)
+add	454179	Destroyed Cage	type 10, objective+goober_credit: 1 spawns (1 spawns to phase 0)
+add	454223	Leaking Pipe	type 10, zygor: 3 spawns
+add	454350	Ethos of War, Part 4	type 10, zygor: 1 spawns
+add	454530	Loose Opal Mound	type 10, objective+goober_quest+zygor: 8 spawns
+add	455040	Extractor Tripod	type 10, objective+zygor: 1 spawns
+add	455041	Extractor Storage	type 10, objective+zygor: 1 spawns
+add	455115	Forgotten Weapon Rack	type 10, objective+zygor: 1 spawns
+add	455170	Crumbling Ironwood Parchment	chest: loot 455170 (entry), 2 spawns, 1 loot rows, Data2 1
+add	455269	Notes On The Machine Speakers I	type 10, zygor: 1 spawns
+add	455274	Notes On The Machine Speakers II	type 10, zygor: 1 spawns
+add	455278	Notes On The Machine Speakers VI	type 10, zygor: 1 spawns
+add	456487	General's Shadecaster	type 10, goober_credit+zygor: 1 spawns (1 spawns to phase 0)
+add	456491	Vizier's Shadecaster	type 10, goober_credit+zygor: 1 spawns (1 spawns to phase 0)
+skip	457196	Earthen Teleporter	no LoreWalker spawn left (0 malformed, 0 duplicate, 2 on ours)
+add	461540	Leftover Costume	type 10, goober_credit+zygor: 5 spawns (5 spawns to phase 0; template differs (kept ours): Data3 ours 3000 LoreWalker 30, Data5 ours 0 LoreWalker 1, Data22 ours 127030 LoreWalker 0)
+add	464832	Malfunctioning Mana Bomb	type 10, zygor: 1 spawns
+add	465114	Scroll of Permanent Polymorph	type 10, objective+zygor: 4 spawns (4 spawns to phase 0)
+add	465118	Wand of Permafrost	type 10, objective+zygor: 3 spawns (3 spawns to phase 0)
+add	465121	Half-formed Meteor	type 10, objective+zygor: 3 spawns (3 spawns to phase 0)
+add	465294	Antonidas' Introduction to Arcane Magic	chest: loot 465294 (entry), 1 spawns, 1 loot rows, Data2 1 (1 spawns to phase 0; item_sparse clone 228820)
+add	465295	Medivh's Karazhan Schematics	chest: loot 465295 (entry), 1 spawns, 1 loot rows, Data2 1 (1 spawns to phase 0; item_sparse clone 228821)
+add	465300	Thalen Songweaver's Notes	chest: loot 465300 (entry), 1 spawns, 1 loot rows, Data2 1 (1 spawns to phase 0; item_sparse clone 228823)
+add	465646	Draconic Trophy	type 10, zygor: 2 spawns
+add	465672	Gleaming Stonehead's Dented Armor	type 10, zygor: 2 spawns
+add	465675	Rusting Clanker	type 10, zygor: 1 spawns
+add	469468	Damp Passage Upwards	type 10, zygor: 1 spawns
+add	474203	Portal to Arathi Highlands	type 22, zygor: 1 spawns (1 spawns to phase 0; 1 SmartAI rows; template differs (kept ours): Data0 ours 466618 LoreWalker 0, Data3 ours 0 LoreWalker 3000, Data19 ours 0 LoreWalker 12412, Data20 ours 0 LoreWalker 1)
+add	499605	Rocket Drill Safety Manual	type 10, goober_credit+zygor: 1 spawns
+add	516576	Leaking Black Blood Container	type 22, zygor: 10 spawns
+add	612274		type 10, objective: 1 spawns (1 spawns to phase 0; 1 SmartAI rows; template differs (kept ours): Data0 ours 93 LoreWalker 0, Data3 ours 1 LoreWalker 3000, Data10 ours 1263359 LoreWalker 0, Data14 ours 129851 LoreWalker 0, Data19 ours 0 LoreWalker 12412, Data23 ours 1 LoreWalker 0)
