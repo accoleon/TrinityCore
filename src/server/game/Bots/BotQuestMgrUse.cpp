@@ -824,6 +824,32 @@ namespace
         return best ? best : fallback;
     }
 
+    /// The nearest living creature within \a range wearing \a aura and not \a excludeAura, any entry, skipping those in
+    /// \a never (ones an item-use walk did not close on).
+    Creature* FindNearestWearingAura(Player* bot, uint32 aura, uint32 excludeAura, float range, std::set<ObjectGuid> const* never)
+    {
+        FindCreatureOptions options;
+        options.AuraSpellId = aura;
+        options.IsAlive = FindCreatureAliveState::Alive;
+        std::list<Creature*> creatures;
+        bot->GetCreatureListWithOptionsInGrid(creatures, range, options);
+        Creature* best = nullptr;
+        float bestDistance = 0.0f;
+        for (Creature* creature : creatures)
+        {
+            if (!creature->IsInWorld() || (never && never->count(creature->GetGUID()))
+                || (excludeAura && creature->HasAura(excludeAura)))
+                continue;
+            float const distance = bot->GetDistance(creature);
+            if (!best || distance < bestDistance)
+            {
+                best = creature;
+                bestDistance = distance;
+            }
+        }
+        return best;
+    }
+
     /// An item-use walk to one creature whose distance does not drop a yard below its best for this long gives that
     /// creature up (ItemUseApproachStalled). Well inside the quest walk's own watchdog (ROUTED_WALK_STALL_MS), whose
     /// fire opens a routed trip that ends the step with hop_failed when the creature has no path to it.
@@ -4268,13 +4294,33 @@ bool BotQuestMgr::UseItemAtSpellTargetCreature(Player* bot, State& state, uint32
     if (entries.empty() && interactionObjective)
         if (Quest const* quest = sObjectMgr->GetQuestTemplate(questId))
             reach = GetSummonReach(bot, quest, spellInfo);
-    if (entries.empty() && reach.Entries.empty())
+    // No condition and no summon names a creature, but the spell's own effect credits an open MONSTER objective and
+    // the spell only takes a target wearing an aura (SpellInfo::TargetAuraSpell): its targets are the creatures that
+    // wear that aura, whatever their entry, and the use takes the aura off (each one serves once).
+    bool auraTargets = false;
+    if (entries.empty() && reach.Entries.empty() && interactionObjective && spellInfo->TargetAuraSpell)
+        if (Quest const* quest = sObjectMgr->GetQuestTemplate(questId))
+        {
+            std::vector<uint32> credited;
+            bool selfCast = false;
+            GetItemCreditedObjectives(spellId, 0, quest, credited, selfCast);
+            for (QuestObjective const& objective : quest->GetObjectives())
+                if (objective.Type == QUEST_OBJECTIVE_MONSTER && !IsGuideQuestObjectiveDone(bot, questId, objective)
+                    && std::ranges::find(credited, objective.ID) != credited.end())
+                    auraTargets = true;
+        }
+    if (entries.empty() && reach.Entries.empty() && !auraTargets)
         return false;
 
     SyncItemUseStreak(state);
-    Creature* target = reach.Entries.empty()
-        ? FindNearestOfEntriesExcept(bot, entries, BOT_QUEST_ITEM_SEARCH_RANGE, &state.ItemUseSeeded, &state.ItemUseUnreachable)
-        : FindNearestUnmarkedOfEntries(bot, reach.Entries, reach.Markers, BOT_QUEST_ITEM_SEARCH_RANGE);
+    Creature* target = nullptr;
+    if (auraTargets)
+        target = FindNearestWearingAura(bot, spellInfo->TargetAuraSpell, spellInfo->ExcludeTargetAuraSpell,
+            BOT_QUEST_ITEM_SEARCH_RANGE, &state.ItemUseUnreachable);
+    else
+        target = reach.Entries.empty()
+            ? FindNearestOfEntriesExcept(bot, entries, BOT_QUEST_ITEM_SEARCH_RANGE, &state.ItemUseSeeded, &state.ItemUseUnreachable)
+            : FindNearestUnmarkedOfEntries(bot, reach.Entries, reach.Markers, BOT_QUEST_ITEM_SEARCH_RANGE);
     if (!target)
         return false;
 
@@ -4329,7 +4375,9 @@ bool BotQuestMgr::UseItemAtSpellTargetCreature(Player* bot, State& state, uint32
             .Real("yd", bot->GetDistance(target));
         if (destYd >= 0.0f)
             ev.Real("dest_yd", destYd);
-        if (interactionObjective)
+        if (auraTargets)
+            ev.Str("why", "spell_target_aura").UInt("target_aura", spellInfo->TargetAuraSpell);
+        else if (interactionObjective)
             ev.Str("why", "spell_conditions_name_creature");
         else
             ev.Str("why", "spell_makes_objective_item").UInt("objective_item", objectiveItemId);

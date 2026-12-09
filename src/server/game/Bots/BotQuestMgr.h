@@ -2254,7 +2254,9 @@ private:
     /// spell's aura on it runs. True while it owns the tick.
     /// Also, before the objective-target paths (\a interactionObjective), while a MONSTER/TALKTO
     /// objective is open: the conditions on any of the spell's effects name the creatures it works
-    /// on, and the item is cast at the nearest of them (explicitly when the spell takes a unit).
+    /// on, and the item is cast at the nearest of them (explicitly when the spell takes a unit). With no
+    /// condition, a spell whose own effect credits the open MONSTER objective and that only takes a target
+    /// wearing an aura (TargetAuraSpell) is cast at the nearest living creature wearing it.
     bool UseItemAtSpellTargetCreature(Player* bot, State& state, uint32 questId, uint32 guideItemId,
         bool interactionObjective = false);
     /// A `use` step whose quest has an open MONSTER objective for a creature the world never places, that a
