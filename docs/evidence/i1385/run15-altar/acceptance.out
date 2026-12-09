@@ -1,0 +1,7 @@
+PASS  1  log  2 == 2  'The Coiled Altar' \(DungeonEncounter 3429\).*closed kill af
+PASS  2  log  2 == 2  'Ula'tek' \(DungeonEncounter 3492\).*closed kill
+PASS  3  log  2 == 2  \[3429 t=(29[0-9]|30[0-9])\.[0-9]s\] Zul'jan \(257911\) stag
+PASS  4  log  0 == 0  Zul'jan \(259447\)
+PASS  5  db  35 == 35  SELECT faction FROM creature_template WHERE entry = 259447
+PASS  6  db  9 == 9  SELECT COUNT(*) FROM bot_rotation_strategies WHERE name = 'n
+check: 6 passed, 0 failed

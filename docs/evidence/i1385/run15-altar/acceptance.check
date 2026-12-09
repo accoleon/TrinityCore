@@ -1,0 +1,6 @@
+log "'The Coiled Altar' \(DungeonEncounter 3429\).*closed kill after (3[0-6][0-9]|37[0-9])\.[0-9] s" == 2
+log "'Ula'tek' \(DungeonEncounter 3492\).*closed kill" == 2
+log "\[3429 t=(29[0-9]|30[0-9])\.[0-9]s\] Zul'jan \(257911\) stage Intermission -> Stage Three" == 2
+log "Zul'jan \(259447\)" == 0
+db world "SELECT faction FROM creature_template WHERE entry = 259447" == 35
+db "SELECT COUNT(*) FROM bot_rotation_strategies WHERE name = 'native' AND spec_id IN (62,63,64,262,263,264,1467,1468,1473) AND rotation LIKE '# %at a raid boss%'" == 9

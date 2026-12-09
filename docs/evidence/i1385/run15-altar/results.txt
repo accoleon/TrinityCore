@@ -1,0 +1,61 @@
+Run 15 (slice i1385x): The Coiled Altar (DungeonEncounter 3429) gap against the Warcraft Logs reference, wing 4 raid finder
+(LFGDungeons 3319, map 3004), retail boss health, organic attempts from run13-coils/wing4-ax.stage and wing4-bx.stage.
+
+1. Is the reference comparable? (retail/: 30 raid finder kills, the same sample telemetry --wcl uses, all from the cache)
+   - Warcraft Logs player damage on the Altar is the two bosses only: damage to every other target is a median 0.19 %
+     (max 0.24 %) of the fight's total, and that is friendly-fire rows on players; no Manifestation of Dread, Soul
+     Fragment, Echo or Axegrinder row. No cleave inflation: Stage Three damage is not counted twice (below).
+   - Retail damage per stage (median of 30): Stage One 65.6 s, Zul'jan 132.1 M; Stage Two 73.3 s, Malacrass 109.7 M;
+     Intermission 38.0 s (37.5-38.7), Zul'jan 126.1 M; Stage Three 35.4 s, Zul'jan 59.2 M + Malacrass 34.7 M.
+     Fight total median 462 M in 211 s (raid 2.17 M/s, median player active 94 %).
+   - Retail Intermission is a damage stage: Zul'jan is attackable while Ghastly Regeneration (1304033) heals him
+     203.5-212.7 M; Malacrass (1 health) is healed by Soulbinding (1304032) 83-87 M. Stage Three starts Zul'jan at a
+     median 82 M (27.1 % of a 304 M Stage Three maximum) and Malacrass at 87 M (70.6 %); Stage Three damage is shared
+     (recorded Zul'jan + Malacrass damage in Stage Three = the larger pool: 85 M against 75 M / 85 M, 88 M against
+     28 M / 87 M, 175 M against 166 M / 95 M). Boss distance at Stage Three: median 12.4 yd (1.0-38.8).
+   - Ours: Intermission both bosses dormant (no damage) 41.2 s, then Zul'jan 28 % of 132 M (37 M) and Malacrass 25 % of
+     110 M (27 M) as two separate pools. Our total 306-307 M against retail's 462 M.
+   - Retail raid DPS on the Altar is 1.79x its Ula'tek DPS (2.17 M/s against 1.21 M/s; median active 94 % against 70 %);
+     per spec ref Altar / ref Ula'tek 1.35-3.89 (Arcane 2.38, Devastation 3.89 with n=5, Affliction 1.54, Balance 1.35).
+     Our bots' DPS is flat across the two: Altar / Ula'tek 0.66-1.02 per spec (attempt1-spec-compare.txt), raid 0.83 M/s
+     Altar (0.93 M/s over the attackable time) against 1.02 M/s on Ula'tek. The per-spec vs_ref gap between the two
+     bosses is the reference's 1.8-2.4x, not our damage dropping on the Altar.
+2. Where our time goes (run 14 attempt 6 windows, pull-windows.py): 16.5-20.9 M per 20 s on one boss in every
+   window of Stages One and Two (0.83-1.0 M/s, 22-26 bots dealing damage); 41.2 s with nothing attackable; Stage Three
+   20.7-22.2 M per 20 s split between the two bosses (no loss to the skull swap: the stage's rate equals Stage One's).
+   Wasted: 7.4 M (2.4 %) in the first 60 s on Zul'jan 259447, a hostile unscripted copy 2.6 yd from the boss (faction 14
+   from the LoreWalker faction migration); 0.93 M on five Axegrinders (retail: no row). No bot cast Bloodlust, Heroism,
+   Time Warp or Fury of the Aspects in any of run 14's 11 encounters: the native rotations have no such rule.
+3. Stage times (s): retail S1 65.6, S2 73.3, Intermission 38.0, S3 35.4, kill 211 (sample median).
+   Ours run 14 (5 kills, code ba4e2746b7 lineage): S1 151.7-156.1, S2 121.1-130.3, Intermission 41.2, S3 61.0-67.0,
+   kill 377.9-390.1 (median 385.3). Per-stage raid rate ours / retail: S1 0.85 / 2.02 M/s (0.42), S2 0.85 / 1.50 (0.57),
+   Intermission 0 / 3.32, S3 1.0 / 2.66 (0.38).
+
+Fix (11bca02685):
+  - boss_the_venomous_abyss.cpp boss_coiled_altar::EndStageTwo: EVENT_STAGE_THREE 41200ms -> 38s (retail 37.98 s
+    median); no line shift, bot_boss_event_cast regenerated unchanged.
+  - world 2026_12_09_08: Zul'jan 259447 faction 35, UNIT_FLAG_NON_ATTACKABLE | UNIT_FLAG_UNINTERACTIBLE.
+  - characters 2026_12_09_01: native 262/263/264 Bloodlust/Heroism, 62/63/64 Time Warp, 1467/1468/1473 Fury of the
+    Aspects, first rule, victim_max_hp >= 80 M, none of the exhaustion auras on the bot.
+
+Run 15 per pull (stage-lines.txt, attempt<N>-encounter-<id>.txt, attempt<N>-windows-<id>.txt):
+attempt roster enc encounter         result time     S1     S2     Int   S3    deaths lust (t, bot)            raid M/s
+1       ax     1   The Coiled Altar  kill   370.1 s  137.7  128.6  38.0  65.8  0      0.3 s Agdemax Heroism   0.830
+1       ax     2   Ula'tek           kill   487.3 s  -      -      -     -     0      0.3 s Agdemax Heroism   1.024
+2       bx     3   The Coiled Altar  kill   355.1 s  133.2  123.2  38.0  60.7  0      0.3 s Kozalbx Fury      0.865
+2       bx     4   Ula'tek           kill   470.5 s  -      -      -     -     0      0.4 s Zenetbx Fury      0.999
+Altar damage on 259447: none (no target row); total damage 307.2 M (run 14: 314.4 M with 7.4 M on 259447).
+First 40 s raid damage: 46.8 M (attempt 1) against 37.5 M (run 14 attempt 6): the haste window.
+Stage One 135.5 s median against 153.7 s (-18 s: 7.4 M not spent on 259447 = 8.7 s at 0.85 M/s, plus ~9.3 M from
+the haste window); Intermission -3.2 s; Altar kill median 362.6 s against 385.3 s (-22.7 s, -5.9 %).
+
+Per-spec vs_ref Altar (attempt 1 / attempt 2; run 14 attempt 6): Arcane 0.15 / 0.16 (0.14); Devastation 0.14 / 0.13
+(0.12); Affliction 0.41-0.42 / 0.40-0.47 (0.32-0.44); Balance 0.63 / 0.55-0.68 (0.78, one Balance more this roster).
+Corrected comparison (spec-compare.py): ours Altar / ours Ula'tek 0.66-1.06 per spec; ref Altar / ref Ula'tek
+1.00-3.89. Over the attackable time (pull minus the 38 s Intermission) the Altar vs_ref rises by 1.12x only.
+
+Left (decision): the retail Intermission and Stage Three are not scripted here (Zul'jan attackable while Ghastly
+Regeneration heals ~208 M, Malacrass healed to ~70 % by Soulbinding, Stage Three damage shared). Scripting them adds
+~150 M to the damage the raid must deal (retail 462 M against our 307 M) and lengthens our kill; it is what makes the
+reference comparable as a whole fight. The 294 s target needs 1.20 M/s raid DPS over the attackable time
+(306 M / 256 s) against the bots' 0.93-0.97 M/s.
