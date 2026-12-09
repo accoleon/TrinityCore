@@ -1070,6 +1070,18 @@ private:
     };
     std::unordered_map<ObjectGuid, UnreachableDrop> _unreachableDropped;   // bot-state: owner BotAI
     uint32 _unreachableCheckMs = 0;
+    /// A victim the bot has not seen for `BOT_SIGHT_BLOCKED_MS` while it stood (moved under `BOT_SIGHT_BLOCKED_MOVE_YD`)
+    /// with another fight enemy in its sight: the bot leaves it for that one for `BOT_SIGHT_BLOCKED_FORGET_MS`
+    /// (`IsAssistTargetInReach` refuses it), instead of casting into the wall.
+    void DropSightBlockedVictim(uint32 now);
+    struct SightWatch
+    {
+        ObjectGuid Victim;
+        uint32 SinceMs = 0;
+        float X = 0.0f, Y = 0.0f, Z = 0.0f;
+    };
+    SightWatch _sightWatch;
+    std::unordered_map<ObjectGuid, uint32> _sightBlocked;   // bot-state: owner BotAI
     /// @return the party's living tank and healer on this bot's map (either nullptr when none).
     void ResolvePartySightRoles(Player*& healer, Player*& tank) const;
 
