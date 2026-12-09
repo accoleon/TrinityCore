@@ -38,6 +38,11 @@
 #include "SpellScript.h"
 #include "TaskScheduler.h"
 
+enum DruidCreatures
+{
+    NPC_DRUID_EFFLORESCENCE                    = 47649,
+};
+
 enum DruidSpells
 {
     SPELL_DRUID_ABUNDANCE                      = 207383,
@@ -731,10 +736,14 @@ class spell_dru_efflorescence : public SpellScript
     {
         // if caster has any Efflorescence areatrigger, we remove it.
         GetCaster()->RemoveAreaTrigger(GetSpellInfo()->Id);
+
+        // and the summon that heals from it (Limit 1).
+        GetCaster()->RemoveAllMinionsByEntry(NPC_DRUID_EFFLORESCENCE);
     }
 
-    // The summon (effect 1) is in the execute log until the target processing sends it (Spell::FinishTargetProcessing
-    // clears the log before AfterCast), so its periodic heal aura is given at the area trigger's hit, effect 2.
+    // The summon (effect 1, made at launch) is in the execute log only until the launch phase sends it
+    // (Spell::HandleLaunchPhase -> FinishTargetProcessing clears the log before AfterCast), so its periodic heal aura is
+    // given at effect 2's launch.
     void InitSummon(SpellEffIndex /*effIndex*/)
     {
         for (SpellLogEffectGenericVictimParams const& summonedObject : GetSpell()->GetExecuteLogEffectTargets(SPELL_EFFECT_SUMMON, &SpellLogEffect::GenericVictimTargets))
@@ -746,7 +755,7 @@ class spell_dru_efflorescence : public SpellScript
     void Register() override
     {
         OnEffectLaunch += SpellEffectFn(spell_dru_efflorescence::RemoveOldAreaTrigger, EFFECT_2, SPELL_EFFECT_CREATE_AREATRIGGER);
-        OnEffectHit += SpellEffectFn(spell_dru_efflorescence::InitSummon, EFFECT_2, SPELL_EFFECT_CREATE_AREATRIGGER);
+        OnEffectLaunch += SpellEffectFn(spell_dru_efflorescence::InitSummon, EFFECT_2, SPELL_EFFECT_CREATE_AREATRIGGER);
     }
 };
 
