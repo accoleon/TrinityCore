@@ -1,0 +1,3 @@
+PASS  1  db  1 == 1  SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN c
+PASS  2  log  0 == 0  Lumenhald.*objective_no_credit
+check: 2 passed, 0 failed
