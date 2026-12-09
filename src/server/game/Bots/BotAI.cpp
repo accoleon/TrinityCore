@@ -305,6 +305,11 @@ namespace
     constexpr uint32 BOT_STAND_MISS_GRACE_MS = 1500;
     // ... a pick that found no point waits this long before the next one ...
     constexpr uint32 BOT_STAND_NONE_RETRY_MS = 3000;
+    // A raid healer's stand counts this many of the most hurt members (`BotAI::UpdateStandSpot`).
+    constexpr size_t BOT_RAID_STAND_SOFT_NEEDS = 5;
+    // When no spot in a raid healer's band passes, the spots closer than the band count: apart from every other member
+    // by this much instead of the boss spread, the band only breaking ties.
+    constexpr float BOT_RAID_STAND_SPREAD_YD = 2.0f;
     // ... the healer's "members it heals" are the members below this health ...
     constexpr float BOT_STAND_HURT_PCT = 90.0f;
     // ... a point is rejected within a resting creature's aggro radius (`Creature::GetAttackDistance`) plus this ...
@@ -345,10 +350,28 @@ namespace
         explicit BotSpotPicker(Player* bot)
             : _bot(bot), _map(bot->GetMap()), _phase(bot->GetPhaseShift()), _eye(bot->GetCollisionHeight()) { }
 
-        /// The bot standing at (x, y, z) and \a unit see each other (`BotEyesMeet`).
+        /// The bot standing at (x, y, z) and \a unit see each other (`BotEyesMeet`), and, for a player, the spell's own
+        /// sight test between them holds too.
         bool Sees(Unit const* unit, float x, float y, float z) const
         {
-            return BotEyesMeet(_map, _phase, x, y, BotSteer::EyeZ(_map, _phase, x, y, z, _eye), unit);
+            return BotEyesMeet(_map, _phase, x, y, BotSteer::EyeZ(_map, _phase, x, y, z, _eye), unit) && SpellSees(unit, x, y, z);
+        }
+
+        /// The line a spell between the bot standing at (x, y, z) and the player \a unit tests (`Spell::IsWithinLOS`
+        /// with the target as the source: `WorldObject::IsWithinLOSInMap` from the player's feet plus its collision
+        /// height to the bot's feet plus the same height). The eye test above lowers an eye under a ceiling, so a
+        /// player standing under or inside a model passes it while every heal on that player is refused for line of
+        /// sight. A creature passes (its spells test its hit sphere, as the eye test does).
+        bool SpellSees(Unit const* unit, float x, float y, float z) const
+        {
+            if (unit->GetTypeId() != TYPEID_PLAYER)
+                return true;
+            // Both ways: the bot's spell on the player tests the line from the player, the player's (a healer's) spell on
+            // the bot the line from the bot.
+            float const h = unit->GetCollisionHeight();
+            float const ux = unit->GetPositionX(), uy = unit->GetPositionY(), uz = unit->GetPositionZ();
+            return _map->isInLineOfSight(_phase, ux, uy, uz + h, x, y, z + h, LINEOFSIGHT_ALL_CHECKS, VMAP::ModelIgnoreFlags::M2)
+                && _map->isInLineOfSight(_phase, x, y, z + _eye, ux, uy, uz + _eye, LINEOFSIGHT_ALL_CHECKS, VMAP::ModelIgnoreFlags::M2);
         }
 
         /// The bot standing at (x, y, z) and a unit with eye height \a eye standing at \a at see each other.
@@ -5759,6 +5782,11 @@ bool BotAI::UpdateStandSpot(Unit* target, CombatPosture posture)
         char const* Name;
     };
     std::vector<Need> needs;
+    // A raid healer's hurt members are counted, not required: in a raid-wide damage fight nearly every member is hurt,
+    // and no spot sees and reaches twenty of them at once. The stand needs the anchor; among the spots that hold it,
+    // the one that misses the fewest of the most hurt members wins.
+    bool const raidHealer = healerPosture && me->GetGroup()->isRaidGroup();
+    std::vector<Need> softNeeds;
     if (healerPosture)
     {
         anchor = ResolveHealerSpotAnchor(target, anchorRole);
@@ -5769,7 +5797,13 @@ bool BotAI::UpdateStandSpot(Unit* target, CombatPosture posture)
                 if (Player* member = reference.GetSource())
                     if (member != me && member != anchor && member->IsAlive() && member->IsInMap(me)
                         && member->GetHealthPct() < BOT_STAND_HURT_PCT)
-                        needs.push_back({ member, healRange, "member" });
+                        (raidHealer ? softNeeds : needs).push_back({ member, healRange, "member" });
+        if (softNeeds.size() > BOT_RAID_STAND_SOFT_NEEDS)
+        {
+            std::partial_sort(softNeeds.begin(), softNeeds.begin() + BOT_RAID_STAND_SOFT_NEEDS, softNeeds.end(),
+                [](Need const& a, Need const& b) { return a.U->GetHealthPct() < b.U->GetHealthPct(); });
+            softNeeds.resize(BOT_RAID_STAND_SOFT_NEEDS);
+        }
     }
     else
     {
@@ -5826,9 +5860,10 @@ bool BotAI::UpdateStandSpot(Unit* target, CombatPosture posture)
     char const* lost = "";
     // What a stand at (x, y, z) misses - "out_of_range" or "lost_sight" of the unit it names in `lost` - or nullptr.
     // \a margin is taken off every range (a candidate point keeps it, so a step of the unit does not undo the move).
+    bool bandOn = true;
     auto misses = [&](float x, float y, float z, float margin) -> char const*
     {
-        if (bandMin > 0.0f && target->GetExactDist2d(x, y) < bandMin - (margin > 0.0f ? 0.0f : 1.0f))
+        if (bandOn && bandMin > 0.0f && target->GetExactDist2d(x, y) < bandMin - (margin > 0.0f ? 0.0f : 1.0f))
         {
             lostUnit = target;
             lost = "band";
@@ -5854,13 +5889,53 @@ bool BotAI::UpdateStandSpot(Unit* target, CombatPosture posture)
         return nullptr;
     };
 
-    char const* reason = misses(me->GetPositionX(), me->GetPositionY(), me->GetPositionZ(), 0.0f);
+    // The raid healer's count: the members of `softNeeds` a stand at (x, y, z) misses (out of reach or out of sight).
+    auto softMisses = [&](float x, float y, float z, float margin, Unit** first) -> uint32
+    {
+        uint32 n = 0;
+        for (Need const& need : softNeeds)
+            if (need.U->GetExactDist(x, y, z) > need.Range - margin || !picker.Sees(need.U, x, y, z))
+            {
+                if (first && !n)
+                    *first = need.U;
+                ++n;
+            }
+        return n;
+    };
+
+    float const meX = me->GetPositionX(), meY = me->GetPositionY(), meZ = me->GetPositionZ();
+    char const* reason = misses(meX, meY, meZ, 0.0f);
     // A stand on another member (the higher guid of two moves) or on another member's picked spot is a miss.
-    if (!reason && SpotCrowded(me, me->GetPositionX(), me->GetPositionY(), spread, true))
+    if (!reason && SpotCrowded(me, meX, meY, spread, true))
     {
         reason = "crowded";
         lost = "crowded";
         lostUnit = nullptr;
+    }
+    // The raid healer's own stand: what it misses with the band off and the tight spread (the score a new spot has to
+    // beat), and a miss of a counted member is a miss too.
+    uint32 currentSoft = 0;
+    bool currentRelaxedHolds = false;
+    if (raidHealer)
+    {
+        Unit* firstSoft = nullptr;
+        currentSoft = softMisses(meX, meY, meZ, 0.0f, &firstSoft);
+        char const* const savedLost = lost;
+        Unit* const savedUnit = lostUnit;
+        bandOn = false;
+        currentRelaxedHolds = !misses(meX, meY, meZ, 0.0f) && !SpotCrowded(me, meX, meY, BOT_RAID_STAND_SPREAD_YD, true);
+        bandOn = true;
+        lost = savedLost;
+        lostUnit = savedUnit;
+        if (!reason && currentSoft)
+        {
+            reason = "lost_sight";
+            lost = "member";
+            lostUnit = firstSoft;
+        }
+        // Holding the anchor and every counted member, the stand is kept even inside the band or the boss spread.
+        if (reason && currentRelaxedHolds && !currentSoft)
+            reason = nullptr;
     }
     if (!reason)
     {
@@ -5932,8 +6007,11 @@ bool BotAI::UpdateStandSpot(Unit* target, CombatPosture posture)
         float Walk;
         bool Current;
         char const* From;
+        uint32 Soft = 0;
     };
     std::vector<Candidate> candidates;
+    // A raid healer's second tier: the points that hold the anchor with the band off and the tight spread.
+    std::vector<Candidate> relaxed;
     uint32 considered = 0;
     uint32 restingRejected = 0;
     uint32 crowdedRejected = 0;
@@ -5941,19 +6019,28 @@ bool BotAI::UpdateStandSpot(Unit* target, CombatPosture posture)
     {
         ++considered;
         // Not on another member nor on the spot another member picked.
-        if (SpotCrowded(me, x, y, spread))
-        {
+        bool const crowded = SpotCrowded(me, x, y, spread);
+        if (crowded)
             ++crowdedRejected;
-            return;
+        bool const strict = !crowded && !misses(x, y, z, BOT_ENGAGE_RANGE_MARGIN);
+        bool loose = false;
+        if (raidHealer && !strict && !SpotCrowded(me, x, y, BOT_RAID_STAND_SPREAD_YD))
+        {
+            bandOn = false;
+            loose = !misses(x, y, z, BOT_ENGAGE_RANGE_MARGIN);
+            bandOn = true;
         }
-        if (misses(x, y, z, BOT_ENGAGE_RANGE_MARGIN) || picker.InTeleportTrigger(x, y, z))
+        if ((!strict && !loose) || picker.InTeleportTrigger(x, y, z))
             return;
         if (nearResting(x, y, z, false))
         {
             ++restingRejected;
             return;
         }
-        candidates.push_back({ x, y, z, me->GetExactDist(x, y, z), -1.0f, false, from });
+        Candidate c{ x, y, z, me->GetExactDist(x, y, z), -1.0f, false, from };
+        if (raidHealer)
+            c.Soft = softMisses(x, y, z, BOT_ENGAGE_RANGE_MARGIN, nullptr);
+        (strict ? candidates : relaxed).push_back(c);
     };
     // Each ring's bearings are turned by a random phase drawn once per pick and each point lies a random
     // distance off the ring; a path point is moved by a random offset. Two members picking at once round one victim or
@@ -6039,10 +6126,19 @@ bool BotAI::UpdateStandSpot(Unit* target, CombatPosture posture)
     // aggro radius either.
     auto better = [](Candidate const& a, Candidate const& b)
     {
+        if (a.Soft != b.Soft)
+            return a.Soft < b.Soft;
         int32 const wa = int32(a.Walk >= 0.0f ? a.Walk : a.Straight);
         int32 const wb = int32(b.Walk >= 0.0f ? b.Walk : b.Straight);
         return wa < wb;
     };
+    // A raid healer whose own stand holds the anchor only takes a spot that misses fewer counted members.
+    if (raidHealer && currentRelaxedHolds)
+    {
+        auto notBetter = [&](Candidate const& c) { return c.Soft >= currentSoft; };
+        candidates.erase(std::remove_if(candidates.begin(), candidates.end(), notBetter), candidates.end());
+        relaxed.erase(std::remove_if(relaxed.begin(), relaxed.end(), notBetter), relaxed.end());
+    }
     uint32 restingWalkRejected = 0;
     picker.StepBlocked = [&](float x, float y, float z)
     {
@@ -6051,36 +6147,50 @@ bool BotAI::UpdateStandSpot(Unit* target, CombatPosture posture)
         ++restingWalkRejected;
         return true;
     };
-    std::vector<Candidate> pathed;
-    uint32 tried = 0;
-    picker.Pick(candidates, pathed, better, BOT_HEALER_SPOT_PATHS, tried);
-    picker.StepBlocked = nullptr;
-
     // A spot leads back: the walk from it to the tank (or the anchor, the healer, the lost unit) is complete. A spot
     // on a navmesh island that the bot reaches but cannot leave fails this test; the first pathed spot that passes
     // (the sorted order) is the pick.
     uint32 islandRejected = 0;
+    uint32 tried = 0;
     Candidate pick{ 0.0f, 0.0f, 0.0f, 0.0f, -1.0f, false, "" };
     bool picked = false;
     bool fallback = false;
-    for (Candidate const& c : pathed)
+    auto choose = [&](std::vector<Candidate>& list)
     {
-        if (towardTank)
+        std::vector<Candidate> pathed;
+        uint32 triedHere = 0;
+        picker.Pick(list, pathed, better, BOT_HEALER_SPOT_PATHS, triedHere);
+        tried += triedHere;
+        for (Candidate const& c : pathed)
         {
-            PathGenerator back(me);
-            if (!back.CalculatePath(c.X, c.Y, c.Z, towardTank->GetPositionX(), towardTank->GetPositionY(),
-                    towardTank->GetPositionZ(), false)
-                || (back.GetPathType() & (PATHFIND_NOPATH | PATHFIND_INCOMPLETE | PATHFIND_NOT_USING_PATH)))
+            if (towardTank)
             {
-                ++islandRejected;
-                continue;
+                PathGenerator back(me);
+                if (!back.CalculatePath(c.X, c.Y, c.Z, towardTank->GetPositionX(), towardTank->GetPositionY(),
+                        towardTank->GetPositionZ(), false)
+                    || (back.GetPathType() & (PATHFIND_NOPATH | PATHFIND_INCOMPLETE | PATHFIND_NOT_USING_PATH)))
+                {
+                    ++islandRejected;
+                    continue;
+                }
             }
+            pick = c;
+            picked = true;
+            return;
         }
-        pick = c;
-        picked = true;
-        break;
+    };
+    choose(candidates);
+    // A raid healer with no spot in its band takes the best spot that holds the anchor nearer the boss.
+    bool relaxedPick = false;
+    if (!picked && raidHealer)
+    {
+        choose(relaxed);
+        relaxedPick = picked;
     }
-    if (!picked && towardTank)
+    picker.StepBlocked = nullptr;
+    // A raid healer's walk towards the tank tests no band; one whose stand already holds the anchor stays.
+    bandOn = !raidHealer;
+    if (!picked && towardTank && !(raidHealer && currentRelaxedHolds))
     {
         // No point passes: the nearest point of the complete walk towards the tank that sees and reaches everything,
         // the resting creatures not tested; with none, the walk's end. An incomplete walk gives no pick.
@@ -6116,6 +6226,8 @@ bool BotAI::UpdateStandSpot(Unit* target, CombatPosture posture)
         .Str("tank", tank ? tank->GetName() : std::string("none"))
         .Real("tank_yd", picked && tank ? tank->GetExactDist(pick.X, pick.Y, pick.Z) : 0.0f)
         .UInt("needs", uint32(needs.size())).Str("from", pick.From).UInt("fallback", fallback ? 1 : 0).UInt("kept", 0)
+        .UInt("soft_needs", uint32(softNeeds.size())).UInt("soft_missed", picked ? pick.Soft : currentSoft)
+        .UInt("current_soft_missed", currentSoft).UInt("relaxed", uint32(relaxed.size())).UInt("relaxed_pick", relaxedPick ? 1 : 0)
         .Real("walk_yd", picked ? (pick.Walk >= 0.0f ? pick.Walk : pick.Straight) : 0.0f)
         .UInt("candidates", considered).UInt("passed", uint32(candidates.size())).UInt("pathed", tried).UInt("island_rejected", islandRejected)
         .UInt("resting_rejected", restingRejected).UInt("resting_walk_rejected", restingWalkRejected).UInt("crowded", crowdedRejected)
