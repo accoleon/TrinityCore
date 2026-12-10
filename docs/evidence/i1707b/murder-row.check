@@ -1,0 +1,2 @@
+db "SELECT COUNT(*) FROM character_queststatus_rewarded WHERE quest=90837 AND guid=(SELECT guid FROM characters WHERE name='Lumenhald')" == 1
+db "SELECT COUNT(*) FROM character_queststatus_rewarded WHERE quest=90818 AND guid=(SELECT guid FROM characters WHERE name='Lumenhald')" == 1
