@@ -16,7 +16,7 @@ a kill from 138.3 s to 172.9 s.
 | n (run 2) | nav link chain | 251.1 s, 250.8 s; 0 deaths (`run2-pull-3420-e24/e25`) |
 | k, first lap (fresh) | 8e86df09c6 (chain + stall probe) | 254.8 s, 253.0 s, 256.9 s; 0 deaths, no wipe (`run4-pull-3420-e32/e33/e34`) |
 | k, second lap (the raid finder queued the same raids again) | 8e86df09c6 | 262.5 s, 253.7 s, 266.1 s; 0 deaths |
-| j (fresh) | 3c743f253f (+ Raging Crosswinds on ten players) | see `run5-*` |
+| j (fresh) | 3c743f253f (+ Raging Crosswinds on ten players) | 263.0 s, 277.0 s, 253.8 s; 0 deaths, no wipe (`run5-pull-3420-e50/e51/e52`, `run5-acceptance.txt`) |
 
 Every raid of every roster since the chain build reaches Sszorak organically from the zone-in (finder-formed, fresh
 instance). No kill is inside the 138.3-172.9 s band: the raids kill at the raid finder median pace (the earlier target
@@ -56,7 +56,7 @@ So the band needs about 1.5-1.8 times the bots' per-spec damage at the same gear
 
 ## Mechanics against the reference
 
-Damage taken per second by ability, bot mean of pulls 32-34 against the reference:
+Damage taken per second by ability, bot mean of pulls 32-34 against the reference (pulls 50-52 with ten Crosswinds bearers: `run5-vs-reference.txt`):
 
 | spell | ability | bots k/s | reference k/s |
 |---|---|---|---|
@@ -80,7 +80,10 @@ Damage taken per second by ability, bot mean of pulls 32-34 against the referenc
 - Sszorak's melee lands about 3 k a hit (reference about 170 k): every Venomous Abyss boss has `DamageModifier` 1 in
   `creature_template_difficulty`.
 - Raging Crosswinds: the reference marks ten players (five 1285425, five 1285453) at 49.5 s and 108.2 s; the script
-  marked four. Fixed on this branch (3c743f253f).
+  marked four. Fixed on this branch (3c743f253f): pulls 50-52 mark ten at 57.5, 116.2 and 207.6 s, and the tick
+  damage meets the reference (6.2 against 7.3 k/s); the blast is higher (30.3 against 19.8 k/s) because the bearers
+  stand within 8 yd of two to four others. The script excludes only Sszorak's victim, so the off-tank can carry the
+  winds (Halseyja at 116.2 s, Halseyjb at 57.4 s, Halseyjc at 207.6 s); the reference marks no tank.
 - Deaths: 0 in every bot pull; 4 in the reference.
 
 None of these lengthens the kill; with them the raid takes more damage, not less.
@@ -97,6 +100,10 @@ in instance 29 struck both tanks.
 
 Raging Crosswinds blast, players within 8 yd of each bearer (the bearer included): instance 27: 1, 1, 2, 1 / 3, 3, 3, 4 /
 3, 1, 2, 1; instance 28: 1, 1, 3, 3 / 2, 2, 1, 1 / 1, 1, 1, 1; instance 29: 3, 3, 1, 3 / 2, 1, 2, 2 / 1, 1, 1, 1.
+
+Pulls 50-52 (`run5-ravage-crosswinds.txt`): the Ravage tanks alternate in instance 30 (the 9.1 s cast struck both);
+in instances 31 and 32 the same tank takes the Ravage before and after Dig In (78 s apart, past the 25 s Ravage
+vulnerability), and the 9 s cast in instance 32 struck no player.
 
 ## Framework defect seen
 

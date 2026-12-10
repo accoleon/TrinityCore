@@ -1,0 +1,49 @@
+reference: kill 138.3 s, raid damage done 3.10 M/s, taken 733 k/s, deaths 4
+pull 50 instance 30: kill 263.0 s, raid damage done 1.63 M/s, taken 276 k/s, deaths 0
+pull 51 instance 32: kill 277.0 s, raid damage done 1.55 M/s, taken 213 k/s, deaths 0
+pull 52 instance 31: kill 253.8 s, raid damage done 1.69 M/s, taken 186 k/s, deaths 0
+
+damage done per second by spec (bot mean over the pulls vs the reference kill's players of the spec)
+spec                          bots  bot k/s ref n  ref k/s  ratio
+Warrior-Fury                     3    145.6     0      nan    nan
+Shaman-Elemental                 3    136.9     2    102.2   1.34
+Mage-Arcane                      3    128.6     4    129.2   1.00
+Monk-Windwalker                  3    112.4     0      nan    nan
+Warlock-Affliction               6     90.7     1    148.8   0.61
+Warrior-Arms                     3     86.8     1    215.4   0.40
+Paladin-Retribution              6     79.5     3    197.6   0.40
+Mage-Frost                       3     77.5     1    173.6   0.45
+Hunter-Marksmanship              3     74.8     1    198.3   0.38
+Druid-Balance                    6     61.1     0      nan    nan
+Rogue-Outlaw                     3     58.4     0      nan    nan
+Hunter-BeastMastery              3     55.1     0      nan    nan
+Evoker-Devastation               3     47.7     1    228.1   0.21
+DeathKnight-Unholy               3     46.2     0      nan    nan
+Warrior-Protection               3     43.3     0      nan    nan
+Hunter-Survival                  3     39.6     0      nan    nan
+Shaman-Restoration               3     30.0     1     14.1   2.13
+Evoker-Preservation              3     26.7     0      nan    nan
+DemonHunter-Vengeance            3     17.1     0      nan    nan
+Priest-Discipline                3     16.3     0      nan    nan
+Monk-Mistweaver                  3     11.1     0      nan    nan
+Paladin-Holy                     3      8.2     2      3.5   2.33
+
+damage taken per second by ability (bot mean over the pulls vs the reference kill)
+   spell ability                       bot k/s  ref k/s
+ 1285965 Ula'tek's Presence                0.0    230.0
+ 1285998 Mutilated Gash                   47.7    225.7
+ 1306120 Venomous Surge                  113.4     36.5
+ 1287205 Viscous Cyst                      0.0     75.0
+ 1287083 Tempest                           4.2     37.6
+       1 Melee                             0.0     36.1
+ 1285999 Mutilate                         11.8     35.7
+ 1285616 Raging Crosswinds                30.3     19.8
+ 1309786 Refraction                        0.0      9.4
+ 1312219 Raging Crosswinds                 6.2      7.3
+ 1312156 Venomous Surge                    6.9      6.4
+ 1277101 Ravage                            3.8      5.8
+  210380 Blessing of Dawn                  0.0      3.8
+  387846 Fel Armor                         0.0      1.8
+ 1292299 Seriously Sharp Seashell          0.0      1.0
+   32409 Shadow Word: Death                0.4      0.5
+       0 Melee                             0.3      0.0
