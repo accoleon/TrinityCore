@@ -238,6 +238,9 @@ struct BotTargetState
     uint32 BreakOffs = 0;                   // break-offs on `BreakOffStep`
     uint32 BreakOffStep = UINT32_MAX;
     bool BreakOffsSpent = false;            // the `Bot.Target.Grab.MaxBreakOffs`-th break-off ended: the step fails
+    uint32 BreakOffAttackersStep = UINT32_MAX;
+    /// The elites and over-level attackers the bot broke off from on `BreakOffAttackersStep`: entry -> "name Lxx elite".
+    std::map<uint32, std::string> BreakOffAttackers;
 
     // The retreat projection's samples: cumulative damage dealt to / taken from the fight.
     struct Sample

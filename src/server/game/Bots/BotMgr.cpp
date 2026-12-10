@@ -3358,6 +3358,7 @@ void BotMgr::LoadBotRoute(ObjectGuid guid)
     cursor.StepPlayedS = fields[4].GetUInt32();
     cursor.StepOrder = fields[6].IsNull() ? BOT_ROUTE_STEP_ORDER_NONE : fields[6].GetUInt32();
     cursor.Chained = fields[7].GetUInt8() != 0;
+    cursor.GiveUps = fields[8].IsNull() ? std::string() : fields[8].GetString();
     cursor.Valid = true;
     std::lock_guard<std::recursive_mutex> tablesLock(_tablesMutex);
     _botRoutes[guid] = std::move(cursor);
@@ -3374,7 +3375,7 @@ BotRouteCursor const* BotMgr::GetBotRouteCursor(ObjectGuid guid) const
 }
 
 void BotMgr::SaveBotRoute(ObjectGuid guid, std::string const& guideKey, uint32 step,
-    uint8 stepAttempts, uint32 failStep, uint32 stepPlayedS, uint32 stepOrder, bool chained)
+    uint8 stepAttempts, uint32 failStep, uint32 stepPlayedS, uint32 stepOrder, bool chained, std::string const& giveUps)
 {
     // Record the goal the cursor was produced under, so a later goal change
     // (which reselects the route from scratch) invalidates it.
@@ -3395,6 +3396,7 @@ void BotMgr::SaveBotRoute(ObjectGuid guid, std::string const& guideKey, uint32 s
     cursor.StepAttempts = stepAttempts;
     cursor.FailStep = failStep;
     cursor.Chained = chained;
+    cursor.GiveUps = giveUps;
     cursor.Valid = !guideKey.empty();
 
     if (!cursor.Valid)
@@ -3419,6 +3421,10 @@ void BotMgr::SaveBotRoute(ObjectGuid guid, std::string const& guideKey, uint32 s
     else
         stmt->setUInt32(7, stepOrder);
     stmt->setUInt8(8, chained ? 1 : 0);
+    if (giveUps.empty())
+        stmt->setNull(9);
+    else
+        stmt->setString(9, giveUps);
     CharacterDatabase.Execute(stmt);
 }
 
