@@ -1775,8 +1775,9 @@ bool BotTargetMgr::UpdateTravelBreakOff(Player* bot, BotTargetState& state, BotT
     std::string names;
     for (Unit* attacker : bot->getAttackers())
         if (attacker && attacker->IsAlive() && attacker->ToCreature() && attacker->ToCreature()->IsElite()
-            && !objective(attacker->GetEntry()))
+            && !objective(attacker->GetEntry()) && bot->isHonorOrXPTarget(attacker))
         {
+            // A grey elite is far below the bot: it is fought, not walked away from.
             strong = true;
             if (names.size() < 120)
                 names += Trinity::StringFormat("{}{}@{:.1f}", names.empty() ? "" : ",", attacker->GetEntry(), bot->GetDistance(attacker));
