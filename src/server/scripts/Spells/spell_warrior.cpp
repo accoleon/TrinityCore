@@ -2834,8 +2834,79 @@ class spell_warr_slayers_dominance : public AuraScript
     }
 };
 
+// Lightning Strikes (434969, Mountain Thane keystone): "Damaging enemies with Thunder Clap, Revenge, or Raging Blow or Execute
+// has a chance to also strike one with a lightning bolt." Effect 0 is a dummy carrying the chance (25); effect 1 the percent
+// by which the chance is raised during Avatar (30). The spell has no proc data of its own, so spell_proc gives it the melee
+// ability damage flags and the script keeps the four spells.
+enum WarriorLightningStrikes
+{
+    SPELL_WARRIOR_LIGHTNING_STRIKE                  = 435791,
+    SPELL_WARRIOR_THUNDER_CLAP                      = 6343,
+    SPELL_WARRIOR_REVENGE                           = 6572,
+    SPELL_WARRIOR_RAGING_BLOW                       = 85288,
+    SPELL_WARRIOR_EXECUTE_ARMS_PROTECTION           = 163201,
+    SPELL_WARRIOR_EXECUTE_FURY                      = 280849
+};
+
+// 434969 - Lightning Strikes
+class spell_warr_lightning_strikes : public AuraScript
+{
+    bool Validate(SpellInfo const* spellInfo) override
+    {
+        return ValidateSpellInfo({ SPELL_WARRIOR_LIGHTNING_STRIKE, SPELL_WARRIOR_AVATAR })
+            && ValidateSpellEffect({ { spellInfo->Id, EFFECT_1 } });
+    }
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        SpellInfo const* procSpell = eventInfo.GetSpellInfo();
+        DamageInfo const* damageInfo = eventInfo.GetDamageInfo();
+        if (!procSpell || !damageInfo || !eventInfo.GetActionTarget())
+            return false;
+
+        switch (procSpell->Id)
+        {
+            case SPELL_WARRIOR_THUNDER_CLAP:
+            case SPELL_WARRIOR_REVENGE:
+            case SPELL_WARRIOR_RAGING_BLOW:
+            case SPELL_WARRIOR_EXECUTE_ARMS_PROTECTION:
+            case SPELL_WARRIOR_EXECUTE_FURY:
+                break;
+            default:
+                return false;
+        }
+
+        AuraEffect const* chance = GetEffect(EFFECT_0);
+        AuraEffect const* avatar = GetEffect(EFFECT_1);
+        if (!chance || !avatar)
+            return false;
+
+        float pct = float(chance->GetAmountAsInt());
+        if (eventInfo.GetActor()->HasAura(SPELL_WARRIOR_AVATAR))
+            AddPct(pct, avatar->GetAmountAsInt());
+        return roll_chance(pct);
+    }
+
+    void HandleProc(AuraEffect const* /*aurEff*/, ProcEventInfo& eventInfo)
+    {
+        PreventDefaultAction();
+
+        eventInfo.GetActor()->CastSpell(eventInfo.GetActionTarget(), SPELL_WARRIOR_LIGHTNING_STRIKE, CastSpellExtraArgsInit{
+            .TriggerFlags = TRIGGERED_FULL_MASK,
+            .TriggeringSpell = eventInfo.GetProcSpell()
+        });
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_warr_lightning_strikes::CheckProc);
+        OnEffectProc += AuraEffectProcFn(spell_warr_lightning_strikes::HandleProc, EFFECT_0, SPELL_AURA_DUMMY);
+    }
+};
+
 void AddSC_warrior_spell_scripts()
 {
+    RegisterSpellScript(spell_warr_lightning_strikes);
     RegisterSpellScript(spell_warr_slayers_dominance);
     RegisterSpellScript(spell_warr_anger_management_proc);
     RegisterSpellScript(spell_warr_ashen_juggernaut);
