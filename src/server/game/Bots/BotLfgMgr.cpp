@@ -1617,14 +1617,16 @@ void BotLfgMgr::ReleaseVacatedRuns()
             it = _vacatedRunSinceMs.erase(it);
         else
             ++it;
+    std::erase_if(_enteredRunGroups, [&byGroup](ObjectGuid const& group) { return !byGroup.count(group); });
 
     for (std::pair<ObjectGuid const, std::vector<ObjectGuid>> const& entry : byGroup)
     {
-        uint32 const runMap = sBotDungeonMgr->GetRunMapId(entry.first);
         Group* group = sGroupMgr->GetGroupByGUID(entry.first);
-        if (!runMap || !group)
+        uint32 const runMap = group ? GroupDungeonMapOf(sLFGMgr->GetDungeon(entry.first, true)) : 0;
+        if (!runMap)
         {
             _vacatedRunSinceMs.erase(entry.first);
+            _enteredRunGroups.erase(entry.first);
             continue;
         }
 
@@ -1640,11 +1642,16 @@ void BotLfgMgr::ReleaseVacatedRuns()
             }
         }
 
+        // A group is only vacated after it stood on the map: before that it is on its way in.
         if (occupied)
         {
+            _enteredRunGroups.insert(entry.first);
             _vacatedRunSinceMs.erase(entry.first);
             continue;
         }
+
+        if (!_enteredRunGroups.count(entry.first))
+            continue;
 
         uint32& since = _vacatedRunSinceMs[entry.first];
         if (!since)
@@ -1657,6 +1664,7 @@ void BotLfgMgr::ReleaseVacatedRuns()
             continue;
 
         _vacatedRunSinceMs.erase(entry.first);
+        _enteredRunGroups.erase(entry.first);
         std::vector<ObjectGuid> bots = entry.second;
         BotEvent("Group", "run", "leave").By("framework").UInt("map", runMap).UInt("seats", bots.size())
             .Str("result", "seats_freed").Str("why", "no member on the run's map").Emit();

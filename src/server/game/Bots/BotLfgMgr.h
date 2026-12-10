@@ -491,7 +491,7 @@ public:
     /// group one member short look already filled.
     void PruneStaleAssignments();
 
-    /// Gives up the seats of a driven run whose members have all left its map while the group and the finder state
+    /// Gives up the seats of a run whose members have all left its map while the group and the finder state
     /// stay: the seats free through `LeaveDungeonRun` after `Bot.Dungeon.StuckSeconds`.
     void ReleaseVacatedRuns();
 
@@ -976,6 +976,7 @@ private:
     };
     /// Finder group guid -> when no member of its driven run stood on the run's map any more (`ReleaseVacatedRuns`).
     std::map<ObjectGuid, uint32> _vacatedRunSinceMs;
+    std::set<ObjectGuid> _enteredRunGroups;   // finder groups some member of which has stood on the run's map
     std::map<ObjectGuid, ParkedBot> _parkedBots;   // bot-state: teardown BotLfgMgr::StopBot
     /// When the watchdog first saw a *player's* dungeon claim contradicted by
     /// their own map and group (`CheckStuckHumanState`); absent while the claim
