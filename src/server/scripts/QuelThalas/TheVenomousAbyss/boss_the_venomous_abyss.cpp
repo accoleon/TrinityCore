@@ -2629,8 +2629,8 @@ struct boss_sszorak : public VenomousAbyssBossAI
                     break;
                 case EVENT_RAGING_CROSSWINDS:
                 {
-                    // Several players other than the tank: two carry each of the pair.
-                    std::vector<Player*> players = RandomPlayers(me, 4, me->GetVictim());
+                    // Ten players other than the tank: five carry each of the pair.
+                    std::vector<Player*> players = RandomPlayers(me, 10, me->GetVictim());
                     for (std::size_t i = 0; i < players.size(); ++i)
                         Cast(i % 2 == 0 ? SPELL_RAGING_CROSSWINDS : SPELL_RAGING_CROSSWINDS_PAIR, players[i], true);
                     break;
