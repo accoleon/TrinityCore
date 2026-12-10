@@ -1,0 +1,32 @@
+# Re-target the dummy-ub.stage bots (created bots play intro movie 21, which stunned them through the first target line).
+defaults
+  level 90
+  goal none
+
+bot Wghuntub worgen male hunter survival  # gear: x2TJgwa4bvKYRLM9 fight 4, item level 327
+  .bots target Wghuntub victim spawn 850249
+
+bot Morgrenub human male deathknight unholy  # gear: pAwCtJVnBzXFrWTR fight 1, item level 327
+  .bots target Morgrenub victim spawn 850249
+
+bot Kevynub human male hunter beastmastery  # gear: XnJRVFZy4vYm68zx fight 7, item level 328
+  .bots target Kevynub victim spawn 850249
+
+bot Gregoryub human male hunter marksmanship  # gear: C7MpKfGWydcgYPvn fight 1, item level 330
+  .bots target Gregoryub victim spawn 850249
+
+bot Wgwarrub worgen male warrior arms  # gear: nPGmdx8y6wqL3Arj fight 2, item level 331
+  .bots target Wgwarrub victim spawn 850249
+
+bot Wgdruidub worgen male druid balance  # gear: 3JmFMXNBTb1gCRL7 fight 2, item level 330
+  .bots target Wgdruidub victim spawn 850249
+
+bot Andersub human male monk windwalker  # gear: 2brDq7Av16BxFhnj fight 2, item level 329
+  .bots target Andersub victim spawn 850249
+
+bot Hrwarrub haranir alliance male warrior fury  # gear: BPykARhv8zpmDZC9 fight 1, item level 327
+  .bots target Hrwarrub victim spawn 850249
+
+bot Gunnarub human male paladin retribution  # gear: tHQqfyP4Dv9ngb7M fight 6, item level 328
+  .bots target Gunnarub victim spawn 850249
+

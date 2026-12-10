@@ -2463,7 +2463,16 @@ void BotAI::NoteWhiteHitDone(Unit* attacker, Unit* victim, WeaponAttackType attT
     if (!sBotEventLog->HealAmountsEnabled() || !attacker || !victim)
         return;
     Player* const bot = attacker->ToPlayer();
-    if (!bot || !bot->GetSession() || !bot->GetSession()->IsBotSession())
+    if (!bot)
+    {
+        // A bot's pet or guardian swing: the owner's row, so a window over the bot sums its pets' melee too.
+        Player* const owner = attacker->GetOwnerGUID().IsPlayer() ? attacker->GetCharmerOrOwnerPlayerOrPlayerItself() : nullptr;
+        if (owner && owner->GetSession() && owner->GetSession()->IsBotSession())
+            BotEvent("Combat", "damage", "pet_white").Bot(owner).Str("caster", attacker->GetName()).UInt("caster_entry", attacker->GetEntry())
+                .Str("outcome", outcome).UInt("original", original).UInt("absorbed", absorbed).UInt("target_entry", victim->GetEntry()).Emit();
+        return;
+    }
+    if (!bot->GetSession() || !bot->GetSession()->IsBotSession())
         return;
     UnitMods const unitMod = attType == OFF_ATTACK ? UNIT_MOD_DAMAGE_OFFHAND : attType == RANGED_ATTACK ? UNIT_MOD_DAMAGE_RANGED : UNIT_MOD_DAMAGE_MAINHAND;
     float autoPct = 1.0f;
