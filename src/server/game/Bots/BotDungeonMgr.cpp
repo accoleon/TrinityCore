@@ -2106,12 +2106,12 @@ bool BotDungeonMgr::HealerReadyHolds(Player* bot, Run& run, uint32 now, bool mov
     if (group->isRaidGroup() && waiting.size() * 2 <= healers)
         waiting.clear();
 
-    // The raid buffs (Power Word: Fortitude, Arcane Intellect, Battle Shout, Mark of the Wild, Skyfury, Blessing of
-    // the Bronze): a member lacking one that a bot in the group can cast holds the pull until it is recast, as after
+    // The raid buffs (Power Word: Fortitude, Arcane Intellect, Battle Shout, Mark of the Wild, Skyfury; Blessing of
+    // the Bronze lands a different aura on each class, so it is not read here): a member lacking one that a bot in the group can cast holds the pull until it is recast, as after
     // a wipe.
     struct RaidBuff { uint32 Cast; uint32 Aura; };
     static constexpr RaidBuff raidBuffs[] = { { 21562, 21562 }, { 1459, 1459 }, { 6673, 6673 }, { 1126, 1126 },
-        { 462854, 462854 }, { 364342, 381748 } };
+        { 462854, 462854 } };
     bool castable[std::size(raidBuffs)] = { };
     std::vector<Player*> members;
     for (GroupReference const& reference : group->GetMembers())
