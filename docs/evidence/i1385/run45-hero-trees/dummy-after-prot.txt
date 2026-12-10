@@ -1,0 +1,15 @@
+# after-prot.stage, Protection warrior with the Nek'zali most common loadout (Mountain Thane 61), Lightning Strikes proc row Chance 100, 180 s from the first dummy hit; python3 -I dummy_mix.py <bots-events.sqlite> 1796873338000 180 Halseyha
+Halseyha (guid 95): 28285 dps over 180 s from the first dummy hit; 146 casts, 48.7/min
+     spell      damage share%  hits casts
+      6572     2234553   43.9   108   108
+     23922      723260   14.2    24    24
+    236282      708606   13.9    98     0
+    435791      507692   10.0    26     0
+    385954      331671    6.5     4     0
+   1300690      306146    6.0    48     0
+    435222      253668    5.0     4     4
+      6343       25759    0.5     1     1
+  casts without own damage: 385952x4, 107574x3, 1160x2
+  refused: 
+  not_cast gates: 1160 strike_hazard x19
+

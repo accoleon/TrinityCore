@@ -2836,7 +2836,7 @@ class spell_warr_slayers_dominance : public AuraScript
 
 // Lightning Strikes (434969, Mountain Thane keystone): "Damaging enemies with Thunder Clap, Revenge, or Raging Blow or Execute
 // has a chance to also strike one with a lightning bolt." Effect 0 is a dummy carrying the chance (25); effect 1 the percent
-// by which the chance is raised during Avatar (30). The spell has no proc data of its own, so spell_proc gives it the melee
+// by which the chance is raised during Avatar (30). The spell has no proc data of its own, so spell_proc gives it a full chance and the melee
 // ability damage flags and the script keeps the four spells.
 enum WarriorLightningStrikes
 {

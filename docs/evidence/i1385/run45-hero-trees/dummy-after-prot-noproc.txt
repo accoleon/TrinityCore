@@ -1,0 +1,14 @@
+# after-prot.stage before the spell_proc row got Chance 100: Lightning Strikes never procs (no 435791 hit); window from the first dummy hit
+Halseyha (guid 95): 24739 dps over 180 s from the first dummy hit; 148 casts, 49.3/min
+     spell      damage share%  hits casts
+      6572     2442052   54.8   103   104
+    236282      745045   16.7    98     0
+     23922      552697   12.4    25    25
+   1300690      317720    7.1    51     0
+    385954      206852    4.6     4     0
+    435222      179854    4.0     5     5
+    202168        8747    0.2     2     2
+  casts without own damage: 385952x4, 107574x3, 1160x2, 386208x1, 6673x1, 871x1
+  refused: 
+  not_cast gates: 1160 strike_hazard x18
+

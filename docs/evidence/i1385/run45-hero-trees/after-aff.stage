@@ -1,0 +1,27 @@
+# Run 45: the four wing 1 bots (wing1-tier.stage) with the Nek'zali most common loadout (after), each alone on the Raider's Training Dummy (spawn 850249), goal none.
+defaults
+  level 90
+  goal none
+
+
+bot Joelha human male warlock affliction
+  spec affliction
+  .bots give Joelha 271546 1 0 6652;12846;13692;13696;13698 0
+  .bots give Joelha 272228 1 0 6652;12845;13668 1
+  .bots give Joelha 271544 1 0 1558;6652;12841;13694;13697 2
+  .bots give Joelha 271549 1 0 1574;6652;12846;13690;13698 4
+  .bots give Joelha 272237 1 0 6652;12842;13662;13696 5
+  .bots give Joelha 271545 1 0 1574;6652;12846;13693;13698 6
+  .bots give Joelha 272232 1 0 6652;12838;13662 7
+  .bots give Joelha 272238 1 0 6652;12842;13662;13696 8
+  .bots give Joelha 271547 1 0 6652;12842;13691;13697 9
+  .bots give Joelha 272150 1 0 6652;12846;13668 10
+  .bots give Joelha 251513 1 0 8960;12214;12497;13667;13751;13836;14001 11
+  .bots give Joelha 251792 1 0 6652;12846 12
+  .bots give Joelha 274493 1 0 6652;12844 13
+  .bots give Joelha 272226 1 0 6652;12846;13662 14
+  .bots give Joelha 272266 1 0 6652;12846 15
+  .bots give Joelha 272275 1 0 6652;12846 16
+  at 0 -8747 359.6 101.4
+  .bots teleport Joelha -8747 359.6 101.4 0
+  .bots target Joelha victim spawn 850249
