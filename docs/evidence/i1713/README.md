@@ -56,8 +56,9 @@ the summed spec medians of its roster.
 
 ## What stands between the kill time and the retail median
 
-Stages One and Two run at retail length (65-71 s and 72-78 s against 59-74 s and 69-77 s). Stage Three takes 45-56 s
-against 27-36 s: the raid deals about 95 M to Zul'jan in the Intermission against retail's 126-193 M, so he opens
+Stages One and Two run at retail length (65-71 s and 74-78 s against 59-74 s and 69-77 s). Stage Three takes 49-57 s
+against 27-44 s: the raid deals about 90-100 M to Zul'jan in the Intermission (Ghastly Regeneration heals him 212 M
+over 35 s and he ends it at 109-121 M) against retail's 126-193 M, so he opens
 Stage Three at 109-121 M, above Malacrass's 86.8 M, and the kill needs Zul'jan's pool. In the Intermission the bots
 erase all 48 Soul Fragments (none reaches Zul'jan) and their damage on Zul'jan per 10 s is 1.2-1.5 times their
 Stage One rate, against 2 in retail. Spec damage (item 1716): Devastation 0.29-0.35, Survival 0.31-0.34, Beast Mastery
