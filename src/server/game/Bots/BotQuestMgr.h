@@ -2332,6 +2332,10 @@ private:
     /// the item is used on it first when it is in the spell's reach and the use has not landed on it yet, because
     /// a dead one gives no credit. True when the item was cast this tick (the fight starts on the next one).
     bool UseConditionItemBeforeFight(Player* bot, State& state, Creature* target);
+    /// The layer is about to fight \a target while the bound group's `use` rows carry an item whose action bar spell
+    /// credits a row's open objective on \a target's spell hit: the bar's spell is cast at it first, because a dead one
+    /// gives no credit. True when the item or the bar's spell was cast this tick.
+    bool UseOverrideBarBeforeFight(Player* bot, State& state, Creature* target);
     /// What EngageFromQuestVehicle did this tick.
     enum class VehicleEngage : uint8 { None, Cast, Driving, Waiting };
     /// The vehicle's own spells at the quest's open MONSTER objective targets: cast one that is in
@@ -2519,10 +2523,12 @@ private:
     /// TryUseQuestItemOnObjective for an item whose spell puts an action bar on its caster (an OVERRIDE_SPELLS aura)
     /// whose spell credits an open objective of \a served (all open ones when empty) on the hit of a creature its
     /// conditions name, through that creature's SmartAI spell-hit kill credit. The bot walks to the nearest such
-    /// creature, uses the item when the bar is missing, then faces the creature and casts the bar's spell.
-    /// False when no bar spell credits an open objective or no such creature is near.
+    /// creature, uses the item when the bar is missing, then faces the creature and casts the bar's spell; the bar's
+    /// spell is cast in the tick the item's use puts the bar on. With \a only it aims at that creature alone and never
+    /// walks: False when \a only is out of the spell's reach, the spell is not ready or a use was tried in the last
+    /// moment, so the fight goes on. False when no bar spell credits an open objective or no such creature is near.
     bool UseOverrideBarOnQuestCreature(Player* bot, State& state, Quest const* quest, Item* item, uint32 spellId,
-        std::vector<uint32> const& served);
+        std::vector<uint32> const& served, Creature* only = nullptr);
 
     /// True when \a questId still has an incomplete monster/gameobject objective
     /// and the bot carries a usable quest item for it, i.e. the objective step

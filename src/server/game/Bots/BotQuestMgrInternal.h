@@ -260,6 +260,15 @@ namespace BotQuestDetail
     /// The respawn, in seconds, of the creatures whose SmartAI gossip hello gives the kill credit \a creditEntry (their
     /// spawns' respawn time or the respawn their script's despawn forces, the longest); 0 when no hello gives it.
     uint32 GossipHelloCreditRespawnS(uint32 creditEntry);
+    /// The creatures whose SmartAI credits \a creditEntry when a spell of item \a itemId hits them (its on-use spell, or a
+    /// spell of the action bar that spell puts on its caster, aimed at the creatures the spell's conditions name), and
+    /// the longest respawn, in seconds, of their spawns.
+    struct SpellHitCreditSources
+    {
+        std::vector<uint32> Creatures;
+        uint32 RespawnS = 0;
+    };
+    SpellHitCreditSources const& ItemSpellHitCreditSources(uint32 itemId, uint32 creditEntry);
     std::unordered_map<uint32, std::vector<uint32>> const& GetSpellCreditIndex();
     std::unordered_map<uint32, std::vector<std::pair<uint32, uint32>>> const& GetSpellClickCreditIndex();
 

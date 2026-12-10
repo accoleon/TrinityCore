@@ -3211,8 +3211,13 @@ uint32 BotQuestMgr::StepInteractionTimeout(Player* bot, BotGuideStep const& step
         if (Quest const* quest = sObjectMgr->GetQuestTemplate(step.QuestId))
             if (QuestObjective const* objective = GetGuideQuestObjective(quest, step.ObjectiveIndex);
                 objective && objective->Type == QUEST_OBJECTIVE_MONSTER && objective->ObjectID > 0)
+            {
                 if (uint32 const respawnS = GossipHelloCreditRespawnS(uint32(objective->ObjectID)))
                     return std::max<uint32>(normal, respawnS * 1500u);
+                // ... or a spell of the row's item hitting a creature credits it: the wait covers that creature's respawn.
+                if (uint32 const respawnS = ItemSpellHitCreditSources(step.ItemId, uint32(objective->ObjectID)).RespawnS)
+                    return std::max<uint32>(normal, respawnS * 1500u);
+            }
     return normal;
 }
 
