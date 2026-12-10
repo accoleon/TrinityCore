@@ -1086,6 +1086,12 @@ private:
         // (WalkableObjective), each logged once per step (UnreachableSkipStep). Cleared when a step opens.
         uint32 UnreachableSkipStep = UINT32_MAX;
         std::set<ObjectGuid> UnreachableSkipped;
+        // The creatures the step's walk toward them was refused (BotSteer accepted no leg) on WalkBlockedStep: the step
+        // treats them as unreachable and walks to another. QuestWalkRefused is set by a refused quest walk call and read
+        // by the caller that chose the target.
+        uint32 WalkBlockedStep = UINT32_MAX;
+        std::set<ObjectGuid> WalkBlocked;
+        bool QuestWalkRefused = false;
         // ReboardQuestVehicle's clicks: the step they were made on, how many, and when the last was.
         uint32 ReboardStep = UINT32_MAX;
         uint32 ReboardClicks = 0;

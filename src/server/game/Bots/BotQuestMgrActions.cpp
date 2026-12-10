@@ -4853,7 +4853,8 @@ bool BotQuestMgr::CreditGossipSelectObjective(Player* bot, State& state, BotGuid
     for (Creature* creature : creatures)
     {
         if (!creature->IsAlive() || !creature->IsGossip() || bot->IsValidAttackTarget(creature) || !bot->InSamePhase(creature)
-            || creature->IsInCombat() || creature->IsInEvadeMode() || creature->GetExactDist2d(x, y) > GOSSIP_NPC_RANGE)
+            || creature->IsInCombat() || creature->IsInEvadeMode() || creature->GetExactDist2d(x, y) > GOSSIP_NPC_RANGE
+            || !WalkableObjective(bot, state, creature))
             continue;
         // A C++-scripted gossip NPC has no SmartAI row; the step's `|gossip N` names its option.
         if (GetSmartGossipSelects(creature).empty() && !(StepNamesGossipOption(step) && IsCppGossipCreature(creature)))
@@ -4888,7 +4889,18 @@ bool BotQuestMgr::CreditGossipSelectObjective(Player* bot, State& state, BotGuid
     {
         DiagStep(bot, state, "walking to '" + npc->GetName() + "' (entry " + std::to_string(npc->GetEntry())
             + ") to pick its scripted gossip for quest " + std::to_string(step.QuestId));
+        state.QuestWalkRefused = false;
         WalkToTarget(bot, state, npc->GetPositionX(), npc->GetPositionY(), npc->GetPositionZ());
+        // A refused walk holds this NPC unreachable for the step; the next tick picks another candidate.
+        if (state.QuestWalkRefused)
+        {
+            if (state.WalkBlockedStep != state.Step)
+            {
+                state.WalkBlockedStep = state.Step;
+                state.WalkBlocked.clear();
+            }
+            state.WalkBlocked.insert(npc->GetGUID());
+        }
         return true;
     }
 
@@ -5039,7 +5051,8 @@ bool BotQuestMgr::CreditStepQuestSmartGossip(Player* bot, State& state, BotGuide
         if (!creature->IsAlive() || !creature->IsGossip() || creature->IsInCombat() || creature->IsInEvadeMode()
             || creature->HasUnitState(UNIT_STATE_EVADE) || creature->GetExactDist(creature->GetHomePosition()) > 2.0f
             || bot->IsValidAttackTarget(creature) || !bot->InSamePhase(creature)
-            || (GetSmartGossipSelects(creature).empty() && !(StepNamesGossipOption(step) && IsCppGossipCreature(creature))))
+            || (GetSmartGossipSelects(creature).empty() && !(StepNamesGossipOption(step) && IsCppGossipCreature(creature)))
+            || !WalkableObjective(bot, state, creature))
             continue;
         if (!npc || bot->GetDistance(creature) < bot->GetDistance(npc))
             npc = creature;
@@ -5051,7 +5064,17 @@ bool BotQuestMgr::CreditStepQuestSmartGossip(Player* bot, State& state, BotGuide
     {
         DiagStep(bot, state, "walking to '" + npc->GetName() + "' (entry " + std::to_string(npc->GetEntry())
             + ") to pick its scripted gossip for quest " + std::to_string(questId));
+        state.QuestWalkRefused = false;
         WalkToTarget(bot, state, npc->GetPositionX(), npc->GetPositionY(), npc->GetPositionZ());
+        if (state.QuestWalkRefused)
+        {
+            if (state.WalkBlockedStep != state.Step)
+            {
+                state.WalkBlockedStep = state.Step;
+                state.WalkBlocked.clear();
+            }
+            state.WalkBlocked.insert(npc->GetGUID());
+        }
         return true;
     }
 
