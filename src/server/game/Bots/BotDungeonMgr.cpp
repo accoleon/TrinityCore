@@ -2734,12 +2734,23 @@ bool BotDungeonMgr::FullClear(Player* bot, uint32& outDone, uint32& outTotal, ui
     // per-dungeon C++ override, and the count is what the mechanism consumes: a map
     // whose rows do not cover every unkillable encounter simply never reports a
     // full clear, which is the safe direction (the run keeps clearing).
+    //
+    // A raid finder instance holds one wing of the raid: the encounters of the
+    // other wings are never reachable there, and its script holds them shut
+    // (`CheckRequiredBosses` false while they are not DONE). Such an encounter is
+    // not counted, so the wing's own bosses are the whole count; a wing boss
+    // gated on the one before it opens when that one dies, and is counted again
+    // from then on.
+    bool const wingOnly = instance->IsLFR();
     uint32 decided = 0;
     uint32 done = 0;
     for (uint32 i = 0; i < encounters; ++i)
     {
         EncounterState const state = script->GetBossState(i);
         if (state == TO_BE_DECIDED)
+            continue;
+
+        if (wingOnly && state != DONE && !script->CheckRequiredBosses(i))
             continue;
 
         ++decided;
