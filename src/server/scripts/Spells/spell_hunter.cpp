@@ -36,6 +36,9 @@
 #include "SpellMgr.h"
 #include "SpellScript.h"
 #include "TaskScheduler.h"
+#include <any>
+#include <mutex>
+#include <unordered_map>
 
 enum HunterSpells
 {
@@ -659,10 +662,12 @@ namespace HunterBeastMastery
     static constexpr uint32 PackTacticsFocus = 1282660;
     static constexpr uint32 SerpentineStrikes = 468701;
     static constexpr uint32 SerpentineStrikesFocus = 1282710;
+    static constexpr uint32 DireSummons = 472352;
+    static constexpr uint32 HowlWait = 471877;
 }
 
-// 193455 - Cobra Shot: effect 2 shortens Kill Command's recharge by its value in seconds; with Serpentine Strikes a
-// critical Cobra Shot refunds 1282710's Focus.
+// 193455 - Cobra Shot: effect 2 shortens Kill Command's recharge by its value in seconds, Dire Summons shortens Howl of
+// the Pack Leader's wait; with Serpentine Strikes a critical Cobra Shot refunds 1282710's Focus.
 class spell_hun_cobra_shot : public SpellScript
 {
     bool Validate(SpellInfo const* /*spellInfo*/) override
@@ -672,7 +677,19 @@ class spell_hun_cobra_shot : public SpellScript
 
     void HandleKillCommandCooldown(SpellEffIndex /*effIndex*/) const
     {
-        HunterTierSet::ReduceCooldown(GetCaster(), HunterBeastMastery::KillCommand, Milliseconds(int64(GetEffectValue() * 1000.0)));
+        Unit* caster = GetCaster();
+        HunterTierSet::ReduceCooldown(caster, HunterBeastMastery::KillCommand, Milliseconds(int64(GetEffectValue() * 1000.0)));
+
+        // Dire Summons: Cobra Shot shortens Howl of the Pack Leader's wait by effect 2 milliseconds.
+        if (AuraEffect const* direSummons = caster->GetAuraEffect(HunterBeastMastery::DireSummons, EFFECT_2))
+            if (Aura* wait = caster->GetAura(HunterBeastMastery::HowlWait))
+            {
+                int32 const left = wait->GetDuration() - direSummons->GetAmountAsInt();
+                if (left <= 0)
+                    wait->Remove();
+                else
+                    wait->SetDuration(left);
+            }
     }
 
     // The crit is rolled before launch; a missile's targets leave the spell's target list before its hit hooks run.
@@ -2256,13 +2273,13 @@ namespace HunterCompanion
     }
 
     // Every companion casts the pet's spell at the target and fights it.
-    static void Command(Unit* hunter, Unit* target, uint32 spellId, Spell const* triggering)
+    static void Command(Unit* hunter, Unit* target, uint32 spellId, Spell const* triggering, std::any const& customArg = {})
     {
         for (Creature* companion : All(hunter))
         {
             if (target)
             {
-                companion->CastSpell(target, spellId, CastSpellExtraArgs(TRIGGERED_FULL_MASK).SetTriggeringSpell(triggering));
+                companion->CastSpell(target, spellId, CastSpellExtraArgs(TRIGGERED_FULL_MASK).SetTriggeringSpell(triggering).SetCustomArg(customArg));
                 if (!companion->GetVictim() && companion->IsAIEnabled() && hunter->IsValidAttackTarget(target))
                     companion->AI()->AttackStart(target);
             }
@@ -2271,6 +2288,127 @@ namespace HunterCompanion
         }
     }
 }
+
+// Howl of the Pack Leader (471876): in combat, the first Kill Command after the 471877 wait summons the next Beast in
+// the Wyvern, Boar, Bear order and starts the wait again. Dire Summons shortens the wait per Kill Command and Cobra Shot;
+// Pack Mentality raises that Kill Command's damage and shortens Barbed Shot's recharge; Stampede! ends the wait on
+// Bestial Wrath. The Wyvern is 471881 at 471881 s1 x 471876 s3 percent; the Boar is 471936 on the target and 471938
+// around it, and with Hogstrider each grants 472640; the Bear (471993) is not summoned.
+namespace HunterPackLeader
+{
+    static constexpr uint32 Talent         = 471876;
+    static constexpr uint32 Wait           = 471877;
+    static constexpr uint32 WyvernsCry     = 471881;
+    static constexpr uint32 BoarCharge     = 471936;
+    static constexpr uint32 BoarChargeArea = 471938;
+    static constexpr uint32 PackMentality  = 472358;
+    static constexpr uint32 DireSummons    = 472352;
+    static constexpr uint32 Stampede       = 472741;
+    static constexpr uint32 Hogstrider     = 472639;
+    static constexpr uint32 HogstriderBuff = 472640;
+
+    // The Kill Command damage bonus a Howl Kill Command passes to the pets' 83381.
+    struct HowlKillCommand
+    {
+        int32 Pct = 0;
+    };
+
+    enum class Beast : uint8 { Wyvern, Boar, Bear };
+
+    // Map threads summon concurrently: the per-hunter Beast order is read and advanced under the lock.
+    static std::mutex NextBeastLock;
+    static std::unordered_map<ObjectGuid, uint8> NextBeast;
+
+    static Beast TakeNextBeast(ObjectGuid hunter)
+    {
+        std::lock_guard<std::mutex> lock(NextBeastLock);
+        uint8& next = NextBeast[hunter];
+        Beast const beast = Beast(next % 3);
+        next = uint8((next + 1) % 3);
+        return beast;
+    }
+
+    static void ShortenWait(Unit* hunter, uint8 direSummonsEffect)
+    {
+        AuraEffect const* direSummons = hunter->GetAuraEffect(DireSummons, direSummonsEffect);
+        Aura* wait = hunter->GetAura(Wait);
+        if (!direSummons || !wait)
+            return;
+        int32 const left = wait->GetDuration() - direSummons->GetAmountAsInt();
+        if (left <= 0)
+            wait->Remove();
+        else
+            wait->SetDuration(left);
+    }
+
+    static void Summon(Unit* hunter, Unit* target, Beast beast)
+    {
+        switch (beast)
+        {
+            case Beast::Wyvern:
+                if (SpellInfo const* talent = sSpellMgr->GetSpellInfo(Talent, DIFFICULTY_NONE))
+                    if (SpellInfo const* cry = sSpellMgr->GetSpellInfo(WyvernsCry, DIFFICULTY_NONE))
+                    {
+                        if (talent->GetEffects().size() <= EFFECT_2)
+                            break;
+                        int32 const pct = int32(cry->GetEffect(EFFECT_0).CalcValue(hunter) * talent->GetEffect(EFFECT_2).CalcValue(hunter));
+                        CastSpellExtraArgs args(TRIGGERED_FULL_MASK);
+                        for (SpellEffectInfo const& effect : cry->GetEffects())
+                            args.AddSpellMod(SpellValueModFloat(int32(SPELLVALUE_BASE_POINT0) + int32(effect.EffectIndex)), float(pct));
+                        hunter->CastSpell(hunter, WyvernsCry, args);
+                    }
+                break;
+            case Beast::Boar:
+                hunter->CastSpell(target, BoarCharge, TRIGGERED_FULL_MASK);
+                hunter->CastSpell(target->GetPosition(), BoarChargeArea, TRIGGERED_FULL_MASK);
+                if (hunter->HasAura(Hogstrider))
+                    hunter->CastSpell(hunter, HogstriderBuff, TRIGGERED_FULL_MASK);
+                break;
+            case Beast::Bear:
+                break;
+        }
+    }
+
+    // Returns the Kill Command damage bonus percent when this Kill Command summons a Beast, 0 otherwise.
+    static int32 OnKillCommand(Unit* hunter, Unit* target)
+    {
+        if (!hunter->HasAura(Talent) || !hunter->IsInCombat() || !target)
+            return 0;
+        if (hunter->HasAura(Wait))
+        {
+            ShortenWait(hunter, EFFECT_0);
+            return 0;
+        }
+
+        Beast const beast = TakeNextBeast(hunter->GetGUID());
+        Summon(hunter, target, beast);
+        hunter->CastSpell(hunter, Wait, TRIGGERED_FULL_MASK);
+
+        int32 bonus = 0;
+        if (AuraEffect const* mentality = hunter->GetAuraEffect(PackMentality, EFFECT_0))
+            bonus = mentality->GetAmountAsInt();
+        if (AuraEffect const* barbedReduction = hunter->GetAuraEffect(PackMentality, EFFECT_1))
+            HunterTierSet::ReduceCooldown(hunter, HunterBeastMastery::BarbedShot, Milliseconds(barbedReduction->GetAmountAsInt()));
+        TC_LOG_INFO("spells.cast", "Howl of the Pack Leader: {} Kill Command summons beast {} on {}, Kill Command +{}%",
+            hunter->GetName(), uint32(beast), target->GetName(), bonus);
+        return bonus;
+    }
+}
+
+// 83381 - Kill Command (the pet's strike): a Howl of the Pack Leader Kill Command adds its bonus percent.
+class spell_hun_kill_command_damage : public SpellScript
+{
+    void CalcHowl(SpellEffectInfo const& /*effectInfo*/, Unit* /*victim*/, int32& /*damage*/, int32& /*flatMod*/, float& pctMod) const
+    {
+        if (HunterPackLeader::HowlKillCommand const* howl = std::any_cast<HunterPackLeader::HowlKillCommand>(&GetSpell()->m_customArg))
+            AddPct(pctMod, howl->Pct);
+    }
+
+    void Register() override
+    {
+        CalcDamage += SpellCalcDamageFn(spell_hun_kill_command_damage::CalcHowl);
+    }
+};
 
 // 34026 - Kill Command (Beast Mastery): the pet casts 83381 on the hunter's target
 // 259489 - Kill Command (Survival): the pet casts 259277 on the hunter's target
@@ -2303,9 +2441,15 @@ private:
         if (!pet || !pet->IsAlive() || !target)
             return;
 
+        std::any howl;
+        if (_petSpellId == SPELL_HUNTER_KILL_COMMAND_DAMAGE)
+            if (int32 const howlPct = HunterPackLeader::OnKillCommand(caster, target))
+                howl = HunterPackLeader::HowlKillCommand{ howlPct };
+
         SpellCastResult const result = pet->CastSpell(target, _petSpellId, CastSpellExtraArgsInit{
             .TriggerFlags = TRIGGERED_FULL_MASK,
-            .TriggeringSpell = GetSpell()
+            .TriggeringSpell = GetSpell(),
+            .CustomArg = howl
         });
 
         if (Creature* petCreature = pet->ToCreature())
@@ -2315,7 +2459,7 @@ private:
         if (_petSpellId == SPELL_HUNTER_KILL_COMMAND_DAMAGE)
         {
             HunterCompanion::EnsureAnimalCompanion(caster, pet);
-            HunterCompanion::Command(caster, target, _petSpellId, GetSpell());
+            HunterCompanion::Command(caster, target, _petSpellId, GetSpell(), howl);
         }
 
         if (Player* bot = caster->ToPlayer())
@@ -2371,6 +2515,10 @@ class spell_hun_bestial_wrath : public SpellScript
                 if (Creature* companion = HunterCompanion::Summon(caster, pet, HunterCompanion::NaturesAlly, Milliseconds(ally->GetDuration())))
                     if (companion->IsAIEnabled())
                         companion->AI()->AttackStart(target);
+
+        // Stampede!: Bestial Wrath grants Howl of the Pack Leader.
+        if (caster->HasAura(HunterPackLeader::Stampede))
+            caster->RemoveAurasDueToSpell(HunterPackLeader::Wait);
 
         // The pet's own Bestial Wrath strike on the hunter's target, and with Bloodshed its bleed.
         pet->CastSpell(target, SPELL_HUNTER_BESTIAL_WRATH_PET_DAMAGE, CastSpellExtraArgsInit{
@@ -2774,6 +2922,7 @@ void AddSC_hunter_spell_scripts()
     RegisterSpellScriptWithArgs(spell_hun_kill_command, "spell_hun_bloodshed", SPELL_HUNTER_BLOODSHED_PET);
     RegisterSpellScript(spell_hun_barbed_shot);
     RegisterSpellScript(spell_hun_cobra_shot);
+    RegisterSpellScript(spell_hun_kill_command_damage);
     RegisterSpellScript(spell_hun_stomp_tier_set);
     RegisterSpellScript(spell_hun_cobra_shot_tier_set);
     RegisterSpellScript(spell_hun_boomstick_tier_set);
