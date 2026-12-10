@@ -1,0 +1,17 @@
+  -0.6 s  at 187.8 -21.9 522.4  spread share Restless Amani
+  -0.4 s  at 188.1 -20.6 522.4  arc move ranged_stand path_type 1 dest_yd 2.7 spline_ms 0
+   0.6 s  at 151.8 12.7 524.5  spread share Restless Amani
+   2.5 s  at 153.7 12.1 523.0  dps_spot from tank_line_end reason lost_sight victim Restless Amani pathed 8 island_rejected 0 to 188.4 0.3 522.2
+   6.3 s  at 178.7 3.6 522.1  spread share Restless Amani
+   6.3 s  at 178.7 3.6 522.1  arc stand ranged target Restless Amani spot_yd 34.1
+   6.3 s  at 178.7 3.6 522.1  arc move ranged_stand path_type 1 dest_yd 34.1 spline_ms 1809
+   7.6 s  at 183.1 -4.5 522.1  arc move ranged_stand path_type 1 dest_yd 22.2 spline_ms 1050
+   9.8 s  at 188.3 -18.7 522.4  arc move ranged_stand path_type 1 dest_yd 4.5 spline_ms 2132
+  11.3 s  at 189.0 -21.1 522.4  arc stand ranged target Restless Amani spot_yd 1.9
+  12.4 s  at 189.0 -21.1 522.4  spread leftover_near Restless Amani
+  12.5 s  at 189.0 -21.1 522.4  spread leftover_near Restless Amani
+  15.2 s  at 190.4 -26.1 522.1  arc move ranged_stand path_type 1 dest_yd 2.4 spline_ms 871
+  16.3 s  at 190.8 -25.9 522.2  arc stand ranged target Restless Amani spot_yd 2.0
+  21.3 s  at 190.8 -25.9 522.2  arc stand ranged target Nek'zali the Soulcoiler spot_yd 2.0
+  26.3 s  at 190.8 -25.9 522.2  arc stand ranged target Nek'zali the Soulcoiler spot_yd 2.0
+  30.0 s  at 190.8 -25.9 522.2  dps_spot from boss_band reason out_of_range victim Echo of Jawae pathed 8 island_rejected 0 to 195.4 13.6 522.4

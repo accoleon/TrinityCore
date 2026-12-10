@@ -1,0 +1,28 @@
+  -0.2 s  at 179.0 -2.3 522.1  arc stand ranged target Nek'zali the Soulcoiler spot_yd 2.0
+  -0.1 s  at 152.7 -15.9 531.5  arc move ranged_stand path_type 4 dest_yd 28.0 spline_ms 1
+   1.5 s  at 158.3 -17.5 531.4  arc move ranged_stand path_type 4 dest_yd 23.9 spline_ms 1663
+   2.5 s  at 159.2 -17.1 530.2  arc move ranged_stand path_type 4 dest_yd 23.0 spline_ms 1
+   3.5 s  at 159.2 -17.1 530.2  arc move ranged_stand path_type 4 dest_yd 23.0 spline_ms 1
+   3.6 s  at 159.2 -17.1 530.2  spread share Restless Amani
+   7.7 s  at 161.1 -18.4 528.3  arc stand ranged target Restless Amani spot_yd 17.5
+   7.7 s  at 161.1 -18.4 528.3  arc move ranged_stand path_type 4 dest_yd 17.5 spline_ms 1
+   8.6 s  at 157.5 -18.2 532.3  spread share Restless Amani
+   8.7 s  at 158.1 -17.8 531.7  spread share Restless Amani
+   9.0 s  at 159.0 -17.2 530.4  arc move ranged_stand path_type 4 dest_yd 20.5 spline_ms 7
+  10.0 s  at 159.2 -17.1 530.2  arc move ranged_stand path_type 4 dest_yd 23.0 spline_ms 1
+  11.0 s  at 159.2 -17.1 530.2  arc move ranged_stand path_type 4 dest_yd 23.0 spline_ms 1
+  12.0 s  at 159.2 -17.1 530.2  arc move ranged_stand path_type 4 dest_yd 23.0 spline_ms 1
+  12.3 s  at 159.2 -17.1 530.2  spread leftover_near Restless Amani
+  13.8 s  at 159.2 -17.1 530.2  dps_spot from island_exit reason out_of_range victim Restless Amani pathed 8 island_rejected 0 to 170.4 -24.6 528.1
+  15.7 s  at 170.4 -24.6 528.1  stand_walk_end left_yd 0 walked_ms 1969
+  15.9 s  at 170.4 -24.6 528.1  spread leftover_near Restless Amani
+  17.8 s  at 170.4 -24.6 528.1  dps_spot from victim_ring reason out_of_range victim Restless Amani pathed 8 island_rejected 0 to 190.7 -28.6 522.1
+  18.9 s  at 167.4 -28.4 522.1  arc stand ranged target Restless Amani spot_yd 28.4
+  18.9 s  at 167.4 -28.4 522.1  arc move ranged_stand path_type 1 dest_yd 3.4 spline_ms 2358
+  21.7 s  at 179.1 -34.4 522.1  arc move ranged_stand path_type 1 dest_yd 5.1 spline_ms 922
+  22.9 s  at 186.3 -30.6 522.1  arc move ranged_stand path_type 1 dest_yd 12.6 spline_ms 925
+  23.9 s  at 191.9 -26.5 522.2  arc stand ranged target Nek'zali the Soulcoiler spot_yd 26.4
+  24.3 s  at 193.4 -24.5 522.3  arc move ranged_stand path_type 1 dest_yd 6.6 spline_ms 906
+  25.7 s  at 194.6 -15.0 522.4  arc move ranged_stand path_type 1 dest_yd 6.5 spline_ms 918
+  26.9 s  at 187.7 -9.3 522.1  arc move ranged_stand path_type 1 dest_yd 7.1 spline_ms 884
+  28.9 s  at 179.8 -4.7 522.1  arc stand ranged target Nek'zali the Soulcoiler spot_yd 1.9

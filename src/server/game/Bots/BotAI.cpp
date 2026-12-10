@@ -13363,15 +13363,16 @@ bool BotAI::UpdateEncounterRoleStand(Unit* target, CombatPosture posture)
     MotionMaster* const motion = me->GetMotionMaster();
     if (me->GetExactDist2d(x, y) > 2.0f)
     {
-        // A bot on a navmesh island (a ledge it was carried onto): the path to its slot ends where it stands, and the
-        // move would hold it there. The stand picker (`UpdateStandSpot`) takes it off the island.
+        // A bot on a navmesh island (a ledge it was carried onto): the path to its slot stops short of it at the
+        // island's edge, and the move would hold the bot there. The stand picker (`UpdateStandSpot`) takes it off the
+        // island.
         if (!me->isMoving())
         {
             PathGenerator path(me);
             path.CalculatePath(x, y, z, false);
             Movement::PointsArray const& points = path.GetPath();
             if ((path.GetPathType() & (PATHFIND_NOPATH | PATHFIND_INCOMPLETE))
-                && (points.empty() || me->GetExactDist2d(points.back().x, points.back().y) < 3.0f))
+                && (points.empty() || std::hypot(points.back().x - x, points.back().y - y) > 5.0f))
                 return false;
         }
         if (motion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == CHASE_MOTION_TYPE)
