@@ -2188,9 +2188,21 @@ namespace HunterCompanion
         Guardian* companion = static_cast<Guardian*>(summon);
         companion->SetDisplayId(pet->GetDisplayId());
         companion->MakeHunterCompanion();
-        TC_LOG_INFO("spells.cast", "Hunter companion: {} summons {} by spell {} for {} ms, attack power {:.0f} (pet {:.0f})",
+        // the pet's passive auras (family passives, the hunter's pet auras) carry its damage modifiers
+        std::string copied;
+        for (auto const& [auraId, application] : pet->GetAppliedAuras())
+        {
+            Aura const* aura = application->GetBase();
+            if (!aura->IsPassive() || companion->HasAura(auraId))
+                continue;
+            Unit* auraCaster = aura->GetCasterGUID() == hunter->GetGUID() ? hunter : companion;
+            if (auraCaster->AddAura(auraId, companion))
+                copied += Trinity::StringFormat("{}{}", copied.empty() ? "" : ",", auraId);
+        }
+        companion->UpdateAllStats();
+        TC_LOG_INFO("spells.cast", "Hunter companion: {} summons {} by spell {} for {} ms, attack power {:.0f} (pet {:.0f}), pet auras {}",
             hunter->GetName(), companion->GetGUID().ToString(), spellId, duration.count(),
-            companion->GetTotalAttackPowerValue(BASE_ATTACK), pet->GetTotalAttackPowerValue(BASE_ATTACK));
+            companion->GetTotalAttackPowerValue(BASE_ATTACK), pet->GetTotalAttackPowerValue(BASE_ATTACK), copied);
         return companion;
     }
 
