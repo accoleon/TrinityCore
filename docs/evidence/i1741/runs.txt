@@ -10,3 +10,13 @@ qb: 18 bots solo-queued, then the raid block grouped them; the raid queue re-joi
 qc: 7 bots solo-queued, then grouped; DEBUGPlayer-1-00000094 joined (group), Members: Thaetharsqc, ... ; DEBUGRaid finder wing 3316: 25 players from 1 entries matched (2 tanks, 5 healers, 18 damage). World Thread hangs: 0
 qd: stage done in 3.1 s; finder.candidate rows: surplus party_full x24, then not_candidate in_group x25. Never queued.
 qe (after a restart, PartiesPerWing = 3): stage done in 3.3 s; finder.candidate not_candidate in_group x25. Never queued.
+
+--- After the rebase onto bots and the premade-raid change (binary a55e67c6e2; Bot.Raid.PartiesPerWing = 3, 10 for qs) ---
+qf (binary ef941683c4, before the matching change): Bots.log "Premade raid Party-0-000000000009 (leader Vorgufenqf, 25 members): queued for raid finder wing 3316 through its leader, role check rolecheck"; "Raid finder wing 3316: 25 players from 1 entries matched"; 25 in dungeon 3316.
+qg (binary ef941683c4): queued through its leader, then "Raid finder wing 3316: 12/25 players seatable from 15 queued entries" - older solo entries took the seats first; fixed by the group-first second pass (a55e67c6e2).
+Each run below was staged right after a worldserver restart:
+qh: Bots.log "Premade raid Party-0-000000000007 (leader Vorgufenqh, 25 members): queued for raid finder wing 3316 through its leader, role check rolecheck"; 1 "joined (group)" line, 0 "joined (player)" for qh; after saveall: map 3004 instance 5, 25 characters. World Thread hangs 0.
+qi: "Premade raid Party-0-00000000000B (leader Vorgufenqi, 25 members): queued ..."; "DEBUGPlayer-1-00000123 joined (group), Members: Thaetharsqi, ..."; 0 solo joins; map 3004 instance 14, 25 characters. World Thread hangs 0.
+qj: "Premade raid Party-0-000000000009 (leader Vorgufenqj, 25 members): queued ..."; "DEBUGPlayer-1-0000013C joined (group), Members: Thaetharsqj, ..."; 0 solo joins; map 3004 instance 11, 25 characters. World Thread hangs 0.
+qs (nekzali-solo.stage, no raid block): 25 "joined (player)" lines, 0 group joins, 25 on map 3004 (premade-raid.check).
+after-restarts.txt: the same raids after the later restarts; qj is split over instances 16/15/8 (19/3/3) after a restart mid-run.

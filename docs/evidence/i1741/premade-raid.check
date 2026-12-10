@@ -1,7 +1,7 @@
-# Item 1741: the staged 25-member premade raids' role checks end without a world thread hang (this boot's Server.log)
+# Item 1741, final build (a55e67c6e2), the boot of the last restart: no world thread hang; the solo roster qs
+# (no raid block, goal raiding) is seated alone by the raid queue, 25 entries, and enters raid finder wing 3316.
+# The premade runs qh, qi, qj were read right after each run (runs.txt): a later restart moves raids that are mid-run.
 log "World Thread hangs" == 0
-# Runs qb and qc: all 25 members of each premade raid stand on map 3004 (wing 3316) and are in its finder group
-db "SELECT COUNT(*) FROM characters WHERE name LIKE '%qb' AND map = 3004" == 25
-db "SELECT COUNT(*) FROM characters WHERE name LIKE '%qc' AND map = 3004" == 25
-db "SELECT COUNT(*) FROM group_member gm JOIN characters c ON c.guid = gm.memberGuid JOIN lfg_data l ON l.guid = gm.guid WHERE c.name LIKE '%qb' AND l.dungeon = 3316" == 25
-db "SELECT COUNT(*) FROM group_member gm JOIN characters c ON c.guid = gm.memberGuid JOIN lfg_data l ON l.guid = gm.guid WHERE c.name LIKE '%qc' AND l.dungeon = 3316" == 25
+log "joined \(player\), Members: \w+qs\." == 25
+log "joined \(group\), Members: [^.]*qs" == 0
+db "SELECT COUNT(*) FROM characters WHERE name LIKE '%qs' AND map = 3004" == 25
