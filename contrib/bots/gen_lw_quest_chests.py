@@ -20,8 +20,15 @@ ported (the first by guid on a tie); the dropped spawn's guid stays unused, so e
 The generator's own output (its guid range, the loot ids of the entries spawned there, its item_sparse clones)
 is not counted as ours, so a rerun on a database that already applied its migrations writes the same files.
 
+Another map or region needs its own guid range (--guid-base/--guid-last) and hotfix id range (--hotfix-base), so its
+DELETE never touches another run's spawns. --box xmin,xmax,ymin,ymax limits the LoreWalker spawns to a region of the
+map. --lw-dir reads LoreWalker from exported `mysql -B` files (lw_gameobject_template_type3.tsv,
+lw_gameobject_<anything>.tsv spawns named by --lw-spawns, lw_gameobject_loot_template.tsv) instead of the docker
+database.
+
 Usage:
   gen_lw_quest_chests.py --stack i1516 --map 2444 --out WORLD.sql --hotfix-out HOTFIXES.sql [--report FILE.tsv]
+      [--guid-base N --guid-last N --hotfix-base N --box X0,X1,Y0,Y1 --lw-dir DIR --lw-spawns FILE]
 """
 import argparse
 import subprocess
@@ -32,6 +39,7 @@ REPO = Path("/home/accoleon/wowmidnight")
 GUID_BASE = 99472000
 GUID_LAST = 99472999
 HOTFIX_BASE = 1516001
+HOTFIX_SPAN = 1000
 sys.path.insert(0, str(REPO / "dev-tools/wowdb2"))
 from wowdb2.db2 import open_table  # noqa: E402
 
@@ -61,6 +69,10 @@ def lw(sql):
          'mysql -uroot -p"$MYSQL_ROOT_PASSWORD" world -B -e "$0"', sql],
         check=True, capture_output=True, text=True, errors="replace").stdout
     return parse(out)
+
+
+def read_tsv(path):
+    return parse(Path(path).read_text(errors="replace"))
 
 
 def ours(stack, sql, db="world"):
@@ -114,14 +126,22 @@ def main():
     ap.add_argument("--out", required=True)
     ap.add_argument("--hotfix-out", required=True)
     ap.add_argument("--report")
+    ap.add_argument("--guid-base", type=int, default=GUID_BASE)
+    ap.add_argument("--guid-last", type=int, default=GUID_LAST)
+    ap.add_argument("--hotfix-base", type=int, default=HOTFIX_BASE)
+    ap.add_argument("--box", help="xmin,xmax,ymin,ymax: only LoreWalker spawns inside are ported")
+    ap.add_argument("--lw-dir", help="directory of exported LoreWalker TSVs (read instead of the docker database)")
+    ap.add_argument("--lw-spawns", default="lw_gameobject_map0_quelthalas.tsv", help="spawn TSV inside --lw-dir")
     a = ap.parse_args()
+    guid_base, guid_last, hotfix_base = a.guid_base, a.guid_last, a.hotfix_base
+    box = [float(v) for v in a.box.split(",")] if a.box else None
 
     ctpl = {r["entry"]: r for r in ours(a.stack, "SELECT entry, name, Data1, Data2 FROM gameobject_template WHERE type = 3")}
     qitems = {}
     for r in ours(a.stack, "SELECT GameObjectEntry, ItemId FROM gameobject_questitem ORDER BY GameObjectEntry, Idx"):
         if r["GameObjectEntry"] in ctpl:
             qitems.setdefault(r["GameObjectEntry"], []).append(r["ItemId"])
-    own_range = f"guid BETWEEN {GUID_BASE} AND {GUID_LAST}"
+    own_range = f"guid BETWEEN {guid_base} AND {guid_last}"
     spawned = {r["id"] for r in ours(a.stack, f"SELECT DISTINCT id FROM gameobject WHERE NOT ({own_range})")}
     own_loot = (f"SELECT t.Data1 FROM gameobject_template t JOIN gameobject g ON g.id = t.entry "
                 f"WHERE g.{own_range} AND t.Data1 <> 0")
@@ -133,12 +153,24 @@ def main():
         a.stack, f"SELECT DISTINCT PhaseId, PhaseGroup FROM gameobject WHERE map = {a.map} UNION "
                  f"SELECT DISTINCT PhaseId, PhaseGroup FROM creature WHERE map = {a.map}")}
     hf_sparse = {r["ID"] for r in ours(a.stack, "SELECT ID FROM item_sparse WHERE ID NOT IN (SELECT RecordId FROM hotfix_data "
-                                                f"WHERE Id BETWEEN {HOTFIX_BASE} AND {HOTFIX_BASE + 999} AND TableHash = {SPARSE_HASH})",
+                                                f"WHERE Id BETWEEN {hotfix_base} AND {hotfix_base + HOTFIX_SPAN - 1} AND TableHash = {SPARSE_HASH})",
                                        "hotfixes")}
 
-    lw_tpl = {r["entry"]: r for r in lw("SELECT entry, name, Data1, Data2 FROM gameobject_template WHERE type = 3")}
+    if a.lw_dir:
+        d = Path(a.lw_dir)
+        lw_tpl = {r["entry"]: r for r in read_tsv(d / "lw_gameobject_template_type3.tsv")}
+        lw_all = [r for r in read_tsv(d / a.lw_spawns) if r["map"] == str(a.map)]
+        lw_loot = {}
+        for r in read_tsv(d / "lw_gameobject_loot_template.tsv"):
+            lw_loot.setdefault(r["Entry"], []).append(r)
+    else:
+        lw_tpl = {r["entry"]: r for r in lw("SELECT entry, name, Data1, Data2 FROM gameobject_template WHERE type = 3")}
+        lw_all = lw(f"SELECT * FROM gameobject WHERE map = {a.map}")
+        lw_loot = None
     lw_sp = {}
-    for r in lw(f"SELECT * FROM gameobject WHERE map = {a.map} ORDER BY guid"):
+    for r in sorted(lw_all, key=lambda r: int(r["guid"])):
+        if box and not (box[0] <= float(r["position_x"]) <= box[1] and box[2] <= float(r["position_y"]) <= box[3]):
+            continue
         lw_sp.setdefault(r["id"], []).append(r)
 
     report, final = [], []
@@ -161,7 +193,8 @@ def main():
         if loot_id in loot_ids:
             report.append(f"skip\t{tag}\tour loot id {loot_id} already has rows")
             continue
-        rows = lw(f"SELECT * FROM gameobject_loot_template WHERE Entry = {lt['Data1']}")
+        rows = (lw_loot.get(lt["Data1"], []) if lw_loot is not None
+                else lw(f"SELECT * FROM gameobject_loot_template WHERE Entry = {lt['Data1']}"))
         if not rows:
             report.append(f"skip\t{tag}\tLoreWalker loot id {lt['Data1']} has no rows")
             continue
@@ -186,7 +219,7 @@ def main():
     out_sp, out_loot, out_tpl, sparse = [], [], [], []
     dropped = 0
     seen_sparse = set()
-    guid = GUID_BASE
+    guid = guid_base
     for entry, items, loot_id, lt, rows, missing in final:
         note = []
         for r in rows:
@@ -208,7 +241,7 @@ def main():
         ndup = len(lw_sp[entry]) - len(kept)
         dropped += ndup
         for s in lw_sp[entry]:
-            if guid > GUID_LAST:
+            if guid > guid_last:
                 sys.exit("guid range overflow")
             if s["guid"] not in kept:
                 guid += 1
@@ -244,7 +277,7 @@ def main():
     out.append(f"DELETE FROM `gameobject_loot_template` WHERE `Entry` IN ({lids});")
     if out_loot:
         out.append(insert("gameobject_loot_template", out_loot, list(out_loot[0].keys())))
-    out.append(f"DELETE FROM `gameobject` WHERE `guid` BETWEEN {GUID_BASE} AND {GUID_LAST};")
+    out.append(f"DELETE FROM `gameobject` WHERE `guid` BETWEEN {guid_base} AND {guid_last};")
     if out_sp:
         out.append(insert("gameobject", out_sp, list(out_sp[0].keys())))
     Path(a.out).write_text("\n".join(out) + "\n")
@@ -253,7 +286,7 @@ def main():
           "-- Generated by contrib/bots/gen_lw_quest_chests.py.", ""]
     if sparse:
         names = {i: quest_item_name(a.stack, i) for i in sparse}
-        hid = HOTFIX_BASE
+        hid = hotfix_base
         hf.append(f"DELETE FROM `item_sparse` WHERE `ID` IN ({', '.join(sparse)});")
         for i in sparse:
             nm = names[i]
@@ -264,9 +297,9 @@ def main():
                       f"`OverallQualityID` = 1, `ExpansionID` = 9, `VerifiedBuild` = {SPARSE_BUILD};")
             hf.append("INSERT INTO `item_sparse` SELECT * FROM `tmp_item_sparse_proto`;")
             hf.append("DROP TEMPORARY TABLE `tmp_item_sparse_proto`;")
-        hf.append(f"DELETE FROM `hotfix_data` WHERE `Id` BETWEEN {HOTFIX_BASE} AND {HOTFIX_BASE + 999};")
+        hf.append(f"DELETE FROM `hotfix_data` WHERE `Id` BETWEEN {hotfix_base} AND {hotfix_base + HOTFIX_SPAN - 1};")
         hf.append("INSERT INTO `hotfix_data` (`Id`, `UniqueId`, `TableHash`, `RecordId`, `Status`, `VerifiedBuild`) VALUES")
-        hf.append(",\n".join(f"({HOTFIX_BASE + k}, {HOTFIX_BASE + k}, {SPARSE_HASH}, {i}, 1, {SPARSE_BUILD})"
+        hf.append(",\n".join(f"({hotfix_base + k}, {hotfix_base + k}, {SPARSE_HASH}, {i}, 1, {SPARSE_BUILD})"
                              for k, i in enumerate(sparse)) + ";")
     Path(a.hotfix_out).write_text("\n".join(hf) + "\n")
     if a.report:
