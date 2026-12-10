@@ -5103,6 +5103,42 @@ bool BotQuestMgr::CreditStepQuestSmartGossip(Player* bot, State& state, BotGuide
             .Str("picked_by", pickedBy).Str("option_text", text).UInt("submenu_picks", walk.Picks).UInt("last_menu", walk.LastMenu)
             .Int("last_gossip_option_id", walk.LastGossipOptionId).Str("last_option_text", walk.LastOptionText)
             .Int("total_from", before).Int("total_to", afterBound).UInt("attempt", state.PaidGossipAttempts).UInt("attempts_max", BOT_PAID_GOSSIP_MAX_ATTEMPTS).Emit();
+
+        // The pick credited the quest but not the row's own objective, and only another creature's SmartAI gives that
+        // objective's credit (a meeting at the end of the walk the option starts): the talk is done, and a later row
+        // of the quest goes where that credit lands.
+        if (afterBound > before && step.Action == BotGuideAction::Talk && step.ObjectiveIndex >= 1 && state.Route)
+            if (QuestObjective const* own = GetGuideQuestObjective(sObjectMgr->GetQuestTemplate(questId), step.ObjectiveIndex);
+                own && own->Type == QUEST_OBJECTIVE_MONSTER && own->ObjectID > 0 && uint32(own->ObjectID) != step.NpcId
+                && !IsGuideQuestObjectiveDone(bot, questId, *own))
+            {
+                auto const& index = GetSaiCreditIndex();
+                auto const sources = index.find(uint32(own->ObjectID));
+                bool const elsewhere = sources != index.end() && !sources->second.empty()
+                    && std::ranges::all_of(sources->second, [&step](SaiCreditSource const& source)
+                    {
+                        return source.first == SMART_SCRIPT_TYPE_CREATURE && source.second > 0 && uint32(source.second) != step.NpcId;
+                    });
+                bool laterRow = false;
+                for (uint32 i = state.Step + 1; elsewhere && i < state.Route->Steps.size(); ++i)
+                {
+                    BotGuideStep const& later = state.Route->Steps[i];
+                    if (later.QuestId != questId)
+                        continue;
+                    if (later.Action == BotGuideAction::TurnIn)
+                        break;
+                    laterRow = true;
+                    break;
+                }
+                if (elsewhere && laterRow)
+                {
+                    GuideEv("step", "skipped", bot, state).Str("guide", state.Route->Key).UInt("zygor_step", step.Order)
+                        .Str("action", ActionName(step.Action)).Str("kind", "talk_credit_elsewhere").UInt("quest", questId).UInt("entry", npc->GetEntry())
+                        .UInt("objective", own->ID).UInt("credit_entry", uint32(own->ObjectID))
+                        .Int("credit_source", sources->second.front().second).Emit();
+                    Advance(bot, state);
+                }
+            }
     }
     return true;    // what the option starts (a fight) credits later; the talk row repeats while the quest is incomplete
 }
