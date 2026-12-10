@@ -1,0 +1,20 @@
+PASS  1  db  1 == 1  SELECT COUNT(*) FROM updates WHERE name='2026_12_09_25_world
+PASS  2  db  3 == 3  SELECT COUNT(*) FROM spell_proc WHERE SpellId IN (1296589,13
+PASS  3  log  516 >= 1  TierSet: Affliction 4pc .* Unstable Empowerment
+PASS  4  log  83 >= 1  TierSet: Beast Mastery 2pc .* Barbed Shot
+PASS  5  log  197 >= 1  TierSet: Beast Mastery 4pc .* Stomp hit
+PASS  6  log  77 >= 1  TierSet: Beast Mastery 4pc .* Cobra Shot consumed
+PASS  7  log  152 >= 1  TierSet: Marksmanship 4pc .* Explosive Shot burst
+PASS  8  log  96 >= 1  TierSet: Balance 4pc .* Akil'zon's Clarity
+PASS  9  log  51 >= 1  TierSet: Windwalker 2pc .* Fists of Fury opening strike
+PASS  10  log  37 >= 1  TierSet: Windwalker 4pc .* Rising Sun Kick consumed
+PASS  11  log  33 >= 1  TierSet: Mistweaver 4pc .* granted the free kick
+PASS  12  log  47 >= 1  TierSet: Vengeance 2pc .* Soul Cleave
+PASS  13  log  109 >= 1  TierSet: Discipline 2pc .* Penance
+PASS  14  log  24 >= 1  TierSet: Discipline 4pc .* Mind Blast
+PASS  15  log  70 >= 1  TierSet: Outlaw 4pc .* granted a free Dispatch
+PASS  16  log  68 >= 1  TierSet: Outlaw 4pc .* free Dispatch at
+PASS  17  log  36 >= 1  TierSet: Balance 2pc .* Starfall struck
+FAIL  18  log  0 >= 1  TierSet: Affliction 4pc .* Seed of Corruption
+FAIL  19  log  0 >= 1  TierSet: Survival 4pc .* Boomstick blast
+check: 17 passed, 2 failed
