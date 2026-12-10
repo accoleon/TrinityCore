@@ -3465,8 +3465,14 @@ class spell_monk_heart_of_the_jade_serpent : public AuraScript
         if (!spell)
             return false;
         if (GetId() == SPELL_MONK_HEART_OF_THE_JADE_SERPENT)
-            return spell->Id == SPELL_MONK_THUNDER_FOCUS_TEA;
+            return spell->Id == SPELL_MONK_THUNDER_FOCUS_TEA || IsWindwalkerCall(spell->Id);
         return spell->Id == SPELL_MONK_VIVIFY || spell->Id == SPELL_MONK_SHEILUNS_GIFT;
+    }
+
+    // Windwalker: "Strike of the Windlord and Whirling Dragon Punch call upon Yu'lon ... for $443421d" (the buff's own duration).
+    static bool IsWindwalkerCall(uint32 spellId)
+    {
+        return spellId == StrikeOfTheWindlord || spellId == WhirlingDragonPunch;
     }
 
     void HandleProc(AuraEffect const* aurEff, ProcEventInfo& eventInfo) const
@@ -3475,8 +3481,14 @@ class spell_monk_heart_of_the_jade_serpent : public AuraScript
             eventInfo.GetSpellInfo()->Id);
         // 443294 is full strength; Yu'lon's Avatar 1262667 "at $s2% effectiveness" (EFFECT_1)
         AuraEffect const* effectiveness = GetId() == SPELL_MONK_YULONS_AVATAR ? GetAura()->GetEffect(EFFECT_1) : nullptr;
-        HeartOfTheJadeSerpent(GetTarget(), aurEff->GetAmountAsInt(), effectiveness ? effectiveness->GetAmountAsInt() : 100, source.c_str());
+        int32 const durationMs = IsWindwalkerCall(eventInfo.GetSpellInfo()->Id)
+            ? sSpellMgr->AssertSpellInfo(SPELL_MONK_HEART_OF_THE_JADE_SERPENT_BUFF, DIFFICULTY_NONE)->GetMaxDuration()
+            : aurEff->GetAmountAsInt();
+        HeartOfTheJadeSerpent(GetTarget(), durationMs, effectiveness ? effectiveness->GetAmountAsInt() : 100, source.c_str());
     }
+
+    static constexpr uint32 StrikeOfTheWindlord = 392983;
+    static constexpr uint32 WhirlingDragonPunch = 152175;
 
     void Register() override
     {
@@ -4388,6 +4400,12 @@ class spell_monk_zenith : public SpellScript
         Unit* caster = GetCaster();
         caster->GetSpellHistory()->ResetCooldown(SPELL_MONK_RISING_SUN_KICK, true);
         caster->RemoveAurasDueToSpell(WindwalkerSpells::WhirlingDragonPunchEnabler);
+        // Yu'lon's Avatar 1262667 (Windwalker): "Heart of the Jade Serpent additionally triggers for ${$s1/1000} sec at $s2%
+        // effectiveness after you cast Zenith" (EFFECT_0 4000, EFFECT_1 100), every cast.
+        if (caster->HasAura(SPELL_MONK_HEART_OF_THE_JADE_SERPENT))
+            if (AuraEffect const* avatar = caster->GetAuraEffect(SPELL_MONK_YULONS_AVATAR, EFFECT_0))
+                if (AuraEffect const* effectiveness = caster->GetAuraEffect(SPELL_MONK_YULONS_AVATAR, EFFECT_1))
+                    HeartOfTheJadeSerpent(caster, avatar->GetAmountAsInt(), effectiveness->GetAmountAsInt(), "Yu'lon's Avatar 1262667 Zenith 1249625");
         if (caster->HasAura(ZenithStompTalent))
             caster->CastSpell(caster, WindwalkerSpells::ZenithStomp, CastSpellExtraArgsInit{
                 .TriggerFlags = TRIGGERED_FULL_MASK,

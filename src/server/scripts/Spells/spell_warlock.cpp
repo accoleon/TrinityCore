@@ -2921,6 +2921,278 @@ class spell_warl_seed_of_corruption_tier_set : public SpellScript
     }
 };
 
+// The Hellcaller hero tree: Wither 445474 stacks, their collapse into Blackened Soul 445736, Malevolence 442726 and the talents that
+// feed them. Wither's periodic damage carries SuppressPointsStacking, so its stack count changes only the collapse, not the ticks.
+namespace Hellcaller
+{
+    static constexpr uint32 BlackenedSoulTalent = 440043;
+    static constexpr uint32 BlackenedSoulCollapse = 445731;
+    static constexpr uint32 BlackenedSoulDamage = 445736;
+    static constexpr uint32 MalevolenceTalent = 430014;
+    static constexpr uint32 MalevolenceBuff = 442726;
+    static constexpr uint32 MalevolenceDamage = 446285;
+    static constexpr uint32 SeedsOfTheirDemise = 440055;
+    static constexpr uint32 MarkOfXavius = 440046;
+
+    // "Each time Wither gains a stack it has a chance to collapse": the chance is not in the spell data (440043 EFFECT_1/2 hold the Seeds
+    // of Their Demise values); SimulationCraft's warlock module uses 23%.
+    static constexpr uint32 BlackenedSoulCollapseChance = 23;
+
+    // Seeds of Their Demise 440055: "After Wither reaches $s1 stacks or when its host reaches $s2% health" (EFFECT_0 8, EFFECT_1 20).
+    bool SeedsCollapse(Unit const* caster, Unit const* host, Aura const* wither)
+    {
+        AuraEffect const* stacks = caster->GetAuraEffect(SeedsOfTheirDemise, EFFECT_0);
+        AuraEffect const* health = caster->GetAuraEffect(SeedsOfTheirDemise, EFFECT_1);
+        if (!stacks || !health)
+            return false;
+        return wither->GetStackAmount() >= stacks->GetAmountAsInt()
+            || (wither->GetStackAmount() > 1 && host->GetHealthPct() <= float(health->GetAmount()));
+    }
+
+    // The collapse consumes a Wither stack every second (445731's 1 s period) until one stack remains; 445731 is kept until then.
+    void StartCollapse(Unit* caster, Unit* host, Aura const* wither, char const* why)
+    {
+        if (host->HasAura(BlackenedSoulCollapse, caster->GetGUID()))
+            return;
+        caster->CastSpell(host, BlackenedSoulCollapse, CastSpellExtraArgsInit{
+            .TriggerFlags = TRIGGERED_FULL_MASK,
+            .SpellValueOverrides = { { SPELLVALUE_DURATION, int32(wither->GetStackAmount()) * 1000 + 1000 } }
+        });
+        TC_LOG_INFO("spells.cast", "Hellcaller: {} Wither collapse on '{}' at {} stacks ({}): 445731 {}", caster->GetName(), host->GetName(),
+            uint32(wither->GetStackAmount()), why, host->HasAura(BlackenedSoulCollapse, caster->GetGUID()) ? "applied" : "missing");
+    }
+
+    // A Wither stack gain on `host`: Blackened Soul 440043 ("casting Unstable Affliction increase its stack count by $s1", one more
+    // while Malevolence 442726 is up, its 430014 EFFECT_1) or Malevolence's cast (430014 EFFECT_0, Alzzin's Iniquity 1266803 adding to
+    // it by label). A gain starts the collapse when Seeds of Their Demise's condition holds, otherwise a non-Malevolence gain rolls
+    // Blackened Soul's chance.
+    void GainWitherStacks(Unit* caster, Unit* host, bool malevolence)
+    {
+        Aura* wither = host->GetAura(SPELL_WARLOCK_WITHER_PERIODIC, caster->GetGUID());
+        if (!wither)
+            return;
+        SpellInfo const* talent = sSpellMgr->AssertSpellInfo(MalevolenceTalent, DIFFICULTY_NONE);
+        int32 gain = 1;
+        if (malevolence)
+            gain = int32(caster->ApplyEffectModifiers(talent, EFFECT_0, talent->GetEffect(EFFECT_0).CalcValue(caster)));
+        else if (caster->HasAura(MalevolenceBuff))
+            gain += int32(caster->ApplyEffectModifiers(talent, EFFECT_1, talent->GetEffect(EFFECT_1).CalcValue(caster)));
+        uint32 const before = wither->GetStackAmount();
+        uint32 const after = std::min<uint32>(before + std::max(gain, 1), std::max<uint32>(wither->CalcMaxStackAmount(), 1));
+        wither->SetStackAmount(uint8(after));
+        TC_LOG_DEBUG("spells.cast", "Hellcaller: {} Wither on '{}' {} -> {} stacks ({})", caster->GetName(), host->GetName(), before, after,
+            malevolence ? "Malevolence" : "Unstable Affliction");
+        if (SeedsCollapse(caster, host, wither))
+            StartCollapse(caster, host, wither, "Seeds of Their Demise");
+        else if (!malevolence && caster->HasAura(BlackenedSoulTalent) && roll_chance(float(BlackenedSoulCollapseChance)))
+            StartCollapse(caster, host, wither, "Blackened Soul");
+    }
+}
+
+// 1259790 - Unstable Affliction: Blackened Soul 440043's Wither stack on the target.
+class spell_warl_blackened_soul_unstable_affliction : public SpellScript
+{
+    bool Load() override
+    {
+        return GetCaster()->HasAura(Hellcaller::BlackenedSoulTalent);
+    }
+
+    void HandleHit() const
+    {
+        if (Unit* target = GetHitUnit())
+            Hellcaller::GainWitherStacks(GetCaster(), target, false);
+    }
+
+    void Register() override
+    {
+        AfterHit += SpellHitFn(spell_warl_blackened_soul_unstable_affliction::HandleHit);
+    }
+};
+
+// 445468 - Wither: a refreshed Wither keeps its stack count (the aura's own refresh would add one).
+class spell_warl_wither_refresh : public SpellScript
+{
+    void BeforeHitTarget(SpellMissInfo /*missInfo*/)
+    {
+        _stacks = 0;
+        if (Unit* target = GetHitUnit())
+            if (Aura const* wither = target->GetAura(SPELL_WARLOCK_WITHER_PERIODIC, GetCaster()->GetGUID()))
+                _stacks = wither->GetStackAmount();
+    }
+
+    void AfterHitTarget() const
+    {
+        if (!_stacks)
+            return;
+        if (Unit* target = GetHitUnit())
+            if (Aura* wither = target->GetAura(SPELL_WARLOCK_WITHER_PERIODIC, GetCaster()->GetGUID()))
+                if (wither->GetStackAmount() != _stacks)
+                    wither->SetStackAmount(_stacks);
+    }
+
+    void Register() override
+    {
+        BeforeHit += BeforeSpellHitFn(spell_warl_wither_refresh::BeforeHitTarget);
+        AfterHit += SpellHitFn(spell_warl_wither_refresh::AfterHitTarget);
+    }
+
+    uint8 _stacks = 0;
+};
+
+// 445474 - Wither: Seeds of Their Demise 440055 checks its collapse condition on every tick (the host's health falls without a stack gain).
+class spell_warl_wither_seeds_of_their_demise : public AuraScript
+{
+    void HandleTick(AuraEffect const* /*aurEff*/) const
+    {
+        Unit* caster = GetCaster();
+        if (!caster || !caster->HasAura(Hellcaller::SeedsOfTheirDemise))
+            return;
+        if (Hellcaller::SeedsCollapse(caster, GetTarget(), GetAura()))
+            Hellcaller::StartCollapse(caster, GetTarget(), GetAura(), "Seeds of Their Demise tick");
+    }
+
+    void Register() override
+    {
+        OnEffectPeriodic += AuraEffectPeriodicFn(spell_warl_wither_seeds_of_their_demise::HandleTick, EFFECT_0, SPELL_AURA_PERIODIC_DAMAGE);
+    }
+};
+
+// 445731 - Blackened Soul (the collapse): every second one of the caster's Wither stacks becomes Blackened Soul 445736 on the host,
+// until one stack remains or Wither is gone.
+class spell_warl_blackened_soul_collapse : public AuraScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ Hellcaller::BlackenedSoulDamage, SPELL_WARLOCK_WITHER_PERIODIC });
+    }
+
+    void HandleTick(AuraEffect const* aurEff)
+    {
+        PreventDefaultAction();
+        Unit* caster = GetCaster();
+        Unit* host = GetTarget();
+        Aura* wither = caster ? host->GetAura(SPELL_WARLOCK_WITHER_PERIODIC, caster->GetGUID()) : nullptr;
+        if (!wither || wither->GetStackAmount() <= 1)
+        {
+            Remove();
+            return;
+        }
+        wither->SetStackAmount(wither->GetStackAmount() - 1);
+        caster->CastSpell(host, Hellcaller::BlackenedSoulDamage, CastSpellExtraArgsInit{
+            .TriggerFlags = TRIGGERED_FULL_MASK,
+            .TriggeringAura = aurEff,
+            .CustomArg = int32(wither->GetStackAmount())
+        });
+        if (wither->GetStackAmount() <= 1)
+            Remove();
+        else
+            RefreshDuration();
+    }
+
+    void Register() override
+    {
+        OnEffectPeriodic += AuraEffectPeriodicFn(spell_warl_blackened_soul_collapse::HandleTick, EFFECT_0, SPELL_AURA_PERIODIC_TRIGGER_SPELL);
+    }
+};
+
+// 445736 - Blackened Soul: Mark of Xavius 440046 "Blackened Soul deals $s3% increased damage per stack of Wither" (EFFECT_2, the
+// stacks left after this collapse step).
+class spell_warl_blackened_soul_damage : public SpellScript
+{
+    void HandleMarkOfXavius(SpellEffectInfo const& /*effInfo*/, Unit const* /*victim*/, int32& /*damage*/, int32& /*flatMod*/, float& pctMod) const
+    {
+        AuraEffect const* mark = GetCaster()->GetAuraEffect(Hellcaller::MarkOfXavius, EFFECT_2);
+        int32 const* stacks = std::any_cast<int32>(&GetSpell()->m_customArg);
+        if (mark && stacks)
+            AddPct(pctMod, mark->GetAmount() * *stacks);
+    }
+
+    void Register() override
+    {
+        CalcDamage += SpellCalcDamageFn(spell_warl_blackened_soul_damage::HandleMarkOfXavius);
+    }
+};
+
+// 442726 - Malevolence: "causing enemies suffering from your Wither to take $446285s1 Shadowflame damage and increase its stack count
+// by $430014s1". A Devil Fruit grant (triggered) is the buff alone.
+class spell_warl_malevolence : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ Hellcaller::MalevolenceDamage })
+            && ValidateSpellEffect({ { Hellcaller::MalevolenceTalent, EFFECT_1 } });
+    }
+
+    void HandleAfterCast() const
+    {
+        if (GetSpell()->IsTriggered())
+            return;
+        Unit* caster = GetCaster();
+        std::vector<Unit*> hosts;
+        for (auto const& [guid, ref] : caster->GetCombatManager().GetPvECombatRefs())
+        {
+            Unit* enemy = ref->GetOther(caster);
+            if (enemy->IsAlive() && enemy->HasAura(SPELL_WARLOCK_WITHER_PERIODIC, caster->GetGUID()))
+                hosts.push_back(enemy);
+        }
+        if (Unit* victim = caster->GetVictim())
+            if (victim->IsAlive() && victim->HasAura(SPELL_WARLOCK_WITHER_PERIODIC, caster->GetGUID())
+                && std::find(hosts.begin(), hosts.end(), victim) == hosts.end())
+                hosts.push_back(victim);
+        for (Unit* host : hosts)
+        {
+            Hellcaller::GainWitherStacks(caster, host, true);
+            caster->CastSpell(host, Hellcaller::MalevolenceDamage, CastSpellExtraArgsInit{ .TriggerFlags = TRIGGERED_FULL_MASK, .TriggeringSpell = GetSpell() });
+        }
+        TC_LOG_INFO("spells.cast", "Hellcaller: {} Malevolence on {} Wither host(s)", caster->GetName(), uint32(hosts.size()));
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_warl_malevolence::HandleAfterCast);
+    }
+};
+
+// 1266805 - Devil Fruit: "Periodic damage dealt by Wither has a chance to grant Malevolence for $s1 sec" (SpellProcsPerMinute 57); a
+// running Malevolence is extended.
+class spell_warl_devil_fruit : public AuraScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ Hellcaller::MalevolenceBuff });
+    }
+
+    bool CheckProc(ProcEventInfo& eventInfo) const
+    {
+        SpellInfo const* spell = eventInfo.GetSpellInfo();
+        return spell && spell->Id == SPELL_WARLOCK_WITHER_PERIODIC;
+    }
+
+    void HandleProc(AuraEffect const* aurEff, ProcEventInfo& /*eventInfo*/) const
+    {
+        Unit* caster = GetTarget();
+        int32 const ms = aurEff->GetAmountAsInt() * IN_MILLISECONDS;
+        if (Aura* malevolence = caster->GetAura(Hellcaller::MalevolenceBuff))
+        {
+            malevolence->SetMaxDuration(malevolence->GetDuration() + ms);
+            malevolence->SetDuration(malevolence->GetDuration() + ms);
+        }
+        else
+            caster->CastSpell(caster, Hellcaller::MalevolenceBuff, CastSpellExtraArgsInit{
+                .TriggerFlags = TRIGGERED_FULL_MASK,
+                .SpellValueOverrides = { { SPELLVALUE_DURATION, ms } }
+            });
+        Aura const* malevolence = caster->GetAura(Hellcaller::MalevolenceBuff);
+        TC_LOG_INFO("spells.cast", "Hellcaller: {} Devil Fruit grants Malevolence ({} ms left)", caster->GetName(), malevolence ? malevolence->GetDuration() : 0);
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_warl_devil_fruit::CheckProc);
+        OnEffectProc += AuraEffectProcFn(spell_warl_devil_fruit::HandleProc, EFFECT_0, SPELL_AURA_DUMMY);
+    }
+};
+
 void AddSC_warlock_spell_scripts()
 {
     RegisterSpellScript(spell_warl_absolute_corruption);
@@ -2999,5 +3271,12 @@ void AddSC_warlock_spell_scripts()
     RegisterSpellScript(spell_warl_soul_anathema);
     RegisterSpellScript(spell_warl_demoniacs_fervor);
     RegisterSpellScript(spell_warl_wicked_reaping_channel);
+    RegisterSpellScript(spell_warl_blackened_soul_unstable_affliction);
+    RegisterSpellScript(spell_warl_wither_refresh);
+    RegisterSpellScript(spell_warl_wither_seeds_of_their_demise);
+    RegisterSpellScript(spell_warl_blackened_soul_collapse);
+    RegisterSpellScript(spell_warl_blackened_soul_damage);
+    RegisterSpellScript(spell_warl_malevolence);
+    RegisterSpellScript(spell_warl_devil_fruit);
     RegisterCreatureAI(npc_warl_desperate_soul);
 }
