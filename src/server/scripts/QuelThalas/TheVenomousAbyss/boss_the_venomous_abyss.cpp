@@ -4481,9 +4481,19 @@ class spell_nekzali_invoke : public SpellScript
 };
 
 // 1289855 - Hungering Pyre: the damage is split among the players within 10 yd; as it lands, every other living player
-// takes Slithering Flame (1294933, 20 s of fire damage every second) from the Echo of Jawae.
+// takes Slithering Flame (1294933, 20 s of fire damage every second) from the Echo of Jawae. In a flexible-size raid
+// of 25 players the damage is the effect's group size coefficient (SpellEffect GroupSizeBasePointsCoefficient, 3 outside
+// Mythic) times its base points; the core does not load that coefficient into SpellEffectInfo.
 class spell_nekzali_hungering_pyre : public SpellScript
 {
+    static constexpr float GroupSizeBasePointsCoefficient = 3.0f;
+
+    void ScaleForGroupSize(SpellEffectInfo const& /*spellEffectInfo*/, Unit const* /*victim*/, int32& /*damage*/, int32& /*flatMod*/, float& pctMod) const
+    {
+        if (GetCaster()->GetMap()->IsRaid() && GetCaster()->GetMap()->GetDifficultyID() != DIFFICULTY_MYTHIC_RAID)
+            pctMod *= GroupSizeBasePointsCoefficient;
+    }
+
     void CountTargets(std::list<WorldObject*>& targets)
     {
         for (WorldObject const* target : targets)
@@ -4528,6 +4538,7 @@ class spell_nekzali_hungering_pyre : public SpellScript
     void Register() override
     {
         OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(spell_nekzali_hungering_pyre::CountTargets, EFFECT_0, TARGET_UNIT_DEST_AREA_ENEMY);
+        CalcDamage += SpellCalcDamageFn(spell_nekzali_hungering_pyre::ScaleForGroupSize);
         OnEffectHitTarget += SpellEffectFn(spell_nekzali_hungering_pyre::HandleHit, EFFECT_0, SPELL_EFFECT_SCHOOL_DAMAGE);
         AfterCast += SpellCastFn(spell_nekzali_hungering_pyre::HandleAfterCast);
     }
