@@ -1,0 +1,660 @@
+encounter 1: Nek'zali the Soulcoiler (3470), Raid Finder, map 3004, kill, 3:31 (211.0 s), group 25, started 2026-12-10 10:19:21 PST
+
+Damage done
+player        spec                   role     ilvl  bot    amount     dps  share%  active%  cast/min  deaths
+Argyllmy      Shaman-Elemental       dps     327.1  bot  29075512  137787     8.7     78.9     108.0       0
+Hrwarrmy      Warrior-Fury           dps     326.9  bot  27931026  132363     8.4     78.9      56.0       0
+Wgmagemy      Mage-Arcane            dps     328.6  bot  27650163  131032     8.3     92.9      44.6       0
+Joelmy        Warlock-Affliction     dps     328.4  bot  21189051  100413     6.3     80.4      97.8       0
+Andersmy      Monk-Windwalker        dps     329.3  bot  20911470   99098     6.3     84.3      44.6       0
+Yvesmy        Warlock-Affliction     dps     328.4  bot  19243656   91194     5.8     78.2      99.2       0
+Keelormy      Mage-Frost             dps     331.2  bot  17316242   82060     5.2     90.6      55.7       0
+Gunnarmy      Paladin-Retribution    dps     328.2  bot  17084450   80962     5.1     83.4      87.3       0
+Wgwarrmy      Warrior-Arms           dps     330.8  bot  16109716   76343     4.8     78.0      45.8       0
+Benesmy       Paladin-Retribution    dps     328.2  bot  15677623   74295     4.7     82.2      86.2       0
+Kevynmy       Hunter-BeastMastery    dps     328.4  bot  14837179   70312     4.4     74.1      63.1       0
+Sarsammy      Druid-Balance          dps     329.9  bot  13962201   66166     4.2     84.4      56.0       0
+Wgdruidmy     Druid-Balance          dps     329.9  bot  13653804   64704     4.1     88.2      57.4       0
+Maddoxmy      Rogue-Outlaw           dps     327.5  bot  11213785   53141     3.4     74.9      45.5       0
+Wghuntmy      Hunter-Survival        dps     327.3  bot  10692817   50673     3.2     85.5      64.3       0
+Kozalmy       Evoker-Devastation     dps     328.5  bot   9801399   46448     2.9     85.6      37.5       0
+Morgrenmy     DeathKnight-Unholy     dps     327.5  bot   9469328   44875     2.8     70.3      96.7       0
+Zelkakorthmx  Evoker-Devastation     dps     318.1  bot   9379238   44448     2.8     82.4      33.6       0
+Halseymy      Warrior-Protection     tank    328.4  bot   7313511   34658     2.2     91.1      70.8       0
+Agdemmy       Shaman-Restoration     healer  328.4  bot   6644931   31490     2.0     78.1      56.9       0
+Zenetmy       Evoker-Preservation    healer  329.9  bot   4277794   20272     1.3     65.6      30.7       0
+Elrondmy      DemonHunter-Vengeance  tank    326.3  bot   3721919   17638     1.1     89.2     135.3       0
+Korbanmy      Priest-Discipline      healer  331.1  bot   3233893   15325     1.0     73.0     227.2       0
+Jaysonmy      Monk-Mistweaver        healer  327.5  bot   1921843    9107     0.6     45.2      30.1       0
+Fanleymy      Paladin-Holy           healer  327.1  bot   1736489    8229     0.5     50.7      34.1       0
+
+Healing done
+player     spec                   role     ilvl    amount     hps  share%  overheal%
+Fanleymy   Paladin-Holy           healer  327.1  22390862  106109    43.5       47.7
+Jaysonmy   Monk-Mistweaver        healer  327.5   8669591   41085    16.8       57.4
+Korbanmy   Priest-Discipline      healer  331.1   7768640   36815    15.1       56.1
+Agdemmy    Shaman-Restoration     healer  328.4   5991368   28393    11.6       24.2
+Zenetmy    Evoker-Preservation    healer  329.9   2774927   13150     5.4       55.8
+Morgrenmy  DeathKnight-Unholy     dps     327.5   1135757    5382     2.2
+Andersmy   Monk-Windwalker        dps     329.3    613608    2908     1.2        5.9
+Elrondmy   DemonHunter-Vengeance  tank    326.3    527535    2500     1.0       78.6
+Halseymy   Warrior-Protection     tank    328.4    335071    1588     0.7       26.6
+Gunnarmy   Paladin-Retribution    dps     328.2    235054    1114     0.5       36.6
+Wgwarrmy   Warrior-Arms           dps     330.8    226218    1072     0.4       31.7
+Benesmy    Paladin-Retribution    dps     328.2    204759     970     0.4       55.8
+Yvesmy     Warlock-Affliction     dps     328.4    196369     931     0.4       43.3
+Wgdruidmy  Druid-Balance          dps     329.9    146177     693     0.3       80.0
+Joelmy     Warlock-Affliction     dps     328.4    107285     508     0.2       66.0
+Sarsammy   Druid-Balance          dps     329.9    107001     507     0.2       85.4
+Keelormy   Mage-Frost             dps     331.2     65586     311     0.1
+
+Damage taken by player
+player        role     amount  absorbed   dtps  deaths
+Jaysonmy      healer  2683728    800530  12718       0
+Gunnarmy      dps     2583356    630159  12242       0
+Elrondmy      tank    2477557    423014  11741       0
+Halseymy      tank    2458387    633064  11650       0
+Benesmy       dps     2316703    616598  10979       0
+Fanleymy      healer  2290469    192063  10854       0
+Joelmy        dps     2284631    742829  10827       0
+Kevynmy       dps     2230438    311314  10570       0
+Keelormy      dps     2024594    788150   9594       0
+Wgdruidmy     dps     1991081    292386   9436       0
+Argyllmy      dps     1970826    333753   9340       0
+Yvesmy        dps     1968076    132464   9327       0
+Agdemmy       healer  1957575    192666   9277       0
+Hrwarrmy      dps     1902386    155469   9015       0
+Zenetmy       healer  1893765    434508   8974       0
+Wgmagemy      dps     1746765    300122   8278       0
+Korbanmy      healer  1746192    320057   8275       0
+Maddoxmy      dps     1708079    211697   8094       0
+Sarsammy      dps     1648095     92802   7810       0
+Wgwarrmy      dps     1580913    195154   7492       0
+Andersmy      dps     1513494    712404   7172       0
+Morgrenmy     dps     1503023   1143306   7123       0
+Wghuntmy      dps     1398682    141445   6628       0
+Kozalmy       dps     1195848    192944   5667       0
+Zelkakorthmx  dps     1134204     53128   5375       0
+
+Damage taken by ability (top 10)
+  spell  ability             attacker                   amount  share%  absorbed  hits  max_hit  victims
+1288772  Soulcoil Rite       Nek'zali the Soulcoiler  24627873    51.1   4948287  1338    39133       25
+1294933  Slithering Flame    Echo of Jawae             8815921    18.3   2066534   546    89623       15
+1294846  Anguished Echoes    Nek'zali the Soulcoiler   2931498     6.1    292495    24   175419       15
+1288554  Latent Cultist      Nek'zali the Soulcoiler   2480899     5.1    512489    31   104254        8
+1307939  Corpse Blight       Nek'zali the Soulcoiler   1963420     4.1    440731  1306     3200       25
+1289855  Hungering Pyre      Echo of Jawae             1535197     3.2    346399    23    78025       13
+1294729  Corpse Blight       Restless Amani            1481090     3.1    332917   214     7924       25
+1292034  Possession Barrage  Nek'zali the Soulcoiler   1396258     2.9    198710    19   110710        3
+1287434  Essence Rend        Nek'zali the Soulcoiler    870106     1.8    364923    39    57833        7
+1284109  Hollowing Strikes   Nek'zali the Soulcoiler    798581     1.7    180065    51    32116        2
+
+Spells (top 10 per player)
+player        kind    source        spell  name                          amount  share%  hits  crit%     avg  casts
+Zelkakorthmx  damage               356995  Disintegrate                 4519294    48.2   175   26.3   25825     31
+Zelkakorthmx  damage               359077  Eternity Surge               1245448    13.3    40   17.5   31136
+Zelkakorthmx  damage              1265804  Shattering Star              1038748    11.1    40   22.5   25969
+Zelkakorthmx  damage               361500  Living Flame                 1008901    10.8    40   30.0   25223
+Zelkakorthmx  damage               434481  Bombardments                  674234     7.2    29   31.0   23249
+Zelkakorthmx  damage               353759  Deep Breath                   348047     3.7    11   27.3   31641
+Zelkakorthmx  damage               357209  Fire Breath                   225387     2.4    38   28.9    5931
+Zelkakorthmx  damage               441172  Melt Armor                    187411     2.0    11   27.3   17037
+Zelkakorthmx  damage               362969  Azure Strike                  131768     1.4     7   28.6   18824      7
+Agdemmy       damage               188196  Lightning Bolt               2996066    45.1    37   29.7   80975     38
+Agdemmy       damage               285452  Lava Burst                   2779229    41.8    28   96.4   99258
+Agdemmy       damage               188389  Flame Shock                   869245    13.1   161   29.8    5399
+Agdemmy       damage                    0  Melee                            391     0.0     1    0.0     391
+Agdemmy       heal                  73921  Healing Rain                 2364758    39.5   371   28.0    6374     66
+Agdemmy       heal    pet 3527      52042  Healing Stream Totem         1258941    21.0   136   33.8    9257
+Agdemmy       heal                  61295  Riptide                       991340    16.5   123   28.5    8060     10
+Agdemmy       heal                   1064  Chain Heal                    642200    10.7    25   28.0   25688      5
+Agdemmy       absorb              1300642  Condensation                  478701     8.0    67    0.0    7145
+Agdemmy       heal                  77472  Healing Wave                  237712     4.0     1  100.0  237712      1
+Yvesmy        damage               445474  Wither                       3844881    20.0   266   35.0   14454
+Yvesmy        damage              1259790  Unstable Affliction          3807095    19.8   145   32.4   26256     37
+Yvesmy        damage                  980  Agony                        3696496    19.2   245   34.7   15088     19
+Yvesmy        damage              1278047  Wrath of Nathreza            2255471    11.7    18   27.8  125304
+Yvesmy        damage               445736  Blackened Soul               1755445     9.1    96   28.1   18286
+Yvesmy        damage                48181  Haunt                        1164373     6.1    11   18.2  105852     11
+Yvesmy        damage                  686  Shadow Bolt                   901446     4.7    45   15.6   20032     46
+Yvesmy        damage              1257065  Dark Harvest                  639523     3.3    12   25.0   53294
+Yvesmy        damage              1261153  Malefic Grasp                 613387     3.2    33   39.4   18587      9
+Yvesmy        damage               446285  Malevolence                   353450     1.8     6    0.0   58908
+Sarsammy      damage               194153  Starfire                     5212143    37.3    78   46.2   66822     77
+Sarsammy      damage                78674  Starsurge                    4273039    30.6    41   26.8  104220     41
+Sarsammy      damage               164812  Moonfire                     2427645    17.4   257   19.5    9446
+Sarsammy      damage               164815  Sunfire                      1200357     8.6   170   27.1    7061
+Sarsammy      damage               202497  Shooting Stars                533879     3.8    37   24.3   14429     37
+Sarsammy      damage               394047  Goldrinn's Fang               315138     2.3    14   28.6   22510
+Sarsammy      heal                 474683  Aessina's Renewal             107001   100.0     7    0.0   15286
+Halseymy      damage                 6572  Revenge                      2939596    40.2    98   31.6   29996    107
+Halseymy      damage               236282  Devastator                    896157    12.3    99   25.3    9052
+Halseymy      damage                23922  Shield Slam                   872818    11.9    20   50.0   43641     20
+Halseymy      damage               435791  Lightning Strike              522869     7.1    22   31.8   23767
+Halseymy      damage               435222  Thunder Blast                 514707     7.0    12   25.0   42892     12
+Halseymy      damage                    0  Melee                         475883     6.5    99   29.3    4807
+Halseymy      damage               260798  Execute                       423611     5.8     5   40.0   84722
+Halseymy      damage              1300690  Bloody Rebuke                 383593     5.2    47   31.9    8162
+Halseymy      damage               385954  Shield Charge                 204901     2.8     4    0.0   51225
+Halseymy      damage                57755  Heroic Throw                   67531     0.9    32   28.1    2110     32
+Fanleymy      damage                25912  Holy Shock                    910367    52.4    30   40.0   30346
+Fanleymy      damage               275773  Judgment                      342181    19.7    11   27.3   31107     11
+Fanleymy      damage              1241413  Hammer of Wrath               242733    14.0     4   25.0   60683      4
+Fanleymy      damage               415091  Shield of the Righteous       123611     7.1     4   50.0   30903      4
+Fanleymy      damage               431380  Dawnlight                     109683     6.3    11    9.1    9971
+Fanleymy      damage                81297  Consecration                    6382     0.4    10   10.0     638     10
+Fanleymy      damage                    0  Melee                           1532     0.1     1    0.0    1532
+Fanleymy      heal                  85222  Light of Dawn               12479264    55.7   597    0.0   20903     18
+Fanleymy      heal                  53652  Beacon of Light              6029837    26.9   625    0.0    9648
+Fanleymy      heal                  25914  Holy Shock                    926076     4.1    12   50.0   77173
+Kevynmy       damage               217200  Barbed Shot                  5399067    36.4   171   63.7   31573     28
+Kevynmy       damage                   75  Auto Shot                    2430313    16.4    86   50.0   28259      2
+Kevynmy       damage               193455  Cobra Shot                   2047125    13.8    36   75.0   56865     36
+Kevynmy       damage  pet 42717    321538  Bloodshed                    1423756     9.6    63    0.0   22599
+Kevynmy       damage  pet 42717     83381  Kill Command                  986431     6.6    31   38.7   31820
+Kevynmy       damage  pet 42717     17253  Bite                          835193     5.6    56   48.2   14914     59
+Kevynmy       damage  pet 42717    201754  Stomp                         712286     4.8    53   41.5   13439
+Kevynmy       damage  pet 42717    344572  Bestial Wrath                 448355     3.0     6   33.3   74726
+Kevynmy       damage  pet 42717   1264355  Wild Thrash                   353817     2.4    19   31.6   18622
+Kevynmy       damage  pet 42717         0  Melee                         200836     1.4    62   41.9    3239
+Jaysonmy      damage               468179  Rushing Wind Kick            1583690    82.4    26   23.1   60911
+Jaysonmy      damage               457917  Courage of the White Tiger    276856    14.4     7   28.6   39551
+Jaysonmy      damage               100780  Tiger Palm                     34296     1.8     4   50.0    8574      4
+Jaysonmy      damage                    0  Melee                          17452     0.9     3   33.3    5817
+Jaysonmy      damage               100784  Blackout Kick                   9549     0.5     1    0.0    9549      1
+Jaysonmy      heal                 119611  Renewing Mist                2022363    23.3   480   29.6    4213
+Jaysonmy      absorb              1260681  Chi Cocoon                   1683919    19.4    62    0.0   27160
+Jaysonmy      heal                 388615  Restoral                      812941     9.4    38   36.8   21393      1
+Jaysonmy      heal                 443039  Celestial Conduit             761099     8.8    25    0.0   30444
+Jaysonmy      absorb               414143  Yu'lon's Grace                655211     7.6    96    0.0    6825
+Hrwarrmy      damage                96103  Raging Blow                  3368344    12.1    35   34.3   96238
+Hrwarrmy      damage                    0  Melee                        3252694    11.6   251   25.1   12959
+Hrwarrmy      damage               335098  Crushing Blow                3113246    11.1    21   47.6  148250
+Hrwarrmy      damage               445579  Slayer's Strike              2182955     7.8    21   42.9  103950
+Hrwarrmy      damage               335100  Crushing Blow                1743594     6.2    21   61.9   83028
+Hrwarrmy      damage               446005  Reap the Storm               1657165     5.9    16   50.0  103573
+Hrwarrmy      damage               280849  Execute                      1627131     5.8    22   45.5   73960
+Hrwarrmy      damage                85384  Raging Blow                  1581518     5.7    35   28.6   45186
+Hrwarrmy      damage               201363  Rampage                      1452322     5.2    65   30.8   22343
+Hrwarrmy      damage               201364  Rampage                      1375330     4.9    65   41.5   21159
+Morgrenmy     damage  pet 237409        0  Melee                        4351002    45.9   372   37.1   11696
+Morgrenmy     damage                    0  Melee                        1853194    19.6   125   36.0   14826
+Morgrenmy     damage                47632  Death Coil                    498156     5.3    24   50.0   20756
+Morgrenmy     damage              1240996  Dread Plague                  491136     5.2    79   38.0    6217
+Morgrenmy     damage              1242172  Necrotic Coil                 426658     4.5    22   22.7   19394
+Morgrenmy     damage                55090  Scourge Strike                413033     4.4    31   45.2   13324     31
+Morgrenmy     damage  pet 26125         0  Melee                         295860     3.1    80   43.8    3698
+Morgrenmy     damage              1241171  Dread Plague (Erupt)          237296     2.5     5   60.0   47459
+Morgrenmy     damage               433895  Vampiric Strike               234100     2.5     9   22.2   26011      9
+Morgrenmy     damage               191587  Virulent Plague               204135     2.2    79   35.4    2584
+Zenetmy       damage               361500  Living Flame                 2184142    51.1    30   26.7   72805
+Zenetmy       damage               356995  Disintegrate                 1430524    33.4    43   37.2   33268     12
+Zenetmy       damage               357209  Fire Breath                   600774    14.0    47   31.9   12782
+Zenetmy       damage               362969  Azure Strike                   45910     1.1     4    0.0   11478      4
+Zenetmy       damage                    0  Melee                          16444     0.4    19   36.8     865
+Zenetmy       heal                 361509  Living Flame                  904754    32.6    14   42.9   64625
+Zenetmy       heal                 355941  Dream Breath                  773826    27.9   141    0.0    5488
+Zenetmy       heal                 355916  Emerald Blossom               271854     9.8    15   20.0   18124      3
+Zenetmy       heal                 366155  Reversion                     191663     6.9   162    0.0    1183     21
+Zenetmy       heal                 376788  Dream Breath                  172937     6.2    24   45.8    7206
+Kozalmy       damage               356995  Disintegrate                 4421061    45.1   156   31.4   28340     31
+Kozalmy       damage               361500  Living Flame                 1329636    13.6    49   24.5   27135
+Kozalmy       damage               359077  Eternity Surge               1161161    11.8    34   23.5   34152
+Kozalmy       damage              1265804  Shattering Star              1115150    11.4    33   36.4   33792
+Kozalmy       damage               434481  Bombardments                  825592     8.4    33   24.2   25018
+Kozalmy       damage               353759  Deep Breath                   292511     3.0     8   37.5   36564
+Kozalmy       damage               357209  Fire Breath                   246105     2.5    21   28.6   11719
+Kozalmy       damage               362969  Azure Strike                  234559     2.4    12   25.0   19547     12
+Kozalmy       damage               441172  Melt Armor                    175624     1.8     8   50.0   21953
+Wgwarrmy      damage               260798  Execute                      3185297    19.8    33   45.5   96524
+Wgwarrmy      damage                12294  Mortal Strike                2146701    13.3    31   32.3   69248     29
+Wgwarrmy      damage               445579  Slayer's Strike              1947493    12.1    27   37.0   72129
+Wgwarrmy      damage                    0  Melee                        1891301    11.7    78   39.7   24247
+Wgwarrmy      damage                 7384  Overpower                    1756241    10.9    27   48.1   65046     27
+Wgwarrmy      damage               446005  Reap the Storm               1234295     7.7    19   36.8   64963
+Wgwarrmy      damage              1269383  Heroic Strike                1196792     7.4    14   57.1   85485     13
+Wgwarrmy      damage                50622  Bladestorm                    843115     5.2    26   42.3   32428
+Wgwarrmy      damage                 1464  Slam                          818597     5.1    19   31.6   43084     19
+Wgwarrmy      damage              1300660  Concussive Slam               516790     3.2    34   50.0   15200
+Wghuntmy      damage               186270  Raptor Strike                2804828    26.2    54   42.6   51941     54
+Wghuntmy      damage  pet 42722    259277  Kill Command                 2030927    19.0    45   42.2   45132
+Wghuntmy      damage  pet 42722   1251779  Strike As One                1585090    14.8    69   31.9   22972
+Wghuntmy      damage                    0  Melee                        1418481    13.3    69   30.4   20558
+Wghuntmy      damage               265157  Wildfire Bomb                1012504     9.5    17   35.3   59559
+Wghuntmy      damage               269747  Wildfire Bomb                 481886     4.5    94   25.5    5126
+Wghuntmy      damage              1266081  Moonlight Chakram             401120     3.8    21   33.3   19101
+Wghuntmy      damage              1261215  Boomstick                     369849     3.5    10   10.0   36985
+Wghuntmy      damage  pet 42722     17253  Bite                          272330     2.5    40   17.5    6808     44
+Wghuntmy      damage  pet 42722         0  Melee                         169211     1.6    54   20.4    3134
+Wgdruidmy     damage               194153  Starfire                     5110277    37.4    91   31.9   56157     88
+Wgdruidmy     damage                78674  Starsurge                    4444388    32.6    40   32.5  111110     41
+Wgdruidmy     damage               164812  Moonfire                     2157146    15.8   218   25.2    9895
+Wgdruidmy     damage               164815  Sunfire                      1096591     8.0   154   24.0    7121
+Wgdruidmy     damage               202497  Shooting Stars                448309     3.3    32   21.9   14010     32
+Wgdruidmy     damage               394047  Goldrinn's Fang               358582     2.6    16   31.2   22411
+Wgdruidmy     damage              1301742  Starfall                       37405     0.3     7    0.0    5344
+Wgdruidmy     damage                    0  Melee                           1106     0.0     1    0.0    1106
+Wgdruidmy     heal                 474683  Aessina's Renewal             146177   100.0     7    0.0   20882
+Wgmagemy      damage                 7268  Arcane Missiles              9834104    35.6   293   22.2   33563
+Wgmagemy      damage              1295924  Prismatic Bolt               7238078    26.2    24    8.3  301587     24
+Wgmagemy      damage                44425  Arcane Barrage               4762090    17.2    63   19.0   75589     58
+Wgmagemy      damage               210833  Touch of the Magi            1518729     5.5     2    0.0  759364
+Wgmagemy      damage               153640  Arcane Orb                   1429064     5.2    59   25.4   24221
+Wgmagemy      damage                30451  Arcane Blast                 1178472     4.3    15   20.0   78565     15
+Wgmagemy      damage               449569  Meteorite                     757965     2.7   114   18.4    6649
+Wgmagemy      damage               450499  Arcane Barrage                285622     1.0    22    0.0   12983
+Wgmagemy      damage               450461  Pyroblast                     249490     0.9    16    0.0   15593
+Wgmagemy      damage               450421  Greater Pyroblast             145888     0.5     3    0.0   48629
+Andersmy      damage               117418  Fists of Fury                5654284    27.0   101   29.7   55983
+Andersmy      damage               107270  Spinning Crane Kick          3034852    14.5    91   31.9   33350
+Andersmy      damage               185099  Rising Sun Kick              2814944    13.5    23   52.2  122389
+Andersmy      damage               322109  Touch of Death               1307278     6.3     2    0.0  653639      2
+Andersmy      damage               451839  Dual Threat                  1032764     4.9    12   33.3   86064
+Andersmy      damage               158221  Whirling Dragon Punch         997868     4.8    27   48.1   36958
+Andersmy      damage               100780  Tiger Palm                    988948     4.7    32   37.5   30905     32
+Andersmy      damage                    0  Melee                         844473     4.0    56   33.9   15080
+Andersmy      damage               100784  Blackout Kick                 780085     3.7    20   20.0   39004     20
+Andersmy      damage               457917  Courage of the White Tiger    670555     3.2    18   38.9   37253
+Argyllmy      damage               117014  Elemental Blast              7003517    24.1    35   51.4  200100     22
+Argyllmy      damage               188196  Lightning Bolt               4828909    16.6    70   51.4   68984     71
+Argyllmy      damage  pet 221177   447419  Lava Burst                   4483446    15.4   210  100.0   21350
+Argyllmy      damage               285452  Lava Burst                   3178494    10.9    51  100.0   62323
+Argyllmy      damage               188389  Flame Shock                  2471392     8.5   285   51.9    8672
+Argyllmy      damage               120588  Elemental Blast Overload     1733589     6.0    18   44.4   96310
+Argyllmy      damage                45284  Lightning Bolt Overload      1547487     5.3    94   63.8   16463
+Argyllmy      damage               285466  Lava Burst Overload          1281116     4.4    61   98.4   21002
+Argyllmy      damage  pet 61029     57984  Fire Blast                    535111     1.8    12   25.0   44593     13
+Argyllmy      damage  pet 221177   465717  Elemental Blast               467820     1.6    27   29.6   17327
+Joelmy        damage              1259790  Unstable Affliction          5235665    24.7   151   41.1   34673     42
+Joelmy        damage               445474  Wither                       4438600    20.9   308   36.7   14411
+Joelmy        damage                  980  Agony                        3974632    18.8   282   31.6   14094     20
+Joelmy        damage              1278047  Wrath of Nathreza            1756624     8.3    14   28.6  125473
+Joelmy        damage               445736  Blackened Soul               1487604     7.0    82   20.7   18142
+Joelmy        damage                  686  Shadow Bolt                  1209057     5.7    50   36.0   24181     50
+Joelmy        damage                48181  Haunt                        1185484     5.6     9   44.4  131720      9
+Joelmy        damage              1257065  Dark Harvest                  616112     2.9    10   30.0   61611
+Joelmy        damage              1261153  Malefic Grasp                 575761     2.7    31   25.8   18573      8
+Joelmy        damage               446285  Malevolence                   257850     1.2     2  100.0  128925
+Gunnarmy      damage               383328  Final Verdict                4252378    24.9    61   39.3   69711     61
+Gunnarmy      damage               431380  Dawnlight                    3088015    18.1   141   39.7   21901
+Gunnarmy      damage              1306923  Divine Arbiter               2194901    12.8    15   46.7  146327
+Gunnarmy      damage               408385  Crusading Strikes            1596230     9.3    99   27.3   16124
+Gunnarmy      damage                24275  Hammer of Wrath              1405277     8.2    18   61.1   78071     18
+Gunnarmy      damage                20271  Judgment                     1210349     7.1    25   32.0   48414     25
+Gunnarmy      damage               184575  Blade of Justice              898437     5.3    34   38.2   26425     34
+Gunnarmy      damage               383346  Expurgation                   749904     4.4    90   31.1    8332     35
+Gunnarmy      damage                53385  Divine Storm                  685988     4.0    17   52.9   40352     16
+Gunnarmy      damage               255937  Wake of Ashes                 244037     1.4     7   42.9   34862      7
+Korbanmy      damage                  585  Smite                        1072255    33.2    63   20.6   17020     63
+Korbanmy      damage                47666  Penance                       999725    30.9   107   19.6    9343
+Korbanmy      damage               447448  Entropic Rift                 488476    15.1   157   22.9    3111    157
+Korbanmy      damage                 8092  Mind Blast                    383431    11.9     9    0.0   42603      9
+Korbanmy      damage                  589  Shadow Word: Pain             254523     7.9    89   29.2    2860      7
+Korbanmy      damage                32379  Shadow Word: Death             24924     0.8     1    0.0   24924      1
+Korbanmy      damage               132157  Holy Nova                      10559     0.3     1    0.0   10559      3
+Korbanmy      absorb              1253593  Void Shield                  3187368    41.0   485    0.0    6572      3
+Korbanmy      absorb                   17  Power Word: Shield           2016125    26.0   184    0.0   10957     27
+Korbanmy      heal                 194509  Power Word: Radiance         1303403    16.8    65   38.5   20052     12
+Elrondmy      damage                    0  Melee                         982768    26.4   145   34.5    6778
+Elrondmy      damage               228478  Soul Cleave                   504690    13.6    38   26.3   13281
+Elrondmy      damage               225919  Fracture                      438961    11.8    48   25.0    9145
+Elrondmy      damage               225921  Fracture                      416196    11.2    48   22.9    8671
+Elrondmy      damage               258922  Immolation Aura               389092    10.5   158   44.3    2463
+Elrondmy      damage               212105  Fel Devastation               217470     5.8    51   31.4    4264
+Elrondmy      damage               204598  Sigil of Flame                204058     5.5    34   29.4    6002      7
+Elrondmy      damage               389860  Sigil of Spite                157434     4.2     3   33.3   52478      3
+Elrondmy      damage               207771  Fiery Brand                   152911     4.1    49   26.5    3121
+Elrondmy      damage               204021  Fiery Brand                   146422     3.9     5   20.0   29284      5
+Keelormy      damage              1246949  Shatter                      9341042    53.9   568   38.9   16445
+Keelormy      damage               228600  Glacial Spike                3223572    18.6    16   31.2  201473
+Keelormy      damage               228598  Ice Lance                    2660851    15.4   139   31.7   19143
+Keelormy      damage               205021  Ray of Frost                 1977224    11.4    22   22.7   89874      4
+Keelormy      damage               190357  Blizzard                      113287     0.7    16   18.8    7080     11
+Keelormy      damage                  122  Frost Nova                       266     0.0     1    0.0     266      1
+Keelormy      absorb                11426  Ice Barrier                    65586   100.0     8    0.0    8198      1
+Maddoxmy      damage                86392  Main Gauche                  3109368    27.7   216   37.5   14395
+Maddoxmy      damage                    0  Melee                        2321014    20.7   252   54.8    9210
+Maddoxmy      damage                 2098  Dispatch                     2047982    18.3    49   34.7   41796     49
+Maddoxmy      damage               185763  Pistol Shot                  1929079    17.2   108   63.9   17862     36
+Maddoxmy      damage               193315  Sinister Strike               640787     5.7    59   40.7   10861     59
+Maddoxmy      damage               315341  Between the Eyes              590466     5.3     5   80.0  118093      5
+Maddoxmy      damage               197834  Sinister Strike               443557     4.0    36   52.8   12321
+Maddoxmy      damage                 8680  Wound Poison                  131532     1.2   201   38.8     654
+Benesmy       damage               383328  Final Verdict                3897817    24.9    64   29.7   60903     64
+Benesmy       damage               431380  Dawnlight                    2954811    18.8   145   33.8   20378
+Benesmy       damage               408385  Crusading Strikes            1763219    11.2   101   37.6   17458
+Benesmy       damage                20271  Judgment                     1443953     9.2    29   44.8   49791     28
+Benesmy       damage              1306923  Divine Arbiter               1288666     8.2    10   30.0  128867
+Benesmy       damage                24275  Hammer of Wrath              1276466     8.1    17   58.8   75086     17
+Benesmy       damage               184575  Blade of Justice              780646     5.0    32   31.2   24395     32
+Benesmy       damage               383346  Expurgation                   761819     4.9    90   35.6    8465     32
+Benesmy       damage                53385  Divine Storm                  679305     4.3    13   69.2   52254     10
+Benesmy       damage               255937  Wake of Ashes                 188453     1.2     7   14.3   26922      7
+
+Deaths
+no rows
+
+Encounter notes (boss script lines, raid cooldowns)
+t     key                 value  text
+0:00  stage                 0.0  pull -> Stage One at 100.0% health, energy 0
+0:00  cooldown        1249625.0  Andersmy (dps) Zenith
+0:00  cooldown          42650.0  Morgrenmy (dps) Army of the Dead
+0:00  cooldown          32182.0  Argyllmy (dps) Heroism
+0:00  cooldown         107574.0  Wgwarrmy (dps) Avatar
+0:00  cooldown         123904.0  Andersmy (dps) Invoke Xuen, the White Tiger
+0:00  cooldown          79206.0  Argyllmy (dps) Spiritwalker's Grace
+0:00  cooldown         446035.0  Wgwarrmy (dps) Bladestorm
+0:00  cooldown         443028.0  Andersmy (dps) Celestial Conduit
+0:01  cooldown         446035.0  Hrwarrmy (dps) Bladestorm
+0:01  cooldown        1250646.0  Wghuntmy (dps) Takedown
+0:03  cooldown          19574.0  Kevynmy (dps) Bestial Wrath
+0:03  rite                  5.0  Soulcoil Ignition in Stage One, energy 0 -> 5
+0:04  rite                 10.0  Soulcoil Ignition in Stage One, energy 5 -> 10
+0:05  rite                 15.0  Soulcoil Ignition in Stage One, energy 10 -> 15
+0:06  rite                 20.0  Soulcoil Ignition in Stage One, energy 15 -> 20
+0:07  rite                 25.0  Soulcoil Ignition in Stage One, energy 20 -> 25
+0:12  cooldown         365350.0  Wgmagemy (dps) Arcane Surge
+0:21  essence_rend          1.0  dispelled on Kevynmy, 33.8 yd from the well
+0:22  essence_rend          1.0  dispelled on Gunnarmy, 37.6 yd from the well
+0:23  essence_rend          1.0  dispelled on Andersmy, 31.0 yd from the well
+0:26  essence_rend          1.0  dispelled on Halseymy, 40.1 yd from the well
+0:27  cooldown          31884.0  Fanleymy (healer) Avenging Wrath
+0:27  cooldown         102560.0  Wgdruidmy (dps) Incarnation: Chosen of Elune
+0:27  cooldown         102560.0  Sarsammy (dps) Incarnation: Chosen of Elune
+0:27  cooldown         375087.0  Zelkakorthmx (dps) Dragonrage
+0:28  cooldown         187827.0  Elrondmy (tank) Metamorphosis
+0:28  cooldown          31884.0  Benesmy (dps) Avenging Wrath
+0:28  cooldown          31884.0  Gunnarmy (dps) Avenging Wrath
+0:29  cooldown          10060.0  Korbanmy (healer) Power Infusion
+0:29  cooldown         375087.0  Kozalmy (dps) Dragonrage
+0:30  cooldown         107574.0  Halseymy (tank) Avatar
+0:31  cooldown         388615.0  Jaysonmy (healer) Restoral
+0:33  cooldown         205180.0  Joelmy (dps) Summon Darkglare
+0:33  cooldown          19574.0  Kevynmy (dps) Bestial Wrath
+0:34  cooldown         114050.0  Argyllmy (dps) Ascendance
+0:34  cooldown         205180.0  Yvesmy (dps) Summon Darkglare
+0:34  cooldown         370553.0  Kozalmy (dps) Tip the Scales
+0:35  cooldown         472433.0  Korbanmy (healer) Evangelism
+0:36  cooldown           1719.0  Hrwarrmy (dps) Recklessness
+0:37  cooldown          31821.0  Fanleymy (healer) Aura Mastery
+0:45  cooldown         381989.0  Maddoxmy (dps) Keep It Rolling
+0:52  stage                25.0  Stage One -> Intermission at 50.0% health, energy 25
+0:59  cooldown         370553.0  Zelkakorthmx (dps) Tip the Scales
+1:03  cooldown          19574.0  Kevynmy (dps) Bestial Wrath
+1:22  cooldown         363534.0  Zenetmy (healer) Rewind
+1:23  cooldown          51690.0  Maddoxmy (dps) Killing Spree
+1:25  hungering_pyre       12.0  12 soaker(s), Slithering Flame on 13 player(s)
+1:25  cooldown         443028.0  Jaysonmy (healer) Celestial Conduit
+1:25  cooldown           1719.0  Hrwarrmy (dps) Recklessness
+1:27  cooldown         357210.0  Zelkakorthmx (dps) Deep Breath
+1:27  cooldown          13750.0  Maddoxmy (dps) Adrenaline Rush
+1:27  cooldown        1249625.0  Andersmy (dps) Zenith
+1:28  cooldown          98008.0  Agdemmy (healer) Spirit Link Totem
+1:29  cooldown          31884.0  Benesmy (dps) Avenging Wrath
+1:29  cooldown          31884.0  Gunnarmy (dps) Avenging Wrath
+1:30  cooldown         107574.0  Wgwarrmy (dps) Avatar
+1:30  cooldown          42650.0  Morgrenmy (dps) Army of the Dead
+1:31  cooldown         123904.0  Andersmy (dps) Invoke Xuen, the White Tiger
+1:31  cooldown         446035.0  Wgwarrmy (dps) Bladestorm
+1:31  cooldown         443028.0  Andersmy (dps) Celestial Conduit
+1:31  cooldown         446035.0  Hrwarrmy (dps) Bladestorm
+1:31  cooldown        1250646.0  Wghuntmy (dps) Takedown
+1:34  cooldown          19574.0  Kevynmy (dps) Bestial Wrath
+1:35  cooldown         107574.0  Halseymy (tank) Avatar
+1:39  cooldown         322109.0  Andersmy (dps) Touch of Death
+1:41  cooldown          79206.0  Argyllmy (dps) Spiritwalker's Grace
+1:48  cooldown         365350.0  Wgmagemy (dps) Arcane Surge
+1:57  hungering_pyre       11.0  11 soaker(s), Slithering Flame on 14 player(s)
+2:04  cooldown          19574.0  Kevynmy (dps) Bestial Wrath
+2:14  cooldown           1719.0  Hrwarrmy (dps) Recklessness
+2:18  stage                25.0  Intermission -> Stage Two at 44.1% health, energy 25
+2:27  cooldown          31884.0  Fanleymy (healer) Avenging Wrath
+2:27  cooldown         102560.0  Wgdruidmy (dps) Incarnation: Chosen of Elune
+2:27  cooldown         102560.0  Sarsammy (dps) Incarnation: Chosen of Elune
+2:28  cooldown         187827.0  Elrondmy (tank) Metamorphosis
+2:28  cooldown         375087.0  Zelkakorthmx (dps) Dragonrage
+2:29  cooldown          31884.0  Gunnarmy (dps) Avenging Wrath
+2:29  cooldown          31884.0  Benesmy (dps) Avenging Wrath
+2:29  cooldown          10060.0  Korbanmy (healer) Power Infusion
+2:30  cooldown         375087.0  Kozalmy (dps) Dragonrage
+2:34  cooldown         114050.0  Argyllmy (dps) Ascendance
+2:34  cooldown         205180.0  Joelmy (dps) Summon Darkglare
+2:35  cooldown          19574.0  Kevynmy (dps) Bestial Wrath
+2:36  rite                 10.0  Invoke in Stage Two, energy 5 -> 10
+2:37  cooldown         205180.0  Yvesmy (dps) Summon Darkglare
+2:37  cooldown        1277933.0  Maddoxmy (dps) Preparation
+2:49  cooldown         107574.0  Halseymy (tank) Avatar
+2:51  cooldown         370553.0  Kozalmy (dps) Tip the Scales
+2:57  cooldown        1249625.0  Andersmy (dps) Zenith
+2:58  cooldown          79206.0  Argyllmy (dps) Spiritwalker's Grace
+3:00  cooldown         107574.0  Wgwarrmy (dps) Avatar
+3:01  cooldown         123904.0  Andersmy (dps) Invoke Xuen, the White Tiger
+3:01  cooldown         446035.0  Wgwarrmy (dps) Bladestorm
+3:02  cooldown        1250646.0  Wghuntmy (dps) Takedown
+3:02  cooldown         443028.0  Andersmy (dps) Celestial Conduit
+3:04  cooldown          42650.0  Morgrenmy (dps) Army of the Dead
+3:06  cooldown          19574.0  Kevynmy (dps) Bestial Wrath
+3:08  cooldown           1719.0  Hrwarrmy (dps) Recklessness
+3:10  cooldown         446035.0  Hrwarrmy (dps) Bladestorm
+3:10  cooldown         322109.0  Andersmy (dps) Touch of Death
+3:12  cooldown         357210.0  Kozalmy (dps) Deep Breath
+3:15  cooldown         370553.0  Zelkakorthmx (dps) Tip the Scales
+3:20  essence_rend          1.0  dispelled on Morgrenmy, 23.7 yd from the well
+3:20  cooldown         357210.0  Zelkakorthmx (dps) Deep Breath
+3:20  essence_rend          1.0  dispelled on Joelmy, 36.4 yd from the well
+3:21  cooldown         365350.0  Wgmagemy (dps) Arcane Surge
+3:24  rite                 36.0  Invoke in Stage Two, energy 31 -> 36
+3:25  essence_rend          1.0  dispelled on Halseymy, 40.5 yd from the well
+3:29  cooldown          31884.0  Benesmy (dps) Avenging Wrath
+3:29  cooldown          31884.0  Gunnarmy (dps) Avenging Wrath
+
+Encounter note counts
+key              n
+cooldown        92
+essence_rend     7
+hungering_pyre   2
+rite             7
+stage            3
+
+Targets
+ entry  name                     max_health  health_lost  damage_all  damage_players  players%  all/lost  killed
+259927  Nek'zali the Soulcoiler   223019344    223019344   223019344       223019344     100.0       1.0       1
+263050  Echo of Jawae              42934292     42934292    42934292        42934292     100.0       1.0       1
+263050  Echo of Jawae              42934292     42934292    42934292        42934292     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1040861     1040861         1040861     100.0       1.0       0
+261509  Restless Amani              1908191       697160      697160          697160     100.0       1.0       0
+261509  Restless Amani              1908191       524808      524808          524808     100.0       1.0       0
+259417  Lady Liadrin                1852613        58639      366925               0       0.0       6.3       0
+
+check: health lost over the targets 328383115, damage_all 328691401, damage_players 328324476; player damage rows (amount only, absorbs and overkill excluded) 328324476
+
+Reference kill: Warcraft Logs Qd8PDF6ZC7MtLWXG#22 (docs/reference/wcl/3470-raid-finder-nekzali.json)
+kill time 211.0 s against the reference 192.0 s, band 192.0 - 240.0 s (x1.25): in band
+
+Damage taken by ability against the reference (Warcraft Logs' grouping: one row per ability id, every source merged, melee = 1; amount + absorbed; ratio = ours k/s / reference k/s; low < 0.75, high > 1.33)
+spell    ref_spell  ability                   source                                   match       k/s  ref_k/s  ratio  flag     hits  ref_hits  players  ref_players
+1288772  1288772    Soulcoil Rite             Nek'zali the Soulcoiler                  id        116.7    132.9   0.88  ok       1338      1274       25  5+
+1292034  1292034    Possession Barrage        Nek'zali the Soulcoiler                  id          6.6     71.3   0.09  low        19       200        3  5+
+1288554  1288554    Latent Cultist            Nek'zali the Soulcoiler                  id         11.8     58.3   0.20  low        31       128        8  5+
+1294933  1294933    Slithering Flame          Echo of Jawae                            id         41.8     31.2   1.34  high      546       357       15  5+
+1292315  1292315    Uncoiling                 Nek'zali the Soulcoiler                  id          1.7     22.6   0.08  low       144      1674       25  5+
+1289855  1289855    Hungering Pyre            Echo of Jawae                            id          7.3     18.6   0.39  low        23        33       13  5+
+         1295085    Soul Transfer             Echo of Jawae                            ref only    0.0     15.5   0.00  missing     0        14        0  5+
+1        1          Melee                     Nek'zali the Soulcoiler, Restless Amani  id          1.6     11.1   0.15  low        49        35        6  3
+1294846  1294846    Anguished Echoes          Nek'zali the Soulcoiler                  id         13.9     10.3   1.35  high       24        13       15  5+
+1307939  1307939    Corpse Blight             Nek'zali the Soulcoiler                  id          9.3      9.1   1.02  ok       1306       799       25  5+
+1284109  1284109    Hollowing Strikes         Nek'zali the Soulcoiler                  id          3.8      8.4   0.45  low        51        43        2  2
+1287434  1287434    Essence Rend              Nek'zali the Soulcoiler                  id          4.1      8.1   0.51  low        39        52        7  5+
+1294729  1294729    Corpse Blight             Restless Amani                           id          7.0      6.7   1.05  ok        214       200       25  5+
+         210380     Blessing of Dawn          Paladin-Retribution, Paladin-Holy        ref only    0.0      6.0   0.00  missing     0        71        0  2
+32409    32409      Shadow Word: Death        player                                   id          0.2      2.6   0.07  low         1        15        1  1
+1290390  1290390    Soulcoil Well             Nek'zali the Soulcoiler                  id          1.8      2.0   0.91  ok         11         9        7  2
+1292899  1292899    Latent Cultist            Nek'zali the Soulcoiler                  id          0.9      1.6   0.55  low         1         2        1  2
+         1309786    Refraction                Mage-Arcane                              ref only    0.0      1.1   0.00  missing     0       157        0  1
+         413924     Stretch Time              Evoker-Devastation                       ref only    0.0      0.6   0.00  missing     0        26        0  1
+         1302265    Omnium Folio              Paladin-Retribution, Evoker-Devastation  ref only    0.0      0.4   0.00  missing     0       100        0  3
+         1292299    Seriously Sharp Seashell  DemonHunter-Devourer, Paladin-Holy       ref only    0.0      0.2   0.00  missing     0        36        0  2
+         1306593    [DNT] Increase Drumming   Ritual Drummer                           ref only    0.0      0.0         ok          0         0        0  0
+total 228.5 k/s against the reference 418.6 k/s: ratio 0.55 low (ref_players 5+: Warcraft Logs lists at most 5 targets per ability)
+boss casts whose spell id is no row above (a cast id differs from the id that deals the damage):
+  1285681 Soulcoil Ignition: n 1
+  1293664 Soulcoil Ignition: n 1
+  1284103 Possession Barrage: n 2; the damage row of the same name: 1292034
+  1287533 Gravebound Advance: n 12
+  1295124 Ritual of Awakening: n 1
+  1289902 Soul Transfer: n 2; the damage row of the same name: 1295085
+  1293211 Soul Transfer: n 1; the damage row of the same name: 1295085
+  1292248 Soul Transfer: n 2; the damage row of the same name: 1295085
+  1294742 Hungering Pyre: n 2; the damage row of the same name: 1289855
+  1299673 Invoke: n 1
+
+Raid damage done 1583.0 k/s against the reference 1721.2 k/s: ratio 0.92
+by target (ours = damage_players: health removed by players and pets; reference = Warcraft Logs' total)
+ entry  name                     units      M  ref_M  ratio  flag
+259927  Nek'zali the Soulcoiler      1  223.0  223.0   1.00  ok
+263050  Echo of Jawae                2   85.9   85.9   1.00  ok
+261509  Restless Amani              12   19.4   21.6   0.90  ok
+259417  Lady Liadrin                 1    0.0    0.0         ok
+
+DPS per spec (median over the spec's players) against the reference kill's same spec
+spec                   n    k/s  ref_n  ref_k/s  ratio  flag
+Shaman-Elemental       1  137.8      0                  n/a
+Warrior-Fury           1  132.4      2     71.0   1.86  high
+Mage-Arcane            1  131.0      1    135.1   0.97  ok
+Monk-Windwalker        1   99.1      0                  n/a
+Warlock-Affliction     2   95.8      0                  n/a
+Mage-Frost             1   82.1      0                  n/a
+Paladin-Retribution    2   77.6      4     58.9   1.32  ok
+Warrior-Arms           1   76.3      1      5.4  14.09  high
+Hunter-BeastMastery    1   70.3      6    105.1   0.67  low
+Druid-Balance          2   65.4      1     58.0   1.13  ok
+Rogue-Outlaw           1   53.1      0                  n/a
+Hunter-Survival        1   50.7      0                  n/a
+Evoker-Devastation     2   45.4      1     65.4   0.69  low
+DeathKnight-Unholy     1   44.9      0                  n/a
+Warrior-Protection     1   34.7      1     27.6   1.26  ok
+Shaman-Restoration     1   31.5      0                  n/a
+Evoker-Preservation    1   20.3      0                  n/a
+DemonHunter-Vengeance  1   17.6      0                  n/a
+Priest-Discipline      1   15.3      1     23.7   0.65  low
+Monk-Mistweaver        1    9.1      1     10.2   0.89  ok
+Paladin-Holy           1    8.2      1      3.3   2.53  high
+reference specs absent from the pull: DeathKnight-Frost, DemonHunter-Devourer, Druid-Guardian, Druid-Restoration
+
+Raid totals against the reference (k/s: ours over 211.0 s, the reference over 192.0 s)
+metric     k/s  ref_k/s  ratio
+DPS     1583.0   1721.2   0.92
+HPS      244.0    419.1   0.58
+DTPS     228.5    418.6   0.55
+median item level: ours 328.4, reference 294.0
+
+Per role: players and summed k/s (DPS damage done, HPS healing done, DTPS damage taken)
+role     n  ref_n     dps  ref_dps  ratio    hps  ref_hps  ratio   dtps  ref_dtps  ratio
+tank     2      2    52.3     81.2   0.64    4.1     21.4   0.19   23.4      43.7   0.54
+healer   5      5    84.4     39.1   2.16  225.6    329.4   0.68   50.1      82.5   0.61
+dps     18     18  1446.3   1601.0   0.90   14.4     68.3   0.21  155.0     292.4   0.53
+
+Per spec: players and median k/s per player
+spec                   role    n  ref_n    dps  ref_dps  ratio    hps  ref_hps  ratio  dtps  ref_dtps  ratio
+DemonHunter-Vengeance  tank    1      0   17.6                    2.5                  11.7
+Druid-Guardian         tank    0      1            53.6                   15.5                   28.5
+Warrior-Protection     tank    1      1   34.7     27.6   1.26    1.6      5.9   0.27  11.7      15.2   0.77
+Druid-Restoration      healer  0      2             0.9                   55.1                   14.2
+Evoker-Preservation    healer  1      0   20.3                   13.2                   9.0
+Monk-Mistweaver        healer  1      1    9.1     10.2   0.89   41.1     56.0   0.73  12.7      20.4   0.62
+Paladin-Holy           healer  1      1    8.2      3.3   2.53  106.1     55.0   1.93  10.9      17.7   0.61
+Priest-Discipline      healer  1      1   15.3     23.7   0.65   36.8    108.1   0.34   8.3      16.0   0.52
+Shaman-Restoration     healer  1      0   31.5                   28.4                   9.3
+DeathKnight-Frost      dps     0      1            52.5                    4.3                   19.1
+DeathKnight-Unholy     dps     1      0   44.9                    5.4                   7.1
+DemonHunter-Devourer   dps     0      1           288.7                   10.8                   13.9
+Druid-Balance          dps     2      1   65.4     58.0   1.13    0.6      1.0   0.57   8.6      13.7   0.63
+Evoker-Devastation     dps     2      1   45.4     65.4   0.69    0.0      2.8   0.00   5.5      17.9   0.31
+Hunter-BeastMastery    dps     1      6   70.3    105.1   0.67    0.0      2.1   0.00  10.6      13.9   0.76
+Hunter-Survival        dps     1      0   50.7                    0.0                   6.6
+Mage-Arcane            dps     1      1  131.0    135.1   0.97    0.0      2.1   0.00   8.3      11.7   0.71
+Mage-Frost             dps     1      0   82.1                    0.3                   9.6
+Monk-Windwalker        dps     1      0   99.1                    2.9                   7.2
+Paladin-Retribution    dps     2      4   77.6     58.9   1.32    1.0      5.6   0.19  11.6      16.1   0.72
+Rogue-Outlaw           dps     1      0   53.1                    0.0                   8.1
+Shaman-Elemental       dps     1      0  137.8                    0.0                   9.3
+Warlock-Affliction     dps     2      0   95.8                    0.7                  10.1
+Warrior-Arms           dps     1      1   76.3      5.4  14.09    1.1      1.2   0.93   7.5      25.0   0.30
+Warrior-Fury           dps     1      2  132.4     71.0   1.86    0.0      5.4   0.00   9.0      19.1   0.47
+
+Cooldowns used per spec: casts of spells with a DB2 cooldown of 60 s or more, summed over the spec's players
+spec                   n  ref_n  ours                                                                                reference
+DemonHunter-Vengeance  1      0  -                                                                                   -
+Druid-Guardian         0      1  -                                                                                   Lunar Beam 10, Barkskin 3, Stampeding Roar 2, Empowering Venom 1, Incarnation: Guardian of Ursoc 1
+Warrior-Protection     1      1  Avatar 3                                                                            -
+Druid-Restoration      0      2  -                                                                                   Convoke the Spirits 3, Nature's Swiftness 3, Soulcoiler Ritual Vessel 1, Tranquility 1
+Evoker-Preservation    1      0  -                                                                                   -
+Monk-Mistweaver        1      1  Celestial Conduit 1                                                                 Celestial Conduit 2, Invoke Yu'lon, the Jade Serpent 2, Touch of Death 1
+Paladin-Holy           1      1  Avenging Wrath 2, Divine Toll 2, Aura Mastery 1                                     Divine Toll 6, Aura Mastery 2, Avenging Wrath 1, Light's Judgment 1
+Priest-Discipline      1      1  Power Infusion 2, Evangelism 1                                                      Power Infusion 4, Evangelism 1
+Shaman-Restoration     1      0  Nature's Swiftness 1                                                                -
+DeathKnight-Frost      0      1  -                                                                                   Frostwyrm's Fury 6, Raise Dead 2, Breath of Sindragosa 1
+DeathKnight-Unholy     1      0  Army of the Dead 3                                                                  -
+DemonHunter-Devourer   0      1  -                                                                                   Predator's Wake 7, The Hunt 2, Liquid Luster 1
+Druid-Balance          2      1  Fury of Elune 6                                                                     Fury of Elune 7
+Evoker-Devastation     2      1  Dragonrage 4, Tip the Scales 4                                                      Dragonrage 1, Tip the Scales 1
+Hunter-BeastMastery    1      6  Bestial Wrath 7, Intimidation 2                                                     Bestial Wrath 37, Aspect of the Cheetah 5, Exhilaration 4, Voracious Heart of Ula'tek 4, Darkflight 2, Font of Venomous Rage 1, Intimidation 1
+Hunter-Survival        1      0  Boomstick 4, Takedown 3                                                             -
+Mage-Arcane            1      1  Arcane Surge 3                                                                      Arcane Surge 2, Time Warp 1
+Mage-Frost             1      0  Frozen Orb 3                                                                        -
+Monk-Windwalker        1      0  Celestial Conduit 3, Invoke Xuen, the White Tiger 3, Leg Sweep 2, Touch of Death 2  -
+Paladin-Retribution    2      4  Avenging Wrath 8, Execution Sentence 7, Divine Toll 6                               Divine Toll 17, Execution Sentence 11, Avenging Wrath 8, Divine Protection 3, Seed of the Devouring Wild 3, Blinding Light 1, Noxious Venom Gland 1
+Rogue-Outlaw           1      0  Adrenaline Rush 1, Keep It Rolling 1, Killing Spree 1, Preparation 1                -
+Shaman-Elemental       1      0  Stormkeeper 5, Spiritwalker's Grace 3, Ascendance 2, Heroism 1                      -
+Warlock-Affliction     2      0  Malevolence 7, Dark Harvest 6, Summon Darkglare 4                                   -
+Warrior-Arms           1      1  Avatar 3, Bladestorm 3                                                              Bladestorm 2
+Warrior-Fury           1      2  Recklessness 4, Bladestorm 3                                                        Bladestorm 8, Recklessness 5, Tattered Amani War Banner 2
+
+Boss casts: the reference timeline (s into the fight)
+  spell  name                  n  times
+1285681  Soulcoil Ignition     1  3.0
+1293664  Soulcoil Ignition     1  3.0
+1284103  Possession Barrage    2  34.0, 182.9
+1287533  Gravebound Advance   12  52.7, 52.7, 53.8, 53.8, 55.2, 55.2, 167.1, 167.1, 168.3, 168.3, 169.7, 169.7
+1295124  Ritual of Awakening   1  57.1
+1289902  Soul Transfer         2  67.6, 67.6
+1293211  Soul Transfer         1  74.6
+1292248  Soul Transfer         2  82.6, 117.2
+1294742  Hungering Pyre        2  85.6, 120.2
+1289855  Hungering Pyre        2  93.1, 127.7
+1299673  Invoke                1  150.0
+ours: our tables carry no per-cast times: encounter_spell `cast` rows count the players' own casts and carry no time, and the boss's casts are not recorded. Below: our stage notes beside the reference phases, then the timed boss-script notes.
+phase  ref_t  ref_s  t         s
+    1  0:00     0.0  0:00    0.0
+    2  1:18    78.6  0:52   52.4
+    3  2:11   131.9  2:18  138.7
+t     key             text
+0:00  stage           pull -> Stage One at 100.0% health, energy 0
+0:03  rite            Soulcoil Ignition in Stage One, energy 0 -> 5
+0:04  rite            Soulcoil Ignition in Stage One, energy 5 -> 10
+0:05  rite            Soulcoil Ignition in Stage One, energy 10 -> 15
+0:06  rite            Soulcoil Ignition in Stage One, energy 15 -> 20
+0:07  rite            Soulcoil Ignition in Stage One, energy 20 -> 25
+0:21  essence_rend    dispelled on Kevynmy, 33.8 yd from the well
+0:22  essence_rend    dispelled on Gunnarmy, 37.6 yd from the well
+0:23  essence_rend    dispelled on Andersmy, 31.0 yd from the well
+0:26  essence_rend    dispelled on Halseymy, 40.1 yd from the well
+0:52  stage           Stage One -> Intermission at 50.0% health, energy 25
+1:25  hungering_pyre  12 soaker(s), Slithering Flame on 13 player(s)
+1:57  hungering_pyre  11 soaker(s), Slithering Flame on 14 player(s)
+2:18  stage           Intermission -> Stage Two at 44.1% health, energy 25
+2:36  rite            Invoke in Stage Two, energy 5 -> 10
+3:20  essence_rend    dispelled on Morgrenmy, 23.7 yd from the well
+3:20  essence_rend    dispelled on Joelmy, 36.4 yd from the well
+3:24  rite            Invoke in Stage Two, energy 31 -> 36
+3:25  essence_rend    dispelled on Halseymy, 40.5 yd from the well
+(times PST (America/Los_Angeles; --utc for UTC); the rows: tools/telemetry/telemetry i1716cd encounter 1 --json)
