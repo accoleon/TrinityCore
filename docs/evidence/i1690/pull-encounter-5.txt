@@ -1,0 +1,478 @@
+encounter 5: Nek'zali the Soulcoiler (3470), Raid Finder, map 3004, kill, 4:06 (246.2 s), group 25, started 2026-12-09 20:59:30 PST
+
+Damage done
+player     spec                   role     ilvl  bot    amount     dps  share%  active%  cast/min  deaths  ref_dps  vs_ref  ref_share%  ref_n
+Hrwarrtu   Warrior-Fury           dps     326.7  bot  32343170  131379     9.5     82.8      54.6       0    68831    1.91         3.4     21
+Wgmagetu   Mage-Arcane            dps     329.7  bot  26720619  108540     7.8     95.6      44.8       0   141517    0.77         5.4     43
+Argylltu   Shaman-Elemental       dps     328.3  bot  23541420   95626     6.9     71.2      80.9       0   169454    0.56         7.7     38
+Gunnartu   Paladin-Retribution    dps     332.3  bot  20874518   84793     6.1     85.9      89.7       0    89894    0.94         3.9     57
+Benestu    Paladin-Retribution    dps     332.3  bot  19668491   79894     5.7     86.4      89.9       0    89894    0.89         3.9     57
+Yvestu     Warlock-Affliction     dps     328.7  bot  19000273   77179     5.6     88.6      55.1       0    99834    0.77         4.2     17
+Joeltu     Warlock-Affliction     dps     328.7  bot  18413054   74794     5.4     82.9      47.8       0    99834    0.75         4.2     17
+Keelortu   Mage-Frost             dps     329.7  bot  18057135   73348     5.3     91.1      60.0       0    65500    1.12         3.5     13
+Anderstu   Monk-Windwalker        dps     327.5  bot  16626331   67536     4.9     85.4      43.1       0   145307    0.46         6.0     19
+Gregorytu  Hunter-Marksmanship    dps     330.8  bot  16258940   66044     4.8     89.8     192.8       0    89149    0.74         4.8     14
+Wgdruidtu  Druid-Balance          dps     328.2  bot  15495822   62944     4.5     90.5      60.9       0    61377    1.03         3.2     18
+Sarsamtu   Druid-Balance          dps     328.2  bot  15318731   62225     4.5     91.9      60.2       0    61377    1.01         3.2     18
+Wgwarrtu   Warrior-Arms           dps     309.6  bot  13938790   56620     4.1     82.0      47.8       0   109893    0.52         4.9     27
+Kevyntu    Hunter-BeastMastery    dps     330.8  bot  12859003   52234     3.8     62.9      58.0       0   107545    0.49         5.4     58
+Maddoxtu   Rogue-Outlaw           dps     328.7  bot  11659314   47360     3.4     72.8      43.9       0    72941    0.65         3.9      6
+Kozaltu    Evoker-Devastation     dps     329.0  bot  10251205   41641     3.0     71.7      35.8       0   103898    0.40         4.9      8
+Agdemtu    Shaman-Restoration     healer  331.2  bot   9656470   39225     2.8     76.1     237.1       0    17050    2.30         0.8     29
+Morgrentu  DeathKnight-Unholy     dps     328.6  bot   8758857   35579     2.6     62.1      81.4       0    70591    0.50         3.4     15
+Wghunttu   Hunter-Survival        dps     329.5  bot   8675453   35240     2.5     86.3      64.6       0    71765    0.49         3.4      5
+Halseytu   Warrior-Protection     tank    326.7  bot   7593611   30845     2.2     77.0      55.8       0    69859    0.44         3.1      9
+Zenettu    Evoker-Preservation    healer  326.5  bot   4869864   19781     1.4     71.4      32.7       0     9335    2.12         0.4     12
+Korbantu   Priest-Discipline      healer  308.3  bot   3441366   13979     1.0     76.9     157.7       0    15550    0.90         1.1     12
+Elrondtu   DemonHunter-Vengeance  tank    324.3  bot   3004876   12206     0.9     79.8     119.4       0    51393    0.24         2.3      7
+Fanleytu   Paladin-Holy           healer  332.3  bot   2868350   11651     0.8     68.0      53.4       0    11299    1.03         0.6     35
+Jaysontu   Monk-Mistweaver        healer  326.5  bot   2342151    9514     0.7     46.9      28.8       0    15326    0.62         0.8      7
+
+Healing done
+player     spec                   role     ilvl    amount     hps  share%  overheal%  ref_hps  vs_ref  ref_share%  ref_ovh%  ref_n
+Fanleytu   Paladin-Holy           healer  332.3  27049273  109875    47.7       51.7    55600    1.98        16.2      60.9     35
+Korbantu   Priest-Discipline      healer  308.3   8791121   35710    15.5       51.2    70225    0.51        17.0      57.4     12
+Jaysontu   Monk-Mistweaver        healer  326.5   8595414   34915    15.2       45.1    52363    0.67        15.2      50.0      7
+Agdemtu    Shaman-Restoration     healer  331.2   5475351   22241     9.7       28.0    45395    0.49        11.3      57.0     31
+Zenettu    Evoker-Preservation    healer  326.5   4015803   16312     7.1       51.7    52592    0.31        13.4      70.2     12
+Morgrentu  DeathKnight-Unholy     dps     328.6    887917    3607     1.6                4314    0.84         1.2      74.2     15
+Anderstu   Monk-Windwalker        dps     327.5    484496    1968     0.9                5297    0.37         1.3      45.3     19
+Halseytu   Warrior-Protection     tank    326.7    397222    1614     0.7       44.9     6944    0.23         1.9      50.9      9
+Elrondtu   DemonHunter-Vengeance  tank    324.3    376641    1530     0.7       86.7    18465    0.08         4.5      63.6      7
+Wgwarrtu   Warrior-Arms           dps     309.6    179741     730     0.3       25.6     4165    0.18         1.2      38.8     27
+Wgdruidtu  Druid-Balance          dps     328.2    114519     465     0.2       86.2     1655    0.28         0.4      17.5     18
+Benestu    Paladin-Retribution    dps     332.3     89149     362     0.2       77.8     5163    0.07         1.2      47.3     57
+Gunnartu   Paladin-Retribution    dps     332.3     76464     311     0.1       75.7     5163    0.06         1.2      47.3     57
+Sarsamtu   Druid-Balance          dps     328.2     74261     302     0.1       91.1     1655    0.18         0.4      17.5     18
+Joeltu     Warlock-Affliction     dps     328.7     52281     212     0.1       86.4     6549    0.03         1.7      22.4     17
+Hrwarrtu   Warrior-Fury           dps     326.7     25232     102     0.0       74.9     4515    0.02         1.1      52.8     21
+
+Damage taken by player
+player     role     amount  absorbed   dtps  deaths
+Jaysontu   healer  2956390    938000  12009       0
+Morgrentu  dps     2934000   1031285  11918       0
+Maddoxtu   dps     2750054    494361  11171       0
+Gregorytu  dps     2506557    479770  10182       0
+Benestu    dps     2388570    751671   9702       0
+Halseytu   tank    2376416    619321   9653       0
+Zenettu    healer  2321386    331420   9430       0
+Fanleytu   healer  2265763    266370   9204       0
+Kevyntu    dps     2260656    195093   9183       0
+Argylltu   dps     2220113    293955   9018       0
+Joeltu     dps     2173383    559594   8828       0
+Wgdruidtu  dps     2162702    324701   8785       0
+Wghunttu   dps     2140333    372533   8694       0
+Anderstu   dps     2077192    602601   8438       0
+Korbantu   healer  2076088    334496   8433       0
+Elrondtu   tank    2044017    426872   8303       0
+Agdemtu    healer  2043639    256446   8301       0
+Yvestu     dps     2002844    221231   8136       0
+Keelortu   dps     1981595    586911   8049       0
+Hrwarrtu   dps     1904348    283943   7735       0
+Sarsamtu   dps     1867992    299110   7588       0
+Gunnartu   dps     1825528    765018   7415       0
+Wgwarrtu   dps     1802741    250982   7323       0
+Wgmagetu   dps     1738631    211197   7062       0
+Kozaltu    dps     1673070    160857   6796       0
+
+Damage taken by ability (top 10)
+  spell  ability             attacker                   amount  share%  absorbed  hits  max_hit  victims
+1288772  Soulcoil Rite       Nek'zali the Soulcoiler  29849670    54.8   8174335  2040    37372       25
+1294933  Slithering Flame    Echo of Jawae             8232773    15.1    425778   546    85145       14
+1294846  Anguished Echoes    Nek'zali the Soulcoiler   5198198     9.5    405291    34   177265       13
+1307939  Corpse Blight       Nek'zali the Soulcoiler   3484572     6.4    710917  1817     3172       25
+1292034  Possession Barrage  Nek'zali the Soulcoiler   1756649     3.2    312687    19   118360        4
+1294729  Corpse Blight       Restless Amani            1647477     3.0    311404   241     7933       25
+1289855  Hungering Pyre      Echo of Jawae             1297910     2.4    143103    23    79480       13
+1287434  Essence Rend        Nek'zali the Soulcoiler   1095234     2.0    118475    42    56633       10
+1284109  Hollowing Strikes   Nek'zali the Soulcoiler    848942     1.6    154577    44    48672        2
+1292315  Uncoiling           Nek'zali the Soulcoiler    386432     0.7    173662   144     3109       25
+
+Spells (top 10 per player)
+player     kind    source        spell  name                          amount  share%  hits  crit%     avg  casts  ref_share%  ref_used%
+Agdemtu    damage  pet 2523       3606  Searing Bolt                 4094845    42.4   540   20.4    7583    753
+Agdemtu    damage               285452  Lava Burst                   3163074    32.8    34  100.0   93032
+Agdemtu    damage               188196  Lightning Bolt               1539121    15.9    24   12.5   64130     24        22.6       72.4
+Agdemtu    damage               188389  Flame Shock                   859430     8.9   170   32.9    5055               10.8       96.6
+Agdemtu    heal                  73921  Healing Rain                 2580227    47.1   520   22.3    4962     82        31.1      100.0
+Agdemtu    heal    pet 3527      52042  Healing Stream Totem         1149420    21.0   152   20.4    7562
+Agdemtu    heal                  61295  Riptide                      1125499    20.6   137   18.2    8215     13         0.0       45.2
+Agdemtu    heal                   1064  Chain Heal                    266055     4.9    11    9.1   24187      3        17.5       93.5
+Agdemtu    absorb              1300642  Condensation                  244704     4.5    32    0.0    7647
+Agdemtu    heal                  77472  Healing Wave                  109446     2.0     2    0.0   54723      2         0.0        6.5
+Yvestu     damage              1259790  Unstable Affliction          3935326    20.7   150   22.0   26236     53        20.7       88.2
+Yvestu     damage               146739  Corruption                   3181154    16.7   447   21.3    7117
+Yvestu     damage                  980  Agony                        3028579    15.9   286   23.8   10589     23         9.9      100.0
+Yvestu     damage               449826  Wicked Reaping               2594699    13.7    41   17.1   63285                0.0       11.8
+Yvestu     damage               198590  Drain Soul                   2227194    11.7   205   19.5   10864     45         0.0       17.6
+Yvestu     damage              1278047  Wrath of Nathreza            1705821     9.0    17    0.0  100342                0.0       11.8
+Yvestu     damage                48181  Haunt                        1212482     6.4    12   16.7  101040     12         9.8       82.4
+Yvestu     damage               450538  Soul Anathema                 764454     4.0   271   17.0    2821
+Yvestu     damage               449801  Demonic Soul                  250847     1.3     3   33.3   83616                0.0       11.8
+Yvestu     damage                  172  Corruption                     73683     0.4    11   27.3    6698     11         0.0       35.3
+Sarsamtu   damage               194153  Starfire                     6064446    39.6   108   34.3   56152    101        17.5       66.7
+Sarsamtu   damage                78674  Starsurge                    4416927    28.8    51   19.6   86606     51        24.8       94.4
+Sarsamtu   damage               164812  Moonfire                     3205255    20.9   341   23.2    9400
+Sarsamtu   damage               164815  Sunfire                       893756     5.8   132   22.0    6771                0.0       44.4
+Sarsamtu   damage               202497  Shooting Stars                432480     2.8    36   13.9   12013     40         9.7       77.8
+Sarsamtu   damage               394047  Goldrinn's Fang               305867     2.0    14   21.4   21848
+Sarsamtu   heal                 474683  Aessina's Renewal              74261   100.0     8    0.0    9283                6.7       50.0
+Halseytu   damage                 6572  Revenge                      2545400    33.5    77   37.7   33057     89         7.7       66.7
+Halseytu   damage                23922  Shield Slam                  1057935    13.9    22   54.5   48088     22        27.0      100.0
+Halseytu   damage               236282  Devastator                    963655    12.7    97   37.1    9935                9.3      100.0
+Halseytu   damage               260798  Execute                       670668     8.8    12   33.3   55889
+Halseytu   damage               435222  Thunder Blast                 595487     7.8    14   21.4   42535     13
+Halseytu   damage               435791  Lightning Strike              560144     7.4    23   39.1   24354                9.3       77.8
+Halseytu   damage                    0  Melee                         485215     6.4    97   36.1    5002
+Halseytu   damage              1300690  Bloody Rebuke                 450990     5.9    52   44.2    8673
+Halseytu   damage               385954  Shield Charge                 220777     2.9     3   33.3   73592
+Halseytu   damage                57755  Heroic Throw                   35884     0.5    16   31.2    2243     16
+Fanleytu   damage                25912  Holy Shock                   1203543    42.0    37   51.4   32528
+Fanleytu   damage               431380  Dawnlight                     589390    20.5    41   48.8   14375
+Fanleytu   damage              1241413  Hammer of Wrath               392040    13.7     5   60.0   78408      5         0.0       37.1
+Fanleytu   damage               275773  Judgment                      341483    11.9    11   27.3   31044     11        27.0      100.0
+Fanleytu   damage               415091  Shield of the Righteous       298994    10.4    11   27.3   27181     11         1.4       51.4
+Fanleytu   damage                81297  Consecration                   38047     1.3    41   41.5     928     65
+Fanleytu   damage                    0  Melee                           4853     0.2     2   50.0    2426
+Fanleytu   heal                  85222  Light of Dawn               14542423    53.8   778    0.0   18692     23        12.2       62.9
+Fanleytu   heal                  53652  Beacon of Light              7009082    25.9   812    0.0    8632                9.7       71.4
+Fanleytu   heal                  19750  Flash of Light               1292100     4.8    27   37.0   47856     27         0.0        8.6
+Kevyntu    damage               217200  Barbed Shot                  3401348    26.5   180   38.9   18896     19        16.2       96.6
+Kevyntu    damage                   75  Auto Shot                    2968778    23.1   103   41.7   28823      5         8.8       91.4
+Kevyntu    damage               193455  Cobra Shot                   1736094    13.5    42   50.0   41336     42        11.6       86.2
+Kevyntu    damage  pet 42717    321538  Bloodshed                    1567224    12.2    72    0.0   21767
+Kevyntu    damage  pet 42717     83381  Kill Command                 1083077     8.4    38   26.3   28502
+Kevyntu    damage  pet 42717     17253  Bite                          772278     6.0    62   25.8   12456     65
+Kevyntu    damage  pet 42717   1264355  Wild Thrash                   416043     3.2    19   10.5   21897
+Kevyntu    damage  pet 42717    201754  Stomp                         401873     3.1    33   33.3   12178
+Kevyntu    damage  pet 42717    344572  Bestial Wrath                 270069     2.1     5   20.0   54014
+Kevyntu    damage  pet 42717         0  Melee                         242219     1.9    76   46.1    3187
+Jaysontu   damage               468179  Rushing Wind Kick            1782949    76.1    29   20.7   61481                0.0       28.6
+Jaysontu   damage               443038  Celestial Conduit             186278     8.0     7   14.3   26611
+Jaysontu   damage               457917  Courage of the White Tiger    174862     7.5     5   20.0   34972                0.0       42.9
+Jaysontu   damage               228649  Blackout Kick                  84607     3.6     6   50.0   14101
+Jaysontu   damage               100780  Tiger Palm                     55236     2.4     9   11.1    6137      9         0.0       42.9
+Jaysontu   damage                    0  Melee                          38548     1.6     8   12.5    4818
+Jaysontu   damage               100784  Blackout Kick                  19671     0.8     2    0.0    9836      2        11.2       71.4
+Jaysontu   absorb              1260681  Chi Cocoon                   2114400    24.6   178    0.0   11879
+Jaysontu   heal                 119611  Renewing Mist                2110720    24.6   503   20.1    4196                9.9       57.1
+Jaysontu   heal                 443039  Celestial Conduit            1067295    12.4    25    0.0   42692
+Hrwarrtu   damage               445579  Slayer's Strike              9483202    29.3   116   50.0   81752                8.2       52.4
+Hrwarrtu   damage               335098  Crushing Blow                5424131    16.8    48   50.0  113003
+Hrwarrtu   damage                96103  Raging Blow                  3453256    10.7    46   43.5   75071
+Hrwarrtu   damage               335100  Crushing Blow                2700821     8.4    48   54.2   56267
+Hrwarrtu   damage                    0  Melee                        2010039     6.2   269   34.9    7472
+Hrwarrtu   damage                85384  Raging Blow                  1653972     5.1    46   41.3   35956
+Hrwarrtu   damage              1299944  Rampaging Ruin               1139594     3.5    58   44.8   19648
+Hrwarrtu   damage               280849  Execute                      1028247     3.2    14   71.4   73446
+Hrwarrtu   damage               201363  Rampage                       803176     2.5    46   50.0   17460
+Hrwarrtu   damage               184709  Rampage                       639519     2.0    47   51.1   13607
+Morgrentu  damage  pet 237409        0  Melee                        4761793    54.4   434   25.1   10972
+Morgrentu  damage                    0  Melee                        1229434    14.0    88   25.0   13971
+Morgrentu  damage              1240996  Dread Plague                  497859     5.7    82   30.5    6071                8.2       80.0
+Morgrentu  damage              1242172  Necrotic Coil                 458747     5.2    25   32.0   18350
+Morgrentu  damage                55090  Scourge Strike                351537     4.0    29   27.6   12122     29         0.0       26.7
+Morgrentu  damage               191587  Virulent Plague               233326     2.7    94   27.7    2482                0.0       26.7
+Morgrentu  damage  pet 26125         0  Melee                         230361     2.6    74   23.0    3113
+Morgrentu  damage                47632  Death Coil                    217508     2.5    16   12.5   13594                0.0       46.7
+Morgrentu  damage               433895  Vampiric Strike               195110     2.2     7   28.6   27873      6
+Morgrentu  damage              1241171  Dread Plague (Erupt)          186280     2.1     7   14.3   26611
+Zenettu    damage               361500  Living Flame                 2176871    44.7    27   37.0   80625
+Zenettu    damage               356995  Disintegrate                 1853564    38.1    58   31.0   31958     15        24.8       58.3
+Zenettu    damage               357209  Fire Breath                   787995    16.2    62   37.1   12710
+Zenettu    damage               362969  Azure Strike                   47789     1.0     4    0.0   11947      4
+Zenettu    damage                    0  Melee                           3645     0.1     3   33.3    1215
+Zenettu    heal                 361509  Living Flame                 1405885    35.0    24   16.7   58579
+Zenettu    heal                 355941  Dream Breath                 1310048    32.6   234    0.0    5598
+Zenettu    heal                 355916  Emerald Blossom               261645     6.5    19   26.3   13771      4
+Zenettu    heal                1256581  Merithra's Blessing           250979     6.2    31    0.0    8096      7         6.3       75.0
+Zenettu    heal                 366155  Reversion                     226104     5.6   207    0.0    1092     28         8.4       83.3
+Kozaltu    damage               356995  Disintegrate                 4370316    42.6   178   29.2   24552     34        52.2      100.0
+Kozaltu    damage               359077  Eternity Surge               1295404    12.6    38   34.2   34090
+Kozaltu    damage               361500  Living Flame                 1092675    10.7    48   20.8   22764
+Kozaltu    damage               434481  Bombardments                  992805     9.7    41   34.1   24215                8.0       87.5
+Kozaltu    damage              1265804  Shattering Star               910444     8.9    38   18.4   23959
+Kozaltu    damage               357209  Fire Breath                   448787     4.4    70   32.9    6411
+Kozaltu    damage               353759  Deep Breath                   424569     4.1    13   38.5   32659
+Kozaltu    damage               441172  Melt Armor                    368066     3.6    21   38.1   17527
+Kozaltu    damage               362969  Azure Strike                  346337     3.4    19   31.6   18228     19         0.0       12.5
+Kozaltu    damage                    0  Melee                           1802     0.0     2   50.0     901
+Wgwarrtu   damage                 7384  Overpower                    2326350    16.7    44   43.2   52872     43        10.1       66.7
+Wgwarrtu   damage               445579  Slayer's Strike              2281435    16.4    39   25.6   58498               10.4       85.2
+Wgwarrtu   damage                12294  Mortal Strike                2268192    16.3    40   40.0   56705     39        16.5      100.0
+Wgwarrtu   damage               260798  Execute                      1783812    12.8    28   28.6   63708
+Wgwarrtu   damage                    0  Melee                        1742856    12.5    88   31.8   19805
+Wgwarrtu   damage                 1464  Slam                          990737     7.1    28   25.0   35383     28
+Wgwarrtu   damage              1269383  Heroic Strike                 986715     7.1    17   11.8   58042     17         0.0       18.5
+Wgwarrtu   damage              1300660  Concussive Slam               555338     4.0    38   52.6   14614
+Wgwarrtu   damage                50622  Bladestorm                    523558     3.8    26   15.4   20137
+Wgwarrtu   damage               262115  Deep Wounds                   294612     2.1    79   26.6    3729
+Wghunttu   damage  pet 42722    259277  Kill Command                 2558920    29.5    58   36.2   44119
+Wghunttu   damage               186270  Raptor Strike                1693856    19.5    60   21.7   28231     60        19.2      100.0
+Wghunttu   damage                    0  Melee                        1379865    15.9    72   29.2   19165
+Wghunttu   damage              1261215  Boomstick                     877075    10.1    19   31.6   46162                0.0       40.0
+Wghunttu   damage               265157  Wildfire Bomb                 656534     7.6    17   41.2   38620
+Wghunttu   damage              1266081  Moonlight Chakram             415530     4.8    21   42.9   19787
+Wghunttu   damage               269747  Wildfire Bomb                 410026     4.7    95   36.8    4316
+Wghunttu   damage  pet 42722     17253  Bite                          335392     3.9    44   29.5    7623     61
+Wghunttu   damage  pet 42722         0  Melee                         228808     2.6    64   37.5    3575
+Wghunttu   damage               193265  Hatchet Toss                  119447     1.4    17   41.2    7026     17
+Wgdruidtu  damage               194153  Starfire                     5913488    38.2   103   30.1   57413     98        17.5       66.7
+Wgdruidtu  damage                78674  Starsurge                    4318778    27.9    49   20.4   88138     50        24.8       94.4
+Wgdruidtu  damage               164812  Moonfire                     2988785    19.3   322   21.4    9282
+Wgdruidtu  damage               164815  Sunfire                      1530623     9.9   230   20.4    6655                0.0       44.4
+Wgdruidtu  damage               202497  Shooting Stars                530960     3.4    44   11.4   12067     45         9.7       77.8
+Wgdruidtu  damage               394047  Goldrinn's Fang               213188     1.4    11    9.1   19381
+Wgdruidtu  heal                 474683  Aessina's Renewal             114519   100.0     8    0.0   14315                6.7       50.0
+Wgmagetu   damage                 7268  Arcane Missiles              7751512    29.0   233   24.0   33268               31.9      100.0
+Wgmagetu   damage              1295924  Prismatic Bolt               6624134    24.8    16   43.8  414008     17        16.9       90.7
+Wgmagetu   damage                44425  Arcane Barrage               4968696    18.6    73   27.4   68064     62        21.3       97.7
+Wgmagetu   damage                30451  Arcane Blast                 2430401     9.1    32   31.2   75950     32         7.9       74.4
+Wgmagetu   damage               153640  Arcane Orb                   1563536     5.9    61   26.2   25632
+Wgmagetu   damage               210833  Touch of the Magi            1399781     5.2     3    0.0  466594                4.6       53.5
+Wgmagetu   damage               449569  Meteorite                     721235     2.7    98   28.6    7360                5.4       65.1
+Wgmagetu   damage               450499  Arcane Barrage                354320     1.3    26    0.0   13628
+Wgmagetu   damage               450461  Pyroblast                     343766     1.3    22    0.0   15626
+Wgmagetu   damage               453326  Arcane Surge                  142513     0.5     4    0.0   35628
+Anderstu   damage               117418  Fists of Fury                4532729    27.3    79   16.5   57376
+Anderstu   damage               107270  Spinning Crane Kick          2681802    16.1    96   21.9   27935                8.3       63.2
+Anderstu   damage               185099  Rising Sun Kick              2561935    15.4    28   39.3   91498
+Anderstu   damage               100784  Blackout Kick                1965311    11.8    48   31.2   40944     48         0.0       21.1
+Anderstu   damage               100780  Tiger Palm                   1628197     9.8    51   11.8   31925     51         0.0        5.3
+Anderstu   damage               451839  Dual Threat                  1549333     9.3    21   28.6   73778                6.1       78.9
+Anderstu   damage                    0  Melee                         850844     5.1    49   38.8   17364
+Anderstu   damage               228649  Blackout Kick                 494467     3.0    51   15.7    9695
+Anderstu   damage               468179  Rushing Wind Kick             229212     1.4     2   50.0  114606                0.0       31.6
+Anderstu   damage               113656  Fists of Fury                 132501     0.8    15   26.7    8833     15        25.9      100.0
+Argylltu   damage               117014  Elemental Blast              7099188    30.2    38   31.6  186821     38        27.0       92.1
+Argylltu   damage               188196  Lightning Bolt               3962924    16.8    59   54.2   67168     60        16.8      100.0
+Argylltu   damage  pet 221177   447419  Lava Burst                   3700889    15.7   206  100.0   17965
+Argylltu   damage               285452  Lava Burst                   2642356    11.2    52   96.2   50815
+Argylltu   damage               188389  Flame Shock                  2257199     9.6   317   44.2    7121                0.0       36.8
+Argylltu   damage                45284  Lightning Bolt Overload       684734     2.9    51   58.8   13426
+Argylltu   damage               120588  Elemental Blast Overload      665507     2.8    10   30.0   66551
+Argylltu   damage  pet 221177   465717  Elemental Blast               422994     1.8    26   38.5   16269
+Argylltu   damage               170379  Earthen Rage                  398146     1.7   108   36.1    3687
+Argylltu   damage  pet 61029     57984  Fire Blast                    374258     1.6    10   20.0   37426     10
+Joeltu     damage               146739  Corruption                   3802834    20.7   555   21.4    6852
+Joeltu     damage              1259790  Unstable Affliction          3109423    16.9   149   24.2   20869     42        20.7       88.2
+Joeltu     damage                  980  Agony                        2814968    15.3   260   24.6   10827     23         9.9      100.0
+Joeltu     damage               449826  Wicked Reaping               2567676    13.9    42    9.5   61135                0.0       11.8
+Joeltu     damage               198590  Drain Soul                   1627730     8.8   144   14.6   11304     32         0.0       17.6
+Joeltu     damage                48181  Haunt                        1121535     6.1    12    8.3   93461     12         9.8       82.4
+Joeltu     damage              1257065  Dark Harvest                 1047465     5.7    19   42.1   55130                0.0        5.9
+Joeltu     damage               450538  Soul Anathema                 866023     4.7   254   19.7    3410
+Joeltu     damage              1278047  Wrath of Nathreza             777097     4.2     7   14.3  111014                0.0       11.8
+Joeltu     damage               449801  Demonic Soul                  452064     2.5     6   33.3   75344                0.0       11.8
+Gunnartu   damage               383328  Final Verdict                4935472    23.6    74   43.2   66696     74        21.7      100.0
+Gunnartu   damage               431380  Dawnlight                    4169682    20.0   168   56.0   24820
+Gunnartu   damage              1306923  Divine Arbiter               2433532    11.7    18   44.4  135196                0.0       42.1
+Gunnartu   damage               408385  Crusading Strikes            2327727    11.2   126   40.5   18474                8.3       80.7
+Gunnartu   damage                24275  Hammer of Wrath              1410165     6.8    24   41.7   58757     21         0.0       19.3
+Gunnartu   damage                20271  Judgment                     1132991     5.4    25   36.0   45320     23         0.0        7.0
+Gunnartu   damage               184575  Blade of Justice             1074054     5.1    42   35.7   25573     42        14.9       96.5
+Gunnartu   damage                53385  Divine Storm                 1028817     4.9    25   56.0   41153     19         0.0        1.8
+Gunnartu   damage               383346  Expurgation                  1017690     4.9   105   41.9    9692     43
+Gunnartu   damage               255937  Wake of Ashes                 338934     1.6     8   75.0   42367      8         0.0        1.8
+Korbantu   damage                47666  Penance                      1103183    32.1   115   19.1    9593
+Korbantu   damage                  585  Smite                        1055973    30.7    62   29.0   17032     62        12.4      100.0
+Korbantu   damage                 8092  Mind Blast                    422590    12.3     9   11.1   46954      9         4.5       58.3
+Korbantu   damage               447448  Entropic Rift                 415532    12.1   135   23.0    3078    135
+Korbantu   damage                  589  Shadow Word: Pain             282302     8.2   105   20.0    2689     10         9.8      100.0
+Korbantu   damage                32379  Shadow Word: Death            129075     3.8     3   66.7   43025      3         0.0       25.0
+Korbantu   damage               132157  Holy Nova                      32711     1.0     3    0.0   10904      7
+Korbantu   absorb              1253593  Void Shield                  3738270    42.5   404    0.0    9253      3        26.9      100.0
+Korbantu   absorb                   17  Power Word: Shield           2159986    24.6   257    0.0    8405     26         0.0       25.0
+Korbantu   heal                 194509  Power Word: Radiance         1490167    17.0    65   46.2   22926     13         4.8       66.7
+Elrondtu   damage                    0  Melee                         709922    23.6   106   41.5    6697
+Elrondtu   damage               228478  Soul Cleave                   437491    14.6    34   32.4   12867
+Elrondtu   damage               225921  Fracture                      325201    10.8    41   29.3    7932
+Elrondtu   damage               225919  Fracture                      317657    10.6    41   26.8    7748
+Elrondtu   damage               258922  Immolation Aura               296509     9.9   142   40.1    2088
+Elrondtu   damage               389860  Sigil of Spite                233307     7.8     3    0.0   77769      3
+Elrondtu   damage               204598  Sigil of Flame                212705     7.1    37   29.7    5749      8
+Elrondtu   damage               212105  Fel Devastation               210400     7.0    55   25.5    3825
+Elrondtu   damage               204021  Fiery Brand                   103724     3.5     2  100.0   51862      2         0.0       14.3
+Elrondtu   damage               346665  Throw Glaive                   60468     2.0    31   35.5    1951
+Keelortu   damage              1246949  Shatter                      9901440    54.8   684   36.1   14476               25.8      100.0
+Keelortu   damage               228598  Ice Lance                    2726815    15.1   158   25.3   17258
+Keelortu   damage               205021  Ray of Frost                 2715037    15.0    32   28.1   84845      4        10.9       53.8
+Keelortu   damage               228600  Glacial Spike                2488657    13.8    16    6.2  155541
+Keelortu   damage               190357  Blizzard                      224659     1.2    35   14.3    6419     22
+Keelortu   damage                  122  Frost Nova                       527     0.0     2    0.0     264      1
+Maddoxtu   damage                86392  Main Gauche                  3808221    32.7   168   33.9   22668               10.8       66.7
+Maddoxtu   damage                 2098  Dispatch                     2606145    22.4    61   45.9   42724     61        11.8      100.0
+Maddoxtu   damage               185763  Pistol Shot                  1880202    16.1   114   60.5   16493     38         9.9       83.3
+Maddoxtu   damage                    0  Melee                        1602303    13.7   193   37.3    8302
+Maddoxtu   damage               193315  Sinister Strike               669102     5.7    64   43.8   10455     64         0.0       16.7
+Maddoxtu   damage               315341  Between the Eyes              586012     5.0     6   83.3   97669      6        14.7       83.3
+Maddoxtu   damage               197834  Sinister Strike               415577     3.6    39   43.6   10656
+Maddoxtu   damage                 8680  Wound Poison                   91752     0.8   158   30.4     581
+Benestu    damage               383328  Final Verdict                4891247    24.9    73   43.8   67003     73        21.7      100.0
+Benestu    damage               431380  Dawnlight                    3580283    18.2   165   43.6   21699
+Benestu    damage               408385  Crusading Strikes            2235519    11.4   124   36.3   18028                8.3       80.7
+Benestu    damage                24275  Hammer of Wrath              1727040     8.8    26   57.7   66425     22         0.0       19.3
+Benestu    damage              1306923  Divine Arbiter               1681431     8.5    13   30.8  129341                0.0       42.1
+Benestu    damage                20271  Judgment                     1417918     7.2    31   41.9   45739     29         0.0        7.0
+Benestu    damage               184575  Blade of Justice             1112494     5.7    42   40.5   26488     42        14.9       96.5
+Benestu    damage               383346  Expurgation                  1004520     5.1   101   44.6    9946     44
+Benestu    damage                53385  Divine Storm                  936464     4.8    19   78.9   49288     15         0.0        1.8
+Benestu    damage               255937  Wake of Ashes                 265228     1.3     8   37.5   33154      8         0.0        1.8
+Gregorytu  damage               185358  Arcane Shot                  3253691    20.0    78   34.6   41714     78         8.7       92.9
+Gregorytu  damage               257045  Rapid Fire                   3163917    19.5   212   37.7   14924    216        12.7       92.9
+Gregorytu  damage                19434  Aimed Shot                   3100008    19.1    33   36.4   93940     33        19.9      100.0
+Gregorytu  damage                   75  Auto Shot                    2785101    17.1    94   45.7   29629      7         0.0       14.3
+Gregorytu  damage               212431  Explosive Shot               1481758     9.1    40   35.0   37044      8        12.9      100.0
+Gregorytu  damage                56641  Steady Shot                   999281     6.1    27   25.9   37010     27
+Gregorytu  damage               269576  Master Marksman               594164     3.7    73    0.0    8139    140         0.0       35.7
+Gregorytu  damage                53351  Kill Shot                     374631     2.3     5   40.0   74926      5
+Gregorytu  damage               257620  Multi-Shot                    200254     1.2     8   37.5   25032      5
+Gregorytu  damage  pet 42717     17253  Bite                          184408     1.1    56   32.1    3293     61
+
+Deaths
+no rows
+
+Encounter notes (boss script lines, raid cooldowns)
+t     key                 value  text
+0:00  stage                 0.0  pull -> Stage One at 100.0% health, energy 0
+0:00  cooldown          32182.0  Argylltu (dps) Heroism
+0:00  cooldown           1719.0  Hrwarrtu (dps) Recklessness
+0:00  cooldown          79206.0  Argylltu (dps) Spiritwalker's Grace
+0:02  cooldown         205180.0  Joeltu (dps) Summon Darkglare
+0:02  cooldown         102560.0  Wgdruidtu (dps) Incarnation: Chosen of Elune
+0:02  cooldown         102560.0  Sarsamtu (dps) Incarnation: Chosen of Elune
+0:03  rite                  5.0  Soulcoil Ignition in Stage One, energy 0 -> 5
+0:04  rite                 10.0  Soulcoil Ignition in Stage One, energy 5 -> 10
+0:04  cooldown         107574.0  Wgwarrtu (dps) Avatar
+0:04  cooldown          42650.0  Morgrentu (dps) Army of the Dead
+0:04  cooldown         446035.0  Hrwarrtu (dps) Bladestorm
+0:05  rite                 15.0  Soulcoil Ignition in Stage One, energy 10 -> 15
+0:05  cooldown         446035.0  Wgwarrtu (dps) Bladestorm
+0:06  rite                 20.0  Soulcoil Ignition in Stage One, energy 15 -> 20
+0:07  rite                 25.0  Soulcoil Ignition in Stage One, energy 20 -> 25
+0:07  cooldown          33206.0  Korbantu (healer) Pain Suppression
+0:07  cooldown            633.0  Fanleytu (healer) Lay on Hands
+0:08  cooldown          19574.0  Kevyntu (dps) Bestial Wrath
+0:12  cooldown        1250646.0  Wghunttu (dps) Takedown
+0:15  cooldown        1277933.0  Maddoxtu (dps) Preparation
+0:17  cooldown         365350.0  Wgmagetu (dps) Arcane Surge
+0:21  essence_rend          1.0  dispelled on Gregorytu, 31.9 yd from the well
+0:23  essence_rend          1.0  dispelled on Benestu, 35.7 yd from the well
+0:26  essence_rend          1.0  dispelled on Anderstu, 30.8 yd from the well
+0:29  cooldown          31884.0  Fanleytu (healer) Avenging Wrath
+0:31  cooldown          98008.0  Agdemtu (healer) Spirit Link Totem
+0:34  cooldown        1249625.0  Anderstu (dps) Zenith
+0:34  cooldown          31884.0  Benestu (dps) Avenging Wrath
+0:34  cooldown          31884.0  Gunnartu (dps) Avenging Wrath
+0:35  cooldown         288613.0  Gregorytu (dps) Trueshot
+0:35  cooldown         375087.0  Kozaltu (dps) Dragonrage
+0:35  essence_rend          0.0  expired on Maddoxtu, 33.9 yd from the well
+0:37  cooldown         363534.0  Zenettu (healer) Rewind
+0:38  cooldown          19574.0  Kevyntu (dps) Bestial Wrath
+0:42  cooldown         114050.0  Argylltu (dps) Ascendance
+0:42  cooldown           1719.0  Hrwarrtu (dps) Recklessness
+0:46  cooldown         107574.0  Halseytu (tank) Avatar
+0:48  cooldown         370553.0  Kozaltu (dps) Tip the Scales
+0:55  cooldown         357210.0  Kozaltu (dps) Deep Breath
+1:01  essence_rend          1.0  dispelled on Gregorytu, 37.1 yd from the well
+1:02  essence_rend          1.0  dispelled on Jaysontu, 31.6 yd from the well
+1:02  essence_rend          1.0  dispelled on Elrondtu, 35.8 yd from the well
+1:08  cooldown          19574.0  Kevyntu (dps) Bestial Wrath
+1:15  rite                 30.0  Soulcoil Ignition in Stage One, energy 25 -> 30
+1:16  stage                30.0  Stage One -> Intermission at 50.0% health, energy 30
+1:20  cooldown         443028.0  Jaysontu (healer) Celestial Conduit
+1:30  cooldown          79206.0  Argylltu (dps) Spiritwalker's Grace
+1:33  cooldown           1719.0  Hrwarrtu (dps) Recklessness
+1:34  cooldown        1249625.0  Anderstu (dps) Zenith
+1:34  cooldown          31884.0  Benestu (dps) Avenging Wrath
+1:34  cooldown          31884.0  Gunnartu (dps) Avenging Wrath
+1:34  cooldown         107574.0  Wgwarrtu (dps) Avatar
+1:34  cooldown          42650.0  Morgrentu (dps) Army of the Dead
+1:35  cooldown         446035.0  Wgwarrtu (dps) Bladestorm
+1:36  cooldown         446035.0  Hrwarrtu (dps) Bladestorm
+1:37  cooldown          51690.0  Maddoxtu (dps) Killing Spree
+1:39  cooldown          19574.0  Kevyntu (dps) Bestial Wrath
+1:43  cooldown        1250646.0  Wghunttu (dps) Takedown
+1:44  cooldown         388615.0  Jaysontu (healer) Restoral
+1:49  cooldown         365350.0  Wgmagetu (dps) Arcane Surge
+1:49  hungering_pyre       13.0  13 soaker(s), Slithering Flame on 12 player(s)
+1:50  cooldown          31821.0  Fanleytu (healer) Aura Mastery
+1:58  cooldown         107574.0  Halseytu (tank) Avatar
+2:02  cooldown         102560.0  Sarsamtu (dps) Incarnation: Chosen of Elune
+2:03  cooldown         102560.0  Wgdruidtu (dps) Incarnation: Chosen of Elune
+2:07  cooldown          13750.0  Maddoxtu (dps) Adrenaline Rush
+2:09  cooldown          19574.0  Kevyntu (dps) Bestial Wrath
+2:19  cooldown           1719.0  Hrwarrtu (dps) Recklessness
+2:21  hungering_pyre       11.0  11 soaker(s), Slithering Flame on 14 player(s)
+2:30  cooldown          31884.0  Fanleytu (healer) Avenging Wrath
+2:34  cooldown        1249625.0  Anderstu (dps) Zenith
+2:34  cooldown          31884.0  Benestu (dps) Avenging Wrath
+2:35  cooldown          31884.0  Gunnartu (dps) Avenging Wrath
+2:35  cooldown         288613.0  Gregorytu (dps) Trueshot
+2:35  cooldown         375087.0  Kozaltu (dps) Dragonrage
+2:37  stage                30.0  Intermission -> Stage Two at 43.6% health, energy 30
+2:40  cooldown          19574.0  Kevyntu (dps) Bestial Wrath
+2:42  cooldown         114050.0  Argylltu (dps) Ascendance
+2:47  cooldown          79206.0  Argylltu (dps) Spiritwalker's Grace
+2:55  rite                 10.0  Invoke in Stage Two, energy 5 -> 10
+2:59  cooldown         370553.0  Kozaltu (dps) Tip the Scales
+3:05  cooldown         107574.0  Wgwarrtu (dps) Avatar
+3:05  cooldown          42650.0  Morgrentu (dps) Army of the Dead
+3:06  cooldown         446035.0  Wgwarrtu (dps) Bladestorm
+3:09  cooldown           1719.0  Hrwarrtu (dps) Recklessness
+3:10  cooldown         446035.0  Hrwarrtu (dps) Bladestorm
+3:11  cooldown          19574.0  Kevyntu (dps) Bestial Wrath
+3:13  cooldown        1250646.0  Wghunttu (dps) Takedown
+3:14  cooldown         205180.0  Joeltu (dps) Summon Darkglare
+3:17  cooldown         107574.0  Halseytu (tank) Avatar
+3:25  cooldown         365350.0  Wgmagetu (dps) Arcane Surge
+3:32  cooldown          98008.0  Agdemtu (healer) Spirit Link Totem
+3:34  cooldown        1249625.0  Anderstu (dps) Zenith
+3:35  cooldown          31884.0  Benestu (dps) Avenging Wrath
+3:35  cooldown          31884.0  Gunnartu (dps) Avenging Wrath
+3:38  essence_rend          1.0  dispelled on Joeltu, 50.5 yd from the well
+3:38  essence_rend          1.0  dispelled on Kevyntu, 37.1 yd from the well
+3:39  essence_rend          1.0  dispelled on Morgrentu, 22.2 yd from the well
+3:40  essence_rend          1.0  dispelled on Wghunttu, 31.7 yd from the well
+3:41  cooldown          19574.0  Kevyntu (dps) Bestial Wrath
+3:43  rite                 36.0  Invoke in Stage Two, energy 31 -> 36
+3:51  cooldown           1719.0  Hrwarrtu (dps) Recklessness
+4:02  cooldown         102560.0  Wgdruidtu (dps) Incarnation: Chosen of Elune
+4:04  cooldown         102560.0  Sarsamtu (dps) Incarnation: Chosen of Elune
+
+Encounter note counts
+key              n
+cooldown        81
+essence_rend    11
+hungering_pyre   2
+rite             8
+stage            3
+
+Targets
+ entry  name                     max_health  health_lost  damage_all  damage_players  players%  all/lost  killed
+259927  Nek'zali the Soulcoiler   223019344    223019344   223019344       223019344     100.0       1.0       1
+263050  Echo of Jawae              42934292     42934292    42934292        42934292     100.0       1.0       1
+263050  Echo of Jawae              42934292     42934292    42934292        42934292     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+259417  Lady Liadrin                1852613        67016     1659972               0       0.0      24.8       0
+261509  Restless Amani              1908191       503216     1458221         1458221     100.0       2.9       0
+261509  Restless Amani              1908191      1245760     1245760         1245760     100.0       1.0       0
+261509  Restless Amani              1908191       249607     1178044         1178044     100.0       4.7       0
+261509  Restless Amani              1908191       595802      595802          595802     100.0       1.0       0
+261509  Restless Amani              1908191       518635      518635          518635     100.0       1.0       0
+261509  Restless Amani              1908191       356131      356131          356131     100.0       1.0       0
+261509  Restless Amani              1908191       150003      150003          150003     100.0       1.0       0
+261509  Restless Amani              1908191         2884        2884            2884     100.0       1.0       0
+
+check: health lost over the targets 331658892, damage_all 335135290, damage_players 333475318; player damage rows (amount only, absorbs and overkill excluded) 333475318
+reference: Warcraft Logs encounter 3470 difficulty 1, 30 kill fights; 2 live queries, 95 cached; 3.0 points
+(times PST (America/Los_Angeles; --utc for UTC); the rows: tools/telemetry/telemetry slice-i1690 encounter 5 --json)

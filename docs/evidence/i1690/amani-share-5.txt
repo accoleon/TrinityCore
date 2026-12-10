@@ -1,0 +1,55 @@
+encounter 5: damage to Restless Amani 23667731
+role        share%  retail%
+ranged        74.4     46.2
+melee         11.3     24.3
+pet/other      5.9     13.1
+tank           3.1      5.4
+healer         5.3      2.8
+
+per player (name, role, share%)
+  Wgmagetu       ranged      18.9
+  Keelortu       ranged      11.8
+  Gregorytu      ranged       9.7
+  Sarsamtu       ranged       6.8
+  Kevyntu        ranged       6.1
+  Wgdruidtu      ranged       5.9
+  Argylltu       ranged       4.9
+  Joeltu         ranged       4.3
+  Kozaltu        ranged       3.6
+  Anderstu       melee        2.8
+  Yvestu         ranged       2.4
+  Gunnartu       melee        2.4
+  Argylltu       pet/other    2.1
+  Hrwarrtu       melee        2.1
+  Wgwarrtu       melee        1.7
+  Kevyntu        pet/other    1.7
+  Elrondtu       tank         1.6
+  Agdemtu        pet/other    1.6
+  Halseytu       tank         1.5
+  Agdemtu        healer       1.5
+  Benestu        melee        1.3
+  Korbantu       healer       1.3
+  Zenettu        healer       1.2
+  Maddoxtu       melee        0.8
+  Fanleytu       healer       0.7
+  Jaysontu       healer       0.5
+  Joeltu         pet/other    0.3
+  Morgrentu      pet/other    0.2
+  Wghunttu       melee        0.1
+  Wghunttu       pet/other    0.1
+  Morgrentu      melee        0.1
+
+crowd control cast at Restless Amani (rotation cast_verified / cast_unverified rows with an Amani target)
+  Curse of Exhaustion    Joeltu         cast_unverified  3
+  Curse of Exhaustion    Joeltu         cast_verified    9
+  Curse of Exhaustion    Yvestu         cast_unverified  1
+  Curse of Exhaustion    Yvestu         cast_verified    5
+  Entangling Roots       Sarsamtu       cast_unverified  1
+  Entangling Roots       Sarsamtu       cast_verified    5
+  Entangling Roots       Wgdruidtu      cast_unverified  3
+  Entangling Roots       Wgdruidtu      cast_verified    1
+  Hammer of Justice      Benestu        cast_verified    2
+  Hammer of Justice      Gunnartu       cast_verified    2
+  Storm Bolt             Hrwarrtu       cast_verified    2
+  Storm Bolt             Wgwarrtu       cast_verified    3
+per spell: {'Curse of Exhaustion': 18, 'Entangling Roots': 10, 'Hammer of Justice': 4, 'Storm Bolt': 5}
