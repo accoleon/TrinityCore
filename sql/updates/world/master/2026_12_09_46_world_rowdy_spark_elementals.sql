@@ -20,4 +20,3 @@ INSERT INTO `creature` (`guid`, `id`, `map`, `zoneId`, `areaId`, `spawnDifficult
 (99817009, 252889, 0, 0, 0, '0', 0, 45857, 0, -1, 0, 0, 8690.62, -4270.97, 97.2182, 2.14517, 300, 0, 0, NULL, 0, NULL, 32768, NULL, NULL, '', NULL, 0);
 
 UPDATE `creature_template` SET `faction` = 14 WHERE `entry` = 252889 AND `faction` = 35;
-UPDATE `creature_template_difficulty` SET `ContentTuningID` = 3313 WHERE `Entry` = 252889 AND `DifficultyID` = 0 AND `ContentTuningID` = 0;
