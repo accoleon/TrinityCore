@@ -3116,16 +3116,23 @@ class spell_warr_bladestorm_violent_euphoria : public AuraScript
         return ValidateSpellInfo({ SPELL_WARRIOR_VIOLENT_EUPHORIA_TALENT, SPELL_WARRIOR_VIOLENT_EUPHORIA_BUFF });
     }
 
+    bool Load() override
+    {
+        return GetUnitOwner()->HasAura(SPELL_WARRIOR_VIOLENT_EUPHORIA_TALENT);
+    }
+
+    // Bladestorm's casting lock (EFFECT_2) is gone once this effect is removed, so the buff's cast is not refused.
     void HandleRemove(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/) const
     {
         Unit* warrior = GetTarget();
-        if (warrior->HasAura(SPELL_WARRIOR_VIOLENT_EUPHORIA_TALENT))
-            warrior->CastSpell(warrior, SPELL_WARRIOR_VIOLENT_EUPHORIA_BUFF, CastSpellExtraArgsInit{ .TriggerFlags = TRIGGERED_FULL_MASK });
+        warrior->CastSpell(warrior, SPELL_WARRIOR_VIOLENT_EUPHORIA_BUFF, CastSpellExtraArgsInit{
+            .TriggerFlags = TRIGGERED_IGNORE_CAST_IN_PROGRESS | TRIGGERED_IGNORE_CASTER_AURASTATE | TRIGGERED_DONT_REPORT_CAST_ERROR
+        });
     }
 
     void Register() override
     {
-        AfterEffectRemove += AuraEffectRemoveFn(spell_warr_bladestorm_violent_euphoria::HandleRemove, EFFECT_0, SPELL_AURA_PERIODIC_TRIGGER_SPELL, AURA_EFFECT_HANDLE_REAL);
+        AfterEffectRemove += AuraEffectRemoveFn(spell_warr_bladestorm_violent_euphoria::HandleRemove, EFFECT_2, SPELL_AURA_DISABLE_CASTING_EXCEPT_ABILITIES, AURA_EFFECT_HANDLE_REAL);
     }
 };
 
