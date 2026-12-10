@@ -8459,9 +8459,10 @@ bool BotQuestMgr::RunTargetLayer(Player* bot, State& state, BotGuideStep const* 
         if (step && state.Layer.BreakOffStep == state.LayerHints.Step)
         {
             uint32 const questId = ResolveStepQuest(state, *step);
-            std::string const detail = Trinity::StringFormat("broke off {} time(s) at this grab_and_go step ({}): an attacker "
+            std::string const detail = Trinity::StringFormat("broke off {} time(s) at this {} step ({}): an attacker "
                 "above Bot.Target.MaxLevelAbove or a non-objective elite while solo, max level diff {}",
-                state.Layer.BreakOffs, ActionName(step->Action), state.Layer.LeaveMaxLevelDiff);
+                state.Layer.BreakOffs, state.Layer.LeaveReason == "travel_break_off" ? "travelling" : "grab_and_go",
+                ActionName(step->Action), state.Layer.LeaveMaxLevelDiff);
             state.Layer.BreakOffs = 0;
             state.Layer.BreakOffStep = UINT32_MAX;
             if (questId && bot->GetQuestStatus(questId) == QUEST_STATUS_INCOMPLETE)
@@ -8530,7 +8531,8 @@ bool BotQuestMgr::RunTargetLayer(Player* bot, State& state, BotGuideStep const* 
 
     // A break-off walks away from what is on the bot (the step would walk it into the grab); a
     // leaving after the grab yields to the next step, which walks on.
-    if (state.Layer.Leaving && state.Layer.LeaveReason == "break_off")
+    bool const travelLeave = state.Layer.Leaving && state.Layer.LeaveReason == "travel_break_off";
+    if (state.Layer.Leaving && (state.Layer.LeaveReason == "break_off" || travelLeave))
     {
         if (now >= state.Layer.LeaveMoveMs)
         {
@@ -8541,8 +8543,13 @@ bool BotQuestMgr::RunTargetLayer(Player* bot, State& state, BotGuideStep const* 
             for (Unit* attacker : bot->getAttackers())
                 if (attacker && attacker->IsAlive())
                 {
-                    centreX += attacker->GetPositionX();
-                    centreY += attacker->GetPositionY();
+                    // A travelling break-off sheds the chase at the creature's leash from its home: away from the home.
+                    float ax = attacker->GetPositionX();
+                    float ay = attacker->GetPositionY();
+                    if (Creature* const creature = attacker->ToCreature(); creature && travelLeave)
+                        creature->GetHomePosition().GetPosition(ax, ay);
+                    centreX += ax;
+                    centreY += ay;
                     ++count;
                 }
             float dirX = count ? bot->GetPositionX() - centreX / float(count) : 0.0f;
