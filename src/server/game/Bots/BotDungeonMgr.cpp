@@ -90,6 +90,9 @@ namespace
     /// prisoners line the corridor the guide's first step walks through.
     /// 0 pulls nothing on the way.
     constexpr float BOT_DUNGEON_WALK_CLEAR_RANGE = 30.0f;
+    /// A creature out of the puller's sight is on the walk's way while the puller stands within its harmful aura's
+    /// radius plus this.
+    constexpr float BOT_DUNGEON_HAZARD_AURA_WAY_YD = 5.0f;
     /// How close other living creatures have to stand to count as *one* pack
     /// with the candidate - the cluster the pull drags in (social aggro and the
     /// party's own AoE spread over about this much).
@@ -5341,9 +5344,20 @@ Creature* BotDungeonMgr::PickNextPack(Player* bot, Run& run, PullDensity const& 
     // On the walk, only what the puller can *see* is on the
     // way - the creature that aggros on a party walking past it. A prisoner
     // behind its cell wall is not, and neither joins a pack nor heads one.
+    // A creature out of sight whose own harmful aura covers the ground round the puller (a periodic-trigger aura,
+    // BotHazard::GetCreatureHazardRadius) is on the way too: the hazard layer steps the puller back out of that ground
+    // every time the walk leads it in, and only its death clears the way.
     if (onTheWay)
         candidates.erase(std::remove_if(candidates.begin(), candidates.end(),
-            [bot](Unit const* unit) { return !bot->IsWithinLOSInMap(unit); }), candidates.end());
+            [bot](Unit* unit)
+            {
+                if (bot->IsWithinLOSInMap(unit))
+                    return false;
+                Creature* const creature = unit->ToCreature();
+                float radius = 0.0f;
+                return !creature || !BotHazard::GetCreatureHazardRadius(creature, radius)
+                    || bot->GetExactDist2d(creature) > radius + BOT_DUNGEON_HAZARD_AURA_WAY_YD;
+            }), candidates.end());
 
     // A creature the puller dropped as unreachable and never engaged is neither a head, a pack member nor
     // the first on a path (a patrol on the way was picked and given up ten times in a second).
@@ -7249,7 +7263,47 @@ bool BotDungeonMgr::AdvanceRoute(Player* bot, Run& run, uint32 now, bool movemen
     ObjectGuid::LowType key = 0;
     bool keyIsRow = false;
 
-    if (std::vector<BotInstanceRoutePoint> const* rows = sBotGuideMgr->GetInstanceRoute(run.MapId))
+    // A guided run whose guide has ended with an encounter of this instance still to fight (a kill step given up on
+    // the way to its boss) walks to that boss first: the authored route's rows lead through the whole instance, back
+    // past the bosses a raid finder wing does not hold.
+    if (run.Guided)
+        if (Map* const map = bot->GetMap())
+            if (InstanceMap* const instance = map->ToInstanceMap())
+                if (InstanceScript* const script = instance->GetInstanceScript())
+                {
+                    Creature* boss = nullptr;
+                    float bossDistSq = 0.0f;
+                    for (BotMapSpawnPoint const& spawn : GetMapSpawnPoints(run.MapId))
+                    {
+                        if (run.RouteSkippedSpawns.count(spawn.SpawnId))
+                            continue;
+                        Creature* const creature = map->GetCreatureBySpawnId(spawn.SpawnId);
+                        if (!IsFightableHostile(bot, creature) || !IsUnfinishedEncounterBoss(script, creature))
+                            continue;
+                        Optional<uint32> const bossId = script->GetBossIdOfCreatureEntry(creature->GetEntry());
+                        if (!bossId || !script->CheckRequiredBosses(*bossId))
+                            continue;
+                        float const distSq = bot->GetExactDist2dSq(creature);
+                        if (!boss || distSq < bossDistSq)
+                        {
+                            boss = creature;
+                            bossDistSq = distSq;
+                        }
+                    }
+                    if (boss)
+                    {
+                        anchorX = boss->GetPositionX();
+                        anchorY = boss->GetPositionY();
+                        anchorZ = boss->GetPositionZ();
+                        anchorHasZ = true;
+                        arrive = BOT_DUNGEON_GUIDE_ARRIVE_RADIUS;
+                        label = boss->GetName();
+                        source = "boss_left";
+                        key = boss->GetSpawnId();
+                    }
+                }
+
+    if (std::vector<BotInstanceRoutePoint> const* rows = key ? nullptr : sBotGuideMgr->GetInstanceRoute(run.MapId))
     {
         for (BotInstanceRoutePoint const& row : *rows)
         {
@@ -7279,7 +7333,7 @@ bool BotDungeonMgr::AdvanceRoute(Player* bot, Run& run, uint32 now, bool movemen
         }
     }
 
-    if (!keyIsRow)
+    if (!keyIsRow && !key)
     {
         // No table row left (or none at all): the runtime spawn-anchor fill -
         // the map-wide nearest live, attackable spawn, an unfinished instance
