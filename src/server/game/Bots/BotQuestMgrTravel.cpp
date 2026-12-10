@@ -4134,6 +4134,59 @@ void BotQuestMgr::CollectRouterParityTargets(std::vector<BotRouter::ParityTarget
     }
 }
 
+bool BotQuestMgr::HearthForNoRoute(Player* bot, State& state, WorldLocation const& dest)
+{
+    constexpr uint32 HEARTHSTONE_ITEM = 6948;
+    constexpr uint32 HEARTHSTONE_SPELL = 8690;
+    constexpr float HOME_MIN_YD = 100.0f;           // a homebind beside the bot leaves it where it is
+    if (!bot || !state.Route || (state.NoRouteHearthStep == state.Step && state.NoRouteHearthRoute == state.Route))
+        return false;
+    if (!bot->IsAlive() || bot->IsInCombat() || bot->GetVehicle() || bot->GetTransport() || bot->IsBeingTeleported())
+        return false;
+    WorldLocation const& home = bot->m_homebind;
+    if (home.GetMapId() == bot->GetMapId() && bot->GetExactDist2d(home) < HOME_MIN_YD)
+        return false;
+    Item* stone = bot->GetItemByEntry(HEARTHSTONE_ITEM);
+    SpellInfo const* hearth = sSpellMgr->GetSpellInfo(HEARTHSTONE_SPELL, DIFFICULTY_NONE);
+    char const* skip = "";
+    if (!stone || !hearth)
+        skip = "no_item";
+    else if (!bot->GetSpellHistory()->IsReady(hearth, stone->GetEntry()))
+        skip = "cooldown";
+    BotRouterResult homeRoute;
+    if (!*skip)
+    {
+        BotGuideStep const* gstep = state.Step < state.Route->Steps.size() ? &state.Route->Steps[state.Step] : nullptr;
+        BotRouterConfig cfg;
+        cfg.CanFly = BotTravelMgr::CanFlyByTravel(bot);
+        if (gstep)
+            cfg.ApplyTravelCfg(gstep->TravelCfg, gstep->NoTravel);
+        BotRouterPos const from{ home.GetMapId(), home.GetPositionX(), home.GetPositionY(), home.GetPositionZ(), 0 };
+        BotRouterPos const to{ dest.GetMapId(), dest.GetPositionX(), dest.GetPositionY(), dest.GetPositionZ(), gstep ? gstep->LocUiMap : 0u };
+        homeRoute = sBotRouter->Plan(bot, from, to, cfg);
+        if (!homeRoute.Found)
+            skip = "no_route_from_home";
+    }
+    state.NoRouteHearthStep = state.Step;
+    state.NoRouteHearthRoute = state.Route;
+    SpellCastResult result = SPELL_FAILED_UNKNOWN;
+    if (!*skip)
+    {
+        if (bot->IsMounted() || bot->HasAuraType(SPELL_AURA_MOUNTED))
+            bot->RemoveAurasByType(SPELL_AURA_MOUNTED);
+        bot->GetMotionMaster()->Clear(MOTION_SLOT_ACTIVE);
+        bot->StopMoving();
+        result = bot->CastSpell(bot, HEARTHSTONE_SPELL, CastSpellExtraArgs(TRIGGERED_NONE).SetCastItem(stone));
+        if (result != SPELL_CAST_OK)
+            skip = "cast_failed";
+    }
+    GuideEv("step", "no_route_hearth", bot, state).Str("result", *skip ? skip : "cast").UInt("cast_result", uint32(result))
+        .UInt("home_map", home.GetMapId()).Real("home_x", home.GetPositionX()).Real("home_y", home.GetPositionY())
+        .UInt("to_map", dest.GetMapId()).Real("to_x", dest.GetPositionX()).Real("to_y", dest.GetPositionY())
+        .Bool("home_found", homeRoute.Found).UInt("home_hops", homeRoute.Hops.size()).Emit();
+    return !*skip;
+}
+
 BotRouterResult BotQuestMgr::PlanRoute(Player* bot, State const& state, WorldLocation const& dest) const
 {
     BotGuideStep const* gstep = state.Route && state.Step < state.Route->Steps.size() ? &state.Route->Steps[state.Step] : nullptr;
@@ -5271,6 +5324,11 @@ void BotQuestMgr::StartStepTravel(Player* bot, State& state, BotGuideStep const&
                 .UInt("entry", exit->GetEntry()).Real("object_x", exit->GetPositionX()).Real("object_y", exit->GetPositionY())
                 .Real("object_z", exit->GetPositionZ()).UInt("landing_map", landing.GetMapId()).Real("landing_x", landing.GetPositionX())
                 .Real("landing_y", landing.GetPositionY()).Real("landing_z", landing.GetPositionZ()).Emit();
+            return;
+        }
+        if (HearthForNoRoute(bot, state, dest))
+        {
+            state.TravelStartedStep = UINT32_MAX;
             return;
         }
         StopForRoute(bot, state, "no_route", Trinity::StringFormat("from map {} ({:.0f}, {:.0f}, {:.0f}) to ({:.0f}, {:.0f}, {:.0f}) for guide '{}' step {}: the router finds no route",
