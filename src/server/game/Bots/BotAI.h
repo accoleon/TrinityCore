@@ -978,6 +978,7 @@ private:
     uint32 _encounterWalkOutSpell = 0;
     float _encounterWalkOutX = 0.0f;
     float _encounterWalkOutY = 0.0f;
+    float _encounterWalkOutZ = 0.0f;
     bool _encounterWalkOutLanded = false;
     bool _encounterWalkOutRefusedLogged = false;
     /// The last encounter stand move order (`EncounterMoveTo`) and its point.

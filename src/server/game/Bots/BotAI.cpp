@@ -7855,6 +7855,21 @@ namespace
             .Real("path_end_x", rejects.EndX).Real("path_end_y", rejects.EndY).Real("path_end_z", rejects.EndZ).Emit();
     }
 
+    /// The floor at (x, y) for a bot standing at its own height. `UpdateAllowedPositionZ` finds none above the bot's
+    /// start (`Map::GetHeight` looks a couple of yards up at most), so a spot on higher ground falls to the ADT
+    /// heightmap, 0 in a dungeon. The floor searched from as high as a walkable slope can rise over the distance is
+    /// taken too, and of the two the one nearer the bot's height is the spot's floor.
+    float EncounterSpotFloor(Player* bot, float x, float y)
+    {
+        float const botZ = bot->GetPositionZ();
+        float own = botZ;
+        bot->UpdateAllowedPositionZ(x, y, own);
+        float const rise = std::min(std::hypot(x - bot->GetPositionX(), y - bot->GetPositionY()), BOT_HAZARD_SPOT_MAX_RISE_YD);
+        float high = botZ + rise;
+        bot->UpdateAllowedPositionZ(x, y, high);
+        return std::fabs(high - botZ) < std::fabs(own - botZ) ? high : own;
+    }
+
     /// The world's say on a geometry-safe spot: a walkable path of sane length, and for a
     /// bot fighting at range a line of sight to its victim from there. `z` receives the spot's floor. In a
     /// dungeon run, a spot inside an un-engaged hostile's aggro radius is no spot (`BotDungeonMgr::MemberMoveAllowed`,
@@ -13080,11 +13095,13 @@ bool BotAI::UpdateEncounterWalkOut()
         {
             _encounterWalkOutX = x;
             _encounterWalkOutY = y;
+            _encounterWalkOutZ = z;
         }
         else
         {
             _encounterWalkOutX = me->GetPositionX();
             _encounterWalkOutY = me->GetPositionY();
+            _encounterWalkOutZ = me->GetPositionZ();
         }
         _encounterWalkOut = true;
         _encounterWalkOutSpell = rule->CastSpell;
@@ -13175,6 +13192,7 @@ bool BotAI::UpdateEncounterWalkOut()
                 continue;
             _encounterWalkOutX = candidate.X;
             _encounterWalkOutY = candidate.Y;
+            _encounterWalkOutZ = z;
             found = true;
             break;
         }
@@ -13201,8 +13219,7 @@ bool BotAI::UpdateEncounterWalkOut()
             .Real("nearest_member_now_yd", nearestMember(me->GetPositionX(), me->GetPositionY())).UInt("tried", tried).Emit();
     }
 
-    float z = me->GetPositionZ();
-    me->UpdateAllowedPositionZ(_encounterWalkOutX, _encounterWalkOutY, z);
+    float const z = _encounterWalkOutZ;
     if (me->GetExactDist2d(_encounterWalkOutX, _encounterWalkOutY) > 1.5f)
         EncounterMoveTo(_encounterWalkOutX, _encounterWalkOutY, z, "walk_out");
     else
@@ -13268,8 +13285,7 @@ bool BotAI::UpdateEncounterTankStand(Unit* target)
         standYd = std::max(standYd - bossOut, noGo.Radius + me->GetCombatReach() + 1.5f);
     float const x = noGo.X + std::cos(noGo.Rule->Stand.Bearing) * standYd;
     float const y = noGo.Y + std::sin(noGo.Rule->Stand.Bearing) * standYd;
-    float z = me->GetPositionZ();
-    me->UpdateAllowedPositionZ(x, y, z);
+    float const z = EncounterSpotFloor(me, x, y);
 
     uint32 const now = getMSTime();
     float const away = me->GetExactDist2d(x, y);
@@ -13400,8 +13416,7 @@ bool BotAI::UpdateEncounterMeleeRim(Unit* target)
         y = noGo.Y + std::sin(angle) * (rim + 0.5f);
         kind = "rim";
     }
-    float z = me->GetPositionZ();
-    me->UpdateAllowedPositionZ(x, y, z);
+    float const z = EncounterSpotFloor(me, x, y);
 
     uint32 const now = getMSTime();
     uint8 const kindKey = found ? 2 : 3;
@@ -13492,7 +13507,7 @@ bool BotAI::UpdateEncounterRoleStand(Unit* target, CombatPosture posture)
     }
     if (!found)
         return false;
-    me->UpdateAllowedPositionZ(x, y, z);
+    z = EncounterSpotFloor(me, x, y);
     if (!healer && !target->IsWithinLOS(x, y, z + 2.0f))
         return false;
 
