@@ -1,0 +1,90 @@
+# Run 45: the four wing 1 bots (wing1-tier.stage) with a default build, each alone on the Raider's Training Dummy (spawn 850249), goal none.
+defaults
+  level 90
+  goal none
+
+bot Halseyhw human male warrior protection
+  spec protection
+  .bots give Halseyhw 271456 1 0 6652;12842;13440;13692;13696;13698 0
+  .bots give Halseyhw 273781 1 0 40;12699;12846;13440;13668 1
+  .bots give Halseyhw 271454 1 0 6652;12849;13440;13694;13697 2
+  .bots give Halseyhw 271459 1 0 43;12844;13440;13690;13698 4
+  .bots give Halseyhw 268259 1 0 6652;12846;13333;13662;13696 5
+  .bots give Halseyhw 273776 1 0 6652;11215;12699;12835;13662 6
+  .bots give Halseyhw 193728 1 0 6652;12699;12843;13440;13662 7
+  .bots give Halseyhw 237834 1 0 8793;12214;12497;13667;13696;13751;13836;14001 8
+  .bots give Halseyhw 271457 1 0 6652;12846;13440;13691;13697 9
+  .bots give Halseyhw 272147 1 0 6652;12841;13668 10
+  .bots give Halseyhw 158366 1 0 6652;12699;12843;13440;13668 11
+  .bots give Halseyhw 250245 1 0 6652;12699;12846;13440 12
+  .bots give Halseyhw 250229 1 0 6652;12699;12846;13440 13
+  .bots give Halseyhw 156047 1 0 40;7756;8902;12699;12843;13662 14
+  .bots give Halseyhw 237839 1 0 8790;8960;12214;12497;12693;13751;13836;14001 15
+  .bots give Halseyhw 237831 1 0 8790;8960;12214;12384;12497;13751;13836;14001 16
+  at 0 -8749 358.5 101.4
+  .bots teleport Halseyhw -8749 358.5 101.4 0
+  .bots target Halseyhw victim spawn 850249
+
+bot Joelhw human male warlock affliction
+  spec affliction
+  .bots give Joelhw 271546 1 0 6652;12846;13692;13696;13698 0
+  .bots give Joelhw 272228 1 0 6652;12845;13668 1
+  .bots give Joelhw 271544 1 0 1558;6652;12841;13694;13697 2
+  .bots give Joelhw 271549 1 0 1574;6652;12846;13690;13698 4
+  .bots give Joelhw 272237 1 0 6652;12842;13662;13696 5
+  .bots give Joelhw 271545 1 0 1574;6652;12846;13693;13698 6
+  .bots give Joelhw 272232 1 0 6652;12838;13662 7
+  .bots give Joelhw 272238 1 0 6652;12842;13662;13696 8
+  .bots give Joelhw 271547 1 0 6652;12842;13691;13697 9
+  .bots give Joelhw 272150 1 0 6652;12846;13668 10
+  .bots give Joelhw 251513 1 0 8960;12214;12497;13667;13751;13836;14001 11
+  .bots give Joelhw 251792 1 0 6652;12846 12
+  .bots give Joelhw 274493 1 0 6652;12844 13
+  .bots give Joelhw 272226 1 0 6652;12846;13662 14
+  .bots give Joelhw 272266 1 0 6652;12846 15
+  .bots give Joelhw 272275 1 0 6652;12846 16
+  at 0 -8747 359.6 101.4
+  .bots teleport Joelhw -8747 359.6 101.4 0
+  .bots target Joelhw victim spawn 850249
+
+bot Andershw human male monk windwalker
+  spec windwalker
+  .bots give Andershw 271519 1 0 1571;6652;12849;13692;13696;13698 0
+  .bots give Andershw 272229 1 0 6652;12846;13668 1
+  .bots give Andershw 271517 1 0 1587;6652;12854;13440;13694;13697 2
+  .bots give Andershw 271522 1 0 6652;12846;13690;13698 4
+  .bots give Andershw 271516 1 0 1564;6652;12843;13696 5
+  .bots give Andershw 271518 1 0 1564;6652;12843;13440;13693;13698 6
+  .bots give Andershw 244569 1 0 8793;8960;12214;12384;12497;13667;13751;13836;14001 7
+  .bots give Andershw 244576 1 0 8790;12214;12497;12715;13667;13696;13751;13835;14001 8
+  .bots give Andershw 271520 1 0 6652;12844;13440;13691;13697 9
+  .bots give Andershw 240949 1 0 8792;12214;12497;13667;13751;13836;14001 10
+  .bots give Andershw 159459 1 0 6652;12699;12843;13440;13668 11
+  .bots give Andershw 270164 1 0 6652;12846;13333 12
+  .bots give Andershw 273796 1 0 6652;12699;12843;13440 13
+  .bots give Andershw 251190 1 0 6652;12699;12842;13440;13662 14
+  .bots give Andershw 268215 1 0 6652;12846;13333;13846 15
+  at 0 -8745 360.7 101.4
+  .bots teleport Andershw -8745 360.7 101.4 0
+  .bots target Andershw victim spawn 850249
+
+bot Korbanhw human male priest discipline
+  spec discipline
+  .bots give Korbanhw 271555 1 0 6652;12846;13692;13696;13698 0
+  .bots give Korbanhw 272228 1 0 40;11215;12835;13668 1
+  .bots give Korbanhw 271553 1 0 6652;12849;13334;13694;13697 2
+  .bots give Korbanhw 271558 1 0 6652;12838;13690;13698 4
+  .bots give Korbanhw 268232 1 0 6652;12849;13334;13662;13696 5
+  .bots give Korbanhw 271554 1 0 6652;12846;13334;13693;13698 6
+  .bots give Korbanhw 272232 1 0 6652;12846;13662 7
+  .bots give Korbanhw 272238 1 0 6652;12841;13662;13695 8
+  .bots give Korbanhw 271556 1 0 6652;12846;13691;13697 9
+  .bots give Korbanhw 171699 1 0 7756;8902;12699;12845;13668 10
+  .bots give Korbanhw 272148 1 0 6652;11215;12838;13668 11
+  .bots give Korbanhw 274493 1 0 6652;12844 12
+  .bots give Korbanhw 274493 1 0 6652;12838 13
+  .bots give Korbanhw 259360 1 0 6652;12830;13662 14
+  .bots give Korbanhw 272273 1 0 6652;12846 15
+  at 0 -8743 361.8 101.4
+  .bots teleport Korbanhw -8743 361.8 101.4 0
+  .bots target Korbanhw victim spawn 850249

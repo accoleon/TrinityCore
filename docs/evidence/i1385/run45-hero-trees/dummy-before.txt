@@ -1,0 +1,58 @@
+# dummy.stage before (default builds of the bot_talent_named_build / bot_talent_build tables), 180 s from the first dummy hit; python3 -I dummy_mix.py <bots-events.sqlite> 0 180 Halseyhw Joelhw Andershw Korbanhw
+Halseyhw (guid 91): 28748 dps over 180 s from the first dummy hit; 143 casts, 47.7/min
+     spell      damage share%  hits casts
+      6572     3310350   64.0   104   104
+    236282      747905   14.5    92     0
+     23922      504859    9.8    20    21
+   1300690      356346    6.9    51     0
+    385954      245523    4.7     4     0
+    202168        9662    0.2     2     2
+  casts without own damage: 436358x6, 385952x4, 107574x3, 1160x2, 871x1
+  refused: 
+  not_cast gates: 1160 strike_hazard x18
+
+Joelhw (guid 92): 72442 dps over 180 s from the first dummy hit; 107 casts, 35.7/min
+     spell      damage share%  hits casts
+   1259790     2988073   22.9   127    42
+    198590     2898839   22.2   215    43
+    449826     2243340   17.2    40     0
+     48181     1056552    8.1    10    10
+    146739     1019166    7.8   175     0
+       980      852337    6.5   132    10
+   1278047      717510    5.5     7     0
+    450538      630463    4.8   233     0
+    453176      316430    2.4    53     0
+    449801      312814    2.4     5     0
+       172        3946    0.0     1     1
+  casts without own damage: 104773x1
+  refused: 
+  not_cast gates: 205180 strike_hazard x33, 1257052 strike_hazard x33
+
+Andershw: no dummy hits
+Korbanhw (guid 94): 13742 dps over 180 s from the first dummy hit; 141 casts, 47.0/min
+     spell      damage share%  hits casts
+       585     1654909   66.9   114   114
+     47666      490624   19.8    76     0
+      8092      171405    6.9     4     4
+    447448       93409    3.8    41     0
+       589       63187    2.6    27     2
+  casts without own damage: 47540x20, 17x1
+  refused: 
+  not_cast gates: 
+
+
+# Andershw: the stage's target line did not register (the bot ignored the dummy until a second 'bots target Andershw victim spawn 850249'); window from its first hit
+Andershw (guid 93): 55802 dps over 180 s from the first dummy hit; 151 casts, 50.3/min
+     spell      damage share%  hits casts
+    117418     2338869   23.3    55     0
+    185099     1861121   18.5    26     0
+    107270     1727171   17.2    81     0
+    100780     1614247   16.1    40    40
+    100784     1236318   12.3    47    48
+    451839      938938    9.3    18     0
+    228649      270105    2.7    37     0
+    113656       57534    0.6    10    10
+  casts without own damage: 107428x26, 101546x21, 1249625x4, 115203x2
+  refused: 322109 SPELL_FAILED_TARGET_AURASTATE x37, 100780 SPELL_FAILED_NO_POWER x14
+  not_cast gates: 
+
