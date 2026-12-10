@@ -2542,6 +2542,130 @@ class spell_dk_exterminate_buff : public AuraScript
     }
 };
 
+namespace FrostKillingMachine
+{
+    static constexpr uint32 KillingMachine          = 51124;
+    static constexpr uint32 KillingStreakTalent     = 1230153;
+    static constexpr uint32 KillingStreakHaste      = 1230916;
+    static constexpr uint32 BonegrinderTalent       = 377098;
+    static constexpr uint32 BonegrinderCrit         = 377101;
+    static constexpr uint32 BonegrinderFrost        = 377103;
+    static constexpr uint32 MurderousEfficiency     = 207061;
+    static constexpr uint32 MurderousEfficiencyRune = 207062;
+
+    // Obliterate's hits are trigger effects with a 10-20 ms delay: the stacks are consumed after them, so
+    // Killing Machine's crit, school and crit damage modifiers reach every hit of the cast.
+    static constexpr Milliseconds ConsumeDelay = 50ms;
+
+    // Every stack goes at once (Killing Streak); one Bonegrinder step and one Murderous Efficiency roll per stack.
+    static void Consume(Unit* caster)
+    {
+        Aura* killingMachine = caster->GetAura(KillingMachine, caster->GetGUID());
+        if (!killingMachine)
+            return;
+        uint8 const stacks = killingMachine->GetStackAmount();
+        killingMachine->Remove();
+
+        CastSpellExtraArgs const args(TRIGGERED_FULL_MASK);
+        if (caster->HasAura(KillingStreakTalent))
+            for (uint8 i = 0; i < stacks; ++i)
+                caster->CastSpell(caster, KillingStreakHaste, args);
+
+        if (caster->HasAura(BonegrinderTalent))
+        {
+            SpellInfo const* critInfo = sSpellMgr->GetSpellInfo(BonegrinderCrit, DIFFICULTY_NONE);
+            uint32 const capStacks = critInfo && critInfo->StackAmount > 1 ? critInfo->StackAmount - 1 : 0;
+            Aura* crit = caster->GetAura(BonegrinderCrit, caster->GetGUID());
+            if (crit && capStacks && crit->GetStackAmount() >= capStacks)
+            {
+                crit->Remove();
+                caster->CastSpell(caster, BonegrinderFrost, args);
+            }
+            else
+                caster->CastSpell(caster, BonegrinderCrit, args);
+        }
+
+        if (AuraEffect const* efficiency = caster->GetAuraEffect(MurderousEfficiency, EFFECT_0))
+            for (uint8 i = 0; i < stacks; ++i)
+                if (roll_chance(efficiency->GetAmount()))
+                    caster->CastSpell(caster, MurderousEfficiencyRune, args);
+    }
+}
+
+// 49020 - Obliterate, 207230 - Frostscythe: consume all Killing Machine stacks
+class spell_dk_killing_machine_consume : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ FrostKillingMachine::KillingMachine, FrostKillingMachine::KillingStreakHaste,
+            FrostKillingMachine::BonegrinderCrit, FrostKillingMachine::BonegrinderFrost, FrostKillingMachine::MurderousEfficiencyRune });
+    }
+
+    void HandleAfterCast() const
+    {
+        Unit* caster = GetCaster();
+        if (!caster->HasAura(FrostKillingMachine::KillingMachine, caster->GetGUID()))
+            return;
+        caster->m_Events.AddEventAtOffset([caster]() { FrostKillingMachine::Consume(caster); }, FrostKillingMachine::ConsumeDelay);
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_dk_killing_machine_consume::HandleAfterCast);
+    }
+};
+
+// 47568 - Empower Rune Weapon: grants Killing Machine
+class spell_dk_empower_rune_weapon_killing_machine : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ FrostKillingMachine::KillingMachine });
+    }
+
+    void HandleAfterCast() const
+    {
+        Unit* caster = GetCaster();
+        caster->CastSpell(caster, FrostKillingMachine::KillingMachine, CastSpellExtraArgsInit{
+            .TriggerFlags = TRIGGERED_FULL_MASK,
+            .TriggeringSpell = GetSpell()
+        });
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_dk_empower_rune_weapon_killing_machine::HandleAfterCast);
+    }
+};
+
+// 51128 - Killing Machine (talent): 4 procs per minute on any auto attack; under Might of the Frozen Wastes every auto
+// attack critical strike grants it
+class spell_dk_killing_machine_talent : public AuraScript
+{
+    static constexpr uint32 MightOfTheFrozenWastes = 81333;
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ FrostKillingMachine::KillingMachine });
+    }
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        Unit* target = GetTarget();
+        if ((eventInfo.GetHitMask() & PROC_HIT_CRITICAL) && target->HasAura(MightOfTheFrozenWastes))
+        {
+            target->CastSpell(target, FrostKillingMachine::KillingMachine, TRIGGERED_FULL_MASK);
+            return false;
+        }
+        return true;
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_dk_killing_machine_talent::CheckProc);
+    }
+};
+
 void AddSC_deathknight_spell_scripts()
 {
     RegisterSpellScript(spell_dk_reapers_mark_aura);
@@ -2549,6 +2673,9 @@ void AddSC_deathknight_spell_scripts()
     RegisterSpellScript(spell_dk_reapers_mark_exterminate);
     RegisterSpellScript(spell_dk_obliterate_exterminate);
     RegisterSpellScript(spell_dk_exterminate_buff);
+    RegisterSpellScript(spell_dk_killing_machine_consume);
+    RegisterSpellScript(spell_dk_empower_rune_weapon_killing_machine);
+    RegisterSpellScript(spell_dk_killing_machine_talent);
     RegisterSpellScript(spell_dk_deathbringer_spec_damage);
     RegisterSpellScript(spell_dk_advantage_t10_4p);
     RegisterSpellScript(spell_dk_anti_magic_shell);
