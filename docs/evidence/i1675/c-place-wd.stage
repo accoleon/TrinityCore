@@ -1,0 +1,9 @@
+# Scenario (c), step 1: an Elemental shaman at level 90 on its default named build, about 37 yd from the Agitated
+# Thorntalon (237201, faction 14, phase 0) spawns 11000795/11000808/11000816 on map 2694, out of their reach, goal none.
+defaults
+  level 90
+  goal none
+
+bot Argyllwd dwarf male shaman elemental
+  spec elemental
+  at 2694 -70 -2160 1176

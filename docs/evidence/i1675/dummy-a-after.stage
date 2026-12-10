@@ -1,0 +1,55 @@
+# Scenario (a): ten bots of mixed classes and specs, level 90, no talents line (the spec's default named build),
+# placed beside the Stormwind target dummy (spawn 850249) and set on it at once.
+defaults
+  level 90
+  goal none
+
+bot Argylluc dwarf male shaman elemental
+  spec elemental
+  at 0 -8757 344.0 101.2
+  .bots target Argylluc victim spawn 850249
+
+bot Wararmuc human male warrior arms
+  spec arms
+  at 0 -8757 346.5 101.2
+  .bots target Wararmuc victim spawn 850249
+
+bot Palretuc human male paladin retribution
+  spec retribution
+  at 0 -8757 349.0 101.2
+  .bots target Palretuc victim spawn 850249
+
+bot Hunmmuc human male hunter marksmanship
+  spec marksmanship
+  at 0 -8757 351.5 101.2
+  .bots target Hunmmuc victim spawn 850249
+
+bot Prishuc human male priest shadow
+  spec shadow
+  at 0 -8757 354.0 101.2
+  .bots target Prishuc victim spawn 850249
+
+bot Magfiruc human male mage fire
+  spec fire
+  at 0 -8757 356.5 101.2
+  .bots target Magfiruc victim spawn 850249
+
+bot Lockdeuc human male warlock destruction
+  spec destruction
+  at 0 -8757 359.0 101.2
+  .bots target Lockdeuc victim spawn 850249
+
+bot Dhhavuc nightelf male demonhunter havoc
+  spec havoc
+  at 0 -8757 361.5 101.2
+  .bots target Dhhavuc victim spawn 850249
+
+bot Kozaluc dracthyr alliance male evoker devastation
+  spec devastation
+  at 0 -8757 364.0 101.2
+  .bots target Kozaluc victim spawn 850249
+
+bot Monkwwuc human male monk windwalker
+  spec windwalker
+  at 0 -8757 366.5 101.2
+  .bots target Monkwwuc victim spawn 850249

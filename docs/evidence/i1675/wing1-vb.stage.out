@@ -1,0 +1,664 @@
+L8 ok 10 Agdemvb create 3 7 0 | Created bot 'Agdemvb' (guid Player-1-00000096) on game account 2#94, mode staged.
+L8 ok 1 Agdemvb login | Bot 'Agdemvb' is logging in (roster: enabled).
+L5 ok 168 Agdemvb level 90 | Bot 'Agdemvb' level 1 -> 90.
+L9 ok 0 Agdemvb spec 264 | Bot 'Agdemvb' specialization: restoration.
+L35 ok 179 Yvesvb create 1 9 0 | Created bot 'Yvesvb' (guid Player-1-00000097) on game account 2#95, mode staged.
+L35 ok 1 Yvesvb login | Bot 'Yvesvb' is logging in (roster: enabled).
+L60 ok 179 Sarsamvb create 4 11 0 | Created bot 'Sarsamvb' (guid Player-1-00000098) on game account 2#96, mode staged.
+L60 ok 1 Sarsamvb login | Bot 'Sarsamvb' is logging in (roster: enabled).
+L6 waited 33 Agdemvb talent build before goal | applied (spec 264, level 90)
+L6 ok 33 Agdemvb goal raiding | Bot 'Agdemvb' goal set to 'raiding'.
+L10 ok 0 Agdemvb .bots give Agdemvb 271483 1 0 6652;12846;13692;13696;13698 0 | Gave 1 x item 271483 (item level 321) to 'Agdemvb'. / Equipped item 271483 in slot 0 of 'Agdemvb'.
+L11 ok 0 Agdemvb .bots give Agdemvb 272228 1 0 6652;12846;13668 1 | Gave 1 x item 272228 (item level 321) to 'Agdemvb'. / Equipped item 272228 in slot 1 of 'Agdemvb'.
+L12 ok 0 Agdemvb .bots give Agdemvb 271481 1 0 6652;12846;13334;13694;13697 2 | Gave 1 x item 271481 (item level 321) to 'Agdemvb'. / Equipped item 271481 in slot 2 of 'Agdemvb'.
+L13 ok 0 Agdemvb .bots give Agdemvb 271486 1 0 6652;12846;13690;13698 4 | Gave 1 x item 271486 (item level 321) to 'Agdemvb'. / Equipped item 271486 in slot 4 of 'Agdemvb'.
+L14 ok 0 Agdemvb .bots give Agdemvb 272253 1 0 6652;12838;13662;13695 5 | Gave 1 x item 272253 (item level 308) to 'Agdemvb'. / Equipped item 272253 in slot 5 of 'Agdemvb'.
+L15 ok 0 Agdemvb .bots give Agdemvb 271482 1 0 6652;12846;13693;13698 6 | Gave 1 x item 271482 (item level 321) to 'Agdemvb'. / Equipped item 271482 in slot 6 of 'Agdemvb'.
+L16 ok 0 Agdemvb .bots give Agdemvb 268233 1 0 6652;12846;13334;13662 7 | Gave 1 x item 268233 (item level 321) to 'Agdemvb'. / Equipped item 268233 in slot 7 of 'Agdemvb'.
+L17 ok 0 Agdemvb .bots give Agdemvb 156029 1 0 7756;8902;12699;12846;13662;13695 8 | Gave 1 x item 156029 (item level 321) to 'Agdemvb'. / Equipped item 156029 in slot 8 of 'Agdemvb'.
+L18 ok 0 Agdemvb .bots give Agdemvb 271484 1 0 6652;12846;13334;13691;13697 9 | Gave 1 x item 271484 (item level 321) to 'Agdemvb'. / Equipped item 271484 in slot 9 of 'Agdemvb'.
+L19 ok 0 Agdemvb .bots give Agdemvb 272150 1 0 6652;12846;13668 10 | Gave 1 x item 272150 (item level 321) to 'Agdemvb'. / Equipped item 272150 in slot 10 of 'Agdemvb'.
+L20 ok 1 Agdemvb .bots give Agdemvb 272149 1 0 6652;12842;13668 11 | Gave 1 x item 272149 (item level 308) to 'Agdemvb'. / Equipped item 272149 in slot 11 of 'Agdemvb'.
+L21 ok 1 Agdemvb .bots give Agdemvb 270175 1 0 6652;12838;13333 12 | Gave 1 x item 270175 (item level 308) to 'Agdemvb'. / Equipped item 270175 in slot 12 of 'Agdemvb'.
+L22 ok 1 Agdemvb .bots give Agdemvb 274493 1 0 6652;12846 13 | Gave 1 x item 274493 (item level 321) to 'Agdemvb'. / Equipped item 274493 in slot 13 of 'Agdemvb'.
+L23 ok 1 Agdemvb .bots give Agdemvb 239656 1 0 8793;8960;12214;12384;12497;13667;13751;13836;14001 14 | Gave 1 x item 239656 (item level 331) to 'Agdemvb'. / Equipped item 239656 in slot 14 of 'Agdemvb'.
+L24 ok 1 Agdemvb .bots give Agdemvb 237850 1 0 8793;8960;12214;12497;13751;13771;13836;14001 15 | Gave 1 x item 237850 (item level 331) to 'Agdemvb'. / Equipped item 237850 in slot 15 of 'Agdemvb'.
+L25 fail 1 Agdemvb .bots give Agdemvb 272269 1 0 43;12846 16 | Gave 1 x item 272269 (item level 321) to 'Agdemvb'. / Bot 'Agdemvb' cannot equip item 272269 in slot 16: inventory result 20.
+L26 ok 1 Agdemvb .bots give Agdemvb 272228 1 0 6652;12846;13668 1 | Gave 1 x item 272228 (item level 321) to 'Agdemvb'. / Equipped item 272228 in slot 1 of 'Agdemvb'.
+L27 ok 1 Agdemvb .bots give Agdemvb 271481 1 0 6652;12846;13334;13694;13697 2 | Gave 1 x item 271481 (item level 321) to 'Agdemvb'. / Equipped item 271481 in slot 2 of 'Agdemvb'.
+L28 ok 1 Agdemvb .bots give Agdemvb 271486 1 0 6652;12846;13690;13698 4 | Gave 1 x item 271486 (item level 321) to 'Agdemvb'. / Equipped item 271486 in slot 4 of 'Agdemvb'.
+L29 ok 1 Agdemvb .bots give Agdemvb 272253 1 0 6652;12838;13662;13695 5 | Gave 1 x item 272253 (item level 308) to 'Agdemvb'. / Equipped item 272253 in slot 5 of 'Agdemvb'.
+L30 ok 1 Agdemvb .bots give Agdemvb 271482 1 0 6652;12846;13693;13698 6 | Gave 1 x item 271482 (item level 321) to 'Agdemvb'. / Equipped item 271482 in slot 6 of 'Agdemvb'.
+L31 ok 1 Agdemvb .bots give Agdemvb 268233 1 0 6652;12846;13334;13662 7 | Gave 1 x item 268233 (item level 321) to 'Agdemvb'. / Equipped item 268233 in slot 7 of 'Agdemvb'.
+L32 ok 1 Agdemvb .bots give Agdemvb 156029 1 0 7756;8902;12699;12846;13662;13695 8 | Gave 1 x item 156029 (item level 321) to 'Agdemvb'. / Equipped item 156029 in slot 8 of 'Agdemvb'.
+L33 ok 1 Agdemvb .bots give Agdemvb 271484 1 0 6652;12846;13334;13691;13697 9 | Gave 1 x item 271484 (item level 321) to 'Agdemvb'. / Equipped item 271484 in slot 9 of 'Agdemvb'.
+L5 ok 35 Yvesvb level 90 | Bot 'Yvesvb' level 1 -> 90.
+L36 ok 2 Yvesvb spec 265 | Bot 'Yvesvb' specialization: affliction.
+L5 ok 35 Sarsamvb level 90 | Bot 'Sarsamvb' level 1 -> 90.
+L61 ok 3 Sarsamvb spec 102 | Bot 'Sarsamvb' specialization: balance.
+L87 ok 214 Halseyvb create 1 1 0 | Created bot 'Halseyvb' (guid Player-1-00000099) on game account 2#97, mode staged.
+L87 ok 3 Halseyvb login | Bot 'Halseyvb' is logging in (roster: enabled).
+L6 waited 18 Yvesvb talent build before goal | applied (spec 265, level 90)
+L6 ok 18 Yvesvb goal raiding | Bot 'Yvesvb' goal set to 'raiding'.
+L37 ok 0 Yvesvb .bots give Yvesvb 271546 1 0 6652;12846;13692;13696;13698 0 | Gave 1 x item 271546 (item level 321) to 'Yvesvb'. / Equipped item 271546 in slot 0 of 'Yvesvb'.
+L38 ok 0 Yvesvb .bots give Yvesvb 272228 1 0 6652;12845;13668 1 | Gave 1 x item 272228 (item level 318) to 'Yvesvb'. / Equipped item 272228 in slot 1 of 'Yvesvb'.
+L39 ok 0 Yvesvb .bots give Yvesvb 271544 1 0 1558;6652;12841;13694;13697 2 | Gave 1 x item 271544 (item level 305) to 'Yvesvb'. / Equipped item 271544 in slot 2 of 'Yvesvb'.
+L40 ok 0 Yvesvb .bots give Yvesvb 271549 1 0 1574;6652;12846;13690;13698 4 | Gave 1 x item 271549 (item level 321) to 'Yvesvb'. / Equipped item 271549 in slot 4 of 'Yvesvb'.
+L41 ok 0 Yvesvb .bots give Yvesvb 272237 1 0 6652;12842;13662;13696 5 | Gave 1 x item 272237 (item level 308) to 'Yvesvb'. / Equipped item 272237 in slot 5 of 'Yvesvb'.
+L42 ok 0 Yvesvb .bots give Yvesvb 271545 1 0 1574;6652;12846;13693;13698 6 | Gave 1 x item 271545 (item level 321) to 'Yvesvb'. / Equipped item 271545 in slot 6 of 'Yvesvb'.
+L43 ok 0 Yvesvb .bots give Yvesvb 272232 1 0 6652;12838;13662 7 | Gave 1 x item 272232 (item level 308) to 'Yvesvb'. / Equipped item 272232 in slot 7 of 'Yvesvb'.
+L44 ok 0 Yvesvb .bots give Yvesvb 272238 1 0 6652;12842;13662;13696 8 | Gave 1 x item 272238 (item level 308) to 'Yvesvb'. / Equipped item 272238 in slot 8 of 'Yvesvb'.
+L45 ok 0 Yvesvb .bots give Yvesvb 271547 1 0 6652;12842;13691;13697 9 | Gave 1 x item 271547 (item level 308) to 'Yvesvb'. / Equipped item 271547 in slot 9 of 'Yvesvb'.
+L46 ok 0 Yvesvb .bots give Yvesvb 272150 1 0 6652;12846;13668 10 | Gave 1 x item 272150 (item level 321) to 'Yvesvb'. / Equipped item 272150 in slot 10 of 'Yvesvb'.
+L47 ok 0 Yvesvb .bots give Yvesvb 251513 1 0 8960;12214;12497;13667;13751;13836;14001 11 | Gave 1 x item 251513 (item level 331) to 'Yvesvb'. / Equipped item 251513 in slot 11 of 'Yvesvb'.
+L48 ok 0 Yvesvb .bots give Yvesvb 251792 1 0 6652;12846 12 | Gave 1 x item 251792 (item level 321) to 'Yvesvb'. / Equipped item 251792 in slot 12 of 'Yvesvb'.
+L49 ok 0 Yvesvb .bots give Yvesvb 274493 1 0 6652;12844 13 | Gave 1 x item 274493 (item level 315) to 'Yvesvb'. / Equipped item 274493 in slot 13 of 'Yvesvb'.
+L50 ok 0 Yvesvb .bots give Yvesvb 272226 1 0 6652;12846;13662 14 | Gave 1 x item 272226 (item level 321) to 'Yvesvb'. / Equipped item 272226 in slot 14 of 'Yvesvb'.
+L51 ok 0 Yvesvb .bots give Yvesvb 272266 1 0 6652;12846 15 | Gave 1 x item 272266 (item level 321) to 'Yvesvb'. / Equipped item 272266 in slot 15 of 'Yvesvb'.
+L52 ok 0 Yvesvb .bots give Yvesvb 272275 1 0 6652;12846 16 | Gave 1 x item 272275 (item level 321) to 'Yvesvb'. / Equipped item 272275 in slot 16 of 'Yvesvb'.
+L53 ok 1 Yvesvb .bots give Yvesvb 272228 1 0 6652;12845;13668 1 | Gave 1 x item 272228 (item level 318) to 'Yvesvb'. / Equipped item 272228 in slot 1 of 'Yvesvb'.
+L54 ok 1 Yvesvb .bots give Yvesvb 271544 1 0 1558;6652;12841;13694;13697 2 | Gave 1 x item 271544 (item level 305) to 'Yvesvb'. / Equipped item 271544 in slot 2 of 'Yvesvb'.
+L55 ok 1 Yvesvb .bots give Yvesvb 271549 1 0 1574;6652;12846;13690;13698 4 | Gave 1 x item 271549 (item level 321) to 'Yvesvb'. / Equipped item 271549 in slot 4 of 'Yvesvb'.
+L56 ok 1 Yvesvb .bots give Yvesvb 272237 1 0 6652;12842;13662;13696 5 | Gave 1 x item 272237 (item level 308) to 'Yvesvb'. / Equipped item 272237 in slot 5 of 'Yvesvb'.
+L57 ok 1 Yvesvb .bots give Yvesvb 271545 1 0 1574;6652;12846;13693;13698 6 | Gave 1 x item 271545 (item level 321) to 'Yvesvb'. / Equipped item 271545 in slot 6 of 'Yvesvb'.
+L58 ok 1 Yvesvb .bots give Yvesvb 272232 1 0 6652;12838;13662 7 | Gave 1 x item 272232 (item level 308) to 'Yvesvb'. / Equipped item 272232 in slot 7 of 'Yvesvb'.
+L6 waited 18 Sarsamvb talent build before goal | applied (spec 102, level 90)
+L6 ok 19 Sarsamvb goal raiding | Bot 'Sarsamvb' goal set to 'raiding'.
+L62 ok 1 Sarsamvb .bots give Sarsamvb 271528 1 0 6652;12846;13692;13696;13698 0 | Gave 1 x item 271528 (item level 321) to 'Sarsamvb'. / Equipped item 271528 in slot 0 of 'Sarsamvb'.
+L63 ok 1 Sarsamvb .bots give Sarsamvb 272229 1 0 40;12834;13668 1 | Gave 1 x item 272229 (item level 295) to 'Sarsamvb'. / Equipped item 272229 in slot 1 of 'Sarsamvb'.
+L64 ok 1 Sarsamvb .bots give Sarsamvb 271526 1 0 6652;12846;13694;13697 2 | Gave 1 x item 271526 (item level 321) to 'Sarsamvb'. / Equipped item 271526 in slot 2 of 'Sarsamvb'.
+L65 ok 1 Sarsamvb .bots give Sarsamvb 271531 1 0 6652;12846;13690;13698 4 | Gave 1 x item 271531 (item level 321) to 'Sarsamvb'. / Equipped item 271531 in slot 4 of 'Sarsamvb'.
+L66 ok 1 Sarsamvb .bots give Sarsamvb 272245 1 0 6652;12846;13662;13696 5 | Gave 1 x item 272245 (item level 321) to 'Sarsamvb'. / Equipped item 272245 in slot 5 of 'Sarsamvb'.
+L67 ok 1 Sarsamvb .bots give Sarsamvb 271527 1 0 41;12846;13693;13698 6 | Gave 1 x item 271527 (item level 321) to 'Sarsamvb'. / Equipped item 271527 in slot 6 of 'Sarsamvb'.
+L68 ok 1 Sarsamvb .bots give Sarsamvb 272240 1 0 40;12838;13662 7 | Gave 1 x item 272240 (item level 308) to 'Sarsamvb'. / Equipped item 272240 in slot 7 of 'Sarsamvb'.
+L69 ok 1 Sarsamvb .bots give Sarsamvb 272246 1 0 6652;12846;13662;13696 8 | Gave 1 x item 272246 (item level 321) to 'Sarsamvb'. / Equipped item 272246 in slot 8 of 'Sarsamvb'.
+L70 ok 1 Sarsamvb .bots give Sarsamvb 271529 1 0 6652;12846;13691;13697 9 | Gave 1 x item 271529 (item level 321) to 'Sarsamvb'. / Equipped item 271529 in slot 9 of 'Sarsamvb'.
+L71 ok 1 Sarsamvb .bots give Sarsamvb 272147 1 0 6652;12846;13668 10 | Gave 1 x item 272147 (item level 321) to 'Sarsamvb'. / Equipped item 272147 in slot 10 of 'Sarsamvb'.
+L72 ok 1 Sarsamvb .bots give Sarsamvb 272150 1 0 6652;12841;13668 11 | Gave 1 x item 272150 (item level 305) to 'Sarsamvb'. / Equipped item 272150 in slot 11 of 'Sarsamvb'.
+L73 ok 2 Sarsamvb .bots give Sarsamvb 270164 1 0 6652;12838;13333 12 | Gave 1 x item 270164 (item level 308) to 'Sarsamvb'. / Equipped item 270164 in slot 12 of 'Sarsamvb'.
+L74 ok 2 Sarsamvb .bots give Sarsamvb 274493 1 0 6652;12846 13 | Gave 1 x item 274493 (item level 321) to 'Sarsamvb'. / Equipped item 274493 in slot 13 of 'Sarsamvb'.
+L75 ok 2 Sarsamvb .bots give Sarsamvb 272230 1 0 6652;12841;13662 14 | Gave 1 x item 272230 (item level 305) to 'Sarsamvb'. / Equipped item 272230 in slot 14 of 'Sarsamvb'.
+L76 ok 2 Sarsamvb .bots give Sarsamvb 271092 1 0 6652;12853;13334 15 | Gave 1 x item 271092 (item level 331) to 'Sarsamvb'. / Equipped item 271092 in slot 15 of 'Sarsamvb'.
+L77 ok 2 Sarsamvb .bots give Sarsamvb 272275 1 0 6652;12846 16 | Gave 1 x item 272275 (item level 321) to 'Sarsamvb'. / Equipped item 272275 in slot 16 of 'Sarsamvb'.
+L78 ok 2 Sarsamvb .bots give Sarsamvb 272229 1 0 40;12834;13668 1 | Gave 1 x item 272229 (item level 295) to 'Sarsamvb'. / Equipped item 272229 in slot 1 of 'Sarsamvb'.
+L79 ok 2 Sarsamvb .bots give Sarsamvb 271526 1 0 6652;12846;13694;13697 2 | Gave 1 x item 271526 (item level 321) to 'Sarsamvb'. / Equipped item 271526 in slot 2 of 'Sarsamvb'.
+L80 ok 2 Sarsamvb .bots give Sarsamvb 271531 1 0 6652;12846;13690;13698 4 | Gave 1 x item 271531 (item level 321) to 'Sarsamvb'. / Equipped item 271531 in slot 4 of 'Sarsamvb'.
+L81 ok 2 Sarsamvb .bots give Sarsamvb 272245 1 0 6652;12846;13662;13696 5 | Gave 1 x item 272245 (item level 321) to 'Sarsamvb'. / Equipped item 272245 in slot 5 of 'Sarsamvb'.
+L82 ok 2 Sarsamvb .bots give Sarsamvb 271527 1 0 41;12846;13693;13698 6 | Gave 1 x item 271527 (item level 321) to 'Sarsamvb'. / Equipped item 271527 in slot 6 of 'Sarsamvb'.
+L83 ok 2 Sarsamvb .bots give Sarsamvb 272240 1 0 40;12838;13662 7 | Gave 1 x item 272240 (item level 308) to 'Sarsamvb'. / Equipped item 272240 in slot 7 of 'Sarsamvb'.
+L84 ok 2 Sarsamvb .bots give Sarsamvb 272246 1 0 6652;12846;13662;13696 8 | Gave 1 x item 272246 (item level 321) to 'Sarsamvb'. / Equipped item 272246 in slot 8 of 'Sarsamvb'.
+L85 ok 2 Sarsamvb .bots give Sarsamvb 271529 1 0 6652;12846;13691;13697 9 | Gave 1 x item 271529 (item level 321) to 'Sarsamvb'. / Equipped item 271529 in slot 9 of 'Sarsamvb'.
+L5 ok 20 Halseyvb level 90 | Bot 'Halseyvb' level 1 -> 90.
+L88 ok 3 Halseyvb spec 73 | Bot 'Halseyvb' specialization: protection.
+L106 ok 232 Fanleyvb create 1 2 0 | Created bot 'Fanleyvb' (guid Player-1-0000009A) on game account 2#98, mode staged.
+L106 ok 3 Fanleyvb login | Bot 'Fanleyvb' is logging in (roster: enabled).
+L6 waited 14 Halseyvb talent build before goal | applied (spec 73, level 90)
+L6 ok 14 Halseyvb goal raiding | Bot 'Halseyvb' goal set to 'raiding'.
+L89 ok 0 Halseyvb .bots give Halseyvb 271456 1 0 6652;12842;13440;13692;13696;13698 0 | Gave 1 x item 271456 (item level 308) to 'Halseyvb'. / Equipped item 271456 in slot 0 of 'Halseyvb'.
+L90 ok 0 Halseyvb .bots give Halseyvb 273781 1 0 40;12699;12846;13440;13668 1 | Gave 1 x item 273781 (item level 321) to 'Halseyvb'. / Equipped item 273781 in slot 1 of 'Halseyvb'.
+L91 ok 0 Halseyvb .bots give Halseyvb 271454 1 0 6652;12849;13440;13694;13697 2 | Gave 1 x item 271454 (item level 318) to 'Halseyvb'. / Equipped item 271454 in slot 2 of 'Halseyvb'.
+L92 ok 0 Halseyvb .bots give Halseyvb 271459 1 0 43;12844;13440;13690;13698 4 | Gave 1 x item 271459 (item level 315) to 'Halseyvb'. / Equipped item 271459 in slot 4 of 'Halseyvb'.
+L93 ok 0 Halseyvb .bots give Halseyvb 268259 1 0 6652;12846;13333;13662;13696 5 | Gave 1 x item 268259 (item level 321) to 'Halseyvb'. / Equipped item 268259 in slot 5 of 'Halseyvb'.
+L94 ok 0 Halseyvb .bots give Halseyvb 273776 1 0 6652;11215;12699;12835;13662 6 | Gave 1 x item 273776 (item level 298) to 'Halseyvb'. / Equipped item 273776 in slot 6 of 'Halseyvb'.
+L95 ok 0 Halseyvb .bots give Halseyvb 193728 1 0 6652;12699;12843;13440;13662 7 | Gave 1 x item 193728 (item level 311) to 'Halseyvb'. / Equipped item 193728 in slot 7 of 'Halseyvb'.
+L96 ok 0 Halseyvb .bots give Halseyvb 237834 1 0 8793;12214;12497;13667;13696;13751;13836;14001 8 | Gave 1 x item 237834 (item level 331) to 'Halseyvb'. / Equipped item 237834 in slot 8 of 'Halseyvb'.
+L97 ok 0 Halseyvb .bots give Halseyvb 271457 1 0 6652;12846;13440;13691;13697 9 | Gave 1 x item 271457 (item level 321) to 'Halseyvb'. / Equipped item 271457 in slot 9 of 'Halseyvb'.
+L98 ok 0 Halseyvb .bots give Halseyvb 272147 1 0 6652;12841;13668 10 | Gave 1 x item 272147 (item level 305) to 'Halseyvb'. / Equipped item 272147 in slot 10 of 'Halseyvb'.
+L99 ok 0 Halseyvb .bots give Halseyvb 158366 1 0 6652;12699;12843;13440;13668 11 | Gave 1 x item 158366 (item level 311) to 'Halseyvb'. / Equipped item 158366 in slot 11 of 'Halseyvb'.
+L100 ok 0 Halseyvb .bots give Halseyvb 250245 1 0 6652;12699;12846;13440 12 | Gave 1 x item 250245 (item level 321) to 'Halseyvb'. / Equipped item 250245 in slot 12 of 'Halseyvb'.
+L101 ok 0 Halseyvb .bots give Halseyvb 250229 1 0 6652;12699;12846;13440 13 | Gave 1 x item 250229 (item level 321) to 'Halseyvb'. / Equipped item 250229 in slot 13 of 'Halseyvb'.
+L102 ok 0 Halseyvb .bots give Halseyvb 156047 1 0 40;7756;8902;12699;12843;13662 14 | Gave 1 x item 156047 (item level 311) to 'Halseyvb'. / Equipped item 156047 in slot 14 of 'Halseyvb'.
+L103 ok 0 Halseyvb .bots give Halseyvb 237839 1 0 8790;8960;12214;12497;12693;13751;13836;14001 15 | Gave 1 x item 237839 (item level 331) to 'Halseyvb'. / Equipped item 237839 in slot 15 of 'Halseyvb'.
+L104 ok 1 Halseyvb .bots give Halseyvb 237831 1 0 8790;8960;12214;12384;12497;13751;13836;14001 16 | Gave 1 x item 237831 (item level 331) to 'Halseyvb'. / Equipped item 237831 in slot 16 of 'Halseyvb'.
+L5 ok 15 Fanleyvb level 90 | Bot 'Fanleyvb' level 1 -> 90.
+L107 ok 1 Fanleyvb spec 65 | Bot 'Fanleyvb' specialization: holy.
+L124 ok 245 Kevynvb create 1 3 0 | Created bot 'Kevynvb' (guid Player-1-0000009B) on game account 2#99, mode staged.
+L124 ok 2 Kevynvb login | Bot 'Kevynvb' is logging in (roster: enabled).
+L6 waited 14 Fanleyvb talent build before goal | applied (spec 65, level 90)
+L6 ok 15 Fanleyvb goal raiding | Bot 'Fanleyvb' goal set to 'raiding'.
+L108 ok 1 Fanleyvb .bots give Fanleyvb 271465 1 0 6652;12846;13692;13696;13698 0 | Gave 1 x item 271465 (item level 321) to 'Fanleyvb'. / Equipped item 271465 in slot 0 of 'Fanleyvb'.
+L109 ok 1 Fanleyvb .bots give Fanleyvb 272229 1 0 6652;12846;13668 1 | Gave 1 x item 272229 (item level 321) to 'Fanleyvb'. / Equipped item 272229 in slot 1 of 'Fanleyvb'.
+L110 ok 1 Fanleyvb .bots give Fanleyvb 271463 1 0 6652;12846;13694;13697 2 | Gave 1 x item 271463 (item level 321) to 'Fanleyvb'. / Equipped item 271463 in slot 2 of 'Fanleyvb'.
+L111 ok 1 Fanleyvb .bots give Fanleyvb 271468 1 0 6652;12846;13690;13698 4 | Gave 1 x item 271468 (item level 321) to 'Fanleyvb'. / Equipped item 271468 in slot 4 of 'Fanleyvb'.
+L112 ok 1 Fanleyvb .bots give Fanleyvb 272261 1 0 6652;12846;13662;13696 5 | Gave 1 x item 272261 (item level 321) to 'Fanleyvb'. / Equipped item 272261 in slot 5 of 'Fanleyvb'.
+L113 ok 1 Fanleyvb .bots give Fanleyvb 271464 1 0 6652;12846;13693;13698 6 | Gave 1 x item 271464 (item level 321) to 'Fanleyvb'. / Equipped item 271464 in slot 6 of 'Fanleyvb'.
+L114 ok 1 Fanleyvb .bots give Fanleyvb 272256 1 0 6652;12846;13662 7 | Gave 1 x item 272256 (item level 321) to 'Fanleyvb'. / Equipped item 272256 in slot 7 of 'Fanleyvb'.
+L115 ok 1 Fanleyvb .bots give Fanleyvb 272262 1 0 6652;12846;13662;13696 8 | Gave 1 x item 272262 (item level 321) to 'Fanleyvb'. / Equipped item 272262 in slot 8 of 'Fanleyvb'.
+L116 ok 1 Fanleyvb .bots give Fanleyvb 271466 1 0 6652;12846;13691;13697 9 | Gave 1 x item 271466 (item level 321) to 'Fanleyvb'. / Equipped item 271466 in slot 9 of 'Fanleyvb'.
+L117 ok 1 Fanleyvb .bots give Fanleyvb 272150 1 0 6652;12842;13668 10 | Gave 1 x item 272150 (item level 308) to 'Fanleyvb'. / Equipped item 272150 in slot 10 of 'Fanleyvb'.
+L118 ok 1 Fanleyvb .bots give Fanleyvb 272149 1 0 6652;12846;13668 11 | Gave 1 x item 272149 (item level 321) to 'Fanleyvb'. / Equipped item 272149 in slot 11 of 'Fanleyvb'.
+L119 ok 1 Fanleyvb .bots give Fanleyvb 274493 1 0 6652;12846 12 | Gave 1 x item 274493 (item level 321) to 'Fanleyvb'. / Equipped item 274493 in slot 12 of 'Fanleyvb'.
+L120 ok 1 Fanleyvb .bots give Fanleyvb 265657 1 0 6652;12846 13 | Gave 1 x item 265657 (item level 321) to 'Fanleyvb'. / Equipped item 265657 in slot 13 of 'Fanleyvb'.
+L121 ok 1 Fanleyvb .bots give Fanleyvb 272225 1 0 6652;12843;13662 14 | Gave 1 x item 272225 (item level 311) to 'Fanleyvb'. / Equipped item 272225 in slot 14 of 'Fanleyvb'.
+L122 ok 2 Fanleyvb .bots give Fanleyvb 237846 1 0 8791;12214;12497;12715;13751;13836;14004 15 | Gave 1 x item 237846 (item level 331) to 'Fanleyvb'. / Equipped item 237846 in slot 15 of 'Fanleyvb'.
+L5 ok 16 Kevynvb level 90 | Bot 'Kevynvb' level 1 -> 90.
+L125 ok 2 Kevynvb spec 253 | Bot 'Kevynvb' specialization: beast mastery.
+L142 ok 259 Jaysonvb create 1 10 0 | Created bot 'Jaysonvb' (guid Player-1-0000009C) on game account 2#100, mode staged.
+L142 ok 3 Jaysonvb login | Bot 'Jaysonvb' is logging in (roster: enabled).
+L6 waited 225 Kevynvb talent build before goal | applied (spec 253, level 90)
+L6 ok 225 Kevynvb goal raiding | Bot 'Kevynvb' goal set to 'raiding'.
+L126 ok 0 Kevynvb .bots give Kevynvb 271492 1 0 6652;12846;13440;13692;13696;13698 0 | Gave 1 x item 271492 (item level 321) to 'Kevynvb'. / Equipped item 271492 in slot 0 of 'Kevynvb'.
+L127 ok 0 Kevynvb .bots give Kevynvb 272229 1 0 6652;12846;13668 1 | Gave 1 x item 272229 (item level 321) to 'Kevynvb'. / Equipped item 272229 in slot 1 of 'Kevynvb'.
+L128 ok 0 Kevynvb .bots give Kevynvb 271490 1 0 6652;12846;13694;13697 2 | Gave 1 x item 271490 (item level 321) to 'Kevynvb'. / Equipped item 271490 in slot 2 of 'Kevynvb'.
+L129 ok 1 Kevynvb .bots give Kevynvb 271495 1 0 6652;12846;13690;13698 4 | Gave 1 x item 271495 (item level 321) to 'Kevynvb'. / Equipped item 271495 in slot 4 of 'Kevynvb'.
+L130 ok 1 Kevynvb .bots give Kevynvb 272253 1 0 6652;12844;13662;13696 5 | Gave 1 x item 272253 (item level 315) to 'Kevynvb'. / Equipped item 272253 in slot 5 of 'Kevynvb'.
+L131 ok 1 Kevynvb .bots give Kevynvb 271491 1 0 6652;12846;13693;13698 6 | Gave 1 x item 271491 (item level 321) to 'Kevynvb'. / Equipped item 271491 in slot 6 of 'Kevynvb'.
+L132 ok 1 Kevynvb .bots give Kevynvb 272248 1 0 6652;12846;13662 7 | Gave 1 x item 272248 (item level 321) to 'Kevynvb'. / Equipped item 272248 in slot 7 of 'Kevynvb'.
+L133 ok 1 Kevynvb .bots give Kevynvb 272254 1 0 6652;12846;13662;13696 8 | Gave 1 x item 272254 (item level 321) to 'Kevynvb'. / Equipped item 272254 in slot 8 of 'Kevynvb'.
+L134 ok 1 Kevynvb .bots give Kevynvb 271493 1 0 6652;12846;13691;13697 9 | Gave 1 x item 271493 (item level 321) to 'Kevynvb'. / Equipped item 271493 in slot 9 of 'Kevynvb'.
+L135 ok 1 Kevynvb .bots give Kevynvb 272147 1 0 6652;12846;13668 10 | Gave 1 x item 272147 (item level 321) to 'Kevynvb'. / Equipped item 272147 in slot 10 of 'Kevynvb'.
+L136 ok 1 Kevynvb .bots give Kevynvb 272148 1 0 6652;12842;13668 11 | Gave 1 x item 272148 (item level 308) to 'Kevynvb'. / Equipped item 272148 in slot 11 of 'Kevynvb'.
+L137 ok 1 Kevynvb .bots give Kevynvb 274493 1 0 6652;12842 12 | Gave 1 x item 274493 (item level 308) to 'Kevynvb'. / Equipped item 274493 in slot 12 of 'Kevynvb'.
+L138 ok 1 Kevynvb .bots give Kevynvb 251785 1 0 6652;12842 13 | Gave 1 x item 251785 (item level 308) to 'Kevynvb'. / Equipped item 251785 in slot 13 of 'Kevynvb'.
+L139 ok 1 Kevynvb .bots give Kevynvb 271487 1 0 1571;6652;12845 14 | Gave 1 x item 271487 (item level 318) to 'Kevynvb'. / Equipped item 271487 in slot 14 of 'Kevynvb'.
+L140 ok 1 Kevynvb .bots give Kevynvb 272278 1 0 6652;12846 15 | Gave 1 x item 272278 (item level 321) to 'Kevynvb'. / Equipped item 272278 in slot 15 of 'Kevynvb'.
+L5 ok 227 Jaysonvb level 90 | Bot 'Jaysonvb' level 1 -> 90.
+L143 ok 3 Jaysonvb spec 270 | Bot 'Jaysonvb' specialization: mistweaver.
+L162 ok 485 Hrwarrvb create 86 1 0 | Created bot 'Hrwarrvb' (guid Player-1-0000009D) on game account 2#101, mode staged.
+L162 ok 3 Hrwarrvb login | Bot 'Hrwarrvb' is logging in (roster: enabled).
+L6 waited 732 Jaysonvb talent build before goal | applied (spec 270, level 90)
+L6 ok 733 Jaysonvb goal raiding | Bot 'Jaysonvb' goal set to 'raiding'.
+L144 ok 1 Jaysonvb .bots give Jaysonvb 271519 1 0 1571;6652;12849;13692;13696;13698 0 | Gave 1 x item 271519 (item level 318) to 'Jaysonvb'. / Equipped item 271519 in slot 0 of 'Jaysonvb'.
+L145 ok 1 Jaysonvb .bots give Jaysonvb 272229 1 0 6652;12846;13668 1 | Gave 1 x item 272229 (item level 321) to 'Jaysonvb'. / Equipped item 272229 in slot 1 of 'Jaysonvb'.
+L146 ok 2 Jaysonvb .bots give Jaysonvb 271517 1 0 1587;6652;12854;13440;13694;13697 2 | Gave 1 x item 271517 (item level 334) to 'Jaysonvb'. / Equipped item 271517 in slot 2 of 'Jaysonvb'.
+L147 ok 2 Jaysonvb .bots give Jaysonvb 271522 1 0 6652;12846;13690;13698 4 | Gave 1 x item 271522 (item level 321) to 'Jaysonvb'. / Equipped item 271522 in slot 4 of 'Jaysonvb'.
+L148 ok 2 Jaysonvb .bots give Jaysonvb 271516 1 0 1564;6652;12843;13696 5 | Gave 1 x item 271516 (item level 311) to 'Jaysonvb'. / Equipped item 271516 in slot 5 of 'Jaysonvb'.
+L149 ok 2 Jaysonvb .bots give Jaysonvb 271518 1 0 1564;6652;12843;13440;13693;13698 6 | Gave 1 x item 271518 (item level 311) to 'Jaysonvb'. / Equipped item 271518 in slot 6 of 'Jaysonvb'.
+L150 ok 2 Jaysonvb .bots give Jaysonvb 244569 1 0 8793;8960;12214;12384;12497;13667;13751;13836;14001 7 | Gave 1 x item 244569 (item level 331) to 'Jaysonvb'. / Equipped item 244569 in slot 7 of 'Jaysonvb'.
+L151 ok 2 Jaysonvb .bots give Jaysonvb 244576 1 0 8790;12214;12497;12715;13667;13696;13751;13835;14001 8 | Gave 1 x item 244576 (item level 318) to 'Jaysonvb'. / Equipped item 244576 in slot 8 of 'Jaysonvb'.
+L152 ok 2 Jaysonvb .bots give Jaysonvb 271520 1 0 6652;12844;13440;13691;13697 9 | Gave 1 x item 271520 (item level 315) to 'Jaysonvb'. / Equipped item 271520 in slot 9 of 'Jaysonvb'.
+L153 ok 2 Jaysonvb .bots give Jaysonvb 240949 1 0 8792;12214;12497;13667;13751;13836;14001 10 | Gave 1 x item 240949 (item level 331) to 'Jaysonvb'. / Equipped item 240949 in slot 10 of 'Jaysonvb'.
+L154 ok 2 Jaysonvb .bots give Jaysonvb 159459 1 0 6652;12699;12843;13440;13668 11 | Gave 1 x item 159459 (item level 311) to 'Jaysonvb'. / Equipped item 159459 in slot 11 of 'Jaysonvb'.
+L155 ok 3 Jaysonvb .bots give Jaysonvb 274495 1 0 6652;12842 12 | Gave 1 x item 274495 (item level 308) to 'Jaysonvb'. / Equipped item 274495 in slot 12 of 'Jaysonvb'.
+L156 ok 3 Jaysonvb .bots give Jaysonvb 273796 1 0 6652;12699;12843;13440 13 | Gave 1 x item 273796 (item level 311) to 'Jaysonvb'. / Equipped item 273796 in slot 13 of 'Jaysonvb'.
+L157 ok 3 Jaysonvb .bots give Jaysonvb 251190 1 0 6652;12699;12842;13440;13662 14 | Gave 1 x item 251190 (item level 308) to 'Jaysonvb'. / Equipped item 251190 in slot 14 of 'Jaysonvb'.
+L158 ok 3 Jaysonvb .bots give Jaysonvb 245770 1 0 8793;8960;12214;12497;13640;13667;13751;13836;14004 15 | Gave 1 x item 245770 (item level 331) to 'Jaysonvb'. / Equipped item 245770 in slot 15 of 'Jaysonvb'.
+L159 fail 3 Jaysonvb .bots give Jaysonvb 193766 1 0 6652;12699;12849;13440 16 | Gave 1 x item 193766 (item level 318) to 'Jaysonvb'. / Bot 'Jaysonvb' cannot equip item 193766 in slot 16: inventory result 13.
+L160 fail 3 Jaysonvb .bots give Jaysonvb 193766 1 0 6652;12699;12849;13440 16 | Bot 'Jaysonvb' carries item 193766 (item level 318) in its bags already. / Bot 'Jaysonvb' cannot equip item 193766 in slot 16: inventory result 13.
+L5 ok 736 Hrwarrvb level 90 | Bot 'Hrwarrvb' level 10 -> 90.
+L163 ok 4 Hrwarrvb spec 72 | Bot 'Hrwarrvb' specialization: fury.
+L181 ok 1218 Hrdruidvb create 86 11 0 | Created bot 'Hrdruidvb' (guid Player-1-0000009E) on game account 2#102, mode staged.
+L181 ok 4 Hrdruidvb login | Bot 'Hrdruidvb' is logging in (roster: enabled).
+L5 ok 40 Hrdruidvb level 90 | Bot 'Hrdruidvb' level 10 -> 90.
+L182 ok 1 Hrdruidvb spec 102 | Bot 'Hrdruidvb' specialization: balance.
+L208 ok 1255 Zenetvb create 52 13 0 | Created bot 'Zenetvb' (guid Player-1-0000009F) on game account 2#103, mode staged.
+L208 ok 2 Zenetvb login | Bot 'Zenetvb' is logging in (roster: enabled).
+L6 waited 50 Hrwarrvb talent build before goal | applied (spec 72, level 90)
+L6 ok 50 Hrwarrvb goal raiding | Bot 'Hrwarrvb' goal set to 'raiding'.
+L6 waited 23 Hrdruidvb talent build before goal | applied (spec 102, level 90)
+L6 ok 23 Hrdruidvb goal raiding | Bot 'Hrdruidvb' goal set to 'raiding'.
+L183 ok 0 Hrdruidvb .bots give Hrdruidvb 271528 1 0 6652;12846;13440;13692;13696;13698 0 | Gave 1 x item 271528 (item level 321) to 'Hrdruidvb'. / Equipped item 271528 in slot 0 of 'Hrdruidvb'.
+L184 ok 0 Hrdruidvb .bots give Hrdruidvb 268265 1 0 6652;12854;13334;13668;13987 1 | Gave 1 x item 268265 (item level 334) to 'Hrdruidvb'. / Equipped item 268265 in slot 1 of 'Hrdruidvb'.
+L185 ok 0 Hrdruidvb .bots give Hrdruidvb 271526 1 0 6652;12846;13694;13697 2 | Gave 1 x item 271526 (item level 321) to 'Hrdruidvb'. / Equipped item 271526 in slot 2 of 'Hrdruidvb'.
+L186 ok 0 Hrdruidvb .bots give Hrdruidvb 271531 1 0 6652;12846;13690;13698 4 | Gave 1 x item 271531 (item level 321) to 'Hrdruidvb'. / Equipped item 271531 in slot 4 of 'Hrdruidvb'.
+L187 ok 0 Hrdruidvb .bots give Hrdruidvb 272245 1 0 6652;12841;13662;13696 5 | Gave 1 x item 272245 (item level 305) to 'Hrdruidvb'. / Equipped item 272245 in slot 5 of 'Hrdruidvb'.
+L188 ok 0 Hrdruidvb .bots give Hrdruidvb 271527 1 0 6652;12846;13693;13698 6 | Gave 1 x item 271527 (item level 321) to 'Hrdruidvb'. / Equipped item 271527 in slot 6 of 'Hrdruidvb'.
+L189 ok 0 Hrdruidvb .bots give Hrdruidvb 271530 1 0 43;12846 7 | Gave 1 x item 271530 (item level 321) to 'Hrdruidvb'. / Equipped item 271530 in slot 7 of 'Hrdruidvb'.
+L190 ok 1 Hrdruidvb .bots give Hrdruidvb 272246 1 0 6652;12843;13662;13696 8 | Gave 1 x item 272246 (item level 311) to 'Hrdruidvb'. / Equipped item 272246 in slot 8 of 'Hrdruidvb'.
+L191 ok 1 Hrdruidvb .bots give Hrdruidvb 271529 1 0 6652;12846;13691;13697 9 | Gave 1 x item 271529 (item level 321) to 'Hrdruidvb'. / Equipped item 271529 in slot 9 of 'Hrdruidvb'.
+L192 ok 1 Hrdruidvb .bots give Hrdruidvb 272147 1 0 6652;12846;13668 10 | Gave 1 x item 272147 (item level 321) to 'Hrdruidvb'. / Equipped item 272147 in slot 10 of 'Hrdruidvb'.
+L193 ok 1 Hrdruidvb .bots give Hrdruidvb 272150 1 0 6652;12846;13668 11 | Gave 1 x item 272150 (item level 321) to 'Hrdruidvb'. / Equipped item 272150 in slot 11 of 'Hrdruidvb'.
+L194 ok 1 Hrdruidvb .bots give Hrdruidvb 270164 1 0 6652;12846;13333;13696 12 | Gave 1 x item 270164 (item level 321) to 'Hrdruidvb'. / Equipped item 270164 in slot 12 of 'Hrdruidvb'.
+L195 ok 1 Hrdruidvb .bots give Hrdruidvb 273796 1 0 6652;12699;12838;13439 13 | Gave 1 x item 273796 (item level 308) to 'Hrdruidvb'. / Equipped item 273796 in slot 13 of 'Hrdruidvb'.
+L196 ok 1 Hrdruidvb .bots give Hrdruidvb 271523 1 0 1574;6652;12850;13334 14 | Gave 1 x item 271523 (item level 321) to 'Hrdruidvb'. / Equipped item 271523 in slot 14 of 'Hrdruidvb'.
+L197 ok 1 Hrdruidvb .bots give Hrdruidvb 272270 1 0 6652;12846 15 | Gave 1 x item 272270 (item level 321) to 'Hrdruidvb'. / Equipped item 272270 in slot 15 of 'Hrdruidvb'.
+L198 ok 1 Hrdruidvb .bots give Hrdruidvb 272275 1 0 6652;12846 16 | Gave 1 x item 272275 (item level 321) to 'Hrdruidvb'. / Equipped item 272275 in slot 16 of 'Hrdruidvb'.
+L199 ok 1 Hrdruidvb .bots give Hrdruidvb 268265 1 0 6652;12854;13334;13668;13987 1 | Gave 1 x item 268265 (item level 334) to 'Hrdruidvb'. / Equipped item 268265 in slot 1 of 'Hrdruidvb'.
+L200 ok 1 Hrdruidvb .bots give Hrdruidvb 271526 1 0 6652;12846;13694;13697 2 | Gave 1 x item 271526 (item level 321) to 'Hrdruidvb'. / Equipped item 271526 in slot 2 of 'Hrdruidvb'.
+L201 ok 1 Hrdruidvb .bots give Hrdruidvb 271531 1 0 6652;12846;13690;13698 4 | Gave 1 x item 271531 (item level 321) to 'Hrdruidvb'. / Equipped item 271531 in slot 4 of 'Hrdruidvb'.
+L202 ok 1 Hrdruidvb .bots give Hrdruidvb 272245 1 0 6652;12841;13662;13696 5 | Gave 1 x item 272245 (item level 305) to 'Hrdruidvb'. / Equipped item 272245 in slot 5 of 'Hrdruidvb'.
+L203 ok 1 Hrdruidvb .bots give Hrdruidvb 271527 1 0 6652;12846;13693;13698 6 | Gave 1 x item 271527 (item level 321) to 'Hrdruidvb'. / Equipped item 271527 in slot 6 of 'Hrdruidvb'.
+L204 ok 1 Hrdruidvb .bots give Hrdruidvb 271530 1 0 43;12846 7 | Gave 1 x item 271530 (item level 321) to 'Hrdruidvb'. / Equipped item 271530 in slot 7 of 'Hrdruidvb'.
+L205 ok 1 Hrdruidvb .bots give Hrdruidvb 272246 1 0 6652;12843;13662;13696 8 | Gave 1 x item 272246 (item level 311) to 'Hrdruidvb'. / Equipped item 272246 in slot 8 of 'Hrdruidvb'.
+L206 ok 1 Hrdruidvb .bots give Hrdruidvb 271529 1 0 6652;12846;13691;13697 9 | Gave 1 x item 271529 (item level 321) to 'Hrdruidvb'. / Equipped item 271529 in slot 9 of 'Hrdruidvb'.
+L227 ok 1428 Kozalvb create 52 13 0 | Created bot 'Kozalvb' (guid Player-1-000000A0) on game account 2#104, mode staged.
+L227 ok 2 Kozalvb login | Bot 'Kozalvb' is logging in (roster: enabled).
+L5 ok 201 Zenetvb level 90 | Bot 'Zenetvb' level 10 -> 90.
+L209 ok 0 Zenetvb spec 1468 | Bot 'Zenetvb' specialization: preservation.
+L246 ok 1454 Wgwarrvb create 22 1 0 | Created bot 'Wgwarrvb' (guid Player-1-000000A1) on game account 2#105, mode staged.
+L246 ok 1 Wgwarrvb login | Bot 'Wgwarrvb' is logging in (roster: enabled).
+L5 ok 31 Kozalvb level 90 | Bot 'Kozalvb' level 10 -> 90.
+L228 ok 0 Kozalvb spec 1467 | Bot 'Kozalvb' specialization: devastation.
+L6 waited 30 Zenetvb talent build before goal | applied (spec 1468, level 90)
+L6 ok 30 Zenetvb goal raiding | Bot 'Zenetvb' goal set to 'raiding'.
+L5 ok 31 Wgwarrvb level 90 | Bot 'Wgwarrvb' level 1 -> 90.
+L247 ok 1 Wgwarrvb spec 71 | Bot 'Wgwarrvb' specialization: arms.
+L264 ok 1485 Wghuntvb create 22 3 0 | Created bot 'Wghuntvb' (guid Player-1-000000A2) on game account 2#106, mode staged.
+L264 ok 2 Wghuntvb login | Bot 'Wghuntvb' is logging in (roster: enabled).
+L6 waited 32 Kozalvb talent build before goal | applied (spec 1467, level 90)
+L6 ok 32 Kozalvb goal raiding | Bot 'Kozalvb' goal set to 'raiding'.
+L6 waited 15 Wgwarrvb talent build before goal | applied (spec 71, level 90)
+L6 ok 15 Wgwarrvb goal raiding | Bot 'Wgwarrvb' goal set to 'raiding'.
+L248 ok 0 Wgwarrvb .bots give Wgwarrvb 271456 1 0 6652;12838;13333;13692;13696;13698 0 | Gave 1 x item 271456 (item level 308) to 'Wgwarrvb'. / Equipped item 271456 in slot 0 of 'Wgwarrvb'.
+L249 ok 0 Wgwarrvb .bots give Wgwarrvb 272229 1 0 6652;12846;13668 1 | Gave 1 x item 272229 (item level 321) to 'Wgwarrvb'. / Equipped item 272229 in slot 1 of 'Wgwarrvb'.
+L250 ok 0 Wgwarrvb .bots give Wgwarrvb 271454 1 0 6652;12845;13694;13697 2 | Gave 1 x item 271454 (item level 318) to 'Wgwarrvb'. / Equipped item 271454 in slot 2 of 'Wgwarrvb'.
+L251 ok 0 Wgwarrvb .bots give Wgwarrvb 271459 1 0 6652;12846;13440;13690;13698 4 | Gave 1 x item 271459 (item level 321) to 'Wgwarrvb'. / Equipped item 271459 in slot 4 of 'Wgwarrvb'.
+L252 ok 0 Wgwarrvb .bots give Wgwarrvb 272261 1 0 6652;12841;13662;13696 5 | Gave 1 x item 272261 (item level 305) to 'Wgwarrvb'. / Equipped item 272261 in slot 5 of 'Wgwarrvb'.
+L253 ok 1 Wgwarrvb .bots give Wgwarrvb 271455 1 0 1561;6652;12838;13333;13693;13698;13708 6 | Gave 1 x item 271455 (item level 308) to 'Wgwarrvb'. / Equipped item 271455 in slot 6 of 'Wgwarrvb'.
+L254 ok 1 Wgwarrvb .bots give Wgwarrvb 237828 1 0 8790;8960;12214;12384;12497;13667;13751;13836;14001 7 | Gave 1 x item 237828 (item level 331) to 'Wgwarrvb'. / Equipped item 237828 in slot 7 of 'Wgwarrvb'.
+L255 ok 1 Wgwarrvb .bots give Wgwarrvb 272262 1 0 6652;12843;13662;13696 8 | Gave 1 x item 272262 (item level 311) to 'Wgwarrvb'. / Equipped item 272262 in slot 8 of 'Wgwarrvb'.
+L256 ok 1 Wgwarrvb .bots give Wgwarrvb 271457 1 0 6652;12846;13691;13697 9 | Gave 1 x item 271457 (item level 321) to 'Wgwarrvb'. / Equipped item 271457 in slot 9 of 'Wgwarrvb'.
+L257 ok 1 Wgwarrvb .bots give Wgwarrvb 252258 1 0 6652;12699;12846;13440;13668 10 | Gave 1 x item 252258 (item level 321) to 'Wgwarrvb'. / Equipped item 252258 in slot 10 of 'Wgwarrvb'.
+L258 ok 1 Wgwarrvb .bots give Wgwarrvb 273792 1 0 6652;12699;12849;13440;13668 11 | Gave 1 x item 273792 (item level 318) to 'Wgwarrvb'. / Equipped item 273792 in slot 11 of 'Wgwarrvb'.
+L259 ok 1 Wgwarrvb .bots give Wgwarrvb 273796 1 0 6652;12699;12846;13440 12 | Gave 1 x item 273796 (item level 321) to 'Wgwarrvb'. / Equipped item 273796 in slot 12 of 'Wgwarrvb'.
+L260 ok 1 Wgwarrvb .bots give Wgwarrvb 273796 1 0 42;12699;12850;13440 13 | Gave 1 x item 273796 (item level 321) to 'Wgwarrvb'. / Equipped item 273796 in slot 13 of 'Wgwarrvb'.
+L261 ok 1 Wgwarrvb .bots give Wgwarrvb 275523 1 0 6652;12833;13662 14 | Gave 1 x item 275523 (item level 292) to 'Wgwarrvb'. / Equipped item 275523 in slot 14 of 'Wgwarrvb'.
+L262 ok 1 Wgwarrvb .bots give Wgwarrvb 237846 1 0 8790;8960;12214;12497;13667;13751;13771;13836;14004 15 | Gave 1 x item 237846 (item level 331) to 'Wgwarrvb'. / Equipped item 237846 in slot 15 of 'Wgwarrvb'.
+L5 ok 16 Wghuntvb level 90 | Bot 'Wghuntvb' level 1 -> 90.
+L265 ok 2 Wghuntvb spec 255 | Bot 'Wghuntvb' specialization: survival.
+L292 ok 1501 Wgdruidvb create 22 11 0 | Created bot 'Wgdruidvb' (guid Player-1-000000A3) on game account 2#107, mode staged.
+L292 ok 2 Wgdruidvb login | Bot 'Wgdruidvb' is logging in (roster: enabled).
+L6 waited 13 Wghuntvb talent build before goal | applied (spec 255, level 90)
+L6 ok 13 Wghuntvb goal raiding | Bot 'Wghuntvb' goal set to 'raiding'.
+L266 ok 0 Wghuntvb .bots give Wghuntvb 271492 1 0 6652;12838;13439;13692;13696;13698 0 | Gave 1 x item 271492 (item level 308) to 'Wghuntvb'. / Equipped item 271492 in slot 0 of 'Wghuntvb'.
+L267 ok 0 Wghuntvb .bots give Wghuntvb 251234 1 0 6652;12699;12838;13439;13668 1 | Gave 1 x item 251234 (item level 308) to 'Wghuntvb'. / Equipped item 251234 in slot 1 of 'Wghuntvb'.
+L268 ok 0 Wghuntvb .bots give Wghuntvb 271490 1 0 6652;12846;13334;13694;13697 2 | Gave 1 x item 271490 (item level 321) to 'Wghuntvb'. / Equipped item 271490 in slot 2 of 'Wghuntvb'.
+L269 ok 0 Wghuntvb .bots give Wghuntvb 271495 1 0 1574;6652;12846;13334;13690;13698 4 | Gave 1 x item 271495 (item level 321) to 'Wghuntvb'. / Equipped item 271495 in slot 4 of 'Wghuntvb'.
+L270 ok 0 Wghuntvb .bots give Wghuntvb 272253 1 0 6652;12846;13662;13696 5 | Gave 1 x item 272253 (item level 321) to 'Wghuntvb'. / Equipped item 272253 in slot 5 of 'Wghuntvb'.
+L271 ok 0 Wghuntvb .bots give Wghuntvb 271491 1 0 6652;12849;13334;13693;13698 6 | Gave 1 x item 271491 (item level 318) to 'Wghuntvb'. / Equipped item 271491 in slot 6 of 'Wghuntvb'.
+L272 ok 0 Wghuntvb .bots give Wghuntvb 272248 1 0 6652;12846;13662 7 | Gave 1 x item 272248 (item level 321) to 'Wghuntvb'. / Equipped item 272248 in slot 7 of 'Wghuntvb'.
+L273 ok 0 Wghuntvb .bots give Wghuntvb 276532 1 0 12838;13662;13696 8 | Gave 1 x item 276532 (item level 308) to 'Wghuntvb'. / Equipped item 276532 in slot 8 of 'Wghuntvb'.
+L274 ok 0 Wghuntvb .bots give Wghuntvb 271493 1 0 41;12846;13691;13697 9 | Gave 1 x item 271493 (item level 321) to 'Wghuntvb'. / Equipped item 271493 in slot 9 of 'Wghuntvb'.
+L275 ok 0 Wghuntvb .bots give Wghuntvb 272149 1 0 6652;12838;13668 10 | Gave 1 x item 272149 (item level 308) to 'Wghuntvb'. / Equipped item 272149 in slot 10 of 'Wghuntvb'.
+L276 ok 0 Wghuntvb .bots give Wghuntvb 272148 1 0 12846;13668 11 | Gave 1 x item 272148 (item level 321) to 'Wghuntvb'. / Equipped item 272148 in slot 11 of 'Wghuntvb'.
+L277 ok 1 Wghuntvb .bots give Wghuntvb 270175 1 0 6652;12846;13333 12 | Gave 1 x item 270175 (item level 321) to 'Wghuntvb'. / Equipped item 270175 in slot 12 of 'Wghuntvb'.
+L278 ok 1 Wghuntvb .bots give Wghuntvb 251785 1 0 6652;12846 13 | Gave 1 x item 251785 (item level 321) to 'Wghuntvb'. / Equipped item 251785 in slot 13 of 'Wghuntvb'.
+L279 ok 1 Wghuntvb .bots give Wghuntvb 272225 1 0 6652;12846;13662 14 | Gave 1 x item 272225 (item level 321) to 'Wghuntvb'. / Equipped item 272225 in slot 14 of 'Wghuntvb'.
+L280 ok 1 Wghuntvb .bots give Wghuntvb 268215 1 0 6652;12846;13333;13846 15 | Gave 1 x item 268215 (item level 321) to 'Wghuntvb'. / Equipped item 268215 in slot 15 of 'Wghuntvb'.
+L281 fail 1 Wghuntvb .bots give Wghuntvb 251885 1 0 6652;12838 16 | Gave 1 x item 251885 (item level 308) to 'Wghuntvb'. / Bot 'Wghuntvb' cannot equip item 251885 in slot 16: inventory result 13.
+L282 fail 1 Wghuntvb .bots give Wghuntvb 251885 1 0 6652;12838 16 | Bot 'Wghuntvb' carries item 251885 (item level 308) in its bags already. / Bot 'Wghuntvb' cannot equip item 251885 in slot 16: inventory result 13.
+L283 ok 1 Wghuntvb .bots give Wghuntvb 251234 1 0 6652;12699;12838;13439;13668 1 | Gave 1 x item 251234 (item level 308) to 'Wghuntvb'. / Equipped item 251234 in slot 1 of 'Wghuntvb'.
+L284 ok 1 Wghuntvb .bots give Wghuntvb 271490 1 0 6652;12846;13334;13694;13697 2 | Gave 1 x item 271490 (item level 321) to 'Wghuntvb'. / Equipped item 271490 in slot 2 of 'Wghuntvb'.
+L285 ok 1 Wghuntvb .bots give Wghuntvb 271495 1 0 1574;6652;12846;13334;13690;13698 4 | Gave 1 x item 271495 (item level 321) to 'Wghuntvb'. / Equipped item 271495 in slot 4 of 'Wghuntvb'.
+L286 ok 1 Wghuntvb .bots give Wghuntvb 272253 1 0 6652;12846;13662;13696 5 | Gave 1 x item 272253 (item level 321) to 'Wghuntvb'. / Equipped item 272253 in slot 5 of 'Wghuntvb'.
+L287 ok 1 Wghuntvb .bots give Wghuntvb 271491 1 0 6652;12849;13334;13693;13698 6 | Gave 1 x item 271491 (item level 318) to 'Wghuntvb'. / Equipped item 271491 in slot 6 of 'Wghuntvb'.
+L288 ok 1 Wghuntvb .bots give Wghuntvb 272248 1 0 6652;12846;13662 7 | Gave 1 x item 272248 (item level 321) to 'Wghuntvb'. / Equipped item 272248 in slot 7 of 'Wghuntvb'.
+L289 ok 1 Wghuntvb .bots give Wghuntvb 276532 1 0 12838;13662;13696 8 | Gave 1 x item 276532 (item level 308) to 'Wghuntvb'. / Equipped item 276532 in slot 8 of 'Wghuntvb'.
+L290 ok 1 Wghuntvb .bots give Wghuntvb 271493 1 0 41;12846;13691;13697 9 | Gave 1 x item 271493 (item level 321) to 'Wghuntvb'. / Equipped item 271493 in slot 9 of 'Wghuntvb'.
+L5 ok 14 Wgdruidvb level 90 | Bot 'Wgdruidvb' level 1 -> 90.
+L293 ok 2 Wgdruidvb spec 102 | Bot 'Wgdruidvb' specialization: balance.
+L319 ok 1514 Wgmagevb create 22 8 0 | Created bot 'Wgmagevb' (guid Player-1-000000A4) on game account 2#108, mode staged.
+L319 ok 2 Wgmagevb login | Bot 'Wgmagevb' is logging in (roster: enabled).
+L6 waited 12 Wgdruidvb talent build before goal | applied (spec 102, level 90)
+L6 ok 12 Wgdruidvb goal raiding | Bot 'Wgdruidvb' goal set to 'raiding'.
+L294 ok 0 Wgdruidvb .bots give Wgdruidvb 271528 1 0 6652;12846;13692;13696;13698 0 | Gave 1 x item 271528 (item level 321) to 'Wgdruidvb'. / Equipped item 271528 in slot 0 of 'Wgdruidvb'.
+L295 ok 0 Wgdruidvb .bots give Wgdruidvb 272229 1 0 40;12834;13668 1 | Gave 1 x item 272229 (item level 295) to 'Wgdruidvb'. / Equipped item 272229 in slot 1 of 'Wgdruidvb'.
+L296 ok 0 Wgdruidvb .bots give Wgdruidvb 271526 1 0 6652;12846;13694;13697 2 | Gave 1 x item 271526 (item level 321) to 'Wgdruidvb'. / Equipped item 271526 in slot 2 of 'Wgdruidvb'.
+L297 ok 0 Wgdruidvb .bots give Wgdruidvb 271531 1 0 6652;12846;13690;13698 4 | Gave 1 x item 271531 (item level 321) to 'Wgdruidvb'. / Equipped item 271531 in slot 4 of 'Wgdruidvb'.
+L298 ok 0 Wgdruidvb .bots give Wgdruidvb 272245 1 0 6652;12846;13662;13696 5 | Gave 1 x item 272245 (item level 321) to 'Wgdruidvb'. / Equipped item 272245 in slot 5 of 'Wgdruidvb'.
+L299 ok 0 Wgdruidvb .bots give Wgdruidvb 271527 1 0 41;12846;13693;13698 6 | Gave 1 x item 271527 (item level 321) to 'Wgdruidvb'. / Equipped item 271527 in slot 6 of 'Wgdruidvb'.
+L300 ok 0 Wgdruidvb .bots give Wgdruidvb 272240 1 0 40;12838;13662 7 | Gave 1 x item 272240 (item level 308) to 'Wgdruidvb'. / Equipped item 272240 in slot 7 of 'Wgdruidvb'.
+L301 ok 1 Wgdruidvb .bots give Wgdruidvb 272246 1 0 6652;12846;13662;13696 8 | Gave 1 x item 272246 (item level 321) to 'Wgdruidvb'. / Equipped item 272246 in slot 8 of 'Wgdruidvb'.
+L302 ok 1 Wgdruidvb .bots give Wgdruidvb 271529 1 0 6652;12846;13691;13697 9 | Gave 1 x item 271529 (item level 321) to 'Wgdruidvb'. / Equipped item 271529 in slot 9 of 'Wgdruidvb'.
+L303 ok 1 Wgdruidvb .bots give Wgdruidvb 272147 1 0 6652;12846;13668 10 | Gave 1 x item 272147 (item level 321) to 'Wgdruidvb'. / Equipped item 272147 in slot 10 of 'Wgdruidvb'.
+L304 ok 1 Wgdruidvb .bots give Wgdruidvb 272150 1 0 6652;12841;13668 11 | Gave 1 x item 272150 (item level 305) to 'Wgdruidvb'. / Equipped item 272150 in slot 11 of 'Wgdruidvb'.
+L305 ok 1 Wgdruidvb .bots give Wgdruidvb 270164 1 0 6652;12838;13333 12 | Gave 1 x item 270164 (item level 308) to 'Wgdruidvb'. / Equipped item 270164 in slot 12 of 'Wgdruidvb'.
+L306 ok 1 Wgdruidvb .bots give Wgdruidvb 274493 1 0 6652;12846 13 | Gave 1 x item 274493 (item level 321) to 'Wgdruidvb'. / Equipped item 274493 in slot 13 of 'Wgdruidvb'.
+L307 ok 1 Wgdruidvb .bots give Wgdruidvb 272230 1 0 6652;12841;13662 14 | Gave 1 x item 272230 (item level 305) to 'Wgdruidvb'. / Equipped item 272230 in slot 14 of 'Wgdruidvb'.
+L308 ok 1 Wgdruidvb .bots give Wgdruidvb 271092 1 0 6652;12853;13334 15 | Gave 1 x item 271092 (item level 331) to 'Wgdruidvb'. / Equipped item 271092 in slot 15 of 'Wgdruidvb'.
+L309 ok 1 Wgdruidvb .bots give Wgdruidvb 272275 1 0 6652;12846 16 | Gave 1 x item 272275 (item level 321) to 'Wgdruidvb'. / Equipped item 272275 in slot 16 of 'Wgdruidvb'.
+L310 ok 1 Wgdruidvb .bots give Wgdruidvb 272229 1 0 40;12834;13668 1 | Gave 1 x item 272229 (item level 295) to 'Wgdruidvb'. / Equipped item 272229 in slot 1 of 'Wgdruidvb'.
+L311 ok 1 Wgdruidvb .bots give Wgdruidvb 271526 1 0 6652;12846;13694;13697 2 | Gave 1 x item 271526 (item level 321) to 'Wgdruidvb'. / Equipped item 271526 in slot 2 of 'Wgdruidvb'.
+L312 ok 1 Wgdruidvb .bots give Wgdruidvb 271531 1 0 6652;12846;13690;13698 4 | Gave 1 x item 271531 (item level 321) to 'Wgdruidvb'. / Equipped item 271531 in slot 4 of 'Wgdruidvb'.
+L313 ok 1 Wgdruidvb .bots give Wgdruidvb 272245 1 0 6652;12846;13662;13696 5 | Gave 1 x item 272245 (item level 321) to 'Wgdruidvb'. / Equipped item 272245 in slot 5 of 'Wgdruidvb'.
+L314 ok 1 Wgdruidvb .bots give Wgdruidvb 271527 1 0 41;12846;13693;13698 6 | Gave 1 x item 271527 (item level 321) to 'Wgdruidvb'. / Equipped item 271527 in slot 6 of 'Wgdruidvb'.
+L315 ok 1 Wgdruidvb .bots give Wgdruidvb 272240 1 0 40;12838;13662 7 | Gave 1 x item 272240 (item level 308) to 'Wgdruidvb'. / Equipped item 272240 in slot 7 of 'Wgdruidvb'.
+L316 ok 1 Wgdruidvb .bots give Wgdruidvb 272246 1 0 6652;12846;13662;13696 8 | Gave 1 x item 272246 (item level 321) to 'Wgdruidvb'. / Equipped item 272246 in slot 8 of 'Wgdruidvb'.
+L317 ok 1 Wgdruidvb .bots give Wgdruidvb 271529 1 0 6652;12846;13691;13697 9 | Gave 1 x item 271529 (item level 321) to 'Wgdruidvb'. / Equipped item 271529 in slot 9 of 'Wgdruidvb'.
+L5 ok 13 Wgmagevb level 90 | Bot 'Wgmagevb' level 1 -> 90.
+L320 ok 2 Wgmagevb spec 62 | Bot 'Wgmagevb' specialization: arcane.
+L345 ok 1526 Andersvb create 1 10 0 | Created bot 'Andersvb' (guid Player-1-000000A5) on game account 2#109, mode staged.
+L345 ok 2 Andersvb login | Bot 'Andersvb' is logging in (roster: enabled).
+L6 waited 13 Wgmagevb talent build before goal | applied (spec 62, level 90)
+L6 ok 13 Wgmagevb goal raiding | Bot 'Wgmagevb' goal set to 'raiding'.
+L321 ok 1 Wgmagevb .bots give Wgmagevb 271564 1 0 6652;12846;13440;13692;13696;13698 0 | Gave 1 x item 271564 (item level 321) to 'Wgmagevb'. / Equipped item 271564 in slot 0 of 'Wgmagevb'.
+L322 ok 1 Wgmagevb .bots give Wgmagevb 268265 1 0 6652;12838;13333;13668;13987 1 | Gave 1 x item 268265 (item level 308) to 'Wgmagevb'. / Equipped item 268265 in slot 1 of 'Wgmagevb'.
+L323 ok 1 Wgmagevb .bots give Wgmagevb 271562 1 0 6652;12846;13694;13697 2 | Gave 1 x item 271562 (item level 321) to 'Wgmagevb'. / Equipped item 271562 in slot 2 of 'Wgmagevb'.
+L324 ok 1 Wgmagevb .bots give Wgmagevb 271567 1 0 6652;12846;13690;13698 4 | Gave 1 x item 271567 (item level 321) to 'Wgmagevb'. / Equipped item 271567 in slot 4 of 'Wgmagevb'.
+L325 ok 1 Wgmagevb .bots give Wgmagevb 272237 1 0 6652;12842;13662;13696 5 | Gave 1 x item 272237 (item level 308) to 'Wgmagevb'. / Equipped item 272237 in slot 5 of 'Wgmagevb'.
+L326 ok 1 Wgmagevb .bots give Wgmagevb 271563 1 0 6652;12846;13334;13693;13698 6 | Gave 1 x item 271563 (item level 321) to 'Wgmagevb'. / Equipped item 271563 in slot 6 of 'Wgmagevb'.
+L327 ok 1 Wgmagevb .bots give Wgmagevb 272232 1 0 6652;12842;13662 7 | Gave 1 x item 272232 (item level 308) to 'Wgmagevb'. / Equipped item 272232 in slot 7 of 'Wgmagevb'.
+L328 ok 1 Wgmagevb .bots give Wgmagevb 272238 1 0 6652;12846;13662;13696 8 | Gave 1 x item 272238 (item level 321) to 'Wgmagevb'. / Equipped item 272238 in slot 8 of 'Wgmagevb'.
+L329 ok 1 Wgmagevb .bots give Wgmagevb 271565 1 0 1574;6652;12846;13691;13697 9 | Gave 1 x item 271565 (item level 321) to 'Wgmagevb'. / Equipped item 271565 in slot 9 of 'Wgmagevb'.
+L330 ok 1 Wgmagevb .bots give Wgmagevb 251148 1 0 6652;12699;12845;13440;13668 10 | Gave 1 x item 251148 (item level 318) to 'Wgmagevb'. / Equipped item 251148 in slot 10 of 'Wgmagevb'.
+L331 ok 1 Wgmagevb .bots give Wgmagevb 272150 1 0 6652;12843;13668 11 | Gave 1 x item 272150 (item level 311) to 'Wgmagevb'. / Equipped item 272150 in slot 11 of 'Wgmagevb'.
+L332 ok 1 Wgmagevb .bots give Wgmagevb 250215 1 0 6652;12699;12846;13440 12 | Gave 1 x item 250215 (item level 321) to 'Wgmagevb'. / Equipped item 250215 in slot 12 of 'Wgmagevb'.
+L333 ok 1 Wgmagevb .bots give Wgmagevb 270164 1 0 6652;12846;13333 13 | Gave 1 x item 270164 (item level 321) to 'Wgmagevb'. / Equipped item 270164 in slot 13 of 'Wgmagevb'.
+L334 ok 1 Wgmagevb .bots give Wgmagevb 272225 1 0 6652;12842;13662 14 | Gave 1 x item 272225 (item level 308) to 'Wgmagevb'. / Equipped item 272225 in slot 14 of 'Wgmagevb'.
+L335 ok 1 Wgmagevb .bots give Wgmagevb 272266 1 0 6652;12846 15 | Gave 1 x item 272266 (item level 321) to 'Wgmagevb'. / Equipped item 272266 in slot 15 of 'Wgmagevb'.
+L336 ok 1 Wgmagevb .bots give Wgmagevb 272275 1 0 6652;12846 16 | Gave 1 x item 272275 (item level 321) to 'Wgmagevb'. / Equipped item 272275 in slot 16 of 'Wgmagevb'.
+L337 ok 1 Wgmagevb .bots give Wgmagevb 268265 1 0 6652;12838;13333;13668;13987 1 | Gave 1 x item 268265 (item level 308) to 'Wgmagevb'. / Equipped item 268265 in slot 1 of 'Wgmagevb'.
+L338 ok 2 Wgmagevb .bots give Wgmagevb 271562 1 0 6652;12846;13694;13697 2 | Gave 1 x item 271562 (item level 321) to 'Wgmagevb'. / Equipped item 271562 in slot 2 of 'Wgmagevb'.
+L339 ok 2 Wgmagevb .bots give Wgmagevb 271567 1 0 6652;12846;13690;13698 4 | Gave 1 x item 271567 (item level 321) to 'Wgmagevb'. / Equipped item 271567 in slot 4 of 'Wgmagevb'.
+L340 ok 2 Wgmagevb .bots give Wgmagevb 272237 1 0 6652;12842;13662;13696 5 | Gave 1 x item 272237 (item level 308) to 'Wgmagevb'. / Equipped item 272237 in slot 5 of 'Wgmagevb'.
+L341 ok 2 Wgmagevb .bots give Wgmagevb 272225 1 0 6652;12842;13662 14 | Gave 1 x item 272225 (item level 308) to 'Wgmagevb'. / Equipped item 272225 in slot 14 of 'Wgmagevb'.
+L342 ok 2 Wgmagevb .bots give Wgmagevb 272266 1 0 6652;12846 15 | Gave 1 x item 272266 (item level 321) to 'Wgmagevb'. / Equipped item 272266 in slot 15 of 'Wgmagevb'.
+L343 ok 2 Wgmagevb .bots give Wgmagevb 272275 1 0 6652;12846 16 | Gave 1 x item 272275 (item level 321) to 'Wgmagevb'. / Equipped item 272275 in slot 16 of 'Wgmagevb'.
+L5 ok 15 Andersvb level 90 | Bot 'Andersvb' level 1 -> 90.
+L346 ok 3 Andersvb spec 269 | Bot 'Andersvb' specialization: windwalker.
+L365 ok 1540 Argyllvb create 3 7 0 | Created bot 'Argyllvb' (guid Player-1-000000A6) on game account 2#110, mode staged.
+L365 ok 3 Argyllvb login | Bot 'Argyllvb' is logging in (roster: enabled).
+L6 waited 14 Andersvb talent build before goal | applied (spec 269, level 90)
+L6 ok 14 Andersvb goal raiding | Bot 'Andersvb' goal set to 'raiding'.
+L347 ok 0 Andersvb .bots give Andersvb 271519 1 0 1571;6652;12849;13692;13696;13698 0 | Gave 1 x item 271519 (item level 318) to 'Andersvb'. / Equipped item 271519 in slot 0 of 'Andersvb'.
+L348 ok 0 Andersvb .bots give Andersvb 272229 1 0 6652;12846;13668 1 | Gave 1 x item 272229 (item level 321) to 'Andersvb'. / Equipped item 272229 in slot 1 of 'Andersvb'.
+L349 ok 0 Andersvb .bots give Andersvb 271517 1 0 1587;6652;12854;13440;13694;13697 2 | Gave 1 x item 271517 (item level 334) to 'Andersvb'. / Equipped item 271517 in slot 2 of 'Andersvb'.
+L350 ok 0 Andersvb .bots give Andersvb 271522 1 0 6652;12846;13690;13698 4 | Gave 1 x item 271522 (item level 321) to 'Andersvb'. / Equipped item 271522 in slot 4 of 'Andersvb'.
+L351 ok 0 Andersvb .bots give Andersvb 271516 1 0 1564;6652;12843;13696 5 | Gave 1 x item 271516 (item level 311) to 'Andersvb'. / Equipped item 271516 in slot 5 of 'Andersvb'.
+L352 ok 0 Andersvb .bots give Andersvb 271518 1 0 1564;6652;12843;13440;13693;13698 6 | Gave 1 x item 271518 (item level 311) to 'Andersvb'. / Equipped item 271518 in slot 6 of 'Andersvb'.
+L353 ok 1 Andersvb .bots give Andersvb 244569 1 0 8793;8960;12214;12384;12497;13667;13751;13836;14001 7 | Gave 1 x item 244569 (item level 331) to 'Andersvb'. / Equipped item 244569 in slot 7 of 'Andersvb'.
+L354 ok 1 Andersvb .bots give Andersvb 244576 1 0 8790;12214;12497;12715;13667;13696;13751;13835;14001 8 | Gave 1 x item 244576 (item level 318) to 'Andersvb'. / Equipped item 244576 in slot 8 of 'Andersvb'.
+L355 ok 1 Andersvb .bots give Andersvb 271520 1 0 6652;12844;13440;13691;13697 9 | Gave 1 x item 271520 (item level 315) to 'Andersvb'. / Equipped item 271520 in slot 9 of 'Andersvb'.
+L356 ok 1 Andersvb .bots give Andersvb 240949 1 0 8792;12214;12497;13667;13751;13836;14001 10 | Gave 1 x item 240949 (item level 331) to 'Andersvb'. / Equipped item 240949 in slot 10 of 'Andersvb'.
+L357 ok 1 Andersvb .bots give Andersvb 159459 1 0 6652;12699;12843;13440;13668 11 | Gave 1 x item 159459 (item level 311) to 'Andersvb'. / Equipped item 159459 in slot 11 of 'Andersvb'.
+L358 ok 1 Andersvb .bots give Andersvb 274495 1 0 6652;12842 12 | Gave 1 x item 274495 (item level 308) to 'Andersvb'. / Equipped item 274495 in slot 12 of 'Andersvb'.
+L359 ok 1 Andersvb .bots give Andersvb 273796 1 0 6652;12699;12843;13440 13 | Gave 1 x item 273796 (item level 311) to 'Andersvb'. / Equipped item 273796 in slot 13 of 'Andersvb'.
+L360 ok 1 Andersvb .bots give Andersvb 251190 1 0 6652;12699;12842;13440;13662 14 | Gave 1 x item 251190 (item level 308) to 'Andersvb'. / Equipped item 251190 in slot 14 of 'Andersvb'.
+L361 ok 1 Andersvb .bots give Andersvb 245770 1 0 8793;8960;12214;12497;13640;13667;13751;13836;14004 15 | Gave 1 x item 245770 (item level 331) to 'Andersvb'. / Equipped item 245770 in slot 15 of 'Andersvb'.
+L362 fail 1 Andersvb .bots give Andersvb 193766 1 0 6652;12699;12849;13440 16 | Gave 1 x item 193766 (item level 318) to 'Andersvb'. / Bot 'Andersvb' cannot equip item 193766 in slot 16: inventory result 13.
+L363 fail 1 Andersvb .bots give Andersvb 193766 1 0 6652;12699;12849;13440 16 | Bot 'Andersvb' carries item 193766 (item level 318) in its bags already. / Bot 'Andersvb' cannot equip item 193766 in slot 16: inventory result 13.
+L5 ok 16 Argyllvb level 90 | Bot 'Argyllvb' level 1 -> 90.
+L366 ok 2 Argyllvb spec 262 | Bot 'Argyllvb' specialization: elemental.
+L392 ok 1553 Joelvb create 1 9 0 | Created bot 'Joelvb' (guid Player-1-000000A7) on game account 2#111, mode staged.
+L392 ok 2 Joelvb login | Bot 'Joelvb' is logging in (roster: enabled).
+L6 waited 716 Argyllvb talent build before goal | applied (spec 262, level 90)
+L6 ok 716 Argyllvb goal raiding | Bot 'Argyllvb' goal set to 'raiding'.
+L367 ok 0 Argyllvb .bots give Argyllvb 271483 1 0 1561;6652;12842;13440;13692;13696;13698 0 | Gave 1 x item 271483 (item level 308) to 'Argyllvb'. / Equipped item 271483 in slot 0 of 'Argyllvb'.
+L368 ok 0 Argyllvb .bots give Argyllvb 272229 1 0 6652;12844;13668 1 | Gave 1 x item 272229 (item level 315) to 'Argyllvb'. / Equipped item 272229 in slot 1 of 'Argyllvb'.
+L369 ok 1 Argyllvb .bots give Argyllvb 271481 1 0 6652;12846;13694;13697 2 | Gave 1 x item 271481 (item level 321) to 'Argyllvb'. / Equipped item 271481 in slot 2 of 'Argyllvb'.
+L370 ok 1 Argyllvb .bots give Argyllvb 271486 1 0 6652;12846;13690;13698 4 | Gave 1 x item 271486 (item level 321) to 'Argyllvb'. / Equipped item 271486 in slot 4 of 'Argyllvb'.
+L371 ok 1 Argyllvb .bots give Argyllvb 272253 1 0 6652;12845;13662;13696 5 | Gave 1 x item 272253 (item level 318) to 'Argyllvb'. / Equipped item 272253 in slot 5 of 'Argyllvb'.
+L372 ok 1 Argyllvb .bots give Argyllvb 271482 1 0 6652;12843;13334;13693;13698 6 | Gave 1 x item 271482 (item level 311) to 'Argyllvb'. / Equipped item 271482 in slot 6 of 'Argyllvb'.
+L373 ok 1 Argyllvb .bots give Argyllvb 272248 1 0 6652;12846;13662 7 | Gave 1 x item 272248 (item level 321) to 'Argyllvb'. / Equipped item 272248 in slot 7 of 'Argyllvb'.
+L374 ok 1 Argyllvb .bots give Argyllvb 272254 1 0 6652;12844;13662;13696 8 | Gave 1 x item 272254 (item level 315) to 'Argyllvb'. / Equipped item 272254 in slot 8 of 'Argyllvb'.
+L375 ok 1 Argyllvb .bots give Argyllvb 271484 1 0 6652;12844;13691;13697 9 | Gave 1 x item 271484 (item level 315) to 'Argyllvb'. / Equipped item 271484 in slot 9 of 'Argyllvb'.
+L376 ok 1 Argyllvb .bots give Argyllvb 272147 1 0 6652;12844;13668 10 | Gave 1 x item 272147 (item level 315) to 'Argyllvb'. / Equipped item 272147 in slot 10 of 'Argyllvb'.
+L377 ok 1 Argyllvb .bots give Argyllvb 272148 1 0 6652;12842;13668 11 | Gave 1 x item 272148 (item level 308) to 'Argyllvb'. / Equipped item 272148 in slot 11 of 'Argyllvb'.
+L378 ok 1 Argyllvb .bots give Argyllvb 270167 1 0 6652;12844;13333 12 | Gave 1 x item 270167 (item level 315) to 'Argyllvb'. / Equipped item 270167 in slot 12 of 'Argyllvb'.
+L379 ok 1 Argyllvb .bots give Argyllvb 274495 1 0 6652;12843 13 | Gave 1 x item 274495 (item level 311) to 'Argyllvb'. / Equipped item 274495 in slot 13 of 'Argyllvb'.
+L380 ok 1 Argyllvb .bots give Argyllvb 251190 1 0 6652;12699;12844;13440;13662 14 | Gave 1 x item 251190 (item level 315) to 'Argyllvb'. / Equipped item 251190 in slot 14 of 'Argyllvb'.
+L381 ok 1 Argyllvb .bots give Argyllvb 272266 1 0 6652;12846 15 | Gave 1 x item 272266 (item level 321) to 'Argyllvb'. / Equipped item 272266 in slot 15 of 'Argyllvb'.
+L382 ok 2 Argyllvb .bots give Argyllvb 272276 1 0 6652;12846 16 | Gave 1 x item 272276 (item level 321) to 'Argyllvb'. / Equipped item 272276 in slot 16 of 'Argyllvb'.
+L383 ok 2 Argyllvb .bots give Argyllvb 271482 1 0 6652;12843;13334;13693;13698 6 | Gave 1 x item 271482 (item level 311) to 'Argyllvb'. / Equipped item 271482 in slot 6 of 'Argyllvb'.
+L384 ok 2 Argyllvb .bots give Argyllvb 272248 1 0 6652;12846;13662 7 | Gave 1 x item 272248 (item level 321) to 'Argyllvb'. / Equipped item 272248 in slot 7 of 'Argyllvb'.
+L385 ok 2 Argyllvb .bots give Argyllvb 272254 1 0 6652;12844;13662;13696 8 | Gave 1 x item 272254 (item level 315) to 'Argyllvb'. / Equipped item 272254 in slot 8 of 'Argyllvb'.
+L386 ok 2 Argyllvb .bots give Argyllvb 271484 1 0 6652;12844;13691;13697 9 | Gave 1 x item 271484 (item level 315) to 'Argyllvb'. / Equipped item 271484 in slot 9 of 'Argyllvb'.
+L387 ok 2 Argyllvb .bots give Argyllvb 272147 1 0 6652;12844;13668 10 | Gave 1 x item 272147 (item level 315) to 'Argyllvb'. / Equipped item 272147 in slot 10 of 'Argyllvb'.
+L388 ok 2 Argyllvb .bots give Argyllvb 272148 1 0 6652;12842;13668 11 | Gave 1 x item 272148 (item level 308) to 'Argyllvb'. / Equipped item 272148 in slot 11 of 'Argyllvb'.
+L389 ok 2 Argyllvb .bots give Argyllvb 270167 1 0 6652;12844;13333 12 | Gave 1 x item 270167 (item level 315) to 'Argyllvb'. / Equipped item 270167 in slot 12 of 'Argyllvb'.
+L390 ok 2 Argyllvb .bots give Argyllvb 274495 1 0 6652;12843 13 | Gave 1 x item 274495 (item level 311) to 'Argyllvb'. / Equipped item 274495 in slot 13 of 'Argyllvb'.
+L5 ok 719 Joelvb level 90 | Bot 'Joelvb' level 1 -> 90.
+L393 ok 3 Joelvb spec 265 | Bot 'Joelvb' specialization: affliction.
+L411 ok 2270 Gunnarvb create 1 2 0 | Created bot 'Gunnarvb' (guid Player-1-000000A8) on game account 2#112, mode staged.
+L411 ok 3 Gunnarvb login | Bot 'Gunnarvb' is logging in (roster: enabled).
+L6 waited 19 Joelvb talent build before goal | applied (spec 265, level 90)
+L6 ok 19 Joelvb goal raiding | Bot 'Joelvb' goal set to 'raiding'.
+L394 ok 0 Joelvb .bots give Joelvb 271546 1 0 6652;12846;13692;13696;13698 0 | Gave 1 x item 271546 (item level 321) to 'Joelvb'. / Equipped item 271546 in slot 0 of 'Joelvb'.
+L395 ok 0 Joelvb .bots give Joelvb 272228 1 0 6652;12845;13668 1 | Gave 1 x item 272228 (item level 318) to 'Joelvb'. / Equipped item 272228 in slot 1 of 'Joelvb'.
+L396 ok 0 Joelvb .bots give Joelvb 271544 1 0 1558;6652;12841;13694;13697 2 | Gave 1 x item 271544 (item level 305) to 'Joelvb'. / Equipped item 271544 in slot 2 of 'Joelvb'.
+L397 ok 0 Joelvb .bots give Joelvb 271549 1 0 1574;6652;12846;13690;13698 4 | Gave 1 x item 271549 (item level 321) to 'Joelvb'. / Equipped item 271549 in slot 4 of 'Joelvb'.
+L398 ok 0 Joelvb .bots give Joelvb 272237 1 0 6652;12842;13662;13696 5 | Gave 1 x item 272237 (item level 308) to 'Joelvb'. / Equipped item 272237 in slot 5 of 'Joelvb'.
+L399 ok 0 Joelvb .bots give Joelvb 271545 1 0 1574;6652;12846;13693;13698 6 | Gave 1 x item 271545 (item level 321) to 'Joelvb'. / Equipped item 271545 in slot 6 of 'Joelvb'.
+L400 ok 1 Joelvb .bots give Joelvb 272232 1 0 6652;12838;13662 7 | Gave 1 x item 272232 (item level 308) to 'Joelvb'. / Equipped item 272232 in slot 7 of 'Joelvb'.
+L401 ok 1 Joelvb .bots give Joelvb 272238 1 0 6652;12842;13662;13696 8 | Gave 1 x item 272238 (item level 308) to 'Joelvb'. / Equipped item 272238 in slot 8 of 'Joelvb'.
+L402 ok 1 Joelvb .bots give Joelvb 271547 1 0 6652;12842;13691;13697 9 | Gave 1 x item 271547 (item level 308) to 'Joelvb'. / Equipped item 271547 in slot 9 of 'Joelvb'.
+L403 ok 1 Joelvb .bots give Joelvb 272150 1 0 6652;12846;13668 10 | Gave 1 x item 272150 (item level 321) to 'Joelvb'. / Equipped item 272150 in slot 10 of 'Joelvb'.
+L404 ok 1 Joelvb .bots give Joelvb 251513 1 0 8960;12214;12497;13667;13751;13836;14001 11 | Gave 1 x item 251513 (item level 331) to 'Joelvb'. / Equipped item 251513 in slot 11 of 'Joelvb'.
+L405 ok 1 Joelvb .bots give Joelvb 251792 1 0 6652;12846 12 | Gave 1 x item 251792 (item level 321) to 'Joelvb'. / Equipped item 251792 in slot 12 of 'Joelvb'.
+L406 ok 1 Joelvb .bots give Joelvb 274493 1 0 6652;12844 13 | Gave 1 x item 274493 (item level 315) to 'Joelvb'. / Equipped item 274493 in slot 13 of 'Joelvb'.
+L407 ok 1 Joelvb .bots give Joelvb 272226 1 0 6652;12846;13662 14 | Gave 1 x item 272226 (item level 321) to 'Joelvb'. / Equipped item 272226 in slot 14 of 'Joelvb'.
+L408 ok 1 Joelvb .bots give Joelvb 272266 1 0 6652;12846 15 | Gave 1 x item 272266 (item level 321) to 'Joelvb'. / Equipped item 272266 in slot 15 of 'Joelvb'.
+L409 ok 1 Joelvb .bots give Joelvb 272275 1 0 6652;12846 16 | Gave 1 x item 272275 (item level 321) to 'Joelvb'. / Equipped item 272275 in slot 16 of 'Joelvb'.
+L5 ok 20 Gunnarvb level 90 | Bot 'Gunnarvb' level 1 -> 90.
+L412 ok 2 Gunnarvb spec 70 | Bot 'Gunnarvb' specialization: retribution.
+L433 ok 2288 Korbanvb create 1 5 0 | Created bot 'Korbanvb' (guid Player-1-000000A9) on game account 2#113, mode staged.
+L433 ok 2 Korbanvb login | Bot 'Korbanvb' is logging in (roster: enabled).
+L6 waited 18 Gunnarvb talent build before goal | applied (spec 70, level 90)
+L6 ok 18 Gunnarvb goal raiding | Bot 'Gunnarvb' goal set to 'raiding'.
+L413 ok 0 Gunnarvb .bots give Gunnarvb 271465 1 0 6652;12846;13692;13696;13698 0 | Gave 1 x item 271465 (item level 321) to 'Gunnarvb'. / Equipped item 271465 in slot 0 of 'Gunnarvb'.
+L414 ok 0 Gunnarvb .bots give Gunnarvb 272229 1 0 6652;12846;13668 1 | Gave 1 x item 272229 (item level 321) to 'Gunnarvb'. / Equipped item 272229 in slot 1 of 'Gunnarvb'.
+L415 ok 0 Gunnarvb .bots give Gunnarvb 271463 1 0 6652;12846;13694;13697 2 | Gave 1 x item 271463 (item level 321) to 'Gunnarvb'. / Equipped item 271463 in slot 2 of 'Gunnarvb'.
+L416 ok 0 Gunnarvb .bots give Gunnarvb 271468 1 0 6652;12846;13690;13698 4 | Gave 1 x item 271468 (item level 321) to 'Gunnarvb'. / Equipped item 271468 in slot 4 of 'Gunnarvb'.
+L417 ok 0 Gunnarvb .bots give Gunnarvb 272261 1 0 6652;12846;13662;13696 5 | Gave 1 x item 272261 (item level 321) to 'Gunnarvb'. / Equipped item 272261 in slot 5 of 'Gunnarvb'.
+L418 ok 0 Gunnarvb .bots give Gunnarvb 271464 1 0 6652;12846;13693;13698 6 | Gave 1 x item 271464 (item level 321) to 'Gunnarvb'. / Equipped item 271464 in slot 6 of 'Gunnarvb'.
+L419 ok 0 Gunnarvb .bots give Gunnarvb 272256 1 0 6652;12846;13662 7 | Gave 1 x item 272256 (item level 321) to 'Gunnarvb'. / Equipped item 272256 in slot 7 of 'Gunnarvb'.
+L420 ok 0 Gunnarvb .bots give Gunnarvb 272262 1 0 6652;12846;13662;13696 8 | Gave 1 x item 272262 (item level 321) to 'Gunnarvb'. / Equipped item 272262 in slot 8 of 'Gunnarvb'.
+L421 ok 1 Gunnarvb .bots give Gunnarvb 271466 1 0 6652;12846;13691;13697 9 | Gave 1 x item 271466 (item level 321) to 'Gunnarvb'. / Equipped item 271466 in slot 9 of 'Gunnarvb'.
+L422 ok 1 Gunnarvb .bots give Gunnarvb 272150 1 0 6652;12842;13668 10 | Gave 1 x item 272150 (item level 308) to 'Gunnarvb'. / Equipped item 272150 in slot 10 of 'Gunnarvb'.
+L423 ok 1 Gunnarvb .bots give Gunnarvb 272149 1 0 6652;12846;13668 11 | Gave 1 x item 272149 (item level 321) to 'Gunnarvb'. / Equipped item 272149 in slot 11 of 'Gunnarvb'.
+L424 ok 1 Gunnarvb .bots give Gunnarvb 274493 1 0 6652;12846 12 | Gave 1 x item 274493 (item level 321) to 'Gunnarvb'. / Equipped item 274493 in slot 12 of 'Gunnarvb'.
+L425 ok 1 Gunnarvb .bots give Gunnarvb 265657 1 0 6652;12846 13 | Gave 1 x item 265657 (item level 321) to 'Gunnarvb'. / Equipped item 265657 in slot 13 of 'Gunnarvb'.
+L426 ok 1 Gunnarvb .bots give Gunnarvb 272225 1 0 6652;12843;13662 14 | Gave 1 x item 272225 (item level 311) to 'Gunnarvb'. / Equipped item 272225 in slot 14 of 'Gunnarvb'.
+L427 ok 1 Gunnarvb .bots give Gunnarvb 237846 1 0 8791;12214;12497;12715;13751;13836;14004 15 | Gave 1 x item 237846 (item level 331) to 'Gunnarvb'. / Equipped item 237846 in slot 15 of 'Gunnarvb'.
+L428 ok 1 Gunnarvb .bots give Gunnarvb 274493 1 0 6652;12846 12 | Gave 1 x item 274493 (item level 321) to 'Gunnarvb'. / Equipped item 274493 in slot 12 of 'Gunnarvb'.
+L429 ok 1 Gunnarvb .bots give Gunnarvb 265657 1 0 6652;12846 13 | Gave 1 x item 265657 (item level 321) to 'Gunnarvb'. / Equipped item 265657 in slot 13 of 'Gunnarvb'.
+L430 ok 1 Gunnarvb .bots give Gunnarvb 272225 1 0 6652;12843;13662 14 | Gave 1 x item 272225 (item level 311) to 'Gunnarvb'. / Equipped item 272225 in slot 14 of 'Gunnarvb'.
+L431 ok 2 Gunnarvb .bots give Gunnarvb 237846 1 0 8791;12214;12497;12715;13751;13836;14004 15 | Gave 1 x item 237846 (item level 331) to 'Gunnarvb'. / Equipped item 237846 in slot 15 of 'Gunnarvb'.
+L5 ok 20 Korbanvb level 90 | Bot 'Korbanvb' level 1 -> 90.
+L434 ok 2 Korbanvb spec 256 | Bot 'Korbanvb' specialization: discipline.
+L461 ok 2306 Elrondvb create 4 12 0 | Created bot 'Elrondvb' (guid Player-1-000000AA) on game account 2#114, mode staged.
+L461 ok 3 Elrondvb login | Bot 'Elrondvb' is logging in (roster: enabled).
+L6 waited 21 Korbanvb talent build before goal | applied (spec 256, level 90)
+L6 ok 21 Korbanvb goal raiding | Bot 'Korbanvb' goal set to 'raiding'.
+L435 ok 0 Korbanvb .bots give Korbanvb 271555 1 0 6652;12846;13692;13696;13698 0 | Gave 1 x item 271555 (item level 321) to 'Korbanvb'. / Equipped item 271555 in slot 0 of 'Korbanvb'.
+L436 ok 0 Korbanvb .bots give Korbanvb 272228 1 0 40;11215;12835;13668 1 | Gave 1 x item 272228 (item level 298) to 'Korbanvb'. / Equipped item 272228 in slot 1 of 'Korbanvb'.
+L437 ok 0 Korbanvb .bots give Korbanvb 271553 1 0 6652;12849;13334;13694;13697 2 | Gave 1 x item 271553 (item level 318) to 'Korbanvb'. / Equipped item 271553 in slot 2 of 'Korbanvb'.
+L438 ok 0 Korbanvb .bots give Korbanvb 271558 1 0 6652;12838;13690;13698 4 | Gave 1 x item 271558 (item level 308) to 'Korbanvb'. / Equipped item 271558 in slot 4 of 'Korbanvb'.
+L439 ok 1 Korbanvb .bots give Korbanvb 268232 1 0 6652;12849;13334;13662;13696 5 | Gave 1 x item 268232 (item level 318) to 'Korbanvb'. / Equipped item 268232 in slot 5 of 'Korbanvb'.
+L440 ok 1 Korbanvb .bots give Korbanvb 271554 1 0 6652;12846;13334;13693;13698 6 | Gave 1 x item 271554 (item level 321) to 'Korbanvb'. / Equipped item 271554 in slot 6 of 'Korbanvb'.
+L441 ok 1 Korbanvb .bots give Korbanvb 272232 1 0 6652;12846;13662 7 | Gave 1 x item 272232 (item level 321) to 'Korbanvb'. / Equipped item 272232 in slot 7 of 'Korbanvb'.
+L442 ok 1 Korbanvb .bots give Korbanvb 272238 1 0 6652;12841;13662;13695 8 | Gave 1 x item 272238 (item level 305) to 'Korbanvb'. / Equipped item 272238 in slot 8 of 'Korbanvb'.
+L443 ok 1 Korbanvb .bots give Korbanvb 271556 1 0 6652;12846;13691;13697 9 | Gave 1 x item 271556 (item level 321) to 'Korbanvb'. / Equipped item 271556 in slot 9 of 'Korbanvb'.
+L444 ok 1 Korbanvb .bots give Korbanvb 171699 1 0 7756;8902;12699;12845;13668 10 | Gave 1 x item 171699 (item level 318) to 'Korbanvb'. / Equipped item 171699 in slot 10 of 'Korbanvb'.
+L445 ok 1 Korbanvb .bots give Korbanvb 272148 1 0 6652;11215;12838;13668 11 | Gave 1 x item 272148 (item level 308) to 'Korbanvb'. / Equipped item 272148 in slot 11 of 'Korbanvb'.
+L446 ok 1 Korbanvb .bots give Korbanvb 274493 1 0 6652;12844 12 | Gave 1 x item 274493 (item level 315) to 'Korbanvb'. / Equipped item 274493 in slot 12 of 'Korbanvb'.
+L447 ok 1 Korbanvb .bots give Korbanvb 274493 1 0 6652;12838 13 | Gave 1 x item 274493 (item level 308) to 'Korbanvb'. / Equipped item 274493 in slot 13 of 'Korbanvb'.
+L448 ok 1 Korbanvb .bots give Korbanvb 259360 1 0 6652;12830;13662 14 | Gave 1 x item 259360 (item level 295) to 'Korbanvb'. / Equipped item 259360 in slot 14 of 'Korbanvb'.
+L449 ok 1 Korbanvb .bots give Korbanvb 272273 1 0 6652;12846 15 | Gave 1 x item 272273 (item level 321) to 'Korbanvb'. / Equipped item 272273 in slot 15 of 'Korbanvb'.
+L450 fail 1 Korbanvb .bots give Korbanvb 273779 1 0 6652;12699;12838;13439 16 | Gave 1 x item 273779 (item level 308) to 'Korbanvb'. / Bot 'Korbanvb' cannot equip item 273779 in slot 16: inventory result 13.
+L451 fail 1 Korbanvb .bots give Korbanvb 273779 1 0 6652;12699;12838;13439 16 | Bot 'Korbanvb' carries item 273779 (item level 308) in its bags already. / Bot 'Korbanvb' cannot equip item 273779 in slot 16: inventory result 13.
+L452 ok 1 Korbanvb .bots give Korbanvb 272228 1 0 40;11215;12835;13668 1 | Gave 1 x item 272228 (item level 298) to 'Korbanvb'. / Equipped item 272228 in slot 1 of 'Korbanvb'.
+L453 ok 1 Korbanvb .bots give Korbanvb 271553 1 0 6652;12849;13334;13694;13697 2 | Gave 1 x item 271553 (item level 318) to 'Korbanvb'. / Equipped item 271553 in slot 2 of 'Korbanvb'.
+L454 ok 1 Korbanvb .bots give Korbanvb 271558 1 0 6652;12838;13690;13698 4 | Gave 1 x item 271558 (item level 308) to 'Korbanvb'. / Equipped item 271558 in slot 4 of 'Korbanvb'.
+L455 ok 1 Korbanvb .bots give Korbanvb 268232 1 0 6652;12849;13334;13662;13696 5 | Gave 1 x item 268232 (item level 318) to 'Korbanvb'. / Equipped item 268232 in slot 5 of 'Korbanvb'.
+L456 ok 1 Korbanvb .bots give Korbanvb 271554 1 0 6652;12846;13334;13693;13698 6 | Gave 1 x item 271554 (item level 321) to 'Korbanvb'. / Equipped item 271554 in slot 6 of 'Korbanvb'.
+L457 ok 1 Korbanvb .bots give Korbanvb 272232 1 0 6652;12846;13662 7 | Gave 1 x item 272232 (item level 321) to 'Korbanvb'. / Equipped item 272232 in slot 7 of 'Korbanvb'.
+L458 ok 1 Korbanvb .bots give Korbanvb 272238 1 0 6652;12841;13662;13695 8 | Gave 1 x item 272238 (item level 305) to 'Korbanvb'. / Equipped item 272238 in slot 8 of 'Korbanvb'.
+L459 ok 1 Korbanvb .bots give Korbanvb 271556 1 0 6652;12846;13691;13697 9 | Gave 1 x item 271556 (item level 321) to 'Korbanvb'. / Equipped item 271556 in slot 9 of 'Korbanvb'.
+L5 ok 23 Elrondvb level 90 | Bot 'Elrondvb' level 8 -> 90.
+L462 ok 2 Elrondvb spec 581 | Bot 'Elrondvb' specialization: vengeance.
+L488 ok 2328 Keelorvb create 29 8 0 | Created bot 'Keelorvb' (guid Player-1-000000AB) on game account 2#115, mode staged.
+L488 ok 3 Keelorvb login | Bot 'Keelorvb' is logging in (roster: enabled).
+L6 waited 20 Elrondvb talent build before goal | applied (spec 581, level 90)
+L6 ok 20 Elrondvb goal raiding | Bot 'Elrondvb' goal set to 'raiding'.
+L463 ok 0 Elrondvb .bots give Elrondvb 271537 1 0 6652;12850;13334;13692;13696;13698;13847 0 | Gave 1 x item 271537 (item level 321) to 'Elrondvb'. / Equipped item 271537 in slot 0 of 'Elrondvb'.
+L464 ok 0 Elrondvb .bots give Elrondvb 268265 1 0 6652;12851;13334;13668;13987 1 | Gave 1 x item 268265 (item level 324) to 'Elrondvb'. / Equipped item 268265 in slot 1 of 'Elrondvb'.
+L465 ok 0 Elrondvb .bots give Elrondvb 271535 1 0 6652;12849;13440;13694;13697 2 | Gave 1 x item 271535 (item level 318) to 'Elrondvb'. / Equipped item 271535 in slot 2 of 'Elrondvb'.
+L466 ok 0 Elrondvb .bots give Elrondvb 271540 1 0 1558;12841;13690;13698 4 | Gave 1 x item 271540 (item level 305) to 'Elrondvb'. / Equipped item 271540 in slot 4 of 'Elrondvb'.
+L467 ok 0 Elrondvb .bots give Elrondvb 244573 1 0 8793;8960;12214;12384;12497;13696;13751;14001 5 | Gave 1 x item 244573 (item level 305) to 'Elrondvb'. / Equipped item 244573 in slot 5 of 'Elrondvb'.
+L468 ok 1 Elrondvb .bots give Elrondvb 271536 1 0 6652;12846;13334;13693;13698 6 | Gave 1 x item 271536 (item level 321) to 'Elrondvb'. / Equipped item 271536 in slot 6 of 'Elrondvb'.
+L469 ok 1 Elrondvb .bots give Elrondvb 272240 1 0 6652;12841;13662 7 | Gave 1 x item 272240 (item level 305) to 'Elrondvb'. / Equipped item 272240 in slot 7 of 'Elrondvb'.
+L470 ok 1 Elrondvb .bots give Elrondvb 268240 1 0 6652;12841;13334;13662;13696 8 | Gave 1 x item 268240 (item level 305) to 'Elrondvb'. / Equipped item 268240 in slot 8 of 'Elrondvb'.
+L471 ok 1 Elrondvb .bots give Elrondvb 271538 1 0 1574;6652;12846;13334;13691;13697 9 | Gave 1 x item 271538 (item level 321) to 'Elrondvb'. / Equipped item 271538 in slot 9 of 'Elrondvb'.
+L472 ok 1 Elrondvb .bots give Elrondvb 251148 1 0 6652;12699;12838;13439;13668 10 | Gave 1 x item 251148 (item level 308) to 'Elrondvb'. / Equipped item 251148 in slot 10 of 'Elrondvb'.
+L473 ok 1 Elrondvb .bots give Elrondvb 251136 1 0 6652;12699;12846;13440;13668 11 | Gave 1 x item 251136 (item level 321) to 'Elrondvb'. / Equipped item 251136 in slot 11 of 'Elrondvb'.
+L474 ok 1 Elrondvb .bots give Elrondvb 270164 1 0 6652;12854;13334 12 | Gave 1 x item 270164 (item level 334) to 'Elrondvb'. / Equipped item 270164 in slot 12 of 'Elrondvb'.
+L475 ok 1 Elrondvb .bots give Elrondvb 250215 1 0 6652;12846 13 | Gave 1 x item 250215 (item level 321) to 'Elrondvb'. / Equipped item 250215 in slot 13 of 'Elrondvb'.
+L476 ok 1 Elrondvb .bots give Elrondvb 279217 1 0 6652;12838;13662 14 | Gave 1 x item 279217 (item level 308) to 'Elrondvb'. / Equipped item 279217 in slot 14 of 'Elrondvb'.
+L477 ok 1 Elrondvb .bots give Elrondvb 237840 1 0 8793;8960;12214;12497;13667;13751;13771;13836;14001 15 | Gave 1 x item 237840 (item level 331) to 'Elrondvb'. / Equipped item 237840 in slot 15 of 'Elrondvb'.
+L478 ok 1 Elrondvb .bots give Elrondvb 272277 1 0 6652;12846 16 | Gave 1 x item 272277 (item level 321) to 'Elrondvb'. / Equipped item 272277 in slot 16 of 'Elrondvb'.
+L479 ok 1 Elrondvb .bots give Elrondvb 268265 1 0 6652;12851;13334;13668;13987 1 | Gave 1 x item 268265 (item level 324) to 'Elrondvb'. / Equipped item 268265 in slot 1 of 'Elrondvb'.
+L480 ok 1 Elrondvb .bots give Elrondvb 271535 1 0 6652;12849;13440;13694;13697 2 | Gave 1 x item 271535 (item level 318) to 'Elrondvb'. / Equipped item 271535 in slot 2 of 'Elrondvb'.
+L481 ok 1 Elrondvb .bots give Elrondvb 271540 1 0 1558;12841;13690;13698 4 | Gave 1 x item 271540 (item level 305) to 'Elrondvb'. / Equipped item 271540 in slot 4 of 'Elrondvb'.
+L482 ok 1 Elrondvb .bots give Elrondvb 244573 1 0 8793;8960;12214;12384;12497;13696;13751;14001 5 | Gave 1 x item 244573 (item level 305) to 'Elrondvb'. / Equipped item 244573 in slot 5 of 'Elrondvb'.
+L483 ok 2 Elrondvb .bots give Elrondvb 271536 1 0 6652;12846;13334;13693;13698 6 | Gave 1 x item 271536 (item level 321) to 'Elrondvb'. / Equipped item 271536 in slot 6 of 'Elrondvb'.
+L484 ok 2 Elrondvb .bots give Elrondvb 272240 1 0 6652;12841;13662 7 | Gave 1 x item 272240 (item level 305) to 'Elrondvb'. / Equipped item 272240 in slot 7 of 'Elrondvb'.
+L485 ok 2 Elrondvb .bots give Elrondvb 268240 1 0 6652;12841;13334;13662;13696 8 | Gave 1 x item 268240 (item level 305) to 'Elrondvb'. / Equipped item 268240 in slot 8 of 'Elrondvb'.
+L486 ok 2 Elrondvb .bots give Elrondvb 271538 1 0 1574;6652;12846;13334;13691;13697 9 | Gave 1 x item 271538 (item level 321) to 'Elrondvb'. / Equipped item 271538 in slot 9 of 'Elrondvb'.
+L5 ok 22 Keelorvb level 90 | Bot 'Keelorvb' level 10 -> 90.
+L489 ok 2 Keelorvb spec 64 | Bot 'Keelorvb' specialization: frost.
+L507 ok 2347 Maddoxvb create 1 4 0 | Created bot 'Maddoxvb' (guid Player-1-000000AC) on game account 2#116, mode staged.
+L507 ok 3 Maddoxvb login | Bot 'Maddoxvb' is logging in (roster: enabled).
+L6 waited 33 Keelorvb talent build before goal | applied (spec 64, level 90)
+L6 ok 33 Keelorvb goal raiding | Bot 'Keelorvb' goal set to 'raiding'.
+L490 ok 0 Keelorvb .bots give Keelorvb 271564 1 0 6652;12846;13440;13692;13696;13698 0 | Gave 1 x item 271564 (item level 321) to 'Keelorvb'. / Equipped item 271564 in slot 0 of 'Keelorvb'.
+L491 ok 0 Keelorvb .bots give Keelorvb 268265 1 0 6652;12838;13333;13668;13987 1 | Gave 1 x item 268265 (item level 308) to 'Keelorvb'. / Equipped item 268265 in slot 1 of 'Keelorvb'.
+L492 ok 0 Keelorvb .bots give Keelorvb 271562 1 0 6652;12846;13694;13697 2 | Gave 1 x item 271562 (item level 321) to 'Keelorvb'. / Equipped item 271562 in slot 2 of 'Keelorvb'.
+L493 ok 0 Keelorvb .bots give Keelorvb 271567 1 0 6652;12846;13690;13698 4 | Gave 1 x item 271567 (item level 321) to 'Keelorvb'. / Equipped item 271567 in slot 4 of 'Keelorvb'.
+L494 ok 0 Keelorvb .bots give Keelorvb 272237 1 0 6652;12842;13662;13696 5 | Gave 1 x item 272237 (item level 308) to 'Keelorvb'. / Equipped item 272237 in slot 5 of 'Keelorvb'.
+L495 ok 0 Keelorvb .bots give Keelorvb 271563 1 0 6652;12846;13334;13693;13698 6 | Gave 1 x item 271563 (item level 321) to 'Keelorvb'. / Equipped item 271563 in slot 6 of 'Keelorvb'.
+L496 ok 0 Keelorvb .bots give Keelorvb 272232 1 0 6652;12842;13662 7 | Gave 1 x item 272232 (item level 308) to 'Keelorvb'. / Equipped item 272232 in slot 7 of 'Keelorvb'.
+L497 ok 0 Keelorvb .bots give Keelorvb 272238 1 0 6652;12846;13662;13696 8 | Gave 1 x item 272238 (item level 321) to 'Keelorvb'. / Equipped item 272238 in slot 8 of 'Keelorvb'.
+L498 ok 0 Keelorvb .bots give Keelorvb 271565 1 0 1574;6652;12846;13691;13697 9 | Gave 1 x item 271565 (item level 321) to 'Keelorvb'. / Equipped item 271565 in slot 9 of 'Keelorvb'.
+L499 ok 0 Keelorvb .bots give Keelorvb 251148 1 0 6652;12699;12845;13440;13668 10 | Gave 1 x item 251148 (item level 318) to 'Keelorvb'. / Equipped item 251148 in slot 10 of 'Keelorvb'.
+L500 ok 1 Keelorvb .bots give Keelorvb 272150 1 0 6652;12843;13668 11 | Gave 1 x item 272150 (item level 311) to 'Keelorvb'. / Equipped item 272150 in slot 11 of 'Keelorvb'.
+L501 ok 1 Keelorvb .bots give Keelorvb 250215 1 0 6652;12699;12846;13440 12 | Gave 1 x item 250215 (item level 321) to 'Keelorvb'. / Equipped item 250215 in slot 12 of 'Keelorvb'.
+L502 ok 1 Keelorvb .bots give Keelorvb 270164 1 0 6652;12846;13333 13 | Gave 1 x item 270164 (item level 321) to 'Keelorvb'. / Equipped item 270164 in slot 13 of 'Keelorvb'.
+L503 ok 1 Keelorvb .bots give Keelorvb 272225 1 0 6652;12842;13662 14 | Gave 1 x item 272225 (item level 308) to 'Keelorvb'. / Equipped item 272225 in slot 14 of 'Keelorvb'.
+L504 ok 1 Keelorvb .bots give Keelorvb 272266 1 0 6652;12846 15 | Gave 1 x item 272266 (item level 321) to 'Keelorvb'. / Equipped item 272266 in slot 15 of 'Keelorvb'.
+L505 ok 1 Keelorvb .bots give Keelorvb 272275 1 0 6652;12846 16 | Gave 1 x item 272275 (item level 321) to 'Keelorvb'. / Equipped item 272275 in slot 16 of 'Keelorvb'.
+L5 ok 34 Maddoxvb level 90 | Bot 'Maddoxvb' level 1 -> 90.
+L508 ok 2 Maddoxvb spec 260 | Bot 'Maddoxvb' specialization: outlaw.
+L525 ok 2380 Benesvb create 1 2 0 | Created bot 'Benesvb' (guid Player-1-000000AD) on game account 2#117, mode staged.
+L525 ok 2 Benesvb login | Bot 'Benesvb' is logging in (roster: enabled).
+L6 waited 17 Maddoxvb talent build before goal | applied (spec 260, level 90)
+L6 ok 17 Maddoxvb goal raiding | Bot 'Maddoxvb' goal set to 'raiding'.
+L509 ok 0 Maddoxvb .bots give Maddoxvb 273791 1 0 42;12699;12846;13440;13662;13696 0 | Gave 1 x item 273791 (item level 321) to 'Maddoxvb'. / Equipped item 273791 in slot 0 of 'Maddoxvb'.
+L510 ok 0 Maddoxvb .bots give Maddoxvb 272229 1 0 6652;12846;13668 1 | Gave 1 x item 272229 (item level 321) to 'Maddoxvb'. / Equipped item 272229 in slot 1 of 'Maddoxvb'.
+L511 ok 0 Maddoxvb .bots give Maddoxvb 272244 1 0 6652;12846;13662 2 | Gave 1 x item 272244 (item level 321) to 'Maddoxvb'. / Equipped item 272244 in slot 2 of 'Maddoxvb'.
+L512 ok 0 Maddoxvb .bots give Maddoxvb 251226 1 0 6652;12699;12846;13440;13662 4 | Gave 1 x item 251226 (item level 321) to 'Maddoxvb'. / Equipped item 251226 in slot 4 of 'Maddoxvb'.
+L513 ok 0 Maddoxvb .bots give Maddoxvb 275513 1 0 6652;12844;13662;13696 5 | Gave 1 x item 275513 (item level 315) to 'Maddoxvb'. / Equipped item 275513 in slot 5 of 'Maddoxvb'.
+L514 ok 0 Maddoxvb .bots give Maddoxvb 277783 1 0 41;12838;13662 6 | Gave 1 x item 277783 (item level 308) to 'Maddoxvb'. / Equipped item 277783 in slot 6 of 'Maddoxvb'.
+L515 ok 0 Maddoxvb .bots give Maddoxvb 251153 1 0 6652;12699;12838;13440;13662 7 | Gave 1 x item 251153 (item level 308) to 'Maddoxvb'. / Equipped item 251153 in slot 7 of 'Maddoxvb'.
+L516 ok 0 Maddoxvb .bots give Maddoxvb 272246 1 0 6652;12843;13662;13696 8 | Gave 1 x item 272246 (item level 311) to 'Maddoxvb'. / Equipped item 272246 in slot 8 of 'Maddoxvb'.
+L517 ok 1 Maddoxvb .bots give Maddoxvb 272241 1 0 6652;12842;13662 9 | Gave 1 x item 272241 (item level 308) to 'Maddoxvb'. / Equipped item 272241 in slot 9 of 'Maddoxvb'.
+L518 ok 1 Maddoxvb .bots give Maddoxvb 279010 1 0 6652;12838;13668 10 | Gave 1 x item 279010 (item level 308) to 'Maddoxvb'. / Equipped item 279010 in slot 10 of 'Maddoxvb'.
+L519 ok 1 Maddoxvb .bots give Maddoxvb 272150 1 0 6652;12844;13668 11 | Gave 1 x item 272150 (item level 315) to 'Maddoxvb'. / Equipped item 272150 in slot 11 of 'Maddoxvb'.
+L520 ok 1 Maddoxvb .bots give Maddoxvb 274497 1 0 41;12838 12 | Gave 1 x item 274497 (item level 308) to 'Maddoxvb'. / Equipped item 274497 in slot 12 of 'Maddoxvb'.
+L521 ok 1 Maddoxvb .bots give Maddoxvb 248583 1 0 6652;12844;13183 13 | Gave 1 x item 248583 (item level 315) to 'Maddoxvb'. / Equipped item 248583 in slot 13 of 'Maddoxvb'.
+L522 ok 1 Maddoxvb .bots give Maddoxvb 272230 1 0 6652;12842;13662 14 | Gave 1 x item 272230 (item level 308) to 'Maddoxvb'. / Equipped item 272230 in slot 14 of 'Maddoxvb'.
+L523 ok 1 Maddoxvb .bots give Maddoxvb 275535 1 0 6652;12844 16 | Gave 1 x item 275535 (item level 315) to 'Maddoxvb'. / Equipped item 275535 in slot 16 of 'Maddoxvb'.
+L5 ok 18 Benesvb level 90 | Bot 'Benesvb' level 1 -> 90.
+L526 ok 2 Benesvb spec 70 | Bot 'Benesvb' specialization: retribution.
+L549 ok 2397 Gregoryvb create 1 3 0 | Created bot 'Gregoryvb' (guid Player-1-000000AE) on game account 2#118, mode staged.
+L549 ok 2 Gregoryvb login | Bot 'Gregoryvb' is logging in (roster: enabled).
+L6 waited 45 Benesvb talent build before goal | applied (spec 70, level 90)
+L6 ok 45 Benesvb goal raiding | Bot 'Benesvb' goal set to 'raiding'.
+L527 ok 0 Benesvb .bots give Benesvb 271465 1 0 6652;12846;13692;13696;13698 0 | Gave 1 x item 271465 (item level 321) to 'Benesvb'. / Equipped item 271465 in slot 0 of 'Benesvb'.
+L528 ok 0 Benesvb .bots give Benesvb 272229 1 0 6652;12846;13668 1 | Gave 1 x item 272229 (item level 321) to 'Benesvb'. / Equipped item 272229 in slot 1 of 'Benesvb'.
+L529 ok 0 Benesvb .bots give Benesvb 271463 1 0 6652;12846;13694;13697 2 | Gave 1 x item 271463 (item level 321) to 'Benesvb'. / Equipped item 271463 in slot 2 of 'Benesvb'.
+L530 ok 0 Benesvb .bots give Benesvb 271468 1 0 6652;12846;13690;13698 4 | Gave 1 x item 271468 (item level 321) to 'Benesvb'. / Equipped item 271468 in slot 4 of 'Benesvb'.
+L531 ok 0 Benesvb .bots give Benesvb 272261 1 0 6652;12846;13662;13696 5 | Gave 1 x item 272261 (item level 321) to 'Benesvb'. / Equipped item 272261 in slot 5 of 'Benesvb'.
+L532 ok 0 Benesvb .bots give Benesvb 271464 1 0 6652;12846;13693;13698 6 | Gave 1 x item 271464 (item level 321) to 'Benesvb'. / Equipped item 271464 in slot 6 of 'Benesvb'.
+L533 ok 0 Benesvb .bots give Benesvb 272256 1 0 6652;12846;13662 7 | Gave 1 x item 272256 (item level 321) to 'Benesvb'. / Equipped item 272256 in slot 7 of 'Benesvb'.
+L534 ok 1 Benesvb .bots give Benesvb 272262 1 0 6652;12846;13662;13696 8 | Gave 1 x item 272262 (item level 321) to 'Benesvb'. / Equipped item 272262 in slot 8 of 'Benesvb'.
+L535 ok 1 Benesvb .bots give Benesvb 271466 1 0 6652;12846;13691;13697 9 | Gave 1 x item 271466 (item level 321) to 'Benesvb'. / Equipped item 271466 in slot 9 of 'Benesvb'.
+L536 ok 1 Benesvb .bots give Benesvb 272150 1 0 6652;12842;13668 10 | Gave 1 x item 272150 (item level 308) to 'Benesvb'. / Equipped item 272150 in slot 10 of 'Benesvb'.
+L537 ok 1 Benesvb .bots give Benesvb 272149 1 0 6652;12846;13668 11 | Gave 1 x item 272149 (item level 321) to 'Benesvb'. / Equipped item 272149 in slot 11 of 'Benesvb'.
+L538 ok 1 Benesvb .bots give Benesvb 274493 1 0 6652;12846 12 | Gave 1 x item 274493 (item level 321) to 'Benesvb'. / Equipped item 274493 in slot 12 of 'Benesvb'.
+L539 ok 1 Benesvb .bots give Benesvb 265657 1 0 6652;12846 13 | Gave 1 x item 265657 (item level 321) to 'Benesvb'. / Equipped item 265657 in slot 13 of 'Benesvb'.
+L540 ok 1 Benesvb .bots give Benesvb 272225 1 0 6652;12843;13662 14 | Gave 1 x item 272225 (item level 311) to 'Benesvb'. / Equipped item 272225 in slot 14 of 'Benesvb'.
+L541 ok 1 Benesvb .bots give Benesvb 237846 1 0 8791;12214;12497;12715;13751;13836;14004 15 | Gave 1 x item 237846 (item level 331) to 'Benesvb'. / Equipped item 237846 in slot 15 of 'Benesvb'.
+L542 ok 1 Benesvb .bots give Benesvb 272229 1 0 6652;12846;13668 1 | Gave 1 x item 272229 (item level 321) to 'Benesvb'. / Equipped item 272229 in slot 1 of 'Benesvb'.
+L543 ok 1 Benesvb .bots give Benesvb 271463 1 0 6652;12846;13694;13697 2 | Gave 1 x item 271463 (item level 321) to 'Benesvb'. / Equipped item 271463 in slot 2 of 'Benesvb'.
+L544 ok 1 Benesvb .bots give Benesvb 271468 1 0 6652;12846;13690;13698 4 | Gave 1 x item 271468 (item level 321) to 'Benesvb'. / Equipped item 271468 in slot 4 of 'Benesvb'.
+L545 ok 1 Benesvb .bots give Benesvb 272261 1 0 6652;12846;13662;13696 5 | Gave 1 x item 272261 (item level 321) to 'Benesvb'. / Equipped item 272261 in slot 5 of 'Benesvb'.
+L546 ok 1 Benesvb .bots give Benesvb 272225 1 0 6652;12843;13662 14 | Gave 1 x item 272225 (item level 311) to 'Benesvb'. / Equipped item 272225 in slot 14 of 'Benesvb'.
+L547 ok 1 Benesvb .bots give Benesvb 237846 1 0 8791;12214;12497;12715;13751;13836;14004 15 | Gave 1 x item 237846 (item level 331) to 'Benesvb'. / Equipped item 237846 in slot 15 of 'Benesvb'.
+L5 ok 47 Gregoryvb level 90 | Bot 'Gregoryvb' level 1 -> 90.
+L550 ok 2 Gregoryvb spec 254 | Bot 'Gregoryvb' specialization: marksmanship.
+L6 waited 7 Gregoryvb talent build before goal | applied (spec 254, level 90)
+L6 ok 7 Gregoryvb goal raiding | Bot 'Gregoryvb' goal set to 'raiding'.
+L551 ok 0 Gregoryvb .bots give Gregoryvb 271492 1 0 6652;12846;13440;13692;13696;13698 0 | Gave 1 x item 271492 (item level 321) to 'Gregoryvb'. / Equipped item 271492 in slot 0 of 'Gregoryvb'.
+L552 ok 0 Gregoryvb .bots give Gregoryvb 272229 1 0 6652;12846;13668 1 | Gave 1 x item 272229 (item level 321) to 'Gregoryvb'. / Equipped item 272229 in slot 1 of 'Gregoryvb'.
+L553 ok 0 Gregoryvb .bots give Gregoryvb 271490 1 0 6652;12846;13694;13697 2 | Gave 1 x item 271490 (item level 321) to 'Gregoryvb'. / Equipped item 271490 in slot 2 of 'Gregoryvb'.
+L554 ok 0 Gregoryvb .bots give Gregoryvb 271495 1 0 6652;12846;13690;13698 4 | Gave 1 x item 271495 (item level 321) to 'Gregoryvb'. / Equipped item 271495 in slot 4 of 'Gregoryvb'.
+L555 ok 0 Gregoryvb .bots give Gregoryvb 272253 1 0 6652;12844;13662;13696 5 | Gave 1 x item 272253 (item level 315) to 'Gregoryvb'. / Equipped item 272253 in slot 5 of 'Gregoryvb'.
+L556 ok 1 Gregoryvb .bots give Gregoryvb 271491 1 0 6652;12846;13693;13698 6 | Gave 1 x item 271491 (item level 321) to 'Gregoryvb'. / Equipped item 271491 in slot 6 of 'Gregoryvb'.
+L557 ok 1 Gregoryvb .bots give Gregoryvb 272248 1 0 6652;12846;13662 7 | Gave 1 x item 272248 (item level 321) to 'Gregoryvb'. / Equipped item 272248 in slot 7 of 'Gregoryvb'.
+L558 ok 1 Gregoryvb .bots give Gregoryvb 272254 1 0 6652;12846;13662;13696 8 | Gave 1 x item 272254 (item level 321) to 'Gregoryvb'. / Equipped item 272254 in slot 8 of 'Gregoryvb'.
+L559 ok 1 Gregoryvb .bots give Gregoryvb 271493 1 0 6652;12846;13691;13697 9 | Gave 1 x item 271493 (item level 321) to 'Gregoryvb'. / Equipped item 271493 in slot 9 of 'Gregoryvb'.
+L560 ok 1 Gregoryvb .bots give Gregoryvb 272147 1 0 6652;12846;13668 10 | Gave 1 x item 272147 (item level 321) to 'Gregoryvb'. / Equipped item 272147 in slot 10 of 'Gregoryvb'.
+L561 ok 1 Gregoryvb .bots give Gregoryvb 272148 1 0 6652;12842;13668 11 | Gave 1 x item 272148 (item level 308) to 'Gregoryvb'. / Equipped item 272148 in slot 11 of 'Gregoryvb'.
+L562 ok 1 Gregoryvb .bots give Gregoryvb 274493 1 0 6652;12842 12 | Gave 1 x item 274493 (item level 308) to 'Gregoryvb'. / Equipped item 274493 in slot 12 of 'Gregoryvb'.
+L563 ok 1 Gregoryvb .bots give Gregoryvb 251785 1 0 6652;12842 13 | Gave 1 x item 251785 (item level 308) to 'Gregoryvb'. / Equipped item 251785 in slot 13 of 'Gregoryvb'.
+L564 ok 1 Gregoryvb .bots give Gregoryvb 271487 1 0 1571;6652;12845 14 | Gave 1 x item 271487 (item level 318) to 'Gregoryvb'. / Equipped item 271487 in slot 14 of 'Gregoryvb'.
+L565 ok 1 Gregoryvb .bots give Gregoryvb 272278 1 0 6652;12846 15 | Gave 1 x item 272278 (item level 321) to 'Gregoryvb'. / Equipped item 272278 in slot 15 of 'Gregoryvb'.
+L566 ok 1 Gregoryvb .bots give Gregoryvb 272229 1 0 6652;12846;13668 1 | Gave 1 x item 272229 (item level 321) to 'Gregoryvb'. / Equipped item 272229 in slot 1 of 'Gregoryvb'.
+L567 ok 1 Gregoryvb .bots give Gregoryvb 271490 1 0 6652;12846;13694;13697 2 | Gave 1 x item 271490 (item level 321) to 'Gregoryvb'. / Equipped item 271490 in slot 2 of 'Gregoryvb'.
+L568 ok 1 Gregoryvb .bots give Gregoryvb 271495 1 0 6652;12846;13690;13698 4 | Gave 1 x item 271495 (item level 321) to 'Gregoryvb'. / Equipped item 271495 in slot 4 of 'Gregoryvb'.
+L569 ok 1 Gregoryvb .bots give Gregoryvb 272253 1 0 6652;12844;13662;13696 5 | Gave 1 x item 272253 (item level 315) to 'Gregoryvb'. / Equipped item 272253 in slot 5 of 'Gregoryvb'.
+L210 ok 2290 Zenetvb .bots give Zenetvb 271501 1 0 6652;12846;13692;13696;13698 0 | Gave 1 x item 271501 (item level 321) to 'Zenetvb'. / Equipped item 271501 in slot 0 of 'Zenetvb'.
+L211 ok 0 Zenetvb .bots give Zenetvb 251173 1 0 6652;12699;12846;13440;13668 1 | Gave 1 x item 251173 (item level 321) to 'Zenetvb'. / Equipped item 251173 in slot 1 of 'Zenetvb'.
+L212 ok 0 Zenetvb .bots give Zenetvb 271499 1 0 6652;12846;13440;13694;13697 2 | Gave 1 x item 271499 (item level 321) to 'Zenetvb'. / Equipped item 271499 in slot 2 of 'Zenetvb'.
+L213 ok 0 Zenetvb .bots give Zenetvb 271504 1 0 6652;12827;13332;13690;13698 4 | Gave 1 x item 271504 (item level 285) to 'Zenetvb'. / Equipped item 271504 in slot 4 of 'Zenetvb'.
+L214 ok 1 Zenetvb .bots give Zenetvb 244581 1 0 8790;8960;12214;12384;12497;13667;13696;13751;13836;14001 5 | Gave 1 x item 244581 (item level 331) to 'Zenetvb'. / Equipped item 244581 in slot 5 of 'Zenetvb'.
+L215 ok 1 Zenetvb .bots give Zenetvb 271500 1 0 6652;12846;13693;13698 6 | Gave 1 x item 271500 (item level 321) to 'Zenetvb'. / Equipped item 271500 in slot 6 of 'Zenetvb'.
+L216 ok 1 Zenetvb .bots give Zenetvb 159388 1 0 6652;12699;12845;13440;13662 7 | Gave 1 x item 159388 (item level 318) to 'Zenetvb'. / Equipped item 159388 in slot 7 of 'Zenetvb'.
+L217 ok 1 Zenetvb .bots give Zenetvb 159380 1 0 6652;12699;12846;13440;13662;13696 8 | Gave 1 x item 159380 (item level 321) to 'Zenetvb'. / Equipped item 159380 in slot 8 of 'Zenetvb'.
+L218 ok 1 Zenetvb .bots give Zenetvb 271502 1 0 6652;12846;13440;13691;13697 9 | Gave 1 x item 271502 (item level 321) to 'Zenetvb'. / Equipped item 271502 in slot 9 of 'Zenetvb'.
+L219 ok 1 Zenetvb .bots give Zenetvb 162544 1 0 6652;12699;12846;13440;13668 10 | Gave 1 x item 162544 (item level 321) to 'Zenetvb'. / Equipped item 162544 in slot 10 of 'Zenetvb'.
+L220 ok 1 Zenetvb .bots give Zenetvb 251148 1 0 6652;12699;12846;13440;13668 11 | Gave 1 x item 251148 (item level 321) to 'Zenetvb'. / Equipped item 251148 in slot 11 of 'Zenetvb'.
+L221 ok 1 Zenetvb .bots give Zenetvb 270162 1 0 40;12838;13333 12 | Gave 1 x item 270162 (item level 308) to 'Zenetvb'. / Equipped item 270162 in slot 12 of 'Zenetvb'.
+L222 ok 1 Zenetvb .bots give Zenetvb 270164 1 0 6652;12838;13333 13 | Gave 1 x item 270164 (item level 308) to 'Zenetvb'. / Equipped item 270164 in slot 13 of 'Zenetvb'.
+L223 ok 1 Zenetvb .bots give Zenetvb 268248 1 0 42;12849;13334;13662 14 | Gave 1 x item 268248 (item level 318) to 'Zenetvb'. / Equipped item 268248 in slot 14 of 'Zenetvb'.
+L224 ok 1 Zenetvb .bots give Zenetvb 158369 1 0 6652;12701;12841;13440 15 | Gave 1 x item 158369 (item level 305) to 'Zenetvb'. / Equipped item 158369 in slot 15 of 'Zenetvb'.
+L225 ok 1 Zenetvb .bots give Zenetvb 268197 1 0 40;12850;13334 16 | Gave 1 x item 268197 (item level 321) to 'Zenetvb'. / Equipped item 268197 in slot 16 of 'Zenetvb'.
+L229 ok 2290 Kozalvb .bots give Kozalvb 244579 1 0 8791;8960;12214;12384;12497;13667;13696;13751;13836;14001 0 | Gave 1 x item 244579 (item level 331) to 'Kozalvb'. / Equipped item 244579 in slot 0 of 'Kozalvb'.
+L230 ok 0 Kozalvb .bots give Kozalvb 272229 1 0 6652;12838;13668 1 | Gave 1 x item 272229 (item level 308) to 'Kozalvb'. / Equipped item 272229 in slot 1 of 'Kozalvb'.
+L231 ok 0 Kozalvb .bots give Kozalvb 271499 1 0 6652;12846;13694;13697 2 | Gave 1 x item 271499 (item level 321) to 'Kozalvb'. / Equipped item 271499 in slot 2 of 'Kozalvb'.
+L232 ok 0 Kozalvb .bots give Kozalvb 271504 1 0 6652;12846;13690;13698 4 | Gave 1 x item 271504 (item level 321) to 'Kozalvb'. / Equipped item 271504 in slot 4 of 'Kozalvb'.
+L233 ok 0 Kozalvb .bots give Kozalvb 251155 1 0 6652;12699;12846;13440;13662;13696 5 | Gave 1 x item 251155 (item level 321) to 'Kozalvb'. / Equipped item 251155 in slot 5 of 'Kozalvb'.
+L234 ok 1 Kozalvb .bots give Kozalvb 271500 1 0 6652;12846;13693;13698 6 | Gave 1 x item 271500 (item level 321) to 'Kozalvb'. / Equipped item 271500 in slot 6 of 'Kozalvb'.
+L235 ok 1 Kozalvb .bots give Kozalvb 159371 1 0 6652;12699;12843;13440;13662 7 | Gave 1 x item 159371 (item level 311) to 'Kozalvb'. / Equipped item 159371 in slot 7 of 'Kozalvb'.
+L236 ok 1 Kozalvb .bots give Kozalvb 159380 1 0 41;12699;12843;13440;13662;13696 8 | Gave 1 x item 159380 (item level 311) to 'Kozalvb'. / Equipped item 159380 in slot 8 of 'Kozalvb'.
+L237 ok 1 Kozalvb .bots give Kozalvb 271502 1 0 6652;12846;13691;13697 9 | Gave 1 x item 271502 (item level 321) to 'Kozalvb'. / Equipped item 271502 in slot 9 of 'Kozalvb'.
+L238 ok 1 Kozalvb .bots give Kozalvb 252258 1 0 6652;12699;12843;13440;13668 10 | Gave 1 x item 252258 (item level 311) to 'Kozalvb'. / Equipped item 252258 in slot 10 of 'Kozalvb'.
+L239 ok 1 Kozalvb .bots give Kozalvb 273792 1 0 42;12699;12842;13440;13668 11 | Gave 1 x item 273792 (item level 308) to 'Kozalvb'. / Equipped item 273792 in slot 11 of 'Kozalvb'.
+L240 ok 1 Kozalvb .bots give Kozalvb 273796 1 0 6652;12846 12 | Gave 1 x item 273796 (item level 321) to 'Kozalvb'. / Equipped item 273796 in slot 12 of 'Kozalvb'.
+L241 ok 1 Kozalvb .bots give Kozalvb 270167 1 0 6652;12846;13334 13 | Gave 1 x item 270167 (item level 321) to 'Kozalvb'. / Equipped item 270167 in slot 13 of 'Kozalvb'.
+L242 ok 1 Kozalvb .bots give Kozalvb 272225 1 0 6652;12841;13662 14 | Gave 1 x item 272225 (item level 305) to 'Kozalvb'. / Equipped item 272225 in slot 14 of 'Kozalvb'.
+L243 ok 1 Kozalvb .bots give Kozalvb 273778 1 0 6652;12854 15 | Gave 1 x item 273778 (item level 334) to 'Kozalvb'. / Equipped item 273778 in slot 15 of 'Kozalvb'.
+L244 ok 1 Kozalvb .bots give Kozalvb 245769 1 0 8790;8960;12214;12497;12693;13667;13751;13835;14001 16 | Gave 1 x item 245769 (item level 318) to 'Kozalvb'. / Equipped item 245769 in slot 16 of 'Kozalvb'.
+L164 ok 10019 Hrwarrvb .bots give Hrwarrvb 271456 1 0 6652;12842;13440;13692;13696;13698 0 | Gave 1 x item 271456 (item level 308) to 'Hrwarrvb'. / Equipped item 271456 in slot 0 of 'Hrwarrvb'.
+L165 ok 0 Hrwarrvb .bots give Hrwarrvb 273781 1 0 40;12699;12846;13440;13668 1 | Gave 1 x item 273781 (item level 321) to 'Hrwarrvb'. / Equipped item 273781 in slot 1 of 'Hrwarrvb'.
+L166 ok 0 Hrwarrvb .bots give Hrwarrvb 271454 1 0 6652;12849;13440;13694;13697 2 | Gave 1 x item 271454 (item level 318) to 'Hrwarrvb'. / Equipped item 271454 in slot 2 of 'Hrwarrvb'.
+L167 ok 1 Hrwarrvb .bots give Hrwarrvb 271459 1 0 43;12844;13440;13690;13698 4 | Gave 1 x item 271459 (item level 315) to 'Hrwarrvb'. / Equipped item 271459 in slot 4 of 'Hrwarrvb'.
+L168 ok 1 Hrwarrvb .bots give Hrwarrvb 268259 1 0 6652;12846;13333;13662;13696 5 | Gave 1 x item 268259 (item level 321) to 'Hrwarrvb'. / Equipped item 268259 in slot 5 of 'Hrwarrvb'.
+L169 ok 1 Hrwarrvb .bots give Hrwarrvb 273776 1 0 6652;11215;12699;12835;13662 6 | Gave 1 x item 273776 (item level 298) to 'Hrwarrvb'. / Equipped item 273776 in slot 6 of 'Hrwarrvb'.
+L170 ok 1 Hrwarrvb .bots give Hrwarrvb 193728 1 0 6652;12699;12843;13440;13662 7 | Gave 1 x item 193728 (item level 311) to 'Hrwarrvb'. / Equipped item 193728 in slot 7 of 'Hrwarrvb'.
+L171 ok 1 Hrwarrvb .bots give Hrwarrvb 237834 1 0 8793;12214;12497;13667;13696;13751;13836;14001 8 | Gave 1 x item 237834 (item level 331) to 'Hrwarrvb'. / Equipped item 237834 in slot 8 of 'Hrwarrvb'.
+L172 ok 1 Hrwarrvb .bots give Hrwarrvb 271457 1 0 6652;12846;13440;13691;13697 9 | Gave 1 x item 271457 (item level 321) to 'Hrwarrvb'. / Equipped item 271457 in slot 9 of 'Hrwarrvb'.
+L173 ok 1 Hrwarrvb .bots give Hrwarrvb 272147 1 0 6652;12841;13668 10 | Gave 1 x item 272147 (item level 305) to 'Hrwarrvb'. / Equipped item 272147 in slot 10 of 'Hrwarrvb'.
+L174 ok 1 Hrwarrvb .bots give Hrwarrvb 158366 1 0 6652;12699;12843;13440;13668 11 | Gave 1 x item 158366 (item level 311) to 'Hrwarrvb'. / Equipped item 158366 in slot 11 of 'Hrwarrvb'.
+L175 ok 1 Hrwarrvb .bots give Hrwarrvb 250245 1 0 6652;12699;12846;13440 12 | Gave 1 x item 250245 (item level 321) to 'Hrwarrvb'. / Equipped item 250245 in slot 12 of 'Hrwarrvb'.
+L176 ok 1 Hrwarrvb .bots give Hrwarrvb 250229 1 0 6652;12699;12846;13440 13 | Gave 1 x item 250229 (item level 321) to 'Hrwarrvb'. / Equipped item 250229 in slot 13 of 'Hrwarrvb'.
+L177 ok 1 Hrwarrvb .bots give Hrwarrvb 156047 1 0 40;7756;8902;12699;12843;13662 14 | Gave 1 x item 156047 (item level 311) to 'Hrwarrvb'. / Equipped item 156047 in slot 14 of 'Hrwarrvb'.
+L178 ok 1 Hrwarrvb .bots give Hrwarrvb 237839 1 0 8790;8960;12214;12497;12693;13751;13836;14001 15 | Gave 1 x item 237839 (item level 331) to 'Hrwarrvb'. / Equipped item 237839 in slot 15 of 'Hrwarrvb'.
+L179 ok 2 Hrwarrvb .bots give Hrwarrvb 237831 1 0 8790;8960;12214;12384;12497;13751;13836;14001 16 | Gave 1 x item 237831 (item level 331) to 'Hrwarrvb'. / Equipped item 237831 in slot 16 of 'Hrwarrvb'.
+Agdemvb: created, Alliance, level 90, Restoration, talent build applied, gear 16/16 ilvl 299.8, goal raiding
+Yvesvb: created, Alliance, level 90, Affliction, talent build applied, gear 16/16 ilvl 316.8, goal raiding
+Sarsamvb: created, Alliance, level 90, Balance, talent build applied, gear 16/16 ilvl 316.4, goal raiding
+Halseyvb: created, Alliance, level 90, Protection, talent build applied, gear 16/16 ilvl 317.2, goal raiding
+Fanleyvb: created, Alliance, level 90, Holy, talent build applied, gear 16/16 ilvl 314.3, goal raiding
+Kevynvb: created, Alliance, level 90, Beast Mastery, talent build applied, gear 15/15 ilvl 317.8, goal raiding
+Jaysonvb: created, Alliance, level 90, Mistweaver, talent build applied, gear 15/15 ilvl 318.7, goal raiding
+Hrwarrvb: created, Alliance, level 90, Fury, talent build applied, gear 16/16 ilvl 317.2, goal raiding
+Hrdruidvb: created, Alliance, level 90, Balance, talent build applied, gear 16/16 ilvl 319.4, goal raiding
+Zenetvb: created, Alliance, level 90, Preservation, talent build applied, gear 16/16 ilvl 316.4, goal raiding
+Kozalvb: created, Alliance, level 90, Devastation, talent build applied, gear 16/16 ilvl 317.8, goal raiding
+Wgwarrvb: created, Alliance, level 90, Arms, talent build applied, gear 14/14 ilvl 316.2, goal raiding
+Wghuntvb: created, Alliance, level 90, Survival, talent build applied, gear 15/15 ilvl 317.3, goal raiding
+Wgdruidvb: created, Alliance, level 90, Balance, talent build applied, gear 16/16 ilvl 316.4, goal raiding
+Wgmagevb: created, Alliance, level 90, Arcane, talent build applied, gear 16/16 ilvl 316.9, goal raiding
+Andersvb: created, Alliance, level 90, Windwalker, talent build applied, gear 15/15 ilvl 315.2, goal raiding
+Argyllvb: created, Alliance, level 90, Elemental, talent build applied, gear 16/16 ilvl 315.7, goal raiding
+Joelvb: created, Alliance, level 90, Affliction, talent build applied, gear 16/16 ilvl 316.8, goal raiding
+Gunnarvb: created, Alliance, level 90, Retribution, talent build applied, gear 15/15 ilvl 320.1, goal raiding
+Korbanvb: created, Alliance, level 90, Discipline, talent build applied, gear 14/14 ilvl 312.9, goal raiding
+Elrondvb: created, Alliance, level 90, Vengeance, talent build applied, gear 16/16 ilvl 316.8, goal raiding
+Keelorvb: created, Alliance, level 90, Frost, talent build applied, gear 16/16 ilvl 316.9, goal raiding
+Maddoxvb: created, Alliance, level 90, Outlaw, talent build applied, gear 16/16 ilvl 311.4, goal raiding
+Benesvb: created, Alliance, level 90, Retribution, talent build applied, gear 15/15 ilvl 320.1, goal raiding
+Gregoryvb: created, Alliance, level 90, Marksmanship, talent build applied, gear 15/15 ilvl 317.8, goal raiding
+Stage 'wing1-vb.stage' done: 613 lines, 604 ok, 9 failed, 0 refused, 0 timed out, 11285 ms

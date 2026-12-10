@@ -1,0 +1,55 @@
+# Scenario (a): ten bots of mixed classes and specs, level 90, no talents line (the spec's default named build),
+# placed beside the Stormwind target dummy (spawn 850249) and set on it at once.
+defaults
+  level 90
+  goal none
+
+bot Argyllua dwarf male shaman elemental
+  spec elemental
+  at 0 -8757 344.0 101.2
+  .bots target Argyllua victim spawn 850249
+
+bot Wararmua human male warrior arms
+  spec arms
+  at 0 -8757 346.5 101.2
+  .bots target Wararmua victim spawn 850249
+
+bot Palretua human male paladin retribution
+  spec retribution
+  at 0 -8757 349.0 101.2
+  .bots target Palretua victim spawn 850249
+
+bot Hunmmua human male hunter marksmanship
+  spec marksmanship
+  at 0 -8757 351.5 101.2
+  .bots target Hunmmua victim spawn 850249
+
+bot Prishua human male priest shadow
+  spec shadow
+  at 0 -8757 354.0 101.2
+  .bots target Prishua victim spawn 850249
+
+bot Magfirua human male mage fire
+  spec fire
+  at 0 -8757 356.5 101.2
+  .bots target Magfirua victim spawn 850249
+
+bot Lockdeua human male warlock destruction
+  spec destruction
+  at 0 -8757 359.0 101.2
+  .bots target Lockdeua victim spawn 850249
+
+bot Dhhavua nightelf male demonhunter havoc
+  spec havoc
+  at 0 -8757 361.5 101.2
+  .bots target Dhhavua victim spawn 850249
+
+bot Kozalua dracthyr alliance male evoker devastation
+  spec devastation
+  at 0 -8757 364.0 101.2
+  .bots target Kozalua victim spawn 850249
+
+bot Monkwwua human male monk windwalker
+  spec windwalker
+  at 0 -8757 366.5 101.2
+  .bots target Monkwwua victim spawn 850249

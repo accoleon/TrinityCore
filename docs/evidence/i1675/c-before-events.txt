@@ -1,0 +1,10 @@
+Argyllwd|1796861350658|Combat.spec.spec_set|{"from":1444,"to":262,"to_name":"elemental","why":"gm","class_counts":"5 elemental, 2 enhancement"}
+Argyllwd|1796861350676|Combat.spec.talent|{"spec":262,"ranks":82,"level":90,"mode":"named","build":"elemental-default","replaced":false,"left_ranks":0,"left_nodes":"","phase":"commit"}
+Argyllwd|1796861350681|Combat.spec.talent|{"spec":262,"ranks":0,"level":90,"mode":"named","build":"elemental-default","phase":"selection"}
+Argyllwd|1796861363177|Combat.spec.spec_set|{"from":262,"to":263,"to_name":"enhancement","why":"gm","class_counts":"4 elemental, 3 enhancement"}
+Argyllwd|1796861363179|Combat.spec.talent|{"spec":263,"ranks":82,"level":90,"mode":"named","build":"enhancement-default","replaced":false,"left_ranks":0,"left_nodes":"","phase":"commit"}
+Argyllwd|1796861363185|Combat.spec.talent|{"spec":263,"ranks":0,"level":90,"mode":"named","build":"enhancement-default","phase":"selection"}
+Argyllwd|1796861368292|Combat.rotation.engage|{"entry":237201,"guid":"Creature-0-1-2694-0-237201-0000000007","name":"Agitated Thorntalon","started_by":"attacked","talent_pending":false,"distance":0.3173806667327881,"bot_hp":65.5644760131836,"target_hp":100}
+Argyllwd|1796861390510|Combat.rotation.fight_end|{"ms":22217,"kills":0,"result":"died","hp_from":65.5644760131836,"hp_to":0,"entry":237201}
+Argyllwd|1796861394525|Combat.rotation.engage|{"entry":237201,"guid":"Creature-0-1-2694-0-237201-0000000007","name":"Agitated Thorntalon","started_by":"attacked","talent_pending":false,"distance":30.340248107910156,"bot_hp":78.53204345703125,"target_hp":100}
+Argyllwd|1796861414781|Combat.rotation.fight_end|{"ms":20256,"kills":0,"result":"died","hp_from":78.53204345703125,"hp_to":0,"entry":237201}

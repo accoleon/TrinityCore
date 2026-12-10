@@ -1,0 +1,5 @@
+# Scenario (c), step 2: the bot's spec changed by .bots spec (the stage's spec line) to Enhancement where it stands,
+# then the bot moved beside Agitated Thorntalon spawns 11000808 and 11000816, whose aggro starts the fight.
+bot Argyllwe dwarf male shaman enhancement
+  spec enhancement
+  at 2694 -30 -2173 1174.3

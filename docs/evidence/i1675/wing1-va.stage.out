@@ -1,0 +1,639 @@
+L8 ok 143 Agdemva create 3 7 0 | Created bot 'Agdemva' (guid Player-1-0000007C) on game account 2#68, mode staged.
+L8 ok 1 Agdemva login | Bot 'Agdemva' is logging in (roster: enabled).
+L35 ok 144 Yvesva create 1 9 0 | Created bot 'Yvesva' (guid Player-1-0000007D) on game account 2#69, mode staged.
+L35 ok 1 Yvesva login | Bot 'Yvesva' is logging in (roster: enabled).
+L5 ok 29 Agdemva level 90 | Bot 'Agdemva' level 1 -> 90.
+L9 ok 1 Agdemva spec 264 | Bot 'Agdemva' specialization: restoration.
+L6 ok 1 Agdemva goal raiding | Bot 'Agdemva' goal set to 'raiding'.
+L10 ok 2 Agdemva .bots give Agdemva 271483 1 0 6652;12846;13692;13696;13698 0 | Gave 1 x item 271483 (item level 321) to 'Agdemva'. / Equipped item 271483 in slot 0 of 'Agdemva'.
+L11 ok 2 Agdemva .bots give Agdemva 272228 1 0 6652;12846;13668 1 | Gave 1 x item 272228 (item level 321) to 'Agdemva'. / Equipped item 272228 in slot 1 of 'Agdemva'.
+L12 ok 2 Agdemva .bots give Agdemva 271481 1 0 6652;12846;13334;13694;13697 2 | Gave 1 x item 271481 (item level 321) to 'Agdemva'. / Equipped item 271481 in slot 2 of 'Agdemva'.
+L13 ok 2 Agdemva .bots give Agdemva 271486 1 0 6652;12846;13690;13698 4 | Gave 1 x item 271486 (item level 321) to 'Agdemva'. / Equipped item 271486 in slot 4 of 'Agdemva'.
+L14 ok 2 Agdemva .bots give Agdemva 272253 1 0 6652;12838;13662;13695 5 | Gave 1 x item 272253 (item level 308) to 'Agdemva'. / Equipped item 272253 in slot 5 of 'Agdemva'.
+L15 ok 2 Agdemva .bots give Agdemva 271482 1 0 6652;12846;13693;13698 6 | Gave 1 x item 271482 (item level 321) to 'Agdemva'. / Equipped item 271482 in slot 6 of 'Agdemva'.
+L16 ok 2 Agdemva .bots give Agdemva 268233 1 0 6652;12846;13334;13662 7 | Gave 1 x item 268233 (item level 321) to 'Agdemva'. / Equipped item 268233 in slot 7 of 'Agdemva'.
+L17 ok 2 Agdemva .bots give Agdemva 156029 1 0 7756;8902;12699;12846;13662;13695 8 | Gave 1 x item 156029 (item level 321) to 'Agdemva'. / Equipped item 156029 in slot 8 of 'Agdemva'.
+L18 ok 2 Agdemva .bots give Agdemva 271484 1 0 6652;12846;13334;13691;13697 9 | Gave 1 x item 271484 (item level 321) to 'Agdemva'. / Equipped item 271484 in slot 9 of 'Agdemva'.
+L19 ok 2 Agdemva .bots give Agdemva 272150 1 0 6652;12846;13668 10 | Gave 1 x item 272150 (item level 321) to 'Agdemva'. / Equipped item 272150 in slot 10 of 'Agdemva'.
+L20 ok 2 Agdemva .bots give Agdemva 272149 1 0 6652;12842;13668 11 | Gave 1 x item 272149 (item level 308) to 'Agdemva'. / Equipped item 272149 in slot 11 of 'Agdemva'.
+L21 ok 2 Agdemva .bots give Agdemva 270175 1 0 6652;12838;13333 12 | Gave 1 x item 270175 (item level 308) to 'Agdemva'. / Equipped item 270175 in slot 12 of 'Agdemva'.
+L22 ok 2 Agdemva .bots give Agdemva 274493 1 0 6652;12846 13 | Gave 1 x item 274493 (item level 321) to 'Agdemva'. / Equipped item 274493 in slot 13 of 'Agdemva'.
+L23 ok 2 Agdemva .bots give Agdemva 239656 1 0 8793;8960;12214;12384;12497;13667;13751;13836;14001 14 | Gave 1 x item 239656 (item level 331) to 'Agdemva'. / Equipped item 239656 in slot 14 of 'Agdemva'.
+L24 ok 2 Agdemva .bots give Agdemva 237850 1 0 8793;8960;12214;12497;13751;13771;13836;14001 15 | Gave 1 x item 237850 (item level 331) to 'Agdemva'. / Equipped item 237850 in slot 15 of 'Agdemva'.
+L25 fail 2 Agdemva .bots give Agdemva 272269 1 0 43;12846 16 | Gave 1 x item 272269 (item level 321) to 'Agdemva'. / Bot 'Agdemva' cannot equip item 272269 in slot 16: inventory result 20.
+L26 ok 2 Agdemva .bots give Agdemva 272228 1 0 6652;12846;13668 1 | Gave 1 x item 272228 (item level 321) to 'Agdemva'. / Equipped item 272228 in slot 1 of 'Agdemva'.
+L27 ok 3 Agdemva .bots give Agdemva 271481 1 0 6652;12846;13334;13694;13697 2 | Gave 1 x item 271481 (item level 321) to 'Agdemva'. / Equipped item 271481 in slot 2 of 'Agdemva'.
+L28 ok 3 Agdemva .bots give Agdemva 271486 1 0 6652;12846;13690;13698 4 | Gave 1 x item 271486 (item level 321) to 'Agdemva'. / Equipped item 271486 in slot 4 of 'Agdemva'.
+L29 ok 3 Agdemva .bots give Agdemva 272253 1 0 6652;12838;13662;13695 5 | Gave 1 x item 272253 (item level 308) to 'Agdemva'. / Equipped item 272253 in slot 5 of 'Agdemva'.
+L30 ok 3 Agdemva .bots give Agdemva 271482 1 0 6652;12846;13693;13698 6 | Gave 1 x item 271482 (item level 321) to 'Agdemva'. / Equipped item 271482 in slot 6 of 'Agdemva'.
+L31 ok 3 Agdemva .bots give Agdemva 268233 1 0 6652;12846;13334;13662 7 | Gave 1 x item 268233 (item level 321) to 'Agdemva'. / Equipped item 268233 in slot 7 of 'Agdemva'.
+L32 ok 3 Agdemva .bots give Agdemva 156029 1 0 7756;8902;12699;12846;13662;13695 8 | Gave 1 x item 156029 (item level 321) to 'Agdemva'. / Equipped item 156029 in slot 8 of 'Agdemva'.
+L33 ok 3 Agdemva .bots give Agdemva 271484 1 0 6652;12846;13334;13691;13697 9 | Gave 1 x item 271484 (item level 321) to 'Agdemva'. / Equipped item 271484 in slot 9 of 'Agdemva'.
+L5 ok 31 Yvesva level 90 | Bot 'Yvesva' level 1 -> 90.
+L36 ok 3 Yvesva spec 265 | Bot 'Yvesva' specialization: affliction.
+L6 ok 3 Yvesva goal raiding | Bot 'Yvesva' goal set to 'raiding'.
+L37 ok 4 Yvesva .bots give Yvesva 271546 1 0 6652;12846;13692;13696;13698 0 | Gave 1 x item 271546 (item level 321) to 'Yvesva'. / Equipped item 271546 in slot 0 of 'Yvesva'.
+L38 ok 4 Yvesva .bots give Yvesva 272228 1 0 6652;12845;13668 1 | Gave 1 x item 272228 (item level 318) to 'Yvesva'. / Equipped item 272228 in slot 1 of 'Yvesva'.
+L39 ok 4 Yvesva .bots give Yvesva 271544 1 0 1558;6652;12841;13694;13697 2 | Gave 1 x item 271544 (item level 305) to 'Yvesva'. / Equipped item 271544 in slot 2 of 'Yvesva'.
+L40 ok 4 Yvesva .bots give Yvesva 271549 1 0 1574;6652;12846;13690;13698 4 | Gave 1 x item 271549 (item level 321) to 'Yvesva'. / Equipped item 271549 in slot 4 of 'Yvesva'.
+L41 ok 4 Yvesva .bots give Yvesva 272237 1 0 6652;12842;13662;13696 5 | Gave 1 x item 272237 (item level 308) to 'Yvesva'. / Equipped item 272237 in slot 5 of 'Yvesva'.
+L42 ok 4 Yvesva .bots give Yvesva 271545 1 0 1574;6652;12846;13693;13698 6 | Gave 1 x item 271545 (item level 321) to 'Yvesva'. / Equipped item 271545 in slot 6 of 'Yvesva'.
+L43 ok 4 Yvesva .bots give Yvesva 272232 1 0 6652;12838;13662 7 | Gave 1 x item 272232 (item level 308) to 'Yvesva'. / Equipped item 272232 in slot 7 of 'Yvesva'.
+L44 ok 4 Yvesva .bots give Yvesva 272238 1 0 6652;12842;13662;13696 8 | Gave 1 x item 272238 (item level 308) to 'Yvesva'. / Equipped item 272238 in slot 8 of 'Yvesva'.
+L45 ok 4 Yvesva .bots give Yvesva 271547 1 0 6652;12842;13691;13697 9 | Gave 1 x item 271547 (item level 308) to 'Yvesva'. / Equipped item 271547 in slot 9 of 'Yvesva'.
+L46 ok 4 Yvesva .bots give Yvesva 272150 1 0 6652;12846;13668 10 | Gave 1 x item 272150 (item level 321) to 'Yvesva'. / Equipped item 272150 in slot 10 of 'Yvesva'.
+L47 ok 4 Yvesva .bots give Yvesva 251513 1 0 8960;12214;12497;13667;13751;13836;14001 11 | Gave 1 x item 251513 (item level 331) to 'Yvesva'. / Equipped item 251513 in slot 11 of 'Yvesva'.
+L48 ok 4 Yvesva .bots give Yvesva 251792 1 0 6652;12846 12 | Gave 1 x item 251792 (item level 321) to 'Yvesva'. / Equipped item 251792 in slot 12 of 'Yvesva'.
+L49 ok 4 Yvesva .bots give Yvesva 274493 1 0 6652;12844 13 | Gave 1 x item 274493 (item level 315) to 'Yvesva'. / Equipped item 274493 in slot 13 of 'Yvesva'.
+L50 ok 4 Yvesva .bots give Yvesva 272226 1 0 6652;12846;13662 14 | Gave 1 x item 272226 (item level 321) to 'Yvesva'. / Equipped item 272226 in slot 14 of 'Yvesva'.
+L51 ok 4 Yvesva .bots give Yvesva 272266 1 0 6652;12846 15 | Gave 1 x item 272266 (item level 321) to 'Yvesva'. / Equipped item 272266 in slot 15 of 'Yvesva'.
+L52 ok 4 Yvesva .bots give Yvesva 272275 1 0 6652;12846 16 | Gave 1 x item 272275 (item level 321) to 'Yvesva'. / Equipped item 272275 in slot 16 of 'Yvesva'.
+L53 ok 4 Yvesva .bots give Yvesva 272228 1 0 6652;12845;13668 1 | Gave 1 x item 272228 (item level 318) to 'Yvesva'. / Equipped item 272228 in slot 1 of 'Yvesva'.
+L54 ok 4 Yvesva .bots give Yvesva 271544 1 0 1558;6652;12841;13694;13697 2 | Gave 1 x item 271544 (item level 305) to 'Yvesva'. / Equipped item 271544 in slot 2 of 'Yvesva'.
+L55 ok 5 Yvesva .bots give Yvesva 271549 1 0 1574;6652;12846;13690;13698 4 | Gave 1 x item 271549 (item level 321) to 'Yvesva'. / Equipped item 271549 in slot 4 of 'Yvesva'.
+L56 ok 5 Yvesva .bots give Yvesva 272237 1 0 6652;12842;13662;13696 5 | Gave 1 x item 272237 (item level 308) to 'Yvesva'. / Equipped item 272237 in slot 5 of 'Yvesva'.
+L57 ok 5 Yvesva .bots give Yvesva 271545 1 0 1574;6652;12846;13693;13698 6 | Gave 1 x item 271545 (item level 321) to 'Yvesva'. / Equipped item 271545 in slot 6 of 'Yvesva'.
+L58 ok 5 Yvesva .bots give Yvesva 272232 1 0 6652;12838;13662 7 | Gave 1 x item 272232 (item level 308) to 'Yvesva'. / Equipped item 272232 in slot 7 of 'Yvesva'.
+L60 ok 176 Sarsamva create 4 11 0 | Created bot 'Sarsamva' (guid Player-1-0000007E) on game account 2#70, mode staged.
+L60 ok 5 Sarsamva login | Bot 'Sarsamva' is logging in (roster: enabled).
+L87 ok 176 Halseyva create 1 1 0 | Created bot 'Halseyva' (guid Player-1-0000007F) on game account 2#71, mode staged.
+L87 ok 5 Halseyva login | Bot 'Halseyva' is logging in (roster: enabled).
+L5 ok 56 Sarsamva level 90 | Bot 'Sarsamva' level 1 -> 90.
+L61 ok 1 Sarsamva spec 102 | Bot 'Sarsamva' specialization: balance.
+L6 ok 1 Sarsamva goal raiding | Bot 'Sarsamva' goal set to 'raiding'.
+L62 ok 1 Sarsamva .bots give Sarsamva 271528 1 0 6652;12846;13692;13696;13698 0 | Gave 1 x item 271528 (item level 321) to 'Sarsamva'. / Equipped item 271528 in slot 0 of 'Sarsamva'.
+L63 ok 1 Sarsamva .bots give Sarsamva 272229 1 0 40;12834;13668 1 | Gave 1 x item 272229 (item level 295) to 'Sarsamva'. / Equipped item 272229 in slot 1 of 'Sarsamva'.
+L64 ok 1 Sarsamva .bots give Sarsamva 271526 1 0 6652;12846;13694;13697 2 | Gave 1 x item 271526 (item level 321) to 'Sarsamva'. / Equipped item 271526 in slot 2 of 'Sarsamva'.
+L65 ok 1 Sarsamva .bots give Sarsamva 271531 1 0 6652;12846;13690;13698 4 | Gave 1 x item 271531 (item level 321) to 'Sarsamva'. / Equipped item 271531 in slot 4 of 'Sarsamva'.
+L66 ok 1 Sarsamva .bots give Sarsamva 272245 1 0 6652;12846;13662;13696 5 | Gave 1 x item 272245 (item level 321) to 'Sarsamva'. / Equipped item 272245 in slot 5 of 'Sarsamva'.
+L67 ok 1 Sarsamva .bots give Sarsamva 271527 1 0 41;12846;13693;13698 6 | Gave 1 x item 271527 (item level 321) to 'Sarsamva'. / Equipped item 271527 in slot 6 of 'Sarsamva'.
+L68 ok 1 Sarsamva .bots give Sarsamva 272240 1 0 40;12838;13662 7 | Gave 1 x item 272240 (item level 308) to 'Sarsamva'. / Equipped item 272240 in slot 7 of 'Sarsamva'.
+L69 ok 1 Sarsamva .bots give Sarsamva 272246 1 0 6652;12846;13662;13696 8 | Gave 1 x item 272246 (item level 321) to 'Sarsamva'. / Equipped item 272246 in slot 8 of 'Sarsamva'.
+L70 ok 1 Sarsamva .bots give Sarsamva 271529 1 0 6652;12846;13691;13697 9 | Gave 1 x item 271529 (item level 321) to 'Sarsamva'. / Equipped item 271529 in slot 9 of 'Sarsamva'.
+L71 ok 1 Sarsamva .bots give Sarsamva 272147 1 0 6652;12846;13668 10 | Gave 1 x item 272147 (item level 321) to 'Sarsamva'. / Equipped item 272147 in slot 10 of 'Sarsamva'.
+L72 ok 1 Sarsamva .bots give Sarsamva 272150 1 0 6652;12841;13668 11 | Gave 1 x item 272150 (item level 305) to 'Sarsamva'. / Equipped item 272150 in slot 11 of 'Sarsamva'.
+L73 ok 1 Sarsamva .bots give Sarsamva 270164 1 0 6652;12838;13333 12 | Gave 1 x item 270164 (item level 308) to 'Sarsamva'. / Equipped item 270164 in slot 12 of 'Sarsamva'.
+L74 ok 2 Sarsamva .bots give Sarsamva 274493 1 0 6652;12846 13 | Gave 1 x item 274493 (item level 321) to 'Sarsamva'. / Equipped item 274493 in slot 13 of 'Sarsamva'.
+L75 ok 2 Sarsamva .bots give Sarsamva 272230 1 0 6652;12841;13662 14 | Gave 1 x item 272230 (item level 305) to 'Sarsamva'. / Equipped item 272230 in slot 14 of 'Sarsamva'.
+L76 ok 2 Sarsamva .bots give Sarsamva 271092 1 0 6652;12853;13334 15 | Gave 1 x item 271092 (item level 331) to 'Sarsamva'. / Equipped item 271092 in slot 15 of 'Sarsamva'.
+L77 ok 2 Sarsamva .bots give Sarsamva 272275 1 0 6652;12846 16 | Gave 1 x item 272275 (item level 321) to 'Sarsamva'. / Equipped item 272275 in slot 16 of 'Sarsamva'.
+L78 ok 2 Sarsamva .bots give Sarsamva 272229 1 0 40;12834;13668 1 | Gave 1 x item 272229 (item level 295) to 'Sarsamva'. / Equipped item 272229 in slot 1 of 'Sarsamva'.
+L79 ok 2 Sarsamva .bots give Sarsamva 271526 1 0 6652;12846;13694;13697 2 | Gave 1 x item 271526 (item level 321) to 'Sarsamva'. / Equipped item 271526 in slot 2 of 'Sarsamva'.
+L80 ok 2 Sarsamva .bots give Sarsamva 271531 1 0 6652;12846;13690;13698 4 | Gave 1 x item 271531 (item level 321) to 'Sarsamva'. / Equipped item 271531 in slot 4 of 'Sarsamva'.
+L81 ok 2 Sarsamva .bots give Sarsamva 272245 1 0 6652;12846;13662;13696 5 | Gave 1 x item 272245 (item level 321) to 'Sarsamva'. / Equipped item 272245 in slot 5 of 'Sarsamva'.
+L82 ok 2 Sarsamva .bots give Sarsamva 271527 1 0 41;12846;13693;13698 6 | Gave 1 x item 271527 (item level 321) to 'Sarsamva'. / Equipped item 271527 in slot 6 of 'Sarsamva'.
+L83 ok 2 Sarsamva .bots give Sarsamva 272240 1 0 40;12838;13662 7 | Gave 1 x item 272240 (item level 308) to 'Sarsamva'. / Equipped item 272240 in slot 7 of 'Sarsamva'.
+L84 ok 2 Sarsamva .bots give Sarsamva 272246 1 0 6652;12846;13662;13696 8 | Gave 1 x item 272246 (item level 321) to 'Sarsamva'. / Equipped item 272246 in slot 8 of 'Sarsamva'.
+L85 ok 2 Sarsamva .bots give Sarsamva 271529 1 0 6652;12846;13691;13697 9 | Gave 1 x item 271529 (item level 321) to 'Sarsamva'. / Equipped item 271529 in slot 9 of 'Sarsamva'.
+L5 ok 58 Halseyva level 90 | Bot 'Halseyva' level 1 -> 90.
+L88 ok 3 Halseyva spec 73 | Bot 'Halseyva' specialization: protection.
+L6 ok 3 Halseyva goal raiding | Bot 'Halseyva' goal set to 'raiding'.
+L89 ok 3 Halseyva .bots give Halseyva 271456 1 0 6652;12842;13440;13692;13696;13698 0 | Gave 1 x item 271456 (item level 308) to 'Halseyva'. / Equipped item 271456 in slot 0 of 'Halseyva'.
+L90 ok 3 Halseyva .bots give Halseyva 273781 1 0 40;12699;12846;13440;13668 1 | Gave 1 x item 273781 (item level 321) to 'Halseyva'. / Equipped item 273781 in slot 1 of 'Halseyva'.
+L91 ok 3 Halseyva .bots give Halseyva 271454 1 0 6652;12849;13440;13694;13697 2 | Gave 1 x item 271454 (item level 318) to 'Halseyva'. / Equipped item 271454 in slot 2 of 'Halseyva'.
+L92 ok 3 Halseyva .bots give Halseyva 271459 1 0 43;12844;13440;13690;13698 4 | Gave 1 x item 271459 (item level 315) to 'Halseyva'. / Equipped item 271459 in slot 4 of 'Halseyva'.
+L93 ok 3 Halseyva .bots give Halseyva 268259 1 0 6652;12846;13333;13662;13696 5 | Gave 1 x item 268259 (item level 321) to 'Halseyva'. / Equipped item 268259 in slot 5 of 'Halseyva'.
+L94 ok 3 Halseyva .bots give Halseyva 273776 1 0 6652;11215;12699;12835;13662 6 | Gave 1 x item 273776 (item level 298) to 'Halseyva'. / Equipped item 273776 in slot 6 of 'Halseyva'.
+L95 ok 3 Halseyva .bots give Halseyva 193728 1 0 6652;12699;12843;13440;13662 7 | Gave 1 x item 193728 (item level 311) to 'Halseyva'. / Equipped item 193728 in slot 7 of 'Halseyva'.
+L96 ok 3 Halseyva .bots give Halseyva 237834 1 0 8793;12214;12497;13667;13696;13751;13836;14001 8 | Gave 1 x item 237834 (item level 331) to 'Halseyva'. / Equipped item 237834 in slot 8 of 'Halseyva'.
+L97 ok 3 Halseyva .bots give Halseyva 271457 1 0 6652;12846;13440;13691;13697 9 | Gave 1 x item 271457 (item level 321) to 'Halseyva'. / Equipped item 271457 in slot 9 of 'Halseyva'.
+L98 ok 3 Halseyva .bots give Halseyva 272147 1 0 6652;12841;13668 10 | Gave 1 x item 272147 (item level 305) to 'Halseyva'. / Equipped item 272147 in slot 10 of 'Halseyva'.
+L99 ok 3 Halseyva .bots give Halseyva 158366 1 0 6652;12699;12843;13440;13668 11 | Gave 1 x item 158366 (item level 311) to 'Halseyva'. / Equipped item 158366 in slot 11 of 'Halseyva'.
+L100 ok 3 Halseyva .bots give Halseyva 250245 1 0 6652;12699;12846;13440 12 | Gave 1 x item 250245 (item level 321) to 'Halseyva'. / Equipped item 250245 in slot 12 of 'Halseyva'.
+L101 ok 4 Halseyva .bots give Halseyva 250229 1 0 6652;12699;12846;13440 13 | Gave 1 x item 250229 (item level 321) to 'Halseyva'. / Equipped item 250229 in slot 13 of 'Halseyva'.
+L102 ok 4 Halseyva .bots give Halseyva 156047 1 0 40;7756;8902;12699;12843;13662 14 | Gave 1 x item 156047 (item level 311) to 'Halseyva'. / Equipped item 156047 in slot 14 of 'Halseyva'.
+L103 ok 4 Halseyva .bots give Halseyva 237839 1 0 8790;8960;12214;12497;12693;13751;13836;14001 15 | Gave 1 x item 237839 (item level 331) to 'Halseyva'. / Equipped item 237839 in slot 15 of 'Halseyva'.
+L104 ok 4 Halseyva .bots give Halseyva 237831 1 0 8790;8960;12214;12384;12497;13751;13836;14001 16 | Gave 1 x item 237831 (item level 331) to 'Halseyva'. / Equipped item 237831 in slot 16 of 'Halseyva'.
+L106 ok 231 Fanleyva create 1 2 0 | Created bot 'Fanleyva' (guid Player-1-00000080) on game account 2#72, mode staged.
+L106 ok 4 Fanleyva login | Bot 'Fanleyva' is logging in (roster: enabled).
+L5 ok 237 Fanleyva level 90 | Bot 'Fanleyva' level 1 -> 90.
+L107 ok 1 Fanleyva spec 65 | Bot 'Fanleyva' specialization: holy.
+L6 ok 1 Fanleyva goal raiding | Bot 'Fanleyva' goal set to 'raiding'.
+L108 ok 1 Fanleyva .bots give Fanleyva 271465 1 0 6652;12846;13692;13696;13698 0 | Gave 1 x item 271465 (item level 321) to 'Fanleyva'. / Equipped item 271465 in slot 0 of 'Fanleyva'.
+L109 ok 1 Fanleyva .bots give Fanleyva 272229 1 0 6652;12846;13668 1 | Gave 1 x item 272229 (item level 321) to 'Fanleyva'. / Equipped item 272229 in slot 1 of 'Fanleyva'.
+L110 ok 1 Fanleyva .bots give Fanleyva 271463 1 0 6652;12846;13694;13697 2 | Gave 1 x item 271463 (item level 321) to 'Fanleyva'. / Equipped item 271463 in slot 2 of 'Fanleyva'.
+L111 ok 1 Fanleyva .bots give Fanleyva 271468 1 0 6652;12846;13690;13698 4 | Gave 1 x item 271468 (item level 321) to 'Fanleyva'. / Equipped item 271468 in slot 4 of 'Fanleyva'.
+L112 ok 1 Fanleyva .bots give Fanleyva 272261 1 0 6652;12846;13662;13696 5 | Gave 1 x item 272261 (item level 321) to 'Fanleyva'. / Equipped item 272261 in slot 5 of 'Fanleyva'.
+L113 ok 1 Fanleyva .bots give Fanleyva 271464 1 0 6652;12846;13693;13698 6 | Gave 1 x item 271464 (item level 321) to 'Fanleyva'. / Equipped item 271464 in slot 6 of 'Fanleyva'.
+L114 ok 1 Fanleyva .bots give Fanleyva 272256 1 0 6652;12846;13662 7 | Gave 1 x item 272256 (item level 321) to 'Fanleyva'. / Equipped item 272256 in slot 7 of 'Fanleyva'.
+L115 ok 1 Fanleyva .bots give Fanleyva 272262 1 0 6652;12846;13662;13696 8 | Gave 1 x item 272262 (item level 321) to 'Fanleyva'. / Equipped item 272262 in slot 8 of 'Fanleyva'.
+L116 ok 1 Fanleyva .bots give Fanleyva 271466 1 0 6652;12846;13691;13697 9 | Gave 1 x item 271466 (item level 321) to 'Fanleyva'. / Equipped item 271466 in slot 9 of 'Fanleyva'.
+L117 ok 1 Fanleyva .bots give Fanleyva 272150 1 0 6652;12842;13668 10 | Gave 1 x item 272150 (item level 308) to 'Fanleyva'. / Equipped item 272150 in slot 10 of 'Fanleyva'.
+L118 ok 1 Fanleyva .bots give Fanleyva 272149 1 0 6652;12846;13668 11 | Gave 1 x item 272149 (item level 321) to 'Fanleyva'. / Equipped item 272149 in slot 11 of 'Fanleyva'.
+L119 ok 1 Fanleyva .bots give Fanleyva 274493 1 0 6652;12846 12 | Gave 1 x item 274493 (item level 321) to 'Fanleyva'. / Equipped item 274493 in slot 12 of 'Fanleyva'.
+L120 ok 1 Fanleyva .bots give Fanleyva 265657 1 0 6652;12846 13 | Gave 1 x item 265657 (item level 321) to 'Fanleyva'. / Equipped item 265657 in slot 13 of 'Fanleyva'.
+L121 ok 1 Fanleyva .bots give Fanleyva 272225 1 0 6652;12843;13662 14 | Gave 1 x item 272225 (item level 311) to 'Fanleyva'. / Equipped item 272225 in slot 14 of 'Fanleyva'.
+L122 ok 2 Fanleyva .bots give Fanleyva 237846 1 0 8791;12214;12497;12715;13751;13836;14004 15 | Gave 1 x item 237846 (item level 331) to 'Fanleyva'. / Equipped item 237846 in slot 15 of 'Fanleyva'.
+L124 ok 466 Kevynva create 1 3 0 | Created bot 'Kevynva' (guid Player-1-00000081) on game account 2#73, mode staged.
+L124 ok 2 Kevynva login | Bot 'Kevynva' is logging in (roster: enabled).
+L5 ok 34 Kevynva level 90 | Bot 'Kevynva' level 1 -> 90.
+L125 ok 1 Kevynva spec 253 | Bot 'Kevynva' specialization: beast mastery.
+L6 ok 1 Kevynva goal raiding | Bot 'Kevynva' goal set to 'raiding'.
+L126 ok 1 Kevynva .bots give Kevynva 271492 1 0 6652;12846;13440;13692;13696;13698 0 | Gave 1 x item 271492 (item level 321) to 'Kevynva'. / Equipped item 271492 in slot 0 of 'Kevynva'.
+L127 ok 1 Kevynva .bots give Kevynva 272229 1 0 6652;12846;13668 1 | Gave 1 x item 272229 (item level 321) to 'Kevynva'. / Equipped item 272229 in slot 1 of 'Kevynva'.
+L128 ok 1 Kevynva .bots give Kevynva 271490 1 0 6652;12846;13694;13697 2 | Gave 1 x item 271490 (item level 321) to 'Kevynva'. / Equipped item 271490 in slot 2 of 'Kevynva'.
+L129 ok 1 Kevynva .bots give Kevynva 271495 1 0 6652;12846;13690;13698 4 | Gave 1 x item 271495 (item level 321) to 'Kevynva'. / Equipped item 271495 in slot 4 of 'Kevynva'.
+L130 ok 1 Kevynva .bots give Kevynva 272253 1 0 6652;12844;13662;13696 5 | Gave 1 x item 272253 (item level 315) to 'Kevynva'. / Equipped item 272253 in slot 5 of 'Kevynva'.
+L131 ok 1 Kevynva .bots give Kevynva 271491 1 0 6652;12846;13693;13698 6 | Gave 1 x item 271491 (item level 321) to 'Kevynva'. / Equipped item 271491 in slot 6 of 'Kevynva'.
+L132 ok 1 Kevynva .bots give Kevynva 272248 1 0 6652;12846;13662 7 | Gave 1 x item 272248 (item level 321) to 'Kevynva'. / Equipped item 272248 in slot 7 of 'Kevynva'.
+L133 ok 1 Kevynva .bots give Kevynva 272254 1 0 6652;12846;13662;13696 8 | Gave 1 x item 272254 (item level 321) to 'Kevynva'. / Equipped item 272254 in slot 8 of 'Kevynva'.
+L134 ok 1 Kevynva .bots give Kevynva 271493 1 0 6652;12846;13691;13697 9 | Gave 1 x item 271493 (item level 321) to 'Kevynva'. / Equipped item 271493 in slot 9 of 'Kevynva'.
+L135 ok 1 Kevynva .bots give Kevynva 272147 1 0 6652;12846;13668 10 | Gave 1 x item 272147 (item level 321) to 'Kevynva'. / Equipped item 272147 in slot 10 of 'Kevynva'.
+L136 ok 1 Kevynva .bots give Kevynva 272148 1 0 6652;12842;13668 11 | Gave 1 x item 272148 (item level 308) to 'Kevynva'. / Equipped item 272148 in slot 11 of 'Kevynva'.
+L137 ok 1 Kevynva .bots give Kevynva 274493 1 0 6652;12842 12 | Gave 1 x item 274493 (item level 308) to 'Kevynva'. / Equipped item 274493 in slot 12 of 'Kevynva'.
+L138 ok 1 Kevynva .bots give Kevynva 251785 1 0 6652;12842 13 | Gave 1 x item 251785 (item level 308) to 'Kevynva'. / Equipped item 251785 in slot 13 of 'Kevynva'.
+L139 ok 1 Kevynva .bots give Kevynva 271487 1 0 1571;6652;12845 14 | Gave 1 x item 271487 (item level 318) to 'Kevynva'. / Equipped item 271487 in slot 14 of 'Kevynva'.
+L140 ok 1 Kevynva .bots give Kevynva 272278 1 0 6652;12846 15 | Gave 1 x item 272278 (item level 321) to 'Kevynva'. / Equipped item 272278 in slot 15 of 'Kevynva'.
+L142 ok 499 Jaysonva create 1 10 0 | Created bot 'Jaysonva' (guid Player-1-00000082) on game account 2#74, mode staged.
+L142 ok 2 Jaysonva login | Bot 'Jaysonva' is logging in (roster: enabled).
+L5 ok 16 Jaysonva level 90 | Bot 'Jaysonva' level 1 -> 90.
+L143 ok 1 Jaysonva spec 270 | Bot 'Jaysonva' specialization: mistweaver.
+L6 ok 1 Jaysonva goal raiding | Bot 'Jaysonva' goal set to 'raiding'.
+L144 ok 1 Jaysonva .bots give Jaysonva 271519 1 0 1571;6652;12849;13692;13696;13698 0 | Gave 1 x item 271519 (item level 318) to 'Jaysonva'. / Equipped item 271519 in slot 0 of 'Jaysonva'.
+L145 ok 1 Jaysonva .bots give Jaysonva 272229 1 0 6652;12846;13668 1 | Gave 1 x item 272229 (item level 321) to 'Jaysonva'. / Equipped item 272229 in slot 1 of 'Jaysonva'.
+L146 ok 1 Jaysonva .bots give Jaysonva 271517 1 0 1587;6652;12854;13440;13694;13697 2 | Gave 1 x item 271517 (item level 334) to 'Jaysonva'. / Equipped item 271517 in slot 2 of 'Jaysonva'.
+L147 ok 1 Jaysonva .bots give Jaysonva 271522 1 0 6652;12846;13690;13698 4 | Gave 1 x item 271522 (item level 321) to 'Jaysonva'. / Equipped item 271522 in slot 4 of 'Jaysonva'.
+L148 ok 1 Jaysonva .bots give Jaysonva 271516 1 0 1564;6652;12843;13696 5 | Gave 1 x item 271516 (item level 311) to 'Jaysonva'. / Equipped item 271516 in slot 5 of 'Jaysonva'.
+L149 ok 2 Jaysonva .bots give Jaysonva 271518 1 0 1564;6652;12843;13440;13693;13698 6 | Gave 1 x item 271518 (item level 311) to 'Jaysonva'. / Equipped item 271518 in slot 6 of 'Jaysonva'.
+L150 ok 2 Jaysonva .bots give Jaysonva 244569 1 0 8793;8960;12214;12384;12497;13667;13751;13836;14001 7 | Gave 1 x item 244569 (item level 331) to 'Jaysonva'. / Equipped item 244569 in slot 7 of 'Jaysonva'.
+L151 ok 2 Jaysonva .bots give Jaysonva 244576 1 0 8790;12214;12497;12715;13667;13696;13751;13835;14001 8 | Gave 1 x item 244576 (item level 318) to 'Jaysonva'. / Equipped item 244576 in slot 8 of 'Jaysonva'.
+L152 ok 2 Jaysonva .bots give Jaysonva 271520 1 0 6652;12844;13440;13691;13697 9 | Gave 1 x item 271520 (item level 315) to 'Jaysonva'. / Equipped item 271520 in slot 9 of 'Jaysonva'.
+L153 ok 2 Jaysonva .bots give Jaysonva 240949 1 0 8792;12214;12497;13667;13751;13836;14001 10 | Gave 1 x item 240949 (item level 331) to 'Jaysonva'. / Equipped item 240949 in slot 10 of 'Jaysonva'.
+L154 ok 2 Jaysonva .bots give Jaysonva 159459 1 0 6652;12699;12843;13440;13668 11 | Gave 1 x item 159459 (item level 311) to 'Jaysonva'. / Equipped item 159459 in slot 11 of 'Jaysonva'.
+L155 ok 2 Jaysonva .bots give Jaysonva 274495 1 0 6652;12842 12 | Gave 1 x item 274495 (item level 308) to 'Jaysonva'. / Equipped item 274495 in slot 12 of 'Jaysonva'.
+L156 ok 2 Jaysonva .bots give Jaysonva 273796 1 0 6652;12699;12843;13440 13 | Gave 1 x item 273796 (item level 311) to 'Jaysonva'. / Equipped item 273796 in slot 13 of 'Jaysonva'.
+L157 ok 2 Jaysonva .bots give Jaysonva 251190 1 0 6652;12699;12842;13440;13662 14 | Gave 1 x item 251190 (item level 308) to 'Jaysonva'. / Equipped item 251190 in slot 14 of 'Jaysonva'.
+L158 ok 2 Jaysonva .bots give Jaysonva 245770 1 0 8793;8960;12214;12497;13640;13667;13751;13836;14004 15 | Gave 1 x item 245770 (item level 331) to 'Jaysonva'. / Equipped item 245770 in slot 15 of 'Jaysonva'.
+L159 fail 2 Jaysonva .bots give Jaysonva 193766 1 0 6652;12699;12849;13440 16 | Gave 1 x item 193766 (item level 318) to 'Jaysonva'. / Bot 'Jaysonva' cannot equip item 193766 in slot 16: inventory result 13.
+L160 fail 2 Jaysonva .bots give Jaysonva 193766 1 0 6652;12699;12849;13440 16 | Bot 'Jaysonva' carries item 193766 (item level 318) in its bags already. / Bot 'Jaysonva' cannot equip item 193766 in slot 16: inventory result 13.
+L162 ok 515 Hrwarrva create 86 1 0 | Created bot 'Hrwarrva' (guid Player-1-00000083) on game account 2#75, mode staged.
+L162 ok 3 Hrwarrva login | Bot 'Hrwarrva' is logging in (roster: enabled).
+L5 ok 38 Hrwarrva level 90 | Bot 'Hrwarrva' level 10 -> 90.
+L163 ok 1 Hrwarrva spec 72 | Bot 'Hrwarrva' specialization: fury.
+L6 ok 1 Hrwarrva goal raiding | Bot 'Hrwarrva' goal set to 'raiding'.
+L164 ok 1 Hrwarrva .bots give Hrwarrva 271456 1 0 6652;12842;13440;13692;13696;13698 0 | Gave 1 x item 271456 (item level 308) to 'Hrwarrva'. / Equipped item 271456 in slot 0 of 'Hrwarrva'.
+L165 ok 1 Hrwarrva .bots give Hrwarrva 273781 1 0 40;12699;12846;13440;13668 1 | Gave 1 x item 273781 (item level 321) to 'Hrwarrva'. / Equipped item 273781 in slot 1 of 'Hrwarrva'.
+L166 ok 1 Hrwarrva .bots give Hrwarrva 271454 1 0 6652;12849;13440;13694;13697 2 | Gave 1 x item 271454 (item level 318) to 'Hrwarrva'. / Equipped item 271454 in slot 2 of 'Hrwarrva'.
+L167 ok 1 Hrwarrva .bots give Hrwarrva 271459 1 0 43;12844;13440;13690;13698 4 | Gave 1 x item 271459 (item level 315) to 'Hrwarrva'. / Equipped item 271459 in slot 4 of 'Hrwarrva'.
+L168 ok 1 Hrwarrva .bots give Hrwarrva 268259 1 0 6652;12846;13333;13662;13696 5 | Gave 1 x item 268259 (item level 321) to 'Hrwarrva'. / Equipped item 268259 in slot 5 of 'Hrwarrva'.
+L169 ok 1 Hrwarrva .bots give Hrwarrva 273776 1 0 6652;11215;12699;12835;13662 6 | Gave 1 x item 273776 (item level 298) to 'Hrwarrva'. / Equipped item 273776 in slot 6 of 'Hrwarrva'.
+L170 ok 1 Hrwarrva .bots give Hrwarrva 193728 1 0 6652;12699;12843;13440;13662 7 | Gave 1 x item 193728 (item level 311) to 'Hrwarrva'. / Equipped item 193728 in slot 7 of 'Hrwarrva'.
+L171 ok 1 Hrwarrva .bots give Hrwarrva 237834 1 0 8793;12214;12497;13667;13696;13751;13836;14001 8 | Gave 1 x item 237834 (item level 331) to 'Hrwarrva'. / Equipped item 237834 in slot 8 of 'Hrwarrva'.
+L172 ok 1 Hrwarrva .bots give Hrwarrva 271457 1 0 6652;12846;13440;13691;13697 9 | Gave 1 x item 271457 (item level 321) to 'Hrwarrva'. / Equipped item 271457 in slot 9 of 'Hrwarrva'.
+L173 ok 1 Hrwarrva .bots give Hrwarrva 272147 1 0 6652;12841;13668 10 | Gave 1 x item 272147 (item level 305) to 'Hrwarrva'. / Equipped item 272147 in slot 10 of 'Hrwarrva'.
+L174 ok 1 Hrwarrva .bots give Hrwarrva 158366 1 0 6652;12699;12843;13440;13668 11 | Gave 1 x item 158366 (item level 311) to 'Hrwarrva'. / Equipped item 158366 in slot 11 of 'Hrwarrva'.
+L175 ok 2 Hrwarrva .bots give Hrwarrva 250245 1 0 6652;12699;12846;13440 12 | Gave 1 x item 250245 (item level 321) to 'Hrwarrva'. / Equipped item 250245 in slot 12 of 'Hrwarrva'.
+L176 ok 2 Hrwarrva .bots give Hrwarrva 250229 1 0 6652;12699;12846;13440 13 | Gave 1 x item 250229 (item level 321) to 'Hrwarrva'. / Equipped item 250229 in slot 13 of 'Hrwarrva'.
+L177 ok 2 Hrwarrva .bots give Hrwarrva 156047 1 0 40;7756;8902;12699;12843;13662 14 | Gave 1 x item 156047 (item level 311) to 'Hrwarrva'. / Equipped item 156047 in slot 14 of 'Hrwarrva'.
+L178 ok 2 Hrwarrva .bots give Hrwarrva 237839 1 0 8790;8960;12214;12497;12693;13751;13836;14001 15 | Gave 1 x item 237839 (item level 331) to 'Hrwarrva'. / Equipped item 237839 in slot 15 of 'Hrwarrva'.
+L179 ok 2 Hrwarrva .bots give Hrwarrva 237831 1 0 8790;8960;12214;12384;12497;13751;13836;14001 16 | Gave 1 x item 237831 (item level 331) to 'Hrwarrva'. / Equipped item 237831 in slot 16 of 'Hrwarrva'.
+L181 ok 552 Hrdruidva create 86 11 0 | Created bot 'Hrdruidva' (guid Player-1-00000084) on game account 2#76, mode staged.
+L181 ok 2 Hrdruidva login | Bot 'Hrdruidva' is logging in (roster: enabled).
+L5 ok 32 Hrdruidva level 90 | Bot 'Hrdruidva' level 10 -> 90.
+L182 ok 0 Hrdruidva spec 102 | Bot 'Hrdruidva' specialization: balance.
+L6 ok 0 Hrdruidva goal raiding | Bot 'Hrdruidva' goal set to 'raiding'.
+L183 ok 0 Hrdruidva .bots give Hrdruidva 271528 1 0 6652;12846;13440;13692;13696;13698 0 | Gave 1 x item 271528 (item level 321) to 'Hrdruidva'. / Equipped item 271528 in slot 0 of 'Hrdruidva'.
+L184 ok 1 Hrdruidva .bots give Hrdruidva 268265 1 0 6652;12854;13334;13668;13987 1 | Gave 1 x item 268265 (item level 334) to 'Hrdruidva'. / Equipped item 268265 in slot 1 of 'Hrdruidva'.
+L185 ok 1 Hrdruidva .bots give Hrdruidva 271526 1 0 6652;12846;13694;13697 2 | Gave 1 x item 271526 (item level 321) to 'Hrdruidva'. / Equipped item 271526 in slot 2 of 'Hrdruidva'.
+L186 ok 1 Hrdruidva .bots give Hrdruidva 271531 1 0 6652;12846;13690;13698 4 | Gave 1 x item 271531 (item level 321) to 'Hrdruidva'. / Equipped item 271531 in slot 4 of 'Hrdruidva'.
+L187 ok 1 Hrdruidva .bots give Hrdruidva 272245 1 0 6652;12841;13662;13696 5 | Gave 1 x item 272245 (item level 305) to 'Hrdruidva'. / Equipped item 272245 in slot 5 of 'Hrdruidva'.
+L188 ok 1 Hrdruidva .bots give Hrdruidva 271527 1 0 6652;12846;13693;13698 6 | Gave 1 x item 271527 (item level 321) to 'Hrdruidva'. / Equipped item 271527 in slot 6 of 'Hrdruidva'.
+L189 ok 1 Hrdruidva .bots give Hrdruidva 271530 1 0 43;12846 7 | Gave 1 x item 271530 (item level 321) to 'Hrdruidva'. / Equipped item 271530 in slot 7 of 'Hrdruidva'.
+L190 ok 1 Hrdruidva .bots give Hrdruidva 272246 1 0 6652;12843;13662;13696 8 | Gave 1 x item 272246 (item level 311) to 'Hrdruidva'. / Equipped item 272246 in slot 8 of 'Hrdruidva'.
+L191 ok 1 Hrdruidva .bots give Hrdruidva 271529 1 0 6652;12846;13691;13697 9 | Gave 1 x item 271529 (item level 321) to 'Hrdruidva'. / Equipped item 271529 in slot 9 of 'Hrdruidva'.
+L192 ok 1 Hrdruidva .bots give Hrdruidva 272147 1 0 6652;12846;13668 10 | Gave 1 x item 272147 (item level 321) to 'Hrdruidva'. / Equipped item 272147 in slot 10 of 'Hrdruidva'.
+L193 ok 1 Hrdruidva .bots give Hrdruidva 272150 1 0 6652;12846;13668 11 | Gave 1 x item 272150 (item level 321) to 'Hrdruidva'. / Equipped item 272150 in slot 11 of 'Hrdruidva'.
+L194 ok 1 Hrdruidva .bots give Hrdruidva 270164 1 0 6652;12846;13333;13696 12 | Gave 1 x item 270164 (item level 321) to 'Hrdruidva'. / Equipped item 270164 in slot 12 of 'Hrdruidva'.
+L195 ok 1 Hrdruidva .bots give Hrdruidva 273796 1 0 6652;12699;12838;13439 13 | Gave 1 x item 273796 (item level 308) to 'Hrdruidva'. / Equipped item 273796 in slot 13 of 'Hrdruidva'.
+L196 ok 1 Hrdruidva .bots give Hrdruidva 271523 1 0 1574;6652;12850;13334 14 | Gave 1 x item 271523 (item level 321) to 'Hrdruidva'. / Equipped item 271523 in slot 14 of 'Hrdruidva'.
+L197 ok 1 Hrdruidva .bots give Hrdruidva 272270 1 0 6652;12846 15 | Gave 1 x item 272270 (item level 321) to 'Hrdruidva'. / Equipped item 272270 in slot 15 of 'Hrdruidva'.
+L198 ok 1 Hrdruidva .bots give Hrdruidva 272275 1 0 6652;12846 16 | Gave 1 x item 272275 (item level 321) to 'Hrdruidva'. / Equipped item 272275 in slot 16 of 'Hrdruidva'.
+L199 ok 1 Hrdruidva .bots give Hrdruidva 268265 1 0 6652;12854;13334;13668;13987 1 | Gave 1 x item 268265 (item level 334) to 'Hrdruidva'. / Equipped item 268265 in slot 1 of 'Hrdruidva'.
+L200 ok 1 Hrdruidva .bots give Hrdruidva 271526 1 0 6652;12846;13694;13697 2 | Gave 1 x item 271526 (item level 321) to 'Hrdruidva'. / Equipped item 271526 in slot 2 of 'Hrdruidva'.
+L201 ok 1 Hrdruidva .bots give Hrdruidva 271531 1 0 6652;12846;13690;13698 4 | Gave 1 x item 271531 (item level 321) to 'Hrdruidva'. / Equipped item 271531 in slot 4 of 'Hrdruidva'.
+L202 ok 1 Hrdruidva .bots give Hrdruidva 272245 1 0 6652;12841;13662;13696 5 | Gave 1 x item 272245 (item level 305) to 'Hrdruidva'. / Equipped item 272245 in slot 5 of 'Hrdruidva'.
+L203 ok 2 Hrdruidva .bots give Hrdruidva 271527 1 0 6652;12846;13693;13698 6 | Gave 1 x item 271527 (item level 321) to 'Hrdruidva'. / Equipped item 271527 in slot 6 of 'Hrdruidva'.
+L204 ok 2 Hrdruidva .bots give Hrdruidva 271530 1 0 43;12846 7 | Gave 1 x item 271530 (item level 321) to 'Hrdruidva'. / Equipped item 271530 in slot 7 of 'Hrdruidva'.
+L205 ok 2 Hrdruidva .bots give Hrdruidva 272246 1 0 6652;12843;13662;13696 8 | Gave 1 x item 272246 (item level 311) to 'Hrdruidva'. / Equipped item 272246 in slot 8 of 'Hrdruidva'.
+L206 ok 2 Hrdruidva .bots give Hrdruidva 271529 1 0 6652;12846;13691;13697 9 | Gave 1 x item 271529 (item level 321) to 'Hrdruidva'. / Equipped item 271529 in slot 9 of 'Hrdruidva'.
+L208 ok 584 Zenetva create 52 13 0 | Created bot 'Zenetva' (guid Player-1-00000085) on game account 2#77, mode staged.
+L208 ok 2 Zenetva login | Bot 'Zenetva' is logging in (roster: enabled).
+L227 ok 758 Kozalva create 52 13 0 | Created bot 'Kozalva' (guid Player-1-00000086) on game account 2#78, mode staged.
+L227 ok 1 Kozalva login | Bot 'Kozalva' is logging in (roster: enabled).
+L5 ok 446 Zenetva level 90 | Bot 'Zenetva' level 10 -> 90.
+L209 ok 2 Zenetva spec 1468 | Bot 'Zenetva' specialization: preservation.
+L6 ok 2 Zenetva goal raiding | Bot 'Zenetva' goal set to 'raiding'.
+L246 ok 1029 Wgwarrva create 22 1 0 | Created bot 'Wgwarrva' (guid Player-1-00000087) on game account 2#79, mode staged.
+L246 ok 2 Wgwarrva login | Bot 'Wgwarrva' is logging in (roster: enabled).
+L5 ok 557 Kozalva level 90 | Bot 'Kozalva' level 10 -> 90.
+L228 ok 2 Kozalva spec 1467 | Bot 'Kozalva' specialization: devastation.
+L6 ok 2 Kozalva goal raiding | Bot 'Kozalva' goal set to 'raiding'.
+L5 ok 438 Wgwarrva level 90 | Bot 'Wgwarrva' level 1 -> 90.
+L247 ok 1 Wgwarrva spec 71 | Bot 'Wgwarrva' specialization: arms.
+L6 ok 1 Wgwarrva goal raiding | Bot 'Wgwarrva' goal set to 'raiding'.
+L248 ok 1 Wgwarrva .bots give Wgwarrva 271456 1 0 6652;12838;13333;13692;13696;13698 0 | Gave 1 x item 271456 (item level 308) to 'Wgwarrva'. / Equipped item 271456 in slot 0 of 'Wgwarrva'.
+L249 ok 1 Wgwarrva .bots give Wgwarrva 272229 1 0 6652;12846;13668 1 | Gave 1 x item 272229 (item level 321) to 'Wgwarrva'. / Equipped item 272229 in slot 1 of 'Wgwarrva'.
+L250 ok 1 Wgwarrva .bots give Wgwarrva 271454 1 0 6652;12845;13694;13697 2 | Gave 1 x item 271454 (item level 318) to 'Wgwarrva'. / Equipped item 271454 in slot 2 of 'Wgwarrva'.
+L251 ok 1 Wgwarrva .bots give Wgwarrva 271459 1 0 6652;12846;13440;13690;13698 4 | Gave 1 x item 271459 (item level 321) to 'Wgwarrva'. / Equipped item 271459 in slot 4 of 'Wgwarrva'.
+L252 ok 1 Wgwarrva .bots give Wgwarrva 272261 1 0 6652;12841;13662;13696 5 | Gave 1 x item 272261 (item level 305) to 'Wgwarrva'. / Equipped item 272261 in slot 5 of 'Wgwarrva'.
+L253 ok 2 Wgwarrva .bots give Wgwarrva 271455 1 0 1561;6652;12838;13333;13693;13698;13708 6 | Gave 1 x item 271455 (item level 308) to 'Wgwarrva'. / Equipped item 271455 in slot 6 of 'Wgwarrva'.
+L254 ok 2 Wgwarrva .bots give Wgwarrva 237828 1 0 8790;8960;12214;12384;12497;13667;13751;13836;14001 7 | Gave 1 x item 237828 (item level 331) to 'Wgwarrva'. / Equipped item 237828 in slot 7 of 'Wgwarrva'.
+L255 ok 2 Wgwarrva .bots give Wgwarrva 272262 1 0 6652;12843;13662;13696 8 | Gave 1 x item 272262 (item level 311) to 'Wgwarrva'. / Equipped item 272262 in slot 8 of 'Wgwarrva'.
+L256 ok 2 Wgwarrva .bots give Wgwarrva 271457 1 0 6652;12846;13691;13697 9 | Gave 1 x item 271457 (item level 321) to 'Wgwarrva'. / Equipped item 271457 in slot 9 of 'Wgwarrva'.
+L257 ok 2 Wgwarrva .bots give Wgwarrva 252258 1 0 6652;12699;12846;13440;13668 10 | Gave 1 x item 252258 (item level 321) to 'Wgwarrva'. / Equipped item 252258 in slot 10 of 'Wgwarrva'.
+L258 ok 2 Wgwarrva .bots give Wgwarrva 273792 1 0 6652;12699;12849;13440;13668 11 | Gave 1 x item 273792 (item level 318) to 'Wgwarrva'. / Equipped item 273792 in slot 11 of 'Wgwarrva'.
+L259 ok 2 Wgwarrva .bots give Wgwarrva 273796 1 0 6652;12699;12846;13440 12 | Gave 1 x item 273796 (item level 321) to 'Wgwarrva'. / Equipped item 273796 in slot 12 of 'Wgwarrva'.
+L260 ok 2 Wgwarrva .bots give Wgwarrva 273796 1 0 42;12699;12850;13440 13 | Gave 1 x item 273796 (item level 321) to 'Wgwarrva'. / Equipped item 273796 in slot 13 of 'Wgwarrva'.
+L261 ok 2 Wgwarrva .bots give Wgwarrva 275523 1 0 6652;12833;13662 14 | Gave 1 x item 275523 (item level 292) to 'Wgwarrva'. / Equipped item 275523 in slot 14 of 'Wgwarrva'.
+L262 ok 2 Wgwarrva .bots give Wgwarrva 237846 1 0 8790;8960;12214;12497;13667;13751;13771;13836;14004 15 | Gave 1 x item 237846 (item level 331) to 'Wgwarrva'. / Equipped item 237846 in slot 15 of 'Wgwarrva'.
+L264 ok 1466 Wghuntva create 22 3 0 | Created bot 'Wghuntva' (guid Player-1-00000088) on game account 2#80, mode staged.
+L264 ok 3 Wghuntva login | Bot 'Wghuntva' is logging in (roster: enabled).
+L5 ok 165 Wghuntva level 90 | Bot 'Wghuntva' level 1 -> 90.
+L265 ok 1 Wghuntva spec 255 | Bot 'Wghuntva' specialization: survival.
+L6 ok 1 Wghuntva goal raiding | Bot 'Wghuntva' goal set to 'raiding'.
+L266 ok 2 Wghuntva .bots give Wghuntva 271492 1 0 6652;12838;13439;13692;13696;13698 0 | Gave 1 x item 271492 (item level 308) to 'Wghuntva'. / Equipped item 271492 in slot 0 of 'Wghuntva'.
+L267 ok 2 Wghuntva .bots give Wghuntva 251234 1 0 6652;12699;12838;13439;13668 1 | Gave 1 x item 251234 (item level 308) to 'Wghuntva'. / Equipped item 251234 in slot 1 of 'Wghuntva'.
+L268 ok 2 Wghuntva .bots give Wghuntva 271490 1 0 6652;12846;13334;13694;13697 2 | Gave 1 x item 271490 (item level 321) to 'Wghuntva'. / Equipped item 271490 in slot 2 of 'Wghuntva'.
+L269 ok 2 Wghuntva .bots give Wghuntva 271495 1 0 1574;6652;12846;13334;13690;13698 4 | Gave 1 x item 271495 (item level 321) to 'Wghuntva'. / Equipped item 271495 in slot 4 of 'Wghuntva'.
+L270 ok 2 Wghuntva .bots give Wghuntva 272253 1 0 6652;12846;13662;13696 5 | Gave 1 x item 272253 (item level 321) to 'Wghuntva'. / Equipped item 272253 in slot 5 of 'Wghuntva'.
+L271 ok 2 Wghuntva .bots give Wghuntva 271491 1 0 6652;12849;13334;13693;13698 6 | Gave 1 x item 271491 (item level 318) to 'Wghuntva'. / Equipped item 271491 in slot 6 of 'Wghuntva'.
+L272 ok 2 Wghuntva .bots give Wghuntva 272248 1 0 6652;12846;13662 7 | Gave 1 x item 272248 (item level 321) to 'Wghuntva'. / Equipped item 272248 in slot 7 of 'Wghuntva'.
+L273 ok 2 Wghuntva .bots give Wghuntva 276532 1 0 12838;13662;13696 8 | Gave 1 x item 276532 (item level 308) to 'Wghuntva'. / Equipped item 276532 in slot 8 of 'Wghuntva'.
+L274 ok 2 Wghuntva .bots give Wghuntva 271493 1 0 41;12846;13691;13697 9 | Gave 1 x item 271493 (item level 321) to 'Wghuntva'. / Equipped item 271493 in slot 9 of 'Wghuntva'.
+L275 ok 2 Wghuntva .bots give Wghuntva 272149 1 0 6652;12838;13668 10 | Gave 1 x item 272149 (item level 308) to 'Wghuntva'. / Equipped item 272149 in slot 10 of 'Wghuntva'.
+L276 ok 2 Wghuntva .bots give Wghuntva 272148 1 0 12846;13668 11 | Gave 1 x item 272148 (item level 321) to 'Wghuntva'. / Equipped item 272148 in slot 11 of 'Wghuntva'.
+L277 ok 2 Wghuntva .bots give Wghuntva 270175 1 0 6652;12846;13333 12 | Gave 1 x item 270175 (item level 321) to 'Wghuntva'. / Equipped item 270175 in slot 12 of 'Wghuntva'.
+L278 ok 2 Wghuntva .bots give Wghuntva 251785 1 0 6652;12846 13 | Gave 1 x item 251785 (item level 321) to 'Wghuntva'. / Equipped item 251785 in slot 13 of 'Wghuntva'.
+L279 ok 2 Wghuntva .bots give Wghuntva 272225 1 0 6652;12846;13662 14 | Gave 1 x item 272225 (item level 321) to 'Wghuntva'. / Equipped item 272225 in slot 14 of 'Wghuntva'.
+L280 ok 2 Wghuntva .bots give Wghuntva 268215 1 0 6652;12846;13333;13846 15 | Gave 1 x item 268215 (item level 321) to 'Wghuntva'. / Equipped item 268215 in slot 15 of 'Wghuntva'.
+L281 fail 2 Wghuntva .bots give Wghuntva 251885 1 0 6652;12838 16 | Gave 1 x item 251885 (item level 308) to 'Wghuntva'. / Bot 'Wghuntva' cannot equip item 251885 in slot 16: inventory result 13.
+L282 fail 2 Wghuntva .bots give Wghuntva 251885 1 0 6652;12838 16 | Bot 'Wghuntva' carries item 251885 (item level 308) in its bags already. / Bot 'Wghuntva' cannot equip item 251885 in slot 16: inventory result 13.
+L283 ok 2 Wghuntva .bots give Wghuntva 251234 1 0 6652;12699;12838;13439;13668 1 | Gave 1 x item 251234 (item level 308) to 'Wghuntva'. / Equipped item 251234 in slot 1 of 'Wghuntva'.
+L284 ok 2 Wghuntva .bots give Wghuntva 271490 1 0 6652;12846;13334;13694;13697 2 | Gave 1 x item 271490 (item level 321) to 'Wghuntva'. / Equipped item 271490 in slot 2 of 'Wghuntva'.
+L285 ok 2 Wghuntva .bots give Wghuntva 271495 1 0 1574;6652;12846;13334;13690;13698 4 | Gave 1 x item 271495 (item level 321) to 'Wghuntva'. / Equipped item 271495 in slot 4 of 'Wghuntva'.
+L286 ok 2 Wghuntva .bots give Wghuntva 272253 1 0 6652;12846;13662;13696 5 | Gave 1 x item 272253 (item level 321) to 'Wghuntva'. / Equipped item 272253 in slot 5 of 'Wghuntva'.
+L287 ok 2 Wghuntva .bots give Wghuntva 271491 1 0 6652;12849;13334;13693;13698 6 | Gave 1 x item 271491 (item level 318) to 'Wghuntva'. / Equipped item 271491 in slot 6 of 'Wghuntva'.
+L288 ok 3 Wghuntva .bots give Wghuntva 272248 1 0 6652;12846;13662 7 | Gave 1 x item 272248 (item level 321) to 'Wghuntva'. / Equipped item 272248 in slot 7 of 'Wghuntva'.
+L289 ok 3 Wghuntva .bots give Wghuntva 276532 1 0 12838;13662;13696 8 | Gave 1 x item 276532 (item level 308) to 'Wghuntva'. / Equipped item 276532 in slot 8 of 'Wghuntva'.
+L290 ok 3 Wghuntva .bots give Wghuntva 271493 1 0 41;12846;13691;13697 9 | Gave 1 x item 271493 (item level 321) to 'Wghuntva'. / Equipped item 271493 in slot 9 of 'Wghuntva'.
+L292 ok 1631 Wgdruidva create 22 11 0 | Created bot 'Wgdruidva' (guid Player-1-00000089) on game account 2#81, mode staged.
+L292 ok 3 Wgdruidva login | Bot 'Wgdruidva' is logging in (roster: enabled).
+L5 ok 29 Wgdruidva level 90 | Bot 'Wgdruidva' level 1 -> 90.
+L293 ok 2 Wgdruidva spec 102 | Bot 'Wgdruidva' specialization: balance.
+L6 ok 2 Wgdruidva goal raiding | Bot 'Wgdruidva' goal set to 'raiding'.
+L294 ok 2 Wgdruidva .bots give Wgdruidva 271528 1 0 6652;12846;13692;13696;13698 0 | Gave 1 x item 271528 (item level 321) to 'Wgdruidva'. / Equipped item 271528 in slot 0 of 'Wgdruidva'.
+L295 ok 2 Wgdruidva .bots give Wgdruidva 272229 1 0 40;12834;13668 1 | Gave 1 x item 272229 (item level 295) to 'Wgdruidva'. / Equipped item 272229 in slot 1 of 'Wgdruidva'.
+L296 ok 2 Wgdruidva .bots give Wgdruidva 271526 1 0 6652;12846;13694;13697 2 | Gave 1 x item 271526 (item level 321) to 'Wgdruidva'. / Equipped item 271526 in slot 2 of 'Wgdruidva'.
+L297 ok 3 Wgdruidva .bots give Wgdruidva 271531 1 0 6652;12846;13690;13698 4 | Gave 1 x item 271531 (item level 321) to 'Wgdruidva'. / Equipped item 271531 in slot 4 of 'Wgdruidva'.
+L298 ok 3 Wgdruidva .bots give Wgdruidva 272245 1 0 6652;12846;13662;13696 5 | Gave 1 x item 272245 (item level 321) to 'Wgdruidva'. / Equipped item 272245 in slot 5 of 'Wgdruidva'.
+L299 ok 3 Wgdruidva .bots give Wgdruidva 271527 1 0 41;12846;13693;13698 6 | Gave 1 x item 271527 (item level 321) to 'Wgdruidva'. / Equipped item 271527 in slot 6 of 'Wgdruidva'.
+L300 ok 3 Wgdruidva .bots give Wgdruidva 272240 1 0 40;12838;13662 7 | Gave 1 x item 272240 (item level 308) to 'Wgdruidva'. / Equipped item 272240 in slot 7 of 'Wgdruidva'.
+L301 ok 3 Wgdruidva .bots give Wgdruidva 272246 1 0 6652;12846;13662;13696 8 | Gave 1 x item 272246 (item level 321) to 'Wgdruidva'. / Equipped item 272246 in slot 8 of 'Wgdruidva'.
+L302 ok 3 Wgdruidva .bots give Wgdruidva 271529 1 0 6652;12846;13691;13697 9 | Gave 1 x item 271529 (item level 321) to 'Wgdruidva'. / Equipped item 271529 in slot 9 of 'Wgdruidva'.
+L303 ok 3 Wgdruidva .bots give Wgdruidva 272147 1 0 6652;12846;13668 10 | Gave 1 x item 272147 (item level 321) to 'Wgdruidva'. / Equipped item 272147 in slot 10 of 'Wgdruidva'.
+L304 ok 3 Wgdruidva .bots give Wgdruidva 272150 1 0 6652;12841;13668 11 | Gave 1 x item 272150 (item level 305) to 'Wgdruidva'. / Equipped item 272150 in slot 11 of 'Wgdruidva'.
+L305 ok 3 Wgdruidva .bots give Wgdruidva 270164 1 0 6652;12838;13333 12 | Gave 1 x item 270164 (item level 308) to 'Wgdruidva'. / Equipped item 270164 in slot 12 of 'Wgdruidva'.
+L306 ok 3 Wgdruidva .bots give Wgdruidva 274493 1 0 6652;12846 13 | Gave 1 x item 274493 (item level 321) to 'Wgdruidva'. / Equipped item 274493 in slot 13 of 'Wgdruidva'.
+L307 ok 3 Wgdruidva .bots give Wgdruidva 272230 1 0 6652;12841;13662 14 | Gave 1 x item 272230 (item level 305) to 'Wgdruidva'. / Equipped item 272230 in slot 14 of 'Wgdruidva'.
+L308 ok 3 Wgdruidva .bots give Wgdruidva 271092 1 0 6652;12853;13334 15 | Gave 1 x item 271092 (item level 331) to 'Wgdruidva'. / Equipped item 271092 in slot 15 of 'Wgdruidva'.
+L309 ok 3 Wgdruidva .bots give Wgdruidva 272275 1 0 6652;12846 16 | Gave 1 x item 272275 (item level 321) to 'Wgdruidva'. / Equipped item 272275 in slot 16 of 'Wgdruidva'.
+L310 ok 3 Wgdruidva .bots give Wgdruidva 272229 1 0 40;12834;13668 1 | Gave 1 x item 272229 (item level 295) to 'Wgdruidva'. / Equipped item 272229 in slot 1 of 'Wgdruidva'.
+L311 ok 3 Wgdruidva .bots give Wgdruidva 271526 1 0 6652;12846;13694;13697 2 | Gave 1 x item 271526 (item level 321) to 'Wgdruidva'. / Equipped item 271526 in slot 2 of 'Wgdruidva'.
+L312 ok 3 Wgdruidva .bots give Wgdruidva 271531 1 0 6652;12846;13690;13698 4 | Gave 1 x item 271531 (item level 321) to 'Wgdruidva'. / Equipped item 271531 in slot 4 of 'Wgdruidva'.
+L313 ok 3 Wgdruidva .bots give Wgdruidva 272245 1 0 6652;12846;13662;13696 5 | Gave 1 x item 272245 (item level 321) to 'Wgdruidva'. / Equipped item 272245 in slot 5 of 'Wgdruidva'.
+L314 ok 3 Wgdruidva .bots give Wgdruidva 271527 1 0 41;12846;13693;13698 6 | Gave 1 x item 271527 (item level 321) to 'Wgdruidva'. / Equipped item 271527 in slot 6 of 'Wgdruidva'.
+L315 ok 3 Wgdruidva .bots give Wgdruidva 272240 1 0 40;12838;13662 7 | Gave 1 x item 272240 (item level 308) to 'Wgdruidva'. / Equipped item 272240 in slot 7 of 'Wgdruidva'.
+L316 ok 3 Wgdruidva .bots give Wgdruidva 272246 1 0 6652;12846;13662;13696 8 | Gave 1 x item 272246 (item level 321) to 'Wgdruidva'. / Equipped item 272246 in slot 8 of 'Wgdruidva'.
+L317 ok 3 Wgdruidva .bots give Wgdruidva 271529 1 0 6652;12846;13691;13697 9 | Gave 1 x item 271529 (item level 321) to 'Wgdruidva'. / Equipped item 271529 in slot 9 of 'Wgdruidva'.
+L319 ok 1660 Wgmageva create 22 8 0 | Created bot 'Wgmageva' (guid Player-1-0000008A) on game account 2#82, mode staged.
+L319 ok 4 Wgmageva login | Bot 'Wgmageva' is logging in (roster: enabled).
+L345 ok 1668 Andersva create 1 10 0 | Created bot 'Andersva' (guid Player-1-0000008B) on game account 2#83, mode staged.
+L345 ok 0 Andersva login | Bot 'Andersva' is logging in (roster: enabled).
+L5 ok 24 Wgmageva level 90 | Bot 'Wgmageva' level 1 -> 90.
+L320 ok 2 Wgmageva spec 62 | Bot 'Wgmageva' specialization: arcane.
+L6 ok 2 Wgmageva goal raiding | Bot 'Wgmageva' goal set to 'raiding'.
+L321 ok 2 Wgmageva .bots give Wgmageva 271564 1 0 6652;12846;13440;13692;13696;13698 0 | Gave 1 x item 271564 (item level 321) to 'Wgmageva'. / Equipped item 271564 in slot 0 of 'Wgmageva'.
+L322 ok 2 Wgmageva .bots give Wgmageva 268265 1 0 6652;12838;13333;13668;13987 1 | Gave 1 x item 268265 (item level 308) to 'Wgmageva'. / Equipped item 268265 in slot 1 of 'Wgmageva'.
+L323 ok 2 Wgmageva .bots give Wgmageva 271562 1 0 6652;12846;13694;13697 2 | Gave 1 x item 271562 (item level 321) to 'Wgmageva'. / Equipped item 271562 in slot 2 of 'Wgmageva'.
+L324 ok 2 Wgmageva .bots give Wgmageva 271567 1 0 6652;12846;13690;13698 4 | Gave 1 x item 271567 (item level 321) to 'Wgmageva'. / Equipped item 271567 in slot 4 of 'Wgmageva'.
+L325 ok 2 Wgmageva .bots give Wgmageva 272237 1 0 6652;12842;13662;13696 5 | Gave 1 x item 272237 (item level 308) to 'Wgmageva'. / Equipped item 272237 in slot 5 of 'Wgmageva'.
+L326 ok 2 Wgmageva .bots give Wgmageva 271563 1 0 6652;12846;13334;13693;13698 6 | Gave 1 x item 271563 (item level 321) to 'Wgmageva'. / Equipped item 271563 in slot 6 of 'Wgmageva'.
+L327 ok 2 Wgmageva .bots give Wgmageva 272232 1 0 6652;12842;13662 7 | Gave 1 x item 272232 (item level 308) to 'Wgmageva'. / Equipped item 272232 in slot 7 of 'Wgmageva'.
+L328 ok 2 Wgmageva .bots give Wgmageva 272238 1 0 6652;12846;13662;13696 8 | Gave 1 x item 272238 (item level 321) to 'Wgmageva'. / Equipped item 272238 in slot 8 of 'Wgmageva'.
+L329 ok 2 Wgmageva .bots give Wgmageva 271565 1 0 1574;6652;12846;13691;13697 9 | Gave 1 x item 271565 (item level 321) to 'Wgmageva'. / Equipped item 271565 in slot 9 of 'Wgmageva'.
+L330 ok 3 Wgmageva .bots give Wgmageva 251148 1 0 6652;12699;12845;13440;13668 10 | Gave 1 x item 251148 (item level 318) to 'Wgmageva'. / Equipped item 251148 in slot 10 of 'Wgmageva'.
+L331 ok 3 Wgmageva .bots give Wgmageva 272150 1 0 6652;12843;13668 11 | Gave 1 x item 272150 (item level 311) to 'Wgmageva'. / Equipped item 272150 in slot 11 of 'Wgmageva'.
+L332 ok 3 Wgmageva .bots give Wgmageva 250215 1 0 6652;12699;12846;13440 12 | Gave 1 x item 250215 (item level 321) to 'Wgmageva'. / Equipped item 250215 in slot 12 of 'Wgmageva'.
+L333 ok 3 Wgmageva .bots give Wgmageva 270164 1 0 6652;12846;13333 13 | Gave 1 x item 270164 (item level 321) to 'Wgmageva'. / Equipped item 270164 in slot 13 of 'Wgmageva'.
+L334 ok 3 Wgmageva .bots give Wgmageva 272225 1 0 6652;12842;13662 14 | Gave 1 x item 272225 (item level 308) to 'Wgmageva'. / Equipped item 272225 in slot 14 of 'Wgmageva'.
+L335 ok 3 Wgmageva .bots give Wgmageva 272266 1 0 6652;12846 15 | Gave 1 x item 272266 (item level 321) to 'Wgmageva'. / Equipped item 272266 in slot 15 of 'Wgmageva'.
+L336 ok 3 Wgmageva .bots give Wgmageva 272275 1 0 6652;12846 16 | Gave 1 x item 272275 (item level 321) to 'Wgmageva'. / Equipped item 272275 in slot 16 of 'Wgmageva'.
+L337 ok 3 Wgmageva .bots give Wgmageva 268265 1 0 6652;12838;13333;13668;13987 1 | Gave 1 x item 268265 (item level 308) to 'Wgmageva'. / Equipped item 268265 in slot 1 of 'Wgmageva'.
+L338 ok 3 Wgmageva .bots give Wgmageva 271562 1 0 6652;12846;13694;13697 2 | Gave 1 x item 271562 (item level 321) to 'Wgmageva'. / Equipped item 271562 in slot 2 of 'Wgmageva'.
+L339 ok 3 Wgmageva .bots give Wgmageva 271567 1 0 6652;12846;13690;13698 4 | Gave 1 x item 271567 (item level 321) to 'Wgmageva'. / Equipped item 271567 in slot 4 of 'Wgmageva'.
+L340 ok 3 Wgmageva .bots give Wgmageva 272237 1 0 6652;12842;13662;13696 5 | Gave 1 x item 272237 (item level 308) to 'Wgmageva'. / Equipped item 272237 in slot 5 of 'Wgmageva'.
+L341 ok 3 Wgmageva .bots give Wgmageva 272225 1 0 6652;12842;13662 14 | Gave 1 x item 272225 (item level 308) to 'Wgmageva'. / Equipped item 272225 in slot 14 of 'Wgmageva'.
+L342 ok 3 Wgmageva .bots give Wgmageva 272266 1 0 6652;12846 15 | Gave 1 x item 272266 (item level 321) to 'Wgmageva'. / Equipped item 272266 in slot 15 of 'Wgmageva'.
+L343 ok 3 Wgmageva .bots give Wgmageva 272275 1 0 6652;12846 16 | Gave 1 x item 272275 (item level 321) to 'Wgmageva'. / Equipped item 272275 in slot 16 of 'Wgmageva'.
+L365 ok 1682 Argyllva create 3 7 0 | Created bot 'Argyllva' (guid Player-1-0000008C) on game account 2#84, mode staged.
+L365 ok 4 Argyllva login | Bot 'Argyllva' is logging in (roster: enabled).
+L5 ok 35 Andersva level 90 | Bot 'Andersva' level 1 -> 90.
+L346 ok 2 Andersva spec 269 | Bot 'Andersva' specialization: windwalker.
+L6 ok 2 Andersva goal raiding | Bot 'Andersva' goal set to 'raiding'.
+L347 ok 2 Andersva .bots give Andersva 271519 1 0 1571;6652;12849;13692;13696;13698 0 | Gave 1 x item 271519 (item level 318) to 'Andersva'. / Equipped item 271519 in slot 0 of 'Andersva'.
+L348 ok 3 Andersva .bots give Andersva 272229 1 0 6652;12846;13668 1 | Gave 1 x item 272229 (item level 321) to 'Andersva'. / Equipped item 272229 in slot 1 of 'Andersva'.
+L349 ok 3 Andersva .bots give Andersva 271517 1 0 1587;6652;12854;13440;13694;13697 2 | Gave 1 x item 271517 (item level 334) to 'Andersva'. / Equipped item 271517 in slot 2 of 'Andersva'.
+L350 ok 3 Andersva .bots give Andersva 271522 1 0 6652;12846;13690;13698 4 | Gave 1 x item 271522 (item level 321) to 'Andersva'. / Equipped item 271522 in slot 4 of 'Andersva'.
+L351 ok 3 Andersva .bots give Andersva 271516 1 0 1564;6652;12843;13696 5 | Gave 1 x item 271516 (item level 311) to 'Andersva'. / Equipped item 271516 in slot 5 of 'Andersva'.
+L352 ok 3 Andersva .bots give Andersva 271518 1 0 1564;6652;12843;13440;13693;13698 6 | Gave 1 x item 271518 (item level 311) to 'Andersva'. / Equipped item 271518 in slot 6 of 'Andersva'.
+L353 ok 3 Andersva .bots give Andersva 244569 1 0 8793;8960;12214;12384;12497;13667;13751;13836;14001 7 | Gave 1 x item 244569 (item level 331) to 'Andersva'. / Equipped item 244569 in slot 7 of 'Andersva'.
+L354 ok 3 Andersva .bots give Andersva 244576 1 0 8790;12214;12497;12715;13667;13696;13751;13835;14001 8 | Gave 1 x item 244576 (item level 318) to 'Andersva'. / Equipped item 244576 in slot 8 of 'Andersva'.
+L355 ok 3 Andersva .bots give Andersva 271520 1 0 6652;12844;13440;13691;13697 9 | Gave 1 x item 271520 (item level 315) to 'Andersva'. / Equipped item 271520 in slot 9 of 'Andersva'.
+L356 ok 3 Andersva .bots give Andersva 240949 1 0 8792;12214;12497;13667;13751;13836;14001 10 | Gave 1 x item 240949 (item level 331) to 'Andersva'. / Equipped item 240949 in slot 10 of 'Andersva'.
+L357 ok 3 Andersva .bots give Andersva 159459 1 0 6652;12699;12843;13440;13668 11 | Gave 1 x item 159459 (item level 311) to 'Andersva'. / Equipped item 159459 in slot 11 of 'Andersva'.
+L358 ok 3 Andersva .bots give Andersva 274495 1 0 6652;12842 12 | Gave 1 x item 274495 (item level 308) to 'Andersva'. / Equipped item 274495 in slot 12 of 'Andersva'.
+L359 ok 3 Andersva .bots give Andersva 273796 1 0 6652;12699;12843;13440 13 | Gave 1 x item 273796 (item level 311) to 'Andersva'. / Equipped item 273796 in slot 13 of 'Andersva'.
+L360 ok 3 Andersva .bots give Andersva 251190 1 0 6652;12699;12842;13440;13662 14 | Gave 1 x item 251190 (item level 308) to 'Andersva'. / Equipped item 251190 in slot 14 of 'Andersva'.
+L361 ok 4 Andersva .bots give Andersva 245770 1 0 8793;8960;12214;12497;13640;13667;13751;13836;14004 15 | Gave 1 x item 245770 (item level 331) to 'Andersva'. / Equipped item 245770 in slot 15 of 'Andersva'.
+L362 fail 4 Andersva .bots give Andersva 193766 1 0 6652;12699;12849;13440 16 | Gave 1 x item 193766 (item level 318) to 'Andersva'. / Bot 'Andersva' cannot equip item 193766 in slot 16: inventory result 13.
+L363 fail 4 Andersva .bots give Andersva 193766 1 0 6652;12699;12849;13440 16 | Bot 'Andersva' carries item 193766 (item level 318) in its bags already. / Bot 'Andersva' cannot equip item 193766 in slot 16: inventory result 13.
+L5 ok 27 Argyllva level 90 | Bot 'Argyllva' level 1 -> 90.
+L366 ok 5 Argyllva spec 262 | Bot 'Argyllva' specialization: elemental.
+L6 ok 5 Argyllva goal raiding | Bot 'Argyllva' goal set to 'raiding'.
+L367 ok 5 Argyllva .bots give Argyllva 271483 1 0 1561;6652;12842;13440;13692;13696;13698 0 | Gave 1 x item 271483 (item level 308) to 'Argyllva'. / Equipped item 271483 in slot 0 of 'Argyllva'.
+L368 ok 5 Argyllva .bots give Argyllva 272229 1 0 6652;12844;13668 1 | Gave 1 x item 272229 (item level 315) to 'Argyllva'. / Equipped item 272229 in slot 1 of 'Argyllva'.
+L369 ok 5 Argyllva .bots give Argyllva 271481 1 0 6652;12846;13694;13697 2 | Gave 1 x item 271481 (item level 321) to 'Argyllva'. / Equipped item 271481 in slot 2 of 'Argyllva'.
+L370 ok 5 Argyllva .bots give Argyllva 271486 1 0 6652;12846;13690;13698 4 | Gave 1 x item 271486 (item level 321) to 'Argyllva'. / Equipped item 271486 in slot 4 of 'Argyllva'.
+L371 ok 5 Argyllva .bots give Argyllva 272253 1 0 6652;12845;13662;13696 5 | Gave 1 x item 272253 (item level 318) to 'Argyllva'. / Equipped item 272253 in slot 5 of 'Argyllva'.
+L372 ok 5 Argyllva .bots give Argyllva 271482 1 0 6652;12843;13334;13693;13698 6 | Gave 1 x item 271482 (item level 311) to 'Argyllva'. / Equipped item 271482 in slot 6 of 'Argyllva'.
+L373 ok 5 Argyllva .bots give Argyllva 272248 1 0 6652;12846;13662 7 | Gave 1 x item 272248 (item level 321) to 'Argyllva'. / Equipped item 272248 in slot 7 of 'Argyllva'.
+L374 ok 5 Argyllva .bots give Argyllva 272254 1 0 6652;12844;13662;13696 8 | Gave 1 x item 272254 (item level 315) to 'Argyllva'. / Equipped item 272254 in slot 8 of 'Argyllva'.
+L375 ok 5 Argyllva .bots give Argyllva 271484 1 0 6652;12844;13691;13697 9 | Gave 1 x item 271484 (item level 315) to 'Argyllva'. / Equipped item 271484 in slot 9 of 'Argyllva'.
+L376 ok 5 Argyllva .bots give Argyllva 272147 1 0 6652;12844;13668 10 | Gave 1 x item 272147 (item level 315) to 'Argyllva'. / Equipped item 272147 in slot 10 of 'Argyllva'.
+L377 ok 5 Argyllva .bots give Argyllva 272148 1 0 6652;12842;13668 11 | Gave 1 x item 272148 (item level 308) to 'Argyllva'. / Equipped item 272148 in slot 11 of 'Argyllva'.
+L378 ok 5 Argyllva .bots give Argyllva 270167 1 0 6652;12844;13333 12 | Gave 1 x item 270167 (item level 315) to 'Argyllva'. / Equipped item 270167 in slot 12 of 'Argyllva'.
+L379 ok 5 Argyllva .bots give Argyllva 274495 1 0 6652;12843 13 | Gave 1 x item 274495 (item level 311) to 'Argyllva'. / Equipped item 274495 in slot 13 of 'Argyllva'.
+L380 ok 5 Argyllva .bots give Argyllva 251190 1 0 6652;12699;12844;13440;13662 14 | Gave 1 x item 251190 (item level 315) to 'Argyllva'. / Equipped item 251190 in slot 14 of 'Argyllva'.
+L381 ok 5 Argyllva .bots give Argyllva 272266 1 0 6652;12846 15 | Gave 1 x item 272266 (item level 321) to 'Argyllva'. / Equipped item 272266 in slot 15 of 'Argyllva'.
+L382 ok 5 Argyllva .bots give Argyllva 272276 1 0 6652;12846 16 | Gave 1 x item 272276 (item level 321) to 'Argyllva'. / Equipped item 272276 in slot 16 of 'Argyllva'.
+L383 ok 5 Argyllva .bots give Argyllva 271482 1 0 6652;12843;13334;13693;13698 6 | Gave 1 x item 271482 (item level 311) to 'Argyllva'. / Equipped item 271482 in slot 6 of 'Argyllva'.
+L384 ok 5 Argyllva .bots give Argyllva 272248 1 0 6652;12846;13662 7 | Gave 1 x item 272248 (item level 321) to 'Argyllva'. / Equipped item 272248 in slot 7 of 'Argyllva'.
+L385 ok 5 Argyllva .bots give Argyllva 272254 1 0 6652;12844;13662;13696 8 | Gave 1 x item 272254 (item level 315) to 'Argyllva'. / Equipped item 272254 in slot 8 of 'Argyllva'.
+L386 ok 5 Argyllva .bots give Argyllva 271484 1 0 6652;12844;13691;13697 9 | Gave 1 x item 271484 (item level 315) to 'Argyllva'. / Equipped item 271484 in slot 9 of 'Argyllva'.
+L387 ok 5 Argyllva .bots give Argyllva 272147 1 0 6652;12844;13668 10 | Gave 1 x item 272147 (item level 315) to 'Argyllva'. / Equipped item 272147 in slot 10 of 'Argyllva'.
+L388 ok 5 Argyllva .bots give Argyllva 272148 1 0 6652;12842;13668 11 | Gave 1 x item 272148 (item level 308) to 'Argyllva'. / Equipped item 272148 in slot 11 of 'Argyllva'.
+L389 ok 6 Argyllva .bots give Argyllva 270167 1 0 6652;12844;13333 12 | Gave 1 x item 270167 (item level 315) to 'Argyllva'. / Equipped item 270167 in slot 12 of 'Argyllva'.
+L390 ok 6 Argyllva .bots give Argyllva 274495 1 0 6652;12843 13 | Gave 1 x item 274495 (item level 311) to 'Argyllva'. / Equipped item 274495 in slot 13 of 'Argyllva'.
+L392 ok 1729 Joelva create 1 9 0 | Created bot 'Joelva' (guid Player-1-0000008D) on game account 2#85, mode staged.
+L392 ok 1 Joelva login | Bot 'Joelva' is logging in (roster: enabled).
+L5 ok 28 Joelva level 90 | Bot 'Joelva' level 1 -> 90.
+L393 ok 1 Joelva spec 265 | Bot 'Joelva' specialization: affliction.
+L6 ok 1 Joelva goal raiding | Bot 'Joelva' goal set to 'raiding'.
+L394 ok 2 Joelva .bots give Joelva 271546 1 0 6652;12846;13692;13696;13698 0 | Gave 1 x item 271546 (item level 321) to 'Joelva'. / Equipped item 271546 in slot 0 of 'Joelva'.
+L395 ok 2 Joelva .bots give Joelva 272228 1 0 6652;12845;13668 1 | Gave 1 x item 272228 (item level 318) to 'Joelva'. / Equipped item 272228 in slot 1 of 'Joelva'.
+L396 ok 2 Joelva .bots give Joelva 271544 1 0 1558;6652;12841;13694;13697 2 | Gave 1 x item 271544 (item level 305) to 'Joelva'. / Equipped item 271544 in slot 2 of 'Joelva'.
+L397 ok 2 Joelva .bots give Joelva 271549 1 0 1574;6652;12846;13690;13698 4 | Gave 1 x item 271549 (item level 321) to 'Joelva'. / Equipped item 271549 in slot 4 of 'Joelva'.
+L398 ok 2 Joelva .bots give Joelva 272237 1 0 6652;12842;13662;13696 5 | Gave 1 x item 272237 (item level 308) to 'Joelva'. / Equipped item 272237 in slot 5 of 'Joelva'.
+L399 ok 2 Joelva .bots give Joelva 271545 1 0 1574;6652;12846;13693;13698 6 | Gave 1 x item 271545 (item level 321) to 'Joelva'. / Equipped item 271545 in slot 6 of 'Joelva'.
+L400 ok 2 Joelva .bots give Joelva 272232 1 0 6652;12838;13662 7 | Gave 1 x item 272232 (item level 308) to 'Joelva'. / Equipped item 272232 in slot 7 of 'Joelva'.
+L401 ok 2 Joelva .bots give Joelva 272238 1 0 6652;12842;13662;13696 8 | Gave 1 x item 272238 (item level 308) to 'Joelva'. / Equipped item 272238 in slot 8 of 'Joelva'.
+L402 ok 2 Joelva .bots give Joelva 271547 1 0 6652;12842;13691;13697 9 | Gave 1 x item 271547 (item level 308) to 'Joelva'. / Equipped item 271547 in slot 9 of 'Joelva'.
+L403 ok 2 Joelva .bots give Joelva 272150 1 0 6652;12846;13668 10 | Gave 1 x item 272150 (item level 321) to 'Joelva'. / Equipped item 272150 in slot 10 of 'Joelva'.
+L404 ok 2 Joelva .bots give Joelva 251513 1 0 8960;12214;12497;13667;13751;13836;14001 11 | Gave 1 x item 251513 (item level 331) to 'Joelva'. / Equipped item 251513 in slot 11 of 'Joelva'.
+L405 ok 2 Joelva .bots give Joelva 251792 1 0 6652;12846 12 | Gave 1 x item 251792 (item level 321) to 'Joelva'. / Equipped item 251792 in slot 12 of 'Joelva'.
+L406 ok 2 Joelva .bots give Joelva 274493 1 0 6652;12844 13 | Gave 1 x item 274493 (item level 315) to 'Joelva'. / Equipped item 274493 in slot 13 of 'Joelva'.
+L407 ok 2 Joelva .bots give Joelva 272226 1 0 6652;12846;13662 14 | Gave 1 x item 272226 (item level 321) to 'Joelva'. / Equipped item 272226 in slot 14 of 'Joelva'.
+L408 ok 3 Joelva .bots give Joelva 272266 1 0 6652;12846 15 | Gave 1 x item 272266 (item level 321) to 'Joelva'. / Equipped item 272266 in slot 15 of 'Joelva'.
+L409 ok 3 Joelva .bots give Joelva 272275 1 0 6652;12846 16 | Gave 1 x item 272275 (item level 321) to 'Joelva'. / Equipped item 272275 in slot 16 of 'Joelva'.
+L411 ok 1759 Gunnarva create 1 2 0 | Created bot 'Gunnarva' (guid Player-1-0000008E) on game account 2#86, mode staged.
+L411 ok 3 Gunnarva login | Bot 'Gunnarva' is logging in (roster: enabled).
+L5 ok 23 Gunnarva level 90 | Bot 'Gunnarva' level 1 -> 90.
+L412 ok 1 Gunnarva spec 70 | Bot 'Gunnarva' specialization: retribution.
+L6 ok 1 Gunnarva goal raiding | Bot 'Gunnarva' goal set to 'raiding'.
+L413 ok 1 Gunnarva .bots give Gunnarva 271465 1 0 6652;12846;13692;13696;13698 0 | Gave 1 x item 271465 (item level 321) to 'Gunnarva'. / Equipped item 271465 in slot 0 of 'Gunnarva'.
+L414 ok 1 Gunnarva .bots give Gunnarva 272229 1 0 6652;12846;13668 1 | Gave 1 x item 272229 (item level 321) to 'Gunnarva'. / Equipped item 272229 in slot 1 of 'Gunnarva'.
+L415 ok 1 Gunnarva .bots give Gunnarva 271463 1 0 6652;12846;13694;13697 2 | Gave 1 x item 271463 (item level 321) to 'Gunnarva'. / Equipped item 271463 in slot 2 of 'Gunnarva'.
+L416 ok 1 Gunnarva .bots give Gunnarva 271468 1 0 6652;12846;13690;13698 4 | Gave 1 x item 271468 (item level 321) to 'Gunnarva'. / Equipped item 271468 in slot 4 of 'Gunnarva'.
+L417 ok 2 Gunnarva .bots give Gunnarva 272261 1 0 6652;12846;13662;13696 5 | Gave 1 x item 272261 (item level 321) to 'Gunnarva'. / Equipped item 272261 in slot 5 of 'Gunnarva'.
+L418 ok 2 Gunnarva .bots give Gunnarva 271464 1 0 6652;12846;13693;13698 6 | Gave 1 x item 271464 (item level 321) to 'Gunnarva'. / Equipped item 271464 in slot 6 of 'Gunnarva'.
+L419 ok 2 Gunnarva .bots give Gunnarva 272256 1 0 6652;12846;13662 7 | Gave 1 x item 272256 (item level 321) to 'Gunnarva'. / Equipped item 272256 in slot 7 of 'Gunnarva'.
+L420 ok 2 Gunnarva .bots give Gunnarva 272262 1 0 6652;12846;13662;13696 8 | Gave 1 x item 272262 (item level 321) to 'Gunnarva'. / Equipped item 272262 in slot 8 of 'Gunnarva'.
+L421 ok 2 Gunnarva .bots give Gunnarva 271466 1 0 6652;12846;13691;13697 9 | Gave 1 x item 271466 (item level 321) to 'Gunnarva'. / Equipped item 271466 in slot 9 of 'Gunnarva'.
+L422 ok 2 Gunnarva .bots give Gunnarva 272150 1 0 6652;12842;13668 10 | Gave 1 x item 272150 (item level 308) to 'Gunnarva'. / Equipped item 272150 in slot 10 of 'Gunnarva'.
+L423 ok 2 Gunnarva .bots give Gunnarva 272149 1 0 6652;12846;13668 11 | Gave 1 x item 272149 (item level 321) to 'Gunnarva'. / Equipped item 272149 in slot 11 of 'Gunnarva'.
+L424 ok 2 Gunnarva .bots give Gunnarva 274493 1 0 6652;12846 12 | Gave 1 x item 274493 (item level 321) to 'Gunnarva'. / Equipped item 274493 in slot 12 of 'Gunnarva'.
+L425 ok 2 Gunnarva .bots give Gunnarva 265657 1 0 6652;12846 13 | Gave 1 x item 265657 (item level 321) to 'Gunnarva'. / Equipped item 265657 in slot 13 of 'Gunnarva'.
+L426 ok 2 Gunnarva .bots give Gunnarva 272225 1 0 6652;12843;13662 14 | Gave 1 x item 272225 (item level 311) to 'Gunnarva'. / Equipped item 272225 in slot 14 of 'Gunnarva'.
+L427 ok 2 Gunnarva .bots give Gunnarva 237846 1 0 8791;12214;12497;12715;13751;13836;14004 15 | Gave 1 x item 237846 (item level 331) to 'Gunnarva'. / Equipped item 237846 in slot 15 of 'Gunnarva'.
+L428 ok 2 Gunnarva .bots give Gunnarva 274493 1 0 6652;12846 12 | Gave 1 x item 274493 (item level 321) to 'Gunnarva'. / Equipped item 274493 in slot 12 of 'Gunnarva'.
+L429 ok 2 Gunnarva .bots give Gunnarva 265657 1 0 6652;12846 13 | Gave 1 x item 265657 (item level 321) to 'Gunnarva'. / Equipped item 265657 in slot 13 of 'Gunnarva'.
+L430 ok 2 Gunnarva .bots give Gunnarva 272225 1 0 6652;12843;13662 14 | Gave 1 x item 272225 (item level 311) to 'Gunnarva'. / Equipped item 272225 in slot 14 of 'Gunnarva'.
+L431 ok 2 Gunnarva .bots give Gunnarva 237846 1 0 8791;12214;12497;12715;13751;13836;14004 15 | Gave 1 x item 237846 (item level 331) to 'Gunnarva'. / Equipped item 237846 in slot 15 of 'Gunnarva'.
+L433 ok 1781 Korbanva create 1 5 0 | Created bot 'Korbanva' (guid Player-1-0000008F) on game account 2#87, mode staged.
+L433 ok 3 Korbanva login | Bot 'Korbanva' is logging in (roster: enabled).
+L5 ok 26 Korbanva level 90 | Bot 'Korbanva' level 1 -> 90.
+L434 ok 1 Korbanva spec 256 | Bot 'Korbanva' specialization: discipline.
+L6 ok 1 Korbanva goal raiding | Bot 'Korbanva' goal set to 'raiding'.
+L435 ok 1 Korbanva .bots give Korbanva 271555 1 0 6652;12846;13692;13696;13698 0 | Gave 1 x item 271555 (item level 321) to 'Korbanva'. / Equipped item 271555 in slot 0 of 'Korbanva'.
+L436 ok 1 Korbanva .bots give Korbanva 272228 1 0 40;11215;12835;13668 1 | Gave 1 x item 272228 (item level 298) to 'Korbanva'. / Equipped item 272228 in slot 1 of 'Korbanva'.
+L437 ok 1 Korbanva .bots give Korbanva 271553 1 0 6652;12849;13334;13694;13697 2 | Gave 1 x item 271553 (item level 318) to 'Korbanva'. / Equipped item 271553 in slot 2 of 'Korbanva'.
+L438 ok 1 Korbanva .bots give Korbanva 271558 1 0 6652;12838;13690;13698 4 | Gave 1 x item 271558 (item level 308) to 'Korbanva'. / Equipped item 271558 in slot 4 of 'Korbanva'.
+L439 ok 1 Korbanva .bots give Korbanva 268232 1 0 6652;12849;13334;13662;13696 5 | Gave 1 x item 268232 (item level 318) to 'Korbanva'. / Equipped item 268232 in slot 5 of 'Korbanva'.
+L440 ok 1 Korbanva .bots give Korbanva 271554 1 0 6652;12846;13334;13693;13698 6 | Gave 1 x item 271554 (item level 321) to 'Korbanva'. / Equipped item 271554 in slot 6 of 'Korbanva'.
+L441 ok 1 Korbanva .bots give Korbanva 272232 1 0 6652;12846;13662 7 | Gave 1 x item 272232 (item level 321) to 'Korbanva'. / Equipped item 272232 in slot 7 of 'Korbanva'.
+L442 ok 1 Korbanva .bots give Korbanva 272238 1 0 6652;12841;13662;13695 8 | Gave 1 x item 272238 (item level 305) to 'Korbanva'. / Equipped item 272238 in slot 8 of 'Korbanva'.
+L443 ok 1 Korbanva .bots give Korbanva 271556 1 0 6652;12846;13691;13697 9 | Gave 1 x item 271556 (item level 321) to 'Korbanva'. / Equipped item 271556 in slot 9 of 'Korbanva'.
+L444 ok 1 Korbanva .bots give Korbanva 171699 1 0 7756;8902;12699;12845;13668 10 | Gave 1 x item 171699 (item level 318) to 'Korbanva'. / Equipped item 171699 in slot 10 of 'Korbanva'.
+L445 ok 2 Korbanva .bots give Korbanva 272148 1 0 6652;11215;12838;13668 11 | Gave 1 x item 272148 (item level 308) to 'Korbanva'. / Equipped item 272148 in slot 11 of 'Korbanva'.
+L446 ok 2 Korbanva .bots give Korbanva 274493 1 0 6652;12844 12 | Gave 1 x item 274493 (item level 315) to 'Korbanva'. / Equipped item 274493 in slot 12 of 'Korbanva'.
+L447 ok 2 Korbanva .bots give Korbanva 274493 1 0 6652;12838 13 | Gave 1 x item 274493 (item level 308) to 'Korbanva'. / Equipped item 274493 in slot 13 of 'Korbanva'.
+L448 ok 2 Korbanva .bots give Korbanva 259360 1 0 6652;12830;13662 14 | Gave 1 x item 259360 (item level 295) to 'Korbanva'. / Equipped item 259360 in slot 14 of 'Korbanva'.
+L449 ok 2 Korbanva .bots give Korbanva 272273 1 0 6652;12846 15 | Gave 1 x item 272273 (item level 321) to 'Korbanva'. / Equipped item 272273 in slot 15 of 'Korbanva'.
+L450 fail 2 Korbanva .bots give Korbanva 273779 1 0 6652;12699;12838;13439 16 | Gave 1 x item 273779 (item level 308) to 'Korbanva'. / Bot 'Korbanva' cannot equip item 273779 in slot 16: inventory result 13.
+L451 fail 2 Korbanva .bots give Korbanva 273779 1 0 6652;12699;12838;13439 16 | Bot 'Korbanva' carries item 273779 (item level 308) in its bags already. / Bot 'Korbanva' cannot equip item 273779 in slot 16: inventory result 13.
+L452 ok 2 Korbanva .bots give Korbanva 272228 1 0 40;11215;12835;13668 1 | Gave 1 x item 272228 (item level 298) to 'Korbanva'. / Equipped item 272228 in slot 1 of 'Korbanva'.
+L453 ok 2 Korbanva .bots give Korbanva 271553 1 0 6652;12849;13334;13694;13697 2 | Gave 1 x item 271553 (item level 318) to 'Korbanva'. / Equipped item 271553 in slot 2 of 'Korbanva'.
+L454 ok 2 Korbanva .bots give Korbanva 271558 1 0 6652;12838;13690;13698 4 | Gave 1 x item 271558 (item level 308) to 'Korbanva'. / Equipped item 271558 in slot 4 of 'Korbanva'.
+L455 ok 2 Korbanva .bots give Korbanva 268232 1 0 6652;12849;13334;13662;13696 5 | Gave 1 x item 268232 (item level 318) to 'Korbanva'. / Equipped item 268232 in slot 5 of 'Korbanva'.
+L456 ok 2 Korbanva .bots give Korbanva 271554 1 0 6652;12846;13334;13693;13698 6 | Gave 1 x item 271554 (item level 321) to 'Korbanva'. / Equipped item 271554 in slot 6 of 'Korbanva'.
+L457 ok 2 Korbanva .bots give Korbanva 272232 1 0 6652;12846;13662 7 | Gave 1 x item 272232 (item level 321) to 'Korbanva'. / Equipped item 272232 in slot 7 of 'Korbanva'.
+L458 ok 2 Korbanva .bots give Korbanva 272238 1 0 6652;12841;13662;13695 8 | Gave 1 x item 272238 (item level 305) to 'Korbanva'. / Equipped item 272238 in slot 8 of 'Korbanva'.
+L459 ok 2 Korbanva .bots give Korbanva 271556 1 0 6652;12846;13691;13697 9 | Gave 1 x item 271556 (item level 321) to 'Korbanva'. / Equipped item 271556 in slot 9 of 'Korbanva'.
+L461 ok 1807 Elrondva create 4 12 0 | Created bot 'Elrondva' (guid Player-1-00000090) on game account 2#88, mode staged.
+L461 ok 3 Elrondva login | Bot 'Elrondva' is logging in (roster: enabled).
+L5 ok 26 Elrondva level 90 | Bot 'Elrondva' level 8 -> 90.
+L462 ok 1 Elrondva spec 581 | Bot 'Elrondva' specialization: vengeance.
+L6 ok 1 Elrondva goal raiding | Bot 'Elrondva' goal set to 'raiding'.
+L463 ok 1 Elrondva .bots give Elrondva 271537 1 0 6652;12850;13334;13692;13696;13698;13847 0 | Gave 1 x item 271537 (item level 321) to 'Elrondva'. / Equipped item 271537 in slot 0 of 'Elrondva'.
+L464 ok 1 Elrondva .bots give Elrondva 268265 1 0 6652;12851;13334;13668;13987 1 | Gave 1 x item 268265 (item level 324) to 'Elrondva'. / Equipped item 268265 in slot 1 of 'Elrondva'.
+L465 ok 1 Elrondva .bots give Elrondva 271535 1 0 6652;12849;13440;13694;13697 2 | Gave 1 x item 271535 (item level 318) to 'Elrondva'. / Equipped item 271535 in slot 2 of 'Elrondva'.
+L466 ok 1 Elrondva .bots give Elrondva 271540 1 0 1558;12841;13690;13698 4 | Gave 1 x item 271540 (item level 305) to 'Elrondva'. / Equipped item 271540 in slot 4 of 'Elrondva'.
+L467 ok 1 Elrondva .bots give Elrondva 244573 1 0 8793;8960;12214;12384;12497;13696;13751;14001 5 | Gave 1 x item 244573 (item level 305) to 'Elrondva'. / Equipped item 244573 in slot 5 of 'Elrondva'.
+L468 ok 2 Elrondva .bots give Elrondva 271536 1 0 6652;12846;13334;13693;13698 6 | Gave 1 x item 271536 (item level 321) to 'Elrondva'. / Equipped item 271536 in slot 6 of 'Elrondva'.
+L469 ok 2 Elrondva .bots give Elrondva 272240 1 0 6652;12841;13662 7 | Gave 1 x item 272240 (item level 305) to 'Elrondva'. / Equipped item 272240 in slot 7 of 'Elrondva'.
+L470 ok 2 Elrondva .bots give Elrondva 268240 1 0 6652;12841;13334;13662;13696 8 | Gave 1 x item 268240 (item level 305) to 'Elrondva'. / Equipped item 268240 in slot 8 of 'Elrondva'.
+L471 ok 2 Elrondva .bots give Elrondva 271538 1 0 1574;6652;12846;13334;13691;13697 9 | Gave 1 x item 271538 (item level 321) to 'Elrondva'. / Equipped item 271538 in slot 9 of 'Elrondva'.
+L472 ok 2 Elrondva .bots give Elrondva 251148 1 0 6652;12699;12838;13439;13668 10 | Gave 1 x item 251148 (item level 308) to 'Elrondva'. / Equipped item 251148 in slot 10 of 'Elrondva'.
+L473 ok 2 Elrondva .bots give Elrondva 251136 1 0 6652;12699;12846;13440;13668 11 | Gave 1 x item 251136 (item level 321) to 'Elrondva'. / Equipped item 251136 in slot 11 of 'Elrondva'.
+L474 ok 2 Elrondva .bots give Elrondva 270164 1 0 6652;12854;13334 12 | Gave 1 x item 270164 (item level 334) to 'Elrondva'. / Equipped item 270164 in slot 12 of 'Elrondva'.
+L475 ok 2 Elrondva .bots give Elrondva 250215 1 0 6652;12846 13 | Gave 1 x item 250215 (item level 321) to 'Elrondva'. / Equipped item 250215 in slot 13 of 'Elrondva'.
+L476 ok 2 Elrondva .bots give Elrondva 279217 1 0 6652;12838;13662 14 | Gave 1 x item 279217 (item level 308) to 'Elrondva'. / Equipped item 279217 in slot 14 of 'Elrondva'.
+L477 ok 2 Elrondva .bots give Elrondva 237840 1 0 8793;8960;12214;12497;13667;13751;13771;13836;14001 15 | Gave 1 x item 237840 (item level 331) to 'Elrondva'. / Equipped item 237840 in slot 15 of 'Elrondva'.
+L478 ok 2 Elrondva .bots give Elrondva 272277 1 0 6652;12846 16 | Gave 1 x item 272277 (item level 321) to 'Elrondva'. / Equipped item 272277 in slot 16 of 'Elrondva'.
+L479 ok 2 Elrondva .bots give Elrondva 268265 1 0 6652;12851;13334;13668;13987 1 | Gave 1 x item 268265 (item level 324) to 'Elrondva'. / Equipped item 268265 in slot 1 of 'Elrondva'.
+L480 ok 2 Elrondva .bots give Elrondva 271535 1 0 6652;12849;13440;13694;13697 2 | Gave 1 x item 271535 (item level 318) to 'Elrondva'. / Equipped item 271535 in slot 2 of 'Elrondva'.
+L481 ok 2 Elrondva .bots give Elrondva 271540 1 0 1558;12841;13690;13698 4 | Gave 1 x item 271540 (item level 305) to 'Elrondva'. / Equipped item 271540 in slot 4 of 'Elrondva'.
+L482 ok 2 Elrondva .bots give Elrondva 244573 1 0 8793;8960;12214;12384;12497;13696;13751;14001 5 | Gave 1 x item 244573 (item level 305) to 'Elrondva'. / Equipped item 244573 in slot 5 of 'Elrondva'.
+L483 ok 2 Elrondva .bots give Elrondva 271536 1 0 6652;12846;13334;13693;13698 6 | Gave 1 x item 271536 (item level 321) to 'Elrondva'. / Equipped item 271536 in slot 6 of 'Elrondva'.
+L484 ok 2 Elrondva .bots give Elrondva 272240 1 0 6652;12841;13662 7 | Gave 1 x item 272240 (item level 305) to 'Elrondva'. / Equipped item 272240 in slot 7 of 'Elrondva'.
+L485 ok 2 Elrondva .bots give Elrondva 268240 1 0 6652;12841;13334;13662;13696 8 | Gave 1 x item 268240 (item level 305) to 'Elrondva'. / Equipped item 268240 in slot 8 of 'Elrondva'.
+L486 ok 2 Elrondva .bots give Elrondva 271538 1 0 1574;6652;12846;13334;13691;13697 9 | Gave 1 x item 271538 (item level 321) to 'Elrondva'. / Equipped item 271538 in slot 9 of 'Elrondva'.
+L488 ok 1834 Keelorva create 29 8 0 | Created bot 'Keelorva' (guid Player-1-00000091) on game account 2#89, mode staged.
+L488 ok 3 Keelorva login | Bot 'Keelorva' is logging in (roster: enabled).
+L5 ok 27 Keelorva level 90 | Bot 'Keelorva' level 10 -> 90.
+L489 ok 0 Keelorva spec 64 | Bot 'Keelorva' specialization: frost.
+L6 ok 0 Keelorva goal raiding | Bot 'Keelorva' goal set to 'raiding'.
+L490 ok 0 Keelorva .bots give Keelorva 271564 1 0 6652;12846;13440;13692;13696;13698 0 | Gave 1 x item 271564 (item level 321) to 'Keelorva'. / Equipped item 271564 in slot 0 of 'Keelorva'.
+L491 ok 0 Keelorva .bots give Keelorva 268265 1 0 6652;12838;13333;13668;13987 1 | Gave 1 x item 268265 (item level 308) to 'Keelorva'. / Equipped item 268265 in slot 1 of 'Keelorva'.
+L492 ok 0 Keelorva .bots give Keelorva 271562 1 0 6652;12846;13694;13697 2 | Gave 1 x item 271562 (item level 321) to 'Keelorva'. / Equipped item 271562 in slot 2 of 'Keelorva'.
+L493 ok 1 Keelorva .bots give Keelorva 271567 1 0 6652;12846;13690;13698 4 | Gave 1 x item 271567 (item level 321) to 'Keelorva'. / Equipped item 271567 in slot 4 of 'Keelorva'.
+L494 ok 1 Keelorva .bots give Keelorva 272237 1 0 6652;12842;13662;13696 5 | Gave 1 x item 272237 (item level 308) to 'Keelorva'. / Equipped item 272237 in slot 5 of 'Keelorva'.
+L495 ok 1 Keelorva .bots give Keelorva 271563 1 0 6652;12846;13334;13693;13698 6 | Gave 1 x item 271563 (item level 321) to 'Keelorva'. / Equipped item 271563 in slot 6 of 'Keelorva'.
+L496 ok 1 Keelorva .bots give Keelorva 272232 1 0 6652;12842;13662 7 | Gave 1 x item 272232 (item level 308) to 'Keelorva'. / Equipped item 272232 in slot 7 of 'Keelorva'.
+L497 ok 1 Keelorva .bots give Keelorva 272238 1 0 6652;12846;13662;13696 8 | Gave 1 x item 272238 (item level 321) to 'Keelorva'. / Equipped item 272238 in slot 8 of 'Keelorva'.
+L498 ok 1 Keelorva .bots give Keelorva 271565 1 0 1574;6652;12846;13691;13697 9 | Gave 1 x item 271565 (item level 321) to 'Keelorva'. / Equipped item 271565 in slot 9 of 'Keelorva'.
+L499 ok 1 Keelorva .bots give Keelorva 251148 1 0 6652;12699;12845;13440;13668 10 | Gave 1 x item 251148 (item level 318) to 'Keelorva'. / Equipped item 251148 in slot 10 of 'Keelorva'.
+L500 ok 1 Keelorva .bots give Keelorva 272150 1 0 6652;12843;13668 11 | Gave 1 x item 272150 (item level 311) to 'Keelorva'. / Equipped item 272150 in slot 11 of 'Keelorva'.
+L501 ok 1 Keelorva .bots give Keelorva 250215 1 0 6652;12699;12846;13440 12 | Gave 1 x item 250215 (item level 321) to 'Keelorva'. / Equipped item 250215 in slot 12 of 'Keelorva'.
+L502 ok 1 Keelorva .bots give Keelorva 270164 1 0 6652;12846;13333 13 | Gave 1 x item 270164 (item level 321) to 'Keelorva'. / Equipped item 270164 in slot 13 of 'Keelorva'.
+L503 ok 1 Keelorva .bots give Keelorva 272225 1 0 6652;12842;13662 14 | Gave 1 x item 272225 (item level 308) to 'Keelorva'. / Equipped item 272225 in slot 14 of 'Keelorva'.
+L504 ok 1 Keelorva .bots give Keelorva 272266 1 0 6652;12846 15 | Gave 1 x item 272266 (item level 321) to 'Keelorva'. / Equipped item 272266 in slot 15 of 'Keelorva'.
+L505 ok 1 Keelorva .bots give Keelorva 272275 1 0 6652;12846 16 | Gave 1 x item 272275 (item level 321) to 'Keelorva'. / Equipped item 272275 in slot 16 of 'Keelorva'.
+L507 ok 1859 Maddoxva create 1 4 0 | Created bot 'Maddoxva' (guid Player-1-00000092) on game account 2#90, mode staged.
+L507 ok 1 Maddoxva login | Bot 'Maddoxva' is logging in (roster: enabled).
+L5 ok 16 Maddoxva level 90 | Bot 'Maddoxva' level 1 -> 90.
+L508 ok 1 Maddoxva spec 260 | Bot 'Maddoxva' specialization: outlaw.
+L6 ok 1 Maddoxva goal raiding | Bot 'Maddoxva' goal set to 'raiding'.
+L509 ok 1 Maddoxva .bots give Maddoxva 273791 1 0 42;12699;12846;13440;13662;13696 0 | Gave 1 x item 273791 (item level 321) to 'Maddoxva'. / Equipped item 273791 in slot 0 of 'Maddoxva'.
+L510 ok 1 Maddoxva .bots give Maddoxva 272229 1 0 6652;12846;13668 1 | Gave 1 x item 272229 (item level 321) to 'Maddoxva'. / Equipped item 272229 in slot 1 of 'Maddoxva'.
+L511 ok 1 Maddoxva .bots give Maddoxva 272244 1 0 6652;12846;13662 2 | Gave 1 x item 272244 (item level 321) to 'Maddoxva'. / Equipped item 272244 in slot 2 of 'Maddoxva'.
+L512 ok 2 Maddoxva .bots give Maddoxva 251226 1 0 6652;12699;12846;13440;13662 4 | Gave 1 x item 251226 (item level 321) to 'Maddoxva'. / Equipped item 251226 in slot 4 of 'Maddoxva'.
+L513 ok 2 Maddoxva .bots give Maddoxva 275513 1 0 6652;12844;13662;13696 5 | Gave 1 x item 275513 (item level 315) to 'Maddoxva'. / Equipped item 275513 in slot 5 of 'Maddoxva'.
+L514 ok 2 Maddoxva .bots give Maddoxva 277783 1 0 41;12838;13662 6 | Gave 1 x item 277783 (item level 308) to 'Maddoxva'. / Equipped item 277783 in slot 6 of 'Maddoxva'.
+L515 ok 2 Maddoxva .bots give Maddoxva 251153 1 0 6652;12699;12838;13440;13662 7 | Gave 1 x item 251153 (item level 308) to 'Maddoxva'. / Equipped item 251153 in slot 7 of 'Maddoxva'.
+L516 ok 2 Maddoxva .bots give Maddoxva 272246 1 0 6652;12843;13662;13696 8 | Gave 1 x item 272246 (item level 311) to 'Maddoxva'. / Equipped item 272246 in slot 8 of 'Maddoxva'.
+L517 ok 2 Maddoxva .bots give Maddoxva 272241 1 0 6652;12842;13662 9 | Gave 1 x item 272241 (item level 308) to 'Maddoxva'. / Equipped item 272241 in slot 9 of 'Maddoxva'.
+L518 ok 2 Maddoxva .bots give Maddoxva 279010 1 0 6652;12838;13668 10 | Gave 1 x item 279010 (item level 308) to 'Maddoxva'. / Equipped item 279010 in slot 10 of 'Maddoxva'.
+L519 ok 2 Maddoxva .bots give Maddoxva 272150 1 0 6652;12844;13668 11 | Gave 1 x item 272150 (item level 315) to 'Maddoxva'. / Equipped item 272150 in slot 11 of 'Maddoxva'.
+L520 ok 2 Maddoxva .bots give Maddoxva 274497 1 0 41;12838 12 | Gave 1 x item 274497 (item level 308) to 'Maddoxva'. / Equipped item 274497 in slot 12 of 'Maddoxva'.
+L521 ok 2 Maddoxva .bots give Maddoxva 248583 1 0 6652;12844;13183 13 | Gave 1 x item 248583 (item level 315) to 'Maddoxva'. / Equipped item 248583 in slot 13 of 'Maddoxva'.
+L522 ok 2 Maddoxva .bots give Maddoxva 272230 1 0 6652;12842;13662 14 | Gave 1 x item 272230 (item level 308) to 'Maddoxva'. / Equipped item 272230 in slot 14 of 'Maddoxva'.
+L523 ok 2 Maddoxva .bots give Maddoxva 275535 1 0 6652;12844 16 | Gave 1 x item 275535 (item level 315) to 'Maddoxva'. / Equipped item 275535 in slot 16 of 'Maddoxva'.
+L525 ok 1875 Benesva create 1 2 0 | Created bot 'Benesva' (guid Player-1-00000093) on game account 2#91, mode staged.
+L525 ok 2 Benesva login | Bot 'Benesva' is logging in (roster: enabled).
+L549 ok 1892 Gregoryva create 1 3 0 | Created bot 'Gregoryva' (guid Player-1-00000094) on game account 2#92, mode staged.
+L549 ok 0 Gregoryva login | Bot 'Gregoryva' is logging in (roster: enabled).
+L5 ok 37 Benesva level 90 | Bot 'Benesva' level 1 -> 90.
+L526 ok 1 Benesva spec 70 | Bot 'Benesva' specialization: retribution.
+L6 ok 1 Benesva goal raiding | Bot 'Benesva' goal set to 'raiding'.
+L527 ok 1 Benesva .bots give Benesva 271465 1 0 6652;12846;13692;13696;13698 0 | Gave 1 x item 271465 (item level 321) to 'Benesva'. / Equipped item 271465 in slot 0 of 'Benesva'.
+L528 ok 1 Benesva .bots give Benesva 272229 1 0 6652;12846;13668 1 | Gave 1 x item 272229 (item level 321) to 'Benesva'. / Equipped item 272229 in slot 1 of 'Benesva'.
+L529 ok 1 Benesva .bots give Benesva 271463 1 0 6652;12846;13694;13697 2 | Gave 1 x item 271463 (item level 321) to 'Benesva'. / Equipped item 271463 in slot 2 of 'Benesva'.
+L530 ok 1 Benesva .bots give Benesva 271468 1 0 6652;12846;13690;13698 4 | Gave 1 x item 271468 (item level 321) to 'Benesva'. / Equipped item 271468 in slot 4 of 'Benesva'.
+L531 ok 1 Benesva .bots give Benesva 272261 1 0 6652;12846;13662;13696 5 | Gave 1 x item 272261 (item level 321) to 'Benesva'. / Equipped item 272261 in slot 5 of 'Benesva'.
+L532 ok 1 Benesva .bots give Benesva 271464 1 0 6652;12846;13693;13698 6 | Gave 1 x item 271464 (item level 321) to 'Benesva'. / Equipped item 271464 in slot 6 of 'Benesva'.
+L533 ok 1 Benesva .bots give Benesva 272256 1 0 6652;12846;13662 7 | Gave 1 x item 272256 (item level 321) to 'Benesva'. / Equipped item 272256 in slot 7 of 'Benesva'.
+L534 ok 1 Benesva .bots give Benesva 272262 1 0 6652;12846;13662;13696 8 | Gave 1 x item 272262 (item level 321) to 'Benesva'. / Equipped item 272262 in slot 8 of 'Benesva'.
+L535 ok 2 Benesva .bots give Benesva 271466 1 0 6652;12846;13691;13697 9 | Gave 1 x item 271466 (item level 321) to 'Benesva'. / Equipped item 271466 in slot 9 of 'Benesva'.
+L536 ok 2 Benesva .bots give Benesva 272150 1 0 6652;12842;13668 10 | Gave 1 x item 272150 (item level 308) to 'Benesva'. / Equipped item 272150 in slot 10 of 'Benesva'.
+L537 ok 2 Benesva .bots give Benesva 272149 1 0 6652;12846;13668 11 | Gave 1 x item 272149 (item level 321) to 'Benesva'. / Equipped item 272149 in slot 11 of 'Benesva'.
+L538 ok 2 Benesva .bots give Benesva 274493 1 0 6652;12846 12 | Gave 1 x item 274493 (item level 321) to 'Benesva'. / Equipped item 274493 in slot 12 of 'Benesva'.
+L539 ok 2 Benesva .bots give Benesva 265657 1 0 6652;12846 13 | Gave 1 x item 265657 (item level 321) to 'Benesva'. / Equipped item 265657 in slot 13 of 'Benesva'.
+L540 ok 2 Benesva .bots give Benesva 272225 1 0 6652;12843;13662 14 | Gave 1 x item 272225 (item level 311) to 'Benesva'. / Equipped item 272225 in slot 14 of 'Benesva'.
+L541 ok 2 Benesva .bots give Benesva 237846 1 0 8791;12214;12497;12715;13751;13836;14004 15 | Gave 1 x item 237846 (item level 331) to 'Benesva'. / Equipped item 237846 in slot 15 of 'Benesva'.
+L542 ok 2 Benesva .bots give Benesva 272229 1 0 6652;12846;13668 1 | Gave 1 x item 272229 (item level 321) to 'Benesva'. / Equipped item 272229 in slot 1 of 'Benesva'.
+L543 ok 2 Benesva .bots give Benesva 271463 1 0 6652;12846;13694;13697 2 | Gave 1 x item 271463 (item level 321) to 'Benesva'. / Equipped item 271463 in slot 2 of 'Benesva'.
+L544 ok 2 Benesva .bots give Benesva 271468 1 0 6652;12846;13690;13698 4 | Gave 1 x item 271468 (item level 321) to 'Benesva'. / Equipped item 271468 in slot 4 of 'Benesva'.
+L545 ok 2 Benesva .bots give Benesva 272261 1 0 6652;12846;13662;13696 5 | Gave 1 x item 272261 (item level 321) to 'Benesva'. / Equipped item 272261 in slot 5 of 'Benesva'.
+L546 ok 2 Benesva .bots give Benesva 272225 1 0 6652;12843;13662 14 | Gave 1 x item 272225 (item level 311) to 'Benesva'. / Equipped item 272225 in slot 14 of 'Benesva'.
+L547 ok 2 Benesva .bots give Benesva 237846 1 0 8791;12214;12497;12715;13751;13836;14004 15 | Gave 1 x item 237846 (item level 331) to 'Benesva'. / Equipped item 237846 in slot 15 of 'Benesva'.
+L5 ok 32 Gregoryva level 90 | Bot 'Gregoryva' level 1 -> 90.
+L550 ok 1 Gregoryva spec 254 | Bot 'Gregoryva' specialization: marksmanship.
+L6 ok 1 Gregoryva goal raiding | Bot 'Gregoryva' goal set to 'raiding'.
+L551 ok 1 Gregoryva .bots give Gregoryva 271492 1 0 6652;12846;13440;13692;13696;13698 0 | Gave 1 x item 271492 (item level 321) to 'Gregoryva'. / Equipped item 271492 in slot 0 of 'Gregoryva'.
+L552 ok 1 Gregoryva .bots give Gregoryva 272229 1 0 6652;12846;13668 1 | Gave 1 x item 272229 (item level 321) to 'Gregoryva'. / Equipped item 272229 in slot 1 of 'Gregoryva'.
+L553 ok 1 Gregoryva .bots give Gregoryva 271490 1 0 6652;12846;13694;13697 2 | Gave 1 x item 271490 (item level 321) to 'Gregoryva'. / Equipped item 271490 in slot 2 of 'Gregoryva'.
+L554 ok 1 Gregoryva .bots give Gregoryva 271495 1 0 6652;12846;13690;13698 4 | Gave 1 x item 271495 (item level 321) to 'Gregoryva'. / Equipped item 271495 in slot 4 of 'Gregoryva'.
+L555 ok 1 Gregoryva .bots give Gregoryva 272253 1 0 6652;12844;13662;13696 5 | Gave 1 x item 272253 (item level 315) to 'Gregoryva'. / Equipped item 272253 in slot 5 of 'Gregoryva'.
+L556 ok 1 Gregoryva .bots give Gregoryva 271491 1 0 6652;12846;13693;13698 6 | Gave 1 x item 271491 (item level 321) to 'Gregoryva'. / Equipped item 271491 in slot 6 of 'Gregoryva'.
+L557 ok 1 Gregoryva .bots give Gregoryva 272248 1 0 6652;12846;13662 7 | Gave 1 x item 272248 (item level 321) to 'Gregoryva'. / Equipped item 272248 in slot 7 of 'Gregoryva'.
+L558 ok 1 Gregoryva .bots give Gregoryva 272254 1 0 6652;12846;13662;13696 8 | Gave 1 x item 272254 (item level 321) to 'Gregoryva'. / Equipped item 272254 in slot 8 of 'Gregoryva'.
+L559 ok 1 Gregoryva .bots give Gregoryva 271493 1 0 6652;12846;13691;13697 9 | Gave 1 x item 271493 (item level 321) to 'Gregoryva'. / Equipped item 271493 in slot 9 of 'Gregoryva'.
+L560 ok 1 Gregoryva .bots give Gregoryva 272147 1 0 6652;12846;13668 10 | Gave 1 x item 272147 (item level 321) to 'Gregoryva'. / Equipped item 272147 in slot 10 of 'Gregoryva'.
+L561 ok 1 Gregoryva .bots give Gregoryva 272148 1 0 6652;12842;13668 11 | Gave 1 x item 272148 (item level 308) to 'Gregoryva'. / Equipped item 272148 in slot 11 of 'Gregoryva'.
+L562 ok 1 Gregoryva .bots give Gregoryva 274493 1 0 6652;12842 12 | Gave 1 x item 274493 (item level 308) to 'Gregoryva'. / Equipped item 274493 in slot 12 of 'Gregoryva'.
+L563 ok 1 Gregoryva .bots give Gregoryva 251785 1 0 6652;12842 13 | Gave 1 x item 251785 (item level 308) to 'Gregoryva'. / Equipped item 251785 in slot 13 of 'Gregoryva'.
+L564 ok 1 Gregoryva .bots give Gregoryva 271487 1 0 1571;6652;12845 14 | Gave 1 x item 271487 (item level 318) to 'Gregoryva'. / Equipped item 271487 in slot 14 of 'Gregoryva'.
+L565 ok 2 Gregoryva .bots give Gregoryva 272278 1 0 6652;12846 15 | Gave 1 x item 272278 (item level 321) to 'Gregoryva'. / Equipped item 272278 in slot 15 of 'Gregoryva'.
+L566 ok 2 Gregoryva .bots give Gregoryva 272229 1 0 6652;12846;13668 1 | Gave 1 x item 272229 (item level 321) to 'Gregoryva'. / Equipped item 272229 in slot 1 of 'Gregoryva'.
+L567 ok 2 Gregoryva .bots give Gregoryva 271490 1 0 6652;12846;13694;13697 2 | Gave 1 x item 271490 (item level 321) to 'Gregoryva'. / Equipped item 271490 in slot 2 of 'Gregoryva'.
+L568 ok 2 Gregoryva .bots give Gregoryva 271495 1 0 6652;12846;13690;13698 4 | Gave 1 x item 271495 (item level 321) to 'Gregoryva'. / Equipped item 271495 in slot 4 of 'Gregoryva'.
+L569 ok 2 Gregoryva .bots give Gregoryva 272253 1 0 6652;12844;13662;13696 5 | Gave 1 x item 272253 (item level 315) to 'Gregoryva'. / Equipped item 272253 in slot 5 of 'Gregoryva'.
+L210 ok 2070 Zenetva .bots give Zenetva 271501 1 0 6652;12846;13692;13696;13698 0 | Gave 1 x item 271501 (item level 321) to 'Zenetva'. / Equipped item 271501 in slot 0 of 'Zenetva'.
+L211 ok 1 Zenetva .bots give Zenetva 251173 1 0 6652;12699;12846;13440;13668 1 | Gave 1 x item 251173 (item level 321) to 'Zenetva'. / Equipped item 251173 in slot 1 of 'Zenetva'.
+L212 ok 1 Zenetva .bots give Zenetva 271499 1 0 6652;12846;13440;13694;13697 2 | Gave 1 x item 271499 (item level 321) to 'Zenetva'. / Equipped item 271499 in slot 2 of 'Zenetva'.
+L213 ok 1 Zenetva .bots give Zenetva 271504 1 0 6652;12827;13332;13690;13698 4 | Gave 1 x item 271504 (item level 285) to 'Zenetva'. / Equipped item 271504 in slot 4 of 'Zenetva'.
+L214 ok 1 Zenetva .bots give Zenetva 244581 1 0 8790;8960;12214;12384;12497;13667;13696;13751;13836;14001 5 | Gave 1 x item 244581 (item level 331) to 'Zenetva'. / Equipped item 244581 in slot 5 of 'Zenetva'.
+L215 ok 1 Zenetva .bots give Zenetva 271500 1 0 6652;12846;13693;13698 6 | Gave 1 x item 271500 (item level 321) to 'Zenetva'. / Equipped item 271500 in slot 6 of 'Zenetva'.
+L216 ok 1 Zenetva .bots give Zenetva 159388 1 0 6652;12699;12845;13440;13662 7 | Gave 1 x item 159388 (item level 318) to 'Zenetva'. / Equipped item 159388 in slot 7 of 'Zenetva'.
+L217 ok 1 Zenetva .bots give Zenetva 159380 1 0 6652;12699;12846;13440;13662;13696 8 | Gave 1 x item 159380 (item level 321) to 'Zenetva'. / Equipped item 159380 in slot 8 of 'Zenetva'.
+L218 ok 1 Zenetva .bots give Zenetva 271502 1 0 6652;12846;13440;13691;13697 9 | Gave 1 x item 271502 (item level 321) to 'Zenetva'. / Equipped item 271502 in slot 9 of 'Zenetva'.
+L219 ok 2 Zenetva .bots give Zenetva 162544 1 0 6652;12699;12846;13440;13668 10 | Gave 1 x item 162544 (item level 321) to 'Zenetva'. / Equipped item 162544 in slot 10 of 'Zenetva'.
+L220 ok 2 Zenetva .bots give Zenetva 251148 1 0 6652;12699;12846;13440;13668 11 | Gave 1 x item 251148 (item level 321) to 'Zenetva'. / Equipped item 251148 in slot 11 of 'Zenetva'.
+L221 ok 2 Zenetva .bots give Zenetva 270162 1 0 40;12838;13333 12 | Gave 1 x item 270162 (item level 308) to 'Zenetva'. / Equipped item 270162 in slot 12 of 'Zenetva'.
+L222 ok 2 Zenetva .bots give Zenetva 270164 1 0 6652;12838;13333 13 | Gave 1 x item 270164 (item level 308) to 'Zenetva'. / Equipped item 270164 in slot 13 of 'Zenetva'.
+L223 ok 2 Zenetva .bots give Zenetva 268248 1 0 42;12849;13334;13662 14 | Gave 1 x item 268248 (item level 318) to 'Zenetva'. / Equipped item 268248 in slot 14 of 'Zenetva'.
+L224 ok 2 Zenetva .bots give Zenetva 158369 1 0 6652;12701;12841;13440 15 | Gave 1 x item 158369 (item level 305) to 'Zenetva'. / Equipped item 158369 in slot 15 of 'Zenetva'.
+L225 ok 2 Zenetva .bots give Zenetva 268197 1 0 40;12850;13334 16 | Gave 1 x item 268197 (item level 321) to 'Zenetva'. / Equipped item 268197 in slot 16 of 'Zenetva'.
+L229 ok 1785 Kozalva .bots give Kozalva 244579 1 0 8791;8960;12214;12384;12497;13667;13696;13751;13836;14001 0 | Gave 1 x item 244579 (item level 331) to 'Kozalva'. / Equipped item 244579 in slot 0 of 'Kozalva'.
+L230 ok 2 Kozalva .bots give Kozalva 272229 1 0 6652;12838;13668 1 | Gave 1 x item 272229 (item level 308) to 'Kozalva'. / Equipped item 272229 in slot 1 of 'Kozalva'.
+L231 ok 2 Kozalva .bots give Kozalva 271499 1 0 6652;12846;13694;13697 2 | Gave 1 x item 271499 (item level 321) to 'Kozalva'. / Equipped item 271499 in slot 2 of 'Kozalva'.
+L232 ok 2 Kozalva .bots give Kozalva 271504 1 0 6652;12846;13690;13698 4 | Gave 1 x item 271504 (item level 321) to 'Kozalva'. / Equipped item 271504 in slot 4 of 'Kozalva'.
+L233 ok 2 Kozalva .bots give Kozalva 251155 1 0 6652;12699;12846;13440;13662;13696 5 | Gave 1 x item 251155 (item level 321) to 'Kozalva'. / Equipped item 251155 in slot 5 of 'Kozalva'.
+L234 ok 2 Kozalva .bots give Kozalva 271500 1 0 6652;12846;13693;13698 6 | Gave 1 x item 271500 (item level 321) to 'Kozalva'. / Equipped item 271500 in slot 6 of 'Kozalva'.
+L235 ok 2 Kozalva .bots give Kozalva 159371 1 0 6652;12699;12843;13440;13662 7 | Gave 1 x item 159371 (item level 311) to 'Kozalva'. / Equipped item 159371 in slot 7 of 'Kozalva'.
+L236 ok 2 Kozalva .bots give Kozalva 159380 1 0 41;12699;12843;13440;13662;13696 8 | Gave 1 x item 159380 (item level 311) to 'Kozalva'. / Equipped item 159380 in slot 8 of 'Kozalva'.
+L237 ok 2 Kozalva .bots give Kozalva 271502 1 0 6652;12846;13691;13697 9 | Gave 1 x item 271502 (item level 321) to 'Kozalva'. / Equipped item 271502 in slot 9 of 'Kozalva'.
+L238 ok 2 Kozalva .bots give Kozalva 252258 1 0 6652;12699;12843;13440;13668 10 | Gave 1 x item 252258 (item level 311) to 'Kozalva'. / Equipped item 252258 in slot 10 of 'Kozalva'.
+L239 ok 3 Kozalva .bots give Kozalva 273792 1 0 42;12699;12842;13440;13668 11 | Gave 1 x item 273792 (item level 308) to 'Kozalva'. / Equipped item 273792 in slot 11 of 'Kozalva'.
+L240 ok 3 Kozalva .bots give Kozalva 273796 1 0 6652;12846 12 | Gave 1 x item 273796 (item level 321) to 'Kozalva'. / Equipped item 273796 in slot 12 of 'Kozalva'.
+L241 ok 3 Kozalva .bots give Kozalva 270167 1 0 6652;12846;13334 13 | Gave 1 x item 270167 (item level 321) to 'Kozalva'. / Equipped item 270167 in slot 13 of 'Kozalva'.
+L242 ok 3 Kozalva .bots give Kozalva 272225 1 0 6652;12841;13662 14 | Gave 1 x item 272225 (item level 305) to 'Kozalva'. / Equipped item 272225 in slot 14 of 'Kozalva'.
+L243 ok 3 Kozalva .bots give Kozalva 273778 1 0 6652;12854 15 | Gave 1 x item 273778 (item level 334) to 'Kozalva'. / Equipped item 273778 in slot 15 of 'Kozalva'.
+L244 ok 3 Kozalva .bots give Kozalva 245769 1 0 8790;8960;12214;12497;12693;13667;13751;13835;14001 16 | Gave 1 x item 245769 (item level 318) to 'Kozalva'. / Equipped item 245769 in slot 16 of 'Kozalva'.
+Agdemva: created, Alliance, level 90, Restoration, gear 16/16 ilvl 299.8, goal raiding
+Yvesva: created, Alliance, level 90, Affliction, gear 16/16 ilvl 316.8, goal raiding
+Sarsamva: created, Alliance, level 90, Balance, gear 16/16 ilvl 316.4, goal raiding
+Halseyva: created, Alliance, level 90, Protection, gear 16/16 ilvl 317.2, goal raiding
+Fanleyva: created, Alliance, level 90, Holy, gear 16/16 ilvl 314.3, goal raiding
+Kevynva: created, Alliance, level 90, Beast Mastery, gear 15/15 ilvl 317.8, goal raiding
+Jaysonva: created, Alliance, level 90, Mistweaver, gear 15/15 ilvl 318.7, goal raiding
+Hrwarrva: created, Alliance, level 90, Fury, gear 16/16 ilvl 313.9, goal raiding
+Hrdruidva: created, Alliance, level 90, Balance, gear 16/16 ilvl 319.4, goal raiding
+Zenetva: created, Alliance, level 90, Preservation, gear 16/16 ilvl 316.4, goal raiding
+Kozalva: created, Alliance, level 90, Devastation, gear 16/16 ilvl 317.8, goal raiding
+Wgwarrva: created, Alliance, level 90, Arms, gear 14/14 ilvl 316.2, goal raiding
+Wghuntva: created, Alliance, level 90, Survival, gear 15/15 ilvl 317.3, goal raiding
+Wgdruidva: created, Alliance, level 90, Balance, gear 16/16 ilvl 316.4, goal raiding
+Wgmageva: created, Alliance, level 90, Arcane, gear 16/16 ilvl 316.9, goal raiding
+Andersva: created, Alliance, level 90, Windwalker, gear 15/15 ilvl 315.2, goal raiding
+Argyllva: created, Alliance, level 90, Elemental, gear 16/16 ilvl 315.7, goal raiding
+Joelva: created, Alliance, level 90, Affliction, gear 16/16 ilvl 316.8, goal raiding
+Gunnarva: created, Alliance, level 90, Retribution, gear 15/15 ilvl 320.1, goal raiding
+Korbanva: created, Alliance, level 90, Discipline, gear 14/14 ilvl 312.9, goal raiding
+Elrondva: created, Alliance, level 90, Vengeance, gear 16/16 ilvl 316.8, goal raiding
+Keelorva: created, Alliance, level 90, Frost, gear 16/16 ilvl 316.9, goal raiding
+Maddoxva: created, Alliance, level 90, Outlaw, gear 16/16 ilvl 311.4, goal raiding
+Benesva: created, Alliance, level 90, Retribution, gear 15/15 ilvl 320.1, goal raiding
+Gregoryva: created, Alliance, level 90, Marksmanship, gear 15/15 ilvl 317.8, goal raiding
+Stage 'wing1-va.stage' done: 613 lines, 604 ok, 9 failed, 0 refused, 0 timed out, 3100 ms

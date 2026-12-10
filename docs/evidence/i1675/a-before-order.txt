@@ -1,0 +1,28 @@
+Per bot: when its talent build was applied against its first combat, from the slice's bot event log.
+
+applied = the first Combat.spec.talent row with phase=selection (the commit's action bars loaded and the
+          config is the bot's) or a direct apply row (no phase, ranks > 0).
+first combat = the earlier of the stage's `.bots target` engage (Debug.test.target) and Combat.rotation.engage.
+talent_pending = the engage row's talent_pending field (BotTalentMgr::HasPendingChange at the combat edge).
+bot              applied_ms  first_combat_ms  delta_ms          order  pending@engage  build, holds
+Argyllua      1796860790059    1796860790007       -52   COMBAT FIRST            None  elemental-default 
+Argyllub      1796860981656    1796860981532      -124   COMBAT FIRST           False  elemental-default 
+Dhhavua       1796860790317    1796860790133      -184   COMBAT FIRST            None  havoc-default 
+Dhhavub       1796860981918    1796860981760      -158   COMBAT FIRST           False  havoc-default 
+Hunmmua       1796860790076    1796860790060       -16   COMBAT FIRST            None  marksmanship-default 
+Hunmmub       1796860981705    1796860981691       -14   COMBAT FIRST           False  marksmanship-default 
+Kozalua       1796860790344    1796860790348         4  talents first            None  devastation-default 
+Kozalub       1796860981959    1796860981938       -21   COMBAT FIRST            True  devastation-default 
+Lockdeua      1796860790132    1796860790101       -31   COMBAT FIRST            None  destruction-default 
+Lockdeub      1796860981751    1796860981733       -18   COMBAT FIRST           False  destruction-default 
+Magfirua      1796860790091    1796860790077       -14   COMBAT FIRST            None  fire-default 
+Magfirub      1796860981721    1796860981707       -14   COMBAT FIRST           False  fire-default 
+Monkwwua      1796860792189    1796860792185        -4   COMBAT FIRST            None  windwalker-default 
+Monkwwub      1796860981965    1796860981962        -3   COMBAT FIRST           False  windwalker-default 
+Palretua      1796860790076    1796860790060       -16   COMBAT FIRST            None  retribution-default 
+Palretub      1796860981690    1796860981657       -33   COMBAT FIRST           False  retribution-default 
+Prishua       1796860790076    1796860790060       -16   COMBAT FIRST            None  shadow-default 
+Prishub       1796860981705    1796860981691       -14   COMBAT FIRST           False  shadow-default 
+Wararmua      1796860790060    1796860790007       -53   COMBAT FIRST            None  arms-default 
+Wararmub      1796860981689    1796860981657       -32   COMBAT FIRST           False  arms-default 
+bots 20, talents first 1, other 19

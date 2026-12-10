@@ -1,0 +1,33 @@
+Per bot: when its talent build was applied against its first combat, from the slice's bot event log.
+
+applied = the first Combat.spec.talent row with phase=selection (the commit's action bars loaded and the
+          config is the bot's) or a direct apply row (no phase, ranks > 0).
+first combat = the earlier of the stage's `.bots target` engage (Debug.test.target) and Combat.rotation.engage.
+talent_pending = the engage row's talent_pending field (BotTalentMgr::HasPendingChange at the combat edge).
+bot              applied_ms  first_combat_ms  delta_ms          order  pending@engage  build, holds
+Agdemvb       1796861606834    1796861701272     94438  talents first           False  shaman-restoration-default start applied/36ms
+Andersvb      1796861608173    1796861701271     93098  talents first           False  windwalker-default start applied/14ms
+Argyllvb      1796861608758    1796861701271     92513  talents first           False  elemental-default start applied/586ms
+Benesvb       1796861609041    1796861701270     92229  talents first           False  retribution-default start applied/26ms
+Elrondvb      1796861608966    1796861701054     92088  talents first           False  spec start applied/19ms
+Fanleyvb      1796861606879    1796861701056     94177  talents first           False  paladin-holy-default start applied/15ms
+Gregoryvb     1796861609067    1796861701280     92213  talents first           False  marksmanship-default start applied/6ms
+Gunnarvb      1796861608926    1796861701271     92345  talents first           False  retribution-default start applied/19ms
+Halseyvb      1796861606864    1796861701057     94193  talents first           False  spec start applied/13ms
+Hrdruidvb     1796861608042    1796861701271     93229  talents first           False  balance-default start applied/167ms
+Hrwarrvb      1796861607857    1796861701271     93414  talents first           False  fury-default start applied/20ms
+Jaysonvb      1796861607521    1796861701056     93535  talents first           False  mistweaver-default start applied/416ms
+Joelvb        1796861608907    1796861701271     92364  talents first           False  affliction-default start applied/18ms
+Keelorvb      1796861608983    1796861701270     92287  talents first           False  mage-frost-default start applied/17ms
+Kevynvb       1796861606901    1796861701272     94371  talents first           False  beastmastery-default start applied/23ms
+Korbanvb      1796861608946    1796861701271     92325  talents first           False  discipline-default start applied/20ms
+Kozalvb       1796861608104    1796861701271     93167  talents first           False  devastation-default start applied/33ms
+Maddoxvb      1796861609016    1796861701270     92254  talents first           False  outlaw-default start applied/17ms
+Sarsamvb      1796861606850    1796861701272     94422  talents first           False  balance-default start applied/17ms
+Wgdruidvb     1796861608146    1796861701271     93125  talents first           False  balance-default start applied/13ms
+Wghuntvb      1796861608133    1796861701271     93138  talents first           False  survival-default start applied/13ms
+Wgmagevb      1796861608158    1796861701271     93113  talents first           False  arcane-default start applied/13ms
+Wgwarrvb      1796861608120    1796861701271     93151  talents first           False  arms-default start applied/16ms
+Yvesvb        1796861606851    1796861701272     94421  talents first           False  affliction-default start applied/18ms
+Zenetvb       1796861608107    1796861701271     93164  talents first           False  preservation-default start applied/43ms
+bots 25, talents first 25, other 0

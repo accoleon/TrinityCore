@@ -1,0 +1,7 @@
+L3 exists 0 Argyllwe create 3 7 0 | Bot 'Argyllwe' already exists (guid Player-1-00000095, race 3, class 7), mode staged.
+L3 exists 0 Argyllwe login | Bot 'Argyllwe' is online.
+L4 ok 1 Argyllwe spec 263 | Bot 'Argyllwe' specialization: enhancement.
+L5 waited 5 Argyllwe talent build before teleport | applied (spec 263, level 90)
+L5 ok 5 Argyllwe teleport -30 -2173 1174.3 2694 | Bot 'Argyllwe' teleported from (-70.0, -2160.0) map 2694 to (-30.0, -2173.0, 1174.3) map 2694 (the given coordinates).
+Argyllwe: reused, Alliance, level 90, Enhancement, talent build applied, gear 8/8 ilvl 1.0, at -30 -2173 1174.3 2694 (map 2694 -70.0 -2160.0 1176.0), goal none
+Stage 'c-spec-we.stage' done: 4 lines, 4 ok, 0 failed, 0 refused, 0 timed out, 6 ms

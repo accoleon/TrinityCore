@@ -1,0 +1,9 @@
+L7 ok 11 Argyllwe create 3 7 0 | Created bot 'Argyllwe' (guid Player-1-00000095) on game account 2#93, mode staged.
+L7 ok 1 Argyllwe login | Bot 'Argyllwe' is logging in (roster: enabled).
+L4 ok 40 Argyllwe level 90 | Bot 'Argyllwe' level 1 -> 90.
+L8 ok 1 Argyllwe spec 262 | Bot 'Argyllwe' specialization: elemental.
+L9 waited 6 Argyllwe talent build before teleport | applied (spec 262, level 90)
+L9 ok 6 Argyllwe teleport -70 -2160 1176 2694 | Bot 'Argyllwe' teleported from (-6230.4, 330.2) map 0 to (-70.0, -2160.0, 1176.0) map 2694 (the given coordinates).
+L5 ok 1 Argyllwe goal none | Bot 'Argyllwe' goal set to 'none'.
+Argyllwe: created, Alliance, level 90, Elemental, talent build applied, gear 8/8 ilvl 1.0, at -70 -2160 1176 2694 (map 2694 -70.0 -2160.0 1176.0), goal none
+Stage 'c-place-we.stage' done: 6 lines, 6 ok, 0 failed, 0 refused, 0 timed out, 57 ms

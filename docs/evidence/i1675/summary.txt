@@ -1,0 +1,22 @@
+# Item 1675: talent build applied vs the bot's first combat, per scenario (order.py over the slice's bot event log).
+# applied = Combat.spec.talent phase=selection (a commit whose action bars loaded) or a direct apply row;
+# first combat = the earlier of Debug.test.target (the stage's .bots target engage) and Combat.rotation.engage.
+
+scenario                                   binary                     bots  talents first  combat first  file
+(a) 10 bots at the dummy, no talents line   0f4f21fe (bots tip)          10              1             9  a-before-order.txt (ua)
+(a) same                                    f4149cfc (observe only)      10              0            10  a-before-order.txt (ub)
+(a) same                                    f1aec984 (fix)               10             10             0  a-after-order.txt (uc)
+(b) wing1 raid finder 3316, no talents      f4149cfc src (no gate)       25             25             0  b-before-order.txt (va)
+(b) same                                    f1aec984 (fix)               25             25             0  b-after-order.txt (vb)
+(c) .bots spec ele->enh, then into a pack   f4149cfc src (no gate)        1              1             0  c-before-events.txt (wd)
+(c) same                                    f1aec984 (fix)                1              1             0  c-after-events.txt (we)
+
+The race seen: (a) before. The stage ran level -> spec -> teleport -> goal -> `.bots target` in one or two world
+updates; the spec's default named build's first apply is a commit whose action bars load asynchronously, so the
+target landed before the commit was observed applied (9/10 and 10/10), and Kozalub (a dracthyr evoker, created at
+level 10 with a level-10 commit) fought the dummy for 10 s with its level-90 build (81 ranks) not applied: the
+engage row has talent_pending=true and the 81-rank apply row is the first row after fight_end (evade).
+After: every lane writes "L<n> waited <ms> <bot> talent build before teleport|goal | applied" (10-253 ms in (a),
+14-33 ms in (b)) and the AI's talent_hold start/applied rows (6-586 ms) precede every first combat.
+(b) and (c) before the fix showed no race: in (b) the queue joined ~1.7 s after the last apply and combat began
+~45 s later inside the wing; in (c) the commit applied 8 ms after the spec change, before the teleport into the pack.
