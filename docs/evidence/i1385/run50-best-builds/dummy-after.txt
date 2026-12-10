@@ -27,3 +27,20 @@ Andersaz (guid 94): 50394 dps over 180 s from the first dummy hit; 148 casts, 49
   refused: 322109 SPELL_FAILED_TARGET_AURASTATE x36, 100780 SPELL_FAILED_NO_POWER x11
   not_cast gates: 
 
+Andersaz (guid 94): 45480 dps over 180 s from the first dummy hit; 125 casts, 41.7/min
+     spell      damage share%  hits casts
+    107270     2954065   36.1   142     0
+    117418     1646553   20.1    51     0
+    185099     1038858   12.7    20     0
+    451839      700053    8.6    13     0
+    100780      670306    8.2    37    40
+    457917      330210    4.0    17     0
+    443038      261695    3.2    14     0
+    100784      256395    3.1    11    11
+    468179      198782    2.4     2     0
+    113656       67462    0.8     9     9
+    228649       62067    0.8    10     0
+  casts without own damage: 101546x37, 107428x20, 122470x2, 443028x2, 443591x2, 467307x2
+  refused: 152175 SPELL_FAILED_CASTER_AURASTATE x28, 100780 SPELL_FAILED_NO_POWER x21
+  not_cast gates: 101546 gcd x37, 100780 gcd x37
+
