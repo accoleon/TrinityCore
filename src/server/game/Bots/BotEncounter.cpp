@@ -27,6 +27,8 @@
 #include "SpellAuras.h"
 #include <algorithm>
 #include <cmath>
+#include <mutex>
+#include <unordered_map>
 
 namespace BotEncounter
 {
@@ -300,6 +302,20 @@ namespace
         return true;
     }
 
+    /// The side (+1 counter-clockwise, -1 clockwise) each bot last went round a ground hazard by, and the hazard's centre:
+    /// a walk re-planned at every rim point keeps that side while the hazard is the one in its way, so a side whose next
+    /// rim point another hazard blocks does not send it back to the point it came from.
+    struct HazardSide
+    {
+        float X = 0.0f;
+        float Y = 0.0f;
+        float Sign = 0.0f;
+        uint32 Ms = 0;
+    };
+    std::mutex HazardSidesLock;
+    std::unordered_map<ObjectGuid, HazardSide> HazardSides;
+    constexpr uint32 HazardSideKeepMs = 10000;
+
     /// A walk of `bot` to (x, y) round the ground hazards of the fight: an end inside one moves to its edge on the bot's
     /// side, and a straight line that crosses one goes round the first it crosses. True when rewritten.
     bool HazardDetour(Player* bot, Policy const* policy, float& x, float& y)
@@ -391,7 +407,22 @@ namespace
         float bestCost = -1.0f;
         float bestX = 0.0f;
         float bestY = 0.0f;
-        for (float const sign : { 1.0f, -1.0f })
+        float bestSign = 0.0f;
+        uint32 const now = GameTime::GetGameTimeMS();
+        float keptSign = 0.0f;
+        {
+            std::lock_guard<std::mutex> lock(HazardSidesLock);
+            auto const kept = HazardSides.find(bot->GetGUID());
+            if (kept != HazardSides.end() && now - kept->second.Ms <= HazardSideKeepMs
+                && std::hypot(kept->second.X - first->X, kept->second.Y - first->Y) < 1.0f)
+                keptSign = kept->second.Sign;
+        }
+        float const firstSign = keptSign != 0.0f ? keptSign : 1.0f;
+        for (float const sign : { firstSign, -firstSign })
+        {
+            // The side kept from the last leg round this hazard goes first, and is taken whenever it has a clear point.
+            if (keptSign != 0.0f && sign != keptSign && bestCost >= 0.0f)
+                break;
             for (uint32 step = 1; step <= 6; ++step)
             {
                 float const ahead = fromAngle + sign * 0.17f;
@@ -407,9 +438,16 @@ namespace
                     bestCost = cost;
                     bestX = px;
                     bestY = py;
+                    bestSign = sign;
                 }
                 break;
             }
+        }
+        if (bestSign != 0.0f)
+        {
+            std::lock_guard<std::mutex> lock(HazardSidesLock);
+            HazardSides[bot->GetGUID()] = { first->X, first->Y, bestSign, now };
+        }
         if (bestCost < 0.0f)
         {
             // No clear rim point: the plain way round the first hazard.
