@@ -687,7 +687,7 @@ void BotPoolMgr::ParkBot(ObjectGuid guid, std::string const& reason, std::string
     SetBotEnabled(guid, itr->second.GameAccountId, false, "framework", {});   // the park.parked event is the record
 }
 
-void BotPoolMgr::RegisterBot(ObjectGuid guid, uint32 gameAccountId)
+void BotPoolMgr::RegisterBot(ObjectGuid guid, uint32 gameAccountId, bool staged)
 {
     auto itr = _roster.find(guid);
     if (itr == _roster.end())
@@ -697,10 +697,17 @@ void BotPoolMgr::RegisterBot(ObjectGuid guid, uint32 gameAccountId)
         entry.GameAccountId = gameAccountId;
         // A bot the framework created is a pool member.
         entry.Enabled = true;
+        entry.Staged = staged;
         itr = _roster.emplace(guid, entry).first;
     }
     else if (gameAccountId)
         itr->second.GameAccountId = gameAccountId;
+
+    if (staged)
+    {
+        itr->second.Staged = true;
+        EraseHeld(guid);
+    }
 
     WriteRosterRow(itr->second);
 }
@@ -861,7 +868,9 @@ void BotPoolMgr::WriteRosterRow(BotRosterEntry const& entry)
     stmt->setUInt32(1, entry.GameAccountId);
     stmt->setUInt8(2, entry.Enabled ? 1 : 0);
     stmt->setUInt8(3, entry.Staged ? 1 : 0);
-    CharacterDatabase.Execute(stmt);
+    // The full-row upsert goes through the synchronous connection: the pool's async workers each hold their own
+    // connection and run queued statements concurrently, so two writes of one guid could land in the wrong order.
+    CharacterDatabase.DirectExecute(stmt);
 }
 
 bool BotPoolMgr::ResolveAccountIds(uint32 gameAccountId, uint32& bnetAccountId, std::string& bnetEmail) const

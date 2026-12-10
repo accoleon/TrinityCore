@@ -161,8 +161,9 @@ public:
     void Shutdown();
 
     /// Add/refresh a bot in the roster. A bot the framework creates is enabled;
-    /// an entry that already exists keeps its `enabled` flag.
-    void RegisterBot(ObjectGuid guid, uint32 gameAccountId);
+    /// an entry that already exists keeps its `enabled` flag. `staged` registers the
+    /// bot staged in the same row write.
+    void RegisterBot(ObjectGuid guid, uint32 gameAccountId, bool staged = false);
 
     /// Enable (or disable) a bot in the roster, persisting it. Enabling resets
     /// the pool's retry bookkeeping so the bot is logged in immediately.
