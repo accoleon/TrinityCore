@@ -4707,12 +4707,17 @@ class spell_monk_zenith : public SpellScript
             if (AuraEffect const* avatar = caster->GetAuraEffect(SPELL_MONK_YULONS_AVATAR, EFFECT_0))
                 if (AuraEffect const* effectiveness = caster->GetAuraEffect(SPELL_MONK_YULONS_AVATAR, EFFECT_1))
                     HeartOfTheJadeSerpent(caster, avatar->GetAmountAsInt(), effectiveness->GetAmountAsInt(), "Yu'lon's Avatar 1262667 Zenith 1249625");
-        // The talent spell carries no passive attribute, so a learned Zenith Stomp is a known spell, not an aura.
-        if (caster->HasAura(ZenithStompTalent) || (caster->IsPlayer() && caster->ToPlayer()->HasSpell(ZenithStompTalent)))
-            caster->CastSpell(caster, WindwalkerSpells::ZenithStomp, CastSpellExtraArgsInit{
-                .TriggerFlags = TRIGGERED_FULL_MASK,
+        // The talent spell carries no passive attribute, so a learned Zenith Stomp is a known spell, not an aura. 1272696 needs the
+        // caster aura 1291484 ("Zenith Stomp may be cast"), which nothing applies; the stomp is released with Zenith here.
+        bool const talent = caster->HasAura(ZenithStompTalent) || (caster->IsPlayer() && caster->ToPlayer()->HasSpell(ZenithStompTalent));
+        if (talent)
+        {
+            SpellCastResult const result = caster->CastSpell(caster, WindwalkerSpells::ZenithStomp, CastSpellExtraArgsInit{
+                .TriggerFlags = TRIGGERED_FULL_MASK | TRIGGERED_IGNORE_CASTER_AURASTATE,
                 .TriggeringSpell = GetSpell()
             });
+            TC_LOG_INFO("spells.cast", "MonkWindwalker: Zenith 1249625 of {}: Zenith Stomp 1272696 cast result {}", caster->GetName(), uint32(result));
+        }
     }
 
     static constexpr uint32 ZenithStompTalent = 1272694;
