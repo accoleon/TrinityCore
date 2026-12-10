@@ -43,8 +43,10 @@
 #include "SpellMgr.h"
 #include "SpellScript.h"
 #include "WorldSession.h"
+#include <algorithm>
 #include <array>
 #include <span>
+#include <vector>
 
 enum PaladinSpells
 {
@@ -5553,6 +5555,96 @@ class spell_pal_group_heal_cap : public SpellScript
     bool _talent = false;
 };
 
+// 406646 - Templar Strikes (procs on Templar Strike 407480 only)
+// 406157 - Judge, Jury and Executioner (procs on Execution Sentence 343527 only)
+// 1263920 - Born in Sunlight (procs on Avenging Wrath 31884 / 454351 and Crusade 231895 only)
+// 431460 - Dawnlight (procs on Wake of Ashes 255937, Holy Prism 114165 and Barrier of Faith 148039 only)
+// The DB2 proc of each has no class mask: without this check it procs on every melee ability or every cast.
+class spell_pal_proc_from_spells : public AuraScript
+{
+public:
+    explicit spell_pal_proc_from_spells(std::vector<uint32> spells) : _spells(std::move(spells)) { }
+
+private:
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo(_spells);
+    }
+
+    bool CheckProc(ProcEventInfo& eventInfo) const
+    {
+        SpellInfo const* spellInfo = eventInfo.GetSpellInfo();
+        return spellInfo && std::ranges::find(_spells, spellInfo->Id) != _spells.end();
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_pal_proc_from_spells::CheckProc);
+    }
+
+    std::vector<uint32> _spells;
+};
+
+// 407067 - Rush of Light
+// "The critical strikes of your Holy Power generating abilities grant you Haste": a critical hit of a spell that gives Holy
+// Power (an energize effect of it, or Judgment 20271, whose Holy Power comes from the triggered 220637).
+class spell_pal_rush_of_light : public AuraScript
+{
+    static constexpr uint32 SPELL_PALADIN_JUDGMENT_RETRIBUTION = 20271;
+
+    bool CheckProc(ProcEventInfo& eventInfo) const
+    {
+        if (!(eventInfo.GetHitMask() & PROC_HIT_CRITICAL))
+            return false;
+        SpellInfo const* spellInfo = eventInfo.GetSpellInfo();
+        if (!spellInfo)
+            return false;
+        if (spellInfo->Id == SPELL_PALADIN_JUDGMENT_RETRIBUTION)
+            return true;
+        for (SpellEffectInfo const& effect : spellInfo->GetEffects())
+            if (effect.IsEffect(SPELL_EFFECT_ENERGIZE) && effect.MiscValue == POWER_HOLY_POWER)
+                return true;
+        return false;
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_pal_rush_of_light::CheckProc);
+    }
+};
+
+// 431406 - Will of the Dawn
+// Effect 2: when the paladin's health is brought below its amount (35%) by a hit, 431752 for 5 s; not again while the
+// lockout 456779 (60 s) is on.
+class spell_pal_will_of_the_dawn : public AuraScript
+{
+    static constexpr uint32 SPELL_PALADIN_WILL_OF_THE_DAWN_LOCKOUT = 456779;
+
+    bool Validate(SpellInfo const* spellInfo) override
+    {
+        return ValidateSpellInfo({ SPELL_PALADIN_WILL_OF_THE_DAWN_LOCKOUT }) && ValidateSpellEffect({ { spellInfo->Id, EFFECT_2 } });
+    }
+
+    bool CheckProc(AuraEffect const* aurEff, ProcEventInfo& eventInfo) const
+    {
+        Unit* target = GetTarget();
+        DamageInfo const* damage = eventInfo.GetDamageInfo();
+        return eventInfo.GetActionTarget() == target && damage && damage->GetDamage() > 0
+            && target->HealthBelowPct(aurEff->GetAmountAsInt()) && !target->HasAura(SPELL_PALADIN_WILL_OF_THE_DAWN_LOCKOUT);
+    }
+
+    void AfterProc(AuraEffect* /*aurEff*/, ProcEventInfo& /*eventInfo*/) const
+    {
+        GetTarget()->CastSpell(GetTarget(), SPELL_PALADIN_WILL_OF_THE_DAWN_LOCKOUT, TRIGGERED_FULL_MASK);
+    }
+
+    void Register() override
+    {
+        DoCheckEffectProc += AuraCheckEffectProcFn(spell_pal_will_of_the_dawn::CheckProc, EFFECT_2, SPELL_AURA_PROC_TRIGGER_SPELL);
+        AfterEffectProc += AuraEffectProcFn(spell_pal_will_of_the_dawn::AfterProc, EFFECT_2, SPELL_AURA_PROC_TRIGGER_SPELL);
+    }
+};
+
 void AddSC_paladin_spell_scripts()
 {
     RegisterSpellScript(spell_pal_a_just_reward);
@@ -5678,4 +5770,10 @@ void AddSC_paladin_spell_scripts()
     RegisterSpellScript(spell_pal_divine_guidance_consecration);
     RegisterSpellScript(spell_pal_punishment);
     RegisterSpellScript(spell_pal_group_heal_cap);
+    RegisterSpellScriptWithArgs(spell_pal_proc_from_spells, "spell_pal_templar_strikes_proc", std::vector<uint32>{ 407480 });
+    RegisterSpellScriptWithArgs(spell_pal_proc_from_spells, "spell_pal_judge_jury_and_executioner_proc", std::vector<uint32>{ 343527 });
+    RegisterSpellScriptWithArgs(spell_pal_proc_from_spells, "spell_pal_born_in_sunlight_proc", std::vector<uint32>{ 31884, 454351, 231895 });
+    RegisterSpellScriptWithArgs(spell_pal_proc_from_spells, "spell_pal_dawnlight_proc", std::vector<uint32>{ 255937, 114165, 148039 });
+    RegisterSpellScript(spell_pal_rush_of_light);
+    RegisterSpellScript(spell_pal_will_of_the_dawn);
 }
