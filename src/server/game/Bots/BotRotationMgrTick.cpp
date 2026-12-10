@@ -4763,6 +4763,19 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
                 walker && (walker->IsEncounterWalkingOut() || walker->IsHazardEscaping()))
                 continue;
 
+        // A charge or leap whose way to its target runs through an announced line or cone (Soul Transfer's beam) is not
+        // started: it lands the bot in the shape as it lands.
+        if (SpellMovesCaster(castInfo) && castTarget && castTarget != bot
+            && BotEncounter::WalkEntersFrontShape(bot, castTarget->GetPositionX(), castTarget->GetPositionY()))
+        {
+            if (StateFor(bot).RefusalLogged.Due((uint64(castId) << 8) | 17u))
+                FightSpan(BotEvent("Combat", "rotation", "cast").Bot(bot), bot).Str("what", "not_cast").Str("gate", "through_front_shape")
+                    .Str("strategy", strategyName).Str("spell", gateSpell).Str("site", BOT_ROTATION_SITE).UInt("line", rule.Line)
+                    .Str("target", castTarget->GetName()).Emit();
+            noteBlocked("through_front_shape", castId, rule.Line);
+            continue;
+        }
+
         // A charge or leap that lands inside an engaged encounter's no-go disk (a well that hurts whoever stands in it)
         // is not started: the core lands it at the target's point, and the walk goes on to the next rule.
         if (SpellLandsCaster(castInfo) && castTarget && castTarget != bot)

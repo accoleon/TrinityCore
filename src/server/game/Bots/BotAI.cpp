@@ -3737,7 +3737,8 @@ BotAI::AssistPick BotAI::ResolvePartyAssistTarget(Player* anchor, Unit* current)
         {
             pick.Target = add;
             pick.Aided = anchor ? anchor : me;
-            pick.Reason = std::string(AssistIconReasons[shieldIcon]) + " while the boss is shielded";
+            pick.Reason = shieldIcon == 0xFF ? std::string("a priority add no other tank holds while the boss is shielded")
+                : std::string(AssistIconReasons[shieldIcon]) + " while the boss is shielded";
         }
         else
             pick = ResolveTankThreatPick(anchor, current);
@@ -12020,6 +12021,8 @@ namespace
 {
     constexpr uint8 EncounterSkull = 7;
     constexpr uint8 EncounterCross = 6;
+    // `EncounterShieldedTankPick`'s icon for an unmarked priority add (no raid icon has this index).
+    constexpr uint8 EncounterUnmarkedAdd = 0xFF;
     constexpr float EncounterSearchYards = 150.0f;
     // An add this far above or below the boss's home stands on another floor (fallen under the map): no mark.
     constexpr float EncounterMarkFloorYards = 20.0f;
@@ -12202,17 +12205,57 @@ Unit* BotAI::EncounterShieldedTankPick(uint8* iconOut)
     if (!group)
         return nullptr;
 
+    // One tank a marked add: an add another party tank already holds leaves this tank the next marked one (each Echo of
+    // Jawae has its own tank), and is this tank's only when no other marked add is left.
+    Unit* held = nullptr;
+    uint8 heldIcon = 0;
     for (uint8 icon : { EncounterSkull, EncounterCross })
     {
         Unit* const unit = ObjectAccessor::GetUnit(*me, group->GetTargetIcon(icon));
         if (unit && BotEncounter::IsPriorityAddInCombat(unit) && IsAssistTargetInReach(unit))
         {
+            Unit* const victim = ThreatVictimOf(unit);
+            Player* const holder = victim ? victim->ToPlayer() : nullptr;
+            if (holder && holder != me && holder->GetGroup() == group && sBotLfgMgr->IsPartyTank(holder))
+            {
+                if (!held)
+                {
+                    held = unit;
+                    heldIcon = icon;
+                }
+                continue;
+            }
             if (iconOut)
                 *iconOut = icon;
             return unit;
         }
     }
-    return nullptr;
+    // The marked adds are all held: an unmarked priority add of the fight no tank holds (a second add of the first rank,
+    // which no mark names) is this tank's, the nearest first.
+    if (held)
+    {
+        Unit* loose = nullptr;
+        for (Unit* const unit : PartyFightEnemies(me))
+        {
+            if (unit == held || !BotEncounter::IsPriorityAddInCombat(unit) || !IsAssistTargetInReach(unit))
+                continue;
+            Unit* const victim = ThreatVictimOf(unit);
+            Player* const holder = victim ? victim->ToPlayer() : nullptr;
+            if (holder && holder != me && holder->GetGroup() == group && sBotLfgMgr->IsPartyTank(holder))
+                continue;
+            if (!loose || me->GetDistance(unit) < me->GetDistance(loose))
+                loose = unit;
+        }
+        if (loose)
+        {
+            if (iconOut)
+                *iconOut = EncounterUnmarkedAdd;
+            return loose;
+        }
+    }
+    if (held && iconOut)
+        *iconOut = heldIcon;
+    return held;
 }
 
 namespace
