@@ -32,6 +32,7 @@
 #include "ObjectAccessor.h"
 #include "SpellInfo.h"
 #include "SpellMgr.h"
+#include "StringFormat.h"
 #include "Timer.h"
 #include <algorithm>
 #include <cmath>
@@ -47,7 +48,7 @@ namespace
     // How far from the bot an engaged boss is searched for.
     constexpr float BossSearchYards = 150.0f;
 
-    std::vector<Policy> const& Policies()
+    std::vector<Policy> const& CompiledPolicies()
     {
         static std::vector<Policy> const policies =
         {
@@ -121,6 +122,71 @@ namespace
         };
         return policies;
     }
+}
+
+std::vector<Policy> const& Policies()
+{
+    return CompiledPolicies();
+}
+
+namespace
+{
+    std::string DumpFloat(float value)
+    {
+        return Trinity::StringFormat("{:.9g}", value);
+    }
+
+    std::string DumpList(std::vector<uint32> const& values)
+    {
+        if (values.empty())
+            return "-";
+        std::string out;
+        for (uint32 value : values)
+            out += Trinity::StringFormat("{}{}", out.empty() ? "" : ",", value);
+        return out;
+    }
+
+    std::string DumpRoles(uint8 roles)
+    {
+        std::string out;
+        for (std::pair<uint8, char const*> const& role : { std::pair<uint8, char const*>(TACTIC_ROLE_TANK, "tank"),
+            { TACTIC_ROLE_HEALER, "healer" }, { TACTIC_ROLE_MELEE, "melee" }, { TACTIC_ROLE_RANGED, "ranged" } })
+            if (roles & role.first)
+                out += Trinity::StringFormat("{}{}", out.empty() ? "" : "|", role.second);
+        return out.empty() ? "-" : out;
+    }
+}
+
+std::vector<std::string> DumpPolicy(Policy const& policy)
+{
+    std::vector<std::string> lines;
+    lines.push_back(Trinity::StringFormat("encounter {} map {}", policy.DungeonEncounterId, policy.MapId));
+    lines.push_back(Trinity::StringFormat("  bosses {}", DumpList(policy.BossEntries)));
+    lines.push_back(Trinity::StringFormat("  priority {}", DumpList(policy.PriorityAdds)));
+    lines.push_back(Trinity::StringFormat("  intercept {}", DumpList(policy.InterceptAdds)));
+    lines.push_back(Trinity::StringFormat("  spread {}", DumpList(policy.SpreadAdds)));
+    lines.push_back(Trinity::StringFormat("  shield {}", policy.BossShieldAura));
+    for (SoakRule const& rule : policy.Soaks)
+        lines.push_back(Trinity::StringFormat("  soak caster={} spell={} radius={} soakers={} at_caster={}", rule.CasterEntry,
+            rule.CastSpell, DumpFloat(rule.Radius), uint32(rule.Soakers), rule.AtCaster ? 1 : 0));
+    lines.push_back(Trinity::StringFormat("  tank_swap aura={} stacks={} hold={}", policy.TankSwap.Aura, uint32(policy.TankSwap.Stacks),
+        DumpList(policy.TankSwap.HoldCasts)));
+    lines.push_back(Trinity::StringFormat("  no_go {}", DumpFloat(policy.NoGoRadius)));
+    lines.push_back(Trinity::StringFormat("  stand boss={} bearing={} ranged={} healer={} ranged_arc={} healer_arc={}",
+        DumpFloat(policy.Stand.BossYd), DumpFloat(policy.Stand.Bearing), DumpFloat(policy.Stand.RangedYd),
+        DumpFloat(policy.Stand.HealerYd), DumpFloat(policy.Stand.RangedArc), DumpFloat(policy.Stand.HealerArc)));
+    lines.push_back(Trinity::StringFormat("  carried aura={} min={} dispel_min={} dispel_clear={} burst={} burst_delay_ms={} dispel_wait_left_ms={}",
+        policy.Carried.Aura, DumpFloat(policy.Carried.MinYd), DumpFloat(policy.Carried.DispelMinYd), DumpFloat(policy.Carried.DispelClearYd),
+        policy.Carried.BurstSpell, policy.Carried.BurstDelayMs, policy.Carried.DispelWaitLeftMs));
+    for (WalkOutRule const& rule : policy.WalkOuts)
+        lines.push_back(Trinity::StringFormat("  walk_out caster={} spell={} yards={}", rule.CasterEntry, rule.CastSpell, DumpFloat(rule.Yards)));
+    for (RaidCooldownRule const& rule : policy.RaidCooldowns)
+        lines.push_back(Trinity::StringFormat("  raid_cooldown spell={} from_ms={} to_ms={}", rule.CastSpell, rule.FromMs, rule.ToMs));
+    for (TacticRule const& rule : policy.Tactics)
+        lines.push_back(Trinity::StringFormat("  tactic verb={} target={} roles={} conditions={} bot_gap_ms={}", TacticName(rule.Verb),
+            TacticTargetName(rule.Target), DumpRoles(rule.Roles), (rule.Conditions & TACTIC_IF_NOT_SLOWED) ? "not_slowed" : "-",
+            rule.BotGapMs));
+    return lines;
 }
 
 std::vector<Creature*> EngagedBosses(Player const* bot, Policy const& policy)
@@ -874,6 +940,16 @@ char const* TacticName(Tactic verb)
         case Tactic::Knockback: return "knockback";
         case Tactic::Grip:      return "grip";
         default:                return "unknown";
+    }
+}
+
+char const* TacticTargetName(TacticTarget target)
+{
+    switch (target)
+    {
+        case TacticTarget::WalkingAdd:     return "walking_add";
+        case TacticTarget::WalkingAddGrip: return "walking_add_grip";
+        default:                           return "unknown";
     }
 }
 
