@@ -1,0 +1,474 @@
+# Item 1702: the item 1698 wing1-kg roster (run 51's wing1-vb, Hero track) under the fresh suffix pa; the Fury
+# warrior carries Blood Knight's Warblade 237846 (two-handed) in both hands (Titan's Grip) instead of a one-hander and
+# shield 237831.
+
+defaults
+  level 90
+  goal raiding
+
+bot Agdempa dwarf male shaman restoration
+  spec restoration
+  .bots give Agdempa 271483 1 0 6652;12854;13692;13696;13698 0
+  .bots give Agdempa 272228 1 0 6652;12854;13668 1
+  .bots give Agdempa 271481 1 0 6652;12854;13334;13694;13697 2
+  .bots give Agdempa 271486 1 0 6652;12854;13690;13698 4
+  .bots give Agdempa 272253 1 0 6652;12846;13662;13695 5
+  .bots give Agdempa 271482 1 0 6652;12854;13693;13698 6
+  .bots give Agdempa 268233 1 0 6652;12854;13334;13662 7
+  .bots give Agdempa 156029 1 0 7756;8902;12699;12854;13662;13695 8
+  .bots give Agdempa 271484 1 0 6652;12854;13334;13691;13697 9
+  .bots give Agdempa 272150 1 0 6652;12854;13668 10
+  .bots give Agdempa 272149 1 0 6652;12850;13668 11
+  .bots give Agdempa 270175 1 0 6652;12846;13333 12
+  .bots give Agdempa 274493 1 0 6652;12854 13
+  .bots give Agdempa 239656 1 0 8793;8960;12214;12384;12497;13667;13751;13836;14001 14
+  .bots give Agdempa 272270 1 0 6652;12854 15
+  .bots give Agdempa 237831 1 0 8793;8960;12214;12497;13667;13751;13836;14001 16
+
+bot Yvespa human male warlock affliction
+  spec affliction
+  .bots give Yvespa 271546 1 0 6652;12854;13692;13696;13698 0
+  .bots give Yvespa 272228 1 0 6652;12853;13668 1
+  .bots give Yvespa 271544 1 0 1558;6652;12849;13694;13697 2
+  .bots give Yvespa 271549 1 0 1574;6652;12854;13690;13698 4
+  .bots give Yvespa 272237 1 0 6652;12850;13662;13696 5
+  .bots give Yvespa 271545 1 0 1574;6652;12854;13693;13698 6
+  .bots give Yvespa 272232 1 0 6652;12846;13662 7
+  .bots give Yvespa 272238 1 0 6652;12850;13662;13696 8
+  .bots give Yvespa 271547 1 0 6652;12850;13691;13697 9
+  .bots give Yvespa 272150 1 0 6652;12854;13668 10
+  .bots give Yvespa 251513 1 0 8960;12214;12497;13667;13751;13836;14001 11
+  .bots give Yvespa 251792 1 0 6652;12854 12
+  .bots give Yvespa 274493 1 0 6652;12852 13
+  .bots give Yvespa 272226 1 0 6652;12854;13662 14
+  .bots give Yvespa 272266 1 0 6652;12854 15
+  .bots give Yvespa 272275 1 0 6652;12854 16
+
+bot Sarsampa nightelf male druid balance
+  spec balance
+  .bots give Sarsampa 271528 1 0 6652;12854;13692;13696;13698 0
+  .bots give Sarsampa 272229 1 0 40;12842;13668 1
+  .bots give Sarsampa 271526 1 0 6652;12854;13694;13697 2
+  .bots give Sarsampa 271531 1 0 6652;12854;13690;13698 4
+  .bots give Sarsampa 272245 1 0 6652;12854;13662;13696 5
+  .bots give Sarsampa 271527 1 0 41;12854;13693;13698 6
+  .bots give Sarsampa 272240 1 0 40;12846;13662 7
+  .bots give Sarsampa 272246 1 0 6652;12854;13662;13696 8
+  .bots give Sarsampa 271529 1 0 6652;12854;13691;13697 9
+  .bots give Sarsampa 272147 1 0 6652;12854;13668 10
+  .bots give Sarsampa 272150 1 0 6652;12849;13668 11
+  .bots give Sarsampa 270164 1 0 6652;12846;13333 12
+  .bots give Sarsampa 274493 1 0 6652;12854 13
+  .bots give Sarsampa 272230 1 0 6652;12849;13662 14
+  .bots give Sarsampa 271092 1 0 6652;12853;13334 15
+  .bots give Sarsampa 272275 1 0 6652;12854 16
+
+bot Halseypa human male warrior protection
+  spec protection
+  .bots give Halseypa 271456 1 0 6652;12850;13440;13692;13696;13698 0
+  .bots give Halseypa 273781 1 0 40;12699;12854;13440;13668 1
+  .bots give Halseypa 271454 1 0 6652;12849;13440;13694;13697 2
+  .bots give Halseypa 271459 1 0 43;12852;13440;13690;13698 4
+  .bots give Halseypa 268259 1 0 6652;12854;13333;13662;13696 5
+  .bots give Halseypa 273776 1 0 6652;11215;12699;12843;13662 6
+  .bots give Halseypa 193728 1 0 6652;12699;12851;13440;13662 7
+  .bots give Halseypa 237834 1 0 8793;12214;12497;13667;13696;13751;13836;14001 8
+  .bots give Halseypa 271457 1 0 6652;12854;13440;13691;13697 9
+  .bots give Halseypa 272147 1 0 6652;12849;13668 10
+  .bots give Halseypa 158366 1 0 6652;12699;12851;13440;13668 11
+  .bots give Halseypa 250245 1 0 6652;12699;12854;13440 12
+  .bots give Halseypa 250229 1 0 6652;12699;12854;13440 13
+  .bots give Halseypa 156047 1 0 40;7756;8902;12699;12851;13662 14
+  .bots give Halseypa 237839 1 0 8790;8960;12214;12497;12693;13751;13836;14001 15
+  .bots give Halseypa 237831 1 0 8790;8960;12214;12384;12497;13751;13836;14001 16
+
+bot Fanleypa human male paladin holy
+  spec holy
+  .bots give Fanleypa 271465 1 0 6652;12854;13692;13696;13698 0
+  .bots give Fanleypa 272229 1 0 6652;12854;13668 1
+  .bots give Fanleypa 271463 1 0 6652;12854;13694;13697 2
+  .bots give Fanleypa 271468 1 0 6652;12854;13690;13698 4
+  .bots give Fanleypa 272261 1 0 6652;12854;13662;13696 5
+  .bots give Fanleypa 271464 1 0 6652;12854;13693;13698 6
+  .bots give Fanleypa 272256 1 0 6652;12854;13662 7
+  .bots give Fanleypa 272262 1 0 6652;12854;13662;13696 8
+  .bots give Fanleypa 271466 1 0 6652;12854;13691;13697 9
+  .bots give Fanleypa 272150 1 0 6652;12850;13668 10
+  .bots give Fanleypa 272149 1 0 6652;12854;13668 11
+  .bots give Fanleypa 274493 1 0 6652;12854 12
+  .bots give Fanleypa 274495 1 0 6652;12854 13
+  .bots give Fanleypa 272225 1 0 6652;12851;13662 14
+  .bots give Fanleypa 237843 1 0 8793;8960;12214;12497;12693;13667;13751;13836;14001 15
+  .bots give Fanleypa 237831 1 0 8793;8960;12214;12497;13667;13751;13836;14001 16
+
+bot Kevynpa human male hunter beastmastery
+  spec beastmastery
+  .bots give Kevynpa 271492 1 0 6652;12854;13440;13692;13696;13698 0
+  .bots give Kevynpa 272229 1 0 6652;12854;13668 1
+  .bots give Kevynpa 271490 1 0 6652;12854;13694;13697 2
+  .bots give Kevynpa 271495 1 0 6652;12854;13690;13698 4
+  .bots give Kevynpa 272253 1 0 6652;12852;13662;13696 5
+  .bots give Kevynpa 271491 1 0 6652;12854;13693;13698 6
+  .bots give Kevynpa 272248 1 0 6652;12854;13662 7
+  .bots give Kevynpa 272254 1 0 6652;12854;13662;13696 8
+  .bots give Kevynpa 271493 1 0 6652;12854;13691;13697 9
+  .bots give Kevynpa 272147 1 0 6652;12854;13668 10
+  .bots give Kevynpa 272148 1 0 6652;12850;13668 11
+  .bots give Kevynpa 274493 1 0 6652;12850 12
+  .bots give Kevynpa 251785 1 0 6652;12850 13
+  .bots give Kevynpa 271487 1 0 1571;6652;12853 14
+  .bots give Kevynpa 272278 1 0 6652;12854 15
+
+bot Jaysonpa human male monk mistweaver
+  spec mistweaver
+  .bots give Jaysonpa 271519 1 0 1571;6652;12849;13692;13696;13698 0
+  .bots give Jaysonpa 272229 1 0 6652;12854;13668 1
+  .bots give Jaysonpa 271517 1 0 1587;6652;12854;13440;13694;13697 2
+  .bots give Jaysonpa 271522 1 0 6652;12854;13690;13698 4
+  .bots give Jaysonpa 271516 1 0 1564;6652;12851;13696 5
+  .bots give Jaysonpa 271518 1 0 1564;6652;12851;13440;13693;13698 6
+  .bots give Jaysonpa 244569 1 0 8793;8960;12214;12384;12497;13667;13751;13836;14001 7
+  .bots give Jaysonpa 244576 1 0 8790;12214;12497;12715;13667;13696;13751;13835;14001 8
+  .bots give Jaysonpa 271520 1 0 6652;12852;13440;13691;13697 9
+  .bots give Jaysonpa 240949 1 0 8792;12214;12497;13667;13751;13836;14001 10
+  .bots give Jaysonpa 159459 1 0 6652;12699;12851;13440;13668 11
+  .bots give Jaysonpa 274495 1 0 6652;12850 12
+  .bots give Jaysonpa 273796 1 0 6652;12699;12851;13440 13
+  .bots give Jaysonpa 251190 1 0 6652;12699;12850;13440;13662 14
+  .bots give Jaysonpa 245770 1 0 8793;8960;12214;12497;13640;13667;13751;13836;14004 15
+
+bot Hrwarrpa haranir alliance male warrior fury
+  spec fury
+  .bots give Hrwarrpa 271456 1 0 6652;12850;13440;13692;13696;13698 0
+  .bots give Hrwarrpa 273781 1 0 40;12699;12854;13440;13668 1
+  .bots give Hrwarrpa 271454 1 0 6652;12849;13440;13694;13697 2
+  .bots give Hrwarrpa 271459 1 0 43;12852;13440;13690;13698 4
+  .bots give Hrwarrpa 268259 1 0 6652;12854;13333;13662;13696 5
+  .bots give Hrwarrpa 273776 1 0 6652;11215;12699;12843;13662 6
+  .bots give Hrwarrpa 193728 1 0 6652;12699;12851;13440;13662 7
+  .bots give Hrwarrpa 237834 1 0 8793;12214;12497;13667;13696;13751;13836;14001 8
+  .bots give Hrwarrpa 271457 1 0 6652;12854;13440;13691;13697 9
+  .bots give Hrwarrpa 272147 1 0 6652;12849;13668 10
+  .bots give Hrwarrpa 158366 1 0 6652;12699;12851;13440;13668 11
+  .bots give Hrwarrpa 250245 1 0 6652;12699;12854;13440 12
+  .bots give Hrwarrpa 250229 1 0 6652;12699;12854;13440 13
+  .bots give Hrwarrpa 156047 1 0 40;7756;8902;12699;12851;13662 14
+  .bots give Hrwarrpa 237846 1 0 8790;8960;12214;12497;13667;13751;13771;13836;14004 15
+  .bots give Hrwarrpa 237846 1 0 8790;8960;12214;12497;13667;13751;13771;13836;14004 16
+
+bot Morgrenpa human male deathknight unholy
+  spec unholy
+  gear
+    head=,id=271474,bonus_id=6652/13696/13692/13698/12854,enchant_id=7991
+    neck=,id=268250,bonus_id=6652/13668/13334/12854,gem_id=240906
+    shoulder=,id=268226,bonus_id=6652/13662/13334/12854,enchant_id=7971
+    back=,id=271469,bonus_id=6652/12850/1561
+    chest=,id=271477,bonus_id=13690/6652/13698/12854,enchant_id=7987
+    shirt=,id=6833
+    wrist=,id=271470,bonus_id=6652/13695/12854,gem_id=240890
+    hands=,id=271475,bonus_id=42/13691/13697/12854
+    waist=,id=268259,bonus_id=6652/13696/13662/13333/12846
+    legs=,id=271473,bonus_id=13693/6652/13698/12854,enchant_id=8159
+    feet=,id=271476,bonus_id=12854/6652/1574,enchant_id=8019
+    finger1=,id=272149,bonus_id=6652/13668/12850,enchant_id=7967,gem_id=240906
+    finger2=,id=272150,bonus_id=6652/13668/12850,enchant_id=7967,gem_id=240890
+    trinket1=,id=270164,bonus_id=6652/13334/12850
+    trinket2=,id=270165,bonus_id=6652/13334/12850
+    main_hand=,id=237842,bonus_id=12214/12497/13751/14004/12693/8960/8791/13836,enchant_id=3368
+
+bot Zenetpa dracthyr alliance male evoker preservation
+  spec preservation
+  .bots give Zenetpa 271501 1 0 6652;12854;13692;13696;13698 0
+  .bots give Zenetpa 251173 1 0 6652;12699;12854;13440;13668 1
+  .bots give Zenetpa 271499 1 0 6652;12854;13440;13694;13697 2
+  .bots give Zenetpa 271504 1 0 6652;12827;13332;13690;13698 4
+  .bots give Zenetpa 244581 1 0 8790;8960;12214;12384;12497;13667;13696;13751;13836;14001 5
+  .bots give Zenetpa 271500 1 0 6652;12854;13693;13698 6
+  .bots give Zenetpa 159388 1 0 6652;12699;12853;13440;13662 7
+  .bots give Zenetpa 159380 1 0 6652;12699;12854;13440;13662;13696 8
+  .bots give Zenetpa 271502 1 0 6652;12854;13440;13691;13697 9
+  .bots give Zenetpa 162544 1 0 6652;12699;12854;13440;13668 10
+  .bots give Zenetpa 251148 1 0 6652;12699;12854;13440;13668 11
+  .bots give Zenetpa 270162 1 0 40;12846;13333 12
+  .bots give Zenetpa 270164 1 0 6652;12846;13333 13
+  .bots give Zenetpa 268248 1 0 42;12849;13334;13662 14
+  .bots give Zenetpa 158369 1 0 6652;12701;12849;13440 15
+  .bots give Zenetpa 268197 1 0 40;12850;13334 16
+
+bot Kozalpa dracthyr alliance male evoker devastation
+  spec devastation
+  .bots give Kozalpa 244579 1 0 8791;8960;12214;12384;12497;13667;13696;13751;13836;14001 0
+  .bots give Kozalpa 272229 1 0 6652;12846;13668 1
+  .bots give Kozalpa 271499 1 0 6652;12854;13694;13697 2
+  .bots give Kozalpa 271504 1 0 6652;12854;13690;13698 4
+  .bots give Kozalpa 251155 1 0 6652;12699;12854;13440;13662;13696 5
+  .bots give Kozalpa 271500 1 0 6652;12854;13693;13698 6
+  .bots give Kozalpa 159371 1 0 6652;12699;12851;13440;13662 7
+  .bots give Kozalpa 159380 1 0 41;12699;12851;13440;13662;13696 8
+  .bots give Kozalpa 271502 1 0 6652;12854;13691;13697 9
+  .bots give Kozalpa 252258 1 0 6652;12699;12851;13440;13668 10
+  .bots give Kozalpa 273792 1 0 42;12699;12850;13440;13668 11
+  .bots give Kozalpa 273796 1 0 6652;12854 12
+  .bots give Kozalpa 270167 1 0 6652;12854;13334 13
+  .bots give Kozalpa 272225 1 0 6652;12849;13662 14
+  .bots give Kozalpa 273778 1 0 6652;12854 15
+  .bots give Kozalpa 245769 1 0 8790;8960;12214;12497;12693;13667;13751;13835;14001 16
+
+bot Wgwarrpa worgen male warrior arms
+  spec arms
+  .bots give Wgwarrpa 271456 1 0 6652;12846;13333;13692;13696;13698 0
+  .bots give Wgwarrpa 272229 1 0 6652;12854;13668 1
+  .bots give Wgwarrpa 271454 1 0 6652;12853;13694;13697 2
+  .bots give Wgwarrpa 271459 1 0 6652;12854;13440;13690;13698 4
+  .bots give Wgwarrpa 272261 1 0 6652;12849;13662;13696 5
+  .bots give Wgwarrpa 271455 1 0 1561;6652;12846;13333;13693;13698;13708 6
+  .bots give Wgwarrpa 237828 1 0 8790;8960;12214;12384;12497;13667;13751;13836;14001 7
+  .bots give Wgwarrpa 272262 1 0 6652;12851;13662;13696 8
+  .bots give Wgwarrpa 271457 1 0 6652;12854;13691;13697 9
+  .bots give Wgwarrpa 252258 1 0 6652;12699;12854;13440;13668 10
+  .bots give Wgwarrpa 273792 1 0 6652;12699;12849;13440;13668 11
+  .bots give Wgwarrpa 273796 1 0 6652;12699;12854;13440 12
+  .bots give Wgwarrpa 273796 1 0 42;12699;12850;13440 13
+  .bots give Wgwarrpa 275523 1 0 6652;12833;13662 14
+  .bots give Wgwarrpa 237846 1 0 8790;8960;12214;12497;13667;13751;13771;13836;14004 15
+
+bot Wghuntpa worgen male hunter survival
+  spec survival
+  .bots give Wghuntpa 271492 1 0 6652;12846;13439;13692;13696;13698 0
+  .bots give Wghuntpa 251234 1 0 6652;12699;12846;13439;13668 1
+  .bots give Wghuntpa 271490 1 0 6652;12854;13334;13694;13697 2
+  .bots give Wghuntpa 271495 1 0 1574;6652;12854;13334;13690;13698 4
+  .bots give Wghuntpa 272253 1 0 6652;12854;13662;13696 5
+  .bots give Wghuntpa 271491 1 0 6652;12849;13334;13693;13698 6
+  .bots give Wghuntpa 272248 1 0 6652;12854;13662 7
+  .bots give Wghuntpa 276532 1 0 12846;13662;13696 8
+  .bots give Wghuntpa 271493 1 0 41;12854;13691;13697 9
+  .bots give Wghuntpa 272149 1 0 6652;12846;13668 10
+  .bots give Wghuntpa 272148 1 0 12854;13668 11
+  .bots give Wghuntpa 270175 1 0 6652;12854;13333 12
+  .bots give Wghuntpa 251785 1 0 6652;12854 13
+  .bots give Wghuntpa 272225 1 0 6652;12854;13662 14
+  .bots give Wghuntpa 268215 1 0 6652;12854;13333;13846 15
+
+bot Wgdruidpa worgen male druid balance
+  spec balance
+  .bots give Wgdruidpa 271528 1 0 6652;12854;13692;13696;13698 0
+  .bots give Wgdruidpa 272229 1 0 40;12842;13668 1
+  .bots give Wgdruidpa 271526 1 0 6652;12854;13694;13697 2
+  .bots give Wgdruidpa 271531 1 0 6652;12854;13690;13698 4
+  .bots give Wgdruidpa 272245 1 0 6652;12854;13662;13696 5
+  .bots give Wgdruidpa 271527 1 0 41;12854;13693;13698 6
+  .bots give Wgdruidpa 272240 1 0 40;12846;13662 7
+  .bots give Wgdruidpa 272246 1 0 6652;12854;13662;13696 8
+  .bots give Wgdruidpa 271529 1 0 6652;12854;13691;13697 9
+  .bots give Wgdruidpa 272147 1 0 6652;12854;13668 10
+  .bots give Wgdruidpa 272150 1 0 6652;12849;13668 11
+  .bots give Wgdruidpa 270164 1 0 6652;12846;13333 12
+  .bots give Wgdruidpa 274493 1 0 6652;12854 13
+  .bots give Wgdruidpa 272230 1 0 6652;12849;13662 14
+  .bots give Wgdruidpa 271092 1 0 6652;12853;13334 15
+  .bots give Wgdruidpa 272275 1 0 6652;12854 16
+
+bot Wgmagepa worgen male mage arcane
+  spec arcane
+  .bots give Wgmagepa 271564 1 0 6652;12854;13440;13692;13696;13698 0
+  .bots give Wgmagepa 268265 1 0 6652;12846;13333;13668;13987 1
+  .bots give Wgmagepa 271562 1 0 6652;12854;13694;13697 2
+  .bots give Wgmagepa 271567 1 0 6652;12854;13690;13698 4
+  .bots give Wgmagepa 272237 1 0 6652;12850;13662;13696 5
+  .bots give Wgmagepa 271563 1 0 6652;12854;13334;13693;13698 6
+  .bots give Wgmagepa 272232 1 0 6652;12850;13662 7
+  .bots give Wgmagepa 272238 1 0 6652;12854;13662;13696 8
+  .bots give Wgmagepa 271565 1 0 1574;6652;12854;13691;13697 9
+  .bots give Wgmagepa 251148 1 0 6652;12699;12853;13440;13668 10
+  .bots give Wgmagepa 272150 1 0 6652;12851;13668 11
+  .bots give Wgmagepa 250215 1 0 6652;12699;12854;13440 12
+  .bots give Wgmagepa 270164 1 0 6652;12854;13333 13
+  .bots give Wgmagepa 272225 1 0 6652;12850;13662 14
+  .bots give Wgmagepa 272266 1 0 6652;12854 15
+  .bots give Wgmagepa 272275 1 0 6652;12854 16
+
+bot Anderspa human male monk windwalker
+  spec windwalker
+  .bots give Anderspa 271519 1 0 1571;6652;12849;13692;13696;13698 0
+  .bots give Anderspa 272229 1 0 6652;12854;13668 1
+  .bots give Anderspa 271517 1 0 1587;6652;12854;13440;13694;13697 2
+  .bots give Anderspa 271522 1 0 6652;12854;13690;13698 4
+  .bots give Anderspa 271516 1 0 1564;6652;12851;13696 5
+  .bots give Anderspa 271518 1 0 1564;6652;12851;13440;13693;13698 6
+  .bots give Anderspa 244569 1 0 8793;8960;12214;12384;12497;13667;13751;13836;14001 7
+  .bots give Anderspa 244576 1 0 8790;12214;12497;12715;13667;13696;13751;13835;14001 8
+  .bots give Anderspa 271520 1 0 6652;12852;13440;13691;13697 9
+  .bots give Anderspa 240949 1 0 8792;12214;12497;13667;13751;13836;14001 10
+  .bots give Anderspa 159459 1 0 6652;12699;12851;13440;13668 11
+  .bots give Anderspa 270164 1 0 6652;12854;13333 12
+  .bots give Anderspa 273796 1 0 6652;12699;12851;13440 13
+  .bots give Anderspa 251190 1 0 6652;12699;12850;13440;13662 14
+  .bots give Anderspa 268215 1 0 6652;12854;13333;13846 15
+
+bot Argyllpa dwarf male shaman elemental
+  spec elemental
+  .bots give Argyllpa 271483 1 0 1561;6652;12850;13440;13692;13696;13698 0
+  .bots give Argyllpa 272229 1 0 6652;12852;13668 1
+  .bots give Argyllpa 271481 1 0 6652;12854;13694;13697 2
+  .bots give Argyllpa 271486 1 0 6652;12854;13690;13698 4
+  .bots give Argyllpa 272253 1 0 6652;12853;13662;13696 5
+  .bots give Argyllpa 271482 1 0 6652;12851;13334;13693;13698 6
+  .bots give Argyllpa 272248 1 0 6652;12854;13662 7
+  .bots give Argyllpa 272254 1 0 6652;12852;13662;13696 8
+  .bots give Argyllpa 271484 1 0 6652;12852;13691;13697 9
+  .bots give Argyllpa 272147 1 0 6652;12852;13668 10
+  .bots give Argyllpa 272148 1 0 6652;12850;13668 11
+  .bots give Argyllpa 270167 1 0 6652;12852;13333 12
+  .bots give Argyllpa 274495 1 0 6652;12851 13
+  .bots give Argyllpa 251190 1 0 6652;12699;12852;13440;13662 14
+  .bots give Argyllpa 272266 1 0 6652;12854 15
+  .bots give Argyllpa 272276 1 0 6652;12854 16
+
+bot Joelpa human male warlock affliction
+  spec affliction
+  .bots give Joelpa 271546 1 0 6652;12854;13692;13696;13698 0
+  .bots give Joelpa 272228 1 0 6652;12853;13668 1
+  .bots give Joelpa 271544 1 0 1558;6652;12849;13694;13697 2
+  .bots give Joelpa 271549 1 0 1574;6652;12854;13690;13698 4
+  .bots give Joelpa 272237 1 0 6652;12850;13662;13696 5
+  .bots give Joelpa 271545 1 0 1574;6652;12854;13693;13698 6
+  .bots give Joelpa 272232 1 0 6652;12846;13662 7
+  .bots give Joelpa 272238 1 0 6652;12850;13662;13696 8
+  .bots give Joelpa 271547 1 0 6652;12850;13691;13697 9
+  .bots give Joelpa 272150 1 0 6652;12854;13668 10
+  .bots give Joelpa 251513 1 0 8960;12214;12497;13667;13751;13836;14001 11
+  .bots give Joelpa 251792 1 0 6652;12854 12
+  .bots give Joelpa 274493 1 0 6652;12852 13
+  .bots give Joelpa 272226 1 0 6652;12854;13662 14
+  .bots give Joelpa 272266 1 0 6652;12854 15
+  .bots give Joelpa 272275 1 0 6652;12854 16
+
+bot Gunnarpa human male paladin retribution
+  spec retribution
+  .bots give Gunnarpa 271465 1 0 6652;12854;13692;13696;13698 0
+  .bots give Gunnarpa 272229 1 0 6652;12854;13668 1
+  .bots give Gunnarpa 271463 1 0 6652;12854;13694;13697 2
+  .bots give Gunnarpa 271468 1 0 6652;12854;13690;13698 4
+  .bots give Gunnarpa 272261 1 0 6652;12854;13662;13696 5
+  .bots give Gunnarpa 271464 1 0 6652;12854;13693;13698 6
+  .bots give Gunnarpa 272256 1 0 6652;12854;13662 7
+  .bots give Gunnarpa 272262 1 0 6652;12854;13662;13696 8
+  .bots give Gunnarpa 271466 1 0 6652;12854;13691;13697 9
+  .bots give Gunnarpa 272150 1 0 6652;12850;13668 10
+  .bots give Gunnarpa 272149 1 0 6652;12854;13668 11
+  .bots give Gunnarpa 274493 1 0 6652;12854 12
+  .bots give Gunnarpa 265657 1 0 6652;12854 13
+  .bots give Gunnarpa 272225 1 0 6652;12851;13662 14
+  .bots give Gunnarpa 237846 1 0 8791;12214;12497;12715;13751;13836;14004 15
+
+bot Korbanpa human male priest discipline
+  spec discipline
+  .bots give Korbanpa 271555 1 0 6652;12854;13692;13696;13698 0
+  .bots give Korbanpa 272228 1 0 40;11215;12843;13668 1
+  .bots give Korbanpa 271553 1 0 6652;12849;13334;13694;13697 2
+  .bots give Korbanpa 271558 1 0 6652;12846;13690;13698 4
+  .bots give Korbanpa 268232 1 0 6652;12849;13334;13662;13696 5
+  .bots give Korbanpa 271554 1 0 6652;12854;13334;13693;13698 6
+  .bots give Korbanpa 272232 1 0 6652;12854;13662 7
+  .bots give Korbanpa 272238 1 0 6652;12849;13662;13695 8
+  .bots give Korbanpa 271556 1 0 6652;12854;13691;13697 9
+  .bots give Korbanpa 171699 1 0 7756;8902;12699;12853;13668 10
+  .bots give Korbanpa 272148 1 0 6652;11215;12846;13668 11
+  .bots give Korbanpa 274493 1 0 6652;12852 12
+  .bots give Korbanpa 274493 1 0 6652;12846 13
+  .bots give Korbanpa 259360 1 0 6652;12830;13662 14
+  .bots give Korbanpa 272273 1 0 6652;12854 15
+
+bot Elrondpa nightelf male demonhunter vengeance
+  spec vengeance
+  .bots give Elrondpa 271537 1 0 6652;12850;13334;13692;13696;13698;13847 0
+  .bots give Elrondpa 268265 1 0 6652;12851;13334;13668;13987 1
+  .bots give Elrondpa 271535 1 0 6652;12849;13440;13694;13697 2
+  .bots give Elrondpa 271540 1 0 1558;12849;13690;13698 4
+  .bots give Elrondpa 244573 1 0 8793;8960;12214;12384;12497;13696;13751;14001 5
+  .bots give Elrondpa 271536 1 0 6652;12854;13334;13693;13698 6
+  .bots give Elrondpa 272240 1 0 6652;12849;13662 7
+  .bots give Elrondpa 268240 1 0 6652;12849;13334;13662;13696 8
+  .bots give Elrondpa 271538 1 0 1574;6652;12854;13334;13691;13697 9
+  .bots give Elrondpa 251148 1 0 6652;12699;12846;13439;13668 10
+  .bots give Elrondpa 251136 1 0 6652;12699;12854;13440;13668 11
+  .bots give Elrondpa 270164 1 0 6652;12854;13334 12
+  .bots give Elrondpa 250215 1 0 6652;12854 13
+  .bots give Elrondpa 279217 1 0 6652;12846;13662 14
+  .bots give Elrondpa 237840 1 0 8793;8960;12214;12497;13667;13751;13771;13836;14001 15
+  .bots give Elrondpa 272277 1 0 6652;12854 16
+
+bot Keelorpa voidelf male mage frost
+  spec frost
+  .bots give Keelorpa 271564 1 0 6652;12854;13440;13692;13696;13698 0
+  .bots give Keelorpa 268265 1 0 6652;12846;13333;13668;13987 1
+  .bots give Keelorpa 271562 1 0 6652;12854;13694;13697 2
+  .bots give Keelorpa 271567 1 0 6652;12854;13690;13698 4
+  .bots give Keelorpa 272237 1 0 6652;12850;13662;13696 5
+  .bots give Keelorpa 271563 1 0 6652;12854;13334;13693;13698 6
+  .bots give Keelorpa 272232 1 0 6652;12850;13662 7
+  .bots give Keelorpa 272238 1 0 6652;12854;13662;13696 8
+  .bots give Keelorpa 271565 1 0 1574;6652;12854;13691;13697 9
+  .bots give Keelorpa 251148 1 0 6652;12699;12853;13440;13668 10
+  .bots give Keelorpa 272150 1 0 6652;12851;13668 11
+  .bots give Keelorpa 250215 1 0 6652;12699;12854;13440 12
+  .bots give Keelorpa 270164 1 0 6652;12854;13333 13
+  .bots give Keelorpa 272225 1 0 6652;12850;13662 14
+  .bots give Keelorpa 272266 1 0 6652;12854 15
+  .bots give Keelorpa 272275 1 0 6652;12854 16
+
+bot Maddoxpa human male rogue outlaw
+  spec outlaw
+  .bots give Maddoxpa 271510 1 0 6652;12854;13692;13696;13698 0
+  .bots give Maddoxpa 272229 1 0 6652;12854;13668 1
+  .bots give Maddoxpa 271508 1 0 6652;12854;13694;13697 2
+  .bots give Maddoxpa 271513 1 0 6652;12854;13690;13698 4
+  .bots give Maddoxpa 275513 1 0 6652;12852;13662;13696 5
+  .bots give Maddoxpa 271509 1 0 6652;12854;13693;13698 6
+  .bots give Maddoxpa 251153 1 0 6652;12699;12846;13440;13662 7
+  .bots give Maddoxpa 272246 1 0 6652;12851;13662;13696 8
+  .bots give Maddoxpa 271511 1 0 6652;12854;13691;13697 9
+  .bots give Maddoxpa 279010 1 0 6652;12846;13668 10
+  .bots give Maddoxpa 272150 1 0 6652;12852;13668 11
+  .bots give Maddoxpa 274497 1 0 41;12846 12
+  .bots give Maddoxpa 248583 1 0 6652;12852;13183 13
+  .bots give Maddoxpa 272230 1 0 6652;12850;13662 14
+  .bots give Maddoxpa 268209 1 0 6652;12854;13333 15
+  .bots give Maddoxpa 275535 1 0 6652;12852 16
+
+bot Benespa human male paladin retribution
+  spec retribution
+  .bots give Benespa 271465 1 0 6652;12854;13692;13696;13698 0
+  .bots give Benespa 272229 1 0 6652;12854;13668 1
+  .bots give Benespa 271463 1 0 6652;12854;13694;13697 2
+  .bots give Benespa 271468 1 0 6652;12854;13690;13698 4
+  .bots give Benespa 272261 1 0 6652;12854;13662;13696 5
+  .bots give Benespa 271464 1 0 6652;12854;13693;13698 6
+  .bots give Benespa 272256 1 0 6652;12854;13662 7
+  .bots give Benespa 272262 1 0 6652;12854;13662;13696 8
+  .bots give Benespa 271466 1 0 6652;12854;13691;13697 9
+  .bots give Benespa 272150 1 0 6652;12850;13668 10
+  .bots give Benespa 272149 1 0 6652;12854;13668 11
+  .bots give Benespa 274493 1 0 6652;12854 12
+  .bots give Benespa 265657 1 0 6652;12854 13
+  .bots give Benespa 272225 1 0 6652;12851;13662 14
+  .bots give Benespa 237846 1 0 8791;12214;12497;12715;13751;13836;14004 15
+
+bot Gregorypa human male hunter marksmanship
+  spec marksmanship
+  .bots give Gregorypa 271492 1 0 6652;12854;13440;13692;13696;13698 0
+  .bots give Gregorypa 272229 1 0 6652;12854;13668 1
+  .bots give Gregorypa 271490 1 0 6652;12854;13694;13697 2
+  .bots give Gregorypa 271495 1 0 6652;12854;13690;13698 4
+  .bots give Gregorypa 272253 1 0 6652;12852;13662;13696 5
+  .bots give Gregorypa 271491 1 0 6652;12854;13693;13698 6
+  .bots give Gregorypa 272248 1 0 6652;12854;13662 7
+  .bots give Gregorypa 272254 1 0 6652;12854;13662;13696 8
+  .bots give Gregorypa 271493 1 0 6652;12854;13691;13697 9
+  .bots give Gregorypa 272147 1 0 6652;12854;13668 10
+  .bots give Gregorypa 272148 1 0 6652;12850;13668 11
+  .bots give Gregorypa 274493 1 0 6652;12850 12
+  .bots give Gregorypa 251785 1 0 6652;12850 13
+  .bots give Gregorypa 271487 1 0 1571;6652;12853 14
+  .bots give Gregorypa 272278 1 0 6652;12854 15

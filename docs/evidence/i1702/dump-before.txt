@@ -1,0 +1,51 @@
+4 encounter policies
+encounter 3470 map 3004
+  bosses 259927
+  priority 263050,261509
+  intercept -
+  spread 261509
+  shield 1289696
+  soak caster=263050 spell=1289855 radius=10 soakers=10 at_caster=0
+  tank_swap aura=1284109 stacks=6 hold=1284103
+  no_go 8
+  stand boss=10 bearing=3.14159274 ranged=28 healer=23 ranged_arc=1.22000003 healer_arc=0.870000005
+  carried aura=1287434 min=30 dispel_min=30 dispel_clear=8 burst=1292899 burst_delay_ms=5100 dispel_wait_left_ms=8000
+  walk_out caster=259927 spell=1284103 yards=30
+  raid_cooldown spell=1285681 from_ms=28000 to_ms=40000
+  raid_cooldown spell=1295124 from_ms=28000 to_ms=40000
+  raid_cooldown spell=1299673 from_ms=28000 to_ms=40000
+  tactic verb=grip target=walking_add_grip roles=tank|melee|ranged conditions=- bot_gap_ms=0
+  tactic verb=stun target=walking_add roles=melee|ranged conditions=- bot_gap_ms=0
+  tactic verb=slow target=walking_add roles=melee|ranged conditions=- bot_gap_ms=8000
+  tactic verb=root target=walking_add roles=melee|ranged conditions=not_slowed bot_gap_ms=12000
+encounter 3421 map 3004
+  bosses 257361,257368
+  priority 264023
+  intercept -
+  spread -
+  shield 0
+  tank_swap aura=1289092 stacks=3 hold=-
+  no_go 0
+  stand boss=0 bearing=0 ranged=0 healer=0 ranged_arc=0 healer_arc=0
+  carried aura=0 min=0 dispel_min=0 dispel_clear=0 burst=0 burst_delay_ms=0 dispel_wait_left_ms=0
+encounter 3429 map 3004
+  bosses 257911,259854
+  priority -
+  intercept 261763
+  spread -
+  shield 0
+  tank_swap aura=0 stacks=0 hold=-
+  no_go 0
+  stand boss=0 bearing=0 ranged=0 healer=0 ranged_arc=0 healer_arc=0
+  carried aura=0 min=0 dispel_min=0 dispel_clear=0 burst=0 burst_delay_ms=0 dispel_wait_left_ms=0
+encounter 3492 map 3004
+  bosses 268956,259555
+  priority -
+  intercept -
+  spread -
+  shield 0
+  soak caster=267679 spell=1299010 radius=10 soakers=11 at_caster=1
+  tank_swap aura=0 stacks=0 hold=-
+  no_go 0
+  stand boss=0 bearing=0 ranged=0 healer=0 ranged_arc=0 healer_arc=0
+  carried aura=0 min=0 dispel_min=0 dispel_clear=0 burst=0 burst_delay_ms=0 dispel_wait_left_ms=0
