@@ -1,0 +1,4 @@
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_09_39_world_overtuned_dark_harvest_nightfall_lively_totems.sql'" == 1
+db world "SELECT COUNT(*) FROM spell_script_names WHERE (spell_id=1257065 AND ScriptName='spell_warl_dark_harvest_damage') OR (spell_id=445034 AND ScriptName='spell_sha_lively_totems_restoration')" == 2
+db world "SELECT AttributesMask FROM spell_proc WHERE SpellId=264571" == 24
+log Server.log "Spell.*(spell_warl_dark_harvest_damage|spell_sha_lively_totems_restoration).*(not|invalid|missing)" == 0

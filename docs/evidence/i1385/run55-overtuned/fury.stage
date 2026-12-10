@@ -1,0 +1,18 @@
+# Run 55: the two Fury bots of dummy.stage restaged with provisioned raid gear (the copied run 51 lines put a shield in the off hand).
+defaults
+  level 90
+  goal none
+
+bot Hrwarrcz haranir alliance male warrior fury
+  spec fury
+  gear provision dps raid
+  at 0 -8745.0 337.5 101.4
+  .bots teleport Hrwarrcz -8745.0 337.5 101.4 0
+  .bots target Hrwarrcz victim spawn 850244
+
+bot Hrwarrdz haranir alliance male warrior fury
+  spec fury
+  gear provision dps raid
+  at 0 -8747.5 337.5 101.4
+  .bots teleport Hrwarrdz -8747.5 337.5 101.4 0
+  .bots target Hrwarrdz victim spawn 850244
