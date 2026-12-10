@@ -2437,6 +2437,99 @@ class spell_pal_judgment : public SpellScript
     }
 };
 
+enum PaladinRetributionGreaterJudgment
+{
+    SPELL_PALADIN_GREATER_JUDGMENT_RET           = 231663,
+    SPELL_PALADIN_JUDGMENT_DEBUFF                = 197277,
+    SPELL_PALADIN_HIGHLORDS_WRATH                = 404512
+};
+
+// 20271 - Judgment (Retribution), 406957 - Judgment (Divine Toll)
+// Greater Judgment 231663: "Judgment causes the target to take $s1% increased damage from your next Holy Power ability.
+// Multiple applications may overlap." The talent is a dummy aura; the hit applies 197277 (SPELL_AURA_MOD_SPELL_DAMAGE_FROM_CASTER,
+// the Holy Power spenders' class mask) to the target. Highlord's Wrath 404512: "Judgment applies an additional stack of Greater
+// Judgment if it is known." Each spender that hits consumes one stack (spell_proc PROC_ATTR_USE_STACKS_FOR_CHARGES); effect 0
+// carries SuppressPointsStacking, so the bonus does not grow with the stacks.
+class spell_pal_greater_judgment_ret : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_PALADIN_GREATER_JUDGMENT_RET, SPELL_PALADIN_JUDGMENT_DEBUFF, SPELL_PALADIN_HIGHLORDS_WRATH });
+    }
+
+    bool Load() override
+    {
+        return GetCaster()->IsPlayer();
+    }
+
+    void HandleHit(SpellEffIndex /*effIndex*/) const
+    {
+        Unit* caster = GetCaster();
+        Unit* target = GetHitUnit();
+        if (!target || !caster->HasAura(SPELL_PALADIN_GREATER_JUDGMENT_RET))
+            return;
+
+        int32 const stacks = caster->HasAura(SPELL_PALADIN_HIGHLORDS_WRATH) ? 2 : 1;
+        caster->CastSpell(target, SPELL_PALADIN_JUDGMENT_DEBUFF, CastSpellExtraArgsInit{
+            .TriggerFlags = TRIGGERED_FULL_MASK,
+            .TriggeringSpell = GetSpell(),
+            .SpellValueOverrides = { { SPELLVALUE_AURA_STACK, stacks } }
+        });
+
+        Aura const* debuff = target->GetAura(SPELL_PALADIN_JUDGMENT_DEBUFF, caster->GetGUID());
+        TC_LOG_DEBUG("spells.paladin", "Greater Judgment 231663: {} Judgment {} on {}: 197277 stacks {} (+{})", caster->GetName(),
+            GetSpellInfo()->Id, target->GetName(), debuff ? int32(debuff->GetStackAmount()) : 0, stacks);
+    }
+
+    void Register() override
+    {
+        OnEffectHitTarget += SpellEffectFn(spell_pal_greater_judgment_ret::HandleHit, EFFECT_0, SPELL_EFFECT_SCHOOL_DAMAGE);
+    }
+};
+
+// 197277 - Judgment (the Greater Judgment debuff): logs each spender that consumes a stack.
+class spell_pal_judgment_debuff : public AuraScript
+{
+    void HandleProc(AuraEffect* aurEff, ProcEventInfo& eventInfo)
+    {
+        TC_LOG_DEBUG("spells.paladin", "Greater Judgment 231663: {} spent a stack on {} with {}, stacks before {}",
+            eventInfo.GetActor() ? eventInfo.GetActor()->GetName() : "?", GetTarget()->GetName(),
+            eventInfo.GetSpellInfo() ? int32(eventInfo.GetSpellInfo()->Id) : 0, int32(aurEff->GetBase()->GetStackAmount()));
+    }
+
+    void Register() override
+    {
+        OnEffectProc += AuraEffectProcFn(spell_pal_judgment_debuff::HandleProc, EFFECT_0, SPELL_AURA_MOD_SPELL_DAMAGE_FROM_CASTER);
+    }
+};
+
+// 31884 - Avenging Wrath, 454351 - Avenging Wrath (Radiant Glory), 1316624 - Avenging Wrath
+// Light Within 1261111 (Retribution talent, a dummy aura of base 10): "Avenging Wrath further increases the damage of Final
+// Verdict and Divine Storm by $s1%." The wings carry that on effect 11 (SPELL_AURA_ADD_PCT_MODIFIER on Final Verdict and
+// Divine Storm, base 0), which no client spell modifies: the talent's amount is set there.
+class spell_pal_avenging_wrath_light_within : public AuraScript
+{
+    static constexpr uint32 SPELL_PALADIN_LIGHT_WITHIN = 1261111;
+
+    bool Validate(SpellInfo const* spellInfo) override
+    {
+        return ValidateSpellInfo({ SPELL_PALADIN_LIGHT_WITHIN })
+            && ValidateSpellEffect({ { spellInfo->Id, EFFECT_11 } })
+            && spellInfo->GetEffect(EFFECT_11).IsAura(SPELL_AURA_ADD_PCT_MODIFIER);
+    }
+
+    void CalcAmount(AuraEffect const* /*aurEff*/, SpellEffectValue& amount, bool& /*canBeRecalculated*/) const
+    {
+        if (AuraEffect const* lightWithin = GetUnitOwner()->GetAuraEffect(SPELL_PALADIN_LIGHT_WITHIN, EFFECT_0))
+            amount = lightWithin->GetAmount();
+    }
+
+    void Register() override
+    {
+        DoEffectCalcAmount += AuraEffectCalcAmountFn(spell_pal_avenging_wrath_light_within::CalcAmount, EFFECT_11, SPELL_AURA_ADD_PCT_MODIFIER);
+    }
+};
+
 // 414113 - Righteous Judgment (attached to 275773 - Judgment (Holy))
 // The talent is a dummy aura with no effect of its own: "Judgment casts Consecration at the target's location."
 // Consecration 26573 is self-centred (RangeIndex 1): a triggered cast of it at the target is refused
@@ -5488,6 +5581,9 @@ void AddSC_paladin_spell_scripts()
     RegisterSpellScript(spell_pal_divine_revelations);
     RegisterSpellScript(spell_pal_moment_of_glory);
     RegisterSpellScript(spell_pal_judgment);
+    RegisterSpellScript(spell_pal_greater_judgment_ret);
+    RegisterSpellScript(spell_pal_judgment_debuff);
+    RegisterSpellScript(spell_pal_avenging_wrath_light_within);
     RegisterSpellScript(spell_pal_judgment_of_justice);
     RegisterSpellScript(spell_pal_righteous_judgment);
     RegisterSpellScript(spell_pal_justicars_vengeance);

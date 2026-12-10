@@ -1,0 +1,88 @@
+# Run 46: Retribution, Affliction, Devastation and Arms at the lone Raider's Training Dummy (spawn 850249), Hero upgrade track gear, one party.
+defaults
+  level 90
+  goal none
+
+bot Kozalzd dracthyr alliance male evoker devastation
+  spec devastation
+  .bots give Kozalzd 244579 1 0 8791;8960;12214;12384;12497;13667;13696;13751;13836;14001 0
+  .bots give Kozalzd 272229 1 0 6652;12846;13668 1
+  .bots give Kozalzd 271499 1 0 6652;12854;13694;13697 2
+  .bots give Kozalzd 271504 1 0 6652;12854;13690;13698 4
+  .bots give Kozalzd 251155 1 0 6652;12699;12854;13440;13662;13696 5
+  .bots give Kozalzd 271500 1 0 6652;12854;13693;13698 6
+  .bots give Kozalzd 159371 1 0 6652;12699;12851;13440;13662 7
+  .bots give Kozalzd 159380 1 0 41;12699;12851;13440;13662;13696 8
+  .bots give Kozalzd 271502 1 0 6652;12854;13691;13697 9
+  .bots give Kozalzd 252258 1 0 6652;12699;12851;13440;13668 10
+  .bots give Kozalzd 273792 1 0 42;12699;12850;13440;13668 11
+  .bots give Kozalzd 273796 1 0 6652;12854 12
+  .bots give Kozalzd 270167 1 0 6652;12854;13334 13
+  .bots give Kozalzd 272225 1 0 6652;12849;13662 14
+  .bots give Kozalzd 273778 1 0 6652;12854 15
+  .bots give Kozalzd 245769 1 0 8790;8960;12214;12497;12693;13667;13751;13835;14001 16
+  at 0 -8749 358.5 101.4
+  .bots teleport Kozalzd -8749 358.5 101.4 0
+
+bot Gunnarzd human male paladin retribution
+  spec retribution
+  .bots give Gunnarzd 271465 1 0 6652;12854;13692;13696;13698 0
+  .bots give Gunnarzd 272229 1 0 6652;12854;13668 1
+  .bots give Gunnarzd 271463 1 0 6652;12854;13694;13697 2
+  .bots give Gunnarzd 271468 1 0 6652;12854;13690;13698 4
+  .bots give Gunnarzd 272261 1 0 6652;12854;13662;13696 5
+  .bots give Gunnarzd 271464 1 0 6652;12854;13693;13698 6
+  .bots give Gunnarzd 272256 1 0 6652;12854;13662 7
+  .bots give Gunnarzd 272262 1 0 6652;12854;13662;13696 8
+  .bots give Gunnarzd 271466 1 0 6652;12854;13691;13697 9
+  .bots give Gunnarzd 272150 1 0 6652;12850;13668 10
+  .bots give Gunnarzd 272149 1 0 6652;12854;13668 11
+  .bots give Gunnarzd 274493 1 0 6652;12854 12
+  .bots give Gunnarzd 265657 1 0 6652;12854 13
+  .bots give Gunnarzd 272225 1 0 6652;12851;13662 14
+  .bots give Gunnarzd 237846 1 0 8791;12214;12497;12715;13751;13836;14004 15
+  at 0 -8749 358.5 101.4
+  .bots teleport Gunnarzd -8749 358.5 101.4 0
+
+bot Yveszd human male warlock affliction
+  spec affliction
+  .bots give Yveszd 271546 1 0 6652;12854;13692;13696;13698 0
+  .bots give Yveszd 272228 1 0 6652;12853;13668 1
+  .bots give Yveszd 271544 1 0 1558;6652;12849;13694;13697 2
+  .bots give Yveszd 271549 1 0 1574;6652;12854;13690;13698 4
+  .bots give Yveszd 272237 1 0 6652;12850;13662;13696 5
+  .bots give Yveszd 271545 1 0 1574;6652;12854;13693;13698 6
+  .bots give Yveszd 272232 1 0 6652;12846;13662 7
+  .bots give Yveszd 272238 1 0 6652;12850;13662;13696 8
+  .bots give Yveszd 271547 1 0 6652;12850;13691;13697 9
+  .bots give Yveszd 272150 1 0 6652;12854;13668 10
+  .bots give Yveszd 251513 1 0 8960;12214;12497;13667;13751;13836;14001 11
+  .bots give Yveszd 251792 1 0 6652;12854 12
+  .bots give Yveszd 274493 1 0 6652;12852 13
+  .bots give Yveszd 272226 1 0 6652;12854;13662 14
+  .bots give Yveszd 272266 1 0 6652;12854 15
+  .bots give Yveszd 272275 1 0 6652;12854 16
+  at 0 -8749 358.5 101.4
+  .bots teleport Yveszd -8749 358.5 101.4 0
+
+bot Wgwarrzd worgen male warrior arms
+  spec arms
+  .bots give Wgwarrzd 271456 1 0 6652;12846;13333;13692;13696;13698 0
+  .bots give Wgwarrzd 272229 1 0 6652;12854;13668 1
+  .bots give Wgwarrzd 271454 1 0 6652;12853;13694;13697 2
+  .bots give Wgwarrzd 271459 1 0 6652;12854;13440;13690;13698 4
+  .bots give Wgwarrzd 272261 1 0 6652;12849;13662;13696 5
+  .bots give Wgwarrzd 271455 1 0 1561;6652;12846;13333;13693;13698;13708 6
+  .bots give Wgwarrzd 237828 1 0 8790;8960;12214;12384;12497;13667;13751;13836;14001 7
+  .bots give Wgwarrzd 272262 1 0 6652;12851;13662;13696 8
+  .bots give Wgwarrzd 271457 1 0 6652;12854;13691;13697 9
+  .bots give Wgwarrzd 252258 1 0 6652;12699;12854;13440;13668 10
+  .bots give Wgwarrzd 273792 1 0 6652;12699;12849;13440;13668 11
+  .bots give Wgwarrzd 273796 1 0 6652;12699;12854;13440 12
+  .bots give Wgwarrzd 274493 1 0 6652;12854 13
+  .bots give Wgwarrzd 275523 1 0 6652;12833;13662 14
+  .bots give Wgwarrzd 237846 1 0 8790;8960;12214;12497;13667;13751;13771;13836;14004 15
+  at 0 -8749 358.5 101.4
+  .bots teleport Wgwarrzd -8749 358.5 101.4 0
+
+party Kozalzd,Gunnarzd,Yveszd,Wgwarrzd
