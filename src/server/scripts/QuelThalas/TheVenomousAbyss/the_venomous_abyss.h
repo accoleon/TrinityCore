@@ -137,8 +137,8 @@ enum TheVenomousAbyssActions : int32
 {
     ACTION_ENCOUNTER_START = 1,
     ACTION_EMPOWER         = 2,
-    ACTION_STAGE_TWO       = 3, // The Coiled Altar: Malacrass wakes when Zul'jan falls
-    ACTION_INTERMISSION    = 4, // The Coiled Altar: Zul'jan joins Malacrass's Soulbinding
+    ACTION_STAGE_TWO       = 3, // The Coiled Altar: Malacrass wakes when Zul'jan falls; Ula'tek: Gore Rattle sinks
+    ACTION_INTERMISSION    = 4, // The Coiled Altar: Zul'jan joins Malacrass's Soulbinding; Ula'tek: the Intermission's Spectral Coils
     ACTION_STAGE_THREE     = 5, // The Coiled Altar: both bosses rise again
     ACTION_RUPTURE         = 6  // The Coiled Altar: a Coalesced Venom bursts (Venom Rupture)
 };
