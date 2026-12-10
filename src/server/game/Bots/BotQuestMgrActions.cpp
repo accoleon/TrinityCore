@@ -5848,6 +5848,18 @@ bool BotQuestMgr::CreditNpcGossipObjective(Player* bot, State& state, BotGuideSt
         if (clickable)
             npc = clickable;
     }
+    // The nearest one a walk does not reach (held unreachable, or its walk was refused) gives way to the nearest one it does.
+    if (npc && !WalkableObjective(bot, state, npc))
+    {
+        std::list<Creature*> all;
+        bot->GetCreatureListWithEntryInGrid(all, step.NpcId, BOT_NPC_SEARCH_RANGE);
+        Creature* reachable = nullptr;
+        for (Creature* c : all)
+            if (c->IsAlive() && bot->InSamePhase(c) && !usedClick(c) && (c->HasNpcFlag(UNIT_NPC_FLAG_SPELLCLICK) || c->IsGossip())
+                && WalkableObjective(bot, state, c) && (!reachable || bot->GetExactDist2d(c) < bot->GetExactDist2d(reachable)))
+                reachable = c;
+        npc = reachable;
+    }
     if (!npc || bot->IsValidAttackTarget(npc))
     {
         DiagStep(bot, state, npc ? "spellclick credit: NPC is an attack target" : "spellclick credit: no live NPC in range");
@@ -5884,7 +5896,17 @@ bool BotQuestMgr::CreditNpcGossipObjective(Player* bot, State& state, BotGuideSt
         DiagStep(bot, state, "walking to '" + npc->GetName() + "' (entry " + std::to_string(npc->GetEntry())
             + ") to pick its scripted gossip for quest " + std::to_string(questId));
         float const z = npcSubmerged ? std::max(npc->GetPositionZ(), bot->GetPositionZ()) : npc->GetPositionZ();
+        state.QuestWalkRefused = false;
         WalkToTarget(bot, state, npc->GetPositionX(), npc->GetPositionY(), z);
+        if (state.QuestWalkRefused)
+        {
+            if (state.WalkBlockedStep != state.Step)
+            {
+                state.WalkBlockedStep = state.Step;
+                state.WalkBlocked.clear();
+            }
+            state.WalkBlocked.insert(npc->GetGUID());
+        }
         return true;
     }
 
