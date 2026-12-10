@@ -1090,6 +1090,21 @@ class spell_pal_retribution_12_1_class_set_4pc : public AuraScript
     }
 };
 
+// 1306923 - Divine Arbiter (Paladin Retribution 12.1 Class Set 4pc): effect 0 strikes the primary target, effect 1 the enemies
+// within 8 yards of it; the primary target is not one of them (retail raid finder logs: a mean hit of 1.65 Final Verdicts).
+class spell_pal_divine_arbiter_12_1 : public SpellScript
+{
+    void RemoveExplicitTarget(std::list<WorldObject*>& targets) const
+    {
+        targets.remove(GetExplTargetWorldObject());
+    }
+
+    void Register() override
+    {
+        OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(spell_pal_divine_arbiter_12_1::RemoveExplicitTarget, EFFECT_1, TARGET_UNIT_DEST_AREA_ENEMY);
+    }
+};
+
 // 1296657 - Paladin Holy 12.1 Class Set 4pc: Judgment 275773 has an effect 0 percent chance and Holy Light 82326 an effect 1
 // percent chance to grant Infusion of Light 54149 (effect 2, the Holy Light mana cost modifier, is the core's).
 class spell_pal_holy_12_1_class_set_4pc : public AuraScript
@@ -5369,6 +5384,7 @@ void AddSC_paladin_spell_scripts()
     RegisterSpellScript(spell_pal_retribution_12_1_class_set_2pc);
     RegisterSpellScript(spell_pal_retribution_12_1_class_set_4pc);
     RegisterSpellScript(spell_pal_holy_12_1_class_set_4pc);
+    RegisterSpellScript(spell_pal_divine_arbiter_12_1);
     RegisterSpellScript(spell_pal_divine_shield);
     RegisterSpellScript(spell_pal_divine_steed);
     RegisterSpellScript(spell_pal_divine_storm);

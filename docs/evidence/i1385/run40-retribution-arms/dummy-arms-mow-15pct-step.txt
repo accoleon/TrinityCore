@@ -1,0 +1,16 @@
+# dummy-arms-after-mow.stage at 15% per attempt (32% average):
+Wgwarrie (guid 148): 38655 dps over 180 s from the first dummy hit; 137 casts, 45.7/min
+     spell      damage share%  hits casts
+   1269383     2104779   30.2    34    34
+      7384     1538045   22.1    35    34
+     12294     1359293   19.5    32    32
+      1464      543440    7.8    20    20
+   1300660      508868    7.3    51     0
+     50622      377246    5.4    17     0
+    260798      317528    4.6     5     0
+    167105      137024    2.0     7     7
+    262115       71759    1.0    34     0
+  casts without own damage: 281000x6, 446035x2, 107574x2
+  refused: 57755 SPELL_FAILED_OUT_OF_RANGE x16
+  not_cast gates: 
+
