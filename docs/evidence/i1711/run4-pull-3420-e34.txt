@@ -1,0 +1,438 @@
+encounter 34: Sszorak (3420), Raid Finder, map 3004, kill, 4:16 (256.9 s), group 25, started 2026-12-10 07:53:06 PST
+
+Damage done
+player     spec                   role     ilvl  bot    amount     dps  share%  active%  cast/min  deaths  ref_dps  vs_ref  ref_share%  ref_n
+Hrwarrka   Warrior-Fury           dps     326.9  bot  40745924  158581     9.5     87.1      59.8       0    71876    2.21         4.8     19
+Wgmageka   Mage-Arcane            dps     328.6  bot  37044124  144174     8.6     87.7      39.9       0    93170    1.55         4.7     48
+Anderska   Monk-Windwalker        dps     329.3  bot  31078298  120955     7.2     89.2      48.6       0   104891    1.15         5.1     14
+Argyllka   Shaman-Elemental       dps     327.1  bot  29950750  116567     7.0     78.6     105.3       0    69364    1.68         4.0     38
+Yveska     Warlock-Affliction     dps     328.4  bot  24253019   94391     5.6     86.7     113.5       0    78643    1.20         5.0      6
+Joelka     Warlock-Affliction     dps     328.4  bot  23976594   93316     5.6     87.3     114.2       0    78643    1.19         5.0      6
+Wgwarrka   Warrior-Arms           dps     330.8  bot  23415828   91133     5.5     84.4      47.6       0    67702    1.35         4.9     31
+Gunnarka   Paladin-Retribution    dps     328.2  bot  20715500   80624     4.8     81.2      91.1       0    86793    0.93         5.3     52
+Gregoryka  Hunter-Marksmanship    dps     330.1  bot  20679849   80485     4.8     88.8     181.9       0    64338    1.25         3.5     14
+Keelorka   Mage-Frost             dps     331.2  bot  19745239   76847     4.6     87.9      45.5       0    73754    1.04         4.0     22
+Beneska    Paladin-Retribution    dps     328.2  bot  19106487   74361     4.5     78.3      90.4       0    86793    0.86         5.3     52
+Maddoxka   Rogue-Outlaw           dps     327.5  bot  16292182   63408     3.8     91.0      55.3       0    69475    0.91         4.0      3
+Sarsamka   Druid-Balance          dps     329.9  bot  14900586   57992     3.5     89.0      56.3       0    63119    0.92         3.3     24
+Wgdruidka  Druid-Balance          dps     329.9  bot  14642747   56989     3.4     85.4      57.4       0    63119    0.90         3.3     24
+Kevynka    Hunter-BeastMastery    dps     328.4  bot  14492898   56406     3.4     62.3      57.7       0    94860    0.59         5.4     66
+Kozalka    Evoker-Devastation     dps     328.5  bot  12345294   48047     2.9     92.9      36.0       0   190128    0.25         7.8      3
+Halseyka   Warrior-Protection     tank    328.4  bot  11928302   46424     2.8     87.2      68.2       0    53582    0.87         3.1      7
+Morgrenka  DeathKnight-Unholy     dps     327.5  bot  11327495   44086     2.6     64.5      99.5       0    88419    0.50         5.1     17
+Wghuntka   Hunter-Survival        dps     327.3  bot  10630346   41373     2.5     85.1      67.0       0
+Agdemka    Shaman-Restoration     healer  328.4  bot  10038768   39070     2.3     90.6      46.7       0     8376    4.66         0.5     35
+Zenetka    Evoker-Preservation    healer  329.9  bot   8549733   33275     2.0     87.8      38.5       0     7816    4.26         0.4     10
+Korbanka   Priest-Discipline      healer  331.1  bot   4294124   16712     1.0     82.9     214.6       0    18251    0.92         1.0     10
+Elrondka   DemonHunter-Vengeance  tank    326.3  bot   4260740   16583     1.0     88.3     137.5       0    35713    0.46         2.9      2
+Jaysonka   Monk-Mistweaver        healer  327.5  bot   2754463   10720     0.6     45.7      32.2       0    14243    0.75         0.8     17
+Fanleyka   Paladin-Holy           healer  327.1  bot   2129762    8289     0.5     60.9      34.6       0     6465    1.28         0.3     17
+
+Healing done
+player     spec                   role     ilvl    amount    hps  share%  overheal%  ref_hps  vs_ref  ref_share%  ref_ovh%  ref_n
+Fanleyka   Paladin-Holy           healer  327.1  22301814  86797    48.3       52.1    73714    1.18        12.0      41.2     17
+Jaysonka   Monk-Mistweaver        healer  327.5   8514615  33138    18.4       66.3    95566    0.35        14.1      42.7     17
+Korbanka   Priest-Discipline      healer  331.1   5998790  23347    13.0       79.2    90744    0.26        11.5      43.4     10
+Agdemka    Shaman-Restoration     healer  328.4   3336335  12985     7.2       34.9   110878    0.12        15.6      29.2     37
+Zenetka    Evoker-Preservation    healer  329.9   3047365  11860     6.6       62.0   135209    0.09        18.6      54.8     10
+Morgrenka  DeathKnight-Unholy     dps     327.5   1005010   3911     2.2                9693    0.40         1.4      56.2     17
+Halseyka   Warrior-Protection     tank    328.4    584160   2274     1.3       61.1    21804    0.10         3.0      37.6      7
+Keelorka   Mage-Frost             dps     331.2    494920   1926     1.1                4444    0.43         0.6       0.5     22
+Anderska   Monk-Windwalker        dps     329.3    346492   1349     0.8       47.7     3887    0.35         0.5      31.9     14
+Elrondka   DemonHunter-Vengeance  tank    326.3    259025   1008     0.6       91.6    23943    0.04         3.3      42.5      2
+Gunnarka   Paladin-Retribution    dps     328.2     76873    299     0.2       77.8     6867    0.04         1.0      27.9     52
+Argyllka   Shaman-Elemental       dps     327.1     75788    295     0.2        0.0     5294    0.06         0.8      10.6     38
+Wgwarrka   Warrior-Arms           dps     330.8     55966    218     0.1       90.7     8070    0.03         1.1      23.7     31
+Joelka     Warlock-Affliction     dps     328.4     48554    189     0.1       91.4    11414    0.02         1.5      12.6      6
+Yveska     Warlock-Affliction     dps     328.4     24714     96     0.1       95.6    11414    0.01         1.5      12.6      6
+Beneska    Paladin-Retribution    dps     328.2      4492     17     0.0       96.1     6867    0.00         1.0      27.9     52
+Wgdruidka  Druid-Balance          dps     329.9       165      1     0.0      100.0     2085    0.00         0.3      19.9     22
+
+Damage taken by player
+player     role     amount  absorbed   dtps  deaths
+Halseyka   tank    9216625   1965538  35871       0
+Elrondka   tank    5063567    667604  19707       0
+Argyllka   dps     2254058    264464   8773       0
+Gunnarka   dps     1957240    772758   7617       0
+Yveska     dps     1931702     84474   7518       0
+Maddoxka   dps     1923039    118609   7484       0
+Kevynka    dps     1782150    198820   6936       0
+Gregoryka  dps     1731178    210169   6738       0
+Wgdruidka  dps     1646709    206702   6409       0
+Fanleyka   healer  1642194    270319   6391       0
+Wgwarrka   dps     1621161    174388   6309       0
+Anderska   dps     1620852    330852   6308       0
+Zenetka    healer  1580456    335954   6151       0
+Beneska    dps     1577539    348690   6140       0
+Sarsamka   dps     1575021    181518   6130       0
+Joelka     dps     1563978    238490   6087       0
+Kozalka    dps     1544317    167006   6010       0
+Jaysonka   healer  1518417    571979   5910       0
+Keelorka   dps     1502377    886702   5847       0
+Agdemka    healer  1455660    136412   5665       0
+Korbanka   healer  1451358     84474   5649       0
+Morgrenka  dps     1425755   1101434   5549       0
+Wgmageka   dps     1397679     84474   5440       0
+Wghuntka   dps     1356922    164857   5281       0
+Hrwarrka   dps     1350614    177983   5257       0
+
+Damage taken by ability (top 10)
+  spell  ability            attacker    amount  share%  absorbed  hits  max_hit  victims
+1306120  Venomous Surge     Sszorak   33299450    64.4   5409745   291   149026       25
+1285998  Mutilated Gash     Sszorak    8964966    17.3   1769250   131    89346        2
+1285616  Raging Crosswinds  Sszorak    2575352     5.0    295256    25   112249       15
+1285999  Mutilate           Sszorak    2313012     4.5    385469     7   376813        2
+1312156  Venomous Surge     Sszorak    1928954     3.7    923871   113    20834       10
+1287083  Tempest            Sszorak    1054247     2.0    399064    51    58337        9
+1277101  Ravage             Sszorak     874855     1.7    267595     7   274866        2
+1312219  Raging Crosswinds  Sszorak     572341     1.1    255042    92     7382       11
+      0  Melee              Sszorak     107391     0.2     39378    31     9004        2
+
+Spells (top 10 per player)
+player     kind    source        spell  name                          amount  share%  hits  crit%      avg  casts  ref_share%  ref_used%
+Agdemka    damage               285452  Lava Burst                   4637927    46.2    47  100.0    98679
+Agdemka    damage               188196  Lightning Bolt               4367291    43.5    49   44.9    89128     49         3.3       51.4
+Agdemka    damage               188389  Flame Shock                  1033550    10.3   195   31.3     5300               12.4       82.9
+Agdemka    heal                  61295  Riptide                       834075    25.0   120   25.8     6951     12         7.9       67.6
+Agdemka    heal    pet 3527      52042  Healing Stream Totem          813994    24.4    99   29.3     8222
+Agdemka    heal                  77472  Healing Wave                  733180    22.0     4   75.0   183295      4         0.0        5.4
+Agdemka    heal                  73921  Healing Rain                  657865    19.7   178   32.0     3696     29        24.3      100.0
+Agdemka    heal                   1064  Chain Heal                    274859     8.2    12   25.0    22905      4        22.3      100.0
+Agdemka    absorb              1300642  Condensation                   22362     0.7     3    0.0     7454
+Yveska     damage              1259790  Unstable Affliction          5908895    24.4   225   35.6    26262     54        18.3      100.0
+Yveska     damage                  980  Agony                        4045525    16.7   231   39.8    17513     14        11.3      100.0
+Yveska     damage               445474  Wither                       3493734    14.4   261   30.3    13386
+Yveska     damage               445736  Blackened Soul               2409876     9.9   129   29.5    18681
+Yveska     damage              1278047  Wrath of Nathreza            2003659     8.3    17   17.6   117862                0.0       16.7
+Yveska     damage                48181  Haunt                        1904665     7.9    15   40.0   126978     15        12.3      100.0
+Yveska     damage                  686  Shadow Bolt                  1778529     7.3    78   35.9    22802     78         0.0       33.3
+Yveska     damage              1257065  Dark Harvest                 1120618     4.6    18   33.3    62257
+Yveska     damage              1261153  Malefic Grasp                 906295     3.7    52   36.5    17429     15         3.6       50.0
+Yveska     damage               446285  Malevolence                   367025     1.5     4   50.0    91756
+Sarsamka   damage               194153  Starfire                     5786770    38.8   117   29.1    49460    117        14.0       54.2
+Sarsamka   damage                78674  Starsurge                    5271174    35.4    53   26.4    99456     53        23.6       95.8
+Sarsamka   damage               164812  Moonfire                     2182451    14.6   229   23.6     9530
+Sarsamka   damage               202497  Shooting Stars                588534     3.9    38   28.9    15488     38         9.5       87.5
+Sarsamka   damage               164815  Sunfire                       588134     3.9    82   25.6     7172                0.0       29.2
+Sarsamka   damage               394047  Goldrinn's Fang               483523     3.2    23   26.1    21023
+Sarsamka   heal                 474683  Aessina's Renewal                  0             9    0.0        0                0.0       36.4
+Halseyka   damage                 6572  Revenge                      3765817    31.6   121   36.4    31122    121        10.7       85.7
+Halseyka   damage                23922  Shield Slam                  1979808    16.6    47   51.1    42124     47        24.1      100.0
+Halseyka   damage               236282  Devastator                   1799344    15.1   186   36.0     9674               12.0      100.0
+Halseyka   damage                    0  Melee                         927969     7.8   186   35.5     4989
+Halseyka   damage               435791  Lightning Strike              909543     7.6    37   35.1    24582                0.0       42.9
+Halseyka   damage               435222  Thunder Blast                 898175     7.5    16   43.8    56136     16
+Halseyka   damage               260798  Execute                       753599     6.3    14   35.7    53828
+Halseyka   damage              1300690  Bloody Rebuke                 524620     4.4    64   32.8     8197
+Halseyka   damage               385954  Shield Charge                 364650     3.1     6   16.7    60775
+Halseyka   damage               126664  Charge                          3378     0.0     2   50.0     1689
+Fanleyka   damage                25912  Holy Shock                   1135802    53.3    38   47.4    29890
+Fanleyka   damage              1241413  Hammer of Wrath               595150    27.9     7   71.4    85021      7         0.0       47.1
+Fanleyka   damage               275773  Judgment                      398810    18.7    12   41.7    33234     12        22.1       76.5
+Fanleyka   heal                  85222  Light of Dawn                6853618    30.7   515    0.0    13308     14         6.8       52.9
+Fanleyka   heal                  53652  Beacon of Light              6101779    27.4   529    0.0    11535               13.2       88.2
+Fanleyka   heal                 156322  Eternal Flame                2637139    11.8   179   26.3    14733     20         0.0       41.2
+Fanleyka   heal                  25914  Holy Shock                   2445915    11.0    17   41.2   143877
+Fanleyka   heal                  19750  Flash of Light               1757061     7.9    18   11.1    97614     18         0.0       11.8
+Fanleyka   heal                 431381  Dawnlight                    1369777     6.1   177    0.0     7739
+Fanleyka   heal                    633  Lay on Hands                  557433     2.5     1    0.0   557433      1
+Kevynka    damage               217200  Barbed Shot                  4062532    28.0   183   54.1    22200     19        17.6       93.9
+Kevynka    damage                   75  Auto Shot                    2447553    16.9    97   37.1    25233      1         8.9       83.3
+Kevynka    damage  pet 42717    321538  Bloodshed                    2157626    14.9    95    0.0    22712
+Kevynka    damage               193455  Cobra Shot                   1820940    12.6    36   72.2    50582     36         9.6       80.3
+Kevynka    damage  pet 42717     83381  Kill Command                 1238082     8.5    42   26.2    29478
+Kevynka    damage  pet 42717     17253  Bite                          971048     6.7    66   45.5    14713     74
+Kevynka    damage  pet 42717    344572  Bestial Wrath                 674553     4.7     8   62.5    84319
+Kevynka    damage  pet 42717    201754  Stomp                         461384     3.2    34   50.0    13570
+Kevynka    damage  pet 42717   1264355  Wild Thrash                   357424     2.5    21   33.3    17020
+Kevynka    damage  pet 42717         0  Melee                         301756     2.1    96   37.5     3143
+Jaysonka   damage               468179  Rushing Wind Kick            2361444    85.7    34   41.2    69454               37.6       58.8
+Jaysonka   damage               457917  Courage of the White Tiger    358165    13.0    10   20.0    35816                7.0       70.6
+Jaysonka   damage               100780  Tiger Palm                     21723     0.8     3   33.3     7241      3         0.0       29.4
+Jaysonka   damage                    0  Melee                          13131     0.5     3    0.0     4377
+Jaysonka   absorb              1260681  Chi Cocoon                   1716712    20.2    54    0.0    31791
+Jaysonka   heal                 443039  Celestial Conduit            1662982    19.5    32    0.0    51968
+Jaysonka   heal                 119611  Renewing Mist                1136864    13.4   452   27.2     2515               11.0       70.6
+Jaysonka   heal                 124682  Enveloping Mist               688327     8.1   131   22.9     5254     14         0.0       47.1
+Jaysonka   heal                 457917  Courage of the White Tiger    670211     7.9    10    0.0    67021
+Jaysonka   heal                 191894  Gust of Mists                 445294     5.2    48   29.2     9277               10.2       64.7
+Hrwarrka   damage               335098  Crushing Blow                5612697    13.8    37   45.9   151695
+Hrwarrka   damage                    0  Melee                        4540754    11.1   349   26.4    13011
+Hrwarrka   damage                96103  Raging Blow                  4216207    10.3    47   34.0    89707
+Hrwarrka   damage               335100  Crushing Blow                3701130     9.1    37   75.7   100031
+Hrwarrka   damage               445579  Slayer's Strike              3243986     8.0    37   24.3    87675                9.5       63.2
+Hrwarrka   damage               446005  Reap the Storm               2281570     5.6    22   50.0   103708
+Hrwarrka   damage                85384  Raging Blow                  2223456     5.5    47   38.3    47308
+Hrwarrka   damage               280849  Execute                      2183741     5.4    27   51.9    80879
+Hrwarrka   damage               201363  Rampage                      2115077     5.2    92   35.9    22990
+Hrwarrka   damage               201364  Rampage                      2032606     5.0    92   47.8    22094
+Morgrenka  damage  pet 237409        0  Melee                        5631176    49.7   501   36.5    11240
+Morgrenka  damage                    0  Melee                        1990271    17.6   145   31.0    13726
+Morgrenka  damage                47632  Death Coil                    670388     5.9    33   36.4    20315                6.8       76.5
+Morgrenka  damage              1240996  Dread Plague                  647491     5.7    99   47.5     6540                6.9       76.5
+Morgrenka  damage                55090  Scourge Strike                438259     3.9    36   36.1    12174     36         0.0       29.4
+Morgrenka  damage  pet 26125         0  Melee                         386077     3.4   113   34.5     3417
+Morgrenka  damage               433895  Vampiric Strike               372260     3.3    13   30.8    28635     13
+Morgrenka  damage              1242172  Necrotic Coil                 318601     2.8    20   40.0    15930
+Morgrenka  damage              1241171  Dread Plague (Erupt)          279792     2.5     6   50.0    46632
+Morgrenka  damage               191587  Virulent Plague               256963     2.3    99   39.4     2596
+Zenetka    damage               361500  Living Flame                 5008305    58.6    62   41.9    80779
+Zenetka    damage               356995  Disintegrate                 2593331    30.3    80   40.0    32417     22         9.8       50.0
+Zenetka    damage               357209  Fire Breath                   936866    11.0    74   35.1    12660
+Zenetka    damage               362969  Azure Strike                   10628     0.1     1    0.0    10628      1         0.0       10.0
+Zenetka    damage                    0  Melee                            603     0.0     1    0.0      603
+Zenetka    heal                 355941  Dream Breath                 1656210    54.3   447    0.0     3705
+Zenetka    heal                 361509  Living Flame                  492353    16.2     9   55.6    54706
+Zenetka    heal                 376788  Dream Breath                  241911     7.9    15   46.7    16127
+Zenetka    heal                 355916  Emerald Blossom               203963     6.7    10   30.0    20396      2
+Zenetka    heal                 363534  Rewind                        190947     6.3   163    0.0     1171      1
+Kozalka    damage               356995  Disintegrate                 5041043    40.8   180   35.6    28006     37        48.3      100.0
+Kozalka    damage               361500  Living Flame                 2276259    18.4    80   35.0    28453
+Kozalka    damage               434481  Bombardments                 1766437    14.3    63   36.5    28039                8.6       66.7
+Kozalka    damage               359077  Eternity Surge               1546082    12.5    36   44.4    42947
+Kozalka    damage              1265804  Shattering Star              1136959     9.2    36   33.3    31582
+Kozalka    damage               357209  Fire Breath                   578514     4.7    87   31.0     6650
+Wgwarrka   damage               260798  Execute                      4639302    19.8    42   71.4   110460
+Wgwarrka   damage               445579  Slayer's Strike              3496165    14.9    49   34.7    71350               11.2       87.1
+Wgwarrka   damage                12294  Mortal Strike                2956290    12.6    45   31.1    65695     45        17.7      100.0
+Wgwarrka   damage                    0  Melee                        2937442    12.5   125   36.0    23500
+Wgwarrka   damage              1269383  Heroic Strike                2420435    10.3    28   35.7    86444     28         0.0        3.2
+Wgwarrka   damage                 7384  Overpower                    2136654     9.1    36   38.9    59352     36         9.2       54.8
+Wgwarrka   damage               446005  Reap the Storm               1525851     6.5    24   33.3    63577                0.0       12.9
+Wgwarrka   damage                50622  Bladestorm                   1067842     4.6    32   37.5    33370
+Wgwarrka   damage               262115  Deep Wounds                   732725     3.1   167   40.7     4388                0.0       16.1
+Wgwarrka   damage                 1464  Slam                          716438     3.1    16   43.8    44777     16         0.0        3.2
+Wghuntka   damage  pet 42722    259277  Kill Command                 2555136    24.0    62   33.9    41212
+Wghuntka   damage               186270  Raptor Strike                2359035    22.2    84   26.2    28084     84
+Wghuntka   damage                    0  Melee                        2032369    19.1   106   30.2    19173
+Wghuntka   damage              1261215  Boomstick                    1117482    10.5    24   41.7    46562
+Wghuntka   damage               265157  Wildfire Bomb                 877280     8.3    19   63.2    46173
+Wghuntka   damage               269747  Wildfire Bomb                 531814     5.0   110   45.5     4835
+Wghuntka   damage  pet 42722     17253  Bite                          426973     4.0    55   36.4     7763     64
+Wghuntka   damage              1266081  Moonlight Chakram             400712     3.8    21   42.9    19082
+Wghuntka   damage  pet 42722         0  Melee                         329545     3.1    96   35.4     3433
+Wgdruidka  damage               194153  Starfire                     5804292    39.6   109   37.6    53250    109        14.0       54.2
+Wgdruidka  damage                78674  Starsurge                    4588920    31.3    52   13.5    88248     52        23.6       95.8
+Wgdruidka  damage               164812  Moonfire                     2229124    15.2   234   24.4     9526
+Wgdruidka  damage               164815  Sunfire                      1011466     6.9   153   22.9     6611                0.0       29.2
+Wgdruidka  damage               202497  Shooting Stars                705764     4.8    48   27.1    14703     48         9.5       87.5
+Wgdruidka  damage               394047  Goldrinn's Fang               303181     2.1    13   38.5    23322
+Wgdruidka  heal                 474683  Aessina's Renewal                165   100.0     9    0.0       18                0.0       36.4
+Wgmageka   damage                 7268  Arcane Missiles             12106753    32.7   337   25.8    35925               33.6      100.0
+Wgmageka   damage              1295924  Prismatic Bolt              11630888    31.4    32   28.1   363465     32        15.8       95.8
+Wgmageka   damage                44425  Arcane Barrage               5393111    14.6    58   15.5    92985     58        20.8      100.0
+Wgmageka   damage               153640  Arcane Orb                   2481928     6.7   105   20.0    23637
+Wgmageka   damage               210833  Touch of the Magi            2017025     5.4     2    0.0  1008512                2.2       50.0
+Wgmageka   damage                30451  Arcane Blast                 1513003     4.1    20   40.0    75650     19         4.2       52.1
+Wgmageka   damage               449569  Meteorite                     953170     2.6   139   22.3     6857                5.5       70.8
+Wgmageka   damage               450461  Pyroblast                     382896     1.0    26    0.0    14727
+Wgmageka   damage               450499  Arcane Barrage                281326     0.8    21    0.0    13396
+Wgmageka   damage               450421  Greater Pyroblast              95161     0.3     2    0.0    47580
+Anderska   damage               117418  Fists of Fury                9166057    29.5   150   37.3    61107
+Anderska   damage               185099  Rising Sun Kick              4167828    13.4    33   48.5   126298
+Anderska   damage               107270  Spinning Crane Kick          3761218    12.1   102   29.4    36875                0.0       28.6
+Anderska   damage               451839  Dual Threat                  2457106     7.9    27   33.3    91004                7.3       64.3
+Anderska   damage               100784  Blackout Kick                1834251     5.9    39   38.5    47032     39         0.0       42.9
+Anderska   damage               100780  Tiger Palm                   1595524     5.1    52   32.7    30683     52         0.0       42.9
+Anderska   damage               468179  Rushing Wind Kick            1195193     3.8     6   66.7   199199                0.0       14.3
+Anderska   damage               158221  Whirling Dragon Punch        1168175     3.8    33   39.4    35399
+Anderska   damage                    0  Melee                        1164144     3.7    75   42.7    15522
+Anderska   damage               228649  Blackout Kick                 996980     3.2    88   30.7    11329
+Argyllka   damage               117014  Elemental Blast              7454270    24.9    33   45.5   225887     26        18.3       89.5
+Argyllka   damage               188196  Lightning Bolt               5398866    18.0    87   58.6    62056     87        16.7       92.1
+Argyllka   damage               285452  Lava Burst                   3807727    12.7    65  100.0    58580
+Argyllka   damage  pet 221177   447419  Lava Burst                   3366204    11.2   160  100.0    21039
+Argyllka   damage               120588  Elemental Blast Overload     2051931     6.9    23   52.2    89214
+Argyllka   damage               188389  Flame Shock                  1928156     6.4   232   48.7     8311                0.0       34.2
+Argyllka   damage                45284  Lightning Bolt Overload      1706733     5.7   113   58.4    15104
+Argyllka   damage               285466  Lava Burst Overload          1478585     4.9    73  100.0    20255
+Argyllka   damage  pet 61029     57984  Fire Blast                    742765     2.5    15   33.3    49518     17
+Argyllka   damage               170379  Earthen Rage                  530453     1.8   123   41.5     4313
+Joelka     damage              1259790  Unstable Affliction          5748596    24.0   213   31.5    26989     52        18.3      100.0
+Joelka     damage                  980  Agony                        3995917    16.7   233   34.3    17150     14        11.3      100.0
+Joelka     damage               445474  Wither                       3829168    16.0   261   38.7    14671
+Joelka     damage               445736  Blackened Soul               2326230     9.7   125   29.6    18610
+Joelka     damage              1278047  Wrath of Nathreza            2124661     8.9    16   37.5   132791                0.0       16.7
+Joelka     damage                  686  Shadow Bolt                  1897951     7.9    85   30.6    22329     85         0.0       33.3
+Joelka     damage                48181  Haunt                        1608915     6.7    15   20.0   107261     15        12.3      100.0
+Joelka     damage              1257065  Dark Harvest                  995388     4.2    19   15.8    52389
+Joelka     damage              1261153  Malefic Grasp                 855498     3.6    46   41.3    18598     12         3.6       50.0
+Joelka     damage               446285  Malevolence                   274205     1.1     4   25.0    68551
+Gunnarka   damage               383328  Final Verdict                5263779    25.4    77   42.9    68361     77        23.3       92.3
+Gunnarka   damage               431380  Dawnlight                    4218869    20.4   183   47.5    23054
+Gunnarka   damage               408385  Crusading Strikes            2304369    11.1   137   32.8    16820               10.5       90.4
+Gunnarka   damage              1306923  Divine Arbiter               1858724     9.0    15   20.0   123915                0.0       25.0
+Gunnarka   damage                24275  Hammer of Wrath              1425096     6.9    18   61.1    79172     18         0.0        9.6
+Gunnarka   damage               184575  Blade of Justice             1216519     5.9    47   40.4    25883     47        15.0       98.1
+Gunnarka   damage               383346  Expurgation                  1097761     5.3   117   33.3     9383     47
+Gunnarka   damage                20271  Judgment                     1078690     5.2    25   24.0    43148     25         0.0        9.6
+Gunnarka   damage                53385  Divine Storm                  787979     3.8    18   44.4    43777     15         0.0        5.8
+Gunnarka   damage               255937  Wake of Ashes                 304761     1.5     9   44.4    33862      9         0.0        3.8
+Korbanka   damage                  585  Smite                        1494636    34.8   101   18.8    14798    101        16.8      100.0
+Korbanka   damage                47666  Penance                      1357045    31.6   150   22.0     9047
+Korbanka   damage               447448  Entropic Rift                 708014    16.5   237   25.3     2987    237
+Korbanka   damage                 8092  Mind Blast                    636751    14.8    14   14.3    45482     14         0.0       40.0
+Korbanka   damage                  589  Shadow Word: Pain              97678     2.3    36   30.6     2713      2         7.5       70.0
+Korbanka   absorb              1253593  Void Shield                  3388815    56.5    82    0.0    41327      8        23.6      100.0
+Korbanka   absorb                   17  Power Word: Shield           1427133    23.8    44    0.0    32435     30         0.0       10.0
+Korbanka   heal                 194509  Power Word: Radiance          521013     8.7    80   51.2     6513     16         6.1       80.0
+Korbanka   heal                  47750  Penance                       233125     3.9     7   28.6    33304
+Korbanka   heal                   2061  Flash Heal                    215905     3.6     2   50.0   107952      2         0.0       10.0
+Elrondka   damage                    0  Melee                        1086203    25.5   188   30.3     5778
+Elrondka   damage               228478  Soul Cleave                   756382    17.8    65   30.8    11637
+Elrondka   damage               389860  Sigil of Spite                517343    12.1     5   40.0   103469      5
+Elrondka   damage               225921  Fracture                      470687    11.0    68   27.9     6922
+Elrondka   damage               225919  Fracture                      453823    10.7    68   22.1     6674
+Elrondka   damage               258922  Immolation Aura               369874     8.7   187   39.0     1978
+Elrondka   damage               212105  Fel Devastation               247771     5.8    70   28.6     3540
+Elrondka   damage               204598  Sigil of Flame                234805     5.5    45   28.9     5218      9
+Elrondka   damage               213243  Felblade                       90538     2.1    10   40.0     9054
+Elrondka   damage               320334  Infernal Armor                 24277     0.6    15   33.3     1618     15
+Keelorka   damage              1246949  Shatter                     10627312    53.8   640   42.2    16605               23.6      100.0
+Keelorka   damage               205021  Ray of Frost                 3329283    16.9    40   22.5    83232      5        12.6       86.4
+Keelorka   damage               228600  Glacial Spike                2989904    15.1    18   11.1   166106
+Keelorka   damage               228598  Ice Lance                    2798740    14.2   160   23.8    17492
+Keelorka   absorb                11426  Ice Barrier                   494920   100.0     5    0.0    98984      2        79.9       86.4
+Maddoxka   damage                86392  Main Gauche                  4976337    30.5   288   36.1    17279               12.6      100.0
+Maddoxka   damage                 2098  Dispatch                     3583298    22.0    87   34.5    41187     87        13.3      100.0
+Maddoxka   damage               185763  Pistol Shot                  2744827    16.8   153   64.7    17940     51        10.2      100.0
+Maddoxka   damage                    0  Melee                        2649223    16.3   305   45.6     8686
+Maddoxka   damage               193315  Sinister Strike               833393     5.1    80   40.0    10417     80
+Maddoxka   damage               315341  Between the Eyes              741566     4.6     7   71.4   105938      7        12.2       66.7
+Maddoxka   damage               197834  Sinister Strike               587352     3.6    52   46.2    11295
+Maddoxka   damage                 8680  Wound Poison                  176186     1.1   274   39.1      643
+Beneska    damage               383328  Final Verdict                4662538    24.4    75   29.3    62167     75        23.3       92.3
+Beneska    damage               431380  Dawnlight                    3880247    20.3   184   41.8    21088
+Beneska    damage               408385  Crusading Strikes            2442877    12.8   147   34.0    16618               10.5       90.4
+Beneska    damage                24275  Hammer of Wrath              1437008     7.5    20   55.0    71850     20         0.0        9.6
+Beneska    damage              1306923  Divine Arbiter               1416373     7.4    10   40.0   141637                0.0       25.0
+Beneska    damage                20271  Judgment                     1248961     6.5    29   27.6    43068     29         0.0        9.6
+Beneska    damage               184575  Blade of Justice             1044728     5.5    41   39.0    25481     41        15.0       98.1
+Beneska    damage               383346  Expurgation                   937593     4.9   116   32.8     8083     41
+Beneska    damage                53385  Divine Storm                  733757     3.8    15   60.0    48917     10         0.0        5.8
+Beneska    damage              1260251  Execution Sentence            306212     1.6     5   60.0    61242
+Gregoryka  damage                19434  Aimed Shot                   4414827    21.3    34   67.6   129848     34        19.1       92.9
+Gregoryka  damage               185358  Arcane Shot                  4261361    20.6    77   59.7    55342     77         9.1       64.3
+Gregoryka  damage               257045  Rapid Fire                   3892150    18.8   205   63.4    18986    208        13.7      100.0
+Gregoryka  damage                   75  Auto Shot                    2971566    14.4    92   71.7    32300      1         0.0       35.7
+Gregoryka  damage               212431  Explosive Shot               2383135    11.5    45   62.2    52959      9        11.1       71.4
+Gregoryka  damage               269576  Master Marksman              1173899     5.7    62    0.0    18934    240         2.8       50.0
+Gregoryka  damage                56641  Steady Shot                   870538     4.2    20   45.0    43527     20         0.0        7.1
+Gregoryka  damage                53351  Kill Shot                     712373     3.4     5   80.0   142475      5
+
+Deaths
+no rows
+
+Encounter notes (boss script lines, raid cooldowns)
+t     key           value  text
+0:00  cooldown    32182.0  Agdemka (healer) Heroism
+0:00  cooldown   288613.0  Gregoryka (dps) Trueshot
+0:00  cooldown    31884.0  Beneska (dps) Avenging Wrath
+0:00  cooldown    31884.0  Gunnarka (dps) Avenging Wrath
+0:00  cooldown  1249625.0  Anderska (dps) Zenith
+0:00  cooldown    19574.0  Kevynka (dps) Bestial Wrath
+0:01  cooldown   123904.0  Anderska (dps) Invoke Xuen, the White Tiger
+0:01  cooldown   107574.0  Wgwarrka (dps) Avatar
+0:01  cooldown     1719.0  Hrwarrka (dps) Recklessness
+0:01  cooldown  1250646.0  Wghuntka (dps) Takedown
+0:01  cooldown    42650.0  Morgrenka (dps) Army of the Dead
+0:01  cooldown   107574.0  Halseyka (tank) Avatar
+0:02  cooldown   443028.0  Anderska (dps) Celestial Conduit
+0:02  cooldown   370553.0  Kozalka (dps) Tip the Scales
+0:02  cooldown   446035.0  Hrwarrka (dps) Bladestorm
+0:02  cooldown   446035.0  Wgwarrka (dps) Bladestorm
+0:04  cooldown   114050.0  Argyllka (dps) Ascendance
+0:09  cooldown    79206.0  Argyllka (dps) Spiritwalker's Grace
+0:12  cooldown   365350.0  Wgmageka (dps) Arcane Surge
+0:13  cooldown  1277933.0  Maddoxka (dps) Preparation
+0:18  cooldown    31821.0  Fanleyka (healer) Aura Mastery
+0:24  cooldown   205180.0  Yveska (dps) Summon Darkglare
+0:24  cooldown    51690.0  Maddoxka (dps) Killing Spree
+0:25  cooldown   375087.0  Kozalka (dps) Dragonrage
+0:26  cooldown   205180.0  Joelka (dps) Summon Darkglare
+0:30  cooldown    19574.0  Kevynka (dps) Bestial Wrath
+0:41  cooldown     1719.0  Hrwarrka (dps) Recklessness
+0:47  cooldown   443028.0  Jaysonka (healer) Celestial Conduit
+0:50  cooldown   388615.0  Jaysonka (healer) Restoral
+0:56  cooldown    13750.0  Maddoxka (dps) Adrenaline Rush
+0:57  cooldown   102560.0  Wgdruidka (dps) Incarnation: Chosen of Elune
+0:57  cooldown   102560.0  Sarsamka (dps) Incarnation: Chosen of Elune
+1:00  cooldown    31884.0  Beneska (dps) Avenging Wrath
+1:00  cooldown    31884.0  Gunnarka (dps) Avenging Wrath
+1:01  cooldown    19574.0  Kevynka (dps) Bestial Wrath
+1:06  cooldown   107574.0  Halseyka (tank) Avatar
+1:17  cooldown    98008.0  Agdemka (healer) Spirit Link Totem
+1:25  cooldown     1719.0  Hrwarrka (dps) Recklessness
+1:27  cooldown  1249625.0  Anderska (dps) Zenith
+1:31  cooldown   107574.0  Wgwarrka (dps) Avatar
+1:31  cooldown    42650.0  Morgrenka (dps) Army of the Dead
+1:32  cooldown   123904.0  Anderska (dps) Invoke Xuen, the White Tiger
+1:32  cooldown    19574.0  Kevynka (dps) Bestial Wrath
+1:32  cooldown  1250646.0  Wghuntka (dps) Takedown
+1:33  cooldown   446035.0  Wgwarrka (dps) Bladestorm
+1:33  cooldown   446035.0  Hrwarrka (dps) Bladestorm
+1:33  cooldown   443028.0  Anderska (dps) Celestial Conduit
+1:36  cooldown    79206.0  Argyllka (dps) Spiritwalker's Grace
+1:43  cooldown   363534.0  Zenetka (healer) Rewind
+1:45  cooldown      633.0  Fanleyka (healer) Lay on Hands
+1:50  cooldown   365350.0  Wgmageka (dps) Arcane Surge
+1:56  cooldown    33206.0  Korbanka (healer) Pain Suppression
+1:59  cooldown    31884.0  Fanleyka (healer) Avenging Wrath
+2:00  cooldown   288613.0  Gregoryka (dps) Trueshot
+2:00  cooldown    31884.0  Beneska (dps) Avenging Wrath
+2:00  cooldown    31884.0  Gunnarka (dps) Avenging Wrath
+2:03  cooldown    19574.0  Kevynka (dps) Bestial Wrath
+2:04  cooldown   114050.0  Argyllka (dps) Ascendance
+2:08  cooldown     1719.0  Hrwarrka (dps) Recklessness
+2:08  cooldown   107574.0  Halseyka (tank) Avatar
+2:20  cooldown   370553.0  Kozalka (dps) Tip the Scales
+2:25  cooldown   375087.0  Kozalka (dps) Dragonrage
+2:28  cooldown   205180.0  Joelka (dps) Summon Darkglare
+2:28  cooldown   205180.0  Yveska (dps) Summon Darkglare
+2:33  cooldown    19574.0  Kevynka (dps) Bestial Wrath
+2:55  cooldown     1719.0  Hrwarrka (dps) Recklessness
+2:57  cooldown  1249625.0  Anderska (dps) Zenith
+2:57  cooldown   102560.0  Wgdruidka (dps) Incarnation: Chosen of Elune
+2:57  cooldown   102560.0  Sarsamka (dps) Incarnation: Chosen of Elune
+3:00  cooldown    31884.0  Beneska (dps) Avenging Wrath
+3:00  cooldown    31884.0  Gunnarka (dps) Avenging Wrath
+3:01  cooldown   107574.0  Wgwarrka (dps) Avatar
+3:02  cooldown  1250646.0  Wghuntka (dps) Takedown
+3:02  cooldown    42650.0  Morgrenka (dps) Army of the Dead
+3:03  cooldown   123904.0  Anderska (dps) Invoke Xuen, the White Tiger
+3:03  cooldown    19574.0  Kevynka (dps) Bestial Wrath
+3:04  cooldown   443028.0  Anderska (dps) Celestial Conduit
+3:04  cooldown   446035.0  Wgwarrka (dps) Bladestorm
+3:05  cooldown   446035.0  Hrwarrka (dps) Bladestorm
+3:10  cooldown    51690.0  Maddoxka (dps) Killing Spree
+3:10  cooldown   107574.0  Halseyka (tank) Avatar
+3:18  cooldown    33206.0  Korbanka (healer) Pain Suppression
+3:18  cooldown   443028.0  Jaysonka (healer) Celestial Conduit
+3:19  cooldown    31821.0  Fanleyka (healer) Aura Mastery
+3:20  cooldown    79206.0  Argyllka (dps) Spiritwalker's Grace
+3:23  cooldown   365350.0  Wgmageka (dps) Arcane Surge
+3:34  cooldown    19574.0  Kevynka (dps) Bestial Wrath
+3:35  cooldown   322109.0  Anderska (dps) Touch of Death
+3:38  cooldown     1719.0  Hrwarrka (dps) Recklessness
+3:51  cooldown   388615.0  Jaysonka (healer) Restoral
+3:56  cooldown    13750.0  Maddoxka (dps) Adrenaline Rush
+3:59  cooldown    31884.0  Fanleyka (healer) Avenging Wrath
+4:00  cooldown   288613.0  Gregoryka (dps) Trueshot
+4:01  cooldown    31884.0  Beneska (dps) Avenging Wrath
+4:01  cooldown    31884.0  Gunnarka (dps) Avenging Wrath
+4:05  cooldown    19574.0  Kevynka (dps) Bestial Wrath
+4:05  cooldown   114050.0  Argyllka (dps) Ascendance
+4:12  cooldown   107574.0  Halseyka (tank) Avatar
+4:14  cooldown  1277933.0  Maddoxka (dps) Preparation
+
+Encounter note counts
+key        n
+cooldown  99
+
+Targets
+ entry  name     max_health  health_lost  damage_all  damage_players  players%  all/lost  killed
+257347  Sszorak   429342912    429299052   429299052       429299052     100.0       1.0       1
+
+check: health lost over the targets 429299052, damage_all 429299052, damage_players 429299052; player damage rows (amount only, absorbs and overkill excluded) 429299052
+reference: Warcraft Logs encounter 3420 difficulty 1, 30 kill fights; 2 live queries, 94 cached; 1.0 points
+(times PST (America/Los_Angeles; --utc for UTC); the rows: tools/telemetry/telemetry i1711 encounter 34 --json)
