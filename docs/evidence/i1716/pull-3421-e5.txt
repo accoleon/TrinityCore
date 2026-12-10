@@ -1,0 +1,506 @@
+encounter 5: The Twin Fangs (3421), Raid Finder, map 3004, kill, 5:16 (316.3 s), group 25, started 2026-12-10 06:29:55 PST
+
+Damage done
+player     spec                   role     ilvl  bot    amount     dps  share%  active%  cast/min  deaths  ref_dps  vs_ref  ref_share%  ref_n
+Wgmageud   Mage-Arcane            dps     328.6  bot  46773634  147865     8.1     93.3      45.0       0   237168    0.62         5.8     49
+Argyllud   Shaman-Elemental       dps     327.1  bot  45091170  142547     7.8     81.2     103.6       0   170326    0.84         4.4     20
+Wgwarrud   Warrior-Arms           dps     330.8  bot  38328098  121166     6.6     86.5      47.0       0   284092    0.43         7.5     35
+Hrwarrud   Warrior-Fury           dps     326.9  bot  34712922  109738     6.0     52.1      36.2       1    92984    1.18         2.6     10
+Benesud    Paladin-Retribution    dps     328.2  bot  34469782  108969     6.0     86.0      99.2       0   170275    0.64         4.9     72
+Keelorud   Mage-Frost             dps     331.2  bot  34319706  108495     6.0     92.4      74.4       0   165531    0.66         4.9     20
+Joelud     Warlock-Affliction     dps     328.4  bot  33883393  107115     5.9     82.6     114.0       0   195625    0.55         5.8      8
+Yvesud     Warlock-Affliction     dps     328.4  bot  33082924  104585     5.7     82.1     111.3       0   195625    0.53         5.8      8
+Sarsamud   Druid-Balance          dps     329.9  bot  28533126   90202     4.9     90.9      63.5       0   122189    0.74         4.0     21
+Gunnarud   Paladin-Retribution    dps     328.2  bot  27604138   87265     4.8     75.9      90.3       1   170275    0.51         4.9     72
+Wgdruidud  Druid-Balance          dps     329.9  bot  26557704   83957     4.6     88.3      57.5       0   122189    0.69         4.0     21
+Kevynud    Hunter-BeastMastery    dps     328.4  bot  25568817   80831     4.4     73.8      63.4       0   176475    0.46         4.6     50
+Gregoryud  Hunter-Marksmanship    dps     330.1  bot  24689036   78049     4.3     98.2     199.9       0   183489    0.43         4.9     20
+Kozalud    Evoker-Devastation     dps     328.5  bot  20750844   65600     3.6     80.7      34.9       0   119583    0.55         3.8      8
+Wghuntud   Hunter-Survival        dps     327.3  bot  20318211   64232     3.5     86.1      68.5       1   169169    0.38         5.0      4
+Halseyud   Warrior-Protection     tank    328.4  bot  17799728   56270     3.1     95.4      75.5       0    61663    0.91         2.3      4
+Maddoxud   Rogue-Outlaw           dps     327.5  bot  17400929   55009     3.0     80.1      49.5       0    70567    0.78         1.9      5
+Andersud   Monk-Windwalker        dps     329.3  bot  16923142   53499     2.9     75.7      41.2       0   227765    0.23         6.2     18
+Morgrenud  DeathKnight-Unholy     dps     327.5  bot  15632834   49420     2.7     67.3     108.5       0   151487    0.33         4.1     26
+Agdemud    Shaman-Restoration     healer  328.4  bot   8662021   27383     1.5     84.6      54.2       0    27739    0.99         0.6     27
+Elrondud   DemonHunter-Vengeance  tank    326.3  bot   5914065   18696     1.0     91.8     134.3       0    94316    0.20         2.8      4
+Zenetud    Evoker-Preservation    healer  329.9  bot   5780290   18273     1.0     71.1      34.7       0    18551    0.99         0.5      9
+Korbanud   Priest-Discipline      healer  331.1  bot   5305381   16772     0.9     85.9     120.1       0    21819    0.77         0.6      7
+Fanleyud   Paladin-Holy           healer  327.1  bot   5294697   16738     0.9     77.2      74.9       0    14072    1.19         0.4     41
+Jaysonud   Monk-Mistweaver        healer  327.5  bot   3246050   10262     0.6     32.7      22.8       1    24613    0.42         0.6     13
+
+Healing done
+player     spec                   role     ilvl    amount    hps  share%  overheal%  ref_hps  vs_ref  ref_share%  ref_ovh%  ref_n
+Fanleyud   Paladin-Holy           healer  327.1  24985910  78988    32.1       53.2    99132    0.80        12.8      48.4     41
+Korbanud   Priest-Discipline      healer  331.1  13249709  41886    17.0       45.1    84486    0.50        10.4      44.8      7
+Jaysonud   Monk-Mistweaver        healer  327.5  11157074  35271    14.3       41.0   168223    0.21        19.8      38.5     13
+Agdemud    Shaman-Restoration     healer  328.4  10137449  32047    13.0       31.1   109630    0.29        13.2      36.6     29
+Zenetud    Evoker-Preservation    healer  329.9   7322857  23150     9.4       51.2   136032    0.17        16.2      46.8      9
+Halseyud   Warrior-Protection     tank    328.4   1991796   6297     2.6        8.0    19389    0.32         2.3      30.4      4
+Morgrenud  DeathKnight-Unholy     dps     327.5   1981415   6264     2.5                9594    0.65         1.2      45.5     26
+Gunnarud   Paladin-Retribution    dps     328.2   1466620   4636     1.9       58.9     8202    0.57         1.0      26.6     74
+Benesud    Paladin-Retribution    dps     328.2   1354670   4283     1.7       59.2     8202    0.52         1.0      26.6     74
+Keelorud   Mage-Frost             dps     331.2   1160131   3668     1.5        0.0     5148    0.71         0.6       0.6     19
+Andersud   Monk-Windwalker        dps     329.3    623669   1972     0.8       18.9     5566    0.35         0.7      29.7     18
+Elrondud   DemonHunter-Vengeance  tank    326.3    445450   1408     0.6       88.8    52840    0.03         6.0      45.1      4
+Wgwarrud   Warrior-Arms           dps     330.8    412582   1304     0.5       60.8    15159    0.09         1.9      35.9     35
+Argyllud   Shaman-Elemental       dps     327.1    396560   1254     0.5        0.0     5063    0.25         0.7       7.0     20
+Sarsamud   Druid-Balance          dps     329.9    363495   1149     0.5       87.6     1956    0.59         0.2      14.4     20
+Wghuntud   Hunter-Survival        dps     327.3    307974    974     0.4        0.0     4811    0.20         0.6      12.7      4
+Wgdruidud  Druid-Balance          dps     329.9    232764    736     0.3       79.8     1956    0.38         0.2      14.4     20
+Maddoxud   Rogue-Outlaw           dps     327.5    115572    365     0.1                5437    0.07         0.7      22.9      5
+Yvesud     Warlock-Affliction     dps     328.4     86224    273     0.1       89.3    18140    0.02         2.2      29.5      8
+Joelud     Warlock-Affliction     dps     328.4     50890    161     0.1       95.2    18140    0.01         2.2      29.5      8
+
+Damage taken by player
+player     role     amount  absorbed   dtps  deaths
+Halseyud   tank    5846054   1871628  18481       0
+Elrondud   tank    5594728   1091187  17687       0
+Benesud    dps     4340985    825746  13723       0
+Kozalud    dps     3926634    555759  12413       0
+Gunnarud   dps     3740637    616216  11825       1
+Maddoxud   dps     3710939    393705  11731       0
+Zenetud    healer  3692403    419576  11673       0
+Agdemud    healer  3509145    271272  11093       0
+Korbanud   healer  3494194    414946  11046       0
+Wghuntud   dps     3452226    379865  10914       1
+Wgwarrud   dps     3228743    810549  10207       0
+Sarsamud   dps     3219055    529565  10176       0
+Fanleyud   healer  3152290    568224   9965       0
+Keelorud   dps     2994887   1027642   9468       0
+Jaysonud   healer  2916988    670369   9221       1
+Joelud     dps     2861962    632261   9048       0
+Argyllud   dps     2681145    471010   8476       0
+Gregoryud  dps     2467086    529846   7799       0
+Wgdruidud  dps     2334293    789877   7379       0
+Yvesud     dps     2226527    609299   7039       0
+Wgmageud   dps     2200228    477835   6956       0
+Morgrenud  dps     2153853   2127995   6809       0
+Hrwarrud   dps     2072039    377090   6550       1
+Kevynud    dps     1814101    462974   5735       0
+Andersud   dps     1600093    677362   5058       0
+
+Damage taken by ability (top 10)
+  spell  ability             attacker           amount  share%  absorbed  hits  max_hit  victims
+1294605  Vile Flood          Vexhul           24898920    31.4   2005860   224   139987       19
+1292806  Stir the Depths     Vexhul           14586620    18.4   3707902   367    47392       25
+1290480  Eternal Venom       Vexhul           13924712    17.6   5110766  5431     4056       25
+1293295  Corrosive Spit      Spawn of Vexhul   6787955     8.6    781581    47   161822       19
+1308122  Venomous Emergence  Vexhul            3672202     4.6   1703500    92    44855       25
+1289237  Caustic Deluge      Vexhul            3001145     3.8    505764    33   121214        2
+1290878  Coiling Ichor       Ithraz            2956343     3.7   1096225   170    22411       23
+1290662  Ravenous Feast      Ithraz            2368881     3.0   1187968    62    52639       24
+1289994  Caustic Deluge      Vexhul            2099312     2.6    218706    19   137452        7
+1310371  Stone Breaker       Ithraz            1998109     2.5    564228    12   385848        2
+
+Spells (top 10 per player)
+player     kind    source        spell  name                          amount  share%  hits  crit%     avg  casts  ref_share%  ref_used%
+Agdemud    damage               285452  Lava Burst                   4258552    49.2    43   95.3   99036
+Agdemud    damage               188196  Lightning Bolt               3176967    36.7    40   27.5   79424     40         1.0       51.9
+Agdemud    damage               188389  Flame Shock                  1223787    14.1   223   32.3    5488                8.8       88.9
+Agdemud    damage                    0  Melee                           2715     0.0     5   40.0     543
+Agdemud    heal                  61295  Riptide                      2280853    22.5   316   27.5    7218     32         7.7       65.5
+Agdemud    heal                  73921  Healing Rain                 2220123    21.9   459   27.9    4837     79        27.7       96.6
+Agdemud    heal                  77472  Healing Wave                 1780245    17.6    13   23.1  136942     13
+Agdemud    heal                   1064  Chain Heal                   1606114    15.8    44   31.8   36503      9        18.5      100.0
+Agdemud    heal    pet 3527      52042  Healing Stream Totem         1240810    12.2   174   25.9    7131
+Agdemud    absorb              1300642  Condensation                  505853     5.0   166    0.0    3047
+Yvesud     damage               445474  Wither                       7760553    23.5   549   36.6   14136
+Yvesud     damage              1259790  Unstable Affliction          5180788    15.7   194   34.0   26705     57        14.5       75.0
+Yvesud     damage                  980  Agony                        5034758    15.2   331   33.8   15211     31        16.0      100.0
+Yvesud     damage              1278047  Wrath of Nathreza            4572980    13.8    37   29.7  123594                4.3       50.0
+Yvesud     damage               445736  Blackened Soul               2978881     9.0   164   26.2   18164
+Yvesud     damage                  686  Shadow Bolt                  2001410     6.0    88   35.2   22743     88         0.0       12.5
+Yvesud     damage              1257065  Dark Harvest                 1663784     5.0    28   39.3   59421                0.0       25.0
+Yvesud     damage                48181  Haunt                        1642028     5.0    14   35.7  117288     14         8.5       75.0
+Yvesud     damage               446285  Malevolence                   716140     2.2     9   33.3   79571
+Yvesud     damage               453176  Shadowbolt Volley             605515     1.8    83   30.1    7295     50
+Sarsamud   damage               194153  Starfire                    14997524    52.6   259   32.4   57905    131        15.0       61.9
+Sarsamud   damage                78674  Starsurge                    6111340    21.4    62   25.8   98570     64        13.3       61.9
+Sarsamud   damage               164812  Moonfire                     3454554    12.1   357   24.4    9677
+Sarsamud   damage               164815  Sunfire                      2500253     8.8   355   25.1    7043                9.0       66.7
+Sarsamud   damage               202497  Shooting Stars               1080131     3.8    76   25.0   14212     78         9.0       76.2
+Sarsamud   damage               394047  Goldrinn's Fang               353384     1.2    17   23.5   20787
+Sarsamud   damage               190984  Wrath                          18801     0.1     1    0.0   18801      5
+Sarsamud   damage                    0  Melee                          17139     0.1    14   14.3    1224
+Sarsamud   absorb               385787  Matted Fur                    220405    60.6     5    0.0   44081               16.8       60.0
+Sarsamud   heal                 474683  Aessina's Renewal             143090    39.4    11    0.0   13008                0.0       20.0
+Halseyud   damage                 6572  Revenge                      6231100    35.0   202   35.1   30847    170        13.5      100.0
+Halseyud   damage               435222  Thunder Blast                3277687    18.4    60   31.7   54628     27
+Halseyud   damage               236282  Devastator                   2128733    12.0   212   38.2   10041                6.8       75.0
+Halseyud   damage                23922  Shield Slam                  1518969     8.5    42   28.6   36166     42        19.9      100.0
+Halseyud   damage               435791  Lightning Strike             1325186     7.4    53   34.0   25004               10.7      100.0
+Halseyud   damage                    0  Melee                        1095583     6.2   212   37.3    5168
+Halseyud   damage              1300690  Bloody Rebuke                 851099     4.8   103   33.0    8263                0.0       25.0
+Halseyud   damage                 6343  Thunder Clap                  787815     4.4    18   44.4   43768      6        23.4      100.0
+Halseyud   damage               385954  Shield Charge                 344560     1.9     9    0.0   38284
+Halseyud   damage               260798  Execute                       180621     1.0     4   25.0   45155
+Fanleyud   damage                25912  Holy Shock                   1633279    30.8    55   38.2   29696
+Fanleyud   damage               431380  Dawnlight                    1187310    22.4    94   31.9   12631
+Fanleyud   damage               415091  Shield of the Righteous       977387    18.5    35   37.1   27925     26         0.0       43.9
+Fanleyud   damage               275773  Judgment                      767303    14.5    24   29.2   31971     25        22.5       92.7
+Fanleyud   damage              1241413  Hammer of Wrath               443710     8.4     7   28.6   63387      8         3.4       51.2
+Fanleyud   damage                81297  Consecration                  193087     3.6   235   32.8     822    153
+Fanleyud   damage                    0  Melee                          92621     1.7    46   28.3    2014
+Fanleyud   heal                  85222  Light of Dawn               10640322    42.6   605    0.0   17587     23        10.7       58.5
+Fanleyud   heal                  53652  Beacon of Light              5797120    23.2   568    0.0   10206               13.2       87.8
+Fanleyud   heal                  25914  Holy Shock                   2217112     8.9    23   30.4   96396
+Kevynud    damage               217200  Barbed Shot                  7534502    29.5   243   51.0   31006     41        13.0       98.0
+Kevynud    damage               193455  Cobra Shot                   3502421    13.7    56   83.9   62543     57         8.1       52.0
+Kevynud    damage                   75  Auto Shot                    3057669    12.0   124   33.1   24659      4         0.0       18.0
+Kevynud    damage  pet 42717    321538  Bloodshed                    2701967    10.6   120    0.0   22516
+Kevynud    damage  pet 42717   1264355  Wild Thrash                  2454236     9.6    45   51.1   54539
+Kevynud    damage  pet 42717     83381  Kill Command                 1541036     6.0    44   50.0   35024
+Kevynud    damage  pet 42717    344572  Bestial Wrath                1489333     5.8    20   40.0   74467
+Kevynud    damage  pet 42717    201754  Stomp                        1463545     5.7   105   45.7   13939
+Kevynud    damage  pet 42717     17253  Bite                         1382707     5.4    87   56.3   15893     90
+Kevynud    damage  pet 42717         0  Melee                         425764     1.7   117   56.4    3639
+Jaysonud   damage               468179  Rushing Wind Kick            2011581    62.0    31   25.8   64890               35.4       53.8
+Jaysonud   damage               443038  Celestial Conduit             523584    16.1    18   27.8   29088
+Jaysonud   damage               457917  Courage of the White Tiger    320217     9.9     8   25.0   40027                7.0       53.8
+Jaysonud   damage               228649  Blackout Kick                 154028     4.7    12   33.3   12836
+Jaysonud   damage                    0  Melee                         106598     3.3    17   41.2    6270
+Jaysonud   damage               100780  Tiger Palm                     81434     2.5    13   15.4    6264     13         0.0       30.8
+Jaysonud   damage               100784  Blackout Kick                  48608     1.5     4   25.0   12152      4        10.4       53.8
+Jaysonud   heal                 388615  Restoral                     2093908    18.8    25   20.0   83756      1
+Jaysonud   heal                 119611  Renewing Mist                1793464    16.1   537   27.2    3340                4.0       53.8
+Jaysonud   absorb              1260681  Chi Cocoon                   1633215    14.6   198    0.0    8249
+Hrwarrud   damage              1299944  Rampaging Ruin               4975808    14.3   162   43.8   30715
+Hrwarrud   damage               335098  Crushing Blow                3519176    10.1    26   50.0  135353
+Hrwarrud   damage               201363  Rampage                      2869332     8.3   127   44.1   22593
+Hrwarrud   damage               201364  Rampage                      2507470     7.2   134   42.5   18712
+Hrwarrud   damage               184709  Rampage                      2376810     6.8   137   45.3   17349
+Hrwarrud   damage               446005  Reap the Storm               2294042     6.6    23   39.1   99741                0.0       40.0
+Hrwarrud   damage                    0  Melee                        2092773     6.0   163   27.0   12839
+Hrwarrud   damage               184707  Rampage                      1936903     5.6   139   36.7   13935
+Hrwarrud   damage               335100  Crushing Blow                1877720     5.4    26   57.7   72220
+Hrwarrud   damage                96103  Raging Blow                  1580595     4.6    19   31.6   83189
+Morgrenud  damage  pet 237409        0  Melee                        6685409    42.8   519   46.6   12881
+Morgrenud  damage                    0  Melee                        2714961    17.4   186   34.9   14597
+Morgrenud  damage                55090  Scourge Strike                920455     5.9    78   33.3   11801     40         0.0       11.5
+Morgrenud  damage              1240996  Dread Plague                  855964     5.5   127   40.9    6740                9.0       73.1
+Morgrenud  damage               433895  Vampiric Strike               799156     5.1    31   29.0   25779     16         0.0        7.7
+Morgrenud  damage               191587  Virulent Plague               682197     4.4   249   39.0    2740                7.2       61.5
+Morgrenud  damage                47632  Death Coil                    679670     4.3    35   25.7   19419                0.0       19.2
+Morgrenud  damage  pet 26125         0  Melee                         474031     3.0   132   37.1    3591
+Morgrenud  damage              1242172  Necrotic Coil                 416765     2.7    22   40.9   18944
+Morgrenud  damage               343294  Soul Reaper                   347408     2.2     7   42.9   49630      7
+Zenetud    damage               361500  Living Flame                 3008525    52.0    36   41.7   83570
+Zenetud    damage               356995  Disintegrate                 1498774    25.9    48   29.2   31224     12         0.0       44.4
+Zenetud    damage               357209  Fire Breath                  1138847    19.7    91   41.8   12515
+Zenetud    damage               362969  Azure Strike                   71560     1.2     4   50.0   17890      2         0.0       11.1
+Zenetud    damage                    0  Melee                          62584     1.1    79   24.1     792
+Zenetud    heal                 355941  Dream Breath                 3136056    42.8   628    0.0    4994
+Zenetud    heal                 361509  Living Flame                 1617673    22.1    26   23.1   62218
+Zenetud    heal                 355916  Emerald Blossom               830538    11.3    45   37.8   18456     10
+Zenetud    heal                 363534  Rewind                        414859     5.7   138    0.0    3006      1         0.0       11.1
+Zenetud    heal                1256581  Merithra's Blessing           306806     4.2    50    0.0    6136     11         8.9       88.9
+Kozalud    damage               356995  Disintegrate                 7894495    38.0   285   29.5   27700     42        42.8      100.0
+Kozalud    damage               434481  Bombardments                 3001806    14.5   119   25.2   25225                5.7       62.5
+Kozalud    damage               359077  Eternity Surge               2889947    13.9    89   21.3   32471
+Kozalud    damage              1265804  Shattering Star              2495063    12.0    89   28.1   28034
+Kozalud    damage               361500  Living Flame                 1861178     9.0    66   30.3   28200
+Kozalud    damage               353759  Deep Breath                   768426     3.7    24   25.0   32018
+Kozalud    damage               441172  Melt Armor                    710913     3.4    37   35.1   19214
+Kozalud    damage               357209  Fire Breath                   646724     3.1    96   26.0    6737
+Kozalud    damage               362969  Azure Strike                  465278     2.2    26   19.2   17895     15         0.0       37.5
+Kozalud    damage                    0  Melee                          17014     0.1    22   18.2     773
+Wgwarrud   damage               260798  Execute                      7352266    19.2    79   51.9   93067
+Wgwarrud   damage                12294  Mortal Strike                5678242    14.8    86   32.6   66026     47        15.0      100.0
+Wgwarrud   damage              1269383  Heroic Strike                5270071    13.7    61   36.1   86395     31         9.0       74.3
+Wgwarrud   damage                 7384  Overpower                    5222567    13.6    82   52.4   63690     44        11.3       71.4
+Wgwarrud   damage                    0  Melee                        2915841     7.6   126   39.7   23142
+Wgwarrud   damage               445579  Slayer's Strike              2725797     7.1    43   32.6   63391                0.0       11.4
+Wgwarrud   damage               446005  Reap the Storm               2591118     6.8    45   26.7   57580                6.9       51.4
+Wgwarrud   damage              1300660  Concussive Slam              2119839     5.5   135   48.1   15703
+Wgwarrud   damage                50622  Bladestorm                   1927489     5.0    48   50.0   40156
+Wgwarrud   damage               262115  Deep Wounds                  1338797     3.5   289   41.5    4633                0.0        2.9
+Wghuntud   damage  pet 42722   1251779  Strike As One                4581167    22.5   218   29.4   21015
+Wghuntud   damage               186270  Raptor Strike                3864761    19.0    78   39.7   49548     78        19.9      100.0
+Wghuntud   damage  pet 42722    259277  Kill Command                 3059347    15.1    80   28.8   38242
+Wghuntud   damage               265157  Wildfire Bomb                2689864    13.2    52   36.5   51728
+Wghuntud   damage                    0  Melee                        1743559     8.6   101   24.8   17263
+Wghuntud   damage               269747  Wildfire Bomb                1471969     7.2   294   32.3    5007
+Wghuntud   damage              1261215  Boomstick                    1469456     7.2    36   27.8   40818                7.9       75.0
+Wghuntud   damage  pet 42722     17253  Bite                          521877     2.6    75   29.3    6958     82
+Wghuntud   damage              1266081  Moonlight Chakram             355775     1.8    21   23.8   16942
+Wghuntud   damage  pet 42722         0  Melee                         351878     1.7   107   31.8    3289
+Wgdruidud  damage               194153  Starfire                    14205234    53.5   246   32.9   57745    125        15.0       61.9
+Wgdruidud  damage                78674  Starsurge                    5725920    21.6    58   27.6   98723     61        13.3       61.9
+Wgdruidud  damage               164812  Moonfire                     3077859    11.6   321   22.7    9588
+Wgdruidud  damage               164815  Sunfire                      2174215     8.2   303   28.4    7176                9.0       66.7
+Wgdruidud  damage               202497  Shooting Stars                846062     3.2    55   32.7   15383     56         9.0       76.2
+Wgdruidud  damage               394047  Goldrinn's Fang               445127     1.7    22   18.2   20233
+Wgdruidud  damage               190984  Wrath                          80100     0.3     2  100.0   40050      4
+Wgdruidud  damage                    0  Melee                           3187     0.0     2   50.0    1594
+Wgdruidud  heal                 474683  Aessina's Renewal             232764   100.0    11    0.0   21160                0.0       20.0
+Wgmageud   damage                 7268  Arcane Missiles             12205019    26.1   404   22.3   30210               32.9      100.0
+Wgmageud   damage              1295924  Prismatic Bolt              10039507    21.5    28   25.0  358554     29        17.3       93.9
+Wgmageud   damage                44425  Arcane Barrage               8471165    18.1   149   23.5   56853     79        22.1      100.0
+Wgmageud   damage               210833  Touch of the Magi            4920390    10.5     8    0.0  615049                5.5       65.3
+Wgmageud   damage              1295939  Prismatic Bolt               4264766     9.1    28   10.7  152313
+Wgmageud   damage               153640  Arcane Orb                   2737891     5.9    99   31.3   27655
+Wgmageud   damage                30451  Arcane Blast                 2220733     4.7    36   11.1   61687     36         0.0       32.7
+Wgmageud   damage               450499  Arcane Barrage                537479     1.1    40    0.0   13437
+Wgmageud   damage               450461  Pyroblast                     353041     0.8    23    0.0   15350
+Wgmageud   damage               453326  Arcane Surge                  266070     0.6     8    0.0   33259
+Andersud   damage               185099  Rising Sun Kick              2747984    16.2    32   40.6   85874
+Andersud   damage               451839  Dual Threat                  2055174    12.1    26   30.8   79045                4.9       83.3
+Andersud   damage               100780  Tiger Palm                   1723496    10.2    53   39.6   32519     53         0.0        5.6
+Andersud   damage               100784  Blackout Kick                1641897     9.7    44   25.0   37316     44         0.0       22.2
+Andersud   damage               322109  Touch of Death               1390192     8.2     2    0.0  695096      2
+Andersud   damage                    0  Melee                        1257529     7.4    76   44.7   16546
+Andersud   damage               107270  Spinning Crane Kick          1154501     6.8    34   32.4   33956               25.2       66.7
+Andersud   damage               228649  Blackout Kick                 884021     5.2    82   24.4   10781
+Andersud   damage               468179  Rushing Wind Kick             879145     5.2     5   80.0  175829                0.0       22.2
+Andersud   damage               457917  Courage of the White Tiger    743109     4.4    27   11.1   27523
+Argyllud   damage               117014  Elemental Blast             12348222    27.4    47   63.8  262728     34        17.9       80.0
+Argyllud   damage               188196  Lightning Bolt               6035210    13.4    83   55.4   72713     84         3.3       50.0
+Argyllud   damage               285452  Lava Burst                   4601978    10.2    78   97.4   59000
+Argyllud   damage  pet 221177   447419  Lava Burst                   4053939     9.0   191  100.0   21225
+Argyllud   damage               120588  Elemental Blast Overload     3609806     8.0    37   51.4   97562
+Argyllud   damage               188389  Flame Shock                  3088552     6.8   348   50.0    8875                0.0       40.0
+Argyllud   damage               188443  Chain Lightning              2388700     5.3    74   63.5   32280     26         0.0       45.0
+Argyllud   damage  pet 221177   447425  Chain Lightning              1787939     4.0    71   45.1   25182
+Argyllud   damage               285466  Lava Burst Overload          1755110     3.9    84  100.0   20894
+Argyllud   damage                45297  Chain Lightning Overload     1454890     3.2   155   51.0    9386
+Joelud     damage               445474  Wither                       7438730    22.0   540   37.4   13775
+Joelud     damage              1259790  Unstable Affliction          5781037    17.1   203   34.5   28478     58        14.5       75.0
+Joelud     damage                  980  Agony                        4827061    14.2   330   34.2   14627     31        16.0      100.0
+Joelud     damage              1278047  Wrath of Nathreza            4813104    14.2    42   21.4  114598                4.3       50.0
+Joelud     damage               445736  Blackened Soul               3000072     8.9   168   23.2   17858
+Joelud     damage              1257065  Dark Harvest                 2086294     6.2    36   36.1   57953                0.0       25.0
+Joelud     damage                  686  Shadow Bolt                  1945812     5.7    86   31.4   22626     87         0.0       12.5
+Joelud     damage                48181  Haunt                        1629208     4.8    14   28.6  116372     15         8.5       75.0
+Joelud     damage               446285  Malevolence                   726098     2.1     9   44.4   80678
+Joelud     damage               453176  Shadowbolt Volley             615333     1.8    87   24.1    7073     49
+Gunnarud   damage               383328  Final Verdict                4824545    17.5    77   37.7   62656     77         0.0       38.9
+Gunnarud   damage               408385  Crusading Strikes            4239313    15.4   252   37.3   16823                0.0       38.9
+Gunnarud   damage               431380  Dawnlight                    4230068    15.3   195   39.0   21693
+Gunnarud   damage               383346  Expurgation                  2627912     9.5   261   37.5   10069    106
+Gunnarud   damage                24275  Hammer of Wrath              2599436     9.4    53   50.9   49046     26         0.0       19.4
+Gunnarud   damage              1306923  Divine Arbiter               2235703     8.1    24   29.2   93154                9.0       61.1
+Gunnarud   damage                20271  Judgment                     1623705     5.9    50   28.0   32474     27         0.0        4.2
+Gunnarud   damage               184575  Blade of Justice             1326302     4.8    55   32.7   24115     55        15.7       97.2
+Gunnarud   damage                53385  Divine Storm                 1049579     3.8    28   39.3   37485     23        12.8       77.8
+Gunnarud   damage               255937  Wake of Ashes                 563302     2.0    14   71.4   40236     10         0.0        2.8
+Korbanud   damage                  585  Smite                        1797213    33.9   106   23.6   16955    106        14.7      100.0
+Korbanud   damage                47666  Penance                      1719013    32.4   176   21.0    9767
+Korbanud   damage                 8092  Mind Blast                    672569    12.7    14   14.3   48041     14         6.0       57.1
+Korbanud   damage                  589  Shadow Word: Pain             448848     8.5   154   29.9    2915     19        17.1      100.0
+Korbanud   damage                32379  Shadow Word: Death            374251     7.1    10    0.0   37425     10
+Korbanud   damage               447448  Entropic Rift                 185742     3.5    57   33.3    3259     57
+Korbanud   damage               132157  Holy Nova                     107646     2.0     7   42.9   15378      5
+Korbanud   damage                    0  Melee                             99     0.0     1    0.0      99
+Korbanud   absorb              1253593  Void Shield                  7264109    54.8  1031    0.0    7046      9        17.5       71.4
+Korbanud   absorb                   17  Power Word: Shield           1899187    14.3   242    0.0    7848     31
+Elrondud   damage                    0  Melee                        1403884    23.7   216   37.5    6499
+Elrondud   damage               228478  Soul Cleave                   819385    13.9    65   32.3   12606
+Elrondud   damage               389860  Sigil of Spite                771704    13.0     8   25.0   96463      4
+Elrondud   damage               225921  Fracture                      580647     9.8    68   41.2    8539
+Elrondud   damage               258922  Immolation Aura               553975     9.4   314   43.6    1764
+Elrondud   damage               225919  Fracture                      529999     9.0    68   26.5    7794
+Elrondud   damage               204598  Sigil of Flame                332840     5.6    56   35.7    5944      6
+Elrondud   damage               212105  Fel Devastation               305166     5.2    80   26.2    3815
+Elrondud   damage               204021  Fiery Brand                   210451     3.6     6   33.3   35075      6
+Elrondud   damage               346665  Throw Glaive                  159604     2.7    85   32.9    1878
+Keelorud   damage              1246949  Shatter                     16399297    47.8  1569   38.9   10452               34.4      100.0
+Keelorud   damage               228600  Glacial Spike               10292575    30.0    47   38.3  218991
+Keelorud   damage               228598  Ice Lance                    3673815    10.7   200   25.5   18369
+Keelorud   damage               205021  Ray of Frost                 3188117     9.3    40   10.0   79703      5         0.0       35.0
+Keelorud   damage               190357  Blizzard                      765711     2.2    97   30.9    7894     44
+Keelorud   damage                    0  Melee                            191     0.0     2    0.0      96
+Keelorud   absorb                11426  Ice Barrier                   618591    53.3    38    0.0   16279      2        93.4       94.7
+Keelorud   heal                 414658  Ice Cold                      541540    46.7    20    0.0   27077      1
+Maddoxud   damage                86392  Main Gauche                  4679758    26.9   311   38.6   15047                8.4       60.0
+Maddoxud   damage                 2098  Dispatch                     3816960    21.9    83   49.4   45987     83         9.2      100.0
+Maddoxud   damage               185763  Pistol Shot                  3039052    17.5   165   68.5   18418     55         0.0       40.0
+Maddoxud   damage                    0  Melee                        3012430    17.3   348   48.9    8656
+Maddoxud   damage               193315  Sinister Strike              1031991     5.9    88   50.0   11727     88         0.0       40.0
+Maddoxud   damage               315341  Between the Eyes              960809     5.5     8   87.5  120101      8         0.0       40.0
+Maddoxud   damage               197834  Sinister Strike               656697     3.8    55   47.3   11940
+Maddoxud   damage                 8680  Wound Poison                  203232     1.2   312   37.8     651
+Maddoxud   absorb                31230  Cheat Death                   115572   100.0     1    0.0  115572
+Benesud    damage               431380  Dawnlight                    6207317    18.0   264   45.1   23513
+Benesud    damage               383328  Final Verdict                6033198    17.5    94   31.9   64183     94         0.0       38.9
+Benesud    damage               408385  Crusading Strikes            5064921    14.7   292   36.0   17346                0.0       38.9
+Benesud    damage              1306923  Divine Arbiter               4353112    12.6    40   35.0  108828                9.0       61.1
+Benesud    damage                24275  Hammer of Wrath              2830226     8.2    55   56.4   51459     27         0.0       19.4
+Benesud    damage               383346  Expurgation                  2378198     6.9   233   34.3   10207    106
+Benesud    damage                53385  Divine Storm                 2017534     5.9    48   47.9   42032     28        12.8       77.8
+Benesud    damage                20271  Judgment                     1649824     4.8    54   18.5   30552     27         0.0        4.2
+Benesud    damage               184575  Blade of Justice             1395405     4.0    56   30.4   24918     56        15.7       97.2
+Benesud    damage               255937  Wake of Ashes                 458718     1.3    13   38.5   35286     10         0.0        2.8
+Gregoryud  damage                19434  Aimed Shot                   4351245    17.6    36   58.3  120868     36        18.0       95.0
+Gregoryud  damage               185358  Arcane Shot                  3927611    15.9    79   50.6   49717     80         0.0       25.0
+Gregoryud  damage               257045  Rapid Fire                   3923589    15.9   220   54.5   17834    232        14.3      100.0
+Gregoryud  damage                   75  Auto Shot                    3752014    15.2   112   76.8   33500      7         0.0       10.0
+Gregoryud  damage               257620  Multi-Shot                   2390420     9.7    75   54.7   31872     29         0.0       30.0
+Gregoryud  damage                56641  Steady Shot                  1873201     7.6    36   61.1   52033     37
+Gregoryud  damage               212431  Explosive Shot               1823373     7.4    40   55.0   45584     10        18.3      100.0
+Gregoryud  damage               269576  Master Marksman              1213822     4.9   109    0.0   11136    270         6.9       55.0
+Gregoryud  damage                53351  Kill Shot                    1034488     4.2     8   62.5  129311      9
+Gregoryud  damage  pet 42717     17253  Bite                          217987     0.9    68   48.5    3206     78
+
+Deaths
+t     player      spell  ability     killer
+2:57  Hrwarrud  1294605  Vile Flood  Vexhul
+2:58  Wghuntud  1294605  Vile Flood  Vexhul
+2:59  Gunnarud  1294605  Vile Flood  Vexhul
+2:59  Jaysonud  1294605  Vile Flood  Vexhul
+
+Encounter notes (boss script lines, raid cooldowns)
+t     key           value  text
+0:00  cooldown    32182.0  Argyllud (dps) Heroism
+0:01  cooldown    31884.0  Benesud (dps) Avenging Wrath
+0:01  cooldown    31884.0  Gunnarud (dps) Avenging Wrath
+0:03  cooldown   446035.0  Hrwarrud (dps) Bladestorm
+0:06  cooldown   357210.0  Kozalud (dps) Deep Breath
+0:11  cooldown   107574.0  Halseyud (tank) Avatar
+0:13  cooldown    19574.0  Kevynud (dps) Bestial Wrath
+0:13  cooldown     1719.0  Hrwarrud (dps) Recklessness
+0:38  cooldown   123904.0  Andersud (dps) Invoke Xuen, the White Tiger
+0:38  cooldown    13750.0  Maddoxud (dps) Adrenaline Rush
+0:38  cooldown   107574.0  Wgwarrud (dps) Avatar
+0:39  cooldown   443028.0  Andersud (dps) Celestial Conduit
+0:39  cooldown    42650.0  Morgrenud (dps) Army of the Dead
+0:40  cooldown   446035.0  Wgwarrud (dps) Bladestorm
+0:43  cooldown    19574.0  Kevynud (dps) Bestial Wrath
+0:44  cooldown    79206.0  Argyllud (dps) Spiritwalker's Grace
+0:46  cooldown   381989.0  Maddoxud (dps) Keep It Rolling
+0:50  cooldown    51690.0  Maddoxud (dps) Killing Spree
+0:52  cooldown  1249625.0  Andersud (dps) Zenith
+0:59  cooldown   443028.0  Jaysonud (healer) Celestial Conduit
+1:00  cooldown   107574.0  Halseyud (tank) Avatar
+1:00  cooldown    31884.0  Fanleyud (healer) Avenging Wrath
+1:01  cooldown    31884.0  Benesud (dps) Avenging Wrath
+1:01  cooldown    31884.0  Gunnarud (dps) Avenging Wrath
+1:02  cooldown   114050.0  Argyllud (dps) Ascendance
+1:02  cooldown   288613.0  Gregoryud (dps) Trueshot
+1:05  cooldown   365350.0  Wgmageud (dps) Arcane Surge
+1:10  cooldown     1719.0  Hrwarrud (dps) Recklessness
+1:14  cooldown    19574.0  Kevynud (dps) Bestial Wrath
+1:15  cooldown  1250646.0  Wghuntud (dps) Takedown
+1:19  cooldown   370553.0  Kozalud (dps) Tip the Scales
+1:22  cooldown   102560.0  Wgdruidud (dps) Incarnation: Chosen of Elune
+1:22  cooldown   102560.0  Sarsamud (dps) Incarnation: Chosen of Elune
+1:28  cooldown   205180.0  Joelud (dps) Summon Darkglare
+1:30  cooldown   187827.0  Elrondud (tank) Metamorphosis
+1:30  cooldown   116849.0  Jaysonud (healer) Life Cocoon
+1:31  cooldown   205180.0  Yvesud (dps) Summon Darkglare
+1:39  cooldown   446035.0  Hrwarrud (dps) Bladestorm
+1:45  cooldown    19574.0  Kevynud (dps) Bestial Wrath
+1:45  cooldown     1719.0  Hrwarrud (dps) Recklessness
+2:00  cooldown    79206.0  Argyllud (dps) Spiritwalker's Grace
+2:01  cooldown    31884.0  Benesud (dps) Avenging Wrath
+2:01  cooldown   375087.0  Kozalud (dps) Dragonrage
+2:01  cooldown    31884.0  Gunnarud (dps) Avenging Wrath
+2:08  cooldown   123904.0  Andersud (dps) Invoke Xuen, the White Tiger
+2:08  cooldown   107574.0  Wgwarrud (dps) Avatar
+2:09  cooldown   443028.0  Andersud (dps) Celestial Conduit
+2:09  cooldown   107574.0  Halseyud (tank) Avatar
+2:10  cooldown   357210.0  Kozalud (dps) Deep Breath
+2:10  cooldown    42650.0  Morgrenud (dps) Army of the Dead
+2:11  cooldown   446035.0  Wgwarrud (dps) Bladestorm
+2:15  cooldown    19574.0  Kevynud (dps) Bestial Wrath
+2:21  cooldown  1249625.0  Andersud (dps) Zenith
+2:23  cooldown     1719.0  Hrwarrud (dps) Recklessness
+2:40  cooldown   365350.0  Wgmageud (dps) Arcane Surge
+2:43  cooldown   443028.0  Jaysonud (healer) Celestial Conduit
+2:45  cooldown  1250646.0  Wghuntud (dps) Takedown
+2:46  cooldown    19574.0  Kevynud (dps) Bestial Wrath
+2:53  cooldown      633.0  Fanleyud (healer) Lay on Hands
+2:53  cooldown   116849.0  Jaysonud (healer) Life Cocoon
+2:53  cooldown     1719.0  Hrwarrud (dps) Recklessness
+2:53  cooldown    33206.0  Korbanud (healer) Pain Suppression
+2:53  cooldown   388615.0  Jaysonud (healer) Restoral
+2:55  cooldown    33206.0  Korbanud (healer) Pain Suppression
+2:56  cooldown   104773.0  Joelud (dps) Unending Resolve
+2:56  cooldown   109304.0  Wghuntud (dps) Exhilaration
+2:56  cooldown     5277.0  Maddoxud (dps) Evasion
+2:56  cooldown   363534.0  Zenetud (healer) Rewind
+2:57  cooldown   363916.0  Kozalud (dps) Obsidian Scales
+2:58  cooldown   363916.0  Zenetud (healer) Obsidian Scales
+2:58  cooldown      633.0  Benesud (dps) Lay on Hands
+2:58  cooldown   414658.0  Keelorud (dps) Ice Cold
+2:58  cooldown   363916.0  Kozalud (dps) Obsidian Scales
+2:58  cooldown   115203.0  Jaysonud (healer) Fortifying Brew
+2:58  cooldown    61999.0  Morgrenud (dps) Raise Ally
+2:58  cooldown    19236.0  Korbanud (healer) Desperate Prayer
+2:59  cooldown   363916.0  Zenetud (healer) Obsidian Scales
+3:00  cooldown   108271.0  Agdemud (healer) Astral Shift
+3:00  cooldown    31821.0  Fanleyud (healer) Aura Mastery
+3:01  cooldown    31884.0  Fanleyud (healer) Avenging Wrath
+3:01  cooldown    31884.0  Benesud (dps) Avenging Wrath
+3:02  cooldown   114050.0  Argyllud (dps) Ascendance
+3:02  cooldown   288613.0  Gregoryud (dps) Trueshot
+3:03  cooldown  1277933.0  Maddoxud (dps) Preparation
+3:15  cooldown   107574.0  Halseyud (tank) Avatar
+3:16  cooldown    19574.0  Kevynud (dps) Bestial Wrath
+3:22  cooldown   102560.0  Wgdruidud (dps) Incarnation: Chosen of Elune
+3:22  cooldown   102560.0  Sarsamud (dps) Incarnation: Chosen of Elune
+3:29  cooldown   205180.0  Joelud (dps) Summon Darkglare
+3:31  cooldown   205180.0  Yvesud (dps) Summon Darkglare
+3:31  cooldown   370553.0  Kozalud (dps) Tip the Scales
+3:32  cooldown   322109.0  Andersud (dps) Touch of Death
+3:34  cooldown    79206.0  Argyllud (dps) Spiritwalker's Grace
+3:34  cooldown    51690.0  Maddoxud (dps) Killing Spree
+3:37  cooldown    20484.0  Wgdruidud (dps) Rebirth
+3:37  cooldown      633.0  Gunnarud (dps) Lay on Hands
+3:37  cooldown    31884.0  Gunnarud (dps) Avenging Wrath
+3:38  cooldown    13750.0  Maddoxud (dps) Adrenaline Rush
+3:38  cooldown   123904.0  Andersud (dps) Invoke Xuen, the White Tiger
+3:38  cooldown   107574.0  Wgwarrud (dps) Avatar
+3:39  cooldown   443028.0  Andersud (dps) Celestial Conduit
+3:41  cooldown    42650.0  Morgrenud (dps) Army of the Dead
+3:42  cooldown   446035.0  Wgwarrud (dps) Bladestorm
+3:46  cooldown    19574.0  Kevynud (dps) Bestial Wrath
+3:51  cooldown  1249625.0  Andersud (dps) Zenith
+3:53  cooldown   357210.0  Kozalud (dps) Deep Breath
+4:01  cooldown    31884.0  Benesud (dps) Avenging Wrath
+4:02  cooldown   375087.0  Kozalud (dps) Dragonrage
+4:12  cooldown   365350.0  Wgmageud (dps) Arcane Surge
+4:13  cooldown   107574.0  Halseyud (tank) Avatar
+4:16  cooldown  1250646.0  Wghuntud (dps) Takedown
+4:16  cooldown    19574.0  Kevynud (dps) Bestial Wrath
+4:37  cooldown    31884.0  Gunnarud (dps) Avenging Wrath
+4:47  cooldown    19574.0  Kevynud (dps) Bestial Wrath
+4:51  cooldown    79206.0  Argyllud (dps) Spiritwalker's Grace
+5:01  cooldown    31884.0  Fanleyud (healer) Avenging Wrath
+5:01  cooldown    31884.0  Benesud (dps) Avenging Wrath
+5:02  cooldown   322109.0  Andersud (dps) Touch of Death
+5:02  cooldown   288613.0  Gregoryud (dps) Trueshot
+5:05  cooldown   114050.0  Argyllud (dps) Ascendance
+5:08  cooldown   107574.0  Halseyud (tank) Avatar
+5:08  cooldown   107574.0  Wgwarrud (dps) Avatar
+5:09  cooldown   123904.0  Andersud (dps) Invoke Xuen, the White Tiger
+5:09  cooldown   443028.0  Andersud (dps) Celestial Conduit
+5:11  cooldown    42650.0  Morgrenud (dps) Army of the Dead
+5:13  cooldown   446035.0  Wgwarrud (dps) Bladestorm
+
+Encounter note counts
+key         n
+cooldown  126
+
+Targets
+ entry  name                 max_health  health_lost  damage_all  damage_players  players%  all/lost  killed
+257368  Ithraz                267146704    267146704   267146704       267146704     100.0       1.0       1
+257361  Vexhul                267146704    267145268   267145268       267145268     100.0       1.0       1
+269071  Hatchling of Vexhul     4575934      4575934     4575934         4575934     100.0       1.0       1
+269071  Hatchling of Vexhul     4575934      4575934     4575934         4575934     100.0       1.0       1
+269071  Hatchling of Vexhul     4575934      4575934     4575934         4575934     100.0       1.0       1
+264023  Spawn of Vexhul         2385239      2385239     2385239         2385239     100.0       1.0       1
+264023  Spawn of Vexhul         2385239      2385239     2385239         2385239     100.0       1.0       1
+264023  Spawn of Vexhul         2385239      2385239     2385239         2385239     100.0       1.0       1
+264023  Spawn of Vexhul         2385239      2385239     2385239         2385239     100.0       1.0       1
+264023  Spawn of Vexhul         2385239      2385239     2385239         2385239     100.0       1.0       1
+264023  Spawn of Vexhul         2385239      2385239     2385239         2385239     100.0       1.0       1
+264023  Spawn of Vexhul         2385239      2385239     2385239         2385239     100.0       1.0       1
+264023  Spawn of Vexhul         2385239      2385239     2385239         2385239     100.0       1.0       1
+264023  Spawn of Vexhul         2385239      2385239     2385239         2385239     100.0       1.0       1
+264023  Spawn of Vexhul         2385239      2385239     2385239         2385239     100.0       1.0       1
+264023  Spawn of Vexhul         2385239      2385239     2385239         2385239     100.0       1.0       1
+264023  Spawn of Vexhul         2385239      2385239     2385239         2385239     100.0       1.0       1
+
+check: health lost over the targets 576642642, damage_all 576642642, damage_players 576642642; player damage rows (amount only, absorbs and overkill excluded) 576642642
+reference: Warcraft Logs encounter 3421 difficulty 1, 30 kill fights; 2 live queries, 94 cached; 1.0 points
+(times PST (America/Los_Angeles; --utc for UTC); the rows: tools/telemetry/telemetry i1716 encounter 5 --json)
