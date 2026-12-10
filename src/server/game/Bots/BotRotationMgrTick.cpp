@@ -4756,6 +4756,12 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
                 castTarget->GetPositionZ(), "gap_closer"))
             continue;
 
+        // A charge or leap is not started while the bot walks out of an encounter cast aimed at it: a Charge back to its
+        // victim undoes the walk.
+        if (SpellMovesCaster(castInfo))
+            if (BotAI const* const walker = dynamic_cast<BotAI const*>(bot->GetAI()); walker && walker->IsEncounterWalkingOut())
+                continue;
+
         // A charge or leap that lands inside an engaged encounter's no-go disk (a well that hurts whoever stands in it)
         // is not started: the core lands it at the target's point, and the walk goes on to the next rule.
         if (SpellLandsCaster(castInfo) && castTarget && castTarget != bot)

@@ -663,6 +663,10 @@ private:
     /// A point move to (x, y, z) that goes round the encounter's no-go disk (re-issued at most every 500 ms or on a
     /// new point).
     void EncounterMoveTo(float x, float y, float z, char const* why, bool hazards = true);
+public:
+    /// True while the bot walks out of an encounter cast aimed at it (`UpdateEncounterWalkOut`).
+    bool IsEncounterWalkingOut() const { return _encounterWalkOut; }
+private:
     /// Every 5 s in an encounter with a no-go disk: the member's and the boss's distance from its centre.
     void SampleEncounterStand();
     /// While the boss carries the encounter's shield aura, the marked priority add a tank fights instead; nullptr else.
