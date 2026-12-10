@@ -5059,6 +5059,31 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
             continue;
         }
 
+        // A raid buff (Fortitude, Arcane Intellect, Battle Shout, Mark of the Wild, Skyfury) recast while the same
+        // members within its reach still lack it changes nothing: a repeat waits a minute, any repeat ten seconds.
+        if (spellId == 21562 || spellId == 1459 || spellId == 6673 || spellId == 1126 || spellId == 462854)
+        {
+            uint32 lacking = 0;
+            if (Group const* const group = bot->GetGroup())
+            {
+                for (GroupReference const& reference : group->GetMembers())
+                {
+                    Player const* const member = reference.GetSource();
+                    if (member && member->IsAlive() && member->GetMap() == bot->GetMap() && bot->GetDistance(member) <= 40.0f
+                        && !member->HasAura(spellId))
+                        ++lacking;
+                }
+            }
+            else if (!bot->HasAura(spellId))
+                lacking = 1;
+            static std::unordered_map<uint64, std::pair<uint32, uint32>> raidBuffCasts;
+            uint32 const nowMs = GameTime::GetGameTimeMS();
+            auto& last = raidBuffCasts[bot->GetGUID().GetCounter() * 1000003ull + spellId];
+            if (last.first && getMSTimeDiff(last.first, nowMs) < (last.second == lacking ? 60000u : 10000u))
+                continue;
+            last = { nowMs ? nowMs : 1, lacking };
+        }
+
         // An instant spell applies its damage inside `CastSpell`, so the verifier's baseline is read
         // here, before the cast, not after it.
         uint64 const healthBeforeCast = castTarget->GetHealth();

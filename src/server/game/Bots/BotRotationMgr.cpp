@@ -1890,7 +1890,11 @@ namespace BotRotationDsl
                 case G_ElemDeadlyByAbility:
                 case G_ElemExternalClaimed:
                     return Value::Num(unit ? TimelineGate(gate, unit) : 0);
-                case G_ElemDistance:     return Value::Num(unit ? ctx.Source.ElementFactOf(ctx.Bot, unit, ElementFact::Distance) : 0);
+                case G_ElemDistance:
+                    // A party member is not a target-block candidate: its distance is read off the bot.
+                    if (unit && ctx.Bot && unit->GetTypeId() == TYPEID_PLAYER)
+                        return Value::Num(int64(ctx.Bot->GetDistance(unit)));
+                    return Value::Num(unit ? ctx.Source.ElementFactOf(ctx.Bot, unit, ElementFact::Distance) : 0);
                 case G_ElemPack:         return Value::Num(unit ? ctx.Source.ElementFactOf(ctx.Bot, unit, ElementFact::Pack) : 0);
                 case G_ElemIsObjective:  return Value::Num(unit ? ctx.Source.ElementFactOf(ctx.Bot, unit, ElementFact::IsObjective) : 0);
                 case G_ElemAttackingMe:  return Value::Num(unit ? ctx.Source.ElementFactOf(ctx.Bot, unit, ElementFact::AttackingMe) : 0);
