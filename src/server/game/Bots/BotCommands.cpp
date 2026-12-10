@@ -1520,7 +1520,8 @@ public:
             float(apd->ModDamageDonePercent[4]), float(apd->ModDamageDonePercent[5]), float(apd->ModDamageDonePercent[6]),
             bot->GetTotalAuraModifier(SPELL_AURA_MOD_VERSATILITY)));
         for (AuraType type : { SPELL_AURA_MOD_TOTAL_STAT_PERCENTAGE, SPELL_AURA_MOD_STAT, SPELL_AURA_MOD_PERCENT_STAT, SPELL_AURA_MOD_DAMAGE_PERCENT_DONE,
-                 SPELL_AURA_MOD_VERSATILITY, SPELL_AURA_MOD_RATING, SPELL_AURA_MOD_SPELL_POWER_PCT, SPELL_AURA_MOD_ATTACK_POWER_PCT })
+                 SPELL_AURA_MOD_VERSATILITY, SPELL_AURA_MOD_RATING, SPELL_AURA_MOD_SPELL_POWER_PCT, SPELL_AURA_MOD_ATTACK_POWER_PCT,
+                 SPELL_AURA_MOD_MELEE_RANGED_CASTING_HASTE, SPELL_AURA_MOD_MELEE_HASTE_NO_REGEN, SPELL_AURA_MOD_MELEE_HASTE })
             for (AuraEffect const* aurEff : bot->GetAuraEffectsByType(type))
                 handler->SendSysMessage(Trinity::StringFormat("  aura {} '{}' eff {} type {} misc {} amount {}",
                     aurEff->GetId(), aurEff->GetSpellInfo()->SpellName->Str[sWorld->GetDefaultDbcLocale()], uint32(aurEff->GetEffIndex()),

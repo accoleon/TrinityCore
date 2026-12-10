@@ -3104,8 +3104,34 @@ class spell_warr_bladestorm_imminent_demise : public AuraScript
     }
 };
 
+// 227847, 446035 - Bladestorm
+// Violent Euphoria 1270717: when the Bladestorm channel ends, 15% haste (1270731) for 8 sec.
+class spell_warr_bladestorm_violent_euphoria : public AuraScript
+{
+    static constexpr uint32 SPELL_WARRIOR_VIOLENT_EUPHORIA_TALENT = 1270717;
+    static constexpr uint32 SPELL_WARRIOR_VIOLENT_EUPHORIA_BUFF = 1270731;
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_WARRIOR_VIOLENT_EUPHORIA_TALENT, SPELL_WARRIOR_VIOLENT_EUPHORIA_BUFF });
+    }
+
+    void HandleRemove(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/) const
+    {
+        Unit* warrior = GetTarget();
+        if (warrior->HasAura(SPELL_WARRIOR_VIOLENT_EUPHORIA_TALENT))
+            warrior->CastSpell(warrior, SPELL_WARRIOR_VIOLENT_EUPHORIA_BUFF, CastSpellExtraArgsInit{ .TriggerFlags = TRIGGERED_FULL_MASK });
+    }
+
+    void Register() override
+    {
+        AfterEffectRemove += AuraEffectRemoveFn(spell_warr_bladestorm_violent_euphoria::HandleRemove, EFFECT_0, SPELL_AURA_PERIODIC_TRIGGER_SPELL, AURA_EFFECT_HANDLE_REAL);
+    }
+};
+
 void AddSC_warrior_spell_scripts()
 {
+    RegisterSpellScript(spell_warr_bladestorm_violent_euphoria);
     RegisterSpellScript(spell_warr_bladestorm_imminent_demise);
     RegisterSpellScript(spell_warr_recklessness_rampaging_berserker);
     RegisterSpellScript(spell_warr_war_machine_rage);

@@ -1,0 +1,5257 @@
+{
+ "Warrior-Fury": {
+  "n": 20,
+  "band_rows": 141,
+  "median": {
+   "Crit": 815.5,
+   "Haste": 1126.5,
+   "Mastery": 1196.0,
+   "Versatility": 104.5,
+   "Item Level": 327.5
+  },
+  "nearest": {
+   "Crit": 807,
+   "Haste": 1060,
+   "Mastery": 1211,
+   "Versatility": 94,
+   "Item Level": 327,
+   "amount": 143924,
+   "report": "BPykARhv8zpmDZC9",
+   "fight": 1,
+   "gear": [
+    "head=,id=271456,bonus_id=13695/13692/13698/12846,enchant_id=8017,gem_id=240900",
+    "neck=,id=268265,bonus_id=6652/13668/13334/13987/12846,gem_id=240983/240900",
+    "shoulder=,id=271454,bonus_id=13334/13694/6652/13697/12846,enchant_id=7999",
+    "back=,id=268253,bonus_id=6652/13662/13334/12854",
+    "chest=,id=271459,bonus_id=12846/13334/6652/13690/13698/1574,enchant_id=7987",
+    "wrist=,id=237834,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8793/13836/13696,gem_id=240892",
+    "hands=,id=159413,bonus_id=13440/6652/13662/12699/12846",
+    "waist=,id=159418,bonus_id=13440/6652/13696/13662/12699/12846",
+    "legs=,id=271455,bonus_id=13334/6652/13708/13693/13698/12854,enchant_id=8159",
+    "feet=,id=271458,bonus_id=13334/6652/12854/1587,enchant_id=7963",
+    "finger1=,id=252258,bonus_id=13440/6652/13668/12699/12846,enchant_id=7967,gem_id=240892",
+    "finger2=,id=272150,bonus_id=6652/13668/12846,enchant_id=7967,gem_id=240900",
+    "trinket1=,id=270175,bonus_id=6652/13334/12854",
+    "trinket2=,id=270165,bonus_id=42/13334/12854",
+    "main_hand=,id=268213,bonus_id=6652/13334/12854,enchant_id=8689",
+    "off_hand=,id=237846,bonus_id=12214/13667/12497/13751/14004/13771/8960/8793/13836,enchant_id=8689"
+   ]
+  },
+  "players": [
+   {
+    "Crit": 871,
+    "Haste": 1319,
+    "Mastery": 1181,
+    "Versatility": 157,
+    "Item Level": 330,
+    "amount": 212855,
+    "report": "Cvtmb4k68NaABXdy",
+    "fight": 6
+   },
+   {
+    "Crit": 2221,
+    "Haste": 964,
+    "Mastery": 711,
+    "Versatility": 51,
+    "Item Level": 329,
+    "amount": 194452,
+    "report": "yGPh36nHvQcYVBxM",
+    "fight": 2
+   },
+   {
+    "Crit": 774,
+    "Haste": 1317,
+    "Mastery": 863,
+    "Versatility": 278,
+    "Item Level": 329,
+    "amount": 186374,
+    "report": "TB31AcbkHJQyX8ag",
+    "fight": 1
+   },
+   {
+    "Crit": 757,
+    "Haste": 850,
+    "Mastery": 1715,
+    "Versatility": 0,
+    "Item Level": 326,
+    "amount": 179122,
+    "report": "PhYRA6qgzmQvbd7k",
+    "fight": 12
+   },
+   {
+    "Crit": 921,
+    "Haste": 965,
+    "Mastery": 1343,
+    "Versatility": 94,
+    "Item Level": 329,
+    "amount": 172573,
+    "report": "cBKQx61y4WAvwPzX",
+    "fight": 2
+   },
+   {
+    "Crit": 960,
+    "Haste": 1058,
+    "Mastery": 1347,
+    "Versatility": 103,
+    "Item Level": 329,
+    "amount": 169270,
+    "report": "dPtK2FZkRgQqAVhM",
+    "fight": 3
+   },
+   {
+    "Crit": 962,
+    "Haste": 860,
+    "Mastery": 1233,
+    "Versatility": 265,
+    "Item Level": 327,
+    "amount": 164865,
+    "report": "4Ng1KcVBLkj3f276",
+    "fight": 2
+   },
+   {
+    "Crit": 857,
+    "Haste": 1530,
+    "Mastery": 1101,
+    "Versatility": 256,
+    "Item Level": 325,
+    "amount": 161772,
+    "report": "P9xjfw4HB2YNvQGV",
+    "fight": 23
+   },
+   {
+    "Crit": 463,
+    "Haste": 1202,
+    "Mastery": 1232,
+    "Versatility": 379,
+    "Item Level": 328,
+    "amount": 158580,
+    "report": "DK4bJCTVYcaHrMny",
+    "fight": 4
+   },
+   {
+    "Crit": 573,
+    "Haste": 972,
+    "Mastery": 1314,
+    "Versatility": 50,
+    "Item Level": 329,
+    "amount": 154921,
+    "report": "mqCrJ2ygAacbYTMw",
+    "fight": 4
+   },
+   {
+    "Crit": 790,
+    "Haste": 1050,
+    "Mastery": 993,
+    "Versatility": 456,
+    "Item Level": 328,
+    "amount": 152325,
+    "report": "h8rmWBQAydt1Rp96",
+    "fight": 11
+   },
+   {
+    "Crit": 1337,
+    "Haste": 1112,
+    "Mastery": 549,
+    "Versatility": 160,
+    "Item Level": 327,
+    "amount": 148869,
+    "report": "V3W6PfywG2mhTzQD",
+    "fight": 42
+   },
+   {
+    "Crit": 687,
+    "Haste": 1189,
+    "Mastery": 953,
+    "Versatility": 128,
+    "Item Level": 326,
+    "amount": 147054,
+    "report": "vCcMQk9gZ7tRDNA2",
+    "fight": 1
+   },
+   {
+    "Crit": 807,
+    "Haste": 1060,
+    "Mastery": 1211,
+    "Versatility": 94,
+    "Item Level": 327,
+    "amount": 143924,
+    "report": "BPykARhv8zpmDZC9",
+    "fight": 1
+   },
+   {
+    "Crit": 1083,
+    "Haste": 1141,
+    "Mastery": 1481,
+    "Versatility": 188,
+    "Item Level": 327,
+    "amount": 140399,
+    "report": "hfrzBHGCnRt26jDJ",
+    "fight": 18
+   },
+   {
+    "Crit": 353,
+    "Haste": 1739,
+    "Mastery": 1362,
+    "Versatility": 106,
+    "Item Level": 326,
+    "amount": 138589,
+    "report": "PG3tKW7qzbDyrY1x",
+    "fight": 2
+   },
+   {
+    "Crit": 662,
+    "Haste": 1426,
+    "Mastery": 1323,
+    "Versatility": 0,
+    "Item Level": 329,
+    "amount": 136274,
+    "report": "ftZVw6hyrc2pDk7K",
+    "fight": 1
+   },
+   {
+    "Crit": 1353,
+    "Haste": 1110,
+    "Mastery": 922,
+    "Versatility": 103,
+    "Item Level": 327,
+    "amount": 134593,
+    "report": "xRChc7NGJn31mYwP",
+    "fight": 2
+   },
+   {
+    "Crit": 511,
+    "Haste": 1417,
+    "Mastery": 1115,
+    "Versatility": 103,
+    "Item Level": 328,
+    "amount": 132864,
+    "report": "GAyCB7rwNdJZTFDL",
+    "fight": 1
+   },
+   {
+    "Crit": 824,
+    "Haste": 1208,
+    "Mastery": 1178,
+    "Versatility": 90,
+    "Item Level": 325,
+    "amount": 129763,
+    "report": "FGBdtq4pkRyvgnjH",
+    "fight": 1
+   }
+  ]
+ },
+ "Warrior-Arms": {
+  "n": 19,
+  "band_rows": 168,
+  "median": {
+   "Crit": 1349,
+   "Haste": 1059,
+   "Mastery": 674,
+   "Versatility": 101,
+   "Item Level": 329
+  },
+  "nearest": {
+   "Crit": 1380,
+   "Haste": 1057,
+   "Mastery": 683,
+   "Versatility": 101,
+   "Item Level": 331,
+   "amount": 196715,
+   "report": "nPGmdx8y6wqL3Arj",
+   "fight": 2,
+   "gear": [
+    "head=,id=271456,bonus_id=6652/13335/12854/13696/13692/13698/1587,enchant_id=8017",
+    "neck=,id=268265,bonus_id=6652/13668/13334/13987/12854,gem_id=240890/240983",
+    "shoulder=,id=237835,bonus_id=12214/13667/12497/13751/14001/8790/13836,enchant_id=8001",
+    "back=,id=268253,bonus_id=6652/13662/13334/13696/12854",
+    "chest=,id=271459,bonus_id=13334/6652/12854/13696/13690/13698/1587,enchant_id=7987",
+    "wrist=,id=237834,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836/13696",
+    "hands=,id=271457,bonus_id=13335/13691/6652/13697/12854",
+    "waist=,id=159418,bonus_id=13440/6652/13696/13662/12699/12846",
+    "legs=,id=271455,bonus_id=6652/13708/13333/12838/13693/13698/1561,enchant_id=8163",
+    "feet=,id=237828,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836,enchant_id=7963",
+    "finger1=,id=268249,bonus_id=6652/13668/13335/12854,enchant_id=7967,gem_id=240890",
+    "finger2=,id=268252,bonus_id=6652/13668/13335/12854,enchant_id=7967,gem_id=240890",
+    "trinket1=,id=270175,bonus_id=6652/13334/12854",
+    "trinket2=,id=270173,bonus_id=6652/13334/12854",
+    "main_hand=,id=268213,bonus_id=6652/13334/12854,enchant_id=7983"
+   ]
+  },
+  "players": [
+   {
+    "Crit": 1332,
+    "Haste": 1075,
+    "Mastery": 758,
+    "Versatility": 101,
+    "Item Level": 331,
+    "amount": 241273,
+    "report": "g3fcvjnQL7M9kZVy",
+    "fight": 2
+   },
+   {
+    "Crit": 1414,
+    "Haste": 1120,
+    "Mastery": 609,
+    "Versatility": 0,
+    "Item Level": 329,
+    "amount": 217105,
+    "report": "n9YpFctT2dW6bAKq",
+    "fight": 6
+   },
+   {
+    "Crit": 1368,
+    "Haste": 1287,
+    "Mastery": 453,
+    "Versatility": 101,
+    "Item Level": 329,
+    "amount": 209774,
+    "report": "6FNfaBt2rTXvqgCL",
+    "fight": 2
+   },
+   {
+    "Crit": 1285,
+    "Haste": 1211,
+    "Mastery": 594,
+    "Versatility": 101,
+    "Item Level": 329,
+    "amount": 204299,
+    "report": "g9z3wX6HTZfJdrWK",
+    "fight": 6
+   },
+   {
+    "Crit": 1367,
+    "Haste": 1164,
+    "Mastery": 431,
+    "Versatility": 63,
+    "Item Level": 329,
+    "amount": 201094,
+    "report": "dcJN9fzF3tpynw48",
+    "fight": 55
+   },
+   {
+    "Crit": 1350,
+    "Haste": 1051,
+    "Mastery": 767,
+    "Versatility": 0,
+    "Item Level": 329,
+    "amount": 199715,
+    "report": "Q3PhVK9MvzT6rHJg",
+    "fight": 3
+   },
+   {
+    "Crit": 1253,
+    "Haste": 1166,
+    "Mastery": 660,
+    "Versatility": 96,
+    "Item Level": 330,
+    "amount": 198704,
+    "report": "pNwgzAfK4Vv2kchd",
+    "fight": 13
+   },
+   {
+    "Crit": 1380,
+    "Haste": 1057,
+    "Mastery": 683,
+    "Versatility": 101,
+    "Item Level": 331,
+    "amount": 196715,
+    "report": "nPGmdx8y6wqL3Arj",
+    "fight": 2
+   },
+   {
+    "Crit": 1349,
+    "Haste": 1077,
+    "Mastery": 637,
+    "Versatility": 101,
+    "Item Level": 330,
+    "amount": 195466,
+    "report": "zLZf6gVRGJqyHTM1",
+    "fight": 18
+   },
+   {
+    "Crit": 1432,
+    "Haste": 962,
+    "Mastery": 700,
+    "Versatility": 104,
+    "Item Level": 330,
+    "amount": 193613,
+    "report": "fc3Nk1FnxHg9tW8G",
+    "fight": 2
+   },
+   {
+    "Crit": 1203,
+    "Haste": 987,
+    "Mastery": 674,
+    "Versatility": 98,
+    "Item Level": 329,
+    "amount": 192067,
+    "report": "a7znADKcVwRFyW6Y",
+    "fight": 2
+   },
+   {
+    "Crit": 1326,
+    "Haste": 830,
+    "Mastery": 800,
+    "Versatility": 230,
+    "Item Level": 329,
+    "amount": 189994,
+    "report": "hfrzBHGCnRt26jDJ",
+    "fight": 18
+   },
+   {
+    "Crit": 1245,
+    "Haste": 1066,
+    "Mastery": 640,
+    "Versatility": 101,
+    "Item Level": 328,
+    "amount": 187726,
+    "report": "NWBGV9hprTHtf1XY",
+    "fight": 9
+   },
+   {
+    "Crit": 1446,
+    "Haste": 907,
+    "Mastery": 674,
+    "Versatility": 0,
+    "Item Level": 328,
+    "amount": 185754,
+    "report": "gbQ7FvRHL4YtBANW",
+    "fight": 14
+   },
+   {
+    "Crit": 1291,
+    "Haste": 922,
+    "Mastery": 807,
+    "Versatility": 96,
+    "Item Level": 328,
+    "amount": 184782,
+    "report": "HwCgFqXA2aVyTdZ4",
+    "fight": 2
+   },
+   {
+    "Crit": 1400,
+    "Haste": 1059,
+    "Mastery": 608,
+    "Versatility": 101,
+    "Item Level": 329,
+    "amount": 184024,
+    "report": "N8PXZ1aBp9dLh7GW",
+    "fight": 17
+   },
+   {
+    "Crit": 1257,
+    "Haste": 1167,
+    "Mastery": 598,
+    "Versatility": 16,
+    "Item Level": 329,
+    "amount": 183318,
+    "report": "xRChc7NGJn31mYwP",
+    "fight": 2
+   },
+   {
+    "Crit": 1444,
+    "Haste": 977,
+    "Mastery": 722,
+    "Versatility": 101,
+    "Item Level": 329,
+    "amount": 182885,
+    "report": "4HdKGJhqD2b6a8y9",
+    "fight": 4
+   },
+   {
+    "Crit": 1041,
+    "Haste": 809,
+    "Mastery": 1078,
+    "Versatility": 245,
+    "Item Level": 327,
+    "amount": 182003,
+    "report": "BZt4Hk3Jx7YLGKW1",
+    "fight": 20
+   }
+  ]
+ },
+ "Warrior-Protection": {
+  "n": 19,
+  "band_rows": 153,
+  "median": {
+   "Crit": 1097,
+   "Haste": 1200,
+   "Mastery": 492,
+   "Versatility": 169,
+   "Item Level": 328
+  },
+  "nearest": {
+   "Crit": 1207,
+   "Haste": 1200,
+   "Mastery": 546,
+   "Versatility": 101,
+   "Item Level": 327,
+   "amount": 89688,
+   "report": "ZXcr9dTWJwhRMzV2",
+   "fight": 17,
+   "gear": [
+    "head=,id=271456,bonus_id=6652/13696/13440/13692/13698/12846,enchant_id=7961",
+    "neck=,id=268265,bonus_id=6652/13668/13334/13987/12854,gem_id=240983/240906",
+    "shoulder=,id=271454,bonus_id=12850/6652/13335/13694/13697/1574",
+    "back=,id=271451,bonus_id=13334/6652/12854/1587",
+    "chest=,id=271459,bonus_id=13334/6652/12854/13690/13698/1587,enchant_id=7987",
+    "wrist=,id=237834,bonus_id=12214/12497/13751/14001/13767/8960/8790/13836/13696",
+    "hands=,id=271457,bonus_id=13335/13691/6652/13697/12854",
+    "waist=,id=268259,bonus_id=40/13696/13662/13334/12854",
+    "legs=,id=271455,bonus_id=13334/13708/12854/42/13693/13698/1587,enchant_id=8163",
+    "feet=,id=237828,bonus_id=12214/12497/13751/14001/13767/8960/8790/13836,enchant_id=7963",
+    "finger1=,id=273792,bonus_id=13440/6652/13668/12699/12846,enchant_id=7967,gem_id=240906",
+    "finger2=,id=252258,bonus_id=13440/6652/13668/12699/12846,enchant_id=7967,gem_id=240906",
+    "trinket1=,id=270175,bonus_id=6652/13334/12854",
+    "trinket2=,id=270173,bonus_id=6652/13334/12846",
+    "main_hand=,id=268202,bonus_id=41/13334/13847/12846,enchant_id=7983",
+    "off_hand=,id=251150,bonus_id=13440/6652/12699/12846"
+   ]
+  },
+  "players": [
+   {
+    "Crit": 1074,
+    "Haste": 1235,
+    "Mastery": 479,
+    "Versatility": 397,
+    "Item Level": 328,
+    "amount": 140772,
+    "report": "zbZD7qcmgjMLPJYG",
+    "fight": 9
+   },
+   {
+    "Crit": 1220,
+    "Haste": 1046,
+    "Mastery": 604,
+    "Versatility": 169,
+    "Item Level": 329,
+    "amount": 106818,
+    "report": "GQTxwmpMnzh4rBa7",
+    "fight": 20
+   },
+   {
+    "Crit": 1097,
+    "Haste": 974,
+    "Mastery": 1005,
+    "Versatility": 137,
+    "Item Level": 329,
+    "amount": 101511,
+    "report": "TLxGcMQvhNkZ1PKm",
+    "fight": 2
+   },
+   {
+    "Crit": 1048,
+    "Haste": 928,
+    "Mastery": 1004,
+    "Versatility": 370,
+    "Item Level": 327,
+    "amount": 98031,
+    "report": "vyCa2dkWg1cfNXA7",
+    "fight": 20
+   },
+   {
+    "Crit": 1093,
+    "Haste": 1102,
+    "Mastery": 262,
+    "Versatility": 405,
+    "Item Level": 327,
+    "amount": 92786,
+    "report": "ajLxYw1bPZBzND9p",
+    "fight": 5
+   },
+   {
+    "Crit": 1384,
+    "Haste": 948,
+    "Mastery": 704,
+    "Versatility": 94,
+    "Item Level": 330,
+    "amount": 91920,
+    "report": "AVy74C6p8m2gRJdD",
+    "fight": 30
+   },
+   {
+    "Crit": 1207,
+    "Haste": 1200,
+    "Mastery": 546,
+    "Versatility": 101,
+    "Item Level": 327,
+    "amount": 89688,
+    "report": "ZXcr9dTWJwhRMzV2",
+    "fight": 17
+   },
+   {
+    "Crit": 1111,
+    "Haste": 1157,
+    "Mastery": 776,
+    "Versatility": 96,
+    "Item Level": 330,
+    "amount": 88160,
+    "report": "My9JzjmbnRBcpVw3",
+    "fight": 1
+   },
+   {
+    "Crit": 896,
+    "Haste": 1413,
+    "Mastery": 355,
+    "Versatility": 428,
+    "Item Level": 328,
+    "amount": 86331,
+    "report": "kbQ2BjGrLgMatDPA",
+    "fight": 22
+   },
+   {
+    "Crit": 1095,
+    "Haste": 1294,
+    "Mastery": 443,
+    "Versatility": 302,
+    "Item Level": 327,
+    "amount": 85849,
+    "report": "v1B4aZbczgdHNpYW",
+    "fight": 4
+   },
+   {
+    "Crit": 1374,
+    "Haste": 1256,
+    "Mastery": 332,
+    "Versatility": 54,
+    "Item Level": 326,
+    "amount": 84514,
+    "report": "WGLk9Tax1MhAzNZj",
+    "fight": 54
+   },
+   {
+    "Crit": 1327,
+    "Haste": 1227,
+    "Mastery": 492,
+    "Versatility": 58,
+    "Item Level": 327,
+    "amount": 83967,
+    "report": "HWF1DvGMKYJb2Zh4",
+    "fight": 10
+   },
+   {
+    "Crit": 786,
+    "Haste": 751,
+    "Mastery": 643,
+    "Versatility": 659,
+    "Item Level": 326,
+    "amount": 81493,
+    "report": "7pkjBQnGw6YCcrzq",
+    "fight": 8
+   },
+   {
+    "Crit": 1184,
+    "Haste": 1419,
+    "Mastery": 490,
+    "Versatility": 101,
+    "Item Level": 326,
+    "amount": 80508,
+    "report": "ZGV8gma9Pp2XF6QN",
+    "fight": 2
+   },
+   {
+    "Crit": 1417,
+    "Haste": 1498,
+    "Mastery": 0,
+    "Versatility": 0,
+    "Item Level": 329,
+    "amount": 79311,
+    "report": "b2J4TWqGNC1v78dh",
+    "fight": 5
+   },
+   {
+    "Crit": 713,
+    "Haste": 1455,
+    "Mastery": 208,
+    "Versatility": 639,
+    "Item Level": 326,
+    "amount": 78011,
+    "report": "rRZhX281w69BvfJC",
+    "fight": 1
+   },
+   {
+    "Crit": 1035,
+    "Haste": 1186,
+    "Mastery": 237,
+    "Versatility": 568,
+    "Item Level": 329,
+    "amount": 77231,
+    "report": "vQNR78ArfV2n4Pwq",
+    "fight": 23
+   },
+   {
+    "Crit": 979,
+    "Haste": 1276,
+    "Mastery": 790,
+    "Versatility": 238,
+    "Item Level": 331,
+    "amount": 75960,
+    "report": "aKD7YPJ16w2QMn4j",
+    "fight": 1
+   },
+   {
+    "Crit": 1257,
+    "Haste": 1117,
+    "Mastery": 546,
+    "Versatility": 14,
+    "Item Level": 328,
+    "amount": 74376,
+    "report": "zaBKyWb4n1CZ6MQX",
+    "fight": 19
+   }
+  ]
+ },
+ "Paladin-Holy": {
+  "n": 20,
+  "band_rows": 97,
+  "median": {
+   "Crit": 866.0,
+   "Haste": 1017.5,
+   "Mastery": 1013.5,
+   "Versatility": 244.0,
+   "Item Level": 328.0
+  },
+  "nearest": {
+   "Crit": 862,
+   "Haste": 958,
+   "Mastery": 1122,
+   "Versatility": 208,
+   "Item Level": 327,
+   "amount": 127910,
+   "report": "pMXvZQzfm8cL4qwx",
+   "fight": 2,
+   "gear": [
+    "head=,id=271465,bonus_id=12846/6652/13696/13440/13692/13698/1574,enchant_id=7961",
+    "neck=,id=268265,bonus_id=6652/13668/13334/13987/12854,gem_id=240892/240908",
+    "shoulder=,id=271463,bonus_id=13334/13694/6652/13697/12854,enchant_id=8031",
+    "back=,id=268253,bonus_id=6652/13662/13334/12854",
+    "chest=,id=271468,bonus_id=12846/6652/13440/13690/13698/1574,enchant_id=8013",
+    "shirt=,id=6795",
+    "wrist=,id=159409,bonus_id=13440/6652/13696/13662/12699/12846",
+    "hands=,id=237836,bonus_id=12214/13667/12497/13751/14001/8793/13836",
+    "waist=,id=237830,bonus_id=12214/13667/13695/12497/13751/14001/8793/13836/13696,gem_id=240916",
+    "legs=,id=271464,bonus_id=13334/6652/13708/12854/13693/13698/1587,enchant_id=7937",
+    "feet=,id=268260,bonus_id=6652/13662/13334/12854,enchant_id=7993",
+    "finger1=,id=240949,bonus_id=12214/13667/12497/13751/14001/8793/13836,enchant_id=7969,gem_id=240969",
+    "finger2=,id=252258,bonus_id=13440/6652/13668/12699/12846,enchant_id=7969,gem_id=240900",
+    "trinket1=,id=250215,bonus_id=13440/41/12699/12846",
+    "trinket2=,id=270164,bonus_id=6652/13333/12838",
+    "main_hand=,id=237843,bonus_id=12214/12497/13751/14001/12693/8960/8793/13836,enchant_id=8689",
+    "off_hand=,id=237831,bonus_id=12214/13667/12497/13751/14001/8960/12384/8793/13836"
+   ]
+  },
+  "players": [
+   {
+    "Crit": 781,
+    "Haste": 1185,
+    "Mastery": 1108,
+    "Versatility": 192,
+    "Item Level": 329,
+    "amount": 220019,
+    "report": "dJVCP3xMfpTqbNWr",
+    "fight": 2
+   },
+   {
+    "Crit": 768,
+    "Haste": 1248,
+    "Mastery": 462,
+    "Versatility": 521,
+    "Item Level": 328,
+    "amount": 171024,
+    "report": "kgtpzCBGc9HRAqyj",
+    "fight": 21
+   },
+   {
+    "Crit": 1087,
+    "Haste": 1450,
+    "Mastery": 67,
+    "Versatility": 521,
+    "Item Level": 327,
+    "amount": 161675,
+    "report": "CYVhwNJbrAvK89WB",
+    "fight": 1
+   },
+   {
+    "Crit": 933,
+    "Haste": 1214,
+    "Mastery": 1244,
+    "Versatility": 277,
+    "Item Level": 328,
+    "amount": 156734,
+    "report": "9VWhQ4bT8JMNFgtm",
+    "fight": 5
+   },
+   {
+    "Crit": 792,
+    "Haste": 701,
+    "Mastery": 1653,
+    "Versatility": 147,
+    "Item Level": 331,
+    "amount": 152694,
+    "report": "ztLByGc9PAxVjqmQ",
+    "fight": 1
+   },
+   {
+    "Crit": 681,
+    "Haste": 1244,
+    "Mastery": 913,
+    "Versatility": 211,
+    "Item Level": 328,
+    "amount": 148870,
+    "report": "Y3aLnBW1VGrQp2yj",
+    "fight": 12
+   },
+   {
+    "Crit": 913,
+    "Haste": 953,
+    "Mastery": 443,
+    "Versatility": 605,
+    "Item Level": 329,
+    "amount": 146174,
+    "report": "vyCa2dkWg1cfNXA7",
+    "fight": 20
+   },
+   {
+    "Crit": 885,
+    "Haste": 705,
+    "Mastery": 1345,
+    "Versatility": 0,
+    "Item Level": 329,
+    "amount": 144680,
+    "report": "dKnJAB2jH1pvz6Dr",
+    "fight": 72
+   },
+   {
+    "Crit": 719,
+    "Haste": 988,
+    "Mastery": 919,
+    "Versatility": 223,
+    "Item Level": 327,
+    "amount": 143729,
+    "report": "rXnfdZvWVCzNw96j",
+    "fight": 2
+   },
+   {
+    "Crit": 492,
+    "Haste": 679,
+    "Mastery": 1327,
+    "Versatility": 481,
+    "Item Level": 326,
+    "amount": 137256,
+    "report": "zYxLdpCNDQRwMTvm",
+    "fight": 326
+   },
+   {
+    "Crit": 1084,
+    "Haste": 549,
+    "Mastery": 1220,
+    "Versatility": 572,
+    "Item Level": 325,
+    "amount": 136629,
+    "report": "9AZXFrz1M6TPgq2V",
+    "fight": 1
+   },
+   {
+    "Crit": 870,
+    "Haste": 1102,
+    "Mastery": 813,
+    "Versatility": 90,
+    "Item Level": 327,
+    "amount": 134875,
+    "report": "zw7kftZxnY4a9WLc",
+    "fight": 1
+   },
+   {
+    "Crit": 914,
+    "Haste": 1216,
+    "Mastery": 639,
+    "Versatility": 265,
+    "Item Level": 325,
+    "amount": 133062,
+    "report": "zVRNfwA2YvchPnX4",
+    "fight": 12
+   },
+   {
+    "Crit": 639,
+    "Haste": 985,
+    "Mastery": 1199,
+    "Versatility": 101,
+    "Item Level": 330,
+    "amount": 130973,
+    "report": "ncx6k2D3Aw7zYKbT",
+    "fight": 10
+   },
+   {
+    "Crit": 778,
+    "Haste": 1016,
+    "Mastery": 1193,
+    "Versatility": 101,
+    "Item Level": 331,
+    "amount": 129191,
+    "report": "9W4vmbKFGrncZfRx",
+    "fight": 20
+   },
+   {
+    "Crit": 862,
+    "Haste": 958,
+    "Mastery": 1122,
+    "Versatility": 208,
+    "Item Level": 327,
+    "amount": 127910,
+    "report": "pMXvZQzfm8cL4qwx",
+    "fight": 2
+   },
+   {
+    "Crit": 1040,
+    "Haste": 1019,
+    "Mastery": 527,
+    "Versatility": 436,
+    "Item Level": 327,
+    "amount": 126000,
+    "report": "r9RABVvdbTf163XF",
+    "fight": 2
+   },
+   {
+    "Crit": 910,
+    "Haste": 1380,
+    "Mastery": 286,
+    "Versatility": 531,
+    "Item Level": 328,
+    "amount": 124639,
+    "report": "PpBv8LdzGCh3JMWR",
+    "fight": 3
+   },
+   {
+    "Crit": 797,
+    "Haste": 1187,
+    "Mastery": 375,
+    "Versatility": 1009,
+    "Item Level": 327,
+    "amount": 122030,
+    "report": "hf6mHWtkJPq3aBrb",
+    "fight": 8
+   },
+   {
+    "Crit": 1151,
+    "Haste": 865,
+    "Mastery": 1508,
+    "Versatility": 57,
+    "Item Level": 331,
+    "amount": 121050,
+    "report": "LZY7C2G8qgDh6F9x",
+    "fight": 2
+   }
+  ]
+ },
+ "Paladin-Retribution": {
+  "n": 20,
+  "band_rows": 165,
+  "median": {
+   "Crit": 1076.5,
+   "Haste": 878.5,
+   "Mastery": 1122.0,
+   "Versatility": 101.0,
+   "Item Level": 329.0
+  },
+  "nearest": {
+   "Crit": 973,
+   "Haste": 970,
+   "Mastery": 1085,
+   "Versatility": 81,
+   "Item Level": 328,
+   "amount": 188576,
+   "report": "tHQqfyP4Dv9ngb7M",
+   "fight": 6,
+   "gear": [
+    "head=,id=271465,bonus_id=13334/43/13696/13692/13698/12854,enchant_id=7991",
+    "neck=,id=251142,bonus_id=13440/42/13668/12699/12846,gem_id=240900",
+    "shoulder=,id=271463,bonus_id=6652/13335/13694/13697/12854,enchant_id=8031",
+    "back=,id=268253,bonus_id=6652/13662/13334/12850",
+    "chest=,id=271468,bonus_id=6652/13440/13690/13698/12854,enchant_id=7987",
+    "shirt=,id=98543",
+    "wrist=,id=237834,bonus_id=12214/13667/12497/13751/14001/8960/12384/8791/13836/13696",
+    "hands=,id=268220,bonus_id=41/13662/13334/12846",
+    "waist=,id=268259,bonus_id=6652/13696/13662/13334/12850",
+    "legs=,id=271464,bonus_id=6652/13440/13693/13698/12854,enchant_id=8159",
+    "feet=,id=237828,bonus_id=12214/13667/12497/13751/14001/8960/12384/8791/13836,enchant_id=8019",
+    "finger1=,id=272150,bonus_id=6652/13668/12846,enchant_id=7967,gem_id=240906",
+    "finger2=,id=252258,bonus_id=13440/6652/13668/12699/12854,enchant_id=7967,gem_id=240967",
+    "trinket1=,id=270173,bonus_id=6652/13334/12851",
+    "trinket2=,id=270175,bonus_id=6652/13334/12852",
+    "main_hand=,id=268213,bonus_id=6652/13334/12854,enchant_id=8039"
+   ]
+  },
+  "players": [
+   {
+    "Crit": 1238,
+    "Haste": 521,
+    "Mastery": 1113,
+    "Versatility": 207,
+    "Item Level": 330,
+    "amount": 262244,
+    "report": "VctZmz36yJLGNAFY",
+    "fight": 3
+   },
+   {
+    "Crit": 1157,
+    "Haste": 649,
+    "Mastery": 1123,
+    "Versatility": 103,
+    "Item Level": 330,
+    "amount": 222823,
+    "report": "fhyLXV1zn7rD4GH2",
+    "fight": 11
+   },
+   {
+    "Crit": 1045,
+    "Haste": 996,
+    "Mastery": 1054,
+    "Versatility": 101,
+    "Item Level": 329,
+    "amount": 217038,
+    "report": "1r2FndxBKaPmQq4L",
+    "fight": 5
+   },
+   {
+    "Crit": 1237,
+    "Haste": 638,
+    "Mastery": 1067,
+    "Versatility": 101,
+    "Item Level": 329,
+    "amount": 210480,
+    "report": "zypfmntgKZ42TaM7",
+    "fight": 5
+   },
+   {
+    "Crit": 983,
+    "Haste": 1036,
+    "Mastery": 914,
+    "Versatility": 98,
+    "Item Level": 330,
+    "amount": 206362,
+    "report": "w63YqCyaxbAfFcnz",
+    "fight": 18
+   },
+   {
+    "Crit": 1365,
+    "Haste": 838,
+    "Mastery": 1030,
+    "Versatility": 96,
+    "Item Level": 329,
+    "amount": 203569,
+    "report": "Waw96jZfY4BypPxq",
+    "fight": 19
+   },
+   {
+    "Crit": 1127,
+    "Haste": 756,
+    "Mastery": 1193,
+    "Versatility": 101,
+    "Item Level": 328,
+    "amount": 201883,
+    "report": "M7AX8bkj9PCcnTD2",
+    "fight": 163
+   },
+   {
+    "Crit": 1162,
+    "Haste": 878,
+    "Mastery": 1121,
+    "Versatility": 0,
+    "Item Level": 329,
+    "amount": 199874,
+    "report": "yGPh36nHvQcYVBxM",
+    "fight": 2
+   },
+   {
+    "Crit": 1052,
+    "Haste": 689,
+    "Mastery": 1310,
+    "Versatility": 199,
+    "Item Level": 331,
+    "amount": 198780,
+    "report": "pQBVnDykzXf23YtN",
+    "fight": 52
+   },
+   {
+    "Crit": 1445,
+    "Haste": 879,
+    "Mastery": 1203,
+    "Versatility": 61,
+    "Item Level": 329,
+    "amount": 196719,
+    "report": "6MDH37xGVbRzjKft",
+    "fight": 14
+   },
+   {
+    "Crit": 992,
+    "Haste": 931,
+    "Mastery": 979,
+    "Versatility": 96,
+    "Item Level": 328,
+    "amount": 196018,
+    "report": "4Ng1KcVBLkj3f276",
+    "fight": 2
+   },
+   {
+    "Crit": 1470,
+    "Haste": 660,
+    "Mastery": 910,
+    "Versatility": 151,
+    "Item Level": 329,
+    "amount": 195488,
+    "report": "ntRzT1kNJ9GAfYv6",
+    "fight": 13
+   },
+   {
+    "Crit": 1327,
+    "Haste": 601,
+    "Mastery": 1260,
+    "Versatility": 101,
+    "Item Level": 329,
+    "amount": 194378,
+    "report": "Ny6f49YG78RCTwZX",
+    "fight": 7
+   },
+   {
+    "Crit": 1088,
+    "Haste": 994,
+    "Mastery": 1107,
+    "Versatility": 103,
+    "Item Level": 328,
+    "amount": 192262,
+    "report": "bPDdLxAF6YfnX7Q9",
+    "fight": 2
+   },
+   {
+    "Crit": 1010,
+    "Haste": 985,
+    "Mastery": 1140,
+    "Versatility": 101,
+    "Item Level": 329,
+    "amount": 190790,
+    "report": "NWBGV9hprTHtf1XY",
+    "fight": 9
+   },
+   {
+    "Crit": 952,
+    "Haste": 993,
+    "Mastery": 1149,
+    "Versatility": 103,
+    "Item Level": 329,
+    "amount": 189681,
+    "report": "8DqPfCncMKpJ6vxt",
+    "fight": 30
+   },
+   {
+    "Crit": 973,
+    "Haste": 970,
+    "Mastery": 1085,
+    "Versatility": 81,
+    "Item Level": 328,
+    "amount": 188576,
+    "report": "tHQqfyP4Dv9ngb7M",
+    "fight": 6
+   },
+   {
+    "Crit": 796,
+    "Haste": 1062,
+    "Mastery": 1183,
+    "Versatility": 101,
+    "Item Level": 330,
+    "amount": 187378,
+    "report": "XNvm48TdKxtzRVqJ",
+    "fight": 1
+   },
+   {
+    "Crit": 994,
+    "Haste": 945,
+    "Mastery": 1202,
+    "Versatility": 0,
+    "Item Level": 328,
+    "amount": 186469,
+    "report": "wRZYCrtBAKV2dn9G",
+    "fight": 53
+   },
+   {
+    "Crit": 1065,
+    "Haste": 870,
+    "Mastery": 1150,
+    "Versatility": 195,
+    "Item Level": 330,
+    "amount": 185027,
+    "report": "cZAXxhPjaWBm3DvV",
+    "fight": 111
+   }
+  ]
+ },
+ "Hunter-BeastMastery": {
+  "n": 20,
+  "band_rows": 163,
+  "median": {
+   "Crit": 1187.0,
+   "Haste": 636.5,
+   "Mastery": 1375.5,
+   "Versatility": 101.0,
+   "Item Level": 329.5
+  },
+  "nearest": {
+   "Crit": 1159,
+   "Haste": 663,
+   "Mastery": 1304,
+   "Versatility": 101,
+   "Item Level": 328,
+   "amount": 217797,
+   "report": "XnJRVFZy4vYm68zx",
+   "fight": 7,
+   "gear": [
+    "head=,id=271492,bonus_id=13334/13692/6652/13696/13698/12846,enchant_id=8017",
+    "neck=,id=268265,bonus_id=6652/13668/13334/13987/12854,gem_id=240983/240892",
+    "shoulder=,id=271490,bonus_id=12846/6652/13694/13697/1574,enchant_id=8001",
+    "back=,id=271487,bonus_id=12846/6652/13440/1574",
+    "chest=,id=271495,bonus_id=13334/6652/13846/13690/13698/12854,enchant_id=7987",
+    "shirt=,id=268274",
+    "wrist=,id=268217,bonus_id=40/13696/13662/13335/12854",
+    "hands=,id=271493,bonus_id=6652/13440/13691/13697/12846",
+    "waist=,id=244581,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8791/13836/13696,gem_id=240892",
+    "legs=,id=271491,bonus_id=13334/6652/13693/13698/12854,enchant_id=8159",
+    "feet=,id=244577,bonus_id=12214/13667/12497/13751/14001/8960/12384/8791/13836,enchant_id=7993",
+    "finger1=,id=273792,bonus_id=13440/6652/13668/12699/12846,enchant_id=7967,gem_id=240898",
+    "finger2=,id=272149,bonus_id=6652/13668/12846,enchant_id=7967,gem_id=240898",
+    "trinket1=,id=270175,bonus_id=42/13334/12854",
+    "trinket2=,id=270165,bonus_id=6652/13334/12854",
+    "main_hand=,id=268207,bonus_id=6652/13334/13708/12854,enchant_id=8689"
+   ]
+  },
+  "players": [
+   {
+    "Crit": 921,
+    "Haste": 881,
+    "Mastery": 1386,
+    "Versatility": 101,
+    "Item Level": 331,
+    "amount": 242400,
+    "report": "h8CgHq1AzwRBFjmv",
+    "fight": 10
+   },
+   {
+    "Crit": 1159,
+    "Haste": 663,
+    "Mastery": 1304,
+    "Versatility": 101,
+    "Item Level": 328,
+    "amount": 217797,
+    "report": "XnJRVFZy4vYm68zx",
+    "fight": 7
+   },
+   {
+    "Crit": 1343,
+    "Haste": 315,
+    "Mastery": 1389,
+    "Versatility": 244,
+    "Item Level": 330,
+    "amount": 213632,
+    "report": "6y4HaprVcq2fdhQn",
+    "fight": 10
+   },
+   {
+    "Crit": 1274,
+    "Haste": 617,
+    "Mastery": 1237,
+    "Versatility": 101,
+    "Item Level": 331,
+    "amount": 209623,
+    "report": "qLN3KdAmRFvJ2D9V",
+    "fight": 36
+   },
+   {
+    "Crit": 1239,
+    "Haste": 718,
+    "Mastery": 1292,
+    "Versatility": 101,
+    "Item Level": 329,
+    "amount": 206670,
+    "report": "gYWdZhCptyMKzXLF",
+    "fight": 4
+   },
+   {
+    "Crit": 1224,
+    "Haste": 265,
+    "Mastery": 1655,
+    "Versatility": 101,
+    "Item Level": 331,
+    "amount": 204043,
+    "report": "jGFYmZf3r6gDvLKJ",
+    "fight": 2
+   },
+   {
+    "Crit": 851,
+    "Haste": 656,
+    "Mastery": 1488,
+    "Versatility": 101,
+    "Item Level": 331,
+    "amount": 202771,
+    "report": "gG4bhfAKmQ2LP7nq",
+    "fight": 5
+   },
+   {
+    "Crit": 1282,
+    "Haste": 799,
+    "Mastery": 1004,
+    "Versatility": 186,
+    "Item Level": 330,
+    "amount": 200987,
+    "report": "vzdmH263AgJaVD14",
+    "fight": 57
+   },
+   {
+    "Crit": 1149,
+    "Haste": 414,
+    "Mastery": 1554,
+    "Versatility": 101,
+    "Item Level": 327,
+    "amount": 198572,
+    "report": "qX7vHGPxyWR64cad",
+    "fight": 7
+   },
+   {
+    "Crit": 1081,
+    "Haste": 824,
+    "Mastery": 1198,
+    "Versatility": 190,
+    "Item Level": 331,
+    "amount": 197636,
+    "report": "7gn6HctJqMbKa1xf",
+    "fight": 13
+   },
+   {
+    "Crit": 1128,
+    "Haste": 584,
+    "Mastery": 1375,
+    "Versatility": 101,
+    "Item Level": 328,
+    "amount": 196481,
+    "report": "JRNMyCqh9TXLrjbY",
+    "fight": 1
+   },
+   {
+    "Crit": 775,
+    "Haste": 954,
+    "Mastery": 1398,
+    "Versatility": 0,
+    "Item Level": 328,
+    "amount": 195164,
+    "report": "pbk2FdCA8cyHzZvw",
+    "fight": 1
+   },
+   {
+    "Crit": 1215,
+    "Haste": 367,
+    "Mastery": 1376,
+    "Versatility": 52,
+    "Item Level": 326,
+    "amount": 194149,
+    "report": "9yTwdN1v6qZLgWzp",
+    "fight": 8
+   },
+   {
+    "Crit": 1022,
+    "Haste": 809,
+    "Mastery": 1206,
+    "Versatility": 324,
+    "Item Level": 330,
+    "amount": 193054,
+    "report": "ptmjfZFLnRJKxcvd",
+    "fight": 5
+   },
+   {
+    "Crit": 1301,
+    "Haste": 285,
+    "Mastery": 1300,
+    "Versatility": 326,
+    "Item Level": 329,
+    "amount": 191354,
+    "report": "JXKBQv24r6fTgDRZ",
+    "fight": 10
+   },
+   {
+    "Crit": 731,
+    "Haste": 667,
+    "Mastery": 3087,
+    "Versatility": 69,
+    "Item Level": 330,
+    "amount": 189836,
+    "report": "JP6CwmXfcWyL2Gjh",
+    "fight": 2
+   },
+   {
+    "Crit": 1048,
+    "Haste": 914,
+    "Mastery": 1402,
+    "Versatility": 170,
+    "Item Level": 328,
+    "amount": 188460,
+    "report": "jrpWFtkm1PN84Awg",
+    "fight": 1
+   },
+   {
+    "Crit": 1228,
+    "Haste": 133,
+    "Mastery": 1474,
+    "Versatility": 373,
+    "Item Level": 328,
+    "amount": 187641,
+    "report": "x4BcF3QafYw1TtPn",
+    "fight": 4
+   },
+   {
+    "Crit": 1434,
+    "Haste": 250,
+    "Mastery": 1325,
+    "Versatility": 241,
+    "Item Level": 330,
+    "amount": 186250,
+    "report": "MQPpJYXdxz38D7Nc",
+    "fight": 10
+   },
+   {
+    "Crit": 1556,
+    "Haste": 327,
+    "Mastery": 1278,
+    "Versatility": 101,
+    "Item Level": 329,
+    "amount": 185325,
+    "report": "9F6yXfjvAJx32DRH",
+    "fight": 8
+   }
+  ]
+ },
+ "Hunter-Marksmanship": {
+  "n": 20,
+  "band_rows": 156,
+  "median": {
+   "Crit": 1603.5,
+   "Haste": 232.0,
+   "Mastery": 1295.5,
+   "Versatility": 174.5,
+   "Item Level": 329.5
+  },
+  "nearest": {
+   "Crit": 1587,
+   "Haste": 268,
+   "Mastery": 1281,
+   "Versatility": 155,
+   "Item Level": 330,
+   "amount": 173297,
+   "report": "C7MpKfGWydcgYPvn",
+   "fight": 1,
+   "gear": [
+    "head=,id=271492,bonus_id=6652/13335/12854/13695/13692/13698/1587,enchant_id=7961,gem_id=240906",
+    "neck=,id=268265,bonus_id=6652/13668/13334/13987/12854,gem_id=240967/240898",
+    "shoulder=,id=271490,bonus_id=12846/42/13694/13697/1574,enchant_id=8031",
+    "back=,id=271487,bonus_id=13334/6652/13696/12854",
+    "chest=,id=271495,bonus_id=13334/6652/13846/13690/13698/12854,enchant_id=7987",
+    "shirt=,id=89191",
+    "wrist=,id=244584,bonus_id=12214/13667/12497/13751/14001/8960/12384/8791/13836/13696",
+    "hands=,id=271493,bonus_id=6652/13440/13691/13697/12846",
+    "waist=,id=244581,bonus_id=12214/13667/12497/13751/14001/8960/12384/8791/13836/13696",
+    "legs=,id=271491,bonus_id=13334/6652/12854/13693/13698/1587,enchant_id=8159",
+    "feet=,id=271494,bonus_id=6652/13440/12846,enchant_id=7993",
+    "finger1=,id=251136,bonus_id=13440/6652/13668/12699/12854,enchant_id=7967,gem_id=240914",
+    "finger2=,id=158366,bonus_id=13440/6652/13668/12699/12846,enchant_id=7967,gem_id=240890",
+    "trinket1=,id=270168,bonus_id=6652/13334/12854",
+    "trinket2=,id=270175,bonus_id=6652/13334/12854",
+    "main_hand=,id=268207,bonus_id=6652/13334/13708/12854,enchant_id=8689"
+   ]
+  },
+  "players": [
+   {
+    "Crit": 1508,
+    "Haste": 220,
+    "Mastery": 1259,
+    "Versatility": 400,
+    "Item Level": 331,
+    "amount": 251406,
+    "report": "GJft69Dg7TNCMKRd",
+    "fight": 1
+   },
+   {
+    "Crit": 1505,
+    "Haste": 235,
+    "Mastery": 1108,
+    "Versatility": 543,
+    "Item Level": 329,
+    "amount": 229899,
+    "report": "HmwVftzNyTv2phKk",
+    "fight": 7
+   },
+   {
+    "Crit": 1768,
+    "Haste": 184,
+    "Mastery": 1310,
+    "Versatility": 136,
+    "Item Level": 329,
+    "amount": 219312,
+    "report": "Vz7vYfmLJRakWZ8N",
+    "fight": 2
+   },
+   {
+    "Crit": 1705,
+    "Haste": 374,
+    "Mastery": 883,
+    "Versatility": 163,
+    "Item Level": 331,
+    "amount": 215054,
+    "report": "PdH7cKCZ3F1jAWLM",
+    "fight": 2
+   },
+   {
+    "Crit": 1848,
+    "Haste": 342,
+    "Mastery": 1178,
+    "Versatility": 101,
+    "Item Level": 331,
+    "amount": 212923,
+    "report": "wMGnQCyJ4ZtKNVW3",
+    "fight": 2
+   },
+   {
+    "Crit": 1617,
+    "Haste": 301,
+    "Mastery": 1134,
+    "Versatility": 141,
+    "Item Level": 325,
+    "amount": 210640,
+    "report": "Fgqb4Yxr27ykPjXM",
+    "fight": 22
+   },
+   {
+    "Crit": 1643,
+    "Haste": 229,
+    "Mastery": 1096,
+    "Versatility": 241,
+    "Item Level": 329,
+    "amount": 206534,
+    "report": "TymfBZKYRhqW3zkd",
+    "fight": 15
+   },
+   {
+    "Crit": 1620,
+    "Haste": 164,
+    "Mastery": 1263,
+    "Versatility": 186,
+    "Item Level": 330,
+    "amount": 203602,
+    "report": "2brDq7Av16BxFhnj",
+    "fight": 2
+   },
+   {
+    "Crit": 1582,
+    "Haste": 317,
+    "Mastery": 1004,
+    "Versatility": 377,
+    "Item Level": 330,
+    "amount": 200776,
+    "report": "6NwC7qXGpMycFWaV",
+    "fight": 6
+   },
+   {
+    "Crit": 1713,
+    "Haste": 184,
+    "Mastery": 954,
+    "Versatility": 569,
+    "Item Level": 330,
+    "amount": 195284,
+    "report": "Ma2r6GVq17AmdLKH",
+    "fight": 2
+   },
+   {
+    "Crit": 1628,
+    "Haste": 303,
+    "Mastery": 1370,
+    "Versatility": 101,
+    "Item Level": 329,
+    "amount": 192314,
+    "report": "BYaHdAxD7g82TnNV",
+    "fight": 10
+   },
+   {
+    "Crit": 1590,
+    "Haste": 203,
+    "Mastery": 1497,
+    "Versatility": 150,
+    "Item Level": 330,
+    "amount": 188980,
+    "report": "mhVk2R8qWdgJfBQt",
+    "fight": 2
+   },
+   {
+    "Crit": 1121,
+    "Haste": 201,
+    "Mastery": 1331,
+    "Versatility": 393,
+    "Item Level": 329,
+    "amount": 187062,
+    "report": "AVKb9cHCapJGX8dN",
+    "fight": 11
+   },
+   {
+    "Crit": 2139,
+    "Haste": 551,
+    "Mastery": 1399,
+    "Versatility": 7,
+    "Item Level": 330,
+    "amount": 183195,
+    "report": "jtZanKm6Dyf3VNwR",
+    "fight": 4
+   },
+   {
+    "Crit": 1203,
+    "Haste": 226,
+    "Mastery": 1614,
+    "Versatility": 324,
+    "Item Level": 329,
+    "amount": 180168,
+    "report": "4ntwjhFqRBQW1ZAC",
+    "fight": 3
+   },
+   {
+    "Crit": 1382,
+    "Haste": 304,
+    "Mastery": 1411,
+    "Versatility": 101,
+    "Item Level": 328,
+    "amount": 179009,
+    "report": "phWFL3qNGKc8aMBn",
+    "fight": 1
+   },
+   {
+    "Crit": 1513,
+    "Haste": 223,
+    "Mastery": 1332,
+    "Versatility": 354,
+    "Item Level": 331,
+    "amount": 175169,
+    "report": "BqAHdckD9YhpWzvK",
+    "fight": 1
+   },
+   {
+    "Crit": 1587,
+    "Haste": 268,
+    "Mastery": 1281,
+    "Versatility": 155,
+    "Item Level": 330,
+    "amount": 173297,
+    "report": "C7MpKfGWydcgYPvn",
+    "fight": 1
+   },
+   {
+    "Crit": 1638,
+    "Haste": 212,
+    "Mastery": 1310,
+    "Versatility": 117,
+    "Item Level": 329,
+    "amount": 171337,
+    "report": "fRVKzw7nvLXkt6rj",
+    "fight": 9
+   },
+   {
+    "Crit": 1111,
+    "Haste": 390,
+    "Mastery": 1419,
+    "Versatility": 224,
+    "Item Level": 328,
+    "amount": 168057,
+    "report": "J3gnQmDpGqXHvVj8",
+    "fight": 2
+   }
+  ]
+ },
+ "Hunter-Survival": {
+  "n": 20,
+  "band_rows": 100,
+  "median": {
+   "Crit": 913.5,
+   "Haste": 877.0,
+   "Mastery": 1219.0,
+   "Versatility": 99.5,
+   "Item Level": 327.0
+  },
+  "nearest": {
+   "Crit": 888,
+   "Haste": 934,
+   "Mastery": 1320,
+   "Versatility": 101,
+   "Item Level": 327,
+   "amount": 177004,
+   "report": "x2TJgwa4bvKYRLM9",
+   "fight": 4,
+   "gear": [
+    "head=,id=271492,bonus_id=6652/13696/13440/13692/13698/12846,enchant_id=8017",
+    "neck=,id=268265,bonus_id=6652/13668/13334/13987/12854,gem_id=240983/240900",
+    "shoulder=,id=271490,bonus_id=13334/6652/13694/13697/12846,enchant_id=8001",
+    "back=,id=271487,bonus_id=12846/6652/1574",
+    "chest=,id=271876,bonus_id=6652/13662/13334/13846/12854,enchant_id=7987",
+    "shirt=,id=44694",
+    "wrist=,id=244584,bonus_id=12214/13667/12497/13751/14001/8960/12384/8791/13836/13696",
+    "hands=,id=271493,bonus_id=6652/13440/13691/13697/12846",
+    "waist=,id=244581,bonus_id=12214/13667/12497/13751/14001/8960/12384/8791/13836/13696",
+    "legs=,id=271491,bonus_id=13693/13440/42/13698/12854,enchant_id=8159",
+    "feet=,id=268258,bonus_id=6652/13662/13334/12846,enchant_id=7963",
+    "finger1=,id=273792,bonus_id=13440/6652/13668/12699/12846,enchant_id=7967,gem_id=240898",
+    "finger2=,id=252258,bonus_id=12849/13440/6652/13668/12699,enchant_id=7967,gem_id=240890",
+    "trinket1=,id=270175,bonus_id=6652/13334/12854",
+    "trinket2=,id=281215,bonus_id=6652/13334/12854",
+    "main_hand=,id=268215,bonus_id=42/13334/13846/12854,enchant_id=8689"
+   ]
+  },
+  "players": [
+   {
+    "Crit": 932,
+    "Haste": 1304,
+    "Mastery": 865,
+    "Versatility": 147,
+    "Item Level": 327,
+    "amount": 236776,
+    "report": "3C8k2bNDgvYz6WR7",
+    "fight": 3
+   },
+   {
+    "Crit": 1269,
+    "Haste": 870,
+    "Mastery": 1155,
+    "Versatility": 0,
+    "Item Level": 328,
+    "amount": 209642,
+    "report": "4ntwjhFqRBQW1ZAC",
+    "fight": 3
+   },
+   {
+    "Crit": 1137,
+    "Haste": 884,
+    "Mastery": 1320,
+    "Versatility": 96,
+    "Item Level": 326,
+    "amount": 199162,
+    "report": "7DQpnx4AaBGZL8km",
+    "fight": 23
+   },
+   {
+    "Crit": 854,
+    "Haste": 1110,
+    "Mastery": 1211,
+    "Versatility": 101,
+    "Item Level": 331,
+    "amount": 195820,
+    "report": "1gFfyD27AaYTZ9m3",
+    "fight": 8
+   },
+   {
+    "Crit": 914,
+    "Haste": 578,
+    "Mastery": 1311,
+    "Versatility": 174,
+    "Item Level": 329,
+    "amount": 188536,
+    "report": "w63YqCyaxbAfFcnz",
+    "fight": 18
+   },
+   {
+    "Crit": 956,
+    "Haste": 942,
+    "Mastery": 1058,
+    "Versatility": 170,
+    "Item Level": 330,
+    "amount": 180971,
+    "report": "4Rh3wFVx6jLQp9XC",
+    "fight": 12
+   },
+   {
+    "Crit": 888,
+    "Haste": 934,
+    "Mastery": 1320,
+    "Versatility": 101,
+    "Item Level": 327,
+    "amount": 177004,
+    "report": "x2TJgwa4bvKYRLM9",
+    "fight": 4
+   },
+   {
+    "Crit": 846,
+    "Haste": 671,
+    "Mastery": 1447,
+    "Versatility": 94,
+    "Item Level": 327,
+    "amount": 174797,
+    "report": "W7ZmcVX86RHpnzFf",
+    "fight": 1
+   },
+   {
+    "Crit": 1076,
+    "Haste": 585,
+    "Mastery": 1302,
+    "Versatility": 0,
+    "Item Level": 327,
+    "amount": 168558,
+    "report": "aQhqXD2BFrwnZjt1",
+    "fight": 2
+   },
+   {
+    "Crit": 930,
+    "Haste": 962,
+    "Mastery": 1378,
+    "Versatility": 150,
+    "Item Level": 327,
+    "amount": 163206,
+    "report": "gkYXJ39CRbvTPDBc",
+    "fight": 1
+   },
+   {
+    "Crit": 873,
+    "Haste": 999,
+    "Mastery": 1203,
+    "Versatility": 103,
+    "Item Level": 329,
+    "amount": 161786,
+    "report": "V1W2pA6KDzBcCZnN",
+    "fight": 73
+   },
+   {
+    "Crit": 621,
+    "Haste": 786,
+    "Mastery": 1430,
+    "Versatility": 52,
+    "Item Level": 328,
+    "amount": 157601,
+    "report": "wRZYCrtBAKV2dn9G",
+    "fight": 53
+   },
+   {
+    "Crit": 1132,
+    "Haste": 844,
+    "Mastery": 1217,
+    "Versatility": 0,
+    "Item Level": 325,
+    "amount": 153574,
+    "report": "RNDnBzrTkawG4mhC",
+    "fight": 2
+   },
+   {
+    "Crit": 1121,
+    "Haste": 609,
+    "Mastery": 1221,
+    "Versatility": 136,
+    "Item Level": 327,
+    "amount": 147573,
+    "report": "gGkt948JZWLTHjb6",
+    "fight": 2
+   },
+   {
+    "Crit": 673,
+    "Haste": 703,
+    "Mastery": 1622,
+    "Versatility": 88,
+    "Item Level": 329,
+    "amount": 144794,
+    "report": "YHGbAxKtMN2zaDcZ",
+    "fight": 1
+   },
+   {
+    "Crit": 913,
+    "Haste": 563,
+    "Mastery": 1490,
+    "Versatility": 94,
+    "Item Level": 327,
+    "amount": 140580,
+    "report": "ypkG97wKPvjWnm2z",
+    "fight": 2
+   },
+   {
+    "Crit": 735,
+    "Haste": 983,
+    "Mastery": 1180,
+    "Versatility": 0,
+    "Item Level": 327,
+    "amount": 134717,
+    "report": "XHKRnBVCjbk8aGJ1",
+    "fight": 8
+   },
+   {
+    "Crit": 967,
+    "Haste": 994,
+    "Mastery": 1137,
+    "Versatility": 101,
+    "Item Level": 329,
+    "amount": 131215,
+    "report": "QJcgYabWzHVpdFkr",
+    "fight": 1
+   },
+   {
+    "Crit": 827,
+    "Haste": 853,
+    "Mastery": 1086,
+    "Versatility": 98,
+    "Item Level": 328,
+    "amount": 130079,
+    "report": "vDR4tybpLzXg6jV1",
+    "fight": 12
+   },
+   {
+    "Crit": 808,
+    "Haste": 1212,
+    "Mastery": 738,
+    "Versatility": 192,
+    "Item Level": 326,
+    "amount": 119136,
+    "report": "6g9Yr8qmfRxcPNjd",
+    "fight": 11
+   }
+  ]
+ },
+ "Rogue-Outlaw": {
+  "n": 20,
+  "band_rows": 49,
+  "median": {
+   "Crit": 1242.0,
+   "Haste": 1081.5,
+   "Mastery": 204.5,
+   "Versatility": 631.5,
+   "Item Level": 327.0
+  },
+  "nearest": {
+   "Crit": 1447,
+   "Haste": 913,
+   "Mastery": 171,
+   "Versatility": 690,
+   "Item Level": 327,
+   "amount": 156343,
+   "report": "CFXTkwztNxVZRyhL",
+   "fight": 2,
+   "gear": [
+    "head=,id=271510,bonus_id=12846/13334/6652/13696/13847/13692/13698/1574,enchant_id=7961",
+    "neck=,id=268265,bonus_id=6652/13668/13334/13987/12854,gem_id=240983/240906",
+    "shoulder=,id=271508,bonus_id=12846/43/13440/13694/13697/1574,enchant_id=8031",
+    "back=,id=268248,bonus_id=6652/13662/13334/12846",
+    "chest=,id=271513,bonus_id=6652/13440/13690/13698/12846,enchant_id=7987",
+    "shirt=,id=167189",
+    "wrist=,id=251135,bonus_id=13440/42/13696/13662/12699/12846",
+    "hands=,id=271511,bonus_id=6652/13440/13691/13697/12846",
+    "waist=,id=244573,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8790/13836/13696,gem_id=240906",
+    "legs=,id=271509,bonus_id=13334/13693/6652/13698/12854,enchant_id=8159",
+    "feet=,id=244569,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836,enchant_id=7993",
+    "finger1=,id=251148,bonus_id=13440/6652/13668/12699/12846,enchant_id=7967,gem_id=240906",
+    "finger2=,id=268252,bonus_id=41/13668/13334/12854,enchant_id=7967,gem_id=240906",
+    "trinket1=,id=270173,bonus_id=6652/13334/13696/12854",
+    "trinket2=,id=270175,bonus_id=6652/13334/12854",
+    "main_hand=,id=268209,bonus_id=6652/13334/12854,enchant_id=8689",
+    "off_hand=,id=268204,bonus_id=6652/13334/12846,enchant_id=8689"
+   ]
+  },
+  "players": [
+   {
+    "Crit": 1177,
+    "Haste": 1333,
+    "Mastery": 249,
+    "Versatility": 698,
+    "Item Level": 329,
+    "amount": 225514,
+    "report": "FAPJgKCHmaWLkcMw",
+    "fight": 1
+   },
+   {
+    "Crit": 1463,
+    "Haste": 1023,
+    "Mastery": 208,
+    "Versatility": 625,
+    "Item Level": 327,
+    "amount": 213471,
+    "report": "7qpzGNZJj4r8naht",
+    "fight": 2
+   },
+   {
+    "Crit": 1275,
+    "Haste": 1380,
+    "Mastery": 399,
+    "Versatility": 530,
+    "Item Level": 327,
+    "amount": 202713,
+    "report": "VBkTRqgKLF18DyXQ",
+    "fight": 147
+   },
+   {
+    "Crit": 1382,
+    "Haste": 1082,
+    "Mastery": 266,
+    "Versatility": 336,
+    "Item Level": 325,
+    "amount": 194069,
+    "report": "ZmJDpc9h4VyT8dPF",
+    "fight": 5
+   },
+   {
+    "Crit": 1413,
+    "Haste": 930,
+    "Mastery": 173,
+    "Versatility": 805,
+    "Item Level": 328,
+    "amount": 186023,
+    "report": "CKm8AZ4YdjLwnpJV",
+    "fight": 27
+   },
+   {
+    "Crit": 1142,
+    "Haste": 1258,
+    "Mastery": 219,
+    "Versatility": 414,
+    "Item Level": 326,
+    "amount": 174884,
+    "report": "mFQDLzwpdnaBZAkM",
+    "fight": 5
+   },
+   {
+    "Crit": 1317,
+    "Haste": 551,
+    "Mastery": 510,
+    "Versatility": 824,
+    "Item Level": 329,
+    "amount": 174058,
+    "report": "mhVk2R8qWdgJfBQt",
+    "fight": 2
+   },
+   {
+    "Crit": 1246,
+    "Haste": 890,
+    "Mastery": 201,
+    "Versatility": 836,
+    "Item Level": 325,
+    "amount": 169000,
+    "report": "YHTJq9QPkCVZWdGb",
+    "fight": 2
+   },
+   {
+    "Crit": 1238,
+    "Haste": 1104,
+    "Mastery": 295,
+    "Versatility": 290,
+    "Item Level": 325,
+    "amount": 165968,
+    "report": "NC7jHrJdwAyRaznP",
+    "fight": 4
+   },
+   {
+    "Crit": 1118,
+    "Haste": 1195,
+    "Mastery": 174,
+    "Versatility": 780,
+    "Item Level": 327,
+    "amount": 159916,
+    "report": "XhNkqDZp9y6LxBRt",
+    "fight": 2
+   },
+   {
+    "Crit": 1447,
+    "Haste": 913,
+    "Mastery": 171,
+    "Versatility": 690,
+    "Item Level": 327,
+    "amount": 156343,
+    "report": "CFXTkwztNxVZRyhL",
+    "fight": 2
+   },
+   {
+    "Crit": 949,
+    "Haste": 1185,
+    "Mastery": 184,
+    "Versatility": 534,
+    "Item Level": 327,
+    "amount": 155828,
+    "report": "9DAvjRL16q78QbB3",
+    "fight": 20
+   },
+   {
+    "Crit": 1187,
+    "Haste": 903,
+    "Mastery": 471,
+    "Versatility": 378,
+    "Item Level": 326,
+    "amount": 149979,
+    "report": "CJW9h1TVRKYt2y6A",
+    "fight": 9
+   },
+   {
+    "Crit": 1104,
+    "Haste": 1217,
+    "Mastery": 334,
+    "Versatility": 238,
+    "Item Level": 325,
+    "amount": 148164,
+    "report": "PvxfAVrKHT1Dm8LF",
+    "fight": 8
+   },
+   {
+    "Crit": 1138,
+    "Haste": 1010,
+    "Mastery": 174,
+    "Versatility": 887,
+    "Item Level": 328,
+    "amount": 142964,
+    "report": "DjaYLxZ78dBg43NK",
+    "fight": 1
+   },
+   {
+    "Crit": 1273,
+    "Haste": 1098,
+    "Mastery": 147,
+    "Versatility": 344,
+    "Item Level": 326,
+    "amount": 139274,
+    "report": "6YxcZVbTmB7NDR39",
+    "fight": 4
+   },
+   {
+    "Crit": 1151,
+    "Haste": 1082,
+    "Mastery": 118,
+    "Versatility": 726,
+    "Item Level": 326,
+    "amount": 137886,
+    "report": "VYbGgCDNrvfz2h6T",
+    "fight": 2
+   },
+   {
+    "Crit": 1283,
+    "Haste": 1081,
+    "Mastery": 83,
+    "Versatility": 638,
+    "Item Level": 329,
+    "amount": 128407,
+    "report": "KGrxFzB6DdjXbP4n",
+    "fight": 2
+   },
+   {
+    "Crit": 1152,
+    "Haste": 927,
+    "Mastery": 88,
+    "Versatility": 718,
+    "Item Level": 329,
+    "amount": 123478,
+    "report": "MW4JfnZd19QYwvVy",
+    "fight": 10
+   },
+   {
+    "Crit": 1255,
+    "Haste": 869,
+    "Mastery": 226,
+    "Versatility": 446,
+    "Item Level": 327,
+    "amount": 117141,
+    "report": "WtPHLwy9qV8ndZh2",
+    "fight": 5
+   }
+  ]
+ },
+ "Priest-Discipline": {
+  "n": 20,
+  "band_rows": 59,
+  "median": {
+   "Crit": 835.5,
+   "Haste": 1316.0,
+   "Mastery": 822.5,
+   "Versatility": 161.5,
+   "Item Level": 328.5
+  },
+  "nearest": {
+   "Crit": 876,
+   "Haste": 1309,
+   "Mastery": 888,
+   "Versatility": 172,
+   "Item Level": 330,
+   "amount": 109467,
+   "report": "km1vAgnpRrKtzGyX",
+   "fight": 13,
+   "gear": [
+    "head=,id=271874,bonus_id=6652/13696/13662/13334/13846/12854,enchant_id=8017",
+    "neck=,id=268265,bonus_id=6652/13668/13334/13987/12856,gem_id=240983/240898",
+    "shoulder=,id=271553,bonus_id=13334/13694/41/13697/12854,enchant_id=8001",
+    "back=,id=239656,bonus_id=12214/13667/12497/13751/14001/8960/12384/8793/13836",
+    "chest=,id=271558,bonus_id=6652/13440/13690/13698/12846,enchant_id=8013",
+    "wrist=,id=239648,bonus_id=12214/13667/12497/13751/14001/8960/12384/8793/13836/13696",
+    "hands=,id=271556,bonus_id=13334/13691/6652/13697/12854,enchant_id=8729",
+    "waist=,id=193691,bonus_id=13440/6652/13696/13662/12699/12846",
+    "legs=,id=271554,bonus_id=13334/6652/12854/13693/13698/1587,enchant_id=7935",
+    "feet=,id=251137,bonus_id=13440/43/13662/12699/12846,enchant_id=7963",
+    "finger1=,id=268252,bonus_id=6652/13668/13334/12846,gem_id=240888",
+    "finger2=,id=273792,bonus_id=13440/6652/13668/12699/12846,enchant_id=7969,gem_id=240888",
+    "trinket1=,id=270164,bonus_id=6652/13334/12856",
+    "trinket2=,id=270167,bonus_id=6652/13334/12856",
+    "main_hand=,id=271092,bonus_id=6652/13334/12856,enchant_id=8689",
+    "off_hand=,id=268263,bonus_id=6652/13334/12846"
+   ]
+  },
+  "players": [
+   {
+    "Crit": 1011,
+    "Haste": 1142,
+    "Mastery": 789,
+    "Versatility": 252,
+    "Item Level": 330,
+    "amount": 172050,
+    "report": "9mQMYNJ3TtGw7HPy",
+    "fight": 1
+   },
+   {
+    "Crit": 1159,
+    "Haste": 662,
+    "Mastery": 1121,
+    "Versatility": 98,
+    "Item Level": 329,
+    "amount": 155874,
+    "report": "v9N8ZXBfghmHK4ad",
+    "fight": 13
+   },
+   {
+    "Crit": 1423,
+    "Haste": 851,
+    "Mastery": 957,
+    "Versatility": 113,
+    "Item Level": 329,
+    "amount": 135564,
+    "report": "tfqNzJQXCm7P6ybW",
+    "fight": 15
+   },
+   {
+    "Crit": 1227,
+    "Haste": 1664,
+    "Mastery": 637,
+    "Versatility": 85,
+    "Item Level": 327,
+    "amount": 130754,
+    "report": "jrPTafBWk2bQvtwD",
+    "fight": 14
+   },
+   {
+    "Crit": 653,
+    "Haste": 1265,
+    "Mastery": 815,
+    "Versatility": 268,
+    "Item Level": 325,
+    "amount": 128191,
+    "report": "cYAaDLMhmCTzvNWR",
+    "fight": 27
+   },
+   {
+    "Crit": 389,
+    "Haste": 1682,
+    "Mastery": 851,
+    "Versatility": 328,
+    "Item Level": 329,
+    "amount": 125148,
+    "report": "yCgtJ2LTXBvbqrpN",
+    "fight": 4
+   },
+   {
+    "Crit": 953,
+    "Haste": 1323,
+    "Mastery": 761,
+    "Versatility": 79,
+    "Item Level": 327,
+    "amount": 122452,
+    "report": "KrtfxNcy9GmHFRbj",
+    "fight": 6
+   },
+   {
+    "Crit": 463,
+    "Haste": 1632,
+    "Mastery": 777,
+    "Versatility": 155,
+    "Item Level": 328,
+    "amount": 119935,
+    "report": "zBKjNgykt6VnGLq3",
+    "fight": 4
+   },
+   {
+    "Crit": 769,
+    "Haste": 1156,
+    "Mastery": 1022,
+    "Versatility": 101,
+    "Item Level": 327,
+    "amount": 118765,
+    "report": "yDQJj32FpRng8A91",
+    "fight": 11
+   },
+   {
+    "Crit": 869,
+    "Haste": 1463,
+    "Mastery": 830,
+    "Versatility": 0,
+    "Item Level": 327,
+    "amount": 117575,
+    "report": "NQrCMmFJY8V6j4cX",
+    "fight": 1
+   },
+   {
+    "Crit": 494,
+    "Haste": 1954,
+    "Mastery": 569,
+    "Versatility": 195,
+    "Item Level": 328,
+    "amount": 117212,
+    "report": "GPnpaM8brvmQjNcW",
+    "fight": 6
+   },
+   {
+    "Crit": 943,
+    "Haste": 1084,
+    "Mastery": 726,
+    "Versatility": 168,
+    "Item Level": 329,
+    "amount": 113847,
+    "report": "ZCj9PDxzVYgMd6XK",
+    "fight": 2
+   },
+   {
+    "Crit": 802,
+    "Haste": 1111,
+    "Mastery": 1067,
+    "Versatility": 140,
+    "Item Level": 328,
+    "amount": 112261,
+    "report": "AWJ12NtBF8bzQanK",
+    "fight": 2
+   },
+   {
+    "Crit": 658,
+    "Haste": 1386,
+    "Mastery": 861,
+    "Versatility": 0,
+    "Item Level": 328,
+    "amount": 110257,
+    "report": "Qk6vGDz7p2mr3ntf",
+    "fight": 16
+   },
+   {
+    "Crit": 876,
+    "Haste": 1309,
+    "Mastery": 888,
+    "Versatility": 172,
+    "Item Level": 330,
+    "amount": 109467,
+    "report": "km1vAgnpRrKtzGyX",
+    "fight": 13
+   },
+   {
+    "Crit": 462,
+    "Haste": 1710,
+    "Mastery": 797,
+    "Versatility": 323,
+    "Item Level": 330,
+    "amount": 105396,
+    "report": "7qvhAQf9dRNcKL8B",
+    "fight": 10
+   },
+   {
+    "Crit": 457,
+    "Haste": 1547,
+    "Mastery": 776,
+    "Versatility": 89,
+    "Item Level": 327,
+    "amount": 103599,
+    "report": "aRw73MZGnptzcvCQ",
+    "fight": 1
+   },
+   {
+    "Crit": 451,
+    "Haste": 1548,
+    "Mastery": 777,
+    "Versatility": 285,
+    "Item Level": 330,
+    "amount": 102551,
+    "report": "fGLKydCAjtcXTrVN",
+    "fight": 9
+   },
+   {
+    "Crit": 1407,
+    "Haste": 105,
+    "Mastery": 1183,
+    "Versatility": 229,
+    "Item Level": 329,
+    "amount": 101500,
+    "report": "JZ9fDVc4m2t6pYyW",
+    "fight": 8
+   },
+   {
+    "Crit": 1010,
+    "Haste": 842,
+    "Mastery": 971,
+    "Versatility": 263,
+    "Item Level": 329,
+    "amount": 100422,
+    "report": "4G7rZAdHJ8C9W6pT",
+    "fight": 2
+   }
+  ]
+ },
+ "DeathKnight-Unholy": {
+  "n": 20,
+  "band_rows": 169,
+  "median": {
+   "Crit": 1305.0,
+   "Haste": 620.0,
+   "Mastery": 1093.0,
+   "Versatility": 101.0,
+   "Item Level": 328.0
+  },
+  "nearest": {
+   "Crit": 1237,
+   "Haste": 617,
+   "Mastery": 1022,
+   "Versatility": 101,
+   "Item Level": 327,
+   "amount": 220435,
+   "report": "pAwCtJVnBzXFrWTR",
+   "fight": 1,
+   "gear": [
+    "head=,id=271474,bonus_id=12846/6652/13696/13440/13692/13698/1574,enchant_id=8017",
+    "neck=,id=268265,bonus_id=6652/13668/13334/13987/12854,gem_id=240983/240892",
+    "shoulder=,id=271472,bonus_id=12846/6652/13440/13694/13697/1574,enchant_id=8001",
+    "back=,id=268253,bonus_id=6652/13662/13334/12854",
+    "chest=,id=271477,bonus_id=6652/13440/13690/13698/12846,enchant_id=7987",
+    "shirt=,id=52019",
+    "wrist=,id=237834,bonus_id=12214/13667/12497/13751/14001/8960/12384/8791/13836/13696",
+    "hands=,id=271475,bonus_id=6652/13440/13691/13697/12846",
+    "waist=,id=159418,bonus_id=13440/6652/13695/13662/12699/12846,gem_id=240908",
+    "legs=,id=271878,bonus_id=6652/13662/13334/13708/12854,enchant_id=8159",
+    "feet=,id=237828,bonus_id=12214/13667/12497/13751/14001/8960/12384/8791/13836,enchant_id=7963",
+    "finger1=,id=252258,bonus_id=13440/6652/13668/12699/12846,enchant_id=7967,gem_id=240900",
+    "finger2=,id=158366,bonus_id=13440/6652/13668/12699/12846,enchant_id=7967,gem_id=240892",
+    "trinket1=,id=270175,bonus_id=40/13334/12854",
+    "trinket2=,id=270173,bonus_id=6652/13334/12854",
+    "main_hand=,id=268213,bonus_id=6652/13334/12854/13696,enchant_id=6245"
+   ]
+  },
+  "players": [
+   {
+    "Crit": 1237,
+    "Haste": 617,
+    "Mastery": 1022,
+    "Versatility": 101,
+    "Item Level": 327,
+    "amount": 220435,
+    "report": "pAwCtJVnBzXFrWTR",
+    "fight": 1
+   },
+   {
+    "Crit": 1521,
+    "Haste": 335,
+    "Mastery": 1225,
+    "Versatility": 96,
+    "Item Level": 329,
+    "amount": 203746,
+    "report": "BcLDk29F8PyJnWHR",
+    "fight": 13
+   },
+   {
+    "Crit": 1199,
+    "Haste": 669,
+    "Mastery": 1092,
+    "Versatility": 213,
+    "Item Level": 329,
+    "amount": 199083,
+    "report": "gRrMTWqbpXYzjfCc",
+    "fight": 2
+   },
+   {
+    "Crit": 1329,
+    "Haste": 811,
+    "Mastery": 1051,
+    "Versatility": 103,
+    "Item Level": 330,
+    "amount": 193396,
+    "report": "MJycdgQXNvHR9G7k",
+    "fight": 2
+   },
+   {
+    "Crit": 1456,
+    "Haste": 562,
+    "Mastery": 864,
+    "Versatility": 325,
+    "Item Level": 328,
+    "amount": 189818,
+    "report": "VC2QnXazJywdbPqf",
+    "fight": 7
+   },
+   {
+    "Crit": 1283,
+    "Haste": 538,
+    "Mastery": 1119,
+    "Versatility": 103,
+    "Item Level": 327,
+    "amount": 184632,
+    "report": "VNMZBPXK4yAvwLTD",
+    "fight": 18
+   },
+   {
+    "Crit": 1116,
+    "Haste": 594,
+    "Mastery": 1191,
+    "Versatility": 101,
+    "Item Level": 329,
+    "amount": 179423,
+    "report": "HaqDrTwx8ZvYBjmt",
+    "fight": 1
+   },
+   {
+    "Crit": 1404,
+    "Haste": 623,
+    "Mastery": 1128,
+    "Versatility": 0,
+    "Item Level": 328,
+    "amount": 175567,
+    "report": "LMKQ9Faw2Jx7zfq6",
+    "fight": 2
+   },
+   {
+    "Crit": 1393,
+    "Haste": 536,
+    "Mastery": 1105,
+    "Versatility": 98,
+    "Item Level": 327,
+    "amount": 174154,
+    "report": "93gtwJXkF1McmC2y",
+    "fight": 3
+   },
+   {
+    "Crit": 1499,
+    "Haste": 477,
+    "Mastery": 967,
+    "Versatility": 157,
+    "Item Level": 328,
+    "amount": 173258,
+    "report": "yYavhzH6PRcZ73LB",
+    "fight": 15
+   },
+   {
+    "Crit": 1327,
+    "Haste": 599,
+    "Mastery": 1131,
+    "Versatility": 186,
+    "Item Level": 326,
+    "amount": 171190,
+    "report": "qX7vHGPxyWR64cad",
+    "fight": 7
+   },
+   {
+    "Crit": 1200,
+    "Haste": 870,
+    "Mastery": 947,
+    "Versatility": 157,
+    "Item Level": 329,
+    "amount": 168749,
+    "report": "DXp1fr8G3WaPYRdC",
+    "fight": 7
+   },
+   {
+    "Crit": 1216,
+    "Haste": 655,
+    "Mastery": 1180,
+    "Versatility": 101,
+    "Item Level": 328,
+    "amount": 167220,
+    "report": "PbjBqN4kcydWzgRv",
+    "fight": 6
+   },
+   {
+    "Crit": 1341,
+    "Haste": 382,
+    "Mastery": 1318,
+    "Versatility": 94,
+    "Item Level": 327,
+    "amount": 164495,
+    "report": "rqYLvngNh6Qyfj2R",
+    "fight": 6
+   },
+   {
+    "Crit": 1163,
+    "Haste": 686,
+    "Mastery": 1035,
+    "Versatility": 96,
+    "Item Level": 329,
+    "amount": 161897,
+    "report": "KPWt2bD7B9zJxp4r",
+    "fight": 5
+   },
+   {
+    "Crit": 1389,
+    "Haste": 688,
+    "Mastery": 842,
+    "Versatility": 0,
+    "Item Level": 326,
+    "amount": 160253,
+    "report": "Q3C6aLrM8N9xApPH",
+    "fight": 2
+   },
+   {
+    "Crit": 1210,
+    "Haste": 633,
+    "Mastery": 1094,
+    "Versatility": 143,
+    "Item Level": 327,
+    "amount": 157731,
+    "report": "FcG7WfnHbtvP39pr",
+    "fight": 2
+   },
+   {
+    "Crit": 1107,
+    "Haste": 656,
+    "Mastery": 1249,
+    "Versatility": 94,
+    "Item Level": 328,
+    "amount": 156491,
+    "report": "KXhLMtgFCQ3y6fw7",
+    "fight": 13
+   },
+   {
+    "Crit": 1161,
+    "Haste": 764,
+    "Mastery": 1056,
+    "Versatility": 101,
+    "Item Level": 331,
+    "amount": 154033,
+    "report": "rjh1DYXZQ3FwHbCg",
+    "fight": 1
+   },
+   {
+    "Crit": 1515,
+    "Haste": 563,
+    "Mastery": 831,
+    "Versatility": 101,
+    "Item Level": 327,
+    "amount": 150296,
+    "report": "7v6DptHQZbV1cn8y",
+    "fight": 4
+   }
+  ]
+ },
+ "Shaman-Elemental": {
+  "n": 19,
+  "band_rows": 168,
+  "median": {
+   "Crit": 1043,
+   "Haste": 720,
+   "Mastery": 983,
+   "Versatility": 149,
+   "Item Level": 329
+  },
+  "nearest": {
+   "Crit": 985,
+   "Haste": 701,
+   "Mastery": 1141,
+   "Versatility": 101,
+   "Item Level": 327,
+   "amount": 216580,
+   "report": "wtZ4vr8F6n2CcPAV",
+   "fight": 4,
+   "gear": [
+    "head=,id=271483,bonus_id=6652/13335/13696/13692/13698/12854,enchant_id=8017",
+    "neck=,id=268265,bonus_id=6652/13668/13334/13987/12854,gem_id=240983/240892",
+    "shoulder=,id=271481,bonus_id=13333/13694/6652/13697/12846,enchant_id=8001",
+    "back=,id=251132,bonus_id=13440/40/13662/12699/12846",
+    "chest=,id=271486,bonus_id=13334/6652/13846/12854/13690/13698/1587,enchant_id=7987",
+    "shirt=,id=42360",
+    "wrist=,id=244584,bonus_id=12214/13667/12497/13751/14001/8960/12384/8793/13836/13696",
+    "hands=,id=271484,bonus_id=6652/13440/13691/13697/12846",
+    "waist=,id=251155,bonus_id=13440/6652/13696/13662/12699/12846",
+    "legs=,id=244582,bonus_id=12214/13667/12497/13751/14001/8791/13836,enchant_id=7935",
+    "feet=,id=244577,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836,enchant_id=7963",
+    "finger1=,id=251136,bonus_id=13440/6652/13668/12699/12846,enchant_id=7967,gem_id=240898",
+    "finger2=,id=273792,bonus_id=13440/6652/13668/12699/12846,enchant_id=7967,gem_id=240898",
+    "trinket1=,id=273796,bonus_id=13440/6652/12699/12854",
+    "trinket2=,id=250214,bonus_id=13440/6652/12699/12846",
+    "main_hand=,id=237838,bonus_id=12214/13667/12497/13751/14001/8793/13836,enchant_id=8689",
+    "off_hand=,id=268262,bonus_id=6652/13335/12854"
+   ]
+  },
+  "players": [
+   {
+    "Crit": 1029,
+    "Haste": 583,
+    "Mastery": 1199,
+    "Versatility": 233,
+    "Item Level": 330,
+    "amount": 256680,
+    "report": "PXap7B12D83RGTVr",
+    "fight": 2
+   },
+   {
+    "Crit": 1169,
+    "Haste": 624,
+    "Mastery": 983,
+    "Versatility": 247,
+    "Item Level": 329,
+    "amount": 235098,
+    "report": "kNFDKAwd8PJaX2pf",
+    "fight": 15
+   },
+   {
+    "Crit": 1043,
+    "Haste": 702,
+    "Mastery": 1030,
+    "Versatility": 98,
+    "Item Level": 329,
+    "amount": 225690,
+    "report": "qa6gK7hDCHcyJFBb",
+    "fight": 1
+   },
+   {
+    "Crit": 997,
+    "Haste": 901,
+    "Mastery": 830,
+    "Versatility": 101,
+    "Item Level": 327,
+    "amount": 222298,
+    "report": "VNMZBPXK4yAvwLTD",
+    "fight": 18
+   },
+   {
+    "Crit": 1349,
+    "Haste": 758,
+    "Mastery": 711,
+    "Versatility": 334,
+    "Item Level": 331,
+    "amount": 218541,
+    "report": "KfHQPydx19Fm8Bkb",
+    "fight": 28
+   },
+   {
+    "Crit": 985,
+    "Haste": 701,
+    "Mastery": 1141,
+    "Versatility": 101,
+    "Item Level": 327,
+    "amount": 216580,
+    "report": "wtZ4vr8F6n2CcPAV",
+    "fight": 4
+   },
+   {
+    "Crit": 981,
+    "Haste": 656,
+    "Mastery": 1259,
+    "Versatility": 117,
+    "Item Level": 328,
+    "amount": 214818,
+    "report": "QATYMvCZaDVHGp1P",
+    "fight": 1
+   },
+   {
+    "Crit": 1185,
+    "Haste": 862,
+    "Mastery": 799,
+    "Versatility": 236,
+    "Item Level": 331,
+    "amount": 212547,
+    "report": "NvzbZjAy1FV8qa6h",
+    "fight": 1
+   },
+   {
+    "Crit": 1274,
+    "Haste": 718,
+    "Mastery": 981,
+    "Versatility": 262,
+    "Item Level": 330,
+    "amount": 209246,
+    "report": "xaWRKvnCAwPkVhg2",
+    "fight": 1
+   },
+   {
+    "Crit": 1458,
+    "Haste": 485,
+    "Mastery": 644,
+    "Versatility": 428,
+    "Item Level": 327,
+    "amount": 207306,
+    "report": "qD6zKd9HhjnRMfVT",
+    "fight": 2
+   },
+   {
+    "Crit": 950,
+    "Haste": 1192,
+    "Mastery": 910,
+    "Versatility": 149,
+    "Item Level": 328,
+    "amount": 205548,
+    "report": "Bh3W1zMQH7Nj6Fd8",
+    "fight": 11
+   },
+   {
+    "Crit": 1080,
+    "Haste": 814,
+    "Mastery": 891,
+    "Versatility": 89,
+    "Item Level": 328,
+    "amount": 202491,
+    "report": "MtdxfaXqgNZHQ1mn",
+    "fight": 3
+   },
+   {
+    "Crit": 1058,
+    "Haste": 990,
+    "Mastery": 923,
+    "Versatility": 101,
+    "Item Level": 331,
+    "amount": 197237,
+    "report": "XVYyZ1NwdAh798mt",
+    "fight": 2
+   },
+   {
+    "Crit": 873,
+    "Haste": 720,
+    "Mastery": 1010,
+    "Versatility": 63,
+    "Item Level": 327,
+    "amount": 195127,
+    "report": "bp8AqrT4fHKmGQVJ",
+    "fight": 6
+   },
+   {
+    "Crit": 1086,
+    "Haste": 728,
+    "Mastery": 983,
+    "Versatility": 251,
+    "Item Level": 331,
+    "amount": 193139,
+    "report": "6VcpLaR72b3KMyr8",
+    "fight": 20
+   },
+   {
+    "Crit": 684,
+    "Haste": 845,
+    "Mastery": 1204,
+    "Versatility": 297,
+    "Item Level": 330,
+    "amount": 192400,
+    "report": "mJWQrk6VD4FY3HPc",
+    "fight": 1
+   },
+   {
+    "Crit": 753,
+    "Haste": 950,
+    "Mastery": 1167,
+    "Versatility": 110,
+    "Item Level": 326,
+    "amount": 191153,
+    "report": "9Dv46mHwg2ARnQca",
+    "fight": 2
+   },
+   {
+    "Crit": 1019,
+    "Haste": 431,
+    "Mastery": 1238,
+    "Versatility": 176,
+    "Item Level": 328,
+    "amount": 190386,
+    "report": "Kkgvc7AYPxmpVwHf",
+    "fight": 15
+   },
+   {
+    "Crit": 1060,
+    "Haste": 575,
+    "Mastery": 1099,
+    "Versatility": 101,
+    "Item Level": 329,
+    "amount": 189026,
+    "report": "N8PXZ1aBp9dLh7GW",
+    "fight": 17
+   }
+  ]
+ },
+ "Shaman-Restoration": {
+  "n": 20,
+  "band_rows": 92,
+  "median": {
+   "Crit": 1211.0,
+   "Haste": 774.5,
+   "Mastery": 362.0,
+   "Versatility": 570.0,
+   "Item Level": 327.0
+  },
+  "nearest": {
+   "Crit": 1135,
+   "Haste": 785,
+   "Mastery": 410,
+   "Versatility": 511,
+   "Item Level": 328,
+   "amount": 134211,
+   "report": "jTg9HYWNzDkPqMc2",
+   "fight": 4,
+   "gear": [
+    "head=,id=271483,bonus_id=6652/13696/13440/13692/13698/12854,enchant_id=7961",
+    "neck=,id=251234,bonus_id=13440/6652/13668/12699/12846,gem_id=240983",
+    "shoulder=,id=271481,bonus_id=6652/13440/13694/13697/12846,enchant_id=8031",
+    "back=,id=271478,bonus_id=6652/12854/13440/1587",
+    "chest=,id=271486,bonus_id=40/13440/13690/13698/12846,enchant_id=8012",
+    "shirt=,id=6795",
+    "wrist=,id=244584,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836/13696",
+    "hands=,id=271484,bonus_id=13334/6652/13691/13697/12854",
+    "waist=,id=159369,bonus_id=6652/13696/13662/12854",
+    "legs=,id=271482,bonus_id=6652/12854/13440/13693/13698/1587,enchant_id=7937",
+    "feet=,id=244577,bonus_id=12214/13667/12497/13751/14001/8792/13836,enchant_id=7993",
+    "finger1=,id=251148,bonus_id=13440/6652/13668/12699/12846,enchant_id=8025,gem_id=240894",
+    "finger2=,id=273792,bonus_id=13440/6652/13668/12699/12846,enchant_id=8025,gem_id=240908",
+    "trinket1=,id=193757,bonus_id=13440/6652/12699/12854",
+    "trinket2=,id=250255,bonus_id=13440/6652/12699/12851",
+    "main_hand=,id=237844,bonus_id=12214/13667/12497/13751/14001/12686/8960/8791/13836,enchant_id=8689",
+    "off_hand=,id=237831,bonus_id=12214/13667/12497/13751/14001/8793/13836"
+   ]
+  },
+  "players": [
+   {
+    "Crit": 1113,
+    "Haste": 1080,
+    "Mastery": 369,
+    "Versatility": 284,
+    "Item Level": 329,
+    "amount": 196671,
+    "report": "1xKQyPRhBVkX4wT3",
+    "fight": 10
+   },
+   {
+    "Crit": 1449,
+    "Haste": 552,
+    "Mastery": 356,
+    "Versatility": 550,
+    "Item Level": 327,
+    "amount": 178003,
+    "report": "mpjRXZbVdTnGBJDq",
+    "fight": 2
+   },
+   {
+    "Crit": 1488,
+    "Haste": 564,
+    "Mastery": 218,
+    "Versatility": 850,
+    "Item Level": 328,
+    "amount": 169041,
+    "report": "fvGbqZVNCT2rnKXj",
+    "fight": 2
+   },
+   {
+    "Crit": 975,
+    "Haste": 773,
+    "Mastery": 368,
+    "Versatility": 724,
+    "Item Level": 327,
+    "amount": 154821,
+    "report": "YtWhXML6yHQPpaD3",
+    "fight": 1
+   },
+   {
+    "Crit": 864,
+    "Haste": 630,
+    "Mastery": 1026,
+    "Versatility": 395,
+    "Item Level": 325,
+    "amount": 152255,
+    "report": "6MDH37xGVbRzjKft",
+    "fight": 14
+   },
+   {
+    "Crit": 1649,
+    "Haste": 931,
+    "Mastery": 281,
+    "Versatility": 124,
+    "Item Level": 326,
+    "amount": 147713,
+    "report": "mTpdvq28LMB9NFGh",
+    "fight": 4
+   },
+   {
+    "Crit": 1108,
+    "Haste": 305,
+    "Mastery": 464,
+    "Versatility": 927,
+    "Item Level": 327,
+    "amount": 141487,
+    "report": "DmfL2bkxPjWTtXMq",
+    "fight": 37
+   },
+   {
+    "Crit": 1866,
+    "Haste": 520,
+    "Mastery": 209,
+    "Versatility": 608,
+    "Item Level": 329,
+    "amount": 139722,
+    "report": "XNvYjFm4RCwPpc87",
+    "fight": 2
+   },
+   {
+    "Crit": 1040,
+    "Haste": 747,
+    "Mastery": 302,
+    "Versatility": 727,
+    "Item Level": 328,
+    "amount": 138218,
+    "report": "4vHfYnF6pgGy1wmV",
+    "fight": 4
+   },
+   {
+    "Crit": 1135,
+    "Haste": 785,
+    "Mastery": 410,
+    "Versatility": 511,
+    "Item Level": 328,
+    "amount": 134211,
+    "report": "jTg9HYWNzDkPqMc2",
+    "fight": 4
+   },
+   {
+    "Crit": 1224,
+    "Haste": 771,
+    "Mastery": 403,
+    "Versatility": 650,
+    "Item Level": 327,
+    "amount": 132076,
+    "report": "Bd3y8xD9wXaGnRrh",
+    "fight": 1
+   },
+   {
+    "Crit": 1433,
+    "Haste": 826,
+    "Mastery": 137,
+    "Versatility": 673,
+    "Item Level": 327,
+    "amount": 129126,
+    "report": "cVMf7j3XkGq2bZd4",
+    "fight": 4
+   },
+   {
+    "Crit": 998,
+    "Haste": 942,
+    "Mastery": 302,
+    "Versatility": 827,
+    "Item Level": 329,
+    "amount": 128012,
+    "report": "CvgHGtzDyNPM8YcQ",
+    "fight": 4
+   },
+   {
+    "Crit": 1541,
+    "Haste": 883,
+    "Mastery": 123,
+    "Versatility": 424,
+    "Item Level": 330,
+    "amount": 126836,
+    "report": "T2zgFC4GW7Nqtd1p",
+    "fight": 8
+   },
+   {
+    "Crit": 1198,
+    "Haste": 996,
+    "Mastery": 94,
+    "Versatility": 584,
+    "Item Level": 329,
+    "amount": 124783,
+    "report": "Xdkt9zhLGQ47gRxr",
+    "fight": 1
+   },
+   {
+    "Crit": 1146,
+    "Haste": 1133,
+    "Mastery": 789,
+    "Versatility": 182,
+    "Item Level": 327,
+    "amount": 124309,
+    "report": "QJcgYabWzHVpdFkr",
+    "fight": 1
+   },
+   {
+    "Crit": 1402,
+    "Haste": 439,
+    "Mastery": 525,
+    "Versatility": 620,
+    "Item Level": 326,
+    "amount": 122770,
+    "report": "C1QJwVN4PHkTtzbD",
+    "fight": 2
+   },
+   {
+    "Crit": 1181,
+    "Haste": 734,
+    "Mastery": 510,
+    "Versatility": 520,
+    "Item Level": 325,
+    "amount": 121816,
+    "report": "13Q4WBbcfFJqA8NV",
+    "fight": 1
+   },
+   {
+    "Crit": 1633,
+    "Haste": 1191,
+    "Mastery": 568,
+    "Versatility": 490,
+    "Item Level": 328,
+    "amount": 119684,
+    "report": "bMrGYZjH8cWmVpCz",
+    "fight": 2
+   },
+   {
+    "Crit": 1319,
+    "Haste": 776,
+    "Mastery": 149,
+    "Versatility": 556,
+    "Item Level": 327,
+    "amount": 119274,
+    "report": "pdRn4TCkzjfrxB9P",
+    "fight": 1
+   }
+  ]
+ },
+ "Mage-Arcane": {
+  "n": 19,
+  "band_rows": 164,
+  "median": {
+   "Crit": 777,
+   "Haste": 964,
+   "Mastery": 579,
+   "Versatility": 717,
+   "Item Level": 328
+  },
+  "nearest": {
+   "Crit": 682,
+   "Haste": 1015,
+   "Mastery": 699,
+   "Versatility": 634,
+   "Item Level": 328,
+   "amount": 200362,
+   "report": "1fMRAt8yLHK6rNx7",
+   "fight": 1,
+   "gear": [
+    "head=,id=271564,bonus_id=13334/6652/13846/13696/13692/13698/12854,enchant_id=8017",
+    "neck=,id=268265,bonus_id=6652/13668/13334/13987/12846,gem_id=240983/240908",
+    "shoulder=,id=271562,bonus_id=6652/13335/13694/13697/12854,enchant_id=8001",
+    "back=,id=251132,bonus_id=13440/6652/13662/12699/12846",
+    "chest=,id=271567,bonus_id=6652/13335/13690/13698/12854,enchant_id=7987",
+    "shirt=,id=268274",
+    "wrist=,id=239648,bonus_id=12214/13667/12497/13751/14001/8960/12384/8792/13836/13696",
+    "hands=,id=271565,bonus_id=13334/6652/13691/13697/12846",
+    "waist=,id=268257,bonus_id=6652/13696/13662/13335/12854",
+    "legs=,id=271563,bonus_id=13335/41/12854/13693/13698/1587,enchant_id=7935",
+    "feet=,id=268218,bonus_id=6652/13662/13334/12846,enchant_id=7963",
+    "finger1=,id=268266,bonus_id=6652/13668/13335/12854,enchant_id=7967,gem_id=240894",
+    "finger2=,id=251148,bonus_id=13440/6652/13668/12699/12846,enchant_id=7967,gem_id=240908",
+    "trinket1=,id=250215,bonus_id=13440/6652/12699/12846",
+    "trinket2=,id=270164,bonus_id=40/13335/12854",
+    "main_hand=,id=271092,bonus_id=6652/13334/12854/13696,enchant_id=8039",
+    "off_hand=,id=245769,bonus_id=12214/12497/13751/14001/13771/8960/8793/13836"
+   ]
+  },
+  "players": [
+   {
+    "Crit": 1122,
+    "Haste": 925,
+    "Mastery": 597,
+    "Versatility": 323,
+    "Item Level": 328,
+    "amount": 246582,
+    "report": "rAwNFYyKcWzVHQdq",
+    "fight": 3
+   },
+   {
+    "Crit": 680,
+    "Haste": 961,
+    "Mastery": 811,
+    "Versatility": 717,
+    "Item Level": 331,
+    "amount": 228227,
+    "report": "NAVFRfZj6btg1cqx",
+    "fight": 1
+   },
+   {
+    "Crit": 551,
+    "Haste": 1083,
+    "Mastery": 494,
+    "Versatility": 1067,
+    "Item Level": 330,
+    "amount": 223639,
+    "report": "wTphFz8tbfyBRdLg",
+    "fight": 33
+   },
+   {
+    "Crit": 655,
+    "Haste": 1238,
+    "Mastery": 605,
+    "Versatility": 540,
+    "Item Level": 330,
+    "amount": 218360,
+    "report": "rpyD9TKnHxgchqCN",
+    "fight": 2
+   },
+   {
+    "Crit": 806,
+    "Haste": 960,
+    "Mastery": 397,
+    "Versatility": 702,
+    "Item Level": 329,
+    "amount": 216066,
+    "report": "ragPHm742WzqDthc",
+    "fight": 1
+   },
+   {
+    "Crit": 917,
+    "Haste": 877,
+    "Mastery": 302,
+    "Versatility": 952,
+    "Item Level": 328,
+    "amount": 213736,
+    "report": "CQY4JKDbr21P6tGg",
+    "fight": 29
+   },
+   {
+    "Crit": 483,
+    "Haste": 1009,
+    "Mastery": 793,
+    "Versatility": 558,
+    "Item Level": 326,
+    "amount": 212517,
+    "report": "A8qtrK1YNVBh4WmC",
+    "fight": 2
+   },
+   {
+    "Crit": 612,
+    "Haste": 1183,
+    "Mastery": 428,
+    "Versatility": 781,
+    "Item Level": 328,
+    "amount": 210514,
+    "report": "txAfqwW6GcD1BzM8",
+    "fight": 1
+   },
+   {
+    "Crit": 777,
+    "Haste": 1131,
+    "Mastery": 654,
+    "Versatility": 425,
+    "Item Level": 325,
+    "amount": 208497,
+    "report": "Q3m6zA4pDMZy8xG9",
+    "fight": 3
+   },
+   {
+    "Crit": 771,
+    "Haste": 1123,
+    "Mastery": 501,
+    "Versatility": 1008,
+    "Item Level": 327,
+    "amount": 207093,
+    "report": "KZVNxY96PTkBnAqp",
+    "fight": 4
+   },
+   {
+    "Crit": 698,
+    "Haste": 964,
+    "Mastery": 850,
+    "Versatility": 545,
+    "Item Level": 331,
+    "amount": 205311,
+    "report": "ZjPqR4wamDWKLQrC",
+    "fight": 4
+   },
+   {
+    "Crit": 891,
+    "Haste": 890,
+    "Mastery": 302,
+    "Versatility": 934,
+    "Item Level": 327,
+    "amount": 204073,
+    "report": "TGxHCp1h3kMXzYny",
+    "fight": 6
+   },
+   {
+    "Crit": 1320,
+    "Haste": 896,
+    "Mastery": 302,
+    "Versatility": 1074,
+    "Item Level": 328,
+    "amount": 202204,
+    "report": "TjbgfAmYWzhV6ckR",
+    "fight": 1
+   },
+   {
+    "Crit": 933,
+    "Haste": 577,
+    "Mastery": 1098,
+    "Versatility": 553,
+    "Item Level": 326,
+    "amount": 201466,
+    "report": "pZWJBacrAzRPD234",
+    "fight": 28
+   },
+   {
+    "Crit": 821,
+    "Haste": 1033,
+    "Mastery": 302,
+    "Versatility": 1250,
+    "Item Level": 328,
+    "amount": 200763,
+    "report": "dXJPaTN1LZgCR7kb",
+    "fight": 1
+   },
+   {
+    "Crit": 682,
+    "Haste": 1015,
+    "Mastery": 699,
+    "Versatility": 634,
+    "Item Level": 328,
+    "amount": 200362,
+    "report": "1fMRAt8yLHK6rNx7",
+    "fight": 1
+   },
+   {
+    "Crit": 839,
+    "Haste": 853,
+    "Mastery": 318,
+    "Versatility": 990,
+    "Item Level": 328,
+    "amount": 199392,
+    "report": "CvgHGtzDyNPM8YcQ",
+    "fight": 4
+   },
+   {
+    "Crit": 763,
+    "Haste": 1158,
+    "Mastery": 614,
+    "Versatility": 462,
+    "Item Level": 329,
+    "amount": 198549,
+    "report": "RLm7tMGvx8QpWknC",
+    "fight": 5
+   },
+   {
+    "Crit": 954,
+    "Haste": 796,
+    "Mastery": 579,
+    "Versatility": 717,
+    "Item Level": 327,
+    "amount": 198228,
+    "report": "2MN6CHcfdpTxWL1V",
+    "fight": 1
+   }
+  ]
+ },
+ "Mage-Frost": {
+  "n": 20,
+  "band_rows": 144,
+  "median": {
+   "Crit": 948.0,
+   "Haste": 695.5,
+   "Mastery": 1052.5,
+   "Versatility": 200.0,
+   "Item Level": 327.0
+  },
+  "nearest": {
+   "Crit": 1187,
+   "Haste": 687,
+   "Mastery": 1056,
+   "Versatility": 250,
+   "Item Level": 331,
+   "amount": 217782,
+   "report": "ZLvwgzFJbVdfptcn",
+   "fight": 2,
+   "gear": [
+    "head=,id=271564,bonus_id=13334/6652/13846/12854/13695/13692/13698/1587,enchant_id=8017,gem_id=240908",
+    "neck=,id=268265,bonus_id=6652/13668/13334/13987/12854,gem_id=240967/240890",
+    "shoulder=,id=271562,bonus_id=13335/13694/6652/13697/12854,enchant_id=8031",
+    "back=,id=239656,bonus_id=12214/13667/12497/13751/14001/8960/12384/8791/13836",
+    "chest=,id=271567,bonus_id=13335/40/13690/13698/12854,enchant_id=7987",
+    "wrist=,id=239648,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8791/13836/13696,gem_id=240918",
+    "hands=,id=271565,bonus_id=6652/13440/13691/13697/12854",
+    "waist=,id=268232,bonus_id=6652/13696/13662/13335/12854",
+    "legs=,id=271563,bonus_id=12851/13334/6652/14049/13693/13698/1577,enchant_id=7935",
+    "feet=,id=268218,bonus_id=43/13662/13335/12854,enchant_id=7963",
+    "finger1=,id=268266,bonus_id=6652/13668/13335/12854,enchant_id=7967,gem_id=240898",
+    "finger2=,id=268249,bonus_id=6652/13668/13335/12854,enchant_id=7967,gem_id=240906",
+    "trinket1=,id=281215,bonus_id=6652/13333/12838",
+    "trinket2=,id=270164,bonus_id=42/13334/13696/12854",
+    "main_hand=,id=271092,bonus_id=6652/13334/12854,enchant_id=8689",
+    "off_hand=,id=268263,bonus_id=6652/13335/12854"
+   ]
+  },
+  "players": [
+   {
+    "Crit": 1187,
+    "Haste": 687,
+    "Mastery": 1056,
+    "Versatility": 250,
+    "Item Level": 331,
+    "amount": 217782,
+    "report": "ZLvwgzFJbVdfptcn",
+    "fight": 2
+   },
+   {
+    "Crit": 932,
+    "Haste": 967,
+    "Mastery": 1208,
+    "Versatility": 101,
+    "Item Level": 330,
+    "amount": 200775,
+    "report": "ywpjhbWRfNDBZxVA",
+    "fight": 24
+   },
+   {
+    "Crit": 820,
+    "Haste": 749,
+    "Mastery": 1026,
+    "Versatility": 527,
+    "Item Level": 331,
+    "amount": 187091,
+    "report": "Nnhp7RG2mxjD4Btk",
+    "fight": 13
+   },
+   {
+    "Crit": 1217,
+    "Haste": 585,
+    "Mastery": 1043,
+    "Versatility": 181,
+    "Item Level": 327,
+    "amount": 183147,
+    "report": "24F8mfwCQaJKpDzP",
+    "fight": 9
+   },
+   {
+    "Crit": 662,
+    "Haste": 841,
+    "Mastery": 1365,
+    "Versatility": 104,
+    "Item Level": 327,
+    "amount": 179492,
+    "report": "3gRDdk1Px2JQ9vcf",
+    "fight": 1
+   },
+   {
+    "Crit": 942,
+    "Haste": 764,
+    "Mastery": 1049,
+    "Versatility": 278,
+    "Item Level": 328,
+    "amount": 175686,
+    "report": "aQhqXD2BFrwnZjt1",
+    "fight": 2
+   },
+   {
+    "Crit": 1246,
+    "Haste": 582,
+    "Mastery": 1218,
+    "Versatility": 127,
+    "Item Level": 327,
+    "amount": 172970,
+    "report": "n7DPbcNv9ywxJ6F8",
+    "fight": 7
+   },
+   {
+    "Crit": 1299,
+    "Haste": 510,
+    "Mastery": 1260,
+    "Versatility": 88,
+    "Item Level": 327,
+    "amount": 169310,
+    "report": "phX6ynG8BHKfvDwN",
+    "fight": 2
+   },
+   {
+    "Crit": 751,
+    "Haste": 946,
+    "Mastery": 1005,
+    "Versatility": 263,
+    "Item Level": 327,
+    "amount": 167999,
+    "report": "QabwFTG86v7h2zYB",
+    "fight": 4
+   },
+   {
+    "Crit": 1328,
+    "Haste": 660,
+    "Mastery": 998,
+    "Versatility": 56,
+    "Item Level": 326,
+    "amount": 165129,
+    "report": "wMGnQCyJ4ZtKNVW3",
+    "fight": 2
+   },
+   {
+    "Crit": 1063,
+    "Haste": 875,
+    "Mastery": 1030,
+    "Versatility": 107,
+    "Item Level": 327,
+    "amount": 161770,
+    "report": "QVX1MtFaH3qCf7Bp",
+    "fight": 1
+   },
+   {
+    "Crit": 1041,
+    "Haste": 692,
+    "Mastery": 1294,
+    "Versatility": 113,
+    "Item Level": 325,
+    "amount": 158438,
+    "report": "nMPDHdrz6CYR8KmT",
+    "fight": 2
+   },
+   {
+    "Crit": 693,
+    "Haste": 699,
+    "Mastery": 1216,
+    "Versatility": 633,
+    "Item Level": 330,
+    "amount": 154977,
+    "report": "M8BCrxGh1cYjDJHq",
+    "fight": 4
+   },
+   {
+    "Crit": 688,
+    "Haste": 877,
+    "Mastery": 951,
+    "Versatility": 537,
+    "Item Level": 327,
+    "amount": 153112,
+    "report": "3Q64aJFkNhD7RHjP",
+    "fight": 1
+   },
+   {
+    "Crit": 1251,
+    "Haste": 580,
+    "Mastery": 1197,
+    "Versatility": 0,
+    "Item Level": 329,
+    "amount": 151401,
+    "report": "Pjh3w6qmgvnHazbr",
+    "fight": 10
+   },
+   {
+    "Crit": 785,
+    "Haste": 888,
+    "Mastery": 906,
+    "Versatility": 392,
+    "Item Level": 325,
+    "amount": 149680,
+    "report": "tNyTh38XPGgvKcR7",
+    "fight": 9
+   },
+   {
+    "Crit": 1386,
+    "Haste": 618,
+    "Mastery": 946,
+    "Versatility": 418,
+    "Item Level": 328,
+    "amount": 143819,
+    "report": "xgFfnrz8tyKHYq9w",
+    "fight": 2
+   },
+   {
+    "Crit": 954,
+    "Haste": 783,
+    "Mastery": 344,
+    "Versatility": 1072,
+    "Item Level": 327,
+    "amount": 140959,
+    "report": "RBZ1rPx8nj72AWFX",
+    "fight": 18
+   },
+   {
+    "Crit": 933,
+    "Haste": 574,
+    "Mastery": 1486,
+    "Versatility": 0,
+    "Item Level": 328,
+    "amount": 138100,
+    "report": "qLDQv8RCM4hFpKbA",
+    "fight": 2
+   },
+   {
+    "Crit": 930,
+    "Haste": 441,
+    "Mastery": 1267,
+    "Versatility": 219,
+    "Item Level": 327,
+    "amount": 136355,
+    "report": "xKHTrktVqZjWmzNR",
+    "fight": 14
+   }
+  ]
+ },
+ "Warlock-Affliction": {
+  "n": 20,
+  "band_rows": 130,
+  "median": {
+   "Crit": 1062.0,
+   "Haste": 1143.0,
+   "Mastery": 702.5,
+   "Versatility": 193.5,
+   "Item Level": 328.0
+  },
+  "nearest": {
+   "Crit": 989,
+   "Haste": 1070,
+   "Mastery": 661,
+   "Versatility": 202,
+   "Item Level": 328,
+   "amount": 156592,
+   "report": "kg6KfZvzBX3FtWmw",
+   "fight": 5,
+   "gear": [
+    "head=,id=271546,bonus_id=13334/6652/13846/12854/13696/13692/13698/1587,enchant_id=7961",
+    "neck=,id=268265,bonus_id=6652/13668/13334/13987/12854,gem_id=240906/240906",
+    "shoulder=,id=271544,bonus_id=13334/13694/6652/13697/12854,enchant_id=8031",
+    "back=,id=239656,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836",
+    "chest=,id=271549,bonus_id=40/13440/13690/13698/12846,enchant_id=8013",
+    "wrist=,id=239648,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836/13696",
+    "hands=,id=271547,bonus_id=13334/6652/13691/13697/12846",
+    "waist=,id=251222,bonus_id=13440/6652/13696/13662/12699/12854/13695,gem_id=240906",
+    "legs=,id=271545,bonus_id=6652/13440/13693/13698/12846,enchant_id=7935",
+    "feet=,id=251137,bonus_id=13440/6652/13662/12699/12846,enchant_id=7993",
+    "finger1=,id=273792,bonus_id=13440/6652/13668/12699/12846,enchant_id=7997,gem_id=240906",
+    "finger2=,id=251136,bonus_id=13440/6652/13668/12699/12846,enchant_id=7997,gem_id=240906",
+    "trinket1=,id=281215,bonus_id=6652/13334/12854",
+    "trinket2=,id=250215,bonus_id=13440/6652/12699/12854",
+    "main_hand=,id=271092,bonus_id=6652/13334/12854,enchant_id=8689",
+    "off_hand=,id=268263,bonus_id=6652/13334/12854"
+   ]
+  },
+  "players": [
+   {
+    "Crit": 1158,
+    "Haste": 1201,
+    "Mastery": 519,
+    "Versatility": 152,
+    "Item Level": 329,
+    "amount": 225330,
+    "report": "zypfmntgKZ42TaM7",
+    "fight": 5
+   },
+   {
+    "Crit": 1122,
+    "Haste": 1188,
+    "Mastery": 866,
+    "Versatility": 101,
+    "Item Level": 328,
+    "amount": 208357,
+    "report": "MYDQH2kBVhXCgdFG",
+    "fight": 4
+   },
+   {
+    "Crit": 1312,
+    "Haste": 1129,
+    "Mastery": 717,
+    "Versatility": 101,
+    "Item Level": 330,
+    "amount": 202859,
+    "report": "Q9NLxXPKhcjCpg78",
+    "fight": 2
+   },
+   {
+    "Crit": 1162,
+    "Haste": 789,
+    "Mastery": 912,
+    "Versatility": 197,
+    "Item Level": 330,
+    "amount": 198171,
+    "report": "XnJRVFZy4vYm68zx",
+    "fight": 7
+   },
+   {
+    "Crit": 999,
+    "Haste": 1122,
+    "Mastery": 717,
+    "Versatility": 622,
+    "Item Level": 330,
+    "amount": 193316,
+    "report": "cNL2YfdBCnM6T1jF",
+    "fight": 13
+   },
+   {
+    "Crit": 1123,
+    "Haste": 1393,
+    "Mastery": 485,
+    "Versatility": 628,
+    "Item Level": 329,
+    "amount": 187905,
+    "report": "B1z6FTAfYbkyHZvc",
+    "fight": 8
+   },
+   {
+    "Crit": 978,
+    "Haste": 1241,
+    "Mastery": 627,
+    "Versatility": 190,
+    "Item Level": 327,
+    "amount": 185430,
+    "report": "rzM9RdwvTjpyq473",
+    "fight": 14
+   },
+   {
+    "Crit": 638,
+    "Haste": 866,
+    "Mastery": 1045,
+    "Versatility": 250,
+    "Item Level": 325,
+    "amount": 174698,
+    "report": "tgJFRQHLVKWyqcvb",
+    "fight": 2
+   },
+   {
+    "Crit": 967,
+    "Haste": 1168,
+    "Mastery": 782,
+    "Versatility": 202,
+    "Item Level": 327,
+    "amount": 170951,
+    "report": "WFGMPtD1ARH2z7rp",
+    "fight": 4
+   },
+   {
+    "Crit": 1295,
+    "Haste": 1191,
+    "Mastery": 536,
+    "Versatility": 0,
+    "Item Level": 328,
+    "amount": 167682,
+    "report": "L3aMZbkpyrDFTNHh",
+    "fight": 2
+   },
+   {
+    "Crit": 1007,
+    "Haste": 922,
+    "Mastery": 693,
+    "Versatility": 380,
+    "Item Level": 328,
+    "amount": 164546,
+    "report": "DyTdHAvPtWzVfmJR",
+    "fight": 18
+   },
+   {
+    "Crit": 1313,
+    "Haste": 847,
+    "Mastery": 892,
+    "Versatility": 290,
+    "Item Level": 325,
+    "amount": 162905,
+    "report": "p6cznRtChkwAKTdm",
+    "fight": 4
+   },
+   {
+    "Crit": 1306,
+    "Haste": 905,
+    "Mastery": 680,
+    "Versatility": 136,
+    "Item Level": 330,
+    "amount": 160272,
+    "report": "KjpZAQ8RNdDgc17w",
+    "fight": 60
+   },
+   {
+    "Crit": 989,
+    "Haste": 1070,
+    "Mastery": 661,
+    "Versatility": 202,
+    "Item Level": 328,
+    "amount": 156592,
+    "report": "kg6KfZvzBX3FtWmw",
+    "fight": 5
+   },
+   {
+    "Crit": 1202,
+    "Haste": 905,
+    "Mastery": 940,
+    "Versatility": 173,
+    "Item Level": 326,
+    "amount": 151776,
+    "report": "tFCK1fH489GwJP3T",
+    "fight": 2
+   },
+   {
+    "Crit": 864,
+    "Haste": 1195,
+    "Mastery": 986,
+    "Versatility": 0,
+    "Item Level": 327,
+    "amount": 148772,
+    "report": "7j3HKwg41QY9kBxL",
+    "fight": 10
+   },
+   {
+    "Crit": 1060,
+    "Haste": 1348,
+    "Mastery": 373,
+    "Versatility": 225,
+    "Item Level": 326,
+    "amount": 145037,
+    "report": "pFf94yDmhrHvXV23",
+    "fight": 8
+   },
+   {
+    "Crit": 1025,
+    "Haste": 1157,
+    "Mastery": 599,
+    "Versatility": 23,
+    "Item Level": 330,
+    "amount": 142288,
+    "report": "pf9jQ2rLXg7nNYRt",
+    "fight": 2
+   },
+   {
+    "Crit": 968,
+    "Haste": 1113,
+    "Mastery": 678,
+    "Versatility": 202,
+    "Item Level": 328,
+    "amount": 138109,
+    "report": "pAwCtJVnBzXFrWTR",
+    "fight": 1
+   },
+   {
+    "Crit": 1064,
+    "Haste": 1177,
+    "Mastery": 712,
+    "Versatility": 0,
+    "Item Level": 326,
+    "amount": 135939,
+    "report": "FTNB29zHV6G1yvxX",
+    "fight": 4
+   }
+  ]
+ },
+ "Monk-Mistweaver": {
+  "n": 19,
+  "band_rows": 89,
+  "median": {
+   "Crit": 808,
+   "Haste": 1476,
+   "Mastery": 491,
+   "Versatility": 299,
+   "Item Level": 328
+  },
+  "nearest": {
+   "Crit": 986,
+   "Haste": 1489,
+   "Mastery": 551,
+   "Versatility": 205,
+   "Item Level": 327,
+   "amount": 115677,
+   "report": "MdNrDKxw3qnGApfa",
+   "fight": 3,
+   "gear": [
+    "head=,id=271875,bonus_id=41/13695/13662/13334/13847/12854,enchant_id=8017,gem_id=240983",
+    "neck=,id=268265,bonus_id=41/13668/13333/13987/12846/13696,gem_id=240890/240890",
+    "shoulder=,id=271517,bonus_id=6652/13440/13694/13697/12854,enchant_id=8001",
+    "back=,id=193763,bonus_id=13440/6652/13662/12699/12846",
+    "chest=,id=271522,bonus_id=13334/6652/13690/13698/12846,enchant_id=7987",
+    "wrist=,id=244576,bonus_id=12214/13667/12497/13751/14001/8960/12384/8793/13836/13696",
+    "hands=,id=271520,bonus_id=13334/43/13691/13697/12854",
+    "waist=,id=271516,bonus_id=13334/6652/13696/12846",
+    "legs=,id=271518,bonus_id=6652/13693/13698/12846,enchant_id=7935",
+    "feet=,id=268247,bonus_id=6652/13662/13334/12846,enchant_id=7963",
+    "finger1=,id=273792,bonus_id=13440/6652/13668/12699/12846,enchant_id=8025,gem_id=240890",
+    "finger2=,id=268252,bonus_id=6652/13668/13334/12854,enchant_id=8025,gem_id=240890",
+    "trinket1=,id=270162,bonus_id=6652/13334/12854",
+    "trinket2=,id=270164,bonus_id=6652/13334/12854",
+    "main_hand=,id=245770,bonus_id=12214/12497/13751/14004/12693/8960/8790/13836,enchant_id=8039"
+   ]
+  },
+  "players": [
+   {
+    "Crit": 702,
+    "Haste": 1430,
+    "Mastery": 289,
+    "Versatility": 636,
+    "Item Level": 327,
+    "amount": 183470,
+    "report": "mwC6TyfRXazcr2LN",
+    "fight": 1
+   },
+   {
+    "Crit": 869,
+    "Haste": 1556,
+    "Mastery": 317,
+    "Versatility": 378,
+    "Item Level": 325,
+    "amount": 165429,
+    "report": "7BHrvRXmhaVgNKLn",
+    "fight": 2
+   },
+   {
+    "Crit": 808,
+    "Haste": 1591,
+    "Mastery": 181,
+    "Versatility": 537,
+    "Item Level": 331,
+    "amount": 152714,
+    "report": "B6d8PYcjGMf3Jryn",
+    "fight": 9
+   },
+   {
+    "Crit": 1002,
+    "Haste": 1489,
+    "Mastery": 1251,
+    "Versatility": 366,
+    "Item Level": 328,
+    "amount": 143926,
+    "report": "Zz3WmhK1xG9HJaTr",
+    "fight": 22
+   },
+   {
+    "Crit": 645,
+    "Haste": 1308,
+    "Mastery": 700,
+    "Versatility": 265,
+    "Item Level": 328,
+    "amount": 137123,
+    "report": "r9MP3yRkAjxWqwC1",
+    "fight": 1
+   },
+   {
+    "Crit": 430,
+    "Haste": 1114,
+    "Mastery": 1176,
+    "Versatility": 283,
+    "Item Level": 327,
+    "amount": 130077,
+    "report": "QCbWRMwkHaNZxYyr",
+    "fight": 2
+   },
+   {
+    "Crit": 742,
+    "Haste": 1111,
+    "Mastery": 870,
+    "Versatility": 297,
+    "Item Level": 329,
+    "amount": 124562,
+    "report": "wACgrDLZT2BKHXjV",
+    "fight": 10
+   },
+   {
+    "Crit": 1367,
+    "Haste": 883,
+    "Mastery": 488,
+    "Versatility": 299,
+    "Item Level": 327,
+    "amount": 121887,
+    "report": "rdRAMJ6CFa7HjWYb",
+    "fight": 3
+   },
+   {
+    "Crit": 1038,
+    "Haste": 1766,
+    "Mastery": 101,
+    "Versatility": 429,
+    "Item Level": 331,
+    "amount": 118020,
+    "report": "ypkG97wKPvjWnm2z",
+    "fight": 2
+   },
+   {
+    "Crit": 986,
+    "Haste": 1489,
+    "Mastery": 551,
+    "Versatility": 205,
+    "Item Level": 327,
+    "amount": 115677,
+    "report": "MdNrDKxw3qnGApfa",
+    "fight": 3
+   },
+   {
+    "Crit": 729,
+    "Haste": 1476,
+    "Mastery": 781,
+    "Versatility": 62,
+    "Item Level": 331,
+    "amount": 113821,
+    "report": "MGrQDaJ471mxhgPN",
+    "fight": 2
+   },
+   {
+    "Crit": 791,
+    "Haste": 1724,
+    "Mastery": 274,
+    "Versatility": 413,
+    "Item Level": 327,
+    "amount": 112753,
+    "report": "a6ZD7B1Nx92XHVRJ",
+    "fight": 10
+   },
+   {
+    "Crit": 864,
+    "Haste": 1560,
+    "Mastery": 231,
+    "Versatility": 243,
+    "Item Level": 330,
+    "amount": 107621,
+    "report": "kXATyHMnm8FrVhcf",
+    "fight": 1
+   },
+   {
+    "Crit": 392,
+    "Haste": 1460,
+    "Mastery": 1033,
+    "Versatility": 235,
+    "Item Level": 331,
+    "amount": 104656,
+    "report": "kBhDpqf982dtx6KN",
+    "fight": 38
+   },
+   {
+    "Crit": 1112,
+    "Haste": 1303,
+    "Mastery": 163,
+    "Versatility": 444,
+    "Item Level": 329,
+    "amount": 104046,
+    "report": "cKBtvqGRJhf4n62Q",
+    "fight": 2
+   },
+   {
+    "Crit": 518,
+    "Haste": 1129,
+    "Mastery": 1174,
+    "Versatility": 200,
+    "Item Level": 325,
+    "amount": 102310,
+    "report": "vBmLDXatPQd2zGkZ",
+    "fight": 2
+   },
+   {
+    "Crit": 835,
+    "Haste": 1794,
+    "Mastery": 118,
+    "Versatility": 464,
+    "Item Level": 327,
+    "amount": 100888,
+    "report": "hgfLXWtmAQjb9k7r",
+    "fight": 2
+   },
+   {
+    "Crit": 692,
+    "Haste": 1487,
+    "Mastery": 491,
+    "Versatility": 416,
+    "Item Level": 328,
+    "amount": 100307,
+    "report": "nWgPm67NAjXd9Fqt",
+    "fight": 1
+   },
+   {
+    "Crit": 931,
+    "Haste": 934,
+    "Mastery": 1268,
+    "Versatility": 146,
+    "Item Level": 327,
+    "amount": 98916,
+    "report": "ywpjhbWRfNDBZxVA",
+    "fight": 24
+   }
+  ]
+ },
+ "Monk-Windwalker": {
+  "n": 20,
+  "band_rows": 168,
+  "median": {
+   "Crit": 871.0,
+   "Haste": 969.0,
+   "Mastery": 1207.0,
+   "Versatility": 102.0,
+   "Item Level": 328.5
+  },
+  "nearest": {
+   "Crit": 865,
+   "Haste": 966,
+   "Mastery": 1243,
+   "Versatility": 101,
+   "Item Level": 329,
+   "amount": 214846,
+   "report": "2brDq7Av16BxFhnj",
+   "fight": 2,
+   "gear": [
+    "head=,id=271519,bonus_id=13334/6652/12854/13696/13847/13692/13698/1587,enchant_id=8017",
+    "neck=,id=268265,bonus_id=6652/13668/13334/13987/12854,gem_id=240983/240898",
+    "shoulder=,id=271517,bonus_id=6652/13440/13694/13697/12846,enchant_id=8001",
+    "back=,id=271514,bonus_id=13334/6652/12854/1587",
+    "chest=,id=271522,bonus_id=13334/6652/13690/13698/12846,enchant_id=7987",
+    "wrist=,id=244576,bonus_id=12214/13667/12497/13751/14001/8960/12384/8793/13836/13696",
+    "hands=,id=271520,bonus_id=6652/13440/13691/13697/12854",
+    "waist=,id=271516,bonus_id=6652/13335/13696/12854",
+    "legs=,id=268225,bonus_id=6652/13662/13334/12854,enchant_id=8159",
+    "feet=,id=244569,bonus_id=12214/13667/12497/13751/14001/8960/12384/8791/13836,enchant_id=7963",
+    "finger1=,id=158366,bonus_id=13440/6652/13668/12699/12846,enchant_id=7967,gem_id=240898",
+    "finger2=,id=252258,bonus_id=13440/6652/13668/12699/12846,enchant_id=7967,gem_id=240898",
+    "trinket1=,id=270173,bonus_id=6652/13334/12846",
+    "trinket2=,id=270175,bonus_id=6652/13334/12854/13696",
+    "main_hand=,id=268215,bonus_id=6652/13334/13846/12854,enchant_id=8689"
+   ]
+  },
+  "players": [
+   {
+    "Crit": 950,
+    "Haste": 843,
+    "Mastery": 1348,
+    "Versatility": 119,
+    "Item Level": 330,
+    "amount": 256572,
+    "report": "TQJZBN71p4D2yRqY",
+    "fight": 1
+   },
+   {
+    "Crit": 844,
+    "Haste": 1066,
+    "Mastery": 1185,
+    "Versatility": 101,
+    "Item Level": 331,
+    "amount": 234008,
+    "report": "LHtNYab1GdrxZ4T6",
+    "fight": 1
+   },
+   {
+    "Crit": 874,
+    "Haste": 972,
+    "Mastery": 1257,
+    "Versatility": 101,
+    "Item Level": 330,
+    "amount": 222484,
+    "report": "N43M6CzHPyhX7fjk",
+    "fight": 8
+   },
+   {
+    "Crit": 865,
+    "Haste": 966,
+    "Mastery": 1243,
+    "Versatility": 101,
+    "Item Level": 329,
+    "amount": 214846,
+    "report": "2brDq7Av16BxFhnj",
+    "fight": 2
+   },
+   {
+    "Crit": 734,
+    "Haste": 982,
+    "Mastery": 1386,
+    "Versatility": 101,
+    "Item Level": 328,
+    "amount": 209997,
+    "report": "YqF6mpRBbN1gfXwy",
+    "fight": 1
+   },
+   {
+    "Crit": 894,
+    "Haste": 859,
+    "Mastery": 1317,
+    "Versatility": 101,
+    "Item Level": 329,
+    "amount": 202177,
+    "report": "GzH1rCjYP2VLtZvT",
+    "fight": 1
+   },
+   {
+    "Crit": 952,
+    "Haste": 963,
+    "Mastery": 992,
+    "Versatility": 268,
+    "Item Level": 330,
+    "amount": 198588,
+    "report": "DtW1VhMrBFz2C3mf",
+    "fight": 21
+   },
+   {
+    "Crit": 791,
+    "Haste": 825,
+    "Mastery": 998,
+    "Versatility": 390,
+    "Item Level": 326,
+    "amount": 194638,
+    "report": "9Dv46mHwg2ARnQca",
+    "fight": 2
+   },
+   {
+    "Crit": 930,
+    "Haste": 1096,
+    "Mastery": 816,
+    "Versatility": 208,
+    "Item Level": 327,
+    "amount": 191763,
+    "report": "FtAkhnQpmLNT2vGD",
+    "fight": 2
+   },
+   {
+    "Crit": 994,
+    "Haste": 1611,
+    "Mastery": 721,
+    "Versatility": 122,
+    "Item Level": 330,
+    "amount": 188200,
+    "report": "NJ8DGfPVvktMW2w6",
+    "fight": 20
+   },
+   {
+    "Crit": 723,
+    "Haste": 934,
+    "Mastery": 1672,
+    "Versatility": 103,
+    "Item Level": 328,
+    "amount": 184043,
+    "report": "XdDF1wpa6Pj4fhbn",
+    "fight": 10
+   },
+   {
+    "Crit": 937,
+    "Haste": 838,
+    "Mastery": 996,
+    "Versatility": 231,
+    "Item Level": 330,
+    "amount": 180713,
+    "report": "YG2h9BN1vkApbjJm",
+    "fight": 4
+   },
+   {
+    "Crit": 753,
+    "Haste": 1079,
+    "Mastery": 1016,
+    "Versatility": 101,
+    "Item Level": 326,
+    "amount": 177567,
+    "report": "Txc9GWZvgajHzNy1",
+    "fight": 13
+   },
+   {
+    "Crit": 724,
+    "Haste": 910,
+    "Mastery": 1195,
+    "Versatility": 168,
+    "Item Level": 326,
+    "amount": 175279,
+    "report": "9yTwdN1v6qZLgWzp",
+    "fight": 8
+   },
+   {
+    "Crit": 727,
+    "Haste": 1099,
+    "Mastery": 1259,
+    "Versatility": 155,
+    "Item Level": 326,
+    "amount": 173506,
+    "report": "DNXq7GaAThBgvc1x",
+    "fight": 2
+   },
+   {
+    "Crit": 886,
+    "Haste": 1086,
+    "Mastery": 1031,
+    "Versatility": 69,
+    "Item Level": 325,
+    "amount": 170670,
+    "report": "aY74W1xQAcpPjbz2",
+    "fight": 24
+   },
+   {
+    "Crit": 938,
+    "Haste": 905,
+    "Mastery": 1258,
+    "Versatility": 101,
+    "Item Level": 330,
+    "amount": 168963,
+    "report": "KBVtf8mn9qzATLpa",
+    "fight": 3
+   },
+   {
+    "Crit": 805,
+    "Haste": 1018,
+    "Mastery": 1125,
+    "Versatility": 111,
+    "Item Level": 326,
+    "amount": 163943,
+    "report": "NdFr7zbnhXJ9QK4W",
+    "fight": 9
+   },
+   {
+    "Crit": 868,
+    "Haste": 1023,
+    "Mastery": 1219,
+    "Versatility": 101,
+    "Item Level": 328,
+    "amount": 161003,
+    "report": "6kptjdBqwzT3KZYC",
+    "fight": 3
+   },
+   {
+    "Crit": 958,
+    "Haste": 838,
+    "Mastery": 1281,
+    "Versatility": 100,
+    "Item Level": 330,
+    "amount": 156953,
+    "report": "LqctyHKTkhnmJX8Z",
+    "fight": 10
+   }
+  ]
+ },
+ "Druid-Balance": {
+  "n": 20,
+  "band_rows": 167,
+  "median": {
+   "Crit": 817.0,
+   "Haste": 919.5,
+   "Mastery": 1315.0,
+   "Versatility": 166.0,
+   "Item Level": 328.5
+  },
+  "nearest": {
+   "Crit": 863,
+   "Haste": 895,
+   "Mastery": 1275,
+   "Versatility": 163,
+   "Item Level": 330,
+   "amount": 222199,
+   "report": "3JmFMXNBTb1gCRL7",
+   "fight": 2,
+   "gear": [
+    "head=,id=271528,bonus_id=13334/6652/12854/13696/13847/13692/13698/1587,enchant_id=8017",
+    "neck=,id=268265,bonus_id=6652/13668/13334/13987/12854,gem_id=240983/240898",
+    "shoulder=,id=271526,bonus_id=6652/13335/12854/13694/13697/1587,enchant_id=8001",
+    "back=,id=239656,bonus_id=12214/13667/12497/13751/14001/8793/13836",
+    "chest=,id=271531,bonus_id=6652/13440/13690/13698/12846,enchant_id=7987",
+    "wrist=,id=244576,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8791/13836/13696,gem_id=240900",
+    "hands=,id=271529,bonus_id=6652/13440/13691/13697/12854",
+    "waist=,id=268227,bonus_id=41/13696/13662/13334/12854",
+    "legs=,id=244574,bonus_id=12214/13667/12497/13751/14001/8793/13836,enchant_id=7935",
+    "feet=,id=268261,bonus_id=6652/13662/13334/12846,enchant_id=7963",
+    "finger1=,id=268249,bonus_id=6652/13668/13334/11215/12846,enchant_id=7967,gem_id=240900",
+    "finger2=,id=158366,bonus_id=13440/6652/13668/12699/12846,enchant_id=7967,gem_id=240898",
+    "trinket1=,id=281215,bonus_id=6652/13334/12854",
+    "trinket2=,id=270167,bonus_id=6652/13334/12854",
+    "main_hand=,id=271092,bonus_id=6652/13334/12854,enchant_id=8689",
+    "off_hand=,id=245769,bonus_id=12214/13667/12497/13751/14001/13771/8960/8793/13836"
+   ]
+  },
+  "players": [
+   {
+    "Crit": 826,
+    "Haste": 822,
+    "Mastery": 1921,
+    "Versatility": 32,
+    "Item Level": 331,
+    "amount": 251111,
+    "report": "bdXjhYwM9A8qFvGD",
+    "fight": 16
+   },
+   {
+    "Crit": 822,
+    "Haste": 619,
+    "Mastery": 1313,
+    "Versatility": 246,
+    "Item Level": 329,
+    "amount": 229728,
+    "report": "4G7rZAdHJ8C9W6pT",
+    "fight": 2
+   },
+   {
+    "Crit": 863,
+    "Haste": 895,
+    "Mastery": 1275,
+    "Versatility": 163,
+    "Item Level": 330,
+    "amount": 222199,
+    "report": "3JmFMXNBTb1gCRL7",
+    "fight": 2
+   },
+   {
+    "Crit": 811,
+    "Haste": 928,
+    "Mastery": 1447,
+    "Versatility": 651,
+    "Item Level": 327,
+    "amount": 213810,
+    "report": "x2TJgwa4bvKYRLM9",
+    "fight": 4
+   },
+   {
+    "Crit": 939,
+    "Haste": 1256,
+    "Mastery": 1242,
+    "Versatility": 362,
+    "Item Level": 331,
+    "amount": 210057,
+    "report": "vwCadVG8ZPDgyxBm",
+    "fight": 2
+   },
+   {
+    "Crit": 936,
+    "Haste": 871,
+    "Mastery": 1317,
+    "Versatility": 101,
+    "Item Level": 329,
+    "amount": 206703,
+    "report": "yh42jtKXT9pFNMfg",
+    "fight": 1
+   },
+   {
+    "Crit": 879,
+    "Haste": 838,
+    "Mastery": 1413,
+    "Versatility": 97,
+    "Item Level": 326,
+    "amount": 203572,
+    "report": "9bPyhfZHDkFvtWdV",
+    "fight": 1
+   },
+   {
+    "Crit": 812,
+    "Haste": 1081,
+    "Mastery": 1221,
+    "Versatility": 221,
+    "Item Level": 330,
+    "amount": 201215,
+    "report": "h8CgHq1AzwRBFjmv",
+    "fight": 10
+   },
+   {
+    "Crit": 752,
+    "Haste": 1184,
+    "Mastery": 960,
+    "Versatility": 169,
+    "Item Level": 329,
+    "amount": 199677,
+    "report": "GAyCB7rwNdJZTFDL",
+    "fight": 1
+   },
+   {
+    "Crit": 631,
+    "Haste": 959,
+    "Mastery": 1365,
+    "Versatility": 101,
+    "Item Level": 329,
+    "amount": 194954,
+    "report": "7qpzGNZJj4r8naht",
+    "fight": 2
+   },
+   {
+    "Crit": 911,
+    "Haste": 782,
+    "Mastery": 1365,
+    "Versatility": 200,
+    "Item Level": 331,
+    "amount": 193238,
+    "report": "Cvc7ZaQgp6DtMy1L",
+    "fight": 90
+   },
+   {
+    "Crit": 717,
+    "Haste": 687,
+    "Mastery": 1366,
+    "Versatility": 226,
+    "Item Level": 328,
+    "amount": 189849,
+    "report": "x8CB6DnhprczX7jg",
+    "fight": 1
+   },
+   {
+    "Crit": 395,
+    "Haste": 1304,
+    "Mastery": 1383,
+    "Versatility": 286,
+    "Item Level": 327,
+    "amount": 186233,
+    "report": "BpcA2fjr9NJzPgTq",
+    "fight": 11
+   },
+   {
+    "Crit": 970,
+    "Haste": 793,
+    "Mastery": 1053,
+    "Versatility": 101,
+    "Item Level": 331,
+    "amount": 184481,
+    "report": "39Nn8axcKQbWGptH",
+    "fight": 55
+   },
+   {
+    "Crit": 651,
+    "Haste": 1142,
+    "Mastery": 1038,
+    "Versatility": 199,
+    "Item Level": 327,
+    "amount": 181947,
+    "report": "zBxNaK1JQfRPcDVF",
+    "fight": 9
+   },
+   {
+    "Crit": 858,
+    "Haste": 990,
+    "Mastery": 1246,
+    "Versatility": 150,
+    "Item Level": 328,
+    "amount": 179927,
+    "report": "c23djNv9FABwXQVq",
+    "fight": 3
+   },
+   {
+    "Crit": 548,
+    "Haste": 916,
+    "Mastery": 1365,
+    "Versatility": 259,
+    "Item Level": 325,
+    "amount": 179056,
+    "report": "n23AZcXKtGb71Fzw",
+    "fight": 2
+   },
+   {
+    "Crit": 743,
+    "Haste": 923,
+    "Mastery": 1423,
+    "Versatility": 101,
+    "Item Level": 326,
+    "amount": 177572,
+    "report": "PhYRA6qgzmQvbd7k",
+    "fight": 12
+   },
+   {
+    "Crit": 995,
+    "Haste": 879,
+    "Mastery": 1264,
+    "Versatility": 101,
+    "Item Level": 328,
+    "amount": 176292,
+    "report": "xdRGKng6VXryY9Cv",
+    "fight": 12
+   },
+   {
+    "Crit": 772,
+    "Haste": 984,
+    "Mastery": 998,
+    "Versatility": 94,
+    "Item Level": 328,
+    "amount": 174371,
+    "report": "cCnXYFkB3DM2Nq48",
+    "fight": 2
+   }
+  ]
+ },
+ "DemonHunter-Vengeance": {
+  "n": 20,
+  "band_rows": 127,
+  "median": {
+   "Crit": 871.5,
+   "Haste": 1191.5,
+   "Mastery": 573.0,
+   "Versatility": 280.5,
+   "Item Level": 327.0
+  },
+  "nearest": {
+   "Crit": 913,
+   "Haste": 1240,
+   "Mastery": 506,
+   "Versatility": 223,
+   "Item Level": 325,
+   "amount": 53630,
+   "report": "vQNR78ArfV2n4Pwq",
+   "fight": 23,
+   "gear": [
+    "head=,id=271537,bonus_id=6652/13440/13695/13692/13698/12854,enchant_id=8017,gem_id=240898",
+    "neck=,id=268265,bonus_id=6652/13668/13333/13987/13696/12846,gem_id=240898/240898",
+    "shoulder=,id=271535,bonus_id=6652/13440/13694/13697/12846,enchant_id=8001",
+    "back=,id=193763,bonus_id=13440/6652/13662/12699/12854",
+    "chest=,id=271540,bonus_id=13334/6652/13690/13698/12846",
+    "wrist=,id=251135,bonus_id=13440/6652/13696/13662/12699/12846",
+    "hands=,id=271538,bonus_id=6652/12854/13440/13691/13697/1587",
+    "waist=,id=159317,bonus_id=13440/41/13696/13662/12699/12846",
+    "legs=,id=271536,bonus_id=43/13440/13693/13698/12846,enchant_id=7935",
+    "feet=,id=244569,bonus_id=12214/13667/12497/13751/14001/8960/12384/8791/13836,enchant_id=7963",
+    "finger1=,id=273792,bonus_id=13440/42/13668/12699/12846,enchant_id=8025,gem_id=240898",
+    "finger2=,id=159459,bonus_id=13440/42/13668/12699/12846,enchant_id=8025,gem_id=240890",
+    "trinket1=,id=281215,bonus_id=6652/13334/12856",
+    "trinket2=,id=250228,bonus_id=13440/6652/12699/12846",
+    "main_hand=,id=237840,bonus_id=12214/12497/13751/14001/12715/8791/13836,enchant_id=8041",
+    "off_hand=,id=251231,bonus_id=13440/41/12701/12846,enchant_id=7983"
+   ]
+  },
+  "players": [
+   {
+    "Crit": 754,
+    "Haste": 1335,
+    "Mastery": 578,
+    "Versatility": 509,
+    "Item Level": 328,
+    "amount": 116629,
+    "report": "gXMnKqapyzYCZPDk",
+    "fight": 6
+   },
+   {
+    "Crit": 1552,
+    "Haste": 903,
+    "Mastery": 775,
+    "Versatility": 276,
+    "Item Level": 329,
+    "amount": 99184,
+    "report": "AwgxPWnpYmXMTCr3",
+    "fight": 2
+   },
+   {
+    "Crit": 797,
+    "Haste": 1215,
+    "Mastery": 1028,
+    "Versatility": 94,
+    "Item Level": 325,
+    "amount": 92618,
+    "report": "TKfWkQ6n2M8zbZAV",
+    "fight": 2
+   },
+   {
+    "Crit": 925,
+    "Haste": 1288,
+    "Mastery": 871,
+    "Versatility": 194,
+    "Item Level": 327,
+    "amount": 86994,
+    "report": "CH2jBvR1QPmzVJF7",
+    "fight": 2
+   },
+   {
+    "Crit": 1317,
+    "Haste": 892,
+    "Mastery": 787,
+    "Versatility": 167,
+    "Item Level": 327,
+    "amount": 83536,
+    "report": "vYyaAPZB4kg6LGd2",
+    "fight": 2
+   },
+   {
+    "Crit": 1311,
+    "Haste": 1168,
+    "Mastery": 173,
+    "Versatility": 603,
+    "Item Level": 327,
+    "amount": 82581,
+    "report": "R9AjXxLfnBgqm2Jz",
+    "fight": 14
+   },
+   {
+    "Crit": 1146,
+    "Haste": 1460,
+    "Mastery": 481,
+    "Versatility": 260,
+    "Item Level": 328,
+    "amount": 79971,
+    "report": "jrpWFtkm1PN84Awg",
+    "fight": 1
+   },
+   {
+    "Crit": 738,
+    "Haste": 1617,
+    "Mastery": 568,
+    "Versatility": 7,
+    "Item Level": 327,
+    "amount": 76481,
+    "report": "2RZHmbqcGMQBj4k8",
+    "fight": 36
+   },
+   {
+    "Crit": 1190,
+    "Haste": 407,
+    "Mastery": 1311,
+    "Versatility": 285,
+    "Item Level": 327,
+    "amount": 75480,
+    "report": "AqRFT9gmvjZXBp1y",
+    "fight": 1
+   },
+   {
+    "Crit": 610,
+    "Haste": 1524,
+    "Mastery": 492,
+    "Versatility": 516,
+    "Item Level": 327,
+    "amount": 73541,
+    "report": "zBxNaK1JQfRPcDVF",
+    "fight": 9
+   },
+   {
+    "Crit": 762,
+    "Haste": 1080,
+    "Mastery": 1048,
+    "Versatility": 0,
+    "Item Level": 328,
+    "amount": 70900,
+    "report": "tCdPN2knyBRGDr4X",
+    "fight": 10
+   },
+   {
+    "Crit": 874,
+    "Haste": 1302,
+    "Mastery": 147,
+    "Versatility": 481,
+    "Item Level": 327,
+    "amount": 67286,
+    "report": "FPckMD8L3Vyznra6",
+    "fight": 13
+   },
+   {
+    "Crit": 732,
+    "Haste": 1073,
+    "Mastery": 126,
+    "Versatility": 905,
+    "Item Level": 327,
+    "amount": 65287,
+    "report": "aK38bfPBARQHrCqx",
+    "fight": 15
+   },
+   {
+    "Crit": 1581,
+    "Haste": 585,
+    "Mastery": 659,
+    "Versatility": 364,
+    "Item Level": 325,
+    "amount": 63881,
+    "report": "fDaHp2tJRzAmXQZT",
+    "fight": 58
+   },
+   {
+    "Crit": 820,
+    "Haste": 839,
+    "Mastery": 1025,
+    "Versatility": 139,
+    "Item Level": 327,
+    "amount": 62077,
+    "report": "xdRGKng6VXryY9Cv",
+    "fight": 12
+   },
+   {
+    "Crit": 869,
+    "Haste": 1101,
+    "Mastery": 563,
+    "Versatility": 470,
+    "Item Level": 327,
+    "amount": 59042,
+    "report": "mrtdJ6xkb7YLfKaD",
+    "fight": 6
+   },
+   {
+    "Crit": 880,
+    "Haste": 542,
+    "Mastery": 1270,
+    "Versatility": 214,
+    "Item Level": 327,
+    "amount": 56743,
+    "report": "JLHmQZDF1GkgXKMq",
+    "fight": 6
+   },
+   {
+    "Crit": 840,
+    "Haste": 1242,
+    "Mastery": 203,
+    "Versatility": 737,
+    "Item Level": 326,
+    "amount": 55412,
+    "report": "zqpvJgQAnd4mGXRP",
+    "fight": 7
+   },
+   {
+    "Crit": 739,
+    "Haste": 1471,
+    "Mastery": 377,
+    "Versatility": 503,
+    "Item Level": 325,
+    "amount": 54387,
+    "report": "GKQL81fcx2JB7vaM",
+    "fight": 4
+   },
+   {
+    "Crit": 913,
+    "Haste": 1240,
+    "Mastery": 506,
+    "Versatility": 223,
+    "Item Level": 325,
+    "amount": 53630,
+    "report": "vQNR78ArfV2n4Pwq",
+    "fight": 23
+   }
+  ]
+ },
+ "Evoker-Devastation": {
+  "n": 20,
+  "band_rows": 114,
+  "median": {
+   "Crit": 1169.0,
+   "Haste": 693.0,
+   "Mastery": 973.5,
+   "Versatility": 144.5,
+   "Item Level": 328.5
+  },
+  "nearest": {
+   "Crit": 1262,
+   "Haste": 570,
+   "Mastery": 1070,
+   "Versatility": 147,
+   "Item Level": 328,
+   "amount": 187762,
+   "report": "KryAVRYGPkX4mndx",
+   "fight": 2,
+   "gear": [
+    "head=,id=271501,bonus_id=12846/13334/6652/13696/13692/13698/1574,enchant_id=7961",
+    "neck=,id=268265,bonus_id=6652/13668/13334/13987/12854,gem_id=240983/240908",
+    "shoulder=,id=271499,bonus_id=13694/13440/6652/13697/12854,enchant_id=8031",
+    "back=,id=239656,bonus_id=12214/13667/12497/13751/14001/12715/8791/13836",
+    "chest=,id=271504,bonus_id=13334/6652/13846/12854/13690/13698/1587,enchant_id=8013",
+    "wrist=,id=244584,bonus_id=12214/13667/12497/13751/14001/12715/8791/13836/13696",
+    "hands=,id=271502,bonus_id=6652/13440/13691/13697/12854,enchant_id=8728",
+    "waist=,id=244581,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8791/13836/13696,gem_id=240908",
+    "legs=,id=271500,bonus_id=13334/13693/6652/13698/12846,enchant_id=7937",
+    "feet=,id=244577,bonus_id=12214/13667/12497/13751/14001/8960/12384/8791/13836,enchant_id=7993",
+    "finger1=,id=251136,bonus_id=13440/6652/13668/12699/12846,enchant_id=7967,gem_id=240908",
+    "finger2=,id=252258,bonus_id=13440/6652/13668/12699/12846,enchant_id=7967,gem_id=240908",
+    "trinket1=,id=270164,bonus_id=13333/13696/12846",
+    "trinket2=,id=251792,bonus_id=12846",
+    "main_hand=,id=271092,bonus_id=6652/13334/12856,enchant_id=8689",
+    "off_hand=,id=268197,bonus_id=6652/13334/12854"
+   ]
+  },
+  "players": [
+   {
+    "Crit": 1585,
+    "Haste": 811,
+    "Mastery": 722,
+    "Versatility": 101,
+    "Item Level": 330,
+    "amount": 230009,
+    "report": "GWFx4qyYnVT37pbL",
+    "fight": 1
+   },
+   {
+    "Crit": 931,
+    "Haste": 715,
+    "Mastery": 1553,
+    "Versatility": 101,
+    "Item Level": 330,
+    "amount": 210508,
+    "report": "JXKBQv24r6fTgDRZ",
+    "fight": 10
+   },
+   {
+    "Crit": 1572,
+    "Haste": 617,
+    "Mastery": 686,
+    "Versatility": 189,
+    "Item Level": 327,
+    "amount": 206213,
+    "report": "Ny6f49YG78RCTwZX",
+    "fight": 7
+   },
+   {
+    "Crit": 1255,
+    "Haste": 773,
+    "Mastery": 1133,
+    "Versatility": 0,
+    "Item Level": 329,
+    "amount": 201706,
+    "report": "JrRmAKhQMwG49bLy",
+    "fight": 1
+   },
+   {
+    "Crit": 1155,
+    "Haste": 695,
+    "Mastery": 974,
+    "Versatility": 222,
+    "Item Level": 330,
+    "amount": 194070,
+    "report": "n2A67T1BYzCVrcZp",
+    "fight": 5
+   },
+   {
+    "Crit": 1262,
+    "Haste": 570,
+    "Mastery": 1070,
+    "Versatility": 147,
+    "Item Level": 328,
+    "amount": 187762,
+    "report": "KryAVRYGPkX4mndx",
+    "fight": 2
+   },
+   {
+    "Crit": 907,
+    "Haste": 700,
+    "Mastery": 1565,
+    "Versatility": 94,
+    "Item Level": 327,
+    "amount": 183906,
+    "report": "XK8GgVPfChZy9YRd",
+    "fight": 2
+   },
+   {
+    "Crit": 1401,
+    "Haste": 781,
+    "Mastery": 973,
+    "Versatility": 101,
+    "Item Level": 329,
+    "amount": 182072,
+    "report": "rCQ2tLTkWDX3jGcB",
+    "fight": 2
+   },
+   {
+    "Crit": 826,
+    "Haste": 636,
+    "Mastery": 1449,
+    "Versatility": 142,
+    "Item Level": 330,
+    "amount": 176552,
+    "report": "8w3x6Y2WyzZdr19C",
+    "fight": 10
+   },
+   {
+    "Crit": 1476,
+    "Haste": 619,
+    "Mastery": 772,
+    "Versatility": 216,
+    "Item Level": 328,
+    "amount": 174280,
+    "report": "jLXxKkAaFb1pPMJm",
+    "fight": 13
+   },
+   {
+    "Crit": 1393,
+    "Haste": 451,
+    "Mastery": 928,
+    "Versatility": 101,
+    "Item Level": 328,
+    "amount": 171472,
+    "report": "DrhPac2kX6jTNZdv",
+    "fight": 54
+   },
+   {
+    "Crit": 1116,
+    "Haste": 548,
+    "Mastery": 1223,
+    "Versatility": 101,
+    "Item Level": 327,
+    "amount": 168621,
+    "report": "MXjJDgRqy7FctnxQ",
+    "fight": 2
+   },
+   {
+    "Crit": 1222,
+    "Haste": 962,
+    "Mastery": 464,
+    "Versatility": 471,
+    "Item Level": 326,
+    "amount": 165680,
+    "report": "Nd7xQzDJnLWFVBX2",
+    "fight": 11
+   },
+   {
+    "Crit": 1164,
+    "Haste": 691,
+    "Mastery": 1005,
+    "Versatility": 325,
+    "Item Level": 329,
+    "amount": 161385,
+    "report": "ZrLFTJdBqv8fgPNG",
+    "fight": 2
+   },
+   {
+    "Crit": 1069,
+    "Haste": 582,
+    "Mastery": 966,
+    "Versatility": 291,
+    "Item Level": 327,
+    "amount": 159506,
+    "report": "bQ8PmDyNrFYh7wt2",
+    "fight": 10
+   },
+   {
+    "Crit": 1137,
+    "Haste": 913,
+    "Mastery": 867,
+    "Versatility": 542,
+    "Item Level": 328,
+    "amount": 154394,
+    "report": "g2vyzf9Nm1xcDLA8",
+    "fight": 53
+   },
+   {
+    "Crit": 1174,
+    "Haste": 891,
+    "Mastery": 807,
+    "Versatility": 0,
+    "Item Level": 326,
+    "amount": 149396,
+    "report": "m3H87fK9CAbJFqYk",
+    "fight": 2
+   },
+   {
+    "Crit": 999,
+    "Haste": 1020,
+    "Mastery": 685,
+    "Versatility": 149,
+    "Item Level": 329,
+    "amount": 143423,
+    "report": "ny4BvwaXYPHbhdfj",
+    "fight": 8
+   },
+   {
+    "Crit": 1154,
+    "Haste": 566,
+    "Mastery": 1100,
+    "Versatility": 101,
+    "Item Level": 329,
+    "amount": 141207,
+    "report": "aG2zqgh1fADRYBZH",
+    "fight": 2
+   },
+   {
+    "Crit": 1415,
+    "Haste": 381,
+    "Mastery": 1017,
+    "Versatility": 269,
+    "Item Level": 329,
+    "amount": 135550,
+    "report": "9yTwdN1v6qZLgWzp",
+    "fight": 8
+   }
+  ]
+ },
+ "Evoker-Preservation": {
+  "n": 20,
+  "band_rows": 66,
+  "median": {
+   "Crit": 1117.0,
+   "Haste": 640.5,
+   "Mastery": 1185.0,
+   "Versatility": 159.0,
+   "Item Level": 327.0
+  },
+  "nearest": {
+   "Crit": 1285,
+   "Haste": 651,
+   "Mastery": 1179,
+   "Versatility": 150,
+   "Item Level": 330,
+   "amount": 162031,
+   "report": "84R9fvAJCHmtjK1x",
+   "fight": 1,
+   "gear": [
+    "head=,id=271501,bonus_id=13334/6652/13696/13692/13698/12854/13695,enchant_id=7961,gem_id=240908",
+    "neck=,id=268265,bonus_id=6652/13668/13334/13987/12854,gem_id=240908/240908",
+    "shoulder=,id=244580,bonus_id=12214/13667/12497/13751/14001/8960/12384/8791/13836,enchant_id=8031",
+    "back=,id=271496,bonus_id=6652/13440/12846",
+    "chest=,id=271504,bonus_id=13334/6652/13846/13690/13698/13696/12854,enchant_id=7987",
+    "shirt=,id=268274",
+    "wrist=,id=273775,bonus_id=13440/6652/13695/13662/12699/12846,gem_id=240983",
+    "hands=,id=271502,bonus_id=6652/13335/13691/13697/12853,enchant_id=8727",
+    "waist=,id=244581,bonus_id=12214/13667/12497/13751/14001/8960/12384/8791/13836/13696",
+    "legs=,id=271500,bonus_id=13334/6652/13693/13698/12846,enchant_id=7935",
+    "feet=,id=271503,bonus_id=6652/13335/12854/1587,enchant_id=7993",
+    "finger1=,id=268249,bonus_id=6652/13668/13335/12854,enchant_id=7967,gem_id=240908",
+    "finger2=,id=268252,bonus_id=6652/13668/13335/12854,enchant_id=7967,gem_id=240908",
+    "trinket1=,id=270164,bonus_id=6652/13334/12854",
+    "trinket2=,id=270167,bonus_id=40/13334/12846",
+    "main_hand=,id=271092,bonus_id=6652/13334/12854/13696,enchant_id=8689",
+    "off_hand=,id=268263,bonus_id=6652/13335/12854"
+   ]
+  },
+  "players": [
+   {
+    "Crit": 1120,
+    "Haste": 406,
+    "Mastery": 1281,
+    "Versatility": 189,
+    "Item Level": 326,
+    "amount": 180823,
+    "report": "JQCGMkR3Fz2gpKt4",
+    "fight": 10
+   },
+   {
+    "Crit": 1285,
+    "Haste": 651,
+    "Mastery": 1179,
+    "Versatility": 150,
+    "Item Level": 330,
+    "amount": 162031,
+    "report": "84R9fvAJCHmtjK1x",
+    "fight": 1
+   },
+   {
+    "Crit": 966,
+    "Haste": 633,
+    "Mastery": 969,
+    "Versatility": 291,
+    "Item Level": 325,
+    "amount": 146749,
+    "report": "7kMGCgaKbtXAWRc6",
+    "fight": 4
+   },
+   {
+    "Crit": 1729,
+    "Haste": 951,
+    "Mastery": 897,
+    "Versatility": 90,
+    "Item Level": 327,
+    "amount": 138714,
+    "report": "GdCyTJmqLwMzA4cV",
+    "fight": 3
+   },
+   {
+    "Crit": 1223,
+    "Haste": 1091,
+    "Mastery": 1227,
+    "Versatility": 155,
+    "Item Level": 327,
+    "amount": 133031,
+    "report": "GwfgJF9CxXDpq1NA",
+    "fight": 1
+   },
+   {
+    "Crit": 1293,
+    "Haste": 734,
+    "Mastery": 804,
+    "Versatility": 193,
+    "Item Level": 328,
+    "amount": 131437,
+    "report": "wCJv8tpVqHgydL71",
+    "fight": 13
+   },
+   {
+    "Crit": 613,
+    "Haste": 1323,
+    "Mastery": 701,
+    "Versatility": 800,
+    "Item Level": 328,
+    "amount": 127445,
+    "report": "vNkXcCVTYx2p8BZD",
+    "fight": 3
+   },
+   {
+    "Crit": 1179,
+    "Haste": 648,
+    "Mastery": 1073,
+    "Versatility": 211,
+    "Item Level": 330,
+    "amount": 120945,
+    "report": "gxrhG2JkKvB3PTaF",
+    "fight": 4
+   },
+   {
+    "Crit": 1077,
+    "Haste": 537,
+    "Mastery": 1258,
+    "Versatility": 163,
+    "Item Level": 327,
+    "amount": 115902,
+    "report": "xh2yXftm7rYkbFaP",
+    "fight": 20
+   },
+   {
+    "Crit": 944,
+    "Haste": 450,
+    "Mastery": 1632,
+    "Versatility": 101,
+    "Item Level": 325,
+    "amount": 112773,
+    "report": "4Rh3wFVx6jLQp9XC",
+    "fight": 12
+   },
+   {
+    "Crit": 713,
+    "Haste": 856,
+    "Mastery": 1191,
+    "Versatility": 101,
+    "Item Level": 330,
+    "amount": 110563,
+    "report": "fztdyYkZBnNwm7g2",
+    "fight": 76
+   },
+   {
+    "Crit": 568,
+    "Haste": 789,
+    "Mastery": 1089,
+    "Versatility": 564,
+    "Item Level": 326,
+    "amount": 106778,
+    "report": "m3gY6d1jGKJMBwPb",
+    "fight": 11
+   },
+   {
+    "Crit": 1235,
+    "Haste": 475,
+    "Mastery": 1409,
+    "Versatility": 101,
+    "Item Level": 325,
+    "amount": 100617,
+    "report": "Zv248HVdX6W3JhBR",
+    "fight": 7
+   },
+   {
+    "Crit": 1114,
+    "Haste": 602,
+    "Mastery": 1082,
+    "Versatility": 101,
+    "Item Level": 331,
+    "amount": 98006,
+    "report": "VPakF7qLRG8TYQhf",
+    "fight": 15
+   },
+   {
+    "Crit": 886,
+    "Haste": 767,
+    "Mastery": 985,
+    "Versatility": 172,
+    "Item Level": 327,
+    "amount": 93944,
+    "report": "tAMgZfrKcaHjFnxG",
+    "fight": 17
+   },
+   {
+    "Crit": 1233,
+    "Haste": 468,
+    "Mastery": 1895,
+    "Versatility": 415,
+    "Item Level": 330,
+    "amount": 93623,
+    "report": "6dFLWjGYhMrTgy27",
+    "fight": 1
+   },
+   {
+    "Crit": 1348,
+    "Haste": 409,
+    "Mastery": 1138,
+    "Versatility": 121,
+    "Item Level": 327,
+    "amount": 92544,
+    "report": "mVGN8zDbM1JLp9BP",
+    "fight": 12
+   },
+   {
+    "Crit": 1462,
+    "Haste": 566,
+    "Mastery": 1233,
+    "Versatility": 147,
+    "Item Level": 330,
+    "amount": 89739,
+    "report": "CvF8Zp3HLnQc4wNP",
+    "fight": 10
+   },
+   {
+    "Crit": 995,
+    "Haste": 845,
+    "Mastery": 1321,
+    "Versatility": 349,
+    "Item Level": 330,
+    "amount": 87021,
+    "report": "yGPh36nHvQcYVBxM",
+    "fight": 2
+   },
+   {
+    "Crit": 906,
+    "Haste": 564,
+    "Mastery": 1307,
+    "Versatility": 79,
+    "Item Level": 327,
+    "amount": 84760,
+    "report": "D9LyHkXgWznVp8mt",
+    "fight": 4
+   }
+  ]
+ }
+}
