@@ -1,0 +1,55 @@
+# binary 263aa2b57b (Combo Strikes fix, before the Zenith Stomp change): the talents-line bots (Whirling Dragon Punch and Killing Spree dropped by the export string).
+Anderswwa (guid 91): 39296 dps over 180 s from the first dummy hit; 145 casts, 48.3/min
+     spell      damage share%  hits casts
+    117418     2075920   29.3    65     0
+    185099     2001267   28.3    26     0
+    100780     1084338   15.3    41    41
+    100784      964988   13.6    52    53
+    107270      403919    5.7    33     0
+    468179      266814    3.8     4     0
+    228649      223753    3.2    38     0
+    113656       52316    0.7    13    13
+  casts without own damage: 107428x25, 101546x8, 1249625x3, 467307x2
+  refused: 322109 SPELL_FAILED_TARGET_AURASTATE x36, 100780 SPELL_FAILED_NO_POWER x11
+  not_cast gates: 
+
+Maddoxola (guid 92): 32874 dps over 180 s from the first dummy hit; 180 casts, 60.0/min
+     spell      damage share%  hits casts
+     86392     2158675   36.5   200     0
+    185763     1398585   23.6   126    42
+      2098     1152622   19.5    48    48
+    193315      517194    8.7    81    81
+    315341      341999    5.8     5     5
+    197834      275744    4.7    42     0
+      8680       72412    1.2   173     0
+  casts without own damage: 1214909x3, 13750x1
+  refused: 
+  not_cast gates: 
+
+# same binary + compiled rotation: fresh bots, default build (no talents line).
+Anderswwb (guid 93): 36592 dps over 180 s from the first dummy hit; 153 casts, 51.0/min
+     spell      damage share%  hits casts
+    117418     1884811   28.6    54     0
+    185099     1484296   22.5    25     0
+    107270     1105399   16.8    93     0
+    100780     1052760   16.0    40    41
+    100784      817298   12.4    46    46
+    228649      190766    2.9    37     0
+    113656       51215    0.8    12    12
+  casts without own damage: 107428x25, 101546x24, 1249625x3, 115203x2
+  refused: 322109 SPELL_FAILED_TARGET_AURASTATE x36, 100780 SPELL_FAILED_NO_POWER x10
+  not_cast gates: 
+
+Maddoxolb (guid 94): 32275 dps over 180 s from the first dummy hit; 181 casts, 60.3/min
+     spell      damage share%  hits casts
+     86392     2164993   37.3   203     0
+    185763     1519416   26.2   129    43
+      2098     1038526   17.9    44    44
+    193315      494905    8.5    76    76
+    197834      307849    5.3    44     0
+    315341      208265    3.6     5     5
+      8680       75556    1.3   184     0
+  casts without own damage: 1214909x4, 5277x2, 51690x2, 8679x1, 381637x1, 13750x1, 381989x1, 1277933x1
+  refused: 
+  not_cast gates: 
+
