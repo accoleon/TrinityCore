@@ -2061,6 +2061,8 @@ class spell_pri_power_infusion : public SpellScript
             .TriggeringSpell = GetSpell(),
             .SpellValueOverrides = { { SPELLVALUE_BASE_POINT0, SpellEffectValue(haste) } }
         });
+        TC_LOG_INFO("spells.cast", "PriestDiscipline: Twins of the Sun Priestess 373466 of {}: Power Infusion 10060 on {}, and on the priest at {}% haste: {}",
+            caster->GetName(), target->GetName(), haste, caster->HasAura(SPELL_PRIEST_POWER_INFUSION, caster->GetGUID()) ? "applied" : "not applied");
     }
 
     void Register() override
