@@ -3051,7 +3051,7 @@ bool BotQuestMgr::WatchQuestWalk(Player* bot, State& state, float x, float y, fl
     // the walk ends the run.
     bool const retarget = state.QuestWalkStep == step && state.QuestWalkBest
         && !BotTravelMgr::SameTarget(state.QuestWalkX, state.QuestWalkY, state.QuestWalkZ, x, y, z, 3.0f);
-    bool const flipBack = retarget && state.QuestWalkHasPrev
+    bool const flipBack = retarget && gap <= ROUTED_WALK_GAP_MS && state.QuestWalkHasPrev
         && BotTravelMgr::SameTarget(state.QuestWalkPrevX, state.QuestWalkPrevY, state.QuestWalkPrevZ, x, y, z, 3.0f);
     if (state.QuestWalkStep != step || (retarget && !flipBack) || gap > ROUTED_WALK_GAP_MS)
     {
