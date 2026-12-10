@@ -1,0 +1,12 @@
+# Item 1729 acceptance reads: map 3004 holds no Zygor row, its only dungeon guide is the native wing 3316 guide, and
+# both raid finder raids of this boot loaded it (Server.log, the worldserver's own line per (map, faction, wing)).
+db "SELECT COUNT(*) FROM updates WHERE name = '2026_12_10_07_characters_bot_dungeon_guide_venomous_abyss_wings.sql'" == 1
+db "SELECT COUNT(*) FROM bot_dungeon_guide WHERE instance_map = 3004 AND source <> 'native'" == 0
+db "SELECT COUNT(*) FROM bot_dungeon_guide WHERE instance_map = 3004 AND source = 'native' AND lfg_dungeon_id = 3316" == 1
+db "SELECT COUNT(*) FROM bot_guide_step WHERE instance_map = 3004 AND source <> 'native'" == 0
+db "SELECT COUNT(*) FROM bot_guide_step_path p JOIN bot_guide_step s ON s.id = p.step_id WHERE s.instance_map = 3004 AND s.source <> 'native'" == 0
+db "SELECT COUNT(*) FROM bot_guide_step_path WHERE map_id = 3004 AND step_id < 1000000000" == 0
+db "SELECT COUNT(*) FROM bot_instance_route WHERE instance_map = 3004" == 3
+log "dungeon guide 'The Venomous Abyss: The Soulcoilers' \(native\) map 3004 raid finder wing 3316" >= 1
+log "dungeon guide '.*' \((zygor|rxp)\) map 3004" == 0
+log "Venomous Abyss: instance [0-9]+ difficulty 17 created for LFGDungeons 3316" >= 1
