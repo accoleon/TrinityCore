@@ -573,8 +573,12 @@ bool BotTravelMgr::UsePortal(Player* bot, uint32 entry, std::string& summary, Ho
         // and the reason: same effect, and a refusal becomes visible.
         result = bot->CastSpell(bot, spellId,
             CastSpellExtraArgs(TRIGGERED_NONE).SetOriginalCaster(portal->GetGUID()));
+        // A portal spell whose own effect is the delayed teleport (effect 15, no aura) leaves no trace on the bot until
+        // it lands MiscValue ms later: an accepted cast of it is the pending teleport.
+        SpellInfo const* spellInfo = sSpellMgr->GetSpellInfo(spellId, bot->GetMap()->GetDifficultyID());
         pending = bot->IsBeingTeleported() || bot->HasUnitState(UNIT_STATE_CASTING)
-            || result == SPELL_FAILED_SPELL_IN_PROGRESS;
+            || result == SPELL_FAILED_SPELL_IN_PROGRESS
+            || (result == SPELL_CAST_OK && spellInfo && spellInfo->HasEffect(SPELL_EFFECT_TELEPORT_WITH_SPELL_VISUAL_KIT_LOADING_SCREEN));
     }
 
     if (!pending)
