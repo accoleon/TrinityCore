@@ -1,0 +1,29 @@
+Joelaz (guid 93): 51039 dps over 180 s from the first dummy hit; 135 casts, 45.0/min
+     spell      damage share%  hits casts
+   1259790     2481897   27.0   116    34
+       980     1813020   19.7   138     9
+    445474     1601832   17.4   132     0
+       686     1384802   15.1    79    78
+     48181     1044989   11.4    10    10
+   1278047      625913    6.8     7     0
+    453176      234586    2.6    39     0
+  casts without own damage: 442726x3, 104773x1
+  refused: 
+  not_cast gates: 205180 strike_hazard x34, 1257052 strike_hazard x34
+
+Andersaz (guid 94): 50394 dps over 180 s from the first dummy hit; 148 casts, 49.3/min
+     spell      damage share%  hits casts
+    117418     2104119   23.2    61     0
+    107270     1613503   17.8    71     0
+    185099     1417194   15.6    22     0
+    100784     1381545   15.2    53    53
+    451839     1028811   11.3    18     0
+    100780      603013    6.6    34    35
+    468179      335125    3.7     4     0
+    457917      294357    3.2    19     0
+    228649      233220    2.6    33     0
+    113656       59963    0.7    11    11
+  casts without own damage: 107428x22, 101546x18, 467307x4, 1249625x3, 115203x2
+  refused: 322109 SPELL_FAILED_TARGET_AURASTATE x36, 100780 SPELL_FAILED_NO_POWER x11
+  not_cast gates: 
+
