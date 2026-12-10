@@ -1,0 +1,16 @@
+encounter 3: wipe after 254.4 s; stages Stage One 0.0-254.4 s
+ratio = ours / retail; kps = k/s over the stage; vpm = volleys per minute; tgt = players hit per volley; hit = k per player hit
+
+== Stage One: ours 254.4 s, retail 55.5 s
+   spell  ability                  kps     ref  ratio |   vpm   ref |   tgt   ref |     hit     ref  ratio
+ 1288772  Soulcoil Rite          293.2   391.2   0.75 |  19.8  27.0 |  30.8  29.0 |    28.9    29.9   0.96
+ 1292034  Possession Barrage     178.3    95.7   1.86 |   1.4   1.1 |  89.2 100.0 |    84.8    53.1   1.60
+ 1288554  Latent Cultist          62.4    39.6   1.57 |  10.4   4.3 |   2.8   6.8 |   128.0    81.5   1.57
+ 1294846  Anguished Echoes        14.7    27.6   0.53 |   1.4   4.3 |   1.7   2.8 |   374.7   139.3   2.69
+       1  Melee                   20.4    14.8   1.38 |  23.8  20.5 |   1.9   1.0 |    26.7    43.1   0.62
+ 1307939  Corpse Blight           16.7     0.0    new |   1.4   0.0 | 428.5   0.0 |     1.7     0.0      -
+ 1284109  Hollowing Strikes       13.8     9.3   1.48 |  20.3  16.2 |   1.1   1.0 |    36.9    34.5   1.07
+ 1287434  Essence Rend             8.7    12.6   0.69 |   3.5   5.4 |   4.4   4.8 |    33.6    29.2   1.15
+ 1294729  Corpse Blight           11.4     0.0    new |   3.5   0.0 |  29.8   0.0 |     6.5     0.0      -
+ 1292899  Latent Cultist           0.8     5.6   0.14 |   0.2   2.2 |   1.0   1.0 |   200.1   155.5   1.29
+ 1290390  Soulcoil Well            0.2     2.4   0.07 |   0.2   1.1 |   1.0   3.0 |    42.4    44.2   0.96
