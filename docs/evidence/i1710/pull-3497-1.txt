@@ -1,0 +1,408 @@
+encounter 1: The Lost Explorers (3497), Raid Finder, map 3004, kill, 2:16 (136.3 s), group 25, started 2026-12-10 01:45:20 PST
+
+Damage done
+player     spec                   role     ilvl  bot    amount     dps  share%  active%  cast/min  deaths  ref_dps  vs_ref  ref_share%  ref_n
+Hrwarrsj   Warrior-Fury           dps     326.9  bot  81210224  595658    18.9     94.6      70.0       0    49225   12.10         1.6     21
+Argyllsj   Shaman-Elemental       dps     327.1  bot  36942459  270964     8.6     94.5     172.5       0   151794    1.79         4.2     26
+Anderssj   Monk-Windwalker        dps     329.3  bot  36641999  268760     8.5     97.6      53.3       0    68943    3.90         3.1     12
+Wgwarrsj   Warrior-Arms           dps     330.8  bot  26090599  191368     6.1     91.0      56.8       0   220788    0.87         6.3     28
+Wgmagesj   Mage-Arcane            dps     328.6  bot  25894011  189927     6.0     93.2      47.5       0   239660    0.79         6.1     46
+Benessj    Paladin-Retribution    dps     328.2  bot  20813154  152660     4.8     91.2     138.6       0   140627    1.09         4.2     52
+Gunnarsj   Paladin-Retribution    dps     328.2  bot  20693032  151779     4.8     91.0     143.9       0   140627    1.08         4.2     52
+Sarsamsj   Druid-Balance          dps     329.9  bot  16857483  123646     3.9     98.5      69.1       0   153924    0.80         4.8     20
+Halseysj   Warrior-Protection     tank    328.4  bot  16815644  123339     3.9     98.9      73.5       0   132907    0.93         3.7      9
+Keelorsj   Mage-Frost             dps     331.2  bot  16381646  120156     3.8     94.1     241.2       0   127016    0.95         3.7     14
+Wgdruidsj  Druid-Balance          dps     329.9  bot  16376936  120121     3.8     94.2      66.5       0   153924    0.78         4.8     20
+Yvessj     Warlock-Affliction     dps     328.4  bot  14987215  109928     3.5     83.7     105.6       0   189363    0.58         6.6      8
+Joelsj     Warlock-Affliction     dps     328.4  bot  14493888  106309     3.4     83.9     111.3       0   189363    0.56         6.6      8
+Gregorysj  Hunter-Marksmanship    dps     330.1  bot  12994963   95315     3.0     99.4     228.4       0   112287    0.85         3.8     17
+Kozalsj    Evoker-Devastation     dps     328.5  bot  11820320   86699     2.8     88.5      42.7       0   120957    0.72         3.3      5
+Kevynsj    Hunter-BeastMastery    dps     328.4  bot  10548292   77369     2.5     65.4      57.7       0   150311    0.51         4.7     69
+Maddoxsj   Rogue-Outlaw           dps     327.5  bot   8068833   59183     1.9     93.2      56.3       0   115598    0.51         2.8      4
+Wghuntsj   Hunter-Survival        dps     327.3  bot   7611601   55829     1.8     88.4      70.9       0   107347    0.52         3.3      1
+Morgrensj  DeathKnight-Unholy     dps     327.5  bot   6770962   49663     1.6     69.4     105.2       0   132527    0.37         3.8     17
+Jaysonsj   Monk-Mistweaver        healer  327.5  bot   6375860   46765     1.5     48.7      33.0       0    25903    1.81         0.7      9
+Zenetsj    Evoker-Preservation    healer  329.9  bot   5664436   41547     1.3     94.1      42.7       0    25225    1.65         0.7     12
+Agdemsj    Shaman-Restoration     healer  328.4  bot   5519158   40482     1.3     93.6      63.8       0     8746    4.63         0.3     26
+Elrondsj   DemonHunter-Vengeance  tank    326.3  bot   4311476   31624     1.0     96.4     133.3       0    54713    0.58         1.9      9
+Korbansj   Priest-Discipline      healer  331.1  bot   3621083   26560     0.8     92.1     354.7       0    19307    1.38         0.7     10
+Fanleysj   Paladin-Holy           healer  327.1  bot   1837638   13479     0.4     58.6      42.7       0    12946    1.04         0.4     25
+
+Healing done
+player     spec                   role     ilvl    amount    hps  share%  overheal%  ref_hps  vs_ref  ref_share%  ref_ovh%  ref_n
+Fanleysj   Paladin-Holy           healer  327.1  10005059  73385    45.8       57.7    71812    1.02        13.5      42.6     26
+Jaysonsj   Monk-Mistweaver        healer  327.5   3490032  25599    16.0       71.1    91710    0.28        17.7      64.5      9
+Korbansj   Priest-Discipline      healer  331.1   3407974  24997    15.6       81.8    66814    0.37        12.8      57.8     10
+Zenetsj    Evoker-Preservation    healer  329.9   1691033  12403     7.7       80.3    66369    0.19        14.9      63.3     13
+Agdemsj    Shaman-Restoration     healer  328.4   1381209  10131     6.3       58.5    70602    0.14        12.8      46.1     32
+Halseysj   Warrior-Protection     tank    328.4    775803   5690     3.6       46.2    15133    0.38         2.6      55.9      9
+Morgrensj  DeathKnight-Unholy     dps     327.5    483421   3546     2.2                5928    0.60         1.0      62.7     17
+Anderssj   Monk-Windwalker        dps     329.3    260230   1909     1.2       58.4     2755    0.69         0.5      49.5     12
+Benessj    Paladin-Retribution    dps     328.2     90717    665     0.4       76.0     6314    0.11         1.2      44.1     52
+Wgwarrsj   Warrior-Arms           dps     330.8     59107    434     0.3       89.5     7185    0.06         1.3      48.8     28
+Wghuntsj   Hunter-Survival        dps     327.3     57851    424     0.3        9.1     4709    0.09         0.9      33.6      1
+Kevynsj    Hunter-BeastMastery    dps     328.4     51464    377     0.2       20.0     1979    0.19         0.4      39.7     64
+Gunnarsj   Paladin-Retribution    dps     328.2     47034    345     0.2       87.0     6314    0.05         1.2      44.1     52
+Elrondsj   DemonHunter-Vengeance  tank    326.3     29916    219     0.1       98.3    17809    0.01         3.5      69.9      9
+
+Damage taken by player
+player     role     amount  absorbed   dtps  deaths
+Elrondsj   tank    1590317    147076  11665       0
+Halseysj   tank    1241371    799057   9105       0
+Morgrensj  dps     1238550    585809   9084       0
+Benessj    dps     1229357    120840   9017       0
+Wghuntsj   dps     1205681     67579   8843       0
+Hrwarrsj   dps     1190872     67579   8735       0
+Wgwarrsj   dps     1153445     88413   8460       0
+Anderssj   dps     1135702    293269   8330       0
+Maddoxsj   dps     1063667    288132   7802       0
+Gunnarsj   dps     1038846    135158   7620       0
+Kevynsj    dps      664097     67579   4871       0
+Kozalsj    dps      644776     67579   4729       0
+Gregorysj  dps      633220    238382   4645       0
+Korbansj   healer   589176     67579   4321       0
+Wgdruidsj  dps      542075     36877   3976       0
+Yvessj     dps      497006     67579   3645       0
+Joelsj     dps      491917    178132   3608       0
+Argyllsj   dps      448093     67579   3287       0
+Fanleysj   healer   447947     67579   3286       0
+Zenetsj    healer   443947     67579   3256       0
+Agdemsj    healer   438297     67579   3215       0
+Wgmagesj   dps      436075     86597   3199       0
+Jaysonsj   healer   431119    308619   3162       0
+Keelorsj   dps      409712     77884   3005       0
+Sarsamsj   dps      268144     11074   1967       0
+
+Damage taken by ability (top 10)
+  spell  ability             attacker           amount  share%  absorbed  hits  max_hit  victims
+1294334  Blink Nova          Scrollsage Iku   10594361    54.4   2212340    72   168455       25
+1308238  Shadow Breath       entry 262030      8259139    42.4   1655844    46   210275       12
+1291935  Throw Junk          Trader Gebbo       190514     1.0         0     1   190514        1
+  32409  Shadow Word: Death  player             120711     0.6         0     3    41059        1
+1286922  Icebound Flames     Scrollsage Iku      80370     0.4     17667     1    62703        1
+1310616  Shredding Shards    Scrollsage Iku      75396     0.4     75396    12        0        1
+      0  Melee               Trader Gebbo        68733     0.4     39444    36     4282        1
+      0  Melee               First Mate Nama     54066     0.3     42626    28     3077        1
+      0  Melee               Scrollsage Iku      30119     0.2     27792    23     1670        1
+
+Spells (top 10 per player)
+player     kind    source        spell  name                          amount  share%  hits  crit%     avg  casts  ref_share%  ref_used%
+Agdemsj    damage               285452  Lava Burst                   2675095    48.5    28  100.0   95539
+Agdemsj    damage               188196  Lightning Bolt               2304273    41.8    32   21.9   72009     32         0.0       30.8
+Agdemsj    damage               188389  Flame Shock                   539790     9.8   106   30.2    5092                9.4       76.9
+Agdemsj    heal    pet 3527      52042  Healing Stream Totem          553160    40.0    88   30.7    6286
+Agdemsj    heal                  73921  Healing Rain                  521479    37.8   209   26.3    2495     44        23.7       96.9
+Agdemsj    heal                  61295  Riptide                       183142    13.3    43   32.6    4259      4         6.3       53.1
+Agdemsj    absorb              1300642  Condensation                  123428     8.9    16    0.0    7714
+Yvessj     damage              1278047  Wrath of Nathreza            3697347    24.7    33   27.3  112041                4.2       50.0
+Yvessj     damage              1259790  Unstable Affliction          3374066    22.5   116   38.8   29087     29         0.0       37.5
+Yvessj     damage               445474  Wither                       1916013    12.8   137   37.2   13985
+Yvessj     damage                  980  Agony                        1853048    12.4   122   28.7   15189      8        15.4      100.0
+Yvessj     damage               445736  Blackened Soul               1202436     8.0    67   28.4   17947
+Yvessj     damage                  686  Shadow Bolt                   965734     6.4    42   40.5   22994     42
+Yvessj     damage                48181  Haunt                         953475     6.4     8   37.5  119184      8        10.0      100.0
+Yvessj     damage              1261153  Malefic Grasp                 419167     2.8    23   43.5   18225      6
+Yvessj     damage              1257065  Dark Harvest                  338981     2.3     5   60.0   67796                0.0       25.0
+Yvessj     damage               446285  Malevolence                   166854     1.1     2   50.0   83427
+Sarsamsj   damage               194153  Starfire                    12373989    73.4   234   34.2   52880     78        17.5       80.0
+Sarsamsj   damage                78674  Starsurge                    1710972    10.1    17   35.3  100645     17         0.0       15.0
+Sarsamsj   damage               164812  Moonfire                     1119320     6.6   126   20.6    8883
+Sarsamsj   damage               164815  Sunfire                      1012714     6.0   158   24.1    6410                8.5       55.0
+Sarsamsj   damage               202497  Shooting Stars                329743     2.0    27   14.8   12213     29         9.4       85.0
+Sarsamsj   damage              1301742  Starfall                      216735     1.3    39   12.8    5557
+Sarsamsj   damage               394047  Goldrinn's Fang                94010     0.6     5   20.0   18802
+Sarsamsj   heal                 474683  Aessina's Renewal                  0             5    0.0       0               15.4       68.4
+Halseysj   damage                 6572  Revenge                      5955396    35.4   209   32.1   28495     79        12.1       77.8
+Halseysj   damage               435222  Thunder Blast                5150574    30.6    93   32.3   55383     31
+Halseysj   damage                 6343  Thunder Clap                 1444323     8.6    42   35.7   34389     14        27.3      100.0
+Halseysj   damage               435791  Lightning Strike             1348970     8.0    61   26.2   22114               12.4      100.0
+Halseysj   damage               236282  Devastator                   1067972     6.4   112   38.4    9535                0.0       33.3
+Halseysj   damage              1300690  Bloody Rebuke                 946862     5.6   122   31.1    7761                0.0       22.2
+Halseysj   damage                    0  Melee                         539483     3.2   112   35.7    4817
+Halseysj   damage               385954  Shield Charge                 332878     2.0     9   33.3   36986
+Halseysj   damage                23922  Shield Slam                    24290     0.1     1    0.0   24290      1        18.5      100.0
+Halseysj   damage                57755  Heroic Throw                    2774     0.0     2    0.0    1387      2
+Fanleysj   damage                25912  Holy Shock                    968824    52.7    33   45.5   29358
+Fanleysj   damage               275773  Judgment                      299638    16.3    11   18.2   27240     11        18.3       96.0
+Fanleysj   damage               415091  Shield of the Righteous       223568    12.2    10   20.0   22357      4        13.9       56.0
+Fanleysj   damage              1241413  Hammer of Wrath               186231    10.1     3   33.3   62077      3         0.0       28.0
+Fanleysj   damage               431380  Dawnlight                     129975     7.1    11   36.4   11816
+Fanleysj   damage                81297  Consecration                   26489     1.4    43   11.6     616     16
+Fanleysj   damage                    0  Melee                           2913     0.2     2    0.0    1456
+Fanleysj   heal                  85222  Light of Dawn                5106853    51.0   391    0.0   13061     13         0.0       34.6
+Fanleysj   heal                  53652  Beacon of Light              3405446    34.0   383    0.0    8892                9.3       65.4
+Fanleysj   heal                 156322  Eternal Flame                 628748     6.3    42   26.2   14970      4         0.0       23.1
+Kevynsj    damage               217200  Barbed Shot                  2401176    22.8   101   59.4   23774     11        10.4       82.6
+Kevynsj    damage  pet 42717   1264355  Wild Thrash                  2058534    19.5    28   53.6   73519
+Kevynsj    damage                   75  Auto Shot                    1540786    14.6    59   44.1   26115      1         0.0        8.7
+Kevynsj    damage               193455  Cobra Shot                   1204422    11.4    23   78.3   52366     23         0.0       29.0
+Kevynsj    damage  pet 42717    321538  Bloodshed                     778756     7.4    36    0.0   21632
+Kevynsj    damage  pet 42717    344572  Bestial Wrath                 778195     7.4    10   50.0   77820
+Kevynsj    damage  pet 42717     83381  Kill Command                  636242     6.0    18   61.1   35347
+Kevynsj    damage  pet 42717    201754  Stomp                         558348     5.3    38   60.5   14693
+Kevynsj    damage  pet 42717     17253  Bite                          470199     4.5    32   53.1   14694     33
+Kevynsj    damage  pet 42717         0  Melee                         121634     1.2    39   41.0    3119
+Jaysonsj   damage               468179  Rushing Wind Kick            5744128    90.1    88   35.2   65274               63.8       66.7
+Jaysonsj   damage               443038  Celestial Conduit             467972     7.3    15   66.7   31198
+Jaysonsj   damage               457917  Courage of the White Tiger    163760     2.6     3   33.3   54587                2.9       66.7
+Jaysonsj   heal                 443039  Celestial Conduit            1062711    30.4    27    0.0   39360
+Jaysonsj   heal                 388024  Ancient Teachings             721187    20.7   184    0.0    3919                0.0       33.3
+Jaysonsj   heal                 119611  Renewing Mist                 577015    16.5   392   27.3    1472               18.2       55.6
+Jaysonsj   heal                 457917  Courage of the White Tiger    295587     8.5     3    0.0   98529
+Jaysonsj   absorb               414143  Yu'lon's Grace                241040     6.9     3    0.0   80347                0.0       22.2
+Jaysonsj   heal                 191894  Gust of Mists                 193530     5.5    26   26.9    7443                9.2       55.6
+Jaysonsj   heal                 124682  Enveloping Mist                94289     2.7    35   34.3    2694      3        10.2       66.7
+Hrwarrsj   damage              1299944  Rampaging Ruin              16134112    19.9   567   42.3   28455
+Hrwarrsj   damage               201363  Rampage                      9493648    11.7   509   43.6   18652
+Hrwarrsj   damage               201364  Rampage                      9317533    11.5   561   47.1   16609
+Hrwarrsj   damage               184709  Rampage                      7723043     9.5   537   46.4   14382
+Hrwarrsj   damage               335098  Crushing Blow                7427510     9.1    72   41.7  103160
+Hrwarrsj   damage               184707  Rampage                      6631675     8.2   540   43.7   12281
+Hrwarrsj   damage               335100  Crushing Blow                3910812     4.8    70   50.0   55869
+Hrwarrsj   damage               446005  Reap the Storm               2879913     3.5    30   43.3   95997                0.0       38.1
+Hrwarrsj   damage               280849  Execute                      2517757     3.1    39   61.5   64558
+Hrwarrsj   damage               199852  Whirlwind                    2222124     2.7   198   43.4   11223
+Morgrensj  damage  pet 237409        0  Melee                        1815937    26.8   162   40.1   11209
+Morgrensj  damage                    0  Melee                        1175459    17.4    79   45.6   14879
+Morgrensj  damage              1242172  Necrotic Coil                 736678    10.9    46   32.6   16015
+Morgrensj  damage                55090  Scourge Strike                553237     8.2    51   41.2   10848     17         0.0       17.6
+Morgrensj  damage               212739  Epidemic                      438477     6.5   117   32.5    3748
+Morgrensj  damage               433895  Vampiric Strike               414253     6.1    18   33.3   23014      6         0.0       23.5
+Morgrensj  damage               191587  Virulent Plague               354178     5.2   147   36.7    2409                8.6       76.5
+Morgrensj  damage              1240996  Dread Plague                  311305     4.6    49   46.9    6353                7.0       58.8
+Morgrensj  damage              1242178  Necrotic Coil                 239812     3.5    46   34.8    5213
+Morgrensj  damage  pet 26125         0  Melee                         185559     2.7    56   32.1    3314
+Zenetsj    damage               361500  Living Flame                 2030485    35.8    27   33.3   75203
+Zenetsj    damage               356995  Disintegrate                 1939738    34.2    68   23.5   28526     17         0.9       50.0
+Zenetsj    damage               357209  Fire Breath                  1582168    27.9   132   30.3   11986
+Zenetsj    damage               362969  Azure Strike                  112045     2.0     8   25.0   14006      4
+Zenetsj    heal                 355941  Dream Breath                  696903    41.2   473    0.0    1473
+Zenetsj    heal                 361509  Living Flame                  609380    36.0    14   42.9   43527
+Zenetsj    heal                1256581  Merithra's Blessing           164510     9.7    25    0.0    6580      5         6.8       53.8
+Zenetsj    heal                 355916  Emerald Blossom               115262     6.8     5   60.0   23052      1
+Zenetsj    heal                 364343  Echo                           53010     3.1    10    0.0    5301     10         0.0        7.7
+Zenetsj    heal                 366155  Reversion                      39928     2.4   113    0.0     353     16        10.2       69.2
+Kozalsj    damage               356995  Disintegrate                 3195830    27.0   120   27.5   26632     23        34.6      100.0
+Kozalsj    damage               434481  Bombardments                 2486382    21.0    93   32.3   26735                0.0       20.0
+Kozalsj    damage               353759  Deep Breath                  1280834    10.8    44   20.5   29110
+Kozalsj    damage               359077  Eternity Surge               1250575    10.6    33   42.4   37896
+Kozalsj    damage               361500  Living Flame                  997368     8.4    34   41.2   29334
+Kozalsj    damage               357209  Fire Breath                   896678     7.6   117   31.6    7664
+Kozalsj    damage               441172  Melt Armor                    858732     7.3    51   27.5   16838
+Kozalsj    damage              1265804  Shattering Star               783077     6.6    33   24.2   23730
+Kozalsj    damage               362969  Azure Strike                   59506     0.5     3   33.3   19835      1
+Kozalsj    damage                    0  Melee                          11338     0.1    14   28.6     810
+Wgwarrsj   damage               260798  Execute                      4420905    16.9    44   52.3  100475
+Wgwarrsj   damage                12294  Mortal Strike                3771647    14.5    52   36.5   72532     26        11.4       96.4
+Wgwarrsj   damage              1269383  Heroic Strike                3722082    14.3    42   45.2   88621     21         0.0       32.1
+Wgwarrsj   damage               446005  Reap the Storm               3070577    11.8    48   25.0   63970                9.7       82.1
+Wgwarrsj   damage                50622  Bladestorm                   2274060     8.7    72   38.9   31584
+Wgwarrsj   damage              1300660  Concussive Slam              1968996     7.5   132   46.2   14917
+Wgwarrsj   damage                 7384  Overpower                    1964476     7.5    34   38.2   57779     17         9.9       67.9
+Wgwarrsj   damage                    0  Melee                        1705010     6.5    68   42.6   25074
+Wgwarrsj   damage               445579  Slayer's Strike              1129575     4.3    18   27.8   62754                0.0       21.4
+Wgwarrsj   damage               262115  Deep Wounds                   790269     3.0   200   41.0    3951
+Wghuntsj   damage              1261215  Boomstick                    1303042    17.1    28   39.3   46537               15.2      100.0
+Wghuntsj   damage               265157  Wildfire Bomb                1254291    16.5    36   36.1   34841
+Wghuntsj   damage  pet 42722    259277  Kill Command                 1251377    16.4    31   32.3   40367
+Wghuntsj   damage                    0  Melee                        1227798    16.1    62   40.3   19803
+Wghuntsj   damage               186270  Raptor Strike                1108847    14.6    42   19.0   26401     42        14.9      100.0
+Wghuntsj   damage               269747  Wildfire Bomb                 844469    11.1   189   32.8    4468
+Wghuntsj   damage  pet 42722     17253  Bite                          207626     2.7    31   22.6    6698     34
+Wghuntsj   damage              1266081  Moonlight Chakram             206600     2.7    14   14.3   14757
+Wghuntsj   damage  pet 42722         0  Melee                         160840     2.1    51   27.5    3154
+Wghuntsj   damage               193265  Hatchet Toss                   46711     0.6     7   42.9    6673      7
+Wgdruidsj  damage               194153  Starfire                    11394751    69.6   216   37.0   52753     72        17.5       80.0
+Wgdruidsj  damage               164815  Sunfire                      1491601     9.1   218   28.9    6842                8.5       55.0
+Wgdruidsj  damage                78674  Starsurge                    1450216     8.9    17   17.6   85307     17         0.0       15.0
+Wgdruidsj  damage               164812  Moonfire                     1253430     7.7   131   32.1    9568
+Wgdruidsj  damage               202497  Shooting Stars                444311     2.7    30   33.3   14810     30         9.4       85.0
+Wgdruidsj  damage              1301742  Starfall                      200689     1.2    33   27.3    6081
+Wgdruidsj  damage               394047  Goldrinn's Fang               141938     0.9     7   28.6   20277
+Wgdruidsj  heal                 474683  Aessina's Renewal                  0             5    0.0       0               15.4       68.4
+Wgmagesj   damage                 7268  Arcane Missiles              6506430    25.1   236   24.2   27570               33.3      100.0
+Wgmagesj   damage                44425  Arcane Barrage               4663966    18.0   108   30.6   43185     54        22.5      100.0
+Wgmagesj   damage              1295939  Prismatic Bolt               4186270    16.2    24   37.5  174428
+Wgmagesj   damage              1295924  Prismatic Bolt               3482546    13.4    12   16.7  290212     13        16.8       95.7
+Wgmagesj   damage               210833  Touch of the Magi            2122485     8.2     6    0.0  353748                0.0       34.8
+Wgmagesj   damage               153640  Arcane Orb                   1758217     6.8    72   25.0   24420
+Wgmagesj   damage               449569  Meteorite                     978152     3.8   155   20.0    6311                5.9       69.6
+Wgmagesj   damage                30451  Arcane Blast                  884646     3.4    12   25.0   73720     12         0.0       37.0
+Wgmagesj   damage               450499  Arcane Barrage                464495     1.8    39    0.0   11910
+Wgmagesj   damage               453326  Arcane Surge                  294638     1.1     9    0.0   32738
+Anderssj   damage               117418  Fists of Fury               13662729    37.3   246   30.5   55540
+Anderssj   damage               107270  Spinning Crane Kick         11818034    32.3   318   35.5   37164               17.9       83.3
+Anderssj   damage               185099  Rising Sun Kick              2193832     6.0    18   44.4  121880
+Anderssj   damage               158221  Whirling Dragon Punch        1558132     4.3    54   22.2   28854
+Anderssj   damage               468179  Rushing Wind Kick            1091648     3.0     9   33.3  121294                0.0       16.7
+Anderssj   damage               451839  Dual Threat                  1020420     2.8    12   33.3   85035                0.0       16.7
+Anderssj   damage               100780  Tiger Palm                    689388     1.9    29   13.8   23772     29         0.0       16.7
+Anderssj   damage                    0  Melee                         655050     1.8    41   48.8   15977
+Anderssj   damage               322109  Touch of Death                648449     1.8     1    0.0  648449      1
+Anderssj   damage               443127  Strength of the Black Ox      574834     1.6    24   45.8   23951
+Argyllsj   damage  pet 221177   447425  Chain Lightning              7834858    21.2   350   38.3   22385
+Argyllsj   damage               117014  Elemental Blast              6495756    17.6    27   59.3  240584     20         0.0       30.8
+Argyllsj   damage               188443  Chain Lightning              5413381    14.7   186   55.4   29104     62        16.2       84.6
+Argyllsj   damage                45297  Chain Lightning Overload     5151371    13.9   507   60.2   10160
+Argyllsj   damage               120588  Elemental Blast Overload     2532142     6.9    24   62.5  105506
+Argyllsj   damage               285452  Lava Burst                   2191106     5.9    38  100.0   57661
+Argyllsj   damage  pet 221177   447419  Lava Burst                   2008166     5.4    99  100.0   20285
+Argyllsj   damage               188389  Flame Shock                  1650720     4.5   197   48.2    8379                0.0       38.5
+Argyllsj   damage  pet 77942    269005  Stormfury                    1159463     3.1    44   34.1   26351
+Argyllsj   damage               285466  Lava Burst Overload           795618     2.2    40  100.0   19890
+Joelsj     damage              1259790  Unstable Affliction          3414783    23.6   123   37.4   27762     30         0.0       37.5
+Joelsj     damage              1278047  Wrath of Nathreza            2967403    20.5    27   22.2  109904                4.2       50.0
+Joelsj     damage               445474  Wither                       1943986    13.4   137   39.4   14190
+Joelsj     damage                  980  Agony                        1929314    13.3   127   30.7   15191      9        15.4      100.0
+Joelsj     damage               445736  Blackened Soul               1396331     9.6    75   34.7   18618
+Joelsj     damage                  686  Shadow Bolt                   975567     6.7    44   31.8   22172     44
+Joelsj     damage                48181  Haunt                         870613     6.0     8   25.0  108827      8        10.0      100.0
+Joelsj     damage              1261153  Malefic Grasp                 383603     2.6    21   47.6   18267      7
+Joelsj     damage              1257065  Dark Harvest                  341616     2.4     6   33.3   56936                0.0       25.0
+Joelsj     damage               446285  Malevolence                   178068     1.2     2   50.0   89034
+Gunnarsj   damage                53385  Divine Storm                 5607112    27.1   174   43.7   32225     58        15.5       88.5
+Gunnarsj   damage               408385  Crusading Strikes            4230241    20.4   252   37.7   16787                8.2       67.3
+Gunnarsj   damage               383346  Expurgation                  3079647    14.9   195   41.5   15793    114
+Gunnarsj   damage               431380  Dawnlight                    2285529    11.0   101   46.5   22629
+Gunnarsj   damage               184575  Blade of Justice             1015752     4.9    38   47.4   26730     38        13.1       94.2
+Gunnarsj   damage                20271  Judgment                      981302     4.7    36   33.3   27258     12         0.0        9.6
+Gunnarsj   damage                24275  Hammer of Wrath               906446     4.4    24   33.3   37769      8         0.0       21.2
+Gunnarsj   damage               404358  Blade of Justice              556136     2.7    76   34.2    7318
+Gunnarsj   damage               403695  Truth's Wake                  479043     2.3    53   37.7    9039
+Gunnarsj   damage               255937  Wake of Ashes                 475404     2.3    14   50.0   33957      5         0.0        7.7
+Korbansj   damage               447448  Entropic Rift                1210458    33.4   411   26.8    2945    411
+Korbansj   damage                  585  Smite                         987207    27.3    63   25.4   15670     63        22.0      100.0
+Korbansj   damage                47666  Penance                       891710    24.6    98   24.5    9099
+Korbansj   damage                 8092  Mind Blast                    390155    10.8     8   25.0   48769      8        22.1       70.0
+Korbansj   damage                32379  Shadow Word: Death             71828     2.0     3    0.0   23943      3
+Korbansj   damage                  589  Shadow Word: Pain              49087     1.4    19   26.3    2584      1        10.3       90.0
+Korbansj   damage               132157  Holy Nova                      20638     0.6     2    0.0   10319      2
+Korbansj   absorb              1253593  Void Shield                  2131357    62.5    40    0.0   53284      3        23.0      100.0
+Korbansj   absorb                   17  Power Word: Shield            747777    21.9    18    0.0   41543     19         0.0       30.0
+Korbansj   heal                 194509  Power Word: Radiance          417619    12.3    45   48.9    9280      9         8.1       80.0
+Elrondsj   damage               228478  Soul Cleave                   996580    23.1    84   26.2   11864
+Elrondsj   damage                    0  Melee                         832427    19.3   129   34.1    6453
+Elrondsj   damage               258922  Immolation Aura               559505    13.0   288   34.7    1943
+Elrondsj   damage               212105  Fel Devastation               442975    10.3   120   25.8    3691
+Elrondsj   damage               204598  Sigil of Flame                415231     9.6    77   22.1    5393      5
+Elrondsj   damage               389860  Sigil of Spite                338711     7.9     6   16.7   56452      2         0.0       22.2
+Elrondsj   damage               225919  Fracture                      312908     7.3    39   35.9    8023
+Elrondsj   damage               225921  Fracture                      277330     6.4    39   23.1    7111
+Elrondsj   damage               213243  Felblade                       76972     1.8     9   22.2    8552
+Elrondsj   damage               346665  Throw Glaive                   58837     1.4    32   31.2    1839
+Keelorsj   damage              1246949  Shatter                      7564774    46.2   992   37.3    7626               34.6      100.0
+Keelorsj   damage               228600  Glacial Spike                3545116    21.6    20   20.0  177256
+Keelorsj   damage               190357  Blizzard                     2311765    14.1   327   28.7    7070    109
+Keelorsj   damage               228598  Ice Lance                    1552687     9.5    83   34.9   18707
+Keelorsj   damage               205021  Ray of Frost                 1407304     8.6    18   22.2   78184      3         9.3       92.9
+Maddoxsj   damage                86392  Main Gauche                  2224735    27.6   145   35.2   15343                0.0       25.0
+Maddoxsj   damage                 2098  Dispatch                     1645031    20.4    38   47.4   43290     38         0.0       25.0
+Maddoxsj   damage                    0  Melee                        1458466    18.1   182   48.9    8014
+Maddoxsj   damage               185763  Pistol Shot                  1393510    17.3    78   74.4   17866     26         3.9       50.0
+Maddoxsj   damage               315341  Between the Eyes              498534     6.2     4  100.0  124634      4         9.7       75.0
+Maddoxsj   damage               193315  Sinister Strike               490436     6.1    49   30.6   10009     49
+Maddoxsj   damage               197834  Sinister Strike               271696     3.4    26   38.5   10450
+Maddoxsj   damage                 8680  Wound Poison                   86425     1.1   147   33.3     588
+Benessj    damage                53385  Divine Storm                 6287345    30.2   180   55.0   34930     60        15.5       88.5
+Benessj    damage               408385  Crusading Strikes            4410257    21.2   257   40.9   17161                8.2       67.3
+Benessj    damage               383346  Expurgation                  2453354    11.8   202   30.7   12145    101
+Benessj    damage               431380  Dawnlight                    2428819    11.7   114   45.6   21305
+Benessj    damage                24275  Hammer of Wrath              1350203     6.5    33   42.4   40915     11         0.0       21.2
+Benessj    damage                20271  Judgment                      842312     4.0    30   30.0   28077     10         0.0        9.6
+Benessj    damage               184575  Blade of Justice              827214     4.0    34   32.4   24330     34        13.1       94.2
+Benessj    damage               404358  Blade of Justice              530731     2.5    67   41.8    7921
+Benessj    damage              1260251  Execution Sentence            488616     2.3     9   44.4   54291
+Benessj    damage               255937  Wake of Ashes                 343884     1.7    11   36.4   31262      5         0.0        7.7
+Gregorysj  damage               257620  Multi-Shot                   5699285    43.9   183   54.6   31144     62         0.0       41.2
+Gregorysj  damage                   75  Auto Shot                    1635605    12.6    55   69.1   29738      1         0.0       11.8
+Gregorysj  damage               257045  Rapid Fire                   1462979    11.3    90   51.1   16255     90        12.1      100.0
+Gregorysj  damage               212431  Explosive Shot               1277375     9.8    25   68.0   51095      5        17.5       94.1
+Gregorysj  damage                19434  Aimed Shot                    945564     7.3    10   40.0   94556     10        17.9       94.1
+Gregorysj  damage                56641  Steady Shot                   776740     6.0    16   56.2   48546     16
+Gregorysj  damage               269576  Master Marksman               726085     5.6   117    0.0    6206    179         0.0       17.6
+Gregorysj  damage                53351  Kill Shot                     335093     2.6     3  100.0  111698      3
+Gregorysj  damage  pet 42717     17253  Bite                           75576     0.6    26   42.3    2907     30
+Gregorysj  damage  pet 42717         0  Melee                          60661     0.5    42   57.1    1444
+
+Deaths
+no rows
+
+Encounter notes (boss script lines, raid cooldowns)
+t     key           value  text
+0:00  cooldown    19574.0  Kevynsj (dps) Bestial Wrath
+0:01  cooldown    31884.0  Benessj (dps) Avenging Wrath
+0:01  cooldown    13750.0  Maddoxsj (dps) Adrenaline Rush
+0:01  cooldown    31884.0  Gunnarsj (dps) Avenging Wrath
+0:01  cooldown    32182.0  Agdemsj (healer) Heroism
+0:01  cooldown  1249625.0  Anderssj (dps) Zenith
+0:01  cooldown     1719.0  Hrwarrsj (dps) Recklessness
+0:01  cooldown    79206.0  Argyllsj (dps) Spiritwalker's Grace
+0:01  cooldown   123904.0  Anderssj (dps) Invoke Xuen, the White Tiger
+0:02  cooldown   107574.0  Wgwarrsj (dps) Avatar
+0:02  cooldown   443028.0  Anderssj (dps) Celestial Conduit
+0:03  cooldown  1250646.0  Wghuntsj (dps) Takedown
+0:06  cooldown   443028.0  Jaysonsj (healer) Celestial Conduit
+0:07  cooldown    51690.0  Maddoxsj (dps) Killing Spree
+0:12  cooldown   357210.0  Kozalsj (dps) Deep Breath
+0:15  cooldown   446035.0  Hrwarrsj (dps) Bladestorm
+0:15  cooldown    42650.0  Morgrensj (dps) Army of the Dead
+0:16  cooldown   446035.0  Wgwarrsj (dps) Bladestorm
+0:20  cooldown   107574.0  Halseysj (tank) Avatar
+0:21  cooldown     1719.0  Hrwarrsj (dps) Recklessness
+0:30  cooldown    19574.0  Kevynsj (dps) Bestial Wrath
+0:30  cooldown   365350.0  Wgmagesj (dps) Arcane Surge
+0:45  cooldown     1719.0  Hrwarrsj (dps) Recklessness
+0:57  cooldown   107574.0  Halseysj (tank) Avatar
+1:00  cooldown    31884.0  Fanleysj (healer) Avenging Wrath
+1:00  cooldown    19574.0  Kevynsj (dps) Bestial Wrath
+1:00  cooldown   102560.0  Wgdruidsj (dps) Incarnation: Chosen of Elune
+1:00  cooldown   102560.0  Sarsamsj (dps) Incarnation: Chosen of Elune
+1:01  cooldown    31884.0  Benessj (dps) Avenging Wrath
+1:01  cooldown    31884.0  Gunnarsj (dps) Avenging Wrath
+1:02  cooldown   288613.0  Gregorysj (dps) Trueshot
+1:03  cooldown   375087.0  Kozalsj (dps) Dragonrage
+1:09  cooldown     1719.0  Hrwarrsj (dps) Recklessness
+1:12  cooldown    98008.0  Agdemsj (healer) Spirit Link Totem
+1:13  cooldown   357210.0  Kozalsj (dps) Deep Breath
+1:13  cooldown   114050.0  Argyllsj (dps) Ascendance
+1:18  cooldown   388615.0  Jaysonsj (healer) Restoral
+1:19  cooldown   205180.0  Joelsj (dps) Summon Darkglare
+1:20  cooldown   205180.0  Yvessj (dps) Summon Darkglare
+1:26  cooldown  1277933.0  Maddoxsj (dps) Preparation
+1:28  cooldown   370553.0  Kozalsj (dps) Tip the Scales
+1:30  cooldown  1249625.0  Anderssj (dps) Zenith
+1:30  cooldown    19574.0  Kevynsj (dps) Bestial Wrath
+1:32  cooldown   123904.0  Anderssj (dps) Invoke Xuen, the White Tiger
+1:32  cooldown   107574.0  Wgwarrsj (dps) Avatar
+1:32  cooldown   443028.0  Anderssj (dps) Celestial Conduit
+1:33  cooldown  1250646.0  Wghuntsj (dps) Takedown
+1:33  cooldown     1719.0  Hrwarrsj (dps) Recklessness
+1:42  cooldown   107574.0  Halseysj (tank) Avatar
+1:46  cooldown    42650.0  Morgrensj (dps) Army of the Dead
+1:47  cooldown   446035.0  Wgwarrsj (dps) Bladestorm
+1:47  cooldown   363534.0  Zenetsj (healer) Rewind
+1:48  cooldown   446035.0  Hrwarrsj (dps) Bladestorm
+1:53  cooldown    31821.0  Fanleysj (healer) Aura Mastery
+1:54  cooldown   443028.0  Jaysonsj (healer) Celestial Conduit
+1:54  cooldown   322109.0  Anderssj (dps) Touch of Death
+1:56  cooldown    79206.0  Argyllsj (dps) Spiritwalker's Grace
+1:57  cooldown     1719.0  Hrwarrsj (dps) Recklessness
+2:01  cooldown    31884.0  Benessj (dps) Avenging Wrath
+2:01  cooldown    31884.0  Gunnarsj (dps) Avenging Wrath
+2:01  cooldown    19574.0  Kevynsj (dps) Bestial Wrath
+2:03  cooldown   365350.0  Wgmagesj (dps) Arcane Surge
+2:13  cooldown   357210.0  Kozalsj (dps) Deep Breath
+
+Encounter note counts
+key        n
+cooldown  63
+
+Targets
+ entry  name             max_health  health_lost  damage_all  damage_players  players%  all/lost  killed
+261843  Scrollsage Iku    429342912    429342912   429342912       230993603      53.8       1.0       1
+261848  Trader Gebbo      429342912    429342912   429342912        96343587      22.4       1.0       1
+261835  First Mate Nama   429342912    429303988   429303988       102005722      23.8       1.0       1
+
+check: health lost over the targets 1287989812, damage_all 1287989812, damage_players 429342912; player damage rows (amount only, absorbs and overkill excluded) 429342912
+reference: Warcraft Logs encounter 3497 difficulty 1, 30 kill fights; 2 live queries, 94 cached; 1.0 points
+(times PST (America/Los_Angeles; --utc for UTC); the rows: tools/telemetry/telemetry i1710 encounter 1 --json)

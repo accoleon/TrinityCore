@@ -1,0 +1,6 @@
+log "DungeonEncounter 3497\).*closed kill after" == 3
+log "DungeonEncounter 3497\).*closed wipe" == 0
+log "DungeonEncounter 3497\).*closed kill after 1([0-8][0-9]|9[0-2])\.[0-9] s: 25 players, [0-9]+ spell rows, 3 targets, 0 deaths" == 3
+log "shared health: .* at 50\.0% health" >= 9
+log "evades, reset to" == 0
+db world "SELECT COUNT(*) FROM creature_template_difficulty WHERE DifficultyID=17 AND Entry IN (261835,261843,261848) AND ABS(HealthModifier-2317.4967)<0.001" == 3
