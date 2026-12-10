@@ -910,6 +910,18 @@ namespace
     std::mutex FrontHoldLock;
     std::unordered_map<ObjectGuid, uint32> FrontHoldMs;
     constexpr uint32 FrontHoldKeepMs = 600;
+    /// The last `front_detour` row per bot: a walk re-planned every tick logs its detour once a second.
+    std::unordered_map<ObjectGuid, uint32> FrontLogMs;
+    bool FrontLogDue(Player const* bot)
+    {
+        uint32 const now = GameTime::GetGameTimeMS();
+        std::lock_guard<std::mutex> lock(FrontHoldLock);
+        uint32& last = FrontLogMs[bot->GetGUID()];
+        if (last && now - last < 1000)
+            return false;
+        last = now | 1u;
+        return true;
+    }
 
     /// A walk of `bot` to (x, y) round the front shapes announced in the fight: an end inside one moves out of it on the
     /// bot's side, and a walk that enters one goes by the waypoint round it the bot reaches without entering any, the
@@ -980,7 +992,7 @@ namespace
                 y = fromY;
                 z = bot->GetPositionZ();
             }
-            if (rewritten)
+            if (rewritten && FrontLogDue(bot))
                 BotEvent("Combat", "encounter", "front_detour").Bot(bot).UInt("spell", clampedIn->SpellId)
                     .Str("what", "end_moved_out").Real("x", x).Real("y", y).Emit();
             return rewritten;
@@ -1013,7 +1025,8 @@ namespace
         }
         if (bestCost < 0.0f)
         {
-            BotEvent("Combat", "encounter", "front_detour").Bot(bot).UInt("spell", first->SpellId).Str("what", "wait")
+            if (FrontLogDue(bot))
+                BotEvent("Combat", "encounter", "front_detour").Bot(bot).UInt("spell", first->SpellId).Str("what", "wait")
                 .Str("source", first->Source->GetName()).Real("to_x", x).Real("to_y", y).Emit();
             x = fromX;
             y = fromY;
@@ -1022,7 +1035,8 @@ namespace
             FrontHoldMs[bot->GetGUID()] = GameTime::GetGameTimeMS() | 1u;
             return true;
         }
-        BotEvent("Combat", "encounter", "front_detour").Bot(bot).UInt("spell", first->SpellId).Str("what", "round")
+        if (FrontLogDue(bot))
+            BotEvent("Combat", "encounter", "front_detour").Bot(bot).UInt("spell", first->SpellId).Str("what", "round")
             .Str("source", first->Source->GetName()).Str("shape", first->HalfWidth > 0.0f ? "line" : "arc")
             .Real("to_x", x).Real("to_y", y).Real("via_x", bestX).Real("via_y", bestY).Emit();
         x = bestX;
