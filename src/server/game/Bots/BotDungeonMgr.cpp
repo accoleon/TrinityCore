@@ -2084,6 +2084,7 @@ bool BotDungeonMgr::HealerReadyHolds(Player* bot, Run& run, uint32 now, bool mov
 
     // Only between fights: any member in combat (a pack still on the party, a patrol) ends the question.
     std::vector<Player*> waiting;
+    std::size_t healers = 0;
     for (GroupReference const& reference : group->GetMembers())
     {
         Player* const member = reference.GetSource();
@@ -2096,9 +2097,14 @@ bool BotDungeonMgr::HealerReadyHolds(Player* bot, Run& run, uint32 now, bool mov
         }
         if (IsRealPlayer(member) || !sBotRotationMgr->IsPartyHealer(member))
             continue;
+        ++healers;
         if (!sBotRotationMgr->IsReadyForCombat(member))
             waiting.push_back(member);
     }
+
+    // A raid's healers cover one another: the raid waits only while most of them are not ready, a party for each.
+    if (group->isRaidGroup() && waiting.size() * 2 <= healers)
+        waiting.clear();
 
     auto const describe = [&waiting]()
     {
@@ -7435,8 +7441,13 @@ bool BotDungeonMgr::AdvanceRoute(Player* bot, Run& run, uint32 now, bool movemen
             float const cdy = creature->GetPositionY() - sy;
             float const distSq = cdx * cdx + cdy * cdy;
 
+            // A boss the instance holds out of reach (a raid finder wing instance's other wings, a gated encounter)
+            // is not walked to.
             if (IsUnfinishedEncounterBoss(script, creature))
             {
+                if (Optional<uint32> const bossId = script->GetBossIdOfCreatureEntry(creature->GetEntry());
+                    bossId && !script->CheckRequiredBosses(*bossId))
+                    continue;
                 if (!boss || distSq < bossDistSq)
                 {
                     boss = creature;
