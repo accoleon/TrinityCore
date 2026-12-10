@@ -1198,6 +1198,10 @@ private:
         bool ForVictim = false;      ///< the walk brings the victim back into casting reach or sight
         bool Launched = false;       ///< the walk's spline ran when it was installed
         bool IslandExit = false;     ///< the walk steps straight, without a path, off a navmesh island
+        uint32 IslandTestMs = 0;     ///< when the bot's own stand was last tested for a navmesh island
+        float IslandTestX = 0.0f;    ///< where it stood then
+        float IslandTestY = 0.0f;
+        bool OnIsland = false;       ///< no walk from that stand reaches the target nor the encounter's boss
     };
     StandSpot _stand;
     /// @return true when the stand owns the bot's movement this tick (in an instance, in a group, on a living target).

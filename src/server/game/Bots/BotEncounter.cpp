@@ -394,6 +394,10 @@ namespace
             float R;
         };
         std::vector<Disk> disks;
+        // The hazards the bot stands in: the walk leaves them, so no waypoint of it lies inside one. A rim point of the
+        // next hazard inside the one the bot stands in kept a bot walking between two such points while it stood in
+        // the area.
+        std::vector<Disk> inside;
         for (BotHazard::Hazard const& hazard : hazards)
         {
             if (!RoutedHazard(hazard, policy))
@@ -403,7 +407,16 @@ namespace
             // A hazard the bot stands in is the escape's.
             if (std::hypot(fromX - disk.X, fromY - disk.Y) >= disk.R)
                 disks.push_back(disk);
+            else
+                inside.push_back(disk);
         }
+        auto insideAny = [&](float px, float py)
+        {
+            return std::any_of(inside.begin(), inside.end(), [px, py](Disk const& disk)
+            {
+                return std::hypot(px - disk.X, py - disk.Y) < disk.R;
+            });
+        };
         auto crosses = [&](float ax, float ay, float bx, float by, Disk const& disk, float* along)
         {
             float const sx = bx - ax;
@@ -420,7 +433,7 @@ namespace
             for (Disk const& disk : disks)
                 if (std::hypot(px - disk.X, py - disk.Y) < disk.R || crosses(fromX, fromY, px, py, disk, nullptr))
                     return false;
-            return true;
+            return !insideAny(px, py);
         };
         Disk const* first = nullptr;
         float firstT = 2.0f;
@@ -497,10 +510,11 @@ namespace
         }
         if (bestCost < 0.0f)
         {
-            // No clear rim point: the plain way round the first hazard.
+            // No clear rim point: the plain way round the first hazard, unless that point lies in the hazard the bot
+            // stands in (the straight walk out is then shorter in it).
             float px = 0.0f;
             float py = 0.0f;
-            if (!CircleDetour(first->X, first->Y, first->R, fromX, fromY, x, y, px, py))
+            if (!CircleDetour(first->X, first->Y, first->R, fromX, fromY, x, y, px, py) || insideAny(px, py))
                 return rewritten;
             bestX = px;
             bestY = py;

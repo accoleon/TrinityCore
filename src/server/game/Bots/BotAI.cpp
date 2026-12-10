@@ -6229,9 +6229,53 @@ bool BotAI::UpdateStandSpot(Unit* target, CombatPosture posture)
     // A boss encounter's band or arena miss is a mechanic to meet - it does not wait for a cast.
     bool const bossMiss = bossFight && (reason == std::string_view("inside_band")
         || reason == std::string_view("outside_arena"));
-    if (getMSTimeDiff(_stand.MissSinceMs, now) < BOT_STAND_MISS_GRACE_MS || now < _stand.NextPickMs
-        || (!bossMiss && (_faceHold.Active || me->HasUnitState(UNIT_STATE_CASTING) || me->IsNonMeleeSpellCast(false, false, true))))
+    // A bot on a navmesh island (a ledge a straight spline carried it onto: no walk from its stand reaches the target,
+    // the encounter's boss nor the two nearest members) steps off at once: the miss does not pass on its own and the
+    // cast does not wait. The test is kept for a second while the bot stays within a yard.
+    bool islandMiss = false;
+    if (bossFight && now >= _stand.NextPickMs)
+    {
+        if (!_stand.IslandTestMs || getMSTimeDiff(_stand.IslandTestMs, now) >= 1000
+            || std::hypot(meX - _stand.IslandTestX, meY - _stand.IslandTestY) > 1.0f)
+        {
+            _stand.IslandTestMs = now ? now : 1;
+            _stand.IslandTestX = meX;
+            _stand.IslandTestY = meY;
+            _stand.OnIsland = true;
+            std::vector<Unit*> refs{ target, noGoOn ? static_cast<Unit*>(noGo.Boss) : nullptr };
+            std::vector<std::pair<float, Player*>> members;
+            if (Group* const group = me->GetGroup())
+                for (GroupReference const& reference : group->GetMembers())
+                    if (Player* const member = reference.GetSource())
+                        if (member != me && member->IsAlive() && member->IsInMap(me) && me->GetExactDist2d(member) < 40.0f)
+                            members.push_back({ me->GetExactDist2d(member), member });
+            std::sort(members.begin(), members.end(), [](auto const& a, auto const& b) { return a.first < b.first; });
+            for (size_t i = 0; i < members.size() && i < 2; ++i)
+                refs.push_back(members[i].second);
+            uint32 tested = 0;
+            for (Unit* const ref : refs)
+            {
+                if (!ref || !ref->IsInMap(me))
+                    continue;
+                ++tested;
+                PathGenerator back(me);
+                if (back.CalculatePath(meX, meY, meZ, ref->GetPositionX(), ref->GetPositionY(), ref->GetPositionZ(), false)
+                    && !(back.GetPathType() & (PATHFIND_NOPATH | PATHFIND_INCOMPLETE | PATHFIND_NOT_USING_PATH)))
+                {
+                    _stand.OnIsland = false;
+                    break;
+                }
+            }
+            if (!tested)
+                _stand.OnIsland = false;
+        }
+        islandMiss = _stand.OnIsland;
+    }
+    if (!islandMiss && (getMSTimeDiff(_stand.MissSinceMs, now) < BOT_STAND_MISS_GRACE_MS || now < _stand.NextPickMs
+        || (!bossMiss && (_faceHold.Active || me->HasUnitState(UNIT_STATE_CASTING) || me->IsNonMeleeSpellCast(false, false, true)))))
         return true;
+    if (islandMiss && (me->HasUnitState(UNIT_STATE_CASTING) || me->IsNonMeleeSpellCast(false, false, true)))
+        me->InterruptNonMeleeSpells(false);
     Unit* const lostNow = lostUnit;
     char const* const lostName = lost;
 
