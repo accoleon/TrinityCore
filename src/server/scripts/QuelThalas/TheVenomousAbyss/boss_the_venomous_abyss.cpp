@@ -63,7 +63,7 @@ enum VenomousAbyssSpells : uint32
     SPELL_GRAVEBOUND_ADVANCE        = 1287533, // the Restless Amani's own aura
     SPELL_POSSESSION_BARRAGE        = 1292036, // dummy, 1 player
     SPELL_POSSESSION_BARRAGE_CAST   = 1284103, // 6 s cast, then 2 s aura ticking every 500 ms
-    SPELL_POSSESSION_BARRAGE_BOLT   = 1292034, // the barrage damage at the target
+    SPELL_POSSESSION_BARRAGE_BOLT   = 1292034, // the barrage damage: every player
     SPELL_HOLLOWING_STRIKES_PASSIVE = 1284110, // melee proc -> 1284109
     SPELL_HOLLOWING_STRIKES         = 1284109, // tank stacks
     SPELL_RITUAL_OF_AWAKENING       = 1295124, // 1.5 s cast at 50% health
@@ -71,6 +71,7 @@ enum VenomousAbyssSpells : uint32
     SPELL_SOUL_TRANSFER_SUMMON      = 1289902, // summons an Echo of Jawae
     SPELL_TETHER_OF_AWAKENING       = 1289696, // -99% damage taken, a stack per living Echo
     SPELL_SOUL_TRANSFER             = 1292248, // the Echo's 15 s cast
+    SPELL_SOUL_TRANSFER_BLAST       = 1295085, // when the cast completes: the players around the Echo
     SPELL_HUNGERING_PYRE            = 1305421, // Nek'zali's Hungering Pyre event
     SPELL_HUNGERING_PYRE_CAST       = 1289855, // the Echo's 7.5 s cast: split damage within 10 yd of a player
     SPELL_HUNGERING_PYRE_MARK       = 1294742, // the Echo's instant mark when the cast begins
@@ -78,6 +79,7 @@ enum VenomousAbyssSpells : uint32
     SPELL_UNCOILING_EVENT           = 1290001, // the stage two event
     SPELL_UNCOILING                 = 1290003, // 5 s cast, periodic dummy -> 1292315 every second
     SPELL_UNCOILING_DAMAGE          = 1292315,
+    SPELL_UNCOILING_OVERFLOW        = 1307890, // the overflowing well: 1292315 every 850 ms until she dies
     SPELL_INVOKE                    = 1299673, // 5 s cast, Soulcoil Rite when it completes
     SPELL_SOULCOIL_RITE_PASSIVE     = 1284033, // Nek'zali's passive: her energy bar (PowerDisplay 601, energy)
     SPELL_SOULCOIL_RITE_ENERGY      = 1288773, // +5% energy, a stack per Rite
@@ -899,6 +901,8 @@ struct boss_nekzali_the_soulcoiler : public VenomousAbyssBossAI
         int32 const before = me->GetPower(POWER_ENERGY);
         me->SetPower(POWER_ENERGY, 0);
         me->CastSpell(me, SPELL_UNCOILING_ENERGY, Triggered());
+        // The overflowing well deals its raid damage every 850 ms for the rest of the fight.
+        Cast(SPELL_UNCOILING_OVERFLOW, me, true, "the Soulcoil Well overflows until she dies");
         LogEncounter(me, DATA_NEKZALI, Trinity::StringFormat("{} ({}) Uncoiling: energy {} -> 0", me->GetName(), me->GetEntry(), before));
         _energyStep = 0;
 
@@ -1278,8 +1282,8 @@ private:
     bool _broken = false;
 };
 
-// 263050 - Echo of Jawae: Soul Transfer (15 s), then Hungering Pyre on a player; it tethers Nek'zali while the Ritual of
-// Awakening holds.
+// 263050 - Echo of Jawae: Soul Transfer (15 s) with its blast around the Echo as it completes, then Hungering Pyre on a
+// player 3 s later; it tethers Nek'zali while the Ritual of Awakening holds.
 struct npc_venomous_abyss_echo_of_jawae : public ScriptedAI
 {
     npc_venomous_abyss_echo_of_jawae(Creature* creature) : ScriptedAI(creature) { }
@@ -1318,7 +1322,30 @@ struct npc_venomous_abyss_echo_of_jawae : public ScriptedAI
 
         LogAbility(me, DATA_NEKZALI, SPELL_SOUL_TRANSFER, boss);
         me->CastSpell(boss ? boss : me, SPELL_SOUL_TRANSFER, CastSpellExtraArgs());
-        _events.ScheduleEvent(EVENT_HUNGERING_PYRE, 15s);
+        // Hungering Pyre begins 3 s after the 15 s Soul Transfer completes; a cast begun while Soul Transfer still
+        // casts fails.
+        _events.ScheduleEvent(EVENT_HUNGERING_PYRE, 18s);
+    }
+
+    // Soul Transfer completes: its surge strikes the players within 8 yd of the Echo.
+    void OnSpellCast(SpellInfo const* spell) override
+    {
+        if (spell->Id != SPELL_SOUL_TRANSFER)
+            return;
+        std::list<Player*> players;
+        me->GetPlayerListInGrid(players, SoulTransferBlastRadius);
+        std::string names;
+        uint32 struck = 0;
+        for (Player* player : players)
+        {
+            if (!player->IsAlive() || player->IsGameMaster() || !me->IsValidAttackTarget(player))
+                continue;
+            me->CastSpell(player, SPELL_SOUL_TRANSFER_BLAST, Triggered());
+            names += Trinity::StringFormat(" {}", player->GetName());
+            ++struck;
+        }
+        LogAbility(me, DATA_NEKZALI, SPELL_SOUL_TRANSFER_BLAST, nullptr, Trinity::StringFormat("Soul Transfer completes: {} player(s) within {:.0f} yd struck{}",
+            struck, SoulTransferBlastRadius, names));
     }
 
     void UpdateAI(uint32 diff) override
@@ -1340,12 +1367,12 @@ struct npc_venomous_abyss_echo_of_jawae : public ScriptedAI
             boss->AI()->DoAction(ACTION_NEKZALI_HUNGERING_PYRE);
         LogAbility(me, DATA_NEKZALI, SPELL_HUNGERING_PYRE_MARK, target);
         me->CastSpell(target ? target : me, SPELL_HUNGERING_PYRE_MARK, Triggered());
-        LogAbility(me, DATA_NEKZALI, SPELL_HUNGERING_PYRE_CAST, target);
-        if (target)
-            me->CastSpell(target, SPELL_HUNGERING_PYRE_CAST, CastSpellExtraArgs());
+        SpellCastResult const result = target ? me->CastSpell(target, SPELL_HUNGERING_PYRE_CAST, CastSpellExtraArgs()) : SPELL_FAILED_BAD_TARGETS;
+        LogAbility(me, DATA_NEKZALI, SPELL_HUNGERING_PYRE_CAST, target, Trinity::StringFormat("cast result {}", uint32(result)));
     }
 
 private:
+    static constexpr float SoulTransferBlastRadius = 8.0f;
     ObjectGuid _boss;
     EventMap _events;
 };
@@ -4314,6 +4341,23 @@ class spell_nekzali_uncoiling : public AuraScript
     }
 };
 
+// 1307890 - Uncoiling: each periodic tick is the raid damage (1292315) around her; the triggered spell needs her
+// position as its destination.
+class spell_nekzali_uncoiling_overflow : public AuraScript
+{
+    void HandlePeriodic(AuraEffect const* /*aurEff*/)
+    {
+        PreventDefaultAction();
+        if (Unit* caster = GetCaster(); caster && caster->IsAlive())
+            caster->CastSpell(caster->GetPosition(), SPELL_UNCOILING_DAMAGE, Triggered());
+    }
+
+    void Register() override
+    {
+        OnEffectPeriodic += AuraEffectPeriodicFn(spell_nekzali_uncoiling_overflow::HandlePeriodic, EFFECT_0, SPELL_AURA_PERIODIC_TRIGGER_SPELL);
+    }
+};
+
 // 1295586 - Anguished Echo: where the missile lands, Anguished Echoes (1294846) strikes.
 class spell_nekzali_anguished_echo : public SpellScript
 {
@@ -4400,24 +4444,6 @@ class spell_nekzali_possession_barrage_aura : public AuraScript
     void Register() override
     {
         OnEffectPeriodic += AuraEffectPeriodicFn(spell_nekzali_possession_barrage_aura::HandlePeriodic, EFFECT_0, SPELL_AURA_PERIODIC_DUMMY);
-    }
-};
-
-// 1292034 - Possession Barrage (the bolt): the area is the impact point (5 yd), not the 300 yd of the spell radius.
-class spell_nekzali_possession_barrage_bolt : public SpellScript
-{
-    void FilterTargets(std::list<WorldObject*>& targets)
-    {
-        WorldLocation const* dest = GetExplTargetDest();
-        if (!dest)
-            return;
-        targets.remove_if([dest](WorldObject const* target) { return target->GetExactDist2d(dest) > 5.0f; });
-    }
-
-    void Register() override
-    {
-        OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(spell_nekzali_possession_barrage_bolt::FilterTargets, EFFECT_0, TARGET_UNIT_DEST_AREA_ENEMY);
-        OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(spell_nekzali_possession_barrage_bolt::FilterTargets, EFFECT_1, TARGET_UNIT_DEST_AREA_ENEMY);
     }
 };
 
@@ -4888,6 +4914,7 @@ void AddSC_boss_the_venomous_abyss()
     RegisterSpellScript(spell_nekzali_gravebound_advance);
     RegisterSpellScript(spell_nekzali_essence_rend_debuff);
     RegisterSpellScript(spell_nekzali_uncoiling);
+    RegisterSpellScript(spell_nekzali_uncoiling_overflow);
     RegisterSpellScript(spell_nekzali_anguished_echo);
     RegisterSpellScript(spell_nekzali_anguished_echoes);
     RegisterSpellScript(spell_nekzali_essence_rend);
@@ -4896,7 +4923,6 @@ void AddSC_boss_the_venomous_abyss()
     RegisterSpellScript(spell_gore_rattle_spectral_coil_impact);
     RegisterSpellScript(spell_nekzali_possession_barrage);
     RegisterSpellScript(spell_nekzali_possession_barrage_aura);
-    RegisterSpellScript(spell_nekzali_possession_barrage_bolt);
     RegisterSpellScript(spell_nekzali_hollowing_strikes);
     RegisterSpellScript(spell_nekzali_invoke);
     RegisterSpellScript(spell_nekzali_hungering_pyre);
