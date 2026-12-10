@@ -4778,6 +4778,17 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
             noteBlocked("hazard_escape", castId, rule.Line);
             continue;
         }
+        // Nor while the stand walks the bot back into casting reach or sight of its victim: the cast would stop the walk
+        // where the victim is still out of reach, and the instants below it still go out on the way.
+        if (BotAI const* const ai = dynamic_cast<BotAI const*>(bot->GetAI());
+            ai && ai->IsStandWalking() && BotAI::CastHoldsInPlace(bot, castInfo))
+        {
+            if (StateFor(bot).RefusalLogged.Due((uint64(castId) << 8) | 16u))
+                FightSpan(BotEvent("Combat", "rotation", "cast").Bot(bot), bot).Str("what", "not_cast").Str("gate", "stand_walk")
+                    .Str("strategy", strategyName).Str("spell", gateSpell).Str("site", BOT_ROTATION_SITE).Emit();
+            noteBlocked("stand_walk", castId, rule.Line);
+            continue;
+        }
         // A friendly non-melee cast at another unit is not started while a targeting-interference aura refuses it
         // (the `Spell::CheckCast` test, SPELL_FAILED_VISION_OBSCURED): a target expression the heal selectors do not
         // filter (`first(party_members, ...)`) falls through to the next rule instead of failing every tick.

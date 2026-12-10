@@ -5942,7 +5942,21 @@ bool BotAI::UpdateStandSpot(Unit* target, CombatPosture posture)
     if (_stand.Move && active && static_cast<void const*>(active) == _stand.Move
         && motion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == POINT_MOTION_TYPE && !me->movespline->Finalized())
         return true;
+    // How the last walk ended: at its spot, or cut short by another movement layer, a cast or a root.
+    if (_stand.Move)
+    {
+        bool const replaced = !active || static_cast<void const*>(active) != _stand.Move;
+        float const leftYd = std::hypot(me->GetPositionX() - _stand.MoveX, me->GetPositionY() - _stand.MoveY);
+        BotEvent("Combat", "spacing", "posture").Bot(me).Str("what", "stand_walk_end").Str("target", target->GetName())
+            .Bool("replaced", replaced).UInt("active_type", uint32(motion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE)))
+            .Bool("finalized", me->movespline->Finalized()).Bool("launched", _stand.Launched).Bool("for_victim", _stand.ForVictim)
+            .Real("left_yd", leftYd).UInt("walked_ms", getMSTimeDiff(_stand.MoveStartMs, getMSTime()))
+            .Bool("rooted", me->HasUnitState(UNIT_STATE_ROOT) || me->HasAuraType(SPELL_AURA_MOD_ROOT) || me->HasAuraType(SPELL_AURA_MOD_ROOT_2))
+            .Bool("casting", me->HasUnitState(UNIT_STATE_CASTING)).Bool("face_hold", _faceHold.Active)
+            .Real("victim_yd", me->GetExactDist(target)).Emit();
+    }
     _stand.Move = nullptr;
+    _stand.ForVictim = false;
 
     // It stands where it is: neither the follow (which walks it after the tank into the pack) nor a chase another
     // layer installed (the band's, the engage's) carries it on.
@@ -6477,7 +6491,21 @@ bool BotAI::UpdateStandSpot(Unit* target, CombatPosture posture)
         motion->MovePoint(0, dx, dy, dz);
     }
     _stand.Move = motion->GetCurrentMovementGenerator(MOTION_SLOT_ACTIVE);
+    _stand.MoveStartMs = now;
+    _stand.MoveX = pick.X;
+    _stand.MoveY = pick.Y;
+    _stand.ForVictim = !healerPosture && lostNow == target;
+    _stand.Launched = !me->movespline->Finalized();
     return true;
+}
+
+bool BotAI::IsStandWalking() const
+{
+    if (!_stand.Move || !_stand.ForVictim)
+        return false;
+    MotionMaster const* const motion = me->GetMotionMaster();
+    return static_cast<void const*>(motion->GetCurrentMovementGenerator(MOTION_SLOT_ACTIVE)) == _stand.Move
+        && motion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == POINT_MOTION_TYPE && !me->movespline->Finalized();
 }
 
 void BotAI::PickMeleeDpsAngle(Unit* target, float& angle, float& tolerance)
@@ -11977,6 +12005,26 @@ Unit* BotAI::EncounterSpreadPick()
         return rest && IsAssistTargetInReach(rest) ? rest : nullptr;
     std::size_t const rank = std::size_t(self - dealers.begin());
 
+    // A dealer keeps the walking add it took for SpreadHoldMs while the add still carries its barrier and stands in the
+    // dealer's casting reach: the split below moves with every step of the adds and every change of the raid's rate, and
+    // a dealer that follows each change turns and walks between adds instead of casting at one.
+    constexpr uint32 SpreadHoldMs = 5000;
+    uint32 const holdNow = getMSTime();
+    if (!_spreadHeld.IsEmpty() && holdNow < _spreadHeldUntilMs)
+        for (auto const& [distance, add] : adds)
+            if (add->GetGUID() == _spreadHeld && me->GetExactDist(add) <= PostureReach(me, CombatPosture::Ranged)
+                && IsAssistTargetInReach(add))
+                return add;
+    auto const held = [&](Unit* add) -> Unit*
+    {
+        if (add && add->GetGUID() != _spreadHeld)
+        {
+            _spreadHeld = add->GetGUID();
+            _spreadHeldUntilMs = holdNow + SpreadHoldMs;
+        }
+        return add;
+    };
+
     // A dealer's damage a second: the raid's rate on the boss since the first ask, over its dealers.
     uint32 const now = getMSTime();
     float dealerRate = boss->GetMaxHealth() * SpreadDefaultDealerPctPerSec / 100.0f;
@@ -12016,7 +12064,7 @@ Unit* BotAI::EncounterSpreadPick()
             ? std::max(SpreadMinSeconds, distance / speed - SpreadReactionSeconds) : 30.0f;
         uint32 const need = std::clamp<uint32>(uint32(std::ceil(effective * SpreadRateMargin / (dealerRate * seconds))), 1, SpreadMaxDealersPerAdd);
         if (rank >= next && rank < next + need)
-            return reachable(i);
+            return held(reachable(i));
         next += need;
     }
 
@@ -12028,7 +12076,7 @@ Unit* BotAI::EncounterSpreadPick()
     if (!shielded)
     {
         if (Unit* const add = reachable((rank - next) % adds.size()))
-            return add;
+            return held(add);
     }
     else
     {
@@ -12043,7 +12091,7 @@ Unit* BotAI::EncounterSpreadPick()
         }
         if (!urgent.empty())
             if (Creature* const add = adds[urgent[(rank - next) % urgent.size()]].second; IsAssistTargetInReach(add))
-                return add;
+                return held(add);
     }
 
     // No add in reach: the boss (the marked adds while it is shielded).

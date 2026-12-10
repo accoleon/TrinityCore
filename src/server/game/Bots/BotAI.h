@@ -572,6 +572,9 @@ public:
     /// front arc this bot is leaving and has not reached its spot): the rotation starts no cast that holds it in place.
     /// A bot standing on its escape spot has no move to protect, so it casts even while the episode stays open.
     bool IsHazardEscaping() const { return (_hazardAvoidActive && !_hazardArrived) || _carriedMoving || _blockMoving; }
+    /// Whether the stand's walk to a spot that reaches or sees the victim again is under way (`UpdateStandSpot`): the
+    /// rotation starts no cast that holds the bot in place until it gets there.
+    bool IsStandWalking() const;
     /// True when a targeting-interference aura on this bot or on \a target refuses this bot's non-melee casts at
     /// \a target (`InterferenceRefusesCasts`, the `Spell::CheckCast` test): a heal or buff target selector skips
     /// such a member, and the rotation's cast site does not start a friendly cast at it.
@@ -663,6 +666,9 @@ private:
     /// The encounter's spread add this damage dealer takes (the dealers in guid order over the adds nearest the boss's
     /// home first) while the boss carries no shield aura; nullptr else.
     Unit* EncounterSpreadPick();
+    /// The walking add this damage dealer last took from `EncounterSpreadPick`, and until when it keeps it.
+    ObjectGuid _spreadHeld;
+    uint32 _spreadHeldUntilMs = 0;
 
     /// Whether `target` is an enemy the assist may keep: alive, attackable for
     /// this bot, and within `Bot.Assist.Leash` of *some* member of the party on
@@ -1172,6 +1178,11 @@ private:
         uint32 MissSinceMs = 0;
         uint32 NextPickMs = 0;
         void const* Move = nullptr;  ///< the point move this rule last installed (compared by identity)
+        uint32 MoveStartMs = 0;      ///< when that walk started
+        float MoveX = 0.0f;          ///< its spot
+        float MoveY = 0.0f;
+        bool ForVictim = false;      ///< the walk brings the victim back into casting reach or sight
+        bool Launched = false;       ///< the walk's spline ran when it was installed
     };
     StandSpot _stand;
     /// @return true when the stand owns the bot's movement this tick (in an instance, in a group, on a living target).
