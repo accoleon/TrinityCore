@@ -1,0 +1,4 @@
+db world "SELECT COUNT(*) FROM spell_script_names WHERE ScriptName IN ('spell_monk_improved_touch_of_death','spell_monk_touch_of_death','spell_monk_strength_of_the_black_ox_stomp','spell_monk_invoke_xuen','spell_monk_crackling_tiger_lightning','spell_monk_whirling_dragon_punch','spell_monk_whirling_dragon_punch_area','spell_sha_inundate')" == 8
+db world "SELECT COUNT(*) FROM updates WHERE name IN ('2026_12_09_39_world_windwalker_touch_of_death_black_ox.sql','2026_12_09_40_world_shaman_inundate.sql')" == 2
+db "SELECT COUNT(*) FROM updates WHERE name = '2026_12_09_25_characters_bot_rotation_windwalker_elemental.sql'" == 1
+log "Zenith Stomp 1272696 cast result 0" >= 1
