@@ -2348,8 +2348,100 @@ struct at_dk_death_and_decay : AreaTriggerAI
     }
 };
 
+namespace DeathbringerReapersMark
+{
+    static constexpr uint32 Explosion = 436304;
+}
+
+// 434765 - Reaper's Mark (on the marked enemy)
+// Each Shadow or Frost hit of the death knight who marked the enemy adds a stack; at max stacks or when the mark expires
+// it explodes for 436304 per stack (effect 0 for Blood, effect 1 otherwise).
+class spell_dk_reapers_mark_aura : public AuraScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ DeathbringerReapersMark::Explosion });
+    }
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        if (_exploded || eventInfo.GetActor()->GetGUID() != GetCasterGUID())
+            return false;
+        DamageInfo const* damage = eventInfo.GetDamageInfo();
+        return damage && damage->GetDamage() && (damage->GetSchoolMask() & (SPELL_SCHOOL_MASK_SHADOW | SPELL_SCHOOL_MASK_FROST));
+    }
+
+    void HandleProc(AuraEffect const* /*aurEff*/, ProcEventInfo& /*eventInfo*/)
+    {
+        PreventDefaultAction();
+        if (GetStackAmount() + 1 >= int32(GetSpellInfo()->StackAmount))
+        {
+            ModStackAmount(1);
+            Explode();
+            Remove();
+            return;
+        }
+        ModStackAmount(1);
+    }
+
+    void HandleRemove(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        if (GetTargetApplication()->GetRemoveMode() == AURA_REMOVE_BY_EXPIRE)
+            Explode();
+    }
+
+    void Explode()
+    {
+        if (_exploded)
+            return;
+        _exploded = true;
+        Unit* caster = GetCaster();
+        Unit* target = GetTarget();
+        if (!caster || !target->IsAlive())
+            return;
+        caster->CastSpell(target, DeathbringerReapersMark::Explosion, CastSpellExtraArgsInit{
+            .TriggerFlags = TRIGGERED_FULL_MASK,
+            .CustomArg = int32(GetStackAmount())
+        });
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_dk_reapers_mark_aura::CheckProc);
+        OnEffectProc += AuraEffectProcFn(spell_dk_reapers_mark_aura::HandleProc, EFFECT_0, SPELL_AURA_DUMMY);
+        AfterEffectRemove += AuraEffectRemoveFn(spell_dk_reapers_mark_aura::HandleRemove, EFFECT_0, SPELL_AURA_DUMMY, AURA_EFFECT_HANDLE_REAL);
+    }
+
+    bool _exploded = false;
+};
+
+// 436304 - Reaper's Mark (explosion): the spec's effect, times the mark's stacks
+class spell_dk_reapers_mark_explosion : public SpellScript
+{
+    void FilterEffect(SpellEffIndex effIndex)
+    {
+        bool const blood = GetCaster()->HasAura(SPELL_DK_BLOOD);
+        if ((effIndex == EFFECT_0) != blood)
+            PreventHitDefaultEffect(effIndex);
+    }
+
+    void ScaleDamage(SpellEffIndex /*effIndex*/)
+    {
+        if (int32 const* stacks = std::any_cast<int32>(&GetSpell()->m_customArg))
+            SetHitDamage(GetHitDamage() * std::max(1, *stacks));
+    }
+
+    void Register() override
+    {
+        OnEffectLaunchTarget += SpellEffectFn(spell_dk_reapers_mark_explosion::FilterEffect, EFFECT_ALL, SPELL_EFFECT_SCHOOL_DAMAGE);
+        OnEffectHitTarget += SpellEffectFn(spell_dk_reapers_mark_explosion::ScaleDamage, EFFECT_ALL, SPELL_EFFECT_SCHOOL_DAMAGE);
+    }
+};
+
 void AddSC_deathknight_spell_scripts()
 {
+    RegisterSpellScript(spell_dk_reapers_mark_aura);
+    RegisterSpellScript(spell_dk_reapers_mark_explosion);
     RegisterSpellScript(spell_dk_advantage_t10_4p);
     RegisterSpellScript(spell_dk_anti_magic_shell);
     RegisterSpellScriptWithArgs(spell_dk_apply_bone_shield, "spell_dk_marrowrend_apply_bone_shield", EFFECT_2);
