@@ -4188,8 +4188,10 @@ bool BotDungeonMgr::UpdateStallProbe(Player* bot, Run& run, uint32 now, bool mov
     else if (BotGuideStep const* const step = CurrentGuideStep(run);
              step && step->HasWorldCoordinate && step->InstanceMap == run.MapId)
     {
-        // The row the guide walk heads for (the step's next `path` waypoint, else its point) on its floor.
-        BotGuideStep const& walkTarget = GuideWalkTarget(run, *step);
+        // The row the guide walk heads for (the step's next `path` waypoint, else its point, moved onto the named
+        // creature's live spawn as WalkToGuideStep walks it) on its floor. The guide's own point of a raid boss's kill step
+        // can lie elsewhere on the map (Sszorak's lies in the entrance hall).
+        BotGuideStep const& walkTarget = GuideWalkTarget(run, SpawnAnchoredStep(bot, run, *step));
         tx = walkTarget.WorldX;
         ty = walkTarget.WorldY;
         // The floor the guide walk goes to (GuideStepZ).
