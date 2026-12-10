@@ -575,6 +575,33 @@ class spell_warl_create_healthstone : public SpellScript
     }
 };
 
+// 1257065 - Dark Harvest
+class spell_warl_dark_harvest_damage : public SpellScript
+{
+    // Dark Harvest consumes "each target afflicted by your damaging periodic effects": the 100 yd area keeps only the
+    // enemies carrying the caster's Agony, Corruption, Wither or Unstable Affliction.
+    void FilterTargets(std::list<WorldObject*>& targets) const
+    {
+        ObjectGuid const casterGuid = GetCaster()->GetGUID();
+        targets.remove_if([casterGuid](WorldObject const* object)
+        {
+            Unit const* target = object->ToUnit();
+            if (!target)
+                return true;
+
+            for (uint32 dot : { SPELL_WARLOCK_AGONY, SPELL_WARLOCK_CORRUPTION_DAMAGE, SPELL_WARLOCK_WITHER_PERIODIC, SPELL_WARLOCK_UNSTABLE_AFFLICTION })
+                if (target->HasAura(dot, casterGuid))
+                    return false;
+            return true;
+        });
+    }
+
+    void Register() override
+    {
+        OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(spell_warl_dark_harvest_damage::FilterTargets, EFFECT_0, TARGET_UNIT_DEST_AREA_ENEMY);
+    }
+};
+
 // 1259886 - Cull the Weak
 class spell_warl_cull_the_weak : public AuraScript
 {
@@ -2245,11 +2272,19 @@ class spell_warl_wicked_reaping_channel : public SpellScript
 
     void HandleAfterCast() const
     {
+        if (!_nightfall)
+            return;
+
         // Wicked Reaping: a channel started with Nightfall makes the demonic soul strike the target.
         Unit* caster = GetCaster();
-        if (_nightfall && caster->HasAura(SPELL_WARLOCK_WICKED_REAPING_TALENT))
+        if (caster->HasAura(SPELL_WARLOCK_WICKED_REAPING_TALENT))
             if (Unit* target = GetExplTargetUnit())
                 caster->CastSpell(target, SPELL_WARLOCK_WICKED_REAPING_DAMAGE, CastSpellExtraArgs(TRIGGERED_FULL_MASK).SetTriggeringSpell(GetSpell()));
+
+        // The channel spends one stack of Nightfall. Nightfall's spell_proc entry cannot do it: its modifiers reach a
+        // channel through the duration and period calculations, which do not mark the aura as used by this spell.
+        if (Aura* nightfall = caster->GetAura(SPELL_WARLOCK_NIGHTFALL_BUFF))
+            nightfall->ModStackAmount(-1, AURA_REMOVE_BY_EXPIRE);
     }
 
     void Register() override
@@ -3271,6 +3306,7 @@ void AddSC_warlock_spell_scripts()
     RegisterSpellScript(spell_warl_soul_anathema);
     RegisterSpellScript(spell_warl_demoniacs_fervor);
     RegisterSpellScript(spell_warl_wicked_reaping_channel);
+    RegisterSpellScript(spell_warl_dark_harvest_damage);
     RegisterSpellScript(spell_warl_blackened_soul_unstable_affliction);
     RegisterSpellScript(spell_warl_wither_refresh);
     RegisterSpellScript(spell_warl_wither_seeds_of_their_demise);
