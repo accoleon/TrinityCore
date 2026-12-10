@@ -56,6 +56,21 @@ def parse(out):
     return [dict(zip(head, map(unesc, l.split("\t")))) for l in lines[1:]]
 
 
+def parse_file(path):
+    """The rows of an exported `mysql -B` file: split on the line feed only (a field can hold another line separator);
+    a raw line break inside a field (a short row) joins the next line to it as a space."""
+    lines = Path(path).read_text(errors="replace").split("\n")
+    head = lines[0].split("\t")
+    rows, cur = [], ""
+    for l in lines[1:]:
+        cur = cur + " " + l if cur else l
+        if cur.count("\t") < len(head) - 1:
+            continue
+        rows.append(dict(zip(head, map(unesc, cur.split("\t")))))
+        cur = ""
+    return rows
+
+
 def lw(sql):
     out = subprocess.run(
         ["docker", "exec", "lw1215-mysql", "sh", "-c",
