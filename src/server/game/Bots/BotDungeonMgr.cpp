@@ -1400,13 +1400,6 @@ uint32 BotDungeonMgr::GetRunInstanceId(ObjectGuid group) const
     return run == _runs.end() ? 0 : run->second.InstanceId;
 }
 
-uint32 BotDungeonMgr::GetRunMapId(ObjectGuid group) const
-{
-    std::lock_guard<std::recursive_mutex> runLock(_runMutex);
-    std::map<ObjectGuid, Run>::const_iterator run = _runs.find(group);
-    return run == _runs.end() ? 0 : run->second.MapId;
-}
-
 bool BotDungeonMgr::LatchRunEnd(ObjectGuid group, char const* endedBy, std::string const& why)
 {
     std::lock_guard<std::recursive_mutex> runLock(_runMutex);
