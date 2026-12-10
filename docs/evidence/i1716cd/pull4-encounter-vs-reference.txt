@@ -1,0 +1,659 @@
+encounter 4: Nek'zali the Soulcoiler (3470), Raid Finder, map 3004, kill, 3:37 (217.2 s), group 25, started 2026-12-10 11:03:20 PST
+
+Damage done
+player     spec                   role     ilvl  bot    amount     dps  share%  active%  cast/min  deaths
+Argyllpv   Shaman-Elemental       dps     327.6  bot  31592549  145462     9.4     85.0     113.8       0
+Hrwarrpv   Warrior-Fury           dps     327.1  bot  28298997  130298     8.4     81.8      59.4       0
+Wgmagepv   Mage-Arcane            dps     328.8  bot  21257394   97876     6.3     93.2      46.4       0
+Anderspv   Monk-Windwalker        dps     329.6  bot  21061085   96972     6.2     83.7      44.8       0
+Yvespv     Warlock-Affliction     dps     328.8  bot  19879523   91532     5.9     79.4      87.0       0
+Keelorpv   Mage-Frost             dps     331.4  bot  18179669   83705     5.4     91.4      56.6       0
+Benespv    Paladin-Retribution    dps     328.6  bot  18170761   83664     5.4     84.8      91.7       0
+Joelpv     Warlock-Affliction     dps     328.8  bot  16950554   78046     5.0     62.7      80.1       0
+Gunnarpv   Paladin-Retribution    dps     328.6  bot  16543092   76170     4.9     80.1      90.1       0
+Gregorypv  Hunter-Marksmanship    dps     330.4  bot  16158939   74401     4.8     93.4     196.1       0
+Wgwarrpv   Warrior-Arms           dps     331.0  bot  15655058   72081     4.6     82.5      45.3       0
+Sarsampv   Druid-Balance          dps     330.0  bot  15168235   69840     4.5     89.8      58.3       0
+Wgdruidpv  Druid-Balance          dps     330.0  bot  14947162   68822     4.4     91.1      61.3       0
+Kevynpv    Hunter-BeastMastery    dps     328.8  bot  14583504   67147     4.3     74.3      61.1       0
+Wghuntpv   Hunter-Survival        dps     327.8  bot  12267423   56483     3.6     85.2      67.7       0
+Maddoxpv   Rogue-Outlaw           dps     327.1  bot  10813055   49787     3.2     77.8      47.0       0
+Kozalpv    Evoker-Devastation     dps     328.8  bot   8433623   38831     2.5     69.1      29.8       0
+Halseypv   Warrior-Protection     tank    327.9  bot   8368861   38533     2.5     90.3      69.9       0
+Morgrenpv  DeathKnight-Unholy     dps     327.9  bot   7506562   34563     2.2     60.9      70.4       0
+Agdempv    Shaman-Restoration     healer  328.6  bot   7461739   34356     2.2     75.4      51.1       0
+Elrondpv   DemonHunter-Vengeance  tank    325.9  bot   3680540   16946     1.1     83.7     126.0       0
+Jaysonpv   Monk-Mistweaver        healer  327.8  bot   3030334   13953     0.9     46.1      31.2       0
+Korbanpv   Priest-Discipline      healer  330.5  bot   2910982   13403     0.9     71.8     135.1       0
+Zenetpv    Evoker-Preservation    healer  330.2  bot   2639960   12155     0.8     72.6      31.2       0
+Fanleypv   Paladin-Holy           healer  327.4  bot   1951183    8984     0.6     49.4      28.7       0
+
+Healing done
+player     spec                   role     ilvl    amount    hps  share%  overheal%
+Korbanpv   Priest-Discipline      healer  330.5  17971040  82745    36.5       76.2
+Fanleypv   Paladin-Holy           healer  327.4  17355217  79909    35.2       58.9
+Jaysonpv   Monk-Mistweaver        healer  327.8   6525675  30046    13.2       64.6
+Agdempv    Shaman-Restoration     healer  328.6   3160553  14552     6.4       50.3
+Zenetpv    Evoker-Preservation    healer  330.2   1400860   6450     2.8       55.7
+Morgrenpv  DeathKnight-Unholy     dps     327.9    692530   3189     1.4
+Anderspv   Monk-Windwalker        dps     329.6    560622   2581     1.1       32.4
+Elrondpv   DemonHunter-Vengeance  tank    325.9    441505   2033     0.9       77.8
+Benespv    Paladin-Retribution    dps     328.6    309364   1424     0.6       44.1
+Halseypv   Warrior-Protection     tank    327.9    276536   1273     0.6       86.7
+Wgwarrpv   Warrior-Arms           dps     331.0    178365    821     0.4       48.8
+Sarsampv   Druid-Balance          dps     330.0    128259    591     0.3       84.7
+Joelpv     Warlock-Affliction     dps     328.8    114150    526     0.2       75.4
+Wgdruidpv  Druid-Balance          dps     330.0     67653    311     0.1       91.9
+Yvespv     Warlock-Affliction     dps     328.8     50008    230     0.1       86.2
+Gunnarpv   Paladin-Retribution    dps     328.6     40615    187     0.1       84.2
+
+Damage taken by player
+player     role     amount  absorbed   dtps  deaths
+Korbanpv   healer  2545111    802062  11719       0
+Morgrenpv  dps     2446253   1472534  11263       0
+Joelpv     dps     2384788    946775  10980       0
+Benespv    dps     2179994    645715  10037       0
+Wgwarrpv   dps     2057721    832987   9474       0
+Wgmagepv   dps     2018254    551815   9293       0
+Wghuntpv   dps     2007732    672574   9244       0
+Hrwarrpv   dps     1973821    725086   9088       0
+Gunnarpv   dps     1972521   1044579   9082       0
+Jaysonpv   healer  1960955   1243345   9029       0
+Kevynpv    dps     1917860    441502   8830       0
+Halseypv   tank    1877940    670866   8647       0
+Anderspv   dps     1811386   1025174   8340       0
+Fanleypv   healer  1727421    585633   7954       0
+Argyllpv   dps     1702238    506958   7838       0
+Elrondpv   tank    1652395    633986   7608       0
+Wgdruidpv  dps     1595419    704925   7346       0
+Gregorypv  dps     1592115    975367   7331       0
+Keelorpv   dps     1561150   1038979   7188       0
+Zenetpv    healer  1557158    597843   7170       0
+Sarsampv   dps     1518023    361208   6989       0
+Yvespv     dps     1508456    386245   6945       0
+Agdempv    healer  1400179    453120   6447       0
+Kozalpv    dps     1380172    610148   6355       0
+Maddoxpv   dps     1321520    867062   6085       0
+
+Damage taken by ability (top 10)
+  spell  ability            attacker                   amount  share%  absorbed  hits  max_hit  victims
+1288772  Soulcoil Rite      Nek'zali the Soulcoiler  25450299    55.7  12377291  1324    39133       25
+1288554  Latent Cultist     Nek'zali the Soulcoiler   4373010     9.6   1341466    49    99880       12
+1294933  Slithering Flame   Echo of Jawae             3675685     8.0   1050281   231    84997       11
+1294846  Anguished Echoes   Nek'zali the Soulcoiler   3169660     6.9    828018    20   182044       16
+1307939  Corpse Blight      Nek'zali the Soulcoiler   2596226     5.7    862004  1745     3814       25
+1294729  Corpse Blight      Restless Amani            1940687     4.2    555264   284     7898       25
+1287434  Essence Rend       Nek'zali the Soulcoiler   1388766     3.0    499712    48    57381       10
+1289855  Hungering Pyre     Echo of Jawae              773090     1.7     92027    10    88110       10
+1284109  Hollowing Strikes  Nek'zali the Soulcoiler    684207     1.5    340453    41    28920        2
+1290390  Soulcoil Well      Nek'zali the Soulcoiler    454890     1.0    176689    14    45719        7
+
+Spells (top 10 per player)
+player     kind    source        spell  name                          amount  share%  hits  crit%     avg  casts
+Agdempv    damage               285452  Lava Burst                   3321068    44.5    35   91.4   94888
+Agdempv    damage               188196  Lightning Bolt               3307583    44.3    35   51.4   94502     35
+Agdempv    damage               188389  Flame Shock                   833088    11.2   159   28.3    5240
+Agdempv    heal                  73921  Healing Rain                 1277710    40.4   360   29.7    3549     57
+Agdempv    heal    pet 3527      52042  Healing Stream Totem          998526    31.6   123   34.1    8118
+Agdempv    heal                  61295  Riptide                       533249    16.9    96   26.0    5555      8
+Agdempv    absorb              1300642  Condensation                  233365     7.4    46    0.0    5073
+Agdempv    heal                  77472  Healing Wave                   83563     2.6     1    0.0   83563      1
+Agdempv    heal                   1064  Chain Heal                     34140     1.1     5   40.0    6828      1
+Agdempv    heal                 294020  Restorative Mists                  0     0.0    12   25.0       0
+Yvespv     damage               445474  Wither                       4490008    22.6   307   37.5   14625
+Yvespv     damage                  980  Agony                        3832003    19.3   247   36.4   15514     20
+Yvespv     damage              1259790  Unstable Affliction          3672618    18.5   147   36.1   24984     37
+Yvespv     damage              1278047  Wrath of Nathreza            1885821     9.5    17   11.8  110931
+Yvespv     damage                48181  Haunt                        1461096     7.3    11   45.5  132827     11
+Yvespv     damage               445736  Blackened Soul               1446672     7.3    71   33.8   20376
+Yvespv     damage                  686  Shadow Bolt                   877571     4.4    36   38.9   24377     37
+Yvespv     damage              1257065  Dark Harvest                  839194     4.2    12   58.3   69933
+Yvespv     damage              1261153  Malefic Grasp                 805268     4.1    48   20.8   16776     12
+Yvespv     damage               446285  Malevolence                   316426     1.6     3   66.7  105475
+Sarsampv   damage               194153  Starfire                     6217487    41.0    99   36.4   62803     93
+Sarsampv   damage                78674  Starsurge                    4791776    31.6    42   35.7  114090     43
+Sarsampv   damage               164812  Moonfire                     2373298    15.6   240   25.0    9889
+Sarsampv   damage               164815  Sunfire                       978696     6.5   133   29.3    7359
+Sarsampv   damage               202497  Shooting Stars                477198     3.1    32   21.9   14912     34
+Sarsampv   damage               394047  Goldrinn's Fang               252250     1.7    14    7.1   18018
+Sarsampv   damage              1301742  Starfall                       77530     0.5    10   40.0    7753
+Sarsampv   heal                 474683  Aessina's Renewal             128259   100.0     8    0.0   16032
+Halseypv   damage                 6572  Revenge                      2861940    34.2    93   34.4   30774    107
+Halseypv   damage               435222  Thunder Blast                1070254    12.8    22   50.0   48648     14
+Halseypv   damage               236282  Devastator                   1024445    12.2   101   39.6   10143
+Halseypv   damage                23922  Shield Slam                   978817    11.7    24   41.7   40784     24
+Halseypv   damage               435791  Lightning Strike              610278     7.3    27   29.6   22603
+Halseypv   damage                    0  Melee                         515619     6.2   101   36.6    5105
+Halseypv   damage               260798  Execute                       478235     5.7     7   57.1   68319
+Halseypv   damage              1300690  Bloody Rebuke                 447880     5.4    50   46.0    8958
+Halseypv   damage               385954  Shield Charge                 299025     3.6     3   66.7   99675
+Halseypv   damage                57755  Heroic Throw                   54311     0.6    24   41.7    2263     24
+Fanleypv   damage                25912  Holy Shock                   1106026    56.7    36   41.7   30723
+Fanleypv   damage              1241413  Hammer of Wrath               441645    22.6     6   50.0   73608      6
+Fanleypv   damage               275773  Judgment                      344362    17.6    12   16.7   28697     12
+Fanleypv   damage               415091  Shield of the Righteous        40548     2.1     1  100.0   40548      1
+Fanleypv   damage               431380  Dawnlight                      18602     1.0     1  100.0   18602
+Fanleypv   heal                  85222  Light of Dawn                9476315    54.6   635    0.0   14923     19
+Fanleypv   heal                  53652  Beacon of Light              4941243    28.5   672    0.0    7353
+Fanleypv   heal                  25914  Holy Shock                    735537     4.2     5   40.0  147107
+Fanleypv   heal                 156322  Eternal Flame                 514860     3.0    69   26.1    7462      6
+Fanleypv   heal                 431381  Dawnlight                     435129     2.5   138    0.0    3153
+Kevynpv    damage               217200  Barbed Shot                  5394056    37.0   173   54.9   31180     29
+Kevynpv    damage                   75  Auto Shot                    2206797    15.1    88   34.1   25077      3
+Kevynpv    damage               193455  Cobra Shot                   1988426    13.6    38   73.7   52327     38
+Kevynpv    damage  pet 42717    321538  Bloodshed                    1650155    11.3    75    0.0   22002
+Kevynpv    damage  pet 42717     83381  Kill Command                 1105037     7.6    32   50.0   34532
+Kevynpv    damage  pet 42717     17253  Bite                          703141     4.8    53   32.1   13267     55
+Kevynpv    damage  pet 42717    201754  Stomp                         592463     4.1    42   47.6   14106
+Kevynpv    damage  pet 42717    344572  Bestial Wrath                 377684     2.6     6   16.7   62947
+Kevynpv    damage  pet 42717   1264355  Wild Thrash                   331746     2.3    17   52.9   19514
+Kevynpv    damage  pet 42717         0  Melee                         233999     1.6    69   47.8    3391
+Jaysonpv   damage               468179  Rushing Wind Kick            2681825    88.5    41   31.7   65410
+Jaysonpv   damage               443038  Celestial Conduit             249065     8.2     9   22.2   27674
+Jaysonpv   damage               457917  Courage of the White Tiger     99444     3.3     2    0.0   49722
+Jaysonpv   heal                 119611  Renewing Mist                1620744    24.8   519   27.2    3123
+Jaysonpv   heal                 443039  Celestial Conduit            1463394    22.4    60    0.0   24390
+Jaysonpv   absorb              1260681  Chi Cocoon                    933169    14.3    71    0.0   13143
+Jaysonpv   heal                 388615  Restoral                      788409    12.1    36   30.6   21900      1
+Jaysonpv   absorb               414143  Yu'lon's Grace                623218     9.6   106    0.0    5879
+Jaysonpv   heal                 388024  Ancient Teachings             530587     8.1   136    0.0    3901
+Jaysonpv   heal                 191894  Gust of Mists                 177375     2.7    29   31.0    6116
+Hrwarrpv   damage                96103  Raging Blow                  3861138    13.6    41   31.7   94174
+Hrwarrpv   damage                    0  Melee                        3403522    12.0   250   29.6   13614
+Hrwarrpv   damage               335098  Crushing Blow                2866243    10.1    17   58.8  168603
+Hrwarrpv   damage               445579  Slayer's Strike              2494626     8.8    26   34.6   95947
+Hrwarrpv   damage                85384  Raging Blow                  1822727     6.4    41   26.8   44457
+Hrwarrpv   damage               446005  Reap the Storm               1821126     6.4    22   22.7   82778
+Hrwarrpv   damage               280849  Execute                      1485887     5.3    21   38.1   70757
+Hrwarrpv   damage               335100  Crushing Blow                1476958     5.2    17   64.7   86880
+Hrwarrpv   damage               201363  Rampage                      1463255     5.2    63   36.5   23226
+Hrwarrpv   damage               201364  Rampage                      1327950     4.7    63   42.9   21079
+Morgrenpv  damage  pet 237409        0  Melee                        4032179    53.7   325   40.0   12407
+Morgrenpv  damage                    0  Melee                        1089774    14.5    81   25.9   13454
+Morgrenpv  damage              1240996  Dread Plague                  450831     6.0    76   32.9    5932
+Morgrenpv  damage                47632  Death Coil                    395449     5.3    19   63.2   20813
+Morgrenpv  damage                55090  Scourge Strike                286544     3.8    23   34.8   12458     22
+Morgrenpv  damage               191587  Virulent Plague               229912     3.1    89   36.0    2583
+Morgrenpv  damage              1242172  Necrotic Coil                 209648     2.8    15   26.7   13977
+Morgrenpv  damage  pet 26125         0  Melee                         168246     2.2    55   32.7    3059
+Morgrenpv  damage              1241171  Dread Plague (Erupt)          151503     2.0     5   60.0   30301
+Morgrenpv  damage               433895  Vampiric Strike               124960     1.7     5   20.0   24992      5
+Zenetpv    damage               356995  Disintegrate                  933972    35.4    39   28.2   23948     11
+Zenetpv    damage               361500  Living Flame                  681576    25.8    17   41.2   40093
+Zenetpv    damage               362969  Azure Strike                  577036    21.9    35   34.3   16487     30
+Zenetpv    damage               357209  Fire Breath                   443565    16.8    56   35.7    7921
+Zenetpv    damage                    0  Melee                           3811     0.1     5   20.0     762
+Zenetpv    heal                 361509  Living Flame                  323694    23.1     7   28.6   46242
+Zenetpv    heal                 363534  Rewind                        271438    19.4    72    0.0    3770      1
+Zenetpv    heal                 366155  Reversion                     208046    14.9   185    0.0    1125     20
+Zenetpv    heal                 355941  Dream Breath                  185030    13.2   105    0.0    1762
+Zenetpv    heal                1256581  Merithra's Blessing           172454    12.3    25    0.0    6898      5
+Kozalpv    damage               356995  Disintegrate                 3093237    36.7   109   31.2   28378     22
+Kozalpv    damage               361500  Living Flame                 1155798    13.7    42   26.2   27519
+Kozalpv    damage               359077  Eternity Surge               1144099    13.6    32   28.1   35753
+Kozalpv    damage              1265804  Shattering Star               986366    11.7    32   28.1   30824
+Kozalpv    damage               434481  Bombardments                  828794     9.8    31   32.3   26735
+Kozalpv    damage               353759  Deep Breath                   334713     4.0    11   18.2   30428
+Kozalpv    damage               441172  Melt Armor                    313547     3.7    17   29.4   18444
+Kozalpv    damage               362969  Azure Strike                  294338     3.5    12   50.0   24528     12
+Kozalpv    damage               357209  Fire Breath                   282731     3.4    32   34.4    8835
+Wgwarrpv   damage               260798  Execute                      3049301    19.5    28   60.7  108904
+Wgwarrpv   damage                12294  Mortal Strike                2361746    15.1    35   37.1   67478     35
+Wgwarrpv   damage                    0  Melee                        2067414    13.2    91   37.4   22719
+Wgwarrpv   damage              1269383  Heroic Strike                1918691    12.3    20   55.0   95935     20
+Wgwarrpv   damage               445579  Slayer's Strike              1769294    11.3    27   29.6   65529
+Wgwarrpv   damage                 7384  Overpower                    1695103    10.8    32   34.4   52972     32
+Wgwarrpv   damage                 1464  Slam                          616495     3.9    16   37.5   38531     16
+Wgwarrpv   damage               446005  Reap the Storm                606287     3.9    11   18.2   55117
+Wgwarrpv   damage                50622  Bladestorm                    469631     3.0    17   23.5   27625
+Wgwarrpv   damage              1300660  Concussive Slam               439977     2.8    34   35.3   12940
+Wghuntpv   damage               186270  Raptor Strike                2819090    23.0    59   32.2   47781     59
+Wghuntpv   damage  pet 42722    259277  Kill Command                 2300957    18.8    53   41.5   43414
+Wghuntpv   damage  pet 42722   1251779  Strike As One                1915757    15.6    85   31.8   22538
+Wghuntpv   damage                    0  Melee                        1678830    13.7    79   35.4   21251
+Wghuntpv   damage               265157  Wildfire Bomb                1181193     9.6    17   47.1   69482
+Wghuntpv   damage              1261215  Boomstick                     908346     7.4    22   27.3   41288
+Wghuntpv   damage               269747  Wildfire Bomb                 487445     4.0    93   31.2    5241
+Wghuntpv   damage  pet 42722     17253  Bite                          383412     3.1    51   35.3    7518     54
+Wghuntpv   damage              1266081  Moonlight Chakram             239757     2.0    14   28.6   17126
+Wghuntpv   damage  pet 42722         0  Melee                         239694     2.0    72   30.6    3329
+Wgdruidpv  damage               194153  Starfire                     5774191    38.6    98   30.6   58920     90
+Wgdruidpv  damage                78674  Starsurge                    4522641    30.3    45   22.2  100503     46
+Wgdruidpv  damage               164812  Moonfire                     2567505    17.2   266   24.1    9652
+Wgdruidpv  damage               164815  Sunfire                      1217455     8.1   169   29.6    7204
+Wgdruidpv  damage               202497  Shooting Stars                625567     4.2    41   26.8   15258     42
+Wgdruidpv  damage               394047  Goldrinn's Fang               239803     1.6    12   16.7   19984
+Wgdruidpv  heal                 474683  Aessina's Renewal              67653   100.0     8    0.0    8457
+Wgmagepv   damage                 7268  Arcane Missiles              7169790    33.7   227   22.9   31585
+Wgmagepv   damage              1295924  Prismatic Bolt               5107526    24.0    15   20.0  340502     17
+Wgmagepv   damage                44425  Arcane Barrage               4190293    19.7    70   22.9   59861     65
+Wgmagepv   damage               153640  Arcane Orb                   1557160     7.3    63   23.8   24717
+Wgmagepv   damage                30451  Arcane Blast                 1552347     7.3    25   12.0   62094     25
+Wgmagepv   damage               449569  Meteorite                     645052     3.0    96   22.9    6719
+Wgmagepv   damage               210833  Touch of the Magi             298410     1.4     1    0.0  298410
+Wgmagepv   damage               450499  Arcane Barrage                265033     1.2    21    0.0   12621
+Wgmagepv   damage               450461  Pyroblast                     152962     0.7    10    0.0   15296
+Wgmagepv   damage               450421  Greater Pyroblast              99373     0.5     2    0.0   49686
+Anderspv   damage               117418  Fists of Fury                6108990    29.0   111   25.2   55036
+Anderspv   damage               185099  Rising Sun Kick              2936876    13.9    26   34.6  112957
+Anderspv   damage               451839  Dual Threat                  1539922     7.3    17   41.2   90584
+Anderspv   damage               100784  Blackout Kick                1302949     6.2    34   29.4   38322     34
+Anderspv   damage               107270  Spinning Crane Kick          1261741     6.0    32   37.5   39429
+Anderspv   damage               322109  Touch of Death               1251818     5.9     2    0.0  625909      2
+Anderspv   damage               100780  Tiger Palm                   1226984     5.8    41   31.7   29926     41
+Anderspv   damage                    0  Melee                        1075993     5.1    60   58.3   17933
+Anderspv   damage               158221  Whirling Dragon Punch         736651     3.5    25   24.0   29466
+Anderspv   damage               228649  Blackout Kick                 652883     3.1    57   29.8   11454
+Argyllpv   damage               117014  Elemental Blast              8763117    27.7    36   55.6  243420     24
+Argyllpv   damage               188196  Lightning Bolt               6177303    19.6    83   59.0   74425     84
+Argyllpv   damage  pet 221177   447419  Lava Burst                   3721598    11.8   177  100.0   21026
+Argyllpv   damage               285452  Lava Burst                   3088147     9.8    51   98.0   60552
+Argyllpv   damage               120588  Elemental Blast Overload     2429303     7.7    27   44.4   89974
+Argyllpv   damage               188389  Flame Shock                  2016706     6.4   245   45.7    8231
+Argyllpv   damage                45284  Lightning Bolt Overload      1505177     4.8   100   57.0   15052
+Argyllpv   damage               285466  Lava Burst Overload          1127645     3.6    57   96.5   19783
+Argyllpv   damage  pet 61029     57984  Fire Blast                    596005     1.9    12   41.7   49667     13
+Argyllpv   damage  pet 77942    269005  Stormfury                     473513     1.5    17   35.3   27854
+Joelpv     damage               445474  Wither                       4709589    27.8   333   39.6   14143
+Joelpv     damage                  980  Agony                        3892307    23.0   277   34.7   14052     22
+Joelpv     damage              1259790  Unstable Affliction          2962869    17.5   105   29.5   28218     27
+Joelpv     damage               445736  Blackened Soul               1108481     6.5    60   30.0   18475
+Joelpv     damage              1278047  Wrath of Nathreza             925148     5.5     8   25.0  115644
+Joelpv     damage              1257065  Dark Harvest                  895947     5.3    17   29.4   52703
+Joelpv     damage                48181  Haunt                         733125     4.3     7   14.3  104732      7
+Joelpv     damage                  686  Shadow Bolt                   687455     4.1    30   26.7   22915     32
+Joelpv     damage              1261153  Malefic Grasp                 474436     2.8    28   21.4   16944      7
+Joelpv     damage               446285  Malevolence                   238164     1.4     5    0.0   47633
+Gunnarpv   damage               383328  Final Verdict                4419855    26.7    66   37.9   66968     66
+Gunnarpv   damage               431380  Dawnlight                    3256123    19.7   150   43.3   21707
+Gunnarpv   damage               408385  Crusading Strikes            2036917    12.3   117   35.9   17410
+Gunnarpv   damage                24275  Hammer of Wrath              1478125     8.9    27   37.0   54745     20
+Gunnarpv   damage              1306923  Divine Arbiter               1037784     6.3     8   25.0  129723
+Gunnarpv   damage                20271  Judgment                      993796     6.0    24   25.0   41408     23
+Gunnarpv   damage               184575  Blade of Justice              981653     5.9    36   44.4   27268     36
+Gunnarpv   damage               383346  Expurgation                   863088     5.2    96   38.5    8990     37
+Gunnarpv   damage                53385  Divine Storm                  639183     3.9    13   53.8   49168     10
+Gunnarpv   damage              1260251  Execution Sentence            199368     1.2     4   25.0   49842
+Korbanpv   damage                47666  Penance                      1416976    48.7   147   25.9    9639
+Korbanpv   damage                  585  Smite                         697106    23.9    40   27.5   17428     40
+Korbanpv   damage                32379  Shadow Word: Death            404323    13.9     9   22.2   44925      9
+Korbanpv   damage                 8092  Mind Blast                    249396     8.6     9   33.3   27711      9
+Korbanpv   damage                  589  Shadow Word: Pain             142934     4.9    50   22.0    2859      4
+Korbanpv   damage                    0  Melee                            247     0.0     2   50.0     124
+Korbanpv   absorb              1253593  Void Shield                 14114030    78.5  1136    0.0   12424     10
+Korbanpv   absorb                   17  Power Word: Shield           1900394    10.6   263    0.0    7226     30
+Korbanpv   heal                 194509  Power Word: Radiance          675145     3.8    60   41.7   11252     10
+Korbanpv   absorb                47753  Divine Aegis                  559426     3.1    93    0.0    6015     41
+Elrondpv   damage                    0  Melee                         933262    25.4   130   39.2    7179
+Elrondpv   damage               225919  Fracture                      435204    11.8    43   41.9   10121
+Elrondpv   damage               228478  Soul Cleave                   429786    11.7    33   24.2   13024
+Elrondpv   damage               225921  Fracture                      383924    10.4    43   27.9    8928
+Elrondpv   damage               258922  Immolation Aura               359167     9.8   136   42.6    2641
+Elrondpv   damage               389860  Sigil of Spite                320556     8.7     3   33.3  106852      3
+Elrondpv   damage               204598  Sigil of Flame                214842     5.8    34   26.5    6319      7
+Elrondpv   damage               204021  Fiery Brand                   197537     5.4     5   60.0   39507      5
+Elrondpv   damage               212105  Fel Devastation               162830     4.4    37   45.9    4401
+Elrondpv   damage               207771  Fiery Brand                   132825     3.6    42   26.2    3162
+Keelorpv   damage              1246949  Shatter                      9504377    52.3   592   39.0   16055
+Keelorpv   damage               205021  Ray of Frost                 3094726    17.0    32   31.2   96710      4
+Keelorpv   damage               228600  Glacial Spike                2746969    15.1    12   50.0  228914
+Keelorpv   damage               228598  Ice Lance                    2684938    14.8   141   27.0   19042
+Keelorpv   damage               190357  Blizzard                      147909     0.8    17   47.1    8701     16
+Keelorpv   damage                  122  Frost Nova                       750     0.0     3    0.0     250      2
+Maddoxpv   damage                86392  Main Gauche                  2903058    26.8   194   38.1   14964
+Maddoxpv   damage                 2098  Dispatch                     2143870    19.8    53   32.1   40450     53
+Maddoxpv   damage                    0  Melee                        2072394    19.2   244   46.3    8493
+Maddoxpv   damage               185763  Pistol Shot                  2066547    19.1   111   72.1   18618     37
+Maddoxpv   damage               193315  Sinister Strike               660885     6.1    65   35.4   10167     65
+Maddoxpv   damage               197834  Sinister Strike               424679     3.9    38   42.1   11176
+Maddoxpv   damage               315341  Between the Eyes              416555     3.9     5   40.0   83311      5
+Maddoxpv   damage                 8680  Wound Poison                  125067     1.2   190   40.0     658
+Benespv    damage               383328  Final Verdict                4113667    22.6    66   33.3   62328     66
+Benespv    damage               431380  Dawnlight                    3355391    18.5   152   38.8   22075
+Benespv    damage                24275  Hammer of Wrath              2123032    11.7    30   60.0   70768     26
+Benespv    damage               408385  Crusading Strikes            2046323    11.3   110   45.5   18603
+Benespv    damage              1306923  Divine Arbiter               1789168     9.8    14   35.7  127798
+Benespv    damage               184575  Blade of Justice             1105036     6.1    40   47.5   27626     40
+Benespv    damage               383346  Expurgation                   980436     5.4    98   35.7   10004     40
+Benespv    damage                20271  Judgment                      827960     4.6    19   26.3   43577     18
+Benespv    damage                53385  Divine Storm                  637631     3.5    14   64.3   45545     14
+Benespv    damage              1260251  Execution Sentence            408801     2.2     7   42.9   58400
+Gregorypv  damage               185358  Arcane Shot                  3677906    22.8    69   52.2   53303     70
+Gregorypv  damage               257045  Rapid Fire                   2760607    17.1   159   50.3   17362    165
+Gregorypv  damage                19434  Aimed Shot                   2641739    16.3    24   50.0  110072     24
+Gregorypv  damage                   75  Auto Shot                    2571719    15.9    80   68.8   32146      5
+Gregorypv  damage               212431  Explosive Shot               1541912     9.5    30   63.3   51397      7
+Gregorypv  damage                56641  Steady Shot                  1313377     8.1    26   57.7   50514     26
+Gregorypv  damage               269576  Master Marksman               734810     4.5    55    0.0   13360    165
+Gregorypv  damage                53351  Kill Shot                     571902     3.5     5   60.0  114380      5
+Gregorypv  damage  pet 42717     17253  Bite                          144688     0.9    51   31.4    2837     54
+Gregorypv  damage  pet 42717         0  Melee                         116845     0.7    80   50.0    1461
+
+Deaths
+no rows
+
+Encounter notes (boss script lines, raid cooldowns)
+t     key                 value  text
+0:00  stage                 0.0  pull -> Stage One at 100.0% health, energy 0
+0:00  cooldown          80353.0  Keelorpv (dps) Time Warp
+0:01  cooldown          19574.0  Kevynpv (dps) Bestial Wrath
+0:03  rite                  5.0  Soulcoil Ignition in Stage One, energy 0 -> 5
+0:04  rite                 10.0  Soulcoil Ignition in Stage One, energy 5 -> 10
+0:05  rite                 15.0  Soulcoil Ignition in Stage One, energy 10 -> 15
+0:06  rite                 20.0  Soulcoil Ignition in Stage One, energy 15 -> 20
+0:07  rite                 25.0  Soulcoil Ignition in Stage One, energy 20 -> 25
+0:07  cooldown         443028.0  Jaysonpv (healer) Celestial Conduit
+0:14  cooldown          31884.0  Fanleypv (healer) Avenging Wrath
+0:15  cooldown          31884.0  Gunnarpv (dps) Avenging Wrath
+0:15  cooldown         102560.0  Sarsampv (dps) Incarnation: Chosen of Elune
+0:15  cooldown         102560.0  Wgdruidpv (dps) Incarnation: Chosen of Elune
+0:15  cooldown          31884.0  Benespv (dps) Avenging Wrath
+0:15  cooldown         288613.0  Gregorypv (dps) Trueshot
+0:15  cooldown         187827.0  Elrondpv (tank) Metamorphosis
+0:16  cooldown          10060.0  Korbanpv (healer) Power Infusion
+0:16  cooldown         375087.0  Kozalpv (dps) Dragonrage
+0:20  cooldown         205180.0  Joelpv (dps) Summon Darkglare
+0:21  cooldown         114050.0  Argyllpv (dps) Ascendance
+0:21  cooldown         205180.0  Yvespv (dps) Summon Darkglare
+0:22  essence_rend          1.0  dispelled on Jaysonpv, 36.0 yd from the well
+0:23  essence_rend          1.0  dispelled on Maddoxpv, 37.6 yd from the well
+0:23  essence_rend          1.0  dispelled on Korbanpv, 39.1 yd from the well
+0:27  cooldown         107574.0  Halseypv (tank) Avatar
+0:30  essence_rend          1.0  dispelled on Kevynpv, 50.0 yd from the well
+0:31  cooldown         388615.0  Jaysonpv (healer) Restoral
+0:31  cooldown         472433.0  Korbanpv (healer) Evangelism
+0:32  cooldown          19574.0  Kevynpv (dps) Bestial Wrath
+0:33  cooldown         370553.0  Kozalpv (dps) Tip the Scales
+0:37  cooldown           1719.0  Hrwarrpv (dps) Recklessness
+0:37  cooldown         108280.0  Agdempv (healer) Healing Tide Totem
+0:56  cooldown          79206.0  Argyllpv (dps) Spiritwalker's Grace
+1:01  essence_rend          1.0  dispelled on Keelorpv, 30.4 yd from the well
+1:02  essence_rend          1.0  dispelled on Joelpv, 36.9 yd from the well
+1:02  cooldown          19574.0  Kevynpv (dps) Bestial Wrath
+1:03  essence_rend          1.0  dispelled on Morgrenpv, 14.2 yd from the well
+1:05  stage                25.0  Stage One -> Intermission at 50.0% health, energy 25
+1:06  cooldown          51690.0  Maddoxpv (dps) Killing Spree
+1:14  cooldown        1249625.0  Anderspv (dps) Zenith
+1:14  cooldown          13750.0  Maddoxpv (dps) Adrenaline Rush
+1:15  cooldown          31884.0  Gunnarpv (dps) Avenging Wrath
+1:15  cooldown          31884.0  Benespv (dps) Avenging Wrath
+1:15  cooldown         107574.0  Wgwarrpv (dps) Avatar
+1:15  cooldown         123904.0  Anderspv (dps) Invoke Xuen, the White Tiger
+1:16  cooldown         443028.0  Anderspv (dps) Celestial Conduit
+1:16  cooldown          42650.0  Morgrenpv (dps) Army of the Dead
+1:17  cooldown         446035.0  Wgwarrpv (dps) Bladestorm
+1:19  cooldown           1719.0  Hrwarrpv (dps) Recklessness
+1:21  cooldown        1250646.0  Wghuntpv (dps) Takedown
+1:22  cooldown         446035.0  Hrwarrpv (dps) Bladestorm
+1:25  cooldown         365350.0  Wgmagepv (dps) Arcane Surge
+1:33  cooldown          19574.0  Kevynpv (dps) Bestial Wrath
+1:34  cooldown          62618.0  Korbanpv (healer) Power Word: Barrier
+1:38  cooldown         107574.0  Halseypv (tank) Avatar
+1:38  hungering_pyre       12.0  12 soaker(s), Slithering Flame on 13 player(s)
+1:38  cooldown         370553.0  Zenetpv (healer) Tip the Scales
+1:38  cooldown         443028.0  Jaysonpv (healer) Celestial Conduit
+1:41  cooldown         363534.0  Zenetpv (healer) Rewind
+1:42  cooldown         322109.0  Anderspv (dps) Touch of Death
+2:03  cooldown          19574.0  Kevynpv (dps) Bestial Wrath
+2:07  cooldown           1719.0  Hrwarrpv (dps) Recklessness
+2:14  cooldown          31884.0  Fanleypv (healer) Avenging Wrath
+2:15  cooldown         102560.0  Wgdruidpv (dps) Incarnation: Chosen of Elune
+2:15  cooldown         102560.0  Sarsampv (dps) Incarnation: Chosen of Elune
+2:15  cooldown          31884.0  Gunnarpv (dps) Avenging Wrath
+2:15  cooldown          31884.0  Benespv (dps) Avenging Wrath
+2:15  cooldown         187827.0  Elrondpv (tank) Metamorphosis
+2:16  cooldown         288613.0  Gregorypv (dps) Trueshot
+2:16  cooldown          10060.0  Korbanpv (healer) Power Infusion
+2:17  cooldown         375087.0  Kozalpv (dps) Dragonrage
+2:21  cooldown         114050.0  Argyllpv (dps) Ascendance
+2:22  stage                25.0  Intermission -> Stage Two at 43.6% health, energy 25
+2:23  cooldown         205180.0  Yvespv (dps) Summon Darkglare
+2:25  cooldown        1277933.0  Maddoxpv (dps) Preparation
+2:27  cooldown         205180.0  Joelpv (dps) Summon Darkglare
+2:30  cooldown          79206.0  Argyllpv (dps) Spiritwalker's Grace
+2:33  cooldown          19574.0  Kevynpv (dps) Bestial Wrath
+2:40  rite                 10.0  Invoke in Stage Two, energy 5 -> 10
+2:44  cooldown        1249625.0  Anderspv (dps) Zenith
+2:45  cooldown         107574.0  Wgwarrpv (dps) Avatar
+2:45  cooldown         123904.0  Anderspv (dps) Invoke Xuen, the White Tiger
+2:47  cooldown          42650.0  Morgrenpv (dps) Army of the Dead
+2:47  cooldown         446035.0  Wgwarrpv (dps) Bladestorm
+2:47  cooldown         443028.0  Anderspv (dps) Celestial Conduit
+2:49  cooldown         107574.0  Halseypv (tank) Avatar
+2:51  cooldown        1250646.0  Wghuntpv (dps) Takedown
+2:51  cooldown         370553.0  Kozalpv (dps) Tip the Scales
+2:56  cooldown           1719.0  Hrwarrpv (dps) Recklessness
+2:58  cooldown         365350.0  Wgmagepv (dps) Arcane Surge
+2:58  cooldown         446035.0  Hrwarrpv (dps) Bladestorm
+3:03  cooldown          19574.0  Kevynpv (dps) Bestial Wrath
+3:08  cooldown          98008.0  Agdempv (healer) Spirit Link Totem
+3:09  cooldown         472433.0  Korbanpv (healer) Evangelism
+3:11  cooldown         357210.0  Kozalpv (dps) Deep Breath
+3:14  cooldown          31821.0  Fanleypv (healer) Aura Mastery
+3:15  cooldown          31884.0  Benespv (dps) Avenging Wrath
+3:15  cooldown          31884.0  Gunnarpv (dps) Avenging Wrath
+3:15  cooldown         322109.0  Anderspv (dps) Touch of Death
+3:24  essence_rend          1.0  dispelled on Wghuntpv, 31.4 yd from the well
+3:24  essence_rend          1.0  dispelled on Morgrenpv, 27.2 yd from the well
+3:24  cooldown         443028.0  Jaysonpv (healer) Celestial Conduit
+3:28  rite                 36.0  Invoke in Stage Two, energy 31 -> 36
+3:29  essence_rend          1.0  dispelled on Wgmagepv, 25.2 yd from the well
+3:32  essence_rend          1.0  dispelled on Benespv, 30.9 yd from the well
+3:33  cooldown          19574.0  Kevynpv (dps) Bestial Wrath
+
+Encounter note counts
+key              n
+cooldown        84
+essence_rend    11
+hungering_pyre   1
+rite             7
+stage            3
+
+Targets
+ entry  name                     max_health  health_lost  damage_all  damage_players  players%  all/lost  killed
+259927  Nek'zali the Soulcoiler   223019344    223019344   223019344       223019344     100.0       1.0       1
+263050  Echo of Jawae              42934292     42934292    42934292        42934292     100.0       1.0       1
+263050  Echo of Jawae              42934292     42934292    42934292        42934292     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+259417  Lady Liadrin                1852613        85447      497603               0       0.0       5.8       0
+
+check: health lost over the targets 331871667, damage_all 332283823, damage_players 331786220; player damage rows (amount only, absorbs and overkill excluded) 331786220
+
+Reference kill: Warcraft Logs Qd8PDF6ZC7MtLWXG#22 (/home/accoleon/wowmidnight/docs/reference/wcl/3470-raid-finder-nekzali.json)
+kill time 217.2 s against the reference 192.0 s, band 192.0 - 240.0 s (x1.25): in band
+
+Damage taken by ability against the reference (Warcraft Logs' grouping: one row per ability id, every source merged, melee = 1; amount + absorbed; ratio = ours k/s / reference k/s; low < 0.75, high > 1.33)
+spell    ref_spell  ability                   source                                   match       k/s  ref_k/s  ratio  flag     hits  ref_hits  players  ref_players
+1288772  1288772    Soulcoil Rite             Nek'zali the Soulcoiler                  id        117.2    132.9   0.88  ok       1324      1274       25  5+
+1292034  1292034    Possession Barrage        Nek'zali the Soulcoiler                  id          1.4     71.3   0.02  low         7       200        2  5+
+1288554  1288554    Latent Cultist            Nek'zali the Soulcoiler                  id         20.1     58.3   0.35  low        49       128       12  5+
+1294933  1294933    Slithering Flame          Echo of Jawae                            id         16.9     31.2   0.54  low       231       357       11  5+
+1292315  1292315    Uncoiling                 Nek'zali the Soulcoiler                  id          1.8     22.6   0.08  low       146      1674       25  5+
+1289855  1289855    Hungering Pyre            Echo of Jawae                            id          3.6     18.6   0.19  low        10        33       10  5+
+         1295085    Soul Transfer             Echo of Jawae                            ref only    0.0     15.5   0.00  missing     0        14        0  5+
+1        1          Melee                     Nek'zali the Soulcoiler, Restless Amani  id          0.6     11.1   0.05  low        34        35        4  3
+1294846  1294846    Anguished Echoes          Nek'zali the Soulcoiler                  id         14.6     10.3   1.41  high       20        13       16  5+
+1307939  1307939    Corpse Blight             Nek'zali the Soulcoiler                  id         12.0      9.1   1.31  ok       1745       799       25  5+
+1284109  1284109    Hollowing Strikes         Nek'zali the Soulcoiler                  id          3.2      8.4   0.38  low        41        43        2  2
+1287434  1287434    Essence Rend              Nek'zali the Soulcoiler                  id          6.4      8.1   0.79  ok         48        52       10  5+
+1294729  1294729    Corpse Blight             Restless Amani                           id          8.9      6.7   1.34  high      284       200       25  5+
+         210380     Blessing of Dawn          Paladin-Retribution, Paladin-Holy        ref only    0.0      6.0   0.00  missing     0        71        0  2
+32409    32409      Shadow Word: Death        player                                   id          1.6      2.6   0.62  low         9        15        1  1
+1290390  1290390    Soulcoil Well             Nek'zali the Soulcoiler                  id          2.1      2.0   1.06  ok         14         9        7  2
+         1292899    Latent Cultist            Nek'zali the Soulcoiler                  ref only    0.0      1.6   0.00  missing     0         2        0  2
+         1309786    Refraction                Mage-Arcane                              ref only    0.0      1.1   0.00  missing     0       157        0  1
+         413924     Stretch Time              Evoker-Devastation                       ref only    0.0      0.6   0.00  missing     0        26        0  1
+         1302265    Omnium Folio              Paladin-Retribution, Evoker-Devastation  ref only    0.0      0.4   0.00  missing     0       100        0  3
+         1292299    Seriously Sharp Seashell  DemonHunter-Devourer, Paladin-Holy       ref only    0.0      0.2   0.00  missing     0        36        0  2
+         1306593    [DNT] Increase Drumming   Ritual Drummer                           ref only    0.0      0.0         ok          0         0        0  0
+total 210.3 k/s against the reference 418.6 k/s: ratio 0.50 low (ref_players 5+: Warcraft Logs lists at most 5 targets per ability)
+boss casts whose spell id is no row above (a cast id differs from the id that deals the damage):
+  1285681 Soulcoil Ignition: n 1
+  1293664 Soulcoil Ignition: n 1
+  1284103 Possession Barrage: n 2; the damage row of the same name: 1292034
+  1287533 Gravebound Advance: n 12
+  1295124 Ritual of Awakening: n 1
+  1289902 Soul Transfer: n 2; the damage row of the same name: 1295085
+  1293211 Soul Transfer: n 1; the damage row of the same name: 1295085
+  1292248 Soul Transfer: n 2; the damage row of the same name: 1295085
+  1294742 Hungering Pyre: n 2; the damage row of the same name: 1289855
+  1299673 Invoke: n 1
+
+Raid damage done 1554.0 k/s against the reference 1721.2 k/s: ratio 0.90
+by target (ours = damage_players: health removed by players and pets; reference = Warcraft Logs' total)
+ entry  name                     units      M  ref_M  ratio  flag
+259927  Nek'zali the Soulcoiler      1  223.0  223.0   1.00  ok
+263050  Echo of Jawae                2   85.9   85.9   1.00  ok
+261509  Restless Amani              12   22.9   21.6   1.06  ok
+259417  Lady Liadrin                 1    0.0    0.0         ok
+
+DPS per spec (median over the spec's players) against the reference kill's same spec
+spec                   n    k/s  ref_n  ref_k/s  ratio  flag
+Shaman-Elemental       1  145.5      0                  n/a
+Warrior-Fury           1  130.3      2     71.0   1.83  high
+Mage-Arcane            1   97.9      1    135.1   0.72  low
+Monk-Windwalker        1   97.0      0                  n/a
+Warlock-Affliction     2   84.8      0                  n/a
+Mage-Frost             1   83.7      0                  n/a
+Paladin-Retribution    2   79.9      4     58.9   1.36  high
+Hunter-Marksmanship    1   74.4      0                  n/a
+Warrior-Arms           1   72.1      1      5.4  13.30  high
+Druid-Balance          2   69.3      1     58.0   1.20  ok
+Hunter-BeastMastery    1   67.1      6    105.1   0.64  low
+Hunter-Survival        1   56.5      0                  n/a
+Rogue-Outlaw           1   49.8      0                  n/a
+Evoker-Devastation     1   38.8      1     65.4   0.59  low
+Warrior-Protection     1   38.5      1     27.6   1.40  high
+DeathKnight-Unholy     1   34.6      0                  n/a
+Shaman-Restoration     1   34.4      0                  n/a
+DemonHunter-Vengeance  1   16.9      0                  n/a
+Monk-Mistweaver        1   14.0      1     10.2   1.37  high
+Priest-Discipline      1   13.4      1     23.7   0.56  low
+Evoker-Preservation    1   12.2      0                  n/a
+Paladin-Holy           1    9.0      1      3.3   2.76  high
+reference specs absent from the pull: DeathKnight-Frost, DemonHunter-Devourer, Druid-Guardian, Druid-Restoration
+
+Raid totals against the reference (k/s: ours over 217.2 s, the reference over 192.0 s)
+metric     k/s  ref_k/s  ratio
+DPS     1554.0   1721.2   0.90
+HPS      226.9    419.1   0.54
+DTPS     210.3    418.6   0.50
+median item level: ours 328.8, reference 294.0
+
+Per role: players and summed k/s (DPS damage done, HPS healing done, DTPS damage taken)
+role     n  ref_n     dps  ref_dps  ratio    hps  ref_hps  ratio   dtps  ref_dtps  ratio
+tank     2      2    55.5     81.2   0.68    3.3     21.4   0.15   16.3      43.7   0.37
+healer   5      5    82.9     39.1   2.12  213.7    329.4   0.65   42.3      82.5   0.51
+dps     18     18  1415.7   1601.0   0.88    9.9     68.3   0.14  151.7     292.4   0.52
+
+Per spec: players and median k/s per player
+spec                   role    n  ref_n    dps  ref_dps  ratio   hps  ref_hps  ratio  dtps  ref_dtps  ratio
+DemonHunter-Vengeance  tank    1      0   16.9                   2.0                   7.6
+Druid-Guardian         tank    0      1            53.6                  15.5                   28.5
+Warrior-Protection     tank    1      1   38.5     27.6   1.40   1.3      5.9   0.21   8.6      15.2   0.57
+Druid-Restoration      healer  0      2             0.9                  55.1                   14.2
+Evoker-Preservation    healer  1      0   12.2                   6.5                   7.2
+Monk-Mistweaver        healer  1      1   14.0     10.2   1.37  30.0     56.0   0.54   9.0      20.4   0.44
+Paladin-Holy           healer  1      1    9.0      3.3   2.76  79.9     55.0   1.45   8.0      17.7   0.45
+Priest-Discipline      healer  1      1   13.4     23.7   0.56  82.7    108.1   0.77  11.7      16.0   0.73
+Shaman-Restoration     healer  1      0   34.4                  14.6                   6.4
+DeathKnight-Frost      dps     0      1            52.5                   4.3                   19.1
+DeathKnight-Unholy     dps     1      0   34.6                   3.2                  11.3
+DemonHunter-Devourer   dps     0      1           288.7                  10.8                   13.9
+Druid-Balance          dps     2      1   69.3     58.0   1.20   0.5      1.0   0.43   7.2      13.7   0.52
+Evoker-Devastation     dps     1      1   38.8     65.4   0.59   0.0      2.8   0.00   6.4      17.9   0.35
+Hunter-BeastMastery    dps     1      6   67.1    105.1   0.64   0.0      2.1   0.00   8.8      13.9   0.63
+Hunter-Marksmanship    dps     1      0   74.4                   0.0                   7.3
+Hunter-Survival        dps     1      0   56.5                   0.0                   9.2
+Mage-Arcane            dps     1      1   97.9    135.1   0.72   0.0      2.1   0.00   9.3      11.7   0.80
+Mage-Frost             dps     1      0   83.7                   0.0                   7.2
+Monk-Windwalker        dps     1      0   97.0                   2.6                   8.3
+Paladin-Retribution    dps     2      4   79.9     58.9   1.36   0.8      5.6   0.14   9.6      16.1   0.60
+Rogue-Outlaw           dps     1      0   49.8                   0.0                   6.1
+Shaman-Elemental       dps     1      0  145.5                   0.0                   7.8
+Warlock-Affliction     dps     2      0   84.8                   0.4                   9.0
+Warrior-Arms           dps     1      1   72.1      5.4  13.30   0.8      1.2   0.71   9.5      25.0   0.38
+Warrior-Fury           dps     1      2  130.3     71.0   1.83   0.0      5.4   0.00   9.1      19.1   0.48
+
+Cooldowns used per spec: casts of spells with a DB2 cooldown of 60 s or more, summed over the spec's players
+spec                   n  ref_n  ours                                                                                          reference
+DemonHunter-Vengeance  1      0  Sigil of Spite 6, Fiery Brand 5, Metamorphosis 2                                              -
+Druid-Guardian         0      1  -                                                                                             Lunar Beam 10, Barkskin 3, Stampeding Roar 2, Empowering Venom 1, Incarnation: Guardian of Ursoc 1
+Warrior-Protection     1      1  Avatar 3                                                                                      Shield Wall 2
+Druid-Restoration      0      2  -                                                                                             Convoke the Spirits 3, Nature's Swiftness 3, Soulcoiler Ritual Vessel 1, Tranquility 1
+Evoker-Preservation    1      0  Rewind 1, Tip the Scales 1                                                                    -
+Monk-Mistweaver        1      1  Celestial Conduit 3, Restoral 1                                                               Celestial Conduit 2, Invoke Yu'lon, the Jade Serpent 2, Touch of Death 1
+Paladin-Holy           1      1  Avenging Wrath 2, Aura Mastery 1, Divine Toll 1                                               Divine Toll 6, Aura Mastery 2, Avenging Wrath 1, Light's Judgment 1
+Priest-Discipline      1      1  Evangelism 2, Power Infusion 2, Power Word: Barrier 1                                         Power Infusion 2, Evangelism 1
+Shaman-Restoration     1      0  Healing Tide Totem 1, Spirit Link Totem 1                                                     -
+DeathKnight-Frost      0      1  -                                                                                             Frostwyrm's Fury 6, Raise Dead 2, Breath of Sindragosa 1
+DeathKnight-Unholy     1      0  Army of the Dead 2                                                                            -
+DemonHunter-Devourer   0      1  -                                                                                             Predator's Wake 7, Soul Immolation 5, The Hunt 2, Liquid Luster 1
+Druid-Balance          2      1  Fury of Elune 8, Incarnation: Chosen of Elune 4                                               Fury of Elune 7, Incarnation: Chosen of Elune 2
+Evoker-Devastation     1      1  Dragonrage 2, Tip the Scales 2, Deep Breath 1                                                 Deep Breath 3, Dragonrage 1, Tip the Scales 1
+Hunter-BeastMastery    1      6  Bestial Wrath 8, Intimidation 2                                                               Bestial Wrath 37, Aspect of the Cheetah 5, Exhilaration 4, Voracious Heart of Ula'tek 4, Survival of the Fittest 3, Darkflight 2, Font of Venomous Rage 1, Intimidation 1
+Hunter-Marksmanship    1      0  Trueshot 2                                                                                    -
+Hunter-Survival        1      0  Boomstick 4, Takedown 2                                                                       -
+Mage-Arcane            1      1  Arcane Surge 2                                                                                Arcane Surge 2, Time Warp 1
+Mage-Frost             1      0  Ray of Frost 8, Frozen Orb 4, Time Warp 1                                                     -
+Monk-Windwalker        1      0  Celestial Conduit 2, Invoke Xuen, the White Tiger 2, Leg Sweep 2, Touch of Death 2, Zenith 2  -
+Paladin-Retribution    2      4  Avenging Wrath 8, Execution Sentence 8, Divine Toll 6                                         Divine Toll 17, Execution Sentence 11, Avenging Wrath 8, Divine Protection 3, Seed of the Devouring Wild 3, Blessing of Protection 1, Blinding Light 1, Noxious Venom Gland 1
+Rogue-Outlaw           1      0  Adrenaline Rush 1, Killing Spree 1, Preparation 1                                             -
+Shaman-Elemental       1      0  Stormkeeper 5, Ascendance 2, Spiritwalker's Grace 2                                           -
+Warlock-Affliction     2      0  Dark Harvest 6, Malevolence 6, Summon Darkglare 4                                             -
+Warrior-Arms           1      1  Avatar 2, Bladestorm 2                                                                        Bladestorm 2
+Warrior-Fury           1      2  Recklessness 4, Bladestorm 2                                                                  Bladestorm 8, Recklessness 5, Tattered Amani War Banner 2
+
+Boss casts: the reference timeline (s into the fight)
+  spell  name                  n  times
+1285681  Soulcoil Ignition     1  3.0
+1293664  Soulcoil Ignition     1  3.0
+1284103  Possession Barrage    2  34.0, 182.9
+1287533  Gravebound Advance   12  52.7, 52.7, 53.8, 53.8, 55.2, 55.2, 167.1, 167.1, 168.3, 168.3, 169.7, 169.7
+1295124  Ritual of Awakening   1  57.1
+1289902  Soul Transfer         2  67.6, 67.6
+1293211  Soul Transfer         1  74.6
+1292248  Soul Transfer         2  82.6, 117.2
+1294742  Hungering Pyre        2  85.6, 120.2
+1289855  Hungering Pyre        2  93.1, 127.7
+1299673  Invoke                1  150.0
+ours: our tables carry no per-cast times: encounter_spell `cast` rows count the players' own casts and carry no time, and the boss's casts are not recorded. Below: our stage notes beside the reference phases, then the timed boss-script notes.
+phase  ref_t  ref_s  t         s
+    1  0:00     0.0  0:00    0.0
+    2  1:18    78.6  1:05   65.5
+    3  2:11   131.9  2:22  142.4
+t     key             text
+0:00  stage           pull -> Stage One at 100.0% health, energy 0
+0:03  rite            Soulcoil Ignition in Stage One, energy 0 -> 5
+0:04  rite            Soulcoil Ignition in Stage One, energy 5 -> 10
+0:05  rite            Soulcoil Ignition in Stage One, energy 10 -> 15
+0:06  rite            Soulcoil Ignition in Stage One, energy 15 -> 20
+0:07  rite            Soulcoil Ignition in Stage One, energy 20 -> 25
+0:22  essence_rend    dispelled on Jaysonpv, 36.0 yd from the well
+0:23  essence_rend    dispelled on Maddoxpv, 37.6 yd from the well
+0:23  essence_rend    dispelled on Korbanpv, 39.1 yd from the well
+0:30  essence_rend    dispelled on Kevynpv, 50.0 yd from the well
+1:01  essence_rend    dispelled on Keelorpv, 30.4 yd from the well
+1:02  essence_rend    dispelled on Joelpv, 36.9 yd from the well
+1:03  essence_rend    dispelled on Morgrenpv, 14.2 yd from the well
+1:05  stage           Stage One -> Intermission at 50.0% health, energy 25
+1:38  hungering_pyre  12 soaker(s), Slithering Flame on 13 player(s)
+2:22  stage           Intermission -> Stage Two at 43.6% health, energy 25
+2:40  rite            Invoke in Stage Two, energy 5 -> 10
+3:24  essence_rend    dispelled on Wghuntpv, 31.4 yd from the well
+3:24  essence_rend    dispelled on Morgrenpv, 27.2 yd from the well
+3:28  rite            Invoke in Stage Two, energy 31 -> 36
+3:29  essence_rend    dispelled on Wgmagepv, 25.2 yd from the well
+3:32  essence_rend    dispelled on Benespv, 30.9 yd from the well
+(times PST (America/Los_Angeles; --utc for UTC); the rows: tools/telemetry/telemetry i1716cd encounter 4 --json)
