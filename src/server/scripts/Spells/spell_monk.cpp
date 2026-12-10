@@ -165,6 +165,7 @@ enum MonkSpells
     SPELL_MONK_STRENGTH_OF_THE_BLACK_OX                 = 443110,
     SPELL_MONK_STRENGTH_OF_THE_BLACK_OX_BUFF            = 443112,
     SPELL_MONK_STRENGTH_OF_THE_BLACK_OX_ABSORB          = 443113,
+    SPELL_MONK_STRENGTH_OF_THE_BLACK_OX_STOMP           = 443127,
     SPELL_MONK_STAMPEDE_OF_THE_ANCIENTS                 = 1262756,
     SPELL_MONK_INNER_COMPASS                            = 443571,
     SPELL_MONK_CRANE_STANCE                             = 443572,
@@ -4299,6 +4300,17 @@ class spell_monk_combo_breaker_buff : public AuraScript
     }
 };
 
+// Rising Sun Kick (and Rushing Wind Kick) recover through the one-charge category 1518: a reset restores the charge, and Whirling
+// Dragon Punch's enabler 196742 ends with it.
+static void ResetRisingSunKick(Unit* monk)
+{
+    SpellHistory* history = monk->GetSpellHistory();
+    history->ResetCooldown(SPELL_MONK_RISING_SUN_KICK, true);
+    if (uint32 const chargeCategory = sSpellMgr->AssertSpellInfo(SPELL_MONK_RISING_SUN_KICK, DIFFICULTY_NONE)->ChargeCategoryId)
+        history->ResetCharges(chargeCategory);
+    monk->RemoveAurasDueToSpell(WindwalkerSpells::WhirlingDragonPunchEnabler);
+}
+
 // 100784 - Blackout Kick (Windwalker)
 // EFFECT_2: "reduces the remaining cooldown of Rising Sun Kick and Fists of Fury" by its value in milliseconds (Zenith's
 // spell modifier adds to it). A Blackout Kick! 116768 stack is spent; Rushing Wind Kick 1250566 then gives its EFFECT_0
@@ -4331,8 +4343,40 @@ class spell_monk_blackout_kick_windwalker : public SpellScript
         caster->GetSpellHistory()->ModifyCooldown(SPELL_MONK_FISTS_OF_FURY, -reduction);
     }
 
+    // Strength of the Black Ox 443110 (Windwalker): "After Xuen assists you, your next Blackout Kick refunds $s3 stacks of Teachings
+    // of the Monastery and causes Niuzao to stomp at your target's location, dealing $443127s1 damage to nearby enemies, reduced
+    // beyond $s2 targets." Xuen's assist grants 443112; this kick spends it.
+    void StrengthOfTheBlackOx() const
+    {
+        Unit* caster = GetCaster();
+        if (!caster->HasAura(SPELL_MONK_STRENGTH_OF_THE_BLACK_OX_BUFF))
+            return;
+        caster->RemoveAurasDueToSpell(SPELL_MONK_STRENGTH_OF_THE_BLACK_OX_BUFF);
+        AuraEffect const* talent = caster->GetAuraEffect(SPELL_MONK_STRENGTH_OF_THE_BLACK_OX, EFFECT_2);
+        int32 const refund = talent ? talent->GetAmountAsInt() : 0;
+        if (refund > 0 && caster->HasAura(SPELL_MONK_TEACHINGS_OF_THE_MONASTERY))
+        {
+            if (Aura* stacks = caster->GetAura(SPELL_MONK_TEACHINGS_OF_THE_MONASTERY_STACKS))
+                stacks->ModStackAmount(refund);
+            else
+            {
+                caster->CastSpell(caster, SPELL_MONK_TEACHINGS_OF_THE_MONASTERY_STACKS, CastSpellExtraArgsInit{ .TriggerFlags = TRIGGERED_FULL_MASK });
+                if (refund > 1)
+                    if (Aura* added = caster->GetAura(SPELL_MONK_TEACHINGS_OF_THE_MONASTERY_STACKS))
+                        added->ModStackAmount(refund - 1);
+            }
+        }
+        Unit* target = GetExplTargetUnit();
+        if (target && target->IsAlive())
+            caster->CastSpell(target, SPELL_MONK_STRENGTH_OF_THE_BLACK_OX_STOMP, CastSpellExtraArgsInit{ .TriggerFlags = TRIGGERED_FULL_MASK });
+        Aura const* teachings = caster->GetAura(SPELL_MONK_TEACHINGS_OF_THE_MONASTERY_STACKS);
+        TC_LOG_INFO("spells.cast", "MonkWindwalker: Strength of the Black Ox 443112 of {} spent by Blackout Kick: Teachings of the Monastery 202090 {} stacks, stomp 443127 on {}",
+            caster->GetName(), teachings ? int32(teachings->GetStackAmount()) : 0, target ? target->GetName() : "none");
+    }
+
     void HandleAfterCast() const
     {
+        StrengthOfTheBlackOx();
         if (!_comboBreaker)
             return;
         Unit* caster = GetCaster();
@@ -4342,7 +4386,7 @@ class spell_monk_blackout_kick_windwalker : public SpellScript
         AuraEffect const* rushingWindKick = caster->GetAuraEffect(WindwalkerSpells::RushingWindKickTalent, EFFECT_0);
         if (!rushingWindKick || !roll_chance(rushingWindKick->GetAmountAsInt()))
             return;
-        caster->GetSpellHistory()->ResetCooldown(SPELL_MONK_RISING_SUN_KICK, true);
+        ResetRisingSunKick(caster);
         caster->CastSpell(caster, WindwalkerSpells::RushingWindKickBuff, CastSpellExtraArgsInit{ .TriggerFlags = TRIGGERED_FULL_MASK });
         TC_LOG_INFO("spells.cast", "MonkWindwalker: Rushing Wind Kick 1250554 granted to {} (Blackout Kick! spent)", caster->GetName());
     }
@@ -4374,10 +4418,20 @@ class spell_monk_rushing_wind_kick : public SpellScript
 
 // 107428 - Rising Sun Kick
 // 113656 - Fists of Fury
+// 467307 - Rushing Wind Kick
 // Whirling Dragon Punch is "only usable while both Fists of Fury and Rising Sun Kick are on cooldown": its cast needs the
-// caster aura 196742, applied here for as long as both cooldowns run.
+// caster aura 196742, applied here for as long as both cooldowns run. Rising Sun Kick (and Rushing Wind Kick, which shares
+// it) recovers through the one-charge category 1518, not a spell cooldown, so its time left is the charge's recovery.
 class spell_monk_whirling_dragon_punch_enabler : public SpellScript
 {
+    static Milliseconds TimeUntilUsable(SpellHistory const* history, SpellInfo const* spellInfo)
+    {
+        Milliseconds left = duration_cast<Milliseconds>(history->GetRemainingCooldown(spellInfo));
+        if (spellInfo->ChargeCategoryId && !history->HasCharge(spellInfo->ChargeCategoryId))
+            left = std::max(left, Milliseconds(history->GetChargeRecoveryRemaining(spellInfo->ChargeCategoryId)));
+        return left;
+    }
+
     bool Validate(SpellInfo const* /*spellInfo*/) override
     {
         return ValidateSpellInfo({ WindwalkerSpells::WhirlingDragonPunchEnabler, SPELL_MONK_RISING_SUN_KICK, SPELL_MONK_FISTS_OF_FURY });
@@ -4394,8 +4448,7 @@ class spell_monk_whirling_dragon_punch_enabler : public SpellScript
         SpellHistory const* history = caster->GetSpellHistory();
         SpellInfo const* rsk = sSpellMgr->AssertSpellInfo(SPELL_MONK_RISING_SUN_KICK, DIFFICULTY_NONE);
         SpellInfo const* fof = sSpellMgr->AssertSpellInfo(SPELL_MONK_FISTS_OF_FURY, DIFFICULTY_NONE);
-        Milliseconds const window = std::min(duration_cast<Milliseconds>(history->GetRemainingCooldown(rsk)),
-            duration_cast<Milliseconds>(history->GetRemainingCooldown(fof)));
+        Milliseconds const window = std::min(TimeUntilUsable(history, rsk), TimeUntilUsable(history, fof));
         if (window <= 0ms)
             return;
         CastSpellExtraArgs args(TRIGGERED_FULL_MASK);
@@ -4409,6 +4462,105 @@ class spell_monk_whirling_dragon_punch_enabler : public SpellScript
     }
 };
 
+// 322113 - Improved Touch of Death
+// Touch of Death 322109 needs its target to carry the notification aura 1221044 (SpellAuraRestrictions TargetAuraSpell), which
+// the server keeps on an enemy the monk may finish: one with less health than the monk's maximum health, or (this talent's
+// EFFECT_0) at or below 15% health. The talent's dummy effect ticks every 500 ms and marks the monk's current target.
+class spell_monk_improved_touch_of_death : public AuraScript
+{
+    static constexpr uint32 TouchOfDeathNotification = 1221044;
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ TouchOfDeathNotification });
+    }
+
+    static void CalcPeriodic(AuraScript const&, AuraEffect const* /*aurEff*/, bool& isPeriodic, int32& amplitude)
+    {
+        isPeriodic = true;
+        amplitude = 500;
+    }
+
+    void HandleTick(AuraEffect const* aurEff) const
+    {
+        Unit* monk = GetTarget();
+        Unit* target = monk->GetVictim();
+        if (!target)
+            target = ObjectAccessor::GetUnit(*monk, monk->GetTarget());
+        if (!target || !target->IsAlive() || !monk->IsValidAttackTarget(target))
+            return;
+
+        if (target->GetHealth() >= monk->GetMaxHealth() && !target->HealthBelowPct(aurEff->GetAmountAsInt() + 1))
+            return;
+
+        CastSpellExtraArgs args(TRIGGERED_FULL_MASK);
+        args.AddSpellMod(SPELLVALUE_DURATION, 1000);
+        monk->CastSpell(target, TouchOfDeathNotification, args);
+    }
+
+    void Register() override
+    {
+        DoEffectCalcPeriodic += AuraEffectCalcPeriodicFn(spell_monk_improved_touch_of_death::CalcPeriodic, EFFECT_0, SPELL_AURA_DUMMY);
+        OnEffectPeriodic += AuraEffectPeriodicFn(spell_monk_improved_touch_of_death::HandleTick, EFFECT_0, SPELL_AURA_DUMMY);
+    }
+};
+
+// 322109 - Touch of Death
+// EFFECT_0 (school damage, 0 base points): a creature with less health than the monk's maximum health dies (damage equal to its
+// health); any other target takes EFFECT_2 (35%) of the monk's maximum health.
+class spell_monk_touch_of_death : public SpellScript
+{
+    bool Validate(SpellInfo const* spellInfo) override
+    {
+        return ValidateSpellEffect({ { spellInfo->Id, EFFECT_2 } });
+    }
+
+    void CalcTouchDamage(SpellEffectInfo const& /*effInfo*/, Unit const* victim, int32& amount, int32& /*flatMod*/, float& /*pctMod*/) const
+    {
+        Unit const* caster = GetCaster();
+        if (victim->GetTypeId() != TYPEID_PLAYER && victim->GetHealth() < caster->GetMaxHealth())
+            amount = int32(std::min<uint64>(victim->GetHealth(), std::numeric_limits<int32>::max()));
+        else
+            amount = int32(CalculatePct(caster->GetMaxHealth(), GetEffectInfo(EFFECT_2).CalcValue(caster)));
+        TC_LOG_INFO("spells.cast", "MonkWindwalker: Touch of Death of {} on {} ({:.1f}% health) for {}", caster->GetName(), victim->GetName(),
+            victim->GetHealthPct(), amount);
+    }
+
+    void Register() override
+    {
+        CalcDamage += SpellCalcDamageFn(spell_monk_touch_of_death::CalcTouchDamage);
+    }
+};
+
+// 443127 - Strength of the Black Ox (Niuzao's stomp)
+// "dealing $443127s1 damage to nearby enemies, reduced beyond $443110s2 targets": square root of $s2 / n past the cap when the spell
+// carries no SqrtDamageAndHealingDiminishing of its own.
+class spell_monk_strength_of_the_black_ox_stomp : public SpellScript
+{
+    void FilterTargets(std::list<WorldObject*>& targets)
+    {
+        Unit const* caster = GetCaster();
+        AuraEffect const* cap = caster->GetAuraEffect(SPELL_MONK_STRENGTH_OF_THE_BLACK_OX, EFFECT_1);
+        uint32 const limit = cap ? uint32(std::max(1, cap->GetAmountAsInt())) : 5;
+        _sqrt = 1.0f;
+        if (targets.size() > limit && !GetSpellInfo()->SqrtDamageAndHealingDiminishing.MaxTargets)
+            _sqrt = std::sqrt(float(limit) / float(targets.size()));
+    }
+
+    void Calc(SpellEffectInfo const& /*effInfo*/, Unit const* /*victim*/, int32& /*amount*/, int32& /*flatMod*/, float& pctMod) const
+    {
+        pctMod *= _sqrt;
+    }
+
+    void Register() override
+    {
+        OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(spell_monk_strength_of_the_black_ox_stomp::FilterTargets, EFFECT_0, TARGET_UNIT_DEST_AREA_ENEMY);
+        CalcDamage += SpellCalcDamageFn(spell_monk_strength_of_the_black_ox_stomp::Calc);
+    }
+
+    float _sqrt = 1.0f;
+};
+
 // 1249625 - Zenith
 // "Activating Zenith resets the remaining cooldown on Rising Sun Kick." Zenith Stomp 1272694: "Activating Zenith causes you to
 // release a powerful stomp", the 1272696 damage and chi.
@@ -4417,8 +4569,7 @@ class spell_monk_zenith : public SpellScript
     void HandleAfterCast() const
     {
         Unit* caster = GetCaster();
-        caster->GetSpellHistory()->ResetCooldown(SPELL_MONK_RISING_SUN_KICK, true);
-        caster->RemoveAurasDueToSpell(WindwalkerSpells::WhirlingDragonPunchEnabler);
+        ResetRisingSunKick(caster);
         // Yu'lon's Avatar 1262667 (Windwalker): "Heart of the Jade Serpent additionally triggers for ${$s1/1000} sec at $s2%
         // effectiveness after you cast Zenith" (EFFECT_0 4000, EFFECT_1 100), every cast.
         if (caster->HasAura(SPELL_MONK_HEART_OF_THE_JADE_SERPENT))
@@ -4574,6 +4725,9 @@ void AddSC_monk_spell_scripts()
     RegisterSpellScript(spell_monk_blackout_kick_windwalker);
     RegisterSpellScript(spell_monk_rushing_wind_kick);
     RegisterSpellScript(spell_monk_whirling_dragon_punch_enabler);
+    RegisterSpellScript(spell_monk_improved_touch_of_death);
+    RegisterSpellScript(spell_monk_touch_of_death);
+    RegisterSpellScript(spell_monk_strength_of_the_black_ox_stomp);
     RegisterSpellScript(spell_monk_zenith);
     RegisterSpellScript(spell_monk_blackout_kick);
     RegisterSpellScript(spell_monk_burst_of_life);
