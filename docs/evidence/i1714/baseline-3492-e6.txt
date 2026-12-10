@@ -1,0 +1,480 @@
+encounter 6: Ula'tek (3492), Raid Finder, map 3004, kill, 4:38 (278.4 s), group 25, started 2026-12-10 07:13:28 PST
+
+Damage done
+player     spec                   role     ilvl  bot    amount     dps  share%  active%  cast/min  deaths  ref_dps  vs_ref  ref_share%  ref_n
+Hrwarrub   Warrior-Fury           dps     326.9  bot  53812006  193310    10.3     83.2      60.4       0    46316    4.17         3.7     25
+Argyllub   Shaman-Elemental       dps     327.1  bot  39562929  142123     7.6     85.7     110.6       0    57496    2.47         4.6     20
+Wgmageub   Mage-Arcane            dps     328.6  bot  39084996  140406     7.5     91.1      43.8       0    52574    2.67         4.5     37
+Andersub   Monk-Windwalker        dps     329.3  bot  35453893  127362     6.8     86.0      47.0       0    55873    2.28         4.9     13
+Wgwarrub   Warrior-Arms           dps     330.8  bot  31125661  111814     6.0     90.2      50.9       0    52366    2.14         4.1     24
+Benesub    Paladin-Retribution    dps     328.2  bot  27798577   99862     5.3     83.6      97.6       0    55225    1.81         4.3     51
+Gunnarub   Paladin-Retribution    dps     328.2  bot  26602151   95564     5.1     82.6      97.2       0    55225    1.73         4.3     51
+Keelorub   Mage-Frost             dps     331.2  bot  25710384   92360     4.9     92.8      90.7       0    51078    1.81         4.3     23
+Wgdruidub  Druid-Balance          dps     329.9  bot  25384913   91191     4.9     91.7      59.7       0    51552    1.77         4.7     23
+Joelub     Warlock-Affliction     dps     328.4  bot  25154709   90364     4.8     84.2     108.0       0    56081    1.61         4.9      4
+Yvesub     Warlock-Affliction     dps     328.4  bot  24565845   88249     4.7     80.2      98.7       0    56081    1.57         4.9      4
+Sarsamub   Druid-Balance          dps     329.9  bot  24468904   87900     4.7     91.3      61.6       0    51552    1.71         4.7     23
+Gregoryub  Hunter-Marksmanship    dps     330.1  bot  23146140   83149     4.4     92.6     202.2       0    52931    1.57         4.6     16
+Kevynub    Hunter-BeastMastery    dps     328.4  bot  20316485   72983     3.9     70.8      59.9       0    62261    1.17         5.2     65
+Wghuntub   Hunter-Survival        dps     327.3  bot  17698548   63579     3.4     83.1      65.5       0    58992    1.08         4.9      5
+Halseyub   Warrior-Protection     tank    328.4  bot  16957970   60919     3.2     89.2      73.5       0    60179    1.01         4.7     10
+Maddoxub   Rogue-Outlaw           dps     327.5  bot  16445198   59077     3.1     86.5      52.6       0    41856    1.41         3.3      8
+Kozalub    Evoker-Devastation     dps     328.5  bot  13668893   49103     2.6     77.1      30.8       0    42651    1.15         3.5      9
+Morgrenub  DeathKnight-Unholy     dps     327.5  bot  10526827   37816     2.0     61.9      95.5       0    47570    0.79         3.8     23
+Elrondub   DemonHunter-Vengeance  tank    326.3  bot   6209194   22305     1.2     89.1     120.9       0    24380    0.91         2.0      7
+Agdemub    Shaman-Restoration     healer  328.4  bot   5293154   19015     1.0     92.0      61.6       0     6699    2.84         0.6     28
+Korbanub   Priest-Discipline      healer  331.1  bot   5201092   18684     1.0     87.1     143.5       0    12823    1.46         1.1     17
+Zenetub    Evoker-Preservation    healer  329.9  bot   4654057   16719     0.9     79.1      39.9       0     3060    5.46         0.3     12
+Fanleyub   Paladin-Holy           healer  327.1  bot   1769969    6358     0.3     89.9      54.3       0     4083    1.56         0.4     24
+Jaysonub   Monk-Mistweaver        healer  327.5  bot   1622099    5827     0.3     56.5      39.9       0     3990    1.46         0.3      8
+
+Healing done
+player     spec                   role     ilvl    amount     hps  share%  overheal%  ref_hps  vs_ref  ref_share%  ref_ovh%  ref_n
+Fanleyub   Paladin-Holy           healer  327.1  76242042  273886    47.1       41.6   126334    2.17        15.8      27.1     24
+Jaysonub   Monk-Mistweaver        healer  327.5  22704888   81563    14.0       24.8    57698    1.41         7.6      19.4      8
+Korbanub   Priest-Discipline      healer  331.1  22563991   81057    13.9       25.3    74740    1.08        10.5      28.0     17
+Agdemub    Shaman-Restoration     healer  328.4  17344218   62306    10.7       11.6   114409    0.54        15.0      19.8     34
+Zenetub    Evoker-Preservation    healer  329.9  13991801   50263     8.6       24.9   100894    0.50        13.6      26.4     13
+Halseyub   Warrior-Protection     tank    328.4   2013464    7233     1.2        1.1    24435    0.30         2.9      22.1     10
+Morgrenub  DeathKnight-Unholy     dps     327.5   1097670    3943     0.7        0.0     5696    0.69         0.8      68.5     23
+Keelorub   Mage-Frost             dps     331.2   1031773    3706     0.6                8430    0.44         1.1       0.6     23
+Elrondub   DemonHunter-Vengeance  tank    326.3    970471    3486     0.6       67.4    22805    0.15         2.8      38.0      7
+Andersub   Monk-Windwalker        dps     329.3    828872    2978     0.5        0.0     4447    0.67         0.6      10.0     13
+Wgwarrub   Warrior-Arms           dps     330.8    679765    2442     0.4        3.6     6963    0.35         1.0      14.6     24
+Wgdruidub  Druid-Balance          dps     329.9    571627    2053     0.4       39.3     5240    0.39         0.7      14.3     23
+Sarsamub   Druid-Balance          dps     329.9    513186    1844     0.3       45.5     5240    0.35         0.7      14.3     23
+Yvesub     Warlock-Affliction     dps     328.4    385465    1385     0.2       33.7    12320    0.11         1.7      21.7      4
+Joelub     Warlock-Affliction     dps     328.4    294755    1059     0.2       45.6    12320    0.09         1.7      21.7      4
+Benesub    Paladin-Retribution    dps     328.2    240957     866     0.1        7.6     9142    0.09         1.2      16.6     51
+Gunnarub   Paladin-Retribution    dps     328.2    210599     757     0.1        9.6     9142    0.08         1.2      16.6     51
+Argyllub   Shaman-Elemental       dps     327.1     78177     281     0.0        0.0     2670    0.11         0.4       6.3     20
+Hrwarrub   Warrior-Fury           dps     326.9     30354     109     0.0        0.0     6820    0.02         0.9      23.2     25
+
+Damage taken by player
+player     role     amount  absorbed   dtps  deaths
+Halseyub   tank    9996505   2928957  35911       0
+Joelub     dps     7442429    790925  26736       0
+Yvesub     dps     7166161    654014  25743       0
+Korbanub   healer  6755703    909530  24269       0
+Fanleyub   healer  6560314    753167  23567       0
+Wgdruidub  dps     6382154    509005  22927       0
+Morgrenub  dps     6377884   2128671  22911       0
+Benesub    dps     6369308   1229854  22881       0
+Gunnarub   dps     6352352   1014853  22820       0
+Kevynub    dps     6347679    557554  22803       0
+Sarsamub   dps     6338623    741163  22770       0
+Argyllub   dps     6285625    985604  22580       0
+Maddoxub   dps     6272505   1685146  22533       0
+Kozalub    dps     6254786   1111808  22469       0
+Jaysonub   healer  6123348   1443853  21997       0
+Hrwarrub   dps     6119713    923374  21984       0
+Wghuntub   dps     6101133   1009652  21917       0
+Zenetub    healer  6071558    904666  21811       0
+Wgwarrub   dps     6046117    996570  21720       0
+Gregoryub  dps     5918856   1350929  21262       0
+Wgmageub   dps     5897531    599271  21186       0
+Agdemub    healer  5893145    968563  21170       0
+Keelorub   dps     5861009   2584467  21055       0
+Andersub   dps     5597679   1643904  20109       0
+Elrondub   tank    4837782    789197  17379       0
+
+Damage taken by ability (top 10)
+  spell  ability               attacker               amount  share%  absorbed  hits  max_hit  victims
+1286835  Necrotic Vapors       Ula'tek             109384277    68.6  22665728  6674    26912       25
+1307367  Rage of the Shackled  Ula'tek              18414819    11.6   2622903   145   148021       25
+1287265  Spectral Coils        entry 267679         15597465     9.8   1207055    99   202884       25
+1299206  Rattler Slam          Gore Rattle           8772792     5.5   1333235   320    31732       25
+      0  Melee                 Ula'tek               5717219     3.6   1285070    45   245975        1
+1292403  Caustic Waves         Ula'tek                865391     0.5     46269    23   149026        2
+1301800  Acidic Burst          Blightscale Viper      313674     0.2     12945    11   120934        1
+  32409  Shadow Word: Death    player                 241420     0.2         0     6    41348        1
+      0  Melee                 Weakened Doomscale      43210     0.0     24081    20     3898        1
+      0  Melee                 Doomscale Warden        19632     0.0     17411     6     2221        1
+
+Spells (top 10 per player)
+player     kind    source        spell  name                          amount  share%  hits  crit%     avg  casts  ref_share%  ref_used%
+Agdemub    damage               285452  Lava Burst                   2762102    52.2    29  100.0   95245
+Agdemub    damage               188196  Lightning Bolt               1651905    31.2    22   27.3   75087     23         0.0       46.4
+Agdemub    damage               188389  Flame Shock                   878817    16.6   170   32.9    5170                8.9       78.6
+Agdemub    damage                    0  Melee                            330     0.0     1    0.0     330
+Agdemub    heal                   1064  Chain Heal                   4806884    27.7   154   27.9   31214     32        24.8       97.1
+Agdemub    heal                  73921  Healing Rain                 4798771    27.7   589   28.4    8147     92        23.0       97.1
+Agdemub    heal                  61295  Riptide                      3498520    20.2   354   29.1    9883     35        12.0       76.5
+Agdemub    heal                  77472  Healing Wave                 1727797    10.0    16   31.2  107987     16
+Agdemub    heal    pet 3527      52042  Healing Stream Totem         1677407     9.7   176   26.7    9531
+Agdemub    absorb              1300642  Condensation                  693222     4.0    66    0.0   10503
+Yvesub     damage              1259790  Unstable Affliction          5367949    21.9   185   38.9   29016     49        16.6       75.0
+Yvesub     damage               445474  Wither                       4149784    16.9   295   39.0   14067
+Yvesub     damage                  980  Agony                        3887661    15.8   244   39.3   15933     18        12.2      100.0
+Yvesub     damage              1278047  Wrath of Nathreza            2770075    11.3    18   38.9  153893
+Yvesub     damage                48181  Haunt                        1987445     8.1    15   46.7  132496     16        10.5      100.0
+Yvesub     damage               445736  Blackened Soul               1957689     8.0   109   23.9   17960
+Yvesub     damage                  686  Shadow Bolt                  1502792     6.1    69   27.5   21780     70
+Yvesub     damage              1257065  Dark Harvest                 1373025     5.6    20   55.0   68651                3.3       50.0
+Yvesub     damage              1261153  Malefic Grasp                 895345     3.6    44   54.5   20349     12         3.9       50.0
+Yvesub     damage               446285  Malevolence                   327092     1.3     4   25.0   81773
+Sarsamub   damage               194153  Starfire                    14188200    58.0   191   30.4   74284    128         0.0       47.8
+Sarsamub   damage                78674  Starsurge                    4682697    19.1    50   22.0   93654     51        19.8       95.7
+Sarsamub   damage               164812  Moonfire                     2421122     9.9   247   27.1    9802
+Sarsamub   damage               164815  Sunfire                      1593823     6.5   172   26.7    9266                8.6       65.2
+Sarsamub   damage               202497  Shooting Stars               1083311     4.4    58   34.5   18678     58         9.4       82.6
+Sarsamub   damage               394047  Goldrinn's Fang               352387     1.4    19   15.8   18547
+Sarsamub   damage              1301742  Starfall                      147364     0.6    14   28.6   10526
+Sarsamub   heal                 474683  Aessina's Renewal             513186   100.0     9    0.0   57021                0.0        8.7
+Halseyub   damage                 6572  Revenge                      4558166    26.9   136   37.5   33516    129         9.3       90.0
+Halseyub   damage               435222  Thunder Blast                4040323    23.8    58   32.8   69661     32
+Halseyub   damage               236282  Devastator                   2160478    12.7   201   33.3   10749                9.1       90.0
+Halseyub   damage                23922  Shield Slam                  2026828    12.0    43   48.8   47136     43        25.6      100.0
+Halseyub   damage                    0  Melee                        1130851     6.7   201   34.8    5626
+Halseyub   damage               435791  Lightning Strike             1068230     6.3    36   38.9   29673                9.9       80.0
+Halseyub   damage               385954  Shield Charge                 605978     3.6     9   44.4   67331
+Halseyub   damage               260798  Execute                       572789     3.4    11   27.3   52072
+Halseyub   damage              1300690  Bloody Rebuke                 568653     3.4    65   32.3    8749
+Halseyub   damage                 6343  Thunder Clap                  212496     1.3     6    0.0   35416      2        20.2      100.0
+Fanleyub   damage                25912  Holy Shock                   1206110    68.1    43   34.9   28049
+Fanleyub   damage               275773  Judgment                      321399    18.2    10   40.0   32140     10        31.2       95.8
+Fanleyub   damage              1241413  Hammer of Wrath               191346    10.8     2  100.0   95673      2         6.4       54.2
+Fanleyub   damage                81297  Consecration                   46765     2.6    41   29.3    1141     16
+Fanleyub   damage                    0  Melee                           4349     0.2     2   50.0    2174
+Fanleyub   heal                  85222  Light of Dawn               42863722    56.2  2095    0.0   20460     61        16.0       83.3
+Fanleyub   heal                  53652  Beacon of Light             20972631    27.5  1988    0.0   10550               18.3      100.0
+Fanleyub   heal                  25914  Holy Shock                   4020914     5.3    39   48.7  103100
+Fanleyub   heal                  19750  Flash of Light               3873252     5.1    71   23.9   54553     71         4.8       54.2
+Fanleyub   heal                 431381  Dawnlight                    2477516     3.2   224    0.0   11060
+Kevynub    damage               217200  Barbed Shot                  6239280    30.7   197   51.8   31671     34        13.7       96.9
+Kevynub    damage                   75  Auto Shot                    2575991    12.7   105   39.0   24533      2         8.4       78.5
+Kevynub    damage               193455  Cobra Shot                   2399809    11.8    45   68.9   53329     45         8.9       64.6
+Kevynub    damage  pet 42717   1264355  Wild Thrash                  2291335    11.3    35   45.7   65467
+Kevynub    damage  pet 42717    321538  Bloodshed                    1518937     7.5    71    0.0   21393
+Kevynub    damage  pet 42717     83381  Kill Command                 1387721     6.8    42   47.6   33041
+Kevynub    damage  pet 42717    201754  Stomp                        1304587     6.4    82   43.9   15910
+Kevynub    damage  pet 42717    344572  Bestial Wrath                1169708     5.8    12   33.3   97476
+Kevynub    damage  pet 42717     17253  Bite                         1094632     5.4    73   53.4   14995     75
+Kevynub    damage  pet 42717         0  Melee                         334485     1.6   100   50.0    3345
+Jaysonub   damage               468179  Rushing Wind Kick            1169787    72.1    19   26.3   61568                0.0       25.0
+Jaysonub   damage               457917  Courage of the White Tiger    452312    27.9    13   15.4   34793                5.2       50.0
+Jaysonub   absorb              1260681  Chi Cocoon                   5354901    23.6   339    0.0   15796
+Jaysonub   heal                 119611  Renewing Mist                3992444    17.6   881   29.4    4532                0.0       25.0
+Jaysonub   heal                 388615  Restoral                     3476470    15.3    34   35.3  102249      1
+Jaysonub   heal                 124682  Enveloping Mist              1616660     7.1   203   29.1    7964     20         0.0       37.5
+Jaysonub   heal                 191894  Gust of Mists                1520875     6.7    80   25.0   19011                9.7       75.0
+Jaysonub   heal                 443039  Celestial Conduit            1175380     5.2    43    0.0   27334
+Jaysonub   heal                 425804  Invigorating Mists           1172424     5.2    59   42.4   19872
+Jaysonub   heal                 457917  Courage of the White Tiger    805500     3.5    13    0.0   61962
+Hrwarrub   damage               335098  Crushing Blow                6013369    11.2    42   42.9  143175
+Hrwarrub   damage              1299944  Rampaging Ruin               4888314     9.1   117   52.1   41780
+Hrwarrub   damage                    0  Melee                        4532991     8.4   360   23.1   12592
+Hrwarrub   damage                96103  Raging Blow                  4138717     7.7    47   25.5   88058
+Hrwarrub   damage               201363  Rampage                      3919413     7.3   157   36.9   24964
+Hrwarrub   damage               201364  Rampage                      3624499     6.7   166   37.3   21834
+Hrwarrub   damage               184709  Rampage                      3397411     6.3   170   41.8   19985
+Hrwarrub   damage               335100  Crushing Blow                3295815     6.1    42   50.0   78472
+Hrwarrub   damage               445579  Slayer's Strike              3254016     6.0    32   43.8  101688                8.9       60.0
+Hrwarrub   damage               446005  Reap the Storm               2978954     5.5    30   40.0   99298
+Morgrenub  damage  pet 237409        0  Melee                        4594633    43.6   378   44.4   12155
+Morgrenub  damage                    0  Melee                        1755845    16.7   127   35.4   13826
+Morgrenub  damage  pet 26125         0  Melee                         711400     6.8   116   29.3    6133
+Morgrenub  damage              1240996  Dread Plague                  586302     5.6    95   38.9    6172                6.1       65.2
+Morgrenub  damage                55090  Scourge Strike                436226     4.1    33   39.4   13219     29         0.0       34.8
+Morgrenub  damage                47632  Death Coil                    416454     4.0    23   52.2   18107                0.0       26.1
+Morgrenub  damage               191587  Virulent Plague               413581     3.9   129   43.4    3206                0.0       39.1
+Morgrenub  damage              1242172  Necrotic Coil                 387105     3.7    22   40.9   17596
+Morgrenub  damage               433895  Vampiric Strike               255004     2.4     7   57.1   36429      5
+Morgrenub  damage               212739  Epidemic                      235547     2.2    38   31.6    6199
+Zenetub    damage               357209  Fire Breath                  2159900    46.4   147   40.1   14693
+Zenetub    damage               361500  Living Flame                 1440277    30.9    20   30.0   72014
+Zenetub    damage               356995  Disintegrate                 1001444    21.5    32   37.5   31295      8        10.6       58.3
+Zenetub    damage               362969  Azure Strike                   47138     1.0     3   33.3   15713      3         0.0        8.3
+Zenetub    damage                    0  Melee                           5298     0.1     6   50.0     883
+Zenetub    heal                 355941  Dream Breath                 5322328    38.0   708    0.0    7517
+Zenetub    heal                 361509  Living Flame                 3986590    28.5    33   33.3  120806
+Zenetub    heal                 355916  Emerald Blossom              1704782    12.2    94   36.2   18136     19
+Zenetub    heal                 363534  Rewind                        727212     5.2   183    0.0    3974      1         0.0       23.1
+Zenetub    heal                1256581  Merithra's Blessing           689922     4.9    61    0.0   11310     13         7.4       53.8
+Kozalub    damage               356995  Disintegrate                 4903680    35.9   184   28.8   26650     38        48.5      100.0
+Kozalub    damage               434481  Bombardments                 2016024    14.7    63   28.6   32000                6.8       88.9
+Kozalub    damage               361500  Living Flame                 1563556    11.4    56   33.9   27921
+Kozalub    damage               359077  Eternity Surge               1387962    10.2    37   37.8   37512
+Kozalub    damage               353759  Deep Breath                  1201333     8.8    32   25.0   37542
+Kozalub    damage               441172  Melt Armor                    947551     6.9    36   38.9   26321
+Kozalub    damage              1265804  Shattering Star               856081     6.3    36   22.2   23780
+Kozalub    damage               357209  Fire Breath                   420403     3.1    35   37.1   12012
+Kozalub    damage               362969  Azure Strike                  364825     2.7    15   33.3   24322      7
+Kozalub    damage                    0  Melee                           7478     0.1     8   50.0     935
+Wgwarrub   damage               260798  Execute                      5798872    18.6    51   54.9  113703
+Wgwarrub   damage                12294  Mortal Strike                4310795    13.8    57   35.1   75628     48        15.7       91.7
+Wgwarrub   damage                 7384  Overpower                    3645318    11.7    51   56.9   71477     46         9.0       54.2
+Wgwarrub   damage              1269383  Heroic Strike                3482249    11.2    35   37.1   99493     29         0.0        4.2
+Wgwarrub   damage                    0  Melee                        3138230    10.1   133   42.9   23596
+Wgwarrub   damage               445579  Slayer's Strike              2905482     9.3    42   40.5   69178               10.7       91.7
+Wgwarrub   damage               446005  Reap the Storm               2714146     8.7    33   42.4   82247                0.0       33.3
+Wgwarrub   damage              1300660  Concussive Slam              1701290     5.5    78   59.0   21811
+Wgwarrub   damage                50622  Bladestorm                    974241     3.1    32   31.2   30445
+Wgwarrub   damage               262115  Deep Wounds                   898118     2.9   173   39.9    5191
+Wghuntub   damage               186270  Raptor Strike                3817341    21.6    83   32.5   45992     83        28.5      100.0
+Wghuntub   damage  pet 42722   1251779  Strike As One                3773876    21.3   148   20.9   25499
+Wghuntub   damage  pet 42722    259277  Kill Command                 2459452    13.9    64   29.7   38429
+Wghuntub   damage               265157  Wildfire Bomb                2144023    12.1    31   35.5   69162
+Wghuntub   damage                    0  Melee                        2068324    11.7   117   26.5   17678
+Wghuntub   damage               269747  Wildfire Bomb                1074123     6.1   162   34.0    6630
+Wghuntub   damage              1261215  Boomstick                    1050444     5.9    18   33.3   58358                7.1       60.0
+Wghuntub   damage              1266081  Moonlight Chakram             480823     2.7    21   42.9   22896
+Wghuntub   damage  pet 42722     17253  Bite                          462182     2.6    64   34.4    7222     67
+Wghuntub   damage  pet 42722         0  Melee                         314840     1.8    98   31.6    3213
+Wgdruidub  damage               194153  Starfire                    15944746    62.8   188   36.2   84812    129         0.0       47.8
+Wgdruidub  damage                78674  Starsurge                    4855673    19.1    54   20.4   89920     56        19.8       95.7
+Wgdruidub  damage               164812  Moonfire                     2475687     9.8   249   29.7    9943
+Wgdruidub  damage               164815  Sunfire                      1164109     4.6   149   28.9    7813                8.6       65.2
+Wgdruidub  damage               202497  Shooting Stars                648054     2.6    46   19.6   14088     47         9.4       82.6
+Wgdruidub  damage               394047  Goldrinn's Fang               262548     1.0    11   45.5   23868
+Wgdruidub  damage              1301742  Starfall                       34096     0.1     3    0.0   11365
+Wgdruidub  heal                 474683  Aessina's Renewal             571627   100.0     9    0.0   63514                0.0        8.7
+Wgmageub   damage                 7268  Arcane Missiles             12738526    32.6   389   22.6   32747               33.6      100.0
+Wgmageub   damage              1295924  Prismatic Bolt               8262995    21.1    25   32.0  330520     26        13.7      100.0
+Wgmageub   damage                44425  Arcane Barrage               7669875    19.6    92   19.6   83368     68        20.6      100.0
+Wgmageub   damage                30451  Arcane Blast                 2821422     7.2    39   28.2   72344     39         7.2       67.6
+Wgmageub   damage               210833  Touch of the Magi            2498951     6.4     5    0.0  499790                0.0       32.4
+Wgmageub   damage               449569  Meteorite                    1650342     4.2   205   24.9    8050                5.4       70.3
+Wgmageub   damage              1295939  Prismatic Bolt               1436844     3.7     5   40.0  287369
+Wgmageub   damage               153640  Arcane Orb                    914566     2.3    46   13.0   19882
+Wgmageub   damage               450499  Arcane Barrage                449072     1.1    29    0.0   15485
+Wgmageub   damage               450461  Pyroblast                     284070     0.7    19    0.0   14951
+Andersub   damage               117418  Fists of Fury               10580043    29.8   167   34.1   63354
+Andersub   damage               107270  Spinning Crane Kick          5241211    14.8    97   30.9   54033                0.0       30.8
+Andersub   damage               185099  Rising Sun Kick              4078320    11.5    38   39.5  107324
+Andersub   damage               100784  Blackout Kick                1935471     5.5    48   37.5   40322     48         0.0       30.8
+Andersub   damage               158221  Whirling Dragon Punch        1740000     4.9    46   30.4   37826
+Andersub   damage               100780  Tiger Palm                   1715981     4.8    59   33.9   29084     59         0.0       46.2
+Andersub   damage               451839  Dual Threat                  1583145     4.5    19   31.6   83323                0.0       23.1
+Andersub   damage                    0  Melee                        1392162     3.9    90   44.4   15468
+Andersub   damage               322109  Touch of Death               1325077     3.7     2    0.0  662538      2
+Andersub   damage               228649  Blackout Kick                1046335     3.0    93   38.7   11251
+Argyllub   damage               117014  Elemental Blast              9308131    23.5    42   52.4  221622     30        11.3       70.0
+Argyllub   damage               188196  Lightning Bolt               5773483    14.6    88   53.4   65608     89        13.2      100.0
+Argyllub   damage               285452  Lava Burst                   4167745    10.5    72  100.0   57885
+Argyllub   damage               120588  Elemental Blast Overload     3329699     8.4    33   63.6  100900
+Argyllub   damage  pet 221177   447419  Lava Burst                   3319900     8.4   166  100.0   19999
+Argyllub   damage               188443  Chain Lightning              2419651     6.1    54   59.3   44808     18         0.0       10.0
+Argyllub   damage  pet 221177   447425  Chain Lightning              2333921     5.9    60   48.3   38899
+Argyllub   damage               188389  Flame Shock                  2090031     5.3   249   49.4    8394                0.0       45.0
+Argyllub   damage               285466  Lava Burst Overload          1615021     4.1    81  100.0   19939
+Argyllub   damage                45284  Lightning Bolt Overload      1574755     4.0   112   56.2   14060
+Joelub     damage              1259790  Unstable Affliction          6107184    24.3   198   38.4   30844     57        16.6       75.0
+Joelub     damage               445474  Wither                       4146003    16.5   295   39.3   14054
+Joelub     damage                  980  Agony                        3815465    15.2   243   37.0   15702     18        12.2      100.0
+Joelub     damage              1278047  Wrath of Nathreza            2578940    10.3    19   21.1  135734
+Joelub     damage               445736  Blackened Soul               2221416     8.8   127   22.8   17491
+Joelub     damage                48181  Haunt                        1981503     7.9    15   46.7  132100     15        10.5      100.0
+Joelub     damage                  686  Shadow Bolt                  1618359     6.4    74   25.7   21870     77
+Joelub     damage              1257065  Dark Harvest                 1236285     4.9    20   45.0   61814                3.3       50.0
+Joelub     damage              1261153  Malefic Grasp                 837825     3.3    45   40.0   18618     12         3.9       50.0
+Joelub     damage               446285  Malevolence                   266625     1.1     4   25.0   66656
+Gunnarub   damage               431380  Dawnlight                    4623191    17.4   195   41.0   23709
+Gunnarub   damage               383328  Final Verdict                4544885    17.1    71   36.6   64012     71        15.8       98.0
+Gunnarub   damage               408385  Crusading Strikes            4152520    15.6   209   36.4   19869                9.1       64.7
+Gunnarub   damage                53385  Divine Storm                 3299881    12.4    75   41.3   43998     31         0.0       25.5
+Gunnarub   damage                24275  Hammer of Wrath              1926297     7.2    32   56.2   60197     23         0.0       17.6
+Gunnarub   damage               383346  Expurgation                  1767644     6.6   149   34.9   11863     73
+Gunnarub   damage              1306923  Divine Arbiter               1603794     6.0    16   18.8  100237                0.0       33.3
+Gunnarub   damage                20271  Judgment                     1509735     5.7    38   28.9   39730     28         0.0        5.9
+Gunnarub   damage               184575  Blade of Justice             1119863     4.2    47   34.0   23827     47        13.4       96.1
+Gunnarub   damage              1260251  Execution Sentence            422362     1.6     7   57.1   60337
+Korbanub   damage                  585  Smite                        1568853    30.2   100   24.0   15689    100        14.3       94.1
+Korbanub   damage                47666  Penance                      1371363    26.4   155   20.6    8848
+Korbanub   damage               447448  Entropic Rift                 924588    17.8   255   22.4    3626    255
+Korbanub   damage                 8092  Mind Blast                    775622    14.9    14   42.9   55402     14         6.9       64.7
+Korbanub   damage                32379  Shadow Word: Death            386675     7.4     7   28.6   55239      7
+Korbanub   damage                  589  Shadow Word: Pain             173991     3.3    68   22.1    2559      6        12.4       94.1
+Korbanub   absorb              1253593  Void Shield                 15618666    69.2   936    0.0   16687     12        18.4       94.1
+Korbanub   absorb                   17  Power Word: Shield           2813394    12.5   183    0.0   15374     29         0.0       11.8
+Korbanub   heal                 194509  Power Word: Radiance         2033598     9.0    85   43.5   23925     17         9.7       94.1
+Korbanub   heal                  47750  Penance                       858481     3.8    20   35.0   42924
+Elrondub   damage                    0  Melee                        1651337    26.6   206   37.4    8016
+Elrondub   damage               228478  Soul Cleave                   931569    15.0    62   27.4   15025
+Elrondub   damage               389860  Sigil of Spite                869115    14.0     8   50.0  108639      5
+Elrondub   damage               258922  Immolation Aura               717843    11.6   276   37.7    2601
+Elrondub   damage               225919  Fracture                      621185    10.0    65   36.9    9557
+Elrondub   damage               225921  Fracture                      565831     9.1    65   26.2    8705
+Elrondub   damage               204598  Sigil of Flame                358442     5.8    53   30.2    6763      8
+Elrondub   damage               212105  Fel Devastation               270460     4.4    61   32.8    4434
+Elrondub   damage               213243  Felblade                      152927     2.5    14   28.6   10923
+Elrondub   damage               346665  Throw Glaive                   70485     1.1    37   21.6    1905
+Keelorub   damage              1246949  Shatter                     12469331    48.5   980   42.6   12724               25.7      100.0
+Keelorub   damage               228600  Glacial Spike                5306732    20.6    27   29.6  196546
+Keelorub   damage               205021  Ray of Frost                 3399336    13.2    41   29.3   82911      6        13.3       78.3
+Keelorub   damage               228598  Ice Lance                    3100031    12.1   173   33.5   17919
+Keelorub   damage               190357  Blizzard                     1434954     5.6   142   23.9   10105     55
+Keelorub   absorb                11426  Ice Barrier                  1031773   100.0    64    0.0   16121      3        94.3      100.0
+Maddoxub   damage                86392  Main Gauche                  4607445    28.0   313   43.5   14720               14.1      100.0
+Maddoxub   damage                 2098  Dispatch                     3281657    20.0    77   41.6   42619     77        10.3       75.0
+Maddoxub   damage                    0  Melee                        3121995    19.0   364   46.7    8577
+Maddoxub   damage               185763  Pistol Shot                  2811803    17.1   159   67.9   17684     53         0.0       37.5
+Maddoxub   damage               193315  Sinister Strike               955449     5.8    88   45.5   10857     88         0.0       12.5
+Maddoxub   damage               315341  Between the Eyes              892352     5.4     7  100.0  127479      7        11.2       75.0
+Maddoxub   damage               197834  Sinister Strike               579505     3.5    53   41.5   10934
+Maddoxub   damage                 8680  Wound Poison                  194992     1.2   301   42.2     648
+Benesub    damage               383328  Final Verdict                5209601    18.7    73   47.9   71364     73        15.8       98.0
+Benesub    damage               431380  Dawnlight                    4491527    16.2   192   41.7   23393
+Benesub    damage               408385  Crusading Strikes            3998574    14.4   207   31.4   19317                9.1       64.7
+Benesub    damage                53385  Divine Storm                 3075639    11.1    71   39.4   43319     33         0.0       25.5
+Benesub    damage              1306923  Divine Arbiter               2284513     8.2    19   36.8  120238                0.0       33.3
+Benesub    damage                24275  Hammer of Wrath              2055401     7.4    37   37.8   55551     25         0.0       17.6
+Benesub    damage                20271  Judgment                     1817283     6.5    41   39.0   44324     27         0.0        5.9
+Benesub    damage               383346  Expurgation                  1688749     6.1   154   37.7   10966     71
+Benesub    damage               184575  Blade of Justice             1182735     4.3    46   41.3   25712     46        13.4       96.1
+Benesub    damage              1260251  Execution Sentence            401948     1.4     6   66.7   66991
+Gregoryub  damage                19434  Aimed Shot                   3753926    16.2    34   52.9  110410     34        17.1       93.8
+Gregoryub  damage               257045  Rapid Fire                   3734710    16.1   216   56.9   17290    219        12.8       93.8
+Gregoryub  damage               185358  Arcane Shot                  3620155    15.6    70   55.7   51716     70         0.0       37.5
+Gregoryub  damage                   75  Auto Shot                    3189373    13.8    99   75.8   32216      3         3.6       50.0
+Gregoryub  damage               257620  Multi-Shot                   2951163    12.8    58   58.6   50882     20         0.0        6.2
+Gregoryub  damage               212431  Explosive Shot               2437580    10.5    44   75.0   55400      9        17.9       93.8
+Gregoryub  damage                56641  Steady Shot                  1307331     5.6    26   61.5   50282     26
+Gregoryub  damage               269576  Master Marksman              1198503     5.2    81    0.0   14796    266         0.0       12.5
+Gregoryub  damage                53351  Kill Shot                     671664     2.9     5   80.0  134333      6
+Gregoryub  damage  pet 42717     17253  Bite                          156163     0.7    53   45.3    2946     59
+
+Deaths
+no rows
+
+Encounter notes (boss script lines, raid cooldowns)
+t     key           value  text
+0:00  cooldown    80353.0  Keelorub (dps) Time Warp
+0:00  cooldown    13750.0  Maddoxub (dps) Adrenaline Rush
+0:00  cooldown   107574.0  Wgwarrub (dps) Avatar
+0:00  cooldown    42650.0  Morgrenub (dps) Army of the Dead
+0:00  cooldown     1719.0  Hrwarrub (dps) Recklessness
+0:00  cooldown    31884.0  Gunnarub (dps) Avenging Wrath
+0:00  cooldown    31884.0  Benesub (dps) Avenging Wrath
+0:00  cooldown    19574.0  Kevynub (dps) Bestial Wrath
+0:00  cooldown   375087.0  Kozalub (dps) Dragonrage
+0:00  cooldown  1249625.0  Andersub (dps) Zenith
+0:00  cooldown   288613.0  Gregoryub (dps) Trueshot
+0:00  cooldown   102560.0  Wgdruidub (dps) Incarnation: Chosen of Elune
+0:00  cooldown   446035.0  Hrwarrub (dps) Bladestorm
+0:00  cooldown   102560.0  Sarsamub (dps) Incarnation: Chosen of Elune
+0:00  cooldown   123904.0  Andersub (dps) Invoke Xuen, the White Tiger
+0:01  cooldown   443028.0  Andersub (dps) Celestial Conduit
+0:01  cooldown   446035.0  Wgwarrub (dps) Bladestorm
+0:01  cooldown   365350.0  Wgmageub (dps) Arcane Surge
+0:01  cooldown   370553.0  Kozalub (dps) Tip the Scales
+0:01  cooldown    79206.0  Argyllub (dps) Spiritwalker's Grace
+0:02  cooldown   114050.0  Argyllub (dps) Ascendance
+0:02  cooldown   205180.0  Yvesub (dps) Summon Darkglare
+0:02  cooldown   205180.0  Joelub (dps) Summon Darkglare
+0:06  cooldown   443028.0  Jaysonub (healer) Celestial Conduit
+0:14  cooldown   107574.0  Halseyub (tank) Avatar
+0:15  cooldown  1250646.0  Wghuntub (dps) Takedown
+0:20  cooldown    51690.0  Maddoxub (dps) Killing Spree
+0:21  cooldown  1277933.0  Maddoxub (dps) Preparation
+0:30  cooldown    19574.0  Kevynub (dps) Bestial Wrath
+0:34  cooldown   388615.0  Jaysonub (healer) Restoral
+0:42  cooldown     1719.0  Hrwarrub (dps) Recklessness
+0:48  cooldown  1249625.0  Andersub (dps) Zenith
+1:00  cooldown    31884.0  Benesub (dps) Avenging Wrath
+1:00  cooldown    31884.0  Gunnarub (dps) Avenging Wrath
+1:01  cooldown    19574.0  Kevynub (dps) Bestial Wrath
+1:06  cooldown   357210.0  Kozalub (dps) Deep Breath
+1:13  cooldown   107574.0  Halseyub (tank) Avatar
+1:26  cooldown     1719.0  Hrwarrub (dps) Recklessness
+1:30  cooldown   107574.0  Wgwarrub (dps) Avatar
+1:31  cooldown   123904.0  Andersub (dps) Invoke Xuen, the White Tiger
+1:31  cooldown   446035.0  Wgwarrub (dps) Bladestorm
+1:31  cooldown   443028.0  Andersub (dps) Celestial Conduit
+1:32  cooldown    19574.0  Kevynub (dps) Bestial Wrath
+1:32  cooldown   446035.0  Hrwarrub (dps) Bladestorm
+1:35  cooldown    42650.0  Morgrenub (dps) Army of the Dead
+1:36  cooldown   365350.0  Wgmageub (dps) Arcane Surge
+1:41  cooldown   443028.0  Jaysonub (healer) Celestial Conduit
+1:45  cooldown  1250646.0  Wghuntub (dps) Takedown
+1:47  cooldown   102560.0  Wgdruidub (dps) Incarnation: Chosen of Elune
+1:48  cooldown   102560.0  Sarsamub (dps) Incarnation: Chosen of Elune
+1:48  cooldown    79206.0  Argyllub (dps) Spiritwalker's Grace
+1:59  cooldown    31884.0  Fanleyub (healer) Avenging Wrath
+2:00  cooldown   375087.0  Kozalub (dps) Dragonrage
+2:00  cooldown    31884.0  Gunnarub (dps) Avenging Wrath
+2:00  cooldown    31884.0  Benesub (dps) Avenging Wrath
+2:01  cooldown   288613.0  Gregoryub (dps) Trueshot
+2:02  cooldown    19574.0  Kevynub (dps) Bestial Wrath
+2:03  cooldown   114050.0  Argyllub (dps) Ascendance
+2:04  cooldown   205180.0  Joelub (dps) Summon Darkglare
+2:07  cooldown   205180.0  Yvesub (dps) Summon Darkglare
+2:07  cooldown     1719.0  Hrwarrub (dps) Recklessness
+2:09  cooldown   107574.0  Halseyub (tank) Avatar
+2:17  cooldown   357210.0  Kozalub (dps) Deep Breath
+2:17  cooldown  1249625.0  Andersub (dps) Zenith
+2:18  cooldown   381989.0  Maddoxub (dps) Keep It Rolling
+2:24  cooldown   363534.0  Zenetub (healer) Rewind
+2:30  cooldown    31821.0  Fanleyub (healer) Aura Mastery
+2:32  cooldown   322109.0  Andersub (dps) Touch of Death
+2:32  cooldown    19574.0  Kevynub (dps) Bestial Wrath
+2:33  cooldown    33206.0  Korbanub (healer) Pain Suppression
+2:37  cooldown    98008.0  Agdemub (healer) Spirit Link Totem
+2:51  cooldown   370553.0  Kozalub (dps) Tip the Scales
+2:52  cooldown     1719.0  Hrwarrub (dps) Recklessness
+3:00  cooldown    13750.0  Maddoxub (dps) Adrenaline Rush
+3:00  cooldown   107574.0  Wgwarrub (dps) Avatar
+3:00  cooldown    31884.0  Gunnarub (dps) Avenging Wrath
+3:00  cooldown    31884.0  Benesub (dps) Avenging Wrath
+3:01  cooldown   446035.0  Wgwarrub (dps) Bladestorm
+3:01  cooldown   123904.0  Andersub (dps) Invoke Xuen, the White Tiger
+3:02  cooldown   446035.0  Hrwarrub (dps) Bladestorm
+3:02  cooldown    51690.0  Maddoxub (dps) Killing Spree
+3:02  cooldown   443028.0  Andersub (dps) Celestial Conduit
+3:02  cooldown    19574.0  Kevynub (dps) Bestial Wrath
+3:05  cooldown    42650.0  Morgrenub (dps) Army of the Dead
+3:07  cooldown    79206.0  Argyllub (dps) Spiritwalker's Grace
+3:08  cooldown   365350.0  Wgmageub (dps) Arcane Surge
+3:11  cooldown   107574.0  Halseyub (tank) Avatar
+3:12  cooldown   443028.0  Jaysonub (healer) Celestial Conduit
+3:15  cooldown  1250646.0  Wghuntub (dps) Takedown
+3:20  cooldown   357210.0  Kozalub (dps) Deep Breath
+3:31  cooldown     1719.0  Hrwarrub (dps) Recklessness
+3:33  cooldown    19574.0  Kevynub (dps) Bestial Wrath
+3:47  cooldown  1249625.0  Andersub (dps) Zenith
+3:47  cooldown   102560.0  Wgdruidub (dps) Incarnation: Chosen of Elune
+3:48  cooldown   102560.0  Sarsamub (dps) Incarnation: Chosen of Elune
+3:59  cooldown    31884.0  Fanleyub (healer) Avenging Wrath
+4:00  cooldown    31884.0  Gunnarub (dps) Avenging Wrath
+4:00  cooldown    31884.0  Benesub (dps) Avenging Wrath
+4:01  cooldown   288613.0  Gregoryub (dps) Trueshot
+4:01  cooldown   375087.0  Kozalub (dps) Dragonrage
+4:03  cooldown   114050.0  Argyllub (dps) Ascendance
+4:04  cooldown     1719.0  Hrwarrub (dps) Recklessness
+4:04  cooldown    19574.0  Kevynub (dps) Bestial Wrath
+4:05  cooldown   322109.0  Andersub (dps) Touch of Death
+4:05  cooldown   205180.0  Joelub (dps) Summon Darkglare
+4:07  cooldown   107574.0  Halseyub (tank) Avatar
+4:08  cooldown   205180.0  Yvesub (dps) Summon Darkglare
+4:21  cooldown  1277933.0  Maddoxub (dps) Preparation
+4:30  cooldown   107574.0  Wgwarrub (dps) Avatar
+4:32  cooldown   446035.0  Wgwarrub (dps) Bladestorm
+4:33  cooldown   123904.0  Andersub (dps) Invoke Xuen, the White Tiger
+4:33  cooldown   443028.0  Andersub (dps) Celestial Conduit
+4:35  cooldown    19574.0  Kevynub (dps) Bestial Wrath
+4:36  cooldown    42650.0  Morgrenub (dps) Army of the Dead
+
+Encounter note counts
+key         n
+cooldown  114
+
+Targets
+ entry  name                max_health  health_lost  damage_all  damage_players  players%  all/lost  killed
+259555  Gore Rattle          395949568    395948093   395948093          162437       0.0       1.0       1
+268956  Ula'tek              387875872    387875872   387875872       387716771     100.0       1.0       1
+269200  Weakened Doomscale    46731960     46731960    46731960        46731960     100.0       1.0       1
+269200  Weakened Doomscale    46731960     46731960    46731960        46731960     100.0       1.0       1
+264045  Doomscale Warden      15421572     15421572    15421572        15421572     100.0       1.0       1
+264045  Doomscale Warden      15421572     15421572    15421572        15421572     100.0       1.0       1
+268164  Doomscale Egg         55578372      3461659     3461659         3461659     100.0       1.0       0
+261915  Blightscale Viper      1401961      1401961     1401961         1401961     100.0       1.0       1
+261915  Blightscale Viper      1401961      1401961     1401961         1401961     100.0       1.0       1
+263535  Blightscale Clutch     1025974      1025974     1025974         1025974     100.0       1.0       1
+263535  Blightscale Clutch     1025974      1025974     1025974         1025974     100.0       1.0       1
+263535  Blightscale Clutch     1025974       749764      749764          749764     100.0       1.0       0
+268164  Doomscale Egg         55578372       557497      557497          557497     100.0       1.0       0
+263535  Blightscale Clutch     1025974       423532      423532          423532     100.0       1.0       0
+
+check: health lost over the targets 918179351, damage_all 918179351, damage_players 522234594; player damage rows (amount only, absorbs and overkill excluded) 522234594
+reference: Warcraft Logs encounter 3492 difficulty 1, 30 kill fights; 2 live queries, 94 cached; 1.0 points
+(times PST (America/Los_Angeles; --utc for UTC); the rows: tools/telemetry/telemetry i1714 encounter 6 --json)

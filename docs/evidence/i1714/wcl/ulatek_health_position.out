@@ -1,0 +1,251 @@
+phases: [{'id': 1, 'name': 'Stage One: Fury of the Serpent Mother', 'isIntermission': False}, {'id': 2, 'name': 'Stage Two: Children of the Doomscale', 'isIntermission': False}, {'id': 3, 'name': 'Intermission: The Shattering', 'isIntermission': True}, {'id': 4, 'name': "Stage Three: Ula'tek's Ascension", 'isIntermission': False}]
+BmGVyP21jtYfdnHr#70: 402.8 s, stages start at [0.0, 153.7, 283.1, 336.5]
+  Ula'tek stage 1: first damage taken at +1.1 s into the stage
+  Ula'tek stage 1 (0-154 s): maxHitPoints [395949010] hp 395916983 -> 156348617 (per mille? first/last), damage taken 119.5 M, x 1.2 y 1599.8 (x 1.2..1.2, y 1599.8..1599.8)
+  Ula'tek stage 2: first damage taken at +89.9 s into the stage
+  Ula'tek stage 2 (154-283 s): maxHitPoints [395949010] hp 156325197 -> 78544170 (per mille? first/last), damage taken 55.2 M, x 1.2 y 1599.8 (x 1.2..1.2, y 1599.8..1599.8)
+  Ula'tek stage 3: no samples
+  Ula'tek stage 4: first damage taken at +0.0 s into the stage
+  Ula'tek stage 4 (337-403 s): maxHitPoints [395949010] hp 78542479 -> 279 (per mille? first/last), damage taken 78.5 M, x -33.5 y 1521.0 (x -33.5..32.8, y 1521.0..1521.1)
+  Gore Rattle stage 1: first damage taken at +6.6 s into the stage
+  Gore Rattle stage 1 (0-154 s): maxHitPoints [395949010] hp 390703085 -> 201329978 (per mille? first/last), damage taken 91.1 M, x -40.8 y 1553.6 (x -40.8..-40.8, y 1553.6..1553.6)
+  Gore Rattle stage 2: no samples
+  Gore Rattle stage 3: no samples
+  Gore Rattle stage 4: no samples
+  Venomous Heart stage 1: first damage taken at +136.6 s into the stage
+  Venomous Heart stage 1 (0-154 s): maxHitPoints [395949010] hp 196865580 -> 157290330 (per mille? first/last), damage taken 29.0 M, x 1.3 y 1593.9 (x 1.3..1.3, y 1593.9..1593.9)
+  Venomous Heart stage 2: first damage taken at +120.4 s into the stage
+  Venomous Heart stage 2 (154-283 s): maxHitPoints [395949010] hp 113496503 -> 79514915 (per mille? first/last), damage taken 22.6 M, x 1.3 y 1593.9 (x 1.3..1.3, y 1593.9..1593.9)
+  Venomous Heart stage 3: no samples
+  Venomous Heart stage 4: no samples
+  Doomscale Warden stage 1: no samples
+  Doomscale Warden stage 2: first damage taken at +4.2 s into the stage
+  Doomscale Warden stage 2 (154-283 s): maxHitPoints [15742551] hp 15730776 -> 0 (per mille? first/last), damage taken 31.5 M, x -97.7 y 1562.3 (x -105.2..-67.5, y 1476.4..1622.7)
+  Doomscale Warden stage 3: no samples
+  Doomscale Warden stage 4: no samples
+  Weakened Doomscale stage 1: no samples
+  Weakened Doomscale stage 2: first damage taken at +46.7 s into the stage
+  Weakened Doomscale stage 2 (154-283 s): maxHitPoints [47704700] hp 19035360 -> 0 (per mille? first/last), damage taken 38.2 M, x -98.0 y 1522.7 (x -116.7..-78.6, y 1491.9..1558.3)
+  Weakened Doomscale stage 3: no samples
+  Weakened Doomscale stage 4: no samples
+  Blightscale Rawling stage 1: first damage taken at +29.6 s into the stage
+  Blightscale Rawling stage 1 (0-154 s): maxHitPoints [2385235] hp 1906424 -> 0 (per mille? first/last), damage taken 13.4 M, x -25.1 y 1552.7 (x -29.4..-19.9, y 1544.4..1566.0)
+  Blightscale Rawling stage 2: first damage taken at +34.3 s into the stage
+  Blightscale Rawling stage 2 (154-283 s): maxHitPoints [2385235] hp 1904843 -> 0 (per mille? first/last), damage taken 7.6 M, x -70.2 y 1622.5 (x -82.9..-67.5, y 1477.7..1627.6)
+  Blightscale Rawling stage 3: first damage taken at +20.1 s into the stage
+  Blightscale Rawling stage 3 (283-337 s): maxHitPoints [2385235] hp 1876978 -> 0 (per mille? first/last), damage taken 9.5 M, x -11.8 y 1528.9 (x -13.7..-8.8, y 1527.5..1530.8)
+  Blightscale Rawling stage 4: first damage taken at +13.4 s into the stage
+  Blightscale Rawling stage 4 (337-403 s): maxHitPoints [2385235] hp 1905704 -> 0 (per mille? first/last), damage taken 7.6 M, x -9.7 y 1528.9 (x -20.3..31.5, y 1522.6..1570.6)
+  damage to other enemies: {(261915, 'Blightscale Viper'): 4293164, (263535, 'Blightscale Clutch'): 9128659}
+  stage 1 Warrior    : x median -0.8 (-13.1..30.3) y median 1577.2 (1527.0..1585.1) n 486
+  stage 1 Rogue      : x median -26.4 (-51.7..15.7) y median 1561.4 (1520.1..1587.3) n 834
+  stage 1 Paladin    : x median -17.9 (-33.0..24.7) y median 1559.7 (1535.9..1583.8) n 825
+  stage 1 DemonHunter: x median -2.3 (-32.7..18.9) y median 1576.4 (1525.9..1588.2) n 596
+  stage 1 Mage       : x median -7.0 (-22.1..1.5) y median 1561.7 (1546.5..1580.2) n 161
+  stage 1 Priest     : x median 1.9 (-11.8..17.7) y median 1554.7 (1541.4..1567.8) n 432
+  stage 1 Hunter     : x median -13.3 (-35.6..20.1) y median 1557.6 (1530.6..1582.8) n 849
+  stage 1 Shaman     : x median -8.6 (-31.3..21.2) y median 1558.7 (1537.5..1580.9) n 817
+  stage 2 Warrior    : x median -85.8 (-110.7..7.4) y median 1556.4 (1480.8..1630.9) n 282
+  stage 2 Rogue      : x median -77.8 (-114.3..7.7) y median 1559.1 (1461.0..1640.8) n 623
+  stage 2 Paladin    : x median -83.8 (-118.4..10.0) y median 1552.7 (1466.4..1620.7) n 683
+  stage 2 DemonHunter: x median -80.2 (-117.7..15.2) y median 1560.2 (1481.7..1626.8) n 409
+  stage 2 Mage       : x median -87.8 (-109.3..-6.4) y median 1557.3 (1498.7..1612.6) n 147
+  stage 2 Priest     : x median -84.0 (-108.5..-1.3) y median 1553.1 (1490.8..1605.6) n 319
+  stage 2 Hunter     : x median -81.5 (-115.7..0.3) y median 1558.7 (1473.9..1625.2) n 614
+  stage 2 Shaman     : x median -87.3 (-118.4..9.8) y median 1555.9 (1480.8..1636.9) n 620
+  stage 3 Warrior    : x median -8.9 (-23.9..25.8) y median 1542.5 (1524.5..1579.0) n 100
+  stage 3 Rogue      : x median -9.4 (-26.3..25.6) y median 1540.2 (1517.2..1584.4) n 233
+  stage 3 Paladin    : x median -6.3 (-28.1..27.4) y median 1543.0 (1515.0..1584.7) n 245
+  stage 3 DemonHunter: x median -13.7 (-32.5..24.6) y median 1542.1 (1528.7..1583.1) n 167
+  stage 3 Mage       : x median -6.4 (-22.3..23.9) y median 1543.3 (1530.5..1577.0) n 48
+  stage 3 Priest     : x median -6.0 (-21.6..-3.5) y median 1547.7 (1525.0..1574.4) n 110
+  stage 3 Hunter     : x median -10.7 (-29.4..24.7) y median 1541.5 (1524.7..1577.2) n 226
+  stage 3 Shaman     : x median -7.2 (-23.1..28.2) y median 1542.5 (1517.3..1577.8) n 231
+  stage 4 Warrior    : x median -20.6 (-29.0..22.8) y median 1529.8 (1519.1..1573.1) n 202
+  stage 4 Rogue      : x median -13.8 (-29.4..29.6) y median 1527.9 (1515.5..1566.3) n 453
+  stage 4 Paladin    : x median -8.7 (-27.3..31.0) y median 1532.4 (1516.0..1576.1) n 465
+  stage 4 DemonHunter: x median -15.5 (-27.1..28.1) y median 1532.3 (1515.5..1583.5) n 327
+  stage 4 Mage       : x median -16.8 (-31.2..19.3) y median 1534.6 (1529.7..1549.0) n 87
+  stage 4 Priest     : x median -6.7 (-18.9..4.5) y median 1527.5 (1525.7..1533.8) n 220
+  stage 4 Hunter     : x median -11.3 (-27.7..30.8) y median 1539.6 (1516.8..1576.5) n 439
+  stage 4 Shaman     : x median -5.4 (-20.7..25.6) y median 1532.2 (1520.6..1563.4) n 443
+  melee swings on Ula'tek: 1781, distance p10 14.9 p50 20.5 p90 24.6 max 38.8
+  melee swings on Gore Rattle: 779, distance p10 12.2 p50 14.0 p90 15.3 max 16.3
+  melee swings on Venomous Heart: 177, distance p10 8.3 p50 12.5 p90 17.1 max 22.7
+  melee swings on Doomscale Warden: 222, distance p10 2.3 p50 5.0 p90 50.4 max 143.9
+  melee swings on Weakened Doomscale: 181, distance p10 2.8 p50 5.5 p90 9.2 max 13.0
+  melee swings on Blightscale Rawling: 97, distance p10 1.8 p50 3.5 p90 8.9 max 47.1
+phases: [{'id': 1, 'name': 'Stage One: Fury of the Serpent Mother', 'isIntermission': False}, {'id': 2, 'name': 'Stage Two: Children of the Doomscale', 'isIntermission': False}, {'id': 3, 'name': 'Intermission: The Shattering', 'isIntermission': True}, {'id': 4, 'name': "Stage Three: Ula'tek's Ascension", 'isIntermission': False}]
+aBwxZ4p8VydjXRMq#19: 402.2 s, stages start at [0.0, 156.7, 279.9, 334.3]
+  Ula'tek stage 1: first damage taken at +0.8 s into the stage
+  Ula'tek stage 1 (0-157 s): maxHitPoints [395949010] hp 395923651 -> 153534779 (per mille? first/last), damage taken 111.9 M, x 1.2 y 1599.8 (x 1.2..1.2, y 1599.8..1599.8)
+  Ula'tek stage 2: first damage taken at +74.9 s into the stage
+  Ula'tek stage 2 (157-280 s): maxHitPoints [395949010] hp 153534218 -> 77179437 (per mille? first/last), damage taken 72.8 M, x 1.2 y 1599.8 (x 1.2..1.2, y 1599.8..1599.8)
+  Ula'tek stage 3: no samples
+  Ula'tek stage 4: first damage taken at +0.0 s into the stage
+  Ula'tek stage 4 (334-402 s): maxHitPoints [395949010] hp 77167546 -> 2351 (per mille? first/last), damage taken 77.2 M, x -33.5 y 1521.0 (x -33.5..32.8, y 1521.0..1521.1)
+  Gore Rattle stage 1: first damage taken at +7.1 s into the stage
+  Gore Rattle stage 1 (0-157 s): maxHitPoints [395949010] hp 393564706 -> 222871880 (per mille? first/last), damage taken 91.7 M, x 39.9 y 1553.3 (x 39.9..39.9, y 1553.3..1553.3)
+  Gore Rattle stage 2: no samples
+  Gore Rattle stage 3: no samples
+  Gore Rattle stage 4: no samples
+  Venomous Heart stage 1: first damage taken at +136.6 s into the stage
+  Venomous Heart stage 1 (0-157 s): maxHitPoints [395949010] hp 217464047 -> 156390810 (per mille? first/last), damage taken 38.8 M, x 1.3 y 1593.9 (x 1.3..1.3, y 1593.9..1593.9)
+  Venomous Heart stage 2: first damage taken at +120.4 s into the stage
+  Venomous Heart stage 2 (157-280 s): maxHitPoints [395949010] hp 86932463 -> 80096013 (per mille? first/last), damage taken 3.6 M, x 1.3 y 1593.9 (x 1.3..1.3, y 1593.9..1593.9)
+  Venomous Heart stage 3: no samples
+  Venomous Heart stage 4: no samples
+  Doomscale Warden stage 1: no samples
+  Doomscale Warden stage 2: first damage taken at +5.4 s into the stage
+  Doomscale Warden stage 2 (157-280 s): maxHitPoints [15742551] hp 15728059 -> 0 (per mille? first/last), damage taken 31.5 M, x -61.2 y 1479.8 (x -105.2..-57.9, y 1466.3..1634.6)
+  Doomscale Warden stage 3: no samples
+  Doomscale Warden stage 4: no samples
+  Weakened Doomscale stage 1: no samples
+  Weakened Doomscale stage 2: first damage taken at +55.2 s into the stage
+  Weakened Doomscale stage 2 (157-280 s): maxHitPoints [47704700] hp 19071668 -> 0 (per mille? first/last), damage taken 38.2 M, x -97.5 y 1555.3 (x -116.8..-92.6, y 1548.9..1560.8)
+  Weakened Doomscale stage 3: no samples
+  Weakened Doomscale stage 4: no samples
+  Blightscale Rawling stage 1: first damage taken at +29.9 s into the stage
+  Blightscale Rawling stage 1 (0-157 s): maxHitPoints [2385235] hp 1901784 -> 0 (per mille? first/last), damage taken 11.4 M, x 21.4 y 1552.1 (x 10.2..31.0, y 1541.9..1565.3)
+  Blightscale Rawling stage 2: first damage taken at +21.6 s into the stage
+  Blightscale Rawling stage 2 (157-280 s): maxHitPoints [2385235] hp 1845363 -> 0 (per mille? first/last), damage taken 11.3 M, x -67.8 y 1484.2 (x -75.2..-62.0, y 1470.7..1630.7)
+  Blightscale Rawling stage 3: first damage taken at +20.2 s into the stage
+  Blightscale Rawling stage 3 (280-334 s): maxHitPoints [2385235] hp 1899928 -> 0 (per mille? first/last), damage taken 9.5 M, x 14.4 y 1531.5 (x 11.2..20.5, y 1527.2..1542.3)
+  Blightscale Rawling stage 4: first damage taken at +13.2 s into the stage
+  Blightscale Rawling stage 4 (334-402 s): maxHitPoints [2385235] hp 1900658 -> 0 (per mille? first/last), damage taken 7.6 M, x 0.3 y 1537.8 (x -30.0..30.9, y 1522.0..1572.0)
+  damage to other enemies: {(261915, 'Blightscale Viper'): 2862282, (263535, 'Blightscale Clutch'): 10485760}
+  stage 1 Rogue      : x median 13.2 (-33.4..31.6) y median 1567.6 (1523.2..1583.9) n 155
+  stage 1 DeathKnight: x median 27.6 (-46.8..35.2) y median 1553.5 (1537.0..1589.6) n 384
+  stage 1 Paladin    : x median 7.8 (-40.3..31.6) y median 1565.5 (1521.6..1584.5) n 1005
+  stage 1 DemonHunter: x median 21.7 (-48.9..26.8) y median 1557.1 (1520.1..1580.7) n 171
+  stage 1 Mage       : x median 12.9 (-50.2..26.9) y median 1554.1 (1521.7..1587.7) n 779
+  stage 1 Warlock    : x median 0.3 (-41.6..24.7) y median 1559.6 (1545.5..1573.5) n 224
+  stage 1 Priest     : x median 5.3 (-9.5..25.3) y median 1549.2 (1520.2..1568.2) n 606
+  stage 1 Hunter     : x median 17.2 (-30.8..28.6) y median 1553.1 (1524.4..1580.5) n 372
+  stage 1 Druid      : x median 14.9 (-19.1..19.4) y median 1543.4 (1532.0..1573.2) n 187
+  stage 1 Shaman     : x median 11.0 (-12.9..32.7) y median 1552.8 (1535.1..1563.9) n 185
+  stage 2 Rogue      : x median -65.7 (-106.2..-0.1) y median 1553.3 (1477.4..1584.6) n 123
+  stage 2 DeathKnight: x median -60.6 (-109.1..11.9) y median 1558.7 (1461.3..1641.5) n 210
+  stage 2 Paladin    : x median -60.5 (-116.7..14.3) y median 1557.1 (1464.1..1635.7) n 738
+  stage 2 DemonHunter: x median -66.6 (-108.1..0.8) y median 1555.1 (1478.4..1579.2) n 129
+  stage 2 Mage       : x median -68.5 (-112.2..18.8) y median 1561.7 (1485.1..1643.3) n 561
+  stage 2 Warlock    : x median -57.7 (-107.2..-0.1) y median 1554.8 (1499.5..1560.8) n 134
+  stage 2 Priest     : x median -62.8 (-110.7..-2.7) y median 1551.5 (1483.1..1571.1) n 405
+  stage 2 Hunter     : x median -69.0 (-110.6..18.1) y median 1564.1 (1546.8..1634.7) n 245
+  stage 2 Druid      : x median -71.9 (-103.4..-16.2) y median 1562.7 (1552.8..1615.0) n 141
+  stage 2 Shaman     : x median -63.4 (-105.2..-15.4) y median 1555.3 (1472.1..1563.9) n 131
+  stage 3 Rogue      : x median -17.0 (-38.3..25.3) y median 1547.5 (1528.0..1584.9) n 57
+  stage 3 DeathKnight: x median 9.3 (-27.4..26.7) y median 1550.2 (1526.3..1587.0) n 116
+  stage 3 Paladin    : x median -0.4 (-32.3..26.8) y median 1555.9 (1522.4..1586.3) n 345
+  stage 3 DemonHunter: x median -4.5 (-20.9..24.3) y median 1544.8 (1526.4..1581.1) n 53
+  stage 3 Mage       : x median -5.5 (-30.7..27.2) y median 1554.3 (1523.1..1588.9) n 209
+  stage 3 Warlock    : x median -1.7 (-24.5..26.5) y median 1550.5 (1531.0..1574.6) n 54
+  stage 3 Priest     : x median -1.8 (-26.3..19.7) y median 1555.6 (1519.8..1572.9) n 166
+  stage 3 Hunter     : x median -1.3 (-34.6..22.4) y median 1545.4 (1528.9..1582.5) n 109
+  stage 3 Druid      : x median -7.8 (-33.5..23.6) y median 1549.5 (1528.0..1568.1) n 66
+  stage 3 Shaman     : x median 9.4 (-25.0..22.2) y median 1545.7 (1528.7..1570.8) n 57
+  stage 4 Rogue      : x median -8.2 (-22.9..24.2) y median 1525.6 (1518.8..1534.4) n 68
+  stage 4 DeathKnight: x median -16.6 (-38.4..30.7) y median 1539.4 (1521.5..1573.0) n 121
+  stage 4 Paladin    : x median -15.6 (-35.6..32.5) y median 1535.3 (1520.0..1576.8) n 432
+  stage 4 DemonHunter: x median -10.2 (-27.3..23.5) y median 1537.0 (1518.1..1564.6) n 81
+  stage 4 Mage       : x median -9.5 (-33.9..25.9) y median 1547.0 (1529.8..1585.7) n 334
+  stage 4 Warlock    : x median -17.8 (-24.0..21.9) y median 1562.3 (1558.0..1574.0) n 68
+  stage 4 Priest     : x median -15.5 (-24.7..24.5) y median 1544.0 (1526.0..1574.7) n 251
+  stage 4 Hunter     : x median -6.1 (-27.6..27.3) y median 1531.0 (1518.1..1571.9) n 148
+  stage 4 Druid      : x median -21.6 (-28.0..-13.4) y median 1548.1 (1541.7..1564.0) n 76
+  stage 4 Shaman     : x median -10.8 (-15.6..-2.5) y median 1535.3 (1530.3..1538.8) n 64
+  melee swings on Ula'tek: 945, distance p10 15.9 p50 21.9 p90 25.5 max 32.3
+  melee swings on Gore Rattle: 297, distance p10 8.3 p50 14.3 p90 15.6 max 19.9
+  melee swings on Venomous Heart: 25, distance p10 11.9 p50 15.7 p90 19.2 max 19.9
+  melee swings on Doomscale Warden: 76, distance p10 2.1 p50 4.9 p90 151.8 max 156.5
+  melee swings on Weakened Doomscale: 44, distance p10 2.8 p50 5.2 p90 7.7 max 19.1
+  melee swings on Blightscale Rawling: 45, distance p10 2.4 p50 5.1 p90 14.1 max 147.8
+phases: [{'id': 1, 'name': 'Stage One: Fury of the Serpent Mother', 'isIntermission': False}, {'id': 2, 'name': 'Stage Two: Children of the Doomscale', 'isIntermission': False}, {'id': 3, 'name': 'Intermission: The Shattering', 'isIntermission': True}, {'id': 4, 'name': "Stage Three: Ula'tek's Ascension", 'isIntermission': False}]
+2jkxD84TMAcB3yCp#15: 401.9 s, stages start at [0.0, 162.7, 288.7, 343.3]
+  Ula'tek stage 1: first damage taken at +1.2 s into the stage
+  Ula'tek stage 1 (0-163 s): maxHitPoints [391643136] hp 391633291 -> 152592982 (per mille? first/last), damage taken 126.4 M, x 1.2 y 1599.8 (x 1.2..1.2, y 1599.8..1599.8)
+  Ula'tek stage 2: first damage taken at +73.8 s into the stage
+  Ula'tek stage 2 (163-289 s): maxHitPoints [391643136] hp 152585737 -> 76687062 (per mille? first/last), damage taken 68.1 M, x 1.2 y 1599.8 (x 1.2..1.2, y 1599.8..1599.8)
+  Ula'tek stage 3: no samples
+  Ula'tek stage 4: first damage taken at +0.0 s into the stage
+  Ula'tek stage 4 (343-402 s): maxHitPoints [391643136] hp 76673006 -> 5757 (per mille? first/last), damage taken 77.0 M, x -33.5 y 1521.0 (x -33.5..-33.5, y 1521.0..1521.0)
+  Gore Rattle stage 1: first damage taken at +5.5 s into the stage
+  Gore Rattle stage 1 (0-163 s): maxHitPoints [391643136] hp 391594576 -> 234306114 (per mille? first/last), damage taken 67.4 M, x -40.8 y 1553.6 (x -40.8..-40.8, y 1553.6..1553.6)
+  Gore Rattle stage 2: no samples
+  Gore Rattle stage 3: no samples
+  Gore Rattle stage 4: no samples
+  Venomous Heart stage 1: first damage taken at +136.6 s into the stage
+  Venomous Heart stage 1 (0-163 s): maxHitPoints [391643136] hp 230915422 -> 153343879 (per mille? first/last), damage taken 46.0 M, x 1.3 y 1593.9 (x 1.3..1.3, y 1593.9..1593.9)
+  Venomous Heart stage 2: first damage taken at +120.4 s into the stage
+  Venomous Heart stage 2 (163-289 s): maxHitPoints [391643136] hp 91739412 -> 77479323 (per mille? first/last), damage taken 8.2 M, x 1.3 y 1593.9 (x 1.3..1.3, y 1593.9..1593.9)
+  Venomous Heart stage 3: no samples
+  Venomous Heart stage 4: no samples
+  Doomscale Warden stage 1: no samples
+  Doomscale Warden stage 2: first damage taken at +3.1 s into the stage
+  Doomscale Warden stage 2 (163-289 s): maxHitPoints [15742551] hp 15740129 -> 0 (per mille? first/last), damage taken 31.6 M, x -102.9 y 1554.2 (x -105.2..-64.7, y 1475.7..1586.3)
+  Doomscale Warden stage 3: no samples
+  Doomscale Warden stage 4: no samples
+  Weakened Doomscale stage 1: no samples
+  Weakened Doomscale stage 2: first damage taken at +47.8 s into the stage
+  Weakened Doomscale stage 2 (163-289 s): maxHitPoints [45981751] hp 18390079 -> 0 (per mille? first/last), damage taken 36.9 M, x -116.6 y 1553.9 (x -116.9..-106.8, y 1548.9..1558.8)
+  Weakened Doomscale stage 3: no samples
+  Weakened Doomscale stage 4: no samples
+  Blightscale Rawling stage 1: first damage taken at +29.7 s into the stage
+  Blightscale Rawling stage 1 (0-163 s): maxHitPoints [2359296] hp 1779573 -> 0 (per mille? first/last), damage taken 9.6 M, x -25.9 y 1561.1 (x -29.6..-15.5, y 1541.3..1565.8)
+  Blightscale Rawling stage 2: first damage taken at +38.1 s into the stage
+  Blightscale Rawling stage 2 (163-289 s): maxHitPoints [2359296] hp 1652072 -> 0 (per mille? first/last), damage taken 11.0 M, x -73.6 y 1553.6 (x -117.2..-62.6, y 1470.7..1627.6)
+  Blightscale Rawling stage 3: first damage taken at +20.0 s into the stage
+  Blightscale Rawling stage 3 (289-343 s): maxHitPoints [2359296] hp 1884228 -> 0 (per mille? first/last), damage taken 9.4 M, x -23.1 y 1543.9 (x -27.3..-20.7, y 1539.2..1544.7)
+  Blightscale Rawling stage 4: first damage taken at +12.9 s into the stage
+  Blightscale Rawling stage 4 (343-402 s): maxHitPoints [2359296] hp 1885661 -> 0 (per mille? first/last), damage taken 3.8 M, x -18.9 y 1531.2 (x -30.2..11.1, y 1525.3..1543.4)
+  damage to other enemies: {(261915, 'Blightscale Viper'): 6553600, (263535, 'Blightscale Clutch'): 6291456}
+  stage 1 Warrior    : x median -12.6 (-32.5..20.9) y median 1563.8 (1521.1..1585.4) n 612
+  stage 1 Rogue      : x median -8.5 (-34.6..9.4) y median 1578.0 (1522.9..1584.9) n 403
+  stage 1 DeathKnight: x median -0.8 (-30.7..20.1) y median 1575.5 (1526.4..1582.0) n 312
+  stage 1 Paladin    : x median -1.8 (-61.7..13.7) y median 1577.1 (1524.1..1583.6) n 491
+  stage 1 DemonHunter: x median -29.9 (-74.8..16.6) y median 1553.2 (1543.6..1585.8) n 177
+  stage 1 Mage       : x median -9.2 (-36.3..29.1) y median 1557.9 (1520.2..1578.8) n 857
+  stage 1 Warlock    : x median 2.4 (-22.8..11.0) y median 1558.8 (1547.7..1568.2) n 162
+  stage 1 Hunter     : x median -10.6 (-29.3..19.0) y median 1543.7 (1529.5..1565.1) n 417
+  stage 1 Evoker     : x median -9.1 (-33.1..19.2) y median 1558.7 (1518.3..1578.4) n 623
+  stage 1 Druid      : x median -28.7 (-33.2..-3.4) y median 1563.7 (1523.5..1579.8) n 205
+  stage 1 Shaman     : x median -1.2 (-62.5..17.1) y median 1558.4 (1524.5..1589.0) n 372
+  stage 2 Warrior    : x median -71.5 (-118.6..12.4) y median 1557.3 (1462.7..1628.0) n 413
+  stage 2 Rogue      : x median -71.2 (-120.4..7.9) y median 1557.9 (1546.0..1640.0) n 284
+  stage 2 DeathKnight: x median -67.0 (-118.3..14.4) y median 1564.0 (1548.0..1624.6) n 278
+  stage 2 Paladin    : x median -73.0 (-121.3..2.0) y median 1557.2 (1479.2..1640.2) n 247
+  stage 2 DemonHunter: x median -76.2 (-105.8..1.3) y median 1543.4 (1473.7..1585.4) n 75
+  stage 2 Mage       : x median -67.4 (-117.3..22.0) y median 1553.4 (1464.4..1612.6) n 618
+  stage 2 Warlock    : x median -64.4 (-144.7..-18.6) y median 1562.1 (1550.7..1564.9) n 137
+  stage 2 Hunter     : x median -62.4 (-107.7..-2.5) y median 1558.8 (1540.2..1617.1) n 292
+  stage 2 Evoker     : x median -72.1 (-108.2..5.0) y median 1562.8 (1547.3..1624.4) n 411
+  stage 2 Druid      : x median -70.1 (-112.8..-14.6) y median 1572.4 (1549.5..1628.2) n 143
+  stage 2 Shaman     : x median -73.3 (-110.7..6.0) y median 1557.9 (1485.2..1631.1) n 266
+  stage 3 Warrior    : x median -0.3 (-24.0..21.9) y median 1539.0 (1515.7..1577.7) n 180
+  stage 3 Rogue      : x median -0.5 (-27.7..17.6) y median 1542.3 (1520.7..1588.7) n 125
+  stage 3 DeathKnight: x median 2.8 (-26.1..29.6) y median 1541.2 (1517.7..1578.9) n 113
+  stage 3 Paladin    : x median -7.8 (-22.4..15.3) y median 1535.3 (1524.0..1560.3) n 70
+  stage 3 DemonHunter: x median 1.8 (-23.4..36.5) y median 1542.5 (1527.5..1560.5) n 50
+  stage 3 Mage       : x median -5.2 (-28.0..56.8) y median 1541.4 (1522.7..1576.6) n 264
+  stage 3 Warlock    : x median -4.5 (-25.2..17.9) y median 1531.9 (1523.3..1568.0) n 44
+  stage 3 Hunter     : x median -6.5 (-23.0..23.6) y median 1539.5 (1515.6..1567.1) n 117
+  stage 3 Evoker     : x median 1.8 (-30.6..20.8) y median 1541.4 (1521.9..1580.6) n 182
+  stage 3 Druid      : x median -9.8 (-30.4..26.5) y median 1544.0 (1528.2..1578.4) n 68
+  stage 3 Shaman     : x median -5.5 (-21.6..32.7) y median 1543.1 (1525.9..1573.7) n 107
+  stage 4 Warrior    : x median -20.6 (-30.8..14.5) y median 1534.2 (1515.3..1563.7) n 227
+  stage 4 Rogue      : x median -22.8 (-29.2..10.9) y median 1530.9 (1524.0..1537.9) n 137
+  stage 4 DeathKnight: x median -14.7 (-31.4..10.7) y median 1527.5 (1520.0..1560.1) n 167
+  stage 4 Paladin    : x median -5.4 (-23.7..11.0) y median 1530.3 (1521.7..1536.9) n 164
+  stage 4 DemonHunter: x median -22.5 (-23.6..10.2) y median 1531.0 (1525.7..1533.6) n 39
+  stage 4 Mage       : x median 6.6 (-34.3..19.3) y median 1528.2 (1521.4..1569.6) n 347
+  stage 4 Warlock    : x median 7.8 (6.9..18.3) y median 1525.4 (1523.3..1528.6) n 67
+  stage 4 Hunter     : x median -11.3 (-30.7..15.0) y median 1538.6 (1527.5..1546.5) n 127
+  stage 4 Evoker     : x median 4.4 (-21.0..12.3) y median 1529.7 (1518.5..1560.1) n 205
+  stage 4 Druid      : x median -18.9 (-21.9..12.1) y median 1526.3 (1524.9..1529.2) n 62
+  stage 4 Shaman     : x median -10.2 (-18.2..19.4) y median 1533.7 (1525.8..1539.1) n 141
+  melee swings on Ula'tek: 1978, distance p10 14.4 p50 19.8 p90 25.2 max 29.8
+  melee swings on Gore Rattle: 599, distance p10 9.0 p50 10.2 p90 14.2 max 17.8
+  melee swings on Venomous Heart: 161, distance p10 9.9 p50 14.4 p90 21.5 max 21.5
+  melee swings on Doomscale Warden: 193, distance p10 2.2 p50 3.8 p90 9.8 max 89.1
+  melee swings on Weakened Doomscale: 80, distance p10 2.9 p50 3.9 p90 6.9 max 7.6
+  melee swings on Blightscale Rawling: 105, distance p10 2.4 p50 4.3 p90 79.4 max 150.1
