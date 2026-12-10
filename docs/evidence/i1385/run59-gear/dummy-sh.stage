@@ -1,0 +1,211 @@
+# Dummy windows: the run 59 gear on the roster's Fury, Elemental and Windwalker, three of each.
+defaults
+  level 90
+  goal none
+
+bot Hrwarrsha haranir alliance male warrior fury  # gear: BPykARhv8zpmDZC9 fight 1, item level 327
+  spec fury
+  gear
+    head=,id=271456,bonus_id=13695/13692/13698/12846,enchant_id=8017,gem_id=240900
+    neck=,id=268265,bonus_id=6652/13668/13334/13987/12846,gem_id=240983/240900
+    shoulder=,id=271454,bonus_id=13334/13694/6652/13697/12846,enchant_id=7999
+    back=,id=268253,bonus_id=6652/13662/13334/12854
+    chest=,id=271459,bonus_id=12846/13334/6652/13690/13698/1574,enchant_id=7987
+    wrist=,id=237834,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8793/13836/13696,gem_id=240892
+    hands=,id=159413,bonus_id=13440/6652/13662/12699/12846
+    waist=,id=159418,bonus_id=13440/6652/13696/13662/12699/12846
+    legs=,id=271455,bonus_id=13334/6652/13708/13693/13698/12854,enchant_id=8159
+    feet=,id=271458,bonus_id=13334/6652/12854/1587,enchant_id=7963
+    finger1=,id=252258,bonus_id=13440/6652/13668/12699/12846,enchant_id=7967,gem_id=240892
+    finger2=,id=272150,bonus_id=6652/13668/12846,enchant_id=7967,gem_id=240900
+    trinket1=,id=270175,bonus_id=6652/13334/12854
+    trinket2=,id=270165,bonus_id=42/13334/12854
+    main_hand=,id=268213,bonus_id=6652/13334/12854,enchant_id=8689
+    off_hand=,id=237846,bonus_id=12214/13667/12497/13751/14004/13771/8960/8793/13836,enchant_id=8689
+  at 0 -8747 358.6 101.4
+  .bots teleport Hrwarrsha -8747 358.6 101.4 0
+  .bots target Hrwarrsha victim spawn 850249
+
+bot Hrwarrshb haranir alliance male warrior fury  # gear: BPykARhv8zpmDZC9 fight 1, item level 327
+  spec fury
+  gear
+    head=,id=271456,bonus_id=13695/13692/13698/12846,enchant_id=8017,gem_id=240900
+    neck=,id=268265,bonus_id=6652/13668/13334/13987/12846,gem_id=240983/240900
+    shoulder=,id=271454,bonus_id=13334/13694/6652/13697/12846,enchant_id=7999
+    back=,id=268253,bonus_id=6652/13662/13334/12854
+    chest=,id=271459,bonus_id=12846/13334/6652/13690/13698/1574,enchant_id=7987
+    wrist=,id=237834,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8793/13836/13696,gem_id=240892
+    hands=,id=159413,bonus_id=13440/6652/13662/12699/12846
+    waist=,id=159418,bonus_id=13440/6652/13696/13662/12699/12846
+    legs=,id=271455,bonus_id=13334/6652/13708/13693/13698/12854,enchant_id=8159
+    feet=,id=271458,bonus_id=13334/6652/12854/1587,enchant_id=7963
+    finger1=,id=252258,bonus_id=13440/6652/13668/12699/12846,enchant_id=7967,gem_id=240892
+    finger2=,id=272150,bonus_id=6652/13668/12846,enchant_id=7967,gem_id=240900
+    trinket1=,id=270175,bonus_id=6652/13334/12854
+    trinket2=,id=270165,bonus_id=42/13334/12854
+    main_hand=,id=268213,bonus_id=6652/13334/12854,enchant_id=8689
+    off_hand=,id=237846,bonus_id=12214/13667/12497/13751/14004/13771/8960/8793/13836,enchant_id=8689
+  at 0 -8747 358.6 101.4
+  .bots teleport Hrwarrshb -8747 358.6 101.4 0
+  .bots target Hrwarrshb victim spawn 850249
+
+bot Hrwarrshc haranir alliance male warrior fury  # gear: BPykARhv8zpmDZC9 fight 1, item level 327
+  spec fury
+  gear
+    head=,id=271456,bonus_id=13695/13692/13698/12846,enchant_id=8017,gem_id=240900
+    neck=,id=268265,bonus_id=6652/13668/13334/13987/12846,gem_id=240983/240900
+    shoulder=,id=271454,bonus_id=13334/13694/6652/13697/12846,enchant_id=7999
+    back=,id=268253,bonus_id=6652/13662/13334/12854
+    chest=,id=271459,bonus_id=12846/13334/6652/13690/13698/1574,enchant_id=7987
+    wrist=,id=237834,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8793/13836/13696,gem_id=240892
+    hands=,id=159413,bonus_id=13440/6652/13662/12699/12846
+    waist=,id=159418,bonus_id=13440/6652/13696/13662/12699/12846
+    legs=,id=271455,bonus_id=13334/6652/13708/13693/13698/12854,enchant_id=8159
+    feet=,id=271458,bonus_id=13334/6652/12854/1587,enchant_id=7963
+    finger1=,id=252258,bonus_id=13440/6652/13668/12699/12846,enchant_id=7967,gem_id=240892
+    finger2=,id=272150,bonus_id=6652/13668/12846,enchant_id=7967,gem_id=240900
+    trinket1=,id=270175,bonus_id=6652/13334/12854
+    trinket2=,id=270165,bonus_id=42/13334/12854
+    main_hand=,id=268213,bonus_id=6652/13334/12854,enchant_id=8689
+    off_hand=,id=237846,bonus_id=12214/13667/12497/13751/14004/13771/8960/8793/13836,enchant_id=8689
+  at 0 -8747 358.6 101.4
+  .bots teleport Hrwarrshc -8747 358.6 101.4 0
+  .bots target Hrwarrshc victim spawn 850249
+
+bot Anderssha human male monk windwalker  # gear: 2brDq7Av16BxFhnj fight 2, item level 329
+  spec windwalker
+  gear
+    head=,id=271519,bonus_id=13334/6652/12854/13696/13847/13692/13698/1587,enchant_id=8017
+    neck=,id=268265,bonus_id=6652/13668/13334/13987/12854,gem_id=240983/240898
+    shoulder=,id=271517,bonus_id=6652/13440/13694/13697/12846,enchant_id=8001
+    back=,id=271514,bonus_id=13334/6652/12854/1587
+    chest=,id=271522,bonus_id=13334/6652/13690/13698/12846,enchant_id=7987
+    wrist=,id=244576,bonus_id=12214/13667/12497/13751/14001/8960/12384/8793/13836/13696
+    hands=,id=271520,bonus_id=6652/13440/13691/13697/12854
+    waist=,id=271516,bonus_id=6652/13335/13696/12854
+    legs=,id=268225,bonus_id=6652/13662/13334/12854,enchant_id=8159
+    feet=,id=244569,bonus_id=12214/13667/12497/13751/14001/8960/12384/8791/13836,enchant_id=7963
+    finger1=,id=158366,bonus_id=13440/6652/13668/12699/12846,enchant_id=7967,gem_id=240898
+    finger2=,id=252258,bonus_id=13440/6652/13668/12699/12846,enchant_id=7967,gem_id=240898
+    trinket1=,id=270173,bonus_id=6652/13334/12846
+    trinket2=,id=270175,bonus_id=6652/13334/12854/13696
+    main_hand=,id=268215,bonus_id=6652/13334/13846/12854,enchant_id=8689
+  at 0 -8746.2 335.5 101.4
+  .bots teleport Anderssha -8746.2 335.5 101.4 0
+  .bots target Anderssha victim spawn 850244
+
+bot Andersshb human male monk windwalker  # gear: 2brDq7Av16BxFhnj fight 2, item level 329
+  spec windwalker
+  gear
+    head=,id=271519,bonus_id=13334/6652/12854/13696/13847/13692/13698/1587,enchant_id=8017
+    neck=,id=268265,bonus_id=6652/13668/13334/13987/12854,gem_id=240983/240898
+    shoulder=,id=271517,bonus_id=6652/13440/13694/13697/12846,enchant_id=8001
+    back=,id=271514,bonus_id=13334/6652/12854/1587
+    chest=,id=271522,bonus_id=13334/6652/13690/13698/12846,enchant_id=7987
+    wrist=,id=244576,bonus_id=12214/13667/12497/13751/14001/8960/12384/8793/13836/13696
+    hands=,id=271520,bonus_id=6652/13440/13691/13697/12854
+    waist=,id=271516,bonus_id=6652/13335/13696/12854
+    legs=,id=268225,bonus_id=6652/13662/13334/12854,enchant_id=8159
+    feet=,id=244569,bonus_id=12214/13667/12497/13751/14001/8960/12384/8791/13836,enchant_id=7963
+    finger1=,id=158366,bonus_id=13440/6652/13668/12699/12846,enchant_id=7967,gem_id=240898
+    finger2=,id=252258,bonus_id=13440/6652/13668/12699/12846,enchant_id=7967,gem_id=240898
+    trinket1=,id=270173,bonus_id=6652/13334/12846
+    trinket2=,id=270175,bonus_id=6652/13334/12854/13696
+    main_hand=,id=268215,bonus_id=6652/13334/13846/12854,enchant_id=8689
+  at 0 -8746.2 335.5 101.4
+  .bots teleport Andersshb -8746.2 335.5 101.4 0
+  .bots target Andersshb victim spawn 850244
+
+bot Andersshc human male monk windwalker  # gear: 2brDq7Av16BxFhnj fight 2, item level 329
+  spec windwalker
+  gear
+    head=,id=271519,bonus_id=13334/6652/12854/13696/13847/13692/13698/1587,enchant_id=8017
+    neck=,id=268265,bonus_id=6652/13668/13334/13987/12854,gem_id=240983/240898
+    shoulder=,id=271517,bonus_id=6652/13440/13694/13697/12846,enchant_id=8001
+    back=,id=271514,bonus_id=13334/6652/12854/1587
+    chest=,id=271522,bonus_id=13334/6652/13690/13698/12846,enchant_id=7987
+    wrist=,id=244576,bonus_id=12214/13667/12497/13751/14001/8960/12384/8793/13836/13696
+    hands=,id=271520,bonus_id=6652/13440/13691/13697/12854
+    waist=,id=271516,bonus_id=6652/13335/13696/12854
+    legs=,id=268225,bonus_id=6652/13662/13334/12854,enchant_id=8159
+    feet=,id=244569,bonus_id=12214/13667/12497/13751/14001/8960/12384/8791/13836,enchant_id=7963
+    finger1=,id=158366,bonus_id=13440/6652/13668/12699/12846,enchant_id=7967,gem_id=240898
+    finger2=,id=252258,bonus_id=13440/6652/13668/12699/12846,enchant_id=7967,gem_id=240898
+    trinket1=,id=270173,bonus_id=6652/13334/12846
+    trinket2=,id=270175,bonus_id=6652/13334/12854/13696
+    main_hand=,id=268215,bonus_id=6652/13334/13846/12854,enchant_id=8689
+  at 0 -8746.2 335.5 101.4
+  .bots teleport Andersshc -8746.2 335.5 101.4 0
+  .bots target Andersshc victim spawn 850244
+
+bot Argyllsha dwarf male shaman elemental  # gear: wtZ4vr8F6n2CcPAV fight 4, item level 327
+  spec elemental
+  gear
+    head=,id=271483,bonus_id=6652/13335/13696/13692/13698/12854,enchant_id=8017
+    neck=,id=268265,bonus_id=6652/13668/13334/13987/12854,gem_id=240983/240892
+    shoulder=,id=271481,bonus_id=13333/13694/6652/13697/12846,enchant_id=8001
+    back=,id=251132,bonus_id=13440/40/13662/12699/12846
+    chest=,id=271486,bonus_id=13334/6652/13846/12854/13690/13698/1587,enchant_id=7987
+    shirt=,id=42360
+    wrist=,id=244584,bonus_id=12214/13667/12497/13751/14001/8960/12384/8793/13836/13696
+    hands=,id=271484,bonus_id=6652/13440/13691/13697/12846
+    waist=,id=251155,bonus_id=13440/6652/13696/13662/12699/12846
+    legs=,id=244582,bonus_id=12214/13667/12497/13751/14001/8791/13836,enchant_id=7935
+    feet=,id=244577,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836,enchant_id=7963
+    finger1=,id=251136,bonus_id=13440/6652/13668/12699/12846,enchant_id=7967,gem_id=240898
+    finger2=,id=273792,bonus_id=13440/6652/13668/12699/12846,enchant_id=7967,gem_id=240898
+    trinket1=,id=273796,bonus_id=13440/6652/12699/12854
+    trinket2=,id=250214,bonus_id=13440/6652/12699/12846
+    main_hand=,id=237838,bonus_id=12214/13667/12497/13751/14001/8793/13836,enchant_id=8689
+    off_hand=,id=268262,bonus_id=6652/13335/12854
+  at 0 -8744 358.0 101.4
+  .bots teleport Argyllsha -8744 358.0 101.4 0
+  .bots target Argyllsha victim spawn 850249
+
+bot Argyllshb dwarf male shaman elemental  # gear: wtZ4vr8F6n2CcPAV fight 4, item level 327
+  spec elemental
+  gear
+    head=,id=271483,bonus_id=6652/13335/13696/13692/13698/12854,enchant_id=8017
+    neck=,id=268265,bonus_id=6652/13668/13334/13987/12854,gem_id=240983/240892
+    shoulder=,id=271481,bonus_id=13333/13694/6652/13697/12846,enchant_id=8001
+    back=,id=251132,bonus_id=13440/40/13662/12699/12846
+    chest=,id=271486,bonus_id=13334/6652/13846/12854/13690/13698/1587,enchant_id=7987
+    shirt=,id=42360
+    wrist=,id=244584,bonus_id=12214/13667/12497/13751/14001/8960/12384/8793/13836/13696
+    hands=,id=271484,bonus_id=6652/13440/13691/13697/12846
+    waist=,id=251155,bonus_id=13440/6652/13696/13662/12699/12846
+    legs=,id=244582,bonus_id=12214/13667/12497/13751/14001/8791/13836,enchant_id=7935
+    feet=,id=244577,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836,enchant_id=7963
+    finger1=,id=251136,bonus_id=13440/6652/13668/12699/12846,enchant_id=7967,gem_id=240898
+    finger2=,id=273792,bonus_id=13440/6652/13668/12699/12846,enchant_id=7967,gem_id=240898
+    trinket1=,id=273796,bonus_id=13440/6652/12699/12854
+    trinket2=,id=250214,bonus_id=13440/6652/12699/12846
+    main_hand=,id=237838,bonus_id=12214/13667/12497/13751/14001/8793/13836,enchant_id=8689
+    off_hand=,id=268262,bonus_id=6652/13335/12854
+  at 0 -8744 358.0 101.4
+  .bots teleport Argyllshb -8744 358.0 101.4 0
+  .bots target Argyllshb victim spawn 850249
+
+bot Argyllshc dwarf male shaman elemental  # gear: wtZ4vr8F6n2CcPAV fight 4, item level 327
+  spec elemental
+  gear
+    head=,id=271483,bonus_id=6652/13335/13696/13692/13698/12854,enchant_id=8017
+    neck=,id=268265,bonus_id=6652/13668/13334/13987/12854,gem_id=240983/240892
+    shoulder=,id=271481,bonus_id=13333/13694/6652/13697/12846,enchant_id=8001
+    back=,id=251132,bonus_id=13440/40/13662/12699/12846
+    chest=,id=271486,bonus_id=13334/6652/13846/12854/13690/13698/1587,enchant_id=7987
+    shirt=,id=42360
+    wrist=,id=244584,bonus_id=12214/13667/12497/13751/14001/8960/12384/8793/13836/13696
+    hands=,id=271484,bonus_id=6652/13440/13691/13697/12846
+    waist=,id=251155,bonus_id=13440/6652/13696/13662/12699/12846
+    legs=,id=244582,bonus_id=12214/13667/12497/13751/14001/8791/13836,enchant_id=7935
+    feet=,id=244577,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836,enchant_id=7963
+    finger1=,id=251136,bonus_id=13440/6652/13668/12699/12846,enchant_id=7967,gem_id=240898
+    finger2=,id=273792,bonus_id=13440/6652/13668/12699/12846,enchant_id=7967,gem_id=240898
+    trinket1=,id=273796,bonus_id=13440/6652/12699/12854
+    trinket2=,id=250214,bonus_id=13440/6652/12699/12846
+    main_hand=,id=237838,bonus_id=12214/13667/12497/13751/14001/8793/13836,enchant_id=8689
+    off_hand=,id=268262,bonus_id=6652/13335/12854
+  at 0 -8744 358.0 101.4
+  .bots teleport Argyllshc -8744 358.0 101.4 0
+  .bots target Argyllshc victim spawn 850249
