@@ -445,6 +445,10 @@ namespace
     // 50-78 yd from the platform's floor (Dungar Longdrink 352 stands 51 yd from it, the street below 47 yd from the far
     // mouth), past the earlier 40 yd.
     constexpr float NAV_LINK_CONSIDER_YD = 80.0f;
+    // A one-way link's near mouth this close (3D) is also a candidate when its far mouth lies this close to the target:
+    // a teleport pad on a tower's top floor serves a room below that nothing else reaches, and the pad stands farther
+    // than NAV_LINK_CONSIDER_YD from the streets round the tower. The far side's path must still reach the target.
+    constexpr float NAV_LINK_ONE_WAY_CONSIDER_YD = 160.0f;
     constexpr float NAV_LINK_FLOOR_YD = 3.0f;       // a target this far above/below the bot is on another floor
     constexpr float NAV_LINK_GAIN_YD = 2.0f;        // the far side's path must end this much closer to the target
     constexpr uint32 NAV_LINK_COOLDOWN_MS = 10000;  // a crossed link is not crossed back within this
@@ -695,7 +699,9 @@ namespace
         std::vector<Mouth> mouths;
         for (BotDungeonMgr::NavLink const& link : links)
         {
-            if (bot->GetExactDist(link.Ax, link.Ay, link.Az) <= NAV_LINK_CONSIDER_YD)
+            float const nearYd = bot->GetExactDist(link.Ax, link.Ay, link.Az);
+            if (nearYd <= NAV_LINK_CONSIDER_YD || (OneWayNavLink(link) && nearYd <= NAV_LINK_ONE_WAY_CONSIDER_YD
+                && G3D::Vector3(link.Bx - x, link.By - y, link.Bz - z).length() <= NAV_LINK_ONE_WAY_CONSIDER_YD))
                 mouths.push_back({ &link, link.Ax, link.Ay, link.Az, link.Bx, link.By, link.Bz });
             if (link.Bidirectional && !OneWayNavLink(link) && bot->GetExactDist(link.Bx, link.By, link.Bz) <= NAV_LINK_CONSIDER_YD)
                 mouths.push_back({ &link, link.Bx, link.By, link.Bz, link.Ax, link.Ay, link.Az });
