@@ -41,7 +41,7 @@ namespace Battlenet
         TC_GAME_API bool GetName(uint32 accountId, std::string& name);
         TC_GAME_API uint32 GetIdByGameAccount(uint32 gameAccountId);
         [[nodiscard]] TC_GAME_API QueryCallback GetIdByGameAccountAsync(uint32 gameAccountId);
-        TC_GAME_API uint8 GetMaxIndex(uint32 accountId);
+        TC_GAME_API uint16 GetMaxIndex(uint32 accountId);
 
         TC_GAME_API std::string GetSrpUsername(std::string name);
     }

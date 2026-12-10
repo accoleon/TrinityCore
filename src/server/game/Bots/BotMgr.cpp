@@ -126,9 +126,12 @@ namespace
 
 namespace
 {
+    // The highest game account index on one Battle.net account (`account.battlenet_index` is a smallint unsigned).
+    constexpr uint16 BOT_MAX_GAME_ACCOUNT_INDEX = 65535;
+
     // Game accounts are named "<bnetAccountId>#<index>" (see
     // Battlenet::AccountMgr::CreateBattlenetAccount / AccountMgr::CreateAccount).
-    std::string MakeGameAccountName(uint32 bnetAccountId, uint8 index)
+    std::string MakeGameAccountName(uint32 bnetAccountId, uint16 index)
     {
         return std::to_string(bnetAccountId) + "#" + std::to_string(index);
     }
@@ -1750,11 +1753,18 @@ uint32 BotMgr::EnsureBotGameAccount(uint32 bnetAccountId, std::string const& ema
     }
 
     // 3) Otherwise create a fresh game account for this bot.
-    uint8 index = Battlenet::AccountMgr::GetMaxIndex(bnetAccountId) + 1;
+    uint32 index = uint32(Battlenet::AccountMgr::GetMaxIndex(bnetAccountId)) + 1;
     // The index an asynchronous allocation is committing is taken, though the row is not readable yet.
     if (_allocatingIndex.first == bnetAccountId && index <= _allocatingIndex.second)
         index = _allocatingIndex.second + 1;
-    gameAccountName = MakeGameAccountName(bnetAccountId, index);
+    if (index > BOT_MAX_GAME_ACCOUNT_INDEX)
+    {
+        BotEvent("Pool", "roster", "create_failed").By(by).Str("reason", "game_account").Str("name", botName)
+            .Str("error", "the shared bot Battle.net account has no free game account index").Emit();
+        gameAccountName.clear();
+        return 0;
+    }
+    gameAccountName = MakeGameAccountName(bnetAccountId, uint16(index));
     std::string gameAccountPassword = password.substr(0, MAX_PASS_STR);
     AccountOpResult createResult = sAccountMgr->CreateAccount(gameAccountName, gameAccountPassword, email, bnetAccountId, index);
     if (createResult != AccountOpResult::AOR_OK)
@@ -1806,21 +1816,8 @@ BotCreationResult BotMgr::CreateBot(std::string const& name, uint8 race, uint8 c
 {
     BotCreationResult result;
 
-    std::string email = sConfigMgr->GetStringDefault("Bot.Test.Email", "bot@bot");
+    std::string const email = sConfigMgr->GetStringDefault("Bot.Test.Email", "bot@bot");
     std::string const password = sConfigMgr->GetStringDefault("Bot.Test.Password", "bot");
-
-    // A Battle.net account holds at most 255 game accounts (the index is a
-    // uint8), so a pool past that overflows onto "<k>.<email>" accounts.
-    for (uint32 k = 0; k < 64; ++k)
-    {
-        std::string const candidate = k ? Trinity::StringFormat("{}.{}", k, email) : email;
-        uint32 const bnetId = Battlenet::AccountMgr::GetId(candidate);
-        if (!bnetId || Battlenet::AccountMgr::GetMaxIndex(bnetId) < 250)
-        {
-            email = candidate;
-            break;
-        }
-    }
 
     std::string normalizedName = name;
     if (!normalizePlayerName(normalizedName))
@@ -2065,7 +2062,7 @@ void BotMgr::AllocateBotAccount()
 
         struct Candidate { uint32 Id; std::string Name; };
         uint32 bnetId = 0;
-        uint8 maxIndex = 0;
+        uint16 maxIndex = 0;
         std::vector<Candidate> accounts;
         do
         {
@@ -2074,7 +2071,7 @@ void BotMgr::AllocateBotAccount()
             if (fields[1].IsNull())
                 continue;
             accounts.push_back({ fields[1].GetUInt32(), fields[2].GetString() });
-            maxIndex = std::max<uint8>(maxIndex, fields[3].GetUInt8());
+            maxIndex = std::max<uint16>(maxIndex, fields[3].GetUInt16());
         } while (result->NextRow());
         _accountInFlight->BnetAccountId = bnetId;
 
@@ -2082,12 +2079,12 @@ void BotMgr::AllocateBotAccount()
         {
             // A new game account at the Battle.net account's next index, committed asynchronously, its id read back. The
             // index is held in `_allocatingIndex` until then, so `EnsureBotGameAccount` never takes it.
-            if (maxIndex >= 255)
+            if (maxIndex >= BOT_MAX_GAME_ACCOUNT_INDEX)
             {
                 FinishBotAccount("the shared bot Battle.net account has no free game account index");
                 return;
             }
-            uint8 const index = maxIndex + 1;
+            uint16 const index = maxIndex + 1;
             _allocatingIndex = { bnetId, index };
             std::string name = MakeGameAccountName(bnetId, index);
             std::string pass = password.substr(0, MAX_PASS_STR);

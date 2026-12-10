@@ -309,7 +309,7 @@ public:
             return false;
         }
 
-        uint8 index = Battlenet::AccountMgr::GetMaxIndex(accountId) + 1;
+        uint16 index = Battlenet::AccountMgr::GetMaxIndex(accountId) + 1;
         std::string accountName = std::to_string(accountId) + '#' + std::to_string(uint32(index));
 
         // Generate random hex string for password, these accounts must not be logged on with GRUNT

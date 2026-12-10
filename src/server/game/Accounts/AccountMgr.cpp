@@ -44,7 +44,7 @@ AccountMgr* AccountMgr::instance()
     return &instance;
 }
 
-AccountOpResult AccountMgr::CreateAccount(std::string username, std::string password, std::string email /*= ""*/, uint32 bnetAccountId /*= 0*/, uint8 bnetIndex /*= 0*/)
+AccountOpResult AccountMgr::CreateAccount(std::string username, std::string password, std::string email /*= ""*/, uint32 bnetAccountId /*= 0*/, uint16 bnetIndex /*= 0*/)
 {
     if (utf8length(username) > MAX_ACCOUNT_STR[sWorld->getBoolConfig(CONFIG_EXTENDED_ACCOUNT_NAME_LENGTH_LIMIT)] || username.length() > MAX_ACCOUNT_NAME_BYTES)
         return AccountOpResult::AOR_NAME_TOO_LONG;                           // username's too long
@@ -71,7 +71,7 @@ AccountOpResult AccountMgr::CreateAccount(std::string username, std::string pass
     if (bnetAccountId && bnetIndex)
     {
         stmt->setUInt32(5, bnetAccountId);
-        stmt->setUInt8(6, bnetIndex);
+        stmt->setUInt16(6, bnetIndex);
     }
     else
     {
