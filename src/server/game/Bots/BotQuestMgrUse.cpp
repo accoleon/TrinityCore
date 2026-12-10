@@ -6643,6 +6643,10 @@ bool BotQuestMgr::UseOverrideBarOnQuestCreature(Player* bot, State& state, Quest
             .UInt("item", item->GetEntry()).UInt("spell", spellId).UInt("override", chosen->Bar.OverrideId)
             .UInt("objective", chosen->Objective->ID).UInt("cast_result", uint32(result)).Bool("bar_up", barUp)
             .Bool("in_fight", only != nullptr).Emit();
+        // The bar goes when the bot moves, attacks or takes damage: its spell is pressed on the next tick, not after
+        // the retry throttle.
+        if (result == SPELL_CAST_OK)
+            state.LastItemUseMs = 0;
         if (!barUp || !bot->GetSpellHistory()->IsReady(chosen->Spell) || bot->HasUnitState(UNIT_STATE_CASTING))
             return true;
     }
