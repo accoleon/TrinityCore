@@ -314,19 +314,76 @@ struct spell_dh_shattered_souls_base_lesser
             && SpellScriptBase::ValidateSpellInfo(VengeanceSpells);
     }
 
-    static void CreateFragments(Unit* source, Unit* dh, int32 count)
+    static void CreateFragments(Unit* source, Unit* dh, int32 count, std::string_view origin = "other")
     {
         std::span<DemonHunterSpells const> spells = HavocSpells;
         if (Player* player = dh->ToPlayer())
         {
             if (player->GetPrimarySpecialization() == ChrSpecialization::DemonHunterDevourer)
+            {
                 spells = DevourerSpells;
+                if (count > 0)
+                    TC_LOG_INFO("spells.cast", "Devourer: {} soul fragments +{} from {}{}", dh->GetName(), count, origin,
+                        dh->HasAura(SPELL_DH_VOID_METAMORPHOSIS_BUFF) ? " in the form" : "");
+            }
             else if (player->GetPrimarySpecialization() == ChrSpecialization::DemonHunterVengeance)
                 spells = VengeanceSpells;
         }
 
         for (int32 i = 0; i < count; ++i)
             source->CastSpell(dh, Trinity::Containers::SelectRandomContainerElement(spells), TRIGGERED_DONT_REPORT_CAST_ERROR);
+    }
+};
+
+// Reap, Cull and Eradicate gather the caster's nearby soul fragments: Shattered Souls effect 1 souls, plus Moment of
+// Craving's effect 0 while it lasts (the gather spends it). Returns the souls gathered, which Soulshaper turns into damage.
+struct spell_dh_devourer_reap_gather
+{
+    static constexpr uint32 ShatteredSouls = 1227619;
+    static constexpr uint32 MomentOfCravingBuff = 1238495;
+    static constexpr uint32 SoulFragment = 1223412;
+    static constexpr uint32 ConsumeSoul = 1223423;
+    static constexpr uint32 Soulshaper = 1238739;
+
+    static int32 Gather(Unit* caster, Spell const* reap)
+    {
+        AuraEffect const* shattered = caster->GetAuraEffect(ShatteredSouls, EFFECT_1);
+        if (!shattered)
+            return 0;
+
+        int32 maxSouls = shattered->GetAmountAsInt();
+        if (AuraEffect const* craving = caster->GetAuraEffect(MomentOfCravingBuff, EFFECT_0))
+            maxSouls += craving->GetAmountAsInt();
+        caster->RemoveAurasDueToSpell(MomentOfCravingBuff);
+
+        float const range = reap->GetSpellInfo()->GetMaxRange();
+        std::vector<AreaTrigger*> soulFragments = caster->GetAreaTriggers(SoulFragment);
+        Trinity::Containers::EraseIf(soulFragments, [caster, range](AreaTrigger const* at) { return !at->IsWithinDist(caster, range); });
+        if (soulFragments.size() > size_t(maxSouls))
+            soulFragments.resize(maxSouls);
+
+        for (AreaTrigger* soulFragment : soulFragments)
+        {
+            caster->CastSpell(soulFragment->GetPosition(), ConsumeSoul, CastSpellExtraArgsInit{
+                .TriggerFlags = TRIGGERED_IGNORE_CAST_IN_PROGRESS | TRIGGERED_DONT_REPORT_CAST_ERROR,
+                .TriggeringSpell = reap
+            });
+            soulFragment->Remove();
+        }
+
+        TC_LOG_INFO("spells.cast", "Devourer: {} {} gathers {} of up to {} souls", caster->GetName(), reap->GetSpellInfo()->Id,
+            soulFragments.size(), maxSouls);
+        return int32(soulFragments.size());
+    }
+
+    // Soulshaper: each gathered soul adds its effect 0 percent to the strike the gather fires.
+    static void ApplySoulshaper(Unit const* caster, Spell const* damage, float& pctMod)
+    {
+        int32 const* souls = std::any_cast<int32>(&damage->m_customArg);
+        if (!souls || *souls <= 0)
+            return;
+        if (AuraEffect const* soulshaper = caster->GetAuraEffect(Soulshaper, EFFECT_0))
+            AddPct(pctMod, *souls * soulshaper->GetAmount());
     }
 };
 
@@ -787,7 +844,6 @@ class spell_dh_collective_anguish_eye_beam : public AuraScript
 
 // 473662 - Consume: 1261710 Fury
 // 1217610 - Devour: 1288123 Fury
-// 1226019 - Reap: 1261679 Fury
 class spell_dh_consume_energize : public SpellScript
 {
 public:
@@ -878,9 +934,11 @@ class spell_dh_cull : public SpellScript
 
     void HandleDamage(SpellEffIndex /*effIndex*/) const
     {
+        int32 const souls = spell_dh_devourer_reap_gather::Gather(GetCaster(), GetSpell());
         GetCaster()->CastSpell(GetHitUnit(), SPELL_DH_CULL_DAMAGE, CastSpellExtraArgsInit{
             .TriggerFlags = TRIGGERED_IGNORE_CAST_IN_PROGRESS | TRIGGERED_DONT_REPORT_CAST_ERROR,
-            .TriggeringSpell = GetSpell()
+            .TriggeringSpell = GetSpell(),
+            .CustomArg = souls
         });
     }
 
@@ -1403,10 +1461,12 @@ class spell_dh_eradicate : public SpellScript
     void HandleDamage(SpellEffIndex /*effIndex*/) const
     {
         Unit* caster = GetCaster();
+        int32 const souls = spell_dh_devourer_reap_gather::Gather(caster, GetSpell());
         caster->CastSpell(GetHitUnit(), caster->HasAura(SPELL_DH_VOID_METAMORPHOSIS_BUFF)
             ? SPELL_DH_ERADICATE_DAMAGE_METAMORPHOSIS : SPELL_DH_ERADICATE_DAMAGE, CastSpellExtraArgsInit{
             .TriggerFlags = TRIGGERED_IGNORE_CAST_IN_PROGRESS | TRIGGERED_DONT_REPORT_CAST_ERROR,
-            .TriggeringSpell = GetSpell()
+            .TriggeringSpell = GetSpell(),
+            .CustomArg = souls
         });
     }
 
@@ -1945,7 +2005,7 @@ class spell_dh_hungering_slash_damage : public SpellScript
     {
         // fragments are spawned only once
         if (GetUnitTargetIndexForEffect(GetHitUnit()->GetGUID(), effIndex) == 0)
-            spell_dh_shattered_souls_base_lesser::CreateFragments(GetHitUnit(), GetCaster(), urand(1, 2));
+            spell_dh_shattered_souls_base_lesser::CreateFragments(GetHitUnit(), GetCaster(), urand(1, 2), "Hungering Slash");
     }
 
     void Register() override
@@ -2341,9 +2401,11 @@ class spell_dh_reap : public SpellScript
 
     void HandleDamage(SpellEffIndex /*effIndex*/) const
     {
+        int32 const souls = spell_dh_devourer_reap_gather::Gather(GetCaster(), GetSpell());
         GetCaster()->CastSpell(GetHitUnit(), SPELL_DH_REAP_DAMAGE, CastSpellExtraArgsInit{
             .TriggerFlags = TRIGGERED_IGNORE_CAST_IN_PROGRESS | TRIGGERED_DONT_REPORT_CAST_ERROR,
-            .TriggeringSpell = GetSpell()
+            .TriggeringSpell = GetSpell(),
+            .CustomArg = souls
         });
     }
 
@@ -2593,71 +2655,63 @@ private:
 };
 
 // 1227619 - Shattered Souls
+// Effect 0: a damaging hit shatters a soul at the effect's percent chance, one point above the spell data (SimulationCraft's
+// measured rate), Void Ray's ticks at Waste Not's effect 0 percent more, split over the ticks' targets. Effect 2: Consume
+// and Devour shatter souls. Reap, Cull and Eradicate gather the souls in their own scripts (spell_dh_devourer_reap_gather).
 class spell_dh_shattered_souls_devourer : public AuraScript
 {
+    static constexpr uint32 WasteNot = 1223918;
+    static constexpr uint32 VoidRayTick = 1213649;
+    static constexpr uint32 VoidRayTickMetamorphosis = 1214595;
+
     bool Validate(SpellInfo const* /*spellInfo*/) override
     {
         return spell_dh_shattered_souls_base_lesser::Validate()
             && ValidateSpellInfo({ SPELL_DH_SOUL_FRAGMENT_DEVOURER });
     }
 
-    static bool CheckProc(AuraScript const&, AuraEffect const* aurEff, ProcEventInfo const& /*eventInfo*/)
+    static bool CheckProc(AuraScript const&, AuraEffect const* aurEff, ProcEventInfo const& eventInfo)
     {
-        return roll_chance(aurEff->GetAmount());
-    }
+        DamageInfo const* damage = eventInfo.GetDamageInfo();
+        SpellInfo const* spell = eventInfo.GetSpellInfo();
+        if (!damage || !damage->GetDamage() || !spell)
+            return false;
 
-    static bool CheckReapSoulGatheringProc(AuraScript const&, AuraEffect const* /*aurEff*/, ProcEventInfo const& eventInfo)
-    {
-        // Eradicate, Reap and Cull
-        return eventInfo.GetSpellInfo()->IsAffected(SPELLFAMILY_DEMON_HUNTER, { 0x0, 0x0, 0x0, 0x40 });
+        float chance = aurEff->GetAmount() + 1.0f;
+        if (spell->Id == VoidRayTick || spell->Id == VoidRayTickMetamorphosis)
+        {
+            if (AuraEffect const* wasteNot = eventInfo.GetActor()->GetAuraEffect(WasteNot, EFFECT_0))
+                AddPct(chance, wasteNot->GetAmount());
+            if (Spell const* tick = eventInfo.GetProcSpell())
+                chance /= float(std::max<int64>(1, tick->GetUnitTargetCountForEffect(EFFECT_0)));
+        }
+        return roll_chance(chance);
     }
 
     static bool CheckConsumeProc(AuraScript const&, AuraEffect const* /*aurEff*/, ProcEventInfo const& eventInfo)
     {
-        return eventInfo.GetSpellInfo()->IsAffected(SPELLFAMILY_DEMON_HUNTER, { 0x0, 0x0, 0x0, 0x2 });
+        Spell const* spell = eventInfo.GetProcSpell();
+        return spell && !spell->IsTriggered()
+            && eventInfo.GetSpellInfo()->IsAffected(SPELLFAMILY_DEMON_HUNTER, { 0x0, 0x0, 0x0, 0x2 });
     }
 
     static void HandleProc(AuraScript const&, AuraEffect const* /*aurEff*/, ProcEventInfo const& eventInfo)
     {
-        spell_dh_shattered_souls_base_lesser::CreateFragments(eventInfo.GetActionTarget(), eventInfo.GetActor(), 1);
-    }
-
-    static void HandleSoulsGathering(AuraScript const&, AuraEffect const* aurEff, ProcEventInfo const& eventInfo)
-    {
-        Unit* caster = eventInfo.GetActor();
-        float range = eventInfo.GetSpellInfo()->GetMaxRange();
-
-        std::vector<AreaTrigger*> soulFragments = caster->GetAreaTriggers(SPELL_DH_SOUL_FRAGMENT_DEVOURER);
-        Trinity::Containers::EraseIf(soulFragments, [caster, range](AreaTrigger const* at) { return !at->IsWithinDist(caster, range); });
-        if (soulFragments.empty())
-            return;
-
-        uint32 maxTargets = aurEff->GetAmountAsInt();
-        if (soulFragments.size() > maxTargets)
-            soulFragments.resize(maxTargets);
-
-        for (AreaTrigger* soulFragment : soulFragments)
-        {
-            caster->CastSpell(soulFragment->GetPosition(), SPELL_DH_CONSUME_SOUL_DEVOURER, CastSpellExtraArgsInit{
-                .TriggerFlags = TRIGGERED_IGNORE_CAST_IN_PROGRESS | TRIGGERED_DONT_REPORT_CAST_ERROR,
-                .TriggeringSpell = eventInfo.GetProcSpell()
-            });
-            soulFragment->Remove();
-        }
+        spell_dh_shattered_souls_base_lesser::CreateFragments(eventInfo.GetActionTarget(), eventInfo.GetActor(), 1,
+            Trinity::StringFormat("a hit of {}", eventInfo.GetSpellInfo() ? eventInfo.GetSpellInfo()->Id : 0));
     }
 
     static void HandleConsumeProc(AuraScript const&, AuraEffect const* aurEff, ProcEventInfo const& eventInfo)
     {
-        spell_dh_shattered_souls_base_lesser::CreateFragments(eventInfo.GetActionTarget(), eventInfo.GetActor(), aurEff->GetAmountAsInt());
+        spell_dh_shattered_souls_base_lesser::CreateFragments(eventInfo.GetActionTarget(), eventInfo.GetActor(), aurEff->GetAmountAsInt(),
+            "Consume");
     }
 
     void Register() override
     {
         DoCheckEffectProc += AuraCheckEffectProcFn(spell_dh_shattered_souls_devourer::CheckProc, EFFECT_0, SPELL_AURA_DUMMY);
-        DoCheckEffectProc += AuraCheckEffectProcFn(spell_dh_shattered_souls_devourer::CheckReapSoulGatheringProc, EFFECT_1, SPELL_AURA_DUMMY);
         DoCheckEffectProc += AuraCheckEffectProcFn(spell_dh_shattered_souls_devourer::CheckConsumeProc, EFFECT_2, SPELL_AURA_DUMMY);
         OnEffectProc += AuraEffectProcFn(spell_dh_shattered_souls_devourer::HandleProc, EFFECT_0, SPELL_AURA_DUMMY);
-        OnEffectProc += AuraEffectProcFn(spell_dh_shattered_souls_devourer::HandleSoulsGathering, EFFECT_1, SPELL_AURA_DUMMY);
         OnEffectProc += AuraEffectProcFn(spell_dh_shattered_souls_devourer::HandleConsumeProc, EFFECT_2, SPELL_AURA_DUMMY);
     }
 };
@@ -3373,20 +3427,25 @@ class spell_dh_voidglare_boon : public AuraScript
 // 473728 - Void Ray
 class spell_dh_void_ray : public AuraScript
 {
+    static constexpr uint32 VoidRayDamageMetamorphosis = 1214595;
+
     bool Validate(SpellInfo const* /*spellInfo*/) override
     {
-        return ValidateSpellInfo({ SPELL_DH_VOID_RAY_DAMAGE });
+        return ValidateSpellInfo({ SPELL_DH_VOID_RAY_DAMAGE, VoidRayDamageMetamorphosis });
     }
 
     void HandleEffectPeriodic(AuraEffect const* aurEff) const
     {
-        // in Void Metamorphosis the beam no longer consumes Fury
+        // in Void Metamorphosis the beam ticks with its own damage spell and no longer consumes Fury
         if (Unit* caster = GetCaster())
-            caster->CastSpell(nullptr, SPELL_DH_VOID_RAY_DAMAGE, CastSpellExtraArgsInit{
+        {
+            bool const metamorphosis = caster->HasAura(SPELL_DH_VOID_METAMORPHOSIS_BUFF);
+            caster->CastSpell(nullptr, metamorphosis ? VoidRayDamageMetamorphosis : SPELL_DH_VOID_RAY_DAMAGE, CastSpellExtraArgsInit{
                 .TriggerFlags = TRIGGERED_IGNORE_CAST_IN_PROGRESS | TRIGGERED_DONT_REPORT_CAST_ERROR
-                    | (caster->HasAura(SPELL_DH_VOID_METAMORPHOSIS_BUFF) ? TRIGGERED_IGNORE_POWER_COST : TRIGGERED_NONE),
+                    | (metamorphosis ? TRIGGERED_IGNORE_POWER_COST : TRIGGERED_NONE),
                 .TriggeringAura = aurEff
             });
+        }
     }
 
     void Register() override
@@ -3512,6 +3571,9 @@ namespace DevourerVoidMetamorphosis
     static constexpr uint32 Demonsurge           = 1245496; // overrides The Hunt and Voidblade in the form
     static constexpr uint32 TheHunt              = 1246167;
     static constexpr uint32 VoidRay              = 473728;
+    static constexpr uint32 StarFragments        = 1240204; // effect 0: soul fragments per Collapsing Star
+    static constexpr uint32 EmptinessTalent      = 1242492; // effect 0: the haste cap, a hundredth of it per soul
+    static constexpr uint32 Emptiness            = 1242504; // one stack per soul harvested in the form
 
     static void GrantCollapsingStar(Unit* caster)
     {
@@ -3545,9 +3607,14 @@ namespace DevourerVoidMetamorphosis
     {
         if (caster->HasAura(SPELL_DH_VOID_METAMORPHOSIS_BUFF))
         {
+            if (caster->HasAura(EmptinessTalent))
+                AddStack(caster, Emptiness);
             if (!caster->HasAura(CollapsingStarTalent))
                 return;
             AddStack(caster, CollapsingStarCounter);
+            Aura const* counter = caster->GetAura(CollapsingStarCounter, caster->GetGUID());
+            TC_LOG_INFO("spells.cast", "Devourer: {} harvests a soul in the form (Collapsing Star counter {})", caster->GetName(),
+                counter ? counter->GetStackAmount() : 0);
             SpendCountedCollapsingStar(caster);
             return;
         }
@@ -3604,7 +3671,7 @@ class spell_dh_void_metamorphosis : public SpellScript
         if (AuraEffect const* midnight = caster->GetAuraEffect(DevourerVoidMetamorphosis::MidnightTalent, EFFECT_0))
         {
             if (Unit* victim = caster->GetVictim())
-                spell_dh_shattered_souls_base_lesser::CreateFragments(victim, caster, midnight->GetAmountAsInt());
+                spell_dh_shattered_souls_base_lesser::CreateFragments(victim, caster, midnight->GetAmountAsInt(), "Midnight");
             DevourerVoidMetamorphosis::GrantCollapsingStar(caster);
         }
 
@@ -3638,6 +3705,7 @@ class spell_dh_void_metamorphosis_buff : public AuraScript
         target->RemoveAurasDueToSpell(DevourerVoidMetamorphosis::CollapsingStarCounter);
         target->RemoveAurasDueToSpell(DevourerVoidMetamorphosis::CollapsingStarReady);
         target->RemoveAurasDueToSpell(DevourerVoidMetamorphosis::Demonsurge);
+        target->RemoveAurasDueToSpell(DevourerVoidMetamorphosis::Emptiness);
         Spell const* generic = target->GetCurrentSpell(CURRENT_GENERIC_SPELL);
         Spell const* channel = target->GetCurrentSpell(CURRENT_CHANNELED_SPELL);
         TC_LOG_INFO("spells.cast", "Devourer: {} leaves Void Metamorphosis after {} ms at {} Fury, remove mode {}, casting {} channeling {}",
@@ -3752,7 +3820,7 @@ class spell_dh_entropy : public AuraScript
         if (!target->IsInCombat())
             return;
         Unit* source = target->GetVictim() ? target->GetVictim() : target;
-        spell_dh_shattered_souls_base_lesser::CreateFragments(source, target, aurEff->GetAmountAsInt());
+        spell_dh_shattered_souls_base_lesser::CreateFragments(source, target, aurEff->GetAmountAsInt(), "Entropy");
     }
 
     void Register() override
@@ -3784,6 +3852,9 @@ class spell_dh_collapsing_star : public SpellScript
         Unit* caster = GetCaster();
         caster->RemoveAurasDueToSpell(DevourerVoidMetamorphosis::CollapsingStarReady);
         DevourerVoidMetamorphosis::SpendCountedCollapsingStar(caster);
+        if (AuraEffect const* starFragments = caster->GetAuraEffect(DevourerVoidMetamorphosis::StarFragments, EFFECT_0))
+            if (Unit* target = GetExplTargetUnit())
+                spell_dh_shattered_souls_base_lesser::CreateFragments(target, caster, starFragments->GetAmountAsInt(), "Star Fragments");
         if (caster->HasAura(DevourerVoidMetamorphosis::VoidScarredHunt))
             caster->GetSpellHistory()->ResetCooldown(DevourerVoidMetamorphosis::TheHunt, true);
     }
@@ -3818,6 +3889,43 @@ class spell_dh_collapsing_star_damage : public SpellScript
     }
 };
 
+// 1242504 - Emptiness: each stack is a hundredth of Emptiness's effect 0 haste
+class spell_dh_emptiness : public AuraScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellEffect({ { DevourerVoidMetamorphosis::EmptinessTalent, EFFECT_0 } });
+    }
+
+    void CalcAmount(AuraEffect const* /*aurEff*/, SpellEffectValue& amount, bool& canBeRecalculated) const
+    {
+        canBeRecalculated = true;
+        amount = 0;
+        if (Unit* caster = GetCaster())
+            if (AuraEffect const* talent = caster->GetAuraEffect(DevourerVoidMetamorphosis::EmptinessTalent, EFFECT_0))
+                amount = talent->GetAmount() / 100.0f * GetStackAmount();
+    }
+
+    void Register() override
+    {
+        DoEffectCalcAmount += AuraEffectCalcAmountFn(spell_dh_emptiness::CalcAmount, EFFECT_0, SPELL_AURA_MOD_MELEE_RANGED_CASTING_HASTE);
+    }
+};
+
+// 1225823 - Reap, 1245455 - Cull, 1225827 - Eradicate, 1279200 - Eradicate: Soulshaper
+class spell_dh_soulshaper : public SpellScript
+{
+    void HandleSoulshaper(SpellEffectInfo const& /*effectInfo*/, Unit const* /*victim*/, int32 const& /*damage*/, int32 const& /*flatMod*/, float& pctMod) const
+    {
+        spell_dh_devourer_reap_gather::ApplySoulshaper(GetCaster(), GetSpell(), pctMod);
+    }
+
+    void Register() override
+    {
+        CalcDamage += SpellCalcDamageFn(spell_dh_soulshaper::HandleSoulshaper);
+    }
+};
+
 void AddSC_demon_hunter_spell_scripts()
 {
     RegisterSpellScript(spell_dh_army_unto_oneself);
@@ -3837,7 +3945,6 @@ void AddSC_demon_hunter_spell_scripts()
     RegisterSpellScript(spell_dh_collective_anguish_eye_beam);
     RegisterSpellScriptWithArgs(spell_dh_consume_energize, "spell_dh_consume_energize", SPELL_DH_CONSUME_ENERGIZE);
     RegisterSpellScriptWithArgs(spell_dh_consume_energize, "spell_dh_devour_energize", SPELL_DH_DEVOUR_ENERGIZE);
-    RegisterSpellScriptWithArgs(spell_dh_consume_energize, "spell_dh_reap_energize", SPELL_DH_REAP_ENERGIZE);
     RegisterSpellScript(spell_dh_consume_soul_vengeance_lesser);
     RegisterSpellScript(spell_dh_critical_chaos);
     RegisterSpellScript(spell_dh_cull);
@@ -3945,6 +4052,8 @@ void AddSC_demon_hunter_spell_scripts()
     RegisterSpellScript(spell_dh_entropy);
     RegisterSpellScript(spell_dh_collapsing_star);
     RegisterSpellScript(spell_dh_collapsing_star_damage);
+    RegisterSpellScript(spell_dh_emptiness);
+    RegisterSpellScript(spell_dh_soulshaper);
     RegisterSpellScript(spell_dh_voidblade_charge);
     RegisterSpellScript(spell_dh_voidglare_boon);
     RegisterSpellScript(spell_dh_void_ray);
