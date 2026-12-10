@@ -1,5 +1,5 @@
 """Encounter tactic casts in one Nek'zali pull: the Combat.rotation.cast events with a `tactic` field, per bot (spec) and
-spell, their verified outcome (the rotation's cast_verified / cast_unverified row for the same bot, spell and target within
+spell (the encounter's own players only: another group's pull can overlap in time), their verified outcome (the rotation's cast_verified / cast_unverified row for the same bot, spell and target within
 2 s), the rules still in the rotations that cast at Restless Amani, and the Amani that reached the well (target_home_yd
 under 8 at a tactic cast is not counted as reaching it; the well count is pull_notes' job).
 usage: python3 -I tactic_counts.py <bots-events.sqlite> <encounter id>"""
@@ -19,7 +19,7 @@ targets = collections.defaultdict(set)
 rows = []
 for guid, t, p in db.execute("SELECT guid, t, payload FROM event WHERE t BETWEEN ? AND ? AND feature='rotation' AND type='cast'", (t0, t1)):
     d = json.loads(p)
-    if 'tactic' not in d:
+    if 'tactic' not in d or guid not in players:
         continue
     n, s, r = players.get(guid, ('?', 0, '?'))
     casts[(n, s, r, d['tactic'], NAMES.get(d['spell'], str(d['spell'])))] += 1

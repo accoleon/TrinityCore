@@ -1,0 +1,473 @@
+# Item 1690 pull 5: run 49 wing1-mw.stage (Hero track, Unholy death knight seat) under the fresh suffix tu, a second kill-time sample of the same code.
+# The Balance druid seat is an Unholy death knight (stage library raid finder Unholy p50 gear, Champion track bonuses stepped to Hero).
+
+defaults
+  level 90
+  goal raiding
+
+bot Agdemtu dwarf male shaman restoration
+  spec restoration
+  .bots give Agdemtu 271483 1 0 6652;12854;13692;13696;13698 0
+  .bots give Agdemtu 272228 1 0 6652;12854;13668 1
+  .bots give Agdemtu 271481 1 0 6652;12854;13334;13694;13697 2
+  .bots give Agdemtu 271486 1 0 6652;12854;13690;13698 4
+  .bots give Agdemtu 272253 1 0 6652;12846;13662;13695 5
+  .bots give Agdemtu 271482 1 0 6652;12854;13693;13698 6
+  .bots give Agdemtu 268233 1 0 6652;12854;13334;13662 7
+  .bots give Agdemtu 156029 1 0 7756;8902;12699;12854;13662;13695 8
+  .bots give Agdemtu 271484 1 0 6652;12854;13334;13691;13697 9
+  .bots give Agdemtu 272150 1 0 6652;12854;13668 10
+  .bots give Agdemtu 272149 1 0 6652;12850;13668 11
+  .bots give Agdemtu 270175 1 0 6652;12846;13333 12
+  .bots give Agdemtu 274493 1 0 6652;12854 13
+  .bots give Agdemtu 239656 1 0 8793;8960;12214;12384;12497;13667;13751;13836;14001 14
+  .bots give Agdemtu 272270 1 0 6652;12854 15
+  .bots give Agdemtu 237831 1 0 8793;8960;12214;12497;13667;13751;13836;14001 16
+
+bot Yvestu human male warlock affliction
+  spec affliction
+  .bots give Yvestu 271546 1 0 6652;12854;13692;13696;13698 0
+  .bots give Yvestu 272228 1 0 6652;12853;13668 1
+  .bots give Yvestu 271544 1 0 1558;6652;12849;13694;13697 2
+  .bots give Yvestu 271549 1 0 1574;6652;12854;13690;13698 4
+  .bots give Yvestu 272237 1 0 6652;12850;13662;13696 5
+  .bots give Yvestu 271545 1 0 1574;6652;12854;13693;13698 6
+  .bots give Yvestu 272232 1 0 6652;12846;13662 7
+  .bots give Yvestu 272238 1 0 6652;12850;13662;13696 8
+  .bots give Yvestu 271547 1 0 6652;12850;13691;13697 9
+  .bots give Yvestu 272150 1 0 6652;12854;13668 10
+  .bots give Yvestu 251513 1 0 8960;12214;12497;13667;13751;13836;14001 11
+  .bots give Yvestu 251792 1 0 6652;12854 12
+  .bots give Yvestu 274493 1 0 6652;12852 13
+  .bots give Yvestu 272226 1 0 6652;12854;13662 14
+  .bots give Yvestu 272266 1 0 6652;12854 15
+  .bots give Yvestu 272275 1 0 6652;12854 16
+
+bot Sarsamtu nightelf male druid balance
+  spec balance
+  .bots give Sarsamtu 271528 1 0 6652;12854;13692;13696;13698 0
+  .bots give Sarsamtu 272229 1 0 40;12842;13668 1
+  .bots give Sarsamtu 271526 1 0 6652;12854;13694;13697 2
+  .bots give Sarsamtu 271531 1 0 6652;12854;13690;13698 4
+  .bots give Sarsamtu 272245 1 0 6652;12854;13662;13696 5
+  .bots give Sarsamtu 271527 1 0 41;12854;13693;13698 6
+  .bots give Sarsamtu 272240 1 0 40;12846;13662 7
+  .bots give Sarsamtu 272246 1 0 6652;12854;13662;13696 8
+  .bots give Sarsamtu 271529 1 0 6652;12854;13691;13697 9
+  .bots give Sarsamtu 272147 1 0 6652;12854;13668 10
+  .bots give Sarsamtu 272150 1 0 6652;12849;13668 11
+  .bots give Sarsamtu 270164 1 0 6652;12846;13333 12
+  .bots give Sarsamtu 274493 1 0 6652;12854 13
+  .bots give Sarsamtu 272230 1 0 6652;12849;13662 14
+  .bots give Sarsamtu 271092 1 0 6652;12853;13334 15
+  .bots give Sarsamtu 272275 1 0 6652;12854 16
+
+bot Halseytu human male warrior protection
+  spec protection
+  .bots give Halseytu 271456 1 0 6652;12850;13440;13692;13696;13698 0
+  .bots give Halseytu 273781 1 0 40;12699;12854;13440;13668 1
+  .bots give Halseytu 271454 1 0 6652;12849;13440;13694;13697 2
+  .bots give Halseytu 271459 1 0 43;12852;13440;13690;13698 4
+  .bots give Halseytu 268259 1 0 6652;12854;13333;13662;13696 5
+  .bots give Halseytu 273776 1 0 6652;11215;12699;12843;13662 6
+  .bots give Halseytu 193728 1 0 6652;12699;12851;13440;13662 7
+  .bots give Halseytu 237834 1 0 8793;12214;12497;13667;13696;13751;13836;14001 8
+  .bots give Halseytu 271457 1 0 6652;12854;13440;13691;13697 9
+  .bots give Halseytu 272147 1 0 6652;12849;13668 10
+  .bots give Halseytu 158366 1 0 6652;12699;12851;13440;13668 11
+  .bots give Halseytu 250245 1 0 6652;12699;12854;13440 12
+  .bots give Halseytu 250229 1 0 6652;12699;12854;13440 13
+  .bots give Halseytu 156047 1 0 40;7756;8902;12699;12851;13662 14
+  .bots give Halseytu 237839 1 0 8790;8960;12214;12497;12693;13751;13836;14001 15
+  .bots give Halseytu 237831 1 0 8790;8960;12214;12384;12497;13751;13836;14001 16
+
+bot Fanleytu human male paladin holy
+  spec holy
+  .bots give Fanleytu 271465 1 0 6652;12854;13692;13696;13698 0
+  .bots give Fanleytu 272229 1 0 6652;12854;13668 1
+  .bots give Fanleytu 271463 1 0 6652;12854;13694;13697 2
+  .bots give Fanleytu 271468 1 0 6652;12854;13690;13698 4
+  .bots give Fanleytu 272261 1 0 6652;12854;13662;13696 5
+  .bots give Fanleytu 271464 1 0 6652;12854;13693;13698 6
+  .bots give Fanleytu 272256 1 0 6652;12854;13662 7
+  .bots give Fanleytu 272262 1 0 6652;12854;13662;13696 8
+  .bots give Fanleytu 271466 1 0 6652;12854;13691;13697 9
+  .bots give Fanleytu 272150 1 0 6652;12850;13668 10
+  .bots give Fanleytu 272149 1 0 6652;12854;13668 11
+  .bots give Fanleytu 274493 1 0 6652;12854 12
+  .bots give Fanleytu 274495 1 0 6652;12854 13
+  .bots give Fanleytu 272225 1 0 6652;12851;13662 14
+  .bots give Fanleytu 237843 1 0 8793;8960;12214;12497;12693;13667;13751;13836;14001 15
+  .bots give Fanleytu 237831 1 0 8793;8960;12214;12497;13667;13751;13836;14001 16
+
+bot Kevyntu human male hunter beastmastery
+  spec beastmastery
+  .bots give Kevyntu 271492 1 0 6652;12854;13440;13692;13696;13698 0
+  .bots give Kevyntu 272229 1 0 6652;12854;13668 1
+  .bots give Kevyntu 271490 1 0 6652;12854;13694;13697 2
+  .bots give Kevyntu 271495 1 0 6652;12854;13690;13698 4
+  .bots give Kevyntu 272253 1 0 6652;12852;13662;13696 5
+  .bots give Kevyntu 271491 1 0 6652;12854;13693;13698 6
+  .bots give Kevyntu 272248 1 0 6652;12854;13662 7
+  .bots give Kevyntu 272254 1 0 6652;12854;13662;13696 8
+  .bots give Kevyntu 271493 1 0 6652;12854;13691;13697 9
+  .bots give Kevyntu 272147 1 0 6652;12854;13668 10
+  .bots give Kevyntu 272148 1 0 6652;12850;13668 11
+  .bots give Kevyntu 274493 1 0 6652;12850 12
+  .bots give Kevyntu 251785 1 0 6652;12850 13
+  .bots give Kevyntu 271487 1 0 1571;6652;12853 14
+  .bots give Kevyntu 272278 1 0 6652;12854 15
+
+bot Jaysontu human male monk mistweaver
+  spec mistweaver
+  .bots give Jaysontu 271519 1 0 1571;6652;12849;13692;13696;13698 0
+  .bots give Jaysontu 272229 1 0 6652;12854;13668 1
+  .bots give Jaysontu 271517 1 0 1587;6652;12854;13440;13694;13697 2
+  .bots give Jaysontu 271522 1 0 6652;12854;13690;13698 4
+  .bots give Jaysontu 271516 1 0 1564;6652;12851;13696 5
+  .bots give Jaysontu 271518 1 0 1564;6652;12851;13440;13693;13698 6
+  .bots give Jaysontu 244569 1 0 8793;8960;12214;12384;12497;13667;13751;13836;14001 7
+  .bots give Jaysontu 244576 1 0 8790;12214;12497;12715;13667;13696;13751;13835;14001 8
+  .bots give Jaysontu 271520 1 0 6652;12852;13440;13691;13697 9
+  .bots give Jaysontu 240949 1 0 8792;12214;12497;13667;13751;13836;14001 10
+  .bots give Jaysontu 159459 1 0 6652;12699;12851;13440;13668 11
+  .bots give Jaysontu 274495 1 0 6652;12850 12
+  .bots give Jaysontu 273796 1 0 6652;12699;12851;13440 13
+  .bots give Jaysontu 251190 1 0 6652;12699;12850;13440;13662 14
+  .bots give Jaysontu 245770 1 0 8793;8960;12214;12497;13640;13667;13751;13836;14004 15
+
+bot Hrwarrtu haranir alliance male warrior fury
+  spec fury
+  .bots give Hrwarrtu 271456 1 0 6652;12850;13440;13692;13696;13698 0
+  .bots give Hrwarrtu 273781 1 0 40;12699;12854;13440;13668 1
+  .bots give Hrwarrtu 271454 1 0 6652;12849;13440;13694;13697 2
+  .bots give Hrwarrtu 271459 1 0 43;12852;13440;13690;13698 4
+  .bots give Hrwarrtu 268259 1 0 6652;12854;13333;13662;13696 5
+  .bots give Hrwarrtu 273776 1 0 6652;11215;12699;12843;13662 6
+  .bots give Hrwarrtu 193728 1 0 6652;12699;12851;13440;13662 7
+  .bots give Hrwarrtu 237834 1 0 8793;12214;12497;13667;13696;13751;13836;14001 8
+  .bots give Hrwarrtu 271457 1 0 6652;12854;13440;13691;13697 9
+  .bots give Hrwarrtu 272147 1 0 6652;12849;13668 10
+  .bots give Hrwarrtu 158366 1 0 6652;12699;12851;13440;13668 11
+  .bots give Hrwarrtu 250245 1 0 6652;12699;12854;13440 12
+  .bots give Hrwarrtu 250229 1 0 6652;12699;12854;13440 13
+  .bots give Hrwarrtu 156047 1 0 40;7756;8902;12699;12851;13662 14
+  .bots give Hrwarrtu 237839 1 0 8790;8960;12214;12497;12693;13751;13836;14001 15
+  .bots give Hrwarrtu 237831 1 0 8790;8960;12214;12384;12497;13751;13836;14001 16
+
+bot Morgrentu human male deathknight unholy
+  spec unholy
+  gear
+    head=,id=271474,bonus_id=6652/13696/13692/13698/12854,enchant_id=7991
+    neck=,id=268250,bonus_id=6652/13668/13334/12854,gem_id=240906
+    shoulder=,id=268226,bonus_id=6652/13662/13334/12854,enchant_id=7971
+    back=,id=271469,bonus_id=6652/12850/1561
+    chest=,id=271477,bonus_id=13690/6652/13698/12854,enchant_id=7987
+    shirt=,id=6833
+    wrist=,id=271470,bonus_id=6652/13695/12854,gem_id=240890
+    hands=,id=271475,bonus_id=42/13691/13697/12854
+    waist=,id=268259,bonus_id=6652/13696/13662/13333/12846
+    legs=,id=271473,bonus_id=13693/6652/13698/12854,enchant_id=8159
+    feet=,id=271476,bonus_id=12854/6652/1574,enchant_id=8019
+    finger1=,id=272149,bonus_id=6652/13668/12850,enchant_id=7967,gem_id=240906
+    finger2=,id=272150,bonus_id=6652/13668/12850,enchant_id=7967,gem_id=240890
+    trinket1=,id=270164,bonus_id=6652/13334/12850
+    trinket2=,id=270165,bonus_id=6652/13334/12850
+    main_hand=,id=237842,bonus_id=12214/12497/13751/14004/12693/8960/8791/13836,enchant_id=3368
+
+bot Zenettu dracthyr alliance male evoker preservation
+  spec preservation
+  .bots give Zenettu 271501 1 0 6652;12854;13692;13696;13698 0
+  .bots give Zenettu 251173 1 0 6652;12699;12854;13440;13668 1
+  .bots give Zenettu 271499 1 0 6652;12854;13440;13694;13697 2
+  .bots give Zenettu 271504 1 0 6652;12827;13332;13690;13698 4
+  .bots give Zenettu 244581 1 0 8790;8960;12214;12384;12497;13667;13696;13751;13836;14001 5
+  .bots give Zenettu 271500 1 0 6652;12854;13693;13698 6
+  .bots give Zenettu 159388 1 0 6652;12699;12853;13440;13662 7
+  .bots give Zenettu 159380 1 0 6652;12699;12854;13440;13662;13696 8
+  .bots give Zenettu 271502 1 0 6652;12854;13440;13691;13697 9
+  .bots give Zenettu 162544 1 0 6652;12699;12854;13440;13668 10
+  .bots give Zenettu 251148 1 0 6652;12699;12854;13440;13668 11
+  .bots give Zenettu 270162 1 0 40;12846;13333 12
+  .bots give Zenettu 270164 1 0 6652;12846;13333 13
+  .bots give Zenettu 268248 1 0 42;12849;13334;13662 14
+  .bots give Zenettu 158369 1 0 6652;12701;12849;13440 15
+  .bots give Zenettu 268197 1 0 40;12850;13334 16
+
+bot Kozaltu dracthyr alliance male evoker devastation
+  spec devastation
+  .bots give Kozaltu 244579 1 0 8791;8960;12214;12384;12497;13667;13696;13751;13836;14001 0
+  .bots give Kozaltu 272229 1 0 6652;12846;13668 1
+  .bots give Kozaltu 271499 1 0 6652;12854;13694;13697 2
+  .bots give Kozaltu 271504 1 0 6652;12854;13690;13698 4
+  .bots give Kozaltu 251155 1 0 6652;12699;12854;13440;13662;13696 5
+  .bots give Kozaltu 271500 1 0 6652;12854;13693;13698 6
+  .bots give Kozaltu 159371 1 0 6652;12699;12851;13440;13662 7
+  .bots give Kozaltu 159380 1 0 41;12699;12851;13440;13662;13696 8
+  .bots give Kozaltu 271502 1 0 6652;12854;13691;13697 9
+  .bots give Kozaltu 252258 1 0 6652;12699;12851;13440;13668 10
+  .bots give Kozaltu 273792 1 0 42;12699;12850;13440;13668 11
+  .bots give Kozaltu 273796 1 0 6652;12854 12
+  .bots give Kozaltu 270167 1 0 6652;12854;13334 13
+  .bots give Kozaltu 272225 1 0 6652;12849;13662 14
+  .bots give Kozaltu 273778 1 0 6652;12854 15
+  .bots give Kozaltu 245769 1 0 8790;8960;12214;12497;12693;13667;13751;13835;14001 16
+
+bot Wgwarrtu worgen male warrior arms
+  spec arms
+  .bots give Wgwarrtu 271456 1 0 6652;12846;13333;13692;13696;13698 0
+  .bots give Wgwarrtu 272229 1 0 6652;12854;13668 1
+  .bots give Wgwarrtu 271454 1 0 6652;12853;13694;13697 2
+  .bots give Wgwarrtu 271459 1 0 6652;12854;13440;13690;13698 4
+  .bots give Wgwarrtu 272261 1 0 6652;12849;13662;13696 5
+  .bots give Wgwarrtu 271455 1 0 1561;6652;12846;13333;13693;13698;13708 6
+  .bots give Wgwarrtu 237828 1 0 8790;8960;12214;12384;12497;13667;13751;13836;14001 7
+  .bots give Wgwarrtu 272262 1 0 6652;12851;13662;13696 8
+  .bots give Wgwarrtu 271457 1 0 6652;12854;13691;13697 9
+  .bots give Wgwarrtu 252258 1 0 6652;12699;12854;13440;13668 10
+  .bots give Wgwarrtu 273792 1 0 6652;12699;12849;13440;13668 11
+  .bots give Wgwarrtu 273796 1 0 6652;12699;12854;13440 12
+  .bots give Wgwarrtu 273796 1 0 42;12699;12850;13440 13
+  .bots give Wgwarrtu 275523 1 0 6652;12833;13662 14
+  .bots give Wgwarrtu 237846 1 0 8790;8960;12214;12497;13667;13751;13771;13836;14004 15
+
+bot Wghunttu worgen male hunter survival
+  spec survival
+  .bots give Wghunttu 271492 1 0 6652;12846;13439;13692;13696;13698 0
+  .bots give Wghunttu 251234 1 0 6652;12699;12846;13439;13668 1
+  .bots give Wghunttu 271490 1 0 6652;12854;13334;13694;13697 2
+  .bots give Wghunttu 271495 1 0 1574;6652;12854;13334;13690;13698 4
+  .bots give Wghunttu 272253 1 0 6652;12854;13662;13696 5
+  .bots give Wghunttu 271491 1 0 6652;12849;13334;13693;13698 6
+  .bots give Wghunttu 272248 1 0 6652;12854;13662 7
+  .bots give Wghunttu 276532 1 0 12846;13662;13696 8
+  .bots give Wghunttu 271493 1 0 41;12854;13691;13697 9
+  .bots give Wghunttu 272149 1 0 6652;12846;13668 10
+  .bots give Wghunttu 272148 1 0 12854;13668 11
+  .bots give Wghunttu 270175 1 0 6652;12854;13333 12
+  .bots give Wghunttu 251785 1 0 6652;12854 13
+  .bots give Wghunttu 272225 1 0 6652;12854;13662 14
+  .bots give Wghunttu 268215 1 0 6652;12854;13333;13846 15
+
+bot Wgdruidtu worgen male druid balance
+  spec balance
+  .bots give Wgdruidtu 271528 1 0 6652;12854;13692;13696;13698 0
+  .bots give Wgdruidtu 272229 1 0 40;12842;13668 1
+  .bots give Wgdruidtu 271526 1 0 6652;12854;13694;13697 2
+  .bots give Wgdruidtu 271531 1 0 6652;12854;13690;13698 4
+  .bots give Wgdruidtu 272245 1 0 6652;12854;13662;13696 5
+  .bots give Wgdruidtu 271527 1 0 41;12854;13693;13698 6
+  .bots give Wgdruidtu 272240 1 0 40;12846;13662 7
+  .bots give Wgdruidtu 272246 1 0 6652;12854;13662;13696 8
+  .bots give Wgdruidtu 271529 1 0 6652;12854;13691;13697 9
+  .bots give Wgdruidtu 272147 1 0 6652;12854;13668 10
+  .bots give Wgdruidtu 272150 1 0 6652;12849;13668 11
+  .bots give Wgdruidtu 270164 1 0 6652;12846;13333 12
+  .bots give Wgdruidtu 274493 1 0 6652;12854 13
+  .bots give Wgdruidtu 272230 1 0 6652;12849;13662 14
+  .bots give Wgdruidtu 271092 1 0 6652;12853;13334 15
+  .bots give Wgdruidtu 272275 1 0 6652;12854 16
+
+bot Wgmagetu worgen male mage arcane
+  spec arcane
+  .bots give Wgmagetu 271564 1 0 6652;12854;13440;13692;13696;13698 0
+  .bots give Wgmagetu 268265 1 0 6652;12846;13333;13668;13987 1
+  .bots give Wgmagetu 271562 1 0 6652;12854;13694;13697 2
+  .bots give Wgmagetu 271567 1 0 6652;12854;13690;13698 4
+  .bots give Wgmagetu 272237 1 0 6652;12850;13662;13696 5
+  .bots give Wgmagetu 271563 1 0 6652;12854;13334;13693;13698 6
+  .bots give Wgmagetu 272232 1 0 6652;12850;13662 7
+  .bots give Wgmagetu 272238 1 0 6652;12854;13662;13696 8
+  .bots give Wgmagetu 271565 1 0 1574;6652;12854;13691;13697 9
+  .bots give Wgmagetu 251148 1 0 6652;12699;12853;13440;13668 10
+  .bots give Wgmagetu 272150 1 0 6652;12851;13668 11
+  .bots give Wgmagetu 250215 1 0 6652;12699;12854;13440 12
+  .bots give Wgmagetu 270164 1 0 6652;12854;13333 13
+  .bots give Wgmagetu 272225 1 0 6652;12850;13662 14
+  .bots give Wgmagetu 272266 1 0 6652;12854 15
+  .bots give Wgmagetu 272275 1 0 6652;12854 16
+
+bot Anderstu human male monk windwalker
+  spec windwalker
+  .bots give Anderstu 271519 1 0 1571;6652;12849;13692;13696;13698 0
+  .bots give Anderstu 272229 1 0 6652;12854;13668 1
+  .bots give Anderstu 271517 1 0 1587;6652;12854;13440;13694;13697 2
+  .bots give Anderstu 271522 1 0 6652;12854;13690;13698 4
+  .bots give Anderstu 271516 1 0 1564;6652;12851;13696 5
+  .bots give Anderstu 271518 1 0 1564;6652;12851;13440;13693;13698 6
+  .bots give Anderstu 244569 1 0 8793;8960;12214;12384;12497;13667;13751;13836;14001 7
+  .bots give Anderstu 244576 1 0 8790;12214;12497;12715;13667;13696;13751;13835;14001 8
+  .bots give Anderstu 271520 1 0 6652;12852;13440;13691;13697 9
+  .bots give Anderstu 240949 1 0 8792;12214;12497;13667;13751;13836;14001 10
+  .bots give Anderstu 159459 1 0 6652;12699;12851;13440;13668 11
+  .bots give Anderstu 270164 1 0 6652;12854;13333 12
+  .bots give Anderstu 273796 1 0 6652;12699;12851;13440 13
+  .bots give Anderstu 251190 1 0 6652;12699;12850;13440;13662 14
+  .bots give Anderstu 268215 1 0 6652;12854;13333;13846 15
+
+bot Argylltu dwarf male shaman elemental
+  spec elemental
+  .bots give Argylltu 271483 1 0 1561;6652;12850;13440;13692;13696;13698 0
+  .bots give Argylltu 272229 1 0 6652;12852;13668 1
+  .bots give Argylltu 271481 1 0 6652;12854;13694;13697 2
+  .bots give Argylltu 271486 1 0 6652;12854;13690;13698 4
+  .bots give Argylltu 272253 1 0 6652;12853;13662;13696 5
+  .bots give Argylltu 271482 1 0 6652;12851;13334;13693;13698 6
+  .bots give Argylltu 272248 1 0 6652;12854;13662 7
+  .bots give Argylltu 272254 1 0 6652;12852;13662;13696 8
+  .bots give Argylltu 271484 1 0 6652;12852;13691;13697 9
+  .bots give Argylltu 272147 1 0 6652;12852;13668 10
+  .bots give Argylltu 272148 1 0 6652;12850;13668 11
+  .bots give Argylltu 270167 1 0 6652;12852;13333 12
+  .bots give Argylltu 274495 1 0 6652;12851 13
+  .bots give Argylltu 251190 1 0 6652;12699;12852;13440;13662 14
+  .bots give Argylltu 272266 1 0 6652;12854 15
+  .bots give Argylltu 272276 1 0 6652;12854 16
+
+bot Joeltu human male warlock affliction
+  spec affliction
+  .bots give Joeltu 271546 1 0 6652;12854;13692;13696;13698 0
+  .bots give Joeltu 272228 1 0 6652;12853;13668 1
+  .bots give Joeltu 271544 1 0 1558;6652;12849;13694;13697 2
+  .bots give Joeltu 271549 1 0 1574;6652;12854;13690;13698 4
+  .bots give Joeltu 272237 1 0 6652;12850;13662;13696 5
+  .bots give Joeltu 271545 1 0 1574;6652;12854;13693;13698 6
+  .bots give Joeltu 272232 1 0 6652;12846;13662 7
+  .bots give Joeltu 272238 1 0 6652;12850;13662;13696 8
+  .bots give Joeltu 271547 1 0 6652;12850;13691;13697 9
+  .bots give Joeltu 272150 1 0 6652;12854;13668 10
+  .bots give Joeltu 251513 1 0 8960;12214;12497;13667;13751;13836;14001 11
+  .bots give Joeltu 251792 1 0 6652;12854 12
+  .bots give Joeltu 274493 1 0 6652;12852 13
+  .bots give Joeltu 272226 1 0 6652;12854;13662 14
+  .bots give Joeltu 272266 1 0 6652;12854 15
+  .bots give Joeltu 272275 1 0 6652;12854 16
+
+bot Gunnartu human male paladin retribution
+  spec retribution
+  .bots give Gunnartu 271465 1 0 6652;12854;13692;13696;13698 0
+  .bots give Gunnartu 272229 1 0 6652;12854;13668 1
+  .bots give Gunnartu 271463 1 0 6652;12854;13694;13697 2
+  .bots give Gunnartu 271468 1 0 6652;12854;13690;13698 4
+  .bots give Gunnartu 272261 1 0 6652;12854;13662;13696 5
+  .bots give Gunnartu 271464 1 0 6652;12854;13693;13698 6
+  .bots give Gunnartu 272256 1 0 6652;12854;13662 7
+  .bots give Gunnartu 272262 1 0 6652;12854;13662;13696 8
+  .bots give Gunnartu 271466 1 0 6652;12854;13691;13697 9
+  .bots give Gunnartu 272150 1 0 6652;12850;13668 10
+  .bots give Gunnartu 272149 1 0 6652;12854;13668 11
+  .bots give Gunnartu 274493 1 0 6652;12854 12
+  .bots give Gunnartu 265657 1 0 6652;12854 13
+  .bots give Gunnartu 272225 1 0 6652;12851;13662 14
+  .bots give Gunnartu 237846 1 0 8791;12214;12497;12715;13751;13836;14004 15
+
+bot Korbantu human male priest discipline
+  spec discipline
+  .bots give Korbantu 271555 1 0 6652;12854;13692;13696;13698 0
+  .bots give Korbantu 272228 1 0 40;11215;12843;13668 1
+  .bots give Korbantu 271553 1 0 6652;12849;13334;13694;13697 2
+  .bots give Korbantu 271558 1 0 6652;12846;13690;13698 4
+  .bots give Korbantu 268232 1 0 6652;12849;13334;13662;13696 5
+  .bots give Korbantu 271554 1 0 6652;12854;13334;13693;13698 6
+  .bots give Korbantu 272232 1 0 6652;12854;13662 7
+  .bots give Korbantu 272238 1 0 6652;12849;13662;13695 8
+  .bots give Korbantu 271556 1 0 6652;12854;13691;13697 9
+  .bots give Korbantu 171699 1 0 7756;8902;12699;12853;13668 10
+  .bots give Korbantu 272148 1 0 6652;11215;12846;13668 11
+  .bots give Korbantu 274493 1 0 6652;12852 12
+  .bots give Korbantu 274493 1 0 6652;12846 13
+  .bots give Korbantu 259360 1 0 6652;12830;13662 14
+  .bots give Korbantu 272273 1 0 6652;12854 15
+
+bot Elrondtu nightelf male demonhunter vengeance
+  spec vengeance
+  .bots give Elrondtu 271537 1 0 6652;12850;13334;13692;13696;13698;13847 0
+  .bots give Elrondtu 268265 1 0 6652;12851;13334;13668;13987 1
+  .bots give Elrondtu 271535 1 0 6652;12849;13440;13694;13697 2
+  .bots give Elrondtu 271540 1 0 1558;12849;13690;13698 4
+  .bots give Elrondtu 244573 1 0 8793;8960;12214;12384;12497;13696;13751;14001 5
+  .bots give Elrondtu 271536 1 0 6652;12854;13334;13693;13698 6
+  .bots give Elrondtu 272240 1 0 6652;12849;13662 7
+  .bots give Elrondtu 268240 1 0 6652;12849;13334;13662;13696 8
+  .bots give Elrondtu 271538 1 0 1574;6652;12854;13334;13691;13697 9
+  .bots give Elrondtu 251148 1 0 6652;12699;12846;13439;13668 10
+  .bots give Elrondtu 251136 1 0 6652;12699;12854;13440;13668 11
+  .bots give Elrondtu 270164 1 0 6652;12854;13334 12
+  .bots give Elrondtu 250215 1 0 6652;12854 13
+  .bots give Elrondtu 279217 1 0 6652;12846;13662 14
+  .bots give Elrondtu 237840 1 0 8793;8960;12214;12497;13667;13751;13771;13836;14001 15
+  .bots give Elrondtu 272277 1 0 6652;12854 16
+
+bot Keelortu voidelf male mage frost
+  spec frost
+  .bots give Keelortu 271564 1 0 6652;12854;13440;13692;13696;13698 0
+  .bots give Keelortu 268265 1 0 6652;12846;13333;13668;13987 1
+  .bots give Keelortu 271562 1 0 6652;12854;13694;13697 2
+  .bots give Keelortu 271567 1 0 6652;12854;13690;13698 4
+  .bots give Keelortu 272237 1 0 6652;12850;13662;13696 5
+  .bots give Keelortu 271563 1 0 6652;12854;13334;13693;13698 6
+  .bots give Keelortu 272232 1 0 6652;12850;13662 7
+  .bots give Keelortu 272238 1 0 6652;12854;13662;13696 8
+  .bots give Keelortu 271565 1 0 1574;6652;12854;13691;13697 9
+  .bots give Keelortu 251148 1 0 6652;12699;12853;13440;13668 10
+  .bots give Keelortu 272150 1 0 6652;12851;13668 11
+  .bots give Keelortu 250215 1 0 6652;12699;12854;13440 12
+  .bots give Keelortu 270164 1 0 6652;12854;13333 13
+  .bots give Keelortu 272225 1 0 6652;12850;13662 14
+  .bots give Keelortu 272266 1 0 6652;12854 15
+  .bots give Keelortu 272275 1 0 6652;12854 16
+
+bot Maddoxtu human male rogue outlaw
+  spec outlaw
+  .bots give Maddoxtu 271510 1 0 6652;12854;13692;13696;13698 0
+  .bots give Maddoxtu 272229 1 0 6652;12854;13668 1
+  .bots give Maddoxtu 271508 1 0 6652;12854;13694;13697 2
+  .bots give Maddoxtu 271513 1 0 6652;12854;13690;13698 4
+  .bots give Maddoxtu 275513 1 0 6652;12852;13662;13696 5
+  .bots give Maddoxtu 271509 1 0 6652;12854;13693;13698 6
+  .bots give Maddoxtu 251153 1 0 6652;12699;12846;13440;13662 7
+  .bots give Maddoxtu 272246 1 0 6652;12851;13662;13696 8
+  .bots give Maddoxtu 271511 1 0 6652;12854;13691;13697 9
+  .bots give Maddoxtu 279010 1 0 6652;12846;13668 10
+  .bots give Maddoxtu 272150 1 0 6652;12852;13668 11
+  .bots give Maddoxtu 274497 1 0 41;12846 12
+  .bots give Maddoxtu 248583 1 0 6652;12852;13183 13
+  .bots give Maddoxtu 272230 1 0 6652;12850;13662 14
+  .bots give Maddoxtu 268209 1 0 6652;12854;13333 15
+  .bots give Maddoxtu 275535 1 0 6652;12852 16
+
+bot Benestu human male paladin retribution
+  spec retribution
+  .bots give Benestu 271465 1 0 6652;12854;13692;13696;13698 0
+  .bots give Benestu 272229 1 0 6652;12854;13668 1
+  .bots give Benestu 271463 1 0 6652;12854;13694;13697 2
+  .bots give Benestu 271468 1 0 6652;12854;13690;13698 4
+  .bots give Benestu 272261 1 0 6652;12854;13662;13696 5
+  .bots give Benestu 271464 1 0 6652;12854;13693;13698 6
+  .bots give Benestu 272256 1 0 6652;12854;13662 7
+  .bots give Benestu 272262 1 0 6652;12854;13662;13696 8
+  .bots give Benestu 271466 1 0 6652;12854;13691;13697 9
+  .bots give Benestu 272150 1 0 6652;12850;13668 10
+  .bots give Benestu 272149 1 0 6652;12854;13668 11
+  .bots give Benestu 274493 1 0 6652;12854 12
+  .bots give Benestu 265657 1 0 6652;12854 13
+  .bots give Benestu 272225 1 0 6652;12851;13662 14
+  .bots give Benestu 237846 1 0 8791;12214;12497;12715;13751;13836;14004 15
+
+bot Gregorytu human male hunter marksmanship
+  spec marksmanship
+  .bots give Gregorytu 271492 1 0 6652;12854;13440;13692;13696;13698 0
+  .bots give Gregorytu 272229 1 0 6652;12854;13668 1
+  .bots give Gregorytu 271490 1 0 6652;12854;13694;13697 2
+  .bots give Gregorytu 271495 1 0 6652;12854;13690;13698 4
+  .bots give Gregorytu 272253 1 0 6652;12852;13662;13696 5
+  .bots give Gregorytu 271491 1 0 6652;12854;13693;13698 6
+  .bots give Gregorytu 272248 1 0 6652;12854;13662 7
+  .bots give Gregorytu 272254 1 0 6652;12854;13662;13696 8
+  .bots give Gregorytu 271493 1 0 6652;12854;13691;13697 9
+  .bots give Gregorytu 272147 1 0 6652;12854;13668 10
+  .bots give Gregorytu 272148 1 0 6652;12850;13668 11
+  .bots give Gregorytu 274493 1 0 6652;12850 12
+  .bots give Gregorytu 251785 1 0 6652;12850 13
+  .bots give Gregorytu 271487 1 0 1571;6652;12853 14
+  .bots give Gregorytu 272278 1 0 6652;12854 15
