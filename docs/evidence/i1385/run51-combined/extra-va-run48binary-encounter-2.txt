@@ -1,0 +1,487 @@
+encounter 2: Nek'zali the Soulcoiler (3470), Raid Finder, map 3004, kill, 4:37 (277.9 s), group 25, started 2026-12-09 20:24:00 PST
+
+Damage done
+player     spec                   role     ilvl  bot    amount     dps  share%  active%  cast/min  deaths  ref_dps  vs_ref  ref_share%  ref_n
+Wgmageva   Mage-Arcane            dps     329.7  bot  29466949  106017     8.5     93.2      43.2       0   141517    0.75         5.4     43
+Argyllva   Shaman-Elemental       dps     328.3  bot  27267440   98103     7.8     80.2      90.0       0   169454    0.58         7.7     38
+Joelva     Warlock-Affliction     dps     328.7  bot  24631184   88619     7.1     86.3      51.4       0    99834    0.89         4.2     17
+Gunnarva   Paladin-Retribution    dps     332.3  bot  22018661   79219     6.3     79.2      84.2       0    89894    0.88         3.9     57
+Andersva   Monk-Windwalker        dps     327.5  bot  20295971   73021     5.8     83.5      43.4       0   145307    0.50         6.0     19
+Benesva    Paladin-Retribution    dps     332.3  bot  20166177   72554     5.8     76.9      81.6       0    89894    0.81         3.9     57
+Yvesva     Warlock-Affliction     dps     328.7  bot  19863846   71467     5.7     78.7      50.9       0    99834    0.72         4.2     17
+Gregoryva  Hunter-Marksmanship    dps     330.8  bot  18599075   66916     5.3     90.2     155.2       0    89149    0.75         4.8     14
+Keelorva   Mage-Frost             dps     329.7  bot  17363066   62469     5.0     80.7      42.3       0    65500    0.95         3.5     13
+Wgdruidva  Druid-Balance          dps     328.2  bot  17260224   62099     5.0     89.1      58.9       0    61377    1.01         3.2     18
+Sarsamva   Druid-Balance          dps     328.2  bot  16645191   59886     4.8     90.3      60.2       0    61377    0.98         3.2     18
+Wgwarrva   Warrior-Arms           dps     309.6  bot  15978327   57487     4.6     77.7      45.8       0   109893    0.52         4.9     27
+Kevynva    Hunter-BeastMastery    dps     330.8  bot  15704658   56503     4.5     62.1      59.6       0   107545    0.53         5.4     58
+Maddoxva   Rogue-Outlaw           dps     328.7  bot  13404005   48225     3.9     72.5      44.0       0    72941    0.66         3.9      6
+Kozalva    Evoker-Devastation     dps     329.0  bot  10606828   38161     3.0     87.2      45.5       0   103898    0.37         4.9      8
+Morgrenva  DeathKnight-Unholy     dps     328.6  bot   9940406   35764     2.9     61.8      97.6       0    70591    0.51         3.4     15
+Wghuntva   Hunter-Survival        dps     329.5  bot   9780219   35187     2.8     85.5      63.9       0    71765    0.49         3.4      5
+Halseyva   Warrior-Protection     tank    326.7  bot   9480551   34109     2.7     89.6      64.8       0    69859    0.49         3.1      9
+Hrwarrva   Warrior-Fury           dps     326.7  bot   9021420   32457     2.6     22.8      16.8       1    68831    0.47         3.4     21
+Agdemva    Shaman-Restoration     healer  331.2  bot   7786745   28015     2.2     87.8     258.0       0    17050    1.64         0.8     29
+Elrondva   DemonHunter-Vengeance  tank    324.3  bot   4088937   14711     1.2     84.5     124.8       0    51393    0.29         2.3      7
+Korbanva   Priest-Discipline      healer  308.3  bot   3783096   13611     1.1     82.3     159.5       0    15550    0.88         1.1     12
+Jaysonva   Monk-Mistweaver        healer  326.5  bot   2184131    7858     0.6     58.7      36.5       0    15326    0.51         0.8      7
+Fanleyva   Paladin-Holy           healer  332.3  bot   1827424    6575     0.5     91.0      72.1       0    11299    0.58         0.6     35
+Zenetva    Evoker-Preservation    healer  326.5  bot    923877    3324     0.3     71.0      34.5       0     9335    0.36         0.4     12
+
+Healing done
+player     spec                   role     ilvl    amount     hps  share%  overheal%  ref_hps  vs_ref  ref_share%  ref_ovh%  ref_n
+Fanleyva   Paladin-Holy           healer  332.3  50887289  183083    43.8       52.2    55600    3.29        16.2      60.9     35
+Jaysonva   Monk-Mistweaver        healer  326.5  19160286   68935    16.5       47.3    52363    1.32        15.2      50.0      7
+Korbanva   Priest-Discipline      healer  308.3  14179510   51015    12.2       36.8    70225    0.73        17.0      57.4     12
+Agdemva    Shaman-Restoration     healer  331.2  13807476   49677    11.9       17.7    45395    1.09        11.3      57.0     31
+Zenetva    Evoker-Preservation    healer  326.5  12788550   46011    11.0       36.4    52592    0.87        13.4      70.2     12
+Keelorva   Mage-Frost             dps     329.7   1450518    5219     1.2                2358    2.21         0.7       0.8     10
+Morgrenva  DeathKnight-Unholy     dps     328.6    967540    3481     0.8                4314    0.81         1.2      74.2     15
+Halseyva   Warrior-Protection     tank    326.7    635552    2287     0.5       51.8     6944    0.33         1.9      50.9      9
+Andersva   Monk-Windwalker        dps     327.5    516931    1860     0.4                5297    0.35         1.3      45.3     19
+Elrondva   DemonHunter-Vengeance  tank    324.3    498495    1793     0.4       83.7    18465    0.10         4.5      63.6      7
+Hrwarrva   Warrior-Fury           dps     326.7    228485     822     0.2        0.0     4515    0.18         1.1      52.8     21
+Gunnarva   Paladin-Retribution    dps     332.3    219512     790     0.2       52.3     5163    0.15         1.2      47.3     57
+Wgwarrva   Warrior-Arms           dps     309.6    200443     721     0.2       32.0     4165    0.17         1.2      38.8     27
+Wgdruidva  Druid-Balance          dps     328.2    180837     651     0.2       80.7     1655    0.39         0.4      17.5     18
+Benesva    Paladin-Retribution    dps     332.3    127037     457     0.1       66.1     5163    0.09         1.2      47.3     57
+Sarsamva   Druid-Balance          dps     328.2    119227     429     0.1       87.3     1655    0.26         0.4      17.5     18
+Joelva     Warlock-Affliction     dps     328.7     83255     300     0.1       91.6     6549    0.05         1.7      22.4     17
+
+Damage taken by player
+player     role      amount  absorbed   dtps  deaths
+Jaysonva   healer  27292629   2042751  98194       0
+Keelorva   dps     25240977   3643081  90813       0
+Halseyva   tank     3449033   1044691  12409       0
+Maddoxva   dps      3227743    666782  11613       0
+Benesva    dps      3156503   1054726  11357       0
+Morgrenva  dps      3048126   1342098  10967       0
+Gunnarva   dps      2939242    875312  10575       0
+Elrondva   tank     2846268    500907  10240       0
+Wghuntva   dps      2808192    518664  10103       0
+Wgwarrva   dps      2734734    357059   9839       0
+Fanleyva   healer   2694675    487542   9695       0
+Wgdruidva  dps      2661032    341216   9574       0
+Andersva   dps      2653910    885261   9548       0
+Kevynva    dps      2597677    394197   9346       0
+Argyllva   dps      2588299    599777   9312       0
+Gregoryva  dps      2567348    399499   9237       0
+Korbanva   healer   2566676    427902   9234       0
+Zenetva    healer   2523869    626303   9080       0
+Agdemva    healer   2434072    554396   8757       0
+Wgmageva   dps      2318338    363417   8341       0
+Joelva     dps      2301454    591614   8280       0
+Yvesva     dps      2213160    300372   7963       0
+Kozalva    dps      2159146    380610   7768       0
+Sarsamva   dps      2059039    542017   7408       0
+Hrwarrva   dps      2017912    117666   7260       1
+
+Damage taken by ability (top 10)
+  spell  ability            attacker                   amount  share%  absorbed  hits  max_hit  victims
+1288554  Latent Cultist     player                   47824939    42.3   5204528   556    97010        2
+1288772  Soulcoil Rite      Nek'zali the Soulcoiler  43975747    38.9   9195835  2444    37051       25
+1294933  Slithering Flame   Echo of Jawae             4383069     3.9    732798   261    93094       13
+1307939  Corpse Blight      Nek'zali the Soulcoiler   3842603     3.4   1318274  2546     3270       25
+1294846  Anguished Echoes   Nek'zali the Soulcoiler   2962759     2.6    384797    19   168921       10
+1294729  Corpse Blight      Restless Amani            2302982     2.0    898174   339     8178       25
+1288554  Latent Cultist     Nek'zali the Soulcoiler   1975460     1.7    198512    30    99080       11
+1287434  Essence Rend       Nek'zali the Soulcoiler   1647754     1.5    178248    68    59206        9
+1284109  Hollowing Strikes  Nek'zali the Soulcoiler   1375749     1.2    267196    66    56402        2
+1289855  Hungering Pyre     Echo of Jawae              773028     0.7      7591    12    72857       12
+
+Spells (top 10 per player)
+player     kind    source        spell  name                          amount  share%  hits  crit%     avg  casts  ref_share%  ref_used%
+Agdemva    damage  pet 2523       3606  Searing Bolt                 4828994    62.0   669   18.2    7218    923
+Agdemva    damage               285452  Lava Burst                   1850935    23.8    21   95.2   88140
+Agdemva    damage               188389  Flame Shock                   661923     8.5   153   19.6    4326               10.8       96.6
+Agdemva    damage               188196  Lightning Bolt                444511     5.7     7   14.3   63502      7        22.6       72.4
+Agdemva    damage                    0  Melee                            382     0.0     1    0.0     382
+Agdemva    heal                  77472  Healing Wave                 4891095    35.4    45   24.4  108691     45         0.0        6.5
+Agdemva    heal                  73921  Healing Rain                 2624328    19.0   453   23.6    5793    101        31.1      100.0
+Agdemva    heal                  61295  Riptide                      2350026    17.0   277   20.6    8484     26         0.0       45.2
+Agdemva    heal                   1064  Chain Heal                   2175098    15.8    73   20.5   29796     24        17.5       93.5
+Agdemva    heal    pet 3527      52042  Healing Stream Totem         1084949     7.9   124   27.4    8750
+Yvesva     damage              1259790  Unstable Affliction          3950002    19.9   158   24.1   25000     52        20.7       88.2
+Yvesva     damage                  980  Agony                        3386952    17.1   312   25.0   10856     29         9.9      100.0
+Yvesva     damage               146739  Corruption                   3244656    16.3   445   20.4    7291
+Yvesva     damage               449826  Wicked Reaping               3014194    15.2    45   17.8   66982                0.0       11.8
+Yvesva     damage               198590  Drain Soul                   1990420    10.0   178   16.3   11182     38         0.0       17.6
+Yvesva     damage              1278047  Wrath of Nathreza            1307796     6.6    12    8.3  108983                0.0       11.8
+Yvesva     damage                48181  Haunt                        1148576     5.8    12    8.3   95715     13         9.8       82.4
+Yvesva     damage               450538  Soul Anathema                1085817     5.5   313   26.2    3469
+Yvesva     damage               449801  Demonic Soul                  490528     2.5     9   11.1   54503                0.0       11.8
+Yvesva     damage  pet 103673        0  Melee                         108258     0.5    12   33.3    9022
+Sarsamva   damage               194153  Starfire                     6127496    36.8   122   36.9   50225    108        17.5       66.7
+Sarsamva   damage                78674  Starsurge                    4391743    26.4    53   17.0   82863     53        24.8       94.4
+Sarsamva   damage               164812  Moonfire                     3424777    20.6   351   25.1    9757
+Sarsamva   damage               164815  Sunfire                      1599827     9.6   228   23.7    7017                0.0       44.4
+Sarsamva   damage               202497  Shooting Stars                763519     4.6    54   29.6   14139     54         9.7       77.8
+Sarsamva   damage               394047  Goldrinn's Fang               322162     1.9    15   20.0   21477
+Sarsamva   damage              1301742  Starfall                       13433     0.1     2   50.0    6716
+Sarsamva   damage                    0  Melee                           2234     0.0     2    0.0    1117
+Sarsamva   heal                 474683  Aessina's Renewal             119227   100.0     9    0.0   13247                6.7       50.0
+Halseyva   damage                 6572  Revenge                      3085949    32.6   103   33.0   29961    110         7.7       66.7
+Halseyva   damage                23922  Shield Slam                  1269993    13.4    31   41.9   40968     31        27.0      100.0
+Halseyva   damage               435222  Thunder Blast                1193070    12.6    22   31.8   54230     17
+Halseyva   damage               236282  Devastator                   1017497    10.7   109   31.2    9335                9.3      100.0
+Halseyva   damage               260798  Execute                       662478     7.0    10   40.0   66248
+Halseyva   damage               435791  Lightning Strike              583762     6.2    26   26.9   22452                9.3       77.8
+Halseyva   damage              1300690  Bloody Rebuke                 507433     5.4    62   35.5    8184
+Halseyva   damage                    0  Melee                         503997     5.3   109   27.5    4624
+Halseyva   damage               385954  Shield Charge                 383987     4.1     6   33.3   63998
+Halseyva   damage                 6343  Thunder Clap                  210905     2.2     4   75.0   52726      1        21.6      100.0
+Fanleyva   damage               275773  Judgment                      684527    37.5    16   75.0   42783     16        27.0      100.0
+Fanleyva   damage                25912  Holy Shock                    483351    26.4    16   43.8   30209
+Fanleyva   damage              1241413  Hammer of Wrath               446436    24.4     6   50.0   74406      6         0.0       37.1
+Fanleyva   damage                81297  Consecration                   82622     4.5   105   28.6     787    101
+Fanleyva   damage               431380  Dawnlight                      65464     3.6     5   40.0   13093
+Fanleyva   damage                    0  Melee                          44943     2.5    20   40.0    2247
+Fanleyva   damage               415091  Shield of the Righteous        20081     1.1     1    0.0   20081      1         1.4       51.4
+Fanleyva   heal                  85222  Light of Dawn               21555931    42.4  1431    0.0   15064     44        12.2       62.9
+Fanleyva   heal                  53652  Beacon of Light             15306009    30.1  1494    0.0   10245                9.7       71.4
+Fanleyva   heal                  25914  Holy Shock                   5191470    10.2    48   54.2  108156
+Kevynva    damage               217200  Barbed Shot                  4076348    26.0   202   46.0   20180     22        16.2       96.6
+Kevynva    damage                   75  Auto Shot                    3176770    20.2   118   32.2   26922      3         8.8       91.4
+Kevynva    damage  pet 42717    321538  Bloodshed                    2089632    13.3    96    0.0   21767
+Kevynva    damage               193455  Cobra Shot                   1829695    11.7    42   54.8   43564     44        11.6       86.2
+Kevynva    damage  pet 42717     83381  Kill Command                 1475890     9.4    47   38.3   31402
+Kevynva    damage  pet 42717     17253  Bite                         1029704     6.6    75   38.7   13729     80
+Kevynva    damage  pet 42717    344572  Bestial Wrath                 739340     4.7    10   40.0   73934
+Kevynva    damage  pet 42717   1264355  Wild Thrash                   529506     3.4    26   15.4   20366
+Kevynva    damage  pet 42717    201754  Stomp                         452308     2.9    39   25.6   11598
+Kevynva    damage  pet 42717         0  Melee                         285355     1.8    92   42.4    3102
+Jaysonva   damage               468179  Rushing Wind Kick            1711695    78.4    31   12.9   55216                0.0       28.6
+Jaysonva   damage               457917  Courage of the White Tiger    349723    16.0     9   33.3   38858                0.0       42.9
+Jaysonva   damage               443038  Celestial Conduit             122713     5.6     5    0.0   24543
+Jaysonva   absorb              1260681  Chi Cocoon                   5045894    26.3   482    0.0   10469
+Jaysonva   heal                 119611  Renewing Mist                2645995    13.8   658   19.3    4021                9.9       57.1
+Jaysonva   heal                 443039  Celestial Conduit            2122503    11.1    53    0.0   40047
+Jaysonva   heal                 388615  Restoral                     1645381     8.6    78   20.5   21095      2
+Jaysonva   heal                 124682  Enveloping Mist              1423903     7.4   158   23.4    9012     17         0.0       42.9
+Jaysonva   heal                 191894  Gust of Mists                1049778     5.5    69   21.7   15214               10.1       71.4
+Jaysonva   absorb               414143  Yu'lon's Grace                784176     4.1    93    0.0    8432                0.0       42.9
+Hrwarrva   damage               445579  Slayer's Strike              2259075    25.0    33   21.2   68457                8.2       52.4
+Hrwarrva   damage                96103  Raging Blow                  1948580    21.6    24   41.7   81191
+Hrwarrva   damage                85384  Raging Blow                  1041580    11.5    24   54.2   43399
+Hrwarrva   damage               335098  Crushing Blow                 620145     6.9     9   22.2   68905
+Hrwarrva   damage                    0  Melee                         577344     6.4    79   34.2    7308
+Hrwarrva   damage               335100  Crushing Blow                 549251     6.1     9   77.8   61028
+Hrwarrva   damage                23881  Bloodthirst                   377896     4.2     4   50.0   94474      4         0.0       28.6
+Hrwarrva   damage              1299944  Rampaging Ruin                272549     3.0    14   42.9   19468
+Hrwarrva   damage                50622  Bladestorm                    254171     2.8     8   50.0   31771
+Hrwarrva   damage               201363  Rampage                       210590     2.3    14   35.7   15042
+Morgrenva  damage  pet 237409        0  Melee                        4984393    50.1   457   22.1   10907
+Morgrenva  damage                    0  Melee                        1414165    14.2   103   22.3   13730
+Morgrenva  damage              1240996  Dread Plague                  605911     6.1    96   33.3    6312                8.2       80.0
+Morgrenva  damage                47632  Death Coil                    490174     4.9    27   29.6   18155                0.0       46.7
+Morgrenva  damage                55090  Scourge Strike                454515     4.6    36   30.6   12625     35         0.0       26.7
+Morgrenva  damage  pet 26125         0  Melee                         364668     3.7   120   21.7    3039
+Morgrenva  damage              1241171  Dread Plague (Erupt)          306238     3.1     6   66.7   51040
+Morgrenva  damage              1242172  Necrotic Coil                 293793     3.0    21   19.0   13990
+Morgrenva  damage               191587  Virulent Plague               249623     2.5    96   31.2    2600                0.0       26.7
+Morgrenva  damage               433895  Vampiric Strike               195778     2.0     9   11.1   21753      7
+Zenetva    damage               357209  Fire Breath                   575107    62.2    57   24.6   10090
+Zenetva    damage               356995  Disintegrate                  219501    23.8     8   12.5   27438      2        24.8       58.3
+Zenetva    damage               361500  Living Flame                  116501    12.6     2    0.0   58250
+Zenetva    damage               362969  Azure Strike                   11856     1.3     1    0.0   11856      1
+Zenetva    damage                    0  Melee                            912     0.1     1    0.0     912
+Zenetva    heal                 355941  Dream Breath                 5117035    40.0  1056    0.0    4846
+Zenetva    heal                 361509  Living Flame                 3113524    24.3    28   35.7  111197
+Zenetva    heal                 361195  Verdant Embrace              1644812    12.9    16    0.0  102801
+Zenetva    heal                 363534  Rewind                        746651     5.8   243    0.0    3073      1         0.0       16.7
+Zenetva    heal                 355916  Emerald Blossom               694770     5.4    36   41.7   19299      9
+Kozalva    damage               356995  Disintegrate                 4800332    45.3   204   25.0   23531     46        52.2      100.0
+Kozalva    damage               359077  Eternity Surge               1264463    11.9    41   31.7   30841
+Kozalva    damage               361500  Living Flame                 1074456    10.1    51   13.7   21068
+Kozalva    damage               434481  Bombardments                  920601     8.7    40   27.5   23015                8.0       87.5
+Kozalva    damage              1265804  Shattering Star               866209     8.2    41   14.6   21127
+Kozalva    damage               362969  Azure Strike                  825045     7.8    42   40.5   19644     41         0.0       12.5
+Kozalva    damage               357209  Fire Breath                   441598     4.2    73   34.2    6049
+Kozalva    damage               441172  Melt Armor                    209822     2.0    14   21.4   14987
+Kozalva    damage               353759  Deep Breath                   202488     1.9     8   12.5   25311
+Kozalva    damage                    0  Melee                           1814     0.0     2   50.0     907
+Wgwarrva   damage               445579  Slayer's Strike              2811924    17.6    47   31.9   59828               10.4       85.2
+Wgwarrva   damage                 7384  Overpower                    2656505    16.6    54   37.0   49195     51        10.1       66.7
+Wgwarrva   damage                12294  Mortal Strike                2444423    15.3    45   26.7   54321     41        16.5      100.0
+Wgwarrva   damage               260798  Execute                      2376630    14.9    33   36.4   72019
+Wgwarrva   damage                    0  Melee                        1798329    11.3    91   33.0   19762
+Wgwarrva   damage              1269383  Heroic Strike                1388422     8.7    23   17.4   60366     22         0.0       18.5
+Wgwarrva   damage                 1464  Slam                          747528     4.7    22   31.8   33979     22
+Wgwarrva   damage                50622  Bladestorm                    613367     3.8    22   36.4   27880
+Wgwarrva   damage              1300660  Concussive Slam               500341     3.1    45   28.9   11119
+Wgwarrva   damage               262115  Deep Wounds                   357986     2.2    91   34.1    3934
+Wghuntva   damage  pet 42722    259277  Kill Command                 2581342    26.4    62   29.0   41635
+Wghuntva   damage               186270  Raptor Strike                2036614    20.8    63   36.5   32327     63        19.2      100.0
+Wghuntva   damage                    0  Melee                        1582703    16.2    78   34.6   20291
+Wghuntva   damage              1261215  Boomstick                    1105119    11.3    25   32.0   44205                0.0       40.0
+Wghuntva   damage               265157  Wildfire Bomb                 874465     8.9    23   39.1   38020
+Wghuntva   damage               269747  Wildfire Bomb                 469580     4.8   105   40.0    4472
+Wghuntva   damage              1266081  Moonlight Chakram             371152     3.8    21   28.6   17674
+Wghuntva   damage  pet 42722     17253  Bite                          330081     3.4    45   24.4    7335     69
+Wghuntva   damage  pet 42722         0  Melee                         280238     2.9    76   42.1    3687
+Wghuntva   damage               193265  Hatchet Toss                  148925     1.5    23   30.4    6475     23
+Wgdruidva  damage               194153  Starfire                     6503418    37.7   129   31.8   50414    115        17.5       66.7
+Wgdruidva  damage                78674  Starsurge                    4975180    28.8    55   27.3   90458     55        24.8       94.4
+Wgdruidva  damage               164812  Moonfire                     3563027    20.6   362   27.1    9843
+Wgdruidva  damage               164815  Sunfire                      1187333     6.9   177   24.9    6708                0.0       44.4
+Wgdruidva  damage               202497  Shooting Stars                602074     3.5    47   17.0   12810     49         9.7       77.8
+Wgdruidva  damage               394047  Goldrinn's Fang               392054     2.3    19   15.8   20634
+Wgdruidva  damage              1301742  Starfall                       22761     0.1     4   25.0    5690
+Wgdruidva  damage                    0  Melee                          14377     0.1    11   18.2    1307
+Wgdruidva  heal                 474683  Aessina's Renewal             180837   100.0     9    0.0   20093                6.7       50.0
+Wgmageva   damage                 7268  Arcane Missiles              9071300    30.8   326   26.7   27826               31.9      100.0
+Wgmageva   damage              1295924  Prismatic Bolt               6090641    20.7    19   21.1  320560     19        16.9       90.7
+Wgmageva   damage                44425  Arcane Barrage               4875334    16.5    63   17.5   77386     57        21.3       97.7
+Wgmageva   damage                30451  Arcane Blast                 4153461    14.1    56   16.1   74169     56         7.9       74.4
+Wgmageva   damage               153640  Arcane Orb                   1610523     5.5    65   27.7   24777
+Wgmageva   damage               210833  Touch of the Magi            1455618     4.9     3    0.0  485206                4.6       53.5
+Wgmageva   damage               449569  Meteorite                     799640     2.7   126   17.5    6346                5.4       65.1
+Wgmageva   damage              1295939  Prismatic Bolt                379153     1.3     2   50.0  189576
+Wgmageva   damage               450461  Pyroblast                     341392     1.2    22    0.0   15518
+Wgmageva   damage               450499  Arcane Barrage                302107     1.0    22    0.0   13732
+Andersva   damage               117418  Fists of Fury                5663645    27.9    92   29.3   61561
+Andersva   damage               107270  Spinning Crane Kick          4399223    21.7   163   20.9   26989                8.3       63.2
+Andersva   damage               185099  Rising Sun Kick              2262324    11.1    26   26.9   87012
+Andersva   damage               100784  Blackout Kick                1901026     9.4    49   24.5   38796     49         0.0       21.1
+Andersva   damage               100780  Tiger Palm                   1882524     9.3    51   29.4   36912     51         0.0        5.3
+Andersva   damage               451839  Dual Threat                  1407702     6.9    18   38.9   78206                6.1       78.9
+Andersva   damage               468179  Rushing Wind Kick            1094877     5.4     7   71.4  156411                0.0       31.6
+Andersva   damage                    0  Melee                        1080750     5.3    61   41.0   17717
+Andersva   damage               228649  Blackout Kick                 489173     2.4    47   21.3   10408
+Andersva   damage               113656  Fists of Fury                 114727     0.6    16    6.2    7170     16        25.9      100.0
+Argyllva   damage               117014  Elemental Blast              8908475    32.7    46   39.1  193662     47        27.0       92.1
+Argyllva   damage               188196  Lightning Bolt               4492981    16.5    81   50.6   55469     81        16.8      100.0
+Argyllva   damage  pet 221177   447419  Lava Burst                   3139704    11.5   182  100.0   17251
+Argyllva   damage               285452  Lava Burst                   3089561    11.3    61  100.0   50649
+Argyllva   damage               188389  Flame Shock                  2310806     8.5   334   43.4    6919                0.0       36.8
+Argyllva   damage               120588  Elemental Blast Overload      741003     2.7     8   62.5   92625
+Argyllva   damage                45284  Lightning Bolt Overload       738661     2.7    61   57.4   12109
+Argyllva   damage  pet 77942    269005  Stormfury                     587614     2.2    22   50.0   26710
+Argyllva   damage               170379  Earthen Rage                  498205     1.8   130   42.3    3832
+Argyllva   damage               285466  Lava Burst Overload           496478     1.8    30  100.0   16549
+Joelva     damage               449826  Wicked Reaping               4097312    16.6    59   23.7   69446                0.0       11.8
+Joelva     damage              1259790  Unstable Affliction          4083305    16.6   166   27.1   24598     51        20.7       88.2
+Joelva     damage               146739  Corruption                   3310137    13.4   447   23.7    7405
+Joelva     damage                  980  Agony                        3015999    12.2   266   25.9   11338     24         9.9      100.0
+Joelva     damage              1257065  Dark Harvest                 2527247    10.3    52   25.0   48601                0.0        5.9
+Joelva     damage              1278047  Wrath of Nathreza            2160705     8.8    19   10.5  113721                0.0       11.8
+Joelva     damage               198590  Drain Soul                   1881116     7.6   159   17.0   11831     35         0.0       17.6
+Joelva     damage                48181  Haunt                        1387987     5.6    15    6.7   92532     15         9.8       82.4
+Joelva     damage               450538  Soul Anathema                1115363     4.5   318   13.8    3507
+Joelva     damage               449801  Demonic Soul                  715423     2.9     9   44.4   79491                0.0       11.8
+Gunnarva   damage               383328  Final Verdict                4905185    22.3    76   39.5   64542     76        21.7      100.0
+Gunnarva   damage               431380  Dawnlight                    4035896    18.3   177   43.5   22802
+Gunnarva   damage               408385  Crusading Strikes            2660443    12.1   143   42.7   18604                8.3       80.7
+Gunnarva   damage              1306923  Divine Arbiter               2550974    11.6    15   73.3  170065                0.0       42.1
+Gunnarva   damage                24275  Hammer of Wrath              1727199     7.8    26   61.5   66431     22         0.0       19.3
+Gunnarva   damage                53385  Divine Storm                 1305012     5.9    31   67.7   42097     20         0.0        1.8
+Gunnarva   damage                20271  Judgment                     1242967     5.6    30   33.3   41432     25         0.0        7.0
+Gunnarva   damage               184575  Blade of Justice             1155156     5.2    42   47.6   27504     42        14.9       96.5
+Gunnarva   damage               383346  Expurgation                  1035648     4.7   108   41.7    9589     47
+Gunnarva   damage               255937  Wake of Ashes                 288289     1.3     8   50.0   36036      9         0.0        1.8
+Korbanva   damage                  585  Smite                        1163561    30.8    73   20.5   15939     73        12.4      100.0
+Korbanva   damage                47666  Penance                      1134439    30.0   123   17.9    9223
+Korbanva   damage                 8092  Mind Blast                    590997    15.6    12   16.7   49250     12         4.5       58.3
+Korbanva   damage               447448  Entropic Rift                 555969    14.7   180   23.3    3089    180
+Korbanva   damage                  589  Shadow Word: Pain             253435     6.7    97   16.5    2613      9         9.8      100.0
+Korbanva   damage                32379  Shadow Word: Death             51129     1.4     2    0.0   25564      2         0.0       25.0
+Korbanva   damage               132157  Holy Nova                      33566     0.9     3    0.0   11189      6
+Korbanva   absorb              1253593  Void Shield                  6861250    48.4   785    0.0    8740      4        26.9      100.0
+Korbanva   absorb                   17  Power Word: Shield           2494349    17.6   226    0.0   11037     33         0.0       25.0
+Korbanva   heal                 194509  Power Word: Radiance         1842979    13.0    80   50.0   23037     16         4.8       66.7
+Elrondva   damage                    0  Melee                         941948    23.0   131   38.9    7190
+Elrondva   damage               228478  Soul Cleave                   506870    12.4    37   32.4   13699
+Elrondva   damage               225919  Fracture                      422915    10.3    46   37.0    9194
+Elrondva   damage               225921  Fracture                      418859    10.2    46   37.0    9106
+Elrondva   damage               258922  Immolation Aura               401981     9.8   187   30.5    2150
+Elrondva   damage               389860  Sigil of Spite                388812     9.5     6   33.3   64802      4
+Elrondva   damage               212105  Fel Devastation               330191     8.1    76   38.2    4345
+Elrondva   damage               204598  Sigil of Flame                257900     6.3    43   25.6    5998      9
+Elrondva   damage               204021  Fiery Brand                   142397     3.5     5    0.0   28479      5         0.0       14.3
+Elrondva   damage               207771  Fiery Brand                   103055     2.5    30   36.7    3435
+Keelorva   damage              1246949  Shatter                     10403189    59.9   739   34.6   14077               25.8      100.0
+Keelorva   damage               228598  Ice Lance                    2929327    16.9   164   27.4   17862
+Keelorva   damage               228600  Glacial Spike                2254002    13.0    10   60.0  225400
+Keelorva   damage               205021  Ray of Frost                 1774420    10.2    19   42.1   93391      5        10.9       53.8
+Keelorva   damage                  122  Frost Nova                      2128     0.0     6   33.3     355      3
+Keelorva   absorb                11426  Ice Barrier                  1450518   100.0    32    0.0   45329      4        95.9       90.0
+Maddoxva   damage                86392  Main Gauche                  5060523    37.8   225   32.9   22491               10.8       66.7
+Maddoxva   damage                 2098  Dispatch                     2603538    19.4    70   28.6   37193     70        11.8      100.0
+Maddoxva   damage                    0  Melee                        2008940    15.0   224   46.4    8968
+Maddoxva   damage               185763  Pistol Shot                  1799613    13.4   114   54.4   15786     38         9.9       83.3
+Maddoxva   damage               193315  Sinister Strike               743232     5.5    74   37.8   10044     74         0.0       16.7
+Maddoxva   damage               315341  Between the Eyes              706852     5.3     8   62.5   88356      8        14.7       83.3
+Maddoxva   damage               197834  Sinister Strike               358176     2.7    39   20.5    9184
+Maddoxva   damage                 8680  Wound Poison                  123131     0.9   210   31.9     586
+Benesva    damage               383328  Final Verdict                5063704    25.1    75   44.0   67516     75        21.7      100.0
+Benesva    damage               431380  Dawnlight                    3875129    19.2   170   47.1   22795
+Benesva    damage               408385  Crusading Strikes            2464757    12.2   131   43.5   18815                8.3       80.7
+Benesva    damage              1306923  Divine Arbiter               1853021     9.2    16   18.8  115814                0.0       42.1
+Benesva    damage                24275  Hammer of Wrath              1323878     6.6    21   57.1   63042     19         0.0       19.3
+Benesva    damage                20271  Judgment                     1279557     6.3    31   38.7   41276     25         0.0        7.0
+Benesva    damage               184575  Blade of Justice             1138967     5.6    44   40.9   25886     44        14.9       96.5
+Benesva    damage               383346  Expurgation                  1095015     5.4   106   49.1   10330     50
+Benesva    damage                53385  Divine Storm                  885298     4.4    20   60.0   44265     16         0.0        1.8
+Benesva    damage               406957  Judgment                      238869     1.2     9   44.4   26541
+Gregoryva  damage               185358  Arcane Shot                  4208758    22.6    94   40.4   44774     94         8.7       92.9
+Gregoryva  damage                19434  Aimed Shot                   3651970    19.6    36   44.4  101444     37        19.9      100.0
+Gregoryva  damage                   75  Auto Shot                    3554750    19.1   111   59.5   32025      8         0.0       14.3
+Gregoryva  damage               257045  Rapid Fire                   2820956    15.2   189   38.6   14926    189        12.7       92.9
+Gregoryva  damage               212431  Explosive Shot               1701459     9.1    45   37.8   37810      9        12.9      100.0
+Gregoryva  damage                56641  Steady Shot                  1425729     7.7    33   45.5   43204     34
+Gregoryva  damage               269576  Master Marksman               757346     4.1    89    0.0    8510    152         0.0       35.7
+Gregoryva  damage                53351  Kill Shot                     281817     1.5     5    0.0   56363      5
+Gregoryva  damage               257620  Multi-Shot                    196290     1.1    10   10.0   19629      4
+
+Deaths
+t     player      spell  ability           killer
+2:00  Hrwarrva  1294933  Slithering Flame  Echo of Jawae
+
+Encounter notes (boss script lines, raid cooldowns)
+t     key                 value  text
+0:00  stage                 0.0  pull -> Stage One at 100.0% health, energy 0
+0:00  cooldown          32182.0  Agdemva (healer) Heroism
+0:00  cooldown          13750.0  Maddoxva (dps) Adrenaline Rush
+0:00  cooldown        1249625.0  Andersva (dps) Zenith
+0:00  cooldown          79206.0  Argyllva (dps) Spiritwalker's Grace
+0:00  cooldown         205180.0  Joelva (dps) Summon Darkglare
+0:02  cooldown         205180.0  Yvesva (dps) Summon Darkglare
+0:03  rite                  5.0  Soulcoil Ignition in Stage One, energy 0 -> 5
+0:04  rite                 10.0  Soulcoil Ignition in Stage One, energy 5 -> 10
+0:05  rite                 15.0  Soulcoil Ignition in Stage One, energy 10 -> 15
+0:06  rite                 20.0  Soulcoil Ignition in Stage One, energy 15 -> 20
+0:06  cooldown         107574.0  Wgwarrva (dps) Avatar
+0:06  cooldown          42650.0  Morgrenva (dps) Army of the Dead
+0:07  rite                 25.0  Soulcoil Ignition in Stage One, energy 20 -> 25
+0:08  cooldown         446035.0  Wgwarrva (dps) Bladestorm
+0:10  cooldown        1250646.0  Wghuntva (dps) Takedown
+0:13  cooldown         365350.0  Wgmageva (dps) Arcane Surge
+0:15  cooldown          19574.0  Kevynva (dps) Bestial Wrath
+0:21  essence_rend          1.0  dispelled on Kozalva, 30.1 yd from the well
+0:21  essence_rend          1.0  dispelled on Keelorva, 30.9 yd from the well
+0:21  cooldown         443028.0  Jaysonva (healer) Celestial Conduit
+0:23  essence_rend          1.0  dispelled on Benesva, 30.3 yd from the well
+0:23  essence_rend          1.0  dispelled on Andersva, 39.3 yd from the well
+0:31  cooldown         388615.0  Jaysonva (healer) Restoral
+0:36  cooldown          31884.0  Benesva (dps) Avenging Wrath
+0:36  cooldown          31884.0  Gunnarva (dps) Avenging Wrath
+0:37  cooldown         363534.0  Zenetva (healer) Rewind
+0:38  cooldown           1719.0  Hrwarrva (dps) Recklessness
+0:39  cooldown         446035.0  Hrwarrva (dps) Bladestorm
+0:45  cooldown          19574.0  Kevynva (dps) Bestial Wrath
+0:46  cooldown         107574.0  Halseyva (tank) Avatar
+0:55  cooldown          31884.0  Fanleyva (healer) Avenging Wrath
+0:55  cooldown        1249625.0  Andersva (dps) Zenith
+0:55  cooldown         102560.0  Wgdruidva (dps) Incarnation: Chosen of Elune
+0:57  cooldown         288613.0  Gregoryva (dps) Trueshot
+0:57  cooldown         102560.0  Sarsamva (dps) Incarnation: Chosen of Elune
+1:03  essence_rend          1.0  dispelled on Jaysonva, 38.5 yd from the well
+1:04  essence_rend          1.0  dispelled on Argyllva, 46.2 yd from the well
+1:05  cooldown        1277933.0  Maddoxva (dps) Preparation
+1:15  cooldown         375087.0  Kozalva (dps) Dragonrage
+1:15  essence_rend          0.0  expired on Maddoxva, 30.9 yd from the well
+1:15  rite                 30.0  Soulcoil Ignition in Stage One, energy 25 -> 30
+1:16  cooldown          19574.0  Kevynva (dps) Bestial Wrath
+1:16  rite                 35.0  Soulcoil Ignition in Stage One, energy 30 -> 35
+1:17  rite                 40.0  Soulcoil Ignition in Stage One, energy 35 -> 40
+1:18  rite                 45.0  Soulcoil Ignition in Stage One, energy 40 -> 45
+1:19  cooldown         114050.0  Argyllva (dps) Ascendance
+1:19  stage                45.0  Stage One -> Intermission at 50.0% health, energy 45
+1:27  cooldown         370553.0  Kozalva (dps) Tip the Scales
+1:31  cooldown          79206.0  Argyllva (dps) Spiritwalker's Grace
+1:36  cooldown          31884.0  Benesva (dps) Avenging Wrath
+1:36  cooldown         107574.0  Wgwarrva (dps) Avatar
+1:36  cooldown          31884.0  Gunnarva (dps) Avenging Wrath
+1:39  cooldown         446035.0  Wgwarrva (dps) Bladestorm
+1:40  cooldown          42650.0  Morgrenva (dps) Army of the Dead
+1:41  cooldown           1719.0  Hrwarrva (dps) Recklessness
+1:41  cooldown        1250646.0  Wghuntva (dps) Takedown
+1:43  cooldown          31821.0  Fanleyva (healer) Aura Mastery
+1:46  cooldown         365350.0  Wgmageva (dps) Arcane Surge
+1:47  cooldown          19574.0  Kevynva (dps) Bestial Wrath
+1:49  cooldown          98008.0  Agdemva (healer) Spirit Link Totem
+1:51  cooldown         443028.0  Jaysonva (healer) Celestial Conduit
+1:52  hungering_pyre       12.0  12 soaker(s), Slithering Flame on 13 player(s)
+1:56  cooldown        1249625.0  Andersva (dps) Zenith
+1:57  cooldown         107574.0  Halseyva (tank) Avatar
+2:16  cooldown         205180.0  Joelva (dps) Summon Darkglare
+2:17  cooldown          19574.0  Kevynva (dps) Bestial Wrath
+2:32  cooldown          51690.0  Maddoxva (dps) Killing Spree
+2:36  cooldown          31884.0  Benesva (dps) Avenging Wrath
+2:36  cooldown          31884.0  Gunnarva (dps) Avenging Wrath
+2:47  stage                45.0  Intermission -> Stage Two at 43.6% health, energy 45
+2:48  cooldown          19574.0  Kevynva (dps) Bestial Wrath
+2:55  cooldown          31884.0  Fanleyva (healer) Avenging Wrath
+2:55  cooldown        1249625.0  Andersva (dps) Zenith
+2:55  cooldown         102560.0  Wgdruidva (dps) Incarnation: Chosen of Elune
+2:55  cooldown         102560.0  Sarsamva (dps) Incarnation: Chosen of Elune
+2:57  cooldown         288613.0  Gregoryva (dps) Trueshot
+2:57  cooldown          79206.0  Argyllva (dps) Spiritwalker's Grace
+3:00  cooldown          13750.0  Maddoxva (dps) Adrenaline Rush
+3:05  rite                 10.0  Invoke in Stage Two, energy 5 -> 10
+3:06  cooldown         107574.0  Wgwarrva (dps) Avatar
+3:09  cooldown         107574.0  Halseyva (tank) Avatar
+3:09  cooldown         446035.0  Wgwarrva (dps) Bladestorm
+3:11  cooldown          42650.0  Morgrenva (dps) Army of the Dead
+3:14  cooldown        1250646.0  Wghuntva (dps) Takedown
+3:15  cooldown         375087.0  Kozalva (dps) Dragonrage
+3:18  cooldown         365350.0  Wgmageva (dps) Arcane Surge
+3:19  cooldown          19574.0  Kevynva (dps) Bestial Wrath
+3:22  cooldown         114050.0  Argyllva (dps) Ascendance
+3:27  cooldown         370553.0  Kozalva (dps) Tip the Scales
+3:28  cooldown         443028.0  Jaysonva (healer) Celestial Conduit
+3:33  cooldown         388615.0  Jaysonva (healer) Restoral
+3:36  cooldown          31884.0  Benesva (dps) Avenging Wrath
+3:36  cooldown          31884.0  Gunnarva (dps) Avenging Wrath
+3:42  cooldown         357210.0  Kozalva (dps) Deep Breath
+3:49  essence_rend          1.0  dispelled on Keelorva, 35.8 yd from the well
+3:50  cooldown          19574.0  Kevynva (dps) Bestial Wrath
+3:53  rite                 36.0  Invoke in Stage Two, energy 31 -> 36
+3:55  cooldown        1249625.0  Andersva (dps) Zenith
+3:57  essence_rend          1.0  dispelled on Benesva, 34.9 yd from the well
+3:57  essence_rend          1.0  dispelled on Gunnarva, 30.2 yd from the well
+3:59  essence_rend          1.0  dispelled on Elrondva, 20.2 yd from the well
+4:11  cooldown         107574.0  Halseyva (tank) Avatar
+4:14  cooldown          79206.0  Argyllva (dps) Spiritwalker's Grace
+4:21  cooldown          19574.0  Kevynva (dps) Bestial Wrath
+4:24  cooldown         205180.0  Joelva (dps) Summon Darkglare
+4:36  cooldown          31884.0  Benesva (dps) Avenging Wrath
+4:36  cooldown         107574.0  Wgwarrva (dps) Avatar
+4:36  cooldown          31884.0  Gunnarva (dps) Avenging Wrath
+
+Encounter note counts
+key              n
+cooldown        83
+essence_rend    11
+hungering_pyre   1
+rite            11
+stage            3
+
+Targets
+ entry  name                     max_health  health_lost  damage_all  damage_players  players%  all/lost  killed
+259927  Nek'zali the Soulcoiler   223019344    223019344   223019344       223019344     100.0       1.0       1
+263050  Echo of Jawae              42934292     42934292    42934292        42934292     100.0       1.0       1
+263050  Echo of Jawae              42934292     42934292    42934292        42934292     100.0       1.0       1
+259417  Lady Liadrin                1852613            0     2662836               0       0.0                 0
+261509  Restless Amani              1908191      1908191     2544254         2544254     100.0       1.3       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191       757027      757027          757027     100.0       1.0       0
+261509  Restless Amani              1908191       668312      668312          668312     100.0       1.0       0
+261509  Restless Amani              1908191        11465      382478          382478     100.0      33.4       0
+
+check: health lost over the targets 338947597, damage_all 342617509, damage_players 339954673; player damage rows (amount only, absorbs and overkill excluded) 339954673
+reference: Warcraft Logs encounter 3470 difficulty 1, 30 kill fights; 2 live queries, 95 cached; 1.0 points
+(times PST (America/Los_Angeles; --utc for UTC); the rows: tools/telemetry/telemetry slice-i1385-r51 encounter 2 --json)

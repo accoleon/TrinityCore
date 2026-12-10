@@ -1,0 +1,44 @@
+encounter 3: damage to Restless Amani 25425779
+role        share%  retail%
+ranged        71.3     46.2
+melee         13.1     24.3
+pet/other      7.0     13.1
+tank           4.2      5.4
+healer         4.4      2.8
+
+per player (name, role, share%)
+  Gregoryvb      ranged      14.4
+  Wgmagevb       ranged      12.4
+  Keelorvb       ranged      10.1
+  Argyllvb       ranged       9.6
+  Sarsamvb       ranged       7.6
+  Wgdruidvb      ranged       5.2
+  Kevynvb        ranged       4.6
+  Andersvb       melee        3.7
+  Argyllvb       pet/other    3.1
+  Yvesvb         ranged       2.7
+  Maddoxvb       melee        2.5
+  Joelvb         ranged       2.4
+  Elrondvb       tank         2.2
+  Kozalvb        ranged       2.2
+  Kevynvb        pet/other    2.1
+  Agdemvb        healer       2.1
+  Gunnarvb       melee        2.1
+  Halseyvb       tank         2.0
+  Benesvb        melee        1.9
+  Agdemvb        pet/other    1.8
+  Hrwarrvb       melee        1.2
+  Wgwarrvb       melee        1.2
+  Zenetvb        healer       0.9
+  Fanleyvb       healer       0.6
+  Morgrenvb      melee        0.4
+  Korbanvb       healer       0.4
+  Jaysonvb       healer       0.4
+  Wghuntvb       melee        0.1
+
+crowd control cast at Restless Amani (rotation cast_verified / cast_unverified rows with an Amani target)
+  Curse of Exhaustion    Joelvb         cast_verified    5
+  Curse of Exhaustion    Yvesvb         cast_verified    6
+  Entangling Roots       Sarsamvb       cast_verified    10
+  Entangling Roots       Wgdruidvb      cast_verified    6
+per spell: {'Curse of Exhaustion': 11, 'Entangling Roots': 16}

@@ -1,0 +1,473 @@
+# Run 51: run 49 wing1-mw roster under suffix va
+# Unholy death knight (stage library raid finder Unholy p50 gear, Champion track bonuses stepped to Hero).
+
+defaults
+  level 90
+  goal raiding
+
+bot Agdemva dwarf male shaman restoration
+  spec restoration
+  .bots give Agdemva 271483 1 0 6652;12854;13692;13696;13698 0
+  .bots give Agdemva 272228 1 0 6652;12854;13668 1
+  .bots give Agdemva 271481 1 0 6652;12854;13334;13694;13697 2
+  .bots give Agdemva 271486 1 0 6652;12854;13690;13698 4
+  .bots give Agdemva 272253 1 0 6652;12846;13662;13695 5
+  .bots give Agdemva 271482 1 0 6652;12854;13693;13698 6
+  .bots give Agdemva 268233 1 0 6652;12854;13334;13662 7
+  .bots give Agdemva 156029 1 0 7756;8902;12699;12854;13662;13695 8
+  .bots give Agdemva 271484 1 0 6652;12854;13334;13691;13697 9
+  .bots give Agdemva 272150 1 0 6652;12854;13668 10
+  .bots give Agdemva 272149 1 0 6652;12850;13668 11
+  .bots give Agdemva 270175 1 0 6652;12846;13333 12
+  .bots give Agdemva 274493 1 0 6652;12854 13
+  .bots give Agdemva 239656 1 0 8793;8960;12214;12384;12497;13667;13751;13836;14001 14
+  .bots give Agdemva 272270 1 0 6652;12854 15
+  .bots give Agdemva 237831 1 0 8793;8960;12214;12497;13667;13751;13836;14001 16
+
+bot Yvesva human male warlock affliction
+  spec affliction
+  .bots give Yvesva 271546 1 0 6652;12854;13692;13696;13698 0
+  .bots give Yvesva 272228 1 0 6652;12853;13668 1
+  .bots give Yvesva 271544 1 0 1558;6652;12849;13694;13697 2
+  .bots give Yvesva 271549 1 0 1574;6652;12854;13690;13698 4
+  .bots give Yvesva 272237 1 0 6652;12850;13662;13696 5
+  .bots give Yvesva 271545 1 0 1574;6652;12854;13693;13698 6
+  .bots give Yvesva 272232 1 0 6652;12846;13662 7
+  .bots give Yvesva 272238 1 0 6652;12850;13662;13696 8
+  .bots give Yvesva 271547 1 0 6652;12850;13691;13697 9
+  .bots give Yvesva 272150 1 0 6652;12854;13668 10
+  .bots give Yvesva 251513 1 0 8960;12214;12497;13667;13751;13836;14001 11
+  .bots give Yvesva 251792 1 0 6652;12854 12
+  .bots give Yvesva 274493 1 0 6652;12852 13
+  .bots give Yvesva 272226 1 0 6652;12854;13662 14
+  .bots give Yvesva 272266 1 0 6652;12854 15
+  .bots give Yvesva 272275 1 0 6652;12854 16
+
+bot Sarsamva nightelf male druid balance
+  spec balance
+  .bots give Sarsamva 271528 1 0 6652;12854;13692;13696;13698 0
+  .bots give Sarsamva 272229 1 0 40;12842;13668 1
+  .bots give Sarsamva 271526 1 0 6652;12854;13694;13697 2
+  .bots give Sarsamva 271531 1 0 6652;12854;13690;13698 4
+  .bots give Sarsamva 272245 1 0 6652;12854;13662;13696 5
+  .bots give Sarsamva 271527 1 0 41;12854;13693;13698 6
+  .bots give Sarsamva 272240 1 0 40;12846;13662 7
+  .bots give Sarsamva 272246 1 0 6652;12854;13662;13696 8
+  .bots give Sarsamva 271529 1 0 6652;12854;13691;13697 9
+  .bots give Sarsamva 272147 1 0 6652;12854;13668 10
+  .bots give Sarsamva 272150 1 0 6652;12849;13668 11
+  .bots give Sarsamva 270164 1 0 6652;12846;13333 12
+  .bots give Sarsamva 274493 1 0 6652;12854 13
+  .bots give Sarsamva 272230 1 0 6652;12849;13662 14
+  .bots give Sarsamva 271092 1 0 6652;12853;13334 15
+  .bots give Sarsamva 272275 1 0 6652;12854 16
+
+bot Halseyva human male warrior protection
+  spec protection
+  .bots give Halseyva 271456 1 0 6652;12850;13440;13692;13696;13698 0
+  .bots give Halseyva 273781 1 0 40;12699;12854;13440;13668 1
+  .bots give Halseyva 271454 1 0 6652;12849;13440;13694;13697 2
+  .bots give Halseyva 271459 1 0 43;12852;13440;13690;13698 4
+  .bots give Halseyva 268259 1 0 6652;12854;13333;13662;13696 5
+  .bots give Halseyva 273776 1 0 6652;11215;12699;12843;13662 6
+  .bots give Halseyva 193728 1 0 6652;12699;12851;13440;13662 7
+  .bots give Halseyva 237834 1 0 8793;12214;12497;13667;13696;13751;13836;14001 8
+  .bots give Halseyva 271457 1 0 6652;12854;13440;13691;13697 9
+  .bots give Halseyva 272147 1 0 6652;12849;13668 10
+  .bots give Halseyva 158366 1 0 6652;12699;12851;13440;13668 11
+  .bots give Halseyva 250245 1 0 6652;12699;12854;13440 12
+  .bots give Halseyva 250229 1 0 6652;12699;12854;13440 13
+  .bots give Halseyva 156047 1 0 40;7756;8902;12699;12851;13662 14
+  .bots give Halseyva 237839 1 0 8790;8960;12214;12497;12693;13751;13836;14001 15
+  .bots give Halseyva 237831 1 0 8790;8960;12214;12384;12497;13751;13836;14001 16
+
+bot Fanleyva human male paladin holy
+  spec holy
+  .bots give Fanleyva 271465 1 0 6652;12854;13692;13696;13698 0
+  .bots give Fanleyva 272229 1 0 6652;12854;13668 1
+  .bots give Fanleyva 271463 1 0 6652;12854;13694;13697 2
+  .bots give Fanleyva 271468 1 0 6652;12854;13690;13698 4
+  .bots give Fanleyva 272261 1 0 6652;12854;13662;13696 5
+  .bots give Fanleyva 271464 1 0 6652;12854;13693;13698 6
+  .bots give Fanleyva 272256 1 0 6652;12854;13662 7
+  .bots give Fanleyva 272262 1 0 6652;12854;13662;13696 8
+  .bots give Fanleyva 271466 1 0 6652;12854;13691;13697 9
+  .bots give Fanleyva 272150 1 0 6652;12850;13668 10
+  .bots give Fanleyva 272149 1 0 6652;12854;13668 11
+  .bots give Fanleyva 274493 1 0 6652;12854 12
+  .bots give Fanleyva 274495 1 0 6652;12854 13
+  .bots give Fanleyva 272225 1 0 6652;12851;13662 14
+  .bots give Fanleyva 237843 1 0 8793;8960;12214;12497;12693;13667;13751;13836;14001 15
+  .bots give Fanleyva 237831 1 0 8793;8960;12214;12497;13667;13751;13836;14001 16
+
+bot Kevynva human male hunter beastmastery
+  spec beastmastery
+  .bots give Kevynva 271492 1 0 6652;12854;13440;13692;13696;13698 0
+  .bots give Kevynva 272229 1 0 6652;12854;13668 1
+  .bots give Kevynva 271490 1 0 6652;12854;13694;13697 2
+  .bots give Kevynva 271495 1 0 6652;12854;13690;13698 4
+  .bots give Kevynva 272253 1 0 6652;12852;13662;13696 5
+  .bots give Kevynva 271491 1 0 6652;12854;13693;13698 6
+  .bots give Kevynva 272248 1 0 6652;12854;13662 7
+  .bots give Kevynva 272254 1 0 6652;12854;13662;13696 8
+  .bots give Kevynva 271493 1 0 6652;12854;13691;13697 9
+  .bots give Kevynva 272147 1 0 6652;12854;13668 10
+  .bots give Kevynva 272148 1 0 6652;12850;13668 11
+  .bots give Kevynva 274493 1 0 6652;12850 12
+  .bots give Kevynva 251785 1 0 6652;12850 13
+  .bots give Kevynva 271487 1 0 1571;6652;12853 14
+  .bots give Kevynva 272278 1 0 6652;12854 15
+
+bot Jaysonva human male monk mistweaver
+  spec mistweaver
+  .bots give Jaysonva 271519 1 0 1571;6652;12849;13692;13696;13698 0
+  .bots give Jaysonva 272229 1 0 6652;12854;13668 1
+  .bots give Jaysonva 271517 1 0 1587;6652;12854;13440;13694;13697 2
+  .bots give Jaysonva 271522 1 0 6652;12854;13690;13698 4
+  .bots give Jaysonva 271516 1 0 1564;6652;12851;13696 5
+  .bots give Jaysonva 271518 1 0 1564;6652;12851;13440;13693;13698 6
+  .bots give Jaysonva 244569 1 0 8793;8960;12214;12384;12497;13667;13751;13836;14001 7
+  .bots give Jaysonva 244576 1 0 8790;12214;12497;12715;13667;13696;13751;13835;14001 8
+  .bots give Jaysonva 271520 1 0 6652;12852;13440;13691;13697 9
+  .bots give Jaysonva 240949 1 0 8792;12214;12497;13667;13751;13836;14001 10
+  .bots give Jaysonva 159459 1 0 6652;12699;12851;13440;13668 11
+  .bots give Jaysonva 274495 1 0 6652;12850 12
+  .bots give Jaysonva 273796 1 0 6652;12699;12851;13440 13
+  .bots give Jaysonva 251190 1 0 6652;12699;12850;13440;13662 14
+  .bots give Jaysonva 245770 1 0 8793;8960;12214;12497;13640;13667;13751;13836;14004 15
+
+bot Hrwarrva haranir alliance male warrior fury
+  spec fury
+  .bots give Hrwarrva 271456 1 0 6652;12850;13440;13692;13696;13698 0
+  .bots give Hrwarrva 273781 1 0 40;12699;12854;13440;13668 1
+  .bots give Hrwarrva 271454 1 0 6652;12849;13440;13694;13697 2
+  .bots give Hrwarrva 271459 1 0 43;12852;13440;13690;13698 4
+  .bots give Hrwarrva 268259 1 0 6652;12854;13333;13662;13696 5
+  .bots give Hrwarrva 273776 1 0 6652;11215;12699;12843;13662 6
+  .bots give Hrwarrva 193728 1 0 6652;12699;12851;13440;13662 7
+  .bots give Hrwarrva 237834 1 0 8793;12214;12497;13667;13696;13751;13836;14001 8
+  .bots give Hrwarrva 271457 1 0 6652;12854;13440;13691;13697 9
+  .bots give Hrwarrva 272147 1 0 6652;12849;13668 10
+  .bots give Hrwarrva 158366 1 0 6652;12699;12851;13440;13668 11
+  .bots give Hrwarrva 250245 1 0 6652;12699;12854;13440 12
+  .bots give Hrwarrva 250229 1 0 6652;12699;12854;13440 13
+  .bots give Hrwarrva 156047 1 0 40;7756;8902;12699;12851;13662 14
+  .bots give Hrwarrva 237839 1 0 8790;8960;12214;12497;12693;13751;13836;14001 15
+  .bots give Hrwarrva 237831 1 0 8790;8960;12214;12384;12497;13751;13836;14001 16
+
+bot Morgrenva human male deathknight unholy
+  spec unholy
+  gear
+    head=,id=271474,bonus_id=6652/13696/13692/13698/12854,enchant_id=7991
+    neck=,id=268250,bonus_id=6652/13668/13334/12854,gem_id=240906
+    shoulder=,id=268226,bonus_id=6652/13662/13334/12854,enchant_id=7971
+    back=,id=271469,bonus_id=6652/12850/1561
+    chest=,id=271477,bonus_id=13690/6652/13698/12854,enchant_id=7987
+    shirt=,id=6833
+    wrist=,id=271470,bonus_id=6652/13695/12854,gem_id=240890
+    hands=,id=271475,bonus_id=42/13691/13697/12854
+    waist=,id=268259,bonus_id=6652/13696/13662/13333/12846
+    legs=,id=271473,bonus_id=13693/6652/13698/12854,enchant_id=8159
+    feet=,id=271476,bonus_id=12854/6652/1574,enchant_id=8019
+    finger1=,id=272149,bonus_id=6652/13668/12850,enchant_id=7967,gem_id=240906
+    finger2=,id=272150,bonus_id=6652/13668/12850,enchant_id=7967,gem_id=240890
+    trinket1=,id=270164,bonus_id=6652/13334/12850
+    trinket2=,id=270165,bonus_id=6652/13334/12850
+    main_hand=,id=237842,bonus_id=12214/12497/13751/14004/12693/8960/8791/13836,enchant_id=3368
+
+bot Zenetva dracthyr alliance male evoker preservation
+  spec preservation
+  .bots give Zenetva 271501 1 0 6652;12854;13692;13696;13698 0
+  .bots give Zenetva 251173 1 0 6652;12699;12854;13440;13668 1
+  .bots give Zenetva 271499 1 0 6652;12854;13440;13694;13697 2
+  .bots give Zenetva 271504 1 0 6652;12827;13332;13690;13698 4
+  .bots give Zenetva 244581 1 0 8790;8960;12214;12384;12497;13667;13696;13751;13836;14001 5
+  .bots give Zenetva 271500 1 0 6652;12854;13693;13698 6
+  .bots give Zenetva 159388 1 0 6652;12699;12853;13440;13662 7
+  .bots give Zenetva 159380 1 0 6652;12699;12854;13440;13662;13696 8
+  .bots give Zenetva 271502 1 0 6652;12854;13440;13691;13697 9
+  .bots give Zenetva 162544 1 0 6652;12699;12854;13440;13668 10
+  .bots give Zenetva 251148 1 0 6652;12699;12854;13440;13668 11
+  .bots give Zenetva 270162 1 0 40;12846;13333 12
+  .bots give Zenetva 270164 1 0 6652;12846;13333 13
+  .bots give Zenetva 268248 1 0 42;12849;13334;13662 14
+  .bots give Zenetva 158369 1 0 6652;12701;12849;13440 15
+  .bots give Zenetva 268197 1 0 40;12850;13334 16
+
+bot Kozalva dracthyr alliance male evoker devastation
+  spec devastation
+  .bots give Kozalva 244579 1 0 8791;8960;12214;12384;12497;13667;13696;13751;13836;14001 0
+  .bots give Kozalva 272229 1 0 6652;12846;13668 1
+  .bots give Kozalva 271499 1 0 6652;12854;13694;13697 2
+  .bots give Kozalva 271504 1 0 6652;12854;13690;13698 4
+  .bots give Kozalva 251155 1 0 6652;12699;12854;13440;13662;13696 5
+  .bots give Kozalva 271500 1 0 6652;12854;13693;13698 6
+  .bots give Kozalva 159371 1 0 6652;12699;12851;13440;13662 7
+  .bots give Kozalva 159380 1 0 41;12699;12851;13440;13662;13696 8
+  .bots give Kozalva 271502 1 0 6652;12854;13691;13697 9
+  .bots give Kozalva 252258 1 0 6652;12699;12851;13440;13668 10
+  .bots give Kozalva 273792 1 0 42;12699;12850;13440;13668 11
+  .bots give Kozalva 273796 1 0 6652;12854 12
+  .bots give Kozalva 270167 1 0 6652;12854;13334 13
+  .bots give Kozalva 272225 1 0 6652;12849;13662 14
+  .bots give Kozalva 273778 1 0 6652;12854 15
+  .bots give Kozalva 245769 1 0 8790;8960;12214;12497;12693;13667;13751;13835;14001 16
+
+bot Wgwarrva worgen male warrior arms
+  spec arms
+  .bots give Wgwarrva 271456 1 0 6652;12846;13333;13692;13696;13698 0
+  .bots give Wgwarrva 272229 1 0 6652;12854;13668 1
+  .bots give Wgwarrva 271454 1 0 6652;12853;13694;13697 2
+  .bots give Wgwarrva 271459 1 0 6652;12854;13440;13690;13698 4
+  .bots give Wgwarrva 272261 1 0 6652;12849;13662;13696 5
+  .bots give Wgwarrva 271455 1 0 1561;6652;12846;13333;13693;13698;13708 6
+  .bots give Wgwarrva 237828 1 0 8790;8960;12214;12384;12497;13667;13751;13836;14001 7
+  .bots give Wgwarrva 272262 1 0 6652;12851;13662;13696 8
+  .bots give Wgwarrva 271457 1 0 6652;12854;13691;13697 9
+  .bots give Wgwarrva 252258 1 0 6652;12699;12854;13440;13668 10
+  .bots give Wgwarrva 273792 1 0 6652;12699;12849;13440;13668 11
+  .bots give Wgwarrva 273796 1 0 6652;12699;12854;13440 12
+  .bots give Wgwarrva 273796 1 0 42;12699;12850;13440 13
+  .bots give Wgwarrva 275523 1 0 6652;12833;13662 14
+  .bots give Wgwarrva 237846 1 0 8790;8960;12214;12497;13667;13751;13771;13836;14004 15
+
+bot Wghuntva worgen male hunter survival
+  spec survival
+  .bots give Wghuntva 271492 1 0 6652;12846;13439;13692;13696;13698 0
+  .bots give Wghuntva 251234 1 0 6652;12699;12846;13439;13668 1
+  .bots give Wghuntva 271490 1 0 6652;12854;13334;13694;13697 2
+  .bots give Wghuntva 271495 1 0 1574;6652;12854;13334;13690;13698 4
+  .bots give Wghuntva 272253 1 0 6652;12854;13662;13696 5
+  .bots give Wghuntva 271491 1 0 6652;12849;13334;13693;13698 6
+  .bots give Wghuntva 272248 1 0 6652;12854;13662 7
+  .bots give Wghuntva 276532 1 0 12846;13662;13696 8
+  .bots give Wghuntva 271493 1 0 41;12854;13691;13697 9
+  .bots give Wghuntva 272149 1 0 6652;12846;13668 10
+  .bots give Wghuntva 272148 1 0 12854;13668 11
+  .bots give Wghuntva 270175 1 0 6652;12854;13333 12
+  .bots give Wghuntva 251785 1 0 6652;12854 13
+  .bots give Wghuntva 272225 1 0 6652;12854;13662 14
+  .bots give Wghuntva 268215 1 0 6652;12854;13333;13846 15
+
+bot Wgdruidva worgen male druid balance
+  spec balance
+  .bots give Wgdruidva 271528 1 0 6652;12854;13692;13696;13698 0
+  .bots give Wgdruidva 272229 1 0 40;12842;13668 1
+  .bots give Wgdruidva 271526 1 0 6652;12854;13694;13697 2
+  .bots give Wgdruidva 271531 1 0 6652;12854;13690;13698 4
+  .bots give Wgdruidva 272245 1 0 6652;12854;13662;13696 5
+  .bots give Wgdruidva 271527 1 0 41;12854;13693;13698 6
+  .bots give Wgdruidva 272240 1 0 40;12846;13662 7
+  .bots give Wgdruidva 272246 1 0 6652;12854;13662;13696 8
+  .bots give Wgdruidva 271529 1 0 6652;12854;13691;13697 9
+  .bots give Wgdruidva 272147 1 0 6652;12854;13668 10
+  .bots give Wgdruidva 272150 1 0 6652;12849;13668 11
+  .bots give Wgdruidva 270164 1 0 6652;12846;13333 12
+  .bots give Wgdruidva 274493 1 0 6652;12854 13
+  .bots give Wgdruidva 272230 1 0 6652;12849;13662 14
+  .bots give Wgdruidva 271092 1 0 6652;12853;13334 15
+  .bots give Wgdruidva 272275 1 0 6652;12854 16
+
+bot Wgmageva worgen male mage arcane
+  spec arcane
+  .bots give Wgmageva 271564 1 0 6652;12854;13440;13692;13696;13698 0
+  .bots give Wgmageva 268265 1 0 6652;12846;13333;13668;13987 1
+  .bots give Wgmageva 271562 1 0 6652;12854;13694;13697 2
+  .bots give Wgmageva 271567 1 0 6652;12854;13690;13698 4
+  .bots give Wgmageva 272237 1 0 6652;12850;13662;13696 5
+  .bots give Wgmageva 271563 1 0 6652;12854;13334;13693;13698 6
+  .bots give Wgmageva 272232 1 0 6652;12850;13662 7
+  .bots give Wgmageva 272238 1 0 6652;12854;13662;13696 8
+  .bots give Wgmageva 271565 1 0 1574;6652;12854;13691;13697 9
+  .bots give Wgmageva 251148 1 0 6652;12699;12853;13440;13668 10
+  .bots give Wgmageva 272150 1 0 6652;12851;13668 11
+  .bots give Wgmageva 250215 1 0 6652;12699;12854;13440 12
+  .bots give Wgmageva 270164 1 0 6652;12854;13333 13
+  .bots give Wgmageva 272225 1 0 6652;12850;13662 14
+  .bots give Wgmageva 272266 1 0 6652;12854 15
+  .bots give Wgmageva 272275 1 0 6652;12854 16
+
+bot Andersva human male monk windwalker
+  spec windwalker
+  .bots give Andersva 271519 1 0 1571;6652;12849;13692;13696;13698 0
+  .bots give Andersva 272229 1 0 6652;12854;13668 1
+  .bots give Andersva 271517 1 0 1587;6652;12854;13440;13694;13697 2
+  .bots give Andersva 271522 1 0 6652;12854;13690;13698 4
+  .bots give Andersva 271516 1 0 1564;6652;12851;13696 5
+  .bots give Andersva 271518 1 0 1564;6652;12851;13440;13693;13698 6
+  .bots give Andersva 244569 1 0 8793;8960;12214;12384;12497;13667;13751;13836;14001 7
+  .bots give Andersva 244576 1 0 8790;12214;12497;12715;13667;13696;13751;13835;14001 8
+  .bots give Andersva 271520 1 0 6652;12852;13440;13691;13697 9
+  .bots give Andersva 240949 1 0 8792;12214;12497;13667;13751;13836;14001 10
+  .bots give Andersva 159459 1 0 6652;12699;12851;13440;13668 11
+  .bots give Andersva 270164 1 0 6652;12854;13333 12
+  .bots give Andersva 273796 1 0 6652;12699;12851;13440 13
+  .bots give Andersva 251190 1 0 6652;12699;12850;13440;13662 14
+  .bots give Andersva 268215 1 0 6652;12854;13333;13846 15
+
+bot Argyllva dwarf male shaman elemental
+  spec elemental
+  .bots give Argyllva 271483 1 0 1561;6652;12850;13440;13692;13696;13698 0
+  .bots give Argyllva 272229 1 0 6652;12852;13668 1
+  .bots give Argyllva 271481 1 0 6652;12854;13694;13697 2
+  .bots give Argyllva 271486 1 0 6652;12854;13690;13698 4
+  .bots give Argyllva 272253 1 0 6652;12853;13662;13696 5
+  .bots give Argyllva 271482 1 0 6652;12851;13334;13693;13698 6
+  .bots give Argyllva 272248 1 0 6652;12854;13662 7
+  .bots give Argyllva 272254 1 0 6652;12852;13662;13696 8
+  .bots give Argyllva 271484 1 0 6652;12852;13691;13697 9
+  .bots give Argyllva 272147 1 0 6652;12852;13668 10
+  .bots give Argyllva 272148 1 0 6652;12850;13668 11
+  .bots give Argyllva 270167 1 0 6652;12852;13333 12
+  .bots give Argyllva 274495 1 0 6652;12851 13
+  .bots give Argyllva 251190 1 0 6652;12699;12852;13440;13662 14
+  .bots give Argyllva 272266 1 0 6652;12854 15
+  .bots give Argyllva 272276 1 0 6652;12854 16
+
+bot Joelva human male warlock affliction
+  spec affliction
+  .bots give Joelva 271546 1 0 6652;12854;13692;13696;13698 0
+  .bots give Joelva 272228 1 0 6652;12853;13668 1
+  .bots give Joelva 271544 1 0 1558;6652;12849;13694;13697 2
+  .bots give Joelva 271549 1 0 1574;6652;12854;13690;13698 4
+  .bots give Joelva 272237 1 0 6652;12850;13662;13696 5
+  .bots give Joelva 271545 1 0 1574;6652;12854;13693;13698 6
+  .bots give Joelva 272232 1 0 6652;12846;13662 7
+  .bots give Joelva 272238 1 0 6652;12850;13662;13696 8
+  .bots give Joelva 271547 1 0 6652;12850;13691;13697 9
+  .bots give Joelva 272150 1 0 6652;12854;13668 10
+  .bots give Joelva 251513 1 0 8960;12214;12497;13667;13751;13836;14001 11
+  .bots give Joelva 251792 1 0 6652;12854 12
+  .bots give Joelva 274493 1 0 6652;12852 13
+  .bots give Joelva 272226 1 0 6652;12854;13662 14
+  .bots give Joelva 272266 1 0 6652;12854 15
+  .bots give Joelva 272275 1 0 6652;12854 16
+
+bot Gunnarva human male paladin retribution
+  spec retribution
+  .bots give Gunnarva 271465 1 0 6652;12854;13692;13696;13698 0
+  .bots give Gunnarva 272229 1 0 6652;12854;13668 1
+  .bots give Gunnarva 271463 1 0 6652;12854;13694;13697 2
+  .bots give Gunnarva 271468 1 0 6652;12854;13690;13698 4
+  .bots give Gunnarva 272261 1 0 6652;12854;13662;13696 5
+  .bots give Gunnarva 271464 1 0 6652;12854;13693;13698 6
+  .bots give Gunnarva 272256 1 0 6652;12854;13662 7
+  .bots give Gunnarva 272262 1 0 6652;12854;13662;13696 8
+  .bots give Gunnarva 271466 1 0 6652;12854;13691;13697 9
+  .bots give Gunnarva 272150 1 0 6652;12850;13668 10
+  .bots give Gunnarva 272149 1 0 6652;12854;13668 11
+  .bots give Gunnarva 274493 1 0 6652;12854 12
+  .bots give Gunnarva 265657 1 0 6652;12854 13
+  .bots give Gunnarva 272225 1 0 6652;12851;13662 14
+  .bots give Gunnarva 237846 1 0 8791;12214;12497;12715;13751;13836;14004 15
+
+bot Korbanva human male priest discipline
+  spec discipline
+  .bots give Korbanva 271555 1 0 6652;12854;13692;13696;13698 0
+  .bots give Korbanva 272228 1 0 40;11215;12843;13668 1
+  .bots give Korbanva 271553 1 0 6652;12849;13334;13694;13697 2
+  .bots give Korbanva 271558 1 0 6652;12846;13690;13698 4
+  .bots give Korbanva 268232 1 0 6652;12849;13334;13662;13696 5
+  .bots give Korbanva 271554 1 0 6652;12854;13334;13693;13698 6
+  .bots give Korbanva 272232 1 0 6652;12854;13662 7
+  .bots give Korbanva 272238 1 0 6652;12849;13662;13695 8
+  .bots give Korbanva 271556 1 0 6652;12854;13691;13697 9
+  .bots give Korbanva 171699 1 0 7756;8902;12699;12853;13668 10
+  .bots give Korbanva 272148 1 0 6652;11215;12846;13668 11
+  .bots give Korbanva 274493 1 0 6652;12852 12
+  .bots give Korbanva 274493 1 0 6652;12846 13
+  .bots give Korbanva 259360 1 0 6652;12830;13662 14
+  .bots give Korbanva 272273 1 0 6652;12854 15
+
+bot Elrondva nightelf male demonhunter vengeance
+  spec vengeance
+  .bots give Elrondva 271537 1 0 6652;12850;13334;13692;13696;13698;13847 0
+  .bots give Elrondva 268265 1 0 6652;12851;13334;13668;13987 1
+  .bots give Elrondva 271535 1 0 6652;12849;13440;13694;13697 2
+  .bots give Elrondva 271540 1 0 1558;12849;13690;13698 4
+  .bots give Elrondva 244573 1 0 8793;8960;12214;12384;12497;13696;13751;14001 5
+  .bots give Elrondva 271536 1 0 6652;12854;13334;13693;13698 6
+  .bots give Elrondva 272240 1 0 6652;12849;13662 7
+  .bots give Elrondva 268240 1 0 6652;12849;13334;13662;13696 8
+  .bots give Elrondva 271538 1 0 1574;6652;12854;13334;13691;13697 9
+  .bots give Elrondva 251148 1 0 6652;12699;12846;13439;13668 10
+  .bots give Elrondva 251136 1 0 6652;12699;12854;13440;13668 11
+  .bots give Elrondva 270164 1 0 6652;12854;13334 12
+  .bots give Elrondva 250215 1 0 6652;12854 13
+  .bots give Elrondva 279217 1 0 6652;12846;13662 14
+  .bots give Elrondva 237840 1 0 8793;8960;12214;12497;13667;13751;13771;13836;14001 15
+  .bots give Elrondva 272277 1 0 6652;12854 16
+
+bot Keelorva voidelf male mage frost
+  spec frost
+  .bots give Keelorva 271564 1 0 6652;12854;13440;13692;13696;13698 0
+  .bots give Keelorva 268265 1 0 6652;12846;13333;13668;13987 1
+  .bots give Keelorva 271562 1 0 6652;12854;13694;13697 2
+  .bots give Keelorva 271567 1 0 6652;12854;13690;13698 4
+  .bots give Keelorva 272237 1 0 6652;12850;13662;13696 5
+  .bots give Keelorva 271563 1 0 6652;12854;13334;13693;13698 6
+  .bots give Keelorva 272232 1 0 6652;12850;13662 7
+  .bots give Keelorva 272238 1 0 6652;12854;13662;13696 8
+  .bots give Keelorva 271565 1 0 1574;6652;12854;13691;13697 9
+  .bots give Keelorva 251148 1 0 6652;12699;12853;13440;13668 10
+  .bots give Keelorva 272150 1 0 6652;12851;13668 11
+  .bots give Keelorva 250215 1 0 6652;12699;12854;13440 12
+  .bots give Keelorva 270164 1 0 6652;12854;13333 13
+  .bots give Keelorva 272225 1 0 6652;12850;13662 14
+  .bots give Keelorva 272266 1 0 6652;12854 15
+  .bots give Keelorva 272275 1 0 6652;12854 16
+
+bot Maddoxva human male rogue outlaw
+  spec outlaw
+  .bots give Maddoxva 271510 1 0 6652;12854;13692;13696;13698 0
+  .bots give Maddoxva 272229 1 0 6652;12854;13668 1
+  .bots give Maddoxva 271508 1 0 6652;12854;13694;13697 2
+  .bots give Maddoxva 271513 1 0 6652;12854;13690;13698 4
+  .bots give Maddoxva 275513 1 0 6652;12852;13662;13696 5
+  .bots give Maddoxva 271509 1 0 6652;12854;13693;13698 6
+  .bots give Maddoxva 251153 1 0 6652;12699;12846;13440;13662 7
+  .bots give Maddoxva 272246 1 0 6652;12851;13662;13696 8
+  .bots give Maddoxva 271511 1 0 6652;12854;13691;13697 9
+  .bots give Maddoxva 279010 1 0 6652;12846;13668 10
+  .bots give Maddoxva 272150 1 0 6652;12852;13668 11
+  .bots give Maddoxva 274497 1 0 41;12846 12
+  .bots give Maddoxva 248583 1 0 6652;12852;13183 13
+  .bots give Maddoxva 272230 1 0 6652;12850;13662 14
+  .bots give Maddoxva 268209 1 0 6652;12854;13333 15
+  .bots give Maddoxva 275535 1 0 6652;12852 16
+
+bot Benesva human male paladin retribution
+  spec retribution
+  .bots give Benesva 271465 1 0 6652;12854;13692;13696;13698 0
+  .bots give Benesva 272229 1 0 6652;12854;13668 1
+  .bots give Benesva 271463 1 0 6652;12854;13694;13697 2
+  .bots give Benesva 271468 1 0 6652;12854;13690;13698 4
+  .bots give Benesva 272261 1 0 6652;12854;13662;13696 5
+  .bots give Benesva 271464 1 0 6652;12854;13693;13698 6
+  .bots give Benesva 272256 1 0 6652;12854;13662 7
+  .bots give Benesva 272262 1 0 6652;12854;13662;13696 8
+  .bots give Benesva 271466 1 0 6652;12854;13691;13697 9
+  .bots give Benesva 272150 1 0 6652;12850;13668 10
+  .bots give Benesva 272149 1 0 6652;12854;13668 11
+  .bots give Benesva 274493 1 0 6652;12854 12
+  .bots give Benesva 265657 1 0 6652;12854 13
+  .bots give Benesva 272225 1 0 6652;12851;13662 14
+  .bots give Benesva 237846 1 0 8791;12214;12497;12715;13751;13836;14004 15
+
+bot Gregoryva human male hunter marksmanship
+  spec marksmanship
+  .bots give Gregoryva 271492 1 0 6652;12854;13440;13692;13696;13698 0
+  .bots give Gregoryva 272229 1 0 6652;12854;13668 1
+  .bots give Gregoryva 271490 1 0 6652;12854;13694;13697 2
+  .bots give Gregoryva 271495 1 0 6652;12854;13690;13698 4
+  .bots give Gregoryva 272253 1 0 6652;12852;13662;13696 5
+  .bots give Gregoryva 271491 1 0 6652;12854;13693;13698 6
+  .bots give Gregoryva 272248 1 0 6652;12854;13662 7
+  .bots give Gregoryva 272254 1 0 6652;12854;13662;13696 8
+  .bots give Gregoryva 271493 1 0 6652;12854;13691;13697 9
+  .bots give Gregoryva 272147 1 0 6652;12854;13668 10
+  .bots give Gregoryva 272148 1 0 6652;12850;13668 11
+  .bots give Gregoryva 274493 1 0 6652;12850 12
+  .bots give Gregoryva 251785 1 0 6652;12850 13
+  .bots give Gregoryva 271487 1 0 1571;6652;12853 14
+  .bots give Gregoryva 272278 1 0 6652;12854 15
