@@ -5954,10 +5954,10 @@ namespace
     /// The point a stand walk to (x, y, z) moves to: the spot, or the rim waypoint of the encounter's no-go detour. A
     /// waypoint within a yard of the bot is no walk (the move ends in the tick it starts, every tick): the walk goes to
     /// the spot itself.
-    void StandWalkDest(Player* bot, float& x, float& y, float& z)
+    void StandWalkDest(Player* bot, float& x, float& y, float& z, bool hazards = true)
     {
         float dx = x, dy = y, dz = z;
-        if (BotEncounter::DetourFor(bot, dx, dy, dz) && bot->GetExactDist2d(dx, dy) >= 1.0f)
+        if (BotEncounter::DetourFor(bot, dx, dy, dz, hazards) && bot->GetExactDist2d(dx, dy) >= 1.0f)
         {
             x = dx;
             y = dy;
@@ -12997,13 +12997,13 @@ namespace
     }
 }
 
-void BotAI::EncounterMoveTo(float x, float y, float z, char const* why)
+void BotAI::EncounterMoveTo(float x, float y, float z, char const* why, bool hazards)
 {
     uint32 const now = getMSTime();
     float tx = x;
     float ty = y;
     // Round the no-go disk and the fight's ground hazards; a waypoint under the bot is no walk (`StandWalkDest`).
-    StandWalkDest(me, tx, ty, z);
+    StandWalkDest(me, tx, ty, z, hazards);
     bool const samePoint = std::hypot(tx - _encounterMoveX, ty - _encounterMoveY) < 1.0f;
     // A move of this layer still under way is not re-issued at once; one another layer replaced (a chase) is.
     bool const oursActive = _encounterMoveGen && me->GetMotionMaster()->GetCurrentMovementGenerator(MOTION_SLOT_ACTIVE) == _encounterMoveGen;
@@ -13318,7 +13318,9 @@ bool BotAI::UpdateEncounterWalkOut()
 
     float const z = _encounterWalkOutZ;
     if (me->GetExactDist2d(_encounterWalkOutX, _encounterWalkOutY) > 1.5f)
-        EncounterMoveTo(_encounterWalkOutX, _encounterWalkOutY, z, "walk_out");
+        // The spot itself is clear of the fight's ground hazards; the walk to it goes round the no-go disk only, as a
+        // detour round each moving hazard turns the walk back and forth until the cast ends.
+        EncounterMoveTo(_encounterWalkOutX, _encounterWalkOutY, z, "walk_out", /*hazards=*/false);
     else
     {
         if (me->isMoving())
