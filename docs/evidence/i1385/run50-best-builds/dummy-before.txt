@@ -1,0 +1,33 @@
+Joelbz (guid 91): 67005 dps over 180 s from the first dummy hit; 104 casts, 34.7/min
+     spell      damage share%  hits casts
+   1259790     2527558   21.0   117    38
+    449826     2490040   20.6    41     0
+    198590     1787869   14.8   225    45
+       980     1308819   10.9   132    10
+    146739     1069356    8.9   175     0
+   1278047      992301    8.2    10     0
+     48181      791364    6.6    10    10
+    450538      617796    5.1   241     0
+    453176      315941    2.6    53     0
+    449801      155907    1.3     2     0
+       172        4026    0.0     1     1
+  casts without own damage: 
+  refused: 
+  not_cast gates: 205180 strike_hazard x34, 1257052 strike_hazard x34
+
+# Windwalker (re-targeted at 56 s after the first fight evaded; window from epoch ms 1796875000000)
+Andersbz (guid 92): 54453 dps over 180 s from the first dummy hit; 163 casts, 54.3/min
+     spell      damage share%  hits casts
+    117418     2242582   22.9    54     0
+    107270     2022759   20.6    93     0
+    185099     1713209   17.5    29     0
+    100784     1300571   13.3    46    49
+    100780     1148370   11.7    41    43
+    451839      822657    8.4    13     0
+    228649      278253    2.8    38     0
+    468179      205474    2.1     2     0
+    113656       67627    0.7    11    11
+  casts without own damage: 107428x29, 101546x25, 1249625x4, 467307x2
+  refused: 322109 SPELL_FAILED_TARGET_AURASTATE x37, 100780 SPELL_FAILED_NO_POWER x5
+  not_cast gates: 
+
