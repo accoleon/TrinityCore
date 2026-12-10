@@ -1,0 +1,28 @@
+# sqlite3 -readonly stacks/active/i1725/logs/worldserver/bots-events.sqlite (Kalvin guid 91, staged from 20261210T154937Z-kalvin-66055.stage)
+# Q1: break-offs, leaves, fights, deaths, step end
+id|s|ev|x|y|payload
+3331|17|Combat.target.decision|1962.0|2105.0|{"situation":"travelling","verb":"engage","entry":191940,"guid":"Creature-0-1-2444-0-191940-0000000292","name":"Qalashi Necksnapper","distance":29.234073638916016,"hp":100,"objective":false,"rule":"avoid_unless_caught","line":6,"bot_hp":95.27619171142578,"candidates":{"attackers":1,"party_fights":0,"in_the_way":0,"objectives":0,"in_range":0}}
+3333|17|Travel.executor.dismount|1962.0|2105.0|{"spell":130092,"in_air":false}
+3353|18|Combat.target.decision|1927.0|2101.0|{"situation":"travelling","verb":"engage","entry":191940,"guid":"Creature-0-1-2444-0-191940-0000000292","name":"Qalashi Necksnapper","distance":0,"hp":95.88671875,"objective":false,"rule":"avoid_unless_caught","line":5,"bot_hp":90.5904769897461,"candidates":{"attackers":1,"party_fights":0,"in_the_way":1,"objectives":0,"in_range":0}}
+3628|36|Combat.rotation.fight_end|1924.0|2101.0|{"ms":24382,"kills":1,"result":"won","hp_from":100,"hp_to":43.4476203918457,"entry":191940}
+3830|53|Combat.target.travel_break_off|2101.0|2196.0|{"step":828,"zygor_step":486,"attackers":1,"max_level_diff":-1,"elites":"187949@3.5","hp_pct":55.4476203918457,"break_offs":1}
+3837|53|Travel.executor.dismount|2101.0|2194.0|{"spell":130092,"in_air":false}
+3925|72|Combat.rotation.fight_end|2041.0|2109.0|{"ms":19516,"kills":0,"result":"evade","hp_from":55.4476203918457,"hp_to":55.4476203918457,"entry":187949}
+3926|73|Combat.target.leave|2036.0|2108.0|{"step":828,"reason":"travel_break_off","ended_by":"clear","ms":20157,"yards":109.46847534179688,"attackers":1,"max_level_diff":-1,"break_offs":1,"attackers_now":0}
+4022|82|Combat.target.travel_break_off|2099.0|2192.0|{"step":828,"zygor_step":486,"attackers":1,"max_level_diff":-1,"elites":"187949@0.0","hp_pct":58.68571472167969,"break_offs":2}
+4065|90|Combat.rotation.fight_end|2074.0|2095.0|{"ms":8113,"kills":0,"result":"evade","hp_from":62.93333435058594,"hp_to":58.68571472167969,"entry":187949}
+4066|90|Combat.target.leave|2072.0|2086.0|{"step":828,"reason":"travel_break_off","ended_by":"clear","ms":8535,"yards":109.0500717163086,"attackers":1,"max_level_diff":-1,"break_offs":2,"attackers_now":0}
+4095|99|Combat.target.travel_break_off|2102.0|2197.0|{"step":828,"zygor_step":486,"attackers":1,"max_level_diff":-1,"elites":"187949@0.0","hp_pct":61.0476188659668,"break_offs":3}
+4101|99|Travel.executor.dismount|2101.0|2195.0|{"spell":130092,"in_air":false}
+4200|116|Combat.rotation.fight_end|2060.0|2100.0|{"ms":17313,"kills":0,"result":"evade","hp_from":64.68571472167969,"hp_to":57.20000076293945,"entry":187949}
+4206|117|Combat.target.leave|2056.0|2101.0|{"step":828,"reason":"travel_break_off","ended_by":"clear","ms":17844,"yards":106.92572021484375,"attackers":1,"max_level_diff":-1,"break_offs":3,"attackers_now":0}
+4207|117|Guide.quest.problem|2056.0|2101.0|{"step":828,"quest":66055,"reason":"step_break_offs","problem_type":"quest","detail":"broke off 3 time(s) at this travelling step (collect): an attacker above Bot.Target.MaxLevelAbove or a non-objective elite while solo, max level diff -1","recorded":true,"first_sighting":true}
+4208|117|Guide.step.failed|2056.0|2101.0|{"guide":"Leveling Guides\\Dragonflight (10-70)\\Full Zones (Story + Side Quests)\\Intro & The Waking Shores (Full Zone)","step":828,"zygor_step":486,"action":"collect","quest_id":66055,"reason":"step_break_offs","detail":"broke off 3 time(s) at this travelling step (collect): an attacker above Bot.Target.MaxLevelAbove or a non-objective elite while solo, max level diff -1","framework_attempts":1,"then":"relog"}
+
+# Q2: counts
+ev|n
+Combat.target.leave|3
+Combat.target.travel_break_off|3
+Guide.step.failed|1
+# Q3: Combat.death.* rows for guid 91
+0
