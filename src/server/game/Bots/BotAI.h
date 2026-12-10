@@ -1146,6 +1146,9 @@ private:
     };
     SightWatch _sightWatch;
     std::unordered_map<ObjectGuid, uint32> _sightBlocked;   // bot-state: owner BotAI
+    /// A walking add the stand found no spot for, and when (`UpdateStandSpot`; `IsAssistTargetInReach` refuses it for
+    /// `BOT_STAND_GIVEN_BACK_MS`).
+    std::unordered_map<ObjectGuid, uint32> _standGivenBack;   // bot-state: owner BotAI
     /// @return the party's living tank and healer on this bot's map (either nullptr when none).
     void ResolvePartySightRoles(Player*& healer, Player*& tank) const;
 

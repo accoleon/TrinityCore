@@ -247,6 +247,8 @@ namespace
     constexpr uint32 BOT_SIGHT_BLOCKED_MS = 4000;
     constexpr float BOT_SIGHT_BLOCKED_MOVE_YD = 2.0f;
     constexpr uint32 BOT_SIGHT_BLOCKED_FORGET_MS = 30000;
+    // A walking add the stand found no spot for is left this long (`BotAI::UpdateStandSpot`); it walks on meanwhile.
+    constexpr uint32 BOT_STAND_GIVEN_BACK_MS = 10000;
 
     // How often the fight's posture re-states itself while it lasts. The line is
     // the evidence for "where does each role stand" (a movement generator's state
@@ -3451,6 +3453,10 @@ bool BotAI::IsAssistTargetInReach(Unit* target)
     if (auto const blocked = _sightBlocked.find(target->GetGUID());
         blocked != _sightBlocked.end() && getMSTimeDiff(blocked->second, getMSTime()) < BOT_SIGHT_BLOCKED_FORGET_MS)
         return false;
+    // And a walking add its stand found no spot for (`UpdateStandSpot`).
+    if (auto const given = _standGivenBack.find(target->GetGUID());
+        given != _standGivenBack.end() && getMSTimeDiff(given->second, getMSTime()) < BOT_STAND_GIVEN_BACK_MS)
+        return false;
 
     Group* const group = me->GetGroup();
     if (!group || target->GetMap() != me->GetMap())
@@ -6407,9 +6413,28 @@ bool BotAI::UpdateStandSpot(Unit* target, CombatPosture posture)
         ++restingWalkRejected;
         return true;
     };
-    // A spot leads back: the walk from it to the tank (or the anchor, the healer, the lost unit) is complete. A spot
-    // on a navmesh island that the bot reaches but cannot leave fails this test; the first pathed spot that passes
-    // (the sorted order) is the pick.
+    // A spot leads back: the walk from it to the tank (or the anchor, the healer, the lost unit), to the target or to
+    // the encounter's boss is complete. A spot on a navmesh island that the bot reaches but cannot leave fails this
+    // test; the first pathed spot that passes (the sorted order) is the pick. The target and the boss count beside the
+    // tank: a tank that chased an add up onto ground the navmesh does not join to the floor would fail every spot on
+    // the floor.
+    std::vector<Unit*> backRefs;
+    for (Unit* const ref : { towardTank, target, noGoOn ? static_cast<Unit*>(noGo.Boss) : nullptr })
+        if (ref && ref->IsInMap(me) && std::find(backRefs.begin(), backRefs.end(), ref) == backRefs.end())
+            backRefs.push_back(ref);
+    auto leadsBack = [&](float x, float y, float z)
+    {
+        if (backRefs.empty())
+            return true;
+        for (Unit* const ref : backRefs)
+        {
+            PathGenerator back(me);
+            if (back.CalculatePath(x, y, z, ref->GetPositionX(), ref->GetPositionY(), ref->GetPositionZ(), false)
+                && !(back.GetPathType() & (PATHFIND_NOPATH | PATHFIND_INCOMPLETE | PATHFIND_NOT_USING_PATH)))
+                return true;
+        }
+        return false;
+    };
     uint32 islandRejected = 0;
     uint32 tried = 0;
     Candidate pick{ 0.0f, 0.0f, 0.0f, 0.0f, -1.0f, false, "" };
@@ -6423,16 +6448,10 @@ bool BotAI::UpdateStandSpot(Unit* target, CombatPosture posture)
         tried += triedHere;
         for (Candidate const& c : pathed)
         {
-            if (towardTank)
+            if (!leadsBack(c.X, c.Y, c.Z))
             {
-                PathGenerator back(me);
-                if (!back.CalculatePath(c.X, c.Y, c.Z, towardTank->GetPositionX(), towardTank->GetPositionY(),
-                        towardTank->GetPositionZ(), false)
-                    || (back.GetPathType() & (PATHFIND_NOPATH | PATHFIND_INCOMPLETE | PATHFIND_NOT_USING_PATH)))
-                {
-                    ++islandRejected;
-                    continue;
-                }
+                ++islandRejected;
+                continue;
             }
             pick = c;
             picked = true;
@@ -6472,6 +6491,38 @@ bool BotAI::UpdateStandSpot(Unit* target, CombatPosture posture)
         }
         fallback = picked;
     }
+    // The bot itself on a navmesh island (a ledge a straight spline carried it onto): no walk from where it stands
+    // reaches a point, nor leads to the tank, the target or the boss. It steps straight off the island, without a path,
+    // to the nearest point that holds, leads back, lies no higher than the bot and is in its sight.
+    bool islandExit = false;
+    if (!picked && !candidates.empty() && !leadsBack(meX, meY, meZ))
+    {
+        constexpr float IslandExitYd = 25.0f;
+        constexpr uint32 IslandExitTries = 6;
+        std::vector<Candidate const*> nearest;
+        for (Candidate const& c : candidates)
+            if (c.Straight <= IslandExitYd && c.Z <= meZ + 1.0f)
+                nearest.push_back(&c);
+        std::sort(nearest.begin(), nearest.end(), [](Candidate const* a, Candidate const* b) { return a->Straight < b->Straight; });
+        uint32 exitTries = 0;
+        for (Candidate const* c : nearest)
+        {
+            if (exitTries >= IslandExitTries)
+                break;
+            float const eye = me->GetCollisionHeight();
+            if (!me->GetMap()->isInLineOfSight(me->GetPhaseShift(), meX, meY, meZ + eye, c->X, c->Y, c->Z + eye,
+                    LINEOFSIGHT_ALL_CHECKS, VMAP::ModelIgnoreFlags::M2))
+                continue;
+            ++exitTries;
+            if (!leadsBack(c->X, c->Y, c->Z))
+                continue;
+            pick = *c;
+            pick.From = "island_exit";
+            picked = true;
+            islandExit = true;
+            break;
+        }
+    }
 
     char const* const what = healerPosture ? (picked ? "healer_spot" : "healer_spot_none") : (picked ? "dps_spot" : "dps_spot_none");
     BotEvent("Combat", "spacing", "posture").Bot(me).Str("what", what).Str("posture", healerPosture ? "healer" : "ranged")
@@ -6498,6 +6549,20 @@ bool BotAI::UpdateStandSpot(Unit* target, CombatPosture posture)
     if (!picked)
     {
         _stand.NextPickMs = now + BOT_STAND_NONE_RETRY_MS;
+        // A walking add no spot reaches (it walks on ground the navmesh does not join to the bot's) is given back: the
+        // dealer leaves it for `BOT_STAND_GIVEN_BACK_MS` and takes the next add or the boss (`EncounterSpreadPick`).
+        if (!healerPosture && BotEncounter::IsWalkingSpreadAdd(target))
+        {
+            for (auto itr = _standGivenBack.begin(); itr != _standGivenBack.end();)
+                itr = getMSTimeDiff(itr->second, now) >= BOT_STAND_GIVEN_BACK_MS ? _standGivenBack.erase(itr) : std::next(itr);
+            _standGivenBack[target->GetGUID()] = now ? now : 1;
+            BotEvent("Combat", "target", "stand_given_back").Bot(me).Str("unit", target->GetName()).UInt("entry", target->GetEntry())
+                .Str("reason", reason).Real("distance", me->GetExactDist(target)).Real("dz", me->GetPositionZ() - target->GetPositionZ())
+                .Emit();
+            if (_assistTarget == target->GetGUID())
+                StopPartyAssist("no stand reaches the walking add: it is given back to the dealers that reach it");
+            me->AttackStop();
+        }
         return true;
     }
     // The stand (the fallback walks above test no resting creature) keeps out of un-engaged aggro radii;
@@ -6521,6 +6586,9 @@ bool BotAI::UpdateStandSpot(Unit* target, CombatPosture posture)
                 .UInt("left_ms", uint32(std::max(spell->GetTimer(), 0))).Str("source", "boss_band").Emit();
             me->InterruptSpell(slot, slot == CURRENT_CHANNELED_SPELL);
         }
+    if (islandExit)
+        motion->MovePoint(0, pick.X, pick.Y, pick.Z, false);
+    else
     {
         float dx = pick.X, dy = pick.Y, dz = pick.Z;
         StandWalkDest(me, dx, dy, dz);
