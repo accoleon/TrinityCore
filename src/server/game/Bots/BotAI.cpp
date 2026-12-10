@@ -5947,6 +5947,17 @@ bool BotAI::UpdateStandSpot(Unit* target, CombatPosture posture)
     // (`ResolveDpsSight`), and the spot would otherwise be re-taken the tick this rule lets go.
     _healerSpotValid = false;
 
+    // A straight walk off a navmesh island runs to its end before the encounter's arc stand paths the bot again: that
+    // path, from the island, ends where the bot stands.
+    if (_stand.IslandExit && _stand.Move)
+    {
+        MotionMaster* const motion = me->GetMotionMaster();
+        if (static_cast<void const*>(motion->GetCurrentMovementGenerator(MOTION_SLOT_ACTIVE)) == _stand.Move
+            && motion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == POINT_MOTION_TYPE && !me->movespline->Finalized())
+            return true;
+        _stand.IslandExit = false;
+    }
+
     // An encounter's arc round its no-go disk is the stand while it reaches the target.
     if (UpdateEncounterRoleStand(target, posture))
     {
@@ -5992,12 +6003,14 @@ bool BotAI::UpdateStandSpot(Unit* target, CombatPosture posture)
             motion->MovePoint(0, dx, dy, dz);
             _stand.Move = motion->GetCurrentMovementGenerator(MOTION_SLOT_ACTIVE);
             _stand.MoveStartMs = getMSTime();
+            _stand.IslandExit = false;
             ++_stand.Legs;
             return true;
         }
     }
     _stand.Move = nullptr;
     _stand.ForVictim = false;
+    _stand.IslandExit = false;
     _stand.Legs = 0;
 
     // It stands where it is: neither the follow (which walks it after the tank into the pack) nor a chase another
@@ -6601,6 +6614,7 @@ bool BotAI::UpdateStandSpot(Unit* target, CombatPosture posture)
     _stand.MoveZ = pick.Z;
     _stand.Legs = 0;
     _stand.ForVictim = !healerPosture && lostNow == target;
+    _stand.IslandExit = islandExit;
     _stand.Launched = !me->movespline->Finalized();
     return true;
 }
@@ -13349,6 +13363,17 @@ bool BotAI::UpdateEncounterRoleStand(Unit* target, CombatPosture posture)
     MotionMaster* const motion = me->GetMotionMaster();
     if (me->GetExactDist2d(x, y) > 2.0f)
     {
+        // A bot on a navmesh island (a ledge it was carried onto): the path to its slot ends where it stands, and the
+        // move would hold it there. The stand picker (`UpdateStandSpot`) takes it off the island.
+        if (!me->isMoving())
+        {
+            PathGenerator path(me);
+            path.CalculatePath(x, y, z, false);
+            Movement::PointsArray const& points = path.GetPath();
+            if ((path.GetPathType() & (PATHFIND_NOPATH | PATHFIND_INCOMPLETE))
+                && (points.empty() || me->GetExactDist2d(points.back().x, points.back().y) < 3.0f))
+                return false;
+        }
         if (motion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == CHASE_MOTION_TYPE)
             motion->Remove(CHASE_MOTION_TYPE);
         StopFollow();
