@@ -29,6 +29,7 @@
 #include "TemporarySummon.h"
 #include "ScriptMgr.h"
 #include "the_venomous_abyss.h"
+#include <algorithm>
 #include <array>
 #include <cmath>
 #include <vector>
@@ -82,10 +83,63 @@ static constexpr VenomousAbyssRaidFinderWing RaidFinderWings[] =
     { 3319, DATA_COILED_ALTAR,       DATA_ULATEK,     "The Tomb of Ula'tek" }
 };
 
-// The Pit of Fangs trash between Gorefang's room and The Twin Fangs (creature spawns 99401752-99401776). Raid finder
-// wings 2 and 3 enter at the Pit's far side and do not fight it; wing 1 and the full-raid difficulties do.
-static constexpr ObjectGuid::LowType PitTrashFirstSpawn = 99401752;
-static constexpr ObjectGuid::LowType PitTrashLastSpawn = 99401776;
+// The trash creatures of the raid's own spawns (creature rows of map 3004). A raid finder wing instance holds only the
+// trash of its own wing's sections; bosses, friendly creatures, summons and encounter adds are never filtered.
+static constexpr uint32 VenomousAbyssTrashEntries[] =
+{
+    261477, // Venomfang Juggernaut
+    261479, // Venomfang Infuser
+    261480, // Lurking Venomspitter
+    261484, // Ravenous Hatchling
+    261486, // Venomfang Tracker
+    261487, // Thunderous Amazard
+    261488, // Writhing Behemoth
+    261489, // Venomous Skyfiend
+    261490, // Venomfang Seer
+    261491, // Noxiss Venomcrest
+    261492, // Gorefang the Reaver
+    261502, // Corrosive Venom
+    261503, // Frightmaw
+    261889, // Vigilant Protector
+    261890, // Soulcoiler Revenant
+    261892, // Soulcoiler Oracle
+    261893, // Soulcoiler Defender
+    263039, // Venomfang Assassin
+    263594, // Venomweaver Vexhiss
+    266447, // Insatiable Wind Serpent
+    266538, // Shriekcoil
+    268376, // Venomfang Acolyte
+    268485, // Venomfang Venomcaller
+    269071  // Hatchling of Vexhul
+};
+
+bool IsVenomousAbyssTrash(uint32 entry)
+{
+    return std::find(std::begin(VenomousAbyssTrashEntries), std::end(VenomousAbyssTrashEntries), entry) != std::end(VenomousAbyssTrashEntries);
+}
+
+// The raid finder wing whose sections a trash spawn point lies in (its LFGDungeons id), 0 for none:
+// - 3316 The Soulcoilers: the entry corridor, The Soulcoil Well, the corridor past Gorefang the Reaver and the Pit of Fangs
+//   (x below 740, within 100 yd of the y = 0 axis);
+// - 3317 The Essence of Venom: the south wing (The Vile Crypt, The Venomducts, Halls of the Malignant, The Chamber of
+//   Virulence), y below -100;
+// - 3318 The Serpent Warren: the north wing (Crypt of the Soulcoilers, Mor'zahi's Tomb, The Serpent Warren, Altar of the
+//   Six Winds), y above 100;
+// - 3319 The Tomb of Ula'tek: the east line from the wing's entrance (x 802) to The Coiled Altar, x above 780.
+// The Juggernauts between the Pit and the east line's entrance (x 756-765) belong to no wing: wing 4 enters east of them
+// and wing 1 ends at The Twin Fangs.
+uint32 RaidFinderWingOfTrashSpawn(float x, float y)
+{
+    if (y < -100.0f)
+        return 3317;
+    if (y > 100.0f)
+        return 3318;
+    if (x > 780.0f)
+        return 3319;
+    if (x < 740.0f)
+        return 3316;
+    return 0;
+}
 
 VenomousAbyssRaidFinderWing const* FindRaidFinderWing(uint32 lfgDungeonsId)
 {
@@ -142,24 +196,40 @@ public:
             if (_wing)
             {
                 RefreshAllGates();
-                if (SkipsPitTrash())
-                    for (auto const& [spawnId, creature] : instance->GetCreatureBySpawnIdStore())
-                        if (spawnId >= PitTrashFirstSpawn && spawnId <= PitTrashLastSpawn)
-                        {
-                            TC_LOG_INFO("scripts.venomous_abyss", "The Venomous Abyss: Pit of Fangs trash {} ({}) spawn {} in instance {}: despawned",
-                                creature->GetName(), creature->GetEntry(), spawnId, instance->GetInstanceId());
-                            RemovePitTrash(creature);
-                        }
+                std::vector<Creature*> removed;
+                for (auto const& [spawnId, creature] : instance->GetCreatureBySpawnIdStore())
+                    if (!KeepsTrash(creature))
+                        removed.push_back(creature);
+                for (Creature* creature : removed)
+                    RemoveOtherWingTrash(creature);
             }
         }
 
-        bool SkipsPitTrash() const
+        // Whether this instance keeps a creature: every creature outside a raid finder wing instance, and inside one
+        // everything but the trash spawns of the other wings' sections.
+        bool KeepsTrash(Creature const* creature) const
         {
-            return _wing && (_wing->LfgDungeonsId == 3317 || _wing->LfgDungeonsId == 3318);
+            if (!_wing || !creature->GetSpawnId() || !IsVenomousAbyssTrash(creature->GetEntry()))
+                return true;
+            CreatureData const* data = creature->GetCreatureData();
+            if (!data)
+                return true;
+            return RaidFinderWingOfTrashSpawn(data->spawnPoint.GetPositionX(), data->spawnPoint.GetPositionY()) == _wing->LfgDungeonsId;
+        }
+
+        void RemoveOtherWingTrash(Creature* creature)
+        {
+            CreatureData const* data = creature->GetCreatureData();
+            uint32 const owner = data ? RaidFinderWingOfTrashSpawn(data->spawnPoint.GetPositionX(), data->spawnPoint.GetPositionY()) : 0;
+            TC_LOG_INFO("scripts.venomous_abyss", "The Venomous Abyss: trash {} ({}) spawn {} at ({:.0f}, {:.0f}) in instance {}: despawned, "
+                "it stands in {} and this instance is raid finder wing {}", creature->GetName(), creature->GetEntry(), creature->GetSpawnId(),
+                creature->GetHomePosition().GetPositionX(), creature->GetHomePosition().GetPositionY(), instance->GetInstanceId(),
+                owner ? Trinity::StringFormat("raid finder wing {}", owner) : std::string("no raid finder wing"), _wing ? _wing->LfgDungeonsId : 0);
+            RemoveTrash(creature);
         }
 
         // The creature stays despawned: the respawn timer is a week, longer than any instance.
-        static void RemovePitTrash(Creature* creature)
+        static void RemoveTrash(Creature* creature)
         {
             creature->m_Events.AddEventAtOffset([creature]() { creature->DespawnOrUnsummon(0ms, Seconds(7 * DAY)); }, 100ms);
         }
@@ -349,13 +419,8 @@ public:
                     TC_LOG_INFO("scripts.venomous_abyss", "The Venomous Abyss: {} ({}) spawned (spawn {}), encounter {} {}", creature->GetName(),
                         creature->GetEntry(), creature->GetSpawnId(), boss.BossId, GetBossStateName(GetBossState(boss.BossId)));
             ApplyGate(creature, true);
-            if (creature->GetSpawnId() >= PitTrashFirstSpawn && creature->GetSpawnId() <= PitTrashLastSpawn)
-            {
-                TC_LOG_INFO("scripts.venomous_abyss", "The Venomous Abyss: Pit of Fangs trash {} ({}) spawn {} in instance {}: {}", creature->GetName(),
-                    creature->GetEntry(), creature->GetSpawnId(), instance->GetInstanceId(), SkipsPitTrash() ? "despawned" : "kept");
-                if (SkipsPitTrash())
-                    RemovePitTrash(creature);
-            }
+            if (!KeepsTrash(creature))
+                RemoveOtherWingTrash(creature);
         }
 
         void OnGameObjectCreate(GameObject* go) override

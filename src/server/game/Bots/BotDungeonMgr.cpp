@@ -181,6 +181,17 @@ namespace
     /// How long the tank holds against one unsafe target that does not come closer.
     constexpr uint32 BOT_DUNGEON_UNSAFE_HOLD_MS = 15000;
     constexpr float BOT_DUNGEON_GATHER_RADIUS = 12.0f;
+    /// The gather radius of \a bot's group: `Bot.Dungeon.PartyGatherRadius` for a party of five, grown with the square
+    /// root of the member count past five, so the area it holds grows with the bodies standing in it (a raid of 25
+    /// gathers within 2.2 times the party's radius). A raid column walking behind its anchor is longer than a party's,
+    /// and a party radius held it still every few yards.
+    float GatherRadiusFor(Player const* bot)
+    {
+        float const radius = std::max(0.0f, sConfigMgr->GetFloatDefault("Bot.Dungeon.PartyGatherRadius", BOT_DUNGEON_GATHER_RADIUS));
+        Group const* const group = bot ? bot->GetGroup() : nullptr;
+        uint32 const members = group ? group->GetMembersCount() : 1;
+        return members > 5 ? radius * std::sqrt(float(members) / 5.0f) : radius;
+    }
     /// The tank's hold spot. The margin on an un-engaged hostile's aggro radius
     /// (`Creature::GetAttackDistance`) a hold spot, a chase or a step back has to stay out of; the height band of
     /// that test; how far back along its trail the tank looks for a spot; the trail's spacing and length; how
@@ -7023,14 +7034,22 @@ BotGuideStep const& BotDungeonMgr::SpawnAnchoredStep(Player* bot, Run& run, BotG
     // A boss of an encounter in progress anchors the step while it stands untargetable between its phases (The
     // Coiled Altar's Intermission): the encounter is still fought where the boss stands, so the walk holds the party
     // there instead of heading for the guide's own point.
+    // A boss of an engageable encounter not yet fought anchors the step while it stands out of reach before its pull (a
+    // pre-pull scene, a boss the encounter makes attackable when the raid arrives): the walk heads for where the boss
+    // stands, never for the guide's own point, which can lie in another part of the instance.
     auto const anchorable = [bot, anchorInstance](Creature* creature)
     {
         if (IsFightableHostile(bot, creature))
             return true;
-        if (!creature || !creature->IsAlive() || !creature->IsInCombat() || !anchorInstance || !bot->IsHostileTo(creature))
+        if (!creature || !creature->IsAlive() || !anchorInstance || !bot->IsHostileTo(creature))
             return false;
         Optional<uint32> const boss = anchorInstance->GetBossIdOfCreatureEntry(creature->GetEntry());
-        return boss && anchorInstance->GetBossState(*boss) == IN_PROGRESS;
+        if (!boss)
+            return false;
+        EncounterState const state = anchorInstance->GetBossState(*boss);
+        if (state == IN_PROGRESS)
+            return creature->IsInCombat();
+        return state != DONE && anchorInstance->CheckRequiredBosses(*boss);
     };
     Creature* nearest = nullptr;
     float nearestSq = 0.0f;
@@ -7230,6 +7249,32 @@ bool BotDungeonMgr::RouteFallbackEnabled()
     return sConfigMgr->GetBoolDefault("Bot.Dungeon.Route.Enabled", true);
 }
 
+char const* BotDungeonMgr::RouteRowOutsideWing(Player* bot, BotInstanceRoutePoint const& row) const
+{
+    Map* const map = bot ? bot->GetMap() : nullptr;
+    InstanceMap* const instance = map && map->IsLFR() ? map->ToInstanceMap() : nullptr;
+    InstanceScript* const script = instance ? instance->GetInstanceScript() : nullptr;
+    if (!script)
+        return nullptr;
+    if (row.Source == "entrance")
+        return "wing_entrance";
+    if (row.Label.empty())
+        return nullptr;
+    for (BotMapSpawnPoint const& spawn : GetMapSpawnPoints(map->GetId()))
+    {
+        Optional<uint32> const boss = script->GetBossIdOfCreatureEntry(spawn.Entry);
+        if (!boss)
+            continue;
+        CreatureTemplate const* const info = sObjectMgr->GetCreatureTemplate(spawn.Entry);
+        if (!info || info->Name != row.Label)
+            continue;
+        if (script->GetBossState(*boss) != DONE && !script->CheckRequiredBosses(*boss))
+            return "not_in_wing";
+        return nullptr;
+    }
+    return nullptr;
+}
+
 void BotDungeonMgr::RouteRowDone(Player* bot, Run const& run, BotInstanceRoutePoint const& row, float radius, char const* how)
 {
     // One row per route row the leader is done with - `consumed` (it already stood on it when the cursor
@@ -7309,6 +7354,15 @@ bool BotDungeonMgr::AdvanceRoute(Player* bot, Run& run, uint32 now, bool movemen
         {
             if (row.Ordinal < run.RouteOrder)
                 continue;
+
+            // A raid finder wing instance holds one wing: the raid enters at the wing's own entrance, so the map
+            // entrance row and the rows leading to bosses this instance holds out of reach are not walked.
+            if (char const* why = RouteRowOutsideWing(bot, row))
+            {
+                RouteRowDone(bot, run, row, row.ArriveRadius, why);
+                run.RouteOrder = row.Ordinal + 1;
+                continue;
+            }
 
             float const rowArrive = std::max(row.ArriveRadius, BOT_DUNGEON_GUIDE_ARRIVE_RADIUS);
             // Within the radius and on the row's floor (BotTravelMgr::InReach); 2D for a NULL world_z.
@@ -7695,10 +7749,9 @@ bool BotDungeonMgr::PartyGathered(Player* bot, Run& run, std::string& outWorstNa
     uint32& outNear, uint32& outMembers, bool& outRecovering, std::string* outBlind, bool walk, uint32* outCrossing,
     Player** outWorst, float radiusOverride) const
 {
-    float const radius = radiusOverride > 0.0f ? radiusOverride
-        : std::max(0.0f, sConfigMgr->GetFloatDefault("Bot.Dungeon.PartyGatherRadius", BOT_DUNGEON_GATHER_RADIUS));
+    float const radius = radiusOverride > 0.0f ? radiusOverride : GatherRadiusFor(bot);
 
-    float const fullRadius = std::max(0.0f, sConfigMgr->GetFloatDefault("Bot.Dungeon.PartyGatherRadius", BOT_DUNGEON_GATHER_RADIUS));
+    float const fullRadius = GatherRadiusFor(bot);
 
     outRecovering = false;
     if (outCrossing)
@@ -9466,7 +9519,7 @@ BotDungeonMgr::PartyHoldDecision BotDungeonMgr::GatherHold(Player* bot, Run& run
     // A walk hold already running releases at the tighter radius (BOT_DUNGEON_WALK_RELEASE_FRACTION); a member standing
     // on its arrived follow stop releases at the full gather radius (`PartyGathered`).
     float const releaseRadius = beforeWalk && clock.SinceMs
-        ? std::max(0.0f, sConfigMgr->GetFloatDefault("Bot.Dungeon.PartyGatherRadius", BOT_DUNGEON_GATHER_RADIUS)) * BOT_DUNGEON_WALK_RELEASE_FRACTION
+        ? GatherRadiusFor(bot) * BOT_DUNGEON_WALK_RELEASE_FRACTION
         : 0.0f;
     bool const gathered = PartyGathered(bot, run, worstName, worstDistance, near, members, recovering, &blind, beforeWalk, &crossing,
         &worst,
@@ -9481,7 +9534,7 @@ BotDungeonMgr::PartyHoldDecision BotDungeonMgr::GatherHold(Player* bot, Run& run
         return PartyHoldDecision::Advance;
     }
 
-    float const gatherRadius = std::max(0.0f, sConfigMgr->GetFloatDefault("Bot.Dungeon.PartyGatherRadius", BOT_DUNGEON_GATHER_RADIUS));
+    float const gatherRadius = GatherRadiusFor(bot);
 
     // The hold is *bounded*: an unbounded hold stalls the run for good
     // when a member is frozen by the questing layer. The
@@ -9516,7 +9569,7 @@ BotDungeonMgr::PartyHoldDecision BotDungeonMgr::GatherHold(Player* bot, Run& run
     float walkerYd = 0.0f;
     if (linkHold)
     {
-        float const radius = std::max(0.0f, sConfigMgr->GetFloatDefault("Bot.Dungeon.PartyGatherRadius", BOT_DUNGEON_GATHER_RADIUS));
+        float const radius = GatherRadiusFor(bot);
         std::lock_guard<std::recursive_mutex> navLock(_navMutex);
         if (Group* const group = bot->GetGroup())
             for (GroupReference const& reference : group->GetMembers())
@@ -10509,7 +10562,7 @@ void BotDungeonMgr::LogPartyCohesion(Player* bot, Run& run, uint32 now)
     std::string blind;
     bool const gathered = PartyGathered(bot, run, worstName, worstDistance, near, members, recovering, &blind, /*walk=*/true, &crossing);
 
-    float const radius = std::max(0.0f, sConfigMgr->GetFloatDefault("Bot.Dungeon.PartyGatherRadius", BOT_DUNGEON_GATHER_RADIUS));
+    float const radius = GatherRadiusFor(bot);
 
     // A strung-out party changes shape when the anchor's fight starts or ends (2 = strung out in a fight,
     // 0 = out of one), so an out-of-combat strung-out interval starts at a row of its own.
