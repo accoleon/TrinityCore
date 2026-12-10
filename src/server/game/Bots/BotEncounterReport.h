@@ -55,6 +55,12 @@ struct DungeonEncounterEntry;
  * non-passive aura another player (or that player's pet, guardian or totem) put on a player, and of the raid-wide haste
  * buffs (Bloodlust and its kind) on every player including the caster; an aura already on a player at the pull counts as
  * one application from the pull. At the pull every player's stats go to an event of type `stats` (Encounter.pull.stats).
+ *
+ * Self auras (`encounter_aura` rows with `self` = 1): every positive, non-passive aura a player (or its pet, guardian or
+ * totem) put on that player, with the applications, the refreshes (the aura already on, its duration or stacks renewed),
+ * the uptime and `sources`: per application or refresh, what put it there - `proc:<proc aura>/<trigger>` (the proc aura
+ * whose proc applied it, and the event's spell, `swing` for a melee auto attack, or `t<proc type mask>` for an event with
+ * no spell), `spell:<id>` (applied while spell <id> was cast or hit), or `none` - as `key=count` pairs separated by `;`.
  */
 class TC_GAME_API BotEncounterReport
 {
@@ -89,6 +95,18 @@ public:
         ForwardedDamageScope(ForwardedDamageScope const&) = delete;
         ForwardedDamageScope& operator=(ForwardedDamageScope const&) = delete;
     };
+    /// Aura::TriggerProcOnEvent (\a procAura procs on an event of \a triggerSpell, 0 for none, with \a typeMask) or
+    /// Spell::_cast / Spell::handle_delayed (\a spell, procAura 0): what a self aura applied or refreshed inside this scope
+    /// counts as its source. Scopes nest; the innermost one that is not the aura's own spell is the source.
+    class TC_GAME_API SourceScope
+    {
+    public:
+        SourceScope(uint32 spell, uint32 procAura, uint32 typeMask);
+        ~SourceScope();
+        SourceScope(SourceScope const&) = delete;
+        SourceScope& operator=(SourceScope const&) = delete;
+    };
+
     /// Whether this thread is inside a ForwardedDamageScope.
     static bool IsForwardingDamage();
 
@@ -107,6 +125,8 @@ public:
     /// Unit::_ApplyAura on a player: \a aura (of \a caster, nullptr when not in the world) starts its uptime when it is one
     /// the encounter records (see the class comment).
     static void OnAuraApply(BotEncounterBook* book, Player* target, Aura const* aura, Unit* caster);
+    /// Aura::TryRefreshStackOrCreate found \a aura already on \a target and renewed its duration or stacks.
+    static void OnAuraRefresh(BotEncounterBook* book, Player* target, Aura const* aura);
     /// Unit::_UnapplyAura on a player: the uptime of \a aura ends.
     static void OnAuraRemove(BotEncounterBook* book, Player* target, Aura const* aura);
     /// Unit::Kill of a player.

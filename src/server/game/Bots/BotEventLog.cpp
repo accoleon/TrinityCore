@@ -130,10 +130,12 @@ namespace
         "  encounter INTEGER NOT NULL, t_ms INTEGER NOT NULL, key TEXT NOT NULL, value REAL NOT NULL, text TEXT NOT NULL);"
         "CREATE INDEX IF NOT EXISTS encounter_note_enc ON encounter_note (encounter);"
         // The auras a player received during the encounter: per (player, spell, source player, source pet entry) the
-        // applications and the uptime in ms.
+        // applications and the uptime in ms; self = the player's own aura (source_guid = guid), with its refreshes and
+        // sources (BotEncounterReport's class comment).
         "CREATE TABLE IF NOT EXISTS encounter_aura ("
         "  encounter INTEGER NOT NULL, guid INTEGER NOT NULL, spell INTEGER NOT NULL, source_guid INTEGER NOT NULL,"
-        "  source_entry INTEGER NOT NULL, source_name TEXT NOT NULL, applications INTEGER NOT NULL, uptime_ms INTEGER NOT NULL);"
+        "  source_entry INTEGER NOT NULL, source_name TEXT NOT NULL, applications INTEGER NOT NULL, uptime_ms INTEGER NOT NULL,"
+        "  self INTEGER NOT NULL DEFAULT 0, refreshes INTEGER NOT NULL DEFAULT 0, sources TEXT NOT NULL DEFAULT '');"
         "CREATE INDEX IF NOT EXISTS encounter_aura_enc ON encounter_aura (encounter);";
 
     bool Exec(sqlite3* db, char const* sql)

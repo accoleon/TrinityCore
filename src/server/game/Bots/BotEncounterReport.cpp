@@ -32,6 +32,7 @@
 #include "SpellAuras.h"
 #include "SpellHistory.h"
 #include "SpellInfo.h"
+#include "SpellMgr.h"
 #include "StringFormat.h"
 #include "World.h"
 #include "WorldSession.h"
@@ -159,11 +160,57 @@ namespace
     struct ReceivedAuraRow
     {
         std::string SourceName;
+        bool Self = false;
         int64 Applications = 0;
+        int64 Refreshes = 0;
         int64 UptimeMs = 0;
         int64 Since = 0;
         uint32 Open = 0;    // applications on now; the uptime runs while it is above 0
+        std::unordered_map<std::string, int64> Sources;    // self auras: what applied or refreshed it, per label
     };
+
+    /// One SourceScope: a proc (ProcAura != 0) of an event of Spell with TypeMask, or a spell being cast or hitting.
+    struct SourceFrame
+    {
+        uint32 Spell;
+        uint32 ProcAura;
+        uint32 TypeMask;
+    };
+
+    thread_local std::vector<SourceFrame> t_sourceFrames;
+
+    /// The source label of a self aura of spell \a auraSpell applied or refreshed now (see the header's class comment).
+    std::string SourceLabel(uint32 auraSpell)
+    {
+        for (auto itr = t_sourceFrames.rbegin(); itr != t_sourceFrames.rend(); ++itr)
+        {
+            if (itr->ProcAura)
+            {
+                if (itr->Spell)
+                    return Trinity::StringFormat("proc:{}/{}", itr->ProcAura, itr->Spell);
+                if (itr->TypeMask & PROC_FLAG_DEAL_MELEE_SWING)
+                    return Trinity::StringFormat("proc:{}/swing", itr->ProcAura);
+                return Trinity::StringFormat("proc:{}/t{:x}", itr->ProcAura, itr->TypeMask);
+            }
+            if (itr->Spell != auraSpell)
+                return Trinity::StringFormat("spell:{}", itr->Spell);
+        }
+        return "none";
+    }
+
+    std::string JoinSources(std::unordered_map<std::string, int64> const& sources)
+    {
+        std::vector<std::pair<std::string, int64>> sorted(sources.begin(), sources.end());
+        std::sort(sorted.begin(), sorted.end(), [](auto const& a, auto const& b) { return a.second != b.second ? a.second > b.second : a.first < b.first; });
+        std::string out;
+        for (auto const& [label, n] : sorted)
+        {
+            if (!out.empty())
+                out += ';';
+            out += Trinity::StringFormat("{}={}", label, n);
+        }
+        return out;
+    }
 
     /// The raid-wide haste buffs, recorded on every player the caster included.
     bool IsRaidHasteBuff(uint32 spellId)
@@ -270,7 +317,8 @@ struct BotEncounterBook
     }
 
     /// The aura row \a aura on \a target counts in, nullptr when the encounter does not record it: a positive, non-passive
-    /// aura from another player or its pet, guardian or totem, or a raid-wide haste buff from anyone.
+    /// aura from a player or its pet, guardian or totem (the target's own: a self row), or a raid-wide haste buff from
+    /// anyone (never a self row).
     /// \a create false: an existing row only (a removal).
     ReceivedAuraRow* AuraRowOf(Player* target, Aura const* aura, Unit* caster, bool create = true)
     {
@@ -299,8 +347,6 @@ struct BotEncounterBook
         else
             return nullptr;
         uint64 const guid = target->GetGUID().GetCounter();
-        if (source == guid && !IsRaidHasteBuff(info->Id))
-            return nullptr;
         ReceivedAuraKey const key{ guid, info->Id, source, sourceEntry };
         if (!create)
         {
@@ -309,7 +355,10 @@ struct BotEncounterBook
         }
         auto [itr, added] = Auras.try_emplace(key);
         if (added)
+        {
             itr->second.SourceName = std::move(sourceName);
+            itr->second.Self = source == guid && !IsRaidHasteBuff(info->Id);
+        }
         return &itr->second;
     }
 
@@ -433,9 +482,10 @@ namespace
         for (auto const& [k, a] : book.Auras)
             if (a.Applications)
                 sBotEventLog->PushSql("INSERT INTO encounter_aura (encounter, guid, spell, source_guid, source_entry, source_name,"
-                " applications, uptime_ms) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                " applications, uptime_ms, self, refreshes, sources) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
                 { SV::Integer(id), SV::Integer(int64(k.Guid)), SV::Integer(k.Spell), SV::Integer(int64(k.Source)),
-                  SV::Integer(k.SourceEntry), SV::Str(a.SourceName), SV::Integer(a.Applications), SV::Integer(a.UptimeMs) });
+                  SV::Integer(k.SourceEntry), SV::Str(a.SourceName), SV::Integer(a.Applications), SV::Integer(a.UptimeMs),
+                  SV::Integer(a.Self ? 1 : 0), SV::Integer(a.Refreshes), SV::Str(JoinSources(a.Sources)) });
         for (NoteRow const& n : book.Notes)
             sBotEventLog->PushSql("INSERT INTO encounter_note (encounter, t_ms, key, value, text) VALUES (?, ?, ?, ?, ?)",
                 { SV::Integer(id), SV::Integer(n.T), SV::Str(n.Key), SV::Number(n.Value), SV::Str(n.Text) });
@@ -534,7 +584,11 @@ void BotEncounterReport::Open(InstanceScript* /*script*/, Map* map, uint32 bossI
         for (auto const& [spellId, app] : player->GetAppliedAuras())
             if (!app->GetRemoveMode())
                 if (ReceivedAuraRow* row = book->AuraRowOf(player, app->GetBase(), app->GetBase()->GetCaster()))
+                {
                     book->AuraOn(*row, book->OpenedMs);
+                    if (row->Self)
+                        ++row->Sources["pull"];
+                }
     });
 
     {
@@ -608,6 +662,16 @@ BotEncounterReport::ForwardedDamageScope::ForwardedDamageScope()
 BotEncounterReport::ForwardedDamageScope::~ForwardedDamageScope()
 {
     --t_forwardedDamageDepth;
+}
+
+BotEncounterReport::SourceScope::SourceScope(uint32 spell, uint32 procAura, uint32 typeMask)
+{
+    t_sourceFrames.push_back({ spell, procAura, typeMask });
+}
+
+BotEncounterReport::SourceScope::~SourceScope()
+{
+    t_sourceFrames.pop_back();
 }
 
 bool BotEncounterReport::IsForwardingDamage()
@@ -764,7 +828,25 @@ void BotEncounterReport::OnAuraApply(BotEncounterBook* book, Player* target, Aur
 {
     HookTimer timer(book);
     if (ReceivedAuraRow* row = book->AuraRowOf(target, aura, caster))
+    {
+        bool const opened = !row->Open;
         book->AuraOn(*row, NowMs());
+        if (row->Self && opened)
+            ++row->Sources[SourceLabel(aura->GetId())];
+    }
+}
+
+void BotEncounterReport::OnAuraRefresh(BotEncounterBook* book, Player* target, Aura const* aura)
+{
+    HookTimer timer(book);
+    if (ReceivedAuraRow* row = book->AuraRowOf(target, aura, aura->GetCaster()))
+    {
+        if (!row->Open)
+            return;
+        ++row->Refreshes;
+        if (row->Self)
+            ++row->Sources[SourceLabel(aura->GetId())];
+    }
 }
 
 void BotEncounterReport::OnAuraRemove(BotEncounterBook* book, Player* target, Aura const* aura)
