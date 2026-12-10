@@ -1,0 +1,45 @@
+encounter 5: kill after 379.9 s; stages Stage One 0.0-105.9 s, Intermission 105.9-255.1 s, Stage Two 255.1-379.9 s
+ratio = ours / retail; kps = k/s over the stage; vpm = volleys per minute; tgt = players hit per volley; hit = k per player hit
+
+== Stage One: ours 105.9 s, retail 55.5 s
+   spell  ability                  kps     ref  ratio |   vpm   ref |   tgt   ref |     hit     ref  ratio
+ 1288772  Soulcoil Rite          310.6   391.2   0.79 |  14.2  27.0 |  47.9  29.0 |    27.5    29.9   0.92
+ 1292034  Possession Barrage     134.3    95.7   1.40 |   1.1   1.1 | 100.0 100.0 |    71.1    53.1   1.34
+ 1288554  Latent Cultist           7.0    39.6   0.18 |   4.5   4.3 |   1.4   6.8 |    67.4    81.5   0.83
+ 1294846  Anguished Echoes        14.0    27.6   0.51 |   1.7   4.3 |   3.3   2.8 |   148.7   139.3   1.07
+ 1307939  Corpse Blight           15.1     0.0    new |   0.6   0.0 | 746.0   0.0 |     2.1     0.0      -
+       1  Melee                   10.5    14.8   0.71 |  24.9  20.5 |   1.7   1.0 |    15.3    43.1   0.35
+ 1287434  Essence Rend             7.3    12.6   0.58 |   3.4   5.4 |   3.7   4.8 |    35.1    29.2   1.20
+ 1284109  Hollowing Strikes       12.0     9.3   1.29 |  19.3  16.2 |   1.3   1.0 |    28.2    34.5   0.82
+ 1294729  Corpse Blight            8.8     0.0    new |   2.8   0.0 |  30.0   0.0 |     6.2     0.0      -
+ 1292899  Latent Cultist           0.0     5.6   0.00 |   0.0   2.2 |   0.0   1.0 |     0.0   155.5   0.00
+ 1290390  Soulcoil Well            1.5     2.4   0.65 |   1.1   1.1 |   2.0   3.0 |    40.8    44.2   0.92
+
+== Intermission: ours 149.2 s, retail 76.4 s
+   spell  ability                  kps     ref  ratio |   vpm   ref |   tgt   ref |     hit     ref  ratio
+ 1288554  Latent Cultist          73.5    53.3   1.38 |  13.7   9.4 |   3.9   3.8 |    82.4    88.5   0.93
+ 1288772  Soulcoil Rite           69.6     0.0    new |  12.1   0.0 |  24.5   0.0 |    14.2     0.0      -
+ 1294933  Slithering Flame        37.4    52.6   0.71 |   4.4   1.6 |  30.6 102.5 |    16.5    19.6   0.84
+ 1289855  Hungering Pyre          27.6    47.0   0.59 |   0.8   1.6 |  16.5  16.5 |   124.7   108.9   1.15
+ 1295085  Soul Transfer            3.1    38.8   0.08 |   0.4   1.6 |   2.0   7.0 |   229.7   211.9   1.08
+ 1307939  Corpse Blight           12.8    21.9   0.58 |   1.6   7.9 | 285.8  67.5 |     1.7     2.5   0.67
+ 1294729  Corpse Blight            6.6    12.9   0.52 |   2.0   2.4 |  30.0  50.0 |     6.6     6.6   1.01
+ 1287434  Essence Rend             0.2     9.0   0.02 |   0.8   5.5 |   1.0   3.4 |    15.2    28.5   0.53
+ 1284109  Hollowing Strikes        0.1     4.2   0.02 |   0.8   3.9 |   1.0   1.2 |     7.6    54.0   0.14
+       1  Melee                    1.4     2.9   0.49 |  20.5   4.7 |   2.5   1.0 |     1.6    36.7   0.04
+ 1290390  Soulcoil Well            1.5     0.0    new |   1.6   0.0 |   1.5   0.0 |    38.3     0.0      -
+
+== Stage Two: ours 124.8 s, retail 60.1 s
+   spell  ability                  kps     ref  ratio |   vpm   ref |   tgt   ref |     hit     ref  ratio
+ 1292034  Possession Barrage      92.4   140.3   0.66 |   1.0   1.0 | 100.0 100.0 |    57.7    84.3   0.68
+ 1288554  Latent Cultist          96.8    82.1   1.18 |  13.9   5.0 |   6.1  11.2 |    68.6    88.1   0.78
+ 1288772  Soulcoil Rite           91.6    65.2   1.41 |  25.5  22.0 |  24.8  25.0 |     8.7     7.1   1.22
+ 1292315  Uncoiling               75.6    72.6   1.04 |   0.5   1.0 | 3800.0 1675.0 |     2.5     2.6   0.95
+ 1294933  Slithering Flame         0.0    34.2   0.00 |   0.0   1.0 |   0.0 152.0 |     0.0    13.5   0.00
+ 1307939  Corpse Blight           24.3     1.5  16.29 |   1.0   2.0 | 713.0  62.5 |     2.1     0.7   2.96
+       1  Melee                   12.2    18.2   0.67 |  20.7  14.0 |   2.2   1.9 |    15.9    42.1   0.38
+ 1294729  Corpse Blight           15.5     5.4   2.90 |   3.8   2.0 |  37.5  25.0 |     6.5     6.4   1.00
+ 1284109  Hollowing Strikes       10.9    12.8   0.86 |  18.8  21.0 |   1.1   1.0 |    31.0    34.8   0.89
+ 1294846  Anguished Echoes         3.7     7.5   0.49 |   1.0   1.0 |   1.5   3.0 |   153.3   149.9   1.02
+ 1287434  Essence Rend             5.6     3.0   1.86 |   3.8   1.0 |   3.8   4.0 |    23.2    45.1   0.51
+ 1290390  Soulcoil Well            0.0     4.1   0.00 |   0.0   5.0 |   0.0   1.2 |     0.0    40.8   0.00

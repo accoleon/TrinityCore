@@ -812,20 +812,20 @@ namespace
         return true;
     }
 
-    bool NoGoDetourFor(Player* bot, float& x, float& y, float& z);
+    bool NoGoDetourFor(Player* bot, float& x, float& y, float& z, bool hazards);
 }
 
-bool DetourFor(Player* bot, float& x, float& y, float& z)
+bool DetourFor(Player* bot, float& x, float& y, float& z, bool hazards)
 {
     if (!bot)
         return false;
     bool const clamped = ArenaClamp(bot, x, y, z);
-    return NoGoDetourFor(bot, x, y, z) || clamped;
+    return NoGoDetourFor(bot, x, y, z, hazards) || clamped;
 }
 
 namespace
 {
-bool NoGoDetourFor(Player* bot, float& x, float& y, float& z)
+bool NoGoDetourFor(Player* bot, float& x, float& y, float& z, bool hazards)
 {
     NoGo noGo;
     if (!bot || !ActiveNoGo(bot, noGo))
@@ -898,7 +898,7 @@ bool NoGoDetourFor(Player* bot, float& x, float& y, float& z)
         y = wy;
         rewritten = true;
     }
-    else if (HazardDetour(bot, noGo.Rule, x, y))
+    else if (hazards && HazardDetour(bot, noGo.Rule, x, y))
         rewritten = true;
     return rewritten && settle(false);
 }

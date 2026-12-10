@@ -227,7 +227,7 @@ namespace BotEncounter
     /// round it, a walk from outside to a point inside it stops at the rim, and a walk that starts inside the disk grown
     /// by the bot's clearance and would go deeper leaves by the nearest rim point. A walk that crosses a ground hazard
     /// of the fight goes round it, and one that ends inside it stops at its edge on the bot's side. True when rewritten.
-    bool DetourFor(Player* bot, float& x, float& y, float& z);
+    bool DetourFor(Player* bot, float& x, float& y, float& z, bool hazards = true);
     /// Whether `target` stands inside the engaged no-go disk where `bot` cannot hit it in melee from outside the disk
     /// (too deep in it, or on another floor: the well's pit). The encounter's bosses never count (the tank's stand
     /// takes them out of the disk).
