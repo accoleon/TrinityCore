@@ -42,6 +42,8 @@ HOTFIX_BASE = 1516001
 HOTFIX_SPAN = 1000
 sys.path.insert(0, str(REPO / "dev-tools/wowdb2"))
 from wowdb2.db2 import open_table  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from gen_lw_objective_gameobjects import parse_file  # noqa: E402
 
 SPARSE_HASH = open_table("ItemSparse").header["table_hash"]
 PROTO_ITEM = 265695
@@ -69,10 +71,6 @@ def lw(sql):
          'mysql -uroot -p"$MYSQL_ROOT_PASSWORD" world -B -e "$0"', sql],
         check=True, capture_output=True, text=True, errors="replace").stdout
     return parse(out)
-
-
-def read_tsv(path):
-    return parse(Path(path).read_text(errors="replace"))
 
 
 def ours(stack, sql, db="world"):
@@ -158,10 +156,10 @@ def main():
 
     if a.lw_dir:
         d = Path(a.lw_dir)
-        lw_tpl = {r["entry"]: r for r in read_tsv(d / "lw_gameobject_template_type3.tsv")}
-        lw_all = [r for r in read_tsv(d / a.lw_spawns) if r["map"] == str(a.map)]
+        lw_tpl = {r["entry"]: r for r in parse_file(d / "lw_gameobject_template_type3.tsv")}
+        lw_all = [r for r in parse_file(d / a.lw_spawns) if r["map"] == str(a.map)]
         lw_loot = {}
-        for r in read_tsv(d / "lw_gameobject_loot_template.tsv"):
+        for r in parse_file(d / "lw_gameobject_loot_template.tsv"):
             lw_loot.setdefault(r["Entry"], []).append(r)
     else:
         lw_tpl = {r["entry"]: r for r in lw("SELECT entry, name, Data1, Data2 FROM gameobject_template WHERE type = 3")}

@@ -27,7 +27,9 @@ A quest is ported when every rule holds (otherwise it is reported with the first
     and ProgressBarWeight > 0, and Amount * weight summed over the parts reaches 100;
   - each MONSTER part's creature has a credit source of ours, and the entry of our objective that becomes the bar has
     none. A credit source is a creature with the entry as KillCredit1/2, a SmartAI action 33
-    (SMART_ACTION_CALL_KILLEDMONSTER) naming it, a client spell with a kill-credit effect (90/134) on it, a C++
+    (SMART_ACTION_CALL_KILLEDMONSTER) naming it, a client spell with a kill-credit effect (90/134) on it that a
+    SmartAI row (any action parameter), a gameobject template, a quest reward spell, an item effect, another
+    spell's trigger, a creature addon aura or a C++ script names, a C++
     script under src/server/scripts naming it, or a killable spawn of it (a template with faction 35 or a
     not-selectable/non-attackable/immune-to-PC unit flag is not killable);
   - the new StorageIndex values stay below MAX_QUEST_COUNTS (24).
@@ -48,7 +50,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from gen_lw_objective_gameobjects import REPO, TREE, insert, lw, ours, parse  # noqa: E402
+from gen_lw_objective_gameobjects import REPO, TREE, insert, lw, ours, parse_file  # noqa: E402
 
 PART_OF_PROGRESS_BAR = 0x40
 MAX_QUEST_COUNTS = 24
@@ -61,15 +63,16 @@ SEL = ", ".join("REPLACE(REPLACE(`Description`, CHAR(13), ''), CHAR(10), ' ') AS
 
 
 def kill_credit_spell_targets():
-    out = subprocess.run([str(REPO / "dev-tools/wowdb2/bin/wowdb2"), "--json", "find", "SpellEffect",
-                          "--where", "Effect=90"], check=True, capture_output=True, text=True).stdout
-    out2 = subprocess.run([str(REPO / "dev-tools/wowdb2/bin/wowdb2"), "--json", "find", "SpellEffect",
-                           "--where", "Effect=134"], check=True, capture_output=True, text=True).stdout
-    targets = set()
-    for row in json.loads(out) + json.loads(out2):
-        misc = row.get("EffectMiscValue1")
-        if misc:
-            targets.add(str(misc))
+    """creature entry -> the client spells with a kill-credit effect (90/134) on it."""
+    sys.path.insert(0, str(REPO / "dev-tools/wowdb2"))
+    from wowdb2.db2 import open_table
+    table = open_table("SpellEffect")
+    targets = collections.defaultdict(set)
+    for effect in (90, 134):
+        for row in table.find(Effect=effect):
+            misc = row.get("EffectMiscValue1")
+            if misc:
+                targets[str(misc)].add(str(row.parent_id))
     return targets
 
 
@@ -87,7 +90,7 @@ def main():
     a = ap.parse_args()
 
     if a.lw_dir:
-        lw_rows = sorted(parse((Path(a.lw_dir) / "lw_quest_objectives_progress_bar.tsv").read_text(errors="replace")),
+        lw_rows = sorted(parse_file(Path(a.lw_dir) / "lw_quest_objectives_progress_bar.tsv"),
                          key=lambda r: (int(r["QuestID"]), int(r["Order"]), int(r["ID"])))
     else:
         lw_rows = lw(f"SELECT {SEL} FROM quest_objectives WHERE QuestID IN "
@@ -100,7 +103,7 @@ def main():
     for r in ours(a.stack, f"SELECT {SEL} FROM quest_objectives WHERE QuestID IN ({qids})"):
         oq[r["QuestID"]].append(r)
     if a.lw_dir:
-        lw_exp = {r["ID"]: r["Expansion"] for r in parse((Path(a.lw_dir) / "lw_quest_template_expansion.tsv").read_text(errors="replace"))}
+        lw_exp = {r["ID"]: r["Expansion"] for r in parse_file(Path(a.lw_dir) / "lw_quest_template_expansion.tsv")}
     else:
         lw_exp = {r["ID"]: r["Expansion"] for r in lw(f"SELECT ID, Expansion FROM quest_template WHERE ID IN ({qids})")}
     our_q = {r["ID"]: r for r in ours(a.stack, f"SELECT ID, Expansion, LogTitle FROM quest_template WHERE ID IN ({qids})")}
@@ -117,7 +120,33 @@ def main():
     spawns = collections.defaultdict(list)
     for r in ours(a.stack, f"SELECT id, unit_flags FROM creature WHERE id IN ({el})"):
         spawns[r["id"]].append(r)
-    spells = kill_credit_spell_targets()
+    spells = {e: ids for e, ids in kill_credit_spell_targets().items() if e in set(el.split(", "))}
+    spell_ids = ", ".join(sorted({i for ids in spells.values() for i in ids}, key=int)) or "0"
+    cast = set()
+    id_list = [i for i in spell_ids.split(", ") if i != "0"]
+    for k in range(0, len(id_list), 150):
+        ids = ", ".join(id_list[k:k + 150])
+        cast_sql = [f"SELECT DISTINCT {c} AS s FROM smart_scripts WHERE {c} IN ({ids})"
+                    for c in ("action_param1", "action_param2", "action_param3", "action_param4", "action_param5",
+                              "action_param6")]
+        cast_sql += [f"SELECT DISTINCT Data{i} AS s FROM gameobject_template WHERE Data{i} IN ({ids})" for i in range(35)]
+        cast_sql.append(f"SELECT DISTINCT RewardSpell AS s FROM quest_template WHERE RewardSpell IN ({ids})")
+        cast.update(r["s"] for r in ours(a.stack, " UNION ".join(cast_sql)))
+    for col, table in (("auras", "creature_template_addon"), ("auras", "creature_addon")):
+        for r in ours(a.stack, f"SELECT {col} FROM {table} WHERE {col} IS NOT NULL AND {col} <> ''"):
+            cast.update(i for i in r[col].split() if i in spell_ids.split(", "))
+    cast.update(i for i in spell_ids.split(", ") if i != "0" and script_names(i))
+    wanted = set(spell_ids.split(", "))
+    sys.path.insert(0, str(REPO / "dev-tools/wowdb2"))
+    from wowdb2.db2 import open_table
+    for row in open_table("SpellEffect").records:  # a client spell that triggers it
+        trig = str(row.get("EffectTriggerSpell"))
+        if trig in wanted:
+            cast.add(trig)
+    for row in open_table("ItemEffect").records:  # an item that casts it
+        if str(row.get("SpellID")) in wanted:
+            cast.add(str(row.get("SpellID")))
+    spells = {e: ids & cast for e, ids in spells.items() if ids & cast}
     items = ", ".join(sorted({r["ObjectID"] for q in cands for r in oq.get(q, []) if r["Type"] == "1"}, key=int)) or "0"
     item_loot = {r["Item"] for r in ours(a.stack, f"SELECT DISTINCT Item FROM gameobject_loot_template WHERE ItemType = 0 AND Item IN ({items}) "
                                                   f"UNION SELECT DISTINCT Item FROM creature_loot_template WHERE ItemType = 0 AND Item IN ({items})")}
@@ -131,7 +160,7 @@ def main():
         if e in sai:
             return f"SmartAI action 33 credits creature {e}"
         if e in spells:
-            return f"a client spell has a kill-credit effect on creature {e}"
+            return f"spell {', '.join(sorted(spells[e]))} (kill-credit effect on creature {e}) is cast by SmartAI, a gameobject, an item, a trigger spell, an addon aura or a C++ script"
         if script_names(e):
             return f"a C++ script names creature {e}"
         t = tpl.get(e)
