@@ -437,15 +437,6 @@ bool IsPriorityAddInCombat(Unit const* unit)
         && PriorityRank(creature->GetMapId(), creature->GetEntry()) >= 0;
 }
 
-bool IsUntankedAdd(Unit const* unit)
-{
-    if (!IsPriorityAddInCombat(unit) || !unit->HasUnitState(UNIT_STATE_ROOT))
-        return false;
-    // Rooted by its own script, not by a spell: a walking add the damage dealers root stays the tanks'.
-    return !unit->HasAuraType(SPELL_AURA_MOD_ROOT) && !unit->HasAuraType(SPELL_AURA_MOD_ROOT_2)
-        && !unit->HasAuraType(SPELL_AURA_MOD_ROOT_DISABLE_GRAVITY);
-}
-
 bool ActiveNoGo(Player const* bot, NoGo& noGo)
 {
     noGo = NoGo();
@@ -822,6 +813,230 @@ namespace
     }
 
     bool NoGoDetourFor(Player* bot, float& x, float& y, float& z, bool hazards);
+
+    /// A front shape announced or cast toward a direction (a line, or an arc from its source along Facing) that the walks
+    /// of the fight go round: a scripted pending line or cone, or a spell-area cast_line row.
+    bool RoutedFrontShape(BotHazard::Hazard const& hazard)
+    {
+        return hazard.Source && hazard.Frontal && hazard.TriggerSpellId != 0 && hazard.Radius > 0.0f;
+    }
+
+    float WrapPi(float angle)
+    {
+        while (angle > float(M_PI))
+            angle -= float(2.0 * M_PI);
+        while (angle < -float(M_PI))
+            angle += float(2.0 * M_PI);
+        return angle;
+    }
+
+    /// Whether (px, py) lies in the front shape grown by `clearance`.
+    bool InsideFrontShape(BotHazard::Hazard const& hazard, float px, float py, float clearance)
+    {
+        float const dx = px - hazard.Source->GetPositionX();
+        float const dy = py - hazard.Source->GetPositionY();
+        if (hazard.HalfWidth > 0.0f)
+        {
+            float const along = dx * std::cos(hazard.Facing) + dy * std::sin(hazard.Facing);
+            float const across = -dx * std::sin(hazard.Facing) + dy * std::cos(hazard.Facing);
+            return along >= -clearance && along <= hazard.Radius + clearance && std::fabs(across) <= hazard.HalfWidth + clearance;
+        }
+        float const distance = std::hypot(dx, dy);
+        if (distance > hazard.Radius + clearance)
+            return false;
+        if (distance <= clearance)
+            return true;
+        float const off = std::fabs(WrapPi(std::atan2(dy, dx) - hazard.Facing)) - hazard.HalfAngle;
+        if (off <= 0.0f)
+            return true;
+        return off < float(M_PI / 2.0) && distance * std::sin(off) <= clearance;
+    }
+
+    /// Whether the straight walk from (ax, ay) to (bx, by) enters the front shape grown by `clearance` (sampled every
+    /// half yard, both ends included).
+    bool WalkEntersFrontShape(BotHazard::Hazard const& hazard, float ax, float ay, float bx, float by, float clearance,
+        float* along = nullptr)
+    {
+        float const length = std::hypot(bx - ax, by - ay);
+        uint32 const steps = std::max(1u, uint32(std::ceil(length / 0.5f)));
+        for (uint32 i = 0; i <= steps; ++i)
+        {
+            float const t = float(i) / float(steps);
+            if (InsideFrontShape(hazard, ax + t * (bx - ax), ay + t * (by - ay), clearance))
+            {
+                if (along)
+                    *along = t;
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /// The waypoints round a front shape, `margin` outside it: a line's four corners past its ends; an arc's point
+    /// behind its source, and on each side of it a point beside its edge at half and at full reach and one past its rim.
+    std::vector<std::pair<float, float>> FrontShapeWaypoints(BotHazard::Hazard const& hazard, float margin)
+    {
+        std::vector<std::pair<float, float>> points;
+        float const sx = hazard.Source->GetPositionX();
+        float const sy = hazard.Source->GetPositionY();
+        float const c = std::cos(hazard.Facing);
+        float const s = std::sin(hazard.Facing);
+        auto at = [&](float along, float across)
+        {
+            points.emplace_back(sx + along * c - across * s, sy + along * s + across * c);
+        };
+        if (hazard.HalfWidth > 0.0f)
+        {
+            for (float const along : { -margin, hazard.Radius + margin })
+                for (float const sign : { 1.0f, -1.0f })
+                    at(along, sign * (hazard.HalfWidth + margin));
+            return points;
+        }
+        auto polar = [&](float radius, float angle)
+        {
+            points.emplace_back(sx + radius * std::cos(angle), sy + radius * std::sin(angle));
+        };
+        polar(margin, hazard.Facing + float(M_PI));
+        for (float const sign : { 1.0f, -1.0f })
+        {
+            for (float const radius : { std::max(hazard.Radius * 0.5f, margin * 1.5f), hazard.Radius + margin })
+                polar(radius, hazard.Facing + sign * (hazard.HalfAngle + std::asin(std::min(1.0f, margin / radius)) + 0.05f));
+            polar(hazard.Radius + margin * 1.5f, hazard.Facing + sign * hazard.HalfAngle * 0.5f);
+        }
+        return points;
+    }
+
+    /// The last time each bot's walk waited for a front shape it had no way round (`FrontShapeDetour`).
+    std::mutex FrontHoldLock;
+    std::unordered_map<ObjectGuid, uint32> FrontHoldMs;
+    constexpr uint32 FrontHoldKeepMs = 600;
+
+    /// A walk of `bot` to (x, y) round the front shapes announced in the fight: an end inside one moves out of it on the
+    /// bot's side, and a walk that enters one goes by the waypoint round it the bot reaches without entering any, the
+    /// shorter way to the end first. With no such waypoint the bot waits where it stands until the shape has landed.
+    /// True when rewritten. A shape the bot stands in is the escape's.
+    bool FrontShapeDetour(Player* bot, float& x, float& y, float& z)
+    {
+        std::vector<BotHazard::Hazard> shapes;
+        for (BotHazard::Hazard const& hazard : BotHazard::CollectShared(bot, BotHazard::SEARCH_RANGE))
+            if (RoutedFrontShape(hazard))
+                shapes.push_back(hazard);
+        if (shapes.empty())
+            return false;
+        float const clearance = bot->GetCombatReach() + 1.0f;
+        float const margin = clearance + 1.0f;
+        float const fromX = bot->GetPositionX();
+        float const fromY = bot->GetPositionY();
+        std::erase_if(shapes, [&](BotHazard::Hazard const& hazard) { return InsideFrontShape(hazard, fromX, fromY, clearance); });
+        if (shapes.empty())
+            return false;
+
+        bool rewritten = false;
+        BotHazard::Hazard const* clampedIn = nullptr;
+        for (BotHazard::Hazard const& hazard : shapes)
+        {
+            if (!InsideFrontShape(hazard, x, y, clearance))
+                continue;
+            float const sx = hazard.Source->GetPositionX();
+            float const sy = hazard.Source->GetPositionY();
+            if (hazard.HalfWidth > 0.0f)
+            {
+                float const c = std::cos(hazard.Facing);
+                float const s = std::sin(hazard.Facing);
+                float const along = (x - sx) * c + (y - sy) * s;
+                float const botAcross = -(fromX - sx) * s + (fromY - sy) * c;
+                float const across = (botAcross >= 0.0f ? 1.0f : -1.0f) * (hazard.HalfWidth + margin);
+                x = sx + along * c - across * s;
+                y = sy + along * s + across * c;
+            }
+            else
+            {
+                float const distance = std::max(std::hypot(x - sx, y - sy), margin * 1.5f);
+                float const botSide = WrapPi(std::atan2(fromY - sy, fromX - sx) - hazard.Facing) >= 0.0f ? 1.0f : -1.0f;
+                float const angle = hazard.Facing + botSide * (hazard.HalfAngle + std::asin(std::min(1.0f, margin / distance)) + 0.05f);
+                x = sx + distance * std::cos(angle);
+                y = sy + distance * std::sin(angle);
+            }
+            clampedIn = &hazard;
+            rewritten = true;
+        }
+
+        BotHazard::Hazard const* first = nullptr;
+        float firstT = 2.0f;
+        for (BotHazard::Hazard const& hazard : shapes)
+        {
+            float t = 0.0f;
+            if (WalkEntersFrontShape(hazard, fromX, fromY, x, y, clearance, &t) && t < firstT)
+            {
+                firstT = t;
+                first = &hazard;
+            }
+        }
+        if (!first)
+        {
+            if (rewritten && !WaypointFloor(bot, x, y, z))
+            {
+                x = fromX;
+                y = fromY;
+                z = bot->GetPositionZ();
+            }
+            if (rewritten)
+                BotEvent("Combat", "encounter", "front_detour").Bot(bot).UInt("spell", clampedIn->SpellId)
+                    .Str("what", "end_moved_out").Real("x", x).Real("y", y).Emit();
+            return rewritten;
+        }
+
+        auto clearWalk = [&](float px, float py)
+        {
+            for (BotHazard::Hazard const& hazard : shapes)
+                if (WalkEntersFrontShape(hazard, fromX, fromY, px, py, clearance))
+                    return false;
+            return true;
+        };
+        float bestCost = -1.0f;
+        float bestX = 0.0f;
+        float bestY = 0.0f;
+        float bestZ = 0.0f;
+        for (auto const& [px, py] : FrontShapeWaypoints(*first, margin))
+        {
+            float floorZ = 0.0f;
+            if (std::hypot(px - fromX, py - fromY) < 1.0f || !clearWalk(px, py) || !WaypointFloor(bot, px, py, floorZ))
+                continue;
+            float const cost = std::hypot(px - fromX, py - fromY) + std::hypot(x - px, y - py);
+            if (bestCost < 0.0f || cost < bestCost)
+            {
+                bestCost = cost;
+                bestX = px;
+                bestY = py;
+                bestZ = floorZ;
+            }
+        }
+        if (bestCost < 0.0f)
+        {
+            BotEvent("Combat", "encounter", "front_detour").Bot(bot).UInt("spell", first->SpellId).Str("what", "wait")
+                .Str("source", first->Source->GetName()).Real("to_x", x).Real("to_y", y).Emit();
+            x = fromX;
+            y = fromY;
+            z = bot->GetPositionZ();
+            std::lock_guard<std::mutex> lock(FrontHoldLock);
+            FrontHoldMs[bot->GetGUID()] = GameTime::GetGameTimeMS() | 1u;
+            return true;
+        }
+        BotEvent("Combat", "encounter", "front_detour").Bot(bot).UInt("spell", first->SpellId).Str("what", "round")
+            .Str("source", first->Source->GetName()).Str("shape", first->HalfWidth > 0.0f ? "line" : "arc")
+            .Real("to_x", x).Real("to_y", y).Real("via_x", bestX).Real("via_y", bestY).Emit();
+        x = bestX;
+        y = bestY;
+        z = bestZ;
+        return true;
+    }
+}
+
+bool FrontShapeHeld(Player const* bot)
+{
+    std::lock_guard<std::mutex> lock(FrontHoldLock);
+    auto const it = FrontHoldMs.find(bot->GetGUID());
+    return it != FrontHoldMs.end() && uint32(GameTime::GetGameTimeMS()) - it->second <= FrontHoldKeepMs;
 }
 
 bool DetourFor(Player* bot, float& x, float& y, float& z, bool hazards)
@@ -829,7 +1044,9 @@ bool DetourFor(Player* bot, float& x, float& y, float& z, bool hazards)
     if (!bot)
         return false;
     bool const clamped = ArenaClamp(bot, x, y, z);
-    return NoGoDetourFor(bot, x, y, z, hazards) || clamped;
+    bool const noGo = NoGoDetourFor(bot, x, y, z, hazards);
+    bool const front = hazards && FrontShapeDetour(bot, x, y, z);
+    return noGo || clamped || front;
 }
 
 namespace

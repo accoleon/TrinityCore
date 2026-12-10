@@ -3717,8 +3717,7 @@ BotAI::AssistPick BotAI::ResolvePartyAssistTarget(Player* anchor, Unit* current)
             return;
 
         Unit* const victim = member->GetVictim();
-        if (!IsAssistTargetInReach(victim) || CarriesNoDamageMark(victim) || idleWhileHit(victim) || addOverNoFloor(victim)
-            || (sBotLfgMgr->IsPartyTank(me) && BotEncounter::IsUntankedAdd(victim)))
+        if (!IsAssistTargetInReach(victim) || CarriesNoDamageMark(victim) || idleWhileHit(victim) || addOverNoFloor(victim))
             return;
 
         pick.Target = victim;
@@ -3807,8 +3806,7 @@ BotAI::AssistPick BotAI::ResolvePartyAssistTarget(Player* anchor, Unit* current)
             float bestDistance = 0.0f;
             for (Unit* attacker : member->getAttackers())
             {
-                if (!IsAssistTargetInReach(attacker) || CarriesNoDamageMark(attacker)
-                    || (sBotLfgMgr->IsPartyTank(me) && BotEncounter::IsUntankedAdd(attacker)))
+                if (!IsAssistTargetInReach(attacker) || CarriesNoDamageMark(attacker))
                     continue;
 
                 float const distance = me->GetDistance(attacker);
@@ -4025,8 +4023,7 @@ std::vector<BotAI::TankThreatEntry> BotAI::BuildTankThreatView()
     std::vector<TankThreatEntry> view;
     for (Unit* mob : PartyFightEnemies(me))
     {
-        // An add its script roots in place is left untanked (`BotEncounter::IsUntankedAdd`).
-        if (!IsAssistTargetInReach(mob) || CarriesNoDamageMark(mob) || BotEncounter::IsUntankedAdd(mob))
+        if (!IsAssistTargetInReach(mob) || CarriesNoDamageMark(mob))
             continue;
         view.push_back(ClassifyForTank(mob));
     }
@@ -4054,7 +4051,7 @@ BotAI::AssistPick BotAI::ResolveTankThreatPick(Player* anchor, Unit* current)
         auto const it = std::find_if(view.begin(), view.end(), [&](TankThreatEntry const& e) { return e.Mob == current; });
         if (it != view.end())
             cur = &*it;
-        else if (IsAssistTargetInReach(current) && !BotEncounter::IsUntankedAdd(current))
+        else if (IsAssistTargetInReach(current))
         {
             currentEntry = ClassifyForTank(current);
             cur = &currentEntry;
@@ -4199,8 +4196,7 @@ BotAI::AssistPick BotAI::ResolveTankThreatPick(Player* anchor, Unit* current)
         return pick;
     }
 
-    uint8 markIcon = 0;
-    if (Unit* const marked = PickMarkedTarget(&markIcon); marked && !BotEncounter::IsUntankedAdd(marked))
+    if (uint8 markIcon = 0; Unit* const marked = PickMarkedTarget(&markIcon))
     {
         auto const it = std::find_if(view.begin(), view.end(), [&](TankThreatEntry const& e) { return e.Mob == marked; });
         TankThreatEntry const entry = it != view.end() ? *it : ClassifyForTank(marked);
@@ -5961,7 +5957,8 @@ namespace
     void StandWalkDest(Player* bot, float& x, float& y, float& z, bool hazards = true)
     {
         float dx = x, dy = y, dz = z;
-        if (BotEncounter::DetourFor(bot, dx, dy, dz, hazards) && bot->GetExactDist2d(dx, dy) >= 1.0f)
+        if (BotEncounter::DetourFor(bot, dx, dy, dz, hazards)
+            && (bot->GetExactDist2d(dx, dy) >= 1.0f || BotEncounter::FrontShapeHeld(bot)))
         {
             x = dx;
             y = dy;
@@ -12208,7 +12205,7 @@ Unit* BotAI::EncounterShieldedTankPick(uint8* iconOut)
     for (uint8 icon : { EncounterSkull, EncounterCross })
     {
         Unit* const unit = ObjectAccessor::GetUnit(*me, group->GetTargetIcon(icon));
-        if (unit && BotEncounter::IsPriorityAddInCombat(unit) && !BotEncounter::IsUntankedAdd(unit) && IsAssistTargetInReach(unit))
+        if (unit && BotEncounter::IsPriorityAddInCombat(unit) && IsAssistTargetInReach(unit))
         {
             if (iconOut)
                 *iconOut = icon;
@@ -13008,6 +13005,14 @@ void BotAI::EncounterMoveTo(float x, float y, float z, char const* why, bool haz
     float ty = y;
     // Round the no-go disk and the fight's ground hazards; a waypoint under the bot is no walk (`StandWalkDest`).
     StandWalkDest(me, tx, ty, z, hazards);
+    // An announced line or cone with no way round: the walk waits where it stands until it has landed.
+    if (me->GetExactDist2d(tx, ty) < 1.0f && BotEncounter::FrontShapeHeld(me))
+    {
+        if (me->isMoving() && _encounterMoveGen
+            && me->GetMotionMaster()->GetCurrentMovementGenerator(MOTION_SLOT_ACTIVE) == _encounterMoveGen)
+            me->StopMoving();
+        return;
+    }
     bool const samePoint = std::hypot(tx - _encounterMoveX, ty - _encounterMoveY) < 1.0f;
     // A move of this layer still under way is not re-issued at once; one another layer replaced (a chase) is.
     bool const oursActive = _encounterMoveGen && me->GetMotionMaster()->GetCurrentMovementGenerator(MOTION_SLOT_ACTIVE) == _encounterMoveGen;
