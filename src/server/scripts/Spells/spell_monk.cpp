@@ -4128,7 +4128,7 @@ class spell_monk_dual_threat : public AuraScript
     bool CheckProc(AuraEffect const* aurEff, ProcEventInfo& eventInfo) const
     {
         DamageInfo const* damage = eventInfo.GetDamageInfo();
-        TC_LOG_INFO("spells.cast", "MonkWindwalker: Dual Threat check on {} (damage {}, attack {}, spell {})", GetTarget()->GetName(),
+        TC_LOG_DEBUG("spells.cast", "MonkWindwalker: Dual Threat check on {} (damage {}, attack {}, spell {})", GetTarget()->GetName(),
             damage != nullptr, damage ? uint32(damage->GetAttackType()) : 0, eventInfo.GetSpellInfo() ? eventInfo.GetSpellInfo()->Id : 0);
         if (!damage || damage->GetAttackType() != BASE_ATTACK || eventInfo.GetSpellInfo())
             return false;
