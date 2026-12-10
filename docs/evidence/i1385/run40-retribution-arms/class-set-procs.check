@@ -1,0 +1,13 @@
+# Each 12.1 class set script's line in this boot's Server.log (spells.paladin / spells.warrior at debug).
+log "Retribution 12\.1 2pc: .* -> Divine Power 1305230" >= 1
+log "Retribution 12\.1 4pc: .* -> Divine Arbiter waits" >= 1
+log "Retribution 12\.1 4pc: .* unleashes Divine Arbiter 1306923" >= 1
+log "Holy 12\.1 4pc: .* grants Infusion of Light 54149" >= 1
+log "Arms 12\.1 2pc: .* -> Concussive Slam 1300660" >= 1
+log "12\.1 class set: .* spends 1300670" >= 1
+log "Fury 12\.1 2pc: .* extends Recklessness" >= 1
+log "Fury 12\.1 4pc: .* raises Recklessness critical strike chance" >= 1
+log "Protection 12\.1 2pc: .* -> Vengeful Shield 1300681" >= 1
+log "12\.1 class set: .* spends 1300681" >= 1
+log "Protection 12\.1 4pc: .* -> Bloody Rebuke 1300690" >= 1
+log "Master of Warfare: .* upgrades Slam" >= 1

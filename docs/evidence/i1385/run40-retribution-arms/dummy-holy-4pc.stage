@@ -1,0 +1,26 @@
+# The wing 1 Holy paladin (wing1-bf.stage's Fanleybf gear, 5 class set pieces) alone at the Raider's Training Dummy: its Judgment
+# 275773 is the Holy 12.1 4pc's proc (Infusion of Light), checked after the proc flags carry the melee damage class.
+defaults
+  level 90
+  goal none
+
+bot Fanleyhd human male paladin holy
+  spec holy
+  .bots give Fanleyhd 271465 1 0 6652;12846;13692;13696;13698 0
+  .bots give Fanleyhd 272229 1 0 6652;12846;13668 1
+  .bots give Fanleyhd 271463 1 0 6652;12846;13694;13697 2
+  .bots give Fanleyhd 271468 1 0 6652;12846;13690;13698 4
+  .bots give Fanleyhd 272261 1 0 6652;12846;13662;13696 5
+  .bots give Fanleyhd 271464 1 0 6652;12846;13693;13698 6
+  .bots give Fanleyhd 272256 1 0 6652;12846;13662 7
+  .bots give Fanleyhd 272262 1 0 6652;12846;13662;13696 8
+  .bots give Fanleyhd 271466 1 0 6652;12846;13691;13697 9
+  .bots give Fanleyhd 272150 1 0 6652;12842;13668 10
+  .bots give Fanleyhd 272149 1 0 6652;12846;13668 11
+  .bots give Fanleyhd 274493 1 0 6652;12846 12
+  .bots give Fanleyhd 265657 1 0 6652;12846 13
+  .bots give Fanleyhd 272225 1 0 6652;12843;13662 14
+  .bots give Fanleyhd 237846 1 0 8791;12214;12497;12715;13751;13836;14004 15
+  at 0 -8747.6 359.6 101.4
+  .bots teleport Fanleyhd -8747.6 359.6 101.4 0
+  .bots target Fanleyhd victim spawn 850249

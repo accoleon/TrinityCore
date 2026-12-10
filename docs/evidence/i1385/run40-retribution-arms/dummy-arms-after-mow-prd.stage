@@ -1,0 +1,26 @@
+# The lone Arms warrior of dummy-arms-after-rotation.stage under a fresh name, after the Master of Warfare chance and the
+# Heroic Strike rule below Mortal Strike.
+defaults
+  level 90
+  goal none
+
+bot Wgwarrif worgen male warrior arms
+  spec arms
+  .bots give Wgwarrif 271456 1 0 6652;12838;13333;13692;13696;13698 0
+  .bots give Wgwarrif 272229 1 0 6652;12846;13668 1
+  .bots give Wgwarrif 271454 1 0 6652;12845;13694;13697 2
+  .bots give Wgwarrif 271459 1 0 6652;12846;13440;13690;13698 4
+  .bots give Wgwarrif 272261 1 0 6652;12841;13662;13696 5
+  .bots give Wgwarrif 271455 1 0 1561;6652;12838;13333;13693;13698;13708 6
+  .bots give Wgwarrif 237828 1 0 8790;8960;12214;12384;12497;13667;13751;13836;14001 7
+  .bots give Wgwarrif 272262 1 0 6652;12843;13662;13696 8
+  .bots give Wgwarrif 271457 1 0 6652;12846;13691;13697 9
+  .bots give Wgwarrif 252258 1 0 6652;12699;12846;13440;13668 10
+  .bots give Wgwarrif 273792 1 0 6652;12699;12849;13440;13668 11
+  .bots give Wgwarrif 273796 1 0 6652;12699;12846;13440 12
+  .bots give Wgwarrif 273796 1 0 42;12699;12850;13440 13
+  .bots give Wgwarrif 275523 1 0 6652;12833;13662 14
+  .bots give Wgwarrif 237846 1 0 8790;8960;12214;12497;13667;13751;13771;13836;14004 15
+  at 0 -8747.6 359.6 101.4
+  .bots teleport Wgwarrif -8747.6 359.6 101.4 0
+  .bots target Wgwarrif victim spawn 850249
