@@ -6368,38 +6368,42 @@ bool BotAI::UpdateStandSpot(Unit* target, CombatPosture posture)
 
     // Rings round the bot itself (the short walks), round the victim inside the spell's reach (a damage dealer) or
     // round the tank at `Bot.Heal.SpotDistance` (the healer), and the walk towards the unit it lost and the tank.
-    for (float radius : { 4.0f, 8.0f, 12.0f })
-        ring(me, radius, "near");
-    if (bossFight)
-        for (float const fraction : { 0.3f, 0.7f })
-            ring(target, bandMin + (bandMax - bandMin) * fraction, "boss_band");
-    if (!healerPosture)
-    {
-        for (float radius = spellRange - BOT_ENGAGE_RANGE_MARGIN; radius >= 8.0f; radius -= 6.0f)
-            ring(target, radius, "victim_ring");
-    }
-    else if (anchor)
-    {
-        float const spot = std::clamp(sConfigMgr->GetFloatDefault("Bot.Heal.SpotDistance", 15.0f), 5.0f, healRange - 3.0f);
-        for (float radius : { spot, spot - 5.0f, spot + 5.0f })
-            if (radius >= 5.0f && radius <= healRange - 3.0f)
-                ring(anchor, radius, "tank_ring");
-    }
     Unit* const towardTank = tank ? static_cast<Unit*>(tank) : anchor ? static_cast<Unit*>(anchor)
         : healer ? static_cast<Unit*>(healer) : lostNow;
     std::vector<G3D::Vector3> walk;
-    if (lostNow)
+    auto gather = [&]()
     {
-        pathPoints(lostNow, walk);
-        for (G3D::Vector3 const& p : walk)
-            considerJittered(p, "path_lost");
-    }
-    if (towardTank && towardTank != lostNow)
-    {
-        pathPoints(towardTank, walk);
-        for (G3D::Vector3 const& p : walk)
-            considerJittered(p, "path_tank");
-    }
+        for (float radius : { 4.0f, 8.0f, 12.0f })
+            ring(me, radius, "near");
+        if (bossFight)
+            for (float const fraction : { 0.3f, 0.7f })
+                ring(target, bandMin + (bandMax - bandMin) * fraction, "boss_band");
+        if (!healerPosture)
+        {
+            for (float radius = spellRange - BOT_ENGAGE_RANGE_MARGIN; radius >= 8.0f; radius -= 6.0f)
+                ring(target, radius, "victim_ring");
+        }
+        else if (anchor)
+        {
+            float const spot = std::clamp(sConfigMgr->GetFloatDefault("Bot.Heal.SpotDistance", 15.0f), 5.0f, healRange - 3.0f);
+            for (float radius : { spot, spot - 5.0f, spot + 5.0f })
+                if (radius >= 5.0f && radius <= healRange - 3.0f)
+                    ring(anchor, radius, "tank_ring");
+        }
+        if (lostNow)
+        {
+            pathPoints(lostNow, walk);
+            for (G3D::Vector3 const& p : walk)
+                considerJittered(p, "path_lost");
+        }
+        if (towardTank && towardTank != lostNow)
+        {
+            pathPoints(towardTank, walk);
+            for (G3D::Vector3 const& p : walk)
+                considerJittered(p, "path_tank");
+        }
+    };
+    gather();
 
     // The shortest walk (whole yards: a strict weak ordering); its real path must not cross a resting creature's
     // aggro radius either.
@@ -6479,6 +6483,18 @@ bool BotAI::UpdateStandSpot(Unit* target, CombatPosture posture)
         choose(relaxed);
         relaxedPick = picked;
     }
+    // A damage dealer with no spot that holds both its victim and the party healer (a marked add across the room from
+    // the healer) takes a spot that holds the victim alone, before any walk towards the tank.
+    bool healerDropped = false;
+    if (!picked && !healerPosture && needs.size() > 1)
+    {
+        needs.resize(1);
+        healerDropped = true;
+        candidates.clear();
+        relaxed.clear();
+        gather();
+        choose(candidates);
+    }
     picker.StepBlocked = nullptr;
     // A raid healer's walk towards the tank tests no band; one whose stand already holds the anchor stays.
     bandOn = !raidHealer;
@@ -6549,7 +6565,7 @@ bool BotAI::UpdateStandSpot(Unit* target, CombatPosture posture)
         .Str("healer", healer ? healer->GetName() : std::string("none"))
         .Str("tank", tank ? tank->GetName() : std::string("none"))
         .Real("tank_yd", picked && tank ? tank->GetExactDist(pick.X, pick.Y, pick.Z) : 0.0f)
-        .UInt("needs", uint32(needs.size())).Str("from", pick.From).UInt("fallback", fallback ? 1 : 0).UInt("kept", 0)
+        .UInt("needs", uint32(needs.size())).Bool("healer_dropped", healerDropped).Str("from", pick.From).UInt("fallback", fallback ? 1 : 0).UInt("kept", 0)
         .UInt("soft_needs", uint32(softNeeds.size())).UInt("soft_missed", picked ? pick.Soft : currentSoft)
         .UInt("current_soft_missed", currentSoft).UInt("relaxed", uint32(relaxed.size())).UInt("relaxed_pick", relaxedPick ? 1 : 0)
         .Real("walk_yd", picked ? (pick.Walk >= 0.0f ? pick.Walk : pick.Straight) : 0.0f)
