@@ -945,7 +945,10 @@ bool BotStageMgr::ApplyGear(Player* bot, BotStageAction const& action, std::stri
 
         // The item's mods come off while its bonuses, gems, enchant and crafted stats are written, as the socket
         // handler does, then go back on with them.
+        // EquipNewItem gave the item its context's default bonus lists; the line's bonus lists replace them, so the
+        // item's bonus data is reset first rather than adding the line's lists on top of the defaults.
         bot->_ApplyItemMods(item, want->Slot, false);
+        item->ClearBonuses();
         item->SetBonuses(want->BonusListIDs);
         for (size_t i = 0; i < want->CraftedStats.size(); ++i)
             item->SetModifier(ItemModifier(ITEM_MODIFIER_CHANGE_MODIFIED_CRAFTING_STAT_1 + i), want->CraftedStats[i]);
@@ -1165,7 +1168,10 @@ bool BotStageMgr::ApplyState(Player* bot, BotStageAction const& action, std::str
                 if (!item)
                     continue;
                 if (containers)
+                {
+                    item->ClearBonuses();
                     item->SetBonuses(want.BonusListIDs);
+                }
                 WriteItemData(bot, item, want.Enchant, want.Gems);
                 ++made;
             }
