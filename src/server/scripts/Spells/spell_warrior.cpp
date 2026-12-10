@@ -1730,6 +1730,25 @@ class spell_warr_rallying_cry : public SpellScript
     }
 };
 
+// 383877 - Hack and Slash
+// "Rampage has a chance to refund a charge of Raging Blow": the chance is rolled by Rampage's first strike 184707 only. All
+// of Rampage's strikes share the class mask the proc entry matches, so without this check every strike rolls.
+class spell_warr_hack_and_slash : public AuraScript
+{
+    static constexpr uint32 SPELL_WARRIOR_RAMPAGE_FIRST_STRIKE = 184707;
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        SpellInfo const* spellInfo = eventInfo.GetSpellInfo();
+        return spellInfo && spellInfo->Id == SPELL_WARRIOR_RAMPAGE_FIRST_STRIKE;
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_warr_hack_and_slash::CheckProc);
+    }
+};
+
 // 1265357 - Rampaging Ruin (attached to 184367 - Rampage)
 // Rampage always strikes four times (effects 1-4); its effect 5 triggers the Rampaging Ruin slam 1299944, which happens
 // only with the talent while Improved Whirlwind's cleave buff is up.
@@ -2960,6 +2979,7 @@ void AddSC_warrior_spell_scripts()
     RegisterSpellScript(spell_warr_raging_blow_cooldown_reset);
     RegisterSpellScript(spell_warr_rallying_cry);
     RegisterSpellScript(spell_warr_rampaging_ruin);
+    RegisterSpellScript(spell_warr_hack_and_slash);
     RegisterSpellScript(spell_warr_rumbling_earth);
     RegisterSpellScript(spell_warr_second_wind);
     RegisterSpellScript(spell_warr_second_wind_458245);
