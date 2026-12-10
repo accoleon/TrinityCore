@@ -228,6 +228,9 @@ namespace BotEncounter
     /// by the bot's clearance and would go deeper leaves by the nearest rim point. A walk that crosses a ground hazard
     /// of the fight goes round it, and one that ends inside it stops at its edge on the bot's side. True when rewritten.
     bool DetourFor(Player* bot, float& x, float& y, float& z, bool hazards = true);
+    /// Whether the last walk of `bot` waits where it stands for an announced line or cone it has no way round (a detour
+    /// of the last 600 ms).
+    bool FrontShapeHeld(Player const* bot);
     /// Whether `target` stands inside the engaged no-go disk where `bot` cannot hit it in melee from outside the disk
     /// (too deep in it, or on another floor: the well's pit). The encounter's bosses never count (the tank's stand
     /// takes them out of the disk).
@@ -256,9 +259,6 @@ namespace BotEncounter
     int PriorityRank(uint32 mapId, uint32 entry);
     /// Whether `unit` is a priority add of a policy of its map and is in combat (the party's fight while it lives).
     bool IsPriorityAddInCombat(Unit const* unit);
-    /// Whether `unit` is a priority add in combat that its own script roots in place (no root aura holds it): it strikes
-    /// only who stands in its reach, so the tanks leave it untanked and hold the boss (the Echo of Jawae).
-    bool IsUntankedAdd(Unit const* unit);
     /// Whether `unit` is an encounter's walking add (a spread add of a policy of its map), alive and on the move.
     bool IsWalkingSpreadAdd(Unit const* unit);
 
