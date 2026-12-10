@@ -1233,6 +1233,9 @@ private:
         /// The `turnin` row last sent to its ender's spawn away from the row's point (its event is written once per row entry).
         uint32 TurnInEnderSpawnStep = UINT32_MAX;
         BotGuideRoute const* TurnInEnderSpawnRoute = nullptr;
+        /// The step whose no-route trip was answered by the Hearthstone (once per step entry).
+        uint32 NoRouteHearthStep = UINT32_MAX;
+        BotGuideRoute const* NoRouteHearthRoute = nullptr;
         /// The `turnin` row whose reward the core is refusing, when it was first refused and last refused (ms).
         uint32 RewardRefusedStep = UINT32_MAX;
         BotGuideRoute const* RewardRefusedRoute = nullptr;
@@ -1668,6 +1671,9 @@ private:
     /// \a dest: the way out of an enclosed place the travel data does not know. False when none, and always while the
     /// bot does not stand under the map's terrain.
     bool FindTeleportObjectExit(Player* bot, WorldLocation const& dest, GameObject*& exit, WorldLocation& landing) const;
+    /// The router finds no way from where the bot stands to \a dest but finds one from its homebind: the Hearthstone is
+    /// cast (once per step), as a player leaves a place whose ways out are closed to it. True when the cast started.
+    bool HearthForNoRoute(Player* bot, State& state, WorldLocation const& dest);
     /// Walks to and uses the object FindTeleportObjectExit chose; true while it owns the bot's movement.
     bool DriveTeleportObjectExit(Player* bot, State& state);
     /// Flies the bot onto the live transport its step's target rides (the target spawns only on a transport's
