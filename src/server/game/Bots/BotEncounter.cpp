@@ -335,6 +335,21 @@ namespace
     std::unordered_map<ObjectGuid, HazardSide> HazardSides;
     constexpr uint32 HazardSideKeepMs = 10000;
 
+    /// The floor under a waypoint (x, y) of `bot`'s walk, within a step of the floor the bot stands on: true and its height
+    /// in `z`. A point with no floor there (inside a wall or a rock, past the edge of the room's model where only the
+    /// terrain far below is found) is no waypoint: a move to it has no path and its straight spline runs into the ground.
+    bool WaypointFloor(Player const* bot, float x, float y, float& z)
+    {
+        constexpr float StepUpYd = 2.5f;
+        constexpr float StepDownYd = 3.0f;
+        float const botZ = bot->GetPositionZ();
+        float const ground = bot->GetMap()->GetHeight(bot->GetPhaseShift(), x, y, botZ + StepUpYd, true, StepUpYd + StepDownYd);
+        if (!std::isfinite(ground) || ground <= INVALID_HEIGHT || ground < botZ - StepDownYd || ground > botZ + StepUpYd)
+            return false;
+        z = ground;
+        return true;
+    }
+
     /// A walk of `bot` to (x, y) round the ground hazards of the fight: an end inside one moves to its edge on the bot's
     /// side, and a straight line that crosses one goes round the first it crosses. True when rewritten.
     bool HazardDetour(Player* bot, Policy const* policy, float& x, float& y)
@@ -437,29 +452,42 @@ namespace
                 keptSign = kept->second.Sign;
         }
         float const firstSign = keptSign != 0.0f ? keptSign : 1.0f;
+        // A rim point is a waypoint only with a floor under it at the walker's own height (`WaypointFloor`).
+        float floorZ = 0.0f;
+        // A side whose rim points another hazard blocks goes round both on an outer ring, one disk radius further out:
+        // its points 30 degrees apart are reached from the inner ring without entering the first disk, so a walker boxed
+        // in between two hazards on the rim does not turn back to the side it came from.
+        float const outerRing = ring + first->R;
         for (float const sign : { firstSign, -firstSign })
         {
             // The side kept from the last leg round this hazard goes first, and is taken whenever it has a clear point.
             if (keptSign != 0.0f && sign != keptSign && bestCost >= 0.0f)
                 break;
-            for (uint32 step = 1; step <= 6; ++step)
+            float const ahead = fromAngle + sign * 0.17f;
+            float const startAngle = (sign > 0.0f ? std::ceil(ahead / RimStep) : std::floor(ahead / RimStep)) * RimStep;
+            bool found = false;
+            for (float const radius : { ring, outerRing })
             {
-                float const ahead = fromAngle + sign * 0.17f;
-                float const angle = (sign > 0.0f ? std::ceil(ahead / RimStep) : std::floor(ahead / RimStep)) * RimStep
-                    + sign * float(step - 1) * RimStep;
-                float const px = first->X + std::cos(angle) * ring;
-                float const py = first->Y + std::sin(angle) * ring;
-                if (std::hypot(px - fromX, py - fromY) < 1.0f || !clearWalk(px, py))
-                    continue;
-                float const cost = std::hypot(px - fromX, py - fromY) + std::hypot(x - px, y - py);
-                if (bestCost < 0.0f || cost < bestCost)
+                for (uint32 step = 1; step <= (radius == ring ? 6u : 3u); ++step)
                 {
-                    bestCost = cost;
-                    bestX = px;
-                    bestY = py;
-                    bestSign = sign;
+                    float const angle = startAngle + sign * float(step - 1) * RimStep;
+                    float const px = first->X + std::cos(angle) * radius;
+                    float const py = first->Y + std::sin(angle) * radius;
+                    if (std::hypot(px - fromX, py - fromY) < 1.0f || !clearWalk(px, py) || !WaypointFloor(bot, px, py, floorZ))
+                        continue;
+                    float const cost = std::hypot(px - fromX, py - fromY) + std::hypot(x - px, y - py);
+                    if (bestCost < 0.0f || cost < bestCost)
+                    {
+                        bestCost = cost;
+                        bestX = px;
+                        bestY = py;
+                        bestSign = sign;
+                    }
+                    found = true;
+                    break;
                 }
-                break;
+                if (found)
+                    break;
             }
         }
         if (bestSign != 0.0f)
@@ -492,10 +520,29 @@ bool DetourFor(Player* bot, float& x, float& y, float& z)
     float const rim = noGo.Radius + clearance;
     float const botYd = std::hypot(bot->GetPositionX() - noGo.X, bot->GetPositionY() - noGo.Y);
     bool rewritten = false;
-    auto settle = [&]()
+    // A waypoint with no floor at the bot's height is no rewrite: the walk keeps its own end. The way out of the disk
+    // (the bot may stand in the well's pit, a floor below the rim) takes the ground the bot's own z finds there,
+    // unless that lies far off its floor.
+    float const inX = x;
+    float const inY = y;
+    float const inZ = z;
+    auto settle = [&](bool leaving)
     {
-        z = bot->GetPositionZ();
-        bot->UpdateAllowedPositionZ(x, y, z);
+        if (WaypointFloor(bot, x, y, z))
+            return true;
+        if (leaving)
+        {
+            constexpr float LeaveFloorYd = 8.0f;
+            float const botZ = bot->GetPositionZ();
+            z = botZ;
+            bot->UpdateAllowedPositionZ(x, y, z);
+            if (std::fabs(z - botZ) <= LeaveFloorYd)
+                return true;
+        }
+        x = inX;
+        y = inY;
+        z = inZ;
+        return false;
     };
     if (botYd < rim)
     {
@@ -513,8 +560,7 @@ bool DetourFor(Player* bot, float& x, float& y, float& z)
                 : noGo.Rule->Stand.Bearing;
             x = noGo.X + std::cos(angle) * (rim + 0.5f);
             y = noGo.Y + std::sin(angle) * (rim + 0.5f);
-            settle();
-            return true;
+            return settle(true);
         }
         return false;
     }
@@ -540,9 +586,7 @@ bool DetourFor(Player* bot, float& x, float& y, float& z)
     }
     else if (HazardDetour(bot, noGo.Rule, x, y))
         rewritten = true;
-    if (rewritten)
-        settle();
-    return rewritten;
+    return rewritten && settle(false);
 }
 
 bool MeleeUnreachableInNoGo(Player const* bot, Unit const* target)
