@@ -17,6 +17,8 @@
 
 #include "LFGMgr.h"
 #include "BotLfgMgr.h"
+#include "BotPoolMgr.h"
+#include "Config.h"
 #include "Conditions/ConditionMgr.h"
 #include "DatabaseEnv.h"
 #include "DB2Stores.h"
@@ -2517,6 +2519,10 @@ LfgLockMap LFGMgr::GetLockedDungeons(ObjectGuid guid)
     uint8 expansion = player->GetSession()->GetExpansion();
     LfgDungeonSet const& dungeons = GetDungeonsByRandom(0);
     bool denyJoin = !player->GetSession()->HasPermission(rbac::RBAC_PERM_JOIN_DUNGEON_FINDER);
+    // A staged bot wears a loadout a stage file chose (a logged player's gear); with the option on, the finder's
+    // item level requirement does not lock it out. A player's session is always held to the requirement.
+    bool const skipItemLevel = player->GetSession()->IsBotSession() && sBotPoolMgr->IsBotStaged(guid)
+        && sConfigMgr->GetBoolDefault("Bot.Stage.SkipFinderItemLevel", false);
 
     for (LfgDungeonSet::const_iterator it = dungeons.begin(); it != dungeons.end(); ++it)
     {
@@ -2588,7 +2594,7 @@ LfgLockMap LFGMgr::GetLockedDungeons(ObjectGuid guid)
             }
             if (dungeon->seasonal && !IsSeasonActive(dungeon->id))
                 return LFG_LOCKSTATUS_NOT_IN_SEASON;
-            if (requiredItemLevel && float(requiredItemLevel) > player->GetAverageItemLevel())
+            if (requiredItemLevel && !skipItemLevel && float(requiredItemLevel) > player->GetAverageItemLevel())
                 return LFG_LOCKSTATUS_TOO_LOW_GEAR_SCORE;
             if (AccessRequirement const* ar = sObjectMgr->GetAccessRequirement(dungeon->map, Difficulty(dungeon->difficulty)))
             {
