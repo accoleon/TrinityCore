@@ -31,7 +31,7 @@ and the verb / selector / role / condition names against the engine's `BotEncoun
 path differs, from running out of the scratch copy). Tests: 44 pass (`test_dungeon_guide.py`; 25 before, 19 new), run on a
 root-like copy with the patch applied.
 
-The slice's migration `sql/updates/characters/master/2026_12_09_27_characters_bot_encounter_guides.sql` is that output
+The slice's migration `sql/updates/characters/master/2026_12_09_28_characters_bot_encounter_guides.sql` is that output
 (`--encounters --write`, checked against the slice's world DB and the client DB2); `wow-sql-migration check`: ok.
 
 ## Engine
