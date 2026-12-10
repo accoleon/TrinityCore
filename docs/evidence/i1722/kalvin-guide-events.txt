@@ -1,0 +1,26 @@
+12-10 07:29:03.722  1233  Guide.quest.staged                gm                    {"quest":46,"verb":"add","status":3}
+12-10 07:29:03.722  1234  Guide.quest.staged                gm                    {"quest":46,"verb":"complete","status":1}
+12-10 07:29:03.722  1235  Guide.quest.staged                gm                    {"quest":52,"verb":"add","status":3}
+12-10 07:29:03.722  1236  Guide.quest.staged                gm                    {"quest":52,"verb":"complete","status":1}
+12-10 07:29:03.722  1237  Guide.quest.staged                gm                    {"quest":71,"verb":"add","status":1}
+12-10 07:29:03.722  1238  Guide.quest.staged                gm                    {"quest":71,"verb":"complete","status":1}
+12-10 07:29:03.722  1239  Guide.quest.staged                gm                    {"quest":83,"verb":"add","status":3}
+12-10 07:29:03.722  1240  Guide.quest.staged                gm                    {"quest":83,"verb":"complete","status":1}
+12-10 07:29:03.722  1241  Guide.quest.staged                gm                    {"quest":66049,"verb":"add","status":3}
+12-10 07:29:04.291  1265  Guide.interact.use                bot         14        {"step":822,"entry":376917,"guid":"GameObject-0-1-2444-0-376917-0000000001","quest":66049,"result":"used","kind":"spawnless_monster","gameobject":376917,"nam...
+12-10 07:29:04.292  1266  Guide.interact.use                bot         14        {"step":822,"entry":376917,"guid":"GameObject-0-1-2444-0-376917-0000000001","gameobject":376917,"quest":0,"result":"report_use"}
+12-10 07:29:04.292  1267  Guide.interact.use                bot         14        {"step":822,"entry":376917,"guid":"GameObject-0-1-2444-0-376917-0000000001","quest":66049,"result":"holding","kind":"click_credit_wait","gameobject":376917,"...
+12-10 07:30:18.087  2008  Guide.interact.use                bot         14        {"step":822,"entry":376917,"guid":"GameObject-0-1-2444-0-376917-0000000001","quest":66049,"result":"used","kind":"spawnless_monster","gameobject":376917,"nam...
+12-10 07:30:18.087  2009  Guide.interact.use                bot         14        {"step":822,"entry":376917,"guid":"GameObject-0-1-2444-0-376917-0000000001","gameobject":376917,"quest":0,"result":"report_use"}
+12-10 07:30:18.087  2010  Guide.interact.use                bot         14        {"step":822,"entry":376917,"guid":"GameObject-0-1-2444-0-376917-0000000001","quest":66049,"result":"gave_up","kind":"gameobject_objective","reason":"script_r...
+12-10 07:30:18.087  2011  Guide.interact.click              bot         14        {"step":822,"entry":376917,"guid":"GameObject-0-1-2444-0-376917-0000000001","quest":66049,"result":"used_no_credit","kind":"plain_use"}
+12-10 07:30:18.087  2012  Guide.interact.use                bot         14        {"step":822,"entry":376917,"guid":"GameObject-0-1-2444-0-376917-0000000001","gameobject":376917,"quest":0,"result":"report_use"}
+12-10 07:30:18.087  2013  Guide.interact.click              bot         14        {"step":822,"entry":376917,"guid":"GameObject-0-1-2444-0-376917-0000000001","quest":66049,"result":"cast_started","kind":"use_spell","spell":386796,"cast_ms"...
+12-10 07:30:21.099  2025  Guide.quest.objective             bot         14        {"step":822,"quest":66049,"objective":427311,"objective_type":0,"object":189806,"from":0,"to":1,"required":1}
+12-10 07:30:21.099  2026  Guide.quest.objectives_done       bot         14        {"step":822,"quest":66049}
+12-10 07:30:26.384  2076  Guide.quest.turned_in             bot         29        {"step":824,"quest":66049,"quest_level":23,"to":"npc","entry":187045,"xp":400,"reward_item":0}
+12-10 07:30:28.655  2101  Guide.quest.accepted              bot         31        {"step":826,"quest":66055,"quest_level":23,"from":"npc","entry":186493,"giver_guid":"Creature-0-1-2444-0-186493-0000000091"}
+12-10 07:30:30.499  2116  Guide.quest.mechanic_skip         bot         32        {"step":827,"quest":66055,"kind":"glide_to_point","objective":429244,"creature":192998,"ender":186493,"from_x":2006.0418701171875,"from_y":2480.877685546875,...
+12-10 07:30:30.680  2118  Guide.quest.mechanic_skip         bot         32        {"step":827,"quest":66055,"kind":"credit","objective":429244,"objective_type":0,"creature":192998,"from":0,"to":1,"required":1,"row":"objective","missing_cre...
+12-10 07:30:30.680  2119  Guide.quest.problem               bot         32        {"step":827,"quest":66055,"reason":"mechanic_skip","problem_type":"quest","detail":"objective 429244 credited by the controller at the guide point: objective...
+12-10 07:30:30.931  2120  Guide.quest.objective             bot         32        {"step":827,"quest":66055,"objective":429244,"objective_type":0,"object":192998,"from":0,"to":1,"required":1}
