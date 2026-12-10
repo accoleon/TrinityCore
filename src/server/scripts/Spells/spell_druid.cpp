@@ -3445,13 +3445,21 @@ class spell_dru_akilzons_clarity : public AuraScript
         Unit* target = GetTarget();
         int32 const maxVal = GetSpellInfo()->GetEffect(EFFECT_2).CalcValue(target);
         int32 const minVal = GetSpellInfo()->GetEffect(EFFECT_3).CalcValue(target);
-        int32 const value = std::max(EclipseValue(target->GetAura(SPELL_DRUID_ECLIPSE_SOLAR_AURA), maxVal, minVal),
-            EclipseValue(target->GetAura(SPELL_DRUID_ECLIPSE_LUNAR_AURA), maxVal, minVal));
+        Aura const* solar = target->GetAura(SPELL_DRUID_ECLIPSE_SOLAR_AURA);
+        Aura const* lunar = target->GetAura(SPELL_DRUID_ECLIPSE_LUNAR_AURA);
+        int32 const value = std::max(EclipseValue(solar, maxVal, minVal), EclipseValue(lunar, maxVal, minVal));
         Aura* aura = GetAura();
         if (value <= 0)
         {
             aura->Remove();
             return;
+        }
+        // The buff lasts as long as the longest Eclipse; its periodic then ends it.
+        int32 const eclipseRemaining = std::max(solar ? solar->GetDuration() : 0, lunar ? lunar->GetDuration() : 0) + 1000;
+        if (aura->GetDuration() < eclipseRemaining)
+        {
+            aura->SetMaxDuration(std::max(aura->GetMaxDuration(), eclipseRemaining));
+            aura->SetDuration(eclipseRemaining);
         }
         if (aura->GetStackAmount() != value)
             aura->SetStackAmount(uint8(value));

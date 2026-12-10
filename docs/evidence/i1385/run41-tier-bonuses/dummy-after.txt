@@ -1,0 +1,131 @@
+Yvesta (guid 91): 48693 dps over 180 s from the first dummy hit; 72 casts, 24.0/min
+    entry caster          spell      damage share%  hits crits     mean casts/min
+        0 Yvesta         198590     2127418   24.3   155    31    13725     10.33
+        0 Yvesta        1259790     1989881   22.7    89    25    22358      9.33
+        0 Yvesta         449826     1291096   14.7    26     0    49658      0.00
+        0 Yvesta         146739      794337    9.1   127    35     6255      0.00
+        0 Yvesta            980      579920    6.6    95    17     6104      2.33
+        0 Yvesta          48181      572639    6.5     6     1    95440      2.00
+        0 Yvesta        1278047      519050    5.9     5     1   103810      0.00
+        0 Yvesta         450538      420094    4.8   170    23     2471      0.00
+        0 Yvesta         453176      260934    3.0    40     8     6523      0.00
+        0 Yvesta         449801      207876    2.4     3     1    69292      0.00
+     1860 Belzazt          3716        1572    0.0    56     3       28          
+  pets and summons (all their hits): Belzazt 1860 0.0%
+  casts without own damage: 
+  refused: 
+
+Sarsamta (guid 92): 38633 dps over 180 s from the first dummy hit; 113 casts, 37.7/min
+    entry caster          spell      damage share%  hits crits     mean casts/min
+        0 Sarsamta       194153     2597915   37.4    63    16    41237     21.33
+        0 Sarsamta        78674     2378342   34.2    29    11    82012      9.33
+        0 Sarsamta       164812      937093   13.5   114    33     8220      0.00
+        0 Sarsamta       164815      645938    9.3   115    27     5617      0.00
+        0 Sarsamta       202497      274564    3.9    24     8    11440      0.00
+        0 Sarsamta       394047      120040    1.7     7     1    17149      0.00
+  casts without own damage: 93402x7, 8921x6, 1233346x4, 202770x2, 22812x1, 102560x1
+  refused: 
+
+Kevynta (guid 93): 26227 dps over 180 s from the first dummy hit; 66 casts, 22.0/min
+    entry caster          spell      damage share%  hits crits     mean casts/min
+        0 Kevynta        217200     1542592   32.7    99    47    15582      3.00
+        0 Kevynta            75     1204939   25.5    54    22    22314      0.00
+        0 Kevynta        193455      664324   14.1    18    12    36907      6.00
+    42717 Wolf           321538      614208   13.0    48     0    12796          
+    42717 Wolf            83381      209888    4.4    16     0    13118          
+    42717 Wolf            17253      205920    4.4    35     1     5883          
+    42717 Wolf           201754      100038    2.1    17     1     5885          
+    42717 Wolf           344572       91545    1.9     3     0    30515          
+    42717 Wolf          1264355       87408    1.9    11     1     7946          
+  pets and summons (all their hits): Wolf 42717 27.7%
+  casts without own damage: 34026x22, 1264359x13, 19574x4
+  refused: 185358 (-> 193455):SPELL_FAILED_NO_POWERx26, 34026:SPELL_FAILED_NO_POWERx20, 1264359:SPELL_FAILED_NO_POWERx14
+
+Gregoryta (guid 94): 34686 dps over 180 s from the first dummy hit; 103 casts, 34.3/min
+    entry caster          spell      damage share%  hits crits     mean casts/min
+        0 Gregoryta      185358     1265287   20.3    47     9    26921     15.33
+        0 Gregoryta          75     1262645   20.2    52    29    24282      0.00
+        0 Gregoryta       19434     1187628   19.0    17     5    69860      6.00
+        0 Gregoryta      257045     1013915   16.2    91    32    11142      0.00
+        0 Gregoryta       56641      592068    9.5    21     6    28194      7.00
+        0 Gregoryta      212431      588179    9.4    20     7    29409      1.33
+        0 Gregoryta      269576      284611    4.6    41     0     6942      0.00
+    42717 Wolf            17253       49203    0.8    30     3     1640          
+  pets and summons (all their hits): Wolf 42717 0.8%
+  casts without own damage: 257044x10, 260243x3, 288613x1
+  refused: 53351:SPELL_FAILED_TARGET_AURASTATEx26, 185358:SPELL_FAILED_NO_POWERx16
+
+Wghuntta (guid 95): 15755 dps over 180 s from the first dummy hit; 83 casts, 27.7/min
+    entry caster          spell      damage share%  hits crits     mean casts/min
+        0 Wghuntta       186270     1011876   35.7    40    18    25297     13.33
+    42722 Hound          259277      591160   20.8    24     0    24632          
+        0 Wghuntta      1261215      502930   17.7    16     4    31433      0.00
+        0 Wghuntta       265157      252912    8.9     8     4    31614      0.00
+        0 Wghuntta       269747      182058    6.4    51    17     3570      0.00
+        0 Wghuntta      1266081      160767    5.7    14     2    11483      0.00
+    42722 Hound           17253      134282    4.7    30     0     4476          
+  pets and summons (all their hits): Hound 42722 25.6%
+  casts without own damage: 259489x30, 259495x8, 1264949x2, 1261193x2, 1250646x1
+  refused: 186270:SPELL_FAILED_NO_POWERx18, 185358 (-> 193265):SPELL_FAILED_NO_POWERx18, 1261193:SPELL_FAILED_NO_POWERx8
+
+Andersta (guid 96): 41305 dps over 180 s from the first dummy hit; 112 casts, 37.3/min
+    entry caster          spell      damage share%  hits crits     mean casts/min
+        0 Andersta       117418     2229638   30.0    48    11    46451      0.00
+        0 Andersta       107270     1472570   19.8    81    19    18180      0.00
+        0 Andersta       185099     1184949   15.9    18     6    65830      0.00
+        0 Andersta       100780     1061927   14.3    28     6    37926      9.33
+        0 Andersta       100784      870238   11.7    30     7    29008     10.00
+        0 Andersta       468179      393942    5.3     4     2    98486      0.00
+        0 Andersta       228649      169941    2.3    24     4     7081      0.00
+        0 Andersta       113656       51755    0.7     9     1     5751      3.00
+  casts without own damage: 101546x21, 107428x19, 1249625x2, 467307x2, 115203x1
+  refused: 322109:SPELL_FAILED_TARGET_AURASTATEx26, 100780:SPELL_FAILED_NO_POWERx3
+
+Jaysonta (guid 97): 15927 dps over 180 s from the first dummy hit; 105 casts, 35.0/min
+    entry caster          spell      damage share%  hits crits     mean casts/min
+        0 Jaysonta       468179     1429724   49.9    30     6    47657      0.00
+        0 Jaysonta       228649      627159   21.9    63    17     9955      0.00
+        0 Jaysonta       100780      369069   12.9    66    17     5592     22.00
+        0 Jaysonta       100784      230399    8.0    23     7    10017      7.67
+        0 Jaysonta       457917      210459    7.3    10     1    21046      0.00
+  casts without own damage: 467307x15, 115294x1
+  refused: 
+
+Elrondta (guid 98): 7776 dps over 180 s from the first dummy hit; 98 casts, 32.7/min
+    entry caster          spell      damage share%  hits crits     mean casts/min
+        0 Elrondta       228478      391295   28.0    34    13    11509      0.00
+        0 Elrondta       225921      223283   16.0    31    10     7203      0.00
+        0 Elrondta       225919      209311   15.0    31     7     6752      0.00
+        0 Elrondta       258922      147871   10.6    81    28     1826      0.00
+        0 Elrondta       389860      127956    9.1     2     0    63978      0.00
+        0 Elrondta       204598      105047    7.5    20     8     5252      0.00
+        0 Elrondta       212105       98116    7.0    30     7     3271      0.00
+        0 Elrondta       213243       42496    3.0     6     1     7083      0.00
+        0 Elrondta       207771       28070    2.0    12     2     2339      0.00
+        0 Elrondta       204021       19990    1.4     1     0    19990      0.33
+        0 Elrondta       346665        6267    0.4     5     0     1253      0.00
+  casts without own damage: 228477x35, 263642x31, 258920x9, 232893x6, 204157x5, 204596x4, 212084x3, 390163x2, 247454x2
+  refused: 
+
+Korbanta (guid 99): 10118 dps over 180 s from the first dummy hit; 101 casts, 33.7/min
+    entry caster          spell      damage share%  hits crits     mean casts/min
+        0 Korbanta          585     1179459   64.8    82    17    14384     27.33
+        0 Korbanta        47666      440058   24.2    59    16     7459      0.00
+        0 Korbanta         8092      103663    5.7     2     1    51832      0.67
+        0 Korbanta       447448       58992    3.2    26     3     2269      0.00
+        0 Korbanta          589       39013    2.1    15     6     2601      0.67
+  casts without own damage: 47540x15
+  refused: 
+
+Maddoxta (guid 100): 27892 dps over 180 s from the first dummy hit; 128 casts, 42.7/min
+    entry caster          spell      damage share%  hits crits     mean casts/min
+        0 Maddoxta        86392     1865528   37.2   124    39    15045      0.00
+        0 Maddoxta         2098     1296602   25.8    42    14    30871     14.33
+        0 Maddoxta       185763     1039349   20.7    84    44    12373      9.33
+        0 Maddoxta       193315      353127    7.0    48    14     7357     16.00
+        0 Maddoxta       197834      223061    4.4    27    10     8262      0.00
+        0 Maddoxta       315341      184758    3.7     4     1    46190      1.33
+        0 Maddoxta         8680       58071    1.2   122    43      476      0.00
+  casts without own damage: 1214909x2, 51690x1, 1277933x1, 5277x1
+  refused: 
+

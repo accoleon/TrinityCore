@@ -1,0 +1,219 @@
+# Run 41 after: one bot of each 12.1 class set spec at the lone Raider's Training Dummy (spawn 850249), the
+# wing1-tier.stage gear and talents.
+defaults
+  level 90
+  goal none
+
+bot Yvesta human male warlock affliction
+  spec affliction
+  .bots give Yvesta 271546 1 0 6652;12846;13692;13696;13698 0
+  .bots give Yvesta 272228 1 0 6652;12845;13668 1
+  .bots give Yvesta 271544 1 0 1558;6652;12841;13694;13697 2
+  .bots give Yvesta 271549 1 0 1574;6652;12846;13690;13698 4
+  .bots give Yvesta 272237 1 0 6652;12842;13662;13696 5
+  .bots give Yvesta 271545 1 0 1574;6652;12846;13693;13698 6
+  .bots give Yvesta 272232 1 0 6652;12838;13662 7
+  .bots give Yvesta 272238 1 0 6652;12842;13662;13696 8
+  .bots give Yvesta 271547 1 0 6652;12842;13691;13697 9
+  .bots give Yvesta 272150 1 0 6652;12846;13668 10
+  .bots give Yvesta 251513 1 0 8960;12214;12497;13667;13751;13836;14001 11
+  .bots give Yvesta 251792 1 0 6652;12846 12
+  .bots give Yvesta 274493 1 0 6652;12844 13
+  .bots give Yvesta 272226 1 0 6652;12846;13662 14
+  .bots give Yvesta 272266 1 0 6652;12846 15
+  .bots give Yvesta 272275 1 0 6652;12846 16
+  at 0 -8749 358.5 101.4
+  .bots teleport Yvesta -8749 358.5 101.4 0
+  .bots target Yvesta victim spawn 850249
+
+bot Sarsamta nightelf male druid balance
+  spec balance
+  .bots give Sarsamta 271528 1 0 6652;12846;13692;13696;13698 0
+  .bots give Sarsamta 272229 1 0 40;12834;13668 1
+  .bots give Sarsamta 271526 1 0 6652;12846;13694;13697 2
+  .bots give Sarsamta 271531 1 0 6652;12846;13690;13698 4
+  .bots give Sarsamta 272245 1 0 6652;12846;13662;13696 5
+  .bots give Sarsamta 271527 1 0 41;12846;13693;13698 6
+  .bots give Sarsamta 272240 1 0 40;12838;13662 7
+  .bots give Sarsamta 272246 1 0 6652;12846;13662;13696 8
+  .bots give Sarsamta 271529 1 0 6652;12846;13691;13697 9
+  .bots give Sarsamta 272147 1 0 6652;12846;13668 10
+  .bots give Sarsamta 272150 1 0 6652;12841;13668 11
+  .bots give Sarsamta 270164 1 0 6652;12838;13333 12
+  .bots give Sarsamta 274493 1 0 6652;12846 13
+  .bots give Sarsamta 272230 1 0 6652;12841;13662 14
+  .bots give Sarsamta 271092 1 0 6652;12853;13334 15
+  .bots give Sarsamta 272275 1 0 6652;12846 16
+  at 0 -8749 358.5 101.4
+  .bots teleport Sarsamta -8749 358.5 101.4 0
+  .bots target Sarsamta victim spawn 850249
+
+bot Kevynta human male hunter beastmastery
+  spec beastmastery
+  .bots give Kevynta 271492 1 0 6652;12846;13440;13692;13696;13698 0
+  .bots give Kevynta 272229 1 0 6652;12846;13668 1
+  .bots give Kevynta 271490 1 0 6652;12846;13694;13697 2
+  .bots give Kevynta 271495 1 0 6652;12846;13690;13698 4
+  .bots give Kevynta 272253 1 0 6652;12844;13662;13696 5
+  .bots give Kevynta 271491 1 0 6652;12846;13693;13698 6
+  .bots give Kevynta 272248 1 0 6652;12846;13662 7
+  .bots give Kevynta 272254 1 0 6652;12846;13662;13696 8
+  .bots give Kevynta 271493 1 0 6652;12846;13691;13697 9
+  .bots give Kevynta 272147 1 0 6652;12846;13668 10
+  .bots give Kevynta 272148 1 0 6652;12842;13668 11
+  .bots give Kevynta 274493 1 0 6652;12842 12
+  .bots give Kevynta 251785 1 0 6652;12842 13
+  .bots give Kevynta 271487 1 0 1571;6652;12845 14
+  .bots give Kevynta 272278 1 0 6652;12846 15
+  at 0 -8749 358.5 101.4
+  .bots teleport Kevynta -8749 358.5 101.4 0
+  .bots target Kevynta victim spawn 850249
+
+bot Gregoryta human male hunter marksmanship
+  spec marksmanship
+  .bots give Gregoryta 271492 1 0 6652;12846;13440;13692;13696;13698 0
+  .bots give Gregoryta 272229 1 0 6652;12846;13668 1
+  .bots give Gregoryta 271490 1 0 6652;12846;13694;13697 2
+  .bots give Gregoryta 271495 1 0 6652;12846;13690;13698 4
+  .bots give Gregoryta 272253 1 0 6652;12844;13662;13696 5
+  .bots give Gregoryta 271491 1 0 6652;12846;13693;13698 6
+  .bots give Gregoryta 272248 1 0 6652;12846;13662 7
+  .bots give Gregoryta 272254 1 0 6652;12846;13662;13696 8
+  .bots give Gregoryta 271493 1 0 6652;12846;13691;13697 9
+  .bots give Gregoryta 272147 1 0 6652;12846;13668 10
+  .bots give Gregoryta 272148 1 0 6652;12842;13668 11
+  .bots give Gregoryta 274493 1 0 6652;12842 12
+  .bots give Gregoryta 251785 1 0 6652;12842 13
+  .bots give Gregoryta 271487 1 0 1571;6652;12845 14
+  .bots give Gregoryta 272278 1 0 6652;12846 15
+  at 0 -8749 358.5 101.4
+  .bots teleport Gregoryta -8749 358.5 101.4 0
+  .bots target Gregoryta victim spawn 850249
+
+bot Wghuntta worgen male hunter survival
+  spec survival
+  .bots give Wghuntta 271492 1 0 6652;12838;13439;13692;13696;13698 0
+  .bots give Wghuntta 251234 1 0 6652;12699;12838;13439;13668 1
+  .bots give Wghuntta 271490 1 0 6652;12846;13334;13694;13697 2
+  .bots give Wghuntta 271495 1 0 1574;6652;12846;13334;13690;13698 4
+  .bots give Wghuntta 272253 1 0 6652;12846;13662;13696 5
+  .bots give Wghuntta 271491 1 0 6652;12849;13334;13693;13698 6
+  .bots give Wghuntta 272248 1 0 6652;12846;13662 7
+  .bots give Wghuntta 276532 1 0 12838;13662;13696 8
+  .bots give Wghuntta 271493 1 0 41;12846;13691;13697 9
+  .bots give Wghuntta 272149 1 0 6652;12838;13668 10
+  .bots give Wghuntta 272148 1 0 12846;13668 11
+  .bots give Wghuntta 270175 1 0 6652;12846;13333 12
+  .bots give Wghuntta 251785 1 0 6652;12846 13
+  .bots give Wghuntta 272225 1 0 6652;12846;13662 14
+  .bots give Wghuntta 268215 1 0 6652;12846;13333;13846 15
+  at 0 -8749 358.5 101.4
+  .bots teleport Wghuntta -8749 358.5 101.4 0
+  .bots target Wghuntta victim spawn 850249
+
+bot Andersta human male monk windwalker
+  spec windwalker
+  .bots give Andersta 271519 1 0 1571;6652;12849;13692;13696;13698 0
+  .bots give Andersta 272229 1 0 6652;12846;13668 1
+  .bots give Andersta 271517 1 0 1587;6652;12854;13440;13694;13697 2
+  .bots give Andersta 271522 1 0 6652;12846;13690;13698 4
+  .bots give Andersta 271516 1 0 1564;6652;12843;13696 5
+  .bots give Andersta 271518 1 0 1564;6652;12843;13440;13693;13698 6
+  .bots give Andersta 244569 1 0 8793;8960;12214;12384;12497;13667;13751;13836;14001 7
+  .bots give Andersta 244576 1 0 8790;12214;12497;12715;13667;13696;13751;13835;14001 8
+  .bots give Andersta 271520 1 0 6652;12844;13440;13691;13697 9
+  .bots give Andersta 240949 1 0 8792;12214;12497;13667;13751;13836;14001 10
+  .bots give Andersta 159459 1 0 6652;12699;12843;13440;13668 11
+  .bots give Andersta 270164 1 0 6652;12846;13333 12
+  .bots give Andersta 273796 1 0 6652;12699;12843;13440 13
+  .bots give Andersta 251190 1 0 6652;12699;12842;13440;13662 14
+  .bots give Andersta 268215 1 0 6652;12846;13333;13846 15
+  at 0 -8749 358.5 101.4
+  .bots teleport Andersta -8749 358.5 101.4 0
+  .bots target Andersta victim spawn 850249
+
+bot Jaysonta human male monk mistweaver
+  spec mistweaver
+  .bots give Jaysonta 271519 1 0 1571;6652;12849;13692;13696;13698 0
+  .bots give Jaysonta 272229 1 0 6652;12846;13668 1
+  .bots give Jaysonta 271517 1 0 1587;6652;12854;13440;13694;13697 2
+  .bots give Jaysonta 271522 1 0 6652;12846;13690;13698 4
+  .bots give Jaysonta 271516 1 0 1564;6652;12843;13696 5
+  .bots give Jaysonta 271518 1 0 1564;6652;12843;13440;13693;13698 6
+  .bots give Jaysonta 244569 1 0 8793;8960;12214;12384;12497;13667;13751;13836;14001 7
+  .bots give Jaysonta 244576 1 0 8790;12214;12497;12715;13667;13696;13751;13835;14001 8
+  .bots give Jaysonta 271520 1 0 6652;12844;13440;13691;13697 9
+  .bots give Jaysonta 240949 1 0 8792;12214;12497;13667;13751;13836;14001 10
+  .bots give Jaysonta 159459 1 0 6652;12699;12843;13440;13668 11
+  .bots give Jaysonta 274495 1 0 6652;12842 12
+  .bots give Jaysonta 273796 1 0 6652;12699;12843;13440 13
+  .bots give Jaysonta 251190 1 0 6652;12699;12842;13440;13662 14
+  .bots give Jaysonta 245770 1 0 8793;8960;12214;12497;13640;13667;13751;13836;14004 15
+  at 0 -8749 358.5 101.4
+  .bots teleport Jaysonta -8749 358.5 101.4 0
+  .bots target Jaysonta victim spawn 850249
+
+bot Elrondta nightelf male demonhunter vengeance
+  spec vengeance
+  .bots give Elrondta 271537 1 0 6652;12850;13334;13692;13696;13698;13847 0
+  .bots give Elrondta 268265 1 0 6652;12851;13334;13668;13987 1
+  .bots give Elrondta 271535 1 0 6652;12849;13440;13694;13697 2
+  .bots give Elrondta 271540 1 0 1558;12841;13690;13698 4
+  .bots give Elrondta 244573 1 0 8793;8960;12214;12384;12497;13696;13751;14001 5
+  .bots give Elrondta 271536 1 0 6652;12846;13334;13693;13698 6
+  .bots give Elrondta 272240 1 0 6652;12841;13662 7
+  .bots give Elrondta 268240 1 0 6652;12841;13334;13662;13696 8
+  .bots give Elrondta 271538 1 0 1574;6652;12846;13334;13691;13697 9
+  .bots give Elrondta 251148 1 0 6652;12699;12838;13439;13668 10
+  .bots give Elrondta 251136 1 0 6652;12699;12846;13440;13668 11
+  .bots give Elrondta 270164 1 0 6652;12854;13334 12
+  .bots give Elrondta 250215 1 0 6652;12846 13
+  .bots give Elrondta 279217 1 0 6652;12838;13662 14
+  .bots give Elrondta 237840 1 0 8793;8960;12214;12497;13667;13751;13771;13836;14001 15
+  .bots give Elrondta 272277 1 0 6652;12846 16
+  at 0 -8749 358.5 101.4
+  .bots teleport Elrondta -8749 358.5 101.4 0
+  .bots target Elrondta victim spawn 850249
+
+bot Korbanta human male priest discipline
+  spec discipline
+  .bots give Korbanta 271555 1 0 6652;12846;13692;13696;13698 0
+  .bots give Korbanta 272228 1 0 40;11215;12835;13668 1
+  .bots give Korbanta 271553 1 0 6652;12849;13334;13694;13697 2
+  .bots give Korbanta 271558 1 0 6652;12838;13690;13698 4
+  .bots give Korbanta 268232 1 0 6652;12849;13334;13662;13696 5
+  .bots give Korbanta 271554 1 0 6652;12846;13334;13693;13698 6
+  .bots give Korbanta 272232 1 0 6652;12846;13662 7
+  .bots give Korbanta 272238 1 0 6652;12841;13662;13695 8
+  .bots give Korbanta 271556 1 0 6652;12846;13691;13697 9
+  .bots give Korbanta 171699 1 0 7756;8902;12699;12845;13668 10
+  .bots give Korbanta 272148 1 0 6652;11215;12838;13668 11
+  .bots give Korbanta 274493 1 0 6652;12844 12
+  .bots give Korbanta 274493 1 0 6652;12838 13
+  .bots give Korbanta 259360 1 0 6652;12830;13662 14
+  .bots give Korbanta 272273 1 0 6652;12846 15
+  at 0 -8749 358.5 101.4
+  .bots teleport Korbanta -8749 358.5 101.4 0
+  .bots target Korbanta victim spawn 850249
+
+bot Maddoxta human male rogue outlaw
+  spec outlaw
+  .bots give Maddoxta 271510 1 0 6652;12846;13692;13696;13698 0
+  .bots give Maddoxta 272229 1 0 6652;12846;13668 1
+  .bots give Maddoxta 271508 1 0 6652;12846;13694;13697 2
+  .bots give Maddoxta 271513 1 0 6652;12846;13690;13698 4
+  .bots give Maddoxta 275513 1 0 6652;12844;13662;13696 5
+  .bots give Maddoxta 271509 1 0 6652;12846;13693;13698 6
+  .bots give Maddoxta 251153 1 0 6652;12699;12838;13440;13662 7
+  .bots give Maddoxta 272246 1 0 6652;12843;13662;13696 8
+  .bots give Maddoxta 271511 1 0 6652;12846;13691;13697 9
+  .bots give Maddoxta 279010 1 0 6652;12838;13668 10
+  .bots give Maddoxta 272150 1 0 6652;12844;13668 11
+  .bots give Maddoxta 274497 1 0 41;12838 12
+  .bots give Maddoxta 248583 1 0 6652;12844;13183 13
+  .bots give Maddoxta 272230 1 0 6652;12842;13662 14
+  .bots give Maddoxta 268209 1 0 6652;12846;13333 15
+  .bots give Maddoxta 275535 1 0 6652;12844 16
+  at 0 -8749 358.5 101.4
+  .bots teleport Maddoxta -8749 358.5 101.4 0
+  .bots target Maddoxta victim spawn 850249

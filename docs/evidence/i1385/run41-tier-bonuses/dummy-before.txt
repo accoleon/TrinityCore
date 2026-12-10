@@ -1,0 +1,120 @@
+Yvestb (guid 101): 67740 dps over 180 s from the first dummy hit; 104 casts, 34.7/min
+    entry caster          spell      damage share%  hits crits     mean casts/min
+        0 Yvestb         198590     2703624   22.2   211    33    12813     14.33
+        0 Yvestb        1259790     2407512   19.7   124    24    19415     13.67
+        0 Yvestb         449826     2111824   17.3    37     7    57076      0.00
+        0 Yvestb         146739      999928    8.2   177    37     5649      0.00
+        0 Yvestb        1278047      915970    7.5    10     0    91597      0.00
+        0 Yvestb            980      903826    7.4   133    31     6796      3.00
+        0 Yvestb          48181      902565    7.4    10     2    90256      3.33
+        0 Yvestb         450538      577374    4.7   235    40     2457      0.00
+        0 Yvestb         449801      349797    2.9     6     1    58300      0.00
+        0 Yvestb         453176      318467    2.6    52     9     6124      0.00
+     1860 Graz'thak        3716        2236    0.0    84     2       27          
+  pets and summons (all their hits): Graz'thak 1860 0.0%
+  casts without own damage: 104773x1
+  refused: 
+
+Sarsamtb (guid 102): 53920 dps over 180 s from the first dummy hit; 155 casts, 51.7/min
+    entry caster          spell      damage share%  hits crits     mean casts/min
+        0 Sarsamtb       194153     3955896   40.8    88    33    44953     29.33
+        0 Sarsamtb        78674     3012741   31.0    40    10    75319     13.33
+        0 Sarsamtb       164812     1245483   12.8   158    38     7883      0.00
+        0 Sarsamtb       164815      901820    9.3   162    35     5567      0.00
+        0 Sarsamtb       202497      394604    4.1    33    13    11958      0.00
+        0 Sarsamtb       394047      195065    2.0    11     2    17733      0.00
+  casts without own damage: 93402x10, 8921x7, 1233346x6, 202770x2, 22812x1, 102560x1
+  refused: 
+
+Kevyntb (guid 103): 35906 dps over 180 s from the first dummy hit; 94 casts, 31.3/min
+    entry caster          spell      damage share%  hits crits     mean casts/min
+        0 Kevyntb        217200     2087009   32.3   138    57    15123      4.67
+        0 Kevyntb            75     1533071   23.7    76    21    20172      0.00
+    42717 Wolf           321538      908516   14.1    71     0    12796          
+        0 Kevyntb        193455      759197   11.7    26    16    29200      8.67
+    42717 Wolf            83381      432894    6.7    28     5    15460          
+    42717 Wolf            17253      297440    4.6    49     3     6070          
+    42717 Wolf           344572      213605    3.3     6     1    35601          
+    42717 Wolf          1264355      131112    2.0    17     1     7712          
+    42717 Wolf           201754      100323    1.6    13     1     7717          
+  pets and summons (all their hits): Wolf 42717 32.2%
+  casts without own damage: 34026x30, 1264359x18, 19574x6
+  refused: 185358 (-> 193455):SPELL_FAILED_NO_POWERx37, 34026:SPELL_FAILED_NO_POWERx23, 1264359:SPELL_FAILED_NO_POWERx18
+
+Gregorytb (guid 104): 49081 dps over 180 s from the first dummy hit; 142 casts, 47.3/min
+    entry caster          spell      damage share%  hits crits     mean casts/min
+        0 Gregorytb      185358     1878911   21.3    65    17    28906     21.67
+        0 Gregorytb          75     1789743   20.3    74    39    24186      0.00
+        0 Gregorytb       19434     1576464   17.8    21     9    75070      7.67
+        0 Gregorytb      257045     1257151   14.2   120    38    10476      0.00
+        0 Gregorytb       56641      944791   10.7    31    11    30477     10.33
+        0 Gregorytb      212431      937657   10.6    29    13    32333      2.00
+        0 Gregorytb      269576      384194    4.3    55     0     6985      0.00
+    42717 Wolf            17253       65604    0.7    41     3     1600          
+  pets and summons (all their hits): Wolf 42717 0.7%
+  casts without own damage: 257044x12, 260243x4, 288613x1
+  refused: 53351:SPELL_FAILED_TARGET_AURASTATEx36, 185358:SPELL_FAILED_NO_POWERx25, 19434:SPELL_FAILED_NO_POWERx2
+
+Wghunttb (guid 105): 22239 dps over 180 s from the first dummy hit; 115 casts, 38.3/min
+    entry caster          spell      damage share%  hits crits     mean casts/min
+        0 Wghunttb       186270     1248155   31.2    54    18    23114     18.00
+    42722 Hound          259277      975179   24.4    38     1    25663          
+        0 Wghunttb      1261215      753332   18.8    24     4    31389      0.00
+        0 Wghunttb       265157      345970    8.6    12     4    28831      0.00
+        0 Wghunttb       269747      241817    6.0    67    23     3609      0.00
+        0 Wghunttb      1266081      221484    5.5    14     6    15820      0.00
+    42722 Hound           17253      217063    5.4    43     5     5048          
+  pets and summons (all their hits): Hound 42722 29.8%
+  casts without own damage: 259489x42, 259495x12, 1261193x3, 1264949x2, 1250646x2
+  refused: 186270:SPELL_FAILED_NO_POWERx27, 185358 (-> 193265):SPELL_FAILED_NO_POWERx27, 1261193:SPELL_FAILED_NO_POWERx11
+
+Anderstb (guid 106): 53779 dps over 180 s from the first dummy hit; 155 casts, 51.7/min
+    entry caster          spell      damage share%  hits crits     mean casts/min
+        0 Anderstb       117418     2162722   22.3    45     7    48060      0.00
+        0 Anderstb       185099     2001431   20.7    23     9    87019      0.00
+        0 Anderstb       107270     1502521   15.5    83    22    18103      0.00
+        0 Anderstb       100780     1428288   14.8    39     6    36623     13.33
+        0 Anderstb       100784     1382859   14.3    53     9    26092     17.67
+        0 Anderstb       468179      842316    8.7     6     2   140386      0.00
+        0 Anderstb       228649      295158    3.0    34    11     8681      0.00
+        0 Anderstb       113656       64939    0.7    10     2     6494      3.33
+  casts without own damage: 107428x23, 101546x21, 467307x3, 1249625x3, 115203x2
+  refused: 322109:SPELL_FAILED_TARGET_AURASTATEx36, 100780:SPELL_FAILED_NO_POWERx13
+
+Jaysontb (guid 107): 19379 dps over 180 s from the first dummy hit; 147 casts, 49.0/min
+    entry caster          spell      damage share%  hits crits     mean casts/min
+        0 Jaysontb       468179     1668264   47.8    38     4    43902      0.00
+        0 Jaysontb       228649      760236   21.8    83    14     9159      0.00
+        0 Jaysontb       100780      464153   13.3    91    15     5101     30.67
+        0 Jaysontb       457917      343669    9.9    13     4    26436      0.00
+        0 Jaysontb       100784      251896    7.2    28     4     8996      9.67
+  casts without own damage: 467307x19, 116670x3, 115294x3, 124682x1
+  refused: 124682:SPELL_FAILED_NO_POWERx2, 116670:SPELL_FAILED_NO_POWERx1
+
+Elrondtb (guid 108): 10364 dps over 180 s from the first dummy hit; 133 casts, 44.3/min
+    entry caster          spell      damage share%  hits crits     mean casts/min
+        0 Elrondtb       228478      503243   27.0    44    15    11437      0.00
+        0 Elrondtb       225919      304388   16.3    43    11     7079      0.00
+        0 Elrondtb       225921      293756   15.7    43    11     6832      0.00
+        0 Elrondtb       212105      207236   11.1    60    17     3454      0.00
+        0 Elrondtb       204598      162646    8.7    28    13     5809      0.00
+        0 Elrondtb       258922      145468    7.8   113    38     1287      0.00
+        0 Elrondtb       389860      100948    5.4     2     1    50474      0.00
+        0 Elrondtb       213243       69264    3.7     8     3     8658      0.00
+        0 Elrondtb       207771       45854    2.5    19     4     2413      0.00
+        0 Elrondtb       204021       20280    1.1     1     0    20280      0.33
+        0 Elrondtb       346665       12467    0.7     7     3     1781      0.00
+  casts without own damage: 228477x45, 263642x43, 258920x12, 232893x8, 204157x7, 212084x6, 204596x6, 247454x3, 390163x2
+  refused: 
+
+Korbantb (guid 109): 13906 dps over 180 s from the first dummy hit; 141 casts, 47.0/min
+    entry caster          spell      damage share%  hits crits     mean casts/min
+        0 Korbantb          585     1651091   66.0   115    23    14357     38.00
+        0 Korbantb        47666      562772   22.5    81    14     6948      0.00
+        0 Korbantb         8092      136422    5.5     3     1    45474      1.00
+        0 Korbantb       447448       96104    3.8    39     8     2464      0.00
+        0 Korbantb          589       56646    2.3    27     4     2098      0.67
+  casts without own damage: 47540x21, 17x1
+  refused: 
+
+Maddoxtb: no dummy hits

@@ -1,0 +1,219 @@
+# Run 41 before: one bot of each 12.1 class set spec at the lone Raider's Training Dummy (spawn 850249), the
+# wing1-tier.stage gear and talents.
+defaults
+  level 90
+  goal none
+
+bot Yvestb human male warlock affliction
+  spec affliction
+  .bots give Yvestb 271546 1 0 6652;12846;13692;13696;13698 0
+  .bots give Yvestb 272228 1 0 6652;12845;13668 1
+  .bots give Yvestb 271544 1 0 1558;6652;12841;13694;13697 2
+  .bots give Yvestb 271549 1 0 1574;6652;12846;13690;13698 4
+  .bots give Yvestb 272237 1 0 6652;12842;13662;13696 5
+  .bots give Yvestb 271545 1 0 1574;6652;12846;13693;13698 6
+  .bots give Yvestb 272232 1 0 6652;12838;13662 7
+  .bots give Yvestb 272238 1 0 6652;12842;13662;13696 8
+  .bots give Yvestb 271547 1 0 6652;12842;13691;13697 9
+  .bots give Yvestb 272150 1 0 6652;12846;13668 10
+  .bots give Yvestb 251513 1 0 8960;12214;12497;13667;13751;13836;14001 11
+  .bots give Yvestb 251792 1 0 6652;12846 12
+  .bots give Yvestb 274493 1 0 6652;12844 13
+  .bots give Yvestb 272226 1 0 6652;12846;13662 14
+  .bots give Yvestb 272266 1 0 6652;12846 15
+  .bots give Yvestb 272275 1 0 6652;12846 16
+  at 0 -8749 358.5 101.4
+  .bots teleport Yvestb -8749 358.5 101.4 0
+  .bots target Yvestb victim spawn 850249
+
+bot Sarsamtb nightelf male druid balance
+  spec balance
+  .bots give Sarsamtb 271528 1 0 6652;12846;13692;13696;13698 0
+  .bots give Sarsamtb 272229 1 0 40;12834;13668 1
+  .bots give Sarsamtb 271526 1 0 6652;12846;13694;13697 2
+  .bots give Sarsamtb 271531 1 0 6652;12846;13690;13698 4
+  .bots give Sarsamtb 272245 1 0 6652;12846;13662;13696 5
+  .bots give Sarsamtb 271527 1 0 41;12846;13693;13698 6
+  .bots give Sarsamtb 272240 1 0 40;12838;13662 7
+  .bots give Sarsamtb 272246 1 0 6652;12846;13662;13696 8
+  .bots give Sarsamtb 271529 1 0 6652;12846;13691;13697 9
+  .bots give Sarsamtb 272147 1 0 6652;12846;13668 10
+  .bots give Sarsamtb 272150 1 0 6652;12841;13668 11
+  .bots give Sarsamtb 270164 1 0 6652;12838;13333 12
+  .bots give Sarsamtb 274493 1 0 6652;12846 13
+  .bots give Sarsamtb 272230 1 0 6652;12841;13662 14
+  .bots give Sarsamtb 271092 1 0 6652;12853;13334 15
+  .bots give Sarsamtb 272275 1 0 6652;12846 16
+  at 0 -8749 358.5 101.4
+  .bots teleport Sarsamtb -8749 358.5 101.4 0
+  .bots target Sarsamtb victim spawn 850249
+
+bot Kevyntb human male hunter beastmastery
+  spec beastmastery
+  .bots give Kevyntb 271492 1 0 6652;12846;13440;13692;13696;13698 0
+  .bots give Kevyntb 272229 1 0 6652;12846;13668 1
+  .bots give Kevyntb 271490 1 0 6652;12846;13694;13697 2
+  .bots give Kevyntb 271495 1 0 6652;12846;13690;13698 4
+  .bots give Kevyntb 272253 1 0 6652;12844;13662;13696 5
+  .bots give Kevyntb 271491 1 0 6652;12846;13693;13698 6
+  .bots give Kevyntb 272248 1 0 6652;12846;13662 7
+  .bots give Kevyntb 272254 1 0 6652;12846;13662;13696 8
+  .bots give Kevyntb 271493 1 0 6652;12846;13691;13697 9
+  .bots give Kevyntb 272147 1 0 6652;12846;13668 10
+  .bots give Kevyntb 272148 1 0 6652;12842;13668 11
+  .bots give Kevyntb 274493 1 0 6652;12842 12
+  .bots give Kevyntb 251785 1 0 6652;12842 13
+  .bots give Kevyntb 271487 1 0 1571;6652;12845 14
+  .bots give Kevyntb 272278 1 0 6652;12846 15
+  at 0 -8749 358.5 101.4
+  .bots teleport Kevyntb -8749 358.5 101.4 0
+  .bots target Kevyntb victim spawn 850249
+
+bot Gregorytb human male hunter marksmanship
+  spec marksmanship
+  .bots give Gregorytb 271492 1 0 6652;12846;13440;13692;13696;13698 0
+  .bots give Gregorytb 272229 1 0 6652;12846;13668 1
+  .bots give Gregorytb 271490 1 0 6652;12846;13694;13697 2
+  .bots give Gregorytb 271495 1 0 6652;12846;13690;13698 4
+  .bots give Gregorytb 272253 1 0 6652;12844;13662;13696 5
+  .bots give Gregorytb 271491 1 0 6652;12846;13693;13698 6
+  .bots give Gregorytb 272248 1 0 6652;12846;13662 7
+  .bots give Gregorytb 272254 1 0 6652;12846;13662;13696 8
+  .bots give Gregorytb 271493 1 0 6652;12846;13691;13697 9
+  .bots give Gregorytb 272147 1 0 6652;12846;13668 10
+  .bots give Gregorytb 272148 1 0 6652;12842;13668 11
+  .bots give Gregorytb 274493 1 0 6652;12842 12
+  .bots give Gregorytb 251785 1 0 6652;12842 13
+  .bots give Gregorytb 271487 1 0 1571;6652;12845 14
+  .bots give Gregorytb 272278 1 0 6652;12846 15
+  at 0 -8749 358.5 101.4
+  .bots teleport Gregorytb -8749 358.5 101.4 0
+  .bots target Gregorytb victim spawn 850249
+
+bot Wghunttb worgen male hunter survival
+  spec survival
+  .bots give Wghunttb 271492 1 0 6652;12838;13439;13692;13696;13698 0
+  .bots give Wghunttb 251234 1 0 6652;12699;12838;13439;13668 1
+  .bots give Wghunttb 271490 1 0 6652;12846;13334;13694;13697 2
+  .bots give Wghunttb 271495 1 0 1574;6652;12846;13334;13690;13698 4
+  .bots give Wghunttb 272253 1 0 6652;12846;13662;13696 5
+  .bots give Wghunttb 271491 1 0 6652;12849;13334;13693;13698 6
+  .bots give Wghunttb 272248 1 0 6652;12846;13662 7
+  .bots give Wghunttb 276532 1 0 12838;13662;13696 8
+  .bots give Wghunttb 271493 1 0 41;12846;13691;13697 9
+  .bots give Wghunttb 272149 1 0 6652;12838;13668 10
+  .bots give Wghunttb 272148 1 0 12846;13668 11
+  .bots give Wghunttb 270175 1 0 6652;12846;13333 12
+  .bots give Wghunttb 251785 1 0 6652;12846 13
+  .bots give Wghunttb 272225 1 0 6652;12846;13662 14
+  .bots give Wghunttb 268215 1 0 6652;12846;13333;13846 15
+  at 0 -8749 358.5 101.4
+  .bots teleport Wghunttb -8749 358.5 101.4 0
+  .bots target Wghunttb victim spawn 850249
+
+bot Anderstb human male monk windwalker
+  spec windwalker
+  .bots give Anderstb 271519 1 0 1571;6652;12849;13692;13696;13698 0
+  .bots give Anderstb 272229 1 0 6652;12846;13668 1
+  .bots give Anderstb 271517 1 0 1587;6652;12854;13440;13694;13697 2
+  .bots give Anderstb 271522 1 0 6652;12846;13690;13698 4
+  .bots give Anderstb 271516 1 0 1564;6652;12843;13696 5
+  .bots give Anderstb 271518 1 0 1564;6652;12843;13440;13693;13698 6
+  .bots give Anderstb 244569 1 0 8793;8960;12214;12384;12497;13667;13751;13836;14001 7
+  .bots give Anderstb 244576 1 0 8790;12214;12497;12715;13667;13696;13751;13835;14001 8
+  .bots give Anderstb 271520 1 0 6652;12844;13440;13691;13697 9
+  .bots give Anderstb 240949 1 0 8792;12214;12497;13667;13751;13836;14001 10
+  .bots give Anderstb 159459 1 0 6652;12699;12843;13440;13668 11
+  .bots give Anderstb 270164 1 0 6652;12846;13333 12
+  .bots give Anderstb 273796 1 0 6652;12699;12843;13440 13
+  .bots give Anderstb 251190 1 0 6652;12699;12842;13440;13662 14
+  .bots give Anderstb 268215 1 0 6652;12846;13333;13846 15
+  at 0 -8749 358.5 101.4
+  .bots teleport Anderstb -8749 358.5 101.4 0
+  .bots target Anderstb victim spawn 850249
+
+bot Jaysontb human male monk mistweaver
+  spec mistweaver
+  .bots give Jaysontb 271519 1 0 1571;6652;12849;13692;13696;13698 0
+  .bots give Jaysontb 272229 1 0 6652;12846;13668 1
+  .bots give Jaysontb 271517 1 0 1587;6652;12854;13440;13694;13697 2
+  .bots give Jaysontb 271522 1 0 6652;12846;13690;13698 4
+  .bots give Jaysontb 271516 1 0 1564;6652;12843;13696 5
+  .bots give Jaysontb 271518 1 0 1564;6652;12843;13440;13693;13698 6
+  .bots give Jaysontb 244569 1 0 8793;8960;12214;12384;12497;13667;13751;13836;14001 7
+  .bots give Jaysontb 244576 1 0 8790;12214;12497;12715;13667;13696;13751;13835;14001 8
+  .bots give Jaysontb 271520 1 0 6652;12844;13440;13691;13697 9
+  .bots give Jaysontb 240949 1 0 8792;12214;12497;13667;13751;13836;14001 10
+  .bots give Jaysontb 159459 1 0 6652;12699;12843;13440;13668 11
+  .bots give Jaysontb 274495 1 0 6652;12842 12
+  .bots give Jaysontb 273796 1 0 6652;12699;12843;13440 13
+  .bots give Jaysontb 251190 1 0 6652;12699;12842;13440;13662 14
+  .bots give Jaysontb 245770 1 0 8793;8960;12214;12497;13640;13667;13751;13836;14004 15
+  at 0 -8749 358.5 101.4
+  .bots teleport Jaysontb -8749 358.5 101.4 0
+  .bots target Jaysontb victim spawn 850249
+
+bot Elrondtb nightelf male demonhunter vengeance
+  spec vengeance
+  .bots give Elrondtb 271537 1 0 6652;12850;13334;13692;13696;13698;13847 0
+  .bots give Elrondtb 268265 1 0 6652;12851;13334;13668;13987 1
+  .bots give Elrondtb 271535 1 0 6652;12849;13440;13694;13697 2
+  .bots give Elrondtb 271540 1 0 1558;12841;13690;13698 4
+  .bots give Elrondtb 244573 1 0 8793;8960;12214;12384;12497;13696;13751;14001 5
+  .bots give Elrondtb 271536 1 0 6652;12846;13334;13693;13698 6
+  .bots give Elrondtb 272240 1 0 6652;12841;13662 7
+  .bots give Elrondtb 268240 1 0 6652;12841;13334;13662;13696 8
+  .bots give Elrondtb 271538 1 0 1574;6652;12846;13334;13691;13697 9
+  .bots give Elrondtb 251148 1 0 6652;12699;12838;13439;13668 10
+  .bots give Elrondtb 251136 1 0 6652;12699;12846;13440;13668 11
+  .bots give Elrondtb 270164 1 0 6652;12854;13334 12
+  .bots give Elrondtb 250215 1 0 6652;12846 13
+  .bots give Elrondtb 279217 1 0 6652;12838;13662 14
+  .bots give Elrondtb 237840 1 0 8793;8960;12214;12497;13667;13751;13771;13836;14001 15
+  .bots give Elrondtb 272277 1 0 6652;12846 16
+  at 0 -8749 358.5 101.4
+  .bots teleport Elrondtb -8749 358.5 101.4 0
+  .bots target Elrondtb victim spawn 850249
+
+bot Korbantb human male priest discipline
+  spec discipline
+  .bots give Korbantb 271555 1 0 6652;12846;13692;13696;13698 0
+  .bots give Korbantb 272228 1 0 40;11215;12835;13668 1
+  .bots give Korbantb 271553 1 0 6652;12849;13334;13694;13697 2
+  .bots give Korbantb 271558 1 0 6652;12838;13690;13698 4
+  .bots give Korbantb 268232 1 0 6652;12849;13334;13662;13696 5
+  .bots give Korbantb 271554 1 0 6652;12846;13334;13693;13698 6
+  .bots give Korbantb 272232 1 0 6652;12846;13662 7
+  .bots give Korbantb 272238 1 0 6652;12841;13662;13695 8
+  .bots give Korbantb 271556 1 0 6652;12846;13691;13697 9
+  .bots give Korbantb 171699 1 0 7756;8902;12699;12845;13668 10
+  .bots give Korbantb 272148 1 0 6652;11215;12838;13668 11
+  .bots give Korbantb 274493 1 0 6652;12844 12
+  .bots give Korbantb 274493 1 0 6652;12838 13
+  .bots give Korbantb 259360 1 0 6652;12830;13662 14
+  .bots give Korbantb 272273 1 0 6652;12846 15
+  at 0 -8749 358.5 101.4
+  .bots teleport Korbantb -8749 358.5 101.4 0
+  .bots target Korbantb victim spawn 850249
+
+bot Maddoxtb human male rogue outlaw
+  spec outlaw
+  .bots give Maddoxtb 271510 1 0 6652;12846;13692;13696;13698 0
+  .bots give Maddoxtb 272229 1 0 6652;12846;13668 1
+  .bots give Maddoxtb 271508 1 0 6652;12846;13694;13697 2
+  .bots give Maddoxtb 271513 1 0 6652;12846;13690;13698 4
+  .bots give Maddoxtb 275513 1 0 6652;12844;13662;13696 5
+  .bots give Maddoxtb 271509 1 0 6652;12846;13693;13698 6
+  .bots give Maddoxtb 251153 1 0 6652;12699;12838;13440;13662 7
+  .bots give Maddoxtb 272246 1 0 6652;12843;13662;13696 8
+  .bots give Maddoxtb 271511 1 0 6652;12846;13691;13697 9
+  .bots give Maddoxtb 279010 1 0 6652;12838;13668 10
+  .bots give Maddoxtb 272150 1 0 6652;12844;13668 11
+  .bots give Maddoxtb 274497 1 0 41;12838 12
+  .bots give Maddoxtb 248583 1 0 6652;12844;13183 13
+  .bots give Maddoxtb 272230 1 0 6652;12842;13662 14
+  .bots give Maddoxtb 268209 1 0 6652;12846;13333 15
+  .bots give Maddoxtb 275535 1 0 6652;12844 16
+  at 0 -8749 358.5 101.4
+  .bots teleport Maddoxtb -8749 358.5 101.4 0
+  .bots target Maddoxtb victim spawn 850249

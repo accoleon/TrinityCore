@@ -1,0 +1,19 @@
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_09_25_world_tier_set_12_1_bonuses.sql'" == 1
+db world "SELECT COUNT(*) FROM spell_proc WHERE SpellId IN (1296589,1301405,1307795)" == 3
+log "TierSet: Affliction 4pc .* Unstable Empowerment" >= 1
+log "TierSet: Beast Mastery 2pc .* Barbed Shot" >= 1
+log "TierSet: Beast Mastery 4pc .* Stomp hit" >= 1
+log "TierSet: Beast Mastery 4pc .* Cobra Shot consumed" >= 1
+log "TierSet: Marksmanship 4pc .* Explosive Shot burst" >= 1
+log "TierSet: Balance 4pc .* Akil'zon's Clarity" >= 1
+log "TierSet: Windwalker 2pc .* Fists of Fury opening strike" >= 1
+log "TierSet: Windwalker 4pc .* Rising Sun Kick consumed" >= 1
+log "TierSet: Mistweaver 4pc .* granted the free kick" >= 1
+log "TierSet: Vengeance 2pc .* Soul Cleave" >= 1
+log "TierSet: Discipline 2pc .* Penance" >= 1
+log "TierSet: Discipline 4pc .* Mind Blast" >= 1
+log "TierSet: Outlaw 4pc .* granted a free Dispatch" >= 1
+log "TierSet: Outlaw 4pc .* free Dispatch at" >= 1
+log "TierSet: Balance 2pc .* Starfall struck" >= 1
+log "TierSet: Affliction 4pc .* Seed of Corruption" >= 1
+log "TierSet: Survival 4pc .* Boomstick blast" >= 1
