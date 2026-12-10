@@ -2688,6 +2688,9 @@ bool BotQuestMgr::WalkInFirst(Player* bot, State& state, BotGuideStep const& ste
     constexpr uint32 WALK_IN_ROWS = 8;          // the `|walk` row is this close before the step
     constexpr float WALK_IN_KEEP_YD = 40.0f;    // a bot that passed the row stays passed this close to it
     constexpr uint32 WALK_IN_MAX_BEGINS = 3;    // a walk-in that never holds is begun this often per step
+    constexpr float WALK_IN_FLY_YD = 250.0f;    // a walk-in farther than this from its row rides and flies
+    constexpr float WALK_IN_LAST_YD = 80.0f;    // the flight lands this far short of the row
+    constexpr uint32 WALK_IN_MOUNT_RETRY_MS = 10000;
     if (!state.Route || step.ForceWalk || !step.HasCoordinate() || step.InstanceMap || bot->GetVehicle() || bot->GetTransport()
         || !bot->IsAlive())
         return false;
@@ -2768,6 +2771,40 @@ bool BotQuestMgr::WalkInFirst(Player* bot, State& state, BotGuideStep const& ste
         GuideEv("step", "walk_in", bot, state).Str("phase", "begin").UInt("row", uint32(state.WalkInRow))
             .Real("row_x", state.WalkInX).Real("row_y", state.WalkInY).Real("row_z", state.WalkInZ)
             .Real("x", bot->GetPositionX()).Real("y", bot->GetPositionY()).Real("z", bot->GetPositionZ()).Emit();
+    }
+    // Far from the row and outdoors (a revive at a graveyard across the zone), the walk-in is the routed walk hop's
+    // ride: mount, and fly to WALK_IN_LAST_YD short of the row on the line toward the bot, so the arrival at the row
+    // is walked. Combat, cover and a refused mount or flight leave the walk below.
+    float const rowYd = bot->GetExactDist2d(state.WalkInX, state.WalkInY);
+    if (rowYd > WALK_IN_FLY_YD && !bot->IsInCombat()
+        && !BotSteer::IndoorsAt(bot->GetMap(), bot->GetPhaseShift(), bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ()))
+    {
+        if (!bot->IsMounted() && !bot->HasUnitState(UNIT_STATE_CASTING)
+            && (!state.WalkInMountMs || getMSTimeDiff(state.WalkInMountMs, now) >= WALK_IN_MOUNT_RETRY_MS))
+        {
+            state.WalkInMountMs = now;
+            std::string summary;
+            bool indoors = false;
+            bool const mounted = sBotTravelMgr->TryStartMount(bot, rowYd, summary, &indoors, /*walkBlocked*/ false);
+            GuideEv("step", "walk_in", bot, state).Str("phase", "mount").UInt("row", uint32(state.WalkInRow))
+                .Bool("mounted", mounted).Str("summary", summary).Real("row_yd", rowYd).Emit();
+        }
+        if (bot->HasUnitState(UNIT_STATE_CASTING))
+            return true;
+        if (bot->IsMounted())
+        {
+            float const lx = state.WalkInX + (bot->GetPositionX() - state.WalkInX) / rowYd * WALK_IN_LAST_YD;
+            float const ly = state.WalkInY + (bot->GetPositionY() - state.WalkInY) / rowYd * WALK_IN_LAST_YD;
+            float const lz = bot->GetMap()->GetHeight(bot->GetPhaseShift(), lx, ly, state.WalkInZ + 200.0f, true, 600.0f);
+            if (lz > INVALID_HEIGHT && sBotTravelMgr->TryFlyTo(bot, lx, ly, lz))
+            {
+                state.HasMoveTarget = true;
+                state.MoveX = state.WalkInX;
+                state.MoveY = state.WalkInY;
+                state.MoveZ = state.WalkInZ;
+                return true;
+            }
+        }
     }
     MoveToArriving(bot, state, state.WalkInX, state.WalkInY, state.WalkInZ, state.WalkInRadius, /*allowFly*/ true, "walk_in", nullptr,
         BotArriveMetric::Horizontal);

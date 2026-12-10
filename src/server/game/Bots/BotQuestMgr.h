@@ -600,6 +600,7 @@ private:
         float WalkInX = 0.0f, WalkInY = 0.0f, WalkInZ = 0.0f, WalkInRadius = 0.0f;
         uint32 WalkInCheckMs = 0;
         uint32 WalkInBegins = 0;
+        uint32 WalkInMountMs = 0;       // the walk-in's last mount attempt
         // WalkRowLeadsOut - the `force_walk` row last judged (route, row), whether it leads out of a building (the
         // rows each side it was judged by and their indoor-column verdicts); whether PassWalkOutRow's kept event was written.
         BotGuideRoute const* WalkOutRoute = nullptr;
