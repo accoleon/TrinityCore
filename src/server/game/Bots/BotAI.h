@@ -1197,6 +1197,7 @@ private:
         uint8 Legs = 0;              ///< the legs walked after the first (a detour round a no-go disk ends each at a waypoint)
         bool ForVictim = false;      ///< the walk brings the victim back into casting reach or sight
         bool Launched = false;       ///< the walk's spline ran when it was installed
+        bool IslandExit = false;     ///< the walk steps straight, without a path, off a navmesh island
     };
     StandSpot _stand;
     /// @return true when the stand owns the bot's movement this tick (in an instance, in a group, on a living target).
