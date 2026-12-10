@@ -2029,6 +2029,8 @@ bool BotTravelMgr::TryFlyTo(Player* bot, float x, float y, float z, char const* 
         // whole camp attacks on touchdown. The leg lands at the camp's edge instead, at the nearest open-sky point clear
         // of every threat, and the target layer pulls from there; without such a point it keeps its landing.
         constexpr uint32 BOT_FLIGHT_CAMP_COVER = 2;
+        // The step's NPC counts as the target's when it stands within this of it (a guide point lies a few yards off the NPC).
+        constexpr float INTERACT_NPC_AT_TARGET_YD = 40.0f;
         float reach = 0.0f, yd = 0.0f;
         std::vector<Creature*> const nearby = AboveLevelThreats(bot, endX, endY, THREAT_SEARCH_YD);
         Creature const* covering = ThreatCovering(nearby, bot, endX, endY, endZ, &reach, &yd);
@@ -2062,9 +2064,12 @@ bool BotTravelMgr::TryFlyTo(Player* bot, float x, float y, float z, char const* 
                     struct OfEntry
                     {
                         Player const* Bot;
-                        uint32 Entry;
-                        bool operator()(Creature* c) const { return c->GetEntry() == Entry && c->IsAlive() && c->InSamePhase(Bot); }
-                    } check{ bot, interact->Entry };
+                        std::vector<uint32> const* Entries;
+                        bool operator()(Creature* c) const
+                        {
+                            return std::ranges::find(*Entries, c->GetEntry()) != Entries->end() && c->IsAlive() && c->InSamePhase(Bot);
+                        }
+                    } check{ bot, &interact->Entries };
                     std::vector<Creature*> found;
                     Trinity::CreatureListSearcher searcher(bot, found, check);
                     Cell::VisitGridObjects(x, y, bot->GetMap(), searcher, THREAT_SEARCH_YD);
@@ -2072,7 +2077,7 @@ bool BotTravelMgr::TryFlyTo(Player* bot, float x, float y, float z, char const* 
                     for (Creature* c : found)
                     {
                         float const d = c->GetExactDist2d(x, y);
-                        if (!npc || d < best)
+                        if (d <= INTERACT_NPC_AT_TARGET_YD && (!npc || d < best))
                         {
                             npc = c;
                             best = d;

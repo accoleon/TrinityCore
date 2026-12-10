@@ -102,9 +102,9 @@ struct BotTravelFlightLeg { float X = 0, Y = 0, Z = 0; bool Done = false; bool R
     uint32 RetryMs = 30000; bool LandedAtEnd = false;
     /// The leg's end is the open-sky point beside the step's NPC inside a threat's reach (TryFlyTo `end: interact_npc`).
     bool InteractLanding = false; };
-/// The creature a trip's step interacts with: the leg lands within \a RangeYd of it (BotQuestMgr::BOT_INTERACT_RANGE
+/// The creatures a trip's step interacts with (the nearest of them to the trip's target is the one landed beside): the leg lands within \a RangeYd of it (BotQuestMgr::BOT_INTERACT_RANGE
 /// measured as Unit::GetDistance does, both combat reaches subtracted).
-struct BotFlightInteract { uint32 Entry = 0; float RangeYd = 0.0f; };
+struct BotFlightInteract { std::vector<uint32> Entries; float RangeYd = 0.0f; };
 /// The last HostilesOnWalkLine verdict for a short leg, per bot, reused for SHORT_LEG_CHECK_MS on the same
 /// target (TryFlyTo is asked every tick while the bot walks a short leg mounted).
 struct BotTravelShortLegCheck { float X = 0, Y = 0; uint32 AtMs = 0; uint32 Hostiles = 0; std::string Who; };
