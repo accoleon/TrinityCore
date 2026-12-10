@@ -1258,8 +1258,14 @@ namespace
                     for (QuestObjective const& obj : quest->Objectives)
                         objectives.push_back(&obj);
                     std::ranges::sort(objectives, {}, &QuestObjective::StorageIndex);
-                    for (size_t i = 0; i < req.Counts.size() && i < objectives.size(); ++i)
-                        a.Commands.push_back(BotsCommand("quest", name, Trinity::StringFormat("objective {} {}", objectives[i]->ID, req.Counts[i])));
+                    // The counts are in StorageIndex order; they are set in the quest's objective order, because
+                    // the credit path refuses an objective whose preceding sequenced objective is not complete yet.
+                    for (QuestObjective const& obj : quest->Objectives)
+                    {
+                        size_t const i = size_t(std::ranges::find(objectives, &obj) - objectives.begin());
+                        if (i < req.Counts.size())
+                            a.Commands.push_back(BotsCommand("quest", name, Trinity::StringFormat("objective {} {}", obj.ID, req.Counts[i])));
+                    }
                 }
                 ++bot.QuestsHeld;
             }
