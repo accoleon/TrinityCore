@@ -1,0 +1,4 @@
+db world "SELECT COUNT(*) FROM updates WHERE name IN ('2026_12_10_25_world_dh_devour_reap_energize.sql','2026_12_10_26_world_dk_empower_rune_weapon_next_obliterate.sql')" == 2
+db "SELECT COUNT(*) FROM updates WHERE name='2026_12_10_10_characters_bot_rotation_beast_mastery_wild_thrash_aoe.sql'" == 1
+db world "SELECT COUNT(*) FROM spell_proc WHERE SpellId=1230959 AND Charges=1 AND AttributesMask=8" == 1
+db world "SELECT COUNT(*) FROM spell_script_names WHERE ScriptName IN ('spell_dh_devour_energize','spell_dh_reap_energize')" == 2
