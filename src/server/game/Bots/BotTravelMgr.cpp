@@ -1468,12 +1468,16 @@ bool BotTravelMgr::CutBackToOpenSky(Player* bot, G3D::Vector3 const& from, float
     // path is built. Under an overhang or inside a throne room the top-down surface over the radial lines is the rock
     // above, while the floor leads out to open sky past them. A flood that ends below its caps without one has walked the
     // whole piece of navmesh the target stands on: the target is cut off and no landing walks to it.
+    // A flood that stops at its caps without one (a cavern under a mountain, whose mouth lies farther than FLOOD_YD of walk
+    // from the target) is run again over WIDE_FLOOD_YD and WIDE_FLOOD_POLYS on a query of its own, whose node pool holds
+    // that many polygons (the map's shared query holds 1024).
     constexpr int FLOOD_POLYS = 512;
+    constexpr float WIDE_FLOOD_YD = 600.0f;
+    constexpr int WIDE_FLOOD_POLYS = 8192;
     constexpr float FLOOD_FLOOR_YD = 3.0f;
     std::string floodTally = walkRequired ? "no navmesh" : "no flood (no walk required)";
     if (query && walkRequired)
     {
-        auto const started = std::chrono::steady_clock::now();
         dtQueryFilter filter;
         float const point[3] = { y, z, x };
         dtPolyRef startRef = 0;
@@ -1485,16 +1489,17 @@ bool BotTravelMgr::CutBackToOpenSky(Player* bot, G3D::Vector3 const& from, float
                 break;
             startRef = 0;
         }
-        if (!startRef)
-            floodTally = "no target polygon";
-        else
+        // One flood over \a radius and \a maxPolys on \a q: true with the landing in ex/ey/ez and \a why; \a capped tells
+        // whether it stopped at its caps; its tally goes to floodTally.
+        auto flood = [&](dtNavMeshQuery const* q, float radius, int maxPolys, bool& capped) -> bool
         {
-            std::vector<dtPolyRef> polys(FLOOD_POLYS);
-            std::vector<float> cost(FLOOD_POLYS);
+            auto const started = std::chrono::steady_clock::now();
+            std::vector<dtPolyRef> polys(maxPolys);
+            std::vector<float> cost(maxPolys);
             int count = 0;
-            dtStatus const status = query->findPolysAroundCircle(startRef, startAt, FLOOD_YD, &filter, polys.data(), nullptr, cost.data(),
-                &count, FLOOD_POLYS);
-            bool const capped = count >= FLOOD_POLYS || dtStatusDetail(status, DT_BUFFER_TOO_SMALL) || dtStatusDetail(status, DT_OUT_OF_NODES);
+            dtStatus const status = q->findPolysAroundCircle(startRef, startAt, radius, &filter, polys.data(), nullptr, cost.data(),
+                &count, maxPolys);
+            capped = count >= maxPolys || dtStatusDetail(status, DT_BUFFER_TOO_SMALL) || dtStatusDetail(status, DT_OUT_OF_NODES);
             std::vector<int> byCost(count);
             std::iota(byCost.begin(), byCost.end(), 0);
             std::sort(byCost.begin(), byCost.end(), [&](int a, int b) { return cost[a] < cost[b]; });
@@ -1502,7 +1507,7 @@ bool BotTravelMgr::CutBackToOpenSky(Player* bot, G3D::Vector3 const& from, float
             for (int i = 0; i < count; ++i)
                 reach = std::max(reach, cost[i]);
             uint32 fCovered = 0, fRoofed = 0, fIndoor = 0, fNoFly = 0, fRejected = 0;
-            dtNavMesh const* const mesh = query->getAttachedNavMesh();
+            dtNavMesh const* const mesh = q->getAttachedNavMesh();
             int found = -1;
             float fx = 0.0f, fy = 0.0f, fz = 0.0f;
             for (int i : byCost)
@@ -1517,7 +1522,7 @@ bool BotTravelMgr::CutBackToOpenSky(Player* bot, G3D::Vector3 const& from, float
                     dtVadd(centroid, centroid, &tile->verts[poly->verts[v] * 3]);
                 dtVscale(centroid, centroid, 1.0f / float(poly->vertCount));
                 float on[3] = { centroid[0], centroid[1], centroid[2] };
-                if (dtStatusFailed(query->closestPointOnPoly(polys[i], centroid, on, nullptr)))
+                if (dtStatusFailed(q->closestPointOnPoly(polys[i], centroid, on, nullptr)))
                     continue;
                 float const px = on[2], py = on[0], floor = on[1];
                 float const top = map->GetHeight(ps, px, py, MAX_HEIGHT, true, MAX_FALL_DISTANCE);
@@ -1554,17 +1559,40 @@ bool BotTravelMgr::CutBackToOpenSky(Player* bot, G3D::Vector3 const& from, float
                 break;
             }
             long long const us = std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now() - started).count();
-            floodTally = fmt::format("flood {} polygons{} within {:.0f} yd, walk reach {:.0f} yd, covered {}, roofed {}, indoor {}, "
-                "no-fly {}, rejected {}, {} us", count, capped ? " (capped)" : "", FLOOD_YD, reach, fCovered, fRoofed, fIndoor, fNoFly,
-                fRejected, us);
-            if (found >= 0)
-            {
-                ex = fx;
-                ey = fy;
-                ez = fz;
-                why = fmt::format("{:.0f} yd of walk from ({:.1f}, {:.1f}, {:.1f}) by the navmesh flood ({}; approach line: {})",
-                    cost[found], x, y, z, floodTally, tally());
+            floodTally = fmt::format("{}flood {} polygons{} within {:.0f} yd, walk reach {:.0f} yd, covered {}, roofed {}, indoor {}, "
+                "no-fly {}, rejected {}, {} us", floodTally.empty() ? "" : floodTally + "; wide ", count, capped ? " (capped)" : "", radius,
+                reach, fCovered, fRoofed, fIndoor, fNoFly, fRejected, us);
+            if (found < 0)
+                return false;
+            ex = fx;
+            ey = fy;
+            ez = fz;
+            why = fmt::format("{:.0f} yd of walk from ({:.1f}, {:.1f}, {:.1f}) by the navmesh flood ({}; approach line: {})",
+                cost[found], x, y, z, floodTally, tally());
+            return true;
+        };
+        if (!startRef)
+            floodTally = "no target polygon";
+        else
+        {
+            floodTally.clear();
+            bool capped = false;
+            if (flood(query, FLOOD_YD, FLOOD_POLYS, capped))
                 return true;
+            if (capped)
+            {
+                struct QueryFree { void operator()(dtNavMeshQuery* q) const { dtFreeNavMeshQuery(q); } };
+                static thread_local std::unique_ptr<dtNavMeshQuery, QueryFree> wide(dtAllocNavMeshQuery());
+                map->LoadGridsInRange(x, y, WIDE_FLOOD_YD);
+                // The map's own query again: the grids just loaded may have added tiles to the mesh it is attached to.
+                query = BotSteer::NavQuery(map, ps, x, y);
+                if (wide && query && dtStatusSucceed(wide->init(query->getAttachedNavMesh(), WIDE_FLOOD_POLYS)))
+                {
+                    if (flood(wide.get(), WIDE_FLOOD_YD, WIDE_FLOOD_POLYS, capped))
+                        return true;
+                }
+                else
+                    floodTally += "; wide flood: no query";
             }
             if (!capped)
             {
