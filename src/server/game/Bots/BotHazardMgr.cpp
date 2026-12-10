@@ -1870,6 +1870,28 @@ std::vector<BotHazard::EscapeSpot> BotHazard::ChooseLeastBadSpots(EscapeQuery co
     return spots;
 }
 
+namespace
+{
+    /// Whether the straight walk from the bot to (x, y) passes through a ground shape of `query` that the bot stands
+    /// outside.
+    bool WalkCrossesOtherShape(BotHazard::EscapeQuery const& query, float x, float y)
+    {
+        float const sx = x - query.BotX;
+        float const sy = y - query.BotY;
+        float const lengthSq = sx * sx + sy * sy;
+        for (BotHazard::EscapeShape const& shape : query.Shapes)
+        {
+            if (shape.Frontal || std::hypot(query.BotX - shape.X, query.BotY - shape.Y) <= shape.Radius)
+                continue;
+            float t = lengthSq > 0.0f ? ((shape.X - query.BotX) * sx + (shape.Y - query.BotY) * sy) / lengthSq : 0.0f;
+            t = std::clamp(t, 0.0f, 1.0f);
+            if (std::hypot(query.BotX + t * sx - shape.X, query.BotY + t * sy - shape.Y) < shape.Radius)
+                return true;
+        }
+        return false;
+    }
+}
+
 BotHazard::EscapeChoice BotHazard::ChooseEscapeSpot(EscapeQuery const& query)
 {
     EscapeChoice choice;
@@ -1888,9 +1910,12 @@ BotHazard::EscapeChoice BotHazard::ChooseEscapeSpot(EscapeQuery const& query)
         spot.Travel = std::hypot(x - query.BotX, y - query.BotY);
         spot.VictimYd = query.HasVictim ? std::hypot(x - query.VictimX, y - query.VictimY) : 0.0f;
         spot.KeepsPosture = KeepsEscapePosture(query, x, y);
-        // A spot the posture keeps outranks every spot it does not, whatever the travel.
+        // A spot the posture keeps outranks every spot it does not, whatever the travel. Among those, a spot whose
+        // straight walk crosses another ground shape (one the bot stands outside) comes after every spot whose walk
+        // does not: the walk round that shape starts inside the one being left, or runs through it.
         float const postureRank = spot.KeepsPosture ? 0.0f : 10000.0f;
-        ranked.push_back({ postureRank + spot.Travel - bonus, spot });
+        float const crossRank = WalkCrossesOtherShape(query, x, y) ? 1000.0f : 0.0f;
+        ranked.push_back({ postureRank + crossRank + spot.Travel - bonus, spot });
     };
 
     // Today's point first: its direction is the one the manoeuvre has always used.
