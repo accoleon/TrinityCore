@@ -1,0 +1,24 @@
+# rf-zonein - a human tank joins raid finder wing 3319 (The Tomb of Ula'tek) beside the queued bot raid,
+# accepts the proposal and zones into map 3004; the client's own LFG state is read after the zone-in.
+# Preconditions: Andra (Protection, item level >= 273, no Deserter) is in world on the slice client and
+# the 24 raiding bots of stage/rec-tk.stage are queued for 3319 (Bot.Raid.Enabled = 1).
+wth-char Andra
+# the client-side event log: every LFG_UPDATE / system chat / UI info message with GetLFGMode(3,3319)
+expect 'eval WL={} WF=WF or CreateFrame("Frame") WF:SetScript("OnEvent",function(_,e,a,b) WL[#WL+1]=e.." "..tostring(b or a).." "..tostring(GetLFGMode(3,3319)) end) return {n=#WL}' 'results[0].n' == 0
+expect 'eval for _,e in ipairs({"LFG_UPDATE","CHAT_MSG_SYSTEM","UI_INFO_MESSAGE"}) do WF:RegisterEvent(e) end return {g=IsInGroup()}' 'results[0].g' == false
+# JoinSingleLFG and AcceptProposal need a hardware event: a typed /run is one
+type /run SetLFGRoles(false,true,false,false) JoinSingleLFG(3,3319)
+sleep 6
+type /run AcceptProposal()
+wait-log 'CMSG_DF_GET_JOIN_STATUS \[Player: Andra' 1 120
+sleep 8
+expect 'eval return {m=GetLFGMode(3,3319)}' 'results[0].m' == 'lfgparty'
+expect 'eval return {n=#{GetLFGQueueStats(3)}}' 'results[0].n' == 0
+expect 'eval return {v=IsInLFGDungeon()}' 'results[0].v' == true
+expect 'eval return {v=IsPartyLFG()}' 'results[0].v' == true
+expect 'eval return {v=select(8,GetInstanceInfo())}' 'results[0].v' == 3004
+# "You are now queued in the Raid Finder." once - at the join - and never again after the zone-in
+expect 'eval local n=0 for _,l in ipairs(WL) do if l:find("now queued") then n=n+1 end end return {n=n}' 'results[0].n' == 1
+# no LFG_UPDATE after the proposal turned the mode into lfgparty puts it back to suspended/queued
+expect 'eval local p,b=false,0 for _,l in ipairs(WL) do if l:find("lfgparty$") then p=true elseif p then b=b+1 end end return {b=b}' 'results[0].b' == 0
+expect 'eval return {wl=WL}' '$ok' == 1
