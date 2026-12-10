@@ -1,0 +1,219 @@
+# Dummy windows: run 55 fury.stage (Fury, provisioned raid gear) and run 55 dummy.stage's Affliction warlocks (suffix k*),
+# run 54 dummy.stage (Windwalker, Elemental). Every warlock fights Raider's Training Dummy 850249, so the other dummies within
+# Dark Harvest's and Darkglare's 100 yd stay undotted and out of combat (the strike_hazard gate case).
+defaults
+  level 90
+  goal none
+
+bot Hrwarrka haranir alliance male warrior fury
+  spec fury
+  gear provision dps raid
+  at 0 -8744.5 363.5 101.4
+  .bots teleport Hrwarrka -8744.5 363.5 101.4 0
+  .bots target Hrwarrka victim spawn 850249
+
+bot Hrwarrkb haranir alliance male warrior fury
+  spec fury
+  gear provision dps raid
+  at 0 -8748.0 363.5 101.4
+  .bots teleport Hrwarrkb -8748.0 363.5 101.4 0
+  .bots target Hrwarrkb victim spawn 850249
+
+bot Joelka human male warlock affliction
+  spec affliction
+  talents CkQAAAAAAAAAAAAAAAAAAAAAAwMmZGNbMMzMzsMAAAzMLzyMzsMGAwCMwsY0YGAzCYZAAAYGAAYmBzMjxsZmhZGzMjBzMzAAMDMA
+  .bots give Joelka 271546 1 0 6652;12846;13692;13696;13698 0
+  .bots give Joelka 272228 1 0 6652;12845;13668 1
+  .bots give Joelka 271544 1 0 1558;6652;12841;13694;13697 2
+  .bots give Joelka 271549 1 0 1574;6652;12846;13690;13698 4
+  .bots give Joelka 272237 1 0 6652;12842;13662;13696 5
+  .bots give Joelka 271545 1 0 1574;6652;12846;13693;13698 6
+  .bots give Joelka 272232 1 0 6652;12838;13662 7
+  .bots give Joelka 272238 1 0 6652;12842;13662;13696 8
+  .bots give Joelka 271547 1 0 6652;12842;13691;13697 9
+  .bots give Joelka 272150 1 0 6652;12846;13668 10
+  .bots give Joelka 251513 1 0 8960;12214;12497;13667;13751;13836;14001 11
+  .bots give Joelka 251792 1 0 6652;12846 12
+  .bots give Joelka 274493 1 0 6652;12844 13
+  .bots give Joelka 272226 1 0 6652;12846;13662 14
+  .bots give Joelka 272266 1 0 6652;12846 15
+  .bots give Joelka 272275 1 0 6652;12846 16
+  at 0 -8747 358.6 101.4
+  .bots teleport Joelka -8747 358.6 101.4 0
+  .bots target Joelka victim spawn 850249
+
+bot Joelkb human male warlock affliction
+  spec affliction
+  talents CkQAAAAAAAAAAAAAAAAAAAAAAwMmZGNbMMzMzsMAAAzMLzyMzsMGAwCMwsY0YGAzCYZAAAYGAAYmBzMjxsZmhZGzMjBzMzAAMDMA
+  .bots give Joelkb 271546 1 0 6652;12846;13692;13696;13698 0
+  .bots give Joelkb 272228 1 0 6652;12845;13668 1
+  .bots give Joelkb 271544 1 0 1558;6652;12841;13694;13697 2
+  .bots give Joelkb 271549 1 0 1574;6652;12846;13690;13698 4
+  .bots give Joelkb 272237 1 0 6652;12842;13662;13696 5
+  .bots give Joelkb 271545 1 0 1574;6652;12846;13693;13698 6
+  .bots give Joelkb 272232 1 0 6652;12838;13662 7
+  .bots give Joelkb 272238 1 0 6652;12842;13662;13696 8
+  .bots give Joelkb 271547 1 0 6652;12842;13691;13697 9
+  .bots give Joelkb 272150 1 0 6652;12846;13668 10
+  .bots give Joelkb 251513 1 0 8960;12214;12497;13667;13751;13836;14001 11
+  .bots give Joelkb 251792 1 0 6652;12846 12
+  .bots give Joelkb 274493 1 0 6652;12844 13
+  .bots give Joelkb 272226 1 0 6652;12846;13662 14
+  .bots give Joelkb 272266 1 0 6652;12846 15
+  .bots give Joelkb 272275 1 0 6652;12846 16
+  at 0 -8744 358.0 101.4
+  .bots teleport Joelkb -8744 358.0 101.4 0
+  .bots target Joelkb victim spawn 850249
+
+bot Joelkc human male warlock affliction
+  spec affliction
+  talents CkQAAAAAAAAAAAAAAAAAAAAAAwMzMzoZhhZmZmlBAAYmZZ2mZmlxAAjllBGwAmhtADbDAAAzAAAYmhZmxgZYmZmZGDmZmZAAzAD
+  .bots give Joelkc 271546 1 0 6652;12846;13692;13696;13698 0
+  .bots give Joelkc 272228 1 0 6652;12845;13668 1
+  .bots give Joelkc 271544 1 0 1558;6652;12841;13694;13697 2
+  .bots give Joelkc 271549 1 0 1574;6652;12846;13690;13698 4
+  .bots give Joelkc 272237 1 0 6652;12842;13662;13696 5
+  .bots give Joelkc 271545 1 0 1574;6652;12846;13693;13698 6
+  .bots give Joelkc 272232 1 0 6652;12838;13662 7
+  .bots give Joelkc 272238 1 0 6652;12842;13662;13696 8
+  .bots give Joelkc 271547 1 0 6652;12842;13691;13697 9
+  .bots give Joelkc 272150 1 0 6652;12846;13668 10
+  .bots give Joelkc 251513 1 0 8960;12214;12497;13667;13751;13836;14001 11
+  .bots give Joelkc 251792 1 0 6652;12846 12
+  .bots give Joelkc 274493 1 0 6652;12844 13
+  .bots give Joelkc 272226 1 0 6652;12846;13662 14
+  .bots give Joelkc 272266 1 0 6652;12846 15
+  .bots give Joelkc 272275 1 0 6652;12846 16
+  at 0 -8749 358.3 101.4
+  .bots teleport Joelkc -8749 358.3 101.4 0
+  .bots target Joelkc victim spawn 850249
+
+bot Joelkd human male warlock affliction
+  spec affliction
+  talents CkQAAAAAAAAAAAAAAAAAAAAAAwMzMzoZhhZmZmlBAAYmZZ2mZmlxAAjllBGwAmhtADbDAAAzAAAYmhZmxgZYmZmZGDmZmZAAzAD
+  .bots give Joelkd 271546 1 0 6652;12846;13692;13696;13698 0
+  .bots give Joelkd 272228 1 0 6652;12845;13668 1
+  .bots give Joelkd 271544 1 0 1558;6652;12841;13694;13697 2
+  .bots give Joelkd 271549 1 0 1574;6652;12846;13690;13698 4
+  .bots give Joelkd 272237 1 0 6652;12842;13662;13696 5
+  .bots give Joelkd 271545 1 0 1574;6652;12846;13693;13698 6
+  .bots give Joelkd 272232 1 0 6652;12838;13662 7
+  .bots give Joelkd 272238 1 0 6652;12842;13662;13696 8
+  .bots give Joelkd 271547 1 0 6652;12842;13691;13697 9
+  .bots give Joelkd 272150 1 0 6652;12846;13668 10
+  .bots give Joelkd 251513 1 0 8960;12214;12497;13667;13751;13836;14001 11
+  .bots give Joelkd 251792 1 0 6652;12846 12
+  .bots give Joelkd 274493 1 0 6652;12844 13
+  .bots give Joelkd 272226 1 0 6652;12846;13662 14
+  .bots give Joelkd 272266 1 0 6652;12846 15
+  .bots give Joelkd 272275 1 0 6652;12846 16
+  at 0 -8751 357.8 101.4
+  .bots teleport Joelkd -8751 357.8 101.4 0
+  .bots target Joelkd victim spawn 850249
+
+bot Anderska human male monk windwalker
+  spec windwalker
+  .bots give Anderska 271519 1 0 1571;6652;12849;13692;13696;13698 0
+  .bots give Anderska 272229 1 0 6652;12854;13668 1
+  .bots give Anderska 271517 1 0 1587;6652;12854;13440;13694;13697 2
+  .bots give Anderska 271522 1 0 6652;12854;13690;13698 4
+  .bots give Anderska 271516 1 0 1564;6652;12851;13696 5
+  .bots give Anderska 271518 1 0 1564;6652;12851;13440;13693;13698 6
+  .bots give Anderska 244569 1 0 8793;8960;12214;12384;12497;13667;13751;13836;14001 7
+  .bots give Anderska 244576 1 0 8790;12214;12497;12715;13667;13696;13751;13835;14001 8
+  .bots give Anderska 271520 1 0 6652;12852;13440;13691;13697 9
+  .bots give Anderska 240949 1 0 8792;12214;12497;13667;13751;13836;14001 10
+  .bots give Anderska 159459 1 0 6652;12699;12851;13440;13668 11
+  .bots give Anderska 270164 1 0 6652;12854;13333 12
+  .bots give Anderska 273796 1 0 6652;12699;12851;13440 13
+  .bots give Anderska 251190 1 0 6652;12699;12850;13440;13662 14
+  .bots give Anderska 268215 1 0 6652;12854;13333;13846 15
+  at 0 -8746.2 335.5 101.4
+  .bots teleport Anderska -8746.2 335.5 101.4 0
+  .bots target Anderska victim spawn 850244
+
+bot Anderskb human male monk windwalker
+  spec windwalker
+  .bots give Anderskb 271519 1 0 1571;6652;12849;13692;13696;13698 0
+  .bots give Anderskb 272229 1 0 6652;12854;13668 1
+  .bots give Anderskb 271517 1 0 1587;6652;12854;13440;13694;13697 2
+  .bots give Anderskb 271522 1 0 6652;12854;13690;13698 4
+  .bots give Anderskb 271516 1 0 1564;6652;12851;13696 5
+  .bots give Anderskb 271518 1 0 1564;6652;12851;13440;13693;13698 6
+  .bots give Anderskb 244569 1 0 8793;8960;12214;12384;12497;13667;13751;13836;14001 7
+  .bots give Anderskb 244576 1 0 8790;12214;12497;12715;13667;13696;13751;13835;14001 8
+  .bots give Anderskb 271520 1 0 6652;12852;13440;13691;13697 9
+  .bots give Anderskb 240949 1 0 8792;12214;12497;13667;13751;13836;14001 10
+  .bots give Anderskb 159459 1 0 6652;12699;12851;13440;13668 11
+  .bots give Anderskb 270164 1 0 6652;12854;13333 12
+  .bots give Anderskb 273796 1 0 6652;12699;12851;13440 13
+  .bots give Anderskb 251190 1 0 6652;12699;12850;13440;13662 14
+  .bots give Anderskb 268215 1 0 6652;12854;13333;13846 15
+  at 0 -8744.2 334.5 101.4
+  .bots teleport Anderskb -8744.2 334.5 101.4 0
+  .bots target Anderskb victim spawn 850244
+
+bot Anderskc human male monk windwalker
+  spec windwalker
+  .bots give Anderskc 271519 1 0 1571;6652;12849;13692;13696;13698 0
+  .bots give Anderskc 272229 1 0 6652;12854;13668 1
+  .bots give Anderskc 271517 1 0 1587;6652;12854;13440;13694;13697 2
+  .bots give Anderskc 271522 1 0 6652;12854;13690;13698 4
+  .bots give Anderskc 271516 1 0 1564;6652;12851;13696 5
+  .bots give Anderskc 271518 1 0 1564;6652;12851;13440;13693;13698 6
+  .bots give Anderskc 244569 1 0 8793;8960;12214;12384;12497;13667;13751;13836;14001 7
+  .bots give Anderskc 244576 1 0 8790;12214;12497;12715;13667;13696;13751;13835;14001 8
+  .bots give Anderskc 271520 1 0 6652;12852;13440;13691;13697 9
+  .bots give Anderskc 240949 1 0 8792;12214;12497;13667;13751;13836;14001 10
+  .bots give Anderskc 159459 1 0 6652;12699;12851;13440;13668 11
+  .bots give Anderskc 270164 1 0 6652;12854;13333 12
+  .bots give Anderskc 273796 1 0 6652;12699;12851;13440 13
+  .bots give Anderskc 251190 1 0 6652;12699;12850;13440;13662 14
+  .bots give Anderskc 268215 1 0 6652;12854;13333;13846 15
+  at 0 -8724.3 364.6 101.4
+  .bots teleport Anderskc -8724.3 364.6 101.4 0
+  .bots target Anderskc victim spawn 850245
+
+bot Argyllka dwarf male shaman elemental
+  spec elemental
+  .bots give Argyllka 271483 1 0 1561;6652;12850;13440;13692;13696;13698 0
+  .bots give Argyllka 272229 1 0 6652;12852;13668 1
+  .bots give Argyllka 271481 1 0 6652;12854;13694;13697 2
+  .bots give Argyllka 271486 1 0 6652;12854;13690;13698 4
+  .bots give Argyllka 272253 1 0 6652;12853;13662;13696 5
+  .bots give Argyllka 271482 1 0 6652;12851;13334;13693;13698 6
+  .bots give Argyllka 272248 1 0 6652;12854;13662 7
+  .bots give Argyllka 272254 1 0 6652;12852;13662;13696 8
+  .bots give Argyllka 271484 1 0 6652;12852;13691;13697 9
+  .bots give Argyllka 272147 1 0 6652;12852;13668 10
+  .bots give Argyllka 272148 1 0 6652;12850;13668 11
+  .bots give Argyllka 270167 1 0 6652;12852;13333 12
+  .bots give Argyllka 274495 1 0 6652;12851 13
+  .bots give Argyllka 251190 1 0 6652;12699;12852;13440;13662 14
+  .bots give Argyllka 272266 1 0 6652;12854 15
+  .bots give Argyllka 272276 1 0 6652;12854 16
+  at 0 -8747 358.6 101.4
+  .bots teleport Argyllka -8747 358.6 101.4 0
+  .bots target Argyllka victim spawn 850249
+
+bot Argyllkb dwarf male shaman elemental
+  spec elemental
+  .bots give Argyllkb 271483 1 0 1561;6652;12850;13440;13692;13696;13698 0
+  .bots give Argyllkb 272229 1 0 6652;12852;13668 1
+  .bots give Argyllkb 271481 1 0 6652;12854;13694;13697 2
+  .bots give Argyllkb 271486 1 0 6652;12854;13690;13698 4
+  .bots give Argyllkb 272253 1 0 6652;12853;13662;13696 5
+  .bots give Argyllkb 271482 1 0 6652;12851;13334;13693;13698 6
+  .bots give Argyllkb 272248 1 0 6652;12854;13662 7
+  .bots give Argyllkb 272254 1 0 6652;12852;13662;13696 8
+  .bots give Argyllkb 271484 1 0 6652;12852;13691;13697 9
+  .bots give Argyllkb 272147 1 0 6652;12852;13668 10
+  .bots give Argyllkb 272148 1 0 6652;12850;13668 11
+  .bots give Argyllkb 270167 1 0 6652;12852;13333 12
+  .bots give Argyllkb 274495 1 0 6652;12851 13
+  .bots give Argyllkb 251190 1 0 6652;12699;12852;13440;13662 14
+  .bots give Argyllkb 272266 1 0 6652;12854 15
+  .bots give Argyllkb 272276 1 0 6652;12854 16
+  at 0 -8744 358.0 101.4
+  .bots teleport Argyllkb -8744 358.0 101.4 0
+  .bots target Argyllkb victim spawn 850249

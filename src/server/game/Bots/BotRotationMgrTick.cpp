@@ -4860,14 +4860,16 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
             float const areaRadius = BotDungeonMgr::EnemyAreaRadius(castInfo, bot, casterCentered);
             Unit const* const centre = casterCentered || castTarget == bot ? static_cast<Unit const*>(bot) : castTarget;
             if (areaRadius > 0.0f && !sBotDungeonMgr->AreaOpenAllowed(bot, centre->GetPositionX(), centre->GetPositionY(),
-                    centre->GetPositionZ(), areaRadius, "rotation_area", castInfo->Id))
+                    centre->GetPositionZ(), areaRadius, "rotation_area", castInfo->Id, true, bot, castTarget))
             {
                 noteBlocked("only_tank_opens", castId, rule.Line);
                 continue;
             }
         }
         // ... nor where its area reaches the body of a creature that is not hostile and must not be fought
-        // (BotAggroMap::IsStrikeHazard): the area lands on it and starts that fight.
+        // (BotAggroMap::IsStrikeHazard): the area lands on it and starts that fight. A creature the spell's own area
+        // selection drops (`BotDungeonMgr::AreaSelects`: Dark Harvest and Darkglare reach only the caster's dotted enemies)
+        // is not reached.
         {
             bool casterCentered = false;
             float const areaRadius = BotDungeonMgr::EnemyAreaRadius(castInfo, bot, casterCentered);
@@ -4882,7 +4884,8 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
                 Creature const* hazard = nullptr;
                 for (Creature const* c : around)
                     if (c != castTarget && BotAggroMap::IsStrikeHazard(c, bot, above)
-                        && centre->GetExactDist(c) <= areaRadius + c->GetCombatReach() + 1.0f)
+                        && centre->GetExactDist(c) <= areaRadius + c->GetCombatReach() + 1.0f
+                        && BotDungeonMgr::AreaSelects(bot, castInfo, castTarget, const_cast<Creature*>(c)))
                     {
                         hazard = c;
                         break;

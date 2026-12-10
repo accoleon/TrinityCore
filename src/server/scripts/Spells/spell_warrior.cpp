@@ -2801,7 +2801,14 @@ class spell_warr_master_of_warfare : public AuraScript
 // Executioner itself.
 enum WarriorSlayersDominance
 {
-    SPELL_WARRIOR_SLAYERS_STRIKE                    = 445579
+    SPELL_WARRIOR_SLAYERS_STRIKE                    = 445579,
+    SPELL_WARRIOR_IMMINENT_DEMISE_TALENT            = 444769,
+    SPELL_WARRIOR_IMMINENT_DEMISE_BUFF              = 445606,
+    SPELL_WARRIOR_REAP_THE_STORM_TALENT             = 444775,
+    SPELL_WARRIOR_REAP_THE_STORM_DAMAGE             = 446005,
+    SPELL_WARRIOR_UNRELENTING_ONSLAUGHT             = 444780,
+    SPELL_WARRIOR_EXECUTIONER                       = 445584,
+    SPELL_WARRIOR_BLADESTORM_SLAYER                 = 446035
 };
 
 // 444767 - Slayer's Dominance
@@ -2841,12 +2848,85 @@ class spell_warr_slayers_dominance : public AuraScript
             .TriggerFlags = TRIGGERED_FULL_MASK,
             .TriggeringSpell = eventInfo.GetProcSpell()
         });
+
+        // Imminent Demise 444769: every EFFECT_0 (3) Slayer's Strikes grant Sudden Death, when the warrior has Sudden Death.
+        if (AuraEffect const* imminentDemise = caster->GetAuraEffect(SPELL_WARRIOR_IMMINENT_DEMISE_TALENT, EFFECT_0))
+        {
+            if (!caster->HasAura(SPELL_WARRIOR_SUDDEN_DEATH))
+                return;
+            if (++_slayersStrikes < std::max(1, imminentDemise->GetAmountAsInt()))
+                return;
+            _slayersStrikes = 0;
+            caster->CastSpell(caster, SPELL_WARRIOR_SUDDEN_DEATH_BUFF, CastSpellExtraArgsInit{
+                .TriggerFlags = TRIGGERED_FULL_MASK,
+                .TriggeringSpell = eventInfo.GetProcSpell()
+            });
+        }
     }
 
     void Register() override
     {
         DoCheckProc += AuraCheckProcFn(spell_warr_slayers_dominance::CheckProc);
         OnEffectProc += AuraEffectProcFn(spell_warr_slayers_dominance::HandleProc, EFFECT_0, SPELL_AURA_PROC_TRIGGER_SPELL);
+    }
+
+    int32 _slayersStrikes = 0;
+};
+
+// 52437 - Sudden Death (buff), spent by Execute
+// Imminent Demise 444769: each use adds a stack of 445606 (the next Bladestorm strikes once more) and has an EFFECT_1 % chance
+// to trigger Reap the Storm 446005 (EFFECT_2 % effectiveness). Unrelenting Onslaught 444780: each use reduces Bladestorm's
+// cooldown by EFFECT_0 seconds per stack of Executioner 445584.
+class spell_warr_sudden_death_spent : public AuraScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellEffect({ { SPELL_WARRIOR_IMMINENT_DEMISE_TALENT, EFFECT_2 }, { SPELL_WARRIOR_UNRELENTING_ONSLAUGHT, EFFECT_0 } })
+            && ValidateSpellInfo({ SPELL_WARRIOR_IMMINENT_DEMISE_BUFF, SPELL_WARRIOR_REAP_THE_STORM_TALENT, SPELL_WARRIOR_REAP_THE_STORM_DAMAGE,
+                SPELL_WARRIOR_EXECUTIONER, SPELL_WARRIOR_BLADESTORM_SLAYER, SPELL_WARRIOR_BLADESTORM });
+    }
+
+    void HandleProc(ProcEventInfo& eventInfo) const
+    {
+        Unit* warrior = GetTarget();
+        if (warrior->HasAura(SPELL_WARRIOR_IMMINENT_DEMISE_TALENT))
+        {
+            warrior->CastSpell(warrior, SPELL_WARRIOR_IMMINENT_DEMISE_BUFF, CastSpellExtraArgsInit{
+                .TriggerFlags = TRIGGERED_FULL_MASK
+            });
+            AuraEffect const* chance = warrior->GetAuraEffect(SPELL_WARRIOR_IMMINENT_DEMISE_TALENT, EFFECT_1);
+            AuraEffect const* effectiveness = warrior->GetAuraEffect(SPELL_WARRIOR_IMMINENT_DEMISE_TALENT, EFFECT_2);
+            if (warrior->HasAura(SPELL_WARRIOR_REAP_THE_STORM_TALENT) && chance && effectiveness && roll_chance(chance->GetAmountAsInt()))
+            {
+                CastSpellExtraArgs args(TRIGGERED_FULL_MASK);
+                args.SetTriggeringSpell(eventInfo.GetProcSpell());
+                if (effectiveness->GetAmountAsInt() != 100)
+                    args.AddSpellBP0(CalculatePct(sSpellMgr->AssertSpellInfo(SPELL_WARRIOR_REAP_THE_STORM_DAMAGE,
+                        GetCastDifficulty())->GetEffect(EFFECT_0).CalcValue(warrior), effectiveness->GetAmount()));
+                warrior->CastSpell(warrior, SPELL_WARRIOR_REAP_THE_STORM_DAMAGE, args);
+            }
+        }
+
+        if (AuraEffect const* onslaught = warrior->GetAuraEffect(SPELL_WARRIOR_UNRELENTING_ONSLAUGHT, EFFECT_0))
+            if (Aura const* executioner = warrior->GetAura(SPELL_WARRIOR_EXECUTIONER))
+            {
+                Milliseconds const reduction = Seconds(onslaught->GetAmountAsInt() * executioner->GetStackAmount());
+                for (uint32 bladestorm : { uint32(SPELL_WARRIOR_BLADESTORM_SLAYER), uint32(SPELL_WARRIOR_BLADESTORM) })
+                {
+                    SpellInfo const* info = sSpellMgr->AssertSpellInfo(bladestorm, GetCastDifficulty());
+                    if (info->ChargeCategoryId)
+                        warrior->GetSpellHistory()->ModifyChargeRecoveryTime(info->ChargeCategoryId, -reduction);
+                    else
+                        warrior->GetSpellHistory()->ModifyCooldown(info, -reduction);
+                    if (info->ChargeCategoryId)
+                        break;
+                }
+            }
+    }
+
+    void Register() override
+    {
+        AfterProc += AuraProcFn(spell_warr_sudden_death_spent::HandleProc);
     }
 };
 
@@ -2924,6 +3004,7 @@ void AddSC_warrior_spell_scripts()
 {
     RegisterSpellScript(spell_warr_lightning_strikes);
     RegisterSpellScript(spell_warr_slayers_dominance);
+    RegisterSpellScript(spell_warr_sudden_death_spent);
     RegisterSpellScript(spell_warr_anger_management_proc);
     RegisterSpellScript(spell_warr_ashen_juggernaut);
     RegisterSpellScript(spell_warr_avatar);

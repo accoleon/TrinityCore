@@ -575,25 +575,30 @@ class spell_warl_create_healthstone : public SpellScript
     }
 };
 
+// Keeps only the enemies carrying the caster's Agony, Corruption, Wither or Unstable Affliction.
+static void KeepAfflictedTargets(std::list<WorldObject*>& targets, ObjectGuid const& casterGuid)
+{
+    targets.remove_if([&casterGuid](WorldObject const* object)
+    {
+        Unit const* target = object->ToUnit();
+        if (!target)
+            return true;
+
+        for (uint32 dot : { SPELL_WARLOCK_AGONY, SPELL_WARLOCK_CORRUPTION_DAMAGE, SPELL_WARLOCK_WITHER_PERIODIC, SPELL_WARLOCK_UNSTABLE_AFFLICTION })
+            if (target->HasAura(dot, casterGuid))
+                return false;
+        return true;
+    });
+}
+
 // 1257065 - Dark Harvest
 class spell_warl_dark_harvest_damage : public SpellScript
 {
     // Dark Harvest consumes "each target afflicted by your damaging periodic effects": the 100 yd area keeps only the
-    // enemies carrying the caster's Agony, Corruption, Wither or Unstable Affliction.
+    // enemies carrying the caster's damaging periodic effects.
     void FilterTargets(std::list<WorldObject*>& targets) const
     {
-        ObjectGuid const casterGuid = GetCaster()->GetGUID();
-        targets.remove_if([casterGuid](WorldObject const* object)
-        {
-            Unit const* target = object->ToUnit();
-            if (!target)
-                return true;
-
-            for (uint32 dot : { SPELL_WARLOCK_AGONY, SPELL_WARLOCK_CORRUPTION_DAMAGE, SPELL_WARLOCK_WITHER_PERIODIC, SPELL_WARLOCK_UNSTABLE_AFFLICTION })
-                if (target->HasAura(dot, casterGuid))
-                    return false;
-            return true;
-        });
+        KeepAfflictedTargets(targets, GetCaster()->GetGUID());
     }
 
     void Register() override
@@ -1359,6 +1364,22 @@ class spell_warl_summon_darkglare_malefic_grasp : public SpellScript
     void Register() override
     {
         AfterCast += SpellCastFn(spell_warl_summon_darkglare_malefic_grasp::Apply);
+    }
+};
+
+// 205180 - Summon Darkglare
+// EFFECT_1 is a 100 yd enemy area dummy left from the damage over time extension the spell no longer has: it reaches only
+// the enemies afflicted by the caster's damaging periodic effects, so it puts no other creature in combat.
+class spell_warl_summon_darkglare_afflicted : public SpellScript
+{
+    void FilterTargets(std::list<WorldObject*>& targets) const
+    {
+        KeepAfflictedTargets(targets, GetCaster()->GetGUID());
+    }
+
+    void Register() override
+    {
+        OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(spell_warl_summon_darkglare_afflicted::FilterTargets, EFFECT_1, TARGET_UNIT_DEST_AREA_ENEMY);
     }
 };
 
@@ -3294,6 +3315,7 @@ void AddSC_warlock_spell_scripts()
     RegisterSpellScriptWithArgs(spell_warl_t4_2p_bonus<SPELL_WARLOCK_SHADOWFLAME>, "spell_warl_t4_2p_bonus_fire");
     RegisterSpellScript(spell_warl_unstable_affliction);
     RegisterSpellScript(spell_warl_summon_darkglare_malefic_grasp);
+    RegisterSpellScript(spell_warl_summon_darkglare_afflicted);
     RegisterSpellScript(spell_warl_vile_taint);
     RegisterSpellScript(spell_warl_volatile_agony);
     RegisterSpellScript(spell_warl_agony_soul_shard);

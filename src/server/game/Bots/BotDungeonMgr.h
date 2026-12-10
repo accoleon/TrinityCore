@@ -234,10 +234,17 @@ public:
     /// committed pack stands within \a radius (plus its combat reach and `BOT_DUNGEON_AREA_OPEN_MARGIN`) of (\a x,
     /// \a y, \a z): the spell would open on it. A refusal writes the throttled `Group.pull.open_refused` row (\a kind,
     /// \a spellId) unless \a log is false.
-    bool AreaOpenAllowed(Player* bot, float x, float y, float z, float radius, char const* kind, uint32 spellId, bool log = true);
+    /// When \a caster is given, a creature the spell's own area target selection would drop (`AreaSelects`) is not counted.
+    bool AreaOpenAllowed(Player* bot, float x, float y, float z, float radius, char const* kind, uint32 spellId, bool log = true,
+        Unit* caster = nullptr, Unit* explicitTarget = nullptr);
     /// The largest radius of \a spell's area effects that select enemies (0 when it has none) for
     /// \a caster; \a casterCentered: that area is centred on the caster rather than on its target.
     static float EnemyAreaRadius(SpellInfo const* spell, WorldObject* caster, bool& casterCentered);
+    /// Whether one of \a spell's enemy area effects (its own or one level of trigger, as `EnemyAreaRadius`) selects
+    /// \a candidate once the spell's scripts have filtered the area's targets: Dark Harvest keeps only the enemies afflicted
+    /// by the caster's damaging periodic effects, so an undotted creature in its radius is never hit. True when no
+    /// script filters the area.
+    static bool AreaSelects(Unit* caster, SpellInfo const* spell, Unit* explicitTarget, Unit* candidate);
     /// False when \a pet is the pet (or guardian) of a bot in a dungeon run and \a spell, an area spell that
     /// selects enemies (its own or a periodic trigger's), would reach a creature `AreaOpenAllowed` refuses (kind
     /// `pet_area`), centred on the pet or on \a target. `PetAI::UpdateAI` skips the autocast for that tick and stops a
