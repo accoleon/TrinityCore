@@ -1,0 +1,4 @@
+log Server.log "'Sszorak' \(DungeonEncounter 3420\) .* closed kill after" >= 3
+log Server.log "'Sszorak' \(DungeonEncounter 3420\) .* closed kill after ([0-9]{1,2}|[12][0-9][0-9]|3[01][0-9]|32[0-4])\.[0-9] s" >= 2
+log Server.log "'Sszorak' \(DungeonEncounter 3420\) .* closed (wipe|interrupted)" == 0
+log Server.log "'Sszorak' \(DungeonEncounter 3420\) .* closed kill .* 0 deaths" >= 3
