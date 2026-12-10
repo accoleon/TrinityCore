@@ -175,7 +175,10 @@ namespace BotQuestDetail
             return (!step.HasMapId || map == step.MapId)
                 && std::hypot(sx - step.WorldX, sy - step.WorldY) <= TURNIN_ENDER_NEAR_POINT_YD;
         };
-        bool found = false;
+        // The out-parameters are written only on success: a caller keeps the point it passed in when an ender spawns
+        // at the step's point, whatever spawn the scan met before that one.
+        BotCreatureSpawnPoint const* nearest = nullptr;
+        uint32 nearestEntry = 0;
         float best = 0.0f;
         for (auto const& [quest, ender] : sObjectMgr->GetCreatureQuestInvolvedRelationReverseBounds(step.QuestId))
             for (BotCreatureSpawnPoint const& spawn : GetCreatureSpawnPoints(ender))
@@ -185,21 +188,24 @@ namespace BotQuestDetail
                 if (spawn.Map != bot->GetMapId())
                     continue;
                 float const d = bot->GetExactDist2d(spawn.X, spawn.Y);
-                if (!found || d < best)
+                if (!nearest || d < best)
                 {
-                    found = true;
+                    nearest = &spawn;
+                    nearestEntry = ender;
                     best = d;
-                    x = spawn.X;
-                    y = spawn.Y;
-                    z = spawn.Z;
-                    entry = ender;
                 }
             }
         for (auto const& [quest, ender] : sObjectMgr->GetGOQuestInvolvedRelationReverseBounds(step.QuestId))
             for (BotWorldIndex::SpawnPos const& spawn : BotWorldIndex::GameObjectSpawns(ender))
                 if (nearPoint(spawn.Map, spawn.X, spawn.Y))
                     return false;
-        return found;
+        if (!nearest)
+            return false;
+        x = nearest->X;
+        y = nearest->Y;
+        z = nearest->Z;
+        entry = nearestEntry;
+        return true;
     }
 
     /// The goto distance test of a completable arrival row: within its `< N` radius (Zygor's default goto

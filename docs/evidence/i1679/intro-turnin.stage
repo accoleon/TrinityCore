@@ -1,0 +1,14 @@
+# Lumenhald's state on 'Midnight Intro & Campaign (Full Zone)': A after the Image credit in Stormwind
+# (step 1), B in Silvermoon with the quest rewarded and the cursor at step 4. Neither has quest 86852 rewarded.
+
+bot Luminara Human Female Paladin Retribution 80
+  quest 91281 complete
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Midnight Intro & Campaign (Full Zone)" step 1
+  at 0 -8629.45 797.07 103.21
+  goal questing
+
+bot Lumbrecht Human Male Paladin Retribution 80
+  quests rewarded 91281
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Midnight Intro & Campaign (Full Zone)" step 3
+  at 0 8271.91 -4645.44 18.75
+  goal questing
