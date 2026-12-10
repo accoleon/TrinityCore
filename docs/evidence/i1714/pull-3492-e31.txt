@@ -1,0 +1,491 @@
+encounter 31: Ula'tek (3492), Raid Finder, map 3004, kill, 5:57 (357.7 s), group 25, started 2026-12-10 08:34:05 PST
+
+Damage done
+player     spec                   role     ilvl  bot    amount     dps  share%  active%  cast/min  deaths  ref_dps  vs_ref  ref_share%  ref_n
+Hrwarrxa   Warrior-Fury           dps     326.9  bot  45576648  127408     9.9     72.4      50.5       0    46316    2.75         3.7     25
+Argyllxa   Shaman-Elemental       dps     327.1  bot  36510706  102064     7.9     64.2      85.0       0    57496    1.78         4.6     20
+Andersxa   Monk-Windwalker        dps     329.3  bot  33279891   93033     7.2     75.7      40.8       0    55873    1.67         4.9     13
+Wgmagexa   Mage-Arcane            dps     328.6  bot  31753442   88766     6.9     73.0      35.7       0    52574    1.69         4.5     37
+Wgwarrxa   Warrior-Arms           dps     330.8  bot  26446628   73931     5.7     72.2      41.4       0    52366    1.41         4.1     24
+Keelorxa   Mage-Frost             dps     331.2  bot  24269003   67843     5.3     73.5      44.6       0    51078    1.33         4.3     23
+Yvesxa     Warlock-Affliction     dps     328.4  bot  23290270   65107     5.0     63.6      83.4       0    56081    1.16         4.9      4
+Benesxa    Paladin-Retribution    dps     328.2  bot  23164271   64755     5.0     66.4      75.1       0    55225    1.17         4.3     51
+Gunnarxa   Paladin-Retribution    dps     328.2  bot  22677522   63394     4.9     66.7      75.6       0    55225    1.15         4.3     51
+Joelxa     Warlock-Affliction     dps     328.4  bot  22374552   62547     4.8     64.4      86.7       0    56081    1.12         4.9      4
+Gregoryxa  Hunter-Marksmanship    dps     330.1  bot  21807111   60961     4.7     73.8     160.0       0    52931    1.15         4.6     16
+Kevynxa    Hunter-BeastMastery    dps     328.4  bot  19381113   54179     4.2     58.7      51.0       0    62261    0.87         5.2     65
+Wgdruidxa  Druid-Balance          dps     329.9  bot  17476898   48856     3.8     71.0      45.8       0    51552    0.95         4.7     23
+Wghuntxa   Hunter-Survival        dps     327.3  bot  16882805   47195     3.7     68.2      54.2       0    58992    0.80         4.9      5
+Maddoxxa   Rogue-Outlaw           dps     327.5  bot  16366007   45751     3.5     70.3      42.8       0    41856    1.09         3.3      8
+Sarsamxa   Druid-Balance          dps     329.9  bot  16113300   45044     3.5     67.6      44.8       0    51552    0.87         4.7     23
+Halseyxa   Warrior-Protection     tank    328.4  bot  14072229   39338     3.0     72.2      58.7       0    60179    0.65         4.7     10
+Kozalxa    Evoker-Devastation     dps     328.5  bot  13913393   38894     3.0     71.7      32.7       0    42651    0.91         3.5      9
+Morgrenxa  DeathKnight-Unholy     dps     327.5  bot  11517414   32197     2.5     53.3      76.8       0    47570    0.68         3.8     23
+Elrondxa   DemonHunter-Vengeance  tank    326.3  bot   5948473   16629     1.3     71.7     103.5       0    24380    0.68         2.0      7
+Jaysonxa   Monk-Mistweaver        healer  327.5  bot   5473025   15300     1.2     60.4      41.8       0     3990    3.83         0.3      8
+Korbanxa   Priest-Discipline      healer  331.1  bot   5024822   14047     1.1     73.8     187.4       0    12823    1.10         1.1     17
+Agdemxa    Shaman-Restoration     healer  328.4  bot   4708589   13163     1.0     85.4      57.4       0     6699    1.97         0.6     28
+Fanleyxa   Paladin-Holy           healer  327.1  bot   2726001    7620     0.6     95.2      71.3       0     4083    1.87         0.4     24
+Zenetxa    Evoker-Preservation    healer  329.9  bot   1506920    4213     0.3     61.1      31.4       0     3060    1.38         0.3     12
+
+Healing done
+player     spec                   role     ilvl     amount     hps  share%  overheal%  ref_hps  vs_ref  ref_share%  ref_ovh%  ref_n
+Fanleyxa   Paladin-Holy           healer  327.1  107117782  299444    51.9       41.0   126334    2.37        15.8      27.1     24
+Jaysonxa   Monk-Mistweaver        healer  327.5   28456305   79549    13.8       23.7    57698    1.38         7.6      19.4      8
+Agdemxa    Shaman-Restoration     healer  328.4   25479634   71227    12.4        8.8   114409    0.62        15.0      19.8     34
+Korbanxa   Priest-Discipline      healer  331.1   21788426   60909    10.6       36.1    74740    0.81        10.5      28.0     17
+Zenetxa    Evoker-Preservation    healer  329.9   13973434   39062     6.8       23.1   100894    0.39        13.6      26.4     13
+Halseyxa   Warrior-Protection     tank    328.4    2092110    5848     1.0        1.0    24435    0.24         2.9      22.1     10
+Elrondxa   DemonHunter-Vengeance  tank    326.3    1082131    3025     0.5       71.9    22805    0.13         2.8      38.0      7
+Keelorxa   Mage-Frost             dps     331.2    1035809    2896     0.5                8430    0.34         1.1       0.6     23
+Morgrenxa  DeathKnight-Unholy     dps     327.5     945222    2642     0.5                5696    0.46         0.8      68.5     23
+Andersxa   Monk-Windwalker        dps     329.3     943560    2638     0.5        3.8     4447    0.59         0.6      10.0     13
+Sarsamxa   Druid-Balance          dps     329.9     752919    2105     0.4       37.3     5240    0.40         0.7      14.3     23
+Wgdruidxa  Druid-Balance          dps     329.9     628782    1758     0.3       48.2     5240    0.34         0.7      14.3     23
+Benesxa    Paladin-Retribution    dps     328.2     508795    1422     0.2       19.4     9142    0.16         1.2      16.6     51
+Wgwarrxa   Warrior-Arms           dps     330.8     494535    1382     0.2        4.7     6963    0.20         1.0      14.6     24
+Yvesxa     Warlock-Affliction     dps     328.4     381517    1067     0.2       33.9    12320    0.09         1.7      21.7      4
+Joelxa     Warlock-Affliction     dps     328.4     335924     939     0.2       27.2    12320    0.08         1.7      21.7      4
+Gunnarxa   Paladin-Retribution    dps     328.2     272865     763     0.1       16.3     9142    0.08         1.2      16.6     51
+Hrwarrxa   Warrior-Fury           dps     326.9      11878      33     0.0       58.9     6820    0.00         0.9      23.2     25
+
+Damage taken by player
+player     role      amount  absorbed   dtps  deaths
+Halseyxa   tank    11670217   2893574  32624       0
+Yvesxa     dps      8987066    477211  25123       0
+Korbanxa   healer   8765914    811854  24505       0
+Morgrenxa  dps      8652525   2455962  24188       0
+Maddoxxa   dps      8545205   1618395  23888       0
+Gunnarxa   dps      8489278   1880123  23731       0
+Zenetxa    healer   8426329    936262  23556       0
+Joelxa     dps      8372618    800971  23405       0
+Wgwarrxa   dps      8360806    927730  23372       0
+Argyllxa   dps      8305907    738638  23219       0
+Wgdruidxa  dps      8290176    533799  23175       0
+Kevynxa    dps      8250718    636520  23065       0
+Kozalxa    dps      8242264    913755  23041       0
+Hrwarrxa   dps      8147238    795679  22775       0
+Fanleyxa   healer   8091140    775304  22619       0
+Sarsamxa   dps      8023726    402385  22430       0
+Wghuntxa   dps      8021441   1285131  22424       0
+Benesxa    dps      8006610   1840796  22382       0
+Gregoryxa  dps      7860835    599754  21975       0
+Keelorxa   dps      7759569   2181820  21692       0
+Andersxa   dps      7667203   1820354  21433       0
+Agdemxa    healer   7662716    861522  21421       0
+Wgmagexa   dps      7656107    781607  21402       0
+Jaysonxa   healer   7651057   1793491  21388       0
+Elrondxa   tank     7035676   1084273  19668       0
+
+Damage taken by ability (top 10)
+  spell  ability               attacker         amount  share%  absorbed  hits  max_hit  victims
+1286835  Necrotic Vapors       Ula'tek       157866385    76.3  25000372  8588    28366       25
+1287265  Spectral Coils        entry 267679   23954210    11.6   1763945   169   208235       25
+1307367  Rage of the Shackled  Ula'tek         5956468     2.9    512228    47   148021       24
+      0  Melee                 Ula'tek         4770167     2.3    754843    43   255429        1
+1301122  Mother's Wrath        Ula'tek         4649064     2.2    162332    73    74512       25
+1292403  Caustic Waves         Ula'tek         3586006     1.7    845209   114   148021       14
+1299206  Rattler Slam          Gore Rattle     3140155     1.5    256602   114    31838       25
+1293146  Serpent's Bite        Ula'tek         1311313     0.6    384112    42    35928       23
+1298369  Mother's Wrath        Ula'tek         1085418     0.5    104682    25    46994        1
+1295838  Serpent's Bite        Ula'tek          384179     0.2         0     3   138900        3
+
+Spells (top 10 per player)
+player     kind    source        spell  name                          amount  share%  hits  crit%     avg  casts  ref_share%  ref_used%
+Agdemxa    damage               285452  Lava Burst                   2855715    60.6    30  100.0   95190
+Agdemxa    damage               188196  Lightning Bolt                942921    20.0    12   33.3   78577     12         0.0       46.4
+Agdemxa    damage               188389  Flame Shock                   903030    19.2   187   21.9    4829                8.9       78.6
+Agdemxa    damage                    0  Melee                           6923     0.1    14   28.6     494
+Agdemxa    heal                   1064  Chain Heal                   8310710    32.6   252   25.0   32979     47        24.8       97.1
+Agdemxa    heal                  61295  Riptide                      6521038    25.6   645   27.8   10110     63        12.0       76.5
+Agdemxa    heal                  73921  Healing Rain                 6125763    24.0   769   28.1    7966    110        23.0       97.1
+Agdemxa    heal                  77472  Healing Wave                 1909994     7.5    19   26.3  100526     19
+Agdemxa    heal    pet 3527      52042  Healing Stream Totem         1326651     5.2   143   31.5    9277
+Agdemxa    absorb              1300642  Condensation                  968274     3.8    96    0.0   10086
+Yvesxa     damage              1259790  Unstable Affliction          5497011    23.6   185   34.1   29714     56        16.6       75.0
+Yvesxa     damage               445474  Wither                       4432700    19.0   302   41.7   14678
+Yvesxa     damage                  980  Agony                        3519446    15.1   231   32.9   15236     21        12.2      100.0
+Yvesxa     damage              1278047  Wrath of Nathreza            2251879     9.7    17   35.3  132463
+Yvesxa     damage               445736  Blackened Soul               2166625     9.3   125   19.2   17333
+Yvesxa     damage                48181  Haunt                        1543795     6.6    15   13.3  102920     15        10.5      100.0
+Yvesxa     damage                  686  Shadow Bolt                  1416174     6.1    64   29.7   22128     66
+Yvesxa     damage              1257065  Dark Harvest                 1024966     4.4    18   16.7   56943                3.3       50.0
+Yvesxa     damage              1261153  Malefic Grasp                 685813     2.9    34   50.0   20171      9         3.9       50.0
+Yvesxa     damage               446285  Malevolence                   313354     1.3     3   66.7  104451
+Sarsamxa   damage               194153  Starfire                     6827720    42.4   123   34.1   55510    112         0.0       47.8
+Sarsamxa   damage                78674  Starsurge                    5216005    32.4    54   22.2   96593     56        19.8       95.7
+Sarsamxa   damage               164812  Moonfire                     2481936    15.4   241   28.6   10298
+Sarsamxa   damage               202497  Shooting Stars                757004     4.7    49   24.5   15449     53         9.4       82.6
+Sarsamxa   damage               164815  Sunfire                       563659     3.5    78   20.5    7226                8.6       65.2
+Sarsamxa   damage               394047  Goldrinn's Fang               245109     1.5    13   15.4   18855
+Sarsamxa   damage                    0  Melee                          21867     0.1    18   22.2    1215
+Sarsamxa   heal                 474683  Aessina's Renewal             752919   100.0    12    0.0   62743                0.0        8.7
+Halseyxa   damage                 6572  Revenge                      4831006    34.3   148   35.1   32642    147         9.3       90.0
+Halseyxa   damage               236282  Devastator                   2119845    15.1   215   35.8    9860                9.1       90.0
+Halseyxa   damage               435222  Thunder Blast                1519805    10.8    24   45.8   63325     28
+Halseyxa   damage                23922  Shield Slam                  1478933    10.5    38   34.2   38919     38        25.6      100.0
+Halseyxa   damage                    0  Melee                        1046432     7.4   215   29.8    4867
+Halseyxa   damage               435791  Lightning Strike              897078     6.4    42   16.7   21359                9.9       80.0
+Halseyxa   damage               260798  Execute                       810515     5.8    14   35.7   57894
+Halseyxa   damage               385954  Shield Charge                 651480     4.6     7   42.9   93069
+Halseyxa   damage              1300690  Bloody Rebuke                 622235     4.4    69   42.0    9018
+Halseyxa   damage                 6343  Thunder Clap                   88334     0.6     3    0.0   29445      1        20.2      100.0
+Fanleyxa   damage                25912  Holy Shock                   1063243    39.0    35   40.0   30378
+Fanleyxa   damage              1241413  Hammer of Wrath               769218    28.2    11   45.5   69929     11         6.4       54.2
+Fanleyxa   damage               275773  Judgment                      750741    27.5    21   42.9   35750     21        31.2       95.8
+Fanleyxa   damage                    0  Melee                          87490     3.2    41   36.6    2134
+Fanleyxa   damage                81297  Consecration                   55309     2.0    67   23.9     826    106
+Fanleyxa   heal                  85222  Light of Dawn               59053563    55.1  2771    0.0   21311     81        16.0       83.3
+Fanleyxa   heal                  53652  Beacon of Light             30306141    28.3  2717    0.0   11154               18.3      100.0
+Fanleyxa   heal                  25914  Holy Shock                   6893448     6.4    69   50.7   99905
+Fanleyxa   heal                  19750  Flash of Light               4081667     3.8    94   29.8   43422     94         4.8       54.2
+Fanleyxa   heal                 431381  Dawnlight                    3832229     3.6   301    0.0   12732
+Kevynxa    damage               217200  Barbed Shot                  6721698    34.7   194   58.2   34648     37        13.7       96.9
+Kevynxa    damage                   75  Auto Shot                    2934114    15.1   112   42.0   26197      6         8.4       78.5
+Kevynxa    damage               193455  Cobra Shot                   2567099    13.2    48   70.8   53481     50         8.9       64.6
+Kevynxa    damage  pet 42717    321538  Bloodshed                    1910268     9.9    89    0.0   21464
+Kevynxa    damage  pet 42717     83381  Kill Command                 1466466     7.6    44   45.5   33329
+Kevynxa    damage  pet 42717     17253  Bite                         1022114     5.3    70   47.1   14602     80
+Kevynxa    damage  pet 42717    201754  Stomp                         934607     4.8    66   39.4   14161
+Kevynxa    damage  pet 42717   1264355  Wild Thrash                   850387     4.4    30   53.3   28346
+Kevynxa    damage  pet 42717    344572  Bestial Wrath                 617629     3.2     8   37.5   77204
+Kevynxa    damage  pet 42717         0  Melee                         320827     1.7   100   41.0    3208
+Jaysonxa   damage               468179  Rushing Wind Kick            4059710    74.2    60   26.7   67662                0.0       25.0
+Jaysonxa   damage               457917  Courage of the White Tiger    681629    12.5    19   26.3   35875                5.2       50.0
+Jaysonxa   damage                    0  Melee                         183521     3.4    28   42.9    6554
+Jaysonxa   damage               228649  Blackout Kick                 181890     3.3    18   11.1   10105
+Jaysonxa   damage               100780  Tiger Palm                    160890     2.9    24   25.0    6704     24         0.0       25.0
+Jaysonxa   damage               443038  Celestial Conduit             120645     2.2     5    0.0   24129
+Jaysonxa   damage               100784  Blackout Kick                  84740     1.5     6   50.0   14123      6         8.1       62.5
+Jaysonxa   absorb              1260681  Chi Cocoon                   6508883    22.9   399    0.0   16313
+Jaysonxa   heal                 119611  Renewing Mist                4889071    17.2  1110   27.3    4405                0.0       25.0
+Jaysonxa   heal                 443039  Celestial Conduit            3248907    11.4    78    0.0   41653
+Hrwarrxa   damage               335098  Crushing Blow                8384890    18.4    55   52.7  152453
+Hrwarrxa   damage                    0  Melee                        5261849    11.5   380   30.8   13847
+Hrwarrxa   damage               335100  Crushing Blow                4405989     9.7    55   60.0   80109
+Hrwarrxa   damage                96103  Raging Blow                  4047213     8.9    42   35.7   96362
+Hrwarrxa   damage               445579  Slayer's Strike              2994816     6.6    33   24.2   90752                8.9       60.0
+Hrwarrxa   damage               201363  Rampage                      2358470     5.2   103   37.9   22898
+Hrwarrxa   damage               201364  Rampage                      2166159     4.8   103   43.7   21031
+Hrwarrxa   damage                85384  Raging Blow                  2152240     4.7    42   42.9   51244
+Hrwarrxa   damage               184709  Rampage                      2014852     4.4   104   50.0   19374
+Hrwarrxa   damage               280849  Execute                      1913328     4.2    27   33.3   70864
+Morgrenxa  damage  pet 237409        0  Melee                        6076311    52.8   489   41.7   12426
+Morgrenxa  damage                    0  Melee                        1862389    16.2   135   33.3   13795
+Morgrenxa  damage              1240996  Dread Plague                  598172     5.2    98   38.8    6104                6.1       65.2
+Morgrenxa  damage                47632  Death Coil                    563900     4.9    31   32.3   18190                0.0       26.1
+Morgrenxa  damage                55090  Scourge Strike                395635     3.4    33   36.4   11989     33         0.0       34.8
+Morgrenxa  damage  pet 26125         0  Melee                         373417     3.2   118   33.1    3165
+Morgrenxa  damage              1242172  Necrotic Coil                 368194     3.2    23   39.1   16008
+Morgrenxa  damage              1241171  Dread Plague (Erupt)          301923     2.6     7   14.3   43132
+Morgrenxa  damage               191587  Virulent Plague               268245     2.3   101   38.6    2656                0.0       39.1
+Morgrenxa  damage               433895  Vampiric Strike               249082     2.2    10   30.0   24908     10
+Zenetxa    damage               357209  Fire Breath                   798626    53.0    41   63.4   19479
+Zenetxa    damage               356995  Disintegrate                  311200    20.7    13    7.7   23938      4        10.6       58.3
+Zenetxa    damage               361500  Living Flame                  273679    18.2     3   66.7   91226
+Zenetxa    damage                    0  Melee                          90665     6.0   108   40.7     839
+Zenetxa    damage               362969  Azure Strike                   32750     2.2     3    0.0   10917      3         0.0        8.3
+Zenetxa    heal                 355941  Dream Breath                 6892173    49.3   866    0.0    7959
+Zenetxa    heal                 361509  Living Flame                 2142483    15.3    24   33.3   89270
+Zenetxa    heal                 355916  Emerald Blossom              2027020    14.5    94   47.9   21564     20
+Zenetxa    heal                1256581  Merithra's Blessing           665361     4.8    65    0.0   10236     13         7.4       53.8
+Zenetxa    heal                 363534  Rewind                        639042     4.6   230    0.0    2778      1         0.0       23.1
+Kozalxa    damage               356995  Disintegrate                 5262765    37.8   193   29.5   27268     44        48.5      100.0
+Kozalxa    damage               361500  Living Flame                 2415805    17.4    84   33.3   28760
+Kozalxa    damage               434481  Bombardments                 2024029    14.5    66   34.8   30667                6.8       88.9
+Kozalxa    damage               359077  Eternity Surge               1958227    14.1    46   41.3   42570
+Kozalxa    damage              1265804  Shattering Star              1308854     9.4    45   22.2   29086
+Kozalxa    damage               357209  Fire Breath                   717719     5.2    99   34.3    7250
+Kozalxa    damage               353759  Deep Breath                   152230     1.1     4   50.0   38058
+Kozalxa    damage               441172  Melt Armor                     53150     0.4     3   33.3   17717
+Kozalxa    damage               362969  Azure Strike                   13184     0.1     1    0.0   13184      1
+Kozalxa    damage                    0  Melee                           7430     0.1    12    0.0     619
+Wgwarrxa   damage               260798  Execute                      5150592    19.5    45   71.1  114458
+Wgwarrxa   damage               445579  Slayer's Strike              3961144    15.0    53   47.2   74739               10.7       91.7
+Wgwarrxa   damage                12294  Mortal Strike                3527832    13.3    49   38.8   71997     48        15.7       91.7
+Wgwarrxa   damage                    0  Melee                        3145831    11.9   133   38.3   23653
+Wgwarrxa   damage                 7384  Overpower                    2607050     9.9    44   47.7   59251     44         9.0       54.2
+Wgwarrxa   damage              1269383  Heroic Strike                2002475     7.6    25   40.0   80099     24         0.0        4.2
+Wgwarrxa   damage                 1464  Slam                         1555204     5.9    34   64.7   45741     34
+Wgwarrxa   damage                50622  Bladestorm                   1464080     5.5    39   25.6   37541
+Wgwarrxa   damage               446005  Reap the Storm               1306139     4.9    23   26.1   56789                0.0       33.3
+Wgwarrxa   damage              1300660  Concussive Slam               827690     3.1    56   53.6   14780
+Wghuntxa   damage               186270  Raptor Strike                4058405    24.0    87   29.9   46648     87        28.5      100.0
+Wghuntxa   damage  pet 42722    259277  Kill Command                 2913782    17.3    70   32.9   41625
+Wghuntxa   damage  pet 42722   1251779  Strike As One                2597961    15.4   111   33.3   23405
+Wghuntxa   damage                    0  Melee                        2222412    13.2   117   34.2   18995
+Wghuntxa   damage               265157  Wildfire Bomb                1991171    11.8    31   35.5   64231
+Wghuntxa   damage               269747  Wildfire Bomb                 935681     5.5   137   33.6    6830
+Wghuntxa   damage              1261215  Boomstick                     836416     5.0    20   35.0   41821                7.1       60.0
+Wghuntxa   damage              1266081  Moonlight Chakram             576219     3.4    28   21.4   20579
+Wghuntxa   damage  pet 42722     17253  Bite                          429156     2.5    63   22.2    6812     73
+Wghuntxa   damage  pet 42722         0  Melee                         307753     1.8    91   34.1    3382
+Wgdruidxa  damage               194153  Starfire                     7849040    44.9   130   33.8   60377    119         0.0       47.8
+Wgdruidxa  damage                78674  Starsurge                    5030762    28.8    55   16.4   91468     58        19.8       95.7
+Wgdruidxa  damage               164812  Moonfire                     2356173    13.5   237   24.9    9942
+Wgdruidxa  damage               164815  Sunfire                      1109704     6.3   162   24.1    6850                8.6       65.2
+Wgdruidxa  damage               202497  Shooting Stars                694397     4.0    44   34.1   15782     44         9.4       82.6
+Wgdruidxa  damage               394047  Goldrinn's Fang               426326     2.4    18   33.3   23685
+Wgdruidxa  damage                    0  Melee                          10496     0.1     8   25.0    1312
+Wgdruidxa  heal                 474683  Aessina's Renewal             628782   100.0    12    0.0   52398                0.0        8.7
+Wgmagexa   damage                 7268  Arcane Missiles             10289297    32.4   340   22.6   30263               33.6      100.0
+Wgmagexa   damage              1295924  Prismatic Bolt               8137596    25.6    26   26.9  312984     26        13.7      100.0
+Wgmagexa   damage                44425  Arcane Barrage               5574417    17.6    85   21.2   65581     78        20.6      100.0
+Wgmagexa   damage               153640  Arcane Orb                   2280331     7.2    92   27.2   24786
+Wgmagexa   damage                30451  Arcane Blast                 2006650     6.3    29    6.9   69195     29         7.2       67.6
+Wgmagexa   damage               210833  Touch of the Magi            1152880     3.6     3    0.0  384293                0.0       32.4
+Wgmagexa   damage               449569  Meteorite                     747589     2.4   116   14.7    6445                5.4       70.3
+Wgmagexa   damage               453326  Arcane Surge                  487870     1.5     9    0.0   54208
+Wgmagexa   damage               450461  Pyroblast                     409850     1.3    24    0.0   17077
+Wgmagexa   damage               450499  Arcane Barrage                387401     1.2    27    0.0   14348
+Andersxa   damage               117418  Fists of Fury               10209936    30.7   180   27.8   56722
+Andersxa   damage               185099  Rising Sun Kick              4889696    14.7    43   46.5  113714
+Andersxa   damage               107270  Spinning Crane Kick          3148908     9.5    79   34.2   39860                0.0       30.8
+Andersxa   damage               451839  Dual Threat                  2591154     7.8    24   66.7  107965                0.0       23.1
+Andersxa   damage               100780  Tiger Palm                   1606417     4.8    57   24.6   28183     57         0.0       46.2
+Andersxa   damage               100784  Blackout Kick                1605082     4.8    44   25.0   36479     44         0.0       30.8
+Andersxa   damage                    0  Melee                        1387876     4.2    92   34.8   15086
+Andersxa   damage               322109  Touch of Death               1299899     3.9     2    0.0  649950      2
+Andersxa   damage               158221  Whirling Dragon Punch        1220332     3.7    36   19.4   33898
+Andersxa   damage               457917  Courage of the White Tiger   1024817     3.1    27   33.3   37956
+Argyllxa   damage               117014  Elemental Blast              9087992    24.9    41   48.8  221658     32        11.3       70.0
+Argyllxa   damage               188196  Lightning Bolt               7291202    20.0    93   58.1   78400     94        13.2      100.0
+Argyllxa   damage               285452  Lava Burst                   4103744    11.2    67  100.0   61250
+Argyllxa   damage               120588  Elemental Blast Overload     3872607    10.6    34   73.5  113900
+Argyllxa   damage  pet 221177   447419  Lava Burst                   3532001     9.7   172  100.0   20535
+Argyllxa   damage               188389  Flame Shock                  2002940     5.5   237   48.5    8451                0.0       45.0
+Argyllxa   damage                45284  Lightning Bolt Overload      1879775     5.1   133   52.6   14134
+Argyllxa   damage               285466  Lava Burst Overload          1458748     4.0    72  100.0   20260
+Argyllxa   damage  pet 77942    269005  Stormfury                     659545     1.8    22   54.5   29979
+Argyllxa   damage               170379  Earthen Rage                  592749     1.6   122   52.5    4859
+Joelxa     damage              1259790  Unstable Affliction          5273056    23.6   186   30.6   28350     52        16.6       75.0
+Joelxa     damage               445474  Wither                       3718679    16.6   255   38.4   14583
+Joelxa     damage                  980  Agony                        3685287    16.5   231   35.9   15954     20        12.2      100.0
+Joelxa     damage               445736  Blackened Soul               2504411    11.2   137   29.9   18280
+Joelxa     damage              1278047  Wrath of Nathreza            1835485     8.2    16   25.0  114718
+Joelxa     damage                48181  Haunt                        1572157     7.0    14   28.6  112297     15        10.5      100.0
+Joelxa     damage                  686  Shadow Bolt                  1419979     6.3    67   26.9   21194     73
+Joelxa     damage              1257065  Dark Harvest                  835719     3.7    16   18.8   52232                3.3       50.0
+Joelxa     damage              1261153  Malefic Grasp                 822415     3.7    44   36.4   18691     11         3.9       50.0
+Joelxa     damage               446285  Malevolence                   275319     1.2     4   25.0   68830
+Gunnarxa   damage               383328  Final Verdict                5652962    24.9    90   35.6   62811     90        15.8       98.0
+Gunnarxa   damage               431380  Dawnlight                    4221957    18.6   184   46.7   22945
+Gunnarxa   damage               408385  Crusading Strikes            2808737    12.4   167   34.7   16819                9.1       64.7
+Gunnarxa   damage              1306923  Divine Arbiter               2687566    11.9    19   63.2  141451                0.0       33.3
+Gunnarxa   damage                24275  Hammer of Wrath              1469629     6.5    25   36.0   58785     24         0.0       17.6
+Gunnarxa   damage               184575  Blade of Justice             1266754     5.6    51   33.3   24838     51        13.4       96.1
+Gunnarxa   damage               383346  Expurgation                  1149272     5.1   120   45.8    9577     54
+Gunnarxa   damage                20271  Judgment                     1110300     4.9    26   26.9   42704     24         0.0        5.9
+Gunnarxa   damage                53385  Divine Storm                  655860     2.9    20   25.0   32793     20         0.0       25.5
+Gunnarxa   damage               255937  Wake of Ashes                 316825     1.4    10   20.0   31682     10         0.0        2.0
+Korbanxa   damage                47666  Penance                      1620970    32.3   165   23.6    9824
+Korbanxa   damage                  585  Smite                        1595298    31.7   100   26.0   15953    100        14.3       94.1
+Korbanxa   damage                 8092  Mind Blast                    711428    14.2    14   14.3   50816     14         6.9       64.7
+Korbanxa   damage               447448  Entropic Rift                 625128    12.4   207   20.8    3020    207
+Korbanxa   damage                  589  Shadow Word: Pain             244877     4.9    90   17.8    2721     10        12.4       94.1
+Korbanxa   damage                32379  Shadow Word: Death            226957     4.5     5   40.0   45391      5
+Korbanxa   damage                    0  Melee                            164     0.0     2    0.0      82
+Korbanxa   absorb              1253593  Void Shield                 12525493    57.5   686    0.0   18259      9        18.4       94.1
+Korbanxa   absorb                   17  Power Word: Shield           3672050    16.9   211    0.0   17403     44         0.0       11.8
+Korbanxa   heal                 194509  Power Word: Radiance         2786499    12.8   104   39.4   26793     21         9.7       94.1
+Elrondxa   damage                    0  Melee                        1583666    26.6   228   36.0    6946
+Elrondxa   damage               389860  Sigil of Spite                920927    15.5     6   50.0  153488      5
+Elrondxa   damage               228478  Soul Cleave                   853390    14.3    66   31.8   12930
+Elrondxa   damage               225919  Fracture                      559869     9.4    69   30.4    8114
+Elrondxa   damage               258922  Immolation Aura               549679     9.2   204   45.6    2695
+Elrondxa   damage               225921  Fracture                      538057     9.0    68   32.4    7913
+Elrondxa   damage               212105  Fel Devastation               422255     7.1    96   33.3    4398
+Elrondxa   damage               204598  Sigil of Flame                376690     6.3    53   41.5    7107     10
+Elrondxa   damage               213243  Felblade                       98303     1.7    12   16.7    8192
+Elrondxa   damage               346665  Throw Glaive                   39995     0.7    23   21.7    1739
+Keelorxa   damage              1246949  Shatter                     11862404    48.9   732   42.9   16205               25.7      100.0
+Keelorxa   damage               228600  Glacial Spike                4710821    19.4    21   33.3  224325
+Keelorxa   damage               205021  Ray of Frost                 3744615    15.4    48   14.6   78013      7        13.3       78.3
+Keelorxa   damage               228598  Ice Lance                    3187223    13.1   175   29.1   18213
+Keelorxa   damage               228354  Flurry                        643285     2.7    28   35.7   22974
+Keelorxa   damage               190357  Blizzard                      120337     0.5    19   15.8    6334     22
+Keelorxa   damage                    0  Melee                            318     0.0     3   33.3     106
+Keelorxa   absorb                11426  Ice Barrier                  1035809   100.0    49    0.0   21139      3        94.3      100.0
+Maddoxxa   damage                86392  Main Gauche                  4800648    29.3   321   36.4   14955               14.1      100.0
+Maddoxxa   damage                 2098  Dispatch                     3383179    20.7    88   33.0   38445     88        10.3       75.0
+Maddoxxa   damage                    0  Melee                        3146925    19.2   381   45.9    8260
+Maddoxxa   damage               185763  Pistol Shot                  2475583    15.1   144   59.0   17192     48         0.0       37.5
+Maddoxxa   damage               315341  Between the Eyes              927080     5.7     9   66.7  103009      9        11.2       75.0
+Maddoxxa   damage               193315  Sinister Strike               903882     5.5    90   41.1   10043     90         0.0       12.5
+Maddoxxa   damage               197834  Sinister Strike               549847     3.4    50   42.0   10997
+Maddoxxa   damage                 8680  Wound Poison                  178863     1.1   284   36.3     630
+Benesxa    damage               383328  Final Verdict                5606565    24.2    86   40.7   65193     86        15.8       98.0
+Benesxa    damage               431380  Dawnlight                    4084952    17.6   185   46.5   22081
+Benesxa    damage               408385  Crusading Strikes            2917566    12.6   165   40.6   17682                9.1       64.7
+Benesxa    damage              1306923  Divine Arbiter               2628089    11.3    21   28.6  125147                0.0       33.3
+Benesxa    damage                24275  Hammer of Wrath              1937891     8.4    27   59.3   71774     27         0.0       17.6
+Benesxa    damage               184575  Blade of Justice             1307787     5.6    51   37.3   25643     51        13.4       96.1
+Benesxa    damage               383346  Expurgation                  1289316     5.6   122   45.9   10568     54
+Benesxa    damage                20271  Judgment                     1129525     4.9    23   47.8   49110     22         0.0        5.9
+Benesxa    damage                53385  Divine Storm                  939867     4.1    23   43.5   40864     22         0.0       25.5
+Benesxa    damage               255937  Wake of Ashes                 341087     1.5    10   30.0   34109     10         0.0        2.0
+Gregoryxa  damage               185358  Arcane Shot                  4497375    20.6    84   52.4   53540     84         0.0       37.5
+Gregoryxa  damage                19434  Aimed Shot                   4438473    20.4    37   59.5  119959     37        17.1       93.8
+Gregoryxa  damage               257045  Rapid Fire                   4091861    18.8   227   55.1   18026    227        12.8       93.8
+Gregoryxa  damage                   75  Auto Shot                    3073509    14.1   100   67.0   30735      6         3.6       50.0
+Gregoryxa  damage               212431  Explosive Shot               2125183     9.7    45   48.9   47226     10        17.9       93.8
+Gregoryxa  damage               269576  Master Marksman              1083637     5.0    55    0.0   19702    234         0.0       12.5
+Gregoryxa  damage                56641  Steady Shot                   990386     4.5    24   45.8   41266     24
+Gregoryxa  damage                53351  Kill Shot                     769761     3.5     8   50.0   96220      9
+Gregoryxa  damage               257620  Multi-Shot                    373650     1.7    10   80.0   37365      4         0.0        6.2
+Gregoryxa  damage  pet 42717     17253  Bite                          198433     0.9    68   38.2    2918     73
+
+Deaths
+no rows
+
+Encounter notes (boss script lines, raid cooldowns)
+t     key           value  text
+0:00  cooldown    32182.0  Agdemxa (healer) Heroism
+0:00  cooldown    31884.0  Fanleyxa (healer) Avenging Wrath
+0:00  cooldown   288613.0  Gregoryxa (dps) Trueshot
+0:00  cooldown    31884.0  Benesxa (dps) Avenging Wrath
+0:00  cooldown    13750.0  Maddoxxa (dps) Adrenaline Rush
+0:00  cooldown    31884.0  Gunnarxa (dps) Avenging Wrath
+0:00  cooldown  1249625.0  Andersxa (dps) Zenith
+0:00  cooldown   375087.0  Kozalxa (dps) Dragonrage
+0:00  cooldown    19574.0  Kevynxa (dps) Bestial Wrath
+0:00  cooldown   123904.0  Andersxa (dps) Invoke Xuen, the White Tiger
+0:00  cooldown   107574.0  Wgwarrxa (dps) Avatar
+0:00  cooldown     1719.0  Hrwarrxa (dps) Recklessness
+0:01  cooldown    42650.0  Morgrenxa (dps) Army of the Dead
+0:01  cooldown  1250646.0  Wghuntxa (dps) Takedown
+0:01  cooldown   443028.0  Andersxa (dps) Celestial Conduit
+0:01  cooldown   446035.0  Wgwarrxa (dps) Bladestorm
+0:01  cooldown   114050.0  Argyllxa (dps) Ascendance
+0:02  cooldown   446035.0  Hrwarrxa (dps) Bladestorm
+0:02  cooldown    79206.0  Argyllxa (dps) Spiritwalker's Grace
+0:02  cooldown   370553.0  Kozalxa (dps) Tip the Scales
+0:02  cooldown   205180.0  Yvesxa (dps) Summon Darkglare
+0:02  cooldown   365350.0  Wgmagexa (dps) Arcane Surge
+0:04  cooldown   107574.0  Halseyxa (tank) Avatar
+0:04  cooldown   205180.0  Joelxa (dps) Summon Darkglare
+0:06  cooldown   443028.0  Jaysonxa (healer) Celestial Conduit
+0:09  cooldown   102560.0  Wgdruidxa (dps) Incarnation: Chosen of Elune
+0:09  cooldown   102560.0  Sarsamxa (dps) Incarnation: Chosen of Elune
+0:17  cooldown    51690.0  Maddoxxa (dps) Killing Spree
+0:18  cooldown  1277933.0  Maddoxxa (dps) Preparation
+0:31  cooldown    19574.0  Kevynxa (dps) Bestial Wrath
+0:34  cooldown    33206.0  Korbanxa (healer) Pain Suppression
+0:34  cooldown    98008.0  Agdemxa (healer) Spirit Link Totem
+0:39  cooldown     1719.0  Hrwarrxa (dps) Recklessness
+0:45  cooldown   381989.0  Maddoxxa (dps) Keep It Rolling
+1:00  cooldown    31884.0  Benesxa (dps) Avenging Wrath
+1:00  cooldown    31884.0  Gunnarxa (dps) Avenging Wrath
+1:00  cooldown   107574.0  Halseyxa (tank) Avatar
+1:01  cooldown    19574.0  Kevynxa (dps) Bestial Wrath
+1:04  cooldown   386071.0  Halseyxa (tank) Disrupting Shout
+1:08  cooldown  1249625.0  Andersxa (dps) Zenith
+1:21  cooldown     1719.0  Hrwarrxa (dps) Recklessness
+1:30  cooldown   107574.0  Wgwarrxa (dps) Avatar
+1:31  cooldown  1250646.0  Wghuntxa (dps) Takedown
+1:31  cooldown   123904.0  Andersxa (dps) Invoke Xuen, the White Tiger
+1:31  cooldown    19574.0  Kevynxa (dps) Bestial Wrath
+1:31  cooldown   446035.0  Wgwarrxa (dps) Bladestorm
+1:32  cooldown   443028.0  Andersxa (dps) Celestial Conduit
+1:32  cooldown    79206.0  Argyllxa (dps) Spiritwalker's Grace
+1:33  cooldown   446035.0  Hrwarrxa (dps) Bladestorm
+1:37  cooldown   443028.0  Jaysonxa (healer) Celestial Conduit
+1:37  cooldown    42650.0  Morgrenxa (dps) Army of the Dead
+1:37  cooldown   365350.0  Wgmagexa (dps) Arcane Surge
+1:58  cooldown   388615.0  Jaysonxa (healer) Restoral
+2:00  cooldown    31884.0  Fanleyxa (healer) Avenging Wrath
+2:00  cooldown    31884.0  Benesxa (dps) Avenging Wrath
+2:00  cooldown   375087.0  Kozalxa (dps) Dragonrage
+2:00  cooldown   288613.0  Gregoryxa (dps) Trueshot
+2:00  cooldown    31884.0  Gunnarxa (dps) Avenging Wrath
+2:00  cooldown   107574.0  Halseyxa (tank) Avatar
+2:01  cooldown    19574.0  Kevynxa (dps) Bestial Wrath
+2:02  cooldown     1719.0  Hrwarrxa (dps) Recklessness
+2:02  cooldown   114050.0  Argyllxa (dps) Ascendance
+2:05  cooldown   205180.0  Yvesxa (dps) Summon Darkglare
+2:05  cooldown   205180.0  Joelxa (dps) Summon Darkglare
+2:09  cooldown   102560.0  Wgdruidxa (dps) Incarnation: Chosen of Elune
+2:09  cooldown   102560.0  Sarsamxa (dps) Incarnation: Chosen of Elune
+2:16  cooldown   370553.0  Kozalxa (dps) Tip the Scales
+2:32  cooldown    19574.0  Kevynxa (dps) Bestial Wrath
+2:39  cooldown  1249625.0  Andersxa (dps) Zenith
+2:45  cooldown   357210.0  Kozalxa (dps) Deep Breath
+2:46  cooldown     1719.0  Hrwarrxa (dps) Recklessness
+2:53  cooldown    79206.0  Argyllxa (dps) Spiritwalker's Grace
+3:00  cooldown   322109.0  Andersxa (dps) Touch of Death
+3:00  cooldown    13750.0  Maddoxxa (dps) Adrenaline Rush
+3:00  cooldown   107574.0  Wgwarrxa (dps) Avatar
+3:00  cooldown    31884.0  Benesxa (dps) Avenging Wrath
+3:00  cooldown    31884.0  Gunnarxa (dps) Avenging Wrath
+3:02  cooldown    19574.0  Kevynxa (dps) Bestial Wrath
+3:07  cooldown   443028.0  Jaysonxa (healer) Celestial Conduit
+3:23  cooldown   123904.0  Andersxa (dps) Invoke Xuen, the White Tiger
+3:23  cooldown  1250646.0  Wghuntxa (dps) Takedown
+3:23  cooldown   107574.0  Halseyxa (tank) Avatar
+3:23  cooldown   443028.0  Andersxa (dps) Celestial Conduit
+3:24  cooldown    42650.0  Morgrenxa (dps) Army of the Dead
+3:25  cooldown   365350.0  Wgmagexa (dps) Arcane Surge
+3:25  cooldown   446035.0  Wgwarrxa (dps) Bladestorm
+3:26  cooldown    51690.0  Maddoxxa (dps) Killing Spree
+3:26  cooldown   446035.0  Hrwarrxa (dps) Bladestorm
+3:32  cooldown    19574.0  Kevynxa (dps) Bestial Wrath
+3:52  cooldown     1719.0  Hrwarrxa (dps) Recklessness
+4:00  cooldown    31884.0  Fanleyxa (healer) Avenging Wrath
+4:00  cooldown    31884.0  Benesxa (dps) Avenging Wrath
+4:00  cooldown    31884.0  Gunnarxa (dps) Avenging Wrath
+4:01  cooldown   288613.0  Gregoryxa (dps) Trueshot
+4:01  cooldown   375087.0  Kozalxa (dps) Dragonrage
+4:02  cooldown    19574.0  Kevynxa (dps) Bestial Wrath
+4:03  cooldown   114050.0  Argyllxa (dps) Ascendance
+4:07  cooldown   205180.0  Joelxa (dps) Summon Darkglare
+4:08  cooldown   205180.0  Yvesxa (dps) Summon Darkglare
+4:08  cooldown  1249625.0  Andersxa (dps) Zenith
+4:09  cooldown   102560.0  Wgdruidxa (dps) Incarnation: Chosen of Elune
+4:09  cooldown   102560.0  Sarsamxa (dps) Incarnation: Chosen of Elune
+4:18  cooldown  1277933.0  Maddoxxa (dps) Preparation
+4:19  cooldown   386071.0  Halseyxa (tank) Disrupting Shout
+4:21  cooldown    79206.0  Argyllxa (dps) Spiritwalker's Grace
+4:33  cooldown    19574.0  Kevynxa (dps) Bestial Wrath
+4:37  cooldown   443028.0  Jaysonxa (healer) Celestial Conduit
+5:03  cooldown    19574.0  Kevynxa (dps) Bestial Wrath
+5:09  cooldown    31884.0  Benesxa (dps) Avenging Wrath
+5:09  cooldown   123904.0  Andersxa (dps) Invoke Xuen, the White Tiger
+5:09  cooldown     1719.0  Hrwarrxa (dps) Recklessness
+5:09  cooldown    31884.0  Gunnarxa (dps) Avenging Wrath
+5:09  cooldown  1250646.0  Wghuntxa (dps) Takedown
+5:09  cooldown   107574.0  Wgwarrxa (dps) Avatar
+5:10  cooldown   107574.0  Halseyxa (tank) Avatar
+5:10  cooldown   443028.0  Andersxa (dps) Celestial Conduit
+5:11  cooldown    42650.0  Morgrenxa (dps) Army of the Dead
+5:11  cooldown   370553.0  Kozalxa (dps) Tip the Scales
+5:11  cooldown   446035.0  Wgwarrxa (dps) Bladestorm
+5:12  cooldown   446035.0  Hrwarrxa (dps) Bladestorm
+5:19  cooldown   365350.0  Wgmagexa (dps) Arcane Surge
+5:23  cooldown   322109.0  Andersxa (dps) Touch of Death
+5:30  cooldown   363534.0  Zenetxa (healer) Rewind
+5:33  cooldown    19574.0  Kevynxa (dps) Bestial Wrath
+5:38  cooldown  1249625.0  Andersxa (dps) Zenith
+5:51  cooldown     1719.0  Hrwarrxa (dps) Recklessness
+
+Encounter note counts
+key         n
+cooldown  126
+
+Targets
+ entry  name                max_health  health_lost  damage_all  damage_players  players%  all/lost  killed
+259555  Gore Rattle          395949568    395948835   395948835           29557       0.0       1.0       0
+268956  Ula'tek              387875872    387875872   387875872       387846920     100.0       1.0       1
+269200  Weakened Doomscale    46731960     18692784    18692784        18692784     100.0       1.0       1
+269200  Weakened Doomscale    46731960     18692784    18692784        18692784     100.0       1.0       1
+264045  Doomscale Warden      15421572     15421572    15421572        15421572     100.0       1.0       1
+264045  Doomscale Warden      15421572     15421572    15421572        15421572     100.0       1.0       1
+263535  Blightscale Clutch     1025974      1025974     1025974         1025974     100.0       1.0       1
+263535  Blightscale Clutch     1025974      1025974     1025974         1025974     100.0       1.0       1
+263535  Blightscale Clutch     1025974      1025974     1025974         1025974     100.0       1.0       1
+263535  Blightscale Clutch     1025974      1025974     1025974         1025974     100.0       1.0       1
+263535  Blightscale Clutch     1025974      1025974     1025974         1025974     100.0       1.0       1
+263535  Blightscale Clutch     1025974      1025974     1025974         1025974     100.0       1.0       1
+
+check: health lost over the targets 858209263, damage_all 858209263, damage_players 462261033; player damage rows (amount only, absorbs and overkill excluded) 462261033
+reference: Warcraft Logs encounter 3492 difficulty 1, 30 kill fights; 2 live queries, 94 cached; 1.0 points
+(times PST (America/Los_Angeles; --utc for UTC); the rows: tools/telemetry/telemetry i1714 encounter 31 --json)

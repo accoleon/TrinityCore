@@ -1,0 +1,10 @@
+PASS  1  log  3 == 3  DungeonEncounter 3492\).*closed kill after
+PASS  2  log  0 == 0  DungeonEncounter 3492\).*closed wipe
+FAIL  3  log  0 >= 2  DungeonEncounter 3492\).*closed kill after (415\.[5-9]|41[6-
+PASS  4  log  3 == 3  \[3492 t=[0-9.]+s i[0-9]+\] Ula'tek \(268956\) stage Stage T
+FAIL  5  log  0 >= 1  \[3492 t=[0-9.]+s i[0-9]+\] Ula'tek \(268956\) casts 1315341
+FAIL  6  log  0 >= 1  \[3492 t=[0-9.]+s i[0-9]+\] Ula'tek \(268956\) casts 1301512
+PASS  7  log  0 == 0  evades, reset to
+PASS  8  db  2 == 2  SELECT COUNT(*) FROM creature_model_info WHERE (DisplayID=14
+PASS  9  db  4 == 4  SELECT COUNT(*) FROM bot_boss_event_cast WHERE script_name='
+check: 6 passed, 3 failed
