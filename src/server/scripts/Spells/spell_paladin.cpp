@@ -5555,7 +5555,8 @@ class spell_pal_group_heal_cap : public SpellScript
     bool _talent = false;
 };
 
-// 406646 - Templar Strikes (procs on Templar Strike 407480 only)
+// 406646 - Templar Strikes (no proc: Templar Strike 407480 applies 406648 through its own effect 2; the talent's dummy
+//          proc applied it once or twice more per Templar Strike)
 // 406157 - Judge, Jury and Executioner (procs on Execution Sentence 343527 only)
 // 1263920 - Born in Sunlight (procs on Avenging Wrath 31884 / 454351 and Crusade 231895 only)
 // 431460 - Dawnlight (procs on Holy Prism 114165 and Barrier of Faith 148039 only; Wake of Ashes and Divine Toll apply
@@ -5794,7 +5795,7 @@ void AddSC_paladin_spell_scripts()
     RegisterSpellScript(spell_pal_divine_guidance_consecration);
     RegisterSpellScript(spell_pal_punishment);
     RegisterSpellScript(spell_pal_group_heal_cap);
-    RegisterSpellScriptWithArgs(spell_pal_proc_from_spells, "spell_pal_templar_strikes_proc", std::vector<uint32>{ 407480 });
+    RegisterSpellScriptWithArgs(spell_pal_proc_from_spells, "spell_pal_templar_strikes_proc", std::vector<uint32>{});
     RegisterSpellScriptWithArgs(spell_pal_proc_from_spells, "spell_pal_judge_jury_and_executioner_proc", std::vector<uint32>{ 343527 });
     RegisterSpellScriptWithArgs(spell_pal_proc_from_spells, "spell_pal_born_in_sunlight_proc", std::vector<uint32>{ 31884, 454351, 231895 });
     RegisterSpellScriptWithArgs(spell_pal_proc_from_spells, "spell_pal_dawnlight_proc", std::vector<uint32>{ 114165, 148039 });

@@ -19,3 +19,7 @@ INSERT INTO `spell_linked_spell` (`spell_trigger`, `spell_effect`, `type`, `comm
 (-31884, -1264050, 0, 'Avenging Wrath removed: remove Born in Sunlight'),
 (-454351, -1264050, 0, 'Avenging Wrath removed: remove Born in Sunlight'),
 (-231895, -1264050, 0, 'Crusade removed: remove Born in Sunlight');
+
+-- Infusion of Light 53576: "Your Holy Shocks have a 10% chance" (effect 0 = 10): every Holy Shock hit rolls 10%, not
+-- every critical Holy Shock.
+UPDATE `spell_proc` SET `HitMask` = 0, `Chance` = 10 WHERE `SpellId` = 53576;
