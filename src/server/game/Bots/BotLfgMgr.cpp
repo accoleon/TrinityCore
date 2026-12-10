@@ -25,6 +25,7 @@
 #include "BotMgr.h"
 #include "BotPoolMgr.h"
 #include "BotRotationMgr.h"
+#include "BotTalentMgr.h"
 #include "BotGroupStuckMgr.h"
 #include "CharacterCache.h"
 #include "ConditionMgr.h"
@@ -2314,11 +2315,25 @@ void BotLfgMgr::AnswerProposal(Player* bot)
     {
         seen.Id = proposalId;
         seen.SeenMs = now;
+        seen.TalentWaitMs = 0;
         return;
     }
 
     if (getMSTimeDiff(seen.SeenMs, now) < ProposalAnswerDelayMs(guid))
         return;
+
+    // The proposal is accepted once the bot's talent change has applied: out of combat that is this update's or the
+    // next one's talent pass (`BotAI::UpdateAI`), well inside the proposal's time.
+    if (sBotTalentMgr->HasPendingChange(bot))
+    {
+        if (!seen.TalentWaitMs)
+        {
+            seen.TalentWaitMs = now;
+            GroupRow("finder", "proposal", bot, 0, "bot").Str("result", "talents_pending").UInt("proposal", proposalId)
+                .Bool("in_combat", bot->IsInCombat()).Emit();
+        }
+        return;
+    }
 
     // Re-check right before answering: UpdateProposal silently no-ops on a
     // proposal that has gone (another member declined, or it expired), and this
@@ -2628,6 +2643,13 @@ void BotLfgMgr::QueuePartyFor(uint32 dungeonId, uint32 now, bool oneGroupPerAtte
         if (bot->GetGroup())
         {
             EmitCandidate(bot, dungeonId, "not_candidate", "in_group");
+            continue;
+        }
+
+        // A bot joins a queue with its build applied, as a player changes talents before queueing for a fight.
+        if (sBotTalentMgr->HasPendingChange(bot))
+        {
+            EmitCandidate(bot, dungeonId, "not_candidate", "talents_pending");
             continue;
         }
 

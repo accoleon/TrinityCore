@@ -895,6 +895,8 @@ private:
     {
         uint32 Id = 0;
         uint32 SeenMs = 0;
+        /// When the answer began waiting for the bot's talent change to apply (0 = it has not waited).
+        uint32 TalentWaitMs = 0;
     };
     std::map<ObjectGuid, SeenProposal> _seenProposals;   // bot-state: teardown BotLfgMgr::StopBot
     /// When the watchdog first saw a bot's dungeon claim contradicted by its own map

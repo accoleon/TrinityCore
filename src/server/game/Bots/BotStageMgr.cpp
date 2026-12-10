@@ -621,6 +621,13 @@ bool BotStageMgr::RunLane(Lane& lane, uint32 nowMs)
             continue;
         }
 
+        // A player changes talents before heading into a fight: the bot's build (a spec's default build at a new level
+        // or spec, a commit whose action bars are loading) applies before the lane moves it, sets its goal or runs an
+        // escape line. The level, spec, talents, gear and state lines do not take the bot anywhere and run first.
+        if (action.Type == BotStageAction::Kind::Command && action.Verb != "level" && action.Verb != "spec"
+            && action.Verb != "gear" && action.Verb != "give" && !BuildApplied(lane, action, action.Verb.c_str(), nowMs))
+            return false;
+
         std::string why;
         if (!IsLaneReady(lane, action, why))
         {
@@ -671,6 +678,56 @@ bool BotStageMgr::RunLane(Lane& lane, uint32 nowMs)
             ++lane.Next;
         }
     }
+    // The lane reports its bot done once the build has applied.
+    if (!lane.Aborted && !lane.Actions.empty()
+        && !BuildApplied(lane, _run->Plan.Actions[lane.Actions.back()], "done", nowMs))
+        return false;
+    return true;
+}
+
+bool BotStageMgr::BuildApplied(Lane& lane, BotStageAction const& line, char const* before, uint32 nowMs)
+{
+    if (lane.BuildWaitTimedOut || lane.Name.empty())
+        return true;
+    ObjectGuid const guid = LaneGuid(lane.Name);
+    WorldSession* session = guid.IsEmpty() ? nullptr : sBotMgr->GetBotSession(guid);
+    Player* bot = session && !session->PlayerLoading() ? session->GetPlayer() : nullptr;
+    if (!bot || !bot->IsInWorld())
+        return true;   // offline or not in the world yet: the line's own readiness check waits on that
+
+    auto const note = [&](char const* result, std::string const& reply)
+    {
+        uint32 const ms = getMSTimeDiff(lane.BuildWaitSinceMs, nowMs);
+        std::string const loc = line.Loc.empty() ? std::to_string(line.LineNo) : line.Loc;
+        if (_run->Out)
+        {
+            _run->Out << 'L' << loc << ' ' << result << ' ' << ms << ' ' << lane.Name << " talent build before " << before << " | " << reply << '\n';
+            _run->Out.flush();
+        }
+        TC_LOG_INFO("bots", "Stage '{}' L{} {} {} ms: {} talent build before {} | {}", _run->Plan.File, loc, result, ms, lane.Name, before, reply);
+    };
+
+    if (!sBotTalentMgr->HasPendingChange(bot))
+    {
+        if (lane.BuildWaitSinceMs)
+        {
+            note("waited", Trinity::StringFormat("applied (spec {}, level {})", uint32(bot->GetPrimarySpecialization()), uint32(bot->GetLevel())));
+            lane.BuildWaitSinceMs = 0;
+            lane.WaitingOn.clear();
+        }
+        return true;
+    }
+
+    if (!lane.BuildWaitSinceMs)
+        lane.BuildWaitSinceMs = nowMs;
+    lane.WaitingOn = bot->IsInCombat() ? "the talent build (the bot is in combat)" : "the talent build";
+    if (getMSTimeDiff(lane.BuildWaitSinceMs, nowMs) < _waitTimeoutMs)
+        return false;
+
+    note("timeout", Trinity::StringFormat("waited {} s on {}; the lane goes on without it", _waitTimeoutMs / IN_MILLISECONDS, lane.WaitingOn));
+    lane.BuildWaitTimedOut = true;
+    lane.BuildWaitSinceMs = 0;
+    lane.WaitingOn.clear();
     return true;
 }
 
@@ -1333,6 +1390,8 @@ std::string BotStageMgr::Summary(BotStageBot const& planned) const
         sBotTalentMgr->IsOverrideApplied(bot, planned.Talents, have, want);
         text += Trinity::StringFormat(", talents {}/{}", have, want);
     }
+    else
+        text += sBotTalentMgr->HasPendingChange(bot) ? ", talent build pending" : ", talent build applied";
     uint32 worn = 0, ilvlSum = 0;
     for (uint8 slot = EQUIPMENT_SLOT_START; slot < EQUIPMENT_SLOT_END; ++slot)
         if (slot != EQUIPMENT_SLOT_BODY && slot != EQUIPMENT_SLOT_TABARD)
