@@ -3373,8 +3373,7 @@ struct boss_coiled_altar : public VenomousAbyssBossAI
             }
         }
 
-        // Malacrass fights with his spells alone.
-        if (!_dormant && !_vessel && IsZuljan())
+        if (!_dormant && !_vessel)
             DoMeleeAttackIfReady();
     }
 
@@ -3679,8 +3678,7 @@ struct npc_venomous_abyss_timed_add : public ScriptedAI
                 _events.Repeat(step.repeat);
         }
 
-        // An Axegrinder hurts with its spinning axes alone.
-        if (Fights() && UpdateVictim() && me->GetEntry() != NPC_AXEGRINDER)
+        if (Fights() && UpdateVictim())
             DoMeleeAttackIfReady();
     }
 
