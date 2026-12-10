@@ -40,6 +40,8 @@
 #include "Item.h"
 #include "Log.h"
 #include <chrono>
+#include <map>
+#include <mutex>
 #include "Map.h"
 #include "MotionMaster.h"
 #include "MovementDefines.h"
@@ -1149,6 +1151,48 @@ namespace
 
         return true;
     }
+}
+
+BotQuestDetail::SpellHitCreditSources const& BotQuestDetail::ItemSpellHitCreditSources(uint32 itemId, uint32 creditEntry)
+{
+    static std::mutex cacheMutex;
+    static std::map<std::pair<uint32, uint32>, SpellHitCreditSources> cache;
+    std::pair<uint32, uint32> const key{ itemId, creditEntry };
+    {
+        std::lock_guard<std::mutex> lock(cacheMutex);
+        if (auto const itr = cache.find(key); itr != cache.end())
+            return itr->second;
+    }
+
+    SpellHitCreditSources sources;
+    ItemTemplate const* itemTemplate = itemId && creditEntry ? sObjectMgr->GetItemTemplate(itemId) : nullptr;
+    std::vector<uint32> spells;
+    if (itemTemplate)
+        for (ItemEffectEntry const* effect : itemTemplate->Effects)
+            if (effect->TriggerType == ITEM_SPELLTRIGGER_ON_USE && effect->SpellID > 0
+                && sSpellMgr->GetSpellInfo(uint32(effect->SpellID), DIFFICULTY_NONE))
+            {
+                spells.push_back(uint32(effect->SpellID));
+                std::vector<ItemOverrideBar> bars;
+                CollectItemOverrideBars(sSpellMgr->GetSpellInfo(uint32(effect->SpellID), DIFFICULTY_NONE), bars);
+                for (ItemOverrideBar const& bar : bars)
+                    if (OverrideSpellDataEntry const* data = sOverrideSpellDataStore.LookupEntry(bar.OverrideId))
+                        for (uint32 barSpell : data->Spells)
+                            if (barSpell && std::ranges::find(spells, barSpell) == spells.end())
+                                spells.push_back(barSpell);
+                break;
+            }
+    for (uint32 spellId : spells)
+        for (uint32 entry : SpellConditionCreatureEntries(sSpellMgr->GetSpellInfo(spellId, DIFFICULTY_NONE)))
+            if (std::ranges::find(sources.Creatures, entry) == sources.Creatures.end() && SpellHitCreditsEntry(entry, spellId, creditEntry))
+                sources.Creatures.push_back(entry);
+    if (!sources.Creatures.empty())
+        for (auto const& [spawnId, data] : sObjectMgr->GetAllCreatureData())
+            if (data.spawntimesecs > 0 && std::ranges::find(sources.Creatures, data.id) != sources.Creatures.end())
+                sources.RespawnS = std::max(sources.RespawnS, uint32(data.spawntimesecs));
+
+    std::lock_guard<std::mutex> lock(cacheMutex);
+    return cache.emplace(key, std::move(sources)).first->second;
 }
 
 namespace
@@ -3546,8 +3590,9 @@ void BotQuestMgr::DoUse(Player* bot, State& state, BotGuideStep const& step)
             // at its point for a respawn (or lets its group's other rows act) instead of handing
             // the objective to a following step.
             // The creature it waits for is the row's own: its group's row naming a creature (`kill X` before `use the
-            // item on its corpse`), else the creature whose death credits the row's open objective, else that
-            // objective's entry. Only without an own objective is it the quest's first open required one.
+            // item on its corpse`), else the creature whose death credits the row's open objective, else the creature
+            // the row's item credits it on by a spell hit, else that objective's entry. Only without an own objective is
+            // it the quest's first open required one.
             uint32 entry = 0;
             Quest const* quest = sObjectMgr->GetQuestTemplate(questId);
             QuestObjective const* own = quest && step.QuestId == questId && step.ObjectiveIndex >= 1
@@ -3566,6 +3611,10 @@ void BotQuestMgr::DoUse(Player* bot, State& state, BotGuideStep const& step)
                 if (!entry && own->Type == QUEST_OBJECTIVE_MONSTER)
                     if (std::vector<uint32> const& killers = GetKillCreditCreatures(uint32(own->ObjectID)); !killers.empty())
                         entry = killers.front();
+                if (!entry && own->Type == QUEST_OBJECTIVE_MONSTER && guideItemId)
+                    if (SpellHitCreditSources const& hit = ItemSpellHitCreditSources(guideItemId, uint32(own->ObjectID));
+                        !hit.Creatures.empty())
+                        entry = hit.Creatures.front();
                 if (!entry)
                     entry = uint32(own->ObjectID);
             }
@@ -6425,8 +6474,43 @@ bool BotQuestMgr::UseCreditItemOnQuestCreature(Player* bot, State& state, Quest 
     return true;
 }
 
+bool BotQuestMgr::UseOverrideBarBeforeFight(Player* bot, State& state, Creature* target)
+{
+    if (!target || !target->IsAlive() || !state.Route || state.Step >= state.Route->Steps.size())
+        return false;
+    BotGuideStep const& step = state.Route->Steps[state.Step];
+    if (step.Action != BotGuideAction::Use || !step.ItemId)
+        return false;
+    uint32 const questId = ResolveUseStepQuest(bot, step.QuestId ? step.QuestId : state.CurrentQuest, step.ItemId);
+    Quest const* quest = questId && bot->GetQuestStatus(questId) == QUEST_STATUS_INCOMPLETE
+        ? sObjectMgr->GetQuestTemplate(questId) : nullptr;
+    if (!quest)
+        return false;
+    Item* const item = FindUsableQuestItem(bot, step.ItemId);
+    uint32 const spellId = GetItemOnUseSpell(item);
+    if (!item || item->GetEntry() != step.ItemId || !spellId)
+        return false;
+
+    // The objectives of the group's rows that use this item (the cursor's row alone outside a bound group).
+    std::vector<uint32> served;
+    uint32 first = state.Step;
+    uint32 end = state.Step + 1;
+    if (step.Bound)
+        BoundGroupRange(state, state.Step, first, end);
+    for (uint32 i = first; i < end && i < state.Route->Steps.size(); ++i)
+    {
+        BotGuideStep const& row = state.Route->Steps[i];
+        if (row.Action == BotGuideAction::Use && row.ItemId == step.ItemId && row.QuestId == questId && row.ObjectiveIndex >= 1)
+            if (QuestObjective const* objective = GetGuideQuestObjective(quest, row.ObjectiveIndex))
+                served.push_back(objective->ID);
+    }
+    if (served.empty())
+        return false;
+    return UseOverrideBarOnQuestCreature(bot, state, quest, item, spellId, served, target);
+}
+
 bool BotQuestMgr::UseOverrideBarOnQuestCreature(Player* bot, State& state, Quest const* quest, Item* item, uint32 spellId,
-    std::vector<uint32> const& served)
+    std::vector<uint32> const& served, Creature* only)
 {
     std::vector<ItemOverrideBar> bars;
     CollectItemOverrideBars(sSpellMgr->GetSpellInfo(spellId, DIFFICULTY_NONE), bars);
@@ -6480,14 +6564,22 @@ bool BotQuestMgr::UseOverrideBarOnQuestCreature(Player* bot, State& state, Quest
         return false;
     };
 
-    // The nearest creature one of the bar's spells credits on the hit.
+    // The nearest creature one of the bar's spells credits on the hit (\a only, when given).
+    if (only && state.LastItemUseMs && getMSTimeDiff(state.LastItemUseMs, getMSTime()) < 1500)
+        return false;
     Aim const* chosen = nullptr;
     Creature* target = nullptr;
     for (Aim const& aim : aims)
         for (uint32 entry : aim.Creatures)
         {
             std::list<Creature*> candidates;
-            bot->GetCreatureListWithEntryInGrid(candidates, entry, BOT_QUEST_ITEM_SEARCH_RANGE);
+            if (only)
+            {
+                if (only->GetEntry() == entry)
+                    candidates.push_back(only);
+            }
+            else
+                bot->GetCreatureListWithEntryInGrid(candidates, entry, BOT_QUEST_ITEM_SEARCH_RANGE);
             for (Creature* candidate : candidates)
                 if (candidate->IsAlive() && candidate->IsInWorld() && bot->InSamePhase(candidate)
                     && CreatureSpellHitCredits(candidate, aim.Spell->Id, uint32(aim.Objective->ObjectID))
@@ -6498,6 +6590,8 @@ bool BotQuestMgr::UseOverrideBarOnQuestCreature(Player* bot, State& state, Quest
                     chosen = &aim;
                 }
         }
+    if (!target && only)
+        return false;
     if (!target)
     {
         DiagStep(bot, state, "the item's action bar credits on a creature's spell hit, none is in range",
@@ -6513,6 +6607,8 @@ bool BotQuestMgr::UseOverrideBarOnQuestCreature(Player* bot, State& state, Quest
             reach = std::max(reach, effect.CalcRadius(bot, SpellTargetIndex::TargetA).Max);
     reach = std::clamp(reach - 5.0f, BOT_QUEST_ITEM_RANGE, 25.0f);
     float const distance = bot->GetDistance(target);
+    if (only && (distance > reach || !bot->IsWithinLOSInMap(target) || !bot->GetSpellHistory()->IsReady(chosen->Spell)))
+        return false;       // the fight closes in or waits out the spell's cooldown; a later tick casts it
     if (distance > reach || !bot->IsWithinLOSInMap(target))
     {
         DiagStep(bot, state, "walking to " + target->GetName() + " (entry " + std::to_string(target->GetEntry())
@@ -6536,14 +6632,19 @@ bool BotQuestMgr::UseOverrideBarOnQuestCreature(Player* bot, State& state, Quest
         BotTravelMgr::Dismount(bot);
     state.LastItemUseMs = getMSTime();
 
-    // The item's use puts the bar on the bot (the client's action bar swap); its spell is pressed on a later tick.
+    // The item's use puts the bar on the bot (the client's action bar swap). A bar the use applies at once has its
+    // spell pressed in the same tick, before the creature it is aimed at can turn the bot's fight on it and die;
+    // otherwise it is pressed on a later tick.
     if (!hasBar(chosen->Bar))
     {
         SpellCastResult const result = CastItemUseSpellResult(bot, item, spellId, SpellCastTargets());
+        bool const barUp = result == SPELL_CAST_OK && hasBar(chosen->Bar);
         InteractEv("use", bot, state, target->GetEntry(), target->GetGUID(), questId, "used").Str("kind", "quest_item_override_bar")
             .UInt("item", item->GetEntry()).UInt("spell", spellId).UInt("override", chosen->Bar.OverrideId)
-            .UInt("objective", chosen->Objective->ID).UInt("cast_result", uint32(result)).Emit();
-        return true;
+            .UInt("objective", chosen->Objective->ID).UInt("cast_result", uint32(result)).Bool("bar_up", barUp)
+            .Bool("in_fight", only != nullptr).Emit();
+        if (!barUp || !bot->GetSpellHistory()->IsReady(chosen->Spell) || bot->HasUnitState(UNIT_STATE_CASTING))
+            return true;
     }
 
     BotAI::FaceForAction(bot, target);
@@ -6554,7 +6655,7 @@ bool BotQuestMgr::UseOverrideBarOnQuestCreature(Player* bot, State& state, Quest
         result == SPELL_CAST_OK ? (after != before ? "credited" : "cast") : "cast_failed")
         .Str("kind", "override_spell_aimed").UInt("spell", chosen->Spell->Id).UInt("override", chosen->Bar.OverrideId)
         .UInt("aura", chosen->Bar.AuraSpell).UInt("objective", chosen->Objective->ID).Int("cast_result", int32(result))
-        .Real("yd", distance).Emit();
+        .Real("yd", distance).Bool("in_fight", only != nullptr).Emit();
 
     // The bar stays until the client leaves it: once nothing of the quest is left for it, the bot leaves it too.
     std::vector<uint32> const entries = SpellConditionCreatureEntries(chosen->Spell);
@@ -8381,6 +8482,9 @@ bool BotQuestMgr::RunTargetLayer(Player* bot, State& state, BotGuideStep const* 
                 state.LayerFightOrRest = true;
                 return true;
             }
+            // The use row's action bar spell credits on its hit: it is cast at the creature before the fight kills it.
+            if (UseOverrideBarBeforeFight(bot, state, decision.Target))
+                return true;
             bool const item = decision.IsObjective && state.LayerHints.ItemId;
             EngageObjectiveCreature(bot, state, decision.Target, decision.IsObjective ? state.LayerHints.QuestId : 0,
                 item ? state.LayerHints.ItemId : 0, !item);
