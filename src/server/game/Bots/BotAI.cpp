@@ -13169,8 +13169,11 @@ bool BotAI::UpdateEncounterWalkOut()
     // lands (UpdateEncounterTankSwap), so the boss stays at its stand. Without another tank whose taunt is ready by then,
     // it steps only a few yards out on the side away from the disk: the boss, which follows it when the cast ends, stays
     // near its stand.
+    // A rule of 30 yd or more is a cast whose damage falls with the distance from the caster (Possession Barrage): its
+    // target walks out in full even when the boss follows it.
+    constexpr float FullWalkOutYards = 30.0f;
     bool shortStep = false;
-    if (casting && !_encounterWalkOut && caster && ThreatVictimOf(caster) == me)
+    if (casting && !_encounterWalkOut && caster && ThreatVictimOf(caster) == me && rule->Yards < FullWalkOutYards)
         if (Spell const* const spell = caster->GetCurrentSpell(CURRENT_GENERIC_SPELL))
             shortStep = !OtherTankCanTaunt(caster->ToCreature(), uint32(std::max(spell->GetTimer(), 0)));
 
