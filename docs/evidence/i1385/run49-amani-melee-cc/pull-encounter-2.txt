@@ -1,0 +1,500 @@
+encounter 2: Nek'zali the Soulcoiler (3470), Raid Finder, map 3004, kill, 4:45 (285.1 s), group 25, started 2026-12-09 19:47:18 PST
+
+Damage done
+player     spec                   role     ilvl  bot    amount     dps  share%  active%  cast/min  deaths  ref_dps  vs_ref  ref_share%  ref_n
+Argyllmw   Shaman-Elemental       dps     328.3  bot  30828159  108114     8.9     81.8      91.1       0   169454    0.64         7.7     38
+Wgmagemw   Mage-Arcane            dps     329.7  bot  28000773   98199     8.0     89.8      41.9       0   141517    0.69         5.4     43
+Hrwarrmw   Warrior-Fury           dps     326.7  bot  27001555   94694     7.8     75.6      51.6       0    68831    1.38         3.4     21
+Benesmw    Paladin-Retribution    dps     332.3  bot  19356372   67883     5.6     74.3      77.4       0    89894    0.76         3.9     57
+Joelmw     Warlock-Affliction     dps     328.7  bot  19003913   66647     5.5     82.3      48.2       0    99834    0.67         4.2     17
+Gregorymw  Hunter-Marksmanship    dps     330.8  bot  18943668   66435     5.4     91.8     180.1       0    89149    0.75         4.8     14
+Gunnarmw   Paladin-Retribution    dps     332.3  bot  18177001   63747     5.2     73.0      77.4       0    89894    0.71         3.9     57
+Wgdruidmw  Druid-Balance          dps     328.2  bot  18005028   63144     5.2     87.8      57.4       0    61377    1.03         3.2     18
+Sarsammw   Druid-Balance          dps     328.2  bot  17474429   61283     5.0     80.8      53.7       0    61377    1.00         3.2     18
+Keelormw   Mage-Frost             dps     329.7  bot  15447783   54175     4.4     71.6      48.4       0    65500    0.83         3.5     13
+Andersmw   Monk-Windwalker        dps     327.5  bot  14644598   51359     4.2     67.6      32.8       0   145307    0.35         6.0     19
+Yvesmw     Warlock-Affliction     dps     328.7  bot  14402695   50510     4.1     57.3      45.5       0    99834    0.51         4.2     17
+Kevynmw    Hunter-BeastMastery    dps     330.8  bot  14215727   49855     4.1     61.2      58.3       0   107545    0.46         5.4     58
+Wgwarrmw   Warrior-Arms           dps     309.6  bot  13656545   47894     3.9     69.1      41.0       0   109893    0.44         4.9     27
+Maddoxmw   Rogue-Outlaw           dps     328.7  bot  12353290   43323     3.5     69.4      42.1       0    72941    0.59         3.9      6
+Morgrenmw  DeathKnight-Unholy     dps     328.6  bot  11708893   41063     3.4     66.5     104.2       0    70591    0.58         3.4     15
+Agdemmw    Shaman-Restoration     healer  331.2  bot  10023564   35153     2.9     79.4     226.8       0    17050    2.06         0.8     29
+Wghuntmw   Hunter-Survival        dps     329.5  bot   9801741   34375     2.8     85.3      63.8       0    71765    0.48         3.4      5
+Halseymw   Warrior-Protection     tank    326.7  bot   9532058   33429     2.7     95.5      58.5       0    69859    0.48         3.1      9
+Kozalmw    Evoker-Devastation     dps     329.0  bot   8595232   30143     2.5     57.9      26.5       0   103898    0.29         4.9      8
+Elrondmw   DemonHunter-Vengeance  tank    324.3  bot   4491971   15753     1.3     89.2     126.9       0    51393    0.31         2.3      7
+Zenetmw    Evoker-Preservation    healer  326.5  bot   4474484   15692     1.3     73.7      33.2       0     9335    1.68         0.4     12
+Korbanmw   Priest-Discipline      healer  308.3  bot   3780151   13257     1.1     76.7     118.0       0    15550    0.85         1.1     12
+Jaysonmw   Monk-Mistweaver        healer  326.5  bot   2479712    8696     0.7     52.0      30.5       0    15326    0.57         0.8      7
+Fanleymw   Paladin-Holy           healer  332.3  bot   1851729    6494     0.5     54.4      38.3       0    11299    0.57         0.6     35
+
+Healing done
+player     spec                   role     ilvl    amount     hps  share%  overheal%  ref_hps  vs_ref  ref_share%  ref_ovh%  ref_n
+Fanleymw   Paladin-Holy           healer  332.3  28911075  101391    38.0       52.3    55600    1.82        16.2      60.9     35
+Korbanmw   Priest-Discipline      healer  308.3  17803673   62437    23.4       52.2    70225    0.89        17.0      57.4     12
+Jaysonmw   Monk-Mistweaver        healer  326.5  11461389   40195    15.1       63.4    52363    0.77        15.2      50.0      7
+Agdemmw    Shaman-Restoration     healer  331.2   8810624   30899    11.6       26.5    45395    0.68        11.3      57.0     31
+Zenetmw    Evoker-Preservation    healer  326.5   5122750   17965     6.7       50.9    52592    0.34        13.4      70.2     12
+Morgrenmw  DeathKnight-Unholy     dps     328.6   1299882    4559     1.7                4314    1.06         1.2      74.2     15
+Elrondmw   DemonHunter-Vengeance  tank    324.3    618939    2171     0.8       81.9    18465    0.12         4.5      63.6      7
+Andersmw   Monk-Windwalker        dps     327.5    463641    1626     0.6                5297    0.31         1.3      45.3     19
+Keelormw   Mage-Frost             dps     329.7    351875    1234     0.5                2358    0.52         0.7       0.8     10
+Halseymw   Warrior-Protection     tank    326.7    324066    1136     0.4                6944    0.16         1.9      50.9      9
+Benesmw    Paladin-Retribution    dps     332.3    192026     673     0.3       57.5     5163    0.13         1.2      47.3     57
+Wgwarrmw   Warrior-Arms           dps     309.6    178909     627     0.2       25.6     4165    0.15         1.2      38.8     27
+Wgdruidmw  Druid-Balance          dps     328.2    136051     477     0.2       85.5     1655    0.29         0.4      17.5     18
+Sarsammw   Druid-Balance          dps     328.2    132426     464     0.2       85.9     1655    0.28         0.4      17.5     18
+Gunnarmw   Paladin-Retribution    dps     332.3    115266     404     0.2       59.6     5163    0.08         1.2      47.3     57
+Joelmw     Warlock-Affliction     dps     328.7     66095     232     0.1       92.6     6549    0.04         1.7      22.4     17
+Hrwarrmw   Warrior-Fury           dps     326.7     24519      86     0.0       61.7     4515    0.02         1.1      52.8     21
+
+Damage taken by player
+player     role     amount  absorbed   dtps  deaths
+Kozalmw    dps     4428048    789135  15529       0
+Halseymw   tank    4323045   1239249  15161       0
+Andersmw   dps     3765241    957733  13205       0
+Elrondmw   tank    3743051    768533  13127       0
+Yvesmw     dps     3070589    620661  10769       0
+Joelmw     dps     3000126    773560  10521       0
+Fanleymw   healer  2964755    699832  10397       0
+Kevynmw    dps     2916782    807805  10229       0
+Morgrenmw  dps     2886255   1680398  10122       0
+Wgdruidmw  dps     2859593    551412  10029       0
+Jaysonmw   healer  2854714   1423970  10011       0
+Wgwarrmw   dps     2794299    747649   9800       0
+Korbanmw   healer  2631307    616071   9228       0
+Zenetmw    healer  2628582    672852   9218       0
+Hrwarrmw   dps     2554914    586206   8960       0
+Wgmagemw   dps     2541412    452430   8913       0
+Maddoxmw   dps     2451160    870527   8596       0
+Gunnarmw   dps     2429084    769871   8519       0
+Benesmw    dps     2402399    658590   8425       0
+Gregorymw  dps     2359667   1138752   8275       0
+Sarsammw   dps     2345998    519940   8227       0
+Wghuntmw   dps     2339945    790984   8206       0
+Keelormw   dps     2330378   1489182   8173       0
+Argyllmw   dps     2217485    664949   7777       0
+Agdemmw    healer  2175171    481565   7628       0
+
+Damage taken by ability (top 10)
+  spell  ability             attacker                   amount  share%  absorbed  hits  max_hit  victims
+1288772  Soulcoil Rite       Nek'zali the Soulcoiler  41146846    57.9  13348199  2405    38263       25
+1288554  Latent Cultist      Nek'zali the Soulcoiler   7884366    11.1   1607246   110    96006       19
+1307939  Corpse Blight       Nek'zali the Soulcoiler   5549195     7.8   1766823  2147     5709       25
+1294933  Slithering Flame    Echo of Jawae             4343699     6.1    796330   273    89860       13
+1294729  Corpse Blight       Restless Amani            2406256     3.4    982555   362     7933       25
+1294846  Anguished Echoes    Nek'zali the Soulcoiler   2323497     3.3    221704    19   156677       16
+1287434  Essence Rend        Nek'zali the Soulcoiler   2251857     3.2    653821    90    59907       10
+1292034  Possession Barrage  Nek'zali the Soulcoiler   1689125     2.4    448451    23   101989        4
+1284109  Hollowing Strikes   Nek'zali the Soulcoiler   1218025     1.7    467385    69    47206        2
+1289855  Hungering Pyre      Echo of Jawae              774534     1.1     11236    11    79480       11
+
+Spells (top 10 per player)
+player     kind    source        spell  name                          amount  share%  hits  crit%     avg  casts  ref_share%  ref_used%
+Agdemmw    damage  pet 2523       3606  Searing Bolt                 4434943    44.2   594   18.5    7466    834
+Agdemmw    damage               285452  Lava Burst                   2877202    28.7    31  100.0   92813
+Agdemmw    damage               188196  Lightning Bolt               1760976    17.6    27   14.8   65221     27        22.6       72.4
+Agdemmw    damage               188389  Flame Shock                   950443     9.5   206   24.8    4614               10.8       96.6
+Agdemmw    heal                   1064  Chain Heal                   2433901    27.6    90   24.4   27043     18        17.5       93.5
+Agdemmw    heal                  73921  Healing Rain                 2189882    24.9   494   22.9    4433     80        31.1      100.0
+Agdemmw    heal                  61295  Riptide                      1942508    22.0   250   20.8    7770     24         0.0       45.2
+Agdemmw    heal    pet 3527      52042  Healing Stream Totem         1155543    13.1   149   20.8    7755
+Agdemmw    heal                  77472  Healing Wave                  769525     8.7     4   50.0  192381      4         0.0        6.5
+Agdemmw    absorb              1300642  Condensation                  263636     3.0    35    0.0    7532
+Yvesmw     damage               146739  Corruption                   2887907    20.1   426   24.6    6779
+Yvesmw     damage               449826  Wicked Reaping               2731739    19.0    39   20.5   70045                0.0       11.8
+Yvesmw     damage              1259790  Unstable Affliction          2565764    17.8   106   23.6   24205     33        20.7       88.2
+Yvesmw     damage              1278047  Wrath of Nathreza            1800589    12.5    17    5.9  105917                0.0       11.8
+Yvesmw     damage               198590  Drain Soul                   1255015     8.7   131   21.4    9580     27         0.0       17.6
+Yvesmw     damage                48181  Haunt                        1045190     7.3    10   20.0  104519     10         9.8       82.4
+Yvesmw     damage               450538  Soul Anathema                 833055     5.8   209   19.6    3986
+Yvesmw     damage                  980  Agony                         748784     5.2   271   25.8    2763     24         9.9      100.0
+Yvesmw     damage               449801  Demonic Soul                  246297     1.7     4    0.0   61574                0.0       11.8
+Yvesmw     damage  pet 417           0  Melee                          85051     0.6    90   27.8     945
+Sarsammw   damage               194153  Starfire                     6145561    35.2   108   38.0   56903    102        17.5       66.7
+Sarsammw   damage                78674  Starsurge                    5199772    29.8    54   27.8   96292     54        24.8       94.4
+Sarsammw   damage               164812  Moonfire                     3746893    21.4   389   25.2    9632
+Sarsammw   damage               164815  Sunfire                      1422755     8.1   203   28.1    7009                0.0       44.4
+Sarsammw   damage               202497  Shooting Stars                504286     2.9    43   14.0   11728     44         9.7       77.8
+Sarsammw   damage               394047  Goldrinn's Fang               447378     2.6    21   19.0   21304
+Sarsammw   damage                    0  Melee                           7784     0.0     6   16.7    1297
+Sarsammw   heal                 474683  Aessina's Renewal             132426   100.0     9    0.0   14714                6.7       50.0
+Halseymw   damage                 6572  Revenge                      4662067    48.9   121   33.1   38529    134         7.7       66.7
+Halseymw   damage               236282  Devastator                   1079504    11.3   105   33.3   10281                9.3      100.0
+Halseymw   damage                23922  Shield Slam                   939399     9.9    20   40.0   46970     20        27.0      100.0
+Halseymw   damage               260798  Execute                       693718     7.3     9   44.4   77080
+Halseymw   damage               385954  Shield Charge                 564379     5.9     8   50.0   70547
+Halseymw   damage                    0  Melee                         558893     5.9   105   37.1    5323
+Halseymw   damage              1300690  Bloody Rebuke                 510863     5.4    60   31.7    8514
+Halseymw   damage                 6343  Thunder Clap                  443768     4.7    16   31.2   27736     11        21.6      100.0
+Halseymw   damage                57755  Heroic Throw                   71865     0.8    30   36.7    2396     30
+Halseymw   damage               126664  Charge                          7602     0.1     4   75.0    1900
+Fanleymw   damage                25912  Holy Shock                    888253    48.0    27   48.1   32898
+Fanleymw   damage              1241413  Hammer of Wrath               590544    31.9     7   71.4   84363      7         0.0       37.1
+Fanleymw   damage               275773  Judgment                      265963    14.4     8   37.5   33245      8        27.0      100.0
+Fanleymw   damage               431380  Dawnlight                      60321     3.3     5   20.0   12064
+Fanleymw   damage                81297  Consecration                   24569     1.3    30   33.3     819     39
+Fanleymw   damage               415091  Shield of the Righteous        20453     1.1     1    0.0   20453      1         1.4       51.4
+Fanleymw   damage                    0  Melee                           1626     0.1     1    0.0    1626
+Fanleymw   heal                  85222  Light of Dawn               15295895    52.9   909    0.0   16827     28        12.2       62.9
+Fanleymw   heal                  53652  Beacon of Light              7927941    27.4   959    0.0    8267                9.7       71.4
+Fanleymw   heal                  25914  Holy Shock                   1878017     6.5    20   35.0   93901
+Kevynmw    damage               217200  Barbed Shot                  3950759    27.8   208   44.2   18994     21        16.2       96.6
+Kevynmw    damage                   75  Auto Shot                    3082104    21.7   117   29.1   26343      2         8.8       91.4
+Kevynmw    damage               193455  Cobra Shot                   2077484    14.6    45   64.4   46166     45        11.6       86.2
+Kevynmw    damage  pet 42717    321538  Bloodshed                    1501923    10.6    69    0.0   21767
+Kevynmw    damage  pet 42717     83381  Kill Command                 1339654     9.4    48   22.9   27909
+Kevynmw    damage  pet 42717     17253  Bite                          772278     5.4    58   34.5   13315     82
+Kevynmw    damage  pet 42717    344572  Bestial Wrath                 528100     3.7     7   42.9   75443
+Kevynmw    damage  pet 42717   1264355  Wild Thrash                   403430     2.8    20   30.0   20172
+Kevynmw    damage  pet 42717    201754  Stomp                         339829     2.4    29   27.6   11718
+Kevynmw    damage  pet 42717         0  Melee                         220166     1.5    75   34.7    2936
+Jaysonmw   damage               468179  Rushing Wind Kick            2205442    88.9    38   15.8   58038                0.0       28.6
+Jaysonmw   damage               457917  Courage of the White Tiger    150015     6.0     4    0.0   37504                0.0       42.9
+Jaysonmw   damage               443038  Celestial Conduit             124255     5.0     4   25.0   31064
+Jaysonmw   absorb              1260681  Chi Cocoon                   3554494    31.0   365    0.0    9738
+Jaysonmw   heal                 119611  Renewing Mist                2339179    20.4   604   18.7    3873                9.9       57.1
+Jaysonmw   heal                 443039  Celestial Conduit            1402982    12.2    45    0.0   31177
+Jaysonmw   absorb               414143  Yu'lon's Grace                741908     6.5   127    0.0    5842                0.0       42.9
+Jaysonmw   heal                 388615  Restoral                      741549     6.5    69   17.4   10747      2
+Jaysonmw   heal                 191894  Gust of Mists                 632435     5.5    50   16.0   12649               10.1       71.4
+Jaysonmw   heal                 388024  Ancient Teachings             557577     4.9   161    0.0    3463                0.0       42.9
+Hrwarrmw   damage               445579  Slayer's Strike              6851236    25.4    90   40.0   76125                8.2       52.4
+Hrwarrmw   damage               335098  Crushing Blow                5032626    18.6    47   44.7  107077
+Hrwarrmw   damage                96103  Raging Blow                  2833192    10.5    34   52.9   83329
+Hrwarrmw   damage               335100  Crushing Blow                2607716     9.7    45   55.6   57949
+Hrwarrmw   damage                    0  Melee                        1693974     6.3   238   28.6    7118
+Hrwarrmw   damage                85384  Raging Blow                  1081514     4.0    33   36.4   32773
+Hrwarrmw   damage              1299944  Rampaging Ruin               1074466     4.0    61   34.4   17614
+Hrwarrmw   damage                23881  Bloodthirst                   696398     2.6     9   44.4   77378      9         0.0       28.6
+Hrwarrmw   damage               201363  Rampage                       636697     2.4    40   37.5   15917
+Hrwarrmw   damage               201364  Rampage                       623382     2.3    40   57.5   15585
+Morgrenmw  damage  pet 237409        0  Melee                        5118760    43.7   465   23.7   11008
+Morgrenmw  damage                    0  Melee                        2096107    17.9   145   28.3   14456
+Morgrenmw  damage                47632  Death Coil                    768480     6.6    36   22.2   21347                0.0       46.7
+Morgrenmw  damage               433895  Vampiric Strike               745649     6.4    24   41.7   31069     24
+Morgrenmw  damage              1240996  Dread Plague                  670121     5.7   107   33.6    6263                8.2       80.0
+Morgrenmw  damage  pet 26125         0  Melee                         642456     5.5    94   25.5    6835
+Morgrenmw  damage                55090  Scourge Strike                516586     4.4    44   22.7   11741     44         0.0       26.7
+Morgrenmw  damage               191587  Virulent Plague               295988     2.5   119   27.7    2487                0.0       26.7
+Morgrenmw  damage              1242172  Necrotic Coil                 248876     2.1    17   23.5   14640
+Morgrenmw  damage              1241171  Dread Plague (Erupt)          203849     1.7     5   40.0   40770
+Zenetmw    damage               356995  Disintegrate                 1877953    42.0    58   32.8   32378     16        24.8       58.3
+Zenetmw    damage               361500  Living Flame                 1644594    36.8    24   16.7   68525
+Zenetmw    damage               357209  Fire Breath                   830946    18.6    84   21.4    9892
+Zenetmw    damage               362969  Azure Strike                  120083     2.7     7   42.9   17155      7
+Zenetmw    damage                    0  Melee                            908     0.0     1    0.0     908
+Zenetmw    heal                 355941  Dream Breath                 2673203    52.2   477    0.0    5604
+Zenetmw    heal                 361509  Living Flame                  793381    15.5    18   50.0   44077
+Zenetmw    heal                 355916  Emerald Blossom               591844    11.6    30   40.0   19728      6
+Zenetmw    heal                1256581  Merithra's Blessing           314090     6.1    34    0.0    9238      7         6.3       75.0
+Zenetmw    heal                 363534  Rewind                        220901     4.3   117    0.0    1888      1         0.0       16.7
+Kozalmw    damage               356995  Disintegrate                 3188936    37.1   134   26.9   23798     27        52.2      100.0
+Kozalmw    damage               361500  Living Flame                 1198484    13.9    42   45.2   28535
+Kozalmw    damage               359077  Eternity Surge                832795     9.7    26   23.1   32031
+Kozalmw    damage               434481  Bombardments                  830346     9.7    33   39.4   25162                8.0       87.5
+Kozalmw    damage               353759  Deep Breath                   777288     9.0    24   37.5   32387
+Kozalmw    damage              1265804  Shattering Star               703890     8.2    25   28.0   28156
+Kozalmw    damage               441172  Melt Armor                    434882     5.1    28   25.0   15532
+Kozalmw    damage               357209  Fire Breath                   345110     4.0    51   29.4    6767
+Kozalmw    damage               362969  Azure Strike                  283501     3.3    13   53.8   21808     11         0.0       12.5
+Wgwarrmw   damage               445579  Slayer's Strike              2980421    21.8    49   32.7   60825               10.4       85.2
+Wgwarrmw   damage               260798  Execute                      2360322    17.3    25   60.0   94413
+Wgwarrmw   damage                12294  Mortal Strike                1879100    13.8    36   25.0   52197     36        16.5      100.0
+Wgwarrmw   damage                 7384  Overpower                    1762255    12.9    37   35.1   47629     37        10.1       66.7
+Wgwarrmw   damage              1269383  Heroic Strike                1433541    10.5    23   26.1   62328     22         0.0       18.5
+Wgwarrmw   damage                    0  Melee                        1348010     9.9    81   13.6   16642
+Wgwarrmw   damage              1300660  Concussive Slam               607491     4.4    45   48.9   13500
+Wgwarrmw   damage                 1464  Slam                          550385     4.0    19   15.8   28968     19
+Wgwarrmw   damage               262115  Deep Wounds                   314417     2.3   102   30.4    3083
+Wgwarrmw   damage                50622  Bladestorm                    157529     1.2     8   12.5   19691
+Wghuntmw   damage  pet 42722    259277  Kill Command                 2844133    29.0    65   35.4   43756
+Wghuntmw   damage               186270  Raptor Strike                2011200    20.5    63   38.1   31924     63        19.2      100.0
+Wghuntmw   damage                    0  Melee                        1519718    15.5    70   47.1   21710
+Wghuntmw   damage              1261215  Boomstick                     827547     8.4    19   26.3   43555                0.0       40.0
+Wghuntmw   damage               265157  Wildfire Bomb                 820145     8.4    21   42.9   39055
+Wghuntmw   damage               269747  Wildfire Bomb                 502478     5.1   111   44.1    4527
+Wghuntmw   damage              1266081  Moonlight Chakram             405637     4.1    21   33.3   19316
+Wghuntmw   damage  pet 42722     17253  Bite                          390306     4.0    49   34.7    7965     69
+Wghuntmw   damage  pet 42722         0  Melee                         298300     3.0    78   46.2    3824
+Wghuntmw   damage               193265  Hatchet Toss                  182277     1.9    26   38.5    7011     27
+Wgdruidmw  damage               194153  Starfire                     6631465    36.8   122   34.4   54356    116        17.5       66.7
+Wgdruidmw  damage                78674  Starsurge                    5585066    31.0    57   31.6   97984     57        24.8       94.4
+Wgdruidmw  damage               164812  Moonfire                     3376165    18.8   349   24.9    9674
+Wgdruidmw  damage               164815  Sunfire                      1266009     7.0   181   26.0    6995                0.0       44.4
+Wgdruidmw  damage               202497  Shooting Stars                645613     3.6    44   34.1   14673     45         9.7       77.8
+Wgdruidmw  damage               394047  Goldrinn's Fang               499621     2.8    20   40.0   24981
+Wgdruidmw  damage                    0  Melee                           1089     0.0     1    0.0    1089
+Wgdruidmw  heal                 474683  Aessina's Renewal             136051   100.0     9    0.0   15117                6.7       50.0
+Wgmagemw   damage                 7268  Arcane Missiles              8242365    29.4   293   25.3   28131               31.9      100.0
+Wgmagemw   damage              1295924  Prismatic Bolt               6550884    23.4    19   21.1  344783     19        16.9       90.7
+Wgmagemw   damage                44425  Arcane Barrage               5176281    18.5    83   22.9   62365     75        21.3       97.7
+Wgmagemw   damage                30451  Arcane Blast                 3207275    11.5    40   25.0   80182     40         7.9       74.4
+Wgmagemw   damage               153640  Arcane Orb                   1586898     5.7    65   23.1   24414
+Wgmagemw   damage               210833  Touch of the Magi            1080941     3.9     5    0.0  216188                4.6       53.5
+Wgmagemw   damage               449569  Meteorite                     739133     2.6   112   19.6    6599                5.4       65.1
+Wgmagemw   damage               450461  Pyroblast                     378511     1.4    24    0.0   15771
+Wgmagemw   damage               450499  Arcane Barrage                289048     1.0    22    0.0   13139
+Wgmagemw   damage               453326  Arcane Surge                  205730     0.7     6    0.0   34288
+Andersmw   damage               117418  Fists of Fury                4188607    28.6    71   29.6   58994
+Andersmw   damage               107270  Spinning Crane Kick          2323277    15.9   114   23.7   20380                8.3       63.2
+Andersmw   damage               185099  Rising Sun Kick              2077775    14.2    22   45.5   94444
+Andersmw   damage               100780  Tiger Palm                   1972653    13.5    38   23.7   51912     38         0.0        5.3
+Andersmw   damage               100784  Blackout Kick                1429700     9.8    31   41.9   46119     31         0.0       21.1
+Andersmw   damage               451839  Dual Threat                  1020907     7.0    11   54.5   92810                6.1       78.9
+Andersmw   damage                    0  Melee                         679568     4.6    42   28.6   16180
+Andersmw   damage               468179  Rushing Wind Kick             456422     3.1     3   66.7  152141                0.0       31.6
+Andersmw   damage               228649  Blackout Kick                 395012     2.7    36   30.6   10973
+Andersmw   damage               113656  Fists of Fury                 100677     0.7    13   15.4    7744     13        25.9      100.0
+Argyllmw   damage               117014  Elemental Blast             10243966    33.2    46   50.0  222695     46        27.0       92.1
+Argyllmw   damage               188196  Lightning Bolt               4632910    15.0    80   53.8   57911     81        16.8      100.0
+Argyllmw   damage               285452  Lava Burst                   3500055    11.4    69   98.6   50725
+Argyllmw   damage  pet 221177   447419  Lava Burst                   3215081    10.4   182  100.0   17665
+Argyllmw   damage               188389  Flame Shock                  2919030     9.5   390   47.7    7485                0.0       36.8
+Argyllmw   damage  pet 221177   447425  Chain Lightning               834264     2.7    46   23.9   18136
+Argyllmw   damage                45284  Lightning Bolt Overload       827631     2.7    62   58.1   13349
+Argyllmw   damage               120588  Elemental Blast Overload      753315     2.4    10   40.0   75332
+Argyllmw   damage               285466  Lava Burst Overload           670869     2.2    37  100.0   18132
+Argyllmw   damage  pet 77942    269005  Stormfury                     562818     1.8    22   40.9   25583
+Joelmw     damage              1259790  Unstable Affliction          3692781    19.4   153   22.9   24136     50        20.7       88.2
+Joelmw     damage               449826  Wicked Reaping               3367347    17.7    51   13.7   66026                0.0       11.8
+Joelmw     damage               146739  Corruption                   3078846    16.2   446   23.8    6903
+Joelmw     damage               198590  Drain Soul                   1725102     9.1   173   18.5    9972     36         0.0       17.6
+Joelmw     damage              1257065  Dark Harvest                 1568234     8.3    35   14.3   44807                0.0        5.9
+Joelmw     damage              1278047  Wrath of Nathreza            1554191     8.2    11   36.4  141290                0.0       11.8
+Joelmw     damage                48181  Haunt                        1256054     6.6    13    7.7   96620     13         9.8       82.4
+Joelmw     damage               450538  Soul Anathema                1075548     5.7   317   18.9    3393
+Joelmw     damage                  980  Agony                         793382     4.2   299   22.4    2653     25         9.9      100.0
+Joelmw     damage               449801  Demonic Soul                  541918     2.9    11    0.0   49265                0.0       11.8
+Gunnarmw   damage               431380  Dawnlight                    3782262    20.8   167   46.7   22648
+Gunnarmw   damage               383328  Final Verdict                3674103    20.2    71   35.2   51748     71        21.7      100.0
+Gunnarmw   damage               408385  Crusading Strikes            2365986    13.0   128   39.8   18484                8.3       80.7
+Gunnarmw   damage                24275  Hammer of Wrath              2260473    12.4    33   72.7   68499     28         0.0       19.3
+Gunnarmw   damage                20271  Judgment                     1291365     7.1    32   28.1   40355     29         0.0        7.0
+Gunnarmw   damage              1306923  Divine Arbiter               1044777     5.7     8   62.5  130597                0.0       42.1
+Gunnarmw   damage               383346  Expurgation                  1024283     5.6   109   41.3    9397     45
+Gunnarmw   damage               184575  Blade of Justice              960293     5.3    39   33.3   24623     39        14.9       96.5
+Gunnarmw   damage                53385  Divine Storm                  502309     2.8    15   46.7   33487     10         0.0        1.8
+Gunnarmw   damage              1260251  Execution Sentence            357188     2.0     6   50.0   59531
+Korbanmw   damage                47666  Penance                      1302919    34.5   132   22.7    9871
+Korbanmw   damage                  585  Smite                        1015457    26.9    65   20.0   15622     65        12.4      100.0
+Korbanmw   damage                 8092  Mind Blast                    549910    14.5    11   18.2   49992     11         4.5       58.3
+Korbanmw   damage               447448  Entropic Rift                 463569    12.3   151   22.5    3070    151
+Korbanmw   damage                  589  Shadow Word: Pain             240346     6.4    90   20.0    2671      7         9.8      100.0
+Korbanmw   damage                32379  Shadow Word: Death            151692     4.0     5   20.0   30338      5         0.0       25.0
+Korbanmw   damage               132157  Holy Nova                      55786     1.5     5    0.0   11157      7
+Korbanmw   damage                    0  Melee                            472     0.0     2    0.0     236
+Korbanmw   absorb              1253593  Void Shield                 12980164    72.9  1537    0.0    8445      9        26.9      100.0
+Korbanmw   absorb                   17  Power Word: Shield           2042894    11.5   249    0.0    8204     30         0.0       25.0
+Elrondmw   damage                    0  Melee                        1030004    22.9   154   29.2    6688
+Elrondmw   damage               228478  Soul Cleave                   574827    12.8    44   25.0   13064
+Elrondmw   damage               225919  Fracture                      489951    10.9    56   30.4    8749
+Elrondmw   damage               225921  Fracture                      468029    10.4    56   25.0    8358
+Elrondmw   damage               389860  Sigil of Spite                428435     9.5     8   25.0   53554      5
+Elrondmw   damage               258922  Immolation Aura               415383     9.2   185   47.6    2245
+Elrondmw   damage               212105  Fel Devastation               337668     7.5    82   29.3    4118
+Elrondmw   damage               204598  Sigil of Flame                276156     6.1    46   28.3    6003      9
+Elrondmw   damage               204021  Fiery Brand                   227766     5.1     4  100.0   56942      4         0.0       14.3
+Elrondmw   damage               207771  Fiery Brand                    92990     2.1    27   37.0    3444
+Keelormw   damage              1246949  Shatter                      8915818    57.7   660   32.0   13509               25.8      100.0
+Keelormw   damage               228598  Ice Lance                    2464423    16.0   145   24.1   16996
+Keelormw   damage               228600  Glacial Spike                2313639    15.0    12   33.3  192803
+Keelormw   damage               205021  Ray of Frost                 1466838     9.5    19   21.1   77202      5        10.9       53.8
+Keelormw   damage               190357  Blizzard                      195410     1.3    30   20.0    6514     22
+Keelormw   damage               228354  Flurry                         90583     0.6     7   14.3   12940
+Keelormw   damage                  122  Frost Nova                      1072     0.0     3   33.3     357      3
+Keelormw   absorb                11426  Ice Barrier                   351875   100.0    23    0.0   15299      1        95.9       90.0
+Maddoxmw   damage                86392  Main Gauche                  4617278    37.4   214   28.5   21576               10.8       66.7
+Maddoxmw   damage                 2098  Dispatch                     2068973    16.7    62   14.5   33371     62        11.8      100.0
+Maddoxmw   damage                    0  Melee                        1899552    15.4   226   37.2    8405
+Maddoxmw   damage               185763  Pistol Shot                  1760822    14.3   114   48.2   15446     38         9.9       83.3
+Maddoxmw   damage               193315  Sinister Strike               770299     6.2    79   35.4    9751     79         0.0       16.7
+Maddoxmw   damage               315341  Between the Eyes              703776     5.7     7   85.7  100539      7        14.7       83.3
+Maddoxmw   damage               197834  Sinister Strike               428426     3.5    38   47.4   11274
+Maddoxmw   damage                 8680  Wound Poison                  104164     0.8   185   27.6     563
+Benesmw    damage               383328  Final Verdict                4533736    23.4    74   55.4   61267     74        21.7      100.0
+Benesmw    damage               431380  Dawnlight                    3845174    19.9   180   43.3   21362
+Benesmw    damage                24275  Hammer of Wrath              2559947    13.2    38   68.4   67367     30         0.0       19.3
+Benesmw    damage               408385  Crusading Strikes            2252366    11.6   126   35.7   17876                8.3       80.7
+Benesmw    damage              1306923  Divine Arbiter               1256970     6.5    13    7.7   96690                0.0       42.1
+Benesmw    damage               383346  Expurgation                  1038075     5.4   113   46.0    9187     41
+Benesmw    damage               184575  Blade of Justice             1034639     5.3    38   44.7   27227     38        14.9       96.5
+Benesmw    damage                20271  Judgment                      995696     5.1    26   15.4   38296     26         0.0        7.0
+Benesmw    damage                53385  Divine Storm                  716190     3.7    20   55.0   35810     14         0.0        1.8
+Benesmw    damage              1260251  Execution Sentence            324450     1.7     6   33.3   54075
+Gregorymw  damage               185358  Arcane Shot                  4288733    22.6    97   38.1   44214     98         8.7       92.9
+Gregorymw  damage                   75  Auto Shot                    3540582    18.7   115   51.3   30788      4         0.0       14.3
+Gregorymw  damage                19434  Aimed Shot                   3307110    17.5    36   30.6   91864     36        19.9      100.0
+Gregorymw  damage               257045  Rapid Fire                   2944062    15.5   204   34.3   14432    210        12.7       92.9
+Gregorymw  damage                56641  Steady Shot                  1638075     8.6    39   38.5   42002     39
+Gregorymw  damage               212431  Explosive Shot               1590078     8.4    45   26.7   35335      9        12.9      100.0
+Gregorymw  damage               269576  Master Marksman               721994     3.8    86    0.0    8395    147         0.0       35.7
+Gregorymw  damage                53351  Kill Shot                     452357     2.4     6   33.3   75393      6
+Gregorymw  damage               257620  Multi-Shot                    184673     1.0     8   37.5   23084      4
+Gregorymw  damage  pet 42717     17253  Bite                          156996     0.8    47   34.0    3340     69
+
+Deaths
+no rows
+
+Encounter notes (boss script lines, raid cooldowns)
+t     key                 value  text
+0:00  stage                 0.0  pull -> Stage One at 100.0% health, energy 0
+0:00  cooldown          32182.0  Argyllmw (dps) Heroism
+0:00  cooldown          31884.0  Fanleymw (healer) Avenging Wrath
+0:01  cooldown         102560.0  Sarsammw (dps) Incarnation: Chosen of Elune
+0:01  cooldown          31884.0  Benesmw (dps) Avenging Wrath
+0:01  cooldown         102560.0  Wgdruidmw (dps) Incarnation: Chosen of Elune
+0:01  cooldown          31884.0  Gunnarmw (dps) Avenging Wrath
+0:02  cooldown         205180.0  Yvesmw (dps) Summon Darkglare
+0:02  cooldown         205180.0  Joelmw (dps) Summon Darkglare
+0:02  cooldown         288613.0  Gregorymw (dps) Trueshot
+0:03  rite                  5.0  Soulcoil Ignition in Stage One, energy 0 -> 5
+0:03  cooldown          79206.0  Argyllmw (dps) Spiritwalker's Grace
+0:03  cooldown         375087.0  Kozalmw (dps) Dragonrage
+0:04  rite                 10.0  Soulcoil Ignition in Stage One, energy 5 -> 10
+0:05  rite                 15.0  Soulcoil Ignition in Stage One, energy 10 -> 15
+0:06  rite                 20.0  Soulcoil Ignition in Stage One, energy 15 -> 20
+0:07  rite                 25.0  Soulcoil Ignition in Stage One, energy 20 -> 25
+0:07  cooldown         114050.0  Argyllmw (dps) Ascendance
+0:11  cooldown         370553.0  Kozalmw (dps) Tip the Scales
+0:20  cooldown           1719.0  Hrwarrmw (dps) Recklessness
+0:21  essence_rend          1.0  dispelled on Fanleymw, 35.1 yd from the well
+0:21  essence_rend          1.0  dispelled on Korbanmw, 33.6 yd from the well
+0:22  essence_rend          1.0  dispelled on Morgrenmw, 23.9 yd from the well
+0:22  cooldown          19574.0  Kevynmw (dps) Bestial Wrath
+0:28  essence_rend          1.0  dispelled on Sarsammw, 29.0 yd from the well
+0:29  cooldown         107574.0  Halseymw (tank) Avatar
+0:31  cooldown         388615.0  Jaysonmw (healer) Restoral
+0:37  cooldown          31821.0  Fanleymw (healer) Aura Mastery
+0:41  cooldown        1249625.0  Andersmw (dps) Zenith
+0:52  cooldown          19574.0  Kevynmw (dps) Bestial Wrath
+0:58  cooldown           1719.0  Hrwarrmw (dps) Recklessness
+0:59  cooldown          51690.0  Maddoxmw (dps) Killing Spree
+1:01  cooldown          13750.0  Maddoxmw (dps) Adrenaline Rush
+1:01  essence_rend          1.0  dispelled on Keelormw, 36.3 yd from the well
+1:02  cooldown          31884.0  Benesmw (dps) Avenging Wrath
+1:02  cooldown          31884.0  Gunnarmw (dps) Avenging Wrath
+1:02  cooldown         107574.0  Wgwarrmw (dps) Avatar
+1:03  cooldown          42650.0  Morgrenmw (dps) Army of the Dead
+1:04  cooldown         357210.0  Kozalmw (dps) Deep Breath
+1:05  cooldown        1250646.0  Wghuntmw (dps) Takedown
+1:05  cooldown         446035.0  Wgwarrmw (dps) Bladestorm
+1:06  cooldown         446035.0  Hrwarrmw (dps) Bladestorm
+1:06  essence_rend          1.0  dispelled on Hrwarrmw, 36.4 yd from the well
+1:12  cooldown         365350.0  Wgmagemw (dps) Arcane Surge
+1:15  essence_rend          0.0  expired on Wgwarrmw, 11.7 yd from the well
+1:15  essence_rend          0.0  expired on Yvesmw, 15.9 yd from the well
+1:15  rite                 30.0  Soulcoil Ignition in Stage One, energy 25 -> 30
+1:16  rite                 35.0  Soulcoil Ignition in Stage One, energy 30 -> 35
+1:17  rite                 40.0  Soulcoil Ignition in Stage One, energy 35 -> 40
+1:18  stage                40.0  Stage One -> Intermission at 50.0% health, energy 40
+1:19  cooldown         443028.0  Jaysonmw (healer) Celestial Conduit
+1:23  cooldown          19574.0  Kevynmw (dps) Bestial Wrath
+1:31  cooldown          79206.0  Argyllmw (dps) Spiritwalker's Grace
+1:41  cooldown         107574.0  Halseymw (tank) Avatar
+1:43  cooldown         363534.0  Zenetmw (healer) Rewind
+1:46  cooldown           1719.0  Hrwarrmw (dps) Recklessness
+1:50  cooldown          98008.0  Agdemmw (healer) Spirit Link Totem
+1:51  hungering_pyre       12.0  12 soaker(s), Slithering Flame on 13 player(s)
+1:54  cooldown          19574.0  Kevynmw (dps) Bestial Wrath
+2:00  cooldown          31884.0  Fanleymw (healer) Avenging Wrath
+2:01  cooldown        1249625.0  Andersmw (dps) Zenith
+2:01  cooldown         102560.0  Wgdruidmw (dps) Incarnation: Chosen of Elune
+2:01  cooldown         102560.0  Sarsammw (dps) Incarnation: Chosen of Elune
+2:02  cooldown          31884.0  Benesmw (dps) Avenging Wrath
+2:02  cooldown         288613.0  Gregorymw (dps) Trueshot
+2:02  cooldown          31884.0  Gunnarmw (dps) Avenging Wrath
+2:04  cooldown         375087.0  Kozalmw (dps) Dragonrage
+2:09  cooldown         114050.0  Argyllmw (dps) Ascendance
+2:12  cooldown        1277933.0  Maddoxmw (dps) Preparation
+2:14  cooldown         370553.0  Kozalmw (dps) Tip the Scales
+2:24  cooldown          19574.0  Kevynmw (dps) Bestial Wrath
+2:32  cooldown         107574.0  Wgwarrmw (dps) Avatar
+2:32  cooldown           1719.0  Hrwarrmw (dps) Recklessness
+2:35  cooldown          42650.0  Morgrenmw (dps) Army of the Dead
+2:35  cooldown         446035.0  Wgwarrmw (dps) Bladestorm
+2:37  cooldown         446035.0  Hrwarrmw (dps) Bladestorm
+2:45  cooldown         365350.0  Wgmagemw (dps) Arcane Surge
+2:54  cooldown          19574.0  Kevynmw (dps) Bestial Wrath
+2:57  cooldown         107574.0  Halseymw (tank) Avatar
+2:58  stage                40.0  Intermission -> Stage Two at 43.1% health, energy 40
+2:58  cooldown          79206.0  Argyllmw (dps) Spiritwalker's Grace
+2:58  cooldown        1250646.0  Wghuntmw (dps) Takedown
+3:02  cooldown         205180.0  Joelmw (dps) Summon Darkglare
+3:02  cooldown          31884.0  Benesmw (dps) Avenging Wrath
+3:02  cooldown          31884.0  Gunnarmw (dps) Avenging Wrath
+3:16  rite                 10.0  Invoke in Stage Two, energy 5 -> 10
+3:21  cooldown        1249625.0  Andersmw (dps) Zenith
+3:25  cooldown          19574.0  Kevynmw (dps) Bestial Wrath
+3:26  cooldown           1719.0  Hrwarrmw (dps) Recklessness
+3:43  cooldown          51690.0  Maddoxmw (dps) Killing Spree
+3:45  cooldown         388615.0  Jaysonmw (healer) Restoral
+3:47  cooldown         357210.0  Kozalmw (dps) Deep Breath
+3:51  cooldown          31821.0  Fanleymw (healer) Aura Mastery
+3:55  cooldown          19574.0  Kevynmw (dps) Bestial Wrath
+3:59  essence_rend          1.0  dispelled on Kevynmw, 30.2 yd from the well
+4:00  cooldown          31884.0  Fanleymw (healer) Avenging Wrath
+4:01  cooldown          13750.0  Maddoxmw (dps) Adrenaline Rush
+4:01  cooldown         102560.0  Sarsammw (dps) Incarnation: Chosen of Elune
+4:01  cooldown         102560.0  Wgdruidmw (dps) Incarnation: Chosen of Elune
+4:02  cooldown          31884.0  Benesmw (dps) Avenging Wrath
+4:02  cooldown         288613.0  Gregorymw (dps) Trueshot
+4:02  cooldown         107574.0  Wgwarrmw (dps) Avatar
+4:02  cooldown          31884.0  Gunnarmw (dps) Avenging Wrath
+4:04  cooldown         375087.0  Kozalmw (dps) Dragonrage
+4:04  rite                 36.0  Invoke in Stage Two, energy 31 -> 36
+4:05  cooldown          42650.0  Morgrenmw (dps) Army of the Dead
+4:05  essence_rend          1.0  dispelled on Yvesmw, 18.7 yd from the well
+4:05  cooldown         446035.0  Wgwarrmw (dps) Bladestorm
+4:06  cooldown         107574.0  Halseymw (tank) Avatar
+4:06  cooldown         443028.0  Jaysonmw (healer) Celestial Conduit
+4:08  essence_rend          0.0  expired on Morgrenmw, 30.8 yd from the well
+4:11  cooldown         446035.0  Hrwarrmw (dps) Bladestorm
+4:11  cooldown         114050.0  Argyllmw (dps) Ascendance
+4:13  essence_rend          0.0  expired on Andersmw, 33.8 yd from the well
+4:16  cooldown          79206.0  Argyllmw (dps) Spiritwalker's Grace
+4:24  cooldown         370553.0  Kozalmw (dps) Tip the Scales
+4:25  cooldown         365350.0  Wgmagemw (dps) Arcane Surge
+4:26  cooldown          19574.0  Kevynmw (dps) Bestial Wrath
+4:26  cooldown           1719.0  Hrwarrmw (dps) Recklessness
+4:32  cooldown        1250646.0  Wghuntmw (dps) Takedown
+4:36  rite                 55.0  Invoke in Stage Two, energy 50 -> 55
+4:36  cooldown          33206.0  Korbanmw (healer) Pain Suppression
+4:41  cooldown        1249625.0  Andersmw (dps) Zenith
+
+Encounter note counts
+key              n
+cooldown        96
+essence_rend    12
+hungering_pyre   1
+rite            11
+stage            3
+
+Targets
+ entry  name                     max_health  health_lost  damage_all  damage_players  players%  all/lost  killed
+259927  Nek'zali the Soulcoiler   223019344    223019344   223019344       223019344     100.0       1.0       1
+263050  Echo of Jawae              42934292     42934292    42934292        42934292     100.0       1.0       1
+263050  Echo of Jawae              42934292     42934292    42934292        42934292     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1183404     1183404         1183404     100.0       1.0       0
+261509  Restless Amani              1908191       552195      552195          552195     100.0       1.0       0
+259417  Lady Liadrin                1852613        43562      397086               0       0.0       9.1       0
+261509  Restless Amani              1908191            0      357196          357196     100.0                 0
+
+check: health lost over the targets 339289954, damage_all 340000674, damage_players 339603588; player damage rows (amount only, absorbs and overkill excluded) 339603588
+reference: Warcraft Logs encounter 3470 difficulty 1, 30 kill fights; 2 live queries, 95 cached; 1.0 points
+(times PST (America/Los_Angeles; --utc for UTC); the rows: tools/telemetry/telemetry slice-i1385-r49 encounter 2 --json)
