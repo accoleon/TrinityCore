@@ -301,6 +301,8 @@ namespace
     /// ordinary cases (a transport on its other map, a portal in a phase); more
     /// would just restart a trip that cannot be made.
     constexpr uint32 MAX_ROUTE_TRAVEL_ATTEMPTS = 2;
+    /// How long a step with no route off its map waits for a script's teleport (longer than a script's own fallback).
+    constexpr uint32 PENDING_MOVE_HOLD_MS = 75000;
 }
 
 namespace BotQuestDetail
@@ -4125,6 +4127,20 @@ bool BotQuestMgr::UpdateRouteTravel(Player* bot, State& state, uint32 now)
             state.RouteTravelFailures = 0;
             state.TravelCheckStep = UINT32_MAX;
             AdvancePastQuest(bot, state, step.QuestId, "given_up");
+            return true;
+        }
+        // A script can still move the bot off its map: the credit that opened this step may have started a scene whose
+        // end teleports the player, or queued a delayed teleport. The router has no edge for it, so the step waits a
+        // bounded time for the move and the stop below applies once the window ends.
+        if (bot->GetSceneMgr().GetActiveSceneCount() > 0 || (state.EvStepOpenMs && int32(now - state.EvStepOpenMs) >= 0 && now - state.EvStepOpenMs < PENDING_MOVE_HOLD_MS))
+        {
+            if (state.MoveHoldEventKey != state.EvStepOpenMs)
+            {
+                state.MoveHoldEventKey = state.EvStepOpenMs;
+                BotEvent("Travel", "plan", "held").Bot(bot).Str("why", "pending_teleport").UInt("map", bot->GetMapId())
+                    .UInt("to_map", tgtMap).UInt("window_ms", PENDING_MOVE_HOLD_MS).UInt("scenes", bot->GetSceneMgr().GetActiveSceneCount()).Emit();
+            }
+            RefreshStepBudget(state, now);
             return true;
         }
         StopForRoute(bot, state, "no_route", Trinity::StringFormat("from map {} ({:.0f}, {:.0f}) to map {} ({:.0f}, {:.0f}) for guide '{}' step {}: the router finds no route",
