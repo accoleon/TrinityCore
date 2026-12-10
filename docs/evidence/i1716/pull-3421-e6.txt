@@ -1,0 +1,472 @@
+encounter 6: The Twin Fangs (3421), Raid Finder, map 3004, kill, 4:57 (297.7 s), group 25, started 2026-12-10 06:30:15 PST
+
+Damage done
+player     spec                   role     ilvl  bot    amount     dps  share%  active%  cast/min  deaths  ref_dps  vs_ref  ref_share%  ref_n
+Hrwarrue   Warrior-Fury           dps     326.9  bot  54082711  181664     9.4     86.3      60.5       0    92984    1.95         2.6     10
+Argyllue   Shaman-Elemental       dps     327.1  bot  41038311  137848     7.1     81.5     113.1       0   170326    0.81         4.4     20
+Wgmageue   Mage-Arcane            dps     328.6  bot  38898929  130661     6.7     94.8      46.0       0   237168    0.55         5.8     49
+Andersue   Monk-Windwalker        dps     329.3  bot  35065222  117784     6.1     91.5      49.6       0   227765    0.52         6.2     18
+Gunnarue   Paladin-Retribution    dps     328.2  bot  33268303  111748     5.8     93.0     110.8       0   170275    0.66         4.9     72
+Wgwarrue   Warrior-Arms           dps     330.8  bot  32307066  108519     5.6     80.6      46.2       0   284092    0.38         7.5     35
+Benesue    Paladin-Retribution    dps     328.2  bot  31173832  104713     5.4     84.0     101.8       0   170275    0.61         4.9     72
+Yvesue     Warlock-Affliction     dps     328.4  bot  28111770   94427     4.9     80.5     105.6       0   195625    0.48         5.8      8
+Wgdruidue  Druid-Balance          dps     329.9  bot  28079076   94318     4.9     90.3      61.1       0   122189    0.77         4.0     21
+Joelue     Warlock-Affliction     dps     328.4  bot  27943644   93863     4.8     83.7     105.4       0   195625    0.48         5.8      8
+Keelorue   Mage-Frost             dps     331.2  bot  27784218   93327     4.8     94.9      49.0       0   165531    0.56         4.9     20
+Sarsamue   Druid-Balance          dps     329.9  bot  27288756   91663     4.7     89.2      61.3       0   122189    0.75         4.0     21
+Kevynuf    Hunter-BeastMastery    dps     328.4  bot  21623370   72633     3.7     73.2      62.7       0   176475    0.41         4.6     50
+Gregoryue  Hunter-Marksmanship    dps     330.1  bot  21450047   72051     3.7     94.0     185.6       0   183489    0.39         4.9     20
+Wghuntue   Hunter-Survival        dps     327.3  bot  21217779   71270     3.7     85.2      66.9       0   169169    0.42         5.0      4
+Maddoxue   Rogue-Outlaw           dps     327.5  bot  20225222   67936     3.5     95.5      57.8       0    70567    0.96         1.9      5
+Kozalue    Evoker-Devastation     dps     328.5  bot  18683481   62758     3.2     83.4      35.7       0   119583    0.52         3.8      8
+Morgrenue  DeathKnight-Unholy     dps     327.5  bot  14961659   50256     2.6     68.3     108.0       0   151487    0.33         4.1     26
+Halseyue   Warrior-Protection     tank    328.4  bot  13388368   44971     2.3     94.8      76.4       0    61663    0.73         2.3      4
+Agdemue    Shaman-Restoration     healer  328.4  bot  10349569   34764     1.8     91.3      55.2       0    27739    1.25         0.6     27
+Zenetue    Evoker-Preservation    healer  329.9  bot   9454303   31757     1.6     88.3      40.5       0    18551    1.71         0.5      9
+Elrondue   DemonHunter-Vengeance  tank    326.3  bot   5976708   20076     1.0     91.6     133.4       0    94316    0.21         2.8      4
+Korbanue   Priest-Discipline      healer  331.1  bot   5404319   18153     0.9     88.2     138.3       0    21819    0.83         0.6      7
+Jaysonue   Monk-Mistweaver        healer  327.5  bot   5198299   17461     0.9     55.2      37.7       0    24613    0.71         0.6     13
+Fanleyue   Paladin-Holy           healer  327.1  bot   4884649   16408     0.8     70.6      65.1       0    14072    1.17         0.4     41
+
+Healing done
+player     spec                   role     ilvl    amount    hps  share%  overheal%  ref_hps  vs_ref  ref_share%  ref_ovh%  ref_n
+Korbanue   Priest-Discipline      healer  331.1  16442812  55231    29.9       71.9    84486    0.65        10.4      44.8      7
+Fanleyue   Paladin-Holy           healer  327.1  16008454  53772    29.1       57.6    99132    0.54        12.8      48.4     41
+Jaysonue   Monk-Mistweaver        healer  327.5  10793514  36255    19.6       46.0   168223    0.22        19.8      38.5     13
+Agdemue    Shaman-Restoration     healer  328.4   5246684  17624     9.5       49.2   109630    0.16        13.2      36.6     29
+Zenetue    Evoker-Preservation    healer  329.9   2584720   8682     4.7       76.2   136032    0.06        16.2      46.8      9
+Morgrenue  DeathKnight-Unholy     dps     327.5   1196070   4018     2.2                9594    0.42         1.2      45.5     26
+Halseyue   Warrior-Protection     tank    328.4    775986   2607     1.4       40.3    19389    0.13         2.3      30.4      4
+Andersue   Monk-Windwalker        dps     329.3    693403   2329     1.3       15.7     5566    0.42         0.7      29.7     18
+Keelorue   Mage-Frost             dps     331.2    343749   1155     0.6                5148    0.22         0.6       0.6     19
+Elrondue   DemonHunter-Vengeance  tank    326.3    230136    773     0.4       93.4    52840    0.01         6.0      45.1      4
+Wgwarrue   Warrior-Arms           dps     330.8    168719    567     0.3       82.2    15159    0.04         1.9      35.9     35
+Benesue    Paladin-Retribution    dps     328.2    123798    416     0.2       80.8     8202    0.05         1.0      26.6     74
+Gunnarue   Paladin-Retribution    dps     328.2     93549    314     0.2       79.7     8202    0.04         1.0      26.6     74
+Joelue     Warlock-Affliction     dps     328.4     92865    312     0.2       86.6    18140    0.02         2.2      29.5      8
+Wgdruidue  Druid-Balance          dps     329.9     66099    222     0.1       93.6     1956    0.11         0.2      14.4     20
+Sarsamue   Druid-Balance          dps     329.9     54760    184     0.1       94.8     1956    0.09         0.2      14.4     20
+Yvesue     Warlock-Affliction     dps     328.4     26948     91     0.0       95.6    18140    0.01         2.2      29.5      8
+
+Damage taken by player
+player     role     amount  absorbed   dtps  deaths
+Argyllue   dps     6818045    900578  22902       0
+Halseyue   tank    6003426   1799909  20165       0
+Elrondue   tank    3134043    736862  10527       0
+Yvesue     dps     2612264    803529   8775       0
+Kozalue    dps     2576723    887889   8655       0
+Korbanue   healer  2365207    693546   7945       0
+Agdemue    healer  2349919    683349   7893       0
+Jaysonue   healer  2145511   1241572   7207       0
+Fanleyue   healer  2059874    723458   6919       0
+Kevynuf    dps     1976513    726109   6639       0
+Sarsamue   dps     1950621    759493   6552       0
+Joelue     dps     1831577    753373   6152       0
+Wgmageue   dps     1810397    746950   6081       0
+Keelorue   dps     1764964   1340686   5929       0
+Benesue    dps     1608904    763747   5404       0
+Morgrenue  dps     1562367   1434288   5248       0
+Maddoxue   dps     1424703    742121   4786       0
+Hrwarrue   dps     1413796    421270   4749       0
+Gregoryue  dps     1364200    944062   4582       0
+Gunnarue   dps     1360196    697520   4569       0
+Wgdruidue  dps     1307332    558641   4391       0
+Wghuntue   dps     1218296    410491   4092       0
+Zenetue    healer  1207299    394210   4055       0
+Andersue   dps     1141734    734157   3835       0
+Wgwarrue   dps     1095353    368294   3679       0
+
+Damage taken by ability (top 10)
+  spell  ability             attacker           amount  share%  absorbed  hits  max_hit  victims
+1290480  Eternal Venom       Vexhul           11373600    21.0   6470864  4519     3998       25
+1292806  Stir the Depths     Vexhul            8983791    16.6   2287835   243    54680       25
+1289994  Caustic Deluge      Vexhul            8024617    14.8   2297561    66   169692       17
+1309471  Noxious Slick       Ithraz            4582573     8.5    511130   128    38292        5
+1289237  Caustic Deluge      Vexhul            4153969     7.7    852465    43   174727        2
+1293295  Corrosive Spit      Spawn of Vexhul   4019079     7.4   1142358    29   184502       15
+1308122  Venomous Emergence  Vexhul            3722874     6.9   2296501    96    53425       25
+1308556  Submerge            Ithraz            2894701     5.4   1419030    18   160009       17
+1290878  Coiling Ichor       Ithraz            2297896     4.2   1215749   125    20933       24
+1290662  Ravenous Feast      Ithraz            1901285     3.5   1347088    93    27133       24
+
+Spells (top 10 per player)
+player     kind    source        spell  name                          amount  share%  hits  crit%     avg  casts  ref_share%  ref_used%
+Agdemue    damage               285452  Lava Burst                   4614895    44.6    47   93.6   98189
+Agdemue    damage               188196  Lightning Bolt               4500952    43.5    55   30.9   81835     55         1.0       51.9
+Agdemue    damage               188389  Flame Shock                  1232046    11.9   234   25.6    5265                8.8       88.9
+Agdemue    damage                    0  Melee                           1676     0.0     3   33.3     559
+Agdemue    heal                  73921  Healing Rain                 1619281    30.9   422   33.2    3837     69        27.7       96.6
+Agdemue    heal                  61295  Riptide                      1252544    23.9   212   30.7    5908     22         7.7       65.5
+Agdemue    heal    pet 3527      52042  Healing Stream Totem         1066086    20.3   168   18.5    6346
+Agdemue    heal                   1064  Chain Heal                    573934    10.9    20   35.0   28697      4        18.5      100.0
+Agdemue    absorb              1300642  Condensation                  456276     8.7   140    0.0    3259
+Agdemue    heal                  77472  Healing Wave                  278563     5.3     5   20.0   55713      5
+Yvesue     damage              1259790  Unstable Affliction          6196716    22.0   193   34.2   32107     57        14.5       75.0
+Yvesue     damage               445474  Wither                       4708558    16.7   309   38.5   15238
+Yvesue     damage                  980  Agony                        4510336    16.0   293   32.4   15394     28        16.0      100.0
+Yvesue     damage              1278047  Wrath of Nathreza            3917300    13.9    30   40.0  130577                4.3       50.0
+Yvesue     damage               445736  Blackened Soul               2309070     8.2   124   24.2   18622
+Yvesue     damage                48181  Haunt                        1830225     6.5    15   33.3  122015     15         8.5       75.0
+Yvesue     damage                  686  Shadow Bolt                  1736861     6.2    77   28.6   22557     77         0.0       12.5
+Yvesue     damage              1257065  Dark Harvest                 1040866     3.7    20   15.0   52043                0.0       25.0
+Yvesue     damage              1261153  Malefic Grasp                 560660     2.0    27   37.0   20765      7
+Yvesue     damage               453176  Shadowbolt Volley             474553     1.7    64   29.7    7415     47
+Sarsamue   damage               194153  Starfire                    15478394    56.7   218   38.5   71002    126        15.0       61.9
+Sarsamue   damage                78674  Starsurge                    5807201    21.3    56   25.0  103700     57        13.3       61.9
+Sarsamue   damage               164812  Moonfire                     3022013    11.1   286   31.8   10566
+Sarsamue   damage               164815  Sunfire                      1468433     5.4   203   29.6    7234                9.0       66.7
+Sarsamue   damage               202497  Shooting Stars                927746     3.4    65   24.6   14273     66         9.0       76.2
+Sarsamue   damage               394047  Goldrinn's Fang               468926     1.7    20   35.0   23446
+Sarsamue   damage              1301742  Starfall                       71984     0.3    12   25.0    5999
+Sarsamue   damage               190984  Wrath                          38667     0.1     1  100.0   38667      1
+Sarsamue   damage                    0  Melee                           5392     0.0     5    0.0    1078
+Sarsamue   heal                 474683  Aessina's Renewal              54760   100.0    10    0.0    5476                0.0       20.0
+Halseyue   damage                 6572  Revenge                      4736565    35.4   161   35.4   29420    152        13.5      100.0
+Halseyue   damage               435222  Thunder Blast                2171597    16.2    50   26.0   43432     27
+Halseyue   damage               236282  Devastator                   1717628    12.8   181   35.4    9490                6.8       75.0
+Halseyue   damage                23922  Shield Slam                  1575404    11.8    39   46.2   40395     39        19.9      100.0
+Halseyue   damage                    0  Melee                         879943     6.6   181   33.7    4862
+Halseyue   damage               435791  Lightning Strike              818429     6.1    35   34.3   23384               10.7      100.0
+Halseyue   damage              1300690  Bloody Rebuke                 674892     5.0    79   40.5    8543                0.0       25.0
+Halseyue   damage               385954  Shield Charge                 401796     3.0    10   10.0   40180
+Halseyue   damage               260798  Execute                       295888     2.2     7    0.0   42270
+Halseyue   damage                57755  Heroic Throw                   69718     0.5    31   35.5    2249     31
+Fanleyue   damage                25912  Holy Shock                   1536833    31.5    59   25.4   26048
+Fanleyue   damage               431380  Dawnlight                    1256292    25.7    94   37.2   13365
+Fanleyue   damage               415091  Shield of the Righteous       713924    14.6    27   25.9   26442     27         0.0       43.9
+Fanleyue   damage              1241413  Hammer of Wrath               638327    13.1     7   85.7   91190      7         3.4       51.2
+Fanleyue   damage               275773  Judgment                      503592    10.3    19   10.5   26505     19        22.5       92.7
+Fanleyue   damage                    0  Melee                         124009     2.5    58   37.9    2138
+Fanleyue   damage                81297  Consecration                  111672     2.3   133   35.3     840    117
+Fanleyue   heal                  85222  Light of Dawn                6486459    40.5   400    0.0   16216     13        10.7       58.5
+Fanleyue   heal                  53652  Beacon of Light              4757311    29.7   478    0.0    9953               13.2       87.8
+Fanleyue   heal                  25914  Holy Shock                   1167196     7.3    21   28.6   55581
+Jaysonue   damage               468179  Rushing Wind Kick            3067825    59.0    45   33.3   68174               35.4       53.8
+Jaysonue   damage               457917  Courage of the White Tiger    691342    13.3    16   37.5   43209                7.0       53.8
+Jaysonue   damage               443038  Celestial Conduit             681780    13.1    20   40.0   34089
+Jaysonue   damage               228649  Blackout Kick                 299830     5.8    24   25.0   12493
+Jaysonue   damage               100780  Tiger Palm                    194494     3.7    27   25.9    7203     27         0.0       30.8
+Jaysonue   damage                    0  Melee                         172055     3.3    33   15.2    5214
+Jaysonue   damage               100784  Blackout Kick                  90973     1.8     8   12.5   11372      8        10.4       53.8
+Jaysonue   heal                 119611  Renewing Mist                2298712    21.3   775   24.8    2966                4.0       53.8
+Jaysonue   heal                 443039  Celestial Conduit            1864211    17.3    50    0.0   37284
+Jaysonue   absorb              1260681  Chi Cocoon                   1862456    17.3   193    0.0    9650
+Hrwarrue   damage               335098  Crushing Blow                7640464    14.1    51   51.0  149813
+Hrwarrue   damage                    0  Melee                        5206200     9.6   389   24.2   13384
+Hrwarrue   damage                96103  Raging Blow                  4797292     8.9    52   40.4   92256
+Hrwarrue   damage              1299944  Rampaging Ruin               4480691     8.3   154   40.3   29095
+Hrwarrue   damage               335100  Crushing Blow                4294743     7.9    51   62.7   84211
+Hrwarrue   damage               201363  Rampage                      3024038     5.6   133   42.1   22737
+Hrwarrue   damage               445579  Slayer's Strike              2974626     5.5    33   24.2   90140                0.0       30.0
+Hrwarrue   damage               446005  Reap the Storm               2928127     5.4    30   40.0   97604                0.0       40.0
+Hrwarrue   damage               201364  Rampage                      2782033     5.1   136   46.3   20456
+Hrwarrue   damage               280849  Execute                      2479892     4.6    35   42.9   70854
+Morgrenue  damage  pet 237409        0  Melee                        6781570    45.3   536   42.5   12652
+Morgrenue  damage                    0  Melee                        2585304    17.3   176   38.1   14689
+Morgrenue  damage               433895  Vampiric Strike               997262     6.7    33   48.5   30220     19         0.0        7.7
+Morgrenue  damage                55090  Scourge Strike                812062     5.4    70   32.9   11601     44         0.0       11.5
+Morgrenue  damage              1240996  Dread Plague                  759872     5.1   112   45.5    6785                9.0       73.1
+Morgrenue  damage                47632  Death Coil                    708251     4.7    32   40.6   22133                0.0       19.2
+Morgrenue  damage               191587  Virulent Plague               467695     3.1   179   36.3    2613                7.2       61.5
+Morgrenue  damage  pet 26125         0  Melee                         462597     3.1   127   33.1    3642
+Morgrenue  damage              1242172  Necrotic Coil                 339328     2.3    18   16.7   18852
+Morgrenue  damage               212739  Epidemic                      206741     1.4    46   45.7    4494
+Zenetue    damage               361500  Living Flame                 6453989    68.3    77   41.6   83818
+Zenetue    damage               356995  Disintegrate                 1869324    19.8    62   24.2   30150     16         0.0       44.4
+Zenetue    damage               357209  Fire Breath                   879391     9.3    63   38.1   13959
+Zenetue    damage               362969  Azure Strike                  247258     2.6    16   31.2   15454     10         0.0       11.1
+Zenetue    damage                    0  Melee                           4341     0.0     7    0.0     620
+Zenetue    heal                 355941  Dream Breath                 1052987    40.7   296    0.0    3557
+Zenetue    heal                 361509  Living Flame                  908165    35.1    27   44.4   33636
+Zenetue    heal                 364343  Echo                          232452     9.0    31    0.0    7498     31
+Zenetue    heal                 366155  Reversion                     169963     6.6   246    0.0     691     34        10.0       88.9
+Zenetue    heal                1256581  Merithra's Blessing            88400     3.4    46    0.0    1922     10         8.9       88.9
+Kozalue    damage               356995  Disintegrate                 7768846    41.6   270   33.3   28774     40        42.8      100.0
+Kozalue    damage               359077  Eternity Surge               2868311    15.4    74   32.4   38761
+Kozalue    damage               434481  Bombardments                 2549408    13.6   101   25.7   25242                5.7       62.5
+Kozalue    damage              1265804  Shattering Star              2146707    11.5    74   27.0   29010
+Kozalue    damage               361500  Living Flame                 1980551    10.6    71   28.2   27895
+Kozalue    damage               357209  Fire Breath                   871104     4.7   122   35.2    7140
+Kozalue    damage               362969  Azure Strike                  207648     1.1     9   44.4   23072      7         0.0       37.5
+Kozalue    damage               353759  Deep Breath                   176554     0.9     4   50.0   44138
+Kozalue    damage               441172  Melt Armor                    107017     0.6     5   40.0   21403
+Kozalue    damage                    0  Melee                           7335     0.0     8   37.5     917
+Wgwarrue   damage               260798  Execute                      6386072    19.8    65   52.3   98247
+Wgwarrue   damage                12294  Mortal Strike                4416413    13.7    61   34.4   72400     45        15.0      100.0
+Wgwarrue   damage                 7384  Overpower                    3648488    11.3    57   50.9   64009     40        11.3       71.4
+Wgwarrue   damage              1269383  Heroic Strike                3597248    11.1    33   57.6  109008     23         9.0       74.3
+Wgwarrue   damage               445579  Slayer's Strike              3446181    10.7    47   40.4   73323                0.0       11.4
+Wgwarrue   damage                    0  Melee                        3056790     9.5   117   47.9   26126
+Wgwarrue   damage               446005  Reap the Storm               2369228     7.3    35   40.0   67692                6.9       51.4
+Wgwarrue   damage                50622  Bladestorm                   1548351     4.8    43   48.8   36008
+Wgwarrue   damage              1300660  Concussive Slam              1391227     4.3    78   48.7   17836
+Wgwarrue   damage               262115  Deep Wounds                  1139814     3.5   236   41.5    4830                0.0        2.9
+Wghuntue   damage               186270  Raptor Strike                4929755    23.2    98   32.7   50304     98        19.9      100.0
+Wghuntue   damage  pet 42722   1251779  Strike As One                4204743    19.8   179   25.1   23490
+Wghuntue   damage  pet 42722    259277  Kill Command                 3063927    14.4    73   34.2   41972
+Wghuntue   damage               265157  Wildfire Bomb                2884165    13.6    43   39.5   67074
+Wghuntue   damage                    0  Melee                        2380898    11.2   125   31.2   19047
+Wghuntue   damage               269747  Wildfire Bomb                1491082     7.0   217   37.8    6871
+Wghuntue   damage              1261215  Boomstick                    1037685     4.9    24   25.0   43237                7.9       75.0
+Wghuntue   damage  pet 42722     17253  Bite                          483736     2.3    71   19.7    6813     74
+Wghuntue   damage              1266081  Moonlight Chakram             411276     1.9    21   38.1   19585
+Wghuntue   damage  pet 42722         0  Melee                         319079     1.5    95   31.6    3359
+Wgdruidue  damage               194153  Starfire                    14588250    52.0   224   33.5   65126    129        15.0       61.9
+Wgdruidue  damage                78674  Starsurge                    6398313    22.8    58   29.3  110316     60        13.3       61.9
+Wgdruidue  damage               164812  Moonfire                     3237646    11.5   313   28.8   10344
+Wgdruidue  damage               164815  Sunfire                      2418691     8.6   316   30.7    7654                9.0       66.7
+Wgdruidue  damage               202497  Shooting Stars                983710     3.5    59   30.5   16673     60         9.0       76.2
+Wgdruidue  damage               394047  Goldrinn's Fang               451332     1.6    22   18.2   20515
+Wgdruidue  damage                    0  Melee                           1134     0.0     1    0.0    1134
+Wgdruidue  heal                 474683  Aessina's Renewal              66099   100.0    10    0.0    6610                0.0       20.0
+Wgmageue   damage                 7268  Arcane Missiles             10209587    26.2   396   23.2   25782               32.9      100.0
+Wgmageue   damage              1295924  Prismatic Bolt               8223249    21.1    29   10.3  283560     29        17.3       93.9
+Wgmageue   damage                44425  Arcane Barrage               7838995    20.2   134   18.7   58500     77        22.1      100.0
+Wgmageue   damage                30451  Arcane Blast                 3409620     8.8    45   20.0   75769     45         0.0       32.7
+Wgmageue   damage               153640  Arcane Orb                   3131743     8.1   126   23.0   24855
+Wgmageue   damage              1295939  Prismatic Bolt               2915078     7.5    16   37.5  182192
+Wgmageue   damage               210833  Touch of the Magi            1764253     4.5     6    0.0  294042                5.5       65.3
+Wgmageue   damage               450499  Arcane Barrage                412701     1.1    31    0.0   13313
+Wgmageue   damage               450461  Pyroblast                     383849     1.0    24    0.0   15994
+Wgmageue   damage               449569  Meteorite                     139525     0.4    23   17.4    6066                7.6       89.8
+Andersue   damage               117418  Fists of Fury                8464131    24.1   160   20.6   52901
+Andersue   damage               185099  Rising Sun Kick              4981090    14.2    37   56.8  134624
+Andersue   damage               107270  Spinning Crane Kick          3732875    10.6   115   20.0   32460               25.2       66.7
+Andersue   damage               100784  Blackout Kick                2506153     7.1    58   32.8   43210     58         0.0       22.2
+Andersue   damage               451839  Dual Threat                  2473473     7.1    25   56.0   98939                4.9       83.3
+Andersue   damage               100780  Tiger Palm                   1863287     5.3    61   32.8   30546     61         0.0        5.6
+Andersue   damage                    0  Melee                        1697603     4.8    97   52.6   17501
+Andersue   damage               158221  Whirling Dragon Punch        1642637     4.7    51   31.4   32209
+Andersue   damage               468179  Rushing Wind Kick            1408310     4.0     9   44.4  156479                0.0       22.2
+Andersue   damage               322109  Touch of Death               1287979     3.7     2    0.0  643990      2
+Argyllue   damage               117014  Elemental Blast              8566392    20.9    47   42.6  182264     30        17.9       80.0
+Argyllue   damage               188196  Lightning Bolt               6506798    15.9    92   53.3   70726     93         3.3       50.0
+Argyllue   damage  pet 221177   447419  Lava Burst                   5035858    12.3   236  100.0   21338
+Argyllue   damage               285452  Lava Burst                   3943604     9.6    68   91.2   57994
+Argyllue   damage               120588  Elemental Blast Overload     3110456     7.6    36   41.7   86402
+Argyllue   damage               188389  Flame Shock                  2860625     7.0   331   48.3    8642                0.0       40.0
+Argyllue   damage  pet 221177   447425  Chain Lightning              2161810     5.3    92   34.8   23498
+Argyllue   damage                45284  Lightning Bolt Overload      1790715     4.4   116   62.9   15437
+Argyllue   damage               188443  Chain Lightning              1698088     4.1    65   46.2   26124     21         0.0       45.0
+Argyllue   damage                45297  Chain Lightning Overload     1489602     3.6   154   57.1    9673
+Joelue     damage              1259790  Unstable Affliction          5720514    20.5   187   39.0   30591     52        14.5       75.0
+Joelue     damage               445474  Wither                       4820776    17.3   332   37.3   14520
+Joelue     damage                  980  Agony                        4571234    16.4   307   35.8   14890     31        16.0      100.0
+Joelue     damage              1278047  Wrath of Nathreza            3639410    13.0    28   35.7  129979                4.3       50.0
+Joelue     damage               445736  Blackened Soul               2137195     7.6   122   19.7   17518
+Joelue     damage                48181  Haunt                        1992450     7.1    15   40.0  132830     15         8.5       75.0
+Joelue     damage                  686  Shadow Bolt                  1850473     6.6    84   27.4   22029     86         0.0       12.5
+Joelue     damage              1257065  Dark Harvest                 1367191     4.9    21   38.1   65104                0.0       25.0
+Joelue     damage               453176  Shadowbolt Volley             571868     2.0    73   35.6    7834     46
+Joelue     damage              1261153  Malefic Grasp                 512476     1.8    24   37.5   21353      6
+Gunnarue   damage               383328  Final Verdict                6032407    18.1    91   39.6   66290     91         0.0       38.9
+Gunnarue   damage               431380  Dawnlight                    5941054    17.9   267   40.4   22251
+Gunnarue   damage               408385  Crusading Strikes            4656452    14.0   279   32.3   16690                0.0       38.9
+Gunnarue   damage              1306923  Divine Arbiter               4562015    13.7    38   42.1  120053                9.0       61.1
+Gunnarue   damage               383346  Expurgation                  2648002     8.0   224   32.1   11821    107
+Gunnarue   damage                53385  Divine Storm                 2401945     7.2    64   39.1   37530     43        12.8       77.8
+Gunnarue   damage               184575  Blade of Justice             1662407     5.0    64   35.9   25975     64        15.7       97.2
+Gunnarue   damage                24275  Hammer of Wrath              1635488     4.9    27   59.3   60574     17         0.0       19.4
+Gunnarue   damage                20271  Judgment                     1567590     4.7    45   24.4   34835     28         0.0        4.2
+Gunnarue   damage               255937  Wake of Ashes                 418309     1.3    13   30.8   32178     10         0.0        2.8
+Korbanue   damage                  585  Smite                        2049936    37.9   114   28.9   17982    114        14.7      100.0
+Korbanue   damage                47666  Penance                      1764073    32.6   185   20.0    9536
+Korbanue   damage                 8092  Mind Blast                    870549    16.1    15   40.0   58037     15         6.0       57.1
+Korbanue   damage                  589  Shadow Word: Pain             401244     7.4   140   27.9    2866     16        17.1      100.0
+Korbanue   damage                32379  Shadow Word: Death            294781     5.5     7   28.6   42112      7
+Korbanue   damage               132157  Holy Nova                      21306     0.4     2    0.0   10653      1
+Korbanue   damage               447448  Entropic Rift                   2430     0.0     1    0.0    2430      1
+Korbanue   absorb              1253593  Void Shield                 12935103    78.7  1796    0.0    7202     11        17.5       71.4
+Korbanue   absorb                   17  Power Word: Shield           1492374     9.1   236    0.0    6324     33
+Korbanue   heal                 194509  Power Word: Radiance          923748     5.6    84   34.5   10997     17         5.6       57.1
+Elrondue   damage                    0  Melee                        1494286    25.0   219   40.2    6823
+Elrondue   damage               389860  Sigil of Spite                907629    15.2     9   33.3  100848      4
+Elrondue   damage               228478  Soul Cleave                   638343    10.7    52   28.8   12276
+Elrondue   damage               258922  Immolation Aura               549368     9.2   291   36.4    1888
+Elrondue   damage               225919  Fracture                      519434     8.7    68   26.5    7639
+Elrondue   damage               225921  Fracture                      486062     8.1    66   22.7    7365
+Elrondue   damage               212105  Fel Devastation               443485     7.4   110   29.1    4032
+Elrondue   damage               204598  Sigil of Flame                341554     5.7    57   31.6    5992      7
+Elrondue   damage               204021  Fiery Brand                   179807     3.0     6   16.7   29968      6
+Elrondue   damage               207771  Fiery Brand                   153198     2.6    51   29.4    3004
+Keelorue   damage              1246949  Shatter                     15601683    56.2  1386   42.1   11257               34.4      100.0
+Keelorue   damage               228600  Glacial Spike                4820661    17.4    26   23.1  185410
+Keelorue   damage               228598  Ice Lance                    3718091    13.4   198   30.3   18778
+Keelorue   damage               205021  Ray of Frost                 3643632    13.1    40   35.0   91091      5         0.0       35.0
+Keelorue   damage                    0  Melee                            151     0.0     1  100.0     151
+Keelorue   absorb                11426  Ice Barrier                   343749   100.0    21    0.0   16369      1        93.4       94.7
+Maddoxue   damage                86392  Main Gauche                  5360890    26.5   352   38.6   15230                8.4       60.0
+Maddoxue   damage                 2098  Dispatch                     4669900    23.1   100   49.0   46699    100         9.2      100.0
+Maddoxue   damage                    0  Melee                        3666935    18.1   419   49.2    8752
+Maddoxue   damage               185763  Pistol Shot                  3348822    16.6   180   67.2   18605     60         0.0       40.0
+Maddoxue   damage               193315  Sinister Strike              1147710     5.7   100   45.0   11477    100         0.0       40.0
+Maddoxue   damage               315341  Between the Eyes             1035302     5.1     8   87.5  129413      8         0.0       40.0
+Maddoxue   damage               197834  Sinister Strike               776072     3.8    60   60.0   12935
+Maddoxue   damage                 8680  Wound Poison                  219591     1.1   329   39.5     667
+Benesue    damage               431380  Dawnlight                    5759821    18.5   251   45.0   22947
+Benesue    damage               383328  Final Verdict                5329376    17.1    83   36.1   64209     83         0.0       38.9
+Benesue    damage               408385  Crusading Strikes            4498909    14.4   261   36.0   17237                0.0       38.9
+Benesue    damage                53385  Divine Storm                 3137557    10.1    74   60.8   42399     37        12.8       77.8
+Benesue    damage              1306923  Divine Arbiter               2878993     9.2    31   25.8   92871                9.0       61.1
+Benesue    damage               383346  Expurgation                  2716330     8.7   209   43.5   12997     94
+Benesue    damage                24275  Hammer of Wrath              1596731     5.1    27   51.9   59138     18         0.0       19.4
+Benesue    damage                20271  Judgment                     1451987     4.7    38   34.2   38210     24         0.0        4.2
+Benesue    damage               184575  Blade of Justice             1372749     4.4    57   26.3   24083     57        15.7       97.2
+Benesue    damage               255937  Wake of Ashes                 542884     1.7    14   57.1   38777     10         0.0        2.8
+Gregoryue  damage                19434  Aimed Shot                   3826967    17.8    33   54.5  115969     33        18.0       95.0
+Gregoryue  damage               185358  Arcane Shot                  3586665    16.7    74   45.9   48468     74         0.0       25.0
+Gregoryue  damage                   75  Auto Shot                    3506440    16.3   109   72.5   32169      5         0.0       10.0
+Gregoryue  damage               257045  Rapid Fire                   3166960    14.8   185   52.4   17119    191        14.3      100.0
+Gregoryue  damage               257620  Multi-Shot                   2013138     9.4    64   54.7   31455     25         0.0       30.0
+Gregoryue  damage                56641  Steady Shot                  1599491     7.5    31   61.3   51596     33
+Gregoryue  damage               212431  Explosive Shot               1530637     7.1    35   51.4   43732     10        18.3      100.0
+Gregoryue  damage               269576  Master Marksman              1020315     4.8    93    0.0   10971    226         6.9       55.0
+Gregoryue  damage                53351  Kill Shot                     807617     3.8     7   71.4  115374      9
+Gregoryue  damage  pet 42717     17253  Bite                          220252     1.0    71   46.5    3102     75
+Kevynuf    damage               217200  Barbed Shot                  7494061    34.7   219   63.9   34219     39        13.0       98.0
+Kevynuf    damage                   75  Auto Shot                    3278947    15.2   118   46.6   27788      2         0.0       18.0
+Kevynuf    damage               193455  Cobra Shot                   2841363    13.1    51   70.6   55713     52         8.1       52.0
+Kevynuf    damage  pet 42717    321538  Bloodshed                    2431110    11.2   108    0.0   22510
+Kevynuf    damage  pet 42717     83381  Kill Command                 1283541     5.9    39   41.0   32911
+Kevynuf    damage  pet 42717    344572  Bestial Wrath                1229200     5.7    16   37.5   76825
+Kevynuf    damage  pet 42717    201754  Stomp                        1089695     5.0    80   41.2   13621
+Kevynuf    damage  pet 42717     17253  Bite                         1047731     4.8    77   33.8   13607     86
+Kevynuf    damage  pet 42717   1264355  Wild Thrash                   572110     2.6    25   44.0   22884
+Kevynuf    damage  pet 42717         0  Melee                         325076     1.5    94   50.0    3458
+
+Deaths
+no rows
+
+Encounter notes (boss script lines, raid cooldowns)
+t     key           value  text
+0:00  cooldown    31884.0  Gunnarue (dps) Avenging Wrath
+0:00  cooldown    31884.0  Benesue (dps) Avenging Wrath
+0:00  cooldown    80353.0  Keelorue (dps) Time Warp
+0:02  cooldown   446035.0  Hrwarrue (dps) Bladestorm
+0:04  cooldown     1719.0  Hrwarrue (dps) Recklessness
+0:08  cooldown    19574.0  Kevynuf (dps) Bestial Wrath
+0:25  cooldown  1249625.0  Andersue (dps) Zenith
+0:25  cooldown   102560.0  Wgdruidue (dps) Incarnation: Chosen of Elune
+0:25  cooldown   102560.0  Sarsamue (dps) Incarnation: Chosen of Elune
+0:26  cooldown    51690.0  Maddoxue (dps) Killing Spree
+0:31  cooldown    13750.0  Maddoxue (dps) Adrenaline Rush
+0:35  cooldown   107574.0  Halseyue (tank) Avatar
+0:36  cooldown   365350.0  Wgmageue (dps) Arcane Surge
+0:38  cooldown    19574.0  Kevynuf (dps) Bestial Wrath
+0:44  cooldown     1719.0  Hrwarrue (dps) Recklessness
+0:52  cooldown    42650.0  Morgrenue (dps) Army of the Dead
+0:52  cooldown   107574.0  Wgwarrue (dps) Avatar
+0:52  cooldown  1250646.0  Wghuntue (dps) Takedown
+0:52  cooldown   123904.0  Andersue (dps) Invoke Xuen, the White Tiger
+0:53  cooldown   443028.0  Andersue (dps) Celestial Conduit
+0:54  cooldown   446035.0  Wgwarrue (dps) Bladestorm
+0:55  cooldown    31884.0  Fanleyue (healer) Avenging Wrath
+0:55  cooldown   375087.0  Kozalue (dps) Dragonrage
+0:56  cooldown   288613.0  Gregoryue (dps) Trueshot
+0:57  cooldown   114050.0  Argyllue (dps) Ascendance
+0:57  cooldown    79206.0  Argyllue (dps) Spiritwalker's Grace
+0:59  cooldown   357210.0  Kozalue (dps) Deep Breath
+0:59  cooldown   443028.0  Jaysonue (healer) Celestial Conduit
+1:00  cooldown    31884.0  Gunnarue (dps) Avenging Wrath
+1:00  cooldown    31884.0  Benesue (dps) Avenging Wrath
+1:02  cooldown   205180.0  Joelue (dps) Summon Darkglare
+1:07  cooldown   205180.0  Yvesue (dps) Summon Darkglare
+1:08  cooldown    19574.0  Kevynuf (dps) Bestial Wrath
+1:09  cooldown     1719.0  Hrwarrue (dps) Recklessness
+1:34  cooldown   370553.0  Kozalue (dps) Tip the Scales
+1:38  cooldown   446035.0  Hrwarrue (dps) Bladestorm
+1:38  cooldown    19574.0  Kevynuf (dps) Bestial Wrath
+1:41  cooldown   107574.0  Halseyue (tank) Avatar
+1:55  cooldown  1249625.0  Andersue (dps) Zenith
+2:00  cooldown    31884.0  Gunnarue (dps) Avenging Wrath
+2:00  cooldown    31884.0  Benesue (dps) Avenging Wrath
+2:00  cooldown     1719.0  Hrwarrue (dps) Recklessness
+2:09  cooldown    19574.0  Kevynuf (dps) Bestial Wrath
+2:09  cooldown   357210.0  Kozalue (dps) Deep Breath
+2:13  cooldown   365350.0  Wgmageue (dps) Arcane Surge
+2:16  cooldown    79206.0  Argyllue (dps) Spiritwalker's Grace
+2:22  cooldown    42650.0  Morgrenue (dps) Army of the Dead
+2:22  cooldown   107574.0  Wgwarrue (dps) Avatar
+2:23  cooldown   123904.0  Andersue (dps) Invoke Xuen, the White Tiger
+2:23  cooldown  1250646.0  Wghuntue (dps) Takedown
+2:23  cooldown   443028.0  Andersue (dps) Celestial Conduit
+2:25  cooldown   446035.0  Wgwarrue (dps) Bladestorm
+2:25  cooldown   102560.0  Wgdruidue (dps) Incarnation: Chosen of Elune
+2:25  cooldown   102560.0  Sarsamue (dps) Incarnation: Chosen of Elune
+2:32  cooldown   322109.0  Andersue (dps) Touch of Death
+2:39  cooldown    19574.0  Kevynuf (dps) Bestial Wrath
+2:42  cooldown   443028.0  Jaysonue (healer) Celestial Conduit
+2:42  cooldown   107574.0  Halseyue (tank) Avatar
+2:46  cooldown     1719.0  Hrwarrue (dps) Recklessness
+2:55  cooldown    31884.0  Fanleyue (healer) Avenging Wrath
+2:56  cooldown   288613.0  Gregoryue (dps) Trueshot
+2:56  cooldown   375087.0  Kozalue (dps) Dragonrage
+2:58  cooldown   114050.0  Argyllue (dps) Ascendance
+3:00  cooldown    31884.0  Gunnarue (dps) Avenging Wrath
+3:00  cooldown    31884.0  Benesue (dps) Avenging Wrath
+3:02  cooldown   205180.0  Joelue (dps) Summon Darkglare
+3:07  cooldown   205180.0  Yvesue (dps) Summon Darkglare
+3:08  cooldown   446035.0  Hrwarrue (dps) Bladestorm
+3:09  cooldown    51690.0  Maddoxue (dps) Killing Spree
+3:10  cooldown    19574.0  Kevynuf (dps) Bestial Wrath
+3:26  cooldown     1719.0  Hrwarrue (dps) Recklessness
+3:26  cooldown  1249625.0  Andersue (dps) Zenith
+3:31  cooldown    13750.0  Maddoxue (dps) Adrenaline Rush
+3:33  cooldown  1277933.0  Maddoxue (dps) Preparation
+3:40  cooldown    19574.0  Kevynuf (dps) Bestial Wrath
+3:41  cooldown   107574.0  Halseyue (tank) Avatar
+3:41  cooldown    79206.0  Argyllue (dps) Spiritwalker's Grace
+3:48  cooldown   370553.0  Kozalue (dps) Tip the Scales
+3:52  cooldown   107574.0  Wgwarrue (dps) Avatar
+3:52  cooldown    42650.0  Morgrenue (dps) Army of the Dead
+3:53  cooldown  1250646.0  Wghuntue (dps) Takedown
+3:53  cooldown   123904.0  Andersue (dps) Invoke Xuen, the White Tiger
+3:54  cooldown   443028.0  Andersue (dps) Celestial Conduit
+3:55  cooldown   446035.0  Wgwarrue (dps) Bladestorm
+3:58  cooldown   365350.0  Wgmageue (dps) Arcane Surge
+4:00  cooldown    31884.0  Gunnarue (dps) Avenging Wrath
+4:00  cooldown    31884.0  Benesue (dps) Avenging Wrath
+4:06  cooldown     1719.0  Hrwarrue (dps) Recklessness
+4:11  cooldown    19574.0  Kevynuf (dps) Bestial Wrath
+4:15  cooldown   381989.0  Maddoxue (dps) Keep It Rolling
+4:17  cooldown   443028.0  Jaysonue (healer) Celestial Conduit
+4:25  cooldown   102560.0  Wgdruidue (dps) Incarnation: Chosen of Elune
+4:25  cooldown   102560.0  Sarsamue (dps) Incarnation: Chosen of Elune
+4:33  cooldown   322109.0  Andersue (dps) Touch of Death
+4:41  cooldown    19574.0  Kevynuf (dps) Bestial Wrath
+4:42  cooldown   107574.0  Halseyue (tank) Avatar
+4:49  cooldown     1719.0  Hrwarrue (dps) Recklessness
+4:52  cooldown   446035.0  Hrwarrue (dps) Bladestorm
+4:55  cooldown    31884.0  Fanleyue (healer) Avenging Wrath
+4:56  cooldown   288613.0  Gregoryue (dps) Trueshot
+4:56  cooldown  1249625.0  Andersue (dps) Zenith
+4:56  cooldown   375087.0  Kozalue (dps) Dragonrage
+
+Encounter note counts
+key         n
+cooldown  102
+
+Targets
+ entry  name                 max_health  health_lost  damage_all  damage_players  players%  all/lost  killed
+257361  Vexhul                267146704    267146704   267146704       267146704     100.0       1.0       1
+257368  Ithraz                267146704    267146704   267146704       267146704     100.0       1.0       1
+269071  Hatchling of Vexhul     4575934      4575934     4575934         4575934     100.0       1.0       1
+269071  Hatchling of Vexhul     4575934      4575934     4575934         4575934     100.0       1.0       1
+269071  Hatchling of Vexhul     4575934      4575934     4575934         4575934     100.0       1.0       1
+269071  Hatchling of Vexhul     4575934      4575934     4575934         4575934     100.0       1.0       1
+264023  Spawn of Vexhul         2385239      2385239     2385239         2385239     100.0       1.0       1
+264023  Spawn of Vexhul         2385239      2385239     2385239         2385239     100.0       1.0       1
+264023  Spawn of Vexhul         2385239      2385239     2385239         2385239     100.0       1.0       1
+264023  Spawn of Vexhul         2385239      2385239     2385239         2385239     100.0       1.0       1
+264023  Spawn of Vexhul         2385239      2385239     2385239         2385239     100.0       1.0       1
+264023  Spawn of Vexhul         2385239      2385239     2385239         2385239     100.0       1.0       1
+264023  Spawn of Vexhul         2385239      2385239     2385239         2385239     100.0       1.0       1
+264023  Spawn of Vexhul         2385239      2385239     2385239         2385239     100.0       1.0       1
+264023  Spawn of Vexhul         2385239      2385239     2385239         2385239     100.0       1.0       1
+264023  Spawn of Vexhul         2385239      2385239     2385239         2385239     100.0       1.0       1
+264023  Spawn of Vexhul         2385239      1039456     1039456         1039456     100.0       1.0       0
+264023  Spawn of Vexhul         2385239       370621      370621          370621     100.0       1.0       0
+
+check: health lost over the targets 577859611, damage_all 577859611, damage_players 577859611; player damage rows (amount only, absorbs and overkill excluded) 577859611
+reference: Warcraft Logs encounter 3421 difficulty 1, 30 kill fights; 2 live queries, 94 cached; 1.0 points
+(times PST (America/Los_Angeles; --utc for UTC); the rows: tools/telemetry/telemetry i1716 encounter 6 --json)
