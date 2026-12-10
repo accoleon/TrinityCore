@@ -4233,30 +4233,38 @@ bool BotQuestMgr::CreditGossipHelloProxyObjective(Player* bot, State& state, Bot
     Creature* npc = nullptr;
     bool npcOpen = false;
     float npcDist = 0.0f;
-    for (uint32 entry : entries)
+    auto const pick = [&](float radius)
     {
-        std::list<Creature*> creatures;
-        bot->GetCreatureListWithEntryInGrid(creatures, entry, BOT_NPC_SEARCH_RANGE);
-        bool const open = ownCreditOpen(entry);
-        for (Creature* creature : creatures)
+        for (uint32 entry : entries)
         {
-            if (!creature->IsAlive() || !creature->IsGossip() || bot->IsValidAttackTarget(creature) || !bot->InSamePhase(creature)
-                || creature->IsInCombat())
-                continue;
-            float const dist = std::hypot(creature->GetPositionX() - px, creature->GetPositionY() - py);
-            if (hasPoint && dist > PROXY_POINT_RADIUS)
-                continue;
-            // A creature whose crediting hello row is condition-gated off for the bot gives no credit.
-            if (!gives(entry, bot, creature))
-                continue;
-            if (!npc || (open && !npcOpen) || (open == npcOpen && dist < npcDist))
+            std::list<Creature*> creatures;
+            bot->GetCreatureListWithEntryInGrid(creatures, entry, BOT_NPC_SEARCH_RANGE);
+            bool const open = ownCreditOpen(entry);
+            for (Creature* creature : creatures)
             {
-                npc = creature;
-                npcOpen = open;
-                npcDist = dist;
+                if (!creature->IsAlive() || !creature->IsGossip() || bot->IsValidAttackTarget(creature) || !bot->InSamePhase(creature)
+                    || creature->IsInCombat())
+                    continue;
+                float const dist = std::hypot(creature->GetPositionX() - px, creature->GetPositionY() - py);
+                if (hasPoint && dist > radius)
+                    continue;
+                // A creature whose crediting hello row is condition-gated off for the bot gives no credit.
+                if (!gives(entry, bot, creature))
+                    continue;
+                if (!npc || (open && !npcOpen) || (open == npcOpen && dist < npcDist))
+                {
+                    npc = creature;
+                    npcOpen = open;
+                    npcDist = dist;
+                }
             }
         }
-    }
+    };
+    pick(PROXY_POINT_RADIUS);
+    // An `objective` row naming no creature whose point has no crediting creature within reach takes the nearest
+    // crediting creature in grid range: the point is where the guide stood, not where the creatures are.
+    if (!npc && step.Action == BotGuideAction::Objective && !step.NpcId && hasPoint)
+        pick(BOT_NPC_SEARCH_RANGE);
     if (!npc)
     {
         DiagStep(bot, state, "no gossip creature crediting " + std::to_string(creditEntry) + " within "
