@@ -2446,6 +2446,17 @@ uint32 Item::GetItemLevel(ItemTemplate const* itemTemplate, BonusData const& bon
     return std::min(std::max(itemLevel, int32(MIN_ITEM_LEVEL)), int32(MAX_ITEM_LEVEL));
 }
 
+int32 Item::GetItemStatType(uint32 index) const
+{
+    ASSERT(index < MAX_ITEM_PROTO_STATS);
+    int32 const type = _bonusData.ItemStatType[index];
+    // A crafted stat slot no bonus list resolved takes the stat the item's crafting modifier names.
+    if (type == ITEM_MOD_MODIFIED_CRAFTING_STAT_1 || type == ITEM_MOD_MODIFIED_CRAFTING_STAT_2)
+        if (uint32 const stat = GetModifier(type == ITEM_MOD_MODIFIED_CRAFTING_STAT_1 ? ITEM_MODIFIER_CHANGE_MODIFIED_CRAFTING_STAT_1 : ITEM_MODIFIER_CHANGE_MODIFIED_CRAFTING_STAT_2))
+            return int32(stat);
+    return type;
+}
+
 float Item::GetItemStatValue(uint32 index, Player const* owner) const
 {
     ASSERT(index < MAX_ITEM_PROTO_STATS);
@@ -3083,7 +3094,24 @@ void BonusData::Initialize(WorldPackets::Item::ItemInstance const& itemInstance)
 void BonusData::AddBonusList(uint32 bonusListId)
 {
     for (ItemBonusEntry const* bonus : ItemBonusMgr::GetItemBonuses(bonusListId))
+    {
+        // A crafted item's secondary stats are the template's ITEM_MOD_MODIFIED_CRAFTING_STAT_1/2 slots; the bonus
+        // list's rows name the real stat of each slot, OrderIndex 0 the first and 1 the second (Value[1] is 100).
+        if (bonus->Type == ITEM_BONUS_MODIFIED_CRAFTING_STAT)
+        {
+            int32 const slotType = bonus->OrderIndex == 0 ? ITEM_MOD_MODIFIED_CRAFTING_STAT_1 : ITEM_MOD_MODIFIED_CRAFTING_STAT_2;
+            for (uint32 i = 0; i < MAX_ITEM_PROTO_STATS; ++i)
+            {
+                if (ItemStatType[i] == slotType)
+                {
+                    ItemStatType[i] = bonus->Value[0];
+                    break;
+                }
+            }
+            continue;
+        }
         AddBonus(bonus->Type, bonus->Value);
+    }
 }
 
 void BonusData::AddBonus(uint32 type, std::array<int32, 4> const& values)
