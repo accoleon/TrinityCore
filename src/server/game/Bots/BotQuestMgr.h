@@ -1524,6 +1524,7 @@ private:
     /// A bound talk row whose own NPC is alive in reach but could not be talked to: holds by it, and fails the step
     /// with `bound_talk_credits_nothing` once the step's interaction budget has passed since it was first seen.
     bool HoldByUnusableTalkTarget(Player* bot, State& state, BotGuideStep const& step, uint32 questId, bool walkToPoint);
+    uint32 FindUnboundClickSourceRow(Player* bot, State const& state, BotGuideStep const& step, uint32 groupEnd) const;
     bool HoldBoundRow(Player* bot, State& state, BotGuideStep const& step, uint32 questId, uint32 entry,
         bool walkToPoint);
     /// A bound row applies to this bot (no `|only`, or its `|only` is not false).

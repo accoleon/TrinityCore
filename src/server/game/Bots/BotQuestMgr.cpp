@@ -5651,6 +5651,21 @@ bool BotQuestMgr::HandOverToBoundTalkRow(Player* bot, State& state, uint32 entry
     return true;
 }
 
+uint32 BotQuestMgr::FindUnboundClickSourceRow(Player* bot, State const& state, BotGuideStep const& step, uint32 groupEnd) const
+{
+    if (!state.Route || !step.QuestId || step.Action == BotGuideAction::Click)
+        return UINT32_MAX;
+    std::vector<BotGuideStep> const& rows = state.Route->Steps;
+    for (uint32 i = groupEnd; i < rows.size() && rows[i].Order == step.Order; ++i)
+    {
+        BotGuideStep const& row = rows[i];
+        if (!row.Bound && row.Action == BotGuideAction::Click && row.GameObjectId && row.QuestId == step.QuestId
+            && row.ObjectiveIndex == step.ObjectiveIndex && BoundRowApplies(bot, row))
+            return i;
+    }
+    return UINT32_MAX;
+}
+
 bool BotQuestMgr::HoldBoundRow(Player* bot, State& state, BotGuideStep const& step, uint32 questId, uint32 entry,
     bool walkToPoint)
 {
@@ -5710,6 +5725,29 @@ bool BotQuestMgr::HoldBoundRow(Player* bot, State& state, BotGuideStep const& st
     // With no hunt rotation (one point, or every point found empty) the row's own NPC in reach is held by the same way.
     if (HoldByUnusableTalkTarget(bot, state, step, questId, walkToPoint))
         return true;
+
+    // A bound row with nothing to act on hands the cursor to an unbound click row of the same Zygor step that
+    // carries its quest and objective: the clicked object is the source of the row's target (a summon or the
+    // item the objective counts), and the unbound row stays until the objective is full.
+    if (uint32 const sourceRow = FindUnboundClickSourceRow(bot, state, step, end); sourceRow != UINT32_MAX)
+    {
+        uint32 const from = state.Step;
+        state.BoundGuard = false;
+        for (uint32 n = sourceRow - from; n > 0 && state.Route && state.Step < sourceRow; --n)
+            Advance(bot, state);
+        state.BoundWaitStep = UINT32_MAX;
+        state.BoundWrapGroup = UINT32_MAX;
+        state.BoundIdleRows = 0;
+        state.BoundIdleSinceMs = 0;
+        ClearHuntPoints(state);
+        if (state.Step == sourceRow)
+        {
+            BotGuideStep const& to = state.Route->Steps[sourceRow];
+            GuideEv("step", "bound", bot, state).Str("kind", "click_source_handover").Str("guide", state.Route->Key)
+                .UInt("from_step", from).UInt("to_step", sourceRow).UInt("quest", to.QuestId).Int("objective", to.ObjectiveIndex).Emit();
+            return true;
+        }
+    }
 
     if (walkToPoint)
     {
