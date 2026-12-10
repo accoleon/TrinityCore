@@ -3738,9 +3738,11 @@ class spell_dh_collapsing_star : public SpellScript
 
     void HandleDamage(SpellEffIndex /*effIndex*/) const
     {
+        // the blast spell targets an area, so its primary target travels as the cast's custom argument
         GetCaster()->CastSpell(GetHitUnit(), DevourerVoidMetamorphosis::CollapsingStarDamage, CastSpellExtraArgsInit{
             .TriggerFlags = TRIGGERED_IGNORE_CAST_IN_PROGRESS | TRIGGERED_DONT_REPORT_CAST_ERROR,
-            .TriggeringSpell = GetSpell()
+            .TriggeringSpell = GetSpell(),
+            .CustomArg = GetHitUnit()->GetGUID()
         });
     }
 
@@ -3769,7 +3771,8 @@ class spell_dh_collapsing_star_damage : public SpellScript
 
     void HandleHit(SpellEffIndex /*effIndex*/)
     {
-        if (GetHitUnit() == GetExplTargetUnit())
+        ObjectGuid const* primary = std::any_cast<ObjectGuid>(&GetSpell()->m_customArg);
+        if (primary && GetHitUnit()->GetGUID() == *primary)
             return;
         SpellInfo const* star = sSpellMgr->AssertSpellInfo(DevourerVoidMetamorphosis::CollapsingStar, GetCastDifficulty());
         SetHitDamage(CalculatePct(GetHitDamage(), star->GetEffect(EFFECT_1).CalcValue(GetCaster())));
