@@ -1,0 +1,1 @@
+Stage civilians.stage (step_order 20, quest 86805 at 15/20): Guide.step.skip_unreachable held_by walk_refused for spawn 99400786, then credited gossip from other civilians to 20/20; no hop_failed, no Pool.park.parked. events.txt is the timeline excerpt.
