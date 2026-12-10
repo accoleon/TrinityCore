@@ -406,6 +406,7 @@ namespace Ritual
     static constexpr float CreditRange = 150.0f;         // Imperatus' death counts for participants this close to him
     static constexpr uint32 WaveIntervalMs = 20000;
     static constexpr uint32 MaxWaveAlive = 9;
+    static constexpr uint32 WaveSize = 3;                // wave mobs alive per participant
     static constexpr uint32 EmptyResetMs = 30000;
     static constexpr uint32 ImperatusRespawnMs = 15000;
     static constexpr uint32 SceneFallbackMs = 60000;     // the teleport when no client completes the Sunwell scene
@@ -618,7 +619,9 @@ private:
             if (Creature* summon = ObjectAccessor::GetCreature(*me, guid))
                 if (summon->IsAlive() && summon->GetEntry() != Creatures::Imperatus)
                     ++alive;
-        if (alive >= Ritual::MaxWaveAlive)
+        // The wave cap scales with the participants: a lone player faces one wave at a time.
+        uint32 const cap = std::min<uint32>(Ritual::MaxWaveAlive, Ritual::WaveSize * _participants.size());
+        if (alive >= cap)
             return;
         // The waves are the bar: they come for a participant whose bar is still filling. Once every participant's bar is
         // full nothing more comes, and a player walking to Imperatus is not held at the entrance by a new wave every
@@ -628,10 +631,13 @@ private:
 
         for (Position const& pos : Ritual::WaveSpawns)
         {
+            if (alive >= cap)
+                break;
             uint32 const entry = urand(0, 3) ? Creatures::VoidbornIntruder : Creatures::VoidmarkedIntruder;
             TempSummon* attacker = me->SummonCreature(entry, pos, TEMPSUMMON_TIMED_DESPAWN_OUT_OF_COMBAT, 90s);
             if (!attacker)
                 continue;
+            ++alive;
             attacker->SetHomePosition(*me);
             if (Player* target = RandomParticipantNear(*me, 120.0f))
                 attacker->AI()->AttackStart(target);
