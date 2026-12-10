@@ -1,0 +1,7 @@
+log "Loaded 8 bot encounter policies \(43 rules, 0 dropped\)" == 1
+db "SELECT COUNT(*) FROM updates WHERE name='2026_12_09_29_characters_bot_encounter_guides_wing2_wing3.sql'" == 1
+db "SELECT COUNT(*) FROM bot_encounter WHERE dungeon_encounter_id IN (3470,3445,3497,3455,3420,3421,3429,3492)" == 8
+db "SELECT COUNT(*) FROM bot_encounter_arena WHERE dungeon_encounter_id=3497" == 1
+db "SELECT COUNT(*) FROM bot_encounter_walk_out WHERE dungeon_encounter_id IN (3445,3420)" == 4
+db world "SELECT COUNT(*) FROM creature_template WHERE entry IN (262172,262174,266403,267077,267418) AND faction=35" == 5
+log "evades, reset to" == 0

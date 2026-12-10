@@ -1,0 +1,64 @@
+# The pe leader Elrondpe after Entombed Sentinels (step 1 done) until the guide gave up step 3 (Vashnik the Malignant): per-minute position, then its event counts. Times PST.
+minute|x|y|z
+0|691.0|-400.0|457.0
+1|684.0|-411.0|457.0
+2|683.0|-411.0|457.0
+3|681.0|-409.0|457.0
+4|673.0|-405.0|457.0
+5|673.0|-405.0|457.0
+6|673.0|-405.0|457.0
+7|673.0|-405.0|457.0
+8|673.0|-405.0|457.0
+9|673.0|-405.0|457.0
+10|673.0|-405.0|457.0
+11|673.0|-405.0|457.0
+12|673.0|-405.0|457.0
+13|673.0|-405.0|457.0
+14|673.0|-405.0|457.0
+15|633.0|-424.0|467.0
+16|560.0|-455.0|483.0
+17|499.0|-532.0|495.0
+18|476.0|-561.0|499.0
+19|454.0|-553.0|513.0
+20|451.0|-549.0|513.0
+feature|type|what|n
+lead|regroup|strung_out|824
+steer|leg|dungeon_guide|819
+lead|regroup|gathered|813
+liquid|crossing||725
+liquid|clear||723
+liquid|step_out||723
+steer|leg|hazard_liquid|723
+z|jump||188
+lead|sight||67
+lead|regroup|holding|66
+steer|leg|hazard|62
+step|tip||34
+
+# one loop turn
+2026-12-10 00:35:23|liquid|crossing|673.3|-405.4|457.5|{"liquid":1294,"spell":1315732,"level":457.544677734375,"dst_x":618.6666259765625,"dst_y":-438.81866455078125,"dst_z":466.5736083984375,"dst_yd":64.01439666748047,"spline_id":339908,"hp_pct":98.48637390136719}
+2026-12-10 00:35:23|lead|regroup|672.2|-406.1|455.5|{"group":"Party-0-000000000003","instance_id":7,"result":"strung_out","near":12,"members":25,"crossing":0,"radius":12,"straggler":"Kozalpe","straggler_yd":7.5906476974487305,"recovering":false,"in_combat":false,"blind":"Keelorpe"}
+2026-12-10 00:35:23|liquid|step_out|672.2|-406.1|456.7|{"liquid":1294,"spell":1315732,"level":457.544677734375,"start_x":672.23876953125,"start_y":-406.1398010253906,"start_z":456.6949768066406,"spot_x":674.6539306640625,"spot_y":-404.3601989746094,"spot_z":457.8533935546875,"walk_yd":3.2158849239349365,"tried":5,
+2026-12-10 00:35:23|steer|leg|672.2|-406.1|456.7|{"caller":"hazard_liquid","surface_leg":"surface","surface_added":2,"dst_x":674.6539306640625,"dst_y":-404.3601989746094,"dst_z":457.8533935546875,"leg_x":674.6539306640625,"leg_y":-404.3601989746094,"leg_z":457.8533935546875,"turn_deg":0,"leg":1,"far":false,"
+2026-12-10 00:35:23|liquid|clear|673.5|-405.2|457.9|{"liquid":1294,"spell":1315732,"outcome":"arrived","ms":239,"spot_yd":1.4661049842834473,"combat":false,"hp_pct":98.48637390136719}
+2026-12-10 00:35:23|lead|regroup|673.5|-405.2|457.9|{"group":"Party-0-000000000003","instance_id":7,"result":"gathered","near":25,"members":25,"crossing":0,"radius":12,"pack_engaged":false,"in_combat":false}
+2026-12-10 00:35:23|steer|leg|674.7|-404.4|457.9|{"caller":"dungeon_guide","surface_leg":"surface","surface_added":52,"dst_x":437.1180114746094,"dst_y":-298.6239929199219,"dst_z":557.5625610351562,"leg_x":618.6666259765625,"leg_y":-438.81866455078125,"leg_z":466.80419921875,"turn_deg":0,"leg":1,"far":true,"d
+2026-12-10 00:35:24|liquid|crossing|673.3|-405.4|457.5|{"liquid":1294,"spell":1315732,"level":457.544677734375,"dst_x":618.6666259765625,"dst_y":-438.81866455078125,"dst_z":466.5736083984375,"dst_yd":64.005615234375,"spline_id":339989,"hp_pct":97.40081787109375}
+
+# step outcomes
+2026-12-10 00:19:23|failed|0|Nek'zali the Soulcoiler|encounter_not_engageable|skipped
+2026-12-10 00:28:43|done|1|Breath of Ula'tek||
+2026-12-10 00:28:43|failed|2|Mor'zahi|encounter_not_engageable|skipped
+2026-12-10 00:48:49|failed|3|Vashnik the Malignant|no_progress|gave_up
+2026-12-10 00:48:49|failed|4|Sszorak|encounter_not_engageable|skipped
+2026-12-10 00:48:49|failed|5|Vexhul|encounter_not_engageable|skipped
+2026-12-10 00:48:49|failed|6|Zul'jan|encounter_not_engageable|skipped
+2026-12-10 00:48:49|failed|7|Ula'tek|encounter_not_engageable|skipped
+
+# the pg leader Elrondpg at the same spot
+2026-12-10 01:19:29|liquid|clear|673.5|-405.2|457.9
+2026-12-10 01:19:29|liquid|step_out|672.3|-406.1|455.5
+2026-12-10 01:19:28|liquid|crossing|673.3|-405.4|457.5
+2026-12-10 01:19:28|liquid|clear|673.5|-405.2|457.9
+2026-12-10 01:19:27|liquid|step_out|672.3|-406.1|455.5
+2026-12-10 01:19:27|liquid|crossing|673.3|-405.4|457.5
