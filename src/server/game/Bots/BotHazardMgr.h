@@ -392,6 +392,12 @@ namespace BotHazard
     void NotePendingCone(Unit const* caster, float radius, float arc, uint32 spellId, uint32 landsInMs,
         ObjectGuid exempt = ObjectGuid::Empty);
 
+    /// A boss script's line strike shown while it winds up (a beam the spell data does not carry): a line `length` long
+    /// and 2 * `halfWidth` wide from the caster along `facing`, until `landsInMs` from now. `exempt` is the unit the
+    /// strike is meant for: no hazard for it.
+    void NotePendingLine(Unit const* caster, float length, float halfWidth, float facing, uint32 spellId, uint32 landsInMs,
+        ObjectGuid exempt = ObjectGuid::Empty);
+
     /// An aura on the bot that ends in an area spell at the bot (an aura row).
     struct CarriedArea
     {

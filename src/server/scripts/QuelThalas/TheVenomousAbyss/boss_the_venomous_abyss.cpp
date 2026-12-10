@@ -71,7 +71,7 @@ enum VenomousAbyssSpells : uint32
     SPELL_SOUL_TRANSFER_SUMMON      = 1289902, // summons an Echo of Jawae
     SPELL_TETHER_OF_AWAKENING       = 1289696, // -99% damage taken, a stack per living Echo
     SPELL_SOUL_TRANSFER             = 1292248, // the Echo's 15 s cast
-    SPELL_SOUL_TRANSFER_BLAST       = 1295085, // when the cast completes: the players around the Echo
+    SPELL_SOUL_TRANSFER_BLAST       = 1295085, // when the cast completes: the players in the line from the Echo to Nek'zali
     SPELL_HUNGERING_PYRE            = 1305421, // Nek'zali's Hungering Pyre event
     SPELL_HUNGERING_PYRE_CAST       = 1289855, // the Echo's 7.5 s cast: split damage within 10 yd of a player
     SPELL_HUNGERING_PYRE_MARK       = 1294742, // the Echo's instant mark when the cast begins
@@ -1456,8 +1456,8 @@ private:
     Position _well;
 };
 
-// 263050 - Echo of Jawae: Soul Transfer (15 s) with its blast around the Echo as it completes, then Hungering Pyre on a
-// player 3 s later; it tethers Nek'zali while the Ritual of Awakening holds.
+// 263050 - Echo of Jawae: Soul Transfer (15 s) with its blast along the line from the Echo to Nek'zali as it completes,
+// then Hungering Pyre on a player 3 s later; it tethers Nek'zali while the Ritual of Awakening holds.
 struct npc_venomous_abyss_echo_of_jawae : public ScriptedAI
 {
     npc_venomous_abyss_echo_of_jawae(Creature* creature) : ScriptedAI(creature) { }
@@ -1507,25 +1507,48 @@ struct npc_venomous_abyss_echo_of_jawae : public ScriptedAI
         _events.ScheduleEvent(EVENT_SOUL_TRANSFER_WARNING, 15s - SoulTransferWarning);
     }
 
-    // Soul Transfer completes: its surge strikes the players within 8 yd of the Echo.
+    // The line Soul Transfer's surge runs along: from the Echo to Nek'zali (to the Echo's facing without her).
+    void SoulTransferLine(float& length, float& facing) const
+    {
+        length = 0.0f;
+        facing = me->GetOrientation();
+        if (Unit const* boss = ObjectAccessor::GetUnit(*me, _boss))
+        {
+            length = me->GetExactDist2d(boss);
+            facing = me->GetAbsoluteAngle(boss);
+        }
+    }
+
+    // Soul Transfer completes: its surge strikes the players standing in the line from the Echo to Nek'zali.
     void OnSpellCast(SpellInfo const* spell) override
     {
         if (spell->Id != SPELL_SOUL_TRANSFER)
             return;
+        float length = 0.0f;
+        float facing = 0.0f;
+        SoulTransferLine(length, facing);
         std::list<Player*> players;
-        me->GetPlayerListInGrid(players, SoulTransferBlastRadius);
+        me->GetPlayerListInGrid(players, length + SoulTransferHalfWidth);
         std::string names;
         uint32 struck = 0;
         for (Player* player : players)
         {
             if (!player->IsAlive() || player->IsGameMaster() || !me->IsValidAttackTarget(player))
                 continue;
+            float const dx = player->GetPositionX() - me->GetPositionX();
+            float const dy = player->GetPositionY() - me->GetPositionY();
+            float const along = dx * std::cos(facing) + dy * std::sin(facing);
+            float const across = -dx * std::sin(facing) + dy * std::cos(facing);
+            float const reach = player->GetCombatReach();
+            if (along < -reach || along > length + reach || std::fabs(across) > SoulTransferHalfWidth + reach)
+                continue;
             me->CastSpell(player, SPELL_SOUL_TRANSFER_BLAST, Triggered());
             names += Trinity::StringFormat(" {}", player->GetName());
             ++struck;
         }
-        LogAbility(me, DATA_NEKZALI, SPELL_SOUL_TRANSFER_BLAST, nullptr, Trinity::StringFormat("Soul Transfer completes: {} player(s) within {:.0f} yd struck{}",
-            struck, SoulTransferBlastRadius, names));
+        LogAbility(me, DATA_NEKZALI, SPELL_SOUL_TRANSFER_BLAST, nullptr, Trinity::StringFormat(
+            "Soul Transfer completes: {} player(s) in the {:.1f} yd line {:.0f} yd wide to Nek'zali struck{}",
+            struck, length, 2.0f * SoulTransferHalfWidth, names));
     }
 
     void UpdateAI(uint32 diff) override
@@ -1535,10 +1558,16 @@ struct npc_venomous_abyss_echo_of_jawae : public ScriptedAI
         uint32 const eventId = _events.ExecuteEvent();
         if (eventId == EVENT_SOUL_TRANSFER_WARNING)
         {
-            // The blast round the Echo as Soul Transfer completes is announced to the bots, as its cast bar is to players.
+            // The beam from the Echo to Nek'zali, which the surge runs along as Soul Transfer completes, is announced to the
+            // bots as a line, as players see the beam and its cast bar.
             if (me->HasUnitState(UNIT_STATE_CASTING))
-                BotHazard::NotePendingImpact(me, me->GetPositionX(), me->GetPositionY(), SoulTransferBlastRadius, SPELL_SOUL_TRANSFER_BLAST,
+            {
+                float length = 0.0f;
+                float facing = 0.0f;
+                SoulTransferLine(length, facing);
+                BotHazard::NotePendingLine(me, length, SoulTransferHalfWidth, facing, SPELL_SOUL_TRANSFER_BLAST,
                     uint32(SoulTransferWarning.count()));
+            }
             return;
         }
         if (eventId != EVENT_HUNGERING_PYRE)
@@ -1562,7 +1591,8 @@ struct npc_venomous_abyss_echo_of_jawae : public ScriptedAI
     }
 
 private:
-    static constexpr float SoulTransferBlastRadius = 8.0f;
+    // The beam's half width: no source gives it; 3 yd each side of the line.
+    static constexpr float SoulTransferHalfWidth = 3.0f;
     static constexpr Milliseconds SoulTransferWarning = 3000ms;
     ObjectGuid _boss;
     EventMap _events;
