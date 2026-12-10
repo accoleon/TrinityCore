@@ -1,0 +1,481 @@
+encounter 19: Nek'zali the Soulcoiler (3470), Raid Finder, map 3004, kill, 4:11 (251.4 s), group 25, started 2026-12-09 21:18:13 PST
+
+Damage done
+player     spec                   role     ilvl  bot    amount     dps  share%  active%  cast/min  deaths  ref_dps  vs_ref  ref_share%  ref_n
+Hrwarrnd   Warrior-Fury           dps     326.7  bot  30295683  120508     9.0     83.7      56.8       0    68831    1.75         3.4     21
+Argyllnd   Shaman-Elemental       dps     328.3  bot  27140617  107958     8.1     79.4      95.7       0   169454    0.64         7.7     38
+Wgmagend   Mage-Arcane            dps     329.7  bot  23986745   95413     7.1     93.6      44.2       0   141517    0.67         5.4     43
+Gunnarnd   Paladin-Retribution    dps     332.3  bot  21391705   85091     6.4     85.2      89.7       0    89894    0.95         3.9     57
+Benesnd    Paladin-Retribution    dps     332.3  bot  20327542   80858     6.0     80.4      86.4       0    89894    0.90         3.9     57
+Keelornd   Mage-Frost             dps     329.7  bot  19201795   76380     5.7     90.0      60.4       0    65500    1.17         3.5     13
+Joelnd     Warlock-Affliction     dps     328.7  bot  17807881   70835     5.3     79.0      59.7       0    99834    0.71         4.2     17
+Yvesnd     Warlock-Affliction     dps     328.7  bot  16901202   67229     5.0     84.6      54.7       0    99834    0.67         4.2     17
+Andersnd   Monk-Windwalker        dps     327.5  bot  16647334   66219     4.9     76.7      40.1       0   145307    0.46         6.0     19
+Sarsamnd   Druid-Balance          dps     328.2  bot  15381963   61185     4.6     86.9      60.1       0    61377    1.00         3.2     18
+Wgwarrnd   Warrior-Arms           dps     309.6  bot  14814302   58927     4.4     81.7      47.3       0   109893    0.54         4.9     27
+Wgdruidnd  Druid-Balance          dps     328.2  bot  14692176   58442     4.4     84.5      57.3       0    61377    0.95         3.2     18
+Gregorynd  Hunter-Marksmanship    dps     330.8  bot  14085138   56027     4.2     80.7     156.3       0    89149    0.63         4.8     14
+Kevynnd    Hunter-BeastMastery    dps     330.8  bot  12412524   49374     3.7     61.4      58.7       0   107545    0.46         5.4     58
+Maddoxnd   Rogue-Outlaw           dps     328.7  bot  11470489   45627     3.4     71.3      43.2       0    72941    0.63         3.9      6
+Morgrennd  DeathKnight-Unholy     dps     328.6  bot  10543579   41940     3.1     68.8     101.4       0    70591    0.59         3.4     15
+Agdemnd    Shaman-Restoration     healer  331.2  bot   9382623   37322     2.8     77.6     241.3       0    17050    2.19         0.8     29
+Wghuntnd   Hunter-Survival        dps     329.5  bot   8942642   35572     2.7     86.0      64.2       0    71765    0.50         3.4      5
+Kozalnd    Evoker-Devastation     dps     329.0  bot   8302182   33024     2.5     71.7      35.3       0   103898    0.32         4.9      8
+Halseynd   Warrior-Protection     tank    326.7  bot   7946119   31608     2.4     94.5      63.7       0    69859    0.45         3.1      9
+Zenetnd    Evoker-Preservation    healer  326.5  bot   4532344   18028     1.3     72.1      33.4       0     9335    1.93         0.4     12
+Korbannd   Priest-Discipline      healer  308.3  bot   3565707   14183     1.1     74.0     146.8       0    15550    0.91         1.1     12
+Elrondnd   DemonHunter-Vengeance  tank    324.3  bot   3074015   12228     0.9     83.4     117.9       0    51393    0.24         2.3      7
+Fanleynd   Paladin-Holy           healer  332.3  bot   2019471    8033     0.6     63.5      43.2       0    11299    0.71         0.6     35
+Jaysonnd   Monk-Mistweaver        healer  326.5  bot   1758330    6994     0.5     43.2      24.8       0    15326    0.46         0.8      7
+
+Healing done
+player     spec                   role     ilvl    amount     hps  share%  overheal%  ref_hps  vs_ref  ref_share%  ref_ovh%  ref_n
+Fanleynd   Paladin-Holy           healer  332.3  27485193  109329    39.6       47.7    55600    1.97        16.2      60.9     35
+Korbannd   Priest-Discipline      healer  308.3  19124705   76073    27.5       58.6    70225    1.08        17.0      57.4     12
+Jaysonnd   Monk-Mistweaver        healer  326.5   8010095   31862    11.5       49.6    52363    0.61        15.2      50.0      7
+Agdemnd    Shaman-Restoration     healer  331.2   7401110   29440    10.7       20.0    45395    0.65        11.3      57.0     31
+Zenetnd    Evoker-Preservation    healer  326.5   3821696   15202     5.5       49.4    52592    0.29        13.4      70.2     12
+Morgrennd  DeathKnight-Unholy     dps     328.6    890102    3541     1.3                4314    0.82         1.2      74.2     15
+Andersnd   Monk-Windwalker        dps     327.5    712812    2835     1.0        4.1     5297    0.54         1.3      45.3     19
+Elrondnd   DemonHunter-Vengeance  tank    324.3    508679    2023     0.7       77.9    18465    0.11         4.5      63.6      7
+Halseynd   Warrior-Protection     tank    326.7    360655    1435     0.5       28.8     6944    0.21         1.9      50.9      9
+Keelornd   Mage-Frost             dps     329.7    348262    1385     0.5                2358    0.59         0.7       0.8     10
+Sarsamnd   Druid-Balance          dps     328.2    234086     931     0.3       71.9     1655    0.56         0.4      17.5     18
+Gunnarnd   Paladin-Retribution    dps     332.3    208304     829     0.3       68.7     5163    0.16         1.2      47.3     57
+Wgdruidnd  Druid-Balance          dps     328.2    149557     595     0.2       82.0     1655    0.36         0.4      17.5     18
+Benesnd    Paladin-Retribution    dps     332.3     70878     282     0.1       74.9     5163    0.05         1.2      47.3     57
+Wgwarrnd   Warrior-Arms           dps     309.6     69403     276     0.1       64.6     4165    0.07         1.2      38.8     27
+Joelnd     Warlock-Affliction     dps     328.7     22684      90     0.0       96.9     6549    0.01         1.7      22.4     17
+
+Damage taken by player
+player     role     amount  absorbed   dtps  deaths
+Halseynd   tank    3494175   1274242  13899       0
+Elrondnd   tank    2954576    753954  11753       0
+Joelnd     dps     2947597    955401  11725       0
+Argyllnd   dps     2941658    705063  11701       0
+Wgdruidnd  dps     2939323    735357  11692       0
+Zenetnd    healer  2900811    690880  11539       0
+Korbannd   healer  2819800    585413  11216       0
+Maddoxnd   dps     2805392    974639  11159       0
+Yvesnd     dps     2643829    268380  10516       0
+Kozalnd    dps     2616860    547675  10409       0
+Agdemnd    healer  2609895    623110  10381       0
+Benesnd    dps     2561792   1157939  10190       0
+Kevynnd    dps     2560299    571798  10184       0
+Fanleynd   healer  2461292    684410   9790       0
+Hrwarrnd   dps     2432280    652979   9675       0
+Sarsamnd   dps     2419882    116380   9626       0
+Morgrennd  dps     2400509   1393748   9549       0
+Gunnarnd   dps     2314648    878650   9207       0
+Wgmagend   dps     2291409    663337   9115       0
+Gregorynd  dps     2277754    565445   9060       0
+Jaysonnd   healer  2265001   1144398   9010       0
+Wghuntnd   dps     2245453    638685   8932       0
+Andersnd   dps     2240051    993496   8910       0
+Keelornd   dps     2225503   1457008   8852       0
+Wgwarrnd   dps     2069050    578774   8230       0
+
+Damage taken by ability (top 10)
+  spell  ability             attacker                   amount  share%  absorbed  hits  max_hit  victims
+1288772  Soulcoil Rite       Nek'zali the Soulcoiler  46691427    72.5  14686505  2182    39332       25
+1294933  Slithering Flame    Echo of Jawae             3795097     5.9    265735   273    61880       13
+1307939  Corpse Blight       Nek'zali the Soulcoiler   2877658     4.5   1290340  1598     3775       25
+1292034  Possession Barrage  Nek'zali the Soulcoiler   2297269     3.6    201686    26   120255        6
+1294846  Anguished Echoes    Nek'zali the Soulcoiler   2076086     3.2     79481    14   166177        8
+1294729  Corpse Blight       Restless Amani            1656238     2.6    831531   245     7747       25
+1287434  Essence Rend        Nek'zali the Soulcoiler   1309019     2.0    621147    58    24941       10
+1284109  Hollowing Strikes   Nek'zali the Soulcoiler   1187927     1.8    537342    64    50209        2
+1288554  Latent Cultist      Nek'zali the Soulcoiler    676353     1.0    196596     9    90937        3
+1290390  Soulcoil Well       Nek'zali the Soulcoiler    609341     0.9    126174    17    45310        9
+
+Spells (top 10 per player)
+player     kind    source        spell  name                          amount  share%  hits  crit%     avg  casts  ref_share%  ref_used%
+Agdemnd    damage  pet 2523       3606  Searing Bolt                 4123400    43.9   574   17.6    7184    778
+Agdemnd    damage               285452  Lava Burst                   2755468    29.4    33   87.9   83499
+Agdemnd    damage               188196  Lightning Bolt               1718280    18.3    26   19.2   66088     26        22.6       72.4
+Agdemnd    damage               188389  Flame Shock                   785475     8.4   181   18.8    4340               10.8       96.6
+Agdemnd    heal                  73921  Healing Rain                 2847031    38.5   544   21.1    5234     89        31.1      100.0
+Agdemnd    heal                   1064  Chain Heal                   1616139    21.8    49   22.4   32982     10        17.5       93.5
+Agdemnd    heal                  61295  Riptide                      1421948    19.2   159   25.8    8943     15         0.0       45.2
+Agdemnd    heal    pet 3527      52042  Healing Stream Totem         1129655    15.3   149   26.8    7582
+Agdemnd    absorb              1300642  Condensation                  318363     4.3    45    0.0    7075
+Agdemnd    heal                 294020  Restorative Mists              67974     0.9    19   15.8    3578
+Yvesnd     damage               445474  Wither                       4709393    27.9   320   28.4   14717
+Yvesnd     damage                  980  Agony                        4070984    24.1   267   26.6   15247     24         9.9      100.0
+Yvesnd     damage              1259790  Unstable Affliction          3944941    23.3   139   22.3   28381     44        20.7       88.2
+Yvesnd     damage                48181  Haunt                        1700550    10.1    15   20.0  113370     15         9.8       82.4
+Yvesnd     damage                  686  Shadow Bolt                  1224031     7.2    60   13.3   20401     63         0.0       41.2
+Yvesnd     damage              1278047  Wrath of Nathreza             909771     5.4     8   12.5  113721                0.0       11.8
+Yvesnd     damage              1261153  Malefic Grasp                 209924     1.2    12    8.3   17494      3         0.0       29.4
+Yvesnd     damage  pet 103673        0  Melee                          76391     0.5     9   11.1    8488
+Yvesnd     damage               445468  Wither                         45524     0.3    10    0.0    4552     10         0.0       41.2
+Yvesnd     damage               453176  Shadowbolt Volley               5585     0.0     1    0.0    5585     31
+Sarsamnd   damage               194153  Starfire                     5698454    37.0    99   35.4   57560     94        17.5       66.7
+Sarsamnd   damage                78674  Starsurge                    4727364    30.7    48   33.3   98487     49        24.8       94.4
+Sarsamnd   damage               164812  Moonfire                     2777640    18.1   293   23.2    9480
+Sarsamnd   damage               164815  Sunfire                      1108706     7.2   169   18.3    6560                0.0       44.4
+Sarsamnd   damage               202497  Shooting Stars                724084     4.7    50   30.0   14482     54         9.7       77.8
+Sarsamnd   damage               394047  Goldrinn's Fang               345715     2.2    16   18.8   21607
+Sarsamnd   heal                 474683  Aessina's Renewal             234086   100.0     8    0.0   29261                6.7       50.0
+Halseynd   damage                 6572  Revenge                      2894643    36.4    97   26.8   29842    107         7.7       66.7
+Halseynd   damage                23922  Shield Slam                  1108452    13.9    27   51.9   41054     27        27.0      100.0
+Halseynd   damage               236282  Devastator                    932433    11.7    98   30.6    9515                9.3      100.0
+Halseynd   damage               435222  Thunder Blast                 565182     7.1    12   25.0   47098     12
+Halseynd   damage               260798  Execute                       540852     6.8     9   33.3   60095
+Halseynd   damage                    0  Melee                         509770     6.4    98   38.8    5202
+Halseynd   damage               435791  Lightning Strike              501021     6.3    22   27.3   22774                9.3       77.8
+Halseynd   damage              1300690  Bloody Rebuke                 442451     5.6    60   23.3    7374
+Halseynd   damage               385954  Shield Charge                 340978     4.3     5   20.0   68196
+Halseynd   damage                57755  Heroic Throw                   68109     0.9    32   28.1    2128     32
+Fanleynd   damage                25912  Holy Shock                   1089061    53.9    38   34.2   28660
+Fanleynd   damage              1241413  Hammer of Wrath               497908    24.7     5  100.0   99582      5         0.0       37.1
+Fanleynd   damage               275773  Judgment                      411912    20.4    13   30.8   31686     13        27.0      100.0
+Fanleynd   damage                81297  Consecration                   20590     1.0    20   55.0    1030     37
+Fanleynd   heal                  85222  Light of Dawn               15313564    55.7   744    0.0   20583     22        12.2       62.9
+Fanleynd   heal                  53652  Beacon of Light              7140322    26.0   780    0.0    9154                9.7       71.4
+Fanleynd   heal                  25914  Holy Shock                   1318696     4.8    17   64.7   77570
+Fanleynd   heal                  19750  Flash of Light                980459     3.6    23   21.7   42629     23         0.0        8.6
+Fanleynd   heal                 431381  Dawnlight                     860162     3.1   148    0.0    5812
+Fanleynd   heal                 156322  Eternal Flame                 635716     2.3    89   33.7    7143      8         0.0       14.3
+Kevynnd    damage               217200  Barbed Shot                  3211973    25.9   161   42.2   19950     20        16.2       96.6
+Kevynnd    damage                   75  Auto Shot                    2849544    23.0   108   29.6   26385      2         8.8       91.4
+Kevynnd    damage               193455  Cobra Shot                   1858142    15.0    40   65.0   46454     40        11.6       86.2
+Kevynnd    damage  pet 42717    321538  Bloodshed                    1306020    10.5    60    0.0   21767
+Kevynnd    damage  pet 42717     83381  Kill Command                 1294242    10.4    42   35.7   30815
+Kevynnd    damage  pet 42717     17253  Bite                          623763     5.0    49   28.6   12730     72
+Kevynnd    damage  pet 42717   1264355  Wild Thrash                   416040     3.4    17   41.2   24473
+Kevynnd    damage  pet 42717    201754  Stomp                         320094     2.6    31   12.9   10326
+Kevynnd    damage  pet 42717    344572  Bestial Wrath                 316860     2.6     6    0.0   52810
+Kevynnd    damage  pet 42717         0  Melee                         215846     1.7    74   33.8    2917
+Jaysonnd   damage               468179  Rushing Wind Kick            1388586    79.0    24   16.7   57858                0.0       28.6
+Jaysonnd   damage               457917  Courage of the White Tiger    275644    15.7     5   40.0   55129                0.0       42.9
+Jaysonnd   damage               443038  Celestial Conduit              73464     4.2     3    0.0   24488
+Jaysonnd   damage               100780  Tiger Palm                     16241     0.9     2   50.0    8120      2         0.0       42.9
+Jaysonnd   damage                    0  Melee                           4395     0.2     1    0.0    4395
+Jaysonnd   heal                 119611  Renewing Mist                1911328    23.9   473   17.8    4041                9.9       57.1
+Jaysonnd   heal                 388615  Restoral                     1803781    22.5    34   11.8   53052      1
+Jaysonnd   absorb              1260681  Chi Cocoon                   1183820    14.8   133    0.0    8901
+Jaysonnd   heal                 443039  Celestial Conduit             803616    10.0    37    0.0   21719
+Jaysonnd   absorb               414143  Yu'lon's Grace                783330     9.8   112    0.0    6994                0.0       42.9
+Hrwarrnd   damage               445579  Slayer's Strike              7858658    25.9   103   42.7   76298                8.2       52.4
+Hrwarrnd   damage                96103  Raging Blow                  4680691    15.5    58   43.1   80702
+Hrwarrnd   damage               335098  Crushing Blow                4377811    14.5    41   61.0  106776
+Hrwarrnd   damage                85384  Raging Blow                  2275575     7.5    58   43.1   39234
+Hrwarrnd   damage               335100  Crushing Blow                2068054     6.8    41   51.2   50440
+Hrwarrnd   damage                    0  Melee                        1974851     6.5   273   30.0    7234
+Hrwarrnd   damage              1299944  Rampaging Ruin               1079834     3.6    58   39.7   18618
+Hrwarrnd   damage               280849  Execute                       901890     3.0    12   75.0   75158
+Hrwarrnd   damage               201363  Rampage                       694075     2.3    46   32.6   15089
+Hrwarrnd   damage               201364  Rampage                       637983     2.1    46   43.5   13869
+Morgrennd  damage  pet 237409        0  Melee                        4860910    46.1   436   23.6   11149
+Morgrennd  damage                    0  Melee                        1722724    16.3   117   29.9   14724
+Morgrennd  damage                47632  Death Coil                    595972     5.7    32   28.1   18624                0.0       46.7
+Morgrennd  damage              1242172  Necrotic Coil                 572760     5.4    28   17.9   20456
+Morgrennd  damage               433895  Vampiric Strike               545854     5.2    18   44.4   30325     17
+Morgrennd  damage              1240996  Dread Plague                  494792     4.7    88   22.7    5623                8.2       80.0
+Morgrennd  damage  pet 26125         0  Melee                         425390     4.0   108   23.1    3939
+Morgrennd  damage                55090  Scourge Strike                366365     3.5    35   11.4   10468     33         0.0       26.7
+Morgrennd  damage               191587  Virulent Plague               252424     2.4    99   30.3    2550                0.0       26.7
+Morgrennd  damage              1241171  Dread Plague (Erupt)          245365     2.3     6   50.0   40894
+Zenetnd    damage               361500  Living Flame                 2642864    58.3    37   21.6   71429
+Zenetnd    damage               356995  Disintegrate                 1268228    28.0    41   26.8   30932     12        24.8       58.3
+Zenetnd    damage               357209  Fire Breath                   480839    10.6    47   23.4   10231
+Zenetnd    damage               362969  Azure Strike                  131360     2.9     9   22.2   14596      8
+Zenetnd    damage                    0  Melee                           9053     0.2     8   25.0    1132
+Zenetnd    heal                 355941  Dream Breath                 1182254    30.9   187    0.0    6322
+Zenetnd    heal                 361509  Living Flame                 1092781    28.6    19   26.3   57515
+Zenetnd    heal                 355916  Emerald Blossom               462644    12.1    25   60.0   18506      5
+Zenetnd    heal                 363534  Rewind                        379723     9.9   197    0.0    1928      1         0.0       16.7
+Zenetnd    heal                 366155  Reversion                     177525     4.6   195    0.0     910     26         8.4       83.3
+Kozalnd    damage               356995  Disintegrate                 3144480    37.9   130   26.9   24188     28        52.2      100.0
+Kozalnd    damage               361500  Living Flame                 1199991    14.5    50   26.0   24000
+Kozalnd    damage               434481  Bombardments                 1028907    12.4    46   23.9   22368                8.0       87.5
+Kozalnd    damage               359077  Eternity Surge                780032     9.4    27   14.8   28890
+Kozalnd    damage              1265804  Shattering Star               634383     7.6    26   19.2   24399
+Kozalnd    damage               362969  Azure Strike                  444402     5.4    25   32.0   17776     21         0.0       12.5
+Kozalnd    damage               357209  Fire Breath                   412789     5.0    75   25.3    5504
+Kozalnd    damage               353759  Deep Breath                   411507     5.0    15   20.0   27434
+Kozalnd    damage               441172  Melt Armor                    243814     2.9    13   46.2   18755
+Kozalnd    damage                    0  Melee                           1877     0.0     2   50.0     938
+Wgwarrnd   damage                 7384  Overpower                    2390851    16.1    46   45.7   51975     44        10.1       66.7
+Wgwarrnd   damage               445579  Slayer's Strike              2377291    16.0    42   26.2   56602               10.4       85.2
+Wgwarrnd   damage               260798  Execute                      2122408    14.3    23   56.5   92279
+Wgwarrnd   damage                12294  Mortal Strike                2010675    13.6    40   25.0   50267     39        16.5      100.0
+Wgwarrnd   damage              1269383  Heroic Strike                1730135    11.7    22   45.5   78642     21         0.0       18.5
+Wgwarrnd   damage                    0  Melee                        1617391    10.9    91   19.8   17774
+Wgwarrnd   damage                 1464  Slam                          883966     6.0    28   28.6   31570     28
+Wgwarrnd   damage                50622  Bladestorm                    588409     4.0    24   33.3   24517
+Wgwarrnd   damage              1300660  Concussive Slam               579774     3.9    48   39.6   12079
+Wgwarrnd   damage               262115  Deep Wounds                   270494     1.8    86   29.1    3145
+Wghuntnd   damage  pet 42722    259277  Kill Command                 2265163    25.3    57   21.1   39740
+Wghuntnd   damage               186270  Raptor Strike                1853301    20.7    59   33.9   31412     59        19.2      100.0
+Wghuntnd   damage                    0  Melee                        1493561    16.7    73   35.6   20460
+Wghuntnd   damage              1261215  Boomstick                    1072543    12.0    22   40.9   48752                0.0       40.0
+Wghuntnd   damage               265157  Wildfire Bomb                 704401     7.9    19   36.8   37074
+Wghuntnd   damage               269747  Wildfire Bomb                 423018     4.7    94   39.4    4500
+Wghuntnd   damage              1266081  Moonlight Chakram             402551     4.5    21   38.1   19169
+Wghuntnd   damage  pet 42722     17253  Bite                          355906     4.0    45   33.3    7909     62
+Wghuntnd   damage  pet 42722         0  Melee                         243173     2.7    69   34.8    3524
+Wghuntnd   damage               193265  Hatchet Toss                  129025     1.4    20   30.0    6451     20
+Wgdruidnd  damage               194153  Starfire                     5703678    38.8   100   37.0   57037     95        17.5       66.7
+Wgdruidnd  damage                78674  Starsurge                    4419688    30.1    47   27.7   94036     48        24.8       94.4
+Wgdruidnd  damage               164812  Moonfire                     2508524    17.1   262   24.0    9575
+Wgdruidnd  damage               164815  Sunfire                      1121350     7.6   170   21.8    6596                0.0       44.4
+Wgdruidnd  damage               202497  Shooting Stars                526360     3.6    46   13.0   11443     47         9.7       77.8
+Wgdruidnd  damage               394047  Goldrinn's Fang               412576     2.8    17   35.3   24269
+Wgdruidnd  heal                 474683  Aessina's Renewal             149557   100.0     8    0.0   18695                6.7       50.0
+Wgmagend   damage                 7268  Arcane Missiles              7400301    30.9   253   23.3   29250               31.9      100.0
+Wgmagend   damage                44425  Arcane Barrage               4837998    20.2    62   32.3   78032     58        21.3       97.7
+Wgmagend   damage              1295924  Prismatic Bolt               4710630    19.6    17    5.9  277096     17        16.9       90.7
+Wgmagend   damage                30451  Arcane Blast                 3197073    13.3    43   25.6   74351     43         7.9       74.4
+Wgmagend   damage               153640  Arcane Orb                   1252922     5.2    51   23.5   24567
+Wgmagend   damage               210833  Touch of the Magi             920063     3.8     2    0.0  460032                4.6       53.5
+Wgmagend   damage               449569  Meteorite                     677503     2.8   103   20.4    6578                5.4       65.1
+Wgmagend   damage               450461  Pyroblast                     222127     0.9    14    0.0   15866
+Wgmagend   damage               450499  Arcane Barrage                206337     0.9    16    0.0   12896
+Wgmagend   damage              1295939  Prismatic Bolt                176849     0.7     1    0.0  176849
+Andersnd   damage               117418  Fists of Fury                3868199    23.2    82   31.7   47173
+Andersnd   damage               107270  Spinning Crane Kick          3300559    19.8   108   33.3   30561                8.3       63.2
+Andersnd   damage               185099  Rising Sun Kick              2961575    17.8    30   56.7   98719
+Andersnd   damage               451839  Dual Threat                  1415329     8.5    18   38.9   78629                6.1       78.9
+Andersnd   damage               100780  Tiger Palm                   1208430     7.3    49   28.6   24662     49         0.0        5.3
+Andersnd   damage               100784  Blackout Kick                1147568     6.9    36   22.2   31877     36         0.0       21.1
+Andersnd   damage                    0  Melee                         922081     5.5    57   36.8   16177
+Andersnd   damage               457917  Courage of the White Tiger    648671     3.9    26   19.2   24949
+Andersnd   damage               443038  Celestial Conduit             395829     2.4    12   41.7   32986
+Andersnd   damage               228649  Blackout Kick                 387765     2.3    47   10.6    8250
+Argyllnd   damage               117014  Elemental Blast              9147445    33.7    42   50.0  217796     42        27.0       92.1
+Argyllnd   damage               188196  Lightning Bolt               4579689    16.9    74   56.8   61888     74        16.8      100.0
+Argyllnd   damage  pet 221177   447419  Lava Burst                   3032319    11.2   174  100.0   17427
+Argyllnd   damage               285452  Lava Burst                   2768657    10.2    59   93.2   46926
+Argyllnd   damage               188389  Flame Shock                  2104802     7.8   307   42.0    6856                0.0       36.8
+Argyllnd   damage               120588  Elemental Blast Overload      898720     3.3    13   38.5   69132
+Argyllnd   damage                45284  Lightning Bolt Overload       739460     2.7    58   53.4   12749
+Argyllnd   damage               285466  Lava Burst Overload           635693     2.3    37   94.6   17181
+Argyllnd   damage  pet 77942    269005  Stormfury                     563440     2.1    23   39.1   24497
+Argyllnd   damage  pet 61029     57984  Fire Blast                    549213     2.0    13   38.5   42247     13
+Joelnd     damage               445474  Wither                       4145035    23.3   283   24.4   14647
+Joelnd     damage                  980  Agony                        3944969    22.2   258   24.4   15291     23         9.9      100.0
+Joelnd     damage              1259790  Unstable Affliction          3617596    20.3   139   20.9   26026     41        20.7       88.2
+Joelnd     damage              1278047  Wrath of Nathreza            1478376     8.3    14    0.0  105598                0.0       11.8
+Joelnd     damage              1257065  Dark Harvest                 1477691     8.3    29   20.7   50955                0.0        5.9
+Joelnd     damage                48181  Haunt                        1253925     7.0    13    0.0   96456     13         9.8       82.4
+Joelnd     damage                  686  Shadow Bolt                  1212793     6.8    57   14.0   21277     57         0.0       41.2
+Joelnd     damage              1261153  Malefic Grasp                 357398     2.0    21   14.3   17019      6         0.0       29.4
+Joelnd     damage  pet 103673        0  Melee                         111078     0.6    11   36.4   10098
+Joelnd     damage  pet 417           0  Melee                          91121     0.5    92   17.4     990
+Gunnarnd   damage               383328  Final Verdict                5269371    24.6    75   46.7   70258     75        21.7      100.0
+Gunnarnd   damage               431380  Dawnlight                    3808138    17.8   171   42.7   22270
+Gunnarnd   damage              1306923  Divine Arbiter               2955696    13.8    20   50.0  147785                0.0       42.1
+Gunnarnd   damage               408385  Crusading Strikes            2336067    10.9   129   38.0   18109                8.3       80.7
+Gunnarnd   damage                24275  Hammer of Wrath              1697772     7.9    24   62.5   70740     22         0.0       19.3
+Gunnarnd   damage               184575  Blade of Justice             1185491     5.5    42   47.6   28226     42        14.9       96.5
+Gunnarnd   damage                20271  Judgment                     1043375     4.9    28   25.0   37263     23         0.0        7.0
+Gunnarnd   damage                53385  Divine Storm                  991729     4.6    25   44.0   39669     22         0.0        1.8
+Gunnarnd   damage               383346  Expurgation                   968610     4.5   102   33.3    9496     44
+Gunnarnd   damage              1260251  Execution Sentence            236481     1.1     5   20.0   47296
+Korbannd   damage                47666  Penance                      1096035    30.7   113   26.5    9699
+Korbannd   damage                  585  Smite                         982446    27.6    61   23.0   16106     61        12.4      100.0
+Korbannd   damage                 8092  Mind Blast                    631441    17.7    10   50.0   63144     10         4.5       58.3
+Korbannd   damage               447448  Entropic Rift                 472060    13.2   151   24.5    3126    151
+Korbannd   damage                  589  Shadow Word: Pain             195984     5.5    76   14.5    2579      7         9.8      100.0
+Korbannd   damage                32379  Shadow Word: Death            165212     4.6     4    0.0   41303      4         0.0       25.0
+Korbannd   damage               132157  Holy Nova                      22529     0.6     2    0.0   11264      6
+Korbannd   absorb              1253593  Void Shield                 15345440    80.2  1815    0.0    8455     10        26.9      100.0
+Korbannd   absorb                   17  Power Word: Shield           1575912     8.2   155    0.0   10167     23         0.0       25.0
+Korbannd   heal                 194509  Power Word: Radiance         1210842     6.3    60   50.0   20181     12         4.8       66.7
+Elrondnd   damage                    0  Melee                         732907    23.8   112   40.2    6544
+Elrondnd   damage               228478  Soul Cleave                   415580    13.5    33   30.3   12593
+Elrondnd   damage               225921  Fracture                      397919    12.9    45   42.2    8843
+Elrondnd   damage               225919  Fracture                      392721    12.8    45   40.0    8727
+Elrondnd   damage               258922  Immolation Aura               294188     9.6   154   40.3    1910
+Elrondnd   damage               212105  Fel Devastation               188255     6.1    49   30.6    3842
+Elrondnd   damage               204598  Sigil of Flame                182704     5.9    32   25.0    5710      7
+Elrondnd   damage               389860  Sigil of Spite                149918     4.9     3   33.3   49973      3
+Elrondnd   damage               204021  Fiery Brand                   139080     4.5     4   25.0   34770      4         0.0       14.3
+Elrondnd   damage               207771  Fiery Brand                    79356     2.6    26   30.8    3052
+Keelornd   damage              1246949  Shatter                     10067551    52.4   680   37.9   14805               25.8      100.0
+Keelornd   damage               228600  Glacial Spike                3483261    18.1    18   33.3  193514
+Keelornd   damage               228598  Ice Lance                    2780083    14.5   160   26.2   17376
+Keelornd   damage               205021  Ray of Frost                 2604527    13.6    31   29.0   84017      4        10.9       53.8
+Keelornd   damage               190357  Blizzard                      266036     1.4    38   26.3    7001     22
+Keelornd   damage                  122  Frost Nova                       262     0.0     1    0.0     262      1
+Keelornd   damage                    0  Melee                             75     0.0     1    0.0      75
+Keelornd   absorb                11426  Ice Barrier                   348262   100.0    23    0.0   15142      1        95.9       90.0
+Maddoxnd   damage                86392  Main Gauche                  4398225    38.3   196   32.1   22440               10.8       66.7
+Maddoxnd   damage                 2098  Dispatch                     2126340    18.5    59   23.7   36040     59        11.8      100.0
+Maddoxnd   damage               185763  Pistol Shot                  1879241    16.4   123   49.6   15278     41         9.9       83.3
+Maddoxnd   damage                    0  Melee                        1529809    13.3   192   33.3    7968
+Maddoxnd   damage               193315  Sinister Strike               628131     5.5    61   37.7   10297     61         0.0       16.7
+Maddoxnd   damage               197834  Sinister Strike               412876     3.6    41   34.1   10070
+Maddoxnd   damage               315341  Between the Eyes              406729     3.5     7   28.6   58104      7        14.7       83.3
+Maddoxnd   damage                 8680  Wound Poison                   89138     0.8   157   28.0     568
+Benesnd    damage               383328  Final Verdict                4755239    23.4    71   39.4   66975     71        21.7      100.0
+Benesnd    damage               431380  Dawnlight                    3910431    19.2   167   49.1   23416
+Benesnd    damage               408385  Crusading Strikes            2281525    11.2   126   37.3   18107                8.3       80.7
+Benesnd    damage              1306923  Divine Arbiter               2229267    11.0    16   37.5  139329                0.0       42.1
+Benesnd    damage                24275  Hammer of Wrath              1609991     7.9    23   65.2   70000     21         0.0       19.3
+Benesnd    damage               184575  Blade of Justice             1078680     5.3    40   42.5   26967     40        14.9       96.5
+Benesnd    damage                53385  Divine Storm                 1070534     5.3    23   65.2   46545     17         0.0        1.8
+Benesnd    damage                20271  Judgment                     1066874     5.2    26   23.1   41034     25         0.0        7.0
+Benesnd    damage               383346  Expurgation                  1045344     5.1   112   42.0    9333     44
+Benesnd    damage               255937  Wake of Ashes                 297799     1.5     8   50.0   37225      8         0.0        1.8
+Gregorynd  damage               185358  Arcane Shot                  3115303    22.1    75   34.7   41537     75         8.7       92.9
+Gregorynd  damage                   75  Auto Shot                    2656903    18.9    88   51.1   30192      5         0.0       14.3
+Gregorynd  damage                19434  Aimed Shot                   2517382    17.9    28   32.1   89906     28        19.9      100.0
+Gregorynd  damage               257045  Rapid Fire                   2235317    15.9   164   30.5   13630    164        12.7       92.9
+Gregorynd  damage               212431  Explosive Shot               1338470     9.5    35   40.0   38242      7        12.9      100.0
+Gregorynd  damage                56641  Steady Shot                  1142757     8.1    31   25.8   36863     31
+Gregorynd  damage               269576  Master Marksman               490472     3.5    62    0.0    7911    106         0.0       35.7
+Gregorynd  damage               257620  Multi-Shot                    150058     1.1     5   80.0   30012      2
+Gregorynd  damage  pet 42717     17253  Bite                          149520     1.1    44   36.4    3398     62
+Gregorynd  damage                53351  Kill Shot                     149089     1.1     3    0.0   49696      3
+
+Deaths
+no rows
+
+Encounter notes (boss script lines, raid cooldowns)
+t     key                 value  text
+0:00  stage                 0.0  pull -> Stage One at 100.0% health, energy 0
+0:00  cooldown          80353.0  Wgmagend (dps) Time Warp
+0:00  cooldown          79206.0  Argyllnd (dps) Spiritwalker's Grace
+0:01  cooldown         205180.0  Joelnd (dps) Summon Darkglare
+0:01  cooldown         205180.0  Yvesnd (dps) Summon Darkglare
+0:02  cooldown         107574.0  Halseynd (tank) Avatar
+0:03  rite                  5.0  Soulcoil Ignition in Stage One, energy 0 -> 5
+0:04  rite                 10.0  Soulcoil Ignition in Stage One, energy 5 -> 10
+0:05  rite                 15.0  Soulcoil Ignition in Stage One, energy 10 -> 15
+0:06  rite                 20.0  Soulcoil Ignition in Stage One, energy 15 -> 20
+0:07  rite                 25.0  Soulcoil Ignition in Stage One, energy 20 -> 25
+0:08  cooldown         370553.0  Kozalnd (dps) Tip the Scales
+0:18  cooldown           1719.0  Hrwarrnd (dps) Recklessness
+0:22  essence_rend          1.0  dispelled on Gregorynd, 35.2 yd from the well
+0:23  cooldown          19574.0  Kevynnd (dps) Bestial Wrath
+0:27  essence_rend          1.0  dispelled on Hrwarrnd, 30.4 yd from the well
+0:27  essence_rend          1.0  dispelled on Elrondnd, 28.7 yd from the well
+0:27  essence_rend          1.0  dispelled on Halseynd, 31.3 yd from the well
+0:29  cooldown          51690.0  Maddoxnd (dps) Killing Spree
+0:31  cooldown         388615.0  Jaysonnd (healer) Restoral
+0:37  cooldown          31821.0  Fanleynd (healer) Aura Mastery
+0:38  cooldown          13750.0  Maddoxnd (dps) Adrenaline Rush
+0:39  cooldown          31884.0  Benesnd (dps) Avenging Wrath
+0:39  cooldown          31884.0  Gunnarnd (dps) Avenging Wrath
+0:51  cooldown         107574.0  Wgwarrnd (dps) Avatar
+0:51  cooldown          42650.0  Morgrennd (dps) Army of the Dead
+0:52  cooldown         443028.0  Andersnd (dps) Celestial Conduit
+0:52  cooldown         446035.0  Wgwarrnd (dps) Bladestorm
+0:53  cooldown          19574.0  Kevynnd (dps) Bestial Wrath
+0:57  cooldown        1250646.0  Wghuntnd (dps) Takedown
+1:01  essence_rend          1.0  dispelled on Kevynnd, 32.9 yd from the well
+1:02  essence_rend          1.0  dispelled on Wgdruidnd, 37.8 yd from the well
+1:02  essence_rend          1.0  dispelled on Benesnd, 41.1 yd from the well
+1:03  cooldown           1719.0  Hrwarrnd (dps) Recklessness
+1:03  cooldown         365350.0  Wgmagend (dps) Arcane Surge
+1:03  essence_rend          1.0  dispelled on Sarsamnd, 43.5 yd from the well
+1:06  cooldown         357210.0  Kozalnd (dps) Deep Breath
+1:06  cooldown         446035.0  Hrwarrnd (dps) Bladestorm
+1:09  cooldown         107574.0  Halseynd (tank) Avatar
+1:11  cooldown         363534.0  Zenetnd (healer) Rewind
+1:13  cooldown        1249625.0  Andersnd (dps) Zenith
+1:15  rite                 30.0  Soulcoil Ignition in Stage One, energy 25 -> 30
+1:16  rite                 35.0  Soulcoil Ignition in Stage One, energy 30 -> 35
+1:17  cooldown          79206.0  Argyllnd (dps) Spiritwalker's Grace
+1:17  rite                 40.0  Soulcoil Ignition in Stage One, energy 35 -> 40
+1:18  rite                 45.0  Soulcoil Ignition in Stage One, energy 40 -> 45
+1:19  rite                 50.0  Soulcoil Ignition in Stage One, energy 45 -> 50
+1:19  cooldown         443028.0  Jaysonnd (healer) Celestial Conduit
+1:24  cooldown          19574.0  Kevynnd (dps) Bestial Wrath
+1:24  stage                50.0  Stage One -> Intermission at 50.0% health, energy 50
+1:38  cooldown          31884.0  Fanleynd (healer) Avenging Wrath
+1:39  cooldown          31884.0  Benesnd (dps) Avenging Wrath
+1:39  cooldown          31884.0  Gunnarnd (dps) Avenging Wrath
+1:40  cooldown         375087.0  Kozalnd (dps) Dragonrage
+1:40  cooldown         288613.0  Gregorynd (dps) Trueshot
+1:42  cooldown         102560.0  Wgdruidnd (dps) Incarnation: Chosen of Elune
+1:43  cooldown         102560.0  Sarsamnd (dps) Incarnation: Chosen of Elune
+1:44  cooldown         114050.0  Argyllnd (dps) Ascendance
+1:44  cooldown          98008.0  Agdemnd (healer) Spirit Link Totem
+1:53  cooldown           1719.0  Hrwarrnd (dps) Recklessness
+1:54  cooldown          19574.0  Kevynnd (dps) Bestial Wrath
+2:21  cooldown         107574.0  Halseynd (tank) Avatar
+2:21  cooldown         107574.0  Wgwarrnd (dps) Avatar
+2:22  cooldown          42650.0  Morgrennd (dps) Army of the Dead
+2:23  cooldown         446035.0  Wgwarrnd (dps) Bladestorm
+2:24  cooldown          19574.0  Kevynnd (dps) Bestial Wrath
+2:25  cooldown         443028.0  Andersnd (dps) Celestial Conduit
+2:28  hungering_pyre       12.0  12 soaker(s), Slithering Flame on 13 player(s)
+2:29  cooldown        1250646.0  Wghuntnd (dps) Takedown
+2:29  cooldown         370553.0  Kozalnd (dps) Tip the Scales
+2:36  cooldown         365350.0  Wgmagend (dps) Arcane Surge
+2:39  cooldown          31884.0  Benesnd (dps) Avenging Wrath
+2:39  cooldown          31884.0  Gunnarnd (dps) Avenging Wrath
+2:43  cooldown        1249625.0  Andersnd (dps) Zenith
+2:43  cooldown           1719.0  Hrwarrnd (dps) Recklessness
+2:43  cooldown         446035.0  Hrwarrnd (dps) Bladestorm
+2:45  cooldown        1277933.0  Maddoxnd (dps) Preparation
+2:46  stage                50.0  Intermission -> Stage Two at 42.7% health, energy 50
+2:46  cooldown          79206.0  Argyllnd (dps) Spiritwalker's Grace
+2:54  cooldown          19574.0  Kevynnd (dps) Bestial Wrath
+3:04  rite                 10.0  Invoke in Stage Two, energy 5 -> 10
+3:12  cooldown          51690.0  Maddoxnd (dps) Killing Spree
+3:24  cooldown          19574.0  Kevynnd (dps) Bestial Wrath
+3:32  cooldown         107574.0  Halseynd (tank) Avatar
+3:33  cooldown           1719.0  Hrwarrnd (dps) Recklessness
+3:38  cooldown         357210.0  Kozalnd (dps) Deep Breath
+3:38  cooldown          31884.0  Fanleynd (healer) Avenging Wrath
+3:38  cooldown          13750.0  Maddoxnd (dps) Adrenaline Rush
+3:39  cooldown          31884.0  Benesnd (dps) Avenging Wrath
+3:39  cooldown          31884.0  Gunnarnd (dps) Avenging Wrath
+3:40  cooldown         288613.0  Gregorynd (dps) Trueshot
+3:43  cooldown         102560.0  Wgdruidnd (dps) Incarnation: Chosen of Elune
+3:43  cooldown         102560.0  Sarsamnd (dps) Incarnation: Chosen of Elune
+3:44  cooldown         375087.0  Kozalnd (dps) Dragonrage
+3:44  cooldown         114050.0  Argyllnd (dps) Ascendance
+3:52  cooldown         107574.0  Wgwarrnd (dps) Avatar
+3:52  cooldown          42650.0  Morgrennd (dps) Army of the Dead
+3:52  rite                 36.0  Invoke in Stage Two, energy 31 -> 36
+3:54  cooldown         446035.0  Wgwarrnd (dps) Bladestorm
+3:54  cooldown          19574.0  Kevynnd (dps) Bestial Wrath
+3:56  essence_rend          1.0  dispelled on Korbannd, 37.9 yd from the well
+3:56  cooldown         443028.0  Andersnd (dps) Celestial Conduit
+3:59  cooldown        1250646.0  Wghuntnd (dps) Takedown
+4:00  essence_rend          1.0  dispelled on Maddoxnd, 33.8 yd from the well
+4:05  cooldown          79206.0  Argyllnd (dps) Spiritwalker's Grace
+4:05  cooldown         443028.0  Jaysonnd (healer) Celestial Conduit
+4:09  cooldown         365350.0  Wgmagend (dps) Arcane Surge
+
+Encounter note counts
+key              n
+cooldown        81
+essence_rend    10
+hungering_pyre   1
+rite            12
+stage            3
+
+Targets
+ entry  name                     max_health  health_lost  damage_all  damage_players  players%  all/lost  killed
+259927  Nek'zali the Soulcoiler   223019344    223019344   223019344       223019344     100.0       1.0       1
+263050  Echo of Jawae              42934292     42934292    42934292        42934292     100.0       1.0       1
+263050  Echo of Jawae              42934292     42934292    42934292        42934292     100.0       1.0       1
+259417  Lady Liadrin                1852613            0     2518145               0       0.0                 0
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1049481     1049481         1049481     100.0       1.0       0
+261509  Restless Amani              1908191       537466      537466          537466     100.0       1.0       0
+261509  Restless Amani              1908191       185276      185276          185276     100.0       1.0       0
+261509  Restless Amani              1908191       122599      122599          122599     100.0       1.0       0
+261509  Restless Amani              1908191            0           0               0                           0
+261509  Restless Amani              1908191            0           0               0                           0
+261509  Restless Amani              1908191            0           0               0                           0
+
+check: health lost over the targets 329864660, damage_all 332382805, damage_players 329864660; player damage rows (amount only, absorbs and overkill excluded) 329864660
+reference: Warcraft Logs encounter 3470 difficulty 1, 30 kill fights; 2 live queries, 95 cached; 1.0 points
+(times PST (America/Los_Angeles; --utc for UTC); the rows: tools/telemetry/telemetry slice-i1385-r53 encounter 19 --json)
