@@ -12,3 +12,14 @@ Archived under `stacks/evidence-archive-2026-12-10/docs/evidence/i1723/` (not in
 | bots-events.sqlite | 72cbe30ff094ebe8efed98e6f356ccdc | bot telemetry for every pull (the `telemetry encounter N --ref` source) |
 
 Retail input for `scripts/retail_fits.py`: `stacks/evidence-archive-2026-12-09/docs/evidence/i1385/run24-nekzali/wcl-raw/`.
+
+## Second run (slice i1723b, branch slice/i1723b)
+
+Archived under `stacks/evidence-archive-2026-12-10/docs/evidence/i1723b/` (not in the tree):
+
+| file | md5 | covers |
+|---|---|---|
+| Server.log | 0b40a81f9e4ab33397e165b2fde20658 | boot on 99b9c1a302: encounters 1 and 2 (instances i1, i2), the `melee 10 s` account lines, Latent Cultist `circles the well` lines, Entwined Step |
+| bots-events.sqlite | 634d30fcbfeb7895669691a14890467c | bot telemetry (`telemetry encounter N --ref` source; walk_out, taunt_return, tank_swap events) |
+
+Retail input for `scripts/latent_cultist_orbit_*.py`: `stacks/evidence-archive-2026-12-09/docs/evidence/i1385/run24-nekzali/wcl-raw/`.
