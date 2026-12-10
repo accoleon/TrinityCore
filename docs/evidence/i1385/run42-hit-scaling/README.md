@@ -83,6 +83,19 @@ the Devastation rotation lists 364342 and Kozalhs was in the raid. Retail median
 Bronze 22/64; a flask 39/64 (Flask of the Magisters, Flask of the Blood Knights, Flask of the Shattered Sun); food
 (Well Fed / Hearty Well Fed) 27/64; an augment rune 4/64.
 
-## Pulls
+## Pulls (binary b449854c4e: pet crit fix and `.bots stats`)
 
-See the Results section.
+| | run 41 enc. 3 (`tq`) | run 42 pull 1 (`hs`, task stage) | run 42 pull 2 (`hq`, Hero track) |
+|---|---|---|---|
+| result | kill 379.9 s | kill 448.4 s | kill 334.0 s |
+| Arcane vs_ref | 0.48 | 0.41 | 0.53 |
+| Elemental vs_ref | 0.40 | 0.26 (active 35 %) | 0.48 |
+| Beast Mastery vs_ref | 0.41 | 0.44 | 0.33 (active 38 %) |
+| Retribution vs_ref (Gunnar) | 0.51 | 0.32 | 0.58 |
+
+Raw non-crit mean on Nek'zali over retail's (pull 1 -> pull 2): Arcane Blast 0.61 -> 0.65, Ice Lance 0.79 -> 0.88,
+Lightning Bolt 0.93 -> 1.07, Mortal Strike 0.55 -> 0.56, Final Verdict 0.50 -> 0.54, Kill Command 0.73 -> 0.83, Cobra
+Shot 0.55 -> 0.69 (`raid-run42-pull1-per-hit.txt`, `raid-run42-pull2-per-hit.txt`). Per point of primary stat the two
+pulls agree (Arcane Blast 14.95 / 14.45, Final Verdict 13.74 / 13.80, Ice Lance 4.01 / 4.02): the raw-hit change is the
+item level. One pull each; kill time also moves with the encounter's mechanics (run 41: 518 s wipe and 379.9 s kill on
+the same binary).
