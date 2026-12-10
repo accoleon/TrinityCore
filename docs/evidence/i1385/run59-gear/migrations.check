@@ -1,0 +1,5 @@
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_09_48_world_fury_violent_euphoria.sql'" == 1
+db "SELECT COUNT(*) FROM updates WHERE name='2026_12_10_01_characters_bot_rotation_fury_berserker_stance.sql'" == 1
+db world "SELECT COUNT(*) FROM spell_proc WHERE SpellId=462854 AND Chance=20 AND Cooldown=100" == 1
+db world "SELECT COUNT(*) FROM spell_script_names WHERE ScriptName IN ('spell_sha_skyfury','spell_warr_bladestorm_violent_euphoria')" == 3
+db "SELECT COUNT(*) FROM bot_rotation_strategies WHERE name='native' AND spec_id=72 AND rotation LIKE '%cast 386196 self%'" == 1

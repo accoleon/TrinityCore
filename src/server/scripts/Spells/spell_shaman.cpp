@@ -4308,8 +4308,30 @@ class spell_sha_lively_totems_restoration : public AuraScript
     }
 };
 
+// 462854 - Skyfury
+// An auto attack of the aura's owner has a chance to strike again at once.
+class spell_sha_skyfury : public AuraScript
+{
+    void HandleProc(AuraEffect const* /*aurEff*/, ProcEventInfo& eventInfo)
+    {
+        PreventDefaultAction();
+        Unit* attacker = eventInfo.GetActor();
+        Unit* victim = eventInfo.GetActionTarget();
+        if (!attacker || !victim || !victim->IsAlive())
+            return;
+        attacker->SetLastExtraAttackSpell(GetId());
+        attacker->AddExtraAttacks(1);
+    }
+
+    void Register() override
+    {
+        OnEffectProc += AuraEffectProcFn(spell_sha_skyfury::HandleProc, EFFECT_0, SPELL_AURA_MASTERY);
+    }
+};
+
 void AddSC_shaman_spell_scripts()
 {
+    RegisterSpellScript(spell_sha_skyfury);
     RegisterSpellScript(spell_sha_power_of_the_maelstrom);
     RegisterSpellScript(spell_sha_power_of_the_maelstrom_consumed);
     RegisterSpellScript(spell_sha_inundate);
