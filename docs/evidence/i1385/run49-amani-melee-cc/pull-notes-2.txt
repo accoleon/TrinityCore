@@ -1,0 +1,46 @@
+encounter: 2
+instance: 2
+result: kill
+duration_s: 285.1
+stages:
+    (0.0, 'pull -> Stage One at 100.0% health, energy 0')
+    (78.3, 'Stage One -> Intermission at 50.0% health, energy 40')
+    (178.4, 'Intermission -> Stage Two at 43.1% health, energy 40')
+stage_lengths_s: {'Stage One': 78.3, 'Intermission': 100.1, 'Stage Two': 106.7}
+rite_by_source: {'Soulcoil Ignition': 8, 'Invoke': 3}
+rite_by_source_and_stage: {'Soulcoil Ignition in Stage One': 8, 'Invoke in Stage Two': 3}
+amani_at_well: {}
+amani_at_well_times: []
+uncoiled_rage: []
+hungering_pyre: [(111.4, '12 soaker(s), Slithering Flame on 13 player(s)')]
+essence_rend: {'dispelled': 8, 'expired': 4}
+raid_cooldowns:
+    (0.0, 'Stage One', 'Heroism', 'Argyllmw (dps) Heroism')
+    (31.1, 'Stage One', 'Restoral', 'Jaysonmw (healer) Restoral')
+    (37.5, 'Stage One', 'Aura Mastery', 'Fanleymw (healer) Aura Mastery')
+    (79.9, 'Intermission', 'Celestial Conduit', 'Jaysonmw (healer) Celestial Conduit')
+    (103.9, 'Intermission', 'Rewind', 'Zenetmw (healer) Rewind')
+    (111.0, 'Intermission', 'Spirit Link Totem', 'Agdemmw (healer) Spirit Link Totem')
+    (225.3, 'Stage Two', 'Restoral', 'Jaysonmw (healer) Restoral')
+    (231.7, 'Stage Two', 'Aura Mastery', 'Fanleymw (healer) Aura Mastery')
+    (246.6, 'Stage Two', 'Celestial Conduit', 'Jaysonmw (healer) Celestial Conduit')
+raid_cooldown_spells: {'Heroism': 1, 'Restoral': 2, 'Aura Mastery': 2, 'Celestial Conduit': 2, 'Rewind': 1, 'Spirit Link Totem': 1}
+group_cooldown_claims:
+    (31.1, 'Jaysonmw', 'Restoral', 0)
+    (37.5, 'Fanleymw', 'Aura Mastery', 0)
+    (103.9, 'Zenetmw', 'Rewind', 0)
+    (111.0, 'Agdemmw', 'Spirit Link Totem', 0)
+    (225.3, 'Jaysonmw', 'Restoral', 0)
+    (231.7, 'Fanleymw', 'Aura Mastery', 0)
+slithering_flame: {'hits': 273, 'amount': 3547369, 'victims': 13}
+deaths: 0
+deaths_by_spell: {}
+stand:
+    ('healer/later', {'n': 205, 'boss_yd_median': 22.2, 'well_yd_median': 21.9, 'boss_well_yd_median': 0, 'in_reach_pct': 2.0, 'on_boss_pct': 43.9, 'in_reach_when_on_boss_pct': 3.3})
+    ('healer/s1', {'n': 80, 'boss_yd_median': 14.3, 'well_yd_median': 22.4, 'boss_well_yd_median': 11.4, 'in_reach_pct': 1.2, 'on_boss_pct': 81.2, 'in_reach_when_on_boss_pct': 1.5})
+    ('melee/later', {'n': 320, 'boss_yd_median': 15.6, 'well_yd_median': 16.8, 'boss_well_yd_median': 1.9, 'in_reach_pct': 40.9, 'on_boss_pct': 50.0, 'in_reach_when_on_boss_pct': 75.0})
+    ('melee/s1', {'n': 128, 'boss_yd_median': 4.8, 'well_yd_median': 11.5, 'boss_well_yd_median': 11.4, 'in_reach_pct': 78.1, 'on_boss_pct': 96.1, 'in_reach_when_on_boss_pct': 80.5})
+    ('ranged/later', {'n': 408, 'boss_yd_median': 23.7, 'well_yd_median': 23.8, 'boss_well_yd_median': 0.0, 'in_reach_pct': 2.5, 'on_boss_pct': 36.3, 'in_reach_when_on_boss_pct': 2.7})
+    ('ranged/s1', {'n': 160, 'boss_yd_median': 20.0, 'well_yd_median': 27.0, 'boss_well_yd_median': 11.4, 'in_reach_pct': 3.1, 'on_boss_pct': 75.0, 'in_reach_when_on_boss_pct': 3.3})
+    ('tank/later', {'n': 81, 'boss_yd_median': 17.8, 'well_yd_median': 21.2, 'boss_well_yd_median': 0, 'in_reach_pct': 32.1, 'on_boss_pct': 44.4, 'in_reach_when_on_boss_pct': 66.7})
+    ('tank/s1', {'n': 32, 'boss_yd_median': 8.6, 'well_yd_median': 17.4, 'boss_well_yd_median': 11.4, 'in_reach_pct': 56.2, 'on_boss_pct': 84.4, 'in_reach_when_on_boss_pct': 66.7})
