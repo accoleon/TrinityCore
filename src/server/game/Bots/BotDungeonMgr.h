@@ -1421,6 +1421,9 @@ private:
     bool AdvanceRoute(Player* bot, Run& run, uint32 now, bool movementOverridden, bool& leftRun);
     /// The `lead.drive route_row_done` row of a route row the leader consumed or arrived at.
     void RouteRowDone(Player* bot, Run const& run, BotInstanceRoutePoint const& row, float radius, char const* how);
+    /// Why a raid finder wing instance does not walk an instance-route row (the map entrance row, a row leading to a
+    /// boss whose encounter this instance holds out of reach), nullptr for a row it walks.
+    char const* RouteRowOutsideWing(Player* bot, BotInstanceRoutePoint const& row) const;
 
     /// Announce \a step to the party: hand every tactic line of its order to the
     /// members holding the role it is addressed to - the line is logged *as that
