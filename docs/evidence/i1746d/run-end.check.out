@@ -1,0 +1,7 @@
+PASS  1  log  2 == 2  created for LFGDungeons 3316
+PASS  2  log  1 == 1  BotEncounterReport: encounter 1 'Nek'zali the Soulcoiler' .*
+PASS  3  log  1 == 1  BotEncounterReport: encounter 2 'The Twin Fangs' .* instance
+PASS  4  db  0 == 0  SELECT count(*) FROM group_member gm JOIN characters c ON c.
+PASS  5  db  25 == 25  SELECT count(*) FROM characters WHERE name LIKE '%sja'
+PASS  6  db  25 == 25  SELECT count(*) FROM group_member gm JOIN characters c ON c.
+check: 6 passed, 0 failed

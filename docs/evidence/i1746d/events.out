@@ -1,0 +1,19 @@
+id  instance_id  encounter_id           name            lfg_dungeon  result    opened_ms      ended_ms
+--  -----------  ------------  -----------------------  -----------  ------  -------------  -------------
+ 1            1          3470  Nek'zali the Soulcoiler         3316  kill    1796941063013  1796941293871
+ 2            1          3421  The Twin Fangs                  3316  kill    1796941598342  1796941868641
+ended_by  done  total  s_after_second_kill                                                                                                                                       why
+--------  ----  -----  -------------------  ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+finished     2      2                5.004  the run's own book declared the dungeon a *full clear* - every boss encounter the map's instance script knows is DONE (2 of 2, the 0 the script summons excluded as event-summoned for map 3004: no row for this map: every boss its instance script knows has a static spawn)
+s_after_second_kill  ended_by
+-------------------  --------
+              0.005  finished
+finder_complete_rows
+--------------------
+                   0
+left_group_rows  left_group_bots
+---------------  ---------------
+             25               25
+b_queued_bots  b_entered_bots  b_instance_ids  party_full_rows
+-------------  --------------  --------------  ---------------
+           25              25  2                             0

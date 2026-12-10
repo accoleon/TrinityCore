@@ -1,0 +1,6 @@
+log Server.log "created for LFGDungeons 3316" == 2
+log Server.log "BotEncounterReport: encounter 1 'Nek'zali the Soulcoiler' .* instance 1 .* closed kill" == 1
+log Server.log "BotEncounterReport: encounter 2 'The Twin Fangs' .* instance 1 .* closed kill" == 1
+db "SELECT count(*) FROM group_member gm JOIN characters c ON c.guid = gm.memberGuid WHERE c.name LIKE '%sja'" == 0
+db "SELECT count(*) FROM characters WHERE name LIKE '%sja'" == 25
+db "SELECT count(*) FROM group_member gm JOIN characters c ON c.guid = gm.memberGuid WHERE c.name LIKE '%b' AND c.name NOT LIKE '%sja'" == 25
