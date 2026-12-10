@@ -1,0 +1,26 @@
+# Run 45: the four wing 1 bots (wing1-tier.stage) with the Nek'zali most common loadout (after), each alone on the Raider's Training Dummy (spawn 850249), goal none.
+defaults
+  level 90
+  goal none
+
+
+bot Andersha human male monk windwalker
+  spec windwalker
+  .bots give Andersha 271519 1 0 1571;6652;12849;13692;13696;13698 0
+  .bots give Andersha 272229 1 0 6652;12846;13668 1
+  .bots give Andersha 271517 1 0 1587;6652;12854;13440;13694;13697 2
+  .bots give Andersha 271522 1 0 6652;12846;13690;13698 4
+  .bots give Andersha 271516 1 0 1564;6652;12843;13696 5
+  .bots give Andersha 271518 1 0 1564;6652;12843;13440;13693;13698 6
+  .bots give Andersha 244569 1 0 8793;8960;12214;12384;12497;13667;13751;13836;14001 7
+  .bots give Andersha 244576 1 0 8790;12214;12497;12715;13667;13696;13751;13835;14001 8
+  .bots give Andersha 271520 1 0 6652;12844;13440;13691;13697 9
+  .bots give Andersha 240949 1 0 8792;12214;12497;13667;13751;13836;14001 10
+  .bots give Andersha 159459 1 0 6652;12699;12843;13440;13668 11
+  .bots give Andersha 270164 1 0 6652;12846;13333 12
+  .bots give Andersha 273796 1 0 6652;12699;12843;13440 13
+  .bots give Andersha 251190 1 0 6652;12699;12842;13440;13662 14
+  .bots give Andersha 268215 1 0 6652;12846;13333;13846 15
+  at 0 -8745 360.7 101.4
+  .bots teleport Andersha -8745 360.7 101.4 0
+  .bots target Andersha victim spawn 850249
