@@ -39,6 +39,7 @@ encounter 3497 map 3004
   no_go 0
   stand boss=0 bearing=0 ranged=0 healer=0 ranged_arc=0 healer_arc=0
   carried aura=0 min=0 dispel_min=0 dispel_clear=0 burst=0 burst_delay_ms=0 dispel_wait_left_ms=0
+  arena x=698.599976 y=470.399994 radius=46
   raid_cooldown spell=1296021 from_ms=24000 to_ms=32000
 encounter 3455 map 3004
   bosses 259181
