@@ -3000,8 +3000,44 @@ class spell_warr_lightning_strikes : public AuraScript
     }
 };
 
+// 262231 - War Machine: its three aura-213 effects are the auto attack Rage bonus of each specialization (tooltip
+// $?c1[$s2]?$c2[$s3][$s4]: Arms effect 1, Fury effect 2, Protection effect 3); only the warrior's own one applies.
+class spell_warr_war_machine_rage : public AuraScript
+{
+    bool Validate(SpellInfo const* spellInfo) override
+    {
+        return ValidateSpellEffect({ { spellInfo->Id, EFFECT_3 } });
+    }
+
+    bool Load() override
+    {
+        return GetUnitOwner()->IsPlayer();
+    }
+
+    void CalculateAmount(AuraEffect const* aurEff, SpellEffectValue& amount, bool& /*canBeRecalculated*/) const
+    {
+        SpellEffIndex own = EFFECT_3;
+        switch (GetUnitOwner()->ToPlayer()->GetPrimarySpecialization())
+        {
+            case ChrSpecialization::WarriorArms: own = EFFECT_1; break;
+            case ChrSpecialization::WarriorFury: own = EFFECT_2; break;
+            default: break;
+        }
+        if (aurEff->GetEffIndex() != own)
+            amount = 0;
+    }
+
+    void Register() override
+    {
+        DoEffectCalcAmount += AuraEffectCalcAmountFn(spell_warr_war_machine_rage::CalculateAmount, EFFECT_1, SPELL_AURA_MOD_RAGE_FROM_DAMAGE_DEALT);
+        DoEffectCalcAmount += AuraEffectCalcAmountFn(spell_warr_war_machine_rage::CalculateAmount, EFFECT_2, SPELL_AURA_MOD_RAGE_FROM_DAMAGE_DEALT);
+        DoEffectCalcAmount += AuraEffectCalcAmountFn(spell_warr_war_machine_rage::CalculateAmount, EFFECT_3, SPELL_AURA_MOD_RAGE_FROM_DAMAGE_DEALT);
+    }
+};
+
 void AddSC_warrior_spell_scripts()
 {
+    RegisterSpellScript(spell_warr_war_machine_rage);
     RegisterSpellScript(spell_warr_lightning_strikes);
     RegisterSpellScript(spell_warr_slayers_dominance);
     RegisterSpellScript(spell_warr_sudden_death_spent);

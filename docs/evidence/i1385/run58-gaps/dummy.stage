@@ -1,0 +1,199 @@
+# Dummy windows: the roster's Fury (Hero track, two two-handers), Windwalker and Elemental, three of each.
+defaults
+  level 90
+  goal none
+
+bot Hrwarrma haranir alliance male warrior fury
+  spec fury
+  .bots give Hrwarrma 271456 1 0 6652;12850;13440;13692;13696;13698 0
+  .bots give Hrwarrma 273781 1 0 40;12699;12854;13440;13668 1
+  .bots give Hrwarrma 271454 1 0 6652;12849;13440;13694;13697 2
+  .bots give Hrwarrma 271459 1 0 43;12852;13440;13690;13698 4
+  .bots give Hrwarrma 268259 1 0 6652;12854;13333;13662;13696 5
+  .bots give Hrwarrma 273776 1 0 6652;11215;12699;12851;13662 6
+  .bots give Hrwarrma 193728 1 0 6652;12699;12851;13440;13662 7
+  .bots give Hrwarrma 237834 1 0 8793;12214;12497;13667;13696;13751;13836;14001 8
+  .bots give Hrwarrma 271457 1 0 6652;12854;13440;13691;13697 9
+  .bots give Hrwarrma 272147 1 0 6652;12849;13668 10
+  .bots give Hrwarrma 158366 1 0 6652;12699;12851;13440;13668 11
+  .bots give Hrwarrma 250245 1 0 6652;12699;12854;13440 12
+  .bots give Hrwarrma 250229 1 0 6652;12699;12854;13440 13
+  .bots give Hrwarrma 156047 1 0 40;7756;8902;12699;12851;13662 14
+  .bots give Hrwarrma 268213 1 0 6652;13334;12854 15
+  .bots give Hrwarrma 280799 1 0 6652;13334;12854 16
+  at 0 -8747 358.6 101.4
+  .bots teleport Hrwarrma -8747 358.6 101.4 0
+  .bots target Hrwarrma victim spawn 850249
+
+bot Hrwarrmb haranir alliance male warrior fury
+  spec fury
+  .bots give Hrwarrmb 271456 1 0 6652;12850;13440;13692;13696;13698 0
+  .bots give Hrwarrmb 273781 1 0 40;12699;12854;13440;13668 1
+  .bots give Hrwarrmb 271454 1 0 6652;12849;13440;13694;13697 2
+  .bots give Hrwarrmb 271459 1 0 43;12852;13440;13690;13698 4
+  .bots give Hrwarrmb 268259 1 0 6652;12854;13333;13662;13696 5
+  .bots give Hrwarrmb 273776 1 0 6652;11215;12699;12851;13662 6
+  .bots give Hrwarrmb 193728 1 0 6652;12699;12851;13440;13662 7
+  .bots give Hrwarrmb 237834 1 0 8793;12214;12497;13667;13696;13751;13836;14001 8
+  .bots give Hrwarrmb 271457 1 0 6652;12854;13440;13691;13697 9
+  .bots give Hrwarrmb 272147 1 0 6652;12849;13668 10
+  .bots give Hrwarrmb 158366 1 0 6652;12699;12851;13440;13668 11
+  .bots give Hrwarrmb 250245 1 0 6652;12699;12854;13440 12
+  .bots give Hrwarrmb 250229 1 0 6652;12699;12854;13440 13
+  .bots give Hrwarrmb 156047 1 0 40;7756;8902;12699;12851;13662 14
+  .bots give Hrwarrmb 268213 1 0 6652;13334;12854 15
+  .bots give Hrwarrmb 280799 1 0 6652;13334;12854 16
+  at 0 -8747 358.6 101.4
+  .bots teleport Hrwarrmb -8747 358.6 101.4 0
+  .bots target Hrwarrmb victim spawn 850249
+
+bot Hrwarrmc haranir alliance male warrior fury
+  spec fury
+  .bots give Hrwarrmc 271456 1 0 6652;12850;13440;13692;13696;13698 0
+  .bots give Hrwarrmc 273781 1 0 40;12699;12854;13440;13668 1
+  .bots give Hrwarrmc 271454 1 0 6652;12849;13440;13694;13697 2
+  .bots give Hrwarrmc 271459 1 0 43;12852;13440;13690;13698 4
+  .bots give Hrwarrmc 268259 1 0 6652;12854;13333;13662;13696 5
+  .bots give Hrwarrmc 273776 1 0 6652;11215;12699;12851;13662 6
+  .bots give Hrwarrmc 193728 1 0 6652;12699;12851;13440;13662 7
+  .bots give Hrwarrmc 237834 1 0 8793;12214;12497;13667;13696;13751;13836;14001 8
+  .bots give Hrwarrmc 271457 1 0 6652;12854;13440;13691;13697 9
+  .bots give Hrwarrmc 272147 1 0 6652;12849;13668 10
+  .bots give Hrwarrmc 158366 1 0 6652;12699;12851;13440;13668 11
+  .bots give Hrwarrmc 250245 1 0 6652;12699;12854;13440 12
+  .bots give Hrwarrmc 250229 1 0 6652;12699;12854;13440 13
+  .bots give Hrwarrmc 156047 1 0 40;7756;8902;12699;12851;13662 14
+  .bots give Hrwarrmc 268213 1 0 6652;13334;12854 15
+  .bots give Hrwarrmc 280799 1 0 6652;13334;12854 16
+  at 0 -8747 358.6 101.4
+  .bots teleport Hrwarrmc -8747 358.6 101.4 0
+  .bots target Hrwarrmc victim spawn 850249
+
+bot Argyllma dwarf male shaman elemental
+  spec elemental
+  .bots give Argyllma 271483 1 0 1561;6652;12850;13440;13692;13696;13698 0
+  .bots give Argyllma 272229 1 0 6652;12852;13668 1
+  .bots give Argyllma 271481 1 0 6652;12854;13694;13697 2
+  .bots give Argyllma 271486 1 0 6652;12854;13690;13698 4
+  .bots give Argyllma 272253 1 0 6652;12853;13662;13696 5
+  .bots give Argyllma 271482 1 0 6652;12851;13334;13693;13698 6
+  .bots give Argyllma 272248 1 0 6652;12854;13662 7
+  .bots give Argyllma 272254 1 0 6652;12852;13662;13696 8
+  .bots give Argyllma 271484 1 0 6652;12852;13691;13697 9
+  .bots give Argyllma 272147 1 0 6652;12852;13668 10
+  .bots give Argyllma 272148 1 0 6652;12850;13668 11
+  .bots give Argyllma 270167 1 0 6652;12852;13333 12
+  .bots give Argyllma 274495 1 0 6652;12851 13
+  .bots give Argyllma 251190 1 0 6652;12699;12852;13440;13662 14
+  .bots give Argyllma 272266 1 0 6652;12854 15
+  .bots give Argyllma 272276 1 0 6652;12854 16
+  at 0 -8744 358.0 101.4
+  .bots teleport Argyllma -8744 358.0 101.4 0
+  .bots target Argyllma victim spawn 850249
+
+bot Argyllmb dwarf male shaman elemental
+  spec elemental
+  .bots give Argyllmb 271483 1 0 1561;6652;12850;13440;13692;13696;13698 0
+  .bots give Argyllmb 272229 1 0 6652;12852;13668 1
+  .bots give Argyllmb 271481 1 0 6652;12854;13694;13697 2
+  .bots give Argyllmb 271486 1 0 6652;12854;13690;13698 4
+  .bots give Argyllmb 272253 1 0 6652;12853;13662;13696 5
+  .bots give Argyllmb 271482 1 0 6652;12851;13334;13693;13698 6
+  .bots give Argyllmb 272248 1 0 6652;12854;13662 7
+  .bots give Argyllmb 272254 1 0 6652;12852;13662;13696 8
+  .bots give Argyllmb 271484 1 0 6652;12852;13691;13697 9
+  .bots give Argyllmb 272147 1 0 6652;12852;13668 10
+  .bots give Argyllmb 272148 1 0 6652;12850;13668 11
+  .bots give Argyllmb 270167 1 0 6652;12852;13333 12
+  .bots give Argyllmb 274495 1 0 6652;12851 13
+  .bots give Argyllmb 251190 1 0 6652;12699;12852;13440;13662 14
+  .bots give Argyllmb 272266 1 0 6652;12854 15
+  .bots give Argyllmb 272276 1 0 6652;12854 16
+  at 0 -8744 358.0 101.4
+  .bots teleport Argyllmb -8744 358.0 101.4 0
+  .bots target Argyllmb victim spawn 850249
+
+bot Argyllmc dwarf male shaman elemental
+  spec elemental
+  .bots give Argyllmc 271483 1 0 1561;6652;12850;13440;13692;13696;13698 0
+  .bots give Argyllmc 272229 1 0 6652;12852;13668 1
+  .bots give Argyllmc 271481 1 0 6652;12854;13694;13697 2
+  .bots give Argyllmc 271486 1 0 6652;12854;13690;13698 4
+  .bots give Argyllmc 272253 1 0 6652;12853;13662;13696 5
+  .bots give Argyllmc 271482 1 0 6652;12851;13334;13693;13698 6
+  .bots give Argyllmc 272248 1 0 6652;12854;13662 7
+  .bots give Argyllmc 272254 1 0 6652;12852;13662;13696 8
+  .bots give Argyllmc 271484 1 0 6652;12852;13691;13697 9
+  .bots give Argyllmc 272147 1 0 6652;12852;13668 10
+  .bots give Argyllmc 272148 1 0 6652;12850;13668 11
+  .bots give Argyllmc 270167 1 0 6652;12852;13333 12
+  .bots give Argyllmc 274495 1 0 6652;12851 13
+  .bots give Argyllmc 251190 1 0 6652;12699;12852;13440;13662 14
+  .bots give Argyllmc 272266 1 0 6652;12854 15
+  .bots give Argyllmc 272276 1 0 6652;12854 16
+  at 0 -8744 358.0 101.4
+  .bots teleport Argyllmc -8744 358.0 101.4 0
+  .bots target Argyllmc victim spawn 850249
+
+bot Andersma human male monk windwalker
+  spec windwalker
+  .bots give Andersma 271519 1 0 1571;6652;12849;13692;13696;13698 0
+  .bots give Andersma 272229 1 0 6652;12854;13668 1
+  .bots give Andersma 271517 1 0 1587;6652;12854;13440;13694;13697 2
+  .bots give Andersma 271522 1 0 6652;12854;13690;13698 4
+  .bots give Andersma 271516 1 0 1564;6652;12851;13696 5
+  .bots give Andersma 271518 1 0 1564;6652;12851;13440;13693;13698 6
+  .bots give Andersma 244569 1 0 8793;8960;12214;12384;12497;13667;13751;13836;14001 7
+  .bots give Andersma 244576 1 0 8790;12214;12497;12715;13667;13696;13751;13835;14001 8
+  .bots give Andersma 271520 1 0 6652;12852;13440;13691;13697 9
+  .bots give Andersma 240949 1 0 8792;12214;12497;13667;13751;13836;14001 10
+  .bots give Andersma 159459 1 0 6652;12699;12851;13440;13668 11
+  .bots give Andersma 270164 1 0 6652;12854;13333 12
+  .bots give Andersma 273796 1 0 6652;12699;12851;13440 13
+  .bots give Andersma 251190 1 0 6652;12699;12850;13440;13662 14
+  .bots give Andersma 268215 1 0 6652;12854;13333;13846 15
+  at 0 -8746.2 335.5 101.4
+  .bots teleport Andersma -8746.2 335.5 101.4 0
+  .bots target Andersma victim spawn 850244
+
+bot Andersmb human male monk windwalker
+  spec windwalker
+  .bots give Andersmb 271519 1 0 1571;6652;12849;13692;13696;13698 0
+  .bots give Andersmb 272229 1 0 6652;12854;13668 1
+  .bots give Andersmb 271517 1 0 1587;6652;12854;13440;13694;13697 2
+  .bots give Andersmb 271522 1 0 6652;12854;13690;13698 4
+  .bots give Andersmb 271516 1 0 1564;6652;12851;13696 5
+  .bots give Andersmb 271518 1 0 1564;6652;12851;13440;13693;13698 6
+  .bots give Andersmb 244569 1 0 8793;8960;12214;12384;12497;13667;13751;13836;14001 7
+  .bots give Andersmb 244576 1 0 8790;12214;12497;12715;13667;13696;13751;13835;14001 8
+  .bots give Andersmb 271520 1 0 6652;12852;13440;13691;13697 9
+  .bots give Andersmb 240949 1 0 8792;12214;12497;13667;13751;13836;14001 10
+  .bots give Andersmb 159459 1 0 6652;12699;12851;13440;13668 11
+  .bots give Andersmb 270164 1 0 6652;12854;13333 12
+  .bots give Andersmb 273796 1 0 6652;12699;12851;13440 13
+  .bots give Andersmb 251190 1 0 6652;12699;12850;13440;13662 14
+  .bots give Andersmb 268215 1 0 6652;12854;13333;13846 15
+  at 0 -8746.2 335.5 101.4
+  .bots teleport Andersmb -8746.2 335.5 101.4 0
+  .bots target Andersmb victim spawn 850244
+
+bot Andersmc human male monk windwalker
+  spec windwalker
+  .bots give Andersmc 271519 1 0 1571;6652;12849;13692;13696;13698 0
+  .bots give Andersmc 272229 1 0 6652;12854;13668 1
+  .bots give Andersmc 271517 1 0 1587;6652;12854;13440;13694;13697 2
+  .bots give Andersmc 271522 1 0 6652;12854;13690;13698 4
+  .bots give Andersmc 271516 1 0 1564;6652;12851;13696 5
+  .bots give Andersmc 271518 1 0 1564;6652;12851;13440;13693;13698 6
+  .bots give Andersmc 244569 1 0 8793;8960;12214;12384;12497;13667;13751;13836;14001 7
+  .bots give Andersmc 244576 1 0 8790;12214;12497;12715;13667;13696;13751;13835;14001 8
+  .bots give Andersmc 271520 1 0 6652;12852;13440;13691;13697 9
+  .bots give Andersmc 240949 1 0 8792;12214;12497;13667;13751;13836;14001 10
+  .bots give Andersmc 159459 1 0 6652;12699;12851;13440;13668 11
+  .bots give Andersmc 270164 1 0 6652;12854;13333 12
+  .bots give Andersmc 273796 1 0 6652;12699;12851;13440 13
+  .bots give Andersmc 251190 1 0 6652;12699;12850;13440;13662 14
+  .bots give Andersmc 268215 1 0 6652;12854;13333;13846 15
+  at 0 -8746.2 335.5 101.4
+  .bots teleport Andersmc -8746.2 335.5 101.4 0
+  .bots target Andersmc victim spawn 850244

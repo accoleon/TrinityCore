@@ -2426,14 +2426,15 @@ void Unit::DoMeleeAttackIfReady()
 }
 
 // Calculates the normalized rage amount per weapon swing
-static uint32 CalcMeleeAttackRageGain(Unit const* attacker, WeaponAttackType attType)
+// Rage is held in tenths: a swing's weapon speed x 1.75 keeps its fraction (a 3.6 s weapon gives 6.3, its off-hand 3.15).
+static float CalcMeleeAttackRageGain(Unit const* attacker, WeaponAttackType attType)
 {
     if (!attacker || (attType != BASE_ATTACK && attType != OFF_ATTACK))
-        return 0;
+        return 0.0f;
 
-    uint32 rage = uint32(attacker->GetBaseAttackTime(attType) / 1000.f * 1.75f);
+    float rage = attacker->GetBaseAttackTime(attType) / 1000.f * 1.75f;
     if (attType == OFF_ATTACK)
-        rage /= 2;
+        rage /= 2.0f;
 
     return rage;
 }
@@ -2510,7 +2511,8 @@ void Unit::AttackerStateUpdate(Unit* victim, WeaponAttackType attType, bool extr
             // Rage reward
             if (this != victim && damageInfo.HitOutCome != MELEE_HIT_MISS && GetPowerType() == POWER_RAGE)
             {
-                if (uint32 rageReward = CalcMeleeAttackRageGain(this, attType))
+                float const rageReward = CalcMeleeAttackRageGain(this, attType);
+                if (rageReward > 0.0f)
                 {
                     damageInfo.HitInfo |= HITINFO_RAGE_GAIN;
                     damageInfo.RageGained = RewardRage(rageReward);
@@ -13689,7 +13691,7 @@ void Unit::UpdateHeight(float newZ)
 }
 
 // baseRage means damage taken when attacker = false
-int32 Unit::RewardRage(uint32 baseRage)
+int32 Unit::RewardRage(float baseRage)
 {
     float addRage = baseRage;
 
@@ -13698,7 +13700,7 @@ int32 Unit::RewardRage(uint32 baseRage)
 
     addRage *= sWorld->getRate(RATE_POWER_RAGE_INCOME);
 
-    return ModifyPower(POWER_RAGE, uint32(addRage * 10), false);
+    return ModifyPower(POWER_RAGE, int32(std::lround(addRage * 10.0f)), false);
 }
 
 void Unit::StopAttackFaction(uint32 faction_id)

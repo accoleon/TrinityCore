@@ -38,6 +38,7 @@
 #include "Spell.h"
 #include "SpellHistory.h"
 #include "SpellAuraEffects.h"
+#include <unordered_set>
 #include "SpellInfo.h"
 #include "SpellMgr.h"
 #include "SpellScript.h"
@@ -4850,8 +4851,95 @@ class spell_monk_mistweaver_tier_set_4pc : public SpellScript
     bool _consumes = false;
 };
 
+// Xuen's Battlegear 392993 (Windwalker): "Rising Sun Kick critical strikes reduce the cooldown of Fists of Fury by ${$m2/1000} sec.
+// Spinning Crane Kick reduces the cooldown of Fists of Fury by ${$s4/1000}.1 sec for each unique target struck, up to ${$s5/1000}.1 sec."
+// EFFECT_1 4000 ms per critical Rising Sun Kick on its primary target; EFFECT_3 500 ms per unique target of one Spinning Crane Kick
+// channel, at most EFFECT_4 2500 ms, taken when the channel ends.
+enum MonkXuensBattlegear
+{
+    SPELL_MONK_XUENS_BATTLEGEAR = 392993
+};
+
+// 185099 - Rising Sun Kick (damage)
+class spell_monk_xuens_battlegear_rising_sun_kick : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellEffect({ { SPELL_MONK_XUENS_BATTLEGEAR, EFFECT_1 } }) && ValidateSpellInfo({ SPELL_MONK_FISTS_OF_FURY });
+    }
+
+    bool Load() override
+    {
+        return GetCaster()->HasAura(SPELL_MONK_XUENS_BATTLEGEAR);
+    }
+
+    void HandleHit() const
+    {
+        if (!IsHitCrit() || GetHitUnit() != GetExplTargetUnit())
+            return;
+        Unit* monk = GetCaster();
+        if (AuraEffect const* battlegear = monk->GetAuraEffect(SPELL_MONK_XUENS_BATTLEGEAR, EFFECT_1))
+            monk->GetSpellHistory()->ModifyCooldown(SPELL_MONK_FISTS_OF_FURY, -Milliseconds(battlegear->GetAmountAsInt()));
+    }
+
+    void Register() override
+    {
+        AfterHit += SpellHitFn(spell_monk_xuens_battlegear_rising_sun_kick::HandleHit);
+    }
+};
+
+// 101546 - Spinning Crane Kick (the channel): the unique targets its pulses strike.
+class spell_monk_xuens_battlegear_spinning_crane_kick : public AuraScript
+{
+public:
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellEffect({ { SPELL_MONK_XUENS_BATTLEGEAR, EFFECT_4 } }) && ValidateSpellInfo({ SPELL_MONK_FISTS_OF_FURY });
+    }
+
+    void HandleRemove(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/) const
+    {
+        Unit* monk = GetTarget();
+        AuraEffect const* perTarget = monk->GetAuraEffect(SPELL_MONK_XUENS_BATTLEGEAR, EFFECT_3);
+        AuraEffect const* cap = monk->GetAuraEffect(SPELL_MONK_XUENS_BATTLEGEAR, EFFECT_4);
+        if (!perTarget || !cap || Struck.empty())
+            return;
+        int64 const reduction = std::min<int64>(int64(Struck.size()) * perTarget->GetAmountAsInt(), cap->GetAmountAsInt());
+        monk->GetSpellHistory()->ModifyCooldown(SPELL_MONK_FISTS_OF_FURY, -Milliseconds(reduction));
+    }
+
+    void Register() override
+    {
+        AfterEffectRemove += AuraEffectRemoveFn(spell_monk_xuens_battlegear_spinning_crane_kick::HandleRemove, EFFECT_0, SPELL_AURA_PERIODIC_TRIGGER_SPELL, AURA_EFFECT_HANDLE_REAL);
+    }
+
+    std::unordered_set<ObjectGuid> Struck;
+};
+
+// 107270 - Spinning Crane Kick (the pulse damage)
+class spell_monk_xuens_battlegear_spinning_crane_kick_damage : public SpellScript
+{
+    void HandleHit() const
+    {
+        Unit* monk = GetCaster();
+        Aura* channel = monk->GetAura(SPELL_MONK_SPINNING_CRANE_KICK, monk->GetGUID());
+        if (!channel || !GetHitUnit())
+            return;
+        if (spell_monk_xuens_battlegear_spinning_crane_kick* script = channel->GetScript<spell_monk_xuens_battlegear_spinning_crane_kick>())
+            script->Struck.insert(GetHitUnit()->GetGUID());
+    }
+
+    void Register() override
+    {
+        AfterHit += SpellHitFn(spell_monk_xuens_battlegear_spinning_crane_kick_damage::HandleHit);
+    }
+};
+
 void AddSC_monk_spell_scripts()
 {
+    RegisterSpellScript(spell_monk_xuens_battlegear_rising_sun_kick);
+    RegisterSpellScript(spell_monk_xuens_battlegear_spinning_crane_kick);
+    RegisterSpellScript(spell_monk_xuens_battlegear_spinning_crane_kick_damage);
     RegisterSpellScript(spell_monk_mastery_combo_strikes);
     new spell_monk_combo_strikes_tracker();
     new spell_monk_combo_strikes_damage();

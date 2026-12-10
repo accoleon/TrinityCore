@@ -150,6 +150,9 @@ enum ShamanSpells
     SPELL_SHAMAN_STORMFLURRY                    = 344357,
     SPELL_SHAMAN_STORMFLURRY_ARTIFACT           = 198367,
     SPELL_SHAMAN_STORMKEEPER                    = 191634,
+    SPELL_SHAMAN_POWER_OF_THE_MAELSTROM_BUFF    = 191877,
+    SPELL_SHAMAN_FUSION_OF_ELEMENTS             = 462840,
+    SPELL_SHAMAN_FEEDBACK_LOOP                  = 1270064,
     SPELL_SHAMAN_ELEMENTAL_SET_4PC              = 1296626,
     SPELL_SHAMAN_FLOWING_ELEMENTS               = 1300219,
     SPELL_SHAMAN_RESTORATION_SET_2PC            = 1296629,
@@ -1013,6 +1016,12 @@ class spell_sha_earthquake_tick : public SpellScript
     }
 };
 
+// An Elemental Blast fired by Fusion of Elements (and its Overloads) deals Pct percent of its damage.
+struct ShamanFusionOfElementsBlast
+{
+    int32 Pct = 100;
+};
+
 // 117014 - Elemental Blast
 // 120588 - Elemental Blast Overload
 class spell_sha_elemental_blast : public SpellScript
@@ -1053,6 +1062,9 @@ class spell_sha_elemental_blast : public SpellScript
 
     void AddScriptedDamageMods()
     {
+        if (ShamanFusionOfElementsBlast const* fusion = std::any_cast<ShamanFusionOfElementsBlast>(&GetSpell()->m_customArg))
+            SetHitDamage(CalculatePct(GetHitDamage(), fusion->Pct));
+
         if (AuraEffect* t29 = GetCaster()->GetAuraEffect(SPELL_SHAMAN_T29_2P_ELEMENTAL_DAMAGE_BUFF, EFFECT_0))
         {
             SetHitDamage(CalculatePct(GetHitDamage(), 100 + t29->GetAmount()));
@@ -2238,19 +2250,30 @@ class spell_sha_mastery_elemental_overload : public AuraScript
         if (AuraEffect const* ascendance = caster->GetAuraEffect(SPELL_SHAMAN_ASCENDANCE_ELEMENTAL_AURA, EFFECT_8))
             overloads += std::max<int32>(0, ascendance->GetAmountAsInt());
 
+        // Feedback Loop: an Overload has its effect 0 percent chance to cause one more; the extra one does not roll again.
+        if (AuraEffect const* feedbackLoop = caster->GetAuraEffect(SPELL_SHAMAN_FEEDBACK_LOOP, EFFECT_0))
+            if (roll_chance(feedbackLoop->GetAmount()))
+                ++overloads;
+
+        std::any customArg = procInfo.GetProcSpell()->m_customArg;
         for (int32 i = 0; i < overloads; ++i)
             caster->m_Events.AddEventAtOffset([caster,
                 targets = CastSpellTargetArg(procInfo.GetActionTarget()),
                 overloadSpellId = GetTriggeredSpellId(procInfo.GetSpellInfo()->Id),
-                originalCastId = procInfo.GetProcSpell()->m_castId]() mutable
+                originalCastId = procInfo.GetProcSpell()->m_castId,
+                customArg]() mutable
             {
                 if (!targets.Targets)
                     return;
 
                 targets.Targets->Update(caster);
 
-                CastSpellExtraArgs args;
+                // An Overload lands at once beside whatever the shaman is casting: Elemental Blast Overload carries
+                // a cast time in its spell data and no cast-while-casting attribute.
+                CastSpellExtraArgs args(TRIGGERED_IGNORE_CAST_TIME | TRIGGERED_IGNORE_CAST_IN_PROGRESS | TRIGGERED_IGNORE_GCD);
                 args.OriginalCastId = originalCastId;
+                if (customArg.has_value())
+                    args.SetCustomArg(customArg);
                 caster->CastSpell(targets, overloadSpellId, args);
             }, 400ms + Milliseconds(150 * i));
     }
@@ -2299,6 +2322,70 @@ class spell_sha_mastery_elemental_overload_proc : public SpellScript
     void Register() override
     {
         OnEffectHitTarget += SpellEffectFn(spell_sha_mastery_elemental_overload_proc::ApplyDamageModifier, EFFECT_0, SPELL_EFFECT_SCHOOL_DAMAGE);
+    }
+};
+
+// 191861 - Power of the Maelstrom: Lightning Bolt and Chain Lightning have its effect 0 percent chance to grant a stack of
+// 191877, which raises the next Lava Burst's damage (one stack per Lava Burst).
+class spell_sha_power_of_the_maelstrom : public AuraScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_SHAMAN_POWER_OF_THE_MAELSTROM_BUFF });
+    }
+
+    bool CheckProc(AuraEffect const* aurEff, ProcEventInfo& eventInfo) const
+    {
+        SpellInfo const* spellInfo = eventInfo.GetSpellInfo();
+        if (!spellInfo || (spellInfo->Id != SPELL_SHAMAN_LIGHTNING_BOLT && spellInfo->Id != SPELL_SHAMAN_CHAIN_LIGHTNING))
+            return false;
+        return roll_chance(aurEff->GetAmount());
+    }
+
+    void HandleProc(AuraEffect const* /*aurEff*/, ProcEventInfo& /*eventInfo*/)
+    {
+        PreventDefaultAction();
+        GetTarget()->CastSpell(GetTarget(), SPELL_SHAMAN_POWER_OF_THE_MAELSTROM_BUFF, CastSpellExtraArgsInit{ .TriggerFlags = TRIGGERED_FULL_MASK });
+    }
+
+    void Register() override
+    {
+        DoCheckEffectProc += AuraCheckEffectProcFn(spell_sha_power_of_the_maelstrom::CheckProc, EFFECT_0, SPELL_AURA_DUMMY);
+        OnEffectProc += AuraEffectProcFn(spell_sha_power_of_the_maelstrom::HandleProc, EFFECT_0, SPELL_AURA_DUMMY);
+    }
+};
+
+// 191877 - Power of the Maelstrom (consumed by Lava Burst): with Fusion of Elements (462840) each consumed stack also
+// fires an Elemental Blast at the Lava Burst's target at the talent's effect 0 percent effectiveness.
+class spell_sha_power_of_the_maelstrom_consumed : public AuraScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellEffect({ { SPELL_SHAMAN_FUSION_OF_ELEMENTS, EFFECT_0 } })
+            && ValidateSpellInfo({ SPELL_SHAMAN_ELEMENTAL_BLAST });
+    }
+
+    void HandleProc(ProcEventInfo& eventInfo) const
+    {
+        Unit* shaman = GetTarget();
+        AuraEffect const* fusion = shaman->GetAuraEffect(SPELL_SHAMAN_FUSION_OF_ELEMENTS, EFFECT_0);
+        Spell const* lavaBurst = eventInfo.GetProcSpell();
+        if (!fusion || !lavaBurst)
+            return;
+
+        Unit* target = lavaBurst->m_targets.GetUnitTarget();
+        if (!target || !target->IsAlive())
+            return;
+
+        CastSpellExtraArgs args(TRIGGERED_IGNORE_CAST_TIME | TRIGGERED_IGNORE_CAST_IN_PROGRESS | TRIGGERED_IGNORE_GCD
+            | TRIGGERED_IGNORE_SPELL_AND_CATEGORY_CD | TRIGGERED_IGNORE_POWER_COST | TRIGGERED_DONT_REPORT_CAST_ERROR);
+        args.SetCustomArg(ShamanFusionOfElementsBlast{ .Pct = fusion->GetAmountAsInt() });
+        shaman->CastSpell(target, SPELL_SHAMAN_ELEMENTAL_BLAST, args);
+    }
+
+    void Register() override
+    {
+        AfterProc += AuraProcFn(spell_sha_power_of_the_maelstrom_consumed::HandleProc);
     }
 };
 
@@ -4223,6 +4310,8 @@ class spell_sha_lively_totems_restoration : public AuraScript
 
 void AddSC_shaman_spell_scripts()
 {
+    RegisterSpellScript(spell_sha_power_of_the_maelstrom);
+    RegisterSpellScript(spell_sha_power_of_the_maelstrom_consumed);
     RegisterSpellScript(spell_sha_inundate);
     RegisterSpellScript(spell_sha_aftershock);
     RegisterSpellScript(spell_sha_ancestral_guidance);
