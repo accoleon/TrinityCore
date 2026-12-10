@@ -1580,6 +1580,13 @@ public:
                         uint32(aurEff->GetAuraType()), aurEff->GetMiscValue(), aurEff->GetAmount()));
             }
         }
+        // The class set bonus auras the bot carries, whether or not they modify this spell.
+        for (auto const& [auraId, app] : bot->GetAppliedAuras())
+        {
+            std::string_view const name = app->GetBase()->GetSpellInfo()->SpellName->Str[sWorld->GetDefaultDbcLocale()];
+            if (name.find("Class Set") != std::string_view::npos)
+                handler->SendSysMessage(Trinity::StringFormat("  set aura {} '{}'", auraId, name));
+        }
         return true;
     }
 

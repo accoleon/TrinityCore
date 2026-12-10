@@ -46,6 +46,8 @@ enum ShamanSpells
     SPELL_SHAMAN_ARCTIC_SNOWSTORM_AREATRIGGER   = 462767,
     SPELL_SHAMAN_ARCTIC_SNOWSTORM_SLOW          = 462765,
     SPELL_SHAMAN_ASCENDANCE_ELEMENTAL           = 114050,
+    SPELL_SHAMAN_ASCENDANCE_ELEMENTAL_AURA      = 1219480,
+    SPELL_SHAMAN_LAVA_BURST_DAMAGE              = 285452,
     SPELL_SHAMAN_ASCENDANCE_ENHANCEMENT         = 114051,
     SPELL_SHAMAN_ASCENDANCE_RESTORATION         = 114052,
     SPELL_SHAMAN_CHAIN_LIGHTNING                = 188443,
@@ -148,6 +150,11 @@ enum ShamanSpells
     SPELL_SHAMAN_STORMFLURRY                    = 344357,
     SPELL_SHAMAN_STORMFLURRY_ARTIFACT           = 198367,
     SPELL_SHAMAN_STORMKEEPER                    = 191634,
+    SPELL_SHAMAN_ELEMENTAL_SET_4PC              = 1296626,
+    SPELL_SHAMAN_FLOWING_ELEMENTS               = 1300219,
+    SPELL_SHAMAN_RESTORATION_SET_2PC            = 1296629,
+    SPELL_SHAMAN_RESTORATION_SET_4PC            = 1296630,
+    SPELL_SHAMAN_RESTORATION_SET_WATERY_SHIELD  = 1300642,
     SPELL_SHAMAN_STORMSTRIKE                    = 17364,
     SPELL_SHAMAN_STORMSTRIKE_DAMAGE_MAIN_HAND   = 32175,
     SPELL_SHAMAN_STORMSTRIKE_DAMAGE_OFF_HAND    = 32176,
@@ -614,7 +621,7 @@ class spell_sha_deeply_rooted_elements : public AuraScript
     bool Validate(SpellInfo const* spellInfo) override
     {
         return ValidateSpellInfo({ SPELL_SHAMAN_LAVA_BURST, SPELL_SHAMAN_STORMSTRIKE, SPELL_SHAMAN_RIPTIDE,
-                SPELL_SHAMAN_ASCENDANCE_ELEMENTAL, SPELL_SHAMAN_ASCENDANCE_ENHANCEMENT, SPELL_SHAMAN_ASCENDANCE_RESTORATION })
+                SPELL_SHAMAN_ASCENDANCE_ELEMENTAL_AURA, SPELL_SHAMAN_ASCENDANCE_ENHANCEMENT, SPELL_SHAMAN_ASCENDANCE_RESTORATION })
             && ValidateSpellEffect({ { spellInfo->Id, EFFECT_0 } })
             && spellInfo->GetEffect(EFFECT_0).IsAura();
     }
@@ -665,7 +672,7 @@ class spell_sha_deeply_rooted_elements : public AuraScript
             DoCheckEffectProc += AuraCheckEffectProcFn(spell_sha_deeply_rooted_elements::CheckProc, EFFECT_1, SPELL_AURA_DUMMY);
             OnEffectProc += AuraEffectProcFn(spell_sha_deeply_rooted_elements::HandleProc, EFFECT_1, SPELL_AURA_DUMMY);
             _triggeringSpellId = SPELL_SHAMAN_LAVA_BURST;
-            _triggeredSpellId = SPELL_SHAMAN_ASCENDANCE_ELEMENTAL;
+            _triggeredSpellId = SPELL_SHAMAN_ASCENDANCE_ELEMENTAL_AURA;
         }
 
         if (specialization == ChrSpecialization::None || specialization == ChrSpecialization::ShamanEnhancement)
@@ -1328,6 +1335,15 @@ class spell_sha_hailstorm : public AuraScript
     }
 };
 
+// One `Combat proc set_bonus` event for a bot shaman's class set bonus effect while `Bot.Debug.SpellHits` is on.
+static void ShamanSetBonusEvent(Unit* shaman, uint32 setSpellId, uint32 spellId, Unit const* target)
+{
+    if (!sBotCombatMetrics->IsSpellHitsEnabled() || !shaman || !shaman->IsPlayer() || !shaman->ToPlayer()->GetSession()->IsBotSession())
+        return;
+    BotEvent("Combat", "proc", "set_bonus").Bot(shaman->ToPlayer()).UInt("set_spell", setSpellId).UInt("spell", spellId)
+        .Str("target", target ? target->GetName() : "").Emit();
+}
+
 // 73920 - Healing Rain (Aura)
 class spell_sha_healing_rain : public AuraScript
 {
@@ -1338,8 +1354,33 @@ class spell_sha_healing_rain : public AuraScript
 
     void HandleEffectPeriodic(AuraEffect const* /*aurEff*/) const
     {
-        if (AreaTrigger* at = GetTarget()->GetAreaTrigger(SPELL_SHAMAN_HEALING_RAIN_AT))
-            GetTarget()->CastSpell(at->GetPosition(), SPELL_SHAMAN_HEALING_RAIN_HEAL, TRIGGERED_IGNORE_CAST_IN_PROGRESS | TRIGGERED_DONT_REPORT_CAST_ERROR);
+        AreaTrigger* at = GetTarget()->GetAreaTrigger(SPELL_SHAMAN_HEALING_RAIN_AT);
+        if (!at)
+            return;
+        GetTarget()->CastSpell(at->GetPosition(), SPELL_SHAMAN_HEALING_RAIN_HEAL, TRIGGERED_IGNORE_CAST_IN_PROGRESS | TRIGGERED_DONT_REPORT_CAST_ERROR);
+        ShieldAlliesInRain(at);
+    }
+
+    // The Restoration 12.1 class set 4pc: at each Healing Rain pulse, effect 1's count of allies inside the rain that carry
+    // no watery shield from this shaman gain one.
+    void ShieldAlliesInRain(AreaTrigger* at) const
+    {
+        Unit* shaman = GetTarget();
+        AuraEffect const* set = shaman->GetAuraEffect(SPELL_SHAMAN_RESTORATION_SET_4PC, EFFECT_1);
+        if (!set)
+            return;
+
+        std::vector<Unit*> allies;
+        for (ObjectGuid const& guid : at->GetInsideUnits())
+            if (Unit* unit = ObjectAccessor::GetUnit(*at, guid))
+                if (unit->IsAlive() && shaman->IsValidAssistTarget(unit) && !unit->HasAura(SPELL_SHAMAN_RESTORATION_SET_WATERY_SHIELD, shaman->GetGUID()))
+                    allies.push_back(unit);
+        Trinity::Containers::RandomResize(allies, std::max<int32>(1, set->GetAmount()));
+        for (Unit* ally : allies)
+        {
+            shaman->CastSpell(ally, SPELL_SHAMAN_RESTORATION_SET_WATERY_SHIELD, CastSpellExtraArgsInit{ .TriggerFlags = TRIGGERED_FULL_MASK });
+            ShamanSetBonusEvent(shaman, SPELL_SHAMAN_RESTORATION_SET_4PC, SPELL_SHAMAN_RESTORATION_SET_WATERY_SHIELD, ally);
+        }
     }
 
     void Register() override
@@ -2160,20 +2201,26 @@ class spell_sha_mastery_elemental_overload : public AuraScript
 
         Unit* caster = procInfo.GetActor();
 
-        caster->m_Events.AddEventAtOffset([caster,
-            targets = CastSpellTargetArg(procInfo.GetActionTarget()),
-            overloadSpellId = GetTriggeredSpellId(procInfo.GetSpellInfo()->Id),
-            originalCastId = procInfo.GetProcSpell()->m_castId]() mutable
-        {
-            if (!targets.Targets)
-                return;
+        // Ascendance (Elemental) adds its effect 8 count of Overloads to each one.
+        int32 overloads = 1;
+        if (AuraEffect const* ascendance = caster->GetAuraEffect(SPELL_SHAMAN_ASCENDANCE_ELEMENTAL_AURA, EFFECT_8))
+            overloads += std::max<int32>(0, ascendance->GetAmountAsInt());
 
-            targets.Targets->Update(caster);
+        for (int32 i = 0; i < overloads; ++i)
+            caster->m_Events.AddEventAtOffset([caster,
+                targets = CastSpellTargetArg(procInfo.GetActionTarget()),
+                overloadSpellId = GetTriggeredSpellId(procInfo.GetSpellInfo()->Id),
+                originalCastId = procInfo.GetProcSpell()->m_castId]() mutable
+            {
+                if (!targets.Targets)
+                    return;
 
-            CastSpellExtraArgs args;
-            args.OriginalCastId = originalCastId;
-            caster->CastSpell(targets, overloadSpellId, args);
-        }, 400ms);
+                targets.Targets->Update(caster);
+
+                CastSpellExtraArgs args;
+                args.OriginalCastId = originalCastId;
+                caster->CastSpell(targets, overloadSpellId, args);
+            }, 400ms + Milliseconds(150 * i));
     }
 
     void Register() override
@@ -3754,6 +3801,152 @@ class spell_sha_ancestral_swiftness_ancestor : public SpellScript
     }
 };
 
+// The Lava Burst an Ascendance (Elemental) cast releases deals this percent of a Lava Burst's damage.
+struct AscendanceLavaBurstArg
+{
+    float DamagePct = 100.0f;
+};
+
+// 114050 - Ascendance (Elemental): the shaman transforms into a Flame Ascendant (1219480) and instantly casts a Flame Shock
+// and a Lava Burst at 1219480's effect 9 percent effectiveness at up to its effect 6 count of enemies near the shaman, the
+// spell's target first.
+class spell_sha_ascendance_elemental : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellEffect({ { SPELL_SHAMAN_ASCENDANCE_ELEMENTAL_AURA, EFFECT_9 } })
+            && ValidateSpellInfo({ SPELL_SHAMAN_FLAME_SHOCK, SPELL_SHAMAN_LAVA_BURST_DAMAGE });
+    }
+
+    void HandleAfterCast() const
+    {
+        Unit* caster = GetCaster();
+        caster->CastSpell(caster, SPELL_SHAMAN_ASCENDANCE_ELEMENTAL_AURA, CastSpellExtraArgsInit{
+            .TriggerFlags = TRIGGERED_FULL_MASK,
+            .TriggeringSpell = GetSpell()
+        });
+
+        SpellInfo const* ascendance = sSpellMgr->AssertSpellInfo(SPELL_SHAMAN_ASCENDANCE_ELEMENTAL_AURA, DIFFICULTY_NONE);
+        int32 const maxTargets = ascendance->GetEffect(EFFECT_6).CalcValue(caster);
+        float const lavaBurstPct = float(ascendance->GetEffect(EFFECT_9).CalcValue(caster));
+        SpellInfo const* lavaBurst = sSpellMgr->AssertSpellInfo(SPELL_SHAMAN_LAVA_BURST, DIFFICULTY_NONE);
+        float const range = lavaBurst->GetMaxRange(false, caster);
+
+        std::vector<WorldObject*> targets;
+        Trinity::WorldObjectSpellAreaTargetCheck check({ .Max = range }, caster, caster, caster, lavaBurst,
+            TARGET_CHECK_ENEMY, nullptr, TARGET_OBJECT_TYPE_UNIT, Trinity::WorldObjectSpellAreaTargetSearchReason::Area);
+        Trinity::WorldObjectListSearcher searcher(caster, targets, check, GRID_MAP_TYPE_MASK_CREATURE | GRID_MAP_TYPE_MASK_PLAYER);
+        Cell::VisitAllObjects(caster, searcher, range + EXTRA_CELL_SEARCH_RADIUS);
+
+        Unit* primary = GetExplTargetUnit();
+        std::erase_if(targets, [&](WorldObject const* target)
+        {
+            Unit const* unit = target->ToUnit();
+            return !unit || unit == primary || !unit->IsInCombat() || !caster->IsWithinLOSInMap(unit);
+        });
+        std::ranges::sort(targets, {}, [caster](WorldObject const* target) { return caster->GetExactDist2dSq(target); });
+        if (primary && caster->IsValidAttackTarget(primary))
+            targets.insert(targets.begin(), primary);
+        if (int32(targets.size()) > maxTargets)
+            targets.resize(std::max<int32>(0, maxTargets));
+
+        for (WorldObject* target : targets)
+        {
+            Unit* unit = target->ToUnit();
+            caster->CastSpell(unit, SPELL_SHAMAN_FLAME_SHOCK, CastSpellExtraArgsInit{
+                .TriggerFlags = TRIGGERED_FULL_MASK,
+                .TriggeringSpell = GetSpell()
+            });
+            caster->CastSpell(unit, SPELL_SHAMAN_LAVA_BURST_DAMAGE, CastSpellExtraArgs()
+                .SetTriggerFlags(TRIGGERED_FULL_MASK)
+                .SetTriggeringSpell(GetSpell())
+                .SetCustomArg(AscendanceLavaBurstArg{ .DamagePct = lavaBurstPct }));
+        }
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_sha_ascendance_elemental::HandleAfterCast);
+    }
+};
+
+// 285452 - Lava Burst damage: the one an Ascendance cast releases deals its reduced percent.
+class spell_sha_ascendance_lava_burst_damage : public SpellScript
+{
+    void ScaleDamage(SpellEffectInfo const& /*spellEffectInfo*/, Unit const* /*victim*/, int32& /*damage*/, int32& /*flatMod*/, float& pctMod) const
+    {
+        if (AscendanceLavaBurstArg const* arg = std::any_cast<AscendanceLavaBurstArg>(&GetSpell()->m_customArg))
+            pctMod *= arg->DamagePct / 100.0f;
+    }
+
+    void Register() override
+    {
+        CalcDamage += SpellCalcDamageFn(spell_sha_ascendance_lava_burst_damage::ScaleDamage);
+    }
+};
+
+// 191634 - Stormkeeper, 1219480 - Ascendance (Elemental): with the Elemental 12.1 class set 4pc, the buff fading grants
+// Flowing Elements at the set bonus's effect 0 stacks (each Lightning Bolt, Chain Lightning or Lava Burst spends one).
+class spell_sha_elemental_set_4pc_flowing_elements : public AuraScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellEffect({ { SPELL_SHAMAN_ELEMENTAL_SET_4PC, EFFECT_0 } }) && ValidateSpellInfo({ SPELL_SHAMAN_FLOWING_ELEMENTS });
+    }
+
+    void AfterRemove(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/) const
+    {
+        if (GetTargetApplication()->GetRemoveMode() == AURA_REMOVE_BY_DEATH)
+            return;
+
+        Unit* shaman = GetTarget();
+        AuraEffect const* set = shaman->GetAuraEffect(SPELL_SHAMAN_ELEMENTAL_SET_4PC, EFFECT_0);
+        if (!set)
+            return;
+
+        shaman->CastSpell(shaman, SPELL_SHAMAN_FLOWING_ELEMENTS, CastSpellExtraArgsInit{
+            .TriggerFlags = TRIGGERED_FULL_MASK,
+            .SpellValueOverrides = { { SPELLVALUE_AURA_STACK, std::max<int32>(1, set->GetAmount()) } }
+        });
+        ShamanSetBonusEvent(shaman, SPELL_SHAMAN_ELEMENTAL_SET_4PC, SPELL_SHAMAN_FLOWING_ELEMENTS, shaman);
+    }
+
+    void Register() override
+    {
+        AfterEffectRemove += AuraEffectRemoveFn(spell_sha_elemental_set_4pc_flowing_elements::AfterRemove, EFFECT_0, SPELL_AURA_ANY, AURA_EFFECT_HANDLE_REAL);
+    }
+};
+
+// 1296629 - Shaman Restoration 12.1 Class Set 2pc: a Healing Wave or Chain Heal proc (spell_proc row, the set's
+// procs per minute) places a Healing Rain at the healed ally for effect 0's milliseconds.
+class spell_sha_restoration_set_2pc : public AuraScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_SHAMAN_HEALING_RAIN });
+    }
+
+    void HandleProc(AuraEffect* aurEff, ProcEventInfo& eventInfo) const
+    {
+        Unit* target = eventInfo.GetActionTarget();
+        if (!target)
+            return;
+
+        Unit* shaman = GetTarget();
+        shaman->CastSpell(target->GetPosition(), SPELL_SHAMAN_HEALING_RAIN, CastSpellExtraArgsInit{
+            .TriggerFlags = TRIGGERED_FULL_MASK,
+            .TriggeringAura = aurEff,
+            .SpellValueOverrides = { { SPELLVALUE_DURATION, aurEff->GetAmount() } }
+        });
+        ShamanSetBonusEvent(shaman, SPELL_SHAMAN_RESTORATION_SET_2PC, SPELL_SHAMAN_HEALING_RAIN, target);
+    }
+
+    void Register() override
+    {
+        OnEffectProc += AuraEffectProcFn(spell_sha_restoration_set_2pc::HandleProc, EFFECT_0, SPELL_AURA_DUMMY);
+    }
+};
+
 // 447419 - Lava Burst (Ancestor): always critical, and its damage is increased by the critical strike chance.
 class spell_sha_ancestor_lava_burst : public SpellScript
 {
@@ -4070,6 +4263,10 @@ void AddSC_shaman_spell_scripts()
     RegisterSpellScript(spell_sha_stormkeeper_summons);
     RegisterSpellScript(spell_sha_ascendance_call_of_fire);
     RegisterSpellScript(spell_sha_ancestral_swiftness_ancestor);
+    RegisterSpellScript(spell_sha_ascendance_elemental);
+    RegisterSpellScript(spell_sha_ascendance_lava_burst_damage);
+    RegisterSpellScript(spell_sha_elemental_set_4pc_flowing_elements);
+    RegisterSpellScript(spell_sha_restoration_set_2pc);
     RegisterSpellScript(spell_sha_ancestor_lava_burst);
     RegisterCreatureAI(npc_sha_ancestor);
     RegisterCreatureAI(npc_sha_elemental_guardian);
