@@ -1,0 +1,5 @@
+PASS  2  db  25 == 25  SELECT COUNT(*) FROM characters WHERE name LIKE '%qb' AND ma
+PASS  3  db  25 == 25  SELECT COUNT(*) FROM group_member gm JOIN characters c ON c.
+PASS  4  db  1 == 1  SELECT COUNT(DISTINCT gm.guid) FROM group_member gm JOIN cha
+PASS  5  db  0 == 0  SELECT COUNT(*) FROM group_member gm JOIN characters c ON c.
+check: 4 passed, 0 failed

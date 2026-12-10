@@ -1,0 +1,39 @@
+player       class        spec            ref   before    after  delta  cause when off
+Vorgufen     Druid        Guardian        330    330.7    330.7   +0.7  
+Hornarbris   Warrior      Protection      293    276.0    293.4   +0.4  finger2 143904 read 1 (default bonus lists of the fresh item added under 12825/13668)
+Baehelk      Druid        Restoration     328    328.9    328.9   +0.9  
+Kraenell     Druid        Restoration     263    263.0    263.0   +0.0  
+Raereil      Monk         Mistweaver      294    294.7    294.7   +0.7  
+Dunoubrel    Priest       Discipline      317    317.7    317.7   +0.7  
+Nahivleln    Paladin      Holy            294    294.0    294.0   +0.0  
+Flodim       DeathKnight  Frost           275    275.9    275.9   +0.9  
+Muvlell      Paladin      Retribution     277    259.9    277.2   +0.2  finger1 143901 read 1 (same)
+Brachorhou   Hunter       BeastMastery    283    283.5    283.5   +0.5  
+Kriadrar     Mage         Arcane          312    312.1    312.1   +0.1  
+Hizeis       Paladin      Retribution     275    240.2    275.0   +0.0  finger1 143904 and finger2 143902 read 1 (same)
+Zalam        DemonHunter  Devourer        334    334.8    334.8   +0.8  
+Nouvialelt   Hunter       BeastMastery    322    322.3    322.3   +0.3  
+Flodrar      Hunter       BeastMastery    273    273.8    273.8   +0.8  
+Riahix       Hunter       BeastMastery    323    323.2    323.2   +0.2  
+Shellorr     Paladin      Retribution     322    322.3    322.3   +0.3  
+Lelkrael     Warrior      Arms            261    226.9    261.6   +0.6  finger1 143901 and finger2 143904 read 1 (same)
+Zelkakorth   Evoker       Devastation     318    318.3    318.9   +0.9  staged Alliance (no faction word in the stage header; converter)
+Beltranus    Paladin      Retribution     288    288.3    288.3   +0.3  
+Horechaex    Hunter       BeastMastery    328    328.6    328.6   +0.6  
+Horbroum     Warrior      Fury            305    305.7    305.7   +0.7  
+Zeithaeth    Warrior      Fury            290    290.4    290.4   +0.4  
+Fuseln       Hunter       BeastMastery    297    297.3    297.3   +0.3  
+Thaethars    Druid        Balance         267    267.6    267.6   +0.6  
+
+ref    = players[].item_level of docs/reference/wcl/3470-raid-finder-nekzali.json (Warcraft Logs average equipped)
+before = "equipped average" of the first nekzali-qa.stage run on the pre-fix binary (36cee268e6), fresh items
+after  = "equipped average" of nekzali-qb.stage on 3ed2add483 (Player::GetAverageItemLevel, a two-hander counted for both weapon slots)
+Zelkakorth staged Alliance before (Dracthyr default form; the converter writes no faction word), Horde in qb.
+
+Pre-fix per-slot reply lines (./stack.sh stage i1735 nekzali-qa.stage stdout, binary 36cee268e6):
+L57          Hornarbrisqa [head           295    295.0    295.0   +0.0  301 back 292 chest 295 wrist 285 hands 295 waist 301 legs 305 feet 305 finger1 279 finger2 1 trinket1 279 trinket2 295 main_hand 292 off_hand 301]
+L195         Muvlellqa    [head           266    282.0    282.0  +16.0  295 back 269 chest 266 wrist 269 hands 266 waist 282 legs 269 feet 266 finger1 1 finger2 305 trinket1 259 trinket2 259 main_hand 302]
+L252         Hizeisqa     [head           256    259.0    259.0   +3.0  282 back 269 chest 282 shirt 1 wrist 292 hands 285 waist 279 legs 266 feet 263 finger1 1 finger2 1 trinket1 253 trinket2 266 main_hand 295]
+L372         Lelkraelqa   [head           263    220.0    220.0  -43.0  250 back 259 chest 250 wrist 220 hands 295 waist 298 legs 250 feet 237 finger1 1 finger2 1 trinket1 237 trinket2 259 main_hand 295]
+Logged (Warcraft Logs playerDetails gear itemLevel): Hizeis finger1 143904 279, finger2 143902 279; Lelkrael finger1 143901 279, finger2 143904 279.
+After a restart the same qa items, loaded from the DB with only their stored bonus list, read finger1 279 finger2 279 (nekzali-qa.stage.out L252/L372).
