@@ -145,6 +145,24 @@ namespace
     constexpr float FALL_OFFMESH_MIN_YD = 2.0f; // hovering this far above the ground and off the navmesh falls too
     constexpr float FALL_PROBE_LIFT_YD = 2.0f;  // the fall probe starts this far above the bot
     constexpr float WATER_HOVER_YD = 0.5f;      // over water with no ground above the liquid, a bot this far above the surface falls to it
+    // A hover over a crack between two collision surfaces is no hover: the floor of The Venomous Abyss's venom hall
+    // reads no surface along a line a few tenths of a yard wide where two floor models meet (y 666.3), and a player's
+    // body spans it. A bot whose probe finds no floor stands on one when a point FALL_SEAM_YD away in any of eight
+    // bearings reads a floor within FALL_SEAM_DROP_YD of its feet.
+    constexpr float FALL_SEAM_YD = 0.6f;
+    constexpr float FALL_SEAM_DROP_YD = 1.5f;
+    bool OnFloorSeam(Map* map, PhaseShift const& phaseShift, float x, float y, float z)
+    {
+        for (uint32 i = 0; i < 8; ++i)
+        {
+            float const a = float(i) * float(M_PI) / 4.0f;
+            float const g = map->GetHeight(phaseShift, x + std::cos(a) * FALL_SEAM_YD, y + std::sin(a) * FALL_SEAM_YD,
+                z + FALL_PROBE_LIFT_YD, true, FALL_PROBE_LIFT_YD + FALL_SEAM_DROP_YD);
+            if (g > INVALID_HEIGHT && std::fabs(g - z) <= FALL_SEAM_DROP_YD)
+                return true;
+        }
+        return false;
+    }
     // A bot that would fall (hover / off_mesh) with a standable, meshed surface within FALL_LIFT_REACH_YD above
     // its feet is under that surface, not over the ground the probe found: a walking spline's line ran under a bridge deck
     // and the bot stopped mid-spline. It is put on the surface instead. The surface needs headroom (HasHeadroom: not a
@@ -2236,7 +2254,8 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
         // path starts from the polygon below and the walk carries the bot down; a bot on a ramp, bridge or model surface
         // reads that surface as its ground and stays. Asked only inside that height band.
         bool offMesh = false;
-        bool const hover = ground > INVALID_HEIGHT && bz - land > FALL_MIN_YD;
+        bool const hover = ground > INVALID_HEIGHT && bz - land > FALL_MIN_YD
+            && !OnFloorSeam(bot->GetMap(), bot->GetPhaseShift(), bx, by, bz);
         // Over water nothing holds the bot above the liquid (the ground under it lies below the surface): a bot left
         // higher than WATER_HOVER_YD (a knockback that ended over a lake) falls to the surface, where it can dive. The
         // surface polygon lies within PathGenerator's 7 yd, so the off-mesh probe does not see this hover.
