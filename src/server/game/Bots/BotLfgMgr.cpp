@@ -33,6 +33,7 @@
 #include "DB2Stores.h"
 #include "DatabaseEnv.h"
 #include "Group.h"
+#include "BotStageMgr.h"
 #include "GroupMgr.h"
 #include "LFGMgr.h"
 #include "Log.h"
@@ -59,6 +60,10 @@ namespace
     /// gear, timeline, a missing areatrigger - do not change in a second), short
     /// enough that a scripted test sees the party fill within a few seconds.
     constexpr uint32 BOT_LFG_QUEUE_ATTEMPT_INTERVAL_MS = 5000;
+    /// How long a premade raid's membership must stay unchanged before its leader queues it.
+    constexpr uint32 BOT_LFG_PREMADE_SETTLE_MS = 3000;
+    /// The wait before a premade raid the finder did not take is tried again.
+    constexpr uint32 BOT_LFG_PREMADE_RETRY_MS = 60000;
 
     /// How long a self-queue role slot stays open with no candidate whose current spec fills it before a
     /// candidate of another spec is seated in it (and respecced by `ApplyQueuedRoleSpec`). Bots log in and
@@ -145,6 +150,13 @@ namespace
         if (!sConfigMgr->GetBoolDefault("Bot.Raid.Enabled", false))
             return {};
         return ConfiguredDungeonIds("Bot.Raid.DungeonId", "3316");
+    }
+
+    /// True when `bot` is out of the finder (LFG state NONE) and in a group the finder did not form.
+    bool InForeignGroup(Player const* bot)
+    {
+        Group const* group = bot->GetGroup();
+        return group && !group->isLFGGroup() && sLFGMgr->GetState(bot->GetGUID()) == lfg::LFG_STATE_NONE;
     }
 
     /// The roles a class's specializations can declare, from the same
@@ -1250,7 +1262,10 @@ void BotLfgMgr::WorldTick(std::vector<Player*> const& bots)
         QueueParty();
 
     if (raidEnabled)
+    {
+        QueuePremadeRaids(bots);
         QueueRaids();
+    }
 }
 
 void BotLfgMgr::CheckStuckDungeonState(Player* bot)
@@ -2522,6 +2537,116 @@ void BotLfgMgr::QueueParty()
         QueuePartyFor(dungeonIds[(first + i) % count], now, true);
 }
 
+void BotLfgMgr::QueuePremadeRaids(std::vector<Player*> const& bots)
+{
+    uint32 const now = getMSTime();
+    if (sBotStageMgr->IsRunning())
+        return;
+
+    std::vector<uint32> const raidIds = RaidQueueDungeonIds();
+    uint32 const maxLevel = sWorld->getIntConfig(CONFIG_MAX_PLAYER_LEVEL);
+    std::set<ObjectGuid> seen;
+    for (Player* leader : bots)
+    {
+        Group* group = leader->GetGroup();
+        if (!group || !group->isRaidGroup() || group->isLFGGroup() || group->GetLeaderGUID() != leader->GetGUID())
+            continue;
+
+        ObjectGuid const gguid = group->GetGUID();
+        seen.insert(gguid);
+        PremadeRaid& watch = _premadeRaids[gguid];
+        lfg::LfgState const groupState = sLFGMgr->GetState(gguid);
+
+        if (groupState != lfg::LFG_STATE_NONE)
+        {
+            watch.Queued = true;
+            continue;
+        }
+
+        // Back out of the finder without becoming its group: the role check failed or the group left the queue.
+        if (watch.Queued)
+        {
+            watch.Queued = false;
+            watch.RetryAfterMs = now + BOT_LFG_PREMADE_RETRY_MS;
+            TC_LOG_INFO("bots", "Premade raid {} (leader {}, {} members): left the raid finder queue without a raid (role check failed or the queue was left); next try in {} s",
+                gguid.ToString(), leader->GetName(), group->GetMembersCount(), BOT_LFG_PREMADE_RETRY_MS / 1000);
+        }
+
+        if (sBotMgr->GetBotGoal(leader) != BotGoal::Raiding || leader->GetLevel() != maxLevel || raidIds.empty())
+            continue;
+
+        // Fully formed: nobody invited and the membership unchanged for the settle time, every member online.
+        uint32 const members = group->GetMembersCount();
+        bool allOnline = group->GetInviteeCount() == 0;
+        lfg::LfgRolesMap roles;
+        for (GroupReference const& ref : group->GetMembers())
+        {
+            Player* member = ref.GetSource();
+            if (!member || !member->IsInWorld() || member->GetTeleportState() != TeleportState::NotTeleporting)
+            {
+                allOnline = false;
+                break;
+            }
+            uint8 role = SpecLfgRole(member);
+            roles[member->GetGUID()] = role ? role : uint8(AllowedLfgRoles(member) & ~lfg::PLAYER_ROLE_LEADER);
+        }
+        if (!allOnline || members != watch.Members)
+        {
+            watch.Members = allOnline ? members : 0;
+            watch.SinceMs = now;
+            continue;
+        }
+        if (getMSTimeDiff(watch.SinceMs, now) < BOT_LFG_PREMADE_SETTLE_MS || (watch.RetryAfterMs && now < watch.RetryAfterMs))
+            continue;
+
+        uint32 wingId = 0;
+        for (uint32 id : raidIds)
+            if (lfg::LFGDungeonData const* wing = sLFGMgr->GetLFGDungeon(id); wing && wing->IsRaidFinder() && members <= wing->GroupSize())
+            {
+                wingId = id;
+                break;
+            }
+
+        watch.RetryAfterMs = now + BOT_LFG_PREMADE_RETRY_MS;
+        if (!wingId)
+        {
+            TC_LOG_INFO("bots", "Premade raid {} (leader {}, {} members): not queued, no Bot.Raid.DungeonId raid finder wing takes {} members",
+                gguid.ToString(), leader->GetName(), members, members);
+            continue;
+        }
+
+        uint8 tanks = 0, healers = 0, damage = 0;
+        sLFGMgr->GetDungeonRoleCounts(wingId, tanks, healers, damage);
+        lfg::LfgRolesMap check = roles;
+        if (!lfg::LFGMgr::CheckRaidRoles(check, tanks, healers, damage, false))
+        {
+            uint32 t = 0, h = 0, d = 0;
+            for (std::pair<ObjectGuid const, uint8> const& member : roles)
+                CountDeclaredRole(member.second, t, h, d);
+            TC_LOG_INFO("bots", "Premade raid {} (leader {}, {} members): not queued for raid finder wing {}, its roles ({} tank, {} healer, {} damage by spec) do not fit the wing's {}/{}/{}",
+                gguid.ToString(), leader->GetName(), members, wingId, t, h, d, tanks, healers, damage);
+            continue;
+        }
+
+        lfg::LfgDungeonSet dungeons = { wingId };
+        uint8 const leaderRole = roles[leader->GetGUID()];
+        sLFGMgr->JoinLfg(leader, uint8(leaderRole | lfg::PLAYER_ROLE_LEADER), dungeons);
+        lfg::LfgState const after = sLFGMgr->GetState(gguid);
+        if (after == lfg::LFG_STATE_ROLECHECK || after == lfg::LFG_STATE_QUEUED || after == lfg::LFG_STATE_PROPOSAL)
+        {
+            watch.Queued = true;
+            TC_LOG_INFO("bots", "Premade raid {} (leader {}, {} members): queued for raid finder wing {} through its leader, role check {}",
+                gguid.ToString(), leader->GetName(), members, wingId, LfgStateNameText(uint8(after)));
+        }
+        else
+            TC_LOG_INFO("bots", "Premade raid {} (leader {}, {} members): the raid finder refused the join for wing {} (group lfg state {}); next try in {} s",
+                gguid.ToString(), leader->GetName(), members, wingId, LfgStateNameText(uint8(after)), BOT_LFG_PREMADE_RETRY_MS / 1000);
+    }
+
+    for (std::map<ObjectGuid, PremadeRaid>::iterator it = _premadeRaids.begin(); it != _premadeRaids.end();)
+        it = seen.count(it->first) ? std::next(it) : _premadeRaids.erase(it);
+}
+
 void BotLfgMgr::QueueRaids()
 {
     uint32 const now = getMSTime();
@@ -2529,6 +2654,11 @@ void BotLfgMgr::QueueRaids()
         return;
 
     _nextRaidQueueAttemptMs = now + BOT_LFG_QUEUE_ATTEMPT_INTERVAL_MS;
+
+    // A running stage file is still forming its bots (a `raid` block groups them after every bot's lines):
+    // the raid queue seats nobody until it ends, so a staged premade queues whole through its leader.
+    if (sBotStageMgr->IsRunning())
+        return;
 
     std::vector<uint32> const raidIds = ConfiguredDungeonIds("Bot.Raid.DungeonId", "3316");
     if (raidIds.empty())
@@ -2787,6 +2917,20 @@ void BotLfgMgr::QueuePartyFor(uint32 dungeonId, uint32 now, bool oneGroupPerAtte
             it = party.erase(it);
             continue;
         }
+
+        // A seat whose bot is out of the finder and in a group the finder did not form (a premade raid, a party a
+        // player invited it to) is given up: the bot's own entry was dropped when it joined, and joining it again
+        // would queue that whole group with the bot as its role check's leader. A premade raid led by a raiding bot
+        // queues through its leader (`QueuePremadeRaids`).
+        if (InForeignGroup(member))
+        {
+            GroupRow("finder", "queue", member, dungeonId).Str("result", "replaced").UInt("roles", it->second)
+                .Str("why", "joined_group").UInt("group_size", member->GetGroup()->GetMembersCount()).Emit();
+            _assignment.erase(it->first);
+            _queueKeptLogged.erase(it->first);
+            it = party.erase(it);
+            continue;
+        }
         ++it;
     }
 
@@ -3020,6 +3164,16 @@ void BotLfgMgr::QueuePartyFor(uint32 dungeonId, uint32 now, bool oneGroupPerAtte
             uint32 const keptSpec = _assignment.count(it->first) ? _assignment[it->first].RestoreSpecId : 0;
             _assignment[it->first] = Assignment{ it->second, dungeonId, true, kept, keptSpec };
             ++it;
+            continue;
+        }
+
+        // `JoinLfg` on a grouped bot queues its whole group: a seat whose bot joined one since the filter above is given up.
+        if (InForeignGroup(bot))
+        {
+            GroupRow("finder", "queue", bot, dungeonId).Str("result", "replaced").UInt("roles", it->second)
+                .Str("why", "joined_group").UInt("group_size", bot->GetGroup()->GetMembersCount()).Emit();
+            _assignment.erase(it->first);
+            it = party.erase(it);
             continue;
         }
 

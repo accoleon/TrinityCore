@@ -625,6 +625,17 @@ private:
     /// `QueuePartyFor` with the `Raiding` pool; its own attempt clock, independent of
     /// `Bot.Dungeon.QueueWithoutPlayer`.
     void QueueRaids();
+    /// Queue each fully formed premade raid (not a finder group) led by a max-level raiding bot for the first
+    /// `Bot.Raid.DungeonId` wing that takes its size: one `JoinLfg` from the leader, with the group's own role check.
+    void QueuePremadeRaids(std::vector<Player*> const& bots);
+    struct PremadeRaid
+    {
+        uint32 Members = 0;         // the membership the settle time runs for
+        uint32 SinceMs = 0;
+        uint32 RetryAfterMs = 0;
+        bool Queued = false;        // the group was seen in the finder
+    };
+    std::map<ObjectGuid, PremadeRaid> _premadeRaids;   // group -> watch; pruned every sweep
     /// A `Group.finder.candidate` row for `bot`, written only when its (verdict, reason) for `dungeonId` differs
     /// from the last one written for it (the queue attempt runs every 5 s).
     void EmitCandidate(Player* bot, uint32 dungeonId, char const* verdict, char const* reason, std::string const& detail = {});
