@@ -12026,41 +12026,51 @@ Unit* BotAI::EncounterSpreadPick()
     }
 
     // A walking add's barrier (Gravebound Advance) absorbs magic: the spell casters break it, the melee and the
-    // hunters stay on the boss. Every caster computes the same split: the casters in guid order take the adds in turn.
+    // hunters stay on the boss. Every caster computes the same split from the same positions: each add, the first
+    // expected at the home first, takes the casters nearest it.
     auto const isCaster = [](Player* member)
     {
         return member->GetClass() != CLASS_HUNTER && ResolveCombatPosture(member) == CombatPosture::Ranged;
     };
-    std::vector<ObjectGuid> dealers;
+    std::vector<Player*> dealers;
     for (GroupReference const& reference : group->GetMembers())
     {
         Player* const member = reference.GetSource();
         if (member && member->IsAlive() && member->GetMap() == me->GetMap() && !sBotLfgMgr->IsPartyTank(member)
             && !sBotRotationMgr->IsPartyHealer(member) && isCaster(member))
-            dealers.push_back(member->GetGUID());
+            dealers.push_back(member);
     }
-    std::sort(dealers.begin(), dealers.end());
-    auto const self = std::find(dealers.begin(), dealers.end(), me->GetGUID());
+    std::sort(dealers.begin(), dealers.end(), [](Player* a, Player* b) { return a->GetGUID() < b->GetGUID(); });
+    auto const self = std::find(dealers.begin(), dealers.end(), me);
     if (self == dealers.end())
         return rest && IsAssistTargetInReach(rest) ? rest : nullptr;
     std::size_t const rank = std::size_t(self - dealers.begin());
 
-    // A dealer keeps the walking add it took for SpreadHoldMs while the add still carries its barrier and stands in the
-    // dealer's casting reach: the split below moves with every step of the adds and every change of the raid's rate, and
-    // a dealer that follows each change turns and walks between adds instead of casting at one.
+    // An add within a dealer's casting reach plus this short walk is one the dealer reaches before the add has walked
+    // far; an add further away is left to the dealers nearer it.
+    constexpr float SpreadWalkYd = 12.0f;
+    float const takeYd = PostureReach(me, CombatPosture::Ranged) + SpreadWalkYd;
+
+    // A dealer keeps the walking add it took for SpreadHoldMs while the add still carries its barrier and stands within
+    // the dealer's reach plus the short walk, or the dealer's stand walk to it is under way: the split below moves with
+    // every step of the adds and every change of the raid's rate, and a dealer that follows each change turns and walks
+    // between adds instead of casting at one.
     constexpr uint32 SpreadHoldMs = 5000;
     uint32 const holdNow = getMSTime();
     if (!_spreadHeld.IsEmpty() && holdNow < _spreadHeldUntilMs)
         for (auto const& [distance, add] : adds)
-            if (add->GetGUID() == _spreadHeld && me->GetExactDist(add) <= PostureReach(me, CombatPosture::Ranged)
-                && IsAssistTargetInReach(add))
+            if (add->GetGUID() == _spreadHeld && IsAssistTargetInReach(add)
+                && (me->GetExactDist(add) <= takeYd || (me->GetVictim() == add && IsStandWalking())))
                 return add;
-    auto const held = [&](Unit* add) -> Unit*
+    auto const held = [&](Unit* add, char const* how) -> Unit*
     {
         if (add && add->GetGUID() != _spreadHeld)
         {
             _spreadHeld = add->GetGUID();
             _spreadHeldUntilMs = holdNow + SpreadHoldMs;
+            BotEvent("Combat", "target", "spread").Bot(me).Str("how", how).Str("target", add->GetName())
+                .Str("target_guid", add->GetGUID().ToString()).Real("victim_yd", me->GetExactDist(add))
+                .Real("take_yd", takeYd).UInt("dealers", uint32(dealers.size())).UInt("adds", uint32(adds.size())).Emit();
         }
         return add;
     };
@@ -12088,7 +12098,9 @@ Unit* BotAI::EncounterSpreadPick()
     };
 
     // Each add in turn, the first expected at the home first, takes the casters it needs to break its barrier before it
-    // gets there: the absorb left over the time it has left at its own speed.
+    // gets there (the absorb left over the time it has left at its own speed): the dealers not yet given an add, nearest
+    // the add first.
+    std::vector<bool> taken(dealers.size(), false);
     std::size_t next = 0;
     for (std::size_t i = 0; i < adds.size(); ++i)
     {
@@ -12103,36 +12115,53 @@ Unit* BotAI::EncounterSpreadPick()
         float const seconds = moving && speed > 0.0f
             ? std::max(SpreadMinSeconds, distance / speed - SpreadReactionSeconds) : 30.0f;
         uint32 const need = std::clamp<uint32>(uint32(std::ceil(effective * SpreadRateMargin / (dealerRate * seconds))), 1, SpreadMaxDealersPerAdd);
-        if (rank >= next && rank < next + need)
-            return held(reachable(i));
-        next += need;
+        std::vector<std::pair<float, std::size_t>> nearest;
+        for (std::size_t d = 0; d < dealers.size(); ++d)
+            if (!taken[d])
+                nearest.emplace_back(dealers[d]->GetExactDist(add), d);
+        std::sort(nearest.begin(), nearest.end());
+        for (std::size_t k = 0; k < nearest.size() && k < need; ++k)
+        {
+            taken[nearest[k].second] = true;
+            ++next;
+            if (nearest[k].second == rank)
+                return held(reachable(i), "share");
+        }
     }
 
-    // The casters left over join the adds in turn too: an add whose own dealers are dead, out of reach or busy with a
-    // mechanic still has its barrier broken before it gets home. A barrier is a few seconds of the casters' damage, and
-    // they go back to the boss as soon as no barrier walks. While the boss is shielded the shield's adds are the kill
-    // that ends it: the casters left over stay on them, and join only an add that gets home within
-    // SpreadUrgentSeconds with its barrier still up.
+    // The casters left over join an add too: an add whose own dealers are dead, out of reach or busy with a mechanic
+    // still has its barrier broken before it gets home. A leftover caster takes the nearest add within its reach plus
+    // the short walk, else an add that gets home within SpreadUrgentSeconds with its barrier still up, else the boss:
+    // a caster far from every add casts at the boss rather than walk across the room. While the boss is shielded the
+    // shield's adds are the kill that ends it: the casters left over stay on them, and join only an urgent add.
+    std::size_t leftRank = 0;
+    for (std::size_t d = 0; d < rank; ++d)
+        leftRank += taken[d] ? 0 : 1;
+    constexpr float SpreadUrgentSeconds = 10.0f;
+    std::vector<std::size_t> urgent;
+    for (std::size_t i = 0; i < adds.size(); ++i)
+    {
+        Creature* const add = adds[i].second;
+        float const speed = add->GetSpeed(add->IsWalking() ? MOVE_WALK : MOVE_RUN);
+        if (!add->movespline->Finalized() && speed > 0.0f && adds[i].first / speed <= SpreadUrgentSeconds)
+            urgent.push_back(i);
+    }
     if (!shielded)
     {
-        if (Unit* const add = reachable((rank - next) % adds.size()))
-            return held(add);
+        Creature* close = nullptr;
+        float closeYd = takeYd;
+        for (auto const& [distance, add] : adds)
+            if (float const yd = me->GetExactDist(add); yd <= closeYd && IsAssistTargetInReach(add))
+            {
+                close = add;
+                closeYd = yd;
+            }
+        if (close)
+            return held(close, "leftover_near");
     }
-    else
-    {
-        constexpr float SpreadUrgentSeconds = 10.0f;
-        std::vector<std::size_t> urgent;
-        for (std::size_t i = 0; i < adds.size(); ++i)
-        {
-            Creature* const add = adds[i].second;
-            float const speed = add->GetSpeed(add->IsWalking() ? MOVE_WALK : MOVE_RUN);
-            if (!add->movespline->Finalized() && speed > 0.0f && adds[i].first / speed <= SpreadUrgentSeconds)
-                urgent.push_back(i);
-        }
-        if (!urgent.empty())
-            if (Creature* const add = adds[urgent[(rank - next) % urgent.size()]].second; IsAssistTargetInReach(add))
-                return held(add);
-    }
+    if (!urgent.empty())
+        if (Creature* const add = adds[urgent[leftRank % urgent.size()]].second; IsAssistTargetInReach(add))
+            return held(add, "leftover_urgent");
 
     // No add in reach: the boss (the marked adds while it is shielded).
     return rest && IsAssistTargetInReach(rest) ? rest : nullptr;
