@@ -581,6 +581,8 @@ namespace BotRotationDsl
         { "victim_stun_dr",          G_VictimStunDr,         false },
         // The walking add of the bot's encounter a grip pulls away from the boss's home (`WalkingAddGripTarget`).
         { "walking_add_grip_target", G_WalkingAddGripTarget, false },
+        // The unit the encounter tactic step casts at (`BotRotationMgr::RunEncounterTactics`); none outside that step.
+        { "tactic_target",           G_TacticTarget,         false },
         { "target_dispellable",      G_TargetDispellable,    false, 1 },
         { "interruptible_caster",    G_InterruptibleCaster,  false },
         { "kick_target",             G_KickTarget,           false, 1 },
@@ -819,6 +821,7 @@ namespace BotRotationDsl
         { "hammer_of_justice_target", TargetKind::PointerGate },
         { "hamstring_target",        TargetKind::PointerGate },
         { "walking_add_grip_target", TargetKind::PointerGate },
+        { "tactic_target",           TargetKind::PointerGate },
         { "lowest_friend",           TargetKind::PointerGate },
         { "prescience_target",       TargetKind::PointerGate }
     };
@@ -1774,53 +1777,6 @@ namespace BotRotationDsl
             return victim ? victim : ctx.UnitFor(TargetKind::Attacker);
         }
 
-        /// The walking add of the bot's encounter (its barrier up, still walking) that a grip (Death Grip, 30 yd) pulls at
-        /// least GripGainYd further from the boss's home, where the walking adds go: the one nearest the home among those
-        /// arriving within GripSeconds. None while a ranged or healer member stands within GripClearYd of the bot: the
-        /// grip lands the add at the bot, and the add must not land on the raid's ranged stand.
-        Unit* WalkingAddGripTarget(Player* bot)
-        {
-            constexpr float GripRangeYd = 30.0f;
-            constexpr float GripGainYd = 5.0f;
-            constexpr float GripSeconds = 8.0f;
-            constexpr float GripClearYd = 10.0f;
-            Creature* boss = nullptr;
-            BotEncounter::Policy const* const policy = BotEncounter::ActivePolicy(bot, &boss);
-            if (!policy || policy->SpreadAdds.empty() || !bot->IsInCombat())
-                return nullptr;
-            Position const home = boss->GetHomePosition();
-            float const botYd = bot->GetExactDist2d(home);
-            if (Group* const group = bot->GetGroup())
-                for (GroupReference const& reference : group->GetMembers())
-                    if (Player* const member = reference.GetSource(); member && member != bot && member->IsAlive()
-                        && member->GetMap() == bot->GetMap() && !sBotLfgMgr->IsPartyTank(member)
-                        && BotAI::ResolveCombatPosture(member) != BotAI::CombatPosture::Melee && member->GetExactDist2d(bot) <= GripClearYd)
-                        return nullptr;
-            Creature* best = nullptr;
-            float bestYd = 0.0f;
-            for (uint32 entry : policy->SpreadAdds)
-            {
-                std::list<Creature*> found;
-                bot->GetCreatureListWithEntryInGrid(found, entry, GripRangeYd);
-                for (Creature* add : found)
-                {
-                    if (!BotEncounter::IsWalkingSpreadAdd(add) || add->GetAuraEffectsByType(SPELL_AURA_SCHOOL_ABSORB).empty()
-                        || !bot->IsValidAttackTarget(add) || !bot->IsWithinLOSInMap(add))
-                        continue;
-                    float const addYd = add->GetExactDist2d(home);
-                    float const speed = add->GetSpeed(add->IsWalking() ? MOVE_WALK : MOVE_RUN);
-                    if (botYd - addYd < GripGainYd || speed <= 0.0f || addYd / speed > GripSeconds)
-                        continue;
-                    if (!best || addYd < bestYd)
-                    {
-                        best = add;
-                        bestYd = addYd;
-                    }
-                }
-            }
-            return best;
-        }
-
         /// The survival projection's gates for \a unit (a party member), 0 when its key is off.
         int64 TimelineGate(GateId gate, Unit* unit)
         {
@@ -2695,7 +2651,8 @@ namespace BotRotationDsl
                     return Value::Num(target ? int64(target->GetGUID().GetRawValue(0)) : 0);
                 }
                 case G_HamstringTarget:     return Value::Unit_(HamstringTarget(ctx));
-                case G_WalkingAddGripTarget: return Value::Unit_(WalkingAddGripTarget(bot));
+                case G_WalkingAddGripTarget: return Value::Unit_(BotEncounter::WalkingAddGripTarget(bot));
+                case G_TacticTarget:         return Value::Unit_(BotEncounter::TacticTargetOf(bot));
                 case G_HamstringTargetHp:
                 {
                     Unit* const target = HamstringTarget(ctx);
