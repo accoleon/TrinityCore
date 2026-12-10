@@ -1,0 +1,474 @@
+# Run 48 fix pull: run 47 wing1-xk.stage roster under the suffix qf.
+# Run 41: run 35 wing 1 roster (wing1-bf.stage) under the suffix tr: the Outlaw rogue wears Chosen Bloodslayer's
+# Hexweave (set 2064); Windwalker, Restoration shaman and Holy paladin carry their own spec's weapons and trinkets;
+# no off-hand line beside a two-hander; one line per slot.
+
+defaults
+  level 90
+  goal raiding
+
+bot Agdemqf dwarf male shaman restoration
+  spec restoration
+  .bots give Agdemqf 271483 1 0 6652;12846;13692;13696;13698 0
+  .bots give Agdemqf 272228 1 0 6652;12846;13668 1
+  .bots give Agdemqf 271481 1 0 6652;12846;13334;13694;13697 2
+  .bots give Agdemqf 271486 1 0 6652;12846;13690;13698 4
+  .bots give Agdemqf 272253 1 0 6652;12838;13662;13695 5
+  .bots give Agdemqf 271482 1 0 6652;12846;13693;13698 6
+  .bots give Agdemqf 268233 1 0 6652;12846;13334;13662 7
+  .bots give Agdemqf 156029 1 0 7756;8902;12699;12846;13662;13695 8
+  .bots give Agdemqf 271484 1 0 6652;12846;13334;13691;13697 9
+  .bots give Agdemqf 272150 1 0 6652;12846;13668 10
+  .bots give Agdemqf 272149 1 0 6652;12842;13668 11
+  .bots give Agdemqf 270175 1 0 6652;12838;13333 12
+  .bots give Agdemqf 274493 1 0 6652;12846 13
+  .bots give Agdemqf 239656 1 0 8793;8960;12214;12384;12497;13667;13751;13836;14001 14
+  .bots give Agdemqf 272270 1 0 6652;12846 15
+  .bots give Agdemqf 237831 1 0 8793;8960;12214;12497;13667;13751;13836;14001 16
+
+bot Yvesqf human male warlock affliction
+  spec affliction
+  .bots give Yvesqf 271546 1 0 6652;12846;13692;13696;13698 0
+  .bots give Yvesqf 272228 1 0 6652;12845;13668 1
+  .bots give Yvesqf 271544 1 0 1558;6652;12841;13694;13697 2
+  .bots give Yvesqf 271549 1 0 1574;6652;12846;13690;13698 4
+  .bots give Yvesqf 272237 1 0 6652;12842;13662;13696 5
+  .bots give Yvesqf 271545 1 0 1574;6652;12846;13693;13698 6
+  .bots give Yvesqf 272232 1 0 6652;12838;13662 7
+  .bots give Yvesqf 272238 1 0 6652;12842;13662;13696 8
+  .bots give Yvesqf 271547 1 0 6652;12842;13691;13697 9
+  .bots give Yvesqf 272150 1 0 6652;12846;13668 10
+  .bots give Yvesqf 251513 1 0 8960;12214;12497;13667;13751;13836;14001 11
+  .bots give Yvesqf 251792 1 0 6652;12846 12
+  .bots give Yvesqf 274493 1 0 6652;12844 13
+  .bots give Yvesqf 272226 1 0 6652;12846;13662 14
+  .bots give Yvesqf 272266 1 0 6652;12846 15
+  .bots give Yvesqf 272275 1 0 6652;12846 16
+
+bot Sarsamqf nightelf male druid balance
+  spec balance
+  .bots give Sarsamqf 271528 1 0 6652;12846;13692;13696;13698 0
+  .bots give Sarsamqf 272229 1 0 40;12834;13668 1
+  .bots give Sarsamqf 271526 1 0 6652;12846;13694;13697 2
+  .bots give Sarsamqf 271531 1 0 6652;12846;13690;13698 4
+  .bots give Sarsamqf 272245 1 0 6652;12846;13662;13696 5
+  .bots give Sarsamqf 271527 1 0 41;12846;13693;13698 6
+  .bots give Sarsamqf 272240 1 0 40;12838;13662 7
+  .bots give Sarsamqf 272246 1 0 6652;12846;13662;13696 8
+  .bots give Sarsamqf 271529 1 0 6652;12846;13691;13697 9
+  .bots give Sarsamqf 272147 1 0 6652;12846;13668 10
+  .bots give Sarsamqf 272150 1 0 6652;12841;13668 11
+  .bots give Sarsamqf 270164 1 0 6652;12838;13333 12
+  .bots give Sarsamqf 274493 1 0 6652;12846 13
+  .bots give Sarsamqf 272230 1 0 6652;12841;13662 14
+  .bots give Sarsamqf 271092 1 0 6652;12853;13334 15
+  .bots give Sarsamqf 272275 1 0 6652;12846 16
+
+bot Halseyqf human male warrior protection
+  spec protection
+  .bots give Halseyqf 271456 1 0 6652;12842;13440;13692;13696;13698 0
+  .bots give Halseyqf 273781 1 0 40;12699;12846;13440;13668 1
+  .bots give Halseyqf 271454 1 0 6652;12849;13440;13694;13697 2
+  .bots give Halseyqf 271459 1 0 43;12844;13440;13690;13698 4
+  .bots give Halseyqf 268259 1 0 6652;12846;13333;13662;13696 5
+  .bots give Halseyqf 273776 1 0 6652;11215;12699;12835;13662 6
+  .bots give Halseyqf 193728 1 0 6652;12699;12843;13440;13662 7
+  .bots give Halseyqf 237834 1 0 8793;12214;12497;13667;13696;13751;13836;14001 8
+  .bots give Halseyqf 271457 1 0 6652;12846;13440;13691;13697 9
+  .bots give Halseyqf 272147 1 0 6652;12841;13668 10
+  .bots give Halseyqf 158366 1 0 6652;12699;12843;13440;13668 11
+  .bots give Halseyqf 250245 1 0 6652;12699;12846;13440 12
+  .bots give Halseyqf 250229 1 0 6652;12699;12846;13440 13
+  .bots give Halseyqf 156047 1 0 40;7756;8902;12699;12843;13662 14
+  .bots give Halseyqf 237839 1 0 8790;8960;12214;12497;12693;13751;13836;14001 15
+  .bots give Halseyqf 237831 1 0 8790;8960;12214;12384;12497;13751;13836;14001 16
+
+bot Fanleyqf human male paladin holy
+  spec holy
+  .bots give Fanleyqf 271465 1 0 6652;12846;13692;13696;13698 0
+  .bots give Fanleyqf 272229 1 0 6652;12846;13668 1
+  .bots give Fanleyqf 271463 1 0 6652;12846;13694;13697 2
+  .bots give Fanleyqf 271468 1 0 6652;12846;13690;13698 4
+  .bots give Fanleyqf 272261 1 0 6652;12846;13662;13696 5
+  .bots give Fanleyqf 271464 1 0 6652;12846;13693;13698 6
+  .bots give Fanleyqf 272256 1 0 6652;12846;13662 7
+  .bots give Fanleyqf 272262 1 0 6652;12846;13662;13696 8
+  .bots give Fanleyqf 271466 1 0 6652;12846;13691;13697 9
+  .bots give Fanleyqf 272150 1 0 6652;12842;13668 10
+  .bots give Fanleyqf 272149 1 0 6652;12846;13668 11
+  .bots give Fanleyqf 274493 1 0 6652;12846 12
+  .bots give Fanleyqf 274495 1 0 6652;12846 13
+  .bots give Fanleyqf 272225 1 0 6652;12843;13662 14
+  .bots give Fanleyqf 237843 1 0 8793;8960;12214;12497;12693;13667;13751;13836;14001 15
+  .bots give Fanleyqf 237831 1 0 8793;8960;12214;12497;13667;13751;13836;14001 16
+
+bot Kevynqf human male hunter beastmastery
+  spec beastmastery
+  .bots give Kevynqf 271492 1 0 6652;12846;13440;13692;13696;13698 0
+  .bots give Kevynqf 272229 1 0 6652;12846;13668 1
+  .bots give Kevynqf 271490 1 0 6652;12846;13694;13697 2
+  .bots give Kevynqf 271495 1 0 6652;12846;13690;13698 4
+  .bots give Kevynqf 272253 1 0 6652;12844;13662;13696 5
+  .bots give Kevynqf 271491 1 0 6652;12846;13693;13698 6
+  .bots give Kevynqf 272248 1 0 6652;12846;13662 7
+  .bots give Kevynqf 272254 1 0 6652;12846;13662;13696 8
+  .bots give Kevynqf 271493 1 0 6652;12846;13691;13697 9
+  .bots give Kevynqf 272147 1 0 6652;12846;13668 10
+  .bots give Kevynqf 272148 1 0 6652;12842;13668 11
+  .bots give Kevynqf 274493 1 0 6652;12842 12
+  .bots give Kevynqf 251785 1 0 6652;12842 13
+  .bots give Kevynqf 271487 1 0 1571;6652;12845 14
+  .bots give Kevynqf 272278 1 0 6652;12846 15
+
+bot Jaysonqf human male monk mistweaver
+  spec mistweaver
+  .bots give Jaysonqf 271519 1 0 1571;6652;12849;13692;13696;13698 0
+  .bots give Jaysonqf 272229 1 0 6652;12846;13668 1
+  .bots give Jaysonqf 271517 1 0 1587;6652;12854;13440;13694;13697 2
+  .bots give Jaysonqf 271522 1 0 6652;12846;13690;13698 4
+  .bots give Jaysonqf 271516 1 0 1564;6652;12843;13696 5
+  .bots give Jaysonqf 271518 1 0 1564;6652;12843;13440;13693;13698 6
+  .bots give Jaysonqf 244569 1 0 8793;8960;12214;12384;12497;13667;13751;13836;14001 7
+  .bots give Jaysonqf 244576 1 0 8790;12214;12497;12715;13667;13696;13751;13835;14001 8
+  .bots give Jaysonqf 271520 1 0 6652;12844;13440;13691;13697 9
+  .bots give Jaysonqf 240949 1 0 8792;12214;12497;13667;13751;13836;14001 10
+  .bots give Jaysonqf 159459 1 0 6652;12699;12843;13440;13668 11
+  .bots give Jaysonqf 274495 1 0 6652;12842 12
+  .bots give Jaysonqf 273796 1 0 6652;12699;12843;13440 13
+  .bots give Jaysonqf 251190 1 0 6652;12699;12842;13440;13662 14
+  .bots give Jaysonqf 245770 1 0 8793;8960;12214;12497;13640;13667;13751;13836;14004 15
+
+bot Hrwarrqf haranir alliance male warrior fury
+  spec fury
+  .bots give Hrwarrqf 271456 1 0 6652;12842;13440;13692;13696;13698 0
+  .bots give Hrwarrqf 273781 1 0 40;12699;12846;13440;13668 1
+  .bots give Hrwarrqf 271454 1 0 6652;12849;13440;13694;13697 2
+  .bots give Hrwarrqf 271459 1 0 43;12844;13440;13690;13698 4
+  .bots give Hrwarrqf 268259 1 0 6652;12846;13333;13662;13696 5
+  .bots give Hrwarrqf 273776 1 0 6652;11215;12699;12835;13662 6
+  .bots give Hrwarrqf 193728 1 0 6652;12699;12843;13440;13662 7
+  .bots give Hrwarrqf 237834 1 0 8793;12214;12497;13667;13696;13751;13836;14001 8
+  .bots give Hrwarrqf 271457 1 0 6652;12846;13440;13691;13697 9
+  .bots give Hrwarrqf 272147 1 0 6652;12841;13668 10
+  .bots give Hrwarrqf 158366 1 0 6652;12699;12843;13440;13668 11
+  .bots give Hrwarrqf 250245 1 0 6652;12699;12846;13440 12
+  .bots give Hrwarrqf 250229 1 0 6652;12699;12846;13440 13
+  .bots give Hrwarrqf 156047 1 0 40;7756;8902;12699;12843;13662 14
+  .bots give Hrwarrqf 237839 1 0 8790;8960;12214;12497;12693;13751;13836;14001 15
+  .bots give Hrwarrqf 237831 1 0 8790;8960;12214;12384;12497;13751;13836;14001 16
+
+bot Hrdruidqf haranir alliance male druid balance
+  spec balance
+  .bots give Hrdruidqf 271528 1 0 6652;12846;13440;13692;13696;13698 0
+  .bots give Hrdruidqf 268265 1 0 6652;12854;13334;13668;13987 1
+  .bots give Hrdruidqf 271526 1 0 6652;12846;13694;13697 2
+  .bots give Hrdruidqf 271531 1 0 6652;12846;13690;13698 4
+  .bots give Hrdruidqf 272245 1 0 6652;12841;13662;13696 5
+  .bots give Hrdruidqf 271527 1 0 6652;12846;13693;13698 6
+  .bots give Hrdruidqf 271530 1 0 43;12846 7
+  .bots give Hrdruidqf 272246 1 0 6652;12843;13662;13696 8
+  .bots give Hrdruidqf 271529 1 0 6652;12846;13691;13697 9
+  .bots give Hrdruidqf 272147 1 0 6652;12846;13668 10
+  .bots give Hrdruidqf 272150 1 0 6652;12846;13668 11
+  .bots give Hrdruidqf 270164 1 0 6652;12846;13333;13696 12
+  .bots give Hrdruidqf 273796 1 0 6652;12699;12838;13439 13
+  .bots give Hrdruidqf 271523 1 0 1574;6652;12850;13334 14
+  .bots give Hrdruidqf 272270 1 0 6652;12846 15
+  .bots give Hrdruidqf 272275 1 0 6652;12846 16
+
+bot Zenetqf dracthyr alliance male evoker preservation
+  spec preservation
+  .bots give Zenetqf 271501 1 0 6652;12846;13692;13696;13698 0
+  .bots give Zenetqf 251173 1 0 6652;12699;12846;13440;13668 1
+  .bots give Zenetqf 271499 1 0 6652;12846;13440;13694;13697 2
+  .bots give Zenetqf 271504 1 0 6652;12827;13332;13690;13698 4
+  .bots give Zenetqf 244581 1 0 8790;8960;12214;12384;12497;13667;13696;13751;13836;14001 5
+  .bots give Zenetqf 271500 1 0 6652;12846;13693;13698 6
+  .bots give Zenetqf 159388 1 0 6652;12699;12845;13440;13662 7
+  .bots give Zenetqf 159380 1 0 6652;12699;12846;13440;13662;13696 8
+  .bots give Zenetqf 271502 1 0 6652;12846;13440;13691;13697 9
+  .bots give Zenetqf 162544 1 0 6652;12699;12846;13440;13668 10
+  .bots give Zenetqf 251148 1 0 6652;12699;12846;13440;13668 11
+  .bots give Zenetqf 270162 1 0 40;12838;13333 12
+  .bots give Zenetqf 270164 1 0 6652;12838;13333 13
+  .bots give Zenetqf 268248 1 0 42;12849;13334;13662 14
+  .bots give Zenetqf 158369 1 0 6652;12701;12841;13440 15
+  .bots give Zenetqf 268197 1 0 40;12850;13334 16
+
+bot Kozalqf dracthyr alliance male evoker devastation
+  spec devastation
+  .bots give Kozalqf 244579 1 0 8791;8960;12214;12384;12497;13667;13696;13751;13836;14001 0
+  .bots give Kozalqf 272229 1 0 6652;12838;13668 1
+  .bots give Kozalqf 271499 1 0 6652;12846;13694;13697 2
+  .bots give Kozalqf 271504 1 0 6652;12846;13690;13698 4
+  .bots give Kozalqf 251155 1 0 6652;12699;12846;13440;13662;13696 5
+  .bots give Kozalqf 271500 1 0 6652;12846;13693;13698 6
+  .bots give Kozalqf 159371 1 0 6652;12699;12843;13440;13662 7
+  .bots give Kozalqf 159380 1 0 41;12699;12843;13440;13662;13696 8
+  .bots give Kozalqf 271502 1 0 6652;12846;13691;13697 9
+  .bots give Kozalqf 252258 1 0 6652;12699;12843;13440;13668 10
+  .bots give Kozalqf 273792 1 0 42;12699;12842;13440;13668 11
+  .bots give Kozalqf 273796 1 0 6652;12846 12
+  .bots give Kozalqf 270167 1 0 6652;12846;13334 13
+  .bots give Kozalqf 272225 1 0 6652;12841;13662 14
+  .bots give Kozalqf 273778 1 0 6652;12854 15
+  .bots give Kozalqf 245769 1 0 8790;8960;12214;12497;12693;13667;13751;13835;14001 16
+
+bot Wgwarrqf worgen male warrior arms
+  spec arms
+  .bots give Wgwarrqf 271456 1 0 6652;12838;13333;13692;13696;13698 0
+  .bots give Wgwarrqf 272229 1 0 6652;12846;13668 1
+  .bots give Wgwarrqf 271454 1 0 6652;12845;13694;13697 2
+  .bots give Wgwarrqf 271459 1 0 6652;12846;13440;13690;13698 4
+  .bots give Wgwarrqf 272261 1 0 6652;12841;13662;13696 5
+  .bots give Wgwarrqf 271455 1 0 1561;6652;12838;13333;13693;13698;13708 6
+  .bots give Wgwarrqf 237828 1 0 8790;8960;12214;12384;12497;13667;13751;13836;14001 7
+  .bots give Wgwarrqf 272262 1 0 6652;12843;13662;13696 8
+  .bots give Wgwarrqf 271457 1 0 6652;12846;13691;13697 9
+  .bots give Wgwarrqf 252258 1 0 6652;12699;12846;13440;13668 10
+  .bots give Wgwarrqf 273792 1 0 6652;12699;12849;13440;13668 11
+  .bots give Wgwarrqf 273796 1 0 6652;12699;12846;13440 12
+  .bots give Wgwarrqf 273796 1 0 42;12699;12850;13440 13
+  .bots give Wgwarrqf 275523 1 0 6652;12833;13662 14
+  .bots give Wgwarrqf 237846 1 0 8790;8960;12214;12497;13667;13751;13771;13836;14004 15
+
+bot Wghuntqf worgen male hunter survival
+  spec survival
+  .bots give Wghuntqf 271492 1 0 6652;12838;13439;13692;13696;13698 0
+  .bots give Wghuntqf 251234 1 0 6652;12699;12838;13439;13668 1
+  .bots give Wghuntqf 271490 1 0 6652;12846;13334;13694;13697 2
+  .bots give Wghuntqf 271495 1 0 1574;6652;12846;13334;13690;13698 4
+  .bots give Wghuntqf 272253 1 0 6652;12846;13662;13696 5
+  .bots give Wghuntqf 271491 1 0 6652;12849;13334;13693;13698 6
+  .bots give Wghuntqf 272248 1 0 6652;12846;13662 7
+  .bots give Wghuntqf 276532 1 0 12838;13662;13696 8
+  .bots give Wghuntqf 271493 1 0 41;12846;13691;13697 9
+  .bots give Wghuntqf 272149 1 0 6652;12838;13668 10
+  .bots give Wghuntqf 272148 1 0 12846;13668 11
+  .bots give Wghuntqf 270175 1 0 6652;12846;13333 12
+  .bots give Wghuntqf 251785 1 0 6652;12846 13
+  .bots give Wghuntqf 272225 1 0 6652;12846;13662 14
+  .bots give Wghuntqf 268215 1 0 6652;12846;13333;13846 15
+
+bot Wgdruidqf worgen male druid balance
+  spec balance
+  .bots give Wgdruidqf 271528 1 0 6652;12846;13692;13696;13698 0
+  .bots give Wgdruidqf 272229 1 0 40;12834;13668 1
+  .bots give Wgdruidqf 271526 1 0 6652;12846;13694;13697 2
+  .bots give Wgdruidqf 271531 1 0 6652;12846;13690;13698 4
+  .bots give Wgdruidqf 272245 1 0 6652;12846;13662;13696 5
+  .bots give Wgdruidqf 271527 1 0 41;12846;13693;13698 6
+  .bots give Wgdruidqf 272240 1 0 40;12838;13662 7
+  .bots give Wgdruidqf 272246 1 0 6652;12846;13662;13696 8
+  .bots give Wgdruidqf 271529 1 0 6652;12846;13691;13697 9
+  .bots give Wgdruidqf 272147 1 0 6652;12846;13668 10
+  .bots give Wgdruidqf 272150 1 0 6652;12841;13668 11
+  .bots give Wgdruidqf 270164 1 0 6652;12838;13333 12
+  .bots give Wgdruidqf 274493 1 0 6652;12846 13
+  .bots give Wgdruidqf 272230 1 0 6652;12841;13662 14
+  .bots give Wgdruidqf 271092 1 0 6652;12853;13334 15
+  .bots give Wgdruidqf 272275 1 0 6652;12846 16
+
+bot Wgmageqf worgen male mage arcane
+  spec arcane
+  .bots give Wgmageqf 271564 1 0 6652;12846;13440;13692;13696;13698 0
+  .bots give Wgmageqf 268265 1 0 6652;12838;13333;13668;13987 1
+  .bots give Wgmageqf 271562 1 0 6652;12846;13694;13697 2
+  .bots give Wgmageqf 271567 1 0 6652;12846;13690;13698 4
+  .bots give Wgmageqf 272237 1 0 6652;12842;13662;13696 5
+  .bots give Wgmageqf 271563 1 0 6652;12846;13334;13693;13698 6
+  .bots give Wgmageqf 272232 1 0 6652;12842;13662 7
+  .bots give Wgmageqf 272238 1 0 6652;12846;13662;13696 8
+  .bots give Wgmageqf 271565 1 0 1574;6652;12846;13691;13697 9
+  .bots give Wgmageqf 251148 1 0 6652;12699;12845;13440;13668 10
+  .bots give Wgmageqf 272150 1 0 6652;12843;13668 11
+  .bots give Wgmageqf 250215 1 0 6652;12699;12846;13440 12
+  .bots give Wgmageqf 270164 1 0 6652;12846;13333 13
+  .bots give Wgmageqf 272225 1 0 6652;12842;13662 14
+  .bots give Wgmageqf 272266 1 0 6652;12846 15
+  .bots give Wgmageqf 272275 1 0 6652;12846 16
+
+bot Andersqf human male monk windwalker
+  spec windwalker
+  .bots give Andersqf 271519 1 0 1571;6652;12849;13692;13696;13698 0
+  .bots give Andersqf 272229 1 0 6652;12846;13668 1
+  .bots give Andersqf 271517 1 0 1587;6652;12854;13440;13694;13697 2
+  .bots give Andersqf 271522 1 0 6652;12846;13690;13698 4
+  .bots give Andersqf 271516 1 0 1564;6652;12843;13696 5
+  .bots give Andersqf 271518 1 0 1564;6652;12843;13440;13693;13698 6
+  .bots give Andersqf 244569 1 0 8793;8960;12214;12384;12497;13667;13751;13836;14001 7
+  .bots give Andersqf 244576 1 0 8790;12214;12497;12715;13667;13696;13751;13835;14001 8
+  .bots give Andersqf 271520 1 0 6652;12844;13440;13691;13697 9
+  .bots give Andersqf 240949 1 0 8792;12214;12497;13667;13751;13836;14001 10
+  .bots give Andersqf 159459 1 0 6652;12699;12843;13440;13668 11
+  .bots give Andersqf 270164 1 0 6652;12846;13333 12
+  .bots give Andersqf 273796 1 0 6652;12699;12843;13440 13
+  .bots give Andersqf 251190 1 0 6652;12699;12842;13440;13662 14
+  .bots give Andersqf 268215 1 0 6652;12846;13333;13846 15
+
+bot Argyllqf dwarf male shaman elemental
+  spec elemental
+  .bots give Argyllqf 271483 1 0 1561;6652;12842;13440;13692;13696;13698 0
+  .bots give Argyllqf 272229 1 0 6652;12844;13668 1
+  .bots give Argyllqf 271481 1 0 6652;12846;13694;13697 2
+  .bots give Argyllqf 271486 1 0 6652;12846;13690;13698 4
+  .bots give Argyllqf 272253 1 0 6652;12845;13662;13696 5
+  .bots give Argyllqf 271482 1 0 6652;12843;13334;13693;13698 6
+  .bots give Argyllqf 272248 1 0 6652;12846;13662 7
+  .bots give Argyllqf 272254 1 0 6652;12844;13662;13696 8
+  .bots give Argyllqf 271484 1 0 6652;12844;13691;13697 9
+  .bots give Argyllqf 272147 1 0 6652;12844;13668 10
+  .bots give Argyllqf 272148 1 0 6652;12842;13668 11
+  .bots give Argyllqf 270167 1 0 6652;12844;13333 12
+  .bots give Argyllqf 274495 1 0 6652;12843 13
+  .bots give Argyllqf 251190 1 0 6652;12699;12844;13440;13662 14
+  .bots give Argyllqf 272266 1 0 6652;12846 15
+  .bots give Argyllqf 272276 1 0 6652;12846 16
+
+bot Joelqf human male warlock affliction
+  spec affliction
+  .bots give Joelqf 271546 1 0 6652;12846;13692;13696;13698 0
+  .bots give Joelqf 272228 1 0 6652;12845;13668 1
+  .bots give Joelqf 271544 1 0 1558;6652;12841;13694;13697 2
+  .bots give Joelqf 271549 1 0 1574;6652;12846;13690;13698 4
+  .bots give Joelqf 272237 1 0 6652;12842;13662;13696 5
+  .bots give Joelqf 271545 1 0 1574;6652;12846;13693;13698 6
+  .bots give Joelqf 272232 1 0 6652;12838;13662 7
+  .bots give Joelqf 272238 1 0 6652;12842;13662;13696 8
+  .bots give Joelqf 271547 1 0 6652;12842;13691;13697 9
+  .bots give Joelqf 272150 1 0 6652;12846;13668 10
+  .bots give Joelqf 251513 1 0 8960;12214;12497;13667;13751;13836;14001 11
+  .bots give Joelqf 251792 1 0 6652;12846 12
+  .bots give Joelqf 274493 1 0 6652;12844 13
+  .bots give Joelqf 272226 1 0 6652;12846;13662 14
+  .bots give Joelqf 272266 1 0 6652;12846 15
+  .bots give Joelqf 272275 1 0 6652;12846 16
+
+bot Gunnarqf human male paladin retribution
+  spec retribution
+  .bots give Gunnarqf 271465 1 0 6652;12846;13692;13696;13698 0
+  .bots give Gunnarqf 272229 1 0 6652;12846;13668 1
+  .bots give Gunnarqf 271463 1 0 6652;12846;13694;13697 2
+  .bots give Gunnarqf 271468 1 0 6652;12846;13690;13698 4
+  .bots give Gunnarqf 272261 1 0 6652;12846;13662;13696 5
+  .bots give Gunnarqf 271464 1 0 6652;12846;13693;13698 6
+  .bots give Gunnarqf 272256 1 0 6652;12846;13662 7
+  .bots give Gunnarqf 272262 1 0 6652;12846;13662;13696 8
+  .bots give Gunnarqf 271466 1 0 6652;12846;13691;13697 9
+  .bots give Gunnarqf 272150 1 0 6652;12842;13668 10
+  .bots give Gunnarqf 272149 1 0 6652;12846;13668 11
+  .bots give Gunnarqf 274493 1 0 6652;12846 12
+  .bots give Gunnarqf 265657 1 0 6652;12846 13
+  .bots give Gunnarqf 272225 1 0 6652;12843;13662 14
+  .bots give Gunnarqf 237846 1 0 8791;12214;12497;12715;13751;13836;14004 15
+
+bot Korbanqf human male priest discipline
+  spec discipline
+  .bots give Korbanqf 271555 1 0 6652;12846;13692;13696;13698 0
+  .bots give Korbanqf 272228 1 0 40;11215;12835;13668 1
+  .bots give Korbanqf 271553 1 0 6652;12849;13334;13694;13697 2
+  .bots give Korbanqf 271558 1 0 6652;12838;13690;13698 4
+  .bots give Korbanqf 268232 1 0 6652;12849;13334;13662;13696 5
+  .bots give Korbanqf 271554 1 0 6652;12846;13334;13693;13698 6
+  .bots give Korbanqf 272232 1 0 6652;12846;13662 7
+  .bots give Korbanqf 272238 1 0 6652;12841;13662;13695 8
+  .bots give Korbanqf 271556 1 0 6652;12846;13691;13697 9
+  .bots give Korbanqf 171699 1 0 7756;8902;12699;12845;13668 10
+  .bots give Korbanqf 272148 1 0 6652;11215;12838;13668 11
+  .bots give Korbanqf 274493 1 0 6652;12844 12
+  .bots give Korbanqf 274493 1 0 6652;12838 13
+  .bots give Korbanqf 259360 1 0 6652;12830;13662 14
+  .bots give Korbanqf 272273 1 0 6652;12846 15
+
+bot Elrondqf nightelf male demonhunter vengeance
+  spec vengeance
+  .bots give Elrondqf 271537 1 0 6652;12850;13334;13692;13696;13698;13847 0
+  .bots give Elrondqf 268265 1 0 6652;12851;13334;13668;13987 1
+  .bots give Elrondqf 271535 1 0 6652;12849;13440;13694;13697 2
+  .bots give Elrondqf 271540 1 0 1558;12841;13690;13698 4
+  .bots give Elrondqf 244573 1 0 8793;8960;12214;12384;12497;13696;13751;14001 5
+  .bots give Elrondqf 271536 1 0 6652;12846;13334;13693;13698 6
+  .bots give Elrondqf 272240 1 0 6652;12841;13662 7
+  .bots give Elrondqf 268240 1 0 6652;12841;13334;13662;13696 8
+  .bots give Elrondqf 271538 1 0 1574;6652;12846;13334;13691;13697 9
+  .bots give Elrondqf 251148 1 0 6652;12699;12838;13439;13668 10
+  .bots give Elrondqf 251136 1 0 6652;12699;12846;13440;13668 11
+  .bots give Elrondqf 270164 1 0 6652;12854;13334 12
+  .bots give Elrondqf 250215 1 0 6652;12846 13
+  .bots give Elrondqf 279217 1 0 6652;12838;13662 14
+  .bots give Elrondqf 237840 1 0 8793;8960;12214;12497;13667;13751;13771;13836;14001 15
+  .bots give Elrondqf 272277 1 0 6652;12846 16
+
+bot Keelorqf voidelf male mage frost
+  spec frost
+  .bots give Keelorqf 271564 1 0 6652;12846;13440;13692;13696;13698 0
+  .bots give Keelorqf 268265 1 0 6652;12838;13333;13668;13987 1
+  .bots give Keelorqf 271562 1 0 6652;12846;13694;13697 2
+  .bots give Keelorqf 271567 1 0 6652;12846;13690;13698 4
+  .bots give Keelorqf 272237 1 0 6652;12842;13662;13696 5
+  .bots give Keelorqf 271563 1 0 6652;12846;13334;13693;13698 6
+  .bots give Keelorqf 272232 1 0 6652;12842;13662 7
+  .bots give Keelorqf 272238 1 0 6652;12846;13662;13696 8
+  .bots give Keelorqf 271565 1 0 1574;6652;12846;13691;13697 9
+  .bots give Keelorqf 251148 1 0 6652;12699;12845;13440;13668 10
+  .bots give Keelorqf 272150 1 0 6652;12843;13668 11
+  .bots give Keelorqf 250215 1 0 6652;12699;12846;13440 12
+  .bots give Keelorqf 270164 1 0 6652;12846;13333 13
+  .bots give Keelorqf 272225 1 0 6652;12842;13662 14
+  .bots give Keelorqf 272266 1 0 6652;12846 15
+  .bots give Keelorqf 272275 1 0 6652;12846 16
+
+bot Maddoxqf human male rogue outlaw
+  spec outlaw
+  .bots give Maddoxqf 271510 1 0 6652;12846;13692;13696;13698 0
+  .bots give Maddoxqf 272229 1 0 6652;12846;13668 1
+  .bots give Maddoxqf 271508 1 0 6652;12846;13694;13697 2
+  .bots give Maddoxqf 271513 1 0 6652;12846;13690;13698 4
+  .bots give Maddoxqf 275513 1 0 6652;12844;13662;13696 5
+  .bots give Maddoxqf 271509 1 0 6652;12846;13693;13698 6
+  .bots give Maddoxqf 251153 1 0 6652;12699;12838;13440;13662 7
+  .bots give Maddoxqf 272246 1 0 6652;12843;13662;13696 8
+  .bots give Maddoxqf 271511 1 0 6652;12846;13691;13697 9
+  .bots give Maddoxqf 279010 1 0 6652;12838;13668 10
+  .bots give Maddoxqf 272150 1 0 6652;12844;13668 11
+  .bots give Maddoxqf 274497 1 0 41;12838 12
+  .bots give Maddoxqf 248583 1 0 6652;12844;13183 13
+  .bots give Maddoxqf 272230 1 0 6652;12842;13662 14
+  .bots give Maddoxqf 268209 1 0 6652;12846;13333 15
+  .bots give Maddoxqf 275535 1 0 6652;12844 16
+
+bot Benesqf human male paladin retribution
+  spec retribution
+  .bots give Benesqf 271465 1 0 6652;12846;13692;13696;13698 0
+  .bots give Benesqf 272229 1 0 6652;12846;13668 1
+  .bots give Benesqf 271463 1 0 6652;12846;13694;13697 2
+  .bots give Benesqf 271468 1 0 6652;12846;13690;13698 4
+  .bots give Benesqf 272261 1 0 6652;12846;13662;13696 5
+  .bots give Benesqf 271464 1 0 6652;12846;13693;13698 6
+  .bots give Benesqf 272256 1 0 6652;12846;13662 7
+  .bots give Benesqf 272262 1 0 6652;12846;13662;13696 8
+  .bots give Benesqf 271466 1 0 6652;12846;13691;13697 9
+  .bots give Benesqf 272150 1 0 6652;12842;13668 10
+  .bots give Benesqf 272149 1 0 6652;12846;13668 11
+  .bots give Benesqf 274493 1 0 6652;12846 12
+  .bots give Benesqf 265657 1 0 6652;12846 13
+  .bots give Benesqf 272225 1 0 6652;12843;13662 14
+  .bots give Benesqf 237846 1 0 8791;12214;12497;12715;13751;13836;14004 15
+
+bot Gregoryqf human male hunter marksmanship
+  spec marksmanship
+  .bots give Gregoryqf 271492 1 0 6652;12846;13440;13692;13696;13698 0
+  .bots give Gregoryqf 272229 1 0 6652;12846;13668 1
+  .bots give Gregoryqf 271490 1 0 6652;12846;13694;13697 2
+  .bots give Gregoryqf 271495 1 0 6652;12846;13690;13698 4
+  .bots give Gregoryqf 272253 1 0 6652;12844;13662;13696 5
+  .bots give Gregoryqf 271491 1 0 6652;12846;13693;13698 6
+  .bots give Gregoryqf 272248 1 0 6652;12846;13662 7
+  .bots give Gregoryqf 272254 1 0 6652;12846;13662;13696 8
+  .bots give Gregoryqf 271493 1 0 6652;12846;13691;13697 9
+  .bots give Gregoryqf 272147 1 0 6652;12846;13668 10
+  .bots give Gregoryqf 272148 1 0 6652;12842;13668 11
+  .bots give Gregoryqf 274493 1 0 6652;12842 12
+  .bots give Gregoryqf 251785 1 0 6652;12842 13
+  .bots give Gregoryqf 271487 1 0 1571;6652;12845 14
+  .bots give Gregoryqf 272278 1 0 6652;12846 15
