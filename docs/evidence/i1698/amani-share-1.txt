@@ -1,0 +1,48 @@
+encounter 1: damage to Restless Amani 16511664
+role        share%  retail%
+ranged        75.0     46.2
+melee         12.4     24.3
+pet/other      8.5     13.1
+tank           3.0      5.4
+healer         1.1      2.8
+
+per player (name, role, share%)
+  Wgmageka       ranged      15.0
+  Gregoryka      ranged      11.4
+  Keelorka       ranged       9.5
+  Joelka         ranged       8.6
+  Argyllka       ranged       6.3
+  Yveska         ranged       5.5
+  Kevynka        ranged       5.5
+  Wgdruidka      ranged       5.1
+  Kozalka        ranged       4.3
+  Agdemka        pet/other    3.7
+  Sarsamka       ranged       3.7
+  Anderska       melee        3.6
+  Hrwarrka       melee        2.8
+  Argyllka       pet/other    2.5
+  Halseyka       tank         2.3
+  Gunnarka       melee        2.1
+  Beneska        melee        1.5
+  Wgwarrka       melee        1.4
+  Morgrenka      pet/other    1.0
+  Jaysonka       healer       0.9
+  Kevynka        pet/other    0.9
+  Elrondka       tank         0.7
+  Wghuntka       melee        0.5
+  Maddoxka       melee        0.5
+  Wghuntka       pet/other    0.5
+  Fanleyka       healer       0.2
+  Morgrenka      melee        0.1
+  Agdemka        healer       0.1
+
+crowd control cast at Restless Amani (rotation cast_verified / cast_unverified rows with an Amani target)
+  Curse of Exhaustion    Joelka         cast_verified    6
+  Curse of Exhaustion    Yveska         cast_verified    6
+  Entangling Roots       Sarsamka       cast_verified    3
+  Entangling Roots       Wgdruidka      cast_verified    1
+  Hammer of Justice      Beneska        cast_verified    2
+  Hammer of Justice      Gunnarka       cast_verified    2
+  Storm Bolt             Hrwarrka       cast_verified    3
+  Storm Bolt             Wgwarrka       cast_verified    3
+per spell: {'Curse of Exhaustion': 12, 'Entangling Roots': 4, 'Hammer of Justice': 4, 'Storm Bolt': 6}
