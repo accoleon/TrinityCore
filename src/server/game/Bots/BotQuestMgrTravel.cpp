@@ -3009,8 +3009,6 @@ bool BotQuestMgr::WalkRowFlyClamp(Player* bot, State const& state, float& x, flo
 
 namespace
 {
-    /// A trip serves the step's NPC when its target lies within this of the step's point.
-    constexpr float INTERACT_STEP_POINT_YD = 40.0f;
     /// The landing beside the step's NPC is this much inside BOT_INTERACT_RANGE.
     constexpr float INTERACT_LAND_MARGIN_YD = 0.5f;
 }
@@ -3081,13 +3079,22 @@ BotMoveOutcome BotQuestMgr::MoveToArriving(Player* bot, State& state, float x, f
     bool const farWalkRow = allowFly && current && current->ForceWalk && !current->NoTravel && WalkRowFlyClamp(bot, state, flyX, flyY, flyZ);
     // A talk, accept or turn-in step's NPC: a trip to the step's point may land beside the NPC (TryFlyTo).
     BotFlightInteract interactNpc;
-    bool const interactStep = current && current->NpcId && !current->NoTravel && !current->ForceWalk
-        && (current->Action == BotGuideAction::Talk || current->Action == BotGuideAction::Accept || current->Action == BotGuideAction::TurnIn)
-        && current->HasCoordinate() && current->HasMapId && current->MapId == bot->GetMapId()
-        && std::hypot(x - current->WorldX, y - current->WorldY) <= INTERACT_STEP_POINT_YD;
+    if (current && !current->NoTravel && !current->ForceWalk)
+    {
+        if (current->Action == BotGuideAction::Talk || current->Action == BotGuideAction::Accept || current->Action == BotGuideAction::TurnIn)
+        {
+            if (current->NpcId)
+                interactNpc.Entries.push_back(current->NpcId);
+            else if (current->Action == BotGuideAction::Accept)
+                interactNpc.Entries = sBotGuideMgr->GetQuestStarters(current->QuestId);
+            else if (current->Action == BotGuideAction::TurnIn)
+                for (auto const& [quest, entry] : sObjectMgr->GetCreatureQuestInvolvedRelationReverseBounds(current->QuestId))
+                    interactNpc.Entries.push_back(entry);
+        }
+    }
+    bool const interactStep = !interactNpc.Entries.empty();
     if (interactStep)
     {
-        interactNpc.Entry = current->NpcId;
         interactNpc.RangeYd = BOT_INTERACT_RANGE - INTERACT_LAND_MARGIN_YD;
         if (allowFly && sBotTravelMgr->AtInteractLanding(bot, flyX, flyY))
         {
