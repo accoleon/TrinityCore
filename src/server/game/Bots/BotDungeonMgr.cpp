@@ -3450,8 +3450,9 @@ bool BotDungeonMgr::TryNavLinkApproach(Player* bot, float tx, float ty, float tz
         for (NavLink const& l : map->second)
             if (l.Id == a.LinkId)
                 useLink = l.UseType != 0;
-        // A changed target leaves the link open and is probed at once.
-        if (chaseChanged)
+        // A changed target leaves the link open and is probed at once; so does a chain approach whose time ran
+        // out (a fight on a long walk across the venom hall), which plans again from where the bot stands.
+        if (chaseChanged || a.Chain)
             _navApproachProbeMs.erase(bot->GetGUID());
         else if (toMouth > a.Radius && !useLink)
             _navLinkCooldown[bot->GetGUID()][a.LinkId] = now + cooldownMs;
@@ -3776,7 +3777,26 @@ bool BotDungeonMgr::TryNavLinkCross(Player* bot, float tx, float ty, float tz, c
     // when the truncated path makes no net progress toward the target (the
     // reference's own rule); NORMAL never commits.
     bool commit = false;
-    if (!reachable || (type & (PATHFIND_NOPATH | PATHFIND_BLANK | PATHFIND_FARFROMPOLY)))
+    // A target on another navmesh island: the chain of links that joins the two islands (PlanNavChain) decides. The
+    // link is taken when it is the chain's first crossing and its near mouth is the one the bot stands in, and never
+    // otherwise: a bot that has just crossed the west bridge from Mor'zahi's Tomb floor stands in the bridge's far mouth,
+    // its walk toward Sszorak ends no nearer, and the rules below would take the bridge back.
+    std::string chainTrail;
+    bool chainDecides = false;
+    if (type != PATHFIND_NORMAL && !(reason && std::string(reason) == "chase"))
+    {
+        NavChainHop hop;
+        uint32 hops = 0;
+        if (PlanNavChain(bot, map->second, tx, ty, tz, hop, hops, chainTrail))
+        {
+            chainDecides = true;
+            commit = hop.Link == chosen && std::fabs(hop.Nx - nearX) < 0.01f && std::fabs(hop.Ny - nearY) < 0.01f
+                && std::fabs(hop.Nz - nearZ) < 0.01f;
+        }
+        if (!commit)
+            chainTrail.clear();
+    }
+    if (!chainDecides && (!reachable || (type & (PATHFIND_NOPATH | PATHFIND_BLANK | PATHFIND_FARFROMPOLY))))
     {
         commit = true;
         // A `use` link is not a free hop: with no path from here, the bot uses it only when the far mouth gets it
@@ -3793,7 +3813,7 @@ bool BotDungeonMgr::TryNavLinkCross(Player* bot, float tx, float ty, float tz, c
             commit = farGap < std::sqrt(sx * sx + sy * sy + sz * sz) - 1.0f;
         }
     }
-    else if (type & PATHFIND_INCOMPLETE)
+    else if (!chainDecides && (type & PATHFIND_INCOMPLETE))
     {
         G3D::Vector3 const& end = path.GetActualEndPosition();
         float const sx = bx - tx, sy = by - ty, sz = bz - tz;
@@ -3826,22 +3846,6 @@ bool BotDungeonMgr::TryNavLinkCross(Player* bot, float tx, float ty, float tz, c
                 commit = farGap < endDist - 1.0f;
             }
         }
-    }
-
-    // A target on another navmesh island: the link is taken when it is the first crossing of the chain that joins
-    // the two islands (PlanNavChain), and its near mouth is the one the bot stands in. The far side's own walk may end
-    // no nearer the target than the bot's (Mor'zahi's Tomb floor: the west bridge's far side is the venom hall, whose
-    // walk toward Sszorak ends at the causeway's mouth).
-    std::string chainTrail;
-    if (!commit && type != PATHFIND_NORMAL && !(reason && std::string(reason) == "chase"))
-    {
-        NavChainHop hop;
-        uint32 hops = 0;
-        if (PlanNavChain(bot, map->second, tx, ty, tz, hop, hops, chainTrail) && hop.Link == chosen
-            && std::fabs(hop.Nx - nearX) < 0.01f && std::fabs(hop.Ny - nearY) < 0.01f && std::fabs(hop.Nz - nearZ) < 0.01f)
-            commit = true;
-        else
-            chainTrail.clear();
     }
 
     if (!commit)
