@@ -2753,6 +2753,39 @@ class spell_warr_protection_12_1_class_set_ravager : public SpellScript
     }
 };
 
+// 1269314 - Master of Warfare: a single-target melee ability the warrior uses (not a triggered strike; the Execute damage
+// 260798 counts) upgrades Slam to Heroic Strike (1269391) by chance, never while the upgrade is up. The chance is not in the
+// spell data (ProcChance 101): SimulationCraft's midnight warrior module rolls 15% times the attempts since the last upgrade.
+class spell_warr_master_of_warfare : public AuraScript
+{
+    static constexpr uint32 UPGRADE = 1269391;
+    static constexpr uint32 EXECUTE_DAMAGE = 260798;
+    static constexpr int32 CHANCE_STEP = 15;
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        Spell const* procSpell = eventInfo.GetProcSpell();
+        if (!procSpell || GetTarget()->HasAura(UPGRADE))
+            return false;
+        if (procSpell->IsTriggered() && procSpell->GetSpellInfo()->Id != EXECUTE_DAMAGE)
+            return false;
+        ++_attempts;
+        if (!roll_chance(std::min(100, CHANCE_STEP * _attempts)))
+            return false;
+        TC_LOG_DEBUG("spells.warrior", "Master of Warfare: {} spell {} upgrades Slam after {} attempts", GetTarget()->GetName(),
+            procSpell->GetSpellInfo()->Id, _attempts);
+        _attempts = 0;
+        return true;
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_warr_master_of_warfare::CheckProc);
+    }
+
+    int32 _attempts = 0;
+};
+
 void AddSC_warrior_spell_scripts()
 {
     RegisterSpellScript(spell_warr_anger_management_proc);
@@ -2797,6 +2830,7 @@ void AddSC_warrior_spell_scripts()
     RegisterSpellScript(spell_warr_meat_cleaver_damage_bonus);
     RegisterSpellScript(spell_warr_meat_cleaver_damage_bonus_thunder_clap);
     RegisterSpellScript(spell_warr_mortal_strike);
+    RegisterSpellScript(spell_warr_master_of_warfare);
     RegisterSpellScript(spell_warr_arms_12_1_class_set_2pc_slam);
     RegisterSpellScript(spell_warr_12_1_class_set_spent_buff);
     RegisterSpellScript(spell_warr_fury_12_1_class_set_2pc);

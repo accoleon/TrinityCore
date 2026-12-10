@@ -31,8 +31,10 @@ when knows(184364) and self_level >= 10 and ready(184364) and in_combat and self
 when knows(6673) and self_level >= 10 and ready(6673) and in_combat and not own_aura_up(6673) and not weapon_imbued(6673) and not poison_class_up(6673) and not heal_not_needed(6673) and not dot_still_running(6673) -> cast 6673
 # Single target after SimulationCraft's midnight slayer_st / slayer_execute lists: Sweeping Strikes on two or more targets,
 # Avatar, Execute at two Sudden Death 52437 stacks, Colossus Smash, Bladestorm inside Colossus Smash 208086 or Avatar,
-# the upgraded Slam (Master of Warfare 1269391: Heroic Strike), Mortal Strike, Execute on Sudden Death or in the execute
-# phase, Overpower, then Slam with the Rage Mortal Strike does not need. Ravager 228920 and Demolish 436358 when talented.
+# Mortal Strike, Execute on Sudden Death or in the execute phase, the upgraded Slam (Master of Warfare 1269391: Heroic
+# Strike) with the Rage Mortal Strike does not need, Overpower, then Slam. SimulationCraft puts Heroic Strike above Mortal
+# Strike; here the upgrade is up after nearly every melee ability, so at that place it spends the Rage Mortal Strike needs.
+# Ravager 228920 and Demolish 436358 when talented.
 when knows(260708) and ready(260708) and in_combat and target_enemies_within(8) >= 2 -> cast 260708
 when knows(107574) and ready(107574) and in_combat and victim and not has_aura(107574) -> cast 107574 self
 when knows(228920) and ready(228920) and in_combat and victim -> cast 228920 victim
@@ -41,10 +43,10 @@ when knows(167105) and ready(167105) and in_combat and victim -> cast 167105 vic
 when knows(262161) and ready(262161) and in_combat and victim -> cast 262161 victim
 when knows(436358) and ready(436358) and in_combat and victim and target_aura(208086) -> cast 436358 victim
 when knows(227847) and ready(227847) and in_combat and victim and (target_aura(208086) or has_aura(107574)) -> cast 227847 victim
-when knows(1464) and ready(1464) and in_combat and victim and has_aura(1269391) and affordable(1464) -> cast 1464 victim
 when knows(12294) and ready(12294) and in_combat and victim and target_hp_pct < 20 and aura_stacks(386633) >= 2 and affordable(12294) -> cast 12294 victim
 when knows(12294) and ready(12294) and in_combat and victim and target_hp_pct >= 20 and affordable(12294) -> cast 12294 victim
 when knows(163201) and ready(163201) and in_combat and victim and (has_aura(52437) or target_hp_pct < 20) and affordable(163201) -> cast 163201 victim
+when knows(1464) and ready(1464) and in_combat and victim and has_aura(1269391) and power(1) >= 50 and affordable(1464) -> cast 1464 victim
 when knows(7384) and ready(7384) and in_combat and victim -> cast 7384 victim
 when knows(845) and ready(845) and in_combat and affordable(845) and target_enemies_within(8) >= 2 -> cast 845 victim
 when knows(1680) and ready(1680) and in_combat and affordable(1680) and target_enemies_within(8) >= 3 -> cast 1680
