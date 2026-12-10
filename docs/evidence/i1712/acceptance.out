@@ -1,0 +1,8 @@
+PASS  1  log  3 == 3  DungeonEncounter 3421\).*closed kill after
+PASS  2  log  0 == 0  DungeonEncounter 3421\).*closed wipe
+FAIL  3  log  0 >= 2  DungeonEncounter 3421\).*closed kill after ([0-9]{1,2}|1[0-9
+FAIL  4  log  2 == 3  DungeonEncounter 3421\).*closed kill after [0-9.]+ s: 25 pla
+PASS  5  log  0 == 0  evades, reset to
+PASS  6  db  2 == 2  SELECT COUNT(*) FROM creature_model_info WHERE DisplayID IN 
+PASS  7  db  1 == 1  SELECT COUNT(*) FROM updates WHERE name='2026_12_10_03_world
+check: 5 passed, 2 failed
