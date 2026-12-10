@@ -1,0 +1,16 @@
+# slice-i1734 console `.bots navpath Lumenhald <x> <y> <z>` (gen = the bot's PathGenerator answer; type 1 NORMAL, 4 INCOMPLETE)
+## from link 21's landing (-9003.3, 868.7, 64.9) (bot teleported there)
+navpath map 0 (-9003.3,868.7,64.9) -> (-9098.9,875.5,68.1)
+  gen : type=1 points=33 polys=24 end=(-9098.9,875.5,68.1) last=(-9098.9,875.5,68.1) nav=1190 sp=28,13#1233:f1a11/0.6 ep=28,12#6152:f1a11/0.2 np=24
+navpath map 0 (-9003.3,868.7,64.9) -> (-9096.6,877.2,68.1)
+  gen : type=1 points=32 polys=24 end=(-9096.6,877.2,68.1) last=(-9096.6,877.2,68.1)
+navpath map 0 (-9003.3,868.7,64.9) -> (-9054.8,884.9,71.4)
+  gen : type=1 points=24 polys=24 end=(-9056.3,885.6,69.3)
+## from the ledge (-9099.7, 845.9, 106.0) to the portal point
+navpath map 0 (-9099.7,845.9,106.0) -> (-9098.9,875.5,68.1)
+  wide: ... status=ok|partial searched=21057 npolys=9 reached=0
+  gen : type=4 points=11 polys=9 end=(-9100.5,840.3,97.6)
+## from the staged start (-9114.6, 836.6, 97.6) to link 21's top-floor pad
+navpath map 0 (-9114.6,836.6,97.6) -> (-9016.1,876.1,148.6)
+  prod: nodes=1024 maxpolys=74 ... status=ok|buffer_too_small searched=500 npolys=74 ... len=265.2 z=98.0..148.1 end=(-9011.2,869.3,148.1)
+  gen : type=4 points=70 polys=74 end=(-9011.2,869.3,147.8) left=8.4
