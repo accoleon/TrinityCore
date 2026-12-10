@@ -1,0 +1,7 @@
+db auth "SELECT COUNT(*) FROM account WHERE battlenet_account = 2 AND battlenet_index > 255" >= 29
+db auth "SELECT COUNT(*) FROM account WHERE username LIKE '2#%' AND battlenet_index IS NULL" == 0
+db auth "SELECT COUNT(*) FROM account WHERE battlenet_account = 1 AND battlenet_index IS NOT NULL" >= 2
+db auth "SELECT COUNT(*) FROM battlenet_accounts" == 2
+db auth "SELECT COLUMN_TYPE = 'smallint unsigned' FROM information_schema.columns WHERE table_schema='auth' AND table_name='account' AND column_name='battlenet_index'" == 1
+db auth "SELECT COUNT(*) FROM updates WHERE name LIKE '%auth_bnet_index_smallint%'" == 1
+log Bots.log "no free game account index" == 0
