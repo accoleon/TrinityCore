@@ -3486,8 +3486,74 @@ class spell_dru_akilzons_clarity : public AuraScript
     }
 };
 
+namespace BalanceEclipse
+{
+    static constexpr uint32 SolarEclipse         = 1233346;
+    static constexpr uint32 LunarEclipse         = 1233272;
+    static constexpr uint32 LunarOverride        = 1233353; // Solar Eclipse's button becomes Lunar Eclipse
+    static constexpr uint32 Starfire             = 194153;
+}
+
+// 1233346 - Solar Eclipse, 1233272 - Lunar Eclipse: enter the Eclipse (48517 / 48518)
+class spell_dru_eclipse_activate : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_DRUID_ECLIPSE_SOLAR_AURA, SPELL_DRUID_ECLIPSE_LUNAR_AURA });
+    }
+
+    void HandleAfterCast() const
+    {
+        Unit* caster = GetCaster();
+        bool const lunar = GetSpellInfo()->Id == BalanceEclipse::LunarEclipse;
+        caster->CastSpell(caster, lunar ? SPELL_DRUID_ECLIPSE_LUNAR_AURA : SPELL_DRUID_ECLIPSE_SOLAR_AURA, CastSpellExtraArgsInit{
+            .TriggerFlags = TRIGGERED_IGNORE_CAST_IN_PROGRESS | TRIGGERED_DONT_REPORT_CAST_ERROR,
+            .TriggeringSpell = GetSpell()
+        });
+        caster->CastSpell(caster, lunar ? SPELL_DRUID_ECLIPSE_VISUAL_LUNAR : SPELL_DRUID_ECLIPSE_VISUAL_SOLAR, TRIGGERED_FULL_MASK);
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_dru_eclipse_activate::HandleAfterCast);
+    }
+};
+
+// 194153 - Starfire, 190984 - Wrath: casting Starfire turns the Eclipse button to Lunar Eclipse, Wrath back to Solar
+class spell_dru_eclipse_mode : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ BalanceEclipse::LunarOverride });
+    }
+
+    bool Load() override
+    {
+        return GetCaster()->HasSpell(BalanceEclipse::SolarEclipse);
+    }
+
+    void HandleAfterCast() const
+    {
+        Unit* caster = GetCaster();
+        if (GetSpellInfo()->Id == BalanceEclipse::Starfire)
+        {
+            if (!caster->HasAura(BalanceEclipse::LunarOverride))
+                caster->CastSpell(caster, BalanceEclipse::LunarOverride, TRIGGERED_FULL_MASK);
+        }
+        else
+            caster->RemoveAurasDueToSpell(BalanceEclipse::LunarOverride);
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_dru_eclipse_mode::HandleAfterCast);
+    }
+};
+
 void AddSC_druid_spell_scripts()
 {
+    RegisterSpellScript(spell_dru_eclipse_activate);
+    RegisterSpellScript(spell_dru_eclipse_mode);
     RegisterSpellScript(spell_dru_abundance);
     RegisterSpellScript(spell_dru_astral_communion_celestial_alignment);
     RegisterSpellScript(spell_dru_astral_smolder);
