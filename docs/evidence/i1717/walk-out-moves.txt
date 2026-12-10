@@ -1,0 +1,33 @@
+# every Combat.encounter.move by why: count, min/max dest_z, dest_z = 0 count, path_type NOPATH(8) count
+why|n|min_z|max_z|zero_z|nopath
+walk_out|16|457.85|457.85|0|0
+
+# walk_out orders: encounter, bot guid, bot z, dest_z, path_type, path_yd, dest_yd
+# walk_out_end: guid, why, spot_yd, landed
+guid|why|spot_yd|landed
+97|resolved|1.5|1
+102|resolved|1.48|1
+96|not_fighting|1.45|1
+123|resolved|1.48|1
+124|resolved|1.49|1
+148|resolved|1.48|1
+164|resolved|1.41|1
+
+# walk_out orders: bot guid, bot z, dest_z, path_type, path_yd, dest_yd
+guid|bot_z|dest_z|path_type|path_yd|dest_yd
+97|457.85|457.85|1|9.6|9.6
+102|457.85|457.85|1|20.8|20.8
+102|457.85|457.85|1|13.2|13.2
+102|457.85|457.85|1|17.5|17.5
+102|457.85|457.85|1|7.0|7.0
+96|457.85|457.85|1|16.0|16.0
+96|457.85|457.85|1|5.6|5.6
+123|457.85|457.85|1|16.0|16.0
+123|457.85|457.85|1|6.3|6.3
+123|457.85|457.85|1|8.1|8.1
+124|457.85|457.85|1|16.0|16.0
+124|457.85|457.85|1|3.4|3.4
+148|457.85|457.85|1|18.4|18.4
+148|457.85|457.85|1|3.9|3.9
+148|457.85|457.85|1|2.3|2.3
+164|457.85|457.85|1|16.0|16.0
