@@ -687,18 +687,35 @@ class spell_warl_deaths_embrace : public SpellScript
     }
 };
 
-// Called by 980 - Agony, 146739 - Corruption and 316099 - Unstable Affliction
+// Called by 980 - Agony, 146739 - Corruption, 316099 - Unstable Affliction and 198590 - Drain Soul
+// Death's Embrace 234876 (Affliction talent): "Agony, Corruption, Unstable Affliction, Seed of Corruption, and Drain Soul deal up
+// to $s1% increased damage on targets below $m2% health. Damage increase is higher against lower health targets." The bonus is
+// effect 0 scaled by (1 - health% / effect 1), as SimulationCraft's warlock module computes it.
 class spell_warl_deaths_embrace_dots : public AuraScript
 {
+    static constexpr uint32 SPELL_WARLOCK_DEATHS_EMBRACE_AFFLICTION = 234876;
+
     bool Validate(SpellInfo const* /*spellInfo*/) override
     {
-        return ValidateSpellEffect({ { SPELL_WARLOCK_DEATHS_EMBRACE, EFFECT_3 } });
+        return ValidateSpellEffect({ { SPELL_WARLOCK_DEATHS_EMBRACE_AFFLICTION, EFFECT_1 } });
     }
 
     void CalculateDamage(AuraEffect const* /*aurEff*/, Unit const* victim, int32& /*damage*/, int32& /*flatMod*/, float& pctMod) const
     {
-        if (Unit const* caster = GetCaster())
-            spell_warl_deaths_embrace_impl::HandleDamageOrHealingCalculation(caster, victim, pctMod, EFFECT_2, EFFECT_3);
+        Unit const* caster = GetCaster();
+        if (!caster)
+            return;
+
+        AuraEffect const* increase = caster->GetAuraEffect(SPELL_WARLOCK_DEATHS_EMBRACE_AFFLICTION, EFFECT_0);
+        if (!increase)
+            return;
+
+        float const healthLimit = float(sSpellMgr->AssertSpellInfo(SPELL_WARLOCK_DEATHS_EMBRACE_AFFLICTION, DIFFICULTY_NONE)->GetEffect(EFFECT_1).CalcValue(caster));
+        float const healthPct = victim->GetHealthPct();
+        if (healthLimit <= 0.0f || healthPct >= healthLimit)
+            return;
+
+        AddPct(pctMod, increase->GetAmount() * (1.0f - healthPct / healthLimit));
     }
 
     void Register() override
@@ -1321,6 +1338,9 @@ class spell_warl_summon_darkglare_malefic_grasp : public SpellScript
 // 198590 - Drain Soul
 class spell_warl_drain_soul : public AuraScript
 {
+    static constexpr uint32 SPELL_WARLOCK_IMPETUOUS_WRATH = 1312998;
+    static constexpr uint32 SPELL_WARLOCK_HAUNT_DEBUFF = 48181;
+
     bool Validate(SpellInfo const* spellInfo) override
     {
         return ValidateSpellInfo ({ SPELL_WARLOCK_DRAIN_SOUL_ENERGIZE })
@@ -1340,6 +1360,13 @@ class spell_warl_drain_soul : public AuraScript
     {
         if (victim->HealthBelowPct(GetEffectInfo(EFFECT_2).CalcValue(GetCaster())))
             AddPct(pctMod, GetEffectInfo(EFFECT_1).CalcValue(GetCaster()));
+
+        // Impetuous Wrath 1312998 (dummy aura): "Drain Soul and Malefic Grasp damage increased by $s1% or $s2% if the target is
+        // affected by Haunt."
+        if (Unit const* caster = GetCaster())
+            if (Aura const* impetuousWrath = caster->GetAura(SPELL_WARLOCK_IMPETUOUS_WRATH))
+                if (AuraEffect const* bonus = impetuousWrath->GetEffect(victim->HasAura(SPELL_WARLOCK_HAUNT_DEBUFF, caster->GetGUID()) ? EFFECT_1 : EFFECT_0))
+                    AddPct(pctMod, bonus->GetAmount());
     }
 
     void Register() override
@@ -2030,6 +2057,58 @@ class spell_warl_agony_soul_shard : public AuraScript
         AfterEffectApply += AuraEffectApplyFn(spell_warl_agony_soul_shard::HandleApply, EFFECT_0, SPELL_AURA_PERIODIC_DAMAGE, AURA_EFFECT_HANDLE_REAL);
         AfterEffectRemove += AuraEffectRemoveFn(spell_warl_agony_soul_shard::HandleRemove, EFFECT_0, SPELL_AURA_PERIODIC_DAMAGE, AURA_EFFECT_HANDLE_REAL);
         OnEffectPeriodic += AuraEffectPeriodicFn(spell_warl_agony_soul_shard::HandlePeriodic, EFFECT_0, SPELL_AURA_PERIODIC_DAMAGE);
+    }
+};
+
+// 980 - Agony: "Damage starts low and increases over the duration. Refreshing Agony maintains its current damage level."
+// Each tick of effect 1 (SPELL_AURA_PERIODIC_DUMMY) adds a stack, up to the aura's maximum (8), without touching the duration;
+// effect 0's damage scales with the stacks. A recast on a target that carries the caster's Agony refreshes the duration and keeps
+// the stacks (the default reapply would add one). A new Agony starts at 1 stack, at Sudden Onset 1260209 effect 1 stacks with that
+// talent, plus the 12.0 class set 4-piece 1264870 effect 0 additional stacks (SimulationCraft agony_t::impact and tick).
+class spell_warl_agony_stacks : public SpellScript
+{
+    static constexpr uint32 SPELL_WARLOCK_SUDDEN_ONSET = 1260209;
+    static constexpr uint32 SPELL_WARLOCK_AFFLICTION_12_0_4PC = 1264870;
+
+    void SetStacks(SpellMissInfo missInfo) const
+    {
+        Unit* caster = GetCaster();
+        Unit* target = GetHitUnit();
+        if (missInfo != SPELL_MISS_NONE || !caster || !target)
+            return;
+
+        int32 stacks = 0;
+        if (!target->GetAura(SPELL_WARLOCK_AGONY, caster->GetGUID()))
+        {
+            stacks = 1;
+            if (Aura const* suddenOnset = caster->GetAura(SPELL_WARLOCK_SUDDEN_ONSET))
+                if (AuraEffect const* start = suddenOnset->GetEffect(EFFECT_1))
+                    stacks = std::max(stacks, start->GetAmountAsInt());
+            if (AuraEffect const* setBonus = caster->GetAuraEffect(SPELL_WARLOCK_AFFLICTION_12_0_4PC, EFFECT_0))
+                stacks += setBonus->GetAmountAsInt();
+        }
+
+        GetSpell()->SetSpellValue({ SPELLVALUE_AURA_STACK, stacks });
+    }
+
+    void Register() override
+    {
+        BeforeHit += BeforeSpellHitFn(spell_warl_agony_stacks::SetStacks);
+    }
+};
+
+class spell_warl_agony_stacks_aura : public AuraScript
+{
+    void HandleTick(AuraEffect const* /*aurEff*/) const
+    {
+        Aura* agony = GetAura();
+        if (agony->GetStackAmount() < agony->CalcMaxStackAmount())
+            agony->SetStackAmount(agony->GetStackAmount() + 1);
+    }
+
+    void Register() override
+    {
+        OnEffectPeriodic += AuraEffectPeriodicFn(spell_warl_agony_stacks_aura::HandleTick, EFFECT_1, SPELL_AURA_PERIODIC_DUMMY);
     }
 };
 
@@ -2911,6 +2990,7 @@ void AddSC_warlock_spell_scripts()
     RegisterSpellScript(spell_warl_vile_taint);
     RegisterSpellScript(spell_warl_volatile_agony);
     RegisterSpellScript(spell_warl_agony_soul_shard);
+    RegisterSpellAndAuraScriptPair(spell_warl_agony_stacks, spell_warl_agony_stacks_aura);
     RegisterSpellScript(spell_warl_corruption_nightfall);
     RegisterSpellScript(spell_warl_haunt_sataiels_volition);
     RegisterSpellScript(spell_warl_unstable_affliction_succulent_soul);
