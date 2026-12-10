@@ -2422,7 +2422,17 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
             "a solo fight against it is lost", state.OutmatchedDeaths, state.OutmatchedName, state.OutmatchedEntry,
             state.OutmatchedHpPct);
         if (objectiveLeg && questId && bot->GetQuestStatus(questId) == QUEST_STATUS_INCOMPLETE)
-            RecordProblem(bot, state, questId, PROBLEM_OBJECTIVE_OUTMATCHED, detail);
+        {
+            // A lost fight stays lost on a retry: the quest is left for this route pass and the
+            // bot stops fighting its target.
+            bool const recorded = RecordProblem(bot, state, questId, PROBLEM_OBJECTIVE_OUTMATCHED, detail);
+            StopCombat(bot, state);
+            GuideEv("quest", "given_up", bot, state).UInt("quest", questId).Str("reason", PROBLEM_OBJECTIVE_OUTMATCHED)
+                .Str("then", "skip_quest").Bool("recorded", recorded).Str("detail", detail).Emit();
+            state.GivenUpQuests.emplace(questId, State::GiveUpNote{ questId, PROBLEM_OBJECTIVE_OUTMATCHED });
+            AdvancePastQuest(bot, state, questId, "given_up");
+            return;
+        }
         FailStep(bot, state, questId, PROBLEM_OBJECTIVE_OUTMATCHED, detail);
         return;
     }
