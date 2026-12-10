@@ -1,0 +1,15 @@
+encounter 1: 32 tactic casts ({'stun': 14, 'slow': 12, 'root': 6}), distinct Restless Amani per verb {'stun': 9, 'slow': 8, 'root': 6}
+bot             spec role    tactic    spell                casts
+Keelorka          64 dps     root      Frost Nova           2
+Sarsamka         102 dps     root      Entangling Roots     3
+Wgdruidka        102 dps     root      Entangling Roots     1
+Joelka           265 dps     slow      Curse of Exhaustion  6
+Yveska           265 dps     slow      Curse of Exhaustion  6
+Anderska         269 dps     stun      Leg Sweep            2
+Beneska           70 dps     stun      Hammer of Justice    2
+Gunnarka          70 dps     stun      Hammer of Justice    2
+Hrwarrka          72 dps     stun      Storm Bolt           3
+Kevynka          253 dps     stun      Intimidation         2
+Wgwarrka          71 dps     stun      Storm Bolt           3
+verification: {('stun', 'cast_unverified'): 4, ('slow', 'no_verification_row'): 3, ('slow', 'cast_verified'): 9, ('root', 'no_verification_row'): 3, ('stun', 'cast_verified'): 10, ('root', 'cast_unverified'): 2, ('root', 'cast_verified'): 1}
+per spell: {'Intimidation': 2, 'Curse of Exhaustion': 12, 'Entangling Roots': 4, 'Storm Bolt': 6, 'Frost Nova': 2, 'Leg Sweep': 2, 'Hammer of Justice': 4}

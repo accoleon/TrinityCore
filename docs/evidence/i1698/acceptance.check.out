@@ -1,0 +1,8 @@
+PASS  2  db  1 == 1  SELECT COUNT(*) FROM updates WHERE name = '2026_12_09_26_cha
+PASS  3  db  4 == 4  SELECT COUNT(*) FROM bot_encounter WHERE map_id = 3004
+PASS  4  db  12 == 12  SELECT COUNT(*) FROM bot_encounter_unit
+PASS  5  db  4 == 4  SELECT COUNT(*) FROM bot_encounter_tactic WHERE dungeon_enco
+PASS  6  log  2 >= 1  Loaded 4 bot encounter policies \(23 rules, 0 dropped\)
+PASS  7  log  0 == 0  BotEncounter: .* skipped
+PASS  8  log  1 >= 1  DungeonEncounter 3470\) IN_PROGRESS -> DONE
+check: 7 passed, 0 failed
