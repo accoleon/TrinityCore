@@ -1,0 +1,10 @@
+# Slice world DB, creature rows present per removal migration's guid list
+#                                                          S1(boot 1)  S2(pack re-applied, = live)  S3(after 2026_12_10_10)
+2026_12_07_12_world_dragon_isles_pack_hostile_surplus_spawns      0        1150                         0
+2026_12_08_02_world_dragon_isles_pack_retail_point_duplicate      0         250                         0
+2026_12_07_25_world_dragon_isles_pack_near_duplicate_spawns       0         187                         0
+2026_12_03_02_world_wild_coast_proto_drake_surplus_spawns         0          99                         0
+# S1 vs S2 beyond those lists (pack range creature/creature_addon): entries 99030170/99030182 and 99030424/99030425 swapped back,
+# positions of 99030428..99030430 reset, creature_addon 99030424..99030426 dropped, 99008509 and 99032084 re-inserted.
+# S3 creature and creature_addon dumps are byte-identical to S1. The pack's updates hash stays F6E0399...; the boot after the
+# migration logs one line: Applying update "2026_12_10_10_world_dragon_isles_pack_reapplied_spawn_fixes.sql" '7502177'.
