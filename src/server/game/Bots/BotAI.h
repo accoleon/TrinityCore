@@ -1181,6 +1181,8 @@ private:
         uint32 MoveStartMs = 0;      ///< when that walk started
         float MoveX = 0.0f;          ///< its spot
         float MoveY = 0.0f;
+        float MoveZ = 0.0f;
+        uint8 Legs = 0;              ///< the legs walked after the first (a detour round a no-go disk ends each at a waypoint)
         bool ForVictim = false;      ///< the walk brings the victim back into casting reach or sight
         bool Launched = false;       ///< the walk's spline ran when it was installed
     };

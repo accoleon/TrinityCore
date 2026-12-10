@@ -5953,10 +5953,29 @@ bool BotAI::UpdateStandSpot(Unit* target, CombatPosture posture)
             .Real("left_yd", leftYd).UInt("walked_ms", getMSTimeDiff(_stand.MoveStartMs, getMSTime()))
             .Bool("rooted", me->HasUnitState(UNIT_STATE_ROOT) || me->HasAuraType(SPELL_AURA_MOD_ROOT) || me->HasAuraType(SPELL_AURA_MOD_ROOT_2))
             .Bool("casting", me->HasUnitState(UNIT_STATE_CASTING)).Bool("face_hold", _faceHold.Active)
-            .Real("victim_yd", me->GetExactDist(target)).Emit();
+            .Real("victim_yd", me->GetExactDist(target)).UInt("legs", _stand.Legs).Emit();
+        // A walk back into the victim's reach that ended short of its spot with nothing else moving the bot (the detour
+        // round the encounter's no-go disk ends each leg at a rim waypoint) goes on to the spot at once, not after the
+        // stand's next miss and pick.
+        MovementGeneratorType const activeType = motion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE);
+        constexpr uint8 StandWalkMaxLegs = 8;
+        if (_stand.ForVictim && leftYd > 2.0f && _stand.Legs < StandWalkMaxLegs
+            && (activeType == IDLE_MOTION_TYPE || activeType == MAX_MOTION_TYPE)
+            && !me->HasUnitState(UNIT_STATE_CASTING | UNIT_STATE_ROOT | UNIT_STATE_STUNNED) && !_faceHold.Active
+            && !me->IsNonMeleeSpellCast(false, false, true))
+        {
+            float dx = _stand.MoveX, dy = _stand.MoveY, dz = _stand.MoveZ;
+            BotEncounter::DetourFor(me, dx, dy, dz);
+            motion->MovePoint(0, dx, dy, dz);
+            _stand.Move = motion->GetCurrentMovementGenerator(MOTION_SLOT_ACTIVE);
+            _stand.MoveStartMs = getMSTime();
+            ++_stand.Legs;
+            return true;
+        }
     }
     _stand.Move = nullptr;
     _stand.ForVictim = false;
+    _stand.Legs = 0;
 
     // It stands where it is: neither the follow (which walks it after the tank into the pack) nor a chase another
     // layer installed (the band's, the engage's) carries it on.
@@ -6494,6 +6513,8 @@ bool BotAI::UpdateStandSpot(Unit* target, CombatPosture posture)
     _stand.MoveStartMs = now;
     _stand.MoveX = pick.X;
     _stand.MoveY = pick.Y;
+    _stand.MoveZ = pick.Z;
+    _stand.Legs = 0;
     _stand.ForVictim = !healerPosture && lostNow == target;
     _stand.Launched = !me->movespline->Finalized();
     return true;
@@ -6503,9 +6524,11 @@ bool BotAI::IsStandWalking() const
 {
     if (!_stand.Move || !_stand.ForVictim)
         return false;
+    // The walk's point move is the active one: its spline is launched at the motion master's next update, so a cast
+    // started in the tick the walk was installed would stop it before its first step.
     MotionMaster const* const motion = me->GetMotionMaster();
     return static_cast<void const*>(motion->GetCurrentMovementGenerator(MOTION_SLOT_ACTIVE)) == _stand.Move
-        && motion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == POINT_MOTION_TYPE && !me->movespline->Finalized();
+        && motion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == POINT_MOTION_TYPE;
 }
 
 void BotAI::PickMeleeDpsAngle(Unit* target, float& angle, float& tolerance)
