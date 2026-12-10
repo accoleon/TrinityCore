@@ -45,13 +45,13 @@ end
 
 # Entombed Sentinels: the Breath of Ula'tek and the Blood of Ula'tek. Venom Coagulation forms a Venom Coagulation at a
 # player that pulses Contaminate (raid damage every 3 s) until it dies, so it dies first. Debilitating Miasma (1288260,
-# 8 s) leaves Clinging Murk on every player within 8 yd of its bearer when it expires: the bearer walks 10 yd from the
-# others. Blighted Blood is a magic damage over time the healers dispel (no rule: the healers' dispel answers it).
+# 8 s) leaves Clinging Murk on every player within 8 yd of its bearer when it expires, measured between the players'
+# edges: the bearer walks 16 yd from the others. Blighted Blood is a magic damage over time the healers dispel (no rule: the healers' dispel answers it).
 encounter 3445 | Entombed Sentinels
   boss 258557 | Breath of Ula'tek
   boss 258558 | Blood of Ula'tek
   priority 260766 | Venom Coagulation
-  walk_out 258558 1288260 yards 10 | Debilitating Miasma
+  walk_out 258558 1288260 yards 16 | Debilitating Miasma
 end
 
 # The Lost Explorers: Scrollsage Iku, First Mate Nama and Trader Gebbo, with Mor'zahi, Hoji and the Creepy Statue
@@ -83,14 +83,14 @@ end
 
 # Sszorak. Ravage leaves a 25 s stack of 1277105 (+300% Ravage damage taken) on everyone in its cone: the other tank
 # takes Sszorak after each Ravage has landed. Raging Crosswinds (both halves of the pair) blasts every player within
-# 8 yd of a bearer when the winds expire, and Venomous Surge detonates at its bearer for the raid with less damage the
+# 8 yd of a bearer (edge to edge) when the winds expire, and Venomous Surge detonates at its bearer for the raid with less damage the
 # farther a player stands: each bearer walks out from the others. The healers' raid cooldowns cover the Venomous
 # Surge detonations, 8 to 14 s after the channel begins.
 encounter 3420 | Sszorak
   boss 257347 | Sszorak
   tank_swap 1277105 stacks 1 hold 1277002 | Ravage vulnerability; never during Ravage
-  walk_out 257347 1285425 yards 10 | Raging Crosswinds
-  walk_out 257347 1285453 yards 10 | Raging Crosswinds, the pair
+  walk_out 257347 1285425 yards 16 | Raging Crosswinds
+  walk_out 257347 1285453 yards 16 | Raging Crosswinds, the pair
   walk_out 257347 1305963 yards 20 | Venomous Surge
   raid_cooldown 1305959 from 8000 to 14000 | Venomous Surge
 end

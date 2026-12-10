@@ -1,0 +1,595 @@
+encounter 4: The Lost Explorers (3497), Raid Finder, map 3004, kill, 10:20 (620.1 s), group 25, started 2026-12-09 23:42:00 PST
+
+Damage done
+player     spec                   role     ilvl  bot     amount     dps  share%  active%  cast/min  deaths  ref_dps  vs_ref  ref_share%  ref_n
+Hrwarrpd   Warrior-Fury           dps     326.7  bot  185131146  298537    14.4     95.7      61.3       0    49225    6.06         1.6     21
+Wgmagepd   Mage-Arcane            dps     329.7  bot   94988066  153175     7.4     95.2      43.2       0   239660    0.64         6.1     46
+Anderspd   Monk-Windwalker        dps     327.5  bot   85619139  138067     6.6     89.7      48.7       0    68943    2.00         3.1     12
+Argyllpd   Shaman-Elemental       dps     328.3  bot   76365035  123144     5.9     89.0     123.7       0   151794    0.81         4.2     26
+Benespd    Paladin-Retribution    dps     332.3  bot   75089276  121087     5.8     92.3     117.7       0   140627    0.86         4.2     52
+Gunnarpd   Paladin-Retribution    dps     332.3  bot   74345371  119887     5.8     92.0     116.4       0   140627    0.85         4.2     52
+Wgwarrpd   Warrior-Arms           dps     309.6  bot   74171167  119606     5.8     90.8      51.6       0   220788    0.54         6.3     28
+Wgdruidpd  Druid-Balance          dps     328.2  bot   59175204   95424     4.6     97.1      61.9       0   153924    0.62         4.8     20
+Sarsampd   Druid-Balance          dps     328.2  bot   57047374   91993     4.4     93.8      59.1       0   153924    0.60         4.8     20
+Keelorpd   Mage-Frost             dps     329.7  bot   55572348   89614     4.3     95.7     119.0       0   127016    0.71         3.7     14
+Joelpd     Warlock-Affliction     dps     328.7  bot   52177538   84140     4.1     90.6      93.2       0   189363    0.44         6.6      8
+Gregorypd  Hunter-Marksmanship    dps     330.8  bot   50424809   81313     3.9     99.1     207.2       0   112287    0.72         3.8     17
+Halseypd   Warrior-Protection     tank    326.7  bot   49458743   79756     3.8     97.0      64.1       0   132907    0.60         3.7      9
+Yvespd     Warlock-Affliction     dps     328.7  bot   48157459   77657     3.7     86.8      89.3       0   189363    0.41         6.6      8
+Kevynpd    Hunter-BeastMastery    dps     330.8  bot   39974765   64462     3.1     61.4      56.1       0   150311    0.43         4.7     69
+Maddoxpd   Rogue-Outlaw           dps     328.7  bot   35713762   57591     2.8     92.4      56.3       0   115598    0.50         2.8      4
+Kozalpd    Evoker-Devastation     dps     329.0  bot   35320337   56956     2.7     91.7      42.1       0   120957    0.47         3.3      5
+Wghuntpd   Hunter-Survival        dps     329.5  bot   26973695   43497     2.1     84.9      62.7       0   107347    0.41         3.3      1
+Morgrenpd  DeathKnight-Unholy     dps     328.6  bot   26973094   43496     2.1     67.2     108.8       0   132527    0.33         3.8     17
+Zenetpd    Evoker-Preservation    healer  326.5  bot   22426000   36163     1.7     92.0      40.5       0    25225    1.43         0.7     12
+Agdempd    Shaman-Restoration     healer  331.2  bot   18076448   29149     1.4     95.8      57.2       0     8746    3.33         0.3     26
+Elrondpd   DemonHunter-Vengeance  tank    324.3  bot   15437631   24894     1.2     99.0     124.0       0    54713    0.45         1.9      9
+Korbanpd   Priest-Discipline      healer  308.3  bot   11468427   18494     0.9     91.8     201.4       0    19307    0.96         0.7     10
+Jaysonpd   Monk-Mistweaver        healer  326.5  bot    9656835   15572     0.7     53.5      30.0       0    25903    0.60         0.7      9
+Fanleypd   Paladin-Holy           healer  332.3  bot    8265922   13329     0.6     65.6      50.4       0    12946    1.03         0.4     25
+
+Healing done
+player     spec                   role     ilvl    amount    hps  share%  overheal%  ref_hps  vs_ref  ref_share%  ref_ovh%  ref_n
+Fanleypd   Paladin-Holy           healer  332.3  46082928  74312    37.9       56.4    71812    1.03        13.5      42.6     26
+Korbanpd   Priest-Discipline      healer  308.3  30585515  49321    25.2       70.1    66814    0.74        12.8      57.8     10
+Jaysonpd   Monk-Mistweaver        healer  326.5  15023583  24227    12.4       65.5    91710    0.26        17.7      64.5      9
+Agdempd    Shaman-Restoration     healer  331.2  11566049  18651     9.5       38.4    70602    0.26        12.8      46.1     32
+Zenetpd    Evoker-Preservation    healer  326.5   9531592  15370     7.8       60.8    66369    0.23        14.9      63.3     13
+Morgrenpd  DeathKnight-Unholy     dps     328.6   2684505   4329     2.2                5928    0.73         1.0      62.7     17
+Halseypd   Warrior-Protection     tank    326.7   1719082   2772     1.4       77.1    15133    0.18         2.6      55.9      9
+Anderspd   Monk-Windwalker        dps     327.5   1174104   1893     1.0       40.1     2755    0.69         0.5      49.5     12
+Gunnarpd   Paladin-Retribution    dps     332.3    641442   1034     0.5       59.1     6314    0.16         1.2      44.1     52
+Wgwarrpd   Warrior-Arms           dps     309.6    444290    716     0.4       76.6     7185    0.10         1.3      48.8     28
+Elrondpd   DemonHunter-Vengeance  tank    324.3    436028    703     0.4       94.4    17809    0.04         3.5      69.9      9
+Maddoxpd   Rogue-Outlaw           dps     328.7    416001    671     0.3        0.0     2787    0.24         0.6      51.4      4
+Sarsampd   Druid-Balance          dps     328.2    382236    616     0.3       81.5     1806    0.34         0.3      27.1     19
+Benespd    Paladin-Retribution    dps     332.3    330105    532     0.3       76.8     6314    0.08         1.2      44.1     52
+Wgdruidpd  Druid-Balance          dps     328.2    244328    394     0.2       88.3     1806    0.22         0.3      27.1     19
+Wghuntpd   Hunter-Survival        dps     329.5    235928    380     0.2        0.0     4709    0.08         0.9      33.6      1
+Hrwarrpd   Warrior-Fury           dps     326.7     89748    145     0.1       70.0     5614    0.03         1.1      55.8     21
+Yvespd     Warlock-Affliction     dps     328.7      1207      2     0.0       99.9    11860    0.00         2.2      36.9      8
+
+Damage taken by player
+player     role     amount  absorbed   dtps  deaths
+Gunnarpd   dps     8846242   2216913  14265       0
+Hrwarrpd   dps     8748862   1867988  14108       0
+Maddoxpd   dps     8669875   2122838  13981       0
+Wghuntpd   dps     8657885   1587799  13961       0
+Morgrenpd  dps     8642992   4272448  13937       0
+Wgwarrpd   dps     8407024   1528649  13557       0
+Benespd    dps     7936449   2729014  12798       0
+Anderspd   dps     7274307   2309696  11730       0
+Elrondpd   tank    4939419   1120073   7965       0
+Halseypd   tank    4576074   2577787   7379       0
+Zenetpd    healer  2893031    706367   4665       0
+Kozalpd    dps     2833661    455811   4569       0
+Fanleypd   healer  2680520    355502   4323       0
+Wgmagepd   dps     2609243    724710   4208       0
+Joelpd     dps     2189579    675705   3531       0
+Kevynpd    dps     2109962    313184   3402       0
+Sarsampd   dps     2093132    290466   3375       0
+Yvespd     dps     2024982    378030   3265       0
+Agdempd    healer  1995252    448296   3217       0
+Korbanpd   healer  1964351    567576   3168       0
+Jaysonpd   healer  1769348   1143467   2853       0
+Keelorpd   dps     1695114    535603   2733       0
+Argyllpd   dps     1564766    465552   2523       0
+Gregorypd  dps     1523491    971088   2457       0
+Wgdruidpd  dps     1444505    134867   2329       0
+
+Damage taken by ability (top 10)
+  spell  ability             attacker           amount  share%  absorbed  hits  max_hit  victims
+1308238  Shadow Breath       entry 262030     62217065    57.6  15343158   333   222136       22
+1294334  Blink Nova          Scrollsage Iku   33429888    30.9  11625014   239   174859       25
+1291935  Throw Junk          Trader Gebbo     11409560    10.6   2803131    89   213278       21
+  32409  Shadow Word: Death  player             321214     0.3    129757     9    37195        1
+1310616  Shredding Shards    Scrollsage Iku     263512     0.2    260597    33     2915        1
+      0  Melee               Trader Gebbo       198540     0.2    135731   116     5433        1
+      0  Melee               First Mate Nama    148976     0.1    110254    78     6856        2
+      0  Melee               Scrollsage Iku     101311     0.1     91787    61     3461        1
+
+Spells (top 10 per player)
+player     kind    source        spell  name                          amount  share%  hits  crit%     avg  casts  ref_share%  ref_used%
+Agdempd    damage               285452  Lava Burst                   9920690    54.9   113  100.0   87794
+Agdempd    damage               188196  Lightning Bolt               6150597    34.0    96   18.8   64069     96         0.0       30.8
+Agdempd    damage               188389  Flame Shock                  2004797    11.1   447   23.7    4485                9.4       76.9
+Agdempd    damage                    0  Melee                            364     0.0     1    0.0     364
+Agdempd    heal                  73921  Healing Rain                 4177270    36.1  1010   24.0    4136    166        23.7       96.9
+Agdempd    heal                  61295  Riptide                      2763004    23.9   430   23.5    6426     42         6.3       53.1
+Agdempd    heal    pet 3527      52042  Healing Stream Totem         2618550    22.6   374   21.7    7001
+Agdempd    heal                   1064  Chain Heal                   1242999    10.7    53   30.2   23453     10        23.3       96.9
+Agdempd    absorb              1300642  Condensation                  471027     4.1    60    0.0    7850
+Agdempd    heal                  77472  Healing Wave                  204810     1.8     3   33.3   68270      3
+Yvespd     damage              1259790  Unstable Affliction          9797403    20.3   425   28.5   23053    109         0.0       37.5
+Yvespd     damage                  980  Agony                        8337057    17.3   496   25.6   16809     37        15.4      100.0
+Yvespd     damage               445474  Wither                       7929434    16.5   563   29.7   14084
+Yvespd     damage              1278047  Wrath of Nathreza            7188076    14.9    64   23.4  112314                4.2       50.0
+Yvespd     damage               445736  Blackened Soul               4267337     8.9   248   22.6   17207
+Yvespd     damage                48181  Haunt                        3560023     7.4    35   17.1  101715     35        10.0      100.0
+Yvespd     damage                  686  Shadow Bolt                  3187076     6.6   160   19.4   19919    160
+Yvespd     damage              1261153  Malefic Grasp                1557887     3.2    95   22.1   16399     29
+Yvespd     damage              1257065  Dark Harvest                 1417415     2.9    32    6.2   44294                0.0       25.0
+Yvespd     damage               446285  Malevolence                   586435     1.2     9   11.1   65159
+Sarsampd   damage               194153  Starfire                    37933188    66.5   713   35.5   53202    309        17.5       80.0
+Sarsampd   damage                78674  Starsurge                    8946896    15.7   101   27.7   88583    102         0.0       15.0
+Sarsampd   damage               164812  Moonfire                     4971098     8.7   561   22.5    8861
+Sarsampd   damage               164815  Sunfire                      3120380     5.5   505   21.6    6179                8.5       55.0
+Sarsampd   damage               202497  Shooting Stars               1137353     2.0    92   25.0   12363     92         9.4       85.0
+Sarsampd   damage              1301742  Starfall                      473042     0.8    84   25.0    5631
+Sarsampd   damage               394047  Goldrinn's Fang               459136     0.8    23   17.4   19962
+Sarsampd   damage                    0  Melee                           6281     0.0     4   50.0    1570
+Sarsampd   heal                 474683  Aessina's Renewal             382236   100.0    20    0.0   19112               15.4       68.4
+Halseypd   damage                 6572  Revenge                     17108666    34.6   622   31.8   27506    267        12.1       77.8
+Halseypd   damage               435222  Thunder Blast               12626501    25.5   232   34.9   54425     92
+Halseypd   damage               435791  Lightning Strike             4472686     9.0   199   34.2   22476               12.4      100.0
+Halseypd   damage               236282  Devastator                   3321283     6.7   363   33.9    9150                0.0       33.3
+Halseypd   damage                 6343  Thunder Clap                 2735313     5.5    89   25.8   30734     30        27.3      100.0
+Halseypd   damage              1300690  Bloody Rebuke                2729872     5.5   353   33.7    7733                0.0       22.2
+Halseypd   damage                23922  Shield Slam                  2060072     4.2    49   44.9   42042     49        18.5      100.0
+Halseypd   damage               260798  Execute                      1709806     3.5    29   48.3   58959
+Halseypd   damage                    0  Melee                        1686617     3.4   363   32.5    4646
+Halseypd   damage               385954  Shield Charge                 992927     2.0    23   30.4   43171
+Fanleypd   damage                25912  Holy Shock                   3371392    40.8   118   42.4   28571
+Fanleypd   damage              1241413  Hammer of Wrath              1303337    15.8    17   64.7   76667     17         0.0       28.0
+Fanleypd   damage               275773  Judgment                     1285918    15.6    41   36.6   31364     41        18.3       96.0
+Fanleypd   damage               431380  Dawnlight                    1041125    12.6    81   42.0   12853
+Fanleypd   damage               415091  Shield of the Righteous       933592    11.3    38   26.3   24568     22        13.9       56.0
+Fanleypd   damage                81297  Consecration                  275322     3.3   353   34.8     780    150
+Fanleypd   damage                    0  Melee                          55236     0.7    23   60.9    2402
+Fanleypd   heal                  85222  Light of Dawn               20730580    45.0  1760    0.0   11779     52         0.0       34.6
+Fanleypd   heal                  53652  Beacon of Light             17761595    38.5  1705    0.0   10417                9.3       65.4
+Fanleypd   heal                  25914  Holy Shock                   2515078     5.5    23   47.8  109351
+Kevynpd    damage               217200  Barbed Shot                  8510800    21.3   469   42.0   18147     46        10.4       82.6
+Kevynpd    damage                   75  Auto Shot                    6841990    17.1   269   31.6   25435      1         0.0        8.7
+Kevynpd    damage  pet 42717   1264355  Wild Thrash                  6232567    15.6   109   31.2   57180
+Kevynpd    damage               193455  Cobra Shot                   4677006    11.7    98   62.2   47725     98         0.0       29.0
+Kevynpd    damage  pet 42717    321538  Bloodshed                    3983790    10.0   194    0.0   20535
+Kevynpd    damage  pet 42717    344572  Bestial Wrath                2889618     7.2    39   48.7   74093
+Kevynpd    damage  pet 42717     83381  Kill Command                 2527678     6.3    90   31.1   28085
+Kevynpd    damage  pet 42717    201754  Stomp                        1907219     4.8   166   30.1   11489
+Kevynpd    damage  pet 42717     17253  Bite                         1830640     4.6   152   28.9   12044    160
+Kevynpd    damage  pet 42717         0  Melee                         566761     1.4   209   32.1    2712
+Jaysonpd   damage               468179  Rushing Wind Kick            8149990    84.4   155   11.6   52581               63.8       66.7
+Jaysonpd   damage               443038  Celestial Conduit             653758     6.8    30   16.7   21792
+Jaysonpd   damage               457917  Courage of the White Tiger    634678     6.6    16   25.0   39667                2.9       66.7
+Jaysonpd   damage               228649  Blackout Kick                  72332     0.7     6   33.3   12055
+Jaysonpd   damage                    0  Melee                          65496     0.7    15    6.7    4366
+Jaysonpd   damage               100780  Tiger Palm                     52409     0.5    10    0.0    5241     10         0.0       11.1
+Jaysonpd   damage               100784  Blackout Kick                  28172     0.3     2   50.0   14086      2         0.0       33.3
+Jaysonpd   heal                 119611  Renewing Mist                2822118    18.8  1483   17.4    1903               18.2       55.6
+Jaysonpd   absorb              1260681  Chi Cocoon                   2729319    18.2    38    0.0   71824
+Jaysonpd   heal                 388615  Restoral                     1823295    12.1   104   13.5   17532      3
+Hrwarrpd   damage               335098  Crushing Blow               39780168    21.5   369   62.9  107805
+Hrwarrpd   damage              1299944  Rampaging Ruin              22171887    12.0   985   50.8   22510
+Hrwarrpd   damage               335100  Crushing Blow               17824522     9.6   343   58.6   51967
+Hrwarrpd   damage               201363  Rampage                     13250540     7.2   870   53.9   15231
+Hrwarrpd   damage               201364  Rampage                     12248660     6.6   942   51.8   13003
+Hrwarrpd   damage               184709  Rampage                     11151254     6.0   962   51.7   11592
+Hrwarrpd   damage               446005  Reap the Storm              10136995     5.5   123   51.2   82415                0.0       38.1
+Hrwarrpd   damage               184707  Rampage                      9881316     5.3   985   53.1   10032
+Hrwarrpd   damage               280849  Execute                      7145754     3.9   143   51.0   49970
+Hrwarrpd   damage               445579  Slayer's Strike              6016184     3.2    70   52.9   85945                0.0        4.8
+Morgrenpd  damage  pet 237409        0  Melee                        9569543    35.5   916   25.1   10447
+Morgrenpd  damage                    0  Melee                        3902155    14.5   300   23.3   13007
+Morgrenpd  damage              1242172  Necrotic Coil                2217472     8.2   118   27.1   18792
+Morgrenpd  damage                55090  Scourge Strike               1791875     6.6   174   22.4   10298     78         0.0       17.6
+Morgrenpd  damage               433895  Vampiric Strike              1435629     5.3    55   32.7   26102     25         0.0       23.5
+Morgrenpd  damage               212739  Epidemic                     1361271     5.0   333   27.0    4088
+Morgrenpd  damage               191587  Virulent Plague              1327705     4.9   543   30.8    2445                8.6       76.5
+Morgrenpd  damage              1240996  Dread Plague                 1325074     4.9   231   27.3    5736                7.0       58.8
+Morgrenpd  damage  pet 26125         0  Melee                         923102     3.4   271   27.3    3406
+Morgrenpd  damage              1242178  Necrotic Coil                 673572     2.5   118   21.2    5708
+Zenetpd    damage               361500  Living Flame                 9603966    42.8   131   32.1   73313
+Zenetpd    damage               356995  Disintegrate                 6741344    30.1   229   27.9   29438     59         0.9       50.0
+Zenetpd    damage               357209  Fire Breath                  5706057    25.4   513   30.6   11123
+Zenetpd    damage               362969  Azure Strike                  370350     1.7    29   13.8   12771     20
+Zenetpd    damage                    0  Melee                           4283     0.0     5    0.0     857
+Zenetpd    heal                 355941  Dream Breath                 4322869    45.4  1498    0.0    2886
+Zenetpd    heal                 361509  Living Flame                 2652383    27.8    40   32.5   66310
+Zenetpd    heal                1256581  Merithra's Blessing           677410     7.1    95    0.0    7131     19         6.8       53.8
+Zenetpd    heal                 355916  Emerald Blossom               640630     6.7    40   30.0   16016      8
+Zenetpd    heal                 361195  Verdant Embrace               601774     6.3     5    0.0  120355
+Kozalpd    damage               356995  Disintegrate                11420835    32.3   488   28.3   23403     96        34.6      100.0
+Kozalpd    damage               434481  Bombardments                 6119289    17.3   275   23.3   22252                0.0       20.0
+Kozalpd    damage               361500  Living Flame                 4630180    13.1   197   29.9   23503
+Kozalpd    damage               353759  Deep Breath                  2953788     8.4   110   23.6   26853
+Kozalpd    damage               359077  Eternity Surge               2882614     8.2    92   31.5   31333
+Kozalpd    damage               357209  Fire Breath                  2456375     7.0   411   29.4    5977
+Kozalpd    damage               441172  Melt Armor                   2443798     6.9   156   32.1   15665
+Kozalpd    damage              1265804  Shattering Star              2274416     6.4    90   32.2   25271
+Kozalpd    damage               362969  Azure Strike                  119215     0.3     6   50.0   19869      2
+Kozalpd    damage                    0  Melee                          19827     0.1    29   17.2     684
+Wgwarrpd   damage               260798  Execute                     13128276    17.7   168   41.7   78144
+Wgwarrpd   damage                12294  Mortal Strike               10518421    14.2   189   25.9   55653    107        11.4       96.4
+Wgwarrpd   damage              1269383  Heroic Strike                9274581    12.5   127   36.2   73028     68         0.0       32.1
+Wgwarrpd   damage                 7384  Overpower                    9051033    12.2   181   40.9   50006    105         9.9       67.9
+Wgwarrpd   damage               446005  Reap the Storm               6776923     9.1   137   21.9   49467                9.7       82.1
+Wgwarrpd   damage               445579  Slayer's Strike              6280831     8.5   107   32.7   58699                0.0       21.4
+Wgwarrpd   damage                    0  Melee                        4709845     6.3   251   27.9   18764
+Wgwarrpd   damage              1300660  Concussive Slam              4279580     5.8   359   36.8   11921
+Wgwarrpd   damage                50622  Bladestorm                   4232049     5.7   158   29.1   26785
+Wgwarrpd   damage               262115  Deep Wounds                  2403302     3.2   717   29.8    3352
+Wghuntpd   damage  pet 42722    259277  Kill Command                 5457725    20.2   131   35.9   41662
+Wghuntpd   damage               186270  Raptor Strike                4742286    17.6   160   33.8   29639    160        14.9      100.0
+Wghuntpd   damage              1261215  Boomstick                    4004365    14.8    92   38.0   43526               15.2      100.0
+Wghuntpd   damage                    0  Melee                        3991440    14.8   203   38.9   19662
+Wghuntpd   damage               265157  Wildfire Bomb                3440150    12.8    98   36.7   35104
+Wghuntpd   damage               269747  Wildfire Bomb                2434201     9.0   567   39.3    4293
+Wghuntpd   damage  pet 42722     17253  Bite                         1016025     3.8   143   28.0    7105    150
+Wghuntpd   damage              1266081  Moonlight Chakram             930591     3.4    49   42.9   18992
+Wghuntpd   damage  pet 42722         0  Melee                         748795     2.8   228   33.3    3284
+Wghuntpd   damage               193265  Hatchet Toss                  208117     0.8    30   46.7    6937     30
+Wgdruidpd  damage               194153  Starfire                    38423618    64.9   736   35.1   52206    320        17.5       80.0
+Wgdruidpd  damage                78674  Starsurge                    8230352    13.9   101   20.8   81489    102         0.0       15.0
+Wgdruidpd  damage               164812  Moonfire                     5057324     8.5   561   24.8    9015
+Wgdruidpd  damage               164815  Sunfire                      4957867     8.4   756   25.1    6558                8.5       55.0
+Wgdruidpd  damage               202497  Shooting Stars               1356114     2.3   103   29.1   13166    103         9.4       85.0
+Wgdruidpd  damage               394047  Goldrinn's Fang               603344     1.0    27   33.3   22346
+Wgdruidpd  damage              1301742  Starfall                      539302     0.9    96   20.8    5618
+Wgdruidpd  damage                    0  Melee                           7283     0.0     5   40.0    1457
+Wgdruidpd  heal                 474683  Aessina's Renewal             244328   100.0    20    0.0   12216               15.4       68.4
+Wgmagepd   damage                 7268  Arcane Missiles             26375410    27.8  1011   21.8   26088               33.3      100.0
+Wgmagepd   damage                44425  Arcane Barrage              16869254    17.8   344   21.5   49039    177        22.5      100.0
+Wgmagepd   damage              1295924  Prismatic Bolt              14990268    15.8    53   13.2  282835     53        16.8       95.7
+Wgmagepd   damage              1295939  Prismatic Bolt               9839759    10.4    64   23.4  153746
+Wgmagepd   damage               210833  Touch of the Magi            7124885     7.5    22    0.0  323858                0.0       34.8
+Wgmagepd   damage                30451  Arcane Blast                 6058382     6.4    83   19.3   72993     83         0.0       37.0
+Wgmagepd   damage               153640  Arcane Orb                   6027634     6.3   272   21.0   22160
+Wgmagepd   damage               449569  Meteorite                    3748371     3.9   602   20.9    6227                5.9       69.6
+Wgmagepd   damage               450499  Arcane Barrage               1757029     1.8   141    0.0   12461
+Wgmagepd   damage               450461  Pyroblast                     716962     0.8    49    0.0   14632
+Anderspd   damage               107270  Spinning Crane Kick         28338046    33.1   964   26.9   29396               17.9       83.3
+Anderspd   damage               117418  Fists of Fury               20641345    24.1   459   27.7   44970
+Anderspd   damage               185099  Rising Sun Kick              6698847     7.8    76   47.4   88143
+Anderspd   damage               158221  Whirling Dragon Punch        4377893     5.1   166   32.5   26373
+Anderspd   damage               451839  Dual Threat                  3633072     4.2    52   34.6   69867                0.0       16.7
+Anderspd   damage               100780  Tiger Palm                   3008329     3.5   134   23.1   22450    134         0.0       16.7
+Anderspd   damage               100784  Blackout Kick                2989395     3.5    89   25.8   33589     89         0.0       41.7
+Anderspd   damage                    0  Melee                        2714261     3.2   171   40.4   15873
+Anderspd   damage               468179  Rushing Wind Kick            2160876     2.5    16   50.0  135055                0.0       16.7
+Anderspd   damage               228649  Blackout Kick                1730995     2.0   192   28.1    9016
+Argyllpd   damage               117014  Elemental Blast             14492188    19.0    69   44.9  210032     69         0.0       30.8
+Argyllpd   damage               188443  Chain Lightning              9393996    12.3   408   49.8   23024    136        16.2       84.6
+Argyllpd   damage               188196  Lightning Bolt               8178716    10.7   138   54.3   59266    139         0.0        7.7
+Argyllpd   damage               285452  Lava Burst                   7930025    10.4   168  100.0   47203
+Argyllpd   damage  pet 221177   447425  Chain Lightning              7652726    10.0   434   27.0   17633
+Argyllpd   damage  pet 221177   447419  Lava Burst                   6585981     8.6   400  100.0   16465
+Argyllpd   damage                45297  Chain Lightning Overload     5871989     7.7   711   53.6    8259
+Argyllpd   damage               188389  Flame Shock                  5357381     7.0   792   45.3    6764                0.0       38.5
+Argyllpd   damage  pet 77942    269005  Stormfury                    2628531     3.4   115   35.7   22857
+Argyllpd   damage               285466  Lava Burst Overload          1559439     2.0    93  100.0   16768
+Joelpd     damage              1259790  Unstable Affliction         10351486    19.8   417   26.9   24824    112         0.0       37.5
+Joelpd     damage              1278047  Wrath of Nathreza            8707936    16.7    83   13.3  104915                4.2       50.0
+Joelpd     damage               445474  Wither                       8408234    16.1   589   29.5   14275
+Joelpd     damage                  980  Agony                        8326677    16.0   498   23.5   16720     37        15.4      100.0
+Joelpd     damage                48181  Haunt                        4047011     7.8    36   30.6  112417     36        10.0      100.0
+Joelpd     damage               445736  Blackened Soul               3975664     7.6   250   14.0   15903
+Joelpd     damage                  686  Shadow Bolt                  3741249     7.2   180   22.8   20785    180
+Joelpd     damage              1257065  Dark Harvest                 2012830     3.9    38   21.1   52969                0.0       25.0
+Joelpd     damage              1261153  Malefic Grasp                1540779     3.0    87   26.4   17710     27
+Joelpd     damage               446285  Malevolence                   602626     1.2     9   11.1   66958
+Gunnarpd   damage                53385  Divine Storm                15218904    20.5   446   51.8   34123    160        15.5       88.5
+Gunnarpd   damage               408385  Crusading Strikes           13744013    18.5   799   38.8   17202                8.2       67.3
+Gunnarpd   damage               431380  Dawnlight                    9169545    12.3   439   44.2   20887
+Gunnarpd   damage               383346  Expurgation                  7612574    10.2   647   44.7   11766    319
+Gunnarpd   damage               383328  Final Verdict                6267307     8.4    98   40.8   63952     98         0.0       15.4
+Gunnarpd   damage                24275  Hammer of Wrath              4586088     6.2   102   57.8   44962     43         0.0       21.2
+Gunnarpd   damage              1306923  Divine Arbiter               4142303     5.6    39   38.5  106213                0.0       44.2
+Gunnarpd   damage               184575  Blade of Justice             3267489     4.4   134   35.8   24384    134        13.1       94.2
+Gunnarpd   damage                20271  Judgment                     3221673     4.3    98   40.8   32874     46         0.0        9.6
+Gunnarpd   damage               404358  Blade of Justice             1474318     2.0   185   46.5    7969
+Korbanpd   damage                  585  Smite                        3615968    31.5   237   19.8   15257    237        22.0      100.0
+Korbanpd   damage                47666  Penance                      3395022    29.6   377   21.8    9005
+Korbanpd   damage               447448  Entropic Rift                2411895    21.0   851   20.0    2834    851
+Korbanpd   damage                 8092  Mind Blast                   1326384    11.6    28   17.9   47371     28        22.1       70.0
+Korbanpd   damage                32379  Shadow Word: Death            518991     4.5     9   55.6   57666      9
+Korbanpd   damage                  589  Shadow Word: Pain             200167     1.7    81   17.3    2471      6        10.3       90.0
+Korbanpd   absorb              1253593  Void Shield                 24610777    80.5   562    0.0   43791     23        23.0      100.0
+Korbanpd   absorb                   17  Power Word: Shield           2993005     9.8    32    0.0   93531     62         0.0       30.0
+Korbanpd   heal                 194509  Power Word: Radiance         2611055     8.5   175   37.7   14920     35         8.1       80.0
+Korbanpd   heal                  47750  Penance                       154041     0.5     8   37.5   19255
+Elrondpd   damage               228478  Soul Cleave                  3605767    23.4   289   27.7   12477
+Elrondpd   damage                    0  Melee                        2809960    18.2   424   38.4    6627
+Elrondpd   damage               258922  Immolation Aura              1839954    11.9   911   41.1    2020
+Elrondpd   damage               212105  Fel Devastation              1568094    10.2   408   28.4    3843
+Elrondpd   damage               389860  Sigil of Spite               1436024     9.3    23   21.7   62436     10         0.0       22.2
+Elrondpd   damage               204598  Sigil of Flame               1304700     8.5   238   24.4    5482     21
+Elrondpd   damage               225919  Fracture                     1236848     8.0   152   33.6    8137
+Elrondpd   damage               225921  Fracture                     1186876     7.7   152   27.6    7808
+Elrondpd   damage               213243  Felblade                      281830     1.8    32   25.0    8807
+Elrondpd   damage               346665  Throw Glaive                  167578     1.1    91   27.5    1842
+Keelorpd   damage              1246949  Shatter                     30087332    54.1  3640   36.4    8266               34.6      100.0
+Keelorpd   damage               228600  Glacial Spike                9646267    17.4    58   22.4  166315
+Keelorpd   damage               228598  Ice Lance                    6500676    11.7   406   23.9   16012
+Keelorpd   damage               205021  Ray of Frost                 5845947    10.5    74   28.4   78999     11         9.3       92.9
+Keelorpd   damage               190357  Blizzard                     3492126     6.3   552   23.0    6326    187
+Maddoxpd   damage                86392  Main Gauche                 13419336    37.6   659   27.8   20363                0.0       25.0
+Maddoxpd   damage                 2098  Dispatch                     6979552    19.5   197   26.9   35429    197         0.0       25.0
+Maddoxpd   damage               185763  Pistol Shot                  5694954    15.9   375   54.9   15187    125         3.9       50.0
+Maddoxpd   damage                    0  Melee                        4930854    13.8   624   37.2    7902
+Maddoxpd   damage               193315  Sinister Strike              1859038     5.2   197   37.1    9437    197
+Maddoxpd   damage               197834  Sinister Strike              1279996     3.6   125   41.6   10240
+Maddoxpd   damage               315341  Between the Eyes             1229481     3.4    16   50.0   76843     16         9.7       75.0
+Maddoxpd   damage                 8680  Wound Poison                  320551     0.9   590   30.2     543
+Maddoxpd   heal                   6262  Healthstone                   227340    54.6     1    0.0  227340      1
+Maddoxpd   absorb                31230  Cheat Death                   188661    45.4     1    0.0  188661                0.0       25.0
+Benespd    damage                53385  Divine Storm                15625745    20.8   458   50.9   34117    162        15.5       88.5
+Benespd    damage               408385  Crusading Strikes           13585257    18.1   778   40.7   17462                8.2       67.3
+Benespd    damage               431380  Dawnlight                    9524260    12.7   431   47.6   22098
+Benespd    damage               383346  Expurgation                  8198768    10.9   646   39.9   12692    340
+Benespd    damage               383328  Final Verdict                6270287     8.4    94   47.9   66705     94         0.0       15.4
+Benespd    damage                24275  Hammer of Wrath              3642133     4.9    76   61.8   47923     35         0.0       21.2
+Benespd    damage               184575  Blade of Justice             3441042     4.6   141   35.5   24405    141        13.1       94.2
+Benespd    damage              1306923  Divine Arbiter               3421251     4.6    33   42.4  103674                0.0       44.2
+Benespd    damage                20271  Judgment                     3141981     4.2   105   32.4   29924     50         0.0        9.6
+Benespd    damage               255937  Wake of Ashes                1516608     2.0    45   48.9   33702     21         0.0        7.7
+Gregorypd  damage               257620  Multi-Shot                  12071536    23.9   460   42.6   26242    154         0.0       41.2
+Gregorypd  damage                   75  Auto Shot                    7925246    15.7   257   60.3   30838      1         0.0       11.8
+Gregorypd  damage                19434  Aimed Shot                   6774574    13.4    65   52.3  104224     65        17.9       94.1
+Gregorypd  damage               257045  Rapid Fire                   6476756    12.8   437   44.6   14821    437        12.1      100.0
+Gregorypd  damage               185358  Arcane Shot                  4627121     9.2   106   45.3   43652    107         0.0       23.5
+Gregorypd  damage               212431  Explosive Shot               3840010     7.6   100   45.0   38400     20        17.5       94.1
+Gregorypd  damage                56641  Steady Shot                  3262094     6.5    88   31.8   37069     89
+Gregorypd  damage               269576  Master Marksman              2464556     4.9   340    0.0    7249    560         0.0       17.6
+Gregorypd  damage                53351  Kill Shot                    2223300     4.4    18   77.8  123517     18
+Gregorypd  damage  pet 42717     17253  Bite                          441283     0.9   139   35.3    3175    148
+
+Deaths
+no rows
+
+Encounter notes (boss script lines, raid cooldowns)
+t      key           value  text
+0:01   cooldown    80353.0  Keelorpd (dps) Time Warp
+0:01   cooldown    19574.0  Kevynpd (dps) Bestial Wrath
+0:01   cooldown   205180.0  Joelpd (dps) Summon Darkglare
+0:01   cooldown     1719.0  Hrwarrpd (dps) Recklessness
+0:04   cooldown    79206.0  Argyllpd (dps) Spiritwalker's Grace
+0:12   cooldown    51690.0  Maddoxpd (dps) Killing Spree
+0:13   cooldown   443028.0  Jaysonpd (healer) Celestial Conduit
+0:14   cooldown   357210.0  Kozalpd (dps) Deep Breath
+0:16   cooldown    13750.0  Maddoxpd (dps) Adrenaline Rush
+0:16   cooldown    31884.0  Benespd (dps) Avenging Wrath
+0:16   cooldown    31884.0  Gunnarpd (dps) Avenging Wrath
+0:17   cooldown   107574.0  Wgwarrpd (dps) Avatar
+0:18   cooldown  1249625.0  Anderspd (dps) Zenith
+0:18   cooldown    42650.0  Morgrenpd (dps) Army of the Dead
+0:18   cooldown  1250646.0  Wghuntpd (dps) Takedown
+0:19   cooldown   123904.0  Anderspd (dps) Invoke Xuen, the White Tiger
+0:19   cooldown   443028.0  Anderspd (dps) Celestial Conduit
+0:23   cooldown   446035.0  Wgwarrpd (dps) Bladestorm
+0:24   cooldown   107574.0  Halseypd (tank) Avatar
+0:25   cooldown     1719.0  Hrwarrpd (dps) Recklessness
+0:25   cooldown   446035.0  Hrwarrpd (dps) Bladestorm
+0:27   cooldown   365350.0  Wgmagepd (dps) Arcane Surge
+0:31   cooldown    19574.0  Kevynpd (dps) Bestial Wrath
+0:41   cooldown   388615.0  Jaysonpd (healer) Restoral
+0:47   cooldown    98008.0  Agdempd (healer) Spirit Link Totem
+0:49   cooldown     1719.0  Hrwarrpd (dps) Recklessness
+1:01   cooldown    19574.0  Kevynpd (dps) Bestial Wrath
+1:04   cooldown   107574.0  Halseypd (tank) Avatar
+1:12   cooldown   363534.0  Zenetpd (healer) Rewind
+1:13   cooldown     1719.0  Hrwarrpd (dps) Recklessness
+1:15   cooldown   357210.0  Kozalpd (dps) Deep Breath
+1:16   cooldown    31884.0  Fanleypd (healer) Avenging Wrath
+1:16   cooldown   102560.0  Wgdruidpd (dps) Incarnation: Chosen of Elune
+1:16   cooldown   102560.0  Sarsampd (dps) Incarnation: Chosen of Elune
+1:17   cooldown    31884.0  Benespd (dps) Avenging Wrath
+1:17   cooldown    31884.0  Gunnarpd (dps) Avenging Wrath
+1:17   cooldown   288613.0  Gregorypd (dps) Trueshot
+1:18   cooldown    31821.0  Fanleypd (healer) Aura Mastery
+1:19   cooldown      633.0  Fanleypd (healer) Lay on Hands
+1:19   cooldown   116849.0  Jaysonpd (healer) Life Cocoon
+1:19   cooldown    33206.0  Korbanpd (healer) Pain Suppression
+1:21   cooldown   375087.0  Kozalpd (dps) Dragonrage
+1:23   cooldown   114050.0  Argyllpd (dps) Ascendance
+1:29   cooldown    79206.0  Argyllpd (dps) Spiritwalker's Grace
+1:29   cooldown   205180.0  Yvespd (dps) Summon Darkglare
+1:29   cooldown  1277933.0  Maddoxpd (dps) Preparation
+1:31   cooldown   370553.0  Kozalpd (dps) Tip the Scales
+1:31   cooldown    19574.0  Kevynpd (dps) Bestial Wrath
+1:38   cooldown     1719.0  Hrwarrpd (dps) Recklessness
+1:44   cooldown   107574.0  Halseypd (tank) Avatar
+1:46   cooldown  1249625.0  Anderspd (dps) Zenith
+1:47   cooldown   107574.0  Wgwarrpd (dps) Avatar
+1:49   cooldown   123904.0  Anderspd (dps) Invoke Xuen, the White Tiger
+1:49   cooldown   443028.0  Anderspd (dps) Celestial Conduit
+1:50   cooldown   443028.0  Jaysonpd (healer) Celestial Conduit
+1:50   cooldown    42650.0  Morgrenpd (dps) Army of the Dead
+1:51   cooldown  1250646.0  Wghuntpd (dps) Takedown
+1:53   cooldown   446035.0  Wgwarrpd (dps) Bladestorm
+1:57   cooldown   446035.0  Hrwarrpd (dps) Bladestorm
+2:00   cooldown   365350.0  Wgmagepd (dps) Arcane Surge
+2:02   cooldown     1719.0  Hrwarrpd (dps) Recklessness
+2:02   cooldown    19574.0  Kevynpd (dps) Bestial Wrath
+2:05   cooldown   205180.0  Joelpd (dps) Summon Darkglare
+2:16   cooldown   357210.0  Kozalpd (dps) Deep Breath
+2:17   cooldown    31884.0  Benespd (dps) Avenging Wrath
+2:17   cooldown    31884.0  Gunnarpd (dps) Avenging Wrath
+2:28   cooldown     1719.0  Hrwarrpd (dps) Recklessness
+2:32   cooldown    19574.0  Kevynpd (dps) Bestial Wrath
+2:33   cooldown   107574.0  Halseypd (tank) Avatar
+2:52   cooldown     1719.0  Hrwarrpd (dps) Recklessness
+2:57   cooldown    51690.0  Maddoxpd (dps) Killing Spree
+3:03   cooldown    19574.0  Kevynpd (dps) Bestial Wrath
+3:15   cooldown   107574.0  Halseypd (tank) Avatar
+3:16   cooldown     1719.0  Hrwarrpd (dps) Recklessness
+3:16   cooldown  1249625.0  Anderspd (dps) Zenith
+3:16   cooldown    31884.0  Fanleypd (healer) Avenging Wrath
+3:16   cooldown   102560.0  Wgdruidpd (dps) Incarnation: Chosen of Elune
+3:16   cooldown    13750.0  Maddoxpd (dps) Adrenaline Rush
+3:16   cooldown   102560.0  Sarsampd (dps) Incarnation: Chosen of Elune
+3:17   cooldown   357210.0  Kozalpd (dps) Deep Breath
+3:17   cooldown    31884.0  Gunnarpd (dps) Avenging Wrath
+3:17   cooldown    31884.0  Benespd (dps) Avenging Wrath
+3:17   cooldown   107574.0  Wgwarrpd (dps) Avatar
+3:17   cooldown   288613.0  Gregorypd (dps) Trueshot
+3:19   cooldown   123904.0  Anderspd (dps) Invoke Xuen, the White Tiger
+3:20   cooldown   443028.0  Anderspd (dps) Celestial Conduit
+3:20   cooldown    42650.0  Morgrenpd (dps) Army of the Dead
+3:22   cooldown  1250646.0  Wghuntpd (dps) Takedown
+3:23   cooldown   375087.0  Kozalpd (dps) Dragonrage
+3:23   cooldown   443028.0  Jaysonpd (healer) Celestial Conduit
+3:23   cooldown   114050.0  Argyllpd (dps) Ascendance
+3:23   cooldown   446035.0  Wgwarrpd (dps) Bladestorm
+3:27   cooldown   446035.0  Hrwarrpd (dps) Bladestorm
+3:29   cooldown   205180.0  Yvespd (dps) Summon Darkglare
+3:32   cooldown   365350.0  Wgmagepd (dps) Arcane Surge
+3:33   cooldown    19574.0  Kevynpd (dps) Bestial Wrath
+3:38   cooldown    79206.0  Argyllpd (dps) Spiritwalker's Grace
+3:40   cooldown     1719.0  Hrwarrpd (dps) Recklessness
+3:50   cooldown   370553.0  Kozalpd (dps) Tip the Scales
+3:51   cooldown   388615.0  Jaysonpd (healer) Restoral
+3:57   cooldown    98008.0  Agdempd (healer) Spirit Link Totem
+3:57   cooldown   107574.0  Halseypd (tank) Avatar
+4:04   cooldown    19574.0  Kevynpd (dps) Bestial Wrath
+4:04   cooldown     1719.0  Hrwarrpd (dps) Recklessness
+4:06   cooldown   205180.0  Joelpd (dps) Summon Darkglare
+4:17   cooldown    31884.0  Gunnarpd (dps) Avenging Wrath
+4:17   cooldown    31884.0  Benespd (dps) Avenging Wrath
+4:18   cooldown   357210.0  Kozalpd (dps) Deep Breath
+4:23   cooldown    31821.0  Fanleypd (healer) Aura Mastery
+4:28   cooldown     1719.0  Hrwarrpd (dps) Recklessness
+4:29   cooldown    33206.0  Korbanpd (healer) Pain Suppression
+4:33   cooldown   322109.0  Anderspd (dps) Touch of Death
+4:35   cooldown    19574.0  Kevynpd (dps) Bestial Wrath
+4:40   cooldown   107574.0  Halseypd (tank) Avatar
+4:46   cooldown  1249625.0  Anderspd (dps) Zenith
+4:47   cooldown   107574.0  Wgwarrpd (dps) Avatar
+4:50   cooldown   123904.0  Anderspd (dps) Invoke Xuen, the White Tiger
+4:50   cooldown     1719.0  Hrwarrpd (dps) Recklessness
+4:50   cooldown    42650.0  Morgrenpd (dps) Army of the Dead
+4:50   cooldown   443028.0  Anderspd (dps) Celestial Conduit
+4:53   cooldown  1250646.0  Wghuntpd (dps) Takedown
+4:54   cooldown   446035.0  Wgwarrpd (dps) Bladestorm
+4:58   cooldown   443028.0  Jaysonpd (healer) Celestial Conduit
+5:00   cooldown   446035.0  Hrwarrpd (dps) Bladestorm
+5:05   cooldown    19574.0  Kevynpd (dps) Bestial Wrath
+5:07   cooldown    79206.0  Argyllpd (dps) Spiritwalker's Grace
+5:14   cooldown     1719.0  Hrwarrpd (dps) Recklessness
+5:16   cooldown    31884.0  Fanleypd (healer) Avenging Wrath
+5:16   cooldown   102560.0  Wgdruidpd (dps) Incarnation: Chosen of Elune
+5:17   cooldown   102560.0  Sarsampd (dps) Incarnation: Chosen of Elune
+5:17   cooldown    31884.0  Gunnarpd (dps) Avenging Wrath
+5:17   cooldown    31884.0  Benespd (dps) Avenging Wrath
+5:18   cooldown   365350.0  Wgmagepd (dps) Arcane Surge
+5:18   cooldown   357210.0  Kozalpd (dps) Deep Breath
+5:18   cooldown   288613.0  Gregorypd (dps) Trueshot
+5:21   cooldown   381989.0  Maddoxpd (dps) Keep It Rolling
+5:23   cooldown   114050.0  Argyllpd (dps) Ascendance
+5:24   cooldown   363534.0  Zenetpd (healer) Rewind
+5:24   cooldown   375087.0  Kozalpd (dps) Dragonrage
+5:29   cooldown  1277933.0  Maddoxpd (dps) Preparation
+5:30   cooldown   107574.0  Halseypd (tank) Avatar
+5:31   cooldown   205180.0  Yvespd (dps) Summon Darkglare
+5:36   cooldown    19574.0  Kevynpd (dps) Bestial Wrath
+5:38   cooldown     1719.0  Hrwarrpd (dps) Recklessness
+5:39   cooldown    51690.0  Maddoxpd (dps) Killing Spree
+5:53   cooldown   370553.0  Kozalpd (dps) Tip the Scales
+6:04   cooldown     1719.0  Hrwarrpd (dps) Recklessness
+6:06   cooldown    19574.0  Kevynpd (dps) Bestial Wrath
+6:08   cooldown   205180.0  Joelpd (dps) Summon Darkglare
+6:16   cooldown  1249625.0  Anderspd (dps) Zenith
+6:16   cooldown    13750.0  Maddoxpd (dps) Adrenaline Rush
+6:17   cooldown    31884.0  Benespd (dps) Avenging Wrath
+6:17   cooldown    31884.0  Gunnarpd (dps) Avenging Wrath
+6:17   cooldown   107574.0  Wgwarrpd (dps) Avatar
+6:20   cooldown   357210.0  Kozalpd (dps) Deep Breath
+6:21   cooldown   123904.0  Anderspd (dps) Invoke Xuen, the White Tiger
+6:21   cooldown    42650.0  Morgrenpd (dps) Army of the Dead
+6:21   cooldown   443028.0  Anderspd (dps) Celestial Conduit
+6:23   cooldown   107574.0  Halseypd (tank) Avatar
+6:23   cooldown  1250646.0  Wghuntpd (dps) Takedown
+6:25   cooldown   446035.0  Wgwarrpd (dps) Bladestorm
+6:30   cooldown   446035.0  Hrwarrpd (dps) Bladestorm
+6:32   cooldown     1719.0  Hrwarrpd (dps) Recklessness
+6:37   cooldown    19574.0  Kevynpd (dps) Bestial Wrath
+6:45   cooldown    79206.0  Argyllpd (dps) Spiritwalker's Grace
+6:52   cooldown   365350.0  Wgmagepd (dps) Arcane Surge
+7:04   cooldown     1719.0  Hrwarrpd (dps) Recklessness
+7:07   cooldown    19574.0  Kevynpd (dps) Bestial Wrath
+7:16   cooldown   102560.0  Wgdruidpd (dps) Incarnation: Chosen of Elune
+7:17   cooldown   102560.0  Sarsampd (dps) Incarnation: Chosen of Elune
+7:17   cooldown    31884.0  Fanleypd (healer) Avenging Wrath
+7:17   cooldown    31884.0  Benespd (dps) Avenging Wrath
+7:17   cooldown    31884.0  Gunnarpd (dps) Avenging Wrath
+7:18   cooldown   107574.0  Halseypd (tank) Avatar
+7:20   cooldown   288613.0  Gregorypd (dps) Trueshot
+7:21   cooldown   357210.0  Kozalpd (dps) Deep Breath
+7:24   cooldown   443028.0  Jaysonpd (healer) Celestial Conduit
+7:24   cooldown   114050.0  Argyllpd (dps) Ascendance
+7:26   cooldown   322109.0  Anderspd (dps) Touch of Death
+7:28   cooldown   375087.0  Kozalpd (dps) Dragonrage
+7:31   cooldown   205180.0  Yvespd (dps) Summon Darkglare
+7:32   cooldown   116849.0  Jaysonpd (healer) Life Cocoon
+7:32   cooldown   388615.0  Jaysonpd (healer) Restoral
+7:33   cooldown    33206.0  Korbanpd (healer) Pain Suppression
+7:34   cooldown     1719.0  Hrwarrpd (dps) Recklessness
+7:37   cooldown    19574.0  Kevynpd (dps) Bestial Wrath
+7:47   cooldown   107574.0  Wgwarrpd (dps) Avatar
+7:47   cooldown  1249625.0  Anderspd (dps) Zenith
+7:51   cooldown   123904.0  Anderspd (dps) Invoke Xuen, the White Tiger
+7:52   cooldown    42650.0  Morgrenpd (dps) Army of the Dead
+7:52   cooldown   443028.0  Anderspd (dps) Celestial Conduit
+7:54   cooldown  1250646.0  Wghuntpd (dps) Takedown
+7:55   cooldown   446035.0  Wgwarrpd (dps) Bladestorm
+8:00   cooldown   446035.0  Hrwarrpd (dps) Bladestorm
+8:02   cooldown   370553.0  Kozalpd (dps) Tip the Scales
+8:03   cooldown     1719.0  Hrwarrpd (dps) Recklessness
+8:07   cooldown    19574.0  Kevynpd (dps) Bestial Wrath
+8:08   cooldown   205180.0  Joelpd (dps) Summon Darkglare
+8:08   cooldown    79206.0  Argyllpd (dps) Spiritwalker's Grace
+8:17   cooldown    31884.0  Benespd (dps) Avenging Wrath
+8:17   cooldown    31884.0  Gunnarpd (dps) Avenging Wrath
+8:21   cooldown   107574.0  Halseypd (tank) Avatar
+8:24   cooldown   365350.0  Wgmagepd (dps) Arcane Surge
+8:25   cooldown    51690.0  Maddoxpd (dps) Killing Spree
+8:38   cooldown    19574.0  Kevynpd (dps) Bestial Wrath
+8:41   cooldown     1719.0  Hrwarrpd (dps) Recklessness
+9:06   cooldown   443028.0  Jaysonpd (healer) Celestial Conduit
+9:08   cooldown    19574.0  Kevynpd (dps) Bestial Wrath
+9:16   cooldown  1249625.0  Anderspd (dps) Zenith
+9:16   cooldown   102560.0  Wgdruidpd (dps) Incarnation: Chosen of Elune
+9:16   cooldown   102560.0  Sarsampd (dps) Incarnation: Chosen of Elune
+9:17   cooldown    13750.0  Maddoxpd (dps) Adrenaline Rush
+9:17   cooldown    31884.0  Fanleypd (healer) Avenging Wrath
+9:17   cooldown    31884.0  Gunnarpd (dps) Avenging Wrath
+9:17   cooldown   107574.0  Wgwarrpd (dps) Avatar
+9:17   cooldown    31884.0  Benespd (dps) Avenging Wrath
+9:20   cooldown   288613.0  Gregorypd (dps) Trueshot
+9:21   cooldown   123904.0  Anderspd (dps) Invoke Xuen, the White Tiger
+9:22   cooldown    42650.0  Morgrenpd (dps) Army of the Dead
+9:22   cooldown   443028.0  Anderspd (dps) Celestial Conduit
+9:23   cooldown   107574.0  Halseypd (tank) Avatar
+9:24   cooldown  1250646.0  Wghuntpd (dps) Takedown
+9:25   cooldown   114050.0  Argyllpd (dps) Ascendance
+9:26   cooldown   446035.0  Wgwarrpd (dps) Bladestorm
+9:29   cooldown   375087.0  Kozalpd (dps) Dragonrage
+9:29   cooldown     1719.0  Hrwarrpd (dps) Recklessness
+9:29   cooldown  1277933.0  Maddoxpd (dps) Preparation
+9:32   cooldown   446035.0  Hrwarrpd (dps) Bladestorm
+9:33   cooldown   205180.0  Yvespd (dps) Summon Darkglare
+9:36   cooldown   322109.0  Anderspd (dps) Touch of Death
+9:38   cooldown    19574.0  Kevynpd (dps) Bestial Wrath
+9:49   cooldown    79206.0  Argyllpd (dps) Spiritwalker's Grace
+9:57   cooldown   365350.0  Wgmagepd (dps) Arcane Surge
+10:01  cooldown   390386.0  Zenetpd (healer) Fury of the Aspects
+10:08  cooldown   205180.0  Joelpd (dps) Summon Darkglare
+10:09  cooldown    19574.0  Kevynpd (dps) Bestial Wrath
+10:11  cooldown   370553.0  Kozalpd (dps) Tip the Scales
+10:13  cooldown     1719.0  Hrwarrpd (dps) Recklessness
+10:17  cooldown    31884.0  Gunnarpd (dps) Avenging Wrath
+10:17  cooldown    31884.0  Benespd (dps) Avenging Wrath
+
+Encounter note counts
+key         n
+cooldown  240
+
+Targets
+ entry  name             max_health  health_lost  damage_all  damage_players  players%  all/lost  killed
+261835  First Mate Nama   429342912    429342912   429342912       429342912     100.0       1.0       1
+261848  Trader Gebbo      429342912    429342912   429342912       429342912     100.0       1.0       1
+261843  Scrollsage Iku    429342912    429323767   429323767       429323767     100.0       1.0       1
+
+check: health lost over the targets 1288009591, damage_all 1288009591, damage_players 1288009591; player damage rows (amount only, absorbs and overkill excluded) 1288009591
+reference: Warcraft Logs encounter 3497 difficulty 1, 30 kill fights; 2 live queries, 94 cached; 1.0 points
+(times PST (America/Los_Angeles; --utc for UTC); the rows: tools/telemetry/telemetry i1702 encounter 4 --json)

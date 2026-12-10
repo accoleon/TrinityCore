@@ -1,0 +1,35 @@
+# Roster pc (wing 3317, instance 5) after the Entombed Sentinels kill: first event below z 100 per member (the party fell from the route to Vashnik)
+name|first_below_pst
+Elrondpc|2026-12-10 00:15:21
+Agdempc|2026-12-10 00:15:46
+Anderspc|2026-12-10 00:15:46
+Argyllpc|2026-12-10 00:15:46
+Benespc|2026-12-10 00:15:46
+Fanleypc|2026-12-10 00:15:46
+Gregorypc|2026-12-10 00:15:46
+Gunnarpc|2026-12-10 00:15:46
+Halseypc|2026-12-10 00:15:46
+Hrwarrpc|2026-12-10 00:15:46
+Jaysonpc|2026-12-10 00:15:46
+Joelpc|2026-12-10 00:15:46
+Keelorpc|2026-12-10 00:15:46
+Kevynpc|2026-12-10 00:15:46
+Korbanpc|2026-12-10 00:15:46
+Kozalpc|2026-12-10 00:15:46
+Maddoxpc|2026-12-10 00:15:46
+Morgrenpc|2026-12-10 00:15:46
+Sarsampc|2026-12-10 00:15:46
+Wgdruidpc|2026-12-10 00:15:46
+Wghuntpc|2026-12-10 00:15:46
+Wgmagepc|2026-12-10 00:15:46
+Wgwarrpc|2026-12-10 00:15:46
+Yvespc|2026-12-10 00:15:46
+Zenetpc|2026-12-10 00:15:46
+
+# Elrondpc (the leader) steer and lead events around the fall
+2026-12-10 00:15:11|lead|regroup|532.0|-471.5|492.5|{"group":"Party-0-000000000003","instance_id":5,"result":"gave_up","hold":"walk","near":1,"members":25,"radius":12,"straggler":"Gregorypc","straggler_yd":0.8058404922485352,"straggler_sight":false,"timeout_s":45,"approaching":0,"gaining":0,"held_s":45.01}
+2026-12-10 00:15:11|steer|fall|532.0|-471.5|492.5|{"caller":"dungeon_route","dst_x":350.375,"dst_y":-18.09749984741211,"dst_z":516.3779907226562,"ground_z":0,"land_z":0,"over_water":false,"drop":492.5171813964844,"why":"hover","dst_shortcut":"none","x":532.0084228515625,"y":-471.5387878417969,"z":492.5171813964844,"flying":false,"in_water":false,"s
+2026-12-10 00:15:17|z|jump|532.0|-471.5|233.1|{"from_x":532.0084228515625,"from_y":-471.5387878417969,"from_z":237.18634033203125,"dz":-4.090087890625,"motion":16,"spline":true,"spline_id":1125712,"tank_step":false,"falling":true}
+2026-12-10 00:15:21|steer|floor_exit|532.0|-471.5|0.0|{"caller":"dungeon_route","result":"refused","dst_x":350.375,"dst_y":-18.09749984741211,"dst_z":516.3779907226562,"x":532.0084228515625,"y":-471.5387878417969,"z":0.022796630859375,"on_island":false,"closed_island":false,"poly_dist":1000,"end_poly_dist":-1,"on_mesh":false,"bearing_deg":0,"drop":0,"e
+2026-12-10 00:15:21|steer|blocked|532.0|-471.5|0.0|{"caller":"dungeon_route","dst_x":350.375,"dst_y":-18.09749984741211,"dst_z":516.3779907226562,"d2":488.4666748046875,"legs":6,"dst_shortcut":"none","tries":"wide:unreached:searched=0","walk_judged":0,"walk_rejected":0,"walk_us":0,"flying":false,"can_fly":false,"swimming":false}
+2026-12-10 00:15:21|fall|landed|532.0|-471.5|0.0|{"on":"floor","z":0.022796630859375,"floor_z":0,"height":0.022796630859375,"flags":0,"spline":"finished_fall"}
