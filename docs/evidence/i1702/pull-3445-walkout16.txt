@@ -1,0 +1,389 @@
+encounter 9: Entombed Sentinels (3445), Raid Finder, map 3004, kill, 3:58 (238.7 s), group 25, started 2026-12-10 00:24:34 PST
+
+Damage done
+player     spec                   role     ilvl  bot    amount     dps  share%  active%  cast/min  deaths  ref_dps  vs_ref  ref_share%  ref_n
+Wgmagepe   Mage-Arcane            dps     329.7  bot  32765119  137277     9.6     98.9      44.5       0   115620    1.19         5.5     35
+Hrwarrpe   Warrior-Fury           dps     326.7  bot  32429734  135872     9.5     98.9      65.1       0    71437    1.90         3.6     13
+Anderspe   Monk-Windwalker        dps     327.5  bot  19414687   81343     5.7     93.0      52.3       0    79057    1.03         4.6     18
+Argyllpe   Shaman-Elemental       dps     328.3  bot  19195641   80425     5.6     92.1     117.9       0   125979    0.64         5.8     37
+Joelpe     Warlock-Affliction     dps     328.7  bot  18953450   79410     5.5     93.9     116.6       0   114618    0.69         4.8     11
+Wgwarrpe   Warrior-Arms           dps     309.6  bot  18856408   79004     5.5     97.3      56.8       0   123752    0.64         5.5     25
+Gunnarpe   Paladin-Retribution    dps     332.3  bot  18778514   78677     5.5     89.9     101.8       0    86608    0.91         4.4     47
+Benespe    Paladin-Retribution    dps     332.3  bot  18607288   77960     5.4     88.7     100.6       0    86608    0.90         4.4     47
+Yvespe     Warlock-Affliction     dps     328.7  bot  18326983   76785     5.4     94.4     115.4       0   114618    0.67         4.8     11
+Keelorpe   Mage-Frost             dps     329.7  bot  17369230   72773     5.1     99.3      59.1       0    72517    1.00         3.6     23
+Wgdruidpe  Druid-Balance          dps     328.2  bot  14410895   60378     4.2     97.7      66.9       0   101930    0.59         4.9     28
+Sarsampe   Druid-Balance          dps     328.2  bot  13395660   56124     3.9     96.1      58.8       0   101930    0.55         4.9     28
+Gregorype  Hunter-Marksmanship    dps     330.8  bot  13002181   54476     3.8     98.9     185.5       0    62649    0.87         4.0     13
+Maddoxpe   Rogue-Outlaw           dps     328.7  bot  12577562   52697     3.7     97.9      59.3       0    48619    1.08         2.9      5
+Kevynpe    Hunter-BeastMastery    dps     330.8  bot  10659816   44662     3.1     62.1      59.6       0    80919    0.55         4.9     47
+Kozalpe    Evoker-Devastation     dps     329.0  bot  10268623   43023     3.0     91.9      42.5       0   110019    0.39         4.3      8
+Halseype   Warrior-Protection     tank    326.7  bot   9803022   41072     2.9     95.9      66.9       0    50414    0.81         2.7      8
+Zenetpe    Evoker-Preservation    healer  326.5  bot   8864798   37141     2.6     98.8      43.7       0     9141    4.06         0.5     13
+Morgrenpe  DeathKnight-Unholy     dps     328.6  bot   8324964   34879     2.4     66.3     105.6       0   125384    0.28         5.9     17
+Wghuntpe   Hunter-Survival        dps     329.5  bot   8216160   34424     2.4     86.0      64.6       0    91345    0.38         5.2      4
+Agdempe    Shaman-Restoration     healer  331.2  bot   7641597   32016     2.2     96.9      38.2       0     9837    3.25         0.5     26
+Elrondpe   DemonHunter-Vengeance  tank    324.3  bot   3872894   16226     1.1     99.2     140.3       0    65818    0.25         3.3      5
+Korbanpe   Priest-Discipline      healer  308.3  bot   3457409   14486     1.0     93.1     208.6       0    11759    1.23         0.6      2
+Fanleype   Paladin-Holy           healer  332.3  bot   1801521    7548     0.5     52.7      39.7       0     6182    1.22         0.3     27
+Jaysonpe   Monk-Mistweaver        healer  326.5  bot    730920    3062     0.2     29.8      16.6       0    16262    0.19         0.8     13
+
+Healing done
+player    spec                   role     ilvl  amount   hps  share%  overheal%  ref_hps  vs_ref  ref_share%  ref_ovh%  ref_n
+Korbanpe  Priest-Discipline      healer  308.3  578820  2425    31.7      100.0    45805    0.05         8.3      47.5      2
+Jaysonpe  Monk-Mistweaver        healer  326.5  465566  1951    25.5       86.8    62319    0.03        10.9      43.2     13
+Fanleype  Paladin-Holy           healer  332.3  348406  1460    19.1       96.4    66302    0.02        12.9      47.2     28
+Elrondpe  DemonHunter-Vengeance  tank    324.3  222419   932    12.2       93.5    44284    0.02         7.3      48.7      5
+Halseype  Warrior-Protection     tank    326.7  176833   741     9.7       85.3    19850    0.04         3.9      22.7      8
+Zenetpe   Evoker-Preservation    healer  326.5   35038   147     1.9       95.4    89706    0.00        14.9      58.4     13
+Anderspe  Monk-Windwalker        dps     327.5    1714     7     0.1       98.4     4617    0.00         0.9      31.3     18
+
+Damage taken by player
+player    role   amount  absorbed  dtps  deaths
+Elrondpe  tank  1355913    564608  5681       0
+Halseype  tank   472883    305784  1981       0
+
+Damage taken by ability (top 10)
+  spell  ability               attacker            amount  share%  absorbed  hits  max_hit  victims
+1284458  Empowering Slam       Breath of Ula'tek  1302932    71.2    573423     7   247733        2
+1284487  Bloodvenom Injection  Blood of Ula'tek    319823    17.5    158589     3   159287        1
+      0  Melee                 Breath of Ula'tek   142473     7.8     84036    37     7097        2
+      0  Melee                 Blood of Ula'tek     50317     2.8     44452    27     4151        1
+      0  Melee                 Venom Coagulation    13251     0.7      9892     8     3359        2
+
+Spells (top 10 per player)
+player     kind    source        spell  name                         amount  share%  hits  crit%     avg  casts  ref_share%  ref_used%
+Agdempe    damage               188196  Lightning Bolt              3836197    50.2    68   23.5   56415     68        17.2       69.2
+Agdempe    damage               285452  Lava Burst                  3065704    40.1    44   95.5   69675
+Agdempe    damage               188389  Flame Shock                  739696     9.7   191   24.1    3873                8.4       76.9
+Yvespe     damage               445474  Wither                      4012157    21.9   358   28.2   11207
+Yvespe     damage              1259790  Unstable Affliction         3642401    19.9   164   29.3   22210     50        18.8       90.9
+Yvespe     damage                  980  Agony                       2875013    15.7   209   29.7   13756     18        15.5       90.9
+Yvespe     damage               445736  Blackened Soul              1896914    10.4   132   15.2   14371
+Yvespe     damage              1278047  Wrath of Nathreza           1753206     9.6    18    5.6   97400                0.0       36.4
+Yvespe     damage                  686  Shadow Bolt                 1280346     7.0    70   25.7   18291     71         0.0       18.2
+Yvespe     damage                48181  Haunt                        981815     5.4    13    0.0   75524     14         9.5       81.8
+Yvespe     damage              1257065  Dark Harvest                 747191     4.1    22   22.7   33963                0.0       18.2
+Yvespe     damage               446285  Malevolence                  531091     2.9     7   28.6   75870
+Yvespe     damage              1261153  Malefic Grasp                370943     2.0    28   17.9   13248      7         0.0       18.2
+Sarsampe   damage               194153  Starfire                    6953233    51.9   192   31.2   36215    121        15.4       64.3
+Sarsampe   damage                78674  Starsurge                   3393500    25.3    53   20.8   64028     53        19.0       67.9
+Sarsampe   damage               164812  Moonfire                    1882579    14.1   246   27.2    7653
+Sarsampe   damage               164815  Sunfire                      536407     4.0    85   24.7    6311                0.0       42.9
+Sarsampe   damage               394047  Goldrinn's Fang              351202     2.6    17   35.3   20659
+Sarsampe   damage               202497  Shooting Stars               261692     2.0    23   34.8   11378     24        10.1       92.9
+Sarsampe   damage              1301742  Starfall                      17047     0.1     3   33.3    5682
+Sarsampe   heal                 474683  Aessina's Renewal                 0             8    0.0       0
+Halseype   damage                 6572  Revenge                     3294898    33.6   137   34.3   24050    123         4.8       50.0
+Halseype   damage               435222  Thunder Blast               1511466    15.4    29   44.8   52120     15
+Halseype   damage                23922  Shield Slam                 1409393    14.4    35   57.1   40268     35        28.4      100.0
+Halseype   damage               236282  Devastator                  1163451    11.9   140   44.3    8310               11.6      100.0
+Halseype   damage               435791  Lightning Strike             668205     6.8    42   23.8   15910                4.4       50.0
+Halseype   damage                    0  Melee                        541322     5.5   140   31.4    3867
+Halseype   damage              1300690  Bloody Rebuke                428729     4.4    69   29.0    6213
+Halseype   damage               260798  Execute                      359012     3.7     8   25.0   44876
+Halseype   damage               385954  Shield Charge                303088     3.1     8   37.5   37886
+Halseype   damage                 6343  Thunder Clap                 117511     1.2     3   33.3   39170      1        14.2       75.0
+Fanleype   damage                25912  Holy Shock                   819722    45.5    37   54.1   22155
+Fanleype   damage               431380  Dawnlight                    362114    20.1    49   34.7    7390
+Fanleype   damage               275773  Judgment                     318991    17.7    11   27.3   28999     11        21.2       96.3
+Fanleype   damage               415091  Shield of the Righteous      200131    11.1    17   29.4   11772     17         5.5       63.0
+Fanleype   damage              1241413  Hammer of Wrath               49297     2.7     5   60.0    9859      5         0.0       29.6
+Fanleype   damage                    0  Melee                         32545     1.8    33   30.3     986
+Fanleype   damage                81297  Consecration                  18721     1.0    42   40.5     446     45
+Fanleype   heal                  19750  Flash of Light               126033    36.2    10   50.0   12603     10         0.0       42.9
+Fanleype   heal                 431381  Dawnlight                     67432    19.4    39    0.0    1729
+Fanleype   absorb               414019  Greater Judgment              60562    17.4     9    0.0    6729
+Kevynpe    damage               217200  Barbed Shot                 2564061    24.1   166   44.0   15446     19        16.4      100.0
+Kevynpe    damage                   75  Auto Shot                   2297923    21.6   104   34.6   22095      1         8.7       80.9
+Kevynpe    damage               193455  Cobra Shot                  1520691    14.3    38   63.2   40018     40         9.6       70.2
+Kevynpe    damage  pet 42717    321538  Bloodshed                   1234560    11.6    72    0.0   17147
+Kevynpe    damage  pet 42717     83381  Kill Command                 987078     9.3    38   42.1   25976
+Kevynpe    damage  pet 42717   1264355  Wild Thrash                  595398     5.6    23   39.1   25887
+Kevynpe    damage  pet 42717     17253  Bite                         571693     5.4    63   30.2    9074     70
+Kevynpe    damage  pet 42717    201754  Stomp                        437889     4.1    45   44.4    9731
+Kevynpe    damage  pet 42717    344572  Bestial Wrath                250596     2.4     6   33.3   41766
+Kevynpe    damage  pet 42717         0  Melee                        199927     1.9    96   39.6    2083
+Jaysonpe   damage               468179  Rushing Wind Kick            548342    75.0    11    9.1   49849                0.0       38.5
+Jaysonpe   damage               457917  Courage of the White Tiger   117646    16.1     5    0.0   23529                8.0       69.2
+Jaysonpe   damage               228649  Blackout Kick                 27661     3.8     3    0.0    9220
+Jaysonpe   damage               100780  Tiger Palm                    15711     2.1     3    0.0    5237      3         0.0       38.5
+Jaysonpe   damage                    0  Melee                         12382     1.7     2   50.0    6191
+Jaysonpe   damage               100784  Blackout Kick                  9178     1.3     1    0.0    9178      1        13.1       61.5
+Jaysonpe   heal                 124682  Enveloping Mist              122430    26.3    35   17.1    3498      4         0.0       46.2
+Jaysonpe   heal                 457917  Courage of the White Tiger   104415    22.4     5    0.0   20883
+Jaysonpe   heal                 116670  Vivify                       103022    22.1     3   33.3   34341      3         0.0       23.1
+Jaysonpe   heal                 119611  Renewing Mist                 58259    12.5   164   20.1     355                0.0       38.5
+Hrwarrpe   damage               335098  Crushing Blow               6850938    21.1    61   63.9  112310
+Hrwarrpe   damage               335100  Crushing Blow               3504813    10.8    59   71.2   59404
+Hrwarrpe   damage                96103  Raging Blow                 2666661     8.2    37   45.9   72072
+Hrwarrpe   damage                    0  Melee                       2173634     6.7   267   33.7    8141
+Hrwarrpe   damage              1299944  Rampaging Ruin              2037450     6.3    90   53.3   22638
+Hrwarrpe   damage               445579  Slayer's Strike             2005547     6.2    33   39.4   60774                9.7       61.5
+Hrwarrpe   damage               280849  Execute                     1450053     4.5    33   39.4   43941
+Hrwarrpe   damage                85384  Raging Blow                 1257196     3.9    36   38.9   34922
+Hrwarrpe   damage               201363  Rampage                     1242312     3.8    83   48.2   14968
+Hrwarrpe   damage               201364  Rampage                     1106498     3.4    83   51.8   13331
+Morgrenpe  damage  pet 237409        0  Melee                       4173141    50.1   450   25.8    9274
+Morgrenpe  damage                    0  Melee                       1300358    15.6   112   27.7   11610
+Morgrenpe  damage              1242172  Necrotic Coil                403717     4.8    26   38.5   15528
+Morgrenpe  damage                47632  Death Coil                   347143     4.2    24   41.7   14464                5.9       58.8
+Morgrenpe  damage              1240996  Dread Plague                 308782     3.7    75   17.3    4117                7.6       70.6
+Morgrenpe  damage               433895  Vampiric Strike              306792     3.7    13   38.5   23599      9
+Morgrenpe  damage  pet 26125         0  Melee                        288696     3.5   109   29.4    2649
+Morgrenpe  damage                55090  Scourge Strike               286560     3.4    28   28.6   10234     26         0.0       29.4
+Morgrenpe  damage               191587  Virulent Plague              274350     3.3   124   32.3    2212                0.0       17.6
+Morgrenpe  damage               343294  Soul Reaper                  206439     2.5     4   50.0   51610      4
+Zenetpe    damage               361500  Living Flame                5445844    61.4    90   28.9   60509
+Zenetpe    damage               356995  Disintegrate                2628662    29.7   108   28.7   24339     28        17.1       53.8
+Zenetpe    damage               357209  Fire Breath                  790292     8.9    98   32.7    8064
+Zenetpe    heal                 366155  Reversion                     22486    64.2   149    0.0     151     19         6.5       61.5
+Zenetpe    heal                 367364  Reversion                     12552    35.8    94    0.0     134
+Zenetpe    heal                 364343  Echo                              0     0.0    16    0.0       0     16         0.0        7.7
+Zenetpe    heal                1256581  Merithra's Blessing               0     0.0    30    0.0       0      6         7.8       53.8
+Kozalpe    damage               356995  Disintegrate                3962646    38.6   201   29.9   19715     40        48.3      100.0
+Kozalpe    damage               434481  Bombardments                1428189    13.9    70   30.0   20403                6.1       75.0
+Kozalpe    damage               361500  Living Flame                1416668    13.8    75   25.3   18889
+Kozalpe    damage               359077  Eternity Surge               927659     9.0    39   10.3   23786
+Kozalpe    damage              1265804  Shattering Star              825673     8.0    39   28.2   21171
+Kozalpe    damage               357209  Fire Breath                  623515     6.1   122   34.4    5111
+Kozalpe    damage               441172  Melt Armor                   583856     5.7    32   50.0   18246
+Kozalpe    damage               353759  Deep Breath                  497091     4.8    19   21.1   26163
+Kozalpe    damage                    0  Melee                          3326     0.0     6    0.0     554
+Wgwarrpe   damage               260798  Execute                     4607115    24.4    56   50.0   82270
+Wgwarrpe   damage                12294  Mortal Strike               2604030    13.8    53   28.3   49133     46        17.2      100.0
+Wgwarrpe   damage               445579  Slayer's Strike             2376758    12.6    45   33.3   52817               10.2       84.0
+Wgwarrpe   damage              1269383  Heroic Strike               2021534    10.7    31   45.2   65211     26         0.0       12.0
+Wgwarrpe   damage                 7384  Overpower                   1948920    10.3    51   37.3   38214     45         9.4       64.0
+Wgwarrpe   damage                    0  Melee                       1613289     8.6   100   37.0   16133
+Wgwarrpe   damage               446005  Reap the Storm              1529943     8.1    32   37.5   47811                0.0       20.0
+Wgwarrpe   damage               262115  Deep Wounds                  580739     3.1   177   22.6    3281                0.0        8.0
+Wgwarrpe   damage              1300660  Concussive Slam              572493     3.0    52   42.3   11009
+Wgwarrpe   damage                 1464  Slam                         388227     2.1    14   50.0   27730     14
+Wghuntpe   damage  pet 42722    259277  Kill Command                2026202    24.7    55   40.0   36840
+Wghuntpe   damage               186270  Raptor Strike               1754220    21.4    69   36.2   25423     69        28.4      100.0
+Wghuntpe   damage                    0  Melee                       1262990    15.4    83   32.5   15217
+Wghuntpe   damage               265157  Wildfire Bomb               1009667    12.3    27   48.1   37395
+Wghuntpe   damage              1261215  Boomstick                    803774     9.8    24   29.2   33491                0.0       25.0
+Wghuntpe   damage               269747  Wildfire Bomb                563588     6.9   158   44.3    3567
+Wghuntpe   damage  pet 42722     17253  Bite                         337289     4.1    56   37.5    6023     60
+Wghuntpe   damage              1266081  Moonlight Chakram            212053     2.6    21   23.8   10098
+Wghuntpe   damage  pet 42722         0  Melee                        209300     2.5    87   35.6    2406
+Wghuntpe   damage               193265  Hatchet Toss                  37077     0.5     5   60.0    7415      5
+Wgdruidpe  damage               194153  Starfire                    6935496    48.1   186   34.4   37288    116        15.4       64.3
+Wgdruidpe  damage                78674  Starsurge                   3704192    25.7    53   24.5   69890     54        19.0       67.9
+Wgdruidpe  damage               164812  Moonfire                    1892547    13.1   244   29.1    7756
+Wgdruidpe  damage               164815  Sunfire                     1083042     7.5   207   21.7    5232                0.0       42.9
+Wgdruidpe  damage               202497  Shooting Stars               493710     3.4    52   23.1    9494     53        10.1       92.9
+Wgdruidpe  damage               394047  Goldrinn's Fang              284782     2.0    15   53.3   18985
+Wgdruidpe  damage              1301742  Starfall                      17126     0.1     3   33.3    5709
+Wgdruidpe  heal                 474683  Aessina's Renewal                 0             8    0.0       0
+Wgmagepe   damage                 7268  Arcane Missiles             9188543    28.0   389   22.9   23621               32.6      100.0
+Wgmagepe   damage              1295924  Prismatic Bolt              8240436    25.2    26   26.9  316940     26        16.0       91.4
+Wgmagepe   damage                44425  Arcane Barrage              5560947    17.0    90   21.1   61788     59        22.2      100.0
+Wgmagepe   damage               153640  Arcane Orb                  2226527     6.8   108   25.9   20616
+Wgmagepe   damage                30451  Arcane Blast                2001543     6.1    32   21.9   62548     32         0.0       42.9
+Wgmagepe   damage               210833  Touch of the Magi           1859133     5.7     4    0.0  464783                0.0       34.3
+Wgmagepe   damage              1295939  Prismatic Bolt              1310161     4.0     7   42.9  187166
+Wgmagepe   damage               449569  Meteorite                   1027308     3.1   180   19.4    5707                6.0       80.0
+Wgmagepe   damage               450499  Arcane Barrage               468973     1.4    37    0.0   12675
+Wgmagepe   damage               450461  Pyroblast                    324271     1.0    22    0.0   14740
+Anderspe   damage               107270  Spinning Crane Kick         3743624    19.3   180   27.8   20798                0.0       44.4
+Anderspe   damage               117418  Fists of Fury               3541293    18.2   108   25.0   32790
+Anderspe   damage               185099  Rising Sun Kick             2581743    13.3    39   41.0   66199
+Anderspe   damage               451839  Dual Threat                 1405671     7.2    22   50.0   63894                8.5      100.0
+Anderspe   damage               322109  Touch of Death              1231767     6.3     2    0.0  615884      2
+Anderspe   damage               100784  Blackout Kick               1115544     5.7    43   14.0   25943     43         0.0       22.2
+Anderspe   damage               100780  Tiger Palm                  1001132     5.2    51   27.5   19630     51         0.0       22.2
+Anderspe   damage                    0  Melee                        942166     4.9    70   38.6   13460
+Anderspe   damage               158221  Whirling Dragon Punch        870914     4.5    42   31.0   20736
+Anderspe   damage               228649  Blackout Kick                610349     3.1    79   27.8    7726
+Argyllpe   damage               188196  Lightning Bolt              5300931    27.6   114   54.4   46499    114        14.8       97.3
+Argyllpe   damage               117014  Elemental Blast             4188448    21.8    26   42.3  161094     26        21.9       89.2
+Argyllpe   damage               285452  Lava Burst                  2539089    13.2    63  100.0   40303
+Argyllpe   damage  pet 221177   447419  Lava Burst                  2141190    11.2   154  100.0   13904
+Argyllpe   damage               188389  Flame Shock                 1581266     8.2   281   48.8    5627                4.2       56.8
+Argyllpe   damage                45284  Lightning Bolt Overload      960965     5.0    94   61.7   10223
+Argyllpe   damage               120588  Elemental Blast Overload     631784     3.3     8   62.5   78973
+Argyllpe   damage               285466  Lava Burst Overload          480464     2.5    37  100.0   12986
+Argyllpe   damage               170379  Earthen Rage                 322550     1.7   115   33.9    2805
+Argyllpe   damage  pet 77942    269005  Stormfury                    316240     1.6    15   26.7   21083
+Joelpe     damage               445474  Wither                      3738785    19.7   346   25.7   10806
+Joelpe     damage              1259790  Unstable Affliction         3628869    19.1   165   24.2   21993     46        18.8       90.9
+Joelpe     damage                  980  Agony                       2696482    14.2   211   23.7   12780     18        15.5       90.9
+Joelpe     damage              1278047  Wrath of Nathreza           2275326    12.0    24   20.8   94805                0.0       36.4
+Joelpe     damage               445736  Blackened Soul              1792363     9.5   129   14.0   13894
+Joelpe     damage              1257065  Dark Harvest                1329105     7.0    24   29.2   55379                0.0       18.2
+Joelpe     damage                48181  Haunt                       1262969     6.7    13   23.1   97151     13         9.5       81.8
+Joelpe     damage                  686  Shadow Bolt                 1050743     5.5    68   13.2   15452     70         0.0       18.2
+Joelpe     damage              1261153  Malefic Grasp                465405     2.5    40   12.5   11635     10         0.0       18.2
+Joelpe     damage               446285  Malevolence                  452791     2.4     7   14.3   64684
+Gunnarpe   damage               383328  Final Verdict               4313630    23.0    78   46.2   55303     78        18.7       93.6
+Gunnarpe   damage               431380  Dawnlight                   3524962    18.8   189   45.0   18651
+Gunnarpe   damage               408385  Crusading Strikes           2485733    13.2   166   39.2   14974                9.4       80.9
+Gunnarpe   damage              1306923  Divine Arbiter              1956977    10.4    22   36.4   88954                0.0       40.4
+Gunnarpe   damage                24275  Hammer of Wrath             1542173     8.2    35   54.3   44062     21         0.0       17.0
+Gunnarpe   damage                20271  Judgment                    1187486     6.3    39   25.6   30448     25         0.0        2.1
+Gunnarpe   damage               383346  Expurgation                 1017300     5.4   134   36.6    7592     55
+Gunnarpe   damage                53385  Divine Storm                 892737     4.8    27   55.6   33064     18         0.0        6.4
+Gunnarpe   damage               184575  Blade of Justice             822950     4.4    44   31.8   18703     44        14.8      100.0
+Gunnarpe   damage              1260251  Execution Sentence           200844     1.1     5   80.0   40169
+Korbanpe   damage                  585  Smite                       1165048    33.7    95   15.8   12264     95        35.1      100.0
+Korbanpe   damage                47666  Penance                     1094851    31.7   143   22.4    7656
+Korbanpe   damage               447448  Entropic Rift                511140    14.8   202   27.7    2530    202
+Korbanpe   damage                 8092  Mind Blast                   480327    13.9    12   16.7   40027     12         9.7       50.0
+Korbanpe   damage                  589  Shadow Word: Pain            206043     6.0    93   15.1    2216      9        18.9      100.0
+Korbanpe   absorb              1253593  Void Shield                  350020    60.5    24    0.0   14584      8        10.6       50.0
+Korbanpe   absorb                   17  Power Word: Shield           227666    39.3     3    0.0   75889     26         0.8       50.0
+Korbanpe   heal                 194509  Power Word: Radiance           1134     0.2    70   35.7      16     14        15.3      100.0
+Korbanpe   heal                  81751  Atonement                         0     0.0   343    0.0       0    395        43.1      100.0
+Elrondpe   damage                    0  Melee                        881808    22.8   178   36.0    4954
+Elrondpe   damage               228478  Soul Cleave                  799496    20.6    72   36.1   11104
+Elrondpe   damage               258922  Immolation Aura              407273    10.5   256   37.5    1591
+Elrondpe   damage               225921  Fracture                     365593     9.4    59   32.2    6196
+Elrondpe   damage               225919  Fracture                     358318     9.3    60   25.0    5972
+Elrondpe   damage               389860  Sigil of Spite               309307     8.0     5   20.0   61861      4
+Elrondpe   damage               212105  Fel Devastation              273757     7.1    90   28.9    3042
+Elrondpe   damage               204598  Sigil of Flame               190083     4.9    41   34.1    4636      8
+Elrondpe   damage               204021  Fiery Brand                  157919     4.1     4   50.0   39480      4
+Elrondpe   damage               213243  Felblade                      54766     1.4     9   11.1    6085
+Keelorpe   damage              1246949  Shatter                     8964503    51.6   840   36.3   10672               30.6      100.0
+Keelorpe   damage               228600  Glacial Spike               3790384    21.8    26   15.4  145784
+Keelorpe   damage               228598  Ice Lance                   2287081    13.2   167   21.6   13695
+Keelorpe   damage               205021  Ray of Frost                2184168    12.6    40   25.0   54604      5         8.1       60.9
+Keelorpe   damage               190357  Blizzard                     143094     0.8    24   16.7    5962     11
+Maddoxpe   damage                86392  Main Gauche                 4488584    35.7   244   34.0   18396               12.0      100.0
+Maddoxpe   damage                 2098  Dispatch                    2563471    20.4    82   32.9   31262     82        11.1       80.0
+Maddoxpe   damage               185763  Pistol Shot                 1967688    15.6   147   58.5   13386     49         0.0       40.0
+Maddoxpe   damage                    0  Melee                       1895743    15.1   260   42.3    7291
+Maddoxpe   damage               193315  Sinister Strike              631235     5.0    82   43.9    7698     82         0.0       40.0
+Maddoxpe   damage               315341  Between the Eyes             526292     4.2     7   42.9   75185      7         8.9       60.0
+Maddoxpe   damage               197834  Sinister Strike              401942     3.2    50   34.0    8039
+Maddoxpe   damage                 8680  Wound Poison                 102607     0.8   235   27.2     437
+Benespe    damage               383328  Final Verdict               4361886    23.4    77   51.9   56648     77        18.7       93.6
+Benespe    damage               431380  Dawnlight                   3315812    17.8   189   46.0   17544
+Benespe    damage               408385  Crusading Strikes           2602498    14.0   169   42.6   15399                9.4       80.9
+Benespe    damage                24275  Hammer of Wrath             1894039    10.2    40   65.0   47351     24         0.0       17.0
+Benespe    damage              1306923  Divine Arbiter              1689220     9.1    19   26.3   88906                0.0       40.4
+Benespe    damage               383346  Expurgation                 1056593     5.7   140   38.6    7547     51
+Benespe    damage                20271  Judgment                    1021572     5.5    40   27.5   25539     26         0.0        2.1
+Benespe    damage               184575  Blade of Justice             863806     4.6    38   47.4   22732     38        14.8      100.0
+Benespe    damage                53385  Divine Storm                 809355     4.3    26   46.2   31129     18         0.0        6.4
+Benespe    damage               406957  Judgment                     190889     1.0     6   66.7   31815
+Gregorype  damage               185358  Arcane Shot                 2924347    22.5    85   42.4   34404     85         8.0       76.9
+Gregorype  damage                   75  Auto Shot                   2570051    19.8   102   59.8   25197      1         0.0       23.1
+Gregorype  damage               257045  Rapid Fire                  1988256    15.3   180   33.3   11046    182        13.7      100.0
+Gregorype  damage                19434  Aimed Shot                  1965206    15.1    33   27.3   59552     33        19.7      100.0
+Gregorype  damage                56641  Steady Shot                 1169914     9.0    37   27.0   31619     37
+Gregorype  damage               212431  Explosive Shot              1117313     8.6    35   37.1   31923      8        13.2       84.6
+Gregorype  damage                53351  Kill Shot                    474030     3.6     5   60.0   94806      7
+Gregorype  damage               269576  Master Marksman              383317     2.9    76    0.0    5044    134         0.0       30.8
+Gregorype  damage               257620  Multi-Shot                   175993     1.4     9   33.3   19555      3
+Gregorype  damage  pet 42717     17253  Bite                         139123     1.1    54   42.6    2576     60
+
+Deaths
+no rows
+
+Encounter notes (boss script lines, raid cooldowns)
+t     key           value  text
+0:00  cooldown    80353.0  Wgmagepe (dps) Time Warp
+0:00  cooldown    31884.0  Benespe (dps) Avenging Wrath
+0:00  cooldown    19574.0  Kevynpe (dps) Bestial Wrath
+0:00  cooldown   107574.0  Wgwarrpe (dps) Avatar
+0:00  cooldown  1249625.0  Anderspe (dps) Zenith
+0:00  cooldown    13750.0  Maddoxpe (dps) Adrenaline Rush
+0:00  cooldown    31884.0  Gunnarpe (dps) Avenging Wrath
+0:00  cooldown   123904.0  Anderspe (dps) Invoke Xuen, the White Tiger
+0:00  cooldown     1719.0  Hrwarrpe (dps) Recklessness
+0:01  cooldown   443028.0  Anderspe (dps) Celestial Conduit
+0:01  cooldown   107574.0  Halseype (tank) Avatar
+0:02  cooldown  1250646.0  Wghuntpe (dps) Takedown
+0:04  cooldown   446035.0  Wgwarrpe (dps) Bladestorm
+0:05  cooldown    42650.0  Morgrenpe (dps) Army of the Dead
+0:07  cooldown    51690.0  Maddoxpe (dps) Killing Spree
+0:10  cooldown   365350.0  Wgmagepe (dps) Arcane Surge
+0:14  cooldown    79206.0  Argyllpe (dps) Spiritwalker's Grace
+0:18  cooldown   357210.0  Kozalpe (dps) Deep Breath
+0:30  cooldown    19574.0  Kevynpe (dps) Bestial Wrath
+0:33  cooldown   446035.0  Hrwarrpe (dps) Bladestorm
+0:34  cooldown     1719.0  Hrwarrpe (dps) Recklessness
+0:50  cooldown    31884.0  Fanleype (healer) Avenging Wrath
+0:50  cooldown   102560.0  Wgdruidpe (dps) Incarnation: Chosen of Elune
+0:50  cooldown   288613.0  Gregorype (dps) Trueshot
+0:50  cooldown   102560.0  Sarsampe (dps) Incarnation: Chosen of Elune
+0:59  cooldown   107574.0  Halseype (tank) Avatar
+1:00  cooldown    31884.0  Benespe (dps) Avenging Wrath
+1:00  cooldown    31884.0  Gunnarpe (dps) Avenging Wrath
+1:00  cooldown   375087.0  Kozalpe (dps) Dragonrage
+1:01  cooldown    19574.0  Kevynpe (dps) Bestial Wrath
+1:01  cooldown  1277933.0  Maddoxpe (dps) Preparation
+1:01  cooldown   114050.0  Argyllpe (dps) Ascendance
+1:04  cooldown   205180.0  Joelpe (dps) Summon Darkglare
+1:05  cooldown   205180.0  Yvespe (dps) Summon Darkglare
+1:18  cooldown   370553.0  Kozalpe (dps) Tip the Scales
+1:19  cooldown   357210.0  Kozalpe (dps) Deep Breath
+1:20  cooldown  1249625.0  Anderspe (dps) Zenith
+1:20  cooldown     1719.0  Hrwarrpe (dps) Recklessness
+1:30  cooldown   107574.0  Wgwarrpe (dps) Avatar
+1:30  cooldown    79206.0  Argyllpe (dps) Spiritwalker's Grace
+1:31  cooldown   123904.0  Anderspe (dps) Invoke Xuen, the White Tiger
+1:31  cooldown    19574.0  Kevynpe (dps) Bestial Wrath
+1:31  cooldown   443028.0  Anderspe (dps) Celestial Conduit
+1:32  cooldown  1250646.0  Wghuntpe (dps) Takedown
+1:32  cooldown   322109.0  Anderspe (dps) Touch of Death
+1:35  cooldown   446035.0  Wgwarrpe (dps) Bladestorm
+1:35  cooldown    42650.0  Morgrenpe (dps) Army of the Dead
+1:43  cooldown   365350.0  Wgmagepe (dps) Arcane Surge
+1:50  cooldown     1719.0  Hrwarrpe (dps) Recklessness
+1:55  cooldown   107574.0  Halseype (tank) Avatar
+2:00  cooldown    31884.0  Benespe (dps) Avenging Wrath
+2:00  cooldown    31884.0  Gunnarpe (dps) Avenging Wrath
+2:02  cooldown    19574.0  Kevynpe (dps) Bestial Wrath
+2:04  cooldown   446035.0  Hrwarrpe (dps) Bladestorm
+2:15  cooldown     1719.0  Hrwarrpe (dps) Recklessness
+2:32  cooldown    19574.0  Kevynpe (dps) Bestial Wrath
+2:50  cooldown    31884.0  Fanleype (healer) Avenging Wrath
+2:50  cooldown  1249625.0  Anderspe (dps) Zenith
+2:50  cooldown   102560.0  Wgdruidpe (dps) Incarnation: Chosen of Elune
+2:50  cooldown   102560.0  Sarsampe (dps) Incarnation: Chosen of Elune
+2:50  cooldown   288613.0  Gregorype (dps) Trueshot
+2:52  cooldown    51690.0  Maddoxpe (dps) Killing Spree
+2:57  cooldown     1719.0  Hrwarrpe (dps) Recklessness
+3:00  cooldown    31884.0  Benespe (dps) Avenging Wrath
+3:00  cooldown    13750.0  Maddoxpe (dps) Adrenaline Rush
+3:00  cooldown   107574.0  Wgwarrpe (dps) Avatar
+3:00  cooldown    31884.0  Gunnarpe (dps) Avenging Wrath
+3:01  cooldown   107574.0  Halseype (tank) Avatar
+3:01  cooldown   375087.0  Kozalpe (dps) Dragonrage
+3:01  cooldown   114050.0  Argyllpe (dps) Ascendance
+3:02  cooldown   123904.0  Anderspe (dps) Invoke Xuen, the White Tiger
+3:02  cooldown    19574.0  Kevynpe (dps) Bestial Wrath
+3:02  cooldown   443028.0  Anderspe (dps) Celestial Conduit
+3:03  cooldown  1250646.0  Wghuntpe (dps) Takedown
+3:05  cooldown   205180.0  Joelpe (dps) Summon Darkglare
+3:05  cooldown    42650.0  Morgrenpe (dps) Army of the Dead
+3:06  cooldown   205180.0  Yvespe (dps) Summon Darkglare
+3:07  cooldown   446035.0  Wgwarrpe (dps) Bladestorm
+3:15  cooldown   365350.0  Wgmagepe (dps) Arcane Surge
+3:30  cooldown   370553.0  Kozalpe (dps) Tip the Scales
+3:32  cooldown    19574.0  Kevynpe (dps) Bestial Wrath
+3:39  cooldown     1719.0  Hrwarrpe (dps) Recklessness
+3:41  cooldown   446035.0  Hrwarrpe (dps) Bladestorm
+3:43  cooldown   322109.0  Anderspe (dps) Touch of Death
+
+Encounter note counts
+key        n
+cooldown  84
+
+Targets
+ entry  name               max_health  health_lost  damage_all  damage_players  players%  all/lost  killed
+258558  Blood of Ula'tek    159317984    159317984   159317984       159317984     100.0       1.0       1
+258557  Breath of Ula'tek   159317984    159317984   159317984       159317984     100.0       1.0       1
+260766  Venom Coagulation     5772277      5772277     5772277         5772277     100.0       1.0       1
+260766  Venom Coagulation     5772277      5772277     5772277         5772277     100.0       1.0       1
+260766  Venom Coagulation     5772277      5772277     5772277         5772277     100.0       1.0       1
+260766  Venom Coagulation     5772277      5772277     5772277         5772277     100.0       1.0       1
+
+check: health lost over the targets 341725076, damage_all 341725076, damage_players 341725076; player damage rows (amount only, absorbs and overkill excluded) 341725076
+reference: Warcraft Logs encounter 3445 difficulty 1, 30 kill fights; 2 live queries, 95 cached; 1.0 points
+(times PST (America/Los_Angeles; --utc for UTC); the rows: tools/telemetry/telemetry i1702 encounter 9 --json)
