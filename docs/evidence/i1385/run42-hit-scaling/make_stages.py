@@ -37,3 +37,8 @@ for tag, suf, fn in (('after', 'hf', lambda l: l), ('hero', 'hh', hero)):
         d += [''] + [fn(rename(l, suf)) for l in blocks[n]]
         d += ['  at 0 -8749 358.5 101.4', f'  .bots teleport {n}{suf} -8749 358.5 101.4 0', f'  .bots target {n}{suf} victim spawn 850249']
     open(f'{out}/dummy-{tag}.stage', 'w').write('\n'.join(d) + '\n')
+
+# The raid roster on the Hero upgrade track under its own suffix: the item level test of the raid pull.
+hq = ['# Run 42: run 41 wing1-tier.stage roster under the suffix hq, each Champion track bonus replaced by its Hero track step.'] \
+    + [hero(rename(l, 'hq')) for l in body]
+open(f'{out}/wing1-hero.stage', 'w').write('\n'.join(hq) + '\n')

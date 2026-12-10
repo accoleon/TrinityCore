@@ -1,0 +1,79 @@
+# Run 42: the hs roster leaves after its kill (goal none, logged out), so the raid finder seats the hq roster.
+defaults
+  level 90
+  goal none
+
+bot Agdemhs dwarf male shaman restoration
+  .bots logout Agdemhs
+
+bot Yveshs human male warlock affliction
+  .bots logout Yveshs
+
+bot Sarsamhs nightelf male druid balance
+  .bots logout Sarsamhs
+
+bot Halseyhs human male warrior protection
+  .bots logout Halseyhs
+
+bot Fanleyhs human male paladin holy
+  .bots logout Fanleyhs
+
+bot Kevynhs human male hunter beastmastery
+  .bots logout Kevynhs
+
+bot Jaysonhs human male monk mistweaver
+  .bots logout Jaysonhs
+
+bot Hrwarrhs haranir alliance male warrior fury
+  .bots logout Hrwarrhs
+
+bot Hrdruidhs haranir alliance male druid balance
+  .bots logout Hrdruidhs
+
+bot Zeneths dracthyr alliance male evoker preservation
+  .bots logout Zeneths
+
+bot Kozalhs dracthyr alliance male evoker devastation
+  .bots logout Kozalhs
+
+bot Wgwarrhs worgen male warrior arms
+  .bots logout Wgwarrhs
+
+bot Wghunths worgen male hunter survival
+  .bots logout Wghunths
+
+bot Wgdruidhs worgen male druid balance
+  .bots logout Wgdruidhs
+
+bot Wgmagehs worgen male mage arcane
+  .bots logout Wgmagehs
+
+bot Andershs human male monk windwalker
+  .bots logout Andershs
+
+bot Argyllhs dwarf male shaman elemental
+  .bots logout Argyllhs
+
+bot Joelhs human male warlock affliction
+  .bots logout Joelhs
+
+bot Gunnarhs human male paladin retribution
+  .bots logout Gunnarhs
+
+bot Korbanhs human male priest discipline
+  .bots logout Korbanhs
+
+bot Elrondhs nightelf male demonhunter vengeance
+  .bots logout Elrondhs
+
+bot Keelorhs voidelf male mage frost
+  .bots logout Keelorhs
+
+bot Maddoxhs human male rogue outlaw
+  .bots logout Maddoxhs
+
+bot Beneshs human male paladin retribution
+  .bots logout Beneshs
+
+bot Gregoryhs human male hunter marksmanship
+  .bots logout Gregoryhs
