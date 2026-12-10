@@ -3515,8 +3515,21 @@ namespace DevourerVoidMetamorphosis
 
     static void GrantCollapsingStar(Unit* caster)
     {
-        caster->RemoveAurasDueToSpell(CollapsingStarCounter);
         caster->CastSpell(caster, CollapsingStarReady, TRIGGERED_FULL_MASK);
+    }
+
+    // The counter banks souls up to its stack cap; each Collapsing Star takes the talent's souls from it.
+    static void SpendCountedCollapsingStar(Unit* caster)
+    {
+        AuraEffect const* talent = caster->GetAuraEffect(CollapsingStarTalent, EFFECT_0);
+        Aura* counter = caster->GetAura(CollapsingStarCounter, caster->GetGUID());
+        if (!talent || !counter || caster->HasAura(CollapsingStarReady) || counter->GetStackAmount() < talent->GetAmountAsInt())
+            return;
+        if (counter->GetStackAmount() == talent->GetAmountAsInt())
+            counter->Remove();
+        else
+            counter->ModStackAmount(-talent->GetAmountAsInt());
+        GrantCollapsingStar(caster);
     }
 
     static void AddStack(Unit* caster, uint32 spellId)
@@ -3532,13 +3545,10 @@ namespace DevourerVoidMetamorphosis
     {
         if (caster->HasAura(SPELL_DH_VOID_METAMORPHOSIS_BUFF))
         {
-            AuraEffect const* talent = caster->GetAuraEffect(CollapsingStarTalent, EFFECT_0);
-            if (!talent || caster->HasAura(CollapsingStarReady))
+            if (!caster->HasAura(CollapsingStarTalent))
                 return;
             AddStack(caster, CollapsingStarCounter);
-            Aura const* counter = caster->GetAura(CollapsingStarCounter, caster->GetGUID());
-            if (counter && counter->GetStackAmount() >= talent->GetAmountAsInt())
-                GrantCollapsingStar(caster);
+            SpendCountedCollapsingStar(caster);
             return;
         }
 
@@ -3773,6 +3783,7 @@ class spell_dh_collapsing_star : public SpellScript
     {
         Unit* caster = GetCaster();
         caster->RemoveAurasDueToSpell(DevourerVoidMetamorphosis::CollapsingStarReady);
+        DevourerVoidMetamorphosis::SpendCountedCollapsingStar(caster);
         if (caster->HasAura(DevourerVoidMetamorphosis::VoidScarredHunt))
             caster->GetSpellHistory()->ResetCooldown(DevourerVoidMetamorphosis::TheHunt, true);
     }
