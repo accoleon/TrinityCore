@@ -27,6 +27,7 @@
 #include "CellImpl.h"
 #include "DB2Stores.h"
 #include "GridNotifiersImpl.h"
+#include "Log.h"
 #include "ObjectAccessor.h"
 #include "Pet.h"
 #include "Player.h"
@@ -605,6 +606,37 @@ class spell_hun_exhilaration : public SpellScript
     }
 };
 
+namespace HunterTierSet
+{
+    static constexpr uint32 BeastMastery2pc = 1296631;
+    static constexpr uint32 BeastMastery4pc = 1296632;
+    static constexpr uint32 CobraFang = 1299389;
+    static constexpr uint32 CobraCleave = 1299409;
+    static constexpr uint32 BeastCleaveBuff = 268877;
+    static constexpr uint32 Marksmanship4pc = 1296634;
+    static constexpr uint32 Survival4pc = 1296635;
+    static constexpr uint32 MongooseFury = 259388;
+
+    // The Stomp a 2-piece adds deals this percent of a regular one.
+    struct StompEffectiveness
+    {
+        int32 Pct = 100;
+    };
+
+    // A spell with a charge category recovers through it, so the reduction moves the charge's recovery.
+    static void ReduceCooldown(Unit* unit, uint32 spellId, Milliseconds reduction)
+    {
+        SpellInfo const* spellInfo = sSpellMgr->GetSpellInfo(spellId, DIFFICULTY_NONE);
+        if (!spellInfo)
+            return;
+        SpellHistory* history = unit->GetSpellHistory();
+        if (spellInfo->ChargeCategoryId)
+            history->ModifyChargeRecoveryTime(spellInfo->ChargeCategoryId, -reduction);
+        else
+            history->ModifyCooldown(spellInfo, -reduction);
+    }
+}
+
 // 212431 - Explosive Shot
 class spell_hun_explosive_shot : public AuraScript
 {
@@ -615,8 +647,19 @@ class spell_hun_explosive_shot : public AuraScript
 
     void HandlePeriodic(AuraEffect const* /*aurEff*/)
     {
-        if (Unit* caster = GetCaster())
-            caster->CastSpell(GetTarget()->GetPosition(), SPELL_HUNTER_EXPLOSIVE_SHOT_AREA, TRIGGERED_IGNORE_CAST_IN_PROGRESS | TRIGGERED_DONT_REPORT_CAST_ERROR);
+        Unit* caster = GetCaster();
+        if (!caster)
+            return;
+        caster->CastSpell(GetTarget()->GetPosition(), SPELL_HUNTER_EXPLOSIVE_SHOT_AREA, TRIGGERED_IGNORE_CAST_IN_PROGRESS | TRIGGERED_DONT_REPORT_CAST_ERROR);
+
+        // Marksmanship 12.1 class set 4-piece (1296634): each burst shortens Aimed Shot's and Rapid Fire's cooldowns by effect 1 milliseconds.
+        if (AuraEffect const* fourPiece = caster->GetAuraEffect(HunterTierSet::Marksmanship4pc, EFFECT_1))
+        {
+            Milliseconds const reduction(fourPiece->GetAmountAsInt());
+            HunterTierSet::ReduceCooldown(caster, SPELL_HUNTER_AIMED_SHOT, reduction);
+            HunterTierSet::ReduceCooldown(caster, SPELL_HUNTER_RAPID_FIRE, reduction);
+            TC_LOG_INFO("spells.cast", "TierSet: Marksmanship 4pc {} Explosive Shot burst: Aimed Shot and Rapid Fire cooldowns -{} ms", caster->GetName(), reduction.count());
+        }
     }
 
     void Register() override
@@ -2034,6 +2077,19 @@ class spell_hun_barbed_shot : public SpellScript
                         .TriggerFlags = TRIGGERED_FULL_MASK,
                         .TriggeringSpell = GetSpell()
                     });
+
+        // Beast Mastery 12.1 class set 2-piece (1296631): the pet stomps one more time at effect 0 percent.
+        if (AuraEffect const* twoPiece = caster->GetAuraEffect(HunterTierSet::BeastMastery2pc, EFFECT_0))
+            if (Unit* pet = caster->GetGuardianPet())
+                if (pet->IsAlive())
+                {
+                    pet->CastSpell(pet, SPELL_HUNTER_STOMP_DAMAGE, CastSpellExtraArgsInit{
+                        .TriggerFlags = TRIGGERED_FULL_MASK,
+                        .TriggeringSpell = GetSpell(),
+                        .CustomArg = HunterTierSet::StompEffectiveness{ twoPiece->GetAmountAsInt() }
+                    });
+                    TC_LOG_INFO("spells.cast", "TierSet: Beast Mastery 2pc {} Barbed Shot: pet extra Stomp at {}%", caster->GetName(), twoPiece->GetAmountAsInt());
+                }
     }
 
     void Register() override
@@ -2196,6 +2252,138 @@ class spell_hun_moonlight_chakram : public SpellScript
     uint32 _hitIndex = 0;
 };
 
+// 201754 - Stomp
+// Beast Mastery 12.1 class set: a Stomp the 2-piece (1296631) adds deals its effect 0 percent; with the 4-piece
+// (1296632) every enemy a Stomp hits adds a stack of Cobra Fang (1299389) to the hunter.
+class spell_hun_stomp_tier_set : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ HunterTierSet::BeastMastery4pc, HunterTierSet::CobraFang });
+    }
+
+    void CalcEffectiveness(SpellEffectInfo const& /*effectInfo*/, Unit* /*victim*/, int32& /*damage*/, int32& /*flatMod*/, float& pctMod) const
+    {
+        if (HunterTierSet::StompEffectiveness const* effectiveness = std::any_cast<HunterTierSet::StompEffectiveness>(&GetSpell()->m_customArg))
+            pctMod *= effectiveness->Pct / 100.0f;
+    }
+
+    void HandleHit(SpellEffIndex /*effIndex*/) const
+    {
+        Unit* owner = GetCaster()->GetOwner();
+        if (!owner || !owner->HasAura(HunterTierSet::BeastMastery4pc))
+            return;
+
+        owner->CastSpell(owner, HunterTierSet::CobraFang, CastSpellExtraArgsInit{
+            .TriggerFlags = TRIGGERED_FULL_MASK,
+            .TriggeringSpell = GetSpell()
+        });
+        Aura const* fang = owner->GetAura(HunterTierSet::CobraFang);
+        TC_LOG_INFO("spells.cast", "TierSet: Beast Mastery 4pc {} Stomp hit '{}': Cobra Fang {} stacks", owner->GetName(), GetHitUnit()->GetName(),
+            fang ? uint32(fang->GetStackAmount()) : 0);
+    }
+
+    void Register() override
+    {
+        CalcDamage += SpellCalcDamageFn(spell_hun_stomp_tier_set::CalcEffectiveness);
+        OnEffectHitTarget += SpellEffectFn(spell_hun_stomp_tier_set::HandleHit, EFFECT_0, SPELL_EFFECT_SCHOOL_DAMAGE);
+    }
+};
+
+// 193455 - Cobra Shot
+// Beast Mastery 12.1 class set 4-piece: Cobra Fang (1299389) is consumed by the next Cobra Shot. With Beast Cleave up the
+// shot deals effect 0 percent per stack of its damage to the enemies around its target (1299409); otherwise its
+// damage to the target rises by effect 1 percent per stack.
+class spell_hun_cobra_shot_tier_set : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellEffect({ { HunterTierSet::CobraFang, EFFECT_1 } }) && ValidateSpellInfo({ HunterTierSet::CobraCleave });
+    }
+
+    void HandleBeforeCast()
+    {
+        Unit* caster = GetCaster();
+        if (Aura const* fang = caster->GetAura(HunterTierSet::CobraFang))
+        {
+            _stacks = fang->GetStackAmount();
+            _cleave = caster->HasAura(HunterTierSet::BeastCleaveBuff);
+        }
+    }
+
+    void CalcBonus(SpellEffectInfo const& /*effectInfo*/, Unit* victim, int32& /*damage*/, int32& /*flatMod*/, float& pctMod) const
+    {
+        if (!_stacks || _cleave || victim != GetExplTargetUnit())
+            return;
+        SpellInfo const* fang = sSpellMgr->AssertSpellInfo(HunterTierSet::CobraFang, GetCastDifficulty());
+        AddPct(pctMod, fang->GetEffect(EFFECT_1).CalcValue(GetCaster()) * _stacks);
+    }
+
+    void HandleAfterHit() const
+    {
+        Unit* caster = GetCaster();
+        Unit* target = GetHitUnit();
+        if (!_stacks || !target || target != GetExplTargetUnit())
+            return;
+
+        int32 cleaveDamage = 0;
+        if (_cleave)
+        {
+            SpellInfo const* fang = sSpellMgr->AssertSpellInfo(HunterTierSet::CobraFang, GetCastDifficulty());
+            cleaveDamage = CalculatePct(GetHitDamage(), fang->GetEffect(EFFECT_0).CalcValue(caster) * _stacks);
+            if (cleaveDamage > 0)
+                caster->CastSpell(target, HunterTierSet::CobraCleave, CastSpellExtraArgs(TRIGGERED_FULL_MASK)
+                    .SetTriggeringSpell(GetSpell()).AddSpellMod(SPELLVALUE_BASE_POINT0, cleaveDamage));
+        }
+        caster->RemoveAurasDueToSpell(HunterTierSet::CobraFang);
+        TC_LOG_INFO("spells.cast", "TierSet: Beast Mastery 4pc {} Cobra Shot consumed Cobra Fang {} stacks: {} (hit {}, cleave {})",
+            caster->GetName(), _stacks, _cleave ? "cleave" : "target bonus", GetHitDamage(), cleaveDamage);
+    }
+
+    void Register() override
+    {
+        BeforeCast += SpellCastFn(spell_hun_cobra_shot_tier_set::HandleBeforeCast);
+        CalcDamage += SpellCalcDamageFn(spell_hun_cobra_shot_tier_set::CalcBonus);
+        AfterHit += SpellHitFn(spell_hun_cobra_shot_tier_set::HandleAfterHit);
+    }
+
+    uint32 _stacks = 0;
+    bool _cleave = false;
+};
+
+// 1261193 - Boomstick
+// Survival 12.1 class set 4-piece (1296635): each blast extends Mongoose Fury by effect 0 milliseconds.
+class spell_hun_boomstick_tier_set : public AuraScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellEffect({ { HunterTierSet::Survival4pc, EFFECT_0 } });
+    }
+
+    void HandlePeriodic(AuraEffect const* /*aurEff*/) const
+    {
+        Unit* caster = GetCaster();
+        if (!caster)
+            return;
+        AuraEffect const* fourPiece = caster->GetAuraEffect(HunterTierSet::Survival4pc, EFFECT_0);
+        Aura* fury = caster->GetAura(HunterTierSet::MongooseFury);
+        if (!fourPiece || !fury)
+            return;
+
+        int32 const extension = fourPiece->GetAmountAsInt();
+        int32 const before = fury->GetDuration();
+        fury->SetDuration(before + extension);
+        if (fury->GetDuration() > fury->GetMaxDuration())
+            fury->SetMaxDuration(fury->GetDuration());
+        TC_LOG_INFO("spells.cast", "TierSet: Survival 4pc {} Boomstick blast: Mongoose Fury {} ms -> {} ms", caster->GetName(), before, fury->GetDuration());
+    }
+
+    void Register() override
+    {
+        OnEffectPeriodic += AuraEffectPeriodicFn(spell_hun_boomstick_tier_set::HandlePeriodic, EFFECT_0, SPELL_AURA_PERIODIC_TRIGGER_SPELL);
+    }
+};
+
 void AddSC_hunter_spell_scripts()
 {
     RegisterSpellScript(spell_hun_a_murder_of_crows);
@@ -2228,6 +2416,9 @@ void AddSC_hunter_spell_scripts()
     RegisterSpellScriptWithArgs(spell_hun_kill_command, "spell_hun_kill_command_survival", SPELL_HUNTER_KILL_COMMAND_SURVIVAL_DAMAGE);
     RegisterSpellScriptWithArgs(spell_hun_kill_command, "spell_hun_bloodshed", SPELL_HUNTER_BLOODSHED_PET);
     RegisterSpellScript(spell_hun_barbed_shot);
+    RegisterSpellScript(spell_hun_stomp_tier_set);
+    RegisterSpellScript(spell_hun_cobra_shot_tier_set);
+    RegisterSpellScript(spell_hun_boomstick_tier_set);
     RegisterSpellScript(spell_hun_bestial_wrath);
     RegisterSpellScript(spell_hun_wildfire_bomb);
     RegisterSpellScript(spell_hun_latent_poison_damage);

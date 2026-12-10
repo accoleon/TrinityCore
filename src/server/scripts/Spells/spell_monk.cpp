@@ -3929,6 +3929,20 @@ class spell_monk_rising_sun_kick_modifiers : public SpellScript
     }
 };
 
+namespace MonkTierSet
+{
+    static constexpr uint32 Windwalker2pc = 1296621;
+    static constexpr uint32 Windwalker4pcBuff = 1297033;
+    static constexpr uint32 Mistweaver4pc = 1296620;
+    static constexpr uint32 Mistweaver4pcBuff = 1296687;
+}
+
+// A Fists of Fury strike the 2-piece adds deals this percent of a regular one.
+struct FistsOfFuryEffectiveness
+{
+    int32 Pct = 100;
+};
+
 // 113656 - Fists of Fury
 // EFFECT_2 is a PERIODIC_DUMMY that drives the channel: the tooltip's five 117418 hits are spread evenly over the
 // channel's ticks, so a channel cut short deals its share. EFFECT_1's 120086 stun is not cast: the spell's
@@ -3965,9 +3979,36 @@ class spell_monk_fists_of_fury : public AuraScript
         });
     }
 
+    // Windwalker 12.1 class set 2-piece (1296621): one more strike at the channel's start, at effect 0 percent.
+    void AfterApply(AuraEffect const* aurEff, AuraEffectHandleModes /*mode*/) const
+    {
+        Unit* caster = GetCaster();
+        if (!caster)
+            return;
+        AuraEffect const* twoPiece = caster->GetAuraEffect(MonkTierSet::Windwalker2pc, EFFECT_0);
+        if (!twoPiece)
+            return;
+
+        Unit* primary = nullptr;
+        if (!caster->m_unitData->ChannelObjects.empty())
+            primary = ObjectAccessor::GetUnit(*caster, caster->m_unitData->ChannelObjects[0]);
+        if (!primary || primary == caster)
+            primary = caster->GetVictim();
+        if (!primary)
+            return;
+
+        caster->CastSpell(primary, SPELL_MONK_FISTS_OF_FURY_DAMAGE, CastSpellExtraArgsInit{
+            .TriggerFlags = TRIGGERED_FULL_MASK,
+            .TriggeringAura = aurEff,
+            .CustomArg = FistsOfFuryEffectiveness{ twoPiece->GetAmountAsInt() }
+        });
+        TC_LOG_INFO("spells.cast", "TierSet: Windwalker 2pc {} Fists of Fury opening strike on '{}' at {}%", caster->GetName(), primary->GetName(), twoPiece->GetAmountAsInt());
+    }
+
     void Register() override
     {
         OnEffectPeriodic += AuraEffectPeriodicFn(spell_monk_fists_of_fury::HandlePeriodic, EFFECT_2, SPELL_AURA_PERIODIC_DUMMY);
+        AfterEffectApply += AuraEffectApplyFn(spell_monk_fists_of_fury::AfterApply, EFFECT_2, SPELL_AURA_PERIODIC_DUMMY, AURA_EFFECT_HANDLE_REAL);
     }
 };
 
@@ -3990,9 +4031,16 @@ class spell_monk_fists_of_fury_damage : public SpellScript
         SetHitDamage(CalculatePct(GetHitDamage(), channel->GetEffect(EFFECT_5).CalcValue(GetCaster())));
     }
 
+    void CalcEffectiveness(SpellEffectInfo const& /*effectInfo*/, Unit* /*victim*/, int32& /*damage*/, int32& /*flatMod*/, float& pctMod) const
+    {
+        if (FistsOfFuryEffectiveness const* effectiveness = std::any_cast<FistsOfFuryEffectiveness>(&GetSpell()->m_customArg))
+            pctMod *= effectiveness->Pct / 100.0f;
+    }
+
     void Register() override
     {
         OnEffectHitTarget += SpellEffectFn(spell_monk_fists_of_fury_damage::HandleHit, EFFECT_0, SPELL_EFFECT_SCHOOL_DAMAGE);
+        CalcDamage += SpellCalcDamageFn(spell_monk_fists_of_fury_damage::CalcEffectiveness);
     }
 };
 
@@ -4355,6 +4403,128 @@ class spell_monk_zenith : public SpellScript
     }
 };
 
+// 1296624 - Windwalker 12.1 class set 4-piece: each Fists of Fury strike (117418) adds a stack of 1297033.
+class spell_monk_windwalker_tier_set_4pc : public AuraScript
+{
+    bool CheckProc(ProcEventInfo& eventInfo) const
+    {
+        return eventInfo.GetSpellInfo() && eventInfo.GetSpellInfo()->Id == SPELL_MONK_FISTS_OF_FURY_DAMAGE;
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_monk_windwalker_tier_set_4pc::CheckProc);
+    }
+};
+
+// 185099 - Rising Sun Kick (damage)
+// The Rising Sun Kick consumes the Windwalker 4-piece's 1297033 (its effect 0 spell modifier raised the kick's damage).
+class spell_monk_rising_sun_kick_tier_set : public SpellScript
+{
+    void HandleAfterHit() const
+    {
+        Unit* caster = GetCaster();
+        if (Aura const* buff = caster->GetAura(MonkTierSet::Windwalker4pcBuff))
+        {
+            TC_LOG_INFO("spells.cast", "TierSet: Windwalker 4pc {} Rising Sun Kick consumed {} stacks (hit {})", caster->GetName(),
+                uint32(buff->GetStackAmount()), GetHitDamage());
+            caster->RemoveAurasDueToSpell(MonkTierSet::Windwalker4pcBuff);
+        }
+    }
+
+    void Register() override
+    {
+        AfterHit += SpellHitFn(spell_monk_rising_sun_kick_tier_set::HandleAfterHit);
+    }
+};
+
+// 107270 - Spinning Crane Kick (damage)
+// Windwalker 4-piece: the channel's pulses deal 1297033 effect 1 percent more per stack.
+class spell_monk_spinning_crane_kick_tier_set : public SpellScript
+{
+    void CalcBonus(SpellEffectInfo const& /*effectInfo*/, Unit* /*victim*/, int32& /*damage*/, int32& /*flatMod*/, float& pctMod) const
+    {
+        Unit* caster = GetCaster();
+        if (Aura const* buff = caster->GetAura(MonkTierSet::Windwalker4pcBuff))
+            if (caster->HasAura(SPELL_MONK_SPINNING_CRANE_KICK, caster->GetGUID()))
+                AddPct(pctMod, buff->GetSpellInfo()->GetEffect(EFFECT_1).CalcValue(caster) * buff->GetStackAmount());
+    }
+
+    void Register() override
+    {
+        CalcDamage += SpellCalcDamageFn(spell_monk_spinning_crane_kick_tier_set::CalcBonus);
+    }
+};
+
+// 101546 - Spinning Crane Kick
+// The channel consumes the Windwalker 4-piece's 1297033 when it ends.
+class spell_monk_spinning_crane_kick_channel_tier_set : public AuraScript
+{
+    void AfterRemove(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/) const
+    {
+        Unit* target = GetTarget();
+        if (Aura const* buff = target->GetAura(MonkTierSet::Windwalker4pcBuff))
+        {
+            TC_LOG_INFO("spells.cast", "TierSet: Windwalker 4pc {} Spinning Crane Kick consumed {} stacks", target->GetName(), uint32(buff->GetStackAmount()));
+            target->RemoveAurasDueToSpell(MonkTierSet::Windwalker4pcBuff);
+        }
+    }
+
+    void Register() override
+    {
+        AfterEffectRemove += AuraEffectRemoveFn(spell_monk_spinning_crane_kick_channel_tier_set::AfterRemove, EFFECT_0, SPELL_AURA_PERIODIC_TRIGGER_SPELL, AURA_EFFECT_HANDLE_REAL);
+    }
+};
+
+// 107428 - Rising Sun Kick
+// 467307 - Rushing Wind Kick
+// Mistweaver 12.1 class set 4-piece (1296620): the kick has effect 0 percent chance to grant 1296687, whose extra charge
+// (effects 0 and 1) and mana cost reduction make the next kick free of cooldown and cheaper; that next kick consumes it.
+class spell_monk_mistweaver_tier_set_4pc : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellEffect({ { MonkTierSet::Mistweaver4pc, EFFECT_0 } }) && ValidateSpellInfo({ MonkTierSet::Mistweaver4pcBuff });
+    }
+
+    bool Load() override
+    {
+        return GetCaster()->HasAura(MonkTierSet::Mistweaver4pc);
+    }
+
+    void HandleBeforeCast()
+    {
+        _consumes = GetCaster()->HasAura(MonkTierSet::Mistweaver4pcBuff);
+    }
+
+    void HandleAfterCast() const
+    {
+        Unit* caster = GetCaster();
+        if (_consumes)
+        {
+            caster->RemoveAurasDueToSpell(MonkTierSet::Mistweaver4pcBuff);
+            TC_LOG_INFO("spells.cast", "TierSet: Mistweaver 4pc {} spell {} consumed the free kick", caster->GetName(), GetSpellInfo()->Id);
+        }
+        AuraEffect const* fourPiece = caster->GetAuraEffect(MonkTierSet::Mistweaver4pc, EFFECT_0);
+        if (fourPiece && roll_chance(fourPiece->GetAmountAsInt()))
+        {
+            caster->CastSpell(caster, MonkTierSet::Mistweaver4pcBuff, CastSpellExtraArgsInit{
+                .TriggerFlags = TRIGGERED_FULL_MASK,
+                .TriggeringSpell = GetSpell()
+            });
+            TC_LOG_INFO("spells.cast", "TierSet: Mistweaver 4pc {} spell {} granted the free kick", caster->GetName(), GetSpellInfo()->Id);
+        }
+    }
+
+    void Register() override
+    {
+        BeforeCast += SpellCastFn(spell_monk_mistweaver_tier_set_4pc::HandleBeforeCast);
+        AfterCast += SpellCastFn(spell_monk_mistweaver_tier_set_4pc::HandleAfterCast);
+    }
+
+    bool _consumes = false;
+};
+
 void AddSC_monk_spell_scripts()
 {
     RegisterSpellScript(spell_monk_mastery_combo_strikes);
@@ -4376,6 +4546,11 @@ void AddSC_monk_spell_scripts()
     RegisterSpellScript(spell_monk_enveloping_mist);
     RegisterSpellScript(spell_monk_fists_of_fury);
     RegisterSpellScript(spell_monk_fists_of_fury_damage);
+    RegisterSpellScript(spell_monk_windwalker_tier_set_4pc);
+    RegisterSpellScript(spell_monk_rising_sun_kick_tier_set);
+    RegisterSpellScript(spell_monk_spinning_crane_kick_tier_set);
+    RegisterSpellScript(spell_monk_spinning_crane_kick_channel_tier_set);
+    RegisterSpellScript(spell_monk_mistweaver_tier_set_4pc);
     RegisterSpellScript(spell_monk_enveloping_mist_area);
     RegisterSpellScript(spell_monk_invigorating_mists);
     RegisterSpellScript(spell_monk_invigorating_mists_heal);

@@ -25,6 +25,7 @@
 #include "AreaTriggerAI.h"
 #include "Containers.h"
 #include "DB2Stores.h"
+#include "Log.h"
 #include "PathGenerator.h"
 #include "Player.h"
 #include "ScriptMgr.h"
@@ -3406,6 +3407,78 @@ class spell_dh_wave_of_debilitation : public AuraScript
     }
 };
 
+namespace VengeanceTierSet
+{
+    static constexpr uint32 TwoPiece = 1296613;
+    static constexpr uint32 FourPiece = 1296614;
+}
+
+// 228477 - Soul Cleave
+// Vengeance 12.1 class set 2-piece (1296613): Soul Cleave extends the demon hunter's Sigil of Flame on its primary target
+// by effect 1 milliseconds.
+class spell_dh_soul_cleave_tier_set : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellEffect({ { VengeanceTierSet::TwoPiece, EFFECT_1 } });
+    }
+
+    bool Load() override
+    {
+        return GetCaster()->HasAura(VengeanceTierSet::TwoPiece);
+    }
+
+    void HandleAfterCast() const
+    {
+        Unit* caster = GetCaster();
+        Unit* target = GetExplTargetUnit();
+        if (!target || target == caster)
+            target = caster->GetVictim();
+        AuraEffect const* twoPiece = caster->GetAuraEffect(VengeanceTierSet::TwoPiece, EFFECT_1);
+        if (!target || !twoPiece)
+            return;
+        Aura* sigil = target->GetAura(SPELL_DH_SIGIL_OF_FLAME_AOE, caster->GetGUID());
+        if (!sigil)
+            return;
+
+        int32 const before = sigil->GetDuration();
+        sigil->SetDuration(before + twoPiece->GetAmountAsInt());
+        if (sigil->GetDuration() > sigil->GetMaxDuration())
+            sigil->SetMaxDuration(sigil->GetDuration());
+        TC_LOG_INFO("spells.cast", "TierSet: Vengeance 2pc {} Soul Cleave: Sigil of Flame on '{}' {} ms -> {} ms", caster->GetName(), target->GetName(),
+            before, sigil->GetDuration());
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_dh_soul_cleave_tier_set::HandleAfterCast);
+    }
+};
+
+// 258922 - Immolation Aura (damage)
+// 389860 - Sigil of Spite (damage)
+// Vengeance 12.1 class set 4-piece (1296614): effect 0 percent more damage to targets carrying the demon hunter's Sigil of Flame.
+class spell_dh_vengeance_tier_set_4pc : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellEffect({ { VengeanceTierSet::FourPiece, EFFECT_0 } });
+    }
+
+    void CalcBonus(SpellEffectInfo const& /*effectInfo*/, Unit* victim, int32& /*damage*/, int32& /*flatMod*/, float& pctMod) const
+    {
+        Unit* caster = GetCaster();
+        if (AuraEffect const* fourPiece = caster->GetAuraEffect(VengeanceTierSet::FourPiece, EFFECT_0))
+            if (victim && victim->HasAura(SPELL_DH_SIGIL_OF_FLAME_AOE, caster->GetGUID()))
+                AddPct(pctMod, fourPiece->GetAmountAsInt());
+    }
+
+    void Register() override
+    {
+        CalcDamage += SpellCalcDamageFn(spell_dh_vengeance_tier_set_4pc::CalcBonus);
+    }
+};
+
 void AddSC_demon_hunter_spell_scripts()
 {
     RegisterSpellScript(spell_dh_army_unto_oneself);
@@ -3504,6 +3577,8 @@ void AddSC_demon_hunter_spell_scripts()
     RegisterSpellScript(spell_dh_shift);
     RegisterSpellScript(spell_dh_sigil_of_chains);
     RegisterSpellScript(spell_dh_sigil_of_flame);
+    RegisterSpellScript(spell_dh_soul_cleave_tier_set);
+    RegisterSpellScript(spell_dh_vengeance_tier_set_4pc);
     RegisterSpellScriptWithArgs(spell_dh_elysian_decree, "spell_dh_sigil_of_spite", SPELL_DH_SIGIL_OF_SPITE);
     RegisterSpellScript(spell_dh_soulmonger);
     RegisterSpellAndAuraScriptPair(spell_dh_soul_carver, spell_dh_soul_carver_aura);
