@@ -2323,8 +2323,11 @@ void BotLfgMgr::AnswerProposal(Player* bot)
         return;
 
     // The proposal is accepted once the bot's talent change has applied: out of combat that is this update's or the
-    // next one's talent pass (`BotAI::UpdateAI`), well inside the proposal's time.
-    if (sBotTalentMgr->HasPendingChange(bot))
+    // next one's talent pass (`BotAI::UpdateAI`), well inside the proposal's time. A change still due after
+    // `TalentWaitMaxMs` (a fight that goes on, a commit that never lands) does not let the proposal expire for the group:
+    // the bot accepts without it.
+    constexpr uint32 TalentWaitMaxMs = 15000;
+    if (sBotTalentMgr->HasPendingChange(bot) && (!seen.TalentWaitMs || getMSTimeDiff(seen.TalentWaitMs, now) < TalentWaitMaxMs))
     {
         if (!seen.TalentWaitMs)
         {
