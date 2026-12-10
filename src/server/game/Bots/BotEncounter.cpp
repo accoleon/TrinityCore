@@ -43,7 +43,8 @@ namespace
             // until both die) before the Restless Amani walking to the Soulcoil Well; the Echo's Hungering Pyre is
             // split between the players within 10 yd (ten soak it); Hollowing Strikes stacks on her tank (the other tank takes her
             // at six, once Possession Barrage has resolved). The spell casters break the walking Restless Amani's barriers
-            // (while she is tethered only the casters each barrier needs; the others stay on the Echo). The Soulcoil Well
+            // (while she is tethered only the casters each barrier needs; the others stay on the Echo); the melee and the
+            // hunters take the health of the Amani walking near them (the barrier absorbs magic only). The Soulcoil Well
             // (areatrigger 41698, an 8 yd sphere) hurts at her home: she is tanked 10 yd from its centre on the entrance
             // side (west), the ranged stand 28 yd and the healers 23 yd from it on her side. An Essence Rend bearer drops
             // its Latent Cultist 30 yd or more from the well on the raid's side, in a healer's reach, and is dispelled there
