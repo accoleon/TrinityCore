@@ -675,7 +675,8 @@ class spell_hun_cobra_shot : public SpellScript
         HunterTierSet::ReduceCooldown(GetCaster(), HunterBeastMastery::KillCommand, Milliseconds(int64(GetEffectValue() * 1000.0)));
     }
 
-    void HandleSerpentineStrikes() const
+    // The crit is rolled before launch; a missile's targets leave the spell's target list before its hit hooks run.
+    void HandleSerpentineStrikes(SpellEffIndex /*effIndex*/) const
     {
         Unit* caster = GetCaster();
         if (IsHitCrit() && GetHitUnit() == GetExplTargetUnit() && caster->HasAura(HunterBeastMastery::SerpentineStrikes))
@@ -688,7 +689,7 @@ class spell_hun_cobra_shot : public SpellScript
     void Register() override
     {
         OnEffectHit += SpellEffectFn(spell_hun_cobra_shot::HandleKillCommandCooldown, EFFECT_2, SPELL_EFFECT_DUMMY);
-        AfterHit += SpellHitFn(spell_hun_cobra_shot::HandleSerpentineStrikes);
+        OnEffectLaunchTarget += SpellEffectFn(spell_hun_cobra_shot::HandleSerpentineStrikes, EFFECT_1, SPELL_EFFECT_SCHOOL_DAMAGE);
     }
 };
 
