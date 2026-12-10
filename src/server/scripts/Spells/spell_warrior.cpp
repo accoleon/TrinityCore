@@ -3035,8 +3035,79 @@ class spell_warr_war_machine_rage : public AuraScript
     }
 };
 
+// 1719 - Recklessness: Rampaging Berserker 1269309 ("Rampage's Rage cost is reduced by ${$s1/-10} and damage is increased by a
+// further $s2% during Recklessness") fills Recklessness's EFFECT_13 (Rampage cost, flat) and EFFECT_14 (Rampage damage, percent),
+// which carry no amount of their own, from the talent's EFFECT_0 and EFFECT_1.
+class spell_warr_recklessness_rampaging_berserker : public AuraScript
+{
+    static constexpr uint32 SPELL_WARRIOR_RAMPAGING_BERSERKER_RECKLESSNESS = 1269309;
+
+    bool Validate(SpellInfo const* spellInfo) override
+    {
+        return ValidateSpellEffect({ { spellInfo->Id, EFFECT_14 }, { SPELL_WARRIOR_RAMPAGING_BERSERKER_RECKLESSNESS, EFFECT_1 } });
+    }
+
+    void CalculateCost(AuraEffect const* /*aurEff*/, SpellEffectValue& amount, bool& /*canBeRecalculated*/) const
+    {
+        if (Unit* caster = GetCaster())
+            if (AuraEffect const* talent = caster->GetAuraEffect(SPELL_WARRIOR_RAMPAGING_BERSERKER_RECKLESSNESS, EFFECT_0))
+                amount = talent->GetAmount();
+    }
+
+    void CalculateDamage(AuraEffect const* /*aurEff*/, SpellEffectValue& amount, bool& /*canBeRecalculated*/) const
+    {
+        if (Unit* caster = GetCaster())
+            if (AuraEffect const* talent = caster->GetAuraEffect(SPELL_WARRIOR_RAMPAGING_BERSERKER_RECKLESSNESS, EFFECT_1))
+                amount = talent->GetAmount();
+    }
+
+    void Register() override
+    {
+        DoEffectCalcAmount += AuraEffectCalcAmountFn(spell_warr_recklessness_rampaging_berserker::CalculateCost, EFFECT_13, SPELL_AURA_ADD_FLAT_MODIFIER);
+        DoEffectCalcAmount += AuraEffectCalcAmountFn(spell_warr_recklessness_rampaging_berserker::CalculateDamage, EFFECT_14, SPELL_AURA_ADD_PCT_MODIFIER);
+    }
+};
+
+// 446035 / 227847 - Bladestorm: Imminent Demise 444769 ("Using Sudden Death accelerates your next Bladestorm, striking 1 additional
+// time (max $445606u). Bladestorm's total duration is unchanged.") Each 445606 stack adds one strike of 50622; the extra strikes are
+// spread evenly over the channel, and the stacks are spent.
+class spell_warr_bladestorm_imminent_demise : public AuraScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_WARRIOR_IMMINENT_DEMISE_BUFF, SPELL_WARRIOR_BLADESTORM_PERIODIC_WHIRLWIND });
+    }
+
+    void HandleApply(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/) const
+    {
+        Unit* warrior = GetTarget();
+        Aura const* demise = warrior->GetAura(SPELL_WARRIOR_IMMINENT_DEMISE_BUFF);
+        if (!demise)
+            return;
+        uint32 const extra = demise->GetStackAmount();
+        warrior->RemoveAurasDueToSpell(SPELL_WARRIOR_IMMINENT_DEMISE_BUFF);
+        int32 const duration = GetAura()->GetMaxDuration();
+        if (!extra || duration <= 0)
+            return;
+        uint32 const bladestorm = GetId();
+        for (uint32 i = 0; i < extra; ++i)
+            warrior->m_Events.AddEventAtOffset([warrior, bladestorm]()
+            {
+                if (warrior->HasAura(bladestorm, warrior->GetGUID()))
+                    warrior->CastSpell(warrior, SPELL_WARRIOR_BLADESTORM_PERIODIC_WHIRLWIND, CastSpellExtraArgsInit{ .TriggerFlags = TRIGGERED_FULL_MASK });
+            }, Milliseconds(duration * (2 * i + 1) / (2 * extra)));
+    }
+
+    void Register() override
+    {
+        AfterEffectApply += AuraEffectApplyFn(spell_warr_bladestorm_imminent_demise::HandleApply, EFFECT_0, SPELL_AURA_PERIODIC_TRIGGER_SPELL, AURA_EFFECT_HANDLE_REAL);
+    }
+};
+
 void AddSC_warrior_spell_scripts()
 {
+    RegisterSpellScript(spell_warr_bladestorm_imminent_demise);
+    RegisterSpellScript(spell_warr_recklessness_rampaging_berserker);
     RegisterSpellScript(spell_warr_war_machine_rage);
     RegisterSpellScript(spell_warr_lightning_strikes);
     RegisterSpellScript(spell_warr_slayers_dominance);
