@@ -3474,6 +3474,25 @@ class spell_monk_invoke_xuen : public SpellScript
     }
 };
 
+// 123996 - Crackling Tiger Lightning
+// Xuen's strike scales with its summoner: $123996s1 is BonusCoefficientFromAP of the monk's attack power, not the effigy's own.
+class spell_monk_crackling_tiger_lightning : public SpellScript
+{
+    void CalcOwnerDamage(SpellEffectInfo const& effInfo, Unit const* /*victim*/, int32& amount, int32& /*flatMod*/, float& /*pctMod*/) const
+    {
+        Unit const* xuen = GetCaster();
+        Unit const* monk = xuen->GetOwner();
+        if (!monk || !monk->IsPlayer())
+            return;
+        amount = int32(monk->GetTotalAttackPowerValue(BASE_ATTACK) * effInfo.BonusCoefficientFromAP);
+    }
+
+    void Register() override
+    {
+        CalcDamage += SpellCalcDamageFn(spell_monk_crackling_tiger_lightning::CalcOwnerDamage);
+    }
+};
+
 // 443591 - Unity Within ("call upon all of the August Celestials at once to assist you at $s1% effectiveness", EFFECT_0 200)
 // The assists are the hero tree's own celestial effects the monk knows: Xuen's claw (Courage of the White Tiger 443087, then
 // Strength of the Black Ox 443110's 443112), Yu'lon's Heart of the Jade Serpent 443421 (443294's 8 s) and Chi-Ji's Swiftness 443569.
@@ -4841,6 +4860,7 @@ void AddSC_monk_spell_scripts()
     RegisterSpellScript(spell_monk_improved_touch_of_death);
     RegisterSpellScript(spell_monk_touch_of_death);
     RegisterSpellScript(spell_monk_invoke_xuen);
+    RegisterSpellScript(spell_monk_crackling_tiger_lightning);
     RegisterSpellAndAuraScriptPair(spell_monk_whirling_dragon_punch, spell_monk_whirling_dragon_punch_aura);
     RegisterSpellScript(spell_monk_whirling_dragon_punch_area);
     RegisterSpellScript(spell_monk_strength_of_the_black_ox_stomp);
