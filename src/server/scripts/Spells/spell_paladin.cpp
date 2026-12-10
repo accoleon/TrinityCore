@@ -959,6 +959,174 @@ class spell_pal_divine_purpose : public AuraScript
     }
 };
 
+namespace PaladinClassSet121
+{
+    enum Spells : uint32
+    {
+        RET_2PC              = 1296660,
+        RET_4PC              = 1296661,
+        DIVINE_POWER         = 1305230,
+        DIVINE_ARBITER       = 1306923,
+        TEMPLARS_VERDICT     = 85256,
+        FINAL_VERDICT        = 383328,
+        DIVINE_STORM         = 53385,
+        HOLY_2PC             = 1296656,
+        HOLY_4PC             = 1296657,
+        HOLY_JUDGMENT        = 275773,
+    };
+
+    // The spender that a Divine Purpose buff (408458 Retribution, 223819 Holy/Protection) made free: the buff is one of the
+    // spell's applied modifiers.
+    inline bool ConsumedDivinePurpose(Spell const* spell)
+    {
+        for (Aura const* mod : spell->m_appliedMods)
+            if (mod->GetId() == SPELL_PALADIN_DIVINE_PURPOSE_TRIGGERED || mod->GetId() == SPELL_PALADIN_CRUSADE_DIVINE_PURPOSE_BUFF)
+                return true;
+        return false;
+    }
+
+    // Divine Arbiter's two spender groups: a Verdict and Divine Storm empower each other, any other spender is its own group.
+    inline uint8 SpenderGroup(uint32 spellId)
+    {
+        switch (spellId)
+        {
+            case TEMPLARS_VERDICT:
+            case FINAL_VERDICT:
+                return 1;
+            case DIVINE_STORM:
+                return 2;
+            default:
+                return 3;
+        }
+    }
+}
+
+// 1296660 - Paladin Retribution 12.1 Class Set 2pc: effect 0 (a flat modifier by spell label) adds its chance to Divine Purpose
+// 408459; effect 1 is the dummy this script answers: a Holy Power spender that consumes Divine Purpose grants Divine Power 1305230.
+class spell_pal_retribution_12_1_class_set_2pc : public AuraScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ PaladinClassSet121::DIVINE_POWER });
+    }
+
+    bool CheckProc(AuraEffect const* /*aurEff*/, ProcEventInfo& eventInfo) const
+    {
+        Spell const* procSpell = eventInfo.GetProcSpell();
+        return procSpell && procSpell->HasPowerTypeCost(POWER_HOLY_POWER) && PaladinClassSet121::ConsumedDivinePurpose(procSpell);
+    }
+
+    void HandleProc(AuraEffect* aurEff, ProcEventInfo& eventInfo)
+    {
+        PreventDefaultAction();
+        Unit* paladin = eventInfo.GetActor();
+        paladin->CastSpell(paladin, PaladinClassSet121::DIVINE_POWER, CastSpellExtraArgs(aurEff).SetTriggerFlags(TRIGGERED_FULL_MASK));
+        TC_LOG_DEBUG("spells.paladin", "Retribution 12.1 2pc: {} spell {} consumed Divine Purpose -> Divine Power {}", paladin->GetName(),
+            eventInfo.GetProcSpell()->GetSpellInfo()->Id, uint32(PaladinClassSet121::DIVINE_POWER));
+    }
+
+    void Register() override
+    {
+        DoCheckEffectProc += AuraCheckEffectProcFn(spell_pal_retribution_12_1_class_set_2pc::CheckProc, EFFECT_1, SPELL_AURA_DUMMY);
+        OnEffectProc += AuraEffectProcFn(spell_pal_retribution_12_1_class_set_2pc::HandleProc, EFFECT_1, SPELL_AURA_DUMMY);
+    }
+};
+
+// 1296661 - Paladin Retribution 12.1 Class Set 4pc: consuming Divine Purpose grants Divine Arbiter, so that the next Holy Power
+// spender of the other group (a Verdict after a free Divine Storm, Divine Storm after a free Verdict) unleashes 1306923 at its
+// primary target; no new Divine Arbiter while one is waiting. The waiting state has no client aura: it is the set aura's stack
+// amount (1 none, 1 + the consuming spender's group otherwise), which the rotation reads through aura_stacks(1296661).
+class spell_pal_retribution_12_1_class_set_4pc : public AuraScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ PaladinClassSet121::DIVINE_ARBITER });
+    }
+
+    bool CheckProc(AuraEffect const* /*aurEff*/, ProcEventInfo& eventInfo) const
+    {
+        Spell const* procSpell = eventInfo.GetProcSpell();
+        return procSpell && procSpell->HasPowerTypeCost(POWER_HOLY_POWER);
+    }
+
+    void HandleProc(AuraEffect* /*aurEff*/, ProcEventInfo& eventInfo)
+    {
+        PreventDefaultAction();
+        Spell const* procSpell = eventInfo.GetProcSpell();
+        Unit* paladin = eventInfo.GetActor();
+        uint8 const group = PaladinClassSet121::SpenderGroup(procSpell->GetSpellInfo()->Id);
+        uint8 const waiting = GetStackAmount() > 1 ? uint8(GetStackAmount() - 1) : 0;
+
+        if (waiting && waiting != group)
+        {
+            Unit* target = procSpell->m_targets.GetUnitTarget();
+            if (!target || !paladin->IsValidAttackTarget(target))
+                target = paladin->GetVictim();
+            if (target && paladin->IsValidAttackTarget(target))
+            {
+                paladin->CastSpell(target, PaladinClassSet121::DIVINE_ARBITER, CastSpellExtraArgsInit{
+                    .TriggerFlags = TRIGGERED_FULL_MASK,
+                    .TriggeringSpell = procSpell
+                });
+                TC_LOG_DEBUG("spells.paladin", "Retribution 12.1 4pc: {} spell {} unleashes Divine Arbiter {} on {}", paladin->GetName(),
+                    procSpell->GetSpellInfo()->Id, uint32(PaladinClassSet121::DIVINE_ARBITER), target->GetName());
+            }
+            GetAura()->SetStackAmount(1);
+            return;
+        }
+
+        if (!waiting && PaladinClassSet121::ConsumedDivinePurpose(procSpell))
+        {
+            GetAura()->SetStackAmount(uint8(1 + group));
+            TC_LOG_DEBUG("spells.paladin", "Retribution 12.1 4pc: {} spell {} consumed Divine Purpose -> Divine Arbiter waits for group != {}",
+                paladin->GetName(), procSpell->GetSpellInfo()->Id, group);
+        }
+    }
+
+    void Register() override
+    {
+        DoCheckEffectProc += AuraCheckEffectProcFn(spell_pal_retribution_12_1_class_set_4pc::CheckProc, EFFECT_0, SPELL_AURA_DUMMY);
+        OnEffectProc += AuraEffectProcFn(spell_pal_retribution_12_1_class_set_4pc::HandleProc, EFFECT_0, SPELL_AURA_DUMMY);
+    }
+};
+
+// 1296657 - Paladin Holy 12.1 Class Set 4pc: Judgment 275773 has an effect 0 percent chance and Holy Light 82326 an effect 1
+// percent chance to grant Infusion of Light 54149 (effect 2, the Holy Light mana cost modifier, is the core's).
+class spell_pal_holy_12_1_class_set_4pc : public AuraScript
+{
+    bool Validate(SpellInfo const* spellInfo) override
+    {
+        return ValidateSpellInfo({ SPELL_PALADIN_INFUSION_OF_LIGHT }) && ValidateSpellEffect({ { spellInfo->Id, EFFECT_1 } });
+    }
+
+    bool CheckProc(ProcEventInfo& eventInfo) const
+    {
+        SpellInfo const* spellInfo = eventInfo.GetSpellInfo();
+        if (!spellInfo)
+            return false;
+        if (spellInfo->Id == PaladinClassSet121::HOLY_JUDGMENT)
+            return roll_chance(GetEffect(EFFECT_0)->GetAmount());
+        if (spellInfo->Id == SPELL_PALADIN_HOLY_LIGHT)
+            return roll_chance(GetEffect(EFFECT_1)->GetAmount());
+        return false;
+    }
+
+    void HandleProc(ProcEventInfo& eventInfo)
+    {
+        PreventDefaultAction();
+        Unit* paladin = eventInfo.GetActor();
+        paladin->CastSpell(paladin, SPELL_PALADIN_INFUSION_OF_LIGHT, CastSpellExtraArgsInit{ .TriggerFlags = TRIGGERED_FULL_MASK });
+        TC_LOG_DEBUG("spells.paladin", "Holy 12.1 4pc: {} spell {} grants Infusion of Light {}", paladin->GetName(),
+            eventInfo.GetSpellInfo()->Id, uint32(SPELL_PALADIN_INFUSION_OF_LIGHT));
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_pal_holy_12_1_class_set_4pc::CheckProc);
+        OnProc += AuraProcFn(spell_pal_holy_12_1_class_set_4pc::HandleProc);
+    }
+};
+
 // 642 - Divine Shield
 class spell_pal_divine_shield : public SpellScript
 {
@@ -5198,6 +5366,9 @@ void AddSC_paladin_spell_scripts()
     RegisterSpellScript(spell_pal_divine_auxiliary);
     RegisterSpellScript(spell_pal_divine_purpose);
     RegisterSpellScript(spell_pal_divine_purpose_buff);
+    RegisterSpellScript(spell_pal_retribution_12_1_class_set_2pc);
+    RegisterSpellScript(spell_pal_retribution_12_1_class_set_4pc);
+    RegisterSpellScript(spell_pal_holy_12_1_class_set_4pc);
     RegisterSpellScript(spell_pal_divine_shield);
     RegisterSpellScript(spell_pal_divine_steed);
     RegisterSpellScript(spell_pal_divine_storm);

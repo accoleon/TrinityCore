@@ -2520,6 +2520,239 @@ class spell_warr_warriors_wrath : public SpellScript
     }
 };
 
+namespace WarriorClassSet121
+{
+    enum Spells : uint32
+    {
+        ARMS_2PC             = 1296643,
+        ARMS_4PC             = 1296644,
+        FURY_2PC             = 1296645,
+        FURY_4PC             = 1296646,
+        PROT_2PC             = 1296647,
+        PROT_4PC             = 1296648,
+        CONCUSSIVE_SLAM      = 1300660,
+        WINDING_UP           = 1300670,
+        VENGEFUL_SHIELD      = 1300681,
+        BLOODY_REBUKE        = 1300690,
+        REVENGE_FREE         = 5302,
+    };
+
+    // A Revenge the Revenge! buff 5302 made free: the buff is one of the spell's applied modifiers.
+    inline bool IsFreeRevenge(Spell const* spell)
+    {
+        for (Aura const* mod : spell->m_appliedMods)
+            if (mod->GetId() == REVENGE_FREE)
+                return true;
+        return false;
+    }
+}
+
+// 1464 - Slam, 1269383 - Heroic Strike (the upgraded Slam): Warrior Arms 12.1 Class Set 2pc 1296643 - Slam also deals Concussive
+// Slam 1300660 to enemies around its target.
+class spell_warr_arms_12_1_class_set_2pc_slam : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ WarriorClassSet121::ARMS_2PC, WarriorClassSet121::CONCUSSIVE_SLAM });
+    }
+
+    bool Load() override
+    {
+        return GetCaster()->HasAura(WarriorClassSet121::ARMS_2PC);
+    }
+
+    void HandleHit(SpellEffIndex /*effIndex*/) const
+    {
+        Unit* caster = GetCaster();
+        caster->CastSpell(GetHitUnit(), WarriorClassSet121::CONCUSSIVE_SLAM, CastSpellExtraArgsInit{
+            .TriggerFlags = TRIGGERED_FULL_MASK,
+            .TriggeringSpell = GetSpell()
+        });
+        TC_LOG_DEBUG("spells.warrior", "Arms 12.1 2pc: {} spell {} -> Concussive Slam {} at {}", caster->GetName(), GetSpellInfo()->Id,
+            uint32(WarriorClassSet121::CONCUSSIVE_SLAM), GetHitUnit()->GetName());
+    }
+
+    void Register() override
+    {
+        OnEffectHitTarget += SpellEffectFn(spell_warr_arms_12_1_class_set_2pc_slam::HandleHit, EFFECT_0, SPELL_EFFECT_SCHOOL_DAMAGE);
+    }
+};
+
+// 1300670 - Winding Up (Warrior Arms 12.1 Class Set 4pc), 1300681 - Vengeful Shield (Warrior Protection 12.1 Class Set 2pc): a
+// stacking damage modifier with no charges that the next Slam (Heroic Strike) or Shield Slam spends whole. The proc is the spell the
+// modifier applied to (spell_proc: PROC_ATTR_REQ_SPELLMOD); Concussive Slam, which shares Slam's class flag, leaves it in place.
+class spell_warr_12_1_class_set_spent_buff : public AuraScript
+{
+    bool CheckProc(ProcEventInfo& eventInfo) const
+    {
+        SpellInfo const* spellInfo = eventInfo.GetSpellInfo();
+        return spellInfo && spellInfo->Id != WarriorClassSet121::CONCUSSIVE_SLAM;
+    }
+
+    void HandleProc(ProcEventInfo& eventInfo)
+    {
+        PreventDefaultAction();
+        TC_LOG_DEBUG("spells.warrior", "12.1 class set: {} spell {} spends {} ({} stacks)", GetTarget()->GetName(),
+            eventInfo.GetSpellInfo()->Id, GetId(), uint32(GetStackAmount()));
+        Remove();
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_warr_12_1_class_set_spent_buff::CheckProc);
+        OnProc += AuraProcFn(spell_warr_12_1_class_set_spent_buff::HandleProc);
+    }
+};
+
+// 85288 - Raging Blow, 335097 - Crushing Blow: Warrior Fury 12.1 Class Set 2pc 1296645 - during Recklessness each one extends it
+// by effect 1 ms, up to effect 1 x effect 2 ms in total.
+class spell_warr_fury_12_1_class_set_2pc : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellEffect({ { WarriorClassSet121::FURY_2PC, EFFECT_2 } }) && ValidateSpellInfo({ SPELL_WARRIOR_RECKLESSNESS });
+    }
+
+    bool Load() override
+    {
+        return GetCaster()->HasAura(WarriorClassSet121::FURY_2PC);
+    }
+
+    void HandleAfterCast() const
+    {
+        Unit* caster = GetCaster();
+        AuraEffect const* step = caster->GetAuraEffect(WarriorClassSet121::FURY_2PC, EFFECT_1);
+        AuraEffect const* times = caster->GetAuraEffect(WarriorClassSet121::FURY_2PC, EFFECT_2);
+        Aura* recklessness = caster->GetAura(SPELL_WARRIOR_RECKLESSNESS);
+        if (!step || !times || !recklessness)
+            return;
+        int32 const cap = step->GetAmountAsInt() * times->GetAmountAsInt();
+        int32 const extended = recklessness->GetMaxDuration() - recklessness->CalcMaxDuration();
+        int32 const add = std::min(step->GetAmountAsInt(), cap - extended);
+        if (add <= 0)
+            return;
+        recklessness->SetMaxDuration(recklessness->GetMaxDuration() + add);
+        recklessness->SetDuration(recklessness->GetDuration() + add);
+        TC_LOG_DEBUG("spells.warrior", "Fury 12.1 2pc: {} spell {} extends Recklessness by {} ms ({} of {} ms)", caster->GetName(),
+            GetSpellInfo()->Id, add, extended + add, cap);
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_warr_fury_12_1_class_set_2pc::HandleAfterCast);
+    }
+};
+
+// 23881 - Bloodthirst, 335096 - Bloodbath: Warrior Fury 12.1 Class Set 4pc 1296646 - during Recklessness each one raises
+// Recklessness's critical strike chance (its effect 3) by effect 1 percent, up to effect 1 x effect 2 percent.
+class spell_warr_fury_12_1_class_set_4pc : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellEffect({ { WarriorClassSet121::FURY_4PC, EFFECT_2 }, { SPELL_WARRIOR_RECKLESSNESS, EFFECT_3 } });
+    }
+
+    bool Load() override
+    {
+        return GetCaster()->HasAura(WarriorClassSet121::FURY_4PC);
+    }
+
+    void HandleAfterCast() const
+    {
+        Unit* caster = GetCaster();
+        AuraEffect const* step = caster->GetAuraEffect(WarriorClassSet121::FURY_4PC, EFFECT_1);
+        AuraEffect const* times = caster->GetAuraEffect(WarriorClassSet121::FURY_4PC, EFFECT_2);
+        AuraEffect* crit = caster->GetAuraEffect(SPELL_WARRIOR_RECKLESSNESS, EFFECT_3);
+        if (!step || !times || !crit)
+            return;
+        int32 const base = int32(crit->GetBaseAmount());
+        int32 const cap = base + step->GetAmountAsInt() * times->GetAmountAsInt();
+        int32 const now = crit->GetAmountAsInt();
+        if (now >= cap)
+            return;
+        crit->ChangeAmount(std::min(cap, now + step->GetAmountAsInt()));
+        TC_LOG_DEBUG("spells.warrior", "Fury 12.1 4pc: {} spell {} raises Recklessness critical strike chance {} -> {} (cap {})",
+            caster->GetName(), GetSpellInfo()->Id, now, crit->GetAmountAsInt(), cap);
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_warr_fury_12_1_class_set_4pc::HandleAfterCast);
+    }
+};
+
+// 6572 - Revenge: a free Revenge (the Revenge! buff spent) - Warrior Protection 12.1 Class Set 2pc 1296647 grants Vengeful Shield
+// 1300681 (the next Shield Slam), and 4pc 1296648 bleeds every target it hits with Bloody Rebuke 1300690.
+class spell_warr_protection_12_1_class_set_revenge : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ WarriorClassSet121::VENGEFUL_SHIELD, WarriorClassSet121::BLOODY_REBUKE });
+    }
+
+    bool Load() override
+    {
+        return GetCaster()->HasAura(WarriorClassSet121::PROT_2PC) || GetCaster()->HasAura(WarriorClassSet121::PROT_4PC);
+    }
+
+    void HandleAfterCast() const
+    {
+        Unit* caster = GetCaster();
+        if (!caster->HasAura(WarriorClassSet121::PROT_2PC) || !WarriorClassSet121::IsFreeRevenge(GetSpell()))
+            return;
+        caster->CastSpell(caster, WarriorClassSet121::VENGEFUL_SHIELD, CastSpellExtraArgsInit{ .TriggerFlags = TRIGGERED_FULL_MASK });
+        TC_LOG_DEBUG("spells.warrior", "Protection 12.1 2pc: {} free Revenge -> Vengeful Shield {}", caster->GetName(),
+            uint32(WarriorClassSet121::VENGEFUL_SHIELD));
+    }
+
+    void HandleHit(SpellEffIndex /*effIndex*/) const
+    {
+        Unit* caster = GetCaster();
+        if (!caster->HasAura(WarriorClassSet121::PROT_4PC) || !WarriorClassSet121::IsFreeRevenge(GetSpell()))
+            return;
+        caster->CastSpell(GetHitUnit(), WarriorClassSet121::BLOODY_REBUKE, CastSpellExtraArgsInit{
+            .TriggerFlags = TRIGGERED_FULL_MASK,
+            .TriggeringSpell = GetSpell()
+        });
+        TC_LOG_DEBUG("spells.warrior", "Protection 12.1 4pc: {} free Revenge -> Bloody Rebuke {} on {}", caster->GetName(),
+            uint32(WarriorClassSet121::BLOODY_REBUKE), GetHitUnit()->GetName());
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_warr_protection_12_1_class_set_revenge::HandleAfterCast);
+        OnEffectHitTarget += SpellEffectFn(spell_warr_protection_12_1_class_set_revenge::HandleHit, EFFECT_0, SPELL_EFFECT_SCHOOL_DAMAGE);
+    }
+};
+
+// 156287 - Ravager (damage): Warrior Protection 12.1 Class Set 4pc 1296648 - every target Ravager hits bleeds with Bloody Rebuke
+// 1300690.
+class spell_warr_protection_12_1_class_set_ravager : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ WarriorClassSet121::BLOODY_REBUKE });
+    }
+
+    bool Load() override
+    {
+        return GetCaster()->HasAura(WarriorClassSet121::PROT_4PC);
+    }
+
+    void HandleHit(SpellEffIndex /*effIndex*/) const
+    {
+        GetCaster()->CastSpell(GetHitUnit(), WarriorClassSet121::BLOODY_REBUKE, CastSpellExtraArgsInit{
+            .TriggerFlags = TRIGGERED_FULL_MASK,
+            .TriggeringSpell = GetSpell()
+        });
+    }
+
+    void Register() override
+    {
+        OnEffectHitTarget += SpellEffectFn(spell_warr_protection_12_1_class_set_ravager::HandleHit, EFFECT_0, SPELL_EFFECT_SCHOOL_DAMAGE);
+    }
+};
+
 void AddSC_warrior_spell_scripts()
 {
     RegisterSpellScript(spell_warr_anger_management_proc);
@@ -2564,6 +2797,12 @@ void AddSC_warrior_spell_scripts()
     RegisterSpellScript(spell_warr_meat_cleaver_damage_bonus);
     RegisterSpellScript(spell_warr_meat_cleaver_damage_bonus_thunder_clap);
     RegisterSpellScript(spell_warr_mortal_strike);
+    RegisterSpellScript(spell_warr_arms_12_1_class_set_2pc_slam);
+    RegisterSpellScript(spell_warr_12_1_class_set_spent_buff);
+    RegisterSpellScript(spell_warr_fury_12_1_class_set_2pc);
+    RegisterSpellScript(spell_warr_fury_12_1_class_set_4pc);
+    RegisterSpellScript(spell_warr_protection_12_1_class_set_revenge);
+    RegisterSpellScript(spell_warr_protection_12_1_class_set_ravager);
     RegisterSpellScript(spell_warr_overpowering_finish);
     RegisterSpellScript(spell_warr_pain_and_gain_heal);
     RegisterSpellScript(spell_warr_powerful_enrage);
