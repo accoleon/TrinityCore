@@ -224,7 +224,7 @@ struct BotTargetState
     bool GrabHeld = false;
     bool Leaving = false;
     bool FoughtBack = false;                // the held phase's leaving ended in `fight_back`: the block fights
-    std::string LeaveReason;                // after_grab / break_off
+    std::string LeaveReason;                // after_grab / break_off / travel_break_off
     uint32 LeaveStep = UINT32_MAX;
     uint32 LeaveSinceMs = 0;
     uint32 LeaveMap = 0;
@@ -349,6 +349,9 @@ private:
     /// Grab_and_go's held phase - the break-off before the grab, the leaving after it, and their ends.
     /// True when the situation is held (the classification below is skipped).
     bool UpdateGrab(Player* bot, BotTargetState& state, BotTargetHints const& hints, uint32 now) const;
+    /// The travelling situation's break-off: a solo bot walks away from an attacker it must not fight until it
+    /// sheds it. True while the bot is leaving (the classification below is skipped).
+    bool UpdateTravelBreakOff(Player* bot, BotTargetState& state, BotTargetHints const& hints, uint32 now) const;
     void StartLeaving(Player* bot, BotTargetState& state, BotTargetHints const& hints, char const* reason, uint32 now) const;
     void EndLeaving(Player* bot, BotTargetState& state, BotTargetHints const& hints, char const* endedBy, uint32 now) const;
     Block ResolveBlock(Player* bot, BotSituation situation) const;

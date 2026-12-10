@@ -100,6 +100,13 @@ namespace
     // crowd control and escape (one rotation tick later) must get to act before the speed test counts.
     constexpr uint32 LEAVE_OUTRUN_GRACE_MS = 1500;
 
+    // A travelling break-off walks away until nothing is on the bot (the creature gives up the chase past its
+    // leash from home, which a creature the bot never struck keeps). Past this long it fights what caught it.
+    constexpr uint32 TRAVEL_LEAVE_MAX_MS = 30000;
+    // Travelling break-offs on one step before the step goes down the step-failure path: the walk resumes on the
+    // same way and meets the same creatures again.
+    constexpr uint32 TRAVEL_MAX_BREAK_OFFS = 3;
+
     float Cfg(char const* key, float def) { return sConfigMgr->GetFloatDefault(key, def); }
 
     /// A drop-combat or immunity aura (Divine Shield, Vanish's stealth, Feign Death, Invisibility):
@@ -1457,6 +1464,9 @@ void BotTargetMgr::UpdateSituation(Player* bot, BotTargetState& state, BotTarget
     // Grab_and_go held past its step (leaving after the grab, a break-off) is not reclassified.
     if (UpdateGrab(bot, state, hints, now))
         return;
+    // Nor is a travelling break-off in flight.
+    if (UpdateTravelBreakOff(bot, state, hints, now))
+        return;
 
     BotSituation wanted = BotSituation::Travelling;
     float score = 0.0f;
@@ -1719,6 +1729,78 @@ bool BotTargetMgr::UpdateGrab(Player* bot, BotTargetState& state, BotTargetHints
     return true;
 }
 
+bool BotTargetMgr::UpdateTravelBreakOff(Player* bot, BotTargetState& state, BotTargetHints const& hints, uint32 now) const
+{
+    bool const travelLeave = state.Leaving && state.LeaveReason == "travel_break_off";
+    if (state.Situation != BotSituation::Travelling && !travelLeave)
+        return false;
+
+    int32 maxDiff = 0;
+    uint32 const attackers = LiveAttackers(bot, &maxDiff);
+    if (travelLeave)
+    {
+        // Over when nothing is on the bot (the chase was shed), the bot died, or the walk ran out its time: then
+        // the travelling block fights what is still on the bot until it is out of combat.
+        if (!bot->IsAlive())
+            EndLeaving(bot, state, hints, "died", now);
+        else if (!attackers)
+            EndLeaving(bot, state, hints, "clear", now);
+        else if (now - state.LeaveSinceMs >= TRAVEL_LEAVE_MAX_MS)
+        {
+            EndLeaving(bot, state, hints, "fight_back", now);
+            state.FoughtBack = true;
+        }
+        return state.Leaving;
+    }
+
+    if (!bot->IsInCombat() && !attackers)
+    {
+        state.FoughtBack = false;
+        return false;
+    }
+    if (state.FoughtBack || !attackers || bot->GetGroup() || !bot->IsAlive())
+        return false;
+
+    // An attacker the bot must not fight on its way - above `Bot.Target.MaxLevelAbove`, or an elite that is not the
+    // step's objective while solo - is walked away from before the bot strikes it: a creature the bot has not damaged
+    // gives the chase up at its leash, one it fights it cannot beat.
+    int32 const above = sConfigMgr->GetIntDefault("Bot.Target.MaxLevelAbove", 3);
+    bool strong = maxDiff > above;
+    auto const objective = [&hints](uint32 entry)
+    {
+        return std::find(hints.Entries.begin(), hints.Entries.end(), entry) != hints.Entries.end()
+            || std::find(hints.StickyEntries.begin(), hints.StickyEntries.end(), entry) != hints.StickyEntries.end()
+            || std::find(hints.GroupKills.begin(), hints.GroupKills.end(), entry) != hints.GroupKills.end();
+    };
+    std::string names;
+    for (Unit* attacker : bot->getAttackers())
+        if (attacker && attacker->IsAlive() && attacker->ToCreature() && attacker->ToCreature()->IsElite()
+            && !objective(attacker->GetEntry()))
+        {
+            strong = true;
+            if (names.size() < 120)
+                names += Trinity::StringFormat("{}{}@{:.1f}", names.empty() ? "" : ",", attacker->GetEntry(), bot->GetDistance(attacker));
+        }
+    if (!strong)
+        return false;
+
+    if (state.BreakOffStep != hints.Step)
+    {
+        state.BreakOffStep = hints.Step;
+        state.BreakOffs = 0;
+    }
+    ++state.BreakOffs;
+    state.SituationStep = hints.Step;
+    if (bot->GetVictim())
+        bot->AttackStop();
+    StartLeaving(bot, state, hints, "travel_break_off", now);
+    BotEvent("Combat", "target", "travel_break_off").Bot(bot).Span(hints.EvAttemptId, hints.EvTripId)
+        .Int("step", hints.Step == UINT32_MAX ? -1 : int64(hints.Step)).UInt("zygor_step", hints.Order)
+        .UInt("attackers", attackers).Int("max_level_diff", maxDiff).Str("elites", names)
+        .Real("hp_pct", bot->GetHealthPct()).UInt("break_offs", state.BreakOffs).Emit();
+    return true;
+}
+
 bool BotTargetMgr::ForceLeave(Player* bot, BotTargetState& state, BotTargetHints const& hints, std::string& error) const
 {
     if (!LiveAttackers(bot))
@@ -1780,7 +1862,8 @@ void BotTargetMgr::EndLeaving(Player* bot, BotTargetState& state, BotTargetHints
         .Int("step", state.LeaveStep == UINT32_MAX ? -1 : int64(state.LeaveStep)).Str("reason", state.LeaveReason)
         .Str("ended_by", endedBy).UInt("ms", now - state.LeaveSinceMs).Real("yards", yards)
         .UInt("attackers", state.LeaveAttackers).Int("max_level_diff", state.LeaveMaxLevelDiff)
-        .UInt("break_offs", state.LeaveReason == "break_off" ? state.BreakOffs : 0).UInt("attackers_now", LiveAttackers(bot)).Emit();
+        .UInt("break_offs", state.LeaveReason == "break_off" || state.LeaveReason == "travel_break_off" ? state.BreakOffs : 0)
+        .UInt("attackers_now", LiveAttackers(bot)).Emit();
     state.Leaving = false;
     state.LeaveMeleeSinceMs = 0;
     state.LeaveOutrunSinceMs = 0;
@@ -1789,6 +1872,8 @@ void BotTargetMgr::EndLeaving(Player* bot, BotTargetState& state, BotTargetHints
     // would otherwise spend the step's deaths first.
     if (state.LeaveReason == "break_off" && state.BreakOffStep == hints.Step
         && state.BreakOffs >= uint32(std::max(1, sConfigMgr->GetIntDefault("Bot.Target.Grab.MaxBreakOffs", 2))))
+        state.BreakOffsSpent = true;
+    if (state.LeaveReason == "travel_break_off" && state.BreakOffStep == hints.Step && state.BreakOffs >= TRAVEL_MAX_BREAK_OFFS)
         state.BreakOffsSpent = true;
 }
 
@@ -1862,6 +1947,12 @@ BotTargetDecision BotTargetMgr::Decide(Player* bot, BotTargetState& state, BotTa
         state.LaneRunForVehicle = false;
     }
     UpdateSituation(bot, state, hints, now);
+    // A travelling break-off walks away: the block does not answer what is on the bot meanwhile.
+    if (state.Leaving && state.LeaveReason == "travel_break_off")
+    {
+        state.LastDecisionYield = true;
+        return BotTargetDecision();
+    }
     if (state.Situation == BotSituation::Approach && hints.Approach && state.LanePlanned)
         UpdateLane(bot, state, hints, now);
     else
