@@ -1,4 +1,6 @@
-$ tools/observe/observe i1385cs console 'bots stats Horbroumv'
-$ tools/observe/observe i1385cs console 'bots stats Zeithaethv'
-$ tools/observe/observe i1385cs console 'bots stats Lelkraelv'
-$ tools/observe/observe i1385cs console 'bots stats Hornarbrisv'
+Unbuffed `.bots stats` of the V roster's warriors on the build with spell_warr_armored_to_the_teeth (before the commit-banner redeploy), against the logged sheet's Strength:
+Horbroumv level 90 spec 72 ilvl 305.7 | str 2593 ...   aura 384124 'Armored to the Teeth' eff 0 type 29 misc 0 amount 224   (reference Warrior-Fury 1: 2641, -1.8%)
+Zeithaethv level 90 spec 72 ilvl 290.4 | str 2375 ...  aura 384124 'Armored to the Teeth' eff 0 type 29 misc 0 amount 212   (reference Warrior-Fury 2: 2424, -2.0%)
+Lelkraelv level 90 spec 71 ilvl 261.6 | str 1850 ...   aura 384124 'Armored to the Teeth' eff 0 type 29 misc 0 amount 172   (reference Warrior-Arms 1: 1851, -0.1%)
+Hornarbrisv level 90 spec 73 ilvl 293.4 | str 2176 ... aura 384124 'Armored to the Teeth' eff 0 type 29 misc 0 amount 222   (reference Warrior-Protection 1: 2200, -1.1%)
+Pull 1 (before the script): 2358 / 2152 / 1669 / 1954.
