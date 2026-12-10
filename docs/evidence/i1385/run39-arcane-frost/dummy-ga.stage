@@ -1,0 +1,57 @@
+# Arcane and Frost mage at the lone Raider's Training Dummy (spawn 850249): wing1-bf.stage gear, the default talent build (no talents line).
+# Before: bots-branch binary 1332d1f03f.
+defaults
+  level 90
+  goal none
+
+bot Wgmagega worgen male mage arcane
+  spec arcane
+  at 0 -8762 360 101.2
+  .bots give Wgmagega 271564 1 0 6652;12846;13440;13692;13696;13698 0
+  .bots give Wgmagega 268265 1 0 6652;12838;13333;13668;13987 1
+  .bots give Wgmagega 271562 1 0 6652;12846;13694;13697 2
+  .bots give Wgmagega 271567 1 0 6652;12846;13690;13698 4
+  .bots give Wgmagega 272237 1 0 6652;12842;13662;13696 5
+  .bots give Wgmagega 271563 1 0 6652;12846;13334;13693;13698 6
+  .bots give Wgmagega 272232 1 0 6652;12842;13662 7
+  .bots give Wgmagega 272238 1 0 6652;12846;13662;13696 8
+  .bots give Wgmagega 271565 1 0 1574;6652;12846;13691;13697 9
+  .bots give Wgmagega 251148 1 0 6652;12699;12845;13440;13668 10
+  .bots give Wgmagega 272150 1 0 6652;12843;13668 11
+  .bots give Wgmagega 250215 1 0 6652;12699;12846;13440 12
+  .bots give Wgmagega 270164 1 0 6652;12846;13333 13
+  .bots give Wgmagega 272225 1 0 6652;12842;13662 14
+  .bots give Wgmagega 272266 1 0 6652;12846 15
+  .bots give Wgmagega 272275 1 0 6652;12846 16
+  .bots give Wgmagega 268265 1 0 6652;12838;13333;13668;13987 1
+  .bots give Wgmagega 271562 1 0 6652;12846;13694;13697 2
+  .bots give Wgmagega 271567 1 0 6652;12846;13690;13698 4
+  .bots give Wgmagega 272237 1 0 6652;12842;13662;13696 5
+  .bots give Wgmagega 272225 1 0 6652;12842;13662 14
+  .bots give Wgmagega 272266 1 0 6652;12846 15
+  .bots give Wgmagega 272275 1 0 6652;12846 16
+
+  .bots teleport Wgmagega -8762 360 101.2 0
+  .bots target Wgmagega victim spawn 850249
+
+bot Keelorga voidelf male mage frost
+  spec frost
+  at 0 -8764 362 101.2
+  .bots give Keelorga 271564 1 0 6652;12846;13440;13692;13696;13698 0
+  .bots give Keelorga 268265 1 0 6652;12838;13333;13668;13987 1
+  .bots give Keelorga 271562 1 0 6652;12846;13694;13697 2
+  .bots give Keelorga 271567 1 0 6652;12846;13690;13698 4
+  .bots give Keelorga 272237 1 0 6652;12842;13662;13696 5
+  .bots give Keelorga 271563 1 0 6652;12846;13334;13693;13698 6
+  .bots give Keelorga 272232 1 0 6652;12842;13662 7
+  .bots give Keelorga 272238 1 0 6652;12846;13662;13696 8
+  .bots give Keelorga 271565 1 0 1574;6652;12846;13691;13697 9
+  .bots give Keelorga 251148 1 0 6652;12699;12845;13440;13668 10
+  .bots give Keelorga 272150 1 0 6652;12843;13668 11
+  .bots give Keelorga 250215 1 0 6652;12699;12846;13440 12
+  .bots give Keelorga 270164 1 0 6652;12846;13333 13
+  .bots give Keelorga 272225 1 0 6652;12842;13662 14
+  .bots give Keelorga 272266 1 0 6652;12846 15
+  .bots give Keelorga 272275 1 0 6652;12846 16
+  .bots teleport Keelorga -8764 362 101.2 0
+  .bots target Keelorga victim spawn 850249

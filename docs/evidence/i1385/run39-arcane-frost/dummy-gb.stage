@@ -1,0 +1,57 @@
+# Arcane and Frost mage at the lone Raider's Training Dummy (spawn 850249): wing1-bf.stage gear, the default talent build (no talents line).
+# After: binary dd79626a2c (class set scripts, Arcane Soul Barrage, Frost rotation).
+defaults
+  level 90
+  goal none
+
+bot Wgmagegb worgen male mage arcane
+  spec arcane
+  at 0 -8762 360 101.2
+  .bots give Wgmagegb 271564 1 0 6652;12846;13440;13692;13696;13698 0
+  .bots give Wgmagegb 268265 1 0 6652;12838;13333;13668;13987 1
+  .bots give Wgmagegb 271562 1 0 6652;12846;13694;13697 2
+  .bots give Wgmagegb 271567 1 0 6652;12846;13690;13698 4
+  .bots give Wgmagegb 272237 1 0 6652;12842;13662;13696 5
+  .bots give Wgmagegb 271563 1 0 6652;12846;13334;13693;13698 6
+  .bots give Wgmagegb 272232 1 0 6652;12842;13662 7
+  .bots give Wgmagegb 272238 1 0 6652;12846;13662;13696 8
+  .bots give Wgmagegb 271565 1 0 1574;6652;12846;13691;13697 9
+  .bots give Wgmagegb 251148 1 0 6652;12699;12845;13440;13668 10
+  .bots give Wgmagegb 272150 1 0 6652;12843;13668 11
+  .bots give Wgmagegb 250215 1 0 6652;12699;12846;13440 12
+  .bots give Wgmagegb 270164 1 0 6652;12846;13333 13
+  .bots give Wgmagegb 272225 1 0 6652;12842;13662 14
+  .bots give Wgmagegb 272266 1 0 6652;12846 15
+  .bots give Wgmagegb 272275 1 0 6652;12846 16
+  .bots give Wgmagegb 268265 1 0 6652;12838;13333;13668;13987 1
+  .bots give Wgmagegb 271562 1 0 6652;12846;13694;13697 2
+  .bots give Wgmagegb 271567 1 0 6652;12846;13690;13698 4
+  .bots give Wgmagegb 272237 1 0 6652;12842;13662;13696 5
+  .bots give Wgmagegb 272225 1 0 6652;12842;13662 14
+  .bots give Wgmagegb 272266 1 0 6652;12846 15
+  .bots give Wgmagegb 272275 1 0 6652;12846 16
+
+  .bots teleport Wgmagegb -8762 360 101.2 0
+  .bots target Wgmagegb victim spawn 850249
+
+bot Keelorgb voidelf male mage frost
+  spec frost
+  at 0 -8764 362 101.2
+  .bots give Keelorgb 271564 1 0 6652;12846;13440;13692;13696;13698 0
+  .bots give Keelorgb 268265 1 0 6652;12838;13333;13668;13987 1
+  .bots give Keelorgb 271562 1 0 6652;12846;13694;13697 2
+  .bots give Keelorgb 271567 1 0 6652;12846;13690;13698 4
+  .bots give Keelorgb 272237 1 0 6652;12842;13662;13696 5
+  .bots give Keelorgb 271563 1 0 6652;12846;13334;13693;13698 6
+  .bots give Keelorgb 272232 1 0 6652;12842;13662 7
+  .bots give Keelorgb 272238 1 0 6652;12846;13662;13696 8
+  .bots give Keelorgb 271565 1 0 1574;6652;12846;13691;13697 9
+  .bots give Keelorgb 251148 1 0 6652;12699;12845;13440;13668 10
+  .bots give Keelorgb 272150 1 0 6652;12843;13668 11
+  .bots give Keelorgb 250215 1 0 6652;12699;12846;13440 12
+  .bots give Keelorgb 270164 1 0 6652;12846;13333 13
+  .bots give Keelorgb 272225 1 0 6652;12842;13662 14
+  .bots give Keelorgb 272266 1 0 6652;12846 15
+  .bots give Keelorgb 272275 1 0 6652;12846 16
+  .bots teleport Keelorgb -8764 362 101.2 0
+  .bots target Keelorgb victim spawn 850249
