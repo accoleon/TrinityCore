@@ -2,12 +2,14 @@
 # spot over 2 yd away) the stand's move orders in it (`encounter move` rows: how many sent the bot to a point under it,
 # dest_yd < 1 yd, and how many of those were a detour) and the out-of-range cast refusals in it.
 # A second table counts every bot's move orders to a point under it over the pull.
-# usage: python3 -I stall_moves.py <bots-events.sqlite> <encounter id>
+# With a third argument only the bots whose name ends in it (parallel pulls of several rosters overlap in time).
+# usage: python3 -I stall_moves.py <bots-events.sqlite> <encounter id> [name suffix]
 import sqlite3, json, sys, collections
 db = sqlite3.connect(f'file:{sys.argv[1]}?mode=ro', uri=True); enc = int(sys.argv[2])
 t0, t1 = db.execute('select opened_ms,ended_ms from encounter where id=?', (enc,)).fetchone()
 t1 = t1 or 1 << 62
-names = dict(db.execute('select guid,name from bot'))
+suffix = sys.argv[3] if len(sys.argv) > 3 else ''
+names = {g: n for g, n in db.execute('select guid,name from bot') if n.endswith(suffix)}
 rows = collections.defaultdict(list)
 for g, t, p in db.execute("select guid,t,payload from event where feature='encounter' and type='stand' and t between ? and ? order by t", (t0, t1)):
     p = json.loads(p)
@@ -18,6 +20,7 @@ def oor(g, a, b):
     return db.execute("select count(*) from event where guid=? and feature='rotation' and type='cast_refused' and payload like '%OUT_OF_RANGE%' and t between ? and ?", (g, a, b)).fetchone()[0]
 print('name start_s still_s target moves under_bot under_bot_detoured out_of_range_refusals')
 for g, rs in rows.items():
+    if g not in names: continue
     runs = []; cur = []
     for t, p in rs:
         if cur and abs(p['no_go_yd'] - cur[-1][1]['no_go_yd']) < 0.3 and p['spot_yd'] > 2 and t - cur[-1][0] <= 6000: cur.append((t, p))
@@ -36,4 +39,4 @@ print('name moves under_bot under_bot_detoured')
 for g, n, u, d in db.execute("""select guid, count(*), sum(json_extract(payload,'$.dest_yd')<1.0 and json_extract(payload,'$.spot_yd')>2.0),
         sum(json_extract(payload,'$.dest_yd')<1.0 and json_extract(payload,'$.spot_yd')>2.0 and json_extract(payload,'$.detoured'))
         from event where feature='encounter' and type='move' and t between ? and ? group by guid order by 3 desc""", (t0, t1)):
-    print(names[g], n, u, d)
+    if g in names: print(names[g], n, u, d)
