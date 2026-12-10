@@ -57,6 +57,9 @@ class Unit;
 ///   * walk out: the target of a creature's `CastSpell` (and the carrier of its aura) walks `Yards` from the other
 ///     members for the cast and its aura; the others do not follow. When the cast lands on the tank the boss is on, the
 ///     other tank taunts the boss, so it stays at its stand; without a taunt ready the target steps only a few yards out;
+///   * arena: the round floor the fight stays on (an island once its bridges withdraw): a walk of a member on the arena's
+///     floor that would end outside the disk of `Radius` round (`X`, `Y`) ends at its rim, and a member outside it
+///     walks back in;
 ///   * raid cooldowns: the healers' raid cooldowns (`raid_cooldown_window`) answer a boss's raid damage event
 ///     `FromMs` to `ToMs` after the boss completes its `CastSpell`;
 ///   * tactics: what the raid does to a target (slow it, root it, stun it, knock it back, grip it), each rule a verb, a
@@ -158,6 +161,13 @@ namespace BotEncounter
         float Yards = 0.0f;
     };
 
+    struct ArenaRule
+    {
+        float X = 0.0f;
+        float Y = 0.0f;
+        float Radius = 0.0f;    // 0: none
+    };
+
     struct RaidCooldownRule
     {
         uint32 CastSpell = 0;
@@ -179,6 +189,7 @@ namespace BotEncounter
         float NoGoRadius = 0.0f;
         StandRule Stand;
         CarriedRule Carried;
+        ArenaRule Arena;
         std::vector<WalkOutRule> WalkOuts;
         std::vector<RaidCooldownRule> RaidCooldowns;
         std::vector<TacticRule> Tactics;
@@ -206,9 +217,13 @@ namespace BotEncounter
     /// A walk from (fromX, fromY) to (toX, toY) whose straight line crosses the disk grown by `clearance` goes round
     /// it: true and the next waypoint on the disk's rim, on the shorter side. False when the line stays outside.
     bool NoGoDetour(NoGo const& noGo, float clearance, float fromX, float fromY, float toX, float toY, float& wx, float& wy);
+    /// The arena of the encounter engaged near `bot` while the bot stands on its floor (within the boss's height and
+    /// near the disk): the policy, or nullptr.
+    Policy const* ActiveArena(Player const* bot);
     /// The same round a disk of `radius` at (cx, cy).
     bool CircleDetour(float cx, float cy, float radius, float fromX, float fromY, float toX, float toY, float& wx, float& wy);
-    /// A walk of `bot` to (x, y, z) that crosses the no-go disk of its engaged encounter is rewritten to the next waypoint
+    /// A walk of `bot` that would end outside the engaged arena ends at its rim on the walk's bearing from the arena's
+    /// centre. A walk of `bot` to (x, y, z) that crosses the no-go disk of its engaged encounter is rewritten to the next waypoint
     /// round it, a walk from outside to a point inside it stops at the rim, and a walk that starts inside the disk grown
     /// by the bot's clearance and would go deeper leaves by the nearest rim point. A walk that crosses a ground hazard
     /// of the fight goes round it, and one that ends inside it stops at its edge on the bot's side. True when rewritten.

@@ -1,0 +1,392 @@
+encounter 2: Entombed Sentinels (3445), Raid Finder, map 3004, kill, 3:33 (213.2 s), group 25, started 2026-12-09 23:13:05 PST
+
+Damage done
+player     spec                   role     ilvl  bot    amount     dps  share%  active%  cast/min  deaths  ref_dps  vs_ref  ref_share%  ref_n
+Hrwarrpa   Warrior-Fury           dps     326.7  bot  41596633  195105    12.3     98.8      65.6       0    71437    2.73         3.6     13
+Wgwarrpa   Warrior-Arms           dps     309.6  bot  23464372  110058     6.9     96.7      56.8       0   123752    0.89         5.5     25
+Wgmagepa   Mage-Arcane            dps     329.7  bot  22748020  106698     6.7     95.2      44.2       0   115620    0.92         5.5     35
+Benespa    Paladin-Retribution    dps     332.3  bot  21703380  101798     6.4     93.4     117.4       0    86608    1.18         4.4     47
+Gunnarpa   Paladin-Retribution    dps     332.3  bot  20901608   98037     6.2     87.0     109.5       0    86608    1.13         4.4     47
+Anderspa   Monk-Windwalker        dps     327.5  bot  18850506   88417     5.6     89.3      49.2       0    79057    1.12         4.6     18
+Argyllpa   Shaman-Elemental       dps     328.3  bot  18632857   87396     5.5     90.1     111.4       0   125979    0.69         5.8     37
+Yvespa     Warlock-Affliction     dps     328.7  bot  17917066   84038     5.3     93.1     114.3       0   114618    0.73         4.8     11
+Joelpa     Warlock-Affliction     dps     328.7  bot  16900542   79270     5.0     90.1     112.3       0   114618    0.69         4.8     11
+Wgdruidpa  Druid-Balance          dps     328.2  bot  14822851   69525     4.4     93.3      63.3       0   101930    0.68         4.9     28
+Keelorpa   Mage-Frost             dps     329.7  bot  14596643   68464     4.3     97.5      69.5       0    72517    0.94         3.6     23
+Sarsampa   Druid-Balance          dps     328.2  bot  14555812   68273     4.3     92.3      58.8       0   101930    0.67         4.9     28
+Gregorypa  Hunter-Marksmanship    dps     330.8  bot  12377250   58054     3.6     97.0     203.5       0    62649    0.93         4.0     13
+Kevynpa    Hunter-BeastMastery    dps     330.8  bot  11167751   52381     3.3     61.8      59.9       0    80919    0.65         4.9     47
+Halseypa   Warrior-Protection     tank    326.7  bot  11080910   51974     3.3     96.0      71.2       0    50414    1.03         2.7      8
+Maddoxpa   Rogue-Outlaw           dps     328.7  bot  10442196   48978     3.1     97.9      59.1       0    48619    1.01         2.9      5
+Kozalpa    Evoker-Devastation     dps     329.0  bot   9256507   43417     2.7     90.0      41.9       0   110019    0.39         4.3      8
+Zenetpa    Evoker-Preservation    healer  326.5  bot   7928141   37186     2.3     99.5      45.0       0     9141    4.07         0.5     13
+Wghuntpa   Hunter-Survival        dps     329.5  bot   7205231   33795     2.1     85.7      65.3       0    91345    0.37         5.2      4
+Morgrenpa  DeathKnight-Unholy     dps     328.6  bot   7107329   33336     2.1     69.2     112.3       0   125384    0.27         5.9     17
+Agdempa    Shaman-Restoration     healer  331.2  bot   5747400   26958     1.7     91.6      38.3       0     9837    2.74         0.5     26
+Elrondpa   DemonHunter-Vengeance  tank    324.3  bot   3924523   18408     1.2     97.9     128.6       0    65818    0.28         3.3      5
+Korbanpa   Priest-Discipline      healer  308.3  bot   3134054   14700     0.9     90.3     249.1       0    11759    1.25         0.6      2
+Jaysonpa   Monk-Mistweaver        healer  326.5  bot   2505186   11750     0.7     27.5      16.3       0    16262    0.72         0.8     13
+Fanleypa   Paladin-Holy           healer  332.3  bot    747753    3507     0.2     25.1      14.1       0     6182    0.57         0.3     27
+
+Healing done
+player    spec                   role     ilvl  amount   hps  share%  overheal%  ref_hps  vs_ref  ref_share%  ref_ovh%  ref_n
+Korbanpa  Priest-Discipline      healer  308.3  551041  2585    41.0      100.0    45805    0.06         8.3      47.5      2
+Halseypa  Warrior-Protection     tank    326.7  438400  2056    32.6       68.0    19850    0.10         3.9      22.7      8
+Jaysonpa  Monk-Mistweaver        healer  326.5  165132   775    12.3       98.3    62319    0.01        10.9      43.2     13
+Zenetpa   Evoker-Preservation    healer  326.5  117537   551     8.8       91.3    89706    0.01        14.9      58.4     13
+Fanleypa  Paladin-Holy           healer  332.3   53106   249     4.0       99.2    66302    0.00        12.9      47.2     28
+Anderspa  Monk-Windwalker        dps     327.5   11749    55     0.9       90.4     4617    0.01         0.9      31.3     18
+Elrondpa  DemonHunter-Vengeance  tank    324.3    3317    16     0.2       99.9    44284    0.00         7.3      48.7      5
+Agdempa   Shaman-Restoration     healer  331.2    2665    12     0.2       99.4    72912    0.00        14.1      42.0     29
+
+Damage taken by player
+player    role     amount  absorbed  dtps  deaths
+Halseypa  tank    1249165    995450  5859       0
+Korbanpa  healer    71786     71786   337       0
+Elrondpa  tank      21996      5345   103       0
+
+Damage taken by ability (top 10)
+  spell  ability               attacker           amount  share%  absorbed  hits  max_hit  victims
+1284458  Empowering Slam       Breath of Ula'tek  662897    49.4    529654     6   111070        1
+1284487  Bloodvenom Injection  Blood of Ula'tek   470400    35.0    378271     6    43066        1
+  32409  Shadow Word: Death    player              71786     5.3     71786     2        0        1
+      0  Melee                 Blood of Ula'tek    58000     4.3     39707    34     4127        1
+      0  Melee                 Breath of Ula'tek   54519     4.1     44469    28     3435        2
+      0  Melee                 Venom Coagulation   25345     1.9      8694     6     8595        2
+
+Spells (top 10 per player)
+player     kind    source        spell  name                         amount  share%  hits  crit%     avg  casts  ref_share%  ref_used%
+Agdempa    damage               285452  Lava Burst                  2703510    47.0    40   95.0   67588
+Agdempa    damage               188196  Lightning Bolt              2387676    41.5    51   21.6   46817     52        17.2       69.2
+Agdempa    damage               188389  Flame Shock                  653255    11.4   183   20.2    3570                8.4       76.9
+Agdempa    damage                    0  Melee                          2959     0.1     8   12.5     370
+Agdempa    heal                  73921  Healing Rain                   2665   100.0    36   16.7      74      5        22.7       96.6
+Agdempa    heal                  61295  Riptide                           0     0.0    22   13.6       0      2         9.8       72.4
+Agdempa    heal                  77472  Healing Wave                      0     0.0     1    0.0       0      1         0.0        3.4
+Yvespa     damage               445474  Wither                      3829946    21.4   351   28.8   10912
+Yvespa     damage              1259790  Unstable Affliction         3050359    17.0   152   21.7   20068     41        18.8       90.9
+Yvespa     damage                  980  Agony                       2600463    14.5   218   24.8   11929     20        15.5       90.9
+Yvespa     damage              1278047  Wrath of Nathreza           2380826    13.3    20   45.0  119041                0.0       36.4
+Yvespa     damage               445736  Blackened Soul              1717680     9.6   117   17.1   14681
+Yvespa     damage              1257065  Dark Harvest                1262184     7.0    26   19.2   48546                0.0       18.2
+Yvespa     damage                48181  Haunt                       1051815     5.9    12   16.7   87651     12         9.5       81.8
+Yvespa     damage                  686  Shadow Bolt                  702169     3.9    56   16.1   12539     56         0.0       18.2
+Yvespa     damage              1261153  Malefic Grasp                591957     3.3    38   18.4   15578     11         0.0       18.2
+Yvespa     damage               446285  Malevolence                  446643     2.5     7   14.3   63806
+Sarsampa   damage               194153  Starfire                    8310261    57.1   181   31.5   45913    102        15.4       64.3
+Sarsampa   damage                78674  Starsurge                   3109095    21.4    45   22.2   69091     45        19.0       67.9
+Sarsampa   damage               164812  Moonfire                    1948083    13.4   249   26.5    7824
+Sarsampa   damage               164815  Sunfire                      663719     4.6   120   24.2    5531                0.0       42.9
+Sarsampa   damage               394047  Goldrinn's Fang              252123     1.7    13   53.8   19394
+Sarsampa   damage               202497  Shooting Stars               250868     1.7    27   29.6    9291     28        10.1       92.9
+Sarsampa   damage              1301742  Starfall                      21663     0.1     3   66.7    7221
+Sarsampa   heal                 474683  Aessina's Renewal                 0             7    0.0       0
+Halseypa   damage                 6572  Revenge                     4295377    38.8   172   36.6   24973     98         4.8       50.0
+Halseypa   damage               435222  Thunder Blast               1878397    17.0    37   35.1   50767     19
+Halseypa   damage                23922  Shield Slam                 1249426    11.3    32   65.6   39045     32        28.4      100.0
+Halseypa   damage               435791  Lightning Strike            1044310     9.4    50   38.0   20886                4.4       50.0
+Halseypa   damage               236282  Devastator                   981015     8.9   130   34.6    7546               11.6      100.0
+Halseypa   damage              1300690  Bloody Rebuke                485830     4.4    88   27.3    5521
+Halseypa   damage                    0  Melee                        471698     4.3   130   26.9    3628
+Halseypa   damage               385954  Shield Charge                347783     3.1     9   33.3   38643
+Halseypa   damage               260798  Execute                      318644     2.9    13   30.8   24511
+Halseypa   damage                57755  Heroic Throw                   5792     0.1     2  100.0    2896      2
+Fanleypa   damage                25912  Holy Shock                   358579    48.0    12   41.7   29882
+Fanleypa   damage              1241413  Hammer of Wrath              143284    19.2     3    0.0   47761      3         0.0       29.6
+Fanleypa   damage               275773  Judgment                     138360    18.5     4   50.0   34590      4        21.2       96.3
+Fanleypa   damage               415091  Shield of the Righteous       55928     7.5     2   50.0   27964      2         5.5       63.0
+Fanleypa   damage               431380  Dawnlight                     44115     5.9     4   25.0   11029
+Fanleypa   damage                    0  Melee                          7487     1.0     3   66.7    2496
+Fanleypa   heal                 431381  Dawnlight                     26066    49.1    34    0.0     767
+Fanleypa   absorb               414019  Greater Judgment              17992    33.9     2    0.0    8996
+Fanleypa   heal                 156322  Eternal Flame                  9048    17.0    66   33.3     137      6         0.0       32.1
+Fanleypa   heal                  19750  Flash of Light                    0     0.0     1  100.0       0      1         0.0       42.9
+Kevynpa    damage               217200  Barbed Shot                 2300209    20.6   153   43.1   15034     17        16.4      100.0
+Kevynpa    damage                   75  Auto Shot                   1970956    17.6    93   37.6   21193      1         8.7       80.9
+Kevynpa    damage  pet 42717   1264355  Wild Thrash                 1810650    16.2    35   40.0   51733
+Kevynpa    damage               193455  Cobra Shot                  1369826    12.3    34   55.9   40289     35         9.6       70.2
+Kevynpa    damage  pet 42717    321538  Bloodshed                    990600     8.9    72    0.0   13758
+Kevynpa    damage  pet 42717     83381  Kill Command                 880401     7.9    38   34.2   23168
+Kevynpa    damage  pet 42717    201754  Stomp                        573295     5.1    59   37.3    9717
+Kevynpa    damage  pet 42717    344572  Bestial Wrath                550516     4.9    12   33.3   45876
+Kevynpa    damage  pet 42717     17253  Bite                         543766     4.9    57   40.4    9540     63
+Kevynpa    damage  pet 42717         0  Melee                        177532     1.6    84   45.2    2113
+Jaysonpa   damage               468179  Rushing Wind Kick           2392301    95.5    57   19.3   41970                0.0       38.5
+Jaysonpa   damage               457917  Courage of the White Tiger    94204     3.8     4    0.0   23551                8.0       69.2
+Jaysonpa   damage               100780  Tiger Palm                    10451     0.4     2    0.0    5226      2         0.0       38.5
+Jaysonpa   damage                    0  Melee                          8230     0.3     2    0.0    4115
+Jaysonpa   absorb              1260681  Chi Cocoon                    99786    60.4     1    0.0   99786
+Jaysonpa   heal                 124682  Enveloping Mist               16492    10.0    30   10.0     550      3         0.0       46.2
+Jaysonpa   heal                 191894  Gust of Mists                 14863     9.0    19   10.5     782               10.7       61.5
+Jaysonpa   heal                 119611  Renewing Mist                 12049     7.3   180   15.6      67                0.0       38.5
+Jaysonpa   absorb               443113  Strength of the Black Ox      10592     6.4     3    0.0    3531
+Jaysonpa   heal                 388024  Ancient Teachings              8615     5.2     2    0.0    4308                5.2       53.8
+Hrwarrpa   damage               335098  Crushing Blow               9187143    22.1   101   62.4   90962
+Hrwarrpa   damage               335100  Crushing Blow               4699552    11.3    94   64.9   49995
+Hrwarrpa   damage              1299944  Rampaging Ruin              3940621     9.5   200   53.5   19703
+Hrwarrpa   damage               201363  Rampage                     2479260     6.0   188   47.9   13188
+Hrwarrpa   damage               445579  Slayer's Strike             2395333     5.8    30   60.0   79844                9.7       61.5
+Hrwarrpa   damage               446005  Reap the Storm              2394934     5.8    32   46.9   74842
+Hrwarrpa   damage               201364  Rampage                     2288761     5.5   202   46.0   11330
+Hrwarrpa   damage               184709  Rampage                     2224227     5.3   213   51.6   10442
+Hrwarrpa   damage               184707  Rampage                     1892189     4.5   210   54.3    9010
+Hrwarrpa   damage               280849  Execute                     1702714     4.1    39   56.4   43659
+Morgrenpa  damage  pet 237409        0  Melee                       2808377    39.5   371   27.0    7570
+Morgrenpa  damage                    0  Melee                       1293517    18.2   119   27.7   10870
+Morgrenpa  damage  pet 26125         0  Melee                        443595     6.2    94   26.6    4719
+Morgrenpa  damage                55090  Scourge Strike               425340     6.0    46   21.7    9247     28         0.0       29.4
+Morgrenpa  damage                47632  Death Coil                   406022     5.7    31   12.9   13097                5.9       58.8
+Morgrenpa  damage               433895  Vampiric Strike              341771     4.8    20   30.0   17089     14
+Morgrenpa  damage              1242172  Necrotic Coil                294705     4.1    28   17.9   10525
+Morgrenpa  damage              1240996  Dread Plague                 284635     4.0    59   25.4    4824                7.6       70.6
+Morgrenpa  damage               191587  Virulent Plague              279160     3.9   142   31.0    1966                0.0       17.6
+Morgrenpa  damage               343294  Soul Reaper                  169972     2.4     3   66.7   56657      3
+Zenetpa    damage               361500  Living Flame                4905725    61.9    91   19.8   53909
+Zenetpa    damage               356995  Disintegrate                1982828    25.0    86   20.9   23056     22        17.1       53.8
+Zenetpa    damage               357209  Fire Breath                 1036176    13.1   111   35.1    9335
+Zenetpa    damage                    0  Melee                          3412     0.0     3   33.3    1137
+Zenetpa    heal                 361509  Living Flame                 111576    94.9     3   33.3   37192
+Zenetpa    heal                 366155  Reversion                      4247     3.6   149    0.0      29     18         6.5       61.5
+Zenetpa    heal                1256581  Merithra's Blessing            1714     1.5    24    0.0      71      5         7.8       53.8
+Zenetpa    heal                 361195  Verdant Embrace                   0     0.0     1    0.0       0                0.0        7.7
+Zenetpa    heal                 364343  Echo                              0     0.0    13    0.0       0     13         0.0        7.7
+Zenetpa    heal                 367364  Reversion                         0     0.0    83    0.0       0
+Kozalpa    damage               356995  Disintegrate                3308299    35.7   156   37.2   21207     30        48.3      100.0
+Kozalpa    damage               434481  Bombardments                1518984    16.4    82   20.7   18524                6.1       75.0
+Kozalpa    damage               361500  Living Flame                1208268    13.1    72   33.3   16782
+Kozalpa    damage               353759  Deep Breath                  681196     7.4    29   27.6   23490
+Kozalpa    damage               357209  Fire Breath                  662101     7.2   127   37.8    5213
+Kozalpa    damage               359077  Eternity Surge               652690     7.1    28   25.0   23310
+Kozalpa    damage              1265804  Shattering Star              630911     6.8    28   39.3   22533
+Kozalpa    damage               441172  Melt Armor                   547174     5.9    46   19.6   11895
+Kozalpa    damage               362969  Azure Strike                  40542     0.4     3   66.7   13514      2
+Kozalpa    damage                    0  Melee                          6342     0.1     9   22.2     705
+Wgwarrpa   damage               260798  Execute                     4720282    20.1    65   50.8   72620
+Wgwarrpa   damage              1269383  Heroic Strike               3859573    16.4    50   40.0   77191     26         0.0       12.0
+Wgwarrpa   damage                12294  Mortal Strike               3527820    15.0    73   34.2   48326     42        17.2      100.0
+Wgwarrpa   damage                 7384  Overpower                   2777520    11.8    73   43.8   38048     43         9.4       64.0
+Wgwarrpa   damage               445579  Slayer's Strike             2164356     9.2    45   28.9   48097               10.2       84.0
+Wgwarrpa   damage               446005  Reap the Storm              1977016     8.4    43   30.2   45977                0.0       20.0
+Wgwarrpa   damage                    0  Melee                       1420158     6.1    95   29.5   14949
+Wgwarrpa   damage              1300660  Concussive Slam             1368194     5.8   104   42.3   13156
+Wgwarrpa   damage               262115  Deep Wounds                  633146     2.7   233   25.3    2717                0.0        8.0
+Wgwarrpa   damage                50622  Bladestorm                   501849     2.1    39   33.3   12868
+Wghuntpa   damage  pet 42722    259277  Kill Command                1552781    21.6    51   25.5   30447
+Wghuntpa   damage               186270  Raptor Strike               1483865    20.6    66   27.3   22483     66        28.4      100.0
+Wghuntpa   damage                    0  Melee                       1167950    16.2    73   43.8   15999
+Wghuntpa   damage              1261215  Boomstick                    981234    13.6    30   16.7   32708                0.0       25.0
+Wghuntpa   damage               265157  Wildfire Bomb                715795     9.9    30   26.7   23860
+Wghuntpa   damage               269747  Wildfire Bomb                623172     8.6   162   44.4    3847
+Wghuntpa   damage  pet 42722     17253  Bite                         280270     3.9    51   39.2    5495     54
+Wghuntpa   damage              1266081  Moonlight Chakram            196117     2.7    14   28.6   14008
+Wghuntpa   damage  pet 42722         0  Melee                        189905     2.6    79   34.2    2404
+Wghuntpa   damage               193265  Hatchet Toss                  14142     0.2     2   50.0    7071      2
+Wgdruidpa  damage               194153  Starfire                    8075173    54.5   176   26.7   45882     97        15.4       64.3
+Wgdruidpa  damage                78674  Starsurge                   2854009    19.3    44   15.9   64864     44        19.0       67.9
+Wgdruidpa  damage               164812  Moonfire                    1964351    13.3   251   24.3    7826
+Wgdruidpa  damage               164815  Sunfire                     1227521     8.3   224   26.3    5480                0.0       42.9
+Wgdruidpa  damage               202497  Shooting Stars               428502     2.9    41   29.3   10451     42        10.1       92.9
+Wgdruidpa  damage               394047  Goldrinn's Fang              241670     1.6    12   33.3   20139
+Wgdruidpa  damage              1301742  Starfall                      31625     0.2     6   16.7    5271
+Wgdruidpa  heal                 474683  Aessina's Renewal                 0             7    0.0       0
+Wgmagepa   damage                 7268  Arcane Missiles             6141037    27.0   312   22.4   19683               32.6      100.0
+Wgmagepa   damage                44425  Arcane Barrage              3693025    16.2    86   26.7   42942     52        22.2      100.0
+Wgmagepa   damage              1295924  Prismatic Bolt              3493623    15.4    18   22.2  194090     18        16.0       91.4
+Wgmagepa   damage                30451  Arcane Blast                3150831    13.9    43   27.9   73275     43         0.0       42.9
+Wgmagepa   damage               153640  Arcane Orb                  2283406    10.0   130   24.6   17565
+Wgmagepa   damage               210833  Touch of the Magi           1333850     5.9     4    0.0  333462                0.0       34.3
+Wgmagepa   damage              1295939  Prismatic Bolt              1106638     4.9    12    8.3   92220
+Wgmagepa   damage               449569  Meteorite                    887130     3.9   189   21.7    4694                6.0       80.0
+Wgmagepa   damage               450499  Arcane Barrage               225147     1.0    27    0.0    8339
+Wgmagepa   damage               450461  Pyroblast                    223484     1.0    16    0.0   13968
+Anderspa   damage               117418  Fists of Fury               4720927    25.0   153   19.6   30856
+Anderspa   damage               107270  Spinning Crane Kick         3177167    16.9   129   27.1   24629                0.0       44.4
+Anderspa   damage               185099  Rising Sun Kick             2443510    13.0    29   58.6   84259
+Anderspa   damage               451839  Dual Threat                 1192334     6.3    22   45.5   54197                8.5      100.0
+Anderspa   damage               100784  Blackout Kick               1061481     5.6    42   26.2   25273     42         0.0       22.2
+Anderspa   damage               322109  Touch of Death               945998     5.0     2    0.0  472999      2
+Anderspa   damage               158221  Whirling Dragon Punch        945111     5.0    48   20.8   19690
+Anderspa   damage               100780  Tiger Palm                   835640     4.4    48   18.8   17409     48         0.0       22.2
+Anderspa   damage                    0  Melee                        690307     3.7    59   30.5   11700
+Anderspa   damage               228649  Blackout Kick                509792     2.7    76   31.6    6708
+Argyllpa   damage               188196  Lightning Bolt              4730313    25.4    95   50.5   49793     96        14.8       97.3
+Argyllpa   damage               117014  Elemental Blast             3953599    21.2    22   50.0  179709     23        21.9       89.2
+Argyllpa   damage  pet 221177   447419  Lava Burst                  2774816    14.9   183  100.0   15163
+Argyllpa   damage               285452  Lava Burst                  2211611    11.9    59  100.0   37485
+Argyllpa   damage               188389  Flame Shock                 1713288     9.2   300   47.3    5711                4.2       56.8
+Argyllpa   damage                45284  Lightning Bolt Overload      953739     5.1    78   61.5   12227
+Argyllpa   damage               285466  Lava Burst Overload          412097     2.2    31  100.0   13293
+Argyllpa   damage  pet 221177   465717  Elemental Blast              359489     1.9    26   34.6   13826
+Argyllpa   damage  pet 77942    269005  Stormfury                    288225     1.5    15   40.0   19215
+Argyllpa   damage               170379  Earthen Rage                 260742     1.4    99   37.4    2634
+Joelpa     damage               445474  Wither                      4115660    24.4   367   31.6   11214
+Joelpa     damage              1259790  Unstable Affliction         2800521    16.6   138   20.3   20294     38        18.8       90.9
+Joelpa     damage                  980  Agony                       2582522    15.3   211   28.0   12239     19        15.5       90.9
+Joelpa     damage               445736  Blackened Soul              1625161     9.6   111   20.7   14641
+Joelpa     damage              1257065  Dark Harvest                1375701     8.1    28   17.9   49132                0.0       18.2
+Joelpa     damage              1278047  Wrath of Nathreza           1359834     8.0    11   45.5  123621                0.0       36.4
+Joelpa     damage                48181  Haunt                        975795     5.8    13    7.7   75061     13         9.5       81.8
+Joelpa     damage                  686  Shadow Bolt                  809599     4.8    57   17.5   14203     57         0.0       18.2
+Joelpa     damage              1261153  Malefic Grasp                606570     3.6    36   25.0   16849     10         0.0       18.2
+Joelpa     damage               446285  Malevolence                  385971     2.3     6   16.7   64328
+Gunnarpa   damage               431380  Dawnlight                   3794608    18.2   202   54.0   18785
+Gunnarpa   damage               408385  Crusading Strikes           3597331    17.2   234   47.0   15373                9.4       80.9
+Gunnarpa   damage               383328  Final Verdict               3591768    17.2    71   33.8   50588     71        18.7       93.6
+Gunnarpa   damage              1306923  Divine Arbiter              2222417    10.6    26   46.2   85478                0.0       40.4
+Gunnarpa   damage                24275  Hammer of Wrath             1651642     7.9    33   72.7   50050     18         0.0       17.0
+Gunnarpa   damage               383346  Expurgation                 1442752     6.9   174   35.6    8292     75
+Gunnarpa   damage                53385  Divine Storm                1285401     6.1    38   52.6   33826     15         0.0        6.4
+Gunnarpa   damage               184575  Blade of Justice             894732     4.3    40   40.0   22368     40        14.8      100.0
+Gunnarpa   damage                20271  Judgment                     654803     3.1    32   37.5   20463     19         0.0        2.1
+Gunnarpa   damage              1260251  Execution Sentence           514358     2.5     8   62.5   64295
+Korbanpa   damage                47666  Penance                     1009521    32.2   137   21.9    7369
+Korbanpa   damage                  585  Smite                        928456    29.6    73   21.9   12719     73        35.1      100.0
+Korbanpa   damage               447448  Entropic Rift                606388    19.3   247   23.1    2455    247
+Korbanpa   damage                 8092  Mind Blast                   360720    11.5    10   20.0   36072     10         9.7       50.0
+Korbanpa   damage                  589  Shadow Word: Pain            180586     5.8    80   22.5    2257      8        18.9      100.0
+Korbanpa   damage                32379  Shadow Word: Death            48382     1.5     2   50.0   24191      2
+Korbanpa   damage                    0  Melee                             1     0.0     1    0.0       1
+Korbanpa   absorb                   17  Power Word: Shield           466847    84.7    14    0.0   33346     18         0.8       50.0
+Korbanpa   absorb              1253593  Void Shield                   84194    15.3     9    0.0    9355      9        10.6       50.0
+Korbanpa   heal                   2061  Flash Heal                        0     0.0     1    0.0       0      1
+Elrondpa   damage               228478  Soul Cleave                  873833    22.3    87   28.7   10044
+Elrondpa   damage                    0  Melee                        776366    19.8   149   34.9    5211
+Elrondpa   damage               389860  Sigil of Spite               424535    10.8     8   37.5   53067      4
+Elrondpa   damage               258922  Immolation Aura              418769    10.7   250   37.6    1675
+Elrondpa   damage               225919  Fracture                     378863     9.7    54   42.6    7016
+Elrondpa   damage               225921  Fracture                     357499     9.1    53   35.8    6745
+Elrondpa   damage               212105  Fel Devastation              321804     8.2   120   24.2    2682
+Elrondpa   damage               204598  Sigil of Flame               271175     6.9    61   24.6    4445      7
+Elrondpa   damage               213243  Felblade                      57243     1.5     8   50.0    7155
+Elrondpa   damage               346665  Throw Glaive                  43120     1.1    29   17.2    1487
+Keelorpa   damage              1246949  Shatter                     7694002    52.7  1054   30.6    7300               30.6      100.0
+Keelorpa   damage               228600  Glacial Spike               2782501    19.1    23   13.0  120978
+Keelorpa   damage               228598  Ice Lance                   1992688    13.7   146   30.1   13649
+Keelorpa   damage               205021  Ray of Frost                1824492    12.5    32   18.8   57015      4         8.1       60.9
+Keelorpa   damage               190357  Blizzard                     302960     2.1    49   22.4    6183     22
+Maddoxpa   damage                86392  Main Gauche                 3849904    36.9   240   25.4   16041               12.0      100.0
+Maddoxpa   damage                 2098  Dispatch                    1974061    18.9    70   32.9   28201     70        11.1       80.0
+Maddoxpa   damage               185763  Pistol Shot                 1586023    15.2   138   50.0   11493     46         0.0       40.0
+Maddoxpa   damage                    0  Melee                       1541186    14.8   233   33.5    6615
+Maddoxpa   damage               193315  Sinister Strike              552182     5.3    74   31.1    7462     74         0.0       40.0
+Maddoxpa   damage               315341  Between the Eyes             497993     4.8     6   66.7   82999      6         8.9       60.0
+Maddoxpa   damage               197834  Sinister Strike              346484     3.3    46   37.0    7532
+Maddoxpa   damage                 8680  Wound Poison                  94363     0.9   234   28.6     403
+Benespa    damage               383328  Final Verdict               3931148    18.1    76   35.5   51726     76        18.7       93.6
+Benespa    damage               431380  Dawnlight                   3758295    17.3   216   48.1   17400
+Benespa    damage               408385  Crusading Strikes           3410884    15.7   236   40.3   14453                9.4       80.9
+Benespa    damage              1306923  Divine Arbiter              2575658    11.9    32   53.1   80489                0.0       40.4
+Benespa    damage                24275  Hammer of Wrath             1881959     8.7    36   72.2   52277     20         0.0       17.0
+Benespa    damage               383346  Expurgation                 1611149     7.4   180   45.0    8951     89
+Benespa    damage                53385  Divine Storm                1494570     6.9    48   47.9   31137     20         0.0        6.4
+Benespa    damage               184575  Blade of Justice             998197     4.6    48   33.3   20796     48        14.8      100.0
+Benespa    damage              1260251  Execution Sentence           637728     2.9     8  100.0   79716
+Benespa    damage                20271  Judgment                     387590     1.8    22   36.4   17618     12         0.0        2.1
+Gregorypa  damage                19434  Aimed Shot                  2704579    21.9    30   53.3   90153     30        19.7      100.0
+Gregorypa  damage               185358  Arcane Shot                 2548953    20.6    74   41.9   34445     74         8.0       76.9
+Gregorypa  damage                   75  Auto Shot                   2111006    17.1    90   56.7   23456      2         0.0       23.1
+Gregorypa  damage               257045  Rapid Fire                  1974940    16.0   170   40.0   11617    177        13.7      100.0
+Gregorypa  damage                56641  Steady Shot                  913342     7.4    29   34.5   31495     29
+Gregorypa  damage               212431  Explosive Shot               821590     6.6    31   29.0   26503      7        13.2       84.6
+Gregorypa  damage               269576  Master Marksman              489456     4.0    65    0.0    7530    144         0.0       30.8
+Gregorypa  damage               257620  Multi-Shot                   404202     3.3    17   41.2   23777      6
+Gregorypa  damage                53351  Kill Shot                    213539     1.7     5   60.0   42708      6
+Gregorypa  damage  pet 42717     17253  Bite                         106209     0.9    48   31.2    2213     54
+
+Deaths
+no rows
+
+Encounter notes (boss script lines, raid cooldowns)
+t     key           value  text
+0:00  cooldown    32182.0  Argyllpa (dps) Heroism
+0:00  cooldown    19574.0  Kevynpa (dps) Bestial Wrath
+0:01  cooldown   357210.0  Kozalpa (dps) Deep Breath
+0:03  cooldown    79206.0  Argyllpa (dps) Spiritwalker's Grace
+0:05  cooldown    31884.0  Fanleypa (healer) Avenging Wrath
+0:06  cooldown   288613.0  Gregorypa (dps) Trueshot
+0:06  cooldown    31884.0  Gunnarpa (dps) Avenging Wrath
+0:06  cooldown   102560.0  Wgdruidpa (dps) Incarnation: Chosen of Elune
+0:06  cooldown    31884.0  Benespa (dps) Avenging Wrath
+0:06  cooldown   102560.0  Sarsampa (dps) Incarnation: Chosen of Elune
+0:08  cooldown   375087.0  Kozalpa (dps) Dragonrage
+0:15  cooldown   205180.0  Yvespa (dps) Summon Darkglare
+0:15  cooldown   205180.0  Joelpa (dps) Summon Darkglare
+0:16  cooldown  1277933.0  Maddoxpa (dps) Preparation
+0:17  cooldown     1719.0  Hrwarrpa (dps) Recklessness
+0:20  cooldown   114050.0  Argyllpa (dps) Ascendance
+0:27  cooldown   370553.0  Kozalpa (dps) Tip the Scales
+0:28  cooldown   107574.0  Halseypa (tank) Avatar
+0:30  cooldown    19574.0  Kevynpa (dps) Bestial Wrath
+0:36  cooldown  1249625.0  Anderspa (dps) Zenith
+0:36  cooldown   107574.0  Wgwarrpa (dps) Avatar
+0:41  cooldown     1719.0  Hrwarrpa (dps) Recklessness
+0:50  cooldown   123904.0  Anderspa (dps) Invoke Xuen, the White Tiger
+0:51  cooldown   446035.0  Wgwarrpa (dps) Bladestorm
+0:51  cooldown   443028.0  Anderspa (dps) Celestial Conduit
+0:52  cooldown    42650.0  Morgrenpa (dps) Army of the Dead
+0:53  cooldown  1250646.0  Wghuntpa (dps) Takedown
+0:53  cooldown   446035.0  Hrwarrpa (dps) Bladestorm
+0:55  cooldown   365350.0  Wgmagepa (dps) Arcane Surge
+1:00  cooldown    19574.0  Kevynpa (dps) Bestial Wrath
+1:02  cooldown   357210.0  Kozalpa (dps) Deep Breath
+1:06  cooldown    31884.0  Gunnarpa (dps) Avenging Wrath
+1:06  cooldown    31884.0  Benespa (dps) Avenging Wrath
+1:07  cooldown     1719.0  Hrwarrpa (dps) Recklessness
+1:23  cooldown   107574.0  Halseypa (tank) Avatar
+1:29  cooldown    79206.0  Argyllpa (dps) Spiritwalker's Grace
+1:31  cooldown    19574.0  Kevynpa (dps) Bestial Wrath
+1:32  cooldown     1719.0  Hrwarrpa (dps) Recklessness
+1:32  cooldown   322109.0  Anderspa (dps) Touch of Death
+1:45  cooldown    51690.0  Maddoxpa (dps) Killing Spree
+1:59  cooldown     1719.0  Hrwarrpa (dps) Recklessness
+2:02  cooldown    19574.0  Kevynpa (dps) Bestial Wrath
+2:03  cooldown   357210.0  Kozalpa (dps) Deep Breath
+2:06  cooldown    31884.0  Fanleypa (healer) Avenging Wrath
+2:06  cooldown    13750.0  Maddoxpa (dps) Adrenaline Rush
+2:06  cooldown  1249625.0  Anderspa (dps) Zenith
+2:06  cooldown   102560.0  Wgdruidpa (dps) Incarnation: Chosen of Elune
+2:06  cooldown   288613.0  Gregorypa (dps) Trueshot
+2:06  cooldown    31884.0  Gunnarpa (dps) Avenging Wrath
+2:06  cooldown   102560.0  Sarsampa (dps) Incarnation: Chosen of Elune
+2:06  cooldown    31884.0  Benespa (dps) Avenging Wrath
+2:06  cooldown   107574.0  Wgwarrpa (dps) Avatar
+2:09  cooldown   375087.0  Kozalpa (dps) Dragonrage
+2:13  cooldown   107574.0  Halseypa (tank) Avatar
+2:16  cooldown   205180.0  Joelpa (dps) Summon Darkglare
+2:17  cooldown   205180.0  Yvespa (dps) Summon Darkglare
+2:21  cooldown   123904.0  Anderspa (dps) Invoke Xuen, the White Tiger
+2:21  cooldown   443028.0  Anderspa (dps) Celestial Conduit
+2:21  cooldown   114050.0  Argyllpa (dps) Ascendance
+2:22  cooldown   446035.0  Wgwarrpa (dps) Bladestorm
+2:24  cooldown  1250646.0  Wghuntpa (dps) Takedown
+2:25  cooldown   446035.0  Hrwarrpa (dps) Bladestorm
+2:25  cooldown    42650.0  Morgrenpa (dps) Army of the Dead
+2:27  cooldown   365350.0  Wgmagepa (dps) Arcane Surge
+2:29  cooldown     1719.0  Hrwarrpa (dps) Recklessness
+2:32  cooldown    19574.0  Kevynpa (dps) Bestial Wrath
+2:41  cooldown   370553.0  Kozalpa (dps) Tip the Scales
+3:00  cooldown     1719.0  Hrwarrpa (dps) Recklessness
+3:02  cooldown    19574.0  Kevynpa (dps) Bestial Wrath
+3:03  cooldown   322109.0  Anderspa (dps) Touch of Death
+3:06  cooldown    31884.0  Gunnarpa (dps) Avenging Wrath
+3:06  cooldown    31884.0  Benespa (dps) Avenging Wrath
+3:07  cooldown   107574.0  Halseypa (tank) Avatar
+3:30  cooldown    79206.0  Argyllpa (dps) Spiritwalker's Grace
+3:33  cooldown    19574.0  Kevynpa (dps) Bestial Wrath
+
+Encounter note counts
+key        n
+cooldown  75
+
+Targets
+ entry  name               max_health  health_lost  damage_all  damage_players  players%  all/lost  killed
+258558  Blood of Ula'tek    159317984    159317984   159317984       159317984     100.0       1.0       1
+258557  Breath of Ula'tek   159317984    159278642   159278642       159278642     100.0       1.0       1
+260766  Venom Coagulation     5772277      5772277     5772277         5772277     100.0       1.0       1
+260766  Venom Coagulation     5772277      5772277     5772277         5772277     100.0       1.0       1
+260766  Venom Coagulation     5772277      5772277     5772277         5772277     100.0       1.0       1
+260766  Venom Coagulation     5772277      3401064     3401064         3401064     100.0       1.0       0
+
+check: health lost over the targets 339314521, damage_all 339314521, damage_players 339314521; player damage rows (amount only, absorbs and overkill excluded) 339314521
+reference: Warcraft Logs encounter 3445 difficulty 1, 30 kill fights; 89 live queries, 8 cached; 89.1 points
+(times PST (America/Los_Angeles; --utc for UTC); the rows: tools/telemetry/telemetry i1702 encounter 2 --json)

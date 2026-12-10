@@ -270,6 +270,19 @@ uint32 LoadPolicies(bool reload)
         } while (result->NextRow());
     }
 
+    if (PreparedQueryResult result = CharacterDatabase.Query(CharacterDatabase.GetPreparedStatement(CHAR_SEL_BOT_ENCOUNTER_ARENAS)))
+    {
+        do
+        {
+            Field* const f = result->Fetch();
+            if (Policy* const p = policyOf(f[0].GetUInt32(), "bot_encounter_arena"))
+            {
+                p->Arena = { f[1].GetFloat(), f[2].GetFloat(), f[3].GetFloat() };
+                ++rules;
+            }
+        } while (result->NextRow());
+    }
+
     std::vector<Loaded*> order;
     for (auto& [id, loaded] : byId)
         order.push_back(&loaded);
@@ -344,6 +357,9 @@ std::vector<std::string> DumpPolicy(Policy const& policy)
     lines.push_back(Trinity::StringFormat("  carried aura={} min={} dispel_min={} dispel_clear={} burst={} burst_delay_ms={} dispel_wait_left_ms={}",
         policy.Carried.Aura, DumpFloat(policy.Carried.MinYd), DumpFloat(policy.Carried.DispelMinYd), DumpFloat(policy.Carried.DispelClearYd),
         policy.Carried.BurstSpell, policy.Carried.BurstDelayMs, policy.Carried.DispelWaitLeftMs));
+    if (policy.Arena.Radius > 0.0f)
+        lines.push_back(Trinity::StringFormat("  arena x={} y={} radius={}", DumpFloat(policy.Arena.X), DumpFloat(policy.Arena.Y),
+            DumpFloat(policy.Arena.Radius)));
     for (WalkOutRule const& rule : policy.WalkOuts)
         lines.push_back(Trinity::StringFormat("  walk_out caster={} spell={} yards={}", rule.CasterEntry, rule.CastSpell, DumpFloat(rule.Yards)));
     for (RaidCooldownRule const& rule : policy.RaidCooldowns)
@@ -757,7 +773,59 @@ namespace
     }
 }
 
+Policy const* ActiveArena(Player const* bot)
+{
+    Creature* boss = nullptr;
+    Policy const* const policy = ActivePolicy(bot, &boss);
+    if (!policy || policy->Arena.Radius <= 0.0f || !boss)
+        return nullptr;
+    // A member on another floor (fallen below the arena) or far from it is not on the arena.
+    constexpr float FloorYd = 6.0f;
+    constexpr float NearYd = 30.0f;
+    if (std::fabs(bot->GetPositionZ() - boss->GetPositionZ()) > FloorYd
+        || std::hypot(bot->GetPositionX() - policy->Arena.X, bot->GetPositionY() - policy->Arena.Y) > policy->Arena.Radius + NearYd)
+        return nullptr;
+    return policy;
+}
+
+namespace
+{
+    /// The end of a walk outside the engaged arena moves to its rim on the end's bearing from the centre. True when moved.
+    bool ArenaClamp(Player* bot, float& x, float& y, float& z)
+    {
+        Policy const* const policy = ActiveArena(bot);
+        if (!policy)
+            return false;
+        ArenaRule const& arena = policy->Arena;
+        float const dx = x - arena.X;
+        float const dy = y - arena.Y;
+        float const yd = std::hypot(dx, dy);
+        if (yd <= arena.Radius)
+            return false;
+        x = arena.X + dx / yd * arena.Radius;
+        y = arena.Y + dy / yd * arena.Radius;
+        if (!WaypointFloor(bot, x, y, z))
+        {
+            z = bot->GetPositionZ();
+            bot->UpdateAllowedPositionZ(x, y, z);
+        }
+        return true;
+    }
+
+    bool NoGoDetourFor(Player* bot, float& x, float& y, float& z);
+}
+
 bool DetourFor(Player* bot, float& x, float& y, float& z)
+{
+    if (!bot)
+        return false;
+    bool const clamped = ArenaClamp(bot, x, y, z);
+    return NoGoDetourFor(bot, x, y, z) || clamped;
+}
+
+namespace
+{
+bool NoGoDetourFor(Player* bot, float& x, float& y, float& z)
 {
     NoGo noGo;
     if (!bot || !ActiveNoGo(bot, noGo))
@@ -833,6 +901,7 @@ bool DetourFor(Player* bot, float& x, float& y, float& z)
     else if (HazardDetour(bot, noGo.Rule, x, y))
         rewritten = true;
     return rewritten && settle(false);
+}
 }
 
 bool MeleeUnreachableInNoGo(Player const* bot, Unit const* target)

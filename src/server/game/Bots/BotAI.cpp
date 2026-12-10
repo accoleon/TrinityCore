@@ -3254,6 +3254,9 @@ void BotAI::UpdateInstanceParty()
     if (UpdateEncounterIntercept())
         return;
 
+    if (UpdateEncounterArena())
+        return;
+
     SampleEncounterStand();
     // The target of an encounter's walk-out cast leaves the raid before any other layer moves it.
     if (UpdateEncounterWalkOut())
@@ -12640,6 +12643,32 @@ bool BotAI::UpdateEncounterIntercept()
         _encounterInterceptMoveMs = now ? now : 1;
         me->GetMotionMaster()->MovePoint(0, mine->GetPositionX(), mine->GetPositionY(), mine->GetPositionZ());
     }
+    return true;
+}
+
+bool BotAI::UpdateEncounterArena()
+{
+    BotEncounter::Policy const* const policy = me->IsAlive() && me->IsInCombat() && me->GetGroup() ? BotEncounter::ActiveArena(me) : nullptr;
+    float const yd = policy ? std::hypot(me->GetPositionX() - policy->Arena.X, me->GetPositionY() - policy->Arena.Y) : 0.0f;
+    if (!policy || yd <= policy->Arena.Radius)
+    {
+        if (_encounterArenaOut)
+            BotEvent("Combat", "encounter", "arena_in").Bot(me).Real("centre_yd", yd).Emit();
+        _encounterArenaOut = false;
+        return false;
+    }
+
+    // Back in on the bot's bearing from the centre, a few yards inside the rim.
+    constexpr float InsideYd = 4.0f;
+    float const angle = std::atan2(me->GetPositionY() - policy->Arena.Y, me->GetPositionX() - policy->Arena.X);
+    float const radius = std::max(policy->Arena.Radius - InsideYd, 0.0f);
+    float const x = policy->Arena.X + std::cos(angle) * radius;
+    float const y = policy->Arena.Y + std::sin(angle) * radius;
+    if (!_encounterArenaOut)
+        BotEvent("Combat", "encounter", "arena_walk_in").Bot(me).UInt("encounter", policy->DungeonEncounterId)
+            .Real("centre_yd", yd).Real("radius", policy->Arena.Radius).Real("spot_x", x).Real("spot_y", y).Emit();
+    _encounterArenaOut = true;
+    EncounterMoveTo(x, y, me->GetPositionZ(), "arena");
     return true;
 }
 
