@@ -3077,13 +3077,28 @@ float Unit::GetUnitCriticalChanceDone(WeaponAttackType attackType) const
     {
         if (!(ToCreature()->GetCreatureTemplate()->flags_extra & CREATURE_FLAG_EXTRA_NO_CRIT))
         {
-            chance = 5.0f;
+            // A player's pet, guardian or totem starts from its owner's critical strike chance; its own auras add to it.
+            if (Player const* owner = GetCritChanceOwner())
+                chance = owner->GetUnitCriticalChanceDone(attackType == RANGED_ATTACK ? RANGED_ATTACK : BASE_ATTACK);
+            else
+                chance = 5.0f;
             chance += GetTotalAuraModifier(SPELL_AURA_MOD_WEAPON_CRIT_PERCENT);
             chance += GetTotalAuraModifier(SPELL_AURA_MOD_CRIT_PCT);
         }
     }
 
     return chance;
+}
+
+Player const* Unit::GetCritChanceOwner() const
+{
+    if (GetTypeId() != TYPEID_UNIT || !HasUnitTypeMask(UnitTypeMask(UNIT_MASK_GUARDIAN | UNIT_MASK_TOTEM)))
+        return nullptr;
+
+    if (Unit const* owner = GetOwner())
+        return owner->ToPlayer();
+
+    return nullptr;
 }
 
 float Unit::GetUnitCriticalChanceTaken(Unit const* attacker, WeaponAttackType attackType, float critDone) const
@@ -7388,8 +7403,8 @@ int32 Unit::SpellBaseDamageBonusDone(SpellSchoolMask schoolMask) const
 float Unit::SpellCritChanceDone(Spell* spell, AuraEffect const* aurEff, SpellSchoolMask schoolMask, WeaponAttackType attackType /*= BASE_ATTACK*/) const
 {
     SpellInfo const* spellInfo = spell ? spell->GetSpellInfo() : aurEff->GetSpellInfo();
-    //! Mobs can't crit with spells. (Except player controlled)
-    if (GetTypeId() == TYPEID_UNIT && !GetSpellModOwner())
+    //! Mobs can't crit with spells. (Except player controlled, guardians included)
+    if (GetTypeId() == TYPEID_UNIT && !GetSpellModOwner() && !GetCritChanceOwner())
         return 0.0f;
 
     // not critting spell
@@ -7411,6 +7426,10 @@ float Unit::SpellCritChanceDone(Spell* spell, AuraEffect const* aurEff, SpellSch
             {
                 if (Player const* thisPlayer = ToPlayer())
                     return *thisPlayer->m_activePlayerData->SpellCritPercentage;
+
+                // m_baseSpellCritChance is the 5% base plus the creature's own crit auras
+                if (Player const* owner = GetCritChanceOwner())
+                    return *owner->m_activePlayerData->SpellCritPercentage + m_baseSpellCritChance - 5.0f;
 
                 return m_baseSpellCritChance;
             };

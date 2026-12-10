@@ -654,6 +654,7 @@ public:
             { "knows", HandleBotsKnowsCommand, rbac::RBAC_PERM_COMMAND_BOTS_SCALING, Console::Yes },
             { "traitcheck", HandleBotsTraitCheckCommand, rbac::RBAC_PERM_COMMAND_BOTS_SCALING, Console::Yes },
             { "dmgmods", HandleBotsDmgModsCommand, rbac::RBAC_PERM_COMMAND_BOTS_SCALING, Console::Yes },
+            { "stats", HandleBotsStatsCommand, rbac::RBAC_PERM_COMMAND_BOTS_SCALING, Console::Yes },
             { "set", HandleBotsSetCommand, rbac::RBAC_PERM_COMMAND_BOTS_SCALING, Console::Yes },
             // The projected-health heal's staging - a damage rate, an enemy cast bar, a melee.
             { "hurt", HandleBotsHurtCommand, rbac::RBAC_PERM_COMMAND_BOTS_SCALING, Console::Yes },
@@ -1489,6 +1490,39 @@ public:
         handler->SendSysMessage(Trinity::StringFormat("Bot '{}' spec {} config {} subtree {}: {} entries, {} in an inactive hero subtree, {} with a spell, {} not known, {} passive, {} passive without its aura",
             bot->GetName(), uint32(bot->GetPrimarySpecialization()), configId, activeSubTree,
             entries, inactive, withSpell, unknown, passive, noAura));
+        return true;
+    }
+
+    // .bots stats <bot>: read-only. The character sheet the bot fights with: level, average equipped item level,
+    // primary stats, attack and spell power, each secondary rating with its percent, the school damage percent
+    // multipliers, and every aura on the bot that raises a primary stat or damage done.
+    static bool HandleBotsStatsCommand(ChatHandler* handler, std::string_view botName)
+    {
+        Player* bot = FindOnlineBotForDebug(handler, botName);
+        if (!bot)
+            return false;
+        auto const& apd = bot->m_activePlayerData;
+        handler->SendSysMessage(Trinity::StringFormat("{} level {} spec {} ilvl {:.1f} | str {:.0f} agi {:.0f} sta {:.0f} int {:.0f} | ap {:.0f} sp {} | health {}",
+            bot->GetName(), bot->GetLevel(), uint32(bot->GetPrimarySpecialization()), bot->GetAverageItemLevel(),
+            bot->GetStat(STAT_STRENGTH), bot->GetStat(STAT_AGILITY), bot->GetStat(STAT_STAMINA), bot->GetStat(STAT_INTELLECT),
+            bot->GetTotalAttackPowerValue(BASE_ATTACK), bot->SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_ALL), bot->GetMaxHealth()));
+        handler->SendSysMessage(Trinity::StringFormat("  rating crit {} ({:.2f}% spell, {:.2f}% melee) haste {} ({:.2f}%, spell haste mult {:.4f}) mastery {} ({:.2f} points) vers {} ({:.2f}%)",
+            int32(apd->CombatRatings[CR_CRIT_SPELL]), *apd->SpellCritPercentage, *apd->CritPercentage,
+            int32(apd->CombatRatings[CR_HASTE_SPELL]), bot->GetRatingBonusValue(CR_HASTE_SPELL), float(bot->m_unitData->ModSpellHaste),
+            int32(apd->CombatRatings[CR_MASTERY]), *apd->Mastery,
+            int32(apd->CombatRatings[CR_VERSATILITY_DAMAGE_DONE]), bot->GetRatingBonusValue(CR_VERSATILITY_DAMAGE_DONE)));
+        handler->SendSysMessage(Trinity::StringFormat("  rating per percent at level {}: crit {:.2f} haste {:.2f} mastery {:.2f} vers {:.2f} | school pct done phys {:.3f} holy {:.3f} fire {:.3f} nature {:.3f} frost {:.3f} shadow {:.3f} arcane {:.3f} | aura vers {}",
+            bot->GetLevel(), 1.0f / bot->GetRatingMultiplier(CR_CRIT_SPELL), 1.0f / bot->GetRatingMultiplier(CR_HASTE_SPELL),
+            1.0f / bot->GetRatingMultiplier(CR_MASTERY), 1.0f / bot->GetRatingMultiplier(CR_VERSATILITY_DAMAGE_DONE),
+            float(apd->ModDamageDonePercent[0]), float(apd->ModDamageDonePercent[1]), float(apd->ModDamageDonePercent[2]), float(apd->ModDamageDonePercent[3]),
+            float(apd->ModDamageDonePercent[4]), float(apd->ModDamageDonePercent[5]), float(apd->ModDamageDonePercent[6]),
+            bot->GetTotalAuraModifier(SPELL_AURA_MOD_VERSATILITY)));
+        for (AuraType type : { SPELL_AURA_MOD_TOTAL_STAT_PERCENTAGE, SPELL_AURA_MOD_STAT, SPELL_AURA_MOD_PERCENT_STAT, SPELL_AURA_MOD_DAMAGE_PERCENT_DONE,
+                 SPELL_AURA_MOD_VERSATILITY, SPELL_AURA_MOD_RATING, SPELL_AURA_MOD_SPELL_POWER_PCT, SPELL_AURA_MOD_ATTACK_POWER_PCT })
+            for (AuraEffect const* aurEff : bot->GetAuraEffectsByType(type))
+                handler->SendSysMessage(Trinity::StringFormat("  aura {} '{}' eff {} type {} misc {} amount {}",
+                    aurEff->GetId(), aurEff->GetSpellInfo()->SpellName->Str[sWorld->GetDefaultDbcLocale()], uint32(aurEff->GetEffIndex()),
+                    uint32(type), aurEff->GetMiscValue(), aurEff->GetAmount()));
         return true;
     }
 
