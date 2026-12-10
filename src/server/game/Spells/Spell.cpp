@@ -3785,6 +3785,8 @@ void Spell::cast(bool skipCheck)
 
 void Spell::_cast(bool skipCheck)
 {
+    BotEncounterReport::SourceScope source(m_spellInfo->Id, 0, 0);
+
     // update pointers base at GUIDs to prevent access to non-existed already object
     if (!UpdatePointers())
     {
@@ -4198,6 +4200,8 @@ void Spell::handle_immediate()
 
 uint64 Spell::handle_delayed(uint64 t_offset)
 {
+    BotEncounterReport::SourceScope source(m_spellInfo->Id, 0, 0);
+
     if (!UpdatePointers())
     {
         // finish the spell if UpdatePointers() returned false, something wrong happened there

@@ -16,6 +16,7 @@
  */
 
 #include "SpellAuras.h"
+#include "BotEncounterReport.h"
 #include "CellImpl.h"
 #include "Common.h"
 #include "Containers.h"
@@ -375,6 +376,10 @@ Aura* Aura::TryRefreshStackOrCreate(AuraCreateInfo& createInfo, bool updateEffec
 
         if (createInfo.IsRefresh)
             *createInfo.IsRefresh = true;
+
+        if (Player* player = createInfo._owner->ToPlayer())
+            if (Map* map = player->FindMap(); map && map->GetEncounterBook())
+                BotEncounterReport::OnAuraRefresh(map->GetEncounterBook(), player, foundAura);
 
         // add owner
         Unit* unit = createInfo._owner->ToUnit();
@@ -2093,6 +2098,8 @@ void Aura::TriggerProcOnEvent(uint32 procEffectMask, AuraApplication* aurApp, Pr
 {
     if (procEffectMask)
     {
+        BotEncounterReport::SourceScope source(eventInfo.GetSpellInfo() ? eventInfo.GetSpellInfo()->Id : 0, GetId(),
+            eventInfo.GetTypeMask()[0]);
         bool prevented = CallScriptProcHandlers(aurApp, eventInfo);
         if (!prevented)
         {
