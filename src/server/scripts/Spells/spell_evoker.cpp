@@ -24,10 +24,12 @@
 #include "BotEventLog.h"
 #include "AreaTrigger.h"
 #include "AreaTriggerAI.h"
+#include "CellImpl.h"
 #include "BotCombatMetrics.h"
 #include "Containers.h"
 #include "DB2Stores.h"
 #include "G3DPosition.hpp"
+#include "GridNotifiersImpl.h"
 #include "Group.h"
 #include "ObjectAccessor.h"
 #include "Player.h"
@@ -75,6 +77,9 @@ enum EvokerSpells
     SPELL_EVOKER_FIRESTORM_DAMAGE               = 369374,
     SPELL_EVOKER_ETERNITY_SURGE                 = 359073,
     SPELL_EVOKER_ETERNITY_SURGE_DAMAGE          = 359077,
+    SPELL_EVOKER_ETERNITY_SURGE_FONT_OF_MAGIC   = 382411,
+    SPELL_EVOKER_DEVASTATION_SET_2PC            = 1296639,
+    SPELL_EVOKER_PRESERVATION_SET_2PC           = 1296641,
     SPELL_EVOKER_ETERNITYS_SPAN                 = 375757,
     SPELL_EVOKER_SCINTILLATION                  = 370821,
     SPELL_EVOKER_SHATTERING_STARS               = 1265802,
@@ -401,12 +406,47 @@ class spell_evo_preservation_essence_burst_buff : public AuraScript
 {
     void AfterRemove(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/) const
     {
+        AuraRemoveMode const removeMode = GetTargetApplication()->GetRemoveMode();
+        Unit* flameTarget = removeMode == AURA_REMOVE_BY_DEFAULT ? SetBonusFlameTarget(GetTarget()) : nullptr;
+        if (flameTarget)
+            GetTarget()->CastSpell(flameTarget, SPELL_EVOKER_LIVING_FLAME, CastSpellExtraArgsInit{
+                .TriggerFlags = TRIGGERED_FULL_MASK
+            });
+
         Player* bot = GetTarget()->ToPlayer();
         if (!bot || !bot->GetSession() || !bot->GetSession()->IsBotSession())
             return;
-        AuraRemoveMode const removeMode = GetTargetApplication()->GetRemoveMode();
         char const* what = removeMode == AURA_REMOVE_BY_DEFAULT ? "consumed" : removeMode == AURA_REMOVE_BY_EXPIRE ? "expired" : "removed";
         BotEvent("Combat", "proc", "essence_burst").Bot(bot).Str("what", what).UInt("buff", GetId()).UInt("remove_mode", uint32(removeMode)).Emit();
+        if (flameTarget)
+            BotEvent("Combat", "proc", "set_bonus").Bot(bot).UInt("set_spell", SPELL_EVOKER_PRESERVATION_SET_2PC)
+                .UInt("spell", SPELL_EVOKER_LIVING_FLAME).Str("target", flameTarget->GetName()).Emit();
+    }
+
+    // The Preservation 12.1 class set 2pc: consuming Essence Burst sends a Living Flame at the evoker's target, or at the
+    // most injured ally within the flame's range when that target is a friend at full health.
+    static Unit* SetBonusFlameTarget(Unit* evoker)
+    {
+        if (!evoker->HasAura(SPELL_EVOKER_PRESERVATION_SET_2PC))
+            return nullptr;
+        Player* player = evoker->ToPlayer();
+        Unit* target = player ? player->GetSelectedUnit() : evoker->GetVictim();
+        if (target && target->IsAlive() && evoker->IsValidAttackTarget(target))
+            return target;
+        if (target && target->IsAlive() && evoker->IsValidAssistTarget(target) && !target->IsFullHealth())
+            return target;
+
+        SpellInfo const* flame = sSpellMgr->AssertSpellInfo(SPELL_EVOKER_LIVING_FLAME, DIFFICULTY_NONE);
+        std::list<Unit*> allies;
+        Trinity::AnyFriendlyUnitInObjectRangeCheck check(evoker, evoker, flame->GetMaxRange(true, evoker));
+        Trinity::UnitListSearcher searcher(evoker, allies, check);
+        Cell::VisitAllObjects(evoker, searcher, flame->GetMaxRange(true, evoker));
+        Unit* best = nullptr;
+        for (Unit* ally : allies)
+            if (ally->IsAlive() && !ally->IsFullHealth() && evoker->IsValidAssistTarget(ally)
+                && (!best || ally->GetHealthPct() < best->GetHealthPct()))
+                best = ally;
+        return best;
     }
 
     void Register() override
@@ -906,6 +946,16 @@ static void GrantMassDisintegrate(Unit* caster, Spell* triggeringSpell)
     });
 }
 
+// The highest empower level of the Eternity Surge the evoker knows (Font of Magic's version has one stage more).
+static int32 MaxEternitySurgeLevel(Unit const* caster)
+{
+    Player const* player = caster->ToPlayer();
+    uint32 const spellId = player && player->HasSpell(SPELL_EVOKER_ETERNITY_SURGE_FONT_OF_MAGIC)
+        ? SPELL_EVOKER_ETERNITY_SURGE_FONT_OF_MAGIC : SPELL_EVOKER_ETERNITY_SURGE;
+    SpellInfo const* info = sSpellMgr->GetSpellInfo(spellId, DIFFICULTY_NONE);
+    return info ? std::max<int32>(1, int32(info->EmpowerStageThresholds.size())) : 1;
+}
+
 class spell_evo_eternity_surge : public SpellScript
 {
 public:
@@ -991,7 +1041,11 @@ class spell_evo_eternity_surge_damage : public SpellScript
         if (hit != GetExplTargetUnit() && !caster->HasAura(SPELL_EVOKER_STAR_SALVO))
             return;
 
-        float const starPct = (100.0f + float(params->EmpowerLevel - 1) * float(stars->GetAmount())) * params->DamagePct / 100.0f;
+        // The Devastation 12.1 class set 2pc releases every Shattering Star as if at the maximum empower level.
+        int32 starLevel = params->EmpowerLevel;
+        if (caster->HasAura(SPELL_EVOKER_DEVASTATION_SET_2PC))
+            starLevel = std::max(starLevel, MaxEternitySurgeLevel(caster));
+        float const starPct = (100.0f + float(starLevel - 1) * float(stars->GetAmount())) * params->DamagePct / 100.0f;
         caster->CastSpell(hit, SPELL_EVOKER_SHATTERING_STAR, CastSpellExtraArgs()
             .SetTriggeringSpell(GetSpell())
             .SetTriggerFlags(TRIGGERED_FULL_MASK)
