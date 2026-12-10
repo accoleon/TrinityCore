@@ -228,6 +228,8 @@ namespace BotEncounter
     /// by the bot's clearance and would go deeper leaves by the nearest rim point. A walk that crosses a ground hazard
     /// of the fight goes round it, and one that ends inside it stops at its edge on the bot's side. True when rewritten.
     bool DetourFor(Player* bot, float& x, float& y, float& z, bool hazards = true);
+    /// Whether the straight way from `bot` to (x, y) enters an announced line or cone the bot does not stand in.
+    bool WalkEntersFrontShape(Player* bot, float x, float y);
     /// Whether the last walk of `bot` waits where it stands for an announced line or cone it has no way round (a detour
     /// of the last 600 ms).
     bool FrontShapeHeld(Player const* bot);

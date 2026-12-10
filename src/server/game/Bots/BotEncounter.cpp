@@ -1032,6 +1032,18 @@ namespace
     }
 }
 
+bool WalkEntersFrontShape(Player* bot, float x, float y)
+{
+    if (!bot)
+        return false;
+    float const clearance = bot->GetCombatReach() + 1.0f;
+    for (BotHazard::Hazard const& hazard : BotHazard::CollectShared(bot, BotHazard::SEARCH_RANGE))
+        if (RoutedFrontShape(hazard) && !InsideFrontShape(hazard, bot->GetPositionX(), bot->GetPositionY(), clearance)
+            && WalkEntersFrontShape(hazard, bot->GetPositionX(), bot->GetPositionY(), x, y, clearance))
+            return true;
+    return false;
+}
+
 bool FrontShapeHeld(Player const* bot)
 {
     std::lock_guard<std::mutex> lock(FrontHoldLock);
