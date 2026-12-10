@@ -4508,9 +4508,18 @@ bool BotQuestMgr::CreditGameObjectDeliveredObjective(Player* bot, State& state, 
                     : info->type == GAMEOBJECT_TYPE_SPELLCASTER ? info->spellCaster.spell : 0;
                 uint32 served = 0;
                 bool allFull = true;
-                if (SpellInfo const* spellInfo = spellId ? sSpellMgr->GetSpellInfo(spellId, DIFFICULTY_NONE) : nullptr)
-                    for (SpellEffectInfo const& effect : spellInfo->GetEffects())
+                // Kill credit counts from the object's spell and from the spells it force-casts or triggers, one level deep.
+                auto countCredits = [&](SpellInfo const* from, auto&& self, bool follow) -> void
+                {
+                    for (SpellEffectInfo const& effect : from->GetEffects())
                     {
+                        if (follow && (effect.IsEffect(SPELL_EFFECT_FORCE_CAST) || effect.IsEffect(SPELL_EFFECT_FORCE_CAST_2)
+                            || effect.IsEffect(SPELL_EFFECT_TRIGGER_SPELL) || effect.IsEffect(SPELL_EFFECT_TRIGGER_SPELL_2)))
+                        {
+                            if (SpellInfo const* inner = effect.TriggerSpell ? sSpellMgr->GetSpellInfo(effect.TriggerSpell, DIFFICULTY_NONE) : nullptr)
+                                self(inner, self, false);
+                            continue;
+                        }
                         if (!effect.IsEffect(SPELL_EFFECT_KILL_CREDIT) && !effect.IsEffect(SPELL_EFFECT_KILL_CREDIT2))
                             continue;
                         for (QuestObjective const& objective : quest->GetObjectives())
@@ -4521,6 +4530,9 @@ bool BotQuestMgr::CreditGameObjectDeliveredObjective(Player* bot, State& state, 
                                     allFull = false;
                             }
                     }
+                };
+                if (SpellInfo const* spellInfo = spellId ? sSpellMgr->GetSpellInfo(spellId, DIFFICULTY_NONE) : nullptr)
+                    countCredits(spellInfo, countCredits, true);
                 if (served && allFull)
                 {
                     // A bound row alone in its group: no other row of the group can raise its `|count` either.
