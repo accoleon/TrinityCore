@@ -1,0 +1,488 @@
+encounter 24: Ula'tek (3492), Raid Finder, map 3004, kill, 5:57 (357.7 s), group 25, started 2026-12-10 08:09:54 PST
+
+Damage done
+player     spec                   role     ilvl  bot    amount     dps  share%  active%  cast/min  deaths  ref_dps  vs_ref  ref_share%  ref_n
+Hrwarrwa   Warrior-Fury           dps     326.9  bot  51057087  142730    11.0     72.2      51.8       0    46316    3.08         3.7     25
+Argyllwa   Shaman-Elemental       dps     327.1  bot  36553712  102186     7.9     67.2      88.4       0    57496    1.78         4.6     20
+Wgmagewa   Mage-Arcane            dps     328.6  bot  32048037   89590     6.9     71.6      34.9       0    52574    1.70         4.5     37
+Anderswa   Monk-Windwalker        dps     329.3  bot  31856357   89055     6.9     70.4      37.7       0    55873    1.59         4.9     13
+Wgwarrwa   Warrior-Arms           dps     330.8  bot  28058807   78439     6.1     72.2      41.8       0    52366    1.50         4.1     24
+Joelwa     Warlock-Affliction     dps     328.4  bot  23621013   66033     5.1     65.0      84.7       0    56081    1.18         4.9      4
+Keelorwa   Mage-Frost             dps     331.2  bot  23264791   65037     5.0     73.4      38.1       0    51078    1.27         4.3     23
+Beneswa    Paladin-Retribution    dps     328.2  bot  22975263   64227     5.0     67.8      75.8       0    55225    1.16         4.3     51
+Yveswa     Warlock-Affliction     dps     328.4  bot  22483160   62852     4.9     63.1      80.8       0    56081    1.12         4.9      4
+Gunnarwa   Paladin-Retribution    dps     328.2  bot  22352393   62486     4.8     63.9      73.0       0    55225    1.13         4.3     51
+Gregorywa  Hunter-Marksmanship    dps     330.1  bot  19366223   54138     4.2     72.8     152.8       0    52931    1.02         4.6     16
+Sarsamwa   Druid-Balance          dps     329.9  bot  17948175   50174     3.9     69.6      44.4       0    51552    0.97         4.7     23
+Wgdruidwa  Druid-Balance          dps     329.9  bot  17406658   48660     3.8     69.5      46.6       0    51552    0.94         4.7     23
+Kevynwa    Hunter-BeastMastery    dps     328.4  bot  17155910   47959     3.7     58.7      51.3       0    62261    0.77         5.2     65
+Maddoxwa   Rogue-Outlaw           dps     327.5  bot  15449330   43189     3.3     67.7      41.1       0    41856    1.03         3.3      8
+Wghuntwa   Hunter-Survival        dps     327.3  bot  14647512   40947     3.2     68.3      54.7       0    58992    0.69         4.9      5
+Kozalwa    Evoker-Devastation     dps     328.5  bot  14399072   40253     3.1     69.6      31.4       0    42651    0.94         3.5      9
+Halseywa   Warrior-Protection     tank    328.4  bot  13055147   36496     2.8     68.8      56.5       0    60179    0.61         4.7     10
+Morgrenwa  DeathKnight-Unholy     dps     327.5  bot  12294753   34370     2.7     53.9      80.7       0    47570    0.72         3.8     23
+Jaysonwa   Monk-Mistweaver        healer  327.5  bot   5306506   14834     1.1     59.0      40.9       0     3990    3.72         0.3      8
+Agdemwa    Shaman-Restoration     healer  328.4  bot   5157118   14417     1.1     81.7      60.0       0     6699    2.15         0.6     28
+Elrondwa   DemonHunter-Vengeance  tank    326.3  bot   4972960   13902     1.1     71.5      98.0       0    24380    0.57         2.0      7
+Korbanwa   Priest-Discipline      healer  331.1  bot   4940475   13811     1.1     73.3     211.0       0    12823    1.08         1.1     17
+Fanleywa   Paladin-Holy           healer  327.1  bot   3030181    8471     0.7     95.2      77.0       0     4083    2.07         0.4     24
+Zenetwa    Evoker-Preservation    healer  329.9  bot   2860924    7998     0.6     67.4      34.7       0     3060    2.61         0.3     12
+
+Healing done
+player     spec                   role     ilvl    amount     hps  share%  overheal%  ref_hps  vs_ref  ref_share%  ref_ovh%  ref_n
+Fanleywa   Paladin-Holy           healer  327.1  93704482  261951    46.9       42.3   126334    2.07        15.8      27.1     24
+Jaysonwa   Monk-Mistweaver        healer  327.5  28699468   80230    14.4       22.7    57698    1.39         7.6      19.4      8
+Agdemwa    Shaman-Restoration     healer  328.4  25609956   71593    12.8       10.4   114409    0.63        15.0      19.8     34
+Korbanwa   Priest-Discipline      healer  331.1  23815866   66577    11.9       33.5    74740    0.89        10.5      28.0     17
+Zenetwa    Evoker-Preservation    healer  329.9  18921640   52896     9.5       18.8   100894    0.52        13.6      26.4     13
+Halseywa   Warrior-Protection     tank    328.4   2046110    5720     1.0        0.0    24435    0.23         2.9      22.1     10
+Morgrenwa  DeathKnight-Unholy     dps     327.5   1314734    3675     0.7                5696    0.65         0.8      68.5     23
+Keelorwa   Mage-Frost             dps     331.2    984088    2751     0.5                8430    0.33         1.1       0.6     23
+Elrondwa   DemonHunter-Vengeance  tank    326.3    976479    2730     0.5       70.1    22805    0.12         2.8      38.0      7
+Anderswa   Monk-Windwalker        dps     329.3    926400    2590     0.5        2.4     4447    0.58         0.6      10.0     13
+Sarsamwa   Druid-Balance          dps     329.9    773261    2162     0.4       32.0     5240    0.41         0.7      14.3     23
+Wgdruidwa  Druid-Balance          dps     329.9    746067    2086     0.4       34.4     5240    0.40         0.7      14.3     23
+Wgwarrwa   Warrior-Arms           dps     330.8    461541    1290     0.2       19.4     6963    0.19         1.0      14.6     24
+Yveswa     Warlock-Affliction     dps     328.4    366691    1025     0.2       33.2    12320    0.08         1.7      21.7      4
+Joelwa     Warlock-Affliction     dps     328.4    305377     854     0.2       30.1    12320    0.07         1.7      21.7      4
+Gunnarwa   Paladin-Retribution    dps     328.2    178523     499     0.1       33.4     9142    0.05         1.2      16.6     51
+Beneswa    Paladin-Retribution    dps     328.2    150409     420     0.1       28.3     9142    0.05         1.2      16.6     51
+
+Damage taken by player
+player     role      amount  absorbed   dtps  deaths
+Halseywa   tank    11230014   2676468  31394       0
+Joelwa     dps      8757148    900228  24481       0
+Yveswa     dps      8596232    537255  24031       0
+Korbanwa   healer   8383116    966258  23435       0
+Maddoxwa   dps      8355117   1647968  23357       0
+Kozalwa    dps      8322951    878484  23267       0
+Kevynwa    dps      8294767    824466  23188       0
+Argyllwa   dps      8279082   1579000  23144       0
+Fanleywa   healer   8157221    870116  22804       0
+Hrwarrwa   dps      8009971    581805  22392       0
+Zenetwa    healer   7996755   1120372  22355       0
+Morgrenwa  dps      7942770   2196600  22204       0
+Sarsamwa   dps      7930564    769106  22170       0
+Gunnarwa   dps      7899772   1449367  22084       0
+Wgdruidwa  dps      7899212    933240  22082       0
+Beneswa    dps      7854283   1570832  21957       0
+Wgwarrwa   dps      7810687    541251  21835       0
+Gregorywa  dps      7774497    860558  21734       0
+Agdemwa    healer   7768794   1122948  21718       0
+Jaysonwa   healer   7603324   2047464  21255       0
+Wghuntwa   dps      7493407    857023  20948       0
+Keelorwa   dps      7488629   2714231  20935       0
+Anderswa   dps      7297952   1402243  20401       0
+Wgmagewa   dps      7108240   1106711  19871       0
+Elrondwa   tank     6860353    896916  19178       0
+
+Damage taken by ability (top 10)
+  spell  ability               attacker               amount  share%  absorbed  hits  max_hit  victims
+1286835  Necrotic Vapors       Ula'tek             154819451    77.0  24970334  8542    28366       25
+1287265  Spectral Coils        entry 267679         24179886    12.0   3418519   170   193223       25
+1307367  Rage of the Shackled  Ula'tek               5990218     3.0    505161    46   147856       25
+1301122  Mother's Wrath        Ula'tek               4746365     2.4    468489    73    75196       25
+      0  Melee                 Ula'tek               4481107     2.2    570404    38   268436        1
+1292403  Caustic Waves         Ula'tek               3416596     1.7    295963   145   145595       13
+1299206  Rattler Slam          Gore Rattle           1985175     1.0    257379    75    30246       24
+1298369  Mother's Wrath        Ula'tek               1152117     0.6    458693    27    45700        1
+  32409  Shadow Word: Death    player                 309037     0.2     98231     8    40005        1
+      0  Melee                 Weakened Doomscale      18599     0.0         0     4     9145        3
+
+Spells (top 10 per player)
+player     kind    source        spell  name                          amount  share%  hits  crit%     avg  casts  ref_share%  ref_used%
+Agdemwa    damage               285452  Lava Burst                   3153532    61.1    32  100.0   98548
+Agdemwa    damage               188196  Lightning Bolt               1071391    20.8    14   28.6   76528     14         0.0       46.4
+Agdemwa    damage               188389  Flame Shock                   922256    17.9   185   24.9    4985                8.9       78.6
+Agdemwa    damage                    0  Melee                           9939     0.2    19   31.6     523
+Agdemwa    heal                   1064  Chain Heal                   9148923    35.7   272   29.4   33636     50        24.8       97.1
+Agdemwa    heal                  73921  Healing Rain                 7669891    29.9   983   29.0    7803    135        23.0       97.1
+Agdemwa    heal                  61295  Riptide                      5090317    19.9   520   27.7    9789     50        12.0       76.5
+Agdemwa    heal    pet 3527      52042  Healing Stream Totem         1538371     6.0   165   32.7    9323
+Agdemwa    absorb              1300642  Condensation                 1113627     4.3   107    0.0   10408
+Agdemwa    heal                  77472  Healing Wave                  775974     3.0    13    7.7   59690     13
+Yveswa     damage              1259790  Unstable Affliction          5445659    24.2   176   37.5   30941     50        16.6       75.0
+Yveswa     damage               445474  Wither                       3818358    17.0   278   36.0   13735
+Yveswa     damage                  980  Agony                        3360899    14.9   229   34.5   14676     20        12.2      100.0
+Yveswa     damage               445736  Blackened Soul               2130541     9.5   120   24.2   17755
+Yveswa     damage              1278047  Wrath of Nathreza            1890275     8.4    16   31.2  118142
+Yveswa     damage                48181  Haunt                        1772464     7.9    15   33.3  118164     15        10.5      100.0
+Yveswa     damage                  686  Shadow Bolt                  1537142     6.8    70   37.1   21959     73
+Yveswa     damage              1257065  Dark Harvest                 1235027     5.5    18   44.4   68613                3.3       50.0
+Yveswa     damage              1261153  Malefic Grasp                 604888     2.7    31   38.7   19513      8         3.9       50.0
+Yveswa     damage  pet 103673        0  Melee                         247678     1.1    25   40.0    9907
+Sarsamwa   damage               194153  Starfire                     7896538    44.0   127   44.9   62177    121         0.0       47.8
+Sarsamwa   damage                78674  Starsurge                    5900816    32.9    53   39.6  111336     54        19.8       95.7
+Sarsamwa   damage               164812  Moonfire                     2514331    14.0   244   29.9   10305
+Sarsamwa   damage               164815  Sunfire                       710595     4.0    96   32.3    7402                8.6       65.2
+Sarsamwa   damage               202497  Shooting Stars                563694     3.1    36   33.3   15658     39         9.4       82.6
+Sarsamwa   damage               394047  Goldrinn's Fang               336464     1.9    15   33.3   22431
+Sarsamwa   damage              1301742  Starfall                       18359     0.1     4    0.0    4590
+Sarsamwa   damage                    0  Melee                           7378     0.0     7    0.0    1054
+Sarsamwa   heal                 474683  Aessina's Renewal             773261   100.0    11    0.0   70296                0.0        8.7
+Halseywa   damage                 6572  Revenge                      4604990    35.3   135   36.3   34111    131         9.3       90.0
+Halseywa   damage                23922  Shield Slam                  1966189    15.1    43   46.5   45725     43        25.6      100.0
+Halseywa   damage               236282  Devastator                   1836886    14.1   196   30.6    9372                9.1       90.0
+Halseywa   damage                    0  Melee                         977039     7.5   196   31.1    4985
+Halseywa   damage               385954  Shield Charge                 881748     6.8     8   62.5  110218
+Halseywa   damage               435222  Thunder Blast                 850936     6.5    18   16.7   47274     24
+Halseywa   damage               435791  Lightning Strike              698713     5.4    28   28.6   24954                9.9       80.0
+Halseywa   damage               260798  Execute                       637397     4.9    12   16.7   53116
+Halseywa   damage              1300690  Bloody Rebuke                 581314     4.5    71   33.8    8188
+Halseywa   damage                57755  Heroic Throw                   10576     0.1     5   40.0    2115      5
+Fanleywa   damage                25912  Holy Shock                   1407340    46.4    47   40.4   29943
+Fanleywa   damage              1241413  Hammer of Wrath               748289    24.7    12   41.7   62357     12         6.4       54.2
+Fanleywa   damage               275773  Judgment                      530552    17.5    17   35.3   31209     18        31.2       95.8
+Fanleywa   damage               431380  Dawnlight                     112938     3.7    12    8.3    9412
+Fanleywa   damage                    0  Melee                         103348     3.4    52   26.9    1987
+Fanleywa   damage                81297  Consecration                   92268     3.0   128   28.1     721    136
+Fanleywa   damage               415091  Shield of the Righteous        35446     1.2     2    0.0   17723      2         0.0       20.8
+Fanleywa   heal                  85222  Light of Dawn               50884105    54.3  2472    0.0   20584     74        16.0       83.3
+Fanleywa   heal                  53652  Beacon of Light             26967750    28.8  2442    0.0   11043               18.3      100.0
+Fanleywa   heal                  25914  Holy Shock                   6184336     6.6    58   34.5  106626
+Kevynwa    damage               217200  Barbed Shot                  5648660    32.9   187   47.1   30207     37        13.7       96.9
+Kevynwa    damage                   75  Auto Shot                    2859786    16.7   110   48.2   25998      5         8.4       78.5
+Kevynwa    damage               193455  Cobra Shot                   2251110    13.1    47   68.1   47896     47         8.9       64.6
+Kevynwa    damage  pet 42717    321538  Bloodshed                    1504700     8.8    75    0.0   20063
+Kevynwa    damage  pet 42717     83381  Kill Command                 1467510     8.6    49   36.7   29949
+Kevynwa    damage  pet 42717     17253  Bite                         1091131     6.4    78   50.0   13989     82
+Kevynwa    damage  pet 42717    201754  Stomp                         890737     5.2    71   43.7   12546
+Kevynwa    damage  pet 42717   1264355  Wild Thrash                   708738     4.1    29   41.4   24439
+Kevynwa    damage  pet 42717    344572  Bestial Wrath                 426491     2.5     6   50.0   71082
+Kevynwa    damage  pet 42717         0  Melee                         289108     1.7    88   52.3    3285
+Jaysonwa   damage               468179  Rushing Wind Kick            3989755    75.2    65   27.7   61381                0.0       25.0
+Jaysonwa   damage               457917  Courage of the White Tiger    523727     9.9    16   25.0   32733                5.2       50.0
+Jaysonwa   damage               228649  Blackout Kick                 254696     4.8    18   33.3   14150
+Jaysonwa   damage                    0  Melee                         171929     3.2    30   26.7    5731
+Jaysonwa   damage               100780  Tiger Palm                    167689     3.2    25   20.0    6708     25         0.0       25.0
+Jaysonwa   damage               443038  Celestial Conduit             119796     2.3     5    0.0   23959
+Jaysonwa   damage               100784  Blackout Kick                  78914     1.5     6   33.3   13152      6         8.1       62.5
+Jaysonwa   absorb              1260681  Chi Cocoon                   6816575    23.8   402    0.0   16957
+Jaysonwa   heal                 119611  Renewing Mist                4976915    17.3  1078   28.6    4617                0.0       25.0
+Jaysonwa   heal                 388615  Restoral                     4045460    14.1    34   52.9  118984      1
+Hrwarrwa   damage               335098  Crushing Blow                8239540    16.1    48   62.5  171657
+Hrwarrwa   damage                    0  Melee                        5696740    11.2   409   27.4   13928
+Hrwarrwa   damage                96103  Raging Blow                  4975443     9.7    52   34.6   95682
+Hrwarrwa   damage               445579  Slayer's Strike              4128450     8.1    43   34.9   96010                8.9       60.0
+Hrwarrwa   damage               335100  Crushing Blow                3457972     6.8    47   48.9   73574
+Hrwarrwa   damage               446005  Reap the Storm               2791267     5.5    30   40.0   93042
+Hrwarrwa   damage               201363  Rampage                      2759860     5.4   116   44.0   23792
+Hrwarrwa   damage               280849  Execute                      2756936     5.4    36   52.8   76582
+Hrwarrwa   damage               201364  Rampage                      2383139     4.7   116   43.1   20544
+Hrwarrwa   damage                85384  Raging Blow                  2314478     4.5    51   31.4   45382
+Morgrenwa  damage  pet 237409        0  Melee                        5527684    45.0   448   43.8   12339
+Morgrenwa  damage                    0  Melee                        2406477    19.6   171   38.0   14073
+Morgrenwa  damage              1242172  Necrotic Coil                 636960     5.2    32   46.9   19905
+Morgrenwa  damage              1240996  Dread Plague                  572606     4.7    96   42.7    5965                6.1       65.2
+Morgrenwa  damage                47632  Death Coil                    523298     4.3    30   36.7   17443                0.0       26.1
+Morgrenwa  damage  pet 26125         0  Melee                         470310     3.8   116   44.8    4054
+Morgrenwa  damage               433895  Vampiric Strike               434280     3.5    16   43.8   27142     16
+Morgrenwa  damage                55090  Scourge Strike                388734     3.2    36   30.6   10798     36         0.0       34.8
+Morgrenwa  damage              1241171  Dread Plague (Erupt)          361109     2.9     7   42.9   51587
+Morgrenwa  damage               191587  Virulent Plague               290854     2.4   107   49.5    2718                0.0       39.1
+Zenetwa    damage               361500  Living Flame                 1187539    41.5    16   31.2   74221
+Zenetwa    damage               357209  Fire Breath                   847212    29.6    58   34.5   14607
+Zenetwa    damage               356995  Disintegrate                  691485    24.2    24   25.0   28812      7        10.6       58.3
+Zenetwa    damage               362969  Azure Strike                   68444     2.4     6    0.0   11407      6         0.0        8.3
+Zenetwa    damage                    0  Melee                          66244     2.3    83   34.9     798
+Zenetwa    heal                 355941  Dream Breath                11414176    60.3  1453    0.0    7856
+Zenetwa    heal                 361509  Living Flame                 2524367    13.3    25   28.0  100975
+Zenetwa    heal                 355916  Emerald Blossom              2469227    13.0   122   42.6   20240     26
+Zenetwa    heal                 363534  Rewind                        680397     3.6   136    0.0    5003      1         0.0       23.1
+Zenetwa    heal                 361195  Verdant Embrace               533934     2.8     4    0.0  133484                0.0        7.7
+Kozalwa    damage               356995  Disintegrate                 5743346    39.9   192   35.9   29913     38        48.5      100.0
+Kozalwa    damage               361500  Living Flame                 2219723    15.4    85   27.1   26114
+Kozalwa    damage               359077  Eternity Surge               1993859    13.8    47   34.0   42423
+Kozalwa    damage               434481  Bombardments                 1776534    12.3    62   29.0   28654                6.8       88.9
+Kozalwa    damage              1265804  Shattering Star              1486475    10.3    46   28.3   32315
+Kozalwa    damage               357209  Fire Breath                   602165     4.2    87   33.3    6921
+Kozalwa    damage               353759  Deep Breath                   304460     2.1     8   50.0   38058
+Kozalwa    damage               441172  Melt Armor                    202686     1.4    11   36.4   18426
+Kozalwa    damage               362969  Azure Strike                   63789     0.4     2  100.0   31894      2
+Kozalwa    damage                    0  Melee                           6035     0.0     7   42.9     862
+Wgwarrwa   damage               260798  Execute                      4716111    16.8    44   52.3  107184
+Wgwarrwa   damage               445579  Slayer's Strike              4261960    15.2    58   37.9   73482               10.7       91.7
+Wgwarrwa   damage                12294  Mortal Strike                3650834    13.0    51   37.3   71585     48        15.7       91.7
+Wgwarrwa   damage                    0  Melee                        3221774    11.5   137   38.7   23517
+Wgwarrwa   damage                 7384  Overpower                    3202956    11.4    50   56.0   64059     49         9.0       54.2
+Wgwarrwa   damage              1269383  Heroic Strike                2059409     7.3    24   54.2   85809     23         0.0        4.2
+Wgwarrwa   damage                50622  Bladestorm                   1879933     6.7    45   28.9   41776
+Wgwarrwa   damage               446005  Reap the Storm               1804489     6.4    27   44.4   66833                0.0       33.3
+Wgwarrwa   damage                 1464  Slam                         1389793     5.0    33   48.5   42115     33
+Wgwarrwa   damage              1300660  Concussive Slam               846753     3.0    59   50.8   14352
+Wghuntwa   damage               186270  Raptor Strike                3553867    24.3    82   26.8   43340     82        28.5      100.0
+Wghuntwa   damage  pet 42722    259277  Kill Command                 2681985    18.3    65   32.3   41261
+Wghuntwa   damage  pet 42722   1251779  Strike As One                2158009    14.7   106   20.8   20359
+Wghuntwa   damage                    0  Melee                        2028490    13.8   114   28.1   17794
+Wghuntwa   damage               265157  Wildfire Bomb                1602887    10.9    29   24.1   55272
+Wghuntwa   damage               269747  Wildfire Bomb                 798769     5.5   128   32.8    6240
+Wghuntwa   damage              1261215  Boomstick                     616934     4.2    16   31.2   38558                7.1       60.0
+Wghuntwa   damage  pet 42722     17253  Bite                          480343     3.3    66   33.3    7278     74
+Wghuntwa   damage              1266081  Moonlight Chakram             366281     2.5    21   38.1   17442
+Wghuntwa   damage  pet 42722         0  Melee                         304257     2.1    94   34.0    3237
+Wgdruidwa  damage               194153  Starfire                     7212229    41.4   124   41.1   58163    118         0.0       47.8
+Wgdruidwa  damage                78674  Starsurge                    5450468    31.3    56   21.4   97330     57        19.8       95.7
+Wgdruidwa  damage               164812  Moonfire                     2358574    13.5   236   26.3    9994
+Wgdruidwa  damage               164815  Sunfire                      1196775     6.9   159   29.6    7527                8.6       65.2
+Wgdruidwa  damage               202497  Shooting Stars                794731     4.6    49   32.7   16219     51         9.4       82.6
+Wgdruidwa  damage               394047  Goldrinn's Fang               387463     2.2    18   33.3   21526
+Wgdruidwa  damage                    0  Melee                           6418     0.0     6    0.0    1070
+Wgdruidwa  heal                 474683  Aessina's Renewal             746067   100.0    11    0.0   67824                0.0        8.7
+Wgmagewa   damage                 7268  Arcane Missiles              9327217    29.1   332   23.2   28094               33.6      100.0
+Wgmagewa   damage              1295924  Prismatic Bolt               7504007    23.4    25   16.0  300160     25        13.7      100.0
+Wgmagewa   damage                44425  Arcane Barrage               6332285    19.8    86   26.7   73631     80        20.6      100.0
+Wgmagewa   damage               153640  Arcane Orb                   2437571     7.6   104   18.3   23438
+Wgmagewa   damage                30451  Arcane Blast                 2205791     6.9    29   27.6   76062     29         7.2       67.6
+Wgmagewa   damage               210833  Touch of the Magi            1745237     5.4     4    0.0  436309                0.0       32.4
+Wgmagewa   damage               449569  Meteorite                     829282     2.6   121   31.4    6854                5.4       70.3
+Wgmagewa   damage               450461  Pyroblast                     411921     1.3    26    0.0   15843
+Wgmagewa   damage               450499  Arcane Barrage                368582     1.2    26    0.0   14176
+Wgmagewa   damage              1295939  Prismatic Bolt                253082     0.8     2    0.0  126541
+Anderswa   damage               117418  Fists of Fury                9355231    29.4   172   30.8   54391
+Anderswa   damage               185099  Rising Sun Kick              4733330    14.9    38   55.3  124561
+Anderswa   damage               107270  Spinning Crane Kick          4297078    13.5   114   39.5   37694                0.0       30.8
+Anderswa   damage               451839  Dual Threat                  2584365     8.1    26   53.8   99399                0.0       23.1
+Anderswa   damage               100784  Blackout Kick                1559773     4.9    39   35.9   39994     39         0.0       30.8
+Anderswa   damage               100780  Tiger Palm                   1404502     4.4    49   24.5   28663     49         0.0       46.2
+Anderswa   damage               158221  Whirling Dragon Punch        1277414     4.0    41   22.0   31156
+Anderswa   damage               322109  Touch of Death               1171516     3.7     2    0.0  585758      2
+Anderswa   damage                    0  Melee                        1161666     3.6    78   41.0   14893
+Anderswa   damage               457917  Courage of the White Tiger    985188     3.1    28   25.0   35185
+Argyllwa   damage               117014  Elemental Blast              9055525    24.8    43   51.2  210594     29        11.3       70.0
+Argyllwa   damage               188196  Lightning Bolt               7867962    21.5   101   67.3   77901    103        13.2      100.0
+Argyllwa   damage               285452  Lava Burst                   4196702    11.5    69  100.0   60822
+Argyllwa   damage  pet 221177   447419  Lava Burst                   4184350    11.4   208  100.0   20117
+Argyllwa   damage               120588  Elemental Blast Overload     3187287     8.7    30   63.3  106243
+Argyllwa   damage                45284  Lightning Bolt Overload      2032024     5.6   130   63.8   15631
+Argyllwa   damage               188389  Flame Shock                  2009182     5.5   236   49.6    8513                0.0       45.0
+Argyllwa   damage               285466  Lava Burst Overload          1282672     3.5    64  100.0   20042
+Argyllwa   damage  pet 77942    269005  Stormfury                     558968     1.5    19   47.4   29419
+Argyllwa   damage               170379  Earthen Rage                  483891     1.3   119   37.8    4066
+Joelwa     damage              1259790  Unstable Affliction          5388835    22.8   186   34.4   28972     52        16.6       75.0
+Joelwa     damage                  980  Agony                        3804327    16.1   234   35.9   16258     21        12.2      100.0
+Joelwa     damage               445474  Wither                       3802682    16.1   252   38.9   15090
+Joelwa     damage              1278047  Wrath of Nathreza            2759016    11.7    22   36.4  125410
+Joelwa     damage               445736  Blackened Soul               2261468     9.6   134   17.2   16877
+Joelwa     damage                48181  Haunt                        1914936     8.1    15   40.0  127662     15        10.5      100.0
+Joelwa     damage                  686  Shadow Bolt                  1423620     6.0    68   25.0   20936     69
+Joelwa     damage              1261153  Malefic Grasp                 803732     3.4    45   24.4   17861     12         3.9       50.0
+Joelwa     damage              1257065  Dark Harvest                  752987     3.2    16   12.5   47062                3.3       50.0
+Joelwa     damage               446285  Malevolence                   290807     1.2     5    0.0   58161
+Gunnarwa   damage               383328  Final Verdict                5108256    22.9    83   34.9   61545     83        15.8       98.0
+Gunnarwa   damage               431380  Dawnlight                    4020401    18.0   189   45.5   21272
+Gunnarwa   damage              1306923  Divine Arbiter               2933677    13.1    24   25.0  122237                0.0       33.3
+Gunnarwa   damage               408385  Crusading Strikes            2780958    12.4   169   35.5   16455                9.1       64.7
+Gunnarwa   damage                53385  Divine Storm                 1668158     7.5    38   44.7   43899     29         0.0       25.5
+Gunnarwa   damage                24275  Hammer of Wrath              1264753     5.7    22   50.0   57489     19         0.0       17.6
+Gunnarwa   damage               184575  Blade of Justice             1189755     5.3    44   47.7   27040     44        13.4       96.1
+Gunnarwa   damage               383346  Expurgation                  1020568     4.6   121   41.3    8434     48
+Gunnarwa   damage                20271  Judgment                      990312     4.4    27   18.5   36678     25         0.0        5.9
+Gunnarwa   damage              1260251  Execution Sentence            360982     1.6     7   42.9   51569
+Korbanwa   damage                  585  Smite                        1617709    32.7    99   24.2   16340     99        14.3       94.1
+Korbanwa   damage                47666  Penance                      1585593    32.1   167   19.8    9495
+Korbanwa   damage                 8092  Mind Blast                    748178    15.1    15   20.0   49879     15         6.9       64.7
+Korbanwa   damage               447448  Entropic Rift                 476144     9.6   162   19.1    2939    162
+Korbanwa   damage                  589  Shadow Word: Pain             254133     5.1    91   20.9    2793     10        12.4       94.1
+Korbanwa   damage                32379  Shadow Word: Death            238138     4.8     8   25.0   29767      8
+Korbanwa   damage               132157  Holy Nova                      19927     0.4     2    0.0    9964      4         0.0        5.9
+Korbanwa   damage                    0  Melee                            653     0.0     7   28.6      93
+Korbanwa   absorb              1253593  Void Shield                 13129648    55.1   770    0.0   17051      9        18.4       94.1
+Korbanwa   absorb                   17  Power Word: Shield           3958234    16.6   223    0.0   17750     44         0.0       11.8
+Elrondwa   damage                    0  Melee                        1154739    23.2   201   33.3    5745
+Elrondwa   damage               389860  Sigil of Spite                844798    17.0     8   37.5  105600      6
+Elrondwa   damage               228478  Soul Cleave                   683688    13.7    60   31.7   11395
+Elrondwa   damage               225919  Fracture                      524067    10.5    71   33.8    7381
+Elrondwa   damage               225921  Fracture                      484693     9.7    70   28.6    6924
+Elrondwa   damage               212105  Fel Devastation               428736     8.6   105   27.6    4083
+Elrondwa   damage               258922  Immolation Aura               346848     7.0   144   41.0    2409
+Elrondwa   damage               204598  Sigil of Flame                316686     6.4    54   33.3    5865     11
+Elrondwa   damage               213243  Felblade                      126784     2.5    13   53.8    9753
+Elrondwa   damage               346665  Throw Glaive                   53736     1.1    27   51.9    1990
+Keelorwa   damage              1246949  Shatter                     12031797    51.7   760   40.7   15831               25.7      100.0
+Keelorwa   damage               205021  Ray of Frost                 3997186    17.2    49   16.3   81575      7        13.3       78.3
+Keelorwa   damage               228598  Ice Lance                    3394694    14.6   182   31.3   18652
+Keelorwa   damage               228600  Glacial Spike                3197956    13.7    17   23.5  188115
+Keelorwa   damage               228354  Flurry                        642900     2.8    28   28.6   22961
+Keelorwa   damage                    0  Melee                            258     0.0     2   50.0     129
+Keelorwa   absorb                11426  Ice Barrier                   984088   100.0    39    0.0   25233      3        94.3      100.0
+Maddoxwa   damage                86392  Main Gauche                  4890944    31.7   322   41.3   15189               14.1      100.0
+Maddoxwa   damage                 2098  Dispatch                     3182432    20.6    79   36.7   40284     79        10.3       75.0
+Maddoxwa   damage                    0  Melee                        2803073    18.1   361   41.8    7765
+Maddoxwa   damage               185763  Pistol Shot                  2430692    15.7   153   54.9   15887     51         0.0       37.5
+Maddoxwa   damage               193315  Sinister Strike               858445     5.6    90   41.1    9538     90         0.0       12.5
+Maddoxwa   damage               315341  Between the Eyes              576539     3.7     7   57.1   82363      7        11.2       75.0
+Maddoxwa   damage               197834  Sinister Strike               530328     3.4    51   45.1   10399
+Maddoxwa   damage                 8680  Wound Poison                  176877     1.1   288   39.6     614
+Beneswa    damage               383328  Final Verdict                5738672    25.0    90   43.3   63763     90        15.8       98.0
+Beneswa    damage               431380  Dawnlight                    4183337    18.2   188   46.3   22252
+Beneswa    damage               408385  Crusading Strikes            2703974    11.8   169   33.1   16000                9.1       64.7
+Beneswa    damage              1306923  Divine Arbiter               2302152    10.0    18   44.4  127897                0.0       33.3
+Beneswa    damage                24275  Hammer of Wrath              1560754     6.8    27   44.4   57806     24         0.0       17.6
+Beneswa    damage                53385  Divine Storm                 1315433     5.7    32   46.9   41107     23         0.0       25.5
+Beneswa    damage               184575  Blade of Justice             1242111     5.4    50   40.0   24842     50        13.4       96.1
+Beneswa    damage                20271  Judgment                     1126820     4.9    27   33.3   41734     25         0.0        5.9
+Beneswa    damage               383346  Expurgation                  1095074     4.8   119   41.2    9202     54
+Beneswa    damage               255937  Wake of Ashes                 355870     1.5    10   50.0   35587     10         0.0        2.0
+Gregorywa  damage               185358  Arcane Shot                  4014930    20.7    81   56.8   49567     82         0.0       37.5
+Gregorywa  damage                19434  Aimed Shot                   3708484    19.1    35   51.4  105957     35        17.1       93.8
+Gregorywa  damage               257045  Rapid Fire                   3231924    16.7   189   56.6   17100    196        12.8       93.8
+Gregorywa  damage                   75  Auto Shot                    3127206    16.1   101   74.3   30962      6         3.6       50.0
+Gregorywa  damage               212431  Explosive Shot               2259990    11.7    47   55.3   48085     11        17.9       93.8
+Gregorywa  damage                56641  Steady Shot                  1154176     6.0    26   53.8   44391     26
+Gregorywa  damage               269576  Master Marksman               864363     4.5    60    0.0   14406    217         0.0       12.5
+Gregorywa  damage                53351  Kill Shot                     425342     2.2     6   33.3   70890      7
+Gregorywa  damage               257620  Multi-Shot                    232541     1.2     9   44.4   25838      6         0.0        6.2
+Gregorywa  damage  pet 42717     17253  Bite                          200174     1.0    66   51.5    3033     75
+
+Deaths
+no rows
+
+Encounter notes (boss script lines, raid cooldowns)
+t     key           value  text
+0:00  cooldown    32182.0  Agdemwa (healer) Heroism
+0:00  cooldown   288613.0  Gregorywa (dps) Trueshot
+0:00  cooldown    31884.0  Beneswa (dps) Avenging Wrath
+0:00  cooldown    13750.0  Maddoxwa (dps) Adrenaline Rush
+0:00  cooldown   375087.0  Kozalwa (dps) Dragonrage
+0:00  cooldown    31884.0  Gunnarwa (dps) Avenging Wrath
+0:00  cooldown  1249625.0  Anderswa (dps) Zenith
+0:00  cooldown    19574.0  Kevynwa (dps) Bestial Wrath
+0:00  cooldown   102560.0  Sarsamwa (dps) Incarnation: Chosen of Elune
+0:00  cooldown   107574.0  Wgwarrwa (dps) Avatar
+0:00  cooldown   123904.0  Anderswa (dps) Invoke Xuen, the White Tiger
+0:00  cooldown   102560.0  Wgdruidwa (dps) Incarnation: Chosen of Elune
+0:01  cooldown   443028.0  Anderswa (dps) Celestial Conduit
+0:01  cooldown    42650.0  Morgrenwa (dps) Army of the Dead
+0:01  cooldown     1719.0  Hrwarrwa (dps) Recklessness
+0:01  cooldown   446035.0  Hrwarrwa (dps) Bladestorm
+0:01  cooldown   365350.0  Wgmagewa (dps) Arcane Surge
+0:01  cooldown   446035.0  Wgwarrwa (dps) Bladestorm
+0:01  cooldown   114050.0  Argyllwa (dps) Ascendance
+0:01  cooldown  1250646.0  Wghuntwa (dps) Takedown
+0:02  cooldown    79206.0  Argyllwa (dps) Spiritwalker's Grace
+0:02  cooldown   370553.0  Kozalwa (dps) Tip the Scales
+0:02  cooldown   205180.0  Yveswa (dps) Summon Darkglare
+0:03  cooldown   107574.0  Halseywa (tank) Avatar
+0:04  cooldown   205180.0  Joelwa (dps) Summon Darkglare
+0:07  cooldown   443028.0  Jaysonwa (healer) Celestial Conduit
+0:16  cooldown    51690.0  Maddoxwa (dps) Killing Spree
+0:17  cooldown  1277933.0  Maddoxwa (dps) Preparation
+0:30  cooldown    19574.0  Kevynwa (dps) Bestial Wrath
+0:37  cooldown     1719.0  Hrwarrwa (dps) Recklessness
+0:44  cooldown  1249625.0  Anderswa (dps) Zenith
+0:59  cooldown   107574.0  Halseywa (tank) Avatar
+1:00  cooldown    31884.0  Beneswa (dps) Avenging Wrath
+1:00  cooldown    19574.0  Kevynwa (dps) Bestial Wrath
+1:00  cooldown    31884.0  Gunnarwa (dps) Avenging Wrath
+1:15  cooldown     1719.0  Hrwarrwa (dps) Recklessness
+1:30  cooldown   107574.0  Wgwarrwa (dps) Avatar
+1:31  cooldown    19574.0  Kevynwa (dps) Bestial Wrath
+1:31  cooldown   123904.0  Anderswa (dps) Invoke Xuen, the White Tiger
+1:31  cooldown    42650.0  Morgrenwa (dps) Army of the Dead
+1:31  cooldown   446035.0  Wgwarrwa (dps) Bladestorm
+1:31  cooldown   443028.0  Anderswa (dps) Celestial Conduit
+1:32  cooldown   446035.0  Hrwarrwa (dps) Bladestorm
+1:32  cooldown  1250646.0  Wghuntwa (dps) Takedown
+1:39  cooldown   365350.0  Wgmagewa (dps) Arcane Surge
+1:42  cooldown   102560.0  Sarsamwa (dps) Incarnation: Chosen of Elune
+1:43  cooldown   102560.0  Wgdruidwa (dps) Incarnation: Chosen of Elune
+1:46  cooldown   443028.0  Jaysonwa (healer) Celestial Conduit
+1:48  cooldown    79206.0  Argyllwa (dps) Spiritwalker's Grace
+1:55  cooldown     1719.0  Hrwarrwa (dps) Recklessness
+1:58  cooldown   363534.0  Zenetwa (healer) Rewind
+1:58  cooldown   107574.0  Halseywa (tank) Avatar
+2:00  cooldown    31884.0  Fanleywa (healer) Avenging Wrath
+2:00  cooldown   288613.0  Gregorywa (dps) Trueshot
+2:00  cooldown    31884.0  Beneswa (dps) Avenging Wrath
+2:00  cooldown    31884.0  Gunnarwa (dps) Avenging Wrath
+2:01  cooldown   375087.0  Kozalwa (dps) Dragonrage
+2:02  cooldown    19574.0  Kevynwa (dps) Bestial Wrath
+2:02  cooldown   114050.0  Argyllwa (dps) Ascendance
+2:02  cooldown   205180.0  Yveswa (dps) Summon Darkglare
+2:06  cooldown   205180.0  Joelwa (dps) Summon Darkglare
+2:12  cooldown  1249625.0  Anderswa (dps) Zenith
+2:19  cooldown   370553.0  Kozalwa (dps) Tip the Scales
+2:33  cooldown    19574.0  Kevynwa (dps) Bestial Wrath
+2:36  cooldown     1719.0  Hrwarrwa (dps) Recklessness
+2:39  cooldown   357210.0  Kozalwa (dps) Deep Breath
+2:48  cooldown   322109.0  Anderswa (dps) Touch of Death
+3:03  cooldown    19574.0  Kevynwa (dps) Bestial Wrath
+3:16  cooldown   443028.0  Jaysonwa (healer) Celestial Conduit
+3:23  cooldown    13750.0  Maddoxwa (dps) Adrenaline Rush
+3:23  cooldown  1250646.0  Wghuntwa (dps) Takedown
+3:23  cooldown    31884.0  Gunnarwa (dps) Avenging Wrath
+3:23  cooldown    31884.0  Beneswa (dps) Avenging Wrath
+3:23  cooldown   123904.0  Anderswa (dps) Invoke Xuen, the White Tiger
+3:23  cooldown   107574.0  Wgwarrwa (dps) Avatar
+3:23  cooldown   107574.0  Halseywa (tank) Avatar
+3:24  cooldown   443028.0  Anderswa (dps) Celestial Conduit
+3:24  cooldown    42650.0  Morgrenwa (dps) Army of the Dead
+3:24  cooldown   381989.0  Maddoxwa (dps) Keep It Rolling
+3:24  cooldown    79206.0  Argyllwa (dps) Spiritwalker's Grace
+3:24  cooldown   365350.0  Wgmagewa (dps) Arcane Surge
+3:25  cooldown   446035.0  Wgwarrwa (dps) Bladestorm
+3:25  cooldown    51690.0  Maddoxwa (dps) Killing Spree
+3:25  cooldown   446035.0  Hrwarrwa (dps) Bladestorm
+3:26  cooldown     1719.0  Hrwarrwa (dps) Recklessness
+3:34  cooldown    19574.0  Kevynwa (dps) Bestial Wrath
+3:42  cooldown   102560.0  Sarsamwa (dps) Incarnation: Chosen of Elune
+3:42  cooldown   102560.0  Wgdruidwa (dps) Incarnation: Chosen of Elune
+3:52  cooldown  1249625.0  Anderswa (dps) Zenith
+4:00  cooldown    31884.0  Fanleywa (healer) Avenging Wrath
+4:00  cooldown   288613.0  Gregorywa (dps) Trueshot
+4:03  cooldown   114050.0  Argyllwa (dps) Ascendance
+4:03  cooldown   375087.0  Kozalwa (dps) Dragonrage
+4:05  cooldown    19574.0  Kevynwa (dps) Bestial Wrath
+4:07  cooldown   205180.0  Yveswa (dps) Summon Darkglare
+4:10  cooldown   205180.0  Joelwa (dps) Summon Darkglare
+4:15  cooldown     1719.0  Hrwarrwa (dps) Recklessness
+4:18  cooldown  1277933.0  Maddoxwa (dps) Preparation
+4:24  cooldown    31884.0  Beneswa (dps) Avenging Wrath
+4:24  cooldown    31884.0  Gunnarwa (dps) Avenging Wrath
+4:35  cooldown    19574.0  Kevynwa (dps) Bestial Wrath
+4:46  cooldown   443028.0  Jaysonwa (healer) Celestial Conduit
+4:59  cooldown   388615.0  Jaysonwa (healer) Restoral
+5:05  cooldown    19574.0  Kevynwa (dps) Bestial Wrath
+5:14  cooldown  1249625.0  Anderswa (dps) Zenith
+5:14  cooldown  1250646.0  Wghuntwa (dps) Takedown
+5:14  cooldown    79206.0  Argyllwa (dps) Spiritwalker's Grace
+5:14  cooldown   107574.0  Wgwarrwa (dps) Avatar
+5:14  cooldown   370553.0  Kozalwa (dps) Tip the Scales
+5:14  cooldown   123904.0  Anderswa (dps) Invoke Xuen, the White Tiger
+5:15  cooldown   107574.0  Halseywa (tank) Avatar
+5:15  cooldown   443028.0  Anderswa (dps) Celestial Conduit
+5:15  cooldown    42650.0  Morgrenwa (dps) Army of the Dead
+5:16  cooldown   446035.0  Wgwarrwa (dps) Bladestorm
+5:20  cooldown   365350.0  Wgmagewa (dps) Arcane Surge
+5:24  cooldown    31884.0  Beneswa (dps) Avenging Wrath
+5:24  cooldown    31884.0  Gunnarwa (dps) Avenging Wrath
+5:25  cooldown     1719.0  Hrwarrwa (dps) Recklessness
+5:26  cooldown   322109.0  Anderswa (dps) Touch of Death
+5:28  cooldown   446035.0  Hrwarrwa (dps) Bladestorm
+5:36  cooldown    19574.0  Kevynwa (dps) Bestial Wrath
+5:42  cooldown   102560.0  Sarsamwa (dps) Incarnation: Chosen of Elune
+5:43  cooldown   102560.0  Wgdruidwa (dps) Incarnation: Chosen of Elune
+5:49  cooldown    98008.0  Agdemwa (healer) Spirit Link Totem
+
+Encounter note counts
+key         n
+cooldown  124
+
+Targets
+ entry  name                max_health  health_lost  damage_all  damage_players  players%  all/lost  killed
+259555  Gore Rattle          395949568    395949568   395949568           55569       0.0       1.0       1
+268956  Ula'tek              387875872    387875872   387875872       387821439     100.0       1.0       1
+269200  Weakened Doomscale    46731960     18692784    18692784        18692784     100.0       1.0       1
+269200  Weakened Doomscale    46731960     18692784    18692784        18692784     100.0       1.0       1
+264045  Doomscale Warden      15421572     15421572    15421572        15421572     100.0       1.0       1
+264045  Doomscale Warden      15421572     15421572    15421572        15421572     100.0       1.0       1
+263535  Blightscale Clutch     1025974      1025974     1025974         1025974     100.0       1.0       1
+263535  Blightscale Clutch     1025974      1025974     1025974         1025974     100.0       1.0       1
+263535  Blightscale Clutch     1025974      1025974     1025974         1025974     100.0       1.0       1
+263535  Blightscale Clutch     1025974      1025974     1025974         1025974     100.0       1.0       1
+263535  Blightscale Clutch     1025974      1025974     1025974         1025974     100.0       1.0       1
+263535  Blightscale Clutch     1025974      1025974     1025974         1025974     100.0       1.0       1
+
+check: health lost over the targets 858209996, damage_all 858209996, damage_players 462261564; player damage rows (amount only, absorbs and overkill excluded) 462261564
+reference: Warcraft Logs encounter 3492 difficulty 1, 30 kill fights; 2 live queries, 94 cached; 1.0 points
+(times PST (America/Los_Angeles; --utc for UTC); the rows: tools/telemetry/telemetry i1714 encounter 24 --json)
