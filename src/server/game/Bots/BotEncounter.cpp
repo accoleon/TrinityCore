@@ -207,7 +207,9 @@ bool CircleDetour(float cx, float cy, float radius, float fromX, float fromY, fl
     t = std::clamp(t, 0.0f, 1.0f);
     float const nearX = fromX + t * dx;
     float const nearY = fromY + t * dy;
-    if (std::hypot(nearX - cx, nearY - cy) >= radius)
+    // A segment that grazes the rim by a hair (a spot picked on the rim) needs no detour.
+    constexpr float GrazeYd = 0.25f;
+    if (std::hypot(nearX - cx, nearY - cy) >= radius - GrazeYd)
         return false;
 
     // Round the rim on the shorter side, by the rim points every 30 degrees: the next one ahead of the walker's own
