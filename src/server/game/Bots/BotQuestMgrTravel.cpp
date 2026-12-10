@@ -1546,6 +1546,54 @@ namespace BotQuestDetail
         return entries;
     }
 
+    /// The creature entries whose spell click hands \a itemId out: a `npc_spellclick_spells` spell with a
+    /// SPELL_EFFECT_LOOT effect (`spell_loot_template` keyed by the effect's MiscValue) or a SPELL_EFFECT_CREATE_ITEM
+    /// effect naming the item. The click's spell stores the item straight into the clicker's bags (no loot view),
+    /// so such a creature is the item's source the way a dropper or a chest is. Built once, ascending.
+    std::vector<uint32> const& GetItemSpellClickCreatures(uint32 itemId)
+    {
+        static std::unordered_map<uint32, std::vector<uint32>> const index = []
+        {
+            auto const start = std::chrono::steady_clock::now();
+            std::unordered_map<uint32, std::vector<uint32>> built;
+            for (auto const& [entry, tmpl] : sObjectMgr->GetCreatureTemplates())
+            {
+                for (auto const& [npcEntry, info] : sObjectMgr->GetSpellClickInfoMapBounds(entry))
+                {
+                    SpellInfo const* spellInfo = sSpellMgr->GetSpellInfo(info.spellId, DIFFICULTY_NONE);
+                    if (!spellInfo)
+                        continue;
+                    for (SpellEffectInfo const& effect : spellInfo->GetEffects())
+                    {
+                        if (effect.Effect == SPELL_EFFECT_CREATE_ITEM && effect.ItemType)
+                        {
+                            built[effect.ItemType].push_back(entry);
+                            continue;
+                        }
+                        if (effect.Effect != SPELL_EFFECT_LOOT || effect.MiscValue <= 0)
+                            continue;
+                        if (SpellInfo const* owner = sSpellMgr->GetSpellInfo(uint32(effect.MiscValue), DIFFICULTY_NONE); owner && owner->IsLootCrafting())
+                            continue;
+                        if (LootTemplate const* loot = LootTemplates_Spell.GetLootFor(uint32(effect.MiscValue)))
+                            loot->ForEachStoreItem([&](LootStoreItem const& row)
+                            {
+                                if (row.type == LootStoreItem::Type::Item)
+                                    built[row.itemid].push_back(entry);
+                            });
+                    }
+                }
+            }
+            for (auto& pair : built)
+                SortUnique(pair.second);
+            BotEvent("Debug", "startup", "spell_click_item_index").By("framework").UInt("items", built.size())
+                .Int("us", std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now() - start).count()).Emit();
+            return built;
+        }();
+        static std::vector<uint32> const none;
+        auto const itr = index.find(itemId);
+        return itr != index.end() ? itr->second : none;
+    }
+
     /// True when the world spawns \a entry anywhere (any map, any phase) - the
     /// test that separates a kill objective the bot can hunt from a credit
     /// placeholder. Resolved from `world.creature` and cached for the process

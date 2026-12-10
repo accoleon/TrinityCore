@@ -5343,6 +5343,108 @@ bool BotQuestMgr::CreditSpellClickObjective(Player* bot, State& state, BotGuideS
     return true;    // the credit may land on a later tick; retried up to the attempt cap
 }
 
+bool BotQuestMgr::SpellClickStepCreature(Player* bot, State& state, BotGuideStep const& step, std::vector<uint32> const& entries,
+    char const* kind, bool walkToSpawn)
+{
+    if (!bot || entries.empty() || state.PaidGossipAttempts >= BOT_PAID_GOSSIP_MAX_ATTEMPTS)
+        return false;
+
+    // This step's click spell is still casting: a move would interrupt it.
+    if (state.PaidGossipAttempts && bot->IsNonMeleeSpellCast(false))
+        return true;
+
+    auto const clickSpell = [&](Creature* c) -> uint32
+    {
+        for (auto const& [clickEntry, info] : sObjectMgr->GetSpellClickInfoMapBounds(c->GetEntry()))
+            if (info.IsFitToRequirements(bot, c) && sConditionMgr->IsObjectMeetingSpellClickConditions(c->GetEntry(), info.spellId, bot, c))
+                return info.spellId;
+        return 0;
+    };
+
+    Creature* best = nullptr;
+    uint32 bestSpell = 0;
+    for (uint32 entry : entries)
+    {
+        std::list<Creature*> nearby;
+        FindCreatureOptions options;
+        options.CreatureId = entry;
+        options.IsAlive = FindCreatureAliveState::Alive;
+        bot->GetCreatureListWithOptionsInGrid(nearby, BOT_NPC_SEARCH_RANGE, options);
+        for (Creature* c : nearby)
+        {
+            if (!c->HasNpcFlag(UNIT_NPC_FLAG_SPELLCLICK) || !bot->CanSeeOrDetect(c) || bot->IsValidAttackTarget(c))
+                continue;
+            if (best && bot->GetDistance(c) >= bot->GetDistance(best))
+                continue;
+            if (uint32 const spell = clickSpell(c))
+            {
+                best = c;
+                bestSpell = spell;
+            }
+        }
+    }
+
+    if (!best)
+    {
+        if (!walkToSpawn)
+            return false;
+        uint32 spawnEntry = 0;
+        float sx = 0.0f, sy = 0.0f, sz = 0.0f, bestDist = 0.0f;
+        for (uint32 entry : entries)
+        {
+            float x = 0.0f, y = 0.0f, z = 0.0f;
+            if (!FindCreatureSpawn(bot, entry, x, y, z))
+                continue;
+            float const d = bot->GetDistance(x, y, z);
+            if (!spawnEntry || d < bestDist)
+            {
+                spawnEntry = entry; sx = x; sy = y; sz = z; bestDist = d;
+            }
+        }
+        if (!spawnEntry || bestDist <= BOT_ARRIVE_RANGE)
+            return false;
+        DiagStep(bot, state, "walking to the spawn of spellclick creature " + std::to_string(spawnEntry) + " (" + kind
+            + ") for quest " + std::to_string(step.QuestId), std::to_string(uint32(bestDist)) + " yd away");
+        WalkToTarget(bot, state, sx, sy, sz);
+        return true;
+    }
+
+    if (bot->GetDistance(best) > BOT_INTERACT_RANGE)
+    {
+        DiagStep(bot, state, "walking to spellclick '" + best->GetName() + "' (entry " + std::to_string(best->GetEntry())
+            + ", " + kind + ") for quest " + std::to_string(step.QuestId),
+            std::to_string(uint32(bot->GetDistance(best))) + " yd away");
+        MoveToArriving(bot, state, best->GetPositionX(), best->GetPositionY(), best->GetPositionZ(), 0.5f, /*allowFly*/ false);
+        return true;
+    }
+
+    uint32 const now = getMSTime();
+    if (state.LastPaidGossipMs && getMSTimeDiff(state.LastPaidGossipMs, now) < BOT_PAID_GOSSIP_RETRY_MS)
+        return true;
+    if (bot->IsNonMeleeSpellCast(false) || bot->GetVehicle())
+        return true;
+    if (HoldForLanding(bot, state))
+        return true;
+    if (bot->isMoving())
+    {
+        bot->StopMoving();
+        return true;    // the click's cast goes out from a standstill on the next tick
+    }
+    // The click's cast carries no trigger flags: a mounted bot is refused SPELL_FAILED_NOT_MOUNTED.
+    if (bot->IsMounted() || bot->HasAuraType(SPELL_AURA_MOUNTED))
+        BotTravelMgr::Dismount(bot);
+
+    state.LastPaidGossipMs = now;
+    ++state.PaidGossipAttempts;
+    int32 const before = GetQuestObjectiveTotal(bot, step.QuestId);
+    best->HandleSpellClick(bot);
+    state.LastInteractNpcId = best->GetEntry();
+    InteractEv("click", bot, state, best->GetEntry(), best->GetGUID(), step.QuestId,
+        bot->IsNonMeleeSpellCast(false) ? "casting" : (GetQuestObjectiveTotal(bot, step.QuestId) != before ? "credited" : "credits_nothing"))
+        .Str("kind", kind).UInt("spell", bestSpell).UInt("click", state.PaidGossipAttempts).Emit();
+    return true;
+}
+
 namespace
 {
     /// Whether \a spellInfo credits creature \a creditEntry (KILL_CREDIT / KILL_CREDIT2 on that entry), directly
@@ -7105,7 +7207,7 @@ void BotQuestMgr::DoKill(Player* bot, State& state, BotGuideStep const& step)
                     {
                         uint32 const itemId = uint32(own->ObjectID);
                         if (GetItemSourceCreatures(itemId).empty() && GetItemSourceGameObjects(itemId).empty()
-                            && GetItemGoldVendors(itemId).empty())
+                            && GetItemSpellClickCreatures(itemId).empty() && GetItemGoldVendors(itemId).empty())
                         {
                             std::string const detail = DescribeMissingDropSource(itemId);
                             RecordProblem(bot, state, questId, PROBLEM_NO_DROP_SOURCE, detail);
@@ -8139,7 +8241,16 @@ void BotQuestMgr::DoHint(Player* bot, State& state, BotGuideStep const& step)
     if (step.QuestId)
     {
         uint32 itemId = 0;
-        if (!gameObjectCredit && FindStepHuntItem(bot, step, itemId)
+        // A creature whose spell click stores the item in the bags is its source: walk to it and click it.
+        if (!gameObjectCredit && FindStepHuntItem(bot, step, itemId) && GetItemSourceCreatures(itemId).empty()
+            && GetItemSourceGameObjects(itemId).empty() && !GetItemSpellClickCreatures(itemId).empty())
+        {
+            if (SpellClickStepCreature(bot, state, step, GetItemSpellClickCreatures(itemId), "item_spell_click", /*walkToSpawn*/ true))
+                return;
+            DiagStep(bot, state, "no creature in sight whose spell click hands out item " + std::to_string(itemId)
+                + " for quest " + std::to_string(step.QuestId));
+        }
+        else if (!gameObjectCredit && FindStepHuntItem(bot, step, itemId)
             && GetItemSourceCreatures(itemId).empty() && GetItemSourceGameObjects(itemId).empty())
         {
             std::string detail = DescribeMissingDropSource(itemId);
@@ -9406,6 +9517,12 @@ void BotQuestMgr::DoClick(Player* bot, State& state, BotGuideStep const& step)
             }
             go = ready;
         }
+
+    // No object of the entry stands here while a creature of the same entry offers the bot a spell click: the guide's
+    // `##id` is that creature's (the two template tables share the number), and the click is its spell click.
+    if (!go && sObjectMgr->GetCreatureTemplate(step.GameObjectId)
+        && SpellClickStepCreature(bot, state, step, { step.GameObjectId }, "click_creature", /*walkToSpawn*/ false))
+        return;
 
     if (!go)
     {

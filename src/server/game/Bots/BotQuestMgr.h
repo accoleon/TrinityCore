@@ -2209,6 +2209,13 @@ private:
     /// An objective step of a quest with an open MONSTER objective that a script-summoned, spell-clickable
     /// creature the bot sees credits (Vision of Sailor's Memory 139645): walk to it and click it. True while it walks/clicks.
     bool CreditSpellClickObjective(Player* bot, State& state, BotGuideStep const& step);
+    /// The nearest creature of \a entries the bot sees that offers it a spell click (a fitting `npc_spellclick_spells`
+    /// row whose conditions hold): walk to it and click it as a client's right-click does, holding still through the
+    /// click spell's cast. With \a walkToSpawn and none in sight, walks to the nearest spawn of an entry on the bot's
+    /// map. True while it walks, clicks or waits on the cast; false when there is nothing to click or the step's click
+    /// attempts are spent.
+    bool SpellClickStepCreature(Player* bot, State& state, BotGuideStep const& step, std::vector<uint32> const& entries,
+        char const* kind, bool walkToSpawn);
     /// At the step's point, an OVERRIDE_SPELLS aura's spell (the client's extra action button) whose effects
     /// - directly or through FORCE_CAST/TRIGGER_SPELL - credit an open objective of the step's quest is cast through the
     /// normal Spell path, once per credit; then the step waits while what the cast started (a channel, a scene) runs.
