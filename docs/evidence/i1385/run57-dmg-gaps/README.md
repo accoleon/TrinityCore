@@ -27,3 +27,9 @@ Training Dummies stay undotted and out of combat, run 54 Windwalker and Elementa
   cast and Lightning Bolt 2.3 (`wcl-262-casts.txt`), the bot 1.35 and 1.9: the missing damage is Elemental Blast's extra hits.
 - Windwalker: Fists of Fury 13-15 casts per 180 s (4.5/min) against retail 8.2/min; Blackout Kick 34-44 (11-15/min) against
   7.4/min; Rising Sun Kick on rate. `wcl-269-casts.txt`.
+
+## Raid finder pull (`pull-encounter-1.txt|json`, binary 56b766bc47, roster `wing1-kz.stage`)
+
+Kill 239.3 s (target 235 s; recent kills 241.8-265.5 s), no deaths. Fury Hrwarrkz vs_ref 1.59, Elemental Argyllkz 0.58,
+Windwalker Anderskz 0.54, Affliction Joelkz / Yveskz 0.80 / 0.79. Staging note: the run 51 roster's Fury Hrwarrkz carries a
+one-hander and a shield (slot 16 item 237831, InventoryType 14), as run 55 found on the dummy; the roster was used unchanged.

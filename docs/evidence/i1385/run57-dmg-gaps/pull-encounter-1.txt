@@ -1,0 +1,479 @@
+encounter 1: Nek'zali the Soulcoiler (3470), Raid Finder, map 3004, kill, 3:59 (239.3 s), group 25, started 2026-12-09 22:19:15 PST
+
+Damage done
+player     spec                   role     ilvl  bot    amount     dps  share%  active%  cast/min  deaths  ref_dps  vs_ref  ref_share%  ref_n
+Wgmagekz   Mage-Arcane            dps     330.5  bot  28421116  118748     8.4     93.3      43.1       0   141517    0.84         5.4     43
+Hrwarrkz   Warrior-Fury           dps     327.5  bot  26127672  109166     7.7     87.3      58.2       0    68831    1.59         3.4     21
+Argyllkz   Shaman-Elemental       dps     328.3  bot  23574832   98500     6.9     75.2      98.0       0   169454    0.58         7.7     38
+Gunnarkz   Paladin-Retribution    dps     332.3  bot  20134358   84125     5.9     88.6      93.3       0    89894    0.94         3.9     57
+Beneskz    Paladin-Retribution    dps     332.3  bot  19634161   82035     5.8     83.2      89.5       0    89894    0.91         3.9     57
+Joelkz     Warlock-Affliction     dps     329.5  bot  19037545   79542     5.6     79.6      87.2       0    99834    0.80         4.2     17
+Yveskz     Warlock-Affliction     dps     329.5  bot  18962519   79229     5.6     80.6      84.2       0    99834    0.79         4.2     17
+Anderskz   Monk-Windwalker        dps     327.5  bot  18830476   78677     5.5     85.4      46.1       0   145307    0.54         6.0     19
+Keelorkz   Mage-Frost             dps     330.5  bot  18013108   75262     5.3     89.0      61.9       0    65500    1.15         3.5     13
+Gregorykz  Hunter-Marksmanship    dps     330.8  bot  16655383   69589     4.9     91.8     185.0       0    89149    0.78         4.8     14
+Wgdruidkz  Druid-Balance          dps     330.8  bot  16245911   67878     4.8     91.6      61.4       0    61377    1.11         3.2     18
+Wgwarrkz   Warrior-Arms           dps     311.3  bot  15642816   65358     4.6     86.9      49.6       0   109893    0.59         4.9     27
+Sarsamkz   Druid-Balance          dps     330.8  bot  15422346   64437     4.5     88.3      58.9       0    61377    1.05         3.2     18
+Kevynkz    Hunter-BeastMastery    dps     330.8  bot  12475830   52126     3.7     62.2      59.4       0   107545    0.48         5.4     58
+Kozalkz    Evoker-Devastation     dps     329.9  bot  12238266   51134     3.6     84.2      39.6       0   103898    0.49         4.9      8
+Maddoxkz   Rogue-Outlaw           dps     331.3  bot  11607275   48497     3.4     84.9      51.4       0    72941    0.66         3.9      6
+Morgrenkz  DeathKnight-Unholy     dps     328.6  bot   9062214   37864     2.7     64.1      82.7       0    70591    0.54         3.4     15
+Wghuntkz   Hunter-Survival        dps     332.9  bot   8743292   36531     2.6     85.5      62.7       0    71765    0.51         3.4      5
+Halseykz   Warrior-Protection     tank    327.5  bot   7551625   31552     2.2     89.2      62.7       0    69859    0.45         3.1      9
+Agdemkz    Shaman-Restoration     healer  332.9  bot   5468702   22849     1.6     74.0      51.4       0    17050    1.34         0.8     29
+Zenetkz    Evoker-Preservation    healer  328.2  bot   4288607   17919     1.3     67.3      30.1       0     9335    1.92         0.4     12
+Korbankz   Priest-Discipline      healer  311.7  bot   3525464   14730     1.0     73.0     173.0       0    15550    0.95         1.1     12
+Elrondkz   DemonHunter-Vengeance  tank    326.1  bot   3450898   14418     1.0     82.8     122.6       0    51393    0.28         2.3      7
+Fanleykz   Paladin-Holy           healer  332.3  bot   2721607   11371     0.8     56.4      40.1       0    11299    1.01         0.6     35
+Jaysonkz   Monk-Mistweaver        healer  326.5  bot   1870462    7815     0.6     43.0      26.3       0    15326    0.51         0.8      7
+
+Healing done
+player     spec                   role     ilvl    amount    hps  share%  overheal%  ref_hps  vs_ref  ref_share%  ref_ovh%  ref_n
+Fanleykz   Paladin-Holy           healer  332.3  19845431  82918    42.2       49.4    55600    1.49        16.2      60.9     35
+Jaysonkz   Monk-Mistweaver        healer  326.5   9018095  37679    19.2       55.5    52363    0.72        15.2      50.0      7
+Korbankz   Priest-Discipline      healer  311.7   6409303  26779    13.6       59.2    70225    0.38        17.0      57.4     12
+Agdemkz    Shaman-Restoration     healer  332.9   5923067  24748    12.6       25.0    45395    0.55        11.3      57.0     31
+Zenetkz    Evoker-Preservation    healer  328.2   2678398  11191     5.7       51.5    52592    0.21        13.4      70.2     12
+Morgrenkz  DeathKnight-Unholy     dps     328.6    791000   3305     1.7                4314    0.77         1.2      74.2     15
+Anderskz   Monk-Windwalker        dps     327.5    507664   2121     1.1        5.6     5297    0.40         1.3      45.3     19
+Halseykz   Warrior-Protection     tank    327.5    436602   1824     0.9       23.4     6944    0.26         1.9      50.9      9
+Elrondkz   DemonHunter-Vengeance  tank    326.1    430629   1799     0.9       84.1    18465    0.10         4.5      63.6      7
+Gunnarkz   Paladin-Retribution    dps     332.3    189697    793     0.4       62.2     5163    0.15         1.2      47.3     57
+Wgwarrkz   Warrior-Arms           dps     311.3    189222    791     0.4       48.8     4165    0.19         1.2      38.8     27
+Sarsamkz   Druid-Balance          dps     330.8    165204    690     0.4       80.1     1655    0.42         0.4      17.5     18
+Beneskz    Paladin-Retribution    dps     332.3    149997    627     0.3       63.3     5163    0.12         1.2      47.3     57
+Yveskz     Warlock-Affliction     dps     329.5    145394    607     0.3       71.9     6549    0.09         1.7      22.4     17
+Wgdruidkz  Druid-Balance          dps     330.8    136161    569     0.3       83.9     1655    0.34         0.4      17.5     18
+Joelkz     Warlock-Affliction     dps     329.5     22684     95     0.0       94.8     6549    0.01         1.7      22.4     17
+
+Damage taken by player
+player     role     amount  absorbed   dtps  deaths
+Fanleykz   healer  3143595    137136  13134       0
+Jaysonkz   healer  2837112   1339836  11854       0
+Elrondkz   tank    2753624    616350  11505       0
+Halseykz   tank    2339150    605525   9773       0
+Hrwarrkz   dps     1790579     88240   7481       0
+Argyllkz   dps     1789575    416405   7477       0
+Korbankz   healer  1775660    302630   7419       0
+Wgwarrkz   dps     1756080    183231   7337       0
+Wgmagekz   dps     1736298    122951   7255       0
+Agdemkz    healer  1717620    149546   7177       0
+Gregorykz  dps     1714076    334536   7162       0
+Kozalkz    dps     1681581    131886   7026       0
+Keelorkz   dps     1678762    447573   7014       0
+Beneskz    dps     1677623    548625   7009       0
+Kevynkz    dps     1676661    126815   7005       0
+Sarsamkz   dps     1631419    243566   6816       0
+Joelkz     dps     1627138    358440   6798       0
+Zenetkz    healer  1620567    228468   6771       0
+Wgdruidkz  dps     1615459    253672   6750       0
+Morgrenkz  dps     1500420    892049   6269       0
+Yveskz     dps     1481796    238301   6191       0
+Maddoxkz   dps     1476827    523513   6170       0
+Wghuntkz   dps     1409385    175771   5889       0
+Gunnarkz   dps     1313650    408968   5489       0
+Anderskz   dps     1246730    472311   5209       0
+
+Damage taken by ability (top 10)
+  spell  ability             attacker                   amount  share%  absorbed  hits  max_hit  victims
+1288772  Soulcoil Rite       Nek'zali the Soulcoiler  25599946    56.9   5647707  1443    39332       25
+1292034  Possession Barrage  Nek'zali the Soulcoiler   4276642     9.5    748929    43   127188        8
+1294933  Slithering Flame    Echo of Jawae             4209379     9.4    588314   252    89860       12
+1307939  Corpse Blight       Nek'zali the Soulcoiler   3051371     6.8    735807  1745     3806       25
+1294846  Anguished Echoes    Nek'zali the Soulcoiler   1735912     3.9    185450    11   178878       10
+1287434  Essence Rend        Nek'zali the Soulcoiler   1599533     3.6    129550    68    54598       11
+1294729  Corpse Blight       Restless Amani            1580310     3.5    450875   239     7592       25
+1284109  Hollowing Strikes   Nek'zali the Soulcoiler    904885     2.0    235693    49    40287        2
+1289855  Hungering Pyre      Echo of Jawae              771538     1.7     74110    12    72857       12
+1292315  Uncoiling           Nek'zali the Soulcoiler    364562     0.8    307696   140     2974       25
+
+Spells (top 10 per player)
+player     kind    source        spell  name                          amount  share%  hits  crit%     avg  casts  ref_share%  ref_used%
+Agdemkz    damage               285452  Lava Burst                   2936238    53.7    32   96.9   91757
+Agdemkz    damage               188196  Lightning Bolt               1837775    33.6    25   28.0   73511     25        22.6       72.4
+Agdemkz    damage               188389  Flame Shock                   693488    12.7   150   20.0    4623               10.8       96.6
+Agdemkz    damage                    0  Melee                           1201     0.0     2   50.0     600
+Agdemkz    heal                  73921  Healing Rain                 2689412    45.4   476   25.6    5650     73        31.1      100.0
+Agdemkz    heal    pet 3527      52042  Healing Stream Totem         1218422    20.6   150   24.0    8123
+Agdemkz    heal                  61295  Riptide                      1127176    19.0   134   19.4    8412     13         0.0       45.2
+Agdemkz    absorb              1300642  Condensation                  470584     7.9   128    0.0    3676
+Agdemkz    heal                  77472  Healing Wave                  199995     3.4     3   33.3   66665      3         0.0        6.5
+Agdemkz    heal                   1064  Chain Heal                    179447     3.0     7   14.3   25635      2        17.5       93.5
+Yveskz     damage               445474  Wither                       4506351    23.8   314   28.0   14351
+Yveskz     damage                  980  Agony                        3809238    20.1   261   26.1   14595     22         9.9      100.0
+Yveskz     damage              1259790  Unstable Affliction          3238581    17.1   126   24.6   25703     35        20.7       88.2
+Yveskz     damage              1278047  Wrath of Nathreza            1752286     9.2    15   20.0  116819                0.0       11.8
+Yveskz     damage               445736  Blackened Soul               1362423     7.2    81   16.0   16820
+Yveskz     damage                48181  Haunt                        1287848     6.8    13    7.7   99065     13         9.8       82.4
+Yveskz     damage              1257065  Dark Harvest                  853313     4.5    16   18.8   53332                0.0        5.9
+Yveskz     damage                  686  Shadow Bolt                   788776     4.2    40   10.0   19719     42         0.0       41.2
+Yveskz     damage              1261153  Malefic Grasp                 637936     3.4    39   15.4   16357     11         0.0       29.4
+Yveskz     damage               446285  Malevolence                   479480     2.5     6   33.3   79913
+Sarsamkz   damage               194153  Starfire                     6438846    41.8   107   32.7   60176     96        17.5       66.7
+Sarsamkz   damage                78674  Starsurge                    4064334    26.4    47   14.9   86475     47        24.8       94.4
+Sarsamkz   damage               164812  Moonfire                     2673618    17.3   287   20.6    9316
+Sarsamkz   damage               164815  Sunfire                      1315702     8.5   188   26.1    6998                0.0       44.4
+Sarsamkz   damage               202497  Shooting Stars                504841     3.3    40   27.5   12621     41         9.7       77.8
+Sarsamkz   damage               394047  Goldrinn's Fang               398629     2.6    16   37.5   24914
+Sarsamkz   damage              1301742  Starfall                       26376     0.2     5   20.0    5275
+Sarsamkz   heal                 474683  Aessina's Renewal             165204   100.0     8    0.0   20650                6.7       50.0
+Halseykz   damage                 6572  Revenge                      2718468    36.0    90   32.2   30205    105         7.7       66.7
+Halseykz   damage                23922  Shield Slam                   879502    11.6    26   34.6   33827     26        27.0      100.0
+Halseykz   damage               236282  Devastator                    856867    11.3    94   26.6    9116                9.3      100.0
+Halseykz   damage               435222  Thunder Blast                 808058    10.7    17   35.3   47533     15
+Halseykz   damage               435791  Lightning Strike              727711     9.6    28   42.9   25990                9.3       77.8
+Halseykz   damage                    0  Melee                         495194     6.6    94   42.6    5268
+Halseykz   damage              1300690  Bloody Rebuke                 395408     5.2    47   44.7    8413
+Halseykz   damage               385954  Shield Charge                 354171     4.7     5   20.0   70834
+Halseykz   damage               260798  Execute                       265834     3.5     4   50.0   66458
+Halseykz   damage                57755  Heroic Throw                   42412     0.6    21   19.0    2020     21
+Fanleykz   damage                25912  Holy Shock                   1249632    45.9    41   41.5   30479
+Fanleykz   damage              1241413  Hammer of Wrath               450704    16.6     5   80.0   90141      5         0.0       37.1
+Fanleykz   damage               431380  Dawnlight                     380282    14.0    32   28.1   11884
+Fanleykz   damage               275773  Judgment                      340319    12.5     9   55.6   37813      9        27.0      100.0
+Fanleykz   damage               415091  Shield of the Righteous       275244    10.1     8   62.5   34406      8         1.4       51.4
+Fanleykz   damage                81297  Consecration                   25426     0.9    33   30.3     770     33
+Fanleykz   heal                  85222  Light of Dawn               10854157    54.7   547    0.0   19843     16        12.2       62.9
+Fanleykz   heal                  53652  Beacon of Light              5068392    25.5   583    0.0    8694                9.7       71.4
+Fanleykz   heal                  19750  Flash of Light                768032     3.9    10   30.0   76803     10         0.0        8.6
+Fanleykz   heal                 431381  Dawnlight                     589840     3.0    96    0.0    6144
+Kevynkz    damage               217200  Barbed Shot                  3191033    25.6   155   49.0   20587     19        16.2       96.6
+Kevynkz    damage                   75  Auto Shot                    2646293    21.2    99   30.3   26730      4         8.8       91.4
+Kevynkz    damage               193455  Cobra Shot                   1696568    13.6    37   59.5   45853     37        11.6       86.2
+Kevynkz    damage  pet 42717     83381  Kill Command                 1316948    10.6    44   31.8   29931
+Kevynkz    damage  pet 42717    321538  Bloodshed                    1240719     9.9    57    0.0   21767
+Kevynkz    damage  pet 42717     17253  Bite                          821783     6.6    64   29.7   12840     68
+Kevynkz    damage  pet 42717   1264355  Wild Thrash                   579940     4.6    23   21.7   25215
+Kevynkz    damage  pet 42717    201754  Stomp                         421474     3.4    36   30.6   11708
+Kevynkz    damage  pet 42717    344572  Bestial Wrath                 316860     2.5     5   20.0   63372
+Kevynkz    damage  pet 42717         0  Melee                         241847     1.9    86   29.1    2812
+Jaysonkz   damage               468179  Rushing Wind Kick            1345374    71.9    24   16.7   56057                0.0       28.6
+Jaysonkz   damage               443038  Celestial Conduit             323527    17.3    10   30.0   32353
+Jaysonkz   damage               457917  Courage of the White Tiger    201561    10.8     4   25.0   50390                0.0       42.9
+Jaysonkz   absorb              1260681  Chi Cocoon                   2104322    23.3   159    0.0   13235
+Jaysonkz   heal                 119611  Renewing Mist                1780527    19.7   452   17.5    3939                9.9       57.1
+Jaysonkz   heal                 443039  Celestial Conduit            1671255    18.5    47    0.0   35559
+Jaysonkz   absorb               414143  Yu'lon's Grace                730594     8.1   127    0.0    5753                0.0       42.9
+Jaysonkz   heal                 388615  Restoral                      486625     5.4    37   13.5   13152      1
+Jaysonkz   heal                 191894  Gust of Mists                 457589     5.1    41   22.0   11161               10.1       71.4
+Jaysonkz   heal                 388024  Ancient Teachings             317149     3.5    99    0.0    3204                0.0       42.9
+Hrwarrkz   damage               335098  Crushing Blow                5080835    19.4    42   57.1  120972
+Hrwarrkz   damage               335100  Crushing Blow                2637306    10.1    42   64.3   62793
+Hrwarrkz   damage                96103  Raging Blow                  2378935     9.1    36   30.6   66082
+Hrwarrkz   damage                    0  Melee                        1962926     7.5   267   34.5    7352
+Hrwarrkz   damage               445579  Slayer's Strike              1954190     7.5    23   56.5   84965                8.2       52.4
+Hrwarrkz   damage               280849  Execute                      1835268     7.0    28   67.9   65545
+Hrwarrkz   damage                85384  Raging Blow                  1372937     5.3    36   47.2   38137
+Hrwarrkz   damage               446005  Reap the Storm               1353911     5.2    19   36.8   71258                0.0        4.8
+Hrwarrkz   damage               201363  Rampage                      1128004     4.3    60   58.3   18800
+Hrwarrkz   damage               201364  Rampage                       920040     3.5    60   51.7   15334
+Morgrenkz  damage  pet 237409        0  Melee                        4462017    49.2   403   25.3   11072
+Morgrenkz  damage                    0  Melee                        1435284    15.8   106   21.7   13540
+Morgrenkz  damage              1240996  Dread Plague                  521321     5.8    84   32.1    6206                8.2       80.0
+Morgrenkz  damage                47632  Death Coil                    433755     4.8    25   32.0   17350                0.0       46.7
+Morgrenkz  damage              1242172  Necrotic Coil                 416006     4.6    21   28.6   19810
+Morgrenkz  damage                55090  Scourge Strike                410860     4.5    32   31.2   12839     32         0.0       26.7
+Morgrenkz  damage               433895  Vampiric Strike               295819     3.3    12   16.7   24652     11
+Morgrenkz  damage  pet 26125         0  Melee                         225251     2.5    69   30.4    3265
+Morgrenkz  damage              1241171  Dread Plague (Erupt)          224193     2.5     5   40.0   44839
+Morgrenkz  damage               191587  Virulent Plague               221964     2.4    90   26.7    2466                0.0       26.7
+Zenetkz    damage               356995  Disintegrate                 1829058    42.6    60   23.3   30484     15        24.8       58.3
+Zenetkz    damage               361500  Living Flame                 1733371    40.4    25   16.0   69335
+Zenetkz    damage               357209  Fire Breath                   629965    14.7    59   23.7   10677
+Zenetkz    damage               362969  Azure Strike                   96213     2.2     6   33.3   16036      6
+Zenetkz    heal                 355941  Dream Breath                 1137194    42.5   192    0.0    5923
+Zenetkz    heal                 361509  Living Flame                  575589    21.5    14   28.6   41114
+Zenetkz    heal                1256581  Merithra's Blessing           368730    13.8    40    0.0    9218      8         6.3       75.0
+Zenetkz    heal                 366155  Reversion                     182474     6.8   182    0.0    1003     24         8.4       83.3
+Zenetkz    heal                 355916  Emerald Blossom               133710     5.0     7   28.6   19101      2
+Zenetkz    heal                 364343  Echo                          120496     4.5    17    0.0    7088     17
+Kozalkz    damage               356995  Disintegrate                 5142506    42.0   206   31.6   24964     39        52.2      100.0
+Kozalkz    damage               434481  Bombardments                 1335774    10.9    55   34.5   24287                8.0       87.5
+Kozalkz    damage               359077  Eternity Surge               1315888    10.8    43   27.9   30602
+Kozalkz    damage               361500  Living Flame                 1104491     9.0    46   26.1   24011
+Kozalkz    damage              1265804  Shattering Star              1037871     8.5    41   22.0   25314
+Kozalkz    damage               353759  Deep Breath                   720680     5.9    24   29.2   30028
+Kozalkz    damage               362969  Azure Strike                  578586     4.7    32   31.2   18081     24         0.0       12.5
+Kozalkz    damage               441172  Melt Armor                    527484     4.3    32   31.2   16484
+Kozalkz    damage               357209  Fire Breath                   474986     3.9    77   27.3    6169
+Wgwarrkz   damage               260798  Execute                      2642373    16.9    37   35.1   71415
+Wgwarrkz   damage                 7384  Overpower                    2199010    14.1    41   43.9   53634     40        10.1       66.7
+Wgwarrkz   damage               445579  Slayer's Strike              2108620    13.5    38   26.3   55490               10.4       85.2
+Wgwarrkz   damage                12294  Mortal Strike                2074251    13.3    40   22.5   51856     40        16.5      100.0
+Wgwarrkz   damage                    0  Melee                        1725414    11.0    89   27.0   19387
+Wgwarrkz   damage              1269383  Heroic Strike                1372094     8.8    18   50.0   76227     18         0.0       18.5
+Wgwarrkz   damage               446005  Reap the Storm                904456     5.8    21    9.5   43069                0.0        7.4
+Wgwarrkz   damage                 1464  Slam                          833451     5.3    23   34.8   36237     23
+Wgwarrkz   damage                50622  Bladestorm                    529258     3.4    24   16.7   22052
+Wgwarrkz   damage              1300660  Concussive Slam               526007     3.4    40   50.0   13150
+Wghuntkz   damage  pet 42722    259277  Kill Command                 2246119    25.7    46   47.8   48829
+Wghuntkz   damage               186270  Raptor Strike                1939433    22.2    61   36.1   31794     61        19.2      100.0
+Wghuntkz   damage                    0  Melee                        1395604    16.0    66   36.4   21146
+Wghuntkz   damage              1261215  Boomstick                     834276     9.5    17   35.3   49075                0.0       40.0
+Wghuntkz   damage               265157  Wildfire Bomb                 798307     9.1    22   31.8   36287
+Wghuntkz   damage               269747  Wildfire Bomb                 495636     5.7   112   38.4    4425
+Wghuntkz   damage  pet 42722     17253  Bite                          425328     4.9    53   34.0    8025     55
+Wghuntkz   damage              1266081  Moonlight Chakram             265530     3.0    14   28.6   18966
+Wghuntkz   damage  pet 42722         0  Melee                         237170     2.7    70   28.6    3388
+Wghuntkz   damage               193265  Hatchet Toss                  105889     1.2    15   40.0    7059     16
+Wgdruidkz  damage               194153  Starfire                     6468424    39.8   112   28.6   57754    102        17.5       66.7
+Wgdruidkz  damage                78674  Starsurge                    4550802    28.0    49   26.5   92874     49        24.8       94.4
+Wgdruidkz  damage               164812  Moonfire                     2918892    18.0   308   22.7    9477
+Wgdruidkz  damage               164815  Sunfire                      1296762     8.0   185   26.5    7010                0.0       44.4
+Wgdruidkz  damage               202497  Shooting Stars                560532     3.5    43   27.9   13036     44         9.7       77.8
+Wgdruidkz  damage               394047  Goldrinn's Fang               379989     2.3    16   31.2   23749
+Wgdruidkz  damage              1301742  Starfall                       69402     0.4    10   50.0    6940
+Wgdruidkz  damage                    0  Melee                           1108     0.0     1    0.0    1108
+Wgdruidkz  heal                 474683  Aessina's Renewal             136161   100.0     8    0.0   17020                6.7       50.0
+Wgmagekz   damage                 7268  Arcane Missiles              9527673    33.5   259   21.6   36786               31.9      100.0
+Wgmagekz   damage              1295924  Prismatic Bolt               7590529    26.7    23   21.7  330023     24        16.9       90.7
+Wgmagekz   damage                44425  Arcane Barrage               5135686    18.1    59   27.1   87046     53        21.3       97.7
+Wgmagekz   damage               153640  Arcane Orb                   1669987     5.9    71   21.1   23521
+Wgmagekz   damage                30451  Arcane Blast                 1360681     4.8    19   21.1   71615     19         7.9       74.4
+Wgmagekz   damage               210833  Touch of the Magi            1061828     3.7     2    0.0  530914                4.6       53.5
+Wgmagekz   damage               449569  Meteorite                     951370     3.3   136   26.5    6995                5.4       65.1
+Wgmagekz   damage               450499  Arcane Barrage                281340     1.0    22    0.0   12788
+Wgmagekz   damage               450461  Pyroblast                     264427     0.9    17    0.0   15555
+Wgmagekz   damage               453326  Arcane Surge                  175872     0.6     5    0.0   35174
+Anderskz   damage               117418  Fists of Fury                4235129    22.5    95   28.4   44580
+Anderskz   damage               185099  Rising Sun Kick              2781268    14.8    30   43.3   92709
+Anderskz   damage               107270  Spinning Crane Kick          2477828    13.2    70   30.0   35398                8.3       63.2
+Anderskz   damage               100784  Blackout Kick                1378679     7.3    43   16.3   32062     43         0.0       21.1
+Anderskz   damage               451839  Dual Threat                  1159399     6.2    15   40.0   77293                6.1       78.9
+Anderskz   damage               322109  Touch of Death               1018155     5.4     2    0.0  509078      2
+Anderskz   damage               100780  Tiger Palm                   1009749     5.4    47   12.8   21484     47         0.0        5.3
+Anderskz   damage                    0  Melee                         950124     5.0    60   31.7   15835
+Anderskz   damage               228649  Blackout Kick                 789525     4.2    83   26.5    9512
+Anderskz   damage               158221  Whirling Dragon Punch         743153     3.9    27   33.3   27524
+Argyllkz   damage               188196  Lightning Bolt               5254422    22.3    80   52.5   65680     82        16.8      100.0
+Argyllkz   damage               117014  Elemental Blast              4804815    20.4    20   50.0  240241     20        27.0       92.1
+Argyllkz   damage  pet 221177   447419  Lava Burst                   3526722    15.0   199  100.0   17722
+Argyllkz   damage               285452  Lava Burst                   2680007    11.4    55   94.5   48727
+Argyllkz   damage               188389  Flame Shock                  1922584     8.2   270   45.2    7121                0.0       36.8
+Argyllkz   damage                45284  Lightning Bolt Overload       973675     4.1    70   60.0   13910
+Argyllkz   damage               120588  Elemental Blast Overload      736159     3.1     7   71.4  105166
+Argyllkz   damage               285466  Lava Burst Overload           597925     2.5    35   91.4   17084
+Argyllkz   damage  pet 221177   447425  Chain Lightning               494356     2.1    28   21.4   17656
+Argyllkz   damage  pet 77942    269005  Stormfury                     412668     1.8    17   35.3   24275
+Joelkz     damage              1259790  Unstable Affliction          3867705    20.3   142   24.6   27237     39        20.7       88.2
+Joelkz     damage               445474  Wither                       3583504    18.8   253   24.9   14164
+Joelkz     damage                  980  Agony                        3567878    18.7   248   20.2   14387     21         9.9      100.0
+Joelkz     damage                48181  Haunt                        1851022     9.7    14   42.9  132216     14         9.8       82.4
+Joelkz     damage               445736  Blackened Soul               1618807     8.5    91   20.9   17789
+Joelkz     damage              1278047  Wrath of Nathreza            1561817     8.2    13   15.4  120140                0.0       11.8
+Joelkz     damage                  686  Shadow Bolt                   919203     4.8    41   24.4   22420     43         0.0       41.2
+Joelkz     damage              1257065  Dark Harvest                  912879     4.8    14   50.0   65206                0.0        5.9
+Joelkz     damage              1261153  Malefic Grasp                 626906     3.3    33   27.3   18997      9         0.0       29.4
+Joelkz     damage               446285  Malevolence                   306991     1.6     4   25.0   76748
+Gunnarkz   damage               383328  Final Verdict                4817224    23.9    73   41.1   65989     73        21.7      100.0
+Gunnarkz   damage               431380  Dawnlight                    3823339    19.0   162   47.5   23601
+Gunnarkz   damage               408385  Crusading Strikes            2473000    12.3   129   44.2   19171                8.3       80.7
+Gunnarkz   damage                24275  Hammer of Wrath              1710785     8.5    28   53.6   61099     24         0.0       19.3
+Gunnarkz   damage              1306923  Divine Arbiter               1651284     8.2    11   54.5  150117                0.0       42.1
+Gunnarkz   damage               184575  Blade of Justice             1125339     5.6    42   42.9   26794     42        14.9       96.5
+Gunnarkz   damage                20271  Judgment                     1082657     5.4    29   17.2   37333     26         0.0        7.0
+Gunnarkz   damage               383346  Expurgation                  1074257     5.3   104   44.2   10329     44
+Gunnarkz   damage                53385  Divine Storm                  874522     4.3    21   57.1   41644     15         0.0        1.8
+Gunnarkz   damage              1260251  Execution Sentence            326280     1.6     5   60.0   65256
+Korbankz   damage                47666  Penance                      1124932    31.9   115   24.3    9782
+Korbankz   damage                  585  Smite                         892465    25.3    57   19.3   15657     57        12.4      100.0
+Korbankz   damage                 8092  Mind Blast                    605235    17.2    10   40.0   60524     10         4.5       58.3
+Korbankz   damage               447448  Entropic Rift                 444362    12.6   143   21.7    3107    143
+Korbankz   damage                32379  Shadow Word: Death            221001     6.3     4   50.0   55250      4         0.0       25.0
+Korbankz   damage                  589  Shadow Word: Pain             191589     5.4    69   21.7    2777      6         9.8      100.0
+Korbankz   damage               132157  Holy Nova                      45628     1.3     3   33.3   15209      7
+Korbankz   damage                    0  Melee                            252     0.0     1    0.0     252
+Korbankz   absorb              1253593  Void Shield                  2326702    36.3   223    0.0   10434      3        26.9      100.0
+Korbankz   absorb                   17  Power Word: Shield           1868492    29.2   251    0.0    7444     26         0.0       25.0
+Elrondkz   damage                    0  Melee                         675696    19.6   101   30.7    6690
+Elrondkz   damage               389860  Sigil of Spite                391542    11.3     5   60.0   78308      4
+Elrondkz   damage               228478  Soul Cleave                   362064    10.5    28   21.4   12931
+Elrondkz   damage               225919  Fracture                      354842    10.3    38   36.8    9338
+Elrondkz   damage               225921  Fracture                      343294     9.9    38   31.6    9034
+Elrondkz   damage               258922  Immolation Aura               331395     9.6   152   44.7    2180
+Elrondkz   damage               212105  Fel Devastation               310757     9.0    71   36.6    4377
+Elrondkz   damage               204598  Sigil of Flame                262911     7.6    45   22.2    5842      8
+Elrondkz   damage               204021  Fiery Brand                   169284     4.9     4   50.0   42321      4         0.0       14.3
+Elrondkz   damage               207771  Fiery Brand                   111365     3.2    32   40.6    3480
+Keelorkz   damage              1246949  Shatter                      9540702    53.0   683   37.8   13969               25.8      100.0
+Keelorkz   damage               228600  Glacial Spike                2908311    16.1    15   33.3  193887
+Keelorkz   damage               205021  Ray of Frost                 2721464    15.1    32   31.2   85046      4        10.9       53.8
+Keelorkz   damage               228598  Ice Lance                    2540764    14.1   150   22.7   16938
+Keelorkz   damage               190357  Blizzard                      301867     1.7    46   21.7    6562     22
+Maddoxkz   damage                86392  Main Gauche                  3987192    34.4   182   25.8   21908               10.8       66.7
+Maddoxkz   damage                 2098  Dispatch                     2515699    21.7    71   19.7   35432     71        11.8      100.0
+Maddoxkz   damage                    0  Melee                        1748256    15.1   214   34.1    8169
+Maddoxkz   damage               185763  Pistol Shot                  1739749    15.0   117   43.6   14870     39         9.9       83.3
+Maddoxkz   damage               193315  Sinister Strike               706769     6.1    77   26.0    9179     77         0.0       16.7
+Maddoxkz   damage               315341  Between the Eyes              463409     4.0     6   50.0   77235      6        14.7       83.3
+Maddoxkz   damage               197834  Sinister Strike               338130     2.9    39   15.4    8670
+Maddoxkz   damage                 8680  Wound Poison                  108071     0.9   183   31.7     591
+Beneskz    damage               383328  Final Verdict                4567379    23.3    67   41.8   68170     67        21.7      100.0
+Beneskz    damage               431380  Dawnlight                    3780821    19.3   166   51.2   22776
+Beneskz    damage               408385  Crusading Strikes            2295343    11.7   126   38.1   18217                8.3       80.7
+Beneskz    damage              1306923  Divine Arbiter               1972391    10.0    16   25.0  123274                0.0       42.1
+Beneskz    damage                24275  Hammer of Wrath              1478864     7.5    22   59.1   67221     18         0.0       19.3
+Beneskz    damage                20271  Judgment                     1318779     6.7    29   37.9   45475     26         0.0        7.0
+Beneskz    damage               184575  Blade of Justice             1050681     5.4    40   40.0   26267     40        14.9       96.5
+Beneskz    damage                53385  Divine Storm                 1016492     5.2    23   56.5   44195     19         0.0        1.8
+Beneskz    damage               383346  Expurgation                   951845     4.8   103   36.9    9241     41
+Beneskz    damage               406957  Judgment                      315306     1.6     9   55.6   35034
+Gregorykz  damage               185358  Arcane Shot                  3413058    20.5    77   41.6   44325     77         8.7       92.9
+Gregorykz  damage                19434  Aimed Shot                   3362406    20.2    33   42.4  101891     33        19.9      100.0
+Gregorykz  damage                   75  Auto Shot                    3208761    19.3    97   61.9   33080      7         0.0       14.3
+Gregorykz  damage               257045  Rapid Fire                   2598912    15.6   176   38.1   14767    178        12.7       92.9
+Gregorykz  damage               212431  Explosive Shot               1306085     7.8    35   37.1   37317      8        12.9      100.0
+Gregorykz  damage                56641  Steady Shot                  1202671     7.2    30   33.3   40089     30
+Gregorykz  damage               269576  Master Marksman               628920     3.8    68    0.0    9249    139         0.0       35.7
+Gregorykz  damage               257620  Multi-Shot                    447142     2.7    19   31.6   23534      9
+Gregorykz  damage                53351  Kill Shot                     228056     1.4     4    0.0   57014      4
+Gregorykz  damage  pet 42717     17253  Bite                          152012     0.9    47   29.8    3234     51
+
+Deaths
+no rows
+
+Encounter notes (boss script lines, raid cooldowns)
+t     key                 value  text
+0:00  stage                 0.0  pull -> Stage One at 100.0% health, energy 0
+0:00  cooldown          32182.0  Argyllkz (dps) Heroism
+0:00  cooldown          19574.0  Kevynkz (dps) Bestial Wrath
+0:03  rite                  5.0  Soulcoil Ignition in Stage One, energy 0 -> 5
+0:04  rite                 10.0  Soulcoil Ignition in Stage One, energy 5 -> 10
+0:05  rite                 15.0  Soulcoil Ignition in Stage One, energy 10 -> 15
+0:06  rite                 20.0  Soulcoil Ignition in Stage One, energy 15 -> 20
+0:07  rite                 25.0  Soulcoil Ignition in Stage One, energy 20 -> 25
+0:08  cooldown          79206.0  Argyllkz (dps) Spiritwalker's Grace
+0:10  cooldown           1719.0  Hrwarrkz (dps) Recklessness
+0:12  cooldown          31884.0  Fanleykz (healer) Avenging Wrath
+0:13  cooldown         288613.0  Gregorykz (dps) Trueshot
+0:13  cooldown         102560.0  Wgdruidkz (dps) Incarnation: Chosen of Elune
+0:13  cooldown         102560.0  Sarsamkz (dps) Incarnation: Chosen of Elune
+0:14  cooldown         375087.0  Kozalkz (dps) Dragonrage
+0:19  cooldown         114050.0  Argyllkz (dps) Ascendance
+0:21  essence_rend          1.0  dispelled on Argyllkz, 33.5 yd from the well
+0:21  cooldown         205180.0  Joelkz (dps) Summon Darkglare
+0:21  cooldown         205180.0  Yveskz (dps) Summon Darkglare
+0:22  essence_rend          1.0  dispelled on Agdemkz, 36.3 yd from the well
+0:23  cooldown          31884.0  Gunnarkz (dps) Avenging Wrath
+0:23  cooldown          31884.0  Beneskz (dps) Avenging Wrath
+0:25  cooldown         107574.0  Halseykz (tank) Avatar
+0:27  essence_rend          1.0  dispelled on Hrwarrkz, 37.8 yd from the well
+0:30  cooldown          19574.0  Kevynkz (dps) Bestial Wrath
+0:31  cooldown          31821.0  Fanleykz (healer) Aura Mastery
+0:34  cooldown         370553.0  Kozalkz (dps) Tip the Scales
+0:35  essence_rend          0.0  expired on Halseykz, 27.8 yd from the well
+0:37  cooldown         388615.0  Jaysonkz (healer) Restoral
+0:45  cooldown         443028.0  Jaysonkz (healer) Celestial Conduit
+0:52  cooldown           1719.0  Hrwarrkz (dps) Recklessness
+1:00  cooldown          19574.0  Kevynkz (dps) Bestial Wrath
+1:01  essence_rend          1.0  dispelled on Keelorkz, 35.5 yd from the well
+1:02  essence_rend          1.0  dispelled on Wghuntkz, 33.4 yd from the well
+1:02  essence_rend          1.0  dispelled on Elrondkz, 38.9 yd from the well
+1:02  essence_rend          1.0  dispelled on Zenetkz, 35.5 yd from the well
+1:03  cooldown         357210.0  Kozalkz (dps) Deep Breath
+1:06  cooldown          51690.0  Maddoxkz (dps) Killing Spree
+1:11  cooldown            633.0  Fanleykz (healer) Lay on Hands
+1:13  cooldown        1249625.0  Anderskz (dps) Zenith
+1:13  cooldown          13750.0  Maddoxkz (dps) Adrenaline Rush
+1:13  cooldown         107574.0  Wgwarrkz (dps) Avatar
+1:13  cooldown         123904.0  Anderskz (dps) Invoke Xuen, the White Tiger
+1:14  cooldown         443028.0  Anderskz (dps) Celestial Conduit
+1:14  cooldown          42650.0  Morgrenkz (dps) Army of the Dead
+1:15  stage                25.0  Stage One -> Intermission at 50.0% health, energy 25
+1:17  cooldown         446035.0  Wgwarrkz (dps) Bladestorm
+1:17  cooldown        1250646.0  Wghuntkz (dps) Takedown
+1:18  cooldown         446035.0  Hrwarrkz (dps) Bladestorm
+1:22  cooldown         365350.0  Wgmagekz (dps) Arcane Surge
+1:23  cooldown          31884.0  Gunnarkz (dps) Avenging Wrath
+1:23  cooldown          31884.0  Beneskz (dps) Avenging Wrath
+1:27  cooldown          79206.0  Argyllkz (dps) Spiritwalker's Grace
+1:29  cooldown         107574.0  Halseykz (tank) Avatar
+1:30  cooldown          19574.0  Kevynkz (dps) Bestial Wrath
+1:38  cooldown           1719.0  Hrwarrkz (dps) Recklessness
+1:45  cooldown         363534.0  Zenetkz (healer) Rewind
+1:48  hungering_pyre       12.0  12 soaker(s), Slithering Flame on 13 player(s)
+1:51  cooldown          98008.0  Agdemkz (healer) Spirit Link Totem
+1:54  cooldown         322109.0  Anderskz (dps) Touch of Death
+2:00  cooldown          19574.0  Kevynkz (dps) Bestial Wrath
+2:12  cooldown          31884.0  Fanleykz (healer) Avenging Wrath
+2:13  cooldown         288613.0  Gregorykz (dps) Trueshot
+2:13  cooldown         102560.0  Wgdruidkz (dps) Incarnation: Chosen of Elune
+2:13  cooldown         102560.0  Sarsamkz (dps) Incarnation: Chosen of Elune
+2:14  cooldown         375087.0  Kozalkz (dps) Dragonrage
+2:19  cooldown         114050.0  Argyllkz (dps) Ascendance
+2:21  cooldown           1719.0  Hrwarrkz (dps) Recklessness
+2:23  cooldown         205180.0  Joelkz (dps) Summon Darkglare
+2:23  cooldown          31884.0  Gunnarkz (dps) Avenging Wrath
+2:23  cooldown          31884.0  Beneskz (dps) Avenging Wrath
+2:24  cooldown        1277933.0  Maddoxkz (dps) Preparation
+2:24  cooldown         205180.0  Yveskz (dps) Summon Darkglare
+2:31  cooldown          19574.0  Kevynkz (dps) Bestial Wrath
+2:34  stage                25.0  Intermission -> Stage Two at 42.7% health, energy 25
+2:38  cooldown         107574.0  Halseykz (tank) Avatar
+2:38  cooldown         370553.0  Kozalkz (dps) Tip the Scales
+2:43  cooldown        1249625.0  Anderskz (dps) Zenith
+2:43  cooldown         107574.0  Wgwarrkz (dps) Avatar
+2:43  cooldown         123904.0  Anderskz (dps) Invoke Xuen, the White Tiger
+2:44  cooldown         443028.0  Anderskz (dps) Celestial Conduit
+2:45  cooldown          42650.0  Morgrenkz (dps) Army of the Dead
+2:47  cooldown         446035.0  Wgwarrkz (dps) Bladestorm
+2:47  cooldown        1250646.0  Wghuntkz (dps) Takedown
+2:52  rite                 10.0  Invoke in Stage Two, energy 5 -> 10
+2:55  cooldown         365350.0  Wgmagekz (dps) Arcane Surge
+3:01  cooldown          19574.0  Kevynkz (dps) Bestial Wrath
+3:13  cooldown          79206.0  Argyllkz (dps) Spiritwalker's Grace
+3:13  cooldown         357210.0  Kozalkz (dps) Deep Breath
+3:15  cooldown           1719.0  Hrwarrkz (dps) Recklessness
+3:16  cooldown         446035.0  Hrwarrkz (dps) Bladestorm
+3:23  cooldown          31884.0  Gunnarkz (dps) Avenging Wrath
+3:23  cooldown          31884.0  Beneskz (dps) Avenging Wrath
+3:27  cooldown         322109.0  Anderskz (dps) Touch of Death
+3:31  cooldown          19574.0  Kevynkz (dps) Bestial Wrath
+3:31  cooldown         187827.0  Elrondkz (tank) Metamorphosis
+3:31  cooldown          31821.0  Fanleykz (healer) Aura Mastery
+3:38  essence_rend          1.0  dispelled on Argyllkz, 35.6 yd from the well
+3:39  essence_rend          1.0  dispelled on Anderskz, 30.9 yd from the well
+3:40  rite                 36.0  Invoke in Stage Two, energy 31 -> 36
+3:40  cooldown         443028.0  Jaysonkz (healer) Celestial Conduit
+3:41  essence_rend          1.0  dispelled on Wgwarrkz, 25.0 yd from the well
+3:45  essence_rend          1.0  dispelled on Kozalkz, 24.7 yd from the well
+3:49  cooldown          51690.0  Maddoxkz (dps) Killing Spree
+3:52  cooldown           1719.0  Hrwarrkz (dps) Recklessness
+3:56  cooldown         107574.0  Halseykz (tank) Avatar
+
+Encounter note counts
+key              n
+cooldown        83
+essence_rend    12
+hungering_pyre   1
+rite             7
+stage            3
+
+Targets
+ entry  name                     max_health  health_lost  damage_all  damage_players  players%  all/lost  killed
+259927  Nek'zali the Soulcoiler   223019344    223019344   223019344       223019344     100.0       1.0       1
+263050  Echo of Jawae              42934292     42934292    42934292        42934292     100.0       1.0       1
+263050  Echo of Jawae              42934292     42934292    42934292        42934292     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1529900     1529900         1529900     100.0       1.0       0
+261509  Restless Amani              1908191      1424606     1424606         1424606     100.0       1.0       0
+261509  Restless Amani              1908191      1256371     1256371         1256371     100.0       1.0       0
+261509  Restless Amani              1908191       702839      702839          702839     100.0       1.0       0
+259417  Lady Liadrin                1852613            0      593104               0       0.0                 0
+261509  Restless Amani              1908191       102564      102564          102564     100.0       1.0       0
+261509  Restless Amani              1908191         9611        9611            9611     100.0       1.0       0
+261509  Restless Amani              1908191         1537        1537            1537     100.0       1.0       0
+
+check: health lost over the targets 332997266, damage_all 333590370, damage_players 332997266; player damage rows (amount only, absorbs and overkill excluded) 332997266
+reference: Warcraft Logs encounter 3470 difficulty 1, 30 kill fights; 2 live queries, 95 cached; 1.0 points
+(times PST (America/Los_Angeles; --utc for UTC); the rows: tools/telemetry/telemetry slice-i1385-r57 encounter 1 --json)
