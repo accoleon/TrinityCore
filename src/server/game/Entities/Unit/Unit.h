@@ -995,6 +995,8 @@ class TC_GAME_API Unit : public WorldObject
         float GetUnitBlockChance(WeaponAttackType attType, Unit const* victim) const;
         float GetUnitMissChance() const;
         float GetUnitCriticalChanceDone(WeaponAttackType attackType) const;
+        // The player whose critical strike chance a player-owned pet, guardian or totem strikes with; nullptr otherwise.
+        Player const* GetCritChanceOwner() const;
         float GetUnitCriticalChanceTaken(Unit const* attacker, WeaponAttackType attackType, float critDone) const;
         float GetUnitCriticalChanceAgainst(WeaponAttackType attackType, Unit const* victim) const;
         float GetMechanicResistChance(SpellInfo const* spellInfo) const;
