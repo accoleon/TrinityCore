@@ -271,9 +271,9 @@ namespace
     char const* const PROBLEM_STEP_KILLS_BOT = "step_kills_bot";
 
     /// A death to one of the step's objective creatures while that creature still had this much of its health is a
-    /// fight the bot lost by more than half: the creature resets on its evade and the revived bot is no stronger, so
+    /// fight the bot lost by a wide margin: the creature resets on its evade and the revived bot is no stronger, so
     /// the same fight is lost again.
-    constexpr float OUTMATCHED_TARGET_HP_PCT = 50.0f;
+    constexpr float OUTMATCHED_TARGET_HP_PCT = 25.0f;
     /// How many such deaths, with no objective progress in between, end the step: the first can be a pull spoiled by
     /// adds, the second is the same fight lost again.
     constexpr uint32 OUTMATCHED_GIVEUP_COUNT = 2;
@@ -4034,26 +4034,54 @@ void BotQuestMgr::CloseRetreat(Player* bot, char const* endedBy)
 
 void BotQuestMgr::NoteBotKilled(Player* bot, Unit* killer)
 {
-    if (!bot || !killer || killer == bot || killer->GetTypeId() != TYPEID_UNIT || !killer->IsAlive())
+    if (!bot || !killer || killer == bot || !killer->IsAlive())
+        return;
+    Creature const* const creature = killer->ToCreature();
+    if (!creature)
         return;
 
     State* const stp = FindState(bot->GetGUID());
-    if (!stp)
+    if (!stp || !stp->Route || stp->Step >= stp->Route->Steps.size())
         return;
     State& state = *stp;
+    BotGuideStep const& step = state.Route->Steps[state.Step];
 
-    uint32 const entry = killer->GetEntry();
-    BotTargetHints const& hints = state.LayerHints;
-    if (hints.Step != state.Step || std::ranges::find(hints.Entries, entry) == hints.Entries.end())
+    // An objective creature of the step: one the target layer was handed, one the row names, or the creature an open
+    // kill objective of the step's quest counts (itself or its kill credit).
+    uint32 const entry = creature->GetEntry();
+    bool objective = std::ranges::find(state.LayerHints.Entries, entry) != state.LayerHints.Entries.end();
+    if (!objective)
+    {
+        std::vector<uint32> const named = step.NpcEntries();
+        objective = std::ranges::find(named, entry) != named.end();
+    }
+    uint32 const questId = ResolveStepQuest(state, step);
+    if (!objective && questId && bot->GetQuestStatus(questId) == QUEST_STATUS_INCOMPLETE)
+        if (Quest const* const quest = sObjectMgr->GetQuestTemplate(questId))
+        {
+            CreatureTemplate const* const cInfo = creature->GetCreatureTemplate();
+            for (QuestObjective const& o : quest->GetObjectives())
+            {
+                if (o.Type != QUEST_OBJECTIVE_MONSTER || o.ObjectID <= 0 || IsGuideQuestObjectiveDone(bot, questId, o))
+                    continue;
+                uint32 const credit = uint32(o.ObjectID);
+                if (credit == entry || std::ranges::find(cInfo->KillCredit, credit) != std::end(cInfo->KillCredit))
+                {
+                    objective = true;
+                    break;
+                }
+            }
+        }
+    if (!objective)
         return;
 
-    float const hpPct = killer->GetHealthPct();
+    float const hpPct = creature->GetHealthPct();
     if (hpPct < OUTMATCHED_TARGET_HP_PCT)
         return;
 
     ++state.OutmatchedDeaths;
     state.OutmatchedEntry = entry;
-    state.OutmatchedName = killer->GetName();
+    state.OutmatchedName = creature->GetName();
     state.OutmatchedHpPct = hpPct;
 }
 
