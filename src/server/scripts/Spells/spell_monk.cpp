@@ -3437,6 +3437,43 @@ class spell_monk_celestial_conduit_talent : public AuraScript
     static constexpr uint32 InvokeXuen = 123904;
 };
 
+// 123904 - Invoke Xuen, the White Tiger
+// "Xuen attacks your primary target, and strikes 3 enemies within $123996A1 yards every $123999t1 sec with Tiger Lightning": the
+// summoned Xuen 63508 has no script of its own, so its driver 123999 (periodic 123996, 3 targets) is applied here with the monk as
+// the original caster.
+class spell_monk_invoke_xuen : public SpellScript
+{
+    static constexpr uint32 XuenEntry = 63508;
+    static constexpr uint32 CracklingTigerLightningDriver = 123999;
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ CracklingTigerLightningDriver });
+    }
+
+    void HandleAfterCast() const
+    {
+        Unit* monk = GetCaster();
+        std::list<TempSummon*> xuens;
+        monk->GetAllMinionsByEntry(xuens, XuenEntry);
+        for (TempSummon* xuen : xuens)
+        {
+            if (xuen->HasAura(CracklingTigerLightningDriver))
+                continue;
+            CastSpellExtraArgs args(TRIGGERED_FULL_MASK);
+            args.SetOriginalCaster(monk->GetGUID());
+            xuen->CastSpell(xuen, CracklingTigerLightningDriver, args);
+            TC_LOG_INFO("spells.cast", "MonkWindwalker: Invoke Xuen 123904 of {}: Xuen {} drives Crackling Tiger Lightning 123999 ({})",
+                monk->GetName(), xuen->GetGUID().GetCounter(), xuen->HasAura(CracklingTigerLightningDriver) ? "applied" : "missing");
+        }
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_monk_invoke_xuen::HandleAfterCast);
+    }
+};
+
 // 443591 - Unity Within ("call upon all of the August Celestials at once to assist you at $s1% effectiveness", EFFECT_0 200)
 // The assists are the hero tree's own celestial effects the monk knows: Xuen's claw (Courage of the White Tiger 443087, then
 // Strength of the Black Ox 443110's 443112), Yu'lon's Heart of the Jade Serpent 443421 (443294's 8 s) and Chi-Ji's Swiftness 443569.
@@ -4532,6 +4569,81 @@ class spell_monk_touch_of_death : public SpellScript
     }
 };
 
+// 152175 - Whirling Dragon Punch
+// The cast strikes the target with 451767; the channel's periodic dummy (EFFECT_0, 250 ms) strikes the enemies around the monk with
+// 158221 on its first three ticks (SimulationCraft's midnight monk module: ticks 0, 1, 2, never the last).
+class spell_monk_whirling_dragon_punch : public SpellScript
+{
+    static constexpr uint32 SingleTargetStrike = 451767;
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SingleTargetStrike });
+    }
+
+    void HandleAfterCast() const
+    {
+        if (Unit* target = GetExplTargetUnit())
+            GetCaster()->CastSpell(target, SingleTargetStrike, CastSpellExtraArgsInit{ .TriggerFlags = TRIGGERED_FULL_MASK, .TriggeringSpell = GetSpell() });
+        else if (Unit* victim = GetCaster()->GetVictim())
+            GetCaster()->CastSpell(victim, SingleTargetStrike, CastSpellExtraArgsInit{ .TriggerFlags = TRIGGERED_FULL_MASK, .TriggeringSpell = GetSpell() });
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_monk_whirling_dragon_punch::HandleAfterCast);
+    }
+};
+
+class spell_monk_whirling_dragon_punch_aura : public AuraScript
+{
+    static constexpr uint32 AreaStrike = 158221;
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ AreaStrike });
+    }
+
+    void HandleTick(AuraEffect const* aurEff) const
+    {
+        if (aurEff->GetTickNumber() > 3)
+            return;
+        if (Unit* caster = GetCaster())
+            caster->CastSpell(caster, AreaStrike, CastSpellExtraArgsInit{ .TriggerFlags = TRIGGERED_FULL_MASK });
+    }
+
+    void Register() override
+    {
+        OnEffectPeriodic += AuraEffectPeriodicFn(spell_monk_whirling_dragon_punch_aura::HandleTick, EFFECT_0, SPELL_AURA_PERIODIC_DUMMY);
+    }
+};
+
+// 158221 - Whirling Dragon Punch (area strike): "reduced beyond $152175s1 targets", square root of $s1 / n past the cap when the
+// spell carries no SqrtDamageAndHealingDiminishing of its own.
+class spell_monk_whirling_dragon_punch_area : public SpellScript
+{
+    void FilterTargets(std::list<WorldObject*>& targets)
+    {
+        uint32 const limit = uint32(std::max(1, sSpellMgr->AssertSpellInfo(WindwalkerSpells::WhirlingDragonPunch, DIFFICULTY_NONE)->GetEffect(EFFECT_0).CalcValueAsInt()));
+        _sqrt = 1.0f;
+        if (targets.size() > limit && !GetSpellInfo()->SqrtDamageAndHealingDiminishing.MaxTargets)
+            _sqrt = std::sqrt(float(limit) / float(targets.size()));
+    }
+
+    void Calc(SpellEffectInfo const& /*effInfo*/, Unit const* /*victim*/, int32& /*amount*/, int32& /*flatMod*/, float& pctMod) const
+    {
+        pctMod *= _sqrt;
+    }
+
+    void Register() override
+    {
+        OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(spell_monk_whirling_dragon_punch_area::FilterTargets, EFFECT_0, TARGET_UNIT_DEST_AREA_ENEMY);
+        CalcDamage += SpellCalcDamageFn(spell_monk_whirling_dragon_punch_area::Calc);
+    }
+
+    float _sqrt = 1.0f;
+};
+
 // 443127 - Strength of the Black Ox (Niuzao's stomp)
 // "dealing $443127s1 damage to nearby enemies, reduced beyond $443110s2 targets": square root of $s2 / n past the cap when the spell
 // carries no SqrtDamageAndHealingDiminishing of its own.
@@ -4576,7 +4688,8 @@ class spell_monk_zenith : public SpellScript
             if (AuraEffect const* avatar = caster->GetAuraEffect(SPELL_MONK_YULONS_AVATAR, EFFECT_0))
                 if (AuraEffect const* effectiveness = caster->GetAuraEffect(SPELL_MONK_YULONS_AVATAR, EFFECT_1))
                     HeartOfTheJadeSerpent(caster, avatar->GetAmountAsInt(), effectiveness->GetAmountAsInt(), "Yu'lon's Avatar 1262667 Zenith 1249625");
-        if (caster->HasAura(ZenithStompTalent))
+        // The talent spell carries no passive attribute, so a learned Zenith Stomp is a known spell, not an aura.
+        if (caster->HasAura(ZenithStompTalent) || (caster->IsPlayer() && caster->ToPlayer()->HasSpell(ZenithStompTalent)))
             caster->CastSpell(caster, WindwalkerSpells::ZenithStomp, CastSpellExtraArgsInit{
                 .TriggerFlags = TRIGGERED_FULL_MASK,
                 .TriggeringSpell = GetSpell()
@@ -4727,6 +4840,9 @@ void AddSC_monk_spell_scripts()
     RegisterSpellScript(spell_monk_whirling_dragon_punch_enabler);
     RegisterSpellScript(spell_monk_improved_touch_of_death);
     RegisterSpellScript(spell_monk_touch_of_death);
+    RegisterSpellScript(spell_monk_invoke_xuen);
+    RegisterSpellAndAuraScriptPair(spell_monk_whirling_dragon_punch, spell_monk_whirling_dragon_punch_aura);
+    RegisterSpellScript(spell_monk_whirling_dragon_punch_area);
     RegisterSpellScript(spell_monk_strength_of_the_black_ox_stomp);
     RegisterSpellScript(spell_monk_zenith);
     RegisterSpellScript(spell_monk_blackout_kick);
