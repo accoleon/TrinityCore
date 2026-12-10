@@ -3360,6 +3360,7 @@ bool BotDungeonMgr::TryNavLinkApproach(Player* bot, float tx, float ty, float tz
     NavLink const* best = nullptr;
     bool bestLong = false;
     std::string useRefusal;   // Why the last `use` link considered was refused (the `stalled` ask's row)
+    std::string mouthRefusals;   // Why each mouth in reach was refused (the `none` row)
     float bestFarGap = 0.0f, bestWalk = 0.0f;
     float nX = 0.0f, nY = 0.0f, nZ = 0.0f, fX = 0.0f, fY = 0.0f, fZ = 0.0f;
     uint32 considered = 0;
@@ -3384,10 +3385,14 @@ bool BotDungeonMgr::TryNavLinkApproach(Player* bot, float tx, float ty, float tz
         PathGenerator farSide(bot);
         farSide.CalculatePath(ox, oy, oz, tx, ty, tz);
         if (farSide.GetPathType() & (PATHFIND_NOPATH | PATHFIND_FARFROMPOLY_START | PATHFIND_NOT_USING_PATH))
+        {
+            mouthRefusals += Trinity::StringFormat(" link{}:far_type:{}", link.Id, uint32(farSide.GetPathType()));
             return;
+        }
         float const farGap = gap(farSide.GetActualEndPosition(), tx, ty, tz);
         if (farGap >= ownGap - BOT_DUNGEON_NAV_APPROACH_GAIN_YARDS || (best && farGap >= bestFarGap))
         {
+            mouthRefusals += Trinity::StringFormat(" link{}:far_gap:{:.0f}>=own_gap:{:.0f}", link.Id, farGap, ownGap);
             if (link.UseType)
                 useRefusal = Trinity::StringFormat("link{}:far_gap:{:.0f}>=own_gap:{:.0f}", link.Id, farGap, ownGap);
             return;
@@ -3407,6 +3412,7 @@ bool BotDungeonMgr::TryNavLinkApproach(Player* bot, float tx, float ty, float tz
             PathType const mouthType = toMouth.GetPathType();
             if (!link.UseType || !(mouthType & PATHFIND_INCOMPLETE) || (mouthType & (PATHFIND_NOPATH | PATHFIND_NOT_USING_PATH)))
             {
+                mouthRefusals += Trinity::StringFormat(" link{}:to_mouth_type:{}", link.Id, uint32(mouthType));
                 if (link.UseType)
                     useRefusal = Trinity::StringFormat("link{}:to_mouth_type:{}", link.Id, uint32(mouthType));
                 return;
@@ -3437,9 +3443,10 @@ bool BotDungeonMgr::TryNavLinkApproach(Player* bot, float tx, float ty, float tz
 
     if (!best)
     {
-        if (reason && std::string(reason) == "stalled")
+        if (reason && (std::string(reason) == "stalled" || std::string(reason) == "guide"))
             BotEvent("Travel", "navlink", "approach").Bot(bot).Str("via", "dungeon").Str("result", "none").Str("reason", reason)
                 .UInt("own_path_type", uint32(ownType)).Real("own_gap", ownGap).UInt("mouths", considered).Str("use_refusal", useRefusal)
+                .Bool("stranded", stranded).Bool("capped", capped).Str("mouth_refusals", mouthRefusals)
                 .Real("target_x", tx).Real("target_y", ty).Real("target_z", tz).Emit();
         return false;
     }
@@ -7614,6 +7621,14 @@ bool BotDungeonMgr::AdvanceRoute(Player* bot, Run& run, uint32 now, bool movemen
     // route then continues on the far side.
     if (TryNavLinkCross(bot, anchorX, anchorY, destZ, "route"))
         return true;
+
+    // Outside every mouth, a walk that dead-ends short of the anchor goes to the near mouth of a link whose far side ends
+    // nearer it, as the guide walk does (the tomb's floor to the west bridge toward Sszorak).
+    if (TryNavLinkApproach(bot, anchorX, anchorY, destZ, "route"))
+    {
+        run.RouteMoveKeySet = false;
+        return true;
+    }
 
     bool const samePath = run.RouteMoveKeySet && run.RouteMoveKey == key
         && bot->GetMotionMaster()->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == POINT_MOTION_TYPE;
