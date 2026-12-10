@@ -7331,6 +7331,7 @@ bool BotDungeonMgr::AdvanceRoute(Player* bot, Run& run, uint32 now, bool movemen
     std::string source;
     ObjectGuid::LowType key = 0;
     bool keyIsRow = false;
+    bool skipRows = false;
 
     // A guided run whose guide has ended with an encounter of this instance still to fight (a kill step given up on
     // the way to its boss) walks to that boss first: the authored route's rows lead through the whole instance, back
@@ -7370,9 +7371,25 @@ bool BotDungeonMgr::AdvanceRoute(Player* bot, Run& run, uint32 now, bool movemen
                         source = "boss_left";
                         key = boss->GetSpawnId();
                     }
+                    else
+                    {
+                        // A boss the walk gave up on leaves the spawn-anchor fill to carry the party toward it creature by
+                        // creature: the authored rows lead back past the bosses a raid finder wing does not hold.
+                        for (BotMapSpawnPoint const& spawn : GetMapSpawnPoints(run.MapId))
+                        {
+                            if (!run.RouteSkippedSpawns.count(spawn.SpawnId))
+                                continue;
+                            Optional<uint32> const bossId = script->GetBossIdOfCreatureEntry(spawn.Entry);
+                            if (bossId && script->GetBossState(*bossId) != DONE)
+                            {
+                                skipRows = true;
+                                break;
+                            }
+                        }
+                    }
                 }
 
-    if (std::vector<BotInstanceRoutePoint> const* rows = key ? nullptr : sBotGuideMgr->GetInstanceRoute(run.MapId))
+    if (std::vector<BotInstanceRoutePoint> const* rows = (key || skipRows) ? nullptr : sBotGuideMgr->GetInstanceRoute(run.MapId))
     {
         for (BotInstanceRoutePoint const& row : *rows)
         {
