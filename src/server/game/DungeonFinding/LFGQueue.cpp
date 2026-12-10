@@ -395,42 +395,70 @@ uint8 LFGQueue::FindRaidGroups()
             uint8 numLfgGroups = 0;
             ObjectGuid lfgGroup;
 
-            for (ObjectGuid const& entry : raidEntries)
+            auto fill = [&](GuidList const& order)
             {
-                LfgQueueData const& queueData = QueueDataStore[entry];
-                if (!queueData.dungeons.count(wingId) || players + queueData.roles.size() > raidSize)
-                    continue;
-
-                bool const isLfgGroup = sLFGMgr->IsLfgGroup(entry);
-                if (isLfgGroup && numLfgGroups)
-                    continue;                              // one existing LFG group per proposal
-
-                bool fits = true;
-                for (auto const& [member, role] : queueData.roles)
-                    for (auto const& [seated, seatedRole] : bucketRoles)
-                        if (member == seated || sLFGMgr->HasIgnore(member, seated))
-                            fits = false;
-                if (!fits)
-                    continue;
-
-                LfgRolesMap trial = bucketRoles;
-                trial.insert(queueData.roles.begin(), queueData.roles.end());
-                if (!LFGMgr::CheckRaidRoles(trial, wing->tanksNeeded, wing->healersNeeded, wing->dpsNeeded, false))
-                    continue;
-
-                bucket.push_back(entry);
-                bucketRoles.insert(queueData.roles.begin(), queueData.roles.end());
-                for (auto const& [member, role] : queueData.roles)
-                    bucketGroups[member] = entry.IsParty() ? entry : ObjectGuid::Empty;
-                players += queueData.roles.size();
-                if (isLfgGroup)
+                bucket.clear();
+                bucketRoles.clear();
+                bucketGroups.clear();
+                players = 0;
+                numLfgGroups = 0;
+                lfgGroup.Clear();
+                for (ObjectGuid const& entry : order)
                 {
-                    lfgGroup = entry;
-                    ++numLfgGroups;
-                }
+                    LfgQueueData const& queueData = QueueDataStore[entry];
+                    if (!queueData.dungeons.count(wingId) || players + queueData.roles.size() > raidSize)
+                        continue;
 
-                if (players == raidSize)
-                    break;
+                    bool const isLfgGroup = sLFGMgr->IsLfgGroup(entry);
+                    if (isLfgGroup && numLfgGroups)
+                        continue;                              // one existing LFG group per proposal
+
+                    bool fits = true;
+                    for (auto const& [member, role] : queueData.roles)
+                        for (auto const& [seated, seatedRole] : bucketRoles)
+                            if (member == seated || sLFGMgr->HasIgnore(member, seated))
+                                fits = false;
+                    if (!fits)
+                        continue;
+
+                    LfgRolesMap trial = bucketRoles;
+                    trial.insert(queueData.roles.begin(), queueData.roles.end());
+                    if (!LFGMgr::CheckRaidRoles(trial, wing->tanksNeeded, wing->healersNeeded, wing->dpsNeeded, false))
+                        continue;
+
+                    bucket.push_back(entry);
+                    bucketRoles.insert(queueData.roles.begin(), queueData.roles.end());
+                    for (auto const& [member, role] : queueData.roles)
+                        bucketGroups[member] = entry.IsParty() ? entry : ObjectGuid::Empty;
+                    players += queueData.roles.size();
+                    if (isLfgGroup)
+                    {
+                        lfgGroup = entry;
+                        ++numLfgGroups;
+                    }
+
+                    if (players == raidSize)
+                        break;
+                }
+            };
+
+            // Queue order first; when that leaves the wing short, the multi-member entries go first, largest
+            // first, so a premade is not kept out by the solo entries queued before it.
+            fill(raidEntries);
+            if (players != raidSize)
+            {
+                GuidList bySize;
+                for (ObjectGuid const& entry : raidEntries)
+                    if (QueueDataStore[entry].roles.size() > 1)
+                        bySize.push_back(entry);
+                if (!bySize.empty())
+                {
+                    bySize.sort([this](ObjectGuid const& a, ObjectGuid const& b) { return QueueDataStore[a].roles.size() > QueueDataStore[b].roles.size(); });
+                    for (ObjectGuid const& entry : raidEntries)
+                        if (QueueDataStore[entry].roles.size() <= 1)
+                            bySize.push_back(entry);
+                    fill(bySize);
+                }
             }
 
             if (players != raidSize)
