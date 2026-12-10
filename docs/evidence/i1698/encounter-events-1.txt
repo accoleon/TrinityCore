@@ -1,0 +1,15 @@
+encounter 1: Combat.encounter events by type and kind, between the encounter's opened_ms and ended_ms
+move                            808
+priority_mark                   7
+soak                            12
+stand              healer       236
+stand              melee        241
+stand              ranged       370
+stand              rim          71
+stand              tank         35
+stand              tank_taunt   3
+stand_sample                    1188
+tank_swap                       6
+walk_out                        4
+walk_out_end                    3
+walk_out_landed                 2
