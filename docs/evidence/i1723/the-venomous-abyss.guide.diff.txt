@@ -1,0 +1,39 @@
+--- a/dungeon_guides/the-venomous-abyss.guide	2026-12-10 01:43:20.044550452 -0800
++++ b/dungeon_guides/the-venomous-abyss.guide	2026-12-10 08:42:12.655484760 -0800
+@@ -10,23 +10,25 @@
+ map 3004
+ 
+ # Nek'zali the Soulcoiler. Tether of Awakening shields her while the two Echoes of Jawae live, so the Echoes die first,
+-# then the Restless Amani that walk to the Soulcoil Well. Each Echo's Hungering Pyre splits over the players within
+-# 10 yd: ten members soak it. Hollowing Strikes stacks on her tank; the other tank takes her at six stacks, after any
+-# Possession Barrage has resolved. The Soulcoil Well (areatrigger 41698, an 8 yd sphere at her home) hurts whoever stands
+-# in it: she is held 10 yd from its centre on the entrance side (west), the ranged stand 28 yd and the healers 23 yd from
+-# it on her side. An Essence Rend bearer leaves its Latent Cultist 30 yd or more from the well, and its dispel waits until
+-# the bearer is clear of the others or 8 s of the aura are left; the Cultist bursts (1292899) at that spot 5.1 s after
+-# the aura ends. The target of Possession Barrage walks 30 yd away from the raid for the cast, and the other tank taunts
+-# her when it lands on the active tank. The healers' raid cooldowns cover Soulcoil Ignition, Ritual of Awakening and
+-# Invoke from 28 to 40 s after each cast.
++# then the Restless Amani that walk to the Soulcoil Well. Each Echo's Hungering Pyre splits over the players within 10
++# yd: fifteen members and its target soak it, the raid finder reference kill's sixteen soakers a Pyre. Hollowing Strikes
++# stacks on her tank; the other tank takes her at ten stacks (retail raid finder tanks take over at 10-23), after any
++# Possession Barrage has resolved. The Soulcoil Well (areatrigger 41698, an 8 yd sphere at her home) hurts whoever
++# stands in it: she is held 10 yd from its centre on the entrance side (west), the ranged stand 28 yd and the healers 23
++# yd from it on her side. An Essence Rend bearer leaves its Latent Cultist 30 yd or more from the well, and its dispel
++# waits until the bearer is clear of the others or 8 s of the aura are left; the Cultist bursts (1292899) at that spot
++# 5.1 s after the aura ends. Possession Barrage strikes every player, less the farther its echoes fly from her to its
++# target: the target walks 30 yd away from the raid, which stands at her, for the cast, and the other tank taunts her
++# when it lands on the active tank. The healers' raid cooldowns cover Soulcoil Ignition, Ritual of Awakening and Invoke
++# from 28 to 40 s after each cast.
+ encounter 3470 | Nek'zali the Soulcoiler
+   boss 259927 | Nek'zali the Soulcoiler
+   priority 263050 | Echo of Jawae
+   priority 261509 | Restless Amani
+   spread 261509 | Restless Amani, walking to the well
+   shield 1289696 | Tether of Awakening
+-  soak 263050 1289855 radius 10 soakers 10 | Hungering Pyre
+-  tank_swap 1284109 stacks 6 hold 1284103 | Hollowing Strikes; never during Possession Barrage
++  soak 263050 1289855 radius 10 soakers 15 | Hungering Pyre
++  tank_swap 1284109 stacks 10 hold 1284103 | Hollowing Strikes; never during Possession Barrage
+   no_go 8 | the Soulcoil Well
+   stand boss 10 bearing 180deg ranged 28 healer 23 ranged_arc 1.22rad healer_arc 0.87rad
+   carried 1287434 min 30 dispel_min 30 dispel_clear 8 burst 1292899 burst_delay_ms 5100 dispel_wait_left_ms 8000 | Essence Rend

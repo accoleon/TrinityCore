@@ -984,6 +984,14 @@ struct boss_nekzali_the_soulcoiler : public VenomousAbyssBossAI
         }
     }
 
+    void OnSpellFailed(SpellInfo const* spell) override
+    {
+        Unit const* victim = me->GetVictim();
+        LogEncounter(me, DATA_NEKZALI, Trinity::StringFormat("{} ({}) cast {} {} failed or was interrupted; victim {} {:.1f} yd, moving {}",
+            me->GetName(), me->GetEntry(), spell->Id, spell->SpellName->Str[LOCALE_enUS], victim ? victim->GetName() : "none",
+            victim ? me->GetExactDist2d(victim) : 0.0f, me->isMoving()));
+    }
+
     // A player Essence Rend hit: its line (1287427) lasts 5 s, then the magic damage over time (1287434) lands.
     void SetGUID(ObjectGuid const& guid, int32 /*id*/) override
     {
@@ -1298,6 +1306,12 @@ struct npc_venomous_abyss_echo_of_jawae : public ScriptedAI
         _boss = summoner->GetGUID();
         me->SetReactState(REACT_PASSIVE);
         me->SetControlled(true, UNIT_STATE_ROOT);
+        // No crowd control lands on an Echo: in retail raid finder kills the raid's area stuns land on the Restless
+        // Amani beside it but never on it, and every Hungering Pyre completes.
+        for (Mechanics mechanic : { MECHANIC_CHARM, MECHANIC_DISORIENTED, MECHANIC_DISTRACT, MECHANIC_FEAR, MECHANIC_GRIP, MECHANIC_ROOT,
+            MECHANIC_SILENCE, MECHANIC_SLEEP, MECHANIC_SNARE, MECHANIC_STUN, MECHANIC_FREEZE, MECHANIC_KNOCKOUT, MECHANIC_POLYMORPH,
+            MECHANIC_BANISH, MECHANIC_SHACKLE, MECHANIC_HORROR, MECHANIC_SAPPED, MECHANIC_INTERRUPT })
+            me->ApplySpellImmune(0, IMMUNITY_MECHANIC, mechanic, true);
         DoZoneInCombat();
     }
 
@@ -4447,6 +4461,30 @@ class spell_nekzali_possession_barrage_aura : public AuraScript
     }
 };
 
+// 1292034 - Possession Barrage (the echo's burst): every player takes it, less the farther the echo flew from Nek'zali to
+// its impact point. Retail raid finder hits are full within 5 yd and fall linearly to 52% at 15 yd and beyond.
+class spell_nekzali_possession_barrage_bolt : public SpellScript
+{
+    static constexpr float FullYd = 5.0f;
+    static constexpr float FloorYd = 15.0f;
+    static constexpr float FloorPct = 52.0f;
+
+    void ScaleByTravel(SpellEffectInfo const& /*spellEffectInfo*/, Unit const* /*victim*/, int32& /*damage*/, int32& /*flatMod*/, float& pctMod) const
+    {
+        WorldLocation const* dest = GetExplTargetDest();
+        if (!dest)
+            return;
+        float const travel = GetCaster()->GetExactDist2d(dest);
+        float const t = std::clamp((travel - FullYd) / (FloorYd - FullYd), 0.0f, 1.0f);
+        pctMod *= 1.0f - t * (1.0f - FloorPct / 100.0f);
+    }
+
+    void Register() override
+    {
+        CalcDamage += SpellCalcDamageFn(spell_nekzali_possession_barrage_bolt::ScaleByTravel);
+    }
+};
+
 // 1284110 - Hollowing Strikes: Nek'zali's melee swings stack 1284109 on her target.
 class spell_nekzali_hollowing_strikes : public AuraScript
 {
@@ -4934,6 +4972,7 @@ void AddSC_boss_the_venomous_abyss()
     RegisterSpellScript(spell_gore_rattle_spectral_coil_impact);
     RegisterSpellScript(spell_nekzali_possession_barrage);
     RegisterSpellScript(spell_nekzali_possession_barrage_aura);
+    RegisterSpellScript(spell_nekzali_possession_barrage_bolt);
     RegisterSpellScript(spell_nekzali_hollowing_strikes);
     RegisterSpellScript(spell_nekzali_invoke);
     RegisterSpellScript(spell_nekzali_hungering_pyre);

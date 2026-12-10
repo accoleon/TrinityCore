@@ -13411,9 +13411,32 @@ bool BotAI::UpdateEncounterMeleeRim(Unit* target)
             break;
         }
     char const* kind = "melee";
-    if (!found && !nearDisk)
+    if (!found && nearDisk)
     {
-        // Every melee spot round a target away from the disk is in a ground hazard: the bot stays out of it.
+        // Every melee spot is inside the disk or a ground hazard: the rim nearest the target, turned along the rim
+        // until it is outside every ground hazard (a landing Anguished Echo at her side).
+        float const rimBase = targetYd > 0.5f ? std::atan2(target->GetPositionY() - noGo.Y, target->GetPositionX() - noGo.X)
+            : std::atan2(me->GetPositionY() - noGo.Y, me->GetPositionX() - noGo.X);
+        for (uint32 step = 0; step <= 6 && !found; ++step)
+            for (float const sign : { 1.0f, -1.0f })
+            {
+                if (step == 0 && sign < 0.0f)
+                    continue;
+                float const angle = rimBase + sign * float(step) * float(M_PI) / 12.0f;
+                float const px = noGo.X + std::cos(angle) * (rim + 0.5f);
+                float const py = noGo.Y + std::sin(angle) * (rim + 0.5f);
+                if (EncounterSpotInHazard(me, hazards, noGo.Rule, px, py))
+                    continue;
+                x = px;
+                y = py;
+                found = true;
+                kind = "rim";
+                break;
+            }
+    }
+    if (!found)
+    {
+        // Every melee spot and every rim spot near the target is in a ground hazard: the bot stays out of it.
         uint32 const holdNow = getMSTime();
         if (_encounterStandKind != 6 || getMSTimeDiff(_encounterStandLogMs, holdNow) >= 5000)
         {
@@ -13433,19 +13456,10 @@ bool BotAI::UpdateEncounterMeleeRim(Unit* target)
         _meleeChaseGenerator = nullptr;
         return true;
     }
-    if (!found)
-    {
-        // Every melee spot is inside the disk: the rim nearest the target.
-        float angle = targetYd > 0.5f ? std::atan2(target->GetPositionY() - noGo.Y, target->GetPositionX() - noGo.X)
-            : std::atan2(me->GetPositionY() - noGo.Y, me->GetPositionX() - noGo.X);
-        x = noGo.X + std::cos(angle) * (rim + 0.5f);
-        y = noGo.Y + std::sin(angle) * (rim + 0.5f);
-        kind = "rim";
-    }
     float const z = EncounterSpotFloor(me, x, y);
 
     uint32 const now = getMSTime();
-    uint8 const kindKey = found ? 2 : 3;
+    uint8 const kindKey = std::string_view(kind) == "melee" ? 2 : 3;
     if (_encounterStandKind != kindKey || getMSTimeDiff(_encounterStandLogMs, now) >= 5000)
     {
         _encounterStandKind = kindKey;
