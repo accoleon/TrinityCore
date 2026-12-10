@@ -2106,6 +2106,33 @@ bool BotDungeonMgr::HealerReadyHolds(Player* bot, Run& run, uint32 now, bool mov
     if (group->isRaidGroup() && waiting.size() * 2 <= healers)
         waiting.clear();
 
+    // The raid buffs (Power Word: Fortitude, Arcane Intellect, Battle Shout, Mark of the Wild, Skyfury, Blessing of
+    // the Bronze): a member lacking one that a bot in the group can cast holds the pull until it is recast, as after
+    // a wipe.
+    struct RaidBuff { uint32 Cast; uint32 Aura; };
+    static constexpr RaidBuff raidBuffs[] = { { 21562, 21562 }, { 1459, 1459 }, { 6673, 6673 }, { 1126, 1126 },
+        { 462854, 462854 }, { 364342, 381748 } };
+    bool castable[std::size(raidBuffs)] = { };
+    std::vector<Player*> members;
+    for (GroupReference const& reference : group->GetMembers())
+    {
+        Player* const member = reference.GetSource();
+        if (!member || !member->IsInWorld() || member->GetMapId() != run.MapId || !member->IsAlive())
+            continue;
+        members.push_back(member);
+        for (std::size_t i = 0; i < std::size(raidBuffs); ++i)
+            if (!IsRealPlayer(member) && member->HasSpell(raidBuffs[i].Cast))
+                castable[i] = true;
+    }
+    for (Player* const member : members)
+        for (std::size_t i = 0; i < std::size(raidBuffs); ++i)
+            if (castable[i] && !member->HasAura(raidBuffs[i].Aura))
+            {
+                if (std::find(waiting.begin(), waiting.end(), member) == waiting.end())
+                    waiting.push_back(member);
+                break;
+            }
+
     auto const describe = [&waiting]()
     {
         std::string who;
