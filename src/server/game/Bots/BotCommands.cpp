@@ -1048,7 +1048,7 @@ public:
         {
             bool const withRest = restWord && StringEqualI(*restWord, "rest");
             // `.bots target <bot> victim spawn <spawnId>` names the creature and engages it with the bot (the
-            // state a pulled aggro leaves), for a staged unreachable-creature check.
+            // state a pulled aggro leaves: the swing on), for a staged unreachable-creature check or a training dummy.
             bool const bySpawn = restWord && StringEqualI(*restWord, "spawn");
             if (bySpawn)
             {
@@ -1059,7 +1059,7 @@ public:
                     handler->SetSentErrorMessage(true);
                     return false;
                 }
-                bot->Attack(creature, false);
+                bot->Attack(creature, true);
                 creature->EngageWithTarget(bot);
                 std::string const said = Trinity::StringFormat("Bot '{}' victim '{}' (entry {}, spawn {}, {:.1f} yd); creature in combat {}, its victim {}",
                     bot->GetName(), creature->GetName(), creature->GetEntry(), *restSeconds, bot->GetDistance(creature),

@@ -1,0 +1,30 @@
+# binary 1332d1f03f (bots tip), old rotations; the staged victim had no swing (no Crusading Strikes, no auto-attack rage)
+Gunnarra (guid 91): 26899 dps over 180 s from the first dummy hit; 107 casts, 35.7/min
+     spell      damage share%  hits casts
+    383328     1815751   37.5    40    40
+     24275      906723   18.7    16    16
+     20271      534640   11.0    19    18
+    184575      446628    9.2    21    21
+    383346      385390    8.0    73     0
+   1260251      180338    3.7     3     0
+    403695      131188    2.7    18     0
+     53385      125010    2.6     3     0
+    255937      124685    2.6     6     6
+    405350      103148    2.1     6     0
+    405345       88283    1.8     6     0
+  casts without own damage: 31884x3, 343527x3
+  refused: 85256 (-> 383328) SPELL_FAILED_NO_POWER x36, 53385 SPELL_FAILED_NO_POWER x36
+  not_cast gates: 375576 strike_hazard x35
+
+Wgwarria (guid 92): 6440 dps over 180 s from the first dummy hit; 25 casts, 8.3/min
+     spell      damage share%  hits casts
+      7384      399842   34.5    11    11
+     50622      297286   25.6    16     0
+    260798      251873   21.7     5     0
+     12294      108422    9.4     1     1
+    262115       67455    5.8    28     0
+    167105       34384    3.0     3     3
+  casts without own damage: 281000x5, 446035x2, 107574x2, 1231411x1
+  refused: 57755 SPELL_FAILED_OUT_OF_RANGE x21, 163201 (-> 281000) SPELL_FAILED_TARGET_AURASTATE x1
+  not_cast gates: 
+
