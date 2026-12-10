@@ -570,23 +570,50 @@ void BotGuideMgr::Load()
     // because the steps of every dungeon guide are as large a set as the leveling
     // ones.
     CharacterDatabasePreparedStatement* dungeonStmt = CharacterDatabase.GetPreparedStatement(CHAR_SEL_BOT_DUNGEON_GUIDE);
+    _dungeonGuideKeys.clear();
+    _wingGuideMaps.clear();
     if (PreparedQueryResult dungeonResult = CharacterDatabase.Query(dungeonStmt))
     {
         do
         {
             Field* dungeonFields = dungeonResult->Fetch();
+            uint32 const instanceMap = dungeonFields[0].GetUInt32();
+            uint32 const wing = dungeonFields[3].GetUInt32();
             DungeonGuideKey key;
             key.Source = dungeonFields[1].GetString();
             key.Guide  = dungeonFields[2].GetString();
-            BotEvent("Debug", "startup", "dungeon_guide_key").By("framework").UInt("map", dungeonFields[0].GetUInt32()).Str("guide", key.Guide)
-                .Str("source", key.Source).Emit();
+            BotEvent("Debug", "startup", "dungeon_guide_key").By("framework").UInt("map", instanceMap).UInt("lfg_dungeon", wing)
+                .Str("guide", key.Guide).Str("source", key.Source).Emit();
             // A native key is never replaced by a non-native one (a stale import of
             // another source sorts after 'native' and must not take the map back).
-            auto existing = _dungeonGuideKeys.find(dungeonFields[0].GetUInt32());
+            auto existing = _dungeonGuideKeys.find({ instanceMap, wing });
             if (existing != _dungeonGuideKeys.end() && existing->second.Source == "native" && key.Source != "native")
                 continue;
-            _dungeonGuideKeys[dungeonFields[0].GetUInt32()] = std::move(key);
+            if (wing)
+                _wingGuideMaps.insert(instanceMap);
+            _dungeonGuideKeys[{ instanceMap, wing }] = std::move(key);
         } while (dungeonResult->NextRow());
+    }
+
+    // A map with a native guide of any wing is walked from the native guides only: another source's key of the map
+    // (a Zygor import from before the native file existed) is dropped, so its rows are never loaded for the map.
+    std::set<uint32> nativeMaps;
+    for (auto const& [mapWing, key] : _dungeonGuideKeys)
+        if (key.Source == "native")
+            nativeMaps.insert(mapWing.first);
+    for (auto itr = _dungeonGuideKeys.begin(); itr != _dungeonGuideKeys.end();)
+    {
+        if (itr->second.Source != "native" && nativeMaps.count(itr->first.first))
+        {
+            BotEvent("Debug", "startup", "dungeon_guide_key_dropped").By("framework").UInt("map", itr->first.first)
+                .UInt("lfg_dungeon", itr->first.second).Str("guide", itr->second.Guide).Str("source", itr->second.Source)
+                .Str("reason", "map_has_native_guide").Emit();
+            TC_LOG_INFO("server.loading", "BotGuideMgr: map {} has a native guide: the {} guide '{}' is not loaded for it",
+                itr->first.first, itr->second.Source, itr->second.Guide);
+            itr = _dungeonGuideKeys.erase(itr);
+        }
+        else
+            ++itr;
     }
 
     // The authored instance-route skeleton. Loaded once, all
@@ -985,22 +1012,33 @@ std::vector<BotGuideHuntPoint> const* BotGuideMgr::GetHuntPoints(uint32 stepId) 
     return itr == _huntPoints.end() ? nullptr : &itr->second;
 }
 
-BotGuideRoute const* BotGuideMgr::GetDungeonRoute(uint32 instanceMap, uint8 faction)
+BotGuideRoute const* BotGuideMgr::GetDungeonRoute(uint32 instanceMap, uint8 faction, uint32 raidFinderWing)
 {
     if (!instanceMap)
         return nullptr;
 
+    // A raid finder instance of a map with wing guides takes its own wing's guide or none; any other instance takes
+    // the map's own guide (wing 0).
+    uint32 const wing = raidFinderWing && _wingGuideMaps.count(instanceMap) ? raidFinderWing : 0;
+    if (!wing && raidFinderWing && _wingGuideMaps.count(instanceMap))
+        return nullptr;
+
     std::lock_guard<std::recursive_mutex> lock(_cacheMutex);
-    auto cached = _dungeonRouteIndex.find({ instanceMap, faction });
+    auto cached = _dungeonRouteIndex.find({ instanceMap, faction, wing });
     if (cached != _dungeonRouteIndex.end())
     {
         BotGuideRoute const& route = _dungeonRoutes[cached->second];
         return route.Steps.empty() ? nullptr : &route;
     }
 
-    auto key = _dungeonGuideKeys.find(instanceMap);
+    auto key = _dungeonGuideKeys.find({ instanceMap, wing });
     if (key == _dungeonGuideKeys.end())
+    {
+        if (wing)
+            BotEvent("Guide", "route", "dungeon_loaded").Str("result", "empty").Str("reason", "no_wing_guide").UInt("map", instanceMap)
+                .UInt("lfg_dungeon", wing).UInt("faction", faction).Emit();
         return nullptr;
+    }
 
     // Loaded through the same loader a leveling route uses. A dungeon guide whose Alliance and Horde
     // bodies differ compiles one copy per faction (identical bodies stay `Both`), and the two copies share one
@@ -1048,7 +1086,7 @@ BotGuideRoute const* BotGuideMgr::GetDungeonRoute(uint32 instanceMap, uint8 fact
 
     std::size_t const index = _dungeonRoutes.size();
     _dungeonRoutes.push_back(std::move(route));
-    _dungeonRouteIndex.emplace(std::make_pair(instanceMap, faction), index);
+    _dungeonRouteIndex.emplace(std::make_tuple(instanceMap, faction, wing), index);
 
     BotGuideRoute const& loaded = _dungeonRoutes[index];
     if (loaded.Steps.empty())
@@ -1078,12 +1116,12 @@ BotGuideRoute const* BotGuideMgr::GetDungeonRoute(uint32 instanceMap, uint8 fact
     }
 
     // The rows per copy - `other_faction_rows` is 0 unless the guide was loaded with faction 0.
-    BotEvent("Guide", "route", "dungeon_loaded").Str("result", "loaded").UInt("map", instanceMap).Str("guide", loaded.Key)
+    BotEvent("Guide", "route", "dungeon_loaded").Str("result", "loaded").UInt("map", instanceMap).UInt("lfg_dungeon", wing).Str("guide", loaded.Key)
         .Str("source", loaded.Source).UInt("faction", faction).UInt("steps", uint32(loaded.Steps.size())).UInt("kill_steps", bosses)
         .UInt("tips", tips).UInt("both_rows", bothRows).UInt("faction_rows", factionRows).UInt("other_faction_rows", otherRows)
         .UInt("path_steps", uint32(loaded.Paths.size())).UInt("path_points", pathPoints).Emit();
-    TC_LOG_INFO("server.loading", "BotGuideMgr: dungeon guide '{}' map {} faction {}: {} steps ({} Both, {} faction, {} other faction), {} path waypoints in {} steps",
-        loaded.Key, instanceMap, faction, loaded.Steps.size(), bothRows, factionRows, otherRows, pathPoints, loaded.Paths.size());
+    TC_LOG_INFO("server.loading", "BotGuideMgr: dungeon guide '{}' ({}) map {} raid finder wing {} faction {}: {} steps ({} Both, {} faction, {} other faction), {} path waypoints in {} steps",
+        loaded.Key, loaded.Source, instanceMap, wing, faction, loaded.Steps.size(), bothRows, factionRows, otherRows, pathPoints, loaded.Paths.size());
 
     return &loaded;
 }

@@ -26,6 +26,7 @@
 #include <unordered_map>
 #include <mutex>
 #include <string>
+#include <tuple>
 #include <vector>
 
 class Player;
@@ -812,9 +813,16 @@ public:
     /// the proximity pack finder. The returned pointer is stable for the lifetime
     /// of the manager.
     /// The guide's rows for \a faction (1 = Alliance, 2 = Horde) plus its `Both` rows - a dungeon guide
-    /// compiles one copy per faction where the faction bodies differ - cached per (map, faction); faction 0 loads
-    /// every row.
-    BotGuideRoute const* GetDungeonRoute(uint32 instanceMap, uint8 faction);
+    /// compiles one copy per faction where the faction bodies differ - cached per (map, faction, wing); faction 0
+    /// loads every row.
+    /// \a raidFinderWing is the LFGDungeons id of a raid finder instance (0 for any other instance). A map with raid
+    /// finder wing guides (`bot_dungeon_guide.lfg_dungeon_id` set) gives a raid finder instance only its wing's guide,
+    /// and nullptr for a wing without one; every other instance of the map takes the map's own guide.
+    BotGuideRoute const* GetDungeonRoute(uint32 instanceMap, uint8 faction, uint32 raidFinderWing = 0);
+
+    /// Whether \a instanceMap has a raid finder wing guide: a raid finder instance of it is guided only once its
+    /// wing is known.
+    bool HasRaidFinderWingGuides(uint32 instanceMap) const { return _wingGuideMaps.count(instanceMap) != 0; }
 
     /// How many instance maps have a compiled dungeon guide (`.bots dungeon
     /// status` and the startup line report it).
@@ -1003,11 +1011,14 @@ private:
         std::string Source;
         std::string Guide;
     };
-    std::map<uint32, DungeonGuideKey> _dungeonGuideKeys;
+    /// (instance map, raid finder LFGDungeons id) -> the guide key; the map's own guide has wing 0.
+    std::map<std::pair<uint32, uint32>, DungeonGuideKey> _dungeonGuideKeys;
+    /// The instance maps with at least one raid finder wing guide.
+    std::set<uint32> _wingGuideMaps;
     /// instance map -> the loaded dungeon route. A `std::deque` so the pointers
     /// handed to `BotDungeonMgr` stay valid when another map's guide is loaded.
     std::deque<BotGuideRoute> _dungeonRoutes;
-    std::map<std::pair<uint32, uint8>, std::size_t> _dungeonRouteIndex;     // (instance map, faction) -> _dungeonRoutes
+    std::map<std::tuple<uint32, uint8, uint32>, std::size_t> _dungeonRouteIndex;     // (instance map, faction, wing) -> _dungeonRoutes
     /// Bot_guide_step.id -> its `path` waypoints (`bot_guide_step_path`), loaded once by `Load`.
     std::unordered_map<uint32, std::vector<BotGuidePathRow>> _stepPaths;
     /// instance map -> the authored instance-route waypoints

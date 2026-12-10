@@ -6091,6 +6091,19 @@ void BotDungeonMgr::ResolveGuide(Player* bot, Run& run)
     if (run.GuideResolved)
         return;
 
+    // A raid finder instance walks its own wing's guide: the wing is the LFGDungeons row the finder created the
+    // instance for, else the party's finder dungeon. A map with wing guides waits until the wing is known.
+    uint32 raidFinderWing = 0;
+    if (Map* const map = bot->GetMap(); map && map->IsLFR() && map->GetId() == run.MapId)
+    {
+        if (InstanceMap* const instance = map->ToInstanceMap())
+            raidFinderWing = instance->GetLfgDungeonsId().value_or(0);
+        if (!raidFinderWing)
+            raidFinderWing = run.DungeonId;
+        if (!raidFinderWing && sBotGuideMgr->HasRaidFinderWingGuides(run.MapId))
+            return;
+    }
+
     run.GuideResolved = true;
     // The party's own copy of the guide - its leader's faction (the resolving member's when the leader is
     // not online), with the guide's `Both` rows.
@@ -6099,7 +6112,7 @@ void BotDungeonMgr::ResolveGuide(Player* bot, Run& run)
         if (Player const* leader = ObjectAccessor::FindConnectedPlayer(group->GetLeaderGUID()))
             factionOf = leader;
     uint8 const faction = BotGuideMgr::FactionOf(factionOf);
-    run.Guide = sBotGuideMgr->GetDungeonRoute(run.MapId, faction);
+    run.Guide = sBotGuideMgr->GetDungeonRoute(run.MapId, faction, raidFinderWing);
     run.Guided = run.Guide != nullptr;
     run.GuideOnlyFalse.clear();
 
@@ -6109,7 +6122,7 @@ void BotDungeonMgr::ResolveGuide(Player* bot, Run& run)
         // instance map has no compiled dungeon guide, so the party advances by
         // the proximity pack finder exactly as it did before the guide existed.
         RunBlockRow("enter", bot, run.DungeonId, run.Group, run.InstanceId).Str("what", "guide").Str("guide", std::string())
-            .UInt("steps", 0).Emit();
+            .UInt("steps", 0).UInt("raid_finder_wing", raidFinderWing).Emit();
         return;
     }
 
@@ -6137,6 +6150,7 @@ void BotDungeonMgr::ResolveGuide(Player* bot, Run& run)
     }
 
     RunBlockRow("enter", bot, run.DungeonId, run.Group, run.InstanceId).Str("what", "guide").Str("guide", run.Guide->Key)
+        .Str("source", run.Guide->Source).UInt("raid_finder_wing", raidFinderWing)
         .UInt("steps", run.Guide->Steps.size()).UInt("faction", faction).UInt("only_false", uint32(run.GuideOnlyFalse.size()))
         .Bool("heroic", bot->GetMap() && bot->GetMap()->IsHeroic()).Emit();
 }
