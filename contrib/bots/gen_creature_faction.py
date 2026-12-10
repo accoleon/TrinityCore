@@ -9,12 +9,19 @@ first answer of:
      file order wins; a 35 is no answer);
   3. LoreWalker's creature_template.faction where it is neither 0 nor 35 (a TSV: entry faction npcflag
      unit_flags AIName ScriptName).
-A value with no FactionTemplate.db2 row is dropped. With --exclude-lw-npc, a LoreWalker value that
-would make a template with npcflag gossip/questgiver/vendor hostile to both teams is not applied.
+A value with no FactionTemplate.db2 row is dropped. With --exclude-lw-npc, a value from any source that
+would make a template with npcflag gossip/questgiver/vendor/trainer hostile to both teams is not applied
+(the template keeps 35). A value hostile to one team only (a faction-aligned giver) is applied.
+A template whose value (not from LoreWalker, with no LoreWalker value besides 0/35) carries a reputation that a new
+player has not raised to Friendly keeps 35 as well. A faction with a reputation is
+judged by the rank a new player holds with it (a friendship faction starts at its lowest rank: hostile).
+With --assume-applied FILE, the templates a previous run of this generator updated (the UPDATE lines of FILE)
+count as still at 35, so the result can be recomputed on a world where that file is already applied.
 
 Usage:
   gen_creature_faction.py --stack i1606 --lw-ct build/i1606/lw_ct.tsv --out WORLD.sql [--report FILE.tsv]
         [--stefalwow third-party-cores/stefalwow] [--dbc data/dbc/enUS] [--exclude-lw-npc]
+        [--assume-applied PREVIOUS.sql]
 """
 import argparse
 import os
@@ -51,9 +58,13 @@ SETF = re.compile(r"`?faction`?\s*=\s*(\d+)", re.I)
 WHE = re.compile(r"^`?(?:entry|id)`?\s*=\s*(\d+)$", re.I)
 
 
-def ours(stack):
+def ours(stack, applied=None):
+    extra = ""
+    if applied:
+        ids = sorted(set(re.findall(r"`entry`\s*=\s*(\d+)\s+AND\s+`faction`\s*=\s*35", Path(applied).read_text())))
+        extra = " OR ct.entry IN (%s)" % ",".join(ids)
     out = subprocess.run([str(ROOT / "tools/observe/observe"), stack, "db", "--database", "world",
-                          "SELECT ct.entry, ct.name, ct.npcflag FROM creature_template ct WHERE ct.faction = 35 "
+                          "SELECT ct.entry, ct.name, ct.npcflag FROM creature_template ct WHERE (ct.faction = 35" + extra + ") "
                           "AND ct.entry IN (SELECT id FROM creature) ORDER BY ct.entry"],
                          check=True, capture_output=True, text=True).stdout.splitlines()[1:]
     rows = {}
@@ -82,9 +93,53 @@ def reaction(fts, fid, player):
     return "neutral"
 
 
+REP_NEUTRAL_RANK = 3
+REP_THRESHOLDS = (-42000, -6000, -3000, 0, 3000, 9000, 21000, 42000)   # Hated .. Exalted
+REP = {}
+
+
+def load_reputation(dbc):
+    REP["faction"] = {r.id: r for r in DB2.open("Faction", dbc).records}
+    fr = {}
+    for r in DB2.open("FriendshipRepReaction", dbc).records:
+        fr.setdefault(r["FriendshipRepID"], []).append(r["ReactionThreshold"])
+    REP["friendship"] = {k: sorted(v) for k, v in fr.items()}
+
+
+def reputation_rank(fid_faction, race):
+    """Rank (0 Hated .. 7 Exalted) a fresh player of the race holds with a reputation faction, as the core's
+    ReputationMgr computes it; None when the faction has no reputation."""
+    fac = REP["faction"].get(fid_faction)
+    if fac is None or fac["ReputationIndex"] < 0:
+        return None
+    base = 0
+    for i in range(1, 5):
+        mask = (fac["ReputationRaceMask%d1" % i] & 0xFFFFFFFF) | ((fac["ReputationRaceMask%d2" % i] & 0xFFFFFFFF) << 32)
+        cmask = fac["ReputationClassMask%d" % i]
+        if (mask == 0 or mask >> (race - 1) & 1) and (cmask == 0 or cmask & 1):    # warrior
+            base = fac["ReputationBase%d" % i]
+            break
+    th = REP["friendship"].get(fac["FriendshipRepID"]) if fac["FriendshipRepID"] else None
+    th = th or REP_THRESHOLDS
+    return max(sum(1 for t in th if base >= t) - 1, 0)
+
+
 def reaction_class(fts, fid):
-    a, h = reaction(fts, fid, 1), reaction(fts, fid, 2)   # FactionTemplate 1 Human, 2 Orc
-    return a if a == h else "mixed"
+    """hostile / friendly / neutral when both teams get that reaction, else mixed. A template whose faction
+    carries a reputation is judged by the player's reputation rank (hostile at Unfriendly or below, the ranks at which the core refuses an interaction)."""
+    out = []
+    for race in (1, 2):    # Human, Orc
+        rank = reputation_rank(fts[fid]["Faction"], race) if "faction" in REP else None
+        if rank is None:
+            out.append(reaction(fts, fid, race))
+        else:
+            out.append("hostile" if rank <= 2 else "friendly" if rank >= 4 else "neutral")
+    return out[0] if out[0] == out[1] else "mixed"
+
+
+def reputation_gated(fts, fid):
+    """True when the template's faction carries a reputation a new player has not raised to Friendly."""
+    return any((reputation_rank(fts[fid]["Faction"], race) or 9) < 4 for race in (1, 2))
 
 
 def main():
@@ -96,10 +151,12 @@ def main():
     ap.add_argument("--stefalwow", default=str(ROOT / "third-party-cores/stefalwow"))
     ap.add_argument("--dbc", default=str(ROOT / "data/dbc/enUS"))
     ap.add_argument("--exclude-lw-npc", action="store_true")
+    ap.add_argument("--assume-applied")
     a = ap.parse_args()
 
-    rows = ours(a.stack)
+    rows = ours(a.stack, a.assume_applied)
     fts = factiontemplates(a.dbc)
+    load_reputation(a.dbc)
 
     cd = DB2(os.path.join(a.dbc, "CreatureDifficulty.db2"), layout=CD_TABLE)
     db2 = {}
@@ -126,6 +183,7 @@ def main():
             if len(f) >= 3 and f[0].isdigit():
                 lw[int(f[0])] = (int(f[1]), int(f[2]))
 
+    lw_set = {e for e, (v, _) in lw.items() if v not in (0, 35)}
     decided = {"CreatureDifficulty.db2": 0, "stefalwow sniff": 0, "LoreWalker": 0}
     keep, dropped_ft, lw_npc_hostile, lw_npc_excluded = 0, 0, [], 0
     result = []
@@ -155,8 +213,10 @@ def main():
             keep += 1
             continue
         cls = reaction_class(fts, val)
-        if src == "LoreWalker" and npc & NPC_MASK and cls == "hostile":
-            lw_npc_hostile.append((entry, name, npc, val))
+        gated = (src != "LoreWalker" and entry not in lw_set and reputation_gated(fts, val)) \
+            if npc & NPC_MASK and cls != "hostile" else False
+        if npc & NPC_MASK and (cls == "hostile" or gated):
+            lw_npc_hostile.append((entry, name, npc, val, src))
             if a.exclude_lw_npc:
                 lw_npc_excluded += 1
                 keep += 1
@@ -182,9 +242,9 @@ def main():
     print("spawned at 35: %d; change %d; by source %s; keep %d; dropped (no FactionTemplate) %d"
           % (len(rows), len(result), decided, keep, dropped_ft))
     print("reaction classes:", classes)
-    print("LoreWalker hostile with npcflag (gossip/questgiver/vendor/trainer): %d, excluded %d"
+    print("hostile with npcflag (gossip/questgiver/vendor/trainer): %d, excluded %d"
           % (len(lw_npc_hostile), lw_npc_excluded))
-    for r in lw_npc_hostile[:15]:
+    for r in lw_npc_hostile:
         print("  ", r)
 
 
