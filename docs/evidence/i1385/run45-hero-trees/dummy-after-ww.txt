@@ -1,0 +1,16 @@
+# after-ww.stage, Windwalker with the Nek'zali most common loadout (Shado-Pan 65, 15 of 297, 16 nodes changed), 180 s from the first dummy hit; python3 -I dummy_mix.py <bots-events.sqlite> 0 180 Andersha
+Andersha (guid 96): 62768 dps over 180 s from the first dummy hit; 159 casts, 53.0/min
+     spell      damage share%  hits casts
+    117418     2788865   24.7    61     0
+    107270     2741500   24.3   109     0
+    185099     1611020   14.3    24     0
+    100784     1325845   11.7    45    45
+    100780     1074573    9.5    42    42
+    451839      939664    8.3    17     0
+    468179      433152    3.8     3     0
+    228649      320125    2.8    42     0
+    113656       63556    0.6    11    11
+  casts without own damage: 101546x28, 107428x24, 1249625x4, 467307x3, 115203x2
+  refused: 322109 SPELL_FAILED_TARGET_AURASTATE x36, 100780 SPELL_FAILED_NO_POWER x7
+  not_cast gates: 
+
