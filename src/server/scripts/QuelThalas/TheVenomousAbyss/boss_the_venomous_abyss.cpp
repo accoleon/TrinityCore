@@ -1523,7 +1523,7 @@ private:
 // Normal abilities. Each explorer runs its Stage One timeline for the whole fight; Mor'zahi's Command empowers one of
 // them (ACTION_EMPOWER): the explorer stands still for 4 s while Mor'zahi's will takes hold, then adds its empowered
 // kit (Iku Frostfire Volley, Nama Mighty Thud, Gebbo Mushroom Toss and Explosive Surprise) for 50 s and returns to
-// Stage One.
+// Stage One. The three explorers share one health pool: the damage one takes is dealt to the other two.
 struct boss_lost_explorer : public VenomousAbyssBossAI
 {
     boss_lost_explorer(Creature* creature) : VenomousAbyssBossAI(creature) { }
@@ -1558,8 +1558,10 @@ struct boss_lost_explorer : public VenomousAbyssBossAI
     void Reset() override
     {
         _Reset();
+        KeepPoolFromRegenerating();
         _stage = STAGE_ONE;
         _iceboundCount = 0;
+        _poolDecile = 10;
         _junkCount = 0;
         _shardHits = 0;
         _thuds = 0;
@@ -1595,6 +1597,34 @@ struct boss_lost_explorer : public VenomousAbyssBossAI
                 break;
             default:
                 break;
+        }
+    }
+
+    // The damage this explorer takes is dealt to each other living explorer in proportion to its maximum health; the
+    // damage an explorer receives that way is not forwarded again.
+    void DamageTaken(Unit* attacker, uint32& damage, DamageEffectType /*damageType*/, SpellInfo const* /*spellInfo*/) override
+    {
+        if (!damage || ReceivingSharedDamage())
+            return;
+        for (VenomousAbyssBoss const& boss : VenomousAbyssBosses)
+        {
+            if (boss.BossId != DATA_LOST_EXPLORERS || boss.Entry == me->GetEntry())
+                continue;
+            Creature* partner = instance->GetCreature(boss.Slot);
+            if (!partner || partner == me || !partner->IsAlive())
+                continue;
+            uint32 const forwarded = uint32(std::min<uint64>(uint64(damage) * partner->GetMaxHealth() / std::max<uint64>(me->GetMaxHealth(), 1),
+                partner->GetHealth()));
+            if (forwarded)
+                DealForwardedDamage(attacker, partner, forwarded);
+        }
+        uint64 const left = me->GetHealth() > damage ? me->GetHealth() - damage : 0;
+        uint8 const decile = uint8(left * 10 / std::max<uint64>(me->GetMaxHealth(), 1));
+        if (decile < _poolDecile)
+        {
+            _poolDecile = decile;
+            LogEncounter(me, DATA_LOST_EXPLORERS, Trinity::StringFormat("shared health: {} ({}) at {:.1f}% health ({} of {})", me->GetName(),
+                me->GetEntry(), left * 100.0f / std::max<uint64>(me->GetMaxHealth(), 1), left, me->GetMaxHealth()));
         }
     }
 
@@ -1800,6 +1830,7 @@ private:
     uint32 _junkCount = 0;
     uint32 _shardHits = 0;
     uint32 _thuds = 0;
+    uint8 _poolDecile = 10;
 };
 
 // An encounter add of The Lost Explorers the instance places at the pull: it keeps no threat list, cannot be attacked
