@@ -37,7 +37,7 @@ for r in rows:
         got[hero].append({"name": r["name"], "amount": r["amount"], "export": lo["talents"], "seconds": total_time,
                           "abilities": {"%s %s" % (e.get("guid"), e.get("name")):
                                         {"share": e.get("total", 0) / s if s else 0, "hits": e.get("hitCount", 0),
-                                         "casts": e.get("uses", 0), "total": e.get("total", 0),
+                                         "casts": e.get("uses", 0), "total": e.get("total", 0), "crits": e.get("critHitCount", 0),
                                          "overheal": e.get("overheal", 0)} for e in ents}})
     if all(len(got[h]) >= per_tree for h in got) and len(got) >= 2: break
 json.dump(got, open(out, "w"), indent=1)
@@ -46,8 +46,8 @@ for hero, ps in got.items():
           "median fight s", statistics.median(p["seconds"] for p in ps))
     agg = defaultdict(list)
     for p in ps:
-        for k, v in p["abilities"].items(): agg[k].append((v["share"], v["hits"] * 60.0 / max(p["seconds"], 1), v["total"] / max(v["hits"], 1)))
+        for k, v in p["abilities"].items(): agg[k].append((v["share"], v["hits"] * 60.0 / max(p["seconds"], 1), v["total"] / max(v["hits"], 1), v.get("crits", 0) / max(v["hits"], 1)))
     for k, v in sorted(agg.items(), key=lambda kv: -sum(x[0] for x in kv[1]) / len(ps))[:24]:
-        print("   %-45s %5.1f%%  hits/min %6.1f  mean hit %8.0f  (in %d/%d)" % (
-            k, 100 * sum(x[0] for x in v) / len(ps), statistics.median(x[1] for x in v), statistics.median(x[2] for x in v), len(v), len(ps)))
+        print("   %-45s %5.1f%%  hits/min %6.1f  mean hit %8.0f  crit %4.0f%%  (in %d/%d)" % (
+            k, 100 * sum(x[0] for x in v) / len(ps), statistics.median(x[1] for x in v), statistics.median(x[2] for x in v), 100 * statistics.median(x[3] for x in v), len(v), len(ps)))
 print(sl.points_line(wcl))
