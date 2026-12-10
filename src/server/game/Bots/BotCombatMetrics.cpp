@@ -102,6 +102,16 @@ void BotCombatMetrics::OnSpellHit(Unit* caster, Unit* victim, uint32 spellId, ui
         .UInt("blocked", blocked).Bool("crit", crit).Int("sp", sp).Str("kind", type).Emit();
 }
 
+void BotCombatMetrics::OnPowerChange(Unit* caster, Unit* victim, uint32 spellId, int32 powerType, int32 amount, int32 change, char const* kind)
+{
+    if (!_spellHitsDebug || !victim || !victim->IsPlayer() || !sBotMgr->IsBotLoggedIn(victim->GetGUID()))
+        return;
+    BotEvent ev("Combat", "metrics", kind);
+    ev.Bot(victim->ToPlayer());
+    ev.Str("caster", caster ? caster->GetName() : "").UInt("spell", spellId).Int("power", powerType).Int("amount", amount)
+        .Int("change", change).Int("after", victim->GetPower(Powers(powerType))).Emit();
+}
+
 ObjectGuid BotCombatMetrics::TrackedBot(Unit* unit)
 {
     if (!unit || !unit->IsPlayer())

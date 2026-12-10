@@ -16,6 +16,7 @@
  */
 
 #include "BotEventLog.h"
+#include "BotCombatMetrics.h"
 #include "BotEncounterReport.h"
 #include "BotDungeonMgr.h"
 #include "Spell.h"
@@ -5636,6 +5637,9 @@ void Spell::TakePower()
 
         int32 const powerBefore = unitCaster->GetPower(cost.Power);
         unitCaster->ModifyPower(cost.Power, -cost.Amount);
+        if (sBotCombatMetrics->IsSpellHitsEnabled())
+            sBotCombatMetrics->OnPowerChange(unitCaster, unitCaster, m_spellInfo->Id, int32(cost.Power), cost.Amount,
+                unitCaster->GetPower(cost.Power) - powerBefore, "spend");
         // The server-side resource delta of a client-requested cast, beside the GO/FAIL lines
         // (a separate line so the GO line's "target last" shape stays intact for cast-sampler)
         if (m_fromClient && unitCaster->IsPlayer())

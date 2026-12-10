@@ -1,0 +1,112 @@
+# Run 54: Conduit of the Celestials Windwalker (run 51 roster default build and gear) and Elemental on the Raider's Training
+# Dummies 850244 (two Windwalkers), the three-dummy spot by 850245 (one Windwalker) and 850249 (two Elementals); goal none.
+defaults
+  level 90
+  goal none
+
+bot Andersra human male monk windwalker
+  spec windwalker
+  .bots give Andersra 271519 1 0 1571;6652;12849;13692;13696;13698 0
+  .bots give Andersra 272229 1 0 6652;12854;13668 1
+  .bots give Andersra 271517 1 0 1587;6652;12854;13440;13694;13697 2
+  .bots give Andersra 271522 1 0 6652;12854;13690;13698 4
+  .bots give Andersra 271516 1 0 1564;6652;12851;13696 5
+  .bots give Andersra 271518 1 0 1564;6652;12851;13440;13693;13698 6
+  .bots give Andersra 244569 1 0 8793;8960;12214;12384;12497;13667;13751;13836;14001 7
+  .bots give Andersra 244576 1 0 8790;12214;12497;12715;13667;13696;13751;13835;14001 8
+  .bots give Andersra 271520 1 0 6652;12852;13440;13691;13697 9
+  .bots give Andersra 240949 1 0 8792;12214;12497;13667;13751;13836;14001 10
+  .bots give Andersra 159459 1 0 6652;12699;12851;13440;13668 11
+  .bots give Andersra 270164 1 0 6652;12854;13333 12
+  .bots give Andersra 273796 1 0 6652;12699;12851;13440 13
+  .bots give Andersra 251190 1 0 6652;12699;12850;13440;13662 14
+  .bots give Andersra 268215 1 0 6652;12854;13333;13846 15
+  at 0 -8746.2 335.5 101.4
+  .bots teleport Andersra -8746.2 335.5 101.4 0
+  .bots target Andersra victim spawn 850244
+
+bot Andersrb human male monk windwalker
+  spec windwalker
+  .bots give Andersrb 271519 1 0 1571;6652;12849;13692;13696;13698 0
+  .bots give Andersrb 272229 1 0 6652;12854;13668 1
+  .bots give Andersrb 271517 1 0 1587;6652;12854;13440;13694;13697 2
+  .bots give Andersrb 271522 1 0 6652;12854;13690;13698 4
+  .bots give Andersrb 271516 1 0 1564;6652;12851;13696 5
+  .bots give Andersrb 271518 1 0 1564;6652;12851;13440;13693;13698 6
+  .bots give Andersrb 244569 1 0 8793;8960;12214;12384;12497;13667;13751;13836;14001 7
+  .bots give Andersrb 244576 1 0 8790;12214;12497;12715;13667;13696;13751;13835;14001 8
+  .bots give Andersrb 271520 1 0 6652;12852;13440;13691;13697 9
+  .bots give Andersrb 240949 1 0 8792;12214;12497;13667;13751;13836;14001 10
+  .bots give Andersrb 159459 1 0 6652;12699;12851;13440;13668 11
+  .bots give Andersrb 270164 1 0 6652;12854;13333 12
+  .bots give Andersrb 273796 1 0 6652;12699;12851;13440 13
+  .bots give Andersrb 251190 1 0 6652;12699;12850;13440;13662 14
+  .bots give Andersrb 268215 1 0 6652;12854;13333;13846 15
+  at 0 -8744.2 334.5 101.4
+  .bots teleport Andersrb -8744.2 334.5 101.4 0
+  .bots target Andersrb victim spawn 850244
+
+bot Andersrc human male monk windwalker
+  spec windwalker
+  .bots give Andersrc 271519 1 0 1571;6652;12849;13692;13696;13698 0
+  .bots give Andersrc 272229 1 0 6652;12854;13668 1
+  .bots give Andersrc 271517 1 0 1587;6652;12854;13440;13694;13697 2
+  .bots give Andersrc 271522 1 0 6652;12854;13690;13698 4
+  .bots give Andersrc 271516 1 0 1564;6652;12851;13696 5
+  .bots give Andersrc 271518 1 0 1564;6652;12851;13440;13693;13698 6
+  .bots give Andersrc 244569 1 0 8793;8960;12214;12384;12497;13667;13751;13836;14001 7
+  .bots give Andersrc 244576 1 0 8790;12214;12497;12715;13667;13696;13751;13835;14001 8
+  .bots give Andersrc 271520 1 0 6652;12852;13440;13691;13697 9
+  .bots give Andersrc 240949 1 0 8792;12214;12497;13667;13751;13836;14001 10
+  .bots give Andersrc 159459 1 0 6652;12699;12851;13440;13668 11
+  .bots give Andersrc 270164 1 0 6652;12854;13333 12
+  .bots give Andersrc 273796 1 0 6652;12699;12851;13440 13
+  .bots give Andersrc 251190 1 0 6652;12699;12850;13440;13662 14
+  .bots give Andersrc 268215 1 0 6652;12854;13333;13846 15
+  at 0 -8724.3 364.6 101.4
+  .bots teleport Andersrc -8724.3 364.6 101.4 0
+  .bots target Andersrc victim spawn 850245
+
+bot Argyllra dwarf male shaman elemental
+  spec elemental
+  .bots give Argyllra 271483 1 0 1561;6652;12850;13440;13692;13696;13698 0
+  .bots give Argyllra 272229 1 0 6652;12852;13668 1
+  .bots give Argyllra 271481 1 0 6652;12854;13694;13697 2
+  .bots give Argyllra 271486 1 0 6652;12854;13690;13698 4
+  .bots give Argyllra 272253 1 0 6652;12853;13662;13696 5
+  .bots give Argyllra 271482 1 0 6652;12851;13334;13693;13698 6
+  .bots give Argyllra 272248 1 0 6652;12854;13662 7
+  .bots give Argyllra 272254 1 0 6652;12852;13662;13696 8
+  .bots give Argyllra 271484 1 0 6652;12852;13691;13697 9
+  .bots give Argyllra 272147 1 0 6652;12852;13668 10
+  .bots give Argyllra 272148 1 0 6652;12850;13668 11
+  .bots give Argyllra 270167 1 0 6652;12852;13333 12
+  .bots give Argyllra 274495 1 0 6652;12851 13
+  .bots give Argyllra 251190 1 0 6652;12699;12852;13440;13662 14
+  .bots give Argyllra 272266 1 0 6652;12854 15
+  .bots give Argyllra 272276 1 0 6652;12854 16
+  at 0 -8747 358.6 101.4
+  .bots teleport Argyllra -8747 358.6 101.4 0
+  .bots target Argyllra victim spawn 850249
+
+bot Argyllrb dwarf male shaman elemental
+  spec elemental
+  .bots give Argyllrb 271483 1 0 1561;6652;12850;13440;13692;13696;13698 0
+  .bots give Argyllrb 272229 1 0 6652;12852;13668 1
+  .bots give Argyllrb 271481 1 0 6652;12854;13694;13697 2
+  .bots give Argyllrb 271486 1 0 6652;12854;13690;13698 4
+  .bots give Argyllrb 272253 1 0 6652;12853;13662;13696 5
+  .bots give Argyllrb 271482 1 0 6652;12851;13334;13693;13698 6
+  .bots give Argyllrb 272248 1 0 6652;12854;13662 7
+  .bots give Argyllrb 272254 1 0 6652;12852;13662;13696 8
+  .bots give Argyllrb 271484 1 0 6652;12852;13691;13697 9
+  .bots give Argyllrb 272147 1 0 6652;12852;13668 10
+  .bots give Argyllrb 272148 1 0 6652;12850;13668 11
+  .bots give Argyllrb 270167 1 0 6652;12852;13333 12
+  .bots give Argyllrb 274495 1 0 6652;12851 13
+  .bots give Argyllrb 251190 1 0 6652;12699;12852;13440;13662 14
+  .bots give Argyllrb 272266 1 0 6652;12854 15
+  .bots give Argyllrb 272276 1 0 6652;12854 16
+  at 0 -8744 358.0 101.4
+  .bots teleport Argyllrb -8744 358.0 101.4 0
+  .bots target Argyllrb victim spawn 850249

@@ -94,6 +94,10 @@ public:
     void OnSpellHit(Unit* caster, Unit* victim, uint32 spellId, uint32 amount, uint32 absorbed,
         uint32 resisted, uint32 blocked, bool crit, char const* type);
 
+    /// One line per spell energize of a bot's power and per power cost a bot's cast pays (`energize` / `spend`) while
+    /// Bot.Debug.SpellHits is on: the spell, the power type, the amount asked for, the change and the power after it.
+    void OnPowerChange(Unit* caster, Unit* victim, uint32 spellId, int32 powerType, int32 amount, int32 change, char const* kind);
+
     /// One hit of the server's damage funnel. Called for *every* damage event,
     /// so the first thing it does is the gate above, the second is one map
     /// lookup per side, and a hit without a bot on either side returns there.
