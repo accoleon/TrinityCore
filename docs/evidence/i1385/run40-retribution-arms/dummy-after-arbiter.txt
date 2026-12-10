@@ -1,0 +1,31 @@
+# binary c4792eeac8 (Divine Arbiter's area effect skips the primary target), paladin read; dummy alone has no secondary target
+Gunnarrd (guid 175): 44535 dps over 180 s from the first dummy hit; 136 casts, 45.3/min
+     spell      damage share%  hits casts
+    383328     2150857   26.8    54    54
+    408385     1440871   18.0   102     0
+   1306923      928872   11.6     8     0
+     24275      858590   10.7    16    16
+    184575      595716    7.4    31    31
+    383346      588570    7.3    75     0
+     20271      556356    6.9    18    18
+     53385      271646    3.4    11     8
+    403695      155102    1.9    19     0
+    405345      133950    1.7     6     0
+    405350      122012    1.5     6     0
+    255937      115979    1.4     5     5
+   1260251       97731    1.2     2     0
+  casts without own damage: 31884x2, 343527x2
+  refused: 
+  not_cast gates: 375576 strike_hazard x35
+
+
+# Fanleyhd (Holy, 5 class set pieces) in the same window:
+Fanleyhd (guid 177): 6183 dps over 180 s from the first dummy hit; 50 casts, 16.7/min
+     spell      damage share%  hits casts
+    275773      534751   48.1    27    26
+   1241413      460686   41.4     9     9
+     81297      117460   10.6   217     0
+  casts without own damage: 26573x14, 31884x1
+  refused: 
+  not_cast gates: 
+
