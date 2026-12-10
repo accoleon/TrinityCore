@@ -1,5 +1,5 @@
 # Item 1698: the encounter policies load from the guide tables, and the Nek'zali pull is killed.
-db "SELECT COUNT(*) FROM updates WHERE name = '2026_12_09_27_characters_bot_encounter_guides.sql'" == 1
+db "SELECT COUNT(*) FROM updates WHERE name = '2026_12_09_28_characters_bot_encounter_guides.sql'" == 1
 db "SELECT COUNT(*) FROM bot_encounter WHERE map_id = 3004" == 4
 db "SELECT COUNT(*) FROM bot_encounter_unit" == 12
 db "SELECT COUNT(*) FROM bot_encounter_tactic WHERE dungeon_encounter_id = 3470" == 4
