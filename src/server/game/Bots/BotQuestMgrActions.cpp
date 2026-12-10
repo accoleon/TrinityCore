@@ -2797,16 +2797,21 @@ void BotQuestMgr::DoTurnIn(Player* bot, State& state, BotGuideStep const& step)
     // only when it really is an ender, the DB's ender comes next, and the last
     // interaction is the final fallback (it too must be an ender).
     uint32 npcId = 0;
-    if (IsQuestEnderCreature(step.QuestId, step.NpcId))
+    // Of the quest's ender creatures in the bot's search range, the one nearest the bot in 3D: an ender already within
+    // interaction reach is handed the quest where the bot stands, and of two spawns of the same ender on different
+    // floors the bot walks to the one on its own floor, not to the one under or over it.
+    Creature* nearestEnder = nullptr;
+    for (auto const& [enderQuest, enderEntry] : sObjectMgr->GetCreatureQuestInvolvedRelationReverseBounds(step.QuestId))
+        if (Creature* found = bot->FindNearestCreature(enderEntry, BOT_NPC_SEARCH_RANGE))
+            if (!nearestEnder || bot->GetDistance(found) < bot->GetDistance(nearestEnder))
+                nearestEnder = found;
+    if (nearestEnder && bot->GetDistance(nearestEnder) <= BOT_INTERACT_RANGE)
+        npcId = nearestEnder->GetEntry();
+    if (!npcId && IsQuestEnderCreature(step.QuestId, step.NpcId))
         npcId = step.NpcId;
-    // An ender with a spawn beside the bot comes before the DB's first ender, which may have none.
-    if (!npcId)
-        for (auto const& [enderQuest, enderEntry] : sObjectMgr->GetCreatureQuestInvolvedRelationReverseBounds(step.QuestId))
-            if (bot->FindNearestCreature(enderEntry, BOT_NPC_SEARCH_RANGE))
-            {
-                npcId = enderEntry;
-                break;
-            }
+    // An ender with a spawn in the bot's search range comes before the DB's first ender, which may have none.
+    if (!npcId && nearestEnder)
+        npcId = nearestEnder->GetEntry();
     if (!npcId)
         npcId = sBotGuideMgr->GetQuestEnder(step.QuestId);
     if (!npcId && IsQuestEnderCreature(step.QuestId, state.LastInteractNpcId))

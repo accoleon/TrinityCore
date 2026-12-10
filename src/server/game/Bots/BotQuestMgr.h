@@ -1296,6 +1296,7 @@ private:
         float QuestWalkPrevX = 0.0f, QuestWalkPrevY = 0.0f, QuestWalkPrevZ = 0.0f;
         uint32 QuestWalkFlips = 0;
         uint32 QuestWalkFlipSinceMs = 0;
+        uint32 QuestWalkBlockedSinceMs = 0;     // the run of blocked steer calls began (0 = the last call issued a leg)
 
         // The routed trip (BotTravelMgr's executor runs it; BotTravelTrip names its fields). While it is
         // active it owns the movement and the step's own action must not run (a flight cannot be interrupted).
