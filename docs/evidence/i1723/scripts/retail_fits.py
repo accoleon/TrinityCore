@@ -22,7 +22,7 @@ def seg(p, a, b):
     t = max(0.0, min(1.0, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / (dx * dx + dy * dy)))
     return math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy)
 
-hit, miss, pyre, stun_echo, stun_amani = [], [], [], [], collections.Counter(), collections.Counter()
+hit, miss, pyre, stun_echo, stun_amani = [], [], [], collections.Counter(), collections.Counter()
 for d in fights.values():
     ev = sorted(d.values(), key=lambda e: e['timestamp'])
     st = [e for e in ev if e.get('abilityGameID') == 1295085 and e['type'] == 'damage']
