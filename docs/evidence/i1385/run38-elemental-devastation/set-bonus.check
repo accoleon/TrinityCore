@@ -1,0 +1,4 @@
+db world "SELECT COUNT(*) FROM spell_proc WHERE SpellId IN (443454,1300219,1300222,260734,16166,1296629)" == 6
+db world "SELECT COUNT(*) FROM spell_script_names WHERE ScriptName IN ('spell_sha_ascendance_elemental','spell_sha_ascendance_lava_burst_damage','spell_sha_master_of_the_elements_buff','spell_sha_elemental_set_4pc_flowing_elements','spell_sha_restoration_set_2pc')" == 6
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_09_25_world_class_set_12_1_shaman_evoker.sql'" == 1
+db "SELECT COUNT(*) FROM updates WHERE name='2026_12_09_15_characters_bot_rotation_elemental_devastation.sql'" == 1

@@ -1,0 +1,36 @@
+== bots dmgmods Argyllcr 117014
+  aura 443454 'Ancestral Swiftness' eff 0 type 108 op 14 amount -100.00
+  aura 443454 'Ancestral Swiftness' eff 1 type 108 op 10 amount -100.00
+  aura 1296625 'Shaman Elemental 12.1 Class Set 2pc' eff 0 type 108 op 0 amount 25.00
+  aura 1296625 'Shaman Elemental 12.1 Class Set 2pc' eff 1 type 108 op 22 amount 25.00
+  set aura 1296625 'Shaman Elemental 12.1 Class Set 2pc'
+  set aura 1296626 'Shaman Elemental 12.1 Class Set 4pc'
+== bots dmgmods Argyllcr 188196
+  aura 443454 'Ancestral Swiftness' eff 1 type 108 op 10 amount -100.00
+  aura 443454 'Ancestral Swiftness' eff 2 type 108 op 14 amount -100.00
+  set aura 1296625 'Shaman Elemental 12.1 Class Set 2pc'
+  set aura 1296626 'Shaman Elemental 12.1 Class Set 4pc'
+== bots dmgmods Kozalcr 1265804
+  aura 1296639 'Evoker Devastation 12.1 Class Set 2pc' eff 0 type 108 op 0 amount 50.00
+  set aura 1296639 'Evoker Devastation 12.1 Class Set 2pc'
+  set aura 1296640 'Evoker Devastation 12.1 Class Set 4pc'
+== bots dmgmods Kozalcr 359077
+  aura 1296640 'Evoker Devastation 12.1 Class Set 4pc' eff 2 type 108 op 0 amount 10.00
+  set aura 1296639 'Evoker Devastation 12.1 Class Set 2pc'
+  set aura 1296640 'Evoker Devastation 12.1 Class Set 4pc'
+== bots dmgmods Kozalcr 375777
+  aura 1296640 'Evoker Devastation 12.1 Class Set 4pc' eff 0 type 219 op 3 amount -100.00
+  aura 1296640 'Evoker Devastation 12.1 Class Set 4pc' eff 1 type 219 op 12 amount -100.00
+  set aura 1296639 'Evoker Devastation 12.1 Class Set 2pc'
+  set aura 1296640 'Evoker Devastation 12.1 Class Set 4pc'
+== bots dmgmods Agdemcr 77472
+  set aura 1296629 'Shaman Restoration 12.1 Class Set 2pc'
+  set aura 1296630 'Shaman Restoration 12.1 Class Set 4pc'
+== bots dmgmods Zenetcr 361469
+  set aura 1296641 'Evoker Preservation 12.1 Class Set 2pc'
+  set aura 1296642 'Evoker Preservation 12.1 Class Set 4pc'
+== bots dmgmods Zenetcr 355913
+  aura 1296642 'Evoker Preservation 12.1 Class Set 4pc' eff 0 type 218 op 0 amount 5.00
+  aura 1296642 'Evoker Preservation 12.1 Class Set 4pc' eff 2 type 218 op 22 amount 5.00
+  set aura 1296641 'Evoker Preservation 12.1 Class Set 2pc'
+  set aura 1296642 'Evoker Preservation 12.1 Class Set 4pc'
