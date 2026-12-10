@@ -9087,6 +9087,16 @@ void BotQuestMgr::DoClick(Player* bot, State& state, BotGuideStep const& step)
         return;
     }
 
+    // The row's own objective (`|q Q/N`) full while the quest's others are open is the row done: clicking on
+    // only loots what the full objective no longer takes.
+    if (StepOwnObjectiveFull(bot, step, step.QuestId))
+    {
+        DiagStep(bot, state, "objective " + std::to_string(step.ObjectiveIndex) + " of quest "
+            + std::to_string(step.QuestId) + " is full; the row is done");
+        Advance(bot, state);
+        return;
+    }
+
     // A disguise the quest's earlier row put on is put on again before the click when it has dropped.
     if (step.TargetIds.empty() && CastOverrideSpellForAura(bot, state, step))
         return;
