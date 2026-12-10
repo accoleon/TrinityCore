@@ -437,6 +437,15 @@ bool IsPriorityAddInCombat(Unit const* unit)
         && PriorityRank(creature->GetMapId(), creature->GetEntry()) >= 0;
 }
 
+bool IsUntankedAdd(Unit const* unit)
+{
+    if (!IsPriorityAddInCombat(unit) || !unit->HasUnitState(UNIT_STATE_ROOT))
+        return false;
+    // Rooted by its own script, not by a spell: a walking add the damage dealers root stays the tanks'.
+    return !unit->HasAuraType(SPELL_AURA_MOD_ROOT) && !unit->HasAuraType(SPELL_AURA_MOD_ROOT_2)
+        && !unit->HasAuraType(SPELL_AURA_MOD_ROOT_DISABLE_GRAVITY);
+}
+
 bool ActiveNoGo(Player const* bot, NoGo& noGo)
 {
     noGo = NoGo();

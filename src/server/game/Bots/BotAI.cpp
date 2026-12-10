@@ -3717,7 +3717,8 @@ BotAI::AssistPick BotAI::ResolvePartyAssistTarget(Player* anchor, Unit* current)
             return;
 
         Unit* const victim = member->GetVictim();
-        if (!IsAssistTargetInReach(victim) || CarriesNoDamageMark(victim) || idleWhileHit(victim) || addOverNoFloor(victim))
+        if (!IsAssistTargetInReach(victim) || CarriesNoDamageMark(victim) || idleWhileHit(victim) || addOverNoFloor(victim)
+            || (sBotLfgMgr->IsPartyTank(me) && BotEncounter::IsUntankedAdd(victim)))
             return;
 
         pick.Target = victim;
@@ -3806,7 +3807,8 @@ BotAI::AssistPick BotAI::ResolvePartyAssistTarget(Player* anchor, Unit* current)
             float bestDistance = 0.0f;
             for (Unit* attacker : member->getAttackers())
             {
-                if (!IsAssistTargetInReach(attacker) || CarriesNoDamageMark(attacker))
+                if (!IsAssistTargetInReach(attacker) || CarriesNoDamageMark(attacker)
+                    || (sBotLfgMgr->IsPartyTank(me) && BotEncounter::IsUntankedAdd(attacker)))
                     continue;
 
                 float const distance = me->GetDistance(attacker);
@@ -4023,7 +4025,8 @@ std::vector<BotAI::TankThreatEntry> BotAI::BuildTankThreatView()
     std::vector<TankThreatEntry> view;
     for (Unit* mob : PartyFightEnemies(me))
     {
-        if (!IsAssistTargetInReach(mob) || CarriesNoDamageMark(mob))
+        // An add its script roots in place is left untanked (`BotEncounter::IsUntankedAdd`).
+        if (!IsAssistTargetInReach(mob) || CarriesNoDamageMark(mob) || BotEncounter::IsUntankedAdd(mob))
             continue;
         view.push_back(ClassifyForTank(mob));
     }
@@ -4051,7 +4054,7 @@ BotAI::AssistPick BotAI::ResolveTankThreatPick(Player* anchor, Unit* current)
         auto const it = std::find_if(view.begin(), view.end(), [&](TankThreatEntry const& e) { return e.Mob == current; });
         if (it != view.end())
             cur = &*it;
-        else if (IsAssistTargetInReach(current))
+        else if (IsAssistTargetInReach(current) && !BotEncounter::IsUntankedAdd(current))
         {
             currentEntry = ClassifyForTank(current);
             cur = &currentEntry;
@@ -4196,7 +4199,8 @@ BotAI::AssistPick BotAI::ResolveTankThreatPick(Player* anchor, Unit* current)
         return pick;
     }
 
-    if (uint8 markIcon = 0; Unit* const marked = PickMarkedTarget(&markIcon))
+    uint8 markIcon = 0;
+    if (Unit* const marked = PickMarkedTarget(&markIcon); marked && !BotEncounter::IsUntankedAdd(marked))
     {
         auto const it = std::find_if(view.begin(), view.end(), [&](TankThreatEntry const& e) { return e.Mob == marked; });
         TankThreatEntry const entry = it != view.end() ? *it : ClassifyForTank(marked);
@@ -12204,7 +12208,7 @@ Unit* BotAI::EncounterShieldedTankPick(uint8* iconOut)
     for (uint8 icon : { EncounterSkull, EncounterCross })
     {
         Unit* const unit = ObjectAccessor::GetUnit(*me, group->GetTargetIcon(icon));
-        if (unit && BotEncounter::IsPriorityAddInCombat(unit) && IsAssistTargetInReach(unit))
+        if (unit && BotEncounter::IsPriorityAddInCombat(unit) && !BotEncounter::IsUntankedAdd(unit) && IsAssistTargetInReach(unit))
         {
             if (iconOut)
                 *iconOut = icon;

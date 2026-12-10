@@ -256,6 +256,9 @@ namespace BotEncounter
     int PriorityRank(uint32 mapId, uint32 entry);
     /// Whether `unit` is a priority add of a policy of its map and is in combat (the party's fight while it lives).
     bool IsPriorityAddInCombat(Unit const* unit);
+    /// Whether `unit` is a priority add in combat that its own script roots in place (no root aura holds it): it strikes
+    /// only who stands in its reach, so the tanks leave it untanked and hold the boss (the Echo of Jawae).
+    bool IsUntankedAdd(Unit const* unit);
     /// Whether `unit` is an encounter's walking add (a spread add of a policy of its map), alive and on the move.
     bool IsWalkingSpreadAdd(Unit const* unit);
 

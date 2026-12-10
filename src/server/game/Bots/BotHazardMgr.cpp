@@ -1126,6 +1126,7 @@ namespace
         int64 LandsAtMs = 0;
         uint32 Spot = 0;
         float HalfAngle = 0.0f;         // > 0: a front arc from the caster along Facing (NotePendingCone), not a point
+        float HalfWidth = 0.0f;         // > 0: a line from the caster along Facing, Radius long (NotePendingLine)
         float Facing = 0.0f;
     };
     std::vector<PendingImpact> g_pendingImpacts;
@@ -1376,9 +1377,9 @@ namespace
                 Creature* const caster = ObjectAccessor::GetCreature(*centre, entry.Caster);
                 if (!caster)
                     continue;
-                if (entry.HalfAngle > 0.0f)
+                if (entry.HalfAngle > 0.0f || entry.HalfWidth > 0.0f)
                 {
-                    SharedCone cone{ caster, entry.Radius, entry.HalfAngle, entry.SpellId, 0.0f, entry.Facing, entry.SpellId };
+                    SharedCone cone{ caster, entry.Radius, entry.HalfAngle, entry.SpellId, entry.HalfWidth, entry.Facing, entry.SpellId };
                     cone.Exempt = entry.Exempt;
                     scan.Cones.push_back(cone);
                     continue;
@@ -2510,6 +2511,30 @@ void BotHazard::NotePendingImpact(WorldObject const* caster, float x, float y, f
     entry.X = x;
     entry.Y = y;
     entry.Radius = std::max(radius, MIN_RADIUS);
+    entry.LandsAtMs = int64(GameTime::GetGameTimeMS()) + int64(landsInMs);
+    std::lock_guard<std::mutex> guard(g_spotLock);
+    entry.Spot = ++g_nextSpot;
+    if (!entry.Spot)
+        entry.Spot = ++g_nextSpot;
+    g_pendingImpacts.push_back(entry);
+}
+
+void BotHazard::NotePendingLine(Unit const* caster, float length, float halfWidth, float facing, uint32 spellId, uint32 landsInMs,
+    ObjectGuid exempt)
+{
+    if (!caster || !caster->IsInWorld() || length <= 0.0f || halfWidth <= 0.0f)
+        return;
+    PendingImpact entry;
+    entry.MapId = caster->GetMapId();
+    entry.InstanceId = caster->GetInstanceId();
+    entry.Caster = caster->GetGUID();
+    entry.Exempt = exempt;
+    entry.SpellId = spellId;
+    entry.X = caster->GetPositionX();
+    entry.Y = caster->GetPositionY();
+    entry.Radius = length;
+    entry.HalfWidth = halfWidth;
+    entry.Facing = facing;
     entry.LandsAtMs = int64(GameTime::GetGameTimeMS()) + int64(landsInMs);
     std::lock_guard<std::mutex> guard(g_spotLock);
     entry.Spot = ++g_nextSpot;
