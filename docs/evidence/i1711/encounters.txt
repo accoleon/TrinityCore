@@ -45,5 +45,11 @@ id  start                     map  encounter                     difficulty   re
 44  2026-12-10 08:58:04 PST  3004  Vashnik the Malignant (3455)  Raid Finder  kill    3:29      25/0      1618248
 45  2026-12-10 08:59:48 PST  3004  Vashnik the Malignant (3455)  Raid Finder  kill    3:09      25/0      1742380
 46  2026-12-10 09:00:10 PST  3004  Vashnik the Malignant (3455)  Raid Finder  kill    3:40      25/0      1532374
+47  2026-12-10 09:17:27 PST  3004  The Lost Explorers (3497)     Raid Finder  kill    2:44      25/0      2606533
+48  2026-12-10 09:17:27 PST  3004  The Lost Explorers (3497)     Raid Finder  kill    2:35      25/0      2761207
+49  2026-12-10 09:17:39 PST  3004  The Lost Explorers (3497)     Raid Finder  kill    2:40      25/0      2668350
+50  2026-12-10 09:28:58 PST  3004  Sszorak (3420)                Raid Finder  kill    4:22      25/0      1632644
+51  2026-12-10 09:29:43 PST  3004  Sszorak (3420)                Raid Finder  kill    4:36      25/0      1550107
+52  2026-12-10 09:30:44 PST  3004  Sszorak (3420)                Raid Finder  kill    4:13      25/0      1691366
 (times PST (America/Los_Angeles; --utc for UTC); players = bots/humans; raid_dps = damage rows / duration)
 one pull: tools/telemetry/telemetry i1711 encounter <id>

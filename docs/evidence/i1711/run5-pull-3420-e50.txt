@@ -1,0 +1,443 @@
+encounter 50: Sszorak (3420), Raid Finder, map 3004, kill, 4:22 (263.0 s), group 25, started 2026-12-10 09:28:58 PST
+
+Damage done
+player     spec                   role     ilvl  bot    amount     dps  share%  active%  cast/min  deaths  ref_dps  vs_ref  ref_share%  ref_n
+Hrwarrja   Warrior-Fury           dps     326.9  bot  41819515  159025     9.7     85.2      59.3       0    71876    2.21         4.8     19
+Argyllja   Shaman-Elemental       dps     327.1  bot  35874745  136419     8.4     84.0     110.9       0    69364    1.97         4.0     38
+Wgmageja   Mage-Arcane            dps     328.6  bot  33779007  128450     7.9     84.7      39.7       0    93170    1.38         4.7     48
+Andersja   Monk-Windwalker        dps     329.3  bot  28888247  109852     6.7     84.6      45.9       0   104891    1.05         5.1     14
+Joelja     Warlock-Affliction     dps     328.4  bot  24837549   94449     5.8     81.3     112.9       0    78643    1.20         5.0      6
+Yvesja     Warlock-Affliction     dps     328.4  bot  22738293   86466     5.3     80.4     105.2       0    78643    1.10         5.0      6
+Wgwarrja   Warrior-Arms           dps     330.8  bot  22162009   84275     5.2     82.1      45.6       0    67702    1.24         4.9     31
+Benesja    Paladin-Retribution    dps     328.2  bot  20762648   78953     4.8     80.8      90.6       0    86793    0.91         5.3     52
+Gunnarja   Paladin-Retribution    dps     328.2  bot  20537090   78096     4.8     79.8      88.8       0    86793    0.90         5.3     52
+Keelorja   Mage-Frost             dps     331.2  bot  20226737   76915     4.7     87.4      44.5       0    73754    1.04         4.0     22
+Gregoryja  Hunter-Marksmanship    dps     330.1  bot  18885688   71816     4.4     87.2     174.3       0    64338    1.12         3.5     14
+Wgdruidja  Druid-Balance          dps     329.9  bot  16917818   64333     3.9     86.5      57.0       0    63119    1.02         3.3     24
+Maddoxja   Rogue-Outlaw           dps     327.5  bot  16493072   62718     3.8     90.6      54.1       0    69475    0.90         4.0      3
+Sarsamja   Druid-Balance          dps     329.9  bot  15539373   59091     3.6     83.9      55.9       0    63119    0.94         3.3     24
+Kevynja    Hunter-BeastMastery    dps     328.4  bot  14356293   54592     3.3     63.2      57.7       0    94860    0.58         5.4     66
+Morgrenja  DeathKnight-Unholy     dps     327.5  bot  13500991   51340     3.1     69.8      99.5       0    88419    0.58         5.1     17
+Kozalja    Evoker-Devastation     dps     328.5  bot  12760251   48523     3.0     88.5      37.6       0   190128    0.26         7.8      3
+Halseyja   Warrior-Protection     tank    328.4  bot  11102797   42220     2.6     84.5      62.5       0    53582    0.79         3.1      7
+Wghuntja   Hunter-Survival        dps     327.3  bot  10631415   40428     2.5     86.8      67.3       0
+Agdemja    Shaman-Restoration     healer  328.4  bot   7172240   27274     1.7     80.9      47.0       0     8376    3.26         0.5     35
+Zenetja    Evoker-Preservation    healer  329.9  bot   6156789   23412     1.4     84.5      38.1       0     7816    3.00         0.4     10
+Elrondja   DemonHunter-Vengeance  tank    326.3  bot   4495715   17096     1.0     86.2     137.4       0    35713    0.48         2.9      2
+Korbanja   Priest-Discipline      healer  331.1  bot   4272252   16246     1.0     73.7     181.6       0    18251    0.89         1.0     10
+Fanleyja   Paladin-Holy           healer  327.1  bot   3112817   11837     0.7     74.3      42.0       0     6465    1.83         0.3     17
+Jaysonja   Monk-Mistweaver        healer  327.5  bot   2319561    8820     0.5     55.2      38.1       0    14243    0.62         0.8     17
+
+Healing done
+player     spec                   role     ilvl    amount     hps  share%  overheal%  ref_hps  vs_ref  ref_share%  ref_ovh%  ref_n
+Fanleyja   Paladin-Holy           healer  327.1  31644890  120335    43.7       52.3    73714    1.63        12.0      41.2     17
+Jaysonja   Monk-Mistweaver        healer  327.5  12991390   49402    17.9       58.4    95566    0.52        14.1      42.7     17
+Korbanja   Priest-Discipline      healer  331.1   8315496   31621    11.5       73.4    90744    0.35        11.5      43.4     10
+Zenetja    Evoker-Preservation    healer  329.9   7646671   29078    10.6       43.2   135209    0.22        18.6      54.8     10
+Agdemja    Shaman-Restoration     healer  328.4   5606987   21321     7.7       29.3   110878    0.19        15.6      29.2     37
+Morgrenja  DeathKnight-Unholy     dps     327.5   1511927    5749     2.1        0.0     9693    0.59         1.4      56.2     17
+Benesja    Paladin-Retribution    dps     328.2   1068242    4062     1.5       13.1     6867    0.59         1.0      27.9     52
+Halseyja   Warrior-Protection     tank    328.4    731729    2783     1.0       32.3    21804    0.13         3.0      37.6      7
+Gunnarja   Paladin-Retribution    dps     328.2    716779    2726     1.0       18.2     6867    0.40         1.0      27.9     52
+Andersja   Monk-Windwalker        dps     329.3    683506    2599     0.9       17.5     3887    0.67         0.5      31.9     14
+Elrondja   DemonHunter-Vengeance  tank    326.3    456987    1738     0.6       86.1    23943    0.07         3.3      42.5      2
+Keelorja   Mage-Frost             dps     331.2    347785    1323     0.5                4444    0.30         0.6       0.5     22
+Yvesja     Warlock-Affliction     dps     328.4    247597     942     0.3       57.4    11414    0.08         1.5      12.6      6
+Wghuntja   Hunter-Survival        dps     327.3    222205     845     0.3        0.0
+Wgdruidja  Druid-Balance          dps     329.9    128252     488     0.2       84.7     2085    0.23         0.3      19.9     22
+Sarsamja   Druid-Balance          dps     329.9     69136     263     0.1       91.6     2085    0.13         0.3      19.9     22
+Joelja     Warlock-Affliction     dps     328.4     38373     146     0.1       91.7    11414    0.01         1.5      12.6      6
+Wgwarrja   Warrior-Arms           dps     330.8     31714     121     0.0       93.5     8070    0.01         1.1      23.7     31
+
+Damage taken by player
+player     role      amount  absorbed   dtps  deaths
+Halseyja   tank    12137812   2307946  46156       0
+Gunnarja   dps      5522839    666459  21001       0
+Benesja    dps      5282096    438338  20086       0
+Andersja   dps      4696019    775685  17857       0
+Hrwarrja   dps      4679175    394221  17793       0
+Morgrenja  dps      4325030   1730986  16447       0
+Elrondja   tank     4276032    542246  16260       0
+Korbanja   healer   2350647    101119   8939       0
+Wgwarrja   dps      2177981    237637   8282       0
+Fanleyja   healer   2165659    342699   8235       0
+Kevynja    dps      2111981    273841   8031       0
+Wghuntja   dps      1913937    189471   7278       0
+Kozalja    dps      1912910    256257   7274       0
+Gregoryja  dps      1857028    257316   7062       0
+Joelja     dps      1845935    434053   7019       0
+Agdemja    healer   1809033    346973   6879       0
+Wgmageja   dps      1707930    310491   6495       0
+Wgdruidja  dps      1694000    279069   6442       0
+Jaysonja   healer   1626660    776518   6186       0
+Sarsamja   dps      1583655    160242   6022       0
+Yvesja     dps      1540483    337225   5858       0
+Maddoxja   dps      1413879    323785   5376       0
+Zenetja    healer   1390768    323383   5289       0
+Argyllja   dps      1333661    392174   5071       0
+Keelorja   dps      1316070    606210   5005       0
+
+Damage taken by ability (top 10)
+  spell  ability             attacker    amount  share%  absorbed  hits  max_hit  victims
+1306120  Venomous Surge      Sszorak   32115339    44.2   6437959   287   149026       25
+1285998  Mutilated Gash      Sszorak   21658751    29.8   3280142   248   123519        7
+1285616  Raging Crosswinds   Sszorak    7883283    10.8    776454    77   119682       20
+1285999  Mutilate            Sszorak    5074043     7.0    281622    13   514622        7
+1312156  Venomous Surge      Sszorak    1839786     2.5    682798   116    21076       10
+1312219  Raging Crosswinds   Sszorak    1685273     2.3    613166   269     7565       22
+1287083  Tempest             Sszorak    1204027     1.7    502845    61    57136       10
+1277101  Ravage              Sszorak    1016209     1.4    171469     8   262037        2
+      0  Melee               Sszorak     112051     0.2     57889    37     6457        2
+  32409  Shadow Word: Death  player       82458     0.1         0     2    41348        1
+
+Spells (top 10 per player)
+player     kind    source        spell  name                          amount  share%  hits  crit%     avg  casts  ref_share%  ref_used%
+Agdemja    damage               285452  Lava Burst                   3794166    52.9    38  100.0   99846
+Agdemja    damage               188196  Lightning Bolt               2411766    33.6    32   21.9   75368     32         3.3       51.4
+Agdemja    damage               188389  Flame Shock                   966308    13.5   187   29.9    5167               12.4       82.9
+Agdemja    heal                  61295  Riptide                      1574678    28.1   171   21.1    9209     17         7.9       67.6
+Agdemja    heal                  77472  Healing Wave                 1459204    26.0    13   23.1  112246     13         0.0        5.4
+Agdemja    heal                  73921  Healing Rain                 1179572    21.0   318   25.2    3709     46        24.3      100.0
+Agdemja    heal    pet 3527      52042  Healing Stream Totem         1081055    19.3   123   27.6    8789
+Agdemja    heal                   1064  Chain Heal                    192644     3.4     7    0.0   27521      2        22.3      100.0
+Agdemja    absorb              1300642  Condensation                   89448     1.6    12    0.0    7454
+Agdemja    heal                 294020  Restorative Mists              30386     0.5    19   36.8    1599
+Yvesja     damage              1259790  Unstable Affliction          5471209    24.1   207   29.5   26431     52        18.3      100.0
+Yvesja     damage                  980  Agony                        4102346    18.0   232   37.5   17683     15        11.3      100.0
+Yvesja     damage               445474  Wither                       3976546    17.5   268   36.2   14838
+Yvesja     damage               445736  Blackened Soul               2196670     9.7   118   27.1   18616
+Yvesja     damage                  686  Shadow Bolt                  1535513     6.8    67   37.3   22918     67         0.0       33.3
+Yvesja     damage                48181  Haunt                        1530373     6.7    14   21.4  109312     14        12.3      100.0
+Yvesja     damage              1278047  Wrath of Nathreza            1147094     5.0    10   20.0  114709                0.0       16.7
+Yvesja     damage              1261153  Malefic Grasp                1099500     4.8    54   37.0   20361     14         3.6       50.0
+Yvesja     damage              1257065  Dark Harvest                  988580     4.3    19   15.8   52031
+Yvesja     damage               446285  Malevolence                   320734     1.4     4   25.0   80184
+Sarsamja   damage               194153  Starfire                     6836252    44.0   115   38.3   59446    115        14.0       54.2
+Sarsamja   damage                78674  Starsurge                    4768856    30.7    53   13.2   89978     53        23.6       95.8
+Sarsamja   damage               164812  Moonfire                     2461365    15.8   249   24.9    9885
+Sarsamja   damage               202497  Shooting Stars                612831     3.9    43   20.9   14252     43         9.5       87.5
+Sarsamja   damage               394047  Goldrinn's Fang               531561     3.4    23   34.8   23111
+Sarsamja   damage               164815  Sunfire                       328508     2.1    43   25.6    7640                0.0       29.2
+Sarsamja   heal                 474683  Aessina's Renewal              69136   100.0     8    0.0    8642                0.0       36.4
+Halseyja   damage                 6572  Revenge                      4148319    37.4   139   26.6   29844    139        10.7       85.7
+Halseyja   damage               236282  Devastator                   1884960    17.0   200   32.0    9425               12.0      100.0
+Halseyja   damage                23922  Shield Slam                  1077168     9.7    32   25.0   33662     32        24.1      100.0
+Halseyja   damage               435791  Lightning Strike             1016343     9.2    41   39.0   24789                0.0       42.9
+Halseyja   damage                    0  Melee                         943026     8.5   200   26.5    4715
+Halseyja   damage              1300690  Bloody Rebuke                 647833     5.8    72   47.2    8998
+Halseyja   damage               260798  Execute                       588404     5.3    12   50.0   49034
+Halseyja   damage               385954  Shield Charge                 463298     4.2     6   50.0   77216
+Halseyja   damage               435222  Thunder Blast                 329868     3.0     8   37.5   41234      8
+Halseyja   damage               126664  Charge                          2120     0.0     1  100.0    2120
+Fanleyja   damage                25912  Holy Shock                   1391271    44.7    48   45.8   28985
+Fanleyja   damage               431380  Dawnlight                     757798    24.3    65   33.8   11658
+Fanleyja   damage               415091  Shield of the Righteous       376140    12.1    14   42.9   26867     14         0.0       29.4
+Fanleyja   damage               275773  Judgment                      329778    10.6    13    7.7   25368     13        22.1       76.5
+Fanleyja   damage              1241413  Hammer of Wrath               141863     4.6     2   50.0   70932      2         0.0       47.1
+Fanleyja   damage                    0  Melee                         115967     3.7    65   21.5    1784
+Fanleyja   heal                  85222  Light of Dawn               10806250    34.1   823    0.0   13130     24         6.8       52.9
+Fanleyja   heal                  53652  Beacon of Light              9293033    29.4   819    0.0   11347               13.2       88.2
+Fanleyja   heal                  25914  Holy Shock                   4272286    13.5    23   43.5  185752
+Fanleyja   heal                  19750  Flash of Light               3640520    11.5    33   33.3  110319     33         0.0       11.8
+Kevynja    damage               217200  Barbed Shot                  4219611    29.4   196   55.1   21529     20        17.6       93.9
+Kevynja    damage                   75  Auto Shot                    2345221    16.3    96   32.3   24429      1         8.9       83.3
+Kevynja    damage               193455  Cobra Shot                   1825740    12.7    37   70.3   49344     37         9.6       80.3
+Kevynja    damage  pet 42717    321538  Bloodshed                    1805797    12.6    84    0.0   21498
+Kevynja    damage  pet 42717     83381  Kill Command                 1390939     9.7    42   47.6   33118
+Kevynja    damage  pet 42717     17253  Bite                          932097     6.5    68   39.7   13707     75
+Kevynja    damage  pet 42717    344572  Bestial Wrath                 570362     4.0     8   37.5   71295
+Kevynja    damage  pet 42717   1264355  Wild Thrash                   503585     3.5    26   53.8   19369
+Kevynja    damage  pet 42717    201754  Stomp                         470162     3.3    35   45.7   13433
+Kevynja    damage  pet 42717         0  Melee                         292779     2.0    91   44.0    3217
+Jaysonja   damage               468179  Rushing Wind Kick            1838592    79.3    32   18.8   57456               37.6       58.8
+Jaysonja   damage               457917  Courage of the White Tiger    476865    20.6    12   41.7   39739                7.0       70.6
+Jaysonja   damage                    0  Melee                           4104     0.2     1    0.0    4104
+Jaysonja   heal                 443039  Celestial Conduit            2390552    18.4    50    0.0   47811
+Jaysonja   absorb              1260681  Chi Cocoon                   2296974    17.7    79    0.0   29076
+Jaysonja   heal                 119611  Renewing Mist                1993718    15.3   666   24.6    2994               11.0       70.6
+Jaysonja   heal                 124682  Enveloping Mist              1371895    10.6   185   30.3    7416     18         0.0       47.1
+Jaysonja   heal                 457917  Courage of the White Tiger    909766     7.0    12    0.0   75814
+Jaysonja   heal                 425804  Invigorating Mists            899196     6.9    66   37.9   13624
+Jaysonja   heal                 191894  Gust of Mists                 669190     5.2    73   34.2    9167               10.2       64.7
+Hrwarrja   damage               335098  Crushing Blow                5536576    13.2    33   60.6  167775
+Hrwarrja   damage                96103  Raging Blow                  5415976    13.0    54   35.2  100296
+Hrwarrja   damage                    0  Melee                        4978829    11.9   348   31.6   14307
+Hrwarrja   damage               445579  Slayer's Strike              3313292     7.9    37   27.0   89548                9.5       63.2
+Hrwarrja   damage                85384  Raging Blow                  2882499     6.9    54   38.9   53380
+Hrwarrja   damage               446005  Reap the Storm               2813180     6.7    29   48.3   97006
+Hrwarrja   damage               335100  Crushing Blow                2659415     6.4    33   57.6   80588
+Hrwarrja   damage               280849  Execute                      2319235     5.5    31   45.2   74814
+Hrwarrja   damage               201363  Rampage                      2029316     4.9    89   34.8   22801
+Hrwarrja   damage               201364  Rampage                      1878836     4.5    89   42.7   21111
+Morgrenja  damage  pet 237409        0  Melee                        6381476    47.3   556   37.1   11477
+Morgrenja  damage                    0  Melee                        2631753    19.5   180   41.1   14621
+Morgrenja  damage              1242172  Necrotic Coil                 746836     5.5    27   44.4   27661
+Morgrenja  damage                47632  Death Coil                    688027     5.1    33   39.4   20849                6.8       76.5
+Morgrenja  damage              1240996  Dread Plague                  675224     5.0   103   46.6    6556                6.9       76.5
+Morgrenja  damage                55090  Scourge Strike                547935     4.1    44   38.6   12453     44         0.0       29.4
+Morgrenja  damage               433895  Vampiric Strike               450103     3.3    16   37.5   28131     16
+Morgrenja  damage  pet 26125         0  Melee                         383107     2.8   104   44.2    3684
+Morgrenja  damage               191587  Virulent Plague               275527     2.0   103   42.7    2675
+Morgrenja  damage              1241171  Dread Plague (Erupt)          236323     1.8     6   16.7   39387
+Zenetja    damage               361500  Living Flame                 2758207    44.8    35   37.1   78806
+Zenetja    damage               356995  Disintegrate                 2220100    36.1    71   32.4   31269     19         9.8       50.0
+Zenetja    damage               357209  Fire Breath                  1136252    18.5    92   43.5   12351
+Zenetja    damage               362969  Azure Strike                   21900     0.4     2    0.0   10950      2         0.0       10.0
+Zenetja    damage                    0  Melee                          20330     0.3    29   20.7     701
+Zenetja    heal                 355941  Dream Breath                 3463803    45.3   731    0.0    4738
+Zenetja    heal                 361509  Living Flame                 1922060    25.1    19   26.3  101161
+Zenetja    heal                 355916  Emerald Blossom               848925    11.1    40   40.0   21223      8
+Zenetja    heal                 361195  Verdant Embrace               567838     7.4     4    0.0  141960                0.0       10.0
+Zenetja    heal                1256581  Merithra's Blessing           321658     4.2    55    0.0    5848     11        11.5       70.0
+Kozalja    damage               356995  Disintegrate                 5702180    44.7   201   35.3   28369     43        48.3      100.0
+Kozalja    damage               361500  Living Flame                 2049914    16.1    69   39.1   29709
+Kozalja    damage               434481  Bombardments                 1643551    12.9    59   32.2   27857                8.6       66.7
+Kozalja    damage               359077  Eternity Surge               1556537    12.2    41   31.7   37964
+Kozalja    damage              1265804  Shattering Star              1165606     9.1    41   26.8   28429
+Kozalja    damage               357209  Fire Breath                   596483     4.7    81   38.3    7364
+Kozalja    damage               362969  Azure Strike                   45980     0.4     2   50.0   22990      2
+Wgwarrja   damage               260798  Execute                      3655358    16.5    36   58.3  101538
+Wgwarrja   damage                12294  Mortal Strike                2908433    13.1    44   34.1   66101     44        17.7      100.0
+Wgwarrja   damage               445579  Slayer's Strike              2781906    12.6    38   42.1   73208               11.2       87.1
+Wgwarrja   damage                    0  Melee                        2748798    12.4   118   35.6   23295
+Wgwarrja   damage                 7384  Overpower                    2680147    12.1    41   53.7   65369     41         9.2       54.8
+Wgwarrja   damage              1269383  Heroic Strike                2071323     9.3    22   50.0   94151     22         0.0        3.2
+Wgwarrja   damage               446005  Reap the Storm               1608390     7.3    21   57.1   76590                0.0       12.9
+Wgwarrja   damage                 1464  Slam                         1166041     5.3    24   54.2   48585     24         0.0        3.2
+Wgwarrja   damage                50622  Bladestorm                    946800     4.3    33   39.4   28691
+Wgwarrja   damage              1300660  Concussive Slam               757594     3.4    41   70.7   18478
+Wghuntja   damage  pet 42722    259277  Kill Command                 2616153    24.6    61   39.3   42888
+Wghuntja   damage               186270  Raptor Strike                2597590    24.4    83   37.3   31296     83
+Wghuntja   damage                    0  Melee                        1961036    18.4   103   31.1   19039
+Wghuntja   damage              1261215  Boomstick                     974297     9.2    24   25.0   40596
+Wghuntja   damage               265157  Wildfire Bomb                 758257     7.1    20   40.0   37913
+Wghuntja   damage               269747  Wildfire Bomb                 489388     4.6   115   32.2    4256
+Wghuntja   damage  pet 42722     17253  Bite                          480163     4.5    61   39.3    7872     65
+Wghuntja   damage              1266081  Moonlight Chakram             396880     3.7    21   38.1   18899
+Wghuntja   damage  pet 42722         0  Melee                         332210     3.1    99   31.3    3356
+Wghuntja   damage               193265  Hatchet Toss                   25441     0.2     5    0.0    5088      5
+Wgdruidja  damage               194153  Starfire                     6625376    39.2   110   29.1   60231    110        14.0       54.2
+Wgdruidja  damage                78674  Starsurge                    5446715    32.2    52   30.8  104745     53        23.6       95.8
+Wgdruidja  damage               164812  Moonfire                     2375001    14.0   241   26.1    9855
+Wgdruidja  damage               164815  Sunfire                      1365517     8.1   199   24.6    6862                0.0       29.2
+Wgdruidja  damage               202497  Shooting Stars                742633     4.4    46   32.6   16144     46         9.5       87.5
+Wgdruidja  damage               394047  Goldrinn's Fang               362576     2.1    17   29.4   21328
+Wgdruidja  heal                 474683  Aessina's Renewal             128252   100.0     8    0.0   16032                0.0       36.4
+Wgmageja   damage                 7268  Arcane Missiles             10388383    30.8   310   21.9   33511               33.6      100.0
+Wgmageja   damage              1295924  Prismatic Bolt               9804820    29.0    30   20.0  326827     30        15.8       95.8
+Wgmageja   damage                44425  Arcane Barrage               5186553    15.4    54   18.5   96047     54        20.8      100.0
+Wgmageja   damage                30451  Arcane Blast                 2370521     7.0    27   22.2   87797     27         4.2       52.1
+Wgmageja   damage               153640  Arcane Orb                   2091558     6.2    92   19.6   22734
+Wgmageja   damage               210833  Touch of the Magi            2056482     6.1     4    0.0  514120                2.2       50.0
+Wgmageja   damage               449569  Meteorite                     896818     2.7   143   17.5    6271                5.5       70.8
+Wgmageja   damage               450461  Pyroblast                     402096     1.2    27    0.0   14892
+Wgmageja   damage               450499  Arcane Barrage                274087     0.8    21    0.0   13052
+Wgmageja   damage               453326  Arcane Surge                   98426     0.3     3    0.0   32809
+Andersja   damage               117418  Fists of Fury                8867271    30.7   158   27.2   56122
+Andersja   damage               185099  Rising Sun Kick              4917059    17.0    38   52.6  129396
+Andersja   damage               451839  Dual Threat                  2391020     8.3    22   59.1  108683                7.3       64.3
+Andersja   damage               100784  Blackout Kick                1787341     6.2    45   24.4   39719     45         0.0       42.9
+Andersja   damage               100780  Tiger Palm                   1557378     5.4    50   36.0   31148     50         0.0       42.9
+Andersja   damage                    0  Melee                        1293945     4.5    81   46.9   15975
+Andersja   damage               468179  Rushing Wind Kick            1271351     4.4     6  100.0  211892                0.0       14.3
+Andersja   damage               158221  Whirling Dragon Punch        1112358     3.9    36   25.0   30899
+Andersja   damage               228649  Blackout Kick                 963882     3.3    81   35.8   11900
+Andersja   damage               107270  Spinning Crane Kick           953076     3.3    28   21.4   34038                0.0       28.6
+Argyllja   damage               117014  Elemental Blast              9583092    26.7    44   52.3  217798     30        18.3       89.5
+Argyllja   damage               188196  Lightning Bolt               7194830    20.1    98   57.1   73417     98        16.7       92.1
+Argyllja   damage               285452  Lava Burst                   4150381    11.6    69  100.0   60150
+Argyllja   damage  pet 221177   447419  Lava Burst                   3844509    10.7   188  100.0   20450
+Argyllja   damage               120588  Elemental Blast Overload     3116075     8.7    30   66.7  103869
+Argyllja   damage               188389  Flame Shock                  1927741     5.4   238   47.9    8100                0.0       34.2
+Argyllja   damage                45284  Lightning Bolt Overload      1795819     5.0   122   60.7   14720
+Argyllja   damage               285466  Lava Burst Overload          1519341     4.2    76  100.0   19991
+Argyllja   damage  pet 61029     57984  Fire Blast                    638161     1.8    11   72.7   58015     12
+Argyllja   damage  pet 77942    269005  Stormfury                     600379     1.7    18   55.6   33354
+Joelja     damage              1259790  Unstable Affliction          6398419    25.8   226   34.5   28312     57        18.3      100.0
+Joelja     damage                  980  Agony                        4049221    16.3   243   32.1   16663     15        11.3      100.0
+Joelja     damage               445474  Wither                       3921217    15.8   268   38.1   14631
+Joelja     damage               445736  Blackened Soul               2638373    10.6   138   28.3   19119
+Joelja     damage              1278047  Wrath of Nathreza            2065754     8.3    17   23.5  121515                0.0       16.7
+Joelja     damage                48181  Haunt                        1725077     6.9    15   26.7  115005     15        12.3      100.0
+Joelja     damage                  686  Shadow Bolt                  1516895     6.1    71   28.2   21365     71         0.0       33.3
+Joelja     damage              1261153  Malefic Grasp                 932781     3.8    52   23.1   17938     13         3.6       50.0
+Joelja     damage              1257065  Dark Harvest                  894885     3.6    16   25.0   55930
+Joelja     damage               446285  Malevolence                   291830     1.2     5    0.0   58366
+Gunnarja   damage               383328  Final Verdict                5336724    26.0    77   44.2   69308     77        23.3       92.3
+Gunnarja   damage               431380  Dawnlight                    4223185    20.6   188   45.7   22464
+Gunnarja   damage               408385  Crusading Strikes            2399405    11.7   139   36.7   17262               10.5       90.4
+Gunnarja   damage              1306923  Divine Arbiter               2200669    10.7    15   53.3  146711                0.0       25.0
+Gunnarja   damage                24275  Hammer of Wrath              1253625     6.1    18   50.0   69646     18         0.0        9.6
+Gunnarja   damage               383346  Expurgation                  1106608     5.4   124   37.1    8924     45
+Gunnarja   damage               184575  Blade of Justice             1093200     5.3    45   31.1   24293     45        15.0       98.1
+Gunnarja   damage                20271  Judgment                      982829     4.8    25   16.0   39313     25         0.0        9.6
+Gunnarja   damage                53385  Divine Storm                  729328     3.6    18   50.0   40518     14         0.0        5.8
+Gunnarja   damage               255937  Wake of Ashes                 239103     1.2     8   25.0   29888      9         0.0        3.8
+Korbanja   damage                47666  Penance                      1449491    33.9   154   24.0    9412
+Korbanja   damage                  585  Smite                        1325816    31.0    89   16.9   14897     88        16.8      100.0
+Korbanja   damage               447448  Entropic Rift                 687636    16.1   233   22.7    2951    233
+Korbanja   damage                 8092  Mind Blast                    641991    15.0    14   14.3   45856     14         0.0       40.0
+Korbanja   damage                  589  Shadow Word: Pain              96950     2.3    38   23.7    2551      2         7.5       70.0
+Korbanja   damage                32379  Shadow Word: Death             70368     1.6     2   50.0   35184      2         0.0       10.0
+Korbanja   absorb              1253593  Void Shield                  5942111    71.5   171    0.0   34749      9        23.6      100.0
+Korbanja   absorb                   17  Power Word: Shield            989609    11.9    20    0.0   49480     24         0.0       10.0
+Korbanja   heal                 194509  Power Word: Radiance          777940     9.4    80   48.8    9724     16         6.1       80.0
+Korbanja   heal                   2061  Flash Heal                    328184     3.9     2   50.0  164092      2         0.0       10.0
+Elrondja   damage                    0  Melee                        1177006    26.2   195   31.8    6036
+Elrondja   damage               228478  Soul Cleave                   730328    16.2    61   27.9   11973
+Elrondja   damage               225919  Fracture                      548515    12.2    70   35.7    7836
+Elrondja   damage               225921  Fracture                      527338    11.7    70   32.9    7533
+Elrondja   damage               389860  Sigil of Spite                472953    10.5     5   20.0   94591      5
+Elrondja   damage               258922  Immolation Aura               412723     9.2   194   38.7    2127
+Elrondja   damage               212105  Fel Devastation               298652     6.6    87   19.5    3433
+Elrondja   damage               204598  Sigil of Flame                236266     5.3    45   22.2    5250      9
+Elrondja   damage               213243  Felblade                       54181     1.2     7   14.3    7740
+Elrondja   damage               320334  Infernal Armor                 26729     0.6    17   23.5    1572     17
+Keelorja   damage              1246949  Shatter                     10463857    51.7   640   38.1   16350               23.6      100.0
+Keelorja   damage               228600  Glacial Spike                3597932    17.8    17   35.3  211643
+Keelorja   damage               205021  Ray of Frost                 3343464    16.5    40   25.0   83587      5        12.6       86.4
+Keelorja   damage               228598  Ice Lance                    2821484    13.9   160   23.1   17634
+Keelorja   absorb                11426  Ice Barrier                   347785   100.0    10    0.0   34778      2        79.9       86.4
+Maddoxja   damage                86392  Main Gauche                  4845076    29.4   313   45.7   15479               12.6      100.0
+Maddoxja   damage                 2098  Dispatch                     3435261    20.8    77   46.8   44614     77        13.3      100.0
+Maddoxja   damage                    0  Melee                        3054190    18.5   345   47.2    8853
+Maddoxja   damage               185763  Pistol Shot                  2825718    17.1   156   71.8   18114     52        10.2      100.0
+Maddoxja   damage               193315  Sinister Strike               952591     5.8    91   46.2   10468     91
+Maddoxja   damage               315341  Between the Eyes              710132     4.3     7   71.4  101447      7        12.2       66.7
+Maddoxja   damage               197834  Sinister Strike               501869     3.0    52   34.6    9651
+Maddoxja   damage                 8680  Wound Poison                  168235     1.0   267   36.7     630
+Benesja    damage               383328  Final Verdict                4899738    23.6    76   32.9   64470     76        23.3       92.3
+Benesja    damage               431380  Dawnlight                    4005315    19.3   186   40.9   21534
+Benesja    damage               408385  Crusading Strikes            2412969    11.6   143   35.0   16874               10.5       90.4
+Benesja    damage              1306923  Divine Arbiter               2303200    11.1    19   26.3  121221                0.0       25.0
+Benesja    damage                24275  Hammer of Wrath              1351491     6.5    18   61.1   75083     18         0.0        9.6
+Benesja    damage               184575  Blade of Justice             1250726     6.0    45   46.7   27794     45        15.0       98.1
+Benesja    damage                20271  Judgment                     1139506     5.5    23   43.5   49544     23         0.0        9.6
+Benesja    damage               383346  Expurgation                  1085659     5.2   122   34.4    8899     45
+Benesja    damage                53385  Divine Storm                 1076483     5.2    24   50.0   44853     19         0.0        5.8
+Benesja    damage              1260251  Execution Sentence            361138     1.7     5   80.0   72228
+Gregoryja  damage               185358  Arcane Shot                  3880622    20.5    76   55.3   51061     76         9.1       64.3
+Gregoryja  damage                19434  Aimed Shot                   3851112    20.4    35   54.3  110032     35        19.1       92.9
+Gregoryja  damage               257045  Rapid Fire                   3679823    19.5   210   57.1   17523    210        13.7      100.0
+Gregoryja  damage                   75  Auto Shot                    2626355    13.9    88   65.9   29845      1         0.0       35.7
+Gregoryja  damage               212431  Explosive Shot               2009420    10.6    45   51.1   44654      9        11.1       71.4
+Gregoryja  damage               269576  Master Marksman              1124003     6.0    67    0.0   16776    221         2.8       50.0
+Gregoryja  damage                56641  Steady Shot                  1054598     5.6    22   59.1   47936     22         0.0        7.1
+Gregoryja  damage                53351  Kill Shot                     659755     3.5     5   80.0  131951      5
+
+Deaths
+no rows
+
+Encounter notes (boss script lines, raid cooldowns)
+t     key           value  text
+0:00  cooldown    32182.0  Agdemja (healer) Heroism
+0:00  cooldown  1249625.0  Andersja (dps) Zenith
+0:00  cooldown   375087.0  Kozalja (dps) Dragonrage
+0:00  cooldown    19574.0  Kevynja (dps) Bestial Wrath
+0:00  cooldown   102560.0  Sarsamja (dps) Incarnation: Chosen of Elune
+0:00  cooldown   102560.0  Wgdruidja (dps) Incarnation: Chosen of Elune
+0:00  cooldown   107574.0  Wgwarrja (dps) Avatar
+0:01  cooldown   365350.0  Wgmageja (dps) Arcane Surge
+0:02  cooldown    79206.0  Argyllja (dps) Spiritwalker's Grace
+0:02  cooldown    31884.0  Benesja (dps) Avenging Wrath
+0:02  cooldown    31884.0  Gunnarja (dps) Avenging Wrath
+0:02  cooldown   370553.0  Kozalja (dps) Tip the Scales
+0:04  cooldown   205180.0  Joelja (dps) Summon Darkglare
+0:04  cooldown   205180.0  Yvesja (dps) Summon Darkglare
+0:04  cooldown   107574.0  Halseyja (tank) Avatar
+0:12  cooldown   123904.0  Andersja (dps) Invoke Xuen, the White Tiger
+0:12  cooldown   446035.0  Wgwarrja (dps) Bladestorm
+0:14  cooldown  1250646.0  Wghuntja (dps) Takedown
+0:15  cooldown    42650.0  Morgrenja (dps) Army of the Dead
+0:16  cooldown     1719.0  Hrwarrja (dps) Recklessness
+0:18  cooldown   443028.0  Andersja (dps) Celestial Conduit
+0:18  cooldown   446035.0  Hrwarrja (dps) Bladestorm
+0:30  cooldown    19574.0  Kevynja (dps) Bestial Wrath
+0:44  cooldown   388615.0  Jaysonja (healer) Restoral
+0:47  cooldown  1249625.0  Andersja (dps) Zenith
+0:48  cooldown   443028.0  Jaysonja (healer) Celestial Conduit
+0:52  cooldown    31884.0  Fanleyja (healer) Avenging Wrath
+0:57  cooldown    31821.0  Fanleyja (healer) Aura Mastery
+0:58  cooldown      633.0  Fanleyja (healer) Lay on Hands
+1:00  cooldown     1719.0  Hrwarrja (dps) Recklessness
+1:00  cooldown    19574.0  Kevynja (dps) Bestial Wrath
+1:03  cooldown   288613.0  Gregoryja (dps) Trueshot
+1:03  cooldown    31884.0  Benesja (dps) Avenging Wrath
+1:03  cooldown    31884.0  Gunnarja (dps) Avenging Wrath
+1:07  cooldown   114050.0  Argyllja (dps) Ascendance
+1:10  cooldown   107574.0  Halseyja (tank) Avatar
+1:17  cooldown    98008.0  Agdemja (healer) Spirit Link Totem
+1:18  cooldown   115203.0  Andersja (dps) Fortifying Brew
+1:29  cooldown    13750.0  Maddoxja (dps) Adrenaline Rush
+1:30  cooldown   107574.0  Wgwarrja (dps) Avatar
+1:30  cooldown   363534.0  Zenetja (healer) Rewind
+1:30  cooldown    19574.0  Kevynja (dps) Bestial Wrath
+1:32  cooldown    51690.0  Maddoxja (dps) Killing Spree
+1:33  cooldown  1277933.0  Maddoxja (dps) Preparation
+1:35  cooldown   365350.0  Wgmageja (dps) Arcane Surge
+1:43  cooldown   123904.0  Andersja (dps) Invoke Xuen, the White Tiger
+1:44  cooldown   446035.0  Wgwarrja (dps) Bladestorm
+1:45  cooldown  1250646.0  Wghuntja (dps) Takedown
+1:46  cooldown    42650.0  Morgrenja (dps) Army of the Dead
+1:47  cooldown   102560.0  Wgdruidja (dps) Incarnation: Chosen of Elune
+1:47  cooldown   102560.0  Sarsamja (dps) Incarnation: Chosen of Elune
+1:48  cooldown   443028.0  Andersja (dps) Celestial Conduit
+1:48  cooldown     1719.0  Hrwarrja (dps) Recklessness
+1:50  cooldown   446035.0  Hrwarrja (dps) Bladestorm
+1:56  cooldown   116849.0  Jaysonja (healer) Life Cocoon
+2:00  cooldown   375087.0  Kozalja (dps) Dragonrage
+2:01  cooldown    19574.0  Kevynja (dps) Bestial Wrath
+2:05  cooldown    31884.0  Benesja (dps) Avenging Wrath
+2:05  cooldown    31884.0  Gunnarja (dps) Avenging Wrath
+2:06  cooldown   205180.0  Joelja (dps) Summon Darkglare
+2:08  cooldown   205180.0  Yvesja (dps) Summon Darkglare
+2:14  cooldown   370553.0  Kozalja (dps) Tip the Scales
+2:15  cooldown   107574.0  Halseyja (tank) Avatar
+2:17  cooldown  1249625.0  Andersja (dps) Zenith
+2:32  cooldown    19574.0  Kevynja (dps) Bestial Wrath
+2:34  cooldown     1719.0  Hrwarrja (dps) Recklessness
+2:52  cooldown    31884.0  Fanleyja (healer) Avenging Wrath
+3:00  cooldown   107574.0  Wgwarrja (dps) Avatar
+3:02  cooldown    19574.0  Kevynja (dps) Bestial Wrath
+3:03  cooldown   288613.0  Gregoryja (dps) Trueshot
+3:05  cooldown    31884.0  Benesja (dps) Avenging Wrath
+3:05  cooldown    31884.0  Gunnarja (dps) Avenging Wrath
+3:07  cooldown   365350.0  Wgmageja (dps) Arcane Surge
+3:10  cooldown   114050.0  Argyllja (dps) Ascendance
+3:14  cooldown   123904.0  Andersja (dps) Invoke Xuen, the White Tiger
+3:14  cooldown   446035.0  Wgwarrja (dps) Bladestorm
+3:15  cooldown  1250646.0  Wghuntja (dps) Takedown
+3:17  cooldown    42650.0  Morgrenja (dps) Army of the Dead
+3:17  cooldown   443028.0  Jaysonja (healer) Celestial Conduit
+3:19  cooldown   443028.0  Andersja (dps) Celestial Conduit
+3:20  cooldown     1719.0  Hrwarrja (dps) Recklessness
+3:23  cooldown   107574.0  Halseyja (tank) Avatar
+3:25  cooldown   446035.0  Hrwarrja (dps) Bladestorm
+3:34  cooldown    19574.0  Kevynja (dps) Bestial Wrath
+3:47  cooldown   102560.0  Wgdruidja (dps) Incarnation: Chosen of Elune
+3:47  cooldown   102560.0  Sarsamja (dps) Incarnation: Chosen of Elune
+3:47  cooldown  1249625.0  Andersja (dps) Zenith
+3:48  cooldown   322109.0  Andersja (dps) Touch of Death
+3:59  cooldown   388615.0  Jaysonja (healer) Restoral
+4:02  cooldown   375087.0  Kozalja (dps) Dragonrage
+4:02  cooldown     1719.0  Hrwarrja (dps) Recklessness
+4:04  cooldown    19574.0  Kevynja (dps) Bestial Wrath
+4:05  cooldown    31884.0  Benesja (dps) Avenging Wrath
+4:05  cooldown    31884.0  Gunnarja (dps) Avenging Wrath
+4:07  cooldown   205180.0  Joelja (dps) Summon Darkglare
+4:08  cooldown   205180.0  Yvesja (dps) Summon Darkglare
+4:14  cooldown    31821.0  Fanleyja (healer) Aura Mastery
+4:17  cooldown    51690.0  Maddoxja (dps) Killing Spree
+4:19  cooldown    79206.0  Argyllja (dps) Spiritwalker's Grace
+
+Encounter note counts
+key        n
+cooldown  99
+
+Targets
+ entry  name     max_health  health_lost  damage_all  damage_players  players%  all/lost  killed
+257347  Sszorak   429342912    429342912   429342912       429342912     100.0       1.0       1
+
+check: health lost over the targets 429342912, damage_all 429342912, damage_players 429342912; player damage rows (amount only, absorbs and overkill excluded) 429342912
+reference: Warcraft Logs encounter 3420 difficulty 1, 30 kill fights; 2 live queries, 94 cached; 1.0 points
+(times PST (America/Los_Angeles; --utc for UTC); the rows: tools/telemetry/telemetry i1711 encounter 50 --json)

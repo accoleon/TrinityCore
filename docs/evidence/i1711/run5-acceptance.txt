@@ -1,0 +1,5 @@
+PASS  1  log  3 >= 3  'Sszorak' \(DungeonEncounter 3420\) .* closed kill after
+FAIL  2  log  0 >= 3  'Sszorak' \(DungeonEncounter 3420\) .* closed kill after (13
+PASS  3  log  0 == 0  'Sszorak' \(DungeonEncounter 3420\) .* closed (wipe|interrup
+PASS  4  log  3 >= 3  'Sszorak' \(DungeonEncounter 3420\) .* closed kill .* 0 deat
+check: 3 passed, 1 failed
