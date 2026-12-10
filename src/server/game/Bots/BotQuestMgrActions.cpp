@@ -4850,11 +4850,12 @@ bool BotQuestMgr::CreditGossipSelectObjective(Player* bot, State& state, BotGuid
     // the nearest to the bot within a rank.
     Creature* npc = nullptr;
     uint32 npcRank = 0;
+    Creature* unreachableNpc = nullptr;
+    uint32 unreachableRank = 0;
     for (Creature* creature : creatures)
     {
         if (!creature->IsAlive() || !creature->IsGossip() || bot->IsValidAttackTarget(creature) || !bot->InSamePhase(creature)
-            || creature->IsInCombat() || creature->IsInEvadeMode() || creature->GetExactDist2d(x, y) > GOSSIP_NPC_RANGE
-            || !WalkableObjective(bot, state, creature))
+            || creature->IsInCombat() || creature->IsInEvadeMode() || creature->GetExactDist2d(x, y) > GOSSIP_NPC_RANGE)
             continue;
         // A C++-scripted gossip NPC has no SmartAI row; the step's `|gossip N` names its option.
         if (GetSmartGossipSelects(creature).empty() && !(StepNamesGossipOption(step) && IsCppGossipCreature(creature)))
@@ -4862,11 +4863,21 @@ bool BotQuestMgr::CreditGossipSelectObjective(Player* bot, State& state, BotGuid
         bool const credits = creditsObjective(creature);
         bool const named = !step.NpcName.empty() && step.NpcName.find(creature->GetName()) != std::string::npos;
         uint32 const rank = (credits ? 4u : 0u) + (offersStepOption(creature) ? 2u : 0u) + (named ? 1u : 0u);
-        if (!npc || rank > npcRank || (rank == npcRank && bot->GetDistance(creature) < bot->GetDistance(npc)))
+        // One a walk does not reach is taken only when no reachable candidate is left: its walk then goes to the
+        // routed stall recovery.
+        bool const walkable = WalkableObjective(bot, state, creature);
+        Creature*& best = walkable ? npc : unreachableNpc;
+        uint32& bestRank = walkable ? npcRank : unreachableRank;
+        if (!best || rank > bestRank || (rank == bestRank && bot->GetDistance(creature) < bot->GetDistance(best)))
         {
-            npc = creature;
-            npcRank = rank;
+            best = creature;
+            bestRank = rank;
         }
+    }
+    if (!npc && unreachableNpc)
+    {
+        npc = unreachableNpc;
+        npcRank = unreachableRank;
     }
     if (!npc && onMap && bot->GetExactDist2d(x, y) > GOSSIP_POINT_RANGE)
     {
@@ -5046,17 +5057,21 @@ bool BotQuestMgr::CreditStepQuestSmartGossip(Player* bot, State& state, BotGuide
     std::list<Creature*> creatures;
     bot->GetCreatureListWithEntryInGrid(creatures, step.NpcId, BOT_NPC_SEARCH_RANGE);
     Creature* npc = nullptr;
+    Creature* unreachableNpc = nullptr;
     for (Creature* creature : creatures)
     {
         if (!creature->IsAlive() || !creature->IsGossip() || creature->IsInCombat() || creature->IsInEvadeMode()
             || creature->HasUnitState(UNIT_STATE_EVADE) || creature->GetExactDist(creature->GetHomePosition()) > 2.0f
             || bot->IsValidAttackTarget(creature) || !bot->InSamePhase(creature)
-            || (GetSmartGossipSelects(creature).empty() && !(StepNamesGossipOption(step) && IsCppGossipCreature(creature)))
-            || !WalkableObjective(bot, state, creature))
+            || (GetSmartGossipSelects(creature).empty() && !(StepNamesGossipOption(step) && IsCppGossipCreature(creature))))
             continue;
-        if (!npc || bot->GetDistance(creature) < bot->GetDistance(npc))
-            npc = creature;
+        // One a walk does not reach is taken only when no reachable one is left.
+        Creature*& best = WalkableObjective(bot, state, creature) ? npc : unreachableNpc;
+        if (!best || bot->GetDistance(creature) < bot->GetDistance(best))
+            best = creature;
     }
+    if (!npc)
+        npc = unreachableNpc;
     if (!npc)
         return false;
 
@@ -5848,7 +5863,8 @@ bool BotQuestMgr::CreditNpcGossipObjective(Player* bot, State& state, BotGuideSt
         if (clickable)
             npc = clickable;
     }
-    // The nearest one a walk does not reach (held unreachable, or its walk was refused) gives way to the nearest one it does.
+    // The nearest one a walk does not reach (held unreachable, or its walk was refused) gives way to the nearest one it
+    // does; with none left it stays, and its walk goes to the routed stall recovery.
     if (npc && !WalkableObjective(bot, state, npc))
     {
         std::list<Creature*> all;
@@ -5856,9 +5872,10 @@ bool BotQuestMgr::CreditNpcGossipObjective(Player* bot, State& state, BotGuideSt
         Creature* reachable = nullptr;
         for (Creature* c : all)
             if (c->IsAlive() && bot->InSamePhase(c) && !usedClick(c) && (c->HasNpcFlag(UNIT_NPC_FLAG_SPELLCLICK) || c->IsGossip())
-                && WalkableObjective(bot, state, c) && (!reachable || bot->GetExactDist2d(c) < bot->GetExactDist2d(reachable)))
+                && !bot->IsValidAttackTarget(c) && WalkableObjective(bot, state, c) && (!reachable || bot->GetExactDist2d(c) < bot->GetExactDist2d(reachable)))
                 reachable = c;
-        npc = reachable;
+        if (reachable)
+            npc = reachable;
     }
     if (!npc || bot->IsValidAttackTarget(npc))
     {
