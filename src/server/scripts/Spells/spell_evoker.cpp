@@ -78,6 +78,7 @@ enum EvokerSpells
     SPELL_EVOKER_ETERNITY_SURGE                 = 359073,
     SPELL_EVOKER_ETERNITY_SURGE_DAMAGE          = 359077,
     SPELL_EVOKER_ETERNITY_SURGE_FONT_OF_MAGIC   = 382411,
+    SPELL_EVOKER_FONT_OF_MAGIC_DEVASTATION      = 411212,
     SPELL_EVOKER_DEVASTATION_SET_2PC            = 1296639,
     SPELL_EVOKER_PRESERVATION_SET_2PC           = 1296641,
     SPELL_EVOKER_ETERNITYS_SPAN                 = 375757,
@@ -946,11 +947,10 @@ static void GrantMassDisintegrate(Unit* caster, Spell* triggeringSpell)
     });
 }
 
-// The highest empower level of the Eternity Surge the evoker knows (Font of Magic's version has one stage more).
+// The highest empower level of the evoker's Eternity Surge (Font of Magic replaces it with a version of one stage more).
 static int32 MaxEternitySurgeLevel(Unit const* caster)
 {
-    Player const* player = caster->ToPlayer();
-    uint32 const spellId = player && player->HasSpell(SPELL_EVOKER_ETERNITY_SURGE_FONT_OF_MAGIC)
+    uint32 const spellId = caster->HasAura(SPELL_EVOKER_FONT_OF_MAGIC_DEVASTATION)
         ? SPELL_EVOKER_ETERNITY_SURGE_FONT_OF_MAGIC : SPELL_EVOKER_ETERNITY_SURGE;
     SpellInfo const* info = sSpellMgr->GetSpellInfo(spellId, DIFFICULTY_NONE);
     return info ? std::max<int32>(1, int32(info->EmpowerStageThresholds.size())) : 1;
