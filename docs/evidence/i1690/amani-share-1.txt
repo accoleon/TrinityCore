@@ -1,0 +1,51 @@
+encounter 1: damage to Restless Amani 39596113
+role        share%  retail%
+ranged        70.1     46.2
+melee         13.3     24.3
+pet/other      8.1     13.1
+tank           4.7      5.4
+healer         3.8      2.8
+
+per player (name, role, share%)
+  Wgmagetq       ranged      14.7
+  Gregorytq      ranged      13.4
+  Keelortq       ranged      13.0
+  Argylltq       ranged      10.6
+  Kevyntq        ranged       6.3
+  Gunnartq       melee        5.7
+  Yvestq         ranged       3.6
+  Halseytq       tank         3.0
+  Argylltq       pet/other    3.0
+  Joeltq         ranged       2.7
+  Benestq        melee        2.5
+  Kozaltq        ranged       2.2
+  Wghunttq       melee        1.9
+  Jaysontq       healer       1.9
+  Sarsamtq       ranged       1.8
+  Kevyntq        pet/other    1.8
+  Wgdruidtq      ranged       1.8
+  Elrondtq       tank         1.6
+  Agdemtq        pet/other    1.4
+  Hrwarrtq       melee        1.0
+  Wghunttq       pet/other    1.0
+  Fanleytq       healer       0.9
+  Morgrentq      pet/other    0.8
+  Morgrentq      melee        0.8
+  Korbantq       healer       0.7
+  Maddoxtq       melee        0.7
+  Wgwarrtq       melee        0.4
+  Agdemtq        healer       0.3
+  Anderstq       melee        0.3
+  Wgmagetq       pet/other    0.1
+
+crowd control cast at Restless Amani (rotation cast_verified / cast_unverified rows with an Amani target)
+  Chains of Ice          Morgrentq      cast_verified    3
+  Curse of Exhaustion    Joeltq         cast_verified    22
+  Curse of Exhaustion    Yvestq         cast_verified    17
+  Entangling Roots       Sarsamtq       cast_verified    18
+  Entangling Roots       Wgdruidtq      cast_verified    55
+  Hammer of Justice      Benestq        cast_verified    3
+  Hammer of Justice      Gunnartq       cast_verified    3
+  Storm Bolt             Hrwarrtq       cast_verified    2
+  Storm Bolt             Wgwarrtq       cast_verified    4
+per spell: {'Chains of Ice': 3, 'Curse of Exhaustion': 39, 'Entangling Roots': 73, 'Hammer of Justice': 6, 'Storm Bolt': 6}

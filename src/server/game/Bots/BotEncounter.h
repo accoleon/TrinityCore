@@ -92,11 +92,20 @@ namespace BotEncounter
         TACTIC_ROLE_DAMAGE = TACTIC_ROLE_MELEE | TACTIC_ROLE_RANGED
     };
 
+    enum TacticCondition : uint8
+    {
+        TACTIC_IF_NOT_SLOWED = 0x1      // the target carries no movement slow from anyone
+    };
+
     struct TacticRule
     {
         Tactic Verb = Tactic::Slow;
         TacticTarget Target = TacticTarget::WalkingAdd;
         uint8 Roles = TACTIC_ROLE_DAMAGE;
+        uint8 Conditions = 0;
+        // One bot answers the rule at most once in this many ms, so the verb spreads over the members that have it and
+        // no member spends its rotation on it (0: no limit).
+        uint32 BotGapMs = 0;
     };
 
     struct SoakRule
@@ -241,6 +250,10 @@ namespace BotEncounter
     Unit* TacticTargetFor(Player* bot, Policy const& policy, Creature* boss, TacticRule const& rule, float reachYd);
     /// Record that `bot` cast `verb` at `target`: no member answers the verb on it again until the claim expires.
     void ClaimTactic(Player const* bot, Unit const* target, Tactic verb);
+    /// Whether `bot` cast `verb` within the last `gapMs`.
+    bool TacticGapHeld(Player const* bot, Tactic verb, uint32 gapMs);
+    /// Whether the tactic kit of `bot` for the engaged `boss` is still to be logged (true once per bot and boss).
+    bool TacticKitDue(Player const* bot, Creature const* boss);
     /// The unit the tactic step is casting at (the `tactic_target` gate); nullptr outside it.
     Unit* TacticTargetOf(Player const* bot);
     void SetTacticTarget(Player const* bot, Unit const* target);

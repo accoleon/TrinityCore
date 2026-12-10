@@ -6524,9 +6524,26 @@ bool BotRotationMgr::RunEncounterTactics(Player* bot, bool debug)
     if (!policy || policy->Tactics.empty())
         return false;
     uint8 const role = BotEncounter::TacticRoleOf(bot);
+    // Once per bot and boss: the abilities it knows for each rule asked of its role (none: it skips the rule).
+    if (boss && BotEncounter::TacticKitDue(bot, boss))
+    {
+        std::string kit;
+        for (BotEncounter::TacticRule const& rule : policy->Tactics)
+        {
+            if (!(rule.Roles & role))
+                continue;
+            std::string known;
+            for (uint32 spellId : BotEncounter::TacticAbilities(bot, rule.Verb))
+                if (bot->HasSpell(spellId))
+                    known += Trinity::StringFormat("{}{}", known.empty() ? "" : ",", spellId);
+            kit += Trinity::StringFormat("{}{}={}", kit.empty() ? "" : " ", BotEncounter::TacticName(rule.Verb), known.empty() ? "none" : known);
+        }
+        FightSpan(BotEvent("Combat", "rotation", "tactic_kit").Bot(bot), bot).UInt("boss_entry", boss->GetEntry())
+            .UInt("spec", uint32(bot->GetPrimarySpecialization())).UInt("role", role).Str("kit", kit.empty() ? "no rule for the role" : kit).Emit();
+    }
     for (BotEncounter::TacticRule const& rule : policy->Tactics)
     {
-        if (!(rule.Roles & role))
+        if (!(rule.Roles & role) || BotEncounter::TacticGapHeld(bot, rule.Verb, rule.BotGapMs))
             continue;
         for (uint32 spellId : BotEncounter::TacticAbilities(bot, rule.Verb))
         {

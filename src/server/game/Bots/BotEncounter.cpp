@@ -78,12 +78,13 @@ namespace
                 { { 259927, 1284103, 30.0f } },
                 { { 1285681, 28000, 40000 }, { 1295124, 28000, 40000 }, { 1299673, 28000, 40000 } },
                 // The walking Restless Amani: a grip pulls one away from the well (never onto the ranged stand), then the
-                // damage dealers stun it (no stun on a diminished add), root it and slow it.
+                // damage dealers stun it (no stun on a diminished add), slow it, and root one nobody slowed (the casters'
+                // damage breaks a root); a bot slows at most once per 8 s and roots once per 12 s.
                 {
                     { Tactic::Grip, TacticTarget::WalkingAddGrip, TACTIC_ROLE_TANK | TACTIC_ROLE_DAMAGE },
                     { Tactic::Stun, TacticTarget::WalkingAdd, TACTIC_ROLE_DAMAGE },
-                    { Tactic::Root, TacticTarget::WalkingAdd, TACTIC_ROLE_DAMAGE },
-                    { Tactic::Slow, TacticTarget::WalkingAdd, TACTIC_ROLE_DAMAGE }
+                    { Tactic::Slow, TacticTarget::WalkingAdd, TACTIC_ROLE_DAMAGE, 0, 8000 },
+                    { Tactic::Root, TacticTarget::WalkingAdd, TACTIC_ROLE_DAMAGE, TACTIC_IF_NOT_SLOWED, 12000 }
                 }
             },
             // The Twin Fangs (The Venomous Abyss): Vexhul and Ithraz. The three Spawn of Vexhul that Venomous Emergence
@@ -761,6 +762,16 @@ namespace
         static std::map<ObjectGuid, ObjectGuid> targets;
         return targets;
     }
+    std::map<std::pair<ObjectGuid, uint8>, uint32>& TacticLastCast()
+    {
+        static std::map<std::pair<ObjectGuid, uint8>, uint32> last;
+        return last;
+    }
+    std::map<ObjectGuid, ObjectGuid>& TacticKitLogged()
+    {
+        static std::map<ObjectGuid, ObjectGuid> logged;
+        return logged;
+    }
 
     // How long a cast verb holds its target from the other members: the slow, root and knockback until their aura or
     // move shows, the stun over its own length (the diminishing then holds it), the grip until the pull has landed.
@@ -833,6 +844,7 @@ Unit* TacticTargetFor(Player* bot, Policy const& policy, Creature* boss, TacticR
     auto const usable = [&](Unit* unit)
     {
         return unit && unit->IsAlive() && TacticNeeded(unit, rule.Verb) && !TacticClaimed(unit, rule.Verb)
+            && (!(rule.Conditions & TACTIC_IF_NOT_SLOWED) || !unit->HasAuraType(SPELL_AURA_MOD_DECREASE_SPEED))
             && bot->GetDistance(unit) <= reachYd && bot->IsValidAttackTarget(unit) && bot->IsWithinLOSInMap(unit);
     };
     switch (rule.Target)
@@ -882,6 +894,26 @@ void ClaimTactic(Player const* bot, Unit const* target, Tactic verb)
     for (auto it = claims.begin(); it != claims.end();)
         it = int32(it->second.ExpireMs - now) <= 0 ? claims.erase(it) : std::next(it);
     claims[{ target->GetGUID(), uint8(verb) }] = { bot->GetGUID(), now + TacticClaimMs(verb) };
+    TacticLastCast()[{ bot->GetGUID(), uint8(verb) }] = now;
+}
+
+bool TacticGapHeld(Player const* bot, Tactic verb, uint32 gapMs)
+{
+    if (!gapMs)
+        return false;
+    std::lock_guard<std::mutex> lock(TacticMutex());
+    auto const it = TacticLastCast().find({ bot->GetGUID(), uint8(verb) });
+    return it != TacticLastCast().end() && GameTime::GetGameTimeMS() - it->second < gapMs;
+}
+
+bool TacticKitDue(Player const* bot, Creature const* boss)
+{
+    std::lock_guard<std::mutex> lock(TacticMutex());
+    ObjectGuid& logged = TacticKitLogged()[bot->GetGUID()];
+    if (logged == boss->GetGUID())
+        return false;
+    logged = boss->GetGUID();
+    return true;
 }
 
 Unit* TacticTargetOf(Player const* bot)

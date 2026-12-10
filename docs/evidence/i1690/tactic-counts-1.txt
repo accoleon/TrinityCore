@@ -1,0 +1,17 @@
+encounter 1: 147 tactic casts ({'slow': 42, 'stun': 18, 'root': 87}), distinct Restless Amani per verb {'slow': 23, 'stun': 15, 'root': 19}
+bot             spec role    tactic    spell                casts
+Keelortq          64 dps     root      Frost Nova           4
+Sarsamtq         102 dps     root      Entangling Roots     21
+Wgdruidtq        102 dps     root      Entangling Roots     59
+Wgmagetq          62 dps     root      Frost Nova           3
+Joeltq           265 dps     slow      Curse of Exhaustion  22
+Morgrentq        252 dps     slow      Chains of Ice        3
+Yvestq           265 dps     slow      Curse of Exhaustion  17
+Anderstq         269 dps     stun      Leg Sweep            3
+Benestq           70 dps     stun      Hammer of Justice    3
+Gunnartq          70 dps     stun      Hammer of Justice    3
+Hrwarrtq          72 dps     stun      Storm Bolt           2
+Kevyntq          253 dps     stun      Intimidation         3
+Wgwarrtq          71 dps     stun      Storm Bolt           4
+verification: {('slow', 'cast_verified'): 42, ('stun', 'cast_unverified'): 4, ('root', 'cast_verified'): 39, ('root', 'no_verification_row'): 35, ('stun', 'cast_verified'): 14, ('root', 'cast_unverified'): 13}
+per spell: {'Curse of Exhaustion': 39, 'Intimidation': 3, 'Entangling Roots': 80, 'Storm Bolt': 6, 'Frost Nova': 7, 'Leg Sweep': 3, 'Hammer of Justice': 6, 'Chains of Ice': 3}
