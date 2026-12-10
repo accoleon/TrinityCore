@@ -38,3 +38,5 @@ Later boots, in `run2/` and `run4/` of the same archive directory:
 | run4/Server.log.2026-12-10_16-30-44 | 4d8baacf064909bb71dbf87355c16ea3 | 3c743f253f boot that aborted on the stage reply (`send: Broken pipe`) |
 | run4/Server.log.2026-12-10_17-05-58 | 1dc8c99e5346c6d4b72886e82cd0b95a | 3c743f253f, `Bot.Raid.DungeonId = "3317"`: three raids, Entombed Sentinels and Vashnik (encounters 41-46) |
 | run4/Bots.log.2026-12-10_17-05-58 | 400c7804510659e011adb66b1813b7c6 | Bots.log of that boot |
+| run5/Server.log.j-roster | c2cef472aef9237efa56ec2ac39f35ca | 3c743f253f, `Bot.Raid.DungeonId = "3318"`: roster j, Sszorak pulls 50-52 (copied while the worldserver ran) |
+| run5/Bots.log.j-roster | 387c2f5a5ba6206311a5463c69f28b5f | Bots.log of that boot (copied while the worldserver ran) |
