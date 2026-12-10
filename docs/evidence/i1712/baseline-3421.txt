@@ -1,0 +1,516 @@
+encounter 2: The Twin Fangs (3421), Raid Finder, map 3004, kill, 5:58 (358.4 s), group 25, started 2026-12-10 04:05:29 PST
+
+Damage done
+player     spec                   role     ilvl  bot    amount     dps  share%  active%  cast/min  deaths  ref_dps  vs_ref  ref_share%  ref_n
+Hrwarrta   Warrior-Fury           dps     326.9  bot  76418271  213219    13.3     93.1      61.8       0    92984    2.29         2.6     10
+Argyllta   Shaman-Elemental       dps     327.1  bot  57232082  159686     9.9     87.4     117.7       0   170326    0.94         4.4     20
+Wgmageta   Mage-Arcane            dps     328.6  bot  50140258  139899     8.7     93.2      44.5       0   237168    0.59         5.8     49
+Yvesta     Warlock-Affliction     dps     328.4  bot  38917608  108586     6.7     88.5     114.8       0   195625    0.56         5.8      8
+Keelorta   Mage-Frost             dps     331.2  bot  37350910  104215     6.5     95.4      77.2       0   165531    0.63         4.9     20
+Joelta     Warlock-Affliction     dps     328.4  bot  36120955  100783     6.3     85.8     108.8       0   195625    0.52         5.8      8
+Wgdruidta  Druid-Balance          dps     329.9  bot  31025818   86567     5.4     88.5      59.9       0   122189    0.71         4.0     21
+Sarsamta   Druid-Balance          dps     329.9  bot  30618922   85432     5.3     88.1      59.8       0   122189    0.70         4.0     21
+Gregoryta  Hunter-Marksmanship    dps     330.1  bot  28925276   80706     5.0     94.5     203.9       0   183489    0.44         4.9     20
+Halseyta   Warrior-Protection     tank    328.4  bot  24911931   69508     4.3     97.0      82.5       0    61663    1.13         2.3      4
+Kevynta    Hunter-BeastMastery    dps     328.4  bot  24300428   67802     4.2     62.2      56.4       0   176475    0.38         4.6     50
+Gunnarta   Paladin-Retribution    dps     328.2  bot  20452536   57066     3.5     51.1      53.9       0   170275    0.34         4.9     72
+Kozalta    Evoker-Devastation     dps     328.5  bot  20136406   56184     3.5     88.2      38.5       0   119583    0.47         3.8      8
+Benesta    Paladin-Retribution    dps     328.2  bot  15002238   41859     2.6     44.7      41.7       0   170275    0.25         4.9     72
+Zenetta    Evoker-Preservation    healer  329.9  bot  14483514   40411     2.5     92.4      42.0       0    18551    2.18         0.5      9
+Agdemta    Shaman-Restoration     healer  328.4  bot  12681188   35382     2.2     93.0      56.4       0    27739    1.28         0.6     27
+Wghuntta   Hunter-Survival        dps     327.3  bot  11521143   32146     2.0     82.5      61.4       0   169169    0.19         5.0      4
+Elrondta   DemonHunter-Vengeance  tank    326.3  bot  10099151   28178     1.8     98.5     137.9       0    94316    0.30         2.8      4
+Wgwarrta   Warrior-Arms           dps     330.8  bot   9497153   26499     1.6     42.0      25.9       0   284092    0.09         7.5     35
+Maddoxta   Rogue-Outlaw           dps     327.5  bot   7473313   20852     1.3     34.1      21.1       0    70567    0.30         1.9      5
+Korbanta   Priest-Discipline      healer  331.1  bot   6013177   16778     1.0     88.8     145.5       0    21819    0.77         0.6      7
+Morgrenta  DeathKnight-Unholy     dps     327.5  bot   4809639   13420     0.8     31.8      72.5       0   151487    0.09         4.1     26
+Fanleyta   Paladin-Holy           healer  327.1  bot   4440408   12389     0.8     64.3      40.8       0    14072    0.88         0.4     41
+Jaysonta   Monk-Mistweaver        healer  327.5  bot   2435648    6796     0.4     50.1      32.6       0    24613    0.28         0.6     13
+Andersta   Monk-Windwalker        dps     329.3  bot   1619316    4518     0.3      8.3       4.9       1   227765    0.02         6.2     18
+
+Healing done
+player     spec                   role     ilvl    amount    hps  share%  overheal%  ref_hps  vs_ref  ref_share%  ref_ovh%  ref_n
+Fanleyta   Paladin-Holy           healer  327.1  35317625  98542    39.6       51.1    99132    0.99        12.8      48.4     41
+Jaysonta   Monk-Mistweaver        healer  327.5  15745275  43932    17.7       44.2   168223    0.26        19.8      38.5     13
+Korbanta   Priest-Discipline      healer  331.1  13279783  37053    14.9       65.6    84486    0.44        10.4      44.8      7
+Agdemta    Shaman-Restoration     healer  328.4   8139281  22710     9.1       39.0   109630    0.21        13.2      36.6     29
+Zenetta    Evoker-Preservation    healer  329.9   5325945  14860     6.0       59.8   136032    0.11        16.2      46.8      9
+Halseyta   Warrior-Protection     tank    328.4   2412219   6730     2.7       13.9    19389    0.35         2.3      30.4      4
+Keelorta   Mage-Frost             dps     331.2   1107424   3090     1.2        0.0     5148    0.60         0.6       0.6     19
+Argyllta   Shaman-Elemental       dps     327.1    997813   2784     1.1        0.0     5063    0.55         0.7       7.0     20
+Andersta   Monk-Windwalker        dps     329.3    884190   2467     1.0        1.5     5566    0.44         0.7      29.7     18
+Morgrenta  DeathKnight-Unholy     dps     327.5    782191   2182     0.9        0.0     9594    0.23         1.2      45.5     26
+Sarsamta   Druid-Balance          dps     329.9    681877   1903     0.8       68.6     1956    0.97         0.2      14.4     20
+Gregoryta  Hunter-Marksmanship    dps     330.1    676264   1887     0.8        0.0     8383    0.23         1.1      18.3     19
+Kevynta    Hunter-BeastMastery    dps     328.4    632168   1764     0.7        0.0     3189    0.55         0.4      48.1     50
+Benesta    Paladin-Retribution    dps     328.2    615136   1716     0.7       58.3     8202    0.21         1.0      26.6     74
+Wgmageta   Mage-Arcane            dps     328.6    560394   1564     0.6       24.7     3821    0.41         0.4       8.9     45
+Joelta     Warlock-Affliction     dps     328.4    450902   1258     0.5       64.9    18140    0.07         2.2      29.5      8
+Elrondta   DemonHunter-Vengeance  tank    326.3    432848   1208     0.5       91.1    52840    0.02         6.0      45.1      4
+Wgwarrta   Warrior-Arms           dps     330.8    352990    985     0.4       43.5    15159    0.06         1.9      35.9     35
+Hrwarrta   Warrior-Fury           dps     326.9    252955    706     0.3        0.0     9497    0.07         1.1      34.0     10
+Kozalta    Evoker-Devastation     dps     328.5    235650    658     0.3        0.0     5636    0.12         0.7      31.1      8
+Gunnarta   Paladin-Retribution    dps     328.2    139316    389     0.2       87.5     8202    0.05         1.0      26.6     74
+Wgdruidta  Druid-Balance          dps     329.9     64038    179     0.1       94.9     1956    0.09         0.2      14.4     20
+Yvesta     Warlock-Affliction     dps     328.4     31287     87     0.0       97.4    18140    0.00         2.2      29.5      8
+
+Damage taken by player
+player     role      amount  absorbed   dtps  deaths
+Halseyta   tank    10742919   2886669  29974       0
+Hrwarrta   dps      5192161    675814  14487       0
+Fanleyta   healer   4881186    835256  13619       0
+Elrondta   tank     4722287    812139  13176       0
+Joelta     dps      4307160    622264  12018       0
+Sarsamta   dps      4243691    611977  11841       0
+Wgwarrta   dps      4054360    557143  11312       0
+Kevynta    dps      3756250    440273  10481       0
+Keelorta   dps      3657874   1181739  10206       0
+Agdemta    healer   3498138    470732   9760       0
+Argyllta   dps      3495910    463780   9754       0
+Andersta   dps      3479180    909012   9707       1
+Zenetta    healer   3474956    372568   9696       0
+Yvesta     dps      3383858    839218   9441       0
+Kozalta    dps      3131227    529449   8737       0
+Wgmageta   dps      3033819    477700   8465       0
+Gregoryta  dps      2948354    310853   8226       0
+Benesta    dps      2805554    975060   7828       0
+Morgrenta  dps      2617359    815967   7303       0
+Wghuntta   dps      2055175    296404   5734       0
+Wgdruidta  dps      2043660    383536   5702       0
+Korbanta   healer   1997955    294023   5575       0
+Maddoxta   dps      1877054    737695   5237       0
+Jaysonta   healer   1655304   1003878   4619       0
+Gunnarta   dps      1362563    562769   3802       0
+
+Damage taken by ability (top 10)
+  spell  ability             attacker    amount  share%  absorbed  hits  max_hit  victims
+1294605  Vile Flood          Vexhul    30555998    34.6   2394389   257   191231       20
+1290480  Eternal Venom       Vexhul    15307895    17.3   6295982  6113     4162       25
+1292806  Stir the Depths     Vexhul    12602810    14.3   1690207   359    47072       25
+1310371  Stone Breaker       Ithraz     9464750    10.7   1873232    26   583849        5
+1289237  Caustic Deluge      Vexhul     4199688     4.7    717309    42   171414        2
+1308122  Venomous Emergence  Vexhul     3852650     4.4   2158590    97    58134       25
+1290878  Coiling Ichor       Ithraz     3462016     3.9    572211   193    22173       24
+1290662  Ravenous Feast      Ithraz     2825675     3.2   1179732    83   122851       25
+1308556  Submerge            Ithraz     2634390     3.0     73497    16   186583       10
+1306876  Sanguine Storm      Ithraz      931475     1.1    137043     9   157264        4
+
+Spells (top 10 per player)
+player     kind    source        spell  name                          amount  share%  hits  crit%     avg  casts  ref_share%  ref_used%
+Agdemta    damage               285452  Lava Burst                   5873845    46.3    58  100.0  101273
+Agdemta    damage               188196  Lightning Bolt               5292921    41.7    68   25.0   77837     68         1.0       51.9
+Agdemta    damage               188389  Flame Shock                  1514422    11.9   275   32.0    5507                8.8       88.9
+Agdemta    heal                  73921  Healing Rain                 2734255    33.6   607   30.0    4505     89        27.7       96.6
+Agdemta    heal                  61295  Riptide                      1852689    22.8   246   27.2    7531     24         7.7       65.5
+Agdemta    heal    pet 3527      52042  Healing Stream Totem         1293835    15.9   179   33.0    7228
+Agdemta    heal                  77472  Healing Wave                 1281331    15.7    10   30.0  128133     10
+Agdemta    absorb              1300642  Condensation                  660892     8.1   210    0.0    3147
+Agdemta    heal                   1064  Chain Heal                    193633     2.4    10   30.0   19363      2        18.5      100.0
+Agdemta    heal                 294020  Restorative Mists             122646     1.5    28   28.6    4380
+Yvesta     damage               445474  Wither                       7772292    20.0   566   33.9   13732
+Yvesta     damage              1259790  Unstable Affliction          7631650    19.6   262   35.1   29128     68        14.5       75.0
+Yvesta     damage                  980  Agony                        5493218    14.1   337   34.4   16300     30        16.0      100.0
+Yvesta     damage              1278047  Wrath of Nathreza            4561315    11.7    34   41.2  134156                4.3       50.0
+Yvesta     damage               445736  Blackened Soul               3876873    10.0   209   27.3   18550
+Yvesta     damage                48181  Haunt                        2409880     6.2    20   30.0  120494     20         8.5       75.0
+Yvesta     damage                  686  Shadow Bolt                  2406048     6.2   100   37.0   24060    103         0.0       12.5
+Yvesta     damage              1257065  Dark Harvest                 2255746     5.8    40   27.5   56394                0.0       25.0
+Yvesta     damage              1261153  Malefic Grasp                1304887     3.4    66   37.9   19771     18
+Yvesta     damage               446285  Malevolence                   775925     2.0    11   27.3   70539
+Sarsamta   damage               194153  Starfire                    16245994    53.1   265   36.2   61306    144        15.0       61.9
+Sarsamta   damage                78674  Starsurge                    7469212    24.4    72   25.0  103739     73        13.3       61.9
+Sarsamta   damage               164812  Moonfire                     3337990    10.9   333   24.9   10024
+Sarsamta   damage               164815  Sunfire                      2022906     6.6   273   28.2    7410                9.0       66.7
+Sarsamta   damage               202497  Shooting Stars               1162340     3.8    76   26.3   15294     76         9.0       76.2
+Sarsamta   damage               394047  Goldrinn's Fang               380480     1.2    18   22.2   21138
+Sarsamta   heal                   6262  Healthstone                   261458    38.3     1    0.0  261458      1         0.0        5.0
+Sarsamta   heal                 474683  Aessina's Renewal             214996    31.5    12    0.0   17916                0.0       20.0
+Sarsamta   absorb               385787  Matted Fur                    205423    30.1     4    0.0   51356               16.8       60.0
+Halseyta   damage                 6572  Revenge                      9532353    38.3   316   32.0   30166    198        13.5      100.0
+Halseyta   damage               435222  Thunder Blast                3770215    15.1    74   21.6   50949     28
+Halseyta   damage                23922  Shield Slam                  3229756    13.0    71   46.5   45490     71        19.9      100.0
+Halseyta   damage               236282  Devastator                   3043310    12.2   301   37.9   10111                6.8       75.0
+Halseyta   damage               435791  Lightning Strike             1859770     7.5    80   22.5   23247               10.7      100.0
+Halseyta   damage                    0  Melee                        1470555     5.9   301   29.9    4886
+Halseyta   damage              1300690  Bloody Rebuke                 992283     4.0   118   31.4    8409                0.0       25.0
+Halseyta   damage               385954  Shield Charge                 655959     2.6    13   30.8   50458
+Halseyta   damage               260798  Execute                       337909     1.4     7   42.9   48273
+Halseyta   damage                57755  Heroic Throw                    8299     0.0     4   25.0    2075      4
+Fanleyta   damage                25912  Holy Shock                   1948097    43.9    65   41.5   29971
+Fanleyta   damage               275773  Judgment                      726019    16.4    24   25.0   30251     24        22.5       92.7
+Fanleyta   damage               415091  Shield of the Righteous       679251    15.3    27   22.2   25157     15         0.0       43.9
+Fanleyta   damage              1241413  Hammer of Wrath               556479    12.5     8   37.5   69560      9         3.4       51.2
+Fanleyta   damage               431380  Dawnlight                     486068    10.9    39   30.8   12463
+Fanleyta   damage                81297  Consecration                   38290     0.9    52   25.0     736     16
+Fanleyta   damage                    0  Melee                           6204     0.1     3   33.3    2068
+Fanleyta   heal                  85222  Light of Dawn               15492470    43.9   902    0.0   17176     29        10.7       58.5
+Fanleyta   heal                  53652  Beacon of Light              9373459    26.5   838    0.0   11186               13.2       87.8
+Fanleyta   heal                  19750  Flash of Light               2677191     7.6    22   13.6  121690     22         0.0       22.0
+Kevynta    damage               217200  Barbed Shot                  4835607    19.9   238   51.7   20318     25        13.0       98.0
+Kevynta    damage                   75  Auto Shot                    3873894    15.9   145   42.8   26717      3         0.0       18.0
+Kevynta    damage  pet 42717   1264355  Wild Thrash                  3838269    15.8    63   36.5   60925
+Kevynta    damage               193455  Cobra Shot                   2864846    11.8    50   78.0   57297     51         8.1       52.0
+Kevynta    damage  pet 42717    321538  Bloodshed                    2765561    11.4   121    0.0   22856
+Kevynta    damage  pet 42717     83381  Kill Command                 1772195     7.3    55   38.2   32222
+Kevynta    damage  pet 42717    344572  Bestial Wrath                1504584     6.2    22   27.3   68390
+Kevynta    damage  pet 42717     17253  Bite                         1374238     5.7    91   47.3   15102     99
+Kevynta    damage  pet 42717    201754  Stomp                        1069486     4.4    77   41.6   13889
+Kevynta    damage  pet 42717         0  Melee                         401748     1.7   117   47.9    3434
+Jaysonta   damage               468179  Rushing Wind Kick            2033251    83.5    35   17.1   58093               35.4       53.8
+Jaysonta   damage               457917  Courage of the White Tiger    377195    15.5    10   20.0   37720                7.0       53.8
+Jaysonta   damage               443038  Celestial Conduit              25202     1.0     1    0.0   25202
+Jaysonta   heal                 119611  Renewing Mist                2846554    18.1   890   29.2    3198                4.0       53.8
+Jaysonta   heal                 388615  Restoral                     2419428    15.4    32   18.8   75607      1
+Jaysonta   heal                 443039  Celestial Conduit            2107761    13.4    54    0.0   39033
+Jaysonta   absorb              1260681  Chi Cocoon                   1981230    12.6   213    0.0    9302
+Jaysonta   heal                 425804  Invigorating Mists            885023     5.6    60   21.7   14750
+Jaysonta   heal                 124682  Enveloping Mist               877095     5.6   164   30.5    5348     16         3.2       53.8
+Jaysonta   absorb               414143  Yu'lon's Grace                800978     5.1   184    0.0    4353                0.0        7.7
+Hrwarrta   damage              1299944  Rampaging Ruin               9976974    13.1   332   44.6   30051
+Hrwarrta   damage               335098  Crushing Blow                9117357    11.9    68   54.4  134079
+Hrwarrta   damage               201363  Rampage                      6309234     8.3   294   48.0   21460
+Hrwarrta   damage               201364  Rampage                      5903963     7.7   316   47.8   18683
+Hrwarrta   damage               184709  Rampage                      5274518     6.9   329   43.8   16032
+Hrwarrta   damage               335100  Crushing Blow                4787632     6.3    68   58.8   70406
+Hrwarrta   damage               184707  Rampage                      4349217     5.7   327   40.7   13300
+Hrwarrta   damage               446005  Reap the Storm               3939581     5.2    41   43.9   96087                0.0       40.0
+Hrwarrta   damage               445579  Slayer's Strike              3755361     4.9    39   33.3   96291                0.0       30.0
+Hrwarrta   damage                    0  Melee                        3561021     4.7   282   27.3   12628
+Morgrenta  damage  pet 237409        0  Melee                        1259432    26.2   104   41.3   12110
+Morgrenta  damage                    0  Melee                         936518    19.5    60   45.0   15609
+Morgrenta  damage              1240996  Dread Plague                  403547     8.4    60   45.0    6726                9.0       73.1
+Morgrenta  damage  pet 26125         0  Melee                         377692     7.9   129   38.8    2928
+Morgrenta  damage               191587  Virulent Plague               328091     6.8   121   42.1    2711                7.2       61.5
+Morgrenta  damage                47632  Death Coil                    325272     6.8    15   60.0   21685                0.0       19.2
+Morgrenta  damage              1242172  Necrotic Coil                 209856     4.4    16   12.5   13116
+Morgrenta  damage              1241171  Dread Plague (Erupt)          185488     3.9     3  100.0   61829
+Morgrenta  damage               343294  Soul Reaper                   168060     3.5     3   66.7   56020      3
+Morgrenta  damage               433895  Vampiric Strike               154611     3.2     7   14.3   22087      5         0.0        7.7
+Zenetta    damage               361500  Living Flame                 7046313    48.7    88   36.4   80072
+Zenetta    damage               356995  Disintegrate                 4630478    32.0   140   33.6   33075     37         0.0       44.4
+Zenetta    damage               357209  Fire Breath                  2592512    17.9   214   34.1   12115
+Zenetta    damage               362969  Azure Strike                  212953     1.5    13   38.5   16381      7         0.0       11.1
+Zenetta    damage                    0  Melee                           1258     0.0     1  100.0    1258
+Zenetta    heal                 355941  Dream Breath                 1825383    34.3   326    0.0    5599
+Zenetta    heal                 361509  Living Flame                 1576904    29.6    29   44.8   54376
+Zenetta    heal                 363534  Rewind                        543985    10.2   168    0.0    3238      1         0.0       11.1
+Zenetta    heal                 361195  Verdant Embrace               288273     5.4     3    0.0   96091
+Zenetta    heal                1256581  Merithra's Blessing           269966     5.1    65    0.0    4153     13         8.9       88.9
+Kozalta    damage               356995  Disintegrate                 7812296    38.8   284   29.2   27508     56        42.8      100.0
+Kozalta    damage               434481  Bombardments                 3725076    18.5   149   24.2   25001                5.7       62.5
+Kozalta    damage               361500  Living Flame                 2646358    13.1    88   36.4   30072
+Kozalta    damage               359077  Eternity Surge               2170431    10.8    57   38.6   38078
+Kozalta    damage              1265804  Shattering Star              1722112     8.6    55   34.5   31311
+Kozalta    damage               357209  Fire Breath                  1524950     7.6   192   30.7    7942
+Kozalta    damage               362969  Azure Strike                  383258     1.9    18   33.3   21292      9         0.0       37.5
+Kozalta    damage               353759  Deep Breath                   105653     0.5     3   33.3   35218
+Kozalta    damage               441172  Melt Armor                     31060     0.2     1  100.0   31060
+Kozalta    damage                    0  Melee                          15212     0.1    16   37.5     951
+Wgwarrta   damage               260798  Execute                      2864799    30.2    35   60.0   81851
+Wgwarrta   damage                12294  Mortal Strike                1079464    11.4    18   16.7   59970     15        15.0      100.0
+Wgwarrta   damage                 7384  Overpower                     926219     9.8    18   38.9   51457     14        11.3       71.4
+Wgwarrta   damage               446005  Reap the Storm                926020     9.8    15   46.7   61735                6.9       51.4
+Wgwarrta   damage               445579  Slayer's Strike               866286     9.1    14   35.7   61878                0.0       11.4
+Wgwarrta   damage                    0  Melee                         831131     8.8    43   27.9   19329
+Wgwarrta   damage              1269383  Heroic Strike                 473577     5.0     5   40.0   94715      4         9.0       74.3
+Wgwarrta   damage                50622  Bladestorm                    461293     4.9    15   40.0   30753
+Wgwarrta   damage               262115  Deep Wounds                   453238     4.8    84   42.9    5396                0.0        2.9
+Wgwarrta   damage                 1464  Slam                          241203     2.5     5   60.0   48241      5
+Wghuntta   damage  pet 42722    259277  Kill Command                 3394710    29.5    84   26.2   40413
+Wghuntta   damage               265157  Wildfire Bomb                1639075    14.2    49   24.5   33451
+Wghuntta   damage              1261215  Boomstick                    1302020    11.3    28   39.3   46501                7.9       75.0
+Wghuntta   damage               186270  Raptor Strike                1207832    10.5    39   35.9   30970     39        19.9      100.0
+Wghuntta   damage               269747  Wildfire Bomb                1205191    10.5   282   33.0    4274
+Wghuntta   damage                    0  Melee                        1032065     9.0    53   34.0   19473
+Wghuntta   damage               193265  Hatchet Toss                  561205     4.9    77   45.5    7288     81
+Wghuntta   damage  pet 42722     17253  Bite                          452722     3.9    62   27.4    7302     71
+Wghuntta   damage              1266081  Moonlight Chakram             366416     3.2    21   28.6   17448
+Wghuntta   damage  pet 42722         0  Melee                         359907     3.1   106   33.0    3395
+Wgdruidta  damage               194153  Starfire                    16839913    54.3   271   40.6   62140    149        15.0       61.9
+Wgdruidta  damage                78674  Starsurge                    7060910    22.8    69   26.1  102332     71        13.3       61.9
+Wgdruidta  damage               164812  Moonfire                     3367870    10.9   336   27.7   10023
+Wgdruidta  damage               164815  Sunfire                      2163741     7.0   292   31.2    7410                9.0       66.7
+Wgdruidta  damage               202497  Shooting Stars               1060361     3.4    74   28.4   14329     76         9.0       76.2
+Wgdruidta  damage               394047  Goldrinn's Fang               493465     1.6    22   31.8   22430
+Wgdruidta  damage              1301742  Starfall                       39558     0.1     4   75.0    9890
+Wgdruidta  heal                 474683  Aessina's Renewal              64038   100.0    12    0.0    5336                0.0       20.0
+Wgmageta   damage                 7268  Arcane Missiles             15114165    30.1   545   22.9   27732               32.9      100.0
+Wgmageta   damage                44425  Arcane Barrage               9720960    19.4   165   23.0   58915     89        22.1      100.0
+Wgmageta   damage              1295924  Prismatic Bolt               9708823    19.4    33    9.1  294207     34        17.3       93.9
+Wgmageta   damage              1295939  Prismatic Bolt               4581878     9.1    27   22.2  169699
+Wgmageta   damage                30451  Arcane Blast                 4095530     8.2    55   25.5   74464     55         0.0       32.7
+Wgmageta   damage               210833  Touch of the Magi            2940740     5.9     6    0.0  490123                5.5       65.3
+Wgmageta   damage               449569  Meteorite                    1912613     3.8   275   24.4    6955                7.6       89.8
+Wgmageta   damage               450499  Arcane Barrage                829256     1.7    64    0.0   12957
+Wgmageta   damage               450461  Pyroblast                     480703     1.0    31    0.0   15507
+Wgmageta   damage               453326  Arcane Surge                  291238     0.6     8    0.0   36405
+Andersta   damage               117418  Fists of Fury                 486680    30.1    12   16.7   40557
+Andersta   damage               158221  Whirling Dragon Punch         203313    12.6     6   50.0   33886
+Andersta   damage               457917  Courage of the White Tiger    201653    12.5     5   20.0   40331
+Andersta   damage               185099  Rising Sun Kick               178822    11.0     1  100.0  178822
+Andersta   damage  pet 63508         0  Melee                         159611     9.9    14   50.0   11401
+Andersta   damage              1272696  Zenith Stomp                  107108     6.6     2    0.0   53554                0.0       33.3
+Andersta   damage  pet 63508    123996  Crackling Tiger Lightning      81288     5.0    66   27.3    1232
+Andersta   damage               107270  Spinning Crane Kick            73986     4.6     2   50.0   36993               25.2       66.7
+Andersta   damage               100780  Tiger Palm                     60903     3.8     2   50.0   30452      2         0.0        5.6
+Andersta   damage               451767  Whirling Dragon Punch          30449     1.9     1    0.0   30449
+Argyllta   damage               117014  Elemental Blast             11319321    19.8    58   41.4  195161     39        17.9       80.0
+Argyllta   damage               188196  Lightning Bolt              11265937    19.7   135   61.5   83451    138         3.3       50.0
+Argyllta   damage  pet 221177   447419  Lava Burst                   8454580    14.8   400  100.0   21136
+Argyllta   damage               285452  Lava Burst                   5456584     9.5    91   96.7   59962
+Argyllta   damage               120588  Elemental Blast Overload     4840250     8.5    47   57.4  102984
+Argyllta   damage               188389  Flame Shock                  3568769     6.2   408   48.8    8747                0.0       40.0
+Argyllta   damage                45284  Lightning Bolt Overload      2338157     4.1   160   56.2   14613
+Argyllta   damage               285466  Lava Burst Overload          1946644     3.4    95  100.0   20491
+Argyllta   damage  pet 221177   447425  Chain Lightning              1393822     2.4    59   40.7   23624
+Argyllta   damage  pet 77942    269005  Stormfury                    1311315     2.3    51   23.5   25712
+Joelta     damage               445474  Wither                       9136278    25.3   644   39.0   14187
+Joelta     damage              1259790  Unstable Affliction          6826742    18.9   250   33.2   27307     68        14.5       75.0
+Joelta     damage                  980  Agony                        5422738    15.0   348   34.8   15583     34        16.0      100.0
+Joelta     damage               445736  Blackened Soul               3325067     9.2   182   27.5   18270
+Joelta     damage              1278047  Wrath of Nathreza            3304260     9.1    29   20.7  113940                4.3       50.0
+Joelta     damage                  686  Shadow Bolt                  2064917     5.7    95   25.3   21736     98         0.0       12.5
+Joelta     damage              1257065  Dark Harvest                 2042334     5.7    32   43.8   63823                0.0       25.0
+Joelta     damage                48181  Haunt                        1979021     5.5    19   15.8  104159     19         8.5       75.0
+Joelta     damage              1261153  Malefic Grasp                 868481     2.4    45   37.8   19300     12
+Joelta     damage               446285  Malevolence                   692902     1.9     9   33.3   76989
+Gunnarta   damage               383328  Final Verdict                3835373    18.8    59   32.2   65006     59         0.0       38.9
+Gunnarta   damage               431380  Dawnlight                    3556478    17.4   169   34.3   21044
+Gunnarta   damage              1306923  Divine Arbiter               3320001    16.2    31   41.9  107097                9.0       61.1
+Gunnarta   damage               408385  Crusading Strikes            2122617    10.4   119   40.3   17837                0.0       38.9
+Gunnarta   damage                24275  Hammer of Wrath              1693477     8.3    28   60.7   60481     17         0.0       19.4
+Gunnarta   damage               383346  Expurgation                  1423393     7.0   155   35.5    9183     63
+Gunnarta   damage                20271  Judgment                     1279576     6.3    40   22.5   31989     23         0.0        4.2
+Gunnarta   damage                53385  Divine Storm                 1115576     5.5    31   48.4   35986     24        12.8       77.8
+Gunnarta   damage               184575  Blade of Justice              899453     4.4    34   38.2   26454     34        15.7       97.2
+Gunnarta   damage              1260251  Execution Sentence            219254     1.1     5   20.0   43851
+Korbanta   damage                  585  Smite                        2246972    37.4   131   26.7   17152    131        14.7      100.0
+Korbanta   damage                47666  Penance                      2014576    33.5   212   20.8    9503
+Korbanta   damage                 8092  Mind Blast                   1086850    18.1    18   44.4   60381     18         6.0       57.1
+Korbanta   damage                32379  Shadow Word: Death            350142     5.8     5   60.0   70028      5
+Korbanta   damage                  589  Shadow Word: Pain             314637     5.2   119   17.6    2644     15        17.1      100.0
+Korbanta   absorb              1253593  Void Shield                  7337166    55.3  1353    0.0    5423     13        17.5       71.4
+Korbanta   absorb                   17  Power Word: Shield           2618503    19.7   404    0.0    6481     42
+Korbanta   heal                   2061  Flash Heal                   1387703    10.4     8   75.0  173463      8         0.0       14.3
+Korbanta   heal                 194509  Power Word: Radiance         1353248    10.2    98   48.0   13809     20         5.6       57.1
+Korbanta   heal                  81751  Atonement                     415358     3.1   406    0.0    1023    504        40.8       85.7
+Elrondta   damage                    0  Melee                        2287608    22.7   323   36.5    7082
+Elrondta   damage               228478  Soul Cleave                  2011246    19.9   159   27.0   12649
+Elrondta   damage               258922  Immolation Aura              1061813    10.5   485   37.5    2189
+Elrondta   damage               389860  Sigil of Spite               1056726    10.5    12   58.3   88060      6
+Elrondta   damage               225919  Fracture                      887162     8.8    99   36.4    8961
+Elrondta   damage               225921  Fracture                      793199     7.9    99   25.3    8012
+Elrondta   damage               212105  Fel Devastation               708675     7.0   177   27.7    4004
+Elrondta   damage               204598  Sigil of Flame                638178     6.3   104   29.8    6136     11
+Elrondta   damage               213243  Felblade                      208236     2.1    19   47.4   10960
+Elrondta   damage               207771  Fiery Brand                   200296     2.0    60   33.3    3338
+Keelorta   damage              1246949  Shatter                     19611907    52.5  1872   40.1   10476               34.4      100.0
+Keelorta   damage               228600  Glacial Spike                8185920    21.9    42   28.6  194903
+Keelorta   damage               228598  Ice Lance                    4524900    12.1   241   29.0   18776
+Keelorta   damage               205021  Ray of Frost                 4098462    11.0    48   20.8   85385      6         0.0       35.0
+Keelorta   damage               190357  Blizzard                      929721     2.5   122   25.4    7621     44
+Keelorta   heal                 414658  Ice Cold                      541540    48.9    20    0.0   27077      1
+Keelorta   absorb                11426  Ice Barrier                   340239    30.7    13    0.0   26172      1        93.4       94.7
+Keelorta   heal                   6262  Healthstone                   225645    20.4     1    0.0  225645      1         0.0        5.3
+Maddoxta   damage                86392  Main Gauche                  2229785    29.8   137   35.8   16276                8.4       60.0
+Maddoxta   damage                    0  Melee                        1414863    18.9   169   43.2    8372
+Maddoxta   damage                 2098  Dispatch                     1402348    18.8    34   32.4   41246     34         9.2      100.0
+Maddoxta   damage               185763  Pistol Shot                  1147084    15.3    57   75.4   20124     19         0.0       40.0
+Maddoxta   damage               193315  Sinister Strike               558005     7.5    47   53.2   11872     47         0.0       40.0
+Maddoxta   damage               315341  Between the Eyes              399597     5.3     3  100.0  133199      3         0.0       40.0
+Maddoxta   damage               197834  Sinister Strike               250820     3.4    20   55.0   12541
+Maddoxta   damage                 8680  Wound Poison                   70811     0.9   106   41.5     668
+Benesta    damage               431380  Dawnlight                    3067232    20.4   144   43.1   21300
+Benesta    damage               383328  Final Verdict                2950416    19.7    48   31.2   61467     48         0.0       38.9
+Benesta    damage                24275  Hammer of Wrath              2095003    14.0    37   62.2   56622     20         0.0       19.4
+Benesta    damage                20271  Judgment                     1377445     9.2    36   44.4   38262     19         0.0        4.2
+Benesta    damage               383346  Expurgation                  1115640     7.4   143   32.2    7802     48
+Benesta    damage              1306923  Divine Arbiter               1101473     7.3    12   25.0   91789                9.0       61.1
+Benesta    damage               408385  Crusading Strikes             787473     5.2    43   44.2   18313                0.0       38.9
+Benesta    damage               184575  Blade of Justice              770284     5.1    31   32.3   24848     31        15.7       97.2
+Benesta    damage                53385  Divine Storm                  584470     3.9    15   60.0   38965     14        12.8       77.8
+Benesta    damage               406957  Judgment                      234339     1.6     9   33.3   26038
+Gregoryta  damage                19434  Aimed Shot                   5573176    19.3    44   70.5  126663     44        18.0       95.0
+Gregoryta  damage               257045  Rapid Fire                   5154552    17.8   272   61.8   18951    275        14.3      100.0
+Gregoryta  damage               185358  Arcane Shot                  4859214    16.8    99   44.4   49083     99         0.0       25.0
+Gregoryta  damage                   75  Auto Shot                    4088206    14.1   130   65.4   31448      5         0.0       10.0
+Gregoryta  damage               212431  Explosive Shot               3000074    10.4    55   69.1   54547     11        18.3      100.0
+Gregoryta  damage               257620  Multi-Shot                   1908973     6.6    66   45.5   28924     18         0.0       30.0
+Gregoryta  damage                56641  Steady Shot                  1691428     5.8    35   54.3   48327     35
+Gregoryta  damage               269576  Master Marksman              1493567     5.2   115    0.0   12988    335         6.9       55.0
+Gregoryta  damage                53351  Kill Shot                     705455     2.4     7   71.4  100779      7
+Gregoryta  damage  pet 42717     17253  Bite                          258963     0.9    77   54.5    3363     87
+
+Deaths
+t     player      spell  ability     killer
+2:59  Andersta  1294605  Vile Flood  Vexhul
+
+Encounter notes (boss script lines, raid cooldowns)
+t     key           value  text
+0:00  cooldown    32182.0  Agdemta (healer) Heroism
+0:06  cooldown   357210.0  Kozalta (dps) Deep Breath
+0:07  cooldown    31884.0  Gunnarta (dps) Avenging Wrath
+0:07  cooldown    31884.0  Benesta (dps) Avenging Wrath
+0:16  cooldown     1719.0  Hrwarrta (dps) Recklessness
+0:20  cooldown    19574.0  Kevynta (dps) Bestial Wrath
+0:23  cooldown   107574.0  Wgwarrta (dps) Avatar
+0:24  cooldown   446035.0  Wgwarrta (dps) Bladestorm
+0:35  cooldown   365350.0  Wgmageta (dps) Arcane Surge
+0:44  cooldown   386071.0  Halseyta (tank) Disrupting Shout
+0:45  cooldown  1250646.0  Wghuntta (dps) Takedown
+0:47  cooldown   446035.0  Hrwarrta (dps) Bladestorm
+0:48  cooldown   107574.0  Halseyta (tank) Avatar
+0:50  cooldown    19574.0  Kevynta (dps) Bestial Wrath
+0:50  cooldown    31884.0  Fanleyta (healer) Avenging Wrath
+0:51  cooldown   288613.0  Gregoryta (dps) Trueshot
+0:54  cooldown   114050.0  Argyllta (dps) Ascendance
+0:54  cooldown    79206.0  Argyllta (dps) Spiritwalker's Grace
+1:00  cooldown   443028.0  Jaysonta (healer) Celestial Conduit
+1:06  cooldown   205180.0  Joelta (dps) Summon Darkglare
+1:06  cooldown     1719.0  Hrwarrta (dps) Recklessness
+1:06  cooldown   357210.0  Kozalta (dps) Deep Breath
+1:07  cooldown   205180.0  Yvesta (dps) Summon Darkglare
+1:07  cooldown    13750.0  Maddoxta (dps) Adrenaline Rush
+1:07  cooldown    31884.0  Benesta (dps) Avenging Wrath
+1:07  cooldown    31884.0  Gunnarta (dps) Avenging Wrath
+1:13  cooldown   375087.0  Kozalta (dps) Dragonrage
+1:16  cooldown  1249625.0  Andersta (dps) Zenith
+1:16  cooldown   102560.0  Wgdruidta (dps) Incarnation: Chosen of Elune
+1:16  cooldown   102560.0  Sarsamta (dps) Incarnation: Chosen of Elune
+1:16  cooldown   370553.0  Kozalta (dps) Tip the Scales
+1:21  cooldown    19574.0  Kevynta (dps) Bestial Wrath
+1:23  cooldown   123904.0  Andersta (dps) Invoke Xuen, the White Tiger
+1:23  cooldown   443028.0  Andersta (dps) Celestial Conduit
+1:24  cooldown    42650.0  Morgrenta (dps) Army of the Dead
+1:30  cooldown     1719.0  Hrwarrta (dps) Recklessness
+1:40  cooldown   107574.0  Halseyta (tank) Avatar
+1:51  cooldown    19574.0  Kevynta (dps) Bestial Wrath
+1:53  cooldown   107574.0  Wgwarrta (dps) Avatar
+1:55  cooldown   446035.0  Wgwarrta (dps) Bladestorm
+1:57  cooldown     1719.0  Hrwarrta (dps) Recklessness
+2:07  cooldown   357210.0  Kozalta (dps) Deep Breath
+2:08  cooldown    31884.0  Benesta (dps) Avenging Wrath
+2:08  cooldown    31884.0  Gunnarta (dps) Avenging Wrath
+2:12  cooldown    79206.0  Argyllta (dps) Spiritwalker's Grace
+2:16  cooldown   365350.0  Wgmageta (dps) Arcane Surge
+2:21  cooldown   446035.0  Hrwarrta (dps) Bladestorm
+2:22  cooldown    19574.0  Kevynta (dps) Bestial Wrath
+2:25  cooldown   107574.0  Halseyta (tank) Avatar
+2:38  cooldown     1719.0  Hrwarrta (dps) Recklessness
+2:42  cooldown    98008.0  Agdemta (healer) Spirit Link Totem
+2:43  cooldown   443028.0  Jaysonta (healer) Celestial Conduit
+2:46  cooldown  1249625.0  Andersta (dps) Zenith
+2:50  cooldown    31884.0  Fanleyta (healer) Avenging Wrath
+2:51  cooldown   288613.0  Gregoryta (dps) Trueshot
+2:53  cooldown   123904.0  Andersta (dps) Invoke Xuen, the White Tiger
+2:53  cooldown    19574.0  Kevynta (dps) Bestial Wrath
+2:53  cooldown      633.0  Fanleyta (healer) Lay on Hands
+2:53  cooldown    33206.0  Korbanta (healer) Pain Suppression
+2:53  cooldown   116849.0  Jaysonta (healer) Life Cocoon
+2:53  cooldown    31821.0  Fanleyta (healer) Aura Mastery
+2:54  cooldown   443028.0  Andersta (dps) Celestial Conduit
+2:54  cooldown    42650.0  Morgrenta (dps) Army of the Dead
+2:54  cooldown   388615.0  Jaysonta (healer) Restoral
+2:54  cooldown   114050.0  Argyllta (dps) Ascendance
+2:55  cooldown   109304.0  Kevynta (dps) Exhilaration
+2:55  cooldown    33206.0  Korbanta (healer) Pain Suppression
+2:56  cooldown   109304.0  Gregoryta (dps) Exhilaration
+2:56  cooldown    48792.0  Morgrenta (dps) Icebound Fortitude
+2:56  cooldown   414658.0  Wgmageta (dps) Ice Cold
+2:57  cooldown   115203.0  Andersta (dps) Fortifying Brew
+2:57  cooldown   363534.0  Zenetta (healer) Rewind
+2:58  cooldown   363916.0  Zenetta (healer) Obsidian Scales
+2:58  cooldown   104773.0  Joelta (dps) Unending Resolve
+2:58  cooldown   108271.0  Argyllta (dps) Astral Shift
+2:59  cooldown   414658.0  Keelorta (dps) Ice Cold
+3:00  cooldown    20484.0  Wgdruidta (dps) Rebirth
+3:01  cooldown   363916.0  Kozalta (dps) Obsidian Scales
+3:01  cooldown   363916.0  Zenetta (healer) Obsidian Scales
+3:06  cooldown   205180.0  Joelta (dps) Summon Darkglare
+3:07  cooldown   357210.0  Kozalta (dps) Deep Breath
+3:07  cooldown     1719.0  Hrwarrta (dps) Recklessness
+3:08  cooldown    31884.0  Gunnarta (dps) Avenging Wrath
+3:08  cooldown    31884.0  Benesta (dps) Avenging Wrath
+3:12  cooldown   205180.0  Yvesta (dps) Summon Darkglare
+3:13  cooldown   375087.0  Kozalta (dps) Dragonrage
+3:16  cooldown   102560.0  Wgdruidta (dps) Incarnation: Chosen of Elune
+3:16  cooldown   102560.0  Sarsamta (dps) Incarnation: Chosen of Elune
+3:22  cooldown   107574.0  Halseyta (tank) Avatar
+3:23  cooldown    19574.0  Kevynta (dps) Bestial Wrath
+3:23  cooldown   107574.0  Wgwarrta (dps) Avatar
+3:25  cooldown   370553.0  Kozalta (dps) Tip the Scales
+3:25  cooldown   446035.0  Wgwarrta (dps) Bladestorm
+3:33  cooldown     1719.0  Hrwarrta (dps) Recklessness
+3:33  cooldown   386071.0  Halseyta (tank) Disrupting Shout
+3:36  cooldown    79206.0  Argyllta (dps) Spiritwalker's Grace
+3:51  cooldown   365350.0  Wgmageta (dps) Arcane Surge
+3:51  cooldown   446035.0  Hrwarrta (dps) Bladestorm
+3:54  cooldown  1250646.0  Wghuntta (dps) Takedown
+3:54  cooldown    19574.0  Kevynta (dps) Bestial Wrath
+4:07  cooldown    13750.0  Maddoxta (dps) Adrenaline Rush
+4:07  cooldown   357210.0  Kozalta (dps) Deep Breath
+4:08  cooldown    31884.0  Benesta (dps) Avenging Wrath
+4:08  cooldown    31884.0  Gunnarta (dps) Avenging Wrath
+4:08  cooldown    51690.0  Maddoxta (dps) Killing Spree
+4:09  cooldown  1277933.0  Maddoxta (dps) Preparation
+4:13  cooldown   107574.0  Halseyta (tank) Avatar
+4:16  cooldown  1249625.0  Andersta (dps) Zenith
+4:24  cooldown   123904.0  Andersta (dps) Invoke Xuen, the White Tiger
+4:24  cooldown   443028.0  Andersta (dps) Celestial Conduit
+4:25  cooldown    19574.0  Kevynta (dps) Bestial Wrath
+4:27  cooldown    42650.0  Morgrenta (dps) Army of the Dead
+4:35  cooldown     1719.0  Hrwarrta (dps) Recklessness
+4:51  cooldown    31884.0  Fanleyta (healer) Avenging Wrath
+4:51  cooldown   288613.0  Gregoryta (dps) Trueshot
+4:53  cooldown   107574.0  Wgwarrta (dps) Avatar
+4:55  cooldown   114050.0  Argyllta (dps) Ascendance
+4:55  cooldown   446035.0  Wgwarrta (dps) Bladestorm
+4:56  cooldown    19574.0  Kevynta (dps) Bestial Wrath
+4:57  cooldown    79206.0  Argyllta (dps) Spiritwalker's Grace
+4:58  cooldown   107574.0  Halseyta (tank) Avatar
+5:07  cooldown   205180.0  Joelta (dps) Summon Darkglare
+5:08  cooldown    31884.0  Benesta (dps) Avenging Wrath
+5:08  cooldown    31884.0  Gunnarta (dps) Avenging Wrath
+5:08  cooldown   443028.0  Jaysonta (healer) Celestial Conduit
+5:09  cooldown   381989.0  Maddoxta (dps) Keep It Rolling
+5:12  cooldown   205180.0  Yvesta (dps) Summon Darkglare
+5:14  cooldown   375087.0  Kozalta (dps) Dragonrage
+5:16  cooldown   102560.0  Wgdruidta (dps) Incarnation: Chosen of Elune
+5:16  cooldown   102560.0  Sarsamta (dps) Incarnation: Chosen of Elune
+5:24  cooldown  1250646.0  Wghuntta (dps) Takedown
+5:25  cooldown   365350.0  Wgmageta (dps) Arcane Surge
+5:26  cooldown     1719.0  Hrwarrta (dps) Recklessness
+5:27  cooldown    19574.0  Kevynta (dps) Bestial Wrath
+5:29  cooldown   446035.0  Hrwarrta (dps) Bladestorm
+5:41  cooldown   370553.0  Kozalta (dps) Tip the Scales
+5:46  cooldown  1249625.0  Andersta (dps) Zenith
+5:54  cooldown   123904.0  Andersta (dps) Invoke Xuen, the White Tiger
+5:54  cooldown   107574.0  Halseyta (tank) Avatar
+5:55  cooldown   443028.0  Andersta (dps) Celestial Conduit
+5:57  cooldown    19574.0  Kevynta (dps) Bestial Wrath
+
+Encounter note counts
+key         n
+cooldown  141
+
+Targets
+ entry  name                 max_health  health_lost  damage_all  damage_players  players%  all/lost  killed
+257368  Ithraz                267146704    267146704   276160305       276160305     100.0       1.0       1
+257361  Vexhul                267146704    267146704   267146704       267146704     100.0       1.0       1
+269071  Hatchling of Vexhul     4575934      4575934     4575934         4575934     100.0       1.0       1
+264023  Spawn of Vexhul         2385239      2385239     2385239         2385239     100.0       1.0       1
+264023  Spawn of Vexhul         2385239      2385239     2385239         2385239     100.0       1.0       1
+264023  Spawn of Vexhul         2385239      2385239     2385239         2385239     100.0       1.0       1
+264023  Spawn of Vexhul         2385239      2385239     2385239         2385239     100.0       1.0       1
+264023  Spawn of Vexhul         2385239      2385239     2385239         2385239     100.0       1.0       1
+264023  Spawn of Vexhul         2385239      2385239     2385239         2385239     100.0       1.0       1
+264023  Spawn of Vexhul         2385239      2385239     2385239         2385239     100.0       1.0       1
+264023  Spawn of Vexhul         2385239      2385239     2385239         2385239     100.0       1.0       1
+264023  Spawn of Vexhul         2385239      2385239     2385239         2385239     100.0       1.0       1
+264023  Spawn of Vexhul         2385239      2385239     2385239         2385239     100.0       1.0       1
+264023  Spawn of Vexhul         2385239      2385239     2385239         2385239     100.0       1.0       1
+264023  Spawn of Vexhul         2385239      2385239     2385239         2385239     100.0       1.0       1
+
+check: health lost over the targets 567492210, damage_all 576505811, damage_players 576505811; player damage rows (amount only, absorbs and overkill excluded) 576505811
+reference: Warcraft Logs encounter 3421 difficulty 1, 30 kill fights; 2 live queries, 94 cached; 1.0 points
+(times PST (America/Los_Angeles; --utc for UTC); the rows: tools/telemetry/telemetry i1712 encounter 2 --json)
