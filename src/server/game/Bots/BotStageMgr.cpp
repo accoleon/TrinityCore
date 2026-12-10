@@ -967,15 +967,21 @@ bool BotStageMgr::ApplyGear(Player* bot, BotStageAction const& action, std::stri
         ++equipped;
     }
 
+    static char const* const slotNames[EQUIPMENT_SLOT_END] = { "head", "neck", "shoulder", "shirt", "chest", "waist", "legs", "feet", "wrist",
+        "hands", "finger1", "finger2", "trinket1", "trinket2", "back", "main_hand", "off_hand", "ranged", "tabard" };
     uint32 ilvlSum = 0, ilvlCount = 0;
+    std::string perSlot;
     for (BotStageGearSlot const& slot : action.Gear)
         if (Item* item = bot->GetItemByPos(INVENTORY_SLOT_BAG_0, slot.Slot))
         {
-            ilvlSum += item->GetItemLevel(bot);
+            uint32 const ilvl = item->GetItemLevel(bot);
+            ilvlSum += ilvl;
             ++ilvlCount;
+            perSlot += Trinity::StringFormat("{}{} {}", perSlot.empty() ? "" : " ", slot.Slot < EQUIPMENT_SLOT_END ? slotNames[slot.Slot] : "?", ilvl);
         }
-    reply = Trinity::StringFormat("gear {}/{}: {} kept, {} equipped, {} emptied, ilvl {:.1f}{}", kept + equipped, action.Gear.size(), kept, equipped,
-        removed, ilvlCount ? float(ilvlSum) / ilvlCount : 0.0f, failures.empty() ? "" : " - failed:" + failures);
+    reply = Trinity::StringFormat("gear {}/{}: {} kept, {} equipped, {} emptied, ilvl {:.1f}, equipped average {:.1f} [{}]{}", kept + equipped,
+        action.Gear.size(), kept, equipped, removed, ilvlCount ? float(ilvlSum) / ilvlCount : 0.0f, bot->GetAverageItemLevel(), perSlot,
+        failures.empty() ? "" : " - failed:" + failures);
     return failures.empty();
 }
 
@@ -1400,7 +1406,8 @@ std::string BotStageMgr::Summary(BotStageBot const& planned) const
                 ++worn;
                 ilvlSum += item->GetItemLevel(bot);
             }
-    text += Trinity::StringFormat(", gear {}/{} ilvl {:.1f}", worn, planned.GearSlots ? planned.GearSlots : worn, worn ? float(ilvlSum) / worn : 0.0f);
+    text += Trinity::StringFormat(", gear {}/{} ilvl {:.1f} (equipped average {:.1f})", worn, planned.GearSlots ? planned.GearSlots : worn,
+        worn ? float(ilvlSum) / worn : 0.0f, bot->GetAverageItemLevel());
     if (planned.QuestsRewarded || planned.QuestsHeld)
         text += Trinity::StringFormat(", quests {} rewarded {} held", planned.QuestsRewarded, planned.QuestsHeld);
     if (!planned.At.empty())

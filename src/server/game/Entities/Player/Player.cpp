@@ -32160,12 +32160,15 @@ float Player::GetAverageItemLevel() const
 
     for (int i = EQUIPMENT_SLOT_START; i < EQUIPMENT_SLOT_END; ++i)
     {
-        // don't check tabard, ranged, offhand or shirt
-        if (i == EQUIPMENT_SLOT_TABARD || i == EQUIPMENT_SLOT_RANGED || i == EQUIPMENT_SLOT_OFFHAND || i == EQUIPMENT_SLOT_BODY)
+        // don't check tabard, ranged or shirt
+        if (i == EQUIPMENT_SLOT_TABARD || i == EQUIPMENT_SLOT_RANGED || i == EQUIPMENT_SLOT_BODY)
             continue;
 
         if (m_items[i])
             sum += m_items[i]->GetItemLevel(this);
+        // a two-handed weapon with an empty off hand counts for both weapon slots
+        else if (i == EQUIPMENT_SLOT_OFFHAND && m_items[EQUIPMENT_SLOT_MAINHAND] && IsTwoHandUsed())
+            sum += m_items[EQUIPMENT_SLOT_MAINHAND]->GetItemLevel(this);
 
         ++count;
     }
