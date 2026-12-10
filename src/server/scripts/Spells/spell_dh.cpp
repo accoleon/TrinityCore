@@ -3631,9 +3631,18 @@ class spell_dh_void_metamorphosis_buff : public AuraScript
         _appliedMs = GameTime::GetGameTimeMS();
     }
 
+    // The form's transform effects are its look, not crowd control: the default transform proc would end the whole
+    // form on the first damaging hit (its amount 0 minus the damage).
+    void KeepTransform(AuraEffect const* /*aurEff*/, ProcEventInfo& /*eventInfo*/)
+    {
+        PreventDefaultAction();
+    }
+
     void Register() override
     {
         AfterEffectApply += AuraEffectApplyFn(spell_dh_void_metamorphosis_buff::HandleApply, EFFECT_0, SPELL_AURA_ANY, AURA_EFFECT_HANDLE_REAL);
+        OnEffectProc += AuraEffectProcFn(spell_dh_void_metamorphosis_buff::KeepTransform, EFFECT_11, SPELL_AURA_TRANSFORM);
+        OnEffectProc += AuraEffectProcFn(spell_dh_void_metamorphosis_buff::KeepTransform, EFFECT_12, SPELL_AURA_TRANSFORM);
         AfterEffectRemove += AuraEffectRemoveFn(spell_dh_void_metamorphosis_buff::HandleRemove, EFFECT_0, SPELL_AURA_ANY, AURA_EFFECT_HANDLE_REAL);
     }
 
