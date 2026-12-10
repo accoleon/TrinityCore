@@ -664,11 +664,15 @@ private:
     /// While the boss carries the encounter's shield aura, the marked priority add a tank fights instead; nullptr else.
     Unit* EncounterShieldedTankPick(uint8* iconOut);
     /// The encounter's spread add this damage dealer takes (each add, the first expected at the boss's home first, takes
-    /// the dealers nearest it), or the boss when no add needs it; nullptr while the boss's shield holds and no add needs it.
+    /// the casters nearest it and the melee and hunters nearest it within their short reach), or the boss when no add
+    /// needs it; nullptr while the boss's shield holds and no add needs it.
     Unit* EncounterSpreadPick();
     /// The walking add this damage dealer last took from `EncounterSpreadPick`, and until when it keeps it.
     ObjectGuid _spreadHeld;
     uint32 _spreadHeldUntilMs = 0;
+    /// `EncounterSpreadPick` gave this melee or hunter dealer no add while it fights a walking add whose barrier holds:
+    /// the boss it returned replaces that add.
+    bool _spreadRelease = false;
 
     /// Whether `target` is an enemy the assist may keep: alive, attackable for
     /// this bot, and within `Bot.Assist.Leash` of *some* member of the party on

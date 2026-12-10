@@ -3715,15 +3715,15 @@ BotAI::AssistPick BotAI::ResolvePartyAssistTarget(Player* anchor, Unit* current)
             pick.Aided = anchor ? anchor : me;
             bool const onAdd = add->GetTypeId() == TYPEID_UNIT && BotEncounter::PriorityRank(add->GetMapId(), add->GetEntry()) >= 0;
             pick.Reason = onAdd ? "its share of the encounter's walking adds" : "the boss: the encounter's walking adds have their dealers";
-            pick.Spread = onAdd;
+            pick.Spread = onAdd || _spreadRelease;
         }
 
     // A non-tank takes the first marked enemy of its role's icon list before the anchor's victim.
     if (!pick.Target && !sBotLfgMgr->IsPartyTank(me))
     {
         uint8 markIcon = 0;
-        // A walking add under its magic barrier is the spell casters' share (`EncounterSpreadPick`): the melee and the
-        // hunters stay on the boss until the barrier breaks.
+        // A walking add under its magic barrier is shared out by `EncounterSpreadPick`: a melee or hunter dealer takes
+        // only the one near it from there, never a marked one across the room.
         bool const caster = me->GetClass() != CLASS_HUNTER && ResolveCombatPosture(me) == CombatPosture::Ranged;
         auto const casterShare = [caster](Unit* unit)
         {
@@ -11970,6 +11970,7 @@ Unit* BotAI::EncounterSpreadPick()
     constexpr uint32 SpreadMinSampleMs = 8000;
     constexpr uint32 SpreadMaxDealersPerAdd = 5;
 
+    _spreadRelease = false;
     Creature* boss = nullptr;
     BotEncounter::Policy const* const policy = BotEncounter::ActivePolicy(me, &boss);
     if (!policy || policy->SpreadAdds.empty())
@@ -12025,31 +12026,45 @@ Unit* BotAI::EncounterSpreadPick()
         adds.swap(sorted);
     }
 
-    // A walking add's barrier (Gravebound Advance) absorbs magic: the spell casters break it, the melee and the
-    // hunters stay on the boss. Every caster computes the same split from the same positions: each add, the first
-    // expected at the home first, takes the casters nearest it.
+    // A walking add's barrier (Gravebound Advance) absorbs magic damage only. The spell casters break it; the melee and
+    // the hunters (their pets with them) take its health down beside them, so it dies the moment the barrier breaks. Every
+    // dealer computes the same split from the same positions: each add, the first expected at the home first, takes the
+    // casters nearest it, and the melee and hunters nearest it within their short reach.
     auto const isCaster = [](Player* member)
     {
         return member->GetClass() != CLASS_HUNTER && ResolveCombatPosture(member) == CombatPosture::Ranged;
     };
     std::vector<Player*> dealers;
+    std::vector<Player*> physical;
     for (GroupReference const& reference : group->GetMembers())
     {
         Player* const member = reference.GetSource();
         if (member && member->IsAlive() && member->GetMap() == me->GetMap() && !sBotLfgMgr->IsPartyTank(member)
-            && !sBotRotationMgr->IsPartyHealer(member) && isCaster(member))
-            dealers.push_back(member);
+            && !sBotRotationMgr->IsPartyHealer(member))
+            (isCaster(member) ? dealers : physical).push_back(member);
     }
     std::sort(dealers.begin(), dealers.end(), [](Player* a, Player* b) { return a->GetGUID() < b->GetGUID(); });
+    std::sort(physical.begin(), physical.end(), [](Player* a, Player* b) { return a->GetGUID() < b->GetGUID(); });
     auto const self = std::find(dealers.begin(), dealers.end(), me);
-    if (self == dealers.end())
+    auto const physicalSelf = std::find(physical.begin(), physical.end(), me);
+    bool const meCaster = self != dealers.end();
+    if (!meCaster && physicalSelf == physical.end())
         return rest && IsAssistTargetInReach(rest) ? rest : nullptr;
-    std::size_t const rank = std::size_t(self - dealers.begin());
 
-    // An add within a dealer's casting reach plus this short walk is one the dealer reaches before the add has walked
-    // far; an add further away is left to the dealers nearer it.
+    // An add within a dealer's reach plus this short walk is one the dealer reaches before the add has walked far; an
+    // add further away is left to the dealers nearer it. A melee dealer's walk is short: it meets an add coming at it
+    // and does not cross the room.
     constexpr float SpreadWalkYd = 12.0f;
-    float const takeYd = PostureReach(me, CombatPosture::Ranged) + SpreadWalkYd;
+    constexpr float SpreadMeleeWalkYd = 15.0f;
+    auto const takeYdOf = [&](Player* dealer)
+    {
+        CombatPosture const posture = ResolveCombatPosture(dealer);
+        return PostureReach(dealer, posture) + (posture == CombatPosture::Melee ? SpreadMeleeWalkYd : SpreadWalkYd);
+    };
+    float const takeYd = takeYdOf(me);
+    // Physical damage stops at the add's last point of health while the barrier holds: below this share of its
+    // health a melee or hunter dealer leaves it to the casters.
+    constexpr float SpreadPhysicalFloorPct = 5.0f;
 
     // A dealer keeps the walking add it took for SpreadHoldMs while the add still carries its barrier and stands within
     // the dealer's reach plus the short walk, or the dealer's stand walk to it is under way: the split below moves with
@@ -12060,6 +12075,7 @@ Unit* BotAI::EncounterSpreadPick()
     if (!_spreadHeld.IsEmpty() && holdNow < _spreadHeldUntilMs)
         for (auto const& [distance, add] : adds)
             if (add->GetGUID() == _spreadHeld && IsAssistTargetInReach(add)
+                && (meCaster || add->GetHealthPct() > SpreadPhysicalFloorPct)
                 && (me->GetExactDist(add) <= takeYd || (me->GetVictim() == add && IsStandWalking())))
                 return add;
     auto const held = [&](Unit* add, char const* how) -> Unit*
@@ -12070,12 +12086,14 @@ Unit* BotAI::EncounterSpreadPick()
             _spreadHeldUntilMs = holdNow + SpreadHoldMs;
             BotEvent("Combat", "target", "spread").Bot(me).Str("how", how).Str("target", add->GetName())
                 .Str("target_guid", add->GetGUID().ToString()).Real("victim_yd", me->GetExactDist(add))
-                .Real("take_yd", takeYd).UInt("dealers", uint32(dealers.size())).UInt("adds", uint32(adds.size())).Emit();
+                .Real("take_yd", takeYd).UInt("dealers", uint32(dealers.size() + physical.size())).UInt("adds", uint32(adds.size()))
+                .Real("add_hp_pct", add->GetHealthPct()).Emit();
         }
         return add;
     };
 
-    // A dealer's damage a second: the raid's rate on the boss since the first ask, over its dealers.
+    // A dealer's damage a second: the raid's rate on the boss since the first ask, over all its damage dealers (the
+    // melee and hunters' damage is in that rate).
     uint32 const now = getMSTime();
     float dealerRate = boss->GetMaxHealth() * SpreadDefaultDealerPctPerSec / 100.0f;
     {
@@ -12085,8 +12103,49 @@ Unit* BotAI::EncounterSpreadPick()
             it->second = { now ? now : 1, boss->GetHealth() };
         uint32 const sampleMs = getMSTimeDiff(it->second.FirstMs, now);
         if (sampleMs >= SpreadMinSampleMs && it->second.FirstHealth > boss->GetHealth())
-            dealerRate = std::max(dealerRate * 0.25f, float(it->second.FirstHealth - boss->GetHealth()) / (sampleMs / 1000.0f) / dealers.size());
+            dealerRate = std::max(dealerRate * 0.25f,
+                float(it->second.FirstHealth - boss->GetHealth()) / (sampleMs / 1000.0f) / (dealers.size() + physical.size()));
     }
+
+    // The time an add has left before it reaches the home at its own speed.
+    auto const secondsLeft = [&](float distance, Creature* add)
+    {
+        float const speed = add->GetSpeed(add->IsWalking() ? MOVE_WALK : MOVE_RUN);
+        return !add->movespline->Finalized() && speed > 0.0f
+            ? std::max(SpreadMinSeconds, distance / speed - SpreadReactionSeconds) : 30.0f;
+    };
+
+    // A melee or hunter dealer: each add in turn, the first expected at the home first, takes the ones it needs to take
+    // its health down before it gets home, nearest the add first and only those within their reach plus the short walk.
+    // A dealer no add takes fights the boss, and leaves an add whose barrier still holds.
+    if (!meCaster)
+    {
+        constexpr uint32 SpreadMaxPhysicalPerAdd = 3;
+        std::size_t const physicalRank = std::size_t(physicalSelf - physical.begin());
+        std::vector<bool> taken(physical.size(), false);
+        for (auto const& [distance, add] : adds)
+        {
+            if (add->GetHealthPct() <= SpreadPhysicalFloorPct)
+                continue;
+            uint32 const need = std::clamp<uint32>(uint32(std::ceil(float(add->GetHealth()) * SpreadRateMargin
+                / (dealerRate * secondsLeft(distance, add)))), 1, SpreadMaxPhysicalPerAdd);
+            std::vector<std::pair<float, std::size_t>> nearest;
+            for (std::size_t d = 0; d < physical.size(); ++d)
+                if (float const yd = physical[d]->GetExactDist(add); !taken[d] && yd <= takeYdOf(physical[d]))
+                    nearest.emplace_back(yd, d);
+            std::sort(nearest.begin(), nearest.end());
+            for (std::size_t k = 0; k < nearest.size() && k < need; ++k)
+            {
+                taken[nearest[k].second] = true;
+                if (nearest[k].second == physicalRank && IsAssistTargetInReach(add))
+                    return held(add, "physical_share");
+            }
+        }
+        Unit* const victim = me->GetVictim();
+        _spreadRelease = victim && std::any_of(adds.begin(), adds.end(), [victim](auto const& entry) { return entry.second == victim; });
+        return rest && IsAssistTargetInReach(rest) ? rest : nullptr;
+    }
+    std::size_t const rank = std::size_t(self - dealers.begin());
 
     // A dealer that cannot reach its add takes the first add it reaches instead.
     auto const reachable = [&](std::size_t from) -> Unit*
@@ -12110,11 +12169,8 @@ Unit* BotAI::EncounterSpreadPick()
         float effective = 0.0f;
         for (AuraEffect const* absorb : add->GetAuraEffectsByType(SPELL_AURA_SCHOOL_ABSORB))
             effective += float(std::max<int64>(0, int64(absorb->GetAmount())));
-        bool const moving = !add->movespline->Finalized();
-        float const speed = add->GetSpeed(add->IsWalking() ? MOVE_WALK : MOVE_RUN);
-        float const seconds = moving && speed > 0.0f
-            ? std::max(SpreadMinSeconds, distance / speed - SpreadReactionSeconds) : 30.0f;
-        uint32 const need = std::clamp<uint32>(uint32(std::ceil(effective * SpreadRateMargin / (dealerRate * seconds))), 1, SpreadMaxDealersPerAdd);
+        uint32 const need = std::clamp<uint32>(uint32(std::ceil(effective * SpreadRateMargin / (dealerRate * secondsLeft(distance, add)))),
+            1, SpreadMaxDealersPerAdd);
         std::vector<std::pair<float, std::size_t>> nearest;
         for (std::size_t d = 0; d < dealers.size(); ++d)
             if (!taken[d])
