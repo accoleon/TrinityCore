@@ -1,0 +1,47 @@
+# Run 50: Affliction and Windwalker alone on the Raider's Training Dummy (spawn 850249), goal none; after build.
+defaults
+  level 90
+  goal none
+
+bot Joelaz human male warlock affliction
+  spec affliction
+  .bots give Joelaz 271546 1 0 6652;12846;13692;13696;13698 0
+  .bots give Joelaz 272228 1 0 6652;12845;13668 1
+  .bots give Joelaz 271544 1 0 1558;6652;12841;13694;13697 2
+  .bots give Joelaz 271549 1 0 1574;6652;12846;13690;13698 4
+  .bots give Joelaz 272237 1 0 6652;12842;13662;13696 5
+  .bots give Joelaz 271545 1 0 1574;6652;12846;13693;13698 6
+  .bots give Joelaz 272232 1 0 6652;12838;13662 7
+  .bots give Joelaz 272238 1 0 6652;12842;13662;13696 8
+  .bots give Joelaz 271547 1 0 6652;12842;13691;13697 9
+  .bots give Joelaz 272150 1 0 6652;12846;13668 10
+  .bots give Joelaz 251513 1 0 8960;12214;12497;13667;13751;13836;14001 11
+  .bots give Joelaz 251792 1 0 6652;12846 12
+  .bots give Joelaz 274493 1 0 6652;12844 13
+  .bots give Joelaz 272226 1 0 6652;12846;13662 14
+  .bots give Joelaz 272266 1 0 6652;12846 15
+  .bots give Joelaz 272275 1 0 6652;12846 16
+  at 0 -8747 359.6 101.4
+  .bots teleport Joelaz -8747 359.6 101.4 0
+  .bots target Joelaz victim spawn 850249
+
+bot Andersaz human male monk windwalker
+  spec windwalker
+  .bots give Andersaz 271519 1 0 1571;6652;12849;13692;13696;13698 0
+  .bots give Andersaz 272229 1 0 6652;12846;13668 1
+  .bots give Andersaz 271517 1 0 1587;6652;12854;13440;13694;13697 2
+  .bots give Andersaz 271522 1 0 6652;12846;13690;13698 4
+  .bots give Andersaz 271516 1 0 1564;6652;12843;13696 5
+  .bots give Andersaz 271518 1 0 1564;6652;12843;13440;13693;13698 6
+  .bots give Andersaz 244569 1 0 8793;8960;12214;12384;12497;13667;13751;13836;14001 7
+  .bots give Andersaz 244576 1 0 8790;12214;12497;12715;13667;13696;13751;13835;14001 8
+  .bots give Andersaz 271520 1 0 6652;12844;13440;13691;13697 9
+  .bots give Andersaz 240949 1 0 8792;12214;12497;13667;13751;13836;14001 10
+  .bots give Andersaz 159459 1 0 6652;12699;12843;13440;13668 11
+  .bots give Andersaz 270164 1 0 6652;12846;13333 12
+  .bots give Andersaz 273796 1 0 6652;12699;12843;13440 13
+  .bots give Andersaz 251190 1 0 6652;12699;12842;13440;13662 14
+  .bots give Andersaz 268215 1 0 6652;12846;13333;13846 15
+  at 0 -8745 360.7 101.4
+  .bots teleport Andersaz -8745 360.7 101.4 0
+  .bots target Andersaz victim spawn 850249
