@@ -5912,6 +5912,23 @@ namespace
         float x, float y);
 }
 
+namespace
+{
+    /// The point a stand walk to (x, y, z) moves to: the spot, or the rim waypoint of the encounter's no-go detour. A
+    /// waypoint within a yard of the bot is no walk (the move ends in the tick it starts, every tick): the walk goes to
+    /// the spot itself.
+    void StandWalkDest(Player* bot, float& x, float& y, float& z)
+    {
+        float dx = x, dy = y, dz = z;
+        if (BotEncounter::DetourFor(bot, dx, dy, dz) && bot->GetExactDist2d(dx, dy) >= 1.0f)
+        {
+            x = dx;
+            y = dy;
+            z = dz;
+        }
+    }
+}
+
 bool BotAI::UpdateStandSpot(Unit* target, CombatPosture posture)
 {
     // In an instance, in a group, on a living target; elsewhere the healer's tank-anchored spot and the band run.
@@ -5965,7 +5982,7 @@ bool BotAI::UpdateStandSpot(Unit* target, CombatPosture posture)
             && !me->IsNonMeleeSpellCast(false, false, true))
         {
             float dx = _stand.MoveX, dy = _stand.MoveY, dz = _stand.MoveZ;
-            BotEncounter::DetourFor(me, dx, dy, dz);
+            StandWalkDest(me, dx, dy, dz);
             motion->MovePoint(0, dx, dy, dz);
             _stand.Move = motion->GetCurrentMovementGenerator(MOTION_SLOT_ACTIVE);
             _stand.MoveStartMs = getMSTime();
@@ -6506,7 +6523,7 @@ bool BotAI::UpdateStandSpot(Unit* target, CombatPosture posture)
         }
     {
         float dx = pick.X, dy = pick.Y, dz = pick.Z;
-        BotEncounter::DetourFor(me, dx, dy, dz);
+        StandWalkDest(me, dx, dy, dz);
         motion->MovePoint(0, dx, dy, dz);
     }
     _stand.Move = motion->GetCurrentMovementGenerator(MOTION_SLOT_ACTIVE);
