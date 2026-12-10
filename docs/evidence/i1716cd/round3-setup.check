@@ -1,3 +1,3 @@
 db world "SELECT COUNT(*) FROM spell_script_names WHERE spell_id = 10060 AND ScriptName = 'spell_pri_power_infusion'" == 1
-db "SELECT COUNT(*) FROM updates WHERE name IN ('2026_12_10_16_world_spell_pri_power_infusion.sql')" >= 0
+db "SELECT COUNT(*) FROM updates WHERE name IN ('2026_12_10_17_world_spell_pri_power_infusion.sql')" >= 0
 log "spell_pri_power_infusion" == 0
