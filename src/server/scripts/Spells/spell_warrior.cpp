@@ -2755,12 +2755,13 @@ class spell_warr_protection_12_1_class_set_ravager : public SpellScript
 
 // 1269314 - Master of Warfare: a single-target melee ability the warrior uses (not a triggered strike; the Execute damage
 // 260798 counts) upgrades Slam to Heroic Strike (1269391) by chance, never while the upgrade is up. The chance is not in the
-// spell data (ProcChance 101): SimulationCraft's midnight warrior module rolls 15% times the attempts since the last upgrade.
+// spell data (ProcChance 101): SimulationCraft's midnight warrior module rolls it as a pseudo-random distribution averaging
+// 15% (prd::find_constant(0.15): 3.22% times the attempts since the last upgrade).
 class spell_warr_master_of_warfare : public AuraScript
 {
     static constexpr uint32 UPGRADE = 1269391;
     static constexpr uint32 EXECUTE_DAMAGE = 260798;
-    static constexpr int32 CHANCE_STEP = 15;
+    static constexpr float CHANCE_STEP = 3.22f;
 
     bool CheckProc(ProcEventInfo& eventInfo)
     {
@@ -2770,7 +2771,7 @@ class spell_warr_master_of_warfare : public AuraScript
         if (procSpell->IsTriggered() && procSpell->GetSpellInfo()->Id != EXECUTE_DAMAGE)
             return false;
         ++_attempts;
-        if (!roll_chance(std::min(100, CHANCE_STEP * _attempts)))
+        if (!roll_chance(std::min(100.0f, CHANCE_STEP * _attempts)))
             return false;
         TC_LOG_DEBUG("spells.warrior", "Master of Warfare: {} spell {} upgrades Slam after {} attempts", GetTarget()->GetName(),
             procSpell->GetSpellInfo()->Id, _attempts);

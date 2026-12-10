@@ -8,7 +8,7 @@
 -- Winding Up 1300670 and Vengeful Shield 1300681 (Protection 2pc): the next Slam / Shield Slam spends every stack.
 -- Fury 2pc 1296645 / 4pc 1296646: Raging Blow extends Recklessness, Bloodthirst raises its critical strike chance.
 -- Protection 2pc 1296647 / 4pc 1296648: a free Revenge grants Vengeful Shield; free Revenge and Ravager bleed with 1300690.
--- Master of Warfare 1269314: the Slam upgrade's chance; the upgrade 1269391 is spent by the Slam (Heroic Strike) cast only.
+-- Master of Warfare 1269314: the Slam upgrade's chance (a pseudo-random distribution averaging 15%); the upgrade 1269391 is spent by the Slam (Heroic Strike) cast only.
 DELETE FROM `spell_script_names` WHERE `ScriptName` IN ('spell_pal_retribution_12_1_class_set_2pc',
     'spell_pal_retribution_12_1_class_set_4pc','spell_pal_holy_12_1_class_set_4pc','spell_warr_arms_12_1_class_set_2pc_slam',
     'spell_warr_12_1_class_set_spent_buff','spell_warr_fury_12_1_class_set_2pc','spell_warr_fury_12_1_class_set_4pc',
