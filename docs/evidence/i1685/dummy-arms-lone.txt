@@ -1,0 +1,14 @@
+# dummy-arms-lone.stage, 180 s from the warrior's first dummy hit after the stage start; dummy_mix.py ... 180 Wgwarrkd
+Wgwarrkd (guid 117): 9822 dps over 180 s from the first dummy hit; 33 casts, 11.0/min
+     spell      damage share%  hits casts
+      7384      765350   43.3    18    18
+    260798      344580   19.5     5     0
+     50622      253095   14.3    16     0
+    445579      160219    9.1     4     0
+     12294      127515    7.2     2     2
+    167105       60487    3.4     4     4
+    262115       56774    3.2    28     0
+  casts without own damage: 281000x5, 107574x2, 446035x2
+  refused: 57755 SPELL_FAILED_OUT_OF_RANGE x36, 163201 (-> 281000) SPELL_FAILED_TARGET_AURASTATE x2
+  not_cast gates: 227847 (-> 446035) strike_hazard x3
+

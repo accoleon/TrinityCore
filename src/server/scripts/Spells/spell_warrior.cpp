@@ -2787,8 +2787,56 @@ class spell_warr_master_of_warfare : public AuraScript
     int32 _attempts = 0;
 };
 
+// Slayer's Dominance (444767, Slayer keystone): "Your attacks against your primary target have a high chance to overwhelm
+// their defenses and trigger a Slayer's Strike." Effect 0 is a proc trigger aura with no trigger spell; effect 1 carries the
+// chance per attack (25). The proc flags are melee and harmful abilities; only a hit on the caster's victim triggers
+// Slayer's Strike 445579, which applies Executioner itself.
+enum WarriorSlayersDominance
+{
+    SPELL_WARRIOR_SLAYERS_STRIKE                    = 445579
+};
+
+// 444767 - Slayer's Dominance
+class spell_warr_slayers_dominance : public AuraScript
+{
+    bool Validate(SpellInfo const* spellInfo) override
+    {
+        return ValidateSpellInfo({ SPELL_WARRIOR_SLAYERS_STRIKE }) && ValidateSpellEffect({ { spellInfo->Id, EFFECT_1 } });
+    }
+
+    // Checked for the whole aura: effect 1 is a dummy, and its proc alone would start the proc cooldown.
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        Unit* actor = eventInfo.GetActor();
+        Unit* target = eventInfo.GetActionTarget();
+        if (!actor || !target || target != actor->GetVictim())
+            return false;
+
+        AuraEffect const* chance = GetEffect(EFFECT_1);
+        return chance && roll_chance(chance->GetAmountAsInt());
+    }
+
+    void HandleProc(AuraEffect const* /*aurEff*/, ProcEventInfo& eventInfo)
+    {
+        PreventDefaultAction();
+
+        Unit* caster = eventInfo.GetActor();
+        caster->CastSpell(eventInfo.GetActionTarget(), SPELL_WARRIOR_SLAYERS_STRIKE, CastSpellExtraArgsInit{
+            .TriggerFlags = TRIGGERED_FULL_MASK,
+            .TriggeringSpell = eventInfo.GetProcSpell()
+        });
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_warr_slayers_dominance::CheckProc);
+        OnEffectProc += AuraEffectProcFn(spell_warr_slayers_dominance::HandleProc, EFFECT_0, SPELL_AURA_PROC_TRIGGER_SPELL);
+    }
+};
+
 void AddSC_warrior_spell_scripts()
 {
+    RegisterSpellScript(spell_warr_slayers_dominance);
     RegisterSpellScript(spell_warr_anger_management_proc);
     RegisterSpellScript(spell_warr_ashen_juggernaut);
     RegisterSpellScript(spell_warr_avatar);

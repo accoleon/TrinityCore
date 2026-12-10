@@ -1,0 +1,47 @@
+# Run 40's Retribution paladin (dummy-after-arbiter.stage) and lone Arms warrior (dummy-arms-after-mow-prd.stage) under fresh names,
+# on the binary with Dawnlight charges and Slayer's Dominance scripted.
+defaults
+  level 90
+  goal none
+
+bot Gunnarkd human male paladin retribution
+  spec retribution
+  .bots give Gunnarkd 271465 1 0 6652;12846;13692;13696;13698 0
+  .bots give Gunnarkd 272229 1 0 6652;12846;13668 1
+  .bots give Gunnarkd 271463 1 0 6652;12846;13694;13697 2
+  .bots give Gunnarkd 271468 1 0 6652;12846;13690;13698 4
+  .bots give Gunnarkd 272261 1 0 6652;12846;13662;13696 5
+  .bots give Gunnarkd 271464 1 0 6652;12846;13693;13698 6
+  .bots give Gunnarkd 272256 1 0 6652;12846;13662 7
+  .bots give Gunnarkd 272262 1 0 6652;12846;13662;13696 8
+  .bots give Gunnarkd 271466 1 0 6652;12846;13691;13697 9
+  .bots give Gunnarkd 272150 1 0 6652;12842;13668 10
+  .bots give Gunnarkd 272149 1 0 6652;12846;13668 11
+  .bots give Gunnarkd 274493 1 0 6652;12846 12
+  .bots give Gunnarkd 265657 1 0 6652;12846 13
+  .bots give Gunnarkd 272225 1 0 6652;12843;13662 14
+  .bots give Gunnarkd 237846 1 0 8791;12214;12497;12715;13751;13836;14004 15
+  at 0 -8749 358.5 101.4
+  .bots teleport Gunnarkd -8749 358.5 101.4 0
+  .bots target Gunnarkd victim spawn 850249
+
+bot Wgwarrkd worgen male warrior arms
+  spec arms
+  .bots give Wgwarrkd 271456 1 0 6652;12838;13333;13692;13696;13698 0
+  .bots give Wgwarrkd 272229 1 0 6652;12846;13668 1
+  .bots give Wgwarrkd 271454 1 0 6652;12845;13694;13697 2
+  .bots give Wgwarrkd 271459 1 0 6652;12846;13440;13690;13698 4
+  .bots give Wgwarrkd 272261 1 0 6652;12841;13662;13696 5
+  .bots give Wgwarrkd 271455 1 0 1561;6652;12838;13333;13693;13698;13708 6
+  .bots give Wgwarrkd 237828 1 0 8790;8960;12214;12384;12497;13667;13751;13836;14001 7
+  .bots give Wgwarrkd 272262 1 0 6652;12843;13662;13696 8
+  .bots give Wgwarrkd 271457 1 0 6652;12846;13691;13697 9
+  .bots give Wgwarrkd 252258 1 0 6652;12699;12846;13440;13668 10
+  .bots give Wgwarrkd 273792 1 0 6652;12699;12849;13440;13668 11
+  .bots give Wgwarrkd 273796 1 0 6652;12699;12846;13440 12
+  .bots give Wgwarrkd 273796 1 0 42;12699;12850;13440 13
+  .bots give Wgwarrkd 275523 1 0 6652;12833;13662 14
+  .bots give Wgwarrkd 237846 1 0 8790;8960;12214;12497;13667;13751;13771;13836;14004 15
+  at 0 -8747.6 359.6 101.4
+  .bots teleport Wgwarrkd -8747.6 359.6 101.4 0
+  .bots target Wgwarrkd victim spawn 850249

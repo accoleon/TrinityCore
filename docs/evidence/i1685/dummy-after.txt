@@ -1,0 +1,32 @@
+# dummy-after.stage, 180 s from the first dummy hit, both bots on spawn 850249; python3 -I docs/evidence/i1385/run39-arcane-frost/dummy_mix.py <bots-events.sqlite> <stage start ms> 180 Gunnarkd Wgwarrkd
+Gunnarkd (guid 116): 38009 dps over 180 s from the first dummy hit; 106 casts, 35.3/min
+     spell      damage share%  hits casts
+    431380     2088622   30.5   114     0
+    383328     1447038   21.2    35    35
+     24275      970999   14.2    19    19
+     20271      635590    9.3    17    17
+    184575      483997    7.1    23    23
+    383346      412625    6.0    78     0
+    255937      183937    2.7     6     6
+    403695      149852    2.2    21     0
+    405345      128330    1.9     6     0
+   1260251      120710    1.8     3     0
+    405350      116392    1.7     6     0
+     53385      103461    1.5     3     0
+  casts without own damage: 31884x3, 343527x3
+  refused: 85256 (-> 383328) SPELL_FAILED_NO_POWER x37, 53385 SPELL_FAILED_NO_POWER x37
+  not_cast gates: 375576 strike_hazard x36
+
+Wgwarrkd (guid 117): 12408 dps over 180 s from the first dummy hit; 35 casts, 11.7/min
+     spell      damage share%  hits casts
+      7384      760675   34.1    18    18
+    260798      468974   21.0     7     0
+     50622      360372   16.1    18     0
+    445579      336506   15.1     9     0
+     12294      171167    7.7     2     2
+    262115       72710    3.3    40     0
+    167105       63121    2.8     4     4
+  casts without own damage: 281000x7, 107574x2, 446035x2
+  refused: 57755 SPELL_FAILED_OUT_OF_RANGE x36, 163201 (-> 281000) SPELL_FAILED_TARGET_AURASTATE x2
+  not_cast gates: 
+

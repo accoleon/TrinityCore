@@ -1,0 +1,14 @@
+# The Arms warrior of dummy-after.stage alone at the dummy, as run 40's dummy-arms-after-mow-prd.stage: the paladin is
+# moved to the Stormwind trade district.
+defaults
+  level 90
+  goal none
+
+bot Gunnarkd human male paladin retribution
+  spec retribution
+  .bots teleport Gunnarkd -8833 628 94.3 0
+
+bot Wgwarrkd worgen male warrior arms
+  spec arms
+  .bots teleport Wgwarrkd -8747.6 359.6 101.4 0
+  .bots target Wgwarrkd victim spawn 850249

@@ -1,0 +1,48 @@
+# binary 0cdd98c64e; .bots traitcheck per bot of wing1-presence.stage
+Bot 'Agdemhk' spec 264 config 1796867062 subtree 54: 80 entries, 1 in an inactive hero subtree, 78 with a spell, 0 not known, 61 passive, 0 passive without its aura
+Bot 'Yveshk' spec 265 config 1796867057 subtree 57: 78 entries, 1 in an inactive hero subtree, 76 with a spell, 0 not known, 63 passive, 0 passive without its aura
+Bot 'Sarsamhk' spec 102 config 1796867063 subtree 24: 80 entries, 1 in an inactive hero subtree, 78 with a spell, 0 not known, 63 passive, 0 passive without its aura
+Bot 'Halseyhk' spec 73 config 1796867069 subtree 62: 79 entries, 1 in an inactive hero subtree, 77 with a spell, 0 not known, 57 passive, 0 passive without its aura
+Bot 'Fanleyhk' spec 65 config 1796867074 subtree 50: 82 entries, 1 in an inactive hero subtree, 80 with a spell, 0 not known, 67 passive, 0 passive without its aura
+Bot 'Kevynhk' spec 253 config 1796867077 subtree 43: 76 entries, 1 in an inactive hero subtree, 74 with a spell, 0 not known, 64 passive, 0 passive without its aura
+Bot 'Jaysonhk' spec 270 config 1796867082 subtree 64: 80 entries, 2 in an inactive hero subtree, 77 with a spell, 0 not known, 64 passive, 0 passive without its aura
+node 90428 entry 112299 rank 2+0 spell 392931 'Cruelty' known 1 passive 1 aura 0
+Bot 'Hrwarrhk' spec 72 config 1796867086 subtree 60: 77 entries, 1 in an inactive hero subtree, 75 with a spell, 0 not known, 60 passive, 1 passive without its aura
+Bot 'Hrdruidhk' spec 102 config 1796867089 subtree 24: 80 entries, 1 in an inactive hero subtree, 78 with a spell, 0 not known, 63 passive, 0 passive without its aura
+Bot 'Zenethk' spec 1468 config 1796867095 subtree 37: 76 entries, 1 in an inactive hero subtree, 74 with a spell, 0 not known, 57 passive, 0 passive without its aura
+Bot 'Kozalhk' spec 1467 config 1796867098 subtree 36: 79 entries, 2 in an inactive hero subtree, 76 with a spell, 0 not known, 63 passive, 0 passive without its aura
+Bot 'Wgwarrhk' spec 71 config 1796867103 subtree 60: 77 entries, 1 in an inactive hero subtree, 75 with a spell, 0 not known, 59 passive, 0 passive without its aura
+Bot 'Wghunthk' spec 255 config 1796867108 subtree 42: 76 entries, 1 in an inactive hero subtree, 74 with a spell, 0 not known, 64 passive, 0 passive without its aura
+Bot 'Wgdruidhk' spec 102 config 1796867110 subtree 24: 80 entries, 1 in an inactive hero subtree, 78 with a spell, 0 not known, 63 passive, 0 passive without its aura
+Bot 'Wgmagehk' spec 62 config 1796867114 subtree 39: 76 entries, 1 in an inactive hero subtree, 74 with a spell, 0 not known, 63 passive, 0 passive without its aura
+Bot 'Andershk' spec 269 config 1796867120 subtree 65: 82 entries, 2 in an inactive hero subtree, 79 with a spell, 0 not known, 69 passive, 0 passive without its aura
+Bot 'Argyllhk' spec 262 config 1796867122 subtree 56: 81 entries, 1 in an inactive hero subtree, 79 with a spell, 0 not known, 60 passive, 0 passive without its aura
+Bot 'Joelhk' spec 265 config 1796867127 subtree 57: 78 entries, 1 in an inactive hero subtree, 76 with a spell, 0 not known, 63 passive, 0 passive without its aura
+Bot 'Gunnarhk' spec 70 config 1796867133 subtree 50: 79 entries, 1 in an inactive hero subtree, 77 with a spell, 0 not known, 61 passive, 0 passive without its aura
+Bot 'Korbanhk' spec 256 config 1796867135 subtree 18: 78 entries, 1 in an inactive hero subtree, 76 with a spell, 0 not known, 63 passive, 0 passive without its aura
+Bot 'Elrondhk' spec 581 config 1796867140 subtree 124: 75 entries, 1 in an inactive hero subtree, 73 with a spell, 0 not known, 62 passive, 0 passive without its aura
+Bot 'Keelorhk' spec 64 config 1796867145 subtree 40: 79 entries, 1 in an inactive hero subtree, 77 with a spell, 0 not known, 64 passive, 0 passive without its aura
+node 90760 entry 112652 rank 1+0 spell 1267220 'Danger Sense' known 1 passive 1 aura 0
+Bot 'Maddoxhk' spec 260 config 1796867148 subtree 51: 79 entries, 1 in an inactive hero subtree, 77 with a spell, 0 not known, 68 passive, 1 passive without its aura
+Bot 'Beneshk' spec 70 config 1796867152 subtree 50: 79 entries, 1 in an inactive hero subtree, 77 with a spell, 0 not known, 61 passive, 0 passive without its aura
+node 103960 entry 128381 rank 1+0 spell 400456 'Salvo' known 1 passive 1 aura 0
+Bot 'Gregoryhk' spec 254 config 1796867155 subtree 42: 77 entries, 1 in an inactive hero subtree, 75 with a spell, 0 not known, 63 passive, 1 passive without its aura
+
+# keystones: .bots knows
+Bot 'Gunnarhk' (class 2, level 90) HasSpell(431377) = 1
+Bot 'Beneshk' (class 2, level 90) HasSpell(431377) = 1
+Bot 'Fanleyhk' (class 2, level 90) HasSpell(431377) = 1
+Bot 'Wgwarrhk' (class 1, level 90) HasSpell(444767) = 1
+Bot 'Hrwarrhk' (class 1, level 90) HasSpell(444767) = 1
+Bot 'Halseyhk' (class 1, level 90) HasSpell(436358) = 1
+Bot 'Kozalhk' (class 13, level 90) HasSpell(436335) = 1
+Bot 'Wgmagehk' (class 8, level 90) HasSpell(448601) = 1
+Bot 'Keelorhk' (class 8, level 90) HasSpell(443739) = 1
+Bot 'Yveshk' (class 9, level 90) HasSpell(449614) = 1
+Bot 'Argyllhk' (class 7, level 90) HasSpell(443450) = 1
+Bot 'Agdemhk' (class 7, level 90) HasSpell(455630) = 1
+Bot 'Kevynhk' (class 3, level 90) HasSpell(471876) = 1
+Bot 'Maddoxhk' (class 4, level 90) HasSpell(441146) = 1
+Bot 'Sarsamhk' (class 11, level 90) HasSpell(424058) = 1
+Bot 'Andershk' (class 10, level 90) HasSpell(450615) = 1
+Bot 'Elrondhk' (class 12, level 90) HasSpell(442290) = 0

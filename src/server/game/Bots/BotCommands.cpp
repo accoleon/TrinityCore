@@ -1455,10 +1455,17 @@ public:
             handler->SendSysMessage(Trinity::StringFormat("Bot '{}' has no active combat trait config ({}).", bot->GetName(), configId));
             return true;
         }
-        uint32 entries = 0, withSpell = 0, unknown = 0, passive = 0, noAura = 0;
+        uint32 entries = 0, withSpell = 0, unknown = 0, passive = 0, noAura = 0, inactive = 0;
+        int32 const activeSubTree = bot->m_playerData->CurrentCombatTraitConfigSubTreeID;
         for (UF::TraitEntry const& entry : config->Entries)
         {
             ++entries;
+            // The core grants every hero subtree's keystone entry; only the active subtree's entries apply their spells.
+            if (TraitNodeEntry const* node = sTraitNodeStore.LookupEntry(entry.TraitNodeID); node && node->TraitSubTreeID && node->TraitSubTreeID != activeSubTree)
+            {
+                ++inactive;
+                continue;
+            }
             TraitNodeEntryEntry const* nodeEntry = sTraitNodeEntryStore.LookupEntry(entry.TraitNodeEntryID);
             TraitDefinitionEntry const* definition = nodeEntry ? sTraitDefinitionStore.LookupEntry(nodeEntry->TraitDefinitionID) : nullptr;
             if (!definition || !definition->SpellID)
@@ -1479,9 +1486,9 @@ public:
                     entry.TraitNodeID, entry.TraitNodeEntryID, entry.Rank, entry.GrantedRanks, definition->SpellID,
                     info ? info->SpellName->Str[sWorld->GetDefaultDbcLocale()] : "?", known ? 1 : 0, isPassive ? 1 : 0, aura ? 1 : 0));
         }
-        handler->SendSysMessage(Trinity::StringFormat("Bot '{}' spec {} config {} subtree {}: {} entries, {} with a spell, {} not known, {} passive, {} passive without its aura",
-            bot->GetName(), uint32(bot->GetPrimarySpecialization()), configId, int32(bot->m_playerData->CurrentCombatTraitConfigSubTreeID),
-            entries, withSpell, unknown, passive, noAura));
+        handler->SendSysMessage(Trinity::StringFormat("Bot '{}' spec {} config {} subtree {}: {} entries, {} in an inactive hero subtree, {} with a spell, {} not known, {} passive, {} passive without its aura",
+            bot->GetName(), uint32(bot->GetPrimarySpecialization()), configId, activeSubTree,
+            entries, inactive, withSpell, unknown, passive, noAura));
         return true;
     }
 
