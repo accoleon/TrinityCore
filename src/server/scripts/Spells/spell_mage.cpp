@@ -246,6 +246,17 @@ static float GetMasteryShatterBonus(Unit const* caster)
     return 0.0f;
 }
 
+// A class set bonus taking effect on a bot under `Bot.Debug.SpellHits`: one `Combat.metrics.set_bonus` row naming the
+// set spell, what it did and a count (missiles fired, stacks spent, Icicles granted).
+static void EmitSetBonus(Unit* caster, uint32 setSpell, std::string_view what, int32 count)
+{
+    if (!sBotCombatMetrics->IsSpellHitsEnabled() || !caster->IsPlayer() || !caster->ToPlayer()->GetSession()->IsBotSession())
+        return;
+
+    BotEvent("Combat", "metrics", "set_bonus").Bot(caster->ToPlayer()).UInt("set_spell", setSpell).Str("what", std::string(what))
+        .Int("count", count).Emit();
+}
+
 // One Icicle 205473 stack. At five the stacks are spent for the Glacial Spike transform 1222865; while the transform
 // is up no Icicle is added (Glacial Spike's cast takes it down again).
 static void GrantIcicle(Player* player, std::string_view source)
@@ -419,6 +430,17 @@ static void GrantClearcasting(Unit* caster, std::string_view source, Spell const
     if (ArcaneChargeRead::Wanted(caster))
         BotEvent("Combat", "metrics", "clearcasting_gain").Bot(caster->ToPlayer()).Str("source", std::string(source))
             .Int("stacks_before", stacksBefore).Emit();
+}
+
+// Cumulative Power 1296930 (Arcane class set 4pc) empowered the cast's damage, computed at launch, and the cast spends it.
+static void SpendCumulativePower(Unit* caster)
+{
+    Aura const* power = caster->GetAura(SPELL_MAGE_CUMULATIVE_POWER);
+    if (!power)
+        return;
+
+    EmitSetBonus(caster, SPELL_MAGE_ARCANE_CLASS_SET_4PC, "cumulative_power_spent", power->GetStackAmount());
+    caster->RemoveAurasDueToSpell(SPELL_MAGE_CUMULATIVE_POWER);
 }
 
 // Adds `stacks` of Arcane Salvo 1242974, creating the aura first when it is not up.
@@ -633,8 +655,7 @@ class spell_mage_arcane_blast : public SpellScript
             return;
 
         ArcaneProcs::AddManaCascade(GetCaster(), 1);
-        // Cumulative Power 1296930 empowered this cast's damage (computed at launch) and is spent by it.
-        GetCaster()->RemoveAurasDueToSpell(SPELL_MAGE_CUMULATIVE_POWER);
+        ArcaneProcs::SpendCumulativePower(GetCaster());
     }
 
     void Register() override
@@ -698,7 +719,7 @@ class spell_mage_prismatic_bolt : public SpellScript
             return;
 
         ArcaneProcs::AddManaCascade(caster, 1);
-        caster->RemoveAurasDueToSpell(SPELL_MAGE_CUMULATIVE_POWER);
+        ArcaneProcs::SpendCumulativePower(caster);
         if (caster->HasAura(SPELL_MAGE_PRISMATIC_BOLT_CLEARCASTING))
             ArcaneProcs::GrantClearcasting(caster, "prismatic_bolt", GetSpell());
     }
@@ -854,8 +875,11 @@ class spell_mage_arcane_missiles : public AuraScript
 
         if (GetTargetApplication()->GetRemoveMode() == AURA_REMOVE_BY_EXPIRE && GetTarget()->IsAlive())
             if (AuraEffect const* set2pc = caster->GetAuraEffect(SPELL_MAGE_ARCANE_CLASS_SET_2PC, EFFECT_0))
+            {
                 for (int32 i = 0; i < set2pc->GetAmount(); ++i)
                     FireWave(caster, GetTarget(), aurEff);
+                EmitSetBonus(caster, SPELL_MAGE_ARCANE_CLASS_SET_2PC, "missiles", set2pc->GetAmount());
+            }
 
         if (_overpowered)
             caster->RemoveAurasDueToSpell(SPELL_MAGE_OVERPOWERED_MISSILES);
@@ -1885,6 +1909,7 @@ class spell_mage_frost_class_set_4pc : public AuraScript
         PreventDefaultAction();
         Unit* caster = GetTarget();
         caster->CastSpell(caster, SPELL_MAGE_RAPID_REFREEZING, CastSpellExtraArgs(aurEff).SetTriggerFlags(TRIGGERED_FULL_MASK));
+        EmitSetBonus(caster, SPELL_MAGE_FROST_CLASS_SET_4PC, "rapid_refreezing", 1);
         TC_LOG_DEBUG("spells", "Rapid Refreezing: {} from {} on '{}'", uint32(SPELL_MAGE_RAPID_REFREEZING),
             uint32(SPELL_MAGE_FROST_CLASS_SET_4PC), caster->GetName());
     }
@@ -1905,7 +1930,10 @@ class spell_mage_rapid_refreezing : public AuraScript
     void HandlePeriodic(AuraEffect const* /*aurEff*/)
     {
         if (Player* player = GetTarget()->ToPlayer())
+        {
             GrantIcicle(player, "Rapid Refreezing");
+            EmitSetBonus(player, SPELL_MAGE_RAPID_REFREEZING, "icicle", 1);
+        }
     }
 
     void Register() override
@@ -2266,7 +2294,10 @@ class spell_mage_ice_lance_damage : public SpellScript
             if (AuraEffect const* set2pc = caster->GetAuraEffect(SPELL_MAGE_FROST_CLASS_SET_2PC, EFFECT_1))
                 for (uint8 stack = 0; stack < stacks; ++stack)
                     if (roll_chance(set2pc->GetAmount()))
+                    {
                         GrantIcicle(player, "Frost class set 2pc");
+                        EmitSetBonus(caster, SPELL_MAGE_FROST_CLASS_SET_2PC, "icicle", 1);
+                    }
     }
 
     void Register() override
