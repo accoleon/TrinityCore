@@ -4663,6 +4663,74 @@ class spell_pal_empyrean_legacy_buff : public AuraScript
     }
 };
 
+// Dawnlight (431377, Herald of the Sun keystone): "Casting Wake of Ashes or Divine Toll causes your next 2 Holy Power spending
+// abilities to apply Dawnlight on your target, dealing Radiant damage or healing over 8 sec." Every DB2 effect of 431377 is a
+// dummy, so the charges are applied from the Wake of Ashes and Divine Toll scripts: 431522 on the caster with the talent's
+// effect 0 stacks. Each Holy Power spender hit consumes one stack and applies the damage 431380 to an enemy target or the
+// healing 431381 to an ally.
+enum PaladinDawnlight
+{
+    SPELL_PALADIN_DAWNLIGHT_TALENT               = 431377,
+    SPELL_PALADIN_DAWNLIGHT_CHARGES              = 431522,
+    SPELL_PALADIN_DAWNLIGHT_DAMAGE               = 431380,
+    SPELL_PALADIN_DAWNLIGHT_HEAL                 = 431381
+};
+
+static void ApplyDawnlightCharges(Unit* caster, Spell* source)
+{
+    AuraEffect const* talent = caster->GetAuraEffect(SPELL_PALADIN_DAWNLIGHT_TALENT, EFFECT_0);
+    if (!talent)
+        return;
+
+    int32 const stacks = std::max(1, talent->GetAmountAsInt());
+    caster->CastSpell(caster, SPELL_PALADIN_DAWNLIGHT_CHARGES, CastSpellExtraArgs(TRIGGERED_FULL_MASK)
+        .SetTriggeringSpell(source));
+    // A fresh application starts at the aura's maximum stack count; the talent sets how many spenders it lasts.
+    Aura* const charges = caster->GetAura(SPELL_PALADIN_DAWNLIGHT_CHARGES, caster->GetGUID());
+    if (charges)
+        charges->SetStackAmount(uint8(std::min<int32>(stacks, charges->CalcMaxStackAmount())));
+    TC_LOG_DEBUG("spells.paladin", "Dawnlight 431377: caster {} {} -> 431522 stacks {}", caster->GetName(),
+        source ? source->GetSpellInfo()->Id : 0, charges ? charges->GetStackAmount() : 0);
+}
+
+// 431522 - Dawnlight (charges)
+class spell_pal_dawnlight_charges : public AuraScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_PALADIN_DAWNLIGHT_DAMAGE, SPELL_PALADIN_DAWNLIGHT_HEAL });
+    }
+
+    // Checked for the whole aura: effect 1 is a dummy too, and its proc alone would start the proc cooldown.
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        Spell const* procSpell = eventInfo.GetProcSpell();
+        return procSpell && procSpell->HasPowerTypeCost(POWER_HOLY_POWER) && eventInfo.GetActionTarget();
+    }
+
+    void HandleProc(AuraEffect const* /*aurEff*/, ProcEventInfo& eventInfo)
+    {
+        PreventDefaultAction();
+
+        Unit* caster = eventInfo.GetActor();
+        Unit* target = eventInfo.GetActionTarget();
+        uint32 const spellId = caster->IsFriendlyTo(target) ? SPELL_PALADIN_DAWNLIGHT_HEAL : SPELL_PALADIN_DAWNLIGHT_DAMAGE;
+        caster->CastSpell(target, spellId, CastSpellExtraArgsInit{
+            .TriggerFlags = TRIGGERED_FULL_MASK,
+            .TriggeringSpell = eventInfo.GetProcSpell()
+        });
+        TC_LOG_DEBUG("spells.paladin", "Dawnlight 431522 consumed: caster {} spender {} -> {} on {}", caster->GetName(),
+            eventInfo.GetSpellInfo() ? eventInfo.GetSpellInfo()->Id : 0, spellId, target->GetName());
+        ModStackAmount(-1);
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_pal_dawnlight_charges::CheckProc);
+        OnEffectProc += AuraEffectProcFn(spell_pal_dawnlight_charges::HandleProc, EFFECT_0, SPELL_AURA_DUMMY);
+    }
+};
+
 // 255937 - Wake of Ashes
 class spell_pal_wake_of_ashes : public SpellScript
 {
@@ -4674,6 +4742,7 @@ class spell_pal_wake_of_ashes : public SpellScript
     void HandleRadiantGlory() const
     {
         ApplyRadiantGloryAvengingWrath(GetCaster(), GetSpell());
+        ApplyDawnlightCharges(GetCaster(), GetSpell());
     }
 
     void HandleHitTarget(SpellEffIndex /*effIndex*/) const
@@ -4847,7 +4916,10 @@ class spell_pal_divine_toll : public SpellScript
         if (GetSpellInfo()->Id == SPELL_PALADIN_DIVINE_RESONANCE_PULSE)
             DispatchPulse(caster);
         else
+        {
+            ApplyDawnlightCharges(caster, GetSpell());
             DispatchToll(caster);
+        }
     }
 
     void Register() override
@@ -5462,6 +5534,7 @@ void AddSC_paladin_spell_scripts()
     RegisterSpellScript(spell_pal_t30_2p_protection_bonus);
     RegisterSpellScript(spell_pal_t30_2p_protection_bonus_heal);
     RegisterSpellScript(spell_pal_wake_of_ashes);
+    RegisterSpellScript(spell_pal_dawnlight_charges);
     RegisterSpellScript(spell_pal_zeal);
     RegisterSpellScript(spell_pal_holy_armaments_talent);
     RegisterSpellScript(spell_pal_holy_bulwark_cast);
