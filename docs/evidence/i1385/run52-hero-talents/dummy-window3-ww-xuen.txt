@@ -1,0 +1,65 @@
+Anderscz (guid 94): 59804 dps over 180 s from the first dummy hit; 154 casts, 51.3/min
+     spell      damage share%  hits casts
+    117418     2516754   23.4    68     0
+    468179     2150746   20.0    18     0
+    185099     1513192   14.1    23     0
+    100784     1327926   12.3    55    55
+    107270     1009844    9.4    54     0
+    451839      847502    7.9    13     0
+    100780      546838    5.1    34    35
+    457917      293468    2.7    13     0
+    443038      292544    2.7    14     0
+    228649      184381    1.7    27     0
+    113656       81608    0.8    13    14
+  casts without own damage: 107428x23, 101546x14, 467307x6, 443028x2, 443591x2, 1249625x2, 123904x1
+  refused: 322109 SPELL_FAILED_TARGET_AURASTATE x36, 100780 SPELL_FAILED_NO_POWER x3
+  not_cast gates: 
+
+Andersdz (guid 95): 51718 dps over 180 s from the first dummy hit; 148 casts, 49.3/min
+     spell      damage share%  hits casts
+    117418     2472396   26.6    71     0
+    107270     1930151   20.7    86     0
+    185099     1661256   17.8    24     0
+    100784      990813   10.6    43    46
+    451839      634318    6.8     9     0
+    100780      588672    6.3    33    34
+    443038      410728    4.4    21     0
+    457917      283843    3.0    15     0
+    228649      199711    2.1    29     0
+    113656       74131    0.8    12    12
+    468179       63236    0.7     1     0
+  casts without own damage: 107428x26, 101546x22, 443028x2, 443591x2, 1249625x2, 123904x1, 467307x1
+  refused: 322109 SPELL_FAILED_TARGET_AURASTATE x35, 100780 SPELL_FAILED_NO_POWER x11
+  not_cast gates: 
+
+Andersfz (guid 96): 67018 dps over 180 s from the first dummy hit; 150 casts, 50.0/min
+     spell      damage share%  hits casts
+    117418     3168490   26.3    67     0
+    107270     2072286   17.2    95     0
+    185099     1852329   15.4    23     0
+    100784     1368114   11.3    46    46
+    468179     1198214    9.9     9     0
+    100780     1040388    8.6    39    39
+    451839      997684    8.3    15     0
+    228649      290043    2.4    38     0
+    113656       75628    0.6    12    11
+  casts without own damage: 101546x24, 107428x23, 1249625x4, 467307x3
+  refused: 322109 SPELL_FAILED_TARGET_AURASTATE x34, 100780 SPELL_FAILED_NO_POWER x1
+  not_cast gates: 
+
+Andersez (guid 97): 48250 dps over 180 s from the first dummy hit; 127 casts, 42.3/min
+     spell      damage share%  hits casts
+    117418     2487665   28.6    66     0
+    185099     1828355   21.1    27     0
+    100784     1026063   11.8    43    43
+    451839      975561   11.2    14     0
+    107270      791280    9.1    36     0
+    100780      686859    7.9    37    37
+    457917      294099    3.4    12     0
+    228649      271408    3.1    36     0
+    443038      260526    3.0    15     0
+    113656       63111    0.7    11    11
+  casts without own damage: 107428x26, 101546x3, 443028x2, 443591x2, 1249625x2, 123904x1
+  refused: 322109 SPELL_FAILED_TARGET_AURASTATE x35, 100780 SPELL_FAILED_NO_POWER x21
+  not_cast gates: 101546 strike_hazard x22
+
