@@ -1,0 +1,10 @@
+# Tinyfeet: level 9 Human on the 1-10 Human Starter (a non-boundary maximum: keeps the guide at 10)
+bot Tinyfeet Human Male Warrior Arms 9
+  at 0 -8913.23 -136.08 80.6 0
+  goal questing
+  route "Leveling Guides\Starter Guides\Human Starter" step 1
+
+# Capstone: level 90 Human with no route (selection at the server's maximum level)
+bot Capstone Human Male Paladin Retribution 90
+  at 2552 1267.08 -2864.23 58.86 0.512
+  goal questing
