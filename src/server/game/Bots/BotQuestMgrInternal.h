@@ -102,6 +102,8 @@ namespace BotQuestDetail
     bool TaxiClickDestinationSide(Player* bot, BotGuideRoute const& route, uint32 index, float& toNode, float& toClick);
     BotGuideStep const* WalkRowBefore(BotGuideRoute const& route, uint32 index);
     bool OnStepMap(Player const* bot, uint32 mapId);
+    // True while a far teleport in progress has the map as its destination.
+    bool ArrivingOnMap(Player const* bot, uint32 mapId);
     uint32 StepTargetMap(BotGuideRoute const* route, uint32 step);
 
     // The *walk* half of a step whose action walks to a target and then interacts

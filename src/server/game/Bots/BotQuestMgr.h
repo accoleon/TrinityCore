@@ -695,6 +695,7 @@ private:
         float AirFlooredZ = 0.0f;
         uint32 DeathMs = 0;
         bool Started = false;
+        uint32 ExitWaitStartMs = 0;
         bool Finished = false;
         uint32 FastForwardWaitMs = 0;
         bool FastForwardLogged = false;   // the zone intro gave the start's first quest (logged once)

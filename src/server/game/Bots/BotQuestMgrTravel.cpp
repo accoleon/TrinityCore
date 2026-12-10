@@ -283,6 +283,11 @@ namespace BotQuestDetail
         TransportBase const* const transport = bot->GetTransport();
         return transport && transport->GetMapIdForSpawning() >= 0 && mapId == uint32(transport->GetMapIdForSpawning());
     }
+
+    bool ArrivingOnMap(Player const* bot, uint32 mapId)
+    {
+        return bot->IsBeingTeleportedFar() && const_cast<Player*>(bot)->GetTeleportDest().Location.GetMapId() == mapId;
+    }
 } // namespace BotQuestDetail
 
 namespace
