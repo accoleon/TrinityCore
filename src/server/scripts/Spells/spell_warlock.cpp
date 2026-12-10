@@ -132,6 +132,7 @@ enum WarlockSpells
     SPELL_WARLOCK_SOUL_ANATHEMA_DOT                 = 450538,
     SPELL_WARLOCK_WRATH_OF_NATHREZA                 = 1278047,
     SPELL_WARLOCK_DEMONIACS_FERVOR                  = 449629,
+    SPELL_WARLOCK_WITHERING_BOLT                    = 386976,
     SPELL_WARLOCK_UNSTABLE_AFFLICTION               = 1259790,
 };
 
@@ -1895,11 +1896,24 @@ class spell_warl_shadow_bolt : public SpellScript
         _nightfallPct = nightfall ? float(nightfall->GetAmount()) : 0.0f;
     }
 
-    void HandleDamageCalculation(SpellEffectInfo const& /*spellEffectInfo*/, Unit const* /*victim*/, int32 const& /*damage*/, int32 const& /*flatMod*/, float& pctMod) const
+    void HandleDamageCalculation(SpellEffectInfo const& /*spellEffectInfo*/, Unit const* victim, int32 const& /*damage*/, int32 const& /*flatMod*/, float& pctMod) const
     {
         // Nightfall's damage bonus (its effect 1 is a dummy the core does not apply on its own).
         if (_nightfall)
             AddPct(pctMod, _nightfallPct);
+
+        // Withering Bolt: more damage per damage-over-time effect of the warlock's on the target, up to a cap.
+        Unit* caster = GetCaster();
+        if (AuraEffect const* witheringBolt = caster->GetAuraEffect(SPELL_WARLOCK_WITHERING_BOLT, EFFECT_0))
+        {
+            int32 dots = 0;
+            for (AuraEffect const* periodic : victim->GetAuraEffectsByType(SPELL_AURA_PERIODIC_DAMAGE))
+                if (periodic->GetCasterGUID() == caster->GetGUID())
+                    ++dots;
+            SpellInfo const* talent = witheringBolt->GetSpellInfo();
+            int32 const cap = talent->GetEffects().size() > EFFECT_1 ? talent->GetEffect(EFFECT_1).CalcValue(caster) : 3;
+            AddPct(pctMod, witheringBolt->GetAmount() * std::min(dots, cap));
+        }
     }
 
     void HandleAfterCast()
@@ -2130,6 +2144,38 @@ class spell_warl_soul_anathema : public SpellScript
     {
         OnEffectHitTarget += SpellEffectFn(spell_warl_soul_anathema::HandleHit, EFFECT_0, SPELL_EFFECT_SCHOOL_DAMAGE);
     }
+};
+
+// 198590 - Drain Soul
+// 1261153 - Malefic Grasp
+class spell_warl_wicked_reaping_channel : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_WARLOCK_WICKED_REAPING_DAMAGE });
+    }
+
+    void HandleBeforeCast()
+    {
+        _nightfall = GetCaster()->HasAura(SPELL_WARLOCK_NIGHTFALL_BUFF);
+    }
+
+    void HandleAfterCast() const
+    {
+        // Wicked Reaping: a channel started with Nightfall makes the demonic soul strike the target.
+        Unit* caster = GetCaster();
+        if (_nightfall && caster->HasAura(SPELL_WARLOCK_WICKED_REAPING_TALENT))
+            if (Unit* target = GetExplTargetUnit())
+                caster->CastSpell(target, SPELL_WARLOCK_WICKED_REAPING_DAMAGE, CastSpellExtraArgs(TRIGGERED_FULL_MASK).SetTriggeringSpell(GetSpell()));
+    }
+
+    void Register() override
+    {
+        BeforeCast += SpellCastFn(spell_warl_wicked_reaping_channel::HandleBeforeCast);
+        AfterCast += SpellCastFn(spell_warl_wicked_reaping_channel::HandleAfterCast);
+    }
+
+    bool _nightfall = false;
 };
 
 // 449801 - Demonic Soul
@@ -2729,5 +2775,6 @@ void AddSC_warlock_spell_scripts()
     RegisterSpellScript(spell_warl_unstable_affliction_succulent_soul);
     RegisterSpellScript(spell_warl_soul_anathema);
     RegisterSpellScript(spell_warl_demoniacs_fervor);
+    RegisterSpellScript(spell_warl_wicked_reaping_channel);
     RegisterCreatureAI(npc_warl_desperate_soul);
 }
