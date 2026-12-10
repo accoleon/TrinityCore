@@ -2928,6 +2928,40 @@ int32 BotQuestMgr::WalkOutPointRow(Player* bot, State& state, BotGuideStep const
     return -1;
 }
 
+bool BotQuestMgr::WalkRowFlyClamp(Player* bot, State const& state, float& x, float& y, float& z)
+{
+    // A `|walk` row's trip flies while the bot is farther than WALK_ROW_FLY_YD (horizontal) from the row's point and
+    // stands outdoors; the flight target is kept WALK_ROW_LAST_YD from the point, on the line toward the bot, so the
+    // last stretch (and the arrival) is walked. A bot inside the radius, or under cover, walks all of it.
+    constexpr float WALK_ROW_FLY_YD = 250.0f;
+    constexpr float WALK_ROW_LAST_YD = 80.0f;
+    if (!state.Route || state.Step >= state.Route->Steps.size())
+        return false;
+    BotGuideStep const& row = state.Route->Steps[state.Step];
+    if (!row.ForceWalk || !row.HasCoordinate() || !row.HasMapId || row.MapId != bot->GetMapId())
+        return false;
+    float const bx = bot->GetPositionX(), by = bot->GetPositionY(), bz = bot->GetPositionZ();
+    float const away = std::hypot(bx - row.WorldX, by - row.WorldY);
+    if (away <= WALK_ROW_FLY_YD)
+        return false;
+    Map* const map = bot->GetMap();
+    PhaseShift const& ps = bot->GetPhaseShift();
+    if (BotSteer::IndoorsAt(map, ps, bx, by, bz) || BotSteer::IndoorColumn(map, ps, bx, by, bz))
+        return false;
+    // A target already farther from the point than the walked stretch is flown to as given.
+    if (std::hypot(x - row.WorldX, y - row.WorldY) >= WALK_ROW_LAST_YD)
+        return true;
+    float const lx = row.WorldX + (bx - row.WorldX) / away * WALK_ROW_LAST_YD;
+    float const ly = row.WorldY + (by - row.WorldY) / away * WALK_ROW_LAST_YD;
+    float const lz = map->GetHeight(ps, lx, ly, bz + 200.0f, true, 600.0f);
+    if (lz <= INVALID_HEIGHT)
+        return false;
+    x = lx;
+    y = ly;
+    z = lz;
+    return true;
+}
+
 BotMoveOutcome BotQuestMgr::MoveToArriving(Player* bot, State& state, float x, float y, float z, float arrivalRange, bool allowFly,
     char const* caller, BotSteer::Issue* issue, BotArriveMetric metric)
 {
@@ -2984,11 +3018,15 @@ BotMoveOutcome BotQuestMgr::MoveToArriving(Player* bot, State& state, float x, f
     // A mounted bot with a flying capability takes the air leg - unless the step is
     // `|notravel` (a goal inside a cave floor is walked in from its mouth).
     // Or `|walk` - the step's own trip is walked too ('Enter the building |walk': a flight to its doorway landed
-    // on the roof above it). The walk-in-first leg to such a row runs under a later step and may still fly.
+    // on the roof above it) - except while the bot is far from the row's point and outdoors: that stretch is flown and
+    // lands WALK_ROW_LAST_YD short of the point, so the arrival at the point is on foot (WalkRowFlyClamp).
+    // The walk-in-first leg to such a row runs under a later step and may still fly.
     BotGuideStep const* const current = state.Route && state.Step < state.Route->Steps.size() ? &state.Route->Steps[state.Step] : nullptr;
     // A flight leg already in the air (the walk watchdog's stuck recovery on such a row) is flown on, not walked under.
     bool const noTravel = current && (current->NoTravel || current->ForceWalk) && !BotTravelMgr::OnFlightLeg(bot);
-    if (allowFly && !noTravel && sBotTravelMgr->TryFlyTo(bot, x, y, z))
+    float flyX = x, flyY = y, flyZ = z;
+    bool const farWalkRow = allowFly && current && current->ForceWalk && !current->NoTravel && WalkRowFlyClamp(bot, state, flyX, flyY, flyZ);
+    if (allowFly && (!noTravel || farWalkRow) && sBotTravelMgr->TryFlyTo(bot, flyX, flyY, flyZ))
     {
         state.HasMoveTarget = true;
         state.MoveX = x;
