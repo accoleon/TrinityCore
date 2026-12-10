@@ -3104,6 +3104,46 @@ class spell_warr_bladestorm_imminent_demise : public AuraScript
     }
 };
 
+// 384124 - Armored to the Teeth
+// Strength equal to a percent of armor: effect 1's percent, Protection effect 2's; effect 1 ticks every second to follow armor changes.
+class spell_warr_armored_to_the_teeth : public AuraScript
+{
+    bool Validate(SpellInfo const* spellInfo) override
+    {
+        return ValidateSpellEffect({ { spellInfo->Id, EFFECT_2 } });
+    }
+
+    int32 Strength() const
+    {
+        Unit const* owner = GetUnitOwner();
+        Player const* player = owner->ToPlayer();
+        SpellEffIndex const pctIndex = player && player->GetPrimarySpecialization() == ChrSpecialization::WarriorProtection ? EFFECT_2 : EFFECT_1;
+        return CalculatePct(int32(owner->GetArmor()), GetSpellInfo()->GetEffect(pctIndex).CalcValue(owner));
+    }
+
+    void CalcStrength(AuraEffect const* /*aurEff*/, SpellEffectValue& amount, bool& canBeRecalculated) const
+    {
+        amount = Strength();
+        canBeRecalculated = true;
+    }
+
+    void HandlePeriodic(AuraEffect const* /*aurEff*/) const
+    {
+        AuraEffect* strength = GetEffect(EFFECT_0);
+        if (!strength)
+            return;
+        int32 const amount = Strength();
+        if (amount != int32(strength->GetAmount()))
+            strength->ChangeAmount(amount);
+    }
+
+    void Register() override
+    {
+        DoEffectCalcAmount += AuraEffectCalcAmountFn(spell_warr_armored_to_the_teeth::CalcStrength, EFFECT_0, SPELL_AURA_MOD_STAT);
+        OnEffectPeriodic += AuraEffectPeriodicFn(spell_warr_armored_to_the_teeth::HandlePeriodic, EFFECT_1, SPELL_AURA_PERIODIC_DUMMY);
+    }
+};
+
 // 227847, 446035 - Bladestorm
 // Violent Euphoria 1270717: when the Bladestorm channel ends, 15% haste (1270731) for 8 sec.
 class spell_warr_bladestorm_violent_euphoria : public AuraScript
@@ -3138,6 +3178,7 @@ class spell_warr_bladestorm_violent_euphoria : public AuraScript
 
 void AddSC_warrior_spell_scripts()
 {
+    RegisterSpellScript(spell_warr_armored_to_the_teeth);
     RegisterSpellScript(spell_warr_bladestorm_violent_euphoria);
     RegisterSpellScript(spell_warr_bladestorm_imminent_demise);
     RegisterSpellScript(spell_warr_recklessness_rampaging_berserker);
