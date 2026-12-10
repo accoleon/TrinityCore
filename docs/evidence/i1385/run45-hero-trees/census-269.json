@@ -1,0 +1,179 @@
+{
+ "_sid": 269,
+ "changed_nodes": [
+  [
+   101041,
+   [
+    124812,
+    1
+   ],
+   null
+  ],
+  [
+   101044,
+   [
+    126026,
+    1
+   ],
+   null
+  ],
+  [
+   101045,
+   [
+    124817,
+    1
+   ],
+   null
+  ],
+  [
+   101049,
+   [
+    124821,
+    1
+   ],
+   null
+  ],
+  [
+   101050,
+   null,
+   [
+    124822,
+    1
+   ]
+  ],
+  [
+   101052,
+   [
+    124825,
+    1
+   ],
+   [
+    124824,
+    1
+   ]
+  ],
+  [
+   101056,
+   null,
+   [
+    124829,
+    1
+   ]
+  ],
+  [
+   101141,
+   null,
+   [
+    124931,
+    1
+   ]
+  ],
+  [
+   101149,
+   null,
+   [
+    124940,
+    1
+   ]
+  ],
+  [
+   101161,
+   [
+    124955,
+    1
+   ],
+   null
+  ],
+  [
+   101211,
+   null,
+   [
+    125018,
+    1
+   ]
+  ],
+  [
+   101212,
+   [
+    125019,
+    1
+   ],
+   null
+  ],
+  [
+   110020,
+   [
+    136511,
+    1
+   ],
+   null
+  ],
+  [
+   110023,
+   [
+    136515,
+    1
+   ],
+   null
+  ],
+  [
+   110025,
+   null,
+   [
+    136518,
+    1
+   ]
+  ],
+  [
+   110436,
+   [
+    137077,
+    2
+   ],
+   [
+    137078,
+    4
+   ]
+  ]
+ ],
+ "class": "Monk",
+ "count": 15,
+ "distinct": 201,
+ "export": "C0QAAAAAAAAAAAAAAAAAAAAAAMzYAMGbzMz2MAAAAAAAAAAAALDzEmxywAmxwMzMDz2wMMLzEAwiZ2mZGzMzMAA2AgZZWamZmFAMwMDAswAGwA",
+ "median_all": 168996.76250108,
+ "median_amount": 144421.32915317,
+ "method": "full loadout",
+ "metric": "dps",
+ "new_hero": 65,
+ "old": "C0QAAAAAAAAAAAAAAAAAAAAAAMzYM2GmhlZGbzAAAAAAAAAAAAsMMCzwwAmZGmZmZY2GmhZZmAAWMz2MjZmZmBAwGAMLzSzMzsAgBmZAYsMAGwFA",
+ "old_hero": 65,
+ "sampled": 297,
+ "spec": "Windwalker",
+ "top_groups": [
+  [
+   15,
+   144421.32915317,
+   "C0QAAAAAAAAAAAAAAAAAAAAAAMzYAMGbzMz2MAAAAAAAAAAAALDzEmxywAmxwMzMDz2wMMLzEAwiZ2mZGzMzMAA2AgZZWamZmFAMwMDAswAGwA"
+  ],
+  [
+   13,
+   180811.4997136,
+   "C0QAAAAAAAAAAAAAAAAAAAAAAMzYM2GGsMzMbzAAAAAAAAAAAAsMMaGzwwALzYYmZmhZbYGmFTAALmZbmZMmZGAALmllZZMBAAMGAzAMWGAzMzmLA"
+  ],
+  [
+   8,
+   222260.964824465,
+   "C0QAAAAAAAAAAAAAAAAAAAAAAMzYM2GGsMzMbzAAAAAAAAAAAAsMMCzwwAmZGmZmZY2GmhZZmAAWMz2MzYMzMAAWMLLzyYCAAYMAmBYsMAmZmNXA"
+  ],
+  [
+   7,
+   152549.67311191,
+   "C0QAAAAAAAAAAAAAAAAAAAAAAMzYM2GmhlZGbzAAAAAAAAAAAAsMMCzwwAmZGmZmZY2GmhZZmAAWMz2MjZmZmBAwGAMLzSzMzsAgBmZAYsMAGwFA"
+  ],
+  [
+   7,
+   163737.59264408,
+   "C0QAAAAAAAAAAAAAAAAAAAAAAMzYw2MmhlZGbzAAAAAAAAAAAAsMMaGzwwAmxwMzMDz2wMMLzEAwiZ2mZYmZmBAwGAMLzSzMzsAgBmZAglBwA+A"
+  ]
+ ]
+}

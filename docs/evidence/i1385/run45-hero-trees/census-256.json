@@ -1,0 +1,44 @@
+{
+ "_sid": 256,
+ "changed_nodes": [],
+ "class": "Priest",
+ "count": 22,
+ "distinct": 225,
+ "export": "CAQAAAAAAAAAAAAAAAAAAAAAAADsMmxyYmBzgZbmtZmZmZmBAAAAAAAAAgZYZGMzMDzwMgpZamBzMAAAz2stAGbGAAGjZGDzMYmBjgB",
+ "median_all": 94999.971284584,
+ "median_amount": 97271.903914364,
+ "method": "full loadout",
+ "metric": "hps",
+ "new_hero": 18,
+ "old": "CAQAAAAAAAAAAAAAAAAAAAAAAADsMmxyYmBzgZbmtZmZmZmBAAAAAAAAAgZYZGMzMDzwMgpZamBzMAAAz2stAGbGAAGjZGDzMYmBjgB",
+ "old_hero": 18,
+ "sampled": 299,
+ "spec": "Discipline",
+ "top_groups": [
+  [
+   22,
+   97271.903914364,
+   "CAQAAAAAAAAAAAAAAAAAAAAAAADsMmxyYmBzgZbmtZmZmZmBAAAAAAAAAgZYZGMzMDzwMgpZamBzMAAAz2stAGbGAAGjZGDzMYmBjgB"
+  ],
+  [
+   16,
+   92202.96251104999,
+   "CAQAAAAAAAAAAAAAAAAAAAAAAADsMmxyYmBzgZbmtZmZmZmBAAAAAAAAAgZYZGMzMDzYmBMNTzMYmBAAY2mtFwYzAAwYMzYwMYmBjgB"
+  ],
+  [
+   7,
+   90022.478268313,
+   "CAQAAAAAAAAAAAAAAAAAAAAAAADsMDWmZMmBmZbmtZmZmxMDAAAAAAAAAgZYZGMzMzwYmBbmmJGgZWwQYMLDwYwCAAMmZmxgZAmZGgZA"
+  ],
+  [
+   7,
+   91579.340962236,
+   "CAQAAAAAAAAAAAAAAAAAAAAAAADsMDWmZMmBmZbmtZmZmxMDAAAAAAAAAgxYZGMzMjNjZGsZamYAmZDDhxsMAjBLAAwYmZGDmBYmZAmB"
+  ],
+  [
+   5,
+   114163.57547858,
+   "CAQAAAAAAAAAAAAAAAAAAAAAAADsMGWmZmBDmZbmtZmZmxMDAAAAAAAAAgZYZGMzMDzYmBMNTzMAzsghwYWGgxgFAAYMmZMYGgZmBYA"
+  ]
+ ]
+}
