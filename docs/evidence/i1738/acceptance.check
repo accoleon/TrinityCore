@@ -1,0 +1,3 @@
+db "SELECT step FROM character_bot_route WHERE guid=91" > 72
+db "SELECT COUNT(*) FROM character_queststatus_rewarded WHERE guid=91 AND quest=89199" == 1
+db "SELECT COUNT(*) FROM character_queststatus WHERE guid=91 AND quest=89200" == 1
