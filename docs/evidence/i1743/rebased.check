@@ -1,0 +1,2 @@
+db characters "select count(*) from updates where name like '%08_characters_raid_buffs%'" == 1
+db characters "select count(*) from bot_rotation_strategies where name='native' and rotation like '%distance <= 40%'" == 19

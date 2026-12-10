@@ -39,3 +39,32 @@ encounter_aura (encounter|spell|receivers):
 8|21562|24
 
 Stamina is identical for all 25. Primary stat: 24 of 25 identical or +-0%; Hornarbris (Protection Warrior) strength 2246 -> 2176 (-3.1%) with all four raid buffs present in both pulls (cause not traced).
+
+## Final build (reach bound + recast guard), pulls 10 vs 11 (11 was a kill; no second wipe came after the final build)
+Zeithaethx s35698->35698 p2442->2375
+Horbroumx s41119->41119 p2593->2593
+Lelkraelx s25277->25277 p1850->1850
+Hornarbrisx s49865->49865 p2176->2176
+Beltranusx s31562->31562 p2049->2049
+Shellorrx s44539->44539 p2513->2513
+Hizeisx s28362->28362 p1860->1860
+Muvlellx s28744->28744 p1752->1752
+Nahivlelnx s32555->32555 p2577->2577
+Fuselnx s31348->31348 p2131->2131
+Horechaexx s42139->42139 p2393->2393
+Riahixx s40657->40657 p2516->2516
+Flodrarx s25580->25580 p1661->1661
+Nouvialelthx s40471->40471 p2318->2318
+Brachorhoux s27536->27536 p1832->1832
+Dunoubrelx s41197->41197 p3272->3272
+Flodimx s25364->25364 p1874->1874
+Kriadrarx s36658->36658 p3060->3030
+Raereilx s30684->30684 p2531->2531
+Thaetharsx s24989->24989 p2106->2106
+Kraenellx s25865->25865 p2319->2319
+Baehelkx s44908->44908 p3312->3312
+Vorgufenx s68919->68919 p2496->2496
+Zalamx s45321->45321 p4208->4208
+Zelkakorthx s42437->42437 p3113->3113
+24 of 25 primary identical; Zeithaethx (Fury Warrior) strength 2442 -> 2375 (-2.7%); stamina identical for all 25.
+Range test (range.stage): Pria (Priest) and Warb (Warrior) 100 yd apart in Elwynn, 160 s: Pria 21562 x1, Warb 6673 x1 (cast_verified), no repeat.
