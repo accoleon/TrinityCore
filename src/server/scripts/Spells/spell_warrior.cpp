@@ -2787,10 +2787,10 @@ class spell_warr_master_of_warfare : public AuraScript
     int32 _attempts = 0;
 };
 
-// Slayer's Dominance (444767, Slayer keystone): "Your attacks against your primary target have a high chance to overwhelm
-// their defenses and trigger a Slayer's Strike." Effect 0 is a proc trigger aura with no trigger spell; effect 1 carries the
-// chance per attack (25). The proc flags are melee and harmful abilities; only a hit on the caster's victim triggers
-// Slayer's Strike 445579, which applies Executioner itself.
+// Slayer's Dominance (444767, Slayer keystone): "Your attacks against your primary target have a $?c1[$s2][$s1]% chance to
+// overwhelm their defenses and trigger a Slayer's Strike." Effect 0 is a proc trigger aura with no trigger spell whose amount
+// is the chance per attack for Fury and Protection (15); effect 1 is Arms' chance (25). The proc flags are melee and harmful
+// abilities; only a hit on the caster's victim triggers Slayer's Strike 445579, which applies Executioner itself.
 enum WarriorSlayersDominance
 {
     SPELL_WARRIOR_SLAYERS_STRIKE                    = 445579
@@ -2812,7 +2812,9 @@ class spell_warr_slayers_dominance : public AuraScript
         if (!actor || !target || target != actor->GetVictim())
             return false;
 
-        AuraEffect const* chance = GetEffect(EFFECT_1);
+        Player const* player = actor->ToPlayer();
+        bool const arms = player && player->GetPrimarySpecialization() == ChrSpecialization::WarriorArms;
+        AuraEffect const* chance = GetEffect(arms ? EFFECT_1 : EFFECT_0);
         return chance && roll_chance(chance->GetAmountAsInt());
     }
 

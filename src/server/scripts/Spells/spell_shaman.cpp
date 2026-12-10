@@ -4203,6 +4203,24 @@ private:
     ObjectGuid _chaseTarget;
 };
 
+// 445034 - Lively Totems
+class spell_sha_lively_totems_restoration : public AuraScript
+{
+    // Effect 0 triggers the Searing Totem summon 458101, the Enhancement side of the talent ("Lava Lash has a chance to
+    // summon a Searing Totem"). A Restoration shaman's Lively Totems is a free Chain Heal on a totem summon and never
+    // summons a Searing Totem.
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        Player const* player = eventInfo.GetActor() ? eventInfo.GetActor()->ToPlayer() : nullptr;
+        return !player || player->GetPrimarySpecialization() != ChrSpecialization::ShamanRestoration;
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_sha_lively_totems_restoration::CheckProc);
+    }
+};
+
 void AddSC_shaman_spell_scripts()
 {
     RegisterSpellScript(spell_sha_inundate);
@@ -4320,6 +4338,7 @@ void AddSC_shaman_spell_scripts()
     RegisterSpellScript(spell_sha_ascendance_lava_burst_damage);
     RegisterSpellScript(spell_sha_elemental_set_4pc_flowing_elements);
     RegisterSpellScript(spell_sha_restoration_set_2pc);
+    RegisterSpellScript(spell_sha_lively_totems_restoration);
     RegisterSpellScript(spell_sha_ancestor_lava_burst);
     RegisterCreatureAI(npc_sha_ancestor);
     RegisterCreatureAI(npc_sha_elemental_guardian);
