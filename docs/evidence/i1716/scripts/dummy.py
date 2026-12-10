@@ -15,7 +15,7 @@ for name in sys.argv[4:]:
         "SELECT t, feature, type, payload FROM event WHERE guid=? AND t>=? ORDER BY t", (g, since))]
     hits = []
     for t, f, ty, p in rows:
-        if f == 'metrics' and ty == 'spellhit' and p.get('kind') == 'dmg' and p.get('victim') == "Raider's Training Dummy" \
+        if f == 'metrics' and ty == 'spellhit' and p.get('kind') in ('dmg', 'periodic') and p.get('victim') == "Raider's Training Dummy" \
                 and p.get('caster_guid') != 0 and p.get('caster') != p.get('victim'):
             hits.append((t, p.get('caster'), p['spell'], p['amount'], bool(p.get('crit'))))
         elif f == 'damage' and ty == 'pet_white' and p.get('target_entry') == DUMMY:

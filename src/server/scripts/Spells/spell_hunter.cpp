@@ -637,6 +637,136 @@ namespace HunterTierSet
     }
 }
 
+namespace HunterSurvival
+{
+    static constexpr uint32 TipOfTheSpearTalent = 260285;
+    static constexpr uint32 TipOfTheSpearBuff = 260286;
+    static constexpr uint32 PrimalSurge = 1272154;
+    static constexpr uint32 StrikeAsOneTalent = 1251717;
+    static constexpr uint32 StrikeAsOneDamage = 1251779;
+    static constexpr uint32 MongooseFury = 259388;
+    static constexpr uint32 MongooseRounds = 1253945;
+}
+
+// 259489 - Kill Command (Survival): with Tip of the Spear the hunter gains one Tip of the Spear stack, plus Primal Surge's
+// effect 0 more.
+class spell_hun_kill_command_tip_of_the_spear : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ HunterSurvival::TipOfTheSpearBuff })
+            && ValidateSpellEffect({ { HunterSurvival::PrimalSurge, EFFECT_0 } });
+    }
+
+    bool Load() override
+    {
+        return GetCaster()->HasAura(HunterSurvival::TipOfTheSpearTalent);
+    }
+
+    void HandleAfterCast() const
+    {
+        Unit* caster = GetCaster();
+        int32 stacks = 1;
+        if (AuraEffect const* surge = caster->GetAuraEffect(HunterSurvival::PrimalSurge, EFFECT_0))
+            stacks += surge->GetAmount();
+        for (int32 i = 0; i < stacks; ++i)
+            caster->CastSpell(caster, HunterSurvival::TipOfTheSpearBuff, CastSpellExtraArgsInit{
+                .TriggerFlags = TRIGGERED_FULL_MASK,
+                .TriggeringSpell = GetSpell()
+            });
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_hun_kill_command_tip_of_the_spear::HandleAfterCast);
+    }
+};
+
+// 260286 - Tip of the Spear: the ability that spends a stack (spell_proc, one stack per affected spell) makes the pet
+// Strike as One at that ability's target, at most once per the talent's proc recovery.
+class spell_hun_tip_of_the_spear : public AuraScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ HunterSurvival::StrikeAsOneTalent, HunterSurvival::StrikeAsOneDamage });
+    }
+
+    void HandleProc(ProcEventInfo& eventInfo)
+    {
+        Unit* hunter = GetTarget();
+        Aura const* strikeAsOne = hunter->GetAura(HunterSurvival::StrikeAsOneTalent);
+        Unit* target = eventInfo.GetActionTarget();
+        if (!strikeAsOne || !target || target == hunter)
+            return;
+        SpellHistory* history = hunter->GetSpellHistory();
+        if (history->HasCooldown(HunterSurvival::StrikeAsOneTalent))
+            return;
+        Unit* pet = hunter->GetGuardianPet();
+        if (!pet || !pet->IsAlive())
+            return;
+        pet->CastSpell(target, HunterSurvival::StrikeAsOneDamage, CastSpellExtraArgsInit{
+            .TriggerFlags = TRIGGERED_FULL_MASK
+        });
+        history->AddCooldown(HunterSurvival::StrikeAsOneTalent, 0, Milliseconds(strikeAsOne->GetSpellInfo()->ProcCooldown));
+    }
+
+    void Register() override
+    {
+        OnProc += AuraProcFn(spell_hun_tip_of_the_spear::HandleProc);
+    }
+};
+
+// 186270 - Raptor Strike: each strike adds a Mongoose Fury stack (the buff needs no talent).
+class spell_hun_raptor_strike_mongoose_fury : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ HunterSurvival::MongooseFury });
+    }
+
+    void HandleAfterCast() const
+    {
+        GetCaster()->CastSpell(GetCaster(), HunterSurvival::MongooseFury, CastSpellExtraArgsInit{
+            .TriggerFlags = TRIGGERED_FULL_MASK,
+            .TriggeringSpell = GetSpell()
+        });
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_hun_raptor_strike_mongoose_fury::HandleAfterCast);
+    }
+};
+
+// 1261193 - Boomstick: with Mongoose Rounds every blast adds effect 0's Mongoose Fury stacks.
+class spell_hun_boomstick_mongoose_rounds : public AuraScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ HunterSurvival::MongooseFury })
+            && ValidateSpellEffect({ { HunterSurvival::MongooseRounds, EFFECT_0 } });
+    }
+
+    void HandlePeriodic(AuraEffect const* /*aurEff*/) const
+    {
+        Unit* caster = GetCaster();
+        if (!caster)
+            return;
+        AuraEffect const* rounds = caster->GetAuraEffect(HunterSurvival::MongooseRounds, EFFECT_0);
+        if (!rounds)
+            return;
+        for (int32 i = 0; i < rounds->GetAmount(); ++i)
+            caster->CastSpell(caster, HunterSurvival::MongooseFury, CastSpellExtraArgsInit{
+                .TriggerFlags = TRIGGERED_FULL_MASK
+            });
+    }
+
+    void Register() override
+    {
+        OnEffectPeriodic += AuraEffectPeriodicFn(spell_hun_boomstick_mongoose_rounds::HandlePeriodic, EFFECT_0, SPELL_AURA_PERIODIC_TRIGGER_SPELL);
+    }
+};
+
 // 212431 - Explosive Shot
 class spell_hun_explosive_shot : public AuraScript
 {
@@ -2419,6 +2549,10 @@ void AddSC_hunter_spell_scripts()
     RegisterSpellScript(spell_hun_stomp_tier_set);
     RegisterSpellScript(spell_hun_cobra_shot_tier_set);
     RegisterSpellScript(spell_hun_boomstick_tier_set);
+    RegisterSpellScript(spell_hun_boomstick_mongoose_rounds);
+    RegisterSpellScript(spell_hun_kill_command_tip_of_the_spear);
+    RegisterSpellScript(spell_hun_tip_of_the_spear);
+    RegisterSpellScript(spell_hun_raptor_strike_mongoose_fury);
     RegisterSpellScript(spell_hun_bestial_wrath);
     RegisterSpellScript(spell_hun_wildfire_bomb);
     RegisterSpellScript(spell_hun_latent_poison_damage);

@@ -1,0 +1,168 @@
+Wghuntub (guid 100): 35276 dps over 180 s from the first dummy hit; 117 casts, 39.0/min; pets/guardians 30.9%; seconds with an own cast or hit 88%
+  caster              spell      damage share%  hits crit% casts   cpm
+  Hound              259277     1550873   24.4    39    46     0   0.0
+  Wghuntub           186270     1326335   20.9    54    28    53  17.7
+  Wghuntub          1261215     1198966   18.9    32    28     0   0.0
+  Wghuntub                0     1027154   16.2    61    31     0   0.0
+  Wghuntub           265157      375549    5.9    13    31     0   0.0
+  Wghuntub           269747      281386    4.4    71    38     0   0.0
+  Hound               17253      239188    3.8    39    26     0   0.0
+  Wghuntub          1266081      179063    2.8    14    14     0   0.0
+  Hound                   0      171225    2.7    57    28     0   0.0
+  casts without own damage: 259489x43, 259495x13, 1261193x4, 1250646x2, 1264949x2
+  refused: 186270 SPELL_FAILED_NO_POWER x22, 185358 (-> 193265) SPELL_FAILED_NO_POWER x22, 1261193 SPELL_FAILED_NO_POWER x5
+  not_cast gates: 
+
+Morgrenub (guid 101): 26079 dps over 180 s from the first dummy hit; 84 casts, 28.0/min; pets/guardians 52.9%; seconds with an own cast or hit 75%
+  caster              spell      damage share%  hits crit% casts   cpm
+  Lesser Ghoul            0     2314526   49.3   195    47     0   0.0
+  Morgrenub               0      877607   18.7    66    36     0   0.0
+  Morgrenub         1240996      365351    7.8    68    41     0   0.0
+  Morgrenub           55090      229415    4.9    24    25    24   8.0
+  Morgrenub           47632      198164    4.2    15    33     0   0.0
+  Morgrenub         1242172      177050    3.8    14    29     0   0.0
+  Hammerfeeder            0      167141    3.6    77    42     0   0.0
+  Morgrenub          191587      156192    3.3    68    43     0   0.0
+  Morgrenub          433895       72218    1.5     3    33     3   1.0
+  Morgrenub           85948       71734    1.5    11    36    11   3.7
+  Morgrenub         1242178       64910    1.4    14    50     0   0.0
+  casts without own damage: 47541x15, 1242174x14, 77575x9, 1247378x6, 42650x2
+  refused: 
+  not_cast gates: 1233448 (-> 1271967) strike_hazard x34
+
+Kevynub (guid 102): 55049 dps over 180 s from the first dummy hit; 86 casts, 28.7/min; pets/guardians 36.8%; seconds with an own cast or hit 90%
+  caster              spell      damage share%  hits crit% casts   cpm
+  Kevynub                75     2921614   29.5   134    33     0   0.0
+  Kevynub            217200     2221205   22.4   120    53    12   4.0
+  Wolf               321538     1146720   11.6    60     0     0   0.0
+  Kevynub            193455      980081    9.9    25    56    25   8.3
+  Wolf                83381      716365    7.2    24    50     0   0.0
+  Wolf               344572      556344    5.6     6   100     0   0.0
+  Wolf                17253      528627    5.3    44    39     0   0.0
+  Wolf              1264355      276882    2.8    14    79     0   0.0
+  Wolf               201754      220423    2.2    20    30     0   0.0
+  Wolf                    0      203059    2.0    61    62     0   0.0
+  Kevynub                 0      137562    1.4   100    47     0   0.0
+  casts without own damage: 34026x27, 1264359x16, 19574x6
+  refused: 185358 (-> 193455) SPELL_FAILED_NO_POWER x32, 34026 SPELL_FAILED_NO_POWER x19, 1264359 SPELL_FAILED_NO_POWER x14
+  not_cast gates: 
+
+Gregoryub (guid 103): 62130 dps over 180 s from the first dummy hit; 117 casts, 39.0/min; pets/guardians 1.6%; seconds with an own cast or hit 87%
+  caster              spell      damage share%  hits crit% casts   cpm
+  Gregoryub              75     3163218   28.3   122    57     0   0.0
+  Gregoryub          257045     1849811   16.5   131    42     0   0.0
+  Gregoryub           19434     1837140   16.4    21    38    21   7.0
+  Gregoryub          185358     1696478   15.2    51    25    51  17.0
+  Gregoryub          212431     1219738   10.9    30    53     6   2.0
+  Gregoryub           56641      716251    6.4    20    40    20   6.7
+  Gregoryub          269576      423839    3.8    43     0     0   0.0
+  Wolf                17253       99564    0.9    38    37     0   0.0
+  Gregoryub               0       95586    0.9    71    61     0   0.0
+  Wolf                    0       81772    0.7    56    64     0   0.0
+  casts without own damage: 257044x14, 260243x4, 288613x1
+  refused: 53351 SPELL_FAILED_TARGET_AURASTATE x34, 185358 SPELL_FAILED_NO_POWER x18
+  not_cast gates: 
+
+Wgwarrub (guid 104): 66092 dps over 180 s from the first dummy hit; 133 casts, 44.3/min; pets/guardians 0.0%; seconds with an own cast or hit 89%
+  caster              spell      damage share%  hits crit% casts   cpm
+  Wgwarrub             7384     1918014   16.1    38    32    38  12.7
+  Wgwarrub           445579     1677980   14.1    24    54     0   0.0
+  Wgwarrub                0     1476006   12.4    69    38     0   0.0
+  Wgwarrub            12294     1271699   10.7    26    19    27   9.0
+  Wgwarrub          1269383     1257006   10.6    18    28    18   6.0
+  Wgwarrub           260798     1045446    8.8    13    38     0   0.0
+  Wgwarrub             1464      972177    8.2    25    48    26   8.7
+  Wgwarrub           446005      863179    7.3    14    43     0   0.0
+  Wgwarrub            50622      612302    5.1    21    38     0   0.0
+  Wgwarrub          1300660      473542    4.0    41    37     0   0.0
+  Wgwarrub           262115      209997    1.8    76    41     0   0.0
+  Wgwarrub           167105      119288    1.0     6    33     6   2.0
+  casts without own damage: 281000x14, 107574x2, 446035x2
+  refused: 57755 SPELL_FAILED_OUT_OF_RANGE x6
+  not_cast gates: 
+
+Wgdruidub (guid 105): 59331 dps over 180 s from the first dummy hit; 143 casts, 47.7/min; pets/guardians 0.0%; seconds with an own cast or hit 92%
+  caster              spell      damage share%  hits crit% casts   cpm
+  Wgdruidub          194153     4297670   40.2    78    42    77  25.7
+  Wgdruidub           78674     3403801   31.9    36    31    36  12.0
+  Wgdruidub          164812     1270069   11.9   144    22     0   0.0
+  Wgdruidub          164815      956905    9.0   147    26     0   0.0
+  Wgdruidub          202497      511984    4.8    39    28     0   0.0
+  Wgdruidub          394047      217761    2.0    12    17     0   0.0
+  Wgdruidub               0       21371    0.2    17    35     0   0.0
+  casts without own damage: 93402x10, 8921x7, 1233346x6, 202770x3, 102560x2, 1126x1, 24858x1
+  refused: 
+  not_cast gates: 
+
+Andersub (guid 106): 83810 dps over 180 s from the first dummy hit; 137 casts, 45.7/min; pets/guardians 1.6%; seconds with an own cast or hit 86%
+  caster              spell      damage share%  hits crit% casts   cpm
+  Andersub           117418     4291234   28.4    88    32     0   0.0
+  Andersub           107270     2410464   16.0    76    21     0   0.0
+  Andersub           185099     2080718   13.8    21    48     0   0.0
+  Andersub           100784     1005537    6.7    29    31    30  10.0
+  Andersub           100780      852002    5.6    33    33    33  11.0
+  Andersub           451839      798151    5.3    10    40     0   0.0
+  Andersub                0      737023    4.9    58    41     0   0.0
+  Andersub           158221      647722    4.3    20    45     0   0.0
+  Andersub           457917      520514    3.5    20    25     0   0.0
+  Andersub           228649      462612    3.1    55    18     0   0.0
+  Andersub           443127      287756    1.9    15    33     0   0.0
+  Andersub           451767      278216    1.8     7    29     0   0.0
+  Xuen                    0      178445    1.2    16    50     0   0.0
+  Andersub          1272696      144333    1.0     2    50     0   0.0
+  Andersub           443038      130399    0.9     4    25     0   0.0
+  Andersub           113656      129315    0.9    16    19    16   5.3
+  Andersub           468179       74940    0.5     1     0     0   0.0
+  Xuen               123996       56452    0.4    47    38     0   0.0
+  casts without own damage: 107428x22, 101546x20, 152175x7, 1249625x2, 123904x2, 443028x2, 443591x2, 467307x1
+  refused: 100780 SPELL_FAILED_NO_POWER x10
+  not_cast gates: 
+
+Hrwarrub (guid 107): 108132 dps over 180 s from the first dummy hit; 144 casts, 48.0/min; pets/guardians 0.0%; seconds with an own cast or hit 86%
+  caster              spell      damage share%  hits crit% casts   cpm
+  Hrwarrub           335098     3772101   19.4    29    45     0   0.0
+  Hrwarrub                0     2225691   11.4   187    29     0   0.0
+  Hrwarrub            96103     2026974   10.4    27    30     0   0.0
+  Hrwarrub           335100     2006767   10.3    29    52     0   0.0
+  Hrwarrub            85384     1116495    5.7    27    37     0   0.0
+  Hrwarrub           445579      995153    5.1    11    36     0   0.0
+  Hrwarrub           201363      934287    4.8    47    32     0   0.0
+  Hrwarrub            23881      800217    4.1    14    14    14   4.7
+  Hrwarrub           184709      773315    4.0    46    43     0   0.0
+  Hrwarrub           201364      767754    3.9    47    26     0   0.0
+  Hrwarrub           280849      697570    3.6    10    70     0   0.0
+  Hrwarrub            50622      676933    3.5    19    47     0   0.0
+  Hrwarrub           446005      618305    3.2     9    33     0   0.0
+  Hrwarrub           184707      575487    3.0    47    26     0   0.0
+  Hrwarrub            95738      338554    1.7    19    47     0   0.0
+  Hrwarrub           385060      322902    1.7    20    10     0   0.0
+  Hrwarrub           163558      273903    1.4     9    56     0   0.0
+  Hrwarrub           335096      202726    1.0     3     0     3   1.0
+  Hrwarrub           262115      178749    0.9    49    31     0   0.0
+  Hrwarrub           385062       86327    0.4     4    50     0   0.0
+  Hrwarrub           385061       73510    0.4     8    38     0   0.0
+  casts without own damage: 184367x51, 335097x30, 85288x27, 5308x10, 385059x4, 1719x3, 446035x2
+  refused: 184367 SPELL_FAILED_NO_POWER x31, 57755 SPELL_FAILED_OUT_OF_RANGE x14
+  not_cast gates: 
+
+Gunnarub (guid 108): 63748 dps over 180 s from the first dummy hit; 133 casts, 44.3/min; pets/guardians 0.0%; seconds with an own cast or hit 91%
+  caster              spell      damage share%  hits crit% casts   cpm
+  Gunnarub           383328     2963713   25.8    51    41    51  17.0
+  Gunnarub           431380     2241291   19.5   113    41     0   0.0
+  Gunnarub           408385     1422343   12.4   100    28     0   0.0
+  Gunnarub          1306923      964311    8.4    10    20     0   0.0
+  Gunnarub            24275      957796    8.3    16    44    16   5.3
+  Gunnarub            20271      637616    5.6    18    17    18   6.0
+  Gunnarub           184575      594717    5.2    26    38    26   8.7
+  Gunnarub           383346      538853    4.7    73    34     0   0.0
+  Gunnarub            53385      456331    4.0    13    46    10   3.3
+  Gunnarub           403695      165099    1.4    20    35     0   0.0
+  Gunnarub           255937      163684    1.4     6    33     6   2.0
+  Gunnarub          1260251      137019    1.2     3    33     0   0.0
+  Gunnarub           405350      131355    1.1     6    50     0   0.0
+  Gunnarub           405345      100440    0.9     6    17     0   0.0
+  Gunnarub                0           0    0.0   102     0     0   0.0
+  casts without own damage: 31884x3, 343527x3
+  refused: 
+  not_cast gates: 375576 strike_hazard x33
+
