@@ -255,6 +255,8 @@ enum VenomousAbyssSpells : uint32
 
     // Ula'tek
     SPELL_MOTHERS_WRATH             = 1298367, // 5 s cast
+    SPELL_MOTHERS_WRATH_TANK        = 1311037, // 3 s on the tank: 1298369 every 0.375 s
+    SPELL_MOTHERS_WRATH_RAID        = 1301122, // the raid, when the 3 s end
     SPELL_CAUSTIC_WAVES             = 1319282, // 6 s cast
     SPELL_CAUSTIC_WAVES_TAIL        = 1311807, // Gore Rattle's 6 s cast
     SPELL_CALL_OF_THE_SERPENT_CAST  = 1304012, // 4 s cast: Blightscale Clutches rise
@@ -4059,7 +4061,9 @@ struct boss_ulatek : public VenomousAbyssBossAI
         EVENT_SYNC_HEALTH,
         EVENT_SURFACE,
         EVENT_INTERMISSION_CHECK,
-        EVENT_INTERMISSION
+        EVENT_INTERMISSION,
+        EVENT_MOTHERS_WRATH_TANK,
+        EVENT_MOTHERS_WRATH_RAID
     };
 
     static char const* StageName(uint8 stage)
@@ -4219,6 +4223,16 @@ struct boss_ulatek : public VenomousAbyssBossAI
             {
                 case EVENT_MOTHERS_WRATH:
                     Cast(SPELL_MOTHERS_WRATH, TankTarget(), false);
+                    events.ScheduleEvent(EVENT_MOTHERS_WRATH_TANK, 5s);
+                    events.ScheduleEvent(EVENT_MOTHERS_WRATH_RAID, 8s);
+                    break;
+                case EVENT_MOTHERS_WRATH_TANK:
+                    // The cast's own effect is a dummy aura: the wrath on the tank and then on the raid are their own spells.
+                    if (Unit* tank = TankTarget())
+                        Cast(SPELL_MOTHERS_WRATH_TANK, tank, true);
+                    break;
+                case EVENT_MOTHERS_WRATH_RAID:
+                    Cast(SPELL_MOTHERS_WRATH_RAID, me, true);
                     break;
                 case EVENT_CAUSTIC_WAVES:
                     Cast(SPELL_CAUSTIC_WAVES, me, false);
