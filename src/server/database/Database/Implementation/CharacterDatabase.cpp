@@ -1017,6 +1017,15 @@ void CharacterDatabaseConnection::DoPrepareStatements()
     // `.bots navlinks list` and carries no behaviour (`jump`/`walk`/`drop`/`climb`).
     PrepareStatement(CHAR_SEL_BOT_NAV_LINKS, "SELECT id, map_id, from_x, from_y, from_z, to_x, to_y, to_z, radius, bidirectional, kind, use_type, use_entry, gossip_menu_id, gossip_option_id FROM bot_nav_link WHERE verified = 1", CONNECTION_SYNCH);
     PrepareStatement(CHAR_SEL_BOT_DUNGEON_GATES, "SELECT map_id, boss_entry, use_type, use_entry, gossip_menu_id, gossip_option_id, ws_id, ws_value FROM bot_dungeon_gate", CONNECTION_SYNCH);
+    PrepareStatement(CHAR_SEL_BOT_ENCOUNTERS, "SELECT dungeon_encounter_id, map_id, ordinal, boss_shield_aura, no_go_radius, stand_boss_yd, stand_bearing, "
+        "stand_ranged_yd, stand_healer_yd, stand_ranged_arc, stand_healer_arc, carried_aura, carried_min_yd, carried_dispel_min_yd, carried_dispel_clear_yd, "
+        "carried_burst_spell, carried_burst_delay_ms, carried_dispel_wait_left_ms, tank_swap_aura, tank_swap_stacks FROM bot_encounter", CONNECTION_SYNCH);
+    PrepareStatement(CHAR_SEL_BOT_ENCOUNTER_UNITS, "SELECT dungeon_encounter_id, kind, entry FROM bot_encounter_unit ORDER BY dungeon_encounter_id, kind, idx", CONNECTION_SYNCH);
+    PrepareStatement(CHAR_SEL_BOT_ENCOUNTER_SOAKS, "SELECT dungeon_encounter_id, caster_entry, cast_spell, radius, soakers, at_caster FROM bot_encounter_soak ORDER BY dungeon_encounter_id, idx", CONNECTION_SYNCH);
+    PrepareStatement(CHAR_SEL_BOT_ENCOUNTER_HOLD_CASTS, "SELECT dungeon_encounter_id, cast_spell FROM bot_encounter_hold_cast ORDER BY dungeon_encounter_id, idx", CONNECTION_SYNCH);
+    PrepareStatement(CHAR_SEL_BOT_ENCOUNTER_WALK_OUTS, "SELECT dungeon_encounter_id, caster_entry, cast_spell, yards FROM bot_encounter_walk_out ORDER BY dungeon_encounter_id, idx", CONNECTION_SYNCH);
+    PrepareStatement(CHAR_SEL_BOT_ENCOUNTER_RAID_COOLDOWNS, "SELECT dungeon_encounter_id, cast_spell, from_ms, to_ms FROM bot_encounter_raid_cooldown ORDER BY dungeon_encounter_id, idx", CONNECTION_SYNCH);
+    PrepareStatement(CHAR_SEL_BOT_ENCOUNTER_TACTICS, "SELECT dungeon_encounter_id, verb, target, roles, conditions, bot_gap_ms FROM bot_encounter_tactic ORDER BY dungeon_encounter_id, idx", CONNECTION_SYNCH);
     PrepareStatement(CHAR_SEL_BOT_GUIDE_CHAIN_JUMPS, "SELECT DISTINCT s.guide, j.target_guide FROM bot_guide_step_jump j JOIN bot_guide_step s ON s.id = j.step_id WHERE j.target_guide IS NOT NULL AND j.target_guide <> '' AND j.target_guide <> s.guide", CONNECTION_SYNCH);
     PrepareStatement(CHAR_SEL_BOT_GUIDE_NEXT, "SELECT source, guide, next_guide FROM bot_guide_next WHERE next_guide <> ''", CONNECTION_SYNCH);
     // The zone each guide uses, aggregated: the map a guide's content is on is

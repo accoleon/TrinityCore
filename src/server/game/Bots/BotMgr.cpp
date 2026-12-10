@@ -31,6 +31,7 @@
 #include "GameTime.h"
 #include "BotFightMgr.h"
 #include "BotDungeonMgr.h"
+#include "BotEncounter.h"
 #include "BotGearMgr.h"
 #include "BotGuideMgr.h"
 #include "BotLfgMgr.h"
@@ -231,6 +232,8 @@ void BotMgr::Initialize()
     // maps, not about a run. `.bots navlinks reload` re-runs this at runtime.
     sBotDungeonMgr->LoadNavLinks();
     sBotDungeonMgr->LoadDungeonGates();
+    // The encounter policies of the guides (`bot_encounter`); `.bots encounter reload` re-runs this at runtime.
+    BotEncounter::LoadPolicies();
 
     // Load the compiled ability rotations (M4) for the same reason.
     sBotRotationMgr->Load();

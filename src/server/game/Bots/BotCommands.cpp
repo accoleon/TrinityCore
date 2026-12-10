@@ -2767,16 +2767,19 @@ public:
         return true;
     }
 
-    /// `.bots encounter [dump]` - every encounter policy the bots fight by, field by field.
+    /// `.bots encounter [dump|reload]` - every encounter policy the bots fight by, field by field; `reload` re-reads the
+    /// guide tables (`bot_encounter` and its rule tables) first.
     static bool HandleBotsEncounterCommand(ChatHandler* handler, Optional<std::string_view> what)
     {
         std::string_view const subcommand = what ? *what : "dump";
-        if (!StringEqualI(subcommand, "dump"))
+        if (!StringEqualI(subcommand, "dump") && !StringEqualI(subcommand, "reload"))
         {
-            handler->SendSysMessage("Usage: .bots encounter [dump]");
+            handler->SendSysMessage("Usage: .bots encounter [dump | reload]");
             handler->SetSentErrorMessage(true);
             return false;
         }
+        if (StringEqualI(subcommand, "reload"))
+            BotEncounter::LoadPolicies(true);
         std::vector<BotEncounter::Policy> const& policies = BotEncounter::Policies();
         handler->PSendSysMessage("%u encounter policies", uint32(policies.size()));
         for (BotEncounter::Policy const& policy : policies)

@@ -26,8 +26,10 @@ class Creature;
 class Player;
 class Unit;
 
-/// Per-encounter rules for a bot raid or party: one row per encounter, keyed by its DungeonEncounter and the boss
-/// creature entries (an encounter of several bosses lists each). The rules feed the existing party layers instead of a parallel path:
+/// Per-encounter rules for a bot raid or party: one policy per encounter, keyed by its DungeonEncounter and the boss
+/// creature entries (an encounter of several bosses lists each). The policies are the `encounter` blocks of the guide
+/// files, compiled into `bot_encounter` and its rule tables and loaded at startup (`LoadPolicies`); the tactic verbs and
+/// target selectors a block names are the C++ below. The rules feed the existing party layers instead of a parallel path:
 ///   * priority adds: the party's marking tank puts Skull, then Cross, on the living adds of the listed entries
 ///     (in list order), and the assist's raid-marker step (`BotAI::PickMarkedTarget`) sends the damage there. An
 ///     add of the list is the party's fight while it is in combat, also when it is passive and targets nobody;
@@ -184,6 +186,8 @@ namespace BotEncounter
 
     /// Every loaded policy, in load order (`ActivePolicy` answers the first whose boss is engaged).
     std::vector<Policy> const& Policies();
+    /// Read the encounter policies of the guides (`bot_encounter` and its rule tables) and publish them; the count loaded.
+    uint32 LoadPolicies(bool reload = false);
     /// The policy as text, one line per rule, every field and float at full precision (`.bots encounter dump`).
     std::vector<std::string> DumpPolicy(Policy const& policy);
 
