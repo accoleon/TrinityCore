@@ -1,0 +1,7 @@
+log "DungeonEncounter 3429\).*closed kill after" == 3
+log "DungeonEncounter 3429\).*closed wipe" == 0
+log "DungeonEncounter 3429\).*closed kill after ([0-9]{1,2}|1[0-9]{2}|2[0-8][0-9]|29[0-4])\.[0-9] s" >= 2
+log "\[3429 t=[0-9.]+s i[0-9]+\] Hex Lord Malacrass \(259854\) wakes" == 3
+log "evades, reset to" == 0
+db world "SELECT COUNT(*) FROM creature_model_info WHERE (DisplayID=142472 AND ABS(CombatReach-4.0)<0.01) OR (DisplayID=142140 AND ABS(CombatReach-3.0)<0.01)" == 2
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_10_05_world_venomous_abyss_coiled_altar_reach.sql'" == 1

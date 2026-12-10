@@ -1,0 +1,452 @@
+encounter 1: The Coiled Altar (3429), Raid Finder, map 3004, kill, 3:54 (234.2 s), group 25, started 2026-12-10 05:47:42 PST
+
+Damage done
+player     spec                   role     ilvl  bot    amount     dps  share%  active%  cast/min  deaths  ref_dps  vs_ref  ref_share%  ref_n
+Hrwarrca   Warrior-Fury           dps     326.9  bot  52306776  223308    11.5     96.2      68.4       0    64155    3.48         3.4     13
+Andersca   Monk-Windwalker        dps     329.3  bot  33998717  145147     7.5     94.1      51.5       0    90047    1.61         3.8     14
+Argyllca   Shaman-Elemental       dps     327.1  bot  33410657  142637     7.3     81.1     108.9       0    97090    1.47         4.5     19
+Wgmageca   Mage-Arcane            dps     328.6  bot  31271460  133504     6.9     85.6      41.0       0   125025    1.07         5.4     47
+Wgwarrca   Warrior-Arms           dps     330.8  bot  27277041  116451     6.0     95.5      55.1       0   126606    0.92         5.7     29
+Benesca    Paladin-Retribution    dps     328.2  bot  24925526  106412     5.5     94.6     107.8       0   125762    0.85         6.0     53
+Joelca     Warlock-Affliction     dps     328.4  bot  23660975  101013     5.2     82.5     108.1       0    86425    1.17         4.4      8
+Gunnarca   Paladin-Retribution    dps     328.2  bot  23541193  100502     5.2     88.5     102.2       0   125762    0.80         6.0     53
+Keelorca   Mage-Frost             dps     331.2  bot  22540934   96232     4.9     98.5      50.7       0    97118    0.99         4.7     30
+Yvesca     Warlock-Affliction     dps     328.4  bot  22313240   95260     4.9     80.3     110.9       0    86425    1.10         4.4      8
+Gregoryca  Hunter-Marksmanship    dps     330.1  bot  20823520   88900     4.6     94.3     179.3       0   128905    0.69         5.8     16
+Sarsamca   Druid-Balance          dps     329.9  bot  19736819   84260     4.3     97.5      64.8       0    69478    1.21         3.3     22
+Wgdruidca  Druid-Balance          dps     329.9  bot  19378148   82729     4.3     97.8      64.6       0    69478    1.19         3.3     22
+Maddoxca   Rogue-Outlaw           dps     327.5  bot  16989971   72534     3.7     97.3      58.9       0    78294    0.93         4.5      5
+Halseyca   Warrior-Protection     tank    328.4  bot  13614361   58122     3.0     95.6      79.9       0    59890    0.97         2.7      8
+Kozalca    Evoker-Devastation     dps     328.5  bot  13024314   55603     2.9     86.4      38.4       0   166105    0.33         6.1      5
+Morgrenca  DeathKnight-Unholy     dps     327.5  bot  12893043   55043     2.8     71.6     105.5       0    93133    0.59         4.3     24
+Wghuntca   Hunter-Survival        dps     327.3  bot  10586277   45195     2.3     85.5      68.1       0   137259    0.33         6.3     10
+Kevynca    Hunter-BeastMastery    dps     328.4  bot   9193457   39249     2.0     63.1      36.4       0   111422    0.35         4.7     59
+Elrondca   DemonHunter-Vengeance  tank    326.3  bot   5774929   24654     1.3     98.5     136.5       0    41673    0.59         2.2     10
+Zenetca    Evoker-Preservation    healer  329.9  bot   4675236   19960     1.0     86.8      43.5       0     4787    4.17         0.2      9
+Korbanca   Priest-Discipline      healer  331.1  bot   4094404   17480     0.9     83.9     245.9       0    21887    0.80         1.0      8
+Fanleyca   Paladin-Holy           healer  327.1  bot   3619739   15453     0.8     99.1      93.2       0    10940    1.41         0.5     26
+Agdemca    Shaman-Restoration     healer  328.4  bot   3355985   14327     0.7     88.7      65.1       0    14182    1.01         0.7     30
+Jaysonca   Monk-Mistweaver        healer  327.5  bot   2474947   10566     0.5     65.0      44.3       0    20649    0.51         1.1     12
+
+Healing done
+player     spec                   role     ilvl    amount     hps  share%  overheal%  ref_hps  vs_ref  ref_share%  ref_ovh%  ref_n
+Fanleyca   Paladin-Holy           healer  327.1  56017874  239151    42.7       43.5   104359    2.29        14.5      46.5     26
+Jaysonca   Monk-Mistweaver        healer  327.5  21580767   92133    16.5       24.3    89063    1.03        12.8      33.2     12
+Agdemca    Shaman-Restoration     healer  328.4  16485089   70378    12.6       18.9   114893    0.61        16.0      29.6     34
+Korbanca   Priest-Discipline      healer  331.1  13451244   57426    10.3       30.8   110226    0.52        15.9      43.3      8
+Zenetca    Evoker-Preservation    healer  329.9  12630921   53924     9.6       26.3   100315    0.54        13.9      41.2      9
+Morgrenca  DeathKnight-Unholy     dps     327.5   4375593   18680     3.3        0.0     7380    2.53         1.0      57.4     24
+Halseyca   Warrior-Protection     tank    328.4   1505228    6426     1.1       14.3    12523    0.51         1.8      27.0      8
+Elrondca   DemonHunter-Vengeance  tank    326.3   1045319    4463     0.8       66.5    26968    0.17         3.9      49.5     10
+Wgwarrca   Warrior-Arms           dps     330.8    778253    3323     0.6       15.9     8596    0.39         1.3      24.7     29
+Andersca   Monk-Windwalker        dps     329.3    690208    2947     0.5        6.4     5971    0.49         0.8      31.8     14
+Wgdruidca  Druid-Balance          dps     329.9    615184    2626     0.5       26.5     1568    1.67         0.2      28.4     20
+Sarsamca   Druid-Balance          dps     329.9    522915    2232     0.4       28.6     1568    1.42         0.2      28.4     20
+Kevynca    Hunter-BeastMastery    dps     328.4    396284    1692     0.3        0.0     2397    0.71         0.3      40.4     58
+Keelorca   Mage-Frost             dps     331.2    344275    1470     0.3                5877    0.25         0.9       3.9     29
+Gunnarca   Paladin-Retribution    dps     328.2    237775    1015     0.2        9.4     7348    0.14         1.1      28.8     53
+Benesca    Paladin-Retribution    dps     328.2    172935     738     0.1       28.9     7348    0.10         1.1      28.8     53
+Yvesca     Warlock-Affliction     dps     328.4    158065     675     0.1       56.3     9377    0.07         1.3      11.8      8
+Joelca     Warlock-Affliction     dps     328.4    152659     652     0.1       39.4     9377    0.07         1.3      11.8      8
+Hrwarrca   Warrior-Fury           dps     326.9     28909     123     0.0        0.0     7201    0.02         1.0      37.7     14
+
+Damage taken by player
+player     role     amount  absorbed   dtps  deaths
+Halseyca   tank    7331144   2159517  31298       0
+Joelca     dps     5945191    808154  25381       0
+Yvesca     dps     5741063    554475  24510       0
+Benesca    dps     5565059   1162451  23758       0
+Korbanca   healer  5555459    396720  23717       0
+Argyllca   dps     5524423    499681  23585       0
+Wgwarrca   dps     5368014    570729  22917       0
+Maddoxca   dps     5354509    763446  22859       0
+Wgdruidca  dps     5352305    444141  22850       0
+Gregoryca  dps     5338074    358195  22789       0
+Kevynca    dps     5321559    345315  22719       0
+Fanleyca   healer  5309678    673706  22668       0
+Sarsamca   dps     5290161    331102  22585       0
+Gunnarca   dps     5284172    739592  22559       0
+Morgrenca  dps     5266155   4443622  22482       0
+Kozalca    dps     5245812    490056  22395       0
+Wghuntca   dps     5121898    532076  21866       0
+Agdemca    healer  5095474    425030  21754       0
+Hrwarrca   dps     5064441    396232  21621       0
+Zenetca    healer  5049224    625037  21556       0
+Keelorca   dps     4992294    920733  21313       0
+Jaysonca   healer  4974552   1145979  21237       0
+Wgmageca   dps     4864900    658558  20769       0
+Andersca   dps     4797905   1069262  20483       0
+Elrondca   tank    4369313    700042  18653       0
+
+Damage taken by ability (top 10)
+  spell  ability                    attacker              amount  share%  absorbed  hits  max_hit  victims
+1282408  Coalesced Venom            entry 264005        46438582    34.9   8905760  8478     6319       25
+1288635  Dreadful Presence          Hex Lord Malacrass  40050927    30.1   6071583   790    65583       25
+1287722  Spirit Erasure             Hex Lord Malacrass  30464675    22.9   3716240  1159    31529       25
+1299838  Venom Rupture              entry 264005         5714115     4.3    408449   240    26855       25
+1282512  Fangs of the Coiled Altar  Zul'jan              3532466     2.7     69628   190    28886       25
+1307184  Dread Bolt                 Hex Lord Malacrass   2450897     1.8    773026    49    76682       15
+      0  Melee                      Zul'jan              2281774     1.7    514552    27   236262        1
+      0  Melee                      entry 261218         1122233     0.8    164811   130    19670       10
+1299684  Sever                      Zul'jan               621444     0.5    219579     2   290276        2
+1285017  Axegrinder                 Axegrinder            340527     0.3    318827    20    21700       11
+
+Spells (top 10 per player)
+player     kind    source        spell  name                          amount  share%  hits  crit%     avg  casts  ref_share%  ref_used%
+Agdemca    damage               285452  Lava Burst                   1916782    57.1    18  100.0  106488
+Agdemca    damage               188196  Lightning Bolt                759672    22.6    10   10.0   75967     10        10.8       66.7
+Agdemca    damage               188389  Flame Shock                   679531    20.2   132   29.5    5148               10.0       96.7
+Agdemca    heal                  73921  Healing Rain                 5268674    32.0   683   28.6    7714     95        29.0       97.1
+Agdemca    heal                   1064  Chain Heal                   4183274    25.4   144   26.4   29051     29        23.3       97.1
+Agdemca    heal                  61295  Riptide                      3223392    19.6   359   27.6    8979     36         7.5       79.4
+Agdemca    heal                  77472  Healing Wave                 1490520     9.0    21   42.9   70977     21
+Agdemca    heal    pet 3527      52042  Healing Stream Totem         1422324     8.6   154   30.5    9236
+Agdemca    absorb              1300642  Condensation                  763662     4.6   119    0.0    6417
+Agdemca    heal                 294020  Restorative Mists             133243     0.8    31   22.6    4298
+Yvesca     damage              1259790  Unstable Affliction          5921584    26.5   193   31.1   30682     50        17.7       87.5
+Yvesca     damage               445474  Wither                       4093571    18.3   255   36.9   16053
+Yvesca     damage                  980  Agony                        3878010    17.4   211   30.3   18379     15        14.0      100.0
+Yvesca     damage               445736  Blackened Soul               2484773    11.1   129   22.5   19262
+Yvesca     damage                48181  Haunt                        1470216     6.6    13   15.4  113094     13        11.2      100.0
+Yvesca     damage                  686  Shadow Bolt                  1281425     5.7    59   20.3   21719     59         0.0       12.5
+Yvesca     damage              1278047  Wrath of Nathreza             984069     4.4     9   11.1  109341                0.0       25.0
+Yvesca     damage              1261153  Malefic Grasp                 811636     3.6    42   28.6   19325     17         0.0       12.5
+Yvesca     damage              1257065  Dark Harvest                  754986     3.4    14   35.7   53928
+Yvesca     damage               446285  Malevolence                   370904     1.7     5   40.0   74181
+Sarsamca   damage               194153  Starfire                     8824494    44.7   139   36.7   63486    120        14.2       59.1
+Sarsamca   damage                78674  Starsurge                    6194082    31.4    53   32.1  116869     54        27.1       95.5
+Sarsamca   damage               164812  Moonfire                     2420307    12.3   215   31.6   11257
+Sarsamca   damage               164815  Sunfire                      1040841     5.3   136   30.1    7653                7.5       54.5
+Sarsamca   damage               202497  Shooting Stars                708921     3.6    43   27.9   16487     43         8.4       77.3
+Sarsamca   damage               394047  Goldrinn's Fang               548174     2.8    25   20.0   21927
+Sarsamca   heal                 474683  Aessina's Renewal             522915   100.0     7    0.0   74702                0.0       20.0
+Halseyca   damage                 6572  Revenge                      4080493    30.0   131   26.7   31149    118        10.4       62.5
+Halseyca   damage                23922  Shield Slam                  2083591    15.3    43   39.5   48456     43        18.5      100.0
+Halseyca   damage               236282  Devastator                   1934146    14.2   189   29.1   10234                9.7      100.0
+Halseyca   damage               435222  Thunder Blast                1803876    13.2    26   46.2   69380     21
+Halseyca   damage                    0  Melee                        1015288     7.5   189   32.3    5372
+Halseyca   damage               260798  Execute                       826543     6.1    16   12.5   51659
+Halseyca   damage               435791  Lightning Strike              823228     6.0    30   36.7   27441                7.8       75.0
+Halseyca   damage              1300690  Bloody Rebuke                 574488     4.2    66   30.3    8704
+Halseyca   damage               385954  Shield Charge                 462989     3.4     6   50.0   77165
+Halseyca   damage                57755  Heroic Throw                    5948     0.0     2  100.0    2974      2
+Fanleyca   damage                25912  Holy Shock                   1425565    39.4    47   42.6   30331
+Fanleyca   damage               431380  Dawnlight                     698836    19.3    55   27.3   12706
+Fanleyca   damage               275773  Judgment                      523777    14.5    18   11.1   29099     18        23.0       96.2
+Fanleyca   damage              1241413  Hammer of Wrath               467847    12.9     6   66.7   77974      6         4.5       53.8
+Fanleyca   damage               415091  Shield of the Righteous       387132    10.7    15   13.3   25809     12         0.0       46.2
+Fanleyca   damage                81297  Consecration                   68943     1.9    93   25.8     741    135
+Fanleyca   damage                    0  Melee                          47639     1.3    24   33.3    1985
+Fanleyca   heal                  85222  Light of Dawn               29022472    51.8  1377    0.0   21077     40        15.6       73.1
+Fanleyca   heal                  53652  Beacon of Light             16370350    29.2  1392    0.0   11760               15.2       96.2
+Fanleyca   heal                  25914  Holy Shock                   3314413     5.9    39   33.3   84985
+Kevynca    damage               217200  Barbed Shot                  3799014    41.3   165   50.9   23024     18        14.7       96.6
+Kevynca    damage                   75  Auto Shot                    2521690    27.4    96   30.2   26268      2         8.4       71.2
+Kevynca    damage               193455  Cobra Shot                   1592829    17.3    35   65.7   45509     36         9.7       81.4
+Kevynca    damage  pet 42717     83381  Kill Command                 1279924    13.9    37   43.2   34593
+Kevynca    heal                 109304  Exhilaration                  283060    71.4     1    0.0  283060      1         0.0       31.0
+Kevynca    heal                 385540  Rejuvenating Wind             113224    28.6     8    0.0   14153      1
+Jaysonca   damage               468179  Rushing Wind Kick            1618590    65.4    22   45.5   73572                0.0       16.7
+Jaysonca   damage               457917  Courage of the White Tiger    623650    25.2    16   18.8   38978                7.0       66.7
+Jaysonca   damage               443038  Celestial Conduit             232707     9.4    10   10.0   23271
+Jaysonca   absorb              1260681  Chi Cocoon                   3637427    16.9   310    0.0   11734
+Jaysonca   heal                 388615  Restoral                     3271383    15.2    31   38.7  105528      1
+Jaysonca   heal                 119611  Renewing Mist                3249285    15.1   745   29.5    4361                0.0        8.3
+Jaysonca   heal                 443039  Celestial Conduit            2383707    11.0    61    0.0   39077
+Jaysonca   heal                 124682  Enveloping Mist              1755862     8.1   235   33.2    7472     23         0.0       16.7
+Jaysonca   heal                 425804  Invigorating Mists           1451903     6.7    91   34.1   15955
+Jaysonca   heal                 191894  Gust of Mists                1218736     5.6    85   27.1   14338                9.6       83.3
+Hrwarrca   damage               335098  Crushing Blow               10225884    19.5    52   73.1  196652
+Hrwarrca   damage                    0  Melee                        5386028    10.3   360   25.6   14961
+Hrwarrca   damage               335100  Crushing Blow                3798902     7.3    51   47.1   74488
+Hrwarrca   damage               201363  Rampage                      3559230     6.8   144   40.3   24717
+Hrwarrca   damage               445579  Slayer's Strike              3429610     6.6    30   43.3  114320                9.3       69.2
+Hrwarrca   damage               201364  Rampage                      3136655     6.0   151   40.4   20773
+Hrwarrca   damage                96103  Raging Blow                  2908951     5.6    34   23.5   85557
+Hrwarrca   damage               280849  Execute                      2679143     5.1    35   54.3   76547
+Hrwarrca   damage               184709  Rampage                      2664229     5.1   147   38.1   18124
+Hrwarrca   damage               184707  Rampage                      2383596     4.6   148   41.2   16105
+Morgrenca  damage  pet 237409        0  Melee                        6384214    49.5   520   43.3   12277
+Morgrenca  damage                    0  Melee                        2391323    18.5   160   38.8   14946
+Morgrenca  damage              1242172  Necrotic Coil                 804507     6.2    35   42.9   22986
+Morgrenca  damage              1240996  Dread Plague                  630655     4.9    89   42.7    7086                7.6       70.8
+Morgrenca  damage                55090  Scourge Strike                473087     3.7    39   30.8   12130     38         0.0       37.5
+Morgrenca  damage                47632  Death Coil                    461597     3.6    23   34.8   20069                0.0       45.8
+Morgrenca  damage               433895  Vampiric Strike               332862     2.6    11   27.3   30260     11
+Morgrenca  damage               191587  Virulent Plague               298241     2.3   101   42.6    2953                0.0       33.3
+Morgrenca  damage              1242178  Necrotic Coil                 270973     2.1    35   42.9    7742
+Morgrenca  damage  pet 26125         0  Melee                         259035     2.0   105   36.2    2467
+Zenetca    damage               361500  Living Flame                 2027295    43.4    25   32.0   81092
+Zenetca    damage               356995  Disintegrate                 1763676    37.7    52   38.5   33917     13        10.0       66.7
+Zenetca    damage               357209  Fire Breath                   884265    18.9    83   22.9   10654
+Zenetca    heal                 355941  Dream Breath                 5667488    44.9   736    0.0    7700
+Zenetca    heal                 361509  Living Flame                 3130577    24.8    28   35.7  111806
+Zenetca    heal                 355916  Emerald Blossom              1612015    12.8    70   41.4   23029     15
+Zenetca    heal                1256581  Merithra's Blessing           670317     5.3    60    0.0   11172     12         7.9       55.6
+Zenetca    heal                 363534  Rewind                        620355     4.9   159    0.0    3902      1         0.0       11.1
+Zenetca    heal                 361195  Verdant Embrace               369203     2.9     4    0.0   92301                0.0       22.2
+Zenetca    heal                 366155  Reversion                     273126     2.2   221    0.0    1236     32         7.5       55.6
+Kozalca    damage               356995  Disintegrate                 5406488    41.5   173   35.3   31251     36        44.5      100.0
+Kozalca    damage               361500  Living Flame                 2258013    17.3    63   42.9   35841
+Kozalca    damage               434481  Bombardments                 1654388    12.7    55   29.1   30080                7.4       80.0
+Kozalca    damage               359077  Eternity Surge               1287133     9.9    25   36.0   51485
+Kozalca    damage              1265804  Shattering Star               876522     6.7    25   32.0   35061
+Kozalca    damage               357209  Fire Breath                   623641     4.8    85   28.2    7337
+Kozalca    damage               353759  Deep Breath                   454459     3.5    16   18.8   28404
+Kozalca    damage               441172  Melt Armor                    391729     3.0    21   38.1   18654
+Kozalca    damage               362969  Azure Strike                   65782     0.5     1  100.0   65782      1
+Kozalca    damage                    0  Melee                           6159     0.0     8   25.0     770
+Wgwarrca   damage               260798  Execute                      6214371    22.8    54   61.1  115081
+Wgwarrca   damage                12294  Mortal Strike                3482920    12.8    46   34.8   75716     41        17.9      100.0
+Wgwarrca   damage                 7384  Overpower                    3175488    11.6    45   55.6   70566     40         0.0       41.4
+Wgwarrca   damage                    0  Melee                        2880942    10.6   111   45.0   25954
+Wgwarrca   damage              1269383  Heroic Strike                2725003    10.0    27   44.4  100926     23         0.0       24.1
+Wgwarrca   damage               445579  Slayer's Strike              2636252     9.7    37   35.1   71250               10.2       93.1
+Wgwarrca   damage               446005  Reap the Storm               1800855     6.6    25   40.0   72034                0.0       20.7
+Wgwarrca   damage                50622  Bladestorm                   1158403     4.2    42   45.2   27581
+Wgwarrca   damage               262115  Deep Wounds                  1010541     3.7   183   47.0    5522                0.0       10.3
+Wgwarrca   damage                 1464  Slam                         1003496     3.7    22   50.0   45613     22
+Wghuntca   damage               186270  Raptor Strike                2452222    23.2    79   29.1   31041     79        20.1      100.0
+Wghuntca   damage  pet 42722    259277  Kill Command                 2439753    23.0    51   39.2   47838
+Wghuntca   damage                    0  Melee                        2205427    20.8   107   35.5   20611
+Wghuntca   damage              1261215  Boomstick                    1140413    10.8    22   40.9   51837                0.0       40.0
+Wghuntca   damage               265157  Wildfire Bomb                 795156     7.5    20   40.0   39758
+Wghuntca   damage               269747  Wildfire Bomb                 484503     4.6   113   26.5    4288
+Wghuntca   damage  pet 42722     17253  Bite                          444804     4.2    52   38.5    8554     58
+Wghuntca   damage              1266081  Moonlight Chakram             329725     3.1    21   23.8   15701
+Wghuntca   damage  pet 42722         0  Melee                         294274     2.8    83   28.9    3545
+Wgdruidca  damage               194153  Starfire                     9720814    50.2   141   41.8   68942    123        14.2       59.1
+Wgdruidca  damage                78674  Starsurge                    5498734    28.4    54   16.7  101828     54        27.1       95.5
+Wgdruidca  damage               164812  Moonfire                     2249935    11.6   207   27.5   10869
+Wgdruidca  damage               164815  Sunfire                       853654     4.4   104   26.9    8208                7.5       54.5
+Wgdruidca  damage               202497  Shooting Stars                612254     3.2    38   28.9   16112     39         8.4       77.3
+Wgdruidca  damage               394047  Goldrinn's Fang               442757     2.3    19   15.8   23303
+Wgdruidca  heal                 474683  Aessina's Renewal             615184   100.0     8    0.0   76898                0.0       20.0
+Wgmageca   damage                 7268  Arcane Missiles              9732486    31.1   289   23.5   33676               33.4      100.0
+Wgmageca   damage              1295924  Prismatic Bolt               8727331    27.9    22   31.8  396697     22        15.4      100.0
+Wgmageca   damage                44425  Arcane Barrage               4421860    14.1    54   11.1   81886     46        21.1      100.0
+Wgmageca   damage                30451  Arcane Blast                 2975730     9.5    40   22.5   74393     39         7.7       63.8
+Wgmageca   damage               153640  Arcane Orb                   1874243     6.0    70   31.4   26775
+Wgmageca   damage               449569  Meteorite                    1031900     3.3   142   22.5    7267                5.7       61.7
+Wgmageca   damage              1295939  Prismatic Bolt                862230     2.8     5   40.0  172446
+Wgmageca   damage               210833  Touch of the Magi             666736     2.1     1    0.0  666736                6.4       63.8
+Wgmageca   damage               450499  Arcane Barrage                317467     1.0    24    0.0   13228
+Wgmageca   damage               450421  Greater Pyroblast             276180     0.9     6    0.0   46030
+Andersca   damage               117418  Fists of Fury               11647910    34.3   179   38.5   65072
+Andersca   damage               185099  Rising Sun Kick              5619648    16.5    39   59.0  144094
+Andersca   damage               451839  Dual Threat                  2423611     7.1    20   50.0  121181                8.2       64.3
+Andersca   damage               100784  Blackout Kick                2020695     5.9    43   32.6   46993     43         8.3       64.3
+Andersca   damage               107270  Spinning Crane Kick          2001695     5.9    48   35.4   41702                0.0       28.6
+Andersca   damage               100780  Tiger Palm                   1689072     5.0    54   24.1   31279     54         0.0       21.4
+Andersca   damage                    0  Melee                        1436896     4.2    84   42.9   17106
+Andersca   damage               158221  Whirling Dragon Punch        1361138     4.0    36   38.9   37809
+Andersca   damage               322109  Touch of Death               1250792     3.7     2    0.0  625396      2         0.0       14.3
+Andersca   damage               228649  Blackout Kick                1024436     3.0    81   34.6   12647
+Argyllca   damage               117014  Elemental Blast              7838586    23.5    36   38.9  217738     27        17.9       89.5
+Argyllca   damage               188196  Lightning Bolt               6408907    19.2    82   54.9   78157     82        17.4      100.0
+Argyllca   damage               285452  Lava Burst                   4196260    12.6    62  100.0   67682
+Argyllca   damage  pet 221177   447419  Lava Burst                   3370401    10.1   149  100.0   22620
+Argyllca   damage               120588  Elemental Blast Overload     2967799     8.9    25   64.0  118712
+Argyllca   damage               188389  Flame Shock                  2074971     6.2   214   50.5    9696                0.0       42.1
+Argyllca   damage                45284  Lightning Bolt Overload      1879439     5.6   114   66.7   16486
+Argyllca   damage               285466  Lava Burst Overload          1542470     4.6    68  100.0   22683
+Argyllca   damage  pet 77942    269005  Stormfury                     588511     1.8    19   31.6   30974
+Argyllca   damage               170379  Earthen Rage                  571360     1.7   113   46.9    5056
+Joelca     damage              1259790  Unstable Affliction          5612922    23.7   185   34.6   30340     49        17.7       87.5
+Joelca     damage               445474  Wither                       3971044    16.8   254   35.0   15634
+Joelca     damage                  980  Agony                        3880202    16.4   209   31.6   18566     15        14.0      100.0
+Joelca     damage               445736  Blackened Soul               2483047    10.5   124   26.6   20025
+Joelca     damage              1278047  Wrath of Nathreza            2085836     8.8    14   42.9  148988                0.0       25.0
+Joelca     damage                48181  Haunt                        1994563     8.4    13   53.8  153428     13        11.2      100.0
+Joelca     damage                  686  Shadow Bolt                  1517671     6.4    60   30.0   25295     61         0.0       12.5
+Joelca     damage              1261153  Malefic Grasp                1073006     4.5    50   36.0   21460     20         0.0       12.5
+Joelca     damage              1257065  Dark Harvest                  510198     2.2     9   33.3   56689
+Joelca     damage               446285  Malevolence                   315241     1.3     5   20.0   63048
+Gunnarca   damage               383328  Final Verdict                5678829    24.1    79   36.7   71884     79        17.6      100.0
+Gunnarca   damage               431380  Dawnlight                    4176685    17.7   164   47.6   25468
+Gunnarca   damage               408385  Crusading Strikes            3040216    12.9   168   35.7   18097                9.0       83.0
+Gunnarca   damage              1306923  Divine Arbiter               2943753    12.5    21   38.1  140179                0.0       49.1
+Gunnarca   damage                20271  Judgment                     1413427     6.0    30   16.7   47114     28         0.0        1.9
+Gunnarca   damage                24275  Hammer of Wrath              1302175     5.5    21   57.1   62008     17         0.0        3.8
+Gunnarca   damage                53385  Divine Storm                 1187059     5.0    25   60.0   47482     18         0.0       22.6
+Gunnarca   damage               184575  Blade of Justice             1176808     5.0    41   41.5   28703     42        14.4       98.1
+Gunnarca   damage               383346  Expurgation                  1156320     4.9   119   33.6    9717     49
+Gunnarca   damage               403695  Truth's Wake                  345192     1.5    26   73.1   13277
+Korbanca   damage                  585  Smite                        1430701    34.9    86   24.4   16636     86        13.0       75.0
+Korbanca   damage                47666  Penance                      1049534    25.6   108   20.4    9718
+Korbanca   damage               447448  Entropic Rift                 687454    16.8   228   22.4    3015    229
+Korbanca   damage                 8092  Mind Blast                    618314    15.1    13   15.4   47563     13         1.4       50.0
+Korbanca   damage                  589  Shadow Word: Pain             238354     5.8    74   25.7    3221      5         9.9       87.5
+Korbanca   damage                32379  Shadow Word: Death             70047     1.7     2   50.0   35024      2
+Korbanca   absorb              1253593  Void Shield                  6588897    49.0   780    0.0    8447      5        21.8      100.0
+Korbanca   absorb                   17  Power Word: Shield           2565451    19.1   237    0.0   10825     29         0.0       25.0
+Korbanca   heal                 194509  Power Word: Radiance         1720922    12.8    70   41.4   24585     14         8.1      100.0
+Korbanca   heal                  81751  Atonement                    1404672    10.4   442    0.0    3178    497        42.6      100.0
+Elrondca   damage                    0  Melee                        1616931    28.0   213   37.6    7591
+Elrondca   damage               228478  Soul Cleave                  1003917    17.4    72   29.2   13943
+Elrondca   damage               225919  Fracture                      607173    10.5    66   31.8    9200
+Elrondca   damage               225921  Fracture                      552238     9.6    65   23.1    8496
+Elrondca   damage               389860  Sigil of Spite                538628     9.3     5   40.0  107726      4
+Elrondca   damage               258922  Immolation Aura               497952     8.6   196   37.2    2541
+Elrondca   damage               212105  Fel Devastation               377125     6.5    82   32.9    4599
+Elrondca   damage               204598  Sigil of Flame                308908     5.3    45   37.8    6865      8
+Elrondca   damage               213243  Felblade                      118415     2.1    12   16.7    9868
+Elrondca   damage               204021  Fiery Brand                    81312     1.4     2   50.0   40656      2
+Keelorca   damage              1246949  Shatter                     12619417    56.0   764   39.5   16518               26.3      100.0
+Keelorca   damage               228598  Ice Lance                    3492738    15.5   166   27.1   21041
+Keelorca   damage               228600  Glacial Spike                3281085    14.6    15   20.0  218739
+Keelorca   damage               205021  Ray of Frost                 3147694    14.0    34   35.3   92579      5        11.7       83.3
+Keelorca   absorb                11426  Ice Barrier                   344275   100.0    10    0.0   34428      1        91.4       89.7
+Maddoxca   damage                86392  Main Gauche                  4202378    24.7   273   41.4   15393               14.7       80.0
+Maddoxca   damage                 2098  Dispatch                     3884732    22.9    77   45.5   50451     77        12.7      100.0
+Maddoxca   damage                    0  Melee                        3446230    20.3   357   53.8    9653
+Maddoxca   damage               185763  Pistol Shot                  3036356    17.9   150   70.0   20242     50         8.9       80.0
+Maddoxca   damage               193315  Sinister Strike               966955     5.7    82   46.3   11792     83         0.0       20.0
+Maddoxca   damage               315341  Between the Eyes              659120     3.9     6   50.0  109853      6        11.4       80.0
+Maddoxca   damage               197834  Sinister Strike               610372     3.6    49   55.1   12457
+Maddoxca   damage                 8680  Wound Poison                  183828     1.1   275   38.2     668
+Benesca    damage               383328  Final Verdict                5582610    22.4    81   37.0   68921     82        17.6      100.0
+Benesca    damage              1306923  Divine Arbiter               4193126    16.8    32   25.0  131035                0.0       49.1
+Benesca    damage               431380  Dawnlight                    3844747    15.4   165   41.2   23301
+Benesca    damage               408385  Crusading Strikes            2916467    11.7   163   36.8   17892                9.0       83.0
+Benesca    damage                20271  Judgment                     1498974     6.0    21   52.4   71380     21         0.0        1.9
+Benesca    damage               383346  Expurgation                  1453728     5.8   122   41.8   11916     62
+Benesca    damage               184575  Blade of Justice             1422464     5.7    48   43.8   29635     49        14.4       98.1
+Benesca    damage                24275  Hammer of Wrath              1376740     5.5    22   59.1   62579     17         0.0        3.8
+Benesca    damage                53385  Divine Storm                 1344827     5.4    37   37.8   36347     29         0.0       22.6
+Benesca    damage               255937  Wake of Ashes                 306936     1.2     8   50.0   38367      8
+Gregoryca  damage               185358  Arcane Shot                  4444116    21.3    73   58.9   60878     73         0.0       43.8
+Gregoryca  damage                19434  Aimed Shot                   4032054    19.4    29   65.5  139036     29        20.1       93.8
+Gregoryca  damage                   75  Auto Shot                    3134934    15.1    87   72.4   36034      2         0.0       37.5
+Gregoryca  damage               257045  Rapid Fire                   2716702    13.0   145   58.6   18736    145        13.4      100.0
+Gregoryca  damage               212431  Explosive Shot               2516560    12.1    40   80.0   62914      8        11.7       87.5
+Gregoryca  damage               269576  Master Marksman              1480538     7.1    53    0.0   27935    197         2.4       50.0
+Gregoryca  damage                56641  Steady Shot                  1247850     6.0    25   48.0   49914     25         0.0        6.2
+Gregoryca  damage                53351  Kill Shot                    1105351     5.3     8   75.0  138169      9
+Gregoryca  damage  pet 42717     17253  Bite                           94011     0.5    22   45.5    4273     24
+Gregoryca  damage  pet 42717         0  Melee                          51404     0.2    29   48.3    1773
+
+Deaths
+no rows
+
+Encounter notes (boss script lines, raid cooldowns)
+t     key           value  text
+0:00  cooldown    80353.0  Wgmageca (dps) Time Warp
+0:00  cooldown    19574.0  Kevynca (dps) Bestial Wrath
+0:00  cooldown    31884.0  Benesca (dps) Avenging Wrath
+0:00  cooldown   288613.0  Gregoryca (dps) Trueshot
+0:00  cooldown   375087.0  Kozalca (dps) Dragonrage
+0:00  cooldown    31884.0  Gunnarca (dps) Avenging Wrath
+0:00  cooldown   187827.0  Elrondca (tank) Metamorphosis
+0:00  cooldown   102560.0  Sarsamca (dps) Incarnation: Chosen of Elune
+0:00  cooldown   102560.0  Wgdruidca (dps) Incarnation: Chosen of Elune
+0:00  cooldown     1719.0  Hrwarrca (dps) Recklessness
+0:00  cooldown   446035.0  Hrwarrca (dps) Bladestorm
+0:01  cooldown   370553.0  Kozalca (dps) Tip the Scales
+0:01  cooldown   114050.0  Argyllca (dps) Ascendance
+0:01  cooldown   107574.0  Halseyca (tank) Avatar
+0:05  cooldown   443028.0  Jaysonca (healer) Celestial Conduit
+0:06  cooldown    42650.0  Morgrenca (dps) Army of the Dead
+0:06  cooldown    13750.0  Maddoxca (dps) Adrenaline Rush
+0:06  cooldown   107574.0  Wgwarrca (dps) Avatar
+0:06  cooldown   205180.0  Yvesca (dps) Summon Darkglare
+0:06  cooldown   205180.0  Joelca (dps) Summon Darkglare
+0:07  cooldown  1249625.0  Andersca (dps) Zenith
+0:10  cooldown    51690.0  Maddoxca (dps) Killing Spree
+0:15  cooldown   386071.0  Halseyca (tank) Disrupting Shout
+0:16  cooldown   357210.0  Kozalca (dps) Deep Breath
+0:20  cooldown      871.0  Halseyca (tank) Shield Wall
+0:20  cooldown    79206.0  Argyllca (dps) Spiritwalker's Grace
+0:20  cooldown    33206.0  Korbanca (healer) Pain Suppression
+0:20  cooldown      633.0  Fanleyca (healer) Lay on Hands
+0:22  cooldown    33206.0  Korbanca (healer) Pain Suppression
+0:24  cooldown   123904.0  Andersca (dps) Invoke Xuen, the White Tiger
+0:25  cooldown   443028.0  Andersca (dps) Celestial Conduit
+0:25  cooldown   446035.0  Wgwarrca (dps) Bladestorm
+0:27  cooldown  1250646.0  Wghuntca (dps) Takedown
+0:27  cooldown   365350.0  Wgmageca (dps) Arcane Surge
+0:30  cooldown    19574.0  Kevynca (dps) Bestial Wrath
+0:35  cooldown     1719.0  Hrwarrca (dps) Recklessness
+0:57  cooldown   107574.0  Halseyca (tank) Avatar
+1:00  cooldown    31884.0  Benesca (dps) Avenging Wrath
+1:00  cooldown    19574.0  Kevynca (dps) Bestial Wrath
+1:00  cooldown    31884.0  Gunnarca (dps) Avenging Wrath
+1:01  cooldown   322109.0  Andersca (dps) Touch of Death
+1:06  cooldown    31884.0  Fanleyca (healer) Avenging Wrath
+1:06  cooldown   102560.0  Sarsamca (dps) Incarnation: Chosen of Elune
+1:06  cooldown   102560.0  Wgdruidca (dps) Incarnation: Chosen of Elune
+1:14  cooldown   388615.0  Jaysonca (healer) Restoral
+1:15  cooldown     1719.0  Hrwarrca (dps) Recklessness
+1:17  cooldown  1277933.0  Maddoxca (dps) Preparation
+1:31  cooldown    19574.0  Kevynca (dps) Bestial Wrath
+1:31  cooldown   446035.0  Hrwarrca (dps) Bladestorm
+1:35  cooldown   443028.0  Jaysonca (healer) Celestial Conduit
+1:36  cooldown   107574.0  Wgwarrca (dps) Avatar
+1:36  cooldown    42650.0  Morgrenca (dps) Army of the Dead
+1:37  cooldown  1249625.0  Andersca (dps) Zenith
+1:55  cooldown   107574.0  Halseyca (tank) Avatar
+1:55  cooldown   446035.0  Wgwarrca (dps) Bladestorm
+1:56  cooldown   123904.0  Andersca (dps) Invoke Xuen, the White Tiger
+1:57  cooldown   443028.0  Andersca (dps) Celestial Conduit
+1:57  cooldown     1719.0  Hrwarrca (dps) Recklessness
+1:58  cooldown  1250646.0  Wghuntca (dps) Takedown
+2:00  cooldown   375087.0  Kozalca (dps) Dragonrage
+2:00  cooldown   288613.0  Gregoryca (dps) Trueshot
+2:00  cooldown    31884.0  Benesca (dps) Avenging Wrath
+2:00  cooldown    31884.0  Gunnarca (dps) Avenging Wrath
+2:01  cooldown    19574.0  Kevynca (dps) Bestial Wrath
+2:02  cooldown   114050.0  Argyllca (dps) Ascendance
+2:04  cooldown   365350.0  Wgmageca (dps) Arcane Surge
+2:07  cooldown   205180.0  Joelca (dps) Summon Darkglare
+2:10  cooldown   205180.0  Yvesca (dps) Summon Darkglare
+2:16  cooldown   370553.0  Kozalca (dps) Tip the Scales
+2:24  cooldown    79206.0  Argyllca (dps) Spiritwalker's Grace
+2:32  cooldown   322109.0  Andersca (dps) Touch of Death
+2:32  cooldown    19574.0  Kevynca (dps) Bestial Wrath
+2:34  cooldown   363534.0  Zenetca (healer) Rewind
+2:39  cooldown     1719.0  Hrwarrca (dps) Recklessness
+2:40  cooldown    98008.0  Agdemca (healer) Spirit Link Totem
+2:47  cooldown    31821.0  Fanleyca (healer) Aura Mastery
+2:48  cooldown   109304.0  Kevynca (dps) Exhilaration
+2:54  cooldown    51690.0  Maddoxca (dps) Killing Spree
+2:55  cooldown   107574.0  Halseyca (tank) Avatar
+2:58  cooldown   357210.0  Kozalca (dps) Deep Breath
+3:00  cooldown    31884.0  Benesca (dps) Avenging Wrath
+3:00  cooldown    31884.0  Gunnarca (dps) Avenging Wrath
+3:02  cooldown   446035.0  Hrwarrca (dps) Bladestorm
+3:02  cooldown    19574.0  Kevynca (dps) Bestial Wrath
+3:06  cooldown    31884.0  Fanleyca (healer) Avenging Wrath
+3:06  cooldown   102560.0  Sarsamca (dps) Incarnation: Chosen of Elune
+3:06  cooldown  1249625.0  Andersca (dps) Zenith
+3:06  cooldown    13750.0  Maddoxca (dps) Adrenaline Rush
+3:06  cooldown   107574.0  Wgwarrca (dps) Avatar
+3:07  cooldown   102560.0  Wgdruidca (dps) Incarnation: Chosen of Elune
+3:07  cooldown    42650.0  Morgrenca (dps) Army of the Dead
+3:12  cooldown     1719.0  Hrwarrca (dps) Recklessness
+3:16  cooldown   443028.0  Jaysonca (healer) Celestial Conduit
+3:25  cooldown   446035.0  Wgwarrca (dps) Bladestorm
+3:27  cooldown   123904.0  Andersca (dps) Invoke Xuen, the White Tiger
+3:28  cooldown   443028.0  Andersca (dps) Celestial Conduit
+3:28  cooldown  1250646.0  Wghuntca (dps) Takedown
+3:33  cooldown    19574.0  Kevynca (dps) Bestial Wrath
+3:38  cooldown   365350.0  Wgmageca (dps) Arcane Surge
+3:42  cooldown     1719.0  Hrwarrca (dps) Recklessness
+3:47  cooldown   107574.0  Halseyca (tank) Avatar
+
+Encounter note counts
+key         n
+cooldown  101
+
+Targets
+ entry  name                max_health  health_lost  damage_all  damage_players  players%  all/lost  killed
+257911  Zul'jan              132120536    132120536   344834576       320628350      93.0       2.6       1
+259854  Hex Lord Malacrass   109720784    109720784   196509899       133927009      68.2       1.8       1
+260474  Axegrinder              185262       185262      185262          185262     100.0       1.0       1
+260474  Axegrinder              185262       185262      185262          185262     100.0       1.0       1
+260474  Axegrinder              185262       185262      185262          185262     100.0       1.0       1
+260474  Axegrinder              185262       185262      185262          185262     100.0       1.0       1
+260474  Axegrinder              185262       185262      185262          185262     100.0       1.0       1
+
+check: health lost over the targets 242767630, damage_all 542270785, damage_players 455481669; player damage rows (amount only, absorbs and overkill excluded) 455481669
+reference: Warcraft Logs encounter 3429 difficulty 1, 30 kill fights; 2 live queries, 91 cached; 1.0 points
+(times PST (America/Los_Angeles; --utc for UTC); the rows: tools/telemetry/telemetry i1713 encounter 1 --json)
