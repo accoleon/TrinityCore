@@ -5130,13 +5130,25 @@ bool BotQuestMgr::CreditStepQuestSmartGossip(Player* bot, State& state, BotGuide
                     laterRow = true;
                     break;
                 }
-                if (elsewhere && laterRow)
+                // A bound row passes only alone in its group: the group's other rows still have their own work.
+                bool loneBound = true;
+                if (step.Bound && state.Step < state.Route->Steps.size())
+                {
+                    auto groupRow = [&](uint32 i) { return i < state.Route->Steps.size() && state.Route->Steps[i].Bound
+                        && state.Route->Steps[i].Order == step.Order; };
+                    loneBound = !(state.Step > 0 && groupRow(state.Step - 1)) && !groupRow(state.Step + 1);
+                }
+                if (elsewhere && laterRow && loneBound)
                 {
                     GuideEv("step", "skipped", bot, state).Str("guide", state.Route->Key).UInt("zygor_step", step.Order)
                         .Str("action", ActionName(step.Action)).Str("kind", "talk_credit_elsewhere").UInt("quest", questId).UInt("entry", npc->GetEntry())
                         .UInt("objective", own->ID).UInt("credit_entry", uint32(own->ObjectID))
                         .Int("credit_source", sources->second.front().second).Emit();
-                    Advance(bot, state);
+                    // A bound row's Advance holds it until its objective is done; the talk passes its group itself.
+                    if (step.Bound)
+                        AdvancePastBoundGroup(bot, state);
+                    else
+                        Advance(bot, state);
                 }
             }
     }
