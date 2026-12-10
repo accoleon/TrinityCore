@@ -123,6 +123,13 @@ void WorldSession::HandleDFGetJoinStatus(WorldPackets::LFG::DFGetJoinStatus& /*d
     ObjectGuid guid = GetPlayer()->GetGUID();
     lfg::LfgUpdateData updateData = sLFGMgr->GetLfgStatus(guid);
 
+    // A player inside the finder's dungeon has no queue to restore: the proposal's
+    // REMOVED_FROM_QUEUE already closed it, and the party update's LfgInfos carries the
+    // in-dungeon state. A status with Joined set here re-opens the client's queue
+    // ("You are now queued in the ...") after every zone-in.
+    if (updateData.state == lfg::LFG_STATE_DUNGEON || updateData.state == lfg::LFG_STATE_FINISHED_DUNGEON)
+        return;
+
     if (GetPlayer()->GetGroup())
     {
         SendLfgUpdateStatus(updateData, true);
