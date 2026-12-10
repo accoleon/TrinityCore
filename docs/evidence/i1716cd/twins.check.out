@@ -1,0 +1,4 @@
+PASS  1  db  1 == 1  SELECT COUNT(*) FROM spell_script_names WHERE spell_id = 100
+PASS  2  log  1 >= 1  PriestDiscipline: Twins of the Sun Priestess 373466 of Korba
+PASS  3  log  0 == 0  PriestDiscipline: Twins of the Sun Priestess .*: not applied
+check: 3 passed, 0 failed
