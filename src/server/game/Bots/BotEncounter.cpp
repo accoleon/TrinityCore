@@ -25,8 +25,18 @@
 #include "Group.h"
 #include "Player.h"
 #include "SpellAuras.h"
+#include "BotAI.h"
+#include "BotLfgMgr.h"
+#include "BotRotationMgr.h"
+#include "Log.h"
+#include "ObjectAccessor.h"
+#include "SpellInfo.h"
+#include "SpellMgr.h"
+#include "Timer.h"
 #include <algorithm>
 #include <cmath>
+#include <list>
+#include <map>
 #include <mutex>
 #include <unordered_map>
 
@@ -66,7 +76,15 @@ namespace
                 { 10.0f, float(M_PI), 28.0f, 23.0f, 1.22f, 0.87f },
                 { 1287434, 30.0f, 30.0f, 8.0f, 1292899, 5100, 8000 },
                 { { 259927, 1284103, 30.0f } },
-                { { 1285681, 28000, 40000 }, { 1295124, 28000, 40000 }, { 1299673, 28000, 40000 } }
+                { { 1285681, 28000, 40000 }, { 1295124, 28000, 40000 }, { 1299673, 28000, 40000 } },
+                // The walking Restless Amani: a grip pulls one away from the well (never onto the ranged stand), then the
+                // damage dealers stun it (no stun on a diminished add), root it and slow it.
+                {
+                    { Tactic::Grip, TacticTarget::WalkingAddGrip, TACTIC_ROLE_TANK | TACTIC_ROLE_DAMAGE },
+                    { Tactic::Stun, TacticTarget::WalkingAdd, TACTIC_ROLE_DAMAGE },
+                    { Tactic::Root, TacticTarget::WalkingAdd, TACTIC_ROLE_DAMAGE },
+                    { Tactic::Slow, TacticTarget::WalkingAdd, TACTIC_ROLE_DAMAGE }
+                }
             },
             // The Twin Fangs (The Venomous Abyss): Vexhul and Ithraz. The three Spawn of Vexhul that Venomous Emergence
             // calls spit Corrosive Spit lines at players until they die. Ithraz's Stone Breaker slams its tank three
@@ -566,5 +584,325 @@ void NoteCarriedEnd(Player* bearer, uint32 auraId)
     float const radius = BotHazard::GetAreaSpellRadius(policy->Carried.BurstSpell, boss);
     BotHazard::NotePendingImpact(boss, bearer->GetPositionX(), bearer->GetPositionY(), radius, policy->Carried.BurstSpell,
         policy->Carried.BurstDelayMs + 300);
+}
+
+Unit* WalkingAddGripTarget(Player* bot)
+{
+    constexpr float GripRangeYd = 30.0f;
+    constexpr float GripGainYd = 5.0f;
+    constexpr float GripSeconds = 8.0f;
+    constexpr float GripClearYd = 10.0f;
+    Creature* boss = nullptr;
+    Policy const* const policy = ActivePolicy(bot, &boss);
+    if (!policy || policy->SpreadAdds.empty() || !bot->IsInCombat())
+        return nullptr;
+    Position const home = boss->GetHomePosition();
+    float const botYd = bot->GetExactDist2d(home);
+    if (Group* const group = bot->GetGroup())
+        for (GroupReference const& reference : group->GetMembers())
+            if (Player* const member = reference.GetSource(); member && member != bot && member->IsAlive()
+                && member->GetMap() == bot->GetMap() && !sBotLfgMgr->IsPartyTank(member)
+                && BotAI::ResolveCombatPosture(member) != BotAI::CombatPosture::Melee && member->GetExactDist2d(bot) <= GripClearYd)
+                return nullptr;
+    Creature* best = nullptr;
+    float bestYd = 0.0f;
+    for (uint32 entry : policy->SpreadAdds)
+    {
+        std::list<Creature*> found;
+        bot->GetCreatureListWithEntryInGrid(found, entry, GripRangeYd);
+        for (Creature* add : found)
+        {
+            if (!IsWalkingSpreadAdd(add) || add->GetAuraEffectsByType(SPELL_AURA_SCHOOL_ABSORB).empty()
+                || !bot->IsValidAttackTarget(add) || !bot->IsWithinLOSInMap(add))
+                continue;
+            float const addYd = add->GetExactDist2d(home);
+            float const speed = add->GetSpeed(add->IsWalking() ? MOVE_WALK : MOVE_RUN);
+            if (botYd - addYd < GripGainYd || speed <= 0.0f || addYd / speed > GripSeconds)
+                continue;
+            if (!best || addYd < bestYd)
+            {
+                best = add;
+                bestYd = addYd;
+            }
+        }
+    }
+    return best;
+}
+
+namespace
+{
+    /// One ability a class answers a tactic verb with. The lists are the class's own control spells; which verb a spell
+    /// does is read from its spell data at load (`SpellDoesTactic`), so a listed spell the data does not back is dropped
+    /// with an error line.
+    struct TacticAbility
+    {
+        Tactic Verb;
+        uint8 Class;
+        uint32 SpellId;
+        // The specializations that use it (empty: every specialization of the class that knows it).
+        std::vector<uint32> Specs;
+        // The verb is done by the spell's script, not its data (Death Grip's dummy, Storm Bolt's stun, Intimidation's pet command).
+        bool Scripted = false;
+    };
+
+    /// Whether the spell (or a spell it triggers) slows, roots, stuns, knocks back or pulls its target, by its mechanics,
+    /// its aura types and its effects.
+    bool SpellDoesTactic(SpellInfo const* info, Tactic verb, uint8 depth = 0)
+    {
+        if (!info)
+            return false;
+        uint64 const mechanics = info->GetAllEffectsMechanicMask();
+        switch (verb)
+        {
+            case Tactic::Slow: if (mechanics & (UI64LIT(1) << MECHANIC_SNARE)) return true; break;
+            case Tactic::Root: if (mechanics & (UI64LIT(1) << MECHANIC_ROOT)) return true; break;
+            case Tactic::Stun: if (mechanics & (UI64LIT(1) << MECHANIC_STUN)) return true; break;
+            case Tactic::Grip: if (mechanics & (UI64LIT(1) << MECHANIC_GRIP)) return true; break;
+            default: break;
+        }
+        for (SpellEffectInfo const& effect : info->GetEffects())
+        {
+            if (effect.IsAura())
+            {
+                AuraType const aura = effect.ApplyAuraName;
+                if ((verb == Tactic::Slow && aura == SPELL_AURA_MOD_DECREASE_SPEED)
+                    || (verb == Tactic::Root && (aura == SPELL_AURA_MOD_ROOT || aura == SPELL_AURA_MOD_ROOT_2))
+                    || (verb == Tactic::Stun && (aura == SPELL_AURA_MOD_STUN || aura == SPELL_AURA_MOD_STUN_DISABLE_GRAVITY)))
+                    return true;
+            }
+            if (verb == Tactic::Knockback && (effect.IsEffect(SPELL_EFFECT_KNOCK_BACK) || effect.IsEffect(SPELL_EFFECT_KNOCK_BACK_DEST)))
+                return true;
+            if (verb == Tactic::Grip && (effect.IsEffect(SPELL_EFFECT_PULL_TOWARDS) || effect.IsEffect(SPELL_EFFECT_PULL_TOWARDS_DEST)))
+                return true;
+            if (depth < 2 && effect.TriggerSpell && effect.TriggerSpell != info->Id
+                && SpellDoesTactic(sSpellMgr->GetSpellInfo(effect.TriggerSpell, DIFFICULTY_NONE), verb, depth + 1))
+                return true;
+        }
+        return false;
+    }
+
+    std::vector<TacticAbility> const& TacticTable()
+    {
+        static std::vector<TacticAbility> const table = []
+        {
+            std::vector<TacticAbility> const listed =
+            {
+                // Grip
+                { Tactic::Grip, CLASS_DEATH_KNIGHT, 49576, { }, true },          // Death Grip
+                // Stun
+                { Tactic::Stun, CLASS_PALADIN, 853, { } },                       // Hammer of Justice
+                { Tactic::Stun, CLASS_WARRIOR, 107570, { }, true },              // Storm Bolt (its stun is the script's 132169)
+                { Tactic::Stun, CLASS_MONK, 119381, { } },                       // Leg Sweep
+                { Tactic::Stun, CLASS_DRUID, 5211, { } },                        // Mighty Bash
+                { Tactic::Stun, CLASS_DEATH_KNIGHT, 221562, { } },               // Asphyxiate
+                { Tactic::Stun, CLASS_DEMON_HUNTER, 179057, { } },               // Chaos Nova
+                { Tactic::Stun, CLASS_HUNTER, 19577, { 253 }, true },            // Intimidation (Beast Mastery)
+                // Root
+                { Tactic::Root, CLASS_DRUID, 102359, { } },                      // Mass Entanglement
+                { Tactic::Root, CLASS_DRUID, 339, { } },                         // Entangling Roots
+                { Tactic::Root, CLASS_MAGE, 122, { } },                          // Frost Nova
+                // Slow
+                { Tactic::Slow, CLASS_WARRIOR, 1715, { } },                      // Hamstring
+                { Tactic::Slow, CLASS_WARRIOR, 12323, { } },                     // Piercing Howl
+                { Tactic::Slow, CLASS_HUNTER, 5116, { } },                       // Concussive Shot
+                { Tactic::Slow, CLASS_HUNTER, 195645, { 255 } },                 // Wing Clip (Survival)
+                { Tactic::Slow, CLASS_MAGE, 31589, { } },                        // Slow
+                { Tactic::Slow, CLASS_SHAMAN, 196840, { } },                     // Frost Shock
+                { Tactic::Slow, CLASS_DEATH_KNIGHT, 45524, { } },                // Chains of Ice
+                { Tactic::Slow, CLASS_MONK, 116095, { } },                       // Disable
+                { Tactic::Slow, CLASS_WARLOCK, 334275, { } },                    // Curse of Exhaustion
+                { Tactic::Slow, CLASS_PALADIN, 183218, { } },                    // Hand of Hindrance
+                // Knockback
+                { Tactic::Knockback, CLASS_DRUID, 132469, { } },                 // Typhoon
+                { Tactic::Knockback, CLASS_SHAMAN, 51490, { } },                 // Thunderstorm
+                { Tactic::Knockback, CLASS_EVOKER, 357214, { } },                // Wing Buffet
+            };
+            std::vector<TacticAbility> kept;
+            for (TacticAbility const& ability : listed)
+            {
+                SpellInfo const* const info = sSpellMgr->GetSpellInfo(ability.SpellId, DIFFICULTY_NONE);
+                if (!info)
+                {
+                    TC_LOG_ERROR("misc", "BotEncounter: tactic {} spell {} is not in the spell data; dropped", TacticName(ability.Verb), ability.SpellId);
+                    continue;
+                }
+                if (!ability.Scripted && !SpellDoesTactic(info, ability.Verb))
+                {
+                    TC_LOG_ERROR("misc", "BotEncounter: tactic {} spell {} does not do it by its spell data; dropped", TacticName(ability.Verb),
+                        ability.SpellId);
+                    continue;
+                }
+                kept.push_back(ability);
+            }
+            TC_LOG_INFO("server.loading", ">> Loaded {} of {} bot tactic abilities", kept.size(), listed.size());
+            return kept;
+        }();
+        return table;
+    }
+
+    struct TacticClaim
+    {
+        ObjectGuid Holder;
+        uint32 ExpireMs = 0;
+    };
+
+    std::mutex& TacticMutex()
+    {
+        static std::mutex mutex;
+        return mutex;
+    }
+    std::map<std::pair<ObjectGuid, uint8>, TacticClaim>& TacticClaims()
+    {
+        static std::map<std::pair<ObjectGuid, uint8>, TacticClaim> claims;
+        return claims;
+    }
+    std::map<ObjectGuid, ObjectGuid>& TacticTargets()
+    {
+        static std::map<ObjectGuid, ObjectGuid> targets;
+        return targets;
+    }
+
+    // How long a cast verb holds its target from the other members: the slow, root and knockback until their aura or
+    // move shows, the stun over its own length (the diminishing then holds it), the grip until the pull has landed.
+    uint32 TacticClaimMs(Tactic verb)
+    {
+        switch (verb)
+        {
+            case Tactic::Stun: return 6000;
+            case Tactic::Grip: return 5000;
+            default:           return 3000;
+        }
+    }
+
+    bool TacticClaimed(Unit const* target, Tactic verb)
+    {
+        std::lock_guard<std::mutex> lock(TacticMutex());
+        auto const it = TacticClaims().find({ target->GetGUID(), uint8(verb) });
+        return it != TacticClaims().end() && int32(it->second.ExpireMs - GameTime::GetGameTimeMS()) > 0;
+    }
+
+    /// Whether `target` still needs the verb: a stopped unit needs no slow or root, a stun waits out its diminishing.
+    bool TacticNeeded(Unit* target, Tactic verb)
+    {
+        bool const stunned = target->HasAuraType(SPELL_AURA_MOD_STUN) || target->HasAuraType(SPELL_AURA_MOD_STUN_DISABLE_GRAVITY);
+        bool const rooted = target->HasAuraType(SPELL_AURA_MOD_ROOT) || target->HasAuraType(SPELL_AURA_MOD_ROOT_2);
+        switch (verb)
+        {
+            case Tactic::Slow: return !stunned && !rooted && !target->HasAuraType(SPELL_AURA_MOD_DECREASE_SPEED);
+            case Tactic::Stun: return !stunned && target->GetDiminishing(DIMINISHING_STUN) == DIMINISHING_LEVEL_1;
+            default:           return !stunned && !rooted;
+        }
+    }
+}
+
+char const* TacticName(Tactic verb)
+{
+    switch (verb)
+    {
+        case Tactic::Slow:      return "slow";
+        case Tactic::Root:      return "root";
+        case Tactic::Stun:      return "stun";
+        case Tactic::Knockback: return "knockback";
+        case Tactic::Grip:      return "grip";
+        default:                return "unknown";
+    }
+}
+
+uint8 TacticRoleOf(Player* bot)
+{
+    if (sBotLfgMgr->IsPartyTank(bot))
+        return TACTIC_ROLE_TANK;
+    if (sBotRotationMgr->IsPartyHealer(bot))
+        return TACTIC_ROLE_HEALER;
+    return BotAI::ResolveCombatPosture(bot) == BotAI::CombatPosture::Melee ? TACTIC_ROLE_MELEE : TACTIC_ROLE_RANGED;
+}
+
+std::vector<uint32> TacticAbilities(Player const* bot, Tactic verb)
+{
+    std::vector<uint32> spells;
+    uint32 const spec = uint32(bot->GetPrimarySpecialization());
+    for (TacticAbility const& ability : TacticTable())
+        if (ability.Verb == verb && ability.Class == bot->GetClass()
+            && (ability.Specs.empty() || std::find(ability.Specs.begin(), ability.Specs.end(), spec) != ability.Specs.end()))
+            spells.push_back(ability.SpellId);
+    return spells;
+}
+
+Unit* TacticTargetFor(Player* bot, Policy const& policy, Creature* boss, TacticRule const& rule, float reachYd)
+{
+    auto const usable = [&](Unit* unit)
+    {
+        return unit && unit->IsAlive() && TacticNeeded(unit, rule.Verb) && !TacticClaimed(unit, rule.Verb)
+            && bot->GetDistance(unit) <= reachYd && bot->IsValidAttackTarget(unit) && bot->IsWithinLOSInMap(unit);
+    };
+    switch (rule.Target)
+    {
+        case TacticTarget::WalkingAddGrip:
+        {
+            Unit* const add = WalkingAddGripTarget(bot);
+            return usable(add) ? add : nullptr;
+        }
+        case TacticTarget::WalkingAdd:
+        {
+            Unit* const victim = bot->GetVictim();
+            if (IsWalkingSpreadAdd(victim) && usable(victim))
+                return victim;
+            if (!boss)
+                return nullptr;
+            Position const home = boss->GetHomePosition();
+            Creature* best = nullptr;
+            float bestYd = 0.0f;
+            for (uint32 entry : policy.SpreadAdds)
+            {
+                std::list<Creature*> found;
+                bot->GetCreatureListWithEntryInGrid(found, entry, reachYd + 10.0f);
+                for (Creature* add : found)
+                {
+                    if (!IsWalkingSpreadAdd(add) || !usable(add))
+                        continue;
+                    float const addYd = add->GetExactDist2d(home);
+                    if (!best || addYd < bestYd)
+                    {
+                        best = add;
+                        bestYd = addYd;
+                    }
+                }
+            }
+            return best;
+        }
+    }
+    return nullptr;
+}
+
+void ClaimTactic(Player const* bot, Unit const* target, Tactic verb)
+{
+    std::lock_guard<std::mutex> lock(TacticMutex());
+    uint32 const now = GameTime::GetGameTimeMS();
+    auto& claims = TacticClaims();
+    for (auto it = claims.begin(); it != claims.end();)
+        it = int32(it->second.ExpireMs - now) <= 0 ? claims.erase(it) : std::next(it);
+    claims[{ target->GetGUID(), uint8(verb) }] = { bot->GetGUID(), now + TacticClaimMs(verb) };
+}
+
+Unit* TacticTargetOf(Player const* bot)
+{
+    ObjectGuid guid;
+    {
+        std::lock_guard<std::mutex> lock(TacticMutex());
+        auto const it = TacticTargets().find(bot->GetGUID());
+        if (it == TacticTargets().end())
+            return nullptr;
+        guid = it->second;
+    }
+    return ObjectAccessor::GetUnit(*bot, guid);
+}
+
+void SetTacticTarget(Player const* bot, Unit const* target)
+{
+    std::lock_guard<std::mutex> lock(TacticMutex());
+    if (target)
+        TacticTargets()[bot->GetGUID()] = target->GetGUID();
+    else
+        TacticTargets().erase(bot->GetGUID());
 }
 }

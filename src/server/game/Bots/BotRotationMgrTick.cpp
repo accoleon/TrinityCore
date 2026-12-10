@@ -6466,6 +6466,9 @@ void BotRotationMgr::UpdateBot(Player* bot, uint32 /*diff*/)
         diag(6, "out of combat (the rotation's own in_combat gates decide)");
     // A pool wait whose rule did not hold (or cast) on this walk is over - another rule cast or the
     // rule stopped matching, or the fight ended.
+    // The engaged encounter's tactics (slow, stun, grip a walking add, ...) come before the spec's rotation.
+    if (inCombat && RunEncounterTactics(bot, debug))
+        return;
     BotRotationState& poolState = StateFor(bot);
     poolState.Pool.SeenThisTick = false;
     bool const acted = RunDslRotation(bot, *program, debug);
@@ -6473,6 +6476,88 @@ void BotRotationMgr::UpdateBot(Player* bot, uint32 /*diff*/)
         ClosePoolWait(bot, poolState, bot->IsInCombat() ? "rule_dropped" : "combat_end");
     if (!acted && inCombat && debug)
         NoteRotationIdle(bot, now);
+}
+
+namespace
+{
+    /// The one-rule program the tactic step casts `spellId` with: at `tactic_target`, or at the bot for a spell whose
+    /// area is round the bot. Parsed once per (spell, self) and kept for the server's life.
+    BotRotationDsl::Program const* TacticProgram(uint32 spellId, bool self)
+    {
+        static std::mutex mutex;
+        static std::map<std::pair<uint32, bool>, std::unique_ptr<BotRotationDsl::Program>> programs;
+        std::lock_guard<std::mutex> lock(mutex);
+        std::unique_ptr<BotRotationDsl::Program>& slot = programs[{ spellId, self }];
+        if (!slot)
+        {
+            slot = std::make_unique<BotRotationDsl::Program>();
+            std::string const text = Trinity::StringFormat("when knows({0}) and ready({0}) and affordable({0}) -> cast {0} {1}",
+                spellId, self ? "self" : "tactic_target");
+            std::string error;
+            if (!BotRotationDsl::Parse(text, *slot, error))
+            {
+                TC_LOG_ERROR("misc", "BotRotationMgr: tactic program '{}' does not parse: {}", text, error);
+                slot = std::make_unique<BotRotationDsl::Program>();
+            }
+        }
+        return slot->Empty() ? nullptr : slot.get();
+    }
+
+    /// The radius of the spell's area round its caster (0 when it has no such area or needs a target).
+    float CasterAreaRadius(SpellInfo const* info, Player* bot)
+    {
+        if (info->NeedsExplicitUnitTarget() || (info->GetExplicitTargetMask() & TARGET_FLAG_DEST_LOCATION))
+            return 0.0f;
+        float radius = 0.0f;
+        for (SpellEffectInfo const& effect : info->GetEffects())
+            if (effect.IsEffect() && effect.IsTargetingArea())
+                radius = std::max({ radius, effect.CalcRadius(bot, SpellTargetIndex::TargetA).Max,
+                    effect.CalcRadius(bot, SpellTargetIndex::TargetB).Max });
+        return radius;
+    }
+}
+
+bool BotRotationMgr::RunEncounterTactics(Player* bot, bool debug)
+{
+    Creature* boss = nullptr;
+    BotEncounter::Policy const* const policy = BotEncounter::ActivePolicy(bot, &boss);
+    if (!policy || policy->Tactics.empty())
+        return false;
+    uint8 const role = BotEncounter::TacticRoleOf(bot);
+    for (BotEncounter::TacticRule const& rule : policy->Tactics)
+    {
+        if (!(rule.Roles & role))
+            continue;
+        for (uint32 spellId : BotEncounter::TacticAbilities(bot, rule.Verb))
+        {
+            SpellInfo const* const info = sSpellMgr->GetSpellInfo(spellId, DIFFICULTY_NONE);
+            if (!info || !bot->HasSpell(spellId) || !bot->GetSpellHistory()->IsReady(info))
+                continue;
+            float const areaYd = CasterAreaRadius(info, bot);
+            bool const self = areaYd > 0.0f;
+            float const reachYd = self ? areaYd : info->GetMaxRange(false, bot);
+            Unit* const target = BotEncounter::TacticTargetFor(bot, *policy, boss, rule, reachYd);
+            if (!target)
+                continue;
+            BotRotationDsl::Program const* const program = TacticProgram(spellId, self);
+            if (!program)
+                continue;
+            BotEncounter::SetTacticTarget(bot, target);
+            bool const cast = RunDslRotation(bot, *program, debug);
+            BotEncounter::SetTacticTarget(bot, nullptr);
+            if (!cast)
+                continue;
+            BotEncounter::ClaimTactic(bot, target, rule.Verb);
+            FightSpan(BotEvent("Combat", "rotation", "cast").Bot(bot), bot).Str("what", "tactic")
+                .Str("tactic", BotEncounter::TacticName(rule.Verb)).UInt("spell", spellId).Str("target", target->GetName())
+                .UInt("target_entry", target->GetEntry()).UInt("target_guid", target->GetGUID().GetCounter())
+                .Real("target_distance", bot->GetDistance(target))
+                .Real("target_home_yd", boss ? target->GetExactDist2d(boss->GetHomePosition()) : 0.0f)
+                .Bool("victim", target == bot->GetVictim()).Emit();
+            return true;
+        }
+    }
+    return false;
 }
 
 void BotRotationMgr::NoteRotationIdle(Player* bot, uint32 now)

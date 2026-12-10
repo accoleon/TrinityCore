@@ -55,9 +55,50 @@ class Unit;
 ///     members for the cast and its aura; the others do not follow. When the cast lands on the tank the boss is on, the
 ///     other tank taunts the boss, so it stays at its stand; without a taunt ready the target steps only a few yards out;
 ///   * raid cooldowns: the healers' raid cooldowns (`raid_cooldown_window`) answer a boss's raid damage event
-///     `FromMs` to `ToMs` after the boss completes its `CastSpell`.
+///     `FromMs` to `ToMs` after the boss completes its `CastSpell`;
+///   * tactics: what the raid does to a target (slow it, root it, stun it, knock it back, grip it), each rule a verb, a
+///     target selector and the roles asked for it. Each bot answers with the first ready ability of its class and spec
+///     for the verb (`TacticAbilities`); a bot with none skips the rule. The executor (`BotRotationMgr::RunEncounterTactics`)
+///     runs before the spec rotation.
 namespace BotEncounter
 {
+    /// What a tactic does to its target. An ability belongs to a verb by its spell data (`SpellDoesTactic`).
+    enum class Tactic : uint8
+    {
+        Slow,
+        Root,
+        Stun,
+        Knockback,
+        Grip,
+        Max
+    };
+
+    /// The unit a tactic rule acts on.
+    enum class TacticTarget : uint8
+    {
+        // The policy's walking spread add: the bot's victim when it is one, else the one within the ability's reach first
+        // expected at the boss's home.
+        WalkingAdd,
+        // The walking add a grip pulls away from the boss's home (`WalkingAddGripTarget`).
+        WalkingAddGrip
+    };
+
+    enum TacticRole : uint8
+    {
+        TACTIC_ROLE_TANK   = 0x1,
+        TACTIC_ROLE_HEALER = 0x2,
+        TACTIC_ROLE_MELEE  = 0x4,     // a melee damage dealer
+        TACTIC_ROLE_RANGED = 0x8,     // a ranged damage dealer
+        TACTIC_ROLE_DAMAGE = TACTIC_ROLE_MELEE | TACTIC_ROLE_RANGED
+    };
+
+    struct TacticRule
+    {
+        Tactic Verb = Tactic::Slow;
+        TacticTarget Target = TacticTarget::WalkingAdd;
+        uint8 Roles = TACTIC_ROLE_DAMAGE;
+    };
+
     struct SoakRule
     {
         uint32 CasterEntry = 0;
@@ -128,6 +169,7 @@ namespace BotEncounter
         CarriedRule Carried;
         std::vector<WalkOutRule> WalkOuts;
         std::vector<RaidCooldownRule> RaidCooldowns;
+        std::vector<TacticRule> Tactics;
     };
 
     /// The no-go disk of the encounter engaged near `bot`: its centre (the boss's home) and radius. False when none.
@@ -182,6 +224,26 @@ namespace BotEncounter
     bool IsPriorityAddInCombat(Unit const* unit);
     /// Whether `unit` is an encounter's walking add (a spread add of a policy of its map), alive and on the move.
     bool IsWalkingSpreadAdd(Unit const* unit);
+
+    /// The walking add of the encounter engaged near `bot` (its barrier up, still walking) that a grip (30 yd) pulls at
+    /// least 5 yd further from the boss's home: the one nearest the home among those arriving within 8 s. None while a
+    /// ranged or healer member stands within 10 yd of the bot (the grip lands the add at the bot).
+    Unit* WalkingAddGripTarget(Player* bot);
+
+    /// The verb's name in the `tactic` field of a cast event.
+    char const* TacticName(Tactic verb);
+    /// The bot's role bit (`TacticRole`).
+    uint8 TacticRoleOf(Player* bot);
+    /// The spells `bot`'s class and spec answer `verb` with, in the order they are tried (the bot may not know them).
+    std::vector<uint32> TacticAbilities(Player const* bot, Tactic verb);
+    /// The unit `bot` acts on for `rule` with an ability that reaches `reachYd` (from the bot to the unit's edge), one
+    /// that still needs the verb and no member has just been answered on; nullptr when none.
+    Unit* TacticTargetFor(Player* bot, Policy const& policy, Creature* boss, TacticRule const& rule, float reachYd);
+    /// Record that `bot` cast `verb` at `target`: no member answers the verb on it again until the claim expires.
+    void ClaimTactic(Player const* bot, Unit const* target, Tactic verb);
+    /// The unit the tactic step is casting at (the `tactic_target` gate); nullptr outside it.
+    Unit* TacticTargetOf(Player const* bot);
+    void SetTacticTarget(Player const* bot, Unit const* target);
 }
 
 #endif

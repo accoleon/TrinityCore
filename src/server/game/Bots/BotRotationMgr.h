@@ -989,6 +989,11 @@ private:
     /// Play one DSL rotation: the first rule whose guard is true and whose action resolves acts, and
     /// the tick ends with it. `false` when no rule acted.
     bool RunDslRotation(Player* bot, BotRotationDsl::Program const& program, bool debug);
+    /// The encounter tactic step: for the tactic rules of the policy engaged near the bot that ask for its role, the
+    /// first ability of its class and spec for the verb that has a target needing it is cast through `RunDslRotation`
+    /// (one rule, `cast <id> tactic_target` or `self` for an area round the bot), so it meets the rotation's gates.
+    /// `true` when one was cast.
+    bool RunEncounterTactics(Player* bot, bool debug);
     /// The `Combat.rotation.idle` event of an in-combat tick that cast nothing.
     void NoteRotationIdle(Player* bot, uint32 now);
 
