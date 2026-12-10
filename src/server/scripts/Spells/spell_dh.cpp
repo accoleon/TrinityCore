@@ -71,6 +71,7 @@ enum DemonHunterSpells
     SPELL_DH_COLLECTIVE_ANGUISH_EYE_BEAM_DAMAGE    = 391058,
     SPELL_DH_COLLECTIVE_ANGUISH_FEL_DEVASTATION    = 393831,
     SPELL_DH_CONSUME_ENERGIZE                      = 1261710,
+    SPELL_DH_DEVOUR_ENERGIZE                       = 1288123,
     SPELL_DH_CONSUME_MAGIC                         = 1277738,
     SPELL_DH_CONSUME_SOUL_DEVOURER                 = 1223423,
     SPELL_DH_CONSUME_SOUL_HAVOC_DEMON              = 228556,
@@ -784,17 +785,23 @@ class spell_dh_collective_anguish_eye_beam : public AuraScript
     }
 };
 
-// 473662 - Consume
+// 473662 - Consume: 1261710 Fury
+// 1217610 - Devour: 1288123 Fury
+// 1226019 - Reap: 1261679 Fury
 class spell_dh_consume_energize : public SpellScript
 {
+public:
+    explicit spell_dh_consume_energize(uint32 energizeSpellId) : _energizeSpellId(energizeSpellId) { }
+
+private:
     bool Validate(SpellInfo const* /*spellInfo*/) override
     {
-        return ValidateSpellInfo ({ SPELL_DH_CONSUME_ENERGIZE });
+        return ValidateSpellInfo ({ _energizeSpellId });
     }
 
     void HandleAfterCast() const
     {
-        GetCaster()->CastSpell(GetCaster(), SPELL_DH_CONSUME_ENERGIZE, CastSpellExtraArgsInit{
+        GetCaster()->CastSpell(GetCaster(), _energizeSpellId, CastSpellExtraArgsInit{
             .TriggerFlags = TRIGGERED_IGNORE_CAST_IN_PROGRESS | TRIGGERED_DONT_REPORT_CAST_ERROR,
             .TriggeringSpell = GetSpell()
         });
@@ -804,6 +811,8 @@ class spell_dh_consume_energize : public SpellScript
     {
         AfterCast += SpellCastFn(spell_dh_consume_energize::HandleAfterCast);
     }
+
+    uint32 _energizeSpellId;
 };
 
 // 203794 - Consume Soul
@@ -3815,7 +3824,9 @@ void AddSC_demon_hunter_spell_scripts()
     RegisterSpellScript(spell_dh_charred_warblades);
     RegisterSpellScript(spell_dh_collective_anguish);
     RegisterSpellScript(spell_dh_collective_anguish_eye_beam);
-    RegisterSpellScript(spell_dh_consume_energize);
+    RegisterSpellScriptWithArgs(spell_dh_consume_energize, "spell_dh_consume_energize", SPELL_DH_CONSUME_ENERGIZE);
+    RegisterSpellScriptWithArgs(spell_dh_consume_energize, "spell_dh_devour_energize", SPELL_DH_DEVOUR_ENERGIZE);
+    RegisterSpellScriptWithArgs(spell_dh_consume_energize, "spell_dh_reap_energize", SPELL_DH_REAP_ENERGIZE);
     RegisterSpellScript(spell_dh_consume_soul_vengeance_lesser);
     RegisterSpellScript(spell_dh_critical_chaos);
     RegisterSpellScript(spell_dh_cull);
