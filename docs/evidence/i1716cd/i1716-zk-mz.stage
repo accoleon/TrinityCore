@@ -1,0 +1,25 @@
+# The reference roster's Devastation evoker as a Horde Dracthyr (the Alliance one left the Horde queue one damage dealer short); the Alliance one is released.
+
+bot Zelkakorthmx Dracthyr Male Evoker Devastation 90
+  goal none
+
+bot Zelkakorthmz Dracthyr horde Male Evoker Devastation 90
+  talents CsbBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAjZwgZGmBGYMTjZmpZmZ2mZmZmZmZmZGwMzMzYmZbmZgBGD2glxox2AYGA2wMYmBDPA
+  gear
+    head=,id=271501,bonus_id=12846/6652/13696/13440/13692/13698/1574
+    neck=,id=272228,bonus_id=6652/13668/12844,gem_id=240983
+    shoulder=,id=272252,bonus_id=6652/13662/12846
+    back=,id=272226,bonus_id=6652/13662/12844
+    chest=,id=271504,bonus_id=6652/13690/13698/12850
+    wrist=,id=272254,bonus_id=6652/13696/13662/12846
+    hands=,id=271502,bonus_id=43/13691/13697/12846,enchant_id=8729
+    waist=,id=272253,bonus_id=6652/13696/13662/12846
+    legs=,id=271500,bonus_id=6652/13693/13698/12846
+    feet=,id=272248,bonus_id=6652/13662/12846
+    finger1=,id=251513,bonus_id=12214/8960/13667/12497/13751/14001/13835,gem_id=240888
+    finger2=,id=266317,bonus_id=13657/12844,gem_id=240906
+    trinket1=,id=273796,bonus_id=13440/6652/12699/12844
+    trinket2=,id=274495,bonus_id=6652/12844
+    main_hand=,id=272270,bonus_id=6652/12846
+    off_hand=,id=272275,bonus_id=6652/12846
+  goal raiding
