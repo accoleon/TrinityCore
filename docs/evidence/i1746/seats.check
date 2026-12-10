@@ -1,0 +1,2 @@
+db "select count(*) from characters where name like '%a' and level=90" >= 25
+log Bots.log "party_full" >= 0
