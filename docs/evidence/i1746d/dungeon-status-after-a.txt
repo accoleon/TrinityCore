@@ -1,0 +1,34 @@
+Bot dungeon queue: Bot.Dungeon.Enabled = 1, QueueWithoutPlayer = 0, DungeonId = 0 (0 = follow the waiting player's own queue), PartySize = 0 (0 = the dungeon's own size: 5, or 25 for a raid finder wing).
+Bots: 28 logged in, 0 queued by this manager (queued 0, role check 0, proposal 0, in dungeon 0).
+The last column is the bot's live Chromie Time record; "back to N" is the timeline a wait fill moved it off, which it returns to when it leaves the finder.
+| Agdem          | Player-1-0000000F        | none             | -                      | -       | -        | -       | - | 0 |
+| Vpdkrune       | Player-1-00000052        | none             | -                      | -       | -        | -       | - | 0 |
+| Vpdkrunf       | Player-1-00000053        | none             | -                      | -       | -        | -       | - | 0 |
+| Agdemsja       | Player-1-0000005B        | none             | -                      | -       | -        | -       | - | 0 |
+| Yvessja        | Player-1-0000005C        | none             | -                      | -       | -        | -       | - | 0 |
+| Sarsamsja      | Player-1-0000005D        | none             | -                      | -       | -        | -       | - | 0 |
+| Halseysja      | Player-1-0000005E        | none             | -                      | -       | -        | -       | - | 0 |
+| Fanleysja      | Player-1-0000005F        | none             | -                      | -       | -        | -       | - | 0 |
+| Kevynsja       | Player-1-00000060        | none             | -                      | -       | -        | -       | - | 0 |
+| Jaysonsja      | Player-1-00000061        | none             | -                      | -       | -        | -       | - | 0 |
+| Hrwarrsja      | Player-1-00000062        | none             | -                      | -       | -        | -       | - | 0 |
+| Morgrensja     | Player-1-00000063        | none             | -                      | -       | -        | -       | - | 0 |
+| Zenetsja       | Player-1-00000064        | none             | -                      | -       | -        | -       | - | 0 |
+| Kozalsja       | Player-1-00000065        | none             | -                      | -       | -        | -       | - | 0 |
+| Wgwarrsja      | Player-1-00000066        | none             | -                      | -       | -        | -       | - | 0 |
+| Wghuntsja      | Player-1-00000067        | none             | -                      | -       | -        | -       | - | 0 |
+| Wgdruidsja     | Player-1-00000068        | none             | -                      | -       | -        | -       | - | 0 |
+| Wgmagesja      | Player-1-00000069        | none             | -                      | -       | -        | -       | - | 0 |
+| Anderssja      | Player-1-0000006A        | none             | -                      | -       | -        | -       | - | 0 |
+| Argyllsja      | Player-1-0000006B        | none             | -                      | -       | -        | -       | - | 0 |
+| Joelsja        | Player-1-0000006C        | none             | -                      | -       | -        | -       | - | 0 |
+| Gunnarsja      | Player-1-0000006D        | none             | -                      | -       | -        | -       | - | 0 |
+| Korbansja      | Player-1-0000006E        | none             | -                      | -       | -        | -       | - | 0 |
+| Elrondsja      | Player-1-0000006F        | none             | -                      | -       | -        | -       | - | 0 |
+| Keelorsja      | Player-1-00000070        | none             | -                      | -       | -        | -       | - | 0 |
+| Maddoxsja      | Player-1-00000071        | none             | -                      | -       | -        | -       | - | 0 |
+| Benessja       | Player-1-00000072        | none             | -                      | -       | -        | -       | - | 0 |
+| Gregorysja     | Player-1-00000073        | none             | -                      | -       | -        | -       | - | 0 |
+No join proposal is waiting to be answered.
+Instance runs driven by Bot.Dungeon.Goal.Enabled = 1: 0 (compiled dungeon guides keyed by instance map: 215).
+Waiting real players: none (no non-bot session is in LFG_STATE_QUEUED).
