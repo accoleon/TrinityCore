@@ -3685,13 +3685,28 @@ BotAI::AssistPick BotAI::ResolvePartyAssistTarget(Player* anchor, Unit* current)
         return underAttack == 1;
     };
 
+    // An encounter's priority add that stands still over no floor (risen from a pool, its bed far below) is the ranged's
+    // kill: a melee dealer has no spot beside it and stays on the boss. A walking one (a Restless Amani crossing above the
+    // cavern) reaches a floor.
+    bool const meleeDealer = !sBotLfgMgr->IsPartyTank(me) && !sBotRotationMgr->IsPartyHealer(me)
+        && ResolveCombatPosture(me) == CombatPosture::Melee;
+    auto const addOverNoFloor = [&](Unit* unit)
+    {
+        if (!meleeDealer || !unit || !BotEncounter::IsPriorityAddInCombat(unit) || !unit->movespline->Finalized())
+            return false;
+        constexpr float AddFloorDropYards = 5.0f;
+        float const floor = unit->GetMap()->GetHeight(unit->GetPhaseShift(), unit->GetPositionX(), unit->GetPositionY(),
+            unit->GetPositionZ() + 1.0f, true, 50.0f);
+        return floor < unit->GetPositionZ() - AddFloorDropYards;
+    };
+
     auto considerVictim = [&](Player* member, char const* reason)
     {
         if (pick.Target || !IsPartyMate(member))
             return;
 
         Unit* const victim = member->GetVictim();
-        if (!IsAssistTargetInReach(victim) || CarriesNoDamageMark(victim) || idleWhileHit(victim))
+        if (!IsAssistTargetInReach(victim) || CarriesNoDamageMark(victim) || idleWhileHit(victim) || addOverNoFloor(victim))
             return;
 
         pick.Target = victim;
@@ -3739,7 +3754,8 @@ BotAI::AssistPick BotAI::ResolvePartyAssistTarget(Player* anchor, Unit* current)
         {
             return !caster && BotEncounter::IsWalkingSpreadAdd(unit) && !unit->GetAuraEffectsByType(SPELL_AURA_SCHOOL_ABSORB).empty();
         };
-        if (Unit* const marked = PickMarkedTarget(&markIcon); marked && !idleWhileHit(marked) && !casterShare(marked))
+        if (Unit* const marked = PickMarkedTarget(&markIcon); marked && !idleWhileHit(marked) && !casterShare(marked)
+            && !addOverNoFloor(marked))
         {
             pick.Target = marked;
             pick.Aided = anchor ? anchor : me;
