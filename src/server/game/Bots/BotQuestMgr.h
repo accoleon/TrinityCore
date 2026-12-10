@@ -1294,6 +1294,7 @@ private:
         BotGuideRoute const* EvRoute = nullptr;
         uint32 EvStep = UINT32_MAX;
         uint32 EvStepOpenMs = 0;
+        uint32 MoveHoldEventKey = UINT32_MAX;   // EvStepOpenMs the pending-teleport hold was logged for
         // The last phase-watch tuple logged on map 654 (phase list, 76642 held, vehicle entry, alive,
         // 14221 rewarded); a change writes one line.
         std::string PhaseWatchPhases;

@@ -197,6 +197,33 @@ public:
     }
 };
 
+// A character that logs in at the Sunwell after Imperatus' death, with the quest not turned in, leaves it as the end of
+// the scene does: the logout dropped the scene and its fallback.
+class player_quel_danas_sunwell_exit : public PlayerScript
+{
+public:
+    player_quel_danas_sunwell_exit() : PlayerScript("player_quel_danas_sunwell_exit") { }
+
+    void OnLogin(Player* player, bool /*firstLogin*/) override
+    {
+        if (player->GetMapId() != 2858 || player->GetQuestStatus(Quests::LightsLastStand) == QUEST_STATUS_NONE
+            || player->IsQuestRewarded(Quests::LightsLastStand)
+            || !player->IsQuestObjectiveComplete(Quests::LightsLastStand, Quests::ObjectiveImperatusSlain)
+            || player->IsQuestObjectiveComplete(Quests::LightsLastStand, Quests::ObjectiveRtcDone))
+            return;
+
+        player->m_Events.AddEventAtOffset([player]()
+        {
+            if (player->GetMapId() == 2858 && !player->IsQuestRewarded(Quests::LightsLastStand)
+                && !player->IsQuestObjectiveComplete(Quests::LightsLastStand, Quests::ObjectiveRtcDone))
+            {
+                TC_LOG_INFO("scripts.quel_danas", "Sunwell exit for {} on login: Imperatus slain, the exit teleport", player->GetGUID().ToString());
+                player->CastSpell(player, Spells::SceneCompleteTeleport, true);
+            }
+        }, 2s);
+    }
+};
+
 // 1227927 - Grappling Rope: the vehicle's Dummy spell on a Distressed civilian in range rescues it for the rider.
 class spell_quel_danas_grappling_rope : public SpellScript
 {
@@ -762,6 +789,7 @@ void AddSC_quel_danas_intro()
     RegisterCreatureAI(npc_quel_danas_empowered_dragonhawk);
     RegisterSpellScript(spell_quel_danas_grappling_rope);
     new player_quel_danas_dragonhawk_cleanup();
+    new player_quel_danas_sunwell_exit();
 
     RegisterGameObjectAI(go_quel_danas_luminescent_ward);
     RegisterAreaTriggerAI(at_quel_danas_light_circle);
