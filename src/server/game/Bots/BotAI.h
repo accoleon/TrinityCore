@@ -643,6 +643,10 @@ private:
     /// A member sent to step on one of the encounter's intercept adds walks onto it; true while that owns the bot's
     /// movement.
     bool UpdateEncounterIntercept();
+    /// A member on the floor of the engaged encounter's arena but outside its disk walks back in; true while that owns
+    /// the bot's movement.
+    bool UpdateEncounterArena();
+    bool _encounterArenaOut = false;
     /// The target of an encounter's walk-out cast (or the carrier of its aura) walks the rule's yards from the other
     /// members until the cast and the aura end; true while that owns the bot's movement.
     bool UpdateEncounterWalkOut();

@@ -1,0 +1,8 @@
+# The Lost Explorers pull on roster pb (instance 2), before the RP copy faction fix: damage the raid dealt per target, whole session so far
+# sqlite3 bots-events.sqlite: Combat/damage/done grouped by target_entry
+target|entry|hits|damage
+Scrollsage Iku|261843|21192|429342912
+Trader Gebbo|261848|12135|218890229
+First Mate Nama|261835|11728|202737771
+Trader Gebbo|262174|3825|74104496
+First Mate Nama|262172|4403|74104496
