@@ -12,9 +12,11 @@ SPELLS = {10060: "Power Infusion", 472433: "Evangelism", 871: "Shield Wall", 187
           204021: "Fiery Brand", 203720: "Demon Spikes", 19574: "Bestial Wrath", 321530: "Bloodshed",
           359844: "Call of the Wild", 370553: "Tip the Scales", 359816: "Dream Flight", 363534: "Rewind",
           108280: "Healing Tide Totem", 114052: "Ascendance", 378081: "Nature's Swiftness", 98008: "Spirit Link Totem",
-          33206: "Pain Suppression", 62618: "Power Word: Barrier", 107574: "Avatar", 12975: "Last Stand"}
+          33206: "Pain Suppression", 62618: "Power Word: Barrier", 107574: "Avatar", 12975: "Last Stand",
+          740: "Tranquility", 391528: "Convoke the Spirits", 132158: "Nature's Swiftness", 22812: "Barkskin",
+          204066: "Lunar Beam", 102558: "Incarnation: Guardian of Ursoc"}
 SPEC = {256: "Priest-Discipline", 73: "Warrior-Protection", 581: "DemonHunter-Vengeance", 253: "Hunter-BeastMastery",
-        1468: "Evoker-Preservation", 264: "Shaman-Restoration"}
+        1468: "Evoker-Preservation", 264: "Shaman-Restoration", 104: "Druid-Guardian", 105: "Druid-Restoration"}
 PI_MS = 15000
 
 db = sqlite3.connect(f"file:{sys.argv[1]}?mode=ro", uri=True)
