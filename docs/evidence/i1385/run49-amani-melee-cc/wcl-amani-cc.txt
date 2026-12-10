@@ -1,0 +1,426 @@
+# casts at Restless Amani, all spells (count, kills, spell, id, source spec)
+44	8	Kill Command	34026	Hunter-BeastMastery
+32	6	Cobra Shot	193455	Hunter-BeastMastery
+31	4	Crusading Strikes	408385	Paladin-Retribution
+29	6	Arcane Barrage	44425	Mage-Arcane
+27	5	Arcane Missiles	5143	Mage-Arcane
+26	4	Frostfire Bolt	431044	Mage-Frost
+26	7	Barbed Shot	217200	Hunter-BeastMastery
+21	4	Final Verdict	383328	Paladin-Retribution
+21	4	Moonfire	8921	Druid-Guardian
+19	4	Demonbolt	264178	Warlock-Demonology
+16	4	Lightning Bolt	188196	Shaman-Elemental
+16	6	Judgment	275773	Paladin-Holy
+15	4	Hand of Gul'dan	105174	Warlock-Demonology
+13	3	Sunfire	93402	Druid-Balance
+13	3	Moonfire	8921	Druid-Balance
+13	4	Holy Shock	20473	Paladin-Holy
+13	4	Ice Lance	30455	Mage-Frost
+13	4	Blade of Justice	184575	Paladin-Retribution
+13	7	Wild Thrash	1264359	Hunter-BeastMastery
+11	4	Lava Burst	51505	Shaman-Elemental
+11	5	Judgment	20271	Paladin-Retribution
+11	2	Shadow Bolt	686	Warlock-Demonology
+10	4	Judgment	275779	Paladin-Protection
+10	2	Death Coil	47541	DeathKnight-Unholy
+10	2	Chain Lightning	188443	Shaman-Elemental
+9	2	Pyroblast	11366	Mage-Fire
+9	3	Backstab	53	Rogue-Subtlety
+8	3	Howling Blast	49184	DeathKnight-Frost
+7	2	Starsurge	78674	Druid-Balance
+7	4	Flurry	44614	Mage-Frost
+7	2	Arcane Blast	30451	Mage-Arcane
+7	1	Throw Glaive	337819	DemonHunter-Havoc
+7	1	Throw Glaive	393035	DemonHunter-Havoc
+6	4	Voltaic Blaze	470057	Shaman-Elemental
+6	2	Scourge Strike	55090	DeathKnight-Unholy
+6	2	Black Arrow	466930	Hunter-BeastMastery
+6	1	Seed of Corruption	27243	Warlock-Affliction
+6	2	Agony	980	Warlock-Affliction
+6	3	Call Dreadstalkers	104316	Warlock-Demonology
+6	1	Consume	473662	DemonHunter-Devourer
+5	2	Fire Blast	108853	Mage-Fire
+5	2	Starfire	194153	Druid-Balance
+5	3	Rampage	184367	Warrior-Fury
+5	3	Mortal Strike	12294	Warrior-Arms
+5	2	Bloodthirst	23881	Warrior-Fury
+5	3	Prismatic Bolt	1295924	Mage-Arcane
+5	3	Glacial Spike	199786	Mage-Frost
+5	2	Vampiric Touch	34914	Priest-Shadow
+5	2	Outbreak	77575	DeathKnight-Unholy
+5	4	Mangle	33917	Druid-Guardian
+5	1	Moonfire	8921	Druid-Restoration
+5	2	Obliterate	49020	DeathKnight-Frost
+5	1	Pistol Shot	185763	Rogue-Outlaw
+5	3	Frost Strike	49143	DeathKnight-Frost
+5	1	Smite	585	Priest-Discipline
+5	1	Heart Strike	206930	DeathKnight-Blood
+4	4	Charge	100	Warrior-Arms
+4	4	Charge	126664	Warrior-Arms
+4	1	Fireball	133	Mage-Fire
+4	2	Overpower	7384	Warrior-Arms
+4	2	Exterminate	441424	DeathKnight-Frost
+4	1	Execute	281000	Warrior-Arms
+4	1	Sinister Strike	193315	Rogue-Outlaw
+4	2	Death Grip	49576	DeathKnight-Blood
+4	2	Tiger Palm	100780	Monk-Windwalker
+4	2	Penance	47540	Priest-Discipline
+4	1	Flame Shock	188389	Shaman-Elemental
+4	1	Flame Shock	470411	Shaman-Elemental
+3	2	Death's Caress	195292	DeathKnight-Blood
+3	1	Raging Blow	85288	Warrior-Fury
+3	1	Shadow Word: Madness	335467	Priest-Shadow
+3	2	Aimed Shot	19434	Hunter-Marksmanship
+3	3	Divine Toll	375576	Paladin-Retribution
+3	1	Concussive Shot	5116	Hunter-BeastMastery
+3	2	Shadowstep	36554	Rogue-Subtlety
+3	1	Vampiric Strike	433895	DeathKnight-Unholy
+3	1	Earthquake	462620	Shaman-Elemental
+3	3	Touch of Death	322109	Monk-Windwalker
+3	1	Shield Slam	23922	Warrior-Protection
+3	2	Wild Charge	16979	Druid-Guardian
+3	1	Divine Hammer	1236942	Paladin-Retribution
+3	2	Hand of Reckoning	62124	Paladin-Protection
+3	1	Shadow Word: Pain	589	Priest-Discipline
+3	1	Stormstrike	17364	Shaman-Enhancement
+3	1	Fear	5782	Warlock-Demonology
+3	1	Raze	400254	Druid-Guardian
+3	1	Lightning Bolt	188196	Shaman-Enhancement
+2	1	Smite	585	Priest-Holy
+2	1	Tentacle Slam	1227280	Priest-Shadow
+2	2	Mind Blast	8092	Priest-Shadow
+2	2	Infernal Bolt	434506	Warlock-Demonology
+2	2	Implosion	196277	Warlock-Demonology
+2	2	Death Grip	49576	DeathKnight-Unholy
+2	1	Arcane Shot	185358	Hunter-Marksmanship
+2	2	Avenger's Shield	31935	Paladin-Protection
+2	1	Dispatch	2098	Rogue-Outlaw
+2	2	Heroic Strike	1269383	Warrior-Arms
+2	2	Wailing Arrow	392060	Hunter-BeastMastery
+2	1	Death Grip	49576	DeathKnight-Frost
+2	2	Heroic Throw	57755	Warrior-Arms
+2	1	Shadow Bolt	686	Warlock-Affliction
+2	2	Hammer of Wrath	24275	Paladin-Retribution
+2	2	Putrefy	1247378	DeathKnight-Unholy
+2	2	Hunter's Mark	257284	Hunter-BeastMastery
+2	1	Storm Bolt	107570	Warrior-Protection
+2	1	Intimidating Shout	5246	Warrior-Protection
+2	1	Hammer of Justice	853	Paladin-Protection
+2	1	Lava Lash	60103	Shaman-Enhancement
+2	1	Hammer of Wrath	1241413	Paladin-Protection
+2	1	Coup de Grace	441776	Rogue-Subtlety
+2	1	Elemental Blast	117014	Shaman-Elemental
+2	1	Throw Glaive	185123	DemonHunter-Havoc
+1	1	Rend	772	Warrior-Arms
+1	1	Infliction of Sorrow	434144	DeathKnight-Blood
+1	1	Execute	5308	Warrior-Fury
+1	1	Eternity Surge	359073	Evoker-Devastation
+1	1	Disintegrate	356995	Evoker-Devastation
+1	1	Execution Sentence	343527	Paladin-Retribution
+1	1	Conflagrate	17962	Warlock-Destruction
+1	1	Shadowstep	36554	Rogue-Assassination
+1	1	Moonlight Chakram	1264949	Hunter-Marksmanship
+1	1	Necrotic Coil	1242174	DeathKnight-Unholy
+1	1	Chaos Bolt	116858	Warlock-Destruction
+1	1	Mutilate	27576	Rogue-Assassination
+1	1	Mutilate	1329	Rogue-Assassination
+1	1	Rupture	1943	Rogue-Assassination
+1	1	Crusader Strike	35395	Paladin-Retribution
+1	1	Kill Shot	53351	Hunter-Marksmanship
+1	1	Gorefiend's Grasp	108199	DeathKnight-Blood
+1	1	Tranquilizing Shot	19801	Hunter-BeastMastery
+1	1	Explosive Shot	212431	Hunter-Marksmanship
+1	1	Between the Eyes	315341	Rogue-Outlaw
+1	1	Frozen Orb	84714	Mage-Frost
+1	1	Steady Shot	56641	Hunter-Marksmanship
+1	1	Multi-Shot	257620	Hunter-Marksmanship
+1	1	Coup de Grace	441776	Rogue-Outlaw
+1	1	Mind Freeze	47528	DeathKnight-Frost
+1	1	Ice Nova	157997	Mage-Arcane
+1	1	Chains of Ice	45524	DeathKnight-Frost
+1	1	Slam	1464	Warrior-Arms
+1	1	Touch of the Magi	321507	Mage-Arcane
+1	1	Charge	100	Warrior-Fury
+1	1	Charge	126664	Warrior-Fury
+1	1	Rising Sun Kick	107428	Monk-Windwalker
+1	1	Corruption	172	Warlock-Affliction
+1	1	Wither	445468	Warlock-Destruction
+1	1	Reaper's Mark	439843	DeathKnight-Frost
+1	1	Lunar Beam	1270292	Druid-Guardian
+1	1	Lunar Beam	204066	Druid-Guardian
+1	1	Hammer of the Righteous	53595	Paladin-Protection
+1	1	Divine Toll	375576	Paladin-Protection
+1	1	Blackout Kick	100784	Monk-Windwalker
+1	1	Rake	1822	Druid-Feral
+1	1	Eviscerate	196819	Rogue-Subtlety
+1	1	Rapid Fire	257044	Hunter-Marksmanship
+1	1	Shred	5221	Druid-Feral
+1	1	Fury of Elune	202770	Druid-Balance
+1	1	Tiger Palm	100780	Monk-Mistweaver
+1	1	Rising Sun Kick	107428	Monk-Mistweaver
+1	1	Intimidation	19577	Hunter-BeastMastery
+1	1	Survival of the Fittest	264735	Hunter-BeastMastery
+1	1	Comet Storm	153595	Mage-Frost
+1	1	Flame Shock	188389	Shaman-Restoration
+1	1	Flame Shock	470411	Shaman-Restoration
+1	1	Lava Burst	51505	Shaman-Restoration
+1	1	Reap	1226019	DemonHunter-Devourer
+1	1	Secret Technique	280719	Rogue-Subtlety
+1	1	Death Strike	49998	DeathKnight-Blood
+1	1	Ascendance	114050	Shaman-Elemental
+1	1	Consume Magic	278326	DemonHunter-Havoc
+1	1	Chaos Strike	162794	DemonHunter-Havoc
+1	1	Ice Nova	157997	Mage-Frost
+1	1	Ruination	434635	Warlock-Demonology
+1	1	Hammer of Justice	853	Paladin-Holy
+
+# debuffs applied or refreshed on Restless Amani (count, spell, id, source spec)
+242	Astral Smolder	1263250	Druid-Balance
+209	Laceration	459560	Hunter-BeastMastery
+69	Ignite	1262887	Mage-Frost
+66	Freezing	1221389	Mage-Frost
+63	Soulscar	390181	DemonHunter-Havoc
+63	Master of the Glaive	213405	DemonHunter-Havoc
+57	Moonfire	164812	Druid-Guardian
+47	Everfrost	376974	DeathKnight-Frost
+45	Atrophic Poison	392388	Rogue-Subtlety
+43	Judgment	197277	Paladin-Retribution
+37	Frostbolt	1292107	pet/other
+35	Earthbind	3600	pet/other
+34	Moonfire	164812	Druid-Balance
+33	Frost Fever	55095	DeathKnight-Frost
+33	Bloodshed	321538	pet/other
+31	Crippling Poison	3409	Rogue-Outlaw
+30	Moonfire	164812	Druid-Restoration
+30	Chilled	205708	Mage-Frost
+29	Famine	327092	DeathKnight-Unholy
+28	Empyrean Hammer	431625	Paladin-Retribution
+28	Infected Claws	1241786	DeathKnight-Unholy
+28	War	327096	DeathKnight-Unholy
+27	Frostfire Bolt	468655	Mage-Frost
+27	Ignite	12654	Mage-Fire
+27	Black Arrow (DoT)	468572	Hunter-BeastMastery
+26	Insidious Chill	391568	DeathKnight-Frost
+24	Barbed Shot	217200	Hunter-BeastMastery
+23	Pestilence	327093	DeathKnight-Unholy
+22	Overwhelmed	445836	Warrior-Arms
+21	Consecration	204242	Paladin-Retribution
+20	Thrash	192090	Druid-Guardian
+19	Consecration	204242	Paladin-Holy
+19	Death	327095	DeathKnight-Unholy
+18	Expurgation	383346	Paladin-Retribution
+18	Sun Sear	431414	Paladin-Retribution
+18	Razorice	51714	DeathKnight-Frost
+17	Sunfire	164815	Druid-Balance
+17	Blood Plague	55078	DeathKnight-Blood
+17	Horrific Visions	1243069	Priest-Shadow
+17	Chaos Brand	1490	DemonHunter-Havoc
+16	Unworthy	414022	Paladin-Holy
+16	Rune of Lingering	1287663	Shaman-Elemental
+15	Rune of Lingering	1287663	Paladin-Retribution
+15	Fazed	441224	Rogue-Subtlety
+14	Flame Shock	188389	Shaman-Elemental
+14	Grip of the Dead	273977	DeathKnight-Blood
+13	Rune of Lingering	1287663	Mage-Arcane
+13	Rune of Lingering	1287663	Warrior-Arms
+13	Necrotic Bolt	1297086	pet/other
+13	Refining Fire	469882	Paladin-Protection
+13	Deep Wounds	262115	Warrior-Arms
+13	Hypopyrexia	458169	DeathKnight-Frost
+13	Insidious Chill	391568	DeathKnight-Blood
+13	Mystic Touch	113746	Monk-Windwalker
+12	Judgment	197277	Paladin-Protection
+12	Consecration	204242	Paladin-Protection
+12	Heart Strike	206930	DeathKnight-Blood
+11	Shadow Word: Pain	589	Priest-Discipline
+11	Execution Sentence	1260251	Paladin-Retribution
+11	Rune of Lingering	1287663	Rogue-Subtlety
+11	Rend Flesh	471999	pet/other
+10	Controlled Destruction	453268	Mage-Fire
+10	Incite Terror	458478	DeathKnight-Blood
+10	Brittle	374557	DeathKnight-Unholy
+10	Root Rot	1247411	Rogue-Outlaw
+10	Rend	388539	Warrior-Protection
+9	Rune of Lingering	1287663	Druid-Balance
+9	Vampiric Touch	34914	Priest-Shadow
+9	Rune of Lingering	1287663	Warlock-Demonology
+9	Havoc	80240	Warlock-Destruction
+9	Amplifying Poison	383414	Rogue-Assassination
+9	Virulent Plague	191587	DeathKnight-Unholy
+9	Rune of Lingering	1287663	Mage-Frost
+9	Agony	980	Warlock-Affliction
+9	Crusader's Resolve	383843	Paladin-Protection
+8	Rune of Lingering	1287663	Warrior-Fury
+8	Rune of Lingering	1287663	Hunter-BeastMastery
+8	Atmospheric Exposure	430589	Druid-Balance
+8	Vicious Brambles	1270065	Druid-Guardian
+8	Rend	388539	Warrior-Fury
+8	Mystic Touch	113746	Monk-Mistweaver
+8	Seed of Corruption	27243	Warlock-Affliction
+8	Atrophic Poison	392388	Rogue-Assassination
+7	Rend	388539	Warrior-Arms
+7	Rune of Lingering	1287663	Priest-Shadow
+7	Shadow Word: Pain	589	Priest-Shadow
+7	Master Marksman	269576	Hunter-Marksmanship
+7	Remorseless Winter	211793	DeathKnight-Frost
+7	Fazed	441224	Rogue-Outlaw
+7	Chaos Brand	1490	DemonHunter-Devourer
+7	Cloven Soul	434424	Warlock-Demonology
+7	Sanctified Armaments	1253836	Hunter-Marksmanship
+6	Mortal Wounds	115804	Warrior-Arms
+6	Rune of Lingering	1287663	DeathKnight-Blood
+6	Permeating Chill	370898	Evoker-Devastation
+6	Chains of Ice	444828	DeathKnight-Unholy
+6	Chains of Ice	444826	DeathKnight-Unholy
+6	Dread Plague	1240996	DeathKnight-Unholy
+6	Ursol's Vortex	127797	Druid-Restoration
+6	Tightening Grasp	374776	DeathKnight-Blood
+6	Rune of Lingering	1287663	DeathKnight-Frost
+6	Venomfang	1306635	DeathKnight-Frost
+6	Venomfang	1306635	Paladin-Retribution
+6	Sun's Avatar	431907	Paladin-Retribution
+6	Dawnlight	431380	Paladin-Retribution
+6	Frostreaper	1233351	DeathKnight-Frost
+6	Lashing Flames	334168	Shaman-Enhancement
+6	Leg Sweep	119381	Monk-Mistweaver
+6	Disable	116095	Monk-Mistweaver
+6	Blood Plague	55078	pet/other
+6	Heart Strike	228645	pet/other
+5	Rune of Lingering	1287663	Druid-Guardian
+5	Shadow Word: Madness	335467	Priest-Shadow
+5	Rune of Lingering	1287663	DeathKnight-Unholy
+5	Soul Fang Venom	1305361	Priest-Holy
+5	Seal of Reprisal	1302139	Paladin-Protection
+5	Blessed Hammer	204301	Paladin-Protection
+5	Rune of Lingering	1287663	Paladin-Protection
+5	Deadly Poison	2818	Rogue-Assassination
+5	Avenger's Shield	31935	Paladin-Protection
+5	Venomfang	1306635	Warrior-Arms
+5	Pistol Shot	185763	Rogue-Outlaw
+5	Unstable Affliction	1259790	Warlock-Affliction
+5	Wither	445474	Warlock-Affliction
+5	Legion Strike	30213	pet/other
+5	Wound Poison	8680	Rogue-Subtlety
+5	Lightning Rod	197209	Shaman-Enhancement
+5	Sanctuary	208772	Priest-Discipline
+5	Catastrophe	1256676	DemonHunter-Devourer
+4	Flame Shock	188389	Shaman-Enhancement
+4	Charge	105771	Warrior-Arms
+4	Gushing Wound	385042	Warrior-Fury
+4	Shambling Rush	91807	pet/other
+4	Insidious Chill	391568	DeathKnight-Unholy
+4	Trollbane's Icy Fury	444834	DeathKnight-Unholy
+4	Brittle	374557	DeathKnight-Frost
+4	Death Grip	51399	DeathKnight-Blood
+4	Umbral Malignance	1305853	Mage-Arcane
+4	Frostbolt	317792	pet/other
+4	Wake of Ashes	255941	Paladin-Retribution
+4	Truth's Wake	403695	Paladin-Retribution
+4	Storm Bolt	132169	Warrior-Protection
+4	Phalanx	1292071	Warrior-Protection
+4	Bile Spit	267997	pet/other
+4	Ice Nova	157997	Mage-Frost
+3	Stellar Amplification	450214	Druid-Balance
+3	Disintegrate	356995	Evoker-Devastation
+3	Concussive Shot	5116	Hunter-BeastMastery
+3	Frostwyrm's Fury	279303	DeathKnight-Frost
+3	Thunder Clap	435203	Warrior-Fury
+3	Shockwave	132168	Warrior-Protection
+3	Thunder Clap	435203	Warrior-Protection
+3	Disrupting Shout	386071	Warrior-Protection
+3	Mortal Wounds	115804	pet/other
+3	Immobilized	45334	Druid-Guardian
+3	Atmospheric Exposure	430589	Druid-Guardian
+3	Divine Hammer	1236942	Paladin-Retribution
+3	Hand of Reckoning	62124	Paladin-Protection
+3	Flametongue Attack	467390	Shaman-Enhancement
+3	Rip	1079	Druid-Feral
+3	Tear	391356	Druid-Feral
+3	Fear	118699	Warlock-Demonology
+3	Typhoon	61391	Druid-Guardian
+3	Meteor Burn	155158	Mage-Frost
+3	Thunderstorm	51490	Shaman-Elemental
+3	Rune of Lingering	1287663	DemonHunter-Havoc
+3	Ursol's Vortex	127797	Druid-Guardian
+2	Soul Fang Venom	1305361	Shaman-Elemental
+2	Rune of Lingering	1287663	Druid-Restoration
+2	Shock Pulse	453848	Priest-Holy
+2	Immolate	157736	Warlock-Destruction
+2	Coil of Devastation	390271	DeathKnight-Unholy
+2	Necrotic Bolt	1297055	pet/other
+2	Judgment of Justice	408383	Paladin-Retribution
+2	Withering Grasp	1297091	pet/other
+2	Shadowfury	30283	Warlock-Demonology
+2	Rune of Lingering	1287663	Paladin-Holy
+2	Rune of Lingering	1287663	Evoker-Devastation
+2	Explosive Shot	212431	Hunter-Marksmanship
+2	Blood Fletching	1319016	Hunter-Marksmanship
+2	Typhoon	61391	Druid-Restoration
+2	Sacred Text	1266394	Mage-Arcane
+2	Shockwave	132168	Warrior-Arms
+2	Wailing Arrow	392061	Hunter-BeastMastery
+2	Ice Nova	157997	Mage-Arcane
+2	Incite Terror	458478	DeathKnight-Unholy
+2	Hunter's Mark	257284	Hunter-BeastMastery
+2	Rune of Lingering	1287663	DemonHunter-Devourer
+2	Mortal Wounds	115804	Monk-Windwalker
+2	Earthquake	77505	Shaman-Elemental
+2	Punish	275335	Warrior-Protection
+2	Intimidating Shout	5246	Warrior-Protection
+2	Shadowburn	1311913	Warlock-Destruction
+2	Hammer of Justice	853	Paladin-Protection
+2	Burning Wound	391191	DemonHunter-Havoc
+2	Crippling Poison	3409	Rogue-Assassination
+2	Rune of Lingering	1287663	Shaman-Enhancement
+2	Unseen Slash	1271863	Druid-Feral
+2	Undeath	444633	DeathKnight-Unholy
+2	Brittle	374557	DeathKnight-Blood
+2	Immolate	118297	pet/other
+2	Rune of Echoes	1289063	Mage-Arcane
+2	Rune of Echoes	1289063	Warlock-Demonology
+2	Blinding Light	105421	Paladin-Holy
+1	Rune of Echoes	1289063	Warrior-Arms
+1	Bombardments	434473	Evoker-Devastation
+1	Execution Sentence	343527	Paladin-Retribution
+1	Sentinel's Mark	1253601	Hunter-Marksmanship
+1	Spotter's Mark: Rapid Fire	1301098	Hunter-Marksmanship
+1	Rupture	1943	Rogue-Assassination
+1	Whiplash	6360	pet/other
+1	Furious Bite	263840	pet/other
+1	Necrotic Tear	1305391	Rogue-Subtlety
+1	Rune of Lingering	1287663	Rogue-Outlaw
+1	Frost Nova	122	Mage-Arcane
+1	Freezing Trap	3355	Hunter-BeastMastery
+1	Chains of Ice	45524	DeathKnight-Frost
+1	Venomfang	1306635	DeathKnight-Blood
+1	Touch of the Magi	210824	Mage-Arcane
+1	Charge	105771	Warrior-Fury
+1	Binding Shot	117405	Hunter-BeastMastery
+1	Prismatic Focusing Iris	1252389	Paladin-Retribution
+1	Corruption	146739	Warlock-Affliction
+1	Wither	445474	Warlock-Destruction
+1	Sacred Text	1266394	Warlock-Demonology
+1	Rotbloom	1286135	Shaman-Elemental
+1	Goremaw's Bite	426593	Rogue-Subtlety
+1	Overwhelmed	445836	Warrior-Fury
+1	Reaper's Mark	434765	DeathKnight-Frost
+1	Wave of Souls	443404	DeathKnight-Frost
+1	Lunar Beam	1270292	Druid-Guardian
+1	Sacred Text	1266394	Shaman-Enhancement
+1	Rune of Lingering	1287663	Priest-Discipline
+1	Sacred Text	1266394	Druid-Balance
+1	Rake	155722	Druid-Feral
+1	Infected Wounds	58180	Druid-Feral
+1	Rapid Fire	257044	Hunter-Marksmanship
+1	Fury of Elune	202770	Druid-Balance
+1	Intimidation	24394	pet/other
+1	Sanctify	382538	Paladin-Retribution
+1	Fatal Mark	383704	Warrior-Arms
+1	Mind Flay	193473	pet/other
+1	Flame Shock	188389	Shaman-Restoration
+1	Fury of Elune	202770	Druid-Guardian
+1	Capacitor Totem	118905	pet/other
+1	Stormfury	157375	pet/other
+1	Dark Titan's Mark	1305711	Warlock-Destruction
+1	Sacred Text	1266394	Mage-Frost
+1	Hammer of Justice	853	Paladin-Holy
