@@ -1,0 +1,501 @@
+encounter 1: Nek'zali the Soulcoiler (3470), Raid Finder, map 3004, kill, 4:16 (256.4 s), group 25, started 2026-12-09 23:18:30 PST
+
+Damage done
+player     spec                   role     ilvl  bot    amount     dps  share%  active%  cast/min  deaths  ref_dps  vs_ref  ref_share%  ref_n
+Hrwarrmp   Warrior-Fury           dps     327.7  bot  32686083  127494     9.4     84.8      54.1       0    68831    1.85         3.4     21
+Argyllmp   Shaman-Elemental       dps     328.3  bot  28496229  111151     8.2     81.7     107.2       0   169454    0.66         7.7     38
+Wgmagemp   Mage-Arcane            dps     330.5  bot  23695802   92427     6.8     89.5      42.6       0   141517    0.65         5.4     43
+Gunnarmp   Paladin-Retribution    dps     332.3  bot  22512414   87811     6.4     85.3      92.4       0    89894    0.98         3.9     57
+Benesmp    Paladin-Retribution    dps     332.3  bot  22348765   87173     6.4     83.6      88.7       0    89894    0.97         3.9     57
+Joelmp     Warlock-Affliction     dps     329.5  bot  20916643   81587     6.0     82.7      92.9       0    99834    0.82         4.2     17
+Yvesmp     Warlock-Affliction     dps     329.5  bot  20568099   80227     5.9     78.3      92.0       0    99834    0.80         4.2     17
+Keelormp   Mage-Frost             dps     330.5  bot  19217190   74958     5.5     85.9      49.6       0    65500    1.14         3.5     13
+Sarsammp   Druid-Balance          dps     330.8  bot  18471617   72050     5.3     89.1      59.2       0    61377    1.17         3.2     18
+Gregorymp  Hunter-Marksmanship    dps     330.8  bot  17117725   66769     4.9     90.3     170.1       0    89149    0.75         4.8     14
+Andersmp   Monk-Windwalker        dps     327.5  bot  16171353   63077     4.6     72.4      37.4       0   145307    0.43         6.0     19
+Wgdruidmp  Druid-Balance          dps     330.8  bot  15691485   61206     4.5     79.8      53.6       0    61377    1.00         3.2     18
+Wgwarrmp   Warrior-Arms           dps     311.3  bot  15469715   60341     4.4     72.7      43.3       0   109893    0.55         4.9     27
+Maddoxmp   Rogue-Outlaw           dps     331.3  bot  12596260   49133     3.6     75.7      46.1       0    72941    0.67         3.9      6
+Kevynmp    Hunter-BeastMastery    dps     330.8  bot  10950252   42712     3.1     62.3      48.4       0   107545    0.40         5.4     58
+Kozalmp    Evoker-Devastation     dps     329.9  bot  10627267   41452     3.0     77.5      38.4       0   103898    0.40         4.9      8
+Halseymp   Warrior-Protection     tank    327.5  bot  10097696   39387     2.9     93.6      62.5       0    69859    0.56         3.1      9
+Wghuntmp   Hunter-Survival        dps     332.9  bot   8365464   32630     2.4     85.4      59.2       0    71765    0.45         3.4      5
+Morgrenmp  DeathKnight-Unholy     dps     328.6  bot   7339335   28628     2.1     64.3      81.9       0    70591    0.41         3.4     15
+Agdemmp    Shaman-Restoration     healer  332.9  bot   3750263   14628     1.1     81.6      54.1       0    17050    0.86         0.8     29
+Korbanmp   Priest-Discipline      healer  311.7  bot   3508690   13686     1.0     71.3     144.2       0    15550    0.88         1.1     12
+Zenetmp    Evoker-Preservation    healer  328.2  bot   2647537   10327     0.8     62.9      29.3       0     9335    1.11         0.4     12
+Jaysonmp   Monk-Mistweaver        healer  326.5  bot   2413116    9413     0.7     54.5      34.4       0    15326    0.61         0.8      7
+Elrondmp   DemonHunter-Vengeance  tank    326.1  bot   1994679    7780     0.6     47.9      90.3       0    51393    0.15         2.3      7
+Fanleymp   Paladin-Holy           healer  332.3  bot   1782322    6952     0.5     62.8      48.2       0    11299    0.62         0.6     35
+
+Healing done
+player     spec                   role     ilvl    amount     hps  share%  overheal%  ref_hps  vs_ref  ref_share%  ref_ovh%  ref_n
+Fanleymp   Paladin-Holy           healer  332.3  29864714  116489    38.1       50.1    55600    2.10        16.2      60.9     35
+Jaysonmp   Monk-Mistweaver        healer  326.5  15708029   61270    20.0       51.0    52363    1.17        15.2      50.0      7
+Agdemmp    Shaman-Restoration     healer  332.9  10936024   42657    14.0       19.5    45395    0.94        11.3      57.0     31
+Korbanmp   Priest-Discipline      healer  311.7  10885949   42461    13.9       53.3    70225    0.60        17.0      57.4     12
+Zenetmp    Evoker-Preservation    healer  328.2   6916549   26978     8.8       33.2    52592    0.51        13.4      70.2     12
+Elrondmp   DemonHunter-Vengeance  tank    326.1   1195427    4663     1.5       46.5    18465    0.25         4.5      63.6      7
+Morgrenmp  DeathKnight-Unholy     dps     328.6    758676    2959     1.0                4314    0.69         1.2      74.2     15
+Andersmp   Monk-Windwalker        dps     327.5    692271    2700     0.9        0.0     5297    0.51         1.3      45.3     19
+Wgwarrmp   Warrior-Arms           dps     311.3    285993    1116     0.4       18.7     4165    0.27         1.2      38.8     27
+Sarsammp   Druid-Balance          dps     330.8    260966    1018     0.3       68.6     1655    0.61         0.4      17.5     18
+Benesmp    Paladin-Retribution    dps     332.3    245921     959     0.3       62.0     5163    0.19         1.2      47.3     57
+Halseymp   Warrior-Protection     tank    327.5    225504     880     0.3       56.5     6944    0.13         1.9      50.9      9
+Yvesmp     Warlock-Affliction     dps     329.5    161280     629     0.2       78.9     6549    0.10         1.7      22.4     17
+Gunnarmp   Paladin-Retribution    dps     332.3     95446     372     0.1       58.4     5163    0.07         1.2      47.3     57
+Wgdruidmp  Druid-Balance          dps     330.8     88764     346     0.1       90.5     1655    0.21         0.4      17.5     18
+Joelmp     Warlock-Affliction     dps     329.5     31796     124     0.0       95.7     6549    0.02         1.7      22.4     17
+Hrwarrmp   Warrior-Fury           dps     327.7     30436     119     0.0        0.0     4515    0.03         1.1      52.8     21
+
+Damage taken by player
+player     role     amount  absorbed   dtps  deaths
+Andersmp   dps     4908382   1057446  19145       0
+Wgwarrmp   dps     4824847    263318  18820       0
+Morgrenmp  dps     4443034   1325757  17330       0
+Wghuntmp   dps     4242899    576860  16550       0
+Benesmp    dps     4191340    383024  16349       0
+Halseymp   tank    4166841    587913  16253       0
+Hrwarrmp   dps     4158878    837948  16222       0
+Gunnarmp   dps     4025029    774719  15700       0
+Maddoxmp   dps     3744762   1156721  14607       0
+Fanleymp   healer  3096869    420189  12080       0
+Gregorymp  dps     2614153    981236  10197       0
+Yvesmp     dps     2477597    539872   9664       0
+Jaysonmp   healer  2390601   1074604   9325       0
+Korbanmp   healer  2365925    632370   9228       0
+Zenetmp    healer  2307985    388447   9002       0
+Agdemmp    healer  2272326    282031   8863       0
+Kevynmp    dps     2176594    371903   8490       0
+Elrondmp   tank    2149228    187660   8383       0
+Joelmp     dps     2134172    549600   8324       0
+Kozalmp    dps     2090839    314859   8155       0
+Wgmagemp   dps     2073126    398904   8086       0
+Argyllmp   dps     1976504    794173   7709       0
+Sarsammp   dps     1961441    392448   7651       0
+Wgdruidmp  dps     1859731    559244   7254       0
+Keelormp   dps     1757556    882308   6855       0
+
+Damage taken by ability (top 10)
+  spell  ability             attacker                   amount  share%  absorbed  hits  max_hit  victims
+1288772  Soulcoil Rite       Nek'zali the Soulcoiler  33598072    45.2   9383222  2207    37264       25
+1288554  Latent Cultist      Nek'zali the Soulcoiler  17753504    23.9   1448939   206   104712       15
+1294933  Slithering Flame    Echo of Jawae             4838454     6.5   1501407   294    89860       14
+1307939  Corpse Blight       Nek'zali the Soulcoiler   4427002     5.9   1081758  1884     4403       25
+1294729  Corpse Blight       Restless Amani            2266126     3.0    711302   335     7747       25
+1294846  Anguished Echoes    Nek'zali the Soulcoiler   2116093     2.8     76839    16   155430       13
+1284109  Hollowing Strikes   Nek'zali the Soulcoiler   2079624     2.8    252088    58   106731        2
+1287434  Essence Rend        Nek'zali the Soulcoiler   1969953     2.6    404739    88    53310       10
+1292034  Possession Barrage  Nek'zali the Soulcoiler   1683359     2.3    100149    20   124740        4
+1292899  Latent Cultist      Nek'zali the Soulcoiler   1340921     1.8    203911     9   163469        8
+
+Spells (top 10 per player)
+player     kind    source        spell  name                          amount  share%  hits  crit%     avg  casts  ref_share%  ref_used%
+Agdemmp    damage               285452  Lava Burst                   2145417    57.2    23  100.0   93279
+Agdemmp    damage               188196  Lightning Bolt                914421    24.4    15    6.7   60961     15        22.6       72.4
+Agdemmp    damage               188389  Flame Shock                   690425    18.4   150   20.7    4603               10.8       96.6
+Agdemmp    heal                   1064  Chain Heal                   4201072    38.4   138   24.6   30443     28        17.5       93.5
+Agdemmp    heal                  73921  Healing Rain                 2975394    27.2   539   20.4    5520     81        31.1      100.0
+Agdemmp    heal                  61295  Riptide                      1994366    18.2   221   23.5    9024     21         0.0       45.2
+Agdemmp    heal    pet 3527      52042  Healing Stream Totem         1186159    10.8   150   23.3    7908
+Agdemmp    absorb              1300642  Condensation                  572571     5.2   108    0.0    5302
+Agdemmp    heal                 294020  Restorative Mists               6462     0.1    14   28.6     462
+Agdemmp    heal                  77472  Healing Wave                       0     0.0     1    0.0       0     14         0.0        6.5
+Yvesmp     damage               445474  Wither                       4245089    20.6   285   30.2   14895
+Yvesmp     damage              1259790  Unstable Affliction          3668186    17.8   141   26.2   26016     39        20.7       88.2
+Yvesmp     damage                  980  Agony                        3623774    17.6   243   24.3   14913     22         9.9      100.0
+Yvesmp     damage               445736  Blackened Soul               1969773     9.6   106   21.7   18583
+Yvesmp     damage              1278047  Wrath of Nathreza            1674991     8.1    16   12.5  104687                0.0       11.8
+Yvesmp     damage                48181  Haunt                        1664019     8.1    13   38.5  128001     13         9.8       82.4
+Yvesmp     damage              1257065  Dark Harvest                 1153590     5.6    23    8.7   50156                0.0        5.9
+Yvesmp     damage                  686  Shadow Bolt                   898914     4.4    41   22.0   21925     42         0.0       41.2
+Yvesmp     damage              1261153  Malefic Grasp                 826682     4.0    45   28.9   18371     12         0.0       29.4
+Yvesmp     damage               446285  Malevolence                   559830     2.7     6   50.0   93305
+Sarsammp   damage               194153  Starfire                     7339705    39.7   114   34.2   64383    105        17.5       66.7
+Sarsammp   damage                78674  Starsurge                    5335598    28.9    52   38.5  102608     53        24.8       94.4
+Sarsammp   damage               164812  Moonfire                     3361003    18.2   339   24.5    9914
+Sarsammp   damage               164815  Sunfire                      1264303     6.8   183   23.0    6909                0.0       44.4
+Sarsammp   damage               202497  Shooting Stars                588423     3.2    43   20.9   13684     43         9.7       77.8
+Sarsammp   damage               394047  Goldrinn's Fang               581453     3.1    25   28.0   23258
+Sarsammp   damage                    0  Melee                           1132     0.0     1    0.0    1132
+Sarsammp   heal                 474683  Aessina's Renewal             260966   100.0     8    0.0   32621                6.7       50.0
+Halseymp   damage                 6572  Revenge                      3499815    34.7   111   33.3   31530    110         7.7       66.7
+Halseymp   damage               435222  Thunder Blast                1177463    11.7    20   40.0   58873     17
+Halseymp   damage               236282  Devastator                   1133711    11.2   117   32.5    9690                9.3      100.0
+Halseymp   damage                23922  Shield Slam                   980562     9.7    23   43.5   42633     23        27.0      100.0
+Halseymp   damage               260798  Execute                       933442     9.2    17   35.3   54908
+Halseymp   damage               435791  Lightning Strike              780499     7.7    34   32.4   22956                9.3       77.8
+Halseymp   damage                    0  Melee                         564470     5.6   117   28.2    4825
+Halseymp   damage              1300690  Bloody Rebuke                 512973     5.1    60   40.0    8550
+Halseymp   damage               385954  Shield Charge                 399585     4.0     6   33.3   66598
+Halseymp   damage                 6343  Thunder Clap                   64982     0.6     2   50.0   32491      2        21.6      100.0
+Fanleymp   damage                25912  Holy Shock                    865096    48.5    26   53.8   33273
+Fanleymp   damage              1241413  Hammer of Wrath               393787    22.1     5   60.0   78757      5         0.0       37.1
+Fanleymp   damage               275773  Judgment                      390040    21.9    12   33.3   32503     12        27.0      100.0
+Fanleymp   damage               415091  Shield of the Righteous        39350     2.2     1  100.0   39350      1         1.4       51.4
+Fanleymp   damage                    0  Melee                          33779     1.9    15   40.0    2252
+Fanleymp   damage                81297  Consecration                   32214     1.8    37   35.1     871     54
+Fanleymp   damage               431380  Dawnlight                      28056     1.6     2   50.0   14028
+Fanleymp   heal                  85222  Light of Dawn               16424458    55.0   943    0.0   17417     31        12.2       62.9
+Fanleymp   heal                  53652  Beacon of Light              6648918    22.3   746    0.0    8913                9.7       71.4
+Fanleymp   heal                  25914  Holy Shock                   2765866     9.3    32   43.8   86433
+Kevynmp    damage               217200  Barbed Shot                  3333786    30.4   172   39.5   19382     18        16.2       96.6
+Kevynmp    damage                   75  Auto Shot                    2849995    26.0   100   39.0   28500      4         8.8       91.4
+Kevynmp    damage               193455  Cobra Shot                   1671822    15.3    38   63.2   43995     38        11.6       86.2
+Kevynmp    damage  pet 42717     83381  Kill Command                  885534     8.1    30   30.0   29518
+Kevynmp    damage  pet 42717    321538  Bloodshed                     783612     7.2    36    0.0   21767
+Kevynmp    damage  pet 42717     17253  Bite                          475248     4.3    36   33.3   13201     37
+Kevynmp    damage  pet 42717   1264355  Wild Thrash                   327788     3.0    13   53.8   25214
+Kevynmp    damage  pet 42717    344572  Bestial Wrath                 264050     2.4     3   66.7   88017
+Kevynmp    damage  pet 42717    201754  Stomp                         222546     2.0    18   38.9   12364
+Kevynmp    damage  pet 42717         0  Melee                         134687     1.2    47   31.9    2866
+Jaysonmp   damage               468179  Rushing Wind Kick            1937636    80.3    32   18.8   60551                0.0       28.6
+Jaysonmp   damage               457917  Courage of the White Tiger    325801    13.5     9   11.1   36200                0.0       42.9
+Jaysonmp   damage               443038  Celestial Conduit             149679     6.2     6    0.0   24946
+Jaysonmp   absorb              1260681  Chi Cocoon                   4506492    28.7   442    0.0   10196
+Jaysonmp   heal                 443039  Celestial Conduit            2490052    15.9    70    0.0   35572
+Jaysonmp   heal                 119611  Renewing Mist                2042676    13.0   489   20.0    4177                9.9       57.1
+Jaysonmp   heal                 388615  Restoral                     1829939    11.6    60   33.3   30499      2
+Jaysonmp   heal                 191894  Gust of Mists                 797502     5.1    49   16.3   16276               10.1       71.4
+Jaysonmp   absorb               414143  Yu'lon's Grace                793746     5.1   130    0.0    6106                0.0       42.9
+Jaysonmp   heal                 124682  Enveloping Mist               762251     4.9   131   23.7    5819     15         0.0       42.9
+Hrwarrmp   damage               335098  Crushing Blow                7035032    21.5    42   78.6  167501
+Hrwarrmp   damage                96103  Raging Blow                  3608953    11.0    38   47.4   94972
+Hrwarrmp   damage               445579  Slayer's Strike              3109250     9.5    34   47.1   91449                8.2       52.4
+Hrwarrmp   damage               335100  Crushing Blow                2636303     8.1    42   47.6   62769
+Hrwarrmp   damage                    0  Melee                        2552913     7.8   243   35.4   10506
+Hrwarrmp   damage                85384  Raging Blow                  1735203     5.3    38   44.7   45663
+Hrwarrmp   damage               280849  Execute                      1590801     4.9    22   54.5   72309
+Hrwarrmp   damage               201363  Rampage                      1582073     4.8    70   55.7   22601
+Hrwarrmp   damage               201364  Rampage                      1386047     4.2    70   57.1   19801
+Hrwarrmp   damage               184709  Rampage                      1232276     3.8    71   53.5   17356
+Morgrenmp  damage  pet 237409        0  Melee                        2944014    40.1   265   25.7   11109
+Morgrenmp  damage                    0  Melee                        1414786    19.3    99   28.3   14291
+Morgrenmp  damage              1240996  Dread Plague                  513777     7.0    91   22.0    5646                8.2       80.0
+Morgrenmp  damage                47632  Death Coil                    480449     6.5    30   26.7   16015                0.0       46.7
+Morgrenmp  damage                55090  Scourge Strike                404483     5.5    35   20.0   11557     35         0.0       26.7
+Morgrenmp  damage              1242172  Necrotic Coil                 381611     5.2    18   22.2   21201
+Morgrenmp  damage               191587  Virulent Plague               236025     3.2    91   30.8    2594                0.0       26.7
+Morgrenmp  damage  pet 26125         0  Melee                         231009     3.1    76   19.7    3040
+Morgrenmp  damage              1241171  Dread Plague (Erupt)          189380     2.6     6   16.7   31563
+Morgrenmp  damage               433895  Vampiric Strike               170557     2.3     6   33.3   28426      6
+Zenetmp    damage               356995  Disintegrate                 1260567    47.6    40   27.5   31514     10        24.8       58.3
+Zenetmp    damage               361500  Living Flame                 1131133    42.7    18    5.6   62841
+Zenetmp    damage               357209  Fire Breath                   201423     7.6    15   40.0   13428
+Zenetmp    damage               362969  Azure Strike                   48036     1.8     3   33.3   16012      3
+Zenetmp    damage                    0  Melee                           6378     0.2     5   40.0    1276
+Zenetmp    heal                 355941  Dream Breath                 4436382    64.1   732    0.0    6061
+Zenetmp    heal                 361509  Living Flame                  905691    13.1    10   30.0   90569
+Zenetmp    heal                 355916  Emerald Blossom               363497     5.3    21   14.3   17309      5
+Zenetmp    heal                 376788  Dream Breath                  311027     4.5    69   40.6    4508
+Zenetmp    heal                 366155  Reversion                     236769     3.4   184    0.0    1287     27         8.4       83.3
+Kozalmp    damage               356995  Disintegrate                 5078814    47.8   205   31.2   24775     40        52.2      100.0
+Kozalmp    damage               434481  Bombardments                 1227468    11.6    58   17.2   21163                8.0       87.5
+Kozalmp    damage               359077  Eternity Surge               1115105    10.5    37   27.0   30138
+Kozalmp    damage               361500  Living Flame                  992779     9.3    41   26.8   24214
+Kozalmp    damage              1265804  Shattering Star               897020     8.4    37   27.0   24244
+Kozalmp    damage               357209  Fire Breath                   542863     5.1   104   19.2    5220
+Kozalmp    damage               362969  Azure Strike                  481538     4.5    27   29.6   17835     27         0.0       12.5
+Kozalmp    damage               353759  Deep Breath                   193777     1.8     5   60.0   38755
+Kozalmp    damage               441172  Melt Armor                     97292     0.9     7   14.3   13899
+Kozalmp    damage                    0  Melee                            611     0.0     1    0.0     611
+Wgwarrmp   damage               260798  Execute                      3372524    21.8    38   47.4   88751
+Wgwarrmp   damage               445579  Slayer's Strike              2233744    14.4    37   29.7   60371               10.4       85.2
+Wgwarrmp   damage                12294  Mortal Strike                2071450    13.4    34   29.4   60925     34        16.5      100.0
+Wgwarrmp   damage               446005  Reap the Storm               1657841    10.7    28   42.9   59209                0.0        7.4
+Wgwarrmp   damage                    0  Melee                        1499382     9.7    76   31.6   19729
+Wgwarrmp   damage              1269383  Heroic Strike                1348573     8.7    16   56.2   84286     16         0.0       18.5
+Wgwarrmp   damage                 7384  Overpower                    1274813     8.2    27   37.0   47215     27        10.1       66.7
+Wgwarrmp   damage                50622  Bladestorm                    702818     4.5    28   32.1   25101
+Wgwarrmp   damage               262115  Deep Wounds                   444680     2.9   139   19.4    3199
+Wgwarrmp   damage                 1464  Slam                          347970     2.2    12    8.3   28998     12
+Wghuntmp   damage               186270  Raptor Strike                2193568    26.2    67   40.3   32740     67        19.2      100.0
+Wghuntmp   damage  pet 42722    259277  Kill Command                 1972198    23.6    45   33.3   43827
+Wghuntmp   damage                    0  Melee                        1436653    17.2    65   43.1   22102
+Wghuntmp   damage               265157  Wildfire Bomb                 795777     9.5    21   38.1   37894
+Wghuntmp   damage              1261215  Boomstick                     492248     5.9    11   27.3   44750                0.0       40.0
+Wghuntmp   damage               269747  Wildfire Bomb                 475143     5.7   109   37.6    4359
+Wghuntmp   damage  pet 42722     17253  Bite                          355761     4.3    46   30.4    7734     49
+Wghuntmp   damage              1266081  Moonlight Chakram             296914     3.5    14   50.0   21208
+Wghuntmp   damage  pet 42722         0  Melee                         237057     2.8    66   37.9    3592
+Wghuntmp   damage               193265  Hatchet Toss                  110145     1.3    14   50.0    7868     14
+Wgdruidmp  damage               194153  Starfire                     4833714    30.8    88   26.1   54929     87        17.5       66.7
+Wgdruidmp  damage                78674  Starsurge                    4626037    29.5    47   34.0   98426     47        24.8       94.4
+Wgdruidmp  damage               164812  Moonfire                     3534585    22.5   349   27.2   10128
+Wgdruidmp  damage               164815  Sunfire                      1714270    10.9   231   30.7    7421                0.0       44.4
+Wgdruidmp  damage               202497  Shooting Stars                639422     4.1    38   44.7   16827     39         9.7       77.8
+Wgdruidmp  damage               394047  Goldrinn's Fang               343457     2.2    15   26.7   22897
+Wgdruidmp  heal                 474683  Aessina's Renewal              88764   100.0     9    0.0    9863                6.7       50.0
+Wgmagemp   damage                 7268  Arcane Missiles              7817712    33.0   204   23.0   38322               31.9      100.0
+Wgmagemp   damage              1295924  Prismatic Bolt               6179782    26.1    20   20.0  308989     21        16.9       90.7
+Wgmagemp   damage                44425  Arcane Barrage               4355328    18.4    83   20.5   52474     84        21.3       97.7
+Wgmagemp   damage               210833  Touch of the Magi            1362422     5.7     4    0.0  340606                4.6       53.5
+Wgmagemp   damage               153640  Arcane Orb                   1351262     5.7    57   22.8   23706
+Wgmagemp   damage                30451  Arcane Blast                 1175180     5.0    17   11.8   69128     17         7.9       74.4
+Wgmagemp   damage               449569  Meteorite                     560101     2.4    87   20.7    6438                5.4       65.1
+Wgmagemp   damage               450499  Arcane Barrage                229740     1.0    17    0.0   13514
+Wgmagemp   damage               450461  Pyroblast                     151957     0.6    10    0.0   15196
+Wgmagemp   damage               450421  Greater Pyroblast             147671     0.6     3    0.0   49224
+Andersmp   damage               117418  Fists of Fury                4117120    25.5    89   28.1   46260
+Andersmp   damage               185099  Rising Sun Kick              2371480    14.7    26   46.2   91211
+Andersmp   damage               107270  Spinning Crane Kick          1581316     9.8    57   19.3   27742                8.3       63.2
+Andersmp   damage               100784  Blackout Kick                 961454     5.9    29   20.7   33154     29         0.0       21.1
+Andersmp   damage               100780  Tiger Palm                    920382     5.7    41   19.5   22448     41         0.0        5.3
+Andersmp   damage                    0  Melee                         801894     5.0    49   36.7   16365
+Andersmp   damage               468179  Rushing Wind Kick             772667     4.8     5   40.0  154533                0.0       31.6
+Andersmp   damage               451839  Dual Threat                   737861     4.6    11   27.3   67078                6.1       78.9
+Andersmp   damage               457917  Courage of the White Tiger    652888     4.0    27   11.1   24181
+Andersmp   damage               158221  Whirling Dragon Punch         641264     4.0    24   25.0   26719
+Argyllmp   damage               117014  Elemental Blast              7021226    24.6    42   38.1  167172     27        27.0       92.1
+Argyllmp   damage               188196  Lightning Bolt               6150531    21.6   100   56.0   61505    101        16.8      100.0
+Argyllmp   damage  pet 221177   447419  Lava Burst                   3772014    13.2   210  100.0   17962
+Argyllmp   damage               285452  Lava Burst                   3148190    11.0    62   93.5   50777
+Argyllmp   damage               188389  Flame Shock                  2151948     7.6   308   41.9    6987                0.0       36.8
+Argyllmp   damage               120588  Elemental Blast Overload     1590519     5.6    21   42.9   75739
+Argyllmp   damage                45284  Lightning Bolt Overload      1275165     4.5   101   51.5   12625
+Argyllmp   damage               285466  Lava Burst Overload           997138     3.5    56   96.4   17806
+Argyllmp   damage  pet 77942    269005  Stormfury                     643778     2.3    25   40.0   25751
+Argyllmp   damage               170379  Earthen Rage                  480648     1.7   121   43.0    3972
+Joelmp     damage               445474  Wither                       4700094    22.5   312   31.7   15064
+Joelmp     damage                  980  Agony                        4117840    19.7   279   24.0   14759     24         9.9      100.0
+Joelmp     damage              1259790  Unstable Affliction          3757073    18.0   141   20.6   26646     41        20.7       88.2
+Joelmp     damage               445736  Blackened Soul               1616753     7.7    91   16.5   17767
+Joelmp     damage              1278047  Wrath of Nathreza            1599912     7.6    13   23.1  123070                0.0       11.8
+Joelmp     damage                48181  Haunt                        1401785     6.7    14    7.1  100128     14         9.8       82.4
+Joelmp     damage              1257065  Dark Harvest                 1306576     6.2    24   25.0   54441                0.0        5.9
+Joelmp     damage                  686  Shadow Bolt                   913287     4.4    42   21.4   21745     43         0.0       41.2
+Joelmp     damage              1261153  Malefic Grasp                 810352     3.9    48   18.8   16882     14         0.0       29.4
+Joelmp     damage               446285  Malevolence                   344328     1.6     5   20.0   68866
+Gunnarmp   damage               383328  Final Verdict                5703490    25.3    77   50.6   74071     77        21.7      100.0
+Gunnarmp   damage               431380  Dawnlight                    4078726    18.1   172   49.4   23714
+Gunnarmp   damage              1306923  Divine Arbiter               2877735    12.8    20   40.0  143887                0.0       42.1
+Gunnarmp   damage               408385  Crusading Strikes            2601863    11.6   137   43.8   18992                8.3       80.7
+Gunnarmp   damage                24275  Hammer of Wrath              1503568     6.7    22   54.5   68344     20         0.0       19.3
+Gunnarmp   damage               184575  Blade of Justice             1246723     5.5    45   42.2   27705     45        14.9       96.5
+Gunnarmp   damage               383346  Expurgation                  1123079     5.0   114   35.1    9852     49
+Gunnarmp   damage                20271  Judgment                     1082948     4.8    24   33.3   45123     23         0.0        7.0
+Gunnarmp   damage                53385  Divine Storm                 1058477     4.7    25   52.0   42339     21         0.0        1.8
+Gunnarmp   damage              1260251  Execution Sentence            364868     1.6     5   80.0   72974
+Korbanmp   damage                47666  Penance                      1250704    35.6   128   22.7    9771
+Korbanmp   damage                  585  Smite                         811731    23.1    52   17.3   15610     52        12.4      100.0
+Korbanmp   damage                 8092  Mind Blast                    513189    14.6    10   20.0   51319     10         4.5       58.3
+Korbanmp   damage               447448  Entropic Rift                 449449    12.8   145   21.4    3100    145
+Korbanmp   damage                  589  Shadow Word: Pain             271828     7.7    97   24.7    2802      8         9.8      100.0
+Korbanmp   damage                32379  Shadow Word: Death            154547     4.4     4   50.0   38637      4         0.0       25.0
+Korbanmp   damage               132157  Holy Nova                      56735     1.6     5    0.0   11347      7
+Korbanmp   damage                    0  Melee                            507     0.0     2    0.0     254
+Korbanmp   absorb              1253593  Void Shield                  6149791    56.5   493    0.0   12474      4        26.9      100.0
+Korbanmp   absorb                   17  Power Word: Shield           2281461    21.0   256    0.0    8912     30         0.0       25.0
+Elrondmp   damage                    0  Melee                         455977    22.9    69   37.7    6608
+Elrondmp   damage               389860  Sigil of Spite                250183    12.5     3   66.7   83394      3
+Elrondmp   damage               258922  Immolation Aura               241824    12.1   113   38.9    2140
+Elrondmp   damage               225921  Fracture                      238543    12.0    27   37.0    8835
+Elrondmp   damage               225919  Fracture                      219420    11.0    27   25.9    8127
+Elrondmp   damage               228478  Soul Cleave                   199325    10.0    15   33.3   13288
+Elrondmp   damage               204598  Sigil of Flame                180808     9.1    29   34.5    6235      6
+Elrondmp   damage               212105  Fel Devastation               123558     6.2    31   29.0    3986
+Elrondmp   damage               320334  Infernal Armor                 36820     1.8    19   36.8    1938     19
+Elrondmp   damage               346665  Throw Glaive                   26517     1.3    13   30.8    2040
+Keelormp   damage              1246949  Shatter                      9891816    51.5   665   38.2   14875               25.8      100.0
+Keelormp   damage               205021  Ray of Frost                 3515715    18.3    39   35.9   90147      5        10.9       53.8
+Keelormp   damage               228600  Glacial Spike                3005953    15.6    16   25.0  187872
+Keelormp   damage               228598  Ice Lance                    2706412    14.1   155   25.2   17461
+Keelormp   damage               190357  Blizzard                       96958     0.5    13   30.8    7458     11
+Keelormp   damage                    0  Melee                            336     0.0     2   50.0     168
+Maddoxmp   damage                86392  Main Gauche                  5011760    39.8   231   24.7   21696               10.8       66.7
+Maddoxmp   damage                 2098  Dispatch                     2382364    18.9    62   30.6   38425     62        11.8      100.0
+Maddoxmp   damage                    0  Melee                        1803755    14.3   216   34.3    8351
+Maddoxmp   damage               185763  Pistol Shot                  1769422    14.0   108   59.3   16384     36         9.9       83.3
+Maddoxmp   damage               193315  Sinister Strike               764001     6.1    78   38.5    9795     78         0.0       16.7
+Maddoxmp   damage               315341  Between the Eyes              408140     3.2     6   33.3   68023      6        14.7       83.3
+Maddoxmp   damage               197834  Sinister Strike               344249     2.7    37   29.7    9304
+Maddoxmp   damage                 8680  Wound Poison                  112569     0.9   192   29.7     586
+Benesmp    damage               383328  Final Verdict                5566225    24.9    77   50.6   72289     77        21.7      100.0
+Benesmp    damage               431380  Dawnlight                    3887378    17.4   173   40.5   22470
+Benesmp    damage              1306923  Divine Arbiter               2954186    13.2    22   36.4  134281                0.0       42.1
+Benesmp    damage               408385  Crusading Strikes            2390776    10.7   129   39.5   18533                8.3       80.7
+Benesmp    damage                24275  Hammer of Wrath              1586124     7.1    23   60.9   68962     19         0.0       19.3
+Benesmp    damage               184575  Blade of Justice             1190346     5.3    44   43.2   27053     44        14.9       96.5
+Benesmp    damage               383346  Expurgation                  1148900     5.1   108   39.8   10638     45
+Benesmp    damage                20271  Judgment                     1141067     5.1    25   40.0   45643     23         0.0        7.0
+Benesmp    damage                53385  Divine Storm                 1011748     4.5    24   54.2   42156     21         0.0        1.8
+Benesmp    damage              1260251  Execution Sentence            406754     1.8     6   66.7   67792
+Gregorymp  damage               185358  Arcane Shot                  3930100    23.0    86   41.9   45699     87         8.7       92.9
+Gregorymp  damage                19434  Aimed Shot                   3195901    18.7    33   36.4   96845     33        19.9      100.0
+Gregorymp  damage                   75  Auto Shot                    3090453    18.1   101   50.5   30599      7         0.0       14.3
+Gregorymp  damage               257045  Rapid Fire                   2429409    14.2   168   33.3   14461    171        12.7       92.9
+Gregorymp  damage               212431  Explosive Shot               1563376     9.1    40   40.0   39084      8        12.9      100.0
+Gregorymp  damage                56641  Steady Shot                  1333132     7.8    33   36.4   40398     33
+Gregorymp  damage               269576  Master Marksman               612340     3.6    74    0.0    8275    129         0.0       35.7
+Gregorymp  damage                53351  Kill Shot                     522775     3.1     6   33.3   87129      6
+Gregorymp  damage               257620  Multi-Shot                    187657     1.1     7   28.6   26808      3
+Gregorymp  damage  pet 42717     17253  Bite                          152012     0.9    45   35.6    3378     47
+
+Deaths
+no rows
+
+Encounter notes (boss script lines, raid cooldowns)
+t     key                 value  text
+0:00  stage                 0.0  pull -> Stage One at 100.0% health, energy 0
+0:00  cooldown          80353.0  Keelormp (dps) Time Warp
+0:00  cooldown          79206.0  Argyllmp (dps) Spiritwalker's Grace
+0:03  rite                  5.0  Soulcoil Ignition in Stage One, energy 0 -> 5
+0:04  rite                 10.0  Soulcoil Ignition in Stage One, energy 5 -> 10
+0:04  cooldown          31884.0  Fanleymp (healer) Avenging Wrath
+0:05  rite                 15.0  Soulcoil Ignition in Stage One, energy 10 -> 15
+0:05  cooldown         288613.0  Gregorymp (dps) Trueshot
+0:05  cooldown          31884.0  Benesmp (dps) Avenging Wrath
+0:05  cooldown         102560.0  Wgdruidmp (dps) Incarnation: Chosen of Elune
+0:05  cooldown          31884.0  Gunnarmp (dps) Avenging Wrath
+0:05  cooldown         443028.0  Jaysonmp (healer) Celestial Conduit
+0:05  cooldown         102560.0  Sarsammp (dps) Incarnation: Chosen of Elune
+0:06  rite                 20.0  Soulcoil Ignition in Stage One, energy 15 -> 20
+0:07  rite                 25.0  Soulcoil Ignition in Stage One, energy 20 -> 25
+0:07  cooldown         375087.0  Kozalmp (dps) Dragonrage
+0:11  cooldown         114050.0  Argyllmp (dps) Ascendance
+0:12  cooldown         205180.0  Joelmp (dps) Summon Darkglare
+0:13  cooldown         205180.0  Yvesmp (dps) Summon Darkglare
+0:20  cooldown          19574.0  Kevynmp (dps) Bestial Wrath
+0:21  essence_rend          1.0  dispelled on Kozalmp, 33.3 yd from the well
+0:23  cooldown         381989.0  Maddoxmp (dps) Keep It Rolling
+0:23  essence_rend          1.0  dispelled on Andersmp, 30.6 yd from the well
+0:25  cooldown         107574.0  Halseymp (tank) Avatar
+0:28  cooldown         370553.0  Kozalmp (dps) Tip the Scales
+0:31  cooldown          31821.0  Fanleymp (healer) Aura Mastery
+0:32  essence_rend          1.0  dispelled on Elrondmp, 13.5 yd from the well
+0:34  cooldown           1719.0  Hrwarrmp (dps) Recklessness
+0:35  essence_rend          0.0  expired on Wgwarrmp, 30.8 yd from the well
+0:37  cooldown         388615.0  Jaysonmp (healer) Restoral
+0:51  cooldown          19574.0  Kevynmp (dps) Bestial Wrath
+0:58  cooldown          51690.0  Maddoxmp (dps) Killing Spree
+1:00  essence_rend          1.0  dispelled on Wgdruidmp, 31.8 yd from the well
+1:01  essence_rend          1.0  dispelled on Gregorymp, 30.3 yd from the well
+1:01  essence_rend          1.0  dispelled on Wgmagemp, 35.7 yd from the well
+1:05  cooldown        1249625.0  Andersmp (dps) Zenith
+1:05  cooldown          13750.0  Maddoxmp (dps) Adrenaline Rush
+1:05  cooldown          31884.0  Gunnarmp (dps) Avenging Wrath
+1:05  cooldown          31884.0  Benesmp (dps) Avenging Wrath
+1:05  cooldown         107574.0  Wgwarrmp (dps) Avatar
+1:06  essence_rend          1.0  dispelled on Halseymp, 35.5 yd from the well
+1:06  cooldown         123904.0  Andersmp (dps) Invoke Xuen, the White Tiger
+1:07  cooldown         443028.0  Andersmp (dps) Celestial Conduit
+1:07  cooldown          42650.0  Morgrenmp (dps) Army of the Dead
+1:08  cooldown        1250646.0  Wghuntmp (dps) Takedown
+1:09  cooldown         446035.0  Wgwarrmp (dps) Bladestorm
+1:11  cooldown         357210.0  Kozalmp (dps) Deep Breath
+1:11  cooldown         446035.0  Hrwarrmp (dps) Bladestorm
+1:15  cooldown         365350.0  Wgmagemp (dps) Arcane Surge
+1:15  rite                 30.0  Soulcoil Ignition in Stage One, energy 25 -> 30
+1:16  cooldown          79206.0  Argyllmp (dps) Spiritwalker's Grace
+1:16  rite                 35.0  Soulcoil Ignition in Stage One, energy 30 -> 35
+1:17  stage                35.0  Stage One -> Intermission at 50.0% health, energy 35
+1:21  cooldown          19574.0  Kevynmp (dps) Bestial Wrath
+1:27  cooldown           1719.0  Hrwarrmp (dps) Recklessness
+1:35  cooldown         443028.0  Jaysonmp (healer) Celestial Conduit
+1:42  cooldown         107574.0  Halseymp (tank) Avatar
+1:44  cooldown         363534.0  Zenetmp (healer) Rewind
+1:51  cooldown          98008.0  Agdemmp (healer) Spirit Link Totem
+1:51  cooldown          19574.0  Kevynmp (dps) Bestial Wrath
+1:59  cooldown         322109.0  Andersmp (dps) Touch of Death
+2:04  cooldown          31884.0  Fanleymp (healer) Avenging Wrath
+2:05  cooldown         288613.0  Gregorymp (dps) Trueshot
+2:05  cooldown         102560.0  Wgdruidmp (dps) Incarnation: Chosen of Elune
+2:05  cooldown          31884.0  Benesmp (dps) Avenging Wrath
+2:05  cooldown         102560.0  Sarsammp (dps) Incarnation: Chosen of Elune
+2:05  cooldown          31884.0  Gunnarmp (dps) Avenging Wrath
+2:07  cooldown         375087.0  Kozalmp (dps) Dragonrage
+2:11  cooldown         114050.0  Argyllmp (dps) Ascendance
+2:13  cooldown         205180.0  Yvesmp (dps) Summon Darkglare
+2:14  cooldown         205180.0  Joelmp (dps) Summon Darkglare
+2:17  cooldown           1719.0  Hrwarrmp (dps) Recklessness
+2:21  cooldown          19574.0  Kevynmp (dps) Bestial Wrath
+2:22  hungering_pyre       11.0  11 soaker(s), Slithering Flame on 14 player(s)
+2:23  cooldown        1277933.0  Maddoxmp (dps) Preparation
+2:35  cooldown         370553.0  Kozalmp (dps) Tip the Scales
+2:35  cooldown         107574.0  Wgwarrmp (dps) Avatar
+2:36  cooldown        1249625.0  Andersmp (dps) Zenith
+2:37  cooldown         123904.0  Andersmp (dps) Invoke Xuen, the White Tiger
+2:38  cooldown         443028.0  Andersmp (dps) Celestial Conduit
+2:38  stage                35.0  Intermission -> Stage Two at 43.3% health, energy 35
+2:38  cooldown          42650.0  Morgrenmp (dps) Army of the Dead
+2:39  cooldown         446035.0  Wgwarrmp (dps) Bladestorm
+2:42  cooldown          79206.0  Argyllmp (dps) Spiritwalker's Grace
+2:46  cooldown        1250646.0  Wghuntmp (dps) Takedown
+2:48  cooldown         365350.0  Wgmagemp (dps) Arcane Surge
+2:49  cooldown         107574.0  Halseymp (tank) Avatar
+2:51  cooldown          19574.0  Kevynmp (dps) Bestial Wrath
+2:56  rite                 10.0  Invoke in Stage Two, energy 5 -> 10
+3:05  cooldown          31884.0  Benesmp (dps) Avenging Wrath
+3:05  cooldown          31884.0  Gunnarmp (dps) Avenging Wrath
+3:09  cooldown           1719.0  Hrwarrmp (dps) Recklessness
+3:12  cooldown         446035.0  Hrwarrmp (dps) Bladestorm
+3:22  cooldown          19574.0  Kevynmp (dps) Bestial Wrath
+3:32  cooldown          31821.0  Fanleymp (healer) Aura Mastery
+3:40  cooldown         388615.0  Jaysonmp (healer) Restoral
+3:42  essence_rend          1.0  dispelled on Argyllmp, 41.2 yd from the well
+3:42  cooldown         443028.0  Jaysonmp (healer) Celestial Conduit
+3:43  cooldown          51690.0  Maddoxmp (dps) Killing Spree
+3:44  rite                 36.0  Invoke in Stage Two, energy 31 -> 36
+3:45  essence_rend          1.0  dispelled on Fanleymp, 27.8 yd from the well
+3:52  cooldown          19574.0  Kevynmp (dps) Bestial Wrath
+3:53  cooldown           1719.0  Hrwarrmp (dps) Recklessness
+3:53  essence_rend          0.0  expired on Andersmp, 37.9 yd from the well
+3:53  essence_rend          0.0  expired on Wgwarrmp, 30.0 yd from the well
+3:55  cooldown         107574.0  Halseymp (tank) Avatar
+3:58  cooldown            871.0  Halseymp (tank) Shield Wall
+3:59  cooldown          79206.0  Argyllmp (dps) Spiritwalker's Grace
+4:05  cooldown        1249625.0  Andersmp (dps) Zenith
+4:05  cooldown          31884.0  Fanleymp (healer) Avenging Wrath
+4:05  cooldown          13750.0  Maddoxmp (dps) Adrenaline Rush
+4:05  cooldown         102560.0  Wgdruidmp (dps) Incarnation: Chosen of Elune
+4:05  cooldown         102560.0  Sarsammp (dps) Incarnation: Chosen of Elune
+4:05  cooldown          31884.0  Benesmp (dps) Avenging Wrath
+4:05  cooldown         107574.0  Wgwarrmp (dps) Avatar
+4:05  cooldown          31884.0  Gunnarmp (dps) Avenging Wrath
+4:05  cooldown         288613.0  Gregorymp (dps) Trueshot
+4:06  cooldown            871.0  Halseymp (tank) Shield Wall
+4:07  cooldown         123904.0  Andersmp (dps) Invoke Xuen, the White Tiger
+4:08  cooldown         443028.0  Andersmp (dps) Celestial Conduit
+4:08  cooldown          42650.0  Morgrenmp (dps) Army of the Dead
+4:09  cooldown         375087.0  Kozalmp (dps) Dragonrage
+4:09  cooldown         446035.0  Wgwarrmp (dps) Bladestorm
+4:13  cooldown         114050.0  Argyllmp (dps) Ascendance
+4:13  cooldown         205180.0  Yvesmp (dps) Summon Darkglare
+4:14  cooldown         205180.0  Joelmp (dps) Summon Darkglare
+
+Encounter note counts
+key               n
+cooldown        101
+essence_rend     12
+hungering_pyre    1
+rite              9
+stage             3
+
+Targets
+ entry  name                     max_health  health_lost  damage_all  damage_players  players%  all/lost  killed
+259927  Nek'zali the Soulcoiler   223019344    223019344   223019344       223019344     100.0       1.0       1
+263050  Echo of Jawae              42934292     42934292    42934292        42934292     100.0       1.0       1
+263050  Echo of Jawae              42934292     42934292    42934292        42934292     100.0       1.0       1
+259417  Lady Liadrin                1852613       102201     2087564               0       0.0      20.4       0
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1633191     1633191         1633191     100.0       1.0       0
+261509  Restless Amani              1908191      1505564     1505564         1505564     100.0       1.0       0
+261509  Restless Amani              1908191      1171741     1171741         1171741     100.0       1.0       0
+261509  Restless Amani              1908191       936057      936057          936057     100.0       1.0       0
+
+check: health lost over the targets 340951356, damage_all 342936719, damage_players 340849155; player damage rows (amount only, absorbs and overkill excluded) 340849155
+reference: Warcraft Logs encounter 3470 difficulty 1, 30 kill fights; 2 live queries, 95 cached; 1.0 points
+(times PST (America/Los_Angeles; --utc for UTC); the rows: tools/telemetry/telemetry i1385-r58 encounter 1 --json)
