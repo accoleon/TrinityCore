@@ -3007,6 +3007,14 @@ bool BotQuestMgr::WalkRowFlyClamp(Player* bot, State const& state, float& x, flo
     return true;
 }
 
+namespace
+{
+    /// A trip serves the step's NPC when its target lies within this of the step's point.
+    constexpr float INTERACT_STEP_POINT_YD = 40.0f;
+    /// The landing beside the step's NPC is this much inside BOT_INTERACT_RANGE.
+    constexpr float INTERACT_LAND_MARGIN_YD = 0.5f;
+}
+
 BotMoveOutcome BotQuestMgr::MoveToArriving(Player* bot, State& state, float x, float y, float z, float arrivalRange, bool allowFly,
     char const* caller, BotSteer::Issue* issue, BotArriveMetric metric)
 {
@@ -3071,7 +3079,24 @@ BotMoveOutcome BotQuestMgr::MoveToArriving(Player* bot, State& state, float x, f
     bool const noTravel = current && (current->NoTravel || current->ForceWalk) && !BotTravelMgr::OnFlightLeg(bot);
     float flyX = x, flyY = y, flyZ = z;
     bool const farWalkRow = allowFly && current && current->ForceWalk && !current->NoTravel && WalkRowFlyClamp(bot, state, flyX, flyY, flyZ);
-    if (allowFly && (!noTravel || farWalkRow) && sBotTravelMgr->TryFlyTo(bot, flyX, flyY, flyZ))
+    // A talk, accept or turn-in step's NPC: a trip to the step's point may land beside the NPC (TryFlyTo).
+    BotFlightInteract interactNpc;
+    bool const interactStep = current && current->NpcId && !current->NoTravel && !current->ForceWalk
+        && (current->Action == BotGuideAction::Talk || current->Action == BotGuideAction::Accept || current->Action == BotGuideAction::TurnIn)
+        && current->HasCoordinate() && current->HasMapId && current->MapId == bot->GetMapId()
+        && std::hypot(x - current->WorldX, y - current->WorldY) <= INTERACT_STEP_POINT_YD;
+    if (interactStep)
+    {
+        interactNpc.Entry = current->NpcId;
+        interactNpc.RangeYd = BOT_INTERACT_RANGE - INTERACT_LAND_MARGIN_YD;
+        if (allowFly && sBotTravelMgr->AtInteractLanding(bot, flyX, flyY))
+        {
+            sBotTravelMgr->NoteArrival(bot);
+            return BotMoveOutcome::Arrived;
+        }
+    }
+    if (allowFly && (!noTravel || farWalkRow)
+        && sBotTravelMgr->TryFlyTo(bot, flyX, flyY, flyZ, nullptr, interactStep ? &interactNpc : nullptr))
     {
         state.HasMoveTarget = true;
         state.MoveX = x;

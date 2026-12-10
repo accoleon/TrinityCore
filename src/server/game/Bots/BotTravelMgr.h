@@ -99,7 +99,12 @@ struct BotWalkGauge
 /// LandedAtEnd - the leg's spline ended at its planned end (within FLIGHT_CUT_SHORT_YD, 3D); a dismount in the
 /// air (EndFlightLeg) leaves it false.
 struct BotTravelFlightLeg { float X = 0, Y = 0, Z = 0; bool Done = false; bool Refused = false; uint32 AtMs = 0; float EndX = 0, EndY = 0, EndZ = 0;
-    uint32 RetryMs = 30000; bool LandedAtEnd = false; };
+    uint32 RetryMs = 30000; bool LandedAtEnd = false;
+    /// The leg's end is the open-sky point beside the step's NPC inside a threat's reach (TryFlyTo `end: interact_npc`).
+    bool InteractLanding = false; };
+/// The creature a trip's step interacts with: the leg lands within \a RangeYd of it (BotQuestMgr::BOT_INTERACT_RANGE
+/// measured as Unit::GetDistance does, both combat reaches subtracted).
+struct BotFlightInteract { uint32 Entry = 0; float RangeYd = 0.0f; };
 /// The last HostilesOnWalkLine verdict for a short leg, per bot, reused for SHORT_LEG_CHECK_MS on the same
 /// target (TryFlyTo is asked every tick while the bot walks a short leg mounted).
 struct BotTravelShortLegCheck { float X = 0, Y = 0; uint32 AtMs = 0; uint32 Hostiles = 0; std::string Who; };
@@ -423,7 +428,16 @@ public:
     /// the bot's navmesh island) flies the leg whatever Bot.Travel.Flight.MinDistance and the air-vs-ride price say; every
     /// PlanFlightLine check (indoors, roof, line of sight, no-fly area) and the combat rule still hold. The launched and
     /// refused Travel.flight.leg rows carry reason=walk_blocked and the verdict.
-    bool TryFlyTo(Player* bot, float x, float y, float z, char const* walkBlocked = nullptr);
+    /// \a interact (a talk, accept or turn-in step's NPC): when the end point lies inside the reach of a threat above the level
+    /// delta, the leg lands at an open-sky navmesh point within the interaction range of that NPC, the farthest from the threat
+    /// (LandNearNpc), instead of at the nearest clear point the target is walked in from.
+    bool TryFlyTo(Player* bot, float x, float y, float z, char const* walkBlocked = nullptr, BotFlightInteract const* interact = nullptr);
+    /// The bot stands on the ground at the end of a finished leg to (x, y) that landed beside the step's NPC.
+    bool AtInteractLanding(Player* bot, float x, float y);
+    /// The open-sky navmesh point within \a rangeYd of \a npc (Unit::GetDistance, 3D, both combat reaches subtracted) that is
+    /// farthest from \a threat, searched in rings of 16 headings around the NPC. False (with \a why) when none qualifies.
+    bool LandNearNpc(Player* bot, Creature const* npc, Creature const* threat, float rangeYd, float& ex, float& ey, float& ez,
+        std::string& why) const;
     /// The hostile creatures a walk on the straight line from the bot to (x, y, z) would draw: alive, hostile
     /// to the bot, aggressive, and the line within their aggro radius (Creature::GetAttackDistance plus both combat
     /// reaches, the reach CanStartAttack tests) - except one whose aggro radius covers (x, y, z) itself, which the

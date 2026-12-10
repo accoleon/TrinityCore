@@ -1602,6 +1602,69 @@ bool BotTravelMgr::CutBackToOpenSky(Player* bot, G3D::Vector3 const& from, float
     return linkMouth();
 }
 
+bool BotTravelMgr::AtInteractLanding(Player* bot, float x, float y)
+{
+    Optional<BotTravelState::FlightLeg> const& flight = StateFor(bot).Flight;
+    return flight && flight->InteractLanding && flight->Done && flight->LandedAtEnd && !flight->Refused
+        && std::fabs(flight->X - x) < 1.0f && std::fabs(flight->Y - y) < 1.0f && !InAir(bot)
+        && Distance3D(bot, flight->EndX, flight->EndY, flight->EndZ) <= FLIGHT_CUT_SHORT_YD;
+}
+
+bool BotTravelMgr::LandNearNpc(Player* bot, Creature const* npc, Creature const* threat, float rangeYd, float& ex, float& ey, float& ez,
+    std::string& why) const
+{
+    // A candidate has open sky over it and a navmesh polygon under it, as CutBackToOpenSky's candidates do.
+    constexpr float OPEN_SKY_YD = 40.0f;
+    constexpr uint32 HEADINGS = 16;
+    constexpr float STEP_YD = 1.5f;
+    constexpr float MAX_RING_YD = 24.0f;
+    Map* const map = bot->GetMap();
+    PhaseShift const& ps = bot->GetPhaseShift();
+    float const nx = npc->GetPositionX(), ny = npc->GetPositionY(), nz = npc->GetPositionZ();
+    map->LoadGridsInRange(nx, ny, 60.0f);
+    dtNavMeshQuery const* query = BotSteer::NavQuery(map, ps, nx, ny);
+    float const reaches = npc->GetCombatReach() + bot->GetCombatReach();
+    float bestThreatYd = -1.0f;
+    uint32 tried = 0, inRange = 0;
+    for (float r = STEP_YD; r <= MAX_RING_YD; r += STEP_YD)
+        for (uint32 k = 0; k < HEADINGS; ++k)
+        {
+            float const a = float(k) * (2.0f * float(M_PI) / float(HEADINGS));
+            float const px = nx + std::cos(a) * r, py = ny + std::sin(a) * r;
+            float const top = map->GetHeight(ps, px, py, nz + 1.0f, true, 200.0f);
+            if (!(top > INVALID_HEIGHT))
+                continue;
+            ++tried;
+            // Unit::GetDistance: the 3D distance less both combat reaches, from the bot standing on the ground.
+            float const d3 = std::sqrt(r * r + (top - nz) * (top - nz)) - reaches;
+            if (d3 > rangeYd)
+                continue;
+            ++inRange;
+            if (BotSteer::IndoorColumn(map, ps, px, py, top)
+                || !map->isInLineOfSight(ps, px, py, top + 0.5f, px, py, top + OPEN_SKY_YD, LINEOFSIGHT_ALL_CHECKS, VMAP::ModelIgnoreFlags::Nothing))
+                continue;
+            BotSteer::PolyHit const poly = BotSteer::NearestPoly(query, px, py, top, { 1.5f }, 2.0f);
+            if (!poly.Found || std::fabs(poly.Z - top) > 2.0f)
+                continue;
+            float const threatYd = std::hypot(px - threat->GetPositionX(), py - threat->GetPositionY());
+            if (threatYd > bestThreatYd)
+            {
+                bestThreatYd = threatYd;
+                ex = px;
+                ey = py;
+                ez = top;
+            }
+        }
+    if (bestThreatYd < 0.0f)
+    {
+        why = fmt::format("no open-sky navmesh point within {:.1f} yd of entry {} ({} sampled, {} in range)", rangeYd, npc->GetEntry(), tried, inRange);
+        return false;
+    }
+    why = fmt::format("{:.1f} yd from entry {} at ({:.1f}, {:.1f}, {:.1f}), {:.1f} yd from the threat ({} sampled, {} in range)",
+        std::sqrt((ex - nx) * (ex - nx) + (ey - ny) * (ey - ny) + (ez - nz) * (ez - nz)), npc->GetEntry(), nx, ny, nz, bestThreatYd, tried, inRange);
+    return true;
+}
+
 std::vector<Creature*> BotTravelMgr::AboveLevelThreats(Player* bot, float x, float y, float radius) const
 {
     std::vector<Creature*> threats;
@@ -1761,7 +1824,7 @@ uint32 BotTravelMgr::HostilesOnWalkLine(Player* bot, float x, float y, float z, 
     return uint32(hits.size());
 }
 
-bool BotTravelMgr::TryFlyTo(Player* bot, float x, float y, float z, char const* walkBlocked)
+bool BotTravelMgr::TryFlyTo(Player* bot, float x, float y, float z, char const* walkBlocked, BotFlightInteract const* interact)
 {
     if (!sConfigMgr->GetBoolDefault("Bot.Travel.Flight.Enabled", true) || !bot->IsMounted())
         return false;
@@ -1952,8 +2015,11 @@ bool BotTravelMgr::TryFlyTo(Player* bot, float x, float y, float z, char const* 
     // its height rule): a bot set down inside one is attacked on landing by a creature it cannot fight. The leg lands
     // instead at the nearest open-sky navmesh point clear of them - one the target is walked to from first, else any -
     // or is refused naming the creature.
-    std::string threatNamed, threatWhy;
+    std::string threatNamed, threatWhy, interactWhy;
     bool threatWalks = false;
+    bool interactLanding = false;
+    uint32 interactEntry = 0;
+    float interactNpcYd = 0.0f, interactThreatYd = 0.0f;
     {
         // The aggro radius is at most 45 yd (Creature::GetAttackDistance), plus both combat reaches.
         constexpr float THREAT_SEARCH_YD = 80.0f;
@@ -1987,6 +2053,58 @@ bool BotTravelMgr::TryFlyTo(Player* bot, float x, float y, float z, char const* 
         if (covering)
         {
             threatNamed = DescribeThreat(covering, bot, reach, yd);
+            // A step that talks to an NPC standing inside the reach lands beside the NPC: a walk in across the reach is the
+            // exposure that gets a bot killed, and the interaction needs only the range.
+            if (interact && !camp)
+            {
+                Creature const* npc = nullptr;
+                {
+                    struct OfEntry
+                    {
+                        Player const* Bot;
+                        uint32 Entry;
+                        bool operator()(Creature* c) const { return c->GetEntry() == Entry && c->IsAlive() && c->InSamePhase(Bot); }
+                    } check{ bot, interact->Entry };
+                    std::vector<Creature*> found;
+                    Trinity::CreatureListSearcher searcher(bot, found, check);
+                    Cell::VisitGridObjects(x, y, bot->GetMap(), searcher, THREAT_SEARCH_YD);
+                    float best = 0.0f;
+                    for (Creature* c : found)
+                    {
+                        float const d = c->GetExactDist2d(x, y);
+                        if (!npc || d < best)
+                        {
+                            npc = c;
+                            best = d;
+                        }
+                    }
+                }
+                float lx = 0.0f, ly = 0.0f, lz = 0.0f;
+                if (npc && LandNearNpc(bot, npc, covering, interact->RangeYd, lx, ly, lz, interactWhy))
+                {
+                    FlightPlan landing = PlanFlightLine(bot, lx, ly, lz, /*covered*/ true);
+                    if (landing.Ok)
+                    {
+                        plan = std::move(landing);
+                        endX = lx;
+                        endY = ly;
+                        endZ = lz;
+                        leg.EndX = endX;
+                        leg.EndY = endY;
+                        leg.EndZ = endZ;
+                        leg.InteractLanding = true;
+                        interactLanding = true;
+                        interactEntry = npc->GetEntry();
+                        interactNpcYd = bot->GetMap() ? std::max(0.0f, std::sqrt((lx - npc->GetPositionX()) * (lx - npc->GetPositionX())
+                            + (ly - npc->GetPositionY()) * (ly - npc->GetPositionY()) + (lz - npc->GetPositionZ()) * (lz - npc->GetPositionZ()))) : 0.0f;
+                        interactThreatYd = std::hypot(lx - covering->GetPositionX(), ly - covering->GetPositionY());
+                    }
+                    else
+                        interactWhy = "its landing point: " + landing.Refusal;
+                }
+            }
+            if (!interactLanding)
+            {
             std::vector<Creature*> const threats = camp ? AllThreats(bot, x, y, CLEAR_SEARCH_YD) : AboveLevelThreats(bot, x, y, CLEAR_SEARCH_YD);
             auto const covered = [&](float px, float py, float pz) { return ThreatCovering(threats, bot, px, py, pz) != nullptr; };
             G3D::Vector3 const here(bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ());
@@ -2018,6 +2136,7 @@ bool BotTravelMgr::TryFlyTo(Player* bot, float x, float y, float z, char const* 
                 if (camp)
                     threatNamed = "camp: " + threatNamed;
             }
+            }
         }
     }
     {
@@ -2041,7 +2160,10 @@ bool BotTravelMgr::TryFlyTo(Player* bot, float x, float y, float z, char const* 
             ev.Str("shape_detail", plan.ShapeDetail).UInt("points", uint32(path.size())).Real("length", plan.Length);
         if (hostiles)
             ev.UInt("walk_hostiles", hostiles).Str("walk_hostiles_who", hostilesWho).Real("min_dist", minDist);
-        if (!threatNamed.empty())
+        if (interactLanding)
+            ev.Str("end", "interact_npc").Real("end_x", endX).Real("end_y", endY).Real("end_z", endZ).UInt("npc_entry", interactEntry)
+                .Str("threat", threatNamed).Real("npc_yd", interactNpcYd).Real("threat_yd", interactThreatYd).Str("cut", interactWhy);
+        else if (!threatNamed.empty())
             ev.Str("end", "threat_clear").Real("end_x", endX).Real("end_y", endY).Real("end_z", endZ).Str("threat", threatNamed)
                 .Str("cut", threatWhy).Str("walks", threatWalks ? "yes" : "no");
         else if (entrance)
