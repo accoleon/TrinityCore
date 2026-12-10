@@ -2407,10 +2407,14 @@ private:
 // Vexhul: Caustic Deluge 10 s, Venomous Emergence 41 s (three Spawn of Vexhul), Stir the Depths 58.5 s, Concentrated
 // Spittle once on a tank out of melee range. Ithraz: Stone Breaker 27.5 s, 31 s and 34.5 s, Coiling Ichor 50 s, Ravenous Feast
 // 71 s. The twins submerge at 162.5 s (Ithraz showers the platform with venom), Vexhul's Vile Flood and Ithraz's
-// Sanguine Storm begin at 168.5 s and two sets run again from 169.5 s.
+// Sanguine Storm begin at 168.5 s and two sets run again from 169.5 s. The twins fight from their spawn points in the
+// venom off the platform's edge and never move; their melee reaches the platform.
 struct boss_twin_fangs : public VenomousAbyssBossAI
 {
-    boss_twin_fangs(Creature* creature) : VenomousAbyssBossAI(creature) { }
+    boss_twin_fangs(Creature* creature) : VenomousAbyssBossAI(creature)
+    {
+        SetCombatMovement(false);
+    }
 
     enum Events : uint32
     {
@@ -2441,6 +2445,14 @@ struct boss_twin_fangs : public VenomousAbyssBossAI
 
     // How long a Sanguine Storm glob falls between its marked point and its impact.
     static constexpr uint32 SanguineStormFallMs = 2000;
+
+    // Where Venomous Emergence raises the three Spawn of Vexhul, facing the platform.
+    static constexpr Position SpawnOfVexhulPoints[3] =
+    {
+        { 636.4f, 0.3f, 0.0f, 0.0f },
+        { 633.8f, -6.5f, 0.0f, 0.0f },
+        { 633.0f, 7.2f, 0.0f, 0.0f }
+    };
 
     void Reset() override
     {
@@ -2559,13 +2571,12 @@ struct boss_twin_fangs : public VenomousAbyssBossAI
                         me->CastSpell(player, SPELL_VENOMOUS_EMERGENCE_HIT, Triggered());
                         me->CastSpell(player, SPELL_ETERNAL_VENOM, Triggered());
                     }
-                    // The spawns rise from the venom at Vexhul's own depth: the pool's bed is no collision floor (the one
-                    // under it lies 20 yd lower), so the height is not snapped to the ground.
-                    float const angle = frand(0.0f, 2.0f * float(M_PI));
-                    for (uint32 i = 0; i < 3; ++i)
+                    // The spawns rise from the venom off the platform's west edge, behind the raid, at three fixed points and
+                    // at Vexhul's own depth: the pool's bed is no collision floor (the one under it lies 20 yd lower), so the
+                    // height is not snapped to the ground.
+                    for (Position const& point : SpawnOfVexhulPoints)
                     {
-                        float const a = angle + float(i) * 2.0f * float(M_PI) / 3.0f;
-                        Position pos(me->GetPositionX() + 8.0f * std::cos(a), me->GetPositionY() + 8.0f * std::sin(a), me->GetPositionZ());
+                        Position pos(point.GetPositionX(), point.GetPositionY(), me->GetPositionZ(), point.GetOrientation());
                         me->SummonCreature(NPC_SPAWN_OF_VEXHUL, pos, TEMPSUMMON_CORPSE_TIMED_DESPAWN, 10s);
                     }
                     break;
@@ -2716,11 +2727,14 @@ private:
     std::deque<std::pair<uint32, Position>> _fallingGlobs;
 };
 
-// 264023 - Spawn of Vexhul: joins the fight where Venomous Emergence calls it and spits (Corrosive Spit, a 5 s cast) at
+// 264023 - Spawn of Vexhul: joins the fight where Venomous Emergence calls it, never moves, and spits (Corrosive Spit, a 5 s cast) at
 // a player every 7 s; the line of toxin that follows hits the players in it.
 struct npc_twin_fangs_spawn_of_vexhul : public ScriptedAI
 {
-    npc_twin_fangs_spawn_of_vexhul(Creature* creature) : ScriptedAI(creature) { }
+    npc_twin_fangs_spawn_of_vexhul(Creature* creature) : ScriptedAI(creature)
+    {
+        SetCombatMovement(false);
+    }
 
     enum Events : uint32
     {
