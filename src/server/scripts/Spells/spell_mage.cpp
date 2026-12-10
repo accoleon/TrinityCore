@@ -181,6 +181,9 @@ enum MageSpells
     SPELL_MAGE_ASHES_OF_INSPIRATION              = 1260272,
     SPELL_MAGE_WILDFIRE_TALENT                   = 383489,
     SPELL_MAGE_WINTERS_CHILL                     = 228358,
+    SPELL_MAGE_ARCANE_CLASS_SET_2PC              = 1296581,
+    SPELL_MAGE_ARCANE_CLASS_SET_4PC              = 1296582,
+    SPELL_MAGE_CUMULATIVE_POWER                  = 1296930,
 
     // Frost: the Icicles / Freezing / Shatter family (see the section at the end
     // of this file). Every id was read out of this build's own client data
@@ -197,7 +200,10 @@ enum MageSpells
     SPELL_MAGE_ICICLES_TRANSFORM                 = 1222865,
     SPELL_MAGE_MASTERY_FREEZE_SHATTER            = 1246752,
     SPELL_MAGE_SHATTER                           = 1246769,
-    SPELL_MAGE_SHATTER_DAMAGE                    = 1246949
+    SPELL_MAGE_SHATTER_DAMAGE                    = 1246949,
+    SPELL_MAGE_FROST_CLASS_SET_2PC               = 1296585,
+    SPELL_MAGE_FROST_CLASS_SET_4PC               = 1296586,
+    SPELL_MAGE_RAPID_REFREEZING                  = 1310248
 };
 
 enum MageCreatures
@@ -238,6 +244,37 @@ static float GetMasteryShatterBonus(Unit const* caster)
         return mastery->GetAmount();
 
     return 0.0f;
+}
+
+// One Icicle 205473 stack. At five the stacks are spent for the Glacial Spike transform 1222865; while the transform
+// is up no Icicle is added (Glacial Spike's cast takes it down again).
+static void GrantIcicle(Player* player, std::string_view source)
+{
+    if (player->HasAura(SPELL_MAGE_ICICLES_TRANSFORM))
+        return;
+
+    Aura* icicles = player->GetAura(SPELL_MAGE_ICICLES_STACKS);
+    uint8 stacks = icicles ? icicles->GetStackAmount() : 0;
+
+    if (stacks < ICICLES_MAX_STACKS)
+    {
+        if (icicles)
+            icicles->ModStackAmount(1);
+        else
+            player->CastSpell(player, SPELL_MAGE_ICICLES_STACKS, TRIGGERED_FULL_MASK);
+
+        TC_LOG_DEBUG("spells", "Icicles: {} at x{} on '{}' ({})", SPELL_MAGE_ICICLES_STACKS, uint32(stacks + 1), player->GetName(), source);
+        ++stacks;
+    }
+
+    if (stacks >= ICICLES_MAX_STACKS)
+    {
+        player->RemoveAurasDueToSpell(SPELL_MAGE_ICICLES_STACKS);
+        player->CastSpell(player, SPELL_MAGE_ICICLES_TRANSFORM, TRIGGERED_FULL_MASK);
+
+        TC_LOG_DEBUG("spells", "Icicles: {} x{} spent for the {} transform on '{}'",
+            SPELL_MAGE_ICICLES_STACKS, uint32(ICICLES_MAX_STACKS), SPELL_MAGE_ICICLES_TRANSFORM, player->GetName());
+    }
 }
 
 // 110909 - Alter Time Aura
@@ -592,8 +629,12 @@ class spell_mage_arcane_blast : public SpellScript
     // Mana Cascade 449293: casting Arcane Blast grants a stack of its haste buff.
     void HandleManaCascade()
     {
-        if (!GetSpell()->IsTriggered())
-            ArcaneProcs::AddManaCascade(GetCaster(), 1);
+        if (GetSpell()->IsTriggered())
+            return;
+
+        ArcaneProcs::AddManaCascade(GetCaster(), 1);
+        // Cumulative Power 1296930 empowered this cast's damage (computed at launch) and is spent by it.
+        GetCaster()->RemoveAurasDueToSpell(SPELL_MAGE_CUMULATIVE_POWER);
     }
 
     void Register() override
@@ -657,6 +698,7 @@ class spell_mage_prismatic_bolt : public SpellScript
             return;
 
         ArcaneProcs::AddManaCascade(caster, 1);
+        caster->RemoveAurasDueToSpell(SPELL_MAGE_CUMULATIVE_POWER);
         if (caster->HasAura(SPELL_MAGE_PRISMATIC_BOLT_CLEARCASTING))
             ArcaneProcs::GrantClearcasting(caster, "prismatic_bolt", GetSpell());
     }
@@ -752,12 +794,19 @@ class spell_mage_arcane_missiles : public AuraScript
 
     void HandleWave(AuraEffect const* aurEff)
     {
-        Unit* caster = GetCaster();
-        if (!caster)
-            return;
+        if (Unit* caster = GetCaster())
+            FireWave(caster, GetTarget(), aurEff);
+    }
 
-        caster->CastSpell(GetTarget(), SPELL_MAGE_ARCANE_MISSILES_DAMAGE, CastSpellExtraArgs(aurEff)
+    void FireWave(Unit* caster, Unit* target, AuraEffect const* aurEff)
+    {
+        caster->CastSpell(target, SPELL_MAGE_ARCANE_MISSILES_DAMAGE, CastSpellExtraArgs(aurEff)
             .SetTriggerFlags(TRIGGERED_FULL_MASK));
+
+        // Arcane class set 4pc 1296582: each wave adds a Cumulative Power 1296930 stack (the next Arcane Blast,
+        // Arcane Pulse or Prismatic Bolt spends them).
+        if (caster->HasAura(SPELL_MAGE_ARCANE_CLASS_SET_4PC))
+            caster->CastSpell(caster, SPELL_MAGE_CUMULATIVE_POWER, TRIGGERED_FULL_MASK);
 
         // Arcane Salvo 384452: each wave grants a stack; Focusing Crystal 461257: effect 0's chance of effect 1's more;
         // an Overpowered Missiles 1277009 channel: 1244329's effect 1 more per wave, one more with Spellfire Salvo 1260616.
@@ -779,7 +828,7 @@ class spell_mage_arcane_missiles : public AuraScript
         // Pyrocosm 1260673: effect 0's chance per wave of a Meteorite on the target.
         if (AuraEffect const* pyrocosm = caster->GetAuraEffect(SPELL_MAGE_PYROCOSM, EFFECT_0))
             if (roll_chance(pyrocosm->GetAmount()))
-                ArcaneProcs::CastMeteorite(caster, GetTarget(), nullptr);
+                ArcaneProcs::CastMeteorite(caster, target, nullptr);
     }
 
     void PreventEmptyTrigger(AuraEffect const* /*aurEff*/)
@@ -794,11 +843,22 @@ class spell_mage_arcane_missiles : public AuraScript
             _overpowered = caster->HasAura(SPELL_MAGE_OVERPOWERED_MISSILES);
     }
 
-    void AfterRemove(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    // Arcane class set 2pc 1296581: effect 0's additional missiles. Its effect 2 shortens the wave period, but the
+    // channel keeps its duration, so the additional waves are fired when a channel runs to its end; a clipped
+    // channel fires none.
+    void AfterRemove(AuraEffect const* aurEff, AuraEffectHandleModes /*mode*/)
     {
+        Unit* caster = GetCaster();
+        if (!caster)
+            return;
+
+        if (GetTargetApplication()->GetRemoveMode() == AURA_REMOVE_BY_EXPIRE && GetTarget()->IsAlive())
+            if (AuraEffect const* set2pc = caster->GetAuraEffect(SPELL_MAGE_ARCANE_CLASS_SET_2PC, EFFECT_0))
+                for (int32 i = 0; i < set2pc->GetAmount(); ++i)
+                    FireWave(caster, GetTarget(), aurEff);
+
         if (_overpowered)
-            if (Unit* caster = GetCaster())
-                caster->RemoveAurasDueToSpell(SPELL_MAGE_OVERPOWERED_MISSILES);
+            caster->RemoveAurasDueToSpell(SPELL_MAGE_OVERPOWERED_MISSILES);
     }
 
     void Register() override
@@ -1790,6 +1850,70 @@ class spell_mage_glacial_spike : public SpellScript
     }
 };
 
+// 1296586 - Mage Frost 12.1 Class Set 4pc
+// Effect 1 triggers Rapid Refreezing 1310248 on a Glacial Spike cast. The chance is an accumulating one
+// (SimulationCraft midnight sc_mage.cpp, `rapid_refreezing`): 20% on the first cast, 2.0116% more after every cast
+// that did not proc, back to 20% after a proc.
+class spell_mage_frost_class_set_4pc : public AuraScript
+{
+    static constexpr float BaseChance = 20.0f;
+    static constexpr float ChanceStep = 2.0116149f;
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_MAGE_RAPID_REFREEZING, SPELL_MAGE_GLACIAL_SPIKE });
+    }
+
+    bool CheckProc(AuraEffect const* /*aurEff*/, ProcEventInfo& eventInfo)
+    {
+        SpellInfo const* spellInfo = eventInfo.GetSpellInfo();
+        if (!spellInfo || spellInfo->Id != SPELL_MAGE_GLACIAL_SPIKE)
+            return false;
+
+        if (!roll_chance(BaseChance + ChanceStep * _misses))
+        {
+            ++_misses;
+            return false;
+        }
+
+        _misses = 0;
+        return true;
+    }
+
+    void HandleProc(AuraEffect const* aurEff, ProcEventInfo& /*eventInfo*/)
+    {
+        PreventDefaultAction();
+        Unit* caster = GetTarget();
+        caster->CastSpell(caster, SPELL_MAGE_RAPID_REFREEZING, CastSpellExtraArgs(aurEff).SetTriggerFlags(TRIGGERED_FULL_MASK));
+        TC_LOG_DEBUG("spells", "Rapid Refreezing: {} from {} on '{}'", uint32(SPELL_MAGE_RAPID_REFREEZING),
+            uint32(SPELL_MAGE_FROST_CLASS_SET_4PC), caster->GetName());
+    }
+
+    void Register() override
+    {
+        DoCheckEffectProc += AuraCheckEffectProcFn(spell_mage_frost_class_set_4pc::CheckProc, EFFECT_1, SPELL_AURA_PROC_TRIGGER_SPELL);
+        OnEffectProc += AuraEffectProcFn(spell_mage_frost_class_set_4pc::HandleProc, EFFECT_1, SPELL_AURA_PROC_TRIGGER_SPELL);
+    }
+
+    uint32 _misses = 0;
+};
+
+// 1310248 - Rapid Refreezing
+// Its periodic dummy (200 ms over 1 s) generates one Icicle per tick.
+class spell_mage_rapid_refreezing : public AuraScript
+{
+    void HandlePeriodic(AuraEffect const* /*aurEff*/)
+    {
+        if (Player* player = GetTarget()->ToPlayer())
+            GrantIcicle(player, "Rapid Refreezing");
+    }
+
+    void Register() override
+    {
+        OnEffectPeriodic += AuraEffectPeriodicFn(spell_mage_rapid_refreezing::HandlePeriodic, EFFECT_0, SPELL_AURA_PERIODIC_DUMMY);
+    }
+};
+
 // 457735 - Heat Shimmer
 class spell_mage_heat_shimmer : public AuraScript
 {
@@ -2136,6 +2260,13 @@ class spell_mage_ice_lance_damage : public SpellScript
 
         for (uint8 stack = 0; stack < stacks; ++stack)
             caster->CastSpell(target, SPELL_MAGE_SHATTER_DAMAGE, TRIGGERED_FULL_MASK);
+
+        // Frost class set 2pc 1296585: effect 1's chance per Freezing stack shattered to generate an Icicle.
+        if (Player* player = caster->ToPlayer())
+            if (AuraEffect const* set2pc = caster->GetAuraEffect(SPELL_MAGE_FROST_CLASS_SET_2PC, EFFECT_1))
+                for (uint8 stack = 0; stack < stacks; ++stack)
+                    if (roll_chance(set2pc->GetAmount()))
+                        GrantIcicle(player, "Frost class set 2pc");
     }
 
     void Register() override
@@ -2167,34 +2298,7 @@ class spell_mage_icicles : public AuraScript
         if (!player || !player->IsInCombat())
             return;
 
-        // While the five are held the transform *is* the state: nothing stacks
-        // until Glacial Spike spends them (its own script takes the transform
-        // down again), or the transform expires and the rotation starts over.
-        if (player->HasAura(SPELL_MAGE_ICICLES_TRANSFORM))
-            return;
-
-        Aura* icicles = player->GetAura(SPELL_MAGE_ICICLES_STACKS);
-        uint8 stacks = icicles ? icicles->GetStackAmount() : 0;
-
-        if (stacks < ICICLES_MAX_STACKS)
-        {
-            if (icicles)
-                icicles->ModStackAmount(1);
-            else
-                player->CastSpell(player, SPELL_MAGE_ICICLES_STACKS, TRIGGERED_FULL_MASK);
-
-            TC_LOG_DEBUG("spells", "Icicles: {} at x{} on '{}'", SPELL_MAGE_ICICLES_STACKS, uint32(stacks + 1), player->GetName());
-            ++stacks;
-        }
-
-        if (stacks >= ICICLES_MAX_STACKS)
-        {
-            player->RemoveAurasDueToSpell(SPELL_MAGE_ICICLES_STACKS);
-            player->CastSpell(player, SPELL_MAGE_ICICLES_TRANSFORM, TRIGGERED_FULL_MASK);
-
-            TC_LOG_DEBUG("spells", "Icicles: {} x{} spent for the {} transform on '{}'",
-                SPELL_MAGE_ICICLES_STACKS, uint32(ICICLES_MAX_STACKS), SPELL_MAGE_ICICLES_TRANSFORM, player->GetName());
-        }
+        GrantIcicle(player, "Icicles passive");
     }
 
     void Register() override
@@ -3362,6 +3466,8 @@ void AddSC_mage_spell_scripts()
     RegisterSpellScript(spell_mage_ice_lance);
     RegisterSpellScript(spell_mage_ice_lance_damage);
     RegisterSpellScript(spell_mage_icicles);
+    RegisterSpellScript(spell_mage_frost_class_set_4pc);
+    RegisterSpellScript(spell_mage_rapid_refreezing);
     RegisterSpellScript(spell_mage_ignite);
     RegisterSpellScript(spell_mage_ignition_burst);
     RegisterSpellScript(spell_mage_imp_mana_gems);
