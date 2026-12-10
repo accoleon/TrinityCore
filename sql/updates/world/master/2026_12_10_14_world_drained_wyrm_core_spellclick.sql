@@ -24,4 +24,4 @@ INSERT INTO `spell_loot_template` (`Entry`, `ItemType`, `Item`, `Chance`, `Quest
 
 DELETE FROM `creature` WHERE `guid` = @CGUID;
 INSERT INTO `creature` (`guid`, `id`, `map`, `zoneId`, `areaId`, `spawnDifficulties`, `phaseUseFlags`, `PhaseId`, `PhaseGroup`, `terrainSwapMap`, `modelid`, `equipment_id`, `position_x`, `position_y`, `position_z`, `orientation`, `spawntimesecs`, `wander_distance`, `currentwaypoint`, `curHealthPct`, `MovementType`, `npcflag`, `unit_flags`, `unit_flags2`, `unit_flags3`, `ScriptName`, `StringId`, `VerifiedBuild`) VALUES
-(@CGUID, @WYRM, 0, 0, 0, '0', 0, 0, 0, -1, 0, 0, 8712.92, -4912.22, 18.98, 3.69835, 300, 0, 0, NULL, 0, NULL, 32768, NULL, NULL, '', NULL, 0);
+(@CGUID, @WYRM, 0, 0, 0, '0', 0, 0, 0, -1, 0, 0, 8712.92, -4912.22, 18.98, 3.69835, 300, 0, 0, NULL, 0, NULL, NULL, NULL, NULL, '', NULL, 0);
