@@ -2144,6 +2144,84 @@ class spell_hun_windrunner_quiver : public AuraScript
     }
 };
 
+// Animal Companion (267116) and Nature's Ally (1282474): a stabled pet fights beside the hunter's pet. It obeys Kill
+// Command and stomps with the pet. The core has no stable slot to summon from (SPELL_EFFECT_SUMMON_STABLED_PET is
+// NULL), so the companion is the Dire Beast's beast template (271298, ally guardian properties 3236) wearing the pet's
+// display, with the hunter pet's attack power. Animal Companion keeps one while the pet lives (summoned at the next
+// Kill Command when missing); Nature's Ally adds one for its duration on each Bestial Wrath.
+namespace HunterCompanion
+{
+    static constexpr uint32 AnimalCompanionTalent = 267116;
+    static constexpr uint32 AnimalCompanionSummon = 273277;
+    static constexpr uint32 NaturesAlly           = 1282474;
+    static constexpr uint32 BeastEntry            = 271298;
+    static constexpr uint32 SummonPropertiesId    = 3236;
+
+    static bool IsCompanion(Unit const* unit)
+    {
+        if (!unit || !unit->IsGuardian() || unit->GetEntry() != BeastEntry || !unit->IsAlive())
+            return false;
+        uint32 const createdBy = unit->m_unitData->CreatedBySpell;
+        return createdBy == AnimalCompanionSummon || createdBy == NaturesAlly;
+    }
+
+    static std::vector<Creature*> All(Unit* hunter)
+    {
+        std::vector<Creature*> companions;
+        for (Unit* controlled : hunter->m_Controlled)
+            if (IsCompanion(controlled))
+                if (Creature* creature = controlled->ToCreature())
+                    companions.push_back(creature);
+        return companions;
+    }
+
+    static Creature* Summon(Unit* hunter, Unit* pet, uint32 spellId, Milliseconds duration)
+    {
+        SummonPropertiesEntry const* properties = sSummonPropertiesStore.LookupEntry(SummonPropertiesId);
+        if (!properties || !hunter->IsInWorld())
+            return nullptr;
+        Position pos = pet->GetPosition();
+        pet->MovePositionToFirstCollision(pos, 2.0f, float(M_PI) / 2.0f);
+        TempSummon* summon = hunter->GetMap()->SummonCreature(BeastEntry, pos, properties, duration, hunter, spellId);
+        if (!summon || !summon->IsGuardian())
+            return nullptr;
+        Guardian* companion = static_cast<Guardian*>(summon);
+        companion->SetDisplayId(pet->GetDisplayId());
+        companion->MakeHunterCompanion();
+        TC_LOG_INFO("spells.cast", "Hunter companion: {} summons {} by spell {} for {} ms, attack power {:.0f} (pet {:.0f})",
+            hunter->GetName(), companion->GetGUID().ToString(), spellId, duration.count(),
+            companion->GetTotalAttackPowerValue(BASE_ATTACK), pet->GetTotalAttackPowerValue(BASE_ATTACK));
+        return companion;
+    }
+
+    // Animal Companion: the companion stands while the pet lives.
+    static void EnsureAnimalCompanion(Unit* hunter, Unit* pet)
+    {
+        if (!hunter->HasAura(AnimalCompanionTalent) || !pet || !pet->IsAlive())
+            return;
+        for (Creature* companion : All(hunter))
+            if (companion->m_unitData->CreatedBySpell == AnimalCompanionSummon)
+                return;
+        Summon(hunter, pet, AnimalCompanionSummon, 0ms);
+    }
+
+    // Every companion casts the pet's spell at the target and fights it.
+    static void Command(Unit* hunter, Unit* target, uint32 spellId, Spell const* triggering)
+    {
+        for (Creature* companion : All(hunter))
+        {
+            if (target)
+            {
+                companion->CastSpell(target, spellId, CastSpellExtraArgs(TRIGGERED_FULL_MASK).SetTriggeringSpell(triggering));
+                if (!companion->GetVictim() && companion->IsAIEnabled() && hunter->IsValidAttackTarget(target))
+                    companion->AI()->AttackStart(target);
+            }
+            else
+                companion->CastSpell(companion, spellId, CastSpellExtraArgs(TRIGGERED_FULL_MASK).SetTriggeringSpell(triggering));
+        }
+    }
+}
+
 // 34026 - Kill Command (Beast Mastery): the pet casts 83381 on the hunter's target
 // 259489 - Kill Command (Survival): the pet casts 259277 on the hunter's target
 // 321530 - Bloodshed: the pet casts 321538 on the hunter's target
@@ -2183,6 +2261,12 @@ private:
         if (Creature* petCreature = pet->ToCreature())
             if (!pet->GetVictim() && petCreature->IsAIEnabled())
                 petCreature->AI()->AttackStart(target);
+
+        if (_petSpellId == SPELL_HUNTER_KILL_COMMAND_DAMAGE)
+        {
+            HunterCompanion::EnsureAnimalCompanion(caster, pet);
+            HunterCompanion::Command(caster, target, _petSpellId, GetSpell());
+        }
 
         if (Player* bot = caster->ToPlayer())
             if (bot->GetSession() && bot->GetSession()->IsBotSession())
@@ -2227,6 +2311,17 @@ class spell_hun_bestial_wrath : public SpellScript
         if (!target || !caster->IsValidAttackTarget(target))
             return;
 
+        TC_LOG_INFO("spells.cast", "Hunter companion: {} casts Bestial Wrath, Animal Companion {}, Nature's Ally {}, companions {}",
+            caster->GetName(), caster->HasAura(HunterCompanion::AnimalCompanionTalent),
+            caster->ToPlayer() && caster->ToPlayer()->HasSpell(HunterCompanion::NaturesAlly), HunterCompanion::All(caster).size());
+
+        // Nature's Ally: an Animal Companion from the stable for the spell's duration.
+        if (caster->ToPlayer() && caster->ToPlayer()->HasSpell(HunterCompanion::NaturesAlly))
+            if (SpellInfo const* ally = sSpellMgr->GetSpellInfo(HunterCompanion::NaturesAlly, DIFFICULTY_NONE))
+                if (Creature* companion = HunterCompanion::Summon(caster, pet, HunterCompanion::NaturesAlly, Milliseconds(ally->GetDuration())))
+                    if (companion->IsAIEnabled())
+                        companion->AI()->AttackStart(target);
+
         // The pet's own Bestial Wrath strike on the hunter's target, and with Bloodshed its bleed.
         pet->CastSpell(target, SPELL_HUNTER_BESTIAL_WRATH_PET_DAMAGE, CastSpellExtraArgsInit{
             .TriggerFlags = TRIGGERED_FULL_MASK,
@@ -2263,12 +2358,15 @@ class spell_hun_barbed_shot : public SpellScript
 
         // Stomp: the pet stomps the ground around itself.
         if (caster->HasAura(SPELL_HUNTER_STOMP_TALENT))
+        {
             if (Unit* pet = caster->GetGuardianPet())
                 if (pet->IsAlive())
                     pet->CastSpell(pet, SPELL_HUNTER_STOMP_DAMAGE, CastSpellExtraArgsInit{
                         .TriggerFlags = TRIGGERED_FULL_MASK,
                         .TriggeringSpell = GetSpell()
                     });
+            HunterCompanion::Command(caster, nullptr, SPELL_HUNTER_STOMP_DAMAGE, GetSpell());
+        }
 
         // Beast Mastery 12.1 class set 2-piece (1296631): the pet stomps one more time at effect 0 percent.
         if (AuraEffect const* twoPiece = caster->GetAuraEffect(HunterTierSet::BeastMastery2pc, EFFECT_0))
@@ -2280,6 +2378,12 @@ class spell_hun_barbed_shot : public SpellScript
                         .TriggeringSpell = GetSpell(),
                         .CustomArg = HunterTierSet::StompEffectiveness{ twoPiece->GetAmountAsInt() }
                     });
+                    for (Creature* companion : HunterCompanion::All(caster))
+                        companion->CastSpell(companion, SPELL_HUNTER_STOMP_DAMAGE, CastSpellExtraArgsInit{
+                            .TriggerFlags = TRIGGERED_FULL_MASK,
+                            .TriggeringSpell = GetSpell(),
+                            .CustomArg = HunterTierSet::StompEffectiveness{ twoPiece->GetAmountAsInt() }
+                        });
                     TC_LOG_INFO("spells.cast", "TierSet: Beast Mastery 2pc {} Barbed Shot: pet extra Stomp at {}%", caster->GetName(), twoPiece->GetAmountAsInt());
                 }
     }
