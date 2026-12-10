@@ -136,6 +136,8 @@ namespace
     // pre-filter re-derives the frontier anyway. The bound exists
     // because the pre-filter can advance MAX_STEP_SKIP steps inside one tick.
     constexpr uint32 ROUTE_CURSOR_SAVE_MS = 2000;
+    // How long a fresh login waits for the map's own exit teleport to start before the cursor is judged.
+    constexpr uint32 CORE_EXIT_WAIT_MS = 5000;
 
     // How often a bot hands back the quest-log slots its current route can never use.
     // Even a whole fleet works out to a few hundred quest ids per minute, so the interval is
@@ -765,6 +767,22 @@ void BotQuestMgr::EnsureStarted(Player* bot, State& state, uint32 now)
     if (state.Started)
         return;
 
+    // A bot whose cursor step lies on another map it cannot route to may stand on a map the core leaves by its own
+    // teleport (a scenario map's login exit); the cursor is judged once that teleport has started, or after the wait.
+    if (BotRouteCursor const* cursor = sBotMgr->GetBotRouteCursor(bot->GetGUID()); cursor && !bot->IsBeingTeleported())
+    {
+        BotGuideRoute const* stored = sBotGuideMgr->GetRouteByKey(cursor->GuideKey, sBotGuideMgr->FactionOf(bot));
+        uint32 const stepMap = stored ? StepTargetMap(stored, CursorIndexIn(*stored, *cursor)) : BotGuideRoute::MAP_UNKNOWN;
+        if (stored && stepMap != BotGuideRoute::MAP_UNKNOWN && !OnStepMap(bot, stepMap) && stored->StartMapId != bot->GetMapId()
+            && !sBotRouter->MapHasExit(bot->GetMapId(), bot))
+        {
+            if (!state.ExitWaitStartMs)
+                state.ExitWaitStartMs = now ? now : 1;
+            if (now - state.ExitWaitStartMs < CORE_EXIT_WAIT_MS)
+                return;
+        }
+    }
+
     state.Started = true;
     RefreshStepBudget(state, now);
 
@@ -905,7 +923,7 @@ void BotQuestMgr::EnsureStarted(Player* bot, State& state, uint32 now)
     uint32 const workQuest = step < route->Steps.size() ? RowWorkQuest(route, step) : 0;
     bool const alreadyDone = workQuest && bot->IsQuestRewarded(workQuest);
     if (uint32 const resumeMap = StepTargetMap(route, step); resumeMap != BotGuideRoute::MAP_UNKNOWN && !OnStepMap(bot, resumeMap) && !onlyExcludes
-        && !alreadyDone)
+        && !alreadyDone && !ArrivingOnMap(bot, resumeMap))
     {
         // The router query runs only when the debug level is on, as the text line's arguments did.
         if (sLog->ShouldLog("bots", LOG_LEVEL_DEBUG))
@@ -4388,12 +4406,22 @@ bool BotQuestMgr::ResumeRouteCursor(Player* bot, BotGuideRoute const*& route, ui
     // has no opinion.
     if (uint32 const cursorStepMap = StepTargetMap(stored, cursorStep);
         cursorStepMap != BotGuideRoute::MAP_UNKNOWN && !OnStepMap(bot, cursorStepMap)
-        && stored->StartMapId != bot->GetMapId() && !sBotRouter->MapHasExit(bot->GetMapId(), bot))
+        && stored->StartMapId != bot->GetMapId() && !sBotRouter->MapHasExit(bot->GetMapId(), bot)
+        && !ArrivingOnMap(bot, cursorStepMap))
     {
         GuideEvBot("cursor", "dropped", bot).Str("guide", cursor->GuideKey).UInt("cursor_step", cursor->Step).Str("reason", "step_map_unreachable")
             .UInt("step_map", cursorStepMap).UInt("map", bot->GetMapId()).Emit();
         route = nullptr;      // the caller falls back to SelectRoute()
         return false;
+    }
+
+    // A cursor whose step lies on the map a pending far teleport carries the bot to is kept: the bot is
+    // already leaving the map it is on.
+    if (uint32 const heldMap = StepTargetMap(stored, cursorStep);
+        heldMap != BotGuideRoute::MAP_UNKNOWN && !OnStepMap(bot, heldMap) && ArrivingOnMap(bot, heldMap))
+    {
+        GuideEvBot("cursor", "kept", bot).Str("guide", cursor->GuideKey).UInt("cursor_step", cursor->Step).Str("reason", "pending_teleport")
+            .UInt("step_map", heldMap).UInt("map", bot->GetMapId()).Emit();
     }
 
     // A persisted guide whose `condition_valid` the bot fails is dropped like one that does not fit it.
