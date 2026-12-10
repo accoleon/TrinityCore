@@ -3375,7 +3375,8 @@ bool BotDungeonMgr::TryNavLinkApproach(Player* bot, float tx, float ty, float tz
         // The point in 2D: the walk's floor read (GuideStepZ) of one guide point can change with where the bot stands.
         // The walk to a `use` link's mouth is held while the target moves (a follower's anchor stands on the far
         // side and walks on): the mouth is where the bot must go either way.
-        bool approachUse = a.Chain;
+        // A chain approach is held for the walk's own callers; a chase ends it (the fight's target is another walk).
+        bool approachUse = a.Chain && targetGuid.IsEmpty() && !(reason && std::string(reason) == "chase");
         for (NavLink const& l : map->second)
             if (l.Id == a.LinkId)
                 approachUse = approachUse || l.UseType != 0;
