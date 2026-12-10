@@ -3417,6 +3417,25 @@ class spell_monk_celestial_conduit_tick : public SpellScript
     float _sqrt = 1.0f;
 };
 
+// 1248989 - Celestial Conduit (Windwalker talent): "After Invoking Xuen, the White Tiger you may cast Celestial Conduit within
+// $1248992d". Its proc (ProcTypeMask2 0x4, any successful cast) is Invoke Xuen's cast only; on any cast the override 1248992
+// (123904 -> 443028) would stay up and Xuen would never be invoked.
+class spell_monk_celestial_conduit_talent : public AuraScript
+{
+    bool CheckProc(ProcEventInfo& eventInfo) const
+    {
+        SpellInfo const* spell = eventInfo.GetSpellInfo();
+        return spell && spell->Id == InvokeXuen;
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_monk_celestial_conduit_talent::CheckProc);
+    }
+
+    static constexpr uint32 InvokeXuen = 123904;
+};
+
 // 443591 - Unity Within ("call upon all of the August Celestials at once to assist you at $s1% effectiveness", EFFECT_0 200)
 // The assists are the hero tree's own celestial effects the monk knows: Xuen's claw (Courage of the White Tiger 443087, then
 // Strength of the Black Ox 443110's 443112), Yu'lon's Heart of the Jade Serpent 443421 (443294's 8 s) and Chi-Ji's Swiftness 443569.
@@ -4633,6 +4652,7 @@ void AddSC_monk_spell_scripts()
     RegisterSpellScript(spell_monk_dance_of_chi_ji_damage);
     RegisterSpellScript(spell_monk_dome_of_mist);
     RegisterSpellScript(spell_monk_celestial_conduit);
+    RegisterSpellScript(spell_monk_celestial_conduit_talent);
     RegisterSpellScript(spell_monk_celestial_conduit_tick);
     RegisterSpellScript(spell_monk_unity_within);
     RegisterSpellScript(spell_monk_heart_of_the_jade_serpent);
