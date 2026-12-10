@@ -12676,15 +12676,53 @@ void BotAI::EncounterMoveTo(float x, float y, float z, char const* why)
             return;
     }
 
+    MotionMaster* const motion = me->GetMotionMaster();
+    // How the previous order fared: whether its generator is still the active one and how far the bot went since.
+    MovementGenerator const* const activeBefore = motion->GetCurrentMovementGenerator(MOTION_SLOT_ACTIVE);
+    MovementGeneratorType const activeTypeBefore = motion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE);
+    bool const movingBefore = me->isMoving();
+    uint32 const prevOrderMs = _encounterMoveMs;
     // A cast that holds the bot in place gives way to the move.
-    if (me->IsMovementPreventedByCasting())
+    bool const interrupted = me->IsMovementPreventedByCasting();
+    if (interrupted)
         me->InterruptNonMeleeSpells(false);
     _encounterMoveMs = now ? now : 1;
     _encounterMoveX = tx;
     _encounterMoveY = ty;
     _meleeChaseGenerator = nullptr;
-    me->GetMotionMaster()->MovePoint(0, tx, ty, z, true);
-    (void)why;
+    motion->MovePoint(0, tx, ty, z, true);
+
+    MovementGenerator const* const installed = motion->GetCurrentMovementGenerator(MOTION_SLOT_ACTIVE);
+    if (!_encounterMoveLogMs || getMSTimeDiff(_encounterMoveLogMs, now) >= 1000)
+    {
+        _encounterMoveLogMs = now ? now : 1;
+        PathGenerator path(me);
+        bool const pathOk = path.CalculatePath(tx, ty, z, false);
+        Movement::PointsArray const& points = path.GetPath();
+        float pathYd = 0.0f;
+        for (std::size_t i = 1; i < points.size(); ++i)
+            pathYd += (points[i] - points[i - 1]).length();
+        float const pathEndYd = points.empty() ? -1.0f : std::hypot(points.back().x - tx, points.back().y - ty);
+        G3D::Vector3 const splineEnd = me->movespline->FinalDestination();
+        BotEvent("Combat", "encounter", "move").Bot(me).Str("why", why).Real("spot_x", x).Real("spot_y", y)
+            .Real("dest_x", tx).Real("dest_y", ty).Real("dest_z", z).Bool("detoured", std::hypot(tx - x, ty - y) > 0.1f)
+            .Real("dest_yd", me->GetExactDist2d(tx, ty)).Real("spot_yd", me->GetExactDist2d(x, y))
+            .UInt("active_type", uint32(motion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE)))
+            .Bool("installed", installed && installed != activeBefore).Bool("finalized", me->movespline->Finalized())
+            .Int("spline_ms", me->movespline->Duration())
+            .Real("spline_end_yd", me->movespline->Finalized() ? -1.0f : me->GetExactDist2d(splineEnd.x, splineEnd.y))
+            .Bool("path_ok", pathOk).UInt("path_type", uint32(path.GetPathType())).UInt("path_points", uint32(points.size()))
+            .Real("path_yd", pathYd).Real("path_end_dest_yd", pathEndYd)
+            .UInt("prev_active_type", uint32(activeTypeBefore)).Bool("prev_ours", activeBefore && activeBefore == _encounterMoveGen)
+            .Bool("moving_before", movingBefore).UInt("prev_order_ms", prevOrderMs ? getMSTimeDiff(prevOrderMs, now) : 0)
+            .Real("moved_since_yd", std::hypot(me->GetPositionX() - _encounterMoveFromX, me->GetPositionY() - _encounterMoveFromY))
+            .Bool("cast_interrupted", interrupted)
+            .Bool("rooted", me->HasUnitState(UNIT_STATE_ROOT | UNIT_STATE_STUNNED) || me->HasAuraType(SPELL_AURA_MOD_ROOT) || me->HasAuraType(SPELL_AURA_MOD_ROOT_2))
+            .Bool("casting", me->HasUnitState(UNIT_STATE_CASTING)).Emit();
+        _encounterMoveFromX = me->GetPositionX();
+        _encounterMoveFromY = me->GetPositionY();
+    }
+    _encounterMoveGen = installed;
 }
 
 void BotAI::SampleEncounterStand()

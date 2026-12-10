@@ -980,6 +980,11 @@ private:
     uint32 _encounterMoveMs = 0;
     float _encounterMoveX = 0.0f;
     float _encounterMoveY = 0.0f;
+    /// The generator the last order installed, the bot's position at the last logged order and that log's time.
+    MovementGenerator const* _encounterMoveGen = nullptr;
+    float _encounterMoveFromX = 0.0f;
+    float _encounterMoveFromY = 0.0f;
+    uint32 _encounterMoveLogMs = 0;
     /// The last stand line per kind (tank, melee rim, role) and the last 5 s sample.
     uint32 _encounterStandLogMs = 0;
     uint8 _encounterStandKind = 0;
