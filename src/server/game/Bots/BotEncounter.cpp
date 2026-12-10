@@ -334,7 +334,9 @@ namespace
             }
         }
         // The first hazard along the line is gone round, by the rim point on either side that the bot walks to without
-        // entering any hazard and that is no hazard's inside itself, the shorter way to the end first.
+        // entering any hazard and that is no hazard's inside itself, the shorter way to the end first. The rim points
+        // start at least 10 degrees ahead of the walker's own bearing and a yard from it: a walker standing on a rim
+        // point (the last leg's end) is sent on to the next one, not to the point under it.
         struct Disk
         {
             float X;
@@ -392,11 +394,12 @@ namespace
         for (float const sign : { 1.0f, -1.0f })
             for (uint32 step = 1; step <= 6; ++step)
             {
-                float const angle = (sign > 0.0f ? std::ceil(fromAngle / RimStep) : std::floor(fromAngle / RimStep)) * RimStep
+                float const ahead = fromAngle + sign * 0.17f;
+                float const angle = (sign > 0.0f ? std::ceil(ahead / RimStep) : std::floor(ahead / RimStep)) * RimStep
                     + sign * float(step - 1) * RimStep;
                 float const px = first->X + std::cos(angle) * ring;
                 float const py = first->Y + std::sin(angle) * ring;
-                if (!clearWalk(px, py))
+                if (std::hypot(px - fromX, py - fromY) < 1.0f || !clearWalk(px, py))
                     continue;
                 float const cost = std::hypot(px - fromX, py - fromY) + std::hypot(x - px, y - py);
                 if (bestCost < 0.0f || cost < bestCost)

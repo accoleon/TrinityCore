@@ -12666,8 +12666,8 @@ void BotAI::EncounterMoveTo(float x, float y, float z, char const* why)
     uint32 const now = getMSTime();
     float tx = x;
     float ty = y;
-    // Round the no-go disk and the fight's ground hazards.
-    BotEncounter::DetourFor(me, tx, ty, z);
+    // Round the no-go disk and the fight's ground hazards; a waypoint under the bot is no walk (`StandWalkDest`).
+    StandWalkDest(me, tx, ty, z);
     bool const samePoint = std::hypot(tx - _encounterMoveX, ty - _encounterMoveY) < 1.0f;
     if (me->isMoving() && _encounterMoveMs)
     {
