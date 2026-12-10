@@ -1,0 +1,7 @@
+id	from_x	from_y	from_z	to_x	to_y	to_z	radius	bidirectional	kind	comment
+17	326	488	528.3	357	457	528.7	4	1	walk	The Venomous Abyss Sszorak southwest causeway: the hall to Sszorak's arena over gameobject 99138502; the navmesh has no gameobjects, so the diagonal W
+15	698.6	377.5	451.6	698.6	414.5	451.8	4	1	walk	The Venomous Abyss east tomb bridge: hall braziers to The Lost Explorers' platform over gameobject 99138501 (withdrawn while the explorers are fought)
+16	698.6	525.5	451.9	698.6	563.5	451.9	4	1	walk	The Venomous Abyss west tomb bridge: The Lost Explorers' platform to the venom hall toward Sszorak over gameobject 99138503 (extended once the explore
+18	754	470.4	451.7	792	470.4	451	4	1	walk	The Venomous Abyss north tomb bridge: The Lost Explorers' platform to Mor'zahi's Tomb over gameobject 99138501 (withdrawn while the explorers are foug
+19	1071	0	447.1	1112	0	447.5	4	0	walk	The Venomous Abyss Coiled Altar west bridge: the tomb entrance corridor to The Coiled Altar over gameobject 99138504; the WMO hole x 1074.5..1108.8 sp
+20	1203	0	447.3	1245	0	447.2	4	0	walk	The Venomous Abyss Coiled Altar east bridge: The Coiled Altar to the landing toward Ula'tek over gameobject 99138504; the WMO hole x 1207.5..1240.9 sp

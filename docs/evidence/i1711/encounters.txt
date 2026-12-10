@@ -1,0 +1,17 @@
+id  start                     map  encounter                  difficulty   result  duration  players  raid_dps
+ 1  2026-12-10 03:57:33 PST  3004  The Lost Explorers (3497)  Raid Finder  kill    2:25      25/0      2948986
+ 2  2026-12-10 03:58:17 PST  3004  The Lost Explorers (3497)  Raid Finder  kill    2:36      25/0      2746424
+ 3  2026-12-10 04:00:18 PST  3004  The Lost Explorers (3497)  Raid Finder  kill    2:29      25/0      2863069
+ 4  2026-12-10 04:26:29 PST  3004  The Lost Explorers (3497)  Raid Finder  kill    2:27      25/0      2912557
+ 5  2026-12-10 04:26:51 PST  3004  The Lost Explorers (3497)  Raid Finder  kill    2:54      25/0      2460347
+ 6  2026-12-10 04:27:01 PST  3004  The Lost Explorers (3497)  Raid Finder  kill    2:23      25/0      2998980
+ 7  2026-12-10 04:48:42 PST  3004  The Lost Explorers (3497)  Raid Finder  kill    2:23      25/0      2987107
+ 8  2026-12-10 04:49:33 PST  3004  The Lost Explorers (3497)  Raid Finder  kill    2:20      25/0      3050069
+ 9  2026-12-10 05:05:44 PST  3004  The Lost Explorers (3497)  Raid Finder  kill    2:15      25/0      3160140
+10  2026-12-10 05:06:09 PST  3004  The Lost Explorers (3497)  Raid Finder  kill    2:35      25/0      2767009
+11  2026-12-10 05:06:25 PST  3004  The Lost Explorers (3497)  Raid Finder  kill    2:39      25/0      2692565
+12  2026-12-10 05:28:29 PST  3004  The Lost Explorers (3497)  Raid Finder  kill    2:17      25/0      3117189
+13  2026-12-10 05:28:48 PST  3004  The Lost Explorers (3497)  Raid Finder  kill    2:20      25/0      3065662
+14  2026-12-10 05:35:47 PST  3004  The Lost Explorers (3497)  Raid Finder  kill    2:15      25/0      3157792
+(times PST (America/Los_Angeles; --utc for UTC); players = bots/humans; raid_dps = damage rows / duration)
+one pull: tools/telemetry/telemetry i1711 encounter <id>
