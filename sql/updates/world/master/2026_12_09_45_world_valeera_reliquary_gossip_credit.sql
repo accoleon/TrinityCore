@@ -1,16 +1,7 @@
--- A quest-phased second spawn of the Reliquary envoy, her gossip menu, and the SmartAI row that credits the quest's check-in objective on the option
-DELETE FROM `phase_area` WHERE `AreaId` = 15969 AND `PhaseId` = 45585;
-INSERT INTO `phase_area` (`AreaId`, `PhaseId`, `Comment`) VALUES
-(15969, 45585, 'Visible while the check-in quest is taken or complete');
-
-DELETE FROM `conditions` WHERE `SourceTypeOrReferenceId` = 26 AND `SourceGroup` = 45585 AND `SourceEntry` = 15969;
-INSERT INTO `conditions` (`SourceTypeOrReferenceId`, `SourceGroup`, `SourceEntry`, `SourceId`, `ElseGroup`, `ConditionTypeOrReference`, `ConditionTarget`, `ConditionValue1`, `ConditionValue2`, `ConditionValue3`, `ConditionStringValue1`, `NegativeCondition`, `ErrorType`, `ErrorTextId`, `ScriptName`, `Comment`) VALUES
-(26, 45585, 15969, 0, 1, 47, 0, 86736, 10, 0, '', 0, 0, 0, '', 'Phase while the follow-up quest is taken or complete'),
-(26, 45585, 15969, 0, 2, 47, 0, 86735, 10, 0, '', 0, 0, 0, '', 'Phase while the check-in quest is taken or complete');
-
+-- A second spawn of the Reliquary envoy (default phase: the client data has no quest phase for the area), her gossip menu, and the SmartAI row that credits the quest's check-in objective on the option
 DELETE FROM `creature` WHERE `guid` = 99816701;
 INSERT INTO `creature` (`guid`, `id`, `map`, `zoneId`, `areaId`, `spawnDifficulties`, `phaseUseFlags`, `PhaseId`, `PhaseGroup`, `terrainSwapMap`, `modelid`, `equipment_id`, `position_x`, `position_y`, `position_z`, `orientation`, `spawntimesecs`, `wander_distance`, `currentwaypoint`, `curHealthPct`, `MovementType`, `npcflag`, `unit_flags`, `unit_flags2`, `unit_flags3`, `ScriptName`, `StringId`, `VerifiedBuild`) VALUES
-(99816701, 242381, 0, 0, 0, '0', 0, 45585, 0, -1, 0, 0, 8306.79, -4811.52, 73.5588, 0.792148, 300, 0, 0, NULL, 0, NULL, 32768, NULL, NULL, '', NULL, 0);
+(99816701, 242381, 0, 0, 0, '0', 0, 0, 0, -1, 0, 0, 8306.79, -4811.52, 73.5588, 0.792148, 300, 0, 0, NULL, 0, NULL, NULL, NULL, NULL, '', NULL, 0);
 
 DELETE FROM `creature_template_gossip` WHERE `CreatureID` = 242381;
 INSERT INTO `creature_template_gossip` (`CreatureID`, `MenuID`, `VerifiedBuild`) VALUES
