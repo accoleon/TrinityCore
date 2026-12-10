@@ -51,9 +51,10 @@ when knows(235450) and ready(235450) and in_combat and not has_aura(235450) and 
 when knows(122) and ready(122) and in_combat and not (group_tank and group_tank_hp > 0) and (melee_attackers_within(8) >= 2 or (melee_attackers_within(8) >= 1 and self_hp_pct <= 60)) -> cast 122 self
 when knows(1449) and ready(1449) and in_combat and melee_attackers_within(10) >= 3 and self_mana_pct >= 15 -> cast 1449 self
 
-# Cooldowns: Touch of the Magi at zero charges (it grants 4), Arcane Surge on cooldown.
-when knows(321507) and ready(321507) and in_combat and victim and power(16) == 0 -> cast 321507 victim
+# Cooldowns: Arcane Surge on cooldown; Touch of the Magi at zero charges (it grants 4) inside Arcane Surge 365362 or with
+# Arcane Surge more than 30 s away (actions.cooldowns: touch_of_the_magi,if=...&(buff.arcane_surge.up|cooldown.arcane_surge.remains>30)).
 when knows(365350) and ready(365350) and in_combat and victim -> cast 365350 victim
+when knows(321507) and ready(321507) and in_combat and victim and power(16) == 0 and (has_aura(365362) or not knows(365350) or cd_remaining(365350) > 30000) -> cast 321507 victim
 # Sunfury single target (SimulationCraft midnight mage_arcane.simc, actions.sunfury): Arcane Salvo 1242974 (2 stacks per
 # Arcane Blast, 1 per Arcane Orb, 4 per Prismatic Bolt, 20 at most) adds 3 percent Arcane Barrage damage per stack, a
 # 1 percent per stack chance of Prismatic Bolt, and with Glorious Incandescence one Meteorite per 8 stacks. Arcane Blast
