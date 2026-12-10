@@ -265,6 +265,14 @@ enum VenomousAbyssSpells : uint32
     SPELL_NECROTIC_VAPORS           = 1286834, // Ula'tek's own aura: raid damage every second, times its stacks
     SPELL_NECROTIC_VAPORS_DAMAGE    = 1286835,
     SPELL_CAUSTIC_WAVES_DAMAGE      = 1292403, // a wave reaches a player: impact and a stacking damage over time
+    // Ula'tek, Stage Three
+    SPELL_SERPENTS_BITE             = 1295905, // 5 s cast
+    SPELL_SERPENTS_BITE_STRIKE      = 1295838, // the players Ula'tek bites
+    SPELL_SERPENTS_BITE_VENOM       = 1293146, // the venom that sprays the raid after the bite
+    SPELL_CAUSTIC_WAVES_ASCENSION   = 1292211, // 4.5 s cast
+    SPELL_CIRCLING_PREY             = 1315341, // 8 s cast
+    SPELL_CIRCLING_PREY_IMPACT      = 1301510, // where Ula'tek lands: 13 yd, a lesser hit on the whole raid
+    SPELL_ULATEK_SUBMERGE           = 1301512, // 2.4 s cast
     // Gore Rattle
     SPELL_SPECTRAL_COILS            = 1308927,
     SPELL_SPECTRAL_COIL_CAST        = 1299010, // the Spectral Coil's own cast
@@ -4030,7 +4038,8 @@ bool AdvanceCausticWaves(Unit* caster, uint32 bossId, CausticWaveRun& run)
 // through Ula'tek until Stage Two); Stage Two dives Ula'tek and Gore Rattle for 75 s while the Doomscale Wardens and the
 // Weakened Doomscales fight, then Ula'tek surfaces alone and casts the second Rage of the Shackled 113.9 s into the
 // stage; at 20% health the Intermission dives her for 54.4 s (Call of the Serpent, three Spectral Coils), and Stage
-// Three runs to the kill.
+// Three runs to the kill: Serpent's Bite 24.7 s into it, Caustic Waves 39.7 s, Circling Prey 49.7 s (she lands across the
+// platform), then Submerge 57.8 s carries her there for 2.2 s.
 struct boss_ulatek : public VenomousAbyssBossAI
 {
     boss_ulatek(Creature* creature) : VenomousAbyssBossAI(creature) { }
@@ -4063,7 +4072,16 @@ struct boss_ulatek : public VenomousAbyssBossAI
         EVENT_INTERMISSION_CHECK,
         EVENT_INTERMISSION,
         EVENT_MOTHERS_WRATH_TANK,
-        EVENT_MOTHERS_WRATH_RAID
+        EVENT_MOTHERS_WRATH_RAID,
+        EVENT_SERPENTS_BITE,
+        EVENT_SERPENTS_BITE_STRIKE,
+        EVENT_SERPENTS_BITE_VENOM,
+        EVENT_CAUSTIC_WAVES_ASCENSION,
+        EVENT_CIRCLING_PREY,
+        EVENT_CIRCLING_PREY_IMPACT,
+        EVENT_SUBMERGE,
+        EVENT_SUBMERGE_DIVE,
+        EVENT_RESURFACE
     };
 
     static char const* StageName(uint8 stage)
@@ -4216,7 +4234,8 @@ struct boss_ulatek : public VenomousAbyssBossAI
         while (uint32 eventId = events.ExecuteEvent())
         {
             if ((eventId == EVENT_MOTHERS_WRATH || eventId == EVENT_CAUSTIC_WAVES || eventId == EVENT_CALL_OF_THE_SERPENT
-                    || eventId == EVENT_RAGE_OF_THE_SHACKLED) && DelayWhileCasting(eventId))
+                    || eventId == EVENT_RAGE_OF_THE_SHACKLED || eventId == EVENT_SERPENTS_BITE || eventId == EVENT_CAUSTIC_WAVES_ASCENSION
+                    || eventId == EVENT_CIRCLING_PREY || eventId == EVENT_SUBMERGE) && DelayWhileCasting(eventId))
                 continue;
 
             switch (eventId)
@@ -4330,7 +4349,65 @@ struct boss_ulatek : public VenomousAbyssBossAI
                     {
                         events.ScheduleEvent(EVENT_CALL_FINAL, 7400ms);
                         events.ScheduleEvent(EVENT_MOTHERS_WRATH, 8400ms);
+                        events.ScheduleEvent(EVENT_SERPENTS_BITE, 24700ms);
+                        events.ScheduleEvent(EVENT_CAUSTIC_WAVES_ASCENSION, 39700ms);
+                        events.ScheduleEvent(EVENT_CIRCLING_PREY, 49700ms);
+                        events.ScheduleEvent(EVENT_SUBMERGE, 57800ms);
                     }
+                    break;
+                case EVENT_SERPENTS_BITE:
+                    Cast(SPELL_SERPENTS_BITE, me, false);
+                    events.ScheduleEvent(EVENT_SERPENTS_BITE_STRIKE, 5s);
+                    break;
+                case EVENT_SERPENTS_BITE_STRIKE:
+                    for (Player* player : RandomPlayers(me, SerpentsBiteTargets))
+                        Cast(SPELL_SERPENTS_BITE_STRIKE, player, true);
+                    _venomSprays = SerpentsBiteSprays;
+                    events.ScheduleEvent(EVENT_SERPENTS_BITE_VENOM, 1s);
+                    break;
+                case EVENT_SERPENTS_BITE_VENOM:
+                {
+                    std::vector<Player*> const sprayed = RandomPlayers(me, SerpentsBiteSprayTargets);
+                    if (!sprayed.empty())
+                        LogAbility(me, DATA_ULATEK, SPELL_SERPENTS_BITE_VENOM, nullptr,
+                            Trinity::StringFormat("{} player(s)", sprayed.size()));
+                    for (Player* player : sprayed)
+                        me->CastSpell(player, SPELL_SERPENTS_BITE_VENOM, Triggered());
+                    if (--_venomSprays > 0)
+                        events.Repeat(1s);
+                    break;
+                }
+                case EVENT_CAUSTIC_WAVES_ASCENSION:
+                    Cast(SPELL_CAUSTIC_WAVES_ASCENSION, me, false);
+                    events.ScheduleEvent(EVENT_CAUSTIC_WAVES_START, 4500ms - Milliseconds(CausticWaveWarningMs));
+                    break;
+                case EVENT_CIRCLING_PREY:
+                {
+                    Cast(SPELL_CIRCLING_PREY, me, false);
+                    _preyLanding = ResurfacePoint();
+                    BotHazard::NotePendingImpact(me, _preyLanding.GetPositionX(), _preyLanding.GetPositionY(), CirclingPreyRadius,
+                        SPELL_CIRCLING_PREY_IMPACT, 8000);
+                    events.ScheduleEvent(EVENT_CIRCLING_PREY_IMPACT, 8s);
+                    break;
+                }
+                case EVENT_CIRCLING_PREY_IMPACT:
+                    CastAt(SPELL_CIRCLING_PREY_IMPACT, _preyLanding);
+                    break;
+                case EVENT_SUBMERGE:
+                    Cast(SPELL_ULATEK_SUBMERGE, me, false);
+                    events.ScheduleEvent(EVENT_SUBMERGE_DIVE, 2400ms);
+                    break;
+                case EVENT_SUBMERGE_DIVE:
+                    SetDormant(true);
+                    me->NearTeleportTo(_preyLanding);
+                    events.ScheduleEvent(EVENT_WIPE_CHECK, 1s);
+                    events.ScheduleEvent(EVENT_RESURFACE, 2200ms);
+                    break;
+                case EVENT_RESURFACE:
+                    SetDormant(false);
+                    events.CancelEvent(EVENT_WIPE_CHECK);
+                    if (Unit* victim = SelectTarget(SelectTargetMethod::MaxThreat, 0))
+                        AttackStart(victim);
                     break;
                 case EVENT_WEAKENED_DOOMSCALE:
                     SummonRing(NPC_WEAKENED_DOOMSCALE, 2, 6.0f, 12.0f);
@@ -4357,10 +4434,26 @@ struct boss_ulatek : public VenomousAbyssBossAI
             DoMeleeAttackIfReady();
     }
 
+    // Where Ula'tek lands from Circling Prey and surfaces after Submerge: across the platform, where her tail Gore Rattle
+    // lay before it sank (retail raid finder kills: 66 yd from her Stage Three spot).
+    Position ResurfacePoint() const
+    {
+        if (Creature const* gore = GoreRattle())
+            return gore->GetHomePosition();
+        return me->GetPosition();
+    }
+
 private:
+    static constexpr std::size_t SerpentsBiteTargets = 3;
+    static constexpr std::size_t SerpentsBiteSprayTargets = 9;
+    static constexpr uint32 SerpentsBiteSprays = 5;
+    static constexpr float CirclingPreyRadius = 13.0f;
+
     uint8 _stage = STAGE_ONE;
     bool _dormant = false;
     bool _goreRetired = false;
+    uint32 _venomSprays = 0;
+    Position _preyLanding;
     uint32 _callCount = 0;
     uint32 _rages = 0;
     CausticWaveRun _waves;
