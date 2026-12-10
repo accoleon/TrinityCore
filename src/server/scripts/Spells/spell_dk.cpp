@@ -2462,8 +2462,11 @@ class spell_dk_reapers_mark_explosion : public SpellScript
             PreventHitDefaultEffect(effIndex);
     }
 
-    void ScaleDamage(SpellEffIndex /*effIndex*/)
+    void ScaleDamage(SpellEffIndex effIndex)
     {
+        bool const blood = GetCaster()->HasAura(SPELL_DK_BLOOD);
+        if ((effIndex == EFFECT_0) != blood)
+            return;
         if (int32 const* stacks = std::any_cast<int32>(&GetSpell()->m_customArg))
             SetHitDamage(GetHitDamage() * std::max(1, *stacks));
     }
