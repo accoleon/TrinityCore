@@ -1,0 +1,7 @@
+db world "SELECT COUNT(*) FROM spell_script_names WHERE spell_id=1292034 AND ScriptName='spell_nekzali_possession_barrage_bolt'" == 1
+db world "SELECT COUNT(*) FROM spell_script_names WHERE spell_id=1307890 AND ScriptName='spell_nekzali_uncoiling_overflow'" == 1
+db world "SELECT DamageModifier FROM creature_template_difficulty WHERE Entry=259927 AND DifficultyID=17" == 23.5
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_10_11_world_nekzali_retail_mechanics.sql'" == 1
+db "SELECT soakers FROM bot_encounter_soak WHERE dungeon_encounter_id=3470" == 15
+db "SELECT COUNT(*) FROM bot_encounter_walk_out WHERE dungeon_encounter_id=3470 AND cast_spell=1284103" == 1
+db "SELECT COUNT(*) FROM updates WHERE name='2026_12_10_04_characters_bot_encounter_guides_nekzali.sql'" == 1
