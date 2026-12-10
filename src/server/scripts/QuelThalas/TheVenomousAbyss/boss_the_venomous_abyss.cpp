@@ -4624,14 +4624,25 @@ class spell_nekzali_possession_barrage : public SpellScript
     }
 };
 
-// 1284103 - Possession Barrage: every 500 ms a barrage (1292034) lands at the target.
+// 1284103 - Possession Barrage: every 500 ms of its 2 s an echo (1292034) lands at the target: four echoes, as the
+// four volleys of every retail raid finder cast. The aura also ticks as it lands on this server, a fifth.
 class spell_nekzali_possession_barrage_aura : public AuraScript
 {
+    static constexpr uint32 EchoesPerCast = 4;
+
     void HandlePeriodic(AuraEffect const* /*aurEff*/)
     {
-        if (Unit* caster = GetCaster())
-            caster->CastSpell(GetTarget()->GetPosition(), SPELL_POSSESSION_BARRAGE_BOLT, Triggered());
+        Unit* caster = GetCaster();
+        if (!caster || _echoes >= EchoesPerCast)
+            return;
+        ++_echoes;
+        Unit* target = GetTarget();
+        LogEncounter(caster, DATA_NEKZALI, Trinity::StringFormat("{} ({}) Possession Barrage echo {} at {}: {:.1f} yd from her",
+            caster->GetName(), caster->GetEntry(), _echoes, target->GetName(), caster->GetExactDist2d(target)));
+        caster->CastSpell(target->GetPosition(), SPELL_POSSESSION_BARRAGE_BOLT, Triggered());
     }
+
+    uint32 _echoes = 0;
 
     void Register() override
     {
