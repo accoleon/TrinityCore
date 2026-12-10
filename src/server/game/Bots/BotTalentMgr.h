@@ -45,6 +45,10 @@ public:
 
     void Load();
     void UpdateBot(Player* bot);
+    /// Whether the bot has a talent change it has not applied yet: one `UpdateBot` holds back while the bot is in
+    /// combat, a commit whose action bars are still loading, or a level, spec or active config `UpdateBot` has not
+    /// evaluated since it changed. A cached flag `UpdateBot` writes and a few field reads: no DB query.
+    bool HasPendingChange(Player const* bot) const;
     void StopBot(ObjectGuid guid);
     /// How many teardown-tagged members still hold \a guid (`_checked`); \a kept receives the
     /// kept-tagged ones (`_overrides`). Under `_checkedLock`.
@@ -131,6 +135,17 @@ private:
     /// Never held across a call into the Player, the world or another manager.
     mutable std::mutex _checkedLock;
     std::unordered_map<ObjectGuid, CheckedState> _checked;   // bot-state: teardown BotTalentMgr::StopBot
+    /// The last `UpdateBot` pass: the level, spec and active config it read, whether it left a change due and whether
+    /// that change is a commit waiting on its action bars.
+    struct DueState
+    {
+        uint8 Level = 0;
+        uint32 Spec = 0;
+        int32 Config = 0;
+        bool Due = false;
+        bool Commit = false;
+    };
+    std::unordered_map<ObjectGuid, DueState> _due;   // bot-state: teardown BotTalentMgr::StopBot
     std::vector<NamedBuild> _named;
     std::unordered_map<uint8, uint32> _classTree;   // class -> its one class trait tree, written by Load only
     std::unordered_map<std::string, std::pair<uint32, std::vector<Step>>> _exports;   // bot-state: kept _checkedLock export-string overrides decoded: string -> (spec, steps)

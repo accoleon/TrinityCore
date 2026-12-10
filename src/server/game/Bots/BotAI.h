@@ -1463,6 +1463,12 @@ private:
     bool _evInCombat = false;
     bool _evEngageOpen = false;
     char const* _evEngageBy = "attacked";
+    /// Whether the bot had a talent change still to apply when this fight began (`BotTalentMgr::HasPendingChange`).
+    bool _evTalentPending = false;
+    /// When the bot began holding out of combat for a talent change to apply (0 = not holding), and whether that hold
+    /// ran past its bound and let the bot go on.
+    uint32 _talentHoldSinceMs = 0;
+    bool _talentHoldReleased = false;
     ObjectGuid _evFirst;
     uint32 _evFightStartMs = 0;
     float _evHpFrom = 0.0f;

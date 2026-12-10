@@ -584,6 +584,8 @@ void BotTalentMgr::SetOverride(ObjectGuid guid, std::string const& name)
             _overrides.erase(guid);
         else
             _overrides[guid] = name;
+        // The new build is due until the bot's next pass has read it.
+        _due.erase(guid);
     }
 
     if (name.empty())
@@ -605,13 +607,43 @@ void BotTalentMgr::StopBot(ObjectGuid guid)
 {
     std::lock_guard<std::mutex> guard(_checkedLock);
     _checked.erase(guid);
+    _due.erase(guid);
 }
 
 std::size_t BotTalentMgr::CountBotState(ObjectGuid guid, std::size_t& kept) const
 {
     std::lock_guard<std::mutex> guard(_checkedLock);
     kept = _overrides.count(guid);
-    return _checked.count(guid);
+    return _checked.count(guid) + _due.count(guid);
+}
+
+bool BotTalentMgr::HasPendingChange(Player const* bot) const
+{
+    if (!bot || !bot->GetSession() || !bot->GetSession()->IsBotSession() || bot->GetLevel() < 10)
+        return false;
+
+    int32 const configId = bot->m_activePlayerData->ActiveCombatTraitConfigID;
+    DueState due;
+    {
+        std::lock_guard<std::mutex> guard(_checkedLock);
+        auto itr = _due.find(bot->GetGUID());
+        if (itr == _due.end())
+            return true;
+        due = itr->second;
+    }
+
+    // A level, spec or config the pass has not read yet may carry new ranks.
+    if (due.Level != bot->GetLevel() || due.Spec != uint32(bot->GetPrimarySpecialization()) || due.Config != configId)
+        return true;
+    if (!due.Due)
+        return false;
+
+    // A commit is applied once the core has loaded its action bars and stamped the config ours, which can happen
+    // between the pass and this read.
+    if (due.Commit)
+        if (UF::TraitConfig const* existing = bot->GetTraitConfig(configId); existing && IsBotOwned(*existing))
+            return false;
+    return true;
 }
 
 void BotTalentMgr::UpdateBot(Player* bot)
@@ -621,6 +653,23 @@ void BotTalentMgr::UpdateBot(Player* bot)
 
     uint32 const specId = uint32(bot->GetPrimarySpecialization());
     ObjectGuid const checkedGuid = bot->GetGUID();
+
+    // What this pass leaves due, recorded against the level, spec and active config it ends on, on every return.
+    DueState due{ bot->GetLevel(), specId, 0, false, false };
+    struct DueWriteBack
+    {
+        std::mutex& Lock;
+        std::unordered_map<ObjectGuid, DueState>& Map;
+        ObjectGuid Guid;
+        Player const* Bot;
+        DueState& State;
+        ~DueWriteBack()
+        {
+            State.Config = Bot->m_activePlayerData->ActiveCombatTraitConfigID;
+            std::lock_guard<std::mutex> guard(Lock);
+            Map[Guid] = State;
+        }
+    } dueWriteBack{ _checkedLock, _due, checkedGuid, bot, due };
 
     // Work on private copies; the maps are only touched under the lock, never
     // while calling into the Player.
@@ -706,7 +755,10 @@ void BotTalentMgr::UpdateBot(Player* bot)
         if (checked.Spec == specId && checked.Config == configId)
         {
             if (!existing || !IsBotOwned(*existing))
+            {
+                due.Due = due.Commit = true;
                 return;
+            }
 
             BotEvent("Combat", "spec", "talent").Bot(bot).UInt("spec", specId).UInt("ranks", 0).UInt("level", bot->GetLevel())
                 .Str("mode", mode).Str("build", checked.Build).Str("phase", "selection").Emit();
@@ -726,7 +778,10 @@ void BotTalentMgr::UpdateBot(Player* bot)
     }
 
     if (bot->IsInCombat())
+    {
+        due.Due = true;
         return;
+    }
 
     // The build's rank per (node, entry). A paid rank the build does not have
     // (the previous build's, after `.bots talents` or a clear) means the paid
@@ -873,6 +928,7 @@ void BotTalentMgr::UpdateBot(Player* bot)
             BotEvent("Combat", "spec", "talent").Bot(bot).UInt("spec", specId).UInt("ranks", applied).UInt("level", bot->GetLevel())
                 .Str("mode", mode).Str("build", buildName).Bool("replaced", replace).UInt("left_ranks", leftRanks)
                 .Str("left_nodes", leftNodes).Str("phase", "commit").Emit();
+            due.Due = due.Commit = true;
             return;
         }
     }

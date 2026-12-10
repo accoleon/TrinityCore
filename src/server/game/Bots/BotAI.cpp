@@ -2670,6 +2670,7 @@ void BotAI::TrackCombat(uint32 now)
         BotEvent("Combat", "rotation", "engage").Bot(me).Span(ctx.Attempt, ctx.Trip)
             .UInt("entry", first ? first->GetEntry() : 0).Str("guid", first ? first->GetGUID().ToString() : std::string())
             .Str("name", first ? first->GetName() : std::string()).Str("started_by", _evEngageBy)
+            .Bool("talent_pending", _evTalentPending)
             .Real("distance", first ? me->GetDistance(first) : 0.0f).Real("bot_hp", _evHpFrom)
             .Real("target_hp", HealthPct(first)).Emit();
     };
@@ -2715,6 +2716,7 @@ void BotAI::TrackCombat(uint32 now)
                 _evRetreatSeen = false;
                 _evFirst = _evLethalGuid;
                 _evEngageOpen = true;
+                _evTalentPending = sBotTalentMgr->HasPendingChange(me);
                 _evEngageBy = (_evBotEngageMs && _evBotEngageGuid == _evLethalGuid && getMSTimeDiff(_evBotEngageMs, now) <= 10000)
                     ? "bot" : "attacked";
                 _evLastEntry = _evKill.KillerEntry;
@@ -2781,6 +2783,7 @@ void BotAI::TrackCombat(uint32 now)
             _evVictims.clear();
             _evRetreatSeen = false;
             _evEngageOpen = true;
+            _evTalentPending = sBotTalentMgr->HasPendingChange(me);
             _evEngageBy = "attacked";
         }
         auto const note = [&](Unit* u)
