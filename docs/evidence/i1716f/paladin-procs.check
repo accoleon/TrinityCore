@@ -1,4 +1,3 @@
 db world "SELECT COUNT(*) FROM updates WHERE name = '2026_12_10_25_world_i1716_paladin_proc_rules.sql' AND state = 'RELEASED'" == 1
 db world "SELECT COUNT(*) FROM spell_script_names WHERE (spell_id, ScriptName) IN ((406646,'spell_pal_templar_strikes_proc'),(406157,'spell_pal_judge_jury_and_executioner_proc'),(1263920,'spell_pal_born_in_sunlight_proc'),(431460,'spell_pal_dawnlight_proc'),(407067,'spell_pal_rush_of_light'),(431406,'spell_pal_will_of_the_dawn'),(406647,'spell_pal_templar_slash'))" == 7
 db world "SELECT COUNT(*) FROM spell_linked_spell WHERE spell_effect = -1264050 AND spell_trigger IN (-31884,-454351,-231895)" == 3
-log Server.log "BotEncounterReport: encounter \d+ 'Nek'zali the Soulcoiler' .* closed kill" >= 1

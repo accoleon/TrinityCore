@@ -931,9 +931,9 @@ class spell_pal_divine_purpose : public AuraScript
                 if (mod->GetId() == SPELL_PALADIN_DIVINE_PURPOSE_TRIGGERED || mod->GetId() == SPELL_PALADIN_CRUSADE_DIVINE_PURPOSE_BUFF)
                     free = true;
             Optional<int32> const paid = procSpell->GetPowerTypeCostAmount(POWER_HOLY_POWER);
-            TC_LOG_DEBUG("spells.paladin", "Divine Purpose {}: {} spell {} paid {} (free {}) proc {}", aurEff->GetId(),
+            TC_LOG_DEBUG("spells.paladin", "Divine Purpose {}: {} spell {} paid {} (free {}) chance {} proc {}", aurEff->GetId(),
                 eventInfo.GetActor()->GetName(), procSpell->GetSpellInfo()->Id, paid.value_or(0),
-                free ? "yes" : "no", rolled ? "yes" : "no");
+                free ? "yes" : "no", aurEff->GetAmount(), rolled ? "yes" : "no");
         }
 
         if (rolled)
