@@ -1,0 +1,410 @@
+encounter 2: The Lost Explorers (3497), Raid Finder, map 3004, kill, 2:31 (151.8 s), group 25, started 2026-12-10 01:46:30 PST
+
+Damage done
+player     spec                   role     ilvl  bot    amount     dps  share%  active%  cast/min  deaths  ref_dps  vs_ref  ref_share%  ref_n
+Hrwarrsk   Warrior-Fury           dps     326.9  bot  82922222  546414    19.3     96.1      70.0       0    49225   11.10         1.6     21
+Anderssk   Monk-Windwalker        dps     329.3  bot  38436436  253276     9.0     96.2      51.4       0    68943    3.67         3.1     12
+Argyllsk   Shaman-Elemental       dps     327.1  bot  30045619  197985     7.0     84.6     144.3       0   151794    1.30         4.2     26
+Wgwarrsk   Warrior-Arms           dps     330.8  bot  27163837  178996     6.3     92.7      56.1       0   220788    0.81         6.3     28
+Benessk    Paladin-Retribution    dps     328.2  bot  22385005  147506     5.2     91.4     138.4       0   140627    1.05         4.2     52
+Gunnarsk   Paladin-Retribution    dps     328.2  bot  21742581  143272     5.1     94.0     142.3       0   140627    1.02         4.2     52
+Wgmagesk   Mage-Arcane            dps     328.6  bot  19339866  127440     4.5     89.0      48.2       0   239660    0.53         6.1     46
+Joelsk     Warlock-Affliction     dps     328.4  bot  17649321  116300     4.1     86.3     107.9       0   189363    0.61         6.6      8
+Sarsamsk   Druid-Balance          dps     329.9  bot  17273079  113821     4.0     86.8      64.0       0   153924    0.74         4.8     20
+Yvessl     Warlock-Affliction     dps     328.4  bot  16132133  106302     3.8     60.5      79.1       0   189363    0.56         6.6      8
+Wgdruidsk  Druid-Balance          dps     329.9  bot  15983929  105326     3.7     87.5      56.5       0   153924    0.68         4.8     20
+Keelorsk   Mage-Frost             dps     331.2  bot  15817701  104230     3.7     92.3     158.1       0   127016    0.82         3.7     14
+Halseysk   Warrior-Protection     tank    328.4  bot  15491688  102082     3.6     98.0      72.4       0   132907    0.77         3.7      9
+Yvessk     Warlock-Affliction     dps     328.4  bot  13909152   91654     3.2     68.3      84.6       0   189363    0.48         6.6      8
+Gregorysk  Hunter-Marksmanship    dps     330.1  bot  13561919   89366     3.2     98.6     229.3       0   112287    0.80         3.8     17
+Kozalsk    Evoker-Devastation     dps     328.5  bot  10353585   68225     2.4     86.1      40.3       0   120957    0.56         3.3      5
+Maddoxsk   Rogue-Outlaw           dps     327.5  bot   8692667   57280     2.0     90.1      54.6       0   115598    0.50         2.8      4
+Wghuntsk   Hunter-Survival        dps     327.3  bot   8090144   53310     1.9     87.3      70.0       0   107347    0.50         3.3      1
+Morgrensk  DeathKnight-Unholy     dps     327.5  bot   8065150   53145     1.9     69.2     105.6       0   132527    0.40         3.8     17
+Zenetsk    Evoker-Preservation    healer  329.9  bot   6210296   40923     1.4     97.6      47.4       0    25225    1.62         0.7     12
+Agdemsk    Shaman-Restoration     healer  328.4  bot   5221226   34405     1.2     87.4      56.1       0     8746    3.93         0.3     26
+Elrondsk   DemonHunter-Vengeance  tank    326.3  bot   4662791   30725     1.1     98.9     142.3       0    54713    0.56         1.9      9
+Jaysonsk   Monk-Mistweaver        healer  327.5  bot   4557796   30034     1.1     53.7      38.0       0    25903    1.16         0.7      9
+Korbansk   Priest-Discipline      healer  331.1  bot   3854181   25397     0.9     91.8     328.6       0    19307    1.32         0.7     10
+Fanleysk   Paladin-Holy           healer  327.1  bot   1780588   11733     0.4     53.6      30.0       0    12946    0.91         0.4     25
+
+Healing done
+player     spec                   role     ilvl    amount    hps  share%  overheal%  ref_hps  vs_ref  ref_share%  ref_ovh%  ref_n
+Fanleysk   Paladin-Holy           healer  327.1  10217343  67327    31.3       55.9    71812    0.94        13.5      42.6     26
+Korbansk   Priest-Discipline      healer  331.1   8200430  54037    25.1       75.8    66814    0.81        12.8      57.8     10
+Jaysonsk   Monk-Mistweaver        healer  327.5   5493885  36202    16.8       71.4    91710    0.39        17.7      64.5      9
+Agdemsk    Shaman-Restoration     healer  328.4   3147626  20741     9.7       32.4    70602    0.29        12.8      46.1     32
+Zenetsk    Evoker-Preservation    healer  329.9   2408746  15872     7.4       68.8    66369    0.24        14.9      63.3     13
+Morgrensk  DeathKnight-Unholy     dps     327.5   1589299  10473     4.9                5928    1.77         1.0      62.7     17
+Halseysk   Warrior-Protection     tank    328.4    576985   3802     1.8       70.3    15133    0.25         2.6      55.9      9
+Anderssk   Monk-Windwalker        dps     329.3    299308   1972     0.9       40.1     2755    0.72         0.5      49.5     12
+Keelorsk   Mage-Frost             dps     331.2    271306   1788     0.8                6364    0.28         1.1       4.9     13
+Wgwarrsk   Warrior-Arms           dps     330.8    109742    723     0.3       80.2     7185    0.10         1.3      48.8     28
+Elrondsk   DemonHunter-Vengeance  tank    326.3    104406    688     0.3       95.0    17809    0.04         3.5      69.9      9
+Gunnarsk   Paladin-Retribution    dps     328.2     99201    654     0.3       83.0     6314    0.10         1.2      44.1     52
+Benessk    Paladin-Retribution    dps     328.2     98634    650     0.3       83.0     6314    0.10         1.2      44.1     52
+
+Damage taken by player
+player     role     amount  absorbed   dtps  deaths
+Elrondsk   tank    2063149    460006  13595       0
+Benessk    dps     1836885    530038  12104       0
+Gunnarsk   dps     1810262    610744  11929       0
+Maddoxsk   dps     1734383    360736  11429       0
+Agdemsk    healer  1715573    543566  11305       0
+Morgrensk  dps     1682815   1682815  11089       0
+Kozalsk    dps     1631235    530704  10749       0
+Wghuntsk   dps     1614372    260239  10638       0
+Wgwarrsk   dps     1584193    385557  10439       0
+Anderssk   dps     1508294    509801   9939       0
+Halseysk   tank    1347645    779226   8880       0
+Fanleysk   healer  1337163    305101   8811       0
+Keelorsk   dps     1247931    672169   8223       0
+Hrwarrsk   dps     1105572    219632   7285       0
+Yvessl     dps      919907    537019   6062       0
+Argyllsk   dps      898906    326928   5923       0
+Gregorysk  dps      816750    466907   5382       0
+Korbansk   healer   816487    328559   5380       0
+Joelsk     dps      763254    420000   5029       0
+Yvessk     dps      719069    297628   4738       0
+Sarsamsk   dps      664916    287211   4381       0
+Zenetsk    healer   658888    219632   4342       0
+Jaysonsk   healer   646056    583240   4257       0
+Wgdruidsk  dps      624177    268337   4113       0
+Wgmagesk   dps      617270    337483   4067       0
+
+Damage taken by ability (top 10)
+  spell  ability             attacker           amount  share%  absorbed  hits  max_hit  victims
+1294334  Blink Nova          Scrollsage Iku   15640086    51.5   7884148   119   168611       25
+1308238  Shadow Breath       entry 262030     12318102    40.6   3620348    68   210022       17
+1291935  Throw Junk          Trader Gebbo      1985038     6.5    173651    13   219347        6
+  32409  Shadow Word: Death  player             119408     0.4     41348     3    39280        1
+1310616  Shredding Shards    Scrollsage Iku      85921     0.3     85921    13        0        2
+1286922  Icebound Flames     Scrollsage Iku      65467     0.2     17890     1    47577        1
+      0  Melee               First Mate Nama     55874     0.2     31595    32     4951        1
+      0  Melee               Trader Gebbo        51722     0.2     35240    24     4824        1
+      0  Melee               Scrollsage Iku      43534     0.1     33137    18     3999        2
+
+Spells (top 10 per player)
+player     kind    source        spell  name                          amount  share%  hits  crit%     avg  casts  ref_share%  ref_used%
+Agdemsk    damage               285452  Lava Burst                   2579085    49.4    27  100.0   95522
+Agdemsk    damage               188196  Lightning Bolt               1998926    38.3    26   30.8   76882     26         0.0       30.8
+Agdemsk    damage               188389  Flame Shock                   639079    12.2   121   32.2    5282                9.4       76.9
+Agdemsk    damage                    0  Melee                           4136     0.1     8   37.5     517
+Agdemsk    heal                  73921  Healing Rain                 1422839    45.2   233   24.9    6107     35        23.7       96.9
+Agdemsk    heal    pet 3527      52042  Healing Stream Totem          765227    24.3   101   25.7    7577
+Agdemsk    heal                  61295  Riptide                       699759    22.2    94   39.4    7444     10         6.3       53.1
+Agdemsk    heal                   1064  Chain Heal                    121267     3.9     5   40.0   24253      1        23.3       96.9
+Agdemsk    absorb              1300642  Condensation                  100629     3.2     9    0.0   11181
+Agdemsk    heal                 294020  Restorative Mists              37905     1.2    16   25.0    2369                0.0        3.1
+Yvessk     damage              1259790  Unstable Affliction          3032224    21.8   122   38.5   24854     28         0.0       37.5
+Yvessk     damage              1278047  Wrath of Nathreza            2935524    21.1    23   43.5  127631                4.2       50.0
+Yvessk     damage               445474  Wither                       2236303    16.1   154   42.2   14521
+Yvessk     damage                  980  Agony                        2182323    15.7   137   33.6   15929     10        15.4      100.0
+Yvessk     damage               445736  Blackened Soul               1153239     8.3    64   29.7   18019
+Yvessk     damage                48181  Haunt                         956049     6.9     8   37.5  119506      8        10.0      100.0
+Yvessk     damage                  686  Shadow Bolt                   683324     4.9    32   28.1   21354     32
+Yvessk     damage              1257065  Dark Harvest                  329376     2.4     4  100.0   82344                0.0       25.0
+Yvessk     damage               446285  Malevolence                   171346     1.2     2   50.0   85673
+Yvessk     damage              1261153  Malefic Grasp                 112608     0.8     6   33.3   18768      5
+Sarsamsk   damage               194153  Starfire                    11659792    67.5   204   37.7   57156     69        17.5       80.0
+Sarsamsk   damage                78674  Starsurge                    1822420    10.6    19   26.3   95917     19         0.0       15.0
+Sarsamsk   damage               164815  Sunfire                      1575581     9.1   241   24.5    6538                8.5       55.0
+Sarsamsk   damage               164812  Moonfire                     1310255     7.6   143   25.2    9163
+Sarsamsk   damage               202497  Shooting Stars                571471     3.3    39   28.2   14653     40         9.4       85.0
+Sarsamsk   damage              1301742  Starfall                      207167     1.2    33   15.2    6278
+Sarsamsk   damage               394047  Goldrinn's Fang               126393     0.7     6   33.3   21066
+Sarsamsk   heal                 474683  Aessina's Renewal                  0             5    0.0       0               15.4       68.4
+Halseysk   damage                 6572  Revenge                      5647933    36.5   197   41.6   28670     82        12.1       77.8
+Halseysk   damage               435222  Thunder Blast                4681349    30.2    90   35.6   52015     30
+Halseysk   damage                 6343  Thunder Clap                 1417481     9.1    42   28.6   33750     14        27.3      100.0
+Halseysk   damage               435791  Lightning Strike             1173968     7.6    57   21.1   20596               12.4      100.0
+Halseysk   damage               236282  Devastator                   1062728     6.9   120   30.8    8856                0.0       33.3
+Halseysk   damage              1300690  Bloody Rebuke                 704813     4.5    91   34.1    7745                0.0       22.2
+Halseysk   damage                    0  Melee                         561668     3.6   120   32.5    4681
+Halseysk   damage               385954  Shield Charge                 161942     1.0     6   16.7   26990
+Halseysk   damage                23922  Shield Slam                    46303     0.3     1  100.0   46303      1        18.5      100.0
+Halseysk   damage                57755  Heroic Throw                   31812     0.2    14   35.7    2272     14
+Fanleysk   damage                25912  Holy Shock                    666450    37.4    24   41.7   27769
+Fanleysk   damage               415091  Shield of the Righteous       344831    19.4    13   30.8   26525      5        13.9       56.0
+Fanleysk   damage               275773  Judgment                      317810    17.8    11   27.3   28892     11        18.3       96.0
+Fanleysk   damage               431380  Dawnlight                     281113    15.8    21   47.6   13386
+Fanleysk   damage              1241413  Hammer of Wrath               141062     7.9     2   50.0   70531      2         0.0       28.0
+Fanleysk   damage                    0  Melee                          29322     1.6    15   33.3    1955
+Fanleysk   heal                  85222  Light of Dawn                4920144    48.2   386    0.0   12746     11         0.0       34.6
+Fanleysk   heal                  53652  Beacon of Light              3882280    38.0   381    0.0   10190                9.3       65.4
+Fanleysk   heal                  19750  Flash of Light                555863     5.4     6   33.3   92644      6         0.0       15.4
+Fanleysk   heal                  25914  Holy Shock                    383154     3.8     3   33.3  127718
+Jaysonsk   damage               468179  Rushing Wind Kick            4331785    95.0    73   23.3   59340               63.8       66.7
+Jaysonsk   damage               457917  Courage of the White Tiger    187986     4.1     6    0.0   31331                2.9       66.7
+Jaysonsk   damage               100780  Tiger Palm                     21154     0.5     2  100.0   10577      2         0.0       11.1
+Jaysonsk   damage                    0  Melee                          16871     0.4     3   33.3    5624
+Jaysonsk   absorb              1260681  Chi Cocoon                   1335401    24.3    14    0.0   95386
+Jaysonsk   heal                 119611  Renewing Mist                 864478    15.7   448   29.5    1930               18.2       55.6
+Jaysonsk   heal                 388024  Ancient Teachings             774627    14.1   166    0.0    4666                0.0       33.3
+Jaysonsk   heal                 443039  Celestial Conduit             750283    13.7    18    0.0   41682
+Jaysonsk   absorb               414143  Yu'lon's Grace                344767     6.3     5    0.0   68953                0.0       22.2
+Jaysonsk   heal                 388615  Restoral                      278892     5.1    38   44.7    7339      1
+Hrwarrsk   damage              1299944  Rampaging Ruin              15868077    19.1   559   46.2   28387
+Hrwarrsk   damage               335098  Crushing Blow               11447767    13.8    92   59.8  124432
+Hrwarrsk   damage               201363  Rampage                      8920510    10.8   474   48.5   18820
+Hrwarrsk   damage               201364  Rampage                      8258871    10.0   509   47.0   16226
+Hrwarrsk   damage               184709  Rampage                      7221828     8.7   511   44.6   14133
+Hrwarrsk   damage               184707  Rampage                      6385069     7.7   530   45.1   12047
+Hrwarrsk   damage               335100  Crushing Blow                4976936     6.0    84   51.2   59249
+Hrwarrsk   damage               445579  Slayer's Strike              2635579     3.2    23   60.9  114590                0.0        4.8
+Hrwarrsk   damage                    0  Melee                        2598429     3.1   209   26.3   12433
+Hrwarrsk   damage               446005  Reap the Storm               2135432     2.6    24   37.5   88976                0.0       38.1
+Morgrensk  damage  pet 237409        0  Melee                        2880683    35.7   244   46.3   11806
+Morgrensk  damage                    0  Melee                        1175987    14.6    88   33.0   13363
+Morgrensk  damage              1242172  Necrotic Coil                 919184    11.4    47   44.7   19557
+Morgrensk  damage                55090  Scourge Strike                597043     7.4    57   40.4   10474     20         0.0       17.6
+Morgrensk  damage               212739  Epidemic                      390643     4.8   108   36.1    3617
+Morgrensk  damage               191587  Virulent Plague               377484     4.7   154   40.3    2451                8.6       76.5
+Morgrensk  damage              1240996  Dread Plague                  327461     4.1    54   42.6    6064                7.0       58.8
+Morgrensk  damage              1242178  Necrotic Coil                 304739     3.8    47   51.1    6484
+Morgrensk  damage               433895  Vampiric Strike               275134     3.4    12   33.3   22928      4         0.0       23.5
+Morgrensk  damage  pet 26125         0  Melee                         225405     2.8    61   42.6    3695
+Zenetsk    damage               361500  Living Flame                 2677502    43.1    34   41.2   78750
+Zenetsk    damage               357209  Fire Breath                  1859588    29.9   162   32.7   11479
+Zenetsk    damage               356995  Disintegrate                 1285796    20.7    44   27.3   29223     12         0.9       50.0
+Zenetsk    damage               362969  Azure Strike                  387410     6.2    26   34.6   14900     13
+Zenetsk    heal                 355941  Dream Breath                  963912    40.0   454    0.0    2123
+Zenetsk    heal                 361509  Living Flame                  476080    19.8    14   21.4   34006
+Zenetsk    heal                 363534  Rewind                        292178    12.1   144    0.0    2029      1
+Zenetsk    heal                 355916  Emerald Blossom               202751     8.4    10   30.0   20275      2
+Zenetsk    heal                1256581  Merithra's Blessing           159547     6.6    30    0.0    5318      6         6.8       53.8
+Zenetsk    heal                 361195  Verdant Embrace               135465     5.6     1    0.0  135465
+Kozalsk    damage               356995  Disintegrate                 2931186    28.3   105   32.4   27916     21        34.6      100.0
+Kozalsk    damage               434481  Bombardments                 2303163    22.2    87   31.0   26473                0.0       20.0
+Kozalsk    damage               361500  Living Flame                 1081002    10.4    41   26.8   26366
+Kozalsk    damage               353759  Deep Breath                  1068167    10.3    39   15.4   27389
+Kozalsk    damage               441172  Melt Armor                   1052883    10.2    63   27.0   16712
+Kozalsk    damage               357209  Fire Breath                   664922     6.4    87   31.0    7643
+Kozalsk    damage               359077  Eternity Surge                634038     6.1    14   35.7   45288
+Kozalsk    damage              1265804  Shattering Star               466219     4.5    14   28.6   33301
+Kozalsk    damage               362969  Azure Strike                  143401     1.4     8   25.0   17925      3
+Kozalsk    damage                    0  Melee                           8604     0.1    11   27.3     782
+Wgwarrsk   damage               260798  Execute                      4221501    15.5    44   59.1   95943
+Wgwarrsk   damage              1269383  Heroic Strike                4057492    14.9    40   47.5  101437     20         0.0       32.1
+Wgwarrsk   damage                12294  Mortal Strike                3517887    13.0    56   32.1   62819     28        11.4       96.4
+Wgwarrsk   damage                 7384  Overpower                    3486320    12.8    56   51.8   62256     28         9.9       67.9
+Wgwarrsk   damage               446005  Reap the Storm               2773612    10.2    42   50.0   66038                9.7       82.1
+Wgwarrsk   damage              1300660  Concussive Slam              1990955     7.3   120   50.0   16591
+Wgwarrsk   damage                50622  Bladestorm                   1983715     7.3    69   47.8   28749
+Wgwarrsk   damage               445579  Slayer's Strike              1757913     6.5    25   44.0   70317                0.0       21.4
+Wgwarrsk   damage                    0  Melee                        1437688     5.3    67   31.3   21458
+Wgwarrsk   damage                  845  Cleave                        714812     2.6    29   31.0   24649     13         0.0       17.9
+Wghuntsk   damage               186270  Raptor Strike                1414424    17.5    46   41.3   30748     46        14.9      100.0
+Wghuntsk   damage  pet 42722    259277  Kill Command                 1389402    17.2    37   27.0   37551
+Wghuntsk   damage               265157  Wildfire Bomb                1279886    15.8    39   30.8   32818
+Wghuntsk   damage                    0  Melee                        1232178    15.2    64   39.1   19253
+Wghuntsk   damage              1261215  Boomstick                    1064559    13.2    25   28.0   42582               15.2      100.0
+Wghuntsk   damage               269747  Wildfire Bomb                 961233    11.9   210   40.0    4577
+Wghuntsk   damage  pet 42722     17253  Bite                          267045     3.3    37   35.1    7217     37
+Wghuntsk   damage              1266081  Moonlight Chakram             265511     3.3    14   42.9   18965
+Wghuntsk   damage  pet 42722         0  Melee                         160977     2.0    52   28.8    3096
+Wghuntsk   damage               193265  Hatchet Toss                   54929     0.7     9   33.3    6103      9
+Wgdruidsk  damage               194153  Starfire                    10822065    67.7   210   41.9   51534     72        17.5       80.0
+Wgdruidsk  damage                78674  Starsurge                    2135891    13.4    21   33.3  101709     21         0.0       15.0
+Wgdruidsk  damage               164812  Moonfire                     1393789     8.7   142   33.1    9815
+Wgdruidsk  damage               164815  Sunfire                      1061305     6.6   158   27.2    6717                8.5       55.0
+Wgdruidsk  damage               202497  Shooting Stars                259203     1.6    20   20.0   12960     20         9.4       85.0
+Wgdruidsk  damage              1301742  Starfall                      162263     1.0    27   25.9    6010
+Wgdruidsk  damage               394047  Goldrinn's Fang               147406     0.9     7   28.6   21058
+Wgdruidsk  damage                    0  Melee                           2007     0.0     1  100.0    2007
+Wgdruidsk  heal                 474683  Aessina's Renewal                  0             5    0.0       0               15.4       68.4
+Wgmagesk   damage                 7268  Arcane Missiles              4771030    24.7   166   20.5   28741               33.3      100.0
+Wgmagesk   damage                44425  Arcane Barrage               4517000    23.4   145   27.6   31152     73        22.5      100.0
+Wgmagesk   damage               210833  Touch of the Magi            2583163    13.4     9    0.0  287018                0.0       34.8
+Wgmagesk   damage               153640  Arcane Orb                   1967909    10.2    82   25.6   23999
+Wgmagesk   damage              1295939  Prismatic Bolt               1270522     6.6    10    0.0  127052
+Wgmagesk   damage              1295924  Prismatic Bolt               1267020     6.6     5    0.0  253404      5        16.8       95.7
+Wgmagesk   damage                30451  Arcane Blast                  891390     4.6    13   23.1   68568     13         0.0       37.0
+Wgmagesk   damage               449569  Meteorite                     681757     3.5   103   22.3    6619                5.9       69.6
+Wgmagesk   damage               450499  Arcane Barrage                669199     3.5    54    0.0   12393
+Wgmagesk   damage               450461  Pyroblast                     191139     1.0    13    0.0   14703
+Anderssk   damage               117418  Fists of Fury               14792461    38.5   257   32.3   57558
+Anderssk   damage               107270  Spinning Crane Kick         10710758    27.9   297   29.0   36063               17.9       83.3
+Anderssk   damage               185099  Rising Sun Kick              2378777     6.2    22   36.4  108126
+Anderssk   damage               158221  Whirling Dragon Punch        2066983     5.4    63   34.9   32809
+Anderssk   damage               451839  Dual Threat                  1125575     2.9    12   50.0   93798                0.0       16.7
+Anderssk   damage               100780  Tiger Palm                    950701     2.5    32   34.4   29709     32         0.0       16.7
+Anderssk   damage                    0  Melee                         910888     2.4    56   51.8   16266
+Anderssk   damage               468179  Rushing Wind Kick             884484     2.3     5   40.0  176897                0.0       16.7
+Anderssk   damage               443038  Celestial Conduit             735486     1.9    27   14.8   27240
+Anderssk   damage               322109  Touch of Death                639530     1.7     1    0.0  639530      1
+Argyllsk   damage               117014  Elemental Blast              6242530    20.8    29   55.2  215260     20         0.0       30.8
+Argyllsk   damage               188443  Chain Lightning              5130391    17.1   171   60.8   30002     58        16.2       84.6
+Argyllsk   damage                45297  Chain Lightning Overload     4080062    13.6   431   57.1    9467
+Argyllsk   damage  pet 221177   447425  Chain Lightning              3607661    12.0   179   25.1   20155
+Argyllsk   damage               285452  Lava Burst                   2505307     8.3    44  100.0   56939
+Argyllsk   damage               120588  Elemental Blast Overload     2204423     7.3    23   52.2   95844
+Argyllsk   damage               188389  Flame Shock                  1728106     5.8   215   48.8    8038                0.0       38.5
+Argyllsk   damage  pet 221177   447419  Lava Burst                   1361217     4.5    69  100.0   19728
+Argyllsk   damage  pet 77942    269005  Stormfury                    1162266     3.9    44   34.1   26415
+Argyllsk   damage               285466  Lava Burst Overload           745357     2.5    38  100.0   19615
+Joelsk     damage              1278047  Wrath of Nathreza            4531011    25.7    41   22.0  110512                4.2       50.0
+Joelsk     damage              1259790  Unstable Affliction          3767857    21.3   128   35.9   29436     33         0.0       37.5
+Joelsk     damage               445474  Wither                       2462464    14.0   152   47.4   16200
+Joelsk     damage                  980  Agony                        2405828    13.6   140   35.0   17184      9        15.4      100.0
+Joelsk     damage               445736  Blackened Soul               1368802     7.8    77   24.7   17777
+Joelsk     damage                  686  Shadow Bolt                  1170594     6.6    52   32.7   22511     52
+Joelsk     damage                48181  Haunt                        1084574     6.1     9   33.3  120508      9        10.0      100.0
+Joelsk     damage              1257065  Dark Harvest                  271983     1.5     4   50.0   67996                0.0       25.0
+Joelsk     damage              1261153  Malefic Grasp                 247770     1.4    12   50.0   20648      6
+Joelsk     damage               446285  Malevolence                   225074     1.3     3   33.3   75025
+Gunnarsk   damage                53385  Divine Storm                 6217353    28.6   187   46.0   33248     64        15.5       88.5
+Gunnarsk   damage               408385  Crusading Strikes            4332133    19.9   250   42.4   17329                8.2       67.3
+Gunnarsk   damage               383346  Expurgation                  2962128    13.6   218   35.3   13588    130
+Gunnarsk   damage               431380  Dawnlight                    2618536    12.0   126   43.7   20782
+Gunnarsk   damage                24275  Hammer of Wrath              1187107     5.5    30   40.0   39570     10         0.0       21.2
+Gunnarsk   damage               184575  Blade of Justice             1056215     4.9    44   34.1   24005     44        13.1       94.2
+Gunnarsk   damage                20271  Judgment                      839764     3.9    32   25.0   26243     11         0.0        9.6
+Gunnarsk   damage               404358  Blade of Justice              661931     3.0    86   40.7    7697
+Gunnarsk   damage              1260251  Execution Sentence            396917     1.8     9   22.2   44102
+Gunnarsk   damage               406957  Judgment                      297569     1.4     9   55.6   33063
+Korbansk   damage               447448  Entropic Rift                1194329    31.0   416   25.2    2871    416
+Korbansk   damage                  585  Smite                        1113180    28.9    69   27.5   16133     69        22.0      100.0
+Korbansk   damage                47666  Penance                      1003135    26.0   110   26.4    9119
+Korbansk   damage                 8092  Mind Blast                    425314    11.0     9   22.2   47257      9        22.1       70.0
+Korbansk   damage                32379  Shadow Word: Death             69880     1.8     3    0.0   23293      3
+Korbansk   damage                  589  Shadow Word: Pain              48343     1.3    20   20.0    2417      1        10.3       90.0
+Korbansk   absorb              1253593  Void Shield                  6485397    79.1    98    0.0   66178      7        23.0      100.0
+Korbansk   absorb                   17  Power Word: Shield            959061    11.7    13    0.0   73774     19         0.0       30.0
+Korbansk   heal                 194509  Power Word: Radiance          702376     8.6    50   46.0   14048     10         8.1       80.0
+Korbansk   heal                 281265  Holy Nova                      53596     0.7    22   45.5    2436
+Elrondsk   damage               228478  Soul Cleave                   945763    20.3    77   29.9   12283
+Elrondsk   damage                    0  Melee                         910098    19.5   137   34.3    6643
+Elrondsk   damage               258922  Immolation Aura               648826    13.9   341   38.7    1903
+Elrondsk   damage               389860  Sigil of Spite                521134    11.2     9   33.3   57904      3         0.0       22.2
+Elrondsk   damage               212105  Fel Devastation               462770     9.9   120   29.2    3856
+Elrondsk   damage               225919  Fracture                      397380     8.5    45   48.9    8831
+Elrondsk   damage               204598  Sigil of Flame                336370     7.2    60   28.3    5606      5
+Elrondsk   damage               225921  Fracture                      312604     6.7    45   20.0    6947
+Elrondsk   damage               213243  Felblade                       70150     1.5     8   25.0    8769
+Elrondsk   damage               346665  Throw Glaive                   56361     1.2    32   25.0    1761
+Keelorsk   damage              1246949  Shatter                      9810798    62.0  1212   42.8    8095               34.6      100.0
+Keelorsk   damage               228600  Glacial Spike                1866324    11.8    10   30.0  186632
+Keelorsk   damage               228598  Ice Lance                    1758786    11.1   103   24.3   17076
+Keelorsk   damage               190357  Blizzard                     1397370     8.8   204   26.5    6850     70
+Keelorsk   damage               205021  Ray of Frost                  984423     6.2    11   36.4   89493      3         9.3       92.9
+Keelorsk   absorb                11426  Ice Barrier                   271306   100.0     3    0.0   90435      1        96.3       76.9
+Maddoxsk   damage                86392  Main Gauche                  2434538    28.0   180   40.0   13525                0.0       25.0
+Maddoxsk   damage                 2098  Dispatch                     1835980    21.1    44   43.2   41727     44         0.0       25.0
+Maddoxsk   damage                    0  Melee                        1702245    19.6   208   54.3    8184
+Maddoxsk   damage               185763  Pistol Shot                  1298448    14.9    78   61.5   16647     26         3.9       50.0
+Maddoxsk   damage               193315  Sinister Strike               568988     6.5    52   51.9   10942     52
+Maddoxsk   damage               315341  Between the Eyes              481164     5.5     4  100.0  120291      4         9.7       75.0
+Maddoxsk   damage               197834  Sinister Strike               283224     3.3    26   42.3   10893
+Maddoxsk   damage                 8680  Wound Poison                   88080     1.0   144   38.9     612
+Benessk    damage                53385  Divine Storm                 6455551    28.8   184   53.3   35085     63        15.5       88.5
+Benessk    damage               408385  Crusading Strikes            4440334    19.8   256   42.2   17345                8.2       67.3
+Benessk    damage               383346  Expurgation                  2815294    12.6   221   31.7   12739    121
+Benessk    damage               431380  Dawnlight                    2454821    11.0   125   35.2   19639
+Benessk    damage                24275  Hammer of Wrath              1505705     6.7    33   57.6   45627     11         0.0       21.2
+Benessk    damage               184575  Blade of Justice             1033886     4.6    41   41.5   25217     41        13.1       94.2
+Benessk    damage                20271  Judgment                      986977     4.4    34   32.4   29029     12         0.0        9.6
+Benessk    damage               404358  Blade of Justice              593744     2.7    80   36.2    7422
+Benessk    damage              1260251  Execution Sentence            506650     2.3     9   44.4   56294
+Benessk    damage               255937  Wake of Ashes                 313305     1.4    11   27.3   28482      5         0.0        7.7
+Gregorysk  damage               257620  Multi-Shot                   6044144    44.6   194   53.6   31155     66         0.0       41.2
+Gregorysk  damage                   75  Auto Shot                    1754873    12.9    60   66.7   29248      1         0.0       11.8
+Gregorysk  damage               257045  Rapid Fire                   1711387    12.6   107   49.5   15994    107        12.1      100.0
+Gregorysk  damage                19434  Aimed Shot                   1444030    10.6    15   40.0   96269     15        17.9       94.1
+Gregorysk  damage               212431  Explosive Shot                942087     6.9    25   40.0   37683      5        17.5       94.1
+Gregorysk  damage               269576  Master Marksman               736463     5.4   137    0.0    5376    179         0.0       17.6
+Gregorysk  damage                56641  Steady Shot                   567189     4.2    14   35.7   40514     14
+Gregorysk  damage                53351  Kill Shot                     207753     1.5     3   33.3   69251      3
+Gregorysk  damage  pet 42717     17253  Bite                           85696     0.6    29   44.8    2955     32
+Gregorysk  damage  pet 42717         0  Melee                          68297     0.5    47   57.4    1453
+Yvessl     damage              1278047  Wrath of Nathreza            3968671    24.6    37   21.6  107261                4.2       50.0
+Yvessl     damage              1259790  Unstable Affliction          3356731    20.8   123   43.1   27290     27         0.0       37.5
+Yvessl     damage                  980  Agony                        2437683    15.1   155   35.5   15727     11        15.4      100.0
+Yvessl     damage               445474  Wither                       2394797    14.8   166   42.2   14426
+Yvessl     damage               445736  Blackened Soul               1338267     8.3    71   33.8   18849
+Yvessl     damage                48181  Haunt                         926829     5.7     8   37.5  115854      8        10.0      100.0
+Yvessl     damage              1257065  Dark Harvest                  778684     4.8    12   41.7   64890                0.0       25.0
+Yvessl     damage                  686  Shadow Bolt                   449746     2.8    22   22.7   20443     23
+Yvessl     damage               446285  Malevolence                   320956     2.0     3   66.7  106985
+Yvessl     damage  pet 103673        0  Melee                          76328     0.5    10   10.0    7633
+
+Deaths
+no rows
+
+Encounter notes (boss script lines, raid cooldowns)
+t     key           value  text
+0:00  cooldown    80353.0  Wgmagesk (dps) Time Warp
+0:01  cooldown    79206.0  Argyllsk (dps) Spiritwalker's Grace
+0:01  cooldown   357210.0  Kozalsk (dps) Deep Breath
+0:01  cooldown     1719.0  Hrwarrsk (dps) Recklessness
+0:06  cooldown    13750.0  Maddoxsk (dps) Adrenaline Rush
+0:06  cooldown  1249625.0  Anderssk (dps) Zenith
+0:09  cooldown    51690.0  Maddoxsk (dps) Killing Spree
+0:11  cooldown    31884.0  Benessk (dps) Avenging Wrath
+0:11  cooldown    31884.0  Gunnarsk (dps) Avenging Wrath
+0:11  cooldown    42650.0  Morgrensk (dps) Army of the Dead
+0:11  cooldown   107574.0  Wgwarrsk (dps) Avatar
+0:11  cooldown   123904.0  Anderssk (dps) Invoke Xuen, the White Tiger
+0:12  cooldown   443028.0  Anderssk (dps) Celestial Conduit
+0:13  cooldown   446035.0  Wgwarrsk (dps) Bladestorm
+0:14  cooldown  1250646.0  Wghuntsk (dps) Takedown
+0:17  cooldown   443028.0  Jaysonsk (healer) Celestial Conduit
+0:22  cooldown   107574.0  Halseysk (tank) Avatar
+0:25  cooldown   365350.0  Wgmagesk (dps) Arcane Surge
+0:26  cooldown     1719.0  Hrwarrsk (dps) Recklessness
+0:26  cooldown   446035.0  Hrwarrsk (dps) Bladestorm
+0:41  cooldown   388615.0  Jaysonsk (healer) Restoral
+0:47  cooldown   363534.0  Zenetsk (healer) Rewind
+0:50  cooldown     1719.0  Hrwarrsk (dps) Recklessness
+1:03  cooldown   357210.0  Kozalsk (dps) Deep Breath
+1:04  cooldown   107574.0  Halseysk (tank) Avatar
+1:06  cooldown   102560.0  Sarsamsk (dps) Incarnation: Chosen of Elune
+1:06  cooldown   102560.0  Wgdruidsk (dps) Incarnation: Chosen of Elune
+1:10  cooldown    31884.0  Fanleysk (healer) Avenging Wrath
+1:11  cooldown   288613.0  Gregorysk (dps) Trueshot
+1:11  cooldown    31884.0  Benessk (dps) Avenging Wrath
+1:11  cooldown    31884.0  Gunnarsk (dps) Avenging Wrath
+1:11  cooldown   375087.0  Kozalsk (dps) Dragonrage
+1:13  cooldown    98008.0  Agdemsk (healer) Spirit Link Totem
+1:13  cooldown   114050.0  Argyllsk (dps) Ascendance
+1:14  cooldown     1719.0  Hrwarrsk (dps) Recklessness
+1:14  cooldown   205180.0  Yvessl (dps) Summon Darkglare
+1:14  cooldown   205180.0  Joelsk (dps) Summon Darkglare
+1:15  cooldown   205180.0  Yvessk (dps) Summon Darkglare
+1:16  cooldown   370553.0  Kozalsk (dps) Tip the Scales
+1:22  cooldown  1277933.0  Maddoxsk (dps) Preparation
+1:24  cooldown    79206.0  Argyllsk (dps) Spiritwalker's Grace
+1:36  cooldown  1249625.0  Anderssk (dps) Zenith
+1:38  cooldown     1719.0  Hrwarrsk (dps) Recklessness
+1:41  cooldown   107574.0  Halseysk (tank) Avatar
+1:41  cooldown   107574.0  Wgwarrsk (dps) Avatar
+1:43  cooldown   123904.0  Anderssk (dps) Invoke Xuen, the White Tiger
+1:43  cooldown    42650.0  Morgrensk (dps) Army of the Dead
+1:43  cooldown   443028.0  Anderssk (dps) Celestial Conduit
+1:44  cooldown    31821.0  Fanleysk (healer) Aura Mastery
+1:44  cooldown   446035.0  Wgwarrsk (dps) Bladestorm
+1:45  cooldown  1250646.0  Wghuntsk (dps) Takedown
+1:48  cooldown   443028.0  Jaysonsk (healer) Celestial Conduit
+1:57  cooldown   365350.0  Wgmagesk (dps) Arcane Surge
+1:59  cooldown   446035.0  Hrwarrsk (dps) Bladestorm
+2:02  cooldown     1719.0  Hrwarrsk (dps) Recklessness
+2:05  cooldown   357210.0  Kozalsk (dps) Deep Breath
+2:10  cooldown   322109.0  Anderssk (dps) Touch of Death
+2:11  cooldown    31884.0  Benessk (dps) Avenging Wrath
+2:11  cooldown    31884.0  Gunnarsk (dps) Avenging Wrath
+2:26  cooldown     1719.0  Hrwarrsk (dps) Recklessness
+2:31  cooldown   107574.0  Halseysk (tank) Avatar
+
+Encounter note counts
+key        n
+cooldown  61
+
+Targets
+ entry  name             max_health  health_lost  damage_all  damage_players  players%  all/lost  killed
+261843  Scrollsage Iku    429342912    429342912   429342912       237043792      55.2       1.0       1
+261848  Trader Gebbo      429342912    429342912   429342912        88000918      20.5       1.0       1
+261835  First Mate Nama   429342912    429323962   429323962       104298202      24.3       1.0       1
+
+check: health lost over the targets 1288009786, damage_all 1288009786, damage_players 429342912; player damage rows (amount only, absorbs and overkill excluded) 429342912
+reference: Warcraft Logs encounter 3497 difficulty 1, 30 kill fights; 2 live queries, 94 cached; 1.0 points
+(times PST (America/Los_Angeles; --utc for UTC); the rows: tools/telemetry/telemetry i1710 encounter 2 --json)
