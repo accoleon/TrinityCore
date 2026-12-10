@@ -1,0 +1,490 @@
+encounter 4: Ula'tek (3492), Raid Finder, map 3004, kill, 4:33 (273.8 s), group 25, started 2026-12-10 07:13:06 PST
+
+Damage done
+player     spec                   role     ilvl  bot    amount     dps  share%  active%  cast/min  deaths  ref_dps  vs_ref  ref_share%  ref_n
+Hrwarruc   Warrior-Fury           dps     326.9  bot  66909792  244354    12.7     89.1      62.9       0    46316    5.28         3.7     25
+Wgmageuc   Mage-Arcane            dps     328.6  bot  41000765  149735     7.8     89.5      43.6       0    52574    2.85         4.5     37
+Argylluc   Shaman-Elemental       dps     327.1  bot  35057500  128030     6.7     81.4     110.2       0    57496    2.23         4.6     20
+Andersuc   Monk-Windwalker        dps     329.3  bot  33034527  120642     6.3     91.1      49.1       0    55873    2.16         4.9     13
+Wgwarruc   Warrior-Arms           dps     330.8  bot  29132830  106393     5.5     89.3      50.8       0    52366    2.03         4.1     24
+Yvesuc     Warlock-Affliction     dps     328.4  bot  25702285   93865     4.9     84.4     108.9       0    56081    1.67         4.9      4
+Keeloruc   Mage-Frost             dps     331.2  bot  25647456   93664     4.9     92.9      96.6       0    51078    1.83         4.3     23
+Benesuc    Paladin-Retribution    dps     328.2  bot  25337853   92534     4.8     86.1     100.6       0    55225    1.68         4.3     51
+Joeluc     Warlock-Affliction     dps     328.4  bot  25106534   91689     4.8     85.1     105.6       0    56081    1.63         4.9      4
+Gunnaruc   Paladin-Retribution    dps     328.2  bot  24985615   91247     4.8     83.3      96.9       0    55225    1.65         4.3     51
+Wgdruiduc  Druid-Balance          dps     329.9  bot  23606259   86210     4.5     92.2      59.2       0    51552    1.67         4.7     23
+Sarsamuc   Druid-Balance          dps     329.9  bot  23505508   85842     4.5     92.9      60.9       0    51552    1.67         4.7     23
+Gregoryuc  Hunter-Marksmanship    dps     330.1  bot  22273540   81343     4.2     93.3     196.1       0    52931    1.54         4.6     16
+Kevynuc    Hunter-BeastMastery    dps     328.4  bot  21137433   77194     4.0     71.0      60.7       0    62261    1.24         5.2     65
+Halseyuc   Warrior-Protection     tank    328.4  bot  18285613   66779     3.5     90.1      73.2       0    60179    1.11         4.7     10
+Wghuntuc   Hunter-Survival        dps     327.3  bot  18123504   66187     3.4     84.1      66.0       0    58992    1.12         4.9      5
+Maddoxuc   Rogue-Outlaw           dps     327.5  bot  15015463   54836     2.9     87.4      53.5       0    41856    1.31         3.3      8
+Kozaluc    Evoker-Devastation     dps     328.5  bot  13098132   47834     2.5     80.2      34.8       0    42651    1.12         3.5      9
+Morgrenuc  DeathKnight-Unholy     dps     327.5  bot  11965448   43698     2.3     68.2     101.5       0    47570    0.92         3.8     23
+Elronduc   DemonHunter-Vengeance  tank    326.3  bot   6723103   24553     1.3     89.9     126.2       0    24380    1.01         2.0      7
+Agdemuc    Shaman-Restoration     healer  328.4  bot   5099098   18622     1.0     90.3      63.5       0     6699    2.78         0.6     28
+Korbanuc   Priest-Discipline      healer  331.1  bot   4683686   17105     0.9     90.4     160.6       0    12823    1.33         1.1     17
+Zenetuc    Evoker-Preservation    healer  329.9  bot   4098875   14969     0.8     75.4      37.5       0     3060    4.89         0.3     12
+Jaysonuc   Monk-Mistweaver        healer  327.5  bot   3770845   13771     0.7     54.6      37.3       0     3990    3.45         0.3      8
+Fanleyuc   Paladin-Holy           healer  327.1  bot   2329721    8508     0.4     92.3      71.4       0     4083    2.08         0.4     24
+
+Healing done
+player     spec                   role     ilvl    amount     hps  share%  overheal%  ref_hps  vs_ref  ref_share%  ref_ovh%  ref_n
+Fanleyuc   Paladin-Holy           healer  327.1  72167308  263555    46.1       43.6   126334    2.09        15.8      27.1     24
+Jaysonuc   Monk-Mistweaver        healer  327.5  21933556   80101    14.0       25.0    57698    1.39         7.6      19.4      8
+Korbanuc   Priest-Discipline      healer  331.1  21215141   77478    13.5       23.4    74740    1.04        10.5      28.0     17
+Agdemuc    Shaman-Restoration     healer  328.4  17542383   64065    11.2       12.3   114409    0.56        15.0      19.8     34
+Zenetuc    Evoker-Preservation    healer  329.9  12793453   46722     8.2       28.5   100894    0.46        13.6      26.4     13
+Morgrenuc  DeathKnight-Unholy     dps     327.5   2806793   10250     1.8                5696    1.80         0.8      68.5     23
+Halseyuc   Warrior-Protection     tank    328.4   1672959    6110     1.1        3.9    24435    0.25         2.9      22.1     10
+Elronduc   DemonHunter-Vengeance  tank    326.3    786297    2872     0.5       74.8    22805    0.13         2.8      38.0      7
+Andersuc   Monk-Windwalker        dps     329.3    774835    2830     0.5        5.2     4447    0.64         0.6      10.0     13
+Keeloruc   Mage-Frost             dps     331.2    683988    2498     0.4                8430    0.30         1.1       0.6     23
+Benesuc    Paladin-Retribution    dps     328.2    651878    2381     0.4       22.7     9142    0.26         1.2      16.6     51
+Wgwarruc   Warrior-Arms           dps     330.8    566200    2068     0.4        9.6     6963    0.30         1.0      14.6     24
+Yvesuc     Warlock-Affliction     dps     328.4    475311    1736     0.3       17.6    12320    0.14         1.7      21.7      4
+Gunnaruc   Paladin-Retribution    dps     328.2    455449    1663     0.3       12.3     9142    0.18         1.2      16.6     51
+Wgdruiduc  Druid-Balance          dps     329.9    452150    1651     0.3       52.0     5240    0.32         0.7      14.3     23
+Gregoryuc  Hunter-Marksmanship    dps     330.1    423926    1548     0.3        0.0     3915    0.40         0.5       5.4     16
+Sarsamuc   Druid-Balance          dps     329.9    410711    1500     0.3       56.4     5240    0.29         0.7      14.3     23
+Wghuntuc   Hunter-Survival        dps     327.3    373302    1363     0.2        0.0     3987    0.34         0.5      15.0      5
+Joeluc     Warlock-Affliction     dps     328.4    312135    1140     0.2       38.9    12320    0.09         1.7      21.7      4
+Argylluc   Shaman-Elemental       dps     327.1     80665     295     0.1        0.0     2670    0.11         0.4       6.3     20
+Hrwarruc   Warrior-Fury           dps     326.9     28909     106     0.0       50.0     6820    0.02         0.9      23.2     25
+
+Damage taken by player
+player     role     amount  absorbed   dtps  deaths
+Halseyuc   tank    9593198   2510143  35034       0
+Joeluc     dps     6863004    855222  25064       0
+Yvesuc     dps     6552622    583113  23930       0
+Hrwarruc   dps     6525053    722892  23829       0
+Korbanuc   healer  6369182    942776  23260       0
+Fanleyuc   healer  6350731    949792  23193       0
+Benesuc    dps     6287184   1174689  22961       0
+Zenetuc    healer  6201367   1063899  22647       0
+Morgrenuc  dps     6187187   3606427  22596       0
+Gunnaruc   dps     6185513   1139139  22589       0
+Maddoxuc   dps     6141370    731876  22428       0
+Kozaluc    dps     6061253    610706  22136       0
+Kevynuc    dps     6034253    583235  22037       0
+Wgdruiduc  dps     6012244    427018  21957       0
+Wghuntuc   dps     5983440    902049  21851       0
+Agdemuc    healer  5953812   1263937  21743       0
+Argylluc   dps     5947300    553234  21720       0
+Wgwarruc   dps     5846185    659350  21350       0
+Jaysonuc   healer  5809296   1979479  21216       0
+Gregoryuc  dps     5700369    966435  20818       0
+Sarsamuc   dps     5617312    532405  20514       0
+Keeloruc   dps     5482106   1285346  20021       0
+Andersuc   dps     5448618   1214087  19898       0
+Wgmageuc   dps     5329542    780429  19463       0
+Elronduc   tank    4832746    876504  17649       0
+
+Damage taken by ability (top 10)
+  spell  ability               attacker               amount  share%  absorbed  hits  max_hit  victims
+1286835  Necrotic Vapors       Ula'tek             106079338    69.2  18654630  6541    26912       25
+1307367  Rage of the Shackled  Ula'tek              18470870    12.0   2306192   146   149376       25
+1287265  Spectral Coils        entry 267679         15568560    10.2   3542810    98   208235       25
+1299206  Rattler Slam          Gore Rattle           6572605     4.3   1350746   241    31732       25
+      0  Melee                 Ula'tek               5352725     3.5    864441    40   290841        1
+1301800  Acidic Burst          Blightscale Viper      778801     0.5     88588    28   136533        2
+1292403  Caustic Waves         Ula'tek                249056     0.2     30864    11   133538        1
+  32409  Shadow Word: Death    player                 119528     0.1     39126     3    41348        1
+      0  Melee                 Weakened Doomscale      47900     0.0     29136    23     3794        2
+1301800  Acidic Burst          player                  38141     0.0         0     2    19127        1
+
+Spells (top 10 per player)
+player     kind    source        spell  name                          amount  share%  hits  crit%     avg  casts  ref_share%  ref_used%
+Agdemuc    damage               285452  Lava Burst                   2765821    54.2    29  100.0   95373
+Agdemuc    damage               188196  Lightning Bolt               1593217    31.2    19   42.1   83854     19         0.0       46.4
+Agdemuc    damage               188389  Flame Shock                   739295    14.5   157   22.3    4709                8.9       78.6
+Agdemuc    damage                    0  Melee                            765     0.0     2    0.0     382
+Agdemuc    heal                   1064  Chain Heal                   5147566    29.3   170   26.5   30280     35        24.8       97.1
+Agdemuc    heal                  73921  Healing Rain                 4723946    26.9   677   27.0    6978    104        23.0       97.1
+Agdemuc    heal                  61295  Riptide                      3622679    20.7   350   30.0   10351     35        12.0       76.5
+Agdemuc    heal                  77472  Healing Wave                 1644262     9.4    13   38.5  126482     13
+Agdemuc    heal    pet 3527      52042  Healing Stream Totem         1568994     8.9   165   31.5    9509
+Agdemuc    absorb              1300642  Condensation                  761822     4.3    81    0.0    9405
+Yvesuc     damage              1278047  Wrath of Nathreza            5284757    20.6    34   35.3  155434
+Yvesuc     damage              1259790  Unstable Affliction          5254892    20.4   201   31.3   26144     54        16.6       75.0
+Yvesuc     damage               445474  Wither                       3871745    15.1   282   37.2   13730
+Yvesuc     damage                  980  Agony                        3497647    13.6   235   30.2   14884     17        12.2      100.0
+Yvesuc     damage               445736  Blackened Soul               1913757     7.4   114   19.3   16787
+Yvesuc     damage                48181  Haunt                        1677565     6.5    15   26.7  111838     15        10.5      100.0
+Yvesuc     damage                  686  Shadow Bolt                  1656232     6.4    77   31.2   21510     79
+Yvesuc     damage              1257065  Dark Harvest                 1166360     4.5    20   35.0   58318                3.3       50.0
+Yvesuc     damage              1261153  Malefic Grasp                 781925     3.0    43   37.2   18184     11         3.9       50.0
+Yvesuc     damage               446285  Malevolence                   263933     1.0     5    0.0   52787
+Sarsamuc   damage               194153  Starfire                    13239223    56.3   185   33.0   71563    127         0.0       47.8
+Sarsamuc   damage                78674  Starsurge                    5820938    24.8    54   38.9  107795     54        19.8       95.7
+Sarsamuc   damage               164812  Moonfire                     2248076     9.6   234   24.8    9607
+Sarsamuc   damage               164815  Sunfire                       972521     4.1   118   26.3    8242                8.6       65.2
+Sarsamuc   damage               202497  Shooting Stars                816076     3.5    52   30.8   15694     53         9.4       82.6
+Sarsamuc   damage               394047  Goldrinn's Fang               272723     1.2    14   21.4   19480
+Sarsamuc   damage              1301742  Starfall                      135951     0.6    12   16.7   11329
+Sarsamuc   heal                 474683  Aessina's Renewal             410711   100.0     9    0.0   45635                0.0        8.7
+Halseyuc   damage                 6572  Revenge                      6498505    35.5   185   33.0   35127    145         9.3       90.0
+Halseyuc   damage               435222  Thunder Blast                3836946    21.0    50   42.0   76739     25
+Halseyuc   damage               236282  Devastator                   2087351    11.4   197   31.0   10596                9.1       90.0
+Halseyuc   damage                23922  Shield Slam                  1507908     8.2    40   30.0   37698     40        25.6      100.0
+Halseyuc   damage               435791  Lightning Strike             1471852     8.0    52   38.5   28305                9.9       80.0
+Halseyuc   damage                    0  Melee                        1022850     5.6   197   27.4    5192
+Halseyuc   damage              1300690  Bloody Rebuke                 696706     3.8    83   20.5    8394
+Halseyuc   damage               260798  Execute                       400178     2.2     7   28.6   57168
+Halseyuc   damage               385954  Shield Charge                 394139     2.2     7   14.3   56306
+Halseyuc   damage                 6343  Thunder Clap                  353291     1.9     9    0.0   39255      3        20.2      100.0
+Fanleyuc   damage                25912  Holy Shock                   1097904    47.1    39   33.3   28151
+Fanleyuc   damage               275773  Judgment                      593529    25.5    19   36.8   31238     19        31.2       95.8
+Fanleyuc   damage              1241413  Hammer of Wrath               461938    19.8     5  100.0   92388      5         6.4       54.2
+Fanleyuc   damage                81297  Consecration                  135569     5.8   137   31.4     990     80
+Fanleyuc   damage                    0  Melee                          40781     1.8    20   40.0    2039
+Fanleyuc   heal                  85222  Light of Dawn               40504006    56.1  2014    0.0   20111     60        16.0       83.3
+Fanleyuc   heal                  53652  Beacon of Light             19848986    27.5  1930    0.0   10284               18.3      100.0
+Fanleyuc   heal                  25914  Holy Shock                   4630361     6.4    45   46.7  102897
+Fanleyuc   heal                  19750  Flash of Light               2348268     3.3    57   31.6   41198     57         4.8       54.2
+Fanleyuc   heal                 431381  Dawnlight                    2304405     3.2   226    0.0   10196
+Kevynuc    damage               217200  Barbed Shot                  6720837    31.8   196   60.2   34290     34        13.7       96.9
+Kevynuc    damage                   75  Auto Shot                    2786955    13.2   105   50.5   26542      2         8.4       78.5
+Kevynuc    damage               193455  Cobra Shot                   2561876    12.1    45   82.2   56931     46         8.9       64.6
+Kevynuc    damage  pet 42717   1264355  Wild Thrash                  2385229    11.3    35   54.3   68149
+Kevynuc    damage  pet 42717    321538  Bloodshed                    1741082     8.2    81    0.0   21495
+Kevynuc    damage  pet 42717     83381  Kill Command                 1362175     6.4    40   55.0   34054
+Kevynuc    damage  pet 42717    201754  Stomp                        1166210     5.5    79   44.3   14762
+Kevynuc    damage  pet 42717    344572  Bestial Wrath                1056120     5.0    10   60.0  105612
+Kevynuc    damage  pet 42717     17253  Bite                         1025851     4.9    75   42.7   13678     76
+Kevynuc    damage  pet 42717         0  Melee                         326210     1.5   102   48.0    3198
+Jaysonuc   damage               468179  Rushing Wind Kick            2813462    74.6    37   27.0   76040                0.0       25.0
+Jaysonuc   damage               443038  Celestial Conduit             579197    15.4    15   20.0   38613
+Jaysonuc   damage               457917  Courage of the White Tiger    378186    10.0    11    9.1   34381                5.2       50.0
+Jaysonuc   absorb              1260681  Chi Cocoon                   4582706    20.9   256    0.0   17901
+Jaysonuc   heal                 119611  Renewing Mist                3870402    17.6   799   31.5    4844                0.0       25.0
+Jaysonuc   heal                 388615  Restoral                     2786924    12.7    34   26.5   81968      1
+Jaysonuc   heal                 443039  Celestial Conduit            2598597    11.8    70    0.0   37123
+Jaysonuc   heal                 124682  Enveloping Mist              1583859     7.2   208   30.8    7615     20         0.0       37.5
+Jaysonuc   heal                 191894  Gust of Mists                1298618     5.9    73   21.9   17789                9.7       75.0
+Jaysonuc   heal                 425804  Invigorating Mists            798612     3.6    48   25.0   16638
+Hrwarruc   damage               335098  Crushing Blow                8132689    12.2    47   57.4  173036
+Hrwarruc   damage              1299944  Rampaging Ruin               6916379    10.3   164   36.6   42173
+Hrwarruc   damage               201363  Rampage                      5519932     8.2   198   36.9   27878
+Hrwarruc   damage               201364  Rampage                      5114531     7.6   207   41.5   24708
+Hrwarruc   damage                    0  Melee                        4832568     7.2   372   27.4   12991
+Hrwarruc   damage               184709  Rampage                      4572741     6.8   209   42.1   21879
+Hrwarruc   damage               446005  Reap the Storm               3949516     5.9    32   53.1  123422
+Hrwarruc   damage               184707  Rampage                      3899436     5.8   213   40.4   18307
+Hrwarruc   damage               335100  Crushing Blow                3879377     5.8    48   52.1   80820
+Hrwarruc   damage                96103  Raging Blow                  3720895     5.6    41   34.1   90754
+Morgrenuc  damage  pet 237409        0  Melee                        5264790    44.0   438   38.4   12020
+Morgrenuc  damage                    0  Melee                        2237708    18.7   164   33.5   13645
+Morgrenuc  damage              1242172  Necrotic Coil                 685499     5.7    26   38.5   26365
+Morgrenuc  damage              1240996  Dread Plague                  562132     4.7    90   38.9    6246                6.1       65.2
+Morgrenuc  damage                55090  Scourge Strike                491916     4.1    38   36.8   12945     36         0.0       34.8
+Morgrenuc  damage               433895  Vampiric Strike               423391     3.5    16   31.2   26462     12
+Morgrenuc  damage               191587  Virulent Plague               401951     3.4   120   45.0    3350                0.0       39.1
+Morgrenuc  damage                47632  Death Coil                    392389     3.3    24   29.2   16350                0.0       26.1
+Morgrenuc  damage               212739  Epidemic                      321977     2.7    53   39.6    6075
+Morgrenuc  damage  pet 26125         0  Melee                         248481     2.1   117   33.3    2124
+Zenetuc    damage               357209  Fire Breath                  1562089    38.1   111   29.7   14073
+Zenetuc    damage               361500  Living Flame                 1368057    33.4    19   31.6   72003
+Zenetuc    damage               356995  Disintegrate                 1145325    27.9    34   47.1   33686      9        10.6       58.3
+Zenetuc    damage               362969  Azure Strike                   22803     0.6     1  100.0   22803      1         0.0        8.3
+Zenetuc    damage                    0  Melee                            601     0.0     1    0.0     601
+Zenetuc    heal                 355941  Dream Breath                 5765542    45.1   721    0.0    7997
+Zenetuc    heal                 361509  Living Flame                 2698607    21.1    35   25.7   77103
+Zenetuc    heal                 355916  Emerald Blossom              1511212    11.8    69   44.9   21902     15
+Zenetuc    heal                 361195  Verdant Embrace               639618     5.0     5    0.0  127924                0.0        7.7
+Zenetuc    heal                1256581  Merithra's Blessing           596325     4.7    60    0.0    9939     12         7.4       53.8
+Kozaluc    damage               356995  Disintegrate                 4552710    34.8   172   25.0   26469     32        48.5      100.0
+Kozaluc    damage               361500  Living Flame                 1978026    15.1    70   35.7   28258
+Kozaluc    damage               434481  Bombardments                 1959755    15.0    60   31.7   32663                6.8       88.9
+Kozaluc    damage               359077  Eternity Surge               1474890    11.3    40   22.5   36872
+Kozaluc    damage              1265804  Shattering Star              1202908     9.2    40   32.5   30073
+Kozaluc    damage               353759  Deep Breath                   841277     6.4    22   50.0   38240
+Kozaluc    damage               357209  Fire Breath                   624834     4.8    70   41.4    8926
+Kozaluc    damage               441172  Melt Armor                    277072     2.1    17   23.5   16298
+Kozaluc    damage               362969  Azure Strike                  177295     1.4     8   25.0   22162      6
+Kozaluc    damage                    0  Melee                           9365     0.1    12   25.0     780
+Wgwarruc   damage               260798  Execute                      6190327    21.2    50   64.0  123807
+Wgwarruc   damage                12294  Mortal Strike                4263738    14.6    55   40.0   77523     47        15.7       91.7
+Wgwarruc   damage                 7384  Overpower                    3525970    12.1    54   55.6   65296     49         9.0       54.2
+Wgwarruc   damage               445579  Slayer's Strike              3206696    11.0    50   32.0   64134               10.7       91.7
+Wgwarruc   damage              1269383  Heroic Strike                3020919    10.4    27   66.7  111886     24         0.0        4.2
+Wgwarruc   damage                    0  Melee                        2743623     9.4   125   36.0   21949
+Wgwarruc   damage               446005  Reap the Storm               1975913     6.8    30   33.3   65864                0.0       33.3
+Wgwarruc   damage              1300660  Concussive Slam              1224827     4.2    65   50.8   18843
+Wgwarruc   damage                50622  Bladestorm                    888804     3.1    27   37.0   32919
+Wgwarruc   damage               262115  Deep Wounds                   771591     2.6   153   37.9    5043
+Wghuntuc   damage  pet 42722   1251779  Strike As One                3884474    21.4   138   37.0   28148
+Wghuntuc   damage               186270  Raptor Strike                3764582    20.8    80   31.2   47057     80        28.5      100.0
+Wghuntuc   damage  pet 42722    259277  Kill Command                 2702121    14.9    65   36.9   41571
+Wghuntuc   damage                    0  Melee                        2304132    12.7   122   27.0   18886
+Wghuntuc   damage               265157  Wildfire Bomb                1702848     9.4    30   20.0   56762
+Wghuntuc   damage              1261215  Boomstick                    1507591     8.3    23   52.2   65547                7.1       60.0
+Wghuntuc   damage               269747  Wildfire Bomb                1046456     5.8   156   32.1    6708
+Wghuntuc   damage  pet 42722     17253  Bite                          431879     2.4    65   20.0    6644     66
+Wghuntuc   damage              1266081  Moonlight Chakram             400603     2.2    21   23.8   19076
+Wghuntuc   damage  pet 42722         0  Melee                         320238     1.8    95   33.7    3371
+Wgdruiduc  damage               194153  Starfire                    13204204    55.9   187   38.5   70611    126         0.0       47.8
+Wgdruiduc  damage                78674  Starsurge                    5480249    23.2    54   37.0  101486     55        19.8       95.7
+Wgdruiduc  damage               164812  Moonfire                     2439833    10.3   244   31.1    9999
+Wgdruiduc  damage               164815  Sunfire                      1278683     5.4   171   22.2    7478                8.6       65.2
+Wgdruiduc  damage               202497  Shooting Stars                714659     3.0    41   26.8   17431     42         9.4       82.6
+Wgdruiduc  damage               394047  Goldrinn's Fang               392235     1.7    20   25.0   19612
+Wgdruiduc  damage              1301742  Starfall                       96396     0.4     9   11.1   10711
+Wgdruiduc  heal                 474683  Aessina's Renewal             452150   100.0     9    0.0   50239                0.0        8.7
+Wgmageuc   damage                 7268  Arcane Missiles             10976917    26.8   368   24.5   29829               33.6      100.0
+Wgmageuc   damage                44425  Arcane Barrage               7207640    17.6    88   17.0   81905     60        20.6      100.0
+Wgmageuc   damage              1295924  Prismatic Bolt               6820730    16.6    23   17.4  296553     23        13.7      100.0
+Wgmageuc   damage                30451  Arcane Blast                 4217476    10.3    55   29.1   76681     55         7.2       67.6
+Wgmageuc   damage              1295939  Prismatic Bolt               3724319     9.1    15    6.7  248288
+Wgmageuc   damage               210833  Touch of the Magi            2781116     6.8     7    0.0  397302                0.0       32.4
+Wgmageuc   damage               153640  Arcane Orb                   2780362     6.8   102   23.5   27258
+Wgmageuc   damage               449569  Meteorite                    1326521     3.2   178   21.9    7452                5.4       70.3
+Wgmageuc   damage               450499  Arcane Barrage                533458     1.3    35    0.0   15242
+Wgmageuc   damage               450461  Pyroblast                     230106     0.6    16    0.0   14382
+Andersuc   damage               117418  Fists of Fury                8366814    25.3   151   26.5   55409
+Andersuc   damage               185099  Rising Sun Kick              4474647    13.5    38   50.0  117754
+Andersuc   damage               107270  Spinning Crane Kick          4363565    13.2   103   27.2   42365                0.0       30.8
+Andersuc   damage               451839  Dual Threat                  2046041     6.2    23   39.1   88958                0.0       23.1
+Andersuc   damage               100784  Blackout Kick                1987993     6.0    45   40.0   44178     45         0.0       30.8
+Andersuc   damage               158221  Whirling Dragon Punch        1956590     5.9    46   47.8   42535
+Andersuc   damage               100780  Tiger Palm                   1657474     5.0    56   33.9   29598     56         0.0       46.2
+Andersuc   damage               322109  Touch of Death               1450107     4.4     2    0.0  725054      2
+Andersuc   damage                    0  Melee                        1209169     3.7    76   48.7   15910
+Andersuc   damage               457917  Courage of the White Tiger    972279     2.9    28   35.7   34724
+Argylluc   damage               117014  Elemental Blast              7672944    21.9    41   41.5  187145     30        11.3       70.0
+Argylluc   damage               188196  Lightning Bolt               5671717    16.2    75   56.0   75623     76        13.2      100.0
+Argylluc   damage               285452  Lava Burst                   3913443    11.2    68   98.5   57551
+Argylluc   damage  pet 221177   447419  Lava Burst                   2671179     7.6   135  100.0   19787
+Argylluc   damage               120588  Elemental Blast Overload     2566440     7.3    28   53.6   91659
+Argylluc   damage               188443  Chain Lightning              2449384     7.0    55   56.4   44534     19         0.0       10.0
+Argylluc   damage               188389  Flame Shock                  1868952     5.3   241   42.7    7755                0.0       45.0
+Argylluc   damage                45284  Lightning Bolt Overload      1686114     4.8   110   60.0   15328
+Argylluc   damage                45297  Chain Lightning Overload     1432756     4.1   103   55.3   13910
+Argylluc   damage               285466  Lava Burst Overload          1288241     3.7    65  100.0   19819
+Joeluc     damage              1259790  Unstable Affliction          5894949    23.5   193   32.6   30544     55        16.6       75.0
+Joeluc     damage               445474  Wither                       4523609    18.0   314   39.2   14406
+Joeluc     damage                  980  Agony                        3704441    14.8   241   30.3   15371     17        12.2      100.0
+Joeluc     damage              1278047  Wrath of Nathreza            3483555    13.9    27   29.6  129021
+Joeluc     damage               445736  Blackened Soul               2073134     8.3   117   26.5   17719
+Joeluc     damage                48181  Haunt                        1585404     6.3    15   20.0  105694     15        10.5      100.0
+Joeluc     damage                  686  Shadow Bolt                  1510682     6.0    72   25.0   20982     74
+Joeluc     damage              1257065  Dark Harvest                  970290     3.9    20   20.0   48514                3.3       50.0
+Joeluc     damage              1261153  Malefic Grasp                 734712     2.9    49   18.4   14994     13         3.9       50.0
+Joeluc     damage               446285  Malevolence                   336369     1.3     4   50.0   84092
+Gunnaruc   damage               383328  Final Verdict                4803434    19.2    75   38.7   64046     75        15.8       98.0
+Gunnaruc   damage               431380  Dawnlight                    4007680    16.0   182   38.5   22020
+Gunnaruc   damage               408385  Crusading Strikes            3721789    14.9   193   38.3   19284                9.1       64.7
+Gunnaruc   damage                53385  Divine Storm                 2551987    10.2    54   50.0   47259     25         0.0       25.5
+Gunnaruc   damage                24275  Hammer of Wrath              2027042     8.1    31   67.7   65388     24         0.0       17.6
+Gunnaruc   damage                20271  Judgment                     1747663     7.0    42   33.3   41611     28         0.0        5.9
+Gunnaruc   damage              1306923  Divine Arbiter               1657622     6.6    13   38.5  127509                0.0       33.3
+Gunnaruc   damage               383346  Expurgation                  1600978     6.4   147   39.5   10891     64
+Gunnaruc   damage               184575  Blade of Justice             1152409     4.6    47   38.3   24519     47        13.4       96.1
+Gunnaruc   damage               255937  Wake of Ashes                 378042     1.5    11   27.3   34367      9         0.0        2.0
+Korbanuc   damage                  585  Smite                        1707583    36.5   113   15.9   15111    113        14.3       94.1
+Korbanuc   damage                47666  Penance                      1453531    31.0   160   21.9    9085
+Korbanuc   damage                 8092  Mind Blast                    675796    14.4    14   21.4   48271     14         6.9       64.7
+Korbanuc   damage               447448  Entropic Rift                 655499    14.0   198   22.2    3311    198
+Korbanuc   damage                  589  Shadow Word: Pain             118852     2.5    45   24.4    2641      5        12.4       94.1
+Korbanuc   damage                32379  Shadow Word: Death             72425     1.5     3    0.0   24142      3
+Korbanuc   absorb              1253593  Void Shield                 13246520    62.4   804    0.0   16476     11        18.4       94.1
+Korbanuc   absorb                   17  Power Word: Shield           2479143    11.7   150    0.0   16528     26         0.0       11.8
+Korbanuc   heal                 194509  Power Word: Radiance         1970195     9.3    80   45.0   24627     17         9.7       94.1
+Korbanuc   heal                   2061  Flash Heal                   1483610     7.0    11   54.5  134874     11         0.0       17.6
+Elronduc   damage                    0  Melee                        1819730    27.1   227   38.3    8016
+Elronduc   damage               228478  Soul Cleave                  1117365    16.6    70   27.1   15962
+Elronduc   damage               389860  Sigil of Spite                861526    12.8     8   12.5  107691      5
+Elronduc   damage               258922  Immolation Aura               669030    10.0   263   39.2    2544
+Elronduc   damage               225919  Fracture                      588097     8.7    64   32.8    9189
+Elronduc   damage               225921  Fracture                      564666     8.4    64   29.7    8823
+Elronduc   damage               204598  Sigil of Flame                464983     6.9    71   23.9    6549      9
+Elronduc   damage               212105  Fel Devastation               418915     6.2    97   22.7    4319
+Elronduc   damage               213243  Felblade                      146286     2.2    15   20.0    9752
+Elronduc   damage               346665  Throw Glaive                   67009     1.0    35   28.6    1915
+Keeloruc   damage              1246949  Shatter                     12952210    50.5   959   43.2   13506               25.7      100.0
+Keeloruc   damage               228600  Glacial Spike                4870027    19.0    22   36.4  221365
+Keeloruc   damage               205021  Ray of Frost                 3271373    12.8    41   22.0   79790      6        13.3       78.3
+Keeloruc   damage               228598  Ice Lance                    2929959    11.4   168   26.2   17440
+Keeloruc   damage               190357  Blizzard                     1623887     6.3   160   24.4   10149     66
+Keeloruc   absorb                11426  Ice Barrier                   683988   100.0    39    0.0   17538      2        94.3      100.0
+Maddoxuc   damage                86392  Main Gauche                  3951996    26.3   273   35.2   14476               14.1      100.0
+Maddoxuc   damage                 2098  Dispatch                     3265450    21.7    77   42.9   42408     77        10.3       75.0
+Maddoxuc   damage                    0  Melee                        3005213    20.0   348   50.6    8636
+Maddoxuc   damage               185763  Pistol Shot                  2439701    16.2   144   61.8   16942     48         0.0       37.5
+Maddoxuc   damage               193315  Sinister Strike               925717     6.2    92   41.3   10062     92         0.0       12.5
+Maddoxuc   damage               315341  Between the Eyes              732195     4.9     7   71.4  104599      7        11.2       75.0
+Maddoxuc   damage               197834  Sinister Strike               521788     3.5    49   40.8   10649
+Maddoxuc   damage                 8680  Wound Poison                  173403     1.2   267   43.8     649
+Benesuc    damage               383328  Final Verdict                4515886    17.8    70   38.6   64513     70        15.8       98.0
+Benesuc    damage               431380  Dawnlight                    3992525    15.8   186   38.7   21465
+Benesuc    damage               408385  Crusading Strikes            3421670    13.5   193   28.5   17729                9.1       64.7
+Benesuc    damage                53385  Divine Storm                 2725472    10.8    64   40.6   42586     34         0.0       25.5
+Benesuc    damage              1306923  Divine Arbiter               2283707     9.0    17   41.2  134336                0.0       33.3
+Benesuc    damage                24275  Hammer of Wrath              2131456     8.4    34   58.8   62690     23         0.0       17.6
+Benesuc    damage               383346  Expurgation                  1684913     6.6   151   37.1   11158     76
+Benesuc    damage                20271  Judgment                     1532257     6.0    39   25.6   39289     27         0.0        5.9
+Benesuc    damage               184575  Blade of Justice             1227985     4.8    51   35.3   24078     51        13.4       96.1
+Benesuc    damage               255937  Wake of Ashes                 369007     1.5    11   27.3   33546      9         0.0        2.0
+Gregoryuc  damage                19434  Aimed Shot                   4025400    18.1    34   58.8  118394     34        17.1       93.8
+Gregoryuc  damage               257045  Rapid Fire                   3506504    15.7   207   52.7   16940    208        12.8       93.8
+Gregoryuc  damage               185358  Arcane Shot                  3457472    15.5    69   46.4   50108     69         0.0       37.5
+Gregoryuc  damage                   75  Auto Shot                    3260932    14.6   100   78.0   32609      3         3.6       50.0
+Gregoryuc  damage               257620  Multi-Shot                   2985282    13.4    64   56.2   46645     23         0.0        6.2
+Gregoryuc  damage               212431  Explosive Shot               1878241     8.4    42   45.2   44720      9        17.9       93.8
+Gregoryuc  damage                56641  Steady Shot                  1173219     5.3    23   65.2   51010     23
+Gregoryuc  damage               269576  Master Marksman              1169263     5.2    82    0.0   14259    233         0.0       12.5
+Gregoryuc  damage                53351  Kill Shot                     521156     2.3     4   75.0  130289      4
+Gregoryuc  damage  pet 42717     17253  Bite                          165513     0.7    53   52.8    3123     58
+
+Deaths
+no rows
+
+Encounter notes (boss script lines, raid cooldowns)
+t     key           value  text
+0:00  cooldown    32182.0  Agdemuc (healer) Heroism
+0:00  cooldown    31884.0  Benesuc (dps) Avenging Wrath
+0:00  cooldown    13750.0  Maddoxuc (dps) Adrenaline Rush
+0:00  cooldown    31884.0  Gunnaruc (dps) Avenging Wrath
+0:00  cooldown   288613.0  Gregoryuc (dps) Trueshot
+0:00  cooldown  1249625.0  Andersuc (dps) Zenith
+0:00  cooldown   375087.0  Kozaluc (dps) Dragonrage
+0:00  cooldown    42650.0  Morgrenuc (dps) Army of the Dead
+0:00  cooldown    19574.0  Kevynuc (dps) Bestial Wrath
+0:00  cooldown   107574.0  Wgwarruc (dps) Avatar
+0:00  cooldown     1719.0  Hrwarruc (dps) Recklessness
+0:00  cooldown   123904.0  Andersuc (dps) Invoke Xuen, the White Tiger
+0:00  cooldown   102560.0  Wgdruiduc (dps) Incarnation: Chosen of Elune
+0:00  cooldown   102560.0  Sarsamuc (dps) Incarnation: Chosen of Elune
+0:01  cooldown   443028.0  Andersuc (dps) Celestial Conduit
+0:01  cooldown   446035.0  Hrwarruc (dps) Bladestorm
+0:01  cooldown   446035.0  Wgwarruc (dps) Bladestorm
+0:01  cooldown   365350.0  Wgmageuc (dps) Arcane Surge
+0:01  cooldown   370553.0  Kozaluc (dps) Tip the Scales
+0:01  cooldown   114050.0  Argylluc (dps) Ascendance
+0:02  cooldown   205180.0  Yvesuc (dps) Summon Darkglare
+0:02  cooldown   205180.0  Joeluc (dps) Summon Darkglare
+0:05  cooldown   443028.0  Jaysonuc (healer) Celestial Conduit
+0:14  cooldown   107574.0  Halseyuc (tank) Avatar
+0:15  cooldown  1250646.0  Wghuntuc (dps) Takedown
+0:15  cooldown    79206.0  Argylluc (dps) Spiritwalker's Grace
+0:19  cooldown    51690.0  Maddoxuc (dps) Killing Spree
+0:20  cooldown  1277933.0  Maddoxuc (dps) Preparation
+0:30  cooldown    19574.0  Kevynuc (dps) Bestial Wrath
+0:34  cooldown   363534.0  Zenetuc (healer) Rewind
+0:46  cooldown     1719.0  Hrwarruc (dps) Recklessness
+0:57  cooldown  1249625.0  Andersuc (dps) Zenith
+1:00  cooldown    31884.0  Gunnaruc (dps) Avenging Wrath
+1:00  cooldown    31884.0  Benesuc (dps) Avenging Wrath
+1:00  cooldown    19574.0  Kevynuc (dps) Bestial Wrath
+1:06  cooldown   357210.0  Kozaluc (dps) Deep Breath
+1:16  cooldown   107574.0  Halseyuc (tank) Avatar
+1:30  cooldown   107574.0  Wgwarruc (dps) Avatar
+1:30  cooldown   381989.0  Maddoxuc (dps) Keep It Rolling
+1:30  cooldown    19574.0  Kevynuc (dps) Bestial Wrath
+1:31  cooldown   123904.0  Andersuc (dps) Invoke Xuen, the White Tiger
+1:31  cooldown   443028.0  Andersuc (dps) Celestial Conduit
+1:32  cooldown    42650.0  Morgrenuc (dps) Army of the Dead
+1:32  cooldown   446035.0  Wgwarruc (dps) Bladestorm
+1:32  cooldown    79206.0  Argylluc (dps) Spiritwalker's Grace
+1:32  cooldown     1719.0  Hrwarruc (dps) Recklessness
+1:35  cooldown   365350.0  Wgmageuc (dps) Arcane Surge
+1:36  cooldown   446035.0  Hrwarruc (dps) Bladestorm
+1:46  cooldown  1250646.0  Wghuntuc (dps) Takedown
+1:54  cooldown   102560.0  Wgdruiduc (dps) Incarnation: Chosen of Elune
+1:54  cooldown   102560.0  Sarsamuc (dps) Incarnation: Chosen of Elune
+1:54  cooldown   443028.0  Jaysonuc (healer) Celestial Conduit
+1:59  cooldown    31884.0  Fanleyuc (healer) Avenging Wrath
+2:00  cooldown   288613.0  Gregoryuc (dps) Trueshot
+2:00  cooldown    31884.0  Gunnaruc (dps) Avenging Wrath
+2:00  cooldown    31884.0  Benesuc (dps) Avenging Wrath
+2:00  cooldown    19574.0  Kevynuc (dps) Bestial Wrath
+2:01  cooldown   375087.0  Kozaluc (dps) Dragonrage
+2:02  cooldown   114050.0  Argylluc (dps) Ascendance
+2:02  cooldown   205180.0  Yvesuc (dps) Summon Darkglare
+2:04  cooldown   205180.0  Joeluc (dps) Summon Darkglare
+2:11  cooldown   107574.0  Halseyuc (tank) Avatar
+2:11  cooldown     1719.0  Hrwarruc (dps) Recklessness
+2:17  cooldown   357210.0  Kozaluc (dps) Deep Breath
+2:21  cooldown    31821.0  Fanleyuc (healer) Aura Mastery
+2:24  cooldown  1249625.0  Andersuc (dps) Zenith
+2:25  cooldown   388615.0  Jaysonuc (healer) Restoral
+2:29  cooldown    98008.0  Agdemuc (healer) Spirit Link Totem
+2:30  cooldown   322109.0  Andersuc (dps) Touch of Death
+2:32  cooldown    19574.0  Kevynuc (dps) Bestial Wrath
+2:32  cooldown    33206.0  Korbanuc (healer) Pain Suppression
+2:36  cooldown    33206.0  Korbanuc (healer) Pain Suppression
+2:36  cooldown   109304.0  Wghuntuc (dps) Exhilaration
+2:39  cooldown   109304.0  Gregoryuc (dps) Exhilaration
+2:51  cooldown    79206.0  Argylluc (dps) Spiritwalker's Grace
+2:52  cooldown   370553.0  Kozaluc (dps) Tip the Scales
+2:57  cooldown     1719.0  Hrwarruc (dps) Recklessness
+3:00  cooldown    13750.0  Maddoxuc (dps) Adrenaline Rush
+3:00  cooldown    31884.0  Gunnaruc (dps) Avenging Wrath
+3:00  cooldown   107574.0  Wgwarruc (dps) Avatar
+3:00  cooldown    31884.0  Benesuc (dps) Avenging Wrath
+3:01  cooldown   123904.0  Andersuc (dps) Invoke Xuen, the White Tiger
+3:02  cooldown   443028.0  Andersuc (dps) Celestial Conduit
+3:02  cooldown    19574.0  Kevynuc (dps) Bestial Wrath
+3:02  cooldown    42650.0  Morgrenuc (dps) Army of the Dead
+3:02  cooldown   446035.0  Wgwarruc (dps) Bladestorm
+3:04  cooldown    51690.0  Maddoxuc (dps) Killing Spree
+3:06  cooldown   446035.0  Hrwarruc (dps) Bladestorm
+3:10  cooldown   365350.0  Wgmageuc (dps) Arcane Surge
+3:11  cooldown   107574.0  Halseyuc (tank) Avatar
+3:16  cooldown  1250646.0  Wghuntuc (dps) Takedown
+3:17  cooldown   357210.0  Kozaluc (dps) Deep Breath
+3:25  cooldown   443028.0  Jaysonuc (healer) Celestial Conduit
+3:32  cooldown    19574.0  Kevynuc (dps) Bestial Wrath
+3:36  cooldown     5277.0  Maddoxuc (dps) Evasion
+3:37  cooldown   115203.0  Andersuc (dps) Fortifying Brew
+3:37  cooldown    48792.0  Morgrenuc (dps) Icebound Fortitude
+3:38  cooldown     1719.0  Hrwarruc (dps) Recklessness
+3:54  cooldown  1249625.0  Andersuc (dps) Zenith
+3:54  cooldown   102560.0  Sarsamuc (dps) Incarnation: Chosen of Elune
+3:54  cooldown   102560.0  Wgdruiduc (dps) Incarnation: Chosen of Elune
+3:56  cooldown   107574.0  Halseyuc (tank) Avatar
+4:00  cooldown    31884.0  Fanleyuc (healer) Avenging Wrath
+4:00  cooldown   288613.0  Gregoryuc (dps) Trueshot
+4:00  cooldown    31884.0  Gunnaruc (dps) Avenging Wrath
+4:00  cooldown    31884.0  Benesuc (dps) Avenging Wrath
+4:02  cooldown     1719.0  Hrwarruc (dps) Recklessness
+4:02  cooldown   375087.0  Kozaluc (dps) Dragonrage
+4:02  cooldown    19574.0  Kevynuc (dps) Bestial Wrath
+4:02  cooldown   114050.0  Argylluc (dps) Ascendance
+4:04  cooldown   205180.0  Yvesuc (dps) Summon Darkglare
+4:04  cooldown   322109.0  Andersuc (dps) Touch of Death
+4:06  cooldown   205180.0  Joeluc (dps) Summon Darkglare
+4:20  cooldown  1277933.0  Maddoxuc (dps) Preparation
+4:30  cooldown   107574.0  Wgwarruc (dps) Avatar
+4:31  cooldown   123904.0  Andersuc (dps) Invoke Xuen, the White Tiger
+4:32  cooldown   443028.0  Andersuc (dps) Celestial Conduit
+4:32  cooldown    19574.0  Kevynuc (dps) Bestial Wrath
+4:32  cooldown    42650.0  Morgrenuc (dps) Army of the Dead
+4:33  cooldown   446035.0  Wgwarruc (dps) Bladestorm
+
+Encounter note counts
+key         n
+cooldown  120
+
+Targets
+ entry  name                max_health  health_lost  damage_all  damage_players  players%  all/lost  killed
+259555  Gore Rattle          395949568    395948072   395948072          161135       0.0       1.0       1
+268956  Ula'tek              387875872    387875872   387875872       387718044     100.0       1.0       1
+269200  Weakened Doomscale    46731960     46731960    46731960        46731960     100.0       1.0       1
+269200  Weakened Doomscale    46731960     46731960    46731960        46731960     100.0       1.0       1
+264045  Doomscale Warden      15421572     15421572    15421572        15421572     100.0       1.0       1
+264045  Doomscale Warden      15421572     15421572    15421572        15421572     100.0       1.0       1
+268164  Doomscale Egg         55578372      4078127     4078127         4078127     100.0       1.0       0
+261915  Blightscale Viper      1401961      1401961     1401961         1401961     100.0       1.0       1
+261915  Blightscale Viper      1401961      1401961     1401961         1401961     100.0       1.0       1
+261915  Blightscale Viper      1401961      1401961     1401961         1401961     100.0       1.0       1
+263535  Blightscale Clutch     1025974      1025974     1025974         1025974     100.0       1.0       1
+263535  Blightscale Clutch     1025974      1025974     1025974         1025974     100.0       1.0       1
+263535  Blightscale Clutch     1025974      1025974     1025974         1025974     100.0       1.0       1
+263535  Blightscale Clutch     1025974      1025974     1025974         1025974     100.0       1.0       1
+263535  Blightscale Clutch     1025974       598250      598250          598250     100.0       1.0       0
+268164  Doomscale Egg         55578372       458986      458986          458986     100.0       1.0       0
+
+check: health lost over the targets 921576150, damage_all 921576150, damage_players 525631385; player damage rows (amount only, absorbs and overkill excluded) 525631385
+reference: Warcraft Logs encounter 3492 difficulty 1, 30 kill fights; 2 live queries, 94 cached; 1.0 points
+(times PST (America/Los_Angeles; --utc for UTC); the rows: tools/telemetry/telemetry i1714 encounter 4 --json)
