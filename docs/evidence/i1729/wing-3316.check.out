@@ -1,0 +1,11 @@
+PASS  3  db  1 == 1  SELECT COUNT(*) FROM updates WHERE name = '2026_12_10_07_cha
+PASS  4  db  0 == 0  SELECT COUNT(*) FROM bot_dungeon_guide WHERE instance_map = 
+PASS  5  db  1 == 1  SELECT COUNT(*) FROM bot_dungeon_guide WHERE instance_map = 
+PASS  6  db  0 == 0  SELECT COUNT(*) FROM bot_guide_step WHERE instance_map = 300
+PASS  7  db  0 == 0  SELECT COUNT(*) FROM bot_guide_step_path p JOIN bot_guide_st
+PASS  8  db  0 == 0  SELECT COUNT(*) FROM bot_guide_step_path WHERE map_id = 3004
+PASS  9  db  3 == 3  SELECT COUNT(*) FROM bot_instance_route WHERE instance_map =
+PASS  10  log  1 >= 1  dungeon guide 'The Venomous Abyss: The Soulcoilers' \(native
+PASS  11  log  0 == 0  dungeon guide '.*' \((zygor|rxp)\) map 3004
+PASS  12  log  1 >= 1  Venomous Abyss: instance [0-9]+ difficulty 17 created for LF
+check: 10 passed, 0 failed
