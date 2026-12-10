@@ -11,8 +11,8 @@
 | `dummy-arms-after-rotation.*`, `dummy-arms-mow-15pct-step.txt`, `dummy-arms-after-mow-prd.*` | the Arms warrior alone 2 yd from the dummy: Heroic Strike every global cooldown (Master of Warfare at 100%), then at 15% per attempt, then at a 15% pseudo-random average |
 | `dsl/native/70_retribution.dsl`, `71_arms.dsl` | the changed rotations, compiled into `sql/updates/characters/master/2026_12_09_15_characters_bot_rotation_retribution_arms.sql` |
 | `wing1-ga.stage` -> `pull-encounter-1-wipe.txt/json` | run 35's wing 1 roster under suffix `ga`, binary ed1e3405ef (Heroic Strike above Mortal Strike, Master of Warfare at 100%): Nek'zali wipe at 9:10 |
-| `wing1-gc.stage` | suffix `gc` (raid formed; its run was ended by the next restart) |
-| `wing1-gd.stage` -> `pull-encounter-*.txt/json` | suffix `gd`, binary b05ccb60a7 |
+| `wing1-gc.stage` | suffix `gc` (raid formed; its run was ended by the Master of Warfare restart) |
+| `wing1-gd.stage` -> `pull-encounter-5.txt/json` | suffix `gd`, binary b05ccb60a7 (built from its tree; banner 2af27dd5d9+): Nek'zali kill in 349.3 s |
 | `dummy-holy-4pc.stage`, `dummy-after-arbiter.stage` / `dummy-after-arbiter.txt` | binary c4792eeac8: the Retribution paladin after Divine Arbiter's area effect skips the primary target; the Holy paladin's Judgment procs |
 | `class-set-procs.check` / `.out` | one line per class set script, read on binary c4792eeac8's boot |
 
