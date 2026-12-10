@@ -2862,6 +2862,38 @@ class spell_pri_lights_wrath : public SpellScript
     }
 };
 
+// 1253593 - Void Shield
+// Shields effect 1 allies around the target: the target first, then the most injured.
+class spell_pri_void_shield : public SpellScript
+{
+    bool Validate(SpellInfo const* spellInfo) override
+    {
+        return ValidateSpellEffect({ { spellInfo->Id, EFFECT_1 } });
+    }
+
+    void FilterTargets(std::list<WorldObject*>& targets) const
+    {
+        uint32 const maxTargets = uint32(GetEffectInfo(EFFECT_1).CalcValue(GetCaster()));
+        if (targets.size() <= maxTargets)
+            return;
+
+        Unit const* explicitTarget = GetExplTargetUnit();
+        targets.sort(Trinity::Predicates::HealthPctOrderPred());
+        if (explicitTarget)
+        {
+            auto itr = std::find(targets.begin(), targets.end(), explicitTarget);
+            if (itr != targets.end())
+                targets.splice(targets.begin(), targets, itr);
+        }
+        targets.resize(maxTargets);
+    }
+
+    void Register() override
+    {
+        OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(spell_pri_void_shield::FilterTargets, EFFECT_0, TARGET_UNIT_DEST_AREA_ALLY);
+    }
+};
+
 // 1253590 - Master the Darkness
 class spell_pri_master_the_darkness : public AuraScript
 {
@@ -2870,8 +2902,14 @@ class spell_pri_master_the_darkness : public AuraScript
         return ValidateSpellInfo({ SPELL_PRIEST_MASTER_THE_DARKNESS_AURA });
     }
 
-    static bool CheckProc(AuraScript const&, AuraEffect const* aurEff, ProcEventInfo const& /*eventInfo*/)
+    // Mind Blast always upgrades the next Power Word: Shield; Penance at the effect's chance.
+    static bool CheckProc(AuraScript const&, AuraEffect const* aurEff, ProcEventInfo const& eventInfo)
     {
+        SpellInfo const* spellInfo = eventInfo.GetSpellInfo();
+        if (!spellInfo)
+            return false;
+        if (spellInfo->Id == SPELL_PRIEST_MIND_BLAST)
+            return true;
         return roll_chance(aurEff->GetAmount());
     }
 
@@ -5672,6 +5710,7 @@ void AddSC_priest_spell_scripts()
     RegisterSpellScript(spell_pri_levitate);
     RegisterSpellScript(spell_pri_lights_wrath);
     RegisterSpellScript(spell_pri_master_the_darkness);
+    RegisterSpellScript(spell_pri_void_shield);
     RegisterSpellScript(spell_pri_mastery_grace);
     RegisterSpellScript(spell_pri_mental_decay);
     RegisterSpellScript(spell_pri_mind_bomb);
