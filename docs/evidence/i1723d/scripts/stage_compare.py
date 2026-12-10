@@ -60,8 +60,10 @@ for t_ms, text in bounds:
     cur = to
 stages.append((cur, start, (ended - opened) / 1000))
 ours = defaultdict(lambda: defaultdict(list))
-for t, p in c.execute("select t, payload from event where subsystem='Combat' and feature='damage' and type='taken' and t between ? and ?",
-                      (opened, ended)):
+# Only the encounter's map: a bot elsewhere in the world (an auto-login bot in the open world) is not in the pull.
+enc_map = c.execute("select map from encounter where id=?", (enc,)).fetchone()[0]
+for t, p in c.execute("select t, payload from event where subsystem='Combat' and feature='damage' and type='taken' and t between ? and ?"
+                      " and map=?", (opened, ended, enc_map)):
     j = json.loads(p)
     sp = j.get("spell") or 0
     a = 1 if j.get("kind") == "melee" or sp == 0 else sp
