@@ -91,6 +91,9 @@ enum VenomousAbyssSpells : uint32
     SPELL_CORPSE_BLIGHT             = 1294729, // a Restless Amani dies: raid damage
     SPELL_CORPSE_BLIGHT_DOT         = 1307939, // 15 s stacking damage over time on every player
     SPELL_LATENT_CULTIST            = 1287198, // areatrigger 42081 where Essence Rend ends
+    SPELL_LATENT_CULTIST_SPIRIT     = 1289985, // the spirit's aura: areatrigger 42390 (1288554) attached to it
+    SPELL_ENTWINED_STEP             = 1293497, // Invoke: the Latent Cultists reposition around the well
+    SPELL_SOULCOILED                = 1290361, // a player who dies in the well is sacrificed to it
     SPELL_LATENT_CULTIST_BURST      = 1292899, // 6 yd burst at that spot
     SPELL_ANGUISHED_ECHO_MISSILE    = 1295585, // missile (4 yd/s) at a player's spot, triggers 1295586 where it lands
     SPELL_ANGUISHED_ECHO            = 1295586, // dummy at the landing spot -> 1294846
@@ -705,8 +708,13 @@ enum NekzaliActions : int32
     ACTION_NEKZALI_RITE_AMANI,          // a Restless Amani reached the Soulcoil Well
     ACTION_NEKZALI_RITE_INVOKE,         // an Invoke completed
     ACTION_NEKZALI_ANGUISHED_ECHOES,    // an Uncoiling tick
-    ACTION_ECHO_TETHER = 10             // an Echo of Jawae tethers Nek'zali
+    ACTION_ECHO_TETHER = 10,            // an Echo of Jawae tethers Nek'zali
+    ACTION_LATENT_CULTIST_STEP = 11     // Entwined Step: a Latent Cultist moves to its new place round the well
 };
+
+// The Latent Cultists' spirits circle the Soulcoil Well clockwise (seen from above) at 8.5 degrees a second, each on the
+// circle it rose on: the fit of the retail Latent Cultist (1288554) tick positions to the spawn points of their spirits.
+constexpr float LatentCultistOrbitRadPerSec = 8.5f * float(M_PI) / 180.0f;
 
 // The Restless Amani rise points (x, y offset from the well's axis): each sarcophagus has its mirror across the well.
 Position const NekzaliAmaniRisePoints[] =
@@ -880,9 +888,10 @@ struct boss_nekzali_the_soulcoiler : public VenomousAbyssBossAI
         _rended.clear();
         me->InterruptNonMeleeSpells(false);
         Cast(SPELL_RITUAL_OF_AWAKENING, me, false);
+        // The Echoes of Jawae come 10.5 s and the Tether 21.5 s after the Ritual's 1.5 s cast completes.
         events.ScheduleEvent(EVENT_RITUAL_CHANNEL, 1500ms);
-        events.ScheduleEvent(EVENT_SOUL_TRANSFER, 10500ms);
-        events.ScheduleEvent(EVENT_TETHER, 21500ms);
+        events.ScheduleEvent(EVENT_SOUL_TRANSFER, 12000ms);
+        events.ScheduleEvent(EVENT_TETHER, 23000ms);
         // The Intermission's Restless Amani rise 59.2 s into the Ritual, only while both Echoes of Jawae still live 49.2 s
         // into it.
         events.ScheduleEvent(EVENT_INTERMISSION_AMANI, 49200ms);
@@ -928,6 +937,14 @@ struct boss_nekzali_the_soulcoiler : public VenomousAbyssBossAI
 
     void JustSummoned(Creature* summon) override
     {
+        // A Latent Cultist's spirit takes no part in the fight: it carries her area (1289985 cast by her, so the area
+        // strikes as hers) round the well.
+        if (summon->GetEntry() == NPC_LATENT_CULTIST)
+        {
+            summons.Summon(summon);
+            me->AddAura(SPELL_LATENT_CULTIST_SPIRIT, summon);
+            return;
+        }
         BossAI::JustSummoned(summon);
         summon->SetFaction(me->GetFaction());
         if (summon->GetEntry() == NPC_ECHO_OF_JAWAE && _stage == STAGE_INTERMISSION)
@@ -936,7 +953,7 @@ struct boss_nekzali_the_soulcoiler : public VenomousAbyssBossAI
             TC_LOG_INFO("scripts.venomous_abyss", "The Venomous Abyss: [3470 t={:.1f}s] {} ({}) Echo of Jawae {} joins at ({:.1f}, {:.1f}, {:.1f}), {:.1f} yd from the well",
                 instance->GetData(DATA_ENCOUNTER_ELAPSED + DATA_NEKZALI) / 1000.0f, me->GetName(), me->GetEntry(), summon->GetGUID().ToString(),
                 summon->GetPositionX(), summon->GetPositionY(), summon->GetPositionZ(), summon->GetExactDist2d(WellPosition()));
-            // The first Echo begins its Soul Transfer at once, the second 31.5 s later.
+            // The first Echo begins its Soul Transfer at once, the second 34.6 s later.
             if (_echoes.size() == 1)
                 summon->AI()->DoAction(0);
         }
@@ -989,6 +1006,7 @@ struct boss_nekzali_the_soulcoiler : public VenomousAbyssBossAI
                 break;
             case ACTION_NEKZALI_RITE_INVOKE:
                 Rite("Invoke");
+                EntwinedStep();
                 break;
             default:
                 break;
@@ -1011,6 +1029,72 @@ struct boss_nekzali_the_soulcoiler : public VenomousAbyssBossAI
     }
 
     Position WellPosition() const { return me->GetHomePosition(); }
+
+    // Entwined Step: the Latent Cultists reenact their ritual and take new places round the well, spread evenly round
+    // it, each on its own circle.
+    void EntwinedStep()
+    {
+        std::vector<Creature*> spirits;
+        for (ObjectGuid const& guid : summons)
+            if (Creature* spirit = ObjectAccessor::GetCreature(*me, guid); spirit && spirit->GetEntry() == NPC_LATENT_CULTIST && spirit->IsAlive())
+                spirits.push_back(spirit);
+        LogAbility(me, DATA_NEKZALI, SPELL_ENTWINED_STEP, nullptr, Trinity::StringFormat("{} Latent Cultist(s) reposition", spirits.size()));
+        me->CastSpell(me, SPELL_ENTWINED_STEP, Triggered());
+        if (spirits.empty())
+            return;
+        float const start = frand(0.0f, 2.0f * float(M_PI));
+        for (std::size_t i = 0; i < spirits.size(); ++i)
+        {
+            float const angle = Position::NormalizeOrientation(start + 2.0f * float(M_PI) * float(i) / float(spirits.size()));
+            spirits[i]->AI()->SetData(ACTION_LATENT_CULTIST_STEP, uint32(angle * 1000.0f));
+        }
+    }
+
+    // Soulcoiled: a player who dies in the Soulcoil Well is sacrificed to it, a Soulcoil Rite.
+    void KilledUnit(Unit* victim) override
+    {
+        if (!victim->IsPlayer() || victim->GetExactDist2d(WellPosition()) > SoulcoilWellRadius)
+            return;
+        LogAbility(me, DATA_NEKZALI, SPELL_SOULCOILED, victim, Trinity::StringFormat("dies {:.1f} yd from the well's centre",
+            victim->GetExactDist2d(WellPosition())));
+        BotEncounterReport::Note(me->GetMap(), "soulcoiled", double(_stage), victim->GetName());
+        Rite("Soulcoiled");
+    }
+
+    // Her melee, counted for the encounter log: the swings she takes (the attack timer restarts), those that land, and
+    // why she does not swing (no victim, a cast, the victim out of reach) sampled each update; every 10 s one line.
+    void DamageDealt(Unit* /*victim*/, uint32& damage, DamageEffectType damageType) override
+    {
+        if (damageType == DIRECT_DAMAGE && damage)
+            ++_meleeLanded;
+    }
+
+    void SampleMelee(uint32 diff)
+    {
+        uint32 const timer = me->getAttackTimer(BASE_ATTACK);
+        if (timer > _meleeTimer)
+            ++_meleeSwings;
+        _meleeTimer = timer;
+        Unit* const victim = me->GetVictim();
+        if (!victim)
+            _meleeNoVictimMs += diff;
+        else if (me->HasUnitState(UNIT_STATE_CASTING))
+            _meleeCastingMs += diff;
+        else if (!me->IsWithinMeleeRange(victim))
+            _meleeOutOfReachMs += diff;
+        _meleeWindowMs += diff;
+        if (_meleeWindowMs < 10000)
+            return;
+        std::string chances = "no victim";
+        if (victim)
+            chances = Trinity::StringFormat("{} miss {:.1f}% dodge {:.1f}% parry {:.1f}% block {:.1f}%", victim->GetName(),
+                me->MeleeSpellMissChance(victim, BASE_ATTACK, nullptr), me->GetUnitDodgeChance(BASE_ATTACK, victim),
+                me->GetUnitParryChance(BASE_ATTACK, victim), me->GetUnitBlockChance(BASE_ATTACK, victim));
+        LogEncounter(me, DATA_NEKZALI, Trinity::StringFormat("{} ({}) melee {} s: {} swing(s), {} landed; no victim {:.1f} s, casting {:.1f} s, out of reach {:.1f} s; attack time {} ms; {}",
+            me->GetName(), me->GetEntry(), _meleeWindowMs / 1000, _meleeSwings, _meleeLanded, _meleeNoVictimMs / 1000.0f, _meleeCastingMs / 1000.0f,
+            _meleeOutOfReachMs / 1000.0f, me->GetBaseAttackTime(BASE_ATTACK), chances));
+        _meleeWindowMs = _meleeSwings = _meleeLanded = _meleeNoVictimMs = _meleeCastingMs = _meleeOutOfReachMs = 0;
+    }
 
     // Anguished Echoes: each is a missile at a player's spot that lands after its flight (4 s) with
     // damage and a knockback around the spot. The spot is marked on the floor for the flight.
@@ -1065,6 +1149,7 @@ struct boss_nekzali_the_soulcoiler : public VenomousAbyssBossAI
         if (!UpdateVictim() && _stage != STAGE_INTERMISSION)
             return;
 
+        SampleMelee(diff);
         events.Update(diff);
 
         while (uint32 eventId = events.ExecuteEvent())
@@ -1149,7 +1234,8 @@ struct boss_nekzali_the_soulcoiler : public VenomousAbyssBossAI
                         LogAbility(me, DATA_NEKZALI, SPELL_SOUL_TRANSFER_SUMMON, nullptr, "Echo of Jawae");
                         me->SummonCreature(NPC_ECHO_OF_JAWAE, pos, TEMPSUMMON_MANUAL_DESPAWN);
                     }
-                    events.ScheduleEvent(EVENT_SECOND_ECHO, 31500ms);
+                    // The second Echo begins its Soul Transfer 34.6 s after the first.
+                    events.ScheduleEvent(EVENT_SECOND_ECHO, 34600ms);
                     break;
                 case EVENT_TETHER:
                 {
@@ -1181,9 +1267,13 @@ struct boss_nekzali_the_soulcoiler : public VenomousAbyssBossAI
                             echo->AI()->DoAction(0);
                     break;
                 case EVENT_ESSENCE_REND_DEBUFF:
+                    // The line's 5 s end with a knockback away from the well's centre and the damage over time.
                     for (ObjectGuid const& guid : _rended)
                         if (Unit* target = ObjectAccessor::GetUnit(*me, guid); target && target->IsAlive())
+                        {
                             Cast(SPELL_ESSENCE_REND_DEBUFF, target, true);
+                            target->KnockbackFrom(WellPosition(), EssenceRendKnockbackXY, EssenceRendKnockbackZ);
+                        }
                     _rended.clear();
                     break;
                 case EVENT_INVOKE:
@@ -1209,6 +1299,16 @@ struct boss_nekzali_the_soulcoiler : public VenomousAbyssBossAI
     }
 
 private:
+    static constexpr float SoulcoilWellRadius = 8.0f;
+    static constexpr float EssenceRendKnockbackXY = 8.0f;
+    static constexpr float EssenceRendKnockbackZ = 6.0f;
+    uint32 _meleeTimer = 0;
+    uint32 _meleeSwings = 0;
+    uint32 _meleeLanded = 0;
+    uint32 _meleeWindowMs = 0;
+    uint32 _meleeNoVictimMs = 0;
+    uint32 _meleeCastingMs = 0;
+    uint32 _meleeOutOfReachMs = 0;
     uint8 _stage = STAGE_ONE;
     uint32 _ignitionCount = 0;
     uint32 _amaniWave = 0;
@@ -1301,6 +1401,61 @@ private:
     bool _broken = false;
 };
 
+// 261908 - Latent Cultist: the spirit carries Nek'zali's area (1289985) clockwise round the Soulcoil Well on the circle it rose
+// on; Entwined Step moves it to a new place on that circle.
+struct npc_venomous_abyss_latent_cultist : public ScriptedAI
+{
+    npc_venomous_abyss_latent_cultist(Creature* creature) : ScriptedAI(creature) { }
+
+    void IsSummonedBy(WorldObject* summoner) override
+    {
+        Creature const* boss = summoner->ToCreature();
+        _well = boss ? boss->GetHomePosition() : me->GetPosition();
+        me->SetReactState(REACT_PASSIVE);
+        me->SetUnitFlag(UNIT_FLAG_NON_ATTACKABLE | UNIT_FLAG_UNINTERACTIBLE);
+        // The spirit keeps the floor's height of its rise all round its circle: the ground under parts of the hall is the
+        // cavern floor far below.
+        me->SetDisableGravity(true);
+        Orbit();
+    }
+
+    void Orbit()
+    {
+        float const radius = me->GetExactDist2d(_well);
+        if (radius < 1.0f)
+            return;
+        me->GetMotionMaster()->Clear();
+        me->GetMotionMaster()->MoveCirclePath(_well.GetPositionX(), _well.GetPositionY(), me->GetPositionZ(), radius, true, 36, {},
+            radius * LatentCultistOrbitRadPerSec);
+        LogEncounter(me, DATA_NEKZALI, Trinity::StringFormat("Latent Cultist {} circles the well at ({:.1f}, {:.1f}): {:.1f} yd out, {:.2f} yd/s",
+            me->GetGUID().ToString(), me->GetPositionX(), me->GetPositionY(), radius, radius * LatentCultistOrbitRadPerSec));
+    }
+
+    void SetData(uint32 id, uint32 value) override
+    {
+        if (id != ACTION_LATENT_CULTIST_STEP)
+            return;
+        float const angle = float(value) / 1000.0f;
+        float const radius = me->GetExactDist2d(_well);
+        Position const dest(_well.GetPositionX() + radius * std::cos(angle), _well.GetPositionY() + radius * std::sin(angle), me->GetPositionZ());
+        me->GetMotionMaster()->Clear();
+        me->GetMotionMaster()->MovePoint(EntwinedStepPoint, dest, false, {}, EntwinedStepSpeed);
+    }
+
+    void MovementInform(uint32 type, uint32 id) override
+    {
+        if (type == POINT_MOTION_TYPE && id == EntwinedStepPoint)
+            Orbit();
+    }
+
+    void UpdateAI(uint32 /*diff*/) override { }
+
+private:
+    static constexpr uint32 EntwinedStepPoint = 1;
+    static constexpr float EntwinedStepSpeed = 14.0f;
+    Position _well;
+};
+
 // 263050 - Echo of Jawae: Soul Transfer (15 s) with its blast around the Echo as it completes, then Hungering Pyre on a
 // player 3 s later; it tethers Nek'zali while the Ritual of Awakening holds.
 struct npc_venomous_abyss_echo_of_jawae : public ScriptedAI
@@ -1316,7 +1471,8 @@ struct npc_venomous_abyss_echo_of_jawae : public ScriptedAI
     void IsSummonedBy(WorldObject* summoner) override
     {
         _boss = summoner->GetGUID();
-        me->SetReactState(REACT_PASSIVE);
+        // Rooted where it is summoned, it swings at its tank when the tank stands in reach.
+        me->SetReactState(REACT_AGGRESSIVE);
         me->SetControlled(true, UNIT_STATE_ROOT);
         // No crowd control lands on an Echo: in retail raid finder kills the raid's area stuns land on the Restless
         // Amani beside it but never on it, and every Hungering Pyre completes.
@@ -1374,6 +1530,7 @@ struct npc_venomous_abyss_echo_of_jawae : public ScriptedAI
 
     void UpdateAI(uint32 diff) override
     {
+        UpdateVictim();
         _events.Update(diff);
         uint32 const eventId = _events.ExecuteEvent();
         if (eventId == EVENT_SOUL_TRANSFER_WARNING)
@@ -4318,7 +4475,8 @@ class spell_nekzali_gravebound_advance : public AuraScript
 };
 
 // 1287434 - Essence Rend: when it expires or is dispelled a Latent Cultist rises where the player stood: 5.1 s later
-// a 6 yd burst (1292899) strikes whoever stands there then, and a lingering area (1287198, areatrigger 42081) stays.
+// a 6 yd burst (1292899) strikes whoever stands there then, and the Latent Cultist's spirit (261908) rises there, carrying
+// its area (1289985, areatrigger 42390) round the well for the rest of the fight.
 class spell_nekzali_essence_rend_debuff : public AuraScript
 {
     static constexpr Milliseconds LatentCultistRiseDelay = 5100ms;
@@ -4346,7 +4504,7 @@ class spell_nekzali_essence_rend_debuff : public AuraScript
             LogEncounter(caster, DATA_NEKZALI, Trinity::StringFormat("Latent Cultist rises at ({:.1f}, {:.1f}): burst {}",
                 pos.GetPositionX(), pos.GetPositionY(), uint32(SPELL_LATENT_CULTIST_BURST)));
             caster->CastSpell(pos, SPELL_LATENT_CULTIST_BURST, Triggered());
-            caster->CastSpell(pos, SPELL_LATENT_CULTIST, Triggered());
+            caster->SummonCreature(NPC_LATENT_CULTIST, pos, TEMPSUMMON_MANUAL_DESPAWN);
         }, LatentCultistRiseDelay);
     }
 
@@ -4960,6 +5118,7 @@ void AddSC_boss_the_venomous_abyss()
     RegisterAreaTriggerAI(at_venomous_abyss_ground);
     RegisterTheVenomousAbyssCreatureAI(boss_the_venomous_abyss);
     RegisterTheVenomousAbyssCreatureAI(boss_nekzali_the_soulcoiler);
+    RegisterTheVenomousAbyssCreatureAI(npc_venomous_abyss_latent_cultist);
     RegisterTheVenomousAbyssCreatureAI(boss_entombed_sentinel);
     RegisterTheVenomousAbyssCreatureAI(npc_venomous_abyss_restless_amani);
     RegisterTheVenomousAbyssCreatureAI(npc_venomous_abyss_echo_of_jawae);

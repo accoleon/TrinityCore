@@ -85,6 +85,7 @@ enum TheVenomousAbyssCreatureIds
 
     NPC_RESTLESS_AMANI     = 261509, // Nek'zali: summoned by 1290322
     NPC_ECHO_OF_JAWAE      = 263050, // Nek'zali: summoned by 1289902
+    NPC_LATENT_CULTIST     = 261908, // Nek'zali: the spirit that rises where Essence Rend ends (1289985)
     NPC_VENOM_COAGULATION  = 260766, // Entombed Sentinels: Venom Coagulation 1284251
 
     // The Lost Explorers: Mor'zahi, Hoji and the Creepy Statues are placed by the encounter at the pull; the Bouncy
