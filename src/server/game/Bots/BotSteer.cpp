@@ -314,7 +314,8 @@ namespace
     // A bot whose way out the rays refuse (a pocket the navmesh entered under a 1.5 yd overhang or over a fence
     // higher than a jump) would stand or circle there forever. After WALK_ESCAPE_CALLS calls within
     // WALK_ESCAPE_SPOT_YD of one spot whose preferred candidate (the direct leg or the target's bearing) the rays
-    // refused, that candidate launches once (Travel.steer.walk_escape). A leg the ground or line checks refuse
+    // refused, that candidate launches (Travel.steer.walk_escape), and a refusal again within WALK_ESCAPE_SPOT_YD of the
+    // escape's spot launches at once. A leg the ground or line checks refuse
     // (below/above ground, fall, no ground, too steep) never launches.
     struct WalkEscapeRun
     {
@@ -2866,8 +2867,16 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
 
     if (walk.Escaped)
     {
+        // The escape stays armed at its spot: a leg the rays refuse again within WALK_ESCAPE_SPOT_YD of it (a descent
+        // whose navmesh line runs above the collision floor, the escaped leg cut short a few yards on) launches at once
+        // instead of standing WALK_ESCAPE_CALLS calls more at every step of the same descent.
         std::lock_guard<std::mutex> lock(StateLock);
-        WalkEscapeRuns.erase(guid);
+        WalkEscapeRun& run = WalkEscapeRuns[guid];
+        run.MapId = bot->GetMapId();
+        run.X = bx;
+        run.Y = by;
+        run.Z = bz;
+        run.Calls = WALK_ESCAPE_CALLS;
     }
     else if (walk.FirstRayRefused)
     {
