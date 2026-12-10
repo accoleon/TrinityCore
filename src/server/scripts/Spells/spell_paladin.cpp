@@ -1819,6 +1819,37 @@ class spell_pal_glyph_of_holy_light : public SpellScript
     }
 };
 
+// 85222 - Light of Dawn
+// Heals up to effect 1 injured allies in the radius, the most injured first.
+class spell_pal_light_of_dawn : public SpellScript
+{
+    bool Validate(SpellInfo const* spellInfo) override
+    {
+        return ValidateSpellEffect({ { spellInfo->Id, EFFECT_1 } });
+    }
+
+    void FilterTargets(std::list<WorldObject*>& targets) const
+    {
+        targets.remove_if([](WorldObject const* target)
+        {
+            Unit const* unit = target->ToUnit();
+            return !unit || unit->IsFullHealth();
+        });
+
+        uint32 const maxTargets = uint32(GetEffectInfo(EFFECT_1).CalcValue(GetCaster()));
+        if (targets.size() > maxTargets)
+        {
+            targets.sort(Trinity::Predicates::HealthPctOrderPred());
+            targets.resize(maxTargets);
+        }
+    }
+
+    void Register() override
+    {
+        OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(spell_pal_light_of_dawn::FilterTargets, EFFECT_0, TARGET_UNIT_SRC_AREA_ALLY);
+    }
+};
+
 // 377128 - Golden Path (attached to 26573 - Consecration)
 class spell_pal_golden_path : public AuraScript
 {
@@ -5564,6 +5595,7 @@ void AddSC_paladin_spell_scripts()
     RegisterSpellScript(spell_pal_final_verdict);
     RegisterSpellScript(spell_pal_fist_of_justice);
     RegisterSpellScript(spell_pal_glyph_of_holy_light);
+    RegisterSpellScript(spell_pal_light_of_dawn);
     RegisterSpellScript(spell_pal_golden_path);
     RegisterSpellScript(spell_pal_golden_path_target_selector);
     RegisterSpellScript(spell_pal_grand_crusader);
