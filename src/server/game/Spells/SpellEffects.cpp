@@ -15,6 +15,7 @@
  * with this program. If not, see <http://www.gnu.org/licenses/>.
  */
 
+#include "BotCombatMetrics.h"
 #include "BotEventLog.h"
 #include "Spell.h"
 #include "AccountMgr.h"
@@ -1666,6 +1667,20 @@ void Spell::EffectEnergize()
         default:
             break;
     }
+
+    // Combat metrics: an energize below its client value names the caster's spell modifiers that touch it
+    if (sBotCombatMetrics->IsSpellHitsEnabled() && energizeAmount != int32(effectInfo->BasePoints))
+        if (Player* bot = unitCaster->ToPlayer())
+            if (bot->GetSession() && bot->GetSession()->IsBotSession())
+            {
+                std::string mods;
+                for (AuraType type : { SPELL_AURA_ADD_FLAT_MODIFIER, SPELL_AURA_ADD_PCT_MODIFIER, SPELL_AURA_ADD_FLAT_MODIFIER_BY_SPELL_LABEL, SPELL_AURA_ADD_PCT_MODIFIER_BY_SPELL_LABEL })
+                    for (AuraEffect const* mod : unitCaster->GetAuraEffectsByType(type))
+                        if ((type == SPELL_AURA_ADD_FLAT_MODIFIER || type == SPELL_AURA_ADD_PCT_MODIFIER) ? mod->IsAffectingSpell(m_spellInfo) : m_spellInfo->HasLabel(mod->GetMiscValueB()))
+                            mods += Trinity::StringFormat("{}{}/{}:{}:{}", mods.empty() ? "" : " ", mod->GetId(), uint32(mod->GetEffIndex()), mod->GetMiscValue(), mod->GetAmountAsInt());
+                BotEvent("Combat", "metrics", "energize_mod").Bot(bot).UInt("spell", m_spellInfo->Id).UInt("effect", uint32(effectInfo->EffectIndex))
+                    .Int("base", int32(effectInfo->BasePoints)).Int("amount", energizeAmount).Str("mods", mods).Emit();
+            }
 
     unitCaster->EnergizeBySpell(unitTarget, m_spellInfo, energizeAmount, power);
 }

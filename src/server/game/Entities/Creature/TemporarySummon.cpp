@@ -703,6 +703,12 @@ void Guardian::InitStats(WorldObject* summoner, Milliseconds duration)
     SetReactState(REACT_AGGRESSIVE);
 }
 
+void Guardian::MakeHunterCompanion()
+{
+    m_unitTypeMask |= UNIT_MASK_HUNTER_PET;
+    UpdateAllStats();
+}
+
 void Guardian::InitSummon(WorldObject* summoner)
 {
     TempSummon::InitSummon(summoner);

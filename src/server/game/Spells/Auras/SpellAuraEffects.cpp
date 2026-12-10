@@ -6338,6 +6338,8 @@ void AuraEffect::HandlePeriodicEnergizeAuraTick(Unit* target, Unit* caster) cons
         GetCasterGUID().ToString(), target->GetGUID().ToString(), amount, GetId());
 
     int32 gain = target->ModifyPower(powerType, amount);
+    if (sBotCombatMetrics->IsSpellHitsEnabled())
+        sBotCombatMetrics->OnPowerChange(caster ? caster : target, target, GetId(), int32(powerType), amount, gain, "periodic_energize");
     target->SendPeriodicAuraLog(&pInfo);
 
     if (caster)

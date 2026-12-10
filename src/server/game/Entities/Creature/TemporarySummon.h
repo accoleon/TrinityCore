@@ -164,6 +164,8 @@ class TC_GAME_API Guardian : public Minion
         int32 GetBonusDamage() const { return m_bonusSpellDamage; }
         float GetBonusStatFromOwner(Stats stat) const { return m_statFromOwner[stat]; }
         void SetBonusDamage(int32 damage);
+        // A stabled pet fighting beside the hunter's pet: it takes the hunter pet's attack power from the owner.
+        void MakeHunterCompanion();
         std::string GetDebugInfo() const override;
     protected:
         int32   m_bonusSpellDamage;
