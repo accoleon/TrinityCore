@@ -1064,6 +1064,9 @@ namespace
     /// whole travel budget.
     constexpr uint32 QUEST_WALK_FLIP_FAIL_COUNT = 20;
     constexpr uint32 QUEST_WALK_FLIP_FAIL_MS = 30000;   // inside ROUTED_WALK_STALL_MS: the fail comes before a stall trip
+    /// A step's quest walk BotSteer accepts no leg for (Travel.steer.blocked) on every call for this long does not move the
+    /// bot at all: it is handed to the routed stall handling then, without waiting out ROUTED_WALK_STALL_MS.
+    constexpr uint32 QUEST_WALK_BLOCKED_FIRE_MS = 10000;
 }
 
 namespace BotQuestDetail
@@ -3298,7 +3301,13 @@ bool BotQuestMgr::WatchQuestWalk(Player* bot, State& state, float x, float y, fl
         FailStep(bot, state, 0, STOP_WALK_OSCILLATION, detail);
         return true;
     }
-    if ((restart && !flipOnly) || now - state.QuestWalkBestMs <= ROUTED_WALK_STALL_MS)
+    // Every call of the walk blocked (no leg accepted) since QuestWalkBlockedSinceMs; a hold, a new walk or a leg ends the run.
+    if (!steer.Blocked || held || fresh || rebase)
+        state.QuestWalkBlockedSinceMs = 0;
+    else if (!state.QuestWalkBlockedSinceMs)
+        state.QuestWalkBlockedSinceMs = now ? now : 1;
+    bool const blockedStall = state.QuestWalkBlockedSinceMs && now - state.QuestWalkBlockedSinceMs >= QUEST_WALK_BLOCKED_FIRE_MS;
+    if (!blockedStall && ((restart && !flipOnly) || now - state.QuestWalkBestMs <= ROUTED_WALK_STALL_MS))
     {
         // The watchdog's own state, written when it changes (the executor's rows): held by combat/a cast, progressing,
         // or 5 s without progress.
@@ -3311,7 +3320,8 @@ bool BotQuestMgr::WatchQuestWalk(Player* bot, State& state, float x, float y, fl
         }
         return false;
     }
-    emit("fired", "");
+    emit("fired", blockedStall ? "steer_blocked" : "");
+    state.QuestWalkBlockedSinceMs = 0;
     // The routed stall handling takes the bot from here: a trip from where it stands to the walk's target.
     BotGuideStep const* gstep = state.Route && step < state.Route->Steps.size() ? &state.Route->Steps[step] : nullptr;
     WorldLocation const dest(bot->GetMapId(), x, y, z);

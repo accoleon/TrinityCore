@@ -3843,6 +3843,7 @@ bool BotTravelMgr::UpdateRoutedTrip(Player* bot, BotTravelTrip& trip, BotTravelH
             trip.FlyBlockedWhy.clear();
             trip.FlyBlockedMs = 0;
             trip.FlyBlockedFlights = 0;
+            trip.FlyBlockedOffIsland = false;
             trip.LiquidScanned = false;
             trip.LiquidScannedNear = false;
             trip.LiquidFlights = 0;
@@ -4024,6 +4025,7 @@ bool BotTravelMgr::UpdateRoutedTrip(Player* bot, BotTravelTrip& trip, BotTravelH
                     trip.FlyBlockedMs = now;
                     trip.MountMs = 0;
                     ++trip.LiquidFlights;
+                    trip.FlyBlockedOffIsland = false;
                     trip.FlyToSet = c.Exit;
                     trip.FlyToX = c.ExitX;
                     trip.FlyToY = c.ExitY;
@@ -4058,12 +4060,13 @@ bool BotTravelMgr::UpdateRoutedTrip(Player* bot, BotTravelTrip& trip, BotTravelH
                 .Real("dst_x", x).Real("dst_y", y).Real("dst_z", z).Bool("mounted", bot->IsMounted()).Bool("in_combat", bot->IsInCombat());
             return ev;
         };
-        // Back to the walk after a blocked-walk flight that was not flown; one that was pending from the stall lets the
-        // watchdog fire on the next tick (the exit object / island recovery), not a whole ROUTED_WALK_STALL_MS later.
+        // Back to the walk after a blocked-walk flight that was not flown; one that was pending from the stall, or for a
+        // point the island test found off the bot's navmesh island (no walk reaches it), lets the watchdog fire on the next
+        // tick (the exit object / island recovery), not a whole ROUTED_WALK_STALL_MS later.
         auto flyBlockedGiveUp = [&](char const* outcome, std::string const& detail)
         {
             flyBlockedEvent(outcome).Str("detail", detail).Emit();
-            bool const atStall = trip.FlyBlockedWhy.rfind("stall", 0) == 0;
+            bool const atStall = trip.FlyBlockedWhy.rfind("stall", 0) == 0 || trip.FlyBlockedOffIsland;
             trip.FlyBlocked = 4;
             if (atStall)
                 trip.WalkBestMs = now - ROUTED_WALK_STALL_MS - 1;
@@ -4104,6 +4107,7 @@ bool BotTravelMgr::UpdateRoutedTrip(Player* bot, BotTravelTrip& trip, BotTravelH
             trip.FlyBlocked = 2;
             trip.FlyBlockedMs = now;
             trip.MountMs = 0;
+            trip.FlyBlockedOffIsland = off;
             trip.FlyBlockedWhy = off
                 ? fmt::format("{}: the point is off the bot's navmesh island (searched from the {}: {} nodes)", signal,
                     fwd.R.OffIsland() ? "bot" : "point", fwd.R.OffIsland() ? fwd.R.Searched : rev.R.Searched)
