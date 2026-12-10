@@ -1,0 +1,155 @@
+# Run 42 after: the seven damage specs of the per-hit trace at the lone Raider's Training Dummy (spawn 850249), wing1-tier.stage gear and talents.
+defaults
+  level 90
+  goal none
+
+bot Wgmagehf worgen male mage arcane
+  spec arcane
+  .bots give Wgmagehf 271564 1 0 6652;12846;13440;13692;13696;13698 0
+  .bots give Wgmagehf 268265 1 0 6652;12838;13333;13668;13987 1
+  .bots give Wgmagehf 271562 1 0 6652;12846;13694;13697 2
+  .bots give Wgmagehf 271567 1 0 6652;12846;13690;13698 4
+  .bots give Wgmagehf 272237 1 0 6652;12842;13662;13696 5
+  .bots give Wgmagehf 271563 1 0 6652;12846;13334;13693;13698 6
+  .bots give Wgmagehf 272232 1 0 6652;12842;13662 7
+  .bots give Wgmagehf 272238 1 0 6652;12846;13662;13696 8
+  .bots give Wgmagehf 271565 1 0 1574;6652;12846;13691;13697 9
+  .bots give Wgmagehf 251148 1 0 6652;12699;12845;13440;13668 10
+  .bots give Wgmagehf 272150 1 0 6652;12843;13668 11
+  .bots give Wgmagehf 250215 1 0 6652;12699;12846;13440 12
+  .bots give Wgmagehf 270164 1 0 6652;12846;13333 13
+  .bots give Wgmagehf 272225 1 0 6652;12842;13662 14
+  .bots give Wgmagehf 272266 1 0 6652;12846 15
+  .bots give Wgmagehf 272275 1 0 6652;12846 16
+  at 0 -8749 358.5 101.4
+  .bots teleport Wgmagehf -8749 358.5 101.4 0
+  .bots target Wgmagehf victim spawn 850249
+
+bot Keelorhf voidelf male mage frost
+  spec frost
+  .bots give Keelorhf 271564 1 0 6652;12846;13440;13692;13696;13698 0
+  .bots give Keelorhf 268265 1 0 6652;12838;13333;13668;13987 1
+  .bots give Keelorhf 271562 1 0 6652;12846;13694;13697 2
+  .bots give Keelorhf 271567 1 0 6652;12846;13690;13698 4
+  .bots give Keelorhf 272237 1 0 6652;12842;13662;13696 5
+  .bots give Keelorhf 271563 1 0 6652;12846;13334;13693;13698 6
+  .bots give Keelorhf 272232 1 0 6652;12842;13662 7
+  .bots give Keelorhf 272238 1 0 6652;12846;13662;13696 8
+  .bots give Keelorhf 271565 1 0 1574;6652;12846;13691;13697 9
+  .bots give Keelorhf 251148 1 0 6652;12699;12845;13440;13668 10
+  .bots give Keelorhf 272150 1 0 6652;12843;13668 11
+  .bots give Keelorhf 250215 1 0 6652;12699;12846;13440 12
+  .bots give Keelorhf 270164 1 0 6652;12846;13333 13
+  .bots give Keelorhf 272225 1 0 6652;12842;13662 14
+  .bots give Keelorhf 272266 1 0 6652;12846 15
+  .bots give Keelorhf 272275 1 0 6652;12846 16
+  at 0 -8749 358.5 101.4
+  .bots teleport Keelorhf -8749 358.5 101.4 0
+  .bots target Keelorhf victim spawn 850249
+
+bot Yveshf human male warlock affliction
+  spec affliction
+  .bots give Yveshf 271546 1 0 6652;12846;13692;13696;13698 0
+  .bots give Yveshf 272228 1 0 6652;12845;13668 1
+  .bots give Yveshf 271544 1 0 1558;6652;12841;13694;13697 2
+  .bots give Yveshf 271549 1 0 1574;6652;12846;13690;13698 4
+  .bots give Yveshf 272237 1 0 6652;12842;13662;13696 5
+  .bots give Yveshf 271545 1 0 1574;6652;12846;13693;13698 6
+  .bots give Yveshf 272232 1 0 6652;12838;13662 7
+  .bots give Yveshf 272238 1 0 6652;12842;13662;13696 8
+  .bots give Yveshf 271547 1 0 6652;12842;13691;13697 9
+  .bots give Yveshf 272150 1 0 6652;12846;13668 10
+  .bots give Yveshf 251513 1 0 8960;12214;12497;13667;13751;13836;14001 11
+  .bots give Yveshf 251792 1 0 6652;12846 12
+  .bots give Yveshf 274493 1 0 6652;12844 13
+  .bots give Yveshf 272226 1 0 6652;12846;13662 14
+  .bots give Yveshf 272266 1 0 6652;12846 15
+  .bots give Yveshf 272275 1 0 6652;12846 16
+  at 0 -8749 358.5 101.4
+  .bots teleport Yveshf -8749 358.5 101.4 0
+  .bots target Yveshf victim spawn 850249
+
+bot Wgwarrhf worgen male warrior arms
+  spec arms
+  .bots give Wgwarrhf 271456 1 0 6652;12838;13333;13692;13696;13698 0
+  .bots give Wgwarrhf 272229 1 0 6652;12846;13668 1
+  .bots give Wgwarrhf 271454 1 0 6652;12845;13694;13697 2
+  .bots give Wgwarrhf 271459 1 0 6652;12846;13440;13690;13698 4
+  .bots give Wgwarrhf 272261 1 0 6652;12841;13662;13696 5
+  .bots give Wgwarrhf 271455 1 0 1561;6652;12838;13333;13693;13698;13708 6
+  .bots give Wgwarrhf 237828 1 0 8790;8960;12214;12384;12497;13667;13751;13836;14001 7
+  .bots give Wgwarrhf 272262 1 0 6652;12843;13662;13696 8
+  .bots give Wgwarrhf 271457 1 0 6652;12846;13691;13697 9
+  .bots give Wgwarrhf 252258 1 0 6652;12699;12846;13440;13668 10
+  .bots give Wgwarrhf 273792 1 0 6652;12699;12849;13440;13668 11
+  .bots give Wgwarrhf 273796 1 0 6652;12699;12846;13440 12
+  .bots give Wgwarrhf 273796 1 0 42;12699;12850;13440 13
+  .bots give Wgwarrhf 275523 1 0 6652;12833;13662 14
+  .bots give Wgwarrhf 237846 1 0 8790;8960;12214;12497;13667;13751;13771;13836;14004 15
+  at 0 -8749 358.5 101.4
+  .bots teleport Wgwarrhf -8749 358.5 101.4 0
+  .bots target Wgwarrhf victim spawn 850249
+
+bot Kevynhf human male hunter beastmastery
+  spec beastmastery
+  .bots give Kevynhf 271492 1 0 6652;12846;13440;13692;13696;13698 0
+  .bots give Kevynhf 272229 1 0 6652;12846;13668 1
+  .bots give Kevynhf 271490 1 0 6652;12846;13694;13697 2
+  .bots give Kevynhf 271495 1 0 6652;12846;13690;13698 4
+  .bots give Kevynhf 272253 1 0 6652;12844;13662;13696 5
+  .bots give Kevynhf 271491 1 0 6652;12846;13693;13698 6
+  .bots give Kevynhf 272248 1 0 6652;12846;13662 7
+  .bots give Kevynhf 272254 1 0 6652;12846;13662;13696 8
+  .bots give Kevynhf 271493 1 0 6652;12846;13691;13697 9
+  .bots give Kevynhf 272147 1 0 6652;12846;13668 10
+  .bots give Kevynhf 272148 1 0 6652;12842;13668 11
+  .bots give Kevynhf 274493 1 0 6652;12842 12
+  .bots give Kevynhf 251785 1 0 6652;12842 13
+  .bots give Kevynhf 271487 1 0 1571;6652;12845 14
+  .bots give Kevynhf 272278 1 0 6652;12846 15
+  at 0 -8749 358.5 101.4
+  .bots teleport Kevynhf -8749 358.5 101.4 0
+  .bots target Kevynhf victim spawn 850249
+
+bot Argyllhf dwarf male shaman elemental
+  spec elemental
+  .bots give Argyllhf 271483 1 0 1561;6652;12842;13440;13692;13696;13698 0
+  .bots give Argyllhf 272229 1 0 6652;12844;13668 1
+  .bots give Argyllhf 271481 1 0 6652;12846;13694;13697 2
+  .bots give Argyllhf 271486 1 0 6652;12846;13690;13698 4
+  .bots give Argyllhf 272253 1 0 6652;12845;13662;13696 5
+  .bots give Argyllhf 271482 1 0 6652;12843;13334;13693;13698 6
+  .bots give Argyllhf 272248 1 0 6652;12846;13662 7
+  .bots give Argyllhf 272254 1 0 6652;12844;13662;13696 8
+  .bots give Argyllhf 271484 1 0 6652;12844;13691;13697 9
+  .bots give Argyllhf 272147 1 0 6652;12844;13668 10
+  .bots give Argyllhf 272148 1 0 6652;12842;13668 11
+  .bots give Argyllhf 270167 1 0 6652;12844;13333 12
+  .bots give Argyllhf 274495 1 0 6652;12843 13
+  .bots give Argyllhf 251190 1 0 6652;12699;12844;13440;13662 14
+  .bots give Argyllhf 272266 1 0 6652;12846 15
+  .bots give Argyllhf 272276 1 0 6652;12846 16
+  at 0 -8749 358.5 101.4
+  .bots teleport Argyllhf -8749 358.5 101.4 0
+  .bots target Argyllhf victim spawn 850249
+
+bot Gunnarhf human male paladin retribution
+  spec retribution
+  .bots give Gunnarhf 271465 1 0 6652;12846;13692;13696;13698 0
+  .bots give Gunnarhf 272229 1 0 6652;12846;13668 1
+  .bots give Gunnarhf 271463 1 0 6652;12846;13694;13697 2
+  .bots give Gunnarhf 271468 1 0 6652;12846;13690;13698 4
+  .bots give Gunnarhf 272261 1 0 6652;12846;13662;13696 5
+  .bots give Gunnarhf 271464 1 0 6652;12846;13693;13698 6
+  .bots give Gunnarhf 272256 1 0 6652;12846;13662 7
+  .bots give Gunnarhf 272262 1 0 6652;12846;13662;13696 8
+  .bots give Gunnarhf 271466 1 0 6652;12846;13691;13697 9
+  .bots give Gunnarhf 272150 1 0 6652;12842;13668 10
+  .bots give Gunnarhf 272149 1 0 6652;12846;13668 11
+  .bots give Gunnarhf 274493 1 0 6652;12846 12
+  .bots give Gunnarhf 265657 1 0 6652;12846 13
+  .bots give Gunnarhf 272225 1 0 6652;12843;13662 14
+  .bots give Gunnarhf 237846 1 0 8791;12214;12497;12715;13751;13836;14004 15
+  at 0 -8749 358.5 101.4
+  .bots teleport Gunnarhf -8749 358.5 101.4 0
+  .bots target Gunnarhf victim spawn 850249

@@ -23,3 +23,17 @@ for n in DUMMY:
     d += [''] + [rename(l, ds) for l in blocks[n]]
     d += ['  at 0 -8749 358.5 101.4', f'  .bots teleport {n}{ds} -8749 358.5 101.4 0', f'  .bots target {n}{ds} victim spawn 850249']
 open(f'{out}/dummy-hit.stage', 'w').write('\n'.join(d) + '\n')
+
+# The same seven bots again under fresh names for an after window, and once more on the Hero upgrade track: each
+# Champion track bonus (12834-12846) replaced by the Hero track bonus the same steps up (12842-12854), the track the
+# Warcraft Logs raid finder players of this encounter wear (bonus 12854/12856 at item level 334-341).
+def hero(l):
+    return re.sub(r'\b(128(3[4-9]|4[0-6]))\b', lambda m: str(int(m.group(1)) + 8), l) if '.bots give' in l else l
+for tag, suf, fn in (('after', 'hf', lambda l: l), ('hero', 'hh', hero)):
+    d = [f'# Run 42 {tag}: the seven damage specs of the per-hit trace at the lone Raider\'s Training Dummy (spawn 850249)'
+         + (', Hero upgrade track gear.' if tag == 'hero' else ', wing1-tier.stage gear and talents.'),
+         'defaults', '  level 90', '  goal none']
+    for n in DUMMY:
+        d += [''] + [fn(rename(l, suf)) for l in blocks[n]]
+        d += ['  at 0 -8749 358.5 101.4', f'  .bots teleport {n}{suf} -8749 358.5 101.4 0', f'  .bots target {n}{suf} victim spawn 850249']
+    open(f'{out}/dummy-{tag}.stage', 'w').write('\n'.join(d) + '\n')
