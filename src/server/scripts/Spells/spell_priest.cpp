@@ -2050,7 +2050,7 @@ class spell_pri_power_infusion : public SpellScript
     {
         Unit* caster = GetCaster();
         Unit* target = GetHitUnit();
-        if (!target || target == caster || IsTriggered())
+        if (!target || target == caster || GetSpell()->IsTriggered())
             return;
         AuraEffect const* twins = caster->GetAuraEffect(SPELL_PRIEST_TWINS_OF_THE_SUN_PRIESTESS, EFFECT_0);
         if (!twins)
