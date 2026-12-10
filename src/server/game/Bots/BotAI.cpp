@@ -1034,8 +1034,9 @@ void BotAI::UpdateAI(uint32 diff)
             // so a hazard escape that consumed this tick is not stomped by the
             // puller's own chase.
             {
+                // The target of an encounter's walk-out cast is not walked back into its victim's reach by the run's chase.
                 BotCastSiteScope const castSite(BotCastSite::Dungeon);
-                sBotDungeonMgr->UpdateBot(me, diff, _hazardAvoidActive);
+                sBotDungeonMgr->UpdateBot(me, diff, _hazardAvoidActive || _encounterWalkOut);
             }
 
             // The *strategy* owns the out-of-melee rule now.
@@ -13004,7 +13005,9 @@ void BotAI::EncounterMoveTo(float x, float y, float z, char const* why)
     // Round the no-go disk and the fight's ground hazards; a waypoint under the bot is no walk (`StandWalkDest`).
     StandWalkDest(me, tx, ty, z);
     bool const samePoint = std::hypot(tx - _encounterMoveX, ty - _encounterMoveY) < 1.0f;
-    if (me->isMoving() && _encounterMoveMs)
+    // A move of this layer still under way is not re-issued at once; one another layer replaced (a chase) is.
+    bool const oursActive = _encounterMoveGen && me->GetMotionMaster()->GetCurrentMovementGenerator(MOTION_SLOT_ACTIVE) == _encounterMoveGen;
+    if (me->isMoving() && _encounterMoveMs && oursActive)
     {
         uint32 const since = getMSTimeDiff(_encounterMoveMs, now);
         if (since < (samePoint ? 1500u : 400u))
