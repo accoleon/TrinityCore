@@ -1,0 +1,32 @@
+Dummy damage share % (180 s, level 90 Raider's Training Dummy, spawn 850249) against Warcraft Logs raid finder, the ten
+lowest-ranked players of the spec (wcl-ulatek-*-low.txt, wcl-nekzali-*-low.txt). "fixed" marks a mechanic this run adds.
+
+Affliction (before Yvesdmya, after Yvesdmyb, after2 Yvesdmyc, after3 Yvesdmyd = final build)
+spell                           before  after3  Ula'tek  Nek'zali  |after3-Ula'tek|  fixed
+1259790 Unstable Affliction       44.6    11.4     16.8      17.9      5.4             shard source (Shadow Bolt shard, Agony shards)
+449826  Wicked Reaping             0.0    11.0      6.1       6.4      4.9             fixed
+1278047 Wrath of Nathreza (Desperate Soul, WCL line 1262094)
+                                   0.0     9.7      6.1       6.3      3.6             fixed
+449801  Demonic Soul               0.0     2.2      5.3       5.5      3.1             fixed
+450538  Soul Anathema              0.0     3.1      2.7       3.2      0.4             fixed
+48181   Haunt                     11.9    10.5     11.5      10.8      1.0
+980     Agony                     12.9     9.7     11.4      10.2      1.7
+146739  Corruption                13.1    11.0      9.2       8.1      1.8
+686     Shadow Bolt               15.1    28.3      3.8       4.6     24.5             (filler; retail splits it with Drain Soul 4.1-5.4 and Malefic Grasp 1.8-4.8)
+205180  Darkglare / 1257065 Dark Harvest
+                                   0.0     0.0     3.9/4.0   4.0/3.4                   not cast: strike_hazard gate (BotRotationMgrTick.cpp:4859) on the second dummy
+UA casts/min                     19.33    7.00      8.70     12.77
+dps                              40565   50720
+
+Beast Mastery (before Kevyndmya, after Kevyndmyb)
+spell                           before  after   Ula'tek  Nek'zali  |after-Ula'tek|  fixed
+321538  Bloodshed (pet)            0.0    10.6      7.1       9.6      3.5             fixed
+344572  Bestial Wrath (pet)        0.0     2.6      2.8       3.0      0.2             fixed
+201754  Stomp (pet)                0.0     1.6      4.3       5.7      2.7             fixed
+217200  Barbed Shot               38.3    31.6     14.1      16.6     17.5
+75      Auto Shot                 30.8    30.0      6.8       6.9     23.2
+83381   Kill Command (pet)         8.3     7.2     15.5      17.3      8.3             (Animal Companion's second Kill Command 1232922 and pet line 883 missing)
+193455  Cobra Shot                12.9     8.6     10.0      13.2      1.4
+17253   Bite (pet)                 7.5     5.9      0.7       -
+1264355 Wild Thrash (pet)          2.3     1.9      2.4       0.6      0.5
+dps                              27268   33217

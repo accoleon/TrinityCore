@@ -1,0 +1,26 @@
+Yvesdmya (guid 91): 40565 dps over 180 s from the first dummy hit; 134 casts, 44.7/min
+    entry caster          spell      damage share%  hits crits     mean casts/min
+        0 Yvesdmya      1259790     3252913   44.6   129    18    25216     19.33
+        0 Yvesdmya          686     1100258   15.1    54    10    20375     18.00
+        0 Yvesdmya       146739      956136   13.1   175    30     5464      0.00
+        0 Yvesdmya          980      943025   12.9   132    24     7144      3.33
+        0 Yvesdmya        48181      869049   11.9    10     1    86905      3.33
+        0 Yvesdmya       453176      174208    2.4    29     6     6007      0.00
+        0 Yvesdmya          172        3966    0.1     1     0     3966      0.33
+     1860 Bargak           3716        2080    0.0    77     3       27          
+  pets and summons (all their hits): Bargak 1860 0.0%
+  casts without own damage: 104773x1
+  refused: 
+
+Kevyndmya (guid 92): 27268 dps over 180 s from the first dummy hit; 112 casts, 37.3/min
+    entry caster          spell      damage share%  hits crits     mean casts/min
+        0 Kevyndmya      217200     1877717   38.3   130    40    14444      4.67
+        0 Kevyndmya          75     1513711   30.8    75    19    20183      0.00
+        0 Kevyndmya      193455      632149   12.9    26     9    24313      8.67
+    42717 Wolf            83381      405000    8.3    30     0    13500          
+    42717 Wolf            17253      367296    7.5    44     4     8348          
+    42717 Wolf          1264355      112440    2.3    15     0     7496          
+  pets and summons (all their hits): Wolf 42717 18.0%
+  casts without own damage: 34026x31, 136x17, 1264359x17, 19574x6, 109304x1
+  refused: 185358 (-> 193455):SPELL_FAILED_NO_POWERx35, 34026:SPELL_FAILED_NO_POWERx20, 1264359:SPELL_FAILED_NO_POWERx18
+
