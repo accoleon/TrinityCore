@@ -12052,10 +12052,10 @@ Unit* BotAI::EncounterSpreadPick()
         return rest && IsAssistTargetInReach(rest) ? rest : nullptr;
 
     // An add within a dealer's reach plus this short walk is one the dealer reaches before the add has walked far; an
-    // add further away is left to the dealers nearer it. A melee dealer's walk is short: it meets an add coming at it
-    // and does not cross the room.
+    // add further away is left to the dealers nearer it. A melee dealer meets an add coming at it on its own side of the
+    // home, out where the casters break the barrier, and does not cross the room.
     constexpr float SpreadWalkYd = 12.0f;
-    constexpr float SpreadMeleeWalkYd = 15.0f;
+    constexpr float SpreadMeleeWalkYd = 30.0f;
     auto const takeYdOf = [&](Player* dealer)
     {
         CombatPosture const posture = ResolveCombatPosture(dealer);

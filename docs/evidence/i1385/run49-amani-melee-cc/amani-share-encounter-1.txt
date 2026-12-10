@@ -1,0 +1,48 @@
+encounter 1: damage to Restless Amani 36617321
+role        share%  retail%
+ranged        69.5     46.2
+melee         16.3     24.3
+pet/other      7.7     13.1
+tank           3.2      5.4
+healer         3.4      2.8
+
+per player (name, role, share%)
+  Wgmagemv       ranged      11.2
+  Gregorymv      ranged      10.9
+  Keelormv       ranged       8.9
+  Sarsammv       ranged       7.3
+  Argyllmv       ranged       6.3
+  Yvesmv         ranged       5.8
+  Kevynmv        ranged       5.7
+  Joelmv         ranged       5.5
+  Wgdruidmv      ranged       5.2
+  Wgwarrmv       melee        3.5
+  Argyllmv       pet/other    3.2
+  Gunnarmv       melee        3.0
+  Benesmv        melee        2.9
+  Kozalmv        ranged       2.6
+  Halseymv       tank         2.3
+  Hrwarrmv       melee        2.3
+  Andersmv       melee        2.2
+  Kevynmv        pet/other    1.9
+  Wghuntmv       melee        1.8
+  Agdemmv        pet/other    1.7
+  Agdemmv        healer       1.6
+  Elrondmv       tank         0.9
+  Korbanmv       healer       0.8
+  Morgrenmv      pet/other    0.5
+  Jaysonmv       healer       0.4
+  Maddoxmv       melee        0.4
+  Fanleymv       healer       0.3
+  Wghuntmv       pet/other    0.3
+  Morgrenmv      melee        0.2
+  Zenetmv        healer       0.2
+
+crowd control cast at Restless Amani (rotation cast_verified / cast_unverified rows with an Amani target)
+  Curse of Exhaustion    Joelmv         cast_verified    5
+  Curse of Exhaustion    Yvesmv         cast_verified    3
+  Entangling Roots       Sarsammv       cast_verified    11
+  Entangling Roots       Wgdruidmv      cast_verified    8
+  Hammer of Justice      Benesmv        cast_verified    1
+  Storm Bolt             Wgwarrmv       cast_verified    2
+per spell: {'Curse of Exhaustion': 8, 'Entangling Roots': 19, 'Hammer of Justice': 1, 'Storm Bolt': 2}
