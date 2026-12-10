@@ -409,6 +409,13 @@ namespace Ritual
     static constexpr uint32 WaveSize = 3;                // wave mobs alive per participant
     static constexpr uint32 EmptyResetMs = 30000;
     static constexpr uint32 ImperatusRespawnMs = 15000;
+    // Imperatus' health is sized to the participants: a lone player faces this share of it, each further participant
+    // adds ImperatusHealthPctPerParticipant, up to the full health.
+    static constexpr uint32 ImperatusHealthPctAlone = 40;
+    static constexpr uint32 ImperatusHealthPctPerParticipant = 20;
+    // A player empowered by Sun's Ember deals this share of its damage to Imperatus and takes this share of his.
+    static constexpr uint32 EmberDamageToImperatusPct = 200;
+    static constexpr uint32 EmberDamageFromImperatusPct = 50;
     static constexpr uint32 SceneFallbackMs = 60000;     // the teleport when no client completes the Sunwell scene
     static constexpr uint32 LiadrinGossipMenu = 38691;   // option 0 (132924) 'Nothing will get past me!'
 }
@@ -607,7 +614,13 @@ private:
             if (TempSummon* imperatus = me->SummonCreature(Creatures::Imperatus, Ritual::ImperatusSpawn, TEMPSUMMON_CORPSE_TIMED_DESPAWN, 30s))
             {
                 _imperatus = imperatus->GetGUID();
-                TC_LOG_INFO("scripts.quel_danas", "Sunwell ritual: the bar is full, Imperatus {} appears", _imperatus.ToString());
+                uint32 const healthPct = std::min<uint32>(100, Ritual::ImperatusHealthPctAlone
+                    + Ritual::ImperatusHealthPctPerParticipant * uint32(_participants.size() - 1));
+                imperatus->SetStatPctModifier(UNIT_MOD_HEALTH, TOTAL_PCT, healthPct / 100.0f);
+                imperatus->UpdateMaxHealth();
+                imperatus->SetFullHealth();
+                TC_LOG_INFO("scripts.quel_danas", "Sunwell ritual: the bar is full, Imperatus {} appears ({} participants, {}% health = {})",
+                    _imperatus.ToString(), _participants.size(), healthPct, imperatus->GetMaxHealth());
             }
         }
     }
@@ -668,14 +681,36 @@ private:
     uint32 _imperatusTimer = 0;
 };
 
-// 244088 - Imperatus: summoned by the ritual; his aggro line.
+// Imperatus: summoned by the ritual, his health sized to its participants; his aggro line. Sun's Ember's
+// empowerment (a dummy aura) is the fight's: an empowered player, its pets included, deals Imperatus more
+// damage and takes less from him.
 struct npc_quel_danas_imperatus : public ScriptedAI
 {
     npc_quel_danas_imperatus(Creature* creature) : ScriptedAI(creature) { }
 
-    void JustEngagedWith(Unit* /*who*/) override
+    static bool IsEmpowered(Unit* unit)
+    {
+        Player* player = unit ? unit->GetCharmerOrOwnerPlayerOrPlayerItself() : nullptr;
+        return player && player->HasAura(Spells::SunsEmberBuff);
+    }
+
+    void JustEngagedWith(Unit* who) override
     {
         Talk(0);
+        TC_LOG_INFO("scripts.quel_danas", "Sunwell ritual: Imperatus engages {} (health {}, empowered by Sun's Ember {})",
+            who ? who->GetGUID().ToString() : "nobody", me->GetMaxHealth(), IsEmpowered(who));
+    }
+
+    void DamageTaken(Unit* attacker, uint32& damage, DamageEffectType /*damageType*/, SpellInfo const* /*spellInfo*/) override
+    {
+        if (IsEmpowered(attacker))
+            damage = uint32(uint64(damage) * Ritual::EmberDamageToImperatusPct / 100);
+    }
+
+    void DamageDealt(Unit* victim, uint32& damage, DamageEffectType /*damageType*/) override
+    {
+        if (IsEmpowered(victim))
+            damage = uint32(uint64(damage) * Ritual::EmberDamageFromImperatusPct / 100);
     }
 };
 
