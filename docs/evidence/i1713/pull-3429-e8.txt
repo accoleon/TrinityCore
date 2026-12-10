@@ -1,0 +1,443 @@
+encounter 8: The Coiled Altar (3429), Raid Finder, map 3004, kill, 3:53 (233.0 s), group 25, started 2026-12-10 06:13:21 PST
+
+Damage done
+player     spec                   role     ilvl  bot    amount     dps  share%  active%  cast/min  deaths  ref_dps  vs_ref  ref_share%  ref_n
+Hrwarrce   Warrior-Fury           dps     326.9  bot  50741240  217743    11.2     90.6      65.7       0    64155    3.39         3.4     13
+Argyllce   Shaman-Elemental       dps     327.1  bot  34197399  146749     7.5     77.6     106.3       0    97090    1.51         4.5     19
+Wgmagece   Mage-Arcane            dps     328.6  bot  33722513  144711     7.4     82.0      39.4       0   125025    1.16         5.4     47
+Andersce   Monk-Windwalker        dps     329.3  bot  32335304  138758     7.1     89.7      48.4       0    90047    1.54         3.8     14
+Wgwarrce   Warrior-Arms           dps     330.8  bot  29052560  124671     6.4     93.7      52.5       0   126606    0.98         5.7     29
+Yvesce     Warlock-Affliction     dps     328.4  bot  23961650  102825     5.3     78.3     113.3       0    86425    1.19         4.4      8
+Keelorce   Mage-Frost             dps     331.2  bot  23215600   99624     5.1     93.5      48.7       0    97118    1.03         4.7     30
+Joelce     Warlock-Affliction     dps     328.4  bot  22730316   97541     5.0     77.3     110.7       0    86425    1.13         4.4      8
+Benesce    Paladin-Retribution    dps     328.2  bot  22443437   96310     4.9     85.6     100.7       0   125762    0.77         6.0     53
+Gunnarce   Paladin-Retribution    dps     328.2  bot  21404518   91852     4.7     85.8     101.4       0   125762    0.73         6.0     53
+Sarsamce   Druid-Balance          dps     329.9  bot  19039148   81702     4.2     94.3      59.0       0    69478    1.18         3.3     22
+Gregoryce  Hunter-Marksmanship    dps     330.1  bot  19000033   81534     4.2     89.5     178.9       0   128905    0.63         5.8     16
+Wgdruidce  Druid-Balance          dps     329.9  bot  18957028   81349     4.2     93.6      64.9       0    69478    1.17         3.3     22
+Maddoxce   Rogue-Outlaw           dps     327.5  bot  17136734   73538     3.8     93.6      56.6       0    78294    0.94         4.5      5
+Kozalce    Evoker-Devastation     dps     328.5  bot  13633119   58503     3.0     89.9      39.4       0   166105    0.35         6.1      5
+Kevynce    Hunter-BeastMastery    dps     328.4  bot  12901213   55362     2.8     62.7      51.8       0   111422    0.50         4.7     59
+Halseyce   Warrior-Protection     tank    328.4  bot  12445699   53407     2.7     89.2      69.0       0    59890    0.89         2.7      8
+Morgrence  DeathKnight-Unholy     dps     327.5  bot  11588435   49729     2.5     67.5      99.9       0    93133    0.53         4.3     24
+Wghuntce   Hunter-Survival        dps     327.3  bot  10332568   44340     2.3     85.4      68.0       0   137259    0.32         6.3     10
+Elrondce   DemonHunter-Vengeance  tank    326.3  bot   5149055   22096     1.1     93.7     130.0       0    41673    0.53         2.2     10
+Agdemce    Shaman-Restoration     healer  328.4  bot   4304093   18470     0.9     86.9      65.7       0    14182    1.30         0.7     30
+Fanleyce   Paladin-Holy           healer  327.1  bot   4244089   18212     0.9     98.6      94.0       0    10940    1.66         0.5     26
+Jaysonce   Monk-Mistweaver        healer  327.5  bot   4073567   17481     0.9     69.9      48.7       0    20649    0.85         1.1     12
+Korbance   Priest-Discipline      healer  331.1  bot   3983145   17093     0.9     82.7     354.5       0    21887    0.78         1.0      8
+Zenetce    Evoker-Preservation    healer  329.9  bot   3962896   17006     0.9     79.6      39.7       0     4787    3.55         0.2      9
+
+Healing done
+player     spec                   role     ilvl    amount     hps  share%  overheal%  ref_hps  vs_ref  ref_share%  ref_ovh%  ref_n
+Fanleyce   Paladin-Holy           healer  327.1  54414578  233506    42.4       46.4   104359    2.24        14.5      46.5     26
+Jaysonce   Monk-Mistweaver        healer  327.5  22047204   94610    17.2       26.7    89063    1.06        12.8      33.2     12
+Korbance   Priest-Discipline      healer  331.1  19500561   83682    15.2       43.3   110226    0.76        15.9      43.3      8
+Agdemce    Shaman-Restoration     healer  328.4  14668655   62947    11.4       16.1   114893    0.55        16.0      29.6     34
+Zenetce    Evoker-Preservation    healer  329.9  10136851   43500     7.9       33.6   100315    0.43        13.9      41.2      9
+Morgrence  DeathKnight-Unholy     dps     327.5   1959354    8408     1.5        0.0     7380    1.14         1.0      57.4     24
+Halseyce   Warrior-Protection     tank    328.4   1438430    6173     1.1        4.3    12523    0.49         1.8      27.0      8
+Andersce   Monk-Windwalker        dps     329.3    703883    3021     0.5        1.8     5971    0.51         0.8      31.8     14
+Keelorce   Mage-Frost             dps     331.2    687498    2950     0.5                5877    0.50         0.9       3.9     29
+Wgwarrce   Warrior-Arms           dps     330.8    602531    2586     0.5       21.4     8596    0.30         1.3      24.7     29
+Wgdruidce  Druid-Balance          dps     329.9    577102    2476     0.4       29.9     1568    1.58         0.2      28.4     20
+Elrondce   DemonHunter-Vengeance  tank    326.3    491005    2107     0.4       82.2    26968    0.08         3.9      49.5     10
+Sarsamce   Druid-Balance          dps     329.9    385243    1653     0.3       54.0     1568    1.05         0.2      28.4     20
+Joelce     Warlock-Affliction     dps     328.4    215823     926     0.2       23.1     9377    0.10         1.3      11.8      8
+Yvesce     Warlock-Affliction     dps     328.4    156331     671     0.1       28.5     9377    0.07         1.3      11.8      8
+Gunnarce   Paladin-Retribution    dps     328.2    147134     631     0.1        8.6     7348    0.09         1.1      28.8     53
+Benesce    Paladin-Retribution    dps     328.2     92472     397     0.1       26.7     7348    0.05         1.1      28.8     53
+Hrwarrce   Warrior-Fury           dps     326.9     20236      87     0.0        0.0     7201    0.01         1.0      37.7     14
+
+Damage taken by player
+player     role     amount  absorbed   dtps  deaths
+Halseyce   tank    7186250   2081088  30838       0
+Maddoxce   dps     6108763   1260661  26214       0
+Gunnarce   dps     5991888   1350639  25713       0
+Benesce    dps     5915524   1512487  25385       0
+Yvesce     dps     5714688    282500  24523       0
+Morgrence  dps     5575469   2503446  23926       0
+Wgwarrce   dps     5372590   1206895  23055       0
+Joelce     dps     5347943    559170  22949       0
+Wghuntce   dps     5318066    793828  22821       0
+Fanleyce   healer  5252499    967030  22540       0
+Wgdruidce  dps     5158085    387390  22135       0
+Hrwarrce   dps     5057533   1123252  21703       0
+Korbance   healer  5055567    548475  21695       0
+Kevynce    dps     5014429    335461  21518       0
+Zenetce    healer  4986091    784554  21397       0
+Kozalce    dps     4967540   1041034  21317       0
+Sarsamce   dps     4930071    289918  21156       0
+Argyllce   dps     4859642    799935  20854       0
+Andersce   dps     4804114   1369722  20616       0
+Jaysonce   healer  4679950   1291719  20083       0
+Gregoryce  dps     4672973    584677  20053       0
+Agdemce    healer  4665903    716185  20022       0
+Wgmagece   dps     4507702    503521  19344       0
+Keelorce   dps     4400250   1730262  18883       0
+Elrondce   tank    4019250   1247175  17248       0
+
+Damage taken by ability (top 10)
+  spell  ability                    attacker              amount  share%  absorbed  hits  max_hit  victims
+1288635  Dreadful Presence          Hex Lord Malacrass  39196566    30.3   7076715   786    64583       25
+1282408  Coalesced Venom            entry 264005        38699227    29.9  12133839  7090     6340       25
+1287722  Spirit Erasure             Hex Lord Malacrass  30193764    23.3   2940840  1149    31514       25
+1299838  Venom Rupture              entry 264005         5719982     4.4    519239   241    26855       25
+1285017  Axegrinder                 Axegrinder           3958382     3.1    806398   193    26738       11
+1282512  Fangs of the Coiled Altar  Zul'jan              3172916     2.4     48074   168    33064       25
+1307184  Dread Bolt                 Hex Lord Malacrass   2259206     1.7    455908    46    77610       10
+      0  Melee                      Zul'jan              2223081     1.7    600981    24   287997        1
+1299684  Sever                      Zul'jan              2032281     1.6    426939     7   370754        7
+      0  Melee                      entry 261218         1536542     1.2    131970   123    31752       11
+
+Spells (top 10 per player)
+player     kind    source        spell  name                          amount  share%  hits  crit%     avg  casts  ref_share%  ref_used%
+Agdemce    damage               285452  Lava Burst                   2589215    60.2    25  100.0  103569
+Agdemce    damage               188196  Lightning Bolt                937069    21.8    11   27.3   85188     11        10.8       66.7
+Agdemce    damage               188389  Flame Shock                   770381    17.9   142   26.1    5425               10.0       96.7
+Agdemce    damage                    0  Melee                           7428     0.2    12   16.7     619
+Agdemce    heal                  73921  Healing Rain                 4567455    31.1   618   29.4    7391     96        29.0       97.1
+Agdemce    heal                   1064  Chain Heal                   4327041    29.5   128   27.3   33805     26        23.3       97.1
+Agdemce    heal                  61295  Riptide                      3152700    21.5   336   29.2    9383     33         7.5       79.4
+Agdemce    heal    pet 3527      52042  Healing Stream Totem         1323109     9.0   157   18.5    8427
+Agdemce    heal                  77472  Healing Wave                  623719     4.3    10   20.0   62372     10
+Agdemce    absorb              1300642  Condensation                  524388     3.6    80    0.0    6555
+Yvesce     damage              1259790  Unstable Affliction          6103110    25.5   179   36.3   34096     50        17.7       87.5
+Yvesce     damage               445474  Wither                       4602136    19.2   287   39.4   16035
+Yvesce     damage                  980  Agony                        3781998    15.8   204   31.9   18539     14        14.0      100.0
+Yvesce     damage               445736  Blackened Soul               2455082    10.2   117   30.8   20984
+Yvesce     damage              1278047  Wrath of Nathreza            2269607     9.5    16   31.2  141850                0.0       25.0
+Yvesce     damage                48181  Haunt                        1617688     6.8    13   23.1  124438     13        11.2      100.0
+Yvesce     damage                  686  Shadow Bolt                  1260238     5.3    56   25.0   22504     57         0.0       12.5
+Yvesce     damage              1261153  Malefic Grasp                 914340     3.8    46   23.9   19877     18         0.0       12.5
+Yvesce     damage              1257065  Dark Harvest                  330994     1.4     8    0.0   41374
+Yvesce     damage               446285  Malevolence                   320440     1.3     4   50.0   80110
+Sarsamce   damage               194153  Starfire                     9736107    51.1   136   39.0   71589    119        14.2       59.1
+Sarsamce   damage                78674  Starsurge                    6065047    31.9    50   32.0  121301     51        27.1       95.5
+Sarsamce   damage               164812  Moonfire                     2207419    11.6   204   25.5   10821
+Sarsamce   damage               202497  Shooting Stars                395223     2.1    28   25.0   14115     28         8.4       77.3
+Sarsamce   damage               394047  Goldrinn's Fang               320111     1.7    13   23.1   24624
+Sarsamce   damage               164815  Sunfire                       315241     1.7    37   32.4    8520                7.5       54.5
+Sarsamce   heal                 474683  Aessina's Renewal             385243   100.0     8    0.0   48155                0.0       20.0
+Halseyce   damage                 6572  Revenge                      4061752    32.6   120   30.8   33848    107        10.4       62.5
+Halseyce   damage               236282  Devastator                   1828623    14.7   186   25.8    9831                9.7      100.0
+Halseyce   damage                23922  Shield Slam                  1646491    13.2    36   38.9   45736     36        18.5      100.0
+Halseyce   damage               435222  Thunder Blast                1197853     9.6    25   28.0   47914     21
+Halseyce   damage               260798  Execute                       980091     7.9    21    9.5   46671
+Halseyce   damage                    0  Melee                         978184     7.9   186   31.2    5259
+Halseyce   damage               435791  Lightning Strike              764539     6.1    29   31.0   26363                7.8       75.0
+Halseyce   damage              1300690  Bloody Rebuke                 556058     4.5    66   27.3    8425
+Halseyce   damage               385954  Shield Charge                 428191     3.4     6   16.7   71365
+Halseyce   damage                57755  Heroic Throw                    2828     0.0     2    0.0    1414      1
+Fanleyce   damage                25912  Holy Shock                   1336746    31.5    42   45.2   31827
+Fanleyce   damage               431380  Dawnlight                     774903    18.3    57   33.3   13595
+Fanleyce   damage               275773  Judgment                      763420    18.0    21   38.1   36353     22        23.0       96.2
+Fanleyce   damage              1241413  Hammer of Wrath               649370    15.3     7   71.4   92767      7         4.5       53.8
+Fanleyce   damage               415091  Shield of the Righteous       416761     9.8    14   42.9   29769     11         0.0       46.2
+Fanleyce   damage                    0  Melee                         184001     4.3    74   29.7    2486
+Fanleyce   damage                81297  Consecration                  118888     2.8   143   21.0     831    138
+Fanleyce   heal                  85222  Light of Dawn               27809893    51.1  1434    0.0   19393     39        15.6       73.1
+Fanleyce   heal                  53652  Beacon of Light             16573933    30.5  1419    0.0   11680               15.2       96.2
+Fanleyce   heal                  25914  Holy Shock                   3542125     6.5    33   39.4  107337
+Kevynce    damage               217200  Barbed Shot                  3588371    27.8   153   51.6   23453     18        14.7       96.6
+Kevynce    damage                   75  Auto Shot                    2538200    19.7    92   37.0   27589      3         8.4       71.2
+Kevynce    damage               193455  Cobra Shot                   1855884    14.4    34   76.5   54585     34         9.7       81.4
+Kevynce    damage  pet 42717    321538  Bloodshed                    1579461    12.2    60    0.0   26324
+Kevynce    damage  pet 42717     83381  Kill Command                  979761     7.6    24   41.7   40823
+Kevynce    damage  pet 42717   1264355  Wild Thrash                   616354     4.8    19   26.3   32440
+Kevynce    damage  pet 42717     17253  Bite                          616219     4.8    42   33.3   14672     48
+Kevynce    damage  pet 42717    344572  Bestial Wrath                 518710     4.0     7   28.6   74101
+Kevynce    damage  pet 42717    201754  Stomp                         372378     2.9    25   48.0   14895
+Kevynce    damage  pet 42717         0  Melee                         235875     1.8    61   47.5    3867
+Jaysonce   damage               468179  Rushing Wind Kick            2428842    59.6    35   31.4   69395                0.0       16.7
+Jaysonce   damage               457917  Courage of the White Tiger    568048    13.9    16   12.5   35503                7.0       66.7
+Jaysonce   damage               443038  Celestial Conduit             441637    10.8    15   33.3   29442
+Jaysonce   damage               228649  Blackout Kick                 222894     5.5    15   33.3   14860
+Jaysonce   damage                    0  Melee                         187159     4.6    26   26.9    7198
+Jaysonce   damage               100780  Tiger Palm                    157294     3.9    17   23.5    9253     18         0.0       41.7
+Jaysonce   damage               100784  Blackout Kick                  67693     1.7     5   20.0   13539      5         9.1       66.7
+Jaysonce   absorb              1260681  Chi Cocoon                   4701901    21.3   337    0.0   13952
+Jaysonce   heal                 388615  Restoral                     3362042    15.2    33   39.4  101880      1
+Jaysonce   heal                 119611  Renewing Mist                3230963    14.7   762   28.1    4240                0.0        8.3
+Hrwarrce   damage               335098  Crushing Blow                7548264    14.9    48   58.3  157256
+Hrwarrce   damage                    0  Melee                        4783512     9.4   330   25.8   14495
+Hrwarrce   damage                96103  Raging Blow                  4574738     9.0    39   48.7  117301
+Hrwarrce   damage               335100  Crushing Blow                3976034     7.8    48   60.4   82834
+Hrwarrce   damage               445579  Slayer's Strike              3427567     6.8    35   37.1   97930                9.3       69.2
+Hrwarrce   damage               201363  Rampage                      3219705     6.3   134   47.8   24028
+Hrwarrce   damage               201364  Rampage                      2821443     5.6   138   44.9   20445
+Hrwarrce   damage               280849  Execute                      2796737     5.5    33   54.5   84750
+Hrwarrce   damage               446005  Reap the Storm               2707773     5.3    26   42.3  104145
+Hrwarrce   damage               184709  Rampage                      2569833     5.1   139   49.6   18488
+Morgrence  damage  pet 237409        0  Melee                        5775461    49.8   473   40.2   12210
+Morgrence  damage                    0  Melee                        2257870    19.5   148   37.2   15256
+Morgrence  damage              1240996  Dread Plague                  587223     5.1    85   36.5    6909                7.6       70.8
+Morgrence  damage              1242172  Necrotic Coil                 503746     4.3    25   24.0   20150
+Morgrence  damage                47632  Death Coil                    462145     4.0    21   38.1   22007                0.0       45.8
+Morgrence  damage  pet 26125         0  Melee                         443210     3.8   101   44.6    4388
+Morgrence  damage                55090  Scourge Strike                368194     3.2    31   22.6   11877     31         0.0       37.5
+Morgrence  damage               191587  Virulent Plague               276437     2.4    97   36.1    2850                0.0       33.3
+Morgrence  damage               433895  Vampiric Strike               261075     2.3     9   22.2   29008      9
+Morgrence  damage              1242178  Necrotic Coil                 191986     1.7    25   48.0    7679
+Zenetce    damage               361500  Living Flame                 2093537    52.8    20   55.0  104677
+Zenetce    damage               356995  Disintegrate                 1326640    33.5    44   31.8   30151     11        10.0       66.7
+Zenetce    damage               357209  Fire Breath                   511536    12.9    38   26.3   13461
+Zenetce    damage               362969  Azure Strike                   22892     0.6     1  100.0   22892      1         0.0       11.1
+Zenetce    damage                    0  Melee                           8291     0.2    10   20.0     829
+Zenetce    heal                 355941  Dream Breath                 4781566    47.2   684    0.0    6991
+Zenetce    heal                 361509  Living Flame                 2468336    24.4    30   36.7   82278
+Zenetce    heal                 355916  Emerald Blossom               911103     9.0    54   37.0   16872     13
+Zenetce    heal                 361195  Verdant Embrace               681440     6.7     5    0.0  136288                0.0       22.2
+Zenetce    heal                 363534  Rewind                        525811     5.2   138    0.0    3810      1         0.0       11.1
+Kozalce    damage               356995  Disintegrate                 6900627    50.6   216   38.4   31947     44        44.5      100.0
+Kozalce    damage               434481  Bombardments                 1692435    12.4    58   25.9   29180                7.4       80.0
+Kozalce    damage               361500  Living Flame                 1570500    11.5    57   24.6   27553
+Kozalce    damage               359077  Eternity Surge               1440489    10.6    37   32.4   38932
+Kozalce    damage              1265804  Shattering Star              1072023     7.9    37   29.7   28974
+Kozalce    damage               357209  Fire Breath                   840905     6.2   119   32.8    7066
+Kozalce    damage               362969  Azure Strike                  116140     0.9     3   33.3   38713      3
+Wgwarrce   damage               260798  Execute                      6200057    21.3    52   69.2  119232
+Wgwarrce   damage               445579  Slayer's Strike              4130480    14.2    53   41.5   77934               10.2       93.1
+Wgwarrce   damage                12294  Mortal Strike                3998152    13.8    47   53.2   85067     41        17.9      100.0
+Wgwarrce   damage                    0  Melee                        2927154    10.1   109   46.8   26855
+Wgwarrce   damage                 7384  Overpower                    2860740     9.8    44   50.0   65017     40         0.0       41.4
+Wgwarrce   damage              1269383  Heroic Strike                2464089     8.5    27   40.7   91263     23         0.0       24.1
+Wgwarrce   damage               446005  Reap the Storm               2006963     6.9    28   46.4   71677                0.0       20.7
+Wgwarrce   damage                50622  Bladestorm                   1378545     4.7    44   47.7   31331
+Wgwarrce   damage               262115  Deep Wounds                   943643     3.2   181   34.8    5213                0.0       10.3
+Wgwarrce   damage                 1464  Slam                          914138     3.1    20   50.0   45707     19
+Wghuntce   damage               186270  Raptor Strike                2472483    23.9    77   32.5   32110     77        20.1      100.0
+Wghuntce   damage  pet 42722    259277  Kill Command                 2261197    21.9    55   20.0   41113
+Wghuntce   damage                    0  Melee                        1936047    18.7   104   22.1   18616
+Wghuntce   damage              1261215  Boomstick                    1180589    11.4    23   34.8   51330                0.0       40.0
+Wghuntce   damage               265157  Wildfire Bomb                 850657     8.2    21   33.3   40507
+Wghuntce   damage               269747  Wildfire Bomb                 539747     5.2   116   29.3    4653
+Wghuntce   damage  pet 42722     17253  Bite                          447995     4.3    54   35.2    8296     58
+Wghuntce   damage              1266081  Moonlight Chakram             335446     3.2    21   23.8   15974
+Wghuntce   damage  pet 42722         0  Melee                         280489     2.7    80   27.5    3506
+Wghuntce   damage               193265  Hatchet Toss                   27918     0.3     2   50.0   13959      2
+Wgdruidce  damage               194153  Starfire                     8812812    46.5   128   40.6   68850    113        14.2       59.1
+Wgdruidce  damage                78674  Starsurge                    5251315    27.7    52   15.4  100987     52        27.1       95.5
+Wgdruidce  damage               164812  Moonfire                     2225004    11.7   206   24.3   10801
+Wgdruidce  damage               164815  Sunfire                      1544859     8.1   197   28.4    7842                7.5       54.5
+Wgdruidce  damage               202497  Shooting Stars                771388     4.1    49   20.4   15743     49         8.4       77.3
+Wgdruidce  damage               394047  Goldrinn's Fang               351650     1.9    13   30.8   27050
+Wgdruidce  heal                 474683  Aessina's Renewal             577102   100.0     8    0.0   72138                0.0       20.0
+Wgmagece   damage                 7268  Arcane Missiles              9578389    28.4   272   23.5   35215               33.4      100.0
+Wgmagece   damage              1295924  Prismatic Bolt               8279461    24.6    24   16.7  344978     24        15.4      100.0
+Wgmagece   damage                44425  Arcane Barrage               4829700    14.3    42   28.6  114993     40        21.1      100.0
+Wgmagece   damage               210833  Touch of the Magi            3557472    10.5     6    0.0  592912                6.4       63.8
+Wgmagece   damage                30451  Arcane Blast                 3518768    10.4    39   25.6   90225     39         7.7       63.8
+Wgmagece   damage               153640  Arcane Orb                   1457648     4.3    57   22.8   25573
+Wgmagece   damage               449569  Meteorite                     896256     2.7   121   24.0    7407                5.7       61.7
+Wgmagece   damage              1295939  Prismatic Bolt                605070     1.8     4   25.0  151268
+Wgmagece   damage               450461  Pyroblast                     423962     1.3    29    0.0   14619
+Wgmagece   damage               450499  Arcane Barrage                260790     0.8    19    0.0   13726
+Andersce   damage               117418  Fists of Fury               10053533    31.1   163   35.6   61678
+Andersce   damage               185099  Rising Sun Kick              4679553    14.5    38   50.0  123146
+Andersce   damage               451839  Dual Threat                  2684367     8.3    25   56.0  107375                8.2       64.3
+Andersce   damage               107270  Spinning Crane Kick          2580400     8.0    54   33.3   47785                0.0       28.6
+Andersce   damage               100780  Tiger Palm                   1754306     5.4    52   34.6   33737     53         0.0       21.4
+Andersce   damage               100784  Blackout Kick                1529591     4.7    34   38.2   44988     34         8.3       64.3
+Andersce   damage               322109  Touch of Death               1323686     4.1     2    0.0  661843      2         0.0       14.3
+Andersce   damage               158221  Whirling Dragon Punch        1203562     3.7    33   30.3   36472
+Andersce   damage                    0  Melee                        1191363     3.7    70   42.9   17019
+Andersce   damage               468179  Rushing Wind Kick            1010404     3.1     3  100.0  336801                0.0       14.3
+Argyllce   damage               117014  Elemental Blast             10313360    30.2    41   51.2  251545     26        17.9       89.5
+Argyllce   damage               188196  Lightning Bolt               5616217    16.4    80   50.0   70203     80        17.4      100.0
+Argyllce   damage               285452  Lava Burst                   4082151    11.9    59  100.0   69189
+Argyllce   damage  pet 221177   447419  Lava Burst                   3398962     9.9   159  100.0   21377
+Argyllce   damage               120588  Elemental Blast Overload     3183934     9.3    29   55.2  109791
+Argyllce   damage               188389  Flame Shock                  2055671     6.0   207   54.6    9931                0.0       42.1
+Argyllce   damage                45284  Lightning Bolt Overload      1564487     4.6   101   65.3   15490
+Argyllce   damage               285466  Lava Burst Overload          1306799     3.8    58  100.0   22531
+Argyllce   damage               170379  Earthen Rage                  550166     1.6   110   46.4    5002
+Argyllce   damage  pet 61029     57984  Fire Blast                    477700     1.4    11   27.3   43427     12
+Joelce     damage              1259790  Unstable Affliction          5227335    23.0   167   33.5   31301     45        17.7       87.5
+Joelce     damage               445474  Wither                       3993574    17.6   272   35.3   14682
+Joelce     damage                  980  Agony                        3858138    17.0   206   40.8   18729     14        14.0      100.0
+Joelce     damage               445736  Blackened Soul               2278173    10.0   112   32.1   20341
+Joelce     damage              1278047  Wrath of Nathreza            2105357     9.3    14   42.9  150383                0.0       25.0
+Joelce     damage                48181  Haunt                        1937746     8.5    13   53.8  149057     13        11.2      100.0
+Joelce     damage                  686  Shadow Bolt                  1408392     6.2    59   32.2   23871     61         0.0       12.5
+Joelce     damage              1261153  Malefic Grasp                 683803     3.0    36   38.9   18995     15         0.0       12.5
+Joelce     damage              1257065  Dark Harvest                  544152     2.4    11   27.3   49468
+Joelce     damage               446285  Malevolence                   401271     1.8     4   75.0  100318
+Gunnarce   damage               383328  Final Verdict                5516841    25.8    75   44.0   73558     76        17.6      100.0
+Gunnarce   damage               431380  Dawnlight                    3747265    17.5   167   39.5   22439
+Gunnarce   damage               408385  Crusading Strikes            3177262    14.8   162   46.3   19613                9.0       83.0
+Gunnarce   damage              1306923  Divine Arbiter               2018932     9.4    19   10.5  106260                0.0       49.1
+Gunnarce   damage               184575  Blade of Justice             1416984     6.6    47   44.7   30149     47        14.4       98.1
+Gunnarce   damage               383346  Expurgation                  1254048     5.9   119   29.4   10538     57
+Gunnarce   damage                20271  Judgment                     1219590     5.7    23   30.4   53026     22         0.0        1.9
+Gunnarce   damage                24275  Hammer of Wrath              1071855     5.0    17   58.8   63050     14         0.0        3.8
+Gunnarce   damage                53385  Divine Storm                  847979     4.0    24   29.2   35332     17         0.0       22.6
+Gunnarce   damage               255937  Wake of Ashes                 248888     1.2     8   25.0   31111      8
+Korbance   damage                  585  Smite                        1233193    31.0    80   11.2   15415     80        13.0       75.0
+Korbance   damage                47666  Penance                      1026575    25.8   102   25.5   10064
+Korbance   damage               447448  Entropic Rift                 684208    17.2   211   21.3    3243    211
+Korbance   damage                 8092  Mind Blast                    632307    15.9    13    7.7   48639     13         1.4       50.0
+Korbance   damage                  589  Shadow Word: Pain             326145     8.2    98   22.4    3328      7         9.9       87.5
+Korbance   damage                32379  Shadow Word: Death             80717     2.0     1    0.0   80717      1
+Korbance   absorb              1253593  Void Shield                 11853546    60.8  1591    0.0    7450     10        21.8      100.0
+Korbance   heal                  81751  Atonement                    2699550    13.8   849    0.0    3180    937        42.6      100.0
+Korbance   absorb                   17  Power Word: Shield           2544758    13.0   234    0.0   10875     26         0.0       25.0
+Korbance   heal                 194509  Power Word: Radiance         1711884     8.8    70   47.1   24455     14         8.1      100.0
+Elrondce   damage                    0  Melee                        1547342    30.1   208   33.2    7439
+Elrondce   damage               228478  Soul Cleave                   917099    17.8    70   27.1   13101
+Elrondce   damage               225919  Fracture                      545686    10.6    60   31.7    9095
+Elrondce   damage               225921  Fracture                      491338     9.5    60   23.3    8189
+Elrondce   damage               258922  Immolation Aura               471968     9.2   186   39.8    2537
+Elrondce   damage               389860  Sigil of Spite                373255     7.2     5    0.0   74651      4
+Elrondce   damage               212105  Fel Devastation               337791     6.6    75   32.0    4504
+Elrondce   damage               204598  Sigil of Flame                267539     5.2    42   31.0    6370      8
+Elrondce   damage               213243  Felblade                      159670     3.1    15   33.3   10645
+Elrondce   damage               346665  Throw Glaive                   37367     0.7    19   31.6    1967
+Keelorce   damage              1246949  Shatter                     11310773    48.7   708   36.6   15976               26.3      100.0
+Keelorce   damage               228600  Glacial Spike                4555378    19.6    18   33.3  253077
+Keelorce   damage               205021  Ray of Frost                 4231697    18.2    40   30.0  105792      5        11.7       83.3
+Keelorce   damage               228598  Ice Lance                    3117752    13.4   154   28.6   20245
+Keelorce   absorb                11426  Ice Barrier                   687498   100.0    22    0.0   31250      2        91.4       89.7
+Maddoxce   damage                86392  Main Gauche                  5321052    31.1   287   40.8   18540               14.7       80.0
+Maddoxce   damage                 2098  Dispatch                     3655412    21.3    76   44.7   48098     76        12.7      100.0
+Maddoxce   damage                    0  Melee                        3054631    17.8   318   48.1    9606
+Maddoxce   damage               185763  Pistol Shot                  2578796    15.0   132   61.4   19536     44         8.9       80.0
+Maddoxce   damage               193315  Sinister Strike              1000326     5.8    80   48.8   12504     81         0.0       20.0
+Maddoxce   damage               315341  Between the Eyes              816561     4.8     6   83.3  136094      6        11.4       80.0
+Maddoxce   damage               197834  Sinister Strike               523874     3.1    44   38.6   11906
+Maddoxce   damage                 8680  Wound Poison                  186082     1.1   260   38.5     716
+Benesce    damage               383328  Final Verdict                5174132    23.1    76   35.5   68081     77        17.6      100.0
+Benesce    damage               431380  Dawnlight                    4070372    18.1   175   37.1   23259
+Benesce    damage               408385  Crusading Strikes            3025021    13.5   163   39.3   18558                9.0       83.0
+Benesce    damage              1306923  Divine Arbiter               2361700    10.5    18   33.3  131206                0.0       49.1
+Benesce    damage                24275  Hammer of Wrath              1621107     7.2    24   66.7   67546     19         0.0        3.8
+Benesce    damage                20271  Judgment                     1388048     6.2    23   39.1   60350     23         0.0        1.9
+Benesce    damage               383346  Expurgation                  1309556     5.8   117   38.5   11193     51
+Benesce    damage               184575  Blade of Justice             1202937     5.4    44   31.8   27339     44        14.4       98.1
+Benesce    damage                53385  Divine Storm                  920442     4.1    23   39.1   40019     15         0.0       22.6
+Benesce    damage               255937  Wake of Ashes                 321818     1.4     8   62.5   40227      8
+Gregoryce  damage                19434  Aimed Shot                   3735270    19.7    29   62.1  128802     29        20.1       93.8
+Gregoryce  damage               185358  Arcane Shot                  3681244    19.4    67   49.3   54944     68         0.0       43.8
+Gregoryce  damage                   75  Auto Shot                    3157628    16.6    88   72.7   35882      3         0.0       37.5
+Gregoryce  damage               257045  Rapid Fire                   2763406    14.5   148   55.4   18672    148        13.4      100.0
+Gregoryce  damage               212431  Explosive Shot               1971108    10.4    37   56.8   53273      8        11.7       87.5
+Gregoryce  damage                53351  Kill Shot                    1230424     6.5     9   77.8  136714      9
+Gregoryce  damage               269576  Master Marksman              1146414     6.0    52    0.0   22046    171         2.4       50.0
+Gregoryce  damage                56641  Steady Shot                  1051520     5.5    22   40.9   47796     22         0.0        6.2
+Gregoryce  damage  pet 42717     17253  Bite                          151581     0.8    38   63.2    3989     42
+Gregoryce  damage  pet 42717         0  Melee                         111438     0.6    59   66.1    1889
+
+Deaths
+no rows
+
+Encounter notes (boss script lines, raid cooldowns)
+t     key           value  text
+0:00  cooldown   288613.0  Gregoryce (dps) Trueshot
+0:00  cooldown    31884.0  Benesce (dps) Avenging Wrath
+0:00  cooldown    80353.0  Keelorce (dps) Time Warp
+0:00  cooldown    31884.0  Gunnarce (dps) Avenging Wrath
+0:00  cooldown   375087.0  Kozalce (dps) Dragonrage
+0:00  cooldown    19574.0  Kevynce (dps) Bestial Wrath
+0:00  cooldown     1719.0  Hrwarrce (dps) Recklessness
+0:00  cooldown   102560.0  Wgdruidce (dps) Incarnation: Chosen of Elune
+0:00  cooldown   102560.0  Sarsamce (dps) Incarnation: Chosen of Elune
+0:01  cooldown   205180.0  Joelce (dps) Summon Darkglare
+0:01  cooldown   205180.0  Yvesce (dps) Summon Darkglare
+0:01  cooldown   107574.0  Halseyce (tank) Avatar
+0:01  cooldown   370553.0  Kozalce (dps) Tip the Scales
+0:01  cooldown   114050.0  Argyllce (dps) Ascendance
+0:06  cooldown   443028.0  Jaysonce (healer) Celestial Conduit
+0:17  cooldown  1249625.0  Andersce (dps) Zenith
+0:17  cooldown    13750.0  Maddoxce (dps) Adrenaline Rush
+0:19  cooldown   107574.0  Wgwarrce (dps) Avatar
+0:20  cooldown    42650.0  Morgrence (dps) Army of the Dead
+0:20  cooldown   123904.0  Andersce (dps) Invoke Xuen, the White Tiger
+0:20  cooldown   446035.0  Hrwarrce (dps) Bladestorm
+0:21  cooldown    51690.0  Maddoxce (dps) Killing Spree
+0:21  cooldown   443028.0  Andersce (dps) Celestial Conduit
+0:21  cooldown   446035.0  Wgwarrce (dps) Bladestorm
+0:22  cooldown  1250646.0  Wghuntce (dps) Takedown
+0:26  cooldown   365350.0  Wgmagece (dps) Arcane Surge
+0:30  cooldown    19574.0  Kevynce (dps) Bestial Wrath
+0:37  cooldown     1719.0  Hrwarrce (dps) Recklessness
+0:46  cooldown      633.0  Fanleyce (healer) Lay on Hands
+0:53  cooldown   322109.0  Andersce (dps) Touch of Death
+0:57  cooldown   107574.0  Halseyce (tank) Avatar
+1:00  cooldown    31884.0  Benesce (dps) Avenging Wrath
+1:00  cooldown    31884.0  Gunnarce (dps) Avenging Wrath
+1:00  cooldown    19574.0  Kevynce (dps) Bestial Wrath
+1:05  cooldown    98008.0  Agdemce (healer) Spirit Link Totem
+1:15  cooldown    79206.0  Argyllce (dps) Spiritwalker's Grace
+1:17  cooldown   102560.0  Wgdruidce (dps) Incarnation: Chosen of Elune
+1:17  cooldown   102560.0  Sarsamce (dps) Incarnation: Chosen of Elune
+1:22  cooldown     1719.0  Hrwarrce (dps) Recklessness
+1:30  cooldown    19574.0  Kevynce (dps) Bestial Wrath
+1:36  cooldown   443028.0  Jaysonce (healer) Celestial Conduit
+1:39  cooldown  1277933.0  Maddoxce (dps) Preparation
+1:47  cooldown  1249625.0  Andersce (dps) Zenith
+1:50  cooldown   107574.0  Wgwarrce (dps) Avatar
+1:50  cooldown    42650.0  Morgrence (dps) Army of the Dead
+1:51  cooldown   123904.0  Andersce (dps) Invoke Xuen, the White Tiger
+1:52  cooldown   443028.0  Andersce (dps) Celestial Conduit
+1:52  cooldown   446035.0  Wgwarrce (dps) Bladestorm
+1:53  cooldown  1250646.0  Wghuntce (dps) Takedown
+1:58  cooldown   365350.0  Wgmagece (dps) Arcane Surge
+1:59  cooldown    31884.0  Fanleyce (healer) Avenging Wrath
+2:00  cooldown   288613.0  Gregoryce (dps) Trueshot
+2:00  cooldown    31884.0  Gunnarce (dps) Avenging Wrath
+2:00  cooldown    31884.0  Benesce (dps) Avenging Wrath
+2:01  cooldown   205180.0  Joelce (dps) Summon Darkglare
+2:01  cooldown    19574.0  Kevynce (dps) Bestial Wrath
+2:01  cooldown   375087.0  Kozalce (dps) Dragonrage
+2:02  cooldown   107574.0  Halseyce (tank) Avatar
+2:02  cooldown   114050.0  Argyllce (dps) Ascendance
+2:05  cooldown     1719.0  Hrwarrce (dps) Recklessness
+2:07  cooldown   446035.0  Hrwarrce (dps) Bladestorm
+2:07  cooldown   205180.0  Yvesce (dps) Summon Darkglare
+2:23  cooldown   322109.0  Andersce (dps) Touch of Death
+2:24  cooldown   370553.0  Kozalce (dps) Tip the Scales
+2:31  cooldown    19574.0  Kevynce (dps) Bestial Wrath
+2:35  cooldown   388615.0  Jaysonce (healer) Restoral
+2:41  cooldown    79206.0  Argyllce (dps) Spiritwalker's Grace
+2:42  cooldown   363534.0  Zenetce (healer) Rewind
+2:49  cooldown    31821.0  Fanleyce (healer) Aura Mastery
+2:49  cooldown     1719.0  Hrwarrce (dps) Recklessness
+3:00  cooldown    31884.0  Benesce (dps) Avenging Wrath
+3:00  cooldown    31884.0  Gunnarce (dps) Avenging Wrath
+3:01  cooldown    19574.0  Kevynce (dps) Bestial Wrath
+3:02  cooldown   107574.0  Halseyce (tank) Avatar
+3:04  cooldown    51690.0  Maddoxce (dps) Killing Spree
+3:17  cooldown   443028.0  Jaysonce (healer) Celestial Conduit
+3:17  cooldown  1249625.0  Andersce (dps) Zenith
+3:17  cooldown   102560.0  Sarsamce (dps) Incarnation: Chosen of Elune
+3:17  cooldown    13750.0  Maddoxce (dps) Adrenaline Rush
+3:17  cooldown   102560.0  Wgdruidce (dps) Incarnation: Chosen of Elune
+3:19  cooldown     1719.0  Hrwarrce (dps) Recklessness
+3:20  cooldown   107574.0  Wgwarrce (dps) Avatar
+3:21  cooldown   123904.0  Andersce (dps) Invoke Xuen, the White Tiger
+3:21  cooldown    42650.0  Morgrence (dps) Army of the Dead
+3:22  cooldown   443028.0  Andersce (dps) Celestial Conduit
+3:23  cooldown   446035.0  Wgwarrce (dps) Bladestorm
+3:23  cooldown  1250646.0  Wghuntce (dps) Takedown
+3:31  cooldown   365350.0  Wgmagece (dps) Arcane Surge
+3:31  cooldown    19574.0  Kevynce (dps) Bestial Wrath
+3:37  cooldown   446035.0  Hrwarrce (dps) Bladestorm
+3:51  cooldown     1719.0  Hrwarrce (dps) Recklessness
+
+Encounter note counts
+key        n
+cooldown  91
+
+Targets
+ entry  name                max_health  health_lost  damage_all  damage_players  players%  all/lost  killed
+257911  Zul'jan              132120536    132120536   344834576       320015331      92.8       2.6       1
+259854  Hex Lord Malacrass   109720784    109720784   196509899       134540028      68.5       1.8       1
+260474  Axegrinder              185262       185262      185262               0       0.0       1.0       1
+260474  Axegrinder              185262       185262      185262               0       0.0       1.0       1
+260474  Axegrinder              185262       185262      185262               0       0.0       1.0       1
+260474  Axegrinder              185262       185262      185262               0       0.0       1.0       1
+260474  Axegrinder              185262       185262      185262               0       0.0       1.0       1
+
+check: health lost over the targets 242767630, damage_all 542270785, damage_players 454555359; player damage rows (amount only, absorbs and overkill excluded) 454555359
+reference: Warcraft Logs encounter 3429 difficulty 1, 30 kill fights; 2 live queries, 91 cached; 1.0 points
+(times PST (America/Los_Angeles; --utc for UTC); the rows: tools/telemetry/telemetry i1713 encounter 8 --json)
