@@ -653,7 +653,44 @@ namespace HunterBeastMastery
     static constexpr uint32 CobraShot = 193455;
     static constexpr uint32 BarbedShot = 217200;
     static constexpr uint32 ScentOfBlood = 193532;
+    static constexpr uint32 KillCommand = 34026;
+    static constexpr uint32 WarOrders = 393933;
+    static constexpr uint32 PackTactics = 321014;
+    static constexpr uint32 PackTacticsFocus = 1282660;
+    static constexpr uint32 SerpentineStrikes = 468701;
+    static constexpr uint32 SerpentineStrikesFocus = 1282710;
 }
+
+// 193455 - Cobra Shot: effect 2 shortens Kill Command's recharge by its value in seconds; with Serpentine Strikes a
+// critical Cobra Shot refunds 1282710's Focus.
+class spell_hun_cobra_shot : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ HunterBeastMastery::KillCommand, HunterBeastMastery::SerpentineStrikesFocus });
+    }
+
+    void HandleKillCommandCooldown(SpellEffIndex /*effIndex*/) const
+    {
+        HunterTierSet::ReduceCooldown(GetCaster(), HunterBeastMastery::KillCommand, Milliseconds(int64(GetEffectValue() * 1000.0)));
+    }
+
+    void HandleSerpentineStrikes() const
+    {
+        Unit* caster = GetCaster();
+        if (IsHitCrit() && GetHitUnit() == GetExplTargetUnit() && caster->HasAura(HunterBeastMastery::SerpentineStrikes))
+            caster->CastSpell(caster, HunterBeastMastery::SerpentineStrikesFocus, CastSpellExtraArgsInit{
+                .TriggerFlags = TRIGGERED_FULL_MASK,
+                .TriggeringSpell = GetSpell()
+            });
+    }
+
+    void Register() override
+    {
+        OnEffectHit += SpellEffectFn(spell_hun_cobra_shot::HandleKillCommandCooldown, EFFECT_2, SPELL_EFFECT_DUMMY);
+        AfterHit += SpellHitFn(spell_hun_cobra_shot::HandleSerpentineStrikes);
+    }
+};
 
 // 469880 - Barbed Scales: Cobra Shot shortens Barbed Shot's recharge by effect 0 milliseconds.
 class spell_hun_barbed_scales : public AuraScript
@@ -2368,6 +2405,17 @@ class spell_hun_barbed_shot : public SpellScript
             .TriggeringSpell = GetSpell()
         });
 
+        // Pack Tactics: the shot also grants 1282660's Focus at once.
+        if (caster->HasAura(HunterBeastMastery::PackTactics))
+            caster->CastSpell(caster, HunterBeastMastery::PackTacticsFocus, CastSpellExtraArgsInit{
+                .TriggerFlags = TRIGGERED_FULL_MASK,
+                .TriggeringSpell = GetSpell()
+            });
+
+        // War Orders: applying Barbed Shot shortens Kill Command's recharge by effect 2 milliseconds.
+        if (AuraEffect const* warOrders = caster->GetAuraEffect(HunterBeastMastery::WarOrders, EFFECT_2))
+            HunterTierSet::ReduceCooldown(caster, HunterBeastMastery::KillCommand, Milliseconds(warOrders->GetAmountAsInt()));
+
         // Stomp: the pet stomps the ground around itself.
         if (caster->HasAura(SPELL_HUNTER_STOMP_TALENT))
         {
@@ -2724,6 +2772,7 @@ void AddSC_hunter_spell_scripts()
     RegisterSpellScriptWithArgs(spell_hun_kill_command, "spell_hun_kill_command_survival", SPELL_HUNTER_KILL_COMMAND_SURVIVAL_DAMAGE);
     RegisterSpellScriptWithArgs(spell_hun_kill_command, "spell_hun_bloodshed", SPELL_HUNTER_BLOODSHED_PET);
     RegisterSpellScript(spell_hun_barbed_shot);
+    RegisterSpellScript(spell_hun_cobra_shot);
     RegisterSpellScript(spell_hun_stomp_tier_set);
     RegisterSpellScript(spell_hun_cobra_shot_tier_set);
     RegisterSpellScript(spell_hun_boomstick_tier_set);

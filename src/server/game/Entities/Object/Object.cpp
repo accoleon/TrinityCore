@@ -1674,7 +1674,8 @@ Player* WorldObject::GetSpellModOwner() const
     if (GetTypeId() == TYPEID_UNIT)
     {
         Creature const* creature = ToCreature();
-        if (creature->IsPet() || creature->IsTotem())
+        // a hunter's stabled companion (UNIT_MASK_HUNTER_PET on a guardian) takes the hunter's spell modifiers like the pet
+        if (creature->IsPet() || creature->IsTotem() || creature->IsHunterPet())
         {
             if (Unit* owner = creature->GetOwner())
                 return owner->ToPlayer();
