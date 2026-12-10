@@ -663,8 +663,8 @@ private:
     void SampleEncounterStand();
     /// While the boss carries the encounter's shield aura, the marked priority add a tank fights instead; nullptr else.
     Unit* EncounterShieldedTankPick(uint8* iconOut);
-    /// The encounter's spread add this damage dealer takes (the dealers in guid order over the adds nearest the boss's
-    /// home first) while the boss carries no shield aura; nullptr else.
+    /// The encounter's spread add this damage dealer takes (each add, the first expected at the boss's home first, takes
+    /// the dealers nearest it), or the boss when no add needs it; nullptr while the boss's shield holds and no add needs it.
     Unit* EncounterSpreadPick();
     /// The walking add this damage dealer last took from `EncounterSpreadPick`, and until when it keeps it.
     ObjectGuid _spreadHeld;
