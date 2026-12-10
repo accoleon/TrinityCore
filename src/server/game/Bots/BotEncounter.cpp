@@ -1210,11 +1210,26 @@ std::vector<uint32> TacticAbilities(Player const* bot, Tactic verb)
 
 Unit* TacticTargetFor(Player* bot, Policy const& policy, Creature* boss, TacticRule const& rule, float reachYd)
 {
+    // A knockback pushes the add straight away from the bot: only a bot nearer the boss's home than the add, on its way
+    // in, pushes it back out, never toward the home.
+    auto const pushesOut = [&](Unit* unit)
+    {
+        if (rule.Verb != Tactic::Knockback || !boss)
+            return true;
+        Position const home = boss->GetHomePosition();
+        float const pushX = unit->GetPositionX() - bot->GetPositionX();
+        float const pushY = unit->GetPositionY() - bot->GetPositionY();
+        float const outX = unit->GetPositionX() - home.GetPositionX();
+        float const outY = unit->GetPositionY() - home.GetPositionY();
+        float const pushLen = std::hypot(pushX, pushY);
+        float const outLen = std::hypot(outX, outY);
+        return pushLen > 0.1f && outLen > 0.1f && (pushX * outX + pushY * outY) / (pushLen * outLen) >= 0.5f;
+    };
     auto const usable = [&](Unit* unit)
     {
         return unit && unit->IsAlive() && TacticNeeded(unit, rule.Verb) && !TacticClaimed(unit, rule.Verb)
             && (!(rule.Conditions & TACTIC_IF_NOT_SLOWED) || !unit->HasAuraType(SPELL_AURA_MOD_DECREASE_SPEED))
-            && bot->GetDistance(unit) <= reachYd && bot->IsValidAttackTarget(unit) && bot->IsWithinLOSInMap(unit);
+            && bot->GetDistance(unit) <= reachYd && bot->IsValidAttackTarget(unit) && bot->IsWithinLOSInMap(unit) && pushesOut(unit);
     };
     switch (rule.Target)
     {

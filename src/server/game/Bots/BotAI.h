@@ -981,6 +981,11 @@ private:
     float _encounterWalkOutZ = 0.0f;
     bool _encounterWalkOutLanded = false;
     bool _encounterWalkOutRefusedLogged = false;
+    /// The other tank walks back into taunt range of a boss casting a walk-out cast at the tank that holds it.
+    bool _encounterTauntReturn = false;
+    /// A tank's taunt reaches this far; a tank coming back for a walk-out cast stops this close.
+    static constexpr float TauntRangeYards = 30.0f;
+    static constexpr float TauntReturnYards = 25.0f;
     /// The last encounter stand move order (`EncounterMoveTo`) and its point.
     uint32 _encounterMoveMs = 0;
     float _encounterMoveX = 0.0f;

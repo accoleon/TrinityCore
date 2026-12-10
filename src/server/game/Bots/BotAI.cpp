@@ -12078,7 +12078,16 @@ void BotAI::UpdateEncounterMarks()
         return std::find(policy->SpreadAdds.begin(), policy->SpreadAdds.end(), add->GetEntry()) != policy->SpreadAdds.end()
             && add->GetAuraEffectsByType(SPELL_AURA_SCHOOL_ABSORB).empty();
     };
+    // A boss whose shield comes from adds (Tether of Awakening from the Echoes of Jawae) still takes damage until the
+    // shield lands: the raid keeps on the boss until then, and only the walking adds are marks meanwhile.
+    bool const bossBeforeShield = policy->BossShieldAura && boss->IsAlive() && !boss->HasAura(policy->BossShieldAura)
+        && me->IsValidAttackTarget(boss);
+    auto const walking = [policy](Creature const* add)
+    {
+        return std::find(policy->SpreadAdds.begin(), policy->SpreadAdds.end(), add->GetEntry()) != policy->SpreadAdds.end();
+    };
     std::vector<Candidate> adds;
+    uint32 heldForShield = 0;
     for (std::size_t rank = 0; rank < policy->PriorityAdds.size(); ++rank)
     {
         std::list<Creature*> found;
@@ -12086,7 +12095,31 @@ void BotAI::UpdateEncounterMarks()
         for (Creature* add : found)
             if (add->IsAlive() && add->IsInCombat() && me->IsValidAttackTarget(add) && !broken(add)
                 && std::fabs(add->GetPositionZ() - home.GetPositionZ()) <= EncounterMarkFloorYards)
+            {
+                if (bossBeforeShield && !walking(add))
+                {
+                    ++heldForShield;
+                    continue;
+                }
                 adds.push_back({ int(rank), add->GetExactDist(home), add });
+            }
+    }
+    // The held adds' marks go back to the boss.
+    if (heldForShield && adds.empty())
+    {
+        for (uint8 icon : { EncounterSkull, EncounterCross })
+            if (Unit* const holder = ObjectAccessor::GetUnit(*me, group->GetTargetIcon(icon)); holder && holder != boss
+                && holder->IsCreature() && !walking(holder->ToCreature()))
+                group->SetTargetIcon(icon, ObjectGuid::Empty, me->GetGUID());
+        if (group->GetTargetIcon(EncounterSkull) != boss->GetGUID())
+        {
+            group->SetTargetIcon(EncounterSkull, boss->GetGUID(), me->GetGUID());
+            BotEvent("Combat", "encounter", "priority_mark").Bot(me).UInt("encounter", policy->DungeonEncounterId)
+                .UInt("icon", EncounterSkull).UInt("entry", boss->GetEntry()).Str("target", boss->GetName())
+                .Str("target_guid", boss->GetGUID().ToString()).UInt("rank", 0).Real("home_yd", boss->GetExactDist(home))
+                .UInt("adds", heldForShield).Str("why", "the boss takes damage until its shield lands").Emit();
+        }
+        return;
     }
     std::sort(adds.begin(), adds.end(), [](Candidate const& a, Candidate const& b)
     {
@@ -12509,11 +12542,38 @@ bool BotAI::UpdateEncounterTankSwap()
         return true;
     };
 
+    // A walk-out cast at the other tank, which holds the boss: this tank comes back into taunt range of the boss for the
+    // cast (off an add it held), so its taunt is there when the cast lands.
+    for (Creature* boss : BotEncounter::EngagedBosses(me, *policy))
+    {
+        Spell const* const spell = boss->GetCurrentSpell(CURRENT_GENERIC_SPELL);
+        Unit* const castTarget = spell ? spell->m_targets.GetUnitTarget() : nullptr;
+        if (!castTarget || castTarget == me || ThreatVictimOf(boss) != castTarget || !castTarget->IsPlayer()
+            || !sBotLfgMgr->IsPartyTank(castTarget->ToPlayer()))
+            continue;
+        bool walkOutCast = false;
+        for (BotEncounter::WalkOutRule const& rule : policy->WalkOuts)
+            walkOutCast = walkOutCast || (rule.CasterEntry == boss->GetEntry() && rule.CastSpell == spell->GetSpellInfo()->Id);
+        if (!walkOutCast || (me->IsWithinDistInMap(boss, TauntReturnYards) && me->IsWithinLOSInMap(boss)))
+            continue;
+        float const angle = boss->GetAbsoluteAngle(me);
+        float const x = boss->GetPositionX() + std::cos(angle) * (TauntReturnYards - 5.0f);
+        float const y = boss->GetPositionY() + std::sin(angle) * (TauntReturnYards - 5.0f);
+        if (!_encounterTauntReturn)
+            BotEvent("Combat", "encounter", "taunt_return").Bot(me).UInt("encounter", policy->DungeonEncounterId)
+                .Str("boss", boss->GetName()).UInt("spell", spell->GetSpellInfo()->Id).Str("target", castTarget->GetName())
+                .Real("boss_yd", me->GetExactDist2d(boss)).Real("cast_left_ms", float(std::max(spell->GetTimer(), 0))).Emit();
+        _encounterTauntReturn = true;
+        EncounterMoveTo(x, y, boss->GetPositionZ(), "taunt_return");
+        return true;
+    }
+    _encounterTauntReturn = false;
+
     // A walk-out cast landed on the tank that holds the boss (the target walked out for the cast): this tank taunts the
     // boss at once, whatever the stacks, so the boss stays at its stand instead of following the target. The taunt
     // waits for the cast to land: a taunt during the cast breaks it.
     if (Player* holder = nullptr; Creature* const boss = WalkOutLandedOnTank(*policy, &holder))
-        if (holder != me && tauntInfo && me->GetSpellHistory()->IsReady(tauntInfo) && me->IsWithinDistInMap(boss, 30.0f)
+        if (holder != me && tauntInfo && me->GetSpellHistory()->IsReady(tauntInfo) && me->IsWithinDistInMap(boss, TauntRangeYards)
             && me->IsWithinLOSInMap(boss))
             return tauntOff(boss, holder, holder->GetAuraCount(policy->TankSwap.Aura), "walk_out");
 
@@ -12589,10 +12649,15 @@ bool BotAI::OtherTankCanTaunt(Creature* boss, uint32 withinMs) const
     for (GroupReference const& reference : group->GetMembers())
     {
         Player* const member = reference.GetSource();
-        // A tank that carries the encounter's carried aura walks it to its drop and takes no boss (UpdateEncounterTankSwap).
-        if (!member || member == me || !member->IsAlive() || !member->IsInMap(me) || !sBotLfgMgr->IsPartyTank(member)
-            || !member->IsWithinDistInMap(boss, 30.0f) || !member->IsWithinLOSInMap(boss))
+        if (!member || member == me || !member->IsAlive() || !member->IsInMap(me) || !sBotLfgMgr->IsPartyTank(member))
             continue;
+        // A tank in taunt range, or one that walks into it before the cast lands (UpdateEncounterTankSwap brings it back
+        // from an add); its walk counts at 70% of its run speed for the detours.
+        bool const inRange = member->IsWithinDistInMap(boss, TauntRangeYards) && member->IsWithinLOSInMap(boss);
+        float const reachYd = member->GetSpeed(MOVE_RUN) * 0.7f * float(withinMs) / 1000.0f;
+        if (!inRange && member->GetExactDist2d(boss) > TauntRangeYards + reachYd)
+            continue;
+        // A tank that carries the encounter's carried aura walks it to its drop and takes no boss (UpdateEncounterTankSwap).
         if (BotEncounter::Policy const* const policy = BotEncounter::ActivePolicy(member); policy && policy->Carried.Aura
             && member->HasAura(policy->Carried.Aura))
             continue;
