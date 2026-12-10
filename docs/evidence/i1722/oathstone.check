@@ -1,0 +1,4 @@
+db "SELECT COUNT(*) FROM character_queststatus_rewarded WHERE guid=91 AND quest=66049" == 1
+db "SELECT COUNT(*) FROM character_queststatus WHERE guid=91 AND quest=66049" == 0
+log Bots.log "already_credited.*376917|376917.*already_credited" == 0
+db "SELECT COUNT(*) FROM character_queststatus_rewarded WHERE guid=91" >= 1
