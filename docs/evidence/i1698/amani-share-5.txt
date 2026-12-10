@@ -1,0 +1,67 @@
+encounter 5: damage to Restless Amani 48170226
+role        share%  retail%
+ranged        82.8     46.2
+melee          7.5     24.3
+pet/other      4.1     13.1
+tank           2.2      5.4
+healer         3.4      2.8
+
+per player (name, role, share%)
+  ?              ranged      45.1
+  Wgmageke       ranged       7.5
+  Argyllke       ranged       5.5
+  Gregoryke      ranged       5.4
+  Keelorke       ranged       3.6
+  Wgdruidke      ranged       3.4
+  Sarsamke       ranged       3.3
+  Joelke         ranged       2.9
+  Yveske         ranged       2.7
+  Kevynke        ranged       2.1
+  Halseyke       tank         1.8
+  ?              pet/other    1.8
+  Anderske       melee        1.6
+  Gunnarke       melee        1.5
+  Wgwarrke       melee        1.4
+  Kozalke        ranged       1.2
+  Beneske        melee        1.1
+  Jaysonke       healer       1.0
+  Hrwarrke       melee        1.0
+  Argyllke       pet/other    1.0
+  Agdemke        healer       0.9
+  Kevynke        pet/other    0.7
+  Zenetke        healer       0.7
+  Fanleyke       healer       0.5
+  Wghuntke       melee        0.5
+  Elrondke       tank         0.4
+  Korbanke       healer       0.3
+  Maddoxke       melee        0.2
+  Yveske         pet/other    0.2
+  Morgrenke      melee        0.1
+  Wghuntke       pet/other    0.1
+  Morgrenke      pet/other    0.1
+  Joelke         pet/other    0.1
+  Anderske       pet/other    0.1
+  Gregoryke      pet/other    0.0
+
+crowd control cast at Restless Amani (rotation cast_verified / cast_unverified rows with an Amani target)
+  Chains of Ice          ?              cast_verified    1
+  Curse of Exhaustion    ?              cast_unverified  3
+  Curse of Exhaustion    ?              cast_verified    12
+  Curse of Exhaustion    Joelke         cast_unverified  4
+  Curse of Exhaustion    Joelke         cast_verified    11
+  Curse of Exhaustion    Yveske         cast_unverified  4
+  Curse of Exhaustion    Yveske         cast_verified    6
+  Entangling Roots       ?              cast_unverified  4
+  Entangling Roots       ?              cast_verified    3
+  Entangling Roots       Sarsamke       cast_unverified  2
+  Entangling Roots       Sarsamke       cast_verified    3
+  Entangling Roots       Wgdruidke      cast_unverified  2
+  Entangling Roots       Wgdruidke      cast_verified    3
+  Hammer of Justice      ?              cast_verified    1
+  Hammer of Justice      Beneske        cast_verified    2
+  Hammer of Justice      Gunnarke       cast_verified    2
+  Hamstring              ?              cast_verified    1
+  Storm Bolt             ?              cast_verified    3
+  Storm Bolt             Hrwarrke       cast_verified    3
+  Storm Bolt             Wgwarrke       cast_verified    3
+per spell: {'Chains of Ice': 1, 'Curse of Exhaustion': 40, 'Entangling Roots': 17, 'Hammer of Justice': 5, 'Hamstring': 1, 'Storm Bolt': 9}

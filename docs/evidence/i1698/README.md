@@ -1,4 +1,4 @@
-# Item 1698: encounter policies in the guide files (slice slice-i1698, based on `bots` 4737d2336e)
+# Item 1698: encounter policies in the guide files (slice slice-i1698, rebased onto `bots` 4390364fd8)
 
 The four Venomous Abyss encounter policies (Nek'zali the Soulcoiler 3470, The Twin Fangs 3421, The Coiled Altar 3429,
 Ula'tek 3492) move from the compiled list in `BotEncounter.cpp` to `encounter` blocks of a guide file, compiled into
@@ -41,30 +41,52 @@ The slice's migration `sql/updates/characters/master/2026_12_09_28_characters_bo
 - The compiled list is gone (`Policies()` returns the loaded list).
 
 ## Dump match
-`dump-before-compiled.txt` (`.bots encounter dump` on commit 1ad7e9625b, the compiled list), `dump-after-loaded.txt`
-(same command after the loader boot), `dump-after-reload.txt` (after `.bots encounter reload`): `diff` prints nothing
-(`dump-diff.txt` is empty). Floats print at 9 significant digits, so a float that differs in its last bit shows.
+`dump-before-compiled.txt` (`.bots encounter dump` on the first commit, the compiled list), `dump-after-loaded.txt`
+(same command after the loader boot), `dump-after-reload.txt` (after `.bots encounter reload`), `dump-after-final-base.txt`
+(the loader rebased onto `bots` 4390364fd8, the final binary 6a86a37400): `diff` against the compiled dump prints nothing
+for each (`dump-diff.txt` is empty). Floats print at 9 significant digits, so a float that differs in its last bit shows.
 
-## Pull (organic raid finder, fresh roster `ka` = run 51's `wing1-vb.stage`, Hero track)
-`wing1-ka.stage` (`stage-library check`: the one `role` finding of a finder roster; stage 501/501 ok). `bots.conf`:
-`Bot.Raid.Enabled = 1`, `Bot.Raid.DungeonId = "3316"`, `Bot.Debug.SpellHits = 1`. The roster queued, walked the wing and
-pulled on its own.
+## Pulls (organic raid finder, fresh rosters of run 51's `wing1-vb.stage`, Hero track)
+Each roster is a fresh suffix (`wing1-<suffix>.stage`; `stage-library check`: the one `role` finding of a finder
+roster; every stage 501/501 ok); the previous roster was released (`release-*.stage`, goal none) right after each
+restart. `bots.conf`: `Bot.Raid.Enabled = 1`, `Bot.Raid.DungeonId = "3316"`, `Bot.Debug.SpellHits = 1`;
+`Bot.Raid.PartiesPerWing = 2` for pulls 4-7 (two rosters in parallel). Every roster queued, walked the wing and pulled
+on its own.
 
-| | this pull | recent pulls |
-|---|---|---|
-| kill | 237.3 s | 241.8-265.5 s (run 53 pull 21 241.8 s, run 54 265.5 s; run 53 pull 13 241.0 s) |
-| deaths | 0 | |
-| Restless Amani at the well | 0 (`pull-notes-1.txt` `amani_at_well: {}`) | 0 |
-| tactic casts (stun / slow / root / grip) | 14 / 12 / 6 / 0 (`tactic-counts-1.txt`) | run 1690 pull 5: 14 / 19 / 14 / 0 |
-| `dps_spot_none` over 10 s, island exits | 0, 0 (`no-spot-encounter-1.txt`) | run 53 pull 21: 0, 0 |
-| Stage One stand medians, from the well: ranged / healer / tank | 28.2 / 24.0 / 17.3 yd | run 1690 pull 5: 27.7 / 23.3 / 18.2 yd |
+| pull | roster | binary | kill | deaths | Amani at the well | tactic casts stun / slow / root / grip | Soulcoil Ignition | `dps_spot_none` > 10 s |
+|---|---|---|---|---|---|---|---|---|
+| 1 | ka | loader on `bots` 4737d2336e (built 1ad7e9625b+) | 237.3 s | 0 | 0 | 14 / 12 / 6 / 0 | 6 | 0 |
+| 2 | kb | loader on `bots` cf3fda3d77 (fd31bc34dc) | 275.7 s | 0 | 0 | 14 / 13 / 8 / 0 | 10 | 0 |
+| 3 | kc | loader on `bots` 9b2b7880ab (2cc9781219) | 311.4 s | 0 | 0 | 25 / 33 / 24 / 0 | 10 | 0 |
+| 4 | kd | **baseline**: `bots` 4390364fd8, no loader | 254.1 s | 0 | 0 | 9 / 19 / 8 / 0 | 7 | 1 (Wgdruidkd 15.2 s) |
+| 5 | ke | **baseline**: `bots` 4390364fd8, no loader | 245.0 s | 0 | 0 | 14 / 25 / 15 / 0 | 8 | 0 |
+| 6 | kg | loader on `bots` 4390364fd8 (6a86a37400, final) | 245.3 s | 0 | 0 | 10 / 13 / 5 / 0 | 6 | 0 |
+| 7 | kf | loader on `bots` 4390364fd8 (6a86a37400, final) | 258.7 s | 0 | 0 | 16 / 19 / 10 / 0 | 7 | 0 |
 
-Encounter events of the pull (`encounter-events-1.txt`): stand (tank 35, tank_taunt 3, melee 241, ranged 370, healer 236,
-rim 71), soak 12, tank_swap 6, walk_out 4, priority_mark 7. The Twin Fangs, The Coiled Altar and Ula'tek are checked by
-the dump match only.
+Stage One stand medians from the well (ranged / healer / tank / melee, `pull-notes-<n>.txt`): pull 1 28.2 / 24.0 / 17.3 /
+11.4; baseline 4 28.2 / 23.5 / 17.5 / 11.9, 5 27.9 / 23.5 / 17.5 / 11.9; final 6 27.1 / 22.7 / 15.6 / 11.6, 7 27.0 / 22.7 /
+16.3 / 11.5 yd (run 1690 pull 5: 27.7 / 23.3 / 18.2 yd). Pull 1's encounter events (`encounter-events-1.txt`): stand
+(tank 35, tank_taunt 3, melee 241, ranged 370, healer 236, rim 71), soak 12, tank_swap 6, walk_out 4, priority_mark 7;
+the per-second rates of the `encounter` events (stand, stand_sample, move) are the same in pulls 1-3.
+
+Pulls 2 and 3 were slower (275.7 s, 311.4 s) on the intermediate bases. The policy data is equal field by field, so the
+encounter layer decides the same; to separate the base from the change, pulls 4-7 ran the same `bots` tip without
+(4, 5) and with (6, 7) the loader: 254.1 / 245.0 s against 245.3 / 258.7 s, all inside 241.8-265.5 s. Pulls 2 and 3 are
+not explained here: their damage dealers' active time fell broadly (pull 3: Marksmanship 63.5%, Outlaw 58.2%,
+Windwalker 60.3% against 93.0 / 79.8 / 82.3% in pull 1) on bases that lacked run 57; Restless Amani damage does not
+explain them (16.5M, 29.7M, 42.4M in pulls 1-3 against 50.0M / 48.2M in the faster baseline pulls, `amani-share-<n>.txt`).
+
+The Twin Fangs, The Coiled Altar and Ula'tek are checked by the dump match only.
+
+## Slice database note
+The rebases put `bots` migrations with the same date id under this item's migration (renumbered 26 -> 27 -> 28). The
+slice database had applied the earlier number, so the migration preflight refused the newer `bots` file; the slice's
+own `updates` row of this item was deleted (slice DB only) so the files applied in the order live will see, and the
+boot applied `2026_12_09_28_characters_bot_encounter_guides.sql` through the updater (`acceptance.check`).
 
 ## Files
-`the-venomous-abyss.guide`, `dungeon-guide-encounters.patch`, `dump-*.txt`, `wing1-ka.stage`, `acceptance.check` and
-`.out`, `pull-encounter-1.txt|json` (`telemetry encounter 1 --wcl`), `pull-notes-1.txt` (run 32's `pull_notes.py`),
-`tactic-counts-1.txt` (run 1690's `tactic_counts.py`), `no-spot-encounter-1.txt` (run 53's `no_spot.py`),
-`encounter-events-1.txt`, RAW-WINDOWS.md.
+`the-venomous-abyss.guide`, `dungeon-guide-encounters.patch`, `dump-*.txt`, `wing1-k[a-g].stage`, `release-*.stage`,
+`acceptance.check` and `.out`; per pull n = 1..7: `pull-encounter-<n>.txt|json` (`telemetry encounter <n> --wcl`),
+`pull-notes-<n>.txt` (run 32's `pull_notes.py`), `tactic-counts-<n>.txt` (run 1690's `tactic_counts.py`),
+`no-spot-encounter-<n>.txt` (run 53's `no_spot.py`), `amani-share-<n>.txt` (run 51's `amani_share.py`);
+`encounter-events-1.txt`; RAW-WINDOWS.md.

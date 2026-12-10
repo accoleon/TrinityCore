@@ -1,0 +1,473 @@
+# Item 1698: run 51's wing1-vb roster under the fresh suffix kd (baseline pull on the bots tip without the guide loader)
+# Unholy death knight (stage library raid finder Unholy p50 gear, Champion track bonuses stepped to Hero).
+
+defaults
+  level 90
+  goal raiding
+
+bot Agdemkd dwarf male shaman restoration
+  spec restoration
+  .bots give Agdemkd 271483 1 0 6652;12854;13692;13696;13698 0
+  .bots give Agdemkd 272228 1 0 6652;12854;13668 1
+  .bots give Agdemkd 271481 1 0 6652;12854;13334;13694;13697 2
+  .bots give Agdemkd 271486 1 0 6652;12854;13690;13698 4
+  .bots give Agdemkd 272253 1 0 6652;12846;13662;13695 5
+  .bots give Agdemkd 271482 1 0 6652;12854;13693;13698 6
+  .bots give Agdemkd 268233 1 0 6652;12854;13334;13662 7
+  .bots give Agdemkd 156029 1 0 7756;8902;12699;12854;13662;13695 8
+  .bots give Agdemkd 271484 1 0 6652;12854;13334;13691;13697 9
+  .bots give Agdemkd 272150 1 0 6652;12854;13668 10
+  .bots give Agdemkd 272149 1 0 6652;12850;13668 11
+  .bots give Agdemkd 270175 1 0 6652;12846;13333 12
+  .bots give Agdemkd 274493 1 0 6652;12854 13
+  .bots give Agdemkd 239656 1 0 8793;8960;12214;12384;12497;13667;13751;13836;14001 14
+  .bots give Agdemkd 272270 1 0 6652;12854 15
+  .bots give Agdemkd 237831 1 0 8793;8960;12214;12497;13667;13751;13836;14001 16
+
+bot Yveskd human male warlock affliction
+  spec affliction
+  .bots give Yveskd 271546 1 0 6652;12854;13692;13696;13698 0
+  .bots give Yveskd 272228 1 0 6652;12853;13668 1
+  .bots give Yveskd 271544 1 0 1558;6652;12849;13694;13697 2
+  .bots give Yveskd 271549 1 0 1574;6652;12854;13690;13698 4
+  .bots give Yveskd 272237 1 0 6652;12850;13662;13696 5
+  .bots give Yveskd 271545 1 0 1574;6652;12854;13693;13698 6
+  .bots give Yveskd 272232 1 0 6652;12846;13662 7
+  .bots give Yveskd 272238 1 0 6652;12850;13662;13696 8
+  .bots give Yveskd 271547 1 0 6652;12850;13691;13697 9
+  .bots give Yveskd 272150 1 0 6652;12854;13668 10
+  .bots give Yveskd 251513 1 0 8960;12214;12497;13667;13751;13836;14001 11
+  .bots give Yveskd 251792 1 0 6652;12854 12
+  .bots give Yveskd 274493 1 0 6652;12852 13
+  .bots give Yveskd 272226 1 0 6652;12854;13662 14
+  .bots give Yveskd 272266 1 0 6652;12854 15
+  .bots give Yveskd 272275 1 0 6652;12854 16
+
+bot Sarsamkd nightelf male druid balance
+  spec balance
+  .bots give Sarsamkd 271528 1 0 6652;12854;13692;13696;13698 0
+  .bots give Sarsamkd 272229 1 0 40;12842;13668 1
+  .bots give Sarsamkd 271526 1 0 6652;12854;13694;13697 2
+  .bots give Sarsamkd 271531 1 0 6652;12854;13690;13698 4
+  .bots give Sarsamkd 272245 1 0 6652;12854;13662;13696 5
+  .bots give Sarsamkd 271527 1 0 41;12854;13693;13698 6
+  .bots give Sarsamkd 272240 1 0 40;12846;13662 7
+  .bots give Sarsamkd 272246 1 0 6652;12854;13662;13696 8
+  .bots give Sarsamkd 271529 1 0 6652;12854;13691;13697 9
+  .bots give Sarsamkd 272147 1 0 6652;12854;13668 10
+  .bots give Sarsamkd 272150 1 0 6652;12849;13668 11
+  .bots give Sarsamkd 270164 1 0 6652;12846;13333 12
+  .bots give Sarsamkd 274493 1 0 6652;12854 13
+  .bots give Sarsamkd 272230 1 0 6652;12849;13662 14
+  .bots give Sarsamkd 271092 1 0 6652;12853;13334 15
+  .bots give Sarsamkd 272275 1 0 6652;12854 16
+
+bot Halseykd human male warrior protection
+  spec protection
+  .bots give Halseykd 271456 1 0 6652;12850;13440;13692;13696;13698 0
+  .bots give Halseykd 273781 1 0 40;12699;12854;13440;13668 1
+  .bots give Halseykd 271454 1 0 6652;12849;13440;13694;13697 2
+  .bots give Halseykd 271459 1 0 43;12852;13440;13690;13698 4
+  .bots give Halseykd 268259 1 0 6652;12854;13333;13662;13696 5
+  .bots give Halseykd 273776 1 0 6652;11215;12699;12843;13662 6
+  .bots give Halseykd 193728 1 0 6652;12699;12851;13440;13662 7
+  .bots give Halseykd 237834 1 0 8793;12214;12497;13667;13696;13751;13836;14001 8
+  .bots give Halseykd 271457 1 0 6652;12854;13440;13691;13697 9
+  .bots give Halseykd 272147 1 0 6652;12849;13668 10
+  .bots give Halseykd 158366 1 0 6652;12699;12851;13440;13668 11
+  .bots give Halseykd 250245 1 0 6652;12699;12854;13440 12
+  .bots give Halseykd 250229 1 0 6652;12699;12854;13440 13
+  .bots give Halseykd 156047 1 0 40;7756;8902;12699;12851;13662 14
+  .bots give Halseykd 237839 1 0 8790;8960;12214;12497;12693;13751;13836;14001 15
+  .bots give Halseykd 237831 1 0 8790;8960;12214;12384;12497;13751;13836;14001 16
+
+bot Fanleykd human male paladin holy
+  spec holy
+  .bots give Fanleykd 271465 1 0 6652;12854;13692;13696;13698 0
+  .bots give Fanleykd 272229 1 0 6652;12854;13668 1
+  .bots give Fanleykd 271463 1 0 6652;12854;13694;13697 2
+  .bots give Fanleykd 271468 1 0 6652;12854;13690;13698 4
+  .bots give Fanleykd 272261 1 0 6652;12854;13662;13696 5
+  .bots give Fanleykd 271464 1 0 6652;12854;13693;13698 6
+  .bots give Fanleykd 272256 1 0 6652;12854;13662 7
+  .bots give Fanleykd 272262 1 0 6652;12854;13662;13696 8
+  .bots give Fanleykd 271466 1 0 6652;12854;13691;13697 9
+  .bots give Fanleykd 272150 1 0 6652;12850;13668 10
+  .bots give Fanleykd 272149 1 0 6652;12854;13668 11
+  .bots give Fanleykd 274493 1 0 6652;12854 12
+  .bots give Fanleykd 274495 1 0 6652;12854 13
+  .bots give Fanleykd 272225 1 0 6652;12851;13662 14
+  .bots give Fanleykd 237843 1 0 8793;8960;12214;12497;12693;13667;13751;13836;14001 15
+  .bots give Fanleykd 237831 1 0 8793;8960;12214;12497;13667;13751;13836;14001 16
+
+bot Kevynkd human male hunter beastmastery
+  spec beastmastery
+  .bots give Kevynkd 271492 1 0 6652;12854;13440;13692;13696;13698 0
+  .bots give Kevynkd 272229 1 0 6652;12854;13668 1
+  .bots give Kevynkd 271490 1 0 6652;12854;13694;13697 2
+  .bots give Kevynkd 271495 1 0 6652;12854;13690;13698 4
+  .bots give Kevynkd 272253 1 0 6652;12852;13662;13696 5
+  .bots give Kevynkd 271491 1 0 6652;12854;13693;13698 6
+  .bots give Kevynkd 272248 1 0 6652;12854;13662 7
+  .bots give Kevynkd 272254 1 0 6652;12854;13662;13696 8
+  .bots give Kevynkd 271493 1 0 6652;12854;13691;13697 9
+  .bots give Kevynkd 272147 1 0 6652;12854;13668 10
+  .bots give Kevynkd 272148 1 0 6652;12850;13668 11
+  .bots give Kevynkd 274493 1 0 6652;12850 12
+  .bots give Kevynkd 251785 1 0 6652;12850 13
+  .bots give Kevynkd 271487 1 0 1571;6652;12853 14
+  .bots give Kevynkd 272278 1 0 6652;12854 15
+
+bot Jaysonkd human male monk mistweaver
+  spec mistweaver
+  .bots give Jaysonkd 271519 1 0 1571;6652;12849;13692;13696;13698 0
+  .bots give Jaysonkd 272229 1 0 6652;12854;13668 1
+  .bots give Jaysonkd 271517 1 0 1587;6652;12854;13440;13694;13697 2
+  .bots give Jaysonkd 271522 1 0 6652;12854;13690;13698 4
+  .bots give Jaysonkd 271516 1 0 1564;6652;12851;13696 5
+  .bots give Jaysonkd 271518 1 0 1564;6652;12851;13440;13693;13698 6
+  .bots give Jaysonkd 244569 1 0 8793;8960;12214;12384;12497;13667;13751;13836;14001 7
+  .bots give Jaysonkd 244576 1 0 8790;12214;12497;12715;13667;13696;13751;13835;14001 8
+  .bots give Jaysonkd 271520 1 0 6652;12852;13440;13691;13697 9
+  .bots give Jaysonkd 240949 1 0 8792;12214;12497;13667;13751;13836;14001 10
+  .bots give Jaysonkd 159459 1 0 6652;12699;12851;13440;13668 11
+  .bots give Jaysonkd 274495 1 0 6652;12850 12
+  .bots give Jaysonkd 273796 1 0 6652;12699;12851;13440 13
+  .bots give Jaysonkd 251190 1 0 6652;12699;12850;13440;13662 14
+  .bots give Jaysonkd 245770 1 0 8793;8960;12214;12497;13640;13667;13751;13836;14004 15
+
+bot Hrwarrkd haranir alliance male warrior fury
+  spec fury
+  .bots give Hrwarrkd 271456 1 0 6652;12850;13440;13692;13696;13698 0
+  .bots give Hrwarrkd 273781 1 0 40;12699;12854;13440;13668 1
+  .bots give Hrwarrkd 271454 1 0 6652;12849;13440;13694;13697 2
+  .bots give Hrwarrkd 271459 1 0 43;12852;13440;13690;13698 4
+  .bots give Hrwarrkd 268259 1 0 6652;12854;13333;13662;13696 5
+  .bots give Hrwarrkd 273776 1 0 6652;11215;12699;12843;13662 6
+  .bots give Hrwarrkd 193728 1 0 6652;12699;12851;13440;13662 7
+  .bots give Hrwarrkd 237834 1 0 8793;12214;12497;13667;13696;13751;13836;14001 8
+  .bots give Hrwarrkd 271457 1 0 6652;12854;13440;13691;13697 9
+  .bots give Hrwarrkd 272147 1 0 6652;12849;13668 10
+  .bots give Hrwarrkd 158366 1 0 6652;12699;12851;13440;13668 11
+  .bots give Hrwarrkd 250245 1 0 6652;12699;12854;13440 12
+  .bots give Hrwarrkd 250229 1 0 6652;12699;12854;13440 13
+  .bots give Hrwarrkd 156047 1 0 40;7756;8902;12699;12851;13662 14
+  .bots give Hrwarrkd 237839 1 0 8790;8960;12214;12497;12693;13751;13836;14001 15
+  .bots give Hrwarrkd 237831 1 0 8790;8960;12214;12384;12497;13751;13836;14001 16
+
+bot Morgrenkd human male deathknight unholy
+  spec unholy
+  gear
+    head=,id=271474,bonus_id=6652/13696/13692/13698/12854,enchant_id=7991
+    neck=,id=268250,bonus_id=6652/13668/13334/12854,gem_id=240906
+    shoulder=,id=268226,bonus_id=6652/13662/13334/12854,enchant_id=7971
+    back=,id=271469,bonus_id=6652/12850/1561
+    chest=,id=271477,bonus_id=13690/6652/13698/12854,enchant_id=7987
+    shirt=,id=6833
+    wrist=,id=271470,bonus_id=6652/13695/12854,gem_id=240890
+    hands=,id=271475,bonus_id=42/13691/13697/12854
+    waist=,id=268259,bonus_id=6652/13696/13662/13333/12846
+    legs=,id=271473,bonus_id=13693/6652/13698/12854,enchant_id=8159
+    feet=,id=271476,bonus_id=12854/6652/1574,enchant_id=8019
+    finger1=,id=272149,bonus_id=6652/13668/12850,enchant_id=7967,gem_id=240906
+    finger2=,id=272150,bonus_id=6652/13668/12850,enchant_id=7967,gem_id=240890
+    trinket1=,id=270164,bonus_id=6652/13334/12850
+    trinket2=,id=270165,bonus_id=6652/13334/12850
+    main_hand=,id=237842,bonus_id=12214/12497/13751/14004/12693/8960/8791/13836,enchant_id=3368
+
+bot Zenetkd dracthyr alliance male evoker preservation
+  spec preservation
+  .bots give Zenetkd 271501 1 0 6652;12854;13692;13696;13698 0
+  .bots give Zenetkd 251173 1 0 6652;12699;12854;13440;13668 1
+  .bots give Zenetkd 271499 1 0 6652;12854;13440;13694;13697 2
+  .bots give Zenetkd 271504 1 0 6652;12827;13332;13690;13698 4
+  .bots give Zenetkd 244581 1 0 8790;8960;12214;12384;12497;13667;13696;13751;13836;14001 5
+  .bots give Zenetkd 271500 1 0 6652;12854;13693;13698 6
+  .bots give Zenetkd 159388 1 0 6652;12699;12853;13440;13662 7
+  .bots give Zenetkd 159380 1 0 6652;12699;12854;13440;13662;13696 8
+  .bots give Zenetkd 271502 1 0 6652;12854;13440;13691;13697 9
+  .bots give Zenetkd 162544 1 0 6652;12699;12854;13440;13668 10
+  .bots give Zenetkd 251148 1 0 6652;12699;12854;13440;13668 11
+  .bots give Zenetkd 270162 1 0 40;12846;13333 12
+  .bots give Zenetkd 270164 1 0 6652;12846;13333 13
+  .bots give Zenetkd 268248 1 0 42;12849;13334;13662 14
+  .bots give Zenetkd 158369 1 0 6652;12701;12849;13440 15
+  .bots give Zenetkd 268197 1 0 40;12850;13334 16
+
+bot Kozalkd dracthyr alliance male evoker devastation
+  spec devastation
+  .bots give Kozalkd 244579 1 0 8791;8960;12214;12384;12497;13667;13696;13751;13836;14001 0
+  .bots give Kozalkd 272229 1 0 6652;12846;13668 1
+  .bots give Kozalkd 271499 1 0 6652;12854;13694;13697 2
+  .bots give Kozalkd 271504 1 0 6652;12854;13690;13698 4
+  .bots give Kozalkd 251155 1 0 6652;12699;12854;13440;13662;13696 5
+  .bots give Kozalkd 271500 1 0 6652;12854;13693;13698 6
+  .bots give Kozalkd 159371 1 0 6652;12699;12851;13440;13662 7
+  .bots give Kozalkd 159380 1 0 41;12699;12851;13440;13662;13696 8
+  .bots give Kozalkd 271502 1 0 6652;12854;13691;13697 9
+  .bots give Kozalkd 252258 1 0 6652;12699;12851;13440;13668 10
+  .bots give Kozalkd 273792 1 0 42;12699;12850;13440;13668 11
+  .bots give Kozalkd 273796 1 0 6652;12854 12
+  .bots give Kozalkd 270167 1 0 6652;12854;13334 13
+  .bots give Kozalkd 272225 1 0 6652;12849;13662 14
+  .bots give Kozalkd 273778 1 0 6652;12854 15
+  .bots give Kozalkd 245769 1 0 8790;8960;12214;12497;12693;13667;13751;13835;14001 16
+
+bot Wgwarrkd worgen male warrior arms
+  spec arms
+  .bots give Wgwarrkd 271456 1 0 6652;12846;13333;13692;13696;13698 0
+  .bots give Wgwarrkd 272229 1 0 6652;12854;13668 1
+  .bots give Wgwarrkd 271454 1 0 6652;12853;13694;13697 2
+  .bots give Wgwarrkd 271459 1 0 6652;12854;13440;13690;13698 4
+  .bots give Wgwarrkd 272261 1 0 6652;12849;13662;13696 5
+  .bots give Wgwarrkd 271455 1 0 1561;6652;12846;13333;13693;13698;13708 6
+  .bots give Wgwarrkd 237828 1 0 8790;8960;12214;12384;12497;13667;13751;13836;14001 7
+  .bots give Wgwarrkd 272262 1 0 6652;12851;13662;13696 8
+  .bots give Wgwarrkd 271457 1 0 6652;12854;13691;13697 9
+  .bots give Wgwarrkd 252258 1 0 6652;12699;12854;13440;13668 10
+  .bots give Wgwarrkd 273792 1 0 6652;12699;12849;13440;13668 11
+  .bots give Wgwarrkd 273796 1 0 6652;12699;12854;13440 12
+  .bots give Wgwarrkd 273796 1 0 42;12699;12850;13440 13
+  .bots give Wgwarrkd 275523 1 0 6652;12833;13662 14
+  .bots give Wgwarrkd 237846 1 0 8790;8960;12214;12497;13667;13751;13771;13836;14004 15
+
+bot Wghuntkd worgen male hunter survival
+  spec survival
+  .bots give Wghuntkd 271492 1 0 6652;12846;13439;13692;13696;13698 0
+  .bots give Wghuntkd 251234 1 0 6652;12699;12846;13439;13668 1
+  .bots give Wghuntkd 271490 1 0 6652;12854;13334;13694;13697 2
+  .bots give Wghuntkd 271495 1 0 1574;6652;12854;13334;13690;13698 4
+  .bots give Wghuntkd 272253 1 0 6652;12854;13662;13696 5
+  .bots give Wghuntkd 271491 1 0 6652;12849;13334;13693;13698 6
+  .bots give Wghuntkd 272248 1 0 6652;12854;13662 7
+  .bots give Wghuntkd 276532 1 0 12846;13662;13696 8
+  .bots give Wghuntkd 271493 1 0 41;12854;13691;13697 9
+  .bots give Wghuntkd 272149 1 0 6652;12846;13668 10
+  .bots give Wghuntkd 272148 1 0 12854;13668 11
+  .bots give Wghuntkd 270175 1 0 6652;12854;13333 12
+  .bots give Wghuntkd 251785 1 0 6652;12854 13
+  .bots give Wghuntkd 272225 1 0 6652;12854;13662 14
+  .bots give Wghuntkd 268215 1 0 6652;12854;13333;13846 15
+
+bot Wgdruidkd worgen male druid balance
+  spec balance
+  .bots give Wgdruidkd 271528 1 0 6652;12854;13692;13696;13698 0
+  .bots give Wgdruidkd 272229 1 0 40;12842;13668 1
+  .bots give Wgdruidkd 271526 1 0 6652;12854;13694;13697 2
+  .bots give Wgdruidkd 271531 1 0 6652;12854;13690;13698 4
+  .bots give Wgdruidkd 272245 1 0 6652;12854;13662;13696 5
+  .bots give Wgdruidkd 271527 1 0 41;12854;13693;13698 6
+  .bots give Wgdruidkd 272240 1 0 40;12846;13662 7
+  .bots give Wgdruidkd 272246 1 0 6652;12854;13662;13696 8
+  .bots give Wgdruidkd 271529 1 0 6652;12854;13691;13697 9
+  .bots give Wgdruidkd 272147 1 0 6652;12854;13668 10
+  .bots give Wgdruidkd 272150 1 0 6652;12849;13668 11
+  .bots give Wgdruidkd 270164 1 0 6652;12846;13333 12
+  .bots give Wgdruidkd 274493 1 0 6652;12854 13
+  .bots give Wgdruidkd 272230 1 0 6652;12849;13662 14
+  .bots give Wgdruidkd 271092 1 0 6652;12853;13334 15
+  .bots give Wgdruidkd 272275 1 0 6652;12854 16
+
+bot Wgmagekd worgen male mage arcane
+  spec arcane
+  .bots give Wgmagekd 271564 1 0 6652;12854;13440;13692;13696;13698 0
+  .bots give Wgmagekd 268265 1 0 6652;12846;13333;13668;13987 1
+  .bots give Wgmagekd 271562 1 0 6652;12854;13694;13697 2
+  .bots give Wgmagekd 271567 1 0 6652;12854;13690;13698 4
+  .bots give Wgmagekd 272237 1 0 6652;12850;13662;13696 5
+  .bots give Wgmagekd 271563 1 0 6652;12854;13334;13693;13698 6
+  .bots give Wgmagekd 272232 1 0 6652;12850;13662 7
+  .bots give Wgmagekd 272238 1 0 6652;12854;13662;13696 8
+  .bots give Wgmagekd 271565 1 0 1574;6652;12854;13691;13697 9
+  .bots give Wgmagekd 251148 1 0 6652;12699;12853;13440;13668 10
+  .bots give Wgmagekd 272150 1 0 6652;12851;13668 11
+  .bots give Wgmagekd 250215 1 0 6652;12699;12854;13440 12
+  .bots give Wgmagekd 270164 1 0 6652;12854;13333 13
+  .bots give Wgmagekd 272225 1 0 6652;12850;13662 14
+  .bots give Wgmagekd 272266 1 0 6652;12854 15
+  .bots give Wgmagekd 272275 1 0 6652;12854 16
+
+bot Anderskd human male monk windwalker
+  spec windwalker
+  .bots give Anderskd 271519 1 0 1571;6652;12849;13692;13696;13698 0
+  .bots give Anderskd 272229 1 0 6652;12854;13668 1
+  .bots give Anderskd 271517 1 0 1587;6652;12854;13440;13694;13697 2
+  .bots give Anderskd 271522 1 0 6652;12854;13690;13698 4
+  .bots give Anderskd 271516 1 0 1564;6652;12851;13696 5
+  .bots give Anderskd 271518 1 0 1564;6652;12851;13440;13693;13698 6
+  .bots give Anderskd 244569 1 0 8793;8960;12214;12384;12497;13667;13751;13836;14001 7
+  .bots give Anderskd 244576 1 0 8790;12214;12497;12715;13667;13696;13751;13835;14001 8
+  .bots give Anderskd 271520 1 0 6652;12852;13440;13691;13697 9
+  .bots give Anderskd 240949 1 0 8792;12214;12497;13667;13751;13836;14001 10
+  .bots give Anderskd 159459 1 0 6652;12699;12851;13440;13668 11
+  .bots give Anderskd 270164 1 0 6652;12854;13333 12
+  .bots give Anderskd 273796 1 0 6652;12699;12851;13440 13
+  .bots give Anderskd 251190 1 0 6652;12699;12850;13440;13662 14
+  .bots give Anderskd 268215 1 0 6652;12854;13333;13846 15
+
+bot Argyllkd dwarf male shaman elemental
+  spec elemental
+  .bots give Argyllkd 271483 1 0 1561;6652;12850;13440;13692;13696;13698 0
+  .bots give Argyllkd 272229 1 0 6652;12852;13668 1
+  .bots give Argyllkd 271481 1 0 6652;12854;13694;13697 2
+  .bots give Argyllkd 271486 1 0 6652;12854;13690;13698 4
+  .bots give Argyllkd 272253 1 0 6652;12853;13662;13696 5
+  .bots give Argyllkd 271482 1 0 6652;12851;13334;13693;13698 6
+  .bots give Argyllkd 272248 1 0 6652;12854;13662 7
+  .bots give Argyllkd 272254 1 0 6652;12852;13662;13696 8
+  .bots give Argyllkd 271484 1 0 6652;12852;13691;13697 9
+  .bots give Argyllkd 272147 1 0 6652;12852;13668 10
+  .bots give Argyllkd 272148 1 0 6652;12850;13668 11
+  .bots give Argyllkd 270167 1 0 6652;12852;13333 12
+  .bots give Argyllkd 274495 1 0 6652;12851 13
+  .bots give Argyllkd 251190 1 0 6652;12699;12852;13440;13662 14
+  .bots give Argyllkd 272266 1 0 6652;12854 15
+  .bots give Argyllkd 272276 1 0 6652;12854 16
+
+bot Joelkd human male warlock affliction
+  spec affliction
+  .bots give Joelkd 271546 1 0 6652;12854;13692;13696;13698 0
+  .bots give Joelkd 272228 1 0 6652;12853;13668 1
+  .bots give Joelkd 271544 1 0 1558;6652;12849;13694;13697 2
+  .bots give Joelkd 271549 1 0 1574;6652;12854;13690;13698 4
+  .bots give Joelkd 272237 1 0 6652;12850;13662;13696 5
+  .bots give Joelkd 271545 1 0 1574;6652;12854;13693;13698 6
+  .bots give Joelkd 272232 1 0 6652;12846;13662 7
+  .bots give Joelkd 272238 1 0 6652;12850;13662;13696 8
+  .bots give Joelkd 271547 1 0 6652;12850;13691;13697 9
+  .bots give Joelkd 272150 1 0 6652;12854;13668 10
+  .bots give Joelkd 251513 1 0 8960;12214;12497;13667;13751;13836;14001 11
+  .bots give Joelkd 251792 1 0 6652;12854 12
+  .bots give Joelkd 274493 1 0 6652;12852 13
+  .bots give Joelkd 272226 1 0 6652;12854;13662 14
+  .bots give Joelkd 272266 1 0 6652;12854 15
+  .bots give Joelkd 272275 1 0 6652;12854 16
+
+bot Gunnarkd human male paladin retribution
+  spec retribution
+  .bots give Gunnarkd 271465 1 0 6652;12854;13692;13696;13698 0
+  .bots give Gunnarkd 272229 1 0 6652;12854;13668 1
+  .bots give Gunnarkd 271463 1 0 6652;12854;13694;13697 2
+  .bots give Gunnarkd 271468 1 0 6652;12854;13690;13698 4
+  .bots give Gunnarkd 272261 1 0 6652;12854;13662;13696 5
+  .bots give Gunnarkd 271464 1 0 6652;12854;13693;13698 6
+  .bots give Gunnarkd 272256 1 0 6652;12854;13662 7
+  .bots give Gunnarkd 272262 1 0 6652;12854;13662;13696 8
+  .bots give Gunnarkd 271466 1 0 6652;12854;13691;13697 9
+  .bots give Gunnarkd 272150 1 0 6652;12850;13668 10
+  .bots give Gunnarkd 272149 1 0 6652;12854;13668 11
+  .bots give Gunnarkd 274493 1 0 6652;12854 12
+  .bots give Gunnarkd 265657 1 0 6652;12854 13
+  .bots give Gunnarkd 272225 1 0 6652;12851;13662 14
+  .bots give Gunnarkd 237846 1 0 8791;12214;12497;12715;13751;13836;14004 15
+
+bot Korbankd human male priest discipline
+  spec discipline
+  .bots give Korbankd 271555 1 0 6652;12854;13692;13696;13698 0
+  .bots give Korbankd 272228 1 0 40;11215;12843;13668 1
+  .bots give Korbankd 271553 1 0 6652;12849;13334;13694;13697 2
+  .bots give Korbankd 271558 1 0 6652;12846;13690;13698 4
+  .bots give Korbankd 268232 1 0 6652;12849;13334;13662;13696 5
+  .bots give Korbankd 271554 1 0 6652;12854;13334;13693;13698 6
+  .bots give Korbankd 272232 1 0 6652;12854;13662 7
+  .bots give Korbankd 272238 1 0 6652;12849;13662;13695 8
+  .bots give Korbankd 271556 1 0 6652;12854;13691;13697 9
+  .bots give Korbankd 171699 1 0 7756;8902;12699;12853;13668 10
+  .bots give Korbankd 272148 1 0 6652;11215;12846;13668 11
+  .bots give Korbankd 274493 1 0 6652;12852 12
+  .bots give Korbankd 274493 1 0 6652;12846 13
+  .bots give Korbankd 259360 1 0 6652;12830;13662 14
+  .bots give Korbankd 272273 1 0 6652;12854 15
+
+bot Elrondkd nightelf male demonhunter vengeance
+  spec vengeance
+  .bots give Elrondkd 271537 1 0 6652;12850;13334;13692;13696;13698;13847 0
+  .bots give Elrondkd 268265 1 0 6652;12851;13334;13668;13987 1
+  .bots give Elrondkd 271535 1 0 6652;12849;13440;13694;13697 2
+  .bots give Elrondkd 271540 1 0 1558;12849;13690;13698 4
+  .bots give Elrondkd 244573 1 0 8793;8960;12214;12384;12497;13696;13751;14001 5
+  .bots give Elrondkd 271536 1 0 6652;12854;13334;13693;13698 6
+  .bots give Elrondkd 272240 1 0 6652;12849;13662 7
+  .bots give Elrondkd 268240 1 0 6652;12849;13334;13662;13696 8
+  .bots give Elrondkd 271538 1 0 1574;6652;12854;13334;13691;13697 9
+  .bots give Elrondkd 251148 1 0 6652;12699;12846;13439;13668 10
+  .bots give Elrondkd 251136 1 0 6652;12699;12854;13440;13668 11
+  .bots give Elrondkd 270164 1 0 6652;12854;13334 12
+  .bots give Elrondkd 250215 1 0 6652;12854 13
+  .bots give Elrondkd 279217 1 0 6652;12846;13662 14
+  .bots give Elrondkd 237840 1 0 8793;8960;12214;12497;13667;13751;13771;13836;14001 15
+  .bots give Elrondkd 272277 1 0 6652;12854 16
+
+bot Keelorkd voidelf male mage frost
+  spec frost
+  .bots give Keelorkd 271564 1 0 6652;12854;13440;13692;13696;13698 0
+  .bots give Keelorkd 268265 1 0 6652;12846;13333;13668;13987 1
+  .bots give Keelorkd 271562 1 0 6652;12854;13694;13697 2
+  .bots give Keelorkd 271567 1 0 6652;12854;13690;13698 4
+  .bots give Keelorkd 272237 1 0 6652;12850;13662;13696 5
+  .bots give Keelorkd 271563 1 0 6652;12854;13334;13693;13698 6
+  .bots give Keelorkd 272232 1 0 6652;12850;13662 7
+  .bots give Keelorkd 272238 1 0 6652;12854;13662;13696 8
+  .bots give Keelorkd 271565 1 0 1574;6652;12854;13691;13697 9
+  .bots give Keelorkd 251148 1 0 6652;12699;12853;13440;13668 10
+  .bots give Keelorkd 272150 1 0 6652;12851;13668 11
+  .bots give Keelorkd 250215 1 0 6652;12699;12854;13440 12
+  .bots give Keelorkd 270164 1 0 6652;12854;13333 13
+  .bots give Keelorkd 272225 1 0 6652;12850;13662 14
+  .bots give Keelorkd 272266 1 0 6652;12854 15
+  .bots give Keelorkd 272275 1 0 6652;12854 16
+
+bot Maddoxkd human male rogue outlaw
+  spec outlaw
+  .bots give Maddoxkd 271510 1 0 6652;12854;13692;13696;13698 0
+  .bots give Maddoxkd 272229 1 0 6652;12854;13668 1
+  .bots give Maddoxkd 271508 1 0 6652;12854;13694;13697 2
+  .bots give Maddoxkd 271513 1 0 6652;12854;13690;13698 4
+  .bots give Maddoxkd 275513 1 0 6652;12852;13662;13696 5
+  .bots give Maddoxkd 271509 1 0 6652;12854;13693;13698 6
+  .bots give Maddoxkd 251153 1 0 6652;12699;12846;13440;13662 7
+  .bots give Maddoxkd 272246 1 0 6652;12851;13662;13696 8
+  .bots give Maddoxkd 271511 1 0 6652;12854;13691;13697 9
+  .bots give Maddoxkd 279010 1 0 6652;12846;13668 10
+  .bots give Maddoxkd 272150 1 0 6652;12852;13668 11
+  .bots give Maddoxkd 274497 1 0 41;12846 12
+  .bots give Maddoxkd 248583 1 0 6652;12852;13183 13
+  .bots give Maddoxkd 272230 1 0 6652;12850;13662 14
+  .bots give Maddoxkd 268209 1 0 6652;12854;13333 15
+  .bots give Maddoxkd 275535 1 0 6652;12852 16
+
+bot Beneskd human male paladin retribution
+  spec retribution
+  .bots give Beneskd 271465 1 0 6652;12854;13692;13696;13698 0
+  .bots give Beneskd 272229 1 0 6652;12854;13668 1
+  .bots give Beneskd 271463 1 0 6652;12854;13694;13697 2
+  .bots give Beneskd 271468 1 0 6652;12854;13690;13698 4
+  .bots give Beneskd 272261 1 0 6652;12854;13662;13696 5
+  .bots give Beneskd 271464 1 0 6652;12854;13693;13698 6
+  .bots give Beneskd 272256 1 0 6652;12854;13662 7
+  .bots give Beneskd 272262 1 0 6652;12854;13662;13696 8
+  .bots give Beneskd 271466 1 0 6652;12854;13691;13697 9
+  .bots give Beneskd 272150 1 0 6652;12850;13668 10
+  .bots give Beneskd 272149 1 0 6652;12854;13668 11
+  .bots give Beneskd 274493 1 0 6652;12854 12
+  .bots give Beneskd 265657 1 0 6652;12854 13
+  .bots give Beneskd 272225 1 0 6652;12851;13662 14
+  .bots give Beneskd 237846 1 0 8791;12214;12497;12715;13751;13836;14004 15
+
+bot Gregorykd human male hunter marksmanship
+  spec marksmanship
+  .bots give Gregorykd 271492 1 0 6652;12854;13440;13692;13696;13698 0
+  .bots give Gregorykd 272229 1 0 6652;12854;13668 1
+  .bots give Gregorykd 271490 1 0 6652;12854;13694;13697 2
+  .bots give Gregorykd 271495 1 0 6652;12854;13690;13698 4
+  .bots give Gregorykd 272253 1 0 6652;12852;13662;13696 5
+  .bots give Gregorykd 271491 1 0 6652;12854;13693;13698 6
+  .bots give Gregorykd 272248 1 0 6652;12854;13662 7
+  .bots give Gregorykd 272254 1 0 6652;12854;13662;13696 8
+  .bots give Gregorykd 271493 1 0 6652;12854;13691;13697 9
+  .bots give Gregorykd 272147 1 0 6652;12854;13668 10
+  .bots give Gregorykd 272148 1 0 6652;12850;13668 11
+  .bots give Gregorykd 274493 1 0 6652;12850 12
+  .bots give Gregorykd 251785 1 0 6652;12850 13
+  .bots give Gregorykd 271487 1 0 1571;6652;12853 14
+  .bots give Gregorykd 272278 1 0 6652;12854 15

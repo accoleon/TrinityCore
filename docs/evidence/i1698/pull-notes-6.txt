@@ -1,0 +1,56 @@
+encounter: 6
+instance: 9
+result: kill
+duration_s: 245.3
+stages:
+    (0.0, 'pull -> Stage One at 100.0% health, energy 0')
+    (80.9, 'Stage One -> Intermission at 50.0% health, energy 30')
+    (169.3, 'Intermission -> Stage Two at 41.8% health, energy 30')
+stage_lengths_s: {'Stage One': 80.9, 'Intermission': 88.4, 'Stage Two': 76.0}
+rite_by_source: {'Soulcoil Ignition': 6, 'Invoke': 2}
+rite_by_source_and_stage: {'Soulcoil Ignition in Stage One': 6, 'Invoke in Stage Two': 2}
+amani_at_well: {}
+amani_at_well_times: []
+uncoiled_rage: []
+hungering_pyre:
+    (114.0, '12 soaker(s), Slithering Flame on 13 player(s)')
+    (145.5, '11 soaker(s), Slithering Flame on 14 player(s)')
+essence_rend: {'dispelled': 11}
+raid_cooldowns:
+    (0.1, 'Stage One', 'Time Warp', 'Keelorkg (dps) Time Warp')
+    (27.4, 'Stage One', 'Celestial Conduit', 'Anderskg (dps) Celestial Conduit')
+    (38.3, 'Stage One', 'Aura Mastery', 'Fanleykg (healer) Aura Mastery')
+    (44.4, 'Stage One', 'Spirit Link Totem', 'Agdemkg (healer) Spirit Link Totem')
+    (111.0, 'Intermission', 'Rewind', 'Zenetkg (healer) Rewind')
+    (114.2, 'Intermission', 'Celestial Conduit', 'Jaysonkg (healer) Celestial Conduit')
+    (117.4, 'Intermission', 'Restoral', 'Jaysonkg (healer) Restoral')
+    (118.0, 'Intermission', 'Celestial Conduit', 'Anderskg (dps) Celestial Conduit')
+    (209.2, 'Stage Two', 'Celestial Conduit', 'Anderskg (dps) Celestial Conduit')
+    (219.0, 'Stage Two', 'Aura Mastery', 'Fanleykg (healer) Aura Mastery')
+    (225.7, 'Stage Two', 'Spirit Link Totem', 'Agdemkg (healer) Spirit Link Totem')
+raid_cooldown_spells:
+    ('Time Warp', 1)
+    ('Celestial Conduit', 4)
+    ('Aura Mastery', 2)
+    ('Spirit Link Totem', 2)
+    ('Rewind', 1)
+    ('Restoral', 1)
+group_cooldown_claims:
+    (38.3, 'Fanleykg', 'Aura Mastery', 0)
+    (44.4, 'Agdemkg', 'Spirit Link Totem', 0)
+    (111.0, 'Zenetkg', 'Rewind', 0)
+    (117.4, 'Jaysonkg', 'Restoral', 0)
+    (219.0, 'Fanleykg', 'Aura Mastery', 0)
+    (225.7, 'Agdemkg', 'Spirit Link Totem', 0)
+slithering_flame: {'hits': 546, 'amount': 6208332, 'victims': 15}
+deaths: 0
+deaths_by_spell: {}
+stand:
+    ('healer/later', {'n': 329, 'boss_yd_median': 21.3, 'well_yd_median': 22.2, 'boss_well_yd_median': 0, 'in_reach_pct': 0.6, 'on_boss_pct': 46.8, 'in_reach_when_on_boss_pct': 1.3})
+    ('healer/s1', {'n': 160, 'boss_yd_median': 15.2, 'well_yd_median': 22.7, 'boss_well_yd_median': 12.0, 'in_reach_pct': 2.5, 'on_boss_pct': 87.5, 'in_reach_when_on_boss_pct': 2.9})
+    ('melee/later', {'n': 489, 'boss_yd_median': 11.3, 'well_yd_median': 11.8, 'boss_well_yd_median': 0, 'in_reach_pct': 43.8, 'on_boss_pct': 55.6, 'in_reach_when_on_boss_pct': 76.5})
+    ('melee/s1', {'n': 256, 'boss_yd_median': 4.9, 'well_yd_median': 11.6, 'boss_well_yd_median': 12.0, 'in_reach_pct': 79.7, 'on_boss_pct': 96.9, 'in_reach_when_on_boss_pct': 79.4})
+    ('ranged/later', {'n': 647, 'boss_yd_median': 22.1, 'well_yd_median': 26.2, 'boss_well_yd_median': 0, 'in_reach_pct': 2.9, 'on_boss_pct': 43.0, 'in_reach_when_on_boss_pct': 3.6})
+    ('ranged/s1', {'n': 320, 'boss_yd_median': 22.2, 'well_yd_median': 27.1, 'boss_well_yd_median': 12.0, 'in_reach_pct': 1.6, 'on_boss_pct': 79.1, 'in_reach_when_on_boss_pct': 1.2})
+    ('tank/later', {'n': 128, 'boss_yd_median': 18.5, 'well_yd_median': 19.7, 'boss_well_yd_median': 0.0, 'in_reach_pct': 28.1, 'on_boss_pct': 44.5, 'in_reach_when_on_boss_pct': 61.4})
+    ('tank/s1', {'n': 63, 'boss_yd_median': 7.9, 'well_yd_median': 15.6, 'boss_well_yd_median': 12.0, 'in_reach_pct': 68.3, 'on_boss_pct': 84.1, 'in_reach_when_on_boss_pct': 81.1})
