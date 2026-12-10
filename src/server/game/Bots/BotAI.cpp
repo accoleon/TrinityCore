@@ -100,6 +100,8 @@ namespace
     /// The follow and melee chase gates re-test their point this often; the follow gate tests at most this
     /// many alternative points per test; a `resume` follow row is written at most this often.
     constexpr uint32 BOT_FOLLOW_GATE_TEST_MS = 500;
+    // The longest a bot out of combat waits on a talent change before it goes on without it.
+    constexpr uint32 TALENT_HOLD_MAX_MS = 15000;
     // The pet catch-up (`UpdateAI`'s pet block): the owner distance it starts at, how long a pet that has not moved
     // BOT_PET_STALL_MOVE_YD waits, in an instance.
     constexpr float BOT_PET_CATCHUP_YD = 40.0f;
@@ -729,6 +731,39 @@ void BotAI::UpdateAI(uint32 diff)
     // Re-evaluate only when level, real specialization or active config changes.
     // The manager owns the bot-only guard and never queries the DB per tick.
     sBotTalentMgr->UpdateBot(me);
+
+    // A player changes talents in a safe place before heading into a fight. A living bot out of combat with a talent
+    // change still to apply (a commit whose action bars are loading) applies it where it stands before any goal
+    // layer pulls, travels or follows on. A fight already under way is finished first: the hold is out of combat
+    // only. A change that never lands releases the hold after `TALENT_HOLD_MAX_MS`.
+    if (me->IsAlive() && !me->IsInCombat() && sBotTalentMgr->HasPendingChange(me))
+    {
+        uint32 const holdNow = getMSTime();
+        if (!_talentHoldSinceMs)
+        {
+            _talentHoldSinceMs = holdNow;
+            _talentHoldReleased = false;
+            BotEvent("Combat", "spec", "talent_hold").Bot(me).Str("phase", "start").UInt("spec", uint32(me->GetPrimarySpecialization()))
+                .UInt("level", me->GetLevel()).Emit();
+        }
+        if (!_talentHoldReleased)
+        {
+            if (getMSTimeDiff(_talentHoldSinceMs, holdNow) < TALENT_HOLD_MAX_MS)
+                return;
+            _talentHoldReleased = true;
+            BotEvent("Combat", "spec", "talent_hold").Bot(me).Str("phase", "released")
+                .UInt("held_ms", getMSTimeDiff(_talentHoldSinceMs, holdNow)).UInt("spec", uint32(me->GetPrimarySpecialization()))
+                .UInt("level", me->GetLevel()).Emit();
+        }
+    }
+    else if (_talentHoldSinceMs)
+    {
+        BotEvent("Combat", "spec", "talent_hold").Bot(me).Str("phase", _talentHoldReleased ? "released_end" : "applied")
+            .UInt("held_ms", getMSTimeDiff(_talentHoldSinceMs, getMSTime())).Bool("in_combat", me->IsInCombat())
+            .UInt("spec", uint32(me->GetPrimarySpecialization())).UInt("level", me->GetLevel()).Emit();
+        _talentHoldSinceMs = 0;
+        _talentHoldReleased = false;
+    }
 
     // Stuck party: a bot that is *down* still gives the dungeon run
     // its tick. The run controller is otherwise reached from a living member alone

@@ -176,6 +176,8 @@ private:
         uint32 WaitSinceMs = 0;         // 0 = not waiting
         std::string WaitingOn;
         bool Talenting = false;         // a Talents action waits for `UpdateBot`
+        uint32 BuildWaitSinceMs = 0;    // the lane waits for the bot's talent build to apply (0 = not waiting)
+        bool BuildWaitTimedOut = false; // that wait timed out once: the lane goes on without it
         bool Created = false;           // the lane's create made a new character (else reused)
         bool Aborted = false;           // the create failed: the lane's other lines are skipped
     };
@@ -218,6 +220,10 @@ private:
     void FinishSave(SaveJob& job);
 
     bool RunLane(Lane& lane, uint32 nowMs);
+    /// Whether the lane's bot has no talent change left to apply (`BotTalentMgr::HasPendingChange`); a lane waits on
+    /// it before it moves the bot, sets its goal, runs an escape line or reports the bot done. `line` is the line
+    /// the wait is reported against.
+    bool BuildApplied(Lane& lane, BotStageAction const& line, char const* before, uint32 nowMs);
     void Execute(BotStageAction const& action, Lane& lane);
     /// A create's step that runs on the world update outside `Execute` (the character row, its publish): counted as a
     /// line of the update's budget and timed like one.
