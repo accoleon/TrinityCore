@@ -1,0 +1,4 @@
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_09_49_world_eversong_mad_to_measure_credits.sql'" == 1
+db world "SELECT COUNT(*) FROM creature WHERE guid BETWEEN 99817100 AND 99817104" == 5
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid=r.guid WHERE c.name='Lumenhald' AND r.quest=91386" == 1
+db "SELECT COUNT(*) FROM character_queststatus q JOIN characters c ON c.guid=q.guid WHERE c.name='Lumenhald' AND q.quest=91386" == 0
