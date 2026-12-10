@@ -2715,8 +2715,9 @@ private:
     void EnterRoute(Player* bot, State& state, BotGuideRoute const* route);
     /// A bot whose level changed since the last check and whose current route's level band no longer admits it
     /// (`BotGuideMgr::GuideFitsBot`) leaves the route (exit reason `reselect`) for the selection's level-appropriate
-    /// guide, or parks when none fits. The level-above-band route on a map with no exit is kept, as at login
-    /// (`ResumeRouteCursor`). True when the route was left.
+    /// guide, or parks when none fits. A bot above its band keeps the route when the band maximum is not an expansion
+    /// boundary (`BotGuideMgr::IsExpansionBoundaryLevel`: a starter guide is finished) or, as at login
+    /// (`ResumeRouteCursor`), when its map has no exit. True when the route was left.
     bool LeaveRouteOutOfBand(Player* bot, State& state, uint32 now);
 
     /// The step cannot be completed (any give-up trigger). The first failure of

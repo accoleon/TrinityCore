@@ -4718,10 +4718,16 @@ bool BotQuestMgr::LeaveRouteOutOfBand(Player* bot, State& state, uint32 now)
     uint16 bandMax = 0;
     if (sBotGuideMgr->GuideFitsBot(leftKey, bot->GetClass(), level, &why, &aboveBandOnly, &bandMax))
         return false;
-    if (aboveBandOnly && !sBotRouter->MapHasExit(bot->GetMapId(), bot))
+    // A bot levelled past a maximum that is not an expansion boundary (a starter guide's `1-10`) finishes the guide it
+    // is walking: its last steps are the breadcrumbs into the next zone. The login check still applies at the next
+    // login. A bot on a map with no exit keeps its route as at login.
+    bool const boundary = BotGuideMgr::IsExpansionBoundaryLevel(bandMax);
+    bool const noExit = !sBotRouter->MapHasExit(bot->GetMapId(), bot);
+    if (aboveBandOnly && (!boundary || noExit))
     {
         GuideEv("cursor", "kept_over_band", bot, state).Str("guide", leftKey).UInt("level", level).UInt("level_before", before)
-            .UInt("band_max", bandMax).UInt("map", bot->GetMapId()).Str("via", "level_change").Emit();
+            .UInt("band_max", bandMax).UInt("map", bot->GetMapId()).Str("via", "level_change")
+            .Str("why", boundary ? "map_has_no_exit" : "band_max_not_expansion_boundary").Emit();
         return false;
     }
 
