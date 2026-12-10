@@ -3950,6 +3950,40 @@ void BotRotationMgr::NoteHealLanded(Player* bot, uint32 spellId, Unit const* tar
 
 namespace
 {
+    double DecayRecentDamage(double amount, uint32 fromMs, uint32 toMs)
+    {
+        uint32 const elapsed = getMSTimeDiff(fromMs, toMs);
+        return amount * std::exp2(-double(elapsed) / double(BotRotationMgr::RECENT_DAMAGE_HALF_LIFE_MS));
+    }
+}
+
+void BotRotationMgr::NoteDamageDealt(Unit* attacker, Unit const* victim, uint32 amount)
+{
+    if (!attacker || !victim || !amount || attacker == victim)
+        return;
+    Player* const player = attacker->GetCharmerOrOwnerPlayerOrPlayerItself();
+    if (!player || !player->GetGroup() || victim->GetTypeId() == TYPEID_PLAYER)
+        return;
+    uint32 const now = getMSTime();
+    std::lock_guard<std::mutex> lock(_recentDamageMutex);
+    if (_recentDamage.size() >= 4096)
+        std::erase_if(_recentDamage, [now](auto const& entry) { return getMSTimeDiff(entry.second.AtMs, now) > 10 * RECENT_DAMAGE_HALF_LIFE_MS; });
+    RecentDamageSum& sum = _recentDamage[player->GetGUID()];
+    sum.Amount = DecayRecentDamage(sum.Amount, sum.AtMs, now) + double(amount);
+    sum.AtMs = now;
+}
+
+double BotRotationMgr::RecentDamage(ObjectGuid player) const
+{
+    std::lock_guard<std::mutex> lock(_recentDamageMutex);
+    auto const it = _recentDamage.find(player);
+    if (it == _recentDamage.end())
+        return 0.0;
+    return DecayRecentDamage(it->second.Amount, it->second.AtMs, getMSTime());
+}
+
+namespace
+{
     thread_local BotCastCancelSite tlCancelSite = BotCastCancelSite::Interrupt;
     thread_local uint32 tlCancelBySpell = 0;
 

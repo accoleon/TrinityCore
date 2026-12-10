@@ -684,6 +684,7 @@ namespace BotRotationDsl
         { "hamstring_target",        G_HamstringTarget,      false },
         { "lowest_friend",           G_LowestFriend,         false },
         { "prescience_target",       G_PrescienceTarget,     false },
+        { "top_damage_ally",         G_TopDamageAlly,        false, 1 },
         // element fields ---------------------------------------------------------
         { "mana",                    G_ElemMana,             true  },
         { "max_mana",                G_ElemMaxMana,          true  },
@@ -823,7 +824,8 @@ namespace BotRotationDsl
         { "walking_add_grip_target", TargetKind::PointerGate },
         { "tactic_target",           TargetKind::PointerGate },
         { "lowest_friend",           TargetKind::PointerGate },
-        { "prescience_target",       TargetKind::PointerGate }
+        { "prescience_target",       TargetKind::PointerGate },
+        { "top_damage_ally",         TargetKind::PointerGate }
     };
 
     Unit* Context::UnitFor(TargetKind kind) const
@@ -1738,6 +1740,37 @@ namespace BotRotationDsl
                 return member;
             }
             return nullptr;
+        }
+
+        /// `top_damage_ally(aura)`: the group member other than the bot, neither tank nor healer, alive, on the bot's map
+        /// and within 40 yd, with the most recent damage (`BotRotationMgr::RecentDamage`, pets included) and no \a aura
+        /// from any caster; null when no member has dealt damage.
+        Unit* FindTopDamageAlly(Player* bot, uint32 aura)
+        {
+            Group* const group = bot->GetGroup();
+            if (!group)
+                return nullptr;
+            Player* best = nullptr;
+            double bestDamage = 0.0;
+            for (GroupReference const& reference : group->GetMembers())
+            {
+                Player* const member = reference.GetSource();
+                if (!member || member == bot || !member->IsAlive() || member->GetMap() != bot->GetMap() || !member->IsInWorld())
+                    continue;
+                if (sBotLfgMgr->IsPartyTank(member) || sBotRotationMgr->IsPartyHealer(member))
+                    continue;
+                if (aura && member->HasAura(aura))
+                    continue;
+                if (!bot->IsWithinDistInMap(member, 40.0f) || InterferenceRefuses(bot, member))
+                    continue;
+                double const damage = sBotRotationMgr->RecentDamage(member->GetGUID());
+                if (damage > bestDamage)
+                {
+                    best = member;
+                    bestDamage = damage;
+                }
+            }
+            return best;
         }
 
         /// `PickOffTargetCC`: a genuine multi-attacker pull on the bot, preferring a casting
@@ -2668,6 +2701,8 @@ namespace BotRotationDsl
                     Unit* const dps = FindPrescienceTarget(bot);
                     return Value::Unit_(dps ? dps : ctx.UnitFor(TargetKind::GroupTank));
                 }
+                case G_TopDamageAlly:
+                    return Value::Unit_(FindTopDamageAlly(bot, node.Args.empty() ? 0 : uint32(EvalNumber(*node.Args[0], ctx, element))));
                 case G_HammerOfJusticeTarget:
                 {
                     Unit* const caster = ctx.UnitFor(TargetKind::Interruptible);
