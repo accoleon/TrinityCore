@@ -30,6 +30,7 @@
 #include "GameObject.h"
 #include "GridNotifiersImpl.h"
 #include "MotionMaster.h"
+#include "Log.h"
 #include "ObjectAccessor.h"
 #include "Pet.h"
 #include "Player.h"
@@ -2106,6 +2107,9 @@ class spell_warl_unstable_affliction_succulent_soul : public SpellScript
     void HandleAfterCast() const
     {
         // Unstable Affliction consumes a Succulent Soul: the demonic soul is unleashed on the target.
+        if (GetSpell()->IsTriggered())
+            return;
+
         Unit* caster = GetCaster();
         Aura* succulentSoul = caster->GetAura(SPELL_WARLOCK_SUCCULENT_SOUL);
         Unit* target = GetExplTargetUnit();
@@ -2701,6 +2705,143 @@ class spell_warl_volatile_agony : public SpellScript
     }
 };
 
+namespace AfflictionTierSet
+{
+    static constexpr uint32 FourPiece = 1296569;
+    static constexpr uint32 UnstableEmpowerment = 1305774;
+}
+
+// 1259790 - Unstable Affliction
+// Affliction 12.1 class set 4-piece (1296569): Unstable Empowerment (1305774) holds one stack per Unstable Affliction
+// stack the warlock has on its enemies, up to the buff's maximum. A stack Seed of Corruption applied deals the
+// 4-piece's effect 0 percent of a regular stack's damage.
+class spell_warl_unstable_affliction_tier_set : public AuraScript
+{
+public:
+    void AddSeedStack() { ++_seedStacks; }
+
+private:
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellEffect({ { AfflictionTierSet::FourPiece, EFFECT_0 } })
+            && ValidateSpellInfo({ AfflictionTierSet::UnstableEmpowerment });
+    }
+
+    static void UpdateEmpowerment(Unit* caster, Aura const* removing)
+    {
+        if (!caster->HasAura(AfflictionTierSet::FourPiece))
+            return;
+
+        uint32 stacks = 0;
+        for (auto const& [guid, ref] : caster->GetCombatManager().GetPvECombatRefs())
+            if (Unit* enemy = ref->GetOther(caster))
+                if (Aura const* ua = enemy->GetAura(SPELL_WARLOCK_UNSTABLE_AFFLICTION, caster->GetGUID()); ua && ua != removing && !ua->IsRemoved())
+                    stacks += ua->GetStackAmount();
+
+        uint32 const maxStacks = sSpellMgr->AssertSpellInfo(AfflictionTierSet::UnstableEmpowerment, DIFFICULTY_NONE)->StackAmount;
+        stacks = std::min(stacks, std::max<uint32>(maxStacks, 1));
+        Aura* empowerment = caster->GetAura(AfflictionTierSet::UnstableEmpowerment);
+        uint32 const before = empowerment ? empowerment->GetStackAmount() : 0;
+        if (stacks == before)
+            return;
+
+        if (!stacks)
+            caster->RemoveAurasDueToSpell(AfflictionTierSet::UnstableEmpowerment);
+        else
+        {
+            if (!empowerment)
+            {
+                caster->CastSpell(caster, AfflictionTierSet::UnstableEmpowerment, CastSpellExtraArgsInit{ .TriggerFlags = TRIGGERED_FULL_MASK });
+                empowerment = caster->GetAura(AfflictionTierSet::UnstableEmpowerment);
+            }
+            if (empowerment)
+                empowerment->SetStackAmount(uint8(stacks));
+        }
+        TC_LOG_INFO("spells.cast", "TierSet: Affliction 4pc {} Unstable Empowerment {} -> {} stacks", caster->GetName(), before, stacks);
+    }
+
+    void AfterApply(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/) const
+    {
+        if (Unit* caster = GetCaster())
+            UpdateEmpowerment(caster, nullptr);
+    }
+
+    void AfterRemove(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/) const
+    {
+        if (Unit* caster = GetCaster())
+            UpdateEmpowerment(caster, GetAura());
+    }
+
+    void OnPeriodic(AuraEffect const* /*aurEff*/) const
+    {
+        if (Unit* caster = GetCaster())
+            UpdateEmpowerment(caster, nullptr);
+    }
+
+    void CalcSeedEffectiveness(AuraEffect const* /*aurEff*/, Unit* /*victim*/, int32& /*damage*/, int32& /*flatMod*/, float& pctMod) const
+    {
+        uint8 const stacks = GetStackAmount();
+        if (!_seedStacks || !stacks)
+            return;
+        Unit* caster = GetCaster();
+        AuraEffect const* fourPiece = caster ? caster->GetAuraEffect(AfflictionTierSet::FourPiece, EFFECT_0) : nullptr;
+        float const seedPct = fourPiece ? fourPiece->GetAmountAsInt() / 100.0f : 1.0f;
+        uint32 const seed = std::min<uint32>(_seedStacks, stacks);
+        pctMod *= (float(stacks - seed) + float(seed) * seedPct) / float(stacks);
+    }
+
+    void Register() override
+    {
+        AfterEffectApply += AuraEffectApplyFn(spell_warl_unstable_affliction_tier_set::AfterApply, EFFECT_1, SPELL_AURA_PERIODIC_DAMAGE, AURA_EFFECT_HANDLE_REAL_OR_REAPPLY_MASK);
+        AfterEffectRemove += AuraEffectRemoveFn(spell_warl_unstable_affliction_tier_set::AfterRemove, EFFECT_1, SPELL_AURA_PERIODIC_DAMAGE, AURA_EFFECT_HANDLE_REAL);
+        OnEffectPeriodic += AuraEffectPeriodicFn(spell_warl_unstable_affliction_tier_set::OnPeriodic, EFFECT_1, SPELL_AURA_PERIODIC_DAMAGE);
+        DoEffectCalcDamageAndHealing += AuraEffectCalcDamageFn(spell_warl_unstable_affliction_tier_set::CalcSeedEffectiveness, EFFECT_1, SPELL_AURA_PERIODIC_DAMAGE);
+    }
+
+    uint32 _seedStacks = 0;
+};
+
+// 27243 - Seed of Corruption
+// Affliction 12.1 class set 4-piece (1296569): the seed also applies Unstable Affliction to its target, a stack that deals
+// the 4-piece's effect 0 percent.
+class spell_warl_seed_of_corruption_tier_set : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ AfflictionTierSet::FourPiece, SPELL_WARLOCK_UNSTABLE_AFFLICTION });
+    }
+
+    bool Load() override
+    {
+        return GetCaster()->HasAura(AfflictionTierSet::FourPiece);
+    }
+
+    void HandleAfterHit() const
+    {
+        Unit* caster = GetCaster();
+        Unit* target = GetHitUnit();
+        if (!target || target != GetExplTargetUnit() || !caster->HasSpell(SPELL_WARLOCK_UNSTABLE_AFFLICTION))
+            return;
+
+        caster->CastSpell(target, SPELL_WARLOCK_UNSTABLE_AFFLICTION, CastSpellExtraArgsInit{
+            .TriggerFlags = TRIGGERED_FULL_MASK,
+            .TriggeringSpell = GetSpell()
+        });
+        if (Aura* ua = target->GetAura(SPELL_WARLOCK_UNSTABLE_AFFLICTION, caster->GetGUID()))
+            if (spell_warl_unstable_affliction_tier_set* script = ua->GetScript<spell_warl_unstable_affliction_tier_set>())
+            {
+                script->AddSeedStack();
+                TC_LOG_INFO("spells.cast", "TierSet: Affliction 4pc {} Seed of Corruption applied Unstable Affliction to '{}' ({} stacks)",
+                    caster->GetName(), target->GetName(), uint32(ua->GetStackAmount()));
+            }
+    }
+
+    void Register() override
+    {
+        AfterHit += SpellHitFn(spell_warl_seed_of_corruption_tier_set::HandleAfterHit);
+    }
+};
+
 void AddSC_warlock_spell_scripts()
 {
     RegisterSpellScript(spell_warl_absolute_corruption);
@@ -2773,6 +2914,8 @@ void AddSC_warlock_spell_scripts()
     RegisterSpellScript(spell_warl_corruption_nightfall);
     RegisterSpellScript(spell_warl_haunt_sataiels_volition);
     RegisterSpellScript(spell_warl_unstable_affliction_succulent_soul);
+    RegisterSpellScript(spell_warl_unstable_affliction_tier_set);
+    RegisterSpellScript(spell_warl_seed_of_corruption_tier_set);
     RegisterSpellScript(spell_warl_soul_anathema);
     RegisterSpellScript(spell_warl_demoniacs_fervor);
     RegisterSpellScript(spell_warl_wicked_reaping_channel);

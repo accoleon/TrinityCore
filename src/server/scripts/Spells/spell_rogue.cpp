@@ -23,6 +23,7 @@
 
 #include "ScriptMgr.h"
 #include "Containers.h"
+#include "Log.h"
 #include "ObjectAccessor.h"
 #include "Player.h"
 #include "Spell.h"
@@ -1625,17 +1626,35 @@ class spell_rog_venomous_wounds : public AuraScript
 // 2098 - Dispatch
 // 315341 - Between the Eyes
 // The damage effect's value is the per combo point amount: the finisher multiplies it by the combo points it spends.
+// A Dispatch cast with the Outlaw 12.1 class set 4-piece's 1301405 deals damage as if it spent the maximum combo points.
 class spell_rog_finisher_combo_point_damage : public SpellScript
 {
+    static constexpr uint32 FreeDispatch = 1301405;
+    static constexpr uint32 Dispatch = 2098;
+
+    void HandleBeforeCast()
+    {
+        Unit* caster = GetCaster();
+        _maxComboPoints = GetSpellInfo()->Id == Dispatch && caster->HasAura(FreeDispatch);
+        if (_maxComboPoints)
+            TC_LOG_INFO("spells.cast", "TierSet: Outlaw 4pc {} free Dispatch at {} combo points", caster->GetName(), caster->GetMaxPower(POWER_COMBO_POINTS));
+    }
+
     void CalculateDamage(SpellEffectInfo const& /*spellEffectInfo*/, Unit* /*victim*/, int32& /*damage*/, int32& /*flatMod*/, float& pctMod) const
     {
-        pctMod *= std::max(1, GetSpell()->GetPowerTypeCostAmount(POWER_COMBO_POINTS).value_or(1));
+        if (_maxComboPoints)
+            pctMod *= std::max(1, GetCaster()->GetMaxPower(POWER_COMBO_POINTS));
+        else
+            pctMod *= std::max(1, GetSpell()->GetPowerTypeCostAmount(POWER_COMBO_POINTS).value_or(1));
     }
 
     void Register() override
     {
+        BeforeCast += SpellCastFn(spell_rog_finisher_combo_point_damage::HandleBeforeCast);
         CalcDamage += SpellCalcDamageFn(spell_rog_finisher_combo_point_damage::CalculateDamage);
     }
+
+    bool _maxComboPoints = false;
 };
 
 namespace RollTheBonesSets
@@ -1851,9 +1870,26 @@ class spell_rog_pistol_shot_opportunity : public SpellScript
     }
 };
 
+// 1296589 - Outlaw 12.1 class set 4-piece: the spell_proc row limits the proc to Sinister Strike and Ambush at effect 0
+// percent; the triggered 1301405 makes the next Dispatch free.
+class spell_rog_outlaw_tier_set_4pc : public AuraScript
+{
+    void HandleProc(AuraEffect const* /*aurEff*/, ProcEventInfo& eventInfo) const
+    {
+        TC_LOG_INFO("spells.cast", "TierSet: Outlaw 4pc {} spell {} granted a free Dispatch", GetTarget()->GetName(),
+            eventInfo.GetSpellInfo() ? eventInfo.GetSpellInfo()->Id : 0);
+    }
+
+    void Register() override
+    {
+        AfterEffectProc += AuraEffectProcFn(spell_rog_outlaw_tier_set_4pc::HandleProc, EFFECT_0, SPELL_AURA_PROC_TRIGGER_SPELL);
+    }
+};
+
 void AddSC_rogue_spell_scripts()
 {
     RegisterSpellScript(spell_rog_finisher_combo_point_damage);
+    RegisterSpellScript(spell_rog_outlaw_tier_set_4pc);
     RegisterSpellScript(spell_rog_roll_the_bones_sets);
     RegisterSpellScript(spell_rog_sinister_strike_opportunity);
     RegisterSpellScript(spell_rog_opportunity_buff);

@@ -29,6 +29,7 @@
 #include "DB2Stores.h"
 #include "G3DPosition.hpp"
 #include "GridNotifiersImpl.h"
+#include "Log.h"
 #include "ObjectAccessor.h"
 #include "Player.h"
 #include "Spell.h"
@@ -3341,6 +3342,142 @@ class spell_dru_yseras_gift_group_heal : public SpellScript
     }
 };
 
+namespace BalanceTierSet
+{
+    static constexpr uint32 TwoPiece = 1296603;
+    static constexpr uint32 StarfallInstant = 1301742;
+    static constexpr uint32 FourPiece = 1296604;
+    static constexpr uint32 AkilzonsClarity = 1301768;
+}
+
+// 191034 - Starfall
+// Balance 12.1 class set 2-piece (1296603): the cast also strikes every enemy in Starfall's range with 1301742.
+class spell_dru_starfall_tier_set : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ BalanceTierSet::TwoPiece, BalanceTierSet::StarfallInstant });
+    }
+
+    bool Load() override
+    {
+        return GetCaster()->HasAura(BalanceTierSet::TwoPiece);
+    }
+
+    void HandleAfterCast() const
+    {
+        Unit* caster = GetCaster();
+        std::list<Unit*> enemies;
+        Trinity::AnyUnfriendlyUnitInObjectRangeCheck check(caster, caster, 40.0f);
+        Trinity::UnitListSearcher searcher(caster, enemies, check);
+        Cell::VisitAllObjects(caster, searcher, 40.0f);
+        uint32 struck = 0;
+        for (Unit* enemy : enemies)
+        {
+            if (!caster->IsValidAttackTarget(enemy) || (!enemy->IsInCombatWith(caster) && enemy != caster->GetVictim()))
+                continue;
+            caster->CastSpell(enemy, BalanceTierSet::StarfallInstant, CastSpellExtraArgsInit{
+                .TriggerFlags = TRIGGERED_FULL_MASK,
+                .TriggeringSpell = GetSpell()
+            });
+            ++struck;
+        }
+        TC_LOG_INFO("spells.cast", "TierSet: Balance 2pc {} Starfall struck {} enemies", caster->GetName(), struck);
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_dru_starfall_tier_set::HandleAfterCast);
+    }
+};
+
+// 48517 - Eclipse (Solar), 48518 - Eclipse (Lunar)
+// Balance 12.1 class set 4-piece (1296604): an Eclipse starts Akil'zon's Clarity (1301768).
+class spell_dru_eclipse_tier_set : public AuraScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ BalanceTierSet::FourPiece, BalanceTierSet::AkilzonsClarity });
+    }
+
+    void AfterApply(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/) const
+    {
+        Unit* target = GetTarget();
+        if (!target->HasAura(BalanceTierSet::FourPiece))
+            return;
+        target->RemoveAurasDueToSpell(BalanceTierSet::AkilzonsClarity);
+        target->CastSpell(target, BalanceTierSet::AkilzonsClarity, CastSpellExtraArgsInit{ .TriggerFlags = TRIGGERED_FULL_MASK });
+    }
+
+    void Register() override
+    {
+        AfterEffectApply += AuraEffectApplyFn(spell_dru_eclipse_tier_set::AfterApply, EFFECT_0, SPELL_AURA_ADD_PCT_MODIFIER, AURA_EFFECT_HANDLE_REAL_OR_REAPPLY_MASK);
+    }
+};
+
+// 1301768 - Akil'zon's Clarity
+// The damage bonus (effects 0 and 1) is effect 2 percent at an Eclipse's start and end and wanes linearly to effect 3
+// percent at its midpoint; the stack count shows the current percent. The 1 s periodic (effect 4) recomputes it from the
+// longest-remaining Eclipse and ends the buff when no Eclipse is up.
+class spell_dru_akilzons_clarity : public AuraScript
+{
+    bool Validate(SpellInfo const* spellInfo) override
+    {
+        return ValidateSpellEffect({ { spellInfo->Id, EFFECT_4 } });
+    }
+
+    static int32 EclipseValue(Aura const* eclipse, int32 maxVal, int32 minVal)
+    {
+        if (!eclipse)
+            return 0;
+        float const total = std::round(eclipse->GetMaxDuration() / 1000.0f);
+        float const elapsed = std::round((eclipse->GetMaxDuration() - eclipse->GetDuration()) / 1000.0f);
+        if (total <= 0.0f)
+            return maxVal;
+        float const center = (total - 1.0f) * 0.5f;
+        float const dist = std::min(elapsed, total - 1.0f - elapsed);
+        float const value = maxVal - (maxVal - minVal) * dist / std::max(1.0f, center);
+        return std::clamp(int32(std::ceil(value)), minVal, maxVal);
+    }
+
+    void Update() const
+    {
+        Unit* target = GetTarget();
+        int32 const maxVal = GetSpellInfo()->GetEffect(EFFECT_2).CalcValue(target);
+        int32 const minVal = GetSpellInfo()->GetEffect(EFFECT_3).CalcValue(target);
+        int32 const value = std::max(EclipseValue(target->GetAura(SPELL_DRUID_ECLIPSE_SOLAR_AURA), maxVal, minVal),
+            EclipseValue(target->GetAura(SPELL_DRUID_ECLIPSE_LUNAR_AURA), maxVal, minVal));
+        Aura* aura = GetAura();
+        if (value <= 0)
+        {
+            aura->Remove();
+            return;
+        }
+        if (aura->GetStackAmount() != value)
+            aura->SetStackAmount(uint8(value));
+        for (SpellEffIndex effIndex : { EFFECT_0, EFFECT_1 })
+            if (AuraEffect* effect = GetEffect(effIndex); effect && effect->GetAmount() != value)
+                effect->ChangeAmount(value);
+    }
+
+    void AfterApply(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/) const
+    {
+        Update();
+        TC_LOG_INFO("spells.cast", "TierSet: Balance 4pc {} Akil'zon's Clarity {}%", GetTarget()->GetName(), GetStackAmount());
+    }
+
+    void HandlePeriodic(AuraEffect const* /*aurEff*/) const
+    {
+        Update();
+    }
+
+    void Register() override
+    {
+        AfterEffectApply += AuraEffectApplyFn(spell_dru_akilzons_clarity::AfterApply, EFFECT_4, SPELL_AURA_PERIODIC_DUMMY, AURA_EFFECT_HANDLE_REAL);
+        OnEffectPeriodic += AuraEffectPeriodicFn(spell_dru_akilzons_clarity::HandlePeriodic, EFFECT_4, SPELL_AURA_PERIODIC_DUMMY);
+    }
+};
+
 void AddSC_druid_spell_scripts()
 {
     RegisterSpellScript(spell_dru_abundance);
@@ -3357,6 +3494,9 @@ void AddSC_druid_spell_scripts()
     RegisterSpellScript(spell_dru_dream_of_cenarius_guardian);
     RegisterSpellScript(spell_dru_earthwarden);
     RegisterSpellScript(spell_dru_eclipse_aura);
+    RegisterSpellScript(spell_dru_eclipse_tier_set);
+    RegisterSpellScript(spell_dru_akilzons_clarity);
+    RegisterSpellScript(spell_dru_starfall_tier_set);
     RegisterSpellScript(spell_dru_eclipse_dummy);
     RegisterSpellScript(spell_dru_eclipse_ooc);
     RegisterSpellScript(spell_dru_efflorescence);

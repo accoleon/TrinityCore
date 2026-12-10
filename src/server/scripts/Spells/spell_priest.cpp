@@ -5487,8 +5487,82 @@ class spell_pri_whispering_shadows_effect : public SpellScript
     }
 };
 
+namespace DisciplineTierSet
+{
+    static constexpr uint32 TwoPiece = 1296577;
+    static constexpr uint32 FourPiece = 1296578;
+    static constexpr uint32 FourPieceBuff = 1307795;
+}
+
+// 47540 - Penance
+// Discipline 12.1 class set 2-piece (1296577): casting Penance shortens Mind Blast's cooldown by effect 1 milliseconds.
+class spell_pri_penance_tier_set : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellEffect({ { DisciplineTierSet::TwoPiece, EFFECT_1 } }) && ValidateSpellInfo({ SPELL_PRIEST_MIND_BLAST });
+    }
+
+    bool Load() override
+    {
+        return GetCaster()->HasAura(DisciplineTierSet::TwoPiece);
+    }
+
+    void HandleAfterCast() const
+    {
+        Unit* caster = GetCaster();
+        AuraEffect const* twoPiece = caster->GetAuraEffect(DisciplineTierSet::TwoPiece, EFFECT_1);
+        if (!twoPiece)
+            return;
+        SpellInfo const* mindBlast = sSpellMgr->AssertSpellInfo(SPELL_PRIEST_MIND_BLAST, GetCastDifficulty());
+        Milliseconds const reduction(twoPiece->GetAmountAsInt());
+        if (mindBlast->ChargeCategoryId)
+            caster->GetSpellHistory()->ModifyChargeRecoveryTime(mindBlast->ChargeCategoryId, -reduction);
+        else
+            caster->GetSpellHistory()->ModifyCooldown(mindBlast, -reduction);
+        TC_LOG_INFO("spells.cast", "TierSet: Discipline 2pc {} Penance: Mind Blast cooldown -{} ms", caster->GetName(), reduction.count());
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_pri_penance_tier_set::HandleAfterCast);
+    }
+};
+
+// 8092 - Mind Blast
+// Discipline 12.1 class set 4-piece (1296578): Mind Blast grants 1307795, a one-charge bonus to the next Power Word: Shield.
+class spell_pri_mind_blast_tier_set : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ DisciplineTierSet::FourPiece, DisciplineTierSet::FourPieceBuff });
+    }
+
+    bool Load() override
+    {
+        return GetCaster()->HasAura(DisciplineTierSet::FourPiece);
+    }
+
+    void HandleAfterCast() const
+    {
+        Unit* caster = GetCaster();
+        caster->CastSpell(caster, DisciplineTierSet::FourPieceBuff, CastSpellExtraArgsInit{
+            .TriggerFlags = TRIGGERED_FULL_MASK,
+            .TriggeringSpell = GetSpell()
+        });
+        TC_LOG_INFO("spells.cast", "TierSet: Discipline 4pc {} Mind Blast: next Power Word: Shield empowered", caster->GetName());
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_pri_mind_blast_tier_set::HandleAfterCast);
+    }
+};
+
 void AddSC_priest_spell_scripts()
 {
+    RegisterSpellScript(spell_pri_penance_tier_set);
+    RegisterSpellScript(spell_pri_mind_blast_tier_set);
     RegisterSpellScript(spell_pri_angelic_bulwark);
     RegisterSpellScript(spell_pri_angelic_feather_trigger);
     RegisterAreaTriggerAI(areatrigger_pri_angelic_feather);
