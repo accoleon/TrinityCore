@@ -1,0 +1,18 @@
+Per bot: when its talent build was applied against its first combat, from the slice's bot event log.
+
+applied = the first Combat.spec.talent row with phase=selection (the commit's action bars loaded and the
+          config is the bot's) or a direct apply row (no phase, ranks > 0).
+first combat = the earlier of the stage's `.bots target` engage (Debug.test.target) and Combat.rotation.engage.
+talent_pending = the engage row's talent_pending field (BotTalentMgr::HasPendingChange at the combat edge).
+bot              applied_ms  first_combat_ms  delta_ms          order  pending@engage  build, holds
+Argylluc      1796861135553    1796861135765       212  talents first           False  elemental-default start applied/20ms
+Dhhavuc       1796861136187    1796861136189         2  talents first           False  havoc-default start applied/119ms
+Hunmmuc       1796861135781    1796861136018       237  talents first           False  marksmanship-default start applied/101ms
+Kozaluc       1796861136200    1796861136209         9  talents first           False  devastation-default start applied/18ms
+Lockdeuc      1796861136067    1796861136071         4  talents first           False  destruction-default start applied/20ms
+Magfiruc      1796861136032    1796861136048        16  talents first           False  fire-default start applied/238ms
+Monkwwuc      1796861136213    1796861136233        20  talents first           False  windwalker-default start applied/12ms
+Palretuc      1796861135747    1796861135789        42  talents first           False  retribution-default start applied/195ms
+Prishuc       1796861135783    1796861136018       235  talents first           False  shadow-default start applied/103ms
+Wararmuc      1796861135680    1796861135789       109  talents first           False  arms-default start applied/128ms
+bots 10, talents first 10, other 0

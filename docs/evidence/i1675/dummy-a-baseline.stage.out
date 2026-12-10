@@ -1,0 +1,81 @@
+L7 ok 11 Argyllua create 3 7 0 | Created bot 'Argyllua' (guid Player-1-0000005B) on game account 2#35, mode staged.
+L7 ok 1 Argyllua login | Bot 'Argyllua' is logging in (roster: enabled).
+L12 ok 13 Wararmua create 1 1 0 | Created bot 'Wararmua' (guid Player-1-0000005C) on game account 2#36, mode staged.
+L12 ok 0 Wararmua login | Bot 'Wararmua' is logging in (roster: enabled).
+L17 ok 15 Palretua create 1 2 0 | Created bot 'Palretua' (guid Player-1-0000005D) on game account 2#37, mode staged.
+L17 ok 0 Palretua login | Bot 'Palretua' is logging in (roster: enabled).
+L4 ok 108 Argyllua level 90 | Bot 'Argyllua' level 1 -> 90.
+L8 ok 2 Argyllua spec 262 | Bot 'Argyllua' specialization: elemental.
+L9 ok 2 Argyllua teleport -8757 344.0 101.2 0 | Bot 'Argyllua' teleported from (-6230.4, 330.2) map 0 to (-8757.0, 344.0, 101.2) map 0 (the given coordinates).
+L4 ok 108 Wararmua level 90 | Bot 'Wararmua' level 1 -> 90.
+L13 ok 3 Wararmua spec 71 | Bot 'Wararmua' specialization: arms.
+L14 ok 3 Wararmua teleport -8757 346.5 101.2 0 | Bot 'Wararmua' teleported from (-8914.6, -133.9) map 0 to (-8757.0, 346.5, 101.2) map 0 (the given coordinates).
+L22 ok 121 Hunmmua create 1 3 0 | Created bot 'Hunmmua' (guid Player-1-0000005E) on game account 2#38, mode staged.
+L22 ok 4 Hunmmua login | Bot 'Hunmmua' is logging in (roster: enabled).
+L27 ok 122 Prishua create 1 5 0 | Created bot 'Prishua' (guid Player-1-0000005F) on game account 2#39, mode staged.
+L27 ok 4 Prishua login | Bot 'Prishua' is logging in (roster: enabled).
+L32 ok 122 Magfirua create 1 8 0 | Created bot 'Magfirua' (guid Player-1-00000060) on game account 2#40, mode staged.
+L5 ok 430 Argyllua goal none | Bot 'Argyllua' goal set to 'none'.
+L10 ok 0 Argyllua .bots target Argyllua victim spawn 850249 | Bot 'Argyllua' victim 'Raider's Training Dummy' (entry 31146, spawn 850249, 16.3 yd); creature in combat 1, its victim none
+L5 ok 430 Wararmua goal none | Bot 'Wararmua' goal set to 'none'.
+L15 ok 0 Wararmua .bots target Wararmua victim spawn 850249 | Bot 'Wararmua' victim 'Raider's Training Dummy' (entry 31146, spawn 850249, 14.2 yd); creature in combat 1, its victim none
+L4 ok 535 Palretua level 90 | Bot 'Palretua' level 1 -> 90.
+L18 ok 3 Palretua spec 70 | Bot 'Palretua' specialization: retribution.
+L19 ok 3 Palretua teleport -8757 349.0 101.2 0 | Bot 'Palretua' teleported from (-8914.6, -133.9) map 0 to (-8757.0, 349.0, 101.2) map 0 (the given coordinates).
+L4 ok 433 Hunmmua level 90 | Bot 'Hunmmua' level 1 -> 90.
+L23 ok 4 Hunmmua spec 254 | Bot 'Hunmmua' specialization: marksmanship.
+L24 ok 4 Hunmmua teleport -8757 351.5 101.2 0 | Bot 'Hunmmua' teleported from (-8914.6, -133.9) map 0 to (-8757.0, 351.5, 101.2) map 0 (the given coordinates).
+L4 ok 434 Prishua level 90 | Bot 'Prishua' level 1 -> 90.
+L28 ok 5 Prishua spec 258 | Bot 'Prishua' specialization: shadow.
+L29 ok 5 Prishua teleport -8757 354.0 101.2 0 | Bot 'Prishua' teleported from (-8914.6, -133.9) map 0 to (-8757.0, 354.0, 101.2) map 0 (the given coordinates).
+L32 ok 435 Magfirua login | Bot 'Magfirua' is logging in (roster: enabled).
+L5 ok 54 Palretua goal none | Bot 'Palretua' goal set to 'none'.
+L20 ok 0 Palretua .bots target Palretua victim spawn 850249 | Bot 'Palretua' victim 'Raider's Training Dummy' (entry 31146, spawn 850249, 12.2 yd); creature in combat 1, its victim none
+L5 ok 54 Hunmmua goal none | Bot 'Hunmmua' goal set to 'none'.
+L25 ok 0 Hunmmua .bots target Hunmmua victim spawn 850249 | Bot 'Hunmmua' victim 'Raider's Training Dummy' (entry 31146, spawn 850249, 10.5 yd); creature in combat 1, its victim none
+L5 ok 54 Prishua goal none | Bot 'Prishua' goal set to 'none'.
+L30 ok 0 Prishua .bots target Prishua victim spawn 850249 | Bot 'Prishua' victim 'Raider's Training Dummy' (entry 31146, spawn 850249, 8.9 yd); creature in combat 1, its victim none
+L4 ok 55 Magfirua level 90 | Bot 'Magfirua' level 1 -> 90.
+L33 ok 1 Magfirua spec 63 | Bot 'Magfirua' specialization: fire.
+L34 ok 1 Magfirua teleport -8757 356.5 101.2 0 | Bot 'Magfirua' teleported from (-8914.6, -133.9) map 0 to (-8757.0, 356.5, 101.2) map 0 (the given coordinates).
+L37 ok 604 Lockdeua create 1 9 0 | Created bot 'Lockdeua' (guid Player-1-00000061) on game account 2#41, mode staged.
+L37 ok 2 Lockdeua login | Bot 'Lockdeua' is logging in (roster: enabled).
+L5 ok 16 Magfirua goal none | Bot 'Magfirua' goal set to 'none'.
+L35 ok 0 Magfirua .bots target Magfirua victim spawn 850249 | Bot 'Magfirua' victim 'Raider's Training Dummy' (entry 31146, spawn 850249, 7.7 yd); creature in combat 1, its victim none
+L4 ok 33 Lockdeua level 90 | Bot 'Lockdeua' level 1 -> 90.
+L38 ok 2 Lockdeua spec 267 | Bot 'Lockdeua' specialization: destruction.
+L39 ok 2 Lockdeua teleport -8757 359.0 101.2 0 | Bot 'Lockdeua' teleported from (-8914.6, -133.9) map 0 to (-8757.0, 359.0, 101.2) map 0 (the given coordinates).
+L42 ok 636 Dhhavua create 4 12 0 | Created bot 'Dhhavua' (guid Player-1-00000062) on game account 2#42, mode staged.
+L42 ok 2 Dhhavua login | Bot 'Dhhavua' is logging in (roster: enabled).
+L5 ok 8 Lockdeua goal none | Bot 'Lockdeua' goal set to 'none'.
+L40 ok 1 Lockdeua .bots target Lockdeua victim spawn 850249 | Bot 'Lockdeua' victim 'Raider's Training Dummy' (entry 31146, spawn 850249, 7.0 yd); creature in combat 1, its victim none
+L4 ok 35 Dhhavua level 90 | Bot 'Dhhavua' level 8 -> 90.
+L43 ok 1 Dhhavua spec 577 | Bot 'Dhhavua' specialization: havoc.
+L44 ok 2 Dhhavua teleport -8757 361.5 101.2 0 | Bot 'Dhhavua' teleported from (1180.6, 3285.0) map 1481 to (-8757.0, 361.5, 101.2) map 0 (the given coordinates).
+L47 ok 670 Kozalua create 52 13 0 | Created bot 'Kozalua' (guid Player-1-00000063) on game account 2#43, mode staged.
+L47 ok 2 Kozalua login | Bot 'Kozalua' is logging in (roster: enabled).
+L5 ok 7 Dhhavua goal none | Bot 'Dhhavua' goal set to 'none'.
+L45 ok 1 Dhhavua .bots target Dhhavua victim spawn 850249 | Bot 'Dhhavua' victim 'Raider's Training Dummy' (entry 31146, spawn 850249, 6.7 yd); creature in combat 1, its victim none
+L52 ok 857 Monkwwua create 1 10 0 | Created bot 'Monkwwua' (guid Player-1-00000064) on game account 2#44, mode staged.
+L52 ok 1 Monkwwua login | Bot 'Monkwwua' is logging in (roster: enabled).
+L4 ok 204 Kozalua level 90 | Bot 'Kozalua' level 10 -> 90.
+L48 ok 1 Kozalua spec 1467 | Bot 'Kozalua' specialization: devastation.
+L49 ok 1 Kozalua teleport -8757 364.0 101.2 0 | Bot 'Kozalua' teleported from (5787.2, -3083.4) map 2570 to (-8757.0, 364.0, 101.2) map 0 (the given coordinates).
+L5 ok 19 Kozalua goal none | Bot 'Kozalua' goal set to 'none'.
+L50 ok 0 Kozalua .bots target Kozalua victim spawn 850249 | Bot 'Kozalua' victim 'Raider's Training Dummy' (entry 31146, spawn 850249, 7.1 yd); creature in combat 1, its victim none
+L4 ok 34 Monkwwua level 90 | Bot 'Monkwwua' level 1 -> 90.
+L53 ok 2 Monkwwua spec 269 | Bot 'Monkwwua' specialization: windwalker.
+L54 ok 2 Monkwwua teleport -8757 366.5 101.2 0 | Bot 'Monkwwua' teleported from (-8914.6, -133.9) map 0 to (-8757.0, 366.5, 101.2) map 0 (the given coordinates).
+L5 ok 1836 Monkwwua goal none | Bot 'Monkwwua' goal set to 'none'.
+L55 ok 0 Monkwwua .bots target Monkwwua victim spawn 850249 | Bot 'Monkwwua' victim 'Raider's Training Dummy' (entry 31146, spawn 850249, 8.0 yd); creature in combat 1, its victim none
+Argyllua: created, Alliance, level 90, Elemental, gear 8/8 ilvl 1.0, at -8757 344.0 101.2 0 (map 0 -8757.0 344.0 101.2), goal none
+Wararmua: created, Alliance, level 90, Arms, gear 7/7 ilvl 40.7, at -8757 346.5 101.2 0 (map 0 -8757.2 348.6 100.8), goal none
+Palretua: created, Alliance, level 90, Retribution, gear 7/7 ilvl 40.7, at -8757 349.0 101.2 0 (map 0 -8755.3 351.2 100.5), goal none
+Hunmmua: created, Alliance, level 90, Marksmanship, gear 7/7 ilvl 1.0, at -8757 351.5 101.2 0 (map 0 -8757.0 351.5 101.2), goal none
+Prishua: created, Alliance, level 90, Shadow, gear 7/7 ilvl 1.0, at -8757 354.0 101.2 0 (map 0 -8757.0 354.0 101.2), goal none
+Magfirua: created, Alliance, level 90, Fire, gear 7/7 ilvl 1.0, at -8757 356.5 101.2 0 (map 0 -8757.0 356.5 100.5), goal none
+Lockdeua: created, Alliance, level 90, Destruction, gear 7/7 ilvl 1.0, at -8757 359.0 101.2 0 (map 0 -8757.0 359.0 101.2), goal none
+Dhhavua: created, Alliance, level 90, Havoc, gear 16/16 ilvl 6.0, at -8757 361.5 101.2 0 (map 0 -8757.0 361.5 101.3), goal none
+Kozalua: created, Alliance, level 90, Devastation, gear 12/12 ilvl 80.0, at -8757 364.0 101.2 0 (map 0 -8757.0 364.0 101.2), goal none
+Monkwwua: created, Alliance, level 90, Windwalker, gear 5/5 ilvl 56.6, at -8757 366.5 101.2 0 (map 0 -8757.0 366.5 101.2), goal none
+Stage 'dummy-a.stage' done: 70 lines, 70 ok, 0 failed, 0 refused, 0 timed out, 2726 ms

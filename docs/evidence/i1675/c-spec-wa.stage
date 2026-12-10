@@ -1,0 +1,6 @@
+# First attempt (before the fix): the .bots target line put no fight on the bot (no engage row); see c-spec-wc.stage.
+# Scenario (c), step 2: the same bot's spec changed by .bots spec (the stage's spec line) to Enhancement where it
+# stands beside the pack, then set on the nearest Corrupted Squallfin (spawn 99401540).
+bot Argyllwa dwarf male shaman enhancement
+  spec enhancement
+  .bots target Argyllwa victim spawn 99401540

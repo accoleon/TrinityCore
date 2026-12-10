@@ -1,0 +1,33 @@
+Per bot: when its talent build was applied against its first combat, from the slice's bot event log.
+
+applied = the first Combat.spec.talent row with phase=selection (the commit's action bars loaded and the
+          config is the bot's) or a direct apply row (no phase, ranks > 0).
+first combat = the earlier of the stage's `.bots target` engage (Debug.test.target) and Combat.rotation.engage.
+talent_pending = the engage row's talent_pending field (BotTalentMgr::HasPendingChange at the combat edge).
+bot              applied_ms  first_combat_ms  delta_ms          order  pending@engage  build, holds
+Agdemva       1796861374592    1796861422035     47443  talents first           False  shaman-restoration-default 
+Andersva      1796861376106    1796861422034     45928  talents first           False  windwalker-default 
+Argyllva      1796861376105    1796861422034     45929  talents first           False  elemental-default 
+Benesva       1796861376299    1796861422033     45734  talents first           False  retribution-default 
+Elrondva      1796861376227    1796861421651     45424  talents first           False  spec 
+Fanleyva      1796861374863    1796861421652     46789  talents first           False  paladin-holy-default 
+Gregoryva     1796861376302    1796861422044     45742  talents first           False  marksmanship-default 
+Gunnarva      1796861376177    1796861422034     45857  talents first           False  retribution-default 
+Halseyva      1796861374824    1796861421652     46828  talents first           False  spec 
+Hrdruidva     1796861375148    1796861422035     46887  talents first           False  balance-default 
+Hrwarrva      1796861374948    1796861422035     47087  talents first           False  fury-default 
+Jaysonva      1796861374920    1796861421652     46732  talents first           False  mistweaver-default 
+Joelva        1796861376151    1796861422034     45883  talents first           False  affliction-default 
+Keelorva      1796861376244    1796861422033     45789  talents first           False  mage-frost-default 
+Kevynva       1796861374885    1796861422035     47150  talents first           False  beastmastery-default 
+Korbanva      1796861376202    1796861422034     45832  talents first           False  discipline-default 
+Kozalva       1796861375719    1796861422034     46315  talents first           False  devastation-default 
+Maddoxva      1796861376274    1796861422033     45759  talents first           False  outlaw-default 
+Sarsamva      1796861374824    1796861422035     47211  talents first           False  balance-default 
+Wgdruidva     1796861376046    1796861422034     45988  talents first           False  balance-default 
+Wghuntva      1796861376021    1796861422034     46013  talents first           False  survival-default 
+Wgmageva      1796861376079    1796861422034     45955  talents first           False  arcane-default 
+Wgwarrva      1796861375989    1796861422034     46045  talents first           False  arms-default 
+Yvesva        1796861374592    1796861422035     47443  talents first           False  affliction-default 
+Zenetva       1796861375721    1796861422034     46313  talents first           False  preservation-default 
+bots 25, talents first 25, other 0

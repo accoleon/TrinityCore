@@ -1,0 +1,10 @@
+# Not used for the verdict: spawns 99401540/99401541 are in phase 26780, which the bot does not see (no fight).
+# Scenario (c), step 1: an Elemental shaman at level 90 on its default named build, 25 yd from a pack of
+# Corrupted Squallfin (244094, faction 14) on the Isle of Quel'Danas (map 2858), out of their reach, goal none.
+defaults
+  level 90
+  goal none
+
+bot Argyllwa dwarf male shaman elemental
+  spec elemental
+  at 2858 11300 -4775 12

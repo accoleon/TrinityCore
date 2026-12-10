@@ -1,0 +1,91 @@
+L7 ok 12 Argylluc create 3 7 0 | Created bot 'Argylluc' (guid Player-1-0000006F) on game account 2#55, mode staged.
+L7 ok 0 Argylluc login | Bot 'Argylluc' is logging in (roster: enabled).
+L12 ok 16 Wararmuc create 1 1 0 | Created bot 'Wararmuc' (guid Player-1-00000070) on game account 2#56, mode staged.
+L12 ok 0 Wararmuc login | Bot 'Wararmuc' is logging in (roster: enabled).
+L17 ok 16 Palretuc create 1 2 0 | Created bot 'Palretuc' (guid Player-1-00000071) on game account 2#57, mode staged.
+L17 ok 0 Palretuc login | Bot 'Palretuc' is logging in (roster: enabled).
+L4 ok 61 Argylluc level 90 | Bot 'Argylluc' level 1 -> 90.
+L8 ok 1 Argylluc spec 262 | Bot 'Argylluc' specialization: elemental.
+L22 ok 73 Hunmmuc create 1 3 0 | Created bot 'Hunmmuc' (guid Player-1-00000072) on game account 2#58, mode staged.
+L22 ok 2 Hunmmuc login | Bot 'Hunmmuc' is logging in (roster: enabled).
+L27 ok 74 Prishuc create 1 5 0 | Created bot 'Prishuc' (guid Player-1-00000073) on game account 2#59, mode staged.
+L27 ok 2 Prishuc login | Bot 'Prishuc' is logging in (roster: enabled).
+L4 ok 78 Wararmuc level 90 | Bot 'Wararmuc' level 1 -> 90.
+L13 ok 1 Wararmuc spec 71 | Bot 'Wararmuc' specialization: arms.
+L4 ok 79 Palretuc level 90 | Bot 'Palretuc' level 1 -> 90.
+L18 ok 2 Palretuc spec 70 | Bot 'Palretuc' specialization: retribution.
+L9 waited 154 Argylluc talent build before teleport | applied (spec 262, level 90)
+L9 ok 154 Argylluc teleport -8757 344.0 101.2 0 | Bot 'Argylluc' teleported from (-6230.4, 330.2) map 0 to (-8757.0, 344.0, 101.2) map 0 (the given coordinates).
+L4 ok 155 Hunmmuc level 90 | Bot 'Hunmmuc' level 1 -> 90.
+L23 ok 1 Hunmmuc spec 254 | Bot 'Hunmmuc' specialization: marksmanship.
+L4 ok 155 Prishuc level 90 | Bot 'Prishuc' level 1 -> 90.
+L28 ok 2 Prishuc spec 258 | Bot 'Prishuc' specialization: shadow.
+L32 ok 228 Magfiruc create 1 8 0 | Created bot 'Magfiruc' (guid Player-1-00000074) on game account 2#60, mode staged.
+L32 ok 2 Magfiruc login | Bot 'Magfiruc' is logging in (roster: enabled).
+L5 ok 96 Argylluc goal none | Bot 'Argylluc' goal set to 'none'.
+L10 ok 0 Argylluc .bots target Argylluc victim spawn 850249 | Bot 'Argylluc' victim 'Raider's Training Dummy' (entry 31146, spawn 850249, 16.3 yd); creature in combat 1, its victim none
+L14 waited 228 Wararmuc talent build before teleport | applied (spec 71, level 90)
+L14 ok 228 Wararmuc teleport -8757 346.5 101.2 0 | Bot 'Wararmuc' teleported from (-8914.6, -133.9) map 0 to (-8757.0, 346.5, 101.2) map 0 (the given coordinates).
+L19 waited 228 Palretuc talent build before teleport | applied (spec 70, level 90)
+L19 ok 228 Palretuc teleport -8757 349.0 101.2 0 | Bot 'Palretuc' teleported from (-8914.6, -133.9) map 0 to (-8757.0, 349.0, 101.2) map 0 (the given coordinates).
+L5 ok 24 Wararmuc goal none | Bot 'Wararmuc' goal set to 'none'.
+L15 ok 0 Wararmuc .bots target Wararmuc victim spawn 850249 | Bot 'Wararmuc' victim 'Raider's Training Dummy' (entry 31146, spawn 850249, 14.2 yd); creature in combat 1, its victim none
+L5 ok 24 Palretuc goal none | Bot 'Palretuc' goal set to 'none'.
+L20 ok 0 Palretuc .bots target Palretuc victim spawn 850249 | Bot 'Palretuc' victim 'Raider's Training Dummy' (entry 31146, spawn 850249, 12.2 yd); creature in combat 1, its victim none
+L24 waited 120 Hunmmuc talent build before teleport | applied (spec 254, level 90)
+L24 ok 120 Hunmmuc teleport -8757 351.5 101.2 0 | Bot 'Hunmmuc' teleported from (-8914.6, -133.9) map 0 to (-8757.0, 351.5, 101.2) map 0 (the given coordinates).
+L29 waited 120 Prishuc talent build before teleport | applied (spec 258, level 90)
+L29 ok 120 Prishuc teleport -8757 354.0 101.2 0 | Bot 'Prishuc' teleported from (-8914.6, -133.9) map 0 to (-8757.0, 354.0, 101.2) map 0 (the given coordinates).
+L4 ok 121 Magfiruc level 90 | Bot 'Magfiruc' level 1 -> 90.
+L33 ok 1 Magfiruc spec 63 | Bot 'Magfiruc' specialization: fire.
+L37 ok 347 Lockdeuc create 1 9 0 | Created bot 'Lockdeuc' (guid Player-1-00000075) on game account 2#61, mode staged.
+L37 ok 1 Lockdeuc login | Bot 'Lockdeuc' is logging in (roster: enabled).
+L5 ok 229 Hunmmuc goal none | Bot 'Hunmmuc' goal set to 'none'.
+L25 ok 0 Hunmmuc .bots target Hunmmuc victim spawn 850249 | Bot 'Hunmmuc' victim 'Raider's Training Dummy' (entry 31146, spawn 850249, 10.5 yd); creature in combat 1, its victim none
+L5 ok 229 Prishuc goal none | Bot 'Prishuc' goal set to 'none'.
+L30 ok 0 Prishuc .bots target Prishuc victim spawn 850249 | Bot 'Prishuc' victim 'Raider's Training Dummy' (entry 31146, spawn 850249, 8.9 yd); creature in combat 1, its victim none
+L34 waited 253 Magfiruc talent build before teleport | applied (spec 63, level 90)
+L34 ok 253 Magfiruc teleport -8757 356.5 101.2 0 | Bot 'Magfiruc' teleported from (-8914.6, -133.9) map 0 to (-8757.0, 356.5, 101.2) map 0 (the given coordinates).
+L4 ok 254 Lockdeuc level 90 | Bot 'Lockdeuc' level 1 -> 90.
+L38 ok 1 Lockdeuc spec 267 | Bot 'Lockdeuc' specialization: destruction.
+L42 ok 600 Dhhavuc create 4 12 0 | Created bot 'Dhhavuc' (guid Player-1-00000076) on game account 2#62, mode staged.
+L42 ok 2 Dhhavuc login | Bot 'Dhhavuc' is logging in (roster: enabled).
+L5 ok 6 Magfiruc goal none | Bot 'Magfiruc' goal set to 'none'.
+L35 ok 0 Magfiruc .bots target Magfiruc victim spawn 850249 | Bot 'Magfiruc' victim 'Raider's Training Dummy' (entry 31146, spawn 850249, 7.7 yd); creature in combat 1, its victim none
+L39 waited 21 Lockdeuc talent build before teleport | applied (spec 267, level 90)
+L39 ok 21 Lockdeuc teleport -8757 359.0 101.2 0 | Bot 'Lockdeuc' teleported from (-8914.6, -133.9) map 0 to (-8757.0, 359.0, 101.2) map 0 (the given coordinates).
+L4 ok 22 Dhhavuc level 90 | Bot 'Dhhavuc' level 8 -> 90.
+L43 ok 1 Dhhavuc spec 577 | Bot 'Dhhavuc' specialization: havoc.
+L47 ok 622 Kozaluc create 52 13 0 | Created bot 'Kozaluc' (guid Player-1-00000077) on game account 2#63, mode staged.
+L47 ok 2 Kozaluc login | Bot 'Kozaluc' is logging in (roster: enabled).
+L5 ok 9 Lockdeuc goal none | Bot 'Lockdeuc' goal set to 'none'.
+L40 ok 0 Lockdeuc .bots target Lockdeuc victim spawn 850249 | Bot 'Lockdeuc' victim 'Raider's Training Dummy' (entry 31146, spawn 850249, 7.0 yd); creature in combat 1, its victim none
+L44 waited 119 Dhhavuc talent build before teleport | applied (spec 577, level 90)
+L44 ok 119 Dhhavuc teleport -8757 361.5 101.2 0 | Bot 'Dhhavuc' teleported from (1180.6, 3285.0) map 1481 to (-8757.0, 361.5, 101.2) map 0 (the given coordinates).
+L52 ok 739 Monkwwuc create 1 10 0 | Created bot 'Monkwwuc' (guid Player-1-00000078) on game account 2#64, mode staged.
+L52 ok 1 Monkwwuc login | Bot 'Monkwwuc' is logging in (roster: enabled).
+L5 ok 7 Dhhavuc goal none | Bot 'Dhhavuc' goal set to 'none'.
+L45 ok 0 Dhhavuc .bots target Dhhavuc victim spawn 850249 | Bot 'Dhhavuc' victim 'Raider's Training Dummy' (entry 31146, spawn 850249, 6.7 yd); creature in combat 1, its victim none
+L4 ok 127 Kozaluc level 90 | Bot 'Kozaluc' level 10 -> 90.
+L48 ok 1 Kozaluc spec 1467 | Bot 'Kozaluc' specialization: devastation.
+L4 ok 18 Monkwwuc level 90 | Bot 'Monkwwuc' level 1 -> 90.
+L53 ok 1 Monkwwuc spec 269 | Bot 'Monkwwuc' specialization: windwalker.
+L49 waited 15 Kozaluc talent build before teleport | applied (spec 1467, level 90)
+L49 ok 15 Kozaluc teleport -8757 364.0 101.2 0 | Bot 'Kozaluc' teleported from (5787.2, -3083.4) map 2570 to (-8757.0, 364.0, 101.2) map 0 (the given coordinates).
+L5 ok 5 Kozaluc goal none | Bot 'Kozaluc' goal set to 'none'.
+L50 ok 1 Kozaluc .bots target Kozaluc victim spawn 850249 | Bot 'Kozaluc' victim 'Raider's Training Dummy' (entry 31146, spawn 850249, 7.1 yd); creature in combat 1, its victim none
+L54 waited 10 Monkwwuc talent build before teleport | applied (spec 269, level 90)
+L54 ok 11 Monkwwuc teleport -8757 366.5 101.2 0 | Bot 'Monkwwuc' teleported from (-8914.6, -133.9) map 0 to (-8757.0, 366.5, 101.2) map 0 (the given coordinates).
+L5 ok 25 Monkwwuc goal none | Bot 'Monkwwuc' goal set to 'none'.
+L55 ok 1 Monkwwuc .bots target Monkwwuc victim spawn 850249 | Bot 'Monkwwuc' victim 'Raider's Training Dummy' (entry 31146, spawn 850249, 8.0 yd); creature in combat 1, its victim none
+Argylluc: created, Alliance, level 90, Elemental, talent build applied, gear 8/8 ilvl 1.0, at -8757 344.0 101.2 0 (map 0 -8757.0 344.0 101.2), goal none
+Wararmuc: created, Alliance, level 90, Arms, talent build applied, gear 7/7 ilvl 40.7, at -8757 346.5 101.2 0 (map 0 -8757.0 346.5 101.2), goal none
+Palretuc: created, Alliance, level 90, Retribution, talent build applied, gear 7/7 ilvl 40.7, at -8757 349.0 101.2 0 (map 0 -8757.0 349.0 101.2), goal none
+Hunmmuc: created, Alliance, level 90, Marksmanship, talent build applied, gear 7/7 ilvl 1.0, at -8757 351.5 101.2 0 (map 0 -8757.0 351.5 101.2), goal none
+Prishuc: created, Alliance, level 90, Shadow, talent build applied, gear 7/7 ilvl 1.0, at -8757 354.0 101.2 0 (map 0 -8757.0 354.0 101.2), goal none
+Magfiruc: created, Alliance, level 90, Fire, talent build applied, gear 7/7 ilvl 1.0, at -8757 356.5 101.2 0 (map 0 -8757.0 356.5 100.5), goal none
+Lockdeuc: created, Alliance, level 90, Destruction, talent build applied, gear 7/7 ilvl 1.0, at -8757 359.0 101.2 0 (map 0 -8757.1 358.8 100.9), goal none
+Dhhavuc: created, Alliance, level 90, Havoc, talent build applied, gear 16/16 ilvl 6.0, at -8757 361.5 101.2 0 (map 0 -8757.0 361.5 101.3), goal none
+Kozaluc: created, Alliance, level 90, Devastation, talent build applied, gear 12/12 ilvl 80.0, at -8757 364.0 101.2 0 (map 0 -8757.0 364.0 101.2), goal none
+Monkwwuc: created, Alliance, level 90, Windwalker, talent build applied, gear 5/5 ilvl 56.6, at -8757 366.5 101.2 0 (map 0 -8757.0 366.5 101.2), goal none
+Stage 'dummy-a-after.stage' done: 70 lines, 70 ok, 0 failed, 0 refused, 0 timed out, 791 ms
