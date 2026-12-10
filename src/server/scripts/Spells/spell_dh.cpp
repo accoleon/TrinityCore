@@ -3571,7 +3571,10 @@ namespace DevourerVoidMetamorphosis
     static constexpr uint32 Demonsurge           = 1245496; // overrides The Hunt and Voidblade in the form
     static constexpr uint32 TheHunt              = 1246167;
     static constexpr uint32 VoidRay              = 473728;
+    static constexpr uint32 MonsterWithin        = 1238855; // the spec's mastery
     static constexpr uint32 StarFragments        = 1240204; // effect 0: soul fragments per Collapsing Star
+    static constexpr uint32 ImpendingApocalypseTalent = 1227707;
+    static constexpr uint32 ImpendingApocalypse  = 1227338; // a stack per Collapsing Star in the form, for the next one
     static constexpr uint32 EmptinessTalent      = 1242492; // effect 0: the haste cap, a hundredth of it per soul
     static constexpr uint32 Emptiness            = 1242504; // one stack per soul harvested in the form
 
@@ -3706,6 +3709,7 @@ class spell_dh_void_metamorphosis_buff : public AuraScript
         target->RemoveAurasDueToSpell(DevourerVoidMetamorphosis::CollapsingStarReady);
         target->RemoveAurasDueToSpell(DevourerVoidMetamorphosis::Demonsurge);
         target->RemoveAurasDueToSpell(DevourerVoidMetamorphosis::Emptiness);
+        target->RemoveAurasDueToSpell(DevourerVoidMetamorphosis::ImpendingApocalypse);
         Spell const* generic = target->GetCurrentSpell(CURRENT_GENERIC_SPELL);
         Spell const* channel = target->GetCurrentSpell(CURRENT_CHANNELED_SPELL);
         TC_LOG_INFO("spells.cast", "Devourer: {} leaves Void Metamorphosis after {} ms at {} Fury, remove mode {}, casting {} channeling {}",
@@ -3716,6 +3720,8 @@ class spell_dh_void_metamorphosis_buff : public AuraScript
     void HandleApply(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
     {
         _appliedMs = GameTime::GetGameTimeMS();
+        AuraEffect const* masteryBonus = GetEffect(EFFECT_3);
+        TC_LOG_INFO("spells.cast", "Devourer: {} form damage bonus {:.2f}%", GetTarget()->GetName(), masteryBonus ? float(masteryBonus->GetAmount()) : 0.0f);
     }
 
     // The form's transform effects are its look, not crowd control: the default transform proc would end the whole
@@ -3754,6 +3760,18 @@ class spell_dh_void_metamorphosis_passive : public AuraScript
     void HandlePeriodic(AuraEffect const* aurEff)
     {
         Unit* target = GetTarget();
+        // Mastery: Monster Within reads the Mastery value; its effects follow it when it changes
+        if (Player const* player = target->ToPlayer())
+        {
+            float const mastery = *player->m_activePlayerData->Mastery;
+            if (mastery != _mastery)
+            {
+                _mastery = mastery;
+                if (Aura* monsterWithin = target->GetAura(DevourerVoidMetamorphosis::MonsterWithin, target->GetGUID()))
+                    monsterWithin->RecalculateAmountOfEffects();
+            }
+        }
+
         if (target->HasAura(SPELL_DH_VOID_METAMORPHOSIS_BUFF))
         {
             uint32 const nowMs = GameTime::GetGameTimeMS();
@@ -3809,6 +3827,26 @@ class spell_dh_void_metamorphosis_passive : public AuraScript
     uint32 _formStartMs = 0;
     float _drainCarry = 0.0f;
     int32 _outOfCombatTicks = 0;
+    float _mastery = -1.0f;
+};
+
+// 1238855 - Mastery: Monster Within
+// Each effect is the Mastery value times its bonus coefficient: effects 0 and 1 raise Cosmic damage, effects 2 and 3 add
+// to Void Metamorphosis's effects 3 and 4 (spell label 5161), the bonus in the form. The spell data carries no
+// SPELL_ATTR8_MASTERY_AFFECTS_POINTS, so the core leaves these amounts at 0.
+class spell_dh_mastery_monster_within : public AuraScript
+{
+    void CalcAmount(AuraEffect const* aurEff, SpellEffectValue& amount, bool& canBeRecalculated) const
+    {
+        canBeRecalculated = true;
+        if (Player const* player = GetUnitOwner()->ToPlayer())
+            amount = *player->m_activePlayerData->Mastery * aurEff->GetSpellEffectInfo().BonusCoefficient;
+    }
+
+    void Register() override
+    {
+        DoEffectCalcAmount += AuraEffectCalcAmountFn(spell_dh_mastery_monster_within::CalcAmount, EFFECT_ALL, SPELL_AURA_ANY);
+    }
 };
 
 // 1261684 - Entropy: a soul fragment every effect 0 period in combat
@@ -3852,6 +3890,8 @@ class spell_dh_collapsing_star : public SpellScript
         Unit* caster = GetCaster();
         caster->RemoveAurasDueToSpell(DevourerVoidMetamorphosis::CollapsingStarReady);
         DevourerVoidMetamorphosis::SpendCountedCollapsingStar(caster);
+        if (caster->HasAura(DevourerVoidMetamorphosis::ImpendingApocalypseTalent) && caster->HasAura(SPELL_DH_VOID_METAMORPHOSIS_BUFF))
+            DevourerVoidMetamorphosis::AddStack(caster, DevourerVoidMetamorphosis::ImpendingApocalypse);
         if (AuraEffect const* starFragments = caster->GetAuraEffect(DevourerVoidMetamorphosis::StarFragments, EFFECT_0))
             if (Unit* target = GetExplTargetUnit())
                 spell_dh_shattered_souls_base_lesser::CreateFragments(target, caster, starFragments->GetAmountAsInt(), "Star Fragments");
@@ -4053,6 +4093,7 @@ void AddSC_demon_hunter_spell_scripts()
     RegisterSpellScript(spell_dh_collapsing_star);
     RegisterSpellScript(spell_dh_collapsing_star_damage);
     RegisterSpellScript(spell_dh_emptiness);
+    RegisterSpellScript(spell_dh_mastery_monster_within);
     RegisterSpellScript(spell_dh_soulshaper);
     RegisterSpellScript(spell_dh_voidblade_charge);
     RegisterSpellScript(spell_dh_voidglare_boon);
