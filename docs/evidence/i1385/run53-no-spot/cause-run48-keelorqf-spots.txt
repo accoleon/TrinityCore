@@ -1,0 +1,46 @@
+# run 48 encounter 3 (t0 1796874157394): Keelorqf's stand picks. At 241.7 s on the floor every pathed spot (8 of 8) is island-rejected: the walk back to the tank Elrondqf fails because the tank chased a Restless Amani up the raised walkway (z 530-540) that the navmesh does not join to the floor. The follow then walks Keelorqf along its incomplete path towards the tank to (149.4, 16.1, 526.3), where no spot passes again (8 of 8 island-rejected against the boss).
+# s | x | y | z | what | reason | victim | victim_yd | needs | candidates | passed | pathed | island_rejected | tank
+241.7 | 192.8 | -8.2 | 522.3 | dps_spot_none | inside_band | Nek'zali the Soulcoiler | 6.5 | 2 | 192 | 22 | 8 | 8 | Elrondqf
+244.7 | 192.8 | -8.2 | 522.3 | dps_spot_none | inside_band | Nek'zali the Soulcoiler | 6.5 | 2 | 194 | 23 | 8 | 8 | Elrondqf
+256.1 | 151.5 | 13.3 | 524.7 | dps_spot_none | lost_sight | Restless Amani | 20.9 | 1 | 179 | 52 | 8 | 3 | Elrondqf
+259.1 | 149.4 | 16.1 | 526.3 | dps_spot_none | lost_sight | Restless Amani | 18.0 | 1 | 190 | 55 | 8 | 0 | Elrondqf
+262.2 | 149.4 | 16.1 | 526.3 | dps_spot_none | out_of_range | Nek'zali the Soulcoiler | 48.7 | 2 | 249 | 18 | 8 | 8 | Elrondqf
+265.2 | 149.4 | 16.1 | 526.3 | dps_spot_none | out_of_range | Nek'zali the Soulcoiler | 48.7 | 2 | 224 | 24 | 8 | 8 | Elrondqf
+268.3 | 149.4 | 16.1 | 526.3 | dps_spot_none | out_of_range | Nek'zali the Soulcoiler | 48.7 | 2 | 231 | 30 | 8 | 8 | Elrondqf
+271.3 | 149.4 | 16.1 | 526.3 | dps_spot_none | out_of_range | Restless Amani | 73.6 | 1 | 261 | 107 | 8 | 8 | Elrondqf
+274.3 | 149.4 | 16.1 | 526.3 | dps_spot_none | lost_sight | Restless Amani | 11.3 | 1 | 242 | 48 | 8 | 4 | Elrondqf
+277.4 | 149.4 | 16.1 | 526.3 | dps_spot_none | lost_sight | Restless Amani | 7.5 | 1 | 227 | 53 | 8 | 5 | Elrondqf
+280.4 | 149.4 | 16.1 | 526.3 | dps_spot_none | out_of_range | Restless Amani | 47.3 | 2 | 266 | 37 | 8 | 8 | Elrondqf
+283.4 | 149.4 | 16.1 | 526.3 | dps_spot_none | out_of_range | Restless Amani | 41.5 | 2 | 255 | 9 | 8 | 8 | Elrondqf
+# the tank Elrondqf, per second (s | x | y | max z)
+240.0 | 159.2 | 17.6 | 530.2
+241.0 | 159.2 | 17.6 | 530.2
+242.0 | 158.8 | 17.4 | 531.7
+243.0 | 158.1 | 16.6 | 531.7
+244.0 | 158.1 | 17.4 | 531.7
+245.0 | 157.4 | 17.1 | 532.3
+246.0 | 156.9 | 17.1 | 532.3
+247.0 | 157.2 | 18.9 | 532.3
+248.0 | 158.1 | 18.7 | 531.8
+249.0 | 158.1 | 17.1 | 531.6
+250.0 | 158.1 | 17.1 | 531.6
+251.0 | 153.9 | 25.7 | 532.3
+252.0 | 148.0 | 38.8 | 530.0
+253.0 | 147.2 | 28.3 | 530.0
+254.0 | 147.7 | 22.4 | 532.3
+255.0 | 153.5 | 17.8 | 532.3
+256.0 | 151.8 | 18.8 | 532.3
+257.0 | 144.9 | 23.1 | 531.2
+258.0 | 146.5 | 30.2 | 530.0
+259.0 | 148.5 | 39.1 | 530.0
+260.0 | 151.7 | 47.4 | 531.3
+261.0 | 154.6 | 53.2 | 535.8
+262.0 | 155.6 | 61.0 | 539.9
+265.0 | 153.6 | 71.1 | 538.8
+266.0 | 167.9 | 83.1 | 538.6
+267.0 | 176.8 | 87.4 | 538.6
+268.0 | 183.8 | 88.6 | 538.6
+270.0 | 198.5 | 88.5 | 538.6
+271.0 | 208.1 | 88.5 | 538.6
+272.0 | 217.9 | 88.4 | 538.6
+274.0 | 233.3 | 87.9 | 538.6
