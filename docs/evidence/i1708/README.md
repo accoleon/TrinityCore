@@ -31,3 +31,14 @@ bot advances 0.45 yd/s toward its spot (Jaysontb: 20.8 yd to the spot at the sta
 `UpdateAllowedPositionZ` from the bot's own height, after `EscapeSpotUsable` accepted the spot at its own floor.
 `walkout-z-untested.patch` stores the accepted floor instead; it was not built into the slice or run.
 Kill time does not depend on it: the three pulls killed within the limit.
+
+## Part 2: recording (`rec/`)
+
+Slice `i1708rec` (a fresh slice, `bots` tip 70f575bf4e7e: the tip moved after the pulls above). Self-bot Protection warrior
+Rayna (`bots spec`, `bots talents Rayna warrior-protection-default`, Hero-track gear by `.additem` with bonus ids:
+`rec/gear.test`, bags cleared with `rec/clear.test`, `rec/free-bags*.test`), the roster minus its Protection warrior
+(`rec/rec-ta.stage`), `launch --no-harness`, `record start` before `enter-world`, Raid Finder tab, `/run
+RaidFinderQueueFrame_SetRaid(3317)`, a real click on Find Group. Rayna's item level 327.9.
+Entombed Sentinels: kill 155.4 s, 0 deaths (`rec/encounters.txt`, `rec/encounter-1.txt`, `.json`);
+Clinging Murk bearers Keelorta, Morgrenta, Wghuntta: 1 player within 8 yd each.
+Take: 69811 video packets, 1163.5 s, started 02:34:40 PST; the Raid Finder panel opens at 154 s.

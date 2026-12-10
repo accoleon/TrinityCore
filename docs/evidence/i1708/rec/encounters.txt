@@ -1,0 +1,4 @@
+id  start                     map  encounter                  difficulty   result  duration  players  raid_dps
+ 1  2026-12-10 02:51:19 PST  3004  Entombed Sentinels (3445)  Raid Finder  kill    2:35      25/0      2050161
+(times PST (America/Los_Angeles; --utc for UTC); players = bots/humans; raid_dps = damage rows / duration)
+one pull: tools/telemetry/telemetry i1708rec encounter <id>
