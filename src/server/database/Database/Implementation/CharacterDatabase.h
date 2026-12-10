@@ -829,6 +829,14 @@ enum CharacterDatabaseStatements : uint32
     // polygon topology, never that a crossing survives in-game.
     CHAR_SEL_BOT_NAV_LINKS,
     CHAR_SEL_BOT_DUNGEON_GATES,
+    // Bots (local): the encounter policies of the guides (`bot_encounter` and its rule tables).
+    CHAR_SEL_BOT_ENCOUNTERS,
+    CHAR_SEL_BOT_ENCOUNTER_UNITS,
+    CHAR_SEL_BOT_ENCOUNTER_SOAKS,
+    CHAR_SEL_BOT_ENCOUNTER_HOLD_CASTS,
+    CHAR_SEL_BOT_ENCOUNTER_WALK_OUTS,
+    CHAR_SEL_BOT_ENCOUNTER_RAID_COOLDOWNS,
+    CHAR_SEL_BOT_ENCOUNTER_TACTICS,
 
     // Bots (local): ability rotations (M4). One loader: the strategy rows carry
     // the policy *and* the rotation (`bot_rotation_strategies`); the retired

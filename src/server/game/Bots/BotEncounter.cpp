@@ -16,6 +16,9 @@
  */
 
 #include "BotEncounter.h"
+#include "Util.h"
+#include "BotEventLog.h"
+#include "DatabaseEnv.h"
 #include "BotHazardMgr.h"
 #include "BotHealPredict.h"
 #include "GameTime.h"
@@ -35,10 +38,13 @@
 #include "StringFormat.h"
 #include "Timer.h"
 #include <algorithm>
+#include <atomic>
 #include <cmath>
 #include <list>
+#include <memory>
 #include <map>
 #include <mutex>
+#include <tuple>
 #include <unordered_map>
 
 namespace BotEncounter
@@ -48,85 +54,245 @@ namespace
     // How far from the bot an engaged boss is searched for.
     constexpr float BossSearchYards = 150.0f;
 
-    std::vector<Policy> const& CompiledPolicies()
+    // The loaded policies. A reload publishes a new list and keeps the old one alive: a map thread may hold a
+    // `Policy const*` of it across its update.
+    std::atomic<std::vector<Policy> const*> LoadedPolicies{ nullptr };
+    std::mutex RetiredPoliciesLock;
+    std::vector<std::unique_ptr<std::vector<Policy> const>> RetiredPolicies;
+
+    std::vector<Policy> const& EmptyPolicies()
     {
-        static std::vector<Policy> const policies =
+        static std::vector<Policy> const empty;
+        return empty;
+    }
+
+    bool TacticFromName(std::string_view name, Tactic& verb)
+    {
+        for (uint8 i = 0; i < uint8(Tactic::Max); ++i)
+            if (name == TacticName(Tactic(i)))
+            {
+                verb = Tactic(i);
+                return true;
+            }
+        return false;
+    }
+
+    bool TacticTargetFromName(std::string_view name, TacticTarget& target)
+    {
+        for (TacticTarget candidate : { TacticTarget::WalkingAdd, TacticTarget::WalkingAddGrip })
+            if (name == TacticTargetName(candidate))
+            {
+                target = candidate;
+                return true;
+            }
+        return false;
+    }
+
+    /// A comma list of names as their bits; false at the first unknown name.
+    bool BitsFromNames(std::string_view names, std::initializer_list<std::pair<std::string_view, uint8>> table, uint8& bits)
+    {
+        bits = 0;
+        for (std::string_view name : Trinity::Tokenize(names, ',', false))
         {
-            // Nek'zali the Soulcoiler (The Venomous Abyss): the Echoes of Jawae (Tether of Awakening shields her
-            // until both die) before the Restless Amani walking to the Soulcoil Well; the Echo's Hungering Pyre is
-            // split between the players within 10 yd (ten soak it); Hollowing Strikes stacks on her tank (the other tank takes her
-            // at six, once Possession Barrage has resolved). The spell casters break the walking Restless Amani's barriers
-            // (while she is tethered only the casters each barrier needs; the others stay on the Echo); the melee and the
-            // hunters take the health of the Amani walking near them (the barrier absorbs magic only). The Soulcoil Well
-            // (areatrigger 41698, an 8 yd sphere) hurts at her home: she is tanked 10 yd from its centre on the entrance
-            // side (west), the ranged stand 28 yd and the healers 23 yd from it on her side. An Essence Rend bearer drops
-            // its Latent Cultist 30 yd or more from the well on the raid's side, in a healer's reach, and is dispelled there
-            // clear of the other members, or wherever it stands once 8 s of the aura are left; the Latent
-            // Cultist bursts (1292899) at the spot 5.1 s after Essence Rend ends. The target of Possession Barrage walks
-            // 30 yd from the raid for the cast; the other tank taunts her when the cast lands, so she stays at her stand. The
-            // healers' raid cooldowns answer Soulcoil Ignition, Ritual of Awakening and Invoke 28 to 40 s after each.
-            {
-                3004, 3470, { 259927 },
-                { 263050, 261509 },
-                1289696,
-                { { 263050, 1289855, 10.0f, 10 } },
-                { 1284109, 6, { 1284103 } },
-                { },
-                { 261509 },
-                8.0f,
-                { 10.0f, float(M_PI), 28.0f, 23.0f, 1.22f, 0.87f },
-                { 1287434, 30.0f, 30.0f, 8.0f, 1292899, 5100, 8000 },
-                { { 259927, 1284103, 30.0f } },
-                { { 1285681, 28000, 40000 }, { 1295124, 28000, 40000 }, { 1299673, 28000, 40000 } },
-                // The walking Restless Amani: a grip pulls one away from the well (never onto the ranged stand), then the
-                // damage dealers stun it (no stun on a diminished add), slow it, and root one nobody slowed (the casters'
-                // damage breaks a root); a bot slows at most once per 8 s and roots once per 12 s.
-                {
-                    { Tactic::Grip, TacticTarget::WalkingAddGrip, TACTIC_ROLE_TANK | TACTIC_ROLE_DAMAGE },
-                    { Tactic::Stun, TacticTarget::WalkingAdd, TACTIC_ROLE_DAMAGE },
-                    { Tactic::Slow, TacticTarget::WalkingAdd, TACTIC_ROLE_DAMAGE, 0, 8000 },
-                    { Tactic::Root, TacticTarget::WalkingAdd, TACTIC_ROLE_DAMAGE, TACTIC_IF_NOT_SLOWED, 12000 }
-                }
-            },
-            // The Twin Fangs (The Venomous Abyss): Vexhul and Ithraz. The three Spawn of Vexhul that Venomous Emergence
-            // calls spit Corrosive Spit lines at players until they die. Ithraz's Stone Breaker slams its tank three
-            // times a set, each slam a 90 s stack of its vulnerability (1289092, +33% Stone Breaker damage taken): the
-            // other tank takes Ithraz after one set's three slams.
-            {
-                3004, 3421, { 257361, 257368 },
-                { 264023 },
-                0,
-                { },
-                { 1289092, 3 }
-            },
-            // The Coiled Altar (The Venomous Abyss): Zul'jan and Hex Lord Malacrass. During Soulbinding the fragments of
-            // Malacrass creep back to Zul'jan and heal him when they reach him; a player stepping on one erases it.
-            {
-                3004, 3429, { 257911, 259854 },
-                { },
-                0,
-                { },
-                { },
-                { 261763 }
-            },
-            // Ula'tek (The Venomous Abyss): Ula'tek and Gore Rattle. Each Spectral Coil crashes down 6 s after it rises
-            // and its damage to the raid falls with every player within 10 yd of it: half the raid stands under each.
-            {
-                3004, 3492, { 268956, 259555 },
-                { },
-                0,
-                { { 267679, 1299010, 10.0f, 11, true } },
-                { },
-                { }
-            },
-        };
-        return policies;
+            auto const it = std::find_if(table.begin(), table.end(), [name](auto const& pair) { return pair.first == name; });
+            if (it == table.end())
+                return false;
+            bits |= it->second;
+        }
+        return true;
     }
 }
 
 std::vector<Policy> const& Policies()
 {
-    return CompiledPolicies();
+    std::vector<Policy> const* const loaded = LoadedPolicies.load(std::memory_order_acquire);
+    return loaded ? *loaded : EmptyPolicies();
+}
+
+uint32 LoadPolicies(bool reload)
+{
+    struct Loaded
+    {
+        Policy Rule;
+        uint32 Ordinal = 0;
+    };
+    std::map<uint32, Loaded> byId;
+    uint32 rules = 0;
+    uint32 dropped = 0;
+    auto policyOf = [&byId](uint32 id, char const* table) -> Policy*
+    {
+        auto const it = byId.find(id);
+        if (it == byId.end())
+        {
+            TC_LOG_ERROR("sql.sql", "BotEncounter: {} row of encounter {} has no bot_encounter row; skipped", table, id);
+            return nullptr;
+        }
+        return &it->second.Rule;
+    };
+
+    if (PreparedQueryResult result = CharacterDatabase.Query(CharacterDatabase.GetPreparedStatement(CHAR_SEL_BOT_ENCOUNTERS)))
+    {
+        do
+        {
+            Field* const f = result->Fetch();
+            Loaded& loaded = byId[f[0].GetUInt32()];
+            Policy& p = loaded.Rule;
+            p.DungeonEncounterId = f[0].GetUInt32();
+            p.MapId = f[1].GetUInt32();
+            loaded.Ordinal = f[2].GetUInt32();
+            p.BossShieldAura = f[3].GetUInt32();
+            p.NoGoRadius = f[4].GetFloat();
+            p.Stand.BossYd = f[5].GetFloat();
+            p.Stand.Bearing = f[6].GetFloat();
+            p.Stand.RangedYd = f[7].GetFloat();
+            p.Stand.HealerYd = f[8].GetFloat();
+            p.Stand.RangedArc = f[9].GetFloat();
+            p.Stand.HealerArc = f[10].GetFloat();
+            p.Carried.Aura = f[11].GetUInt32();
+            p.Carried.MinYd = f[12].GetFloat();
+            p.Carried.DispelMinYd = f[13].GetFloat();
+            p.Carried.DispelClearYd = f[14].GetFloat();
+            p.Carried.BurstSpell = f[15].GetUInt32();
+            p.Carried.BurstDelayMs = f[16].GetUInt32();
+            p.Carried.DispelWaitLeftMs = f[17].GetUInt32();
+            p.TankSwap.Aura = f[18].GetUInt32();
+            p.TankSwap.Stacks = f[19].GetUInt8();
+        } while (result->NextRow());
+    }
+
+    if (PreparedQueryResult result = CharacterDatabase.Query(CharacterDatabase.GetPreparedStatement(CHAR_SEL_BOT_ENCOUNTER_UNITS)))
+    {
+        do
+        {
+            Field* const f = result->Fetch();
+            Policy* const p = policyOf(f[0].GetUInt32(), "bot_encounter_unit");
+            if (!p)
+                continue;
+            std::string const kind = f[1].GetString();
+            std::vector<uint32>* const list = kind == "boss" ? &p->BossEntries : kind == "priority" ? &p->PriorityAdds
+                : kind == "intercept" ? &p->InterceptAdds : kind == "spread" ? &p->SpreadAdds : nullptr;
+            if (!list)
+            {
+                TC_LOG_ERROR("sql.sql", "BotEncounter: encounter {} unit kind '{}' is unknown; skipped", p->DungeonEncounterId, kind);
+                ++dropped;
+                continue;
+            }
+            list->push_back(f[2].GetUInt32());
+            ++rules;
+        } while (result->NextRow());
+    }
+
+    if (PreparedQueryResult result = CharacterDatabase.Query(CharacterDatabase.GetPreparedStatement(CHAR_SEL_BOT_ENCOUNTER_SOAKS)))
+    {
+        do
+        {
+            Field* const f = result->Fetch();
+            if (Policy* const p = policyOf(f[0].GetUInt32(), "bot_encounter_soak"))
+            {
+                SoakRule rule;
+                rule.CasterEntry = f[1].GetUInt32();
+                rule.CastSpell = f[2].GetUInt32();
+                rule.Radius = f[3].GetFloat();
+                rule.Soakers = f[4].GetUInt8();
+                rule.AtCaster = f[5].GetUInt8() != 0;
+                p->Soaks.push_back(rule);
+                ++rules;
+            }
+        } while (result->NextRow());
+    }
+
+    if (PreparedQueryResult result = CharacterDatabase.Query(CharacterDatabase.GetPreparedStatement(CHAR_SEL_BOT_ENCOUNTER_HOLD_CASTS)))
+    {
+        do
+        {
+            Field* const f = result->Fetch();
+            if (Policy* const p = policyOf(f[0].GetUInt32(), "bot_encounter_hold_cast"))
+            {
+                p->TankSwap.HoldCasts.push_back(f[1].GetUInt32());
+                ++rules;
+            }
+        } while (result->NextRow());
+    }
+
+    if (PreparedQueryResult result = CharacterDatabase.Query(CharacterDatabase.GetPreparedStatement(CHAR_SEL_BOT_ENCOUNTER_WALK_OUTS)))
+    {
+        do
+        {
+            Field* const f = result->Fetch();
+            if (Policy* const p = policyOf(f[0].GetUInt32(), "bot_encounter_walk_out"))
+            {
+                p->WalkOuts.push_back({ f[1].GetUInt32(), f[2].GetUInt32(), f[3].GetFloat() });
+                ++rules;
+            }
+        } while (result->NextRow());
+    }
+
+    if (PreparedQueryResult result = CharacterDatabase.Query(CharacterDatabase.GetPreparedStatement(CHAR_SEL_BOT_ENCOUNTER_RAID_COOLDOWNS)))
+    {
+        do
+        {
+            Field* const f = result->Fetch();
+            if (Policy* const p = policyOf(f[0].GetUInt32(), "bot_encounter_raid_cooldown"))
+            {
+                p->RaidCooldowns.push_back({ f[1].GetUInt32(), f[2].GetUInt32(), f[3].GetUInt32() });
+                ++rules;
+            }
+        } while (result->NextRow());
+    }
+
+    if (PreparedQueryResult result = CharacterDatabase.Query(CharacterDatabase.GetPreparedStatement(CHAR_SEL_BOT_ENCOUNTER_TACTICS)))
+    {
+        do
+        {
+            Field* const f = result->Fetch();
+            Policy* const p = policyOf(f[0].GetUInt32(), "bot_encounter_tactic");
+            if (!p)
+                continue;
+            std::string const verb = f[1].GetString();
+            std::string const target = f[2].GetString();
+            std::string const roles = f[3].GetString();
+            std::string const conditions = f[4].GetString();
+            TacticRule rule;
+            if (!TacticFromName(verb, rule.Verb) || rule.Verb == Tactic::Max || !TacticTargetFromName(target, rule.Target)
+                || !BitsFromNames(roles, { { "tank", TACTIC_ROLE_TANK }, { "healer", TACTIC_ROLE_HEALER }, { "melee", TACTIC_ROLE_MELEE },
+                    { "ranged", TACTIC_ROLE_RANGED }, { "damage", TACTIC_ROLE_DAMAGE } }, rule.Roles)
+                || !rule.Roles
+                || !BitsFromNames(conditions, { { "not_slowed", TACTIC_IF_NOT_SLOWED } }, rule.Conditions))
+            {
+                TC_LOG_ERROR("sql.sql", "BotEncounter: encounter {} tactic '{} {} roles {} if {}' names an unknown verb, selector, role or condition; skipped",
+                    p->DungeonEncounterId, verb, target, roles, conditions);
+                ++dropped;
+                continue;
+            }
+            rule.BotGapMs = f[5].GetUInt32();
+            p->Tactics.push_back(rule);
+            ++rules;
+        } while (result->NextRow());
+    }
+
+    std::vector<Loaded*> order;
+    for (auto& [id, loaded] : byId)
+        order.push_back(&loaded);
+    std::stable_sort(order.begin(), order.end(), [](Loaded const* a, Loaded const* b)
+    {
+        return std::tie(a->Rule.MapId, a->Ordinal) < std::tie(b->Rule.MapId, b->Ordinal);
+    });
+    auto fresh = std::make_unique<std::vector<Policy>>();
+    for (Loaded* loaded : order)
+        fresh->push_back(std::move(loaded->Rule));
+    uint32 const count = uint32(fresh->size());
+
+    std::vector<Policy> const* const published = fresh.release();
+    if (std::vector<Policy> const* const old = LoadedPolicies.exchange(published, std::memory_order_acq_rel))
+    {
+        std::lock_guard<std::mutex> lock(RetiredPoliciesLock);
+        RetiredPolicies.emplace_back(old);
+    }
+
+    TC_LOG_INFO("server.loading", ">> Loaded {} bot encounter policies ({} rules, {} dropped)", count, rules, dropped);
+    BotEvent("Debug", "startup", "encounter_policies").By(reload ? "gm" : "framework").Str("phase", reload ? "reload" : "startup")
+        .UInt("policies", count).UInt("rules", rules).UInt("dropped", dropped).Emit();
+    return count;
 }
 
 namespace
