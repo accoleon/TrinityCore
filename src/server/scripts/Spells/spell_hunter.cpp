@@ -658,9 +658,9 @@ namespace HunterBeastMastery
 // 469880 - Barbed Scales: Cobra Shot shortens Barbed Shot's recharge by effect 0 milliseconds.
 class spell_hun_barbed_scales : public AuraScript
 {
-    bool Validate(SpellInfo const* /*spellInfo*/) override
+    bool Validate(SpellInfo const* spellInfo) override
     {
-        return ValidateSpellInfo({ HunterBeastMastery::BarbedShot }) && ValidateSpellEffect({ { GetId(), EFFECT_0 } });
+        return ValidateSpellInfo({ HunterBeastMastery::BarbedShot }) && ValidateSpellEffect({ { spellInfo->Id, EFFECT_0 } });
     }
 
     bool CheckProc(ProcEventInfo& eventInfo)
