@@ -1,0 +1,106 @@
+encounter: 3
+instance: 2
+result: kill
+duration_s: 379.9
+stages:
+    (0.0, 'pull -> Stage One at 100.0% health, energy 0')
+    (103.2, 'Stage One -> Intermission at 49.9% health, energy 50')
+    (227.7, 'Intermission -> Stage Two at 42.8% health, energy 50')
+stage_lengths_s: {'Stage One': 103.2, 'Intermission': 124.5, 'Stage Two': 152.2}
+rite_by_source: {'Soulcoil Ignition': 10, 'Invoke': 1}
+rite_by_source_and_stage: {'Soulcoil Ignition in Stage One': 10, 'Invoke in Stage Two': 1}
+amani_at_well: {}
+amani_at_well_times: []
+uncoiled_rage: []
+hungering_pyre:
+    (136.3, '12 soaker(s), Slithering Flame on 13 player(s)')
+    (167.8, '9 soaker(s), Slithering Flame on 16 player(s)')
+essence_rend: {'dispelled': 15, 'expired': 4}
+raid_cooldowns:
+    (0.0, 'Stage One', 'Time Warp', 'Wgmagetq (dps) Time Warp')
+    (0.2, 'Stage One', 'Celestial Conduit', 'Jaysontq (healer) Celestial Conduit')
+    (31.3, 'Stage One', 'Restoral', 'Jaysontq (healer) Restoral')
+    (37.8, 'Stage One', 'Spirit Link Totem', 'Agdemtq (healer) Spirit Link Totem')
+    (84.3, 'Stage One', 'Rewind', 'Zenettq (healer) Rewind')
+    (90.6, 'Stage One', 'Celestial Conduit', 'Jaysontq (healer) Celestial Conduit')
+    (104.4, 'Intermission', 'Aura Mastery', 'Fanleytq (healer) Aura Mastery')
+    (180.7, 'Intermission', 'Celestial Conduit', 'Jaysontq (healer) Celestial Conduit')
+    (280.3, 'Stage Two', 'Celestial Conduit', 'Jaysontq (healer) Celestial Conduit')
+    (353.9, 'Stage Two', 'Rewind', 'Zenettq (healer) Rewind')
+    (360.4, 'Stage Two', 'Aura Mastery', 'Fanleytq (healer) Aura Mastery')
+    (360.5, 'Stage Two', 'Restoral', 'Jaysontq (healer) Restoral')
+raid_cooldown_spells:
+    ('Time Warp', 1)
+    ('Celestial Conduit', 4)
+    ('Restoral', 2)
+    ('Spirit Link Totem', 1)
+    ('Rewind', 2)
+    ('Aura Mastery', 2)
+group_cooldown_claims:
+    (31.3, 'Jaysontq', 'Restoral', 0)
+    (37.8, 'Agdemtq', 'Spirit Link Totem', 0)
+    (84.3, 'Zenettq', 'Rewind', 0)
+    (104.4, 'Fanleytq', 'Aura Mastery', 0)
+    (353.9, 'Zenettq', 'Rewind', 0)
+    (360.4, 'Fanleytq', 'Aura Mastery', 0)
+slithering_flame: {'hits': 609, 'amount': 9431795, 'victims': 22}
+deaths: 0
+deaths_by_spell: {}
+stand:
+    ('healer/later', {'n': 273, 'boss_yd_median': 21.3, 'well_yd_median': 21.3, 'boss_well_yd_median': 3.9, 'in_reach_pct': 7.0, 'on_boss_pct': 34.1, 'in_reach_when_on_boss_pct': 15.1})
+    ('healer/s1', {'n': 105, 'boss_yd_median': 15.3, 'well_yd_median': 22.2, 'boss_well_yd_median': 14.3, 'in_reach_pct': 9.5, 'on_boss_pct': 75.2, 'in_reach_when_on_boss_pct': 10.1})
+    ('melee/later', {'n': 378, 'boss_yd_median': 19.6, 'well_yd_median': 21.1, 'boss_well_yd_median': 4.4, 'in_reach_pct': 27.8, 'on_boss_pct': 56.9, 'in_reach_when_on_boss_pct': 44.7})
+    ('melee/s1', {'n': 147, 'boss_yd_median': 4.9, 'well_yd_median': 13.0, 'boss_well_yd_median': 14.3, 'in_reach_pct': 77.6, 'on_boss_pct': 90.5, 'in_reach_when_on_boss_pct': 80.5})
+    ('ranged/later', {'n': 600, 'boss_yd_median': 22.2, 'well_yd_median': 23.1, 'boss_well_yd_median': 3.9, 'in_reach_pct': 3.8, 'on_boss_pct': 36.3, 'in_reach_when_on_boss_pct': 2.8})
+    ('ranged/s1', {'n': 231, 'boss_yd_median': 20.4, 'well_yd_median': 26.3, 'boss_well_yd_median': 14.3, 'in_reach_pct': 5.2, 'on_boss_pct': 78.8, 'in_reach_when_on_boss_pct': 4.4})
+    ('tank/later', {'n': 110, 'boss_yd_median': 22.2, 'well_yd_median': 28.0, 'boss_well_yd_median': 3.8, 'in_reach_pct': 32.7, 'on_boss_pct': 40.0, 'in_reach_when_on_boss_pct': 75.0})
+    ('tank/s1', {'n': 41, 'boss_yd_median': 8.5, 'well_yd_median': 16.0, 'boss_well_yd_median': 14.3, 'in_reach_pct': 56.1, 'on_boss_pct': 75.6, 'in_reach_when_on_boss_pct': 71.0})
+barrages:
+    {'t': 28.0, 'target': 'Halseytq', 'boss_well_yd_max': 12.1, 'boss_well_yd_median': 12.0, 'samples': 50, 'events': ['0.0 Halseytq walk_out short_step']}
+    {'t': 64.0, 'target': 'Halseytq', 'boss_well_yd_max': 14.3, 'boss_well_yd_median': 14.3, 'samples': 50, 'events': ['0.0 Halseytq walk_out spot', '6.0 Elrondtq tank_swap walk_out taunted']}
+    {'t': 100.0, 'target': 'Elrondtq', 'boss_well_yd_max': 21.5, 'boss_well_yd_median': 21.5, 'samples': 50, 'events': ['0.0 Elrondtq walk_out spot', '4.1 Halseytq tank_swap stacks taunted']}
+    {'t': 272.7, 'target': 'Halseytq', 'boss_well_yd_max': 7.1, 'boss_well_yd_median': 5.8, 'samples': 50, 'events': ['0.0 Halseytq walk_out spot']}
+    {'t': 300.7, 'target': 'Elrondtq', 'boss_well_yd_max': 10.9, 'boss_well_yd_median': 9.7, 'samples': 50, 'events': ['0.0 Elrondtq walk_out spot']}
+    {'t': 352.7, 'target': 'Elrondtq', 'boss_well_yd_max': 26.4, 'boss_well_yd_median': 26.1, 'samples': 50, 'events': ['0.0 Elrondtq walk_out spot']}
+boss_events:
+    (3.0, 'Soulcoil Ignition')
+    (75.8, 'Soulcoil Ignition')
+    (103.2, 'Ritual of Awakening')
+    (240.7, 'Invoke')
+    (288.7, 'Invoke')
+    (320.7, 'Invoke')
+    (368.7, 'Invoke')
+raid_cooldowns_after_event:
+    (0.2, 'Celestial Conduit', 'Jaysontq', None, None)
+    (31.3, 'Restoral', 'Jaysontq', 'Soulcoil Ignition', 28.3)
+    (37.8, 'Spirit Link Totem', 'Agdemtq', 'Soulcoil Ignition', 34.8)
+    (84.3, 'Rewind', 'Zenettq', 'Soulcoil Ignition', 8.5)
+    (90.6, 'Celestial Conduit', 'Jaysontq', 'Soulcoil Ignition', 14.8)
+    (104.4, 'Aura Mastery', 'Fanleytq', 'Ritual of Awakening', 1.2)
+    (180.7, 'Celestial Conduit', 'Jaysontq', 'Ritual of Awakening', 77.5)
+    (280.3, 'Celestial Conduit', 'Jaysontq', 'Invoke', 39.6)
+    (353.9, 'Rewind', 'Zenettq', 'Invoke', 33.2)
+    (360.4, 'Aura Mastery', 'Fanleytq', 'Invoke', 39.7)
+    (360.5, 'Restoral', 'Jaysontq', 'Invoke', 39.8)
+essence_rend_detail:
+    (30.1, 'Hrwarrtq', 'dispelled', 10.1)
+    (35.5, 'Elrondtq', 'expires', 15.5)
+    (35.5, 'Korbantq', 'expires', 15.5)
+    (35.5, 'Jaysontq', 'expires', 15.5)
+    (63.4, 'Zenettq', 'dispelled', 3.4)
+    (63.9, 'Agdemtq', 'dispelled', 3.9)
+    (64.1, 'Anderstq', 'dispelled', 4.1)
+    (75.5, 'Kozaltq', 'expires', 15.5)
+    (102.0, 'Korbantq', 'dispelled', 2.0)
+    (102.1, 'Halseytq', 'dispelled', 2.1)
+    (107.6, 'Zenettq', 'dispelled', 7.6)
+    (108.1, 'Elrondtq', 'dispelled', 8.1)
+    (294.3, 'Fanleytq', 'dispelled', 7.1)
+    (294.8, 'Wgmagetq', 'dispelled', 7.6)
+    (294.8, 'Wgdruidtq', 'dispelled', 7.6)
+    (295.4, 'Wgwarrtq', 'dispelled', 8.2)
+    (370.0, 'Zenettq', 'dispelled', 2.8)
+    (372.2, 'Wgdruidtq', 'dispelled', 5.0)
+    (375.9, 'Kevyntq', 'dispelled', 8.7)
+essence_rend_dispel_s: {'n': 15, 'median': 7.1, 'dispelled_share': 0.79}
+essence_rend_dispel_well_yd_median: 30.1
