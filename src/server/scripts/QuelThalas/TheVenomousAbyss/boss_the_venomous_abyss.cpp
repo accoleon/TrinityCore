@@ -718,6 +718,16 @@ Position const NekzaliAmaniRisePoints[] =
 // The Echoes of Jawae (x, y offset from the well's axis): on the outer floor on both sides of the well.
 Position const NekzaliEchoPoints[] = { { 206.8f, 49.2f }, { 207.0f, -49.3f } };
 
+// Nek'zali and her Echoes of Jawae take no crowd control: an area stun aimed at a Restless Amani beside her would
+// break her Possession Barrage, Hungering Pyre or Soul Transfer.
+void ApplyNekzaliCrowdControlImmunity(Creature* creature)
+{
+    for (Mechanics mechanic : { MECHANIC_CHARM, MECHANIC_DISORIENTED, MECHANIC_DISTRACT, MECHANIC_FEAR, MECHANIC_GRIP, MECHANIC_ROOT,
+        MECHANIC_SILENCE, MECHANIC_SLEEP, MECHANIC_SNARE, MECHANIC_STUN, MECHANIC_FREEZE, MECHANIC_KNOCKOUT, MECHANIC_POLYMORPH,
+        MECHANIC_BANISH, MECHANIC_SHACKLE, MECHANIC_HORROR, MECHANIC_SAPPED, MECHANIC_INTERRUPT })
+        creature->ApplySpellImmune(0, IMMUNITY_MECHANIC, mechanic, true);
+}
+
 // 259927 - Nek'zali the Soulcoiler (DungeonEncounter 3470), Normal abilities.
 // Stage One until 50% health; the Intermission (Ritual of Awakening) lasts while an Echo of Jawae lives; Stage Two
 // (Uncoiling) until death. Every Soulcoil Rite gives her 5% energy; at full energy she takes Uncoiled Rage.
@@ -774,6 +784,7 @@ struct boss_nekzali_the_soulcoiler : public VenomousAbyssBossAI
         me->SetReactState(REACT_AGGRESSIVE);
         me->SetControlled(false, UNIT_STATE_ROOT);
         // Her energy is the Soulcoil Rite count: it does not regenerate.
+        ApplyNekzaliCrowdControlImmunity(me);
         me->SetPowerType(POWER_ENERGY);
         me->SetMaxPower(POWER_ENERGY, MaxEnergy);
         me->SetPower(POWER_ENERGY, 0);
@@ -1298,7 +1309,8 @@ struct npc_venomous_abyss_echo_of_jawae : public ScriptedAI
 
     enum Events : uint32
     {
-        EVENT_HUNGERING_PYRE = 1
+        EVENT_HUNGERING_PYRE = 1,
+        EVENT_SOUL_TRANSFER_WARNING
     };
 
     void IsSummonedBy(WorldObject* summoner) override
@@ -1308,10 +1320,7 @@ struct npc_venomous_abyss_echo_of_jawae : public ScriptedAI
         me->SetControlled(true, UNIT_STATE_ROOT);
         // No crowd control lands on an Echo: in retail raid finder kills the raid's area stuns land on the Restless
         // Amani beside it but never on it, and every Hungering Pyre completes.
-        for (Mechanics mechanic : { MECHANIC_CHARM, MECHANIC_DISORIENTED, MECHANIC_DISTRACT, MECHANIC_FEAR, MECHANIC_GRIP, MECHANIC_ROOT,
-            MECHANIC_SILENCE, MECHANIC_SLEEP, MECHANIC_SNARE, MECHANIC_STUN, MECHANIC_FREEZE, MECHANIC_KNOCKOUT, MECHANIC_POLYMORPH,
-            MECHANIC_BANISH, MECHANIC_SHACKLE, MECHANIC_HORROR, MECHANIC_SAPPED, MECHANIC_INTERRUPT })
-            me->ApplySpellImmune(0, IMMUNITY_MECHANIC, mechanic, true);
+        ApplyNekzaliCrowdControlImmunity(me);
         DoZoneInCombat();
     }
 
@@ -1339,6 +1348,7 @@ struct npc_venomous_abyss_echo_of_jawae : public ScriptedAI
         // Hungering Pyre begins 3 s after the 15 s Soul Transfer completes; a cast begun while Soul Transfer still
         // casts fails.
         _events.ScheduleEvent(EVENT_HUNGERING_PYRE, 18s);
+        _events.ScheduleEvent(EVENT_SOUL_TRANSFER_WARNING, 15s - SoulTransferWarning);
     }
 
     // Soul Transfer completes: its surge strikes the players within 8 yd of the Echo.
@@ -1365,7 +1375,16 @@ struct npc_venomous_abyss_echo_of_jawae : public ScriptedAI
     void UpdateAI(uint32 diff) override
     {
         _events.Update(diff);
-        if (_events.ExecuteEvent() != EVENT_HUNGERING_PYRE)
+        uint32 const eventId = _events.ExecuteEvent();
+        if (eventId == EVENT_SOUL_TRANSFER_WARNING)
+        {
+            // The blast round the Echo as Soul Transfer completes is announced to the bots, as its cast bar is to players.
+            if (me->HasUnitState(UNIT_STATE_CASTING))
+                BotHazard::NotePendingImpact(me, me->GetPositionX(), me->GetPositionY(), SoulTransferBlastRadius, SPELL_SOUL_TRANSFER_BLAST,
+                    uint32(SoulTransferWarning.count()));
+            return;
+        }
+        if (eventId != EVENT_HUNGERING_PYRE)
             return;
 
         // Hungering Pyre lands on the Echo's tank (the player at the top of its threat list).
@@ -1387,6 +1406,7 @@ struct npc_venomous_abyss_echo_of_jawae : public ScriptedAI
 
 private:
     static constexpr float SoulTransferBlastRadius = 8.0f;
+    static constexpr Milliseconds SoulTransferWarning = 3000ms;
     ObjectGuid _boss;
     EventMap _events;
 };
