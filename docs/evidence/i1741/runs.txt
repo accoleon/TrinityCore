@@ -1,0 +1,12 @@
+Stage: nekzali-raid-block.stage = docs/reference/wcl/3470-raid-finder-nekzali.stage unchanged (its raid block included) plus a defaults block "goal raiding".
+Config: Bot.Raid.Enabled = 1, Bot.Raid.DungeonId = "3316", Bot.Raid.PartiesPerWing = 1 (3 for qe), Bot.Stage.SkipFinderItemLevel = 1.
+
+qa (file as written, goal questing): no bot queued; the bots keep quest routes, so none is handed to raiding, and a grouped bot is no raid queue candidate.
+qb: 18 bots solo-queued, then the raid block grouped them; the raid queue re-joined a seated member:
+  DEBUGPlayer-1-00000074 joined (group), Members: Thaetharsqb, Fuselnqb, ... (25)
+  625 SMSG_LFG_ROLE_CHOSEN lines (25 answers x 25 members), roles single (3/5 = tank/healer + leader, 8/9 = damage)
+  DEBUGRaid finder wing 3316: 25 players from 1 entries matched (2 tanks, 5 healers, 18 damage).
+  World Thread hangs: 0
+qc: 7 bots solo-queued, then grouped; DEBUGPlayer-1-00000094 joined (group), Members: Thaetharsqc, ... ; DEBUGRaid finder wing 3316: 25 players from 1 entries matched (2 tanks, 5 healers, 18 damage). World Thread hangs: 0
+qd: stage done in 3.1 s; finder.candidate rows: surplus party_full x24, then not_candidate in_group x25. Never queued.
+qe (after a restart, PartiesPerWing = 3): stage done in 3.3 s; finder.candidate not_candidate in_group x25. Never queued.
