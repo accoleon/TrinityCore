@@ -838,7 +838,7 @@ private:
     QueryCallbackProcessor _accountQueries;
     AsyncCallbackProcessor<TransactionCallback> _accountCommits;
     std::set<uint32> _reservedAccounts;
-    std::pair<uint32, uint8> _allocatingIndex = { 0, 0 };   // (Battle.net account, index) of the account being created
+    std::pair<uint32, uint16> _allocatingIndex = { 0, 0 };   // (Battle.net account, index) of the account being created
     /// Bots whose bag pass (`EnsureBotBags`) has completed: it ran at a moment
     /// the bot could actually take items (alive, out of combat - the core's own
     /// CanEquipItem gate), so there is nothing left to retry for this session.

@@ -135,7 +135,7 @@ AccountOpResult Battlenet::AccountMgr::LinkWithGameAccount(std::string_view emai
 
     LoginDatabasePreparedStatement* stmt = LoginDatabase.GetPreparedStatement(LOGIN_UPD_BNET_GAME_ACCOUNT_LINK);
     stmt->setUInt32(0, bnetAccountId);
-    stmt->setUInt8(1, GetMaxIndex(bnetAccountId) + 1);
+    stmt->setUInt16(1, GetMaxIndex(bnetAccountId) + 1);
     stmt->setUInt32(2, gameAccountId);
     LoginDatabase.Execute(stmt);
     return AccountOpResult::AOR_OK;
@@ -198,13 +198,13 @@ QueryCallback Battlenet::AccountMgr::GetIdByGameAccountAsync(uint32 gameAccountI
     return LoginDatabase.AsyncQuery(stmt);
 }
 
-uint8 Battlenet::AccountMgr::GetMaxIndex(uint32 accountId)
+uint16 Battlenet::AccountMgr::GetMaxIndex(uint32 accountId)
 {
     LoginDatabasePreparedStatement* stmt = LoginDatabase.GetPreparedStatement(LOGIN_SEL_BNET_MAX_ACCOUNT_INDEX);
     stmt->setUInt32(0, accountId);
     PreparedQueryResult result = LoginDatabase.Query(stmt);
     if (result)
-        return (*result)[0].GetUInt8();
+        return (*result)[0].GetUInt16();
 
     return 0;
 }
