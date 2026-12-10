@@ -1,0 +1,517 @@
+encounter 9: The Twin Fangs (3421), Raid Finder, map 3004, kill, 5:58 (358.3 s), group 25, started 2026-12-10 04:55:52 PST
+
+Damage done
+player     spec                   role     ilvl  bot    amount     dps  share%  active%  cast/min  deaths  ref_dps  vs_ref  ref_share%  ref_n
+Hrwarrte   Warrior-Fury           dps     326.9  bot  67467911  188301    10.7     90.1      61.3       0    92984    2.03         2.6     10
+Wgmagete   Mage-Arcane            dps     328.6  bot  48112330  134280     7.6     91.9      45.0       0   237168    0.57         5.8     49
+Argyllte   Shaman-Elemental       dps     327.1  bot  47825947  133481     7.6     77.2     100.3       0   170326    0.78         4.4     20
+Wgwarrte   Warrior-Arms           dps     330.8  bot  37211407  103856     5.9     82.4      48.1       0   284092    0.37         7.5     35
+Yveste     Warlock-Affliction     dps     328.4  bot  35580694   99304     5.6     84.3     109.7       0   195625    0.51         5.8      8
+Keelorte   Mage-Frost             dps     331.2  bot  35447452   98933     5.6     89.7      55.1       0   165531    0.60         4.9     20
+Joelte     Warlock-Affliction     dps     328.4  bot  34992455   97663     5.6     82.9     113.4       0   195625    0.50         5.8      8
+Wgdruidte  Druid-Balance          dps     329.9  bot  34279820   95674     5.4     89.2      63.1       0   122189    0.78         4.0     21
+Sarsamte   Druid-Balance          dps     329.9  bot  32114462   89630     5.1     91.3      56.8       0   122189    0.73         4.0     21
+Gunnarte   Paladin-Retribution    dps     328.2  bot  30440726   84959     4.8     74.7      81.2       0   170275    0.50         4.9     72
+Beneste    Paladin-Retribution    dps     328.2  bot  29970614   83647     4.8     71.9      81.0       0   170275    0.49         4.9     72
+Gregoryte  Hunter-Marksmanship    dps     330.1  bot  26492950   73941     4.2     96.0     182.5       0   183489    0.40         4.9     20
+Kozalte    Evoker-Devastation     dps     328.5  bot  24075966   67195     3.8     81.0      35.2       0   119583    0.56         3.8      8
+Halseyte   Warrior-Protection     tank    328.4  bot  21869757   61038     3.5     98.2      76.7       0    61663    0.99         2.3      4
+Kevynte    Hunter-BeastMastery    dps     328.4  bot  19674272   54910     3.1     62.4      56.6       0   176475    0.31         4.6     50
+Maddoxte   Rogue-Outlaw           dps     327.5  bot  14101907   39358     2.2     57.3      34.8       0    70567    0.56         1.9      5
+Morgrente  DeathKnight-Unholy     dps     327.5  bot  13795569   38503     2.2     56.4      86.1       0   151487    0.25         4.1     26
+Wghuntte   Hunter-Survival        dps     327.3  bot  13552680   37825     2.2     82.9      65.3       0   169169    0.22         5.0      4
+Anderste   Monk-Windwalker        dps     329.3  bot  12633891   35261     2.0     63.8      32.5       0   227765    0.15         6.2     18
+Agdemte    Shaman-Restoration     healer  328.4  bot  10941472   30537     1.7     84.0      53.4       0    27739    1.10         0.6     27
+Zenette    Evoker-Preservation    healer  329.9  bot   9802498   27358     1.6     80.0      36.7       0    18551    1.47         0.5      9
+Fanleyte   Paladin-Holy           healer  327.1  bot   8572481   23925     1.4     91.4      89.9       0    14072    1.70         0.4     41
+Jaysonte   Monk-Mistweaver        healer  327.5  bot   7947479   22181     1.3     63.8      43.4       0    24613    0.90         0.6     13
+Elrondte   DemonHunter-Vengeance  tank    326.3  bot   6724197   18767     1.1     92.0     137.1       0    94316    0.20         2.8      4
+Korbante   Priest-Discipline      healer  331.1  bot   6437929   17968     1.0     84.2     174.7       0    21819    0.82         0.6      7
+
+Healing done
+player     spec                   role     ilvl    amount    hps  share%  overheal%  ref_hps  vs_ref  ref_share%  ref_ovh%  ref_n
+Fanleyte   Paladin-Holy           healer  327.1  23621120  65926    30.5       55.1    99132    0.67        12.8      48.4     41
+Korbante   Priest-Discipline      healer  331.1  18200502  50797    23.5       71.3    84486    0.60        10.4      44.8      7
+Jaysonte   Monk-Mistweaver        healer  327.5  16284278  45449    21.0       52.4   168223    0.27        19.8      38.5     13
+Agdemte    Shaman-Restoration     healer  328.4   8153301  22756    10.5       42.2   109630    0.21        13.2      36.6     29
+Zenette    Evoker-Preservation    healer  329.9   5250039  14653     6.8       63.8   136032    0.11        16.2      46.8      9
+Halseyte   Warrior-Protection     tank    328.4   1319201   3682     1.7       11.0    19389    0.19         2.3      30.4      4
+Keelorte   Mage-Frost             dps     331.2    932651   2603     1.2       50.0     5148    0.51         0.6       0.6     19
+Anderste   Monk-Windwalker        dps     329.3    686732   1917     0.9       33.7     5566    0.34         0.7      29.7     18
+Morgrente  DeathKnight-Unholy     dps     327.5    561890   1568     0.7                9594    0.16         1.2      45.5     26
+Elrondte   DemonHunter-Vengeance  tank    326.3    546451   1525     0.7       87.6    52840    0.03         6.0      45.1      4
+Gregoryte  Hunter-Marksmanship    dps     330.1    405611   1132     0.5        4.3     8383    0.14         1.1      18.3     19
+Kevynte    Hunter-BeastMastery    dps     328.4    353825    988     0.5       10.7     3189    0.31         0.4      48.1     50
+Sarsamte   Druid-Balance          dps     329.9    302515    844     0.4       92.5     1956    0.43         0.2      14.4     20
+Wgwarrte   Warrior-Arms           dps     330.8    259232    724     0.3       68.2    15159    0.05         1.9      35.9     35
+Wgmagete   Mage-Arcane            dps     328.6    185585    518     0.2       64.7     3821    0.14         0.4       8.9     45
+Beneste    Paladin-Retribution    dps     328.2    134607    376     0.2       90.1     8202    0.05         1.0      26.6     74
+Gunnarte   Paladin-Retribution    dps     328.2    134349    375     0.2       90.9     8202    0.05         1.0      26.6     74
+Wgdruidte  Druid-Balance          dps     329.9     72384    202     0.1       94.1     1956    0.10         0.2      14.4     20
+Joelte     Warlock-Affliction     dps     328.4     51424    144     0.1       94.3    18140    0.01         2.2      29.5      8
+Yveste     Warlock-Affliction     dps     328.4     27799     78     0.0       96.9    18140    0.00         2.2      29.5      8
+
+Damage taken by player
+player     role     amount  absorbed   dtps  deaths
+Elrondte   tank    7038198   1719943  19643       0
+Halseyte   tank    5878607   2421635  16407       0
+Kevynte    dps     3952107    988323  11030       0
+Hrwarrte   dps     3824664    920859  10675       0
+Keelorte   dps     3537143   1951216   9872       0
+Sarsamte   dps     3464267    741325   9669       0
+Wgdruidte  dps     3413083   1061309   9526       0
+Wgwarrte   dps     3375255    652256   9420       0
+Yveste     dps     3168166    744351   8842       0
+Wgmagete   dps     3090026    555185   8624       0
+Gregoryte  dps     3046536    747356   8503       0
+Korbante   healer  2711911    782578   7569       0
+Fanleyte   healer  2678692    557825   7476       0
+Zenette    healer  2666872    784115   7443       0
+Maddoxte   dps     2504716   1247199   6991       0
+Gunnarte   dps     2492114    845199   6955       0
+Agdemte    healer  2413921    729639   6737       0
+Kozalte    dps     2390856    536779   6673       0
+Beneste    dps     2369946   1116347   6614       0
+Joelte     dps     2369494   1146621   6613       0
+Wghuntte   dps     2352544    840046   6566       0
+Argyllte   dps     2346785    637289   6550       0
+Morgrente  dps     2135297   1113611   5960       0
+Jaysonte   healer  1708734   1134721   4769       0
+Anderste   dps     1619664    792484   4520       0
+
+Damage taken by ability (top 10)
+  spell  ability             attacker                amount  share%  absorbed  hits  max_hit  victims
+1290480  Eternal Venom       Vexhul                15440393    20.2   7849680  6055     3784       25
+1292806  Stir the Depths     Vexhul                14878224    19.4   5213733   387    47117       25
+1294605  Vile Flood          Vexhul                11463040    15.0    924241   102   154950       11
+1290878  Coiling Ichor       Ithraz                 5194241     6.8   1775782   276    22117       25
+1308556  Submerge            Ithraz                 4871994     6.4     27954    30   168153       10
+1289994  Caustic Deluge      Vexhul                 4581303     6.0   1512576    41   147111       12
+1308122  Venomous Emergence  Vexhul                 3794490     5.0   1945255    96    46962       25
+1289237  Caustic Deluge      Vexhul                 3642529     4.8   1318162    43   127857        2
+1290662  Ravenous Feast      Ithraz                 3462406     4.5   1546170   100   101424       24
+1303951  Savage Bellow       Venomfang Juggernaut   2692754     3.5    969996    68    73515       25
+
+Spells (top 10 per player)
+player     kind    source        spell  name                          amount  share%  hits  crit%     avg  casts  ref_share%  ref_used%
+Agdemte    damage               285452  Lava Burst                   5186642    47.4    53   94.3   97861
+Agdemte    damage               188196  Lightning Bolt               4428274    40.5    54   31.5   82005     54         1.0       51.9
+Agdemte    damage               188389  Flame Shock                  1317099    12.0   248   27.8    5311                8.8       88.9
+Agdemte    damage                    0  Melee                           9457     0.1    18   33.3     525
+Agdemte    heal                  73921  Healing Rain                 2495903    30.6   621   31.2    4019     92        27.7       96.6
+Agdemte    heal                  61295  Riptide                      2234524    27.4   313   27.8    7139     31         7.7       65.5
+Agdemte    heal                  77472  Healing Wave                 1274012    15.6    10   40.0  127401     10
+Agdemte    heal    pet 3527      52042  Healing Stream Totem         1252368    15.4   174   35.1    7198
+Agdemte    absorb              1300642  Condensation                  540364     6.6   177    0.0    3053
+Agdemte    heal                   1064  Chain Heal                    299589     3.7     9   11.1   33288      2        18.5      100.0
+Yveste     damage               445474  Wither                       7886223    22.2   573   36.6   13763
+Yveste     damage              1259790  Unstable Affliction          6009240    16.9   210   33.3   28615     65        14.5       75.0
+Yveste     damage              1278047  Wrath of Nathreza            5962480    16.8    48   31.2  124218                4.3       50.0
+Yveste     damage                  980  Agony                        5120469    14.4   376   34.8   13618     39        16.0      100.0
+Yveste     damage               445736  Blackened Soul               3091667     8.7   169   27.8   18294
+Yveste     damage                  686  Shadow Bolt                  1927314     5.4    92   23.9   20949     96         0.0       12.5
+Yveste     damage              1257065  Dark Harvest                 1719919     4.8    31   29.0   55481                0.0       25.0
+Yveste     damage                48181  Haunt                        1595877     4.5    15   20.0  106392     16         8.5       75.0
+Yveste     damage               446285  Malevolence                   655979     1.8    10   30.0   65598
+Yveste     damage              1261153  Malefic Grasp                 502562     1.4    29   20.7   17330      8
+Sarsamte   damage               194153  Starfire                    18496915    57.6   300   41.0   61656    150        15.0       61.9
+Sarsamte   damage                78674  Starsurge                    6776305    21.1    70   21.4   96804     70        13.3       61.9
+Sarsamte   damage               164812  Moonfire                     3808681    11.9   383   25.3    9944
+Sarsamte   damage               164815  Sunfire                      1750989     5.5   252   23.8    6948                9.0       66.7
+Sarsamte   damage               202497  Shooting Stars                687341     2.1    47   25.5   14624     47         9.0       76.2
+Sarsamte   damage               394047  Goldrinn's Fang               480241     1.5    23   21.7   20880
+Sarsamte   damage              1301742  Starfall                       70628     0.2    11   27.3    6421
+Sarsamte   damage               190984  Wrath                          37868     0.1     1  100.0   37868      3
+Sarsamte   damage                    0  Melee                           5494     0.0     4   25.0    1374
+Sarsamte   absorb               385787  Matted Fur                    207885    68.7     5    0.0   41577               16.8       60.0
+Halseyte   damage                 6572  Revenge                      7197179    32.9   234   40.6   30757    184        13.5      100.0
+Halseyte   damage               435222  Thunder Blast                4998714    22.9    83   33.7   60225     32
+Halseyte   damage               236282  Devastator                   2183973    10.0   226   33.2    9664                6.8       75.0
+Halseyte   damage                23922  Shield Slam                  2162824     9.9    49   49.0   44139     49        19.9      100.0
+Halseyte   damage               435791  Lightning Strike             1459492     6.7    61   36.1   23926               10.7      100.0
+Halseyte   damage                    0  Melee                        1105622     5.1   226   31.0    4892
+Halseyte   damage               385954  Shield Charge                 813662     3.7    14   64.3   58119
+Halseyte   damage              1300690  Bloody Rebuke                 788629     3.6   104   25.0    7583                0.0       25.0
+Halseyte   damage               260798  Execute                       640987     2.9    10   40.0   64099
+Halseyte   damage                 6343  Thunder Clap                  424595     1.9     9   55.6   47177      3        23.4      100.0
+Fanleyte   damage                25912  Holy Shock                   2622012    30.6    85   43.5   30847
+Fanleyte   damage               431380  Dawnlight                    2231616    26.0   177   29.4   12608
+Fanleyte   damage               415091  Shield of the Righteous      1436144    16.8    58   17.2   24761     55         0.0       43.9
+Fanleyte   damage               275773  Judgment                      950856    11.1    30   30.0   31695     33        22.5       92.7
+Fanleyte   damage              1241413  Hammer of Wrath               812266     9.5     9   77.8   90252      9         3.4       51.2
+Fanleyte   damage                81297  Consecration                  273477     3.2   345   27.2     793    214
+Fanleyte   damage                    0  Melee                         246110     2.9   117   33.3    2104
+Fanleyte   heal                  85222  Light of Dawn                8111833    34.3   515    0.0   15751     19        10.7       58.5
+Fanleyte   heal                  53652  Beacon of Light              5892723    24.9   553    0.0   10656               13.2       87.8
+Fanleyte   heal                  25914  Holy Shock                   2867066    12.1    26   42.3  110272
+Kevynte    damage               217200  Barbed Shot                  4347598    22.1   201   54.7   21630     26        13.0       98.0
+Kevynte    damage                   75  Auto Shot                    3687724    18.7   132   47.7   27937      3         0.0       18.0
+Kevynte    damage  pet 42717    321538  Bloodshed                    2788094    14.2   122    0.0   22853
+Kevynte    damage               193455  Cobra Shot                   2458611    12.5    48   75.0   51221     50         8.1       52.0
+Kevynte    damage  pet 42717     83381  Kill Command                 1594279     8.1    47   44.7   33921
+Kevynte    damage  pet 42717    344572  Bestial Wrath                1484033     7.5    20   35.0   74202
+Kevynte    damage  pet 42717     17253  Bite                         1241325     6.3    89   34.8   13947    100
+Kevynte    damage  pet 42717   1264355  Wild Thrash                  1066389     5.4    31   54.8   34400
+Kevynte    damage  pet 42717    201754  Stomp                         580163     2.9    41   43.9   14150
+Kevynte    damage  pet 42717         0  Melee                         412542     2.1   122   44.3    3381
+Jaysonte   damage               468179  Rushing Wind Kick            5107635    64.3    77   29.9   66333               35.4       53.8
+Jaysonte   damage               443038  Celestial Conduit             724549     9.1    24   25.0   30190
+Jaysonte   damage               457917  Courage of the White Tiger    716070     9.0    20   30.0   35804                7.0       53.8
+Jaysonte   damage               228649  Blackout Kick                 504799     6.4    42   21.4   12019
+Jaysonte   damage               100780  Tiger Palm                    341443     4.3    48   27.1    7113     48         0.0       30.8
+Jaysonte   damage                    0  Melee                         321764     4.0    56   28.6    5746
+Jaysonte   damage               100784  Blackout Kick                 169948     2.1    14   21.4   12139     14        10.4       53.8
+Jaysonte   damage               107270  Spinning Crane Kick            61271     0.8    16   25.0    3829                0.0       38.5
+Jaysonte   absorb              1260681  Chi Cocoon                   3254611    20.0   377    0.0    8633
+Jaysonte   heal                 119611  Renewing Mist                2977694    18.3  1015   25.1    2934                4.0       53.8
+Hrwarrte   damage              1299944  Rampaging Ruin               8980970    13.3   310   40.0   28971
+Hrwarrte   damage               335098  Crushing Blow                8891926    13.2    60   58.3  148199
+Hrwarrte   damage               201363  Rampage                      4532493     6.7   206   47.1   22002
+Hrwarrte   damage               335100  Crushing Blow                4276497     6.3    58   56.9   73733
+Hrwarrte   damage                96103  Raging Blow                  4001862     5.9    40   52.5  100047
+Hrwarrte   damage               201364  Rampage                      3888020     5.8   211   43.1   18427
+Hrwarrte   damage                    0  Melee                        3828648     5.7   305   24.9   12553
+Hrwarrte   damage               184709  Rampage                      3448026     5.1   232   32.8   14862
+Hrwarrte   damage               184707  Rampage                      3174870     4.7   240   37.5   13229
+Hrwarrte   damage               446005  Reap the Storm               3146564     4.7    34   35.3   92546                0.0       40.0
+Morgrente  damage  pet 237409        0  Melee                        6591060    47.8   545   37.6   12094
+Morgrente  damage                    0  Melee                        1726430    12.5   124   29.0   13923
+Morgrente  damage               191587  Virulent Plague               729600     5.3   264   44.7    2764                7.2       61.5
+Morgrente  damage              1240996  Dread Plague                  728152     5.3   110   44.5    6620                9.0       73.1
+Morgrente  damage              1242172  Necrotic Coil                 586194     4.2    23   39.1   25487
+Morgrente  damage               433895  Vampiric Strike               585321     4.2    24   25.0   24388     12         0.0        7.7
+Morgrente  damage                55090  Scourge Strike                582438     4.2    51   35.3   11420     24         0.0       11.5
+Morgrente  damage                47632  Death Coil                    502578     3.6    28   42.9   17949                0.0       19.2
+Morgrente  damage  pet 26125         0  Melee                         466686     3.4   119   36.1    3922
+Morgrente  damage              1241171  Dread Plague (Erupt)          276624     2.0     7   42.9   39518
+Zenette    damage               361500  Living Flame                 4858015    49.6    63   30.2   77111
+Zenette    damage               356995  Disintegrate                 3152246    32.2    90   44.4   35025     24         0.0       44.4
+Zenette    damage               357209  Fire Breath                  1519513    15.5   124   37.9   12254
+Zenette    damage               362969  Azure Strike                  247352     2.5    14   50.0   17668      7         0.0       11.1
+Zenette    damage                    0  Melee                          25372     0.3    33   21.2     769
+Zenette    heal                 355941  Dream Breath                 1687944    32.2   538    0.0    3137
+Zenette    heal                 361509  Living Flame                 1479740    28.2    28   42.9   52848
+Zenette    heal                 355916  Emerald Blossom               479077     9.1    29   20.7   16520      6
+Zenette    heal                 361195  Verdant Embrace               438945     8.4     3    0.0  146315
+Zenette    heal                 363534  Rewind                        398454     7.6   130    0.0    3065      1         0.0       11.1
+Kozalte    damage               356995  Disintegrate                 9742511    40.5   354   28.0   27521     49        42.8      100.0
+Kozalte    damage               434481  Bombardments                 3894875    16.2   150   28.7   25966                5.7       62.5
+Kozalte    damage               359077  Eternity Surge               3379221    14.0   103   24.3   32808
+Kozalte    damage              1265804  Shattering Star              2822453    11.7   101   28.7   27945
+Kozalte    damage               361500  Living Flame                 2308453     9.6    83   27.7   27813
+Kozalte    damage               357209  Fire Breath                   827850     3.4   113   31.9    7326
+Kozalte    damage               353759  Deep Breath                   455589     1.9    12   41.7   37966
+Kozalte    damage               362969  Azure Strike                  298385     1.2    16   25.0   18649      8         0.0       37.5
+Kozalte    damage               441172  Melt Armor                    225890     0.9    14   14.3   16135
+Kozalte    damage               357212  Pyre                          107601     0.4     3   33.3   35867
+Wgwarrte   damage               260798  Execute                      6930178    18.6    79   49.4   87724
+Wgwarrte   damage                12294  Mortal Strike                5854516    15.7    92   38.0   63636     54        15.0      100.0
+Wgwarrte   damage              1269383  Heroic Strike                4981359    13.4    56   48.2   88953     31         9.0       74.3
+Wgwarrte   damage                 7384  Overpower                    4506868    12.1    80   42.5   56336     48        11.3       71.4
+Wgwarrte   damage                    0  Melee                        3011566     8.1   136   39.0   22144
+Wgwarrte   damage               446005  Reap the Storm               2917631     7.8    51   29.4   57208                6.9       51.4
+Wgwarrte   damage               445579  Slayer's Strike              2878728     7.7    43   37.2   66947                0.0       11.4
+Wgwarrte   damage                50622  Bladestorm                   2209797     5.9    78   35.9   28331
+Wgwarrte   damage              1300660  Concussive Slam              1777450     4.8   133   43.6   13364
+Wgwarrte   damage               262115  Deep Wounds                  1053560     2.8   263   30.8    4006                0.0        2.9
+Wghuntte   damage  pet 42722    259277  Kill Command                 3454198    25.5    80   35.0   43177
+Wghuntte   damage                    0  Melee                        2018661    14.9   102   32.4   19791
+Wghuntte   damage               186270  Raptor Strike                1916248    14.1    62   30.6   30907     62        19.9      100.0
+Wghuntte   damage               265157  Wildfire Bomb                1662010    12.3    54   18.5   30778
+Wghuntte   damage               269747  Wildfire Bomb                1331052     9.8   288   36.1    4622
+Wghuntte   damage              1261215  Boomstick                    1304719     9.6    33   21.2   39537                7.9       75.0
+Wghuntte   damage  pet 42722     17253  Bite                          586497     4.3    81   24.7    7241     90
+Wghuntte   damage              1266081  Moonlight Chakram             552860     4.1    28   39.3   19745
+Wghuntte   damage  pet 42722         0  Melee                         399222     2.9   112   35.7    3564
+Wghuntte   damage               193265  Hatchet Toss                  327213     2.4    48   33.3    6817     51
+Wgdruidte  damage               194153  Starfire                    18251348    53.2   291   36.4   62719    138        15.0       61.9
+Wgdruidte  damage                78674  Starsurge                    6542766    19.1    65   24.6  100658     67        13.3       61.9
+Wgdruidte  damage               164812  Moonfire                     3918993    11.4   389   25.2   10075
+Wgdruidte  damage               164815  Sunfire                      3355246     9.8   460   26.3    7294                9.0       66.7
+Wgdruidte  damage               202497  Shooting Stars               1502254     4.4    95   31.6   15813     97         9.0       76.2
+Wgdruidte  damage               394047  Goldrinn's Fang               584952     1.7    27   25.9   21665
+Wgdruidte  damage              1301742  Starfall                       76979     0.2    11   27.3    6998
+Wgdruidte  damage               190984  Wrath                          39537     0.1     1  100.0   39537      2
+Wgdruidte  damage                    0  Melee                           7745     0.0     5   40.0    1549
+Wgdruidte  heal                 474683  Aessina's Renewal              72384   100.0    12    0.0    6032                0.0       20.0
+Wgmagete   damage                 7268  Arcane Missiles             13161447    27.4   458   27.3   28737               32.9      100.0
+Wgmagete   damage                44425  Arcane Barrage               8937960    18.6   162   24.7   55173     95        22.1      100.0
+Wgmagete   damage              1295924  Prismatic Bolt               8598956    17.9    26   23.1  330729     26        17.3       93.9
+Wgmagete   damage              1295939  Prismatic Bolt               4703099     9.8    28   25.0  167968
+Wgmagete   damage                30451  Arcane Blast                 4235217     8.8    59   13.6   71783     59         0.0       32.7
+Wgmagete   damage               153640  Arcane Orb                   3218829     6.7   125   26.4   25751
+Wgmagete   damage               210833  Touch of the Magi            2993057     6.2     6    0.0  498843                5.5       65.3
+Wgmagete   damage               450499  Arcane Barrage                858739     1.8    68    0.0   12629
+Wgmagete   damage               450461  Pyroblast                     367285     0.8    24    0.0   15304
+Wgmagete   damage               453326  Arcane Surge                  276008     0.6     8    0.0   34501
+Anderste   damage               185099  Rising Sun Kick              2775896    22.0    29   51.7   95721
+Anderste   damage               451839  Dual Threat                  1569242    12.4    16   43.8   98078                4.9       83.3
+Anderste   damage               100784  Blackout Kick                1425743    11.3    34   29.4   41934     34         0.0       22.2
+Anderste   damage               100780  Tiger Palm                   1241508     9.8    41   31.7   30281     41         0.0        5.6
+Anderste   damage                    0  Melee                         983019     7.8    59   49.2   16661
+Anderste   damage               457917  Courage of the White Tiger    759616     6.0    23   26.1   33027
+Anderste   damage               228649  Blackout Kick                 708535     5.6    60   31.7   11809
+Anderste   damage               322109  Touch of Death                649911     5.1     1    0.0  649911      1
+Anderste   damage               443127  Strength of the Black Ox      529715     4.2    24   29.2   22071
+Anderste   damage               468179  Rushing Wind Kick             486220     3.8     4   25.0  121555                0.0       22.2
+Argyllte   damage               117014  Elemental Blast             11813223    24.7    53   50.9  222891     35        17.9       80.0
+Argyllte   damage               188196  Lightning Bolt               8012562    16.8   102   57.8   78555    103         3.3       50.0
+Argyllte   damage  pet 221177   447419  Lava Burst                   6106633    12.8   289  100.0   21130
+Argyllte   damage               285452  Lava Burst                   4678028     9.8    81   92.6   57753
+Argyllte   damage               188389  Flame Shock                  3634241     7.6   405   52.1    8973                0.0       40.0
+Argyllte   damage               120588  Elemental Blast Overload     3393408     7.1    34   55.9   99806
+Argyllte   damage  pet 221177   447425  Chain Lightning              1842612     3.9    80   31.2   23033
+Argyllte   damage                45284  Lightning Bolt Overload      1649898     3.4   118   55.9   13982
+Argyllte   damage               188443  Chain Lightning              1430235     3.0    45   60.0   31783     16         0.0       45.0
+Argyllte   damage               285466  Lava Burst Overload          1273882     2.7    64   98.4   19904
+Joelte     damage               445474  Wither                       8567348    24.5   615   39.7   13931
+Joelte     damage              1259790  Unstable Affliction          6606830    18.9   214   36.9   30873     66        14.5       75.0
+Joelte     damage                  980  Agony                        5002727    14.3   369   32.8   13558     39        16.0      100.0
+Joelte     damage              1278047  Wrath of Nathreza            3397650     9.7    31   16.1  109602                4.3       50.0
+Joelte     damage               445736  Blackened Soul               3173130     9.1   182   24.7   17435
+Joelte     damage                  686  Shadow Bolt                  2330282     6.7    97   38.1   24024    100         0.0       12.5
+Joelte     damage                48181  Haunt                        1877845     5.4    15   40.0  125190     16         8.5       75.0
+Joelte     damage              1257065  Dark Harvest                 1799244     5.1    31   35.5   58040                0.0       25.0
+Joelte     damage               446285  Malevolence                   743847     2.1    10   30.0   74385
+Joelte     damage              1261153  Malefic Grasp                 548134     1.6    28   42.9   19576      7
+Gunnarte   damage               431380  Dawnlight                    5096346    16.7   231   40.7   22062
+Gunnarte   damage               383328  Final Verdict                4802750    15.8    76   32.9   63194     76         0.0       38.9
+Gunnarte   damage               408385  Crusading Strikes            3981019    13.1   227   35.7   17538                0.0       38.9
+Gunnarte   damage                24275  Hammer of Wrath              3324759    10.9    65   58.5   51150     29         0.0       19.4
+Gunnarte   damage              1306923  Divine Arbiter               2668736     8.8    30   30.0   88958                9.0       61.1
+Gunnarte   damage               383346  Expurgation                  2622575     8.6   258   33.7   10165    115
+Gunnarte   damage                53385  Divine Storm                 1878458     6.2    49   46.9   38336     40        12.8       77.8
+Gunnarte   damage                20271  Judgment                     1850065     6.1    54   35.2   34260     29         0.0        4.2
+Gunnarte   damage               184575  Blade of Justice             1376404     4.5    57   28.1   24147     57        15.7       97.2
+Gunnarte   damage              1260251  Execution Sentence            505273     1.7     8   62.5   63159
+Korbante   damage                47666  Penance                      2036648    31.6   208   24.5    9792
+Korbante   damage                  585  Smite                        1850480    28.7   112   21.4   16522    112        14.7      100.0
+Korbante   damage                 8092  Mind Blast                    993841    15.4    16   50.0   62115     16         6.0       57.1
+Korbante   damage                32379  Shadow Word: Death            642625    10.0    10   50.0   64262     10
+Korbante   damage                  589  Shadow Word: Pain             461373     7.2   159   26.4    2902     22        17.1      100.0
+Korbante   damage               447448  Entropic Rift                 386149     6.0   131   19.1    2948    131
+Korbante   damage               132157  Holy Nova                      66617     1.0     6    0.0   11103      5
+Korbante   damage                    0  Melee                            196     0.0     2    0.0      98
+Korbante   absorb              1253593  Void Shield                 13708360    75.3  1997    0.0    6864     13        17.5       71.4
+Korbante   absorb                   17  Power Word: Shield           2116610    11.6   301    0.0    7032     38
+Elrondte   damage                    0  Melee                        1759392    26.2   269   37.5    6540
+Elrondte   damage               228478  Soul Cleave                  1212969    18.0    95   37.9   12768
+Elrondte   damage               258922  Immolation Aura               664456     9.9   405   38.3    1641
+Elrondte   damage               225921  Fracture                      634351     9.4    79   34.2    8030
+Elrondte   damage               225919  Fracture                      621701     9.2    80   27.5    7771
+Elrondte   damage               389860  Sigil of Spite                473069     7.0     8   25.0   59134      4
+Elrondte   damage               212105  Fel Devastation               394276     5.9    96   33.3    4107
+Elrondte   damage               204021  Fiery Brand                   209580     3.1     7   28.6   29940      7
+Elrondte   damage               204598  Sigil of Flame                184805     2.7    35   17.1    5280      4
+Elrondte   damage               346665  Throw Glaive                  182577     2.7    93   40.9    1963
+Keelorte   damage              1246949  Shatter                     18470779    52.1  1800   39.0   10262               34.4      100.0
+Keelorte   damage               228600  Glacial Spike                7959171    22.5    40   30.0  198979
+Keelorte   damage               205021  Ray of Frost                 4412628    12.4    48   29.2   91930      6         0.0       35.0
+Keelorte   damage               228598  Ice Lance                    4352409    12.3   226   31.9   19258
+Keelorte   damage               190357  Blizzard                      200144     0.6    28   25.0    7148     22
+Keelorte   damage               228354  Flurry                         52321     0.1     4    0.0   13080
+Keelorte   absorb                11426  Ice Barrier                   661881    71.0    73    0.0    9067      2        93.4       94.7
+Keelorte   heal                 414658  Ice Cold                      270770    29.0    20    0.0   13538      1
+Maddoxte   damage                86392  Main Gauche                  3934837    27.9   250   40.4   15739                8.4       60.0
+Maddoxte   damage                 2098  Dispatch                     2818954    20.0    63   41.3   44745     63         9.2      100.0
+Maddoxte   damage                    0  Melee                        2646150    18.8   297   51.9    8910
+Maddoxte   damage               185763  Pistol Shot                  2640529    18.7   132   78.0   20004     44         0.0       40.0
+Maddoxte   damage               193315  Sinister Strike               738609     5.2    67   37.3   11024     67         0.0       40.0
+Maddoxte   damage               315341  Between the Eyes              668552     4.7    10   40.0   66855      9         0.0       40.0
+Maddoxte   damage               197834  Sinister Strike               517384     3.7    44   40.9   11759
+Maddoxte   damage                 8680  Wound Poison                  136892     1.0   205   41.0     668
+Beneste    damage               383328  Final Verdict                4909244    16.4    75   34.7   65457     75         0.0       38.9
+Beneste    damage               431380  Dawnlight                    4875198    16.3   228   43.0   21382
+Beneste    damage               408385  Crusading Strikes            4124735    13.8   227   41.0   18171                0.0       38.9
+Beneste    damage               383346  Expurgation                  2681050     8.9   277   36.5    9679    114
+Beneste    damage                24275  Hammer of Wrath              2678649     8.9    54   50.0   49605     26         0.0       19.4
+Beneste    damage                53385  Divine Storm                 2512541     8.4    59   54.2   42585     36        12.8       77.8
+Beneste    damage              1306923  Divine Arbiter               2160448     7.2    23   39.1   93933                9.0       61.1
+Beneste    damage                20271  Judgment                     2078695     6.9    60   28.3   34645     32         0.0        4.2
+Beneste    damage               184575  Blade of Justice             1467488     4.9    55   38.2   26682     55        15.7       97.2
+Beneste    damage               404358  Blade of Justice              539331     1.8    59   52.5    9141
+Gregoryte  damage                19434  Aimed Shot                   4454692    16.8    40   55.0  111367     40        18.0       95.0
+Gregoryte  damage               185358  Arcane Shot                  4429258    16.7    86   50.0   51503     86         0.0       25.0
+Gregoryte  damage               257045  Rapid Fire                   4407988    16.6   238   61.3   18521    241        14.3      100.0
+Gregoryte  damage                   75  Auto Shot                    4279512    16.2   130   73.8   32919      4         0.0       10.0
+Gregoryte  damage               257620  Multi-Shot                   2788405    10.5    96   46.9   29046     36         0.0       30.0
+Gregoryte  damage               212431  Explosive Shot               2363557     8.9    46   65.2   51382     12        18.3      100.0
+Gregoryte  damage                56641  Steady Shot                  1649228     6.2    39   41.0   42288     40
+Gregoryte  damage               269576  Master Marksman              1064017     4.0   124    0.0    8581    304         6.9       55.0
+Gregoryte  damage                53351  Kill Shot                     819943     3.1     9   55.6   91105     11
+Gregoryte  damage  pet 42717     17253  Bite                          169075     0.6    49   59.2    3451     54
+
+Deaths
+no rows
+
+Encounter notes (boss script lines, raid cooldowns)
+t     key           value  text
+0:00  cooldown   375087.0  Kozalte (dps) Dragonrage
+0:00  cooldown  1277933.0  Maddoxte (dps) Preparation
+0:00  cooldown   114050.0  Argyllte (dps) Ascendance
+0:01  cooldown    79206.0  Argyllte (dps) Spiritwalker's Grace
+0:04  cooldown   357210.0  Kozalte (dps) Deep Breath
+0:05  cooldown   107574.0  Wgwarrte (dps) Avatar
+0:06  cooldown    42650.0  Morgrente (dps) Army of the Dead
+0:09  cooldown    32182.0  Argyllte (dps) Heroism
+0:10  cooldown   390386.0  Kozalte (dps) Fury of the Aspects
+0:15  cooldown   123904.0  Anderste (dps) Invoke Xuen, the White Tiger
+0:16  cooldown   446035.0  Wgwarrte (dps) Bladestorm
+0:16  cooldown   443028.0  Anderste (dps) Celestial Conduit
+0:19  cooldown    31884.0  Beneste (dps) Avenging Wrath
+0:19  cooldown    31884.0  Gunnarte (dps) Avenging Wrath
+0:21  cooldown   365350.0  Wgmagete (dps) Arcane Surge
+0:21  cooldown   446035.0  Hrwarrte (dps) Bladestorm
+0:22  cooldown     1719.0  Hrwarrte (dps) Recklessness
+0:25  cooldown   107574.0  Halseyte (tank) Avatar
+0:28  cooldown    19574.0  Kevynte (dps) Bestial Wrath
+0:44  cooldown   370553.0  Kozalte (dps) Tip the Scales
+0:50  cooldown  1250646.0  Wghuntte (dps) Takedown
+0:51  cooldown   205180.0  Yveste (dps) Summon Darkglare
+0:51  cooldown   205180.0  Joelte (dps) Summon Darkglare
+0:58  cooldown    19574.0  Kevynte (dps) Bestial Wrath
+0:59  cooldown   443028.0  Jaysonte (healer) Celestial Conduit
+1:15  cooldown   107574.0  Halseyte (tank) Avatar
+1:19  cooldown   102560.0  Sarsamte (dps) Incarnation: Chosen of Elune
+1:19  cooldown   102560.0  Wgdruidte (dps) Incarnation: Chosen of Elune
+1:19  cooldown    31884.0  Beneste (dps) Avenging Wrath
+1:19  cooldown    31884.0  Gunnarte (dps) Avenging Wrath
+1:20  cooldown  1249625.0  Anderste (dps) Zenith
+1:24  cooldown     1719.0  Hrwarrte (dps) Recklessness
+1:28  cooldown   116849.0  Jaysonte (healer) Life Cocoon
+1:28  cooldown     6940.0  Fanleyte (healer) Blessing of Sacrifice
+1:29  cooldown    19574.0  Kevynte (dps) Bestial Wrath
+1:30  cooldown    51690.0  Maddoxte (dps) Killing Spree
+1:35  cooldown    13750.0  Maddoxte (dps) Adrenaline Rush
+1:35  cooldown   107574.0  Wgwarrte (dps) Avatar
+1:39  cooldown    42650.0  Morgrente (dps) Army of the Dead
+1:45  cooldown   123904.0  Anderste (dps) Invoke Xuen, the White Tiger
+1:46  cooldown   443028.0  Anderste (dps) Celestial Conduit
+1:47  cooldown   446035.0  Wgwarrte (dps) Bladestorm
+1:52  cooldown   446035.0  Hrwarrte (dps) Bladestorm
+1:54  cooldown   365350.0  Wgmagete (dps) Arcane Surge
+1:58  cooldown    31884.0  Fanleyte (healer) Avenging Wrath
+1:58  cooldown   288613.0  Gregoryte (dps) Trueshot
+2:00  cooldown    19574.0  Kevynte (dps) Bestial Wrath
+2:01  cooldown    79206.0  Argyllte (dps) Spiritwalker's Grace
+2:01  cooldown   375087.0  Kozalte (dps) Dragonrage
+2:05  cooldown   114050.0  Argyllte (dps) Ascendance
+2:08  cooldown     1719.0  Hrwarrte (dps) Recklessness
+2:12  cooldown   357210.0  Kozalte (dps) Deep Breath
+2:19  cooldown    31884.0  Beneste (dps) Avenging Wrath
+2:20  cooldown   107574.0  Halseyte (tank) Avatar
+2:21  cooldown    31884.0  Gunnarte (dps) Avenging Wrath
+2:22  cooldown   381989.0  Maddoxte (dps) Keep It Rolling
+2:27  cooldown  1250646.0  Wghuntte (dps) Takedown
+2:30  cooldown    19574.0  Kevynte (dps) Bestial Wrath
+2:33  cooldown   443028.0  Jaysonte (healer) Celestial Conduit
+2:42  cooldown     1719.0  Hrwarrte (dps) Recklessness
+2:42  cooldown    98008.0  Agdemte (healer) Spirit Link Totem
+2:42  cooldown      633.0  Fanleyte (healer) Lay on Hands
+2:42  cooldown    33206.0  Korbante (healer) Pain Suppression
+2:42  cooldown   388615.0  Jaysonte (healer) Restoral
+2:49  cooldown  1249625.0  Anderste (dps) Zenith
+2:51  cooldown   205180.0  Yveste (dps) Summon Darkglare
+2:51  cooldown   205180.0  Joelte (dps) Summon Darkglare
+2:53  cooldown   116849.0  Jaysonte (healer) Life Cocoon
+2:53  cooldown    33206.0  Korbante (healer) Pain Suppression
+2:56  cooldown   109304.0  Kevynte (dps) Exhilaration
+2:57  cooldown   109304.0  Gregoryte (dps) Exhilaration
+2:57  cooldown   414658.0  Wgmagete (dps) Ice Cold
+2:57  cooldown   363534.0  Zenette (healer) Rewind
+2:58  cooldown   414658.0  Keelorte (dps) Ice Cold
+2:59  cooldown   104773.0  Yveste (dps) Unending Resolve
+3:00  cooldown    19574.0  Kevynte (dps) Bestial Wrath
+3:05  cooldown   107574.0  Wgwarrte (dps) Avatar
+3:08  cooldown   370553.0  Kozalte (dps) Tip the Scales
+3:11  cooldown    42650.0  Morgrente (dps) Army of the Dead
+3:12  cooldown   107574.0  Halseyte (tank) Avatar
+3:17  cooldown   123904.0  Anderste (dps) Invoke Xuen, the White Tiger
+3:17  cooldown   446035.0  Wgwarrte (dps) Bladestorm
+3:18  cooldown     1719.0  Hrwarrte (dps) Recklessness
+3:18  cooldown   443028.0  Anderste (dps) Celestial Conduit
+3:19  cooldown   102560.0  Wgdruidte (dps) Incarnation: Chosen of Elune
+3:19  cooldown   102560.0  Sarsamte (dps) Incarnation: Chosen of Elune
+3:19  cooldown    31884.0  Beneste (dps) Avenging Wrath
+3:21  cooldown    31884.0  Gunnarte (dps) Avenging Wrath
+3:26  cooldown   365350.0  Wgmagete (dps) Arcane Surge
+3:27  cooldown   446035.0  Hrwarrte (dps) Bladestorm
+3:31  cooldown    19574.0  Kevynte (dps) Bestial Wrath
+3:35  cooldown    79206.0  Argyllte (dps) Spiritwalker's Grace
+3:57  cooldown  1250646.0  Wghuntte (dps) Takedown
+3:58  cooldown    31884.0  Fanleyte (healer) Avenging Wrath
+4:00  cooldown   288613.0  Gregoryte (dps) Trueshot
+4:00  cooldown     1719.0  Hrwarrte (dps) Recklessness
+4:01  cooldown  1277933.0  Maddoxte (dps) Preparation
+4:01  cooldown    19574.0  Kevynte (dps) Bestial Wrath
+4:02  cooldown   375087.0  Kozalte (dps) Dragonrage
+4:07  cooldown   114050.0  Argyllte (dps) Ascendance
+4:07  cooldown   443028.0  Jaysonte (healer) Celestial Conduit
+4:14  cooldown   107574.0  Halseyte (tank) Avatar
+4:15  cooldown    51690.0  Maddoxte (dps) Killing Spree
+4:19  cooldown  1249625.0  Anderste (dps) Zenith
+4:19  cooldown    31884.0  Beneste (dps) Avenging Wrath
+4:21  cooldown    31884.0  Gunnarte (dps) Avenging Wrath
+4:27  cooldown     1719.0  Hrwarrte (dps) Recklessness
+4:32  cooldown    19574.0  Kevynte (dps) Bestial Wrath
+4:35  cooldown    13750.0  Maddoxte (dps) Adrenaline Rush
+4:36  cooldown   107574.0  Wgwarrte (dps) Avatar
+4:41  cooldown    42650.0  Morgrente (dps) Army of the Dead
+4:47  cooldown   123904.0  Anderste (dps) Invoke Xuen, the White Tiger
+4:48  cooldown   446035.0  Wgwarrte (dps) Bladestorm
+4:48  cooldown   443028.0  Anderste (dps) Celestial Conduit
+4:52  cooldown    79206.0  Argyllte (dps) Spiritwalker's Grace
+4:52  cooldown   205180.0  Yveste (dps) Summon Darkglare
+4:53  cooldown   205180.0  Joelte (dps) Summon Darkglare
+5:02  cooldown    19574.0  Kevynte (dps) Bestial Wrath
+5:02  cooldown     1719.0  Hrwarrte (dps) Recklessness
+5:02  cooldown   446035.0  Hrwarrte (dps) Bladestorm
+5:09  cooldown   370553.0  Kozalte (dps) Tip the Scales
+5:15  cooldown   322109.0  Anderste (dps) Touch of Death
+5:16  cooldown   107574.0  Halseyte (tank) Avatar
+5:18  cooldown   365350.0  Wgmagete (dps) Arcane Surge
+5:19  cooldown   102560.0  Wgdruidte (dps) Incarnation: Chosen of Elune
+5:19  cooldown   102560.0  Sarsamte (dps) Incarnation: Chosen of Elune
+5:20  cooldown    31884.0  Beneste (dps) Avenging Wrath
+5:21  cooldown    31884.0  Gunnarte (dps) Avenging Wrath
+5:30  cooldown  1250646.0  Wghuntte (dps) Takedown
+5:31  cooldown     1719.0  Hrwarrte (dps) Recklessness
+5:32  cooldown    19574.0  Kevynte (dps) Bestial Wrath
+5:49  cooldown  1249625.0  Anderste (dps) Zenith
+
+Encounter note counts
+key         n
+cooldown  132
+
+Targets
+ entry  name                  max_health  health_lost  damage_all  damage_players  players%  all/lost  killed
+257361  Vexhul                 267146704    267146704   267146704       267146704     100.0       1.0       1
+257368  Ithraz                 267146704    267146704   267146704       267146704     100.0       1.0       1
+261477  Venomfang Juggernaut    14019607     14019607    14019607        14019607     100.0       1.0       1
+261477  Venomfang Juggernaut    14019607     14019607    14019607        14019607     100.0       1.0       1
+261490  Venomfang Seer           5719923      5719923     5719923         5719923     100.0       1.0       1
+261490  Venomfang Seer           5719923      5719923     5719923         5719923     100.0       1.0       1
+269071  Hatchling of Vexhul      4575934      4575934     4575934         4575934     100.0       1.0       1
+269071  Hatchling of Vexhul      4575934      4575934     4575934         4575934     100.0       1.0       1
+269071  Hatchling of Vexhul      4575934      4575934     4575934         4575934     100.0       1.0       1
+269071  Hatchling of Vexhul      4575934      4575934     4575934         4575934     100.0       1.0       1
+269071  Hatchling of Vexhul      4575934      4575934     4575934         4575934     100.0       1.0       1
+269071  Hatchling of Vexhul      4575934      3837768     3837768         3837768     100.0       1.0       1
+264023  Spawn of Vexhul          2385239      2385239     2385239         2385239     100.0       1.0       1
+264023  Spawn of Vexhul          2385239      2385239     2385239         2385239     100.0       1.0       1
+264023  Spawn of Vexhul          2385239      2385239     2385239         2385239     100.0       1.0       1
+264023  Spawn of Vexhul          2385239      2385239     2385239         2385239     100.0       1.0       1
+264023  Spawn of Vexhul          2385239      2385239     2385239         2385239     100.0       1.0       1
+264023  Spawn of Vexhul          2385239      2385239     2385239         2385239     100.0       1.0       1
+264023  Spawn of Vexhul          2385239      2385239     2385239         2385239     100.0       1.0       1
+264023  Spawn of Vexhul          2385239      2385239     2385239         2385239     100.0       1.0       1
+264023  Spawn of Vexhul          2385239      2385239     2385239         2385239     100.0       1.0       1
+264023  Spawn of Vexhul          2385239      2385239     2385239         2385239     100.0       1.0       1
+264023  Spawn of Vexhul          2385239      2385239     2385239         2385239     100.0       1.0       1
+264023  Spawn of Vexhul          2385239      2385239     2385239         2385239     100.0       1.0       1
+266441  Serpent Ward              477046       477046      477046          477046     100.0       1.0       1
+266441  Serpent Ward              477046       477046      477046          477046     100.0       1.0       1
+
+check: health lost over the targets 630066866, damage_all 630066866, damage_players 630066866; player damage rows (amount only, absorbs and overkill excluded) 630066866
+reference: Warcraft Logs encounter 3421 difficulty 1, 30 kill fights; 2 live queries, 94 cached; 1.0 points
+(times PST (America/Los_Angeles; --utc for UTC); the rows: tools/telemetry/telemetry i1712 encounter 9 --json)
