@@ -486,6 +486,11 @@ namespace
     /// target of a held approach must stay.
     constexpr uint32 BOT_DUNGEON_NAV_APPROACH_PROBE_MS = 2000;
     constexpr float BOT_DUNGEON_NAV_APPROACH_YARDS = 40.0f;
+    // A bot whose own walk dead-ends short of the target (not cut at the polygon cap) stands on a mesh part that only a
+    // link leaves (Mor'zahi's Tomb floor, whose walk runs to the rim nearest the target): a near mouth is approached
+    // from this far, at a walking pace of BOT_DUNGEON_NAV_STRANDED_MS_PER_YD.
+    constexpr float BOT_DUNGEON_NAV_STRANDED_YARDS = 120.0f;
+    constexpr float BOT_DUNGEON_NAV_STRANDED_MS_PER_YD = 250.0f;
     // A `use` link's object is where the server's script puts it (the Den's pyre is 70+ yd from the entrance
     // landing): its mouth is approached from this far. The Den's snow Ethereal Pyre is 352 yd (3D) from the
     // Hoardmonger respawn (4251.6, -5283.6, 109.5) and 326 yd from the dream wing's ledge (4369.3, -4942.1, 109.4) where
@@ -3348,6 +3353,10 @@ bool BotDungeonMgr::TryNavLinkApproach(Player* bot, float tx, float ty, float tz
 
     std::map<uint32, uint32> const& cooldowns = _navLinkCooldown[bot->GetGUID()];
 
+    // The own walk ends short of the target on a part of the mesh it cannot leave (an INCOMPLETE answer that is not the
+    // polygon cap's first stretch of a long walk).
+    bool const stranded = built && (ownType & PATHFIND_INCOMPLETE) && !(ownType & (PATHFIND_NOPATH | PATHFIND_FARFROMPOLY)) && !capped;
+
     NavLink const* best = nullptr;
     bool bestLong = false;
     std::string useRefusal;   // Why the last `use` link considered was refused (the `stalled` ask's row)
@@ -3359,7 +3368,7 @@ bool BotDungeonMgr::TryNavLinkApproach(Player* bot, float tx, float ty, float tz
     {
         float const toNear = bot->GetExactDist(nx, ny, nz);
         // In the mouth the crossing decides; past the reach, the mouth serves another part of the map.
-        if (toNear <= link.Radius || toNear > (link.UseType ? BOT_DUNGEON_NAV_USE_APPROACH_YARDS : BOT_DUNGEON_NAV_APPROACH_YARDS))
+        if (toNear <= link.Radius || toNear > (link.UseType ? BOT_DUNGEON_NAV_USE_APPROACH_YARDS : stranded ? BOT_DUNGEON_NAV_STRANDED_YARDS : BOT_DUNGEON_NAV_APPROACH_YARDS))
             return;
         // Past the polygon cap only a `use` link is a way (above), and only one whose far mouth itself
         // stands nearer the target than the bot does: a long walk that passes a use mouth whose far side merely
@@ -3454,7 +3463,8 @@ bool BotDungeonMgr::TryNavLinkApproach(Player* bot, float tx, float ty, float tz
     approach.CheckMs = now ? now : 1;
     approach.Use = best->UseType != 0;
     approach.UntilMs = now + (bestLong ? BOT_DUNGEON_NAV_USE_LONG_APPROACH_MS
-        : best->UseType ? BOT_DUNGEON_NAV_USE_APPROACH_MS : BOT_DUNGEON_NAV_APPROACH_MS);
+        : best->UseType ? BOT_DUNGEON_NAV_USE_APPROACH_MS
+        : std::max(BOT_DUNGEON_NAV_APPROACH_MS, uint32(bestWalk * BOT_DUNGEON_NAV_STRANDED_MS_PER_YD)));
     // Every member walks to a point of its own inside the mouth, not the mouth coordinate (the Den's pyre
     // mouths: 244 of 316 out-of-combat stacks under 0.1 yd were members who all walked to one mouth point). A random
     // bearing and offset within half the radius (at most BOT_DUNGEON_NAV_APPROACH_SPREAD_YD), on the navmesh along a
