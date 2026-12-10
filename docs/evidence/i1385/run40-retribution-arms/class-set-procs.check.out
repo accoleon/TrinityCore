@@ -1,0 +1,13 @@
+PASS  2  log  21 >= 1  Retribution 12\.1 2pc: .* -> Divine Power 1305230
+PASS  3  log  15 >= 1  Retribution 12\.1 4pc: .* -> Divine Arbiter waits
+PASS  4  log  15 >= 1  Retribution 12\.1 4pc: .* unleashes Divine Arbiter 1306923
+PASS  5  log  3 >= 1  Holy 12\.1 4pc: .* grants Infusion of Light 54149
+PASS  6  log  17 >= 1  Arms 12\.1 2pc: .* -> Concussive Slam 1300660
+PASS  7  log  11 >= 1  12\.1 class set: .* spends 1300670
+PASS  8  log  12 >= 1  Fury 12\.1 2pc: .* extends Recklessness
+PASS  9  log  2 >= 1  Fury 12\.1 4pc: .* raises Recklessness critical strike chanc
+PASS  10  log  33 >= 1  Protection 12\.1 2pc: .* -> Vengeful Shield 1300681
+PASS  11  log  4 >= 1  12\.1 class set: .* spends 1300681
+PASS  12  log  43 >= 1  Protection 12\.1 4pc: .* -> Bloody Rebuke 1300690
+PASS  13  log  13 >= 1  Master of Warfare: .* upgrades Slam
+check: 12 passed, 0 failed

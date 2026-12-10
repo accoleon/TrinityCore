@@ -13,3 +13,10 @@
 | `wing1-ga.stage` -> `pull-encounter-1-wipe.txt/json` | run 35's wing 1 roster under suffix `ga`, binary ed1e3405ef (Heroic Strike above Mortal Strike, Master of Warfare at 100%): Nek'zali wipe at 9:10 |
 | `wing1-gc.stage` | suffix `gc` (raid formed; its run was ended by the next restart) |
 | `wing1-gd.stage` -> `pull-encounter-*.txt/json` | suffix `gd`, binary b05ccb60a7 |
+| `dummy-holy-4pc.stage`, `dummy-after-arbiter.stage` / `dummy-after-arbiter.txt` | binary c4792eeac8: the Retribution paladin after Divine Arbiter's area effect skips the primary target; the Holy paladin's Judgment procs |
+| `class-set-procs.check` / `.out` | one line per class set script, read on binary c4792eeac8's boot |
+
+The logout crash (`.bots logout` from a stage file of a bot inside its raid instance), from `coredumpctl` + gdb on
+`stacks/active/i1385ra/deploy/worldserver`: `Unit::RemoveFromWorld` <- `Player::RemoveFromWorld` <-
+`Unit::CleanupBeforeRemoveFromMap` <- `Unit::CleanupsBeforeDelete` <- `WorldSession::LogoutPlayer` <- `BotMgr::LogoutBot` <-
+`BotMgr::LogoutBotByName` <- `HandleBotsLogoutCommand` <- `BotStageMgr::RunCommand` <- `BotStageMgr::Update` (world thread).
