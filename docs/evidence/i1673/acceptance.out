@@ -1,0 +1,7 @@
+PASS  3  db  Leveling Guides\\Midnight (80-90)\\Full Zones (Story + Side Quests)\\Midnight Intro & Campaign (Full Zone) ~= Midnight \(80-90\)  SELECT r.guide_key FROM character_bot_route r JOIN character
+PASS  5  db  1 == 1  SELECT COUNT(*) FROM bot_route_history WHERE name='Brightman
+PASS  7  db  1 == 1  SELECT COUNT(*) FROM bot_route_history WHERE name='Dawnhamme
+PASS  9  db  0 == 0  SELECT COUNT(*) FROM bot_route_history WHERE name='Tinyfeet'
+PASS  10  db  Leveling Guides\\Starter Guides\\Human Starter ~= Human Starter  SELECT r.guide_key FROM character_bot_route r JOIN character
+PASS  12  db  Leveling Guides\\Midnight (80-90)\\Full Zones (Story + Side Quests)\\Midnight Intro & Campaign (Full Zone) ~= Midnight \(80-90\)  SELECT r.guide_key FROM character_bot_route r JOIN character
+check: 6 passed, 0 failed

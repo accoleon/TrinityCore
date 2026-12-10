@@ -1,0 +1,12 @@
+# Final boot: binary 7cec5ac5c812, Bot.Questing.GuideSource = zygor, staged and levelled from 2026-12-10 00:02 UTC.
+# Lumenhald (login): the 70-80 cursor is dropped at level 80; its cursor is an 80-90 Midnight guide
+db "SELECT r.guide_key FROM character_bot_route r JOIN characters c ON c.guid=r.guid WHERE c.name='Lumenhald'" ~= "Midnight \(80-90\)"
+# Brightmane (Zygor, level 79 -> 80 mid-session): the 70-80 route ends with reselect into an 80-90 guide
+db "SELECT COUNT(*) FROM bot_route_history WHERE name='Brightmane' AND exited_at >= '2026-12-10 00:02:00' AND route_key LIKE '%War Within (70-80)%' AND exit_reason='reselect' AND successor_key LIKE '%Midnight (80-90)%' AND level_entry=79 AND level_exit=80" == 1
+# Dawnhammer (RXP boot, GuideSource = rxp, same code; level 79 -> 80 mid-session): the 1-80 Isle of Dorn route ends with reselect
+db "SELECT COUNT(*) FROM bot_route_history WHERE name='Dawnhammer' AND exited_at >= '2026-12-10 00:00:00' AND route_key LIKE 'RestedXP Speed Leveling%Isle of Dorn%' AND exit_reason='reselect' AND successor_key LIKE 'RestedXP%' AND level_exit=80" == 1
+# Tinyfeet (1-10 Human Starter, a non-boundary maximum; levels 9 -> 10 -> 11 mid-session): keeps the guide
+db "SELECT COUNT(*) FROM bot_route_history WHERE name='Tinyfeet' AND exited_at >= '2026-12-10 00:02:00' AND exit_reason<>'logout'" == 0
+db "SELECT r.guide_key FROM character_bot_route r JOIN characters c ON c.guid=r.guid WHERE c.name='Tinyfeet'" ~= "Human Starter"
+# Capstone (level 90, the server maximum): the 80-90 band still admits it
+db "SELECT r.guide_key FROM character_bot_route r JOIN characters c ON c.guid=r.guid WHERE c.name='Capstone'" ~= "Midnight \(80-90\)"
