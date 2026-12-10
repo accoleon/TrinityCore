@@ -1555,6 +1555,9 @@ private:
     /// move is issued), Flying (TryFlyTo took the leg), Walking (BotSteer issued a new MovePoint) or Holding (BotSteer
     /// issued nothing: the same target is in flight, or the move is blocked). \a metric Reach is `GetDistance` (3D
     /// less the bot's combat reach), Horizontal is `BotTravelMgr::HorizontalDistance` (the travel code's 2D measure).
+    /// A `|walk` row's trip may fly while the bot is far from the row's point and outdoors: true, with (\a x, \a y, \a z)
+    /// pulled back to the walked stretch's start when it lies inside it.
+    static bool WalkRowFlyClamp(Player* bot, State const& state, float& x, float& y, float& z);
     BotMoveOutcome MoveToArriving(Player* bot, State& state, float x, float y, float z, float arrivalRange, bool allowFly = true,
         char const* caller = "quest", BotSteer::Issue* issue = nullptr, BotArriveMetric metric = BotArriveMetric::Reach);
     /// The progress watchdog of the step's trip-less quest walk, after this tick's steer call (\a steer what it

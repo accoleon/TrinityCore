@@ -360,7 +360,11 @@ struct BotQuestMgr::TravelHost final : BotTravelHost
     {
         // MoveToArriving's rule: the step's |notravel or |walk keeps TryFlyTo out of its trip.
         BotGuideStep const* const current = _state.Route && _state.Step < _state.Route->Steps.size() ? &_state.Route->Steps[_state.Step] : nullptr;
-        return current && (current->NoTravel || current->ForceWalk);
+        if (!current || current->NoTravel)
+            return current != nullptr;
+        // A `|walk` row far from its point and outdoors may fly (BotQuestMgr::WalkRowFlyClamp).
+        float x = 0.0f, y = 0.0f, z = 0.0f;
+        return current->ForceWalk && !(current->HasCoordinate() && _mgr.WalkRowFlyClamp(_bot, _state, x = current->WorldX, y = current->WorldY, z));
     }
     void TookIslandRecovery() override { _state.IslandRecoverStep = _state.Step; }
     bool TakeTeleport() override { return _mgr.TakeTeleport(_bot->GetGUID()); }
