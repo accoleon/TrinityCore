@@ -1,0 +1,4 @@
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_09_39_world_quel_danas_sunwell_plaza_graveyard.sql'" == 1
+db world "SELECT COUNT(*) FROM conditions WHERE SourceTypeOrReferenceId=27 AND SourceGroup=16182 AND SourceEntry=91153 AND ConditionTypeOrReference=47 AND NegativeCondition=1" == 1
+db "SELECT COUNT(*) FROM character_queststatus_objectives WHERE guid=93 AND quest=86852 AND objective=2 AND data=1" == 1
+log Bots.log "Bot 'Lumenhald'.*(step_kills_bot)" == 0
