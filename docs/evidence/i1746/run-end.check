@@ -1,0 +1,2 @@
+log Server.log "BotEncounterReport: encounter [12] .* closed kill" == 2
+db "select count(*) from characters where name like '%sja'" == 25

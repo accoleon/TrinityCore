@@ -1,0 +1,3 @@
+PASS  1  log  2 == 2  BotEncounterReport: encounter [12] .* closed kill
+PASS  2  db  25 == 25  select count(*) from characters where name like '%sja'
+check: 2 passed, 0 failed
