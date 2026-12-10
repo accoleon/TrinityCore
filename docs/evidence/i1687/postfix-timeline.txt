@@ -1,0 +1,13 @@
+file     run  time                  id  event                  by   att  trip  payload
+current    2  12-10 02:06:48.448  2127  Guide.quest.staged     gm              {"quest":66106,"verb":"add","status":3}
+current    2  12-10 02:06:48.448  2130  Guide.cursor.staged    gm              {"guide":"Leveling Guides\\Dragonflight (10-70)\\Full Zones (Story + Side Quests)\\Intro & The Waking Shores (Full Zone)","step":274,"step_order":159,"cleared_stop":false,"restage":false}
+current    2  12-10 02:06:48.513  2131  Guide.quest.objective  bot   23        {"step":274,"quest":66106,"objective":424205,"objective_type":1,"object":191549,"from":2,"to":4,"required":15}
+current    2  12-10 02:06:48.513  2132  Guide.step.bound       bot   23        {"step":274,"kind":"complete","guide":"Leveling Guides\\Dragonflight (10-70)\\Full Zones (Story + Side Quests)\\Intro & The Waking Shores (Full Zone)","quest":66106,"objective":1,"action":"kill","group_first":274,"group_end":274}
+current    2  12-10 02:06:48.513  2133  Guide.cursor.skipped   bot             {"guide":"Leveling Guides\\Dragonflight (10-70)\\Full Zones (Story + Side Quests)\\Intro & The Waking Shores (Full Zone)","n":3,"now_at":277,"steps":906}
+current    2  12-10 02:06:48.513  2134  Guide.step.open        bot   30        {"guide":"Leveling Guides\\Dragonflight (10-70)\\Full Zones (Story + Side Quests)\\Intro & The Waking Shores (Full Zone)","step":277,"zygor_step":160,"action":"kill","quest_id":66106,"objective":2,"npc_id":187320,"npc_name":"Soggymaw enemies around this area","gameobject_id":0,"item_id":0,"from_step":467,"step_map":2444,"step_x":3083.360107421875,"step_y":-1727.949951171875,"alive_within_reach":[{"entry":187320,"alive":0},{"entry":187971,"alive":0},{"entry":187263,"alive":1}],"reach_yd":45,"phases":""}
+current    2  12-10 02:07:08.401  2454  Guide.step.hold        bot   30    16  {"step":277,"kind":"target_layer","held_ms":6802,"uncharged_ms":0,"step_uncharged_ms":0,"interact_charged_ms":0}
+current    2  12-10 02:07:12.670  2502  Guide.quest.objective  bot   30    16  {"step":277,"quest":66106,"objective":424205,"objective_type":1,"object":191549,"from":4,"to":5,"required":15}
+current    2  12-10 02:07:30.761  2609  Guide.step.hold        bot   30    16  {"step":277,"kind":"target_layer","held_ms":22108,"uncharged_ms":0,"step_uncharged_ms":0,"interact_charged_ms":0}
+current    2  12-10 02:07:31.013  2615  Guide.quest.objective  bot   30    16  {"step":277,"quest":66106,"objective":424205,"objective_type":1,"object":191549,"from":5,"to":6,"required":15}
+(times UTC; files: tools/telemetry/telemetry i1687 files)
+spans: tools/telemetry/telemetry i1687@<file> attempts Kalvin --run <run> | tools/telemetry/telemetry i1687@<file> trips Kalvin --run <run>
