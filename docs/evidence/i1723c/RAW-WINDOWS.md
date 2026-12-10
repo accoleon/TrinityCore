@@ -15,3 +15,10 @@ Archived under `stacks/evidence-archive-20261210/docs/evidence/i1723c/` (not in 
 | pull-5-Server.log | 7930c8fdbe8a9ee956881bc5b3965a46 | encounter 7: boss script lines (`[3470 t=...]`), encounter report lines |
 | pull-5-Bots.log | 293b6c7966cad817c1b77114925279b9 | encounter 7: boss script lines (`[3470 t=...]`), encounter report lines |
 | bots-events.sqlite | ae467b303d13597f9f5ec562172dcf7b | bot telemetry for encounters 1-7 (the `telemetry encounter N --ref` and `scripts/stage_compare.py` source) |
+| pull-6-Server.log | 6aee121c000972c4dc5bd9f8baee321f | round 2, encounter 8 (Echo of Jawae DamageModifier 23.5): boss script lines, encounter report lines |
+| pull-6-Bots.log | b5aa1272a041c98aed2d82d287dd2f97 | round 2, encounter 8 |
+| pull-7-Server.log | acd9f593556866692bf76cfd9adf619a | round 2, encounter 10 (no charge while carrying Essence Rend): boss script lines, encounter report lines |
+| pull-7-Bots.log | 8478cf0192b7d9c9f130c9ac8ebf16a6 | round 2, encounter 10 |
+| pull-8-Server.log | 5ae99b5f0afa003a03d47f798e5919c3 | round 2, encounter 12: boss script lines, encounter report lines |
+| pull-8-Bots.log | 57eb79d4cd5014a927c3d1af0aad3446 | round 2, encounter 12 |
+| bots-events-r2.sqlite | 35d9c6e9d0fc1b548b4eeecf4e780a38 | bot telemetry for encounters 1-12 (pulls 6-8 are encounters 8, 10, 12) |

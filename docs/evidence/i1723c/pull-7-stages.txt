@@ -1,0 +1,48 @@
+encounter 10: kill after 405.8 s; stages Stage One 0.0-109.5 s, Intermission 109.5-267.6 s, Stage Two 267.6-405.8 s
+ratio = ours / retail; kps = k/s over the stage; vpm = volleys per minute; tgt = players hit per volley; hit = k per player hit
+
+== Stage One: ours 109.5 s, retail 55.5 s
+   spell  ability                  kps     ref  ratio |   vpm   ref |   tgt   ref |     hit     ref  ratio
+ 1288772  Soulcoil Rite          311.7   391.2   0.80 |  18.6  27.0 |  36.0  29.0 |    27.8    29.9   0.93
+ 1292034  Possession Barrage     153.7    95.7   1.61 |   1.6   1.1 | 100.0 100.0 |    56.1    53.1   1.06
+ 1288554  Latent Cultist          40.9    39.6   1.03 |  15.3   4.3 |   2.5   6.8 |    63.9    81.5   0.78
+ 1294846  Anguished Echoes         9.6    27.6   0.35 |   1.1   4.3 |   3.5   2.8 |   149.8   139.3   1.08
+ 1307939  Corpse Blight           16.9     0.0    new |   0.5   0.0 | 814.0   0.0 |     2.3     0.0      -
+       1  Melee                    5.3    14.8   0.36 |  13.2  20.5 |   1.0   1.0 |    24.4    43.1   0.57
+ 1287434  Essence Rend            11.1    12.6   0.88 |   8.2   5.4 |   2.8   4.8 |    29.0    29.2   0.99
+ 1284109  Hollowing Strikes        4.9     9.3   0.52 |  14.8  16.2 |   1.0   1.0 |    19.8    34.5   0.57
+ 1294729  Corpse Blight            8.9     0.0    new |   2.2   0.0 |  37.5   0.0 |     6.5     0.0      -
+ 1292899  Latent Cultist           0.0     5.6   0.00 |   0.0   2.2 |   0.0   1.0 |     0.0   155.5   0.00
+ 1290390  Soulcoil Well            0.8     2.4   0.33 |   1.6   1.1 |   1.3   3.0 |    21.5    44.2   0.49
+ 9000002  Melee: Restless Aman     0.3     0.0    new |   5.5   0.0 |   1.2   0.0 |     2.3     0.0      -
+
+== Intermission: ours 158.2 s, retail 76.4 s
+   spell  ability                  kps     ref  ratio |   vpm   ref |   tgt   ref |     hit     ref  ratio
+ 1288554  Latent Cultist         115.1    53.3   2.16 |  18.6   9.4 |   4.3   3.8 |    86.7    88.5   0.98
+ 1288772  Soulcoil Rite           60.7     0.0    new |  11.4   0.0 |  24.2   0.0 |    13.2     0.0      -
+ 1294933  Slithering Flame        33.1    52.6   0.63 |   3.4   1.6 |  35.3 102.5 |    16.5    19.6   0.84
+ 1289855  Hungering Pyre          31.1    47.0   0.66 |   0.8   1.6 |  15.5  16.5 |   158.6   108.9   1.46
+ 1295085  Soul Transfer            7.2    38.8   0.19 |   0.4   1.6 |   5.0   7.0 |   227.6   211.9   1.07
+ 1307939  Corpse Blight           23.8    21.9   1.09 |   1.1   7.9 | 696.7  67.5 |     1.8     2.5   0.73
+ 1294729  Corpse Blight           11.2    12.9   0.87 |   3.0   2.4 |  33.9  50.0 |     6.5     6.6   1.00
+ 1287434  Essence Rend             0.0     9.0   0.00 |   0.0   5.5 |   0.0   3.4 |     0.0    28.5   0.00
+ 9000001  Melee: Echo of Jawae     8.8     2.9   3.06 |  16.3   4.7 |   1.0   1.0 |    32.5    36.7   0.89
+ 1284109  Hollowing Strikes        0.2     4.2   0.05 |   1.9   3.9 |   1.0   1.2 |     6.6    54.0   0.12
+ 1290390  Soulcoil Well            2.5     0.0    new |   1.1   0.0 |   3.0   0.0 |    43.3     0.0      -
+ 9000002  Melee: Restless Aman     2.3     0.0    new |   7.6   0.0 |   1.8   0.0 |    10.1     0.0      -
+
+== Stage Two: ours 138.2 s, retail 60.1 s
+   spell  ability                  kps     ref  ratio |   vpm   ref |   tgt   ref |     hit     ref  ratio
+ 1288772  Soulcoil Rite          149.3    65.2   2.29 |  25.6  22.0 |  26.2  25.0 |    13.4     7.1   1.88
+ 1292034  Possession Barrage     124.9   140.3   0.89 |   1.3   1.0 | 100.0 100.0 |    57.5    84.3   0.68
+ 1288554  Latent Cultist          87.0    82.1   1.06 |  15.2   5.0 |   4.9  11.2 |    70.7    88.1   0.80
+ 1292315  Uncoiling               76.4    72.6   1.05 |   0.4   1.0 | 4200.0 1675.0 |     2.5     2.6   0.96
+ 1294933  Slithering Flame         0.0    34.2   0.00 |   0.0   1.0 |   0.0 152.0 |     0.0    13.5   0.00
+ 1307939  Corpse Blight           27.2     1.5  18.26 |   1.3   2.0 | 655.7  62.5 |     1.9     0.7   2.67
+       1  Melee                   12.7    17.7   0.72 |  15.2  13.0 |   1.0   1.9 |    50.0    42.6   1.17
+ 1294729  Corpse Blight           15.1     5.4   2.82 |   3.5   2.0 |  40.6  25.0 |     6.4     6.4   1.00
+ 1284109  Hollowing Strikes       10.9    12.8   0.86 |  16.1  21.0 |   1.2   1.0 |    34.3    34.8   0.99
+ 1294846  Anguished Echoes         0.0     7.5   0.00 |   0.0   1.0 |   0.0   3.0 |     0.0   149.9   0.00
+ 1287434  Essence Rend             4.1     3.0   1.36 |   3.5   1.0 |   2.8   4.0 |    25.7    45.1   0.57
+ 1290390  Soulcoil Well            0.0     4.1   0.00 |   0.0   5.0 |   0.0   1.2 |     0.0    40.8   0.00
+ 9000002  Melee: Restless Aman     0.3     0.5   0.59 |   5.6   1.0 |   1.2   1.0 |     2.7    29.7   0.09
