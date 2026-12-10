@@ -1,0 +1,5 @@
+# All 25 qb bots of the Nek'zali reference roster are in one raid finder raid for wing 3316, inside map 3004 (after saveall)
+db "SELECT COUNT(*) FROM characters WHERE name LIKE '%qb' AND map = 3004 AND instance_id = 1" == 25
+db "SELECT COUNT(*) FROM group_member gm JOIN characters c ON c.guid = gm.memberGuid JOIN lfg_data l ON l.guid = gm.guid WHERE c.name LIKE '%qb' AND l.dungeon = 3316" == 25
+db "SELECT COUNT(DISTINCT gm.guid) FROM group_member gm JOIN characters c ON c.guid = gm.memberGuid WHERE c.name LIKE '%qb'" == 1
+db "SELECT COUNT(*) FROM group_member gm JOIN characters c ON c.guid = gm.memberGuid WHERE c.name LIKE '%qa'" == 0

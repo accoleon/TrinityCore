@@ -1,0 +1,85 @@
+Bot dungeon queue: Bot.Dungeon.Enabled = 1, QueueWithoutPlayer = 0, DungeonId = 0 (0 = follow the waiting player's own queue), PartySize = 0 (0 = the dungeon's own size: 5, or 25 for a raid finder wing).
+Bots: 51 logged in, 25 queued by this manager (queued 0, role check 0, proposal 0, in dungeon 25).
+The last column is the bot's live Chromie Time record; "back to N" is the timeline a wait fill moved it off, which it returns to when it leaves the finder.
+| Botwarrior     | Player-1-0000005B        | none             | -                      | -       | -        | -       | - | 0 |
+| Vorgufenqa     | Player-1-0000005C        | none             | -                      | -       | -        | -       | - | 0 |
+| Hornarbrisqa   | Player-1-0000005D        | none             | -                      | -       | -        | -       | - | 0 |
+| Baehelkqa      | Player-1-0000005E        | none             | -                      | -       | -        | -       | - | 0 |
+| Kraenellqa     | Player-1-0000005F        | none             | -                      | -       | -        | -       | - | 0 |
+| Raereilqa      | Player-1-00000060        | none             | -                      | -       | -        | -       | - | 0 |
+| Dunoubrelqa    | Player-1-00000061        | none             | -                      | -       | -        | -       | - | 0 |
+| Nahivlelnqa    | Player-1-00000062        | none             | -                      | -       | -        | -       | - | 0 |
+| Flodimqa       | Player-1-00000063        | none             | -                      | -       | -        | -       | - | 0 |
+| Muvlellqa      | Player-1-00000064        | none             | -                      | -       | -        | -       | - | 0 |
+| Brachorhouqa   | Player-1-00000065        | none             | -                      | -       | -        | -       | - | 0 |
+| Kriadrarqa     | Player-1-00000066        | none             | -                      | -       | -        | -       | - | 0 |
+| Hizeisqa       | Player-1-00000067        | none             | -                      | -       | -        | -       | - | 0 |
+| Zalamqa        | Player-1-00000068        | none             | -                      | -       | -        | -       | - | 0 |
+| Nouvialeltqa   | Player-1-00000069        | none             | -                      | -       | -        | -       | - | 0 |
+| Flodrarqa      | Player-1-0000006A        | none             | -                      | -       | -        | -       | - | 0 |
+| Riahixqa       | Player-1-0000006B        | none             | -                      | -       | -        | -       | - | 0 |
+| Shellorrqa     | Player-1-0000006C        | none             | -                      | -       | -        | -       | - | 0 |
+| Lelkraelqa     | Player-1-0000006D        | none             | -                      | -       | -        | -       | - | 0 |
+| Zelkakorthqa   | Player-1-0000006E        | none             | -                      | -       | -        | -       | - | 0 |
+| Beltranusqa    | Player-1-0000006F        | none             | -                      | -       | -        | -       | - | 0 |
+| Horechaexqa    | Player-1-00000070        | none             | -                      | -       | -        | -       | - | 0 |
+| Horbroumqa     | Player-1-00000071        | none             | -                      | -       | -        | -       | - | 0 |
+| Zeithaethqa    | Player-1-00000072        | none             | -                      | -       | -        | -       | - | 0 |
+| Fuselnqa       | Player-1-00000073        | none             | -                      | -       | -        | -       | - | 0 |
+| Thaetharsqa    | Player-1-00000074        | none             | -                      | -       | -        | -       | - | 0 |
+| Vorgufenqb     | Player-1-00000075        | dungeon          | Tank, Leader           | 3316    | -        | Tank    | 3316 (self-queue) | 0 |
+| Hornarbrisqb   | Player-1-00000076        | dungeon          | Tank, Leader           | 3316    | -        | Tank    | 3316 (self-queue) | 0 |
+| Baehelkqb      | Player-1-00000077        | dungeon          | Healer, Leader         | 3316    | -        | Healer  | 3316 (self-queue) | 0 |
+| Kraenellqb     | Player-1-00000078        | dungeon          | Healer, Leader         | 3316    | -        | Healer  | 3316 (self-queue) | 0 |
+| Raereilqb      | Player-1-00000079        | dungeon          | Healer, Leader         | 3316    | -        | Healer  | 3316 (self-queue) | 0 |
+| Dunoubrelqb    | Player-1-0000007A        | dungeon          | Healer, Leader         | 3316    | -        | Healer  | 3316 (self-queue) | 0 |
+| Nahivlelnqb    | Player-1-0000007B        | dungeon          | Healer, Leader         | 3316    | -        | Healer  | 3316 (self-queue) | 0 |
+| Flodimqb       | Player-1-0000007C        | dungeon          | Dps, Leader            | 3316    | -        | Dps     | 3316 (self-queue) | 0 |
+| Muvlellqb      | Player-1-0000007D        | dungeon          | Dps, Leader            | 3316    | -        | Dps     | 3316 (self-queue) | 0 |
+| Brachorhouqb   | Player-1-0000007E        | dungeon          | Dps, Leader            | 3316    | -        | Dps     | 3316 (self-queue) | 0 |
+| Kriadrarqb     | Player-1-0000007F        | dungeon          | Dps, Leader            | 3316    | -        | Dps     | 3316 (self-queue) | 0 |
+| Hizeisqb       | Player-1-00000080        | dungeon          | Dps, Leader            | 3316    | -        | Dps     | 3316 (self-queue) | 0 |
+| Zalamqb        | Player-1-00000081        | dungeon          | Dps, Leader            | 3316    | -        | Dps     | 3316 (self-queue) | 0 |
+| Nouvialeltqb   | Player-1-00000082        | dungeon          | Dps, Leader            | 3316    | -        | Dps     | 3316 (self-queue) | 0 |
+| Flodrarqb      | Player-1-00000083        | dungeon          | Dps, Leader            | 3316    | -        | Dps     | 3316 (self-queue) | 0 |
+| Riahixqb       | Player-1-00000084        | dungeon          | Dps, Leader            | 3316    | -        | Dps     | 3316 (self-queue) | 0 |
+| Shellorrqb     | Player-1-00000085        | dungeon          | Dps, Leader            | 3316    | -        | Dps     | 3316 (self-queue) | 0 |
+| Lelkraelqb     | Player-1-00000086        | dungeon          | Dps, Leader            | 3316    | -        | Dps     | 3316 (self-queue) | 0 |
+| Zelkakorthqb   | Player-1-00000087        | dungeon          | Dps, Leader            | 3316    | -        | Dps     | 3316 (self-queue) | 0 |
+| Beltranusqb    | Player-1-00000088        | dungeon          | Dps, Leader            | 3316    | -        | Dps     | 3316 (self-queue) | 0 |
+| Horechaexqb    | Player-1-00000089        | dungeon          | Dps, Leader            | 3316    | -        | Dps     | 3316 (self-queue) | 0 |
+| Horbroumqb     | Player-1-0000008A        | dungeon          | Dps, Leader            | 3316    | -        | Dps     | 3316 (self-queue) | 0 |
+| Zeithaethqb    | Player-1-0000008B        | dungeon          | Dps, Leader            | 3316    | -        | Dps     | 3316 (self-queue) | 0 |
+| Fuselnqb       | Player-1-0000008C        | dungeon          | Dps, Leader            | 3316    | -        | Dps     | 3316 (self-queue) | 0 |
+| Thaetharsqb    | Player-1-0000008D        | dungeon          | Dps, Leader            | 3316    | -        | Dps     | 3316 (self-queue) | 0 |
+No join proposal is waiting to be answered.
+Instance runs driven by Bot.Dungeon.Goal.Enabled = 1: 1 (compiled dungeon guides keyed by instance map: 215).
+| Party-0-000000000001     | dungeon 3316  map 3004   | puller Hornarbrisqb   | 25 member(s) | pack Venomfang Juggernaut (entry 26 | 1 pull(s), 1 kill(s), 0 death(s) |
+    guide: Dungeon Guides\Midnight Raids\Venomous Abyss
+    step : step 0: kill 'Nek'zali the Soulcoiler' (entry 259927) at (52.4, -213.2), floor 0
+    tip  : Vorgufenqb tank: Swap at 30-40% healing reduction depending on gear.
+    tip  : Hornarbrisqb tank: Swap at 30-40% healing reduction depending on gear.
+    tip  : Baehelkqb healer: The entire raid will take consistent damage during phase 2.
+    tip  : Kraenellqb healer: The entire raid will take consistent damage during phase 2.
+    tip  : Raereilqb healer: The entire raid will take consistent damage during phase 2.
+    tip  : Dunoubrelqb healer: The entire raid will take consistent damage during phase 2.
+    tip  : Nahivlelnqb healer: The entire raid will take consistent damage during phase 2.
+    tip  : Flodimqb damage: Defeat the boss before it reaches 100 energy.
+    tip  : Muvlellqb damage: Defeat the boss before it reaches 100 energy.
+    tip  : Brachorhouqb damage: Defeat the boss before it reaches 100 energy.
+    tip  : Kriadrarqb damage: Defeat the boss before it reaches 100 energy.
+    tip  : Hizeisqb damage: Defeat the boss before it reaches 100 energy.
+    tip  : Zalamqb damage: Defeat the boss before it reaches 100 energy.
+    tip  : Nouvialeltqb damage: Defeat the boss before it reaches 100 energy.
+    tip  : Flodrarqb damage: Defeat the boss before it reaches 100 energy.
+    tip  : Riahixqb damage: Defeat the boss before it reaches 100 energy.
+    tip  : Shellorrqb damage: Defeat the boss before it reaches 100 energy.
+    tip  : Lelkraelqb damage: Defeat the boss before it reaches 100 energy.
+    tip  : Zelkakorthqb damage: Defeat the boss before it reaches 100 energy.
+    tip  : Beltranusqb damage: Defeat the boss before it reaches 100 energy.
+    tip  : Horechaexqb damage: Defeat the boss before it reaches 100 energy.
+    tip  : Horbroumqb damage: Defeat the boss before it reaches 100 energy.
+    tip  : Zeithaethqb damage: Defeat the boss before it reaches 100 energy.
+    tip  : Fuselnqb damage: Defeat the boss before it reaches 100 energy.
+    tip  : Thaetharsqb damage: Defeat the boss before it reaches 100 energy.
+Waiting real players: none (no non-bot session is in LFG_STATE_QUEUED).
