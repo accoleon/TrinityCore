@@ -1,0 +1,12 @@
+# two bots in the open world, 100 yd apart; the priest has Fortitude, the warrior is out of its reach.
+bot Pria Human Female Priest Discipline 90
+  gear provision healer normal
+  at 0 -9464 64 56
+  goal none
+
+bot Warb Human Male Warrior Arms 90
+  gear provision dps normal
+  at 0 -9364 64 56
+  goal none
+
+party Pria,Warb
