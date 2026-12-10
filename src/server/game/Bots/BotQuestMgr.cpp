@@ -3778,10 +3778,12 @@ bool BotQuestMgr::IsStepSatisfied(Player* bot, BotGuideStep const& step, uint32 
         case BotGuideAction::Mob:
         case BotGuideAction::Complete:
         case BotGuideAction::Use:
-        case BotGuideAction::Click:
         case BotGuideAction::Cast:
         case BotGuideAction::Buy:
             return finished;
+        // A `click` row is done too once its own objective (`|q Q/N`) is full.
+        case BotGuideAction::Click:
+            return finished || StepOwnObjectiveFull(bot, step, questId);
         // A repeated `home <inn>`: the bind is already within 50 yd of the step point.
         case BotGuideAction::Home:
         {
