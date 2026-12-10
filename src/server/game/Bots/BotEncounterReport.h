@@ -22,6 +22,7 @@
 #include "ObjectGuid.h"
 #include <string_view>
 
+class Aura;
 class InstanceScript;
 class Map;
 class Player;
@@ -49,6 +50,11 @@ struct DungeonEncounterEntry;
  *
  * A pet, guardian or totem's damage, healing and casts are credited to its owning player
  * (Unit::GetCharmerOrOwnerPlayerOrPlayerItself) with `source_entry` = its creature entry.
+ *
+ * Auras received (`encounter_aura`): per player, spell and source, the applications and the uptime of every positive,
+ * non-passive aura another player (or that player's pet, guardian or totem) put on a player, and of the raid-wide haste
+ * buffs (Bloodlust and its kind) on every player including the caster; an aura already on a player at the pull counts as
+ * one application from the pull. At the pull every player's stats go to an event of type `stats` (Encounter.pull.stats).
  */
 class TC_GAME_API BotEncounterReport
 {
@@ -98,6 +104,11 @@ public:
     static void OnAbsorb(BotEncounterBook* book, Unit* victim, ObjectGuid casterGuid, uint32 absorbSpell, uint32 amount);
     /// Spell::_cast succeeded for a non-triggered spell of \a caster.
     static void OnCast(BotEncounterBook* book, Unit* caster, Spell const* spell);
+    /// Unit::_ApplyAura on a player: \a aura (of \a caster, nullptr when not in the world) starts its uptime when it is one
+    /// the encounter records (see the class comment).
+    static void OnAuraApply(BotEncounterBook* book, Player* target, Aura const* aura, Unit* caster);
+    /// Unit::_UnapplyAura on a player: the uptime of \a aura ends.
+    static void OnAuraRemove(BotEncounterBook* book, Player* target, Aura const* aura);
     /// Unit::Kill of a player.
     static void OnPlayerDeath(BotEncounterBook* book, Player* victim, Unit* attacker);
 

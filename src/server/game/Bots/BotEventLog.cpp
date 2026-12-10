@@ -128,7 +128,13 @@ namespace
         // An encounter's own lines (BotEncounterReport::Note): t_ms since the pull, a key, a number and a text.
         "CREATE TABLE IF NOT EXISTS encounter_note ("
         "  encounter INTEGER NOT NULL, t_ms INTEGER NOT NULL, key TEXT NOT NULL, value REAL NOT NULL, text TEXT NOT NULL);"
-        "CREATE INDEX IF NOT EXISTS encounter_note_enc ON encounter_note (encounter);";
+        "CREATE INDEX IF NOT EXISTS encounter_note_enc ON encounter_note (encounter);"
+        // The auras a player received during the encounter: per (player, spell, source player, source pet entry) the
+        // applications and the uptime in ms.
+        "CREATE TABLE IF NOT EXISTS encounter_aura ("
+        "  encounter INTEGER NOT NULL, guid INTEGER NOT NULL, spell INTEGER NOT NULL, source_guid INTEGER NOT NULL,"
+        "  source_entry INTEGER NOT NULL, source_name TEXT NOT NULL, applications INTEGER NOT NULL, uptime_ms INTEGER NOT NULL);"
+        "CREATE INDEX IF NOT EXISTS encounter_aura_enc ON encounter_aura (encounter);";
 
     bool Exec(sqlite3* db, char const* sql)
     {
