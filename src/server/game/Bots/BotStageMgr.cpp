@@ -520,8 +520,7 @@ bool BotStageMgr::RunLane(Lane& lane, uint32 nowMs)
                 lane.WaitingOn.clear();
                 if (lane.Creation.Ready)
                 {
-                    sBotPoolMgr->RegisterBot(lane.Creation.Guid, lane.Creation.GameAccountId);
-                    sBotPoolMgr->SetBotStaged(lane.Creation.Guid, true);
+                    sBotPoolMgr->RegisterBot(lane.Creation.Guid, lane.Creation.GameAccountId, true);
                     Report(action, Result::Exists, getMSTimeDiff(lane.ReachedMs, getMSTime()),
                         Trinity::StringFormat("Bot '{}' already exists (guid {}), mode staged.", lane.Creation.Name, lane.Creation.Guid.ToString()));
                 }
@@ -560,8 +559,7 @@ bool BotStageMgr::RunLane(Lane& lane, uint32 nowMs)
             }
             else
             {
-                sBotPoolMgr->RegisterBot(lane.Creation.Guid, lane.Creation.GameAccountId);
-                sBotPoolMgr->SetBotStaged(lane.Creation.Guid, true);
+                sBotPoolMgr->RegisterBot(lane.Creation.Guid, lane.Creation.GameAccountId, true);
                 lane.Created = true;
                 _run->CreatedBots.insert(lane.Name);
                 Report(action, Result::Ok, getMSTimeDiff(lane.ReachedMs, getMSTime()),

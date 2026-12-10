@@ -1,0 +1,3 @@
+db "SELECT COUNT(*) FROM character_bot_roster r JOIN characters c ON c.guid=r.guid WHERE c.name REGEXP '^Rq[def]' AND r.mode='auto'" == 0
+db "SELECT COUNT(*) FROM character_bot_roster r JOIN characters c ON c.guid=r.guid WHERE c.name REGEXP '^Rq[def]' AND r.mode='staged'" == 75
+db "SELECT COUNT(*) FROM characters WHERE online=1 AND name REGEXP '^Rq[def]'" == 75
