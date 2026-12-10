@@ -2,3 +2,5 @@ db world "SELECT COUNT(*) FROM spell_script_names WHERE ScriptName IN ('spell_hu
 db world "SELECT AttributesMask FROM spell_proc WHERE SpellId=260286" == 26
 db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_10_05_world_hunter_survival_tip_mongoose_strike_as_one.sql'" == 1
 log "spell_hun_(kill_command_tip_of_the_spear|tip_of_the_spear|raptor_strike_mongoose_fury|boomstick_mongoose_rounds).*(not|does not|doesn't) exist" == 0
+db world "SELECT COUNT(*) FROM spell_script_names WHERE ScriptName IN ('spell_hun_barbed_scales','spell_hun_bestial_wrath_scent_of_blood')" == 2
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_10_06_world_hunter_beast_mastery_barbed_scales_scent_of_blood.sql'" == 1

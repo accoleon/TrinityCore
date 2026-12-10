@@ -648,6 +648,68 @@ namespace HunterSurvival
     static constexpr uint32 MongooseRounds = 1253945;
 }
 
+namespace HunterBeastMastery
+{
+    static constexpr uint32 CobraShot = 193455;
+    static constexpr uint32 BarbedShot = 217200;
+    static constexpr uint32 ScentOfBlood = 193532;
+}
+
+// 469880 - Barbed Scales: Cobra Shot shortens Barbed Shot's recharge by effect 0 milliseconds.
+class spell_hun_barbed_scales : public AuraScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ HunterBeastMastery::BarbedShot }) && ValidateSpellEffect({ { GetId(), EFFECT_0 } });
+    }
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        return eventInfo.GetSpellInfo() && eventInfo.GetSpellInfo()->Id == HunterBeastMastery::CobraShot;
+    }
+
+    void HandleProc(AuraEffect const* aurEff, ProcEventInfo& /*eventInfo*/)
+    {
+        HunterTierSet::ReduceCooldown(GetTarget(), HunterBeastMastery::BarbedShot, Milliseconds(aurEff->GetAmountAsInt()));
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_hun_barbed_scales::CheckProc);
+        OnEffectProc += AuraEffectProcFn(spell_hun_barbed_scales::HandleProc, EFFECT_0, SPELL_AURA_DUMMY);
+    }
+};
+
+// 19574 - Bestial Wrath: with Scent of Blood Barbed Shot regains effect 0's charges.
+class spell_hun_bestial_wrath_scent_of_blood : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ HunterBeastMastery::BarbedShot }) && ValidateSpellEffect({ { HunterBeastMastery::ScentOfBlood, EFFECT_0 } });
+    }
+
+    bool Load() override
+    {
+        return GetCaster()->HasAura(HunterBeastMastery::ScentOfBlood);
+    }
+
+    void HandleAfterCast() const
+    {
+        Unit* caster = GetCaster();
+        AuraEffect const* scent = caster->GetAuraEffect(HunterBeastMastery::ScentOfBlood, EFFECT_0);
+        SpellInfo const* barbed = sSpellMgr->GetSpellInfo(HunterBeastMastery::BarbedShot, DIFFICULTY_NONE);
+        if (!scent || !barbed || !barbed->ChargeCategoryId)
+            return;
+        for (int32 i = 0; i < scent->GetAmountAsInt(); ++i)
+            caster->GetSpellHistory()->RestoreCharge(barbed->ChargeCategoryId);
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_hun_bestial_wrath_scent_of_blood::HandleAfterCast);
+    }
+};
+
 // 259489 - Kill Command (Survival): with Tip of the Spear the hunter gains one Tip of the Spear stack, plus Primal Surge's
 // effect 0 more.
 class spell_hun_kill_command_tip_of_the_spear : public SpellScript
@@ -668,7 +730,7 @@ class spell_hun_kill_command_tip_of_the_spear : public SpellScript
         Unit* caster = GetCaster();
         int32 stacks = 1;
         if (AuraEffect const* surge = caster->GetAuraEffect(HunterSurvival::PrimalSurge, EFFECT_0))
-            stacks += surge->GetAmount();
+            stacks += surge->GetAmountAsInt();
         for (int32 i = 0; i < stacks; ++i)
             caster->CastSpell(caster, HunterSurvival::TipOfTheSpearBuff, CastSpellExtraArgsInit{
                 .TriggerFlags = TRIGGERED_FULL_MASK,
@@ -755,7 +817,7 @@ class spell_hun_boomstick_mongoose_rounds : public AuraScript
         AuraEffect const* rounds = caster->GetAuraEffect(HunterSurvival::MongooseRounds, EFFECT_0);
         if (!rounds)
             return;
-        for (int32 i = 0; i < rounds->GetAmount(); ++i)
+        for (int32 i = 0; i < rounds->GetAmountAsInt(); ++i)
             caster->CastSpell(caster, HunterSurvival::MongooseFury, CastSpellExtraArgsInit{
                 .TriggerFlags = TRIGGERED_FULL_MASK
             });
@@ -2553,6 +2615,8 @@ void AddSC_hunter_spell_scripts()
     RegisterSpellScript(spell_hun_kill_command_tip_of_the_spear);
     RegisterSpellScript(spell_hun_tip_of_the_spear);
     RegisterSpellScript(spell_hun_raptor_strike_mongoose_fury);
+    RegisterSpellScript(spell_hun_barbed_scales);
+    RegisterSpellScript(spell_hun_bestial_wrath_scent_of_blood);
     RegisterSpellScript(spell_hun_bestial_wrath);
     RegisterSpellScript(spell_hun_wildfire_bomb);
     RegisterSpellScript(spell_hun_latent_poison_damage);
