@@ -1,0 +1,7 @@
+# Item 1709 acceptance, run with --since-boot on the boot that holds the three fresh rosters vg, vh, vi.
+# Three organic wing 3317 runs reach and pull Vashnik the Malignant (DungeonEncounter 3455).
+log "encounter 3 \(DungeonEncounter 3455\) NOT_STARTED -> IN_PROGRESS" >= 3
+# Each pull ends in a kill; no wipe.
+log "BotEncounterReport: encounter [0-9]+ 'Vashnik the Malignant' .* closed kill after" >= 3
+log "BotEncounterReport: encounter [0-9]+ 'Vashnik the Malignant' .* closed (wipe|reset)" == 0
+log "encounter 3 \(DungeonEncounter 3455\) IN_PROGRESS -> (FAIL|NOT_STARTED)" == 0

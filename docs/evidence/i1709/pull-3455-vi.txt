@@ -1,0 +1,415 @@
+encounter 11: Vashnik the Malignant (3455), Raid Finder, map 3004, kill, 3:06 (186.6 s), group 25, started 2026-12-10 02:44:44 PST
+
+Damage done
+player     spec                   role     ilvl  bot    amount     dps  share%  active%  cast/min  deaths  ref_dps  vs_ref  ref_share%  ref_n
+Hrwarrvi   Warrior-Fury           dps     326.9  bot  33396957  178956    10.1     98.3      72.3       0    56676    3.16         2.9     13
+Argyllvi   Shaman-Elemental       dps     327.1  bot  26882292  144048     8.1     96.8     134.1       0   110036    1.31         4.8     27
+Andersvi   Monk-Windwalker        dps     329.3  bot  25601676  137185     7.7     98.4      54.7       0    90389    1.52         3.7     13
+Wgmagevi   Mage-Arcane            dps     328.6  bot  24516782  131372     7.4     98.9      48.2       0   144047    0.91         5.2     34
+Yvesvi     Warlock-Affliction     dps     328.4  bot  18737252  100403     5.7     98.3     123.1       0   108903    0.92         4.5      7
+Wgwarrvi   Warrior-Arms           dps     330.8  bot  16947808   90814     5.1     97.2      54.7       0   154705    0.59         5.4     30
+Joelvi     Warlock-Affliction     dps     328.4  bot  16621058   89063     5.0     98.7     123.5       0   108903    0.82         4.5      7
+Gunnarvi   Paladin-Retribution    dps     328.2  bot  15582722   83499     4.7     89.1     102.2       0   104511    0.80         5.1     54
+Keelorvi   Mage-Frost             dps     331.2  bot  15377632   82400     4.7     99.4      67.5       0    81094    1.02         3.7     18
+Benesvi    Paladin-Retribution    dps     328.2  bot  15262405   81783     4.6     85.5      98.7       0   104511    0.78         5.1     54
+Gregoryvi  Hunter-Marksmanship    dps     330.1  bot  14009828   75071     4.2     99.1     201.6       0    76656    0.98         4.0     29
+Wgdruidvi  Druid-Balance          dps     329.9  bot  11950254   64035     3.6     99.6      64.0       0   104267    0.61         4.8     33
+Maddoxvi   Rogue-Outlaw           dps     327.5  bot  11575117   62025     3.5     98.1      59.2       0    77229    0.80         4.6      3
+Sarsamvi   Druid-Balance          dps     329.9  bot  11296879   60534     3.4     99.2      62.4       0   104267    0.58         4.8     33
+Kevynvi    Hunter-BeastMastery    dps     328.4  bot  10878170   58290     3.3     63.7      59.2       0   130964    0.45         5.3     57
+Morgrenvi  DeathKnight-Unholy     dps     327.5  bot  10338994   55401     3.1     78.0     118.0       0   132425    0.42         5.8     19
+Halseyvi   Warrior-Protection     tank    328.4  bot  10091156   54073     3.1     96.5      85.8       0    83628    0.65         3.8      7
+Kozalvi    Evoker-Devastation     dps     328.5  bot   9946013   53295     3.0     93.2      39.5       0    54158    0.98         2.9      7
+Agdemvi    Shaman-Restoration     healer  328.4  bot   8293410   44440     2.5     96.9      41.8       0    16755    2.65         0.7     30
+Zenetvi    Evoker-Preservation    healer  329.9  bot   7889275   42274     2.4     96.9      44.0       0     9579    4.41         0.4      4
+Wghuntvi   Hunter-Survival        dps     327.3  bot   7697647   41247     2.3     86.3      69.1       0   192438    0.21         7.9      5
+Elrondvi   DemonHunter-Vengeance  tank    326.3  bot   3656463   19593     1.1     99.0     140.5       0    48725    0.40         2.6     11
+Korbanvi   Priest-Discipline      healer  331.1  bot   3380936   18117     1.0     92.8     385.8       0    14391    1.26         0.7      8
+Fanleyvi   Paladin-Holy           healer  327.1  bot    740402    3967     0.2     33.5      19.6       0     8513    0.47         0.4     21
+Jaysonvi   Monk-Mistweaver        healer  327.5  bot     23204     124     0.0     27.2      18.6       0    18407    0.01         0.7      7
+
+Healing done
+player     spec                   role     ilvl   amount    hps  share%  overheal%  ref_hps  vs_ref  ref_share%  ref_ovh%  ref_n
+Korbanvi   Priest-Discipline      healer  331.1  3177061  17024    33.0       91.5    99014    0.17        17.8      44.5      8
+Fanleyvi   Paladin-Holy           healer  327.1  2495611  13373    26.0       73.4    65944    0.20        12.4      52.2     23
+Jaysonvi   Monk-Mistweaver        healer  327.5  1364499   7312    14.2       88.6    66034    0.11        12.8      50.0      8
+Halseyvi   Warrior-Protection     tank    328.4  1361460   7295    14.2       77.0    22308    0.33         4.9      33.9      7
+Morgrenvi  DeathKnight-Unholy     dps     327.5   378032   2026     3.9                7057    0.29         1.3      55.4     19
+Agdemvi    Shaman-Restoration     healer  328.4   299526   1605     3.1       43.6    72300    0.02        14.3      52.3     34
+Andersvi   Monk-Windwalker        dps     329.3   178904    959     1.9       72.7     4379    0.22         0.9      46.2     13
+Zenetvi    Evoker-Preservation    healer  329.9   115013    616     1.2       94.6    53471    0.01        10.4      54.6      4
+Elrondvi   DemonHunter-Vengeance  tank    326.3    82659    443     0.9       96.9    22119    0.02         4.5      64.2     11
+Sarsamvi   Druid-Balance          dps     329.9    54710    293     0.6       91.1     1467    0.20         0.3      19.7     29
+Wgdruidvi  Druid-Balance          dps     329.9    33702    181     0.4       95.3     1467    0.12         0.3      19.7     29
+Wgwarrvi   Warrior-Arms           dps     330.8    27051    145     0.3       92.2     5122    0.03         1.2      38.1     31
+Yvesvi     Warlock-Affliction     dps     328.4    24277    130     0.3       93.2     9045    0.01         2.1      23.9      7
+Gunnarvi   Paladin-Retribution    dps     328.2    10749     58     0.1       94.9     6421    0.01         1.2      41.1     55
+Benesvi    Paladin-Retribution    dps     328.2    10749     58     0.1       92.3     6421    0.01         1.2      41.1     55
+
+Damage taken by player
+player     role     amount  absorbed   dtps  deaths
+Halseyvi   tank    2798693   1719064  14997       0
+Benesvi    dps      408067    207050   2187       0
+Gunnarvi   dps      405941    209978   2175       0
+Wgwarrvi   dps      389765    172306   2089       0
+Andersvi   dps      382476    305094   2049       0
+Morgrenvi  dps      378032    378032   2026       0
+Maddoxvi   dps      375367    277485   2011       0
+Wghuntvi   dps      362537     78361   1943       0
+Hrwarrvi   dps      353756     77094   1896       0
+Elrondvi   tank     295238     64493   1582       0
+Sarsamvi   dps      289809    103348   1553       0
+Joelvi     dps      233769    232122   1253       0
+Kozalvi    dps      212255    121118   1137       0
+Yvesvi     dps      146008     74876    782       0
+Fanleyvi   healer   136763     69515    733       0
+Gregoryvi  dps      135952     68172    728       0
+Kevynvi    dps      134066     68547    718       0
+Zenetvi    healer   133090     69237    713       0
+Wgdruidvi  dps      132745     80515    711       0
+Jaysonvi   healer   132474    132474    710       0
+Argyllvi   dps      131209    131209    703       0
+Agdemvi    healer   131098     67230    702       0
+Wgmagevi   dps      122832     64362    658       0
+Korbanvi   healer   105886     34282    567       0
+Keelorvi   dps       97116     65860    520       0
+
+Damage taken by ability (top 10)
+  spell  ability             attacker         amount  share%  absorbed  hits  max_hit  victims
+1285979  Caustic Surge       Burning Venom   3074572    36.5   1721828    94    35933       25
+1281925  Plague Froth        Vashnik         2497861    29.6   1450810    69    42687       10
+1280934  Dripping Fangs      Vashnik         1840035    21.8   1147025    42    74092        1
+1280935  Dripping Fangs      Vashnik          487011     5.8    245641     3   241370        1
+1282117  Adaptive Infection  Vashnik          317155     3.8    176439    40     8161        3
+      0  Melee               Vashnik          144804     1.7    106496    43    14411        1
+      0  Melee               Burning Venom     37017     0.4     12429     4    11203        2
+      0  Melee               Clotting Venom    26489     0.3     11156     3    15333        1
+
+Spells (top 10 per player)
+player     kind    source        spell  name                         amount  share%  hits  crit%     avg  casts  ref_share%  ref_used%
+Agdemvi    damage               188196  Lightning Bolt              4195363    50.6    53   34.0   79158     53        22.7       73.3
+Agdemvi    damage               285452  Lava Burst                  3332879    40.2    36   94.4   92580
+Agdemvi    damage               188389  Flame Shock                  765168     9.2   148   29.7    5170               10.4       80.0
+Agdemvi    heal    pet 3527      52042  Healing Stream Totem         202432    67.6    44   31.8    4601
+Agdemvi    heal                  61295  Riptide                       97094    32.4    10   40.0    9709      1         8.0       67.6
+Yvesvi     damage              1259790  Unstable Affliction         4463025    23.8   158   33.5   28247     42        16.7      100.0
+Yvesvi     damage                  980  Agony                       2880719    15.4   182   31.9   15828     16         9.6       85.7
+Yvesvi     damage               445474  Wither                      2816665    15.0   193   42.0   14594
+Yvesvi     damage              1278047  Wrath of Nathreza           2119894    11.3    15   46.7  141326                0.0       42.9
+Yvesvi     damage               445736  Blackened Soul              1533473     8.2    92   21.7   16668
+Yvesvi     damage                48181  Haunt                       1426701     7.6    11   54.5  129700     11         9.8      100.0
+Yvesvi     damage                  686  Shadow Bolt                 1188555     6.3    55   29.1   21610     56         0.0       14.3
+Yvesvi     damage              1261153  Malefic Grasp               1013791     5.4    56   32.1   18103     14         0.0       14.3
+Yvesvi     damage              1257065  Dark Harvest                 754105     4.0    13   38.5   58008                0.0       28.6
+Yvesvi     damage  pet 103673        0  Melee                        215945     1.2    22   31.8    9816
+Sarsamvi   damage               194153  Starfire                    4733958    41.9    97   32.0   48804     92        19.1       78.8
+Sarsamvi   damage                78674  Starsurge                   3765025    33.3    41   26.8   91830     41        21.6       97.0
+Sarsamvi   damage               164812  Moonfire                    1719181    15.2   177   31.1    9713
+Sarsamvi   damage               202497  Shooting Stars               443147     3.9    28   42.9   15827     29        10.0       90.9
+Sarsamvi   damage               164815  Sunfire                      318232     2.8    41   36.6    7762                0.0       39.4
+Sarsamvi   damage               394047  Goldrinn's Fang              270481     2.4    15   13.3   18032
+Sarsamvi   damage              1301742  Starfall                      46855     0.4     6   16.7    7809
+Sarsamvi   heal                 474683  Aessina's Renewal             54710   100.0     7    0.0    7816                0.0        3.4
+Halseyvi   damage                 6572  Revenge                     3144345    31.2   110   23.6   28585    109        10.0       71.4
+Halseyvi   damage                23922  Shield Slam                 1561050    15.5    34   50.0   45913     34        22.4      100.0
+Halseyvi   damage               236282  Devastator                  1504750    14.9   159   37.1    9464                9.4       85.7
+Halseyvi   damage               435222  Thunder Blast               1052955    10.4    21   33.3   50141     13
+Halseyvi   damage               435791  Lightning Strike             931796     9.2    36   44.4   25883                9.6       71.4
+Halseyvi   damage                    0  Melee                        754043     7.5   159   32.7    4742
+Halseyvi   damage              1300690  Bloody Rebuke                442347     4.4    55   34.5    8043
+Halseyvi   damage               385954  Shield Charge                365132     3.6     4   75.0   91283
+Halseyvi   damage               260798  Execute                      326873     3.2     9    0.0   36319
+Halseyvi   damage               126664  Charge                         4843     0.0     4   25.0    1211
+Fanleyvi   damage                25912  Holy Shock                   437665    59.1    16   37.5   27354
+Fanleyvi   damage              1241413  Hammer of Wrath              234772    31.7     3   66.7   78257      3         0.0       38.1
+Fanleyvi   damage               275773  Judgment                      67965     9.2     3    0.0   22655      4        26.9       90.5
+Fanleyvi   heal                  85222  Light of Dawn               1198193    48.0    80    0.0   14977      2         6.4       52.2
+Fanleyvi   heal                  53652  Beacon of Light              505204    20.2   128    0.0    3947               12.1       69.6
+Fanleyvi   heal                 156322  Eternal Flame                267269    10.7    80   26.2    3341      9         0.0       17.4
+Fanleyvi   heal                  19750  Flash of Light               163288     6.5     2    0.0   81644      2         0.0       21.7
+Fanleyvi   heal                 431381  Dawnlight                    162238     6.5    64    0.0    2535
+Fanleyvi   heal                1265595  Brought to Light              89837     3.6    54    0.0    1664                0.0        8.7
+Fanleyvi   absorb              1245369  Beacon of the Savior          42089     1.7     5    0.0    8418                9.9       82.6
+Kevynvi    damage               217200  Barbed Shot                 2746930    25.3   132   49.2   20810     15        16.5      100.0
+Kevynvi    damage                   75  Auto Shot                   1968401    18.1    78   39.7   25236      1         7.8       68.4
+Kevynvi    damage  pet 42717    321538  Bloodshed                   1595455    14.7    75    0.0   21273
+Kevynvi    damage               193455  Cobra Shot                  1292269    11.9    28   64.3   46152     28        11.1       77.2
+Kevynvi    damage  pet 42717     83381  Kill Command                1001734     9.2    32   43.8   31304
+Kevynvi    damage  pet 42717     17253  Bite                         656603     6.0    50   36.0   13132     55
+Kevynvi    damage  pet 42717   1264355  Wild Thrash                  601160     5.5    15   73.3   40077
+Kevynvi    damage  pet 42717    344572  Bestial Wrath                411037     3.8     6   33.3   68506
+Kevynvi    damage  pet 42717    201754  Stomp                        385930     3.5    33   30.3   11695
+Kevynvi    damage  pet 42717         0  Melee                        218651     2.0    68   47.1    3215
+Jaysonvi   damage               457917  Courage of the White Tiger    23204   100.0     1    0.0   23204                8.5       57.1
+Jaysonvi   absorb              1260681  Chi Cocoon                   454083    33.3    15    0.0   30272
+Jaysonvi   heal                 119611  Renewing Mist                380011    27.8   287   28.6    1324                0.0       37.5
+Jaysonvi   heal                 388615  Restoral                     366904    26.9    34   29.4   10791      1
+Jaysonvi   absorb               414143  Yu'lon's Grace                64002     4.7     2    0.0   32001                0.0       25.0
+Jaysonvi   heal                 457917  Courage of the White Tiger    46408     3.4     1    0.0   46408
+Jaysonvi   heal                 116670  Vivify                        25863     1.9     1    0.0   25863      1         5.2       50.0
+Jaysonvi   heal                1260617  Soothing Mist                 13704     1.0    53   24.5     259
+Jaysonvi   heal                 425804  Invigorating Mists            13524     1.0     3    0.0    4508
+Jaysonvi   heal                 191894  Gust of Mists                     0     0.0    19   47.4       0                3.5       50.0
+Hrwarrvi   damage                96103  Raging Blow                 4518664    13.5    40   55.0  112967
+Hrwarrvi   damage               335098  Crushing Blow               4231708    12.7    29   48.3  145921
+Hrwarrvi   damage                    0  Melee                       3690548    11.1   288   23.6   12814
+Hrwarrvi   damage               445579  Slayer's Strike             2789454     8.4    27   44.4  103313                8.0       53.8
+Hrwarrvi   damage               335100  Crushing Blow               2119843     6.3    29   48.3   73098
+Hrwarrvi   damage                85384  Raging Blow                 1890971     5.7    40   37.5   47274
+Hrwarrvi   damage               446005  Reap the Storm              1760483     5.3    20   35.0   88024                0.0        7.7
+Hrwarrvi   damage               280849  Execute                     1695230     5.1    23   43.5   73706
+Hrwarrvi   damage               201363  Rampage                     1650980     4.9    72   38.9   22930
+Hrwarrvi   damage               184709  Rampage                     1414637     4.2    75   46.7   18862
+Morgrenvi  damage  pet 237409        0  Melee                       4747337    45.9   407   40.5   11664
+Morgrenvi  damage                    0  Melee                       2068165    20.0   149   37.6   13880
+Morgrenvi  damage              1242172  Necrotic Coil                612411     5.9    26   38.5   23554
+Morgrenvi  damage                47632  Death Coil                   557182     5.4    28   39.3   19899                5.7       52.6
+Morgrenvi  damage                55090  Scourge Strike               405723     3.9    36   27.8   11270     36         0.0       26.3
+Morgrenvi  damage              1240996  Dread Plague                 347228     3.4    55   43.6    6313               11.2       94.7
+Morgrenvi  damage               433895  Vampiric Strike              345071     3.3    13   30.8   26544     13
+Morgrenvi  damage  pet 26125         0  Melee                        310952     3.0    86   39.5    3616
+Morgrenvi  damage              1242178  Necrotic Coil                210956     2.0    24   45.8    8790
+Morgrenvi  damage              1241171  Dread Plague (Erupt)         202527     2.0     4   75.0   50632
+Zenetvi    damage               361500  Living Flame                5239685    66.4    71   33.8   73798
+Zenetvi    damage               356995  Disintegrate                2009201    25.5    63   39.7   31892     17         7.6       50.0
+Zenetvi    damage               357209  Fire Breath                  640389     8.1    55   36.4   11643
+Zenetvi    heal                 361509  Living Flame                  46215    40.2     7   28.6    6602
+Zenetvi    heal                 364343  Echo                          24915    21.7    11    0.0    2265     11
+Zenetvi    heal                 366155  Reversion                     22585    19.6   120    0.0     188     16         3.0       50.0
+Zenetvi    heal                1256581  Merithra's Blessing           18388    16.0    20    0.0     919      4         9.6       75.0
+Zenetvi    heal                 367364  Reversion                      2910     2.5    54    0.0      54
+Zenetvi    heal                 363534  Rewind                            0     0.0   169    0.0       0      1
+Kozalvi    damage               356995  Disintegrate                3991238    40.1   145   31.0   27526     28        41.6      100.0
+Kozalvi    damage               361500  Living Flame                1717441    17.3    62   33.9   27701
+Kozalvi    damage               359077  Eternity Surge              1156075    11.6    30   33.3   38536
+Kozalvi    damage               434481  Bombardments                 957956     9.6    44    9.1   21772               10.5      100.0
+Kozalvi    damage              1265804  Shattering Star              918630     9.2    30   26.7   30621
+Kozalvi    damage               353759  Deep Breath                  501279     5.0    16   25.0   31330
+Kozalvi    damage               357209  Fire Breath                  391720     3.9    53   34.0    7391
+Kozalvi    damage               441172  Melt Armor                   307867     3.1    19   21.1   16204
+Kozalvi    damage                    0  Melee                          3807     0.0     5   20.0     761
+Wgwarrvi   damage               260798  Execute                     2499986    14.8    26   61.5   96153
+Wgwarrvi   damage                12294  Mortal Strike               2336564    13.8    36   38.9   64905     35        17.0      100.0
+Wgwarrvi   damage              1269383  Heroic Strike               2201877    13.0    21   57.1  104851     21         0.0       13.3
+Wgwarrvi   damage                 7384  Overpower                   2104249    12.4    35   48.6   60121     35         9.3       70.0
+Wgwarrvi   damage                    0  Melee                       2057768    12.1    90   37.8   22864
+Wgwarrvi   damage               445579  Slayer's Strike             1907223    11.3    28   32.1   68115               10.1       90.0
+Wgwarrvi   damage               446005  Reap the Storm               947054     5.6    14   42.9   67647                0.0       20.0
+Wgwarrvi   damage                 1464  Slam                         861190     5.1    20   65.0   43060     20
+Wgwarrvi   damage                50622  Bladestorm                   692048     4.1    27   37.0   25631
+Wgwarrvi   damage              1300660  Concussive Slam              583773     3.4    39   51.3   14969
+Wghuntvi   damage               186270  Raptor Strike               1904742    24.7    61   42.6   31225     61        20.5      100.0
+Wghuntvi   damage  pet 42722    259277  Kill Command                1653087    21.5    46   21.7   35937
+Wghuntvi   damage                    0  Melee                       1562251    20.3    86   32.6   18166
+Wghuntvi   damage               265157  Wildfire Bomb                723946     9.4    16   62.5   45247
+Wghuntvi   damage              1261215  Boomstick                    711923     9.2    16   37.5   44495                0.0       40.0
+Wghuntvi   damage               269747  Wildfire Bomb                345407     4.5    77   33.8    4486
+Wghuntvi   damage  pet 42722     17253  Bite                         305658     4.0    44   27.3    6947     48
+Wghuntvi   damage              1266081  Moonlight Chakram            271651     3.5    14   50.0   19404
+Wghuntvi   damage  pet 42722         0  Melee                        214332     2.8    65   35.4    3297
+Wghuntvi   damage               193265  Hatchet Toss                   4650     0.1     1    0.0    4650      2
+Wgdruidvi  damage               194153  Starfire                    5305200    44.4    99   43.4   53588     91        19.1       78.8
+Wgdruidvi  damage                78674  Starsurge                   3481026    29.1    42   16.7   82882     44        21.6       97.0
+Wgdruidvi  damage               164812  Moonfire                    1612102    13.5   180   22.2    8956
+Wgdruidvi  damage               164815  Sunfire                      903842     7.6   146   19.2    6191                0.0       39.4
+Wgdruidvi  damage               202497  Shooting Stars               376749     3.2    30   16.7   12558     30        10.0       90.9
+Wgdruidvi  damage               394047  Goldrinn's Fang              271335     2.3    15   13.3   18089
+Wgdruidvi  heal                 474683  Aessina's Renewal             33702   100.0     7    0.0    4815                0.0        3.4
+Wgmagevi   damage                 7268  Arcane Missiles             7634220    31.1   252   26.2   30295               35.4      100.0
+Wgmagevi   damage              1295924  Prismatic Bolt              4839644    19.7    17   11.8  284685     18        16.6      100.0
+Wgmagevi   damage                44425  Arcane Barrage              3914349    16.0    47   19.1   83284     46        21.9      100.0
+Wgmagevi   damage                30451  Arcane Blast                2887768    11.8    42   19.0   68756     42         0.0       41.2
+Wgmagevi   damage               153640  Arcane Orb                  1906938     7.8    83   19.3   22975
+Wgmagevi   damage               210833  Touch of the Magi           1472245     6.0     4    0.0  368061                2.3       50.0
+Wgmagevi   damage               449569  Meteorite                    733078     3.0   113   23.9    6487                5.1       64.7
+Wgmagevi   damage              1295939  Prismatic Bolt               389970     1.6     3    0.0  129990
+Wgmagevi   damage               450499  Arcane Barrage               261557     1.1    22    0.0   11889
+Wgmagevi   damage               450461  Pyroblast                    223677     0.9    15    0.0   14912
+Andersvi   damage               117418  Fists of Fury               7011091    27.4   128   31.2   54774
+Andersvi   damage               107270  Spinning Crane Kick         5188964    20.3   129   38.8   40225                0.0       38.5
+Andersvi   damage               185099  Rising Sun Kick             4048633    15.8    32   59.4  126520
+Andersvi   damage               451839  Dual Threat                 1463226     5.7    18   33.3   81290                6.3       61.5
+Andersvi   damage               100784  Blackout Kick               1170756     4.6    27   33.3   43361     27         0.0       38.5
+Andersvi   damage               100780  Tiger Palm                  1057800     4.1    41   22.0   25800     41         0.0       30.8
+Andersvi   damage                    0  Melee                        962103     3.8    65   40.0   14802
+Andersvi   damage               158221  Whirling Dragon Punch        726201     2.8    24   29.2   30258
+Andersvi   damage               228649  Blackout Kick                721930     2.8    63   38.1   11459
+Andersvi   damage               457917  Courage of the White Tiger   673002     2.6    22   27.3   30591
+Argyllvi   damage               188196  Lightning Bolt              6474845    24.1    92   62.0   70379     92        15.4       96.3
+Argyllvi   damage               117014  Elemental Blast             6289431    23.4    34   38.2  184983     22        14.5       74.1
+Argyllvi   damage  pet 221177   447419  Lava Burst                  2841588    10.6   144  100.0   19733
+Argyllvi   damage               285452  Lava Burst                  2588447     9.6    44   97.7   58828
+Argyllvi   damage               120588  Elemental Blast Overload    2434057     9.1    26   57.7   93618
+Argyllvi   damage                45284  Lightning Bolt Overload     1495993     5.6   107   57.0   13981
+Argyllvi   damage               188389  Flame Shock                 1469748     5.5   175   52.0    8399                0.0       18.5
+Argyllvi   damage               285466  Lava Burst Overload          899249     3.3    46  100.0   19549
+Argyllvi   damage  pet 77942    269005  Stormfury                    468241     1.7    15   60.0   31216
+Argyllvi   damage               170379  Earthen Rage                 417806     1.6    91   48.4    4591
+Joelvi     damage              1259790  Unstable Affliction         4425420    26.6   152   33.6   29115     42        16.7      100.0
+Joelvi     damage               445474  Wither                      2878324    17.3   195   42.1   14761
+Joelvi     damage                  980  Agony                       2672848    16.1   175   28.6   15273     17         9.6       85.7
+Joelvi     damage               445736  Blackened Soul              1531140     9.2    90   22.2   17013
+Joelvi     damage                  686  Shadow Bolt                 1346612     8.1    60   35.0   22444     61         0.0       14.3
+Joelvi     damage                48181  Haunt                       1118236     6.7    11   18.2  101658     11         9.8      100.0
+Joelvi     damage              1261153  Malefic Grasp                761079     4.6    40   42.5   19027     11         0.0       14.3
+Joelvi     damage              1257065  Dark Harvest                 713539     4.3    12   41.7   59462                0.0       28.6
+Joelvi     damage              1278047  Wrath of Nathreza            665905     4.0     7    0.0   95129                0.0       42.9
+Joelvi     damage               446285  Malevolence                  214434     1.3     3   33.3   71478
+Gunnarvi   damage               383328  Final Verdict               3857570    24.8    63   38.1   61231     63        18.7       98.1
+Gunnarvi   damage               431380  Dawnlight                   2929365    18.8   140   40.7   20924
+Gunnarvi   damage               408385  Crusading Strikes           2037204    13.1   119   42.9   17119                8.4       77.8
+Gunnarvi   damage                24275  Hammer of Wrath             1437209     9.2    26   46.2   55277     21         0.0        9.3
+Gunnarvi   damage              1306923  Divine Arbiter              1231195     7.9    10   40.0  123120                0.0       40.7
+Gunnarvi   damage                20271  Judgment                     901930     5.8    23   26.1   39214     21         0.0        1.9
+Gunnarvi   damage               383346  Expurgation                  879150     5.6    90   40.0    9768     38
+Gunnarvi   damage               184575  Blade of Justice             751986     4.8    34   26.5   22117     34        14.2       92.6
+Gunnarvi   damage                53385  Divine Storm                 572392     3.7    15   40.0   38159      9         0.0        7.4
+Gunnarvi   damage               255937  Wake of Ashes                196892     1.3     7   28.6   28127      7         0.0        1.9
+Korbanvi   damage                  585  Smite                       1275828    37.7    86   14.0   14835     86        11.3      100.0
+Korbanvi   damage                47666  Penance                     1150678    34.0   131   19.8    8784
+Korbanvi   damage               447448  Entropic Rift                480223    14.2   170   20.6    2825    170
+Korbanvi   damage                 8092  Mind Blast                   395407    11.7    10    0.0   39541     10         0.0       37.5
+Korbanvi   damage                  589  Shadow Word: Pain             78800     2.3    31   16.1    2542      6         8.5       75.0
+Korbanvi   absorb              1253593  Void Shield                 1968716    62.0    75    0.0   26250      7        20.7      100.0
+Korbanvi   absorb                   17  Power Word: Shield           680365    21.4    28    0.0   24299     23         0.0       12.5
+Korbanvi   heal                 194509  Power Word: Radiance         491161    15.5    55   49.1    8930     11         3.1       50.0
+Korbanvi   heal                  81751  Atonement                     36819     1.2   719    0.0      51    825        25.1      100.0
+Elrondvi   damage                    0  Melee                       1025460    28.0   158   35.4    6490
+Elrondvi   damage               228478  Soul Cleave                  655888    17.9    52   34.6   12613
+Elrondvi   damage               225919  Fracture                     406929    11.1    51   35.3    7979
+Elrondvi   damage               225921  Fracture                     369835    10.1    51   25.5    7252
+Elrondvi   damage               258922  Immolation Aura              339666     9.3   153   41.2    2220
+Elrondvi   damage               389860  Sigil of Spite               309679     8.5     3   33.3  103226      3
+Elrondvi   damage               212105  Fel Devastation              244160     6.7    67   23.9    3644
+Elrondvi   damage               204598  Sigil of Flame               177764     4.9    31   32.3    5734      7
+Elrondvi   damage               213243  Felblade                      92390     2.5    11   18.2    8399
+Elrondvi   damage               346665  Throw Glaive                  34692     0.9    17   47.1    2041
+Keelorvi   damage              1246949  Shatter                     8761059    57.0   583   38.4   15028               24.0       94.4
+Keelorvi   damage               228598  Ice Lance                   2442515    15.9   138   28.3   17699
+Keelorvi   damage               228600  Glacial Spike               2092780    13.6    13   15.4  160983
+Keelorvi   damage               205021  Ray of Frost                1917305    12.5    24   20.8   79888      3        11.8       66.7
+Keelorvi   damage               190357  Blizzard                     163973     1.1    24   29.2    6832     22         0.0        5.6
+Maddoxvi   damage                86392  Main Gauche                 3246612    28.0   213   42.7   15242               13.0      100.0
+Maddoxvi   damage                 2098  Dispatch                    2383180    20.6    62   30.6   38438     62         9.8       66.7
+Maddoxvi   damage               185763  Pistol Shot                 2085585    18.0   120   68.3   17380     40         0.0       33.3
+Maddoxvi   damage                    0  Melee                       2072887    17.9   258   50.0    8034
+Maddoxvi   damage               193315  Sinister Strike              682627     5.9    68   35.3   10039     68
+Maddoxvi   damage               315341  Between the Eyes             535472     4.6     5   80.0  107094      5        11.4      100.0
+Maddoxvi   damage               197834  Sinister Strike              443284     3.8    40   45.0   11082
+Maddoxvi   damage                 8680  Wound Poison                 125470     1.1   209   33.5     600
+Benesvi    damage               383328  Final Verdict               3981049    26.1    60   43.3   66351     60        18.7       98.1
+Benesvi    damage               431380  Dawnlight                   2757291    18.1   138   40.6   19980
+Benesvi    damage               408385  Crusading Strikes           1940861    12.7   118   37.3   16448                8.4       77.8
+Benesvi    damage              1306923  Divine Arbiter              1750290    11.5    16   25.0  109393                0.0       40.7
+Benesvi    damage                20271  Judgment                     943410     6.2    23   34.8   41018     19         0.0        1.9
+Benesvi    damage                24275  Hammer of Wrath              918244     6.0    19   21.1   48329     15         0.0        9.3
+Benesvi    damage                53385  Divine Storm                 816360     5.3    21   42.9   38874     15         0.0        7.4
+Benesvi    damage               383346  Expurgation                  746990     4.9    89   34.8    8393     34
+Benesvi    damage               184575  Blade of Justice             707160     4.6    32   25.0   22099     32        14.2       92.6
+Benesvi    damage               255937  Wake of Ashes                183606     1.2     6   33.3   30601      7         0.0        1.9
+Gregoryvi  damage               185358  Arcane Shot                 2911364    20.8    57   56.1   51077     57         9.4       75.9
+Gregoryvi  damage                19434  Aimed Shot                  2430407    17.3    24   45.8  101267     24        18.8       96.6
+Gregoryvi  damage               257045  Rapid Fire                  2376720    17.0   140   55.7   16977    140        13.4      100.0
+Gregoryvi  damage                   75  Auto Shot                   1971270    14.1    69   65.2   28569      2         0.0       37.9
+Gregoryvi  damage               212431  Explosive Shot              1344885     9.6    31   51.6   43383      7        12.1       86.2
+Gregoryvi  damage                56641  Steady Shot                  943727     6.7    22   45.5   42897     22
+Gregoryvi  damage               269576  Master Marksman              734042     5.2    41    0.0   17903    160         0.0       31.0
+Gregoryvi  damage                53351  Kill Shot                    639070     4.6     4  100.0  159768      6
+Gregoryvi  damage               257620  Multi-Shot                   417554     3.0    17   52.9   24562      6         0.0        3.4
+Gregoryvi  damage  pet 42717     17253  Bite                         135278     1.0    47   42.6    2878     48
+
+Deaths
+no rows
+
+Encounter notes (boss script lines, raid cooldowns)
+t     key           value  text
+0:00  cooldown  1249625.0  Andersvi (dps) Zenith
+0:00  cooldown   390386.0  Kozalvi (dps) Fury of the Aspects
+0:00  cooldown   107574.0  Wgwarrvi (dps) Avatar
+0:00  cooldown    42650.0  Morgrenvi (dps) Army of the Dead
+0:00  cooldown   123904.0  Andersvi (dps) Invoke Xuen, the White Tiger
+0:00  cooldown   370553.0  Kozalvi (dps) Tip the Scales
+0:00  cooldown   446035.0  Wgwarrvi (dps) Bladestorm
+0:01  cooldown    19574.0  Kevynvi (dps) Bestial Wrath
+0:01  cooldown   443028.0  Andersvi (dps) Celestial Conduit
+0:01  cooldown   365350.0  Wgmagevi (dps) Arcane Surge
+0:02  cooldown  1250646.0  Wghuntvi (dps) Takedown
+0:02  cooldown    79206.0  Argyllvi (dps) Spiritwalker's Grace
+0:05  cooldown   205180.0  Joelvi (dps) Summon Darkglare
+0:06  cooldown   205180.0  Yvesvi (dps) Summon Darkglare
+0:10  cooldown     1719.0  Hrwarrvi (dps) Recklessness
+0:12  cooldown   446035.0  Hrwarrvi (dps) Bladestorm
+0:21  cooldown   107574.0  Halseyvi (tank) Avatar
+0:24  cooldown   357210.0  Kozalvi (dps) Deep Breath
+0:28  cooldown    31884.0  Gunnarvi (dps) Avenging Wrath
+0:28  cooldown    31884.0  Benesvi (dps) Avenging Wrath
+0:30  cooldown    31821.0  Fanleyvi (healer) Aura Mastery
+0:31  cooldown    19574.0  Kevynvi (dps) Bestial Wrath
+0:36  cooldown   388615.0  Jaysonvi (healer) Restoral
+0:47  cooldown     1719.0  Hrwarrvi (dps) Recklessness
+1:01  cooldown    19574.0  Kevynvi (dps) Bestial Wrath
+1:10  cooldown    51690.0  Maddoxvi (dps) Killing Spree
+1:15  cooldown   107574.0  Halseyvi (tank) Avatar
+1:17  cooldown  1249625.0  Andersvi (dps) Zenith
+1:17  cooldown    13750.0  Maddoxvi (dps) Adrenaline Rush
+1:27  cooldown    31884.0  Fanleyvi (healer) Avenging Wrath
+1:28  cooldown    31884.0  Gunnarvi (dps) Avenging Wrath
+1:28  cooldown    31884.0  Benesvi (dps) Avenging Wrath
+1:30  cooldown    42650.0  Morgrenvi (dps) Army of the Dead
+1:30  cooldown   107574.0  Wgwarrvi (dps) Avatar
+1:30  cooldown   446035.0  Wgwarrvi (dps) Bladestorm
+1:31  cooldown   114050.0  Argyllvi (dps) Ascendance
+1:31  cooldown   288613.0  Gregoryvi (dps) Trueshot
+1:31  cooldown     1719.0  Hrwarrvi (dps) Recklessness
+1:32  cooldown  1250646.0  Wghuntvi (dps) Takedown
+1:32  cooldown   123904.0  Andersvi (dps) Invoke Xuen, the White Tiger
+1:32  cooldown    19574.0  Kevynvi (dps) Bestial Wrath
+1:33  cooldown   443028.0  Andersvi (dps) Celestial Conduit
+1:34  cooldown   365350.0  Wgmagevi (dps) Arcane Surge
+1:39  cooldown   102560.0  Wgdruidvi (dps) Incarnation: Chosen of Elune
+1:39  cooldown   102560.0  Sarsamvi (dps) Incarnation: Chosen of Elune
+1:40  cooldown   375087.0  Kozalvi (dps) Dragonrage
+1:43  cooldown   446035.0  Hrwarrvi (dps) Bladestorm
+1:48  cooldown   357210.0  Kozalvi (dps) Deep Breath
+1:55  cooldown    79206.0  Argyllvi (dps) Spiritwalker's Grace
+1:55  cooldown   322109.0  Andersvi (dps) Touch of Death
+2:02  cooldown    19574.0  Kevynvi (dps) Bestial Wrath
+2:06  cooldown   205180.0  Joelvi (dps) Summon Darkglare
+2:07  cooldown   205180.0  Yvesvi (dps) Summon Darkglare
+2:07  cooldown   370553.0  Kozalvi (dps) Tip the Scales
+2:13  cooldown     1719.0  Hrwarrvi (dps) Recklessness
+2:13  cooldown   107574.0  Halseyvi (tank) Avatar
+2:28  cooldown    31884.0  Gunnarvi (dps) Avenging Wrath
+2:28  cooldown    31884.0  Benesvi (dps) Avenging Wrath
+2:30  cooldown   363534.0  Zenetvi (healer) Rewind
+2:32  cooldown    19574.0  Kevynvi (dps) Bestial Wrath
+2:37  cooldown    98008.0  Agdemvi (healer) Spirit Link Totem
+2:47  cooldown  1249625.0  Andersvi (dps) Zenith
+2:54  cooldown     1719.0  Hrwarrvi (dps) Recklessness
+3:00  cooldown    42650.0  Morgrenvi (dps) Army of the Dead
+3:00  cooldown   107574.0  Wgwarrvi (dps) Avatar
+3:01  cooldown   446035.0  Wgwarrvi (dps) Bladestorm
+3:02  cooldown    19574.0  Kevynvi (dps) Bestial Wrath
+3:03  cooldown   123904.0  Andersvi (dps) Invoke Xuen, the White Tiger
+3:03  cooldown  1250646.0  Wghuntvi (dps) Takedown
+3:04  cooldown   443028.0  Andersvi (dps) Celestial Conduit
+
+Encounter note counts
+key        n
+cooldown  70
+
+Targets
+ entry  name            max_health  health_lost  damage_all  damage_players  players%  all/lost  killed
+259181  Vashnik          315440608    315402878   315402878       315402878     100.0       1.0       1
+260905  Burning Venom      2803929      2803929     2803929         2803929     100.0       1.0       1
+260905  Burning Venom      2803929      2803929     2803929         2803929     100.0       1.0       1
+260905  Burning Venom      2803929      2803929     2803929         2803929     100.0       1.0       1
+260905  Burning Venom      2803929      2803929     2803929         2803929     100.0       1.0       1
+259408  Clotting Venom     1482087      1482087     1482087         1482087     100.0       1.0       1
+259408  Clotting Venom     1482087      1482087     1482087         1482087     100.0       1.0       1
+261679  Clotting Venom      555782       555782      555782          555782     100.0       1.0       1
+261679  Clotting Venom      555782       555782      555782          555782     100.0       1.0       1
+
+check: health lost over the targets 330694332, damage_all 330694332, damage_players 330694332; player damage rows (amount only, absorbs and overkill excluded) 330694332
+reference: Warcraft Logs encounter 3455 difficulty 1, 30 kill fights; 2 live queries, 94 cached; 1.0 points
+(times PST (America/Los_Angeles; --utc for UTC); the rows: tools/telemetry/telemetry i1709 encounter 11 --json)

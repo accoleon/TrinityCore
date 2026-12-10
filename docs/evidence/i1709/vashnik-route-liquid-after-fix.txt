@@ -1,0 +1,29 @@
+# Deadly Venom liquid (1294, spell 1315732) at (673, -405) on the route from Entombed Sentinels to Vashnik, after the hold fix (boot 2, rosters va/vb/vc, and boot 3, vd/ve/vf): liquid events per leader. Item 1702's pe leader logged 725 crossing / 723 step_out at the same spot.
+leader|type|n|first_pst|last_pst
+Elrondvb|crossing|1|01:49:52|01:49:52
+Elrondvc|crossing|1|01:48:40|01:48:40
+Elrondvd|clear|3|02:15:16|02:27:53
+Elrondvd|crossing|5|02:11:20|02:28:11
+Elrondvd|step_out|3|02:15:15|02:27:53
+Elrondve|clear|2|02:15:53|02:16:03
+Elrondve|crossing|3|02:11:36|02:11:37
+Elrondve|step_out|2|02:15:52|02:16:02
+
+# the crossings
+Elrondvc|01:48:40|673.2|-405.4|457.5|{"liquid":1294,"spell":1315732,"level":457.544677734375,"dst_x":641.0963745117188,"dst_y":-437.564208984375,"dst_z":460.0498046875,"dst_yd":45.476219177246094,"spline_id":490488,"hp_pct":100.00000762939453}
+Elrondvb|01:49:52|682.6|-410.8|457.5|{"liquid":1294,"spell":1315732,"level":457.544677734375,"dst_x":620.0049438476562,"dst_y":-438.7734069824219,"dst_z":465.8172302246094,"dst_yd":68.54923248291016,"spline_id":570930,"hp_pct":100.00000762939453}
+Elrondvd|02:11:20|673.2|-405.4|457.5|{"liquid":1294,"spell":1315732,"level":457.544677734375,"dst_x":625.9441528320312,"dst_y":-438.57257080078125,"dst_z":462.8078918457031,"dst_yd":57.777957916259766,"spline_id":652390,"hp_pct":100.00000762939453}
+Elrondvd|02:11:20|671.8|-406.4|457.5|{"liquid":1294,"spell":1315732,"level":457.544677734375,"dst_x":625.9441528320312,"dst_y":-438.57257080078125,"dst_z":462.8078918457031,"dst_yd":56.06465530395508,"spline_id":654686,"hp_pct":100.00000762939453}
+Elrondve|02:11:36|682.6|-410.8|457.5|{"liquid":1294,"spell":1315732,"level":457.544677734375,"dst_x":649.8195190429688,"dst_y":-435.1578369140625,"dst_z":460.0498046875,"dst_yd":40.821937561035156,"spline_id":662508,"hp_pct":100.00000762939453}
+Elrondve|02:11:36|681.7|-412.1|457.5|{"liquid":1294,"spell":1315732,"level":457.544677734375,"dst_x":614.6688842773438,"dst_y":-438.953857421875,"dst_z":469.0625305175781,"dst_yd":72.23396301269531,"spline_id":664493,"hp_pct":100.00000762939453}
+Elrondve|02:11:37|678.5|-415.5|457.5|{"liquid":1294,"spell":1315732,"level":457.544677734375,"dst_x":614.6688842773438,"dst_y":-438.953857421875,"dst_z":469.0625305175781,"dst_yd":67.97313690185547,"spline_id":665085,"hp_pct":100.00000762939453}
+Elrondvd|02:28:01|336.0|-436.8|535.1|{"liquid":1294,"spell":1315732,"level":535.4459838867188,"dst_x":371.6302185058594,"dst_y":-502.28924560546875,"dst_z":536.0498046875,"dst_yd":74.55743408203125,"spline_id":1451147,"hp_pct":100.00000762939453}
+Elrondvd|02:28:03|337.1|-443.5|535.4|{"liquid":1294,"spell":1315732,"level":535.4459838867188,"dst_x":371.6302185058594,"dst_y":-502.28924560546875,"dst_z":536.0498046875,"dst_yd":68.1834716796875,"spline_id":1452963,"hp_pct":100.00000762939453}
+Elrondvd|02:28:11|337.1|-443.5|535.4|{"liquid":1294,"spell":1315732,"level":535.4459838867188,"dst_x":371.6302185058594,"dst_y":-502.28924560546875,"dst_z":536.0498046875,"dst_yd":68.1916275024414,"spline_id":1458832,"hp_pct":100.00000762939453}
+
+# all members of every roster: liquid events in the Deadly Venom liquid (spell 1315732)
+type|n
+clear|1321
+crossing|122
+refused|12
+step_out|1321

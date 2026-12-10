@@ -1,0 +1,410 @@
+encounter 6: Vashnik the Malignant (3455), Raid Finder, map 3004, kill, 2:58 (178.6 s), group 25, started 2026-12-10 02:17:05 PST
+
+Damage done
+player     spec                   role     ilvl  bot    amount     dps  share%  active%  cast/min  deaths  ref_dps  vs_ref  ref_share%  ref_n
+Hrwarrve   Warrior-Fury           dps     326.9  bot  34510448  193193    10.4     97.3      71.9       0    56676    3.41         2.9     13
+Wgmageve   Mage-Arcane            dps     328.6  bot  25882803  144895     7.8     94.4      44.3       0   144047    1.01         5.2     34
+Argyllve   Shaman-Elemental       dps     327.1  bot  25170326  140906     7.6     95.1     130.3       0   110036    1.28         4.8     27
+Andersve   Monk-Windwalker        dps     329.3  bot  22853770  127938     6.9     95.1      53.1       0    90389    1.42         3.7     13
+Wgwarrve   Warrior-Arms           dps     330.8  bot  17666217   98897     5.3     97.5      56.1       0   154705    0.64         5.4     30
+Yvesve     Warlock-Affliction     dps     328.4  bot  17068888   95553     5.2     96.4     130.0       0   108903    0.88         4.5      7
+Gunnarve   Paladin-Retribution    dps     328.2  bot  16768284   93871     5.1     91.2     105.1       0   104511    0.90         5.1     54
+Joelve     Warlock-Affliction     dps     328.4  bot  16687699   93419     5.0     96.9     124.3       0   108903    0.86         4.5      7
+Benesve    Paladin-Retribution    dps     328.2  bot  16368762   91634     4.9     91.8     104.8       0   104511    0.88         5.1     54
+Keelorve   Mage-Frost             dps     331.2  bot  15016675   84065     4.5     98.5      67.5       0    81094    1.04         3.7     18
+Gregoryve  Hunter-Marksmanship    dps     330.1  bot  13854195   77557     4.2     98.2     201.2       0    76656    1.01         4.0     29
+Sarsamve   Druid-Balance          dps     329.9  bot  13180034   73783     4.0     98.0      63.5       0   104267    0.71         4.8     33
+Wgdruidve  Druid-Balance          dps     329.9  bot  12654443   70841     3.8     97.4      67.2       0   104267    0.68         4.8     33
+Maddoxve   Rogue-Outlaw           dps     327.5  bot  11199557   62696     3.4     95.3      57.8       0    77229    0.81         4.6      3
+Kevynve    Hunter-BeastMastery    dps     328.4  bot  10026215   56128     3.0     62.4      59.8       0   130964    0.43         5.3     57
+Halseyve   Warrior-Protection     tank    328.4  bot   9142870   51183     2.8     94.8      81.3       0    83628    0.61         3.8      7
+Kozalve    Evoker-Devastation     dps     328.5  bot   8881140   49718     2.7     92.6      36.3       0    54158    0.92         2.9      7
+Morgrenve  DeathKnight-Unholy     dps     327.5  bot   8868748   49648     2.7     72.3     108.8       0   132425    0.37         5.8     19
+Zenetve    Evoker-Preservation    healer  329.9  bot   8424866   47163     2.5     99.1      44.3       0     9579    4.92         0.4      4
+Agdemve    Shaman-Restoration     healer  328.4  bot   7706492   43142     2.3     97.4      54.7       0    16755    2.57         0.7     30
+Wghuntve   Hunter-Survival        dps     327.3  bot   7244406   40555     2.2     86.2      69.9       0   192438    0.21         7.9      5
+Fanleyve   Paladin-Holy           healer  327.1  bot   4157567   23274     1.3     76.6      77.3       0     8513    2.73         0.4     21
+Elrondve   DemonHunter-Vengeance  tank    326.3  bot   3866761   21647     1.2     98.8     142.4       0    48725    0.44         2.6     11
+Korbanve   Priest-Discipline      healer  331.1  bot   3360723   18814     1.0     92.7     187.8       0    14391    1.31         0.7      8
+Jaysonve   Monk-Mistweaver        healer  327.5  bot    168851     945     0.1     41.8      28.9       0    18407    0.05         0.7      7
+
+Healing done
+player     spec                   role     ilvl   amount    hps  share%  overheal%  ref_hps  vs_ref  ref_share%  ref_ovh%  ref_n
+Korbanve   Priest-Discipline      healer  331.1  3799377  21269    37.4       86.9    99014    0.21        17.8      44.5      8
+Jaysonve   Monk-Mistweaver        healer  327.5  1466128   8208    14.4       86.1    66034    0.12        12.8      50.0      8
+Fanleyve   Paladin-Holy           healer  327.1  1357066   7597    13.4       79.5    65944    0.12        12.4      52.2     23
+Agdemve    Shaman-Restoration     healer  328.4  1180627   6609    11.6       63.5    72300    0.09        14.3      52.3     34
+Halseyve   Warrior-Protection     tank    328.4  1021397   5718    10.1       51.3    22308    0.26         4.9      33.9      7
+Zenetve    Evoker-Preservation    healer  329.9   481057   2693     4.7       88.3    53471    0.05        10.4      54.6      4
+Morgrenve  DeathKnight-Unholy     dps     327.5   345766   1936     3.4                7057    0.27         1.3      55.4     19
+Andersve   Monk-Windwalker        dps     329.3   303835   1701     3.0       46.7     4379    0.39         0.9      46.2     13
+Sarsamve   Druid-Balance          dps     329.9    71316    399     0.7       88.6     1467    0.27         0.3      19.7     29
+Wgdruidve  Druid-Balance          dps     329.9    37614    211     0.4       94.0     1467    0.14         0.3      19.7     29
+Wgwarrve   Warrior-Arms           dps     330.8    37464    210     0.4       91.4     5122    0.04         1.2      38.1     31
+Elrondve   DemonHunter-Vengeance  tank    326.3    28058    157     0.3       98.8    22119    0.01         4.5      64.2     11
+Gunnarve   Paladin-Retribution    dps     328.2    20664    116     0.2       85.2     6421    0.02         1.2      41.1     55
+Benesve    Paladin-Retribution    dps     328.2     6773     38     0.1       98.3     6421    0.01         1.2      41.1     55
+
+Damage taken by player
+player     role     amount  absorbed   dtps  deaths
+Halseyve   tank    3963086   1965542  22186       0
+Benesve    dps      373116    366343   2089       0
+Maddoxve   dps      361366    261808   2023       0
+Gunnarve   dps      353845    263921   1981       0
+Morgrenve  dps      345766    345766   1936       0
+Wgwarrve   dps      345586    165277   1935       0
+Hrwarrve   dps      345390    163217   1934       0
+Wghuntve   dps      336460    154365   1884       0
+Fanleyve   healer   333405    119113   1866       0
+Andersve   dps      318642    260722   1784       0
+Elrondve   tank     252931     93791   1416       0
+Kevynve    dps      194317      5699   1088       0
+Joelve     dps      145999     73695    817       0
+Argyllve   dps      140731      5699    788       0
+Sarsamve   dps      140396      5699    786       0
+Gregoryve  dps      135894         0    761       0
+Korbanve   healer   131376         0    735       0
+Jaysonve   healer   131015    131015    733       0
+Zenetve    healer   130035     69828    728       0
+Yvesve     dps      105694      5699    592       0
+Wgdruidve  dps      101360         0    567       0
+Kozalve    dps       99355     33137    556       0
+Wgmageve   dps       94778         0    531       0
+Agdemve    healer    63868     63868    358       0
+Keelorve   dps       62540         0    350       0
+
+Damage taken by ability (top 10)
+  spell  ability             attacker         amount  share%  absorbed  hits  max_hit  victims
+1280934  Dripping Fangs      Vashnik         3113915    34.6   1534930    57   112637        1
+1285979  Caustic Surge       Burning Venom   2918491    32.4   1211141    91    37914       25
+1281925  Plague Froth        Vashnik         2123479    23.6   1363982    63    42331       11
+1280935  Dripping Fangs      Vashnik          456539     5.1    220463     4   216480        1
+1282117  Adaptive Infection  Vashnik          209600     2.3    125710    27     8739        3
+      0  Melee               Vashnik          124242     1.4     71138    39     8408        2
+      0  Melee               Burning Venom     40597     0.5     20208     6    12029        1
+      0  Melee               Clotting Venom    20088     0.2      6632     4     6836        2
+
+Spells (top 10 per player)
+player     kind    source        spell  name                         amount  share%  hits  crit%     avg  casts  ref_share%  ref_used%
+Agdemve    damage               188196  Lightning Bolt              3789635    49.2    50   30.0   75793     50        22.7       73.3
+Agdemve    damage               285452  Lava Burst                  3145417    40.8    33  100.0   95316
+Agdemve    damage               188389  Flame Shock                  771440    10.0   142   36.6    5433               10.4       80.0
+Agdemve    heal                  73921  Healing Rain                 587098    49.7   234   27.4    2509     35        28.0       97.1
+Agdemve    heal    pet 3527      52042  Healing Stream Totem         515597    43.7    55   32.7    9374
+Agdemve    heal                  61295  Riptide                       66751     5.7    39   23.1    1712      3         8.0       67.6
+Agdemve    absorb              1300642  Condensation                  11181     0.9     1    0.0   11181
+Agdemve    heal                  77472  Healing Wave                      0     0.0     2   50.0       0      2         0.0        5.9
+Agdemve    heal                 294020  Restorative Mists                 0     0.0    19   31.6       0
+Yvesve     damage              1259790  Unstable Affliction         4722926    27.7   151   37.7   31278     43        16.7      100.0
+Yvesve     damage                  980  Agony                       2780413    16.3   175   35.4   15888     14         9.6       85.7
+Yvesve     damage               445474  Wither                      2543801    14.9   184   34.2   13825
+Yvesve     damage               445736  Blackened Soul              1724580    10.1    93   28.0   18544
+Yvesve     damage                  686  Shadow Bolt                 1466908     8.6    67   29.9   21894     67         0.0       14.3
+Yvesve     damage              1278047  Wrath of Nathreza           1465838     8.6    11   45.5  133258                0.0       42.9
+Yvesve     damage                48181  Haunt                        998978     5.9    10   10.0   99898     10         9.8      100.0
+Yvesve     damage              1257065  Dark Harvest                 620674     3.6    12   25.0   51723                0.0       28.6
+Yvesve     damage              1261153  Malefic Grasp                322986     1.9    17   47.1   18999      5         0.0       14.3
+Yvesve     damage               446285  Malevolence                  223844     1.3     3   33.3   74615
+Sarsamve   damage               194153  Starfire                    6036780    45.8    95   43.2   63545     91        19.1       78.8
+Sarsamve   damage                78674  Starsurge                   4092632    31.1    42   26.2   97444     43        21.6       97.0
+Sarsamve   damage               164812  Moonfire                    1728356    13.1   176   28.4    9820
+Sarsamve   damage               164815  Sunfire                      683745     5.2   101   25.7    6770                0.0       39.4
+Sarsamve   damage               202497  Shooting Stars               359009     2.7    24   25.0   14959     24        10.0       90.9
+Sarsamve   damage               394047  Goldrinn's Fang              279512     2.1    14   21.4   19965
+Sarsamve   heal                 474683  Aessina's Renewal             71316   100.0     6    0.0   11886                0.0        3.4
+Halseyve   damage                 6572  Revenge                     2672969    29.2    92   35.9   29054     91        10.0       71.4
+Halseyve   damage                23922  Shield Slam                 1426144    15.6    34   47.1   41945     34        22.4      100.0
+Halseyve   damage               435222  Thunder Blast               1359967    14.9    26   19.2   52306     17
+Halseyve   damage               236282  Devastator                  1308993    14.3   145   33.1    9028                9.4       85.7
+Halseyve   damage               435791  Lightning Strike             674909     7.4    28   35.7   24104                9.6       71.4
+Halseyve   damage                    0  Melee                        654067     7.2   145   29.0    4511
+Halseyve   damage               260798  Execute                      492473     5.4     9   33.3   54719
+Halseyve   damage              1300690  Bloody Rebuke                305030     3.3    41   29.3    7440
+Halseyve   damage               385954  Shield Charge                240388     2.6     4   25.0   60097
+Halseyve   damage                57755  Heroic Throw                   6077     0.1     3   33.3    2026      3
+Fanleyve   damage                25912  Holy Shock                  1314286    31.6    47   38.3   27964
+Fanleyve   damage               431380  Dawnlight                   1010073    24.3    82   32.9   12318
+Fanleyve   damage               415091  Shield of the Righteous      768960    18.5    29   31.0   26516     29         0.0       42.9
+Fanleyve   damage               275773  Judgment                     525154    12.6    18   27.8   29175     18        26.9       90.5
+Fanleyve   damage              1241413  Hammer of Wrath              344820     8.3     5   40.0   68964      5         0.0       38.1
+Fanleyve   damage                    0  Melee                        121275     2.9    63   27.0    1925
+Fanleyve   damage                81297  Consecration                  72999     1.8   105   21.9     695     85
+Fanleyve   heal                 156322  Eternal Flame                428099    31.5    35   40.0   12231      4         0.0       17.4
+Fanleyve   absorb               414019  Greater Judgment             205122    15.1    23    0.0    8918
+Fanleyve   heal                  19750  Flash of Light               156333    11.5     8   25.0   19542      8         0.0       21.7
+Kevynve    damage               217200  Barbed Shot                 2367098    23.6   117   44.4   20232     14        16.5      100.0
+Kevynve    damage                   75  Auto Shot                   1965144    19.6    75   44.0   26202      4         7.8       68.4
+Kevynve    damage               193455  Cobra Shot                  1334964    13.3    27   74.1   49443     28        11.1       77.2
+Kevynve    damage  pet 42717    321538  Bloodshed                   1056430    10.5    48    0.0   22009
+Kevynve    damage  pet 42717     83381  Kill Command                 830871     8.3    29   34.5   28651
+Kevynve    damage  pet 42717   1264355  Wild Thrash                  792836     7.9    19   63.2   41728
+Kevynve    damage  pet 42717     17253  Bite                         662261     6.6    48   41.7   13797     52
+Kevynve    damage  pet 42717    344572  Bestial Wrath                472630     4.7     6   50.0   78772
+Kevynve    damage  pet 42717    201754  Stomp                        345627     3.4    26   46.2   13293
+Kevynve    damage  pet 42717         0  Melee                        198354     2.0    65   40.0    3052
+Jaysonve   damage               457917  Courage of the White Tiger   119513    70.8     5    0.0   23903                8.5       57.1
+Jaysonve   damage               468179  Rushing Wind Kick             49338    29.2     1    0.0   49338               44.7       71.4
+Jaysonve   heal                 119611  Renewing Mist                649198    44.3   301   28.9    2157                0.0       37.5
+Jaysonve   heal                 457917  Courage of the White Tiger   144800     9.9     5    0.0   28960
+Jaysonve   absorb               414143  Yu'lon's Grace               131015     8.9     4    0.0   32754                0.0       25.0
+Jaysonve   absorb              1260681  Chi Cocoon                   112425     7.7     4    0.0   28106
+Jaysonve   heal                 124682  Enveloping Mist              111277     7.6    67   22.4    1661      6        11.5       62.5
+Jaysonve   heal                 191894  Gust of Mists                 86846     5.9    27   25.9    3217                3.5       50.0
+Jaysonve   heal                 116670  Vivify                        84503     5.8     5    0.0   16901      5         5.2       50.0
+Jaysonve   heal                 425804  Invigorating Mists            65315     4.5    13    0.0    5024
+Hrwarrve   damage               335098  Crushing Blow               5880596    17.0    38   52.6  154753
+Hrwarrve   damage                    0  Melee                       3621167    10.5   278   24.8   13026
+Hrwarrve   damage               445579  Slayer's Strike             3046109     8.8    29   44.8  105038                8.0       53.8
+Hrwarrve   damage               335100  Crushing Blow               2976615     8.6    39   53.8   76323
+Hrwarrve   damage               446005  Reap the Storm              2148412     6.2    22   50.0   97655                0.0        7.7
+Hrwarrve   damage                96103  Raging Blow                 2076292     6.0    25   24.0   83052
+Hrwarrve   damage               280849  Execute                     2057294     6.0    25   60.0   82292
+Hrwarrve   damage               201363  Rampage                     1965086     5.7    86   39.5   22850
+Hrwarrve   damage               201364  Rampage                     1693478     4.9    86   38.4   19692
+Hrwarrve   damage               184709  Rampage                     1572621     4.6    94   34.0   16730
+Morgrenve  damage  pet 237409        0  Melee                       3963670    44.7   350   37.4   11325
+Morgrenve  damage                    0  Melee                       2026057    22.8   138   42.8   14682
+Morgrenve  damage                47632  Death Coil                   450947     5.1    21   52.4   21474                5.7       52.6
+Morgrenve  damage                55090  Scourge Strike               371069     4.2    32   34.4   11596     32         0.0       26.3
+Morgrenve  damage               433895  Vampiric Strike              361474     4.1    11   63.6   32861     11
+Morgrenve  damage              1240996  Dread Plague                 351776     4.0    56   46.4    6282               11.2       94.7
+Morgrenve  damage              1242172  Necrotic Coil                314355     3.5    16   18.8   19647
+Morgrenve  damage  pet 26125         0  Melee                        277081     3.1    81   35.8    3421
+Morgrenve  damage              1241171  Dread Plague (Erupt)         197741     2.2     4   50.0   49435
+Morgrenve  damage               191587  Virulent Plague              193486     2.2    73   45.2    2650                0.0       31.6
+Zenetve    damage               361500  Living Flame                4634311    55.0    64   31.2   72411
+Zenetve    damage               356995  Disintegrate                3036182    36.0    99   32.3   30669     25         7.6       50.0
+Zenetve    damage               357209  Fire Breath                  754373     9.0    67   34.3   11259
+Zenetve    heal                 361509  Living Flame                 405940    84.4    13   61.5   31226
+Zenetve    heal                1256581  Merithra's Blessing           34778     7.2    20    0.0    1739      4         9.6       75.0
+Zenetve    heal                 366155  Reversion                     23975     5.0   133    0.0     180     17         3.0       50.0
+Zenetve    heal                 363534  Rewind                        12050     2.5   178    0.0      68      1
+Zenetve    heal                 367364  Reversion                      4314     0.9    54    0.0      80
+Zenetve    heal                 364343  Echo                              0     0.0     9    0.0       0      9
+Kozalve    damage               356995  Disintegrate                3311011    37.3   121   32.2   27364     25        41.6      100.0
+Kozalve    damage               361500  Living Flame                1386351    15.6    58   19.0   23903
+Kozalve    damage               353759  Deep Breath                 1073126    12.1    32   34.4   33535
+Kozalve    damage               359077  Eternity Surge               947795    10.7    22   40.9   43082
+Kozalve    damage               434481  Bombardments                 904888    10.2    37   21.6   24456               10.5      100.0
+Kozalve    damage              1265804  Shattering Star              621474     7.0    22   18.2   28249
+Kozalve    damage               357209  Fire Breath                  319949     3.6    36   41.7    8887
+Kozalve    damage               441172  Melt Armor                   311562     3.5    20   20.0   15578
+Kozalve    damage                    0  Melee                          4984     0.1     7   14.3     712
+Wgwarrve   damage               260798  Execute                     3299305    18.7    32   59.4  103103
+Wgwarrve   damage               445579  Slayer's Strike             2495419    14.1    36   36.1   69317               10.1       90.0
+Wgwarrve   damage                12294  Mortal Strike               2347772    13.3    36   38.9   65216     34        17.0      100.0
+Wgwarrve   damage                    0  Melee                       2234805    12.7    94   43.6   23775
+Wgwarrve   damage                 7384  Overpower                   1942270    11.0    36   36.1   53952     36         9.3       70.0
+Wgwarrve   damage              1269383  Heroic Strike               1370705     7.8    16   43.8   85669     16         0.0       13.3
+Wgwarrve   damage               446005  Reap the Storm              1301411     7.4    20   40.0   65071                0.0       20.0
+Wgwarrve   damage                 1464  Slam                         898168     5.1    19   63.2   47272     19
+Wgwarrve   damage               262115  Deep Wounds                  523874     3.0   115   43.5    4555                0.0        6.7
+Wgwarrve   damage              1300660  Concussive Slam              500134     2.8    35   51.4   14290
+Wghuntve   damage  pet 42722    259277  Kill Command                1801384    24.9    49   24.5   36763
+Wghuntve   damage               186270  Raptor Strike               1708088    23.6    59   32.2   28951     59        20.5      100.0
+Wghuntve   damage                    0  Melee                       1382634    19.1    82   23.2   16861
+Wghuntve   damage              1261215  Boomstick                    642715     8.9    16   31.2   40170                0.0       40.0
+Wghuntve   damage               265157  Wildfire Bomb                594491     8.2    17   35.3   34970
+Wghuntve   damage               269747  Wildfire Bomb                382155     5.3    90   34.4    4246
+Wghuntve   damage  pet 42722     17253  Bite                         312391     4.3    44   31.8    7100     46
+Wghuntve   damage  pet 42722         0  Melee                        204397     2.8    62   35.5    3297
+Wghuntve   damage              1266081  Moonlight Chakram            202788     2.8    14   14.3   14485
+Wghuntve   damage               193265  Hatchet Toss                  13363     0.2     3    0.0    4454      3
+Wgdruidve  damage               194153  Starfire                    5416081    42.8    88   42.0   61546     87        19.1       78.8
+Wgdruidve  damage                78674  Starsurge                   3986059    31.5    40   27.5   99651     42        21.6       97.0
+Wgdruidve  damage               164812  Moonfire                    1814809    14.3   183   29.0    9917
+Wgdruidve  damage               164815  Sunfire                      581231     4.6    82   29.3    7088                0.0       39.4
+Wgdruidve  damage               202497  Shooting Stars               539457     4.3    37   29.7   14580     37        10.0       90.9
+Wgdruidve  damage               394047  Goldrinn's Fang              282691     2.2    13   30.8   21745
+Wgdruidve  damage              1301742  Starfall                      34115     0.3     4   75.0    8529
+Wgdruidve  heal                 474683  Aessina's Renewal             37614   100.0     6    0.0    6269                0.0        3.4
+Wgmageve   damage                 7268  Arcane Missiles             8170727    31.6   301   20.6   27145               35.4      100.0
+Wgmageve   damage              1295924  Prismatic Bolt              7161736    27.7    21   28.6  341035     22        16.6      100.0
+Wgmageve   damage                44425  Arcane Barrage              4292619    16.6    46   19.6   93318     44        21.9      100.0
+Wgmageve   damage               210833  Touch of the Magi           2022078     7.8     3    0.0  674026                2.3       50.0
+Wgmageve   damage                30451  Arcane Blast                1711151     6.6    21   33.3   81483     21         0.0       41.2
+Wgmageve   damage               449569  Meteorite                    757978     2.9   114   26.3    6649                5.1       64.7
+Wgmageve   damage               153640  Arcane Orb                   737303     2.8    30   26.7   24577
+Wgmageve   damage              1295939  Prismatic Bolt               365616     1.4     2   50.0  182808
+Wgmageve   damage               450461  Pyroblast                    292438     1.1    20    0.0   14622
+Wgmageve   damage               450499  Arcane Barrage               146176     0.6    12    0.0   12181
+Andersve   damage               117418  Fists of Fury               6760602    29.6   119   35.3   56812
+Andersve   damage               107270  Spinning Crane Kick         3443146    15.1    90   34.4   38257                0.0       38.5
+Andersve   damage               185099  Rising Sun Kick             3178975    13.9    28   50.0  113535
+Andersve   damage               451839  Dual Threat                 1745597     7.6    20   45.0   87280                6.3       61.5
+Andersve   damage               100784  Blackout Kick               1395512     6.1    29   44.8   48121     29         0.0       38.5
+Andersve   damage               100780  Tiger Palm                  1177639     5.2    43   25.6   27387     43         0.0       30.8
+Andersve   damage                    0  Melee                        977666     4.3    61   45.9   16027
+Andersve   damage               158221  Whirling Dragon Punch        750223     3.3    24   29.2   31259
+Andersve   damage               228649  Blackout Kick                741921     3.2    65   38.5   11414
+Andersve   damage               322109  Touch of Death               639530     2.8     1    0.0  639530      1         0.0       15.4
+Argyllve   damage               188196  Lightning Bolt              6620586    26.3    87   64.4   76099     87        15.4       96.3
+Argyllve   damage               117014  Elemental Blast             4682881    18.6    31   35.5  151061     20        14.5       74.1
+Argyllve   damage  pet 221177   447419  Lava Burst                  4110720    16.3   206  100.0   19955
+Argyllve   damage               285452  Lava Burst                  2711948    10.8    46  100.0   58955
+Argyllve   damage               120588  Elemental Blast Overload    1454277     5.8    17   52.9   85546
+Argyllve   damage               188389  Flame Shock                 1408851     5.6   178   47.2    7915                0.0       18.5
+Argyllve   damage                45284  Lightning Bolt Overload     1370224     5.4    98   57.1   13982
+Argyllve   damage               285466  Lava Burst Overload          802628     3.2    42  100.0   19110
+Argyllve   damage  pet 221177   465717  Elemental Blast              478398     1.9    28   35.7   17086
+Argyllve   damage               170379  Earthen Rage                 406384     1.6    84   54.8    4838
+Joelve     damage              1259790  Unstable Affliction         3758260    22.5   146   30.1   25742     39        16.7      100.0
+Joelve     damage               445474  Wither                      2676202    16.0   185   42.7   14466
+Joelve     damage                  980  Agony                       2597719    15.6   171   32.7   15191     14         9.6       85.7
+Joelve     damage              1278047  Wrath of Nathreza           1898592    11.4    16   25.0  118662                0.0       42.9
+Joelve     damage               445736  Blackened Soul              1642356     9.8    89   30.3   18453
+Joelve     damage                  686  Shadow Bolt                 1429391     8.6    67   31.3   21334     68         0.0       14.3
+Joelve     damage                48181  Haunt                       1352767     8.1    10   50.0  135277     11         9.8      100.0
+Joelve     damage              1257065  Dark Harvest                 654748     3.9    12   33.3   54562                0.0       28.6
+Joelve     damage              1261153  Malefic Grasp                314239     1.9    20   20.0   15712      6         0.0       14.3
+Joelve     damage               446285  Malevolence                  170618     1.0     3    0.0   56873
+Gunnarve   damage               383328  Final Verdict               3748518    22.4    59   35.6   63534     59        18.7       98.1
+Gunnarve   damage               431380  Dawnlight                   2896159    17.3   135   41.5   21453
+Gunnarve   damage              1306923  Divine Arbiter              2544024    15.2    19   52.6  133896                0.0       40.7
+Gunnarve   damage               408385  Crusading Strikes           1945229    11.6   115   40.0   16915                8.4       77.8
+Gunnarve   damage                20271  Judgment                    1028290     6.1    24   37.5   42845     20         0.0        1.9
+Gunnarve   damage                24275  Hammer of Wrath              977313     5.8    15   53.3   65154     13         0.0        9.3
+Gunnarve   damage               184575  Blade of Justice             926027     5.5    37   35.1   25028     37        14.2       92.6
+Gunnarve   damage                53385  Divine Storm                 871570     5.2    26   38.5   33522     18         0.0        7.4
+Gunnarve   damage               383346  Expurgation                  842075     5.0    89   21.3    9462     41
+Gunnarve   damage              1260251  Execution Sentence           339623     2.0     6   50.0   56604
+Korbanve   damage                  585  Smite                       1258637    37.5    83   16.9   15164     83        11.3      100.0
+Korbanve   damage                47666  Penance                     1064378    31.7   122   20.5    8724
+Korbanve   damage               447448  Entropic Rift                484581    14.4   172   19.8    2817    172
+Korbanve   damage                 8092  Mind Blast                   472880    14.1    10   20.0   47288     10         0.0       37.5
+Korbanve   damage                  589  Shadow Word: Pain             80247     2.4    29   27.6    2767      6         8.5       75.0
+Korbanve   absorb              1253593  Void Shield                 2703625    71.2    97    0.0   27872      6        20.7      100.0
+Korbanve   absorb                   17  Power Word: Shield           661745    17.4    21    0.0   31512     22         0.0       12.5
+Korbanve   heal                 194509  Power Word: Radiance         418247    11.0    55   43.6    7604     11         3.1       50.0
+Korbanve   heal                  81751  Atonement                     15760     0.4   173    0.0      91    191        25.1      100.0
+Korbanve   heal                  47750  Penance                           0     0.0     6   66.7       0
+Elrondve   damage                    0  Melee                       1094242    28.3   169   36.1    6475
+Elrondve   damage               389860  Sigil of Spite               595502    15.4     6   66.7   99250      3
+Elrondve   damage               228478  Soul Cleave                  585668    15.1    47   31.9   12461
+Elrondve   damage               225919  Fracture                     376420     9.7    51   25.5    7381
+Elrondve   damage               225921  Fracture                     357581     9.2    51   21.6    7011
+Elrondve   damage               258922  Immolation Aura              331011     8.6   147   42.9    2252
+Elrondve   damage               212105  Fel Devastation              230961     6.0    55   43.6    4199
+Elrondve   damage               204598  Sigil of Flame               167508     4.3    30   30.0    5584      6
+Elrondve   damage               213243  Felblade                      70742     1.8     9   11.1    7860
+Elrondve   damage               346665  Throw Glaive                  28973     0.7    14   50.0    2070
+Keelorve   damage              1246949  Shatter                     8009512    53.3   512   39.6   15644               24.0       94.4
+Keelorve   damage               228600  Glacial Spike               2953686    19.7    17   17.6  173746
+Keelorve   damage               228598  Ice Lance                   2144554    14.3   125   23.2   17156
+Keelorve   damage               205021  Ray of Frost                1746504    11.6    23   13.0   75935      4        11.8       66.7
+Keelorve   damage               190357  Blizzard                     162419     1.1    23   26.1    7062     22         0.0        5.6
+Maddoxve   damage                86392  Main Gauche                 3301627    29.5   217   42.4   15215               13.0      100.0
+Maddoxve   damage                 2098  Dispatch                    2423276    21.6    58   41.4   41781     58         9.8       66.7
+Maddoxve   damage                    0  Melee                       1997240    17.8   258   46.9    7741
+Maddoxve   damage               185763  Pistol Shot                 1876135    16.8   114   60.5   16457     38         0.0       33.3
+Maddoxve   damage               193315  Sinister Strike              635462     5.7    63   42.9   10087     63
+Maddoxve   damage               315341  Between the Eyes             469718     4.2     5   60.0   93944      5        11.4      100.0
+Maddoxve   damage               197834  Sinister Strike              380335     3.4    38   39.5   10009
+Maddoxve   damage                 8680  Wound Poison                 115764     1.0   192   34.9     603
+Benesve    damage               383328  Final Verdict               3703164    22.6    59   37.3   62765     59        18.7       98.1
+Benesve    damage               431380  Dawnlight                   2722131    16.6   135   32.6   20164
+Benesve    damage              1306923  Divine Arbiter              2174631    13.3    18   33.3  120813                0.0       40.7
+Benesve    damage               408385  Crusading Strikes           1932004    11.8   114   40.4   16947                8.4       77.8
+Benesve    damage                24275  Hammer of Wrath             1068628     6.5    16   56.2   66789     16         0.0        9.3
+Benesve    damage                53385  Divine Storm                 972653     5.9    26   46.2   37410     18         0.0        7.4
+Benesve    damage               184575  Blade of Justice             965398     5.9    37   43.2   26092     37        14.2       92.6
+Benesve    damage                20271  Judgment                     946935     5.8    23   30.4   41171     19         0.0        1.9
+Benesve    damage               383346  Expurgation                  892161     5.5    85   35.3   10496     38
+Benesve    damage               255937  Wake of Ashes                224535     1.4     6   66.7   37422      6         0.0        1.9
+Gregoryve  damage               185358  Arcane Shot                 2862166    20.7    58   55.2   49348     58         9.4       75.9
+Gregoryve  damage                19434  Aimed Shot                  2781073    20.1    24   66.7  115878     24        18.8       96.6
+Gregoryve  damage                   75  Auto Shot                   2113189    15.3    71   69.0   29763      4         0.0       37.9
+Gregoryve  damage               257045  Rapid Fire                  2084159    15.0   130   52.3   16032    130        13.4      100.0
+Gregoryve  damage               212431  Explosive Shot              1383654    10.0    30   60.0   46122      6        12.1       86.2
+Gregoryve  damage                56641  Steady Shot                  972304     7.0    22   50.0   44196     23
+Gregoryve  damage               269576  Master Marksman              709711     5.1    38    0.0   18677    151         0.0       31.0
+Gregoryve  damage                53351  Kill Shot                    469156     3.4     3  100.0  156385      4
+Gregoryve  damage               257620  Multi-Shot                   261101     1.9    12   25.0   21758      5         0.0        3.4
+Gregoryve  damage  pet 42717     17253  Bite                         123800     0.9    41   48.8    3020     46
+
+Deaths
+no rows
+
+Encounter notes (boss script lines, raid cooldowns)
+t     key           value  text
+0:00  cooldown    80353.0  Wgmageve (dps) Time Warp
+0:00  cooldown    42650.0  Morgrenve (dps) Army of the Dead
+0:00  cooldown   123904.0  Andersve (dps) Invoke Xuen, the White Tiger
+0:00  cooldown    19574.0  Kevynve (dps) Bestial Wrath
+0:00  cooldown   107574.0  Wgwarrve (dps) Avatar
+0:00  cooldown   102560.0  Wgdruidve (dps) Incarnation: Chosen of Elune
+0:00  cooldown   102560.0  Sarsamve (dps) Incarnation: Chosen of Elune
+0:00  cooldown   446035.0  Wgwarrve (dps) Bladestorm
+0:00  cooldown   443028.0  Andersve (dps) Celestial Conduit
+0:01  cooldown  1250646.0  Wghuntve (dps) Takedown
+0:04  cooldown    79206.0  Argyllve (dps) Spiritwalker's Grace
+0:07  cooldown   370553.0  Kozalve (dps) Tip the Scales
+0:07  cooldown     1719.0  Hrwarrve (dps) Recklessness
+0:17  cooldown   446035.0  Hrwarrve (dps) Bladestorm
+0:18  cooldown   107574.0  Halseyve (tank) Avatar
+0:24  cooldown    31884.0  Gunnarve (dps) Avenging Wrath
+0:25  cooldown    31884.0  Benesve (dps) Avenging Wrath
+0:27  cooldown   357210.0  Kozalve (dps) Deep Breath
+0:30  cooldown    98008.0  Agdemve (healer) Spirit Link Totem
+0:30  cooldown    19574.0  Kevynve (dps) Bestial Wrath
+0:32  cooldown   365350.0  Wgmageve (dps) Arcane Surge
+0:36  cooldown    31821.0  Fanleyve (healer) Aura Mastery
+0:37  cooldown     1719.0  Hrwarrve (dps) Recklessness
+0:45  cooldown  1249625.0  Andersve (dps) Zenith
+0:59  cooldown    51690.0  Maddoxve (dps) Killing Spree
+1:00  cooldown    19574.0  Kevynve (dps) Bestial Wrath
+1:08  cooldown   388615.0  Jaysonve (healer) Restoral
+1:13  cooldown   107574.0  Halseyve (tank) Avatar
+1:15  cooldown   363534.0  Zenetve (healer) Rewind
+1:19  cooldown     1719.0  Hrwarrve (dps) Recklessness
+1:23  cooldown    31884.0  Fanleyve (healer) Avenging Wrath
+1:24  cooldown    13750.0  Maddoxve (dps) Adrenaline Rush
+1:24  cooldown    31884.0  Gunnarve (dps) Avenging Wrath
+1:25  cooldown    31884.0  Benesve (dps) Avenging Wrath
+1:25  cooldown   288613.0  Gregoryve (dps) Trueshot
+1:28  cooldown   205180.0  Joelve (dps) Summon Darkglare
+1:29  cooldown   114050.0  Argyllve (dps) Ascendance
+1:30  cooldown   107574.0  Wgwarrve (dps) Avatar
+1:30  cooldown   123904.0  Andersve (dps) Invoke Xuen, the White Tiger
+1:30  cooldown    19574.0  Kevynve (dps) Bestial Wrath
+1:30  cooldown    42650.0  Morgrenve (dps) Army of the Dead
+1:30  cooldown   205180.0  Yvesve (dps) Summon Darkglare
+1:31  cooldown   446035.0  Wgwarrve (dps) Bladestorm
+1:31  cooldown   443028.0  Andersve (dps) Celestial Conduit
+1:32  cooldown  1250646.0  Wghuntve (dps) Takedown
+1:37  cooldown   375087.0  Kozalve (dps) Dragonrage
+1:45  cooldown   102560.0  Wgdruidve (dps) Incarnation: Chosen of Elune
+1:45  cooldown   102560.0  Sarsamve (dps) Incarnation: Chosen of Elune
+1:50  cooldown   357210.0  Kozalve (dps) Deep Breath
+1:52  cooldown   446035.0  Hrwarrve (dps) Bladestorm
+1:58  cooldown     1719.0  Hrwarrve (dps) Recklessness
+2:00  cooldown    19574.0  Kevynve (dps) Bestial Wrath
+2:08  cooldown   365350.0  Wgmageve (dps) Arcane Surge
+2:09  cooldown   107574.0  Halseyve (tank) Avatar
+2:15  cooldown  1249625.0  Andersve (dps) Zenith
+2:24  cooldown   370553.0  Kozalve (dps) Tip the Scales
+2:24  cooldown    31884.0  Gunnarve (dps) Avenging Wrath
+2:25  cooldown    31884.0  Benesve (dps) Avenging Wrath
+2:30  cooldown    19574.0  Kevynve (dps) Bestial Wrath
+2:32  cooldown   322109.0  Andersve (dps) Touch of Death
+2:38  cooldown     1719.0  Hrwarrve (dps) Recklessness
+
+Encounter note counts
+key        n
+cooldown  61
+
+Targets
+ entry  name            max_health  health_lost  damage_all  damage_players  players%  all/lost  killed
+259181  Vashnik          315440608    315439286   315439286       315439286     100.0       1.0       1
+260905  Burning Venom      2803929      2803929     2803929         2803929     100.0       1.0       1
+260905  Burning Venom      2803929      2803929     2803929         2803929     100.0       1.0       1
+260905  Burning Venom      2803929      2803929     2803929         2803929     100.0       1.0       1
+260905  Burning Venom      2803929      2803929     2803929         2803929     100.0       1.0       1
+259408  Clotting Venom     1482087      1482087     1482087         1482087     100.0       1.0       1
+259408  Clotting Venom     1482087      1482087     1482087         1482087     100.0       1.0       1
+261679  Clotting Venom      555782       555782      555782          555782     100.0       1.0       1
+261679  Clotting Venom      555782       555782      555782          555782     100.0       1.0       1
+
+check: health lost over the targets 330730740, damage_all 330730740, damage_players 330730740; player damage rows (amount only, absorbs and overkill excluded) 330730740
+reference: Warcraft Logs encounter 3455 difficulty 1, 30 kill fights; 2 live queries, 94 cached; 1.0 points
+(times PST (America/Los_Angeles; --utc for UTC); the rows: tools/telemetry/telemetry i1709 encounter 6 --json)
