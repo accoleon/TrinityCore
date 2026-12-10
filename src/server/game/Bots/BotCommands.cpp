@@ -29,6 +29,7 @@ EndScriptData */
 #include "AreaTrigger.h"
 #include "AreaTriggerDataStore.h"
 #include "BotDungeonMgr.h"
+#include "BotEncounter.h"
 #include "BotGuideMgr.h"
 #include "BotRouter.h"
 #include "BotGuideCondition.h"
@@ -705,6 +706,7 @@ public:
             { "lootscale", HandleBotsLootScaleCommand, rbac::RBAC_PERM_COMMAND_BOTS_SCALING, Console::Yes },
             { "dungeon", HandleBotsDungeonCommand, rbac::RBAC_PERM_COMMAND_BOTS_DUNGEON, Console::Yes },
             { "navlinks", HandleBotsNavLinksCommand, rbac::RBAC_PERM_COMMAND_BOTS_NAVLINKS, Console::Yes },
+            { "encounter", HandleBotsEncounterCommand, rbac::RBAC_PERM_COMMAND_BOTS_NAVLINKS, Console::Yes },
             { "give", HandleBotsGiveCommand, rbac::RBAC_PERM_COMMAND_BOTS_GIVE, Console::Yes },
             { "rest", HandleBotsRestCommand, rbac::RBAC_PERM_COMMAND_BOTS_REST, Console::Yes },
             { "aura", HandleBotsAuraCommand, rbac::RBAC_PERM_COMMAND_BOTS_AURA, Console::Yes },
@@ -2762,6 +2764,24 @@ public:
             decisions += Trinity::StringFormat("{}{} {}", decisions.empty() ? "" : "; ", entry.first, entry.second);
 
         handler->PSendSysMessage("By decision: %s", decisions.c_str());
+        return true;
+    }
+
+    /// `.bots encounter [dump]` - every encounter policy the bots fight by, field by field.
+    static bool HandleBotsEncounterCommand(ChatHandler* handler, Optional<std::string_view> what)
+    {
+        std::string_view const subcommand = what ? *what : "dump";
+        if (!StringEqualI(subcommand, "dump"))
+        {
+            handler->SendSysMessage("Usage: .bots encounter [dump]");
+            handler->SetSentErrorMessage(true);
+            return false;
+        }
+        std::vector<BotEncounter::Policy> const& policies = BotEncounter::Policies();
+        handler->PSendSysMessage("%u encounter policies", uint32(policies.size()));
+        for (BotEncounter::Policy const& policy : policies)
+            for (std::string const& line : BotEncounter::DumpPolicy(policy))
+                handler->SendSysMessage(line);
         return true;
     }
 

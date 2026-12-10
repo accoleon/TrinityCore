@@ -19,6 +19,7 @@
 #define TRINITYCORE_BOT_ENCOUNTER_H
 
 #include "Define.h"
+#include <string>
 #include <vector>
 
 class Creature;
@@ -181,6 +182,11 @@ namespace BotEncounter
         std::vector<TacticRule> Tactics;
     };
 
+    /// Every loaded policy, in load order (`ActivePolicy` answers the first whose boss is engaged).
+    std::vector<Policy> const& Policies();
+    /// The policy as text, one line per rule, every field and float at full precision (`.bots encounter dump`).
+    std::vector<std::string> DumpPolicy(Policy const& policy);
+
     /// The no-go disk of the encounter engaged near `bot`: its centre (the boss's home) and radius. False when none.
     struct NoGo
     {
@@ -241,6 +247,8 @@ namespace BotEncounter
 
     /// The verb's name in the `tactic` field of a cast event.
     char const* TacticName(Tactic verb);
+    /// The selector's name.
+    char const* TacticTargetName(TacticTarget target);
     /// The bot's role bit (`TacticRole`).
     uint8 TacticRoleOf(Player* bot);
     /// The spells `bot`'s class and spec answer `verb` with, in the order they are tried (the bot may not know them).
