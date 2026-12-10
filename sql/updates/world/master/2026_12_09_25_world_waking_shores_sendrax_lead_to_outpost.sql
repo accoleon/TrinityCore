@@ -1,8 +1,8 @@
--- Reporting for Duty (65760): Sendrax (193363) at Wingrest Embassy offers "Lead me to Dragonheart Outpost." while the
--- quest is incomplete and her escort has not started. The option makes the player cast Reporting for Duty (376603):
--- it summons the walking Sendrax (191807) and credits Kill Credit: Start Escort (193423).
+-- Reporting for Duty: Sendrax at Wingrest Embassy offers "Lead me to Dragonheart Outpost." while the quest is
+-- incomplete and her escort has not started. The option makes the player cast Reporting for Duty: it summons the
+-- walking Sendrax and gives the Start Escort kill credit.
 -- The summoned Sendrax follows the player and leaves after five minutes; the quest completes when Commander
--- Lethanak (186584) at the outpost sees the player.
+-- Lethanak at the outpost sees the player.
 -- The spawn sits in phase 0; the greeting text is the default gossip text.
 
 DELETE FROM `creature` WHERE `guid` = 99816700;
@@ -22,7 +22,7 @@ DELETE FROM `gossip_menu_option` WHERE `MenuID` = 28684;
 INSERT INTO `gossip_menu_option` (`MenuID`, `GossipOptionID`, `OptionID`, `OptionNpc`, `OptionText`, `OptionBroadcastTextID`, `ActionMenuID`, `VerifiedBuild`) VALUES
 (28684, 55900, 0, 0, 'Lead me to Dragonheart Outpost.', 0, 0, 0);
 
--- The option while 65760 is incomplete and Kill Credit: Start Escort (objective 429426) is not yet given.
+-- The option shows while the quest is incomplete and the Start Escort credit is not yet given.
 DELETE FROM `conditions` WHERE `SourceTypeOrReferenceId` = 15 AND `SourceGroup` = 28684 AND `SourceEntry` = 0;
 INSERT INTO `conditions` (`SourceTypeOrReferenceId`, `SourceGroup`, `SourceEntry`, `SourceId`, `ElseGroup`, `ConditionTypeOrReference`, `ConditionTarget`, `ConditionValue1`, `ConditionValue2`, `ConditionValue3`, `NegativeCondition`, `Comment`) VALUES
 (15, 28684, 0, 0, 0, 47, 0, 65760, 8, 0, 0, 'Sendrax - show "Lead me to Dragonheart Outpost." while Reporting for Duty is incomplete'),
