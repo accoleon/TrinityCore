@@ -2810,7 +2810,8 @@ private:
 // heals him 2% a second; Zul'jan can be attacked, is held at 1 health and Ghastly Regeneration heals him 2% a second while
 // doubling his damage taken. Stage Three starts both bosses from the health the Intermission left them and Soulbound
 // shares their damage: what one takes is also dealt to the other, until both are dead. Timed abilities run from the
-// stage's start.
+// stage's start. In raid finder the stage timelines are those of the retail raid finder kills: Malacrass stands dormant
+// for the first 8.2 s of Stage Two, and each cast starts at its retail completion time less its cast time.
 struct boss_coiled_altar : public VenomousAbyssBossAI
 {
     boss_coiled_altar(Creature* creature) : VenomousAbyssBossAI(creature) { }
@@ -2847,8 +2848,11 @@ struct boss_coiled_altar : public VenomousAbyssBossAI
         EVENT_WIPE_CHECK,
         EVENT_DELUGE_IMPACT,
         EVENT_SEVER_RESOLVE,
-        EVENT_SOUL_FRAGMENTS
+        EVENT_SOUL_FRAGMENTS,
+        EVENT_MALACRASS_WAKES
     };
+
+    bool RaidFinder() const { return me->GetMap()->IsLFR(); }
 
     bool IsZuljan() const { return me->GetEntry() == BOSS_ZULJAN; }
 
@@ -2872,6 +2876,7 @@ struct boss_coiled_altar : public VenomousAbyssBossAI
         _dreadmarchCount = 0;
         _gloombombCount = 0;
         _venomfangs = 0;
+        _severs = 0;
         for (uint32 spellId : { SPELL_DREADFUL_PRESENCE, SPELL_DEATHGUARD, SPELL_SOULBINDING, SPELL_GHASTLY_REGENERATION, SPELL_GHASTLY_REGENERATION_AURA,
                  SPELL_FANGS_OF_THE_COILED_ALTAR, SPELL_DEFILEMENT, SPELL_SOULBOUND })
             me->RemoveAurasDueToSpell(spellId);
@@ -2958,12 +2963,13 @@ struct boss_coiled_altar : public VenomousAbyssBossAI
         if (!IsZuljan())
             return;
 
+        bool const lfr = RaidFinder();
         events.ScheduleEvent(EVENT_FANGS, 0ms);
-        events.ScheduleEvent(EVENT_TOXIC_DELUGE, 2s);
-        events.ScheduleEvent(EVENT_AXEGRINDER, 12s);
-        events.ScheduleEvent(EVENT_SEVER, 20s);
-        events.ScheduleEvent(EVENT_VENOMFANG, 28s);
-        events.ScheduleEvent(EVENT_GUILLOTINE, 42s);
+        events.ScheduleEvent(EVENT_TOXIC_DELUGE, lfr ? 2400ms : 2000ms);
+        events.ScheduleEvent(EVENT_AXEGRINDER, lfr ? 14100ms : 12000ms);
+        events.ScheduleEvent(EVENT_SEVER, lfr ? 23500ms : 20000ms);
+        events.ScheduleEvent(EVENT_VENOMFANG, lfr ? 32900ms : 28000ms);
+        events.ScheduleEvent(EVENT_GUILLOTINE, lfr ? 45900ms : 42000ms);
         _delugeCount = 1;
     }
 
@@ -3060,7 +3066,8 @@ struct boss_coiled_altar : public VenomousAbyssBossAI
         LogStageChange(STAGE_TWO);
         events.Reset();
         RuptureVenoms([](Creature const*) { return true; }, "Zul'jan falls");
-        summons.DespawnAll();
+        // The Axegrinders spin on to the end of their own life.
+        summons.DespawnEntry(NPC_COALESCED_VENOM);
         SetDormant(true);
         if (Creature* malacrass = Partner(); malacrass && malacrass->IsAIEnabled())
             malacrass->AI()->DoAction(ACTION_STAGE_TWO);
@@ -3070,16 +3077,30 @@ struct boss_coiled_altar : public VenomousAbyssBossAI
     {
         LogStageChange(STAGE_TWO);
         events.Reset();
+        if (RaidFinder())
+        {
+            DoZoneInCombat(me);
+            events.ScheduleEvent(EVENT_MALACRASS_WAKES, 8200ms);
+            return;
+        }
+        WakeMalacrass(0ms);
+    }
+
+    // Malacrass rises to fight: `delay` shifts his Stage Two timeline from the stage's start.
+    void WakeMalacrass(Milliseconds delay)
+    {
+        LogEncounter(me, DATA_COILED_ALTAR, Trinity::StringFormat("{} ({}) wakes", me->GetName(), me->GetEntry()));
+        bool const lfr = RaidFinder();
         SetDormant(false);
         DoZoneInCombat(me);
         if (Unit* victim = SelectTarget(SelectTargetMethod::MaxThreat, 0))
             AttackStart(victim);
         Cast(SPELL_DREADFUL_PRESENCE, me, true);
-        events.ScheduleEvent(EVENT_DREAD_BOLT, 1500ms);
-        events.ScheduleEvent(EVENT_DREADMARCH, 6s);
-        events.ScheduleEvent(EVENT_GLOOMBOMB, 20s);
-        events.ScheduleEvent(EVENT_SOUL_SEVER, 32500ms);
-        events.ScheduleEvent(EVENT_ETERNAL_NIGHTFALL, 70s);
+        events.ScheduleEvent(EVENT_DREAD_BOLT, lfr ? 10300ms - delay : 1500ms);
+        events.ScheduleEvent(EVENT_DREADMARCH, lfr ? 14200ms - delay : 6000ms);
+        events.ScheduleEvent(EVENT_GLOOMBOMB, lfr ? 31800ms - delay : 20000ms);
+        events.ScheduleEvent(EVENT_SOUL_SEVER, lfr ? 45900ms - delay : 32500ms);
+        events.ScheduleEvent(EVENT_ETERNAL_NIGHTFALL, lfr ? 78000ms - delay : 70000ms);
         _dreadmarchCount = 1;
         _gloombombCount = 1;
     }
@@ -3118,9 +3139,10 @@ struct boss_coiled_altar : public VenomousAbyssBossAI
             AttackStart(victim);
         if (IsZuljan())
         {
-            events.ScheduleEvent(EVENT_DEFILEMENT, 0ms);
-            events.ScheduleEvent(EVENT_TOXIC_DELUGE, 2s);
-            events.ScheduleEvent(EVENT_BLIGHTED_SEVER, 29s);
+            bool const lfr = RaidFinder();
+            events.ScheduleEvent(EVENT_DEFILEMENT, lfr ? 2600ms : 0ms);
+            events.ScheduleEvent(EVENT_TOXIC_DELUGE, lfr ? 4600ms : 2000ms);
+            events.ScheduleEvent(EVENT_BLIGHTED_SEVER, lfr ? 31700ms : 29000ms);
             _delugeCount = 1;
         }
         else
@@ -3207,9 +3229,9 @@ struct boss_coiled_altar : public VenomousAbyssBossAI
                         BotHazard::NotePendingImpact(me, pos.GetPositionX(), pos.GetPositionY(), 4.0f, SPELL_TOXIC_DELUGE_IMPACT, 2000);
                     }
                     events.ScheduleEvent(EVENT_DELUGE_IMPACT, 2s);
-                    // A second Deluge follows the first: 43 s later in Stage One, 41 s in Stage Three.
+                    // A second Deluge follows the first: 43 s later in Stage One (49.3 s in raid finder), 41 s in Stage Three.
                     if (_delugeCount++ == 1)
-                        events.ScheduleEvent(EVENT_TOXIC_DELUGE, _stage == STAGE_ONE ? 41s : 39s);
+                        events.ScheduleEvent(EVENT_TOXIC_DELUGE, _stage != STAGE_ONE ? 39000ms : RaidFinder() ? 49300ms : 41000ms);
                     break;
                 }
                 case EVENT_DELUGE_IMPACT:
@@ -3235,8 +3257,9 @@ struct boss_coiled_altar : public VenomousAbyssBossAI
                 case EVENT_SEVER:
                     Cast(SPELL_SEVER, TankTarget(), false);
                     events.ScheduleEvent(EVENT_SEVER_RESOLVE, 3s);
-                    // 17 s after the first, then every 17 s while Stage One lasts.
-                    events.ScheduleEvent(EVENT_SEVER, 17s);
+                    // 17 s after the first, then every 17 s while Stage One lasts; in raid finder 20 s after the first, then
+                    // every 24.7 s.
+                    events.ScheduleEvent(EVENT_SEVER, !RaidFinder() ? 17000ms : _severs++ == 0 ? 20000ms : 24700ms);
                     break;
                 case EVENT_VENOMFANG:
                 {
@@ -3311,6 +3334,9 @@ struct boss_coiled_altar : public VenomousAbyssBossAI
                 case EVENT_SOUL_SEVER:
                     Cast(SPELL_SOUL_SEVER, TankTarget(), false);
                     break;
+                case EVENT_MALACRASS_WAKES:
+                    WakeMalacrass(8200ms);
+                    break;
                 case EVENT_ETERNAL_NIGHTFALL:
                     Cast(SPELL_ETERNAL_NIGHTFALL, me, false);
                     break;
@@ -3347,7 +3373,8 @@ struct boss_coiled_altar : public VenomousAbyssBossAI
             }
         }
 
-        if (!_dormant && !_vessel)
+        // Malacrass fights with his spells alone.
+        if (!_dormant && !_vessel && IsZuljan())
             DoMeleeAttackIfReady();
     }
 
@@ -3366,6 +3393,7 @@ private:
     uint32 _fragmentWaves = 0;
     uint32 _delugeCount = 0;
     uint32 _venomfangs = 0;
+    uint32 _severs = 0;
     uint32 _dreadmarchCount = 0;
     uint32 _gloombombCount = 0;
 };
@@ -3453,11 +3481,12 @@ struct npc_venomous_abyss_timed_add : public ScriptedAI
     }
 
     // The adds players stand on or beside, or kite, but never attack: a Manifestation of Dread chases the player it
-    // fixates and takes no damage.
+    // fixates and takes no damage; an Axegrinder spins its axes through the raid.
     bool Untargetable() const
     {
         switch (me->GetEntry())
         {
+            case NPC_AXEGRINDER:
             case NPC_SPECTRAL_COIL:
             case NPC_COALESCED_VENOM:
             case NPC_SOUL_FRAGMENT:
@@ -3472,7 +3501,7 @@ struct npc_venomous_abyss_timed_add : public ScriptedAI
     {
         switch (me->GetEntry())
         {
-            case NPC_AXEGRINDER: return 40s;
+            case NPC_AXEGRINDER: return 60s;
             case NPC_MANIFESTATION_OF_DREAD: return 60s;
             case NPC_SPECTRAL_COIL: return 9s;
             case NPC_DOOMSCALE_EGG: return 4s;
@@ -3650,7 +3679,8 @@ struct npc_venomous_abyss_timed_add : public ScriptedAI
                 _events.Repeat(step.repeat);
         }
 
-        if (Fights() && UpdateVictim())
+        // An Axegrinder hurts with its spinning axes alone.
+        if (Fights() && UpdateVictim() && me->GetEntry() != NPC_AXEGRINDER)
             DoMeleeAttackIfReady();
     }
 
