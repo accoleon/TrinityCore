@@ -26,6 +26,7 @@
 #include "BotGroupEvent.h"
 #include "AbstractFollower.h"
 #include "BotGuideMgr.h"
+#include "BotHazardMgr.h"
 #include "BotGuideCondition.h"
 #include "BotLfgMgr.h"
 #include "BotQuestMgr.h"
@@ -9591,6 +9592,13 @@ void BotDungeonMgr::ResetHumanLeash(Run& run)
 void BotDungeonMgr::HoldAnchor(Player* bot, bool movementOverridden)
 {
     if (movementOverridden || bot->GetVictim())
+        return;
+
+    // An anchor walking through a hazard liquid keeps walking to its spline's end: stopped in the liquid it would step
+    // back out to the bank it came from (BotAI::UpdateLiquidHazard), and the walk would lead it in again. It holds on
+    // the dry ground at the end; a spline that ends in the liquid is the step-out's.
+    BotHazard::LiquidContact contact;
+    if (!bot->movespline->Finalized() && BotHazard::InHarmfulLiquid(bot, contact))
         return;
 
     if (bot->GetMotionMaster()->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == POINT_MOTION_TYPE)
