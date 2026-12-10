@@ -140,9 +140,6 @@ public:
     /// the structured log's Group rows written outside this manager.
     uint32 GetRunInstanceId(ObjectGuid group) const;
 
-    /// The map of `group`'s driven run, 0 when the group holds none.
-    uint32 GetRunMapId(ObjectGuid group) const;
-
     /// The finder sweep ends `group`'s driven run (`no_human`): latch it and write the run's one
     /// `Group.run.end` row now, with this manager's counts, before the members' departure rows. false = no driven run
     /// for the group (the sweep writes the row itself).

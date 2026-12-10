@@ -1596,82 +1596,6 @@ void BotLfgMgr::PruneStaleAssignments()
     }
 }
 
-void BotLfgMgr::ReleaseVacatedRuns()
-{
-    uint32 const now = getMSTime();
-    uint32 const graceMs = uint32(std::clamp<int32>(sConfigMgr->GetIntDefault("Bot.Dungeon.StuckSeconds", 60), 0, 86400)) * 1000;
-
-    // The seated bots by finder group: the group of a self-queue seat whose member is online and grouped.
-    std::map<ObjectGuid, std::vector<ObjectGuid>> byGroup;
-    for (std::pair<ObjectGuid const, Assignment> const& entry : _assignment)
-    {
-        if (!entry.second.SelfQueue)
-            continue;
-        Player* member = ObjectAccessor::FindConnectedPlayer(entry.first);
-        if (member && member->GetGroup())
-            byGroup[member->GetGroup()->GetGUID()].push_back(entry.first);
-    }
-
-    for (std::map<ObjectGuid, uint32>::iterator it = _vacatedRunSinceMs.begin(); it != _vacatedRunSinceMs.end();)
-        if (!byGroup.count(it->first))
-            it = _vacatedRunSinceMs.erase(it);
-        else
-            ++it;
-    std::erase_if(_enteredRunGroups, [&byGroup](ObjectGuid const& group) { return !byGroup.count(group); });
-
-    for (std::pair<ObjectGuid const, std::vector<ObjectGuid>> const& entry : byGroup)
-    {
-        Group* group = sGroupMgr->GetGroupByGUID(entry.first);
-        uint32 const runMap = group ? GroupDungeonMapOf(sLFGMgr->GetDungeon(entry.first, true)) : 0;
-        if (!runMap)
-        {
-            _vacatedRunSinceMs.erase(entry.first);
-            _enteredRunGroups.erase(entry.first);
-            continue;
-        }
-
-        // The run is vacated when no member of the group stands on its map (a member inside, alive or not, keeps it).
-        bool occupied = false;
-        for (GroupReference const& reference : group->GetMembers())
-        {
-            Player* const member = reference.GetSource();
-            if (member && member->IsInWorld() && member->GetMapId() == runMap)
-            {
-                occupied = true;
-                break;
-            }
-        }
-
-        // A group is only vacated after it stood on the map: before that it is on its way in.
-        if (occupied)
-        {
-            _enteredRunGroups.insert(entry.first);
-            _vacatedRunSinceMs.erase(entry.first);
-            continue;
-        }
-
-        if (!_enteredRunGroups.count(entry.first))
-            continue;
-
-        uint32& since = _vacatedRunSinceMs[entry.first];
-        if (!since)
-        {
-            since = now ? now : 1;
-            continue;
-        }
-
-        if (getMSTimeDiff(since, now) < graceMs)
-            continue;
-
-        _vacatedRunSinceMs.erase(entry.first);
-        _enteredRunGroups.erase(entry.first);
-        std::vector<ObjectGuid> bots = entry.second;
-        BotEvent("Group", "run", "leave").By("framework").UInt("map", runMap).UInt("seats", bots.size())
-            .Str("result", "seats_freed").Str("why", "no member on the run's map").Emit();
-        LeaveDungeonRun(entry.first, bots, "no member of the run stands on its map");
-    }
-}
-
 void BotLfgMgr::CheckHumanDungeonRuns()
 {
     // What is running right now: every real player whose finder state says they
@@ -2234,9 +2158,9 @@ void BotLfgMgr::LeaveDungeonRun(ObjectGuid gguid, std::vector<ObjectGuid> const&
 {
     for (ObjectGuid const& guid : bots)
     {
+        // The group may be gone: removing the members before this one disbanded it. Every listed member still
+        // gives up its seat, and one stranded on the run's map is still sent out.
         Group* group = sGroupMgr->GetGroupByGUID(gguid);
-        if (!group)
-            break;
 
         RestoreAfterLfg(ObjectAccessor::FindConnectedPlayer(guid), guid, why);
         _assignment.erase(guid);
@@ -2262,7 +2186,8 @@ void BotLfgMgr::LeaveDungeonRun(ObjectGuid gguid, std::vector<ObjectGuid> const&
         // only for a member's *own* leave, and this departure is the manager's, not
         // the bot's. The same call teleports the member out of the instance
         // (`LFGMgr::TeleportPlayer(player, true)`) and clears its LFG state.
-        group->RemoveMember(guid, GROUP_REMOVEMETHOD_DEFAULT, ObjectGuid::Empty, why.c_str());
+        if (group)
+            group->RemoveMember(guid, GROUP_REMOVEMETHOD_DEFAULT, ObjectGuid::Empty, why.c_str());
 
         // A teleport the finder started - the roll-out's own way out, which the `RemoveMember`
         // above starts - may still be in flight, and it is left alone: the socket-less session
@@ -2743,10 +2668,9 @@ void BotLfgMgr::QueueRaids()
         return;
     }
 
-    // The raiding pool's seats are kept clean here too: the human sweep that does it for the dungeon half runs only
+    // The raiding pool's seats are kept clean here too: the sweep that does it for the dungeon half runs only
     // with `Bot.Dungeon.Enabled`.
     PruneStaleAssignments();
-    ReleaseVacatedRuns();
 
     // The raid wings share the raiding pool one group at a time, as `QueueParty` shares a dungeon list.
     for (uint32 raidId : raidIds)
@@ -3458,7 +3382,6 @@ void BotLfgMgr::UpdateHumanQueues()
     // without this a party one member short reads as already filled, and the
     // refill the client offers plans nothing.
     PruneStaleAssignments();
-    ReleaseVacatedRuns();
 
     // A bot the release forgot when it entered its group, whose group has since
     // dissolved while the finder handed its queue entry back: nothing owns that
