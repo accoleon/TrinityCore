@@ -1,0 +1,3 @@
+db world "SELECT COUNT(*) FROM spell_script_names WHERE spell_id = 10060 AND ScriptName = 'spell_pri_power_infusion'" == 1
+log "PriestDiscipline: Twins of the Sun Priestess 373466 of Korbanpv: Power Infusion 10060 on .*, and on the priest at 20% haste: applied" >= 1
+log "PriestDiscipline: Twins of the Sun Priestess .*: not applied" == 0
