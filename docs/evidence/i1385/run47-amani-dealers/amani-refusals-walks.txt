@@ -1,0 +1,10 @@
+== run 47 encounter 1
+{'Restless Amani': 211, 'Echo of Jawae': 169, "Nek'zali the Soulcoiler": 11} total 391
+amani->amani swaps 134 attack rows on amani 300
+stand_walk_end on amani 32 short>3yd 20 victim_yd median 41.1 replaced {(True, 20): 24, (True, 8): 7, (False, 8): 1}
+dps_spot on amani by from {'tank_line_end': 17, 'path_lost': 3, 'near': 4, 'path_tank': 2, 'boss_band': 2, 'tank_line': 1}
+== run 43 encounter 3
+{'Restless Amani': 385, 'Echo of Jawae': 144, "Nek'zali the Soulcoiler": 8} total 537
+amani->amani swaps 225 attack rows on amani 349
+stand_walk_end on amani 207 short>3yd 166 victim_yd median 63.6 replaced {(True, 20): 194, (True, 8): 10, (False, 8): 3}
+dps_spot on amani by from {'tank_line_end': 23, 'victim_ring': 15, 'path_lost': 37, 'boss_band': 4, 'path_tank': 2, 'near': 11}
