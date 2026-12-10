@@ -2327,6 +2327,7 @@ void BotAI::NoteHealDone(HealInfo const& healInfo, bool crit, bool periodic)
 
 void BotAI::NoteDamageDone(Unit* attacker, Unit* victim, uint32 amount, uint32 damageType, SpellInfo const* spellInfo, bool killed)
 {
+    sBotRotationMgr->NoteDamageDealt(attacker, victim, amount);
     if (!sBotEventLog->HealAmountsEnabled() || !victim)
         return;
     Player* const bot = CreditedBot(attacker);

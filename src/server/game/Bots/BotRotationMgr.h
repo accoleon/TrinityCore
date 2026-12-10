@@ -448,6 +448,12 @@ public:
     /// Called from `BotAI::NoteHealDone` for a direct heal a bot's own spell landed on any unit; the record lets
     /// `VerifyPendingCasts` verify an area heal cast on the bot itself (Restoral 388615) when the bot is at full health.
     void NoteHealLanded(Player* bot, uint32 spellId, Unit const* target);
+    /// Called from `Unit::DealDamage` (through `BotAI::NoteDamageDone`) for every hit a grouped player or its pet
+    /// lands on a hostile unit: the player's recent damage, a sum that halves every `RECENT_DAMAGE_HALF_LIFE_MS`.
+    void NoteDamageDealt(Unit* attacker, Unit const* victim, uint32 amount);
+    /// The player's recent damage (`NoteDamageDealt`) decayed to now; 0 for a player with none.
+    double RecentDamage(ObjectGuid player) const;
+    static constexpr uint32 RECENT_DAMAGE_HALF_LIFE_MS = 15000;
 
     /// Load (or derive) the persisted rotation override for a bot. Called from
     /// BotMgr::LoginBot before the bot enters the world.
@@ -886,6 +892,11 @@ private:
     /// Guards `_storedRotation`/`_storedStrategy`: read on every tick (shared), written by the GM
     /// commands and the login load (unique).
     mutable std::shared_mutex _storedMutex;
+    /// Guards `_recentDamage`: every grouped player's hits write it from its map thread, and a bot asks it about the
+    /// other members of its group (`top_damage_ally`).
+    mutable std::mutex _recentDamageMutex;
+    struct RecentDamageSum { double Amount = 0.0; uint32 AtMs = 0; };
+    std::unordered_map<ObjectGuid, RecentDamageSum> _recentDamage;
 
     /// The ticking bot's own state (its `BotAI`'s `BotRotationState`), or null when \a bot is
     /// not driven by a `BotAI` (a human, or a bot under a charm AI).
