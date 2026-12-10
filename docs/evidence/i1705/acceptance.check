@@ -1,0 +1,4 @@
+db world "SELECT COUNT(*) FROM creature_template WHERE entry IN (186274,190740,186157) AND faction = 35" == 3
+db world "SELECT COUNT(*) FROM creature_template WHERE entry = 3225 AND faction = 14 AND npcflag = 0 AND npcflag = 0" == 1
+db "SELECT COUNT(*) FROM character_queststatus_rewarded WHERE guid = 91 AND quest = 66079" == 1
+log Bots.log "reward_rejected" == 0

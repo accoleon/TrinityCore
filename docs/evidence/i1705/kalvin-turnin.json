@@ -1,0 +1,75 @@
+[
+ {
+  "id": 3102,
+  "time": "12-09 23:42:30.435",
+  "run": 2,
+  "event": "Guide.step.open",
+  "by": "bot",
+  "attempt": 36,
+  "trip": null,
+  "level": 22,
+  "map": 2444,
+  "x": 1816.1112060546875,
+  "y": 1267.7620849609375,
+  "z": 187.96682739257812,
+  "payload": {
+   "guide": "Leveling Guides\\Dragonflight (10-70)\\Full Zones (Story + Side Quests)\\Intro & The Waking Shores (Full Zone)",
+   "step": 759,
+   "zygor_step": 443,
+   "action": "turnin",
+   "quest_id": 66079,
+   "objective": -1,
+   "npc_id": 0,
+   "npc_name": "Wrathion Awaits",
+   "gameobject_id": 0,
+   "item_id": 0,
+   "from_step": 758,
+   "step_map": 2444,
+   "step_x": 1816.469970703125,
+   "step_y": 1266.6099853515625
+  }
+ },
+ {
+  "id": 3103,
+  "time": "12-09 23:42:30.490",
+  "run": 2,
+  "event": "Guide.quest.turned_in",
+  "by": "bot",
+  "attempt": 36,
+  "trip": null,
+  "level": 22,
+  "map": 2444,
+  "x": 1816.1112060546875,
+  "y": 1267.7620849609375,
+  "z": 187.96682739257812,
+  "payload": {
+   "step": 759,
+   "quest": 66079,
+   "quest_level": 22,
+   "to": "npc",
+   "entry": 186274,
+   "xp": 380,
+   "reward_item": 0
+  }
+ },
+ {
+  "id": 3104,
+  "time": "12-09 23:42:30.490",
+  "run": 2,
+  "event": "Guide.step.done",
+  "by": "bot",
+  "attempt": 36,
+  "trip": null,
+  "level": 22,
+  "map": 2444,
+  "x": 1816.1112060546875,
+  "y": 1267.7620849609375,
+  "z": 187.96682739257812,
+  "payload": {
+   "guide": "Leveling Guides\\Dragonflight (10-70)\\Full Zones (Story + Side Quests)\\Intro & The Waking Shores (Full Zone)",
+   "step": 759,
+   "zygor_step": 443,
+   "ms": 55
+  }
+ }
+]
