@@ -1,0 +1,33 @@
+Yvesdmyb (guid 93): 44071 dps over 180 s from the first dummy hit; 131 casts, 43.7/min
+    entry caster          spell      damage share%  hits crits     mean casts/min
+        0 Yvesdmyb          686     1745468   22.0    87    14    20063     29.00
+        0 Yvesdmyb      1259790     1138186   14.3    88    23    12934      7.00
+        0 Yvesdmyb       449826     1007916   12.7    17     4    59289      0.00
+        0 Yvesdmyb       146739      973759   12.3   175    33     5564      0.00
+        0 Yvesdmyb        48181      946028   11.9    11     1    86003      3.67
+        0 Yvesdmyb          980      881203   11.1   132    17     6676      3.33
+        0 Yvesdmyb      1278047      534316    6.7     6     0    89053      0.00
+        0 Yvesdmyb       450538      284750    3.6   162    29     1758      0.00
+        0 Yvesdmyb       453176      260622    3.3    43     7     6061      0.00
+        0 Yvesdmyb       449801      149910    1.9     4     2    37478      0.00
+        0 Yvesdmyb          172        8341    0.1     1     1     8341      0.33
+     1860 Krakgrave        3716        2236    0.0    84     2       27          
+  pets and summons (all their hits): Krakgrave 1860 0.0%
+  casts without own damage: 104773x1
+  refused: 
+
+Kevyndmyb (guid 94): 33217 dps over 180 s from the first dummy hit; 112 casts, 37.3/min
+    entry caster          spell      damage share%  hits crits     mean casts/min
+        0 Kevyndmyb      217200     1889283   31.6   130    42    14533      4.67
+        0 Kevyndmyb          75     1793207   30.0    76    35    23595      0.00
+    42717 Wolf           321538      632064   10.6    48     0    13168          
+        0 Kevyndmyb      193455      515401    8.6    25     4    20616      8.33
+    42717 Wolf            83381      432000    7.2    28     4    15429          
+    42717 Wolf            17253      351992    5.9    43     3     8186          
+    42717 Wolf           344572      157015    2.6     5     0    31403          
+    42717 Wolf          1264355      112440    1.9    14     1     8031          
+    42717 Wolf           201754       95735    1.6    13     0     7364          
+  pets and summons (all their hits): Wolf 42717 29.8%
+  casts without own damage: 34026x31, 136x18, 1264359x18, 19574x6
+  refused: 185358 (-> 193455):SPELL_FAILED_NO_POWERx33, 34026:SPELL_FAILED_NO_POWERx17, 1264359:SPELL_FAILED_NO_POWERx15
+
