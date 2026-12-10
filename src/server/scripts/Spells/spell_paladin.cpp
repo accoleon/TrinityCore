@@ -5558,7 +5558,8 @@ class spell_pal_group_heal_cap : public SpellScript
 // 406646 - Templar Strikes (procs on Templar Strike 407480 only)
 // 406157 - Judge, Jury and Executioner (procs on Execution Sentence 343527 only)
 // 1263920 - Born in Sunlight (procs on Avenging Wrath 31884 / 454351 and Crusade 231895 only)
-// 431460 - Dawnlight (procs on Wake of Ashes 255937, Holy Prism 114165 and Barrier of Faith 148039 only)
+// 431460 - Dawnlight (procs on Holy Prism 114165 and Barrier of Faith 148039 only; Wake of Ashes and Divine Toll apply
+//          Dawnlight through ApplyDawnlightCharges)
 // The DB2 proc of each has no class mask: without this check it procs on every melee ability or every cast.
 class spell_pal_proc_from_spells : public AuraScript
 {
@@ -5642,6 +5643,29 @@ class spell_pal_will_of_the_dawn : public AuraScript
     {
         DoCheckEffectProc += AuraCheckEffectProcFn(spell_pal_will_of_the_dawn::CheckProc, EFFECT_2, SPELL_AURA_PROC_TRIGGER_SPELL);
         AfterEffectProc += AuraEffectProcFn(spell_pal_will_of_the_dawn::AfterProc, EFFECT_2, SPELL_AURA_PROC_TRIGGER_SPELL);
+    }
+};
+
+// 406647 - Templar Slash
+// Casting Templar Slash ends Templar Strikes 406648, the override that turns Templar Strike into Templar Slash: one Slash
+// per Templar Strike.
+class spell_pal_templar_slash : public SpellScript
+{
+    static constexpr uint32 SPELL_PALADIN_TEMPLAR_STRIKES_OVERRIDE = 406648;
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_PALADIN_TEMPLAR_STRIKES_OVERRIDE });
+    }
+
+    void HandleAfterCast() const
+    {
+        GetCaster()->RemoveAurasDueToSpell(SPELL_PALADIN_TEMPLAR_STRIKES_OVERRIDE);
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_pal_templar_slash::HandleAfterCast);
     }
 };
 
@@ -5773,7 +5797,8 @@ void AddSC_paladin_spell_scripts()
     RegisterSpellScriptWithArgs(spell_pal_proc_from_spells, "spell_pal_templar_strikes_proc", std::vector<uint32>{ 407480 });
     RegisterSpellScriptWithArgs(spell_pal_proc_from_spells, "spell_pal_judge_jury_and_executioner_proc", std::vector<uint32>{ 343527 });
     RegisterSpellScriptWithArgs(spell_pal_proc_from_spells, "spell_pal_born_in_sunlight_proc", std::vector<uint32>{ 31884, 454351, 231895 });
-    RegisterSpellScriptWithArgs(spell_pal_proc_from_spells, "spell_pal_dawnlight_proc", std::vector<uint32>{ 255937, 114165, 148039 });
+    RegisterSpellScriptWithArgs(spell_pal_proc_from_spells, "spell_pal_dawnlight_proc", std::vector<uint32>{ 114165, 148039 });
     RegisterSpellScript(spell_pal_rush_of_light);
     RegisterSpellScript(spell_pal_will_of_the_dawn);
+    RegisterSpellScript(spell_pal_templar_slash);
 }
