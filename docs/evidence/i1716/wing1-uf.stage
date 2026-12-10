@@ -1,0 +1,25 @@
+# Kevynue could not log in (shares game account 109 with Fanleyue, the item 1715 defect): the same bot under the suffix uf.
+defaults
+  level 90
+  goal raiding  # intended: the raid finder forms the raid (Bot.Raid.Enabled, Bot.Raid.DungeonId 3316), no party block
+
+bot Kevynuf human male hunter beastmastery  # gear: XnJRVFZy4vYm68zx fight 7, item level 328
+  spec beastmastery
+  gear
+    head=,id=271492,bonus_id=13334/13692/6652/13696/13698/12846,enchant_id=8017
+    neck=,id=268265,bonus_id=6652/13668/13334/13987/12854,gem_id=240983/240892
+    shoulder=,id=271490,bonus_id=12846/6652/13694/13697/1574,enchant_id=8001
+    back=,id=271487,bonus_id=12846/6652/13440/1574
+    chest=,id=271495,bonus_id=13334/6652/13846/13690/13698/12854,enchant_id=7987
+    shirt=,id=268274
+    wrist=,id=268217,bonus_id=40/13696/13662/13335/12854
+    hands=,id=271493,bonus_id=6652/13440/13691/13697/12846
+    waist=,id=244581,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8791/13836/13696,gem_id=240892
+    legs=,id=271491,bonus_id=13334/6652/13693/13698/12854,enchant_id=8159
+    feet=,id=244577,bonus_id=12214/13667/12497/13751/14001/8960/12384/8791/13836,enchant_id=7993
+    finger1=,id=273792,bonus_id=13440/6652/13668/12699/12846,enchant_id=7967,gem_id=240898
+    finger2=,id=272149,bonus_id=6652/13668/12846,enchant_id=7967,gem_id=240898
+    trinket1=,id=270175,bonus_id=42/13334/12854
+    trinket2=,id=270165,bonus_id=6652/13334/12854
+    main_hand=,id=268207,bonus_id=6652/13334/13708/12854,enchant_id=8689
+

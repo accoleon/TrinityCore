@@ -1,0 +1,16 @@
+before: Survival from the first window (binary before the Survival scripts), the others from the second (Survival scripts
+only); after: Survival and Beast Mastery scripts. Every bot sat on the same Raider's Training Dummy, 180 s from its first hit.
+The first window ran low for every bot (Fury 108 k vs 152-159 k later), so the Survival before is also shown against its peers.
+
+spec                     before    after  change Nekzali_med after/med TwinFangs_ref after/ref
+Hunter-Survival           35276    47936    1.36      163850      0.29        169169      0.28
+DeathKnight-Unholy        27908    27250    0.98       91144      0.30        151487      0.18
+Hunter-BeastMastery       58175    72032    1.24      115178      0.63        176475      0.41
+Hunter-Marksmanship       72238    75232    1.04       72244      1.04        183489      0.41
+Warrior-Arms              86109    77069    0.90      129444      0.60        284092      0.27
+Druid-Balance             63433    59167    0.93      111913      0.53        122189      0.48
+Monk-Windwalker          100426    93515    0.93      145307      0.64        227765      0.41
+Warrior-Fury             152161   159336    1.05       66716      2.39         92984      1.71
+Paladin-Retribution       66881    68787    1.03       97979      0.70        170275      0.40
+
+Survival against the unchanged specs: the first window is 0.86 of the second for the unchanged specs (median); Survival before scaled to the second window 41015, after 47936 (1.17).
