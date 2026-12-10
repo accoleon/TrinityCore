@@ -2350,7 +2350,26 @@ struct at_dk_death_and_decay : AreaTriggerAI
 
 namespace DeathbringerReapersMark
 {
-    static constexpr uint32 Explosion = 436304;
+    static constexpr uint32 Explosion          = 436304;
+    static constexpr uint32 ExterminateTalent  = 441378; // effect 2: Obliterates empowered after the mark explodes
+    static constexpr uint32 ExterminateBuff    = 441416;
+    static constexpr uint32 ExterminateFirst   = 441424;
+    static constexpr uint32 ExterminateSecond  = 441426;
+    static constexpr uint32 MarkGrantsSet      = 1265855; // effect 0: Exterminate stacks from casting Reaper's Mark
+
+    static void GrantExterminate(Unit* caster, int32 stacks)
+    {
+        if (stacks <= 0)
+            return;
+        if (Aura* buff = caster->GetAura(ExterminateBuff, caster->GetGUID()))
+        {
+            buff->ModStackAmount(stacks);
+            return;
+        }
+        caster->CastSpell(caster, ExterminateBuff, TRIGGERED_FULL_MASK);
+        if (Aura* buff = caster->GetAura(ExterminateBuff, caster->GetGUID()))
+            buff->SetStackAmount(uint8(std::min<int32>(stacks, buff->GetSpellInfo()->StackAmount)));
+    }
 }
 
 // 434765 - Reaper's Mark (on the marked enemy)
@@ -2403,6 +2422,8 @@ class spell_dk_reapers_mark_aura : public AuraScript
             .TriggerFlags = TRIGGERED_FULL_MASK,
             .CustomArg = int32(GetStackAmount())
         });
+        if (AuraEffect const* exterminate = caster->GetAuraEffect(DeathbringerReapersMark::ExterminateTalent, EFFECT_2))
+            DeathbringerReapersMark::GrantExterminate(caster, exterminate->GetAmountAsInt());
     }
 
     void Register() override
@@ -2413,6 +2434,22 @@ class spell_dk_reapers_mark_aura : public AuraScript
     }
 
     bool _exploded = false;
+};
+
+// 441424 - Exterminate, 441426 - Exterminate: effect 0 is Blood's damage, effect 1 the other specs'
+class spell_dk_deathbringer_spec_damage : public SpellScript
+{
+    void FilterEffect(SpellEffIndex effIndex)
+    {
+        bool const blood = GetCaster()->HasAura(SPELL_DK_BLOOD);
+        if ((effIndex == EFFECT_0) != blood)
+            PreventHitDefaultEffect(effIndex);
+    }
+
+    void Register() override
+    {
+        OnEffectLaunchTarget += SpellEffectFn(spell_dk_deathbringer_spec_damage::FilterEffect, EFFECT_ALL, SPELL_EFFECT_SCHOOL_DAMAGE);
+    }
 };
 
 // 436304 - Reaper's Mark (explosion): the spec's effect, times the mark's stacks
@@ -2438,10 +2475,78 @@ class spell_dk_reapers_mark_explosion : public SpellScript
     }
 };
 
+// 439843 - Reaper's Mark: the class set grants Exterminate stacks on cast
+class spell_dk_reapers_mark_exterminate : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ DeathbringerReapersMark::ExterminateBuff });
+    }
+
+    void HandleAfterCast() const
+    {
+        if (AuraEffect const* set = GetCaster()->GetAuraEffect(DeathbringerReapersMark::MarkGrantsSet, EFFECT_0))
+            DeathbringerReapersMark::GrantExterminate(GetCaster(), set->GetAmountAsInt());
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_dk_reapers_mark_exterminate::HandleAfterCast);
+    }
+};
+
+// 49020 - Obliterate: an Exterminate stack calls the two scythes on the target
+class spell_dk_obliterate_exterminate : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ DeathbringerReapersMark::ExterminateBuff, DeathbringerReapersMark::ExterminateFirst,
+            DeathbringerReapersMark::ExterminateSecond });
+    }
+
+    void HandleAfterCast() const
+    {
+        Unit* caster = GetCaster();
+        Aura* buff = caster->GetAura(DeathbringerReapersMark::ExterminateBuff, caster->GetGUID());
+        Unit* target = GetExplTargetUnit();
+        if (!buff || !target)
+            return;
+        for (uint32 scythe : { DeathbringerReapersMark::ExterminateFirst, DeathbringerReapersMark::ExterminateSecond })
+            caster->CastSpell(target, scythe, CastSpellExtraArgsInit{
+                .TriggerFlags = TRIGGERED_FULL_MASK,
+                .TriggeringSpell = GetSpell()
+            });
+        buff->ModStackAmount(-1);
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_dk_obliterate_exterminate::HandleAfterCast);
+    }
+};
+
+// 441416 - Exterminate (buff): Obliterate consumes the stacks (spell_dk_obliterate_exterminate), not the aura's own proc
+class spell_dk_exterminate_buff : public AuraScript
+{
+    bool CheckProc(ProcEventInfo& /*eventInfo*/)
+    {
+        return false;
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_dk_exterminate_buff::CheckProc);
+    }
+};
+
 void AddSC_deathknight_spell_scripts()
 {
     RegisterSpellScript(spell_dk_reapers_mark_aura);
     RegisterSpellScript(spell_dk_reapers_mark_explosion);
+    RegisterSpellScript(spell_dk_reapers_mark_exterminate);
+    RegisterSpellScript(spell_dk_obliterate_exterminate);
+    RegisterSpellScript(spell_dk_exterminate_buff);
+    RegisterSpellScript(spell_dk_deathbringer_spec_damage);
     RegisterSpellScript(spell_dk_advantage_t10_4p);
     RegisterSpellScript(spell_dk_anti_magic_shell);
     RegisterSpellScriptWithArgs(spell_dk_apply_bone_shield, "spell_dk_marrowrend_apply_bone_shield", EFFECT_2);

@@ -3371,9 +3371,11 @@ class spell_dh_void_ray : public AuraScript
 
     void HandleEffectPeriodic(AuraEffect const* aurEff) const
     {
+        // in Void Metamorphosis the beam no longer consumes Fury
         if (Unit* caster = GetCaster())
             caster->CastSpell(nullptr, SPELL_DH_VOID_RAY_DAMAGE, CastSpellExtraArgsInit{
-                .TriggerFlags = TRIGGERED_IGNORE_CAST_IN_PROGRESS | TRIGGERED_DONT_REPORT_CAST_ERROR,
+                .TriggerFlags = TRIGGERED_IGNORE_CAST_IN_PROGRESS | TRIGGERED_DONT_REPORT_CAST_ERROR
+                    | (caster->HasAura(SPELL_DH_VOID_METAMORPHOSIS_BUFF) ? TRIGGERED_IGNORE_POWER_COST : TRIGGERED_NONE),
                 .TriggeringAura = aurEff
             });
     }
