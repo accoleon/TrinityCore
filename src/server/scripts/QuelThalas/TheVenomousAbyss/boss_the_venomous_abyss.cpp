@@ -3728,12 +3728,13 @@ struct npc_venomous_abyss_timed_add : public ScriptedAI
     }
 
     // The adds players stand on or beside, or kite, but never attack: a Manifestation of Dread chases the player it
-    // fixates and takes no damage; an Axegrinder spins its axes through the raid.
+    // fixates and takes no damage; an Axegrinder spins its axes through the raid; a Doomscale Egg hatches its Warden.
     bool Untargetable() const
     {
         switch (me->GetEntry())
         {
             case NPC_AXEGRINDER:
+            case NPC_DOOMSCALE_EGG:
             case NPC_SPECTRAL_COIL:
             case NPC_COALESCED_VENOM:
             case NPC_SOUL_FRAGMENT:
@@ -3784,6 +3785,9 @@ struct npc_venomous_abyss_timed_add : public ScriptedAI
         // Not attackable, yet not immune to players: an add immune to players cannot hit them with its own spells.
         if (Untargetable())
             me->SetUnitFlag(UNIT_FLAG_NON_ATTACKABLE);
+        // Raid Finder: a Weakened Doomscale rises with 40% of its health.
+        if (me->GetEntry() == NPC_WEAKENED_DOOMSCALE && me->GetMap()->IsLFR())
+            me->SetHealth(std::max<uint64>(me->CountPctFromMaxHealth(40), 1));
         if (me->GetEntry() == NPC_SOUL_FRAGMENT)
         {
             me->SetWalk(true);
@@ -3970,14 +3974,14 @@ void MarkWaveStretch(Unit* caster, CausticWaveRun const& run, float from, float 
                 SPELL_CAUSTIC_WAVES_DAMAGE, leadMs + uint32((d - run.Front) / CausticWaveSpeed * 1000.0f) + CausticWaveStepMs);
 }
 
-// The lanes, from the caster toward players other than its tank, chosen CausticWaveWarningMs before the cast ends; the
-// first second of each is marked at once.
+// The lanes, from the caster's body (its bounding radius: its melee reaches far past it) toward players other than its
+// tank, chosen CausticWaveWarningMs before the cast ends; the first second of each is marked at once.
 CausticWaveRun StartCausticWaves(Unit* caster)
 {
     CausticWaveRun run;
     run.X = caster->GetPositionX();
     run.Y = caster->GetPositionY();
-    run.Front = caster->GetCombatReach();
+    run.Front = caster->GetBoundingRadius();
     for (Player* player : RandomPlayers(caster, CausticWaveLanes, caster->GetVictim()))
         run.Angles.push_back(caster->GetAbsoluteAngle(player));
     run.Hit.resize(run.Angles.size());
@@ -4019,6 +4023,12 @@ bool AdvanceCausticWaves(Unit* caster, uint32 bossId, CausticWaveRun& run)
 // Ula'tek rises at 170 s for Stage Three. Ula'tek fights from where she lies, rooted like her tail Gore Rattle: a chase takes
 // her onto the raised slab south of her spawn, above a tank she then cannot reach, and a raid creature that cannot reach
 // its victim evades every attack without ever resetting.
+// Raid Finder runs the stages of the Warcraft Logs raid finder kills instead: Stage One to 157 s (the first Rage of the
+// Shackled at 130 s exposes the Venomous Heart, which this script does not raise: the shared pool takes the raid's damage
+// through Ula'tek until Stage Two); Stage Two dives Ula'tek and Gore Rattle for 75 s while the Doomscale Wardens and the
+// Weakened Doomscales fight, then Ula'tek surfaces alone and casts the second Rage of the Shackled 113.9 s into the
+// stage; at 20% health the Intermission dives her for 54.4 s (Call of the Serpent, three Spectral Coils), and Stage
+// Three runs to the kill.
 struct boss_ulatek : public VenomousAbyssBossAI
 {
     boss_ulatek(Creature* creature) : VenomousAbyssBossAI(creature) { }
@@ -4027,7 +4037,8 @@ struct boss_ulatek : public VenomousAbyssBossAI
     {
         STAGE_ONE = 1,
         STAGE_TWO,
-        STAGE_THREE
+        STAGE_THREE,
+        STAGE_INTERMISSION
     };
 
     enum Events : uint32
@@ -4045,7 +4056,10 @@ struct boss_ulatek : public VenomousAbyssBossAI
         EVENT_CAUSTIC_WAVES_HIT,
         EVENT_NECROTIC_VAPORS_STACK,
         EVENT_CAUSTIC_WAVES_START,
-        EVENT_SYNC_HEALTH
+        EVENT_SYNC_HEALTH,
+        EVENT_SURFACE,
+        EVENT_INTERMISSION_CHECK,
+        EVENT_INTERMISSION
     };
 
     static char const* StageName(uint8 stage)
@@ -4055,6 +4069,7 @@ struct boss_ulatek : public VenomousAbyssBossAI
             case STAGE_ONE: return "Stage One";
             case STAGE_TWO: return "Stage Two";
             case STAGE_THREE: return "Stage Three";
+            case STAGE_INTERMISSION: return "Intermission";
             default: return "?";
         }
     }
@@ -4065,6 +4080,8 @@ struct boss_ulatek : public VenomousAbyssBossAI
         KeepPoolFromRegenerating();
         _stage = STAGE_ONE;
         _callCount = 0;
+        _rages = 0;
+        _goreRetired = false;
         SetDormant(false);
         me->SetControlled(true, UNIT_STATE_ROOT);
     }
@@ -4094,7 +4111,7 @@ struct boss_ulatek : public VenomousAbyssBossAI
         {
             if (!creature)
                 continue;
-            if (dormant)
+            if (dormant || (creature != me && _goreRetired))
                 creature->SetUnitFlag(UNIT_FLAG_NON_ATTACKABLE_2);
             else
                 creature->RemoveUnitFlag(UNIT_FLAG_NON_ATTACKABLE_2);
@@ -4122,8 +4139,21 @@ struct boss_ulatek : public VenomousAbyssBossAI
     {
         VenomousAbyssBossAI::JustEngagedWith(who);
         LogStageChange(STAGE_ONE);
-        // Necrotic Vapors fill the room from the pull; Rage of the Shackled stirs the pool for a second stack.
+        // Necrotic Vapors fill the room from the pull; the first Rage of the Shackled stirs the pool for a second stack.
         Cast(SPELL_NECROTIC_VAPORS, me, true);
+        events.ScheduleEvent(EVENT_SYNC_HEALTH, 1s);
+        if (RaidFinder())
+        {
+            // The raid finder kills' completion times less each cast time.
+            events.ScheduleEvent(EVENT_MOTHERS_WRATH, 10s);
+            events.ScheduleEvent(EVENT_MOTHERS_WRATH, 70s);
+            events.ScheduleEvent(EVENT_CAUSTIC_WAVES, 40s);
+            events.ScheduleEvent(EVENT_CAUSTIC_WAVES, 85s);
+            events.ScheduleEvent(EVENT_CALL_OF_THE_SERPENT, 60s);
+            events.ScheduleEvent(EVENT_RAGE_OF_THE_SHACKLED, 130s);
+            events.ScheduleEvent(EVENT_STAGE_TWO, 157s);
+            return;
+        }
         events.ScheduleEvent(EVENT_MOTHERS_WRATH, 10s);
         events.ScheduleEvent(EVENT_MOTHERS_WRATH, 72s);
         events.ScheduleEvent(EVENT_CAUSTIC_WAVES, 42s);
@@ -4135,8 +4165,11 @@ struct boss_ulatek : public VenomousAbyssBossAI
         events.ScheduleEvent(EVENT_WEAKENED_DOOMSCALE, 200s);
         events.ScheduleEvent(EVENT_MOTHERS_WRATH, 239s);
         events.ScheduleEvent(EVENT_CALL_FINAL, 291500ms);
-        events.ScheduleEvent(EVENT_SYNC_HEALTH, 1s);
     }
+
+    bool RaidFinder() const { return me->GetMap()->IsLFR(); }
+
+    Creature* GoreRattle() const { return instance->GetCreature(DATA_CREATURE_GORE_RATTLE); }
 
     void EnterEvadeMode(EvadeReason why) override
     {
@@ -4211,17 +4244,67 @@ struct boss_ulatek : public VenomousAbyssBossAI
                     break;
                 case EVENT_CALL_FINAL:
                     Cast(SPELL_CALL_OF_THE_SERPENT_FINAL, me, true);
+                    if (RaidFinder())
+                    {
+                        // The Blightscale Clutches the Intermission raised begin their Writhing Gestation.
+                        std::list<Creature*> clutches;
+                        me->GetCreatureListWithEntryInGrid(clutches, NPC_BLIGHTSCALE_CLUTCH, 100.0f);
+                        for (Creature* clutch : clutches)
+                            if (clutch->IsAlive() && clutch->IsAIEnabled())
+                                clutch->AI()->DoAction(ACTION_EMPOWER);
+                    }
                     break;
                 case EVENT_RAGE_OF_THE_SHACKLED:
                     Cast(SPELL_RAGE_OF_THE_SHACKLED, me, false);
-                    events.ScheduleEvent(EVENT_STAGE_TWO, 6500ms);
-                    events.ScheduleEvent(EVENT_NECROTIC_VAPORS_STACK, 9s);
+                    if (!RaidFinder())
+                        events.ScheduleEvent(EVENT_STAGE_TWO, 6500ms);
+                    if (++_rages == 1)
+                        events.ScheduleEvent(EVENT_NECROTIC_VAPORS_STACK, 9s);
                     break;
                 case EVENT_STAGE_TWO:
                     LogStageChange(STAGE_TWO);
+                    if (RaidFinder())
+                    {
+                        // Gore Rattle sinks for good: Ula'tek surfaces alone.
+                        _goreRetired = true;
+                        if (Creature* gore = GoreRattle(); gore && gore->IsAIEnabled())
+                            gore->AI()->DoAction(ACTION_STAGE_TWO);
+                        events.ScheduleEvent(EVENT_WEAKENED_DOOMSCALE, 46s);
+                        events.ScheduleEvent(EVENT_SURFACE, 75s);
+                        events.ScheduleEvent(EVENT_RAGE_OF_THE_SHACKLED, 113900ms);
+                    }
                     SetDormant(true);
                     SummonRing(NPC_DOOMSCALE_EGG, 2, 8.0f, 16.0f);
                     events.ScheduleEvent(EVENT_WIPE_CHECK, 1s);
+                    break;
+                case EVENT_SURFACE:
+                    SetDormant(false);
+                    events.CancelEvent(EVENT_WIPE_CHECK);
+                    if (Unit* victim = SelectTarget(SelectTargetMethod::MaxThreat, 0))
+                        AttackStart(victim);
+                    events.ScheduleEvent(EVENT_INTERMISSION_CHECK, 250ms);
+                    break;
+                case EVENT_INTERMISSION_CHECK:
+                    if (me->GetHealthPct() > 20.0f)
+                    {
+                        events.Repeat(250ms);
+                        break;
+                    }
+                    LogStageChange(STAGE_INTERMISSION);
+                    SetDormant(true);
+                    events.CancelEvent(EVENT_RAGE_OF_THE_SHACKLED);
+                    events.ScheduleEvent(EVENT_WIPE_CHECK, 1s);
+                    events.ScheduleEvent(EVENT_INTERMISSION, 0ms);
+                    events.ScheduleEvent(EVENT_STAGE_THREE, 54400ms);
+                    if (Creature* gore = GoreRattle(); gore && gore->IsAIEnabled())
+                        gore->AI()->DoAction(ACTION_INTERMISSION);
+                    break;
+                case EVENT_INTERMISSION:
+                    // Call of the Serpent raises the Blightscale Clutches that Stage Three wakes.
+                    if (DelayWhileCasting(eventId))
+                        break;
+                    Cast(SPELL_CALL_OF_THE_SERPENT_CAST, me, false);
+                    events.ScheduleEvent(EVENT_CALL_SUMMON, 4s);
                     break;
                 case EVENT_STAGE_THREE:
                     LogStageChange(STAGE_THREE);
@@ -4229,6 +4312,11 @@ struct boss_ulatek : public VenomousAbyssBossAI
                     events.CancelEvent(EVENT_WIPE_CHECK);
                     if (Unit* victim = SelectTarget(SelectTargetMethod::MaxThreat, 0))
                         AttackStart(victim);
+                    if (RaidFinder())
+                    {
+                        events.ScheduleEvent(EVENT_CALL_FINAL, 7400ms);
+                        events.ScheduleEvent(EVENT_MOTHERS_WRATH, 8400ms);
+                    }
                     break;
                 case EVENT_WEAKENED_DOOMSCALE:
                     SummonRing(NPC_WEAKENED_DOOMSCALE, 2, 6.0f, 12.0f);
@@ -4258,13 +4346,16 @@ struct boss_ulatek : public VenomousAbyssBossAI
 private:
     uint8 _stage = STAGE_ONE;
     bool _dormant = false;
+    bool _goreRetired = false;
     uint32 _callCount = 0;
+    uint32 _rages = 0;
     CausticWaveRun _waves;
 };
 
 // 259555 - Gore Rattle (DungeonEncounter 3492): Ula'tek's tail, rooted where it lies. Spectral Coils 20 s, 104 s and 274 s
 // (two Spectral Coils, three the third time), Mephitic Thrash 35 s and 76 s above Raid Finder, Caustic Waves 42 s and 84 s;
-// Rattler Slam when no player is within melee range.
+// Rattler Slam when no player is within melee range. Raid Finder: Caustic Waves 40 s and 85 s; Gore Rattle sinks for good
+// at Stage Two, and the Intermission raises three Spectral Coils 13.8, 23.5 and 32 s into it.
 struct boss_gore_rattle : public VenomousAbyssBossAI
 {
     boss_gore_rattle(Creature* creature) : VenomousAbyssBossAI(creature) { }
@@ -4286,6 +4377,8 @@ struct boss_gore_rattle : public VenomousAbyssBossAI
         _idleSeconds = 0;
         _slamCooldown = 0;
         _coilCasts = 0;
+        _retired = false;
+        me->SetReactState(REACT_AGGRESSIVE);
         KeepPoolFromRegenerating();
         me->SetControlled(true, UNIT_STATE_ROOT);
     }
@@ -4299,6 +4392,15 @@ struct boss_gore_rattle : public VenomousAbyssBossAI
     {
         VenomousAbyssBossAI::JustEngagedWith(who);
         LogStage(me, DATA_ULATEK, "pull", "Stage One");
+        events.ScheduleEvent(EVENT_MELEE_CHECK, 1s);
+        if (me->GetMap()->IsLFR())
+        {
+            events.ScheduleEvent(EVENT_SPECTRAL_COILS, 20s);
+            events.ScheduleEvent(EVENT_SPECTRAL_COILS, 104s);
+            events.ScheduleEvent(EVENT_CAUSTIC_WAVES, 40s);
+            events.ScheduleEvent(EVENT_CAUSTIC_WAVES, 85s);
+            return;
+        }
         events.ScheduleEvent(EVENT_SPECTRAL_COILS, 20s);
         events.ScheduleEvent(EVENT_SPECTRAL_COILS, 104s);
         events.ScheduleEvent(EVENT_SPECTRAL_COILS, 274s);
@@ -4310,7 +4412,25 @@ struct boss_gore_rattle : public VenomousAbyssBossAI
         }
         events.ScheduleEvent(EVENT_CAUSTIC_WAVES, 42s);
         events.ScheduleEvent(EVENT_CAUSTIC_WAVES, 84s);
-        events.ScheduleEvent(EVENT_MELEE_CHECK, 1s);
+    }
+
+    void DoAction(int32 action) override
+    {
+        if (action == ACTION_STAGE_TWO)
+        {
+            // Sunk for the rest of the fight: no melee, no Rattler Slam.
+            _retired = true;
+            events.CancelEvent(EVENT_MELEE_CHECK);
+            me->AttackStop();
+            me->SetReactState(REACT_PASSIVE);
+        }
+        else if (action == ACTION_INTERMISSION)
+        {
+            _coilsLeft = 0;
+            events.ScheduleEvent(EVENT_SPECTRAL_COILS_SUMMON, 13800ms);
+            events.ScheduleEvent(EVENT_SPECTRAL_COILS_SUMMON, 23500ms);
+            events.ScheduleEvent(EVENT_SPECTRAL_COILS_SUMMON, 32s);
+        }
     }
 
     void UpdateAI(uint32 diff) override
@@ -4398,10 +4518,12 @@ struct boss_gore_rattle : public VenomousAbyssBossAI
             }
         }
 
-        DoMeleeAttackIfReady();
+        if (!_retired)
+            DoMeleeAttackIfReady();
     }
 
 private:
+    bool _retired = false;
     uint32 _idleSeconds = 0;
     uint32 _slamCooldown = 0;
     uint32 _coilCasts = 0;
