@@ -1,0 +1,38 @@
+encounter 1: damage to Restless Amani 3045859
+role        share%  retail%
+ranged        45.6     46.2
+melee         21.4     24.3
+pet/other     30.3     13.1
+tank           2.2      5.4
+healer         0.4      2.8
+
+per player (name, role, share%)
+  Morgrenva      pet/other   27.8
+  Kevynva        ranged      25.6
+  Gregoryva      ranged      20.0
+  Wgwarrva       melee        7.6
+  Wghuntva       melee        5.3
+  Hrwarrva       melee        4.9
+  Morgrenva      melee        2.6
+  Elrondva       tank         2.0
+  Yvesva         pet/other    2.0
+  Maddoxva       melee        0.7
+  Wghuntva       pet/other    0.5
+  Fanleyva       healer       0.4
+  Andersva       melee        0.4
+  Halseyva       tank         0.1
+  Kozalva        ranged       0.0
+  Yvesva         ranged       0.0
+
+crowd control cast at Restless Amani (rotation cast_verified / cast_unverified rows with an Amani target)
+  Chains of Ice          Morgrenva      cast_verified    3
+  Curse of Exhaustion    Joelva         cast_verified    4
+  Curse of Exhaustion    Yvesva         cast_verified    8
+  Entangling Roots       Sarsamva       cast_verified    14
+  Entangling Roots       Wgdruidva      cast_verified    6
+  Hammer of Justice      Gunnarva       cast_verified    1
+  Hamstring              Hrwarrva       cast_verified    2
+  Hamstring              Wgwarrva       cast_verified    1
+  Storm Bolt             Hrwarrva       cast_verified    3
+  Storm Bolt             Wgwarrva       cast_verified    2
+per spell: {'Chains of Ice': 3, 'Curse of Exhaustion': 12, 'Entangling Roots': 20, 'Hammer of Justice': 1, 'Hamstring': 3, 'Storm Bolt': 5}

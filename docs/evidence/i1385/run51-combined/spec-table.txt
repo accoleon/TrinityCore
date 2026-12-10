@@ -1,0 +1,52 @@
+pull-encounter-1.txt
+spec                    role      n  mean dps  ref dps  vs_ref  dps lost
+Monk-Windwalker         dps       1     32893   145307    0.23    112414
+DeathKnight-Unholy      dps       1     20994    70591    0.30     49597
+DemonHunter-Vengeance   tank      1     16326    51393    0.32     35067
+Hunter-Survival         dps       1     25153    71765    0.35     46612
+Warrior-Arms            dps       1     40391   109893    0.37     69502
+Evoker-Devastation      dps       1     39319   103898    0.38     64579
+Rogue-Outlaw            dps       1     28025    72941    0.38     44916
+Shaman-Elemental        dps       1     71065   169454    0.42     98389
+Warrior-Protection      tank      1     30635    69859    0.44     39224
+Paladin-Holy            healer    1      5266    11299    0.47      6033
+Hunter-BeastMastery     dps       1     53912   107545    0.50     53633
+Mage-Arcane             dps       1     73213   141517    0.52     68304
+Paladin-Retribution     dps       2     48966    89894    0.54     81857
+Priest-Discipline       healer    1      9688    15550    0.62      5862
+Warlock-Affliction      dps       2     65964    99834    0.66     67739
+Hunter-Marksmanship     dps       1     61489    89149    0.69     27660
+Monk-Mistweaver         healer    1     11502    15326    0.75      3824
+Evoker-Preservation     healer    1      8197     9335    0.88      1138
+Druid-Balance           dps       2     63580    61377    1.04     -4406
+Mage-Frost              dps       1     74266    65500    1.13     -8766
+Warrior-Fury            dps       1    108782    68831    1.58    -39951
+Shaman-Restoration      healer    1     30652    17050    1.80    -13602
+top 3 lost (damage dealers): [('Monk-Windwalker', 112414), ('Shaman-Elemental', 98389), ('Paladin-Retribution', 81857)]
+
+pull-encounter-2.txt
+spec                    role      n  mean dps  ref dps  vs_ref  dps lost
+DemonHunter-Vengeance   tank      1     15686    51393    0.31     35707
+Evoker-Devastation      dps       1     44052   103898    0.42     59846
+Hunter-BeastMastery     dps       1     50373   107545    0.47     57172
+Warrior-Arms            dps       1     51286   109893    0.47     58607
+Hunter-Survival         dps       1     35172    71765    0.49     36593
+Monk-Windwalker         dps       1     71037   145307    0.49     74270
+Warrior-Protection      tank      1     34683    69859    0.50     35176
+DeathKnight-Unholy      dps       1     41152    70591    0.58     29439
+Shaman-Elemental        dps       1     98606   169454    0.58     70848
+Mage-Arcane             dps       1     99283   141517    0.70     42234
+Rogue-Outlaw            dps       1     52382    72941    0.72     20559
+Warlock-Affliction      dps       2     71926    99834    0.72     55817
+Paladin-Holy            healer    1      8450    11299    0.75      2849
+Monk-Mistweaver         healer    1     12759    15326    0.83      2567
+Hunter-Marksmanship     dps       1     75793    89149    0.85     13356
+Priest-Discipline       healer    1     13939    15550    0.90      1611
+Druid-Balance           dps       2     56543    61377    0.92      9668
+Paladin-Retribution     dps       2     87078    89894    0.97      5631
+Mage-Frost              dps       1     72566    65500    1.11     -7066
+Warrior-Fury            dps       1    121919    68831    1.77    -53088
+Evoker-Preservation     healer    1     18680     9335    2.00     -9345
+Shaman-Restoration      healer    1     41575    17050    2.44    -24525
+top 3 lost (damage dealers): [('Monk-Windwalker', 74270), ('Shaman-Elemental', 70848), ('Evoker-Devastation', 59846)]
+
