@@ -60,6 +60,7 @@
 #include "PathGenerator.h"
 #include "Pet.h"
 #include "Player.h"
+#include "Spell.h"
 #include "SpellInfo.h"
 #include "SpellMgr.h"
 #include "StringFormat.h"
@@ -8237,6 +8238,70 @@ float BotDungeonMgr::EnemyAreaRadius(SpellInfo const* spell, WorldObject* caster
     return radius;
 }
 
+namespace
+{
+// A spell that is never prepared: it loads the spell's scripts and runs their area target filter on a candidate list.
+class BotAreaSelectProbe : public Spell
+{
+public:
+    BotAreaSelectProbe(Unit* caster, SpellInfo const* info, Unit* explicitTarget) : Spell(caster, info, TRIGGERED_FULL_MASK)
+    {
+        SpellCastTargets targets;
+        if (explicitTarget)
+            targets.SetUnitTarget(explicitTarget);
+        InitExplicitTargets(targets);
+        LoadScripts();
+    }
+
+    bool Keeps(Unit* candidate, SpellEffIndex effIndex, SpellImplicitTargetInfo const& target)
+    {
+        std::list<WorldObject*> list{ candidate };
+        CallScriptObjectAreaTargetSelectHandlers(list, effIndex, target);
+        return !list.empty();
+    }
+};
+}
+
+bool BotDungeonMgr::AreaSelects(Unit* caster, SpellInfo const* spell, Unit* explicitTarget, Unit* candidate)
+{
+    if (!caster || !spell || !candidate || !caster->IsInWorld())
+        return true;
+    bool anyArea = false;
+    bool selected = false;
+    auto const scan = [&](SpellInfo const* info, auto const& self, bool followTriggers) -> void
+    {
+        std::unique_ptr<BotAreaSelectProbe> probe;
+        bool const scripted = [&] { SpellScriptsBounds const b = sObjectMgr->GetSpellScriptsBounds(info->Id); return b.first != b.second; }();
+        for (SpellEffectInfo const& effect : info->GetEffects())
+        {
+            if (selected || !effect.IsEffect())
+                continue;
+            if (followTriggers && effect.TriggerSpell && effect.TriggerSpell != info->Id
+                && (effect.IsEffect(SPELL_EFFECT_TRIGGER_SPELL) || effect.IsAura(SPELL_AURA_PERIODIC_TRIGGER_SPELL)
+                    || effect.IsAura(SPELL_AURA_PERIODIC_TRIGGER_SPELL_WITH_VALUE)))
+                if (SpellInfo const* const triggered = sSpellMgr->GetSpellInfo(effect.TriggerSpell, info->Difficulty))
+                    self(triggered, self, false);
+            for (SpellTargetIndex index : { SpellTargetIndex::TargetA, SpellTargetIndex::TargetB })
+            {
+                SpellImplicitTargetInfo const& target = index == SpellTargetIndex::TargetA ? effect.TargetA : effect.TargetB;
+                if (selected || target.GetSelectionCategory() != TARGET_SELECT_CATEGORY_AREA || target.GetCheckType() != TARGET_CHECK_ENEMY)
+                    continue;
+                anyArea = true;
+                if (!scripted)
+                {
+                    selected = true;
+                    continue;
+                }
+                if (!probe)
+                    probe = std::make_unique<BotAreaSelectProbe>(caster, info, explicitTarget);
+                selected = probe->Keeps(candidate, effect.EffectIndex, target);
+            }
+        }
+    };
+    scan(spell, scan, true);
+    return selected || !anyArea;
+}
+
 bool BotDungeonMgr::PetAreaAllowed(Unit* pet, SpellInfo const* spell, Unit const* target)
 {
     if (!pet || !spell || !pet->IsInWorld() || !pet->GetMap() || !pet->GetMap()->IsDungeon())
@@ -8249,7 +8314,8 @@ bool BotDungeonMgr::PetAreaAllowed(Unit* pet, SpellInfo const* spell, Unit const
     if (radius <= 0.0f)
         return true;
     Unit const* const centre = centred || !target ? pet : target;
-    return AreaOpenAllowed(owner, centre->GetPositionX(), centre->GetPositionY(), centre->GetPositionZ(), radius, "pet_area", spell->Id);
+    return AreaOpenAllowed(owner, centre->GetPositionX(), centre->GetPositionY(), centre->GetPositionZ(), radius, "pet_area", spell->Id, true,
+        pet, const_cast<Unit*>(target));
 }
 
 void BotDungeonMgr::NoteOpenHit(WorldObject* caster, Unit* victim, SpellInfo const* spell, uint32 missCondition)
@@ -8294,7 +8360,8 @@ void BotDungeonMgr::NoteOpenHit(WorldObject* caster, Unit* victim, SpellInfo con
         .UInt("pull_n", run.Pulls).UInt("pack", uint32(run.Pack.size())).Emit();
 }
 
-bool BotDungeonMgr::AreaOpenAllowed(Player* bot, float x, float y, float z, float radius, char const* kind, uint32 spellId, bool log)
+bool BotDungeonMgr::AreaOpenAllowed(Player* bot, float x, float y, float z, float radius, char const* kind, uint32 spellId, bool log,
+    Unit* caster, Unit* explicitTarget)
 {
     if (!bot || radius <= 0.0f || !bot->GetMap() || !bot->GetMap()->IsDungeon())
         return true;
@@ -8337,6 +8404,8 @@ bool BotDungeonMgr::AreaOpenAllowed(Player* bot, float x, float y, float z, floa
         if (creature->GetExactDist(x, y, z) > radius + creature->GetCombatReach() + BOT_DUNGEON_AREA_OPEN_MARGIN)
             continue;
         if (std::find(run.Pack.begin(), run.Pack.end(), creature->GetGUID()) != run.Pack.end() || FightsParty(creature, group))
+            continue;
+        if (caster && !AreaSelects(caster, sSpellMgr->GetSpellInfo(spellId, bot->GetMap()->GetDifficultyID()), explicitTarget, creature))
             continue;
         hit = creature;
         break;
