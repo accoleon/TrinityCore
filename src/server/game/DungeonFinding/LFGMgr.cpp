@@ -1085,6 +1085,11 @@ bool LFGMgr::CheckGroupRoles(LfgRolesMap& groles)
     if (groles.empty())
         return false;
 
+    // Each member holds one of the 1/1/3 slots, so a larger map never fits; the recursion below
+    // branches on every hybrid and on a raid-sized map does not end within the freeze detector's limit.
+    if (groles.size() > std::size_t(LFG_TANKS_NEEDED + LFG_HEALERS_NEEDED + LFG_DPS_NEEDED))
+        return false;
+
     uint8 damage = 0;
     uint8 tank = 0;
     uint8 healer = 0;
