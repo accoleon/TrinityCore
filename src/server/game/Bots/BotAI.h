@@ -1465,6 +1465,9 @@ private:
     float _carriedY = 0.0f;
     /// Start of the current death/ghost recovery, 0 when alive.
     uint32 _corpseRecoveryStartMs = 0;
+    /// The graveyard the current graveyard revive teleports the dead bot to; the revive waits for the landing.
+    Optional<WorldLocation> _graveyardRevive;
+    float _graveyardReviveYd = 0.0f;
 
     /// The Combat events' book. `TrackCombat` runs once per update and writes
     /// `Combat.rotation.engage` / `fight_end` and `Combat.death.died` / `revived`.

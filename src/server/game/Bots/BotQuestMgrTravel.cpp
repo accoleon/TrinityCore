@@ -2671,6 +2671,7 @@ bool BotQuestMgr::RewindToWalkInChain(Player* bot, State& state, BotGuideStep co
     state.HasMoveTarget = false;
     state.HazardAvoidCount = 0;
     state.DeathCount = 0;
+    state.OutmatchedDeaths = 0;
     state.RetreatActive = false;
     state.RetreatCount = 0;
     ClearTravelPlan(state);

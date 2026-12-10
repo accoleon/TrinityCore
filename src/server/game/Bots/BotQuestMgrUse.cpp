@@ -7151,6 +7151,7 @@ bool BotQuestMgr::RewindToPrerequisite(Player* bot, State& state, uint32 prereqQ
     state.HasMoveTarget = false;
     state.HazardAvoidCount = 0;
     state.DeathCount = 0;   // a new step starts with a clean death count
+    state.OutmatchedDeaths = 0;
     state.RetreatActive = false;
     state.RetreatCount = 0;
     ClearTravelPlan(state);
@@ -7374,6 +7375,7 @@ bool BotQuestMgr::RewindToQuestObjectives(Player* bot, State& state, uint32 ques
     state.HasMoveTarget = false;
     state.HazardAvoidCount = 0;
     state.DeathCount = 0;   // a new step starts with a clean death count
+    state.OutmatchedDeaths = 0;
     state.RetreatActive = false;
     state.RetreatCount = 0;
     ClearTravelPlan(state);
@@ -7434,6 +7436,7 @@ bool BotQuestMgr::RewindToUnfinishedQuest(Player* bot, State& state)
         state.HasMoveTarget = false;
         state.HazardAvoidCount = 0;
         state.DeathCount = 0;   // a new step starts with a clean death count
+        state.OutmatchedDeaths = 0;
         state.RetreatActive = false;
         state.RetreatCount = 0;
         ClearTravelPlan(state);
