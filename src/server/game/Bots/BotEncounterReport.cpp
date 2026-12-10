@@ -29,6 +29,7 @@
 #include "ObjectAccessor.h"
 #include "Player.h"
 #include "Spell.h"
+#include "SpellAuras.h"
 #include "SpellHistory.h"
 #include "SpellInfo.h"
 #include "StringFormat.h"
@@ -130,6 +131,56 @@ namespace
     /// or longer (Bloodlust and its kind, the healers' raid cooldowns, the defensives and the damage cooldowns).
     constexpr uint32 NoteCooldownMinMs = 90000;
 
+    /// One aura received: the receiving player, the spell, the source player and the entry of the source's pet, guardian
+    /// or totem that cast it (0: the player itself).
+    struct ReceivedAuraKey
+    {
+        uint64 Guid;
+        uint32 Spell;
+        uint64 Source;
+        uint32 SourceEntry;
+        bool operator==(ReceivedAuraKey const& o) const
+        {
+            return Guid == o.Guid && Spell == o.Spell && Source == o.Source && SourceEntry == o.SourceEntry;
+        }
+    };
+
+    struct ReceivedAuraKeyHash
+    {
+        std::size_t operator()(ReceivedAuraKey const& k) const
+        {
+            uint64 h = k.Guid * 0x9E3779B97F4A7C15ull;
+            h ^= k.Source + 0x7F4A7C159E3779B9ull + (h << 6) + (h >> 2);
+            h ^= (uint64(k.SourceEntry) << 32 | k.Spell) + (h << 6) + (h >> 2);
+            return std::size_t(h);
+        }
+    };
+
+    struct ReceivedAuraRow
+    {
+        std::string SourceName;
+        int64 Applications = 0;
+        int64 UptimeMs = 0;
+        int64 Since = 0;
+        uint32 Open = 0;    // applications on now; the uptime runs while it is above 0
+    };
+
+    /// The raid-wide haste buffs, recorded on every player the caster included.
+    bool IsRaidHasteBuff(uint32 spellId)
+    {
+        switch (spellId)
+        {
+            case 2825:      // Bloodlust
+            case 32182:     // Heroism
+            case 80353:     // Time Warp
+            case 264667:    // Primal Rage
+            case 390386:    // Fury of the Aspects
+                return true;
+            default:
+                return false;
+        }
+    }
+
     struct DeathRow
     {
         uint64 Guid;
@@ -189,6 +240,7 @@ struct BotEncounterBook
     std::unordered_map<ObjectGuid, TargetRow> Targets;
     std::vector<DeathRow> Deaths;
     std::vector<NoteRow> Notes;
+    std::unordered_map<ReceivedAuraKey, ReceivedAuraRow, ReceivedAuraKeyHash> Auras;
     // the hooks' own cost
     uint64 HookCalls = 0;
     uint64 HookNs = 0;
@@ -215,6 +267,67 @@ struct BotEncounterBook
     SpellRow& Row(uint64 guid, uint32 sourceEntry, uint32 spell, Kind kind)
     {
         return Spells[SpellKey{ guid, sourceEntry, spell, kind }];
+    }
+
+    /// The aura row \a aura on \a target counts in, nullptr when the encounter does not record it: a positive, non-passive
+    /// aura from another player or its pet, guardian or totem, or a raid-wide haste buff from anyone.
+    /// \a create false: an existing row only (a removal).
+    ReceivedAuraRow* AuraRowOf(Player* target, Aura const* aura, Unit* caster, bool create = true)
+    {
+        SpellInfo const* info = aura->GetSpellInfo();
+        if (info->IsPassive() || !info->IsPositive())
+            return nullptr;
+        ObjectGuid const casterGuid = aura->GetCasterGUID();
+        uint64 source = 0;
+        uint32 sourceEntry = 0;
+        std::string sourceName;
+        if (caster)
+        {
+            Player* owner = caster->GetCharmerOrOwnerPlayerOrPlayerItself();
+            if (!owner)
+                return nullptr;
+            source = owner->GetGUID().GetCounter();
+            sourceEntry = caster->IsPlayer() ? 0 : caster->GetEntry();
+            sourceName = owner->GetName();
+        }
+        else if (casterGuid.IsPlayer())
+        {
+            source = casterGuid.GetCounter();
+            auto itr = Players.find(source);
+            sourceName = itr != Players.end() ? itr->second.Name : std::string();
+        }
+        else
+            return nullptr;
+        uint64 const guid = target->GetGUID().GetCounter();
+        if (source == guid && !IsRaidHasteBuff(info->Id))
+            return nullptr;
+        ReceivedAuraKey const key{ guid, info->Id, source, sourceEntry };
+        if (!create)
+        {
+            auto found = Auras.find(key);
+            return found != Auras.end() ? &found->second : nullptr;
+        }
+        auto [itr, added] = Auras.try_emplace(key);
+        if (added)
+            itr->second.SourceName = std::move(sourceName);
+        return &itr->second;
+    }
+
+    void AuraOn(ReceivedAuraRow& row, int64 now)
+    {
+        if (row.Open++ == 0)
+        {
+            row.Since = now;
+            ++row.Applications;
+        }
+    }
+
+    void AuraOff(ReceivedAuraRow& row, int64 now)
+    {
+        if (!row.Open || --row.Open)
+            return;
+        row.UptimeMs += now - row.Since;
+        row.Since = 0;
     }
 };
 
@@ -277,6 +390,14 @@ namespace
             book.Players.size(), book.Spells.size(), book.Targets.size(), book.Deaths.size(), book.Notes.size(), book.HookCalls,
             book.HookCalls ? double(book.HookNs) / double(book.HookCalls) : 0.0);
 
+        for (auto& [k, a] : book.Auras)
+            if (a.Open)
+            {
+                a.UptimeMs += end - a.Since;
+                a.Open = 0;
+                a.Since = 0;
+            }
+
         if (!book.Id || !sBotEventLog->Enabled())
             return;
 
@@ -309,9 +430,42 @@ namespace
             sBotEventLog->PushSql("INSERT INTO encounter_death (encounter, guid, t_ms, spell, killer_entry, killer_name) VALUES (?, ?, ?, ?, ?, ?)",
                 { SV::Integer(id), SV::Integer(int64(d.Guid)), SV::Integer(d.T), SV::Integer(d.Spell), SV::Integer(d.KillerEntry),
                   SV::Str(d.KillerName) });
+        for (auto const& [k, a] : book.Auras)
+            if (a.Applications)
+                sBotEventLog->PushSql("INSERT INTO encounter_aura (encounter, guid, spell, source_guid, source_entry, source_name,"
+                " applications, uptime_ms) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                { SV::Integer(id), SV::Integer(int64(k.Guid)), SV::Integer(k.Spell), SV::Integer(int64(k.Source)),
+                  SV::Integer(k.SourceEntry), SV::Str(a.SourceName), SV::Integer(a.Applications), SV::Integer(a.UptimeMs) });
         for (NoteRow const& n : book.Notes)
             sBotEventLog->PushSql("INSERT INTO encounter_note (encounter, t_ms, key, value, text) VALUES (?, ?, ?, ?, ?)",
                 { SV::Integer(id), SV::Integer(n.T), SV::Str(n.Key), SV::Number(n.Value), SV::Str(n.Text) });
+    }
+
+    /// The player's stats at the pull: an event of type `stats` (Encounter.pull.stats) whose payload carries the spec's
+    /// primary stat, the secondary ratings, stamina and the average equipped item level.
+    void EmitStats(Player* player, uint64 encounterId)
+    {
+        static char const* const StatNames[] = { "Strength", "Agility", "Stamina", "Intellect" };
+        Stats const primary = player->GetPrimaryStat();
+        auto const& apd = player->m_activePlayerData;
+        auto rating = [&](std::initializer_list<CombatRating> ratings)
+        {
+            int32 best = 0;
+            for (CombatRating cr : ratings)
+                best = std::max(best, int32(apd->CombatRatings[cr]));
+            return int64(best);
+        };
+        BotEvent("Encounter", "pull", "stats").Bot(player).By("framework")
+            .UInt("encounter", encounterId)
+            .Str("primary", primary <= STAT_INTELLECT ? StatNames[primary] : "?")
+            .Int("primary_value", std::lround(player->GetStat(primary)))
+            .Int("crit", rating({ CR_CRIT_MELEE, CR_CRIT_RANGED, CR_CRIT_SPELL }))
+            .Int("haste", rating({ CR_HASTE_MELEE, CR_HASTE_RANGED, CR_HASTE_SPELL }))
+            .Int("mastery", rating({ CR_MASTERY }))
+            .Int("versatility", rating({ CR_VERSATILITY_DAMAGE_DONE }))
+            .Int("stamina", std::lround(player->GetStat(STAT_STAMINA)))
+            .Real("item_level", std::round(double(player->GetAverageItemLevel()) * 10.0) / 10.0)
+            .Emit();
     }
 
     /// Writes \a book, detaches it from its map and frees it.
@@ -367,10 +521,20 @@ void BotEncounterReport::Open(InstanceScript* /*script*/, Map* map, uint32 bossI
     map->DoOnPlayers([&](Player* player)
     {
         book->Ensure(player, book->OpenedMs);
+        EmitStats(player, book->Id);
         if (!book->LfgDungeon)
             if (Group* group = player->GetGroup())
                 if (group->isLFGGroup())
                     book->LfgDungeon = sLFGMgr->GetDungeon(group->GetGUID());
+    });
+
+    // the auras already on at the pull: one application each, from the pull
+    map->DoOnPlayers([&](Player* player)
+    {
+        for (auto const& [spellId, app] : player->GetAppliedAuras())
+            if (!app->GetRemoveMode())
+                if (ReceivedAuraRow* row = book->AuraRowOf(player, app->GetBase(), app->GetBase()->GetCaster()))
+                    book->AuraOn(*row, book->OpenedMs);
     });
 
     {
@@ -588,6 +752,20 @@ void BotEncounterReport::OnCast(BotEncounterBook* book, Unit* caster, Spell cons
         p.ActiveMs += end - start;
         p.ActiveUntil = end;
     }
+}
+
+void BotEncounterReport::OnAuraApply(BotEncounterBook* book, Player* target, Aura const* aura, Unit* caster)
+{
+    HookTimer timer(book);
+    if (ReceivedAuraRow* row = book->AuraRowOf(target, aura, caster))
+        book->AuraOn(*row, NowMs());
+}
+
+void BotEncounterReport::OnAuraRemove(BotEncounterBook* book, Player* target, Aura const* aura)
+{
+    HookTimer timer(book);
+    if (ReceivedAuraRow* row = book->AuraRowOf(target, aura, aura->GetCaster(), false))
+        book->AuraOff(*row, NowMs());
 }
 
 void BotEncounterReport::OnPlayerDeath(BotEncounterBook* book, Player* victim, Unit* attacker)

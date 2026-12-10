@@ -3838,6 +3838,9 @@ void Unit::_ApplyAura(AuraApplication* aurApp, uint32 effMask)
 
     if (Player* player = ToPlayer())
     {
+        if (Map* map = FindMap(); map && map->GetEncounterBook())
+            BotEncounterReport::OnAuraApply(map->GetEncounterBook(), player, aura, caster);
+
         if (sConditionMgr->IsSpellUsedInSpellClickConditions(aura->GetId()))
             player->UpdateVisibleObjectInteractions(false, true, false, false);
 
@@ -3868,6 +3871,10 @@ void Unit::_UnapplyAura(AuraApplicationMap::iterator& i, AuraRemoveMode removeMo
     if ((removeMode == AURA_REMOVE_BY_EXPIRE || removeMode == AURA_REMOVE_BY_ENEMY_SPELL) && GetTypeId() == TYPEID_PLAYER
         && BotEncounter::IsCarriedAura(aura->GetId()))
         BotEncounter::NoteCarriedEnd(ToPlayer(), aura->GetId());
+
+    if (Player* player = ToPlayer())
+        if (Map* map = FindMap(); map && map->GetEncounterBook())
+            BotEncounterReport::OnAuraRemove(map->GetEncounterBook(), player, aura);
 
     Unit* caster = aura->GetCaster();
 
