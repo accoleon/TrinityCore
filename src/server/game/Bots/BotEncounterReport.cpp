@@ -681,6 +681,12 @@ void BotEncounterReport::OnHeal(BotEncounterBook* book, Unit* healer, Unit* targ
         auto itr = book->Targets.find(target->GetGUID());
         if (itr != book->Targets.end())
             itr->second.Healed += gain;
+        // A heal of a tenth of a percent or more of a creature of 10 M health or more (a boss) is named: who healed it, with what.
+        if (Creature const* creature = target->ToCreature(); creature && creature->GetMaxHealth() >= 10000000
+            && uint64(gain) * 1000 >= creature->GetMaxHealth())
+            TC_LOG_INFO("server.encounter", "BotEncounterReport: {} ({}) healed {} ({:.2f}% health) by {} ({}) spell {}", target->GetName(),
+                target->GetEntry(), gain, 100.0 * gain / std::max<uint64>(creature->GetMaxHealth(), 1), healer ? healer->GetName() : "none",
+                healer ? healer->GetEntry() : 0, spell ? spell->Id : 0);
         return;
     }
 
