@@ -1,0 +1,546 @@
+encounter 1: Nek'zali the Soulcoiler (3470), Raid Finder, map 3004, kill, 6:46 (406.2 s), group 25, started 2026-12-09 15:53:44 PST
+
+Damage done
+player     spec                   role     ilvl  bot    amount    dps  share%  active%  cast/min  deaths  ref_dps  vs_ref  ref_share%  ref_n
+Wgmageav   Mage-Arcane            dps     316.7  bot  36665392  90272     9.4     91.0      41.4       0   141517    0.64         5.4     43
+Hrwarrav   Warrior-Fury           dps     316.3  bot  31581255  77755     8.1     82.3      52.4       0    68831    1.13         3.4     21
+Argyllav   Shaman-Elemental       dps     315.3  bot  29525298  72693     7.5     62.8      72.4       0   169454    0.43         7.7     38
+Gregoryav  Hunter-Marksmanship    dps     317.8  bot  24147527  59453     6.2     90.3     172.7       0    89149    0.67         4.8     14
+Hrdruidav  Druid-Balance          dps     319.3  bot  23322673  57422     6.0     79.7      54.1       0    61377    0.94         3.2     18
+Sarsamav   Druid-Balance          dps     316.1  bot  20882107  51413     5.3     77.1      55.2       0    61377    0.84         3.2     18
+Wgdruidav  Druid-Balance          dps     316.1  bot  20512520  50503     5.2     73.9      51.6       0    61377    0.82         3.2     18
+Wgwarrav   Warrior-Arms           dps     301.8  bot  19709594  48526     5.0     70.0      40.6       0   109893    0.44         4.9     27
+Kevynav    Hunter-BeastMastery    dps     317.8  bot  19327985  47587     4.9     60.7      57.5       0   107545    0.44         5.4     58
+Gunnarav   Paladin-Retribution    dps     320.1  bot  18895481  46522     4.8     79.2      82.7       0    89894    0.52         3.9     57
+Keelorav   Mage-Frost             dps     316.7  bot  18218932  44856     4.7     77.6      39.9       0    65500    0.68         3.5     13
+Benesav    Paladin-Retribution    dps     320.1  bot  17431643  42918     4.5     70.6      76.4       0    89894    0.48         3.9     57
+Yvesav     Warlock-Affliction     dps     316.5  bot  17197684  42342     4.4     71.2      39.6       0    99834    0.42         4.2     17
+Joelav     Warlock-Affliction     dps     316.5  bot  15324942  37731     3.9     68.2      39.9       0    99834    0.38         4.2     17
+Halseyav   Warrior-Protection     tank    316.3  bot  12203498  30046     3.1     78.7      55.5       0    69859    0.43         3.1      9
+Wghuntav   Hunter-Survival        dps     317.3  bot  12118204  29836     3.1     82.1      58.6       0    71765    0.42         3.4      5
+Andersav   Monk-Windwalker        dps     301.3  bot  11233613  27658     2.9     63.1      31.9       0   145307    0.19         6.0     19
+Kozalav    Evoker-Devastation     dps     317.7  bot   9628812  23707     2.5     51.9      23.9       0   103898    0.23         4.9      8
+Agdemav    Shaman-Restoration     healer  319.7  bot   8122608  19998     2.1     69.8     220.0       0    17050    1.17         0.8     29
+Maddoxav   Rogue-Outlaw           dps     311.1  bot   6902704  16995     1.8     63.1      38.3       0    72941    0.23         3.9      6
+Jaysonav   Monk-Mistweaver        healer  318.7  bot   6005531  14786     1.5     56.6      33.5       0    15326    0.96         0.8      7
+Elrondav   DemonHunter-Vengeance  tank    316.5  bot   5524460  13602     1.4     79.4     123.1       0    51393    0.26         2.3      7
+Korbanav   Priest-Discipline      healer  298.7  bot   3476335   8559     0.9     54.2      68.7       0    15550    0.55         1.1     12
+Fanleyav   Paladin-Holy           healer  316.7  bot   2234027   5500     0.6     69.6      89.5       0    11299    0.49         0.6     35
+Zenetav    Evoker-Preservation    healer  316.1  bot   1463117   3602     0.4     59.4      28.5       0     9335    0.39         0.4     12
+
+Healing done
+player     spec                   role     ilvl    amount    hps  share%  overheal%  ref_hps  vs_ref  ref_share%  ref_ovh%  ref_n
+Fanleyav   Paladin-Holy           healer  316.7  40556803  99853    40.7       43.5    55600    1.80        16.2      60.9     35
+Jaysonav   Monk-Mistweaver        healer  318.7  19398435  47760    19.4       35.1    52363    0.91        15.2      50.0      7
+Korbanav   Priest-Discipline      healer  298.7  13756468  33869    13.8       36.6    70225    0.48        17.0      57.4     12
+Agdemav    Shaman-Restoration     healer  319.7  12124153  29850    12.2       14.6    45395    0.66        11.3      57.0     31
+Zenetav    Evoker-Preservation    healer  316.1   8740126  21519     8.8       27.4    52592    0.41        13.4      70.2     12
+Elrondav   DemonHunter-Vengeance  tank    316.5   1208269   2975     1.2       70.3    18465    0.16         4.5      63.6      7
+Halseyav   Warrior-Protection     tank    316.3   1135514   2796     1.1                6944    0.40         1.9      50.9      9
+Andersav   Monk-Windwalker        dps     301.3    653205   1608     0.7                5297    0.30         1.3      45.3     19
+Wgwarrav   Warrior-Arms           dps     301.8    446643   1100     0.4       47.8     4165    0.26         1.2      38.8     27
+Sarsamav   Druid-Balance          dps     316.1    372225    916     0.4       71.1     1655    0.55         0.4      17.5     18
+Wgdruidav  Druid-Balance          dps     316.1    357965    881     0.4       71.6     1655    0.53         0.4      17.5     18
+Keelorav   Mage-Frost             dps     316.7    306253    754     0.3                2358    0.32         0.7       0.8     10
+Hrdruidav  Druid-Balance          dps     319.3    266993    657     0.3       79.8     1655    0.40         0.4      17.5     18
+Joelav     Warlock-Affliction     dps     316.5     93932    231     0.1       88.6     6549    0.04         1.7      22.4     17
+Hrwarrav   Warrior-Fury           dps     316.3     74595    184     0.1        0.0     4515    0.04         1.1      52.8     21
+Gunnarav   Paladin-Retribution    dps     320.1     71201    175     0.1       16.4     5163    0.03         1.2      47.3     57
+Benesav    Paladin-Retribution    dps     320.1     64290    158     0.1       39.1     5163    0.03         1.2      47.3     57
+Yvesav     Warlock-Affliction     dps     316.5     58431    144     0.1       70.9     6549    0.02         1.7      22.4     17
+Kevynav    Hunter-BeastMastery    dps     317.8     55884    138     0.1        4.5     1707    0.08         0.4      46.0     55
+
+Damage taken by player
+player     role     amount  absorbed   dtps  deaths
+Halseyav   tank    5665819   1824076  13950       0
+Elrondav   tank    5430317    532196  13370       0
+Maddoxav   dps     5177735   1539287  12748       0
+Wgwarrav   dps     4682035    504430  11527       0
+Jaysonav   healer  4449823   1315886  10956       0
+Fanleyav   healer  4407243    394358  10851       0
+Gregoryav  dps     4168315   1257251  10263       0
+Wgdruidav  dps     4134667    546186  10180       0
+Agdemav    healer  4129429    470197  10167       0
+Zenetav    healer  4049503    663017   9970       0
+Korbanav   healer  3865092    868675   9516       0
+Hrwarrav   dps     3819920    575175   9405       0
+Yvesav     dps     3764585    544992   9269       0
+Kozalav    dps     3744333    538644   9219       0
+Benesav    dps     3730813    472117   9185       0
+Joelav     dps     3694730    447868   9097       0
+Gunnarav   dps     3604988    628358   8876       0
+Keelorav   dps     3440609   1151450   8471       0
+Wghuntav   dps     3354574    489193   8259       0
+Kevynav    dps     3258487    329288   8023       0
+Wgmageav   dps     3253841    471080   8011       0
+Hrdruidav  dps     3242294    806666   7983       0
+Sarsamav   dps     3162972    466277   7787       0
+Argyllav   dps     3122674    585333   7688       0
+Andersav   dps     3017476   1085491   7429       0
+
+Damage taken by ability (top 10)
+  spell  ability             attacker                   amount  share%  absorbed  hits  max_hit  victims
+1288772  Soulcoil Rite       Nek'zali the Soulcoiler  56713604    57.7  11938723  3155    39684       25
+1294933  Slithering Flame    Echo of Jawae             7429431     7.6    996583   462    95237       18
+1307939  Corpse Blight       Nek'zali the Soulcoiler   7419337     7.5   1679966  4633     3808       25
+1287434  Essence Rend        Nek'zali the Soulcoiler   7036718     7.2    994840   304    58625       13
+1292034  Possession Barrage  Nek'zali the Soulcoiler   5300733     5.4    290309    57   123315       11
+1294729  Corpse Blight       Restless Amani            4909448     5.0   1080613   726     7936       25
+1284109  Hollowing Strikes   Nek'zali the Soulcoiler   3054788     3.1    789177   112    63382        2
+1294846  Anguished Echoes    Nek'zali the Soulcoiler   1864165     1.9     98039    11   190493        7
+      0  Melee               Restless Amani            1403208     1.4    397864   206    29402        9
+1289855  Hungering Pyre      Echo of Jawae             1384706     1.4     76740    25    77844       21
+
+Spells (top 10 per player)
+player     kind    source        spell  name                          amount  share%  hits  crit%     avg  casts  ref_share%  ref_used%
+Agdemav    damage  pet 2523       3606  Searing Bolt                 4609116    56.7   984    4.0    4684   1131
+Agdemav    damage               285452  Lava Burst                   1654140    20.4    29   72.4   57039
+Agdemav    damage               188196  Lightning Bolt               1027311    12.6    19   31.6   54069     19        22.6       72.4
+Agdemav    damage               188389  Flame Shock                   832041    10.2   257   21.4    3238               10.8       96.6
+Agdemav    heal                   1064  Chain Heal                   4146810    34.2   163   22.1   25441     41        17.5       93.5
+Agdemav    heal                  73921  Healing Rain                 3596999    29.7   878   21.8    4097    155        31.1      100.0
+Agdemav    heal                  61295  Riptide                      2250774    18.6   331   22.7    6800     35         0.0       45.2
+Agdemav    heal    pet 3527      52042  Healing Stream Totem         1402024    11.6   266    9.4    5271
+Agdemav    heal                  77472  Healing Wave                  656126     5.4     6   66.7  109354      6         0.0        6.5
+Agdemav    heal                 294020  Restorative Mists              71420     0.6    29   13.8    2463
+Yvesav     damage               146739  Corruption                   5211746    30.3   924   19.7    5640
+Yvesav     damage              1259790  Unstable Affliction          3827114    22.3   185   22.7   20687     60        20.7       88.2
+Yvesav     damage              1278047  Wrath of Nathreza            2922994    17.0    26   30.8  112423                0.0       11.8
+Yvesav     damage               198590  Drain Soul                   1632771     9.5   200   18.5    8164     47         0.0       17.6
+Yvesav     damage                48181  Haunt                        1153220     6.7    14    7.1   82373     14         9.8       82.4
+Yvesav     damage                  980  Agony                         934911     5.4   443   25.5    2110     38         9.9      100.0
+Yvesav     damage               449801  Demonic Soul                  653744     3.8    14    7.1   46696                0.0       11.8
+Yvesav     damage              1257065  Dark Harvest                  358028     2.1    10   10.0   35803                0.0        5.9
+Yvesav     damage               450538  Soul Anathema                 168334     1.0   117   17.1    1439
+Yvesav     damage  pet 103673        0  Melee                         136372     0.8    21    0.0    6494
+Sarsamav   damage               194153  Starfire                     7699036    36.9   156   34.0   49353    125        17.5       66.7
+Sarsamav   damage                78674  Starsurge                    5175308    24.8    65   20.0   79620     65        24.8       94.4
+Sarsamav   damage               164812  Moonfire                     4771409    22.8   544   26.1    8771
+Sarsamav   damage               164815  Sunfire                      1645885     7.9   269   21.6    6119                0.0       44.4
+Sarsamav   damage               202497  Shooting Stars               1098106     5.3    90   30.0   12201     96         9.7       77.8
+Sarsamav   damage               394047  Goldrinn's Fang               491370     2.4    21   42.9   23399
+Sarsamav   damage                    0  Melee                            993     0.0     1    0.0     993
+Sarsamav   heal                 474683  Aessina's Renewal             372225   100.0    14    0.0   26588                6.7       50.0
+Halseyav   damage                 6572  Revenge                      5456643    44.7   152   34.9   35899    129         7.7       66.7
+Halseyav   damage                23922  Shield Slam                  1812364    14.9    41   41.5   44204     41        27.0      100.0
+Halseyav   damage               236282  Devastator                   1450921    11.9   152   30.9    9546                9.3      100.0
+Halseyav   damage                 6343  Thunder Clap                 1351824    11.1    58   25.9   23307     26        21.6      100.0
+Halseyav   damage               260798  Execute                       820813     6.7    13   38.5   63139
+Halseyav   damage                    0  Melee                         760041     6.2   153   35.9    4968
+Halseyav   damage               385954  Shield Charge                 510033     4.2     9   22.2   56670
+Halseyav   damage                57755  Heroic Throw                   32468     0.3    18   16.7    1804     19
+Halseyav   damage               126664  Charge                          8391     0.1     6   33.3    1398
+Halseyav   absorb               190456  Ignore Pain                  1135514   100.0   155    0.0    7326     19        70.9      100.0
+Fanleyav   damage                25912  Holy Shock                    890508    39.9    40   37.5   22263
+Fanleyav   damage               275773  Judgment                      493273    22.1    17   52.9   29016     17        27.0      100.0
+Fanleyav   damage              1241413  Hammer of Wrath               460392    20.6     8   50.0   57549      8         0.0       37.1
+Fanleyav   damage                81297  Consecration                  308311    13.8   446   43.9     691    315
+Fanleyav   damage               415091  Shield of the Righteous        53828     2.4     2   50.0   26914      2         1.4       51.4
+Fanleyav   damage                    0  Melee                          27715     1.2    17   35.3    1630
+Fanleyav   heal                  85222  Light of Dawn               22804837    56.2  1517    0.0   15033     57        12.2       62.9
+Fanleyav   heal                  53652  Beacon of Light             10915390    26.9  1612    0.0    6771                9.7       71.4
+Fanleyav   heal                  25914  Holy Shock                   2436341     6.0    34   41.2   71657
+Fanleyav   heal                  19750  Flash of Light               2215675     5.5    62   40.3   35737     62         0.0        8.6
+Kevynav    damage               217200  Barbed Shot                  5090168    26.3   284   42.3   17923     30        16.2       96.6
+Kevynav    damage                   75  Auto Shot                    3679033    19.0   158   29.1   23285      4         8.8       91.4
+Kevynav    damage  pet 42717    321538  Bloodshed                    2930400    15.2   150    0.0   19536
+Kevynav    damage               193455  Cobra Shot                   2236910    11.6    61   68.9   36671     61        11.6       86.2
+Kevynav    damage  pet 42717   1264355  Wild Thrash                  1523714     7.9    50    6.0   30474
+Kevynav    damage  pet 42717     83381  Kill Command                 1356031     7.0    66    3.0   20546
+Kevynav    damage  pet 42717     17253  Bite                         1001790     5.2   105    9.5    9541    114
+Kevynav    damage  pet 42717    344572  Bestial Wrath                 838530     4.3    17    5.9   49325
+Kevynav    damage  pet 42717    201754  Stomp                         379686     2.0    33    6.1   11506
+Kevynav    damage  pet 42717         0  Melee                         290663     1.5   142    5.6    2047
+Jaysonav   damage               468179  Rushing Wind Kick            3348289    55.8    57   22.8   58742                0.0       28.6
+Jaysonav   damage               107270  Spinning Crane Kick           904906    15.1   268   16.0    3377                0.0       14.3
+Jaysonav   damage               443038  Celestial Conduit             736195    12.3    30   13.3   24540
+Jaysonav   damage               457917  Courage of the White Tiger    611378    10.2    17   23.5   35963                0.0       42.9
+Jaysonav   damage               228649  Blackout Kick                 130814     2.2    12   16.7   10901
+Jaysonav   damage               100780  Tiger Palm                    119971     2.0    21    9.5    5713     21         0.0       42.9
+Jaysonav   damage                    0  Melee                         116230     1.9    24   16.7    4843
+Jaysonav   damage               100784  Blackout Kick                  37748     0.6     4    0.0    9437      4        11.2       71.4
+Jaysonav   absorb              1260681  Chi Cocoon                   4982948    25.7   715    0.0    6969
+Jaysonav   heal                 119611  Renewing Mist                3509074    18.1   917   19.1    3827                9.9       57.1
+Hrwarrav   damage                96103  Raging Blow                  7197450    22.8   107   39.3   67266
+Hrwarrav   damage               335098  Crushing Blow                3899850    12.3    37   62.2  105401
+Hrwarrav   damage                85384  Raging Blow                  3551180    11.2   107   41.1   33189
+Hrwarrav   damage                    0  Melee                        2791004     8.8   422   32.0    6614
+Hrwarrav   damage              1299944  Rampaging Ruin               2619433     8.3   148   43.2   17699
+Hrwarrav   damage                23881  Bloodthirst                  1893717     6.0    26   46.2   72835     24         0.0       28.6
+Hrwarrav   damage               335100  Crushing Blow                1715043     5.4    37   54.1   46353
+Hrwarrav   damage               280849  Execute                      1074967     3.4    27   37.0   39814
+Hrwarrav   damage               385060  Odyn's Fury                   988533     3.1    58   43.1   17044
+Hrwarrav   damage               201363  Rampage                       763513     2.4    54   33.3   14139
+Hrdruidav  damage               194153  Starfire                     8647393    37.1   163   29.4   53051    120        17.5       66.7
+Hrdruidav  damage                78674  Starsurge                    6392590    27.4    68   30.9   94009     68        24.8       94.4
+Hrdruidav  damage               164812  Moonfire                     4645245    19.9   528   22.0    8798
+Hrdruidav  damage               164815  Sunfire                      2189771     9.4   349   21.2    6274                0.0       44.4
+Hrdruidav  damage               202497  Shooting Stars               1082612     4.6    84   27.4   12888     85         9.7       77.8
+Hrdruidav  damage               394047  Goldrinn's Fang               359250     1.5    17   29.4   21132
+Hrdruidav  damage                    0  Melee                           5812     0.0     3   33.3    1937
+Hrdruidav  heal                 474683  Aessina's Renewal             266993   100.0    14    0.0   19071                6.7       50.0
+Zenetav    damage               361500  Living Flame                  594796    40.7     9   22.2   66088
+Zenetav    damage               356995  Disintegrate                  452920    31.0    16   25.0   28308      5        24.8       58.3
+Zenetav    damage               357209  Fire Breath                   314754    21.5    30   20.0   10492
+Zenetav    damage               362969  Azure Strike                   99017     6.8     9    0.0   11002      9
+Zenetav    damage                    0  Melee                           1630     0.1     2    0.0     815
+Zenetav    heal                 355941  Dream Breath                 5799587    66.4  1071    0.0    5415
+Zenetav    heal                 355916  Emerald Blossom               977641    11.2    59   30.5   16570     16
+Zenetav    heal                 361509  Living Flame                  482820     5.5     4   50.0  120705
+Zenetav    heal                1256581  Merithra's Blessing           417556     4.8    48    0.0    8699     11         6.3       75.0
+Zenetav    heal                 361195  Verdant Embrace               323076     3.7     3    0.0  107692
+Kozalav    damage               356995  Disintegrate                 2567270    26.7   108   32.4   23771     21        52.2      100.0
+Kozalav    damage               353759  Deep Breath                  1292560    13.4    47   25.5   27501
+Kozalav    damage               359077  Eternity Surge               1272315    13.2    38   28.9   33482
+Kozalav    damage               441172  Melt Armor                   1192651    12.4    80   27.5   14908
+Kozalav    damage               434481  Bombardments                  788394     8.2    35   31.4   22526                8.0       87.5
+Kozalav    damage               361500  Living Flame                  684227     7.1    30   26.7   22808
+Kozalav    damage               362969  Azure Strike                  648412     6.7    39   28.2   16626     36         0.0       12.5
+Kozalav    damage               357209  Fire Breath                   508000     5.3    94   33.0    5404
+Kozalav    damage              1265804  Shattering Star               429849     4.5    35   17.1   12281
+Kozalav    damage               357212  Pyre                          242381     2.5     7   42.9   34626
+Wgwarrav   damage               260798  Execute                      6060179    30.7    90   38.9   67335
+Wgwarrav   damage              1269383  Heroic Strike                3917391    19.9    39   30.8  100446     33         0.0       18.5
+Wgwarrav   damage                 7384  Overpower                    3522631    17.9    71   45.1   49615     59        10.1       66.7
+Wgwarrav   damage                    0  Melee                        2374632    12.0   125   32.0   18997
+Wgwarrav   damage                12294  Mortal Strike                1655870     8.4    40   20.0   41397     34        16.5      100.0
+Wgwarrav   damage               262115  Deep Wounds                  1064621     5.4   208   30.3    5118
+Wgwarrav   damage                50622  Bladestorm                    589627     3.0    33   21.2   17867
+Wgwarrav   damage               167105  Colossus Smash                336711     1.7    20   20.0   16836     14
+Wgwarrav   damage                  845  Cleave                        158084     0.8     9   33.3   17565      5
+Wgwarrav   damage                57755  Heroic Throw                   22579     0.1    12   16.7    1882     12
+Wghuntav   damage               186270  Raptor Strike                2692565    22.2    95   36.8   28343     95        19.2      100.0
+Wghuntav   damage  pet 42722    259277  Kill Command                 2340639    19.3    78    2.6   30008
+Wghuntav   damage                    0  Melee                        1794226    14.8   104   27.9   17252
+Wghuntav   damage              1261215  Boomstick                    1636765    13.5    40   35.0   40919                0.0       40.0
+Wghuntav   damage               265157  Wildfire Bomb                1421577    11.7    39   48.7   36451
+Wghuntav   damage               269747  Wildfire Bomb                 854825     7.1   207   43.5    4130
+Wghuntav   damage              1266081  Moonlight Chakram             455260     3.8    28   28.6   16259
+Wghuntav   damage  pet 42722     17253  Bite                          453796     3.7    82    4.9    5534     87
+Wghuntav   damage  pet 42722         0  Melee                         339842     2.8   131    9.9    2594
+Wghuntav   damage               193265  Hatchet Toss                  128709     1.1    21   33.3    6129     21
+Wgdruidav  damage               194153  Starfire                     8169894    39.8   150   44.7   54466    117        17.5       66.7
+Wgdruidav  damage                78674  Starsurge                    5275787    25.7    64   26.6   82434     64        24.8       94.4
+Wgdruidav  damage               164812  Moonfire                     4241017    20.7   481   26.6    8817
+Wgdruidav  damage               164815  Sunfire                      1678908     8.2   278   20.5    6039                0.0       44.4
+Wgdruidav  damage               202497  Shooting Stars                908673     4.4    81   21.0   11218     82         9.7       77.8
+Wgdruidav  damage               394047  Goldrinn's Fang               229068     1.1    13    7.7   17621
+Wgdruidav  damage                    0  Melee                           9173     0.0     7   28.6    1310
+Wgdruidav  heal                 474683  Aessina's Renewal             357965   100.0    14    0.0   25569                6.7       50.0
+Wgmageav   damage                 7268  Arcane Missiles             11109472    30.3   434   22.4   25598               31.9      100.0
+Wgmageav   damage              1295924  Prismatic Bolt               8790839    24.0    33   27.3  266389     33        16.9       90.7
+Wgmageav   damage                44425  Arcane Barrage               6131788    16.7   107   21.5   57306     80        21.3       97.7
+Wgmageav   damage               210833  Touch of the Magi            2705074     7.4    16    0.0  169067                4.6       53.5
+Wgmageav   damage               153640  Arcane Orb                   2613869     7.1   117   23.9   22341
+Wgmageav   damage                30451  Arcane Blast                 1770332     4.8    25   40.0   70813     25         7.9       74.4
+Wgmageav   damage               449569  Meteorite                    1111397     3.0   185   22.7    6008                5.4       65.1
+Wgmageav   damage              1295939  Prismatic Bolt                685286     1.9     5   20.0  137057
+Wgmageav   damage               450499  Arcane Barrage                592334     1.6    51    0.0   11614
+Wgmageav   damage                 1449  Arcane Explosion              367655     1.0   102   26.5    3604     56
+Andersav   damage               117418  Fists of Fury                2810788    25.0    92   32.6   30552
+Andersav   damage               185099  Rising Sun Kick              2126673    18.9    41   43.9   51870
+Andersav   damage                    0  Melee                        1865308    16.6   270   46.7    6909
+Andersav   damage               100780  Tiger Palm                   1861723    16.6    90   12.2   20686     90         0.0        5.3
+Andersav   damage               107270  Spinning Crane Kick          1233364    11.0   124   24.2    9946                8.3       63.2
+Andersav   damage               100784  Blackout Kick                 911884     8.1    56   14.3   16284     56         0.0       21.1
+Andersav   damage               228649  Blackout Kick                 353668     3.1    85   16.5    4161
+Andersav   damage               113656  Fists of Fury                  70205     0.6    18   27.8    3900     18        25.9      100.0
+Andersav   absorb               414143  Yu'lon's Grace                653205   100.0   167    0.0    3911               40.9      100.0
+Argyllav   damage               117014  Elemental Blast              6649531    22.5    42   33.3  158322     42        27.0       92.1
+Argyllav   damage               285452  Lava Burst                   4371994    14.8    97   97.9   45072
+Argyllav   damage               188196  Lightning Bolt               3500013    11.9    67   52.2   52239     67        16.8      100.0
+Argyllav   damage               188389  Flame Shock                  3347871    11.3   544   40.6    6154                0.0       36.8
+Argyllav   damage  pet 221177   447419  Lava Burst                   2688929     9.1   169  100.0   15911
+Argyllav   damage  pet 221177   447425  Chain Lightning              1511601     5.1    87   29.9   17375
+Argyllav   damage               120588  Elemental Blast Overload     1309379     4.4    22   40.9   59517
+Argyllav   damage               188443  Chain Lightning              1024499     3.5    47   55.3   21798     18         0.0        5.3
+Argyllav   damage                77478  Earthquake                    986364     3.3   124    0.0    7955
+Argyllav   damage               285466  Lava Burst Overload           679557     2.3    46   97.8   14773
+Joelav     damage               146739  Corruption                   3863025    25.2   652   22.4    5925
+Joelav     damage              1259790  Unstable Affliction          3602614    23.5   169   18.3   21317     57        20.7       88.2
+Joelav     damage              1278047  Wrath of Nathreza            2139923    14.0    20   20.0  106996                0.0       11.8
+Joelav     damage              1257065  Dark Harvest                 1658486    10.8    46   10.9   36054                0.0        5.9
+Joelav     damage               198590  Drain Soul                   1464924     9.6   195   14.4    7512     43         0.0       17.6
+Joelav     damage                48181  Haunt                        1098112     7.2    14    0.0   78437     14         9.8       82.4
+Joelav     damage                  980  Agony                         864046     5.6   416   19.2    2077     35         9.9      100.0
+Joelav     damage               449801  Demonic Soul                  205462     1.3     4    0.0   51366                0.0       11.8
+Joelav     damage  pet 103673        0  Melee                         141286     0.9    20    5.0    7064
+Joelav     damage               453176  Shadowbolt Volley             138573     0.9    26   11.5    5330     53
+Gunnarav   damage               383328  Final Verdict                6349118    33.6   130   38.5   48839    130        21.7      100.0
+Gunnarav   damage               408385  Crusading Strikes            3390250    17.9   210   33.8   16144                8.3       80.7
+Gunnarav   damage                24275  Hammer of Wrath              1966778    10.4    32   62.5   61462     29         0.0       19.3
+Gunnarav   damage                20271  Judgment                     1810450     9.6    54   38.9   33527     38         0.0        7.0
+Gunnarav   damage               184575  Blade of Justice             1465975     7.8    61   44.3   24032     61        14.9       96.5
+Gunnarav   damage               383346  Expurgation                  1361603     7.2   175   36.6    7781     80
+Gunnarav   damage              1260251  Execution Sentence            498124     2.6    12   25.0   41510
+Gunnarav   damage               255937  Wake of Ashes                 400084     2.1    12   58.3   33340     14         0.0        1.8
+Gunnarav   damage               405345  Wake of Ashes                 389320     2.1    16   62.5   24332
+Gunnarav   damage               405350  Wake of Ashes                 314855     1.7    14   50.0   22490
+Korbanav   damage                47666  Penance                      1180831    34.0   133   22.6    8878
+Korbanav   damage                  585  Smite                        1023860    29.5    65   29.2   15752     65        12.4      100.0
+Korbanav   damage                 8092  Mind Blast                    469766    13.5     9   33.3   52196      9         4.5       58.3
+Korbanav   damage               447448  Entropic Rift                 361185    10.4   136   15.4    2656    136
+Korbanav   damage                  589  Shadow Word: Pain             176976     5.1    72   19.4    2458      6         9.8      100.0
+Korbanav   damage                32379  Shadow Word: Death            141384     4.1     4   50.0   35346      4         0.0       25.0
+Korbanav   damage               132157  Holy Nova                     122124     3.5    11    9.1   11102     10
+Korbanav   damage                    0  Melee                            209     0.0     1    0.0     209
+Korbanav   absorb              1253593  Void Shield                  7363065    53.5   841    0.0    8755      8        26.9      100.0
+Korbanav   absorb                   17  Power Word: Shield           2754726    20.0   334    0.0    8248     36         0.0       25.0
+Elrondav   damage                    0  Melee                        1231466    22.3   191   38.7    6447
+Elrondav   damage               228478  Soul Cleave                   835462    15.1    70   21.4   11935
+Elrondav   damage               225921  Fracture                      622572    11.3    73   35.6    8528
+Elrondav   damage               225919  Fracture                      612805    11.1    73   31.5    8395
+Elrondav   damage               258922  Immolation Aura               567158    10.3   365   39.5    1554
+Elrondav   damage               204598  Sigil of Flame                415865     7.5    69   31.9    6027     12
+Elrondav   damage               389860  Sigil of Spite                390189     7.1     6   66.7   65032      6
+Elrondav   damage               212105  Fel Devastation               375586     6.8    94   31.9    3996
+Elrondav   damage               204021  Fiery Brand                   172229     3.1     5   40.0   34446      5         0.0       14.3
+Elrondav   damage               207771  Fiery Brand                   111343     2.0    37   27.0    3009
+Keelorav   damage              1246949  Shatter                     14351236    78.8  1250   34.9   11481               25.8      100.0
+Keelorav   damage               228598  Ice Lance                    3767952    20.7   251   22.3   15012
+Keelorav   damage               228354  Flurry                         97823     0.5     9   11.1   10869
+Keelorav   damage                  122  Frost Nova                      1921     0.0     7   14.3     274      7
+Keelorav   absorb                11426  Ice Barrier                   306253   100.0    17    0.0   18015      1        95.9       90.0
+Maddoxav   damage                86392  Main Gauche                  3023780    43.8   213   36.6   14196               10.8       66.7
+Maddoxav   damage                    0  Melee                        2131082    30.9   294   43.5    7249
+Maddoxav   damage               193315  Sinister Strike              1431131    20.7   198   35.4    7228    198         0.0       16.7
+Maddoxav   damage                 2098  Dispatch                      127192     1.8    30   40.0    4240     30        11.8      100.0
+Maddoxav   damage                 8680  Wound Poison                   97834     1.4   198   35.9     494
+Maddoxav   damage               315341  Between the Eyes               91685     1.3     9   66.7   10187      9        14.7       83.3
+Benesav    damage               383328  Final Verdict                5660804    32.5   114   40.4   49656    114        21.7      100.0
+Benesav    damage               408385  Crusading Strikes            3525866    20.2   203   42.4   17369                8.3       80.7
+Benesav    damage                24275  Hammer of Wrath              2227225    12.8    41   51.2   54323     34         0.0       19.3
+Benesav    damage                20271  Judgment                     1452338     8.3    40   35.0   36308     33         0.0        7.0
+Benesav    damage               184575  Blade of Justice             1196207     6.9    54   33.3   22152     54        14.9       96.5
+Benesav    damage               383346  Expurgation                  1186448     6.8   156   41.0    7605     69
+Benesav    damage              1260251  Execution Sentence            699796     4.0    15   33.3   46653
+Benesav    damage                53385  Divine Storm                  316956     1.8     9   44.4   35217      4         0.0        1.8
+Benesav    damage               255937  Wake of Ashes                 315994     1.8    11   36.4   28727     13         0.0        1.8
+Benesav    damage               406957  Judgment                      234201     1.3    10   20.0   23420
+Gregoryav  damage               185358  Arcane Shot                  4340821    18.0   115   34.8   37746    115         8.7       92.9
+Gregoryav  damage                   75  Auto Shot                    4312735    17.9   156   54.5   27646      4         0.0       14.3
+Gregoryav  damage                19434  Aimed Shot                   4016596    16.6    48   35.4   83679     48        19.9      100.0
+Gregoryav  damage               257045  Rapid Fire                   3843688    15.9   292   38.7   13163    295        12.7       92.9
+Gregoryav  damage               212431  Explosive Shot               2366320     9.8    65   41.5   36405     14        12.9      100.0
+Gregoryav  damage                56641  Steady Shot                  1763946     7.3    47   42.6   37531     47
+Gregoryav  damage               257620  Multi-Shot                   1539103     6.4    69   44.9   22306     26
+Gregoryav  damage               269576  Master Marksman               983105     4.1   119    0.0    8261    254         0.0       35.7
+Gregoryav  damage                53351  Kill Shot                     813534     3.4     9   66.7   90393      9
+Gregoryav  damage  pet 42717     17253  Bite                           95460     0.4    43    0.0    2220     47
+
+Deaths
+no rows
+
+Encounter notes (boss script lines, raid cooldowns)
+t     key                 value  text
+0:00  stage                 0.0  pull -> Stage One at 100.0% health, energy 0
+0:00  cooldown          80353.0  Wgmageav (dps) Time Warp
+0:00  cooldown         205180.0  Joelav (dps) Summon Darkglare
+0:02  cooldown         205180.0  Yvesav (dps) Summon Darkglare
+0:03  rite                  5.0  Soulcoil Ignition in Stage One, energy 0 -> 5
+0:03  cooldown          19574.0  Kevynav (dps) Bestial Wrath
+0:04  rite                 10.0  Soulcoil Ignition in Stage One, energy 5 -> 10
+0:05  rite                 15.0  Soulcoil Ignition in Stage One, energy 10 -> 15
+0:05  cooldown         107574.0  Halseyav (tank) Avatar
+0:06  rite                 20.0  Soulcoil Ignition in Stage One, energy 15 -> 20
+0:07  rite                 25.0  Soulcoil Ignition in Stage One, energy 20 -> 25
+0:20  cooldown          51690.0  Maddoxav (dps) Killing Spree
+0:31  cooldown          31884.0  Gunnarav (dps) Avenging Wrath
+0:31  cooldown          31884.0  Benesav (dps) Avenging Wrath
+0:31  cooldown          13750.0  Maddoxav (dps) Adrenaline Rush
+0:33  cooldown         107574.0  Wgwarrav (dps) Avatar
+0:33  cooldown          19574.0  Kevynav (dps) Bestial Wrath
+0:34  cooldown        1250646.0  Wghuntav (dps) Takedown
+0:35  essence_rend          0.0  expired on Gunnarav, 37.1 yd from the well
+0:35  essence_rend          0.0  expired on Wgwarrav, 42.4 yd from the well
+0:35  essence_rend          0.0  expired on Zenetav, 49.9 yd from the well
+0:35  essence_rend          0.0  expired on Agdemav, 46.9 yd from the well
+0:36  cooldown           1719.0  Hrwarrav (dps) Recklessness
+0:38  cooldown         446035.0  Hrwarrav (dps) Bladestorm
+0:45  cooldown         446035.0  Wgwarrav (dps) Bladestorm
+0:45  cooldown         365350.0  Wgmageav (dps) Arcane Surge
+0:59  cooldown         357210.0  Kozalav (dps) Deep Breath
+1:04  cooldown          19574.0  Kevynav (dps) Bestial Wrath
+1:08  cooldown         107574.0  Halseyav (tank) Avatar
+1:09  cooldown         443028.0  Jaysonav (healer) Celestial Conduit
+1:13  cooldown         187827.0  Elrondav (tank) Metamorphosis
+1:15  essence_rend          0.0  expired on Elrondav, 50.3 yd from the well
+1:15  essence_rend          0.0  expired on Wgwarrav, 37.8 yd from the well
+1:15  essence_rend          0.0  expired on Gregoryav, 41.2 yd from the well
+1:15  rite                 30.0  Soulcoil Ignition in Stage One, energy 25 -> 30
+1:16  rite                 35.0  Soulcoil Ignition in Stage One, energy 30 -> 35
+1:17  rite                 40.0  Soulcoil Ignition in Stage One, energy 35 -> 40
+1:18  rite                 45.0  Soulcoil Ignition in Stage One, energy 40 -> 45
+1:19  rite                 50.0  Soulcoil Ignition in Stage One, energy 45 -> 50
+1:20  cooldown           1719.0  Hrwarrav (dps) Recklessness
+1:31  cooldown          31884.0  Fanleyav (healer) Avenging Wrath
+1:31  cooldown         288613.0  Gregoryav (dps) Trueshot
+1:31  cooldown         102560.0  Hrdruidav (dps) Incarnation: Chosen of Elune
+1:31  cooldown          31884.0  Gunnarav (dps) Avenging Wrath
+1:31  cooldown         102560.0  Wgdruidav (dps) Incarnation: Chosen of Elune
+1:31  cooldown         102560.0  Sarsamav (dps) Incarnation: Chosen of Elune
+1:32  cooldown          31884.0  Benesav (dps) Avenging Wrath
+1:33  cooldown        1277933.0  Maddoxav (dps) Preparation
+1:34  cooldown          19574.0  Kevynav (dps) Bestial Wrath
+1:36  cooldown         388615.0  Jaysonav (healer) Restoral
+1:40  cooldown         114050.0  Argyllav (dps) Ascendance
+1:48  cooldown         375087.0  Kozalav (dps) Dragonrage
+1:55  essence_rend          0.0  expired on Maddoxav, 32.7 yd from the well
+1:55  essence_rend          0.0  expired on Keelorav, 32.2 yd from the well
+1:55  essence_rend          0.0  expired on Agdemav, 33.9 yd from the well
+1:55  essence_rend          0.0  expired on Gregoryav, 31.2 yd from the well
+1:55  stage                50.0  Stage One -> Intermission at 50.0% health, energy 50
+2:02  cooldown         370553.0  Kozalav (dps) Tip the Scales
+2:03  cooldown         107574.0  Wgwarrav (dps) Avatar
+2:05  cooldown        1250646.0  Wghuntav (dps) Takedown
+2:05  cooldown          19574.0  Kevynav (dps) Bestial Wrath
+2:11  cooldown           1719.0  Hrwarrav (dps) Recklessness
+2:11  cooldown         446035.0  Hrwarrav (dps) Bladestorm
+2:11  cooldown         357210.0  Kozalav (dps) Deep Breath
+2:15  cooldown         446035.0  Wgwarrav (dps) Bladestorm
+2:22  cooldown         107574.0  Halseyav (tank) Avatar
+2:24  cooldown         365350.0  Wgmageav (dps) Arcane Surge
+2:28  hungering_pyre       14.0  14 soaker(s), Slithering Flame on 11 player(s)
+2:31  cooldown          31884.0  Gunnarav (dps) Avenging Wrath
+2:32  cooldown          31884.0  Benesav (dps) Avenging Wrath
+2:35  cooldown          19574.0  Kevynav (dps) Bestial Wrath
+2:40  cooldown         443028.0  Jaysonav (healer) Celestial Conduit
+3:00  hungering_pyre       12.0  12 soaker(s), Slithering Flame on 13 player(s)
+3:01  cooldown           1719.0  Hrwarrav (dps) Recklessness
+3:02  cooldown          51690.0  Maddoxav (dps) Killing Spree
+3:05  cooldown          19574.0  Kevynav (dps) Bestial Wrath
+3:29  cooldown         107574.0  Halseyav (tank) Avatar
+3:31  cooldown          31884.0  Fanleyav (healer) Avenging Wrath
+3:31  cooldown         102560.0  Hrdruidav (dps) Incarnation: Chosen of Elune
+3:31  cooldown         102560.0  Sarsamav (dps) Incarnation: Chosen of Elune
+3:31  cooldown          13750.0  Maddoxav (dps) Adrenaline Rush
+3:32  cooldown          31884.0  Gunnarav (dps) Avenging Wrath
+3:32  cooldown         102560.0  Wgdruidav (dps) Incarnation: Chosen of Elune
+3:32  cooldown          31884.0  Benesav (dps) Avenging Wrath
+3:32  cooldown         288613.0  Gregoryav (dps) Trueshot
+3:33  cooldown         107574.0  Wgwarrav (dps) Avatar
+3:36  cooldown          19574.0  Kevynav (dps) Bestial Wrath
+3:36  cooldown        1250646.0  Wghuntav (dps) Takedown
+3:41  cooldown         114050.0  Argyllav (dps) Ascendance
+3:49  cooldown         375087.0  Kozalav (dps) Dragonrage
+3:50  cooldown           1719.0  Hrwarrav (dps) Recklessness
+3:51  cooldown         446035.0  Hrwarrav (dps) Bladestorm
+3:55  cooldown         446035.0  Wgwarrav (dps) Bladestorm
+3:56  stage                50.0  Intermission -> Stage Two at 45.5% health, energy 50
+3:56  cooldown         357210.0  Kozalav (dps) Deep Breath
+4:00  cooldown         365350.0  Wgmageav (dps) Arcane Surge
+4:06  cooldown          19574.0  Kevynav (dps) Bestial Wrath
+4:10  cooldown         443028.0  Jaysonav (healer) Celestial Conduit
+4:14  rite                 10.0  Invoke in Stage Two, energy 5 -> 10
+4:20  cooldown         370553.0  Kozalav (dps) Tip the Scales
+4:32  cooldown          31884.0  Benesav (dps) Avenging Wrath
+4:32  cooldown          31884.0  Gunnarav (dps) Avenging Wrath
+4:36  cooldown          19574.0  Kevynav (dps) Bestial Wrath
+4:40  cooldown         205180.0  Yvesav (dps) Summon Darkglare
+4:41  cooldown         107574.0  Halseyav (tank) Avatar
+4:43  cooldown           1719.0  Hrwarrav (dps) Recklessness
+5:02  rite                 36.0  Invoke in Stage Two, energy 31 -> 36
+5:03  cooldown         107574.0  Wgwarrav (dps) Avatar
+5:06  cooldown        1250646.0  Wghuntav (dps) Takedown
+5:06  cooldown          19574.0  Kevynav (dps) Bestial Wrath
+5:11  essence_rend          0.0  expired on Benesav, 25.6 yd from the well
+5:11  essence_rend          0.0  expired on Maddoxav, 42.0 yd from the well
+5:11  essence_rend          0.0  expired on Korbanav, 42.0 yd from the well
+5:11  essence_rend          0.0  expired on Joelav, 31.0 yd from the well
+5:14  cooldown         357210.0  Kozalav (dps) Deep Breath
+5:21  cooldown           1719.0  Hrwarrav (dps) Recklessness
+5:21  cooldown         446035.0  Hrwarrav (dps) Bladestorm
+5:27  cooldown         446035.0  Wgwarrav (dps) Bladestorm
+5:31  cooldown          31884.0  Fanleyav (healer) Avenging Wrath
+5:31  cooldown         102560.0  Wgdruidav (dps) Incarnation: Chosen of Elune
+5:31  cooldown         102560.0  Sarsamav (dps) Incarnation: Chosen of Elune
+5:31  cooldown         102560.0  Hrdruidav (dps) Incarnation: Chosen of Elune
+5:32  cooldown          31884.0  Gunnarav (dps) Avenging Wrath
+5:32  cooldown          31884.0  Benesav (dps) Avenging Wrath
+5:32  cooldown         288613.0  Gregoryav (dps) Trueshot
+5:33  cooldown        1277933.0  Maddoxav (dps) Preparation
+5:34  rite                 55.0  Invoke in Stage Two, energy 50 -> 55
+5:36  cooldown         205180.0  Joelav (dps) Summon Darkglare
+5:36  cooldown          19574.0  Kevynav (dps) Bestial Wrath
+5:42  cooldown         107574.0  Halseyav (tank) Avatar
+5:42  cooldown         114050.0  Argyllav (dps) Ascendance
+5:45  cooldown         365350.0  Wgmageav (dps) Arcane Surge
+5:45  cooldown          51690.0  Maddoxav (dps) Killing Spree
+5:49  cooldown         375087.0  Kozalav (dps) Dragonrage
+6:01  cooldown           1719.0  Hrwarrav (dps) Recklessness
+6:06  cooldown          19574.0  Kevynav (dps) Bestial Wrath
+6:12  cooldown         443028.0  Jaysonav (healer) Celestial Conduit
+6:22  rite                 82.0  Invoke in Stage Two, energy 77 -> 82
+6:30  cooldown         357210.0  Kozalav (dps) Deep Breath
+6:31  essence_rend          0.0  expired on Maddoxav, 27.4 yd from the well
+6:31  essence_rend          0.0  expired on Wgdruidav, 20.3 yd from the well
+6:31  essence_rend          0.0  expired on Zenetav, 19.9 yd from the well
+6:31  essence_rend          0.0  expired on Fanleyav, 17.0 yd from the well
+6:31  cooldown          13750.0  Maddoxav (dps) Adrenaline Rush
+6:32  cooldown          31884.0  Gunnarav (dps) Avenging Wrath
+6:32  cooldown          31884.0  Benesav (dps) Avenging Wrath
+6:33  cooldown         107574.0  Wgwarrav (dps) Avatar
+6:37  cooldown          19574.0  Kevynav (dps) Bestial Wrath
+6:37  cooldown        1250646.0  Wghuntav (dps) Takedown
+6:38  cooldown         370553.0  Kozalav (dps) Tip the Scales
+
+Encounter note counts
+key               n
+cooldown        112
+essence_rend     19
+hungering_pyre    2
+rite             14
+stage             3
+
+Targets
+ entry  name                     max_health  health_lost  damage_all  damage_players  players%  all/lost  killed
+259927  Nek'zali the Soulcoiler   223019344    223019344   223019344       223019344     100.0       1.0       1
+263050  Echo of Jawae              42934292     42934292    42934292        42934292     100.0       1.0       1
+263050  Echo of Jawae              42934292     42934292    42934292        42934292     100.0       1.0       1
+259417  Lady Liadrin                1852613        33508     3168205               0       0.0      94.6       0
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191        96532     1707153         1707153     100.0      17.7       0
+261509  Restless Amani              1908191      1188801     1188801         1188801     100.0       1.0       0
+261509  Restless Amani              1908191            0      640566          640566     100.0                 0
+261509  Restless Amani              1908191            0      540758          540758     100.0                 0
+261509  Restless Amani              1908191       200648      425424          425424     100.0       2.1       0
+261509  Restless Amani              1908191       181370      181370          181370     100.0       1.0       0
+261509  Restless Amani              1908191        71993       71993           71993     100.0       1.0       0
+261509  Restless Amani              1908191        62170       62170           62170     100.0       1.0       0
+261509  Restless Amani              1908191        42836       42836           42836     100.0       1.0       0
+261509  Restless Amani              1908191         9551        9551            9551     100.0       1.0       0
+261509  Restless Amani              1908191            0           0               0                           0
+261509  Restless Amani              1908191            0           0               0                           0
+
+check: health lost over the targets 368021067, damage_all 374172485, damage_players 371004280; player damage rows (amount only, absorbs and overkill excluded) 371004280
+reference: Warcraft Logs encounter 3470 difficulty 1, 30 kill fights; 2 live queries, 95 cached; 1.0 points
+(times PST (America/Los_Angeles; --utc for UTC); the rows: tools/telemetry/telemetry i1385au encounter 1 --json)

@@ -1,0 +1,27 @@
+# Single-target check at the lone level 90 Raider's Training Dummy (spawn 850249): wing1-au.stage's Kevynau gear under a fresh
+# name, the talents of the raid finder p50 template (stage-library/the-venomous-abyss/lfr), no party.
+defaults
+  level 90
+  goal none
+
+bot Kevyndmyb human male hunter beastmastery
+  spec beastmastery
+  .bots logout Kevyndmya
+  talents C0PAAAAAAAAAAAAAAAAAAAAAAAMmxwCsBzwQDbAAYGzMzsYGzMzMjZGMzYmhZGzMzYbmZMjZwQzAAAAAAAAg5BGjBMzGgFzCYbAYA
+  .bots give Kevyndmyb 271492 1 0 6652;12846;13440;13692;13696;13698 0
+  .bots give Kevyndmyb 272229 1 0 6652;12846;13668 1
+  .bots give Kevyndmyb 271490 1 0 6652;12846;13694;13697 2
+  .bots give Kevyndmyb 271495 1 0 6652;12846;13690;13698 4
+  .bots give Kevyndmyb 272253 1 0 6652;12844;13662;13696 5
+  .bots give Kevyndmyb 271491 1 0 6652;12846;13693;13698 6
+  .bots give Kevyndmyb 272248 1 0 6652;12846;13662 7
+  .bots give Kevyndmyb 272254 1 0 6652;12846;13662;13696 8
+  .bots give Kevyndmyb 271493 1 0 6652;12846;13691;13697 9
+  .bots give Kevyndmyb 272147 1 0 6652;12846;13668 10
+  .bots give Kevyndmyb 272148 1 0 6652;12842;13668 11
+  .bots give Kevyndmyb 274493 1 0 6652;12842 12
+  .bots give Kevyndmyb 251785 1 0 6652;12842 13
+  .bots give Kevyndmyb 271487 1 0 1571;6652;12845 14
+  .bots give Kevyndmyb 272278 1 0 6652;12846 15
+  at 0 -8762 360 101.2
+  .bots target Kevyndmyb victim spawn 850249
