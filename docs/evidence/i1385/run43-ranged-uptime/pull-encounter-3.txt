@@ -1,0 +1,515 @@
+encounter 3: Nek'zali the Soulcoiler (3470), Raid Finder, map 3004, kill, 5:17 (317.7 s), group 25, started 2026-12-09 18:02:17 PST
+
+Damage done
+player     spec                   role     ilvl  bot    amount    dps  share%  active%  cast/min  deaths  ref_dps  vs_ref  ref_share%  ref_n
+Hrwarrpu   Warrior-Fury           dps     316.3  bot  28052235  88287     7.7     91.0      59.1       0    68831    1.28         3.4     21
+Wgmagepu   Mage-Arcane            dps     316.7  bot  26176718  82384     7.2     91.5      41.5       0   141517    0.58         5.4     43
+Argyllpu   Shaman-Elemental       dps     315.3  bot  25290828  79596     6.9     68.6      76.9       0   169454    0.47         7.7     38
+Keelorpu   Mage-Frost             dps     316.7  bot  20708651  65175     5.7     84.4      67.4       0    65500    1.00         3.5     13
+Gregorypu  Hunter-Marksmanship    dps     317.8  bot  20666980  65044     5.6     95.5     201.5       0    89149    0.73         4.8     14
+Anderspu   Monk-Windwalker        dps     318.9  bot  19066031  60005     5.2     73.9      38.0       0   145307    0.41         6.0     19
+Hrdruidpu  Druid-Balance          dps     319.3  bot  18629834  58633     5.1     81.9      51.6       0    61377    0.96         3.2     18
+Sarsampu   Druid-Balance          dps     316.1  bot  17979892  56587     4.9     81.0      52.7       0    61377    0.92         3.2     18
+Joelpu     Warlock-Affliction     dps     316.5  bot  17455052  54935     4.8     72.3      42.3       0    99834    0.55         4.2     17
+Gunnarpu   Paladin-Retribution    dps     320.1  bot  17240598  54260     4.7     84.5      89.5       0    89894    0.60         3.9     57
+Wgdruidpu  Druid-Balance          dps     316.1  bot  17183811  54082     4.7     78.6      51.7       0    61377    0.88         3.2     18
+Wgwarrpu   Warrior-Arms           dps     301.8  bot  17066066  53711     4.7     78.1      45.1       0   109893    0.49         4.9     27
+Benespu    Paladin-Retribution    dps     320.1  bot  16713630  52602     4.6     83.7      88.6       0    89894    0.59         3.9     57
+Yvespu     Warlock-Affliction     dps     316.5  bot  14752389  46429     4.0     72.3      42.9       0    99834    0.47         4.2     17
+Kevynpu    Hunter-BeastMastery    dps     317.8  bot  14638442  46071     4.0     60.4      55.5       0   107545    0.43         5.4     58
+Maddoxpu   Rogue-Outlaw           dps     315.7  bot  13411706  42210     3.7     74.9      45.5       0    72941    0.58         3.9      6
+Kozalpu    Evoker-Devastation     dps     317.7  bot  11549312  36348     3.2     70.6      33.2       0   103898    0.35         4.9      8
+Halseypu   Warrior-Protection     tank    316.3  bot   9912874  31198     2.7     95.1      60.0       0    69859    0.45         3.1      9
+Agdempu    Shaman-Restoration     healer  319.1  bot   9580544  30152     2.6     76.4     222.4       0    17050    1.77         0.8     29
+Wghuntpu   Hunter-Survival        dps     317.3  bot   9339262  29393     2.6     85.2      63.4       0    71765    0.41         3.4      5
+Elrondpu   DemonHunter-Vengeance  tank    316.5  bot   5289786  16648     1.4     91.9     133.3       0    51393    0.32         2.3      7
+Zenetpu    Evoker-Preservation    healer  316.1  bot   4997484  15728     1.4     72.4      33.4       0     9335    1.68         0.4     12
+Korbanpu   Priest-Discipline      healer  298.7  bot   4072253  12816     1.1     80.8     120.9       0    15550    0.82         1.1     12
+Jaysonpu   Monk-Mistweaver        healer  318.7  bot   4019516  12650     1.1     56.6      33.2       0    15326    0.83         0.8      7
+Fanleypu   Paladin-Holy           healer  320.1  bot   2073503   6526     0.6     62.2      65.3       0    11299    0.58         0.6     35
+
+Healing done
+player     spec                   role     ilvl    amount    hps  share%  overheal%  ref_hps  vs_ref  ref_share%  ref_ovh%  ref_n
+Fanleypu   Paladin-Holy           healer  320.1  24712798  77777    31.6       49.5    55600    1.40        16.2      60.9     35
+Korbanpu   Priest-Discipline      healer  298.7  21916935  68978    28.0       59.0    70225    0.98        17.0      57.4     12
+Jaysonpu   Monk-Mistweaver        healer  318.7  14257251  44871    18.2       40.7    52363    0.86        15.2      50.0      7
+Agdempu    Shaman-Restoration     healer  319.1   8507793  26776    10.9       26.2    45395    0.59        11.3      57.0     31
+Zenetpu    Evoker-Preservation    healer  316.1   5456066  17172     7.0       37.4    52592    0.33        13.4      70.2     12
+Elrondpu   DemonHunter-Vengeance  tank    316.5    714201   2248     0.9       76.6    18465    0.12         4.5      63.6      7
+Halseypu   Warrior-Protection     tank    316.3    708022   2228     0.9                6944    0.32         1.9      50.9      9
+Keelorpu   Mage-Frost             dps     316.7    629875   1982     0.8                2358    0.84         0.7       0.8     10
+Anderspu   Monk-Windwalker        dps     318.9    559977   1762     0.7                5297    0.33         1.3      45.3     19
+Wgwarrpu   Warrior-Arms           dps     301.8    172218    542     0.2       73.7     4165    0.13         1.2      38.8     27
+Hrdruidpu  Druid-Balance          dps     319.3    136092    428     0.2       86.9     1655    0.26         0.4      17.5     18
+Sarsampu   Druid-Balance          dps     316.1    108103    340     0.1       88.1     1655    0.21         0.4      17.5     18
+Wgdruidpu  Druid-Balance          dps     316.1    108088    340     0.1       88.1     1655    0.21         0.4      17.5     18
+Hrwarrpu   Warrior-Fury           dps     316.3    103427    326     0.1       65.3     4515    0.07         1.1      52.8     21
+Gunnarpu   Paladin-Retribution    dps     320.1     38429    121     0.0       36.8     5163    0.02         1.2      47.3     57
+Benespu    Paladin-Retribution    dps     320.1     27241     86     0.0       61.0     5163    0.02         1.2      47.3     57
+
+Damage taken by player
+player     role     amount  absorbed   dtps  deaths
+Jaysonpu   healer  4389986   1833946  13816       0
+Joelpu     dps     3815245    815138  12007       0
+Elrondpu   tank    3801102    996729  11963       0
+Yvespu     dps     3595341    886771  11315       0
+Halseypu   tank    3315954   1582902  10436       0
+Maddoxpu   dps     3220633   1349948  10136       0
+Wgdruidpu  dps     3185656   1101701  10026       0
+Agdempu    healer  3136599    921207   9872       0
+Wgmagepu   dps     3136014   1118415   9870       0
+Keelorpu   dps     3128661   1606935   9847       0
+Korbanpu   healer  3076026   1064355   9681       0
+Fanleypu   healer  2995178   1030927   9427       0
+Wghuntpu   dps     2956172   1186068   9304       0
+Wgwarrpu   dps     2918044    736654   9184       0
+Zenetpu    healer  2904146   1022253   9140       0
+Argyllpu   dps     2885143    968133   9080       0
+Benespu    dps     2838700   1012524   8934       0
+Anderspu   dps     2816645   1355478   8865       0
+Gunnarpu   dps     2758515   1171355   8682       0
+Sarsampu   dps     2715556    924452   8546       0
+Gregorypu  dps     2684326   1451307   8448       0
+Kevynpu    dps     2647159    632831   8331       0
+Hrdruidpu  dps     2639035    571163   8306       0
+Hrwarrpu   dps     2594654    722896   8166       0
+Kozalpu    dps     2127876    519393   6697       0
+
+Damage taken by ability (top 10)
+  spell  ability             attacker                   amount  share%  absorbed  hits  max_hit  victims
+1288772  Soulcoil Rite       Nek'zali the Soulcoiler  41021483    53.8  13601532  1579    39486       25
+1294933  Slithering Flame    Echo of Jawae            10022765    13.1   2379993   630    94444       23
+1292034  Possession Barrage  Nek'zali the Soulcoiler   6593173     8.6   1486449    74   128205       16
+1307939  Corpse Blight       Nek'zali the Soulcoiler   5680073     7.4   3954385  3321     3776       25
+1294729  Corpse Blight       Restless Amani            3920626     5.1   2579073   578     7936       25
+1294846  Anguished Echoes    Nek'zali the Soulcoiler   2660911     3.5    233992    17   170984        7
+1289855  Hungering Pyre      Echo of Jawae             1529252     2.0     97304    17   141754       16
+1284109  Hollowing Strikes   Nek'zali the Soulcoiler   1279128     1.7    534940    71    42586        2
+1287434  Essence Rend        Nek'zali the Soulcoiler   1175940     1.5    400817    47    56994        7
+      0  Melee               Restless Amani             856969     1.1    462400   106    34200       11
+
+Spells (top 10 per player)
+player     kind    source        spell  name                          amount  share%  hits  crit%     avg  casts  ref_share%  ref_used%
+Agdempu    damage  pet 2523       3606  Searing Bolt                 4317045    45.1   710    5.2    6080    909
+Agdempu    damage               285452  Lava Burst                   2948483    30.8    35   97.1   84242
+Agdempu    damage               188196  Lightning Bolt               1484355    15.5    23   21.7   64537     23        22.6       72.4
+Agdempu    damage               188389  Flame Shock                   830295     8.7   192   26.0    4324               10.8       96.6
+Agdempu    damage                    0  Melee                            366     0.0     1    0.0     366
+Agdempu    heal                  73921  Healing Rain                 2345815    27.6   551   23.2    4257     92        31.1      100.0
+Agdempu    heal                  61295  Riptide                      2062639    24.2   260   21.9    7933     26         0.0       45.2
+Agdempu    heal                   1064  Chain Heal                   1935567    22.8    79   19.0   24501     17        17.5       93.5
+Agdempu    heal    pet 3527      52042  Healing Stream Totem         1029193    12.1   176    5.1    5848
+Agdempu    heal                  77472  Healing Wave                  650032     7.6     6   16.7  108339      6         0.0        6.5
+Yvespu     damage               146739  Corruption                   3216438    21.8   536   24.6    6001
+Yvespu     damage              1259790  Unstable Affliction          3067334    20.8   149   22.1   20586     51        20.7       88.2
+Yvespu     damage               449826  Wicked Reaping               2717840    18.4    50   12.0   54357                0.0       11.8
+Yvespu     damage               198590  Drain Soul                   1385627     9.4   181   18.2    7655     39         0.0       17.6
+Yvespu     damage              1278047  Wrath of Nathreza            1129880     7.7     9   44.4  125542                0.0       11.8
+Yvespu     damage                48181  Haunt                         961269     6.5    12    0.0   80106     12         9.8       82.4
+Yvespu     damage               450538  Soul Anathema                 887387     6.0   272   15.4    3262
+Yvespu     damage                  980  Agony                         836907     5.7   346   25.4    2419     30         9.9      100.0
+Yvespu     damage               449801  Demonic Soul                  350403     2.4     7    0.0   50058                0.0       11.8
+Yvespu     damage               453176  Shadowbolt Volley              69544     0.5    12    8.3    5795     43
+Sarsampu   damage               194153  Starfire                     6553356    36.4   140   29.3   46810    106        17.5       66.7
+Sarsampu   damage               164812  Moonfire                     4471709    24.9   486   29.4    9201
+Sarsampu   damage                78674  Starsurge                    4213576    23.4    51   21.6   82619     52        24.8       94.4
+Sarsampu   damage               164815  Sunfire                      1747851     9.7   278   23.4    6287                0.0       44.4
+Sarsampu   damage               202497  Shooting Stars                559692     3.1    46   21.7   12167     47         9.7       77.8
+Sarsampu   damage               394047  Goldrinn's Fang               329054     1.8    17   17.6   19356
+Sarsampu   damage              1301742  Starfall                       99566     0.6    21   14.3    4741
+Sarsampu   damage                    0  Melee                           5088     0.0     5    0.0    1018
+Sarsampu   heal                 474683  Aessina's Renewal             108103   100.0    10    0.0   10810                6.7       50.0
+Halseypu   damage                 6572  Revenge                      5166855    52.1   147   36.1   35149    151         7.7       66.7
+Halseypu   damage                23922  Shield Slam                  1221270    12.3    31   41.9   39396     31        27.0      100.0
+Halseypu   damage               236282  Devastator                   1220544    12.3   121   40.5   10087                9.3      100.0
+Halseypu   damage                 6343  Thunder Clap                  753560     7.6    30   26.7   25119     14        21.6      100.0
+Halseypu   damage               385954  Shield Charge                 573908     5.8     8   37.5   71738
+Halseypu   damage                    0  Melee                         566308     5.7   121   28.1    4680
+Halseypu   damage               260798  Execute                       361062     3.6     6   33.3   60177
+Halseypu   damage                57755  Heroic Throw                   40162     0.4    21   19.0    1912     21
+Halseypu   damage               126664  Charge                          9205     0.1     7   28.6    1315
+Halseypu   absorb               190456  Ignore Pain                   708022   100.0    98    0.0    7225      7        70.9      100.0
+Fanleypu   damage                25912  Holy Shock                   1058239    51.0    35   48.6   30235
+Fanleypu   damage               275773  Judgment                      524368    25.3    15   53.3   34958     15        27.0      100.0
+Fanleypu   damage               415091  Shield of the Righteous       212256    10.2     9   22.2   23584      9         1.4       51.4
+Fanleypu   damage              1241413  Hammer of Wrath               139023     6.7     3    0.0   46341      3         0.0       37.1
+Fanleypu   damage                81297  Consecration                  117321     5.7   156   31.4     752    152
+Fanleypu   damage                    0  Melee                          22296     1.1    10   50.0    2230
+Fanleypu   heal                  85222  Light of Dawn               13055547    52.8   726    0.0   17983     26        12.2       62.9
+Fanleypu   heal                  53652  Beacon of Light              6660442    27.0   824    0.0    8083                9.7       71.4
+Fanleypu   heal                  25914  Holy Shock                   1425913     5.8    17   52.9   83877
+Fanleypu   heal                  19750  Flash of Light               1277100     5.2    31   32.3   41197     31         0.0        8.6
+Kevynpu    damage               217200  Barbed Shot                  3842023    26.2   227   37.9   16925     23        16.2       96.6
+Kevynpu    damage                   75  Auto Shot                    3195645    21.8   132   34.1   24209      3         8.8       91.4
+Kevynpu    damage               193455  Cobra Shot                   2195520    15.0    48   72.9   45740     48        11.6       86.2
+Kevynpu    damage  pet 42717    321538  Bloodshed                    1797312    12.3    92    0.0   19536
+Kevynpu    damage  pet 42717     83381  Kill Command                  981470     6.7    47    4.3   20882
+Kevynpu    damage  pet 42717   1264355  Wild Thrash                   756296     5.2    34    2.9   22244
+Kevynpu    damage  pet 42717     17253  Bite                          698720     4.8    79    1.3    8845     83
+Kevynpu    damage  pet 42717    344572  Bestial Wrath                 559020     3.8    12    0.0   46585
+Kevynpu    damage  pet 42717    201754  Stomp                         408980     2.8    49    2.0    8347
+Kevynpu    damage  pet 42717         0  Melee                         202396     1.4   101    3.0    2004
+Jaysonpu   damage               468179  Rushing Wind Kick            2655975    66.1    49   14.3   54204                0.0       28.6
+Jaysonpu   damage               443038  Celestial Conduit             669427    16.7    25   28.0   26777
+Jaysonpu   damage               457917  Courage of the White Tiger    379752     9.4    10   20.0   37975                0.0       42.9
+Jaysonpu   damage               100780  Tiger Palm                     94535     2.4    14   28.6    6752     14         0.0       42.9
+Jaysonpu   damage                    0  Melee                          84120     2.1    16   25.0    5258
+Jaysonpu   damage               228649  Blackout Kick                  65642     1.6     6   16.7   10940
+Jaysonpu   damage               107270  Spinning Crane Kick            41424     1.0    12   16.7    3452                0.0       14.3
+Jaysonpu   damage               100784  Blackout Kick                  28641     0.7     2   50.0   14320      2        11.2       71.4
+Jaysonpu   absorb              1260681  Chi Cocoon                   3579629    25.1   330    0.0   10847
+Jaysonpu   heal                 443039  Celestial Conduit            2965270    20.8    79    0.0   37535
+Hrwarrpu   damage               335098  Crushing Blow                5545594    19.8    52   61.5  106646
+Hrwarrpu   damage                96103  Raging Blow                  5430908    19.4    79   46.8   68746
+Hrwarrpu   damage               335100  Crushing Blow                2580429     9.2    52   57.7   49624
+Hrwarrpu   damage                    0  Melee                        2400994     8.6   361   32.7    6651
+Hrwarrpu   damage                85384  Raging Blow                  2355349     8.4    79   38.0   29815
+Hrwarrpu   damage              1299944  Rampaging Ruin               2050351     7.3   119   43.7   17230
+Hrwarrpu   damage               335096  Bloodbath                     965180     3.4    13   38.5   74245     12         0.0       28.6
+Hrwarrpu   damage               280849  Execute                       756924     2.7    19   36.8   39838
+Hrwarrpu   damage               201363  Rampage                       647643     2.3    45   33.3   14392
+Hrwarrpu   damage               199852  Whirlwind                     587471     2.1   105   35.2    5595
+Hrdruidpu  damage               194153  Starfire                     7543680    40.5   151   28.5   49958    109        17.5       66.7
+Hrdruidpu  damage                78674  Starsurge                    5142505    27.6    54   27.8   95232     54        24.8       94.4
+Hrdruidpu  damage               164812  Moonfire                     4044583    21.7   441   21.5    9171
+Hrdruidpu  damage               164815  Sunfire                       892163     4.8   145   17.2    6153                0.0       44.4
+Hrdruidpu  damage               202497  Shooting Stars                620632     3.3    44   29.5   14105     44         9.7       77.8
+Hrdruidpu  damage               394047  Goldrinn's Fang               316362     1.7    15   26.7   21091
+Hrdruidpu  damage              1301742  Starfall                       66983     0.4    13   15.4    5153
+Hrdruidpu  damage                    0  Melee                           2926     0.0     1  100.0    2926
+Hrdruidpu  heal                 474683  Aessina's Renewal             136092   100.0    11    0.0   12372                6.7       50.0
+Zenetpu    damage               361500  Living Flame                 2623939    52.5    37   35.1   70917
+Zenetpu    damage               356995  Disintegrate                 1494636    29.9    52   26.9   28743     14        24.8       58.3
+Zenetpu    damage               357209  Fire Breath                   710647    14.2    68   17.6   10451
+Zenetpu    damage               362969  Azure Strike                  165793     3.3    12   25.0   13816     12
+Zenetpu    damage                    0  Melee                           2469     0.0     3    0.0     823
+Zenetpu    heal                 355941  Dream Breath                 2881937    52.8   479    0.0    6017
+Zenetpu    heal                 361509  Living Flame                  660553    12.1    14   42.9   47182
+Zenetpu    heal                 363534  Rewind                        532567     9.8   181    0.0    2942      1         0.0       16.7
+Zenetpu    heal                 355916  Emerald Blossom               347193     6.4    20   30.0   17360      4
+Zenetpu    heal                 361195  Verdant Embrace               286853     5.3     3    0.0   95618
+Kozalpu    damage               356995  Disintegrate                 4584289    39.7   187   35.8   24515     38        52.2      100.0
+Kozalpu    damage               361500  Living Flame                 1287029    11.1    55   29.1   23401
+Kozalpu    damage               434481  Bombardments                 1216869    10.5    57   24.6   21349                8.0       87.5
+Kozalpu    damage               359077  Eternity Surge               1170483    10.1    40   27.5   29262
+Kozalpu    damage              1265804  Shattering Star               912470     7.9    39   35.9   23397
+Kozalpu    damage               353759  Deep Breath                   766038     6.6    28   25.0   27358
+Kozalpu    damage               441172  Melt Armor                    684736     5.9    46   26.1   14886
+Kozalpu    damage               362969  Azure Strike                  365554     3.2    22   27.3   16616     18         0.0       12.5
+Kozalpu    damage               357209  Fire Breath                   358769     3.1    58   29.3    6186
+Kozalpu    damage               357212  Pyre                          201349     1.7     7   28.6   28764
+Wgwarrpu   damage               260798  Execute                      4695870    27.5    77   35.1   60985
+Wgwarrpu   damage              1269383  Heroic Strike                3901782    22.9    39   35.9  100046     37         0.0       18.5
+Wgwarrpu   damage                 7384  Overpower                    2736487    16.0    61   34.4   44860     52        10.1       66.7
+Wgwarrpu   damage                    0  Melee                        2066427    12.1   112   30.4   18450
+Wgwarrpu   damage                12294  Mortal Strike                1675759     9.8    33   33.3   50781     30        16.5      100.0
+Wgwarrpu   damage               262115  Deep Wounds                   859461     5.0   186   30.6    4621
+Wgwarrpu   damage                50622  Bladestorm                    805340     4.7    39   20.5   20650
+Wgwarrpu   damage               167105  Colossus Smash                184588     1.1    13    7.7   14199     11
+Wgwarrpu   damage                  845  Cleave                        120335     0.7     6   33.3   20056      4
+Wgwarrpu   damage                57755  Heroic Throw                   15281     0.1     6   50.0    2547      6
+Wghuntpu   damage  pet 42722    259277  Kill Command                 2193539    23.5    75    1.3   29247
+Wghuntpu   damage               186270  Raptor Strike                1915822    20.5    73   27.4   26244     73        19.2      100.0
+Wghuntpu   damage                    0  Melee                        1489280    15.9    82   35.4   18162
+Wghuntpu   damage               265157  Wildfire Bomb                1168565    12.5    35   37.1   33388
+Wghuntpu   damage              1261215  Boomstick                     936671    10.0    22   36.4   42576                0.0       40.0
+Wghuntpu   damage               269747  Wildfire Bomb                 598035     6.4   150   38.7    3987
+Wghuntpu   damage              1266081  Moonlight Chakram             383752     4.1    21   42.9   18274
+Wghuntpu   damage  pet 42722     17253  Bite                          293031     3.1    54    3.7    5426     78
+Wghuntpu   damage  pet 42722         0  Melee                         209934     2.2    87    3.4    2413
+Wghuntpu   damage               193265  Hatchet Toss                  150633     1.6    26   30.8    5794     26
+Wgdruidpu  damage               194153  Starfire                     6924351    40.3   148   31.8   46786    109        17.5       66.7
+Wgdruidpu  damage               164812  Moonfire                     3988949    23.2   439   26.9    9086
+Wgdruidpu  damage                78674  Starsurge                    3772969    22.0    48   16.7   78604     48        24.8       94.4
+Wgdruidpu  damage               164815  Sunfire                      1353735     7.9   212   23.6    6386                0.0       44.4
+Wgdruidpu  damage               202497  Shooting Stars                685473     4.0    48   45.8   14281     48         9.7       77.8
+Wgdruidpu  damage               394047  Goldrinn's Fang               263756     1.5    12   33.3   21980
+Wgdruidpu  damage              1301742  Starfall                      191855     1.1    37   24.3    5185
+Wgdruidpu  damage                    0  Melee                           2723     0.0     3    0.0     908
+Wgdruidpu  heal                 474683  Aessina's Renewal             108088   100.0    10    0.0   10809                6.7       50.0
+Wgmagepu   damage                 7268  Arcane Missiles              7273636    27.8   308   24.4   23616               31.9      100.0
+Wgmagepu   damage              1295924  Prismatic Bolt               7094245    27.1    23   30.4  308445     23        16.9       90.7
+Wgmagepu   damage                44425  Arcane Barrage               4480174    17.1    92   19.6   48698     72        21.3       97.7
+Wgmagepu   damage                30451  Arcane Blast                 2251141     8.6    32   18.8   70348     32         7.9       74.4
+Wgmagepu   damage               153640  Arcane Orb                   1649174     6.3    84   19.0   19633
+Wgmagepu   damage               210833  Touch of the Magi            1250835     4.8     3    0.0  416945                4.6       53.5
+Wgmagepu   damage               449569  Meteorite                     858360     3.3   137   28.5    6265                5.4       65.1
+Wgmagepu   damage              1295939  Prismatic Bolt                347518     1.3     4   25.0   86880
+Wgmagepu   damage               450461  Pyroblast                     278669     1.1    20    0.0   13933
+Wgmagepu   damage               450499  Arcane Barrage                249834     1.0    20    0.0   12492
+Anderspu   damage               117418  Fists of Fury                4730807    24.8    94   12.8   50328
+Anderspu   damage               100780  Tiger Palm                   2910946    15.3    60   26.7   48516     60         0.0        5.3
+Anderspu   damage               107270  Spinning Crane Kick          2696747    14.1   134   23.1   20125                8.3       63.2
+Anderspu   damage               185099  Rising Sun Kick              2376721    12.5    29   31.0   81956
+Anderspu   damage               100784  Blackout Kick                2091769    11.0    60   28.3   34863     60         0.0       21.1
+Anderspu   damage               451839  Dual Threat                  1287849     6.8    19   31.6   67782                6.1       78.9
+Anderspu   damage               468179  Rushing Wind Kick            1222635     6.4     8   75.0  152829                0.0       31.6
+Anderspu   damage                    0  Melee                        1140529     6.0    67   49.3   17023
+Anderspu   damage               228649  Blackout Kick                 494562     2.6    57   14.0    8677
+Anderspu   damage               113656  Fists of Fury                 113466     0.6    16   12.5    7092     16        25.9      100.0
+Argyllpu   damage               117014  Elemental Blast              7972331    31.5    42   40.5  189817     42        27.0       92.1
+Argyllpu   damage               285452  Lava Burst                   3115446    12.3    71   91.5   43880
+Argyllpu   damage               188196  Lightning Bolt               2947270    11.7    55   54.5   53587     56        16.8      100.0
+Argyllpu   damage  pet 221177   447419  Lava Burst                   2710291    10.7   170  100.0   15943
+Argyllpu   damage               188389  Flame Shock                  2184173     8.6   345   42.3    6331                0.0       36.8
+Argyllpu   damage  pet 221177   447425  Chain Lightning              1021576     4.0    59   28.8   17315
+Argyllpu   damage                77478  Earthquake                    802917     3.2    91    0.0    8823
+Argyllpu   damage               188443  Chain Lightning               742322     2.9    29   58.6   25597     13         0.0        5.3
+Argyllpu   damage  pet 61029     57984  Fire Blast                    531090     2.1    16   18.8   33193     19
+Argyllpu   damage               285466  Lava Burst Overload           506036     2.0    32  100.0   15814
+Joelpu     damage              1259790  Unstable Affliction          3149190    18.0   146   21.2   21570     48        20.7       88.2
+Joelpu     damage               449826  Wicked Reaping               3147872    18.0    51   17.6   61723                0.0       11.8
+Joelpu     damage               146739  Corruption                   2936290    16.8   477   24.1    6156
+Joelpu     damage              1278047  Wrath of Nathreza            2482311    14.2    24   16.7  103430                0.0       11.8
+Joelpu     damage               198590  Drain Soul                   1745689    10.0   185   21.6    9436     40         0.0       17.6
+Joelpu     damage                48181  Haunt                        1133419     6.5    12   16.7   94452     12         9.8       82.4
+Joelpu     damage               450538  Soul Anathema                 938755     5.4   317   14.2    2961
+Joelpu     damage                  980  Agony                         772135     4.4   338   22.5    2284     29         9.9      100.0
+Joelpu     damage               449801  Demonic Soul                  544096     3.1    11    9.1   49463                0.0       11.8
+Joelpu     damage              1257065  Dark Harvest                  452806     2.6    13    0.0   34831                0.0        5.9
+Gunnarpu   damage               383328  Final Verdict                6000360    34.8   117   42.7   51285    117        21.7      100.0
+Gunnarpu   damage               408385  Crusading Strikes            2839279    16.5   176   31.8   16132                8.3       80.7
+Gunnarpu   damage                24275  Hammer of Wrath              2093721    12.1    45   48.9   46527     27         0.0       19.3
+Gunnarpu   damage                20271  Judgment                     1468909     8.5    45   31.1   32642     31         0.0        7.0
+Gunnarpu   damage               383346  Expurgation                  1293463     7.5   158   41.1    8186     68
+Gunnarpu   damage               184575  Blade of Justice             1245515     7.2    52   42.3   23952     52        14.9       96.5
+Gunnarpu   damage               406957  Judgment                      482415     2.8    16   56.2   30151
+Gunnarpu   damage               255937  Wake of Ashes                 472617     2.7    15   46.7   31508     10         0.0        1.8
+Gunnarpu   damage               405350  Wake of Ashes                 311455     1.8    13   69.2   23958
+Gunnarpu   damage              1260251  Execution Sentence            283654     1.6     6   33.3   47276
+Korbanpu   damage                47666  Penance                      1405942    34.5   156   23.7    9012
+Korbanpu   damage                  585  Smite                        1128483    27.7    77   20.8   14656     77        12.4      100.0
+Korbanpu   damage                 8092  Mind Blast                    543123    13.3    12   16.7   45260     12         4.5       58.3
+Korbanpu   damage               447448  Entropic Rift                 482701    11.9   174   20.7    2774    174
+Korbanpu   damage                  589  Shadow Word: Pain             287816     7.1   114   22.8    2525     10         9.8      100.0
+Korbanpu   damage                32379  Shadow Word: Death            141873     3.5     5   20.0   28375      5         0.0       25.0
+Korbanpu   damage               132157  Holy Nova                      82315     2.0     7   14.3   11759      7
+Korbanpu   absorb              1253593  Void Shield                 17766639    81.1  3135    0.0    5667     14        26.9      100.0
+Korbanpu   absorb                   17  Power Word: Shield           1978413     9.0   175    0.0   11305     32         0.0       25.0
+Korbanpu   heal                 194509  Power Word: Radiance         1457534     6.7    89   43.8   16377     18         4.8       66.7
+Elrondpu   damage                    0  Melee                        1187903    22.5   194   34.5    6123
+Elrondpu   damage               389860  Sigil of Spite                883559    16.7     8   62.5  110445      6
+Elrondpu   damage               228478  Soul Cleave                   607828    11.5    55   18.2   11051
+Elrondpu   damage               258922  Immolation Aura               510325     9.6   268   37.7    1904
+Elrondpu   damage               225921  Fracture                      476436     9.0    66   22.7    7219
+Elrondpu   damage               225919  Fracture                      460042     8.7    66   16.7    6970
+Elrondpu   damage               212105  Fel Devastation               304891     5.8    87   21.8    3504
+Elrondpu   damage               204598  Sigil of Flame                285445     5.4    48   37.5    5947     10
+Elrondpu   damage               204021  Fiery Brand                   237601     4.5     7   42.9   33943      7         0.0       14.3
+Elrondpu   damage               207771  Fiery Brand                   134925     2.6    46   32.6    2933
+Keelorpu   damage              1246949  Shatter                      9903050    47.8   868   34.9   11409               25.8      100.0
+Keelorpu   damage               228600  Glacial Spike                3997689    19.3    28   10.7  142775
+Keelorpu   damage               205021  Ray of Frost                 3592121    17.3    48   27.1   74836      6        10.9       53.8
+Keelorpu   damage               228598  Ice Lance                    2671210    12.9   172   23.8   15530
+Keelorpu   damage               190357  Blizzard                      543586     2.6    92   21.7    5909     44
+Keelorpu   damage                  122  Frost Nova                       995     0.0     4    0.0     249      3
+Keelorpu   absorb                11426  Ice Barrier                   629875   100.0    57    0.0   11050      2        95.9       90.0
+Maddoxpu   damage                86392  Main Gauche                  4481016    33.4   239   30.1   18749               10.8       66.7
+Maddoxpu   damage                 2098  Dispatch                     2522889    18.8    74   29.7   34093     74        11.8      100.0
+Maddoxpu   damage               185763  Pistol Shot                  2278350    17.0   156   59.6   14605     52         9.9       83.3
+Maddoxpu   damage                    0  Melee                        2124741    15.8   264   42.8    8048
+Maddoxpu   damage               193315  Sinister Strike               744720     5.6    88   30.7    8463     88         0.0       16.7
+Maddoxpu   damage               315341  Between the Eyes              670737     5.0     8   75.0   83842      8        14.7       83.3
+Maddoxpu   damage               197834  Sinister Strike               472741     3.5    52   36.5    9091
+Maddoxpu   damage                 8680  Wound Poison                  116512     0.9   223   29.6     522
+Benespu    damage               383328  Final Verdict                5518119    33.0   111   40.5   49713    111        21.7      100.0
+Benespu    damage               408385  Crusading Strikes            3007488    18.0   177   39.0   16991                8.3       80.7
+Benespu    damage                24275  Hammer of Wrath              2296607    13.7    47   53.2   48864     30         0.0       19.3
+Benespu    damage               184575  Blade of Justice             1343841     8.0    54   48.1   24886     54        14.9       96.5
+Benespu    damage                20271  Judgment                     1315190     7.9    39   38.5   33723     28         0.0        7.0
+Benespu    damage               383346  Expurgation                  1113610     6.7   151   33.1    7375     67
+Benespu    damage               255937  Wake of Ashes                 449543     2.7    14   50.0   32110     10         0.0        1.8
+Benespu    damage               406957  Judgment                      400925     2.4    15   40.0   26728
+Benespu    damage                53385  Divine Storm                  296697     1.8     8   62.5   37087      3         0.0        1.8
+Benespu    damage               405345  Wake of Ashes                 285643     1.7    14   35.7   20403
+Gregorypu  damage               185358  Arcane Shot                  4072928    19.7    95   46.3   42873     95         8.7       92.9
+Gregorypu  damage               257045  Rapid Fire                   3633706    17.6   271   41.3   13409    271        12.7       92.9
+Gregorypu  damage                   75  Auto Shot                    3486995    16.9   128   50.0   27242      5         0.0       14.3
+Gregorypu  damage                19434  Aimed Shot                   3435303    16.6    42   33.3   81793     42        19.9      100.0
+Gregorypu  damage                56641  Steady Shot                  1580545     7.6    40   47.5   39514     40
+Gregorypu  damage               212431  Explosive Shot               1562201     7.6    43   48.8   36330     10        12.9      100.0
+Gregorypu  damage               257620  Multi-Shot                   1293904     6.3    50   54.0   25878     20
+Gregorypu  damage               269576  Master Marksman               901633     4.4   113    0.0    7979    237         0.0       35.7
+Gregorypu  damage                53351  Kill Shot                     486179     2.4     6   33.3   81030      6
+Gregorypu  damage  pet 42717     17253  Bite                          119880     0.6    54    0.0    2220     78
+
+Deaths
+no rows
+
+Encounter notes (boss script lines, raid cooldowns)
+t     key                 value  text
+0:00  stage                 0.0  pull -> Stage One at 100.0% health, energy 0
+0:00  cooldown          32182.0  Argyllpu (dps) Heroism
+0:00  cooldown         288613.0  Gregorypu (dps) Trueshot
+0:00  cooldown         205180.0  Joelpu (dps) Summon Darkglare
+0:00  cooldown          31884.0  Gunnarpu (dps) Avenging Wrath
+0:00  cooldown          31884.0  Benespu (dps) Avenging Wrath
+0:00  cooldown          31884.0  Fanleypu (healer) Avenging Wrath
+0:00  cooldown         102560.0  Wgdruidpu (dps) Incarnation: Chosen of Elune
+0:00  cooldown         102560.0  Hrdruidpu (dps) Incarnation: Chosen of Elune
+0:00  cooldown         102560.0  Sarsampu (dps) Incarnation: Chosen of Elune
+0:01  cooldown         375087.0  Kozalpu (dps) Dragonrage
+0:02  cooldown         205180.0  Yvespu (dps) Summon Darkglare
+0:03  rite                  5.0  Soulcoil Ignition in Stage One, energy 0 -> 5
+0:04  rite                 10.0  Soulcoil Ignition in Stage One, energy 5 -> 10
+0:05  rite                 15.0  Soulcoil Ignition in Stage One, energy 10 -> 15
+0:06  rite                 20.0  Soulcoil Ignition in Stage One, energy 15 -> 20
+0:06  cooldown         114050.0  Argyllpu (dps) Ascendance
+0:07  rite                 25.0  Soulcoil Ignition in Stage One, energy 20 -> 25
+0:11  cooldown         443028.0  Jaysonpu (healer) Celestial Conduit
+0:11  cooldown          79206.0  Argyllpu (dps) Spiritwalker's Grace
+0:18  cooldown          19574.0  Kevynpu (dps) Bestial Wrath
+0:20  cooldown         107574.0  Halseypu (tank) Avatar
+0:21  essence_rend          1.0  dispelled on Keelorpu, 34.8 yd from the well
+0:22  essence_rend          1.0  dispelled on Agdempu, 34.5 yd from the well
+0:22  essence_rend          1.0  dispelled on Zenetpu, 37.0 yd from the well
+0:30  cooldown         370553.0  Kozalpu (dps) Tip the Scales
+0:31  cooldown         388615.0  Jaysonpu (healer) Restoral
+0:37  cooldown         363534.0  Zenetpu (healer) Rewind
+0:38  cooldown           1719.0  Hrwarrpu (dps) Recklessness
+0:39  cooldown        1249625.0  Anderspu (dps) Zenith
+0:48  cooldown          19574.0  Kevynpu (dps) Bestial Wrath
+0:55  cooldown          51690.0  Maddoxpu (dps) Killing Spree
+0:59  cooldown          13750.0  Maddoxpu (dps) Adrenaline Rush
+1:00  cooldown          31884.0  Gunnarpu (dps) Avenging Wrath
+1:00  cooldown          31884.0  Benespu (dps) Avenging Wrath
+1:00  cooldown         107574.0  Wgwarrpu (dps) Avatar
+1:00  cooldown         357210.0  Kozalpu (dps) Deep Breath
+1:02  essence_rend          1.0  dispelled on Zenetpu, 35.0 yd from the well
+1:03  essence_rend          1.0  dispelled on Halseypu, 41.5 yd from the well
+1:04  cooldown        1250646.0  Wghuntpu (dps) Takedown
+1:09  cooldown         446035.0  Hrwarrpu (dps) Bladestorm
+1:11  cooldown          33206.0  Korbanpu (healer) Pain Suppression
+1:13  cooldown         446035.0  Wgwarrpu (dps) Bladestorm
+1:15  essence_rend          0.0  expired on Yvespu, 37.9 yd from the well
+1:15  rite                 30.0  Soulcoil Ignition in Stage One, energy 25 -> 30
+1:16  rite                 35.0  Soulcoil Ignition in Stage One, energy 30 -> 35
+1:17  rite                 40.0  Soulcoil Ignition in Stage One, energy 35 -> 40
+1:18  cooldown          19574.0  Kevynpu (dps) Bestial Wrath
+1:18  rite                 45.0  Soulcoil Ignition in Stage One, energy 40 -> 45
+1:19  rite                 50.0  Soulcoil Ignition in Stage One, energy 45 -> 50
+1:20  cooldown          33206.0  Korbanpu (healer) Pain Suppression
+1:21  cooldown           1719.0  Hrwarrpu (dps) Recklessness
+1:21  cooldown         116849.0  Jaysonpu (healer) Life Cocoon
+1:21  cooldown            633.0  Fanleypu (healer) Lay on Hands
+1:24  cooldown         107574.0  Halseypu (tank) Avatar
+1:26  cooldown         365350.0  Wgmagepu (dps) Arcane Surge
+1:33  stage                50.0  Stage One -> Intermission at 50.0% health, energy 50
+1:43  cooldown          98008.0  Agdempu (healer) Spirit Link Totem
+1:44  cooldown         443028.0  Jaysonpu (healer) Celestial Conduit
+1:45  cooldown          79206.0  Argyllpu (dps) Spiritwalker's Grace
+1:48  cooldown          19574.0  Kevynpu (dps) Bestial Wrath
+1:50  cooldown          31821.0  Fanleypu (healer) Aura Mastery
+1:59  cooldown        1249625.0  Anderspu (dps) Zenith
+2:00  cooldown         288613.0  Gregorypu (dps) Trueshot
+2:00  cooldown         102560.0  Sarsampu (dps) Incarnation: Chosen of Elune
+2:00  cooldown          31884.0  Gunnarpu (dps) Avenging Wrath
+2:00  cooldown         102560.0  Wgdruidpu (dps) Incarnation: Chosen of Elune
+2:00  cooldown         102560.0  Hrdruidpu (dps) Incarnation: Chosen of Elune
+2:00  cooldown          31884.0  Fanleypu (healer) Avenging Wrath
+2:00  cooldown          31884.0  Benespu (dps) Avenging Wrath
+2:00  cooldown         363916.0  Kozalpu (dps) Obsidian Scales
+2:01  cooldown         375087.0  Kozalpu (dps) Dragonrage
+2:06  hungering_pyre        6.0  6 soaker(s), Slithering Flame on 19 player(s)
+2:07  cooldown         114050.0  Argyllpu (dps) Ascendance
+2:10  cooldown           1719.0  Hrwarrpu (dps) Recklessness
+2:11  cooldown        1277933.0  Maddoxpu (dps) Preparation
+2:18  cooldown          19574.0  Kevynpu (dps) Bestial Wrath
+2:30  cooldown         107574.0  Wgwarrpu (dps) Avatar
+2:38  cooldown        1250646.0  Wghuntpu (dps) Takedown
+2:38  hungering_pyre       11.0  11 soaker(s), Slithering Flame on 14 player(s)
+2:38  cooldown         107574.0  Halseypu (tank) Avatar
+2:41  cooldown         446035.0  Hrwarrpu (dps) Bladestorm
+2:43  cooldown         446035.0  Wgwarrpu (dps) Bladestorm
+2:48  cooldown         357210.0  Kozalpu (dps) Deep Breath
+2:49  cooldown          19574.0  Kevynpu (dps) Bestial Wrath
+2:54  cooldown         370553.0  Kozalpu (dps) Tip the Scales
+2:58  cooldown           1719.0  Hrwarrpu (dps) Recklessness
+3:00  cooldown          31884.0  Gunnarpu (dps) Avenging Wrath
+3:00  cooldown          31884.0  Benespu (dps) Avenging Wrath
+3:01  cooldown         365350.0  Wgmagepu (dps) Arcane Surge
+3:14  cooldown         443028.0  Jaysonpu (healer) Celestial Conduit
+3:19  cooldown          19574.0  Kevynpu (dps) Bestial Wrath
+3:21  cooldown        1249625.0  Anderspu (dps) Zenith
+3:25  stage                50.0  Intermission -> Stage Two at 44.3% health, energy 50
+3:25  cooldown          79206.0  Argyllpu (dps) Spiritwalker's Grace
+3:37  cooldown          51690.0  Maddoxpu (dps) Killing Spree
+3:40  cooldown           1719.0  Hrwarrpu (dps) Recklessness
+3:49  cooldown         107574.0  Halseypu (tank) Avatar
+3:49  cooldown          19574.0  Kevynpu (dps) Bestial Wrath
+3:59  cooldown          13750.0  Maddoxpu (dps) Adrenaline Rush
+4:00  cooldown         102560.0  Wgdruidpu (dps) Incarnation: Chosen of Elune
+4:00  cooldown         102560.0  Sarsampu (dps) Incarnation: Chosen of Elune
+4:00  cooldown         102560.0  Hrdruidpu (dps) Incarnation: Chosen of Elune
+4:00  cooldown         288613.0  Gregorypu (dps) Trueshot
+4:00  cooldown          31884.0  Gunnarpu (dps) Avenging Wrath
+4:00  cooldown          31884.0  Fanleypu (healer) Avenging Wrath
+4:00  cooldown         107574.0  Wgwarrpu (dps) Avatar
+4:00  cooldown          31884.0  Benespu (dps) Avenging Wrath
+4:02  cooldown         375087.0  Kozalpu (dps) Dragonrage
+4:06  cooldown         357210.0  Kozalpu (dps) Deep Breath
+4:08  cooldown        1250646.0  Wghuntpu (dps) Takedown
+4:13  cooldown         114050.0  Argyllpu (dps) Ascendance
+4:13  cooldown         446035.0  Hrwarrpu (dps) Bladestorm
+4:18  cooldown         446035.0  Wgwarrpu (dps) Bladestorm
+4:19  cooldown          19574.0  Kevynpu (dps) Bestial Wrath
+4:25  cooldown           1719.0  Hrwarrpu (dps) Recklessness
+4:25  essence_rend          1.0  dispelled on Gregorypu, 31.0 yd from the well
+4:26  essence_rend          1.0  dispelled on Sarsampu, 37.7 yd from the well
+4:27  cooldown         187827.0  Elrondpu (tank) Metamorphosis
+4:31  essence_rend          1.0  dispelled on Agdempu, 30.0 yd from the well
+4:32  essence_rend          1.0  dispelled on Halseypu, 24.8 yd from the well
+4:34  cooldown         365350.0  Wgmagepu (dps) Arcane Surge
+4:40  cooldown        1249625.0  Anderspu (dps) Zenith
+4:42  cooldown          79206.0  Argyllpu (dps) Spiritwalker's Grace
+4:44  cooldown         443028.0  Jaysonpu (healer) Celestial Conduit
+4:50  cooldown          19574.0  Kevynpu (dps) Bestial Wrath
+4:51  cooldown         381989.0  Maddoxpu (dps) Keep It Rolling
+5:00  cooldown          31884.0  Gunnarpu (dps) Avenging Wrath
+5:00  cooldown          31884.0  Benespu (dps) Avenging Wrath
+5:02  cooldown         107574.0  Halseypu (tank) Avatar
+5:03  rite                 45.0  Invoke in Stage Two, energy 40 -> 45
+5:11  cooldown           1719.0  Hrwarrpu (dps) Recklessness
+
+Encounter note counts
+key               n
+cooldown        106
+essence_rend     10
+hungering_pyre    2
+rite             11
+stage             3
+
+Targets
+ entry  name                     max_health  health_lost  damage_all  damage_players  players%  all/lost  killed
+259927  Nek'zali the Soulcoiler   223019344    223019344   223019344       223019344     100.0       1.0       1
+263050  Echo of Jawae              42934292     42934292    42934292        42934292     100.0       1.0       1
+263050  Echo of Jawae              42934292     42934292    42934292        42934292     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+259417  Lady Liadrin                1852613        77070      713739               0       0.0       9.3       0
+
+check: health lost over the targets 354761582, damage_all 355398251, damage_players 354684512; player damage rows (amount only, absorbs and overkill excluded) 354684512
+reference: Warcraft Logs encounter 3470 difficulty 1, 30 kill fights; 2 live queries, 95 cached; 2.0 points
+(times PST (America/Los_Angeles; --utc for UTC); the rows: tools/telemetry/telemetry slice-i1385-r43 encounter 3 --json)
