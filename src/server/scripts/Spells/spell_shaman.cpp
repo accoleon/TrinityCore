@@ -3801,6 +3801,25 @@ class spell_sha_ancestral_swiftness_ancestor : public SpellScript
     }
 };
 
+// 260734 - Master of the Elements: the next Lightning Bolt, Chain Lightning, Earth Shock, Earthquake, Elemental Blast,
+// Icefury or Tempest deals effect 0's percent more (the talent's label modifier sets the amount); the spell_proc row
+// spends its one charge on the cast it modified.
+class spell_sha_master_of_the_elements_buff : public AuraScript
+{
+    void CalcDamageMod(AuraEffect const* aurEff, SpellModifier*& spellMod) const
+    {
+        if (!spellMod)
+            spellMod = new SpellPctModifierByClassMask(SpellModOp::HealingAndDamage, GetId(), GetAura(),
+                { 0x01100003, 0x00000000, 0x00080000, 0x00000800 });
+        static_cast<SpellPctModifierByClassMask*>(spellMod)->value = aurEff->GetAmount();
+    }
+
+    void Register() override
+    {
+        DoEffectCalcSpellMod += AuraEffectCalcSpellModFn(spell_sha_master_of_the_elements_buff::CalcDamageMod, EFFECT_0, SPELL_AURA_DUMMY);
+    }
+};
+
 // The Lava Burst an Ascendance (Elemental) cast releases deals this percent of a Lava Burst's damage.
 struct AscendanceLavaBurstArg
 {
@@ -4263,6 +4282,7 @@ void AddSC_shaman_spell_scripts()
     RegisterSpellScript(spell_sha_stormkeeper_summons);
     RegisterSpellScript(spell_sha_ascendance_call_of_fire);
     RegisterSpellScript(spell_sha_ancestral_swiftness_ancestor);
+    RegisterSpellScript(spell_sha_master_of_the_elements_buff);
     RegisterSpellScript(spell_sha_ascendance_elemental);
     RegisterSpellScript(spell_sha_ascendance_lava_burst_damage);
     RegisterSpellScript(spell_sha_elemental_set_4pc_flowing_elements);

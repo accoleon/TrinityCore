@@ -1,0 +1,10 @@
+# Run 38: Argyllcf (dummy-elemental-after2.stage) walked off on its questing route before its goal none applied (roadmap item 1671);
+# this restage reuses it (goal none now holds) and puts it back beside the dummy.
+defaults
+  level 90
+  goal none
+
+bot Argyllcf dwarf male shaman elemental
+  spec elemental
+  at 0 -8754 358 101.2
+  .bots target Argyllcf victim spawn 850249

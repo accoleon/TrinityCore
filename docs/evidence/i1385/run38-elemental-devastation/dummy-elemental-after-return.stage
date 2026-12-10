@@ -1,0 +1,10 @@
+# Run 38: Argyllce (dummy-after.stage) walked off on its questing route before its goal none applied (roadmap item 1671);
+# this restage reuses it (goal none now holds) and puts it back beside the dummy.
+defaults
+  level 90
+  goal none
+
+bot Argyllce dwarf male shaman elemental
+  spec elemental
+  at 0 -8754 358 101.2
+  .bots target Argyllce victim spawn 850249
