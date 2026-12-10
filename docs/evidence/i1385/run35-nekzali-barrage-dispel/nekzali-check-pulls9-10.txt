@@ -1,0 +1,6 @@
+PASS  1  log  14 >= 4  casts 1284103 Possession Barrage on
+PASS  2  log  35 >= 10  Essence Rend dispelled: a Latent Cultist rises
+PASS  3  log  2 >= 2  stage Stage One -> Intermission
+PASS  4  log  2 >= 2  BotEncounterReport: encounter .*DungeonEncounter 3470.* clos
+PASS  5  db  1 == 1  SELECT COUNT(*) FROM updates WHERE name = '2026_12_09_13_cha
+check: 5 passed, 0 failed
