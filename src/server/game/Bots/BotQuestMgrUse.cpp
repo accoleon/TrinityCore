@@ -7904,11 +7904,12 @@ bool BotQuestMgr::WalkableObjective(Player* bot, State& state, Creature* creatur
     if (!creature)
         return false;
     bool const layerHolds = state.Layer.Excluded.count(creature->GetGUID()) != 0;
-    bool const botHolds = !layerHolds && BotAI::HoldsUnreachable(bot, creature->GetGUID());
+    bool const walkRefused = !layerHolds && state.WalkBlockedStep == state.Step && state.WalkBlocked.count(creature->GetGUID()) != 0;
+    bool const botHolds = !layerHolds && !walkRefused && BotAI::HoldsUnreachable(bot, creature->GetGUID());
     // A creature hovering high over the floor below it (a flying spawn over a valley) is above any ground a walk
     // reaches: the walk ends under it, out of reach, and stalls there. One that comes down is walkable again.
     float airborne = 0.0f;
-    if (!layerHolds && !botHolds)
+    if (!layerHolds && !botHolds && !walkRefused)
     {
         float const floor = creature->GetMap()->GetHeight(creature->GetPhaseShift(), creature->GetPositionX(),
             creature->GetPositionY(), creature->GetPositionZ() + 0.5f, true, 400.0f);
@@ -7924,7 +7925,7 @@ bool BotQuestMgr::WalkableObjective(Player* bot, State& state, Creature* creatur
     // A creature on a perch high above the navmesh the bot stands on (a spire top, a ledge): the navmesh path toward
     // it ends far below it. The answer is kept a few seconds per creature, longer while it stays where it was.
     float perch = 0.0f;
-    if (!layerHolds && !botHolds && airborne <= 0.0f && !bot->IsFlying())
+    if (!layerHolds && !botHolds && !walkRefused && airborne <= 0.0f && !bot->IsFlying())
     {
         uint32 const now = getMSTime();
         State::ObjectiveReach& reach = state.ObjectiveReachCache[creature->GetGUID()];
@@ -7958,9 +7959,9 @@ bool BotQuestMgr::WalkableObjective(Player* bot, State& state, Creature* creatur
         }
         perch = reach.Below;
     }
-    if (!layerHolds && !botHolds && airborne <= 0.0f && perch <= 0.0f)
+    if (!layerHolds && !botHolds && !walkRefused && airborne <= 0.0f && perch <= 0.0f)
         return true;
-    char const* const heldBy = layerHolds ? "target_layer" : botHolds ? "bot" : airborne > 0.0f ? "airborne" : "perch";
+    char const* const heldBy = layerHolds ? "target_layer" : walkRefused ? "walk_refused" : botHolds ? "bot" : airborne > 0.0f ? "airborne" : "perch";
 
     if (state.UnreachableSkipStep != state.Step)
     {
@@ -7977,6 +7978,7 @@ bool BotQuestMgr::WalkableObjective(Player* bot, State& state, Creature* creatur
             + ", spawn " + std::to_string(creature->GetSpawnId()) + "): "
             + (airborne > 0.0f ? Trinity::StringFormat("it hovers {:.0f} yd above the floor under it", airborne)
                 : perch > 0.0f ? Trinity::StringFormat("the navmesh path toward it ends {:.0f} yd below it", perch)
+                : walkRefused ? std::string("the walk toward it was refused")
                 : std::string("the ") + (layerHolds ? "target layer" : "bot") + " holds it unreachable")
             + ", the step does not walk to it",
             Trinity::StringFormat("({:.0f}, {:.0f}, {:.0f}) {} yd away", creature->GetPositionX(), creature->GetPositionY(),

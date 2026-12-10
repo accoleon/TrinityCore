@@ -3011,6 +3011,8 @@ BotMoveOutcome BotQuestMgr::MoveToArriving(Player* bot, State& state, float x, f
     bool const questWalk = !state.Trip.Mode && caller && !strcmp(caller, "quest");
     BotSteer::Issue steer;
     bool const walking = BotSteer::MoveTo(bot, x, y, z, caller, issue ? issue : &steer);
+    if (questWalk && (issue ? issue->Blocked : steer.Blocked))
+        state.QuestWalkRefused = true;
     if (questWalk && WatchQuestWalk(bot, state, x, y, z, issue ? *issue : steer))
         return BotMoveOutcome::Holding;
     return walking ? BotMoveOutcome::Walking : BotMoveOutcome::Holding;
