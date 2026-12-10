@@ -2110,37 +2110,37 @@ bool BotTravelMgr::TryFlyTo(Player* bot, float x, float y, float z, char const* 
             }
             if (!interactLanding)
             {
-            std::vector<Creature*> const threats = camp ? AllThreats(bot, x, y, CLEAR_SEARCH_YD) : AboveLevelThreats(bot, x, y, CLEAR_SEARCH_YD);
-            auto const covered = [&](float px, float py, float pz) { return ThreatCovering(threats, bot, px, py, pz) != nullptr; };
-            G3D::Vector3 const here(bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ());
-            float cx = 0.0f, cy = 0.0f, cz = 0.0f;
-            std::string walkWhy, anyWhy;
-            threatWalks = CutBackToOpenSky(bot, here, x, y, z, cx, cy, cz, walkWhy, covered, true);
-            if (threatWalks)
-                threatWhy = walkWhy;
-            else if (CutBackToOpenSky(bot, here, x, y, z, cx, cy, cz, anyWhy, covered, false))
-                threatWhy = fmt::format("{} (no walk to the target: {})", anyWhy, walkWhy);
-            else if (camp)
-                threatNamed.clear();
-            else
-                return refuse(fmt::format("the landing ({:.1f}, {:.1f}, {:.1f}) is inside the reach of {}, and no open-sky navmesh "
-                    "point is clear of the threats above the level delta: {}; {}", endX, endY, endZ, threatNamed, walkWhy, anyWhy).c_str());
-            if (!threatNamed.empty())
-            {
-                FlightPlan clear = PlanFlightLine(bot, cx, cy, cz, /*covered*/ true);
-                if (!clear.Ok)
-                    return refuse(fmt::format("the landing ({:.1f}, {:.1f}, {:.1f}) is inside the reach of {}; to its clear point ({:.1f}, "
-                        "{:.1f}, {:.1f}): {}", endX, endY, endZ, threatNamed, cx, cy, cz, clear.Refusal).c_str());
-                plan = std::move(clear);
-                endX = cx;
-                endY = cy;
-                endZ = cz;
-                leg.EndX = endX;
-                leg.EndY = endY;
-                leg.EndZ = endZ;
-                if (camp)
-                    threatNamed = "camp: " + threatNamed;
-            }
+                std::vector<Creature*> const threats = camp ? AllThreats(bot, x, y, CLEAR_SEARCH_YD) : AboveLevelThreats(bot, x, y, CLEAR_SEARCH_YD);
+                auto const covered = [&](float px, float py, float pz) { return ThreatCovering(threats, bot, px, py, pz) != nullptr; };
+                G3D::Vector3 const here(bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ());
+                float cx = 0.0f, cy = 0.0f, cz = 0.0f;
+                std::string walkWhy, anyWhy;
+                threatWalks = CutBackToOpenSky(bot, here, x, y, z, cx, cy, cz, walkWhy, covered, true);
+                if (threatWalks)
+                    threatWhy = walkWhy;
+                else if (CutBackToOpenSky(bot, here, x, y, z, cx, cy, cz, anyWhy, covered, false))
+                    threatWhy = fmt::format("{} (no walk to the target: {})", anyWhy, walkWhy);
+                else if (camp)
+                    threatNamed.clear();
+                else
+                    return refuse(fmt::format("the landing ({:.1f}, {:.1f}, {:.1f}) is inside the reach of {}, and no open-sky navmesh "
+                        "point is clear of the threats above the level delta: {}; {}", endX, endY, endZ, threatNamed, walkWhy, anyWhy).c_str());
+                if (!threatNamed.empty())
+                {
+                    FlightPlan clear = PlanFlightLine(bot, cx, cy, cz, /*covered*/ true);
+                    if (!clear.Ok)
+                        return refuse(fmt::format("the landing ({:.1f}, {:.1f}, {:.1f}) is inside the reach of {}; to its clear point ({:.1f}, "
+                            "{:.1f}, {:.1f}): {}", endX, endY, endZ, threatNamed, cx, cy, cz, clear.Refusal).c_str());
+                    plan = std::move(clear);
+                    endX = cx;
+                    endY = cy;
+                    endZ = cz;
+                    leg.EndX = endX;
+                    leg.EndY = endY;
+                    leg.EndZ = endZ;
+                    if (camp)
+                        threatNamed = "camp: " + threatNamed;
+                }
             }
         }
     }
