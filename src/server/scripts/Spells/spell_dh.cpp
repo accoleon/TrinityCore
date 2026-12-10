@@ -3590,6 +3590,9 @@ class spell_dh_void_metamorphosis : public SpellScript
         if (caster->HasAura(DevourerVoidMetamorphosis::VoidScarredTalent))
             caster->CastSpell(caster, DevourerVoidMetamorphosis::Demonsurge, TRIGGERED_FULL_MASK);
 
+        // the form starts with 200 Fury (SimulationCraft's metamorphosis start())
+        caster->ModifyPower(POWER_FURY, 200);
+
         TC_LOG_INFO("spells.cast", "Devourer: {} enters Void Metamorphosis at {} Fury", caster->GetName(), caster->GetPower(POWER_FURY));
     }
 
@@ -3633,41 +3636,54 @@ class spell_dh_void_metamorphosis_buff : public AuraScript
 };
 
 // 471306 - Void Metamorphosis (passive)
-// Each tick in the form drains one Fury scaled by 100 / effect 3 (Soul Glutton lowers effect 3), at the form's effect 10
-// percent while channeling Void Ray or casting Collapsing Star; the form ends at 0 Fury. Out of the form and out of
-// combat, Entropy builds the counter up to its effect 1.
+// In the form, Fury drains at 15 + 1.4 * e^(0.0775 * seconds in the form) per second (10 per second in the first second),
+// a tenth of that while channeling Void Ray, casting Collapsing Star or out of combat, and faster by Soul Glutton's effect 1;
+// the form ends at 0 Fury unless Void Ray or Collapsing Star is in progress. These rates are SimulationCraft's log fit
+// (sc_demon_hunter.cpp fury_state_t), not client data. Out of the form and out of combat, Entropy builds the counter up
+// to its effect 1.
 class spell_dh_void_metamorphosis_passive : public AuraScript
 {
+    static constexpr uint32 SoulGlutton = 1247534;
+
     bool Validate(SpellInfo const* /*spellInfo*/) override
     {
-        return ValidateSpellEffect({ { SPELL_DH_VOID_METAMORPHOSIS_BUFF, EFFECT_10 }, { DevourerVoidMetamorphosis::Passive, EFFECT_3 } })
-            && ValidateSpellInfo({ DevourerVoidMetamorphosis::Counter });
+        return ValidateSpellInfo({ SPELL_DH_VOID_METAMORPHOSIS_BUFF, DevourerVoidMetamorphosis::Counter });
     }
 
-    void HandlePeriodic(AuraEffect const* /*aurEff*/)
+    void HandlePeriodic(AuraEffect const* aurEff)
     {
         Unit* target = GetTarget();
-        if (Aura const* form = target->GetAura(SPELL_DH_VOID_METAMORPHOSIS_BUFF))
+        if (target->HasAura(SPELL_DH_VOID_METAMORPHOSIS_BUFF))
         {
-            AuraEffect const* divisor = GetEffect(EFFECT_3);
-            float drain = 100.0f / float(std::max<int32>(1, divisor ? divisor->GetAmountAsInt() : 100));
+            uint32 const nowMs = GameTime::GetGameTimeMS();
+            if (!_formStartMs)
+                _formStartMs = nowMs;
+            float const seconds = float(nowMs - _formStartMs) / 1000.0f;
+
             Spell const* channel = target->GetCurrentSpell(CURRENT_CHANNELED_SPELL);
             Spell const* generic = target->GetCurrentSpell(CURRENT_GENERIC_SPELL);
-            if ((channel && channel->GetSpellInfo()->Id == DevourerVoidMetamorphosis::VoidRay)
-                || (generic && generic->GetSpellInfo()->Id == DevourerVoidMetamorphosis::CollapsingStar))
-                if (AuraEffect const* reduced = form->GetEffect(EFFECT_10))
-                    drain *= float(reduced->GetAmountAsInt()) / 100.0f;
+            bool const reducedCast = (channel && channel->GetSpellInfo()->Id == DevourerVoidMetamorphosis::VoidRay)
+                || (generic && generic->GetSpellInfo()->Id == DevourerVoidMetamorphosis::CollapsingStar);
 
-            _drainCarry += drain;
+            float perSecond = 15.0f + 1.4f * std::exp(0.0775f * std::floor(seconds));
+            if (AuraEffect const* glutton = target->GetAuraEffect(SoulGlutton, EFFECT_1))
+                perSecond /= 1.0f + float(glutton->GetAmountAsInt()) / 100.0f;
+            if (reducedCast || !target->IsInCombat() || target->HasUnitState(UNIT_STATE_STUNNED))
+                perSecond *= 0.1f;
+            if (seconds < 1.0f)
+                perSecond = 10.0f;
+
+            _drainCarry += perSecond * float(aurEff->GetPeriod()) / 1000.0f;
             int32 const points = int32(_drainCarry);
             _drainCarry -= float(points);
             if (points > 0)
                 target->ModifyPower(POWER_FURY, -points);
-            if (target->GetPower(POWER_FURY) <= 0)
+            if (target->GetPower(POWER_FURY) <= 0 && !reducedCast)
                 target->RemoveAurasDueToSpell(SPELL_DH_VOID_METAMORPHOSIS_BUFF);
             return;
         }
 
+        _formStartMs = 0;
         _drainCarry = 0.0f;
         if (target->IsInCombat())
             return;
@@ -3678,7 +3694,7 @@ class spell_dh_void_metamorphosis_passive : public AuraScript
         if (counter && counter->GetStackAmount() >= entropy->GetAmountAsInt())
             return;
         // one stack per second out of combat
-        if (++_outOfCombatTicks * 120 < 1000)
+        if (++_outOfCombatTicks * aurEff->GetPeriod() < 1000)
             return;
         _outOfCombatTicks = 0;
         DevourerVoidMetamorphosis::HarvestSoul(target);
@@ -3689,8 +3705,9 @@ class spell_dh_void_metamorphosis_passive : public AuraScript
         OnEffectPeriodic += AuraEffectPeriodicFn(spell_dh_void_metamorphosis_passive::HandlePeriodic, EFFECT_0, SPELL_AURA_PERIODIC_DUMMY);
     }
 
+    uint32 _formStartMs = 0;
     float _drainCarry = 0.0f;
-    uint32 _outOfCombatTicks = 0;
+    int32 _outOfCombatTicks = 0;
 };
 
 // 1261684 - Entropy: a soul fragment every effect 0 period in combat
