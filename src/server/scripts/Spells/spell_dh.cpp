@@ -25,6 +25,7 @@
 #include "AreaTriggerAI.h"
 #include "Containers.h"
 #include "DB2Stores.h"
+#include "GameTime.h"
 #include "Log.h"
 #include "PathGenerator.h"
 #include "Player.h"
@@ -3483,6 +3484,286 @@ class spell_dh_vengeance_tier_set_4pc : public SpellScript
     }
 };
 
+namespace DevourerVoidMetamorphosis
+{
+    static constexpr uint32 Passive              = 471306;  // effect 0 periodic tick, effect 3 the Fury drain divisor
+    static constexpr uint32 Counter              = 1225789; // one stack per harvested soul out of the form, max stacks unlock the form
+    static constexpr uint32 CanMetamorphosis     = 1213809; // the cast's caster aura requirement
+    static constexpr uint32 CollapsingStarTalent = 1221167; // effect 0: souls harvested in the form per Collapsing Star
+    static constexpr uint32 CollapsingStarCounter = 1227702;
+    static constexpr uint32 CollapsingStarReady  = 1221171; // overrides Void Metamorphosis with Collapsing Star
+    static constexpr uint32 CollapsingStar       = 1221150;
+    static constexpr uint32 CollapsingStarDamage = 1221162;
+    static constexpr uint32 MidnightTalent       = 1250094; // entering the form: effect 0 soul fragments and a Collapsing Star
+    static constexpr uint32 Entropy              = 1261684; // effect 0 period: a soul fragment in combat; effect 1: the out-of-combat counter cap
+    static constexpr uint32 VoidScarredTalent    = 452402;
+    static constexpr uint32 VoidScarredHunt      = 452415;  // Collapsing Star resets Predator's Wake
+    static constexpr uint32 Demonsurge           = 1245496; // overrides The Hunt and Voidblade in the form
+    static constexpr uint32 TheHunt              = 1246167;
+    static constexpr uint32 VoidRay              = 473728;
+
+    static void GrantCollapsingStar(Unit* caster)
+    {
+        caster->RemoveAurasDueToSpell(CollapsingStarCounter);
+        caster->CastSpell(caster, CollapsingStarReady, TRIGGERED_FULL_MASK);
+    }
+
+    static void AddStack(Unit* caster, uint32 spellId)
+    {
+        if (Aura* aura = caster->GetAura(spellId, caster->GetGUID()))
+            aura->ModStackAmount(1);
+        else
+            caster->CastSpell(caster, spellId, TRIGGERED_FULL_MASK);
+    }
+
+    // A harvested soul: builds the form out of it and Collapsing Star inside it.
+    static void HarvestSoul(Unit* caster)
+    {
+        if (caster->HasAura(SPELL_DH_VOID_METAMORPHOSIS_BUFF))
+        {
+            AuraEffect const* talent = caster->GetAuraEffect(CollapsingStarTalent, EFFECT_0);
+            if (!talent || caster->HasAura(CollapsingStarReady))
+                return;
+            AddStack(caster, CollapsingStarCounter);
+            Aura const* counter = caster->GetAura(CollapsingStarCounter, caster->GetGUID());
+            if (counter && counter->GetStackAmount() >= talent->GetAmountAsInt())
+                GrantCollapsingStar(caster);
+            return;
+        }
+
+        if (caster->HasAura(CanMetamorphosis))
+            return;
+        AddStack(caster, Counter);
+        Aura const* counter = caster->GetAura(Counter, caster->GetGUID());
+        if (counter && counter->GetStackAmount() >= counter->GetSpellInfo()->StackAmount)
+            caster->CastSpell(caster, CanMetamorphosis, TRIGGERED_FULL_MASK);
+    }
+}
+
+// 1223423 - Consume Soul (Devourer): a harvested soul fragment
+class spell_dh_consume_soul_devourer_harvest : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ DevourerVoidMetamorphosis::Counter, DevourerVoidMetamorphosis::CanMetamorphosis,
+            DevourerVoidMetamorphosis::CollapsingStarCounter, DevourerVoidMetamorphosis::CollapsingStarReady });
+    }
+
+    bool Load() override
+    {
+        return GetCaster()->HasAura(DevourerVoidMetamorphosis::Passive);
+    }
+
+    void HandleAfterCast() const
+    {
+        DevourerVoidMetamorphosis::HarvestSoul(GetCaster());
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_dh_consume_soul_devourer_harvest::HandleAfterCast);
+    }
+};
+
+// 1217605 - Void Metamorphosis
+class spell_dh_void_metamorphosis : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ DevourerVoidMetamorphosis::Counter, DevourerVoidMetamorphosis::CanMetamorphosis,
+            DevourerVoidMetamorphosis::CollapsingStarReady, DevourerVoidMetamorphosis::Demonsurge });
+    }
+
+    void HandleAfterCast() const
+    {
+        Unit* caster = GetCaster();
+        caster->RemoveAurasDueToSpell(DevourerVoidMetamorphosis::Counter);
+        caster->RemoveAurasDueToSpell(DevourerVoidMetamorphosis::CanMetamorphosis);
+
+        if (AuraEffect const* midnight = caster->GetAuraEffect(DevourerVoidMetamorphosis::MidnightTalent, EFFECT_0))
+        {
+            if (Unit* victim = caster->GetVictim())
+                spell_dh_shattered_souls_base_lesser::CreateFragments(victim, caster, midnight->GetAmountAsInt());
+            DevourerVoidMetamorphosis::GrantCollapsingStar(caster);
+        }
+
+        if (caster->HasAura(DevourerVoidMetamorphosis::VoidScarredTalent))
+            caster->CastSpell(caster, DevourerVoidMetamorphosis::Demonsurge, TRIGGERED_FULL_MASK);
+
+        TC_LOG_INFO("spells.cast", "Devourer: {} enters Void Metamorphosis at {} Fury", caster->GetName(), caster->GetPower(POWER_FURY));
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_dh_void_metamorphosis::HandleAfterCast);
+    }
+};
+
+// 1217607 - Void Metamorphosis (the form): leaving it takes the form's overrides
+class spell_dh_void_metamorphosis_buff : public AuraScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ DevourerVoidMetamorphosis::CollapsingStarCounter, DevourerVoidMetamorphosis::CollapsingStarReady,
+            DevourerVoidMetamorphosis::Demonsurge });
+    }
+
+    void HandleRemove(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/) const
+    {
+        Unit* target = GetTarget();
+        target->RemoveAurasDueToSpell(DevourerVoidMetamorphosis::CollapsingStarCounter);
+        target->RemoveAurasDueToSpell(DevourerVoidMetamorphosis::CollapsingStarReady);
+        target->RemoveAurasDueToSpell(DevourerVoidMetamorphosis::Demonsurge);
+        TC_LOG_INFO("spells.cast", "Devourer: {} leaves Void Metamorphosis after {} ms", target->GetName(), GetAura()->GetMaxDuration() > 0
+            ? GetAura()->GetMaxDuration() - GetAura()->GetDuration() : int32(GameTime::GetGameTimeMS() - _appliedMs));
+    }
+
+    void HandleApply(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        _appliedMs = GameTime::GetGameTimeMS();
+    }
+
+    void Register() override
+    {
+        AfterEffectApply += AuraEffectApplyFn(spell_dh_void_metamorphosis_buff::HandleApply, EFFECT_0, SPELL_AURA_ANY, AURA_EFFECT_HANDLE_REAL);
+        AfterEffectRemove += AuraEffectRemoveFn(spell_dh_void_metamorphosis_buff::HandleRemove, EFFECT_0, SPELL_AURA_ANY, AURA_EFFECT_HANDLE_REAL);
+    }
+
+    uint32 _appliedMs = 0;
+};
+
+// 471306 - Void Metamorphosis (passive)
+// Each tick in the form drains one Fury scaled by 100 / effect 3 (Soul Glutton lowers effect 3), at the form's effect 10
+// percent while channeling Void Ray or casting Collapsing Star; the form ends at 0 Fury. Out of the form and out of
+// combat, Entropy builds the counter up to its effect 1.
+class spell_dh_void_metamorphosis_passive : public AuraScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellEffect({ { SPELL_DH_VOID_METAMORPHOSIS_BUFF, EFFECT_10 }, { DevourerVoidMetamorphosis::Passive, EFFECT_3 } })
+            && ValidateSpellInfo({ DevourerVoidMetamorphosis::Counter });
+    }
+
+    void HandlePeriodic(AuraEffect const* /*aurEff*/)
+    {
+        Unit* target = GetTarget();
+        if (Aura const* form = target->GetAura(SPELL_DH_VOID_METAMORPHOSIS_BUFF))
+        {
+            AuraEffect const* divisor = GetEffect(EFFECT_3);
+            float drain = 100.0f / float(std::max<int32>(1, divisor ? divisor->GetAmountAsInt() : 100));
+            Spell const* channel = target->GetCurrentSpell(CURRENT_CHANNELED_SPELL);
+            Spell const* generic = target->GetCurrentSpell(CURRENT_GENERIC_SPELL);
+            if ((channel && channel->GetSpellInfo()->Id == DevourerVoidMetamorphosis::VoidRay)
+                || (generic && generic->GetSpellInfo()->Id == DevourerVoidMetamorphosis::CollapsingStar))
+                if (AuraEffect const* reduced = form->GetEffect(EFFECT_10))
+                    drain *= float(reduced->GetAmountAsInt()) / 100.0f;
+
+            _drainCarry += drain;
+            int32 const points = int32(_drainCarry);
+            _drainCarry -= float(points);
+            if (points > 0)
+                target->ModifyPower(POWER_FURY, -points);
+            if (target->GetPower(POWER_FURY) <= 0)
+                target->RemoveAurasDueToSpell(SPELL_DH_VOID_METAMORPHOSIS_BUFF);
+            return;
+        }
+
+        _drainCarry = 0.0f;
+        if (target->IsInCombat())
+            return;
+        AuraEffect const* entropy = target->GetAuraEffect(DevourerVoidMetamorphosis::Entropy, EFFECT_1);
+        if (!entropy || target->HasAura(DevourerVoidMetamorphosis::CanMetamorphosis))
+            return;
+        Aura const* counter = target->GetAura(DevourerVoidMetamorphosis::Counter, target->GetGUID());
+        if (counter && counter->GetStackAmount() >= entropy->GetAmountAsInt())
+            return;
+        // one stack per second out of combat
+        if (++_outOfCombatTicks * 120 < 1000)
+            return;
+        _outOfCombatTicks = 0;
+        DevourerVoidMetamorphosis::HarvestSoul(target);
+    }
+
+    void Register() override
+    {
+        OnEffectPeriodic += AuraEffectPeriodicFn(spell_dh_void_metamorphosis_passive::HandlePeriodic, EFFECT_0, SPELL_AURA_PERIODIC_DUMMY);
+    }
+
+    float _drainCarry = 0.0f;
+    uint32 _outOfCombatTicks = 0;
+};
+
+// 1261684 - Entropy: a soul fragment every effect 0 period in combat
+class spell_dh_entropy : public AuraScript
+{
+    void HandlePeriodic(AuraEffect const* aurEff) const
+    {
+        Unit* target = GetTarget();
+        if (!target->IsInCombat())
+            return;
+        Unit* source = target->GetVictim() ? target->GetVictim() : target;
+        spell_dh_shattered_souls_base_lesser::CreateFragments(source, target, aurEff->GetAmountAsInt());
+    }
+
+    void Register() override
+    {
+        OnEffectPeriodic += AuraEffectPeriodicFn(spell_dh_entropy::HandlePeriodic, EFFECT_0, SPELL_AURA_PERIODIC_DUMMY);
+    }
+};
+
+// 1221150 - Collapsing Star
+class spell_dh_collapsing_star : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ DevourerVoidMetamorphosis::CollapsingStarDamage, DevourerVoidMetamorphosis::CollapsingStarReady });
+    }
+
+    void HandleDamage(SpellEffIndex /*effIndex*/) const
+    {
+        GetCaster()->CastSpell(GetHitUnit(), DevourerVoidMetamorphosis::CollapsingStarDamage, CastSpellExtraArgsInit{
+            .TriggerFlags = TRIGGERED_IGNORE_CAST_IN_PROGRESS | TRIGGERED_DONT_REPORT_CAST_ERROR,
+            .TriggeringSpell = GetSpell()
+        });
+    }
+
+    void HandleAfterCast() const
+    {
+        Unit* caster = GetCaster();
+        caster->RemoveAurasDueToSpell(DevourerVoidMetamorphosis::CollapsingStarReady);
+        if (caster->HasAura(DevourerVoidMetamorphosis::VoidScarredHunt))
+            caster->GetSpellHistory()->ResetCooldown(DevourerVoidMetamorphosis::TheHunt, true);
+    }
+
+    void Register() override
+    {
+        OnEffectHitTarget += SpellEffectFn(spell_dh_collapsing_star::HandleDamage, EFFECT_0, SPELL_EFFECT_DUMMY);
+        AfterCast += SpellCastFn(spell_dh_collapsing_star::HandleAfterCast);
+    }
+};
+
+// 1221162 - Collapsing Star: the target takes the full blast, the others Collapsing Star's effect 1 percent of it
+class spell_dh_collapsing_star_damage : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellEffect({ { DevourerVoidMetamorphosis::CollapsingStar, EFFECT_1 } });
+    }
+
+    void HandleHit(SpellEffIndex /*effIndex*/)
+    {
+        if (GetHitUnit() == GetExplTargetUnit())
+            return;
+        SpellInfo const* star = sSpellMgr->AssertSpellInfo(DevourerVoidMetamorphosis::CollapsingStar, GetCastDifficulty());
+        SetHitDamage(CalculatePct(GetHitDamage(), star->GetEffect(EFFECT_1).CalcValue(GetCaster())));
+    }
+
+    void Register() override
+    {
+        OnEffectHitTarget += SpellEffectFn(spell_dh_collapsing_star_damage::HandleHit, EFFECT_0, SPELL_EFFECT_SCHOOL_DAMAGE);
+    }
+};
+
 void AddSC_demon_hunter_spell_scripts()
 {
     RegisterSpellScript(spell_dh_army_unto_oneself);
@@ -3601,6 +3882,13 @@ void AddSC_demon_hunter_spell_scripts()
     RegisterSpellScript(spell_dh_vengeful_retreat_damage);
     RegisterSpellScript(spell_dh_violent_transformation);
     RegisterSpellScript(spell_dh_voidblade);
+    RegisterSpellScript(spell_dh_consume_soul_devourer_harvest);
+    RegisterSpellScript(spell_dh_void_metamorphosis);
+    RegisterSpellScript(spell_dh_void_metamorphosis_buff);
+    RegisterSpellScript(spell_dh_void_metamorphosis_passive);
+    RegisterSpellScript(spell_dh_entropy);
+    RegisterSpellScript(spell_dh_collapsing_star);
+    RegisterSpellScript(spell_dh_collapsing_star_damage);
     RegisterSpellScript(spell_dh_voidblade_charge);
     RegisterSpellScript(spell_dh_voidglare_boon);
     RegisterSpellScript(spell_dh_void_ray);
