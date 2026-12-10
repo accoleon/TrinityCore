@@ -39,7 +39,7 @@ for t, p in kills:
 fights = []
 start = None
 for t, x, y, z, s, f, ty, p in rows:
-    if s == 'Combat' and f in ('damage', 'heal', 'rotation') and ty not in ('resurrect',):
+    if s == 'Combat' and f in ('damage', 'rotation') and ty in ('engage', 'dealt', 'taken'):
         if start is None: start = t
         last = t
     if s == 'Combat' and ty == 'fight_end' and start is not None:
@@ -57,6 +57,8 @@ while i < len(pos):
     while j + 1 < len(pos) and math.hypot(pos[j + 1][1] - x0, pos[j + 1][2] - y0) < 3 and not in_combat(pos[j + 1][0]):
         j += 1
     end = pos[j][0]  # the last sample still within 3 yd: a gap with no samples before a sample far away is a walk
+    if j + 1 < len(pos) and math.hypot(pos[j + 1][1] - x0, pos[j + 1][2] - y0) < 3:
+        end = pos[j + 1][0]  # it stood there until the next fight began
     if not in_combat(t0) and end - t0 >= 10000 and math.hypot((pos[j + 1][1] if j + 1 < len(pos) else x0) - x0, 0) >= 0:
         why = [ty + ":" + json.loads(p).get("result", json.loads(p).get("hold", "")) for tt, *_r, s, f, ty, p in rows if t0 <= tt <= end and ty in ('regroup', 'healer_hold', 'hold_spot', 'conjure', 'sync')]
         print("  +%5.0f .. +%5.0f s (%.0f s) at (%.0f, %.0f): %s" % ((t0 - T0) / 1000, (end - T0) / 1000, (end - t0) / 1000, x0, y0, ", ".join(sorted(set(why)))[:200]))

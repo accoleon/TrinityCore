@@ -1,0 +1,6 @@
+PASS  1  log  1 >= 1  instance [0-9]+ difficulty 17 created for LFGDungeons 3317: 
+PASS  2  log  142 >= 100  despawned, it stands in raid finder wing (3316|3318|3319) an
+PASS  3  log  0 == 0  despawned, it stands in raid finder wing 3317 and this insta
+PASS  4  log  1 >= 1  encounter 1 \(DungeonEncounter 3445\) NOT_STARTED -> IN_PROG
+PASS  5  log  0 == 0  DungeonEncounter 3470\) NOT_STARTED -> IN_PROGRESS
+check: 5 passed, 0 failed

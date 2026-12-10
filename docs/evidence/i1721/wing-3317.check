@@ -1,0 +1,5 @@
+log Server.log "instance [0-9]+ difficulty 17 created for LFGDungeons 3317: gate mode raid finder wing" >= 1
+log Server.log "despawned, it stands in raid finder wing (3316|3318|3319) and this instance is raid finder wing 3317" >= 100
+log Server.log "despawned, it stands in raid finder wing 3317 and this instance" == 0
+log Server.log "encounter 1 \(DungeonEncounter 3445\) NOT_STARTED -> IN_PROGRESS" >= 1
+log Server.log "DungeonEncounter 3470\) NOT_STARTED -> IN_PROGRESS" == 0
