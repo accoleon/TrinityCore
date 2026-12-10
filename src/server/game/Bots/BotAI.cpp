@@ -6522,12 +6522,16 @@ bool BotAI::UpdateStandSpot(Unit* target, CombatPosture posture)
     }
     // The bot itself on a navmesh island (a ledge a straight spline carried it onto): no walk from where it stands
     // reaches a point, nor leads to the tank, the target or the boss. It steps straight off the island, without a path,
-    // to the nearest point that holds, leads back, lies no higher than the bot and is in its sight.
+    // to the nearest point that holds, leads back, lies no higher than the bot and is in its sight (over the island's
+    // lip: the line is also tested a few yards higher, where only a wall blocks it). With no such point it walks to the
+    // island's edge, the end of its path towards the tank, the target or the boss, and steps off from there.
     bool islandExit = false;
-    if (!picked && !candidates.empty() && !leadsBack(meX, meY, meZ))
+    bool const botIsland = !picked && !leadsBack(meX, meY, meZ);
+    if (botIsland)
     {
         constexpr float IslandExitYd = 25.0f;
-        constexpr uint32 IslandExitTries = 6;
+        constexpr uint32 IslandExitTries = 10;
+        constexpr float IslandLipYd = 4.0f;
         std::vector<Candidate const*> nearest;
         for (Candidate const& c : candidates)
             if (c.Straight <= IslandExitYd && c.Z <= meZ + 1.0f)
@@ -6540,7 +6544,9 @@ bool BotAI::UpdateStandSpot(Unit* target, CombatPosture posture)
                 break;
             float const eye = me->GetCollisionHeight();
             if (!me->GetMap()->isInLineOfSight(me->GetPhaseShift(), meX, meY, meZ + eye, c->X, c->Y, c->Z + eye,
-                    LINEOFSIGHT_ALL_CHECKS, VMAP::ModelIgnoreFlags::M2))
+                    LINEOFSIGHT_ALL_CHECKS, VMAP::ModelIgnoreFlags::M2)
+                && !me->GetMap()->isInLineOfSight(me->GetPhaseShift(), meX, meY, meZ + eye + IslandLipYd, c->X, c->Y,
+                    c->Z + eye + IslandLipYd, LINEOFSIGHT_ALL_CHECKS, VMAP::ModelIgnoreFlags::M2))
                 continue;
             ++exitTries;
             if (!leadsBack(c->X, c->Y, c->Z))
@@ -6550,6 +6556,22 @@ bool BotAI::UpdateStandSpot(Unit* target, CombatPosture posture)
             picked = true;
             islandExit = true;
             break;
+        }
+        for (Unit* const ref : backRefs)
+        {
+            if (picked)
+                break;
+            PathGenerator edge(me);
+            edge.CalculatePath(ref->GetPositionX(), ref->GetPositionY(), ref->GetPositionZ(), false);
+            Movement::PointsArray const& points = edge.GetPath();
+            if (!(edge.GetPathType() & PATHFIND_INCOMPLETE) || points.empty())
+                continue;
+            G3D::Vector3 const& end = points.back();
+            float const endYd = me->GetExactDist(end.x, end.y, end.z);
+            if (endYd <= 3.0f)
+                continue;
+            pick = { end.x, end.y, end.z, endYd, edge.GetPathLength(), false, "island_edge" };
+            picked = true;
         }
     }
 
@@ -6565,7 +6587,7 @@ bool BotAI::UpdateStandSpot(Unit* target, CombatPosture posture)
         .Str("healer", healer ? healer->GetName() : std::string("none"))
         .Str("tank", tank ? tank->GetName() : std::string("none"))
         .Real("tank_yd", picked && tank ? tank->GetExactDist(pick.X, pick.Y, pick.Z) : 0.0f)
-        .UInt("needs", uint32(needs.size())).Bool("healer_dropped", healerDropped).Str("from", pick.From).UInt("fallback", fallback ? 1 : 0).UInt("kept", 0)
+        .UInt("needs", uint32(needs.size())).Bool("healer_dropped", healerDropped).Bool("bot_island", botIsland).Str("from", pick.From).UInt("fallback", fallback ? 1 : 0).UInt("kept", 0)
         .UInt("soft_needs", uint32(softNeeds.size())).UInt("soft_missed", picked ? pick.Soft : currentSoft)
         .UInt("current_soft_missed", currentSoft).UInt("relaxed", uint32(relaxed.size())).UInt("relaxed_pick", relaxedPick ? 1 : 0)
         .Real("walk_yd", picked ? (pick.Walk >= 0.0f ? pick.Walk : pick.Straight) : 0.0f)
@@ -13347,8 +13369,9 @@ bool BotAI::UpdateEncounterRoleStand(Unit* target, CombatPosture posture)
             float const py = noGo.Y + std::sin(bearing + turn) * (radius + radial);
             if (BotEncounter::InsideNoGo(noGo, px, py, me->GetCombatReach() + 1.0f) || EncounterSpotInHazard(me, hazards, noGo.Rule, px, py))
                 continue;
-            // A damage dealer's slot reaches its target; a healer's is on the raid's side whatever its target.
-            if (!healer && target->GetExactDist2d(px, py) - target->GetCombatReach() > reach - 1.0f)
+            // A damage dealer's slot reaches its target, in three dimensions (a walking add on the raised ground round
+            // the hall is yards above the floor the slot is on); a healer's is on the raid's side whatever its target.
+            if (!healer && target->GetExactDist(px, py, z) - target->GetCombatReach() > reach - 1.0f)
                 continue;
             x = px;
             y = py;
