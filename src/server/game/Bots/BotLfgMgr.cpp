@@ -510,6 +510,16 @@ namespace
     /// accepted.
     uint8 FitRoleCheckRole(Player const* bot, Group* group, lfg::LfgRolesMap const& declared)
     {
+        // A raid's role check is the raid finder's: each member answers with its spec's role and
+        // LFGMgr::CheckRaidRoles seats the round. The 5-player fit below never runs on it: its
+        // CheckGroupRoles backtracks over every hybrid of the whole raid.
+        if (group->GetMembersCount() > MAX_GROUP_SIZE)
+        {
+            if (uint8 const spec = SpecLfgRole(bot))
+                return spec;
+            return uint8(AllowedLfgRoles(bot) & ~lfg::PLAYER_ROLE_LEADER);
+        }
+
         std::map<ObjectGuid, uint8> members;    // guid -> what its class can fill
         uint32 tanks = 0, healers = 0, damage = 0;
         for (GroupReference const& ref : group->GetMembers())
