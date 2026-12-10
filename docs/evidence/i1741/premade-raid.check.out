@@ -1,0 +1,6 @@
+PASS  2  log  0 == 0  World Thread hangs
+PASS  4  db  25 == 25  SELECT COUNT(*) FROM characters WHERE name LIKE '%qb' AND ma
+PASS  5  db  25 == 25  SELECT COUNT(*) FROM characters WHERE name LIKE '%qc' AND ma
+PASS  6  db  25 == 25  SELECT COUNT(*) FROM group_member gm JOIN characters c ON c.
+PASS  7  db  25 == 25  SELECT COUNT(*) FROM group_member gm JOIN characters c ON c.
+check: 5 passed, 0 failed
