@@ -1,0 +1,23 @@
+# Roster vd, Vashnik pull (encounter 5, instance 6): a Clotting Venom 259408 risen at (452.8, -289.8, z 0), 557 yd under the chamber floor (z 557.6); the raid kept it as its priority target. Damage done by the vd roster per minute and target, then sample posture rows. Times PST.
+minute|target|damage
+02:16|Burning Venom|5607858
+02:16|Vashnik|79678165
+02:17|Vashnik|105360216
+02:18|Burning Venom|5607858
+02:18|Vashnik|72886393
+02:19|Burning Venom|5607858
+02:19|Vashnik|8841235
+02:20|Vashnik|4597931
+02:21|Vashnik|7152615
+02:22|Burning Venom|5607858
+02:22|Vashnik|8157327
+02:23|Burning Venom|5607858
+02:23|Vashnik|7819410
+02:24|Vashnik|5275257
+02:25|Burning Venom|5607858
+02:25|Vashnik|7510124
+02:26|Burning Venom|5607858
+02:26|Vashnik|7902949
+
+Halseyvd|02:19:58|{"what":"melee","target":"Clotting Venom","entry":259408,"distance":555.48779296875,"melee_reach":5,"threat":334934.6875,"off_facing_deg":20.352514266967773,"behind":0,"attackers":1}
+Halseyvd|02:19:58|{"what":"geometry","x":425.2938537597656,"y":-306.4021301269531,"facing":0.5435177683830261,"target":"Clotting Venom","target_guid":942,"target_x":452.7976379394531,"target_y":-289.78375244140625,"target_facing":4.0403289794921875,"victim":"Fanleyvd","attackers":" 'Vashnik' 55 (426.77, -307.00) in reach, in front;"}

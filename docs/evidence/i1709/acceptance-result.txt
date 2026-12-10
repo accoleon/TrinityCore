@@ -1,0 +1,5 @@
+PASS  3  log  3 >= 3  encounter 3 \(DungeonEncounter 3455\) NOT_STARTED -> IN_PROG
+PASS  5  log  3 >= 3  BotEncounterReport: encounter [0-9]+ 'Vashnik the Malignant'
+PASS  6  log  0 == 0  BotEncounterReport: encounter [0-9]+ 'Vashnik the Malignant'
+PASS  7  log  0 == 0  encounter 3 \(DungeonEncounter 3455\) IN_PROGRESS -> (FAIL|N
+check: 4 passed, 0 failed
