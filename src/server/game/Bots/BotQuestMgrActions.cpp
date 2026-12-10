@@ -9087,6 +9087,21 @@ void BotQuestMgr::DoClick(Player* bot, State& state, BotGuideStep const& step)
         return;
     }
 
+    // The click names a creature when the row's own objective is a MONSTER objective of that same id: the guide's
+    // `##id` is the creature's, and a gameobject template sharing the number is a different object. The row is that
+    // creature's interaction (its gossip hello or talk), not a gameobject use.
+    if (step.TargetIds.empty() && step.QuestId && step.ObjectiveIndex >= 1)
+        if (QuestObjective const* own = GetGuideQuestObjective(sObjectMgr->GetQuestTemplate(step.QuestId), step.ObjectiveIndex);
+            own && own->Type == QUEST_OBJECTIVE_MONSTER && uint32(own->ObjectID) == step.GameObjectId
+            && sObjectMgr->GetCreatureTemplate(step.GameObjectId))
+        {
+            BotGuideStep creatureStep = step;
+            creatureStep.NpcId = step.GameObjectId;
+            creatureStep.GameObjectId = 0;
+            DoHint(bot, state, creatureStep);
+            return;
+        }
+
     // The row's own objective (`|q Q/N`) full while the quest's others are open is the row done: clicking on
     // only loots what the full objective no longer takes.
     if (StepOwnObjectiveFull(bot, step, step.QuestId))
