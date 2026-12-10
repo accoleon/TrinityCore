@@ -1,0 +1,473 @@
+# Run 49: run 42 wing1-hero.stage roster under the suffix ne (Hero upgrade track); the Balance druid seat Hrdruid is an
+# Unholy death knight (stage library raid finder Unholy p50 gear, Champion track bonuses stepped to Hero).
+
+defaults
+  level 90
+  goal raiding
+
+bot Agdemne dwarf male shaman restoration
+  spec restoration
+  .bots give Agdemne 271483 1 0 6652;12854;13692;13696;13698 0
+  .bots give Agdemne 272228 1 0 6652;12854;13668 1
+  .bots give Agdemne 271481 1 0 6652;12854;13334;13694;13697 2
+  .bots give Agdemne 271486 1 0 6652;12854;13690;13698 4
+  .bots give Agdemne 272253 1 0 6652;12846;13662;13695 5
+  .bots give Agdemne 271482 1 0 6652;12854;13693;13698 6
+  .bots give Agdemne 268233 1 0 6652;12854;13334;13662 7
+  .bots give Agdemne 156029 1 0 7756;8902;12699;12854;13662;13695 8
+  .bots give Agdemne 271484 1 0 6652;12854;13334;13691;13697 9
+  .bots give Agdemne 272150 1 0 6652;12854;13668 10
+  .bots give Agdemne 272149 1 0 6652;12850;13668 11
+  .bots give Agdemne 270175 1 0 6652;12846;13333 12
+  .bots give Agdemne 274493 1 0 6652;12854 13
+  .bots give Agdemne 239656 1 0 8793;8960;12214;12384;12497;13667;13751;13836;14001 14
+  .bots give Agdemne 272270 1 0 6652;12854 15
+  .bots give Agdemne 237831 1 0 8793;8960;12214;12497;13667;13751;13836;14001 16
+
+bot Yvesne human male warlock affliction
+  spec affliction
+  .bots give Yvesne 271546 1 0 6652;12854;13692;13696;13698 0
+  .bots give Yvesne 272228 1 0 6652;12853;13668 1
+  .bots give Yvesne 271544 1 0 1558;6652;12849;13694;13697 2
+  .bots give Yvesne 271549 1 0 1574;6652;12854;13690;13698 4
+  .bots give Yvesne 272237 1 0 6652;12850;13662;13696 5
+  .bots give Yvesne 271545 1 0 1574;6652;12854;13693;13698 6
+  .bots give Yvesne 272232 1 0 6652;12846;13662 7
+  .bots give Yvesne 272238 1 0 6652;12850;13662;13696 8
+  .bots give Yvesne 271547 1 0 6652;12850;13691;13697 9
+  .bots give Yvesne 272150 1 0 6652;12854;13668 10
+  .bots give Yvesne 251513 1 0 8960;12214;12497;13667;13751;13836;14001 11
+  .bots give Yvesne 251792 1 0 6652;12854 12
+  .bots give Yvesne 274493 1 0 6652;12852 13
+  .bots give Yvesne 272226 1 0 6652;12854;13662 14
+  .bots give Yvesne 272266 1 0 6652;12854 15
+  .bots give Yvesne 272275 1 0 6652;12854 16
+
+bot Sarsamne nightelf male druid balance
+  spec balance
+  .bots give Sarsamne 271528 1 0 6652;12854;13692;13696;13698 0
+  .bots give Sarsamne 272229 1 0 40;12842;13668 1
+  .bots give Sarsamne 271526 1 0 6652;12854;13694;13697 2
+  .bots give Sarsamne 271531 1 0 6652;12854;13690;13698 4
+  .bots give Sarsamne 272245 1 0 6652;12854;13662;13696 5
+  .bots give Sarsamne 271527 1 0 41;12854;13693;13698 6
+  .bots give Sarsamne 272240 1 0 40;12846;13662 7
+  .bots give Sarsamne 272246 1 0 6652;12854;13662;13696 8
+  .bots give Sarsamne 271529 1 0 6652;12854;13691;13697 9
+  .bots give Sarsamne 272147 1 0 6652;12854;13668 10
+  .bots give Sarsamne 272150 1 0 6652;12849;13668 11
+  .bots give Sarsamne 270164 1 0 6652;12846;13333 12
+  .bots give Sarsamne 274493 1 0 6652;12854 13
+  .bots give Sarsamne 272230 1 0 6652;12849;13662 14
+  .bots give Sarsamne 271092 1 0 6652;12853;13334 15
+  .bots give Sarsamne 272275 1 0 6652;12854 16
+
+bot Halseyne human male warrior protection
+  spec protection
+  .bots give Halseyne 271456 1 0 6652;12850;13440;13692;13696;13698 0
+  .bots give Halseyne 273781 1 0 40;12699;12854;13440;13668 1
+  .bots give Halseyne 271454 1 0 6652;12849;13440;13694;13697 2
+  .bots give Halseyne 271459 1 0 43;12852;13440;13690;13698 4
+  .bots give Halseyne 268259 1 0 6652;12854;13333;13662;13696 5
+  .bots give Halseyne 273776 1 0 6652;11215;12699;12843;13662 6
+  .bots give Halseyne 193728 1 0 6652;12699;12851;13440;13662 7
+  .bots give Halseyne 237834 1 0 8793;12214;12497;13667;13696;13751;13836;14001 8
+  .bots give Halseyne 271457 1 0 6652;12854;13440;13691;13697 9
+  .bots give Halseyne 272147 1 0 6652;12849;13668 10
+  .bots give Halseyne 158366 1 0 6652;12699;12851;13440;13668 11
+  .bots give Halseyne 250245 1 0 6652;12699;12854;13440 12
+  .bots give Halseyne 250229 1 0 6652;12699;12854;13440 13
+  .bots give Halseyne 156047 1 0 40;7756;8902;12699;12851;13662 14
+  .bots give Halseyne 237839 1 0 8790;8960;12214;12497;12693;13751;13836;14001 15
+  .bots give Halseyne 237831 1 0 8790;8960;12214;12384;12497;13751;13836;14001 16
+
+bot Fanleyne human male paladin holy
+  spec holy
+  .bots give Fanleyne 271465 1 0 6652;12854;13692;13696;13698 0
+  .bots give Fanleyne 272229 1 0 6652;12854;13668 1
+  .bots give Fanleyne 271463 1 0 6652;12854;13694;13697 2
+  .bots give Fanleyne 271468 1 0 6652;12854;13690;13698 4
+  .bots give Fanleyne 272261 1 0 6652;12854;13662;13696 5
+  .bots give Fanleyne 271464 1 0 6652;12854;13693;13698 6
+  .bots give Fanleyne 272256 1 0 6652;12854;13662 7
+  .bots give Fanleyne 272262 1 0 6652;12854;13662;13696 8
+  .bots give Fanleyne 271466 1 0 6652;12854;13691;13697 9
+  .bots give Fanleyne 272150 1 0 6652;12850;13668 10
+  .bots give Fanleyne 272149 1 0 6652;12854;13668 11
+  .bots give Fanleyne 274493 1 0 6652;12854 12
+  .bots give Fanleyne 274495 1 0 6652;12854 13
+  .bots give Fanleyne 272225 1 0 6652;12851;13662 14
+  .bots give Fanleyne 237843 1 0 8793;8960;12214;12497;12693;13667;13751;13836;14001 15
+  .bots give Fanleyne 237831 1 0 8793;8960;12214;12497;13667;13751;13836;14001 16
+
+bot Kevynne human male hunter beastmastery
+  spec beastmastery
+  .bots give Kevynne 271492 1 0 6652;12854;13440;13692;13696;13698 0
+  .bots give Kevynne 272229 1 0 6652;12854;13668 1
+  .bots give Kevynne 271490 1 0 6652;12854;13694;13697 2
+  .bots give Kevynne 271495 1 0 6652;12854;13690;13698 4
+  .bots give Kevynne 272253 1 0 6652;12852;13662;13696 5
+  .bots give Kevynne 271491 1 0 6652;12854;13693;13698 6
+  .bots give Kevynne 272248 1 0 6652;12854;13662 7
+  .bots give Kevynne 272254 1 0 6652;12854;13662;13696 8
+  .bots give Kevynne 271493 1 0 6652;12854;13691;13697 9
+  .bots give Kevynne 272147 1 0 6652;12854;13668 10
+  .bots give Kevynne 272148 1 0 6652;12850;13668 11
+  .bots give Kevynne 274493 1 0 6652;12850 12
+  .bots give Kevynne 251785 1 0 6652;12850 13
+  .bots give Kevynne 271487 1 0 1571;6652;12853 14
+  .bots give Kevynne 272278 1 0 6652;12854 15
+
+bot Jaysonne human male monk mistweaver
+  spec mistweaver
+  .bots give Jaysonne 271519 1 0 1571;6652;12849;13692;13696;13698 0
+  .bots give Jaysonne 272229 1 0 6652;12854;13668 1
+  .bots give Jaysonne 271517 1 0 1587;6652;12854;13440;13694;13697 2
+  .bots give Jaysonne 271522 1 0 6652;12854;13690;13698 4
+  .bots give Jaysonne 271516 1 0 1564;6652;12851;13696 5
+  .bots give Jaysonne 271518 1 0 1564;6652;12851;13440;13693;13698 6
+  .bots give Jaysonne 244569 1 0 8793;8960;12214;12384;12497;13667;13751;13836;14001 7
+  .bots give Jaysonne 244576 1 0 8790;12214;12497;12715;13667;13696;13751;13835;14001 8
+  .bots give Jaysonne 271520 1 0 6652;12852;13440;13691;13697 9
+  .bots give Jaysonne 240949 1 0 8792;12214;12497;13667;13751;13836;14001 10
+  .bots give Jaysonne 159459 1 0 6652;12699;12851;13440;13668 11
+  .bots give Jaysonne 274495 1 0 6652;12850 12
+  .bots give Jaysonne 273796 1 0 6652;12699;12851;13440 13
+  .bots give Jaysonne 251190 1 0 6652;12699;12850;13440;13662 14
+  .bots give Jaysonne 245770 1 0 8793;8960;12214;12497;13640;13667;13751;13836;14004 15
+
+bot Hrwarrne haranir alliance male warrior fury
+  spec fury
+  .bots give Hrwarrne 271456 1 0 6652;12850;13440;13692;13696;13698 0
+  .bots give Hrwarrne 273781 1 0 40;12699;12854;13440;13668 1
+  .bots give Hrwarrne 271454 1 0 6652;12849;13440;13694;13697 2
+  .bots give Hrwarrne 271459 1 0 43;12852;13440;13690;13698 4
+  .bots give Hrwarrne 268259 1 0 6652;12854;13333;13662;13696 5
+  .bots give Hrwarrne 273776 1 0 6652;11215;12699;12843;13662 6
+  .bots give Hrwarrne 193728 1 0 6652;12699;12851;13440;13662 7
+  .bots give Hrwarrne 237834 1 0 8793;12214;12497;13667;13696;13751;13836;14001 8
+  .bots give Hrwarrne 271457 1 0 6652;12854;13440;13691;13697 9
+  .bots give Hrwarrne 272147 1 0 6652;12849;13668 10
+  .bots give Hrwarrne 158366 1 0 6652;12699;12851;13440;13668 11
+  .bots give Hrwarrne 250245 1 0 6652;12699;12854;13440 12
+  .bots give Hrwarrne 250229 1 0 6652;12699;12854;13440 13
+  .bots give Hrwarrne 156047 1 0 40;7756;8902;12699;12851;13662 14
+  .bots give Hrwarrne 237839 1 0 8790;8960;12214;12497;12693;13751;13836;14001 15
+  .bots give Hrwarrne 237831 1 0 8790;8960;12214;12384;12497;13751;13836;14001 16
+
+bot Morgrenne human male deathknight unholy
+  spec unholy
+  gear
+    head=,id=271474,bonus_id=6652/13696/13692/13698/12854,enchant_id=7991
+    neck=,id=268250,bonus_id=6652/13668/13334/12854,gem_id=240906
+    shoulder=,id=268226,bonus_id=6652/13662/13334/12854,enchant_id=7971
+    back=,id=271469,bonus_id=6652/12850/1561
+    chest=,id=271477,bonus_id=13690/6652/13698/12854,enchant_id=7987
+    shirt=,id=6833
+    wrist=,id=271470,bonus_id=6652/13695/12854,gem_id=240890
+    hands=,id=271475,bonus_id=42/13691/13697/12854
+    waist=,id=268259,bonus_id=6652/13696/13662/13333/12846
+    legs=,id=271473,bonus_id=13693/6652/13698/12854,enchant_id=8159
+    feet=,id=271476,bonus_id=12854/6652/1574,enchant_id=8019
+    finger1=,id=272149,bonus_id=6652/13668/12850,enchant_id=7967,gem_id=240906
+    finger2=,id=272150,bonus_id=6652/13668/12850,enchant_id=7967,gem_id=240890
+    trinket1=,id=270164,bonus_id=6652/13334/12850
+    trinket2=,id=270165,bonus_id=6652/13334/12850
+    main_hand=,id=237842,bonus_id=12214/12497/13751/14004/12693/8960/8791/13836,enchant_id=3368
+
+bot Zenetne dracthyr alliance male evoker preservation
+  spec preservation
+  .bots give Zenetne 271501 1 0 6652;12854;13692;13696;13698 0
+  .bots give Zenetne 251173 1 0 6652;12699;12854;13440;13668 1
+  .bots give Zenetne 271499 1 0 6652;12854;13440;13694;13697 2
+  .bots give Zenetne 271504 1 0 6652;12827;13332;13690;13698 4
+  .bots give Zenetne 244581 1 0 8790;8960;12214;12384;12497;13667;13696;13751;13836;14001 5
+  .bots give Zenetne 271500 1 0 6652;12854;13693;13698 6
+  .bots give Zenetne 159388 1 0 6652;12699;12853;13440;13662 7
+  .bots give Zenetne 159380 1 0 6652;12699;12854;13440;13662;13696 8
+  .bots give Zenetne 271502 1 0 6652;12854;13440;13691;13697 9
+  .bots give Zenetne 162544 1 0 6652;12699;12854;13440;13668 10
+  .bots give Zenetne 251148 1 0 6652;12699;12854;13440;13668 11
+  .bots give Zenetne 270162 1 0 40;12846;13333 12
+  .bots give Zenetne 270164 1 0 6652;12846;13333 13
+  .bots give Zenetne 268248 1 0 42;12849;13334;13662 14
+  .bots give Zenetne 158369 1 0 6652;12701;12849;13440 15
+  .bots give Zenetne 268197 1 0 40;12850;13334 16
+
+bot Kozalne dracthyr alliance male evoker devastation
+  spec devastation
+  .bots give Kozalne 244579 1 0 8791;8960;12214;12384;12497;13667;13696;13751;13836;14001 0
+  .bots give Kozalne 272229 1 0 6652;12846;13668 1
+  .bots give Kozalne 271499 1 0 6652;12854;13694;13697 2
+  .bots give Kozalne 271504 1 0 6652;12854;13690;13698 4
+  .bots give Kozalne 251155 1 0 6652;12699;12854;13440;13662;13696 5
+  .bots give Kozalne 271500 1 0 6652;12854;13693;13698 6
+  .bots give Kozalne 159371 1 0 6652;12699;12851;13440;13662 7
+  .bots give Kozalne 159380 1 0 41;12699;12851;13440;13662;13696 8
+  .bots give Kozalne 271502 1 0 6652;12854;13691;13697 9
+  .bots give Kozalne 252258 1 0 6652;12699;12851;13440;13668 10
+  .bots give Kozalne 273792 1 0 42;12699;12850;13440;13668 11
+  .bots give Kozalne 273796 1 0 6652;12854 12
+  .bots give Kozalne 270167 1 0 6652;12854;13334 13
+  .bots give Kozalne 272225 1 0 6652;12849;13662 14
+  .bots give Kozalne 273778 1 0 6652;12854 15
+  .bots give Kozalne 245769 1 0 8790;8960;12214;12497;12693;13667;13751;13835;14001 16
+
+bot Wgwarrne worgen male warrior arms
+  spec arms
+  .bots give Wgwarrne 271456 1 0 6652;12846;13333;13692;13696;13698 0
+  .bots give Wgwarrne 272229 1 0 6652;12854;13668 1
+  .bots give Wgwarrne 271454 1 0 6652;12853;13694;13697 2
+  .bots give Wgwarrne 271459 1 0 6652;12854;13440;13690;13698 4
+  .bots give Wgwarrne 272261 1 0 6652;12849;13662;13696 5
+  .bots give Wgwarrne 271455 1 0 1561;6652;12846;13333;13693;13698;13708 6
+  .bots give Wgwarrne 237828 1 0 8790;8960;12214;12384;12497;13667;13751;13836;14001 7
+  .bots give Wgwarrne 272262 1 0 6652;12851;13662;13696 8
+  .bots give Wgwarrne 271457 1 0 6652;12854;13691;13697 9
+  .bots give Wgwarrne 252258 1 0 6652;12699;12854;13440;13668 10
+  .bots give Wgwarrne 273792 1 0 6652;12699;12849;13440;13668 11
+  .bots give Wgwarrne 273796 1 0 6652;12699;12854;13440 12
+  .bots give Wgwarrne 273796 1 0 42;12699;12850;13440 13
+  .bots give Wgwarrne 275523 1 0 6652;12833;13662 14
+  .bots give Wgwarrne 237846 1 0 8790;8960;12214;12497;13667;13751;13771;13836;14004 15
+
+bot Wghuntne worgen male hunter survival
+  spec survival
+  .bots give Wghuntne 271492 1 0 6652;12846;13439;13692;13696;13698 0
+  .bots give Wghuntne 251234 1 0 6652;12699;12846;13439;13668 1
+  .bots give Wghuntne 271490 1 0 6652;12854;13334;13694;13697 2
+  .bots give Wghuntne 271495 1 0 1574;6652;12854;13334;13690;13698 4
+  .bots give Wghuntne 272253 1 0 6652;12854;13662;13696 5
+  .bots give Wghuntne 271491 1 0 6652;12849;13334;13693;13698 6
+  .bots give Wghuntne 272248 1 0 6652;12854;13662 7
+  .bots give Wghuntne 276532 1 0 12846;13662;13696 8
+  .bots give Wghuntne 271493 1 0 41;12854;13691;13697 9
+  .bots give Wghuntne 272149 1 0 6652;12846;13668 10
+  .bots give Wghuntne 272148 1 0 12854;13668 11
+  .bots give Wghuntne 270175 1 0 6652;12854;13333 12
+  .bots give Wghuntne 251785 1 0 6652;12854 13
+  .bots give Wghuntne 272225 1 0 6652;12854;13662 14
+  .bots give Wghuntne 268215 1 0 6652;12854;13333;13846 15
+
+bot Wgdruidne worgen male druid balance
+  spec balance
+  .bots give Wgdruidne 271528 1 0 6652;12854;13692;13696;13698 0
+  .bots give Wgdruidne 272229 1 0 40;12842;13668 1
+  .bots give Wgdruidne 271526 1 0 6652;12854;13694;13697 2
+  .bots give Wgdruidne 271531 1 0 6652;12854;13690;13698 4
+  .bots give Wgdruidne 272245 1 0 6652;12854;13662;13696 5
+  .bots give Wgdruidne 271527 1 0 41;12854;13693;13698 6
+  .bots give Wgdruidne 272240 1 0 40;12846;13662 7
+  .bots give Wgdruidne 272246 1 0 6652;12854;13662;13696 8
+  .bots give Wgdruidne 271529 1 0 6652;12854;13691;13697 9
+  .bots give Wgdruidne 272147 1 0 6652;12854;13668 10
+  .bots give Wgdruidne 272150 1 0 6652;12849;13668 11
+  .bots give Wgdruidne 270164 1 0 6652;12846;13333 12
+  .bots give Wgdruidne 274493 1 0 6652;12854 13
+  .bots give Wgdruidne 272230 1 0 6652;12849;13662 14
+  .bots give Wgdruidne 271092 1 0 6652;12853;13334 15
+  .bots give Wgdruidne 272275 1 0 6652;12854 16
+
+bot Wgmagene worgen male mage arcane
+  spec arcane
+  .bots give Wgmagene 271564 1 0 6652;12854;13440;13692;13696;13698 0
+  .bots give Wgmagene 268265 1 0 6652;12846;13333;13668;13987 1
+  .bots give Wgmagene 271562 1 0 6652;12854;13694;13697 2
+  .bots give Wgmagene 271567 1 0 6652;12854;13690;13698 4
+  .bots give Wgmagene 272237 1 0 6652;12850;13662;13696 5
+  .bots give Wgmagene 271563 1 0 6652;12854;13334;13693;13698 6
+  .bots give Wgmagene 272232 1 0 6652;12850;13662 7
+  .bots give Wgmagene 272238 1 0 6652;12854;13662;13696 8
+  .bots give Wgmagene 271565 1 0 1574;6652;12854;13691;13697 9
+  .bots give Wgmagene 251148 1 0 6652;12699;12853;13440;13668 10
+  .bots give Wgmagene 272150 1 0 6652;12851;13668 11
+  .bots give Wgmagene 250215 1 0 6652;12699;12854;13440 12
+  .bots give Wgmagene 270164 1 0 6652;12854;13333 13
+  .bots give Wgmagene 272225 1 0 6652;12850;13662 14
+  .bots give Wgmagene 272266 1 0 6652;12854 15
+  .bots give Wgmagene 272275 1 0 6652;12854 16
+
+bot Andersne human male monk windwalker
+  spec windwalker
+  .bots give Andersne 271519 1 0 1571;6652;12849;13692;13696;13698 0
+  .bots give Andersne 272229 1 0 6652;12854;13668 1
+  .bots give Andersne 271517 1 0 1587;6652;12854;13440;13694;13697 2
+  .bots give Andersne 271522 1 0 6652;12854;13690;13698 4
+  .bots give Andersne 271516 1 0 1564;6652;12851;13696 5
+  .bots give Andersne 271518 1 0 1564;6652;12851;13440;13693;13698 6
+  .bots give Andersne 244569 1 0 8793;8960;12214;12384;12497;13667;13751;13836;14001 7
+  .bots give Andersne 244576 1 0 8790;12214;12497;12715;13667;13696;13751;13835;14001 8
+  .bots give Andersne 271520 1 0 6652;12852;13440;13691;13697 9
+  .bots give Andersne 240949 1 0 8792;12214;12497;13667;13751;13836;14001 10
+  .bots give Andersne 159459 1 0 6652;12699;12851;13440;13668 11
+  .bots give Andersne 270164 1 0 6652;12854;13333 12
+  .bots give Andersne 273796 1 0 6652;12699;12851;13440 13
+  .bots give Andersne 251190 1 0 6652;12699;12850;13440;13662 14
+  .bots give Andersne 268215 1 0 6652;12854;13333;13846 15
+
+bot Argyllne dwarf male shaman elemental
+  spec elemental
+  .bots give Argyllne 271483 1 0 1561;6652;12850;13440;13692;13696;13698 0
+  .bots give Argyllne 272229 1 0 6652;12852;13668 1
+  .bots give Argyllne 271481 1 0 6652;12854;13694;13697 2
+  .bots give Argyllne 271486 1 0 6652;12854;13690;13698 4
+  .bots give Argyllne 272253 1 0 6652;12853;13662;13696 5
+  .bots give Argyllne 271482 1 0 6652;12851;13334;13693;13698 6
+  .bots give Argyllne 272248 1 0 6652;12854;13662 7
+  .bots give Argyllne 272254 1 0 6652;12852;13662;13696 8
+  .bots give Argyllne 271484 1 0 6652;12852;13691;13697 9
+  .bots give Argyllne 272147 1 0 6652;12852;13668 10
+  .bots give Argyllne 272148 1 0 6652;12850;13668 11
+  .bots give Argyllne 270167 1 0 6652;12852;13333 12
+  .bots give Argyllne 274495 1 0 6652;12851 13
+  .bots give Argyllne 251190 1 0 6652;12699;12852;13440;13662 14
+  .bots give Argyllne 272266 1 0 6652;12854 15
+  .bots give Argyllne 272276 1 0 6652;12854 16
+
+bot Joelne human male warlock affliction
+  spec affliction
+  .bots give Joelne 271546 1 0 6652;12854;13692;13696;13698 0
+  .bots give Joelne 272228 1 0 6652;12853;13668 1
+  .bots give Joelne 271544 1 0 1558;6652;12849;13694;13697 2
+  .bots give Joelne 271549 1 0 1574;6652;12854;13690;13698 4
+  .bots give Joelne 272237 1 0 6652;12850;13662;13696 5
+  .bots give Joelne 271545 1 0 1574;6652;12854;13693;13698 6
+  .bots give Joelne 272232 1 0 6652;12846;13662 7
+  .bots give Joelne 272238 1 0 6652;12850;13662;13696 8
+  .bots give Joelne 271547 1 0 6652;12850;13691;13697 9
+  .bots give Joelne 272150 1 0 6652;12854;13668 10
+  .bots give Joelne 251513 1 0 8960;12214;12497;13667;13751;13836;14001 11
+  .bots give Joelne 251792 1 0 6652;12854 12
+  .bots give Joelne 274493 1 0 6652;12852 13
+  .bots give Joelne 272226 1 0 6652;12854;13662 14
+  .bots give Joelne 272266 1 0 6652;12854 15
+  .bots give Joelne 272275 1 0 6652;12854 16
+
+bot Gunnarne human male paladin retribution
+  spec retribution
+  .bots give Gunnarne 271465 1 0 6652;12854;13692;13696;13698 0
+  .bots give Gunnarne 272229 1 0 6652;12854;13668 1
+  .bots give Gunnarne 271463 1 0 6652;12854;13694;13697 2
+  .bots give Gunnarne 271468 1 0 6652;12854;13690;13698 4
+  .bots give Gunnarne 272261 1 0 6652;12854;13662;13696 5
+  .bots give Gunnarne 271464 1 0 6652;12854;13693;13698 6
+  .bots give Gunnarne 272256 1 0 6652;12854;13662 7
+  .bots give Gunnarne 272262 1 0 6652;12854;13662;13696 8
+  .bots give Gunnarne 271466 1 0 6652;12854;13691;13697 9
+  .bots give Gunnarne 272150 1 0 6652;12850;13668 10
+  .bots give Gunnarne 272149 1 0 6652;12854;13668 11
+  .bots give Gunnarne 274493 1 0 6652;12854 12
+  .bots give Gunnarne 265657 1 0 6652;12854 13
+  .bots give Gunnarne 272225 1 0 6652;12851;13662 14
+  .bots give Gunnarne 237846 1 0 8791;12214;12497;12715;13751;13836;14004 15
+
+bot Korbanne human male priest discipline
+  spec discipline
+  .bots give Korbanne 271555 1 0 6652;12854;13692;13696;13698 0
+  .bots give Korbanne 272228 1 0 40;11215;12843;13668 1
+  .bots give Korbanne 271553 1 0 6652;12849;13334;13694;13697 2
+  .bots give Korbanne 271558 1 0 6652;12846;13690;13698 4
+  .bots give Korbanne 268232 1 0 6652;12849;13334;13662;13696 5
+  .bots give Korbanne 271554 1 0 6652;12854;13334;13693;13698 6
+  .bots give Korbanne 272232 1 0 6652;12854;13662 7
+  .bots give Korbanne 272238 1 0 6652;12849;13662;13695 8
+  .bots give Korbanne 271556 1 0 6652;12854;13691;13697 9
+  .bots give Korbanne 171699 1 0 7756;8902;12699;12853;13668 10
+  .bots give Korbanne 272148 1 0 6652;11215;12846;13668 11
+  .bots give Korbanne 274493 1 0 6652;12852 12
+  .bots give Korbanne 274493 1 0 6652;12846 13
+  .bots give Korbanne 259360 1 0 6652;12830;13662 14
+  .bots give Korbanne 272273 1 0 6652;12854 15
+
+bot Elrondne nightelf male demonhunter vengeance
+  spec vengeance
+  .bots give Elrondne 271537 1 0 6652;12850;13334;13692;13696;13698;13847 0
+  .bots give Elrondne 268265 1 0 6652;12851;13334;13668;13987 1
+  .bots give Elrondne 271535 1 0 6652;12849;13440;13694;13697 2
+  .bots give Elrondne 271540 1 0 1558;12849;13690;13698 4
+  .bots give Elrondne 244573 1 0 8793;8960;12214;12384;12497;13696;13751;14001 5
+  .bots give Elrondne 271536 1 0 6652;12854;13334;13693;13698 6
+  .bots give Elrondne 272240 1 0 6652;12849;13662 7
+  .bots give Elrondne 268240 1 0 6652;12849;13334;13662;13696 8
+  .bots give Elrondne 271538 1 0 1574;6652;12854;13334;13691;13697 9
+  .bots give Elrondne 251148 1 0 6652;12699;12846;13439;13668 10
+  .bots give Elrondne 251136 1 0 6652;12699;12854;13440;13668 11
+  .bots give Elrondne 270164 1 0 6652;12854;13334 12
+  .bots give Elrondne 250215 1 0 6652;12854 13
+  .bots give Elrondne 279217 1 0 6652;12846;13662 14
+  .bots give Elrondne 237840 1 0 8793;8960;12214;12497;13667;13751;13771;13836;14001 15
+  .bots give Elrondne 272277 1 0 6652;12854 16
+
+bot Keelorne voidelf male mage frost
+  spec frost
+  .bots give Keelorne 271564 1 0 6652;12854;13440;13692;13696;13698 0
+  .bots give Keelorne 268265 1 0 6652;12846;13333;13668;13987 1
+  .bots give Keelorne 271562 1 0 6652;12854;13694;13697 2
+  .bots give Keelorne 271567 1 0 6652;12854;13690;13698 4
+  .bots give Keelorne 272237 1 0 6652;12850;13662;13696 5
+  .bots give Keelorne 271563 1 0 6652;12854;13334;13693;13698 6
+  .bots give Keelorne 272232 1 0 6652;12850;13662 7
+  .bots give Keelorne 272238 1 0 6652;12854;13662;13696 8
+  .bots give Keelorne 271565 1 0 1574;6652;12854;13691;13697 9
+  .bots give Keelorne 251148 1 0 6652;12699;12853;13440;13668 10
+  .bots give Keelorne 272150 1 0 6652;12851;13668 11
+  .bots give Keelorne 250215 1 0 6652;12699;12854;13440 12
+  .bots give Keelorne 270164 1 0 6652;12854;13333 13
+  .bots give Keelorne 272225 1 0 6652;12850;13662 14
+  .bots give Keelorne 272266 1 0 6652;12854 15
+  .bots give Keelorne 272275 1 0 6652;12854 16
+
+bot Maddoxne human male rogue outlaw
+  spec outlaw
+  .bots give Maddoxne 271510 1 0 6652;12854;13692;13696;13698 0
+  .bots give Maddoxne 272229 1 0 6652;12854;13668 1
+  .bots give Maddoxne 271508 1 0 6652;12854;13694;13697 2
+  .bots give Maddoxne 271513 1 0 6652;12854;13690;13698 4
+  .bots give Maddoxne 275513 1 0 6652;12852;13662;13696 5
+  .bots give Maddoxne 271509 1 0 6652;12854;13693;13698 6
+  .bots give Maddoxne 251153 1 0 6652;12699;12846;13440;13662 7
+  .bots give Maddoxne 272246 1 0 6652;12851;13662;13696 8
+  .bots give Maddoxne 271511 1 0 6652;12854;13691;13697 9
+  .bots give Maddoxne 279010 1 0 6652;12846;13668 10
+  .bots give Maddoxne 272150 1 0 6652;12852;13668 11
+  .bots give Maddoxne 274497 1 0 41;12846 12
+  .bots give Maddoxne 248583 1 0 6652;12852;13183 13
+  .bots give Maddoxne 272230 1 0 6652;12850;13662 14
+  .bots give Maddoxne 268209 1 0 6652;12854;13333 15
+  .bots give Maddoxne 275535 1 0 6652;12852 16
+
+bot Benesne human male paladin retribution
+  spec retribution
+  .bots give Benesne 271465 1 0 6652;12854;13692;13696;13698 0
+  .bots give Benesne 272229 1 0 6652;12854;13668 1
+  .bots give Benesne 271463 1 0 6652;12854;13694;13697 2
+  .bots give Benesne 271468 1 0 6652;12854;13690;13698 4
+  .bots give Benesne 272261 1 0 6652;12854;13662;13696 5
+  .bots give Benesne 271464 1 0 6652;12854;13693;13698 6
+  .bots give Benesne 272256 1 0 6652;12854;13662 7
+  .bots give Benesne 272262 1 0 6652;12854;13662;13696 8
+  .bots give Benesne 271466 1 0 6652;12854;13691;13697 9
+  .bots give Benesne 272150 1 0 6652;12850;13668 10
+  .bots give Benesne 272149 1 0 6652;12854;13668 11
+  .bots give Benesne 274493 1 0 6652;12854 12
+  .bots give Benesne 265657 1 0 6652;12854 13
+  .bots give Benesne 272225 1 0 6652;12851;13662 14
+  .bots give Benesne 237846 1 0 8791;12214;12497;12715;13751;13836;14004 15
+
+bot Gregoryne human male hunter marksmanship
+  spec marksmanship
+  .bots give Gregoryne 271492 1 0 6652;12854;13440;13692;13696;13698 0
+  .bots give Gregoryne 272229 1 0 6652;12854;13668 1
+  .bots give Gregoryne 271490 1 0 6652;12854;13694;13697 2
+  .bots give Gregoryne 271495 1 0 6652;12854;13690;13698 4
+  .bots give Gregoryne 272253 1 0 6652;12852;13662;13696 5
+  .bots give Gregoryne 271491 1 0 6652;12854;13693;13698 6
+  .bots give Gregoryne 272248 1 0 6652;12854;13662 7
+  .bots give Gregoryne 272254 1 0 6652;12854;13662;13696 8
+  .bots give Gregoryne 271493 1 0 6652;12854;13691;13697 9
+  .bots give Gregoryne 272147 1 0 6652;12854;13668 10
+  .bots give Gregoryne 272148 1 0 6652;12850;13668 11
+  .bots give Gregoryne 274493 1 0 6652;12850 12
+  .bots give Gregoryne 251785 1 0 6652;12850 13
+  .bots give Gregoryne 271487 1 0 1571;6652;12853 14
+  .bots give Gregoryne 272278 1 0 6652;12854 15
