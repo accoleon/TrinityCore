@@ -1,0 +1,162 @@
+# Run 52: Hellcaller Affliction and Conduit of the Celestials Windwalker after the hero-tree fixes, with Soul Harvester and
+# Shado-Pan beside them; Raider's Training Dummies 850249 / 850244 and the three-dummy spot by 850245; goal none.
+defaults
+  level 90
+  goal none
+
+bot Joelcz human male warlock affliction
+  spec affliction
+  talents CkQAAAAAAAAAAAAAAAAAAAAAAwMmZGNbMMzMzsMAAAzMLzyMzsMGAwCMwsY0YGAzCYZAAAYGAAYmBzMjxsZmhZGzMjBzMzAAMDMA
+  .bots give Joelcz 271546 1 0 6652;12846;13692;13696;13698 0
+  .bots give Joelcz 272228 1 0 6652;12845;13668 1
+  .bots give Joelcz 271544 1 0 1558;6652;12841;13694;13697 2
+  .bots give Joelcz 271549 1 0 1574;6652;12846;13690;13698 4
+  .bots give Joelcz 272237 1 0 6652;12842;13662;13696 5
+  .bots give Joelcz 271545 1 0 1574;6652;12846;13693;13698 6
+  .bots give Joelcz 272232 1 0 6652;12838;13662 7
+  .bots give Joelcz 272238 1 0 6652;12842;13662;13696 8
+  .bots give Joelcz 271547 1 0 6652;12842;13691;13697 9
+  .bots give Joelcz 272150 1 0 6652;12846;13668 10
+  .bots give Joelcz 251513 1 0 8960;12214;12497;13667;13751;13836;14001 11
+  .bots give Joelcz 251792 1 0 6652;12846 12
+  .bots give Joelcz 274493 1 0 6652;12844 13
+  .bots give Joelcz 272226 1 0 6652;12846;13662 14
+  .bots give Joelcz 272266 1 0 6652;12846 15
+  .bots give Joelcz 272275 1 0 6652;12846 16
+  at 0 -8747 358.6 101.4
+  .bots teleport Joelcz -8747 358.6 101.4 0
+  .bots target Joelcz victim spawn 850249
+
+bot Joeldz human male warlock affliction
+  spec affliction
+  talents CkQAAAAAAAAAAAAAAAAAAAAAAwMmZGNbMMzMzsMAAAzMLzyMzsMGAwCMwsY0YGAzCYZAAAYGAAYmBzMjxsZmhZGzMjBzMzAAMDMA
+  .bots give Joeldz 271546 1 0 6652;12846;13692;13696;13698 0
+  .bots give Joeldz 272228 1 0 6652;12845;13668 1
+  .bots give Joeldz 271544 1 0 1558;6652;12841;13694;13697 2
+  .bots give Joeldz 271549 1 0 1574;6652;12846;13690;13698 4
+  .bots give Joeldz 272237 1 0 6652;12842;13662;13696 5
+  .bots give Joeldz 271545 1 0 1574;6652;12846;13693;13698 6
+  .bots give Joeldz 272232 1 0 6652;12838;13662 7
+  .bots give Joeldz 272238 1 0 6652;12842;13662;13696 8
+  .bots give Joeldz 271547 1 0 6652;12842;13691;13697 9
+  .bots give Joeldz 272150 1 0 6652;12846;13668 10
+  .bots give Joeldz 251513 1 0 8960;12214;12497;13667;13751;13836;14001 11
+  .bots give Joeldz 251792 1 0 6652;12846 12
+  .bots give Joeldz 274493 1 0 6652;12844 13
+  .bots give Joeldz 272226 1 0 6652;12846;13662 14
+  .bots give Joeldz 272266 1 0 6652;12846 15
+  .bots give Joeldz 272275 1 0 6652;12846 16
+  at 0 -8744 358.0 101.4
+  .bots teleport Joeldz -8744 358.0 101.4 0
+  .bots target Joeldz victim spawn 850249
+
+bot Joelez human male warlock affliction
+  spec affliction
+  talents CkQAAAAAAAAAAAAAAAAAAAAAAwMzMzoZhhZmZmlBAAYmZZ2mZmlxAAjllBGwAmhtADbDAAAzAAAYmhZmxgZYmZmZGDmZmZAAzAD
+  .bots give Joelez 271546 1 0 6652;12846;13692;13696;13698 0
+  .bots give Joelez 272228 1 0 6652;12845;13668 1
+  .bots give Joelez 271544 1 0 1558;6652;12841;13694;13697 2
+  .bots give Joelez 271549 1 0 1574;6652;12846;13690;13698 4
+  .bots give Joelez 272237 1 0 6652;12842;13662;13696 5
+  .bots give Joelez 271545 1 0 1574;6652;12846;13693;13698 6
+  .bots give Joelez 272232 1 0 6652;12838;13662 7
+  .bots give Joelez 272238 1 0 6652;12842;13662;13696 8
+  .bots give Joelez 271547 1 0 6652;12842;13691;13697 9
+  .bots give Joelez 272150 1 0 6652;12846;13668 10
+  .bots give Joelez 251513 1 0 8960;12214;12497;13667;13751;13836;14001 11
+  .bots give Joelez 251792 1 0 6652;12846 12
+  .bots give Joelez 274493 1 0 6652;12844 13
+  .bots give Joelez 272226 1 0 6652;12846;13662 14
+  .bots give Joelez 272266 1 0 6652;12846 15
+  .bots give Joelez 272275 1 0 6652;12846 16
+  at 0 -8749 358.3 101.4
+  .bots teleport Joelez -8749 358.3 101.4 0
+  .bots target Joelez victim spawn 850249
+
+bot Anderscz human male monk windwalker
+  spec windwalker
+  talents C0QAAAAAAAAAAAAAAAAAAAAAAMzYM2GGsMzMbzAAAAAAAAAAAAsMMaGzwwALzYYmZmhZbYGmFTAALmZbmZMmZGAALmllZZMBAAMGAzAMWGAzMzmLA
+  .bots give Anderscz 271519 1 0 1571;6652;12849;13692;13696;13698 0
+  .bots give Anderscz 272229 1 0 6652;12846;13668 1
+  .bots give Anderscz 271517 1 0 1587;6652;12854;13440;13694;13697 2
+  .bots give Anderscz 271522 1 0 6652;12846;13690;13698 4
+  .bots give Anderscz 271516 1 0 1564;6652;12843;13696 5
+  .bots give Anderscz 271518 1 0 1564;6652;12843;13440;13693;13698 6
+  .bots give Anderscz 244569 1 0 8793;8960;12214;12384;12497;13667;13751;13836;14001 7
+  .bots give Anderscz 244576 1 0 8790;12214;12497;12715;13667;13696;13751;13835;14001 8
+  .bots give Anderscz 271520 1 0 6652;12844;13440;13691;13697 9
+  .bots give Anderscz 240949 1 0 8792;12214;12497;13667;13751;13836;14001 10
+  .bots give Anderscz 159459 1 0 6652;12699;12843;13440;13668 11
+  .bots give Anderscz 270164 1 0 6652;12846;13333 12
+  .bots give Anderscz 273796 1 0 6652;12699;12843;13440 13
+  .bots give Anderscz 251190 1 0 6652;12699;12842;13440;13662 14
+  .bots give Anderscz 268215 1 0 6652;12846;13333;13846 15
+  at 0 -8746.2 335.5 101.4
+  .bots teleport Anderscz -8746.2 335.5 101.4 0
+  .bots target Anderscz victim spawn 850244
+
+bot Andersdz human male monk windwalker
+  spec windwalker
+  talents C0QAAAAAAAAAAAAAAAAAAAAAAMzYM2GGsMzMbzAAAAAAAAAAAAsMMaGzwwALzYYmZmhZbYGmFTAALmZbmZMmZGAALmllZZMBAAMGAzAMWGAzMzmLA
+  .bots give Andersdz 271519 1 0 1571;6652;12849;13692;13696;13698 0
+  .bots give Andersdz 272229 1 0 6652;12846;13668 1
+  .bots give Andersdz 271517 1 0 1587;6652;12854;13440;13694;13697 2
+  .bots give Andersdz 271522 1 0 6652;12846;13690;13698 4
+  .bots give Andersdz 271516 1 0 1564;6652;12843;13696 5
+  .bots give Andersdz 271518 1 0 1564;6652;12843;13440;13693;13698 6
+  .bots give Andersdz 244569 1 0 8793;8960;12214;12384;12497;13667;13751;13836;14001 7
+  .bots give Andersdz 244576 1 0 8790;12214;12497;12715;13667;13696;13751;13835;14001 8
+  .bots give Andersdz 271520 1 0 6652;12844;13440;13691;13697 9
+  .bots give Andersdz 240949 1 0 8792;12214;12497;13667;13751;13836;14001 10
+  .bots give Andersdz 159459 1 0 6652;12699;12843;13440;13668 11
+  .bots give Andersdz 270164 1 0 6652;12846;13333 12
+  .bots give Andersdz 273796 1 0 6652;12699;12843;13440 13
+  .bots give Andersdz 251190 1 0 6652;12699;12842;13440;13662 14
+  .bots give Andersdz 268215 1 0 6652;12846;13333;13846 15
+  at 0 -8744.2 334.5 101.4
+  .bots teleport Andersdz -8744.2 334.5 101.4 0
+  .bots target Andersdz victim spawn 850244
+
+bot Andersfz human male monk windwalker
+  spec windwalker
+  talents C0QAAAAAAAAAAAAAAAAAAAAAAMzYAMGbzMz2MAAAAAAAAAAAALDzEmxywAmxwMzMDz2wMMLzEAwiZ2mZGzMzMAA2AgZZWamZmFAMwMDAswAGwA
+  .bots give Andersfz 271519 1 0 1571;6652;12849;13692;13696;13698 0
+  .bots give Andersfz 272229 1 0 6652;12846;13668 1
+  .bots give Andersfz 271517 1 0 1587;6652;12854;13440;13694;13697 2
+  .bots give Andersfz 271522 1 0 6652;12846;13690;13698 4
+  .bots give Andersfz 271516 1 0 1564;6652;12843;13696 5
+  .bots give Andersfz 271518 1 0 1564;6652;12843;13440;13693;13698 6
+  .bots give Andersfz 244569 1 0 8793;8960;12214;12384;12497;13667;13751;13836;14001 7
+  .bots give Andersfz 244576 1 0 8790;12214;12497;12715;13667;13696;13751;13835;14001 8
+  .bots give Andersfz 271520 1 0 6652;12844;13440;13691;13697 9
+  .bots give Andersfz 240949 1 0 8792;12214;12497;13667;13751;13836;14001 10
+  .bots give Andersfz 159459 1 0 6652;12699;12843;13440;13668 11
+  .bots give Andersfz 270164 1 0 6652;12846;13333 12
+  .bots give Andersfz 273796 1 0 6652;12699;12843;13440 13
+  .bots give Andersfz 251190 1 0 6652;12699;12842;13440;13662 14
+  .bots give Andersfz 268215 1 0 6652;12846;13333;13846 15
+  at 0 -8748.2 334.5 101.4
+  .bots teleport Andersfz -8748.2 334.5 101.4 0
+  .bots target Andersfz victim spawn 850244
+
+bot Andersez human male monk windwalker
+  spec windwalker
+  talents C0QAAAAAAAAAAAAAAAAAAAAAAMzYM2GGsMzMbzAAAAAAAAAAAAsMMaGzwwALzYYmZmhZbYGmFTAALmZbmZMmZGAALmllZZMBAAMGAzAMWGAzMzmLA
+  .bots give Andersez 271519 1 0 1571;6652;12849;13692;13696;13698 0
+  .bots give Andersez 272229 1 0 6652;12846;13668 1
+  .bots give Andersez 271517 1 0 1587;6652;12854;13440;13694;13697 2
+  .bots give Andersez 271522 1 0 6652;12846;13690;13698 4
+  .bots give Andersez 271516 1 0 1564;6652;12843;13696 5
+  .bots give Andersez 271518 1 0 1564;6652;12843;13440;13693;13698 6
+  .bots give Andersez 244569 1 0 8793;8960;12214;12384;12497;13667;13751;13836;14001 7
+  .bots give Andersez 244576 1 0 8790;12214;12497;12715;13667;13696;13751;13835;14001 8
+  .bots give Andersez 271520 1 0 6652;12844;13440;13691;13697 9
+  .bots give Andersez 240949 1 0 8792;12214;12497;13667;13751;13836;14001 10
+  .bots give Andersez 159459 1 0 6652;12699;12843;13440;13668 11
+  .bots give Andersez 270164 1 0 6652;12846;13333 12
+  .bots give Andersez 273796 1 0 6652;12699;12843;13440 13
+  .bots give Andersez 251190 1 0 6652;12699;12842;13440;13662 14
+  .bots give Andersez 268215 1 0 6652;12846;13333;13846 15
+  at 0 -8724.3 364.6 101.4
+  .bots teleport Andersez -8724.3 364.6 101.4 0
+  .bots target Andersez victim spawn 850245
