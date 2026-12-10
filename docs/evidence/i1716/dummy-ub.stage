@@ -1,0 +1,210 @@
+# Dummy windows: Wghunt, Morgren, Kevyn, Gregory, Wgwarr, Wgdruid, Anders, Hrwarr, Gunnar from wing1-sj.stage under the suffix ub, default builds, all on the Raider's Training Dummy spawn 850249.
+defaults
+  level 90
+  goal none
+
+bot Wghuntub worgen male hunter survival  # gear: x2TJgwa4bvKYRLM9 fight 4, item level 327
+  spec survival
+  gear
+    head=,id=271492,bonus_id=6652/13696/13440/13692/13698/12846,enchant_id=8017
+    neck=,id=268265,bonus_id=6652/13668/13334/13987/12854,gem_id=240983/240900
+    shoulder=,id=271490,bonus_id=13334/6652/13694/13697/12846,enchant_id=8001
+    back=,id=271487,bonus_id=12846/6652/1574
+    chest=,id=271876,bonus_id=6652/13662/13334/13846/12854,enchant_id=7987
+    shirt=,id=44694
+    wrist=,id=244584,bonus_id=12214/13667/12497/13751/14001/8960/12384/8791/13836/13696
+    hands=,id=271493,bonus_id=6652/13440/13691/13697/12846
+    waist=,id=244581,bonus_id=12214/13667/12497/13751/14001/8960/12384/8791/13836/13696
+    legs=,id=271491,bonus_id=13693/13440/42/13698/12854,enchant_id=8159
+    feet=,id=268258,bonus_id=6652/13662/13334/12846,enchant_id=7963
+    finger1=,id=273792,bonus_id=13440/6652/13668/12699/12846,enchant_id=7967,gem_id=240898
+    finger2=,id=252258,bonus_id=12849/13440/6652/13668/12699,enchant_id=7967,gem_id=240890
+    trinket1=,id=270175,bonus_id=6652/13334/12854
+    trinket2=,id=281215,bonus_id=6652/13334/12854
+    main_hand=,id=268215,bonus_id=42/13334/13846/12854,enchant_id=8689
+  at 0 -8747 358.6 101.4
+  .bots teleport Wghuntub -8747 358.6 101.4 0
+  .bots target Wghuntub victim spawn 850249
+
+bot Morgrenub human male deathknight unholy  # gear: pAwCtJVnBzXFrWTR fight 1, item level 327
+  spec unholy
+  gear
+    head=,id=271474,bonus_id=12846/6652/13696/13440/13692/13698/1574,enchant_id=8017
+    neck=,id=268265,bonus_id=6652/13668/13334/13987/12854,gem_id=240983/240892
+    shoulder=,id=271472,bonus_id=12846/6652/13440/13694/13697/1574,enchant_id=8001
+    back=,id=268253,bonus_id=6652/13662/13334/12854
+    chest=,id=271477,bonus_id=6652/13440/13690/13698/12846,enchant_id=7987
+    shirt=,id=52019
+    wrist=,id=237834,bonus_id=12214/13667/12497/13751/14001/8960/12384/8791/13836/13696
+    hands=,id=271475,bonus_id=6652/13440/13691/13697/12846
+    waist=,id=159418,bonus_id=13440/6652/13695/13662/12699/12846,gem_id=240908
+    legs=,id=271878,bonus_id=6652/13662/13334/13708/12854,enchant_id=8159
+    feet=,id=237828,bonus_id=12214/13667/12497/13751/14001/8960/12384/8791/13836,enchant_id=7963
+    finger1=,id=252258,bonus_id=13440/6652/13668/12699/12846,enchant_id=7967,gem_id=240900
+    finger2=,id=158366,bonus_id=13440/6652/13668/12699/12846,enchant_id=7967,gem_id=240892
+    trinket1=,id=270175,bonus_id=40/13334/12854
+    trinket2=,id=270173,bonus_id=6652/13334/12854
+    main_hand=,id=268213,bonus_id=6652/13334/12854/13696,enchant_id=6245
+  at 0 -8747 358.6 101.4
+  .bots teleport Morgrenub -8747 358.6 101.4 0
+  .bots target Morgrenub victim spawn 850249
+
+bot Kevynub human male hunter beastmastery  # gear: XnJRVFZy4vYm68zx fight 7, item level 328
+  spec beastmastery
+  gear
+    head=,id=271492,bonus_id=13334/13692/6652/13696/13698/12846,enchant_id=8017
+    neck=,id=268265,bonus_id=6652/13668/13334/13987/12854,gem_id=240983/240892
+    shoulder=,id=271490,bonus_id=12846/6652/13694/13697/1574,enchant_id=8001
+    back=,id=271487,bonus_id=12846/6652/13440/1574
+    chest=,id=271495,bonus_id=13334/6652/13846/13690/13698/12854,enchant_id=7987
+    shirt=,id=268274
+    wrist=,id=268217,bonus_id=40/13696/13662/13335/12854
+    hands=,id=271493,bonus_id=6652/13440/13691/13697/12846
+    waist=,id=244581,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8791/13836/13696,gem_id=240892
+    legs=,id=271491,bonus_id=13334/6652/13693/13698/12854,enchant_id=8159
+    feet=,id=244577,bonus_id=12214/13667/12497/13751/14001/8960/12384/8791/13836,enchant_id=7993
+    finger1=,id=273792,bonus_id=13440/6652/13668/12699/12846,enchant_id=7967,gem_id=240898
+    finger2=,id=272149,bonus_id=6652/13668/12846,enchant_id=7967,gem_id=240898
+    trinket1=,id=270175,bonus_id=42/13334/12854
+    trinket2=,id=270165,bonus_id=6652/13334/12854
+    main_hand=,id=268207,bonus_id=6652/13334/13708/12854,enchant_id=8689
+  at 0 -8747 358.6 101.4
+  .bots teleport Kevynub -8747 358.6 101.4 0
+  .bots target Kevynub victim spawn 850249
+
+bot Gregoryub human male hunter marksmanship  # gear: C7MpKfGWydcgYPvn fight 1, item level 330
+  spec marksmanship
+  gear
+    head=,id=271492,bonus_id=6652/13335/12854/13695/13692/13698/1587,enchant_id=7961,gem_id=240906
+    neck=,id=268265,bonus_id=6652/13668/13334/13987/12854,gem_id=240967/240898
+    shoulder=,id=271490,bonus_id=12846/42/13694/13697/1574,enchant_id=8031
+    back=,id=271487,bonus_id=13334/6652/13696/12854
+    chest=,id=271495,bonus_id=13334/6652/13846/13690/13698/12854,enchant_id=7987
+    shirt=,id=89191
+    wrist=,id=244584,bonus_id=12214/13667/12497/13751/14001/8960/12384/8791/13836/13696
+    hands=,id=271493,bonus_id=6652/13440/13691/13697/12846
+    waist=,id=244581,bonus_id=12214/13667/12497/13751/14001/8960/12384/8791/13836/13696
+    legs=,id=271491,bonus_id=13334/6652/12854/13693/13698/1587,enchant_id=8159
+    feet=,id=271494,bonus_id=6652/13440/12846,enchant_id=7993
+    finger1=,id=251136,bonus_id=13440/6652/13668/12699/12854,enchant_id=7967,gem_id=240914
+    finger2=,id=158366,bonus_id=13440/6652/13668/12699/12846,enchant_id=7967,gem_id=240890
+    trinket1=,id=270168,bonus_id=6652/13334/12854
+    trinket2=,id=270175,bonus_id=6652/13334/12854
+    main_hand=,id=268207,bonus_id=6652/13334/13708/12854,enchant_id=8689
+  at 0 -8747 358.6 101.4
+  .bots teleport Gregoryub -8747 358.6 101.4 0
+  .bots target Gregoryub victim spawn 850249
+
+bot Wgwarrub worgen male warrior arms  # gear: nPGmdx8y6wqL3Arj fight 2, item level 331
+  spec arms
+  gear
+    head=,id=271456,bonus_id=6652/13335/12854/13696/13692/13698/1587,enchant_id=8017
+    neck=,id=268265,bonus_id=6652/13668/13334/13987/12854,gem_id=240890/240983
+    shoulder=,id=237835,bonus_id=12214/13667/12497/13751/14001/8790/13836,enchant_id=8001
+    back=,id=268253,bonus_id=6652/13662/13334/13696/12854
+    chest=,id=271459,bonus_id=13334/6652/12854/13696/13690/13698/1587,enchant_id=7987
+    wrist=,id=237834,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836/13696
+    hands=,id=271457,bonus_id=13335/13691/6652/13697/12854
+    waist=,id=159418,bonus_id=13440/6652/13696/13662/12699/12846
+    legs=,id=271455,bonus_id=6652/13708/13333/12838/13693/13698/1561,enchant_id=8163
+    feet=,id=237828,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836,enchant_id=7963
+    finger1=,id=268249,bonus_id=6652/13668/13335/12854,enchant_id=7967,gem_id=240890
+    finger2=,id=268252,bonus_id=6652/13668/13335/12854,enchant_id=7967,gem_id=240890
+    trinket1=,id=270175,bonus_id=6652/13334/12854
+    trinket2=,id=270173,bonus_id=6652/13334/12854
+    main_hand=,id=268213,bonus_id=6652/13334/12854,enchant_id=7983
+  at 0 -8747 358.6 101.4
+  .bots teleport Wgwarrub -8747 358.6 101.4 0
+  .bots target Wgwarrub victim spawn 850249
+
+bot Wgdruidub worgen male druid balance  # gear: 3JmFMXNBTb1gCRL7 fight 2, item level 330
+  spec balance
+  gear
+    head=,id=271528,bonus_id=13334/6652/12854/13696/13847/13692/13698/1587,enchant_id=8017
+    neck=,id=268265,bonus_id=6652/13668/13334/13987/12854,gem_id=240983/240898
+    shoulder=,id=271526,bonus_id=6652/13335/12854/13694/13697/1587,enchant_id=8001
+    back=,id=239656,bonus_id=12214/13667/12497/13751/14001/8793/13836
+    chest=,id=271531,bonus_id=6652/13440/13690/13698/12846,enchant_id=7987
+    wrist=,id=244576,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8791/13836/13696,gem_id=240900
+    hands=,id=271529,bonus_id=6652/13440/13691/13697/12854
+    waist=,id=268227,bonus_id=41/13696/13662/13334/12854
+    legs=,id=244574,bonus_id=12214/13667/12497/13751/14001/8793/13836,enchant_id=7935
+    feet=,id=268261,bonus_id=6652/13662/13334/12846,enchant_id=7963
+    finger1=,id=268249,bonus_id=6652/13668/13334/11215/12846,enchant_id=7967,gem_id=240900
+    finger2=,id=158366,bonus_id=13440/6652/13668/12699/12846,enchant_id=7967,gem_id=240898
+    trinket1=,id=281215,bonus_id=6652/13334/12854
+    trinket2=,id=270167,bonus_id=6652/13334/12854
+    main_hand=,id=271092,bonus_id=6652/13334/12854,enchant_id=8689
+    off_hand=,id=245769,bonus_id=12214/13667/12497/13751/14001/13771/8960/8793/13836
+  at 0 -8747 358.6 101.4
+  .bots teleport Wgdruidub -8747 358.6 101.4 0
+  .bots target Wgdruidub victim spawn 850249
+
+bot Andersub human male monk windwalker  # gear: 2brDq7Av16BxFhnj fight 2, item level 329
+  spec windwalker
+  gear
+    head=,id=271519,bonus_id=13334/6652/12854/13696/13847/13692/13698/1587,enchant_id=8017
+    neck=,id=268265,bonus_id=6652/13668/13334/13987/12854,gem_id=240983/240898
+    shoulder=,id=271517,bonus_id=6652/13440/13694/13697/12846,enchant_id=8001
+    back=,id=271514,bonus_id=13334/6652/12854/1587
+    chest=,id=271522,bonus_id=13334/6652/13690/13698/12846,enchant_id=7987
+    wrist=,id=244576,bonus_id=12214/13667/12497/13751/14001/8960/12384/8793/13836/13696
+    hands=,id=271520,bonus_id=6652/13440/13691/13697/12854
+    waist=,id=271516,bonus_id=6652/13335/13696/12854
+    legs=,id=268225,bonus_id=6652/13662/13334/12854,enchant_id=8159
+    feet=,id=244569,bonus_id=12214/13667/12497/13751/14001/8960/12384/8791/13836,enchant_id=7963
+    finger1=,id=158366,bonus_id=13440/6652/13668/12699/12846,enchant_id=7967,gem_id=240898
+    finger2=,id=252258,bonus_id=13440/6652/13668/12699/12846,enchant_id=7967,gem_id=240898
+    trinket1=,id=270173,bonus_id=6652/13334/12846
+    trinket2=,id=270175,bonus_id=6652/13334/12854/13696
+    main_hand=,id=268215,bonus_id=6652/13334/13846/12854,enchant_id=8689
+  at 0 -8747 358.6 101.4
+  .bots teleport Andersub -8747 358.6 101.4 0
+  .bots target Andersub victim spawn 850249
+
+bot Hrwarrub haranir alliance male warrior fury  # gear: BPykARhv8zpmDZC9 fight 1, item level 327
+  spec fury
+  gear
+    head=,id=271456,bonus_id=13695/13692/13698/12846,enchant_id=8017,gem_id=240900
+    neck=,id=268265,bonus_id=6652/13668/13334/13987/12846,gem_id=240983/240900
+    shoulder=,id=271454,bonus_id=13334/13694/6652/13697/12846,enchant_id=7999
+    back=,id=268253,bonus_id=6652/13662/13334/12854
+    chest=,id=271459,bonus_id=12846/13334/6652/13690/13698/1574,enchant_id=7987
+    wrist=,id=237834,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8793/13836/13696,gem_id=240892
+    hands=,id=159413,bonus_id=13440/6652/13662/12699/12846
+    waist=,id=159418,bonus_id=13440/6652/13696/13662/12699/12846
+    legs=,id=271455,bonus_id=13334/6652/13708/13693/13698/12854,enchant_id=8159
+    feet=,id=271458,bonus_id=13334/6652/12854/1587,enchant_id=7963
+    finger1=,id=252258,bonus_id=13440/6652/13668/12699/12846,enchant_id=7967,gem_id=240892
+    finger2=,id=272150,bonus_id=6652/13668/12846,enchant_id=7967,gem_id=240900
+    trinket1=,id=270175,bonus_id=6652/13334/12854
+    trinket2=,id=270165,bonus_id=42/13334/12854
+    main_hand=,id=268213,bonus_id=6652/13334/12854,enchant_id=8689
+    off_hand=,id=237846,bonus_id=12214/13667/12497/13751/14004/13771/8960/8793/13836,enchant_id=8689
+  at 0 -8747 358.6 101.4
+  .bots teleport Hrwarrub -8747 358.6 101.4 0
+  .bots target Hrwarrub victim spawn 850249
+
+bot Gunnarub human male paladin retribution  # gear: tHQqfyP4Dv9ngb7M fight 6, item level 328
+  spec retribution
+  gear
+    head=,id=271465,bonus_id=13334/43/13696/13692/13698/12854,enchant_id=7991
+    neck=,id=251142,bonus_id=13440/42/13668/12699/12846,gem_id=240900
+    shoulder=,id=271463,bonus_id=6652/13335/13694/13697/12854,enchant_id=8031
+    back=,id=268253,bonus_id=6652/13662/13334/12850
+    chest=,id=271468,bonus_id=6652/13440/13690/13698/12854,enchant_id=7987
+    shirt=,id=98543
+    wrist=,id=237834,bonus_id=12214/13667/12497/13751/14001/8960/12384/8791/13836/13696
+    hands=,id=268220,bonus_id=41/13662/13334/12846
+    waist=,id=268259,bonus_id=6652/13696/13662/13334/12850
+    legs=,id=271464,bonus_id=6652/13440/13693/13698/12854,enchant_id=8159
+    feet=,id=237828,bonus_id=12214/13667/12497/13751/14001/8960/12384/8791/13836,enchant_id=8019
+    finger1=,id=272150,bonus_id=6652/13668/12846,enchant_id=7967,gem_id=240906
+    finger2=,id=252258,bonus_id=13440/6652/13668/12699/12854,enchant_id=7967,gem_id=240967
+    trinket1=,id=270173,bonus_id=6652/13334/12851
+    trinket2=,id=270175,bonus_id=6652/13334/12852
+    main_hand=,id=268213,bonus_id=6652/13334/12854,enchant_id=8039
+  at 0 -8747 358.6 101.4
+  .bots teleport Gunnarub -8747 358.6 101.4 0
+  .bots target Gunnarub victim spawn 850249
+
