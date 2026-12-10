@@ -509,6 +509,13 @@ m_spellValue(new SpellValue(m_spellInfo, caster)), _spellEvent(nullptr)
                     m_spellSchoolMask = SpellSchoolMask(1 << pItem->GetTemplate()->GetDamageType());
     }
 
+    // SPELL_AURA_MOD_ABILITY_SCHOOL_MASK: the caster's ability deals the aura's school (misc value) instead of its own,
+    // so armor, resistances and absorbs read the new school (Killing Machine turns Obliterate's Physical hit to Frost)
+    if (Unit const* unitCaster = m_caster->ToUnit())
+        for (AuraEffect const* aurEff : unitCaster->GetAuraEffectsByType(SPELL_AURA_MOD_ABILITY_SCHOOL_MASK))
+            if (aurEff->GetMiscValue() && aurEff->IsAffectingSpell(info))
+                m_spellSchoolMask = SpellSchoolMask(aurEff->GetMiscValue() & SPELL_SCHOOL_MASK_ALL);
+
     if (Player const* modOwner = caster->GetSpellModOwner())
     {
         modOwner->ApplySpellMod(info, SpellModOp::Doses, m_spellValue->AuraStackAmount, this);
