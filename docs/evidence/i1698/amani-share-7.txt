@@ -1,0 +1,61 @@
+encounter 7: damage to Restless Amani 49701441
+role        share%  retail%
+ranged        81.2     46.2
+melee          5.2     24.3
+pet/other      5.8     13.1
+tank           4.1      5.4
+healer         3.7      2.8
+
+per player (name, role, share%)
+  ?              ranged      41.0
+  Wgmagekf       ranged       7.0
+  Gregorykf      ranged       6.9
+  Keelorkf       ranged       6.1
+  Wgdruidkf      ranged       4.0
+  Sarsamkf       ranged       3.8
+  Halseykf       tank         3.8
+  Argyllkf       ranged       3.7
+  ?              pet/other    3.4
+  Kevynkf        ranged       2.5
+  Yveskf         ranged       2.4
+  Joelkf         ranged       2.2
+  Kozalkf        ranged       1.7
+  Jaysonkf       healer       1.5
+  Argyllkf       pet/other    1.4
+  Beneskf        melee        1.0
+  Hrwarrkf       melee        1.0
+  Agdemkf        healer       0.9
+  Maddoxkf       melee        0.9
+  Wghuntkf       melee        0.7
+  Gunnarkf       melee        0.7
+  Fanleykf       healer       0.7
+  Anderskf       melee        0.6
+  Kevynkf        pet/other    0.4
+  Korbankf       healer       0.4
+  Elrondkf       tank         0.3
+  Zenetkf        healer       0.3
+  Wghuntkf       pet/other    0.3
+  Wgwarrkf       melee        0.2
+  Yveskf         pet/other    0.2
+  Morgrenkf      pet/other    0.1
+  Joelkf         pet/other    0.0
+  Morgrenkf      melee        0.0
+  Anderskf       pet/other    0.0
+
+crowd control cast at Restless Amani (rotation cast_verified / cast_unverified rows with an Amani target)
+  Chains of Ice          ?              cast_verified    3
+  Chains of Ice          Morgrenkf      cast_verified    4
+  Curse of Exhaustion    ?              cast_verified    10
+  Curse of Exhaustion    Joelkf         cast_unverified  2
+  Curse of Exhaustion    Joelkf         cast_verified    7
+  Curse of Exhaustion    Yveskf         cast_verified    6
+  Entangling Roots       ?              cast_verified    3
+  Entangling Roots       Sarsamkf       cast_verified    3
+  Entangling Roots       Wgdruidkf      cast_verified    3
+  Hammer of Justice      ?              cast_verified    3
+  Hammer of Justice      Beneskf        cast_verified    2
+  Hammer of Justice      Gunnarkf       cast_verified    3
+  Storm Bolt             ?              cast_verified    4
+  Storm Bolt             Hrwarrkf       cast_verified    4
+  Storm Bolt             Wgwarrkf       cast_verified    4
+per spell: {'Chains of Ice': 7, 'Curse of Exhaustion': 25, 'Entangling Roots': 9, 'Hammer of Justice': 8, 'Storm Bolt': 12}
