@@ -197,6 +197,8 @@ enum PriestSpells
     SPELL_PRIEST_POWER_SURGE_PERIODIC_SHADOW        = 453113,
     SPELL_PRIEST_POWER_WORD_LIFE                    = 373481,
     SPELL_PRIEST_POWER_WORD_RADIANCE                = 194509,
+    SPELL_PRIEST_POWER_INFUSION                     = 10060,
+    SPELL_PRIEST_TWINS_OF_THE_SUN_PRIESTESS         = 373466,
     SPELL_PRIEST_POWER_WORD_SHIELD                  = 17,
     SPELL_PRIEST_POWER_WORD_SOLACE_ENERGIZE         = 129253,
     SPELL_PRIEST_PRAYER_OF_HEALING                  = 596,
@@ -2032,6 +2034,38 @@ public:
     {
         BeforeCast += SpellCastFn(spell_pri_evangelism::HandleCast);
         OnEffectLaunchTarget += SpellEffectFn(spell_pri_evangelism::HandleDummy, EFFECT_0, SPELL_EFFECT_DUMMY);
+    }
+};
+
+// 10060 - Power Infusion
+// 373466 - Twins of the Sun Priestess: cast on an ally, Power Infusion also grants the priest its effect at the talent's value.
+class spell_pri_power_infusion : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellEffect({ { SPELL_PRIEST_TWINS_OF_THE_SUN_PRIESTESS, EFFECT_0 }, { SPELL_PRIEST_POWER_INFUSION, EFFECT_0 } });
+    }
+
+    void HandleTwins(SpellEffIndex /*effIndex*/) const
+    {
+        Unit* caster = GetCaster();
+        Unit* target = GetHitUnit();
+        if (!target || target == caster || IsTriggered())
+            return;
+        AuraEffect const* twins = caster->GetAuraEffect(SPELL_PRIEST_TWINS_OF_THE_SUN_PRIESTESS, EFFECT_0);
+        if (!twins)
+            return;
+        int32 const haste = CalculatePct(GetEffectInfo(EFFECT_0).CalcValueAsInt(caster), twins->GetAmount());
+        caster->CastSpell(caster, SPELL_PRIEST_POWER_INFUSION, CastSpellExtraArgsInit{
+            .TriggerFlags = TRIGGERED_FULL_MASK,
+            .TriggeringSpell = GetSpell(),
+            .SpellValueOverrides = { { SPELLVALUE_BASE_POINT0, SpellEffectValue(haste) } }
+        });
+    }
+
+    void Register() override
+    {
+        OnEffectHitTarget += SpellEffectFn(spell_pri_power_infusion::HandleTwins, EFFECT_0, SPELL_EFFECT_APPLY_AURA);
     }
 };
 
@@ -5610,6 +5644,7 @@ void AddSC_priest_spell_scripts()
     RegisterSpellScript(spell_pri_essence_devourer_heal);
     RegisterSpellScript(spell_pri_eternal_sanctity);
     RegisterSpellScript(spell_pri_evangelism);
+    RegisterSpellScript(spell_pri_power_infusion);
     RegisterSpellScript(spell_pri_expiation);
     RegisterSpellScript(spell_pri_focused_mending);
     RegisterSpellScript(spell_pri_from_darkness_comes_light);
