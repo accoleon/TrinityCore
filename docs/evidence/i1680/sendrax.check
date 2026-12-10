@@ -1,0 +1,6 @@
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_09_25_world_waking_shores_sendrax_lead_to_outpost.sql'" == 1
+db world "SELECT COUNT(*) FROM creature WHERE guid=99816700 AND id=193363" == 1
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid=r.guid WHERE c.name='Kalvara' AND r.quest=65760" == 1
+db "SELECT COUNT(*) FROM character_queststatus q JOIN characters c ON c.guid=q.guid WHERE c.name='Kalvara' AND q.quest IN (65989,65990)" == 2
+log Server.log "SmartAI.*(193363|191807)|SmartScript.*(193363|191807)|28684" == 0
+log DBErrors.log "193363|191807|28684|55900" == 0

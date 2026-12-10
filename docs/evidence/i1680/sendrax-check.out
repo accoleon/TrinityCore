@@ -1,0 +1,7 @@
+PASS  1  db  1 == 1  SELECT COUNT(*) FROM updates WHERE name='2026_12_09_25_world
+PASS  2  db  1 == 1  SELECT COUNT(*) FROM creature WHERE guid=99816700 AND id=193
+PASS  3  db  1 == 1  SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN c
+PASS  4  db  2 == 2  SELECT COUNT(*) FROM character_queststatus q JOIN characters
+PASS  5  log  0 == 0  SmartAI.*(193363|191807)|SmartScript.*(193363|191807)|28684
+PASS  6  log  0 == 0  193363|191807|28684|55900
+check: 6 passed, 0 failed
