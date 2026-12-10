@@ -2110,12 +2110,24 @@ struct boss_vashnik_the_malignant : public VenomousAbyssBossAI
         // Two Burning Venoms and the two Clotting Venoms rise from the fountains around the pool.
         float const angle = frand(0.0f, 2.0f * float(M_PI));
         uint32 const entries[] = { NPC_BURNING_VENOM, NPC_BURNING_VENOM, NPC_CLOTTING_VENOM, NPC_CLOTTING_VENOM_LARGE };
+        Position const& home = me->GetHomePosition();
         for (uint32 i = 0; i < std::size(entries); ++i)
         {
             float const a = angle + float(i) * float(M_PI) / 2.0f;
-            Position pos(me->GetHomePosition().GetPositionX() + 18.0f * std::cos(a), me->GetHomePosition().GetPositionY() + 18.0f * std::sin(a),
-                me->GetHomePosition().GetPositionZ());
-            me->UpdateAllowedPositionZ(pos.GetPositionX(), pos.GetPositionY(), pos.m_positionZ);
+            // A venom rises on the chamber's floor: on a bearing where the floor ends short of 18 yd the venom rises
+            // nearer the boss, never on the ground far below the chamber.
+            Position pos = home;
+            for (float radius = 18.0f; radius >= 3.0f; radius -= 3.0f)
+            {
+                float const x = home.GetPositionX() + radius * std::cos(a);
+                float const y = home.GetPositionY() + radius * std::sin(a);
+                float const z = me->GetMap()->GetHeight(me->GetPhaseShift(), x, y, home.GetPositionZ() + 5.0f, true, 15.0f);
+                if (z > INVALID_HEIGHT && std::fabs(z - home.GetPositionZ()) <= 5.0f)
+                {
+                    pos.Relocate(x, y, z);
+                    break;
+                }
+            }
             me->SummonCreature(entries[i], pos, TEMPSUMMON_CORPSE_TIMED_DESPAWN, 10s);
         }
     }

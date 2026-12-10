@@ -1459,8 +1459,10 @@ namespace
             float const walked = std::hypot(r.EndX - bx, r.EndY - by);
             tries += Trinity::StringFormat("{}{}:{}@{:.1f}", tries.empty() ? "" : " ", deg, BotWalkValidator::ReasonName(r.Why), walked);
 
-            // A point of the walked part on the navmesh (on a closed island every such point is the island's own).
-            for (float s = FLOOR_EXIT_SAMPLE_YD; !closedIsland && s <= walked + 0.01f; s += FLOOR_EXIT_SAMPLE_YD)
+            // A point of the walked part on the navmesh. On a closed island the points of the island itself are walked
+            // past: the ground goes on where the navmesh does not join (a chase or a fight carried the bot onto the island
+            // over that seam), and the first point on navmesh that reaches the target ends the walk.
+            for (float s = FLOOR_EXIT_SAMPLE_YD; s <= walked + 0.01f; s += FLOOR_EXIT_SAMPLE_YD)
             {
                 float const f = std::min(s, walked) / std::max(walked, 0.01f);
                 float const px = bx + (r.EndX - bx) * f, py = by + (r.EndY - by) * f;
@@ -1470,6 +1472,8 @@ namespace
                     continue;
                 if (size_t const pit = pitPolys(px, py, pz))
                 {
+                    if (closedIsland)
+                        continue;
                     tries += Trinity::StringFormat("[mesh@{:.0f}:pit:{}]", s, pit);
                     break;
                 }

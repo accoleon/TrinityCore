@@ -7278,10 +7278,10 @@ bool BotDungeonMgr::AdvanceRoute(Player* bot, Run& run, uint32 now, bool movemen
                         if (run.RouteSkippedSpawns.count(spawn.SpawnId))
                             continue;
                         Creature* const creature = map->GetCreatureBySpawnId(spawn.SpawnId);
-                        if (!IsFightableHostile(bot, creature) || !IsUnfinishedEncounterBoss(script, creature))
+                        if (!IsFightableHostile(bot, creature))
                             continue;
                         Optional<uint32> const bossId = script->GetBossIdOfCreatureEntry(creature->GetEntry());
-                        if (!bossId || !script->CheckRequiredBosses(*bossId))
+                        if (!bossId || script->GetBossState(*bossId) == DONE || !script->CheckRequiredBosses(*bossId))
                             continue;
                         float const distSq = bot->GetExactDist2dSq(creature);
                         if (!boss || distSq < bossDistSq)
