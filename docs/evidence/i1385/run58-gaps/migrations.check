@@ -1,0 +1,5 @@
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_09_45_world_fury_war_machine_elemental_overloads.sql'" == 1
+db characters "SELECT COUNT(*) FROM updates WHERE name='2026_12_09_28_characters_bot_rotation_windwalker_affordable.sql'" == 1
+db world "SELECT COUNT(*) FROM spell_script_names WHERE ScriptName IN ('spell_warr_war_machine_rage','spell_sha_power_of_the_maelstrom','spell_sha_power_of_the_maelstrom_consumed','spell_monk_xuens_battlegear_rising_sun_kick','spell_monk_xuens_battlegear_spinning_crane_kick','spell_monk_xuens_battlegear_spinning_crane_kick_damage')" == 6
+db world "SELECT AttributesMask & 1 FROM spell_proc WHERE SpellId=168534" == 1
+log "Spell script .*(war_machine|maelstrom|xuens_battlegear).* not found|(war_machine|maelstrom|xuens_battlegear).*does not have" == 0

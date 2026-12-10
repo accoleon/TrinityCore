@@ -1,0 +1,22 @@
+# Fury rage by source (scripts/rage.py). before: 4390364fd8 from 1796885519572; after 1: 8a5d16d2ad (fractional melee rage, War Machine per spec) from 1796886440555; after 2: 096abad10d (+ Rampaging Berserker, Imminent Demise strikes) from 1796886752210.
+## before
+Hrwarrma: rage gained 1258/min (auto attacks 572/min, energizes 687/min), spent 1280/min; swings/min main 30.3 off 30.3 (auto rage per swing 9.42); Rampage 16.0/min, refused no rage 0
+   energize 335097 216/min (36), 5308 154/min (14), 85288 120/min (30), 1719 67/min (4), 23881 32/min (12), 50622 30/min (12), 385059 27/min (4), 392793 21/min (8), 335096 20/min (5)
+Hrwarrmb: rage gained 1208/min (auto attacks 544/min, energizes 663/min), spent 1200/min; swings/min main 29.7 off 30.3 (auto rage per swing 9.07); Rampage 15.0/min, refused no rage 0
+   energize 335097 192/min (32), 85288 136/min (34), 5308 104/min (11), 1719 65/min (4), 335096 40/min (10), 385059 40/min (4), 23881 35/min (13), 50622 30/min (12), 392793 21/min (8)
+Hrwarrmc: rage gained 1298/min (auto attacks 588/min, energizes 710/min), spent 1280/min; swings/min main 31.7 off 32.0 (auto rage per swing 9.24); Rampage 16.0/min, refused no rage 0
+   energize 335097 216/min (36), 5308 146/min (15), 85288 128/min (32), 1719 64/min (4), 385059 40/min (4), 335096 32/min (8), 392793 29/min (11), 50622 28/min (11), 23881 27/min (10)
+## after 1
+Hrwarrma: rage gained 1108/min (auto attacks 421/min, energizes 687/min), spent 1120/min; swings/min main 30.0 off 30.0 (auto rage per swing 7.01); Rampage 14.0/min, refused no rage 0
+   energize 335097 234/min (39), 5308 138/min (13), 85288 128/min (32), 1719 50/min (3), 335096 36/min (9), 385059 30/min (4), 23881 27/min (10), 50622 26/min (11), 392793 19/min (7)
+Hrwarrmb: rage gained 1122/min (auto attacks 431/min, energizes 691/min), spent 1120/min; swings/min main 30.3 off 30.0 (auto rage per swing 7.14); Rampage 14.3/min, refused no rage 0
+   energize 335097 234/min (39), 5308 133/min (14), 85288 96/min (24), 1719 50/min (3), 335096 44/min (11), 23881 40/min (15), 385059 37/min (4), 50622 30/min (12), 392793 27/min (10)
+Hrwarrmc: rage gained 1138/min (auto attacks 439/min, energizes 699/min), spent 1147/min; swings/min main 30.7 off 31.7 (auto rage per swing 7.05); Rampage 14.3/min, refused no rage 0
+   energize 335097 252/min (42), 85288 148/min (37), 5308 125/min (12), 1719 49/min (3), 385059 30/min (4), 335096 28/min (7), 50622 28/min (11), 23881 27/min (10), 392793 13/min (5)
+## after 2
+Hrwarrma: rage gained 1063/min (auto attacks 414/min, energizes 649/min), spent 1073/min; swings/min main 29.0 off 28.3 (auto rage per swing 7.22); Rampage 19.0/min, refused no rage 0
+   energize 335097 192/min (32), 85288 144/min (36), 5308 142/min (13), 1719 50/min (3), 50622 45/min (18), 385059 40/min (4), 392793 16/min (8), 23881 16/min (6), 335096 4/min (1)
+Hrwarrmb: rage gained 991/min (auto attacks 398/min, energizes 593/min), spent 997/min; swings/min main 28.7 off 28.7 (auto rage per swing 6.94); Rampage 17.3/min, refused no rage 0
+   energize 335097 186/min (31), 85288 124/min (31), 5308 108/min (10), 1719 46/min (3), 50622 38/min (15), 385059 33/min (4), 23881 32/min (12), 392793 22/min (11), 335096 4/min (1)
+Hrwarrmc: rage gained 1030/min (auto attacks 413/min, energizes 617/min), spent 1040/min; swings/min main 30.0 off 29.0 (auto rage per swing 7.00); Rampage 18.0/min, refused no rage 0
+   energize 335097 210/min (35), 85288 120/min (30), 5308 104/min (10), 1719 50/min (3), 50622 45/min (18), 385059 40/min (4), 23881 29/min (11), 392793 19/min (10)
