@@ -28,6 +28,7 @@
 #include <memory>
 #include <mutex>
 #include <set>
+#include <unordered_map>
 #include <string>
 #include <vector>
 
@@ -1821,6 +1822,9 @@ private:
         uint32 ZMs = 0;
         uint32 CheckMs = 0;
         bool Use = false;
+        /// The link is the first of a chain of links that carries the bot from its navmesh island to the target's
+        /// (PlanNavChain): held while the target moves, released when the bot's own walk reaches the target or the bot falls.
+        bool Chain = false;
     };
     std::map<ObjectGuid, NavApproach> _navApproach;   // bot-state: teardown BotDungeonMgr::ClearNavState
     std::map<ObjectGuid, uint32> _navApproachProbeMs;   // bot-state: teardown BotDungeonMgr::ClearNavState
@@ -1834,6 +1838,30 @@ private:
         uint32 LastMoveMs = 0;
     };
     std::map<ObjectGuid, NavWatch> _navStall;   // bot-state: teardown BotDungeonMgr::ClearNavState
+    /// The navmesh islands of a map that hold a nav link mouth or a planned target: each island's polygons
+    /// (PathGenerator::FloodIsland), and the island of each polygon. Rebuilt after BOT_DUNGEON_NAV_ISLAND_TTL_MS: a polygon
+    /// ref and a flood bounded by an unloaded tile change as the map's navmesh tiles load and unload. Under `_navMutex`.
+    struct NavIslands
+    {
+        uint32 BuiltMs = 0;
+        std::vector<bool> Complete;
+        std::unordered_map<uint64, uint32> ByPoly;
+    };
+    std::map<uint32, NavIslands> _navIslands;
+    /// One crossing of a planned chain: the link, its near mouth (on the bot's side) and its far mouth.
+    struct NavChainHop
+    {
+        NavLink const* Link = nullptr;
+        float Nx = 0.0f, Ny = 0.0f, Nz = 0.0f;
+        float Fx = 0.0f, Fy = 0.0f, Fz = 0.0f;
+    };
+    /// The shortest chain of nav links from the bot's navmesh island to the island of (tx, ty, tz): islands joined by
+    /// a link's mouths, the chain's length measured in straight legs from the bot through each near and far mouth to the
+    /// target. False when the bot and the target share an island, either has no polygon, or no chain joins them. \a first
+    /// is the chain's first crossing (its near mouth on the bot's island); \a trail names the chain's links. A link
+    /// in the bot's cooldown is not a first crossing.
+    bool PlanNavChain(Player* bot, std::vector<NavLink> const& links, float tx, float ty, float tz, NavChainHop& first,
+        uint32& hops, std::string& trail);
     /// Guards the per-bot nav tables above (written from map-update threads).
     mutable std::recursive_mutex _navMutex;
 };

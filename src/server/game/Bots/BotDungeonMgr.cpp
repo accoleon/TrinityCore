@@ -506,6 +506,12 @@ namespace
     constexpr float BOT_DUNGEON_NAV_APPROACH_GAIN_YARDS = 2.0f;
     constexpr uint32 BOT_DUNGEON_NAV_APPROACH_MS = 20000;
     constexpr float BOT_DUNGEON_NAV_APPROACH_TARGET_YARDS = 2.0f;
+    // The link chain planner's navmesh islands (PlanNavChain): a flood visits at most this many polygons, and a map's
+    // islands are flooded again after this long.
+    constexpr uint32 BOT_DUNGEON_NAV_ISLAND_POLYS = 32768;
+    constexpr uint32 BOT_DUNGEON_NAV_ISLAND_TTL_MS = 60000;
+    // A chain approach is allowed this long when the walk to its near mouth is not cut at the polygon cap.
+    constexpr uint32 BOT_DUNGEON_NAV_CHAIN_APPROACH_MS = 120000;
     /// Phase 2b (the dead-end probe): how long a bot may stand
     /// within a yard of where it was before it is treated as *stuck* and the
     /// crossing is asked against the target it cannot close on. Four seconds is
@@ -3200,6 +3206,140 @@ bool BotDungeonMgr::IsCrossing(Player* bot) const
     return bot && _navHops.find(bot->GetGUID()) != _navHops.end();
 }
 
+bool BotDungeonMgr::PlanNavChain(Player* bot, std::vector<NavLink> const& links, float tx, float ty, float tz, NavChainHop& first,
+    uint32& hops, std::string& trail)
+{
+    std::lock_guard<std::recursive_mutex> navLock(_navMutex);
+    if (!bot || links.empty())
+        return false;
+    uint32 const now = getMSTime();
+    NavIslands& cache = _navIslands[bot->GetMapId()];
+    if (!cache.BuiltMs || getMSTimeDiff(cache.BuiltMs, now) >= BOT_DUNGEON_NAV_ISLAND_TTL_MS)
+    {
+        cache.ByPoly.clear();
+        cache.Complete.clear();
+        cache.BuiltMs = now ? now : 1;
+    }
+
+    PathGenerator gen(bot);
+    // The island of a point: its polygon's, flooded the first time a polygon off every known island is asked for.
+    // A flood that reaches a known island's polygon (a flood bounded by an unloaded tile, now loaded) takes that
+    // island's polygons over.
+    auto islandOf = [&](float x, float y, float z) -> int32
+    {
+        uint64 const poly = gen.PolyOf(G3D::Vector3(x, y, z));
+        if (!poly)
+            return -1;
+        if (auto const it = cache.ByPoly.find(poly); it != cache.ByPoly.end())
+            return int32(it->second);
+        PathGenerator::IslandFlood const flood = gen.FloodIsland(G3D::Vector3(x, y, z), BOT_DUNGEON_NAV_ISLAND_POLYS);
+        if (!flood.Ran)
+            return -1;
+        uint32 const idx = uint32(cache.Complete.size());
+        cache.Complete.push_back(flood.Complete);
+        for (uint64 const p : flood.Polys)
+            cache.ByPoly[p] = idx;
+        cache.ByPoly[poly] = idx;
+        return int32(idx);
+    };
+
+    int32 const start = islandOf(bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ());
+    int32 const goal = islandOf(tx, ty, tz);
+    if (start < 0 || goal < 0 || start == goal)
+        return false;
+
+    // Every crossing direction whose two mouths lie on two known islands.
+    struct Dir
+    {
+        NavLink const* Link;
+        G3D::Vector3 N, F;
+        int32 Ni, Fi;
+    };
+    std::vector<Dir> dirs;
+    for (NavLink const& link : links)
+    {
+        auto add = [&](G3D::Vector3 const& n, G3D::Vector3 const& f)
+        {
+            int32 const ni = islandOf(n.x, n.y, n.z);
+            int32 const fi = islandOf(f.x, f.y, f.z);
+            if (ni >= 0 && fi >= 0 && ni != fi)
+                dirs.push_back({ &link, n, f, ni, fi });
+        };
+        add(G3D::Vector3(link.Ax, link.Ay, link.Az), G3D::Vector3(link.Bx, link.By, link.Bz));
+        if (link.Bidirectional && link.Kind != "drop")
+            add(G3D::Vector3(link.Bx, link.By, link.Bz), G3D::Vector3(link.Ax, link.Ay, link.Az));
+    }
+    if (dirs.empty())
+        return false;
+
+    // Shortest chain over the crossings (a handful per map): dist[d] is the straight-leg length from the bot to
+    // crossing d's far mouth.
+    std::map<uint32, uint32> const& cooldowns = _navLinkCooldown[bot->GetGUID()];
+    G3D::Vector3 const from(bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ());
+    G3D::Vector3 const to(tx, ty, tz);
+    std::vector<float> dist(dirs.size(), std::numeric_limits<float>::max());
+    std::vector<int32> parent(dirs.size(), -1);
+    std::vector<bool> done(dirs.size(), false);
+    for (std::size_t i = 0; i < dirs.size(); ++i)
+    {
+        if (dirs[i].Ni != start)
+            continue;
+        if (auto const cd = cooldowns.find(dirs[i].Link->Id); cd != cooldowns.end() && now < cd->second)
+            continue;
+        dist[i] = (dirs[i].N - from).length() + (dirs[i].F - dirs[i].N).length();
+    }
+    int32 best = -1;
+    float bestTotal = std::numeric_limits<float>::max();
+    for (;;)
+    {
+        int32 u = -1;
+        for (std::size_t i = 0; i < dirs.size(); ++i)
+            if (!done[i] && dist[i] < std::numeric_limits<float>::max() && (u < 0 || dist[i] < dist[u]))
+                u = int32(i);
+        if (u < 0)
+            break;
+        done[u] = true;
+        if (dirs[u].Fi == goal)
+        {
+            float const total = dist[u] + (to - dirs[u].F).length();
+            if (total < bestTotal)
+            {
+                bestTotal = total;
+                best = u;
+            }
+            continue;
+        }
+        for (std::size_t v = 0; v < dirs.size(); ++v)
+        {
+            if (done[v] || dirs[v].Ni != dirs[u].Fi || dirs[v].Fi == start)
+                continue;
+            float const d = dist[u] + (dirs[v].N - dirs[u].F).length() + (dirs[v].F - dirs[v].N).length();
+            if (d < dist[v])
+            {
+                dist[v] = d;
+                parent[v] = u;
+            }
+        }
+    }
+    if (best < 0)
+        return false;
+
+    std::vector<int32> chain;
+    for (int32 c = best; c >= 0; c = parent[c])
+        chain.push_back(c);
+    std::reverse(chain.begin(), chain.end());
+    Dir const& d0 = dirs[chain.front()];
+    first.Link = d0.Link;
+    first.Nx = d0.N.x; first.Ny = d0.N.y; first.Nz = d0.N.z;
+    first.Fx = d0.F.x; first.Fy = d0.F.y; first.Fz = d0.F.z;
+    hops = uint32(chain.size());
+    trail.clear();
+    for (int32 c : chain)
+        trail += Trinity::StringFormat("{}{}", trail.empty() ? "" : ">", dirs[c].Link->Id);
+    trail += Trinity::StringFormat(" islands:{}>{} len:{:.0f}", start, goal, bestTotal);
+    return true;
+}
+
 bool BotDungeonMgr::TryNavLinkApproach(Player* bot, float tx, float ty, float tz, char const* reason, ObjectGuid targetGuid)
 {
     // Lock order controller -> nav: the bot's run (and its controller's lock) first.
@@ -3235,10 +3375,10 @@ bool BotDungeonMgr::TryNavLinkApproach(Player* bot, float tx, float ty, float tz
         // The point in 2D: the walk's floor read (GuideStepZ) of one guide point can change with where the bot stands.
         // The walk to a `use` link's mouth is held while the target moves (a follower's anchor stands on the far
         // side and walks on): the mouth is where the bot must go either way.
-        bool approachUse = false;
+        bool approachUse = a.Chain;
         for (NavLink const& l : map->second)
             if (l.Id == a.LinkId)
-                approachUse = l.UseType != 0;
+                approachUse = approachUse || l.UseType != 0;
         // A chase approach is held for its creature wherever it moves; another creature or another caller ends it.
         bool const chaseSame = !a.TargetGuid.IsEmpty() && a.TargetGuid == targetGuid;
         bool const chaseChanged = !approachUse && a.TargetGuid != targetGuid;
@@ -3250,7 +3390,7 @@ bool BotDungeonMgr::TryNavLinkApproach(Player* bot, float tx, float ty, float tz
         // BOT_DUNGEON_NAV_APPROACH_SHORT_YARDS of it), the far mouth is no nearer the target than the bot, or the bot's z
         // moved more than BOT_DUNGEON_NAV_APPROACH_RELEASE_Z_YD from where the approach began (a fall off the dream
         // wing ledge into the hub beside its anchor kept the snow pyre's approach for 360 s).
-        if (sameTarget && a.Use && toMouth > a.Radius)
+        if (sameTarget && (a.Use || a.Chain) && toMouth > a.Radius)
         {
             char const* release = nullptr;
             // A fall or a knockback: more than BOT_DUNGEON_NAV_APPROACH_RELEASE_Z_YD of z within about a second (a walk
@@ -3276,7 +3416,7 @@ bool BotDungeonMgr::TryNavLinkApproach(Player* bot, float tx, float ty, float tz
                 else if (!(ownType & (PATHFIND_NOPATH | PATHFIND_FARFROMPOLY)) && !(ownType & PATHFIND_INCOMPLETE && own.GetPolyLength() <= 1)
                     && gap(own.GetActualEndPosition(), tx, ty, tz) <= BOT_DUNGEON_NAV_APPROACH_SHORT_YARDS)
                     release = "own_path_short";
-                else if (farGap >= botGap)
+                else if (!a.Chain && farGap >= botGap)
                     release = "far_no_nearer";
             }
             if (release)
@@ -3347,6 +3487,16 @@ bool BotDungeonMgr::TryNavLinkApproach(Player* bot, float tx, float ty, float tz
         return false;
 
     std::map<uint32, uint32> const& cooldowns = _navLinkCooldown[bot->GetGUID()];
+
+    // A target on another navmesh island is reached over the chain of links that joins the two islands, whatever
+    // the straight-line gain of its first crossing: Mor'zahi's Tomb floor to Sszorak crosses the west bridge into the
+    // venom hall and the causeway, while the east bridge's far side walks the navmesh toward the target and ends in the
+    // entrance corridor. A chase keeps the near-mouth rule below.
+    NavChainHop chainHop;
+    uint32 chainHops = 0;
+    std::string chainTrail;
+    bool const chainAsk = targetGuid.IsEmpty() && !(reason && std::string(reason) == "chase");
+    bool const chained = chainAsk && PlanNavChain(bot, map->second, tx, ty, tz, chainHop, chainHops, chainTrail);
 
     NavLink const* best = nullptr;
     bool bestLong = false;
@@ -3419,12 +3569,41 @@ bool BotDungeonMgr::TryNavLinkApproach(Player* bot, float tx, float ty, float tz
         nX = nx; nY = ny; nZ = nz;
         fX = ox; fY = oy; fZ = oz;
     };
-    for (NavLink const& link : map->second)
+    if (chained)
     {
-        consider(link, link.Ax, link.Ay, link.Az, link.Bx, link.By, link.Bz);
-        if (link.Bidirectional && link.Kind != "drop")
-            consider(link, link.Bx, link.By, link.Bz, link.Ax, link.Ay, link.Az);
+        // The walk to the chain's near mouth: on the bot's own island, so a path that does not end in the mouth is
+        // a walk cut at the polygon cap, walked leg after leg when the wider corridor search reaches the mouth.
+        PathGenerator toMouth(bot);
+        toMouth.CalculatePath(bx, by, bz, chainHop.Nx, chainHop.Ny, chainHop.Nz);
+        bool reached = toMouth.GetPathType() == PATHFIND_NORMAL
+            && gap(toMouth.GetActualEndPosition(), chainHop.Nx, chainHop.Ny, chainHop.Nz) <= chainHop.Link->Radius;
+        bool longWalk = false;
+        if (!reached)
+        {
+            PathGenerator::LongPathResult const r = toMouth.SearchLongPath(G3D::Vector3(bx, by, bz),
+                G3D::Vector3(chainHop.Nx, chainHop.Ny, chainHop.Nz), BOT_DUNGEON_NAV_LONG_SEARCH_NODES, BOT_DUNGEON_NAV_LONG_SEARCH_POLYS);
+            reached = r.Reached;
+            longWalk = r.Reached;
+        }
+        if (reached)
+        {
+            best = chainHop.Link;
+            bestLong = longWalk;
+            bestFarGap = gap(G3D::Vector3(chainHop.Fx, chainHop.Fy, chainHop.Fz), tx, ty, tz);
+            bestWalk = bot->GetExactDist(chainHop.Nx, chainHop.Ny, chainHop.Nz);
+            nX = chainHop.Nx; nY = chainHop.Ny; nZ = chainHop.Nz;
+            fX = chainHop.Fx; fY = chainHop.Fy; fZ = chainHop.Fz;
+        }
+        else
+            useRefusal = Trinity::StringFormat("chain:{}:near_mouth_unreached", chainTrail);
     }
+    if (!best)
+        for (NavLink const& link : map->second)
+        {
+            consider(link, link.Ax, link.Ay, link.Az, link.Bx, link.By, link.Bz);
+            if (link.Bidirectional && link.Kind != "drop")
+                consider(link, link.Bx, link.By, link.Bz, link.Ax, link.Ay, link.Az);
+        }
 
     if (!best)
     {
@@ -3453,8 +3632,9 @@ bool BotDungeonMgr::TryNavLinkApproach(Player* bot, float tx, float ty, float tz
     approach.ZMs = now ? now : 1;
     approach.CheckMs = now ? now : 1;
     approach.Use = best->UseType != 0;
+    approach.Chain = chained && best == chainHop.Link;
     approach.UntilMs = now + (bestLong ? BOT_DUNGEON_NAV_USE_LONG_APPROACH_MS
-        : best->UseType ? BOT_DUNGEON_NAV_USE_APPROACH_MS : BOT_DUNGEON_NAV_APPROACH_MS);
+        : best->UseType ? BOT_DUNGEON_NAV_USE_APPROACH_MS : approach.Chain ? BOT_DUNGEON_NAV_CHAIN_APPROACH_MS : BOT_DUNGEON_NAV_APPROACH_MS);
     // Every member walks to a point of its own inside the mouth, not the mouth coordinate (the Den's pyre
     // mouths: 244 of 316 out-of-combat stacks under 0.1 yd were members who all walked to one mouth point). A random
     // bearing and offset within half the radius (at most BOT_DUNGEON_NAV_APPROACH_SPREAD_YD), on the navmesh along a
@@ -3491,6 +3671,7 @@ bool BotDungeonMgr::TryNavLinkApproach(Player* bot, float tx, float ty, float tz
         .Real("target_x", tx).Real("target_y", ty).Real("target_z", tz)
         .UInt("own_path_type", uint32(ownType)).Real("own_gap", ownGap).Real("far_gap", bestFarGap)
         .Real("to_mouth", bestWalk).UInt("mouths", considered).Bool("long_walk", bestLong)
+        .Str("chain", approach.Chain ? chainTrail : std::string()).UInt("chain_hops", approach.Chain ? chainHops : 0u)
         .Real("point_x", approach.Px).Real("point_y", approach.Py).Real("point_z", approach.Pz).Emit();
 
     BotSteer::MoveTo(bot, approach.Px, approach.Py, approach.Pz, "dungeon_navlink_approach");
@@ -3647,6 +3828,22 @@ bool BotDungeonMgr::TryNavLinkCross(Player* bot, float tx, float ty, float tz, c
         }
     }
 
+    // A target on another navmesh island: the link is taken when it is the first crossing of the chain that joins
+    // the two islands (PlanNavChain), and its near mouth is the one the bot stands in. The far side's own walk may end
+    // no nearer the target than the bot's (Mor'zahi's Tomb floor: the west bridge's far side is the venom hall, whose
+    // walk toward Sszorak ends at the causeway's mouth).
+    std::string chainTrail;
+    if (!commit && type != PATHFIND_NORMAL && !(reason && std::string(reason) == "chase"))
+    {
+        NavChainHop hop;
+        uint32 hops = 0;
+        if (PlanNavChain(bot, map->second, tx, ty, tz, hop, hops, chainTrail) && hop.Link == chosen
+            && std::fabs(hop.Nx - nearX) < 0.01f && std::fabs(hop.Ny - nearY) < 0.01f && std::fabs(hop.Nz - nearZ) < 0.01f)
+            commit = true;
+        else
+            chainTrail.clear();
+    }
+
     if (!commit)
         return false;
 
@@ -3753,6 +3950,8 @@ bool BotDungeonMgr::TryNavLinkCross(Player* bot, float tx, float ty, float tz, c
             .Str("result", "hop").Str("reason", hop.Reason)
             .Real("from_x", bx).Real("from_y", by).Real("from_z", bz)
             .Real("far_x", farX).Real("far_y", farY).Real("far_z", farZ).Bool("via_mouth", viaMouth);
+        if (!chainTrail.empty())
+            ev.Str("chain", chainTrail);
         if (chosen->UseType)
             ev.Str("use_type", chosen->UseType == 1 ? "gameobject" : "creature").UInt("use_entry", chosen->UseEntry)
                 .UInt("gossip_menu", chosen->GossipMenu).UInt("gossip_option", chosen->GossipOption);
@@ -7604,6 +7803,14 @@ bool BotDungeonMgr::AdvanceRoute(Player* bot, Run& run, uint32 now, bool movemen
     // route then continues on the far side.
     if (TryNavLinkCross(bot, anchorX, anchorY, destZ, "route"))
         return true;
+
+    // Outside every mouth, an anchor on another navmesh island (the next boss beyond a bridge) is walked over
+    // the chain of links that joins the two islands.
+    if (TryNavLinkApproach(bot, anchorX, anchorY, destZ, "route"))
+    {
+        run.RouteMoveKeySet = false;
+        return true;
+    }
 
     bool const samePath = run.RouteMoveKeySet && run.RouteMoveKey == key
         && bot->GetMotionMaster()->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == POINT_MOTION_TYPE;
