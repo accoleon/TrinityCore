@@ -9089,14 +9089,16 @@ void BotQuestMgr::DoClick(Player* bot, State& state, BotGuideStep const& step)
 
     // The click names a creature when the row's own objective is a MONSTER objective of that same id: the guide's
     // `##id` is the creature's, and a gameobject template sharing the number is a different object. The row is that
-    // creature's interaction (its gossip hello or talk), not a gameobject use.
+    // creature's interaction, run as the `objective` row of that objective (the creature's own gossip credit, or the
+    // creature whose gossip hello gives it), not a gameobject use.
     if (step.TargetIds.empty() && step.QuestId && step.ObjectiveIndex >= 1)
         if (QuestObjective const* own = GetGuideQuestObjective(sObjectMgr->GetQuestTemplate(step.QuestId), step.ObjectiveIndex);
             own && own->Type == QUEST_OBJECTIVE_MONSTER && uint32(own->ObjectID) == step.GameObjectId
             && sObjectMgr->GetCreatureTemplate(step.GameObjectId))
         {
             BotGuideStep creatureStep = step;
-            creatureStep.NpcId = step.GameObjectId;
+            creatureStep.Action = BotGuideAction::Objective;
+            creatureStep.NpcId = 0;
             creatureStep.GameObjectId = 0;
             DoHint(bot, state, creatureStep);
             return;
