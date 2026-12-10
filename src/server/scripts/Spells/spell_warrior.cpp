@@ -1731,21 +1731,17 @@ class spell_warr_rallying_cry : public SpellScript
 };
 
 // 1265357 - Rampaging Ruin (attached to 184367 - Rampage)
+// Rampage always strikes four times (effects 1-4); its effect 5 triggers the Rampaging Ruin slam 1299944, which happens
+// only with the talent while Improved Whirlwind's cleave buff is up.
 class spell_warr_rampaging_ruin : public SpellScript
 {
-    bool Validate(SpellInfo const* /*spellInfo*/) override
+    bool Validate(SpellInfo const* spellInfo) override
     {
-        return ValidateSpellInfo({ SPELL_WARRIOR_RAMPAGING_RUIN, SPELL_WARRIOR_WHIRLWIND_CLEAVE_AURA });
+        return ValidateSpellInfo({ SPELL_WARRIOR_RAMPAGING_RUIN, SPELL_WARRIOR_WHIRLWIND_CLEAVE_AURA })
+            && ValidateSpellEffect({ { spellInfo->Id, EFFECT_5 } });
     }
 
-    void HandleSingleTarget(SpellEffIndex effIndex)
-    {
-        Unit const* caster = GetCaster();
-        if (caster->HasAura(SPELL_WARRIOR_RAMPAGING_RUIN) && caster->HasAura(SPELL_WARRIOR_WHIRLWIND_CLEAVE_AURA))
-            PreventHitDefaultEffect(effIndex);
-    }
-
-    void HandleCone(SpellEffIndex effIndex)
+    void HandleSlam(SpellEffIndex effIndex)
     {
         Unit const* caster = GetCaster();
         if (!caster->HasAura(SPELL_WARRIOR_RAMPAGING_RUIN) || !caster->HasAura(SPELL_WARRIOR_WHIRLWIND_CLEAVE_AURA))
@@ -1754,15 +1750,7 @@ class spell_warr_rampaging_ruin : public SpellScript
 
     void Register() override
     {
-        OnEffectLaunchTarget += SpellEffectFn(spell_warr_rampaging_ruin::HandleSingleTarget, EFFECT_1, SPELL_EFFECT_TRIGGER_SPELL);
-        OnEffectLaunchTarget += SpellEffectFn(spell_warr_rampaging_ruin::HandleSingleTarget, EFFECT_2, SPELL_EFFECT_TRIGGER_SPELL);
-        OnEffectLaunchTarget += SpellEffectFn(spell_warr_rampaging_ruin::HandleSingleTarget, EFFECT_3, SPELL_EFFECT_TRIGGER_SPELL);
-        OnEffectLaunchTarget += SpellEffectFn(spell_warr_rampaging_ruin::HandleSingleTarget, EFFECT_4, SPELL_EFFECT_TRIGGER_SPELL);
-
-        OnEffectLaunch += SpellEffectFn(spell_warr_rampaging_ruin::HandleCone, EFFECT_5, SPELL_EFFECT_TRIGGER_SPELL);
-        OnEffectLaunch += SpellEffectFn(spell_warr_rampaging_ruin::HandleCone, EFFECT_6, SPELL_EFFECT_TRIGGER_SPELL);
-        OnEffectLaunch += SpellEffectFn(spell_warr_rampaging_ruin::HandleCone, EFFECT_7, SPELL_EFFECT_TRIGGER_SPELL);
-        OnEffectLaunch += SpellEffectFn(spell_warr_rampaging_ruin::HandleCone, EFFECT_8, SPELL_EFFECT_TRIGGER_SPELL);
+        OnEffectLaunchTarget += SpellEffectFn(spell_warr_rampaging_ruin::HandleSlam, EFFECT_5, SPELL_EFFECT_TRIGGER_SPELL);
     }
 };
 
@@ -2789,8 +2777,9 @@ class spell_warr_master_of_warfare : public AuraScript
 
 // Slayer's Dominance (444767, Slayer keystone): "Your attacks against your primary target have a $?c1[$s2][$s1]% chance to
 // overwhelm their defenses and trigger a Slayer's Strike." Effect 0 is a proc trigger aura with no trigger spell whose amount
-// is the chance per attack for Fury and Protection (15); effect 1 is Arms' chance (25). The proc flags are melee and harmful
-// abilities; only a hit on the caster's victim triggers Slayer's Strike 445579, which applies Executioner itself.
+// is the chance per ability for Fury and Protection (15); effect 1 is Arms' chance (25). The proc flags are melee and harmful
+// abilities; only an ability the warrior uses on its victim rolls, and the roll triggers Slayer's Strike 445579, which applies
+// Executioner itself.
 enum WarriorSlayersDominance
 {
     SPELL_WARRIOR_SLAYERS_STRIKE                    = 445579
@@ -2810,6 +2799,12 @@ class spell_warr_slayers_dominance : public AuraScript
         Unit* actor = eventInfo.GetActor();
         Unit* target = eventInfo.GetActionTarget();
         if (!actor || !target || target != actor->GetVictim())
+            return false;
+
+        // One roll per ability used: the strikes an ability triggers (Raging Blow's and Crushing Blow's two hands,
+        // Rampage's four strikes, Odyn's Fury's hits) are triggered spells and do not roll again.
+        Spell const* procSpell = eventInfo.GetProcSpell();
+        if (!procSpell || procSpell->IsTriggered())
             return false;
 
         Player const* player = actor->ToPlayer();
