@@ -1,0 +1,9 @@
+# The migration ran through the updater
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_10_14_world_drained_wyrm_core_spellclick.sql' AND state='RELEASED'" == 1
+db world "SELECT COUNT(*) FROM creature WHERE id=244466 AND map=0" == 1
+db world "SELECT COUNT(*) FROM npc_spellclick_spells WHERE npc_entry=244466 AND spell_id=1237139" == 1
+db world "SELECT COUNT(*) FROM spell_loot_template WHERE Entry=133419 AND Item=244407 AND QuestRequired=1" == 1
+# The staged bot's spell click credited objective 461913 (StorageIndex 3, quest-bound item 244407)
+db "SELECT o.data FROM character_queststatus_objectives o JOIN characters c ON c.guid=o.guid WHERE c.name='Lumenhald' AND o.quest=90819 AND o.objective=3" == 1
+# No no_drop_source row for the quest
+db "SELECT COUNT(*) FROM bot_problematic_quests WHERE quest_id=90819 AND reason='no_drop_source'" == 0

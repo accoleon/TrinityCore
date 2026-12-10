@@ -1,0 +1,25 @@
+$ tools/telemetry/telemetry slice-i1731 timeline Lumenhald --limit 0 --since "2026-12-10 09:22:15" --until "2026-12-10 09:22:29" --kind "^(Guide\.(step\.(open|done)|cursor\.(staged|skipped)|quest\.(objective|problem))|Guide\.interact)" --full
+file     run  time                  id  event                  by   att  trip  payload
+current    3  12-10 09:22:15.631  6139  Guide.cursor.staged    gm              {"guide":"Leveling Guides\\Midnight (80-90)\\Full Zones (Story + Side Quests)\\Eversong Woods (Full Zone)","step":58,"step_order":34,"cleared_stop":false,"restage":false}
+current    3  12-10 09:22:15.697  6143  Guide.step.open        bot   44        {"guide":"Leveling Guides\\Midnight (80-90)\\Full Zones (Story + Side Quests)\\Eversong Woods (Full Zone)","step":58,"zygor_step":34,"action":"click","quest_id":90819,"objective":1,"npc_id":0,"npc_name":"","gameobject_id":244466,"item_id":0,"from_step":72,"step_map":0,"step_x":8713.08984375,"step_y":-4911.97021484375}
+current    3  12-10 09:22:15.899  6148  Guide.interact.click   bot   44        {"step":58,"entry":244466,"guid":"Creature-0-1-0-0-244466-00000005DB","quest":90819,"result":"casting","kind":"click_creature","spell":1237139,"click":1}
+current    3  12-10 09:22:17.713  6157  Guide.quest.objective  bot   44        {"step":58,"quest":90819,"objective":461913,"objective_type":1,"object":244407,"from":0,"to":1,"required":1}
+current    3  12-10 09:22:17.713  6159  Guide.step.done        bot   44        {"guide":"Leveling Guides\\Midnight (80-90)\\Full Zones (Story + Side Quests)\\Eversong Woods (Full Zone)","step":58,"zygor_step":34,"ms":2016}
+current    3  12-10 09:22:17.713  6160  Guide.cursor.skipped   bot             {"guide":"Leveling Guides\\Midnight (80-90)\\Full Zones (Story + Side Quests)\\Eversong Woods (Full Zone)","n":2,"now_at":60,"steps":855}
+current    3  12-10 09:22:17.713  6161  Guide.step.open        bot   45        {"guide":"Leveling Guides\\Midnight (80-90)\\Full Zones (Story + Side Quests)\\Eversong Woods (Full Zone)","step":60,"zygor_step":35,"action":"talk","quest_id":90819,"objective":2,"npc_id":244471,"npc_name":"Miss Len'dali","gameobject_id":0,"item_id":0,"from_step":58,"step_map":0,"step_x":8786.6103515625,"step_y":-4822.4501953125}
+current    3  12-10 09:22:28.267  6223  Guide.quest.problem    bot   45        {"step":60,"quest":90819,"reason":"mechanic_skip","problem_type":"quest","detail":"objective 461907 credited by the controller at the guide point: objective 461907 (creature 245078) has no spawn anywhere, no creature_template names 245078 in KillCredit1/KillCredit2 and no smart_scripts action 33 credits it; kill-credit effect of spell 1237130 names it","recorded":true,"first_sighting":true}
+current    3  12-10 09:22:28.518  6225  Guide.quest.objective  bot   45        {"step":60,"quest":90819,"objective":461907,"objective_type":0,"object":245078,"from":0,"to":3,"required":3}
+current    3  12-10 09:22:28.518  6227  Guide.step.done        bot   45        {"guide":"Leveling Guides\\Midnight (80-90)\\Full Zones (Story + Side Quests)\\Eversong Woods (Full Zone)","step":60,"zygor_step":35,"ms":10806}
+current    3  12-10 09:22:28.518  6230  Guide.cursor.skipped   bot             {"guide":"Leveling Guides\\Midnight (80-90)\\Full Zones (Story + Side Quests)\\Eversong Woods (Full Zone)","n":3,"now_at":63,"steps":855}
+current    3  12-10 09:22:28.518  6231  Guide.step.open        bot   47        {"guide":"Leveling Guides\\Midnight (80-90)\\Full Zones (Story + Side Quests)\\Eversong Woods (Full Zone)","step":63,"zygor_step":38,"action":"talk","quest_id":0,"objective":-1,"npc_id":241393,"npc_name":"Magister Aradis","gameobject_id":0,"item_id":0,"from_step":60,"step_map":0,"step_x":9135.33984375,"step_y":-4850.22998046875}
+(times PST (America/Los_Angeles; --utc for UTC); files: tools/telemetry/telemetry slice-i1731 files)
+spans: tools/telemetry/telemetry slice-i1731@<file> attempts Lumenhald --run <run> | tools/telemetry/telemetry slice-i1731@<file> trips Lumenhald --run <run>
+
+$ tools/observe/observe slice-i1731 check docs/evidence/i1731/drained-wyrm.check
+PASS  2  db  1 == 1  SELECT COUNT(*) FROM updates WHERE name='2026_12_10_14_world
+PASS  3  db  1 == 1  SELECT COUNT(*) FROM creature WHERE id=244466 AND map=0
+PASS  4  db  1 == 1  SELECT COUNT(*) FROM npc_spellclick_spells WHERE npc_entry=2
+PASS  5  db  1 == 1  SELECT COUNT(*) FROM spell_loot_template WHERE Entry=133419 
+PASS  7  db  1 == 1  SELECT o.data FROM character_queststatus_objectives o JOIN c
+PASS  9  db  0 == 0  SELECT COUNT(*) FROM bot_problematic_quests WHERE quest_id=9
+check: 6 passed, 0 failed
