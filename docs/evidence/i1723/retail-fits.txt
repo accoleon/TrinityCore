@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "/home/accoleon/wowmidnight-runtime/stacks/active/i1723/tree/docs/evidence/i1723/scripts/retail_fits.py", line 25, in <module>
+    hit, miss, pyre, stun_echo, stun_amani = [], [], [], [], collections.Counter(), collections.Counter()
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: too many values to unpack (expected 5, got 6)
