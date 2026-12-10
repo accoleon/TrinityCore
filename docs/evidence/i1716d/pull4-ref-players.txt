@@ -1,0 +1,1588 @@
+encounter 6: Nek'zali the Soulcoiler (3470), Raid Finder, map 3004, wipe, 7:59 (479.2 s), group 25, started 2026-12-10 12:27:56 PST
+
+Damage done
+player        spec                  role     ilvl  bot    amount    dps  share%  active%  cast/min  deaths
+Horbroumd     Warrior-Fury          dps     305.7  bot  40302871  84099    10.8     70.7      52.0       1
+Kriadrard     Mage-Arcane           dps     312.1  bot  27988251  58402     7.5     83.3      40.6       1
+Shellorrd     Paladin-Retribution   dps     322.3  bot  27803733  58017     7.4     66.3      69.7       1
+Zeithaethd    Warrior-Fury          dps     290.4  bot  26094622  54451     7.0     64.0      43.2       2
+Zalamd        DemonHunter-Devourer  dps     334.8  bot  25548924  53312     6.8     69.3     220.6       1
+Nouvialelthd  Hunter-BeastMastery   dps     322.3  bot  24044919  50174     6.4     60.3      46.8       1
+Horechaexd    Hunter-BeastMastery   dps     328.6  bot  23622978  49294     6.3     62.5      50.2       1
+Riahixd       Hunter-BeastMastery   dps     323.3  bot  23198573  48408     6.2     64.3      56.6       1
+Fuselnd       Hunter-BeastMastery   dps     297.3  bot  15901471  33181     4.2     61.6      47.5       1
+Vorgufend     Druid-Guardian        tank    330.7  bot  14722501  30721     3.9     70.6      95.8       1
+Zelkakorthd   Evoker-Devastation    dps     318.9  bot  14519809  30298     3.9     58.0      26.4       1
+Hizeisd       Paladin-Retribution   dps     275.0  bot  14173748  29576     3.8     69.5      66.2       1
+Muvlelld      Paladin-Retribution   dps     277.3  bot  14106317  29435     3.8     70.5      52.3       1
+Beltranusd    Paladin-Retribution   dps     288.3  bot  13709106  28606     3.7     63.4      42.6       1
+Brachorhoud   Hunter-BeastMastery   dps     283.5  bot  13235576  27618     3.5     59.3      47.0       1
+Flodrard      Hunter-BeastMastery   dps     273.8  bot  11141936  23250     3.0     53.4      51.2       1
+Lelkraeld     Warrior-Arms          dps     261.6  bot  10779763  22494     2.9     50.5      29.0       3
+Thaetharsd    Druid-Balance         dps     267.6  bot  10467185  21842     2.8     62.2      40.1       1
+Hornarbrisd   Warrior-Protection    tank    293.4  bot   7627969  15917     2.0     65.2      47.2       1
+Flodimd       DeathKnight-Frost     dps     275.9  bot   6655926  13889     1.8     53.4      43.3       1
+Raereild      Monk-Mistweaver       healer  294.7  bot   3029334   6321     0.8     68.4      38.7       1
+Dunoubreld    Priest-Discipline     healer  317.7  bot   2609522   5445     0.7     72.4     149.4       1
+Nahivlelnd    Paladin-Holy          healer  294.0  bot   1716214   3581     0.5     80.8      64.4       1
+Baehelkd      Druid-Restoration     healer  328.9  bot    856348   1787     0.2     58.7      56.7       1
+Kraenelld     Druid-Restoration     healer  263.0  bot    401047    837     0.1     64.7      64.0       1
+
+Healing done
+player        spec                  role     ilvl    amount    hps  share%  overheal%
+Dunoubreld    Priest-Discipline     healer  317.7  41750159  87119    21.3       13.5
+Nahivlelnd    Paladin-Holy          healer  294.0  40844012  85228    20.8       23.3
+Raereild      Monk-Mistweaver       healer  294.7  40067207  83607    20.4       17.7
+Baehelkd      Druid-Restoration     healer  328.9  26406951  55103    13.4       27.1
+Kraenelld     Druid-Restoration     healer  263.0  13330426  27816     6.8       19.0
+Zalamd        DemonHunter-Devourer  dps     334.8   4300741   8974     2.2       38.0
+Shellorrd     Paladin-Retribution   dps     322.3   4118197   8593     2.1       23.1
+Vorgufend     Druid-Guardian        tank    330.7   3179796   6635     1.6       66.0
+Muvlelld      Paladin-Retribution   dps     277.3   3030842   6324     1.5       27.4
+Hizeisd       Paladin-Retribution   dps     275.0   2891252   6033     1.5       22.5
+Beltranusd    Paladin-Retribution   dps     288.3   2881604   6013     1.5       30.8
+Flodimd       DeathKnight-Frost     dps     275.9   2085039   4351     1.1        0.0
+Horechaexd    Hunter-BeastMastery   dps     328.6   1545861   3226     0.8        0.7
+Zeithaethd    Warrior-Fury          dps     290.4   1531339   3195     0.8       24.9
+Nouvialelthd  Hunter-BeastMastery   dps     322.3   1495792   3121     0.8        0.0
+Hornarbrisd   Warrior-Protection    tank    293.4   1219764   2545     0.6        0.0
+Fuselnd       Hunter-BeastMastery   dps     297.3   1158592   2418     0.6        0.0
+Flodrard      Hunter-BeastMastery   dps     273.8    898460   1875     0.5        5.0
+Kriadrard     Mage-Arcane           dps     312.1    879780   1836     0.4        0.0
+Brachorhoud   Hunter-BeastMastery   dps     283.5    760419   1587     0.4        0.0
+Riahixd       Hunter-BeastMastery   dps     323.3    749424   1564     0.4        0.0
+Lelkraeld     Warrior-Arms          dps     261.6    574956   1200     0.3       13.6
+Thaetharsd    Druid-Balance         dps     267.6    557798   1164     0.3       57.5
+Horbroumd     Warrior-Fury          dps     305.7    152627    318     0.1       42.7
+
+Damage taken by player
+player        role      amount  absorbed   dtps  deaths
+Nahivlelnd    healer  12306692    805557  25680       1
+Shellorrd     dps     11241804    746509  23458       1
+Dunoubreld    healer  11018111    990343  22991       1
+Zeithaethd    dps     10126889   2077381  21132       2
+Horechaexd    dps     10077306   1189447  21028       1
+Raereild      healer   9872159   1615180  20600       1
+Vorgufend     tank     9871056   2840164  20598       1
+Hizeisd       dps      9791636   1879834  20432       1
+Baehelkd      healer   9596182   1427255  20024       1
+Horbroumd     dps      9243157   2282999  19287       1
+Zalamd        dps      8974506    909577  18727       1
+Beltranusd    dps      8883596   1682514  18537       1
+Kriadrard     dps      8849574   1304881  18466       1
+Nouvialelthd  dps      7937601    702006  16563       1
+Hornarbrisd   tank     7519276   1699269  15690       1
+Flodrard      dps      7469332    623605  15586       1
+Muvlelld      dps      7450184   1023946  15546       1
+Riahixd       dps      7332845    490632  15301       1
+Flodimd       dps      7224849   1727264  15076       1
+Fuselnd       dps      6989828    382135  14586       1
+Zelkakorthd   dps      6700514    733057  13982       1
+Lelkraeld     dps      6570705    823940  13711       3
+Kraenelld     healer   6492304    890039  13547       1
+Thaetharsd    dps      6027578   1908342  12578       1
+Brachorhoud   dps      5949539    554076  12415       1
+
+Damage taken by ability (top 10)
+  spell  ability             attacker                   amount  share%  absorbed  hits  max_hit  victims
+1292034  Possession Barrage  Nek'zali the Soulcoiler  76833929    36.0   4248547   848   429757       25
+1288772  Soulcoil Rite       Nek'zali the Soulcoiler  66832267    31.3  12849132  3400    94444       25
+1292315  Uncoiling           Nek'zali the Soulcoiler  14271137     6.7   3427034  5480     3216       25
+1288554  Latent Cultist      Nek'zali the Soulcoiler  11511063     5.4   1504547   137   105108       19
+1307939  Corpse Blight       Nek'zali the Soulcoiler   7710538     3.6   1588663  4060     3820       25
+1287434  Essence Rend        Nek'zali the Soulcoiler   6234010     2.9   1198639   119   382791       18
+1294933  Slithering Flame    Echo of Jawae             5323514     2.5    869450   315    94208        8
+ 186439  Shadow Mend         player                    4760140     2.2   2055942   338    27643       19
+1294729  Corpse Blight       Restless Amani            4702462     2.2   1156783   704     7722       25
+1289855  Hungering Pyre      Echo of Jawae             4065687     1.9    529121    31   187224       17
+
+Spells (top 10 per player)
+player        kind    source       spell  name                          amount  share%  hits  crit%     avg  casts
+Vorgufend     damage               77758  Thrash                       3811974    25.9   100   31.0   38120     85
+Vorgufend     damage               33917  Mangle                       2058953    14.0    63   27.0   32682     62
+Vorgufend     damage              192090  Thrash                       1618316    11.0   203   33.0    7972
+Vorgufend     damage              164812  Moonfire                     1617512    11.0   334   30.2    4843
+Vorgufend     damage                   0  Melee                        1598366    10.9   132   30.3   12109
+Vorgufend     damage              414613  Lunar Beam                   1205336     8.2   108   29.6   11161    110
+Vorgufend     damage             1270292  Lunar Beam                   1139891     7.7   104    0.0   10960
+Vorgufend     damage              213771  Swipe                        1077949     7.3   110   26.4    9800     94
+Vorgufend     damage                6807  Maul                          594204     4.0    22   27.3   27009     22
+Vorgufend     absorb              372505  Ursoc's Fury                 1132118    35.6   208    0.0    5443    122
+Hornarbrisd   damage                6572  Revenge                      2542354    33.3   115   27.0   22107    118
+Hornarbrisd   damage               23922  Shield Slam                  1111084    14.6    40   32.5   27777     40
+Hornarbrisd   damage              236282  Devastator                   1003435    13.2   139   22.3    7219
+Hornarbrisd   damage              435791  Lightning Strike              742313     9.7    40   22.5   18558
+Hornarbrisd   damage              435222  Thunder Blast                 579098     7.6    18   27.8   32172     13
+Hornarbrisd   damage                   0  Melee                         519910     6.8   139   20.9    3740
+Hornarbrisd   damage              385954  Shield Charge                 492876     6.5     9   44.4   54764
+Hornarbrisd   damage                6343  Thunder Clap                  435141     5.7    18   22.2   24174     19
+Hornarbrisd   damage              260798  Execute                       144252     1.9     3   33.3   48084
+Hornarbrisd   damage               57755  Heroic Throw                   51771     0.7    34   11.8    1523     34
+Baehelkd      damage              164812  Moonfire                      856348   100.0   206    7.3    4157
+Baehelkd      heal                  8936  Regrowth                     8839255    33.5   892   22.9    9909    112
+Baehelkd      heal                 48438  Wild Growth                  4673589    17.7   762   12.1    6133     16
+Baehelkd      heal                157982  Tranquility                  3308062    12.5   107   11.2   30916
+Baehelkd      heal                   774  Rejuvenation                 2665315    10.1   255   12.2   10452     33
+Baehelkd      heal                 81269  Efflorescence                2074571     7.9   400   12.5    5186    158
+Baehelkd      heal                 18562  Swiftmend                    1648951     6.2    26   11.5   63421     27
+Baehelkd      heal                 33763  Lifebloom                    1628969     6.2   445   16.9    3661     21
+Baehelkd      heal                474683  Aessina's Renewal             947746     3.6    16    0.0   59234
+Baehelkd      absorb              385787  Matted Fur                    564127     2.1    38    0.0   14845
+Kraenelld     damage              164815  Sunfire                       401047   100.0   143    7.7    2805
+Kraenelld     heal                 48438  Wild Growth                  3278561    24.6  1122    7.6    2922     23
+Kraenelld     heal                   774  Rejuvenation                 2345465    17.6   537    9.7    4368     86
+Kraenelld     heal                157982  Tranquility                  1660712    12.5    56    3.6   29656
+Kraenelld     heal                  8936  Regrowth                     1435913    10.8   167   32.3    8598     46
+Kraenelld     heal                 81269  Efflorescence                1403751    10.5   384    7.0    3656    160
+Kraenelld     heal                145109  Ysera's Gift                  828799     6.2    62    0.0   13368
+Kraenelld     heal                 18562  Swiftmend                     765281     5.7    14    0.0   54663     14
+Kraenelld     heal                 33763  Lifebloom                     615638     4.6   368   10.3    1673     21
+Kraenelld     heal                474683  Aessina's Renewal             368888     2.8    13    0.0   28376
+Raereild      damage              468179  Rushing Wind Kick            1412270    46.6    28   32.1   50438
+Raereild      damage              457917  Courage of the White Tiger    879579    29.0    36   25.0   24433
+Raereild      damage              443038  Celestial Conduit             730564    24.1    32   28.1   22830
+Raereild      damage              100780  Tiger Palm                      3842     0.1     1    0.0    3842      1
+Raereild      damage                   0  Melee                           3079     0.1     1    0.0    3079
+Raereild      absorb             1260681  Chi Cocoon                   8475323    21.2   953    0.0    8893
+Raereild      heal                443039  Celestial Conduit            5187974    12.9   145    0.0   35779
+Raereild      heal                119611  Renewing Mist                3834313     9.6  1106   26.8    3467
+Raereild      heal                425804  Invigorating Mists           3833976     9.6   258   29.5   14860
+Raereild      heal                191894  Gust of Mists                3649255     9.1   174   19.5   20973
+Dunoubreld    damage               47666  Penance                      1076605    41.3   122   15.6    8825
+Dunoubreld    damage                 585  Smite                         710362    27.2    43   20.9   16520     43
+Dunoubreld    damage                 589  Shadow Word: Pain             390660    15.0   152   10.5    2570     16
+Dunoubreld    damage                8092  Mind Blast                    231354     8.9    11    0.0   21032     11
+Dunoubreld    damage               32379  Shadow Word: Death            200536     7.7     8    0.0   25067      8
+Dunoubreld    damage                   0  Melee                              5     0.0     5    0.0       1
+Dunoubreld    heal                186263  Shadow Mend                 13286143    31.8    52   28.8  255503     54
+Dunoubreld    absorb             1253593  Void Shield                  5376335    12.9   595    0.0    9036     27
+Dunoubreld    heal                194509  Power Word: Radiance         4723750    11.3   138   37.0   34230     24
+Dunoubreld    heal                 47750  Penance                      4418398    10.6   123   33.3   35922
+Nahivlelnd    damage               25912  Holy Shock                    898022    52.3    38   44.7   23632
+Nahivlelnd    damage              275773  Judgment                      666258    38.8    24   50.0   27761     25
+Nahivlelnd    damage               81297  Consecration                  117677     6.9   212   26.4     555    157
+Nahivlelnd    damage                   0  Melee                          34257     2.0    26   19.2    1318
+Nahivlelnd    heal                 85222  Light of Dawn               11111936    27.2   362    0.0   30696     87
+Nahivlelnd    heal                 25914  Holy Shock                   8697888    21.3    80   48.8  108724
+Nahivlelnd    heal                 19750  Flash of Light               6400606    15.7    99   32.3   64653     99
+Nahivlelnd    heal                 53652  Beacon of Light              6307331    15.4   515    0.0   12247
+Nahivlelnd    heal                431381  Dawnlight                    4077960    10.0   408    0.0    9995
+Nahivlelnd    heal               1265595  Brought to Light              849907     2.1   166    0.0    5120
+Flodimd       damage             1264084  Obliterate                   1505816    22.6    91   75.8   16547
+Flodimd       damage               55095  Frost Fever                  1042641    15.7   251   25.9    4154     45
+Flodimd       damage  pet 26125        0  Melee                         859197    12.9    92   21.7    9339
+Flodimd       damage              325461  Obliterate                    742732    11.2    91   71.4    8162
+Flodimd       damage               49184  Howling Blast                 691867    10.4    45   33.3   15375     42
+Flodimd       damage                   0  Melee                         628559     9.4    76    9.2    8271
+Flodimd       damage              439843  Reaper's Mark                 318739     4.8     7   14.3   45534      7
+Flodimd       damage               47568  Empower Rune Weapon           266136     4.0    19   10.5   14007     18
+Flodimd       damage              325464  Frost Strike                  263140     4.0    14   28.6   18796
+Flodimd       damage              155166  Breath of Sindragosa          225358     3.4    31   16.1    7270
+Muvlelld      damage              383328  Final Verdict                3760607    26.7    93   25.8   40437     93
+Muvlelld      damage               24275  Hammer of Wrath              1598930    11.3    50   34.0   31979     43
+Muvlelld      damage                   0  Melee                        1500838    10.6   121   54.5   12404
+Muvlelld      damage               20271  Judgment                     1202961     8.5    53   26.4   22697     45
+Muvlelld      damage              427453  Hammer of Light               981712     7.0    10   20.0   98171     10
+Muvlelld      damage              198137  Divine Hammer                 918358     6.5    66   30.3   13915
+Muvlelld      damage              406647  Templar Slash                 809741     5.7    46   19.6   17603     46
+Muvlelld      damage              184575  Blade of Justice              755174     5.4    51   25.5   14807     51
+Muvlelld      damage              383346  Expurgation                   725110     5.1   162   28.4    4476     53
+Muvlelld      damage              406957  Judgment                      352967     2.5    23   26.1   15346
+Brachorhoud   damage              217200  Barbed Shot                  3762647    28.4   219   33.8   17181     45
+Brachorhoud   damage                  75  Auto Shot                    2337990    17.7   137   28.5   17066      3
+Brachorhoud   damage  pet 42720   321538  Bloodshed                    1758500    13.3   108    0.0   16282
+Brachorhoud   damage              193455  Cobra Shot                   1398129    10.6    59   47.5   23697     59
+Brachorhoud   damage  pet 42720    83381  Kill Command                 1053285     8.0    49   34.7   21496
+Brachorhoud   damage  pet 42720    16827  Claw                         1012051     7.6    88   27.3   11501     95
+Brachorhoud   damage  pet 42720  1264355  Wild Thrash                   605286     4.6    32   37.5   18915
+Brachorhoud   damage  pet 42720   201754  Stomp                         577776     4.4    76   18.4    7602
+Brachorhoud   damage  pet 42720   344572  Bestial Wrath                 446919     3.4     9   33.3   49658
+Brachorhoud   damage  pet 42720        0  Melee                         280669     2.1   140   27.9    2005
+Kriadrard     damage                7268  Arcane Missiles              8266131    29.5   344   17.7   24029
+Kriadrard     damage             1295924  Prismatic Bolt               6805514    24.3    26    7.7  261751     26
+Kriadrard     damage               44425  Arcane Barrage               5328065    19.0   107   17.8   49795     92
+Kriadrard     damage               30451  Arcane Blast                 2102832     7.5    37   13.5   56833     37
+Kriadrard     damage              210833  Touch of the Magi            1582150     5.7     7    0.0  226021
+Kriadrard     damage              153640  Arcane Orb                   1490448     5.3    72   20.8   20701
+Kriadrard     damage              449569  Meteorite                     741721     2.7   136   19.9    5454
+Kriadrard     damage             1295939  Prismatic Bolt                482890     1.7     4    0.0  120722
+Kriadrard     damage              450499  Arcane Barrage                327112     1.2    29    0.0   11280
+Kriadrard     damage              450461  Pyroblast                     246372     0.9    19    0.0   12967
+Hizeisd       damage              383328  Final Verdict                4302369    30.4   107   33.6   40209    107
+Hizeisd       damage              408385  Crusading Strikes            1848198    13.0   177   25.4   10442
+Hizeisd       damage              427453  Hammer of Light              1396699     9.9    11   54.5  126973     11
+Hizeisd       damage               24275  Hammer of Wrath              1217510     8.6    37   35.1   32906     29
+Hizeisd       damage               20271  Judgment                     1061195     7.5    43   23.3   24679     39
+Hizeisd       damage              184575  Blade of Justice              948799     6.7    59   32.2   16081     59
+Hizeisd       damage              198137  Divine Hammer                 863066     6.1    62   29.0   13920
+Hizeisd       damage              383346  Expurgation                   807434     5.7   157   25.5    5143     66
+Hizeisd       damage              406957  Judgment                      420267     3.0    24   37.5   17511
+Hizeisd       damage               53385  Divine Storm                  282180     2.0    11   18.2   25653      1
+Zalamd        damage              473662  Consume                      7092930    27.8    78   28.2   90935     78
+Zalamd        damage             1213649  Void Ray                     5000061    19.6   734   20.3    6812    720
+Zalamd        damage             1225823  Reap                         4660940    18.2    37   10.8  125971
+Zalamd        damage             1225827  Eradicate                    4561595    17.9    34   17.6  134165
+Zalamd        damage             1239127  Hungering Slash               937904     3.7    19   15.8   49363     17
+Zalamd        damage             1245414  Voidblade                     917791     3.6    12    8.3   76483
+Zalamd        damage             1221162  Collapsing Star               917201     3.6     4  100.0  229300
+Zalamd        damage             1246169  The Hunt                      746856     2.9     5   40.0  149371
+Zalamd        damage             1246168  The Hunt                      557912     2.2    20   25.0   27896
+Zalamd        damage             1279200  Eradicate                     140449     0.5     1    0.0  140449
+Nouvialelthd  damage              217200  Barbed Shot                  8600060    35.8   337   38.6   25519     46
+Nouvialelthd  damage                  75  Auto Shot                    3309449    13.8   139   29.5   23809      8
+Nouvialelthd  damage  pet 42710   321538  Bloodshed                    3171532    13.2   134    0.0   23668
+Nouvialelthd  damage              193455  Cobra Shot                   2723895    11.3    58   53.4   46964     58
+Nouvialelthd  damage  pet 42710    83381  Kill Command                 1797391     7.5    55   36.4   32680
+Nouvialelthd  damage  pet 42710    17253  Bite                         1434328     6.0    98   38.8   14636    106
+Nouvialelthd  damage  pet 42710   201754  Stomp                         965647     4.0    77   24.7   12541
+Nouvialelthd  damage  pet 42710  1264355  Wild Thrash                   818152     3.4    36   27.8   22726
+Nouvialelthd  damage  pet 42710   344572  Bestial Wrath                 726133     3.0    11   18.2   66012
+Nouvialelthd  damage  pet 42710        0  Melee                         496332     2.1   156   36.5    3182
+Flodrard      damage              217200  Barbed Shot                  3084920    27.7   234   27.4   13183     40
+Flodrard      damage                  75  Auto Shot                    1856529    16.7   132   18.9   14065      5
+Flodrard      damage  pet 42721   321538  Bloodshed                    1579675    14.2   112    0.0   14104
+Flodrard      damage              193455  Cobra Shot                   1186490    10.6    55   54.5   21573     55
+Flodrard      damage  pet 42721    83381  Kill Command                  871910     7.8    52   25.0   16768
+Flodrard      damage  pet 42721    16827  Claw                          690182     6.2    97   21.6    7115    109
+Flodrard      damage  pet 42721   201754  Stomp                         561832     5.0    80   28.8    7023
+Flodrard      damage  pet 42721  1264355  Wild Thrash                   533959     4.8    38   18.4   14052
+Flodrard      damage  pet 42721   344572  Bestial Wrath                 499184     4.5    13   23.1   38399
+Flodrard      damage  pet 42721        0  Melee                         275911     2.5   167   24.0    1652
+Riahixd       damage              217200  Barbed Shot                  8369915    36.1   367   29.2   22806     52
+Riahixd       damage                  75  Auto Shot                    3805488    16.4   157   28.0   24239      9
+Riahixd       damage  pet 42720   321538  Bloodshed                    2846616    12.3   136    0.0   20931
+Riahixd       damage              193455  Cobra Shot                   2474927    10.7    68   33.8   36396     68
+Riahixd       damage  pet 42720    83381  Kill Command                 1941817     8.4    63   27.0   30822
+Riahixd       damage  pet 42720   201754  Stomp                        1049231     4.5    91   33.0   11530
+Riahixd       damage  pet 42720   344572  Bestial Wrath                 854133     3.7    12   41.7   71178
+Riahixd       damage  pet 42720  1264355  Wild Thrash                   801462     3.5    40   30.0   20037
+Riahixd       damage  pet 42720    16827  Claw                          595894     2.6   101   25.7    5900    110
+Riahixd       damage  pet 42720        0  Melee                         454598     2.0   162   31.5    2806
+Shellorrd     damage              383328  Final Verdict                6412701    23.1   107   35.5   59932    107
+Shellorrd     damage              431380  Dawnlight                    5796427    20.8   279   41.9   20776
+Shellorrd     damage              408385  Crusading Strikes            2700103     9.7   170   31.2   15883
+Shellorrd     damage               24275  Hammer of Wrath              2619955     9.4    46   56.5   56956     37
+Shellorrd     damage             1306923  Divine Arbiter               2461125     8.9    19   57.9  129533
+Shellorrd     damage              383346  Expurgation                  1804327     6.5   195   35.9    9253     74
+Shellorrd     damage               20271  Judgment                     1646296     5.9    42   35.7   39198     37
+Shellorrd     damage              184575  Blade of Justice             1586173     5.7    67   35.8   23674     67
+Shellorrd     damage               53385  Divine Storm                  851474     3.1    21   57.1   40546     19
+Shellorrd     damage              255937  Wake of Ashes                 456169     1.6    13   53.8   35090     13
+Lelkraeld     damage              260798  Execute                      1838983    17.1    43   32.6   42767
+Lelkraeld     damage              445579  Slayer's Strike              1741967    16.2    45   28.9   38710
+Lelkraeld     damage               12294  Mortal Strike                1644930    15.3    45   31.1   36554     45
+Lelkraeld     damage                   0  Melee                        1278528    11.9    95   38.9   13458
+Lelkraeld     damage                7384  Overpower                    1056461     9.8    41   26.8   25767     41
+Lelkraeld     damage              446005  Reap the Storm                973562     9.0    29   31.0   33571
+Lelkraeld     damage             1269383  Heroic Strike                 744987     6.9    18   50.0   41388     18
+Lelkraeld     damage               50622  Bladestorm                    547504     5.1    33   24.2   16591
+Lelkraeld     damage              262115  Deep Wounds                   408881     3.8   162   21.6    2524
+Lelkraeld     damage                1464  Slam                          311698     2.9    17   29.4   18335     17
+Zelkakorthd   damage              356995  Disintegrate                 6274670    43.2   233   30.9   26930     44
+Zelkakorthd   damage              359077  Eternity Surge               1582621    10.9    48   33.3   32971
+Zelkakorthd   damage              361500  Living Flame                 1418808     9.8    60   23.3   23647
+Zelkakorthd   damage              434481  Bombardments                 1401697     9.7    63   25.4   22249
+Zelkakorthd   damage             1265804  Shattering Star              1328650     9.2    48   35.4   27680
+Zelkakorthd   damage              353759  Deep Breath                   922859     6.4    29   27.6   31823
+Zelkakorthd   damage              362969  Azure Strike                  619707     4.3    32   31.2   19366     28
+Zelkakorthd   damage              357209  Fire Breath                   549427     3.8   123   24.4    4467
+Zelkakorthd   damage              441172  Melt Armor                    418748     2.9    28   14.3   14955
+Zelkakorthd   damage                   0  Melee                           2622     0.0     3    0.0     874
+Beltranusd    damage              383328  Final Verdict                3486110    25.4    75   34.7   46481     75
+Beltranusd    damage                   0  Melee                        1551439    11.3   103   66.0   15063
+Beltranusd    damage              427453  Hammer of Light              1266065     9.2    11   27.3  115097     11
+Beltranusd    damage             1306923  Divine Arbiter               1206018     8.8    14   28.6   86144
+Beltranusd    damage              406647  Templar Slash                1042237     7.6    46   32.6   22657     46
+Beltranusd    damage               20271  Judgment                      946181     6.9    32   34.4   29568     28
+Beltranusd    damage              184575  Blade of Justice              825166     6.0    49   24.5   16840     49
+Beltranusd    damage               24275  Hammer of Wrath               709392     5.2    19   31.6   37336     16
+Beltranusd    damage              383346  Expurgation                   676390     4.9   141   30.5    4797     50
+Beltranusd    damage              198137  Divine Hammer                 423127     3.1    26   38.5   16274
+Horechaexd    damage              217200  Barbed Shot                  6473220    27.4   255   43.1   25385     48
+Horechaexd    damage                  75  Auto Shot                    3722861    15.8   149   33.6   24986      7
+Horechaexd    damage              193455  Cobra Shot                   3093622    13.1    64   53.1   48338     64
+Horechaexd    damage  pet 42710   321538  Bloodshed                    2709771    11.5   117    0.0   23160
+Horechaexd    damage  pet 42710    83381  Kill Command                 1882002     8.0    59   32.2   31898
+Horechaexd    damage  pet 42710    17253  Bite                         1860216     7.9   107   27.1   17385    120
+Horechaexd    damage  pet 42710   201754  Stomp                        1294155     5.5    98   36.7   13206
+Horechaexd    damage  pet 42710  1264355  Wild Thrash                  1002098     4.2    34   32.4   29473
+Horechaexd    damage  pet 42710   344572  Bestial Wrath                 997218     4.2    14   28.6   71230
+Horechaexd    damage  pet 42710        0  Melee                         578297     2.4   181   38.1    3195
+Horbroumd     damage              335098  Crushing Blow                5245054    13.0    61   31.1   85984
+Horbroumd     damage              445579  Slayer's Strike              3744582     9.3    40   40.0   93615
+Horbroumd     damage              335100  Crushing Blow                3543217     8.8    60   60.0   59054
+Horbroumd     damage                   0  Melee                        3050852     7.6   337   19.6    9053
+Horbroumd     damage              280849  Execute                      2925177     7.3    49   36.7   59697
+Horbroumd     damage              446005  Reap the Storm               2519423     6.3    33   33.3   76346
+Horbroumd     damage               96103  Raging Blow                  2393782     5.9    48   10.4   49870
+Horbroumd     damage              201363  Rampage                      2191392     5.4   113   27.4   19393
+Horbroumd     damage              201364  Rampage                      2163587     5.4   114   42.1   18979
+Horbroumd     damage              184709  Rampage                      1870376     4.6   123   30.9   15206
+Zeithaethd    damage              445579  Slayer's Strike              2639000    10.1    35   48.6   75400
+Zeithaethd    damage              280849  Execute                      2290869     8.8    45   40.0   50908
+Zeithaethd    damage                   0  Melee                        2247420     8.6   283   26.1    7941
+Zeithaethd    damage              446005  Reap the Storm               2241441     8.6    38   18.4   58985
+Zeithaethd    damage               23881  Bloodthirst                  1851476     7.1    23   26.1   80499     23
+Zeithaethd    damage               96103  Raging Blow                  1821785     7.0    46   15.2   39604
+Zeithaethd    damage              201363  Rampage                      1492225     5.7    86   40.7   17351
+Zeithaethd    damage              201364  Rampage                      1248641     4.8    86   34.9   14519
+Zeithaethd    damage              163558  Execute Off-Hand             1226253     4.7    45   46.7   27250
+Zeithaethd    damage              335098  Crushing Blow                1193018     4.6    18   33.3   66279
+Fuselnd       damage              217200  Barbed Shot                  5672832    35.7   320   40.3   17728     49
+Fuselnd       damage                  75  Auto Shot                    2730528    17.2   150   20.7   18204     11
+Fuselnd       damage              193455  Cobra Shot                   2489325    15.7    67   62.7   37154     67
+Fuselnd       damage  pet 42719   321538  Bloodshed                    1656501    10.4   107    0.0   15481
+Fuselnd       damage  pet 42719    83381  Kill Command                 1042653     6.6    56   21.4   18619
+Fuselnd       damage  pet 42719  1264355  Wild Thrash                   616348     3.9    33   36.4   18677
+Fuselnd       damage  pet 42719   201754  Stomp                         540551     3.4    78   32.1    6930
+Fuselnd       damage  pet 42719   344572  Bestial Wrath                 466268     2.9     7   71.4   66610
+Fuselnd       damage  pet 42719    17253  Bite                          370343     2.3    83   21.7    4462     92
+Fuselnd       damage  pet 42719        0  Melee                         308123     1.9   139   33.8    2217
+Thaetharsd    damage              194153  Starfire                     3614628    34.5   113   30.1   31988    107
+Thaetharsd    damage               78674  Starsurge                    2491839    23.8    59   16.9   42235     60
+Thaetharsd    damage              164812  Moonfire                     2295357    21.9   458   17.9    5012
+Thaetharsd    damage              164815  Sunfire                      1302466    12.4   357   17.1    3648
+Thaetharsd    damage              202497  Shooting Stars                431068     4.1    53   22.6    8133     54
+Thaetharsd    damage             1280212  Sunseeker Mushroom            329054     3.1    17    5.9   19356
+Thaetharsd    damage                   0  Melee                           2773     0.0     4    0.0     693
+Thaetharsd    absorb              385787  Matted Fur                    282197    50.6    48    0.0    5879
+Thaetharsd    heal                474683  Aessina's Renewal             275601    49.4    13    0.0   21200
+
+Deaths
+t     player          spell  ability             killer
+1:48  Lelkraeld     1292034  Possession Barrage  Nek'zali the Soulcoiler
+1:50  Lelkraeld     1288554  Latent Cultist      Nek'zali the Soulcoiler
+6:19  Brachorhoud   1287434  Essence Rend        Nek'zali the Soulcoiler
+6:38  Lelkraeld     1292034  Possession Barrage  Nek'zali the Soulcoiler
+6:39  Flodrard      1292034  Possession Barrage  Nek'zali the Soulcoiler
+6:39  Zelkakorthd   1292034  Possession Barrage  Nek'zali the Soulcoiler
+6:39  Beltranusd    1292034  Possession Barrage  Nek'zali the Soulcoiler
+6:39  Nouvialelthd  1292034  Possession Barrage  Nek'zali the Soulcoiler
+6:39  Fuselnd       1292034  Possession Barrage  Nek'zali the Soulcoiler
+6:39  Thaetharsd    1292034  Possession Barrage  Nek'zali the Soulcoiler
+6:39  Kraenelld     1292315  Uncoiling           Nek'zali the Soulcoiler
+6:40  Zeithaethd    1292034  Possession Barrage  Nek'zali the Soulcoiler
+6:40  Flodimd       1292034  Possession Barrage  Nek'zali the Soulcoiler
+6:40  Muvlelld      1292034  Possession Barrage  Nek'zali the Soulcoiler
+6:40  Riahixd       1292034  Possession Barrage  Nek'zali the Soulcoiler
+6:47  Vorgufend           0  Melee               Nek'zali the Soulcoiler
+7:02  Hornarbrisd         0  Melee               Nek'zali the Soulcoiler
+7:30  Horbroumd     1292034  Possession Barrage  Nek'zali the Soulcoiler
+7:42  Shellorrd     1287434  Essence Rend        Nek'zali the Soulcoiler
+7:43  Zalamd        1287434  Essence Rend        Nek'zali the Soulcoiler
+7:45  Raereild      1287434  Essence Rend        Nek'zali the Soulcoiler
+7:46  Dunoubreld    1287434  Essence Rend        Nek'zali the Soulcoiler
+7:51  Kriadrard     1288772  Soulcoil Rite       Nek'zali the Soulcoiler
+7:51  Hizeisd       1288772  Soulcoil Rite       Nek'zali the Soulcoiler
+7:51  Horechaexd    1294729  Corpse Blight       Restless Amani
+7:58  Zeithaethd    1292034  Possession Barrage  Nek'zali the Soulcoiler
+7:58  Baehelkd      1292034  Possession Barrage  Nek'zali the Soulcoiler
+7:59  Nahivlelnd    1292034  Possession Barrage  Nek'zali the Soulcoiler
+
+Encounter notes (boss script lines, raid cooldowns)
+t     key                 value  text
+0:00  stage                 0.0  pull -> Stage One at 100.0% health, energy 0
+0:00  cooldown          80353.0  Kriadrard (dps) Time Warp
+0:02  cooldown          31884.0  Nahivlelnd (healer) Avenging Wrath
+0:02  cooldown         102560.0  Thaetharsd (dps) Incarnation: Chosen of Elune
+0:03  rite                  5.0  Soulcoil Ignition in Stage One, energy 0 -> 5
+0:04  rite                 10.0  Soulcoil Ignition in Stage One, energy 5 -> 10
+0:04  cooldown         375087.0  Zelkakorthd (dps) Dragonrage
+0:05  rite                 15.0  Soulcoil Ignition in Stage One, energy 10 -> 15
+0:05  cooldown         443028.0  Raereild (healer) Celestial Conduit
+0:05  cooldown          10060.0  Dunoubreld (healer) Power Infusion
+0:06  rite                 20.0  Soulcoil Ignition in Stage One, energy 15 -> 20
+0:06  cooldown           1719.0  Horbroumd (dps) Recklessness
+0:07  rite                 25.0  Soulcoil Ignition in Stage One, energy 20 -> 25
+0:09  cooldown          31884.0  Muvlelld (dps) Avenging Wrath
+0:09  cooldown          31884.0  Shellorrd (dps) Avenging Wrath
+0:14  cooldown          19574.0  Nouvialelthd (dps) Bestial Wrath
+0:14  cooldown         370553.0  Zelkakorthd (dps) Tip the Scales
+0:15  cooldown           1719.0  Zeithaethd (dps) Recklessness
+0:15  cooldown          19574.0  Riahixd (dps) Bestial Wrath
+0:15  cooldown          19574.0  Brachorhoud (dps) Bestial Wrath
+0:15  cooldown          19574.0  Horechaexd (dps) Bestial Wrath
+0:15  cooldown          19574.0  Fuselnd (dps) Bestial Wrath
+0:15  cooldown          19574.0  Flodrard (dps) Bestial Wrath
+0:21  essence_rend          1.0  dispelled on Thaetharsd, 30.1 yd from the well
+0:21  essence_rend          1.0  dispelled on Flodrard, 35.4 yd from the well
+0:24  essence_rend          1.0  dispelled on Kriadrard, 37.5 yd from the well
+0:31  cooldown         388615.0  Raereild (healer) Restoral
+0:31  cooldown         107574.0  Hornarbrisd (tank) Avatar
+0:31  cooldown         472433.0  Dunoubreld (healer) Evangelism
+0:34  essence_rend          1.0  dispelled on Vorgufend, 20.0 yd from the well
+0:35  cooldown         471195.0  Nahivlelnd (healer) Lay on Hands
+0:35  cooldown          33206.0  Dunoubreld (healer) Pain Suppression
+0:35  cooldown         109304.0  Flodrard (dps) Exhilaration
+0:35  cooldown         116849.0  Raereild (healer) Life Cocoon
+0:35  cooldown         102342.0  Baehelkd (healer) Ironbark
+0:35  cooldown         109304.0  Brachorhoud (dps) Exhilaration
+0:36  cooldown         109304.0  Nouvialelthd (dps) Exhilaration
+0:36  cooldown         102342.0  Kraenelld (healer) Ironbark
+0:36  cooldown          48792.0  Flodimd (dps) Icebound Fortitude
+0:36  cooldown         109304.0  Fuselnd (dps) Exhilaration
+0:37  cooldown          31821.0  Nahivlelnd (healer) Aura Mastery
+0:37  cooldown          33206.0  Dunoubreld (healer) Pain Suppression
+0:37  cooldown            740.0  Baehelkd (healer) Tranquility
+0:44  cooldown          19574.0  Nouvialelthd (dps) Bestial Wrath
+0:45  cooldown           1719.0  Horbroumd (dps) Recklessness
+0:45  cooldown          19574.0  Riahixd (dps) Bestial Wrath
+0:45  cooldown          19574.0  Fuselnd (dps) Bestial Wrath
+0:45  cooldown          19574.0  Horechaexd (dps) Bestial Wrath
+0:46  cooldown          19574.0  Flodrard (dps) Bestial Wrath
+0:46  cooldown          19574.0  Brachorhoud (dps) Bestial Wrath
+1:01  cooldown           1719.0  Zeithaethd (dps) Recklessness
+1:01  essence_rend          1.0  dispelled on Nahivlelnd, 36.1 yd from the well
+1:02  essence_rend          1.0  dispelled on Flodimd, 20.6 yd from the well
+1:02  cooldown          46585.0  Flodimd (dps) Raise Dead
+1:02  essence_rend          1.0  dispelled on Dunoubreld, 35.7 yd from the well
+1:04  essence_rend          1.0  dispelled on Beltranusd, 41.9 yd from the well
+1:06  cooldown        1249658.0  Flodimd (dps) Breath of Sindragosa
+1:07  cooldown         446035.0  Lelkraeld (dps) Bladestorm
+1:07  cooldown         102558.0  Vorgufend (tank) Incarnation: Guardian of Ursoc
+1:07  cooldown         446035.0  Horbroumd (dps) Bladestorm
+1:07  cooldown         279302.0  Flodimd (dps) Frostwyrm's Fury
+1:09  cooldown         446035.0  Zeithaethd (dps) Bladestorm
+1:09  cooldown          31884.0  Shellorrd (dps) Avenging Wrath
+1:09  cooldown          31884.0  Muvlelld (dps) Avenging Wrath
+1:11  cooldown            871.0  Hornarbrisd (tank) Shield Wall
+1:11  cooldown            740.0  Kraenelld (healer) Tranquility
+1:12  cooldown         109304.0  Riahixd (dps) Exhilaration
+1:12  cooldown         365350.0  Kriadrard (dps) Arcane Surge
+1:14  cooldown          19574.0  Nouvialelthd (dps) Bestial Wrath
+1:15  cooldown          19574.0  Riahixd (dps) Bestial Wrath
+1:15  rite                 30.0  Soulcoil Ignition in Stage One, energy 25 -> 30
+1:15  cooldown          19574.0  Fuselnd (dps) Bestial Wrath
+1:16  cooldown          19574.0  Horechaexd (dps) Bestial Wrath
+1:16  cooldown        1246167.0  Zalamd (dps) The Hunt
+1:16  rite                 35.0  Soulcoil Ignition in Stage One, energy 30 -> 35
+1:16  cooldown          19574.0  Flodrard (dps) Bestial Wrath
+1:17  cooldown          19574.0  Brachorhoud (dps) Bestial Wrath
+1:17  rite                 40.0  Soulcoil Ignition in Stage One, energy 35 -> 40
+1:18  cooldown          62618.0  Dunoubreld (healer) Power Word: Barrier
+1:18  rite                 45.0  Soulcoil Ignition in Stage One, energy 40 -> 45
+1:19  rite                 50.0  Soulcoil Ignition in Stage One, energy 45 -> 50
+1:20  cooldown         184364.0  Horbroumd (dps) Enraged Regeneration
+1:20  cooldown         363916.0  Zelkakorthd (dps) Obsidian Scales
+1:20  cooldown         357210.0  Zelkakorthd (dps) Deep Breath
+1:25  cooldown         109304.0  Horechaexd (dps) Exhilaration
+1:30  cooldown           1719.0  Horbroumd (dps) Recklessness
+1:35  cooldown         443028.0  Raereild (healer) Celestial Conduit
+1:37  cooldown        1246167.0  Zalamd (dps) The Hunt
+1:37  cooldown         107574.0  Hornarbrisd (tank) Avatar
+1:40  essence_rend          1.0  dispelled on Flodrard, 46.5 yd from the well
+1:43  essence_rend          1.0  dispelled on Nouvialelthd, 30.1 yd from the well
+1:44  cooldown          19574.0  Nouvialelthd (dps) Bestial Wrath
+1:45  cooldown          19574.0  Riahixd (dps) Bestial Wrath
+1:45  essence_rend          1.0  dispelled on Muvlelld, 30.9 yd from the well
+1:45  cooldown          19574.0  Fuselnd (dps) Bestial Wrath
+1:46  cooldown         102342.0  Baehelkd (healer) Ironbark
+1:46  cooldown         109304.0  Flodrard (dps) Exhilaration
+1:47  cooldown          19574.0  Brachorhoud (dps) Bestial Wrath
+1:47  cooldown         109304.0  Nouvialelthd (dps) Exhilaration
+1:47  cooldown          19574.0  Horechaexd (dps) Bestial Wrath
+1:47  cooldown            633.0  Muvlelld (dps) Lay on Hands
+1:47  stage                50.0  Stage One -> Intermission at 50.0% health, energy 50
+1:47  cooldown          19574.0  Flodrard (dps) Bestial Wrath
+1:48  cooldown         363916.0  Zelkakorthd (dps) Obsidian Scales
+1:48  cooldown          19236.0  Dunoubreld (healer) Desperate Prayer
+1:48  cooldown            633.0  Beltranusd (dps) Lay on Hands
+1:48  cooldown         109304.0  Brachorhoud (dps) Exhilaration
+1:48  cooldown         109304.0  Fuselnd (dps) Exhilaration
+1:48  cooldown         116849.0  Raereild (healer) Life Cocoon
+1:49  cooldown         414658.0  Kriadrard (dps) Ice Cold
+1:49  cooldown         391054.0  Nahivlelnd (healer) Intercession
+1:59  cooldown           1719.0  Zeithaethd (dps) Recklessness
+2:02  cooldown          31884.0  Nahivlelnd (healer) Avenging Wrath
+2:02  cooldown         102560.0  Thaetharsd (dps) Incarnation: Chosen of Elune
+2:04  cooldown         375087.0  Zelkakorthd (dps) Dragonrage
+2:06  cooldown          10060.0  Dunoubreld (healer) Power Infusion
+2:10  cooldown          31884.0  Shellorrd (dps) Avenging Wrath
+2:10  cooldown          31884.0  Muvlelld (dps) Avenging Wrath
+2:14  cooldown         102342.0  Kraenelld (healer) Ironbark
+2:14  cooldown          19574.0  Nouvialelthd (dps) Bestial Wrath
+2:15  cooldown          19574.0  Riahixd (dps) Bestial Wrath
+2:16  cooldown          19574.0  Fuselnd (dps) Bestial Wrath
+2:17  cooldown          19574.0  Brachorhoud (dps) Bestial Wrath
+2:17  cooldown         472433.0  Dunoubreld (healer) Evangelism
+2:17  cooldown          19574.0  Flodrard (dps) Bestial Wrath
+2:18  cooldown          19574.0  Horechaexd (dps) Bestial Wrath
+2:19  cooldown           1719.0  Horbroumd (dps) Recklessness
+2:23  hungering_pyre       17.0  17 soaker(s), Slithering Flame on 7 player(s)
+2:31  cooldown         370553.0  Zelkakorthd (dps) Tip the Scales
+2:32  cooldown          46585.0  Flodimd (dps) Raise Dead
+2:36  cooldown        1249658.0  Flodimd (dps) Breath of Sindragosa
+2:37  cooldown         279302.0  Flodimd (dps) Frostwyrm's Fury
+2:38  cooldown        1246167.0  Zalamd (dps) The Hunt
+2:38  cooldown         446035.0  Horbroumd (dps) Bladestorm
+2:45  cooldown          19574.0  Nouvialelthd (dps) Bestial Wrath
+2:45  cooldown         365350.0  Kriadrard (dps) Arcane Surge
+2:46  cooldown          19574.0  Riahixd (dps) Bestial Wrath
+2:46  cooldown          19574.0  Fuselnd (dps) Bestial Wrath
+2:47  cooldown          19574.0  Flodrard (dps) Bestial Wrath
+2:48  cooldown          19574.0  Brachorhoud (dps) Bestial Wrath
+2:49  cooldown           1719.0  Zeithaethd (dps) Recklessness
+2:49  cooldown          19574.0  Horechaexd (dps) Bestial Wrath
+2:54  cooldown         107574.0  Hornarbrisd (tank) Avatar
+2:55  hungering_pyre       16.0  16 soaker(s), Slithering Flame on 8 player(s)
+2:55  cooldown         116849.0  Raereild (healer) Life Cocoon
+2:55  cooldown         446035.0  Zeithaethd (dps) Bladestorm
+2:56  cooldown         102342.0  Baehelkd (healer) Ironbark
+2:58  cooldown         357210.0  Zelkakorthd (dps) Deep Breath
+3:06  cooldown         443028.0  Raereild (healer) Celestial Conduit
+3:10  cooldown          31884.0  Shellorrd (dps) Avenging Wrath
+3:10  cooldown          31884.0  Muvlelld (dps) Avenging Wrath
+3:13  cooldown           1719.0  Horbroumd (dps) Recklessness
+3:16  cooldown          19574.0  Riahixd (dps) Bestial Wrath
+3:16  cooldown          19574.0  Nouvialelthd (dps) Bestial Wrath
+3:16  cooldown          19574.0  Fuselnd (dps) Bestial Wrath
+3:18  cooldown          19574.0  Flodrard (dps) Bestial Wrath
+3:19  cooldown          19574.0  Brachorhoud (dps) Bestial Wrath
+3:19  cooldown          19574.0  Horechaexd (dps) Bestial Wrath
+3:37  cooldown          20484.0  Kraenelld (healer) Rebirth
+3:46  cooldown          19574.0  Riahixd (dps) Bestial Wrath
+3:47  cooldown          19574.0  Fuselnd (dps) Bestial Wrath
+3:47  cooldown          19574.0  Nouvialelthd (dps) Bestial Wrath
+3:49  cooldown          19574.0  Flodrard (dps) Bestial Wrath
+3:49  cooldown           1719.0  Zeithaethd (dps) Recklessness
+3:49  cooldown          19574.0  Brachorhoud (dps) Bestial Wrath
+3:49  cooldown          19574.0  Horechaexd (dps) Bestial Wrath
+3:59  stage                50.0  Intermission -> Stage Two at 44.6% health, energy 50
+3:59  cooldown           1719.0  Horbroumd (dps) Recklessness
+4:02  cooldown          31884.0  Nahivlelnd (healer) Avenging Wrath
+4:02  cooldown         102560.0  Thaetharsd (dps) Incarnation: Chosen of Elune
+4:02  cooldown          46585.0  Flodimd (dps) Raise Dead
+4:03  cooldown         107574.0  Hornarbrisd (tank) Avatar
+4:04  cooldown         375087.0  Zelkakorthd (dps) Dragonrage
+4:06  cooldown          10060.0  Dunoubreld (healer) Power Infusion
+4:07  cooldown         102558.0  Vorgufend (tank) Incarnation: Guardian of Ursoc
+4:08  cooldown         446035.0  Horbroumd (dps) Bladestorm
+4:10  cooldown          31884.0  Shellorrd (dps) Avenging Wrath
+4:10  cooldown          31884.0  Muvlelld (dps) Avenging Wrath
+4:11  cooldown         102342.0  Baehelkd (healer) Ironbark
+4:11  cooldown         102342.0  Kraenelld (healer) Ironbark
+4:13  cooldown         116849.0  Raereild (healer) Life Cocoon
+4:16  cooldown         446035.0  Lelkraeld (dps) Bladestorm
+4:16  cooldown         279302.0  Flodimd (dps) Frostwyrm's Fury
+4:16  cooldown        1249658.0  Flodimd (dps) Breath of Sindragosa
+4:16  cooldown          19574.0  Riahixd (dps) Bestial Wrath
+4:17  rite                 10.0  Invoke in Stage Two, energy 5 -> 10
+4:17  cooldown          19574.0  Nouvialelthd (dps) Bestial Wrath
+4:18  cooldown          19574.0  Fuselnd (dps) Bestial Wrath
+4:19  cooldown         365350.0  Kriadrard (dps) Arcane Surge
+4:19  cooldown          19574.0  Flodrard (dps) Bestial Wrath
+4:19  cooldown          19574.0  Brachorhoud (dps) Bestial Wrath
+4:20  cooldown          19574.0  Horechaexd (dps) Bestial Wrath
+4:31  cooldown         370553.0  Zelkakorthd (dps) Tip the Scales
+4:37  cooldown         443028.0  Raereild (healer) Celestial Conduit
+4:45  cooldown            740.0  Baehelkd (healer) Tranquility
+4:45  cooldown           1719.0  Zeithaethd (dps) Recklessness
+4:45  cooldown         472433.0  Dunoubreld (healer) Evangelism
+4:45  cooldown        1246167.0  Zalamd (dps) The Hunt
+4:46  cooldown          19574.0  Riahixd (dps) Bestial Wrath
+4:47  cooldown           1719.0  Horbroumd (dps) Recklessness
+4:47  cooldown          19574.0  Nouvialelthd (dps) Bestial Wrath
+4:48  cooldown          19574.0  Fuselnd (dps) Bestial Wrath
+4:49  cooldown          19574.0  Brachorhoud (dps) Bestial Wrath
+4:49  cooldown          19574.0  Flodrard (dps) Bestial Wrath
+4:50  cooldown          19574.0  Horechaexd (dps) Bestial Wrath
+4:51  cooldown         388615.0  Raereild (healer) Restoral
+4:51  cooldown         446035.0  Zeithaethd (dps) Bladestorm
+4:52  cooldown          33206.0  Dunoubreld (healer) Pain Suppression
+4:53  cooldown            740.0  Kraenelld (healer) Tranquility
+4:57  cooldown          62618.0  Dunoubreld (healer) Power Word: Barrier
+5:00  essence_rend          1.0  dispelled on Flodrard, 35.5 yd from the well
+5:01  cooldown         109304.0  Flodrard (dps) Exhilaration
+5:03  cooldown          31821.0  Nahivlelnd (healer) Aura Mastery
+5:05  rite                 36.0  Invoke in Stage Two, energy 31 -> 36
+5:06  essence_rend          1.0  dispelled on Hizeisd, 11.2 yd from the well
+5:06  essence_rend          1.0  dispelled on Vorgufend, 14.6 yd from the well
+5:09  cooldown         107574.0  Hornarbrisd (tank) Avatar
+5:10  cooldown          31884.0  Shellorrd (dps) Avenging Wrath
+5:10  cooldown          31884.0  Muvlelld (dps) Avenging Wrath
+5:11  essence_rend          1.0  dispelled on Hornarbrisd, 28.8 yd from the well
+5:16  cooldown          19574.0  Riahixd (dps) Bestial Wrath
+5:18  cooldown          19574.0  Nouvialelthd (dps) Bestial Wrath
+5:19  cooldown          48792.0  Flodimd (dps) Icebound Fortitude
+5:19  cooldown          19574.0  Fuselnd (dps) Bestial Wrath
+5:19  cooldown         116849.0  Raereild (healer) Life Cocoon
+5:19  cooldown         363916.0  Zelkakorthd (dps) Obsidian Scales
+5:20  cooldown          19574.0  Flodrard (dps) Bestial Wrath
+5:20  cooldown         109304.0  Horechaexd (dps) Exhilaration
+5:20  cooldown            871.0  Hornarbrisd (tank) Shield Wall
+5:20  cooldown         109304.0  Brachorhoud (dps) Exhilaration
+5:20  cooldown         109304.0  Nouvialelthd (dps) Exhilaration
+5:21  cooldown         102342.0  Baehelkd (healer) Ironbark
+5:21  cooldown          19574.0  Horechaexd (dps) Bestial Wrath
+5:21  cooldown         109304.0  Fuselnd (dps) Exhilaration
+5:21  cooldown          19574.0  Brachorhoud (dps) Bestial Wrath
+5:33  cooldown          46585.0  Flodimd (dps) Raise Dead
+5:36  cooldown         357210.0  Zelkakorthd (dps) Deep Breath
+5:37  rite                 55.0  Invoke in Stage Two, energy 50 -> 55
+5:41  cooldown         102342.0  Kraenelld (healer) Ironbark
+5:43  cooldown         446035.0  Horbroumd (dps) Bladestorm
+5:44  cooldown           1719.0  Zeithaethd (dps) Recklessness
+5:47  cooldown           1719.0  Horbroumd (dps) Recklessness
+5:47  cooldown          19574.0  Riahixd (dps) Bestial Wrath
+5:48  cooldown          19574.0  Nouvialelthd (dps) Bestial Wrath
+5:49  cooldown         279302.0  Flodimd (dps) Frostwyrm's Fury
+5:49  cooldown        1249658.0  Flodimd (dps) Breath of Sindragosa
+5:49  cooldown          19574.0  Fuselnd (dps) Bestial Wrath
+5:50  cooldown          19574.0  Flodrard (dps) Bestial Wrath
+5:52  cooldown          19574.0  Horechaexd (dps) Bestial Wrath
+5:52  cooldown          19574.0  Brachorhoud (dps) Bestial Wrath
+5:52  cooldown         365350.0  Kriadrard (dps) Arcane Surge
+5:54  cooldown         446035.0  Lelkraeld (dps) Bladestorm
+6:02  cooldown          31884.0  Nahivlelnd (healer) Avenging Wrath
+6:02  cooldown         102560.0  Thaetharsd (dps) Incarnation: Chosen of Elune
+6:04  cooldown         375087.0  Zelkakorthd (dps) Dragonrage
+6:06  cooldown          10060.0  Dunoubreld (healer) Power Infusion
+6:07  cooldown         443028.0  Raereild (healer) Celestial Conduit
+6:10  cooldown          31884.0  Shellorrd (dps) Avenging Wrath
+6:10  cooldown          31884.0  Muvlelld (dps) Avenging Wrath
+6:11  cooldown         184364.0  Horbroumd (dps) Enraged Regeneration
+6:11  cooldown         109304.0  Flodrard (dps) Exhilaration
+6:12  cooldown            871.0  Hornarbrisd (tank) Shield Wall
+6:12  cooldown         414658.0  Kriadrard (dps) Ice Cold
+6:12  cooldown         109304.0  Riahixd (dps) Exhilaration
+6:13  cooldown         363916.0  Zelkakorthd (dps) Obsidian Scales
+6:13  cooldown         116849.0  Raereild (healer) Life Cocoon
+6:15  cooldown          61336.0  Vorgufend (tank) Survival Instincts
+6:15  cooldown         107574.0  Hornarbrisd (tank) Avatar
+6:16  cooldown         472433.0  Dunoubreld (healer) Evangelism
+6:18  cooldown          19574.0  Riahixd (dps) Bestial Wrath
+6:19  cooldown          19574.0  Nouvialelthd (dps) Bestial Wrath
+6:20  cooldown          19574.0  Fuselnd (dps) Bestial Wrath
+6:20  essence_rend          1.0  dispelled on Kraenelld, 33.3 yd from the well
+6:21  cooldown         109304.0  Horechaexd (dps) Exhilaration
+6:21  cooldown          19574.0  Flodrard (dps) Bestial Wrath
+6:21  cooldown          61336.0  Vorgufend (tank) Survival Instincts
+6:21  cooldown         109304.0  Nouvialelthd (dps) Exhilaration
+6:22  cooldown          19574.0  Horechaexd (dps) Bestial Wrath
+6:25  rite                 82.0  Invoke in Stage Two, energy 77 -> 82
+6:25  cooldown           1719.0  Horbroumd (dps) Recklessness
+6:25  cooldown           1719.0  Zeithaethd (dps) Recklessness
+6:26  essence_rend          1.0  dispelled on Zelkakorthd, 22.3 yd from the well
+6:26  essence_rend          1.0  dispelled on Nahivlelnd, 23.4 yd from the well
+6:27  cooldown        1246167.0  Zalamd (dps) The Hunt
+6:28  cooldown         446035.0  Zeithaethd (dps) Bladestorm
+6:28  cooldown         109304.0  Fuselnd (dps) Exhilaration
+6:31  cooldown         102342.0  Baehelkd (healer) Ironbark
+6:33  cooldown           6940.0  Nahivlelnd (healer) Blessing of Sacrifice
+6:38  cooldown          33206.0  Dunoubreld (healer) Pain Suppression
+6:39  cooldown            633.0  Hizeisd (dps) Lay on Hands
+6:41  cooldown          97462.0  Horbroumd (dps) Rallying Cry
+6:48  cooldown            871.0  Hornarbrisd (tank) Shield Wall
+6:52  cooldown          19574.0  Horechaexd (dps) Bestial Wrath
+6:57  rite                100.0  Invoke in Stage Two, energy 96 -> 100
+6:57  uncoiled_rage       100.0  Stage Two
+7:02  amani_at_well         3.0  Stage Two
+7:02  rite                100.0  Restless Amani at the well in Stage Two, energy 100 -> 100
+7:04  amani_at_well         3.0  Stage Two
+7:04  rite                100.0  Restless Amani at the well in Stage Two, energy 100 -> 100
+7:04  amani_at_well         3.0  Stage Two
+7:04  rite                100.0  Restless Amani at the well in Stage Two, energy 100 -> 100
+7:06  amani_at_well         3.0  Stage Two
+7:06  rite                100.0  Restless Amani at the well in Stage Two, energy 100 -> 100
+7:06  amani_at_well         3.0  Stage Two
+7:06  rite                100.0  Restless Amani at the well in Stage Two, energy 100 -> 100
+7:13  cooldown         446035.0  Horbroumd (dps) Bladestorm
+7:13  cooldown         391054.0  Hizeisd (dps) Intercession
+7:21  cooldown         109304.0  Horechaexd (dps) Exhilaration
+7:22  cooldown          19574.0  Horechaexd (dps) Bestial Wrath
+7:31  cooldown          19236.0  Dunoubreld (healer) Desperate Prayer
+7:31  cooldown            633.0  Shellorrd (dps) Lay on Hands
+7:31  cooldown         116849.0  Raereild (healer) Life Cocoon
+7:38  cooldown         443028.0  Raereild (healer) Celestial Conduit
+7:41  cooldown         102342.0  Baehelkd (healer) Ironbark
+7:44  amani_at_well         3.0  Stage Two
+7:44  rite                100.0  Restless Amani at the well in Stage Two, energy 100 -> 100
+7:44  cooldown         115203.0  Raereild (healer) Fortifying Brew
+7:45  rite                100.0  Invoke in Stage Two, energy 100 -> 100
+7:45  amani_at_well         3.0  Stage Two
+7:45  rite                100.0  Restless Amani at the well in Stage Two, energy 100 -> 100
+7:45  amani_at_well         3.0  Stage Two
+7:45  rite                100.0  Restless Amani at the well in Stage Two, energy 100 -> 100
+7:48  amani_at_well         3.0  Stage Two
+7:48  rite                100.0  Restless Amani at the well in Stage Two, energy 100 -> 100
+7:51  amani_at_well         3.0  Stage Two
+7:51  rite                100.0  Restless Amani at the well in Stage Two, energy 100 -> 100
+7:58  cooldown         471195.0  Nahivlelnd (healer) Lay on Hands
+
+Encounter note counts
+key               n
+amani_at_well    10
+cooldown        267
+essence_rend     18
+hungering_pyre    2
+rite             26
+stage             3
+uncoiled_rage     1
+
+Targets
+ entry  name                     max_health  health_lost  damage_all  damage_players  players%  all/lost  killed
+259927  Nek'zali the Soulcoiler   223019344    215697838   215697838       215697838     100.0       1.0       0
+263050  Echo of Jawae              42934292     42934292    42934292        42934292     100.0       1.0       1
+263050  Echo of Jawae              42934292     42934292    42934292        42934292     100.0       1.0       1
+259417  Lady Liadrin                1852613       896085    11820627               0       0.0      13.2       0
+261509  Restless Amani              1908191       338263     2194136         2194136     100.0       6.5       0
+261509  Restless Amani              1908191       106376     1911631         1911631     100.0      18.0       0
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191       255568      891631          891631     100.0       3.5       0
+261509  Restless Amani              1908191        59062      630097          630097     100.0      10.7       0
+261509  Restless Amani              1908191       255540      255540          255540     100.0       1.0       0
+261509  Restless Amani              1908191        60693       60693           60693     100.0       1.0       0
+261509  Restless Amani              1908191        54697       54697           54697     100.0       1.0       0
+261509  Restless Amani              1908191         1102        1102            1102     100.0       1.0       0
+261509  Restless Amani              1908191          981         981             981     100.0       1.0       0
+261509  Restless Amani              1908191            0           0               0                           0
+261509  Restless Amani              1908191            0           0               0                           0
+
+check: health lost over the targets 355115946, damage_all 370908714, damage_players 359088087; player damage rows (amount only, absorbs and overkill excluded) 359088087
+
+Reference kill: Warcraft Logs Qd8PDF6ZC7MtLWXG#22 (/home/accoleon/wowmidnight/docs/reference/wcl/3470-raid-finder-nekzali.json)
+kill time 479.2 s against the reference 192.0 s, band 192.0 - 240.0 s (x1.25): not a kill (wipe): no band
+
+Damage taken by ability against the reference (Warcraft Logs' grouping: one row per ability id, every source merged, melee = 1; amount + absorbed; ratio = ours k/s / reference k/s; low < 0.75, high > 1.33)
+spell    ref_spell  ability                   source                                   match        k/s  ref_k/s  ratio  flag                                                        hits  ref_hits  players  ref_players
+1288772  1288772    Soulcoil Rite             Nek'zali the Soulcoiler                  id         139.5    132.9   1.05  ok                                                          3400      1274       25  5+
+1292034  1292034    Possession Barrage        Nek'zali the Soulcoiler                  id         160.3     71.3   2.25  high                                                         848       200       25  5+
+1288554  1288554    Latent Cultist            Nek'zali the Soulcoiler                  id          24.0     58.3   0.41  low (review: missing or weak mechanic, or positioning)       137       128       19  5+
+1294933  1294933    Slithering Flame          Echo of Jawae                            id          11.1     31.2   0.36  low (review: missing or weak mechanic, or positioning)       315       357        8  5+
+1292315  1292315    Uncoiling                 Nek'zali the Soulcoiler                  id          29.8     22.6   1.32  ok                                                          5480      1674       25  5+
+1289855  1289855    Hungering Pyre            Echo of Jawae                            id           8.5     18.6   0.46  low (review: missing or weak mechanic, or positioning)        31        33       17  5+
+1295085  1295085    Soul Transfer             Echo of Jawae                            id           2.9     15.5   0.19  low (review: missing or weak mechanic, or positioning)         6        14        6  5+
+1        1          Melee                     Nek'zali the Soulcoiler, Restless Amani  id           7.7     11.1   0.69  low (review: missing or weak mechanic, or positioning)       171        35       14  3
+1294846  1294846    Anguished Echoes          Nek'zali the Soulcoiler                  id           4.3     10.3   0.42  low (review: missing or weak mechanic, or positioning)        13        13        8  5+
+1307939  1307939    Corpse Blight             Nek'zali the Soulcoiler                  id          16.1      9.1   1.76  high                                                        4060       799       25  5+
+1284109  1284109    Hollowing Strikes         Nek'zali the Soulcoiler                  id           6.0      8.4   0.71  low (review: missing or weak mechanic, or positioning)        84        43        2  2
+1287434  1287434    Essence Rend              Nek'zali the Soulcoiler                  id          13.0      8.1   1.60  high                                                         119        52       18  5+
+1294729  1294729    Corpse Blight             Restless Amani                           id           9.8      6.7   1.47  high                                                         704       200       25  5+
+         210380     Blessing of Dawn          Paladin-Retribution, Paladin-Holy        ref only     0.0      6.0   0.00  missing (review: missing or weak mechanic, or positioning)     0        71        0  2
+32409    32409      Shadow Word: Death        player                                   id           0.6      2.6   0.21  low (review: missing or weak mechanic, or positioning)         8        15        1  1
+1290390  1290390    Soulcoil Well             Nek'zali the Soulcoiler                  id           0.8      2.0   0.42  low (review: missing or weak mechanic, or positioning)        10         9        5  2
+1292899  1292899    Latent Cultist            Nek'zali the Soulcoiler                  id           1.0      1.6   0.60  low (review: missing or weak mechanic, or positioning)         4         2        3  2
+         1309786    Refraction                Mage-Arcane                              ref only     0.0      1.1   0.00  missing (review: missing or weak mechanic, or positioning)     0       157        0  1
+         413924     Stretch Time              Evoker-Devastation                       ref only     0.0      0.6   0.00  missing (review: missing or weak mechanic, or positioning)     0        26        0  1
+         1302265    Omnium Folio              Paladin-Retribution, Evoker-Devastation  ref only     0.0      0.4   0.00  missing (review: missing or weak mechanic, or positioning)     0       100        0  3
+         1292299    Seriously Sharp Seashell  DemonHunter-Devourer, Paladin-Holy       ref only     0.0      0.2   0.00  missing (review: missing or weak mechanic, or positioning)     0        36        0  2
+186439              Shadow Mend               player                                   ours only    9.9      0.0         high                                                         338         0       19
+6940                Blessing of Sacrifice     Nek'zali the Soulcoiler, Restless Amani  ours only    0.3      0.0         high                                                          35         0        1
+         1306593    [DNT] Increase Drumming   Ritual Drummer                           ref only     0.0      0.0         ok                                                             0         0        0  0
+total 445.5 k/s against the reference 418.6 k/s: ratio 1.06 ok (ref_players 5+: Warcraft Logs lists at most 5 targets per ability)
+boss casts whose spell id is no row above (a cast id differs from the id that deals the damage):
+  1285681 Soulcoil Ignition: n 1
+  1293664 Soulcoil Ignition: n 1
+  1284103 Possession Barrage: n 2; the damage row of the same name: 1292034
+  1287533 Gravebound Advance: n 12
+  1295124 Ritual of Awakening: n 1
+  1289902 Soul Transfer: n 2; the damage row of the same name: 1295085
+  1293211 Soul Transfer: n 1; the damage row of the same name: 1295085
+  1292248 Soul Transfer: n 2; the damage row of the same name: 1295085
+  1294742 Hungering Pyre: n 2; the damage row of the same name: 1289855
+  1299673 Invoke: n 1
+
+Raid damage done 781.0 k/s against the reference 1721.2 k/s: ratio 0.45
+by target (ours = damage_players: health removed by players and pets; reference = Warcraft Logs' total)
+ entry  name                     units      M  ref_M  ratio  flag
+259927  Nek'zali the Soulcoiler      1  215.7  223.0   0.97  ok
+263050  Echo of Jawae                2   85.9   85.9   1.00  ok
+261509  Restless Amani              38   57.5   21.6   2.66  high
+259417  Lady Liadrin                 1    0.0    0.0         ok
+
+DPS per spec (median over the spec's players) against the reference kill's same spec
+spec                  n   k/s  ref_n  ref_k/s  ratio  flag
+Warrior-Fury          2  69.3      2     71.0   0.98  ok
+Mage-Arcane           1  58.4      1    135.1   0.43  low
+DemonHunter-Devourer  1  53.3      1    288.7   0.18  low
+Hunter-BeastMastery   6  40.8      6    105.1   0.39  low
+Druid-Guardian        1  30.7      1     53.6   0.57  low
+Evoker-Devastation    1  30.3      1     65.4   0.46  low
+Paladin-Retribution   4  29.5      4     58.9   0.50  low
+Warrior-Arms          1  22.5      1      5.4   4.15  high
+Druid-Balance         1  21.8      1     58.0   0.38  low
+Warrior-Protection    1  15.9      1     27.6   0.58  low
+DeathKnight-Frost     1  13.9      1     52.5   0.26  low
+Monk-Mistweaver       1   6.3      1     10.2   0.62  low
+Priest-Discipline     1   5.4      1     23.7   0.23  low
+Paladin-Holy          1   3.6      1      3.3   1.10  ok
+Druid-Restoration     2   1.3      1      1.9   0.70  low
+
+Raid totals against the reference (k/s: ours over 479.2 s, the reference over 192.0 s)
+metric    k/s  ref_k/s  ratio  flag
+DPS     781.0   1721.2   0.45  low
+HPS     409.8    419.1   0.98
+DTPS    445.5    418.6   1.06
+median item level: ours 294.7, reference 294.0
+
+Per role: players and summed k/s (DPS damage done, HPS healing done, DTPS damage taken)
+role     n  ref_n    dps  ref_dps  ratio    hps  ref_hps  ratio   dtps  ref_dtps  ratio  flags
+tank     2      2   46.6     81.2   0.57    9.2     21.4   0.43   36.3      43.7   0.83  dps low, hps low
+healer   5      5   18.0     39.1   0.46  338.9    329.4   1.03  102.8      82.5   1.25  dps low
+dps     18     18  716.3   1601.0   0.45   61.8     68.3   0.91  306.4     292.4   1.05  dps low
+
+Per spec: players and median k/s per player
+spec                  role    n  ref_n   dps  ref_dps  ratio   hps  ref_hps  ratio  dtps  ref_dtps  ratio
+Druid-Guardian        tank    1      1  30.7     53.6   0.57   6.6     15.5   0.43  20.6      28.5   0.72
+Warrior-Protection    tank    1      1  15.9     27.6   0.58   2.5      5.9   0.43  15.7      15.2   1.03
+Druid-Restoration     healer  2      2   1.3      0.9   1.40  41.5     55.1   0.75  16.8      14.2   1.18
+Monk-Mistweaver       healer  1      1   6.3     10.2   0.62  83.6     56.0   1.49  20.6      20.4   1.01
+Paladin-Holy          healer  1      1   3.6      3.3   1.10  85.2     55.0   1.55  25.7      17.7   1.45
+Priest-Discipline     healer  1      1   5.4     23.7   0.23  87.1    108.1   0.81  23.0      16.0   1.43
+DeathKnight-Frost     dps     1      1  13.9     52.5   0.26   4.4      4.3   1.00  15.1      19.1   0.79
+DemonHunter-Devourer  dps     1      1  53.3    288.7   0.18   9.0     10.8   0.83  18.7      13.9   1.35
+Druid-Balance         dps     1      1  21.8     58.0   0.38   1.2      1.0   1.11  12.6      13.7   0.92
+Evoker-Devastation    dps     1      1  30.3     65.4   0.46   0.0      2.8   0.00  14.0      17.9   0.78
+Hunter-BeastMastery   dps     6      6  40.8    105.1   0.39   2.1      2.1   1.03  15.4      13.9   1.11
+Mage-Arcane           dps     1      1  58.4    135.1   0.43   1.8      2.1   0.86  18.5      11.7   1.58
+Paladin-Retribution   dps     4      4  29.5     58.9   0.50   6.2      5.6   1.10  19.5      16.1   1.21
+Warrior-Arms          dps     1      1  22.5      5.4   4.15   1.2      1.2   1.04  13.7      25.0   0.55
+Warrior-Fury          dps     2      2  69.3     71.0   0.98   1.8      5.4   0.33  20.2      19.1   1.06
+
+Cooldowns used per spec: casts of spells with a DB2 cooldown of 60 s or more, summed over the spec's players
+spec                  n  ref_n  ours                                                                                                                            reference
+Druid-Guardian        1      1  Lunar Beam 230, Barkskin 7, Incarnation: Guardian of Ursoc 2, Survival Instincts 2                                              Lunar Beam 10, Barkskin 3, Stampeding Roar 2, Empowering Venom 1, Incarnation: Guardian of Ursoc 1
+Warrior-Protection    1      1  Avatar 6, Shield Wall 4                                                                                                         Shield Wall 2
+Druid-Restoration     2      2  Ironbark 11, Barkskin 5, Tranquility 4, Rebirth 1                                                                               Convoke the Spirits 3, Nature's Swiftness 3, Soulcoiler Ritual Vessel 1, Tranquility 1
+Monk-Mistweaver       1      1  Life Cocoon 7, Celestial Conduit 6, Restoral 2, Fortifying Brew 1                                                               Celestial Conduit 2, Invoke Yu'lon, the Jade Serpent 2, Touch of Death 1
+Paladin-Holy          1      1  Divine Toll 13, Avenging Wrath 4, Divine Protection 3, Aura Mastery 2, Lay on Hands 2, Blessing of Sacrifice 1, Intercession 1  Divine Toll 6, Aura Mastery 2, Avenging Wrath 1, Light's Judgment 1
+Priest-Discipline     1      1  Evangelism 4, Pain Suppression 4, Power Infusion 4, Desperate Prayer 2, Power Word: Barrier 2                                   Power Infusion 2, Evangelism 1
+DeathKnight-Frost     1      1  Breath of Sindragosa 4, Frostwyrm's Fury 4, Raise Dead 4, Icebound Fortitude 2                                                  Frostwyrm's Fury 6, Raise Dead 2, Breath of Sindragosa 1
+DemonHunter-Devourer  1      1  Soul Immolation 111, The Hunt 5, Blur 2                                                                                         Predator's Wake 7, Soul Immolation 5, The Hunt 2, Liquid Luster 1
+Druid-Balance         1      1  Fury of Elune 9, Incarnation: Chosen of Elune 4, Barkskin 3                                                                     Fury of Elune 7, Incarnation: Chosen of Elune 2
+Evoker-Devastation    1      1  Dragonrage 4, Obsidian Scales 4, Deep Breath 3, Tip the Scales 3                                                                Deep Breath 3, Dragonrage 1, Tip the Scales 1
+Hunter-BeastMastery   6      6  Bestial Wrath 79, Intimidation 32, Exhilaration 21                                                                              Bestial Wrath 37, Aspect of the Cheetah 5, Exhilaration 4, Voracious Heart of Ula'tek 4, Survival of the Fittest 3, Darkflight 2, Font of Venomous Rage 1, Intimidation 1
+Mage-Arcane           1      1  Arcane Surge 4, Ice Cold 2, Time Warp 1                                                                                         Arcane Surge 2, Time Warp 1
+Paladin-Retribution   4      4  Divine Toll 37, Execution Sentence 21, Avenging Wrath 14, Lay on Hands 4, Intercession 1                                        Divine Toll 17, Execution Sentence 11, Avenging Wrath 8, Divine Protection 3, Seed of the Devouring Wild 3, Blessing of Protection 1, Blinding Light 1, Noxious Venom Gland 1
+Warrior-Arms          1      1  Bladestorm 3                                                                                                                    Bladestorm 2
+Warrior-Fury          2      2  Recklessness 17, Bladestorm 9, Enraged Regeneration 2, Rallying Cry 1                                                           Bladestorm 8, Recklessness 5, Tattered Amani War Banner 2
+
+Each bot against its own reference player (stage files: stacks/active/i1716d/stage/nekzali-ref2-d.stage)
+
+Vorgufend  Druid-Guardian  against Druid-Guardian 1  (item level 330.7 / 330.0)
+  reference stats: Agility 2588, crit 762, haste 1513, mastery 363, versatility 257
+  our stats: encounter 6, primary Agility, primary_value 2496, crit 749, haste 1367, mastery 407, versatility 368, stamina 68919, item_level 330.7
+  active 338.5 s / 191.6 s   damage 30.7 / 53.6 k/s   healing 6.6 / 15.5 k/s   (ours / reference)
+ability             kind     casts  ref_casts  per_cast  ref_per_cast  ratio  share%  flag
+After the Wildfire  healing      0          0                                   33.8  missing     <<
+Moonfire            damage      26         95     62212         28628    2.2    31.9  casts low   <<
+Thrash              damage      85         26     63886        104576    0.6    31.9  casts high  <<
+Nature's Guardian   healing      0          0                                   25.5  missing     <<
+Ursoc's Fury        healing    122          0      9280                         20.8
+Lunar Beam          damage     230          5     10197        219288    0.0    12.9  casts high  <<
+Mangle              damage      62         31     33209         35039    0.9    12.7  casts high  <<
+Melee               damage       0          0                                   10.7
+Matted Fur          healing      0          0                                   10.1
+Lunar Beam          healing    230         10      4524         24767    0.2     9.9  casts high  <<
+  cooldown casts (ours / reference): Lunar Beam 230/10, Barkskin 7/3, Stampeding Roar 0/2 MISSING, Empowering Venom 0/1 MISSING, Incarnation: Guardian of Ursoc 2/1, Survival Instincts 2/0
+
+Hornarbrisd  Warrior-Protection  against Warrior-Protection 1  (item level 293.4 / 293.0)
+  reference stats: Strength 2200, crit 795, haste 590, mastery 432, versatility 451
+  our stats: encounter 6, primary Strength, primary_value 2176, crit 860, haste 498, mastery 412, versatility 508, stamina 49865, item_level 293.4
+  active 312.6 s / 190.3 s   damage 15.9 / 27.6 k/s   healing 2.5 / 5.9 k/s   (ours / reference)
+ability             kind     casts  ref_casts  per_cast  ref_per_cast  ratio  share%  flag
+Ignore Pain         healing     23          6     41454         89092    0.5    46.9  casts high    <<
+Shield Slam         damage      40         39     27777         36087    0.8    36.9
+Thunder Clap        damage      19         18     22902         44188    0.5    20.9  per-cast low  <<
+Indomitable         healing      0          0                                   17.0  missing       <<
+Pain and Gain       healing      0          0                                   16.4
+Devastator          damage       0          0                                   16.0
+Lightning Strike    damage       0          0                                   13.2
+Revenge             damage     118         31     21545         16107    1.3    13.1  casts high    <<
+Leech               healing      0          0                                   11.6  missing       <<
+Fueled by Violence  healing      0          0                                    8.1  missing       <<
+  cooldown casts (ours / reference): Shield Wall 4/2, Avatar 6/0
+
+Baehelkd  Druid-Restoration  against Druid-Restoration 1  (item level 328.9 / 328.0)
+  reference stats: Intellect 3368, crit 329, haste 1431, mastery 1036, versatility 200
+  our stats: encounter 6, primary Intellect, primary_value 3312, crit 240, haste 1320, mastery 1127, versatility 306, stamina 44801, item_level 328.9
+  active 281.5 s / 190.1 s   damage 1.8 / 1.9 k/s   healing 55.1 / 83.0 k/s   (ours / reference)
+ability           kind     casts  ref_casts  per_cast  ref_per_cast  ratio  share%  flag
+Wrath             damage       0          0                                   59.8  missing     <<
+Moonfire          damage      35          0     24467                         40.2
+Regrowth          healing    112         27     78922        125363    0.6    31.0  casts high  <<
+Rejuvenation      healing     33         38     80767         78407    1.0    27.3
+Wild Growth       healing     16          9    292099        297160    1.0    24.5  casts high  <<
+Symbiotic Blooms  healing      0          0                                    8.9  missing     <<
+Everbloom         healing      0          0                                    8.4  missing     <<
+Tranquility       healing      2          0   1654031                          0.0
+Efflorescence     healing    158          0     13130                          0.0
+Swiftmend         healing     27          0     61072                          0.0
+  cooldown casts (ours / reference): Convoke the Spirits 0/3 MISSING, Nature's Swiftness 0/2 MISSING, Soulcoiler Ritual Vessel 0/1 MISSING, Barkskin 3/0, Ironbark 7/0, Tranquility 2/0
+
+Kraenelld  Druid-Restoration  against Druid-Restoration 2  (item level 263.0 / 263.0)
+  reference stats: Intellect 1986, crit 0, haste 423, mastery 477, versatility 1103
+  our stats: encounter 6, primary Intellect, primary_value 2319, crit 0, haste 423, mastery 477, versatility 1103, stamina 25747, item_level 263
+  active 310.2 s / 190.4 s   damage 0.8 / 0.0 k/s   healing 27.8 / 27.3 k/s   (ours / reference)
+ability        kind     casts  ref_casts  per_cast  ref_per_cast  ratio  share%  flag
+Wild Growth    healing     23         12    142546        105467    1.4    30.1  casts high  <<
+Tranquility    healing      2          6    830356        187893    4.4    26.8  casts low   <<
+Rejuvenation   healing     86         69     27273         16252    1.7    26.7  casts high  <<
+Regrowth       healing     46         10     31216         40619    0.8     9.7  casts high  <<
+Omnium Folio   healing      0          0                                    6.6  missing     <<
+Efflorescence  healing    160          0      8773                          0.0
+Ysera's Gift   healing      0          0                                    0.0
+Swiftmend      healing     14          0     54663                          0.0
+Lifebloom      healing     21          0     29316                          0.0
+Sunfire        damage      31          0     12937                            0
+  cooldown casts (ours / reference): Nature's Swiftness 0/1 MISSING, Tranquility 2/1, Barkskin 2/0, Ironbark 4/0, Rebirth 1/0
+
+Raereild  Monk-Mistweaver  against Monk-Mistweaver 1  (item level 294.7 / 294.0)
+  reference stats: Intellect 2533, crit 680, haste 681, mastery 792, versatility 191
+  our stats: encounter 6, primary Intellect, primary_value 2531, crit 1144, haste 468, mastery 765, versatility 125, stamina 30581, item_level 294.7
+  active 328.0 s / 189.0 s   damage 6.3 / 10.2 k/s   healing 83.6 / 56.0 k/s   (ours / reference)
+ability                          kind     casts  ref_casts  per_cast  ref_per_cast  ratio  share%  flag
+Rushing Wind Kick                damage      56         20     25219         40449    0.6    46.1  casts high  <<
+Renewing Mist                    healing     58         28     66109        100546    0.7    37.9  casts high  <<
+Rushing Wind Kick                healing     56         20         0         74664    0.0    20.1  casts high  <<
+Blackout Kick                    damage       0         29                   11282           18.6  missing     <<
+Enveloping Mist                  healing     34          3     92754        363754    0.3    14.7  casts high  <<
+Celestial Conduit                damage       6          2    121761        124865    1.0    14.2
+Invoke Yu'lon, the Jade Serpent  healing      0          2                  515881           13.9  missing     <<
+Celestial Conduit                healing      6          2    864662        497723    1.7    13.4
+Touch of Death                   damage       0          1                  214060           12.2  missing     <<
+Melee                            damage       0          0                                    8.8
+  cooldown casts (ours / reference): Celestial Conduit 6/2, Invoke Yu'lon, the Jade Serpent 0/2 MISSING, Touch of Death 0/1 MISSING, Fortifying Brew 1/0, Life Cocoon 7/0, Restoral 2/0
+
+Dunoubreld  Priest-Discipline  against Priest-Discipline 1  (item level 317.7 / 317.0)
+  reference stats: Intellect 3362, crit 380, haste 855, mastery 1247, versatility 361
+  our stats: encounter 6, primary Intellect, primary_value 3272, crit 498, haste 744, mastery 1218, versatility 361, stamina 41197, item_level 317.7
+  active 346.8 s / 189.7 s   damage 5.4 / 23.7 k/s   healing 87.1 / 108.1 k/s   (ours / reference)
+ability            kind     casts  ref_casts  per_cast  ref_per_cast  ratio  share%  flag
+Penance            damage      63         33     17089         59297    0.3    47.4  casts high     <<
+Void Shield        healing     27         20    199124        391908    0.5    43.8  casts high     <<
+Atonement          healing    705          0      4509                         31.7
+Void Shield        damage      27         20         0         34584    0.0    16.8  casts high     <<
+Smite              damage      43         51     16520         12988    1.3    16.1  per-cast high  <<
+Piety              healing      0          0                                   11.5  missing        <<
+Shadow Word: Pain  damage      16          6     24416         69362    0.4    10.1  casts high     <<
+Mind Blast         damage      11         12     21032         33252    0.6     9.7  per-cast low   <<
+Penance            healing     63         33     70133         42697    1.6     7.9  casts high     <<
+Divine Aegis       healing    111          0     36487                          5.2
+  cooldown casts (ours / reference): Power Infusion 4/2, Evangelism 4/1, Desperate Prayer 2/0, Pain Suppression 4/0, Power Word: Barrier 2/0
+
+Nahivlelnd  Paladin-Holy  against Paladin-Holy 1  (item level 294.0 / 294.0)
+  reference stats: Intellect 2906, crit 526, haste 892, mastery 808, versatility 204
+  our stats: encounter 6, primary Intellect, primary_value 2577, crit 651, haste 706, mastery 879, versatility 204, stamina 32555, item_level 294
+  active 387.1 s / 191.6 s   damage 3.6 / 3.3 k/s   healing 85.2 / 55.0 k/s   (ours / reference)
+ability               kind     casts  ref_casts  per_cast  ref_per_cast  ratio  share%  flag
+Judgment              damage      25         11     26650         28978    0.9    51.1  casts high  <<
+Holy Shock            healing     68         45    127910         71228    1.8    34.6  casts high  <<
+Light of Dawn         healing     87         20    127723        133656    1.0    28.9  casts high  <<
+Holy Shock            damage      68         45     13206          3187    4.1    23.0  casts high  <<
+Sun's Avatar          damage       0          0                                   22.1  missing     <<
+Beacon of Light       healing      0          0                                   17.5
+Beacon of the Savior  healing      0          0                                   14.2
+Judgment              healing     25         11         0         40978    0.0     4.9  casts high  <<
+Light's Judgment      damage       0          1                   13776            2.2  missing     <<
+Omnium Folio          damage       0          0                                    1.5  missing     <<
+  cooldown casts (ours / reference): Divine Toll 13/6, Aura Mastery 2/2, Avenging Wrath 4/1, Light's Judgment 0/1 MISSING, Blessing of Sacrifice 1/0, Divine Protection 3/0, Intercession 1/0, Lay on Hands 2/0
+
+Flodimd  DeathKnight-Frost  against DeathKnight-Frost 1  (item level 275.9 / 275.0)
+  reference stats: Strength 1868, crit 786, haste 171, mastery 178, versatility 668
+  our stats: encounter 6, primary Strength, primary_value 1874, crit 706, haste 156, mastery 373, versatility 536, stamina 28408, item_level 275.9
+  active 256.1 s / 191.0 s   damage 13.9 / 52.5 k/s   healing 4.4 / 4.3 k/s   (ours / reference)
+ability              kind     casts  ref_casts  per_cast  ref_per_cast  ratio  share%  flag
+Frost Shield         healing      0          0                                   88.2
+Obliterate           damage      91         43     24709         54462    0.5    37.1  casts high  <<
+Reaper's Mark        damage       7          5     45534        225723    0.2    17.9  casts high  <<
+Melee                damage       0          0                                   17.5
+Exterminate          damage       0         12                   76468           14.5  missing     <<
+Howling Blast        damage      42         23     16473         35706    0.5    13.0  casts high  <<
+Leech                healing      0          0                                   11.8  missing     <<
+Frost Fever          damage      45          0     23170                          0.0
+Death Strike         healing     13          0     76170                          0.0
+Empower Rune Weapon  damage      18          0     14785                          0.0
+  cooldown casts (ours / reference): Frostwyrm's Fury 4/6, Raise Dead 4/2, Breath of Sindragosa 4/1, Icebound Fortitude 2/0
+
+Muvlelld  Paladin-Retribution  against Paladin-Retribution 3  (item level 277.3 / 277.0)
+  reference stats: Strength 1750, crit 491, haste 825, mastery 378, versatility 593
+  our stats: encounter 6, primary Strength, primary_value 1752, crit 509, haste 809, mastery 343, versatility 615, stamina 28631, item_level 277.3
+  active 337.7 s / 189.6 s   damage 29.4 / 54.7 k/s   healing 6.3 / 5.1 k/s   (ours / reference)
+ability             kind     casts  ref_casts  per_cast  ref_per_cast  ratio  share%  flag
+Sacrosanct Crusade  healing      0         10                   51749           53.1
+Final Verdict       damage      93         45     40437         44110    0.9    28.5  casts high  <<
+Word of Glory       healing      9          1    123608        218179    0.6    22.4
+Brought to Light    healing      0          0                                   21.8
+Blade of Justice    damage      51         26     15007         57952    0.3    21.7  casts high  <<
+Hammer of Light     damage      10         11    107552        133035    0.8    21.0
+Melee               damage       0          0                                   15.1
+Templar Strike      damage       0         19                   50085           13.7  missing     <<
+Leech               healing      0          0                                    2.6  missing     <<
+Hammer of Wrath     damage      43          0     37184                          0.0
+  cooldown casts (ours / reference): Avenging Wrath 7/4, Divine Toll 13/4, Execution Sentence 7/3, Lay on Hands 1/0
+
+Brachorhoud  Hunter-BeastMastery  against Hunter-BeastMastery 4  (item level 283.5 / 283.0)
+  reference stats: Agility 1836, crit 550, haste 665, mastery 763, versatility 324
+  our stats: encounter 6, primary Agility, primary_value 1832, crit 492, haste 550, mastery 933, versatility 324, stamina 27433, item_level 283.5
+  active 284.1 s / 190.8 s   damage 27.6 / 87.6 k/s   healing 1.6 / 2.0 k/s   (ours / reference)
+ability                kind     casts  ref_casts  per_cast  ref_per_cast  ratio  share%  flag
+Leech                  healing      0          0                                  100.0  missing       <<
+Kill Command           damage      61         53     17267         51095    0.3    28.3  per-cast low  <<
+Barbed Shot            damage      45         29     83614         75833    1.1    23.0  casts high    <<
+Bloodshed              damage       0          0                                   20.4
+Font of Venomous Rage  damage       0          1                 1351029           14.1  missing       <<
+Auto Shot              damage       3          0    779330                         14.1
+Cobra Shot             damage      59          0     23697                          0.0
+Claw                   damage       0          0                                    0.0
+Wild Thrash            damage      38          0     15929                          0.0
+Stomp                  damage       0          0                                    0.0
+  cooldown casts (ours / reference): Bestial Wrath 12/7, Survival of the Fittest 0/2 MISSING, Font of Venomous Rage 0/1 MISSING, Intimidation 5/1, Exhilaration 3/0
+
+Kriadrard  Mage-Arcane  against Mage-Arcane 1  (item level 312.1 / 312.0)
+  reference stats: Intellect 3967, crit 602, haste 876, mastery 1215, versatility 239
+  our stats: encounter 6, primary Intellect, primary_value 3060, crit 432, haste 832, mastery 1149, versatility 303, stamina 36658, item_level 312.1
+  active 399.3 s / 190.8 s   damage 58.4 / 135.1 k/s   healing 1.8 / 2.1 k/s   (ours / reference)
+ability            kind     casts  ref_casts  per_cast  ref_per_cast  ratio  share%  flag
+Leech              healing      0          0                                   80.2  missing     <<
+Arcane Missiles    damage      46         40    179698        196035    0.9    35.4
+Arcane Barrage     damage      92         34     61469        163029    0.4    25.0  casts high  <<
+Prismatic Bolt     damage      26         13    280323        372480    0.8    21.9  casts high  <<
+Prismatic Barrier  healing     14          1         0         62406    0.0    15.2
+Arcane Blast       damage      37         29     56833         78191    0.7    10.2  casts high  <<
+Touch of the Magi  damage       7          4    226021        410191    0.6     7.4  casts high  <<
+Omnium Folio       healing      0          0                                    4.6  missing     <<
+Arcane Orb         damage      19          0     78445                          0.0
+Ice Cold           healing      2          0    439890                          0.0
+  cooldown casts (ours / reference): Arcane Surge 4/2, Time Warp 1/1, Ice Cold 2/0
+
+Hizeisd  Paladin-Retribution  against Paladin-Retribution 4  (item level 275.0 / 275.0)
+  reference stats: Strength 1858, crit 751, haste 530, mastery 552, versatility 494
+  our stats: encounter 6, primary Strength, primary_value 1860, crit 736, haste 518, mastery 541, versatility 484, stamina 28248, item_level 275
+  active 333.2 s / 189.3 s   damage 29.6 / 49.4 k/s   healing 6.0 / 6.2 k/s   (ours / reference)
+ability              kind     casts  ref_casts  per_cast  ref_per_cast  ratio  share%  flag
+Sacrosanct Crusade   healing      0          8                   74339           50.9
+Final Verdict        damage     107         52     40209         36983    1.1    31.3  casts high  <<
+Lightbearer          healing      0          0                                   30.5  missing     <<
+Blade of Justice     damage      59         25     16724         53078    0.3    21.6  casts high  <<
+Empyrean Hammer      damage       0         13                   87144           18.4
+Hammer of Light      damage      11          9    134659        106516    1.3    15.6  casts high  <<
+Crusading Strikes    damage     172         74     10745         10880    1.0    13.1  casts high  <<
+Word of Glory        healing     12          0    111384                          7.0
+Shield of Vengeance  healing      0          0                                    6.7  missing     <<
+Omnium Folio         healing      0          0                                    4.9  missing     <<
+  cooldown casts (ours / reference): Divine Toll 12/5, Divine Protection 0/2 MISSING, Blinding Light 0/1 MISSING, Intercession 1/0, Lay on Hands 1/0
+
+Zalamd  DemonHunter-Devourer  against DemonHunter-Devourer 1  (item level 334.8 / 334.0)
+  reference stats: Intellect 4363, crit 752, haste 1161, mastery 1129, versatility 105
+  our stats: encounter 6, primary Intellect, primary_value 4208, crit 1108, haste 745, mastery 1081, versatility 193, stamina 45321, item_level 334.8
+  active 332.1 s / 191.6 s   damage 53.3 / 288.7 k/s   healing 9.0 / 10.8 k/s   (ours / reference)
+ability             kind     casts  ref_casts  per_cast  ref_per_cast  ratio  share%  flag
+Leech               healing      0          0                                   55.2  missing     <<
+Eradicate           damage      70          0     67172                         30.6
+Consume Soul        healing    147          0     13364                         29.3
+Collapsing Star     damage       4          8    229300        754694    0.3    18.7  casts low   <<
+Void Ray            damage     756         20      6614        300100    0.0    18.6  casts high  <<
+The Hunt            damage       5          2    260954       2919172    0.1    18.1
+Cull                damage       0         13                  351323           14.1  missing     <<
+Soul Immolation     healing    111          5     21048         31114    0.7     7.5  casts high  <<
+First In, Last Out  healing      0          0                                    4.5  missing     <<
+Omnium Folio        healing      0          0                                    3.5  missing     <<
+  cooldown casts (ours / reference): Predator's Wake 0/7 MISSING, Soul Immolation 111/5, The Hunt 5/2, Liquid Luster 0/1 MISSING, Blur 2/0
+
+Nouvialelthd  Hunter-BeastMastery  against Hunter-BeastMastery 1  (item level 322.3 / 322.0)
+  reference stats: Agility 2450, crit 866, haste 357, mastery 1442, versatility 282
+  our stats: encounter 6, primary Agility, primary_value 2318, crit 672, haste 679, mastery 1254, versatility 331, stamina 40471, item_level 322.3
+  active 289.1 s / 191.3 s   damage 50.2 / 164.9 k/s   healing 3.1 / 1.4 k/s   (ours / reference)
+ability       kind     casts  ref_casts  per_cast  ref_per_cast  ratio  share%  flag
+Leech         healing      0          0                                   79.2  missing       <<
+Kill Command  damage      65         55     27652         97251    0.3    27.5  per-cast low  <<
+Barbed Shot   damage      46         32    186958        159106    1.2    26.2  casts high    <<
+Cobra Shot    damage      58         47     46964         75647    0.6    18.3  casts high    <<
+Bloodshed     damage       0          0                                   15.7
+Exhilaration  healing      4          1    267108         41010    6.5    15.5
+Stomp         damage       0          0                                   12.4
+Omnium Folio  healing      0          0                                    5.2  missing       <<
+Auto Shot     damage       8          0    413681                          0.0
+Bite          damage       0          0                                    0.0
+  cooldown casts (ours / reference): Bestial Wrath 13/7, Voracious Heart of Ula'tek 0/2 MISSING, Aspect of the Cheetah 0/1 MISSING, Exhilaration 4/1, Intimidation 5/0
+  received Power Infusion: reference 2x, 30 s from Priest-Discipline 1; ours 0x, 0 s from - MISSING
+
+Flodrard  Hunter-BeastMastery  against Hunter-BeastMastery 6  (item level 273.8 / 273.0)
+  reference stats: Agility 1713, crit 620, haste 608, mastery 504, versatility 405
+  our stats: encounter 6, primary Agility, primary_value 1661, crit 396, haste 781, mastery 669, versatility 283, stamina 25580, item_level 273.8
+  active 255.7 s / 175.9 s   damage 23.2 / 53.2 k/s   healing 1.9 / 2.3 k/s   (ours / reference)
+ability                  kind     casts  ref_casts  per_cast  ref_per_cast  ratio  share%  flag
+Exhilaration             healing      4          3    168828        116803    1.4    78.5  casts high  <<
+Kill Command             damage      59         37     14778         45618    0.3    27.1  casts high  <<
+Tangle of Vibrant Vines  healing      0          0                                   21.5  missing     <<
+Barbed Shot              damage      40         15     77123         84976    0.9    20.4  casts high  <<
+Bloodshed                damage       0          0                                   20.1
+Auto Shot                damage       5          0    371306                         18.9
+Cobra Shot               damage      55         27     21573         31141    0.7    13.5  casts high  <<
+Leech                    healing      0          0                                    0.1
+Claw                     damage       0          0                                    0.0
+Stomp                    damage       0          0                                    0.0
+  cooldown casts (ours / reference): Bestial Wrath 13/6, Exhilaration 4/3, Aspect of the Cheetah 0/1 MISSING, Intimidation 5/0
+
+Riahixd  Hunter-BeastMastery  against Hunter-BeastMastery 3  (item level 323.3 / 323.0)
+  reference stats: Agility 2618, crit 954, haste 1040, mastery 826, versatility 0
+  our stats: encounter 6, primary Agility, primary_value 2516, crit 754, haste 1199, mastery 765, versatility 90, stamina 40554, item_level 323.3
+  active 308.1 s / 189.9 s   damage 48.4 / 122.6 k/s   healing 1.6 / 2.2 k/s   (ours / reference)
+ability        kind     casts  ref_casts  per_cast  ref_per_cast  ratio  share%  flag
+Leech          healing      0          0                                  100.0  missing     <<
+Kill Command   damage      71         55     27350         96834    0.3    32.7  casts high  <<
+Barbed Shot    damage      52         31    160960        124632    1.3    23.7  casts high  <<
+Cobra Shot     damage      68         50     36396         59946    0.6    18.4  casts high  <<
+Auto Shot      damage       9          0    422832                         14.7
+Bloodshed      damage       0          0                                   10.6
+Stomp          damage       0          0                                    0.0
+Bestial Wrath  damage      13          0     65703                          0.0
+Wild Thrash    damage      43          0     18639                          0.0
+Claw           damage       0          0                                    0.0
+  cooldown casts (ours / reference): Bestial Wrath 13/6, Darkflight 0/2 MISSING, Aspect of the Cheetah 0/1 MISSING, Exhilaration 2/0, Intimidation 5/0
+
+Shellorrd  Paladin-Retribution  against Paladin-Retribution 1  (item level 322.3 / 322.0)
+  reference stats: Strength 2648, crit 781, haste 898, mastery 887, versatility 231
+  our stats: encounter 6, primary Strength, primary_value 2513, crit 955, haste 923, mastery 881, versatility 39, stamina 44425, item_level 322.3
+  active 317.9 s / 189.0 s   damage 58.0 / 63.9 k/s   healing 8.6 / 3.2 k/s   (ours / reference)
+ability            kind     casts  ref_casts  per_cast  ref_per_cast  ratio  share%  flag
+Lightbearer        healing      0          0                                   86.8  missing     <<
+Blade of Justice   damage      67         28     24432        124825    0.2    41.1  casts high  <<
+Crusading Strikes  damage     169         89     15977         16727    1.0    17.5  casts high  <<
+Hammer of Wrath    damage      37         16     70810         90336    0.8    17.0  casts high  <<
+Guillotine         damage       0          0                                   14.6  missing     <<
+Omnium Folio       healing      0          0                                   13.2  missing     <<
+Wake of Ashes      damage      13          7     81120        118685    0.7     9.8  casts high  <<
+Final Verdict      damage     107          0     59932                          0.0
+Dawnlight          damage       0          0                                    0.0
+Divine Arbiter     damage       0          0                                    0.0
+  cooldown casts (ours / reference): Avenging Wrath 7/4, Divine Toll 6/4, Execution Sentence 7/4, Lay on Hands 1/0
+
+Lelkraeld  Warrior-Arms  against Warrior-Arms 1  (item level 261.6 / 261.0)
+  reference stats: Strength 1851, crit 721, haste 576, mastery 278, versatility 311
+  our stats: encounter 6, primary Strength, primary_value 1904, crit 721, haste 575, mastery 278, versatility 311, stamina 25277, item_level 261.6
+  active 242.2 s / 102.7 s   damage 22.5 / 5.4 k/s   healing 1.2 / 1.2 k/s   (ours / reference)
+ability                  kind     casts  ref_casts  per_cast  ref_per_cast  ratio  share%  flag
+Pain and Gain            healing      0          0                                   63.7  missing     <<
+Bladestorm               damage       3          2    182501        155786    1.2    32.6
+Melee                    damage       0          0                                   28.1
+Mortal Strike            damage      45          5     36554         32759    1.1    17.2  casts high  <<
+Rend                     damage       0          6                   22333           14.0  missing     <<
+Fueled by Violence       healing      0          0                                   13.1
+Holy Retributor's Order  healing      0          0                                   12.4  missing     <<
+Omnium Folio             damage       0          0                                    8.1  missing     <<
+Second Wind              healing      0          0                                    6.5
+Leech                    healing      0          0                                    4.3  missing     <<
+  cooldown casts (ours / reference): Bladestorm 3/2
+
+Zelkakorthd  Evoker-Devastation  against Evoker-Devastation 1  (item level 318.9 / 318.0)
+  reference stats: Intellect 3113, crit 867, haste 397, mastery 834, versatility 675
+  our stats: encounter 6, primary Intellect, primary_value 3113, crit 839, haste 401, mastery 777, versatility 669, stamina 42437, item_level 318.9
+  active 278.0 s / 172.8 s   damage 30.3 / 65.4 k/s   healing 0.0 / 2.8 k/s   (ours / reference)
+ability          kind     casts  ref_casts  per_cast  ref_per_cast  ratio  share%  flag
+Disintegrate     damage      44         25    142606        237340    0.6    50.6  casts high     <<
+Leech            healing      0          0                                   44.0  missing        <<
+Eternity Surge   damage      13          8    121740        373622    0.3    25.5  casts high     <<
+Living Flame     healing     60          2         0         58279    0.0    21.7
+Omnium Folio     healing      0          0                                   15.4  missing        <<
+Emerald Blossom  healing      0          1                   73285           13.7  missing        <<
+Bombardments     damage       0          0                                   12.9
+Deep Breath      damage       3          3    307620        238937    1.3     6.1  per-cast high  <<
+Panacea          healing      0          0                                    5.2  missing        <<
+Fire Breath      damage      14          7     39245         81465    0.5     4.9  casts high     <<
+  cooldown casts (ours / reference): Deep Breath 3/3, Dragonrage 4/1, Tip the Scales 3/1, Obsidian Scales 4/0
+
+Beltranusd  Paladin-Retribution  against Paladin-Retribution 2  (item level 288.3 / 288.0)
+  reference stats: Strength 2047, crit 639, haste 353, mastery 395, versatility 858
+  our stats: encounter 6, primary Strength, primary_value 2049, crit 656, haste 429, mastery 455, versatility 660, stamina 31449, item_level 288.3
+  active 303.7 s / 190.7 s   damage 28.6 / 63.1 k/s   healing 6.0 / 8.6 k/s   (ours / reference)
+ability             kind     casts  ref_casts  per_cast  ref_per_cast  ratio  share%  flag
+Sacrosanct Crusade  healing      0          7                  121083           51.2
+Lightbearer         healing      0          0                                   30.5  missing     <<
+Blade of Justice    damage      49         21     16920         69678    0.2    22.2  casts high  <<
+Hammer of Light     damage      11          9    121284        162264    0.7    22.1  casts high  <<
+Templar Strike      damage       0         22                   65889           22.0  missing     <<
+Melee               damage       0          0                                   18.9
+Final Verdict       damage      75         18     46481         53967    0.9    14.7  casts high  <<
+Brought to Light    healing      0          0                                   10.5
+Golden Path         healing      0          0                                    7.8  missing     <<
+Divine Arbiter      damage       0          0                                    0.0
+  cooldown casts (ours / reference): Divine Toll 6/4, Execution Sentence 7/4, Seed of the Devouring Wild 0/3 MISSING, Blessing of Protection 0/1 MISSING, Divine Protection 0/1 MISSING, Noxious Venom Gland 0/1 MISSING, Lay on Hands 1/0
+
+Horechaexd  Hunter-BeastMastery  against Hunter-BeastMastery 2  (item level 328.6 / 328.0)
+  reference stats: Agility 2492, crit 1014, haste 448, mastery 1420, versatility 265
+  our stats: encounter 6, primary Agility, primary_value 2393, crit 777, haste 671, mastery 1241, versatility 294, stamina 42139, item_level 328.6
+  active 299.3 s / 190.7 s   damage 49.3 / 125.8 k/s   healing 3.2 / 2.6 k/s   (ours / reference)
+ability       kind     casts  ref_casts  per_cast  ref_per_cast  ratio  share%  flag
+Leech         healing      0          0                                  100.0  missing     <<
+Barbed Shot   damage      48         27    134859        151022    0.9    26.3  casts high  <<
+Kill Command  damage      65         38     28954        101728    0.3    25.0  casts high  <<
+Bloodshed     damage       0          0                                   24.2
+Auto Shot     damage       7          0    531837                         12.9
+Stomp         damage       0          0                                   11.6
+Cobra Shot    damage      64          0     48338                          0.0
+Bite          damage       0          0                                    0.0
+Exhilaration  healing      4          0    278117                          0.0
+Wild Thrash   damage      40          0     25052                          0.0
+  cooldown casts (ours / reference): Bestial Wrath 15/6, Voracious Heart of Ula'tek 0/2 MISSING, Aspect of the Cheetah 0/1 MISSING, Exhilaration 4/0, Intimidation 6/0
+
+Horbroumd  Warrior-Fury  against Warrior-Fury 1  (item level 305.7 / 305.0)
+  reference stats: Strength 2641, crit 701, haste 757, mastery 885, versatility 302
+  our stats: encounter 6, primary Strength, primary_value 2664, crit 641, haste 784, mastery 950, versatility 270, stamina 41005, item_level 305.7
+  active 339.0 s / 190.1 s   damage 84.1 / 89.5 k/s   healing 0.3 / 5.1 k/s   (ours / reference)
+ability          kind     casts  ref_casts  per_cast  ref_per_cast  ratio  share%  flag
+Leech            healing      0          0                                   36.5  missing       <<
+Rampage          damage     122         52     65086         57910    1.1    30.0  casts high    <<
+Bloodthirst      healing     11         22         0         12594    0.0    28.1  casts low     <<
+Bladestorm       damage       5          5    202421        488009    0.4    24.3  per-cast low  <<
+Pain and Gain    healing      0          0                                   21.9  missing       <<
+Bloodbath        damage       3         22     61974         71768    0.9    15.7  casts low     <<
+Execute          damage      47         25     62238         61338    1.0    15.3  casts high    <<
+Slayer's Strike  damage       0          0                                   14.8
+Death Drive      healing      0          0                                    7.6  missing       <<
+Gushing Wound    healing      3          0     26273                          6.0
+  cooldown casts (ours / reference): Bladestorm 5/5, Recklessness 9/4, Tattered Amani War Banner 0/2 MISSING, Enraged Regeneration 2/0, Rallying Cry 1/0
+
+Zeithaethd  Warrior-Fury  against Warrior-Fury 2  (item level 290.4 / 290.0)
+  reference stats: Strength 2424, crit 675, haste 526, mastery 857, versatility 376
+  our stats: encounter 6, primary Strength, primary_value 2442, crit 653, haste 516, mastery 796, versatility 422, stamina 35698, item_level 290.4
+  active 306.9 s / 189.3 s   damage 54.5 / 52.6 k/s   healing 3.2 / 5.6 k/s   (ours / reference)
+ability            kind     casts  ref_casts  per_cast  ref_per_cast  ratio  share%  flag
+Bloodthirst        healing     23         35         0         10296    0.0    34.4  casts low   <<
+Bloodthirst        damage      23         35     80499         50530    1.6    27.1  casts low   <<
+Leech              healing      0          0                                   26.9  missing     <<
+Rampage            damage      91         30     54375         44047    1.2    20.2  casts high  <<
+Slayer's Strike    damage       0          0                                   19.7
+Execute            damage      43         25     53276         48183    1.1    18.4  casts high  <<
+Impending Victory  healing      0          1                  177789           17.0  missing     <<
+Pain and Gain      healing      0          0                                   15.1
+Melee              damage       0          0                                   14.6
+Gushing Wound      healing      9          0     30066                          6.7
+  cooldown casts (ours / reference): Bladestorm 4/3, Recklessness 8/1
+
+Fuselnd  Hunter-BeastMastery  against Hunter-BeastMastery 5  (item level 297.3 / 297.0)
+  reference stats: Agility 2191, crit 693, haste 730, mastery 778, versatility 243
+  our stats: encounter 6, primary Agility, primary_value 2131, crit 642, haste 779, mastery 992, versatility 189, stamina 31348, item_level 297.3
+  active 295.2 s / 188.9 s   damage 33.2 / 68.8 k/s   healing 2.4 / 1.6 k/s   (ours / reference)
+ability        kind     casts  ref_casts  per_cast  ref_per_cast  ratio  share%  flag
+Leech          healing      0          0                                  100.0  missing     <<
+Barbed Shot    damage      49         23    115772         82974    1.4    24.6  casts high  <<
+Bloodshed      damage       0          0                                   19.5
+Cobra Shot     damage      67         32     37154         46564    0.8    19.2  casts high  <<
+Auto Shot      damage      11          0    248230                         18.8
+Kill Command   damage      66         28     15798         49199    0.3    17.8  casts high  <<
+Exhilaration   healing      4          0    206896                          0.0
+Wild Thrash    damage      40          0     15409                          0.0
+Stomp          damage       0          0                                    0.0
+Bestial Wrath  damage      13          0     35867                          0.0
+  cooldown casts (ours / reference): Bestial Wrath 13/5, Aspect of the Cheetah 0/1 MISSING, Survival of the Fittest 0/1 MISSING, Exhilaration 4/0, Intimidation 6/0
+
+Thaetharsd  Druid-Balance  against Druid-Balance 1  (item level 267.6 / 267.0)
+  reference stats: Intellect 2087, crit 560, haste 861, mastery 335, versatility 429
+  our stats: encounter 6, primary Intellect, primary_value 2106, crit 560, haste 861, mastery 340, versatility 434, stamina 24882, item_level 267.6
+  active 297.8 s / 191.5 s   damage 21.8 / 58.0 k/s   healing 1.2 / 1.0 k/s   (ours / reference)
+ability                kind     casts  ref_casts  per_cast  ref_per_cast  ratio  share%  flag
+Frenzied Regeneration  healing      0          0                                  100.0  missing     <<
+Starfire               damage     107         59     33782         49572    0.7    36.1  casts high  <<
+Starsurge              damage      60         38     41531         61611    0.7    28.9  casts high  <<
+Moonfire               damage      30          9     76512        113539    0.7    12.6  casts high  <<
+Shooting Stars         damage      54          0      7983                         12.4
+Fury of Elune          damage       9          7         0        114287    0.0     9.9  casts high  <<
+Sunfire                damage      30          0     43416                          0.0
+Sunseeker Mushroom     damage       0          0                                    0.0
+Matted Fur             healing      0          0                                    0.0
+Aessina's Renewal      healing      0          0                                    0.0
+  cooldown casts (ours / reference): Fury of Elune 9/7, Incarnation: Chosen of Elune 4/2, Barkskin 3/0
+
+Biggest mechanical gaps over the raid: 190, 153 of them review (missing cooldowns and external buffs first, then the same ability with casts within 20% and amount per cast off by more than 25%, and the review entries, where ours beats the reference beyond 1.33 or takes under 0.75 of its damage or casts a cooldown more than the reference + 1, by k/s moved)
+  #  bot           spec                  ability                          kind                      ours                       reference                                   k/s  note
+  1  Zalamd        DemonHunter-Devourer  Predator's Wake                  cooldown                  0 casts                    7 casts                                          cooldown never cast
+  2  Baehelkd      Druid-Restoration     Convoke the Spirits              cooldown                  0 casts                    3 casts                                          cooldown never cast
+  3  Beltranusd    Paladin-Retribution   Seed of the Devouring Wild       cooldown                  0 casts                    3 casts                                          cooldown never cast
+  4  Baehelkd      Druid-Restoration     Nature's Swiftness               cooldown                  0 casts                    2 casts                                          cooldown never cast
+  5  Brachorhoud   Hunter-BeastMastery   Survival of the Fittest          cooldown                  0 casts                    2 casts                                          cooldown never cast
+  6  Hizeisd       Paladin-Retribution   Divine Protection                cooldown                  0 casts                    2 casts                                          cooldown never cast
+  7  Horbroumd     Warrior-Fury          Tattered Amani War Banner        cooldown                  0 casts                    2 casts                                          cooldown never cast
+  8  Horechaexd    Hunter-BeastMastery   Voracious Heart of Ula'tek       cooldown                  0 casts                    2 casts                                          cooldown never cast
+  9  Nouvialelthd  Hunter-BeastMastery   Power Infusion                   buff                      no cast by our raid        2 received, 30 s from Priest-Discipline 1        external buff never cast
+ 10  Nouvialelthd  Hunter-BeastMastery   Voracious Heart of Ula'tek       cooldown                  0 casts                    2 casts                                          cooldown never cast
+ 11  Raereild      Monk-Mistweaver       Invoke Yu'lon, the Jade Serpent  cooldown                  0 casts                    2 casts                                          cooldown never cast
+ 12  Riahixd       Hunter-BeastMastery   Darkflight                       cooldown                  0 casts                    2 casts                                          cooldown never cast
+ 13  Vorgufend     Druid-Guardian        Stampeding Roar                  cooldown                  0 casts                    2 casts                                          cooldown never cast
+ 14  Baehelkd      Druid-Restoration     Soulcoiler Ritual Vessel         cooldown                  0 casts                    1 casts                                          cooldown never cast
+ 15  Beltranusd    Paladin-Retribution   Blessing of Protection           cooldown                  0 casts                    1 casts                                          cooldown never cast
+ 16  Beltranusd    Paladin-Retribution   Divine Protection                cooldown                  0 casts                    1 casts                                          cooldown never cast
+ 17  Beltranusd    Paladin-Retribution   Noxious Venom Gland              cooldown                  0 casts                    1 casts                                          cooldown never cast
+ 18  Brachorhoud   Hunter-BeastMastery   Font of Venomous Rage            cooldown                  0 casts                    1 casts                                          cooldown never cast
+ 19  Flodrard      Hunter-BeastMastery   Aspect of the Cheetah            cooldown                  0 casts                    1 casts                                          cooldown never cast
+ 20  Fuselnd       Hunter-BeastMastery   Aspect of the Cheetah            cooldown                  0 casts                    1 casts                                          cooldown never cast
+ 21  Fuselnd       Hunter-BeastMastery   Survival of the Fittest          cooldown                  0 casts                    1 casts                                          cooldown never cast
+ 22  Hizeisd       Paladin-Retribution   Blinding Light                   cooldown                  0 casts                    1 casts                                          cooldown never cast
+ 23  Horechaexd    Hunter-BeastMastery   Aspect of the Cheetah            cooldown                  0 casts                    1 casts                                          cooldown never cast
+ 24  Kraenelld     Druid-Restoration     Nature's Swiftness               cooldown                  0 casts                    1 casts                                          cooldown never cast
+ 25  Nahivlelnd    Paladin-Holy          Light's Judgment                 cooldown                  0 casts                    1 casts                                          cooldown never cast
+ 26  Nouvialelthd  Hunter-BeastMastery   Aspect of the Cheetah            cooldown                  0 casts                    1 casts                                          cooldown never cast
+ 27  Raereild      Monk-Mistweaver       Touch of Death                   cooldown                  0 casts                    1 casts                                          cooldown never cast
+ 28  Riahixd       Hunter-BeastMastery   Aspect of the Cheetah            cooldown                  0 casts                    1 casts                                          cooldown never cast
+ 29  Vorgufend     Druid-Guardian        Empowering Venom                 cooldown                  0 casts                    1 casts                                          cooldown never cast
+ 30  Zalamd        DemonHunter-Devourer  Liquid Luster                    cooldown                  0 casts                    1 casts                                          cooldown never cast
+ 31  Nahivlelnd    Paladin-Holy          hps                              review: hps high          85.2 k/s                   55.0 k/s                                   30.2  healing per second high: check the healing numbers and modifiers of the abilities above
+ 32  Raereild      Monk-Mistweaver       hps                              review: hps high          83.6 k/s                   56.0 k/s                                   27.6  healing per second high: check the healing numbers and modifiers of the abilities above
+ 33  Nahivlelnd    Paladin-Holy          Light of Dawn                    review: casts high        87 casts                   20 casts                                   17.9  casts high: check the spell's cooldown, cost and the rotation's gating (wowdb2 spell ID)
+ 34  Lelkraeld     Warrior-Arms          dps                              review: dps high          22.5 k/s                   5.4 k/s                                    17.1  damage per second high: check the damage numbers and modifiers of the abilities above
+ 35  Baehelkd      Druid-Restoration     Regrowth                         review: casts high        112 casts                  27 casts                                   14.0  casts high: check the spell's cooldown, cost and the rotation's gating (wowdb2 spell ID)
+ 36  Lelkraeld     Warrior-Arms          dtps                             review: damage taken low  13.7 k/s                   25.0 k/s                                   11.3  damage taken low: check positioning and the boss mechanics that should hit this player
+ 37  Zalamd        DemonHunter-Devourer  Void Ray                         review: casts high        756 casts                  20 casts                                   10.2  casts high: check the spell's cooldown, cost and the rotation's gating (wowdb2 spell ID)
+ 38  Horbroumd     Warrior-Fury          Rampage                          review: casts high        122 casts                  52 casts                                    9.5  casts high: check the spell's cooldown, cost and the rotation's gating (wowdb2 spell ID)
+ 39  Nouvialelthd  Hunter-BeastMastery   Kill Command                     per-cast                  65 casts, 27652 per cast   55 casts, 97251 per cast                    9.4  amount per cast x0.28
+ 40  Nahivlelnd    Paladin-Holy          Holy Shock                       review: per-cast high     68 casts, 127910 per cast  45 casts, 71228 per cast                    8.0  per-cast high: check the spell's numbers (wowdb2 spell ID) and modifiers
+ 41  Vorgufend     Druid-Guardian        dtps                             review: damage taken low  20.6 k/s                   28.5 k/s                                    7.9  damage taken low: check positioning and the boss mechanics that should hit this player
+ 42  Vorgufend     Druid-Guardian        Thrash                           review: casts high        85 casts                   26 casts                                    7.9  casts high: check the spell's cooldown, cost and the rotation's gating (wowdb2 spell ID)
+ 43  Kriadrard     Mage-Arcane           Prismatic Bolt                   review: casts high        26 casts                   13 casts                                    7.6  casts high: check the spell's cooldown, cost and the rotation's gating (wowdb2 spell ID)
+ 44  Kriadrard     Mage-Arcane           Arcane Barrage                   review: casts high        92 casts                   34 casts                                    7.4  casts high: check the spell's cooldown, cost and the rotation's gating (wowdb2 spell ID)
+ 45  Riahixd       Hunter-BeastMastery   Barbed Shot                      review: casts high        52 casts                   31 casts                                    7.1  casts high: check the spell's cooldown, cost and the rotation's gating (wowdb2 spell ID)
+ 46  Zeithaethd    Warrior-Fury          Rampage                          review: casts high        91 casts                   30 casts                                    6.9  casts high: check the spell's cooldown, cost and the rotation's gating (wowdb2 spell ID)
+ 47  Fuselnd       Hunter-BeastMastery   Barbed Shot                      review: casts high        49 casts                   23 casts                                    6.3  casts high: check the spell's cooldown, cost and the rotation's gating (wowdb2 spell ID)
+ 48  Nahivlelnd    Paladin-Holy          Holy Shock                       review: casts high        68 casts                   45 casts                                    6.1  casts high: check the spell's cooldown, cost and the rotation's gating (wowdb2 spell ID)
+ 49  Raereild      Monk-Mistweaver       Enveloping Mist                  review: casts high        34 casts                   3 casts                                     6.0  casts high: check the spell's cooldown, cost and the rotation's gating (wowdb2 spell ID)
+ 50  Horechaexd    Hunter-BeastMastery   Barbed Shot                      review: casts high        48 casts                   27 casts                                    5.9  casts high: check the spell's cooldown, cost and the rotation's gating (wowdb2 spell ID)
+ 51  Zelkakorthd   Evoker-Devastation    Disintegrate                     review: casts high        44 casts                   25 casts                                    5.7  casts high: check the spell's cooldown, cost and the rotation's gating (wowdb2 spell ID)
+ 52  Beltranusd    Paladin-Retribution   Final Verdict                    review: casts high        75 casts                   18 casts                                    5.5  casts high: check the spell's cooldown, cost and the rotation's gating (wowdb2 spell ID)
+ 53  Nouvialelthd  Hunter-BeastMastery   Barbed Shot                      review: casts high        46 casts                   32 casts                                    5.5  casts high: check the spell's cooldown, cost and the rotation's gating (wowdb2 spell ID)
+ 54  Shellorrd     Paladin-Retribution   hps                              review: hps high          8.6 k/s                    3.2 k/s                                     5.4  healing per second high: check the healing numbers and modifiers of the abilities above
+ 55  Vorgufend     Druid-Guardian        Lunar Beam                       review: casts high        230 casts                  5 casts                                     4.8  casts high: check the spell's cooldown, cost and the rotation's gating (wowdb2 spell ID)
+ 56  Zalamd        DemonHunter-Devourer  Soul Immolation                  review: casts high        111 casts                  5 casts                                     4.7  casts high: check the spell's cooldown, cost and the rotation's gating (wowdb2 spell ID)
+ 57  Hizeisd       Paladin-Retribution   Final Verdict                    review: casts high        107 casts                  52 casts                                    4.6  casts high: check the spell's cooldown, cost and the rotation's gating (wowdb2 spell ID)
+ 58  Raereild      Monk-Mistweaver       Celestial Conduit                review: per-cast high     6 casts, 864662 per cast   2 casts, 497723 per cast                    4.6  per-cast high: check the spell's numbers (wowdb2 spell ID) and modifiers
+ 59  Dunoubreld    Priest-Discipline     Penance                          review: casts high        63 casts                   33 casts                                    4.4  casts high: check the spell's cooldown, cost and the rotation's gating (wowdb2 spell ID)
+ 60  Brachorhoud   Hunter-BeastMastery   Kill Command                     per-cast                  61 casts, 17267 per cast   53 casts, 51095 per cast                    4.3  amount per cast x0.34
+ 61  Baehelkd      Druid-Restoration     Wild Growth                      review: casts high        16 casts                   9 casts                                     4.3  casts high: check the spell's cooldown, cost and the rotation's gating (wowdb2 spell ID)
+ 62  Raereild      Monk-Mistweaver       Renewing Mist                    review: casts high        58 casts                   28 casts                                    4.1  casts high: check the spell's cooldown, cost and the rotation's gating (wowdb2 spell ID)
+ 63  Muvlelld      Paladin-Retribution   Final Verdict                    review: casts high        93 casts                   45 casts                                    4.1  casts high: check the spell's cooldown, cost and the rotation's gating (wowdb2 spell ID)
+ 64  Flodrard      Hunter-BeastMastery   Barbed Shot                      review: casts high        40 casts                   15 casts                                    4.0  casts high: check the spell's cooldown, cost and the rotation's gating (wowdb2 spell ID)
+ 65  Hornarbrisd   Warrior-Protection    Revenge                          review: casts high        118 casts                  31 casts                                    3.9  casts high: check the spell's cooldown, cost and the rotation's gating (wowdb2 spell ID)
+ 66  Dunoubreld    Priest-Discipline     Penance                          review: per-cast high     63 casts, 70133 per cast   33 casts, 42697 per cast                    3.6  per-cast high: check the spell's numbers (wowdb2 spell ID) and modifiers
+ 67  Thaetharsd    Druid-Balance         Starfire                         review: casts high        107 casts                  59 casts                                    3.4  casts high: check the spell's cooldown, cost and the rotation's gating (wowdb2 spell ID)
+ 68  Fuselnd       Hunter-BeastMastery   Barbed Shot                      review: per-cast high     49 casts, 115772 per cast  23 casts, 82974 per cast                    3.4  per-cast high: check the spell's numbers (wowdb2 spell ID) and modifiers
+ 69  Thaetharsd    Druid-Balance         Moonfire                         review: casts high        30 casts                   9 casts                                     3.4  casts high: check the spell's cooldown, cost and the rotation's gating (wowdb2 spell ID)
+ 70  Kraenelld     Druid-Restoration     Wild Growth                      review: casts high        23 casts                   12 casts                                    3.3  casts high: check the spell's cooldown, cost and the rotation's gating (wowdb2 spell ID)
+ 71  Shellorrd     Paladin-Retribution   Hammer of Wrath                  review: casts high        37 casts                   16 casts                                    3.1  casts high: check the spell's cooldown, cost and the rotation's gating (wowdb2 spell ID)
+ 72  Lelkraeld     Warrior-Arms          Mortal Strike                    review: casts high        45 casts                   5 casts                                     3.1  casts high: check the spell's cooldown, cost and the rotation's gating (wowdb2 spell ID)
+ 73  Horbroumd     Warrior-Fury          Bladestorm                       per-cast                  5 casts, 202421 per cast   5 casts, 488009 per cast                    3.0  amount per cast x0.41
+ 74  Dunoubreld    Priest-Discipline     Void Shield                      review: casts high        27 casts                   20 casts                                    2.9  casts high: check the spell's cooldown, cost and the rotation's gating (wowdb2 spell ID)
+ 75  Horbroumd     Warrior-Fury          Execute                          review: casts high        47 casts                   25 casts                                    2.9  casts high: check the spell's cooldown, cost and the rotation's gating (wowdb2 spell ID)
+ 76  Brachorhoud   Hunter-BeastMastery   Barbed Shot                      review: casts high        45 casts                   29 casts                                    2.8  casts high: check the spell's cooldown, cost and the rotation's gating (wowdb2 spell ID)
+ 77  Fuselnd       Hunter-BeastMastery   Cobra Shot                       review: casts high        67 casts                   32 casts                                    2.7  casts high: check the spell's cooldown, cost and the rotation's gating (wowdb2 spell ID)
+ 78  Kraenelld     Druid-Restoration     Tranquility                      review: per-cast high     2 casts, 830356 per cast   6 casts, 187893 per cast                    2.7  per-cast high: check the spell's numbers (wowdb2 spell ID) and modifiers
+ 79  Shellorrd     Paladin-Retribution   Crusading Strikes                review: casts high        169 casts                  89 casts                                    2.7  casts high: check the spell's cooldown, cost and the rotation's gating (wowdb2 spell ID)
+ 80  Flodimd       DeathKnight-Frost     Obliterate                       review: casts high        91 casts                   43 casts                                    2.5  casts high: check the spell's cooldown, cost and the rotation's gating (wowdb2 spell ID)
+ 81  Kraenelld     Druid-Restoration     Regrowth                         review: casts high        46 casts                   10 casts                                    2.3  casts high: check the spell's cooldown, cost and the rotation's gating (wowdb2 spell ID)
+ 82  Hizeisd       Paladin-Retribution   Crusading Strikes                review: casts high        172 casts                  74 casts                                    2.2  casts high: check the spell's cooldown, cost and the rotation's gating (wowdb2 spell ID)
+ 83  Vorgufend     Druid-Guardian        Mangle                           review: casts high        62 casts                   31 casts                                    2.1  casts high: check the spell's cooldown, cost and the rotation's gating (wowdb2 spell ID)
+ 84  Vorgufend     Druid-Guardian        Lunar Beam                       review: casts high        230 casts                  10 casts                                    2.1  casts high: check the spell's cooldown, cost and the rotation's gating (wowdb2 spell ID)
+ 85  Zeithaethd    Warrior-Fury          Execute                          review: casts high        43 casts                   25 casts                                    2.0  casts high: check the spell's cooldown, cost and the rotation's gating (wowdb2 spell ID)
+ 86  Shellorrd     Paladin-Retribution   Blade of Justice                 review: casts high        67 casts                   28 casts                                    2.0  casts high: check the spell's cooldown, cost and the rotation's gating (wowdb2 spell ID)
+ 87  Kraenelld     Druid-Restoration     Rejuvenation                     review: per-cast high     86 casts, 27273 per cast   69 casts, 16252 per cast                    2.0  per-cast high: check the spell's numbers (wowdb2 spell ID) and modifiers
+ 88  Thaetharsd    Druid-Balance         Starsurge                        review: casts high        60 casts                   38 casts                                    1.9  casts high: check the spell's cooldown, cost and the rotation's gating (wowdb2 spell ID)
+ 89  Raereild      Monk-Mistweaver       Rushing Wind Kick                review: casts high        56 casts                   20 casts                                    1.9  casts high: check the spell's cooldown, cost and the rotation's gating (wowdb2 spell ID)
+ 90  Nouvialelthd  Hunter-BeastMastery   Exhilaration                     review: per-cast high     4 casts, 267108 per cast   1 casts, 41010 per cast                     1.9  per-cast high: check the spell's numbers (wowdb2 spell ID) and modifiers
+ 91  Vorgufend     Druid-Guardian        Moonfire                         review: per-cast high     26 casts, 62212 per cast   95 casts, 28628 per cast                    1.8  per-cast high: check the spell's numbers (wowdb2 spell ID) and modifiers
+ 92  Kraenelld     Druid-Restoration     Wild Growth                      review: per-cast high     23 casts, 142546 per cast  12 casts, 105467 per cast                   1.8  per-cast high: check the spell's numbers (wowdb2 spell ID) and modifiers
+ 93  Nouvialelthd  Hunter-BeastMastery   hps                              review: hps high          3.1 k/s                    1.4 k/s                                     1.7  healing per second high: check the healing numbers and modifiers of the abilities above
+ 94  Horechaexd    Hunter-BeastMastery   Kill Command                     review: casts high        65 casts                   38 casts                                    1.6  casts high: check the spell's cooldown, cost and the rotation's gating (wowdb2 spell ID)
+ 95  Hornarbrisd   Warrior-Protection    Ignore Pain                      review: casts high        23 casts                   6 casts                                     1.5  casts high: check the spell's cooldown, cost and the rotation's gating (wowdb2 spell ID)
+ 96  Zeithaethd    Warrior-Fury          Bloodthirst                      review: per-cast high     23 casts, 80499 per cast   35 casts, 50530 per cast                    1.4  per-cast high: check the spell's numbers (wowdb2 spell ID) and modifiers
+ 97  Nahivlelnd    Paladin-Holy          Holy Shock                       review: per-cast high     68 casts, 13206 per cast   45 casts, 3187 per cast                     1.4  per-cast high: check the spell's numbers (wowdb2 spell ID) and modifiers
+ 98  Kriadrard     Mage-Arcane           Touch of the Magi                review: casts high        7 casts                    4 casts                                     1.4  casts high: check the spell's cooldown, cost and the rotation's gating (wowdb2 spell ID)
+ 99  Riahixd       Hunter-BeastMastery   Cobra Shot                       review: casts high        68 casts                   50 casts                                    1.4  casts high: check the spell's cooldown, cost and the rotation's gating (wowdb2 spell ID)
+100  Hornarbrisd   Warrior-Protection    Revenge                          review: per-cast high     118 casts, 21545 per cast  31 casts, 16107 per cast                    1.3  per-cast high: check the spell's numbers (wowdb2 spell ID) and modifiers
+101  Zelkakorthd   Evoker-Devastation    Eternity Surge                   review: casts high        13 casts                   8 casts                                     1.3  casts high: check the spell's cooldown, cost and the rotation's gating (wowdb2 spell ID)
+102  Flodrard      Hunter-BeastMastery   Cobra Shot                       review: casts high        55 casts                   27 casts                                    1.3  casts high: check the spell's cooldown, cost and the rotation's gating (wowdb2 spell ID)
+103  Fuselnd       Hunter-BeastMastery   Kill Command                     review: casts high        66 casts                   28 casts                                    1.3  casts high: check the spell's cooldown, cost and the rotation's gating (wowdb2 spell ID)
+104  Hizeisd       Paladin-Retribution   Blade of Justice                 review: casts high        59 casts                   25 casts                                    1.2  casts high: check the spell's cooldown, cost and the rotation's gating (wowdb2 spell ID)
+105  Dunoubreld    Priest-Discipline     Penance                          review: casts high        63 casts                   33 casts                                    1.1  casts high: check the spell's cooldown, cost and the rotation's gating (wowdb2 spell ID)
+106  Shellorrd     Paladin-Retribution   Wake of Ashes                    review: casts high        13 casts                   7 casts                                     1.0  casts high: check the spell's cooldown, cost and the rotation's gating (wowdb2 spell ID)
+107  Beltranusd    Paladin-Retribution   Blade of Justice                 review: casts high        49 casts                   21 casts                                    1.0  casts high: check the spell's cooldown, cost and the rotation's gating (wowdb2 spell ID)
+108  Hornarbrisd   Warrior-Protection    Thunder Clap                     per-cast                  19 casts, 22902 per cast   18 casts, 44188 per cast                    0.8  amount per cast x0.52
+109  Fuselnd       Hunter-BeastMastery   hps                              review: hps high          2.4 k/s                    1.6 k/s                                     0.8  healing per second high: check the healing numbers and modifiers of the abilities above
+110  Muvlelld      Paladin-Retribution   Blade of Justice                 review: casts high        51 casts                   26 casts                                    0.8  casts high: check the spell's cooldown, cost and the rotation's gating (wowdb2 spell ID)
+111  Nahivlelnd    Paladin-Holy          Judgment                         review: casts high        25 casts                   11 casts                                    0.8  casts high: check the spell's cooldown, cost and the rotation's gating (wowdb2 spell ID)
+112  Flodrard      Hunter-BeastMastery   Kill Command                     review: casts high        59 casts                   37 casts                                    0.7  casts high: check the spell's cooldown, cost and the rotation's gating (wowdb2 spell ID)
+113  Flodimd       DeathKnight-Frost     Howling Blast                    review: casts high        42 casts                   23 casts                                    0.7  casts high: check the spell's cooldown, cost and the rotation's gating (wowdb2 spell ID)
+114  Nahivlelnd    Paladin-Holy          Holy Shock                       review: casts high        68 casts                   45 casts                                    0.6  casts high: check the spell's cooldown, cost and the rotation's gating (wowdb2 spell ID)
+115  Zelkakorthd   Evoker-Devastation    Fire Breath                      review: casts high        14 casts                   7 casts                                     0.6  casts high: check the spell's cooldown, cost and the rotation's gating (wowdb2 spell ID)
+116  Dunoubreld    Priest-Discipline     Shadow Word: Pain                review: casts high        16 casts                   6 casts                                     0.5  casts high: check the spell's cooldown, cost and the rotation's gating (wowdb2 spell ID)
+117  Flodrard      Hunter-BeastMastery   Exhilaration                     review: per-cast high     4 casts, 168828 per cast   3 casts, 116803 per cast                    0.4  per-cast high: check the spell's numbers (wowdb2 spell ID) and modifiers
+118  Zelkakorthd   Evoker-Devastation    Deep Breath                      per-cast                  3 casts, 307620 per cast   3 casts, 238937 per cast                    0.4  amount per cast x1.29
+119  Flodrard      Hunter-BeastMastery   Exhilaration                     review: casts high        4 casts                    3 casts                                     0.4  casts high: check the spell's cooldown, cost and the rotation's gating (wowdb2 spell ID)
+120  Dunoubreld    Priest-Discipline     Smite                            per-cast                  43 casts, 16520 per cast   51 casts, 12988 per cast                    0.3  amount per cast x1.27
+121  Dunoubreld    Priest-Discipline     Mind Blast                       per-cast                  11 casts, 21032 per cast   12 casts, 33252 per cast                    0.3  amount per cast x0.63
+122  Flodimd       DeathKnight-Frost     Reaper's Mark                    review: casts high        7 casts                    5 casts                                     0.2  casts high: check the spell's cooldown, cost and the rotation's gating (wowdb2 spell ID)
+123  Baehelkd      Druid-Restoration     Barkskin                         review: cooldown high     3 casts                    0 casts                                          cooldown casts high: check the spell's cooldown (wowdb2 spell ID) and the rotation's use
+124  Baehelkd      Druid-Restoration     Ironbark                         review: cooldown high     7 casts                    0 casts                                          cooldown casts high: check the spell's cooldown (wowdb2 spell ID) and the rotation's use
+125  Baehelkd      Druid-Restoration     Tranquility                      review: cooldown high     2 casts                    0 casts                                          cooldown casts high: check the spell's cooldown (wowdb2 spell ID) and the rotation's use
+126  Beltranusd    Paladin-Retribution   Divine Toll                      review: cooldown high     6 casts                    4 casts                                          cooldown casts high: check the spell's cooldown (wowdb2 spell ID) and the rotation's use
+127  Beltranusd    Paladin-Retribution   Execution Sentence               review: cooldown high     7 casts                    4 casts                                          cooldown casts high: check the spell's cooldown (wowdb2 spell ID) and the rotation's use
+128  Brachorhoud   Hunter-BeastMastery   Bestial Wrath                    review: cooldown high     12 casts                   7 casts                                          cooldown casts high: check the spell's cooldown (wowdb2 spell ID) and the rotation's use
+129  Brachorhoud   Hunter-BeastMastery   Exhilaration                     review: cooldown high     3 casts                    0 casts                                          cooldown casts high: check the spell's cooldown (wowdb2 spell ID) and the rotation's use
+130  Brachorhoud   Hunter-BeastMastery   Intimidation                     review: cooldown high     5 casts                    1 casts                                          cooldown casts high: check the spell's cooldown (wowdb2 spell ID) and the rotation's use
+131  Dunoubreld    Priest-Discipline     Desperate Prayer                 review: cooldown high     2 casts                    0 casts                                          cooldown casts high: check the spell's cooldown (wowdb2 spell ID) and the rotation's use
+132  Dunoubreld    Priest-Discipline     Evangelism                       review: cooldown high     4 casts                    1 casts                                          cooldown casts high: check the spell's cooldown (wowdb2 spell ID) and the rotation's use
+133  Dunoubreld    Priest-Discipline     Pain Suppression                 review: cooldown high     4 casts                    0 casts                                          cooldown casts high: check the spell's cooldown (wowdb2 spell ID) and the rotation's use
+134  Dunoubreld    Priest-Discipline     Power Infusion                   review: cooldown high     4 casts                    2 casts                                          cooldown casts high: check the spell's cooldown (wowdb2 spell ID) and the rotation's use
+135  Dunoubreld    Priest-Discipline     Power Word: Barrier              review: cooldown high     2 casts                    0 casts                                          cooldown casts high: check the spell's cooldown (wowdb2 spell ID) and the rotation's use
+136  Dunoubreld    Priest-Discipline     Void Shield                      review: casts high        27 casts                   20 casts                                    0.0  casts high: check the spell's cooldown, cost and the rotation's gating (wowdb2 spell ID)
+137  Flodimd       DeathKnight-Frost     Breath of Sindragosa             review: cooldown high     4 casts                    1 casts                                          cooldown casts high: check the spell's cooldown (wowdb2 spell ID) and the rotation's use
+138  Flodimd       DeathKnight-Frost     Icebound Fortitude               review: cooldown high     2 casts                    0 casts                                          cooldown casts high: check the spell's cooldown (wowdb2 spell ID) and the rotation's use
+139  Flodimd       DeathKnight-Frost     Raise Dead                       review: cooldown high     4 casts                    2 casts                                          cooldown casts high: check the spell's cooldown (wowdb2 spell ID) and the rotation's use
+140  Flodrard      Hunter-BeastMastery   Bestial Wrath                    review: cooldown high     13 casts                   6 casts                                          cooldown casts high: check the spell's cooldown (wowdb2 spell ID) and the rotation's use
+141  Flodrard      Hunter-BeastMastery   Intimidation                     review: cooldown high     5 casts                    0 casts                                          cooldown casts high: check the spell's cooldown (wowdb2 spell ID) and the rotation's use
+142  Fuselnd       Hunter-BeastMastery   Bestial Wrath                    review: cooldown high     13 casts                   5 casts                                          cooldown casts high: check the spell's cooldown (wowdb2 spell ID) and the rotation's use
+143  Fuselnd       Hunter-BeastMastery   Exhilaration                     review: cooldown high     4 casts                    0 casts                                          cooldown casts high: check the spell's cooldown (wowdb2 spell ID) and the rotation's use
+144  Fuselnd       Hunter-BeastMastery   Intimidation                     review: cooldown high     6 casts                    0 casts                                          cooldown casts high: check the spell's cooldown (wowdb2 spell ID) and the rotation's use
+145  Hizeisd       Paladin-Retribution   Divine Toll                      review: cooldown high     12 casts                   5 casts                                          cooldown casts high: check the spell's cooldown (wowdb2 spell ID) and the rotation's use
+146  Horbroumd     Warrior-Fury          Enraged Regeneration             review: cooldown high     2 casts                    0 casts                                          cooldown casts high: check the spell's cooldown (wowdb2 spell ID) and the rotation's use
+147  Horbroumd     Warrior-Fury          Recklessness                     review: cooldown high     9 casts                    4 casts                                          cooldown casts high: check the spell's cooldown (wowdb2 spell ID) and the rotation's use
+148  Horechaexd    Hunter-BeastMastery   Bestial Wrath                    review: cooldown high     15 casts                   6 casts                                          cooldown casts high: check the spell's cooldown (wowdb2 spell ID) and the rotation's use
+149  Horechaexd    Hunter-BeastMastery   Exhilaration                     review: cooldown high     4 casts                    0 casts                                          cooldown casts high: check the spell's cooldown (wowdb2 spell ID) and the rotation's use
+150  Horechaexd    Hunter-BeastMastery   Intimidation                     review: cooldown high     6 casts                    0 casts                                          cooldown casts high: check the spell's cooldown (wowdb2 spell ID) and the rotation's use
+151  Hornarbrisd   Warrior-Protection    Avatar                           review: cooldown high     6 casts                    0 casts                                          cooldown casts high: check the spell's cooldown (wowdb2 spell ID) and the rotation's use
+152  Hornarbrisd   Warrior-Protection    Shield Wall                      review: cooldown high     4 casts                    2 casts                                          cooldown casts high: check the spell's cooldown (wowdb2 spell ID) and the rotation's use
+153  Kraenelld     Druid-Restoration     Barkskin                         review: cooldown high     2 casts                    0 casts                                          cooldown casts high: check the spell's cooldown (wowdb2 spell ID) and the rotation's use
+154  Kraenelld     Druid-Restoration     Ironbark                         review: cooldown high     4 casts                    0 casts                                          cooldown casts high: check the spell's cooldown (wowdb2 spell ID) and the rotation's use
+155  Kriadrard     Mage-Arcane           Arcane Surge                     review: cooldown high     4 casts                    2 casts                                          cooldown casts high: check the spell's cooldown (wowdb2 spell ID) and the rotation's use
+156  Kriadrard     Mage-Arcane           Ice Cold                         review: cooldown high     2 casts                    0 casts                                          cooldown casts high: check the spell's cooldown (wowdb2 spell ID) and the rotation's use
+157  Muvlelld      Paladin-Retribution   Avenging Wrath                   review: cooldown high     7 casts                    4 casts                                          cooldown casts high: check the spell's cooldown (wowdb2 spell ID) and the rotation's use
+158  Muvlelld      Paladin-Retribution   Divine Toll                      review: cooldown high     13 casts                   4 casts                                          cooldown casts high: check the spell's cooldown (wowdb2 spell ID) and the rotation's use
+159  Muvlelld      Paladin-Retribution   Execution Sentence               review: cooldown high     7 casts                    3 casts                                          cooldown casts high: check the spell's cooldown (wowdb2 spell ID) and the rotation's use
+160  Nahivlelnd    Paladin-Holy          Avenging Wrath                   review: cooldown high     4 casts                    1 casts                                          cooldown casts high: check the spell's cooldown (wowdb2 spell ID) and the rotation's use
+161  Nahivlelnd    Paladin-Holy          Divine Protection                review: cooldown high     3 casts                    0 casts                                          cooldown casts high: check the spell's cooldown (wowdb2 spell ID) and the rotation's use
+162  Nahivlelnd    Paladin-Holy          Divine Toll                      review: cooldown high     13 casts                   6 casts                                          cooldown casts high: check the spell's cooldown (wowdb2 spell ID) and the rotation's use
+163  Nahivlelnd    Paladin-Holy          Judgment                         review: casts high        25 casts                   11 casts                                    0.0  casts high: check the spell's cooldown, cost and the rotation's gating (wowdb2 spell ID)
+164  Nahivlelnd    Paladin-Holy          Lay on Hands                     review: cooldown high     2 casts                    0 casts                                          cooldown casts high: check the spell's cooldown (wowdb2 spell ID) and the rotation's use
+165  Nouvialelthd  Hunter-BeastMastery   Bestial Wrath                    review: cooldown high     13 casts                   7 casts                                          cooldown casts high: check the spell's cooldown (wowdb2 spell ID) and the rotation's use
+166  Nouvialelthd  Hunter-BeastMastery   Exhilaration                     review: cooldown high     4 casts                    1 casts                                          cooldown casts high: check the spell's cooldown (wowdb2 spell ID) and the rotation's use
+167  Nouvialelthd  Hunter-BeastMastery   Intimidation                     review: cooldown high     5 casts                    0 casts                                          cooldown casts high: check the spell's cooldown (wowdb2 spell ID) and the rotation's use
+168  Raereild      Monk-Mistweaver       Celestial Conduit                review: cooldown high     6 casts                    2 casts                                          cooldown casts high: check the spell's cooldown (wowdb2 spell ID) and the rotation's use
+169  Raereild      Monk-Mistweaver       Life Cocoon                      review: cooldown high     7 casts                    0 casts                                          cooldown casts high: check the spell's cooldown (wowdb2 spell ID) and the rotation's use
+170  Raereild      Monk-Mistweaver       Restoral                         review: cooldown high     2 casts                    0 casts                                          cooldown casts high: check the spell's cooldown (wowdb2 spell ID) and the rotation's use
+171  Raereild      Monk-Mistweaver       Rushing Wind Kick                review: casts high        56 casts                   20 casts                                    0.0  casts high: check the spell's cooldown, cost and the rotation's gating (wowdb2 spell ID)
+172  Riahixd       Hunter-BeastMastery   Bestial Wrath                    review: cooldown high     13 casts                   6 casts                                          cooldown casts high: check the spell's cooldown (wowdb2 spell ID) and the rotation's use
+173  Riahixd       Hunter-BeastMastery   Exhilaration                     review: cooldown high     2 casts                    0 casts                                          cooldown casts high: check the spell's cooldown (wowdb2 spell ID) and the rotation's use
+174  Riahixd       Hunter-BeastMastery   Intimidation                     review: cooldown high     5 casts                    0 casts                                          cooldown casts high: check the spell's cooldown (wowdb2 spell ID) and the rotation's use
+175  Shellorrd     Paladin-Retribution   Avenging Wrath                   review: cooldown high     7 casts                    4 casts                                          cooldown casts high: check the spell's cooldown (wowdb2 spell ID) and the rotation's use
+176  Shellorrd     Paladin-Retribution   Divine Toll                      review: cooldown high     6 casts                    4 casts                                          cooldown casts high: check the spell's cooldown (wowdb2 spell ID) and the rotation's use
+177  Shellorrd     Paladin-Retribution   Execution Sentence               review: cooldown high     7 casts                    4 casts                                          cooldown casts high: check the spell's cooldown (wowdb2 spell ID) and the rotation's use
+178  Thaetharsd    Druid-Balance         Barkskin                         review: cooldown high     3 casts                    0 casts                                          cooldown casts high: check the spell's cooldown (wowdb2 spell ID) and the rotation's use
+179  Thaetharsd    Druid-Balance         Fury of Elune                    review: cooldown high     9 casts                    7 casts                                          cooldown casts high: check the spell's cooldown (wowdb2 spell ID) and the rotation's use
+180  Thaetharsd    Druid-Balance         Incarnation: Chosen of Elune     review: cooldown high     4 casts                    2 casts                                          cooldown casts high: check the spell's cooldown (wowdb2 spell ID) and the rotation's use
+181  Vorgufend     Druid-Guardian        Barkskin                         review: cooldown high     7 casts                    3 casts                                          cooldown casts high: check the spell's cooldown (wowdb2 spell ID) and the rotation's use
+182  Vorgufend     Druid-Guardian        Lunar Beam                       review: cooldown high     230 casts                  10 casts                                         cooldown casts high: check the spell's cooldown (wowdb2 spell ID) and the rotation's use
+183  Vorgufend     Druid-Guardian        Survival Instincts               review: cooldown high     2 casts                    0 casts                                          cooldown casts high: check the spell's cooldown (wowdb2 spell ID) and the rotation's use
+184  Zalamd        DemonHunter-Devourer  Blur                             review: cooldown high     2 casts                    0 casts                                          cooldown casts high: check the spell's cooldown (wowdb2 spell ID) and the rotation's use
+185  Zalamd        DemonHunter-Devourer  Soul Immolation                  review: cooldown high     111 casts                  5 casts                                          cooldown casts high: check the spell's cooldown (wowdb2 spell ID) and the rotation's use
+186  Zalamd        DemonHunter-Devourer  The Hunt                         review: cooldown high     5 casts                    2 casts                                          cooldown casts high: check the spell's cooldown (wowdb2 spell ID) and the rotation's use
+187  Zeithaethd    Warrior-Fury          Recklessness                     review: cooldown high     8 casts                    1 casts                                          cooldown casts high: check the spell's cooldown (wowdb2 spell ID) and the rotation's use
+188  Zelkakorthd   Evoker-Devastation    Dragonrage                       review: cooldown high     4 casts                    1 casts                                          cooldown casts high: check the spell's cooldown (wowdb2 spell ID) and the rotation's use
+189  Zelkakorthd   Evoker-Devastation    Obsidian Scales                  review: cooldown high     4 casts                    0 casts                                          cooldown casts high: check the spell's cooldown (wowdb2 spell ID) and the rotation's use
+190  Zelkakorthd   Evoker-Devastation    Tip the Scales                   review: cooldown high     3 casts                    1 casts                                          cooldown casts high: check the spell's cooldown (wowdb2 spell ID) and the rotation's use
+
+Boss casts: the reference timeline (s into the fight)
+  spell  name                  n  times
+1285681  Soulcoil Ignition     1  3.0
+1293664  Soulcoil Ignition     1  3.0
+1284103  Possession Barrage    2  34.0, 182.9
+1287533  Gravebound Advance   12  52.7, 52.7, 53.8, 53.8, 55.2, 55.2, 167.1, 167.1, 168.3, 168.3, 169.7, 169.7
+1295124  Ritual of Awakening   1  57.1
+1289902  Soul Transfer         2  67.6, 67.6
+1293211  Soul Transfer         1  74.6
+1292248  Soul Transfer         2  82.6, 117.2
+1294742  Hungering Pyre        2  85.6, 120.2
+1289855  Hungering Pyre        2  93.1, 127.7
+1299673  Invoke                1  150.0
+ours: our tables carry no per-cast times: encounter_spell `cast` rows count the players' own casts and carry no time, and the boss's casts are not recorded. Below: our stage notes beside the reference phases, then the timed boss-script notes.
+phase  ref_t  ref_s  t         s
+    1  0:00     0.0  0:00    0.0
+    2  1:18    78.6  1:47  107.6
+    3  2:11   131.9  3:59  239.2
+t     key             text
+0:00  stage           pull -> Stage One at 100.0% health, energy 0
+0:03  rite            Soulcoil Ignition in Stage One, energy 0 -> 5
+0:04  rite            Soulcoil Ignition in Stage One, energy 5 -> 10
+0:05  rite            Soulcoil Ignition in Stage One, energy 10 -> 15
+0:06  rite            Soulcoil Ignition in Stage One, energy 15 -> 20
+0:07  rite            Soulcoil Ignition in Stage One, energy 20 -> 25
+0:21  essence_rend    dispelled on Thaetharsd, 30.1 yd from the well
+0:21  essence_rend    dispelled on Flodrard, 35.4 yd from the well
+0:24  essence_rend    dispelled on Kriadrard, 37.5 yd from the well
+0:34  essence_rend    dispelled on Vorgufend, 20.0 yd from the well
+1:01  essence_rend    dispelled on Nahivlelnd, 36.1 yd from the well
+1:02  essence_rend    dispelled on Flodimd, 20.6 yd from the well
+1:02  essence_rend    dispelled on Dunoubreld, 35.7 yd from the well
+1:04  essence_rend    dispelled on Beltranusd, 41.9 yd from the well
+1:15  rite            Soulcoil Ignition in Stage One, energy 25 -> 30
+1:16  rite            Soulcoil Ignition in Stage One, energy 30 -> 35
+1:17  rite            Soulcoil Ignition in Stage One, energy 35 -> 40
+1:18  rite            Soulcoil Ignition in Stage One, energy 40 -> 45
+1:19  rite            Soulcoil Ignition in Stage One, energy 45 -> 50
+1:40  essence_rend    dispelled on Flodrard, 46.5 yd from the well
+1:43  essence_rend    dispelled on Nouvialelthd, 30.1 yd from the well
+1:45  essence_rend    dispelled on Muvlelld, 30.9 yd from the well
+1:47  stage           Stage One -> Intermission at 50.0% health, energy 50
+2:23  hungering_pyre  17 soaker(s), Slithering Flame on 7 player(s)
+2:55  hungering_pyre  16 soaker(s), Slithering Flame on 8 player(s)
+3:59  stage           Intermission -> Stage Two at 44.6% health, energy 50
+4:17  rite            Invoke in Stage Two, energy 5 -> 10
+5:00  essence_rend    dispelled on Flodrard, 35.5 yd from the well
+5:05  rite            Invoke in Stage Two, energy 31 -> 36
+5:06  essence_rend    dispelled on Hizeisd, 11.2 yd from the well
+5:06  essence_rend    dispelled on Vorgufend, 14.6 yd from the well
+5:11  essence_rend    dispelled on Hornarbrisd, 28.8 yd from the well
+5:37  rite            Invoke in Stage Two, energy 50 -> 55
+6:20  essence_rend    dispelled on Kraenelld, 33.3 yd from the well
+6:25  rite            Invoke in Stage Two, energy 77 -> 82
+6:26  essence_rend    dispelled on Zelkakorthd, 22.3 yd from the well
+6:26  essence_rend    dispelled on Nahivlelnd, 23.4 yd from the well
+6:57  rite            Invoke in Stage Two, energy 96 -> 100
+6:57  uncoiled_rage   Stage Two
+7:02  amani_at_well   Stage Two
+7:02  rite            Restless Amani at the well in Stage Two, energy 100 -> 100
+7:04  amani_at_well   Stage Two
+7:04  rite            Restless Amani at the well in Stage Two, energy 100 -> 100
+7:04  amani_at_well   Stage Two
+7:04  rite            Restless Amani at the well in Stage Two, energy 100 -> 100
+7:06  amani_at_well   Stage Two
+7:06  rite            Restless Amani at the well in Stage Two, energy 100 -> 100
+7:06  amani_at_well   Stage Two
+7:06  rite            Restless Amani at the well in Stage Two, energy 100 -> 100
+7:44  amani_at_well   Stage Two
+7:44  rite            Restless Amani at the well in Stage Two, energy 100 -> 100
+7:45  rite            Invoke in Stage Two, energy 100 -> 100
+7:45  amani_at_well   Stage Two
+7:45  rite            Restless Amani at the well in Stage Two, energy 100 -> 100
+7:45  amani_at_well   Stage Two
+7:45  rite            Restless Amani at the well in Stage Two, energy 100 -> 100
+7:48  amani_at_well   Stage Two
+7:48  rite            Restless Amani at the well in Stage Two, energy 100 -> 100
+7:51  amani_at_well   Stage Two
+7:51  rite            Restless Amani at the well in Stage Two, energy 100 -> 100
+
+review: 168 items where ours is better than the reference beyond 1.33 (damage taken under 0.75) (15 ability, 153 bot); an unverified sandbox value, not good play; --json: ref.review
+(times PST (America/Los_Angeles; --utc for UTC); the rows: tools/telemetry/telemetry i1716d encounter 6 --json)

@@ -3619,8 +3619,8 @@ class spell_dh_void_metamorphosis_buff : public AuraScript
         target->RemoveAurasDueToSpell(DevourerVoidMetamorphosis::CollapsingStarCounter);
         target->RemoveAurasDueToSpell(DevourerVoidMetamorphosis::CollapsingStarReady);
         target->RemoveAurasDueToSpell(DevourerVoidMetamorphosis::Demonsurge);
-        TC_LOG_INFO("spells.cast", "Devourer: {} leaves Void Metamorphosis after {} ms", target->GetName(), GetAura()->GetMaxDuration() > 0
-            ? GetAura()->GetMaxDuration() - GetAura()->GetDuration() : int32(GameTime::GetGameTimeMS() - _appliedMs));
+        TC_LOG_INFO("spells.cast", "Devourer: {} leaves Void Metamorphosis after {} ms at {} Fury, remove mode {}", target->GetName(),
+            int32(GameTime::GetGameTimeMS() - _appliedMs), target->GetPower(POWER_FURY), uint32(GetTargetApplication()->GetRemoveMode()));
     }
 
     void HandleApply(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
