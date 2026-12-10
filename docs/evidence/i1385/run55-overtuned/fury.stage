@@ -6,13 +6,13 @@ defaults
 bot Hrwarrcz haranir alliance male warrior fury
   spec fury
   gear provision dps raid
-  at 0 -8745.0 337.5 101.4
-  .bots teleport Hrwarrcz -8745.0 337.5 101.4 0
-  .bots target Hrwarrcz victim spawn 850244
+  at 0 -8744.5 363.5 101.4
+  .bots teleport Hrwarrcz -8744.5 363.5 101.4 0
+  .bots target Hrwarrcz victim spawn 850249
 
 bot Hrwarrdz haranir alliance male warrior fury
   spec fury
   gear provision dps raid
-  at 0 -8747.5 337.5 101.4
-  .bots teleport Hrwarrdz -8747.5 337.5 101.4 0
-  .bots target Hrwarrdz victim spawn 850244
+  at 0 -8748.0 363.5 101.4
+  .bots teleport Hrwarrdz -8748.0 363.5 101.4 0
+  .bots target Hrwarrdz victim spawn 850249

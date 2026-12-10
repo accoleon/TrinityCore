@@ -1,5 +1,6 @@
-# Run 55: Affliction (Hellcaller, Soul Harvester) on Raider's Training Dummy 850249; Fury (Slayer), a Protection
-# warrior and a Restoration shaman in one party on Raider's Training Dummy 850244; goal none. Joeldz and Joelfz fight the
+# Run 55: Affliction (Hellcaller, Soul Harvester) and Fury (Slayer) on Raider's Training Dummy 850249 (no other enemy within
+# Whirlwind's 10 yd); a Protection warrior and a Restoration shaman, in one party with the Fury bots, on Raider's Training
+# Dummy 850244; goal none. Joeldz and Joelfz fight the
 # Raider's Training Dummies 850242 and 850240 so no dummy within Dark Harvest's 100 yd is out of combat (strike_hazard gate).
 defaults
   level 90
@@ -100,16 +101,16 @@ bot Joelfz human male warlock affliction
 bot Hrwarrcz haranir alliance male warrior fury
   spec fury
   gear provision dps raid
-  at 0 -8745.0 337.5 101.4
-  .bots teleport Hrwarrcz -8745.0 337.5 101.4 0
-  .bots target Hrwarrcz victim spawn 850244
+  at 0 -8744.5 363.5 101.4
+  .bots teleport Hrwarrcz -8744.5 363.5 101.4 0
+  .bots target Hrwarrcz victim spawn 850249
 
 bot Hrwarrdz haranir alliance male warrior fury
   spec fury
   gear provision dps raid
-  at 0 -8747.5 337.5 101.4
-  .bots teleport Hrwarrdz -8747.5 337.5 101.4 0
-  .bots target Hrwarrdz victim spawn 850244
+  at 0 -8748.0 363.5 101.4
+  .bots teleport Hrwarrdz -8748.0 363.5 101.4 0
+  .bots target Hrwarrdz victim spawn 850249
 
 bot Halseycz human male warrior protection
   spec protection
