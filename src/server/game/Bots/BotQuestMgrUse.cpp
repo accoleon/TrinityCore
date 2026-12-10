@@ -8467,6 +8467,26 @@ bool BotQuestMgr::RunTargetLayer(Player* bot, State& state, BotGuideStep const* 
             state.Layer.BreakOffStep = UINT32_MAX;
             if (questId && bot->GetQuestStatus(questId) == QUEST_STATUS_INCOMPLETE)
                 RecordProblem(bot, state, questId, PROBLEM_STEP_BREAK_OFFS, detail);
+            // A solo bot outclassed by non-objective elites or over-level attackers leaves the quest for good: it is
+            // given up, its steps and its dependents' are skipped, the log slot is freed and the set persists
+            // with the route cursor. A group's break-off keeps the step-failure path.
+            if (!bot->GetGroup() && questId && bot->GetQuestStatus(questId) == QUEST_STATUS_INCOMPLETE
+                && !state.Layer.BreakOffAttackers.empty())
+            {
+                std::string elites;
+                for (auto const& [entry, label] : state.Layer.BreakOffAttackers)
+                    elites += Trinity::StringFormat("{}{} ({})", elites.empty() ? "" : ", ", entry, label);
+                std::string const why = Trinity::StringFormat("the solo bot is outclassed by [{}]: {}", elites, detail);
+                state.Layer.BreakOffAttackers.clear();
+                state.Layer.BreakOffAttackersStep = UINT32_MAX;
+                GuideEv("quest", "given_up", bot, state).UInt("quest", questId).Str("reason", PROBLEM_STEP_BREAK_OFFS)
+                    .Str("then", "skip_quest").Str("elites", elites).Str("detail", why).Emit();
+                state.GivenUpQuests.emplace(questId, State::GiveUpNote{ questId, PROBLEM_STEP_BREAK_OFFS });
+                AdvancePastQuest(bot, state, questId, "given_up");
+                AbandonLogQuest(bot, questId, why);
+                SaveRouteCursor(bot, state);
+                return true;
+            }
             FailStep(bot, state, questId, PROBLEM_STEP_BREAK_OFFS, detail);
             return true;
         }

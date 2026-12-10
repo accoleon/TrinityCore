@@ -280,6 +280,9 @@ namespace
     /// The step's objective creature out-lasts the bot: OUTMATCHED_GIVEUP_COUNT deaths to it while it kept at least
     /// OUTMATCHED_TARGET_HP_PCT of its health. The `detail` names the creature, its health left and the death count.
     char const* const PROBLEM_OBJECTIVE_OUTMATCHED = "objective_outmatched";
+    /// The give-up reason of a quest left because the solo bot broke off from its elites; the only reason
+    /// `character_bot_route.giveups` carries (same text as the ledger row's `step_break_offs`).
+    char const* const GIVEUP_OUTCLASSED = "step_break_offs";
 
     /// A level grind (a `ding` gate, or a step whose target is above the bot) - one
     /// row per grind, so how often bots have to grind is countable; and the grind that found
@@ -874,6 +877,9 @@ void BotQuestMgr::EnsureStarted(Player* bot, State& state, uint32 now)
     state.Route = route;
     state.Step = step;
     state.GivenUpQuests.clear();
+    if (resumed)
+        if (BotRouteCursor const* cursor = sBotMgr->GetBotRouteCursor(bot->GetGUID()); cursor && cursor->GuideKey == route->Key)
+            RestoreGiveUps(state, cursor->GiveUps);
     // A resumed cursor keeps how its guide was entered; a selected route was not chained.
     state.RouteChained = false;
     if (resumed)
@@ -4247,6 +4253,35 @@ std::vector<BotQuestMgr::StuckInfo> BotQuestMgr::GetStuckInfos(uint32& levelLimi
     return out;
 }
 
+std::string BotQuestMgr::PersistedGiveUps(State const& state)
+{
+    std::string out;
+    for (auto const& [questId, note] : state.GivenUpQuests)
+        if (note.Reason == GIVEUP_OUTCLASSED)
+            out += Trinity::StringFormat("{}={}:{};", questId, note.Head, note.Reason);
+    return out;
+}
+
+void BotQuestMgr::RestoreGiveUps(State& state, std::string const& stored)
+{
+    std::string_view rest(stored);
+    while (!rest.empty())
+    {
+        size_t const end = rest.find(';');
+        std::string_view const item = rest.substr(0, end);
+        rest = end == std::string_view::npos ? std::string_view() : rest.substr(end + 1);
+        size_t const eq = item.find('=');
+        size_t const colon = item.find(':');
+        if (eq == std::string_view::npos || colon == std::string_view::npos || colon < eq)
+            continue;
+        uint32 const questId = uint32(std::strtoul(std::string(item.substr(0, eq)).c_str(), nullptr, 10));
+        uint32 const head = uint32(std::strtoul(std::string(item.substr(eq + 1, colon - eq - 1)).c_str(), nullptr, 10));
+        std::string const reason(item.substr(colon + 1));
+        if (questId && reason == GIVEUP_OUTCLASSED)
+            state.GivenUpQuests.emplace(questId, State::GiveUpNote{ head, reason });
+    }
+}
+
 void BotQuestMgr::SaveRouteCursor(Player* bot, State& state)
 {
     if (!bot || !state.Route || state.Route->Key.empty())
@@ -4256,7 +4291,7 @@ void BotQuestMgr::SaveRouteCursor(Player* bot, State& state)
     // relog retry's count must survive the relog it is.
     sBotMgr->SaveBotRoute(bot->GetGUID(), state.Route->Key, state.Step,
         state.StepAttempts, state.FailStepIndex, state.StepPlayedS, CursorStepOrder(*state.Route, state.Step),
-        state.RouteChained);
+        state.RouteChained, PersistedGiveUps(state));
     state.CursorDirty = false;
     state.LastCursorSaveMs = getMSTime();
 }

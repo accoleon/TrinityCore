@@ -1439,6 +1439,9 @@ private:
     /// Move the cursor past every remaining step of \a questId (a quest whose steps cannot
     /// credit anything is skipped as a unit - see State::GivenUpQuests).
     void AdvancePastQuest(Player* bot, State& state, uint32 questId, char const* endedBy = "skipped");
+    /// The given-up quests that outlive the session (`character_bot_route.giveups`) and their restore on a resumed cursor.
+    static std::string PersistedGiveUps(State const& state);
+    static void RestoreGiveUps(State& state, std::string const& stored);
 
     /// \a mapId is a dungeon or raid map (`Map.db2` `InstanceType`) \a bot is not running: it stands outside it,
     /// is in no Dungeon Finder group and no member of its group is inside it.

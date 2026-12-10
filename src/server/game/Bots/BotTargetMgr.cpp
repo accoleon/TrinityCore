@@ -28,6 +28,7 @@
 #include "Timer.h"
 #include <algorithm>
 #include <cmath>
+#include <cstring>
 #include <limits>
 #include <string_view>
 #include <set>
@@ -1848,6 +1849,26 @@ void BotTargetMgr::StartLeaving(Player* bot, BotTargetState& state, BotTargetHin
     state.LeaveMeleeSinceMs = 0;
     state.LeaveOutrunSinceMs = 0;
     state.LeaveMoveMs = 0;
+    if (std::strcmp(reason, "break_off") == 0 || std::strcmp(reason, "travel_break_off") == 0)
+    {
+        if (state.BreakOffAttackersStep != state.BreakOffStep)
+        {
+            state.BreakOffAttackersStep = state.BreakOffStep;
+            state.BreakOffAttackers.clear();
+        }
+        int32 const above = sConfigMgr->GetIntDefault("Bot.Target.MaxLevelAbove", 3);
+        for (Unit* attacker : bot->getAttackers())
+        {
+            Creature* const creature = attacker && attacker->IsAlive() ? attacker->ToCreature() : nullptr;
+            if (!creature)
+                continue;
+            bool const elite = creature->IsElite();
+            int32 const diff = int32(creature->GetLevel()) - int32(bot->GetLevel());
+            if (elite || diff > above)
+                state.BreakOffAttackers.emplace(creature->GetEntry(), Trinity::StringFormat("{} L{}{}", creature->GetName(),
+                    uint32(creature->GetLevel()), elite ? " elite" : ""));
+        }
+    }
     // The pick is let go: the block yields while leaving.
     state.Target.Clear();
     state.TargetRule = 0;
