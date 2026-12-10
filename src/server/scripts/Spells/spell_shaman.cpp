@@ -1901,6 +1901,38 @@ class spell_sha_lava_surge_proc : public SpellScript
     }
 };
 
+// 378776 - Inundate
+// "Your successful Purge, Cleanse Spirit, Healing Stream Totem, Hex, and Wind Shear casts generate $378777s1 Maelstrom during
+// combat." The DB2 proc data (every harmful or helpful spell, no spell class mask) is narrowed to those casts here.
+class spell_sha_inundate : public AuraScript
+{
+    static bool IsInundateCast(SpellInfo const* spellInfo)
+    {
+        switch (spellInfo->Id)
+        {
+            case 370:       // Purge
+            case 378773:    // Greater Purge
+            case 51886:     // Cleanse Spirit
+            case 5394:      // Healing Stream Totem
+            case 57994:     // Wind Shear
+                return true;
+            default:
+                return spellInfo->SpellFamilyName == SPELLFAMILY_SHAMAN && spellInfo->Mechanic == MECHANIC_POLYMORPH; // Hex and its variants
+        }
+    }
+
+    bool CheckProc(ProcEventInfo& eventInfo) const
+    {
+        SpellInfo const* spellInfo = eventInfo.GetSpellInfo();
+        return spellInfo && IsInundateCast(spellInfo) && GetTarget()->IsInCombat();
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_sha_inundate::CheckProc);
+    }
+};
+
 // 188196 - Lightning Bolt
 class spell_sha_lightning_bolt : public SpellScript
 {
@@ -4173,6 +4205,7 @@ private:
 
 void AddSC_shaman_spell_scripts()
 {
+    RegisterSpellScript(spell_sha_inundate);
     RegisterSpellScript(spell_sha_aftershock);
     RegisterSpellScript(spell_sha_ancestral_guidance);
     RegisterSpellScript(spell_sha_ancestral_guidance_heal);
