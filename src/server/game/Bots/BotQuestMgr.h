@@ -266,6 +266,8 @@ public:
     /// Called from the general BotAI corpse-recovery layer after a bot is
     /// resurrected, so the interrupted guide step gets a fresh watchdog budget.
     void OnBotResurrected(Player* bot);
+    /// The bot was killed by \a killer: a step objective creature that kept most of its health counts an outmatched death.
+    void NoteBotKilled(Player* bot, Unit* killer);
 
     /// The span ids, guide and step a Combat event of this bot carries (all zero / empty / -1
     /// when the bot has no quest state or route). \a deathsAtStep is the death count at the current step.
@@ -753,6 +755,13 @@ private:
         // (`Advance`, a rewind, a route transition) - not by a resurrection,
         // which is the whole point.
         uint32 DeathCount = 0;
+        // Deaths at this step to one of its objective creatures that still had at least
+        // OUTMATCHED_TARGET_HP_PCT of its health (OUTMATCHED_GIVEUP_COUNT in BotQuestMgr.cpp), and the last such
+        // killer. Reset with DeathCount.
+        uint32 OutmatchedDeaths = 0;
+        uint32 OutmatchedEntry = 0;
+        std::string OutmatchedName;
+        float OutmatchedHpPct = 0.0f;
 
         // Approach bookkeeping for the objective creature: the guid
         // last walked to, the distance seen on that attempt, and when the last

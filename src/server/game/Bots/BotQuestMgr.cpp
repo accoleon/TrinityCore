@@ -270,6 +270,17 @@ namespace
     /// which a level/gear or spawn-side fix can address; the bot itself moves on.
     char const* const PROBLEM_STEP_KILLS_BOT = "step_kills_bot";
 
+    /// A death to one of the step's objective creatures while that creature still had this much of its health is a
+    /// fight the bot lost by more than half: the creature resets on its evade and the revived bot is no stronger, so
+    /// the same fight is lost again.
+    constexpr float OUTMATCHED_TARGET_HP_PCT = 50.0f;
+    /// How many such deaths, with no objective progress in between, end the step: the first can be a pull spoiled by
+    /// adds, the second is the same fight lost again.
+    constexpr uint32 OUTMATCHED_GIVEUP_COUNT = 2;
+    /// The step's objective creature out-lasts the bot: OUTMATCHED_GIVEUP_COUNT deaths to it while it kept at least
+    /// OUTMATCHED_TARGET_HP_PCT of its health. The `detail` names the creature, its health left and the death count.
+    char const* const PROBLEM_OBJECTIVE_OUTMATCHED = "objective_outmatched";
+
     /// A level grind (a `ding` gate, or a step whose target is above the bot) - one
     /// row per grind, so how often bots have to grind is countable; and the grind that found
     /// no killable mob within `Bot.Questing.GrindRadius` or spent `Bot.Questing.GrindBudget`.
@@ -1924,6 +1935,7 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
         // step below will be executed somewhere else, so its death count starts
         // clean when the hold ends.
         state.DeathCount = 0;
+        state.OutmatchedDeaths = 0;
         return;
     }
 
@@ -1932,6 +1944,7 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
     if (HoldsRouteForFinder(bot, state, now))
     {
         state.DeathCount = 0;
+        state.OutmatchedDeaths = 0;
         return;
     }
 
@@ -2389,6 +2402,7 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
             state.RetryCount = 0;
             state.HazardAvoidCount = 0;
             state.DeathCount = 0;
+            state.OutmatchedDeaths = 0;
         }
         else
             state.ProgressData = progress;
@@ -2401,6 +2415,18 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
     // triage ledger and the route stops running that quest's steps; a step that only
     // carries the bot somewhere is skipped. The counter is cleared by objective
     // progress above and by Advance, so only deaths that bought no progress count.
+    if (state.OutmatchedDeaths >= OUTMATCHED_GIVEUP_COUNT)
+    {
+        uint32 const questId = ResolveStepQuest(state, step);
+        std::string const detail = Trinity::StringFormat("died {} time(s) to {} (entry {}), which kept {:.0f}% of its health; "
+            "a solo fight against it is lost", state.OutmatchedDeaths, state.OutmatchedName, state.OutmatchedEntry,
+            state.OutmatchedHpPct);
+        if (objectiveLeg && questId && bot->GetQuestStatus(questId) == QUEST_STATUS_INCOMPLETE)
+            RecordProblem(bot, state, questId, PROBLEM_OBJECTIVE_OUTMATCHED, detail);
+        FailStep(bot, state, questId, PROBLEM_OBJECTIVE_OUTMATCHED, detail);
+        return;
+    }
+
     if (state.DeathCount >= DEATH_GIVEUP_COUNT)
     {
         // An ordinary stop (relog retry, then `bot_stopped`), never a skip.
@@ -4006,6 +4032,31 @@ void BotQuestMgr::CloseRetreat(Player* bot, char const* endedBy)
     state.RetreatActive = false;
 }
 
+void BotQuestMgr::NoteBotKilled(Player* bot, Unit* killer)
+{
+    if (!bot || !killer || killer == bot || killer->GetTypeId() != TYPEID_UNIT || !killer->IsAlive())
+        return;
+
+    State* const stp = FindState(bot->GetGUID());
+    if (!stp)
+        return;
+    State& state = *stp;
+
+    uint32 const entry = killer->GetEntry();
+    BotTargetHints const& hints = state.LayerHints;
+    if (hints.Step != state.Step || std::ranges::find(hints.Entries, entry) == hints.Entries.end())
+        return;
+
+    float const hpPct = killer->GetHealthPct();
+    if (hpPct < OUTMATCHED_TARGET_HP_PCT)
+        return;
+
+    ++state.OutmatchedDeaths;
+    state.OutmatchedEntry = entry;
+    state.OutmatchedName = killer->GetName();
+    state.OutmatchedHpPct = hpPct;
+}
+
 BotQuestMgr::CombatContext BotQuestMgr::GetCombatContext(Player const* bot) const
 {
     CombatContext c;
@@ -4815,6 +4866,7 @@ void BotQuestMgr::EnterRoute(Player* bot, State& state, BotGuideRoute const* rou
     state.RetryCount = 0;
     state.HazardAvoidCount = 0;
     state.DeathCount = 0;   // a new step starts with a clean death count
+    state.OutmatchedDeaths = 0;
     state.RetreatActive = false;    // the fight belonged to the old guide
     state.RetreatCount = 0;
     state.ProgressQuestId = 0;
@@ -5168,6 +5220,7 @@ void BotQuestMgr::Advance(Player* bot, State& state)
     state.HasMoveTarget = false;
     state.HazardAvoidCount = 0;
     state.DeathCount = 0;   // a new step starts with a clean death count
+    state.OutmatchedDeaths = 0;
     state.RetreatActive = false;    // a new step fights its own fight
     state.RetreatCount = 0;
     ResetStepInteraction(state);
@@ -5336,6 +5389,7 @@ void BotQuestMgr::TakeStepJump(Player* bot, State& state, BotGuideStepJump const
     state.HasMoveTarget = false;
     state.HazardAvoidCount = 0;
     state.DeathCount = 0;
+    state.OutmatchedDeaths = 0;
     state.RetreatActive = false;
     state.RetreatCount = 0;
     state.ObjectiveCreditStalled = false;
