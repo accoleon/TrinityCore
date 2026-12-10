@@ -2718,6 +2718,10 @@ struct at_dh_shattered_souls : public AreaTriggerAI
 
     void OnUnitEnter(Unit* unit) override
     {
+        // Only the demon hunter who shattered the soul consumes it: an enemy that walks over the fragment would cast
+        // Consume Soul itself and take its heal (1223423 effect 2 -> 1266301, 1% of its health).
+        if (unit->GetGUID() != at->GetCasterGuid())
+            return;
         unit->CastSpell(at->GetPosition(), SpellId, TRIGGERED_IGNORE_CAST_IN_PROGRESS | TRIGGERED_DONT_REPORT_CAST_ERROR);
         at->Remove();
     }
