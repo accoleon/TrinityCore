@@ -11978,6 +11978,8 @@ namespace
     constexpr uint8 EncounterSkull = 7;
     constexpr uint8 EncounterCross = 6;
     constexpr float EncounterSearchYards = 150.0f;
+    // An add this far above or below the boss's home stands on another floor (fallen under the map): no mark.
+    constexpr float EncounterMarkFloorYards = 20.0f;
 
     // The member that places an encounter's priority marks: the living party tank with the lowest guid on the map, or,
     // with every tank dead, the living member with the lowest guid (the adds still need their marks).
@@ -12041,7 +12043,8 @@ void BotAI::UpdateEncounterMarks()
         std::list<Creature*> found;
         me->GetCreatureListWithEntryInGrid(found, policy->PriorityAdds[rank], EncounterSearchYards);
         for (Creature* add : found)
-            if (add->IsAlive() && add->IsInCombat() && me->IsValidAttackTarget(add) && !broken(add))
+            if (add->IsAlive() && add->IsInCombat() && me->IsValidAttackTarget(add) && !broken(add)
+                && std::fabs(add->GetPositionZ() - home.GetPositionZ()) <= EncounterMarkFloorYards)
                 adds.push_back({ int(rank), add->GetExactDist(home), add });
     }
     std::sort(adds.begin(), adds.end(), [](Candidate const& a, Candidate const& b)
