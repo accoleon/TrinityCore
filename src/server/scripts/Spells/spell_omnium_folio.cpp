@@ -1,0 +1,494 @@
+/*
+ * This file is part of the TrinityCore Project. See AUTHORS file for Copyright information
+ *
+ * This program is free software; you can redistribute it and/or modify it
+ * under the terms of the GNU General Public License as published by the
+ * Free Software Foundation; either version 2 of the License, or (at your
+ * option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful, but WITHOUT
+ * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+ * FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for
+ * more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program. If not, see <http://www.gnu.org/licenses/>.
+ */
+
+/*
+ * Omnium Folio runes (the Core Rune and the runes of the tiers below it).
+ *
+ * Every amount is the description variable chain of the client data
+ * (SpellDescriptionVariables 971):
+ *   basePoints  = Folio power aura 1288183 effect 0 / 100
+ *   statsvalue  = Folio power aura 1288183 effect 2 / 100
+ *   Core Rune damage  = basePoints * (damage spell effect 1)   (977)
+ *   Core Rune healing = basePoints * (heal spell effect 1)     (2051)
+ *   Lingering         = basePoints * 977 damage / 2051 healing over 1287663 / 1287665's 8 s
+ *   Self-Mending      = basePoints * 1287908 effect 1          (2051)
+ *   Void-Tainted Shell= basePoints * 1287955 effect 1 absorb / effect 3 damage over 10 s
+ *   stat runes        = statsvalue * buff effect 1             (170)
+ * 1288183's effects scale by RandPropPoints (scaling classes -9, -8, -7, -1) at the Folio item level.
+ */
+
+#include "ScriptMgr.h"
+#include "CombatManager.h"
+#include "Group.h"
+#include "Player.h"
+#include "SpellAuraEffects.h"
+#include "SpellAuras.h"
+#include "SpellInfo.h"
+#include "SpellMgr.h"
+#include "SpellScript.h"
+#include "Unit.h"
+#include <any>
+#include <cmath>
+
+namespace OmniumFolio
+{
+enum Spells : uint32
+{
+    SPELL_RUNE_UNLEASHED_FIRE        = 1279599,
+    SPELL_RUNE_VOID_TOUCHED_ORBS     = 1279596,
+    SPELL_VOID_TOUCHED_ORBS_STACK    = 1287425,
+    SPELL_FOLIO_POWER                = 1288183,
+    SPELL_UNLEASHED_FIRE_DAMAGE      = 1286970,
+    SPELL_UNLEASHED_FIRE_HEAL        = 1263002,
+    SPELL_VOID_ORB_DAMAGE            = 1286716,
+    SPELL_VOID_ORB_HEAL              = 1286721,
+    SPELL_RUNE_SELF_MENDING          = 1279603,
+    SPELL_SELF_MENDING_HEAL          = 1287908,
+    SPELL_RUNE_VOID_TAINTED_SHELL    = 1279604,
+    SPELL_VOID_TAINTED_SHELL         = 1287955,
+    SPELL_RUNE_LINGERING             = 1287555,
+    SPELL_LINGERING_DAMAGE           = 1287663,
+    SPELL_LINGERING_HEAL             = 1287665,
+    SPELL_RUNE_CRITICAL_POWER        = 1279609,
+    SPELL_CRITICAL_POWER             = 1287772,
+    SPELL_RUNE_BURNING_HASTE         = 1279610,
+    SPELL_BURNING_HASTE              = 1287774,
+    SPELL_RUNE_MASTERFUL_CUNNING     = 1279612,
+    SPELL_MASTERFUL_CUNNING          = 1287771,
+    SPELL_RUNE_VERSATILE_WARRIOR     = 1279613,
+    SPELL_VERSATILE_WARRIOR          = 1287770,
+    SPELL_RUNE_OVERLOAD              = 1279614,
+    SPELL_RUNE_RESIDUAL_ENERGY       = 1279615,
+    SPELL_RUNE_ECHOES                = 1279616,
+    SPELL_ECHOES_CURSE               = 1289063,
+};
+
+// The item level the Folio power aura scales at. The client data gives the scaling (RandPropPoints
+// DamageSecondary * 0.7717 for basePoints) but not the item level; 295 is fitted to the Nek'zali raid
+// finder reference kill, where an unmodified Core Rune hit is 3018-3020 (977 * 3.09).
+constexpr int32 FOLIO_ITEM_LEVEL = 295;
+
+// The Core Rune and the Lingering spells search their targets within this radius (1286970 radius index 11).
+constexpr float RUNE_RADIUS = 45.0f;
+
+// The cast of an Echoes release: the amount is final and is neither echoed again nor an activation.
+struct EchoRelease { };
+
+double FolioValue(Unit const* unit, SpellEffIndex effIndex)
+{
+    if (AuraEffect const* power = unit->GetAuraEffect(SPELL_FOLIO_POWER, effIndex))
+        return double(power->GetAmount()) / 100.0;
+    return 0.0;
+}
+
+double SpellPoints(uint32 spellId, SpellEffIndex effIndex)
+{
+    return sSpellMgr->AssertSpellInfo(spellId, DIFFICULTY_NONE)->GetEffect(effIndex).CalcValue();
+}
+
+bool HasCoreRune(Unit const* unit)
+{
+    return unit->HasAura(SPELL_RUNE_UNLEASHED_FIRE) || unit->HasAura(SPELL_RUNE_VOID_TOUCHED_ORBS);
+}
+
+// One Core Rune hit: basePoints times the spell's effect 1, doubled by Overload.
+int32 CoreRuneAmount(Unit const* caster, uint32 spellId)
+{
+    double amount = FolioValue(caster, EFFECT_0) * SpellPoints(spellId, EFFECT_1);
+    if (AuraEffect const* overload = caster->GetAuraEffect(SPELL_RUNE_OVERLOAD, EFFECT_0))
+        amount *= 1.0 + overload->GetAmount() / 100.0;
+    return int32(std::lround(amount));
+}
+
+bool IsRuneSpell(SpellInfo const* spellInfo)
+{
+    if (!spellInfo)
+        return false;
+    switch (spellInfo->Id)
+    {
+        case SPELL_UNLEASHED_FIRE_DAMAGE:
+        case SPELL_UNLEASHED_FIRE_HEAL:
+        case SPELL_VOID_ORB_DAMAGE:
+        case SPELL_VOID_ORB_HEAL:
+        case SPELL_SELF_MENDING_HEAL:
+        case SPELL_VOID_TAINTED_SHELL:
+        case SPELL_LINGERING_DAMAGE:
+        case SPELL_LINGERING_HEAL:
+        case SPELL_ECHOES_CURSE:
+            return true;
+        default:
+            return false;
+    }
+}
+
+// The most injured living group member (or the caster) within the rune radius; with Lingering the members
+// without the caster's Lingering heal come first.
+Unit* MostInjuredAlly(Unit* caster)
+{
+    bool const lingering = caster->HasAura(SPELL_RUNE_LINGERING);
+    Unit* best = nullptr;
+    auto consider = [&](Unit* member)
+    {
+        if (!member || !member->IsAlive() || !member->IsInMap(caster) || !caster->IsWithinDistInMap(member, RUNE_RADIUS)
+            || !caster->IsValidAssistTarget(member))
+            return;
+        if (!best)
+        {
+            best = member;
+            return;
+        }
+        if (lingering)
+        {
+            bool const memberFree = !member->HasAura(SPELL_LINGERING_HEAL, caster->GetGUID());
+            bool const bestFree = !best->HasAura(SPELL_LINGERING_HEAL, caster->GetGUID());
+            if (memberFree != bestFree)
+            {
+                if (memberFree)
+                    best = member;
+                return;
+            }
+        }
+        if (member->GetHealthPct() < best->GetHealthPct())
+            best = member;
+    };
+
+    consider(caster);
+    if (Player* player = caster->ToPlayer())
+        if (Group* group = player->GetGroup())
+            for (GroupReference const& ref : group->GetMembers())
+                if (ref.GetSource() != player)
+                    consider(ref.GetSource());
+    return best;
+}
+
+// The enemy a damaging Core Rune hits: the target of the triggering hit; with Lingering an enemy the caster is
+// fighting that does not carry its Lingering is preferred over one that does.
+Unit* RuneEnemy(Unit* caster, Unit* hit)
+{
+    if (hit && (!hit->IsAlive() || !caster->IsValidAttackTarget(hit)))
+        hit = nullptr;
+    if (!caster->HasAura(SPELL_RUNE_LINGERING) || (hit && !hit->HasAura(SPELL_LINGERING_DAMAGE, caster->GetGUID())))
+        return hit;
+
+    for (auto const& [guid, ref] : caster->GetCombatManager().GetPvECombatRefs())
+    {
+        Unit* other = ref->GetOther(caster);
+        if (other && other != hit && other->IsAlive() && other->IsInMap(caster) && caster->IsWithinDistInMap(other, RUNE_RADIUS)
+            && caster->IsValidAttackTarget(other) && !other->HasAura(SPELL_LINGERING_DAMAGE, caster->GetGUID()))
+            return other;
+    }
+    return hit;
+}
+
+// What one Core Rune activation adds beside its own hit: the stat rune buff, Self-Mending and Lingering.
+void Activate(Unit* caster, Unit* target, bool heal)
+{
+    static constexpr std::pair<uint32, uint32> StatRunes[] =
+    {
+        { SPELL_RUNE_CRITICAL_POWER,    SPELL_CRITICAL_POWER },
+        { SPELL_RUNE_BURNING_HASTE,     SPELL_BURNING_HASTE },
+        { SPELL_RUNE_MASTERFUL_CUNNING, SPELL_MASTERFUL_CUNNING },
+        { SPELL_RUNE_VERSATILE_WARRIOR, SPELL_VERSATILE_WARRIOR },
+    };
+
+    double const basePoints = FolioValue(caster, EFFECT_0);
+    for (auto const& [rune, buff] : StatRunes)
+    {
+        if (!caster->HasAura(rune))
+            continue;
+        int32 const rating = int32(std::lround(FolioValue(caster, EFFECT_2) * SpellPoints(buff, EFFECT_1)));
+        caster->CastSpell(caster, buff, CastSpellExtraArgs(TRIGGERED_FULL_MASK).AddSpellMod(SPELLVALUE_BASE_POINT0, std::max(rating, 1)));
+    }
+
+    if (caster->HasAura(SPELL_RUNE_SELF_MENDING) && caster->HealthBelowPct(75))
+        caster->CastSpell(caster, SPELL_SELF_MENDING_HEAL, CastSpellExtraArgs(TRIGGERED_FULL_MASK)
+            .AddSpellMod(SPELLVALUE_BASE_POINT0, int32(std::lround(basePoints * SpellPoints(SPELL_SELF_MENDING_HEAL, EFFECT_1)))));
+
+    if (target && caster->HasAura(SPELL_RUNE_LINGERING))
+    {
+        uint32 const spellId = heal ? SPELL_LINGERING_HEAL : SPELL_LINGERING_DAMAGE;
+        SpellInfo const* spellInfo = sSpellMgr->AssertSpellInfo(spellId, DIFFICULTY_NONE);
+        // 1287555's description: 977 damage or 1287665's 2051 healing per basePoints, over the aura's duration.
+        double total = basePoints * SpellPoints(heal ? SPELL_LINGERING_HEAL : SPELL_UNLEASHED_FIRE_DAMAGE, EFFECT_1);
+        if (AuraEffect const* residual = caster->GetAuraEffect(SPELL_RUNE_RESIDUAL_ENERGY, EFFECT_0))
+            total *= 1.0 + residual->GetAmount() / 100.0;
+        uint32 const ticks = std::max<uint32>(1, spellInfo->GetEffect(EFFECT_0).GetPeriodicTickCount());
+        caster->CastSpell(target, spellId, CastSpellExtraArgs(TRIGGERED_FULL_MASK)
+            .AddSpellMod(SPELLVALUE_BASE_POINT0, std::max(1, int32(std::lround(total / ticks)))));
+    }
+}
+
+void CastCoreRune(Unit* caster, Unit* target, uint32 spellId)
+{
+    caster->CastSpell(target, spellId, CastSpellExtraArgs(TRIGGERED_FULL_MASK)
+        .AddSpellMod(SPELLVALUE_BASE_POINT0, std::max(1, CoreRuneAmount(caster, spellId))));
+}
+
+// Adds an Echoes share of a Core Rune or Lingering amount to the curse on the target (applied on first use).
+void Echo(Unit* caster, Unit* target, int32 amount)
+{
+    AuraEffect const* echoes = caster->GetAuraEffect(SPELL_RUNE_ECHOES, EFFECT_0);
+    if (!echoes || !target || amount <= 0 || !target->IsAlive())
+        return;
+
+    int32 const share = int32(std::lround(amount * echoes->GetAmount() / 100.0));
+    if (share <= 0)
+        return;
+
+    Aura* curse = target->GetAura(SPELL_ECHOES_CURSE, caster->GetGUID());
+    if (!curse)
+    {
+        caster->CastSpell(target, SPELL_ECHOES_CURSE, CastSpellExtraArgs(TRIGGERED_FULL_MASK).AddSpellMod(SPELLVALUE_BASE_POINT0, 0));
+        curse = target->GetAura(SPELL_ECHOES_CURSE, caster->GetGUID());
+    }
+    if (curse)
+        if (AuraEffect* stored = curse->GetEffect(EFFECT_0))
+            stored->ChangeAmount(stored->GetAmount() + share, false, true);
+}
+}
+
+using namespace OmniumFolio;
+
+// 1288183 - [DNT] Generic Spell (the Folio power, linked by the Core Rune)
+class spell_omnium_folio_power : public AuraScript
+{
+    void CalcAmount(AuraEffect const* aurEff, SpellEffectValue& amount, bool& canBeRecalculated) const
+    {
+        canBeRecalculated = false;
+        amount = std::round(aurEff->GetSpellEffectInfo().CalcBaseValue(GetCaster(), nullptr, 0, FOLIO_ITEM_LEVEL));
+    }
+
+    void Register() override
+    {
+        DoEffectCalcAmount += AuraEffectCalcAmountFn(spell_omnium_folio_power::CalcAmount, EFFECT_ALL, SPELL_AURA_DUMMY);
+    }
+};
+
+// 1279599 - Rune of Unleashed Fire
+class spell_omnium_folio_unleashed_fire : public AuraScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_UNLEASHED_FIRE_DAMAGE, SPELL_UNLEASHED_FIRE_HEAL, SPELL_FOLIO_POWER });
+    }
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        return !IsRuneSpell(eventInfo.GetSpellInfo()) && GetTarget()->IsInCombat();
+    }
+
+    void HandleProc(AuraEffect* /*aurEff*/, ProcEventInfo& eventInfo)
+    {
+        PreventDefaultAction();
+        Unit* caster = GetTarget();
+        Unit* actionTarget = eventInfo.GetActionTarget();
+        bool const heal = eventInfo.GetHealInfo() || (actionTarget && !caster->IsValidAttackTarget(actionTarget));
+
+        if (heal)
+        {
+            if (Unit* ally = MostInjuredAlly(caster))
+            {
+                CastCoreRune(caster, ally, SPELL_UNLEASHED_FIRE_HEAL);
+                Activate(caster, ally, true);
+            }
+            return;
+        }
+
+        if (Unit* enemy = RuneEnemy(caster, actionTarget))
+        {
+            CastCoreRune(caster, enemy, SPELL_UNLEASHED_FIRE_DAMAGE);
+            Activate(caster, enemy, false);
+        }
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_omnium_folio_unleashed_fire::CheckProc);
+        OnEffectProc += AuraEffectProcFn(spell_omnium_folio_unleashed_fire::HandleProc, EFFECT_0, SPELL_AURA_DUMMY);
+    }
+};
+
+// 1287425 - Void-Touched Orbs (the stored orbs of Rune of Void-Touched Orbs)
+class spell_omnium_folio_void_touched_orbs : public AuraScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_VOID_ORB_DAMAGE, SPELL_VOID_ORB_HEAL, SPELL_FOLIO_POWER });
+    }
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        return !IsRuneSpell(eventInfo.GetSpellInfo());
+    }
+
+    void HandleProc(AuraEffect* /*aurEff*/, ProcEventInfo& eventInfo)
+    {
+        PreventDefaultAction();
+        Unit* caster = GetTarget();
+        Unit* actionTarget = eventInfo.GetActionTarget();
+        bool const heal = eventInfo.GetHealInfo() || (actionTarget && !caster->IsValidAttackTarget(actionTarget));
+        Unit* target = heal ? MostInjuredAlly(caster) : RuneEnemy(caster, actionTarget);
+        if (!target)
+            return;
+
+        uint8 const orbs = GetStackAmount();
+        for (uint8 i = 0; i < orbs; ++i)
+        {
+            CastCoreRune(caster, target, heal ? SPELL_VOID_ORB_HEAL : SPELL_VOID_ORB_DAMAGE);
+            Activate(caster, target, heal);
+        }
+        Remove();
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_omnium_folio_void_touched_orbs::CheckProc);
+        OnEffectProc += AuraEffectProcFn(spell_omnium_folio_void_touched_orbs::HandleProc, EFFECT_0, SPELL_AURA_DUMMY);
+    }
+};
+
+// 1286970 / 1263002 - Rune of Unleashed Fire (damage, heal), 1286716 / 1286721 - Rune of Void-Touched Orbs (damage, heal)
+class spell_omnium_folio_core_rune_hit : public SpellScript
+{
+    // The Unleashed Fire spells search an area for one target: the rune picked it, so it is the explicit target.
+    void FilterTargets(std::list<WorldObject*>& targets)
+    {
+        if (Unit* explicitTarget = GetExplTargetUnit())
+        {
+            targets.clear();
+            targets.push_back(explicitTarget);
+        }
+    }
+
+    // The orb spells' Lingering trigger: Activate applies Lingering with its amount, only for a Lingering rune.
+    void PreventLingeringTrigger(SpellEffIndex effIndex)
+    {
+        PreventHitDefaultEffect(effIndex);
+    }
+
+    void HandleAfterHit()
+    {
+        if (std::any_cast<EchoRelease>(&GetSpell()->m_customArg))
+            return;
+        Unit* caster = GetCaster();
+        Unit* target = GetHitUnit();
+        if (!caster || !target)
+            return;
+        Echo(caster, target, GetHitDamage() > 0 ? GetHitDamage() : GetHitHeal());
+    }
+
+    void Register() override
+    {
+        if (m_scriptSpellId == SPELL_UNLEASHED_FIRE_DAMAGE)
+            OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(spell_omnium_folio_core_rune_hit::FilterTargets, EFFECT_ALL, TARGET_UNIT_SRC_AREA_ENEMY);
+        if (m_scriptSpellId == SPELL_UNLEASHED_FIRE_HEAL)
+            OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(spell_omnium_folio_core_rune_hit::FilterTargets, EFFECT_ALL, TARGET_UNIT_SRC_AREA_ALLY);
+        if (m_scriptSpellId == SPELL_VOID_ORB_DAMAGE || m_scriptSpellId == SPELL_VOID_ORB_HEAL)
+            OnEffectHitTarget += SpellEffectFn(spell_omnium_folio_core_rune_hit::PreventLingeringTrigger, EFFECT_2, SPELL_EFFECT_TRIGGER_SPELL);
+        AfterHit += SpellHitFn(spell_omnium_folio_core_rune_hit::HandleAfterHit);
+    }
+};
+
+// 1287663 / 1287665 - Rune of Lingering (damage, heal over time): Echoes keeps its share of each tick.
+class spell_omnium_folio_lingering : public AuraScript
+{
+    void HandlePeriodic(AuraEffect const* aurEff)
+    {
+        if (Unit* caster = GetCaster())
+            Echo(caster, GetTarget(), aurEff->GetAmount());
+    }
+
+    void Register() override
+    {
+        if (m_scriptSpellId == SPELL_LINGERING_DAMAGE)
+            OnEffectPeriodic += AuraEffectPeriodicFn(spell_omnium_folio_lingering::HandlePeriodic, EFFECT_0, SPELL_AURA_PERIODIC_DAMAGE);
+        else
+            OnEffectPeriodic += AuraEffectPeriodicFn(spell_omnium_folio_lingering::HandlePeriodic, EFFECT_0, SPELL_AURA_PERIODIC_HEAL);
+    }
+};
+
+// 1289063 - Rune of Echoes (curse): deals what it stored when it expires.
+class spell_omnium_folio_echoes_curse : public AuraScript
+{
+    void HandleRemove(AuraEffect const* aurEff, AuraEffectHandleModes /*mode*/)
+    {
+        if (GetTargetApplication()->GetRemoveMode() != AURA_REMOVE_BY_EXPIRE)
+            return;
+        Unit* caster = GetCaster();
+        Unit* target = GetTarget();
+        int32 const stored = aurEff->GetAmount();
+        if (!caster || stored <= 0 || !target->IsAlive())
+            return;
+
+        uint32 const spellId = caster->IsValidAttackTarget(target) ? SPELL_UNLEASHED_FIRE_DAMAGE : SPELL_UNLEASHED_FIRE_HEAL;
+        caster->CastSpell(target, spellId, CastSpellExtraArgs(TRIGGERED_FULL_MASK)
+            .AddSpellMod(SPELLVALUE_BASE_POINT0, stored)
+            .SetCustomArg(EchoRelease{}));
+    }
+
+    void Register() override
+    {
+        AfterEffectRemove += AuraEffectRemoveFn(spell_omnium_folio_echoes_curse::HandleRemove, EFFECT_0, SPELL_AURA_DUMMY, AURA_EFFECT_HANDLE_REAL);
+    }
+};
+
+// 1279604 - Rune of Void-Tainted Shell
+class spell_omnium_folio_void_tainted_shell : public AuraScript
+{
+    bool CheckProc(AuraEffect const* aurEff, ProcEventInfo& eventInfo)
+    {
+        DamageInfo* damageInfo = eventInfo.GetDamageInfo();
+        if (!damageInfo || IsRuneSpell(eventInfo.GetSpellInfo()))
+            return false;
+        uint32 const hit = damageInfo->GetDamage() + damageInfo->GetAbsorb();
+        return hit > GetTarget()->CountPctFromMaxHealth(aurEff->GetAmount());
+    }
+
+    void HandleProc(AuraEffect* /*aurEff*/, ProcEventInfo& /*eventInfo*/)
+    {
+        PreventDefaultAction();
+        Unit* target = GetTarget();
+        double const basePoints = FolioValue(target, EFFECT_0);
+        if (basePoints <= 0.0)
+            return;
+
+        SpellInfo const* shell = sSpellMgr->AssertSpellInfo(SPELL_VOID_TAINTED_SHELL, DIFFICULTY_NONE);
+        uint32 const ticks = std::max<uint32>(1, shell->GetEffect(EFFECT_2).GetPeriodicTickCount());
+        int32 const absorb = int32(std::lround(basePoints * SpellPoints(SPELL_VOID_TAINTED_SHELL, EFFECT_1)));
+        int32 const tick = int32(std::lround(basePoints * SpellPoints(SPELL_VOID_TAINTED_SHELL, EFFECT_3) / ticks));
+        target->CastSpell(target, SPELL_VOID_TAINTED_SHELL, CastSpellExtraArgs(TRIGGERED_FULL_MASK)
+            .AddSpellMod(SPELLVALUE_BASE_POINT0, absorb)
+            .AddSpellMod(SPELLVALUE_BASE_POINT2, tick));
+    }
+
+    void Register() override
+    {
+        DoCheckEffectProc += AuraCheckEffectProcFn(spell_omnium_folio_void_tainted_shell::CheckProc, EFFECT_0, SPELL_AURA_DUMMY);
+        OnEffectProc += AuraEffectProcFn(spell_omnium_folio_void_tainted_shell::HandleProc, EFFECT_0, SPELL_AURA_DUMMY);
+    }
+};
+
+void AddSC_omnium_folio_spell_scripts()
+{
+    RegisterSpellScript(spell_omnium_folio_power);
+    RegisterSpellScript(spell_omnium_folio_unleashed_fire);
+    RegisterSpellScript(spell_omnium_folio_void_touched_orbs);
+    RegisterSpellScript(spell_omnium_folio_core_rune_hit);
+    RegisterSpellScript(spell_omnium_folio_lingering);
+    RegisterSpellScript(spell_omnium_folio_echoes_curse);
+    RegisterSpellScript(spell_omnium_folio_void_tainted_shell);
+}
