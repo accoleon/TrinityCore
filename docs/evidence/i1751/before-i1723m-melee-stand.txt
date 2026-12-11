@@ -1,0 +1,30 @@
+== encounter 1 kill 268.1 s
+  melee OUT_OF_RANGE by target: {"Nek'zali the Soulcoiler": 259, 'Echo of Jawae': 248, 'Restless Amani': 108}
+  per bot (Nek'zali): {'Beltranusa': 14, 'Flodima': 27, 'Hizeisa': 5, 'Horbrouma': 59, 'Hornarbrisa': 8, 'Lelkraela': 62, 'Muvlella': 10, 'Shellorra': 5, 'Vorgufena': 10, 'Zalama': 3, 'Zeithaetha': 56}
+  stand melee Nek'zali the Soulcoiler    n=261 spot_from_centre min/med/max 10.5/12.6/25.1 in_reach 228/261 melee_range [0]
+  stand melee Echo of Jawae              n= 76 spot_from_centre min/med/max 44.4/50.6/54.2 in_reach 63/76 melee_range [0]
+  stand melee Restless Amani             n= 33 spot_from_centre min/med/max 16.6/25.9/51.8 in_reach 12/33 melee_range [0]
+  stand rim   Nek'zali the Soulcoiler    n=130 spot_from_centre min/med/max 11.0/11.0/11.9 in_reach 46/130 melee_range [0]
+  stand rim   Restless Amani             n=  1 spot_from_centre min/med/max 11.0/11.0/11.0 in_reach 1/1 melee_range [0]
+  melee samples on Nek'zali: n=289 centre_yd min/med 6.6/12.5; boss_yd med/max 5.1/47.2; in reach 204/289; under 9.5 yd from centre 1
+  Soulcoil Well ticks taken by melee: {'Zalama': 1, 'Zeithaetha': 1, 'Hornarbrisa': 2}
+== encounter 2 kill 269.8 s
+  melee OUT_OF_RANGE by target: {"Nek'zali the Soulcoiler": 238, 'Echo of Jawae': 280, 'Restless Amani': 118}
+  per bot (Nek'zali): {'Beltranusb': 10, 'Flodimb': 25, 'Hizeisb': 3, 'Horbroumb': 49, 'Hornarbrisb': 6, 'Lelkraelb': 46, 'Muvlellb': 14, 'Shellorrb': 6, 'Vorgufenb': 13, 'Zalamb': 2, 'Zeithaethb': 64}
+  stand melee Nek'zali the Soulcoiler    n=206 spot_from_centre min/med/max 10.5/12.0/32.1 in_reach 186/206 melee_range [0]
+  stand melee Echo of Jawae              n= 80 spot_from_centre min/med/max 44.3/50.4/54.2 in_reach 32/80 melee_range [0]
+  stand melee Restless Amani             n= 55 spot_from_centre min/med/max 10.5/20.2/53.2 in_reach 21/55 melee_range [0]
+  stand rim   Nek'zali the Soulcoiler    n=129 spot_from_centre min/med/max 11.0/11.0/11.5 in_reach 29/129 melee_range [0]
+  stand rim   Restless Amani             n= 19 spot_from_centre min/med/max 11.0/11.4/11.5 in_reach 12/19 melee_range [0]
+  melee samples on Nek'zali: n=284 centre_yd min/med 9.4/11.9; boss_yd med/max 4.9/42.8; in reach 194/284; under 9.5 yd from centre 1
+  Soulcoil Well ticks taken by melee: {'Zalamb': 1, 'Zeithaethb': 3, 'Vorgufenb': 1, 'Shellorrb': 1, 'Horbroumb': 1, 'Lelkraelb': 1, 'Hizeisb': 1, 'Hornarbrisb': 1}
+== encounter 3 kill 272.8 s
+  melee OUT_OF_RANGE by target: {"Nek'zali the Soulcoiler": 232, 'Echo of Jawae': 276, 'Restless Amani': 122}
+  per bot (Nek'zali): {'Beltranusd': 14, 'Flodimd': 28, 'Hizeisd': 7, 'Horbroumd': 56, 'Hornarbrisd': 7, 'Lelkraeld': 35, 'Muvlelld': 12, 'Shellorrd': 2, 'Vorgufend': 20, 'Zalamd': 2, 'Zeithaethd': 49}
+  stand melee Nek'zali the Soulcoiler    n=250 spot_from_centre min/med/max 10.5/11.6/35.4 in_reach 222/250 melee_range [0]
+  stand melee Echo of Jawae              n= 70 spot_from_centre min/med/max 44.3/50.5/54.3 in_reach 39/70 melee_range [0]
+  stand melee Restless Amani             n= 41 spot_from_centre min/med/max 10.5/20.4/45.0 in_reach 12/41 melee_range [0]
+  stand rim   Nek'zali the Soulcoiler    n= 92 spot_from_centre min/med/max 11.0/11.0/11.5 in_reach 12/92 melee_range [0]
+  stand rim   Restless Amani             n=  8 spot_from_centre min/med/max 11.0/11.0/11.5 in_reach 1/8 melee_range [0]
+  melee samples on Nek'zali: n=310 centre_yd min/med 10.2/11.9; boss_yd med/max 5.4/42.1; in reach 235/310; under 9.5 yd from centre 0
+  Soulcoil Well ticks taken by melee: {'Hizeisd': 1, 'Zalamd': 1, 'Shellorrd': 1}
