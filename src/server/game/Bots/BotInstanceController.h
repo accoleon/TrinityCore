@@ -56,9 +56,11 @@ struct BotEncounterBoard
         uint32 Ms = 0;
     };
 
-    std::map<std::pair<ObjectGuid, uint8>, TacticClaim> TacticClaims;   // bot-state: owner BotEncounterBoard (target, verb)
+    /// Keyed by target, verb.
+    std::map<std::pair<ObjectGuid, uint8>, TacticClaim> TacticClaims;   // bot-state: owner BotEncounterBoard
     std::map<ObjectGuid, ObjectGuid> TacticTargets;                     // bot-state: owner BotEncounterBoard
-    std::map<std::pair<ObjectGuid, uint8>, uint32> TacticLastCast;      // bot-state: owner BotEncounterBoard (bot, verb)
+    /// Keyed by bot, verb.
+    std::map<std::pair<ObjectGuid, uint8>, uint32> TacticLastCast;      // bot-state: owner BotEncounterBoard
     std::map<ObjectGuid, ObjectGuid> TacticKitLogged;                   // bot-state: owner BotEncounterBoard
     std::unordered_map<ObjectGuid, HazardSide> HazardSides;             // bot-state: owner BotEncounterBoard
 };
@@ -94,10 +96,14 @@ struct BotKickBoard
 
     /// The interrupt rank of every member of a driven run's party (0..N-1 for the interrupt-capable, 0xFF otherwise).
     std::map<ObjectGuid, uint8> InterruptRank;                       // bot-state: owner BotKickBoard
-    std::map<ObjectGuid, StepInState> StepIn;                        // bot-state: owner BotKickBoard (by bot guid)
-    std::map<ObjectGuid, uint32> KickEngageMs;                       // bot-state: owner BotKickBoard (by bot guid)
-    std::map<std::pair<ObjectGuid, uint64>, uint32> KickPassBuilt;   // bot-state: owner BotKickBoard (party, map) -> list BuiltMs
-    std::map<ObjectGuid, InterruptClaim> InterruptClaims;            // bot-state: owner BotKickBoard (by victim guid)
+    /// Keyed by by bot guid.
+    std::map<ObjectGuid, StepInState> StepIn;                        // bot-state: owner BotKickBoard
+    /// Keyed by by bot guid.
+    std::map<ObjectGuid, uint32> KickEngageMs;                       // bot-state: owner BotKickBoard
+    /// Keyed by party, map.
+    std::map<std::pair<ObjectGuid, uint64>, uint32> KickPassBuilt;   // bot-state: owner BotKickBoard -> list BuiltMs
+    /// Keyed by by victim guid.
+    std::map<ObjectGuid, InterruptClaim> InterruptClaims;            // bot-state: owner BotKickBoard
 
     /// Drop \a guid's per-bot entries (rank, step-in, engage clock).
     void EraseBot(ObjectGuid guid)
