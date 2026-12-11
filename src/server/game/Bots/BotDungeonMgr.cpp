@@ -91,8 +91,6 @@ namespace
     /// prisoners line the corridor the guide's first step walks through.
     /// 0 pulls nothing on the way.
     constexpr float BOT_DUNGEON_WALK_CLEAR_RANGE = 30.0f;
-    // Bot.Dungeon.BossRoomClearRange's default: the trash around a boss head that is pulled before it.
-    constexpr float BOT_DUNGEON_BOSS_ROOM_CLEAR_RANGE = 40.0f;
     /// A creature out of the puller's sight is on the walk's way while the puller stands within its harmful aura's
     /// radius plus this.
     constexpr float BOT_DUNGEON_HAZARD_AURA_WAY_YD = 5.0f;
@@ -4821,18 +4819,9 @@ bool BotDungeonMgr::UpdatePuller(Player* bot, Run& run, uint32 now, bool movemen
             if (gateActive ? GateAct(bot, run, gate, now, movementOverridden) : WalkToGuideStep(bot, run, walkStep, now, movementOverridden))
                 return false;
 
-            bool bossRoom = false;
-            bool bossRoomHold = false;
-            target = PickGuideTarget(bot, run, walkStep, density, pack, &bossRoom, &bossRoomHold);
+            target = PickGuideTarget(bot, run, walkStep, density, pack);
             if (target)
-                picker = bossRoom ? "boss_room" : "guide";
-            // The boss's room holds a pack the density gate refused: the boss waits with it.
-            else if (bossRoomHold)
-            {
-                HoldAnchor(bot, movementOverridden);
-                EmitPullHeld("density", "boss_room", 0.0f);
-                return false;
-            }
+                picker = "guide";
             // A navigation-link hop toward a guide head took the tick.
             else if (IsCrossing(bot))
                 return false;
@@ -4845,25 +4834,6 @@ bool BotDungeonMgr::UpdatePuller(Player* bot, Run& run, uint32 now, bool movemen
         target = PickNextPack(bot, run, density, pack, pullRangeYards);
         if (target)
             picker = "proximity";
-
-        // An encounter boss the proximity finder heads waits for its room as a guide head does (`PickGuideTarget`).
-        if (target && IsEncounterBoss(target))
-        {
-            std::vector<ObjectGuid> roomPack;
-            bool refused = false;
-            if (Creature* trash = PickBossRoomTrash(bot, run, target, pack, density, roomPack, refused))
-            {
-                target = trash;
-                pack = std::move(roomPack);
-                picker = "boss_room";
-            }
-            else if (refused)
-            {
-                HoldAnchor(bot, movementOverridden);
-                EmitPullHeld("density", "boss_room", 0.0f);
-                return false;
-            }
-        }
     }
 
     // Route fallback: with no compiled guide order left -
@@ -6686,108 +6656,9 @@ bool BotDungeonMgr::CollectPackAround(Player* bot, Creature* anchor, std::vector
     return true;
 }
 
-Creature* BotDungeonMgr::PickBossRoomTrash(Player* bot, Run& run, Creature* boss, std::vector<ObjectGuid> const& bossPack,
-    PullDensity const& density, std::vector<ObjectGuid>& outPack, bool& refused)
-{
-    refused = false;
-    float const range = std::max(0.0f, sConfigMgr->GetFloatDefault("Bot.Dungeon.BossRoomClearRange", BOT_DUNGEON_BOSS_ROOM_CLEAR_RANGE));
-    if (range <= 0.0f)
-        return nullptr;
-
-    struct RoomCheck
-    {
-        Player* Bot;
-        Creature* Boss;
-        float RadiusSq;
-
-        bool operator()(Unit* unit) const
-        {
-            Creature* const creature = unit ? unit->ToCreature() : nullptr;
-            if (!creature || creature == Boss || IsEncounterBoss(creature) || !IsFightableHostile(Bot, creature))
-                return false;
-            if (creature->IsInCombat() || !creature->HasReactState(REACT_AGGRESSIVE))
-                return false;
-            float const dx = creature->GetPositionX() - Boss->GetPositionX();
-            float const dy = creature->GetPositionY() - Boss->GetPositionY();
-            return dx * dx + dy * dy <= RadiusSq && std::fabs(creature->GetPositionZ() - Boss->GetPositionZ()) <= BOT_DUNGEON_PATH_AGGRO_HEIGHT;
-        }
-    } check{ bot, boss, range * range };
-
-    std::vector<Unit*> found;
-    Trinity::UnitListSearcher searcher(bot->GetPhaseShift(), found, check);
-    Cell::VisitAllObjects(boss->GetPositionX(), boss->GetPositionY(), bot->GetMap(), searcher, range);
-
-    found.erase(std::remove_if(found.begin(), found.end(), [&](Unit* unit)
-    {
-        Creature* const creature = unit->ToCreature();
-        if (std::find(bossPack.begin(), bossPack.end(), creature->GetGUID()) != bossPack.end())
-            return true;
-        if (BotAI::HoldsUnreachable(bot, creature->GetGUID()) || run.PullSkip.count(creature->GetGUID()))
-            return true;
-        if (!boss->IsWithinLOSInMap(creature))
-            return true;
-        // A creature a guide kill order names is the guide's own target, pulled in its order.
-        return run.Guide && std::any_of(run.Guide->Steps.begin(), run.Guide->Steps.end(), [creature](BotGuideStep const& row)
-            {
-                return row.Action == BotGuideAction::Kill
-                    && (row.NpcId ? row.NpcId == creature->GetEntry() : (!row.NpcName.empty() && row.NpcName == creature->GetName()));
-            });
-    }), found.end());
-
-    if (found.empty())
-        return nullptr;
-
-    std::sort(found.begin(), found.end(), [bot](Unit const* left, Unit const* right)
-    {
-        return bot->GetDistance(left) < bot->GetDistance(right);
-    });
-
-    uint32 const probes = std::max<uint32>(1, uint32(std::max(0, sConfigMgr->GetIntDefault("Bot.Dungeon.PackProbes", BOT_DUNGEON_PACK_PROBES))));
-    uint32 probed = 0;
-    for (Unit* unit : found)
-    {
-        Creature* const head = unit->ToCreature();
-        std::vector<ObjectGuid> pack;
-        if (!CollectPackAround(bot, head, pack))
-            continue;
-
-        if (std::string const why = density.Refusal(bot, head); !why.empty())
-        {
-            LogPullRefusal(bot, head, why);
-            refused = true;
-            return nullptr;
-        }
-
-        if (probed >= probes)
-            break;
-        ++probed;
-
-        PullReach const reach = HeadReach(bot, head, nullptr, [this, &run, bot](Creature* c) { return PatrolReachable(bot, run, c); });
-        if (reach != PullReach::Yes)
-        {
-            ++run.PullRefused[Trinity::StringFormat("boss_room_{}", PullReachKey(reach))];
-            continue;
-        }
-
-        RunRow("pull", "boss_room", bot, run.Group, run.InstanceId).Str("result", "clear_first").UInt("boss", boss->GetEntry())
-            .Str("boss_name", boss->GetName()).UInt("entry", head->GetEntry()).Str("name", head->GetName())
-            .UInt("spawn_id", head->GetSpawnId()).Real("boss_yd", head->GetExactDist2d(boss)).UInt("pack", uint32(pack.size()))
-            .UInt("left", uint32(found.size())).Emit();
-        outPack = std::move(pack);
-        return head;
-    }
-
-    return nullptr;
-}
-
 Creature* BotDungeonMgr::PickGuideTarget(Player* bot, Run& run, BotGuideStep const& step, PullDensity const& density,
-    std::vector<ObjectGuid>& outPack, bool* bossRoom, bool* bossRoomHold)
+    std::vector<ObjectGuid>& outPack)
 {
-    if (bossRoom)
-        *bossRoom = false;
-    if (bossRoomHold)
-        *bossRoomHold = false;
-
     if (!step.NpcId)
         return nullptr;
 
@@ -6869,25 +6740,6 @@ Creature* BotDungeonMgr::PickGuideTarget(Player* bot, Run& run, BotGuideStep con
 
             ++run.PullRefused[Trinity::StringFormat("guide_{}", PullReachKey(reach))];
             continue;
-        }
-
-        if (IsEncounterBoss(best))
-        {
-            std::vector<ObjectGuid> roomPack;
-            bool refused = false;
-            if (Creature* trash = PickBossRoomTrash(bot, run, best, pack, density, roomPack, refused))
-            {
-                if (bossRoom)
-                    *bossRoom = true;
-                outPack = std::move(roomPack);
-                return trash;
-            }
-            if (refused)
-            {
-                if (bossRoomHold)
-                    *bossRoomHold = true;
-                return nullptr;
-            }
         }
 
         outPack = std::move(pack);
