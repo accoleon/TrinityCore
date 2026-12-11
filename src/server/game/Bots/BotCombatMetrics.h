@@ -48,7 +48,7 @@ class Unit;
 ///     every enemy the party has engaged, holding each member's total and the
 ///     enemy's own current victim - the absolute numbers the ratio lines never
 ///     print;
-///   * **one per-run summary** at the run's own end (`BotDungeonMgr::EndRun`,
+///   * **one per-run summary** at the run's own end (`BotInstanceController::EndRun`,
 ///     the boundary the run already has), carrying each bot's dealt/taken, the
 ///     party's deaths and the run's kills.
 ///
@@ -120,7 +120,7 @@ public:
     /// kept-tagged ones (none). Under `_mutex`.
     std::size_t CountBotState(ObjectGuid guid, std::size_t& kept) const;
 
-    /// The run's own end (`BotDungeonMgr::EndRun`): write the summary and drop
+    /// The run's own end (`BotInstanceController::EndRun`): write the summary and drop
     /// the run's book. \a pulls/\a kills/\a deaths/\a seconds are the run's own
     /// counters, passed in rather than counted a second time.
     void EndRun(ObjectGuid group, uint32 mapId, uint32 dungeonId, uint32 pulls, uint32 kills,
@@ -217,9 +217,9 @@ private:
     bool _enabled = false;
     bool _empowerDebug = false;
     bool _spellHitsDebug = false;
-    /// OnDamage (Unit::DealDamage) and UpdateRun/EndRun (BotDungeonMgr::UpdateBot) all run on
-    /// map worker threads; this guards `_runs`/`_botRun` and everything a RunMetrics& points into.
-    /// Never held while calling into BotDungeonMgr (it is taken *after* `_runMutex`).
+    /// OnDamage (Unit::DealDamage), UpdateRun (BotDungeonMgr::UpdateBot) and EndRun (BotInstanceController) run on
+    /// map worker threads (EndRun also on the world thread, at a logout or a map unload); this guards `_runs`/`_botRun` and everything a RunMetrics& points into.
+    /// Never held while calling into BotDungeonMgr (it is taken *after* the run's BotInstanceController lock).
     mutable std::recursive_mutex _mutex;
     // bot-state: lock _mutex
     std::map<ObjectGuid, RunMetrics> _runs;   // group guid -> the run's book

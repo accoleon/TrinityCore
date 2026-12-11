@@ -111,7 +111,7 @@ public:
     void EndRun(Run& run, std::string const& why, Player* by = nullptr);
 
     /// The instance map's tick (its worker, end of `InstanceMap::Update`): closes the runs whose party is gone,
-    /// throttled, as `BotDungeonMgr::Update` did on the world thread.
+    /// throttled to one check every two seconds.
     void Update(uint32 diff);
 
     // ---- InstanceMap hooks --------------------------------------------------------------------------------------
