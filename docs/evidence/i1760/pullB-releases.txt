@@ -1,0 +1,21 @@
+Zelkakorth Echoes damage releases (t from pull s, target, amount | stored hits+ticks on that target in the 10 s before: core hits, lingering ticks, 50% sum):
+  t=   0.2 Venomfang Juggernaut     release   7943  hits [] ticks 0 x ~0  50% of sum = 0
+  t=  17.3 Nek'zali the Soulcoiler  release   5741  hits [6385, 5095] ticks 0 x ~0  50% of sum = 5740
+  t=  27.7 Nek'zali the Soulcoiler  release   6517  hits [5083, 4941] ticks 8 x ~376  50% of sum = 6516
+  t=  41.4 Nek'zali the Soulcoiler  release   6844  hits [5012, 4915] ticks 11 x ~376  50% of sum = 7032
+  t=  52.2 Nek'zali the Soulcoiler  release   6340  hits [4842, 4830] ticks 9 x ~376  50% of sum = 6528
+  t=  65.3 Nek'zali the Soulcoiler  release   8786  hits [4655, 4642, 4513] ticks 9 x ~376  50% of sum = 8597
+  t= 100.0 Echo of Jawae            release   4132  hits [5256] ticks 8 x ~376  50% of sum = 4132
+  t= 110.9 Echo of Jawae            release   4070  hits [5131] ticks 8 x ~376  50% of sum = 4070
+  t= 162.4 Restless Amani           release   2337  hits [4673] ticks 0 x ~0  50% of sum = 2336
+  t= 172.1 Nek'zali the Soulcoiler  release   8402  hits [4369, 4349, 4323] ticks 9 x ~376  50% of sum = 8212
+  t= 189.3 Nek'zali the Soulcoiler  release   6046  hits [4187, 4144] ticks 9 x ~376  50% of sum = 5858
+releases 11 median 6340 per min 3.1296084670134525 mean interval s 18.9107
+reference: 9 damage releases, median 7071, per min 2.61501210653753
+heal releases []
+curse-spell releases (1289063): (0,)
+
+Void-Touched Orbs releases (1286716/1286721 hits grouped within 1 s on one target = one release) and stat buff applications, encounter 2:
+  Fuseln: releases 15, orbs per release [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], stat buff (spell,apps,refreshes,uptime_ms) [(1287774, 12, 9, 178323)]
+  Hornarbris: releases 19, orbs per release [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], stat buff (spell,apps,refreshes,uptime_ms) []
+  Lelkrael: releases 18, orbs per release [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 1, 1, 1, 1, 1, 1], stat buff (spell,apps,refreshes,uptime_ms) []
