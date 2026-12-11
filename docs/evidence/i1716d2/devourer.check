@@ -1,0 +1,4 @@
+# Devourer mechanics on the final code: each line holds for the boot's pulls (Server.log of this boot)
+log "Devourer: Zalam[cd] Violent Transformation resets Voidblade and Soul Immolation" >= 3
+log "Devourer: Zalam[cd] Voidrush from (1245483|1259431)" >= 10
+log "Devourer: Zalam[cd] Devourer's Bite on .* stacks [23] from" >= 5
