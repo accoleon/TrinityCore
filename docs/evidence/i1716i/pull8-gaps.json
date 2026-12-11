@@ -1,0 +1,430 @@
+{
+ "encounter": 8,
+ "duration_s": 201.174,
+ "bots": [
+  {
+   "name": "Baehelkw",
+   "kind": "healer",
+   "spec": 105,
+   "active_s": 153.4,
+   "idle": {
+    "soak": 0.0,
+    "hazard": 1.0,
+    "stand_walk": 1.0,
+    "follow": 0.0,
+    "threat_hold": 0.0,
+    "share_oor": 6.7,
+    "oor_other": 1.2,
+    "gate": 0.0,
+    "moving": 0.0,
+    "no_target": 16.9,
+    "none": 14.4
+   },
+   "idle_total": 41.2,
+   "gates": {},
+   "walks": 2,
+   "walk_yd": 96.7,
+   "walk_max_yd": 81.2,
+   "walk_triggers": {
+    "first": 1,
+    "slot_other": 1
+   }
+  },
+  {
+   "name": "Dunoubrelw",
+   "kind": "healer",
+   "spec": 256,
+   "active_s": 165.4,
+   "idle": {
+    "soak": 0.0,
+    "hazard": 5.9,
+    "stand_walk": 8.1,
+    "follow": 0.0,
+    "threat_hold": 8.9,
+    "share_oor": 0.0,
+    "oor_other": 0.0,
+    "gate": 0.0,
+    "moving": 0.0,
+    "no_target": 0.0,
+    "none": 0.0
+   },
+   "idle_total": 22.8,
+   "gates": {},
+   "walks": 11,
+   "walk_yd": 194.0,
+   "walk_max_yd": 68.8,
+   "walk_triggers": {
+    "first": 1,
+    "slot_other": 1,
+    "hazard": 1,
+    "target_reach_los": 5,
+    "reach_los": 1,
+    "hazard_slot": 1,
+    "displacement": 1
+   }
+  },
+  {
+   "name": "Kraenellw",
+   "kind": "healer",
+   "spec": 105,
+   "active_s": 166.5,
+   "idle": {
+    "soak": 0.0,
+    "hazard": 0.0,
+    "stand_walk": 3.2,
+    "follow": 0.0,
+    "threat_hold": 0.0,
+    "share_oor": 11.1,
+    "oor_other": 0.0,
+    "gate": 0.0,
+    "moving": 0.0,
+    "no_target": 5.3,
+    "none": 8.9
+   },
+   "idle_total": 28.6,
+   "gates": {},
+   "walks": 2,
+   "walk_yd": 85.4,
+   "walk_max_yd": 71.5,
+   "walk_triggers": {
+    "first": 1,
+    "hazard": 1
+   }
+  },
+  {
+   "name": "Nahivlelnw",
+   "kind": "healer",
+   "spec": 65,
+   "active_s": 136.1,
+   "idle": {
+    "soak": 7.3,
+    "hazard": 1.2,
+    "stand_walk": 0.0,
+    "follow": 0.0,
+    "threat_hold": 0.0,
+    "share_oor": 0.0,
+    "oor_other": 19.4,
+    "gate": 0.0,
+    "moving": 0.0,
+    "no_target": 7.2,
+    "none": 26.6
+   },
+   "idle_total": 61.7,
+   "gates": {},
+   "walks": 5,
+   "walk_yd": 109.3,
+   "walk_max_yd": 41.8,
+   "walk_triggers": {
+    "first": 1,
+    "slot_other": 1,
+    "hazard_slot": 1,
+    "displacement": 1,
+    "hazard": 1
+   }
+  },
+  {
+   "name": "Raereilw",
+   "kind": "healer",
+   "spec": 270,
+   "active_s": 105.6,
+   "idle": {
+    "soak": 0.0,
+    "hazard": 0.0,
+    "stand_walk": 0.0,
+    "follow": 0.0,
+    "threat_hold": 0.0,
+    "share_oor": 7.5,
+    "oor_other": 31.9,
+    "gate": 0.0,
+    "moving": 0.0,
+    "no_target": 14.8,
+    "none": 34.4
+   },
+   "idle_total": 88.5,
+   "gates": {},
+   "walks": 1,
+   "walk_yd": 32.1,
+   "walk_max_yd": 32.1,
+   "walk_triggers": {
+    "first": 1
+   }
+  },
+  {
+   "name": "Brachorhouw",
+   "kind": "ranged",
+   "spec": 253,
+   "active_s": 191.0,
+   "idle": {
+    "soak": 0.0,
+    "hazard": 0.0,
+    "stand_walk": 7.7,
+    "follow": 0.0,
+    "threat_hold": 0.0,
+    "share_oor": 0.0,
+    "oor_other": 0.0,
+    "gate": 0.0,
+    "moving": 0.0,
+    "no_target": 0.0,
+    "none": 0.0
+   },
+   "idle_total": 7.7,
+   "gates": {},
+   "walks": 9,
+   "walk_yd": 287.8,
+   "walk_max_yd": 72.7,
+   "walk_triggers": {
+    "first": 1,
+    "target_reach_los": 3,
+    "hazard": 1,
+    "target_slot": 2,
+    "hazard_slot": 1,
+    "displacement": 1
+   }
+  },
+  {
+   "name": "Flodrarw",
+   "kind": "ranged",
+   "spec": 253,
+   "active_s": 193.3,
+   "idle": {
+    "soak": 0.0,
+    "hazard": 2.1,
+    "stand_walk": 1.1,
+    "follow": 0.0,
+    "threat_hold": 0.0,
+    "share_oor": 0.0,
+    "oor_other": 0.0,
+    "gate": 0.0,
+    "moving": 0.0,
+    "no_target": 0.0,
+    "none": 0.0
+   },
+   "idle_total": 3.1,
+   "gates": {},
+   "walks": 7,
+   "walk_yd": 160.0,
+   "walk_max_yd": 64.4,
+   "walk_triggers": {
+    "first": 1,
+    "hazard": 1,
+    "target_reach_los": 3,
+    "target_slot": 1,
+    "displacement": 1
+   }
+  },
+  {
+   "name": "Fuselnw",
+   "kind": "ranged",
+   "spec": 253,
+   "active_s": 197.7,
+   "idle": {
+    "soak": 0.0,
+    "hazard": 0.0,
+    "stand_walk": 1.8,
+    "follow": 0.0,
+    "threat_hold": 0.0,
+    "share_oor": 0.0,
+    "oor_other": 0.0,
+    "gate": 0.0,
+    "moving": 0.0,
+    "no_target": 0.0,
+    "none": 0.0
+   },
+   "idle_total": 1.8,
+   "gates": {},
+   "walks": 4,
+   "walk_yd": 128.0,
+   "walk_max_yd": 69.2,
+   "walk_triggers": {
+    "first": 1,
+    "hazard": 1,
+    "displacement": 1,
+    "target_reach_los": 1
+   }
+  },
+  {
+   "name": "Horechaexw",
+   "kind": "ranged",
+   "spec": 253,
+   "active_s": 193.9,
+   "idle": {
+    "soak": 0.0,
+    "hazard": 0.0,
+    "stand_walk": 1.8,
+    "follow": 0.0,
+    "threat_hold": 0.0,
+    "share_oor": 0.0,
+    "oor_other": 0.0,
+    "gate": 0.0,
+    "moving": 0.0,
+    "no_target": 0.0,
+    "none": 0.0
+   },
+   "idle_total": 1.8,
+   "gates": {},
+   "walks": 4,
+   "walk_yd": 123.2,
+   "walk_max_yd": 65.2,
+   "walk_triggers": {
+    "first": 1,
+    "hazard": 1,
+    "displacement": 1,
+    "target_reach_los": 1
+   }
+  },
+  {
+   "name": "Kriadrarw",
+   "kind": "ranged",
+   "spec": 62,
+   "active_s": 163.3,
+   "idle": {
+    "soak": 0.0,
+    "hazard": 12.3,
+    "stand_walk": 10.9,
+    "follow": 0.0,
+    "threat_hold": 0.0,
+    "share_oor": 0.0,
+    "oor_other": 0.0,
+    "gate": 0.0,
+    "moving": 0.0,
+    "no_target": 1.0,
+    "none": 2.2
+   },
+   "idle_total": 26.5,
+   "gates": {},
+   "walks": 8,
+   "walk_yd": 253.7,
+   "walk_max_yd": 71.8,
+   "walk_triggers": {
+    "first": 1,
+    "target_reach_los": 3,
+    "hazard": 1,
+    "target_slot": 2,
+    "displacement": 1
+   }
+  },
+  {
+   "name": "Nouvialelthw",
+   "kind": "ranged",
+   "spec": 253,
+   "active_s": 192.8,
+   "idle": {
+    "soak": 0.0,
+    "hazard": 2.6,
+    "stand_walk": 2.8,
+    "follow": 0.0,
+    "threat_hold": 1.0,
+    "share_oor": 0.0,
+    "oor_other": 0.0,
+    "gate": 0.0,
+    "moving": 0.0,
+    "no_target": 0.0,
+    "none": 0.0
+   },
+   "idle_total": 6.5,
+   "gates": {},
+   "walks": 9,
+   "walk_yd": 247.9,
+   "walk_max_yd": 71.6,
+   "walk_triggers": {
+    "first": 1,
+    "hazard": 2,
+    "target_reach_los": 3,
+    "target_slot": 1,
+    "slot_other": 1,
+    "displacement": 1
+   }
+  },
+  {
+   "name": "Riahixw",
+   "kind": "ranged",
+   "spec": 253,
+   "active_s": 192.8,
+   "idle": {
+    "soak": 0.0,
+    "hazard": 0.0,
+    "stand_walk": 1.2,
+    "follow": 0.0,
+    "threat_hold": 0.0,
+    "share_oor": 0.0,
+    "oor_other": 0.0,
+    "gate": 0.0,
+    "moving": 0.0,
+    "no_target": 0.0,
+    "none": 1.2
+   },
+   "idle_total": 2.4,
+   "gates": {},
+   "walks": 4,
+   "walk_yd": 119.6,
+   "walk_max_yd": 62.4,
+   "walk_triggers": {
+    "first": 1,
+    "hazard": 1,
+    "target_reach_los": 1,
+    "displacement": 1
+   }
+  },
+  {
+   "name": "Thaetharsw",
+   "kind": "ranged",
+   "spec": 102,
+   "active_s": 175.2,
+   "idle": {
+    "soak": 0.0,
+    "hazard": 5.6,
+    "stand_walk": 9.2,
+    "follow": 0.0,
+    "threat_hold": 0.0,
+    "share_oor": 0.0,
+    "oor_other": 0.0,
+    "gate": 0.0,
+    "moving": 0.0,
+    "no_target": 0.0,
+    "none": 2.2
+   },
+   "idle_total": 17.1,
+   "gates": {},
+   "walks": 6,
+   "walk_yd": 142.4,
+   "walk_max_yd": 67.6,
+   "walk_triggers": {
+    "first": 1,
+    "hazard": 2,
+    "displacement": 2,
+    "target_reach_los": 1
+   }
+  },
+  {
+   "name": "Zelkakorthw",
+   "kind": "ranged",
+   "spec": 1467,
+   "active_s": 179.6,
+   "idle": {
+    "soak": 0.0,
+    "hazard": 5.5,
+    "stand_walk": 8.3,
+    "follow": 0.0,
+    "threat_hold": 0.0,
+    "share_oor": 0.0,
+    "oor_other": 0.0,
+    "gate": 0.0,
+    "moving": 0.0,
+    "no_target": 0.0,
+    "none": 3.0
+   },
+   "idle_total": 16.9,
+   "gates": {},
+   "walks": 7,
+   "walk_yd": 180.4,
+   "walk_max_yd": 51.7,
+   "walk_triggers": {
+    "first": 1,
+    "hazard": 1,
+    "target_reach_los": 3,
+    "displacement": 1,
+    "target_slot": 1
+   }
+  }
+ ]
+}
