@@ -3942,9 +3942,9 @@ class spell_monk_spiritfont_proc : public AuraScript
 
 // 1260565 - Spiritfont (the activation): "your next Enveloping Mist's cast time is reduced by $1260565s3% and channel Soothing Mist from
 // you onto up to $s2 allies at $s1% effectiveness for $1260670d" (1260511 EFFECT_0 20, EFFECT_1 5; 1260565 EFFECT_2 -50; 1260670 8 s).
-// The activation starts 1260670 and the Soothing Mists 1260617 on the injured members first; with 1260680 each of them also gets a Chi
-// Cocoon 1260681 at 1260680 EFFECT_0 (30)% of a Chi Cocoon (1260681 EFFECT_1 36% of the monk's maximum health). Only Enveloping Mist
-// consumes it.
+// The activation stacks to 2; the Enveloping Mist that consumes one stack starts 1260670 and the Soothing Mists 1260617 on the injured
+// members first; with 1260680 each of them also gets a Chi Cocoon 1260681 at 1260680 EFFECT_0 (30)% of a Chi Cocoon (1260681 EFFECT_1
+// 36% of the monk's maximum health).
 class spell_monk_spiritfont_buff : public AuraScript
 {
     bool Validate(SpellInfo const* /*spellInfo*/) override
@@ -3953,7 +3953,7 @@ class spell_monk_spiritfont_buff : public AuraScript
             && ValidateSpellEffect({ { SPELL_MONK_SPIRITFONT_CHI_COCOON, EFFECT_1 }, { SPELL_MONK_SPIRITFONT, EFFECT_1 } });
     }
 
-    void AfterApply(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/) const
+    void StartChannel() const
     {
         Unit* monk = GetTarget();
         SpellInfo const* talent = sSpellMgr->AssertSpellInfo(SPELL_MONK_SPIRITFONT, DIFFICULTY_NONE);
@@ -4006,13 +4006,14 @@ class spell_monk_spiritfont_buff : public AuraScript
 
     void HandleProc(ProcEventInfo& /*eventInfo*/)
     {
-        TC_LOG_INFO("spells.cast", "MonkMistweaver: Spiritfont 1260511 of {}: 1260565 consumed by Enveloping Mist 124682", GetTarget()->GetName());
-        GetAura()->Remove();
+        StartChannel();
+        TC_LOG_INFO("spells.cast", "MonkMistweaver: Spiritfont 1260511 of {}: one 1260565 stack of {} consumed by Enveloping Mist 124682", GetTarget()->GetName(),
+            uint32(GetAura()->GetStackAmount()));
+        GetAura()->ModStackAmount(-1);
     }
 
     void Register() override
     {
-        AfterEffectApply += AuraEffectApplyFn(spell_monk_spiritfont_buff::AfterApply, EFFECT_0, SPELL_AURA_DUMMY, AURA_EFFECT_HANDLE_REAL_OR_REAPPLY_MASK);
         DoCheckProc += AuraCheckProcFn(spell_monk_spiritfont_buff::CheckProc);
         OnProc += AuraProcFn(spell_monk_spiritfont_buff::HandleProc);
     }
@@ -4545,16 +4546,13 @@ class spell_monk_rushing_wind_kick : public SpellScript
     }
 };
 
-// 467307 - Rushing Wind Kick (Mistweaver): "Heals up to $s3 allies affected by your heal over time effects for $1269159s1." The heal
-// 1269159 goes on up to EFFECT_2 group members within its 60 yd radius that carry one of the monk's periodic heals, the injured
-// ones first, the lowest health first.
+// 467307 - Rushing Wind Kick (Mistweaver): "Heals up to $s3 allies affected by your heal over time effects for $1269159s1." The cast
+// triggers the heal 1269159 once; spell_monk_rushing_wind_kick_heal_targets picks its targets.
 class spell_monk_rushing_wind_kick_heal : public SpellScript
 {
-    static constexpr uint32 RushingWindKickHeal = 1269159;
-
     bool Validate(SpellInfo const* /*spellInfo*/) override
     {
-        return ValidateSpellEffect({ { RushingWindKickHeal, EFFECT_0 } }) && ValidateSpellEffect({ { 467307, EFFECT_2 } });
+        return ValidateSpellInfo({ RushingWindKickHeal });
     }
 
     bool Load() override
@@ -4564,40 +4562,58 @@ class spell_monk_rushing_wind_kick_heal : public SpellScript
 
     void HandleAfterCast() const
     {
-        Unit* caster = GetCaster();
-        int32 const maxTargets = GetSpellInfo()->GetEffect(EFFECT_2).CalcValue(caster);
-        float const radius = sSpellMgr->AssertSpellInfo(RushingWindKickHeal, DIFFICULTY_NONE)->GetEffect(EFFECT_0).CalcRadius(caster, SpellTargetIndex::TargetB).Max;
-        std::vector<Unit*> carriers;
-        for (Unit* member : MistweaverGroupMembers(caster))
-        {
-            if (!caster->IsWithinDistInMap(member, radius))
-                continue;
-            bool hasHot = false;
-            for (AuraEffect const* hot : member->GetAuraEffectsByType(SPELL_AURA_PERIODIC_HEAL))
-                if (hot->GetCasterGUID() == caster->GetGUID())
-                {
-                    hasHot = true;
-                    break;
-                }
-            if (hasHot)
-                carriers.push_back(member);
-        }
-        std::sort(carriers.begin(), carriers.end(), [](Unit const* a, Unit const* b) { return a->GetHealthPct() < b->GetHealthPct(); });
-        if (maxTargets >= 0 && carriers.size() > std::size_t(maxTargets))
-            carriers.resize(std::size_t(maxTargets));
-        std::string names;
-        for (Unit* target : carriers)
-        {
-            caster->CastSpell(target, RushingWindKickHeal, CastSpellExtraArgsInit{ .TriggerFlags = TRIGGERED_FULL_MASK, .TriggeringSpell = GetSpell() });
-            names += (names.empty() ? "" : ",") + target->GetName();
-        }
-        TC_LOG_INFO("spells.cast", "MonkMistweaver: Rushing Wind Kick 467307 of {} heals {} of at most {} allies with its heals over time [{}]",
-            caster->GetName(), carriers.size(), maxTargets, names);
+        GetCaster()->CastSpell(GetCaster(), RushingWindKickHeal, CastSpellExtraArgsInit{ .TriggerFlags = TRIGGERED_FULL_MASK, .TriggeringSpell = GetSpell() });
     }
 
     void Register() override
     {
         AfterCast += SpellCastFn(spell_monk_rushing_wind_kick_heal::HandleAfterCast);
+    }
+
+public:
+    static constexpr uint32 RushingWindKickHeal = 1269159;
+};
+
+// 1269159 - Rushing Wind Kick (heal): its area (60 yd around the monk) keeps the group members that carry one of the monk's periodic
+// heals, the lowest health first, at most Rushing Wind Kick 467307 EFFECT_2 (5) of them.
+class spell_monk_rushing_wind_kick_heal_targets : public SpellScript
+{
+    static constexpr uint32 RushingWindKick = 467307;
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellEffect({ { RushingWindKick, EFFECT_2 } });
+    }
+
+    void FilterTargets(std::list<WorldObject*>& targets) const
+    {
+        Unit* caster = GetCaster();
+        std::size_t const before = targets.size();
+        targets.remove_if([caster](WorldObject const* object)
+        {
+            Unit const* target = object->ToUnit();
+            if (!target || !target->IsPlayer() || !target->IsAlive())
+                return true;
+            for (AuraEffect const* hot : target->GetAuraEffectsByType(SPELL_AURA_PERIODIC_HEAL))
+                if (hot->GetCasterGUID() == caster->GetGUID())
+                    return false;
+            return true;
+        });
+        std::size_t const carriers = targets.size();
+        targets.sort([](WorldObject const* a, WorldObject const* b) { return a->ToUnit()->GetHealthPct() < b->ToUnit()->GetHealthPct(); });
+        int32 const maxTargets = sSpellMgr->AssertSpellInfo(RushingWindKick, DIFFICULTY_NONE)->GetEffect(EFFECT_2).CalcValue(caster);
+        if (maxTargets >= 0 && targets.size() > std::size_t(maxTargets))
+            targets.resize(std::size_t(maxTargets));
+        std::string names;
+        for (WorldObject const* target : targets)
+            names += (names.empty() ? "" : ",") + target->GetName();
+        TC_LOG_INFO("spells.cast", "MonkMistweaver: Rushing Wind Kick 1269159 of {} heals {} of {} heal-over-time carriers ({} allies in range, at most {}) [{}]",
+            caster->GetName(), targets.size(), carriers, before, maxTargets, names);
+    }
+
+    void Register() override
+    {
+        OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(spell_monk_rushing_wind_kick_heal_targets::FilterTargets, EFFECT_0, TARGET_UNIT_DEST_AREA_ALLY);
     }
 };
 
@@ -5078,6 +5094,7 @@ void AddSC_monk_spell_scripts()
     RegisterSpellScript(spell_monk_blackout_kick_windwalker);
     RegisterSpellScript(spell_monk_rushing_wind_kick);
     RegisterSpellScript(spell_monk_rushing_wind_kick_heal);
+    RegisterSpellScript(spell_monk_rushing_wind_kick_heal_targets);
     RegisterSpellScript(spell_monk_whirling_dragon_punch_enabler);
     RegisterSpellScript(spell_monk_improved_touch_of_death);
     RegisterSpellScript(spell_monk_touch_of_death);
