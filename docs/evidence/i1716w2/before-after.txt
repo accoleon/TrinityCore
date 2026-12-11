@@ -1,0 +1,56 @@
+# before: slice i1751 pulls 2-4 (encounter ids 2,3,4 of its archived bots-events.sqlite)
+== encounter 2 wipe 368.3 s
+  melee OUT_OF_RANGE refusals on Nek'zali: total 156, at the reached spot 2, walking 93, other 61
+  melee range-gate skips on Nek'zali (5 s buckets per spell): total 0, at spot 0, walking 0, other 0
+  melee active % per spec: {70: [60.4, 55.5, 36.3, 69.6], 71: [62.0], 72: [57.7, 60.0], 73: [65.9], 104: [57.5], 251: [46.0]}
+  gap-closer casts per minute (ability, spec):  {'Charge 71': [0.98], 'Charge 72': [1.63, 0.81], 'Charge 73': [1.14], 'Heroic Leap 72': [0.16, 0.33]}
+== encounter 3 kill 264.2 s
+  melee OUT_OF_RANGE refusals on Nek'zali: total 153, at the reached spot 8, walking 111, other 34
+  melee range-gate skips on Nek'zali (5 s buckets per spell): total 0, at spot 0, walking 0, other 0
+  melee active % per spec: {70: [90.4, 85.3, 80.7, 88.4], 71: [86.2], 72: [82.8, 88.6], 73: [85.3], 104: [45.4], 251: [73.2]}
+  gap-closer casts per minute (ability, spec):  {'Charge 71': [1.36], 'Charge 72': [1.59, 2.27], 'Charge 73': [1.59], 'Heroic Leap 72': [0.68, 0.91]}
+== encounter 4 kill 276.1 s
+  melee OUT_OF_RANGE refusals on Nek'zali: total 190, at the reached spot 1, walking 145, other 44
+  melee range-gate skips on Nek'zali (5 s buckets per spell): total 0, at spot 0, walking 0, other 0
+  melee active % per spec: {70: [81.0, 68.2, 65.0, 78.3], 71: [74.9], 72: [75.6, 72.7], 73: [73.4], 104: [86.3], 251: [61.4]}
+  gap-closer casts per minute (ability, spec):  {'Charge 71': [1.96], 'Charge 72': [1.09, 1.09], 'Charge 73': [1.09], 'Heroic Leap 72': [0.87, 0.65]}
+
+# after: slice i1716w2 pull 1 (range gate + charge landing), pull 2 (+ Divine Steed / Death's Advance at 12 yd), pulls 3-4 final code (20 yd)
+== encounter 1 kill 251.6 s
+  melee OUT_OF_RANGE refusals on Nek'zali: total 0, at the reached spot 0, walking 0, other 0
+  melee range-gate skips on Nek'zali (5 s buckets per spell): total 116, at spot 1, walking 84, other 31
+  melee active % per spec: {70: [80.8, 78.6, 77.4, 74.0], 71: [85.7], 72: [89.7, 85.8], 73: [86.3], 104: [88.6], 251: [35.7]}
+  gap-closer casts per minute (ability, spec):  {'Charge 71': [1.67], 'Charge 72': [1.19, 1.43], 'Charge 73': [1.43], 'Heroic Leap 72': [0.72, 0.72]}
+== encounter 2 kill 244.4 s
+  melee OUT_OF_RANGE refusals on Nek'zali: total 0, at the reached spot 0, walking 0, other 0
+  melee range-gate skips on Nek'zali (5 s buckets per spell): total 139, at spot 1, walking 104, other 34
+  melee active % per spec: {70: [84.3, 79.8, 77.9, 80.5], 71: [86.7], 72: [87.0, 78.5], 73: [81.9], 104: [87.3], 251: [55.0]}
+  gap-closer casts per minute (ability, spec):  {"Death's Advance 251": [1.72], 'Charge 71': [2.46], 'Charge 72': [1.47, 2.46], 'Charge 73': [2.46], 'Divine Steed 70': [1.96, 1.96, 1.96, 1.96], 'Heroic Leap 72': [0.74, 0.74]}
+== encounter 3 kill 257.1 s
+  melee OUT_OF_RANGE refusals on Nek'zali: total 0, at the reached spot 0, walking 0, other 0
+  melee range-gate skips on Nek'zali (5 s buckets per spell): total 156, at spot 7, walking 86, other 63
+  melee active % per spec: {70: [69.6, 85.4, 77.2, 70.9], 71: [83.8], 72: [87.9, 84.6], 73: [84.4], 104: [94.6], 251: [64.8]}
+  gap-closer casts per minute (ability, spec):  {"Death's Advance 251": [1.4], 'Charge 71': [1.87], 'Charge 72': [2.1, 2.1], 'Charge 73': [2.1], 'Divine Steed 70': [1.63, 1.63, 1.4, 1.63], 'Heroic Leap 72': [0.7, 0.47]}
+== encounter 4 kill 212.6 s
+  melee OUT_OF_RANGE refusals on Nek'zali: total 0, at the reached spot 0, walking 0, other 0
+  melee range-gate skips on Nek'zali (5 s buckets per spell): total 86, at spot 6, walking 56, other 24
+  melee active % per spec: {70: [75.9, 88.8, 82.0, 84.9], 71: [72.8], 72: [77.6, 76.5], 73: [79.0], 104: [96.2], 251: [54.9]}
+  gap-closer casts per minute (ability, spec):  {"Death's Advance 251": [1.41], 'Charge 71': [1.69], 'Charge 72': [1.13, 1.69], 'Charge 73': [2.26], 'Divine Steed 70': [1.69, 1.41, 1.13, 1.69], 'Heroic Leap 72': [0.85]}
+
+# melee active % per spec, mean per pull: before i1751 2,3,4 | after i1716w2 final pulls 3,4
+spec         before per pull                mean | after per pull           mean
+Retribution   55.5  86.2  73.1              71.6 |  75.8  82.9              79.3
+Arms          62.0  86.2  74.9              74.4 |  83.8  72.8              78.3
+Fury          58.9  85.7  74.2              72.9 |  86.3  77.0              81.7
+Protection    65.9  85.3  73.4              74.9 |  84.4  79.0              81.7
+Guardian      57.5  45.4  86.3              63.1 |  94.6  96.2              95.4
+Frost DK      46.0  73.2  61.4              60.2 |  64.8  54.9              59.9
+
+# melee active % per spec: before i1751 2,3,4 | after i1716w2 all pulls 1-4
+spec         before per pull                mean | after per pull           mean
+Retribution   55.5  86.2  73.1              71.6 |  77.7  80.6  75.8  82.9   79.3
+Arms          62.0  86.2  74.9              74.4 |  85.7  86.7  83.8  72.8   82.2
+Fury          58.9  85.7  74.2              72.9 |  87.8  82.7  86.3  77.0   83.5
+Protection    65.9  85.3  73.4              74.9 |  86.3  81.9  84.4  79.0   82.9
+Guardian      57.5  45.4  86.3              63.1 |  88.6  87.3  94.6  96.2   91.7
+Frost DK      46.0  73.2  61.4              60.2 |  35.7  55.0  64.8  54.9   52.6
