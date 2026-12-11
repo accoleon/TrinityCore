@@ -1,6 +1,6 @@
 # usage: cmp.py <encounter id>  - per-bot rune numbers against the reference player
 import json,sqlite3,sys,re,collections as C
-enc=int(sys.argv[1])
+encs=[int(x) for x in sys.argv[1].split(',')]
 db=sqlite3.connect('file:/home/accoleon/wowmidnight-runtime/stacks/active/i1756/logs/worldserver/bots-events.sqlite?mode=ro',uri=True)
 stage='/home/accoleon/wowmidnight/stacks/active/i1756/tree/docs/evidence/i1756/nekzali-runes.stage'
 label={};ref=None
@@ -19,16 +19,19 @@ for e in E['events']:
         try: a=int(e['source'].split('#')[1])
         except: continue
         r=refamt[(a,e['ability'])]; r[0]+=e.get('amount',0)+(e.get('absorbed') or 0); r[1]+=1
-row=db.execute('select encounter_id,opened_ms,ended_ms,result,name from encounter where id=?',(enc,)).fetchone()
-dur=(row[2]-row[1])/60000; print('encounter',enc,row,'%.1f s'%(dur*60))
-players={g:n for g,n in db.execute('select guid,name from encounter_player where encounter=?',(enc,))}
+Q=','.join(map(str,encs))
+dur=0
+for enc in encs:
+    row=db.execute('select encounter_id,opened_ms,ended_ms,result,name from encounter where id=?',(enc,)).fetchone()
+    dur+=(row[2]-row[1])/60000; print('encounter',enc,row,'%.1f s'%((row[2]-row[1])/1000))
+players={g:n for g,n in db.execute('select guid,name from encounter_player where encounter in (%s)'%Q)}
 ours=C.defaultdict(lambda:[0,0])
-for g,s,amt,ab,hits,kind in db.execute('select guid,spell,amount,absorbed,hits,kind from encounter_spell where encounter=? and kind in (\'damage\',\'heal\',\'taken\') and spell in (%s)'%','.join(map(str,SP)),(enc,)):
+for g,s,amt,ab,hits,kind in db.execute('select guid,spell,amount,absorbed,hits,kind from encounter_spell where encounter in (%s) and kind in (\'damage\',\'heal\',\'taken\') and spell in (%s)'%(Q,','.join(map(str,SP)))):
     if s==1287955 and kind!='taken': continue
     if s!=1287955 and kind=='taken': continue
     o=ours[(g,s)]; o[0]+=amt+ab; o[1]+=hits
 aur=C.defaultdict(lambda:[0,0,0])
-for g,s,app,up,rf in db.execute('select guid,spell,applications,uptime_ms,refreshes from encounter_aura where encounter=? and self=1 and spell in (%s)'%','.join(map(str,BUF)),(enc,)):
+for g,s,app,up,rf in db.execute('select guid,spell,applications,uptime_ms,refreshes from encounter_aura where encounter in (%s) and self=1 and spell in (%s)'%(Q,','.join(map(str,BUF)))):
     a=aur[(g,s)]; a[0]+=app; a[1]+=up; a[2]+=rf
 tot=C.Counter()
 for g,n in sorted(players.items(), key=lambda x:x[1]):
