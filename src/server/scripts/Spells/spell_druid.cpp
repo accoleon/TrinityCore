@@ -4253,7 +4253,7 @@ class spell_dru_touch_the_cosmos : public SpellScript
         Unit* caster = GetCaster();
         AuraEffect const* chance = caster->GetAuraEffect(BalanceStarTalents::TouchTheCosmos,
             GetSpellInfo()->Id == BalanceStarTalents::Wrath ? EFFECT_0 : EFFECT_1);
-        if (!chance || !roll_chance_i(chance->GetAmountAsInt()))
+        if (!chance || !roll_chance(chance->GetAmountAsInt()))
             return;
         caster->CastSpell(caster, BalanceStarTalents::TouchTheCosmosBuff, CastSpellExtraArgsInit{
             .TriggerFlags = TRIGGERED_IGNORE_CAST_IN_PROGRESS | TRIGGERED_DONT_REPORT_CAST_ERROR,
@@ -4289,7 +4289,7 @@ class spell_dru_star_cascade : public SpellScript
         if (!target || !target->IsAlive() || !caster->IsValidAttackTarget(target))
             return;
         AuraEffect const* chance = caster->GetAuraEffect(BalanceStarTalents::StarCascade, EFFECT_0);
-        if (!chance || !roll_chance_i(chance->GetAmountAsInt()))
+        if (!chance || !roll_chance(chance->GetAmountAsInt()))
             return;
         caster->CastSpell(target, BalanceStarTalents::Starsurge, CastSpellExtraArgsInit{
             .TriggerFlags = TRIGGERED_FULL_MASK,
