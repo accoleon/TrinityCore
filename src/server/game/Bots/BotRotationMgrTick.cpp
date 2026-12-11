@@ -4857,12 +4857,17 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
                 castTarget->GetPositionZ(), "gap_closer"))
             continue;
 
-        // A charge or leap is not started while the bot walks out of an encounter cast aimed at it, walks a carried aura's
-        // area to its drop or escapes a hazard: a Charge back to its victim undoes the walk.
+        // A charge or leap is not started while the bot walks out of an encounter cast aimed at it, carries a carried aura's
+        // area to its drop or waits on the drop for the aura to end, or escapes a hazard: a Charge back to its victim undoes
+        // the walk.
         if (SpellMovesCaster(castInfo))
-            if (BotAI const* const walker = dynamic_cast<BotAI const*>(bot->GetAI());
-                walker && (walker->IsEncounterWalkingOut() || walker->IsHazardEscaping()))
-                continue;
+            if (BotAI const* const walker = dynamic_cast<BotAI const*>(bot->GetAI()))
+            {
+                float dropX = 0.0f;
+                float dropY = 0.0f;
+                if (walker->IsEncounterWalkingOut() || walker->IsHazardEscaping() || walker->GetCarriedSpot(dropX, dropY))
+                    continue;
+            }
 
         // A charge or leap whose way to its target runs through an announced line or cone (Soul Transfer's beam) is not
         // started: it lands the bot in the shape as it lands.
